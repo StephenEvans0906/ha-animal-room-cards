@@ -1,4 +1,4 @@
-# Instructions for coding agents (Jules, Gemini, Claude)
+# Instructions for coding agents (Antigravity, Gemini, Claude)
 
 This repo holds three custom Lovelace cards for a Home Assistant setup. Home Assistant loads
 `dist/ha-animal-room-cards.js` from the jsDelivr CDN (`@main`). When a change is merged to main,
