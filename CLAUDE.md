@@ -11,6 +11,10 @@ You are the supervisor for this repo. Stephen talks to you, usually from the Cla
    cd /share/ha-animal-room-cards && agy --sandbox -p "<spec>. Follow AGENTS.md. Edit files only in this repo. Run npm run build and npm test and report the result."
    ```
    Do small fixes (a few lines) yourself; delegating them costs more than it saves.
+   Model: use Gemini Flash by default (`--model` with the Flash slug from `agy models`); switch to the
+   stronger Gemini model only for a genuinely hard job, because Stephen's AI Pro plan has a small quota
+   for it and running out can lock it for days. If agy reports a quota or rate limit, don't wait or retry:
+   do the job yourself and tell Stephen in one line that Antigravity was out of quota.
    For broad read-only sweeps or second-opinion reviews, a cheaper Claude subagent (Sonnet/Haiku) is fine.
 3. Review: read `git diff` (not whole files), run `npm run build && npm test` yourself, and check the
    AGENTS.md rules (toasts, Title Case, units, esc(), settings layer, isopod theme untouched).
