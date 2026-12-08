@@ -5,15 +5,26 @@ This repo holds four custom Lovelace cards for a Home Assistant setup. Home Assi
 the CI workflow refreshes the CDN copy, so it's live within a few minutes plus a hard refresh.
 
 ## Files
-- `cards/animal-room-cards.js` defines two cards that share a `BaseRoomCard` class:
+- `cards/shared.js` is loaded FIRST in the bundle and defines the shared `window.ARC` namespace (idempotent if loaded twice):
+  - Utilities: `esc`, `parse`, date helpers (`DAY`, `todayStr`, `dnum`, `dstr`, `addDays`, `daysBetween`, `nextFri`, `pretty`, `prettyShort`, `ago`), `fmtMoney`, `g2oz`, `fmtG`
+  - `RoomCardBase`: base class shared by Reptile, Fish, and Isopod cards (subscriptions, page settings layer, `_logVia` / `_script` / `_toast` / `_toastUndo` / `_undo`, shared Ask box `_askHtml` / `_ask`, uniform header `_headHtml`, section headings `_sect`, archived row `_archivedHtml`, item modal `_itemModalHtml` and footer `_itemFooterHtml`, shared Purchase / Sale / Money modals and Money tile, shared `_logList` with inline ✏️ edit and tap-twice ✕ delete)
+  - `ARC.STYLE`: structural CSS written against CSS variables so each card's theme block colors it
+- `cards/animal-room-cards.js` reads from `window.ARC` and defines two cards extending `RoomCardBase`:
   - `custom:reptile-room-card` (Reptiles page, warm "terrarium" theme `R_THEME`)
   - `custom:fish-room-card` (Fish Room page, "deep water" theme `F_THEME`)
-- `cards/isopod-room-card.js` defines `custom:isopod-room-card` (the Isopod Grove page).
-  It keeps its earthy/witchy look (moss, parchment, gold). Don't restyle it to match the others.
+- `cards/isopod-room-card.js` reads from `window.ARC` and defines `custom:isopod-room-card` (the Isopod Grove page) extending `RoomCardBase`.
+  It keeps its earthy/witchy look (`I_THEME`: moss, parchment, gold). Don't restyle it to match the others.
 - `cards/morning-brief-card.js` defines `custom:morning-brief-card` (Morning Brief page).
   Uses Home Assistant's default theme variables (clean/calm, not the animal-page themes). See `docs/brief-schema.md`.
-- `dist/ha-animal-room-cards.js` is GENERATED from all card files by `npm run build`. Home Assistant loads only this file. Never edit it by hand.
+- `dist/ha-animal-room-cards.js` is GENERATED from `cards/shared.js` + all card files by `npm run build`. Home Assistant loads only this file. Never edit it by hand.
 - `test/` holds jsdom tests that render the cards with fake data and click through them.
+
+## Uniform page structure (Reptiles, Fish Room, Isopod Grove)
+- **Header**: left side has title, big summary line, and subtitle; right side has `🧾 Log a Purchase` (`purchase`), `💵 Log a Sale` (`sale`), then one page-specific button (Reptiles: `📈 Sensors` (`sensors`); Fish: none; Isopods: `🌱 Add Species` (`add`)).
+- **Body**: shared Ask box (`_askHtml`), then ordered/hideable sections via `_sections`, then the layout-undo link (`_undoHtml`). Section headings use `_sect` (`.sect2` on main page / `.sect` in modals).
+- **Money tile & modal**: main-page money button (section key `spending` on Reptiles, `money` on Fish & Isopods) shows Spent This Year always, In/Net This Year only when the page has any sale (Reptiles also keeps Food Rate). Opens the shared "Money" modal (totals kv, "Every Sale" by month, "By Animal/Tank/Species", "Spending by Category", "Every Purchase", "Buyers"; each section hidden when empty; ends with Purchase + Sale buttons).
+- **Item modal (animal / tank / bin)**: title + ✕ → subtitle → alert banners → quick-button rows → Status → page-specific blocks → "Log Something" → "Recent" (last 12 via `_logList`) → Details (collapsible) → shared footer (`✏️ Edit` · `🗄️ Archive` tap twice / `♻️ Unarchive` · page extras like Isopods `🔄 Re-research care`).
+- **Archived items**: hidden from main grids and header counts, listed in the `archived` section as link buttons that open the item modal.
 
 ## Rules (must follow)
 1. Run `npm run build` and then `npm test` before every PR, and commit the rebuilt `dist/ha-animal-room-cards.js`. Only open the PR if tests pass. Add a test step when you add a feature.
@@ -24,7 +35,7 @@ the CI workflow refreshes the CDN copy, so it's live within a few minutes plus a
 4. Short title-type labels use Title Case ("Log a Purchase", "Water Heater"). Sentences stay normal case.
 5. Show metric with imperial in parentheses, and imperial with metric, e.g. `244 g (8.6 oz)`, `80.0°F (26.7°C)`.
 6. Keep emoji use light and functional. Don't add decorative emoji.
-7. Keep everything in one self-contained file per card (no imports, no build step, no external URLs).
+7. Keep each card in its own file; shared code lives only in `cards/shared.js`, which the build places first in the single bundle. No imports, no external URLs.
 8. Escape anything from data with `esc()` before putting it in HTML.
 9. Keep the page settings layer working: `_lbl`, `_show`, `_sections`, `_styleExtra` (see below).
    If you add a section or tile field, also add its key to `script.page_settings_update`'s whitelist
@@ -38,13 +49,15 @@ Data lives in Home Assistant `local_todo` lists. Each item's `summary` is the di
 | List | What's in it |
 |---|---|
 | `todo.reptiles` | One item per animal: id, species, sex, prey, feedDays, freezerItem, preyPct [min,max], haTemp/haRh sensor ids, tgt targets, morph, hets, price, archived |
-| `todo.reptile_log` | Dated events: feed, refuse, blue, shed, weight, freezer (buy/count, qty, price), expense (what, price, cat), with `date`, `sortKey` |
+| `todo.reptile_log` | Dated events: feed, refuse, blue, shed, weight, freezer (buy/count, qty, price), expense (what, price, cat), sale (what, count, price, buyer, cat, animalId), with `date`, `sortKey` |
 | `todo.reptile_freezer` | Frozen feeder sizes: id, name, source (shop/order), vendor, unitCost, nextItem, bag |
 | `todo.reptile_briefing` | Reference docs plus the `Page Settings` item for the Reptiles page |
-| `todo.fish_tanks` | One item per tank: id, group, size, wcDays (0 = no schedule), livestock [{name,count}], equipmentList [{name,kind,every,last}], salePrice, keepMin, planned |
-| `todo.fish_log` | Dated events: wc, filter, sale, expense, added, loss, count, molt, berried... with tankId, what, count, pct, price |
+| `todo.fish_tanks` | One item per tank: id, group, size, wcDays (0 = no schedule), livestock [{name,count}], equipmentList [{name,kind,every,last}], salePrice, keepMin, planned, archived |
+| `todo.fish_log` | Dated events: wc, filter, sale, expense, added, loss, count, molt, berried... with tankId, what, count, pct, price, buyer, cat |
 | `todo.fish_notes` | Background note plus the `Page Settings` item for the Fish Room page |
-| `todo.isopods` / `todo.isopod_log` | Isopod bins (care card JSON, count, starter price/size) and the colony log |
+| `todo.isopods` | Isopod bins: care card JSON, count, added, notes, starter price/size, archived (archived sets status `completed`) |
+| `todo.isopod_log` | Colony log: `{type:"event", id, date, sortKey, species, event, qty, price, what, cat, buyer, note}`, weekly `{type:"week", week, done, missed}`, and legacy summary-only lines |
+| `todo.isopod_notes` | Background note plus the `Page Settings` item for the Isopod Grove page |
 | `todo.morning_brief` | Morning Brief document in the `"Brief"` item (`v`, `written`, `updated`, `shape`, `categories`, `sections`) |
 | `todo.brief_replies` | Open reply items (`status: "needs_action"`) queued by `script.brief_reply` (`kind`, `ref`, `value`, `ts`) |
 
@@ -55,13 +68,15 @@ Data lives in Home Assistant `local_todo` lists. Each item's `summary` is the di
 `script.fish_tank_update`, `script.fish_assistant`, `script.page_settings_update`,
 `script.isopod_log`, `script.isopod_add`, `script.isopod_research`, `script.isopod_assistant`,
 `script.brief_reply`.
-They're called through `call_service` with `return_response: true` and return `{ok, summary}` or `{ok:false, error}`.
+They're called through `call_service` with `return_response: true` and return `{ok, summary, id}` or `{ok:false, error}` (assistants return `{reply, done, failed}`).
+- `script.isopod_log` accepts `species` (blank allowed only for `Bought`/`Sold`/`Traded`), `event`, `quantity`, `price`, `what`, `cat`, `buyer`, `note`, `date` (YYYY-MM-DD), lowers bin count on `Sold`/`Traded` by `quantity`, and returns `{ok, summary, id}` or `{ok:false, error}`.
+- `script.reptile_log` also supports `type: "sale"` with `what`, `count`, `price`, `buyer`, `cat`, `animal`, `note`, `date`.
 
 ## Page settings layer
 The "Log or ask anything…" box lets Gemini change a whitelisted set of layout settings stored in the
-`Page Settings` item: labels, hide, order, tile, density (roomy/compact), accent (preset names),
-and reptile freezer thresholds. Cards read them with `_st()`. Don't bypass this or let any setting
-inject raw HTML/CSS.
+`Page Settings` item (`todo.reptile_briefing`, `todo.fish_notes`, `todo.isopod_notes`): labels, hide,
+order, tile, density (roomy/compact), accent (preset names), and reptile freezer thresholds. Cards read
+them with `_st()`. Don't bypass this or let any setting inject raw HTML/CSS.
 
 ## Testing
-`npm install` once, then `npm test`. Tests live in `test/test2.js`...`test7.js`; `test/run.js` fails on any JS error.
+`npm install` once, then `npm test`. Tests live in `test/test2.js`...`test8.js`; `test/run.js` checks syntax of all card files (including `cards/shared.js`) and the built bundle, and fails on any JS error.

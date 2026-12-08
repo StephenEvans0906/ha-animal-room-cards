@@ -2,13 +2,15 @@
 const { spawnSync } = require("child_process");
 const path = require("path");
 let bad = 0;
-for (const f of ["test2", "test3", "test4", "test5", "test6", "test7"]) {
+for (const f of ["test2", "test3", "test4", "test5", "test6", "test7", "test8"]) {
   const r = spawnSync(process.execPath, [path.join(__dirname, f + ".js")], { encoding: "utf8", timeout: 30000 });
   const out = (r.stdout || "") + (r.stderr || "");
   const err = r.status !== 0 || /\b(TypeError|ReferenceError|SyntaxError|Uncaught|is not a function|Cannot read prop)/.test(out);
   console.log(`${err ? "FAIL" : "ok  "} ${f}`);
   if (err) { bad++; console.log(out.split("\n").slice(-25).join("\n")); }
 }
+const c0 = spawnSync(process.execPath, ["--check", path.join(__dirname, "../cards/shared.js")], { encoding: "utf8" });
+if (c0.status !== 0) { bad++; console.log("FAIL syntax shared.js\n" + c0.stderr); }
 const chk = spawnSync(process.execPath, ["--check", path.join(__dirname, "../cards/animal-room-cards.js")], { encoding: "utf8" });
 if (chk.status !== 0) { bad++; console.log("FAIL syntax animal-room-cards.js\n" + chk.stderr); }
 if (require("fs").existsSync(path.join(__dirname, "../cards/isopod-room-card.js"))) {

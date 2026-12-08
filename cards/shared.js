@@ -1,0 +1,587 @@
+// Shared utilities, base class, modals, and structural CSS for Reptile, Fish, and Isopod room cards.
+(() => {
+if (window.ARC && window.ARC._loaded) return;
+const ARC = (window.ARC = window.ARC || {});
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const parse = (d) => { try { const j = JSON.parse(d || "{}"); return j && typeof j === "object" ? j : {}; } catch (e) { return {}; } };
+const DAY = 86400000;
+// dates are YYYY-MM-DD in Phoenix time (no DST, UTC-7)
+const todayStr = () => new Date(Date.now() - 7 * 3600000).toISOString().slice(0, 10);
+const dnum = (s) => Date.parse(s + "T00:00:00Z");
+const dstr = (n) => new Date(n).toISOString().slice(0, 10);
+const addDays = (s, n) => dstr(dnum(s) + n * DAY);
+const daysBetween = (a, b) => Math.round((dnum(b) - dnum(a)) / DAY);
+const nextFri = (s) => { const d = new Date(dnum(s)); const add = (5 - d.getUTCDay() + 7) % 7; return addDays(s, add); };
+const pretty = (s) => { if (!s) return "—"; const d = new Date(dnum(s)); return isNaN(d) ? "—" : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }); };
+const prettyShort = (s) => { if (!s) return ""; const d = new Date(dnum(s)); return isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }); };
+const ago = (s) => { if (!s) return ""; const n = daysBetween(s, todayStr()); return n === 0 ? "today" : n === 1 ? "yesterday" : n < 0 ? `in ${-n}d` : `${n}d ago`; };
+const fmtMoney = (n) => `$${(+n || 0).toFixed(2).replace(/\.00$/, "")}`;
+const g2oz = (g) => (g / 28.3495).toFixed(g < 100 ? 2 : 1);
+const fmtG = (g) => g == null || g === "" ? "" : `${+(+g).toFixed(1)} g (${g2oz(+g)} oz)`;
+
+class RoomCardBase extends HTMLElement {
+  setConfig(config) { this._config = config || {}; }
+  getCardSize() { return 10; }
+  getGridOptions() { return { columns: "full" }; }
+  set hass(hass) {
+    const first = !this._hass;
+    this._hass = hass;
+    if (first) { this._state = {}; this._data = {}; this.attachShadow({ mode: "open" }); this._subscribe(); this._render(); }
+    else if (this._wantsLive && !this.shadowRoot.activeElement && Date.now() - (this._lastLive || 0) > 30000) { this._lastLive = Date.now(); this._render(); }
+  }
+  connectedCallback() { if (this._hass && !this._subs) this._subscribe(); }
+  disconnectedCallback() { (this._subs || []).forEach((p) => p.then((u) => u && u()).catch(() => {})); this._subs = null; }
+  _subscribe() {
+    if (!this._hass || this._subs) return;
+    const c = this._hass.connection;
+    this._subs = this.LISTS.map((eid) => c.subscribeMessage((m) => { this._data[eid] = m.items || []; this._render(); }, { type: "todo/item/subscribe", entity_id: eid }));
+  }
+  _items(eid) { return this._data[eid] || []; }
+
+  // ---- page settings (whitelisted, changed via script.page_settings_update) ----
+  _settingsDoc() { const it = this._items(this.SETTINGS_LIST).find((x) => x.summary === "Page Settings"); return it ? parse(it.description) : {}; }
+  _st() { const c = this._settingsDoc().current; return c && typeof c === "object" ? c : {}; }
+  _lbl(key, def) { const l = this._st().labels; return (l && typeof l[key] === "string" && l[key]) || def; }
+  _show(field) { const t = this._st().tile; return !Array.isArray(t) || t.includes(field); }
+  _sections(defs) {
+    // defs: [[key, html]] in default order; apply order + hide
+    const st = this._st(), hide = Array.isArray(st.hide) ? st.hide : [], order = Array.isArray(st.order) ? st.order : [];
+    const keys = defs.map((d) => d[0]); const map = Object.fromEntries(defs);
+    const seq = order.filter((k) => keys.includes(k)).concat(keys.filter((k) => !order.includes(k)));
+    const hidden = seq.filter((k) => hide.includes(k));
+    return seq.filter((k) => !hide.includes(k)).map((k) => map[k]).join("") + (hidden.length ? `<div class="muted small" style="margin-top:10px">Hidden: ${hidden.join(", ")} (ask the box to show them)</div>` : "");
+  }
+  _accentCss(a) {
+    return `:host { --t-accent: ${a}; } button.primary { background: ${a}; } .sect { color: ${a}; } .qb:active, .segb.on { background: ${a}; border-color: ${a}; } .logedit { border-color: ${a}; }`;
+  }
+  _styleExtra() {
+    const st = this._st(), a = (this.ACCENTS || {})[st.accent];
+    let css = "";
+    if (a) css += this._accentCss(a);
+    if (st.density === "compact") css += `.grid { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 7px; } .tile { padding: 7px 9px; } .tname { font-size: .95em; } .tstat { font-size: .85em; margin-top: 2px; } .tsub { font-size: .74em; } .badge { font-size: .7em; } .sect2 { margin: 12px 0 6px; } ha-card { padding: 14px; }`;
+    return css;
+  }
+  _undoHtml() { const d = this._settingsDoc(); return d.prev && JSON.stringify(d.prev) !== JSON.stringify(d.current || {}) ? `<div style="text-align:right;margin-top:10px"><button class="link small" id="layoutundo">↩️ Undo last layout change</button></div>` : ""; }
+  async _layoutUndo() {
+    const r = await this._script("page_settings_update", { page: this.PAGE, undo: true });
+    this._toast(r.ok ? `✅ ${r.summary}` : `⚠️ Couldn't undo: ${r.error}`);
+  }
+
+  // ---- notifications, script calls, undo ----
+  _toast(message) { this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message, duration: 4500 }, bubbles: true, composed: true })); }
+  async _script(service, data) {
+    try {
+      const res = await this._hass.connection.sendMessagePromise({ type: "call_service", domain: "script", service, service_data: data, return_response: true });
+      return (res && res.response) || { ok: false, error: "No response" };
+    } catch (e) { return { ok: false, error: e.message || String(e) }; }
+  }
+  _toastUndo(message, eid, id) {
+    this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message, duration: 10000, action: { text: "Undo", action: () => this._undo(eid, id) } }, bubbles: true, composed: true }));
+  }
+  async _undo(eid, id) {
+    for (let i = 0; i < 6; i++) {
+      const it = (this._data[eid] || []).find((x) => parse(x.description).id === id);
+      if (it) {
+        try { await this._hass.callService("todo", "remove_item", { entity_id: eid, item: it.uid }); this._toast(`↩️ Undone: ${it.summary}`); }
+        catch (e) { this._toast(`⚠️ Couldn't undo: ${e.message || e}`); }
+        return;
+      }
+      await new Promise((res) => setTimeout(res, 700));
+    }
+    this._toast("⚠️ Couldn't find that entry to undo. Delete it from Recent instead.");
+  }
+  async _logVia(service, data, busyKey, eid) {
+    if (busyKey) { this._state.busy = busyKey; this._render(); }
+    const r = await this._script(service, data);
+    if (busyKey) { this._state.busy = null; }
+    if (r.ok && r.id && eid) this._toastUndo(`✅ Logged: ${r.summary}`, eid, r.id);
+    else if (r.ok) this._toast(`✅ Logged: ${r.summary}`);
+    else this._toast(`⚠️ Not saved: ${r.error || "unknown error"}`);
+    this._render();
+    return r.ok;
+  }
+  // only the fields that changed; "" clears to empty, numbers stay numbers
+  _diff(old, fields) {
+    const ch = {};
+    for (const [k, v] of Object.entries(fields)) {
+      const o = old[k];
+      if (Array.isArray(v) ? JSON.stringify(v) !== JSON.stringify(o) : String(v ?? "") !== String(o ?? "")) ch[k] = v;
+    }
+    return ch;
+  }
+  async _removeLog(eid, uid, label) {
+    try { await this._hass.callService("todo", "remove_item", { entity_id: eid, item: uid }); this._toast(`🗑️ Deleted: ${label}`); }
+    catch (e) { this._toast(`⚠️ Couldn't delete: ${e.message || e}`); }
+    this._state.confirmDel = null; this._render();
+  }
+
+  // ---- ask box ----
+  async _ask(service) {
+    const r = this.shadowRoot;
+    const text = r.getElementById("asktext").value.trim();
+    if (!text || this._state.asking) return;
+    Object.assign(this._state, { asking: true, answer: null, askText: text }); this._render();
+    const out = await this._script(service, { text });
+    if (out.reply !== undefined) {
+      this._state.answer = { q: text, reply: out.reply || "No answer came back.", done: out.done || [], failed: out.failed || [] };
+      this._state.askText = "";
+      if ((out.done || []).length) this._toast(`✅ Logged ${out.done.length} thing${out.done.length === 1 ? "" : "s"}`);
+    } else {
+      this._state.answer = { q: text, reply: `⚠️ Couldn't reach Gemini: ${out.error}. Nothing was logged.`, done: [], failed: [] };
+    }
+    this._state.asking = false;
+    const box = this.shadowRoot.getElementById("asktext"); if (box) box.value = this._state.askText || "";
+    this._render();
+  }
+  _askHtml(ph) {
+    const s = this._state;
+    return `<div class="ask"><textarea id="asktext" rows="1" placeholder="${esc(ph)}" ${s.asking ? "disabled" : ""}></textarea>
+      <button class="primary" id="askbtn" ${s.asking ? "disabled" : ""}>${s.asking ? "⏳" : esc(this._lbl("send", "Send"))}</button></div>
+      ${s.asking ? `<div class="answer muted">⏳ Working on: “${esc(s.askText)}”…</div>` : ""}
+      ${s.answer ? `<div class="answer"><div class="ahead"><span class="muted">You: ${esc(s.answer.q)}</span><button class="x" id="ansclose">✕</button></div>
+        ${s.answer.done.length ? `<div class="good">${s.answer.done.map((d) => `✅ ${esc(d)}`).join("<br>")}</div>` : ""}
+        ${s.answer.failed.length ? `<div class="bad">${s.answer.failed.map((d) => `⚠️ Not logged: ${esc(d)}`).join("<br>")}</div>` : ""}
+        <div>${esc(s.answer.reply)}</div></div>` : ""}`;
+  }
+
+  // ---- uniform page structure helpers ----
+  _headHtml({ titleHtml, summary, subKey = "subtitle", subDef = "", extraBtn = "" }) {
+    return `<div class="head"><div><div class="title">${titleHtml}</div><div class="big">${esc(summary)}</div><div class="muted">${esc(this._lbl(subKey, subDef))}</div></div>
+      <div class="hbtns"><button class="primary alt" id="buyopen">${esc(this._lbl("purchase", "🧾 Log a Purchase"))}</button><button class="primary alt" id="saleopen">${esc(this._lbl("sale", "💵 Log a Sale"))}</button>${extraBtn}</div></div>`;
+  }
+  _sect(title, opts = {}) {
+    const label = opts.rawTitle ? title : esc(title);
+    const sub = opts.sub ? ` <span class="muted small">${opts.sub}</span>` : "";
+    if (opts.major) return `<div class="sect2"><span>${label}${sub}</span>${opts.right || ""}</div>`;
+    if (opts.right) return `<div class="sect sect-row"><span>${label}${sub}</span>${opts.right}</div>`;
+    return `<div class="sect">${label}${sub}</div>`;
+  }
+  _archivedHtml(items) {
+    return items.length
+      ? `<div class="muted small" style="margin-top:12px">Archived: ${items.map((x) => `<button class="link small" data-open="${esc(x.key)}">${esc(x.name)}</button>`).join(", ")}</div>`
+      : "";
+  }
+  _itemFooterHtml({ archived, confirmKey, extraHtml = "" }) {
+    const conf = this._state.confirmArch === confirmKey;
+    return `<div class="foot"><button class="link" id="editbtn">✏️ Edit</button><button class="link danger" id="archbtn">${archived ? "♻️ Unarchive" : conf ? "Tap again to archive" : "🗄️ Archive"}</button>${extraHtml}</div>`;
+  }
+  _itemModalHtml({ titleHtml, subtitle = "", alerts = [], quickHtml = "", statusHtml = "", blocksHtml = "", logFormHtml = "", recentHtml = "", detailsTitle = "Details & Notes", detailsHtml = "", footerHtml = "" }) {
+    return `<div class="overlay" id="ov"><div class="modal"><div class="mhead"><div class="mtitle">${titleHtml}</div><button class="x" id="close">✕</button></div>
+      ${subtitle ? `<div class="msub">${esc(subtitle)}</div>` : ""}
+      ${alerts.map((x) => `<div class="banner">⚠️ ${esc(x)}</div>`).join("")}
+      ${quickHtml}
+      ${this._sect("Status")}${statusHtml}
+      ${blocksHtml}
+      ${this._sect("Log Something")}${logFormHtml}
+      ${this._sect("Recent")}${recentHtml}
+      ${detailsHtml ? `<details><summary class="sect">${esc(detailsTitle)}</summary>${detailsHtml}</details>` : ""}
+      ${footerHtml}
+    </div></div>`;
+  }
+
+  // ---- shared money tile & modal ----
+  _moneyTileHtml({ hasSales, yearIn = 0, yearSpent = 0, extraStatsHtml = "", catLine = "" }) {
+    const net = yearIn - yearSpent;
+    return `<button class="money" id="moneyopen">
+      ${hasSales ? `<div><div class="muted small">In This Year</div><div class="big">${fmtMoney(yearIn)}</div></div>` : ""}
+      <div><div class="muted small">Spent This Year</div><div class="big">${fmtMoney(yearSpent)}</div></div>
+      ${hasSales ? `<div><div class="muted small">Net This Year</div><div class="big ${net >= 0 ? "pos" : "neg"}">${net >= 0 ? "+" : "−"}${fmtMoney(Math.abs(net))}</div></div>` : ""}
+      ${extraStatsHtml}
+      <div class="muted small" style="flex-basis:100%">${catLine || "No purchases or sales logged yet"}<br>Tap for sales, purchases &amp; net ›</div>
+    </button>`;
+  }
+  _moneyModalHtml({ logEid, logOpts, entityLabel, sales = [], spends = [], extraKvs = [] }) {
+    const yr = todayStr().slice(0, 4);
+    const hasSales = sales.length > 0;
+    const realSales = sales.filter((e) => !e.isTrade);
+    const trades = sales.filter((e) => e.isTrade);
+    const allIn = sales.reduce((s, e) => s + (+e.price || 0), 0);
+    const yearIn = sales.filter((e) => (e.date || "").startsWith(yr)).reduce((s, e) => s + (+e.price || 0), 0);
+    const allSpent = spends.reduce((s, e) => s + (+e.price || 0), 0);
+    const yearSpent = spends.filter((e) => (e.date || "").startsWith(yr)).reduce((s, e) => s + (+e.price || 0), 0);
+    const net = allIn - allSpent;
+
+    const kvs = [];
+    if (hasSales) kvs.push(["All time in", `${fmtMoney(allIn)} from ${realSales.length} sale${realSales.length === 1 ? "" : "s"}${trades.length ? ` · ${trades.length} trade${trades.length === 1 ? "" : "s"}` : ""}`]);
+    kvs.push(["All time spent", fmtMoney(allSpent)]);
+    if (hasSales) kvs.push(["Net", `<b class="${net >= 0 ? "pos" : "neg"}">${net >= 0 ? "+" : "−"}${fmtMoney(Math.abs(net))}</b>`]);
+    if (hasSales) kvs.push(["This year in", fmtMoney(yearIn)]);
+    kvs.push(["This year spent", fmtMoney(yearSpent)]);
+    extraKvs.forEach(([k, v]) => { if (v) kvs.push([k, v]); });
+    const kvsHtml = kvs.map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span>${v}</span></div>`).join("");
+
+    // Every Sale grouped by month
+    let everySaleHtml = "";
+    if (hasSales) {
+      const sortedSales = sales.slice().sort((a, b) => (b.sortKey || 0) - (a.sortKey || 0) || (b.date || "").localeCompare(a.date || ""));
+      const groups = [];
+      const groupMap = {};
+      sortedSales.forEach((e) => {
+        const ym = e.date && /^\d{4}-\d{2}/.test(e.date) ? e.date.slice(0, 7) : "";
+        if (!groupMap[ym]) { groupMap[ym] = { ym, items: [], sum: 0 }; groups.push(groupMap[ym]); }
+        groupMap[ym].items.push(e.item);
+        groupMap[ym].sum += +e.price || 0;
+      });
+      const monthBlocks = groups.map((g) => {
+        const label = g.ym ? new Date(dnum(`${g.ym}-01`)).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" }) : "Undated";
+        return `${this._sect(`${label} · ${fmtMoney(g.sum)}`)}${this._logList(logEid, g.items, logOpts)}`;
+      }).join("");
+      everySaleHtml = `${this._sect("Every Sale", { major: true })}${monthBlocks}`;
+    }
+
+    // By <Animal|Tank|Species>
+    const byLine = {};
+    const lineOf = (key) => (byLine[key] = byLine[key] || { rev: 0, n: 0, cnt: 0, first: "9999", last: "", spent: 0 });
+    spends.forEach((e) => { lineOf(e.entity || "General").spent += +e.price || 0; });
+    sales.forEach((e) => {
+      const x = lineOf(e.entity || "General");
+      x.rev += +e.price || 0; x.n++; x.cnt += +e.qty || 0;
+      if (e.date && e.date < x.first) x.first = e.date;
+      if (e.date && e.date > x.last) x.last = e.date;
+    });
+    const byKeys = Object.entries(byLine);
+    let byHtml = "";
+    if (byKeys.length) {
+      byKeys.sort((a, b) => hasSales ? (b[1].rev - b[1].spent) - (a[1].rev - a[1].spent) : b[1].spent - a[1].spent);
+      const rows = byKeys.map(([k, v]) => {
+        if (!hasSales) return `<div class="kv"><span>${esc(k)}</span><span>${fmtMoney(v.spent)} spent</span></div>`;
+        const n = v.rev - v.spent;
+        const range = v.last ? (v.first === v.last ? prettyShort(v.first) : `${prettyShort(v.first)} – ${prettyShort(v.last)}`) : "";
+        return `<div class="kv"><span>${esc(k)}</span><span>${v.n ? `${fmtMoney(v.rev)} in · ${v.cnt ? `${v.cnt} sold · ${fmtMoney(v.rev / v.cnt)} each` : `${v.n} sale${v.n > 1 ? "s" : ""}`}` : "No sales yet"}${v.spent ? `<br>${fmtMoney(v.spent)} spent · <b class="${n >= 0 ? "pos" : "neg"}">${n >= 0 ? "+" : "−"}${fmtMoney(Math.abs(n))} net</b>` : ""}${range ? `<br><span class="muted small">${esc(range)}</span>` : ""}</span></div>`;
+      }).join("");
+      byHtml = `${this._sect(`By ${entityLabel}`)}${rows}`;
+    }
+
+    // Spending by Category
+    const byCat = {};
+    spends.forEach((e) => { const c = e.cat || "Other"; byCat[c] = (byCat[c] || 0) + (+e.price || 0); });
+    const catEntries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+    const catHtml = catEntries.length
+      ? `${this._sect("Spending by Category")}${catEntries.map(([c, v]) => `<div class="kv"><span>${esc(c)}</span><span>${fmtMoney(v)}</span></div>`).join("")}`
+      : "";
+
+    // Every Purchase
+    let everyBuyHtml = "";
+    if (spends.length) {
+      const sortedSpends = spends.slice().sort((a, b) => (b.sortKey || 0) - (a.sortKey || 0) || (b.date || "").localeCompare(a.date || ""));
+      everyBuyHtml = `${this._sect(`Every Purchase (${spends.length})`)}${this._logList(logEid, sortedSpends.map((e) => e.item), logOpts)}`;
+    }
+
+    // Buyers
+    const byBuyer = {};
+    sales.forEach((e) => {
+      if (!e.buyer) return;
+      const y = (byBuyer[e.buyer] = byBuyer[e.buyer] || { rev: 0, n: 0, last: "", what: new Set() });
+      y.rev += +e.price || 0; y.n++;
+      if (e.date && e.date > y.last) y.last = e.date;
+      if (e.what || e.entity) y.what.add(e.entity || e.what);
+    });
+    const buyerEntries = Object.entries(byBuyer).sort((a, b) => b[1].rev - a[1].rev || b[1].n - a[1].n);
+    const buyersHtml = buyerEntries.length
+      ? `${this._sect("Buyers")}${buyerEntries.map(([k, v]) => `<div class="kv"><span>${esc(k)}${v.n > 1 ? ` <span class="badge">repeat ×${v.n}</span>` : ""}</span><span>${fmtMoney(v.rev)}${v.last ? ` · last ${esc(prettyShort(v.last))}` : ""}${v.what.size ? `<br><span class="muted small">${esc([...v.what].filter(Boolean).join(", "))}</span>` : ""}</span></div>`).join("")}`
+      : "";
+
+    return `<div class="overlay" id="ov"><div class="modal"><div class="mhead"><div class="mtitle">Money</div><button class="x" id="close">✕</button></div>
+      ${kvsHtml}${everySaleHtml}${byHtml}${catHtml}${everyBuyHtml}${buyersHtml}
+      <div class="row2" style="margin-top:14px"><button class="primary alt" id="moneybuy">🧾 Log a Purchase</button><button class="primary alt" id="moneysale">💵 Log a Sale</button></div>
+    </div></div>`;
+  }
+
+  // ---- shared Log a Purchase modal ----
+  _purchaseModalHtml(cfg) {
+    const s = this._state;
+    const cat = s.bcat || cfg.cats[0];
+    const isAnimal = Boolean(cfg.animalMode && cat === "Animal");
+    const catSelect = `<label>Category<select id="bcat">${cfg.cats.map((c) => `<option value="${esc(c)}" ${c === cat ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>`;
+    const body = isAnimal
+      ? `${catSelect}
+        <label>New Animal's Name<input id="bwhat" placeholder="e.g. Nova"></label>
+        <label>Species<input id="bspecies" placeholder="e.g. False water cobra (Hydrodynastes gigas)"></label>
+        <div class="row2"><label>Total Paid $<input id="bprice" inputmode="decimal" placeholder="0 if free"></label><label>Sex<input id="bsex" placeholder="optional"></label></div>
+        <label>Note (optional)<input id="bnote" placeholder="Breeder / where from (optional)"></label>
+        <div class="muted small">Adds the animal to the room. Open it afterwards to set prey, feeding interval and temps.</div>`
+      : `<label>What<input id="bwhat" placeholder="${esc(cfg.whatPh || "")}"></label>
+        <label>Total Paid $<input id="bprice" inputmode="decimal" placeholder="incl. shipping/tax"></label>
+        ${cfg.showQty ? `<label>How Many (optional)<input id="bqty" inputmode="numeric" placeholder="optional"></label>` : ""}
+        ${catSelect}
+        <label>For Which ${esc(cfg.forLabel)}<select id="bfor"><option value="">General (no ${esc(cfg.forLabel.toLowerCase())})</option>${cfg.forItems.map(([v, t]) => `<option value="${esc(v)}" ${v === (s.bfor || "") ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>
+        <label>Note (optional)<input id="bnote" placeholder="Note (optional)"></label>`;
+    return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Log a Purchase</div><button class="x" id="close">✕</button></div>
+      ${cfg.hint ? `<div class="muted small">${esc(cfg.hint)}</div>` : ""}
+      ${body}
+      <label>Date<input id="bdate" type="date" value="${todayStr()}"></label>
+      <button class="primary wide" id="bsave" ${s.busy ? "disabled" : ""}>${isAnimal ? "Add Animal + Log Purchase" : "Log Purchase"}</button>
+    </div></div>`;
+  }
+  _bindPurchase(cfg) {
+    const r = this.shadowRoot, s = this._state;
+    if (s.modal !== "buy") return;
+    r.getElementById("bcat")?.addEventListener("change", (e) => {
+      s.bcat = e.target.value;
+      const bf = r.getElementById("bfor"); if (bf) s.bfor = bf.value;
+      if (cfg.animalMode) this._render();
+    });
+    r.getElementById("bfor")?.addEventListener("change", (e) => { s.bfor = e.target.value; });
+    r.getElementById("bsave")?.addEventListener("click", async () => {
+      const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
+      const what = g("bwhat"), price = g("bprice").replace("$", ""), cat = g("bcat") || cfg.cats[0];
+      const note = g("bnote"), date = g("bdate"), forVal = g("bfor"), qty = g("bqty");
+      if (cfg.animalMode && cat === "Animal") {
+        if (!what) { this._toast("Give the new animal a name"); return; }
+        if (!/^\d+(\.\d+)?$/.test(price)) { this._toast("Enter the total paid (0 if free)"); return; }
+        await cfg.onAnimal({ what, species: g("bspecies"), price: +price, sex: g("bsex"), note, date });
+        return;
+      }
+      if (!what) { this._toast("Say what you bought"); return; }
+      if (!/^\d+(\.\d+)?$/.test(price)) { this._toast("Enter the total paid"); return; }
+      if (qty && !/^\d+$/.test(qty)) { this._toast("How many must be a whole number"); return; }
+      const ok = await cfg.onSubmit({ what, price: +price, cat, forVal, qty: qty ? +qty : null, note, date });
+      if (ok) { s.modal = null; s.bcat = null; s.bfor = ""; this._render(); }
+    });
+  }
+
+  // ---- shared Log a Sale modal ----
+  _saleModalHtml(cfg) {
+    const s = this._state;
+    const isTrade = Boolean(cfg.hasTrade && s.saleType === "Traded");
+    const selCat = s.saleCat || cfg.defaultCat || cfg.cats[0];
+    const selFor = s.saleFor || "";
+    return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Log a Sale</div><button class="x" id="close">✕</button></div>
+      ${cfg.hint ? `<div class="muted small">${esc(cfg.hint)}</div>` : ""}
+      ${cfg.hasTrade ? `<label>Type<select id="stype"><option value="Sold" ${!isTrade ? "selected" : ""}>Sold</option><option value="Traded" ${isTrade ? "selected" : ""}>Traded</option></select></label>` : ""}
+      <label>What<input id="swhat" placeholder="${esc(cfg.whatPh || "")}"></label>
+      <label>How Many<input id="sqty" inputmode="numeric" placeholder="${esc(cfg.qtyPh || "e.g. 10")}"></label>
+      <label>Total Received $${isTrade ? " (optional)" : ""}<input id="sprice" inputmode="decimal" placeholder="${isTrade ? "optional" : "e.g. 25"}"></label>
+      <label>${isTrade ? "Traded With" : "Buyer"}<input id="sbuyer" placeholder="${isTrade ? "Who you traded with (optional)" : "Buyer (optional)"}"></label>
+      <label>Category<select id="scat">${cfg.cats.map((c) => `<option value="${esc(c)}" ${c === selCat ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
+      <label>For Which ${esc(cfg.forLabel)}<select id="sfor"><option value="">General (no ${esc(cfg.forLabel.toLowerCase())})</option>${cfg.forItems.map(([v, t]) => `<option value="${esc(v)}" ${v === selFor ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>
+      <label>Note (optional)<input id="snote" placeholder="Note (optional)"></label>
+      <label>Date<input id="sdate" type="date" value="${todayStr()}"></label>
+      <button class="primary wide" id="ssave" ${s.busy ? "disabled" : ""}>${isTrade ? "Log Trade" : "Log Sale"}</button>
+    </div></div>`;
+  }
+  _bindSale(cfg) {
+    const r = this.shadowRoot, s = this._state;
+    if (s.modal !== "sale") return;
+    r.getElementById("stype")?.addEventListener("change", (e) => {
+      s.saleType = e.target.value;
+      const sf = r.getElementById("sfor"); if (sf) s.saleFor = sf.value;
+      const sc = r.getElementById("scat"); if (sc) s.saleCat = sc.value;
+      this._render();
+    });
+    r.getElementById("sfor")?.addEventListener("change", (e) => { s.saleFor = e.target.value; });
+    r.getElementById("scat")?.addEventListener("change", (e) => { s.saleCat = e.target.value; });
+    r.getElementById("ssave")?.addEventListener("click", async () => {
+      const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
+      const type = cfg.hasTrade ? (g("stype") || s.saleType || "Sold") : "sale";
+      const isTrade = type === "Traded";
+      const what = g("swhat"), qty = g("sqty"), price = g("sprice").replace("$", "");
+      const buyer = g("sbuyer"), cat = g("scat") || cfg.cats[0], forVal = g("sfor"), note = g("snote"), date = g("sdate");
+      if (!isTrade) {
+        if (!/^\d+(\.\d+)?$/.test(price)) { this._toast("Enter the total received"); return; }
+      } else if (price && !/^\d+(\.\d+)?$/.test(price)) {
+        this._toast("Total received must be a number"); return;
+      }
+      if (qty && !/^\d+$/.test(qty)) { this._toast("How many must be a whole number"); return; }
+      const ok = await cfg.onSubmit({ type, isTrade, what, qty: qty ? +qty : null, price: price !== "" ? +price : null, buyer, cat, forVal, note, date });
+      if (ok) { s.modal = null; s.saleType = "Sold"; s.saleFor = ""; s.saleCat = null; this._render(); }
+    });
+  }
+
+  // ---- shared log list with edit/delete ----
+  _canEditLog() { return true; }
+  _formatLog(l, opts) {
+    let text = l.summary;
+    const strip = Array.isArray(opts) ? opts : (opts && opts.strip) || [];
+    strip.forEach((x) => { text = text.replace(x, ""); });
+    return text;
+  }
+  _logList(eid, logs, opts) {
+    if (!logs.length) return `<div class="muted">Nothing logged yet.</div>`;
+    return logs.map((l) => {
+      const d = l._d || parse(l.description);
+      const conf = this._state.confirmDel === l.uid;
+      if (this._state.editLog === l.uid) return this._editLogHtml(l);
+      const text = this._formatLog(l, opts);
+      const showNote = d.note && !text.includes(d.note);
+      return `<div class="logline"><div><div>${esc(text)}</div>${showNote ? `<div class="muted small">${esc(d.note)}</div>` : ""}</div>
+        ${this._lineBtns(eid, l, conf)}</div>`;
+    }).join("");
+  }
+  _lineBtns(eid, l, conf) {
+    const editBtn = this._canEditLog(l) ? `<button class="del" data-editlog="${esc(l.uid)}" data-eid="${eid}" aria-label="Edit">✏️</button>` : "";
+    return `<span class="lbtns">${editBtn}<button class="del ${conf ? "on" : ""}" data-del="${esc(l.uid)}" data-eid="${eid}" data-label="${esc(l.summary)}">${conf ? "Delete?" : "✕"}</button></span>`;
+  }
+  // ---- edit a log entry in place: fields come from the subclass ----
+  _editLogHtml(l) {
+    const d = l._d || parse(l.description);
+    const f = this._editFields(d);
+    const val = (k) => (k === "price" && d[k] != null && d[k] !== "" ? (+d[k]).toFixed(2).replace(/\.00$/, "") : d[k] ?? "");
+    return `<div class="logedit"><div class="muted small">Editing: ${esc(l.summary)}</div>
+      ${f.map(([k, label, kind]) => kind === "select" ? `<label>${label}<select id="le_${k}">${(this._editOptions(k) || []).map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(d[k] ?? "") ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`
+        : `<label>${label}<input id="le_${k}" ${kind === "num" ? 'inputmode="decimal"' : ""} ${k === "date" ? 'type="date"' : ""} value="${esc(val(k))}"></label>`).join("")}
+      <div class="row2" style="margin-top:10px"><button class="primary alt" id="lecancel">Cancel</button><button class="primary" id="lesave">Save</button></div></div>`;
+  }
+  _editOptions() { return []; }
+  async _saveLogEdit() {
+    const r = this.shadowRoot, s = this._state, eid = s.editLogEid;
+    const it = this._items(eid).find((x) => x.uid === s.editLog);
+    if (!it) { this._toast("⚠️ That entry is gone (deleted elsewhere?)"); s.editLog = null; this._render(); return; }
+    const old = parse(it.description), d = { ...old };
+    for (const [k, label, kind] of this._editFields(old)) {
+      const el = r.getElementById(`le_${k}`); if (!el) continue;
+      const v = el.value.trim();
+      if (k === "date") {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { this._toast("Pick a date"); return; }
+        if (v !== old.date) {
+          // keep the time-of-day part of the sort key, move the day
+          const off = old.sortKey != null && old.date ? old.sortKey - (dnum(old.date) + 7 * 3600000) : (old.ts || 0) % DAY;
+          d.date = v; d.sortKey = dnum(v) + 7 * 3600000 + off;
+        }
+        continue;
+      }
+      if (v === "") { delete d[k]; continue; }
+      if (kind === "num") { const n = v.replace("$", ""); if (!/^\d+(\.\d+)?$/.test(n)) { this._toast(`${label} must be a number`); return; } d[k] = +n; }
+      else d[k] = v;
+    }
+    if (JSON.stringify(d) === JSON.stringify(old)) { s.editLog = null; this._render(); return; }
+    const summary = this._summaryFor(d, it.summary);
+    try {
+      await this._hass.callService("todo", "update_item", { entity_id: eid, item: it.uid, rename: summary, description: JSON.stringify(d) });
+      this._toast(`✅ Saved: ${summary}`); s.editLog = null;
+    } catch (e) { this._toast(`⚠️ Not saved: ${e.message || e}`); }
+    this._render();
+  }
+
+  // keep typed values + scroll across re-renders
+  _snapshot() {
+    const keep = {}; const r = this.shadowRoot;
+    r.querySelectorAll("input, textarea, select").forEach((el) => { if (el.id) keep[el.id] = el.value; });
+    const ov = r.getElementById("ov");
+    return { keep, scroll: ov ? ov.scrollTop : null };
+  }
+  _restore(snap) {
+    const r = this.shadowRoot;
+    Object.entries(snap.keep).forEach(([id, v]) => { if (this._skipLe && id.startsWith("le_")) return; const el = r.getElementById(id); if (el && (el.tagName !== "SELECT" || id.startsWith("ed_") || id.startsWith("le_"))) el.value = v; });
+    this._skipLe = false;
+    const ov = r.getElementById("ov"); if (ov && snap.scroll != null) ov.scrollTop = snap.scroll;
+    if (this._state.asking && this._state.askText) { const t = r.getElementById("asktext"); if (t) t.value = this._state.askText; }
+  }
+  _bindCommon(askService) {
+    const r = this.shadowRoot, s = this._state;
+    r.getElementById("askbtn")?.addEventListener("click", () => this._ask(askService));
+    r.getElementById("asktext")?.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); this._ask(askService); } });
+    r.getElementById("ansclose")?.addEventListener("click", () => { s.answer = null; this._render(); });
+    const close = () => { Object.assign(s, { open: null, modal: null, confirmDel: null, editing: null, confirmArch: null, editLog: null, bcat: null, bfor: "", saleType: "Sold", saleFor: "", saleCat: null }); this._render(); };
+    r.getElementById("close")?.addEventListener("click", close);
+    const ov = r.getElementById("ov"); if (ov) ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
+    const openBuy = () => { Object.assign(s, { modal: "buy", bcat: null, bfor: "", open: null, editing: null, editLog: null, confirmDel: null }); this._render(); };
+    const openSale = () => { Object.assign(s, { modal: "sale", saleType: "Sold", saleFor: "", saleCat: null, open: null, editing: null, editLog: null, confirmDel: null }); this._render(); };
+    r.getElementById("buyopen")?.addEventListener("click", openBuy);
+    r.getElementById("moneybuy")?.addEventListener("click", openBuy);
+    r.getElementById("saleopen")?.addEventListener("click", openSale);
+    r.getElementById("moneysale")?.addEventListener("click", openSale);
+    r.getElementById("moneyopen")?.addEventListener("click", () => { Object.assign(s, { modal: "money", open: null, editing: null, editLog: null, confirmDel: null }); this._render(); });
+    r.querySelectorAll("[data-del]").forEach((el) => el.addEventListener("click", () => {
+      if (s.confirmDel === el.dataset.del) this._removeLog(el.dataset.eid, el.dataset.del, el.dataset.label);
+      else { s.confirmDel = el.dataset.del; this._render(); }
+    }));
+    r.querySelectorAll("[data-editlog]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { editLog: el.dataset.editlog, editLogEid: el.dataset.eid, confirmDel: null }); this._skipLe = true; this._render(); }));
+    r.getElementById("lecancel")?.addEventListener("click", () => { s.editLog = null; this._render(); });
+    r.getElementById("lesave")?.addEventListener("click", () => this._saveLogEdit());
+    r.getElementById("layoutundo")?.addEventListener("click", () => this._layoutUndo());
+    r.querySelectorAll("[data-nav]").forEach((el) => el.addEventListener("click", () => {
+      history.pushState(null, "", el.dataset.nav); window.dispatchEvent(new CustomEvent("location-changed"));
+    }));
+  }
+}
+
+const STYLE = `
+ha-card { padding: 16px; }
+.head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+.title { font-size: 1.5em; font-weight: 700; }
+.big { font-size: 1.15em; font-weight: 600; margin-top: 2px; }
+.muted { color: var(--secondary-text-color); font-size: .9em; }
+.small { font-size: .8em; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; }
+.tile { text-align: left; border: 1px solid var(--divider-color); border-left: 5px solid var(--divider-color); border-radius: 12px; padding: 10px 12px; background: var(--card-background-color); color: var(--primary-text-color); cursor: pointer; font: inherit; }
+.tile:active { transform: scale(.98); }
+.st-ok { border-left-color: var(--success-color, #43a047); }
+.st-due { border-left-color: var(--warning-color, #ffa000); }
+.st-late { border-left-color: var(--error-color, #db4437); }
+.st-blue { border-left-color: #4f8bd6; }
+.st-planned { border-left-color: var(--secondary-text-color); border-style: dashed; }
+.tname { font-weight: 700; font-size: 1.05em; }
+.tstat { margin-top: 4px; font-size: .92em; font-weight: 600; }
+.tsub { margin-top: 2px; font-size: .8em; color: var(--secondary-text-color); }
+.sens { margin-top: 4px; font-size: .85em; }
+.in { color: var(--success-color, #43a047); } .out { color: var(--warning-color, #ffa000); font-weight: 600; }
+.badge { display: inline-block; margin-top: 4px; font-size: .75em; padding: 2px 6px; border-radius: 8px; background: var(--secondary-background-color); }
+.badge.warn { background: rgba(255,160,0,.18); color: var(--warning-color, #ffa000); }
+.banner { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(255,160,0,.15); color: var(--warning-color, #ffa000); font-weight: 600; }
+button.primary { background: var(--primary-color); color: var(--text-primary-color, #fff); border: none; border-radius: 10px; padding: 10px 14px; font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
+button.primary.alt { background: var(--secondary-background-color); color: var(--primary-text-color); border: 1px solid var(--divider-color); }
+button.primary.small { padding: 6px 10px; font-size: .85em; }
+button.primary:disabled, .qb:disabled { opacity: .5; }
+button.wide { width: 100%; margin-top: 10px; }
+.sect { margin: 16px 0 6px; font-weight: 700; text-transform: uppercase; font-size: .78em; letter-spacing: .06em; color: var(--secondary-text-color); cursor: default; }
+.sect.sect-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+details summary.sect { cursor: pointer; }
+.sect2 { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 8px; font-weight: 700; font-size: 1.05em; }
+.kv { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--divider-color); font-size: .93em; }
+.kv span:first-child { color: var(--secondary-text-color); white-space: nowrap; }
+.kv span:last-child { text-align: right; }
+.notes { margin-top: 10px; padding: 10px; border-radius: 10px; background: var(--secondary-background-color); white-space: pre-wrap; font-size: .9em; line-height: 1.4; }
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 999; display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 24px 8px; }
+.modal { background: var(--card-background-color, #1c1c1c); color: var(--primary-text-color); border-radius: 16px; padding: 16px; width: 100%; max-width: 560px; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
+.modal.small { max-width: 420px; }
+.mhead { display: flex; justify-content: space-between; align-items: center; }
+.mtitle { font-size: 1.35em; font-weight: 700; }
+.msub { color: var(--secondary-text-color); margin-top: 2px; font-size: .9em; }
+.x { background: none; border: none; color: var(--primary-text-color); font-size: 1.4em; cursor: pointer; padding: 4px 8px; }
+.quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; margin: 10px 0 4px; }
+.qb { border: 1px solid var(--divider-color); border-radius: 10px; padding: 12px 4px; background: var(--secondary-background-color); color: var(--primary-text-color); font: inherit; font-weight: 600; cursor: pointer; }
+select, input, textarea { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 6px; border-radius: 10px; border: 1px solid var(--divider-color); background: var(--secondary-background-color); color: var(--primary-text-color); font: inherit; }
+input[type=checkbox] { width: auto; margin: 0 6px 0 0; }
+label { display: block; margin-top: 10px; font-size: .9em; }
+label.chk { display: flex; align-items: center; }
+.row2 { display: flex; gap: 8px; align-items: stretch; margin-top: 6px; }
+.row2 > * { flex: 1; margin-top: 0; }
+.row2 button { flex: 0 0 auto; }
+.logline { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; padding: 6px 0; border-bottom: 1px solid var(--divider-color); font-size: .9em; }
+.del { background: none; border: 1px solid transparent; color: var(--secondary-text-color); border-radius: 8px; cursor: pointer; padding: 2px 8px; font: inherit; white-space: nowrap; }
+.del.on { color: var(--error-color, #db4437); border-color: var(--error-color, #db4437); font-weight: 600; }
+.ask { display: flex; gap: 8px; align-items: stretch; margin-bottom: 10px; }
+.ask textarea { flex: 1; margin-top: 0; resize: vertical; }
+.answer { padding: 12px; border-radius: 12px; background: var(--secondary-background-color); margin-bottom: 12px; line-height: 1.4; }
+.ahead { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.good { margin: 6px 0; font-weight: 600; color: var(--success-color, #43a047); }
+.bad { margin: 6px 0; font-weight: 600; color: var(--warning-color, #ffa000); }
+.fzgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.fz { display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid var(--divider-color); border-radius: 12px; }
+.fz.low { border-color: var(--warning-color, #ffa000); }
+.fzn { font-size: 1.4em; font-weight: 700; text-align: right; }
+.wchart { width: 100%; height: auto; display: block; margin-top: 4px; }
+.hbtns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+.link { background: none; border: none; color: var(--primary-color); font: inherit; cursor: pointer; padding: 6px 0; }
+.link.small { font-size: inherit; padding: 0; }
+.link.danger { color: var(--error-color, #db4437); }
+.pos { color: var(--success-color, #43a047); } .neg { color: var(--error-color, #db4437); } .warnc { color: var(--warning-color, #ffa000); }
+.seg { display: flex; gap: 6px; margin-top: 4px; }
+.segb { flex: 1; border: 1px solid var(--divider-color); border-radius: 8px; padding: 6px; background: var(--secondary-background-color); color: var(--primary-text-color); font: inherit; cursor: pointer; }
+.segb.on { background: var(--primary-color); color: var(--text-primary-color, #fff); border-color: var(--primary-color); }
+.hist { width: 100%; height: 80px; margin-top: 4px; border-radius: 8px; background: var(--secondary-background-color); }
+.logedit { padding: 10px; margin: 6px 0; border: 1px solid var(--primary-color); border-radius: 10px; }
+.lbtns { display: flex; gap: 2px; flex: 0 0 auto; }
+.kv.gear button { margin-top: 4px; }
+button.money { width: 100%; text-align: left; background: var(--card-background-color); color: var(--primary-text-color); font: inherit; cursor: pointer; }
+.money { display: flex; gap: 24px; align-items: flex-end; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--divider-color); border-radius: 12px; margin-bottom: 4px; }
+`;
+
+Object.assign(ARC, {
+  esc, parse, DAY, todayStr, dnum, dstr, addDays, daysBetween, nextFri, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG,
+  RoomCardBase, STYLE, _loaded: true,
+});
+})();

@@ -1,234 +1,16 @@
 // Reptile Room + Fish Room cards for Home Assistant.
 // Data lives in local_todo lists; each item's description is a JSON record.
 (() => {
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const parse = (d) => { try { const j = JSON.parse(d || "{}"); return j && typeof j === "object" ? j : {}; } catch (e) { return {}; } };
-const DAY = 86400000;
-// dates are YYYY-MM-DD in Phoenix time (no DST, UTC-7)
-const todayStr = () => new Date(Date.now() - 7 * 3600000).toISOString().slice(0, 10);
-const dnum = (s) => Date.parse(s + "T00:00:00Z");
-const dstr = (n) => new Date(n).toISOString().slice(0, 10);
-const addDays = (s, n) => dstr(dnum(s) + n * DAY);
-const daysBetween = (a, b) => Math.round((dnum(b) - dnum(a)) / DAY);
-const nextFri = (s) => { const d = new Date(dnum(s)); const add = (5 - d.getUTCDay() + 7) % 7; return addDays(s, add); };
-const pretty = (s) => { if (!s) return "—"; const d = new Date(dnum(s)); return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }); };
-const ago = (s) => { if (!s) return ""; const n = daysBetween(s, todayStr()); return n === 0 ? "today" : n === 1 ? "yesterday" : n < 0 ? `in ${-n}d` : `${n}d ago`; };
-const g2oz = (g) => (g / 28.3495).toFixed(g < 100 ? 2 : 1);
-const fmtG = (g) => g == null || g === "" ? "" : `${+(+g).toFixed(1)} g (${g2oz(+g)} oz)`;
-
-class BaseRoomCard extends HTMLElement {
-  setConfig(config) { this._config = config || {}; }
-  getCardSize() { return 10; }
-  getGridOptions() { return { columns: "full" }; }
-  set hass(hass) {
-    const first = !this._hass;
-    this._hass = hass;
-    if (first) { this._state = {}; this._data = {}; this.attachShadow({ mode: "open" }); this._subscribe(); this._render(); }
-    else if (this._wantsLive && !this.shadowRoot.activeElement && Date.now() - (this._lastLive || 0) > 30000) { this._lastLive = Date.now(); this._render(); }
-  }
-  connectedCallback() { if (this._hass && !this._subs) this._subscribe(); }
-  disconnectedCallback() { (this._subs || []).forEach((p) => p.then((u) => u && u()).catch(() => {})); this._subs = null; }
-  _subscribe() {
-    if (!this._hass || this._subs) return;
-    const c = this._hass.connection;
-    this._subs = this.LISTS.map((eid) => c.subscribeMessage((m) => { this._data[eid] = m.items || []; this._render(); }, { type: "todo/item/subscribe", entity_id: eid }));
-  }
-  _items(eid) { return this._data[eid] || []; }
-  // ---- page settings (whitelisted, changed via script.page_settings_update) ----
-  _settingsDoc() { const it = this._items(this.SETTINGS_LIST).find((x) => x.summary === "Page Settings"); return it ? parse(it.description) : {}; }
-  _st() { const c = this._settingsDoc().current; return c && typeof c === "object" ? c : {}; }
-  _lbl(key, def) { const l = this._st().labels; return (l && typeof l[key] === "string" && l[key]) || def; }
-  _show(field) { const t = this._st().tile; return !Array.isArray(t) || t.includes(field); }
-  _sections(defs) {
-    // defs: [[key, html]] in default order; apply order + hide
-    const st = this._st(), hide = Array.isArray(st.hide) ? st.hide : [], order = Array.isArray(st.order) ? st.order : [];
-    const keys = defs.map((d) => d[0]); const map = Object.fromEntries(defs);
-    const seq = order.filter((k) => keys.includes(k)).concat(keys.filter((k) => !order.includes(k)));
-    const hidden = seq.filter((k) => hide.includes(k));
-    return seq.filter((k) => !hide.includes(k)).map((k) => map[k]).join("") + (hidden.length ? `<div class="muted small" style="margin-top:10px">Hidden: ${hidden.join(", ")} (ask the box to show them)</div>` : "");
-  }
-  _styleExtra() {
-    const st = this._st(), a = (this.ACCENTS || {})[st.accent];
-    let css = "";
-    if (a) css += `:host { --t-accent: ${a}; } button.primary { background: ${a}; } .sect { color: ${a}; } .qb:active, .segb.on { background: ${a}; border-color: ${a}; } .logedit { border-color: ${a}; }`;
-    if (st.density === "compact") css += `.grid { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 7px; } .tile { padding: 7px 9px; } .tname { font-size: .95em; } .tstat { font-size: .85em; margin-top: 2px; } .tsub { font-size: .74em; } .badge { font-size: .7em; } .sect2 { margin: 12px 0 6px; } ha-card { padding: 14px; }`;
-    return css;
-  }
-  _undoHtml() { const d = this._settingsDoc(); return d.prev && JSON.stringify(d.prev) !== JSON.stringify(d.current || {}) ? `<div style="text-align:right;margin-top:10px"><button class="link small" id="layoutundo">↩️ Undo last layout change</button></div>` : ""; }
-  async _layoutUndo() {
-    const r = await this._script("page_settings_update", { page: this.PAGE, undo: true });
-    this._toast(r.ok ? `✅ ${r.summary}` : `⚠️ Couldn't undo: ${r.error}`);
-  }
-  _toast(message) { this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message, duration: 4500 }, bubbles: true, composed: true })); }
-  async _script(service, data) {
-    try {
-      const res = await this._hass.connection.sendMessagePromise({ type: "call_service", domain: "script", service, service_data: data, return_response: true });
-      return (res && res.response) || { ok: false, error: "No response" };
-    } catch (e) { return { ok: false, error: e.message || String(e) }; }
-  }
-  _toastUndo(message, eid, id) {
-    this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message, duration: 10000, action: { text: "Undo", action: () => this._undo(eid, id) } }, bubbles: true, composed: true }));
-  }
-  async _undo(eid, id) {
-    for (let i = 0; i < 6; i++) {
-      const it = (this._data[eid] || []).find((x) => parse(x.description).id === id);
-      if (it) {
-        try { await this._hass.callService("todo", "remove_item", { entity_id: eid, item: it.uid }); this._toast(`↩️ Undone: ${it.summary}`); }
-        catch (e) { this._toast(`⚠️ Couldn't undo: ${e.message || e}`); }
-        return;
-      }
-      await new Promise((res) => setTimeout(res, 700));
-    }
-    this._toast("⚠️ Couldn't find that entry to undo. Delete it from Recent instead.");
-  }
-  async _logVia(service, data, busyKey, eid) {
-    if (busyKey) { this._state.busy = busyKey; this._render(); }
-    const r = await this._script(service, data);
-    if (busyKey) { this._state.busy = null; }
-    if (r.ok && r.id && eid) this._toastUndo(`✅ Logged: ${r.summary}`, eid, r.id);
-    else if (r.ok) this._toast(`✅ ${r.summary}`);
-    else this._toast(`⚠️ Not saved: ${r.error || "unknown error"}`);
-    this._render();
-    return r.ok;
-  }
-  // only the fields that changed; "" clears to empty, numbers stay numbers
-  _diff(old, fields) {
-    const ch = {};
-    for (const [k, v] of Object.entries(fields)) {
-      const o = old[k];
-      if (Array.isArray(v) ? JSON.stringify(v) !== JSON.stringify(o) : String(v ?? "") !== String(o ?? "")) ch[k] = v;
-    }
-    return ch;
-  }
-  async _removeLog(eid, uid, label) {
-    try { await this._hass.callService("todo", "remove_item", { entity_id: eid, item: uid }); this._toast(`🗑️ Deleted: ${label}`); }
-    catch (e) { this._toast(`⚠️ Couldn't delete: ${e.message || e}`); }
-    this._state.confirmDel = null; this._render();
-  }
-  async _ask(service) {
-    const r = this.shadowRoot;
-    const text = r.getElementById("asktext").value.trim();
-    if (!text || this._state.asking) return;
-    Object.assign(this._state, { asking: true, answer: null, askText: text }); this._render();
-    const out = await this._script(service, { text });
-    if (out.reply !== undefined) {
-      this._state.answer = { q: text, reply: out.reply || "No answer came back.", done: out.done || [], failed: out.failed || [] };
-      this._state.askText = "";
-      if ((out.done || []).length) this._toast(`✅ Logged ${out.done.length} thing${out.done.length === 1 ? "" : "s"}`);
-    } else {
-      this._state.answer = { q: text, reply: `⚠️ Couldn't reach Gemini: ${out.error}. Nothing was logged.`, done: [], failed: [] };
-    }
-    this._state.asking = false;
-    const box = this.shadowRoot.getElementById("asktext"); if (box) box.value = this._state.askText || "";
-    this._render();
-  }
-  _askHtml(ph) {
-    const s = this._state;
-    return `<div class="ask"><textarea id="asktext" rows="1" placeholder="${esc(ph)}" ${s.asking ? "disabled" : ""}></textarea>
-      <button class="primary" id="askbtn" ${s.asking ? "disabled" : ""}>${s.asking ? "⏳" : esc(this._lbl("send", "Send"))}</button></div>
-      ${s.asking ? `<div class="answer muted">⏳ Working on: “${esc(s.askText)}”…</div>` : ""}
-      ${s.answer ? `<div class="answer"><div class="ahead"><span class="muted">You: ${esc(s.answer.q)}</span><button class="x" id="ansclose">✕</button></div>
-        ${s.answer.done.length ? `<div class="good">${s.answer.done.map((d) => `✅ ${esc(d)}`).join("<br>")}</div>` : ""}
-        ${s.answer.failed.length ? `<div class="bad">${s.answer.failed.map((d) => `⚠️ Not logged: ${esc(d)}`).join("<br>")}</div>` : ""}
-        <div>${esc(s.answer.reply)}</div></div>` : ""}`;
-  }
-  _logList(eid, logs, strip) {
-    if (!logs.length) return `<div class="muted">Nothing logged yet.</div>`;
-    return logs.map((l) => {
-      const d = l._d; const conf = this._state.confirmDel === l.uid;
-      if (this._state.editLog === l.uid) return this._editLogHtml(l);
-      let text = l.summary; (strip || []).forEach((x) => { text = text.replace(x, ""); });
-      return `<div class="logline"><div><div>${esc(text)}</div>${d.note ? `<div class="muted small">${esc(d.note)}</div>` : ""}</div>
-        ${this._lineBtns(eid, l, conf)}</div>`;
-    }).join("");
-  }
-  _lineBtns(eid, l, conf) {
-    return `<span class="lbtns"><button class="del" data-editlog="${esc(l.uid)}" data-eid="${eid}" aria-label="Edit">✏️</button><button class="del ${conf ? "on" : ""}" data-del="${esc(l.uid)}" data-eid="${eid}" data-label="${esc(l.summary)}">${conf ? "Delete?" : "✕"}</button></span>`;
-  }
-  // ---- edit a log entry in place: fields come from the subclass ----
-  _editLogHtml(l) {
-    const d = l._d;
-    const f = this._editFields(d);
-    const val = (k) => (k === "price" && d[k] != null && d[k] !== "" ? (+d[k]).toFixed(2).replace(/\.00$/, "") : d[k] ?? "");
-    return `<div class="logedit"><div class="muted small">Editing: ${esc(l.summary)}</div>
-      ${f.map(([k, label, kind]) => kind === "select" ? `<label>${label}<select id="le_${k}">${(this._editOptions(k) || []).map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(d[k] ?? "") ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`
-        : `<label>${label}<input id="le_${k}" ${kind === "num" ? 'inputmode="decimal"' : ""} ${k === "date" ? 'type="date"' : ""} value="${esc(val(k))}"></label>`).join("")}
-      <div class="row2" style="margin-top:10px"><button class="primary alt" id="lecancel">Cancel</button><button class="primary" id="lesave">Save</button></div></div>`;
-  }
-  _editOptions() { return []; }
-  async _saveLogEdit() {
-    const r = this.shadowRoot, s = this._state, eid = s.editLogEid;
-    const it = this._items(eid).find((x) => x.uid === s.editLog);
-    if (!it) { this._toast("⚠️ That entry is gone (deleted elsewhere?)"); s.editLog = null; this._render(); return; }
-    const old = parse(it.description), d = { ...old };
-    for (const [k, label, kind] of this._editFields(old)) {
-      const el = r.getElementById(`le_${k}`); if (!el) continue;
-      const v = el.value.trim();
-      if (k === "date") {
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { this._toast("Pick a date"); return; }
-        if (v !== old.date) {
-          // keep the time-of-day part of the sort key, move the day
-          const off = old.sortKey != null && old.date ? old.sortKey - (dnum(old.date) + 7 * 3600000) : (old.ts || 0) % DAY;
-          d.date = v; d.sortKey = dnum(v) + 7 * 3600000 + off;
-        }
-        continue;
-      }
-      if (v === "") { delete d[k]; continue; }
-      if (kind === "num") { const n = v.replace("$", ""); if (!/^\d+(\.\d+)?$/.test(n)) { this._toast(`${label} must be a number`); return; } d[k] = +n; }
-      else d[k] = v;
-    }
-    if (JSON.stringify(d) === JSON.stringify(old)) { s.editLog = null; this._render(); return; }
-    const summary = this._summaryFor(d, it.summary);
-    try {
-      await this._hass.callService("todo", "update_item", { entity_id: eid, item: it.uid, rename: summary, description: JSON.stringify(d) });
-      this._toast(`✅ Saved: ${summary}`); s.editLog = null;
-    } catch (e) { this._toast(`⚠️ Not saved: ${e.message || e}`); }
-    this._render();
-  }
-  // keep typed values + scroll across re-renders
-  _snapshot() {
-    const keep = {}; const r = this.shadowRoot;
-    r.querySelectorAll("input, textarea, select").forEach((el) => { if (el.id) keep[el.id] = el.value; });
-    const ov = r.getElementById("ov");
-    return { keep, scroll: ov ? ov.scrollTop : null };
-  }
-  _restore(snap) {
-    const r = this.shadowRoot;
-    Object.entries(snap.keep).forEach(([id, v]) => { if (this._skipLe && id.startsWith("le_")) return; const el = r.getElementById(id); if (el && (el.tagName !== "SELECT" || id.startsWith("ed_") || id.startsWith("le_"))) el.value = v; });
-    this._skipLe = false;
-    const ov = r.getElementById("ov"); if (ov && snap.scroll != null) ov.scrollTop = snap.scroll;
-    if (this._state.asking && this._state.askText) { const t = r.getElementById("asktext"); if (t) t.value = this._state.askText; }
-  }
-  _bindCommon(askService) {
-    const r = this.shadowRoot;
-    r.getElementById("askbtn")?.addEventListener("click", () => this._ask(askService));
-    r.getElementById("asktext")?.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); this._ask(askService); } });
-    r.getElementById("ansclose")?.addEventListener("click", () => { this._state.answer = null; this._render(); });
-    const close = () => { Object.assign(this._state, { open: null, modal: null, confirmDel: null, editing: null, confirmArch: null, editLog: null }); this._render(); };
-    r.getElementById("close")?.addEventListener("click", close);
-    const ov = r.getElementById("ov"); if (ov) ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
-    r.querySelectorAll("[data-del]").forEach((el) => el.addEventListener("click", () => {
-      if (this._state.confirmDel === el.dataset.del) this._removeLog(el.dataset.eid, el.dataset.del, el.dataset.label);
-      else { this._state.confirmDel = el.dataset.del; this._render(); }
-    }));
-    r.querySelectorAll("[data-editlog]").forEach((el) => el.addEventListener("click", () => { Object.assign(this._state, { editLog: el.dataset.editlog, editLogEid: el.dataset.eid, confirmDel: null }); this._skipLe = true; this._render(); }));
-    r.getElementById("lecancel")?.addEventListener("click", () => { this._state.editLog = null; this._render(); });
-    r.getElementById("lesave")?.addEventListener("click", () => this._saveLogEdit());
-    r.getElementById("layoutundo")?.addEventListener("click", () => this._layoutUndo());
-    r.querySelectorAll("[data-nav]").forEach((el) => el.addEventListener("click", () => {
-      history.pushState(null, "", el.dataset.nav); window.dispatchEvent(new CustomEvent("location-changed"));
-    }));
-  }
-}
+const { esc, parse, todayStr, dnum, addDays, daysBetween, nextFri, pretty, ago, fmtMoney, g2oz, fmtG, RoomCardBase, STYLE } = window.ARC;
 
 // ======================= REPTILES =======================
 const R_ANIMALS = "todo.reptiles", R_LOG = "todo.reptile_log", R_FREEZER = "todo.reptile_freezer";
-const R_LABEL = { feed: "Fed", refuse: "Refused", blue: "In Blue", shed: "Shed", weight: "Weighed", waste: "Waste", handle: "Handled", clean: "Cleaned", vet: "Vet", note: "Note", reading: "Temp / RH", freezer: "Freezer", expense: "Expense" };
+const R_LABEL = { feed: "Fed", refuse: "Refused", blue: "In Blue", shed: "Shed", weight: "Weighed", waste: "Waste", handle: "Handled", clean: "Cleaned", vet: "Vet", note: "Note", reading: "Temp / RH", freezer: "Freezer", expense: "Expense", sale: "Sale" };
 const R_FORM = ["note", "feed", "refuse", "blue", "shed", "weight", "waste", "handle", "clean", "vet"];
 const R_CATS = ["Supplies", "Food", "Enclosure", "Heat / Light", "Vet", "Animal", "Other"];
-const R_MONEY = (n) => `$${(+n || 0).toFixed(2).replace(/\.00$/, "")}`;
+const R_SALE_CATS = ["Animal", "Feeders", "Supplies", "Other"];
 
-class ReptileRoomCard extends BaseRoomCard {
+class ReptileRoomCard extends RoomCardBase {
   constructor() { super(); this.LISTS = [R_ANIMALS, R_LOG, R_FREEZER, "todo.reptile_briefing"]; this.SETTINGS_LIST = "todo.reptile_briefing"; this.PAGE = "reptile"; this.ACCENTS = { amber: "#e39b3f", jade: "#4fb38a", crimson: "#d0574b", violet: "#9b7be0", slate: "#8aa0b4" }; this._wantsLive = true; this.THEME = R_THEME; }
 
   _model() {
@@ -283,7 +65,6 @@ class ReptileRoomCard extends BaseRoomCard {
       const buys = flogs.filter((l) => l._d.kind === "buy" && l._d.sortKey > baseKey);
       const used = logs.filter((l) => ["feed", "refuse"].includes(l._d.type) && l._d.freezerItem === f.id && !l._d.fromShop && !l._d.live && l._d.sortKey > baseKey).length;
       const count = (base ? +base._d.qty : 0) + buys.reduce((s, l) => s + (+l._d.qty || 0), 0) - used;
-      // demand moves to the next size for snakes due to step up
       const nextOf = (id) => (freezer.find((x) => x.id === id) || {}).nextItem || "";
       const tracked = animals.filter((a) => !a.archived && !a.noFeedTracking && a.freezerItem);
       const eaters = tracked.filter((a) => a.freezerItem === f.id && !(a.preyChk && a.preyChk.stepUp && nextOf(a.freezerItem)));
@@ -291,7 +72,6 @@ class ReptileRoomCard extends BaseRoomCard {
       const leaving = tracked.filter((a) => a.freezerItem === f.id && a.preyChk && a.preyChk.stepUp && nextOf(a.freezerItem));
       const perWeek = eaters.concat(coming).reduce((s, a) => s + 7 / (a.feedDays || 7), 0);
       const weeks = perWeek ? count / perWeek : null;
-      // oldest purchase still in stock (newest buys cover the count first)
       const allBuys = flogs.filter((l) => l._d.kind === "buy").slice().reverse();
       let need = count, oldest = null; for (const b of allBuys) { if (need <= 0) break; oldest = b._d.date; need -= +b._d.qty || 0; }
       const th = this._st().thresholds || {};
@@ -300,13 +80,27 @@ class ReptileRoomCard extends BaseRoomCard {
       return { ...f, count, weeks, eaters, coming, leaving, low, old, oldest };
     });
     const costMo = animals.reduce((t, a) => t + (a.costMo || 0), 0);
-    // purchases: expenses plus freezer buys that have a price
+    const byId = {}; animals.forEach((a) => { byId[a.id] = a; });
     const buys = logs.filter((l) => (l._d.type === "expense" || (l._d.type === "freezer" && l._d.kind === "buy")) && l._d.price != null && l._d.price !== "");
-    const ym = todayStr().slice(0, 7), yr = todayStr().slice(0, 4);
+    const salesLogs = logs.filter((l) => l._d.type === "sale" && l._d.price != null && l._d.price !== "");
+    const yr = todayStr().slice(0, 4);
     const catOf = (l) => (l._d.type === "freezer" ? "Food" : l._d.cat || "Other");
     const sumP = (arr) => arr.reduce((t, l) => t + (+l._d.price || 0), 0);
     const byCat = {}; buys.filter((l) => (l._d.date || "").startsWith(yr)).forEach((l) => { byCat[catOf(l)] = (byCat[catOf(l)] || 0) + (+l._d.price || 0); });
-    const spend = { buys, month: sumP(buys.filter((l) => (l._d.date || "").startsWith(ym))), year: sumP(buys.filter((l) => (l._d.date || "").startsWith(yr))), all: sumP(buys), byCat };
+    const moneySpends = buys.map((l) => {
+      const an = byId[l._d.animalId];
+      return { item: l, date: l._d.date || "", sortKey: l._d.sortKey || 0, price: +l._d.price || 0, entity: an ? an.name : "General", cat: catOf(l), what: l._d.what || "" };
+    });
+    const moneySales = salesLogs.map((l) => {
+      const an = byId[l._d.animalId];
+      return { item: l, date: l._d.date || "", sortKey: l._d.sortKey || 0, price: +l._d.price || 0, qty: +l._d.count || 0, entity: an ? an.name : "General", buyer: (l._d.buyer || "").trim(), cat: l._d.cat || "Other", what: l._d.what || "" };
+    });
+    const spend = {
+      buys, sales: salesLogs,
+      year: sumP(buys.filter((l) => (l._d.date || "").startsWith(yr))),
+      yearIn: sumP(salesLogs.filter((l) => (l._d.date || "").startsWith(yr))),
+      byCat, moneySpends, moneySales,
+    };
     return { animals, logs, fz, costMo, spend };
   }
 
@@ -314,6 +108,7 @@ class ReptileRoomCard extends BaseRoomCard {
   _editFields(d) {
     if (d.type === "freezer") return [["date", "Date"], ["qty", "How many", "num"], ["price", "Total paid $", "num"], ["note", "Note"]];
     if (d.type === "expense") return [["date", "Date"], ["what", "What"], ["price", "Total paid $", "num"], ["cat", "Category", "select"], ["animalId", "For", "select"], ["note", "Note"]];
+    if (d.type === "sale") return [["date", "Date"], ["what", "What"], ["count", "How many", "num"], ["price", "Total received $", "num"], ["buyer", "Buyer"], ["cat", "Category", "select"], ["animalId", "For", "select"], ["note", "Note"]];
     const f = [["date", "Date"], ["type", "What happened", "select"]];
     if (["feed", "refuse"].includes(d.type)) f.push(["prey", "Prey"], ["freezerItem", "Came from", "select"], ["preyG", "Prey grams", "num"]);
     if (d.type === "weight") f.push(["grams", "Body grams", "num"]);
@@ -323,7 +118,7 @@ class ReptileRoomCard extends BaseRoomCard {
   }
   _editOptions(k) {
     if (k === "type") return R_FORM.map((t) => [t, R_LABEL[t]]);
-    if (k === "cat") return R_CATS.map((c) => [c, c]);
+    if (k === "cat") return [...new Set(R_CATS.concat(R_SALE_CATS))].map((c) => [c, c]);
     if (k === "animalId") return [["", "General (no animal)"]].concat(this._items(R_ANIMALS).map((x) => [parse(x.description).id, x.summary]));
     if (k === "quality") return [["clean", "Clean"], ["sections", "In sections"], ["retained", "Retained"]];
     if (k === "freezerItem") return [["", "Live / shop (not my freezer)"]].concat(this._items(R_FREEZER).map((f) => parse(f.description)).map((f) => [f.id, `Freezer: ${f.name}`]));
@@ -333,6 +128,7 @@ class ReptileRoomCard extends BaseRoomCard {
     const parts = oldSummary.split(" · ");
     if (d.type === "freezer") { parts[0] = d.date; parts[2] = `${d.kind === "count" ? "Recount" : "Bought"} ${d.qty ?? 0}`; const p4 = parts.slice(0, 4); if (d.price != null && d.price !== "") p4.push(`$${+(+d.price).toFixed(2)}`); return p4.join(" · "); }
     if (d.type === "expense") { const an = this._items(R_ANIMALS).find((x) => parse(x.description).id === d.animalId); if (!d.animalId) delete d.animalId; return [d.date, an ? an.summary : "General", "Expense", d.what, d.price != null && d.price !== "" ? `$${+(+d.price).toFixed(2)}` : ""].filter(Boolean).join(" · "); }
+    if (d.type === "sale") { const an = this._items(R_ANIMALS).find((x) => parse(x.description).id === d.animalId); if (!d.animalId) delete d.animalId; return [d.date, an ? an.summary : "General", "Sale", d.what, d.count ? String(d.count) : "", d.price != null && d.price !== "" ? `$${+(+d.price).toFixed(2)}` : "", d.buyer ? `→ ${d.buyer}` : ""].filter(Boolean).join(" · "); }
     let out = `${d.date} · ${parts[1]} · ${R_LABEL[d.type] || d.type}`;
     if (d.prey) out += ` · ${d.prey}`;
     const g = d.type === "weight" ? d.grams : d.preyG; if (g != null && g !== "") out += ` · ${g} g`;
@@ -371,7 +167,6 @@ class ReptileRoomCard extends BaseRoomCard {
       let y0 = Math.min(...ys), y1 = Math.max(...ys); const pad = (y1 - y0) * 0.1 || 1; y0 -= pad; y1 += pad;
       const px = (x) => ((x - t0) / (t1 - t0)) * W, py = (y) => H - ((y - y0) / (y1 - y0)) * H;
       let band = "";
-      // one block per day/night stretch (no seams between hours)
       let segStart = t0, segR = isDay(t0) ? dayR : nightR;
       const flush = (end) => { if (segR) band += `<rect x="${px(segStart).toFixed(1)}" y="${py(segR[1]).toFixed(1)}" width="${(px(end) - px(segStart)).toFixed(1)}" height="${(py(segR[0]) - py(segR[1])).toFixed(1)}" fill="var(--success-color, #43a047)" opacity=".15"/>`; };
       for (let x = t0 + 3600000; x < t1; x += 3600000) { const r = isDay(x) ? dayR : nightR; if (r !== segR) { flush(x); segStart = x; segR = r; } }
@@ -414,7 +209,6 @@ class ReptileRoomCard extends BaseRoomCard {
     const xs = weights.map((w) => dnum(w.date)), ys = weights.map((w) => w.g);
     const x0 = Math.min(...xs), x1 = Math.max(...xs);
     const mn = Math.min(...ys), mx = Math.max(...ys);
-    // keep the scale honest: show at least ±15% around the middle so small changes don't look huge
     const mid = (mn + mx) / 2, half = Math.max((mx - mn) * 0.65, mid * 0.15);
     const lo = Math.max(0, mid - half), hi = mid + half;
     const px = (x) => L + ((x - x0) / ((x1 - x0) || 1)) * (W - L - R), py = (y) => T + (1 - (y - lo) / (hi - lo)) * (H - T - B);
@@ -438,12 +232,67 @@ class ReptileRoomCard extends BaseRoomCard {
       <div class="muted small">${sum}</div>`;
   }
 
+  _purchaseCfg(live) {
+    return {
+      cats: R_CATS,
+      forLabel: "Animal",
+      forItems: live.map((x) => [x.name, x.name]),
+      whatPh: "e.g. Arcadia 12% UVB bulb",
+      hint: "Supplies, bulbs, enclosures, vet bills, a new animal: anything you paid for. Frozen feeders go in Freezer → Bought instead so the count updates.",
+      animalMode: true,
+      onSubmit: async ({ what, price, cat, forVal, note, date }) => {
+        const d = { type: "expense", what, price, cat };
+        if (forVal) d.animal = forVal;
+        if (note) d.note = note;
+        if (date && date !== todayStr()) d.date = date;
+        return this._logVia("reptile_log", d, "buy", R_LOG);
+      },
+      onAnimal: async ({ what, species, price, sex, note, date }) => {
+        const s = this._state;
+        if (this._items(R_ANIMALS).some((x) => x.summary.toLowerCase() === what.toLowerCase())) { this._toast(`${what} is already in the room`); return; }
+        const ch = { acquired: date || todayStr(), price };
+        if (species) ch.species = species; if (sex) ch.sex = sex; if (note) ch.source = note;
+        s.busy = "buy"; this._render();
+        const res = await this._script("reptile_update", { animal: what, changes: ch, add: true });
+        s.busy = null;
+        if (!res.ok) { this._toast(`⚠️ Not added: ${res.error}`); this._render(); return; }
+        if (price > 0) {
+          const e = { type: "expense", what: `Bought ${what}${ch.species ? ` (${ch.species.split("(")[0].trim()})` : ""}`, price, cat: "Animal", animal: what };
+          if (note) e.note = note; if (date && date !== todayStr()) e.date = date;
+          const lr = await this._script("reptile_log", e);
+          this._toast(lr.ok ? `✅ Added ${what} and logged ${fmtMoney(price)}. Open ${what} to set feeding details.` : `⚠️ Added ${what}, but the purchase didn't log: ${lr.error}`);
+        } else this._toast(`✅ Added ${what}. Open it to set feeding details.`);
+        s.modal = null; s.bcat = null; this._render();
+      },
+    };
+  }
+  _saleCfg(live) {
+    return {
+      hasTrade: false,
+      cats: R_SALE_CATS,
+      forLabel: "Animal",
+      forItems: live.map((x) => [x.name, x.name]),
+      whatPh: "e.g. Ball python, extra feeders",
+      onSubmit: async ({ what, qty, price, buyer, cat, forVal, note, date }) => {
+        const d = { type: "sale", price, cat };
+        if (what) d.what = what;
+        if (qty != null) d.count = qty;
+        if (buyer) d.buyer = buyer;
+        if (forVal) d.animal = forVal;
+        if (note) d.note = note;
+        if (date && date !== todayStr()) d.date = date;
+        return this._logVia("reptile_log", d, "sale", R_LOG);
+      },
+    };
+  }
+
   _render() {
     if (!this.shadowRoot) return;
     const snap = this._snapshot();
     const s = this._state;
     const { animals, fz, costMo, spend } = this._model();
     const live = animals.filter((a) => !a.archived);
+    const archived = animals.filter((x) => x.archived);
     const rank = { late: 0, due: 1, blue: 2, ok: 3, none: 4 };
     const due = live.filter((a) => a.status === "due" || a.status === "late");
     const alertN = live.reduce((n, a) => n + a.alerts.length, 0);
@@ -466,12 +315,15 @@ class ReptileRoomCard extends BaseRoomCard {
     const fzRows = fz.map((f) => `<div class="fz ${f.low ? "low" : ""}"><div><b>${esc(f.name)}</b>${f.old ? ` <span class="badge warn">Old</span>` : ""}<div class="muted small">${f.source === "order" ? `📦 ${esc(f.vendor || "Ordered")}` : `🏪 ${esc(f.vendor || "Shop")}`} · ${f.eaters.map((a) => esc(a.name)).join(", ") || (f.leaving && f.leaving.length ? `${f.leaving.map((a) => esc(a.name)).join(", ")} stepping up off this size` : "No animal on this size")}${f.coming && f.coming.length ? ` · ⬆️ ${f.coming.map((a) => esc(a.name)).join(", ")} stepping up` : ""}</div></div>
       <div class="fzn">${f.count}${f.unitCost ? `<div class="muted small">${"$"}${(+f.unitCost).toFixed(2)} ea</div>` : ""}${f.weeks != null ? `<div class="muted small">${f.weeks >= 52 ? "1 yr+" : `${Math.floor(f.weeks)} wk`}</div>` : ""}</div></div>`).join("");
 
+    const buyCfg = this._purchaseCfg(live);
+    const saleCfg = this._saleCfg(live);
+
     let modal = "";
     if (s.modal === "freezer") {
       modal = `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Freezer</div><button class="x" id="close">✕</button></div>
         <label>Item<select id="fzitem">${fz.map((f) => `<option value="${esc(f.id)}" ${f.id === s.fzItem ? "selected" : ""}>${esc(f.name)} (${f.count} on hand)</option>`).join("")}</select></label>
-        <label>How many<input id="fzqty" inputmode="numeric" placeholder="e.g. 20"></label>
-        <label>Total paid $ (optional, Bought only)<input id="fzprice" inputmode="decimal" placeholder="e.g. 54.80 incl. shipping/tax"></label>
+        <label>How Many<input id="fzqty" inputmode="numeric" placeholder="e.g. 20"></label>
+        <label>Total Paid $ (optional, Bought only)<input id="fzprice" inputmode="decimal" placeholder="e.g. 54.80 incl. shipping/tax"></label>
         <label>Note (optional)<input id="fznote" placeholder="e.g. RodentPro order"></label>
         <div class="muted small">A price also updates that size's cost per feeder for the food-cost numbers.</div>
         <div class="row2"><button class="primary" id="fzbuy" ${s.busy ? "disabled" : ""}>➕ Bought</button><button class="primary alt" id="fzcount" ${s.busy ? "disabled" : ""}>🔢 Recount (sets total)</button></div></div></div>`;
@@ -489,87 +341,89 @@ class ReptileRoomCard extends BaseRoomCard {
         ["Prey size", a.preyChk ? `${+a.preyChk.preyG.toFixed(1)} g = ${a.preyChk.pct.toFixed(1)}% of body weight (target ${a.preyChk.lo}–${a.preyChk.hi}%)${a.preyChk.stepUp ? " · ⬆️ step up" : a.preyChk.big ? " · above target" : " · ✅"}` : (Array.isArray(a.preyPct) ? `target ${a.preyPct[0]}–${a.preyPct[1]}% (needs a weight and prey grams)` : "")],
         ["Food cost", a.costMo ? `≈${"$"}${a.costMo.toFixed(2)}/month (${a.costItem.name} at ${"$"}${(+a.costItem.unitCost).toFixed(2)}, every ${a.feedDays} days)` : ""],
         ["Handling", a.noHandle ? `🚫 Don't handle until ${new Date(a.noHandle).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Phoenix" })}` : (a.feedDays ? "OK to handle" : "")],
-      ].filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("");
-      const details = [["Species", a.species], ["Sex", a.sex], ["Prey", a.prey], ["Feeds every", a.feedDays ? `${a.feedDays} days (Fridays)` : ""], ["Day temp", a.tempDay], ["Night temp", a.tempNight], ["Humidity", a.humidity], ["Enclosure", a.enclosure], ["Morph", a.morph], ["Hets / possible hets", a.hets], ["Lineage", a.lineage], ["Breeder / source", a.source], ["Acquired", a.acquired], ["Paid", a.price !== undefined && a.price !== "" && a.price != null ? (/^\d+(\.\d+)?$/.test(String(a.price)) ? `${"$"}${(+a.price).toFixed(2).replace(/\.00$/, "")}` : a.price) : ""]]
-        .filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("");
+      ].filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("") + this._sensorHtml(a, true);
+      const details = [["Species", a.species], ["Sex", a.sex], ["Prey", a.prey], ["Feeds every", a.feedDays ? `${a.feedDays} days (Fridays)` : ""], ["Day temp", a.tempDay], ["Night temp", a.tempNight], ["Humidity", a.humidity], ["Enclosure", a.enclosure], ["Morph", a.morph], ["Hets / possible hets", a.hets], ["Lineage", a.lineage], ["Breeder / source", a.source], ["Acquired", a.acquired], ["Paid", a.price !== undefined && a.price !== "" && a.price != null ? (/^\d+(\.\d+)?$/.test(String(a.price)) ? fmtMoney(a.price) : a.price) : ""]]
+        .filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("") + (a.notes ? `<div class="notes">${esc(a.notes)}</div>` : "");
       const ev = s.ev || "note";
       const showPrey = ["feed", "refuse"].includes(ev), showG = ["feed", "refuse", "weight"].includes(ev), showQ = ev === "shed";
       const logs = a.logs.slice().reverse().slice(0, 12);
       if (s.editing === a.uid) {
         modal = this._editAnimalHtml(a, fz);
-      } else modal = `<div class="overlay" id="ov"><div class="modal"><div class="mhead"><div class="mtitle">${esc(a.name)}</div><button class="x" id="close">✕</button></div>
-        ${a.species || a.sex || a.morph ? `<div class="msub">${esc([a.species, a.morph, a.sex].filter(Boolean).join(" · "))}</div>` : ""}
-        ${a.alerts.map((x) => `<div class="banner">⚠️ ${esc(x)}</div>`).join("")}
-        <div class="quick">
+      } else {
+        const quickHtml = `<div class="quick">
           ${a.noFeedTracking ? "" : `<button class="qb" data-q="feed" ${busy ? "disabled" : ""}>🍽️ Fed</button><button class="qb" data-q="refuse" ${busy ? "disabled" : ""}>🙅 Refused</button><button class="qb" data-q="blue" ${busy ? "disabled" : ""}>🔵 In Blue</button>`}
           <button class="qb" data-shed="1" ${busy ? "disabled" : ""}>🐍 Shed</button>
         </div>
         ${s.shedPick === a.uid ? `<div class="quick"><button class="qb" data-sq="clean">Clean</button><button class="qb" data-sq="sections">In sections</button><button class="qb" data-sq="retained">Retained</button></div>` : ""}
         <div class="row2"><input id="wq" inputmode="decimal" placeholder="Weight in grams"><button class="primary" id="wbtn" ${busy ? "disabled" : ""}>⚖️ Log Weight</button></div>
-        ${a.prey && !a.noFeedTracking ? `<div class="muted small">Fed logs: ${esc(a.prey)}${a.freezerItem ? " · takes 1 from the freezer" : ""}</div>` : ""}
-        <div class="sect">Status</div>${status}${this._sensorHtml(a, true)}
-        ${a.haTemp ? `<div class="sect">Enclosure History</div>${this._histChart(a)}` : ""}
-        ${a.weights.length >= 2 ? `<div class="sect">Weight</div>${this._spark(a.weights)}` : ""}
-        <div class="sect">Log Something</div>
-        <select id="ev">${R_FORM.map((t) => `<option value="${t}" ${t === ev ? "selected" : ""}>${R_LABEL[t]}</option>`).join("")}</select>
-        ${showPrey ? `<label>Prey came from<select id="fpick">${fz.map((f) => `<option value="fz:${esc(f.id)}" ${f.id === (s.fpick ? s.fpick.replace("fz:", "") : a.freezerItem) ? "selected" : ""}>🧊 ${esc(f.name)} (${f.count} left)</option>`).join("")}
+        ${a.prey && !a.noFeedTracking ? `<div class="muted small">Fed logs: ${esc(a.prey)}${a.freezerItem ? " · takes 1 from the freezer" : ""}</div>` : ""}`;
+        const blocksHtml = `${a.haTemp ? `${this._sect("Enclosure History")}${this._histChart(a)}` : ""}${a.weights.length >= 2 ? `${this._sect("Weight")}${this._spark(a.weights)}` : ""}`;
+        const logFormHtml = `<select id="ev">${R_FORM.map((t) => `<option value="${t}" ${t === ev ? "selected" : ""}>${R_LABEL[t]}</option>`).join("")}</select>
+          ${showPrey ? `<label>Prey came from<select id="fpick">${fz.map((f) => `<option value="fz:${esc(f.id)}" ${f.id === (s.fpick ? s.fpick.replace("fz:", "") : a.freezerItem) ? "selected" : ""}>🧊 ${esc(f.name)} (${f.count} left)</option>`).join("")}
             <option value="shop" ${s.fpick === "shop" ? "selected" : ""}>🏪 Bought thawed at the shop</option><option value="live" ${s.fpick === "live" || (!s.fpick && !a.freezerItem) ? "selected" : ""}>🐁 Live</option></select></label>
-          <input id="fprey" placeholder="Prey detail (blank = ${esc(a.prey ? a.prey.replace(/,?\s*F\/T.*$/i, "") : "the size picked")})">` : ""}
-        ${showG || showQ ? `<div class="row2">${showG ? `<input id="fg" inputmode="decimal" placeholder="${ev === "weight" ? "Body weight (g)" : "Prey weight (g, optional)"}">` : ""}${showQ ? `<select id="fq"><option value="clean">Clean</option><option value="sections">In sections</option><option value="retained">Retained</option></select>` : ""}</div>` : ""}
-        <input id="fnote" placeholder="Note${ev === "note" ? "" : " (optional)"}">
-        <input id="fdate" type="date" value="${todayStr()}">
-        <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log It</button>
-        <div class="sect">Recent</div>${this._logList(R_LOG, logs, [` · ${a.name}`])}
-        <details open><summary class="sect">Details & Notes</summary>${details}${a.notes ? `<div class="notes">${esc(a.notes)}</div>` : ""}</details>
-        <div class="foot"><button class="link" id="editbtn">✏️ Edit record</button>
-          <button class="link danger" id="archbtn">${a.archived ? "♻️ Unarchive" : s.confirmArch === a.uid ? "Tap again to archive" : "🗄️ Archive"}</button></div>
-      </div></div>`;
+            <input id="fprey" placeholder="Prey detail (blank = ${esc(a.prey ? a.prey.replace(/,?\s*F\/T.*$/i, "") : "the size picked")})">` : ""}
+          ${showG || showQ ? `<div class="row2">${showG ? `<input id="fg" inputmode="decimal" placeholder="${ev === "weight" ? "Body weight (g)" : "Prey weight (g, optional)"}">` : ""}${showQ ? `<select id="fq"><option value="clean">Clean</option><option value="sections">In sections</option><option value="retained">Retained</option></select>` : ""}</div>` : ""}
+          <input id="fnote" placeholder="Note${ev === "note" ? "" : " (optional)"}">
+          <input id="fdate" type="date" value="${todayStr()}">
+          <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log It</button>`;
+        modal = this._itemModalHtml({
+          titleHtml: esc(a.name),
+          subtitle: [a.species, a.morph, a.sex].filter(Boolean).join(" · "),
+          alerts: a.alerts,
+          quickHtml,
+          statusHtml: status,
+          blocksHtml,
+          logFormHtml,
+          recentHtml: this._logList(R_LOG, logs, [` · ${a.name}`]),
+          detailsTitle: "Details & Notes",
+          detailsHtml: details,
+          footerHtml: this._itemFooterHtml({ archived: a.archived, confirmKey: a.uid }),
+        });
+      }
     }
     if (s.modal === "addanimal") modal = this._editAnimalHtml(null, fz);
-    if (s.modal === "buy") {
-      modal = `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Log a Purchase</div><button class="x" id="close">✕</button></div>
-        <div class="muted small">Supplies, bulbs, enclosures, vet bills, a new animal: anything you paid for. Frozen feeders go in Freezer → Bought instead so the count updates.</div>
-        <label>Category<select id="bcat">${R_CATS.map((c) => `<option ${c === (s.bcat || R_CATS[0]) ? "selected" : ""}>${c}</option>`).join("")}</select></label>
-        ${s.bcat === "Animal" ? `<label>New animal's name<input id="bwhat" placeholder="e.g. Nova"></label>
-        <label>Species<input id="bspecies" placeholder="e.g. False water cobra (Hydrodynastes gigas)"></label>
-        <div class="row2"><label>Total paid $<input id="bprice" inputmode="decimal" placeholder="0 if free"></label><label>Sex<input id="bsex" placeholder="optional"></label></div>
-        <input id="bnote" placeholder="Breeder / where from (optional)">
-        <div class="muted small">Adds the animal to the room. Open it afterwards to set prey, feeding interval and temps.</div>`
-        : `<label>What<input id="bwhat" placeholder="e.g. Arcadia 12% UVB bulb"></label>
-        <label>Total paid $<input id="bprice" inputmode="decimal" placeholder="incl. shipping/tax"></label>
-        <label>For<select id="banimal"><option value="">General (no animal)</option>${animals.filter((x) => !x.archived).map((x) => `<option value="${esc(x.name)}">${esc(x.name)}</option>`).join("")}</select></label>
-        <input id="bnote" placeholder="Where from / note (optional)">`}<input id="bdate" type="date" value="${todayStr()}">
-        <button class="primary wide" id="bsave" ${s.busy ? "disabled" : ""}>${s.bcat === "Animal" ? "Add Animal + Log Purchase" : "Log Purchase"}</button></div></div>`;
-    }
-    if (s.modal === "spend") {
-      const list = spend.buys.slice().reverse();
-      modal = `<div class="overlay" id="ov"><div class="modal"><div class="mhead"><div class="mtitle">Spending</div><button class="x" id="close">✕</button></div>
-        <div class="kv"><span>This month</span><span>${R_MONEY(spend.month)}</span></div>
-        <div class="kv"><span>This year</span><span>${R_MONEY(spend.year)}</span></div>
-        <div class="kv"><span>All time logged</span><span>${R_MONEY(spend.all)}</span></div>
-        <div class="kv"><span>Food at the current rate</span><span>≈${R_MONEY(costMo)}/month</span></div>
-        <div class="sect">This Year by Category</div>${Object.entries(spend.byCat).sort((a, b) => b[1] - a[1]).map(([c, v]) => `<div class="kv"><span>${esc(c)}</span><span>${R_MONEY(v)}</span></div>`).join("") || `<div class="muted">Nothing logged yet.</div>`}
-        <div class="sect">Every Purchase</div>${this._logList(R_LOG, list, [])}
-        <button class="primary wide" id="buyopen2">🧾 Log a Purchase</button></div></div>`;
+    if (s.modal === "buy") modal = this._purchaseModalHtml(buyCfg);
+    if (s.modal === "sale") modal = this._saleModalHtml(saleCfg);
+    if (s.modal === "money") {
+      modal = this._moneyModalHtml({
+        logEid: R_LOG,
+        entityLabel: "Animal",
+        sales: spend.moneySales,
+        spends: spend.moneySpends,
+        extraKvs: costMo ? [["Food at the current rate", `≈${fmtMoney(costMo)}/month`]] : [],
+      });
     }
 
-    const archived = animals.filter((x) => x.archived);
+    const catLine = Object.entries(spend.byCat).sort((a, b) => b[1] - a[1]).map(([c, v]) => `${esc(c)} ${fmtMoney(v)}`).join(" · ");
+    const moneyTile = this._moneyTileHtml({
+      hasSales: spend.sales.length > 0,
+      yearIn: spend.yearIn,
+      yearSpent: spend.year,
+      extraStatsHtml: `<div><div class="muted small">Food Rate</div><div class="big">≈${fmtMoney(costMo)}/mo</div></div>`,
+      catLine: catLine || "No purchases logged yet",
+    });
+
     this.shadowRoot.innerHTML = `<style>${STYLE}${this.THEME || ""}${this._styleExtra()}</style><ha-card>
-      <div class="head"><div><div class="title">🦎 ${esc(this._lbl("title", "Reptile Room"))}</div><div class="big">${esc(summary)}</div><div class="muted">${esc(this._lbl("subtitle", "Everything feeds on Fridays. Tap an animal to log or see its record."))}</div></div>
-      <div class="hbtns"><button class="primary alt" id="buyopen">${esc(this._lbl("purchase", "🧾 Purchase"))}</button><button class="primary alt" data-nav="/home-hub/reptile-room">${esc(this._lbl("sensors", "📈 Sensors"))}</button></div></div>
+      ${this._headHtml({
+        titleHtml: `🦎 ${esc(this._lbl("title", "Reptile Room"))}`,
+        summary,
+        subDef: "Everything feeds on Fridays. Tap an animal to log or see its record.",
+        extraBtn: `<button class="primary alt" data-nav="/home-hub/reptile-room">${esc(this._lbl("sensors", "📈 Sensors"))}</button>`,
+      })}
       ${this._askHtml("Log or ask anything…")}
-      ${this._sections([["animals", `<div class="grid">${tiles}</div>`], ["freezer", `
-      <div class="sect2"><span>${esc(this._lbl("freezer", "🧊 Freezer"))}${costMo ? ` <span class="muted small">· food ≈ ${"$"}${costMo.toFixed(2)}/mo (${"$"}${(costMo * 12).toFixed(0)}/yr)</span>` : ""}</span><button class="primary small" id="fzopen">Bought / Recount</button></div>
-      <div class="fzgrid">${fzRows}</div>`], ["spending", `
-      <button class="money" id="spendopen"><div><div class="muted small">Spent this month</div><div class="big">${R_MONEY(spend.month)}</div></div><div><div class="muted small">This year</div><div class="big">${R_MONEY(spend.year)}</div></div><div><div class="muted small">Food rate</div><div class="big">≈${R_MONEY(costMo)}/mo</div></div>
-        <div class="muted small">${Object.entries(spend.byCat).sort((a, b) => b[1] - a[1]).map(([c, v]) => `${esc(c)} ${R_MONEY(v)}`).join(" · ") || "No purchases logged yet"}<br>Tap for every purchase ›</div></button>`], ["archived", archived.length ? `<div class="muted small" style="margin-top:12px">Archived: ${archived.map((x) => `<button class="link small" data-open="${esc(x.uid)}">${esc(x.name)}</button>`).join(", ")}</div>` : ""]])}
+      ${this._sections([
+        ["animals", `<div class="grid">${tiles}</div>`],
+        ["freezer", `${this._sect(this._lbl("freezer", "🧊 Freezer"), { major: true, sub: costMo ? `· food ≈ $${costMo.toFixed(2)}/mo ($${(costMo * 12).toFixed(0)}/yr)` : "", right: `<button class="primary small" id="fzopen">Bought / Recount</button>` })}<div class="fzgrid">${fzRows}</div>`],
+        ["spending", moneyTile],
+        ["archived", this._archivedHtml(archived.map((x) => ({ key: x.uid, name: x.name })))],
+      ])}
       ${this._undoHtml()}
     </ha-card>${modal}`;
     this._restore(snap);
-    this._bind(a);
+    this._bind(a, buyCfg, saleCfg);
   }
 
-  _editAnimalHtml(a, fz) {
+  _editAnimalHtml(a) {
     const v = (k) => esc(a ? (a[k] ?? "") : "");
     const pp = a && Array.isArray(a.preyPct) ? a.preyPct : ["", ""];
     const fzOpts = `<option value="">— none —</option>` + this._items(R_FREEZER).map((f) => parse(f.description)).filter((f) => !f.unused || (a && a.freezerItem === f.id)).map((f) => `<option value="${esc(f.id)}" ${a && a.freezerItem === f.id ? "selected" : ""}>${esc(f.name)}</option>`).join("");
@@ -581,7 +435,7 @@ class ReptileRoomCard extends BaseRoomCard {
         <label>Freezer size<select id="ed_freezerItem">${fzOpts}</select></label></div>
       <div class="row2"><label>Prey target min %<input id="ed_pmin" inputmode="decimal" value="${esc(pp[0])}"></label><label>Max %<input id="ed_pmax" inputmode="decimal" value="${esc(pp[1])}"></label></div>
       ${t("tempDay", "Day temps")}${t("tempNight", "Night temps")}${t("humidity", "Humidity")}${t("enclosure", "Enclosure")}
-      <div class="sect">Genetics & Value</div>
+      ${this._sect("Genetics & Value")}
       <div class="row2">${t("morph", "Morph", "e.g. Pastel Enchi")}${t("hets", "Hets", "e.g. 66% het clown")}</div>
       ${t("lineage", "Lineage", "e.g. Gamma line, sire/dam")}
       <div class="row2">${t("source", "Breeder / source")}${t("acquired", "Acquired", "YYYY-MM-DD")}</div>
@@ -617,10 +471,12 @@ class ReptileRoomCard extends BaseRoomCard {
     this._render();
   }
 
-  _bind(a) {
+  _bind(a, buyCfg, saleCfg) {
     const r = this.shadowRoot, s = this._state;
     this._bindCommon("reptile_assistant");
-    r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { s.open = el.dataset.open; s.ev = "note"; s.fpick = null; s.shedPick = null; s.confirmDel = null; s.editing = null; s.confirmArch = null; this._render(); }));
+    this._bindPurchase(buyCfg);
+    this._bindSale(saleCfg);
+    r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.open, modal: null, ev: "note", fpick: null, shedPick: null, confirmDel: null, editing: null, confirmArch: null, editLog: null }); this._render(); }));
     r.getElementById("fzopen")?.addEventListener("click", () => { s.modal = "freezer"; this._render(); });
     r.getElementById("fzitem")?.addEventListener("change", (e) => { s.fzItem = e.target.value; });
     const fz = async (kind) => {
@@ -633,37 +489,6 @@ class ReptileRoomCard extends BaseRoomCard {
     r.getElementById("fzbuy")?.addEventListener("click", () => fz("buy"));
     r.getElementById("fzcount")?.addEventListener("click", () => fz("count"));
     r.getElementById("addanimal")?.addEventListener("click", () => { s.modal = "addanimal"; s.open = null; this._render(); });
-    r.getElementById("buyopen")?.addEventListener("click", () => { s.modal = "buy"; s.bcat = null; s.open = null; this._render(); });
-    r.getElementById("bcat")?.addEventListener("change", (e) => { s.bcat = e.target.value; this._render(); });
-    r.getElementById("buyopen2")?.addEventListener("click", () => { s.modal = "buy"; this._render(); });
-    r.getElementById("spendopen")?.addEventListener("click", () => { s.modal = "spend"; s.open = null; this._render(); });
-    r.getElementById("bsave")?.addEventListener("click", async () => {
-      const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
-      const what = g("bwhat"), price = g("bprice").replace("$", ""), cat = g("bcat");
-      if (!what) { this._toast(cat === "Animal" ? "Give the new animal a name" : "Say what you bought"); return; }
-      if (!/^\d+(\.\d+)?$/.test(price)) { this._toast("Enter the total paid (0 if free)"); return; }
-      if (cat === "Animal") {
-        if (this._items(R_ANIMALS).some((x) => x.summary.toLowerCase() === what.toLowerCase())) { this._toast(`${what} is already in the room`); return; }
-        const ch = { acquired: g("bdate") || todayStr(), price: +price };
-        if (g("bspecies")) ch.species = g("bspecies"); if (g("bsex")) ch.sex = g("bsex"); if (g("bnote")) ch.source = g("bnote");
-        s.busy = "buy"; this._render();
-        const res = await this._script("reptile_update", { animal: what, changes: ch, add: true });
-        s.busy = null;
-        if (!res.ok) { this._toast(`⚠️ Not added: ${res.error}`); this._render(); return; }
-        if (+price > 0) {
-          const e = { type: "expense", what: `Bought ${what}${ch.species ? ` (${ch.species.split("(")[0].trim()})` : ""}`, price: +price, cat: "Animal", animal: what };
-          if (g("bnote")) e.note = g("bnote"); if (g("bdate") && g("bdate") !== todayStr()) e.date = g("bdate");
-          const lr = await this._script("reptile_log", e);
-          this._toast(lr.ok ? `✅ Added ${what} and logged ${R_MONEY(price)}. Open ${what} to set feeding details.` : `⚠️ Added ${what}, but the purchase didn't log: ${lr.error}`);
-        } else this._toast(`✅ Added ${what}. Open it to set feeding details.`);
-        s.modal = null; this._render(); return;
-      }
-      const d = { type: "expense", what, price: +price, cat };
-      if (g("banimal")) d.animal = g("banimal");
-      if (g("bnote")) d.note = g("bnote");
-      if (g("bdate") && g("bdate") !== todayStr()) d.date = g("bdate");
-      if (await this._logVia("reptile_log", d, "buy", R_LOG)) { s.modal = null; this._render(); }
-    });
     r.getElementById("edcancel")?.addEventListener("click", () => { s.editing = null; if (s.modal === "addanimal") s.modal = null; this._render(); });
     r.getElementById("edsave")?.addEventListener("click", () => this._saveAnimal(a));
     if (!a) return;
@@ -718,7 +543,6 @@ class ReptileRoomCard extends BaseRoomCard {
 // ======================= FISH =======================
 const F_TANKS = "todo.fish_tanks", F_LOG = "todo.fish_log";
 const F_LABEL = { wc: "Water Change", test: "Test", loss: "Loss", birth: "Birth", berried: "Berried", molt: "Molt", filter: "Filter Clean", dose: "Dose", sale: "Sale", expense: "Expense", count: "Count", added: "Added", note: "Note", trim: "Trim" };
-// fields per type: what, count, pct, price, buyer, cat
 const F_FIELDS = {
   wc: ["pct"], test: [], loss: ["what", "count"], birth: ["what", "count"], berried: ["count"], molt: ["what"], filter: ["what"], dose: ["what"],
   sale: ["what", "count", "price", "buyer", "cat"], expense: ["what", "count", "price", "cat"], count: ["what", "count"], added: ["what", "count", "price"], note: [], trim: [],
@@ -730,10 +554,9 @@ const GEAR_DAYS = { canister: 60, hob: 30, sponge: 90, co2: 30, chiller: 90, wav
 const F_GROUPS = ["Fish", "Amphibian", "Invert", "Shrimp", "Other"];
 const CATS = ["Shrimp", "Fish", "Snails", "Plants", "Equipment", "Other"];
 const EXP_CATS = ["Shrimp", "Fish", "Snails", "Plants", "Equipment", "Food", "Supplies", "Meds / Water", "Other"];
-const fmt$ = (n) => `$${(+n || 0).toFixed(2).replace(/\.00$/, "")}`;
 const sinceTxt = (s) => { if (!s) return ""; if (/^\d{4}-\d{2}-\d{2}$/.test(s)) { const d = daysBetween(s, todayStr()); return `${new Date(dnum(s)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })} (${d >= 60 ? `${Math.round(d / 30.4)} mo` : `${d} days`})`; } if (/^\d{4}-\d{2}$/.test(s)) return new Date(dnum(s + "-01")).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }); return s; };
 
-class FishRoomCard extends BaseRoomCard {
+class FishRoomCard extends RoomCardBase {
   constructor() { super(); this.LISTS = [F_TANKS, F_LOG, "todo.fish_notes"]; this.SETTINGS_LIST = "todo.fish_notes"; this.PAGE = "fish"; this.ACCENTS = { aqua: "#3fc8c0", coral: "#f08a6c", violet: "#9b8cf0", gold: "#e2b54a", lime: "#8fd14f" }; this.THEME = F_THEME; }
   _model() {
     const logs = this._items(F_LOG).map((l) => ({ ...l, _d: parse(l.description) })).sort((a, b) => (a._d.sortKey || 0) - (b._d.sortKey || 0));
@@ -753,7 +576,6 @@ class FishRoomCard extends BaseRoomCard {
         status = left < 0 ? "late" : left === 0 ? "due" : "ok";
         statusText = left < 0 ? `WC overdue ${-left}d` : left === 0 ? "WC due today" : `WC in ${left}d`;
       }
-      // molts per animal
       const molts = {};
       mine.filter((l) => l._d.type === "molt").forEach((l) => { const w = l._d.what || "Molt"; (molts[w] = molts[w] || []).push(l._d.date); });
       const moltInfo = Object.entries(molts).map(([who, dates]) => {
@@ -762,7 +584,6 @@ class FishRoomCard extends BaseRoomCard {
         const avg = gaps.length ? Math.round(gaps.reduce((s, x) => s + x, 0) / gaps.length) : null;
         return { who, last: lastD, since, avg, soft: since < 5, safeOn: addDays(lastD, 5), nextAbout: avg ? addDays(lastD, avg) : null };
       });
-      // population estimate: last recount (or founders) + added + births - sold - losses since
       let est = null, estFrom = "", berriedLast = null;
       const pop = mine.filter((l) => ["count", "added", "birth", "sale", "loss"].includes(l._d.type));
       const counts = mine.filter((l) => l._d.type === "count" && l._d.count != null);
@@ -783,7 +604,6 @@ class FishRoomCard extends BaseRoomCard {
         else if (berriedLast && (age == null || age > 60)) health = { k: "stalled", text: `Stalled? last berried ${ago(berriedLast)}` };
         else health = { k: "unknown", text: "Log Berried when you see berried females, and a Count during the rack move, to get thriving / stalled / gone flags." };
       }
-      // equipment due dates
       const gear = (Array.isArray(t.equipmentList) ? t.equipmentList : []).map((g) => {
         const next = g.every && g.last ? addDays(g.last, +g.every) : null;
         const left = next ? daysBetween(today, next) : null;
@@ -793,14 +613,25 @@ class FishRoomCard extends BaseRoomCard {
       const livestock = Array.isArray(t.livestock) ? t.livestock : [];
       return { ...t, logs: mine, lastWc, lastFilter, status, statusText, nextWc, moltInfo, est, estFrom, berriedLast, health, gear, gearDue, livestock };
     });
+    const tanksById = {}; tanks.forEach((t) => { tanksById[t.id] = t; });
     const sales = logs.filter((l) => l._d.type === "sale" && l._d.price != null);
     const spend = logs.filter((l) => (l._d.type === "expense" || l._d.type === "added") && l._d.price != null && l._d.price !== "");
-    const ym = today.slice(0, 7), y = today.slice(0, 4);
+    const y = today.slice(0, 4);
     const sum = (arr) => arr.reduce((s, l) => s + (+l._d.price || 0), 0);
-    const month = sales.filter((l) => (l._d.date || "").startsWith(ym)), year = sales.filter((l) => (l._d.date || "").startsWith(y));
+    const year = sales.filter((l) => (l._d.date || "").startsWith(y));
     const spendYear = spend.filter((l) => (l._d.date || "").startsWith(y));
     const byCat = {}; year.forEach((l) => { const c = l._d.cat || "Other"; byCat[c] = (byCat[c] || 0) + (+l._d.price || 0); });
-    return { tanks, logs, sales, spend, money: { month: sum(month), year: sum(year), byCat, n: year.length, spentYear: sum(spendYear), spentMonth: sum(spend.filter((l) => (l._d.date || "").startsWith(ym))) } };
+    const moneySales = sales.map((l) => {
+      const d = l._d, t = tanksById[d.tankId];
+      const rawB = d.buyer || (d.note && /facebook|auction/i.test(d.note) ? d.note : "");
+      const buyer = rawB ? rawB.replace(/\s*-\s*facebook/i, "").split(" (")[0].trim() : "";
+      return { item: l, date: d.date || "", sortKey: d.sortKey || 0, price: +d.price || 0, qty: +d.count || 0, entity: t ? t.name : (d.cat ? `${d.cat} (no tank)` : "General"), buyer, cat: d.cat || "Other", what: d.what || "" };
+    });
+    const moneySpends = spend.map((l) => {
+      const d = l._d, t = tanksById[d.tankId];
+      return { item: l, date: d.date || "", sortKey: d.sortKey || 0, price: +d.price || 0, entity: t ? t.name : "General", cat: d.type === "added" ? (d.cat || "Livestock") : (d.cat || "Other"), what: d.what || "" };
+    });
+    return { tanks, tanksById, logs, sales, spend, money: { year: sum(year), byCat, spentYear: sum(spendYear), moneySales, moneySpends } };
   }
   _editFields(d) {
     const f = [["date", "Date"], ["tankId", "Tank", "select"], ["type", "What happened", "select"]];
@@ -824,61 +655,54 @@ class FishRoomCard extends BaseRoomCard {
     if (d.price != null && d.price !== "") out += ` · $${+(+d.price).toFixed(2)}`;
     return out;
   }
-  _logLine(l, tanksById, hideTank) {
-    const d = l._d; const t = tanksById[d.tankId];
+  _formatLog(l, opts) {
+    const d = l._d; const t = opts && opts.tanksById && opts.tanksById[d.tankId];
     const bits = [pretty(d.date).replace(/^\w+, /, "")];
-    if (!hideTank) bits.push(t ? t.name : "General");
+    if (!opts || !opts.hideTank) bits.push(t ? t.name : "General");
     bits.push(F_LABEL[d.type] || d.type);
     if (d.what) bits.push(d.what);
     if (d.count) bits.push(`${d.count}`);
     if (d.pct) bits.push(`${d.pct}%`);
-    if (d.price != null && d.price !== "") bits.push(fmt$(d.price));
+    if (d.price != null && d.price !== "") bits.push(fmtMoney(d.price));
     if (d.buyer) bits.push(`→ ${d.buyer}`);
     return bits.join(" · ");
   }
-  _fishLogList(logs, tanksById, hideTank) {
-    if (!logs.length) return `<div class="muted">Nothing logged yet.</div>`;
-    return logs.map((l) => { const conf = this._state.confirmDel === l.uid;
-      if (this._state.editLog === l.uid) return this._editLogHtml(l);
-      return `<div class="logline"><div><div>${esc(this._logLine(l, tanksById, hideTank))}</div>${l._d.note ? `<div class="muted small">${esc(l._d.note)}</div>` : ""}</div>
-        ${this._lineBtns(F_LOG, l, conf)}</div>`; }).join("");
+  _purchaseCfg(activeTanks) {
+    return {
+      cats: EXP_CATS,
+      forLabel: "Tank",
+      forItems: activeTanks.slice().sort((a, b) => a.name.localeCompare(b.name)).map((x) => [x.id, x.name]),
+      showQty: true,
+      whatPh: "e.g. 20 Fire Red, FX4 impeller, food",
+      hint: "Livestock, plants, food, filters, meds: anything you paid for. Livestock that arrived goes in as Added on its tank instead (with the price) so counts update.",
+      onSubmit: async ({ what, price, cat, forVal, qty, note, date }) => {
+        const d = { type: "expense", what, price, cat };
+        if (forVal) d.tank = forVal;
+        if (qty != null) d.count = qty;
+        if (note) d.note = note;
+        if (date && date !== todayStr()) d.date = date;
+        return this._logVia("fish_log", d, "buy", F_LOG);
+      },
+    };
   }
-  _salesHtml(sales, spend, tanksById) {
-    const byLine = {}, byBuyer = {};
-    const lineOf = (key) => (byLine[key] = byLine[key] || { rev: 0, n: 0, cnt: 0, first: "9999", last: "", spent: 0 });
-    spend.forEach((l) => { const t = tanksById[l._d.tankId]; lineOf(t ? t.name : "General (not tied to a tank)").spent += +l._d.price || 0; });
-    sales.forEach((l) => {
-      const d = l._d, t = tanksById[d.tankId];
-      const key = t ? t.name : (d.cat ? `${d.cat} (no tank)` : "Other");
-      const x = lineOf(key); x.rev += +d.price || 0; x.n++; x.cnt += +d.count || 0; if (d.date < x.first) x.first = d.date; if (d.date > x.last) x.last = d.date;
-      if (d.buyer || (d.note && /facebook|auction/i.test(d.note))) {
-        const b = (d.buyer || d.note).replace(/\s*-\s*facebook/i, "").split(" (")[0].trim();
-        const y = (byBuyer[b] = byBuyer[b] || { rev: 0, n: 0, last: "", what: new Set() }); y.rev += +d.price || 0; y.n++; if (d.date > y.last) y.last = d.date; y.what.add(t ? t.name : (d.what || d.cat || ""));
-      }
-    });
-    const net = (v) => v.rev - v.spent;
-    const lines = Object.entries(byLine).sort((a, b) => net(b[1]) - net(a[1])).map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span>${v.n ? `${fmt$(v.rev)} in · ${v.cnt ? `${v.cnt} sold · ${fmt$(v.rev / v.cnt)} each` : `${v.n} sale${v.n > 1 ? "s" : ""}`}` : "No sales yet"}${v.spent ? `<br>${fmt$(v.spent)} spent · <b class="${net(v) >= 0 ? "pos" : "neg"}">${net(v) >= 0 ? "+" : "−"}${fmt$(Math.abs(net(v)))} net</b>` : ""}${v.n ? `<br><span class="muted small">${v.first === v.last ? pretty(v.first).replace(/^\w+, /, "") : `${pretty(v.first).replace(/^\w+, /, "")} – ${pretty(v.last).replace(/^\w+, /, "")}`}</span>` : ""}</span></div>`).join("");
-    const buyers = Object.entries(byBuyer).sort((a, b) => b[1].rev - a[1].rev).map(([k, v]) => `<div class="kv"><span>${esc(k)}${v.n > 1 ? ` <span class="badge">repeat ×${v.n}</span>` : ""}</span><span>${fmt$(v.rev)} · last ${pretty(v.last).replace(/^\w+, /, "")}<br><span class="muted small">${esc([...v.what].filter(Boolean).join(", "))}</span></span></div>`).join("");
-    const total = sales.reduce((s, l) => s + (+l._d.price || 0), 0), spent = spend.reduce((s, l) => s + (+l._d.price || 0), 0);
-    const spendList = spend.slice().sort((a, b) => (b._d.sortKey || 0) - (a._d.sortKey || 0));
-    const all = sales.slice().sort((a, b) => (b._d.sortKey || 0) - (a._d.sortKey || 0));
-    let lastMonth = "";
-    const list = all.map((l) => {
-      const mo = new Date(dnum(l._d.date)).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
-      const head = mo !== lastMonth ? `<div class="sect">${esc(mo)} · ${fmt$(all.filter((x) => (x._d.date || "").slice(0, 7) === l._d.date.slice(0, 7)).reduce((s, x) => s + (+x._d.price || 0), 0))}</div>` : "";
-      lastMonth = mo;
-      return head + this._fishLogList([l], tanksById, false);
-    }).join("");
-    return `<div class="overlay" id="ov"><div class="modal"><div class="mhead"><div class="mtitle">Money</div><button class="x" id="close">✕</button></div>
-      <div class="kv"><span>All time in</span><span>${fmt$(total)} from ${sales.length} sales</span></div>
-      <div class="kv"><span>All time spent</span><span>${fmt$(spent)} on stock & supplies</span></div>
-      <div class="kv"><span>Net</span><span><b class="${total - spent >= 0 ? "pos" : "neg"}">${total - spent >= 0 ? "+" : "−"}${fmt$(Math.abs(total - spent))}</b></span></div>
-      <div class="sect2"><span>Every Sale</span></div>${list || `<div class="muted">No sales yet.</div>`}
-      <div class="sect">By Tank / Line (in, spent, net)</div>${lines || `<div class="muted">No sales yet.</div>`}
-      <div class="sect">Spending by Category</div>${Object.entries(spend.reduce((m, l) => { const c = l._d.type === "added" ? (l._d.cat || "Livestock") : (l._d.cat || "Other"); m[c] = (m[c] || 0) + (+l._d.price || 0); return m; }, {})).sort((a, b) => b[1] - a[1]).map(([c, v]) => `<div class="kv"><span>${esc(c)}</span><span>${fmt$(v)}</span></div>`).join("") || `<div class="muted">No purchases logged yet.</div>`}
-      <details open><summary class="sect">Every Purchase (${spendList.length})</summary>${this._fishLogList(spendList, tanksById, false)}</details>
-      <div class="sect">Buyers</div>${buyers || `<div class="muted">No buyers logged yet.</div>`}
-    </div></div>`;
+  _saleCfg(activeTanks) {
+    return {
+      hasTrade: false,
+      cats: CATS,
+      forLabel: "Tank",
+      forItems: activeTanks.slice().sort((a, b) => a.name.localeCompare(b.name)).map((x) => [x.id, x.name]),
+      whatPh: "e.g. Blue Dreams, API kit",
+      onSubmit: async ({ what, qty, price, buyer, cat, forVal, note, date }) => {
+        const d = { type: "sale", price, cat };
+        if (forVal) d.tank = forVal;
+        if (what) d.what = what;
+        if (qty != null) d.count = qty;
+        if (buyer) d.buyer = buyer;
+        if (note) d.note = note;
+        if (date && date !== todayStr()) d.date = date;
+        return this._logVia("fish_log", d, "sale", F_LOG);
+      },
+    };
   }
   _editTankHtml(t) {
     const v = (k) => esc(t[k] ?? "");
@@ -900,7 +724,6 @@ class FishRoomCard extends BaseRoomCard {
     const r = this.shadowRoot, s = this._state;
     const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
     const fields = {}; ["name", "size", "group", "line", "started", "startedNote", "stock", "equipment", "lights", "plants", "notes"].forEach((k) => { fields[k] = g(`ed_${k}`); });
-    // livestock lines
     const ls = [];
     for (const line of g("ed_livestockTxt").split("\n").map((x) => x.trim()).filter(Boolean)) {
       const m = /^(.*?)(?:\s*[:×x]\s*(\d+|\?))?$/.exec(line);
@@ -908,7 +731,6 @@ class FishRoomCard extends BaseRoomCard {
       ls.push({ name, count: m && m[2] && m[2] !== "?" ? +m[2] : null });
     }
     fields.livestock = ls;
-    // equipment lines, keeping the last-cleaned date for names that stay
     const gear = [];
     for (const line of g("ed_gearTxt").split("\n").map((x) => x.trim()).filter(Boolean)) {
       const [name, kind0, days] = line.split("|").map((x) => (x || "").trim());
@@ -948,104 +770,134 @@ class FishRoomCard extends BaseRoomCard {
     if (!this.shadowRoot) return;
     const snap = this._snapshot();
     const s = this._state;
-    const { tanks, logs, sales, spend, money } = this._model();
-    const tanksById = {}; tanks.forEach((t) => { tanksById[t.id] = t; });
-    const live = tanks.filter((t) => !t.planned), planned = tanks.filter((t) => t.planned);
+    const { tanks, tanksById, logs, sales, money } = this._model();
+    const active = tanks.filter((t) => !t.archived);
+    const live = active.filter((t) => !t.planned), planned = active.filter((t) => t.planned), archived = tanks.filter((t) => t.archived);
     const dueN = live.filter((t) => t.status === "late" || t.status === "due").length;
     const groups = F_GROUPS.concat([...new Set(live.map((t) => t.group).filter((g) => !F_GROUPS.includes(g)))]);
     const body = groups.map((g) => {
       const ts = live.filter((t) => (t.group || "Other") === g).sort((a, b) => (+a.order || 99) - (+b.order || 99));
       if (!ts.length) return "";
-      return `<div class="sect2"><span>${esc(g)}</span></div><div class="grid">${ts.map((t) => this._tile(t)).join("")}</div>`;
+      return `${this._sect(g, { major: true })}<div class="grid">${ts.map((t) => this._tile(t)).join("")}</div>`;
     }).join("");
-    const plannedHtml = planned.length ? `<div class="sect2"><span>Planned</span></div><div class="grid">${planned.map((t) => this._tile(t)).join("")}</div>` : "";
-    const moneyHtml = `<button class="money" id="salesopen"><div><div class="muted small">This month</div><div class="big">${fmt$(money.month)}</div></div><div><div class="muted small">This year</div><div class="big">${fmt$(money.year)}</div></div>
-      <div><div class="muted small">Spent this year</div><div class="big">${fmt$(money.spentYear)}</div></div><div><div class="muted small">Net this year</div><div class="big ${money.year - money.spentYear >= 0 ? "pos" : "neg"}">${money.year - money.spentYear >= 0 ? "+" : "−"}${fmt$(Math.abs(money.year - money.spentYear))}</div></div>
-      <div class="muted small">${Object.entries(money.byCat).sort((a, b) => b[1] - a[1]).map(([c, v]) => `${esc(c)} ${fmt$(v)}`).join(" · ")}<br>Tap for sales, purchases & net by tank ›</div></button>`;
+    const plannedHtml = planned.length ? `${this._sect("Planned", { major: true })}<div class="grid">${planned.map((t) => this._tile(t)).join("")}</div>` : "";
+    const catLine = Object.entries(money.byCat).sort((a, b) => b[1] - a[1]).map(([c, v]) => `${esc(c)} ${fmtMoney(v)}`).join(" · ");
+    const moneyHtml = this._moneyTileHtml({ hasSales: sales.length > 0, yearIn: money.year, yearSpent: money.spentYear, catLine });
+
+    const buyCfg = this._purchaseCfg(active);
+    const saleCfg = this._saleCfg(active);
 
     let modal = "";
     const t = s.open && tanks.find((x) => x.uid === s.open);
-    const general = s.modal === "sale" || s.modal === "buy", buying = s.modal === "buy";
-    if (s.modal === "sales") modal = this._salesHtml(sales, spend, tanksById);
-    else if (t && s.editing === t.uid) modal = this._editTankHtml(t);
-    else if (t || general) {
-      const ev = buying ? "expense" : general ? "sale" : (s.ev || "note");
-      const busy = s.busy === (t ? t.uid : "general");
+    if (s.modal === "money") {
+      modal = this._moneyModalHtml({
+        logEid: F_LOG,
+        logOpts: { tanksById, hideTank: false },
+        entityLabel: "Tank",
+        sales: money.moneySales,
+        spends: money.moneySpends,
+      });
+    } else if (s.modal === "buy") {
+      modal = this._purchaseModalHtml(buyCfg);
+    } else if (s.modal === "sale") {
+      modal = this._saleModalHtml(saleCfg);
+    } else if (t && s.editing === t.uid) {
+      modal = this._editTankHtml(t);
+    } else if (t) {
+      const ev = s.ev || "note";
+      const busy = s.busy === t.uid;
       const fields = F_FIELDS[ev] || [];
       const ph = (f) => (F_PH_BY[ev] && F_PH_BY[ev][f]) || F_PH[f];
-      const fieldHtml = (buying ? `<label>For which tank<select id="f_tank"><option value="">General (no tank)</option>${tanks.slice().sort((a, b) => a.name.localeCompare(b.name)).map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select></label>` : "") + fields.map((f) => f === "cat" ? `<select id="f_cat">${(ev === "expense" ? EXP_CATS : CATS).map((c) => `<option ${c === (t && t.group === "Shrimp" ? "Shrimp" : t ? "Fish" : ev === "expense" ? "Supplies" : "Other") ? "selected" : ""}>${c}</option>`).join("")}</select>`
-        : `<input id="f_${f}" ${["count", "pct", "price"].includes(f) ? 'inputmode="decimal"' : ""} ${f === "what" && t ? 'list="whatlist"' : ""} placeholder="${esc(ph(f))}">`).join("")
-        + (t ? `<datalist id="whatlist">${(ev === "filter" ? t.gear.map((g) => g.name) : t.livestock.map((x) => x.name)).map((n) => `<option value="${esc(n)}">`).join("")}</datalist>` : "");
-      const form = `${general ? "" : `<select id="ev">${Object.keys(F_LABEL).map((k) => `<option value="${k}" ${k === ev ? "selected" : ""}>${F_LABEL[k]}</option>`).join("")}</select>`}
+      const fieldHtml = fields.map((f) => f === "cat" ? `<select id="f_cat">${(ev === "expense" ? EXP_CATS : CATS).map((c) => `<option ${c === (t.group === "Shrimp" ? "Shrimp" : ev === "expense" ? "Supplies" : "Fish") ? "selected" : ""}>${c}</option>`).join("")}</select>`
+        : `<input id="f_${f}" ${["count", "pct", "price"].includes(f) ? 'inputmode="decimal"' : ""} ${f === "what" ? 'list="whatlist"' : ""} placeholder="${esc(ph(f))}">`).join("")
+        + `<datalist id="whatlist">${(ev === "filter" ? t.gear.map((g) => g.name) : t.livestock.map((x) => x.name)).map((n) => `<option value="${esc(n)}">`).join("")}</datalist>`;
+      const logFormHtml = `<select id="ev">${Object.keys(F_LABEL).map((k) => `<option value="${k}" ${k === ev ? "selected" : ""}>${F_LABEL[k]}</option>`).join("")}</select>
         ${fieldHtml}<input id="fnote" placeholder="Note${ev === "note" ? "" : " (optional)"}"><input id="fdate" type="date" value="${todayStr()}">
         <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log It</button>`;
-      if (general) {
-        modal = buying ? `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Log a Purchase</div><button class="x" id="close">✕</button></div>
-          <div class="muted small">Livestock, plants, food, filters, meds: anything you paid for. Enter the total paid including shipping and tax. Livestock that arrived goes in as Added on its tank instead (with the price) so counts update.</div>${form}</div></div>`
-          : `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Log a Sale</div><button class="x" id="close">✕</button></div>
-          <div class="muted small">For sales not tied to one tank (auction lots, equipment). Tank sales: open the tank.</div>${form}</div></div>`;
-      } else {
-        const info = [["Stock notes", t.stock], ["Equipment notes", t.equipment], ["Lights", t.lights], ["Plants", t.plants], ["Line", t.line], ["Founders", t.founders], ["Water changes", String(t.wcDays) === "0" ? "Only as needed (no schedule)" : `every ${t.wcDays || 30} days`]]
-          .filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("");
-        const recent = t.logs.slice().reverse().slice(0, 12);
-        const molters = t.moltInfo.map((m) => m.who);
-        const moltHtml = t.moltInfo.map((m) => `<div class="kv"><span>🦐 ${esc(m.who)}</span><span>Molted ${pretty(m.last)} (${ago(m.last)})${m.avg ? ` · ~${m.avg}-day cycle, next ≈ ${pretty(m.nextAbout)}` : ""}${m.soft ? `<br><b>🚫 Don't net until ${pretty(m.safeOn)}</b>` : ""}</span></div>`).join("");
-        const popHtml = t.group === "Shrimp" && !t.planned ? (t.est != null ? `<div class="kv"><span>Estimate</span><span>≈${Math.max(t.est, 0)} (from ${esc(t.estFrom)}, plus added/born, minus sold/lost)${t.health ? `<br>${esc(t.health.text)}` : ""}</span></div><div class="muted small">Unlogged breeding isn't counted: log a Count now and then to reset it.</div>`
-          : `<div class="kv"><span>Estimate</span><span>Not counted yet: log a Count during the rack move${t.health && t.health.k !== "unknown" ? `<br>${esc(t.health.text)}` : ""}</span></div>`) : "";
-        const lsHtml = t.livestock.length ? t.livestock.map((x) => `<div class="kv"><span>${esc(x.name)}</span><span>${x.count == null ? `<span class="muted">not counted</span>` : x.count}</span></div>`).join("") + `<div class="muted small">Sales, losses, additions and counts logged with a matching name update these. ✏️ Edit tank to fix one.</div>` : `<div class="muted small">No livestock listed. ✏️ Edit tank to add.</div>`;
-        const gearHtml = t.gear.map((g) => `<div class="kv gear"><span>${esc(g.name)}<br><span class="muted small">${esc(g.kind || "")}${g.every ? ` · every ${g.every}d` : ""}</span></span><span>${g.last ? `Cleaned ${esc(ago(g.last))}` : `<span class="muted">Never logged</span>`}${g.next ? `<br><span class="${g.late ? "neg" : g.due ? "warnc" : "muted"} small">${g.late ? `Overdue ${-g.left}d` : g.due ? "Due today" : `Due in ${g.left}d`}</span>` : ""}
-          ${g.every ? `<br><button class="primary small" data-gear="${esc(g.name)}" ${busy ? "disabled" : ""}>✓ Cleaned</button>` : ""}</span></div>`).join("");
-        modal = `<div class="overlay" id="ov"><div class="modal"><div class="mhead"><div class="mtitle">${esc(t.name)}</div><button class="x" id="close">✕</button></div>
-          <div class="muted">${esc(t.statusText)}${t.nextWc ? ` · next ${pretty(t.nextWc)}` : ""}</div>
-          ${t.planned ? "" : `<div class="quick">${[20, 30, 50].map((p) => `<button class="qb" data-wc="${p}" ${busy ? "disabled" : ""}>💧 ${p}% WC</button>`).join("")}</div>
-          <div class="quick"><button class="qb" data-ft="filter" ${busy ? "disabled" : ""}>🧽 Filter Clean</button><button class="qb" data-ft="trim" ${busy ? "disabled" : ""}>✂️ Trim</button><button class="qb" data-ft="dose" ${busy ? "disabled" : ""}>🧪 Dosed</button>
-            ${molters.map((w) => `<button class="qb" data-molt="${esc(w)}" ${busy ? "disabled" : ""}>🦐 ${esc(w)} Molted</button>`).join("")}</div>`}
-          <div class="kv"><span>Last water change</span><span>${t.lastWc ? `${pretty(t.lastWc._d.date)}${t.lastWc._d.pct ? ` · ${t.lastWc._d.pct}%` : ""}` : "—"}</span></div>
-          <div class="kv"><span>Last filter clean</span><span>${t.lastFilter ? `${pretty(t.lastFilter._d.date)}${t.lastFilter._d.what ? ` · ${esc(t.lastFilter._d.what)}` : ""}` : "—"}</span></div>
-          <div class="kv"><span>Started</span><span>${t.started ? `${esc(sinceTxt(t.started))}${t.startedNote ? `<br><span class="muted small">${esc(t.startedNote)}</span>` : ""}` : `<span class="muted">Not recorded (✏️ Edit tank to add)</span>`}</span></div>
-          ${popHtml}${moltHtml}
-          <div class="sect">Livestock</div>${lsHtml}
-          ${t.gear.length ? `<div class="sect">Equipment</div>${gearHtml}` : ""}
-          <div class="sect">Log Something</div>${form}
-          <div class="sect">Recent</div>${this._fishLogList(recent, tanksById, true)}
-          <details><summary class="sect">Tank Details</summary>${info}${t.notes ? `<div class="notes">${esc(t.notes)}</div>` : ""}</details>
-          <div class="foot"><button class="link" id="editbtn">✏️ Edit tank</button></div>
-        </div></div>`;
-      }
+      const info = [["Stock notes", t.stock], ["Equipment notes", t.equipment], ["Lights", t.lights], ["Plants", t.plants], ["Line", t.line], ["Founders", t.founders], ["Water changes", String(t.wcDays) === "0" ? "Only as needed (no schedule)" : `every ${t.wcDays || 30} days`]]
+        .filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("") + (t.notes ? `<div class="notes">${esc(t.notes)}</div>` : "");
+      const recent = t.logs.slice().reverse().slice(0, 12);
+      const molters = t.moltInfo.map((m) => m.who);
+      const alerts = [];
+      t.moltInfo.filter((m) => m.soft).forEach((m) => alerts.push(`${m.who} molted ${ago(m.last)} — don't net until ${pretty(m.safeOn)}`));
+      if (!t.planned) t.gearDue.forEach((g) => alerts.push(`${g.name} ${g.late ? `overdue ${-g.left}d` : "due today"}`));
+      if (t.health && ["gone", "stalled"].includes(t.health.k)) alerts.push(t.health.text);
+      const moltHtml = t.moltInfo.map((m) => `<div class="kv"><span>🦐 ${esc(m.who)}</span><span>Molted ${pretty(m.last)} (${ago(m.last)})${m.avg ? ` · ~${m.avg}-day cycle, next ≈ ${pretty(m.nextAbout)}` : ""}${m.soft ? `<br><b>🚫 Don't net until ${pretty(m.safeOn)}</b>` : ""}</span></div>`).join("");
+      const popHtml = t.group === "Shrimp" && !t.planned ? (t.est != null ? `<div class="kv"><span>Estimate</span><span>≈${Math.max(t.est, 0)} (from ${esc(t.estFrom)}, plus added/born, minus sold/lost)${t.health ? `<br>${esc(t.health.text)}` : ""}</span></div><div class="muted small">Unlogged breeding isn't counted: log a Count now and then to reset it.</div>`
+        : `<div class="kv"><span>Estimate</span><span>Not counted yet: log a Count during the rack move${t.health && t.health.k !== "unknown" ? `<br>${esc(t.health.text)}` : ""}</span></div>`) : "";
+      const lsHtml = t.livestock.length ? t.livestock.map((x) => `<div class="kv"><span>${esc(x.name)}</span><span>${x.count == null ? `<span class="muted">not counted</span>` : x.count}</span></div>`).join("") + `<div class="muted small">Sales, losses, additions and counts logged with a matching name update these. ✏️ Edit to fix one.</div>` : `<div class="muted small">No livestock listed. ✏️ Edit to add.</div>`;
+      const gearHtml = t.gear.map((g) => `<div class="kv gear"><span>${esc(g.name)}<br><span class="muted small">${esc(g.kind || "")}${g.every ? ` · every ${g.every}d` : ""}</span></span><span>${g.last ? `Cleaned ${esc(ago(g.last))}` : `<span class="muted">Never logged</span>`}${g.next ? `<br><span class="${g.late ? "neg" : g.due ? "warnc" : "muted"} small">${g.late ? `Overdue ${-g.left}d` : g.due ? "Due today" : `Due in ${g.left}d`}</span>` : ""}
+        ${g.every ? `<br><button class="primary small" data-gear="${esc(g.name)}" ${busy ? "disabled" : ""}>✓ Cleaned</button>` : ""}</span></div>`).join("");
+      const quickHtml = t.planned ? "" : `<div class="quick">${[20, 30, 50].map((p) => `<button class="qb" data-wc="${p}" ${busy ? "disabled" : ""}>💧 ${p}% WC</button>`).join("")}</div>
+        <div class="quick"><button class="qb" data-ft="filter" ${busy ? "disabled" : ""}>🧽 Filter Clean</button><button class="qb" data-ft="trim" ${busy ? "disabled" : ""}>✂️ Trim</button><button class="qb" data-ft="dose" ${busy ? "disabled" : ""}>🧪 Dosed</button>
+          ${molters.map((w) => `<button class="qb" data-molt="${esc(w)}" ${busy ? "disabled" : ""}>🦐 ${esc(w)} Molted</button>`).join("")}</div>`;
+      const statusHtml = `<div class="kv"><span>Last water change</span><span>${t.lastWc ? `${pretty(t.lastWc._d.date)}${t.lastWc._d.pct ? ` · ${t.lastWc._d.pct}%` : ""}` : "—"}</span></div>
+        <div class="kv"><span>Last filter clean</span><span>${t.lastFilter ? `${pretty(t.lastFilter._d.date)}${t.lastFilter._d.what ? ` · ${esc(t.lastFilter._d.what)}` : ""}` : "—"}</span></div>
+        <div class="kv"><span>Started</span><span>${t.started ? `${esc(sinceTxt(t.started))}${t.startedNote ? `<br><span class="muted small">${esc(t.startedNote)}</span>` : ""}` : `<span class="muted">Not recorded (✏️ Edit to add)</span>`}</span></div>
+        ${popHtml}${moltHtml}`;
+      const blocksHtml = `${this._sect("Livestock")}${lsHtml}${t.gear.length ? `${this._sect("Equipment")}${gearHtml}` : ""}`;
+      modal = this._itemModalHtml({
+        titleHtml: esc(t.name),
+        subtitle: `${t.statusText}${t.nextWc ? ` · next ${pretty(t.nextWc)}` : ""}`,
+        alerts,
+        quickHtml,
+        statusHtml,
+        blocksHtml,
+        logFormHtml,
+        recentHtml: this._logList(F_LOG, recent, { tanksById, hideTank: true }),
+        detailsTitle: "Tank Details",
+        detailsHtml: info,
+        footerHtml: this._itemFooterHtml({ archived: t.archived, confirmKey: t.uid }),
+      });
     }
+
     const generalSales = logs.filter((l) => !l._d.tankId).slice().reverse().slice(0, 6);
     this.shadowRoot.innerHTML = `<style>${STYLE}${this.THEME || ""}${this._styleExtra()}</style><ha-card>
-      <div class="head"><div><div class="title">🐟 ${esc(this._lbl("title", "Fish Room"))}</div><div class="big">${dueN ? `${dueN} tank${dueN > 1 ? "s" : ""} due for a water change` : "All water changes current"}</div><div class="muted">${esc(this._lbl("subtitle", `${live.length} tanks${planned.length ? ` + ${planned.length} planned` : ""}. Tap one to log or see its setup.`))}</div></div>
-      <div class="hbtns"><button class="primary alt" id="buyopen">${esc(this._lbl("purchase", "🧾 Log a Purchase"))}</button><button class="primary alt" id="saleopen">${esc(this._lbl("sale", "💵 Log a Sale"))}</button></div></div>
+      ${this._headHtml({
+        titleHtml: `🐟 ${esc(this._lbl("title", "Fish Room"))}`,
+        summary: dueN ? `${dueN} tank${dueN > 1 ? "s" : ""} due for a water change` : "All water changes current",
+        subDef: `${live.length} tanks${planned.length ? ` + ${planned.length} planned` : ""}. Tap one to log or see its setup.`,
+      })}
       ${this._askHtml("Log or ask anything…")}
-      ${this._sections([["money", moneyHtml], ["groups", body], ["planned", plannedHtml], ["general", generalSales.length ? `<div class="sect2"><span>Sales Not Tied to a Tank</span></div>${this._fishLogList(generalSales, tanksById, true)}` : ""]])}
+      ${this._sections([
+        ["money", moneyHtml],
+        ["groups", body],
+        ["planned", plannedHtml],
+        ["general", generalSales.length ? `${this._sect("Sales Not Tied to a Tank", { major: true })}${this._logList(F_LOG, generalSales, { tanksById, hideTank: true })}` : ""],
+        ["archived", this._archivedHtml(archived.map((x) => ({ key: x.uid, name: x.name })))],
+      ])}
       ${this._undoHtml()}
     </ha-card>${modal}`;
     this._restore(snap);
-    this._bind(t);
+    this._bind(t, buyCfg, saleCfg);
   }
-  _bind(t) {
+  _bind(t, buyCfg, saleCfg) {
     const r = this.shadowRoot, s = this._state;
     this._bindCommon("fish_assistant");
-    r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.open, modal: null, ev: "note", confirmDel: null, editing: null }); this._render(); }));
-    r.getElementById("saleopen")?.addEventListener("click", () => { s.modal = "sale"; s.open = null; this._render(); });
-    r.getElementById("buyopen")?.addEventListener("click", () => { s.modal = "buy"; s.open = null; this._render(); });
-    r.getElementById("salesopen")?.addEventListener("click", () => { s.modal = "sales"; s.open = null; this._render(); });
+    this._bindPurchase(buyCfg);
+    this._bindSale(saleCfg);
+    r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.open, modal: null, ev: "note", confirmDel: null, editing: null, confirmArch: null, editLog: null }); this._render(); }));
+    if (!t) return;
     r.getElementById("ev")?.addEventListener("change", (e) => { s.ev = e.target.value; this._render(); });
     r.getElementById("editbtn")?.addEventListener("click", () => { s.editing = t.uid; this._render(); });
     r.getElementById("edcancel")?.addEventListener("click", () => { s.editing = null; this._render(); });
     r.getElementById("edsave")?.addEventListener("click", () => this._saveTank(t));
-    const key = t ? t.uid : "general";
-    const base = t ? { tank: t.id } : {};
+    r.getElementById("archbtn")?.addEventListener("click", async () => {
+      if (!t.archived && s.confirmArch !== t.uid) { s.confirmArch = t.uid; this._render(); return; }
+      s.confirmArch = null;
+      const res = await this._script("fish_tank_update", { tank: t.id, changes: { archived: !t.archived } });
+      if (res.ok) { this._toast(`✅ ${t.archived ? "Unarchived" : "Archived"} ${t.name}`); s.open = null; } else this._toast(`⚠️ Not saved: ${res.error}`);
+      this._render();
+    });
+    const key = t.uid, base = { tank: t.id };
     r.querySelectorAll("[data-wc]").forEach((el) => el.addEventListener("click", () => this._logVia("fish_log", { ...base, type: "wc", pct: +el.dataset.wc }, key, F_LOG)));
     r.querySelectorAll("[data-ft]").forEach((el) => el.addEventListener("click", () => this._logVia("fish_log", { ...base, type: el.dataset.ft }, key, F_LOG)));
     r.querySelectorAll("[data-gear]").forEach((el) => el.addEventListener("click", () => this._logVia("fish_log", { ...base, type: "filter", what: el.dataset.gear }, key, F_LOG)));
     r.querySelectorAll("[data-molt]").forEach((el) => el.addEventListener("click", () => this._logVia("fish_log", { ...base, type: "molt", what: el.dataset.molt }, key, F_LOG)));
     r.getElementById("logbtn")?.addEventListener("click", async () => {
       const v = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
-      const ev = s.modal === "buy" ? "expense" : s.modal === "sale" ? "sale" : (s.ev || "note");
+      const ev = s.ev || "note";
       const d = { ...base, type: ev };
-      if (s.modal === "buy" && v("f_tank")) d.tank = v("f_tank");
       for (const f of F_FIELDS[ev] || []) {
         const val = v(`f_${f}`); if (!val) continue;
         if (["count", "pct", "price"].includes(f)) { const n = val.replace("$", ""); if (!/^\d+(\.\d+)?$/.test(n)) { this._toast(`${F_PH[f]} must be a number`); return; } d[f] = +n; }
@@ -1061,92 +913,10 @@ class FishRoomCard extends BaseRoomCard {
       const dt = v("fdate"); if (dt && dt !== todayStr()) d.date = dt;
       if (await this._logVia("fish_log", d, key, F_LOG)) {
         r.querySelectorAll("input:not([type=date])").forEach((el) => { el.value = ""; });
-        if (s.modal === "sale" || s.modal === "buy") { s.modal = null; this._render(); }
       }
     });
   }
 }
-
-const STYLE = `
-ha-card { padding: 16px; }
-.head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
-.title { font-size: 1.5em; font-weight: 700; }
-.big { font-size: 1.15em; font-weight: 600; margin-top: 2px; }
-.muted { color: var(--secondary-text-color); font-size: .9em; }
-.small { font-size: .8em; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; }
-.tile { text-align: left; border: 1px solid var(--divider-color); border-left: 5px solid var(--divider-color); border-radius: 12px; padding: 10px 12px; background: var(--card-background-color); color: var(--primary-text-color); cursor: pointer; font: inherit; }
-.tile:active { transform: scale(.98); }
-.st-ok { border-left-color: var(--success-color, #43a047); }
-.st-due { border-left-color: var(--warning-color, #ffa000); }
-.st-late { border-left-color: var(--error-color, #db4437); }
-.st-blue { border-left-color: #4f8bd6; }
-.tname { font-weight: 700; font-size: 1.05em; }
-.tstat { margin-top: 4px; font-size: .92em; font-weight: 600; }
-.tsub { margin-top: 2px; font-size: .8em; color: var(--secondary-text-color); }
-.sens { margin-top: 4px; font-size: .85em; }
-.in { color: var(--success-color, #43a047); } .out { color: var(--warning-color, #ffa000); font-weight: 600; }
-.badge { display: inline-block; margin-top: 4px; font-size: .75em; padding: 2px 6px; border-radius: 8px; background: var(--secondary-background-color); }
-.badge.warn { background: rgba(255,160,0,.18); color: var(--warning-color, #ffa000); }
-.banner { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(255,160,0,.15); color: var(--warning-color, #ffa000); font-weight: 600; }
-button.primary { background: var(--primary-color); color: var(--text-primary-color, #fff); border: none; border-radius: 10px; padding: 10px 14px; font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
-button.primary.alt { background: var(--secondary-background-color); color: var(--primary-text-color); border: 1px solid var(--divider-color); }
-button.primary.small { padding: 6px 10px; font-size: .85em; }
-button.primary:disabled, .qb:disabled { opacity: .5; }
-button.wide { width: 100%; margin-top: 10px; }
-.sect { margin: 16px 0 6px; font-weight: 700; text-transform: uppercase; font-size: .78em; letter-spacing: .06em; color: var(--secondary-text-color); cursor: default; }
-details summary.sect { cursor: pointer; }
-.sect2 { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 8px; font-weight: 700; font-size: 1.05em; }
-.kv { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--divider-color); font-size: .93em; }
-.kv span:first-child { color: var(--secondary-text-color); white-space: nowrap; }
-.kv span:last-child { text-align: right; }
-.notes { margin-top: 10px; padding: 10px; border-radius: 10px; background: var(--secondary-background-color); white-space: pre-wrap; font-size: .9em; line-height: 1.4; }
-.overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 999; display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 24px 8px; }
-.modal { background: var(--card-background-color, #1c1c1c); color: var(--primary-text-color); border-radius: 16px; padding: 16px; width: 100%; max-width: 560px; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
-.modal.small { max-width: 420px; }
-.mhead { display: flex; justify-content: space-between; align-items: center; }
-.mtitle { font-size: 1.35em; font-weight: 700; }
-.x { background: none; border: none; color: var(--primary-text-color); font-size: 1.4em; cursor: pointer; padding: 4px 8px; }
-.quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; margin: 10px 0 4px; }
-.qb { border: 1px solid var(--divider-color); border-radius: 10px; padding: 12px 4px; background: var(--secondary-background-color); color: var(--primary-text-color); font: inherit; font-weight: 600; cursor: pointer; }
-select, input, textarea { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 6px; border-radius: 10px; border: 1px solid var(--divider-color); background: var(--secondary-background-color); color: var(--primary-text-color); font: inherit; }
-input[type=checkbox] { width: auto; margin: 0 6px 0 0; }
-label { display: block; margin-top: 10px; font-size: .9em; }
-label.chk { display: flex; align-items: center; }
-.row2 { display: flex; gap: 8px; align-items: stretch; margin-top: 6px; }
-.row2 > * { flex: 1; margin-top: 0; }
-.row2 button { flex: 0 0 auto; }
-.logline { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; padding: 6px 0; border-bottom: 1px solid var(--divider-color); font-size: .9em; }
-.del { background: none; border: 1px solid transparent; color: var(--secondary-text-color); border-radius: 8px; cursor: pointer; padding: 2px 8px; font: inherit; white-space: nowrap; }
-.del.on { color: var(--error-color, #db4437); border-color: var(--error-color, #db4437); font-weight: 600; }
-.ask { display: flex; gap: 8px; align-items: stretch; margin-bottom: 10px; }
-.ask textarea { flex: 1; margin-top: 0; resize: vertical; }
-.answer { padding: 12px; border-radius: 12px; background: var(--secondary-background-color); margin-bottom: 12px; line-height: 1.4; }
-.ahead { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-.good { margin: 6px 0; font-weight: 600; color: var(--success-color, #43a047); }
-.bad { margin: 6px 0; font-weight: 600; color: var(--warning-color, #ffa000); }
-.fzgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
-.fz { display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid var(--divider-color); border-radius: 12px; }
-.fz.low { border-color: var(--warning-color, #ffa000); }
-.fzn { font-size: 1.4em; font-weight: 700; text-align: right; }
-.wchart { width: 100%; height: auto; display: block; margin-top: 4px; }
-.hbtns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-.foot { display: flex; justify-content: space-between; margin-top: 16px; }
-.link { background: none; border: none; color: var(--primary-color); font: inherit; cursor: pointer; padding: 6px 0; }
-.link.small { font-size: inherit; padding: 0; }
-.link.danger { color: var(--error-color, #db4437); }
-.st-planned { border-left-color: var(--secondary-text-color); border-style: dashed; }
-.pos { color: var(--success-color, #43a047); } .neg { color: var(--error-color, #db4437); } .warnc { color: var(--warning-color, #ffa000); }
-.seg { display: flex; gap: 6px; margin-top: 4px; }
-.segb { flex: 1; border: 1px solid var(--divider-color); border-radius: 8px; padding: 6px; background: var(--secondary-background-color); color: var(--primary-text-color); font: inherit; cursor: pointer; }
-.segb.on { background: var(--primary-color); color: var(--text-primary-color, #fff); border-color: var(--primary-color); }
-.hist { width: 100%; height: 80px; margin-top: 4px; border-radius: 8px; background: var(--secondary-background-color); }
-.logedit { padding: 10px; margin: 6px 0; border: 1px solid var(--primary-color); border-radius: 10px; }
-.lbtns { display: flex; gap: 2px; flex: 0 0 auto; }
-.kv.gear button { margin-top: 4px; }
-button.money { width: 100%; text-align: left; background: var(--card-background-color); color: var(--primary-text-color); font: inherit; cursor: pointer; }
-.money { display: flex; gap: 24px; align-items: flex-end; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--divider-color); border-radius: 12px; margin-bottom: 4px; }
-`;
 
 // ---- Reptile Room: warm terrarium (basalt, sand, amber) ----
 const R_THEME = `
@@ -1187,6 +957,7 @@ select:focus, input:focus, textarea:focus { outline: none; border-color: var(--t
 .logedit { border-color: var(--t-accent); }
 button.money, .money { background: linear-gradient(165deg, #2a231c, #1f1a15); border: 1px solid var(--t-line); color: var(--t-ink); margin-top: 10px; }
 .money .big { color: var(--t-sand); }
+.pos { color: var(--t-ok); } .neg { color: var(--t-late); } .warnc { color: var(--t-warn); }
 `;
 // ---- Fish Room: deep water (navy, teal, aqua) ----
 const F_THEME = `
@@ -1202,6 +973,7 @@ ha-card { background: radial-gradient(70% 45% at 85% 0%, rgba(124,196,255,.14), 
 .st-ok { border-left-color: var(--t-ok); } .st-due { border-left-color: var(--t-warn); } .st-late { border-left-color: var(--t-late); } .st-planned { border-left-color: #4b6b7a; border-style: dashed; }
 .badge { background: rgba(124,196,255,.12); color: #bfe6ee; }
 .badge.warn { background: rgba(242,184,75,.15); color: var(--t-warn); }
+.banner { background: rgba(242,184,75,.14); color: var(--t-warn); }
 button.primary { background: linear-gradient(135deg, #3fc8c0, #3a9fd8); color: #04161c; box-shadow: 0 2px 10px rgba(0,0,0,.35); }
 button.primary.alt { background: rgba(124,196,255,.08); color: #bfe6ee; border: 1px solid rgba(124,196,255,.28); box-shadow: none; }
 .qb { background: rgba(124,196,255,.07); color: var(--t-ink); border: 1px solid var(--t-line); }
@@ -1209,6 +981,7 @@ button.primary.alt { background: rgba(124,196,255,.08); color: #bfe6ee; border: 
 .overlay { background: rgba(3,10,14,.7); backdrop-filter: blur(3px); }
 .modal { background: linear-gradient(180deg, #11303f 0%, #0b1c26 100%); color: var(--t-ink); border: 1px solid #245065; border-radius: 18px; }
 .mtitle { color: #bfe6ee; }
+.msub { color: var(--t-soft); }
 .x { color: var(--t-soft); }
 select, input, textarea, .ask textarea { color-scheme: dark; background: #0a1820; color: var(--t-ink); border: 1px solid #1f3d4d; }
 select:focus, input:focus, textarea:focus { outline: none; border-color: var(--t-accent); }

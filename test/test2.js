@@ -2,6 +2,7 @@ const { JSDOM } = require("jsdom");
 const fs = require("fs");
 const dom = new JSDOM(`<!DOCTYPE html><body></body>`, { runScripts: "outside-only" });
 const w = dom.window;
+w.eval(fs.readFileSync(require("path").join(__dirname,"../cards/shared.js"), "utf8"));
 w.eval(fs.readFileSync(""+require("path").join(__dirname,"../cards/animal-room-cards.js")+"", "utf8"));
 const J = JSON.stringify;
 const calls = [];
@@ -48,7 +49,7 @@ setTimeout(async ()=>{
   f.querySelector("[data-open='t1']").click(); console.log("F modal:", txt(f.querySelector(".modal")).slice(0,600));
   f.querySelector("[data-molt]").click(); await new Promise(x=>setTimeout(x,20));
   f.getElementById("editbtn").click(); f.getElementById("ed_stock").value="Prawn"; f.getElementById("edsave").click(); await new Promise(x=>setTimeout(x,20));
-  f.getElementById("close")?.click(); f.getElementById("salesopen").click(); console.log("Sales:", txt(f.querySelector(".modal")));
+  f.getElementById("close")?.click(); f.getElementById("moneyopen").click(); console.log("Sales:", txt(f.querySelector(".modal")));
   f.getElementById("close").click(); f.querySelector("[data-open='t2']").click(); console.log("Shrimp:", txt(f.querySelector(".modal")).slice(0,400));
   console.log("CALLS:\n"+calls.join("\n")); console.log("TOASTS:", toasts.map(t=>t.message+(t.action?" [undo]":"")).join(" | "));
 },50);

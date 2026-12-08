@@ -1,20 +1,22 @@
-// Isopod Room card for Home Assistant: bins from todo.isopods, log to todo.isopod_log.
+// Isopod Room card for Home Assistant: bins from todo.isopods, log to todo.isopod_log, settings in todo.isopod_notes.
 // Data per bin is JSON in the todo item's description (care card + status fields).
 (() => {
-const BINS = "todo.isopods";
-const LOG = "todo.isopod_log";
-const EVENTS = ["Count Update", "Sold", "Bought", "Traded", "Mancae Spotted", "Mold / Mites", "Split", "Loss", "Note"];
-// which inputs each log type needs: [quantity placeholder, show price, note placeholder]
+const { esc, parse, todayStr, dnum, prettyShort, fmtMoney, RoomCardBase, STYLE } = window.ARC;
+
+const I_BINS = "todo.isopods";
+const I_LOG = "todo.isopod_log";
+const I_NOTES = "todo.isopod_notes";
+const I_BUY_CATS = ["Isopods", "Supplies", "Food", "Substrate", "Enclosure", "Other"];
+const I_SALE_CATS = ["Isopods", "Other"];
+const EVENTS = ["Count Update", "Mancae Spotted", "Mold / Mites", "Split", "Loss", "Note"];
+// [quantity placeholder, note placeholder]
 const FIELDS = {
-  "Count Update": ["New count", false, ""],
-  "Sold": ["How many", true, "Buyer (optional)"],
-  "Bought": ["How many", true, "From (optional)"],
-  "Traded": ["How many", false, "Traded for / with whom"],
-  "Mancae Spotted": ["", false, "Note (optional)"],
-  "Mold / Mites": ["", false, "What you saw / what you did"],
-  "Split": ["", false, "Split into (optional)"],
-  "Loss": ["How many (optional)", false, "Cause, if known"],
-  "Note": ["", false, "Note"],
+  "Count Update": ["New count", "Note (optional)"],
+  "Mancae Spotted": ["", "Note (optional)"],
+  "Mold / Mites": ["", "What you saw / what you did"],
+  "Split": ["", "Split into (optional)"],
+  "Loss": ["How many (optional)", "Cause, if known"],
+  "Note": ["", "Note"],
 };
 const CARE = [
   ["temperature", "🌡️", "Temperature"],
@@ -26,245 +28,337 @@ const CARE = [
   ["protein_calcium", "🍤", "Protein & Calcium"],
   ["watch_out", "⚠️", "Watch Out"],
 ];
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const CUTE = ["🍄", "🌿", "🌙", "🔮", "🪨", "🕯️", "🪲", "🍂", "🌱", "🪵", "🦎", "🌘", "🪴", "🐍"];
 const cute = (s) => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return CUTE[h % CUTE.length]; };
-const parse = (d) => { try { const j = JSON.parse(d || "{}"); return j && typeof j === "object" ? j : {}; } catch (e) { return {}; } };
 
-class IsopodRoomCard extends HTMLElement {
-  setConfig(config) { this._config = config || {}; }
+class IsopodRoomCard extends RoomCardBase {
+  constructor() {
+    super();
+    this.LISTS = [I_BINS, I_LOG, I_NOTES];
+    this.SETTINGS_LIST = I_NOTES;
+    this.PAGE = "isopod";
+    this.ACCENTS = { moss: "#7a9a5b", amber: "#c9973f", plum: "#8e5f86", rust: "#b4643c", gold: "#c8a951" };
+    this.THEME = I_THEME;
+  }
   getCardSize() { return 8; }
-  getGridOptions() { return { columns: "full" }; }
 
-  set hass(hass) {
-    const first = !this._hass;
-    this._hass = hass;
-    if (first) { this._init(); }
+  _accentCss(a) {
+    return `:host { --t-accent: ${a}; --w-gold: ${a}; } button.primary { background: ${a}; color: #161f14; border-color: ${a}; } .sect, .sect2 { color: ${a}; } .qb:active, .segb.on { background: ${a}; border-color: ${a}; color: #161f14; } .logedit { border-color: ${a}; }`;
   }
 
-  connectedCallback() { if (this._hass && !this._subs) this._subscribe(); }
-  disconnectedCallback() { (this._subs || []).forEach((p) => p.then((u) => u && u()).catch(() => {})); this._subs = null; }
+  // ---------- log editing ----------
+  _canEditLog(l) { return Boolean(l._d && l._d.type === "event"); }
+  _editFields() {
+    return [
+      ["date", "Date"],
+      ["qty", "How many", "num"],
+      ["price", "Price $", "num"],
+      ["what", "What"],
+      ["buyer", "Buyer"],
+      ["note", "Note"],
+    ];
+  }
+  _summaryFor(d) {
+    const monD = prettyShort(d.date) || d.date || "";
+    const priceStr = d.price != null && d.price !== "" && +d.price ? ` · $${+(+d.price).toFixed(2)}` : "";
+    const head = `${monD} · ${d.species || "General"} · ${d.event || ""}${d.qty ? ` ${d.qty}` : ""}${priceStr}`;
+    const tail = [d.what, d.buyer ? `→ ${d.buyer}` : "", d.note].filter(Boolean);
+    return [head, ...tail].join(" · ");
+  }
 
-  _init() {
-    this._bins = []; this._log = []; this._open = null; this._adding = false; this._busy = {}; this._ev = EVENTS[0];
-    this.attachShadow({ mode: "open" });
-    this._subscribe();
+  // ---------- parsed model (JSON events first, regex fallback for legacy entries) ----------
+  _model() {
+    const yr = todayStr().slice(0, 4);
+    const bins = this._items(I_BINS).map((b) => ({ ...b, _d: parse(b.description) })).sort((a, b) => a.summary.localeCompare(b.summary));
+    const parsed = this._items(I_LOG).map((l, idx) => {
+      const j = parse(l.description);
+      const item = { ...l, _d: j, _idx: idx };
+      if (j.type === "week") return { item, kind: "week", week: j.week, done: j.done || [], missed: j.missed || [] };
+      if (j.type === "event") {
+        const price = j.price != null && j.price !== "" ? +String(j.price).replace("$", "") || 0 : 0;
+        const buyer = (j.buyer || (j.event === "Sold" && !j.what && j.note ? j.note.split(" (")[0] : "") || "").trim();
+        return {
+          item, kind: "event",
+          date: j.date || "",
+          sortKey: j.sortKey || (j.date ? dnum(j.date) : idx),
+          species: j.species || "",
+          event: j.event || "",
+          qty: parseInt(j.qty, 10) || 0,
+          price,
+          what: j.what || "",
+          cat: j.cat || "",
+          buyer,
+          note: j.note || "",
+        };
+      }
+      if (/^Week of\b/i.test(l.summary || "")) return { item, kind: "week-legacy" };
+      const m = /^(\w{3} \d{1,2}) · (.+?) · (Sold|Bought|Traded)(?: ~?(\d+))?(?: · \$([\d.]+))?(?: · (.*))?$/.exec(l.summary || "");
+      if (m) {
+        const dt = new Date(`${m[1]}, ${yr} 12:00:00Z`);
+        const date = isNaN(dt) ? "" : dt.toISOString().slice(0, 10);
+        const note = m[6] || "";
+        return {
+          item, kind: "legacy-money",
+          date,
+          sortKey: date ? dnum(date) + idx : idx,
+          species: m[2] === "General" ? "" : m[2],
+          event: m[3],
+          qty: +m[4] || 0,
+          price: +m[5] || 0,
+          what: "",
+          cat: "",
+          buyer: m[3] === "Sold" ? note.split(" (")[0].trim() : "",
+          note,
+        };
+      }
+      return { item, kind: "legacy", date: "", sortKey: idx };
+    });
+
+    const weeks = parsed.filter((p) => p.kind === "week").sort((x, y) => (x.week < y.week ? 1 : -1));
+    const moneyEvs = parsed.filter((p) => (p.kind === "event" || p.kind === "legacy-money") && ["Sold", "Traded", "Bought"].includes(p.event));
+    const moneySales = moneyEvs.filter((e) => e.event === "Sold" || e.event === "Traded").map((e) => ({
+      item: e.item,
+      date: e.date,
+      sortKey: e.sortKey,
+      price: e.price,
+      qty: e.qty,
+      entity: e.species || "General",
+      buyer: e.buyer,
+      cat: e.cat || "Isopods",
+      what: e.what,
+      isTrade: e.event === "Traded",
+    }));
+    const moneySpends = moneyEvs.filter((e) => e.event === "Bought" && e.price > 0).map((e) => ({
+      item: e.item,
+      date: e.date,
+      sortKey: e.sortKey,
+      price: e.price,
+      entity: e.species || "General",
+      cat: e.cat || (e.species ? "Isopods" : "Other"),
+      what: e.what,
+    }));
+    const sumYr = (arr) => arr.filter((e) => (e.date || "").startsWith(yr)).reduce((s, e) => s + (+e.price || 0), 0);
+    const byCat = {};
+    const catSrc = moneySales.length ? moneySales : moneySpends;
+    catSrc.filter((e) => (e.date || "").startsWith(yr)).forEach((e) => { const c = e.cat || "Other"; byCat[c] = (byCat[c] || 0) + (+e.price || 0); });
+    return { bins, parsed, weeks, money: { sales: moneySales, spends: moneySpends, yearIn: sumYr(moneySales), yearSpent: sumYr(moneySpends), byCat } };
+  }
+
+  _weeksHtml(b, weeks) {
+    const name = b.summary;
+    const recent = weeks.slice(0, 8);
+    const cell = (label, ok, cur) => `<span class="wkc ${ok === true ? "y" : ok === false ? "n" : "u"}"><b>${ok === true ? "✓" : ok === false ? "✗" : cur ? "…" : "·"}</b><small>${esc(label)}</small></span>`;
+    const cells = [cell("This wk", b.status === "completed" ? true : null, true)].concat(recent.map((w) => cell(prettyShort(w.week), w.done.includes(name) ? true : w.missed.includes(name) ? false : null)));
+    const tended = recent.filter((w) => w.done.includes(name)).length, counted = recent.filter((w) => w.done.includes(name) || w.missed.includes(name)).length;
+    return `${this._sect("Weekly Tending")}<div class="wk">${cells.join("")}</div>
+      <div class="muted">${counted ? `Tended ${tended} of the last ${counted} week${counted === 1 ? "" : "s"}.` : "History fills in each Monday when the checklist resets."}</div>`;
+  }
+
+  _purchaseCfg(live) {
+    return {
+      cats: I_BUY_CATS,
+      forLabel: "Bin",
+      forItems: live.map((b) => [b.summary, b.summary]),
+      showQty: true,
+      whatPh: "e.g. Cork bark, sphagnum moss, starter culture",
+      onSubmit: async ({ what, price, cat, forVal, qty, note, date }) => {
+        const d = { event: "Bought", species: forVal || "", what, price, cat };
+        if (qty != null) d.quantity = qty;
+        if (note) d.note = note;
+        if (date && date !== todayStr()) d.date = date;
+        return this._logVia("isopod_log", d, "buy", I_LOG);
+      },
+    };
+  }
+  _saleCfg(live) {
+    return {
+      hasTrade: true,
+      cats: I_SALE_CATS,
+      forLabel: "Bin",
+      forItems: live.map((b) => [b.summary, b.summary]),
+      whatPh: "e.g. 10ct starter cup",
+      onSubmit: async ({ isTrade, what, qty, price, buyer, cat, forVal, note, date }) => {
+        const d = { event: isTrade ? "Traded" : "Sold", species: forVal || "", cat };
+        if (what) d.what = what;
+        if (qty != null) d.quantity = qty;
+        if (price != null) d.price = price;
+        if (buyer) d.buyer = buyer;
+        if (note) d.note = note;
+        if (date && date !== todayStr()) d.date = date;
+        return this._logVia("isopod_log", d, "sale", I_LOG);
+      },
+    };
+  }
+
+  _editBinHtml(b) {
+    const d = b._d;
+    return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Edit ${esc(b.summary)}</div><button class="x" id="close">✕</button></div>
+      <label>Count<input id="ed_count" value="${esc(d.count ?? "")}" placeholder="e.g. 40"></label>
+      <label>Added<input id="ed_added" value="${esc(d.added ?? "")}" placeholder="YYYY-MM-DD or text"></label>
+      <label>Notes<textarea id="ed_notes" rows="4">${esc(d.notes ?? "")}</textarea></label>
+      <div class="row2" style="margin-top:12px"><button class="primary alt" id="edcancel">Cancel</button><button class="primary" id="edsave">Save</button></div>
+    </div></div>`;
+  }
+  async _saveBin(b) {
+    const r = this.shadowRoot, s = this._state;
+    const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
+    const d = b._d;
+    const fields = { count: g("ed_count"), added: g("ed_added"), notes: g("ed_notes") };
+    const ch = this._diff({ count: d.count ?? "", added: d.added ?? "", notes: d.notes ?? "" }, fields);
+    if (!Object.keys(ch).length) { s.editing = null; this._render(); return; }
+    const next = { ...d };
+    for (const [k, v] of Object.entries(ch)) {
+      if (v === "") delete next[k];
+      else next[k] = v;
+    }
+    try {
+      await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(next) });
+      this._toast(`✅ Saved: ${b.summary}`);
+      s.editing = null;
+    } catch (e) {
+      this._toast(`⚠️ Not saved: ${e.message || e}`);
+    }
     this._render();
   }
 
-  _subscribe() {
-    if (!this._hass || this._subs) return;
-    const c = this._hass.connection;
-    this._subs = [
-      c.subscribeMessage((m) => { this._bins = m.items || []; this._render(); }, { type: "todo/item/subscribe", entity_id: BINS }),
-      c.subscribeMessage((m) => { this._log = m.items || []; this._render(); }, { type: "todo/item/subscribe", entity_id: LOG }),
-    ];
-  }
-
-  _toast(message) {
-    this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message, duration: 4000 }, bubbles: true, composed: true }));
-  }
-
-  async _call(domain, service, data, okMsg, failMsg) {
+  async _archiveBin(b) {
+    const s = this._state, d = b._d;
+    if (!d.archived && s.confirmArch !== b.summary) { s.confirmArch = b.summary; this._render(); return; }
+    s.confirmArch = null;
+    const nextArchived = !d.archived;
+    const next = { ...d, archived: nextArchived };
+    const status = nextArchived ? "completed" : "needs_action";
     try {
-      await this._hass.callService(domain, service, data);
-      if (okMsg) this._toast(okMsg);
-      return true;
+      await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(next), status });
+      this._toast(`✅ ${nextArchived ? "Archived" : "Unarchived"} ${b.summary}`);
+      s.open = null;
     } catch (e) {
-      this._toast(`⚠️ ${failMsg || "Didn't save"}: ${e.message || e}`);
-      return false;
+      this._toast(`⚠️ Not saved: ${e.message || e}`);
     }
-  }
-
-  _binData(b) { return parse(b.description); }
-
-  // ---------- sales + weekly history (parsed from the colony log) ----------
-  _events() {
-    const yr = new Date().getFullYear();
-    return this._log.map((l) => {
-      const j = parse(l.description);
-      if (j.type === "week") return { week: j.week, done: j.done || [], missed: j.missed || [] };
-      if (j.type === "event") return { date: j.date || "", species: j.species, event: j.event, qty: parseInt(j.qty, 10) || 0, price: +String(j.price || "").replace("$", "") || 0, note: j.note || "" };
-      const m = /^(\w{3} \d{1,2}) · (.+?) · (Sold|Bought|Traded)(?: ~?(\d+))?(?: · \$([\d.]+))?(?: · (.*))?$/.exec(l.summary || "");
-      if (!m) return null;
-      const dt = new Date(`${m[1]}, ${yr} 12:00`);
-      return { date: isNaN(dt) ? "" : dt.toISOString().slice(0, 10), species: m[2], event: m[3], qty: +m[4] || 0, price: +m[5] || 0, note: m[6] || "" };
-    }).filter(Boolean);
-  }
-  _money(n) { return `$${(+n || 0).toFixed(2).replace(/\.00$/, "")}`; }
-  _weeksHtml(b) {
-    const name = b.summary;
-    const weeks = this._events().filter((e) => e.week).sort((x, y) => (x.week < y.week ? 1 : -1)).slice(0, 8);
-    const cell = (label, ok, cur) => `<span class="wkc ${ok === true ? "y" : ok === false ? "n" : "u"}"><b>${ok === true ? "✓" : ok === false ? "✗" : cur ? "…" : "·"}</b><small>${esc(label)}</small></span>`;
-    const cells = [cell("This wk", b.status === "completed" ? true : null, true)].concat(weeks.map((w) => cell(new Date(`${w.week}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" }), w.done.includes(name) ? true : w.missed.includes(name) ? false : null)));
-    const tended = weeks.filter((w) => w.done.includes(name)).length, counted = weeks.filter((w) => w.done.includes(name) || w.missed.includes(name)).length;
-    return `<div class="sect">Weekly Tending</div><div class="wk">${cells.join("")}</div>
-      <div class="muted">${counted ? `Tended ${tended} of the last ${counted} week${counted === 1 ? "" : "s"}.` : "History fills in each Monday when the checklist resets."}</div>`;
-  }
-  _salesHtml() {
-    const ev = this._events().filter((e) => e.event);
-    const sold = ev.filter((e) => e.event === "Sold"), bought = ev.filter((e) => e.event === "Bought"), traded = ev.filter((e) => e.event === "Traded");
-    const sum = (a) => a.reduce((s, e) => s + e.price, 0);
-    const y = String(new Date().getFullYear());
-    const by = {};
-    const row = (k) => (by[k] = by[k] || { n: 0, qty: 0, rev: 0, spent: 0 });
-    sold.forEach((e) => { const x = row(e.species); x.n++; x.qty += e.qty; x.rev += e.price; });
-    bought.forEach((e) => { row(e.species).spent += e.price; });
-    const buyers = {};
-    sold.forEach((e) => { const k = (e.note || "").split(" (")[0].trim(); if (!k) return; const x = (buyers[k] = buyers[k] || { n: 0, rev: 0, last: "" }); x.n++; x.rev += e.price; if (e.date > x.last) x.last = e.date; });
-    const pd = (s) => (s ? new Date(`${s}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "");
-    const net = sum(sold) - sum(bought);
-    const recent = sold.concat(traded).sort((p, q) => (p.date < q.date ? 1 : -1)).slice(0, 15);
-    return `<div class="overlay" id="ov"><div class="modal">
-      <div class="mhead"><div class="mtitle">🪙 Sales & Trades</div><button class="x" id="close">✕</button></div>
-      <div class="kv"><span>Sold this year</span><span>${this._money(sum(sold.filter((e) => e.date.startsWith(y))))}</span></div>
-      <div class="kv"><span>All time in</span><span>${this._money(sum(sold))} from ${sold.length} sale${sold.length === 1 ? "" : "s"}</span></div>
-      <div class="kv"><span>All time spent</span><span>${this._money(sum(bought))}</span></div>
-      <div class="kv"><span>Net</span><span>${net >= 0 ? "+" : "−"}${this._money(Math.abs(net))}</span></div>
-      <div class="kv"><span>Trades</span><span>${traded.length}</span></div>
-      <div class="sect">By Species</div>
-      ${Object.keys(by).length ? Object.entries(by).sort((p, q) => q[1].rev - p[1].rev).map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span>${v.n ? `${this._money(v.rev)} · ${v.n} sale${v.n === 1 ? "" : "s"}${v.qty ? ` · ${v.qty} sold` : ""}` : "No sales yet"}${v.spent ? `<br><span class="muted">${this._money(v.spent)} spent</span>` : ""}</span></div>`).join("") : `<div class="muted">No sales logged yet. Log a Sold on a bin (or tell the box above).</div>`}
-      <div class="sect">Buyers</div>
-      ${Object.keys(buyers).length ? Object.entries(buyers).sort((p, q) => q[1].rev - p[1].rev).map(([k, v]) => `<div class="kv"><span>${esc(k)}${v.n > 1 ? ` · repeat ×${v.n}` : ""}</span><span>${this._money(v.rev)} · last ${pd(v.last)}</span></div>`).join("") : `<div class="muted">Put the buyer's name in the note when logging a sale to track repeat buyers.</div>`}
-      <div class="sect">Recent Sales & Trades</div>
-      ${recent.length ? recent.map((e) => `<div class="logline">${esc([pd(e.date), e.species, e.event, e.qty || "", e.price ? this._money(e.price) : "", e.note].filter(Boolean).join(" · "))}</div>`).join("") : `<div class="muted">Nothing yet.</div>`}
-    </div></div>`;
-  }
-
-  // ---------- actions ----------
-  async _quick(name, event, label) {
-    this._busy[name] = true; this._render();
-    await this._call("script", "isopod_log", { species: name, event }, `✅ ${name} · ${label}`, `${name} · ${label} didn't save`);
-    this._busy[name] = false; this._render();
-  }
-
-  async _logForm() {
-    const r = this.shadowRoot;
-    const name = this._open;
-    const event = r.getElementById("ev").value;
-    const val = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
-    const quantity = val("qty");
-    const price = val("price");
-    const note = val("note");
-    if (event === "Count Update" && !quantity) { this._toast("Enter the new count in Quantity"); return; }
-    if (event === "Note" && !note) { this._toast("Type the note first"); return; }
-    const bits = [event, quantity, price ? `$${price.replace("$", "")}` : "", note].filter(Boolean).join(" · ");
-    const ok = await this._call("script", "isopod_log", { species: name, event, quantity, price, note }, `✅ Logged: ${name} · ${bits}`, "Didn't log");
-    if (ok) { ["qty", "price", "note"].forEach((id) => { const el = r.getElementById(id); if (el) el.value = ""; }); }
+    this._render();
   }
 
   async _add() {
-    const r = this.shadowRoot;
+    const r = this.shadowRoot, s = this._state;
     const species = r.getElementById("newname").value.trim();
     const count = r.getElementById("newcount").value.trim();
     if (!species) { this._toast("Type the species name"); return; }
-    if (this._bins.some((b) => b.summary.toLowerCase() === species.toLowerCase())) { this._toast(`${species} is already a bin`); return; }
-    this._adding = false; this._render();
+    if (this._items(I_BINS).some((b) => b.summary.toLowerCase() === species.toLowerCase())) { this._toast(`${species} is already a bin`); return; }
+    s.modal = null; this._render();
     this._toast(`⏳ Adding ${species} and researching its care (about 30 seconds)…`);
-    // script.turn_on returns right away; the bin appears now and fills in when research finishes
-    await this._call("script", "turn_on", { entity_id: "script.isopod_add", variables: { species, count } }, null, "Couldn't add");
-  }
-
-  async _ask() {
-    const r = this.shadowRoot;
-    const text = r.getElementById("asktext").value.trim();
-    if (!text || this._asking) return;
-    this._asking = true; this._answer = null; this._askText = text; this._render();
     try {
-      const res = await this._hass.connection.sendMessagePromise({ type: "call_service", domain: "script", service: "isopod_assistant", service_data: { text }, return_response: true });
-      const out = (res && res.response) || {};
-      this._answer = { q: text, reply: out.reply || "No answer came back. Try again.", done: out.done || [] };
-      this._askText = "";
-      if ((out.done || []).length) this._toast(`✅ Logged ${out.done.length} thing${out.done.length === 1 ? "" : "s"}`);
+      await this._hass.callService("script", "turn_on", { entity_id: "script.isopod_add", variables: { species, count } });
     } catch (e) {
-      this._answer = { q: text, reply: `⚠️ Couldn't reach Gemini: ${e.message || e}. Nothing was logged.`, done: [] };
-      this._askText = text;
+      this._toast(`⚠️ Couldn't add: ${e.message || e}`);
     }
-    this._asking = false;
-    // clear the box only when it worked; on an error keep the text so she can resend
-    const box = this.shadowRoot.getElementById("asktext");
-    if (box) box.value = this._askText || "";
-    this._render();
   }
 
   async _research(name) {
     this._toast(`⏳ Researching ${name} (about 30 seconds)…`);
-    await this._call("script", "turn_on", { entity_id: "script.isopod_research", variables: { species: name } }, null, "Couldn't start research");
+    try {
+      await this._hass.callService("script", "turn_on", { entity_id: "script.isopod_research", variables: { species: name } });
+    } catch (e) {
+      this._toast(`⚠️ Couldn't start research: ${e.message || e}`);
+    }
   }
 
-  async _remove(name) {
-    const b = this._bins.find((x) => x.summary === name);
-    if (!b) return;
-    const ok = await this._call("todo", "remove_item", { entity_id: BINS, item: b.uid }, `🗑️ Removed ${name}`, "Couldn't remove");
-    if (ok) {
-      const d = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" });
-      await this._call("todo", "add_item", { entity_id: LOG, item: `${d} · ${name} · Bin removed` });
-      this._open = null; this._render();
+  async _logForm(b) {
+    const r = this.shadowRoot, s = this._state;
+    const name = b.summary;
+    const event = r.getElementById("ev").value;
+    const val = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
+    const qty = val("qty"), note = val("fnote"), dt = val("fdate");
+    if (event === "Count Update" && !qty) { this._toast("Enter the new count"); return; }
+    if (qty && !/^\d+$/.test(qty)) { this._toast("Quantity must be a whole number"); return; }
+    if (event === "Note" && !note) { this._toast("Type the note first"); return; }
+    const payload = { species: name, event };
+    if (qty) payload.quantity = +qty;
+    if (note) payload.note = note;
+    if (dt && dt !== todayStr()) payload.date = dt;
+    if (await this._logVia("isopod_log", payload, name, I_LOG)) {
+      ["qty", "fnote"].forEach((id) => { const el = r.getElementById(id); if (el) el.value = ""; });
     }
   }
 
   // ---------- render ----------
   _render() {
     if (!this.shadowRoot) return;
-    // keep anything typed (and scroll position) across live updates
-    const keep = {};
-    ["qty", "price", "note", "newname", "newcount", "asktext"].forEach((id) => { const el = this.shadowRoot.getElementById(id); if (el) keep[id] = el.value; });
-    const ovOld = this.shadowRoot.getElementById("ov");
-    const scroll = ovOld ? ovOld.scrollTop : 0;
-    const bins = [...this._bins].sort((a, b) => a.summary.localeCompare(b.summary));
-    const done = bins.filter((b) => b.status === "completed").length;
-    const left = bins.length - done;
-    const tiles = bins.map((b) => {
-      const d = this._binData(b);
+    const snap = this._snapshot();
+    const s = this._state;
+    const { bins, parsed, weeks, money } = this._model();
+    const live = bins.filter((b) => !b._d.archived);
+    const archived = bins.filter((b) => b._d.archived);
+    const done = live.filter((b) => b.status === "completed").length;
+    const left = live.length - done;
+
+    const tiles = live.map((b) => {
+      const d = b._d;
       const ok = b.status === "completed";
       const care = d.care || {};
       const researching = !d.care;
-      const flags = [
-        /twice/i.test(care.mist_schedule || "") ? "💧 2×/week" : "",
-        d.count ? `~${esc(d.count)}` : "",
-        d.mancae ? `👶 ${esc(d.mancae)}` : "",
-        d.problem ? `⚠️ ${esc(d.problem.split(":")[0])}` : "",
-      ].filter(Boolean).join(" · ");
+      const flagBits = [];
+      if (this._show("flags") && /twice/i.test(care.mist_schedule || "")) flagBits.push("💧 2×/week");
+      if (this._show("count") && d.count) flagBits.push(`~${esc(d.count)}`);
+      if (this._show("flags") && d.mancae) flagBits.push(`👶 ${esc(d.mancae)}`);
+      if (this._show("flags") && d.problem) flagBits.push(`⚠️ ${esc(d.problem.split(":")[0])}`);
+      const flags = flagBits.join(" · ");
       const diff = researching ? "⏳ Researching care…" : care.error ? "⚠️ Research failed" : esc(care.looks || (care.difficulty || "").split(/[;,.]/)[0]);
       return `<button class="tile ${ok ? "done" : "due"}" data-open="${esc(b.summary)}">
         <div class="temoji">${cute(b.summary)}</div>
         <div class="tname">${esc(b.summary)}</div>
-        <div class="tstat">${ok ? "🌿 Tended" : "🕯️ Needs tending"}</div>
-        <div class="tsub">${diff}</div>
+        ${this._show("status") ? `<div class="tstat">${ok ? "🌿 Tended" : "🕯️ Needs tending"}</div>` : ""}
+        ${this._show("care") ? `<div class="tsub">${diff}</div>` : ""}
         ${flags ? `<div class="tsub">${flags}</div>` : ""}
       </button>`;
     }).join("");
 
-    const lw = this._events().filter((e) => e.week).sort((x, y) => (x.week < y.week ? 1 : -1))[0];
+    const lw = weeks[0];
     const lastWk = lw ? ` Last week: ${lw.done.length} of ${lw.done.length + lw.missed.length} tended.` : "";
-    const header = `<div class="head">
-      <div><div class="title">🌙 Jennie's Isopod Grove 🍄</div><div class="big">${bins.length === 0 ? "The grove is empty… for now." : left === 0 ? `All ${bins.length} colonies tended 🌿` : `${left} of ${bins.length} colonies need tending`}</div>
-      <div class="muted">Mondays: mist + feed. Tap a bin for its care notes and to log anything.${lastWk}</div></div>
-      <div class="hb"><button class="primary" id="salesbtn">🪙 Sales</button><button class="primary" id="addbtn">🌱 Add Species</button></div></div>
-      <div class="ask">
-        <textarea id="asktext" rows="1" placeholder="Log or ask anything…" ${this._asking ? "disabled" : ""}></textarea>
-        <button class="primary" id="askbtn" ${this._asking ? "disabled" : ""}>${this._asking ? "⏳" : "Send"}</button>
-      </div>
-      ${this._asking ? `<div class="answer"><div class="muted">⏳ Thinking about: “${esc(this._askText)}”…</div></div>` : ""}
-      ${this._answer ? `<div class="answer"><div class="ahead"><span class="muted">You: ${esc(this._answer.q)}</span><button class="x" id="ansclose">✕</button></div>
-        ${this._answer.done.length ? `<div class="logged">${this._answer.done.map((d) => `✅ ${esc(d)}`).join("<br>")}</div>` : ""}
-        <div>${esc(this._answer.reply)}</div></div>` : ""}`;
+    const summary = live.length === 0 ? "The grove is empty… for now." : left === 0 ? `All ${live.length} colonies tended 🌿` : `${left} of ${live.length} colonies need tending`;
 
-    const add = this._adding ? `<div class="overlay" id="ov"><div class="modal small">
-      <div class="mhead"><div class="mtitle">Add a Species</div><button class="x" id="close">✕</button></div>
-      <label>Species (as you label the bin)<input id="newname" placeholder="e.g. Rubber Ducky"></label>
-      <label>Rough count (optional)<input id="newcount" placeholder="e.g. 20"></label>
-      <div class="muted">Care research runs automatically and shows up on the bin in about 30 seconds.</div>
-      <button class="primary wide" id="addgo">Add + Research</button></div></div>` : "";
+    const catLine = Object.entries(money.byCat).sort((a, b) => b[1] - a[1]).map(([c, v]) => `${esc(c)} ${fmtMoney(v)}`).join(" · ");
+    const moneyTile = this._moneyTileHtml({ hasSales: money.sales.length > 0, yearIn: money.yearIn, yearSpent: money.yearSpent, catLine });
 
-    let modal = this._salesOpen ? this._salesHtml() : "";
-    const b = this._open && this._bins.find((x) => x.summary === this._open);
-    if (b) {
-      const d = this._binData(b);
-      const care = d.care || {};
-      const name = b.summary;
-      const busy = this._busy[name];
-      const status = [
+    const buyCfg = this._purchaseCfg(live);
+    const saleCfg = this._saleCfg(live);
+
+    let modal = "";
+    const b = s.open && bins.find((x) => x.summary === s.open);
+    if (s.modal === "add") {
+      modal = `<div class="overlay" id="ov"><div class="modal small">
+        <div class="mhead"><div class="mtitle">Add a Species</div><button class="x" id="close">✕</button></div>
+        <label>Species (as you label the bin)<input id="newname" placeholder="e.g. Rubber Ducky"></label>
+        <label>Rough Count (optional)<input id="newcount" placeholder="e.g. 20"></label>
+        <div class="muted">Care research runs automatically and shows up on the bin in about 30 seconds.</div>
+        <button class="primary wide" id="addgo">Add + Research</button></div></div>`;
+    } else if (s.modal === "buy") {
+      modal = this._purchaseModalHtml(buyCfg);
+    } else if (s.modal === "sale") {
+      modal = this._saleModalHtml(saleCfg);
+    } else if (s.modal === "money") {
+      modal = this._moneyModalHtml({
+        logEid: I_LOG,
+        entityLabel: "Species",
+        sales: money.sales,
+        spends: money.spends,
+      });
+    } else if (b && s.editing === b.summary) {
+      modal = this._editBinHtml(b);
+    } else if (b) {
+      const d = b._d, care = d.care || {}, name = b.summary;
+      const busy = s.busy === name;
+      const ev = s.ev || EVENTS[0];
+      const [qp, np] = FIELDS[ev] || FIELDS["Note"];
+      const alerts = [];
+      if (d.problem) alerts.push(d.problem);
+      if (care.error) alerts.push(care.error);
+      const quickHtml = `<div class="quick">
+        <button class="qb ${b.status === "completed" ? "on" : ""}" data-q="Misted & Fed" ${busy ? "disabled" : ""}>💧 Misted + Fed</button>
+        <button class="qb" data-q="Protein" ${busy ? "disabled" : ""}>🍤 Protein</button>
+        <button class="qb" data-q="Calcium" ${busy ? "disabled" : ""}>🦴 Calcium</button>
+        <button class="qb" id="binsold" ${busy ? "disabled" : ""}>💵 Sold</button>
+      </div>`;
+      const statusHtml = [
         ["Count", d.count ? `~${d.count}` : "—"],
         ["Misted + fed", b.status === "completed" ? `✅ This week${d.last_care ? ` (${d.last_care})` : ""}` : `⏳ Not yet${d.last_care ? ` · last ${d.last_care}` : ""}`],
         ["Protein", d.protein || "—"],
@@ -282,141 +376,143 @@ class IsopodRoomCard extends HTMLElement {
         <div class="muted">${esc(care.difficulty)}</div>
         ${CARE.map(([k, i, t]) => care[k] ? `<div class="care"><div class="ct">${i} ${t}</div><div>${esc(care[k])}</div></div>` : "").join("")}
         <div class="muted small">Confidence: ${esc(care.confidence)}<br>Sources: ${esc(Array.isArray(care.sources) ? care.sources.join(", ") : care.sources)}${d.researched ? ` · Researched ${esc(d.researched)}` : ""}</div>`;
-      const mine = this._log.filter((l) => l.summary.includes(` · ${name} · `)).slice(-8).reverse();
-      const logHtml = mine.length ? mine.map((l) => `<div class="logline">${esc(l.summary.replace(` · ${name}`, ""))}</div>`).join("") : `<div class="muted">Nothing logged yet.</div>`;
-      modal = `<div class="overlay" id="ov"><div class="modal">
-        <div class="mhead"><div class="mtitle">${cute(name)} ${esc(name)}</div><button class="x" id="close">✕</button></div>
-        <div class="quick">
-          <button class="qb ${b.status === "completed" ? "on" : ""}" data-q="Misted & Fed" ${busy ? "disabled" : ""}>💧 Misted + Fed</button>
-          <button class="qb" data-q="Protein" ${busy ? "disabled" : ""}>🍤 Protein</button>
-          <button class="qb" data-q="Calcium" ${busy ? "disabled" : ""}>🦴 Calcium</button>
-        </div>
-
-        <div class="sect">Status</div>${status}
-        ${this._weeksHtml(b)}
-        <div class="sect">Care Card</div>${careHtml}
-        <div class="sect">Log Something</div>
-        <select id="ev">${EVENTS.map((e) => `<option ${e === this._ev ? "selected" : ""}>${e}</option>`).join("")}</select>
-        ${(() => { const [qp, showPrice, np] = FIELDS[this._ev] || FIELDS["Note"]; const parts = [];
-          if (qp || showPrice) parts.push(`<div class="row">${qp ? `<input id="qty" inputmode="numeric" placeholder="${qp}">` : ""}${showPrice ? `<input id="price" inputmode="decimal" placeholder="Price $">` : ""}</div>`);
-          if (np) parts.push(`<input id="note" placeholder="${np}">`);
-          return parts.join(""); })()}
-        <button class="primary wide" id="logbtn">Log It</button>
-        <div class="sect">Recent</div>${logHtml}
-        <div class="foot">
-          <button class="link" id="rr">🔄 Re-research care</button>
-          <button class="link danger" id="rm">${this._confirmRm === name ? "Tap again to remove this bin" : "🗑️ Remove bin"}</button>
-        </div>
-      </div></div>`;
+      const blocksHtml = `${this._weeksHtml(b, weeks)}${this._sect("Care Card")}${careHtml}`;
+      const logFormHtml = `<select id="ev">${EVENTS.map((e) => `<option value="${esc(e)}" ${e === ev ? "selected" : ""}>${esc(e)}</option>`).join("")}</select>
+        ${qp ? `<input id="qty" inputmode="numeric" placeholder="${esc(qp)}">` : ""}
+        <input id="fnote" placeholder="${esc(np)}">
+        <input id="fdate" type="date" value="${todayStr()}">
+        <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log It</button>`;
+      const recent = parsed
+        .filter((p) => p.kind !== "week" && p.kind !== "week-legacy" && (p.kind === "event" ? p.species === name : (p.item.summary || "").includes(` · ${name} · `)))
+        .sort((x, y) => (y.sortKey || 0) - (x.sortKey || 0) || y.item._idx - x.item._idx)
+        .slice(0, 12)
+        .map((p) => p.item);
+      const detailRows = [
+        ["Added", d.added],
+        ["Researched", d.researched],
+        ["Starter size", d.starterSize],
+        ["Starter price", d.starterPrice != null && d.starterPrice !== "" ? fmtMoney(d.starterPrice) : ""],
+      ].filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("");
+      const detailsHtml = `${detailRows}${d.notes ? `<div class="notes">${esc(d.notes)}</div>` : (!detailRows ? `<div class="muted small">No notes yet. ✏️ Edit to add.</div>` : "")}`;
+      modal = this._itemModalHtml({
+        titleHtml: `${cute(name)} ${esc(name)}`,
+        subtitle: [care.name, care.difficulty].filter(Boolean).join(" · "),
+        alerts,
+        quickHtml,
+        statusHtml,
+        blocksHtml,
+        logFormHtml,
+        recentHtml: this._logList(I_LOG, recent, [` · ${name}`]),
+        detailsTitle: "Details & Notes",
+        detailsHtml,
+        footerHtml: this._itemFooterHtml({
+          archived: Boolean(d.archived),
+          confirmKey: name,
+          extraHtml: `<button class="link" id="rr">🔄 Re-research care</button>`,
+        }),
+      });
     }
 
-    this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card>${header}<div class="grid">${tiles}</div></ha-card>${add}${modal}`;
-    const r = this.shadowRoot;
-    Object.entries(keep).forEach(([id, v]) => { const el = r.getElementById(id); if (el) el.value = v; });
-    const ovNew = r.getElementById("ov");
-    if (ovNew && ovOld) ovNew.scrollTop = scroll;
-    r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { this._open = el.dataset.open; this._confirmRm = null; this._render(); }));
-    r.getElementById("addbtn").addEventListener("click", () => { this._adding = true; this._render(); setTimeout(() => r.getElementById("newname")?.focus(), 50); });
-    const close = r.getElementById("close");
-    if (close) close.addEventListener("click", () => { this._open = null; this._adding = false; this._salesOpen = false; this._render(); });
-    const ov = r.getElementById("ov");
-    if (ov) ov.addEventListener("click", (e) => { if (e.target === ov) { this._open = null; this._adding = false; this._salesOpen = false; this._render(); } });
-    r.querySelectorAll("[data-q]").forEach((el) => el.addEventListener("click", () => this._quick(this._open, el.dataset.q, el.textContent.trim().replace(/^\S+\s/, ""))));
-    r.getElementById("logbtn")?.addEventListener("click", () => this._logForm());
-    r.getElementById("askbtn")?.addEventListener("click", () => this._ask());
-    r.getElementById("asktext")?.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); this._ask(); } });
-    r.getElementById("ansclose")?.addEventListener("click", () => { this._answer = null; this._render(); });
-    if (this._asking && this._askText) { const t = r.getElementById("asktext"); if (t) t.value = this._askText; }
-    r.getElementById("ev")?.addEventListener("change", (e) => { this._ev = e.target.value; this._render(); });
-    r.getElementById("addgo")?.addEventListener("click", () => this._add());
-    r.getElementById("salesbtn")?.addEventListener("click", () => { this._salesOpen = true; this._open = null; this._adding = false; this._render(); });
-    r.getElementById("rr")?.addEventListener("click", () => this._research(this._open));
-    r.getElementById("rm")?.addEventListener("click", () => {
-      if (this._confirmRm === this._open) { this._confirmRm = null; this._remove(this._open); }
-      else { this._confirmRm = this._open; this._render(); }
+    this.shadowRoot.innerHTML = `<style>${STYLE}${this.THEME || ""}${this._styleExtra()}</style><ha-card>
+      ${this._headHtml({
+        titleHtml: esc(this._lbl("title", "🌙 Jennie's Isopod Grove 🍄")),
+        summary,
+        subDef: `Mondays: mist + feed. Tap a bin for its care notes and to log anything.${lastWk}`,
+        extraBtn: `<button class="primary" id="addbtn">${esc(this._lbl("add", "🌱 Add Species"))}</button>`,
+      })}
+      ${this._askHtml("Log or ask anything…")}
+      ${this._sections([
+        ["bins", `<div class="grid">${tiles}</div>`],
+        ["money", moneyTile],
+        ["archived", this._archivedHtml(archived.map((x) => ({ key: x.summary, name: x.summary })))],
+      ])}
+      ${this._undoHtml()}
+    </ha-card>${modal}`;
+    this._restore(snap);
+    this._bind(b, buyCfg, saleCfg);
+  }
+
+  _bind(b, buyCfg, saleCfg) {
+    const r = this.shadowRoot, s = this._state;
+    this._bindCommon("isopod_assistant");
+    this._bindPurchase(buyCfg);
+    this._bindSale(saleCfg);
+    r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => {
+      Object.assign(s, { open: el.dataset.open, modal: null, ev: EVENTS[0], confirmDel: null, editing: null, confirmArch: null, editLog: null });
+      this._render();
+    }));
+    r.getElementById("addbtn")?.addEventListener("click", () => {
+      Object.assign(s, { modal: "add", open: null, editing: null, editLog: null });
+      this._render();
+      setTimeout(() => r.getElementById("newname")?.focus(), 50);
     });
+    r.getElementById("addgo")?.addEventListener("click", () => this._add());
+    if (!b) return;
+    r.getElementById("editbtn")?.addEventListener("click", () => { s.editing = b.summary; this._render(); });
+    r.getElementById("edcancel")?.addEventListener("click", () => { s.editing = null; this._render(); });
+    r.getElementById("edsave")?.addEventListener("click", () => this._saveBin(b));
+    r.getElementById("archbtn")?.addEventListener("click", () => this._archiveBin(b));
+    r.getElementById("rr")?.addEventListener("click", () => this._research(b.summary));
+    r.getElementById("binsold")?.addEventListener("click", () => {
+      Object.assign(s, { modal: "sale", open: null, saleType: "Sold", saleFor: b.summary, saleCat: "Isopods", confirmDel: null, editing: null, editLog: null });
+      this._render();
+    });
+    r.querySelectorAll("[data-q]").forEach((el) => el.addEventListener("click", () => {
+      this._logVia("isopod_log", { species: b.summary, event: el.dataset.q }, b.summary, I_LOG);
+    }));
+    r.getElementById("ev")?.addEventListener("change", (e) => { s.ev = e.target.value; this._render(); });
+    r.getElementById("logbtn")?.addEventListener("click", () => this._logForm(b));
   }
 }
 
-const STYLE = `
-ha-card { padding: 16px; }
-.head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
-.big { font-size: 1.3em; font-weight: 600; }
-.muted { color: var(--secondary-text-color); font-size: 0.9em; margin-top: 2px; }
-.small { font-size: 0.8em; margin-top: 10px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-.tile { text-align: left; border: 1px solid var(--divider-color); border-radius: 12px; padding: 10px 12px; background: var(--card-background-color); color: var(--primary-text-color); cursor: pointer; font: inherit; }
-.tile.done { border-left: 5px solid var(--success-color, #43a047); }
-.tile.due { border-left: 5px solid var(--warning-color, #ffa000); }
-.tname { font-weight: 600; font-size: 1.05em; }
-.tstat { margin-top: 4px; font-size: 0.9em; }
-.tsub { margin-top: 2px; font-size: 0.8em; color: var(--secondary-text-color); }
-button.primary { background: var(--primary-color); color: var(--text-primary-color, #fff); border: none; border-radius: 10px; padding: 10px 14px; font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
-button.wide { width: 100%; margin-top: 10px; }
-.overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 999; display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 24px 8px; }
-.modal { background: var(--card-background-color, #1c1c1c); color: var(--primary-text-color); border-radius: 16px; padding: 16px; width: 100%; max-width: 560px; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
-.modal.small { max-width: 420px; }
-.mhead { display: flex; justify-content: space-between; align-items: center; }
-.mtitle { font-size: 1.35em; font-weight: 700; }
-.x { background: none; border: none; color: var(--primary-text-color); font-size: 1.4em; cursor: pointer; padding: 4px 8px; }
-.quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 4px; }
-.qb { border: 1px solid var(--divider-color); border-radius: 10px; padding: 12px 4px; background: var(--secondary-background-color); color: var(--primary-text-color); font: inherit; font-weight: 600; cursor: pointer; }
-.qb.on { border-color: var(--success-color, #43a047); }
-.qb:disabled { opacity: .5; }
-.sect { margin: 16px 0 6px; font-weight: 700; text-transform: uppercase; font-size: .8em; letter-spacing: .05em; color: var(--secondary-text-color); }
-.kv { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--divider-color); font-size: .95em; }
-.kv span:last-child { text-align: right; }
-.sci { font-weight: 600; }
-.care { margin-top: 10px; }
-.ct { font-weight: 600; margin-bottom: 2px; }
-.note { padding: 10px; border-radius: 10px; background: var(--secondary-background-color); }
-select, input { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 6px; border-radius: 10px; border: 1px solid var(--divider-color); background: var(--secondary-background-color); color: var(--primary-text-color); font: inherit; }
-label { display: block; margin-top: 10px; font-size: .9em; }
-.row { display: flex; gap: 8px; }
-.logline { padding: 4px 0; border-bottom: 1px solid var(--divider-color); font-size: .9em; }
-.foot { display: flex; justify-content: space-between; margin-top: 16px; }
-.link { background: none; border: none; color: var(--primary-color); font: inherit; cursor: pointer; padding: 6px 0; }
-.link.danger { color: var(--error-color, #db4437); }
-/* ---- earthy / witchy theme ---- */
-:host { --w-bg1: #1b241d; --w-moss: #3f5a3a; --w-leaf: #8fae6b; --w-gold: #c9a45c; --w-parch: #efe6d0; --w-ink: #e9e2cf; --w-soft: #b3ab94; --w-terra: #b8643f; font-family: system-ui, sans-serif; }
+/* ---- earthy / witchy theme (moss, parchment, gold) ---- */
+const I_THEME = `
+:host { --w-bg1: #1b241d; --w-moss: #3f5a3a; --w-leaf: #8fae6b; --w-gold: #c9a45c; --w-parch: #efe6d0; --w-ink: #e9e2cf; --w-soft: #b3ab94; --w-terra: #b8643f; --t-accent: var(--w-gold); font-family: system-ui, sans-serif; }
 ha-card { background: radial-gradient(ellipse at top left, #2f4029 0%, var(--w-bg1) 55%), var(--w-bg1); color: var(--w-ink); border-radius: 18px; border: 1px solid #4b5f40; box-shadow: inset 0 0 40px rgba(0,0,0,.35); padding: 20px; }
+.head { align-items: center; }
 .title { font-family: "Cormorant Garamond", "Cinzel", Georgia, "Times New Roman", serif; font-size: 1.7em; font-weight: 600; color: var(--w-gold); letter-spacing: .03em; margin-bottom: 4px; }
-.big { font-family: Georgia, serif; color: var(--w-parch); font-weight: 500; font-style: italic; }
-.muted { color: var(--w-soft); }
+.big { font-family: Georgia, serif; color: var(--w-parch); font-weight: 500; font-style: italic; font-size: 1.3em; }
+.muted, .tsub, .kv span:first-child { color: var(--w-soft); }
+.grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 .tile { background: linear-gradient(160deg, #2e3b29, #232d20); color: var(--w-ink); border: 1px solid #4b5f40; border-radius: 14px; padding: 12px 14px; box-shadow: 0 2px 8px rgba(0,0,0,.35); transition: transform .12s ease; }
 .tile:active { transform: scale(.97); }
 .tile.done { border: 1px solid var(--w-leaf); border-left: 4px solid var(--w-leaf); }
 .tile.due { border: 1px solid #7a5a3a; border-left: 4px solid var(--w-terra); }
 .temoji { font-size: 1.6em; line-height: 1; margin-bottom: 4px; filter: saturate(.85); }
-.tname { font-family: Georgia, serif; color: var(--w-parch); }
-.tsub { color: var(--w-soft); }
+.tname { font-family: Georgia, serif; color: var(--w-parch); font-weight: 600; }
 button.primary { background: var(--w-moss); color: var(--w-parch); border: 1px solid var(--w-gold); border-radius: 10px; padding: 10px 16px; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+button.primary.alt { background: rgba(63,90,58,.28); color: var(--w-parch); border: 1px solid #5c6e4e; box-shadow: none; }
 button.primary:disabled { opacity: .6; }
 .overlay { background: rgba(10,14,10,.6); backdrop-filter: blur(2px); }
 .modal { background: linear-gradient(170deg, #263222, #1b241d); color: var(--w-ink); border-radius: 18px; border: 1px solid var(--w-gold); }
 .mtitle { font-family: "Cormorant Garamond", Georgia, serif; color: var(--w-gold); font-weight: 600; font-size: 1.5em; }
+.msub { color: var(--w-soft); font-style: italic; }
 .x { color: var(--w-soft); }
 .qb { background: #2e3b29; color: var(--w-parch); border: 1px solid #4b5f40; border-radius: 12px; }
 .qb.on { border-color: var(--w-leaf); background: #33452b; }
 .sect { font-family: Georgia, serif; color: var(--w-gold); letter-spacing: .12em; }
+.sect2 { font-family: Georgia, serif; color: var(--w-gold); border-bottom: 1px solid #36452f; padding-bottom: 6px; font-weight: 600; }
 .kv { border-bottom: 1px solid #36452f; }
-.care { background: var(--w-parch); color: #3a3226; border-radius: 10px; padding: 10px 12px; border: 1px solid #d6c7a1; box-shadow: inset 0 0 12px rgba(120,90,40,.15); }
-.ct { font-family: Georgia, serif; color: #6b4a1f; }
-.sci { font-family: Georgia, serif; font-style: italic; color: var(--w-leaf); }
-.note, .answer { background: #2a3626; border: 1px solid #5a6e48; border-radius: 12px; color: var(--w-ink); }
-select, input, .ask textarea { background: #1f291c; color: var(--w-parch); border: 1px solid #4b5f40; border-radius: 10px; }
-select:focus, input:focus, .ask textarea:focus { outline: none; border-color: var(--w-gold); }
+.care { background: var(--w-parch); color: #3a3226; border-radius: 10px; padding: 10px 12px; border: 1px solid #d6c7a1; box-shadow: inset 0 0 12px rgba(120,90,40,.15); margin-top: 10px; }
+.ct { font-family: Georgia, serif; color: #6b4a1f; font-weight: 600; margin-bottom: 2px; }
+.sci { font-family: Georgia, serif; font-style: italic; color: var(--w-leaf); font-weight: 600; }
+.looks { color: var(--w-parch); margin-top: 2px; }
+.note, .notes, .answer { background: #2a3626; border: 1px solid #5a6e48; border-radius: 12px; color: var(--w-ink); }
+.note { padding: 10px; }
+select, input, textarea, .ask textarea { color-scheme: dark; background: #1f291c; color: var(--w-parch); border: 1px solid #4b5f40; border-radius: 10px; }
+select:focus, input:focus, textarea:focus, .ask textarea:focus { outline: none; border-color: var(--w-gold); }
 .logline { border-bottom: 1px solid #36452f; }
 .link { color: var(--w-gold); }
 .link.danger { color: #d9825b; }
-.logged { color: var(--w-leaf); }
-.ask { display: flex; gap: 8px; align-items: stretch; margin-bottom: 10px; }
-.ask textarea { flex: 1; box-sizing: border-box; padding: 10px; border-radius: 10px; border: 1px solid var(--divider-color); background: var(--secondary-background-color); color: var(--primary-text-color); font: inherit; resize: vertical; }
-.answer { padding: 12px; border-radius: 12px; background: var(--secondary-background-color); margin-bottom: 12px; line-height: 1.4; }
-.ahead { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-.logged { margin: 6px 0; font-weight: 600; }
-.looks { color: var(--w-parch); margin-top: 2px; }
-.hb { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.good, .pos { color: var(--w-leaf); }
+.bad, .banner { color: #e2a45c; }
+.banner { background: rgba(184,100,63,.22); border: 1px solid rgba(184,100,63,.45); }
+.neg { color: #d9825b; }
+.badge { background: #2e3b29; color: var(--w-gold); border: 1px solid #4b5f40; }
+.badge.warn { background: rgba(184,100,63,.22); color: #e2a45c; }
+.logedit { border-color: var(--w-gold); }
+button.money, .money { background: linear-gradient(160deg, #2b3826, #202a1e); border: 1px solid #4b5f40; color: var(--w-ink); margin-top: 10px; }
+.money .big { color: var(--w-parch); font-style: normal; }
 .wk { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
 .wkc { display: flex; flex-direction: column; align-items: center; min-width: 44px; padding: 4px 2px; border-radius: 10px; border: 1px solid #4b5f40; background: #222c1f; }
 .wkc b { font-size: 1.1em; }
