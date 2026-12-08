@@ -14,29 +14,54 @@ The card subscribes to two Home Assistant `local_todo` lists (configurable via `
 | `v` | number | Yes | Schema version (`1`). |
 | `written` | ISO 8601 string \| `null` | Yes | When today's brief was written. If `null`, unparseable, or older than the most recent 5:00 am local time, the card shows a red "The Morning Brief Didn't Run Today" banner. |
 | `updated` | ISO 8601 string \| `null` | No | Optional timestamp of the latest in-place update; shown next to `written` as `· updated h:mm am/pm`. |
-| `shape` | string | Yes | One-sentence overview of the day shown below the timestamp. |
+| `shape` | string | Yes | One-sentence overview of the day shown in the top banner below today's date. |
 | `categories` | `string[]` | Yes | Budget/transaction categories offered in the inline picker for `recat` actions. |
-| `sections` | `Section[]` | Yes | Ordered list of brief sections. Empty sections are hidden automatically. |
+| `sections` | `Section[]` | Yes | Brief sections rendered into dashboard tiles. Empty sections are hidden automatically. |
 
 ### `Section` Object
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `key` | string | Yes | Machine key for the section (e.g. `"ask"`, `"due"`, `"stale"`, `"suggestion"`, `"weather"`). |
-| `title` | string | Yes | Short Title Case heading displayed above the section's lines (e.g. `"Ask Me"`, `"Due"`, `"Stale"`, `"Suggestions"`). |
+| `key` | string | Yes | Machine key for the section (case-insensitive, e.g. `"ask"`, `"due"`, `"stale"`, `"suggestion"`, `"weather"`, `"today"`, `"leave"`, `"money"`, `"purchases"`, `"mail"`, `"handling"`, `"animals"`, `"enclosures"`, `"overnight"`, `"kitty"`, `"truck"`, `"peak"`, `"ha"`, `"school"`, `"needs"`, `"heads"`, `"inbox"`, `"applied"`). |
+| `title` | string | Yes | Short Title Case heading displayed for the section or sub-section (e.g. `"Ask Me"`, `"Due"`, `"Stale"`, `"Suggestions"`). |
+| `stats` | `Stat[]` | No | Optional array of up to 3 `{ "label": string, "value": string }` callouts shown big at the top of a tile (e.g. `{"label": "High", "value": "66°F (19°C)"}`, `{"label": "No Handling", "value": "5"}`, `{"label": "Next OK", "value": "7:40 pm"}`). At most 3 are rendered. |
 | `lines` | `Line[]` | Yes | Items inside the section. |
 
-**Section display order:** Sections whose `key` or `title` (case-insensitive) matches `ask` / `ask me` / `ask_me`, `due`, `stale`, or `suggestion` / `suggestions` are always shown first in that exact order (`Ask Me`, `Due`, `Stale`, `Suggestion`). All other sections follow in their original JSON order.
+#### Daily Dashboard Grouping and Tile Order
+
+The daily brief renders as a responsive tile dashboard (1 column below 600px card width, 2 columns at 600px and wider):
+
+- **Top banner (full width):** Today's date (`"Tuesday, Dec 8"`), `shape`, weather chip (derived from the `weather` section's `stats` or first line text; `weather` is not rendered as a tile), `Written` / `updated` timestamp, and a `"<n> to answer"` jump button (or `"All answered"` chip when `0`) counting all open actionable lines across daily + Weekly.
+- **1. Needs a Tap (full width):** Combines `ask` / `ask me` / `ask_me`, `due`, `stale`, and `suggestion` / `suggestions` in that order as compact action cards under sub-headers. Shown only when at least one line is not done; never collapses.
+- **2. Today:** Renders `leave` as a highlighted `"Leave by <time>"` chip at the top and `today` as a vertical timeline (untimed lines first, then timed rows).
+- **3. Money:** Shows `money` stats and lines, plus a collapsible `"Yesterday's Purchases"` list (collapsed by default) containing lines from the optional `"purchases"` section plus any `money` line with a `recat` action.
+- **4. Mail & Packages:** Renders `mail` with status chips (`Out for Delivery`, `In Transit`, `Awaiting Tracking`, `Delivered`) and optional `Live` / `Frozen` badges.
+- **5. Animals:** Combines `handling` (`"No Handling"`), `animals`, and `enclosures` into one tile. Uses explicit `stats` if present, otherwise derives `No Handling`, `Next OK`, and `Off Target`.
+- **6. Home:** Combines `overnight`, `kitty`, `truck`, `peak`, and `ha` as compact rows. Uses `truck.stats` if present, otherwise parses battery `%` and range (`"<n> mi (<km> km)"`).
+- **7. Additional tiles (in order):** `school` (School), `needs` (Needs You), `heads` (Heads Up), any other unknown sections in original JSON order, and **last** `inbox` (Inbox) as a compact tile.
+- **8. Applied footer:** Section key `"applied"` renders as a muted footer above `"Something Else…"`, not a tile.
+
+Tiles with more than 5 lines collapse to 5 lines with a `"Show All (<n>)"` / `"Show Less"` toggle; lines with open action buttons are never collapsed.
+
+### `Stat` Object
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `label` | string | Yes | Short Title Case caption shown below the value. |
+| `value` | string | Yes | Short string displayed prominently (e.g. `"66°F (19°C)"`, `"5"`, `"7:40 pm"`). |
 
 ### `Line` Object
 
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `text` | string | Yes | Plain text displayed for the line (HTML-escaped by the card). |
-| `flag` | `"urgent"` \| `"warn"` | No | Visual highlight: `"urgent"` renders with red text and left border; `"warn"` renders in amber. |
+| `flag` | `"urgent"` \| `"warn"` | No | Visual highlight: `"urgent"` uses red text/border and gives its tile a red left edge; `"warn"` uses amber. |
 | `id` | string | When actionable | Stable unique identifier for the line, sent as `ref` to `script.brief_reply` and matched against open `todo.brief_replies` items to show `"✓ Queued"`. |
-| `done` | boolean | No | When `true`, the card shows a `"✓ Done"` chip and hides action buttons. |
-| `actions` | `Action[]` | No | Quick-reply buttons shown under the line (hidden when `done` is `true` or the line is already queued). |
+| `done` | boolean \| string | No | Truthy marks the line done and hides action buttons. `true` renders `"✓ Done"`; a non-empty string renders that text (adding a leading `"✓ "` if missing, HTML-escaped, e.g. `"✓ Fixed in chat"`). |
+| `time` | string | No | Optional time or time range for `today` timeline rows (e.g. `"1:30 pm"`). When absent, a leading time or range is parsed from `text`. |
+| `status` | `"out_for_delivery"` \| `"in_transit"` \| `"awaiting_tracking"` \| `"delivered"` | No | Optional package status for `mail` rows. When absent, derived heuristically from `text`. |
+| `badge` | `"live"` \| `"frozen"` | No | Optional shipment badge for `mail` rows. When absent, derived from word match on `text`. |
+| `actions` | `Action[]` | No | Quick-reply buttons shown under the line (hidden when `done` is truthy or the line is already queued). |
 
 ### `Action` Object
 
@@ -64,7 +89,7 @@ Every tap calls `script.brief_reply` with `{ kind, ref, value, label }`. For lin
 | Kind | Typical Section | Button Behavior | `ref` | `value` | `label` Format |
 |---|---|---|---|---|---|
 | `ask_ok` | Ask Me | Sends immediately | `line.id` | `action.value` or `""` | `<short text> · <action.label>` |
-| `recat` | Ask Me | Opens inline category picker from `categories` + `Cancel`; tapping a category sends | `line.id` | Chosen category | `<short text> → <category>` |
+| `recat` | Ask Me / Purchases | Opens inline category picker from `categories` + `Cancel`; tapping a category sends | `line.id` | Chosen category | `<short text> → <category>` |
 | `paid` | Due | Sends immediately | `line.id` | `action.value` or `""` | `<short text> · <action.label>` |
 | `stale_keep` | Stale | Sends immediately | `line.id` | `action.value` or `""` | `<short text> · <action.label>` |
 | `stale_tomorrow` | Stale | Sends immediately | `line.id` | `action.value` or `""` | `<short text> · <action.label>` |
@@ -75,9 +100,9 @@ Every tap calls `script.brief_reply` with `{ kind, ref, value, label }`. For lin
 
 ## Writing Rules
 
-- **Dual units for measurements:** Write measurements in metric with imperial in parentheses, or imperial with metric in parentheses — e.g. `High 72°F (22°C)`, `244 g (8.6 oz)`, `12 km (7.5 mi)`.
-- **Title Case labels:** Section `title` values and action `label` values use Title Case (`"Ask Me"`, `"Mark Paid"`). Line `text` and `shape` use normal sentence case.
-- **Plain text only:** Do not put HTML in `text` or `shape`; the card escapes all text.
+- **Dual units for measurements:** Write measurements in metric with imperial in parentheses, or imperial with metric in parentheses — e.g. `High 72°F (22°C)`, `244 g (8.6 oz)`, `245 mi (394 km)`.
+- **Title Case labels:** Section `title`, `stat.label`, and action `label` values use Title Case (`"Ask Me"`, `"Mark Paid"`). Line `text` and `shape` use normal sentence case.
+- **Plain text only:** Do not put HTML in `text`, `shape`, `stats`, or `done`; the card escapes all text.
 
 ## Example Brief JSON
 
@@ -90,12 +115,23 @@ Every tap calls `script.brief_reply` with `{ kind, ref, value, label }`. For lin
   "categories": ["Household", "Groceries", "Auto"],
   "sections": [
     {
+      "key": "weather",
+      "title": "Weather",
+      "stats": [
+        { "label": "High", "value": "72°F (22°C)" },
+        { "label": "Low", "value": "49°F (9°C)" }
+      ],
+      "lines": [
+        { "text": "Clear skies with a light afternoon breeze" }
+      ]
+    },
+    {
       "key": "ask",
       "title": "Ask Me",
       "lines": [
         {
           "id": "tx-401",
-          "text": "Amazon $84.12 — auto-categorized as Shopping",
+          "text": "Northside Market $84.12 — auto-categorized as Shopping",
           "flag": "warn",
           "actions": [
             { "kind": "ask_ok", "label": "Looks Right" },
@@ -119,40 +155,58 @@ Every tap calls `script.brief_reply` with `{ kind, ref, value, label }`. For lin
       ]
     },
     {
-      "key": "stale",
-      "title": "Stale",
+      "key": "leave",
+      "title": "Leave",
+      "lines": [
+        { "text": "Leave by 3:27 for afternoon pickup on Oak Ave" }
+      ]
+    },
+    {
+      "key": "today",
+      "title": "Today",
+      "lines": [
+        { "text": "Trash bins out by curb", "done": "✓ Fixed in chat" },
+        { "time": "1:30 pm", "text": "Dentist checkup" },
+        { "text": "4:00 pm — Library book drop" }
+      ]
+    },
+    {
+      "key": "money",
+      "title": "Money",
+      "stats": [
+        { "label": "Spent MTD", "value": "$640" },
+        { "label": "Bills Left", "value": "$210" }
+      ],
+      "lines": [
+        { "text": "Checking balance steady for the week" }
+      ]
+    },
+    {
+      "key": "purchases",
+      "title": "Purchases",
       "lines": [
         {
-          "id": "todo-9",
-          "text": "Call dentist (5 days old)",
+          "id": "p-10",
+          "text": "Corner Bakery $14.50 — Dining",
           "actions": [
-            { "kind": "stale_keep", "label": "Keep" },
-            { "kind": "stale_tomorrow", "label": "Tomorrow" },
-            { "kind": "stale_delete", "label": "Delete" }
+            { "kind": "recat", "label": "Recategorize" }
           ]
         }
       ]
     },
     {
-      "key": "suggestion",
-      "title": "Suggestions",
+      "key": "mail",
+      "title": "Mail",
       "lines": [
-        {
-          "id": "sugg-3",
-          "text": "Batch errands after 2 pm — saves a second trip",
-          "actions": [
-            { "kind": "sugg_yes", "label": "Yes" },
-            { "kind": "sugg_no", "label": "Skip" }
-          ]
-        }
+        { "text": "Feeder supply box", "status": "out_for_delivery", "badge": "frozen" },
+        { "text": "Mail: nothing important" }
       ]
     },
     {
-      "key": "weather",
-      "title": "Weather",
+      "key": "applied",
+      "title": "Applied from the Page",
       "lines": [
-        { "text": "High 72°F (22°C), low 49°F (9°C) · clear skies" },
-        { "id": "chore-1", "text": "Trash bins out", "done": true }
+        { "text": "Marked water bill paid from yesterday's tap" }
       ]
     }
   ]
@@ -161,24 +215,24 @@ Every tap calls `script.brief_reply` with `{ kind, ref, value, label }`. For lin
 
 ## Weekly Item (`todo.morning_brief` → item `"Weekly"`)
 
-The optional `"Weekly"` item uses the exact same JSON shape as `"Brief"` (`v`, `written`, `updated`, `shape`, `categories`, `sections`), and renders as a **"This Week"** block using the same line styling, chips, action buttons, and `script.brief_reply` payloads.
+The optional `"Weekly"` item uses the exact same JSON shape as `"Brief"` (`v`, `written`, `updated`, `shape`, `categories`, `sections`), and renders as a full-width **"This Week"** tile (`mdi:calendar-week`) using the same line styling, chips, action buttons, and `script.brief_reply` payloads.
 
 ### Typical Weekly Section Keys
 
 `flagged`, `week`, `heads`, `money`, `ask`, `jobs`, `stale`, `school`, `gmail`, `renewals`, `reset`, `inbox`, `unsubscribe`, `applied`
 
-- **Section order:** Weekly sections are rendered in the exact order given in the JSON (the daily `Ask Me` / `Due` / `Stale` / `Suggestion` priority reordering is **not** applied). Empty sections remain hidden.
+- **Section order:** Weekly sections are rendered as sub-headers in the exact order given in the JSON (the daily tile grouping is **not** applied). Empty sections remain hidden.
 - **Categories:** Weekly `recat` pickers use `Weekly.categories`, falling back to `Brief.categories` if `Weekly.categories` is empty.
 - **Header:** Shows `"This Week"`, `"Written <Day Mon D>"` (plus `· updated h:mm am/pm` when `updated` is set), and `shape` when expanded.
 
 ### Visibility, Placement, and Collapse Rules
 
-- **Visibility:** The `"This Week"` block is hidden if the `"Weekly"` item is missing, `written` is `null` or unparseable, or `written` is more than 8 days before now.
-- **Sunday or written today (local time):** Placed **above** the daily brief (after any daily stale banner) and **expanded**.
-- **Other days (local time):** Placed **below** the daily brief sections (above `"Something Else…"`), **collapsed** to a single tappable button row:
+- **Visibility:** The `"This Week"` tile is hidden if the `"Weekly"` item is missing, `written` is `null` or unparseable, or `written` is more than 8 days before now.
+- **Sunday or written today (local time):** Placed **above** the daily tile grid (after the top banner) and **expanded**.
+- **Other days (local time):** Placed **below** the daily tile grid (before the `"Applied from the Page"` footer and `"Something Else…"`), **collapsed** to a single tappable button row:
   `"This Week" · "Written Mon Dec 1" · "<n> open"` (or `"Nothing open"` when `n` is `0`), where `n` is the number of Weekly lines that still show action buttons (not `done` and not queued).
-  Tapping the row expands the block and shows a `"Collapse"` button in its header. The user's expanded/collapsed toggle is kept in memory across subscription updates while the card stays mounted.
-- **Missing daily brief:** If `"Brief"` is missing or invalid while `"Weekly"` is valid, the `"This Week"` block still renders alongside `"No brief yet."` for the daily part.
+  Tapping the row expands the tile and shows a `"Collapse"` button in its header. The user's expanded/collapsed toggle is kept in memory across subscription updates while the card stays mounted.
+- **Missing daily brief:** If `"Brief"` is missing or invalid while `"Weekly"` is valid, the `"This Week"` tile still renders alongside `"No brief yet."` for the daily part.
 
 ### Example Weekly JSON
 

@@ -73,6 +73,16 @@ function makeDaily(writtenIso) {
         title: "Weather",
         lines: [{ text: "High 70°F (21°C)" }],
       },
+      {
+        key: "today",
+        title: "Today",
+        lines: [{ text: "9:00 am — Morning sync" }],
+      },
+      {
+        key: "applied",
+        title: "Applied from the Page",
+        lines: [{ text: "Applied yesterday's taps" }],
+      },
     ],
   };
 }
@@ -205,7 +215,9 @@ function makeWeekly(writtenIso, overrides = {}) {
 }
 
 async function main() {
-  // 1. Sunday (Dec 6, 2026) with Weekly written yesterday (Sat Dec 5) -> EXPANDED and ABOVE daily brief
+  const mounted = [];
+
+  // 1. Sunday (Dec 6, 2026) with Weekly written yesterday (Sat Dec 5) -> EXPANDED and ABOVE daily tile grid
   mockNowMs = new RealDate(2026, 11, 6, 9, 0, 0).getTime(); // Sun Dec 6 2026
   const sunDaily = makeDaily(localIso(2026, 12, 6, 5, 30));
   const satWeekly = makeWeekly(localIso(2026, 12, 5, 18, 0), {
@@ -222,31 +234,35 @@ async function main() {
       { uid: "r2", summary: "Completed", status: "completed", description: J({ kind: "paid", ref: "w-paid-1", value: "", ts: localIso(2026, 12, 6, 8, 0) }) },
     ],
   });
+  mounted.push(c1);
   await tick(30);
 
   const r1 = c1.shadowRoot;
   const wb1 = r1.querySelector(".weekly-block");
-  assert.ok(wb1, "Weekly block must render on Sunday");
+  assert.ok(wb1, "Weekly tile must render on Sunday");
+  assert.ok(wb1.classList.contains("tile") && wb1.classList.contains("tile-full"), "Weekly must be a full-width tile");
   assert.ok(wb1.classList.contains("expanded"), "Weekly must be expanded on Sunday");
-  assert.strictEqual(wb1.dataset.weeklyPos, "above", "Weekly must be placed above daily on Sunday");
+  assert.ok(wb1.classList.contains("edge-urgent"), "Weekly has urgent line -> edge-urgent");
+  assert.strictEqual(wb1.dataset.weeklyPos, "above", "Weekly must be placed above daily grid on Sunday");
   assert.strictEqual(wb1.querySelector("[data-weekly-toggle]"), null, "Prominent Sunday Weekly has no collapse toggle");
+  assert.strictEqual(wb1.querySelector("ha-icon").getAttribute("icon"), "mdi:calendar-week");
 
-  // Verify DOM order: Weekly block precedes daily .header
-  const dailyHeader1 = r1.querySelector("ha-card > .header");
-  assert.ok(dailyHeader1, "Daily header must exist");
-  assert.ok(wb1.compareDocumentPosition(dailyHeader1) & w.Node.DOCUMENT_POSITION_FOLLOWING, "Weekly block must come before daily header on Sunday");
+  // Verify DOM order: Banner -> Weekly tile -> daily .grid
+  const banner1 = r1.querySelector(".banner");
+  const grid1 = r1.querySelector(".grid");
+  assert.ok(banner1.compareDocumentPosition(wb1) & w.Node.DOCUMENT_POSITION_FOLLOWING, "Weekly comes after top banner");
+  assert.ok(wb1.compareDocumentPosition(grid1) & w.Node.DOCUMENT_POSITION_FOLLOWING, "Weekly comes above daily tile grid on Sunday");
 
-  // Verify Weekly header text (title, Written Day Mon D · updated h:mm am, shape)
+  // Verify Weekly header text
   assert.strictEqual(txt(wb1.querySelector(".weekly-title")), "This Week");
   assert.strictEqual(txt(wb1.querySelector(".weekly-head .meta")), "Written Sat Dec 5 · updated 8:15 am");
   assert.strictEqual(txt(wb1.querySelector(".weekly-head .shape")), satWeekly.shape);
 
-  // Verify Weekly section order is preserved (JSON order, NOT daily Ask Me/Due/Stale/Suggestion order) and empty section hidden
-  const wSecTitles = [...wb1.querySelectorAll(".section-title")].map(txt);
+  // Verify Weekly section order is preserved in JSON order and empty section hidden
+  const wSecTitles = [...wb1.querySelectorAll(".sub-title")].map(txt);
   assert.deepStrictEqual(wSecTitles, ["Flagged", "Week Ahead", "Stale", "Ask Me", "Renewals", "Applied"]);
-  console.log("WEEKLY SECTIONS (JSON order):", wSecTitles.join(" -> "));
 
-  // Verify flag classes, done chip, and pre-queued chip from brief_replies in Weekly
+  // Verify flag classes, done chip, and pre-queued chip
   assert.ok(wb1.querySelector('[data-line-id="w-paid-1"]').classList.contains("urgent"));
   assert.ok(wb1.querySelector('[data-line-id="w-ask-1"]').classList.contains("warn"));
   const wDoneEl = wb1.querySelector('[data-line-id="w-done-1"]');
@@ -267,35 +283,31 @@ async function main() {
     assert.strictEqual(toasts[toasts.length - 1], `✓ Queued: ${expectedData.label}`);
     if (lineId) {
       const el = r1.querySelector(`.weekly-block [data-line-id="${lineId}"]`);
-      assert.strictEqual(txt(el.querySelector(".chip.queued")), "✓ Queued", `${lineId} should show ✓ Queued`);
-      assert.strictEqual(el.querySelectorAll("button").length, 0, `${lineId} should have no buttons after queueing`);
+      assert.strictEqual(txt(el.querySelector(".chip.queued")), "✓ Queued");
+      assert.strictEqual(el.querySelectorAll("button").length, 0);
     }
   };
 
-  // Test every Weekly button kind:
-  // a) recat using Weekly categories (NOT daily categories)
+  // Test every Weekly button kind
   const callsBeforeRecat = calls.length;
   r1.querySelector('.weekly-block [data-line-id="w-ask-1"] [data-kind="recat"]').click();
   await tick();
   assert.strictEqual(calls.length, callsBeforeRecat);
   const wPicker = r1.querySelector('.weekly-block [data-line-id="w-ask-1"] .picker');
-  assert.ok(wPicker, "Recat picker must open in Weekly");
+  assert.ok(wPicker);
   assert.deepStrictEqual([...wPicker.querySelectorAll(".pick-btn")].map(txt), ["Subscriptions", "School", "Travel"]);
   [...wPicker.querySelectorAll(".pick-btn")].find((b) => txt(b) === "School").click();
   await tick();
   expectWeeklyCall({ kind: "recat", ref: "w-ask-1", value: "School", label: "Cloud storage $9.99 → School" }, "w-ask-1");
 
-  // b) ask_ok
   r1.querySelector('.weekly-block [data-line-id="w-ask-2"] [data-kind="ask_ok"]').click();
   await tick();
   expectWeeklyCall({ kind: "ask_ok", ref: "w-ask-2", value: "School", label: "Field trip fee $25 · Looks Right" }, "w-ask-2");
 
-  // c) paid (success)
   r1.querySelector('.weekly-block [data-line-id="w-paid-1"] [data-kind="paid"]').click();
   await tick();
   expectWeeklyCall({ kind: "paid", ref: "w-paid-1", value: "142", label: "Car registration $142 · Mark Paid" }, "w-paid-1");
 
-  // d) paid (failure)
   const toastsBeforeFail = toasts.length;
   r1.querySelector('.weekly-block [data-line-id="w-fail"] [data-kind="paid"]').click();
   await tick();
@@ -303,7 +315,6 @@ async function main() {
   assert.strictEqual(toasts[toasts.length - 1], "⚠️ Couldn't queue that: weekly fail");
   assert.strictEqual(r1.querySelector('.weekly-block [data-line-id="w-fail"] .chip.queued'), null);
 
-  // e) stale_keep, stale_tomorrow, stale_delete
   r1.querySelector('.weekly-block [data-line-id="w-stale-1"] [data-kind="stale_keep"]').click();
   await tick();
   expectWeeklyCall({ kind: "stale_keep", ref: "w-stale-1", value: "", label: "Organize garage shelf · Keep" }, "w-stale-1");
@@ -316,7 +327,6 @@ async function main() {
   await tick();
   expectWeeklyCall({ kind: "stale_delete", ref: "w-stale-3", value: "", label: "Clean attic · Delete" }, "w-stale-3");
 
-  // f) sugg_yes, sugg_no
   r1.querySelector('.weekly-block [data-line-id="w-sugg-1"] [data-kind="sugg_yes"]').click();
   await tick();
   expectWeeklyCall({ kind: "sugg_yes", ref: "w-sugg-1", value: "", label: "Streaming plan renews Dec 14 · Yes" }, "w-sugg-1");
@@ -325,7 +335,7 @@ async function main() {
   await tick();
   expectWeeklyCall({ kind: "sugg_no", ref: "w-sugg-2", value: "", label: "Magazine renewal $30 · Skip" }, "w-sugg-2");
 
-  // 2. Non-Sunday (Tuesday Dec 8) when Weekly.written is TODAY -> EXPANDED and ABOVE daily brief
+  // 2. Non-Sunday (Tuesday Dec 8) when Weekly.written is TODAY -> EXPANDED and ABOVE daily grid
   mockNowMs = new RealDate(2026, 11, 8, 10, 0, 0).getTime(); // Tue Dec 8 2026
   const tueDaily = makeDaily(localIso(2026, 12, 8, 5, 30));
   const tueWeekly = makeWeekly(localIso(2026, 12, 8, 6, 15));
@@ -336,22 +346,20 @@ async function main() {
     ],
     "todo.brief_replies": [],
   });
+  mounted.push(c2);
   await tick(30);
 
   const r2 = c2.shadowRoot;
   const wb2 = r2.querySelector(".weekly-block");
-  assert.ok(wb2 && wb2.classList.contains("expanded"), "Weekly written today must be expanded on a non-Sunday");
-  assert.strictEqual(wb2.dataset.weeklyPos, "above", "Weekly written today must be placed above daily");
-  assert.ok(wb2.compareDocumentPosition(r2.querySelector("ha-card > .header")) & w.Node.DOCUMENT_POSITION_FOLLOWING);
+  assert.ok(wb2 && wb2.classList.contains("expanded"));
+  assert.strictEqual(wb2.dataset.weeklyPos, "above");
+  assert.ok(wb2.compareDocumentPosition(r2.querySelector(".grid")) & w.Node.DOCUMENT_POSITION_FOLLOWING);
   assert.strictEqual(txt(wb2.querySelector(".weekly-head .meta")), "Written Tue Dec 8");
 
-  // 3. Another day (Wednesday Dec 9, Weekly written Mon Dec 7) -> COLLAPSED and BELOW daily brief, above note box
+  // 3. Another day (Wednesday Dec 9, Weekly written Mon Dec 7) -> COLLAPSED and BELOW daily grid, BEFORE Applied footer
   mockNowMs = new RealDate(2026, 11, 9, 10, 0, 0).getTime(); // Wed Dec 9 2026
   const wedDaily = makeDaily(localIso(2026, 12, 9, 5, 30));
   const monWeekly = makeWeekly(localIso(2026, 12, 7, 7, 0));
-  // Open actionable lines in monWeekly:
-  // w-paid-1, w-fail, w-stale-1, w-stale-2, w-stale-3, w-ask-1, w-ask-2, w-sugg-1, w-sugg-2 = 9
-  // w-done-1 (done:true) does NOT count; w-queued-1 (in brief_replies) does NOT count; info-only lines do NOT count.
   const { card: c3, push: push3 } = mountCard({
     "todo.morning_brief": [
       { uid: "b3", summary: "Brief", description: J(wedDaily) },
@@ -361,37 +369,54 @@ async function main() {
       { uid: "r3", summary: "Queued", status: "needs_action", description: J({ kind: "paid", ref: "w-queued-1", value: "", ts: localIso(2026, 12, 7, 8, 0) }) },
     ],
   });
+  mounted.push(c3);
   await tick(30);
 
   const r3 = c3.shadowRoot;
   let wb3 = r3.querySelector(".weekly-block");
-  assert.ok(wb3 && wb3.classList.contains("collapsed"), "Weekly must be collapsed on non-Sunday when not written today");
+  assert.ok(wb3 && wb3.classList.contains("collapsed"));
   assert.strictEqual(wb3.dataset.weeklyPos, "below");
 
-  // Verify DOM order: daily section < weekly-block < note-box
-  const dailySec3 = r3.querySelector("ha-card > .section");
+  // Verify DOM order: daily .grid < weekly-block < .applied-footer < .note-box
+  const grid3 = r3.querySelector(".grid");
+  const applied3 = r3.querySelector(".applied-footer");
   const noteBox3 = r3.querySelector(".note-box");
-  assert.ok(dailySec3.compareDocumentPosition(wb3) & w.Node.DOCUMENT_POSITION_FOLLOWING, "Weekly must come after daily sections");
-  assert.ok(wb3.compareDocumentPosition(noteBox3) & w.Node.DOCUMENT_POSITION_FOLLOWING, "Weekly must come before note box");
+  assert.ok(grid3.compareDocumentPosition(wb3) & w.Node.DOCUMENT_POSITION_FOLLOWING, "Weekly must come after daily grid");
+  assert.ok(wb3.compareDocumentPosition(applied3) & w.Node.DOCUMENT_POSITION_FOLLOWING, "Weekly must come before Applied footer");
+  assert.ok(applied3.compareDocumentPosition(noteBox3) & w.Node.DOCUMENT_POSITION_FOLLOWING, "Applied footer must come before note box");
+
+  // Top banner "<n> to answer" counts the 9 open lines inside collapsed Weekly!
+  assert.strictEqual(txt(r3.querySelector("[data-jump-open]")), "9 to answer");
 
   // Verify collapsed button semantics and "<n> open" count
   const toggleBtn = wb3.querySelector("[data-weekly-toggle]");
-  assert.strictEqual(toggleBtn.tagName, "BUTTON", "Collapsed row must be a real <button>");
+  assert.strictEqual(toggleBtn.tagName, "BUTTON");
   assert.strictEqual(toggleBtn.getAttribute("aria-expanded"), "false");
   assert.strictEqual(txt(toggleBtn), "This Week · Written Mon Dec 7 · 9 open");
-  assert.strictEqual(wb3.querySelector(".section"), null, "Collapsed block must not render sections");
-  console.log("COLLAPSED ROW:", txt(toggleBtn));
+  assert.strictEqual(wb3.querySelector(".sub-sec"), null);
 
-  // Tap to expand -> shows shape, sections, and Collapse control
-  toggleBtn.click();
+  // Clicking top banner "9 to answer" expands collapsed Weekly and highlights w-paid-1!
+  r3.querySelector("[data-jump-open]").click();
   await tick();
   wb3 = r3.querySelector(".weekly-block");
-  assert.ok(wb3.classList.contains("expanded"), "Tapping collapsed row must expand Weekly");
+  assert.ok(wb3.classList.contains("expanded"), "Jump badge must expand collapsed Weekly tile");
+  assert.ok(wb3.querySelector('[data-line-id="w-paid-1"]').classList.contains("highlight"), "Jump badge must highlight first Weekly open line");
+
+  // Collapse back, then test manual toggle
+  wb3.querySelector("[data-weekly-toggle]").click();
+  await tick();
+  wb3 = r3.querySelector(".weekly-block");
+  assert.ok(wb3.classList.contains("collapsed"));
+
+  wb3.querySelector("[data-weekly-toggle]").click();
+  await tick();
+  wb3 = r3.querySelector(".weekly-block");
+  assert.ok(wb3.classList.contains("expanded"));
   const collapseBtn = wb3.querySelector("[data-weekly-toggle]");
   assert.ok(collapseBtn && collapseBtn.tagName === "BUTTON");
   assert.strictEqual(txt(collapseBtn), "Collapse");
   assert.strictEqual(collapseBtn.getAttribute("aria-expanded"), "true");
-  assert.ok(wb3.querySelectorAll(".section").length > 0);
+  assert.ok(wb3.querySelectorAll(".sub-sec").length > 0);
 
   // Subscription update must NOT reset user's expanded toggle
   push3("todo.brief_replies", [
@@ -400,9 +425,9 @@ async function main() {
   ]);
   await tick();
   wb3 = r3.querySelector(".weekly-block");
-  assert.ok(wb3.classList.contains("expanded"), "Toggle must persist across subscription updates");
+  assert.ok(wb3.classList.contains("expanded"));
 
-  // Tap Collapse -> collapses back and reflects decremented count (8 open)
+  // Tap Collapse -> reflects decremented count (8 open)
   wb3.querySelector("[data-weekly-toggle]").click();
   await tick();
   wb3 = r3.querySelector(".weekly-block");
@@ -440,30 +465,28 @@ async function main() {
     { uid: "w3", summary: "Weekly", description: J({ ...zeroOpenWeekly, written: null }) },
   ]);
   await tick();
-  assert.strictEqual(r3.querySelector(".weekly-block"), null, "Weekly with written:null must be hidden");
+  assert.strictEqual(r3.querySelector(".weekly-block"), null);
 
   push3("todo.morning_brief", [
     { uid: "b3", summary: "Brief", description: J(wedDaily) },
     { uid: "w3", summary: "Weekly", description: J({ ...zeroOpenWeekly, written: "not-a-date" }) },
   ]);
   await tick();
-  assert.strictEqual(r3.querySelector(".weekly-block"), null, "Weekly with unparseable written must be hidden");
+  assert.strictEqual(r3.querySelector(".weekly-block"), null);
 
-  // 9 days before Wed Dec 9 10:00 -> Nov 30 09:00
   push3("todo.morning_brief", [
     { uid: "b3", summary: "Brief", description: J(wedDaily) },
     { uid: "w3", summary: "Weekly", description: J({ ...zeroOpenWeekly, written: localIso(2026, 11, 30, 9, 0) }) },
   ]);
   await tick();
-  assert.strictEqual(r3.querySelector(".weekly-block"), null, "Weekly 9 days old must be hidden");
+  assert.strictEqual(r3.querySelector(".weekly-block"), null);
 
-  // 8 days before Wed Dec 9 10:00 -> Dec 1 10:00 (exact 8-day boundary -> still visible)
   push3("todo.morning_brief", [
     { uid: "b3", summary: "Brief", description: J(wedDaily) },
     { uid: "w3", summary: "Weekly", description: J({ ...zeroOpenWeekly, written: localIso(2026, 12, 1, 10, 0) }) },
   ]);
   await tick();
-  assert.ok(r3.querySelector(".weekly-block"), "Weekly 8 days old must still be visible");
+  assert.ok(r3.querySelector(".weekly-block"));
 
   // 5. Fallback categories (Weekly categories empty -> uses daily categories)
   mockNowMs = new RealDate(2026, 11, 6, 9, 0, 0).getTime(); // Sunday
@@ -493,12 +516,13 @@ async function main() {
     ],
     "todo.brief_replies": [],
   });
+  mounted.push(c4);
   await tick(30);
   const r4 = c4.shadowRoot;
   r4.querySelector('.weekly-block [data-line-id="w-fb-1"] [data-kind="recat"]').click();
   await tick();
   const fbCats = [...r4.querySelectorAll('.weekly-block [data-line-id="w-fb-1"] .pick-btn')].map(txt);
-  assert.deepStrictEqual(fbCats, ["Household", "Groceries", "Auto"], "Empty Weekly categories must fall back to daily categories");
+  assert.deepStrictEqual(fbCats, ["Household", "Groceries", "Auto"]);
 
   // 6. No key collisions between a daily line and a weekly line WITHOUT ids + escaping check
   const noIdDaily = {
@@ -550,35 +574,35 @@ async function main() {
     ],
     "todo.brief_replies": [],
   });
+  mounted.push(c5);
   await tick(30);
   const r5 = c5.shadowRoot;
 
-  // Escaping assertions inside Weekly block
   const wb5 = r5.querySelector(".weekly-block");
-  assert.strictEqual(wb5.querySelector("b"), null, "No <b> element allowed in Weekly");
-  assert.strictEqual(wb5.querySelector("i"), null, "No <i> element allowed in Weekly");
-  assert.strictEqual(wb5.querySelector("img"), null, "No <img> element allowed in Weekly");
+  assert.strictEqual(wb5.querySelector("b"), null);
+  assert.strictEqual(wb5.querySelector("i"), null);
+  assert.strictEqual(wb5.querySelector("img"), null);
   assert.ok(txt(wb5.querySelector(".shape")).includes("<b>shape</b>"));
-  assert.ok(txt(wb5.querySelector(".section-title")).includes("<i>Title</i>"));
+  assert.ok(txt(wb5.querySelector(".sub-title")).includes("<i>Title</i>"));
   assert.ok(txt(wb5.querySelector(".ltext")).includes("<b>no id</b>"));
 
   // Open recat on daily no-id line -> weekly no-id line must NOT open picker
-  r5.querySelector('ha-card > .section [data-kind="recat"]').click();
+  r5.querySelector('.grid [data-kind="recat"]').click();
   await tick();
-  assert.ok(r5.querySelector("ha-card > .section .picker"), "Daily picker should open");
-  assert.strictEqual(r5.querySelector(".weekly-block .picker"), null, "Weekly picker must NOT open when daily no-id recat is clicked");
+  assert.ok(r5.querySelector(".grid .picker"), "Daily picker should open");
+  assert.strictEqual(r5.querySelector(".weekly-block .picker"), null, "Weekly picker must NOT open");
 
   // Click ask_ok on daily no-id line -> daily queues, weekly still has its buttons
-  r5.querySelector('ha-card > .section [data-kind="ask_ok"]').click();
+  r5.querySelector('.grid [data-kind="ask_ok"]').click();
   await tick();
-  assert.strictEqual(txt(r5.querySelector("ha-card > .section .chip.queued")), "✓ Queued");
-  assert.strictEqual(r5.querySelector(".weekly-block .chip.queued"), null, "Weekly no-id line must NOT become queued when daily no-id line queues");
-  assert.strictEqual(r5.querySelectorAll(".weekly-block .line button").length, 2, "Weekly no-id line must keep its buttons");
+  assert.strictEqual(txt(r5.querySelector(".grid .chip.queued")), "✓ Queued");
+  assert.strictEqual(r5.querySelector(".weekly-block .chip.queued"), null);
+  assert.strictEqual(r5.querySelectorAll(".weekly-block .line button").length, 2);
 
   // Open recat on weekly no-id line -> verify escaped category text and pick it
   r5.querySelector('.weekly-block [data-kind="recat"]').click();
   await tick();
-  assert.strictEqual(r5.querySelector(".weekly-block .picker b"), null, "Category in picker must be escaped");
+  assert.strictEqual(r5.querySelector(".weekly-block .picker b"), null);
   assert.strictEqual(txt(r5.querySelector(".weekly-block .picker .pick-btn")), "Weekly<b>Cat</b>");
   r5.querySelector(".weekly-block .picker .pick-btn").click();
   await tick();
@@ -593,15 +617,16 @@ async function main() {
     ],
     "todo.brief_replies": [],
   });
+  mounted.push(c6);
   await tick(30);
   const r6 = c6.shadowRoot;
-  assert.ok(r6.querySelector(".weekly-block"), "Weekly must render even when daily Brief is missing");
+  assert.ok(r6.querySelector(".weekly-block"));
   assert.strictEqual(txt(r6.querySelector(".empty")), "No brief yet.");
-  // Verify Weekly button still works when daily Brief is missing
   r6.querySelector('.weekly-block [data-line-id="w-paid-1"] [data-kind="paid"]').click();
   await tick();
   assert.strictEqual(txt(r6.querySelector('.weekly-block [data-line-id="w-paid-1"] .chip.queued')), "✓ Queued");
 
+  mounted.forEach((c) => c.remove());
   console.log("WEEKLY TESTS PASSED. CALLS:", calls.length, "TOASTS:", toasts.length);
 }
 

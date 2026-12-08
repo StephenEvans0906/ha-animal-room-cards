@@ -4,7 +4,8 @@
   "description": "Home Assistant custom cards: Reptile Room, Fish Room, Isopod Grove",
   "scripts": {
     "build": "node build/build.js",
-    "test": "node build/build.js && node test/run.js"
+    "test": "node build/build.js && node test/run.js",
+    "preview": "node build/build.js && node test/preview.js"
   },
   "devDependencies": {
     "jsdom": "^24.0.0"
