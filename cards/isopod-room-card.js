@@ -330,7 +330,7 @@ class IsopodRoomCard extends RoomCardBase {
         <label>Species (as you label the bin)<input id="newname" placeholder="e.g. Rubber Ducky"></label>
         <label>Rough Count (optional)<input id="newcount" placeholder="e.g. 20"></label>
         <div class="muted">Care research runs automatically and shows up on the bin in about 30 seconds.</div>
-        <button class="primary wide" id="addgo">Add + Research</button></div></div>`;
+        <button class="primary wide" id="addgo">Add</button></div></div>`;
     } else if (s.modal === "buy") {
       modal = this._purchaseModalHtml(buyCfg);
     } else if (s.modal === "sale") {
@@ -356,7 +356,7 @@ class IsopodRoomCard extends RoomCardBase {
         <button class="qb ${b.status === "completed" ? "on" : ""}" data-q="Misted & Fed" ${busy ? "disabled" : ""}>💧 Misted + Fed</button>
         <button class="qb" data-q="Protein" ${busy ? "disabled" : ""}>🍤 Protein</button>
         <button class="qb" data-q="Calcium" ${busy ? "disabled" : ""}>🦴 Calcium</button>
-        <button class="qb" id="binsold" ${busy ? "disabled" : ""}>💵 Sold</button>
+        <button class="qb" id="binsold" ${busy ? "disabled" : ""}>💵 Sale</button>
       </div>`;
       const statusHtml = [
         ["Count", d.count ? `~${d.count}` : "—"],
@@ -381,7 +381,7 @@ class IsopodRoomCard extends RoomCardBase {
         ${qp ? `<input id="qty" inputmode="numeric" placeholder="${esc(qp)}">` : ""}
         <input id="fnote" placeholder="${esc(np)}">
         <input id="fdate" type="date" value="${todayStr()}">
-        <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log It</button>`;
+        <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log</button>`;
       const recent = parsed
         .filter((p) => p.kind !== "week" && p.kind !== "week-legacy" && (p.kind === "event" ? p.species === name : (p.item.summary || "").includes(` · ${name} · `)))
         .sort((x, y) => (y.sortKey || 0) - (x.sortKey || 0) || y.item._idx - x.item._idx)
@@ -408,7 +408,7 @@ class IsopodRoomCard extends RoomCardBase {
         footerHtml: this._itemFooterHtml({
           archived: Boolean(d.archived),
           confirmKey: name,
-          extraHtml: `<button class="link" id="rr">🔄 Re-research care</button>`,
+          extraHtml: `<button class="link" id="rr">🔄 Research</button>`,
         }),
       });
     }
@@ -418,7 +418,7 @@ class IsopodRoomCard extends RoomCardBase {
         titleHtml: esc(this._lbl("title", "🌙 Jennie's Isopod Grove 🍄")),
         summary,
         subDef: `Mondays: mist + feed. Tap a bin for its care notes and to log anything.${lastWk}`,
-        extraBtn: `<button class="primary" id="addbtn">${esc(this._lbl("add", "🌱 Add Species"))}</button>`,
+        extraBtn: `<button class="primary" id="addbtn">${esc(this._lbl("add", "🌱 Species"))}</button>`,
       })}
       ${this._askHtml("Log or ask anything…")}
       ${this._sections([

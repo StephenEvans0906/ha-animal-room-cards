@@ -62,7 +62,7 @@ class RoomCardBase extends HTMLElement {
     if (st.density === "compact") css += `.grid { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 7px; } .tile { padding: 7px 9px; } .tname { font-size: .95em; } .tstat { font-size: .85em; margin-top: 2px; } .tsub { font-size: .74em; } .badge { font-size: .7em; } .sect2 { margin: 12px 0 6px; } ha-card { padding: 14px; }`;
     return css;
   }
-  _undoHtml() { const d = this._settingsDoc(); return d.prev && JSON.stringify(d.prev) !== JSON.stringify(d.current || {}) ? `<div style="text-align:right;margin-top:10px"><button class="link small" id="layoutundo">↩️ Undo last layout change</button></div>` : ""; }
+  _undoHtml() { const d = this._settingsDoc(); return d.prev && JSON.stringify(d.prev) !== JSON.stringify(d.current || {}) ? `<div style="text-align:right;margin-top:10px"><button class="link small" id="layoutundo">↩️ Undo</button></div>` : ""; }
   async _layoutUndo() {
     const r = await this._script("page_settings_update", { page: this.PAGE, undo: true });
     this._toast(r.ok ? `✅ ${r.summary}` : `⚠️ Couldn't undo: ${r.error}`);
@@ -148,7 +148,7 @@ class RoomCardBase extends HTMLElement {
   // ---- uniform page structure helpers ----
   _headHtml({ titleHtml, summary, subKey = "subtitle", subDef = "", extraBtn = "" }) {
     return `<div class="head"><div><div class="title">${titleHtml}</div><div class="big">${esc(summary)}</div><div class="muted">${esc(this._lbl(subKey, subDef))}</div></div>
-      <div class="hbtns"><button class="primary alt" id="buyopen">${esc(this._lbl("purchase", "🧾 Log a Purchase"))}</button><button class="primary alt" id="saleopen">${esc(this._lbl("sale", "💵 Log a Sale"))}</button>${extraBtn}</div></div>`;
+      <div class="hbtns"><button class="primary alt" id="buyopen">${esc(this._lbl("purchase", "🧾 Purchase"))}</button><button class="primary alt" id="saleopen">${esc(this._lbl("sale", "💵 Sale"))}</button>${extraBtn}</div></div>`;
   }
   _sect(title, opts = {}) {
     const label = opts.rawTitle ? title : esc(title);
@@ -284,7 +284,7 @@ class RoomCardBase extends HTMLElement {
 
     return `<div class="overlay" id="ov"><div class="modal"><div class="mhead"><div class="mtitle">Money</div><button class="x" id="close">✕</button></div>
       ${kvsHtml}${everySaleHtml}${byHtml}${catHtml}${everyBuyHtml}${buyersHtml}
-      <div class="row2" style="margin-top:14px"><button class="primary alt" id="moneybuy">🧾 Log a Purchase</button><button class="primary alt" id="moneysale">💵 Log a Sale</button></div>
+      <div class="row2" style="margin-top:14px"><button class="primary alt" id="moneybuy">🧾 Purchase</button><button class="primary alt" id="moneysale">💵 Sale</button></div>
     </div></div>`;
   }
 
@@ -307,11 +307,11 @@ class RoomCardBase extends HTMLElement {
         ${catSelect}
         <label>For Which ${esc(cfg.forLabel)}<select id="bfor"><option value="">General (no ${esc(cfg.forLabel.toLowerCase())})</option>${cfg.forItems.map(([v, t]) => `<option value="${esc(v)}" ${v === (s.bfor || "") ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>
         <label>Note (optional)<input id="bnote" placeholder="Note (optional)"></label>`;
-    return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Log a Purchase</div><button class="x" id="close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Purchase</div><button class="x" id="close">✕</button></div>
       ${cfg.hint ? `<div class="muted small">${esc(cfg.hint)}</div>` : ""}
       ${body}
       <label>Date<input id="bdate" type="date" value="${todayStr()}"></label>
-      <button class="primary wide" id="bsave" ${s.busy ? "disabled" : ""}>${isAnimal ? "Add Animal + Log Purchase" : "Log Purchase"}</button>
+      <button class="primary wide" id="bsave" ${s.busy ? "disabled" : ""}>Save</button>
     </div></div>`;
   }
   _bindPurchase(cfg) {
@@ -347,7 +347,7 @@ class RoomCardBase extends HTMLElement {
     const isTrade = Boolean(cfg.hasTrade && s.saleType === "Traded");
     const selCat = s.saleCat || cfg.defaultCat || cfg.cats[0];
     const selFor = s.saleFor || "";
-    return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Log a Sale</div><button class="x" id="close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Sale</div><button class="x" id="close">✕</button></div>
       ${cfg.hint ? `<div class="muted small">${esc(cfg.hint)}</div>` : ""}
       ${cfg.hasTrade ? `<label>Type<select id="stype"><option value="Sold" ${!isTrade ? "selected" : ""}>Sold</option><option value="Traded" ${isTrade ? "selected" : ""}>Traded</option></select></label>` : ""}
       <label>What<input id="swhat" placeholder="${esc(cfg.whatPh || "")}"></label>
@@ -358,7 +358,7 @@ class RoomCardBase extends HTMLElement {
       <label>For Which ${esc(cfg.forLabel)}<select id="sfor"><option value="">General (no ${esc(cfg.forLabel.toLowerCase())})</option>${cfg.forItems.map(([v, t]) => `<option value="${esc(v)}" ${v === selFor ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>
       <label>Note (optional)<input id="snote" placeholder="Note (optional)"></label>
       <label>Date<input id="sdate" type="date" value="${todayStr()}"></label>
-      <button class="primary wide" id="ssave" ${s.busy ? "disabled" : ""}>${isTrade ? "Log Trade" : "Log Sale"}</button>
+      <button class="primary wide" id="ssave" ${s.busy ? "disabled" : ""}>Save</button>
     </div></div>`;
   }
   _bindSale(cfg) {

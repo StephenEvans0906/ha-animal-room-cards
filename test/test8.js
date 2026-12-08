@@ -99,9 +99,9 @@ async function run() {
 
   // ---- 1. Header buttons + Ask box on all three pages ----
   for (const [name, root, expectedBtns] of [
-    ["Reptiles", r, ["🧾 Log a Purchase", "💵 Log a Sale", "📈 Sensors"]],
-    ["Fish", f, ["🧾 Log a Purchase", "💵 Log a Sale"]],
-    ["Isopods", iso, ["🧾 Log a Purchase", "💵 Log a Sale", "🌱 Add Species"]],
+    ["Reptiles", r, ["🧾 Purchase", "💵 Sale", "📈 Sensors"]],
+    ["Fish", f, ["🧾 Purchase", "💵 Sale"]],
+    ["Isopods", iso, ["🧾 Purchase", "💵 Sale", "🌱 Species"]],
   ]) {
     const btns = [...root.querySelectorAll(".hbtns button")].map(txt);
     assert.deepStrictEqual(btns, expectedBtns, `${name} header buttons mismatch`);
@@ -229,7 +229,7 @@ async function run() {
   // 💵 Sold quick button opens Sale modal with bin preset
   iso.getElementById("binsold").click(); await tick();
   assert.strictEqual(iso.getElementById("sfor").value, "Rubber Ducky", "Sold quick button presets For Which Bin");
-  assert.strictEqual(txt(iso.getElementById("ssave")), "Log Sale");
+  assert.strictEqual(txt(iso.getElementById("ssave")), "Save");
   iso.getElementById("sqty").value = "10";
   iso.getElementById("sprice").value = "40";
   iso.getElementById("sbuyer").value = "Dana";
@@ -244,7 +244,7 @@ async function run() {
   iso.getElementById("binsold").click(); await tick();
   iso.getElementById("stype").value = "Traded";
   iso.getElementById("stype").dispatchEvent(new w.Event("change")); await tick();
-  assert.strictEqual(txt(iso.getElementById("ssave")), "Log Trade");
+  assert.strictEqual(txt(iso.getElementById("ssave")), "Save");
   assert.ok(txt(iso.querySelector(".modal")).includes("Traded With"), "Traded shows Traded With label");
   assert.strictEqual(iso.getElementById("sfor").value, "Rubber Ducky", "Preset preserved when toggling to Traded");
   iso.getElementById("sqty").value = "6";

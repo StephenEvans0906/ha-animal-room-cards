@@ -63,7 +63,7 @@ class RoomCardBase extends HTMLElement {
     if (st.density === "compact") css += `.grid { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 7px; } .tile { padding: 7px 9px; } .tname { font-size: .95em; } .tstat { font-size: .85em; margin-top: 2px; } .tsub { font-size: .74em; } .badge { font-size: .7em; } .sect2 { margin: 12px 0 6px; } ha-card { padding: 14px; }`;
     return css;
   }
-  _undoHtml() { const d = this._settingsDoc(); return d.prev && JSON.stringify(d.prev) !== JSON.stringify(d.current || {}) ? `<div style="text-align:right;margin-top:10px"><button class="link small" id="layoutundo">↩️ Undo last layout change</button></div>` : ""; }
+  _undoHtml() { const d = this._settingsDoc(); return d.prev && JSON.stringify(d.prev) !== JSON.stringify(d.current || {}) ? `<div style="text-align:right;margin-top:10px"><button class="link small" id="layoutundo">↩️ Undo</button></div>` : ""; }
   async _layoutUndo() {
     const r = await this._script("page_settings_update", { page: this.PAGE, undo: true });
     this._toast(r.ok ? `✅ ${r.summary}` : `⚠️ Couldn't undo: ${r.error}`);
@@ -149,7 +149,7 @@ class RoomCardBase extends HTMLElement {
   // ---- uniform page structure helpers ----
   _headHtml({ titleHtml, summary, subKey = "subtitle", subDef = "", extraBtn = "" }) {
     return `<div class="head"><div><div class="title">${titleHtml}</div><div class="big">${esc(summary)}</div><div class="muted">${esc(this._lbl(subKey, subDef))}</div></div>
-      <div class="hbtns"><button class="primary alt" id="buyopen">${esc(this._lbl("purchase", "🧾 Log a Purchase"))}</button><button class="primary alt" id="saleopen">${esc(this._lbl("sale", "💵 Log a Sale"))}</button>${extraBtn}</div></div>`;
+      <div class="hbtns"><button class="primary alt" id="buyopen">${esc(this._lbl("purchase", "🧾 Purchase"))}</button><button class="primary alt" id="saleopen">${esc(this._lbl("sale", "💵 Sale"))}</button>${extraBtn}</div></div>`;
   }
   _sect(title, opts = {}) {
     const label = opts.rawTitle ? title : esc(title);
@@ -285,7 +285,7 @@ class RoomCardBase extends HTMLElement {
 
     return `<div class="overlay" id="ov"><div class="modal"><div class="mhead"><div class="mtitle">Money</div><button class="x" id="close">✕</button></div>
       ${kvsHtml}${everySaleHtml}${byHtml}${catHtml}${everyBuyHtml}${buyersHtml}
-      <div class="row2" style="margin-top:14px"><button class="primary alt" id="moneybuy">🧾 Log a Purchase</button><button class="primary alt" id="moneysale">💵 Log a Sale</button></div>
+      <div class="row2" style="margin-top:14px"><button class="primary alt" id="moneybuy">🧾 Purchase</button><button class="primary alt" id="moneysale">💵 Sale</button></div>
     </div></div>`;
   }
 
@@ -308,11 +308,11 @@ class RoomCardBase extends HTMLElement {
         ${catSelect}
         <label>For Which ${esc(cfg.forLabel)}<select id="bfor"><option value="">General (no ${esc(cfg.forLabel.toLowerCase())})</option>${cfg.forItems.map(([v, t]) => `<option value="${esc(v)}" ${v === (s.bfor || "") ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>
         <label>Note (optional)<input id="bnote" placeholder="Note (optional)"></label>`;
-    return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Log a Purchase</div><button class="x" id="close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Purchase</div><button class="x" id="close">✕</button></div>
       ${cfg.hint ? `<div class="muted small">${esc(cfg.hint)}</div>` : ""}
       ${body}
       <label>Date<input id="bdate" type="date" value="${todayStr()}"></label>
-      <button class="primary wide" id="bsave" ${s.busy ? "disabled" : ""}>${isAnimal ? "Add Animal + Log Purchase" : "Log Purchase"}</button>
+      <button class="primary wide" id="bsave" ${s.busy ? "disabled" : ""}>Save</button>
     </div></div>`;
   }
   _bindPurchase(cfg) {
@@ -348,7 +348,7 @@ class RoomCardBase extends HTMLElement {
     const isTrade = Boolean(cfg.hasTrade && s.saleType === "Traded");
     const selCat = s.saleCat || cfg.defaultCat || cfg.cats[0];
     const selFor = s.saleFor || "";
-    return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Log a Sale</div><button class="x" id="close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Sale</div><button class="x" id="close">✕</button></div>
       ${cfg.hint ? `<div class="muted small">${esc(cfg.hint)}</div>` : ""}
       ${cfg.hasTrade ? `<label>Type<select id="stype"><option value="Sold" ${!isTrade ? "selected" : ""}>Sold</option><option value="Traded" ${isTrade ? "selected" : ""}>Traded</option></select></label>` : ""}
       <label>What<input id="swhat" placeholder="${esc(cfg.whatPh || "")}"></label>
@@ -359,7 +359,7 @@ class RoomCardBase extends HTMLElement {
       <label>For Which ${esc(cfg.forLabel)}<select id="sfor"><option value="">General (no ${esc(cfg.forLabel.toLowerCase())})</option>${cfg.forItems.map(([v, t]) => `<option value="${esc(v)}" ${v === selFor ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>
       <label>Note (optional)<input id="snote" placeholder="Note (optional)"></label>
       <label>Date<input id="sdate" type="date" value="${todayStr()}"></label>
-      <button class="primary wide" id="ssave" ${s.busy ? "disabled" : ""}>${isTrade ? "Log Trade" : "Log Sale"}</button>
+      <button class="primary wide" id="ssave" ${s.busy ? "disabled" : ""}>Save</button>
     </div></div>`;
   }
   _bindSale(cfg) {
@@ -915,7 +915,7 @@ class ReptileRoomCard extends RoomCardBase {
         <label>Total Paid $ (optional, Bought only)<input id="fzprice" inputmode="decimal" placeholder="e.g. 54.80 incl. shipping/tax"></label>
         <label>Note (optional)<input id="fznote" placeholder="e.g. RodentPro order"></label>
         <div class="muted small">A price also updates that size's cost per feeder for the food-cost numbers.</div>
-        <div class="row2"><button class="primary" id="fzbuy" ${s.busy ? "disabled" : ""}>➕ Bought</button><button class="primary alt" id="fzcount" ${s.busy ? "disabled" : ""}>🔢 Recount (sets total)</button></div></div></div>`;
+        <div class="row2"><button class="primary" id="fzbuy" ${s.busy ? "disabled" : ""}>➕ Bought</button><button class="primary alt" id="fzcount" ${s.busy ? "disabled" : ""}>🔢 Recount</button></div></div></div>`;
     }
     const a = s.open && animals.find((x) => x.uid === s.open);
     if (a) {
@@ -944,7 +944,7 @@ class ReptileRoomCard extends RoomCardBase {
           <button class="qb" data-shed="1" ${busy ? "disabled" : ""}>🐍 Shed</button>
         </div>
         ${s.shedPick === a.uid ? `<div class="quick"><button class="qb" data-sq="clean">Clean</button><button class="qb" data-sq="sections">In sections</button><button class="qb" data-sq="retained">Retained</button></div>` : ""}
-        <div class="row2"><input id="wq" inputmode="decimal" placeholder="Weight in grams"><button class="primary" id="wbtn" ${busy ? "disabled" : ""}>⚖️ Log Weight</button></div>
+        <div class="row2"><input id="wq" inputmode="decimal" placeholder="Weight in grams"><button class="primary" id="wbtn" ${busy ? "disabled" : ""}>⚖️ Weigh</button></div>
         ${a.prey && !a.noFeedTracking ? `<div class="muted small">Fed logs: ${esc(a.prey)}${a.freezerItem ? " · takes 1 from the freezer" : ""}</div>` : ""}`;
         const blocksHtml = `${a.haTemp ? `${this._sect("Enclosure History")}${this._histChart(a)}` : ""}${a.weights.length >= 2 ? `${this._sect("Weight")}${this._spark(a.weights)}` : ""}`;
         const logFormHtml = `<select id="ev">${R_FORM.map((t) => `<option value="${t}" ${t === ev ? "selected" : ""}>${R_LABEL[t]}</option>`).join("")}</select>
@@ -954,7 +954,7 @@ class ReptileRoomCard extends RoomCardBase {
           ${showG || showQ ? `<div class="row2">${showG ? `<input id="fg" inputmode="decimal" placeholder="${ev === "weight" ? "Body weight (g)" : "Prey weight (g, optional)"}">` : ""}${showQ ? `<select id="fq"><option value="clean">Clean</option><option value="sections">In sections</option><option value="retained">Retained</option></select>` : ""}</div>` : ""}
           <input id="fnote" placeholder="Note${ev === "note" ? "" : " (optional)"}">
           <input id="fdate" type="date" value="${todayStr()}">
-          <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log It</button>`;
+          <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log</button>`;
         modal = this._itemModalHtml({
           titleHtml: esc(a.name),
           subtitle: [a.species, a.morph, a.sex].filter(Boolean).join(" · "),
@@ -1002,7 +1002,7 @@ class ReptileRoomCard extends RoomCardBase {
       ${this._askHtml("Log or ask anything…")}
       ${this._sections([
         ["animals", `<div class="grid">${tiles}</div>`],
-        ["freezer", `${this._sect(this._lbl("freezer", "🧊 Freezer"), { major: true, sub: costMo ? `· food ≈ $${costMo.toFixed(2)}/mo ($${(costMo * 12).toFixed(0)}/yr)` : "", right: `<button class="primary small" id="fzopen">Bought / Recount</button>` })}<div class="fzgrid">${fzRows}</div>`],
+        ["freezer", `${this._sect(this._lbl("freezer", "🧊 Freezer"), { major: true, sub: costMo ? `· food ≈ $${costMo.toFixed(2)}/mo ($${(costMo * 12).toFixed(0)}/yr)` : "", right: `<button class="primary small" id="fzopen">Update</button>` })}<div class="fzgrid">${fzRows}</div>`],
         ["spending", moneyTile],
         ["archived", this._archivedHtml(archived.map((x) => ({ key: x.uid, name: x.name })))],
       ])}
@@ -1402,7 +1402,7 @@ class FishRoomCard extends RoomCardBase {
         + `<datalist id="whatlist">${(ev === "filter" ? t.gear.map((g) => g.name) : t.livestock.map((x) => x.name)).map((n) => `<option value="${esc(n)}">`).join("")}</datalist>`;
       const logFormHtml = `<select id="ev">${Object.keys(F_LABEL).map((k) => `<option value="${k}" ${k === ev ? "selected" : ""}>${F_LABEL[k]}</option>`).join("")}</select>
         ${fieldHtml}<input id="fnote" placeholder="Note${ev === "note" ? "" : " (optional)"}"><input id="fdate" type="date" value="${todayStr()}">
-        <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log It</button>`;
+        <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log</button>`;
       const info = [["Stock notes", t.stock], ["Equipment notes", t.equipment], ["Lights", t.lights], ["Plants", t.plants], ["Line", t.line], ["Founders", t.founders], ["Water changes", String(t.wcDays) === "0" ? "Only as needed (no schedule)" : `every ${t.wcDays || 30} days`]]
         .filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("") + (t.notes ? `<div class="notes">${esc(t.notes)}</div>` : "");
       const recent = t.logs.slice().reverse().slice(0, 12);
@@ -1418,7 +1418,7 @@ class FishRoomCard extends RoomCardBase {
       const gearHtml = t.gear.map((g) => `<div class="kv gear"><span>${esc(g.name)}<br><span class="muted small">${esc(g.kind || "")}${g.every ? ` · every ${g.every}d` : ""}</span></span><span>${g.last ? `Cleaned ${esc(ago(g.last))}` : `<span class="muted">Never logged</span>`}${g.next ? `<br><span class="${g.late ? "neg" : g.due ? "warnc" : "muted"} small">${g.late ? `Overdue ${-g.left}d` : g.due ? "Due today" : `Due in ${g.left}d`}</span>` : ""}
         ${g.every ? `<br><button class="primary small" data-gear="${esc(g.name)}" ${busy ? "disabled" : ""}>✓ Cleaned</button>` : ""}</span></div>`).join("");
       const quickHtml = t.planned ? "" : `<div class="quick">${[20, 30, 50].map((p) => `<button class="qb" data-wc="${p}" ${busy ? "disabled" : ""}>💧 ${p}% WC</button>`).join("")}</div>
-        <div class="quick"><button class="qb" data-ft="filter" ${busy ? "disabled" : ""}>🧽 Filter Clean</button><button class="qb" data-ft="trim" ${busy ? "disabled" : ""}>✂️ Trim</button><button class="qb" data-ft="dose" ${busy ? "disabled" : ""}>🧪 Dosed</button>
+        <div class="quick"><button class="qb" data-ft="filter" ${busy ? "disabled" : ""}>🧽 Filter</button><button class="qb" data-ft="trim" ${busy ? "disabled" : ""}>✂️ Trim</button><button class="qb" data-ft="dose" ${busy ? "disabled" : ""}>🧪 Dosed</button>
           ${molters.map((w) => `<button class="qb" data-molt="${esc(w)}" ${busy ? "disabled" : ""}>🦐 ${esc(w)} Molted</button>`).join("")}</div>`;
       const statusHtml = `<div class="kv"><span>Last water change</span><span>${t.lastWc ? `${pretty(t.lastWc._d.date)}${t.lastWc._d.pct ? ` · ${t.lastWc._d.pct}%` : ""}` : "—"}</span></div>
         <div class="kv"><span>Last filter clean</span><span>${t.lastFilter ? `${pretty(t.lastFilter._d.date)}${t.lastFilter._d.what ? ` · ${esc(t.lastFilter._d.what)}` : ""}` : "—"}</span></div>
@@ -1921,7 +1921,7 @@ class IsopodRoomCard extends RoomCardBase {
         <label>Species (as you label the bin)<input id="newname" placeholder="e.g. Rubber Ducky"></label>
         <label>Rough Count (optional)<input id="newcount" placeholder="e.g. 20"></label>
         <div class="muted">Care research runs automatically and shows up on the bin in about 30 seconds.</div>
-        <button class="primary wide" id="addgo">Add + Research</button></div></div>`;
+        <button class="primary wide" id="addgo">Add</button></div></div>`;
     } else if (s.modal === "buy") {
       modal = this._purchaseModalHtml(buyCfg);
     } else if (s.modal === "sale") {
@@ -1947,7 +1947,7 @@ class IsopodRoomCard extends RoomCardBase {
         <button class="qb ${b.status === "completed" ? "on" : ""}" data-q="Misted & Fed" ${busy ? "disabled" : ""}>💧 Misted + Fed</button>
         <button class="qb" data-q="Protein" ${busy ? "disabled" : ""}>🍤 Protein</button>
         <button class="qb" data-q="Calcium" ${busy ? "disabled" : ""}>🦴 Calcium</button>
-        <button class="qb" id="binsold" ${busy ? "disabled" : ""}>💵 Sold</button>
+        <button class="qb" id="binsold" ${busy ? "disabled" : ""}>💵 Sale</button>
       </div>`;
       const statusHtml = [
         ["Count", d.count ? `~${d.count}` : "—"],
@@ -1972,7 +1972,7 @@ class IsopodRoomCard extends RoomCardBase {
         ${qp ? `<input id="qty" inputmode="numeric" placeholder="${esc(qp)}">` : ""}
         <input id="fnote" placeholder="${esc(np)}">
         <input id="fdate" type="date" value="${todayStr()}">
-        <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log It</button>`;
+        <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log</button>`;
       const recent = parsed
         .filter((p) => p.kind !== "week" && p.kind !== "week-legacy" && (p.kind === "event" ? p.species === name : (p.item.summary || "").includes(` · ${name} · `)))
         .sort((x, y) => (y.sortKey || 0) - (x.sortKey || 0) || y.item._idx - x.item._idx)
@@ -1999,7 +1999,7 @@ class IsopodRoomCard extends RoomCardBase {
         footerHtml: this._itemFooterHtml({
           archived: Boolean(d.archived),
           confirmKey: name,
-          extraHtml: `<button class="link" id="rr">🔄 Re-research care</button>`,
+          extraHtml: `<button class="link" id="rr">🔄 Research</button>`,
         }),
       });
     }
@@ -2009,7 +2009,7 @@ class IsopodRoomCard extends RoomCardBase {
         titleHtml: esc(this._lbl("title", "🌙 Jennie's Isopod Grove 🍄")),
         summary,
         subDef: `Mondays: mist + feed. Tap a bin for its care notes and to log anything.${lastWk}`,
-        extraBtn: `<button class="primary" id="addbtn">${esc(this._lbl("add", "🌱 Add Species"))}</button>`,
+        extraBtn: `<button class="primary" id="addbtn">${esc(this._lbl("add", "🌱 Species"))}</button>`,
       })}
       ${this._askHtml("Log or ask anything…")}
       ${this._sections([
