@@ -791,14 +791,7 @@ class FishRoomCard extends BaseRoomCard {
       });
       const gearDue = gear.filter((g) => g.late || g.due);
       const livestock = Array.isArray(t.livestock) ? t.livestock : [];
-      // for sale: the line's count (recount estimate for shrimp, else the livestock count) minus what you keep
-      let forSale = null;
-      if (t.salePrice) {
-        const item = livestock.find((x) => x.name === t.saleItem) || livestock[0];
-        const have = t.group === "Shrimp" ? est : item && item.count != null ? +item.count : null;
-        forSale = { item: item ? item.name : t.name, have, avail: have == null ? null : Math.max(have - (+t.keepMin || 0), 0) };
-      }
-      return { ...t, logs: mine, lastWc, lastFilter, status, statusText, nextWc, moltInfo, est, estFrom, berriedLast, health, gear, gearDue, livestock, forSale };
+      return { ...t, logs: mine, lastWc, lastFilter, status, statusText, nextWc, moltInfo, est, estFrom, berriedLast, health, gear, gearDue, livestock };
     });
     const sales = logs.filter((l) => l._d.type === "sale" && l._d.price != null);
     const spend = logs.filter((l) => (l._d.type === "expense" || l._d.type === "added") && l._d.price != null && l._d.price !== "");
@@ -898,9 +891,6 @@ class FishRoomCard extends BaseRoomCard {
       <label>Livestock (one per line: Name: count, ? if unknown)<textarea id="ed_livestockTxt" rows="${Math.max(3, t.livestock.length + 1)}">${esc(t.livestock.map((x) => `${x.name}: ${x.count == null ? "?" : x.count}`).join("\n"))}</textarea></label>
       <label>Equipment to maintain (one per line: Name | kind | clean every N days)<textarea id="ed_gearTxt" rows="${Math.max(3, t.gear.length + 1)}" placeholder="FX6 | canister | 60">${esc(t.gear.map((g) => `${g.name} | ${g.kind || "other"} | ${g.every || ""}`).join("\n"))}</textarea></label>
       <div class="muted small">Kinds: ${GEAR_KINDS.join(", ")}. Leave days blank to use the default (canister 60, HOB 30, sponge 90, CO2 30, chiller 90).</div>
-      <div class="sect">For Sale</div>
-      <div class="row2">${inp("salePrice", "Price each ($)", "e.g. 2")}${inp("saleBulk", "Bulk deal", "e.g. 10 for $15")}</div>
-      <div class="row2"><label>What you sell<select id="ed_saleItem">${t.livestock.map((x) => `<option ${x.name === t.saleItem ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>${inp("keepMin", "Always keep (min)", "e.g. 30")}</div>
       ${ta("stock", "Stock notes", 2)}${ta("equipment", "Equipment notes", 2)}${ta("lights", "Lights", 2)}${ta("plants", "Plants", 3)}${ta("notes", "Notes", 5)}
       <label class="chk"><input type="checkbox" id="ed_planned" ${t.planned ? "checked" : ""}> Planned (not set up yet)</label>
       <div class="row2" style="margin-top:12px"><button class="primary alt" id="edcancel">Cancel</button><button class="primary" id="edsave">Save</button></div>
@@ -909,7 +899,7 @@ class FishRoomCard extends BaseRoomCard {
   async _saveTank(t) {
     const r = this.shadowRoot, s = this._state;
     const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
-    const fields = {}; ["name", "size", "group", "line", "started", "startedNote", "stock", "equipment", "lights", "plants", "notes", "saleBulk", "saleItem"].forEach((k) => { fields[k] = g(`ed_${k}`); });
+    const fields = {}; ["name", "size", "group", "line", "started", "startedNote", "stock", "equipment", "lights", "plants", "notes"].forEach((k) => { fields[k] = g(`ed_${k}`); });
     // livestock lines
     const ls = [];
     for (const line of g("ed_livestockTxt").split("\n").map((x) => x.trim()).filter(Boolean)) {
@@ -929,10 +919,6 @@ class FishRoomCard extends BaseRoomCard {
       gear.push({ name, kind, every: days ? +days : (GEAR_DAYS[kind] || null), last: prev ? prev.last || null : null });
     }
     fields.equipmentList = gear;
-    const sp = g("ed_salePrice").replace("$", ""), km = g("ed_keepMin");
-    if (sp && !/^\d+(\.\d+)?$/.test(sp)) { this._toast("Price each must be a number"); return; }
-    if (km && !/^\d+$/.test(km)) { this._toast("Keep minimum must be a whole number"); return; }
-    fields.salePrice = sp ? +sp : ""; fields.keepMin = km ? +km : "";
     if (!fields.name) { this._toast("Give it a name"); return; }
     const wc = g("ed_wcDays"); if (wc && !/^\d+$/.test(wc)) { this._toast("Water change interval must be whole days"); return; }
     fields.wcDays = wc ? +wc : 30;
@@ -1009,7 +995,6 @@ class FishRoomCard extends BaseRoomCard {
         const lsHtml = t.livestock.length ? t.livestock.map((x) => `<div class="kv"><span>${esc(x.name)}</span><span>${x.count == null ? `<span class="muted">not counted</span>` : x.count}</span></div>`).join("") + `<div class="muted small">Sales, losses, additions and counts logged with a matching name update these. ✏️ Edit tank to fix one.</div>` : `<div class="muted small">No livestock listed. ✏️ Edit tank to add.</div>`;
         const gearHtml = t.gear.map((g) => `<div class="kv gear"><span>${esc(g.name)}<br><span class="muted small">${esc(g.kind || "")}${g.every ? ` · every ${g.every}d` : ""}</span></span><span>${g.last ? `Cleaned ${esc(ago(g.last))}` : `<span class="muted">Never logged</span>`}${g.next ? `<br><span class="${g.late ? "neg" : g.due ? "warnc" : "muted"} small">${g.late ? `Overdue ${-g.left}d` : g.due ? "Due today" : `Due in ${g.left}d`}</span>` : ""}
           ${g.every ? `<br><button class="primary small" data-gear="${esc(g.name)}" ${busy ? "disabled" : ""}>✓ Cleaned</button>` : ""}</span></div>`).join("");
-        const saleHtml = t.forSale ? `<div class="kv"><span>For sale</span><span>${esc(t.forSale.item)} · ${fmt$(t.salePrice)} each${t.saleBulk ? ` · ${esc(t.saleBulk)}` : ""}<br>${t.forSale.avail == null ? `<span class="muted">Not counted yet</span>` : `${t.forSale.avail} available (keeping ${+t.keepMin || 0})`}</span></div>` : "";
         modal = `<div class="overlay" id="ov"><div class="modal"><div class="mhead"><div class="mtitle">${esc(t.name)}</div><button class="x" id="close">✕</button></div>
           <div class="muted">${esc(t.statusText)}${t.nextWc ? ` · next ${pretty(t.nextWc)}` : ""}</div>
           ${t.planned ? "" : `<div class="quick">${[20, 30, 50].map((p) => `<button class="qb" data-wc="${p}" ${busy ? "disabled" : ""}>💧 ${p}% WC</button>`).join("")}</div>
@@ -1018,7 +1003,7 @@ class FishRoomCard extends BaseRoomCard {
           <div class="kv"><span>Last water change</span><span>${t.lastWc ? `${pretty(t.lastWc._d.date)}${t.lastWc._d.pct ? ` · ${t.lastWc._d.pct}%` : ""}` : "—"}</span></div>
           <div class="kv"><span>Last filter clean</span><span>${t.lastFilter ? `${pretty(t.lastFilter._d.date)}${t.lastFilter._d.what ? ` · ${esc(t.lastFilter._d.what)}` : ""}` : "—"}</span></div>
           <div class="kv"><span>Started</span><span>${t.started ? `${esc(sinceTxt(t.started))}${t.startedNote ? `<br><span class="muted small">${esc(t.startedNote)}</span>` : ""}` : `<span class="muted">Not recorded (✏️ Edit tank to add)</span>`}</span></div>
-          ${popHtml}${moltHtml}${saleHtml}
+          ${popHtml}${moltHtml}
           <div class="sect">Livestock</div>${lsHtml}
           ${t.gear.length ? `<div class="sect">Equipment</div>${gearHtml}` : ""}
           <div class="sect">Log Something</div>${form}
@@ -1033,30 +1018,11 @@ class FishRoomCard extends BaseRoomCard {
       <div class="head"><div><div class="title">🐟 ${esc(this._lbl("title", "Fish Room"))}</div><div class="big">${dueN ? `${dueN} tank${dueN > 1 ? "s" : ""} due for a water change` : "All water changes current"}</div><div class="muted">${esc(this._lbl("subtitle", `${live.length} tanks${planned.length ? ` + ${planned.length} planned` : ""}. Tap one to log or see its setup.`))}</div></div>
       <div class="hbtns"><button class="primary alt" id="buyopen">${esc(this._lbl("purchase", "🧾 Log a Purchase"))}</button><button class="primary alt" id="saleopen">${esc(this._lbl("sale", "💵 Log a Sale"))}</button></div></div>
       ${this._askHtml("Log or ask anything…")}
-      ${this._sections([["money", moneyHtml], ["forsale", this._forSaleHtml(tanks)], ["groups", body], ["planned", plannedHtml], ["general", generalSales.length ? `<div class="sect2"><span>Sales Not Tied to a Tank</span></div>${this._fishLogList(generalSales, tanksById, true)}` : ""]])}
+      ${this._sections([["money", moneyHtml], ["groups", body], ["planned", plannedHtml], ["general", generalSales.length ? `<div class="sect2"><span>Sales Not Tied to a Tank</span></div>${this._fishLogList(generalSales, tanksById, true)}` : ""]])}
       ${this._undoHtml()}
     </ha-card>${modal}`;
     this._restore(snap);
     this._bind(t);
-  }
-  _forSaleHtml(tanks) {
-    const fs = tanks.filter((t) => t.forSale && !t.planned);
-    if (!fs.length) return `<div class="muted small" style="margin:8px 0">For-sale list: set a price on a tank (✏️ Edit tank → For Sale) to list it here with a copy-ready post.</div>`;
-    return `<div class="sect2"><span>${esc(this._lbl("forsale", "🏷️ For Sale"))}</span><button class="primary small" id="copypost">📋 Copy Post</button></div>
-      ${fs.map((t) => `<div class="kv"><span>${esc(t.name)}</span><span>${t.forSale.avail == null ? `<span class="muted">Not counted yet</span>` : `<b>${t.forSale.avail}</b> available`} · ${fmt$(t.salePrice)} ea${t.saleBulk ? ` · ${esc(t.saleBulk)}` : ""}</span></div>`).join("")}
-      ${this._state.postText ? `<textarea rows="6" readonly>${esc(this._state.postText)}</textarea>` : ""}`;
-  }
-  _postText() {
-    const { tanks } = this._model();
-    const rows = tanks.filter((t) => t.forSale && !t.planned && t.forSale.avail).map((t) => `• ${t.forSale.item === t.name ? t.name : `${t.forSale.item} (${t.name})`}: ${t.forSale.avail} available, ${fmt$(t.salePrice)} each${t.saleBulk ? `, ${t.saleBulk}` : ""}`);
-    if (!rows.length) return "";
-    return `Available now:\n${rows.join("\n")}\n\nLocal pickup. Message me to reserve.`;
-  }
-  async _copyPost() {
-    const text = this._postText();
-    if (!text) { this._toast("Nothing counted as available yet: log a Count on the tanks you sell from"); return; }
-    try { await navigator.clipboard.writeText(text); this._toast("✅ Post copied. Paste it into Facebook."); }
-    catch (e) { this._state.postText = text; this._toast("⚠️ Couldn't copy automatically: the text is shown below to copy by hand"); this._render(); }
   }
   _bind(t) {
     const r = this.shadowRoot, s = this._state;
@@ -1074,7 +1040,6 @@ class FishRoomCard extends BaseRoomCard {
     r.querySelectorAll("[data-wc]").forEach((el) => el.addEventListener("click", () => this._logVia("fish_log", { ...base, type: "wc", pct: +el.dataset.wc }, key, F_LOG)));
     r.querySelectorAll("[data-ft]").forEach((el) => el.addEventListener("click", () => this._logVia("fish_log", { ...base, type: el.dataset.ft }, key, F_LOG)));
     r.querySelectorAll("[data-gear]").forEach((el) => el.addEventListener("click", () => this._logVia("fish_log", { ...base, type: "filter", what: el.dataset.gear }, key, F_LOG)));
-    r.getElementById("copypost")?.addEventListener("click", () => this._copyPost());
     r.querySelectorAll("[data-molt]").forEach((el) => el.addEventListener("click", () => this._logVia("fish_log", { ...base, type: "molt", what: el.dataset.molt }, key, F_LOG)));
     r.getElementById("logbtn")?.addEventListener("click", async () => {
       const v = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");

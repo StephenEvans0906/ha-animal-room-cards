@@ -91,13 +91,6 @@ class IsopodRoomCard extends HTMLElement {
       return { date: isNaN(dt) ? "" : dt.toISOString().slice(0, 10), species: m[2], event: m[3], qty: +m[4] || 0, price: +m[5] || 0, note: m[6] || "" };
     }).filter(Boolean);
   }
-  _avail(d) {
-    const size = +d.starterSize || 0;
-    if (!d.starterPrice || !size) return null;
-    const c = parseInt(String(d.count || "").replace(/[^\d]/g, ""), 10);
-    if (isNaN(c)) return { unknown: true, size, price: +d.starterPrice };
-    return { n: Math.max(Math.floor((c - (+d.keepMin || 0)) / size), 0), size, price: +d.starterPrice };
-  }
   _money(n) { return `$${(+n || 0).toFixed(2).replace(/\.00$/, "")}`; }
   _weeksHtml(b) {
     const name = b.summary;
@@ -107,35 +100,6 @@ class IsopodRoomCard extends HTMLElement {
     const tended = weeks.filter((w) => w.done.includes(name)).length, counted = weeks.filter((w) => w.done.includes(name) || w.missed.includes(name)).length;
     return `<div class="sect">Weekly Tending</div><div class="wk">${cells.join("")}</div>
       <div class="muted">${counted ? `Tended ${tended} of the last ${counted} week${counted === 1 ? "" : "s"}.` : "History fills in each Monday when the checklist resets."}</div>`;
-  }
-  _saleFormHtml(d) {
-    const a = this._avail(d);
-    return `<div class="sect">For Sale</div>
-      <div class="row"><input id="s_price" inputmode="decimal" placeholder="Starter $" value="${esc(d.starterPrice ?? "")}"><input id="s_size" inputmode="numeric" placeholder="Starter size" value="${esc(d.starterSize ?? "")}"><input id="s_keep" inputmode="numeric" placeholder="Always keep" value="${esc(d.keepMin ?? "")}"></div>
-      <div class="muted">${!a ? "Set a starter price and size to list this bin in the for-sale post." : a.unknown ? "Log a Count Update so it knows how many starters are available." : `${a.n} starter${a.n === 1 ? "" : "s"} of ${a.size} available at ${this._money(a.price)}`}</div>
-      <button class="primary wide" id="salesave">Save Sale Info</button>`;
-  }
-  async _saveSale() {
-    const r = this.shadowRoot, b = this._bins.find((x) => x.summary === this._open);
-    if (!b) return;
-    const v = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim().replace("$", "") : "");
-    const p = v("s_price"), s = v("s_size"), k = v("s_keep");
-    if ([p, s, k].some((x) => x && !/^\d+(\.\d+)?$/.test(x))) { this._toast("Use numbers only"); return; }
-    const d = { ...this._binData(b) };
-    const set = (key, val) => { if (val === "") delete d[key]; else d[key] = +val; };
-    set("starterPrice", p); set("starterSize", s); set("keepMin", k);
-    await this._call("todo", "update_item", { entity_id: BINS, item: b.uid, description: JSON.stringify(d) }, `✅ Saved sale info for ${b.summary}`, "Didn't save");
-  }
-  _postText() {
-    const rows = this._bins.map((b) => ({ name: b.summary, a: this._avail(this._binData(b)) })).filter((x) => x.a && x.a.n > 0).sort((x, y) => x.name.localeCompare(y.name));
-    if (!rows.length) return "";
-    return `Isopods available:\n${rows.map((x) => `• ${x.name}: ${x.a.n} starter${x.a.n === 1 ? "" : "s"} of ${x.a.size} for ${this._money(x.a.price)}`).join("\n")}\n\nLocal pickup. Message me to reserve.`;
-  }
-  async _copyPost() {
-    const text = this._postText();
-    if (!text) { this._toast("No starters available yet: set a starter price and size on a bin and keep its count current"); return; }
-    try { await navigator.clipboard.writeText(text); this._toast("✅ Post copied. Paste it into Facebook."); }
-    catch (e) { this._postText_ = text; this._toast("⚠️ Couldn't copy automatically: it's shown in Sales to copy by hand"); this._render(); }
   }
   _salesHtml() {
     const ev = this._events().filter((e) => e.event);
@@ -149,7 +113,6 @@ class IsopodRoomCard extends HTMLElement {
     const buyers = {};
     sold.forEach((e) => { const k = (e.note || "").split(" (")[0].trim(); if (!k) return; const x = (buyers[k] = buyers[k] || { n: 0, rev: 0, last: "" }); x.n++; x.rev += e.price; if (e.date > x.last) x.last = e.date; });
     const pd = (s) => (s ? new Date(`${s}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "");
-    const avail = this._bins.map((b) => ({ name: b.summary, a: this._avail(this._binData(b)) })).filter((x) => x.a).sort((p, q) => p.name.localeCompare(q.name));
     const net = sum(sold) - sum(bought);
     const recent = sold.concat(traded).sort((p, q) => (p.date < q.date ? 1 : -1)).slice(0, 15);
     return `<div class="overlay" id="ov"><div class="modal">
@@ -159,9 +122,6 @@ class IsopodRoomCard extends HTMLElement {
       <div class="kv"><span>All time spent</span><span>${this._money(sum(bought))}</span></div>
       <div class="kv"><span>Net</span><span>${net >= 0 ? "+" : "−"}${this._money(Math.abs(net))}</span></div>
       <div class="kv"><span>Trades</span><span>${traded.length}</span></div>
-      <div class="sect">Available Now</div>
-      ${avail.length ? avail.map((x) => `<div class="kv"><span>${esc(x.name)}</span><span>${x.a.unknown ? "Count unknown" : `${x.a.n} × ${x.a.size}`} · ${this._money(x.a.price)}</span></div>`).join("") + `<button class="primary wide" id="copypost">📋 Copy Post</button>` : `<div class="muted">Open a bin and fill in For Sale (starter price and size) to list it here.</div>`}
-      ${this._postText_ ? `<textarea class="post" rows="6" readonly>${esc(this._postText_)}</textarea>` : ""}
       <div class="sect">By Species</div>
       ${Object.keys(by).length ? Object.entries(by).sort((p, q) => q[1].rev - p[1].rev).map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span>${v.n ? `${this._money(v.rev)} · ${v.n} sale${v.n === 1 ? "" : "s"}${v.qty ? ` · ${v.qty} sold` : ""}` : "No sales yet"}${v.spent ? `<br><span class="muted">${this._money(v.spent)} spent</span>` : ""}</span></div>`).join("") : `<div class="muted">No sales logged yet. Log a Sold on a bin (or tell the box above).</div>`}
       <div class="sect">Buyers</div>
@@ -248,7 +208,7 @@ class IsopodRoomCard extends HTMLElement {
     if (!this.shadowRoot) return;
     // keep anything typed (and scroll position) across live updates
     const keep = {};
-    ["qty", "price", "note", "newname", "newcount", "asktext", "s_price", "s_size", "s_keep"].forEach((id) => { const el = this.shadowRoot.getElementById(id); if (el) keep[id] = el.value; });
+    ["qty", "price", "note", "newname", "newcount", "asktext"].forEach((id) => { const el = this.shadowRoot.getElementById(id); if (el) keep[id] = el.value; });
     const ovOld = this.shadowRoot.getElementById("ov");
     const scroll = ovOld ? ovOld.scrollTop : 0;
     const bins = [...this._bins].sort((a, b) => a.summary.localeCompare(b.summary));
@@ -334,7 +294,6 @@ class IsopodRoomCard extends HTMLElement {
 
         <div class="sect">Status</div>${status}
         ${this._weeksHtml(b)}
-        ${this._saleFormHtml(d)}
         <div class="sect">Care Card</div>${careHtml}
         <div class="sect">Log Something</div>
         <select id="ev">${EVENTS.map((e) => `<option ${e === this._ev ? "selected" : ""}>${e}</option>`).join("")}</select>
@@ -359,9 +318,9 @@ class IsopodRoomCard extends HTMLElement {
     r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { this._open = el.dataset.open; this._confirmRm = null; this._render(); }));
     r.getElementById("addbtn").addEventListener("click", () => { this._adding = true; this._render(); setTimeout(() => r.getElementById("newname")?.focus(), 50); });
     const close = r.getElementById("close");
-    if (close) close.addEventListener("click", () => { this._open = null; this._adding = false; this._salesOpen = false; this._postText_ = null; this._render(); });
+    if (close) close.addEventListener("click", () => { this._open = null; this._adding = false; this._salesOpen = false; this._render(); });
     const ov = r.getElementById("ov");
-    if (ov) ov.addEventListener("click", (e) => { if (e.target === ov) { this._open = null; this._adding = false; this._salesOpen = false; this._postText_ = null; this._render(); } });
+    if (ov) ov.addEventListener("click", (e) => { if (e.target === ov) { this._open = null; this._adding = false; this._salesOpen = false; this._render(); } });
     r.querySelectorAll("[data-q]").forEach((el) => el.addEventListener("click", () => this._quick(this._open, el.dataset.q, el.textContent.trim().replace(/^\S+\s/, ""))));
     r.getElementById("logbtn")?.addEventListener("click", () => this._logForm());
     r.getElementById("askbtn")?.addEventListener("click", () => this._ask());
@@ -371,8 +330,6 @@ class IsopodRoomCard extends HTMLElement {
     r.getElementById("ev")?.addEventListener("change", (e) => { this._ev = e.target.value; this._render(); });
     r.getElementById("addgo")?.addEventListener("click", () => this._add());
     r.getElementById("salesbtn")?.addEventListener("click", () => { this._salesOpen = true; this._open = null; this._adding = false; this._render(); });
-    r.getElementById("salesave")?.addEventListener("click", () => this._saveSale());
-    r.getElementById("copypost")?.addEventListener("click", () => this._copyPost());
     r.getElementById("rr")?.addEventListener("click", () => this._research(this._open));
     r.getElementById("rm")?.addEventListener("click", () => {
       if (this._confirmRm === this._open) { this._confirmRm = null; this._remove(this._open); }
@@ -466,7 +423,6 @@ select:focus, input:focus, .ask textarea:focus { outline: none; border-color: va
 .wkc small { font-size: .7em; color: var(--w-soft); }
 .wkc.y { border-color: var(--w-leaf); color: var(--w-leaf); }
 .wkc.n { border-color: var(--w-terra); color: #d9825b; }
-textarea.post { width: 100%; box-sizing: border-box; margin-top: 8px; padding: 10px; border-radius: 10px; background: #1f291c; color: var(--w-parch); border: 1px solid #4b5f40; font: inherit; }
 `;
 
 if (!customElements.get("isopod-room-card")) customElements.define("isopod-room-card", IsopodRoomCard);

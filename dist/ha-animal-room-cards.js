@@ -792,14 +792,7 @@ class FishRoomCard extends BaseRoomCard {
       });
       const gearDue = gear.filter((g) => g.late || g.due);
       const livestock = Array.isArray(t.livestock) ? t.livestock : [];
-      // for sale: the line's count (recount estimate for shrimp, else the livestock count) minus what you keep
-      let forSale = null;
-      if (t.salePrice) {
-        const item = livestock.find((x) => x.name === t.saleItem) || livestock[0];
-        const have = t.group === "Shrimp" ? est : item && item.count != null ? +item.count : null;
-        forSale = { item: item ? item.name : t.name, have, avail: have == null ? null : Math.max(have - (+t.keepMin || 0), 0) };
-      }
-      return { ...t, logs: mine, lastWc, lastFilter, status, statusText, nextWc, moltInfo, est, estFrom, berriedLast, health, gear, gearDue, livestock, forSale };
+      return { ...t, logs: mine, lastWc, lastFilter, status, statusText, nextWc, moltInfo, est, estFrom, berriedLast, health, gear, gearDue, livestock };
     });
     const sales = logs.filter((l) => l._d.type === "sale" && l._d.price != null);
     const spend = logs.filter((l) => (l._d.type === "expense" || l._d.type === "added") && l._d.price != null && l._d.price !== "");
@@ -899,9 +892,6 @@ class FishRoomCard extends BaseRoomCard {
       <label>Livestock (one per line: Name: count, ? if unknown)<textarea id="ed_livestockTxt" rows="${Math.max(3, t.livestock.length + 1)}">${esc(t.livestock.map((x) => `${x.name}: ${x.count == null ? "?" : x.count}`).join("\n"))}</textarea></label>
       <label>Equipment to maintain (one per line: Name | kind | clean every N days)<textarea id="ed_gearTxt" rows="${Math.max(3, t.gear.length + 1)}" placeholder="FX6 | canister | 60">${esc(t.gear.map((g) => `${g.name} | ${g.kind || "other"} | ${g.every || ""}`).join("\n"))}</textarea></label>
       <div class="muted small">Kinds: ${GEAR_KINDS.join(", ")}. Leave days blank to use the default (canister 60, HOB 30, sponge 90, CO2 30, chiller 90).</div>
-      <div class="sect">For Sale</div>
-      <div class="row2">${inp("salePrice", "Price each ($)", "e.g. 2")}${inp("saleBulk", "Bulk deal", "e.g. 10 for $15")}</div>
-      <div class="row2"><label>What you sell<select id="ed_saleItem">${t.livestock.map((x) => `<option ${x.name === t.saleItem ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>${inp("keepMin", "Always keep (min)", "e.g. 30")}</div>
       ${ta("stock", "Stock notes", 2)}${ta("equipment", "Equipment notes", 2)}${ta("lights", "Lights", 2)}${ta("plants", "Plants", 3)}${ta("notes", "Notes", 5)}
       <label class="chk"><input type="checkbox" id="ed_planned" ${t.planned ? "checked" : ""}> Planned (not set up yet)</label>
       <div class="row2" style="margin-top:12px"><button class="primary alt" id="edcancel">Cancel</button><button class="primary" id="edsave">Save</button></div>
@@ -910,7 +900,7 @@ class FishRoomCard extends BaseRoomCard {
   async _saveTank(t) {
     const r = this.shadowRoot, s = this._state;
     const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
-    const fields = {}; ["name", "size", "group", "line", "started", "startedNote", "stock", "equipment", "lights", "plants", "notes", "saleBulk", "saleItem"].forEach((k) => { fields[k] = g(`ed_${k}`); });
+    const fields = {}; ["name", "size", "group", "line", "started", "startedNote", "stock", "equipment", "lights", "plants", "notes"].forEach((k) => { fields[k] = g(`ed_${k}`); });
     // livestock lines
     const ls = [];
     for (const line of g("ed_livestockTxt").split("\n").map((x) => x.trim()).filter(Boolean)) {
@@ -930,10 +920,6 @@ class FishRoomCard extends BaseRoomCard {
       gear.push({ name, kind, every: days ? +days : (GEAR_DAYS[kind] || null), last: prev ? prev.last || null : null });
     }
     fields.equipmentList = gear;
-    const sp = g("ed_salePrice").replace("$", ""), km = g("ed_keepMin");
-    if (sp && !/^\d+(\.\d+)?$/.test(sp)) { this._toast("Price each must be a number"); return; }
-    if (km && !/^\d+$/.test(km)) { this._toast("Keep minimum must be a whole number"); return; }
-    fields.salePrice = sp ? +sp : ""; fields.keepMin = km ? +km : "";
     if (!fields.name) { this._toast("Give it a name"); return; }
     const wc = g("ed_wcDays"); if (wc && !/^\d+$/.test(wc)) { this._toast("Water change interval must be whole days"); return; }
     fields.wcDays = wc ? +wc : 30;
@@ -1010,7 +996,6 @@ class FishRoomCard extends BaseRoomCard {
         const lsHtml = t.livestock.length ? t.livestock.map((x) => `<div class="kv"><span>${esc(x.name)}</span><span>${x.count == null ? `<span class="muted">not counted</span>` : x.count}</span></div>`).join("") + `<div class="muted small">Sales, losses, additions and counts logged with a matching name update these. ✏️ Edit tank to fix one.</div>` : `<div class="muted small">No livestock listed. ✏️ Edit tank to add.</div>`;
         const gearHtml = t.gear.map((g) => `<div class="kv gear"><span>${esc(g.name)}<br><span class="muted small">${esc(g.kind || "")}${g.every ? ` · every ${g.every}d` : ""}</span></span><span>${g.last ? `Cleaned ${esc(ago(g.last))}` : `<span class="muted">Never logged</span>`}${g.next ? `<br><span class="${g.late ? "neg" : g.due ? "warnc" : "muted"} small">${g.late ? `Overdue ${-g.left}d` : g.due ? "Due today" : `Due in ${g.left}d`}</span>` : ""}
           ${g.every ? `<br><button class="primary small" data-gear="${esc(g.name)}" ${busy ? "disabled" : ""}>✓ Cleaned</button>` : ""}</span></div>`).join("");
-        const saleHtml = t.forSale ? `<div class="kv"><span>For sale</span><span>${esc(t.forSale.item)} · ${fmt$(t.salePrice)} each${t.saleBulk ? ` · ${esc(t.saleBulk)}` : ""}<br>${t.forSale.avail == null ? `<span class="muted">Not counted yet</span>` : `${t.forSale.avail} available (keeping ${+t.keepMin || 0})`}</span></div>` : "";
         modal = `<div class="overlay" id="ov"><div class="modal"><div class="mhead"><div class="mtitle">${esc(t.name)}</div><button class="x" id="close">✕</button></div>
           <div class="muted">${esc(t.statusText)}${t.nextWc ? ` · next ${pretty(t.nextWc)}` : ""}</div>
           ${t.planned ? "" : `<div class="quick">${[20, 30, 50].map((p) => `<button class="qb" data-wc="${p}" ${busy ? "disabled" : ""}>💧 ${p}% WC</button>`).join("")}</div>
@@ -1019,7 +1004,7 @@ class FishRoomCard extends BaseRoomCard {
           <div class="kv"><span>Last water change</span><span>${t.lastWc ? `${pretty(t.lastWc._d.date)}${t.lastWc._d.pct ? ` · ${t.lastWc._d.pct}%` : ""}` : "—"}</span></div>
           <div class="kv"><span>Last filter clean</span><span>${t.lastFilter ? `${pretty(t.lastFilter._d.date)}${t.lastFilter._d.what ? ` · ${esc(t.lastFilter._d.what)}` : ""}` : "—"}</span></div>
           <div class="kv"><span>Started</span><span>${t.started ? `${esc(sinceTxt(t.started))}${t.startedNote ? `<br><span class="muted small">${esc(t.startedNote)}</span>` : ""}` : `<span class="muted">Not recorded (✏️ Edit tank to add)</span>`}</span></div>
-          ${popHtml}${moltHtml}${saleHtml}
+          ${popHtml}${moltHtml}
           <div class="sect">Livestock</div>${lsHtml}
           ${t.gear.length ? `<div class="sect">Equipment</div>${gearHtml}` : ""}
           <div class="sect">Log Something</div>${form}
@@ -1034,30 +1019,11 @@ class FishRoomCard extends BaseRoomCard {
       <div class="head"><div><div class="title">🐟 ${esc(this._lbl("title", "Fish Room"))}</div><div class="big">${dueN ? `${dueN} tank${dueN > 1 ? "s" : ""} due for a water change` : "All water changes current"}</div><div class="muted">${esc(this._lbl("subtitle", `${live.length} tanks${planned.length ? ` + ${planned.length} planned` : ""}. Tap one to log or see its setup.`))}</div></div>
       <div class="hbtns"><button class="primary alt" id="buyopen">${esc(this._lbl("purchase", "🧾 Log a Purchase"))}</button><button class="primary alt" id="saleopen">${esc(this._lbl("sale", "💵 Log a Sale"))}</button></div></div>
       ${this._askHtml("Log or ask anything…")}
-      ${this._sections([["money", moneyHtml], ["forsale", this._forSaleHtml(tanks)], ["groups", body], ["planned", plannedHtml], ["general", generalSales.length ? `<div class="sect2"><span>Sales Not Tied to a Tank</span></div>${this._fishLogList(generalSales, tanksById, true)}` : ""]])}
+      ${this._sections([["money", moneyHtml], ["groups", body], ["planned", plannedHtml], ["general", generalSales.length ? `<div class="sect2"><span>Sales Not Tied to a Tank</span></div>${this._fishLogList(generalSales, tanksById, true)}` : ""]])}
       ${this._undoHtml()}
     </ha-card>${modal}`;
     this._restore(snap);
     this._bind(t);
-  }
-  _forSaleHtml(tanks) {
-    const fs = tanks.filter((t) => t.forSale && !t.planned);
-    if (!fs.length) return `<div class="muted small" style="margin:8px 0">For-sale list: set a price on a tank (✏️ Edit tank → For Sale) to list it here with a copy-ready post.</div>`;
-    return `<div class="sect2"><span>${esc(this._lbl("forsale", "🏷️ For Sale"))}</span><button class="primary small" id="copypost">📋 Copy Post</button></div>
-      ${fs.map((t) => `<div class="kv"><span>${esc(t.name)}</span><span>${t.forSale.avail == null ? `<span class="muted">Not counted yet</span>` : `<b>${t.forSale.avail}</b> available`} · ${fmt$(t.salePrice)} ea${t.saleBulk ? ` · ${esc(t.saleBulk)}` : ""}</span></div>`).join("")}
-      ${this._state.postText ? `<textarea rows="6" readonly>${esc(this._state.postText)}</textarea>` : ""}`;
-  }
-  _postText() {
-    const { tanks } = this._model();
-    const rows = tanks.filter((t) => t.forSale && !t.planned && t.forSale.avail).map((t) => `• ${t.forSale.item === t.name ? t.name : `${t.forSale.item} (${t.name})`}: ${t.forSale.avail} available, ${fmt$(t.salePrice)} each${t.saleBulk ? `, ${t.saleBulk}` : ""}`);
-    if (!rows.length) return "";
-    return `Available now:\n${rows.join("\n")}\n\nLocal pickup. Message me to reserve.`;
-  }
-  async _copyPost() {
-    const text = this._postText();
-    if (!text) { this._toast("Nothing counted as available yet: log a Count on the tanks you sell from"); return; }
-    try { await navigator.clipboard.writeText(text); this._toast("✅ Post copied. Paste it into Facebook."); }
-    catch (e) { this._state.postText = text; this._toast("⚠️ Couldn't copy automatically: the text is shown below to copy by hand"); this._render(); }
   }
   _bind(t) {
     const r = this.shadowRoot, s = this._state;
@@ -1075,7 +1041,6 @@ class FishRoomCard extends BaseRoomCard {
     r.querySelectorAll("[data-wc]").forEach((el) => el.addEventListener("click", () => this._logVia("fish_log", { ...base, type: "wc", pct: +el.dataset.wc }, key, F_LOG)));
     r.querySelectorAll("[data-ft]").forEach((el) => el.addEventListener("click", () => this._logVia("fish_log", { ...base, type: el.dataset.ft }, key, F_LOG)));
     r.querySelectorAll("[data-gear]").forEach((el) => el.addEventListener("click", () => this._logVia("fish_log", { ...base, type: "filter", what: el.dataset.gear }, key, F_LOG)));
-    r.getElementById("copypost")?.addEventListener("click", () => this._copyPost());
     r.querySelectorAll("[data-molt]").forEach((el) => el.addEventListener("click", () => this._logVia("fish_log", { ...base, type: "molt", what: el.dataset.molt }, key, F_LOG)));
     r.getElementById("logbtn")?.addEventListener("click", async () => {
       const v = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
@@ -1356,13 +1321,6 @@ class IsopodRoomCard extends HTMLElement {
       return { date: isNaN(dt) ? "" : dt.toISOString().slice(0, 10), species: m[2], event: m[3], qty: +m[4] || 0, price: +m[5] || 0, note: m[6] || "" };
     }).filter(Boolean);
   }
-  _avail(d) {
-    const size = +d.starterSize || 0;
-    if (!d.starterPrice || !size) return null;
-    const c = parseInt(String(d.count || "").replace(/[^\d]/g, ""), 10);
-    if (isNaN(c)) return { unknown: true, size, price: +d.starterPrice };
-    return { n: Math.max(Math.floor((c - (+d.keepMin || 0)) / size), 0), size, price: +d.starterPrice };
-  }
   _money(n) { return `$${(+n || 0).toFixed(2).replace(/\.00$/, "")}`; }
   _weeksHtml(b) {
     const name = b.summary;
@@ -1372,35 +1330,6 @@ class IsopodRoomCard extends HTMLElement {
     const tended = weeks.filter((w) => w.done.includes(name)).length, counted = weeks.filter((w) => w.done.includes(name) || w.missed.includes(name)).length;
     return `<div class="sect">Weekly Tending</div><div class="wk">${cells.join("")}</div>
       <div class="muted">${counted ? `Tended ${tended} of the last ${counted} week${counted === 1 ? "" : "s"}.` : "History fills in each Monday when the checklist resets."}</div>`;
-  }
-  _saleFormHtml(d) {
-    const a = this._avail(d);
-    return `<div class="sect">For Sale</div>
-      <div class="row"><input id="s_price" inputmode="decimal" placeholder="Starter $" value="${esc(d.starterPrice ?? "")}"><input id="s_size" inputmode="numeric" placeholder="Starter size" value="${esc(d.starterSize ?? "")}"><input id="s_keep" inputmode="numeric" placeholder="Always keep" value="${esc(d.keepMin ?? "")}"></div>
-      <div class="muted">${!a ? "Set a starter price and size to list this bin in the for-sale post." : a.unknown ? "Log a Count Update so it knows how many starters are available." : `${a.n} starter${a.n === 1 ? "" : "s"} of ${a.size} available at ${this._money(a.price)}`}</div>
-      <button class="primary wide" id="salesave">Save Sale Info</button>`;
-  }
-  async _saveSale() {
-    const r = this.shadowRoot, b = this._bins.find((x) => x.summary === this._open);
-    if (!b) return;
-    const v = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim().replace("$", "") : "");
-    const p = v("s_price"), s = v("s_size"), k = v("s_keep");
-    if ([p, s, k].some((x) => x && !/^\d+(\.\d+)?$/.test(x))) { this._toast("Use numbers only"); return; }
-    const d = { ...this._binData(b) };
-    const set = (key, val) => { if (val === "") delete d[key]; else d[key] = +val; };
-    set("starterPrice", p); set("starterSize", s); set("keepMin", k);
-    await this._call("todo", "update_item", { entity_id: BINS, item: b.uid, description: JSON.stringify(d) }, `✅ Saved sale info for ${b.summary}`, "Didn't save");
-  }
-  _postText() {
-    const rows = this._bins.map((b) => ({ name: b.summary, a: this._avail(this._binData(b)) })).filter((x) => x.a && x.a.n > 0).sort((x, y) => x.name.localeCompare(y.name));
-    if (!rows.length) return "";
-    return `Isopods available:\n${rows.map((x) => `• ${x.name}: ${x.a.n} starter${x.a.n === 1 ? "" : "s"} of ${x.a.size} for ${this._money(x.a.price)}`).join("\n")}\n\nLocal pickup. Message me to reserve.`;
-  }
-  async _copyPost() {
-    const text = this._postText();
-    if (!text) { this._toast("No starters available yet: set a starter price and size on a bin and keep its count current"); return; }
-    try { await navigator.clipboard.writeText(text); this._toast("✅ Post copied. Paste it into Facebook."); }
-    catch (e) { this._postText_ = text; this._toast("⚠️ Couldn't copy automatically: it's shown in Sales to copy by hand"); this._render(); }
   }
   _salesHtml() {
     const ev = this._events().filter((e) => e.event);
@@ -1414,7 +1343,6 @@ class IsopodRoomCard extends HTMLElement {
     const buyers = {};
     sold.forEach((e) => { const k = (e.note || "").split(" (")[0].trim(); if (!k) return; const x = (buyers[k] = buyers[k] || { n: 0, rev: 0, last: "" }); x.n++; x.rev += e.price; if (e.date > x.last) x.last = e.date; });
     const pd = (s) => (s ? new Date(`${s}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "");
-    const avail = this._bins.map((b) => ({ name: b.summary, a: this._avail(this._binData(b)) })).filter((x) => x.a).sort((p, q) => p.name.localeCompare(q.name));
     const net = sum(sold) - sum(bought);
     const recent = sold.concat(traded).sort((p, q) => (p.date < q.date ? 1 : -1)).slice(0, 15);
     return `<div class="overlay" id="ov"><div class="modal">
@@ -1424,9 +1352,6 @@ class IsopodRoomCard extends HTMLElement {
       <div class="kv"><span>All time spent</span><span>${this._money(sum(bought))}</span></div>
       <div class="kv"><span>Net</span><span>${net >= 0 ? "+" : "−"}${this._money(Math.abs(net))}</span></div>
       <div class="kv"><span>Trades</span><span>${traded.length}</span></div>
-      <div class="sect">Available Now</div>
-      ${avail.length ? avail.map((x) => `<div class="kv"><span>${esc(x.name)}</span><span>${x.a.unknown ? "Count unknown" : `${x.a.n} × ${x.a.size}`} · ${this._money(x.a.price)}</span></div>`).join("") + `<button class="primary wide" id="copypost">📋 Copy Post</button>` : `<div class="muted">Open a bin and fill in For Sale (starter price and size) to list it here.</div>`}
-      ${this._postText_ ? `<textarea class="post" rows="6" readonly>${esc(this._postText_)}</textarea>` : ""}
       <div class="sect">By Species</div>
       ${Object.keys(by).length ? Object.entries(by).sort((p, q) => q[1].rev - p[1].rev).map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span>${v.n ? `${this._money(v.rev)} · ${v.n} sale${v.n === 1 ? "" : "s"}${v.qty ? ` · ${v.qty} sold` : ""}` : "No sales yet"}${v.spent ? `<br><span class="muted">${this._money(v.spent)} spent</span>` : ""}</span></div>`).join("") : `<div class="muted">No sales logged yet. Log a Sold on a bin (or tell the box above).</div>`}
       <div class="sect">Buyers</div>
@@ -1513,7 +1438,7 @@ class IsopodRoomCard extends HTMLElement {
     if (!this.shadowRoot) return;
     // keep anything typed (and scroll position) across live updates
     const keep = {};
-    ["qty", "price", "note", "newname", "newcount", "asktext", "s_price", "s_size", "s_keep"].forEach((id) => { const el = this.shadowRoot.getElementById(id); if (el) keep[id] = el.value; });
+    ["qty", "price", "note", "newname", "newcount", "asktext"].forEach((id) => { const el = this.shadowRoot.getElementById(id); if (el) keep[id] = el.value; });
     const ovOld = this.shadowRoot.getElementById("ov");
     const scroll = ovOld ? ovOld.scrollTop : 0;
     const bins = [...this._bins].sort((a, b) => a.summary.localeCompare(b.summary));
@@ -1599,7 +1524,6 @@ class IsopodRoomCard extends HTMLElement {
 
         <div class="sect">Status</div>${status}
         ${this._weeksHtml(b)}
-        ${this._saleFormHtml(d)}
         <div class="sect">Care Card</div>${careHtml}
         <div class="sect">Log Something</div>
         <select id="ev">${EVENTS.map((e) => `<option ${e === this._ev ? "selected" : ""}>${e}</option>`).join("")}</select>
@@ -1624,9 +1548,9 @@ class IsopodRoomCard extends HTMLElement {
     r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { this._open = el.dataset.open; this._confirmRm = null; this._render(); }));
     r.getElementById("addbtn").addEventListener("click", () => { this._adding = true; this._render(); setTimeout(() => r.getElementById("newname")?.focus(), 50); });
     const close = r.getElementById("close");
-    if (close) close.addEventListener("click", () => { this._open = null; this._adding = false; this._salesOpen = false; this._postText_ = null; this._render(); });
+    if (close) close.addEventListener("click", () => { this._open = null; this._adding = false; this._salesOpen = false; this._render(); });
     const ov = r.getElementById("ov");
-    if (ov) ov.addEventListener("click", (e) => { if (e.target === ov) { this._open = null; this._adding = false; this._salesOpen = false; this._postText_ = null; this._render(); } });
+    if (ov) ov.addEventListener("click", (e) => { if (e.target === ov) { this._open = null; this._adding = false; this._salesOpen = false; this._render(); } });
     r.querySelectorAll("[data-q]").forEach((el) => el.addEventListener("click", () => this._quick(this._open, el.dataset.q, el.textContent.trim().replace(/^\S+\s/, ""))));
     r.getElementById("logbtn")?.addEventListener("click", () => this._logForm());
     r.getElementById("askbtn")?.addEventListener("click", () => this._ask());
@@ -1636,8 +1560,6 @@ class IsopodRoomCard extends HTMLElement {
     r.getElementById("ev")?.addEventListener("change", (e) => { this._ev = e.target.value; this._render(); });
     r.getElementById("addgo")?.addEventListener("click", () => this._add());
     r.getElementById("salesbtn")?.addEventListener("click", () => { this._salesOpen = true; this._open = null; this._adding = false; this._render(); });
-    r.getElementById("salesave")?.addEventListener("click", () => this._saveSale());
-    r.getElementById("copypost")?.addEventListener("click", () => this._copyPost());
     r.getElementById("rr")?.addEventListener("click", () => this._research(this._open));
     r.getElementById("rm")?.addEventListener("click", () => {
       if (this._confirmRm === this._open) { this._confirmRm = null; this._remove(this._open); }
@@ -1731,7 +1653,6 @@ select:focus, input:focus, .ask textarea:focus { outline: none; border-color: va
 .wkc small { font-size: .7em; color: var(--w-soft); }
 .wkc.y { border-color: var(--w-leaf); color: var(--w-leaf); }
 .wkc.n { border-color: var(--w-terra); color: #d9825b; }
-textarea.post { width: 100%; box-sizing: border-box; margin-top: 8px; padding: 10px; border-radius: 10px; background: #1f291c; color: var(--w-parch); border: 1px solid #4b5f40; font: inherit; }
 `;
 
 if (!customElements.get("isopod-room-card")) customElements.define("isopod-room-card", IsopodRoomCard);

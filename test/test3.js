@@ -35,6 +35,9 @@ const F = w.document.createElement("fish-room-card"); F.setConfig({}); w.documen
 let toasts=[]; w.document.body.addEventListener("hass-notification",(e)=>toasts.push(e.detail.message));
 const tick=(n=30)=>new Promise(x=>setTimeout(x,n));
 setTimeout(async ()=>{
+ try {
+  const assert = require("assert");
+  const path = require("path");
   let r = R.shadowRoot;
   console.log("R head:", txt(r.querySelector(".sect2")));
   r.querySelector("[data-open='u1']").click(); await tick();
@@ -58,18 +61,90 @@ setTimeout(async ()=>{
   r.getElementById("close").click(); 
   let f = F.shadowRoot;
   console.log("F money:", txt(f.querySelector(".money")));
-  console.log("F forsale:", /For Sale.{0,200}/.exec(txt(f.querySelector("ha-card")))?.[0]);
   console.log("tiles:", [...f.querySelectorAll(".tile")].map(txt).join(" || "));
-  f.getElementById("copypost").click(); await tick();
+  const fCardTxt = txt(f.querySelector("ha-card"));
+  assert.ok(!/\bcopy post\b/i.test(fCardTxt), "Fish card should not render Copy Post");
+  assert.ok(!/\bfor sale\b/i.test(fCardTxt), "Fish card should not render For Sale");
+  assert.strictEqual(f.getElementById("copypost"), null, "Fish card should not render #copypost");
   f.querySelector("[data-open='t1']").click(); await tick();
   console.log("MB modal:", /Livestock.{0,400}/.exec(txt(f.querySelector(".modal")))?.[0]);
   f.querySelector("[data-gear='FX6']").click(); await tick();
   f.getElementById("editbtn").click(); await tick();
-  f.getElementById("ed_livestockTxt").value="Exodon juveniles: 22\nFeeder guppies: ?\nBN pleco x 1"; f.getElementById("ed_gearTxt").value="FX6 | canister | 60\nHeater | heater |\nCO2 | co2"; f.getElementById("ed_salePrice").value="3";
+  f.getElementById("ed_livestockTxt").value="Exodon juveniles: 22\nFeeder guppies: ?\nBN pleco x 1"; f.getElementById("ed_gearTxt").value="FX6 | canister | 60\nHeater | heater |\nCO2 | co2";
   f.getElementById("edsave").click(); await tick();
+  f.getElementById("close")?.click();
+  // Tank with existing salePrice/saleBulk/keepMin: no For Sale UI and saving preserves existing keys
+  f.querySelector("[data-open='t2']").click(); await tick();
+  const t2ModalTxt = txt(f.querySelector(".modal"));
+  assert.ok(!/\bfor sale\b/i.test(t2ModalTxt), "Fish tank modal should not render For Sale");
+  assert.ok(!/\bcopy post\b/i.test(t2ModalTxt), "Fish tank modal should not render Copy Post");
+  assert.strictEqual(f.getElementById("copypost"), null);
+  f.getElementById("editbtn").click(); await tick();
+  const t2EditTxt = txt(f.querySelector(".modal"));
+  assert.ok(!/\bfor sale\b/i.test(t2EditTxt), "Fish tank editor should not render For Sale");
+  assert.strictEqual(f.getElementById("ed_salePrice"), null);
+  assert.strictEqual(f.getElementById("ed_saleBulk"), null);
+  assert.strictEqual(f.getElementById("ed_saleItem"), null);
+  assert.strictEqual(f.getElementById("ed_keepMin"), null);
+  f.getElementById("ed_notes").value = "Healthy colony";
+  const callsBeforeT2 = calls.length;
+  f.getElementById("edsave").click(); await tick();
+  const t2CallStr = calls.slice(callsBeforeT2).find((c) => c.startsWith("fish_tank_update "));
+  assert.ok(t2CallStr, "Saving tank editor should call fish_tank_update");
+  const t2Payload = JSON.parse(t2CallStr.slice("fish_tank_update ".length));
+  assert.strictEqual(t2Payload.tank, "red-rili");
+  assert.strictEqual(t2Payload.changes.notes, "Healthy colony");
+  assert.ok(!("salePrice" in t2Payload.changes), "Saving tank must not overwrite or clear salePrice");
+  assert.ok(!("saleBulk" in t2Payload.changes), "Saving tank must not overwrite or clear saleBulk");
+  assert.ok(!("saleItem" in t2Payload.changes), "Saving tank must not overwrite or clear saleItem");
+  assert.ok(!("keepMin" in t2Payload.changes), "Saving tank must not overwrite or clear keepMin");
+  const t2Saved = { ...JSON.parse(data["todo.fish_tanks"].find((x) => x.uid === "t2").description) };
+  for (const [k, val] of Object.entries(t2Payload.changes)) { if (val === "") delete t2Saved[k]; else t2Saved[k] = val; }
+  assert.strictEqual(t2Saved.salePrice, 2, "Existing salePrice must remain in saved JSON");
+  assert.strictEqual(t2Saved.saleBulk, "10 for $15", "Existing saleBulk must remain in saved JSON");
+  assert.strictEqual(t2Saved.keepMin, 20, "Existing keepMin must remain in saved JSON");
   f.getElementById("close")?.click(); f.getElementById("salesopen").click(); await tick();
-  console.log("Sales:", txt(f.querySelector(".modal")).slice(0,700));
+  const salesTxt = txt(f.querySelector(".modal"));
+  console.log("Sales:", salesTxt.slice(0,700));
+  assert.ok(!/\bcopy post\b/i.test(salesTxt), "Fish Money modal should not render Copy Post");
+  assert.ok(!/\bfor sale\b/i.test(salesTxt), "Fish Money modal should not render For Sale");
+  assert.strictEqual(f.getElementById("copypost"), null);
+  assert.ok(salesTxt.includes("All time in") && salesTxt.includes("Every Sale"), "Fish Money modal should keep sales totals and list");
   f.querySelector("[data-editlog='e2']").click(); await tick();
   f.getElementById("le_tankId").value="red-rili"; f.getElementById("le_price").value="$160"; f.getElementById("lesave").click(); await tick();
+
+  // Isopod Grove card: no Copy Post / For Sale UI while keeping sales & logging
+  w.eval(fs.readFileSync(path.join(__dirname, "../cards/isopod-room-card.js"), "utf8"));
+  data["todo.isopods"] = [
+    { uid: "i1", summary: "Rubber Ducky", status: "needs_action", description: J({ count: "40", starterPrice: 25, starterSize: 10, keepMin: 15, care: { name: "Cubaris sp.", difficulty: "Moderate" } }) }
+  ];
+  data["todo.isopod_log"] = [
+    { uid: "il1", summary: "Dec 1 · Rubber Ducky · Sold ~10 · $25 · Sam", description: J({ type: "event", date: "2026-12-01", species: "Rubber Ducky", event: "Sold", qty: 10, price: 25, note: "Sam" }) }
+  ];
+  const I = w.document.createElement("isopod-room-card"); I.setConfig({}); w.document.body.appendChild(I); I.hass = hass;
+  await tick();
+  const iso = I.shadowRoot;
+  const isoCardTxt = txt(iso.querySelector("ha-card"));
+  assert.ok(!/\bcopy post\b/i.test(isoCardTxt), "Isopod card should not render Copy Post");
+  assert.ok(!/\bfor sale\b/i.test(isoCardTxt), "Isopod card should not render For Sale");
+  assert.strictEqual(iso.getElementById("copypost"), null, "Isopod card should not render #copypost");
+  iso.querySelector("[data-open='Rubber Ducky']").click(); await tick();
+  const isoBinTxt = txt(iso.querySelector(".modal"));
+  assert.ok(!/\bcopy post\b/i.test(isoBinTxt), "Isopod bin modal should not render Copy Post");
+  assert.ok(!/\bfor sale\b/i.test(isoBinTxt), "Isopod bin modal should not render For Sale");
+  assert.strictEqual(iso.getElementById("copypost"), null);
+  assert.strictEqual(iso.getElementById("s_price"), null);
+  assert.strictEqual(iso.getElementById("salesave"), null);
+  assert.ok([...iso.querySelectorAll("#ev option")].some((o) => o.textContent === "Sold"), "Isopod bin modal should keep Sold log option");
+  iso.getElementById("close").click(); await tick();
+  iso.getElementById("salesbtn").click(); await tick();
+  const isoSalesTxt = txt(iso.querySelector(".modal"));
+  assert.ok(!/\bcopy post\b/i.test(isoSalesTxt), "Isopod Sales modal should not render Copy Post");
+  assert.ok(!/\bfor sale\b/i.test(isoSalesTxt), "Isopod Sales modal should not render For Sale");
+  assert.strictEqual(iso.getElementById("copypost"), null);
+  assert.strictEqual(iso.querySelector("textarea.post"), null);
+  assert.ok(isoSalesTxt.includes("Sales & Trades") && isoSalesTxt.includes("All time in") && isoSalesTxt.includes("$25"), "Isopod Sales modal should keep totals and lists");
+
   console.log("CALLS:\n"+calls.join("\n")); console.log("TOASTS:", toasts.join(" | "));
+ } catch (e) { console.error(e); process.exit(1); }
 },50);
