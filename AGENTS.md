@@ -1,6 +1,6 @@
 # Instructions for coding agents (Antigravity, Gemini, Claude)
 
-This repo holds three custom Lovelace cards for a Home Assistant setup. Home Assistant loads
+This repo holds four custom Lovelace cards for a Home Assistant setup. Home Assistant loads
 `dist/ha-animal-room-cards.js` from the jsDelivr CDN (`@main`). When a change is merged to main,
 the CI workflow refreshes the CDN copy, so it's live within a few minutes plus a hard refresh.
 
@@ -10,7 +10,9 @@ the CI workflow refreshes the CDN copy, so it's live within a few minutes plus a
   - `custom:fish-room-card` (Fish Room page, "deep water" theme `F_THEME`)
 - `cards/isopod-room-card.js` defines `custom:isopod-room-card` (the Isopod Grove page).
   It keeps its earthy/witchy look (moss, parchment, gold). Don't restyle it to match the others.
-- `dist/ha-animal-room-cards.js` is GENERATED from both card files by `npm run build`. Home Assistant loads only this file. Never edit it by hand.
+- `cards/morning-brief-card.js` defines `custom:morning-brief-card` (Morning Brief page).
+  Uses Home Assistant's default theme variables (clean/calm, not the animal-page themes). See `docs/brief-schema.md`.
+- `dist/ha-animal-room-cards.js` is GENERATED from all card files by `npm run build`. Home Assistant loads only this file. Never edit it by hand.
 - `test/` holds jsdom tests that render the cards with fake data and click through them.
 
 ## Rules (must follow)
@@ -43,13 +45,16 @@ Data lives in Home Assistant `local_todo` lists. Each item's `summary` is the di
 | `todo.fish_log` | Dated events: wc, filter, sale, expense, added, loss, count, molt, berried... with tankId, what, count, pct, price |
 | `todo.fish_notes` | Background note plus the `Page Settings` item for the Fish Room page |
 | `todo.isopods` / `todo.isopod_log` | Isopod bins (care card JSON, count, starter price/size) and the colony log |
+| `todo.morning_brief` | Morning Brief document in the `"Brief"` item (`v`, `written`, `updated`, `shape`, `categories`, `sections`) |
+| `todo.brief_replies` | Open reply items (`status: "needs_action"`) queued by `script.brief_reply` (`kind`, `ref`, `value`, `ts`) |
 
 `sortKey` = Phoenix local midnight of `date` in ms (UTC-7, no DST) plus the time-of-day part.
 
 ## Scripts the cards call (names are fixed)
 `script.reptile_log`, `script.reptile_update`, `script.reptile_assistant`, `script.fish_log`,
 `script.fish_tank_update`, `script.fish_assistant`, `script.page_settings_update`,
-`script.isopod_log`, `script.isopod_add`, `script.isopod_research`, `script.isopod_assistant`.
+`script.isopod_log`, `script.isopod_add`, `script.isopod_research`, `script.isopod_assistant`,
+`script.brief_reply`.
 They're called through `call_service` with `return_response: true` and return `{ok, summary}` or `{ok:false, error}`.
 
 ## Page settings layer
@@ -59,4 +64,4 @@ and reptile freezer thresholds. Cards read them with `_st()`. Don't bypass this 
 inject raw HTML/CSS.
 
 ## Testing
-`npm install` once, then `npm test`. Tests live in `test/test2.js`...`test6.js`; `test/run.js` fails on any JS error.
+`npm install` once, then `npm test`. Tests live in `test/test2.js`...`test7.js`; `test/run.js` fails on any JS error.
