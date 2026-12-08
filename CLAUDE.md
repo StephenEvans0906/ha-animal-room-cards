@@ -16,8 +16,12 @@ You are the supervisor for this repo. Stephen talks to you, usually from the Cla
    AGENTS.md rules (toasts, Title Case, units, esc(), settings layer, isopod theme untouched).
    If it fails, send agy the error with `agy -c -p "..."` (continues the same conversation). Two failed
    rounds → fix it yourself.
-4. Commit and push to `main` only when tests pass. CI rebuilds the CDN copy; it's live in a few minutes
-   after a hard refresh. Tell Stephen in one or two lines what changed and whether a helper wrote it.
+4. Commit and push to `main` only when tests pass. Then make it live: once CI is green, point the
+   Home Assistant dashboard resource `dca2ac4071ec4804b006d05bff83d639` (ha-mcp
+   `ha_config_set_dashboard_resource`, type module) at the commit-pinned URL
+   `https://cdn.jsdelivr.net/gh/StephenEvans0906/ha-animal-room-cards@<full commit sha>/dist/ha-animal-room-cards.js`,
+   and check that URL serves the same sha256 as your `dist/` file. Never use `@main` there: phones cache
+   it for days. Tell Stephen in one or two lines what changed and whether a helper wrote it.
 5. Ping his phone whenever a job finishes (done, failed, or stopped to wait for him), because he often
    isn't watching: call `notify.mobile_app_stephen_s_phone` (ha-mcp `ha_call_service`) with
    `title` like "🛠️ Workshop: done" / "🛠️ Workshop: needs you" and a one-line `message` (under ~90
