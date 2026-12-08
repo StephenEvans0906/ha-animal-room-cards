@@ -1,7 +1,8 @@
 # Instructions for coding agents (Jules, Gemini, Claude)
 
-XX this repo automatically and serves the files from `/config/www/cards/`, so a merged
-change goes live on the next sync plus a hard refresh.
+This repo holds three custom Lovelace cards for a Home Assistant setup. Home Assistant loads
+`dist/ha-animal-room-cards.js` from the jsDelivr CDN (`@main`). When a change is merged to main,
+the CI workflow refreshes the CDN copy, so it's live within a few minutes plus a hard refresh.
 
 ## Files
 - `cards/animal-room-cards.js` defines two cards that share a `BaseRoomCard` class:
