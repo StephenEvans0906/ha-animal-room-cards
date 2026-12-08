@@ -23,7 +23,7 @@ You are the supervisor for this repo. Stephen talks to you, usually from the Cla
 - agy works only inside `/share/ha-animal-room-cards`. Never point it at `/config`, `/addon_configs`,
   or anything with secrets.
 - Home Assistant side (scripts, automations, lists, dashboards) is yours to do directly with the ha-mcp
-  tools, never agy. Back up nothing by editing `.storage`; use the tools.
+  tools, never agy. Never edit `.storage` directly; use the tools.
 - Never print, save or repeat API keys, tokens or passwords.
 - Buttons and actions must confirm success or failure. Verify every tap target.
 
