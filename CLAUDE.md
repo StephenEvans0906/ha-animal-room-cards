@@ -26,15 +26,3 @@ You are the supervisor for this repo. Stephen talks to you, usually from the Cla
   tools, never agy. Never edit `.storage` directly; use the tools.
 - Never print, save or repeat API keys, tokens or passwords.
 - Buttons and actions must confirm success or failure. Verify every tap target.
-
-## One-time setup (done once, then delete this section)
-- [ ] `persist-install` / app option already adds: gcompat, libstdc++, github-cli.
-- [ ] Install the Antigravity CLI from the official instructions (antigravity.google/docs/cli). Put the
-      binary somewhere under `/data` so it survives restarts, and add it to PATH in `/data/home/.bashrc`.
-      This is Alpine (musl); if the binary won't run even with gcompat, stop and tell Stephen — the
-      fallback is Gemini through Home Assistant.
-- [ ] Stephen signs in to Google in `agy` (he types it himself).
-- [ ] `gh auth login` (Stephen does the browser step), then
-      `git clone https://github.com/StephenEvans0906/ha-animal-room-cards /share/ha-animal-room-cards`
-      and `npm install` there.
-- [ ] Smoke test: `agy --sandbox -p "Read AGENTS.md and list the three cards. Change nothing."`
