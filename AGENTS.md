@@ -1,6 +1,6 @@
 # Instructions for coding agents (Jules, Gemini, Claude)
 
-This repo holds three custom Lovelace cards for Stephen's Home Assistant. Home Assistant
+This repo holds three custom Lovelace cards for a Home Assistant setup. Home Assistant
 pulls this repo automatically and serves the files from `/config/www/cards/`, so a merged
 change goes live on the next sync plus a hard refresh.
 
@@ -8,12 +8,13 @@ change goes live on the next sync plus a hard refresh.
 - `cards/animal-room-cards.js` defines two cards that share a `BaseRoomCard` class:
   - `custom:reptile-room-card` (Reptiles page, warm "terrarium" theme `R_THEME`)
   - `custom:fish-room-card` (Fish Room page, "deep water" theme `F_THEME`)
-- `cards/isopod-room-card.js` defines `custom:isopod-room-card` (Jennie's Isopod Grove).
+- `cards/isopod-room-card.js` defines `custom:isopod-room-card` (the Isopod Grove page).
   It keeps its earthy/witchy look (moss, parchment, gold). Don't restyle it to match the others.
+- `dist/ha-animal-room-cards.js` is GENERATED from both card files by `npm run build`. Home Assistant loads only this file. Never edit it by hand.
 - `test/` holds jsdom tests that render the cards with fake data and click through them.
 
 ## Rules (must follow)
-1. Run `npm test` before every PR and only open the PR if it passes. Add a test step when you add a feature.
+1. Run `npm run build` and then `npm test` before every PR, and commit the rebuilt `dist/ha-animal-room-cards.js`. Only open the PR if tests pass. Add a test step when you add a feature.
 2. Never rename or remove the Home Assistant scripts, lists, or fields the cards call (below).
    The cards only read lists and call scripts; they never edit scripts or automations.
 3. Every button that changes something must show a toast confirming success or the error
@@ -25,7 +26,7 @@ change goes live on the next sync plus a hard refresh.
 8. Escape anything from data with `esc()` before putting it in HTML.
 9. Keep the page settings layer working: `_lbl`, `_show`, `_sections`, `_styleExtra` (see below).
    If you add a section or tile field, also add its key to `script.page_settings_update`'s whitelist
-   in the PR description so Stephen or Claude can add it on the Home Assistant side.
+   in the PR description so the owner can add it on the Home Assistant side.
 
 ## Data model
 Data lives in Home Assistant `local_todo` lists. Each item's `summary` is the display text and its

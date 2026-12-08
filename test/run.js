@@ -15,4 +15,6 @@ if (require("fs").existsSync(path.join(__dirname, "../cards/isopod-room-card.js"
   const c2 = spawnSync(process.execPath, ["--check", path.join(__dirname, "../cards/isopod-room-card.js")], { encoding: "utf8" });
   if (c2.status !== 0) { bad++; console.log("FAIL syntax isopod-room-card.js\n" + c2.stderr); }
 }
+const b = spawnSync(process.execPath, ["--check", path.join(__dirname, "../dist/ha-animal-room-cards.js")], { encoding: "utf8" });
+if (b.status !== 0) { bad++; console.log("FAIL syntax dist bundle\n" + b.stderr); }
 process.exit(bad ? 1 : 0);
