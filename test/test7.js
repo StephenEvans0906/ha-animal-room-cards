@@ -215,16 +215,18 @@ async function main() {
   assert.strictEqual(txt(r.querySelector(".banner .meta")), "Written 5:52 am · updated 11:46 am");
   assert.strictEqual(r.querySelector(".stale-banner"), null, "Fresh brief should not show stale banner");
 
-  // Weather chip derived from text fallback; weather NOT a tile
+  // Weather chip derived from text fallback; weather NOT a tile; NO weather sentence
   assert.strictEqual(r.querySelector('[data-tile="weather"]'), null, "Weather must not be rendered as a tile");
   assert.strictEqual(r.querySelector(".weather-icon").getAttribute("icon"), "mdi:weather-sunny");
-  assert.strictEqual(txt(r.querySelector(".weather-temps")), "High 72°F (22°C) · Low 49°F (9°C)");
-  assert.strictEqual(txt(r.querySelector(".weather-sub")), "High 72°F (22°C), low 49°F (9°C) · clear skies");
+  assert.strictEqual(txt(r.querySelector(".weather-temps")), "Clear · 72°F (22°C) / 49°F (9°C)");
+  assert.strictEqual(r.querySelector(".weather-sub"), null, "Weather sentence under chip must be removed");
 
   // Count badge: ask-1, ask-2, due-1, due-fail, stale-1, stale-2, stale-3, sugg-1, sugg-2 = 9 open (queued-1 excluded, done excluded)
   const badgeBtn = r.querySelector("[data-jump-open]");
   assert.ok(badgeBtn && badgeBtn.tagName === "BUTTON");
   assert.strictEqual(txt(badgeBtn), "9 to answer");
+  assert.strictEqual(r.querySelector("[data-jump-needs]"), null, "No needs badge when no needs section");
+  assert.strictEqual(r.querySelector(".all-answered"), null, "All answered hidden when open actions exist");
 
   // Jump button scrolls and highlights first open line (ask-1)
   let scrolledTarget = null;
@@ -235,11 +237,14 @@ async function main() {
   assert.strictEqual(scrolledTarget, firstOpenEl, "Jump badge must scroll to first open line");
   assert.ok(firstOpenEl.classList.contains("highlight"), "Jump badge must highlight target line");
 
-  // 2. Needs a Tap sub-headers order (Ask Me, Due, Stale, Suggestions); empty section hidden
+  // 2. Needs a Tap sub-headers order (Ask Me, Due, Stale, Suggestions); empty section hidden; 2-per-row grid class
   const tapTile = r.querySelector('[data-tile="needs-a-tap"]');
   assert.ok(tapTile, "Needs a Tap tile must render");
   assert.ok(tapTile.classList.contains("tile-full"), "Needs a Tap must be full width");
   assert.ok(tapTile.classList.contains("edge-urgent"), "Needs a Tap has urgent line -> edge-urgent");
+  assert.ok(tapTile.querySelector(".action-cards"), "Needs a Tap must use .action-cards grid");
+  const styleText = r.querySelector("style").textContent;
+  assert.ok(/@container\s+brief\s*\(min-width:\s*600px\)[\s\S]*\.action-cards[\s\S]*repeat\(2,\s*minmax\(0,\s*1fr\)\)/.test(styleText), "Needs a Tap .action-cards must switch to 2 columns at >= 600px");
   const subTitles = [...tapTile.querySelectorAll(".sub-title")].map(txt);
   assert.deepStrictEqual(subTitles, ["Ask Me", "Due", "Stale", "Suggestions"]);
   assert.strictEqual(r.querySelector('[data-sec-key="empty_sec"]'), null);
@@ -471,7 +476,7 @@ async function main() {
       {
         key: "leave",
         title: "Leave",
-        lines: [{ text: "Leave by 3:27 for soccer pickup on Oak Ave <b>go</b>" }],
+        lines: [{ text: "Pick up Soccer 4:00 pm – leave by 3:27 (28 min) <b>go</b>" }],
       },
       {
         key: "today",
@@ -500,25 +505,46 @@ async function main() {
   await tick(30);
   const rr = cRich.shadowRoot;
 
-  // Weather chip from stats (icon partly-cloudy)
+  // Weather chip from stats (icon partly-cloudy, condition + high/low, NO weather-sub)
   assert.strictEqual(rr.querySelector(".weather-icon").getAttribute("icon"), "mdi:weather-partly-cloudy");
-  assert.strictEqual(txt(rr.querySelector(".weather-temps")), "High 66°F (19°C) · Low 44°F (7°C)");
-  assert.strictEqual(txt(rr.querySelector(".weather-sub")), "Partly cloudy with light wind <i>note</i>");
+  assert.strictEqual(txt(rr.querySelector(".weather-temps")), "Partly Cloudy · 66°F (19°C) / 44°F (7°C)");
+  assert.strictEqual(rr.querySelector(".weather-sub"), null, "Weather sentence under chip must be removed");
 
-  // Needs a Tap HIDDEN because its only line is done
-  assert.strictEqual(rr.querySelector('[data-tile="needs-a-tap"]'), null, "Needs a Tap must hide when all lines are done");
+  // Needs a Tap HIDDEN because its only line is done; excluded Ask Me line rendered as normal tile right after Today
+  assert.strictEqual(rr.querySelector('[data-tile="needs-a-tap"]'), null, "Needs a Tap must hide when no lines qualify");
+  const askLeftover = rr.querySelector('[data-tile="ask"]');
+  assert.ok(askLeftover, "Done Ask Me line must render as normal Ask Me tile");
+  assert.strictEqual(askLeftover.querySelector(".tile-icon").getAttribute("icon"), "mdi:help-circle-outline");
+  assert.strictEqual(txt(askLeftover.querySelector(".tile-title")), "Ask Me");
 
-  // Tile order check (Inbox must be LAST; Applied is NOT a tile)
-  const tileIds = [...rr.querySelectorAll(".grid > .tile")].map((el) => el.dataset.tile);
-  assert.deepStrictEqual(tileIds, ["today", "money", "mail", "animals", "home", "school", "needs", "heads", "sec-garden", "inbox"]);
-  assert.ok(rr.querySelector('[data-tile="inbox"]').classList.contains("tile-compact"));
+  // Masonry markup: .pair with two .col stacks, both populated, style="order:<idx>" preserves canonical order; Inbox NOT a tile
+  const pairEl = rr.querySelector(".grid > .pair");
+  assert.ok(pairEl, "Regular tiles must be wrapped in .pair");
+  const cols = [...pairEl.querySelectorAll(":scope > .col")];
+  assert.strictEqual(cols.length, 2, ".pair must have 2 .col columns");
+  assert.ok(cols[0].querySelectorAll(":scope > .tile").length > 0, "Left masonry column must have tiles");
+  assert.ok(cols[1].querySelectorAll(":scope > .tile").length > 0, "Right masonry column must have tiles");
 
-  // Applied footer above note-box, not a tile
+  const pairTiles = [...pairEl.querySelectorAll(".col > .tile")];
+  const orderedPairs = pairTiles.map((el) => ({ id: el.dataset.tile, order: Number(el.style.order) }));
+  orderedPairs.sort((a, b) => a.order - b.order);
+  assert.deepStrictEqual(orderedPairs.map((x) => x.order), orderedPairs.map((_, i) => i), "Order styles must be sequential 0..N-1");
+  assert.deepStrictEqual(
+    orderedPairs.map((x) => x.id),
+    ["today", "ask", "money", "mail", "animals", "home", "school", "needs", "heads", "sec-garden"]
+  );
+  assert.strictEqual(rr.querySelector('[data-tile="inbox"]'), null, "Inbox must not be a tile");
+
+  // Inbox and Applied footers above note-box (Inbox first, then Applied)
+  const inboxFooter = rr.querySelector(".inbox-footer");
   const appliedFooter = rr.querySelector(".applied-footer");
   const noteBoxRich = rr.querySelector(".note-box");
+  assert.ok(inboxFooter, "Inbox footer must exist");
   assert.ok(appliedFooter, "Applied footer must exist");
   assert.strictEqual(rr.querySelector('[data-tile="applied"]'), null, "Applied must not be a tile");
-  assert.ok(appliedFooter.compareDocumentPosition(noteBoxRich) & w.Node.DOCUMENT_POSITION_FOLLOWING);
+  assert.ok(inboxFooter.compareDocumentPosition(appliedFooter) & w.Node.DOCUMENT_POSITION_FOLLOWING, "Inbox footer must come before Applied footer");
+  assert.ok(appliedFooter.compareDocumentPosition(noteBoxRich) & w.Node.DOCUMENT_POSITION_FOLLOWING, "Applied footer must come before note box");
+  assert.ok(txt(inboxFooter).includes("Inbox") && txt(inboxFooter).includes("2 newsletters archived <b>x</b>"));
   assert.ok(txt(appliedFooter).includes("Applied from the Page"));
 
   // Left-edge classes: Animals has urgent -> edge-urgent; Needs You has warn -> edge-warn; School has none -> edge-accent
@@ -526,10 +552,10 @@ async function main() {
   assert.ok(rr.querySelector('[data-tile="needs"]').classList.contains("edge-warn"));
   assert.ok(rr.querySelector('[data-tile="school"]').classList.contains("edge-accent"));
 
-  // Today tile: Leave chip + untimed first + parsed times
+  // Today tile: Leave chip + stripped subtext + untimed first + parsed times
   const todayTile = rr.querySelector('[data-tile="today"]');
   assert.strictEqual(txt(todayTile.querySelector(".leave-chip")), "Leave by 3:27");
-  assert.strictEqual(txt(todayTile.querySelector(".leave-sub")), "Leave by 3:27 for soccer pickup on Oak Ave <b>go</b>");
+  assert.strictEqual(txt(todayTile.querySelector(".leave-sub")), "Pick up Soccer 4:00 pm (28 min) <b>go</b>");
   const tlRows = [...todayTile.querySelectorAll(".tl-row")];
   assert.strictEqual(tlRows.length, 5);
   assert.ok(tlRows[0].classList.contains("untimed"), "First timeline row must be untimed");
@@ -554,8 +580,19 @@ async function main() {
   assert.ok(txt(purchToggle).includes("2"));
   assert.strictEqual(moneyTile.querySelector(".purchases-list"), null);
 
-  // Jump badge counts: pur-1 + mon-recat (inside collapsed Purchases) + sch-open = 3 to answer!
+  // Jump badges: BOTH "3 to answer" AND "1 needs you" show (singular grammar), no "All answered"
   assert.strictEqual(txt(rr.querySelector("[data-jump-open]")), "3 to answer");
+  assert.strictEqual(txt(rr.querySelector("[data-jump-needs]")), "1 needs you");
+  assert.strictEqual(rr.querySelector(".all-answered"), null);
+
+  // Clicking "1 needs you" scrolls to + highlights Needs You tile
+  let needsScrolled = null;
+  const needsTileEl = rr.querySelector('[data-tile="needs"]');
+  needsTileEl.scrollIntoView = function () { needsScrolled = this; };
+  rr.querySelector("[data-jump-needs]").click();
+  await tick();
+  assert.strictEqual(needsScrolled, needsTileEl, "Needs badge must scroll to Needs You tile");
+  assert.ok(needsTileEl.classList.contains("highlight"), "Needs badge must highlight Needs You tile");
 
   // Clicking jump expands collapsed Yesterday's Purchases and highlights pur-1!
   rr.querySelector("[data-jump-open]").click();
@@ -616,11 +653,19 @@ async function main() {
   const animalStats = [...animalsTile.querySelectorAll(".stat")].map((s) => `${txt(s.querySelector(".stat-lbl"))}:${txt(s.querySelector(".stat-val"))}`);
   assert.deepStrictEqual(animalStats, ["No Handling:3", "Next OK:4:15 pm", "Off Target:2"]);
 
-  // Home tile: compact rows in order + derived truck stats with km
+  // Home tile: compact rows in order + derived truck stats with km (split into stat-main + stat-sub) + truck text stripped
   const homeTile = rr.querySelector('[data-tile="home"]');
   assert.deepStrictEqual([...homeTile.querySelectorAll(".home-label")].map(txt), ["Overnight", "Kitty", "Truck", "Peak", "HA"]);
   const homeStats = [...homeTile.querySelectorAll(".stat")].map((s) => `${txt(s.querySelector(".stat-lbl"))}:${txt(s.querySelector(".stat-val"))}`);
   assert.deepStrictEqual(homeStats, ["Battery:82%", "Range:245 mi (394 km)"]);
+  const homeStatEls = [...homeTile.querySelectorAll(".stat")];
+  assert.strictEqual(txt(homeStatEls[0].querySelector(".stat-main")), "82%");
+  assert.strictEqual(homeStatEls[0].querySelector(".stat-sub"), null);
+  assert.strictEqual(txt(homeStatEls[1].querySelector(".stat-main")), "245 mi");
+  assert.strictEqual(txt(homeStatEls[1].querySelector(".stat-sub")), "(394 km)");
+  assert.strictEqual(homeTile.querySelector(".stats-row").style.getPropertyValue("--stat-cols"), "2");
+  const truckRow = [...homeTile.querySelectorAll(".home-row")].find((row) => txt(row.querySelector(".home-label")) === "Truck");
+  assert.strictEqual(txt(truckRow.querySelector(".ltext")), "plugged in", "Truck stats must be stripped from truck row text");
 
   // School tile: 7 lines with open button at index 6 -> NEVER hidden when collapsed!
   const schoolTile = rr.querySelector('[data-tile="school"]');
@@ -638,11 +683,12 @@ async function main() {
   await tick();
   assert.strictEqual(rr.querySelector('[data-tile="school"]').querySelectorAll(".line").length, 7, "Show All state must persist across re-renders");
 
-  // Answer last open item (sch-open) -> "All answered" chip appears, jump button gone
+  // Answer last open item (sch-open) -> jump-open gone, "1 needs you" STILL shown, NO "All answered"
   rr.querySelector('[data-line-id="sch-open"] [data-kind="sugg_yes"]').click();
   await tick();
   assert.strictEqual(rr.querySelector("[data-jump-open]"), null);
-  assert.strictEqual(txt(rr.querySelector(".all-answered")), "All answered");
+  assert.strictEqual(txt(rr.querySelector("[data-jump-needs]")), "1 needs you");
+  assert.strictEqual(rr.querySelector(".all-answered"), null, "All answered must NOT show while needs > 0");
 
   // Escaping check across ALL tiles in richBrief: zero <b> or <i> elements anywhere
   assert.strictEqual(rr.querySelector("b"), null, "No unescaped <b> allowed anywhere");
@@ -666,10 +712,12 @@ async function main() {
   await tick(30);
   const rl = cLeave.shadowRoot;
   assert.strictEqual(rl.querySelector(".weather-icon").getAttribute("icon"), "mdi:weather-lightning");
-  assert.strictEqual(txt(rl.querySelector(".weather-temps")), "High 60°F (16°C)");
+  assert.strictEqual(txt(rl.querySelector(".weather-temps")), "Storms · High 60°F (16°C)");
+  assert.strictEqual(rl.querySelector(".weather-sub"), null);
   const leaveTile = rl.querySelector('[data-tile="today"]');
   assert.ok(leaveTile, "Today tile must render when only leave section exists");
   assert.strictEqual(txt(leaveTile.querySelector(".leave-chip")), "Head out early for rain");
+  assert.strictEqual(leaveTile.querySelector(".leave-sub"), null);
 
   // === PART 4: Explicit stats overrides, Needs a Tap never collapses, extra escaping & weather icons ===
   const overrideBrief = {
@@ -717,20 +765,183 @@ async function main() {
   await tick(30);
   const ro = cOver.shadowRoot;
   assert.strictEqual(ro.querySelector(".weather-icon").getAttribute("icon"), "mdi:weather-rainy");
+  assert.strictEqual(txt(ro.querySelector(".weather-temps")), "Showers");
+  assert.strictEqual(ro.querySelector(".weather-sub"), null);
   // Needs a Tap has 6 lines and never collapses
   const tapOver = ro.querySelector('[data-tile="needs-a-tap"]');
   assert.strictEqual(tapOver.querySelectorAll(".action-card").length, 6, "Needs a Tap must never collapse");
   assert.strictEqual(tapOver.querySelector("[data-tile-toggle]"), null);
-  // Explicit stats override derived stats and are escaped
+  // Explicit stats override derived stats and are escaped; truck text keeps non-matching values
   assert.strictEqual(txt(ro.querySelector('[data-tile="animals"] .stat-lbl')), "<b>Custom</b>");
   assert.strictEqual(txt(ro.querySelector('[data-tile="animals"] .stat-val')), "<i>4</i>");
   assert.strictEqual(txt(ro.querySelector('[data-tile="home"] .stat-lbl')), "Charge");
   assert.strictEqual(txt(ro.querySelector('[data-tile="home"] .stat-val')), "95%");
+  assert.strictEqual(txt(ro.querySelector('[data-tile="home"] .home-row .ltext')), "Battery 50%, 100 mi");
   // String done and time are escaped
   assert.strictEqual(txt(ro.querySelector('[data-tile="today"] .tl-time')), "<i>1:00 pm</i>");
   assert.strictEqual(txt(ro.querySelector('[data-tile="today"] .chip.done')), "✓ <b>ok</b>");
   assert.strictEqual(ro.querySelector("b"), null);
   assert.strictEqual(ro.querySelector("i"), null);
+
+  // === PART 5: Computed °C weather, empty leave subtext, Needs a Tap filtering + leftover Due/Ask/Stale/Suggestion tiles, truck 68% & drop-empty, badge combinations ===
+  const mixBrief = {
+    v: 1,
+    written: writtenToday,
+    shape: "Mixed filtering and truck tests.",
+    categories: ["Household"],
+    sections: [
+      {
+        key: "weather",
+        title: "Weather",
+        lines: [{ text: "Sunny, high 66°F, low 41°F" }],
+      },
+      {
+        key: "ask",
+        title: "Ask Me",
+        lines: [
+          { id: "m-ask-open", text: "Check receipt $19", actions: [{ kind: "ask_ok", label: "Looks Right" }] },
+          { id: "m-ask-info", text: "FYI no action question" },
+        ],
+      },
+      {
+        key: "due",
+        title: "Due",
+        lines: [
+          { id: "m-due-q", text: "Queued bill $40", actions: [{ kind: "paid", label: "Mark Paid" }] },
+          { id: "m-due-done", text: "Paid bill $30", done: true, actions: [{ kind: "paid", label: "Mark Paid" }] },
+          { id: "m-due-info", text: "Insurance auto-pays Friday" },
+        ],
+      },
+      {
+        key: "stale",
+        title: "Stale",
+        lines: [{ id: "m-stale-info", text: "Old note with no buttons" }],
+      },
+      {
+        key: "suggestion",
+        title: "Suggestions",
+        lines: [{ id: "m-sugg-done", text: "Already applied suggestion", done: true }],
+      },
+      {
+        key: "leave",
+        title: "Leave",
+        lines: [{ text: "Leave by 3:27 pm" }],
+      },
+      {
+        key: "today",
+        title: "Today",
+        lines: [{ text: "10:00 am — Standup" }],
+      },
+      {
+        key: "overnight",
+        title: "Overnight",
+        lines: [{ text: "All quiet" }],
+      },
+      {
+        key: "truck",
+        title: "Truck",
+        lines: [
+          { text: "82% · 245 mi (394 km) · plugged in · 12V battery low (68%)" },
+          { text: "Battery 82%, 245 mi range" },
+        ],
+      },
+      {
+        key: "needs",
+        title: "Needs You",
+        lines: [
+          { text: "Review school packet" },
+          { text: "Call plumber" },
+          { text: "Already handled", done: true },
+        ],
+      },
+    ],
+  };
+
+  const { card: cMix, push: pushMix } = mountCard({
+    "todo.morning_brief": [{ uid: "bm", summary: "Brief", description: J(mixBrief) }],
+    "todo.brief_replies": [
+      { uid: "rm1", summary: "Queued bill", status: "needs_action", description: J({ kind: "paid", ref: "m-due-q", value: "", ts: writtenToday }) },
+    ],
+  });
+  await tick(30);
+  const rm = cMix.shadowRoot;
+
+  // 5a. Computed °C in weather chip, no weather-sub
+  assert.strictEqual(rm.querySelector(".weather-icon").getAttribute("icon"), "mdi:weather-sunny");
+  assert.strictEqual(txt(rm.querySelector(".weather-temps")), "Sunny · 66°F (19°C) / 41°F (5°C)");
+  assert.strictEqual(rm.querySelector(".weather-sub"), null);
+
+  // 5b. Empty leave subtext dropped
+  assert.strictEqual(txt(rm.querySelector('[data-tile="today"] .leave-chip')), "Leave by 3:27 pm");
+  assert.strictEqual(rm.querySelector('[data-tile="today"] .leave-sub'), null, "Empty leave subtext must be dropped");
+
+  // 5c. Needs a Tap contains ONLY m-ask-open and m-due-q (queued stays with ✓ Queued)
+  const mixTap = rm.querySelector('[data-tile="needs-a-tap"]');
+  assert.ok(mixTap);
+  assert.deepStrictEqual([...mixTap.querySelectorAll(".sub-title")].map(txt), ["Ask Me", "Due"]);
+  const tapLineIds = [...mixTap.querySelectorAll(".action-card")].map((el) => el.dataset.lineId);
+  assert.deepStrictEqual(tapLineIds, ["m-ask-open", "m-due-q"]);
+  assert.strictEqual(txt(mixTap.querySelector('[data-line-id="m-due-q"] .chip.queued')), "✓ Queued");
+
+  // 5d. Excluded lines render as normal tiles right after Today in order Due, Ask Me, Stale, Suggestion with exact icons
+  const mixPairTiles = [...rm.querySelectorAll(".grid > .pair .col > .tile")]
+    .map((el) => ({ id: el.dataset.tile, order: Number(el.style.order), icon: el.querySelector(".tile-icon").getAttribute("icon"), title: txt(el.querySelector(".tile-title")) }))
+    .sort((a, b) => a.order - b.order);
+  assert.deepStrictEqual(
+    mixPairTiles.map((x) => x.id),
+    ["today", "due", "ask", "stale", "suggestion", "home", "needs"]
+  );
+  assert.strictEqual(mixPairTiles[1].icon, "mdi:calendar-alert");
+  assert.strictEqual(mixPairTiles[2].icon, "mdi:help-circle-outline");
+  assert.strictEqual(mixPairTiles[3].icon, "mdi:clock-alert-outline");
+  assert.strictEqual(mixPairTiles[4].icon, "mdi:lightbulb-outline");
+  assert.deepStrictEqual([...rm.querySelectorAll('[data-tile="due"] .line')].map((el) => el.dataset.lineId), ["m-due-done", "m-due-info"]);
+  assert.deepStrictEqual([...rm.querySelectorAll('[data-tile="ask"] .line')].map((el) => el.dataset.lineId), ["m-ask-info"]);
+  assert.deepStrictEqual([...rm.querySelectorAll('[data-tile="stale"] .line')].map((el) => el.dataset.lineId), ["m-stale-info"]);
+  assert.deepStrictEqual([...rm.querySelectorAll('[data-tile="suggestion"] .line')].map((el) => el.dataset.lineId), ["m-sugg-done"]);
+
+  // 5e. Home truck: keeps 68% on first line, drops empty second line
+  const mixHome = rm.querySelector('[data-tile="home"]');
+  const mixTruckRows = [...mixHome.querySelectorAll(".home-row")].filter((row) => txt(row.querySelector(".home-label")) === "Truck");
+  assert.strictEqual(mixTruckRows.length, 1, "Empty truck row after stripping stats must be dropped");
+  assert.strictEqual(txt(mixTruckRows[0].querySelector(".ltext")), "plugged in · 12V battery low (68%)");
+
+  // 5f. Banner badges: A=1, N=2 (done line in needs excluded) -> "1 to answer" + "2 need you", no "All answered"
+  assert.strictEqual(txt(rm.querySelector("[data-jump-open]")), "1 to answer");
+  assert.strictEqual(txt(rm.querySelector("[data-jump-needs]")), "2 need you");
+  assert.strictEqual(rm.querySelector(".all-answered"), null);
+
+  // Tap m-ask-open -> A=0, N=2 -> only "2 need you", still NO "All answered"
+  rm.querySelector('[data-line-id="m-ask-open"] [data-kind="ask_ok"]').click();
+  await tick();
+  assert.strictEqual(rm.querySelector("[data-jump-open]"), null);
+  assert.strictEqual(txt(rm.querySelector("[data-jump-needs]")), "2 need you");
+  assert.strictEqual(rm.querySelector(".all-answered"), null);
+
+  // Push brief with A=0 (only no-action lines in ask) and N=0 (all needs done) -> Needs a Tap hidden + "All answered" shows!
+  pushMix("todo.morning_brief", [{
+    uid: "bm",
+    summary: "Brief",
+    description: J({
+      v: 1,
+      written: writtenToday,
+      shape: "Quiet fog morning.",
+      categories: [],
+      sections: [
+        { key: "weather", title: "Weather", lines: [{ text: "Dense fog · 55°F / 42°F" }] },
+        { key: "ask", title: "Ask Me", lines: [{ text: "No action here" }] },
+        { key: "needs", title: "Needs You", lines: [{ text: "Finished task", done: true }] },
+      ],
+    }),
+  }]);
+  await tick();
+  assert.strictEqual(rm.querySelector(".weather-icon").getAttribute("icon"), "mdi:weather-fog");
+  assert.strictEqual(txt(rm.querySelector(".weather-temps")), "Fog · 55°F (13°C) / 42°F (6°C)");
+  assert.strictEqual(rm.querySelector('[data-tile="needs-a-tap"]'), null, "Needs a Tap must hide when no lines have actions");
+  assert.ok(rm.querySelector('[data-tile="ask"]'), "No-action Ask Me line still renders as Ask Me tile");
+  assert.strictEqual(rm.querySelector("[data-jump-open]"), null);
+  assert.strictEqual(rm.querySelector("[data-jump-needs]"), null);
+  assert.strictEqual(txt(rm.querySelector(".all-answered")), "All answered");
 
   // Stale banner checks (yesterday, null, now) + missing / bad JSON
   const yesterdayIso = new RealDate(mockNowMs - 30 * 3600 * 1000).toISOString();
@@ -767,7 +978,7 @@ async function main() {
   assert.strictEqual(txt(r2.querySelector("ha-card")), "No brief yet.");
 
   // Clean up cards so any highlight timers clear
-  [card, cRich, cLeave, cOver, card2].forEach((c) => c.remove());
+  [card, cRich, cLeave, cOver, cMix, card2].forEach((c) => c.remove());
   console.log("TEST7 PASSED. TOTAL CALLS:", calls.length, "TOTAL TOASTS:", toasts.length);
 }
 

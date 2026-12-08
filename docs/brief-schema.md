@@ -29,19 +29,20 @@ The card subscribes to two Home Assistant `local_todo` lists (configurable via `
 
 #### Daily Dashboard Grouping and Tile Order
 
-The daily brief renders as a responsive tile dashboard (1 column below 600px card width, 2 columns at 600px and wider):
+The daily brief renders as a responsive tile dashboard (single column in canonical order below 600px card width; balanced two-column masonry between full-width tiles at 600px and wider):
 
-- **Top banner (full width):** Today's date (`"Tuesday, Dec 8"`), `shape`, weather chip (derived from the `weather` section's `stats` or first line text; `weather` is not rendered as a tile), `Written` / `updated` timestamp, and a `"<n> to answer"` jump button (or `"All answered"` chip when `0`) counting all open actionable lines across daily + Weekly.
-- **1. Needs a Tap (full width):** Combines `ask` / `ask me` / `ask_me`, `due`, `stale`, and `suggestion` / `suggestions` in that order as compact action cards under sub-headers. Shown only when at least one line is not done; never collapses.
-- **2. Today:** Renders `leave` as a highlighted `"Leave by <time>"` chip at the top and `today` as a vertical timeline (untimed lines first, then timed rows).
+- **Top banner (full width):** Today's date (`"Tuesday, Dec 8"`), `shape`, single-line weather chip (`[icon] <Condition> · <High> / <Low>` derived from the `weather` section's `stats` or text, computing `°C` if text lacks metric; `weather` is not rendered as a tile), `Written` / `updated` timestamp, and status badges: `"<A> to answer"` (jumps to the first open-action line across daily + Weekly) when `A > 0`, `"1 needs you"` / `"<N> need you"` (scrolls to and highlights the Needs You tile) when not-done `needs` lines `N > 0`, or `"All answered"` only when `A = 0` and `N = 0`.
+- **1. Needs a Tap (full width):** Combines `ask` / `ask me` / `ask_me`, `due`, `stale`, and `suggestion` / `suggestions` in that order as action cards (1 per row below 600px, 2 per row at 600px+) under sub-headers. Includes only lines that have `actions` and are not `done` (queued lines stay with `"✓ Queued"`). Hidden when no lines qualify; never collapses.
+- **2. Today:** Renders `leave` as a highlighted `"Leave by <time>"` chip at the top (stripping `"leave by <time>"` and joining punctuation from the subtext, or dropping the subtext if nothing meaningful remains) and `today` as a vertical timeline (untimed lines first, then timed rows).
+- **2b. Leftover Due / Ask Me / Stale / Suggestion tiles:** Any lines from `due`, `ask`, `stale`, or `suggestion` excluded from Needs a Tap (no actions, or `done`) render as normal tiles named by their section title right after Today, in the order `due`, `ask`, `stale`, `suggestion`.
 - **3. Money:** Shows `money` stats and lines, plus a collapsible `"Yesterday's Purchases"` list (collapsed by default) containing lines from the optional `"purchases"` section plus any `money` line with a `recat` action.
 - **4. Mail & Packages:** Renders `mail` with status chips (`Out for Delivery`, `In Transit`, `Awaiting Tracking`, `Delivered`) and optional `Live` / `Frozen` badges.
 - **5. Animals:** Combines `handling` (`"No Handling"`), `animals`, and `enclosures` into one tile. Uses explicit `stats` if present, otherwise derives `No Handling`, `Next OK`, and `Off Target`.
-- **6. Home:** Combines `overnight`, `kitty`, `truck`, `peak`, and `ha` as compact rows. Uses `truck.stats` if present, otherwise parses battery `%` and range (`"<n> mi (<km> km)"`).
-- **7. Additional tiles (in order):** `school` (School), `needs` (Needs You), `heads` (Heads Up), any other unknown sections in original JSON order, and **last** `inbox` (Inbox) as a compact tile.
-- **8. Applied footer:** Section key `"applied"` renders as a muted footer above `"Something Else…"`, not a tile.
+- **6. Home:** Combines `overnight`, `kitty`, `truck`, `peak`, and `ha` as compact rows. Uses `truck.stats` if present, otherwise parses battery `%` and range (`"<n> mi (<km> km)"`). When truck stats are shown, their exact battery `%` and range substrings are stripped from the truck row text (keeping other details, or dropping the row if nothing remains).
+- **7. Additional tiles (in order):** `school` (School), `needs` (Needs You), `heads` (Heads Up), and any other unknown sections in original JSON order.
+- **8. Muted footers:** Section keys `"inbox"` and `"applied"` render as compact muted footers above `"Something Else…"` (Inbox first, then Applied), not as tiles.
 
-Tiles with more than 5 lines collapse to 5 lines with a `"Show All (<n>)"` / `"Show Less"` toggle; lines with open action buttons are never collapsed.
+Stat rows render up to 3 equal-width columns side by side at all widths; values ending in `(...)` render the main value prominently with the parenthesized part on a smaller line beneath. Tiles with more than 5 lines collapse to 5 lines with a `"Show All (<n>)"` / `"Show Less"` toggle; lines with open action buttons are never collapsed.
 
 ### `Stat` Object
 
@@ -229,7 +230,7 @@ The optional `"Weekly"` item uses the exact same JSON shape as `"Brief"` (`v`, `
 
 - **Visibility:** The `"This Week"` tile is hidden if the `"Weekly"` item is missing, `written` is `null` or unparseable, or `written` is more than 8 days before now.
 - **Sunday or written today (local time):** Placed **above** the daily tile grid (after the top banner) and **expanded**.
-- **Other days (local time):** Placed **below** the daily tile grid (before the `"Applied from the Page"` footer and `"Something Else…"`), **collapsed** to a single tappable button row:
+- **Other days (local time):** Placed **below** the daily tile grid (before the `"Inbox"` / `"Applied from the Page"` footers and `"Something Else…"`), **collapsed** to a single tappable button row:
   `"This Week" · "Written Mon Dec 1" · "<n> open"` (or `"Nothing open"` when `n` is `0`), where `n` is the number of Weekly lines that still show action buttons (not `done` and not queued).
   Tapping the row expands the tile and shows a `"Collapse"` button in its header. The user's expanded/collapsed toggle is kept in memory across subscription updates while the card stays mounted.
 - **Missing daily brief:** If `"Brief"` is missing or invalid while `"Weekly"` is valid, the `"This Week"` tile still renders alongside `"No brief yet."` for the daily part.

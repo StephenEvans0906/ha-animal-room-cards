@@ -79,6 +79,11 @@ function makeDaily(writtenIso) {
         lines: [{ text: "9:00 am — Morning sync" }],
       },
       {
+        key: "inbox",
+        title: "Inbox",
+        lines: [{ text: "2 newsletters archived" }],
+      },
+      {
         key: "applied",
         title: "Applied from the Page",
         lines: [{ text: "Applied yesterday's taps" }],
@@ -377,13 +382,19 @@ async function main() {
   assert.ok(wb3 && wb3.classList.contains("collapsed"));
   assert.strictEqual(wb3.dataset.weeklyPos, "below");
 
-  // Verify DOM order: daily .grid < weekly-block < .applied-footer < .note-box
+  // Verify DOM order: daily .grid < weekly-block < .inbox-footer < .applied-footer < .note-box
   const grid3 = r3.querySelector(".grid");
+  const inbox3 = r3.querySelector(".inbox-footer");
   const applied3 = r3.querySelector(".applied-footer");
   const noteBox3 = r3.querySelector(".note-box");
+  assert.strictEqual(r3.querySelector('[data-tile="inbox"]'), null, "Inbox must not be a tile");
+  assert.ok(inbox3, "Inbox footer must exist");
   assert.ok(grid3.compareDocumentPosition(wb3) & w.Node.DOCUMENT_POSITION_FOLLOWING, "Weekly must come after daily grid");
-  assert.ok(wb3.compareDocumentPosition(applied3) & w.Node.DOCUMENT_POSITION_FOLLOWING, "Weekly must come before Applied footer");
+  assert.ok(wb3.compareDocumentPosition(inbox3) & w.Node.DOCUMENT_POSITION_FOLLOWING, "Weekly must come before Inbox footer");
+  assert.ok(inbox3.compareDocumentPosition(applied3) & w.Node.DOCUMENT_POSITION_FOLLOWING, "Inbox footer must come before Applied footer");
   assert.ok(applied3.compareDocumentPosition(noteBox3) & w.Node.DOCUMENT_POSITION_FOLLOWING, "Applied footer must come before note box");
+  assert.strictEqual(txt(r3.querySelector(".weather-temps")), "High 70°F (21°C)");
+  assert.strictEqual(r3.querySelector(".weather-sub"), null);
 
   // Top banner "<n> to answer" counts the 9 open lines inside collapsed Weekly!
   assert.strictEqual(txt(r3.querySelector("[data-jump-open]")), "9 to answer");
@@ -458,6 +469,30 @@ async function main() {
   ]);
   await tick();
   assert.strictEqual(txt(r3.querySelector(".weekly-block [data-weekly-toggle]")), "This Week · Written Mon Dec 7 · Nothing open");
+  assert.strictEqual(txt(r3.querySelector(".all-answered")), "All answered", "All answered shows when Weekly open = 0 and daily needs = 0");
+
+  // Combined Weekly open + Daily needs badge check: both show together, and All answered hidden
+  const wedDailyWithNeeds = {
+    ...wedDaily,
+    sections: [...wedDaily.sections, { key: "needs", title: "Needs You", lines: [{ text: "Approve camp form" }] }],
+  };
+  push3("todo.morning_brief", [
+    { uid: "b3", summary: "Brief", description: J(wedDailyWithNeeds) },
+    { uid: "w3", summary: "Weekly", description: J(monWeekly) },
+  ]);
+  await tick();
+  assert.strictEqual(txt(r3.querySelector("[data-jump-open]")), "8 to answer");
+  assert.strictEqual(txt(r3.querySelector("[data-jump-needs]")), "1 needs you");
+  assert.strictEqual(r3.querySelector(".all-answered"), null);
+
+  push3("todo.morning_brief", [
+    { uid: "b3", summary: "Brief", description: J(wedDailyWithNeeds) },
+    { uid: "w3", summary: "Weekly", description: J(zeroOpenWeekly) },
+  ]);
+  await tick();
+  assert.strictEqual(r3.querySelector("[data-jump-open]"), null);
+  assert.strictEqual(txt(r3.querySelector("[data-jump-needs]")), "1 needs you");
+  assert.strictEqual(r3.querySelector(".all-answered"), null, "All answered must stay hidden while daily needs > 0");
 
   // 4. Visibility rules: hidden when written is null, unparseable, or 9 days old; visible at 8 days old
   push3("todo.morning_brief", [

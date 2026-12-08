@@ -2242,13 +2242,41 @@ const cleanActions = (line) =>
 
 const weatherIconFor = (text) => {
   const t = String(text || "");
-  if (/storm|thunder/i.test(t)) return "mdi:weather-lightning";
-  if (/rain|shower/i.test(t)) return "mdi:weather-rainy";
-  if (/partly/i.test(t)) return "mdi:weather-partly-cloudy";
-  if (/sunny|clear/i.test(t)) return "mdi:weather-sunny";
-  if (/cloud/i.test(t)) return "mdi:weather-cloudy";
-  if (/wind/i.test(t)) return "mdi:weather-windy";
+  if (/\bstorms?\b|thunder/i.test(t)) return "mdi:weather-lightning";
+  if (/\brain(?:y|ing|s)?\b|\bshowers?\b/i.test(t)) return "mdi:weather-rainy";
+  if (/\bpartly\b/i.test(t)) return "mdi:weather-partly-cloudy";
+  if (/\bsunny\b|\bclear\b/i.test(t)) return "mdi:weather-sunny";
+  if (/\bcloud(?:y|s)?\b|\bovercast\b/i.test(t)) return "mdi:weather-cloudy";
+  if (/\bfog(?:gy)?\b/i.test(t)) return "mdi:weather-fog";
+  if (/\bwind(?:y|s)?\b/i.test(t)) return "mdi:weather-windy";
   return "mdi:weather-partly-cloudy";
+};
+
+const weatherConditionFor = (text) => {
+  const t = String(text || "");
+  if (/\bstorms?\b|thunder/i.test(t)) return "Storms";
+  if (/\bshowers?\b/i.test(t)) return "Showers";
+  if (/\brain(?:y|ing|s)?\b/i.test(t)) return "Rain";
+  if (/\bpartly\b/i.test(t)) return "Partly Cloudy";
+  if (/\bsunny\b/i.test(t)) return "Sunny";
+  if (/\bclear\b/i.test(t)) return "Clear";
+  if (/\bcloud(?:y|s)?\b|\bovercast\b/i.test(t)) return "Cloudy";
+  if (/\bfog(?:gy)?\b/i.test(t)) return "Fog";
+  if (/\bwind(?:y|s)?\b/i.test(t)) return "Windy";
+  return "";
+};
+
+const ensureMetricTemp = (raw) => {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  if (/\([^)]*\)/.test(s)) return s;
+  const m = /^(-?\d+(?:\.\d+)?)\s*(?:°\s*F|°|F)?$/i.exec(s);
+  if (m) {
+    const f = Number(m[1]);
+    const c = Math.round(((f - 32) * 5) / 9);
+    return `${m[1]}°F (${c}°C)`;
+  }
+  return s;
 };
 
 const extractWeatherInfo = (sec) => {
@@ -2257,9 +2285,11 @@ const extractWeatherInfo = (sec) => {
   const stats = cleanStats(sec);
   if (!lines.length && !stats.length) return null;
 
+  const allText = lines.map((l) => l.text).join(" ");
   const firstText = lines.length ? lines[0].text : "";
-  const combined = [firstText, ...stats.map((st) => `${st.label} ${st.value}`)].join(" ");
+  const combined = [allText, ...stats.map((st) => `${st.label} ${st.value}`)].join(" ");
   const icon = weatherIconFor(combined);
+  const condition = weatherConditionFor(combined);
 
   let high = "";
   let low = "";
@@ -2268,17 +2298,28 @@ const extractWeatherInfo = (sec) => {
     else if (!low && /low/i.test(st.label)) low = st.value;
   }
 
-  const tempVal = "(-?\\d+(?:\\.\\d+)?\\s*°?\\s*[FC]?(?:\\s*\\([^)]*\\))?)";
+  const tempVal = "(-?\\d+(?:\\.\\d+)?\\s*°?\\s*[FC]?(?:\\s*\\([^)]*[CF°][^)]*\\))?)";
+  const tempValStrict = "(-?\\d+(?:\\.\\d+)?\\s*(?:°\\s*[FC]?|[FC])(?:\\s*\\([^)]*[CF°][^)]*\\))?)";
   if (!high && firstText) {
-    const m = new RegExp(`\\bhigh[:\\s]+${tempVal}`, "i").exec(firstText);
+    const m = new RegExp(`\\bhighs?(?:\\s+(?:of|near|around))?[:\\s]+${tempVal}`, "i").exec(firstText);
     if (m) high = m[1].trim();
   }
   if (!low && firstText) {
-    const m = new RegExp(`\\blow[:\\s]+${tempVal}`, "i").exec(firstText);
+    const m = new RegExp(`\\blows?(?:\\s+(?:of|near|around))?[:\\s]+${tempVal}`, "i").exec(firstText);
     if (m) low = m[1].trim();
   }
+  if (!high && !low && firstText) {
+    const m = new RegExp(`${tempValStrict}\\s*/\\s*${tempValStrict}`, "i").exec(firstText);
+    if (m) {
+      high = m[1].trim();
+      low = m[2].trim();
+    }
+  }
 
-  return { icon, high, low, firstText };
+  high = ensureMetricTemp(high);
+  low = ensureMetricTemp(low);
+
+  return { icon, condition, high, low };
 };
 
 const LEAD_TIME_RE = /^((?:\d{1,2}(?::\d{2})?(?:\s*[ap]\.?m\.?)?\s*[–—-]\s*(?:\d{1,2}:\d{2}(?:\s*[ap]\.?m\.?)?|\d{1,2}\s*[ap]\.?m\.?))|(?:\d{1,2}:\d{2}(?:\s*[ap]\.?m\.?)?|\d{1,2}\s*[ap]\.?m\.?))(?:\s*[—–·:-]\s*|\s+)(.+)$/i;
@@ -2294,10 +2335,41 @@ const parseTimelineLine = (line) => {
   return { time: "", bodyText: line.text };
 };
 
-const parseLeaveChip = (text) => {
-  const m = /\bleave\s+by\s+(\d{1,2}:\d{2}(?:\s*[ap]\.?m\.?)?|\d{1,2}\s*[ap]\.?m\.?)/i.exec(String(text || ""));
-  if (m) return `Leave by ${m[1].trim()}`;
-  return String(text || "").trim();
+const LEAVE_PHRASE_RE = /\bleave\s+by\s+(\d{1,2}:\d{2}(?:\s*[ap]\.?m\.?)?|\d{1,2}\s*[ap]\.?m\.?)/i;
+
+const parseLeaveLine = (text) => {
+  const raw = String(text || "").trim();
+  const m = LEAVE_PHRASE_RE.exec(raw);
+  if (!m) return { chip: raw, sub: "" };
+  const chip = `Leave by ${m[1].trim()}`;
+
+  let b = raw.slice(0, m.index);
+  let a = raw.slice(m.index + m[0].length);
+
+  if (b.trimEnd().endsWith("(") && a.trimStart().startsWith(")")) {
+    b = b.replace(/\(\s*$/, "");
+    a = a.replace(/^\s*\)/, "");
+  }
+
+  const sepBeforeRe = /\s*(?:[–—·,-])\s*$/;
+  const sepAfterRe = /^\s*(?:[–—·,-])\s*/;
+  const hadBefore = b.replace(sepBeforeRe, "").trim().length > 0;
+  const hadAfter = a.replace(sepAfterRe, "").trim().length > 0;
+
+  if (hadBefore && hadAfter) {
+    if (sepBeforeRe.test(b)) b = b.replace(sepBeforeRe, "");
+    else if (sepAfterRe.test(a)) a = a.replace(sepAfterRe, "");
+  } else {
+    b = b.replace(sepBeforeRe, "");
+    a = a.replace(sepAfterRe, "");
+  }
+
+  const bt = b.trim();
+  const at = a.trim();
+  let sub = bt && at ? (/^[,.;:)\]]/.test(at) ? `${bt}${at}` : `${bt} ${at}`) : (bt || at);
+  sub = sub.replace(/\s+/g, " ").trim();
+  if (!/[a-z0-9]/i.test(sub)) sub = "";
+  return { chip, sub };
 };
 
 const PKG_STATUS_MAP = {
@@ -2404,19 +2476,30 @@ const deriveAnimalStats = (handlingSec, animalsSec, enclosuresSec) => {
   return derived.slice(0, 3);
 };
 
+const escRe = (s) => String(s || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const splitStatValue = (val) => {
+  const s = String(val || "").trim();
+  const m = /^(.+?)\s*(\([^)]+\))$/.exec(s);
+  if (m) return { main: m[1].trim(), sub: m[2].trim() };
+  return { main: s, sub: "" };
+};
+
 const deriveHomeStats = (truckSec, otherSecs) => {
-  const stats = cleanStats(truckSec);
-  if (!stats.length && truckSec) {
+  const truckStats = cleanStats(truckSec);
+  if (!truckStats.length && truckSec) {
     const text = cleanLines(truckSec).map((l) => l.text).join(" ");
     const bat = /\b(\d{1,3}%)/.exec(text);
-    if (bat) stats.push({ label: "Battery", value: bat[1] });
+    if (bat) truckStats.push({ label: "Battery", value: bat[1] });
     const rng = /\b(\d+(?:\.\d+)?)\s*mi\b/i.exec(text);
     if (rng) {
       const mi = Number(rng[1]);
       const km = Math.round(mi * 1.60934);
-      stats.push({ label: "Range", value: `${rng[1]} mi (${km} km)` });
+      truckStats.push({ label: "Range", value: `${rng[1]} mi (${km} km)` });
     }
   }
+  const stats = truckStats.slice(0, 3);
+  const shownTruckStats = stats.slice();
   for (const s of otherSecs) {
     if (stats.length >= 3) break;
     for (const st of cleanStats(s)) {
@@ -2424,7 +2507,99 @@ const deriveHomeStats = (truckSec, otherSecs) => {
       stats.push(st);
     }
   }
-  return stats.slice(0, 3);
+  return { stats, truckStats: shownTruckStats };
+};
+
+const stripTruckStatText = (text, truckStats) => {
+  let out = String(text || "");
+  if (!truckStats || !truckStats.length) return out.trim();
+
+  for (const st of truckStats) {
+    const val = String(st && st.value || "").trim();
+    if (!val) continue;
+
+    const pctMatch = /^(\d{1,3}%)$/.exec(val);
+    const rngMatch = /^(\d+(?:\.\d+)?)\s*(mi|km|miles?)\b(?:\s*\([^)]+\))?$/i.exec(val);
+
+    if (pctMatch) {
+      const pctRe = escRe(pctMatch[1]);
+      const re = new RegExp(`(?:\\b(?:battery|charge|soc)\\s*[:=-]?\\s+)?\\b${pctRe}(?:\\s+(?:battery|charge|soc)\\b)?`, "gi");
+      out = out.replace(re, "");
+    } else if (rngMatch) {
+      const numRe = escRe(rngMatch[1]);
+      const unitRe = escRe(rngMatch[2]);
+      const re = new RegExp(
+        `(?:\\brange\\s*[:=-]?\\s+)?\\b${numRe}\\s*${unitRe}\\b(?:\\s+range\\b)?(?:\\s*\\(\\s*\\d+(?:\\.\\d+)?\\s*(?:km|mi|miles?)\\s*\\))?(?:\\s+range\\b)?`,
+        "gi"
+      );
+      out = out.replace(re, "");
+    } else {
+      const { main } = splitStatValue(val);
+      out = out.replace(new RegExp(escRe(val), "gi"), "");
+      if (main && main !== val) {
+        out = out.replace(new RegExp(escRe(main), "gi"), "");
+      }
+    }
+  }
+
+  out = out.replace(/\(\s*[·,–—:;/-]*\s*\)/g, "");
+  out = out.replace(/([·,–—;]|(?:\s-\s))(?:\s*(?:[·,–—;]|(?:\s-\s)))+/g, "$1");
+  out = out.replace(/^[\s·,–—:;/-]+/, "");
+  out = out.replace(/[\s·,–—:;/-]+$/, "");
+  out = out.replace(/\s+,/g, ",").replace(/\s+/g, " ").trim();
+  if (!/[a-z0-9]/i.test(out)) return "";
+  return out;
+};
+
+const estimateTileHeight = ({ statsCount = 0, visibleInfos = [], canCollapse = false, extra = 0 }) => {
+  let h = 2;
+  if (statsCount > 0) h += 2;
+  for (const info of visibleInfos) {
+    h += 1 + (info && info.isOpen ? 1 : 0);
+  }
+  if (canCollapse) h += 1;
+  return h + extra;
+};
+
+const packTiles = (tiles) => {
+  const out = [];
+  let run = [];
+  const flushRun = () => {
+    if (!run.length) return;
+    const left = [];
+    const right = [];
+    let leftH = 0;
+    let rightH = 0;
+    run.forEach((tile, idx) => {
+      const html = tile.render(idx);
+      if (leftH <= rightH) {
+        left.push(html);
+        leftH += tile.height;
+      } else {
+        right.push(html);
+        rightH += tile.height;
+      }
+    });
+    out.push(`<div class="pair"><div class="col">${left.join("")}</div><div class="col">${right.join("")}</div></div>`);
+    run = [];
+  };
+  for (const tile of tiles) {
+    if (tile.full) {
+      flushRun();
+      out.push(tile.render(null));
+    } else {
+      run.push(tile);
+    }
+  }
+  flushRun();
+  return out.join("");
+};
+
+const LEFTOVER_TAP_META = {
+  1: { tileId: "due", icon: "mdi:calendar-alert", defaultTitle: "Due", order: 0 },
+  0: { tileId: "ask", icon: "mdi:help-circle-outline", defaultTitle: "Ask Me", order: 1 },
+  2: { tileId: "stale", icon: "mdi:clock-alert-outline", defaultTitle: "Stale", order: 2 },
+  3: { tileId: "suggestion", icon: "mdi:lightbulb-outline", defaultTitle: "Suggestions", order: 3 },
 };
 
 const edgeClassForLines = (lines) => {
@@ -2500,6 +2675,7 @@ class MorningBriefCard extends HTMLElement {
     this._purchasesExpanded = false;
     this._expandedTiles = new Set();
     this._highlightKey = null;
+    this._highlightTile = null;
     this._highlightTimer = null;
     this.attachShadow({ mode: "open" });
     this._subscribe();
@@ -2644,6 +2820,7 @@ class MorningBriefCard extends HTMLElement {
     }
 
     this._highlightKey = target.key;
+    this._highlightTile = null;
     if (this._highlightTimer) {
       clearTimeout(this._highlightTimer);
       this._highlightTimer = null;
@@ -2652,6 +2829,7 @@ class MorningBriefCard extends HTMLElement {
 
     const r = this.shadowRoot;
     if (!r) return;
+    r.querySelectorAll(".tile.highlight").forEach((n) => n.classList.remove("highlight"));
     const el = [...r.querySelectorAll("[data-line-key]")].find((n) => n.dataset.lineKey === target.key);
     if (el) {
       if (!needRender) el.classList.add("highlight");
@@ -2660,6 +2838,30 @@ class MorningBriefCard extends HTMLElement {
       }
       this._highlightTimer = setTimeout(() => {
         this._highlightKey = null;
+        this._highlightTimer = null;
+        if (el && el.classList) el.classList.remove("highlight");
+      }, 1500);
+    }
+  }
+
+  _jumpToNeeds() {
+    this._highlightKey = null;
+    this._highlightTile = "needs";
+    if (this._highlightTimer) {
+      clearTimeout(this._highlightTimer);
+      this._highlightTimer = null;
+    }
+    const r = this.shadowRoot;
+    if (!r) return;
+    r.querySelectorAll(".highlight").forEach((n) => n.classList.remove("highlight"));
+    const el = r.querySelector('[data-tile="needs"]');
+    if (el) {
+      el.classList.add("highlight");
+      if (typeof el.scrollIntoView === "function") {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      this._highlightTimer = setTimeout(() => {
+        this._highlightTile = null;
         this._highlightTimer = null;
         if (el && el.classList) el.classList.remove("highlight");
       }, 1500);
@@ -2774,15 +2976,22 @@ class MorningBriefCard extends HTMLElement {
 
   _renderStatsHtml(stats) {
     if (!stats || !stats.length) return "";
-    return `<div class="stats-row">${stats.slice(0, 3).map((st) =>
-      `<div class="stat"><div class="stat-val">${esc(st.value)}</div><div class="stat-lbl">${esc(st.label)}</div></div>`
-    ).join("")}</div>`;
+    const list = stats.slice(0, 3);
+    return `<div class="stats-row" style="--stat-cols:${list.length}">${list.map((st) => {
+      const { main, sub } = splitStatValue(st.value);
+      const valHtml = sub
+        ? `<div class="stat-val"><span class="stat-main">${esc(main)}</span> <span class="stat-sub">${esc(sub)}</span></div>`
+        : `<div class="stat-val"><span class="stat-main">${esc(main)}</span></div>`;
+      return `<div class="stat">${valHtml}<div class="stat-lbl">${esc(st.label)}</div></div>`;
+    }).join("")}</div>`;
   }
 
-  _renderTileShell({ tileId, icon, title, rightMeta = "", edgeCls = "edge-accent", stats = [], bodyHtml = "", extraCls = "", footerHtml = "" }) {
-    const cls = `tile ${edgeCls}${extraCls ? ` ${extraCls}` : ""}`;
+  _renderTileShell({ tileId, icon, title, rightMeta = "", edgeCls = "edge-accent", stats = [], bodyHtml = "", extraCls = "", footerHtml = "", order = null }) {
+    const hlCls = this._highlightTile === tileId ? " highlight" : "";
+    const cls = `tile ${edgeCls}${extraCls ? ` ${extraCls}` : ""}${hlCls}`;
+    const styleAttr = order !== null && order !== undefined ? ` style="order:${order}"` : "";
     const metaHtml = rightMeta ? `<span class="tile-meta">${rightMeta}</span>` : "";
-    return `<section class="${cls}" data-tile="${esc(tileId)}">
+    return `<section class="${cls}" data-tile="${esc(tileId)}"${styleAttr}>
       <div class="tile-head">
         <div class="tile-head-left">
           <ha-icon class="tile-icon" icon="${esc(icon)}"></ha-icon>
@@ -2922,20 +3131,32 @@ class MorningBriefCard extends HTMLElement {
       else if (item.lines.length > 0 || item.stats.length > 0) { otherSecs.push(item); }
     }
 
-    const tilesHtml = [];
+    const tiles = [];
     const cats = brief.categories;
 
-    // 1. Needs a Tap (full width, never collapses; hidden if all lines are done or empty)
+    // 1. Needs a Tap (full width, never collapses; ONLY lines with actions and not done)
     tapSecs.sort((a, b) => a.pri - b.pri || a.origIdx - b.origIdx);
-    const nonEmptyTap = tapSecs.filter((x) => x.lines.length > 0);
-    const hasNotDoneTap = nonEmptyTap.some((x) => x.lines.some((l) => !isLineDone(l)));
-    if (hasNotDoneTap) {
+    const tapPartitioned = tapSecs.map((sec) => {
+      const eligible = [];
+      const leftover = [];
+      sec.lines.forEach((line, li) => {
+        if (cleanActions(line).length > 0 && !isLineDone(line)) {
+          eligible.push({ line, origLineIdx: li });
+        } else {
+          leftover.push({ line, origLineIdx: li });
+        }
+      });
+      return { sec, eligible, leftover };
+    });
+
+    const tapWithEligible = tapPartitioned.filter((x) => x.eligible.length > 0);
+    if (tapWithEligible.length > 0) {
       const tapLines = [];
-      const tapBody = nonEmptyTap.map((sec) => {
+      const tapBody = tapWithEligible.map(({ sec, eligible }) => {
         const subTitle = toTitleCase(sec.s.title || sec.s.key || "");
-        const cardsHtml = sec.lines.map((line, li) => {
+        const cardsHtml = eligible.map(({ line, origLineIdx }) => {
           tapLines.push(line);
-          const info = this._prepareLine(line, { prefix: "", secIdx: sec.origIdx, lineIdx: li, categories: cats, openRefs, entries });
+          const info = this._prepareLine(line, { prefix: "", secIdx: sec.origIdx, lineIdx: origLineIdx, categories: cats, openRefs, entries });
           if (info.isOpen) openTargets.push({ key: info.key, id: info.id, weekly: false, purchases: false, tileId: null });
           return this._renderStandardLine(info, { extraClass: "action-card" });
         }).join("");
@@ -2945,14 +3166,18 @@ class MorningBriefCard extends HTMLElement {
         </div>`;
       }).join("");
 
-      tilesHtml.push(this._renderTileShell({
-        tileId: "needs-a-tap",
-        icon: "mdi:gesture-tap",
-        title: "Needs a Tap",
-        edgeCls: edgeClassForLines(tapLines),
-        bodyHtml: tapBody,
-        extraCls: "tile-full",
-      }));
+      tiles.push({
+        full: true,
+        height: 0,
+        render: () => this._renderTileShell({
+          tileId: "needs-a-tap",
+          icon: "mdi:gesture-tap",
+          title: "Needs a Tap",
+          edgeCls: edgeClassForLines(tapLines),
+          bodyHtml: tapBody,
+          extraCls: "tile-full",
+        }),
+      });
     }
 
     // 2. Today (+ Leave)
@@ -2961,12 +3186,14 @@ class MorningBriefCard extends HTMLElement {
     const todayStats = [...(todaySec ? todaySec.stats : []), ...(leaveSec ? leaveSec.stats : [])].slice(0, 3);
     if (todayLines.length || leaveLines.length || todayStats.length) {
       const tileId = "today";
+      const leaveInfos = [];
       const leaveHtml = leaveLines.map((line, li) => {
         const info = this._prepareLine(line, { prefix: "", secIdx: leaveSec.origIdx, lineIdx: li, categories: cats, openRefs, entries });
+        leaveInfos.push(info);
         if (info.isOpen) openTargets.push({ key: info.key, id: info.id, weekly: false, purchases: false, tileId });
-        const chipLabel = parseLeaveChip(line.text);
+        const { chip: chipLabel, sub: subText } = parseLeaveLine(line.text);
         const { chipHtml, actionsHtml, pickerHtml } = this._renderStatusAndActions(info);
-        const subHtml = chipLabel !== line.text.trim() ? `<div class="leave-sub">${esc(line.text)}</div>` : "";
+        const subHtml = subText ? `<div class="leave-sub">${esc(subText)}</div>` : "";
         return `<div class="${this._lineClasses(info, "leave-box")}" data-line-id="${esc(info.id)}" data-line-key="${esc(info.key)}">
           <div class="leave-top"><span class="leave-chip">${esc(chipLabel)}</span>${chipHtml}</div>
           ${subHtml}${actionsHtml}${pickerHtml}
@@ -2987,9 +3214,11 @@ class MorningBriefCard extends HTMLElement {
       });
 
       const vis = this._selectVisibleIndices(orderedToday.map((x) => x.info), tileId);
+      const visibleTodayInfos = [];
       const tlHtml = orderedToday.map((item, idx) => {
         if (vis.visibleSet && !vis.visibleSet.has(idx)) return "";
         const { info, time, bodyText } = item;
+        visibleTodayInfos.push(info);
         const { chipHtml, actionsHtml, pickerHtml } = this._renderStatusAndActions(info);
         if (!time) {
           return `<div class="${this._lineClasses(info, "tl-row untimed")}" data-line-id="${esc(info.id)}" data-line-key="${esc(info.key)}">
@@ -3007,15 +3236,85 @@ class MorningBriefCard extends HTMLElement {
       }).join("");
 
       const bodyHtml = `${leaveHtml}${tlHtml ? `<div class="timeline">${tlHtml}</div>` : ""}`;
-      tilesHtml.push(this._renderTileShell({
-        tileId,
-        icon: "mdi:calendar-clock",
-        title: "Today",
-        edgeCls: edgeClassForLines([...leaveLines, ...todayLines]),
-        stats: todayStats,
-        bodyHtml,
-        footerHtml: this._renderToggleBtn(tileId, vis),
-      }));
+      const footerHtml = this._renderToggleBtn(tileId, vis);
+      const edgeCls = edgeClassForLines([...leaveLines, ...todayLines]);
+      tiles.push({
+        full: false,
+        height: estimateTileHeight({
+          statsCount: todayStats.length,
+          visibleInfos: [...leaveInfos, ...visibleTodayInfos],
+          canCollapse: vis.canCollapse,
+        }),
+        render: (order) => this._renderTileShell({
+          tileId,
+          icon: "mdi:calendar-clock",
+          title: "Today",
+          edgeCls,
+          stats: todayStats,
+          bodyHtml,
+          footerHtml,
+          order,
+        }),
+      });
+    }
+
+    // Helper for generic/single-section tiles
+    const renderSimpleTile = (item, { tileId, icon, defaultTitle, lineEntries = null }) => {
+      const entriesList = lineEntries || (item ? item.lines.map((line, li) => ({ line, origLineIdx: li })) : []);
+      const stats = item ? item.stats : [];
+      if (!item || (!entriesList.length && !stats.length)) return;
+      const infos = entriesList.map(({ line, origLineIdx }) => {
+        const info = this._prepareLine(line, { prefix: "", secIdx: item.origIdx, lineIdx: origLineIdx, categories: cats, openRefs, entries });
+        if (info.isOpen) openTargets.push({ key: info.key, id: info.id, weekly: false, purchases: false, tileId });
+        return info;
+      });
+      const vis = this._selectVisibleIndices(infos, tileId);
+      const visibleInfos = [];
+      const linesHtml = infos.map((info, idx) => {
+        if (vis.visibleSet && !vis.visibleSet.has(idx)) return "";
+        visibleInfos.push(info);
+        return this._renderStandardLine(info);
+      }).join("");
+      const title = toTitleCase(item.s.title || defaultTitle || item.s.key || "");
+      const edgeCls = edgeClassForLines(entriesList.map((e) => e.line));
+      const footerHtml = this._renderToggleBtn(tileId, vis);
+      tiles.push({
+        full: false,
+        height: estimateTileHeight({
+          statsCount: stats.length,
+          visibleInfos,
+          canCollapse: vis.canCollapse,
+        }),
+        render: (order) => this._renderTileShell({
+          tileId,
+          icon,
+          title,
+          edgeCls,
+          stats,
+          bodyHtml: `<div class="lines">${linesHtml}</div>`,
+          footerHtml,
+          order,
+        }),
+      });
+    };
+
+    // 2b. Excluded lines from Due, Ask Me, Stale, Suggestion rendered as normal tiles right after Today
+    const leftoverTaps = tapPartitioned
+      .filter((x) => x.leftover.length > 0)
+      .sort((a, b) => LEFTOVER_TAP_META[a.sec.pri].order - LEFTOVER_TAP_META[b.sec.pri].order || a.sec.origIdx - b.sec.origIdx);
+    const usedLeftoverIds = new Set();
+    for (const { sec, leftover } of leftoverTaps) {
+      const meta = LEFTOVER_TAP_META[sec.pri];
+      let tid = meta.tileId;
+      let n = 2;
+      while (usedLeftoverIds.has(tid)) tid = `${meta.tileId}-${n++}`;
+      usedLeftoverIds.add(tid);
+      renderSimpleTile(sec, {
+        tileId: tid,
+        icon: meta.icon,
+        defaultTitle: meta.defaultTitle,
+        lineEntries: leftover,
+      });
     }
 
     // 3. Money (+ Yesterday's Purchases)
@@ -3040,9 +3339,12 @@ class MorningBriefCard extends HTMLElement {
         return info;
       });
       const vis = this._selectVisibleIndices(regInfos, tileId);
-      const regHtml = regInfos.map((info, idx) =>
-        vis.visibleSet && !vis.visibleSet.has(idx) ? "" : this._renderStandardLine(info)
-      ).join("");
+      const visibleRegInfos = [];
+      const regHtml = regInfos.map((info, idx) => {
+        if (vis.visibleSet && !vis.visibleSet.has(idx)) return "";
+        visibleRegInfos.push(info);
+        return this._renderStandardLine(info);
+      }).join("");
 
       const purchInfos = purchaseItems.map((item) => {
         const info = this._prepareLine(item.line, { prefix: "", secIdx: item.secIdx, lineIdx: item.lineIdx, categories: cats, openRefs, entries });
@@ -3051,8 +3353,10 @@ class MorningBriefCard extends HTMLElement {
       });
 
       let purchasesHtml = "";
+      let purchasesExtra = 0;
       if (purchInfos.length) {
         const expanded = this._purchasesExpanded === true;
+        purchasesExtra = 1 + (expanded ? purchInfos.reduce((acc, info) => acc + 1 + (info.isOpen ? 1 : 0), 0) : 0);
         const rowsHtml = expanded
           ? `<div class="purchases-list">${purchInfos.map((info) => this._renderStandardLine(info, { purchaseMode: true, extraClass: "purchase-row" })).join("")}</div>`
           : "";
@@ -3067,14 +3371,25 @@ class MorningBriefCard extends HTMLElement {
       }
 
       const bodyHtml = `${regHtml ? `<div class="lines">${regHtml}</div>` : ""}${this._renderToggleBtn(tileId, vis)}${purchasesHtml}`;
-      tilesHtml.push(this._renderTileShell({
-        tileId,
-        icon: "mdi:cash-multiple",
-        title: "Money",
-        edgeCls: edgeClassForLines([...moneyAll, ...(purchasesSec ? purchasesSec.lines : [])]),
-        stats: moneyStats,
-        bodyHtml,
-      }));
+      const edgeCls = edgeClassForLines([...moneyAll, ...(purchasesSec ? purchasesSec.lines : [])]);
+      tiles.push({
+        full: false,
+        height: estimateTileHeight({
+          statsCount: moneyStats.length,
+          visibleInfos: visibleRegInfos,
+          canCollapse: vis.canCollapse,
+          extra: purchasesExtra,
+        }),
+        render: (order) => this._renderTileShell({
+          tileId,
+          icon: "mdi:cash-multiple",
+          title: "Money",
+          edgeCls,
+          stats: moneyStats,
+          bodyHtml,
+          order,
+        }),
+      });
     }
 
     // 4. Mail & Packages
@@ -3086,8 +3401,10 @@ class MorningBriefCard extends HTMLElement {
         return info;
       });
       const vis = this._selectVisibleIndices(infos, tileId);
+      const visibleInfos = [];
       const linesHtml = infos.map((info, idx) => {
         if (vis.visibleSet && !vis.visibleSet.has(idx)) return "";
+        visibleInfos.push(info);
         const status = resolvePkgStatus(info.line);
         const badges = resolvePkgBadges(info.line);
         const chips = [];
@@ -3099,15 +3416,26 @@ class MorningBriefCard extends HTMLElement {
         return this._renderStandardLine(info, { suffixHtml, extraClass: status ? "pkg-line" : "" });
       }).join("");
 
-      tilesHtml.push(this._renderTileShell({
-        tileId,
-        icon: "mdi:package-variant-closed",
-        title: "Mail & Packages",
-        edgeCls: edgeClassForLines(mailSec.lines),
-        stats: mailSec.stats,
-        bodyHtml: `<div class="lines">${linesHtml}</div>`,
-        footerHtml: this._renderToggleBtn(tileId, vis),
-      }));
+      const edgeCls = edgeClassForLines(mailSec.lines);
+      const footerHtml = this._renderToggleBtn(tileId, vis);
+      tiles.push({
+        full: false,
+        height: estimateTileHeight({
+          statsCount: mailSec.stats.length,
+          visibleInfos,
+          canCollapse: vis.canCollapse,
+        }),
+        render: (order) => this._renderTileShell({
+          tileId,
+          icon: "mdi:package-variant-closed",
+          title: "Mail & Packages",
+          edgeCls,
+          stats: mailSec.stats,
+          bodyHtml: `<div class="lines">${linesHtml}</div>`,
+          footerHtml,
+          order,
+        }),
+      });
     }
 
     // 5. Animals (handling + animals + enclosures)
@@ -3128,9 +3456,11 @@ class MorningBriefCard extends HTMLElement {
         });
       }
       const vis = this._selectVisibleIndices(flat.map((x) => x.info), tileId);
+      const visibleInfos = [];
       const byGroup = new Map();
       flat.forEach((item, idx) => {
         if (vis.visibleSet && !vis.visibleSet.has(idx)) return;
+        visibleInfos.push(item.info);
         if (!byGroup.has(item.group)) byGroup.set(item.group, { secKey: item.secKey, rows: [] });
         byGroup.get(item.group).rows.push(this._renderStandardLine(item.info));
       });
@@ -3138,15 +3468,26 @@ class MorningBriefCard extends HTMLElement {
         `<div class="sub-sec" data-sec-key="${esc(secKey)}"><div class="sub-title">${esc(label)}</div><div class="lines">${rows.join("")}</div></div>`
       ).join("");
 
-      tilesHtml.push(this._renderTileShell({
-        tileId,
-        icon: "mdi:snake",
-        title: "Animals",
-        edgeCls: edgeClassForLines(flat.map((x) => x.info.line)),
-        stats: animalStats,
-        bodyHtml,
-        footerHtml: this._renderToggleBtn(tileId, vis),
-      }));
+      const edgeCls = edgeClassForLines(flat.map((x) => x.info.line));
+      const footerHtml = this._renderToggleBtn(tileId, vis);
+      tiles.push({
+        full: false,
+        height: estimateTileHeight({
+          statsCount: animalStats.length,
+          visibleInfos,
+          canCollapse: vis.canCollapse,
+        }),
+        render: (order) => this._renderTileShell({
+          tileId,
+          icon: "mdi:snake",
+          title: "Animals",
+          edgeCls,
+          stats: animalStats,
+          bodyHtml,
+          footerHtml,
+          order,
+        }),
+      });
     }
 
     // 6. Home (overnight, kitty, truck, peak, ha)
@@ -3160,7 +3501,7 @@ class MorningBriefCard extends HTMLElement {
     const homeEntries = homeOrder
       .map((h) => ({ ...h, item: homeMap[h.key] }))
       .filter((h) => h.item && h.item.lines.length > 0);
-    const homeStats = deriveHomeStats(
+    const { stats: homeStats, truckStats: shownTruckStats } = deriveHomeStats(
       homeMap.truck && homeMap.truck.s,
       homeOrder.filter((h) => h.key !== "truck").map((h) => homeMap[h.key] && homeMap[h.key].s).filter(Boolean)
     );
@@ -3170,55 +3511,51 @@ class MorningBriefCard extends HTMLElement {
       for (const h of homeEntries) {
         const rowLabel = h.item.s.title ? toTitleCase(h.item.s.title) : h.fallback;
         h.item.lines.forEach((line, li) => {
+          let displayText = line.text;
+          if (h.key === "truck" && shownTruckStats.length > 0) {
+            const stripped = stripTruckStatText(line.text, shownTruckStats);
+            if (!stripped && !cleanActions(line).length && !isLineDone(line)) return;
+            displayText = stripped;
+          }
           const info = this._prepareLine(line, { prefix: "", secIdx: h.item.origIdx, lineIdx: li, categories: cats, openRefs, entries });
           if (info.isOpen) openTargets.push({ key: info.key, id: info.id, weekly: false, purchases: false, tileId });
-          flat.push({ label: rowLabel, secKey: h.key, info });
+          flat.push({ label: rowLabel, secKey: h.key, info, displayText });
         });
       }
-      const vis = this._selectVisibleIndices(flat.map((x) => x.info), tileId);
-      const rowsHtml = flat.map((row, idx) => {
-        if (vis.visibleSet && !vis.visibleSet.has(idx)) return "";
-        const prefixHtml = `<span class="home-label">${esc(row.label)}</span>`;
-        return this._renderStandardLine(row.info, { prefixHtml, extraClass: "home-row" });
-      }).join("");
+      if (flat.length || homeStats.length) {
+        const vis = this._selectVisibleIndices(flat.map((x) => x.info), tileId);
+        const visibleInfos = [];
+        const rowsHtml = flat.map((row, idx) => {
+          if (vis.visibleSet && !vis.visibleSet.has(idx)) return "";
+          visibleInfos.push(row.info);
+          const prefixHtml = `<span class="home-label">${esc(row.label)}</span>`;
+          return this._renderStandardLine(row.info, { displayText: row.displayText, prefixHtml, extraClass: "home-row" });
+        }).join("");
 
-      tilesHtml.push(this._renderTileShell({
-        tileId,
-        icon: "mdi:home",
-        title: "Home",
-        edgeCls: edgeClassForLines(flat.map((x) => x.info.line)),
-        stats: homeStats,
-        bodyHtml: `<div class="home-rows">${rowsHtml}</div>`,
-        footerHtml: this._renderToggleBtn(tileId, vis),
-      }));
+        const edgeCls = edgeClassForLines(flat.map((x) => x.info.line));
+        const footerHtml = this._renderToggleBtn(tileId, vis);
+        tiles.push({
+          full: false,
+          height: estimateTileHeight({
+            statsCount: homeStats.length,
+            visibleInfos,
+            canCollapse: vis.canCollapse,
+          }),
+          render: (order) => this._renderTileShell({
+            tileId,
+            icon: "mdi:home",
+            title: "Home",
+            edgeCls,
+            stats: homeStats,
+            bodyHtml: rowsHtml ? `<div class="home-rows">${rowsHtml}</div>` : "",
+            footerHtml,
+            order,
+          }),
+        });
+      }
     }
 
-    // Helper for generic/remaining single-section tiles
-    const renderSimpleTile = (item, { tileId, icon, defaultTitle, compact = false }) => {
-      if (!item || (!item.lines.length && !item.stats.length)) return;
-      const infos = item.lines.map((line, li) => {
-        const info = this._prepareLine(line, { prefix: "", secIdx: item.origIdx, lineIdx: li, categories: cats, openRefs, entries });
-        if (info.isOpen) openTargets.push({ key: info.key, id: info.id, weekly: false, purchases: false, tileId });
-        return info;
-      });
-      const vis = this._selectVisibleIndices(infos, tileId);
-      const linesHtml = infos.map((info, idx) =>
-        vis.visibleSet && !vis.visibleSet.has(idx) ? "" : this._renderStandardLine(info)
-      ).join("");
-      const title = toTitleCase(item.s.title || defaultTitle || item.s.key || "");
-      tilesHtml.push(this._renderTileShell({
-        tileId,
-        icon,
-        title,
-        edgeCls: edgeClassForLines(item.lines),
-        stats: item.stats,
-        bodyHtml: `<div class="lines">${linesHtml}</div>`,
-        extraCls: compact ? "tile-compact" : "",
-        footerHtml: this._renderToggleBtn(tileId, vis),
-      }));
-    };
-
-    // 7. School, Needs You, Heads Up, unknown sections, LAST Inbox
+    // 7. School, Needs You, Heads Up, unknown sections
     renderSimpleTile(schoolSec, { tileId: "school", icon: "mdi:school", defaultTitle: "School" });
     renderSimpleTile(needsSec, { tileId: "needs", icon: "mdi:account-alert", defaultTitle: "Needs You" });
     renderSimpleTile(headsSec, { tileId: "heads", icon: "mdi:alert-circle-outline", defaultTitle: "Heads Up" });
@@ -3226,17 +3563,21 @@ class MorningBriefCard extends HTMLElement {
       const tid = `sec-${item.key || idx}`;
       renderSimpleTile(item, { tileId: tid, icon: "mdi:text-box-outline", defaultTitle: item.s.key || "Notes" });
     });
-    renderSimpleTile(inboxSec, { tileId: "inbox", icon: "mdi:inbox", defaultTitle: "Inbox", compact: true });
 
-    // 8. Applied footer (not a tile)
-    let appliedHtml = "";
-    if (appliedSec && appliedSec.lines.length) {
-      const label = toTitleCase(appliedSec.s.title || "Applied from the Page");
-      const itemsHtml = appliedSec.lines.map((l) => `<div class="applied-line">${esc(l.text)}</div>`).join("");
-      appliedHtml = `<footer class="applied-footer" data-sec-key="applied"><div class="applied-title">${esc(label)}</div>${itemsHtml}</footer>`;
-    }
+    const needsCount = needsSec ? needsSec.lines.filter((l) => !isLineDone(l)).length : 0;
 
-    return { weatherSec, tilesHtml, appliedHtml };
+    // 8. Muted footers (Inbox first, then Applied — neither is a tile)
+    const renderMutedFooter = (sec, { cls, secKey, defaultTitle }) => {
+      if (!sec || !sec.lines.length) return "";
+      const label = toTitleCase(sec.s.title || defaultTitle);
+      const itemsHtml = sec.lines.map((l) => `<div class="applied-line">${esc(l.text)}</div>`).join("");
+      return `<footer class="muted-footer ${cls}" data-sec-key="${esc(secKey)}"><div class="applied-title">${esc(label)}</div>${itemsHtml}</footer>`;
+    };
+    const inboxHtml = renderMutedFooter(inboxSec, { cls: "inbox-footer", secKey: "inbox", defaultTitle: "Inbox" });
+    const appliedHtml = renderMutedFooter(appliedSec, { cls: "applied-footer", secKey: "applied", defaultTitle: "Applied from the Page" });
+
+    const gridInnerHtml = tiles.length ? packTiles(tiles) : "";
+    return { weatherSec, gridInnerHtml, inboxHtml, appliedHtml, needsCount };
   }
 
   _render() {
@@ -3267,7 +3608,7 @@ class MorningBriefCard extends HTMLElement {
     let staleHtml = "";
     let writtenDate = null;
     let updatedDate = null;
-    let dailyRendered = { weatherSec: null, tilesHtml: [], appliedHtml: "" };
+    let dailyRendered = { weatherSec: null, gridInnerHtml: "", inboxHtml: "", appliedHtml: "", needsCount: 0 };
 
     if (brief) {
       writtenDate = parseDate(brief.written);
@@ -3296,23 +3637,33 @@ class MorningBriefCard extends HTMLElement {
       const wInfo = extractWeatherInfo(dailyRendered.weatherSec && dailyRendered.weatherSec.s);
       let weatherHtml = "";
       if (wInfo) {
-        const tempParts = [];
-        if (wInfo.high) tempParts.push(`High ${wInfo.high}`);
-        if (wInfo.low) tempParts.push(`Low ${wInfo.low}`);
-        const chipLabel = tempParts.join(" · ");
+        let tempsStr = "";
+        if (wInfo.high && wInfo.low) tempsStr = `${wInfo.high} / ${wInfo.low}`;
+        else if (wInfo.high) tempsStr = `High ${wInfo.high}`;
+        else if (wInfo.low) tempsStr = `Low ${wInfo.low}`;
+        const chipLabel = [wInfo.condition, tempsStr].filter(Boolean).join(" · ");
         weatherHtml = `<div class="weather-wrap">
           <div class="weather-chip">
             <ha-icon class="weather-icon" icon="${esc(wInfo.icon)}"></ha-icon>
             ${chipLabel ? `<span class="weather-temps">${esc(chipLabel)}</span>` : ""}
           </div>
-          ${wInfo.firstText ? `<div class="weather-sub">${esc(wInfo.firstText)}</div>` : ""}
         </div>`;
       }
 
       const openTotal = allOpenTargets.length;
-      const answerHtml = openTotal > 0
-        ? `<button class="answer-badge" type="button" data-jump-open>${openTotal} to answer</button>`
-        : `<span class="chip all-answered">All answered</span>`;
+      const needsTotal = dailyRendered.needsCount || 0;
+      const badgeParts = [];
+      if (openTotal > 0) {
+        badgeParts.push(`<button class="answer-badge" type="button" data-jump-open>${openTotal} to answer</button>`);
+      }
+      if (needsTotal > 0) {
+        const needsLabel = needsTotal === 1 ? "1 needs you" : `${needsTotal} need you`;
+        badgeParts.push(`<button class="answer-badge needs-badge" type="button" data-jump-needs>${esc(needsLabel)}</button>`);
+      }
+      if (openTotal === 0 && needsTotal === 0) {
+        badgeParts.push(`<span class="chip all-answered">All answered</span>`);
+      }
+      const answerHtml = `<div class="banner-badges">${badgeParts.join("")}</div>`;
 
       bannerHtml = `<header class="banner">
         <div class="banner-top">
@@ -3330,7 +3681,7 @@ class MorningBriefCard extends HTMLElement {
     }
 
     const dailyGridHtml = brief
-      ? (dailyRendered.tilesHtml.length ? `<div class="grid">${dailyRendered.tilesHtml.join("")}</div>` : "")
+      ? (dailyRendered.gridInnerHtml ? `<div class="grid">${dailyRendered.gridInnerHtml}</div>` : "")
       : `<div class="empty">No brief yet.</div>`;
 
     const noteHtml = `<div class="note-box">
@@ -3347,7 +3698,7 @@ class MorningBriefCard extends HTMLElement {
     } else {
       parts.push(dailyGridHtml, weeklyRes.show ? weeklyRes.html : "");
     }
-    parts.push(dailyRendered.appliedHtml, noteHtml);
+    parts.push(dailyRendered.inboxHtml, dailyRendered.appliedHtml, noteHtml);
 
     this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card><div class="brief-root">${parts.join("")}</div></ha-card>`;
 
@@ -3368,6 +3719,11 @@ class MorningBriefCard extends HTMLElement {
     const jumpBtn = r.querySelector("[data-jump-open]");
     if (jumpBtn) {
       jumpBtn.addEventListener("click", () => this._jumpToFirstOpen(allOpenTargets));
+    }
+
+    const needsJumpBtn = r.querySelector("[data-jump-needs]");
+    if (needsJumpBtn) {
+      needsJumpBtn.addEventListener("click", () => this._jumpToNeeds());
     }
 
     r.querySelectorAll("[data-weekly-toggle]").forEach((btn) => {
@@ -3431,7 +3787,7 @@ ha-card {
   border-radius: var(--ha-card-border-radius, 12px);
 }
 .brief-root {
-  container-type: inline-size;
+  container: brief / inline-size;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -3500,7 +3856,7 @@ ha-card {
   gap: 4px;
   max-width: 100%;
 }
-@container (min-width: 600px) {
+@container brief (min-width: 600px) {
   .weather-wrap {
     align-items: flex-end;
     text-align: right;
@@ -3523,11 +3879,6 @@ ha-card {
   color: var(--primary-color, #03a9f4);
   flex: 0 0 auto;
 }
-.weather-sub {
-  font-size: 0.8em;
-  color: var(--secondary-text-color, #727272);
-  overflow-wrap: anywhere;
-}
 .banner-foot {
   display: flex;
   flex-wrap: wrap;
@@ -3536,6 +3887,12 @@ ha-card {
   gap: 8px;
   padding-top: 8px;
   border-top: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
+}
+.banner-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 .meta {
   font-size: 0.82em;
@@ -3554,21 +3911,42 @@ ha-card {
   font-weight: 600;
   cursor: pointer;
 }
+.answer-badge.needs-badge {
+  border-color: var(--warning-color, #ffa000);
+  background: var(--ha-card-background, var(--card-background-color, #fff));
+  color: var(--warning-color, #f57c00);
+}
 .chip.all-answered {
   border-color: var(--success-color, #43a047);
   color: var(--success-color, #43a047);
 }
 
-/* Grid & Tiles */
+/* Grid, Masonry & Tiles */
 .grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: 14px;
-  align-items: start;
 }
-@container (min-width: 600px) {
-  .grid {
+.pair {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.pair > .col {
+  display: contents;
+}
+@container brief (min-width: 600px) {
+  .pair {
+    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    align-items: start;
+  }
+  .pair > .col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
   }
 }
 .tile {
@@ -3579,6 +3957,10 @@ ha-card {
   padding: 14px;
   min-width: 0;
   box-sizing: border-box;
+  transition: box-shadow 0.25s ease;
+}
+.tile.highlight {
+  box-shadow: 0 0 0 2px var(--warning-color, #ffa000);
 }
 .tile.edge-urgent {
   border-left-color: var(--error-color, #db4437);
@@ -3590,14 +3972,7 @@ ha-card {
   border-left-color: var(--primary-color, #03a9f4);
 }
 .tile-full {
-  grid-column: 1 / -1;
-}
-.tile-compact {
-  padding: 12px 14px;
-}
-.tile-compact .line {
-  font-size: 0.85em;
-  padding: 2px 0;
+  width: 100%;
 }
 .tile-head {
   display: flex;
@@ -3638,25 +4013,39 @@ ha-card {
 
 /* Stats Row */
 .stats-row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(var(--stat-cols, 1), minmax(0, 1fr));
   gap: 8px;
   margin-bottom: 12px;
 }
 .stat {
-  flex: 1 1 auto;
-  min-width: 84px;
+  container-type: inline-size;
+  min-width: 0;
   background: var(--ha-card-background, var(--card-background-color, #fff));
   border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
   border-radius: 10px;
-  padding: 8px 10px;
+  padding: 8px;
+  box-sizing: border-box;
 }
 .stat-val {
-  font-size: 1.35em;
-  font-weight: 700;
   line-height: 1.2;
   color: var(--primary-text-color, #212121);
+  min-width: 0;
   white-space: nowrap;
+}
+.stat-main {
+  display: block;
+  font-size: clamp(0.85rem, 18cqi, 1.35rem);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.stat-sub {
+  display: block;
+  font-size: clamp(0.68rem, 11cqi, 0.82rem);
+  font-weight: 500;
+  color: var(--secondary-text-color, #727272);
+  white-space: nowrap;
+  margin-top: 2px;
 }
 .stat-lbl {
   font-size: 0.78em;
@@ -3728,7 +4117,7 @@ ha-card {
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
-@container (min-width: 600px) {
+@container brief (min-width: 600px) {
   .action-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -3738,6 +4127,8 @@ ha-card {
   border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
   border-radius: 10px;
   padding: 10px 12px;
+  box-sizing: border-box;
+  min-width: 0;
 }
 .action-card.urgent {
   border-left: 3px solid var(--error-color, #db4437);
@@ -4067,8 +4458,8 @@ ha-card {
   flex: 0 0 auto;
 }
 
-/* Applied Footer */
-.applied-footer {
+/* Muted Footers (Inbox, Applied) */
+.muted-footer {
   padding: 8px 4px 0;
   border-top: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
   color: var(--secondary-text-color, #727272);

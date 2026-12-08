@@ -344,14 +344,26 @@ const THEMES = {
   },
 };
 
+let briefData = syntheticBrief;
+let weeklyData = syntheticWeekly;
+let repliesData = syntheticReplies;
+
+if (process.env.BRIEF_JSON) {
+  const loaded = JSON.parse(fs.readFileSync(process.env.BRIEF_JSON, "utf8"));
+  briefData = loaded && loaded.Brief ? loaded.Brief : null;
+  weeklyData = loaded && loaded.Weekly ? loaded.Weekly : null;
+  repliesData = loaded && Array.isArray(loaded.Replies) ? loaded.Replies : [];
+}
+
+const morningBriefItems = [];
+if (briefData) morningBriefItems.push({ uid: "b1", summary: "Brief", description: JSON.stringify(briefData) });
+if (weeklyData) morningBriefItems.push({ uid: "w1", summary: "Weekly", description: JSON.stringify(weeklyData) });
+
 function renderHtml(themeName, theme) {
   const varsCss = Object.entries(theme.vars).map(([k, v]) => `  ${k}: ${v};`).join("\n");
   const dataJson = JSON.stringify({
-    "todo.morning_brief": [
-      { uid: "b1", summary: "Brief", description: JSON.stringify(syntheticBrief) },
-      { uid: "w1", summary: "Weekly", description: JSON.stringify(syntheticWeekly) },
-    ],
-    "todo.brief_replies": syntheticReplies,
+    "todo.morning_brief": morningBriefItems,
+    "todo.brief_replies": repliesData,
   }).replace(/<\/script>/gi, "<\\/script>");
 
   return `<!DOCTYPE html>
