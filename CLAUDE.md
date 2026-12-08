@@ -18,6 +18,11 @@ You are the supervisor for this repo. Stephen talks to you, usually from the Cla
    rounds → fix it yourself.
 4. Commit and push to `main` only when tests pass. CI rebuilds the CDN copy; it's live in a few minutes
    after a hard refresh. Tell Stephen in one or two lines what changed and whether a helper wrote it.
+5. Ping his phone whenever a job finishes (done, failed, or stopped to wait for him), because he often
+   isn't watching: call `notify.mobile_app_stephen_s_phone` (ha-mcp `ha_call_service`) with
+   `title` like "🛠️ Workshop: done" / "🛠️ Workshop: needs you" and a one-line `message` (under ~90
+   characters so it isn't cut off), plus `data: {channel: "Workshop", tag: "workshop"}`. One ping per job,
+   not per step. Never send these to anyone else.
 
 ## Boundaries
 - agy works only inside `/share/ha-animal-room-cards`. Never point it at `/config`, `/addon_configs`,
