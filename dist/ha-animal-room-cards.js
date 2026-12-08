@@ -2123,6 +2123,8 @@ window.customCards.push({ type: "isopod-room-card", name: "Isopod Room", descrip
 const DEFAULT_BRIEF = "todo.morning_brief";
 const DEFAULT_REPLIES = "todo.brief_replies";
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const EIGHT_DAYS_MS = 8 * 24 * 60 * 60 * 1000;
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const parse = (d) => { try { const j = JSON.parse(d || "{}"); return j && typeof j === "object" && !Array.isArray(j) ? j : {}; } catch (e) { return {}; } };
@@ -2142,6 +2144,11 @@ const fmtTime = (d) => {
 };
 
 const fmtDayTime = (d) => `${DAYS[d.getDay()]} ${fmtTime(d)}`;
+const fmtDayMonthDate = (d) => `${DAYS[d.getDay()]} ${MONTHS[d.getMonth()]} ${d.getDate()}`;
+const sameLocalDay = (a, b) =>
+  a.getFullYear() === b.getFullYear() &&
+  a.getMonth() === b.getMonth() &&
+  a.getDate() === b.getDate();
 
 const lastFiveAm = (now = new Date()) => {
   const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 5, 0, 0, 0);
@@ -2224,6 +2231,7 @@ class MorningBriefCard extends HTMLElement {
     this._recatOpen = null;
     this._noteBusy = false;
     this._noteDraft = "";
+    this._weeklyExpanded = null;
     this.attachShadow({ mode: "open" });
     this._subscribe();
     this._render();
@@ -2346,59 +2354,32 @@ class MorningBriefCard extends HTMLElement {
     this._render();
   }
 
-  _render() {
-    if (!this.shadowRoot) return;
-    const oldInput = this.shadowRoot.getElementById("note-input");
-    if (oldInput && !this._noteBusy) this._noteDraft = oldInput.value;
-
-    const briefItem = (this._briefItems || []).find((it) => it && it.summary === "Brief");
-    const brief = parseBrief(briefItem);
-
-    if (!brief) {
-      this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card><div class="empty">No brief yet.</div></ha-card>`;
-      return;
-    }
-
-    const writtenDate = parseDate(brief.written);
-    const updatedDate = parseDate(brief.updated);
-    const cutoff = lastFiveAm(new Date());
-    const stale = !writtenDate || writtenDate.getTime() < cutoff.getTime();
-    const staleSub = writtenDate ? `Last written ${fmtDayTime(writtenDate)}.` : "It has never run.";
-
-    const bannerHtml = stale
-      ? `<div class="stale-banner" role="alert"><div class="stale-title">The Morning Brief Didn't Run Today</div><div class="stale-sub">${esc(staleSub)}</div></div>`
-      : "";
-
-    const metaParts = [];
-    if (writtenDate) metaParts.push(`Written ${fmtTime(writtenDate)}`);
-    if (updatedDate) metaParts.push(`updated ${fmtTime(updatedDate)}`);
-    const headerHtml = (metaParts.length || brief.shape)
-      ? `<div class="header">${metaParts.length ? `<div class="meta">${esc(metaParts.join(" · "))}</div>` : ""}${brief.shape ? `<div class="shape">${esc(brief.shape)}</div>` : ""}</div>`
-      : "";
-
-    const openRefs = this._openReplyRefs();
-    const entries = new Map();
-    const orderedSections = brief.sections
+  _renderSections(rawSections, { prefix, reorder, categories, openRefs, entries }) {
+    const list = rawSections
       .map((s, idx) => ({
         s,
         idx,
-        pri: secPriority(s),
+        pri: reorder ? secPriority(s) : 0,
         lines: Array.isArray(s.lines)
           ? s.lines.filter((l) => l && typeof l === "object" && typeof l.text === "string" && l.text.length > 0)
           : [],
       }))
-      .filter((x) => x.lines.length > 0)
-      .sort((a, b) => a.pri - b.pri || a.idx - b.idx);
+      .filter((x) => x.lines.length > 0);
 
-    const sectionsHtml = orderedSections.map(({ s, lines }, si) => {
+    if (reorder) {
+      list.sort((a, b) => a.pri - b.pri || a.idx - b.idx);
+    }
+
+    let openCount = 0;
+    const html = list.map(({ s, lines }, si) => {
       const title = s.title || s.key || "";
       const linesHtml = lines.map((line, li) => {
         const id = typeof line.id === "string" ? line.id : "";
-        const key = id || `_s${si}_l${li}`;
+        const key = id ? `${prefix}${id}` : `${prefix}_s${si}_l${li}`;
         const actions = Array.isArray(line.actions)
           ? line.actions.filter((a) => a && typeof a === "object" && typeof a.kind === "string" && typeof a.label === "string")
           : [];
-        const entry = { key, id, text: line.text, actions };
+        const entry = { key, id, text: line.text, actions, categories };
         entries.set(key, entry);
 
         const flagCls = line.flag === "urgent" ? " urgent" : line.flag === "warn" ? " warn" : "";
@@ -2415,13 +2396,14 @@ class MorningBriefCard extends HTMLElement {
         } else if (isQueued) {
           chipHtml = `<span class="chip queued">✓ Queued</span>`;
         } else if (actions.length) {
+          openCount++;
           actionsHtml = `<div class="actions">${actions.map((a, ai) =>
             `<button class="act" type="button" data-line-key="${esc(key)}" data-act-idx="${ai}" data-kind="${esc(a.kind)}" ${busy ? "disabled" : ""}>${esc(a.label)}</button>`
           ).join("")}</div>`;
 
           if (this._recatOpen === key) {
-            const catBtns = brief.categories.length
-              ? brief.categories.map((cat, ci) =>
+            const catBtns = categories.length
+              ? categories.map((cat, ci) =>
                   `<button class="act pick-btn" type="button" data-pick-key="${esc(key)}" data-cat-idx="${ci}" ${busy ? "disabled" : ""}>${esc(cat)}</button>`
                 ).join("")
               : `<div class="muted">No categories configured.</div>`;
@@ -2435,6 +2417,111 @@ class MorningBriefCard extends HTMLElement {
       return `<section class="section" data-sec-key="${esc(s.key || "")}"><div class="section-title">${esc(title)}</div>${linesHtml}</section>`;
     }).join("");
 
+    return { html, openCount };
+  }
+
+  _render() {
+    if (!this.shadowRoot) return;
+    const oldInput = this.shadowRoot.getElementById("note-input");
+    if (oldInput && !this._noteBusy) this._noteDraft = oldInput.value;
+
+    const now = new Date();
+    const items = this._briefItems || [];
+    const briefItem = items.find((it) => it && it.summary === "Brief");
+    const weeklyItem = items.find((it) => it && it.summary === "Weekly");
+    const brief = parseBrief(briefItem);
+    const weekly = parseBrief(weeklyItem);
+
+    const weeklyWrittenDate = weekly ? parseDate(weekly.written) : null;
+    const weeklyUpdatedDate = weekly ? parseDate(weekly.updated) : null;
+    const showWeekly = !!(weekly && weeklyWrittenDate && (now.getTime() - weeklyWrittenDate.getTime()) <= EIGHT_DAYS_MS);
+
+    if (!brief && !showWeekly) {
+      this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card><div class="empty">No brief yet.</div></ha-card>`;
+      return;
+    }
+
+    const openRefs = this._openReplyRefs();
+    const entries = new Map();
+
+    let bannerHtml = "";
+    let dailyHtml = "";
+    if (brief) {
+      const writtenDate = parseDate(brief.written);
+      const updatedDate = parseDate(brief.updated);
+      const cutoff = lastFiveAm(now);
+      const stale = !writtenDate || writtenDate.getTime() < cutoff.getTime();
+      const staleSub = writtenDate ? `Last written ${fmtDayTime(writtenDate)}.` : "It has never run.";
+
+      bannerHtml = stale
+        ? `<div class="stale-banner" role="alert"><div class="stale-title">The Morning Brief Didn't Run Today</div><div class="stale-sub">${esc(staleSub)}</div></div>`
+        : "";
+
+      const metaParts = [];
+      if (writtenDate) metaParts.push(`Written ${fmtTime(writtenDate)}`);
+      if (updatedDate) metaParts.push(`updated ${fmtTime(updatedDate)}`);
+      const headerHtml = (metaParts.length || brief.shape)
+        ? `<div class="header">${metaParts.length ? `<div class="meta">${esc(metaParts.join(" · "))}</div>` : ""}${brief.shape ? `<div class="shape">${esc(brief.shape)}</div>` : ""}</div>`
+        : "";
+
+      const dailyRes = this._renderSections(brief.sections, {
+        prefix: "",
+        reorder: true,
+        categories: brief.categories,
+        openRefs,
+        entries,
+      });
+      dailyHtml = `${headerHtml}${dailyRes.html}`;
+    } else {
+      dailyHtml = `<div class="empty">No brief yet.</div>`;
+    }
+
+    let weeklyHtml = "";
+    let weeklyProminent = false;
+    let weeklyExpanded = false;
+    if (showWeekly) {
+      weeklyProminent = now.getDay() === 0 || sameLocalDay(weeklyWrittenDate, now);
+      weeklyExpanded = weeklyProminent ? true : this._weeklyExpanded === true;
+      const weeklyCats = weekly.categories.length ? weekly.categories : (brief ? brief.categories : []);
+      const weeklyRes = this._renderSections(weekly.sections, {
+        prefix: "w:",
+        reorder: false,
+        categories: weeklyCats,
+        openRefs,
+        entries,
+      });
+
+      const writtenLabel = `Written ${fmtDayMonthDate(weeklyWrittenDate)}`;
+      if (weeklyExpanded) {
+        const weeklyMetaParts = [writtenLabel];
+        if (weeklyUpdatedDate) weeklyMetaParts.push(`updated ${fmtTime(weeklyUpdatedDate)}`);
+        const collapseBtn = !weeklyProminent
+          ? `<button class="act weekly-collapse" type="button" data-weekly-toggle aria-expanded="true">Collapse</button>`
+          : "";
+        weeklyHtml = `<div class="weekly-block expanded" data-weekly-pos="${weeklyProminent ? "above" : "below"}">
+          <div class="weekly-head">
+            <div class="weekly-head-main">
+              <div class="weekly-head-row"><span class="weekly-title">This Week</span><span class="meta">${esc(weeklyMetaParts.join(" · "))}</span></div>
+              ${weekly.shape ? `<div class="shape">${esc(weekly.shape)}</div>` : ""}
+            </div>
+            ${collapseBtn}
+          </div>
+          ${weeklyRes.html}
+        </div>`;
+      } else {
+        const openLabel = weeklyRes.openCount > 0 ? `${weeklyRes.openCount} open` : "Nothing open";
+        weeklyHtml = `<div class="weekly-block collapsed" data-weekly-pos="below">
+          <button class="weekly-toggle" type="button" data-weekly-toggle aria-expanded="false">
+            <span class="weekly-title">This Week</span>
+            <span class="weekly-sep" aria-hidden="true">·</span>
+            <span class="meta">${esc(writtenLabel)}</span>
+            <span class="weekly-sep" aria-hidden="true">·</span>
+            <span class="weekly-open${weeklyRes.openCount === 0 ? " none" : ""}">${esc(openLabel)}</span>
+          </button>
+        </div>`;
+      }
+    }
+
     const noteHtml = `<div class="note-box">
       <div class="note-title">Something Else…</div>
       <div class="note-row">
@@ -2443,7 +2530,11 @@ class MorningBriefCard extends HTMLElement {
       </div>
     </div>`;
 
-    this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card>${bannerHtml}${headerHtml}${sectionsHtml}${noteHtml}</ha-card>`;
+    const bodyHtml = showWeekly && weeklyProminent
+      ? `${bannerHtml}${weeklyHtml}${dailyHtml}${noteHtml}`
+      : `${bannerHtml}${dailyHtml}${weeklyHtml}${noteHtml}`;
+
+    this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card>${bodyHtml}</ha-card>`;
 
     const r = this.shadowRoot;
     const noteInput = r.getElementById("note-input");
@@ -2459,6 +2550,13 @@ class MorningBriefCard extends HTMLElement {
     const noteSend = r.getElementById("note-send");
     if (noteSend) noteSend.addEventListener("click", () => this._onNoteSend());
 
+    r.querySelectorAll("[data-weekly-toggle]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this._weeklyExpanded = !weeklyExpanded;
+        this._render();
+      });
+    });
+
     r.querySelectorAll("[data-act-idx]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const entry = entries.get(btn.dataset.lineKey);
@@ -2470,7 +2568,7 @@ class MorningBriefCard extends HTMLElement {
     r.querySelectorAll("[data-cat-idx]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const entry = entries.get(btn.dataset.pickKey);
-        const cat = brief.categories[Number(btn.dataset.catIdx)];
+        const cat = entry && entry.categories[Number(btn.dataset.catIdx)];
         if (entry && cat !== undefined) this._onRecatPick(entry, cat);
       });
     });
@@ -2658,6 +2756,73 @@ ha-card {
   background: transparent;
   color: var(--primary-text-color, #212121);
   font: inherit;
+}
+.weekly-block {
+  border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
+  border-radius: 10px;
+}
+.weekly-block[data-weekly-pos="above"] {
+  margin-bottom: 16px;
+}
+.weekly-block[data-weekly-pos="below"] {
+  margin-top: 16px;
+}
+.weekly-block.expanded {
+  padding: 12px 14px;
+}
+.weekly-block.collapsed {
+  padding: 0;
+}
+.weekly-toggle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--primary-text-color, #212121);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.weekly-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.weekly-head-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.weekly-head-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.weekly-title {
+  font-weight: 700;
+  font-size: 1em;
+}
+.weekly-sep {
+  color: var(--secondary-text-color, #727272);
+}
+.weekly-open {
+  font-size: 0.9em;
+  font-weight: 500;
+  color: var(--primary-color, #03a9f4);
+}
+.weekly-open.none {
+  color: var(--secondary-text-color, #727272);
+  font-weight: 400;
+}
+.weekly-collapse {
+  flex: 0 0 auto;
 }
 `;
 

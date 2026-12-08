@@ -58,7 +58,7 @@ Data lives in Home Assistant `local_todo` lists. Each item's `summary` is the di
 | `todo.isopods` | Isopod bins: care card JSON, count, added, notes, starter price/size, archived (archived sets status `completed`) |
 | `todo.isopod_log` | Colony log: `{type:"event", id, date, sortKey, species, event, qty, price, what, cat, buyer, note}`, weekly `{type:"week", week, done, missed}`, and legacy summary-only lines |
 | `todo.isopod_notes` | Background note plus the `Page Settings` item for the Isopod Grove page |
-| `todo.morning_brief` | Morning Brief document in the `"Brief"` item (`v`, `written`, `updated`, `shape`, `categories`, `sections`) |
+| `todo.morning_brief` | Morning Brief document in the `"Brief"` item and optional weekly summary in the `"Weekly"` item (`v`, `written`, `updated`, `shape`, `categories`, `sections`) |
 | `todo.brief_replies` | Open reply items (`status: "needs_action"`) queued by `script.brief_reply` (`kind`, `ref`, `value`, `ts`) |
 
 `sortKey` = Phoenix local midnight of `date` in ms (UTC-7, no DST) plus the time-of-day part.
