@@ -1,7 +1,6 @@
 # Instructions for coding agents (Jules, Gemini, Claude)
 
-This repo holds three custom Lovelace cards for a Home Assistant setup. Home Assistant
-pulls this repo automatically and serves the files from `/config/www/cards/`, so a merged
+XX this repo automatically and serves the files from `/config/www/cards/`, so a merged
 change goes live on the next sync plus a hard refresh.
 
 ## Files
