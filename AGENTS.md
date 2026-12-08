@@ -1,6 +1,6 @@
 # Instructions for coding agents (Antigravity, Gemini, Claude)
 
-This repo holds four custom Lovelace cards for a Home Assistant setup. Home Assistant loads
+This repo holds five custom Lovelace cards for a Home Assistant setup. Home Assistant loads
 `dist/ha-animal-room-cards.js` from the jsDelivr CDN (`@main`). When a change is merged to main,
 the CI workflow refreshes the CDN copy, so it's live within a few minutes plus a hard refresh.
 
@@ -16,6 +16,8 @@ the CI workflow refreshes the CDN copy, so it's live within a few minutes plus a
   It keeps its earthy/witchy look (`I_THEME`: moss, parchment, gold). Don't restyle it to match the others.
 - `cards/morning-brief-card.js` defines `custom:morning-brief-card` (Morning Brief page).
   Uses Home Assistant's default theme variables (clean/calm, not the animal-page themes). See `docs/brief-schema.md`.
+- `cards/packages-card.js` defines `custom:packages-card` (Packages tracker backed by `todo.packages`).
+  Self-contained IIFE using Home Assistant's default light/dark theme variables (not the animal-page themes).
 - `dist/ha-animal-room-cards.js` is GENERATED from `cards/shared.js` + all card files by `npm run build`. Home Assistant loads only this file. Never edit it by hand.
 - `test/` holds jsdom tests that render the cards with fake data and click through them.
 
@@ -60,6 +62,7 @@ Data lives in Home Assistant `local_todo` lists. Each item's `summary` is the di
 | `todo.isopod_notes` | Background note plus the `Page Settings` item for the Isopod Grove page |
 | `todo.morning_brief` | Morning Brief document in the `"Brief"` item and optional weekly summary in the `"Weekly"` item (`v`, `written`, `updated`, `shape`, `categories`, `sections`; optional section `stats`, `"purchases"` section, and optional line `done` boolean/string, `time`, `status`, `badge`) |
 | `todo.brief_replies` | Open reply items (`status: "needs_action"`) queued by `script.brief_reply` (`kind`, `ref`, `value`, `ts`) |
+| `todo.packages` | Incoming packages: `summary` is the package name; `description` holds optional header line plus `Key: value` lines (`Status`, `Seller`, `Order`, `Tracking`, `Carrier`, `ETA`, `Live`, `Updated`); `due` as fallback ETA; `completed` items updated/completed today show as Delivered Today |
 
 `sortKey` = Phoenix local midnight of `date` in ms (UTC-7, no DST) plus the time-of-day part.
 
@@ -79,4 +82,4 @@ order, tile, density (roomy/compact), accent (preset names), and reptile freezer
 them with `_st()`. Don't bypass this or let any setting inject raw HTML/CSS.
 
 ## Testing
-`npm install` once, then `npm test`. Tests live in `test/test2.js`...`test8.js`; `test/run.js` checks syntax of all card files (including `cards/shared.js`) and the built bundle, and fails on any JS error.
+`npm install` once, then `npm test`. Tests live in `test/test2.js`...`test10.js`; `test/run.js` checks syntax of all card files (including `cards/shared.js`) and the built bundle, and fails on any JS error.

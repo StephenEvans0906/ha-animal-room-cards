@@ -18,6 +18,13 @@ const bundleCode = fs.readFileSync(bundlePath, "utf8").replace(/<\/script>/gi, "
 const now = new Date();
 const isoAt = (dayOffset, hh, mm) =>
   new Date(now.getFullYear(), now.getMonth(), now.getDate() + dayOffset, hh, mm, 0).toISOString();
+const ymdAt = (dayOffset) => {
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + dayOffset);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+};
 
 const syntheticBrief = {
   v: 1,
@@ -461,8 +468,216 @@ card.hass = fakeHass;
 `;
 }
 
+const syntheticPackages = [
+  {
+    uid: "pkg-1",
+    summary: "Sunridge Bugs — 500 Crickets",
+    status: "needs_action",
+    description: [
+      "Out for Delivery · FedEx …9012",
+      "Status: Out for Delivery",
+      "Carrier: FedEx",
+      "Tracking: 123456789012",
+      `ETA: ${ymdAt(0)}`,
+      "Live: yes",
+      `Updated: ${ymdAt(0)} 08:15`,
+    ].join("\n"),
+  },
+  {
+    uid: "pkg-2",
+    summary: "Meadow Terrariums — Live Moss Starter Kit",
+    status: "needs_action",
+    description: [
+      "Status: In Transit",
+      "Carrier: UPS",
+      "Tracking: 1Z999AA10123456784",
+      `ETA: ${ymdAt(1)}`,
+      "Live: live plants",
+      `Updated: ${ymdAt(0)} 06:40`,
+    ].join("\n"),
+  },
+  {
+    uid: "pkg-3",
+    summary: "Northwind Feeders — Ceramic Heat Emitter",
+    status: "needs_action",
+    description: [
+      "Status: Weather delay",
+      "Carrier: USPS",
+      "Tracking: 9400111899223456783291",
+      `ETA: ${ymdAt(-2)}`,
+      "Live: no",
+      `Updated: ${ymdAt(0)} 07:05`,
+    ].join("\n"),
+  },
+  {
+    uid: "pkg-4",
+    summary: "Cedar Craft Co — Brass Shelf Brackets (Set of 4)",
+    status: "needs_action",
+    description: [
+      "Status: Shipped",
+      "Carrier: DHL",
+      "Tracking: 7788990011",
+      `ETA: ${ymdAt(3)}`,
+    ].join("\n"),
+  },
+  {
+    uid: "pkg-5",
+    summary: "Digital Hygrometer Probe Replacement Pack",
+    status: "needs_action",
+    description: [
+      "Status: Processing",
+      "Seller: Amazon",
+      "Order: 111-2222222-3333333",
+      `ETA: ${ymdAt(10)}`,
+    ].join("\n"),
+  },
+  {
+    uid: "pkg-6",
+    summary: "Handmade Terrarium Driftwood Piece",
+    status: "needs_action",
+    description: "Status: Order placed",
+  },
+  {
+    uid: "pkg-7",
+    summary: "Summit Books — Field Guide to Mosses",
+    status: "completed",
+    description: [
+      "Status: Delivered (confirmed)",
+      "Carrier: USPS",
+      "Tracking: 9200190123456789012345",
+      `ETA: ${ymdAt(0)}`,
+      `Updated: ${ymdAt(0)} 10:42`,
+    ].join("\n"),
+  },
+  {
+    uid: "pkg-8",
+    summary: "Old Completed Package (Should Be Hidden)",
+    status: "completed",
+    description: `Status: Delivered\nUpdated: ${ymdAt(-3)} 14:00`,
+  },
+];
+
+let packagesData = syntheticPackages;
+if (process.env.PACKAGES_JSON) {
+  const loadedPkg = JSON.parse(fs.readFileSync(process.env.PACKAGES_JSON, "utf8"));
+  packagesData = loadedPkg && Array.isArray(loadedPkg.items) ? loadedPkg.items : [];
+}
+
+function renderPackagesHtml(themeName, theme) {
+  const varsCss = Object.entries(theme.vars).map(([k, v]) => `  ${k}: ${v};`).join("\n");
+  const dataJson = JSON.stringify(packagesData).replace(/<\/script>/gi, "<\\/script>");
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packages Card Preview (${themeName})</title>
+<style>
+:root {
+${varsCss}
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 16px;
+  background: ${theme.pageBg};
+  color: var(--primary-text-color);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+#mount {
+  width: 100%;
+  margin: 0 auto;
+}
+#toast {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--primary-text-color);
+  color: var(--ha-card-background);
+  font-size: 0.9em;
+  display: none;
+  z-index: 99;
+}
+</style>
+</head>
+<body>
+<div id="mount"></div>
+<div id="toast"></div>
+<script>
+if (!customElements.get("ha-card")) {
+  customElements.define("ha-card", class extends HTMLElement {});
+}
+if (!customElements.get("ha-icon")) {
+  customElements.define("ha-icon", class extends HTMLElement {
+    connectedCallback() {
+      this.style.display = "inline-block";
+      this.style.width = "18px";
+      this.style.height = "18px";
+      this.style.borderRadius = "4px";
+      this.style.background = "currentColor";
+      this.style.opacity = "0.55";
+      this.setAttribute("aria-hidden", "true");
+    }
+  });
+}
+</script>
+<script>
+${bundleCode}
+</script>
+<script>
+let PREVIEW_ITEMS = ${dataJson};
+let subCb = null;
+const fakeHass = {
+  states: {
+    "todo.packages": { state: String(PREVIEW_ITEMS.length), last_updated: new Date().toISOString(), last_changed: new Date().toISOString() },
+  },
+  connection: {
+    subscribeMessage(cb, msg) {
+      subCb = cb;
+      setTimeout(() => cb({ items: PREVIEW_ITEMS }), 0);
+      return Promise.resolve(() => { subCb = null; });
+    },
+    async sendMessagePromise(m) {
+      if (m && m.type === "todo/item/list") return { items: PREVIEW_ITEMS };
+      return {};
+    },
+  },
+  async callService(domain, service, data) {
+    if (domain === "todo" && service === "update_item" && data && data.rename) {
+      PREVIEW_ITEMS = PREVIEW_ITEMS.map((it) => it.uid === data.item ? { ...it, summary: data.rename } : it);
+      if (subCb) subCb({ items: PREVIEW_ITEMS });
+    }
+  },
+};
+const toastEl = document.getElementById("toast");
+let toastTimer = null;
+document.body.addEventListener("hass-notification", (e) => {
+  toastEl.textContent = e.detail && e.detail.message ? e.detail.message : "";
+  toastEl.style.display = "block";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toastEl.style.display = "none"; }, 3000);
+});
+const card = document.createElement("packages-card");
+card.style.width = "100%";
+card.setConfig({ title: "Packages" });
+document.getElementById("mount").appendChild(card);
+card.hass = fakeHass;
+</script>
+</body>
+</html>
+`;
+}
+
 for (const [name, theme] of Object.entries(THEMES)) {
   const outPath = path.join(outDir, `out-${name}.html`);
   fs.writeFileSync(outPath, renderHtml(name, theme), "utf8");
   console.log(`wrote ${path.relative(root, outPath)}`);
+
+  const pkgPath = path.join(outDir, `packages-${name}.html`);
+  fs.writeFileSync(pkgPath, renderPackagesHtml(name, theme), "utf8");
+  console.log(`wrote ${path.relative(root, pkgPath)}`);
 }
