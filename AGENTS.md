@@ -1,0 +1,61 @@
+# Instructions for coding agents (Jules, Gemini, Claude)
+
+This repo holds three custom Lovelace cards for Stephen's Home Assistant. Home Assistant
+pulls this repo automatically and serves the files from `/config/www/cards/`, so a merged
+change goes live on the next sync plus a hard refresh.
+
+## Files
+- `cards/animal-room-cards.js` defines two cards that share a `BaseRoomCard` class:
+  - `custom:reptile-room-card` (Reptiles page, warm "terrarium" theme `R_THEME`)
+  - `custom:fish-room-card` (Fish Room page, "deep water" theme `F_THEME`)
+- `cards/isopod-room-card.js` defines `custom:isopod-room-card` (Jennie's Isopod Grove).
+  It keeps its earthy/witchy look (moss, parchment, gold). Don't restyle it to match the others.
+- `test/` holds jsdom tests that render the cards with fake data and click through them.
+
+## Rules (must follow)
+1. Run `npm test` before every PR and only open the PR if it passes. Add a test step when you add a feature.
+2. Never rename or remove the Home Assistant scripts, lists, or fields the cards call (below).
+   The cards only read lists and call scripts; they never edit scripts or automations.
+3. Every button that changes something must show a toast confirming success or the error
+   (use `_toast`, `_logVia`, `_script`). No silent actions.
+4. Short title-type labels use Title Case ("Log a Purchase", "Water Heater"). Sentences stay normal case.
+5. Show metric with imperial in parentheses, and imperial with metric, e.g. `244 g (8.6 oz)`, `80.0°F (26.7°C)`.
+6. Keep emoji use light and functional. Don't add decorative emoji.
+7. Keep everything in one self-contained file per card (no imports, no build step, no external URLs).
+8. Escape anything from data with `esc()` before putting it in HTML.
+9. Keep the page settings layer working: `_lbl`, `_show`, `_sections`, `_styleExtra` (see below).
+   If you add a section or tile field, also add its key to `script.page_settings_update`'s whitelist
+   in the PR description so Stephen or Claude can add it on the Home Assistant side.
+
+## Data model
+Data lives in Home Assistant `local_todo` lists. Each item's `summary` is the display text and its
+`description` is a JSON record. The cards subscribe with the websocket message
+`todo/item/subscribe` and write with `todo.update_item` / `todo.remove_item` or by calling scripts.
+
+| List | What's in it |
+|---|---|
+| `todo.reptiles` | One item per animal: id, species, sex, prey, feedDays, freezerItem, preyPct [min,max], haTemp/haRh sensor ids, tgt targets, morph, hets, price, archived |
+| `todo.reptile_log` | Dated events: feed, refuse, blue, shed, weight, freezer (buy/count, qty, price), expense (what, price, cat), with `date`, `sortKey` |
+| `todo.reptile_freezer` | Frozen feeder sizes: id, name, source (shop/order), vendor, unitCost, nextItem, bag |
+| `todo.reptile_briefing` | Reference docs plus the `Page Settings` item for the Reptiles page |
+| `todo.fish_tanks` | One item per tank: id, group, size, wcDays (0 = no schedule), livestock [{name,count}], equipmentList [{name,kind,every,last}], salePrice, keepMin, planned |
+| `todo.fish_log` | Dated events: wc, filter, sale, expense, added, loss, count, molt, berried... with tankId, what, count, pct, price |
+| `todo.fish_notes` | Background note plus the `Page Settings` item for the Fish Room page |
+| `todo.isopods` / `todo.isopod_log` | Isopod bins (care card JSON, count, starter price/size) and the colony log |
+
+`sortKey` = Phoenix local midnight of `date` in ms (UTC-7, no DST) plus the time-of-day part.
+
+## Scripts the cards call (names are fixed)
+`script.reptile_log`, `script.reptile_update`, `script.reptile_assistant`, `script.fish_log`,
+`script.fish_tank_update`, `script.fish_assistant`, `script.page_settings_update`,
+`script.isopod_log`, `script.isopod_add`, `script.isopod_research`, `script.isopod_assistant`.
+They're called through `call_service` with `return_response: true` and return `{ok, summary}` or `{ok:false, error}`.
+
+## Page settings layer
+The "Log or ask anything…" box lets Gemini change a whitelisted set of layout settings stored in the
+`Page Settings` item: labels, hide, order, tile, density (roomy/compact), accent (preset names),
+and reptile freezer thresholds. Cards read them with `_st()`. Don't bypass this or let any setting
+inject raw HTML/CSS.
+
+## Testing
+`npm install` once, then `npm test`. Tests live in `test/test2.js`...`test6.js`; `test/run.js` fails on any JS error.

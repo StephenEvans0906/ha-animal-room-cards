@@ -1,0 +1,7 @@
+{
+  "name": "ha-animal-room-cards",
+  "private": true,
+  "description": "Home Assistant custom cards: Reptile Room, Fish Room, Isopod Grove",
+  "scripts": { "test": "node test/run.js" },
+  "devDependencies": { "jsdom": "^24.0.0" }
+}
