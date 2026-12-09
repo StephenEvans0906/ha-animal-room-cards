@@ -3498,9 +3498,8 @@ class MorningBriefCard extends HTMLElement {
       }).join("");
 
       const purchInfos = purchaseItems.map((item) => {
-        const info = this._prepareLine(item.line, { prefix: "", secIdx: item.secIdx, lineIdx: item.lineIdx, categories: cats, openRefs, entries });
-        if (info.isOpen) openTargets.push({ key: info.key, id: info.id, weekly: false, purchases: true, tileId: null });
-        return info;
+        // Purchase rows only offer an optional ✏️ recategorize, so they don't count as "to answer".
+        return this._prepareLine(item.line, { prefix: "", secIdx: item.secIdx, lineIdx: item.lineIdx, categories: cats, openRefs, entries });
       });
 
       let purchasesHtml = "";

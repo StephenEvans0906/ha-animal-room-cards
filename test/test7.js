@@ -580,8 +580,8 @@ async function main() {
   assert.ok(txt(purchToggle).includes("2"));
   assert.strictEqual(moneyTile.querySelector(".purchases-list"), null);
 
-  // Jump badges: BOTH "3 to answer" AND "1 needs you" show (singular grammar), no "All answered"
-  assert.strictEqual(txt(rr.querySelector("[data-jump-open]")), "3 to answer");
+  // Jump badges: BOTH "1 to answer" (purchase rows don't count) AND "1 needs you" show (singular grammar), no "All answered"
+  assert.strictEqual(txt(rr.querySelector("[data-jump-open]")), "1 to answer");
   assert.strictEqual(txt(rr.querySelector("[data-jump-needs]")), "1 needs you");
   assert.strictEqual(rr.querySelector(".all-answered"), null);
 
@@ -594,12 +594,15 @@ async function main() {
   assert.strictEqual(needsScrolled, needsTileEl, "Needs badge must scroll to Needs You tile");
   assert.ok(needsTileEl.classList.contains("highlight"), "Needs badge must highlight Needs You tile");
 
-  // Clicking jump expands collapsed Yesterday's Purchases and highlights pur-1!
+  // The jump goes to the real open question, not to purchase rows: Yesterday's Purchases stays collapsed
   rr.querySelector("[data-jump-open]").click();
   await tick();
-  assert.strictEqual(rr.querySelector("[data-purchases-toggle]").getAttribute("aria-expanded"), "true", "Jump must expand collapsed Purchases");
+  assert.strictEqual(rr.querySelector("[data-purchases-toggle]").getAttribute("aria-expanded"), "false", "Jump must not open Purchases (purchase rows don't need an answer)");
+  assert.ok(rr.querySelector(".highlight"), "Jump highlights the open question");
+  rr.querySelector("[data-purchases-toggle]").click();
+  await tick();
   const pur1El = rr.querySelector('[data-line-id="pur-1"]');
-  assert.ok(pur1El && pur1El.classList.contains("highlight"), "Jump must highlight first open purchase row");
+  assert.ok(pur1El, "Purchases list opens by tapping its header");
 
   // Verify ✏️ recat button in Purchases + other action (Looks Right) on mon-recat
   const purRecatBtn = pur1El.querySelector('[data-kind="recat"]');
