@@ -191,7 +191,7 @@ class RoomCardBase extends HTMLElement {
       <div class="muted small" style="flex-basis:100%">${catLine || "No purchases or sales logged yet"}<br>Tap for sales, purchases &amp; net ›</div>
     </button>`;
   }
-  _moneyModalHtml({ logEid, logOpts, entityLabel, sales = [], spends = [], extraKvs = [] }) {
+  _moneyModalHtml({ logEid, logOpts, entityLabel, sales = [], spends = [], extraKvs = [], byHtml }) {
     const yr = todayStr().slice(0, 4);
     const hasSales = sales.length > 0;
     const realSales = sales.filter((e) => !e.isTrade);
@@ -231,26 +231,28 @@ class RoomCardBase extends HTMLElement {
     }
 
     // By <Animal|Tank|Species>
-    const byLine = {};
-    const lineOf = (key) => (byLine[key] = byLine[key] || { rev: 0, n: 0, cnt: 0, first: "9999", last: "", spent: 0 });
-    spends.forEach((e) => { lineOf(e.entity || "General").spent += +e.price || 0; });
-    sales.forEach((e) => {
-      const x = lineOf(e.entity || "General");
-      x.rev += +e.price || 0; x.n++; x.cnt += +e.qty || 0;
-      if (e.date && e.date < x.first) x.first = e.date;
-      if (e.date && e.date > x.last) x.last = e.date;
-    });
-    const byKeys = Object.entries(byLine);
-    let byHtml = "";
-    if (byKeys.length) {
-      byKeys.sort((a, b) => hasSales ? (b[1].rev - b[1].spent) - (a[1].rev - a[1].spent) : b[1].spent - a[1].spent);
-      const rows = byKeys.map(([k, v]) => {
-        if (!hasSales) return `<div class="kv"><span>${esc(k)}</span><span>${fmtMoney(v.spent)} spent</span></div>`;
-        const n = v.rev - v.spent;
-        const range = v.last ? (v.first === v.last ? prettyShort(v.first) : `${prettyShort(v.first)} – ${prettyShort(v.last)}`) : "";
-        return `<div class="kv"><span>${esc(k)}</span><span>${v.n ? `${fmtMoney(v.rev)} in · ${v.cnt ? `${v.cnt} sold · ${fmtMoney(v.rev / v.cnt)} each` : `${v.n} sale${v.n > 1 ? "s" : ""}`}` : "No sales yet"}${v.spent ? `<br>${fmtMoney(v.spent)} spent · <b class="${n >= 0 ? "pos" : "neg"}">${n >= 0 ? "+" : "−"}${fmtMoney(Math.abs(n))} net</b>` : ""}${range ? `<br><span class="muted small">${esc(range)}</span>` : ""}</span></div>`;
-      }).join("");
-      byHtml = `${this._sect(`By ${entityLabel}`)}${rows}`;
+    if (byHtml == null) {
+      const byLine = {};
+      const lineOf = (key) => (byLine[key] = byLine[key] || { rev: 0, n: 0, cnt: 0, first: "9999", last: "", spent: 0 });
+      spends.forEach((e) => { lineOf(e.entity || "General").spent += +e.price || 0; });
+      sales.forEach((e) => {
+        const x = lineOf(e.entity || "General");
+        x.rev += +e.price || 0; x.n++; x.cnt += +e.qty || 0;
+        if (e.date && e.date < x.first) x.first = e.date;
+        if (e.date && e.date > x.last) x.last = e.date;
+      });
+      const byKeys = Object.entries(byLine);
+      byHtml = "";
+      if (byKeys.length) {
+        byKeys.sort((a, b) => hasSales ? (b[1].rev - b[1].spent) - (a[1].rev - a[1].spent) : b[1].spent - a[1].spent);
+        const rows = byKeys.map(([k, v]) => {
+          if (!hasSales) return `<div class="kv"><span>${esc(k)}</span><span>${fmtMoney(v.spent)} spent</span></div>`;
+          const n = v.rev - v.spent;
+          const range = v.last ? (v.first === v.last ? prettyShort(v.first) : `${prettyShort(v.first)} – ${prettyShort(v.last)}`) : "";
+          return `<div class="kv"><span>${esc(k)}</span><span>${v.n ? `${fmtMoney(v.rev)} in · ${v.cnt ? `${v.cnt} sold · ${fmtMoney(v.rev / v.cnt)} each` : `${v.n} sale${v.n > 1 ? "s" : ""}`}` : "No sales yet"}${v.spent ? `<br>${fmtMoney(v.spent)} spent · <b class="${n >= 0 ? "pos" : "neg"}">${n >= 0 ? "+" : "−"}${fmtMoney(Math.abs(n))} net</b>` : ""}${range ? `<br><span class="muted small">${esc(range)}</span>` : ""}</span></div>`;
+        }).join("");
+        byHtml = `${this._sect(`By ${entityLabel}`)}${rows}`;
+      }
     }
 
     // Spending by Category
@@ -414,11 +416,12 @@ class RoomCardBase extends HTMLElement {
     return `<span class="lbtns">${editBtn}<button class="del ${conf ? "on" : ""}" data-del="${esc(l.uid)}" data-eid="${eid}" data-label="${esc(l.summary)}">${conf ? "Delete?" : "✕"}</button></span>`;
   }
   // ---- edit a log entry in place: fields come from the subclass ----
+  _editLogHeader(l) { return l.summary; }
   _editLogHtml(l) {
     const d = l._d || parse(l.description);
     const f = this._editFields(d);
     const val = (k) => (k === "price" && d[k] != null && d[k] !== "" ? (+d[k]).toFixed(2).replace(/\.00$/, "") : d[k] ?? "");
-    return `<div class="logedit"><div class="muted small">Editing: ${esc(l.summary)}</div>
+    return `<div class="logedit"><div class="muted small">Editing: ${esc(this._editLogHeader(l))}</div>
       ${f.map(([k, label, kind]) => kind === "select" ? `<label>${label}<select id="le_${k}">${(this._editOptions(k) || []).map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(d[k] ?? "") ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`
         : `<label>${label}<input id="le_${k}" ${kind === "num" ? 'inputmode="decimal"' : ""} ${k === "date" ? 'type="date"' : ""} value="${esc(val(k))}"></label>`).join("")}
       <div class="row2" style="margin-top:10px"><button class="primary alt" id="lecancel">Cancel</button><button class="primary" id="lesave">Save</button></div></div>`;

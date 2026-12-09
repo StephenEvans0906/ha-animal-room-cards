@@ -192,7 +192,7 @@ class RoomCardBase extends HTMLElement {
       <div class="muted small" style="flex-basis:100%">${catLine || "No purchases or sales logged yet"}<br>Tap for sales, purchases &amp; net ›</div>
     </button>`;
   }
-  _moneyModalHtml({ logEid, logOpts, entityLabel, sales = [], spends = [], extraKvs = [] }) {
+  _moneyModalHtml({ logEid, logOpts, entityLabel, sales = [], spends = [], extraKvs = [], byHtml }) {
     const yr = todayStr().slice(0, 4);
     const hasSales = sales.length > 0;
     const realSales = sales.filter((e) => !e.isTrade);
@@ -232,26 +232,28 @@ class RoomCardBase extends HTMLElement {
     }
 
     // By <Animal|Tank|Species>
-    const byLine = {};
-    const lineOf = (key) => (byLine[key] = byLine[key] || { rev: 0, n: 0, cnt: 0, first: "9999", last: "", spent: 0 });
-    spends.forEach((e) => { lineOf(e.entity || "General").spent += +e.price || 0; });
-    sales.forEach((e) => {
-      const x = lineOf(e.entity || "General");
-      x.rev += +e.price || 0; x.n++; x.cnt += +e.qty || 0;
-      if (e.date && e.date < x.first) x.first = e.date;
-      if (e.date && e.date > x.last) x.last = e.date;
-    });
-    const byKeys = Object.entries(byLine);
-    let byHtml = "";
-    if (byKeys.length) {
-      byKeys.sort((a, b) => hasSales ? (b[1].rev - b[1].spent) - (a[1].rev - a[1].spent) : b[1].spent - a[1].spent);
-      const rows = byKeys.map(([k, v]) => {
-        if (!hasSales) return `<div class="kv"><span>${esc(k)}</span><span>${fmtMoney(v.spent)} spent</span></div>`;
-        const n = v.rev - v.spent;
-        const range = v.last ? (v.first === v.last ? prettyShort(v.first) : `${prettyShort(v.first)} – ${prettyShort(v.last)}`) : "";
-        return `<div class="kv"><span>${esc(k)}</span><span>${v.n ? `${fmtMoney(v.rev)} in · ${v.cnt ? `${v.cnt} sold · ${fmtMoney(v.rev / v.cnt)} each` : `${v.n} sale${v.n > 1 ? "s" : ""}`}` : "No sales yet"}${v.spent ? `<br>${fmtMoney(v.spent)} spent · <b class="${n >= 0 ? "pos" : "neg"}">${n >= 0 ? "+" : "−"}${fmtMoney(Math.abs(n))} net</b>` : ""}${range ? `<br><span class="muted small">${esc(range)}</span>` : ""}</span></div>`;
-      }).join("");
-      byHtml = `${this._sect(`By ${entityLabel}`)}${rows}`;
+    if (byHtml == null) {
+      const byLine = {};
+      const lineOf = (key) => (byLine[key] = byLine[key] || { rev: 0, n: 0, cnt: 0, first: "9999", last: "", spent: 0 });
+      spends.forEach((e) => { lineOf(e.entity || "General").spent += +e.price || 0; });
+      sales.forEach((e) => {
+        const x = lineOf(e.entity || "General");
+        x.rev += +e.price || 0; x.n++; x.cnt += +e.qty || 0;
+        if (e.date && e.date < x.first) x.first = e.date;
+        if (e.date && e.date > x.last) x.last = e.date;
+      });
+      const byKeys = Object.entries(byLine);
+      byHtml = "";
+      if (byKeys.length) {
+        byKeys.sort((a, b) => hasSales ? (b[1].rev - b[1].spent) - (a[1].rev - a[1].spent) : b[1].spent - a[1].spent);
+        const rows = byKeys.map(([k, v]) => {
+          if (!hasSales) return `<div class="kv"><span>${esc(k)}</span><span>${fmtMoney(v.spent)} spent</span></div>`;
+          const n = v.rev - v.spent;
+          const range = v.last ? (v.first === v.last ? prettyShort(v.first) : `${prettyShort(v.first)} – ${prettyShort(v.last)}`) : "";
+          return `<div class="kv"><span>${esc(k)}</span><span>${v.n ? `${fmtMoney(v.rev)} in · ${v.cnt ? `${v.cnt} sold · ${fmtMoney(v.rev / v.cnt)} each` : `${v.n} sale${v.n > 1 ? "s" : ""}`}` : "No sales yet"}${v.spent ? `<br>${fmtMoney(v.spent)} spent · <b class="${n >= 0 ? "pos" : "neg"}">${n >= 0 ? "+" : "−"}${fmtMoney(Math.abs(n))} net</b>` : ""}${range ? `<br><span class="muted small">${esc(range)}</span>` : ""}</span></div>`;
+        }).join("");
+        byHtml = `${this._sect(`By ${entityLabel}`)}${rows}`;
+      }
     }
 
     // Spending by Category
@@ -415,11 +417,12 @@ class RoomCardBase extends HTMLElement {
     return `<span class="lbtns">${editBtn}<button class="del ${conf ? "on" : ""}" data-del="${esc(l.uid)}" data-eid="${eid}" data-label="${esc(l.summary)}">${conf ? "Delete?" : "✕"}</button></span>`;
   }
   // ---- edit a log entry in place: fields come from the subclass ----
+  _editLogHeader(l) { return l.summary; }
   _editLogHtml(l) {
     const d = l._d || parse(l.description);
     const f = this._editFields(d);
     const val = (k) => (k === "price" && d[k] != null && d[k] !== "" ? (+d[k]).toFixed(2).replace(/\.00$/, "") : d[k] ?? "");
-    return `<div class="logedit"><div class="muted small">Editing: ${esc(l.summary)}</div>
+    return `<div class="logedit"><div class="muted small">Editing: ${esc(this._editLogHeader(l))}</div>
       ${f.map(([k, label, kind]) => kind === "select" ? `<label>${label}<select id="le_${k}">${(this._editOptions(k) || []).map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(d[k] ?? "") ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`
         : `<label>${label}<input id="le_${k}" ${kind === "num" ? 'inputmode="decimal"' : ""} ${k === "date" ? 'type="date"' : ""} value="${esc(val(k))}"></label>`).join("")}
       <div class="row2" style="margin-top:10px"><button class="primary alt" id="lecancel">Cancel</button><button class="primary" id="lesave">Save</button></div></div>`;
@@ -590,7 +593,7 @@ Object.assign(ARC, {
 // Reptile Room + Fish Room cards for Home Assistant.
 // Data lives in local_todo lists; each item's description is a JSON record.
 (() => {
-const { esc, parse, todayStr, dnum, addDays, daysBetween, nextFri, pretty, ago, fmtMoney, g2oz, fmtG, RoomCardBase, STYLE } = window.ARC;
+const { esc, parse, todayStr, dnum, addDays, daysBetween, nextFri, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG, RoomCardBase, STYLE } = window.ARC;
 
 // ======================= REPTILES =======================
 const R_ANIMALS = "todo.reptiles", R_LOG = "todo.reptile_log", R_FREEZER = "todo.reptile_freezer";
@@ -598,6 +601,17 @@ const R_LABEL = { feed: "Fed", refuse: "Refused", blue: "In Blue", shed: "Shed",
 const R_FORM = ["note", "feed", "refuse", "blue", "shed", "weight", "waste", "handle", "clean", "vet"];
 const R_CATS = ["Supplies", "Food", "Enclosure", "Heat / Light", "Vet", "Animal", "Other"];
 const R_SALE_CATS = ["Animal", "Feeders", "Supplies", "Other"];
+const rTitleCase = (s) => String(s || "").replace(/(^|[\s-/])([a-z])/g, (_, sep, ch) => sep + ch.toUpperCase());
+const rLogDate = (s) => {
+  if (!s) return "";
+  const d = new Date(dnum(s));
+  if (isNaN(d)) return s;
+  const opts = s.slice(0, 4) === todayStr().slice(0, 4)
+    ? { month: "short", day: "numeric", timeZone: "UTC" }
+    : { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" };
+  return d.toLocaleDateString("en-US", opts);
+};
+const fmtSigned = (n) => (n < 0 ? `−${fmtMoney(Math.abs(n))}` : fmtMoney(n));
 
 class ReptileRoomCard extends RoomCardBase {
   constructor() { super(); this.LISTS = [R_ANIMALS, R_LOG, R_FREEZER, "todo.reptile_briefing"]; this.SETTINGS_LIST = "todo.reptile_briefing"; this.PAGE = "reptile"; this.ACCENTS = { amber: "#e39b3f", jade: "#4fb38a", crimson: "#d0574b", violet: "#9b7be0", slate: "#8aa0b4" }; this._wantsLive = true; this.THEME = R_THEME; }
@@ -690,12 +704,141 @@ class ReptileRoomCard extends RoomCardBase {
       yearIn: sumP(salesLogs.filter((l) => (l._d.date || "").startsWith(yr))),
       byCat, moneySpends, moneySales,
     };
-    return { animals, logs, fz, costMo, spend };
+    // By Animal food-cost & spending breakdown
+    const fzById = {};
+    freezer.forEach((f) => { fzById[f.id] = f; });
+    const buyTotals = {};
+    logs.forEach((l) => {
+      const d = l._d;
+      if (d.type === "freezer" && d.kind === "buy" && d.item && d.price != null && d.price !== "" && !isNaN(+d.price)) {
+        const b = (buyTotals[d.item] = buyTotals[d.item] || { price: 0, qty: 0 });
+        b.price += +d.price;
+        b.qty += +d.qty || 0;
+      }
+    });
+    const unitCostOf = (id) => {
+      if (!id) return 0;
+      const b = buyTotals[id];
+      if (b && b.qty > 0) return b.price / b.qty;
+      const f = fzById[id];
+      return f && f.unitCost != null && f.unitCost !== "" && !isNaN(+f.unitCost) ? +f.unitCost : 0;
+    };
+    const anSpend = {};
+    const ensureAn = (an) => (anSpend[an.id] = anSpend[an.id] || { id: an.id, name: an.name, archived: !!an.archived, food: 0, other: 0 });
+    let generalSpent = 0;
+    logs.forEach((l) => {
+      const d = l._d;
+      if (d.type === "feed" || d.type === "refuse") {
+        const an = byId[d.animalId];
+        if (!an) return;
+        let cost = 0;
+        if (d.live || d.fromShop) {
+          cost = d.price != null && d.price !== "" && !isNaN(+d.price) ? +d.price : 0;
+        } else if (d.freezerItem) {
+          cost = unitCostOf(d.freezerItem);
+        }
+        if (cost > 0) ensureAn(an).food += cost;
+      } else if (d.type === "expense" && d.price != null && d.price !== "" && !isNaN(+d.price)) {
+        const p = +d.price;
+        const an = byId[d.animalId];
+        if (an) ensureAn(an).other += p;
+        else generalSpent += p;
+      }
+    });
+    const salesByAn = {};
+    let generalSales = null;
+    const addSale = (obj, e) => {
+      obj.rev += +e.price || 0; obj.n++; obj.cnt += +e.qty || 0;
+      if (e.date && e.date < obj.first) obj.first = e.date;
+      if (e.date && e.date > obj.last) obj.last = e.date;
+    };
+    moneySales.forEach((e) => {
+      const an = byId[e.item._d.animalId];
+      if (an) {
+        salesByAn[an.id] = salesByAn[an.id] || { rev: 0, n: 0, cnt: 0, first: "9999", last: "" };
+        addSale(salesByAn[an.id], e);
+        ensureAn(an);
+      } else {
+        generalSales = generalSales || { rev: 0, n: 0, cnt: 0, first: "9999", last: "" };
+        addSale(generalSales, e);
+      }
+    });
+    const animalRows = Object.values(anSpend)
+      .map((x) => ({ ...x, total: x.food + x.other, sale: salesByAn[x.id] || null }))
+      .filter((x) => x.total >= 0.005 || x.sale)
+      .sort((a, b) => (b.total - a.total) || a.name.localeCompare(b.name));
+    const inFreezerVal = fz.reduce((s, f) => s + Math.max(0, f.count) * unitCostOf(f.id), 0);
+    const shownGeneral = generalSpent >= 0.005 ? generalSpent : 0;
+    const shownInFreezer = inFreezerVal >= 0.005 ? inFreezerVal : 0;
+    const allSpent = sumP(buys);
+    const rowsSum = animalRows.reduce((s, x) => s + x.total, 0) + shownGeneral + shownInFreezer;
+    const unalloc = allSpent - rowsSum;
+    const showUnalloc = Math.abs(unalloc) > 0.01;
+    const byAnimal = { animalRows, general: shownGeneral, generalSales, inFreezer: shownInFreezer, unalloc, showUnalloc, allSpent };
+    return { animals, logs, fz, costMo, spend, byAnimal };
   }
 
-  // ---- log editing ----
+  // ---- log display & editing ----
+  _freezerItemLabel(itemId, qty) {
+    const fi = this._items(R_FREEZER).map((f) => parse(f.description)).find((f) => f.id === itemId);
+    if (!fi) return itemId || "";
+    const raw = Number(qty) !== 1 && fi.plural ? fi.plural : fi.name;
+    return raw ? rTitleCase(raw) : (itemId || "");
+  }
+  _formatLog(l, opts) {
+    const d = l._d || parse(l.description);
+    if (d.type === "freezer") {
+      const verb = d.kind === "count" ? "Recount" : "Bought";
+      const qty = d.qty ?? 0;
+      const name = this._freezerItemLabel(d.item, qty);
+      const parts = [rLogDate(d.date), "Freezer", `${verb} ${qty}${name ? ` ${name}` : ""}`];
+      if (d.kind !== "count" && d.price != null && d.price !== "") parts.push(fmtMoney(d.price));
+      return parts.filter(Boolean).join(" · ");
+    }
+    let text = l.summary || "";
+    const strip = Array.isArray(opts) ? opts : (opts && opts.strip) || [];
+    strip.forEach((x) => { text = text.replace(x, ""); });
+    return text.replace(/^(\d{4}-\d{2}-\d{2})(?=\s*·|$)/, (_, ds) => rLogDate(ds));
+  }
+  _editLogHeader(l) { return this._formatLog(l); }
+  _byAnimalHtml(byAnimal, hasSales) {
+    const { animalRows, general, generalSales, inFreezer, unalloc, showUnalloc } = byAnimal;
+    if (!animalRows.length && !general && !generalSales && !inFreezer && !showUnalloc) return "";
+    const fmtSpend = (x) => {
+      if (x.total < 0.005) return "";
+      const parts = [];
+      if (x.food >= 0.005) parts.push(`Food ${fmtMoney(x.food)}`);
+      if (x.other >= 0.005) parts.push(`Other ${fmtMoney(x.other)}`);
+      return `${fmtMoney(x.total)}${parts.length ? ` (${parts.join(" · ")})` : ""}`;
+    };
+    const fmtSaleBlock = (v, spent, spendLabel) => {
+      const n = v.rev - spent;
+      const range = v.last ? (v.first === v.last ? prettyShort(v.first) : `${prettyShort(v.first)} – ${prettyShort(v.last)}`) : "";
+      return `${fmtMoney(v.rev)} in · ${v.cnt ? `${v.cnt} sold · ${fmtMoney(v.rev / v.cnt)} each` : `${v.n} sale${v.n > 1 ? "s" : ""}`}${spendLabel ? `<br>${esc(spendLabel)} · <b class="${n >= 0 ? "pos" : "neg"}">${n >= 0 ? "+" : "−"}${fmtMoney(Math.abs(n))} net</b>` : ""}${range ? `<br><span class="muted small">${esc(range)}</span>` : ""}`;
+    };
+    const rows = [];
+    animalRows.forEach((x) => {
+      const cls = x.archived ? "kv muted" : "kv";
+      const sp = fmtSpend(x);
+      const valHtml = hasSales && x.sale ? fmtSaleBlock(x.sale, x.total, sp) : esc(sp);
+      rows.push(`<div class="${cls}"><span>${esc(x.name)}</span><span>${valHtml}</span></div>`);
+    });
+    if (general > 0 || generalSales) {
+      const sp = general > 0 ? fmtMoney(general) : "";
+      const valHtml = hasSales && generalSales ? fmtSaleBlock(generalSales, general, sp) : esc(sp);
+      rows.push(`<div class="kv"><span>General</span><span>${valHtml}</span></div>`);
+    }
+    if (inFreezer > 0) {
+      rows.push(`<div class="kv"><span>In Freezer (Unused)</span><span>${fmtMoney(inFreezer)}</span></div>`);
+    }
+    if (showUnalloc) {
+      rows.push(`<div class="kv"><span>Unallocated Food</span><span>${fmtSigned(unalloc)}</span></div>`);
+    }
+    return `${this._sect("By Animal")}${rows.join("")}`;
+  }
+
   _editFields(d) {
-    if (d.type === "freezer") return [["date", "Date"], ["qty", "How many", "num"], ["price", "Total paid $", "num"], ["note", "Note"]];
+    if (d.type === "freezer") return d.kind === "count" ? [["date", "Date"], ["qty", "How many", "num"], ["note", "Note"]] : [["date", "Date"], ["qty", "How many", "num"], ["price", "Total paid $", "num"], ["note", "Note"]];
     if (d.type === "expense") return [["date", "Date"], ["what", "What"], ["price", "Total paid $", "num"], ["cat", "Category", "select"], ["animalId", "For", "select"], ["note", "Note"]];
     if (d.type === "sale") return [["date", "Date"], ["what", "What"], ["count", "How many", "num"], ["price", "Total received $", "num"], ["buyer", "Buyer"], ["cat", "Category", "select"], ["animalId", "For", "select"], ["note", "Note"]];
     const f = [["date", "Date"], ["type", "What happened", "select"]];
@@ -715,7 +858,11 @@ class ReptileRoomCard extends RoomCardBase {
   }
   _summaryFor(d, oldSummary) {
     const parts = oldSummary.split(" · ");
-    if (d.type === "freezer") { parts[0] = d.date; parts[2] = `${d.kind === "count" ? "Recount" : "Bought"} ${d.qty ?? 0}`; const p4 = parts.slice(0, 4); if (d.price != null && d.price !== "") p4.push(`$${+(+d.price).toFixed(2)}`); return p4.join(" · "); }
+    if (d.type === "freezer") {
+      const p = [d.date, "Freezer", `${d.kind === "count" ? "Recount" : "Bought"} ${d.qty ?? 0}`, parts[3] || d.item || ""];
+      if (d.kind !== "count" && d.price != null && d.price !== "") p.push(`$${+(+d.price).toFixed(2)}`);
+      return p.filter(Boolean).join(" · ");
+    }
     if (d.type === "expense") { const an = this._items(R_ANIMALS).find((x) => parse(x.description).id === d.animalId); if (!d.animalId) delete d.animalId; return [d.date, an ? an.summary : "General", "Expense", d.what, d.price != null && d.price !== "" ? `$${+(+d.price).toFixed(2)}` : ""].filter(Boolean).join(" · "); }
     if (d.type === "sale") { const an = this._items(R_ANIMALS).find((x) => parse(x.description).id === d.animalId); if (!d.animalId) delete d.animalId; return [d.date, an ? an.summary : "General", "Sale", d.what, d.count ? String(d.count) : "", d.price != null && d.price !== "" ? `$${+(+d.price).toFixed(2)}` : "", d.buyer ? `→ ${d.buyer}` : ""].filter(Boolean).join(" · "); }
     let out = `${d.date} · ${parts[1]} · ${R_LABEL[d.type] || d.type}`;
@@ -879,7 +1026,7 @@ class ReptileRoomCard extends RoomCardBase {
     if (!this.shadowRoot) return;
     const snap = this._snapshot();
     const s = this._state;
-    const { animals, fz, costMo, spend } = this._model();
+    const { animals, logs, fz, costMo, spend, byAnimal } = this._model();
     const live = animals.filter((a) => !a.archived);
     const archived = animals.filter((x) => x.archived);
     const rank = { late: 0, due: 1, blue: 2, ok: 3, none: 4 };
@@ -909,13 +1056,15 @@ class ReptileRoomCard extends RoomCardBase {
 
     let modal = "";
     if (s.modal === "freezer") {
+      const fzLogs = logs.filter((l) => l._d.type === "freezer").slice().reverse().slice(0, 12);
       modal = `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Freezer</div><button class="x" id="close">✕</button></div>
         <label>Item<select id="fzitem">${fz.map((f) => `<option value="${esc(f.id)}" ${f.id === s.fzItem ? "selected" : ""}>${esc(f.name)} (${f.count} on hand)</option>`).join("")}</select></label>
         <label>How Many<input id="fzqty" inputmode="numeric" placeholder="e.g. 20"></label>
         <label>Total Paid $ (optional, Bought only)<input id="fzprice" inputmode="decimal" placeholder="e.g. 54.80 incl. shipping/tax"></label>
         <label>Note (optional)<input id="fznote" placeholder="e.g. RodentPro order"></label>
         <div class="muted small">A price also updates that size's cost per feeder for the food-cost numbers.</div>
-        <div class="row2"><button class="primary" id="fzbuy" ${s.busy ? "disabled" : ""}>➕ Bought</button><button class="primary alt" id="fzcount" ${s.busy ? "disabled" : ""}>🔢 Recount</button></div></div></div>`;
+        <div class="row2"><button class="primary" id="fzbuy" ${s.busy ? "disabled" : ""}>➕ Bought</button><button class="primary alt" id="fzcount" ${s.busy ? "disabled" : ""}>🔢 Recount</button></div>
+        ${fzLogs.length ? `${this._sect("Freezer History")}${this._logList(R_LOG, fzLogs)}` : ""}</div></div>`;
     }
     const a = s.open && animals.find((x) => x.uid === s.open);
     if (a) {
@@ -980,6 +1129,7 @@ class ReptileRoomCard extends RoomCardBase {
         sales: spend.moneySales,
         spends: spend.moneySpends,
         extraKvs: costMo ? [["Food at the current rate", `≈${fmtMoney(costMo)}/month`]] : [],
+        byHtml: this._byAnimalHtml(byAnimal, spend.moneySales.length > 0),
       });
     }
 
@@ -1536,6 +1686,7 @@ button.primary.alt { background: rgba(220,188,130,.06); color: var(--t-sand); bo
 select, input, textarea, .ask textarea { color-scheme: dark; background: #1a1612; color: var(--t-ink); border: 1px solid var(--t-line); }
 select:focus, input:focus, textarea:focus { outline: none; border-color: var(--t-accent); }
 .kv, .logline { border-bottom-color: #2e271f; }
+.kv.muted, .kv.muted span { color: var(--t-soft); opacity: .75; }
 .fz { background: linear-gradient(165deg, #251f19, #1d1915); border-color: var(--t-line); }
 .fz.low { border-color: var(--t-warn); }
 .fzn { color: var(--t-sand); }
