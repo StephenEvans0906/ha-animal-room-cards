@@ -150,3 +150,39 @@ setTimeout(async ()=>{
   console.log("CALLS:\n"+calls.join("\n")); console.log("TOASTS:", toasts.join(" | "));
  } catch (e) { console.error(e); process.exit(1); }
 },50);
+
+// Molt quick button: one molter -> "🦐 Molted", several -> the molter's name; tapping logs a molt for that molter.
+(async () => {
+  const assert = require("assert");
+  const d2 = new JSDOM(`<!DOCTYPE html><body></body>`, { runScripts: "outside-only" });
+  const w2 = d2.window;
+  w2.eval(fs.readFileSync(require("path").join(__dirname, "../cards/shared.js"), "utf8"));
+  w2.eval(fs.readFileSync(require("path").join(__dirname, "../cards/animal-room-cards.js"), "utf8"));
+  const JS = JSON.stringify, sent = [];
+  const data2 = {
+    "todo.fish_tanks": [
+      { uid: "p1", summary: "Prawn 75g", description: JS({ id: "prawn", group: "Invert", wcDays: 30, livestock: [{ name: "Shrimpy", count: 1 }] }) },
+      { uid: "p2", summary: "Crab 20g", description: JS({ id: "crab", group: "Invert", wcDays: 30, livestock: [] }) }],
+    "todo.fish_log": [
+      { uid: "m1", summary: "m", description: JS({ id: "m1", tankId: "prawn", type: "molt", what: "Shrimpy", date: "2026-11-01", sortKey: 1 }) },
+      { uid: "m2", summary: "m", description: JS({ id: "m2", tankId: "crab", type: "molt", what: "Pluto", date: "2026-11-02", sortKey: 2 }) },
+      { uid: "m3", summary: "m", description: JS({ id: "m3", tankId: "crab", type: "molt", what: "Bluey", date: "2026-11-03", sortKey: 3 }) }],
+    "todo.fish_notes": [],
+  };
+  const hass2 = { states: {}, connection: { subscribeMessage: (cb, msg) => { setTimeout(() => cb({ items: data2[msg.entity_id] || [] }), 0); return Promise.resolve(() => {}); },
+    sendMessagePromise: async (m) => { sent.push(m); return { response: { ok: true, summary: "x", id: "i" } }; } }, callService: async () => {} };
+  const F2 = w2.document.createElement("fish-room-card"); F2.setConfig({}); w2.document.body.appendChild(F2); F2.hass = hass2;
+  await new Promise((r) => setTimeout(r, 60));
+  const fr = F2.shadowRoot;
+  fr.querySelector("[data-open='p1']").click(); await new Promise((r) => setTimeout(r, 30));
+  const one = [...fr.querySelectorAll("[data-molt]")];
+  assert.deepStrictEqual(one.map((b) => b.textContent.trim()), ["🦐 Molted"]);
+  assert.strictEqual(one[0].getAttribute("aria-label"), "Shrimpy Molted");
+  one[0].click(); await new Promise((r) => setTimeout(r, 30));
+  const last = sent.filter((m) => m.service === "fish_log").pop();
+  assert.deepStrictEqual({ type: last.service_data.type, what: last.service_data.what, tank: last.service_data.tank }, { type: "molt", what: "Shrimpy", tank: "prawn" });
+  fr.getElementById("close").click(); await new Promise((r) => setTimeout(r, 20));
+  fr.querySelector("[data-open='p2']").click(); await new Promise((r) => setTimeout(r, 30));
+  assert.deepStrictEqual([...fr.querySelectorAll("[data-molt]")].map((b) => b.textContent.trim()).sort(), ["🦐 Bluey", "🦐 Pluto"]);
+  console.log("molt button ok");
+})().catch((e) => { console.error("Uncaught", e); process.exit(1); });
