@@ -2,7 +2,7 @@
 const { spawnSync } = require("child_process");
 const path = require("path");
 let bad = 0;
-for (const f of ["test2", "test3", "test4", "test5", "test6", "test7", "test8", "test9", "test10", "test11"]) {
+for (const f of ["test2", "test3", "test4", "test5", "test6", "test7", "test8", "test9", "test10", "test11", "test12"]) {
   const r = spawnSync(process.execPath, [path.join(__dirname, f + ".js")], { encoding: "utf8", timeout: 30000 });
   const out = (r.stdout || "") + (r.stderr || "");
   const err = r.status !== 0 || /\b(TypeError|ReferenceError|SyntaxError|Uncaught|is not a function|Cannot read prop)/.test(out);
@@ -21,6 +21,8 @@ const c3 = spawnSync(process.execPath, ["--check", path.join(__dirname, "../card
 if (c3.status !== 0) { bad++; console.log("FAIL syntax morning-brief-card.js\n" + c3.stderr); }
 const c4 = spawnSync(process.execPath, ["--check", path.join(__dirname, "../cards/packages-card.js")], { encoding: "utf8" });
 if (c4.status !== 0) { bad++; console.log("FAIL syntax packages-card.js\n" + c4.stderr); }
+const c5 = spawnSync(process.execPath, ["--check", path.join(__dirname, "../cards/ask-box-card.js")], { encoding: "utf8" });
+if (c5.status !== 0) { bad++; console.log("FAIL syntax ask-box-card.js\n" + c5.stderr); }
 const b = spawnSync(process.execPath, ["--check", path.join(__dirname, "../dist/ha-animal-room-cards.js")], { encoding: "utf8" });
 if (b.status !== 0) { bad++; console.log("FAIL syntax dist bundle\n" + b.stderr); }
 process.exit(bad ? 1 : 0);

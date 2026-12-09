@@ -1,6 +1,6 @@
 # Animal Room Cards
 
-Custom Home Assistant dashboard cards: `reptile-room-card`, `fish-room-card`, `isopod-room-card`, `morning-brief-card`, and `packages-card`.
+Custom Home Assistant dashboard cards: `reptile-room-card`, `fish-room-card`, `isopod-room-card`, `morning-brief-card`, `packages-card`, and `ask-box-card`.
 They read `local_todo` lists and call Home Assistant scripts, so they only work with that setup.
 
 - Edit `cards/*.js`. Run `npm run build` (writes `dist/ha-animal-room-cards.js`) and `npm test`.

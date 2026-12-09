@@ -1,6 +1,6 @@
 # Instructions for coding agents (Antigravity, Gemini, Claude)
 
-This repo holds five custom Lovelace cards for a Home Assistant setup. Home Assistant loads
+This repo holds six custom Lovelace cards for a Home Assistant setup. Home Assistant loads
 `dist/ha-animal-room-cards.js` from the jsDelivr CDN (`@main`). When a change is merged to main,
 the CI workflow refreshes the CDN copy, so it's live within a few minutes plus a hard refresh.
 
@@ -17,6 +17,8 @@ the CI workflow refreshes the CDN copy, so it's live within a few minutes plus a
 - `cards/morning-brief-card.js` defines `custom:morning-brief-card` (Morning Brief page).
   Uses Home Assistant's default theme variables (clean/calm, not the animal-page themes). See `docs/brief-schema.md`.
 - `cards/packages-card.js` defines `custom:packages-card` (Packages tracker backed by `todo.packages`).
+  Self-contained IIFE using Home Assistant's default light/dark theme variables (not the animal-page themes).
+- `cards/ask-box-card.js` defines `custom:ask-box-card` (Ask Box backed by `script.home_ask` and `todo.for_claude`).
   Self-contained IIFE using Home Assistant's default light/dark theme variables (not the animal-page themes).
 - `dist/ha-animal-room-cards.js` is GENERATED from `cards/shared.js` + all card files by `npm run build`. Home Assistant loads only this file. Never edit it by hand.
 - `test/` holds jsdom tests that render the cards with fake data and click through them.
@@ -63,6 +65,7 @@ Data lives in Home Assistant `local_todo` lists. Each item's `summary` is the di
 | `todo.morning_brief` | Morning Brief document in the `"Brief"` item and optional weekly summary in the `"Weekly"` item (`v`, `written`, `updated`, `shape`, `categories`, `sections`; optional section `stats`, `"purchases"` section, and optional line `done` boolean/string, `time`, `status`, `badge`) |
 | `todo.brief_replies` | Open reply items (`status: "needs_action"`) queued by `script.brief_reply` (`kind`, `ref`, `value`, `ts`) |
 | `todo.packages` | Incoming packages: `summary` is the package name; `description` holds optional header line plus `Key: value` lines (`Status`, `Seller`, `Order`, `Tracking`, `Carrier`, `ETA`, `Live`, `Updated`); `due` as fallback ETA; `completed` items updated/completed today show as Delivered Today |
+| `todo.for_claude` | Open items saved for Claude; `ask-box-card` reads its `state` count and shows `"<n> saved for Claude"` when > 0 |
 
 `sortKey` = Phoenix local midnight of `date` in ms (UTC-7, no DST) plus the time-of-day part.
 
@@ -70,10 +73,11 @@ Data lives in Home Assistant `local_todo` lists. Each item's `summary` is the di
 `script.reptile_log`, `script.reptile_update`, `script.reptile_assistant`, `script.fish_log`,
 `script.fish_tank_update`, `script.fish_assistant`, `script.page_settings_update`,
 `script.isopod_log`, `script.isopod_add`, `script.isopod_research`, `script.isopod_assistant`,
-`script.brief_reply`.
+`script.brief_reply`, `script.home_ask`.
 They're called through `call_service` with `return_response: true` and return `{ok, summary, id}` or `{ok:false, error}` (assistants return `{reply, done, failed}`).
 - `script.isopod_log` accepts `species` (blank allowed only for `Bought`/`Sold`/`Traded`), `event`, `quantity`, `price`, `what`, `cat`, `buyer`, `note`, `date` (YYYY-MM-DD), lowers bin count on `Sold`/`Traded` by `quantity`, and returns `{ok, summary, id}` or `{ok:false, error}`.
 - `script.reptile_log` also supports `type: "sale"` with `what`, `count`, `price`, `buyer`, `cat`, `animal`, `note`, `date`.
+- `script.home_ask` (configurable via `script` on `ask-box-card`, called through `hass.callService("script", script, {text, who?, conversation_id?}, undefined, false, true)` with `return_response: true`): accepts `text`, optional `who` (`hass.user.name`, omitted when missing), and optional `conversation_id` (included only when the last successful reply returned a non-empty one); returns `{ok, reply, conversation_id}` in `result.response` (runs up to 20–30 s; client timeout is 90 s).
 
 ## Page settings layer
 The "Log or ask anything…" box lets Gemini change a whitelisted set of layout settings stored in the
@@ -82,4 +86,4 @@ order, tile, density (roomy/compact), accent (preset names), and reptile freezer
 them with `_st()`. Don't bypass this or let any setting inject raw HTML/CSS.
 
 ## Testing
-`npm install` once, then `npm test`. Tests live in `test/test2.js`...`test10.js`; `test/run.js` checks syntax of all card files (including `cards/shared.js`) and the built bundle, and fails on any JS error.
+`npm install` once, then `npm test`. Tests live in `test/test2.js`...`test12.js`; `test/run.js` checks syntax of all card files (including `cards/shared.js`) and the built bundle, and fails on any JS error.

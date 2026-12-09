@@ -672,6 +672,107 @@ card.hass = fakeHass;
 `;
 }
 
+function renderAskBoxHtml(themeName, theme) {
+  const varsCss = Object.entries(theme.vars).map(([k, v]) => `  ${k}: ${v};`).join("\n");
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask Box Preview (${themeName})</title>
+<style>
+:root {
+${varsCss}
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 16px;
+  background: ${theme.pageBg};
+  color: var(--primary-text-color);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+#mount {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+#toast {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--primary-text-color);
+  color: var(--ha-card-background);
+  font-size: 0.9em;
+  display: none;
+  z-index: 99;
+}
+</style>
+</head>
+<body>
+<div id="mount"></div>
+<div id="toast"></div>
+<script>
+if (!customElements.get("ha-card")) {
+  customElements.define("ha-card", class extends HTMLElement {});
+}
+</script>
+<script>
+${bundleCode}
+</script>
+<script>
+let turn = 0;
+const fakeHass = {
+  user: { name: "Alex" },
+  states: {
+    "todo.for_claude": { state: "2" },
+  },
+  async callService(domain, service, data) {
+    await new Promise((r) => setTimeout(r, 1500));
+    turn++;
+    const q = String((data && data.text) || "").toLowerCase();
+    let reply = "All systems look steady today.\\nNo urgent alerts are open.";
+    if (q.includes("package")) {
+      reply = "2 packages on the way:\\n• Sunridge Bugs — Out for Delivery today\\n• Cedar Craft Co — Arriving Friday";
+    } else if (q.includes("snake")) {
+      reply = "Bramble and Ember are both on schedule.\\nWarm hides are within target at 88.5°F (31.4°C).";
+    } else if (q.includes("truck")) {
+      reply = "Truck battery is at 82% with 245 mi (394 km) range, plugged in.";
+    } else if (q.includes("coming")) {
+      reply = "Today: dentist at 9:30 am, project review at 1:30 pm, and soccer pickup at 3:27 pm.";
+    }
+    return {
+      response: {
+        ok: true,
+        reply,
+        conversation_id: "preview-conv-" + turn,
+      },
+    };
+  },
+};
+const toastEl = document.getElementById("toast");
+let toastTimer = null;
+document.body.addEventListener("hass-notification", (e) => {
+  toastEl.textContent = e.detail && e.detail.message ? e.detail.message : "";
+  toastEl.style.display = "block";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toastEl.style.display = "none"; }, 3000);
+});
+const card = document.createElement("ask-box-card");
+card.style.width = "100%";
+card.setConfig({});
+document.getElementById("mount").appendChild(card);
+card.hass = fakeHass;
+</script>
+</body>
+</html>
+`;
+}
+
 for (const [name, theme] of Object.entries(THEMES)) {
   const outPath = path.join(outDir, `out-${name}.html`);
   fs.writeFileSync(outPath, renderHtml(name, theme), "utf8");
@@ -680,4 +781,8 @@ for (const [name, theme] of Object.entries(THEMES)) {
   const pkgPath = path.join(outDir, `packages-${name}.html`);
   fs.writeFileSync(pkgPath, renderPackagesHtml(name, theme), "utf8");
   console.log(`wrote ${path.relative(root, pkgPath)}`);
+
+  const askPath = path.join(outDir, `askbox-${name}.html`);
+  fs.writeFileSync(askPath, renderAskBoxHtml(name, theme), "utf8");
+  console.log(`wrote ${path.relative(root, askPath)}`);
 }
