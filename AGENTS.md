@@ -64,7 +64,7 @@ Data lives in Home Assistant `local_todo` lists. Each item's `summary` is the di
 | `todo.isopod_notes` | Background note plus the `Page Settings` item for the Isopod Grove page |
 | `todo.morning_brief` | Morning Brief document in the `"Brief"` item and optional weekly summary in the `"Weekly"` item (`v`, `written`, `updated`, `shape`, `categories`, `sections`; optional section `stats`, `"purchases"` section, and optional line `done` boolean/string, `time`, `status`, `badge`) |
 | `todo.brief_replies` | Open reply items (`status: "needs_action"`) queued by `script.brief_reply` (`kind`, `ref`, `value`, `ts`) |
-| `todo.packages` | Incoming packages: `summary` is the package name; `description` holds optional header line plus `Key: value` lines (`Status`, `Seller`, `Order`, `Tracking`, `Carrier`, `ETA`, `Live`, `Updated`); `due` as fallback ETA; `completed` items updated/completed today show as Delivered Today |
+| `todo.packages` | Incoming packages: `summary` is the package name; `description` holds optional header line plus `Key: value` lines (`Status`, `Seller`, `Shipper`, `Order`, `Tracking`, `Carrier`, `ETA`, `Live`, `Suggest`, `Updated`); `due` as fallback ETA; `completed` items updated/completed today show as Delivered Today |
 | `todo.for_claude` | Open items saved for Claude; `ask-box-card` reads its `state` count and shows `"<n> saved for Claude"` when > 0 |
 
 `sortKey` = Phoenix local midnight of `date` in ms (UTC-7, no DST) plus the time-of-day part.
@@ -73,11 +73,12 @@ Data lives in Home Assistant `local_todo` lists. Each item's `summary` is the di
 `script.reptile_log`, `script.reptile_update`, `script.reptile_assistant`, `script.fish_log`,
 `script.fish_tank_update`, `script.fish_assistant`, `script.page_settings_update`,
 `script.isopod_log`, `script.isopod_add`, `script.isopod_research`, `script.isopod_assistant`,
-`script.brief_reply`, `script.home_ask`.
+`script.brief_reply`, `script.home_ask`, `script.package_link`.
 They're called through `call_service` with `return_response: true` and return `{ok, summary, id}` or `{ok:false, error}` (assistants return `{reply, done, failed}`).
 - `script.isopod_log` accepts `species` (blank allowed only for `Bought`/`Sold`/`Traded`), `event`, `quantity`, `price`, `what`, `cat`, `buyer`, `note`, `date` (YYYY-MM-DD), lowers bin count on `Sold`/`Traded` by `quantity`, and returns `{ok, summary, id}` or `{ok:false, error}`.
 - `script.reptile_log` also supports `type: "sale"` with `what`, `count`, `price`, `buyer`, `cat`, `animal`, `note`, `date`.
 - `script.home_ask` (configurable via `script` on `ask-box-card`, called through `hass.callService("script", script, {text, who?, conversation_id?}, undefined, false, true)` with `return_response: true`): accepts `text`, optional `who` (`hass.user.name`, omitted when missing), and optional `conversation_id` (included only when the last successful reply returned a non-empty one); returns `{ok, reply, conversation_id}` in `result.response` (runs up to 20–30 s; client timeout is 90 s).
+- `script.package_link` (called via `hass.connection.sendMessagePromise({type:"call_service", domain:"script", service:"package_link", service_data:{from_uid, to_uid}, return_response:true})`): merges `from_uid` into `to_uid` and removes `from_uid` in `todo.packages`; returns `{ok:true, summary}` or `{ok:false, error}`.
 
 ## Page settings layer
 The "Log or ask anything…" box lets Gemini change a whitelisted set of layout settings stored in the

@@ -37,6 +37,7 @@ w.document.body.addEventListener("hass-notification", (e) => toasts.push(e.detai
 function makeMockHass(initialItems, opts = {}) {
   let listItems = initialItems.slice();
   const listCalls = [];
+  const wsCalls = [];
   const serviceCalls = [];
   let subCb = null;
   let subCount = 0;
@@ -56,6 +57,13 @@ function makeMockHass(initialItems, opts = {}) {
       if (msg && msg.type === "todo/item/list") {
         listCalls.push(msg);
         return { items: listItems.slice() };
+      }
+      wsCalls.push(JSON.parse(JSON.stringify(msg)));
+      if (msg && msg.type === "call_service" && msg.domain === "script" && msg.service === "package_link") {
+        if (typeof opts.onPackageLink === "function") {
+          return opts.onPackageLink(msg);
+        }
+        return { response: { ok: true, summary: `Linked ${msg.service_data.from_uid} → ${msg.service_data.to_uid}` } };
       }
       return {};
     },
@@ -90,6 +98,7 @@ function makeMockHass(initialItems, opts = {}) {
   return {
     hass: makeHassObj(),
     listCalls,
+    wsCalls,
     serviceCalls,
     getSubCount: () => subCount,
     getUnsubCount: () => unsubCount,
@@ -446,8 +455,9 @@ async function main() {
 
   // ---------------------------------------------------------------------------
   // 4. Long-press (pointerdown >= 500ms without moving > 10px), movement cancel,
-  //    contextmenu, inline rename Save / Failure / Empty / Unchanged / Escape /
-  //    push preservation / single active rename
+  //    contextmenu, inline action bar (Rename / Link To… / Cancel), Escape,
+  //    inline rename Save / Failure / Empty / Unchanged / Escape /
+  //    push preservation / single active row mode
   // ---------------------------------------------------------------------------
   const { card: c3, mock: m3 } = mountCard(
     [
@@ -477,10 +487,11 @@ async function main() {
     btn.dispatchEvent(new w.MouseEvent("pointerdown", { clientX: 20, clientY: 20, button: 0, bubbles: true }));
     btn.dispatchEvent(new w.MouseEvent("pointermove", { clientX: 35, clientY: 20, bubbles: true }));
     await tick(540);
-    assert.strictEqual(r3.querySelector(".pkg-rename"), null, "Moving > 10px must cancel long-press");
+    assert.strictEqual(r3.querySelector(".pkg-menu"), null, "Moving > 10px must cancel long-press");
+    assert.strictEqual(r3.querySelector(".pkg-rename"), null, "Moving > 10px must not open rename");
   }
 
-  // 4b. Long-press >= 500ms (with <= 10px jitter) opens rename and does NOT open tracking URL
+  // 4b. Long-press >= 500ms (with <= 10px jitter) opens inline action bar and does NOT open tracking URL
   {
     const openCount = opened.length;
     const btn = r3.querySelector('.pkg-row[data-uid="r-1"]');
@@ -490,8 +501,47 @@ async function main() {
     btn.dispatchEvent(new w.MouseEvent("pointerup", { clientX: 25, clientY: 24, bubbles: true }));
     btn.dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
     assert.strictEqual(opened.length, openCount, "Long-press must not open tracking URL");
+    const menuBar = r3.querySelector('.pkg-menu[data-uid="r-1"]');
+    assert.ok(menuBar, "Long-press must open inline action bar");
+    assert.strictEqual(txt(menuBar.querySelector("[data-menu-rename]")), "Rename");
+    assert.strictEqual(txt(menuBar.querySelector("[data-menu-link]")), "Link To…");
+    assert.strictEqual(txt(menuBar.querySelector("[data-menu-cancel]")), "Cancel");
+  }
+
+  // 4b2. Push while action bar is open MUST NOT wipe the menu state
+  {
+    m3.push([
+      {
+        uid: "r-1",
+        summary: "Heat Lamp",
+        status: "needs_action",
+        description: "Status: In Transit\nCarrier: USPS\nTracking: 9400111899223456783291\nETA: 2026-12-09",
+      },
+      {
+        uid: "r-2",
+        summary: "Water Filter",
+        status: "needs_action",
+        description: "Status: Ordered\nSeller: Amazon\nOrder: 123-4567890-1234567",
+      },
+    ]);
+    await tick();
+    assert.ok(r3.querySelector('.pkg-menu[data-uid="r-1"]'), "Push must not wipe open action bar");
+  }
+
+  // 4b3. Cancel and Escape close action bar; clicking Rename opens rename box
+  {
+    r3.querySelector("[data-menu-cancel]").click();
+    assert.strictEqual(r3.querySelector(".pkg-menu"), null, "Cancel must close action bar");
+
+    r3.querySelector('.pkg-row[data-uid="r-1"]').dispatchEvent(new w.MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+    assert.ok(r3.querySelector('.pkg-menu[data-uid="r-1"]'), "contextmenu must open action bar");
+    r3.querySelector(".pkg-menu").dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    assert.strictEqual(r3.querySelector(".pkg-menu"), null, "Escape must close action bar");
+
+    r3.querySelector('.pkg-row[data-uid="r-1"]').dispatchEvent(new w.MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+    r3.querySelector("[data-menu-rename]").click();
     const renameBox = r3.querySelector('.pkg-rename[data-uid="r-1"]');
-    assert.ok(renameBox, "Long-press must open inline rename box");
+    assert.ok(renameBox, "Clicking Rename must open inline rename box");
     assert.strictEqual(renameBox.querySelector(".rename-input").value, "Heat Lamp");
     assert.strictEqual(txt(renameBox.querySelector("[data-rename-save]")), "Save");
     assert.strictEqual(txt(renameBox.querySelector("[data-rename-cancel]")), "Cancel");
@@ -522,15 +572,18 @@ async function main() {
     assert.strictEqual(inputAfterPush.value, "Ceramic Heat Lamp 100W", "Push must not wipe typed rename text");
   }
 
-  // 4d. Only one row in rename mode at a time (contextmenu on r-2 switches from r-1 to r-2)
+  // 4d. Only one row in menu/edit mode at a time (contextmenu on r-2 switches from r-1 rename to r-2 menu)
   {
     const btn2 = r3.querySelector('.pkg-row[data-uid="r-2"]');
     const cmEv = new w.MouseEvent("contextmenu", { bubbles: true, cancelable: true });
     btn2.dispatchEvent(cmEv);
     assert.strictEqual(cmEv.defaultPrevented, true, "contextmenu must preventDefault");
-    assert.strictEqual(r3.querySelectorAll(".pkg-rename").length, 1, "Only one row in rename mode at a time");
-    assert.ok(r3.querySelector('.pkg-rename[data-uid="r-2"]'));
+    assert.strictEqual(r3.querySelectorAll(".pkg-rename").length, 0, "Previous rename box closes");
+    assert.strictEqual(r3.querySelectorAll(".pkg-menu").length, 1, "Only one row in menu mode at a time");
+    assert.ok(r3.querySelector('.pkg-menu[data-uid="r-2"]'));
     assert.ok(r3.querySelector('.pkg-row[data-uid="r-1"]'), "Previous rename row reverts to button");
+    r3.querySelector("[data-menu-rename]").click();
+    assert.ok(r3.querySelector('.pkg-rename[data-uid="r-2"]'));
   }
 
   // 4e. Escape cancels rename without service call
@@ -543,9 +596,14 @@ async function main() {
     assert.strictEqual(m3.serviceCalls.length, callsBefore, "Escape must not call service");
   }
 
+  const openRenameFor = (root, uid) => {
+    root.querySelector(`.pkg-row[data-uid="${uid}"]`).dispatchEvent(new w.MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+    root.querySelector("[data-menu-rename]").click();
+  };
+
   // 4f. Empty name -> toast "Name can't be empty", no call
   {
-    r3.querySelector('.pkg-row[data-uid="r-1"]').dispatchEvent(new w.MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+    openRenameFor(r3, "r-1");
     const callsBefore = m3.serviceCalls.length;
     const input = r3.querySelector(".rename-input");
     input.value = "   ";
@@ -573,7 +631,7 @@ async function main() {
 
   // 4h. Failure on Save -> error toast, stays in rename mode
   {
-    r3.querySelector('.pkg-row[data-uid="r-1"]').dispatchEvent(new w.MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+    openRenameFor(r3, "r-1");
     const input = r3.querySelector(".rename-input");
     input.value = "Force Fail Name";
     input.dispatchEvent(new w.Event("input", { bubbles: true }));
@@ -715,6 +773,288 @@ async function main() {
       opened[opened.length - 1].url,
       "https://www.amazon.com/gp/your-account/order-details?orderID=111-222%26foo%3Dbar"
     );
+  }
+
+  // ---------------------------------------------------------------------------
+  // 8. Shipper in carrier chip, Suggest hidden raw, Maybe chip + Link button
+  //    (exact script.package_link call, ok + error toasts, doesn't open URL, esc)
+  // ---------------------------------------------------------------------------
+  {
+    let nextLinkResponse = { response: { ok: false, error: "Target already merged" } };
+    const { card: cLink, mock: mLink } = mountCard(
+      [
+        {
+          uid: "s-unk-1",
+          summary: "Unknown USPS Package",
+          status: "needs_action",
+          description: [
+            "Status: In Transit",
+            "Carrier: USPS",
+            "Shipper: Shopify",
+            "Tracking: 9400111899223456783291",
+            "ETA: 2026-12-09",
+            "Suggest: s-target | Ceramic Heater",
+          ].join("\n"),
+        },
+        {
+          uid: "s-unk-lower",
+          summary: "unknown small parcel",
+          status: "needs_action",
+          description: [
+            "Status: Shipped",
+            "Shipper: <b>ParcelHub</b>",
+            "Suggest: s-target | Heater <img src=x onerror=alert(1)>",
+          ].join("\n"),
+        },
+        {
+          uid: "s-target",
+          summary: "Ceramic Heater",
+          status: "needs_action",
+          description: [
+            "Status: Ordered",
+            "Seller: Valley Supply",
+            "Carrier: USPS",
+            "Shipper: Shopify",
+            "Tracking: 9400111899223456789900",
+          ].join("\n"),
+        },
+        {
+          uid: "s-known-suggest",
+          summary: "Terrarium Thermometer",
+          status: "needs_action",
+          description: [
+            "Status: Shipped",
+            "Carrier: UPS",
+            "Tracking: 1Z999AA10123456784",
+            "Suggest: s-target | Ceramic Heater",
+          ].join("\n"),
+        },
+        {
+          uid: "s-unk-completed-target",
+          summary: "Unknown FedEx Box",
+          status: "needs_action",
+          description: [
+            "Status: Shipped",
+            "Carrier: FedEx",
+            "Tracking: 123456789012",
+            "Suggest: s-done | Delivered Today Box",
+          ].join("\n"),
+        },
+        {
+          uid: "s-unk-missing-target",
+          summary: "Unknown Missing Target",
+          status: "needs_action",
+          description: "Status: Shipped\nSuggest: no-such-uid | Ghost Item",
+        },
+        {
+          uid: "s-done",
+          summary: "Delivered Today Box",
+          status: "completed",
+          description: "Status: Delivered\nUpdated: 2026-12-08 09:00",
+        },
+      ],
+      {},
+      { onPackageLink: () => nextLinkResponse }
+    );
+    mounted.push(cLink);
+    await tick();
+    const rL = cLink.shadowRoot;
+
+    // Shipper shown when there is no Seller
+    assert.strictEqual(
+      txt(rL.querySelector('.pkg-row[data-uid="s-unk-1"] .carrier-chip')),
+      "USPS ···3291 · from Shopify"
+    );
+    // Shipper NOT shown when Seller is present
+    assert.strictEqual(
+      txt(rL.querySelector('.pkg-row[data-uid="s-target"] .carrier-chip')),
+      "USPS ···9900"
+    );
+    // Shipper-only (no carrier/seller/tracking) and escaped HTML
+    assert.strictEqual(
+      txt(rL.querySelector('.pkg-row[data-uid="s-unk-lower"] .carrier-chip')),
+      "from <b>ParcelHub</b>"
+    );
+    assert.strictEqual(rL.querySelector("b"), null, "Shipper HTML must be escaped");
+    assert.strictEqual(rL.querySelector("img"), null, "Suggest name HTML must be escaped");
+
+    // Suggest line must NEVER be shown raw anywhere
+    const allText = txt(rL);
+    assert.ok(!allText.includes("Suggest:"), "Must never display raw 'Suggest:'");
+    assert.ok(!allText.includes("s-target |"), "Must never display raw suggest uid/pipe");
+    assert.ok(!allText.includes("no-such-uid"), "Must never display raw suggest uid");
+
+    // Maybe chip shown ONLY for Unknown… rows whose Suggest uid matches another listed open item
+    const sug1 = rL.querySelector('.pkg-suggest[data-suggest-for="s-unk-1"]');
+    assert.ok(sug1, "Unknown row with matching open Suggest uid must show suggestion line");
+    assert.strictEqual(txt(sug1.querySelector(".suggest-text")), "Maybe: Ceramic Heater?");
+    assert.strictEqual(txt(sug1.querySelector(".suggest-link-btn")), "Link");
+
+    const sugLower = rL.querySelector('.pkg-suggest[data-suggest-for="s-unk-lower"]');
+    assert.ok(sugLower, "Case-insensitive 'unknown' row must show suggestion line");
+    assert.strictEqual(txt(sugLower.querySelector(".suggest-text")), "Maybe: Heater <img src=x onerror=alert(1)>?");
+
+    assert.strictEqual(
+      rL.querySelector('.pkg-suggest[data-suggest-for="s-known-suggest"]'),
+      null,
+      "Non-Unknown row must not show suggestion line"
+    );
+    assert.strictEqual(
+      rL.querySelector('.pkg-suggest[data-suggest-for="s-unk-completed-target"]'),
+      null,
+      "Suggest pointing to completed item must not show suggestion line"
+    );
+    assert.strictEqual(
+      rL.querySelector('.pkg-suggest[data-suggest-for="s-unk-missing-target"]'),
+      null,
+      "Suggest pointing to missing item must not show suggestion line"
+    );
+
+    // Tap Link -> error toast + exact call + does NOT open tracking URL
+    const opensBeforeLink = opened.length;
+    sug1.querySelector(".suggest-link-btn").click();
+    await tick();
+    assert.strictEqual(opened.length, opensBeforeLink, "Link button must not trigger row's tracking URL");
+    assert.deepStrictEqual(mLink.wsCalls[mLink.wsCalls.length - 1], {
+      type: "call_service",
+      domain: "script",
+      service: "package_link",
+      service_data: { from_uid: "s-unk-1", to_uid: "s-target" },
+      return_response: true,
+    });
+    assert.strictEqual(toasts[toasts.length - 1], "⚠️ Couldn't link: Target already merged");
+    assert.ok(rL.querySelector('.pkg-row[data-uid="s-unk-1"]'), "Row stays after link error");
+
+    // Tap Link -> ok toast + exact call + does NOT open tracking URL
+    nextLinkResponse = { response: { ok: true, summary: "Linked into Ceramic Heater" } };
+    rL.querySelector('.pkg-suggest[data-suggest-for="s-unk-1"] .suggest-link-btn').click();
+    await tick();
+    assert.strictEqual(opened.length, opensBeforeLink, "Link button must not trigger row's tracking URL");
+    assert.deepStrictEqual(mLink.wsCalls[mLink.wsCalls.length - 1], {
+      type: "call_service",
+      domain: "script",
+      service: "package_link",
+      service_data: { from_uid: "s-unk-1", to_uid: "s-target" },
+      return_response: true,
+    });
+    assert.strictEqual(toasts[toasts.length - 1], "✓ Linked into Ceramic Heater");
+    assert.strictEqual(rL.querySelector('.pkg-row[data-uid="s-unk-1"]'), null, "Linked source row removed");
+  }
+
+  // ---------------------------------------------------------------------------
+  // 9. Long-press -> Link To… inline list (other open items only, not itself,
+  //    not completed), push preservation, Cancel / Escape, picking sends exact
+  //    call and toasts (error + ok)
+  // ---------------------------------------------------------------------------
+  {
+    let nextPickRes = { response: { ok: false, error: "Merge rejected" } };
+    const initialLinkItems = [
+      {
+        uid: "l-1",
+        summary: "Unknown UPS Package",
+        status: "needs_action",
+        description: "Status: In Transit\nCarrier: UPS\nTracking: 1Z999AA10123456784\nETA: 2026-12-09",
+      },
+      {
+        uid: "l-2",
+        summary: "Moss Starter Kit",
+        status: "needs_action",
+        description: "Status: Shipped\nSeller: Meadow Co\nCarrier: UPS\nTracking: 1Z999AA10123455555\nETA: 2026-12-10",
+      },
+      {
+        uid: "l-3",
+        summary: "Heat Mat",
+        status: "needs_action",
+        description: "Status: Ordered\nSeller: Amazon\nOrder: 111-3333333-4444444\nETA: 2026-12-12",
+      },
+      {
+        uid: "l-done",
+        summary: "Delivered Book",
+        status: "completed",
+        description: "Status: Delivered\nUpdated: 2026-12-08 08:30",
+      },
+    ];
+    const { card: cPick, mock: mPick } = mountCard(
+      initialLinkItems,
+      {},
+      { onPackageLink: () => nextPickRes }
+    );
+    mounted.push(cPick);
+    await tick();
+    const rP = cPick.shadowRoot;
+
+    // Long-press l-1 -> menu -> click Link To…
+    const row1 = rP.querySelector('.pkg-row[data-uid="l-1"]');
+    row1.dispatchEvent(new w.MouseEvent("pointerdown", { clientX: 10, clientY: 10, button: 0, bubbles: true }));
+    await tick(540);
+    row1.dispatchEvent(new w.MouseEvent("pointerup", { clientX: 10, clientY: 10, bubbles: true }));
+    assert.ok(rP.querySelector('.pkg-menu[data-uid="l-1"]'), "Long-press opens action bar");
+    rP.querySelector('[data-menu-link="l-1"]').click();
+
+    const picker = rP.querySelector('.pkg-link-picker[data-uid="l-1"]');
+    assert.ok(picker, "Link To… opens inline picker");
+    const optBtns = [...picker.querySelectorAll("[data-link-to]")];
+    assert.deepStrictEqual(
+      optBtns.map((b) => b.dataset.linkTo),
+      ["l-2", "l-3"],
+      "Link To… must list ONLY other open items (not itself, not completed)"
+    );
+    assert.strictEqual(txt(optBtns[0].querySelector(".link-opt-name")), "Moss Starter Kit");
+    assert.strictEqual(txt(optBtns[0].querySelector(".link-opt-sub")), "Meadow Co · UPS ···5555");
+    assert.strictEqual(txt(optBtns[1].querySelector(".link-opt-name")), "Heat Mat");
+    assert.strictEqual(txt(optBtns[1].querySelector(".link-opt-sub")), "Amazon");
+
+    // Push while Link To… is open MUST NOT wipe picker state
+    mPick.push(initialLinkItems);
+    await tick();
+    assert.ok(rP.querySelector('.pkg-link-picker[data-uid="l-1"]'), "Push must not wipe Link To… picker");
+
+    // Cancel closes picker
+    rP.querySelector('[data-link-cancel="l-1"]').click();
+    assert.strictEqual(rP.querySelector(".pkg-link-picker"), null, "Cancel must close Link To… picker");
+
+    // Escape closes picker
+    rP.querySelector('.pkg-row[data-uid="l-1"]').dispatchEvent(new w.MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+    rP.querySelector('[data-menu-link="l-1"]').click();
+    assert.ok(rP.querySelector('.pkg-link-picker[data-uid="l-1"]'));
+    rP.querySelector(".pkg-link-picker").dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    assert.strictEqual(rP.querySelector(".pkg-link-picker"), null, "Escape must close Link To… picker");
+
+    // Only one row in picker/menu mode at a time
+    rP.querySelector('.pkg-row[data-uid="l-1"]').dispatchEvent(new w.MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+    rP.querySelector('[data-menu-link="l-1"]').click();
+    rP.querySelector('.pkg-row[data-uid="l-2"]').dispatchEvent(new w.MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+    assert.strictEqual(rP.querySelector(".pkg-link-picker"), null, "Opening menu on another row closes previous picker");
+    assert.ok(rP.querySelector('.pkg-menu[data-uid="l-2"]'));
+
+    // Re-open Link To… on l-1 and pick l-2 (error then ok)
+    rP.querySelector('.pkg-row[data-uid="l-1"]').dispatchEvent(new w.MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+    rP.querySelector('[data-menu-link="l-1"]').click();
+    rP.querySelector('[data-link-to="l-2"]').click();
+    await tick();
+    assert.deepStrictEqual(mPick.wsCalls[mPick.wsCalls.length - 1], {
+      type: "call_service",
+      domain: "script",
+      service: "package_link",
+      service_data: { from_uid: "l-1", to_uid: "l-2" },
+      return_response: true,
+    });
+    assert.strictEqual(toasts[toasts.length - 1], "⚠️ Couldn't link: Merge rejected");
+    assert.ok(rP.querySelector('.pkg-link-picker[data-uid="l-1"]'), "Picker stays open after link error");
+
+    nextPickRes = { response: { ok: true, summary: "Linked into Moss Starter Kit" } };
+    rP.querySelector('[data-link-to="l-2"]').click();
+    await tick();
+    assert.deepStrictEqual(mPick.wsCalls[mPick.wsCalls.length - 1], {
+      type: "call_service",
+      domain: "script",
+      service: "package_link",
+      service_data: { from_uid: "l-1", to_uid: "l-2" },
+      return_response: true,
+    });
+    assert.strictEqual(toasts[toasts.length - 1], "✓ Linked into Moss Starter Kit");
+    assert.strictEqual(rP.querySelector(".pkg-link-picker"), null, "Picker closes on link success");
+    assert.strictEqual(rP.querySelector('.pkg-row[data-uid="l-1"]'), null, "Source row removed on link success");
   }
 
   mounted.forEach((c) => c.remove());

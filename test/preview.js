@@ -538,6 +538,19 @@ const syntheticPackages = [
     description: "Status: Order placed",
   },
   {
+    uid: "pkg-unknown",
+    summary: "Unknown USPS Package",
+    status: "needs_action",
+    description: [
+      "Status: In Transit",
+      "Carrier: USPS",
+      "Shipper: Shopify",
+      "Tracking: 9400111899223456784412",
+      `ETA: ${ymdAt(2)}`,
+      "Suggest: pkg-6 | Handmade Terrarium Driftwood Piece",
+    ].join("\n"),
+  },
+  {
     uid: "pkg-7",
     summary: "Summit Books — Field Guide to Mosses",
     status: "completed",
@@ -643,6 +656,18 @@ const fakeHass = {
     },
     async sendMessagePromise(m) {
       if (m && m.type === "todo/item/list") return { items: PREVIEW_ITEMS };
+      if (m && m.type === "call_service" && m.domain === "script" && m.service === "package_link") {
+        const fromUid = m.service_data && m.service_data.from_uid;
+        const toUid = m.service_data && m.service_data.to_uid;
+        const fromItem = PREVIEW_ITEMS.find((it) => it.uid === fromUid);
+        const toItem = PREVIEW_ITEMS.find((it) => it.uid === toUid);
+        if (!fromItem || !toItem) {
+          return { response: { ok: false, error: "Package not found" } };
+        }
+        PREVIEW_ITEMS = PREVIEW_ITEMS.filter((it) => it.uid !== fromUid);
+        if (subCb) subCb({ items: PREVIEW_ITEMS });
+        return { response: { ok: true, summary: "Linked into " + toItem.summary } };
+      }
       return {};
     },
   },

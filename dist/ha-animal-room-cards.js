@@ -4682,11 +4682,13 @@ const esc = (s) =>
 const KNOWN_KEYS = new Set([
   "status",
   "seller",
+  "shipper",
   "order",
   "tracking",
   "carrier",
   "eta",
   "live",
+  "suggest",
   "updated",
 ]);
 
@@ -4710,6 +4712,16 @@ const parseLive = (val) => {
   const s = String(val ?? "").trim().toLowerCase();
   if (!s) return false;
   return !/^(?:no|false|0|off|none)$/i.test(s);
+};
+
+const parseSuggest = (raw) => {
+  if (!raw || typeof raw !== "string") return null;
+  const idx = raw.indexOf("|");
+  if (idx === -1) return null;
+  const uid = raw.slice(0, idx).trim();
+  const name = raw.slice(idx + 1).trim();
+  if (!uid || !name) return null;
+  return { uid, name };
 };
 
 const parseLocalDate = (raw) => {
@@ -4805,13 +4817,29 @@ const trackingUrlFor = (meta) => {
 };
 
 const carrierChipText = (meta) => {
-  const base = String(meta.carrier || "").trim() || String(meta.seller || "").trim();
+  const carrier = String(meta.carrier || "").trim();
+  const seller = String(meta.seller || "").trim();
+  const shipper = String(meta.shipper || "").trim();
+  const base = carrier || seller;
   const tracking = String(meta.tracking || "").trim();
   const last4 = tracking ? tracking.slice(-4) : "";
-  if (base && last4) return `${base} ···${last4}`;
-  if (base) return base;
-  if (last4) return `···${last4}`;
-  return "";
+  let main = "";
+  if (base && last4) main = `${base} ···${last4}`;
+  else if (base) main = base;
+  else if (last4) main = `···${last4}`;
+  if (!seller && shipper) {
+    return main ? `${main} · from ${shipper}` : `from ${shipper}`;
+  }
+  return main;
+};
+
+const linkTargetSub = (meta, carrierChip) => {
+  const seller = String(meta.seller || "").trim();
+  const carrier = String(meta.carrier || "").trim();
+  if (seller && carrier) {
+    return carrierChip ? `${seller} · ${carrierChip}` : `${seller} · ${carrier}`;
+  }
+  return carrierChip || seller || "";
 };
 
 const dayChipFor = (etaDate, today, isDelivered) => {
@@ -4836,10 +4864,12 @@ class PackagesCard extends HTMLElement {
         this._unsubscribe();
         this._lastStateSig = this._stateSig(this._hass);
         this._items = [];
-        this._editingUid = null;
+        this._activeUid = null;
+        this._activeMode = null;
         this._editOriginal = "";
         this._editDraft = "";
         this._savingUid = null;
+        this._linkingUid = null;
         this._suppressClickUid = null;
         this._subscribe();
         this._loadItems();
@@ -4880,12 +4910,32 @@ class PackagesCard extends HTMLElement {
   }
 
   connectedCallback() {
+    this._bindDocKey();
     if (this._hass && !this._sub) this._subscribe();
   }
 
   disconnectedCallback() {
     this._unsubscribe();
     this._clearLongPress();
+    this._unbindDocKey();
+  }
+
+  _bindDocKey() {
+    if (this._docKeyBound || !this._onKeyDown) return;
+    const doc = this.ownerDocument || document;
+    if (doc && typeof doc.addEventListener === "function") {
+      doc.addEventListener("keydown", this._onKeyDown);
+      this._docKeyBound = true;
+    }
+  }
+
+  _unbindDocKey() {
+    if (!this._docKeyBound || !this._onKeyDown) return;
+    const doc = this.ownerDocument || document;
+    if (doc && typeof doc.removeEventListener === "function") {
+      doc.removeEventListener("keydown", this._onKeyDown);
+    }
+    this._docKeyBound = false;
   }
 
   _init() {
@@ -4894,15 +4944,28 @@ class PackagesCard extends HTMLElement {
     this._loadSeq = 0;
     this._sub = null;
     this._subToken = null;
-    this._editingUid = null;
+    this._activeUid = null;
+    this._activeMode = null;
     this._editOriginal = "";
     this._editDraft = "";
     this._savingUid = null;
+    this._linkingUid = null;
     this._focusRename = false;
     this._lpTimer = null;
     this._lp = null;
     this._suppressClickUid = null;
-    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    this._docKeyBound = false;
+    this._onKeyDown = (e) => {
+      if (e.key === "Escape" && this._activeUid && !this._savingUid && !this._linkingUid) {
+        e.preventDefault();
+        this._closeRowMode();
+      }
+    };
+    if (!this.shadowRoot) {
+      this.attachShadow({ mode: "open" });
+      this.shadowRoot.addEventListener("keydown", this._onKeyDown);
+    }
+    if (this.isConnected) this._bindDocKey();
     this._render();
     this._loadItems();
     this._subscribe();
@@ -4969,8 +5032,19 @@ class PackagesCard extends HTMLElement {
     this._lp = null;
   }
 
+  _openMenu(uid) {
+    this._activeUid = uid;
+    this._activeMode = "menu";
+    this._editOriginal = "";
+    this._editDraft = "";
+    this._savingUid = null;
+    this._focusRename = false;
+    this._render();
+  }
+
   _openRename(uid, currentName) {
-    this._editingUid = uid;
+    this._activeUid = uid;
+    this._activeMode = "rename";
     this._editOriginal = String(currentName ?? "");
     this._editDraft = String(currentName ?? "");
     this._savingUid = null;
@@ -4978,8 +5052,20 @@ class PackagesCard extends HTMLElement {
     this._render();
   }
 
-  _closeRename() {
-    this._editingUid = null;
+  _openLinkPicker(uid) {
+    this._activeUid = uid;
+    this._activeMode = "link";
+    this._editOriginal = "";
+    this._editDraft = "";
+    this._savingUid = null;
+    this._focusRename = false;
+    this._render();
+  }
+
+  _closeRowMode() {
+    if (!this._activeUid && !this._activeMode) return;
+    this._activeUid = null;
+    this._activeMode = null;
     this._editOriginal = "";
     this._editDraft = "";
     this._savingUid = null;
@@ -4998,7 +5084,7 @@ class PackagesCard extends HTMLElement {
       return;
     }
     if (nextName === this._editOriginal.trim()) {
-      this._closeRename();
+      this._closeRowMode();
       return;
     }
     this._savingUid = uid;
@@ -5014,11 +5100,55 @@ class PackagesCard extends HTMLElement {
         it && String(it.uid || it.summary || "") === uid ? { ...it, summary: nextName } : it
       );
       this._toast(`✓ Renamed to ${nextName}`);
-      this._closeRename();
+      this._closeRowMode();
     } catch (e) {
       this._savingUid = null;
       const err = (e && e.message) ? e.message : String(e || "Unknown error");
       this._toast(`⚠️ Couldn't rename: ${err}`);
+      this._render();
+    }
+  }
+
+  async _linkPackages(fromUid, toUid) {
+    if (this._linkingUid || !fromUid || !toUid) return;
+    const conn = this._hass && this._hass.connection;
+    if (!conn || typeof conn.sendMessagePromise !== "function") {
+      this._toast("⚠️ Couldn't link: No connection");
+      return;
+    }
+    this._linkingUid = fromUid;
+    this._render();
+    try {
+      const res = await conn.sendMessagePromise({
+        type: "call_service",
+        domain: "script",
+        service: "package_link",
+        service_data: { from_uid: fromUid, to_uid: toUid },
+        return_response: true,
+      });
+      const out = (res && typeof res === "object" && "response" in res) ? res.response : res;
+      if (!out || out.ok !== true) {
+        const err = (out && out.error) || "Unknown error";
+        this._linkingUid = null;
+        this._toast(`⚠️ Couldn't link: ${err}`);
+        this._render();
+        return;
+      }
+      this._linkingUid = null;
+      this._items = (this._items || []).filter(
+        (it) => !it || String(it.uid || it.summary || "") !== fromUid
+      );
+      const summary = out.summary || "Linked packages";
+      this._toast(`✓ ${summary}`);
+      if (this._activeUid === fromUid) {
+        this._closeRowMode();
+      } else {
+        this._render();
+      }
+    } catch (e) {
+      this._linkingUid = null;
+      const err = (e && e.message) ? e.message : String(e || "Unknown error");
+      this._toast(`⚠️ Couldn't link: ${err}`);
       this._render();
     }
   }
@@ -5049,6 +5179,8 @@ class PackagesCard extends HTMLElement {
       const uid = String(item.uid || item.summary || "");
       const name = String(item.summary || "");
 
+      const carrierChip = carrierChipText(meta);
+
       rows.push({
         uid,
         name,
@@ -5056,12 +5188,25 @@ class PackagesCard extends HTMLElement {
         statusKey: status.key,
         statusLabel: status.label,
         statusCls: status.cls,
-        carrierChip: carrierChipText(meta),
+        carrierChip,
+        linkSub: linkTargetSub(meta, carrierChip),
         dayChip: dayChipFor(etaDate, today, isDelivered),
         etaMs: etaDate ? etaDate.getTime() : Infinity,
         live: parseLive(meta.live),
         url: trackingUrlFor(meta),
+        suggest: parseSuggest(meta.suggest),
       });
+    }
+
+    const openUids = new Set(rows.filter((r) => !r.deliveredToday).map((r) => r.uid));
+    for (const r of rows) {
+      r.matchedSuggest = (
+        !r.deliveredToday &&
+        /^unknown/i.test(r.name.trim()) &&
+        r.suggest &&
+        r.suggest.uid !== r.uid &&
+        openUids.has(r.suggest.uid)
+      ) ? r.suggest : null;
     }
 
     rows.sort((a, b) => {
@@ -5086,7 +5231,7 @@ class PackagesCard extends HTMLElement {
     let restoreFocus = this._focusRename;
     let selStart = null;
     let selEnd = null;
-    if (prevInput && this._editingUid) {
+    if (prevInput && this._activeUid && this._activeMode === "rename") {
       this._editDraft = prevInput.value;
       if (this.shadowRoot.activeElement === prevInput) {
         restoreFocus = true;
@@ -5100,7 +5245,8 @@ class PackagesCard extends HTMLElement {
 
     const rows = this._buildRows();
     this._visibleCount = rows.length;
-    const activeCount = rows.filter((r) => !r.deliveredToday).length;
+    const openRows = rows.filter((r) => !r.deliveredToday);
+    const activeCount = openRows.length;
     const rowByUid = new Map(rows.map((r) => [r.uid, r]));
 
     const title = this._title();
@@ -5113,9 +5259,22 @@ class PackagesCard extends HTMLElement {
       bodyHtml = `<div class="empty"><ha-icon class="empty-icon" icon="mdi:package-variant"></ha-icon><span>No Packages on the Way</span></div>`;
     } else {
       bodyHtml = `<div class="pkg-list">${rows.map((r) => {
-        if (this._editingUid === r.uid) {
+        if (this._activeUid === r.uid && this._activeMode === "rename") {
           const saving = this._savingUid === r.uid;
           return `<div class="pkg-rename" data-uid="${esc(r.uid)}"><input class="rename-input" type="text" value="${esc(this._editDraft)}" aria-label="Rename Package" ${saving ? "disabled" : ""}><div class="rename-actions"><button class="rename-btn save" type="button" data-rename-save="${esc(r.uid)}" ${saving ? "disabled" : ""}>Save</button><button class="rename-btn cancel" type="button" data-rename-cancel="${esc(r.uid)}" ${saving ? "disabled" : ""}>Cancel</button></div></div>`;
+        }
+        if (this._activeUid === r.uid && this._activeMode === "menu") {
+          return `<div class="pkg-menu" data-uid="${esc(r.uid)}"><span class="pkg-name">${esc(r.name)}</span><div class="menu-actions"><button class="menu-btn primary" type="button" data-menu-rename="${esc(r.uid)}">Rename</button><button class="menu-btn" type="button" data-menu-link="${esc(r.uid)}">Link To…</button><button class="menu-btn cancel" type="button" data-menu-cancel="${esc(r.uid)}">Cancel</button></div></div>`;
+        }
+        if (this._activeUid === r.uid && this._activeMode === "link") {
+          const targets = openRows.filter((t) => t.uid !== r.uid);
+          const linking = this._linkingUid === r.uid;
+          const targetsHtml = targets.length
+            ? targets.map((t) =>
+                `<button class="link-opt-btn" type="button" data-link-from="${esc(r.uid)}" data-link-to="${esc(t.uid)}" ${linking ? "disabled" : ""}><span class="link-opt-name">${esc(t.name)}</span>${t.linkSub ? `<span class="link-opt-sub">${esc(t.linkSub)}</span>` : ""}</button>`
+              ).join("")
+            : `<div class="link-empty">No other open packages to link.</div>`;
+          return `<div class="pkg-link-picker" data-uid="${esc(r.uid)}"><div class="link-picker-head">Link “${esc(r.name)}” To</div><div class="link-opt-list">${targetsHtml}</div><div class="link-picker-actions"><button class="menu-btn cancel" type="button" data-link-cancel="${esc(r.uid)}" ${linking ? "disabled" : ""}>Cancel</button></div></div>`;
         }
         const chips = [
           `<span class="chip status-chip ${r.statusCls}">${esc(r.statusLabel)}</span>`,
@@ -5134,7 +5293,12 @@ class PackagesCard extends HTMLElement {
           r.url ? "has-link" : "no-link",
           r.deliveredToday ? "delivered-today" : "",
         ].filter(Boolean).join(" ");
-        return `<button type="button" class="${cls}" data-uid="${esc(r.uid)}"><span class="pkg-name">${esc(r.name)}</span><span class="pkg-chips">${chips.join("")}</span></button>`;
+        const rowHtml = `<button type="button" class="${cls}" data-uid="${esc(r.uid)}"><span class="pkg-name">${esc(r.name)}</span><span class="pkg-chips">${chips.join("")}</span></button>`;
+        if (r.matchedSuggest) {
+          const linking = this._linkingUid === r.uid;
+          return `<div class="pkg-item has-suggest" data-item-uid="${esc(r.uid)}">${rowHtml}<div class="pkg-suggest" data-suggest-for="${esc(r.uid)}"><span class="suggest-text">Maybe: ${esc(r.matchedSuggest.name)}?</span><button type="button" class="suggest-link-btn" data-suggest-link="${esc(r.uid)}" data-suggest-to="${esc(r.matchedSuggest.uid)}" ${linking ? "disabled" : ""}>Link</button></div></div>`;
+        }
+        return rowHtml;
       }).join("")}</div>`;
     }
 
@@ -5157,7 +5321,7 @@ class PackagesCard extends HTMLElement {
           if (!this._lp || this._lp.uid !== uid) return;
           this._lp = null;
           this._suppressClickUid = uid;
-          this._openRename(uid, pkg.name);
+          this._openMenu(uid);
         }, LONG_PRESS_MS);
       });
 
@@ -5179,7 +5343,7 @@ class PackagesCard extends HTMLElement {
         e.preventDefault();
         this._clearLongPress();
         this._suppressClickUid = uid;
-        this._openRename(uid, pkg.name);
+        this._openMenu(uid);
       });
 
       btn.addEventListener("click", (e) => {
@@ -5189,7 +5353,7 @@ class PackagesCard extends HTMLElement {
           return;
         }
         this._suppressClickUid = null;
-        if (this._editingUid === uid) return;
+        if (this._activeUid === uid) return;
         if (pkg.url) {
           window.open(pkg.url, "_blank", "noopener");
         } else {
@@ -5198,10 +5362,45 @@ class PackagesCard extends HTMLElement {
       });
     });
 
+    // Bind suggestion Link buttons
+    this.shadowRoot.querySelectorAll("[data-suggest-link]").forEach((btn) => {
+      btn.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+      });
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        this._linkPackages(btn.dataset.suggestLink, btn.dataset.suggestTo);
+      });
+    });
+
+    // Bind inline action bar events
+    if (this._activeUid && this._activeMode === "menu") {
+      const uid = this._activeUid;
+      const pkg = rowByUid.get(uid);
+      const renameBtn = this.shadowRoot.querySelector("[data-menu-rename]");
+      const linkBtn = this.shadowRoot.querySelector("[data-menu-link]");
+      const cancelBtn = this.shadowRoot.querySelector("[data-menu-cancel]");
+      if (renameBtn && pkg) renameBtn.addEventListener("click", () => this._openRename(uid, pkg.name));
+      if (linkBtn) linkBtn.addEventListener("click", () => this._openLinkPicker(uid));
+      if (cancelBtn) cancelBtn.addEventListener("click", () => this._closeRowMode());
+    }
+
+    // Bind inline link picker events
+    if (this._activeUid && this._activeMode === "link") {
+      this.shadowRoot.querySelectorAll("[data-link-to]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          this._linkPackages(btn.dataset.linkFrom, btn.dataset.linkTo);
+        });
+      });
+      const cancelBtn = this.shadowRoot.querySelector("[data-link-cancel]");
+      if (cancelBtn) cancelBtn.addEventListener("click", () => this._closeRowMode());
+    }
+
     // Bind inline rename events
     const renameInput = this.shadowRoot.querySelector(".rename-input");
-    if (renameInput && this._editingUid) {
-      const editUid = this._editingUid;
+    if (renameInput && this._activeUid && this._activeMode === "rename") {
+      const editUid = this._activeUid;
       renameInput.addEventListener("input", () => {
         this._editDraft = renameInput.value;
       });
@@ -5211,13 +5410,14 @@ class PackagesCard extends HTMLElement {
           this._saveRename(editUid);
         } else if (e.key === "Escape") {
           e.preventDefault();
-          this._closeRename();
+          e.stopPropagation();
+          this._closeRowMode();
         }
       });
       const saveBtn = this.shadowRoot.querySelector("[data-rename-save]");
       const cancelBtn = this.shadowRoot.querySelector("[data-rename-cancel]");
       if (saveBtn) saveBtn.addEventListener("click", () => this._saveRename(editUid));
-      if (cancelBtn) cancelBtn.addEventListener("click", () => this._closeRename());
+      if (cancelBtn) cancelBtn.addEventListener("click", () => this._closeRowMode());
 
       if (restoreFocus && !renameInput.disabled) {
         renameInput.focus();
@@ -5451,6 +5651,170 @@ ha-card {
 .rename-btn:disabled {
   opacity: 0.5;
   cursor: default;
+}
+.pkg-item.has-suggest {
+  display: flex;
+  flex-direction: column;
+  border-radius: 10px;
+  border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
+  background: var(--secondary-background-color, #f5f5f5);
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+.pkg-item.has-suggest .pkg-row {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  padding-bottom: 6px;
+}
+.pkg-item.has-suggest .pkg-row.has-link:hover {
+  border-color: transparent;
+}
+.pkg-suggest {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 10px 8px 12px;
+  border-top: 1px dashed var(--divider-color, rgba(0, 0, 0, 0.12));
+}
+.suggest-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.84em;
+  color: var(--secondary-text-color, #727272);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.suggest-link-btn {
+  flex: 0 0 auto;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--primary-color, #03a9f4);
+  background: var(--primary-color, #03a9f4);
+  color: #fff;
+  font: inherit;
+  font-size: 0.86em;
+  font-weight: 600;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+.suggest-link-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.pkg-menu,
+.pkg-link-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--primary-color, #03a9f4);
+  background: var(--secondary-background-color, #f5f5f5);
+  box-sizing: border-box;
+}
+.menu-actions,
+.link-picker-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.menu-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
+  background: var(--ha-card-background, var(--card-background-color, #fff));
+  color: var(--primary-text-color, #212121);
+  font: inherit;
+  font-size: 0.88em;
+  font-weight: 600;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+.menu-btn.primary {
+  background: var(--primary-color, #03a9f4);
+  border-color: var(--primary-color, #03a9f4);
+  color: #fff;
+}
+.menu-btn.cancel {
+  color: var(--secondary-text-color, #727272);
+}
+.menu-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.link-picker-head {
+  font-size: 0.86em;
+  font-weight: 700;
+  color: var(--primary-text-color, #212121);
+}
+.link-opt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.link-opt-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
+  background: var(--ha-card-background, var(--card-background-color, #fff));
+  color: var(--primary-text-color, #212121);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+.link-opt-btn:hover:not(:disabled) {
+  border-color: var(--primary-color, #03a9f4);
+}
+.link-opt-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.link-opt-name {
+  display: block;
+  width: 100%;
+  font-size: 0.9em;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.link-opt-sub {
+  display: block;
+  width: 100%;
+  font-size: 0.78em;
+  color: var(--secondary-text-color, #727272);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.link-empty {
+  font-size: 0.86em;
+  color: var(--secondary-text-color, #727272);
+  padding: 4px 0;
+}
+.suggest-link-btn:focus-visible,
+.menu-btn:focus-visible,
+.link-opt-btn:focus-visible {
+  outline: 2px solid var(--primary-color, #03a9f4);
+  outline-offset: 2px;
 }
 .empty {
   display: flex;
