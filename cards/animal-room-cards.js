@@ -1,7 +1,7 @@
 // Reptile Room + Fish Room cards for Home Assistant.
 // Data lives in local_todo lists; each item's description is a JSON record.
 (() => {
-const { esc, parse, todayStr, dnum, addDays, daysBetween, nextFri, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG, RoomCardBase, STYLE } = window.ARC;
+const { esc, parse, todayStr, dnum, addDays, daysBetween, nextFri, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG, readSensor, loadHist, histChartHtml, RoomCardBase, STYLE } = window.ARC;
 
 // ======================= REPTILES =======================
 const R_ANIMALS = "todo.reptiles", R_LOG = "todo.reptile_log", R_FREEZER = "todo.reptile_freezer";
@@ -287,59 +287,17 @@ class ReptileRoomCard extends RoomCardBase {
     const c = (this._hist = this._hist || {});
     if (c[key] && (c[key].loading || Date.now() - c[key].at < 300000)) return;
     c[key] = { loading: true, at: Date.now() };
-    const ids = [a.haTemp, a.haRh].filter(Boolean);
-    try {
-      const res = await this._hass.connection.sendMessagePromise({ type: "history/history_during_period", start_time: new Date(Date.now() - hrs * 3600000).toISOString(), entity_ids: ids, minimal_response: true, no_attributes: true, significant_changes_only: false });
-      const pts = (id) => (res[id] || []).map((p) => [((p.lu ?? p.lc) || 0) * 1000, parseFloat(p.s)]).filter((x) => x[0] && !isNaN(x[1]));
-      const unitC = (this._hass.states[a.haTemp]?.attributes?.unit_of_measurement || "") === "°C";
-      c[key] = { at: Date.now(), t: pts(a.haTemp).map(([x, y]) => [x, unitC ? y * 9 / 5 + 32 : y]), h: a.haRh ? pts(a.haRh) : [] };
-    } catch (e) { c[key] = { at: Date.now(), err: e.message || String(e) }; }
+    c[key] = await loadHist(this._hass, { haTemp: a.haTemp, haRh: a.haRh, hrs });
     this._render();
   }
   _histChart(a) {
     if (!a.haTemp) return "";
     const hrs = this._state.histHrs || 24, h = (this._hist || {})[this._histKey(a)];
     if (!h || (!h.loading && Date.now() - h.at >= 300000)) setTimeout(() => this._loadHist(a), 0);
-    const btns = `<div class="seg">${[[24, "24 h"], [168, "7 days"]].map(([v, t]) => `<button class="segb ${v === hrs ? "on" : ""}" data-hrs="${v}">${t}</button>`).join("")}</div>`;
-    if (!h || h.loading) return `${btns}<div class="muted small">Loading history…</div>`;
-    if (h.err) return `${btns}<div class="bad small">⚠️ Couldn't load history: ${esc(h.err)}</div>`;
-    const tg = a.tgt || {}, t1 = Date.now(), t0 = t1 - hrs * 3600000;
-    const isDay = (ms) => { const hr = new Date(ms - 7 * 3600000).getUTCHours(); return tg.dayStart != null ? hr >= tg.dayStart && hr < tg.dayEnd : true; };
-    const panel = (pts, dayR, nightR, unit, fmt) => {
-      if (pts.length < 2) return `<div class="muted small">Not enough ${unit === "%" ? "humidity" : "temperature"} history yet.</div>`;
-      const W = 300, H = 80, ys = pts.map((p) => p[1]).concat([dayR, nightR].filter(Boolean).flat());
-      let y0 = Math.min(...ys), y1 = Math.max(...ys); const pad = (y1 - y0) * 0.1 || 1; y0 -= pad; y1 += pad;
-      const px = (x) => ((x - t0) / (t1 - t0)) * W, py = (y) => H - ((y - y0) / (y1 - y0)) * H;
-      let band = "";
-      let segStart = t0, segR = isDay(t0) ? dayR : nightR;
-      const flush = (end) => { if (segR) band += `<rect x="${px(segStart).toFixed(1)}" y="${py(segR[1]).toFixed(1)}" width="${(px(end) - px(segStart)).toFixed(1)}" height="${(py(segR[0]) - py(segR[1])).toFixed(1)}" fill="var(--success-color, #43a047)" opacity=".15"/>`; };
-      for (let x = t0 + 3600000; x < t1; x += 3600000) { const r = isDay(x) ? dayR : nightR; if (r !== segR) { flush(x); segStart = x; segR = r; } }
-      flush(t1);
-      const line = pts.filter((p) => p[0] >= t0).map((p) => `${px(p[0]).toFixed(1)},${py(p[1]).toFixed(1)}`).join(" ");
-      const vals = pts.map((p) => p[1]), lo = Math.min(...vals), hi = Math.max(...vals);
-      const inR = (p) => { const r = isDay(p[0]) ? dayR : nightR; return !r || (p[1] >= r[0] && p[1] <= r[1]); };
-      const pctIn = Math.round((pts.filter(inR).length / pts.length) * 100);
-      return `<svg class="hist" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${band}<polyline points="${line}" fill="none" stroke="var(--primary-color)" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>
-        <div class="muted small">Low ${fmt(lo)} · high ${fmt(hi)}${dayR || nightR ? ` · ${pctIn}% of readings in the green target band` : ""}</div>`;
-    };
-    const fF = (v) => `${v.toFixed(1)}°F (${((v - 32) * 5 / 9).toFixed(1)}°C)`, fH = (v) => `${Math.round(v)}%`;
-    return `${btns}<div class="small" style="margin-top:6px"><b>Temperature</b></div>${panel(h.t, tg.tDay, tg.tNight, "°F", fF)}
-      ${a.haRh ? `<div class="small" style="margin-top:6px"><b>Humidity</b></div>${panel(h.h, tg.rhDay, tg.rhNight, "%", fH)}` : ""}`;
+    return histChartHtml({ haTemp: a.haTemp, haRh: a.haRh, tgt: a.tgt, hrs, hist: h });
   }
 
-  _sensor(a) {
-    if (!a.haTemp || !this._hass) return null;
-    const t = this._hass.states[a.haTemp], h = a.haRh ? this._hass.states[a.haRh] : null;
-    const tv = t ? parseFloat(t.state) : NaN, hv = h ? parseFloat(h.state) : NaN;
-    const hr = new Date(Date.now() - 7 * 3600000).getUTCHours();
-    const tg = a.tgt || {};
-    const day = tg.dayStart != null ? hr >= tg.dayStart && hr < tg.dayEnd : true;
-    const tr = day ? tg.tDay : tg.tNight, hrng = day ? tg.rhDay : tg.rhNight;
-    const tf = t && t.attributes.unit_of_measurement === "°C" ? tv * 9 / 5 + 32 : tv;
-    const inT = tr && !isNaN(tf) ? tf >= tr[0] && tf <= tr[1] : null;
-    const inH = hrng && !isNaN(hv) ? hv >= hrng[0] && hv <= hrng[1] : null;
-    return { tf, hv, inT, inH, tr, hrng, day };
-  }
+  _sensor(a) { return a.haTemp ? readSensor(this._hass, a) : null; }
   _sensorHtml(a, big) {
     const s = this._sensor(a); if (!s || isNaN(s.tf)) return "";
     const c = (f) => (f === null ? "" : f ? "in" : "out");
