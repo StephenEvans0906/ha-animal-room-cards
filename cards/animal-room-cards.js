@@ -436,7 +436,15 @@ class ReptileRoomCard extends RoomCardBase {
     const due = live.filter((a) => a.status === "due" || a.status === "late");
     const alertN = live.reduce((n, a) => n + a.alerts.length, 0);
     const lowN = fz.filter((f) => f.low).length;
-    const summary = [due.length ? `${due.length} to feed` : "Nobody due to feed", alertN ? `${alertN} alert${alertN > 1 ? "s" : ""}` : "", lowN ? `${lowN} freezer item${lowN > 1 ? "s" : ""} low` : ""].filter(Boolean).join(" · ");
+    const offT = live.map((a) => ({ a, r: this._sensor(a) })).filter(({ r }) => r && (r.inT === false || r.inH === false));
+    const summary = [due.length ? `${due.length} to feed` : "Nobody due to feed", offT.length ? `${offT.length} off target` : "", alertN ? `${alertN} alert${alertN > 1 ? "s" : ""}` : "", lowN ? `${lowN} freezer item${lowN > 1 ? "s" : ""} low` : ""].filter(Boolean).join(" · ");
+    const fC = (f) => `${f.toFixed(1)}°F (${((f - 32) * 5 / 9).toFixed(1)}°C)`;
+    const offHtml = offT.length ? `<div class="offt">${offT.map(({ a, r }) => {
+      const bits = [];
+      if (r.inT === false) bits.push(`${fC(r.tf)}, target ${r.tr[0]}–${r.tr[1]}°F`);
+      if (r.inH === false) bits.push(`${Math.round(r.hv)}% RH, target ${r.hrng[0]}–${r.hrng[1]}%`);
+      return `<button class="offrow" data-open="${esc(a.uid)}"><b>⚠️ ${esc(a.name)}</b> <span>${esc(bits.join(" · "))}</span></button>`;
+    }).join("")}</div>` : "";
 
     const tiles = live.slice().sort((a, b) => (rank[a.status] - rank[b.status]) || a.name.localeCompare(b.name)).map((a) => {
       const lf = a.lastFeed ? `Fed ${ago(a.lastFeed._d.date)}` : "";
@@ -552,6 +560,7 @@ class ReptileRoomCard extends RoomCardBase {
         subDef: "Everything feeds on Fridays. Tap an animal to log or see its record.",
         extraBtn: `<button class="primary alt" data-nav="/reptile-room/room">${esc(this._lbl("sensors", "📈 Sensors"))}</button>`,
       })}
+      ${offHtml}
       ${this._askHtml("Log or ask anything…")}
       ${this._sections([
         ["animals", `<div class="grid">${tiles}</div>`],
@@ -1177,6 +1186,10 @@ class FishRoomCard extends RoomCardBase {
 // ---- Reptile Room: warm terrarium (basalt, sand, amber) ----
 const R_THEME = `
 :host { --t-ink: #efe6d6; --t-soft: #a9997f; --t-line: #3b3228; --t-accent: #e39b3f; --t-sand: #dcbc82; --t-ok: #93b46c; --t-warn: #e8a640; --t-late: #dc664d; }
+.offt { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 4px; }
+.offrow { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; text-align: left; width: 100%; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--t-late); background: rgba(220,102,77,.12); color: var(--t-ink); font: inherit; cursor: pointer; }
+.offrow b { color: var(--t-late); }
+.offrow span { color: var(--t-ink); }
 ha-card { background: radial-gradient(120% 70% at 0% 0%, #33281c 0%, #1c1814 55%, #161310 100%); color: var(--t-ink); border: 1px solid var(--t-line); border-radius: 18px; padding: 20px; box-shadow: inset 0 1px 0 rgba(255,220,160,.06); }
 .title { font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif; font-weight: 600; color: var(--t-sand); letter-spacing: .01em; }
 .big { color: var(--t-ink); }

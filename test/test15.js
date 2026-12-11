@@ -17,10 +17,12 @@ const data = {
     { uid: "u4", summary: "Liam's New Ball", description: J({ id: "bp_liam2", feedDays: 14 }) },
     { uid: "u5", summary: "Betty Ross", description: J({ id: "carpet", feedDays: 7 }) },
     { uid: "u6", summary: "Kyle", description: J({ id: "cham", noFeedTracking: true }) },
+    { uid: "u7", summary: "Wet Snake", description: J({ id: "wet", feedDays: 7, haTemp: "sensor.t_wet", haRh: "sensor.h_wet", tgt: { tDay: [80, 90], tNight: [80, 90], rhDay: [55, 65], rhNight: [55, 65] } }) },
+    { uid: "u8", summary: "Fine Snake", description: J({ id: "fine", feedDays: 7, haTemp: "sensor.t_fine", haRh: "sensor.h_fine", tgt: { tDay: [80, 90], tNight: [80, 90], rhDay: [55, 65], rhNight: [55, 65] } }) },
   ],
   "todo.reptile_log": [], "todo.reptile_freezer": [], "todo.reptile_briefing": [],
 };
-const hass = { states: {}, connection: { subscribeMessage: (cb, msg) => { setTimeout(() => cb({ items: data[msg.entity_id] || [] }), 0); return Promise.resolve(() => {}); },
+const hass = { states: { "sensor.t_wet": { state: "84.6", attributes: { unit_of_measurement: "°F" } }, "sensor.h_wet": { state: "41.5", attributes: {} }, "sensor.t_fine": { state: "85", attributes: { unit_of_measurement: "°F" } }, "sensor.h_fine": { state: "60", attributes: {} } }, connection: { subscribeMessage: (cb, msg) => { setTimeout(() => cb({ items: data[msg.entity_id] || [] }), 0); return Promise.resolve(() => {}); },
   sendMessagePromise: async (m) => { calls.push(m.service_data); return { response: { ok: true, summary: "x" } }; } },
   callService: async (d, s, x) => { calls.push(x); return { response: { ok: true, summary: "x" } }; } };
 const txt = (el) => el.textContent.replace(/\s+/g, " ");
@@ -62,6 +64,14 @@ setTimeout(async () => {
   r.getElementById("close").click();
   assert.ok(r.querySelector('[data-nav="/reptile-room/room"]'), "Sensors button goes to /reptile-room/room");
   assert.ok(txt(r.querySelector("[data-open='u2']")).includes("Loki"), "Loki tile name");
+  // Off-target strip: names only the enclosure out of range, with reading and target; tapping opens it.
+  const offRows = [...r.querySelectorAll(".offrow")];
+  assert.strictEqual(offRows.length, 1, "one off-target row");
+  assert.ok(txt(offRows[0]).includes("Wet Snake") && txt(offRows[0]).includes("42% RH, target 55–65%") && !txt(offRows[0]).includes("°F"), "row shows the RH reading and target: " + txt(offRows[0]));
+  assert.ok(txt(r.querySelector("ha-card")).includes("1 off target"), "summary counts off-target enclosures");
+  offRows[0].click();
+  assert.ok(txt(r.querySelector(".modal .mhead")).includes("Wet Snake"), "tapping the row opens the animal");
+  r.getElementById("close").click();
   // 5. Unknown key is ignored: no pop-up.
   nav("/dashboard-reptiles/0?animal=nobody"); await tick();
   assert.ok(!r.querySelector(".modal"), "unknown key opens nothing");
