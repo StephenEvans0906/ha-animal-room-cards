@@ -104,7 +104,18 @@ class RoomCardBase extends HTMLElement {
   _subscribe() {
     if (!this._hass || this._subs) return;
     const c = this._hass.connection;
-    this._subs = this.LISTS.map((eid) => c.subscribeMessage((m) => { this._data[eid] = m.items || []; this._render(); }, { type: "todo/item/subscribe", entity_id: eid }));
+    this._subs = this.LISTS.map((eid) => c.subscribeMessage((m) => {
+      const prevDoc = eid === this.SETTINGS_LIST && this._data[eid] ? JSON.stringify(this._settingsDoc()) : null;
+      this._data[eid] = m.items || [];
+      if (eid === this.SETTINGS_LIST && this._state._askedSettings != null) {
+        const curDoc = JSON.stringify(this._settingsDoc());
+        if (curDoc !== this._state._askedSettings && curDoc !== prevDoc) {
+          this._state.layoutSaved = true;
+          this._state._askedSettings = null;
+        }
+      }
+      this._render();
+    }, { type: "todo/item/subscribe", entity_id: eid }));
   }
   _items(eid) { return this._data[eid] || []; }
 
@@ -131,9 +142,14 @@ class RoomCardBase extends HTMLElement {
     if (st.density === "compact") css += `.grid { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 7px; } .tile { padding: 7px 9px; } .tname { font-size: .95em; } .tstat { font-size: .85em; margin-top: 2px; } .tsub { font-size: .74em; } .badge { font-size: .7em; } .sect2 { margin: 12px 0 6px; } ha-card { padding: 14px; }`;
     return css;
   }
-  _undoHtml() { const d = this._settingsDoc(); return d.prev && JSON.stringify(d.prev) !== JSON.stringify(d.current || {}) ? `<div style="text-align:right;margin-top:10px"><button class="link small" id="layoutundo">↩️ Undo</button></div>` : ""; }
+  _undoHtml() {
+    if (!this._state.layoutSaved) return "";
+    const d = this._settingsDoc();
+    return d.prev && JSON.stringify(d.prev) !== JSON.stringify(d.current || {}) ? `<div style="text-align:right;margin-top:10px"><button class="link small" id="layoutundo">↩️ Undo</button></div>` : "";
+  }
   async _layoutUndo() {
     const r = await this._script("page_settings_update", { page: this.PAGE, undo: true });
+    if (r.ok) { this._state.layoutSaved = false; this._render(); }
     this._toast(r.ok ? `✅ ${r.summary}` : `⚠️ Couldn't undo: ${r.error}`);
   }
 
@@ -190,13 +206,22 @@ class RoomCardBase extends HTMLElement {
     const r = this.shadowRoot;
     const text = r.getElementById("asktext").value.trim();
     if (!text || this._state.asking) return;
-    Object.assign(this._state, { asking: true, answer: null, askText: text }); this._render();
-    const out = await this._script(service, { text });
+    const prevSettings = JSON.stringify(this._settingsDoc());
+    Object.assign(this._state, { asking: true, answer: null, askText: text, _askedSettings: prevSettings }); this._render();
+    const payload = { text };
+    if (this._state.askConv) payload.conversation_id = this._state.askConv;
+    const out = await this._script(service, payload);
     if (out.reply !== undefined) {
+      if (JSON.stringify(this._settingsDoc()) !== prevSettings) {
+        this._state.layoutSaved = true;
+        this._state._askedSettings = null;
+      }
+      this._state.askConv = out.conversation_id || null;
       this._state.answer = { q: text, reply: out.reply || "No answer came back.", done: out.done || [], failed: out.failed || [] };
       this._state.askText = "";
       if ((out.done || []).length) this._toast(`✅ Logged ${out.done.length} thing${out.done.length === 1 ? "" : "s"}`);
     } else {
+      this._state._askedSettings = null;
       this._state.answer = { q: text, reply: `⚠️ Couldn't reach Gemini: ${out.error}. Nothing was logged.`, done: [], failed: [] };
     }
     this._state.asking = false;
@@ -544,7 +569,7 @@ class RoomCardBase extends HTMLElement {
     const r = this.shadowRoot, s = this._state;
     r.getElementById("askbtn")?.addEventListener("click", () => this._ask(askService));
     r.getElementById("asktext")?.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); this._ask(askService); } });
-    r.getElementById("ansclose")?.addEventListener("click", () => { s.answer = null; this._render(); });
+    r.getElementById("ansclose")?.addEventListener("click", () => { s.answer = null; s.askConv = null; this._render(); });
     const close = () => { Object.assign(s, { open: null, modal: null, confirmDel: null, editing: null, confirmArch: null, editLog: null, bcat: null, bfor: "", saleType: "Sold", saleFor: "", saleCat: null }); this._render(); };
     r.getElementById("close")?.addEventListener("click", close);
     const ov = r.getElementById("ov"); if (ov) ov.addEventListener("click", (e) => { if (e.target === ov) close(); });

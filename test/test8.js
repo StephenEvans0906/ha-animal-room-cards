@@ -101,7 +101,7 @@ async function run() {
   for (const [name, root, expectedBtns] of [
     ["Reptiles", r, ["🧾 Purchase", "💵 Sale", "📈 Sensors"]],
     ["Fish", f, ["🧾 Purchase", "💵 Sale"]],
-    ["Isopods", iso, ["🧾 Purchase", "💵 Sale", "🌱 Species"]],
+    ["Isopods", iso, ["🧾 Purchase", "💵 Sale", "💧 Tend All", "🌱 Species"]],
   ]) {
     const btns = [...root.querySelectorAll(".hbtns button")].map(txt);
     assert.deepStrictEqual(btns, expectedBtns, `${name} header buttons mismatch`);
@@ -444,10 +444,10 @@ async function run() {
   assert.strictEqual(iso.getElementById("moneyopen"), null, "Isopod hide:['money'] hides money tile");
   assert.ok(txt(iso.querySelector("ha-card")).includes("Hidden: money"), "Hidden section note shown");
   const tileTxt = txt(iso.querySelector(".grid .tile"));
-  assert.ok(tileTxt.includes("Needs tending"), "Isopod tile:['status'] keeps status");
+  assert.ok(tileTxt.includes("Needs Tending"), "Isopod tile:['status'] keeps status");
   assert.ok(!tileTxt.includes("Moderate") && !tileTxt.includes("~30") && !tileTxt.includes("2×/week"), "Isopod tile:['status'] hides care, count, flags");
   assert.ok(iso.querySelector("style").textContent.includes("#7a9a5b"), "Isopod moss accent applied in style");
-  assert.ok(iso.getElementById("layoutundo"), "Layout undo shown when prev differs");
+  assert.ok(!iso.getElementById("layoutundo"), "Layout undo hidden on load even when prev differs");
 
   // ---- 8. Ask box failed rendering + error toast path {ok:false, error:"x"} ----
   iso.getElementById("asktext").value = "log two things";

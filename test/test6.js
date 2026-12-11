@@ -7,6 +7,9 @@ setTimeout(async ()=>{
   console.log("R:", txt(r.querySelector("ha-card")).slice(0,500));
   console.log("R style has jade:", r.querySelector("style").textContent.includes("#4fb38a"), "compact:", r.querySelector("style").textContent.includes("minmax(135px"));
   console.log("F:", txt(f.querySelector("ha-card")).slice(0,500));
+  if (r.getElementById("layoutundo")) throw new Error("Undo link must stay hidden until a layout change this session");
+  R._state.layoutSaved = true; R._render();
   r.getElementById("layoutundo").click(); await tick();
+  if (r.getElementById("layoutundo")) throw new Error("Undo link must hide after an undo");
   console.log(calls.join("\\n"));
 },60);`);
