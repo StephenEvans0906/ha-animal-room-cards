@@ -33,13 +33,13 @@ The daily brief renders as a responsive tile dashboard (single column in canonic
 
 - **Top banner (full width):** Today's date (`"Tuesday, Dec 8"`), `shape`, single-line weather chip (`[icon] <Condition> · <High> / <Low>` derived from the `weather` section's `stats` or text, shown in °F only, with any metric in parentheses dropped; `weather` is not rendered as a tile), `Written` / `updated` timestamp, and status badges: `"<A> to answer"` (jumps to the first open-action line across daily + Weekly) when `A > 0`, `"1 needs you"` / `"<N> need you"` (scrolls to and highlights the Needs You tile) when not-done `needs` lines `N > 0`, or `"All answered"` only when `A = 0` and `N = 0`.
 - **1. Needs a Tap (full width):** Combines `ask` / `ask me` / `ask_me`, `due`, `stale`, and `suggestion` / `suggestions` in that order as action cards (1 per row below 600px, 2 per row at 600px+) under sub-headers. Includes only lines that have `actions` and are not `done` (queued lines stay with `"✓ Queued"`). Hidden when no lines qualify; never collapses.
-- **2. Today:** Renders `leave` as a highlighted `"Leave by <time>"` chip at the top (stripping `"leave by <time>"` and joining punctuation from the subtext, or dropping the subtext if nothing meaningful remains) and `today` as a vertical timeline (untimed lines first, then timed rows).
+- **2. Today:** Renders `leave` as a highlighted `"Leave by <time>"` chip at the top (stripping `"leave by <time>"` and joining punctuation from the subtext, or dropping the subtext if nothing meaningful remains) and `today` as a vertical timeline (untimed lines first, then timed rows). Live `input_text.next_leave` (gated by `input_datetime.next_leave`, valid until 10 minutes past leave time) overrides the brief's `leave` section from about 3 hours before an event and shows a `Live` badge.
 - **2b. Leftover Due / Ask Me / Stale / Suggestion tiles:** Any lines from `due`, `ask`, `stale`, or `suggestion` excluded from Needs a Tap (no actions, or `done`) render as normal tiles named by their section title right after Today, in the order `due`, `ask`, `stale`, `suggestion`.
 - **3. Money:** Shows `money` stats and lines, plus a collapsible `"Yesterday's Purchases"` list (collapsed by default) containing lines from the optional `"purchases"` section plus any `money` line with a `recat` action.
-- **4. Mail & Packages:** Renders `mail` with status chips (`Out for Delivery`, `In Transit`, `Awaiting Tracking`, `Delivered`) and optional `Live` / `Frozen` badges.
-- **5. Animals:** Combines `handling` (`"No Handling"`), `animals`, and `enclosures` into one tile. Uses explicit `stats` if present, otherwise derives `No Handling`, `Next OK`, and `Off Target`.
-- **6. Home:** Combines `overnight`, `kitty`, `truck`, `peak`, and `ha` as compact rows. Uses `truck.stats` if present, otherwise parses battery `%` and range (`"<n> mi"`). When truck stats are shown, their exact battery `%` and range substrings are stripped from the truck row text (keeping other details, or dropping the row if nothing remains).
-- **7. Additional tiles (in order):** `school` (School), `needs` (Needs You), `heads` (Heads Up), and any other unknown sections in original JSON order.
+- **4. Mail & Packages (`mail` — card-owned):** The card builds this from Home Assistant (`todo.packages` and `input_text.mail_today`); the brief should not write `mail` (`script.brief_publish` drops it). Renders `Live` badge, optional `"Mail: <state>"` when `mail_today` changed today (Phoenix local time), `Packages` / `Live` stats, and open `todo.packages` items sorted by due date.
+- **5. Animals:** Combines `handling` (card-owned via `sensor.snakes_no_handling` and `sensor.snakes_next_handling_ok`; the brief should not write `handling`, `script.brief_publish` drops it), `animals` (live lines from `script.animal_room_status` replace the brief's `animals` lines when available), `enclosures`, and live reptile sensor readings (`todo.reptiles` + `window.ARC.readSensor`).
+- **6. Home:** Combines `overnight`, `kitty`, `truck` (with live `truck_soc`, `truck_range`, `truck_plug`, and `truck_lock`), `peak` (card-owned via `input_text.peak_watch_last`, `binary_sensor.srp_on_peak`, `input_boolean.truck_charging_held_for_peak`; the brief should not write `peak`, `script.brief_publish` drops it), and `ha` (card-owned via `update.*` entities; the brief should not write `ha`, `script.brief_publish` drops it) as compact rows.
+- **7. Additional tiles (in order):** `school` (School — card-owned via `todo.kids_school`; the brief should not write `school`, `script.brief_publish` drops it), `needs` (Needs You — brief `For Claude` lines are dropped and replaced by live `todo.for_claude` open count; the brief should not write `For Claude` lines), `heads` (Heads Up), and any other unknown sections in original JSON order.
 - **8. Muted footers:** Section keys `"inbox"` and `"applied"` render as compact muted footers above `"Something Else…"` (Inbox first, then Applied), not as tiles.
 
 Stat rows render up to 3 equal-width columns side by side at all widths; values ending in `(...)` render the main value prominently with the parenthesized part on a smaller line beneath. Tiles with more than 5 lines collapse to 5 lines with a `"Show All (<n>)"` / `"Show Less"` toggle; lines with open action buttons are never collapsed.
@@ -320,3 +320,32 @@ The optional `"Weekly"` item uses the exact same JSON shape as `"Brief"` (`v`, `
   ]
 }
 ```
+
+## Card Configuration (`morning-brief-card`)
+
+All config keys are optional:
+
+| Key | Default | Description |
+|---|---|---|
+| `brief_entity` | `todo.morning_brief` | Todo list holding `"Brief"` and `"Weekly"` items. |
+| `replies_entity` | `todo.brief_replies` | Todo list holding queued replies from `script.brief_reply`. |
+| `reptiles_list` | `todo.reptiles` | Reptile inventory list for live sensor checks. |
+| `weather` | — | `weather.*` entity for current temperature and condition. |
+| `truck_soc` | — | Sensor for truck battery percentage. |
+| `truck_range` | — | Sensor for truck range (miles). |
+| `truck_plug` | — | Sensor for truck plug state (`CONNECTED` / `DISCONNECTED`). |
+| `truck_lock` | — | `lock.*` entity for truck lock state (`locked` / `unlocked`). |
+| `handling_sensor` | `sensor.snakes_no_handling` | Sensor listing snakes on handling hold or `"All OK to handle"`. |
+| `handling_next` | `sensor.snakes_next_handling_ok` | ISO timestamp when all snakes are OK to handle. |
+| `peak_text` | `input_text.peak_watch_last` | Summary text for SRP peak watch. |
+| `peak_on` | `binary_sensor.srp_on_peak` | Binary sensor indicating SRP on-peak right now. |
+| `peak_held` | `input_boolean.truck_charging_held_for_peak` | Input boolean indicating truck charging is held for peak. |
+| `packages` | `todo.packages` | Todo list for incoming packages. |
+| `mail_today` | `input_text.mail_today` | Daily USPS mail summary (shown only when `last_changed` is today in Phoenix time). |
+| `kids_school` | `todo.kids_school` | Todo list for upcoming school items. |
+| `for_claude` | `todo.for_claude` | Todo list for pending Claude requests. |
+| `leave_text` | `input_text.next_leave` | Live next-leave line (`"Leave by <time> · ..."`). |
+| `leave_time` | `input_datetime.next_leave` | Datetime entity whose `attributes.timestamp` (seconds) gates `leave_text`. |
+| `animal_status` | `script.animal_room_status` | Script called with `return_response: true` for live freezer/step-ups/water-change lines. |
+| `stale_after` | `06:30` | Local `HH:MM` cutoff after which a brief from yesterday shows the stale banner. |
+| `evening_from` | `18` | Local hour (0–23) when evening view (dimming past rows and Tomorrow strip) begins. |

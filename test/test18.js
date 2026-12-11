@@ -179,17 +179,16 @@ async function run() {
     const weatherTxt = txt(r.querySelector(".weather-chip"));
     assert.ok(weatherTxt.includes("72°F") && weatherTxt.includes("Sunny") && weatherTxt.includes("78°F"), "weather chip merges live temp/condition with brief high/low: " + weatherTxt);
 
-    // Animals tile: live On Target 1/2, off-target Loki line, stat aliases, label strip, From the brief label
+    // Animals tile: live On Target 1/2, off-target Loki line, label strip, From the brief label (brief handling ignored)
     const animalsTile = r.querySelector('[data-tile="animals"]');
     const animalsTxt = txt(animalsTile);
     assert.ok(animalsTxt.includes("1/2") && animalsTxt.includes("On Target"), "Animals shows live On Target 1/2: " + animalsTxt);
     assert.ok(animalsTxt.includes("Loki: 84.6°F (target 75–82°F) · 41.5% RH (target 55–65%)"), "Animals lists off-target Loki: " + animalsTxt);
-    assert.ok(animalsTxt.includes("No Handling") && animalsTxt.includes("Next OK") && animalsTxt.includes("Now"), "Stat aliases applied: " + animalsTxt);
     assert.ok(animalsTxt.includes("From the 6:40 am brief"), "Animals shows brief context label: " + animalsTxt);
-    assert.ok(!animalsTxt.includes("No handling: Loki") && animalsTxt.includes("Loki until Thu"), "Doubled No handling label stripped");
+    assert.ok(!animalsTxt.includes("Loki until Thu"), "Brief handling section ignored");
     assert.ok(!animalsTxt.includes("Animals: Order") && animalsTxt.includes("Order crickets today"), "Doubled Animals label stripped");
 
-    // Home tile: live truck row, stats (no km), label strip, no stray "· "
+    // Home tile: live truck row, stats (no km), label strip, no stray "· ", live HA
     const homeTile = r.querySelector('[data-tile="home"]');
     const homeTxt = txt(homeTile);
     assert.ok(homeTxt.includes("68%") && homeTxt.includes("194 mi") && !homeTxt.includes("km"), "Home stats use live Battery/Range without km: " + homeTxt);
@@ -197,14 +196,11 @@ async function run() {
     assert.ok(!homeTxt.includes("193.9") && !homeTxt.includes("67.6"), "Live truck values are rounded: " + homeTxt);
     assert.strictEqual(homeTxt.split("Truck").length - 1, 1, "Only the live Truck row when the brief line is just the plug state: " + homeTxt);
     assert.ok(!homeTxt.includes("· Plugged in.") && !homeTxt.includes("Truck: 85%"), "Truck label & stats stripped cleanly: " + homeTxt);
-    assert.ok(homeTxt.includes("Nightly backup ok") && !homeTxt.includes("HA: Nightly"), "HA label stripped: " + homeTxt);
+    assert.ok(homeTxt.includes("HA: Up to Date") && !homeTxt.includes("Nightly backup ok"), "Live HA shown and brief HA ignored: " + homeTxt);
 
-    // Mail tile: subtitle = "Mail: 3 pieces", live shrimp sorted into first 5
+    // Mail tile: card-owned, brief mail ignored
     const mailTile = r.querySelector('[data-tile="mail"]');
-    assert.strictEqual(txt(mailTile.querySelector(".tile-sub")), "Mail: 3 pieces", "Mail subtitle shows plain count line");
-    const mailLinesTxt = [...mailTile.querySelectorAll(".line")].map(txt);
-    assert.strictEqual(mailLinesTxt.length, 5, "Mail collapsed to 5 package rows (count line excluded)");
-    assert.ok(mailLinesTxt[0].includes("Live shrimp order"), "Live in-transit shrimp sorted first among packages: " + mailLinesTxt[0]);
+    assert.ok(txt(mailTile).includes("No Packages Expected") && !txt(mailTile).includes("Live shrimp order"), "Brief mail ignored; empty packages shows No Packages Expected");
 
     // Purchases: chat leftover hidden, count = 1, trailing reply 'do it' stripped
     const moneyTile = r.querySelector('[data-tile="money"]');

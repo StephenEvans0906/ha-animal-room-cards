@@ -32,9 +32,10 @@ const calls = [];
 const toasts = [];
 w.document.body.addEventListener("hass-notification", (e) => toasts.push(e.detail.message));
 
-function makeHass(initialData) {
+function makeHass(initialData, states = {}) {
   const subs = {};
   const hass = {
+    states,
     connection: {
       subscribeMessage: (cb, msg) => {
         subs[msg.entity_id] = cb;
@@ -56,8 +57,8 @@ function makeHass(initialData) {
   };
 }
 
-function mountCard(initialData) {
-  const { hass, push } = makeHass(initialData);
+function mountCard(initialData, states = {}) {
+  const { hass, push } = makeHass(initialData, states);
   const card = w.document.createElement("morning-brief-card");
   card.setConfig({ stale_after: "05:00" });
   w.document.body.appendChild(card);
@@ -394,7 +395,19 @@ async function main() {
       { key: "inbox", title: "Inbox", lines: [{ text: "2 newsletters archived <b>x</b>" }] },
       { key: "applied", title: "Applied from the Page", lines: [{ text: "Marked water bill paid <b>ok</b>" }] },
       { key: "garden", title: "garden notes", lines: [{ text: "Drip line Zone 2 ran <b>15m</b>" }] },
-      { key: "heads", title: "Heads Up", lines: [{ text: "Frost possible Thursday <i>brr</i>" }] },
+      {
+        key: "heads",
+        title: "Heads Up",
+        lines: [
+          { text: "Frost possible Thursday <i>brr</i>" },
+          { text: "Heads 2" },
+          { text: "Heads 3" },
+          { text: "Heads 4" },
+          { text: "Heads 5" },
+          { text: "Heads 6 collapsed" },
+          { id: "sch-open", text: "Item 7 open action — never hidden", actions: [{ kind: "sugg_yes", label: "Ack" }] },
+        ],
+      },
       { key: "needs", title: "Needs You", lines: [{ text: "Sign dental form <b>now</b>", flag: "warn" }] },
       {
         key: "school",
@@ -501,6 +514,22 @@ async function main() {
   const { card: cRich, push: pushRich } = mountCard({
     "todo.morning_brief": [{ uid: "br", summary: "Brief", description: J(richBrief) }],
     "todo.brief_replies": [],
+    "todo.packages": [
+      { uid: "pk1", summary: "Feeder box A <b>x</b>", status: "needs_action", due: "2026-12-11", description: "Status: Out for Delivery\nOut for Delivery · UPS" },
+      { uid: "pk2", summary: "Cricket order", status: "needs_action", due: "2026-12-12", description: "Status: In Transit\nLIVE crickets" },
+      { uid: "pk3", summary: "Bracket order", status: "needs_action", due: "2026-12-13", description: "Status: Ordered" },
+      { uid: "pk4", summary: "Filter order", status: "needs_action", due: "2026-12-14", description: "Status: Label Created" },
+      { uid: "pk5", summary: "Book order", status: "needs_action", due: "2026-12-15", description: "Plain note" },
+      { uid: "pk6", summary: "Cable order", status: "needs_action", due: "2026-12-16", description: "Status: Delivered" },
+    ],
+    "todo.kids_school": [
+      { uid: "sc1", summary: "Item 1", status: "needs_action" },
+      { uid: "sc2", summary: "Item 2", status: "needs_action" },
+      { uid: "sc3", summary: "Item 3", status: "needs_action" },
+      { uid: "sc4", summary: "Item 4", status: "needs_action" },
+      { uid: "sc5", summary: "Item 5", status: "needs_action" },
+      { uid: "sc6", summary: "Item 6 collapsed", status: "needs_action" },
+    ],
   });
   await tick(30);
   const rr = cRich.shadowRoot;
@@ -642,7 +671,6 @@ async function main() {
 
   const mailLines = [...mailTile.querySelectorAll(".line")];
   assert.strictEqual(txt(mailLines[0].querySelector(".pkg-chip.pkg-primary")), "Out for Delivery");
-  assert.strictEqual(txt(mailLines[0].querySelector(".pkg-badge.badge-frozen")), "Frozen");
   assert.strictEqual(txt(mailLines[1].querySelector(".pkg-chip.pkg-secondary")), "In Transit");
   assert.strictEqual(txt(mailLines[1].querySelector(".pkg-badge.badge-live")), "Live");
   assert.strictEqual(txt(mailLines[2].querySelector(".pkg-chip.pkg-secondary")), "Awaiting Tracking");
@@ -650,15 +678,16 @@ async function main() {
   assert.strictEqual(mailLines[4].querySelector(".pkg-chip"), null, "Plain mail line must have no status chip");
   assert.strictEqual(txt(mailLines[5].querySelector(".pkg-chip.pkg-success")), "Delivered");
 
-  // Animals combined tile: sub-headers + derived stats (3, 4:15 pm, 2)
+  // Animals combined tile: sub-headers + derived Off Target stat (handling is now card-owned)
   const animalsTile = rr.querySelector('[data-tile="animals"]');
-  assert.deepStrictEqual([...animalsTile.querySelectorAll(".sub-title")].map(txt), ["No Handling", "Animals", "Enclosures"]);
+  assert.deepStrictEqual([...animalsTile.querySelectorAll(".sub-title")].map(txt), ["Animals", "Enclosures"]);
   const animalStats = [...animalsTile.querySelectorAll(".stat")].map((s) => `${txt(s.querySelector(".stat-lbl"))}:${txt(s.querySelector(".stat-val"))}`);
-  assert.deepStrictEqual(animalStats, ["No Handling:3", "Next OK:4:15 pm", "Off Target:2"]);
+  assert.deepStrictEqual(animalStats, ["Off Target:2"]);
 
   // Home tile: compact rows in order + derived truck stats (miles only) + truck text stripped
   const homeTile = rr.querySelector('[data-tile="home"]');
-  assert.deepStrictEqual([...homeTile.querySelectorAll(".home-label")].map(txt), ["Overnight", "Kitty", "Truck", "Peak", "HA"]);
+  assert.deepStrictEqual([...homeTile.querySelectorAll(".home-label")].map(txt), ["Overnight", "Kitty", "Truck"]);
+  assert.ok(txt(homeTile).includes("HA: Up to Date"), "Live HA status shown in Home tile");
   const homeStats = [...homeTile.querySelectorAll(".stat")].map((s) => `${txt(s.querySelector(".stat-lbl"))}:${txt(s.querySelector(".stat-val"))}`);
   assert.deepStrictEqual(homeStats, ["Battery:82%", "Range:245 mi"]);
   const homeStatEls = [...homeTile.querySelectorAll(".stat")];
@@ -670,21 +699,21 @@ async function main() {
   const truckRow = [...homeTile.querySelectorAll(".home-row")].find((row) => txt(row.querySelector(".home-label")) === "Truck");
   assert.strictEqual(txt(truckRow.querySelector(".ltext")), "Plugged in", "Truck stats must be stripped from truck row text");
 
-  // School tile: 7 lines with open button at index 6 -> NEVER hidden when collapsed!
-  const schoolTile = rr.querySelector('[data-tile="school"]');
-  assert.strictEqual(schoolTile.querySelectorAll(".line").length, 5, "School collapses to 5 lines");
-  assert.ok(schoolTile.querySelector('[data-line-id="sch-open"]'), "Open-button line at index 6 must never be collapsed");
-  assert.strictEqual(txt(schoolTile.querySelector("[data-tile-toggle]")), "Show All (7)");
+  // Heads Up tile: 7 lines with open button at index 6 -> NEVER hidden when collapsed!
+  const headsTile = rr.querySelector('[data-tile="heads"]');
+  assert.strictEqual(headsTile.querySelectorAll(".line").length, 5, "Heads Up collapses to 5 lines");
+  assert.ok(headsTile.querySelector('[data-line-id="sch-open"]'), "Open-button line at index 6 must never be collapsed");
+  assert.strictEqual(txt(headsTile.querySelector("[data-tile-toggle]")), "Show All (7)");
 
-  // Expand School -> persists across subscription push
-  schoolTile.querySelector("[data-tile-toggle]").click();
+  // Expand Heads Up -> persists across subscription push
+  headsTile.querySelector("[data-tile-toggle]").click();
   await tick();
-  assert.strictEqual(rr.querySelector('[data-tile="school"]').querySelectorAll(".line").length, 7);
-  assert.strictEqual(txt(rr.querySelector('[data-tile="school"] [data-tile-toggle]')), "Show Less");
+  assert.strictEqual(rr.querySelector('[data-tile="heads"]').querySelectorAll(".line").length, 7);
+  assert.strictEqual(txt(rr.querySelector('[data-tile="heads"] [data-tile-toggle]')), "Show Less");
 
   pushRich("todo.brief_replies", []);
   await tick();
-  assert.strictEqual(rr.querySelector('[data-tile="school"]').querySelectorAll(".line").length, 7, "Show All state must persist across re-renders");
+  assert.strictEqual(rr.querySelector('[data-tile="heads"]').querySelectorAll(".line").length, 7, "Show All state must persist across re-renders");
 
   // Answer last open item (sch-open) -> jump-open gone, "1 needs you" STILL shown, NO "All answered"
   rr.querySelector('[data-line-id="sch-open"] [data-kind="sugg_yes"]').click();
@@ -892,7 +921,7 @@ async function main() {
     .sort((a, b) => a.order - b.order);
   assert.deepStrictEqual(
     mixPairTiles.map((x) => x.id),
-    ["today", "due", "ask", "stale", "suggestion", "home", "needs"]
+    ["today", "due", "ask", "stale", "suggestion", "mail", "home", "needs"]
   );
   assert.strictEqual(mixPairTiles[1].icon, "mdi:calendar-alert");
   assert.strictEqual(mixPairTiles[2].icon, "mdi:help-circle-outline");
