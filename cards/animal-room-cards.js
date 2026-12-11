@@ -1,7 +1,7 @@
 // Reptile Room + Fish Room cards for Home Assistant.
 // Data lives in local_todo lists; each item's description is a JSON record.
 (() => {
-const { esc, parse, todayStr, dnum, addDays, daysBetween, nextFri, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG, readSensor, loadHist, histChartHtml, RoomCardBase, STYLE } = window.ARC;
+const { esc, parse, todayStr, dnum, addDays, daysBetween, nextFri, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG, readSensor, resolveTgt, loadHist, histChartHtml, RoomCardBase, STYLE } = window.ARC;
 
 // ======================= REPTILES =======================
 const R_ANIMALS = "todo.reptiles", R_LOG = "todo.reptile_log", R_FREEZER = "todo.reptile_freezer";
@@ -299,7 +299,7 @@ class ReptileRoomCard extends RoomCardBase {
     if (!a.haTemp) return "";
     const hrs = this._state.histHrs || 24, h = (this._hist || {})[this._histKey(a)];
     if (!h || (!h.loading && Date.now() - h.at >= 300000)) setTimeout(() => this._loadHist(a), 0);
-    return histChartHtml({ haTemp: a.haTemp, haRh: a.haRh, tgt: a.tgt, hrs, hist: h });
+    return histChartHtml({ haTemp: a.haTemp, haRh: a.haRh, tgt: resolveTgt(this._hass, a), hrs, hist: h });
   }
 
   _sensor(a) { return a.haTemp ? readSensor(this._hass, a) : null; }

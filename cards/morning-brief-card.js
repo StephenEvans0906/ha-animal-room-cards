@@ -801,7 +801,7 @@ class MorningBriefCard extends HTMLElement {
       const d = parse(it.description);
       if (d.archived) continue;
       if (!d.haTemp && !d.haRh) continue;
-      const r = arc.readSensor(this._hass, { haTemp: d.haTemp, haRh: d.haRh, tgt: d.tgt });
+      const r = arc.readSensor(this._hass, { haTemp: d.haTemp, haRh: d.haRh, tgt: d.tgt, sensorId: d.sensorId, id: d.id });
       if (!r) continue;
       totalWithSensors++;
       const tOk = d.haTemp ? r.inT === true : true;

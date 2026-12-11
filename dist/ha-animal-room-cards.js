@@ -22,18 +22,44 @@ const fmtMoney = (n) => `$${(+n || 0).toFixed(2).replace(/\.00$/, "")}`;
 const g2oz = (g) => (g / 28.3495).toFixed(g < 100 ? 2 : 1);
 const fmtG = (g) => g == null || g === "" ? "" : `${+(+g).toFixed(1)} g (${g2oz(+g)} oz)`;
 
-const readSensor = (hass, { haTemp, haRh, tgt } = {}) => {
+// Enclosure targets come from sensor.habitat_targets (HA's single source, also read by the phone widget,
+// morning summary and nightly trend check): {"<key>": [on, off, tDayLo, tDayHi, rhDayLo, rhDayHi,
+// tNightLo, tNightHi, rhNightLo, rhNightHi]}. The first 2 hours after lights on and after lights off are
+// ramp hours, when the day and night ranges are combined. An animal's own `tgt` is the fallback.
+const HABITAT_SENSOR = "sensor.habitat_targets";
+const HABITAT_KEYS = { gtp: "snakey", carpet: "betty", bp_jennie: "loki", cham: "kyle", frogs: "frogs" };
+const habitatTgt = (hass, key) => {
+  if (!key || !hass || !hass.states) return null;
+  const st = hass.states[HABITAT_SENSOR];
+  if (!st) return null;
+  let all;
+  try { all = JSON.parse(st.state); } catch (e) { return null; }
+  const k = String(key).toLowerCase();
+  const a = all && (all[HABITAT_KEYS[k] || k] || all[k]);
+  if (!Array.isArray(a) || a.length < 10 || a.some((x) => typeof x !== "number")) return null;
+  return { dayStart: a[0], dayEnd: a[1], tDay: [a[2], a[3]], rhDay: [a[4], a[5]], tNight: [a[6], a[7]], rhNight: [a[8], a[9]], ramp: true, src: "habitat" };
+};
+const resolveTgt = (hass, { tgt, sensorId, id } = {}) => habitatTgt(hass, sensorId) || habitatTgt(hass, id) || tgt || null;
+const spanRange = (a, b) => (a && b ? [Math.min(a[0], b[0]), Math.max(a[1], b[1])] : a || b);
+const targetsAt = (tg, hr) => {
+  if (!tg || tg.dayStart == null) return { day: true, tr: tg && tg.tDay, hrng: tg && tg.rhDay };
+  const day = hr >= tg.dayStart && hr < tg.dayEnd;
+  const ramp = !!tg.ramp && ((hr >= tg.dayStart && hr < tg.dayStart + 2) || (hr >= tg.dayEnd && hr < tg.dayEnd + 2));
+  if (ramp) return { day, ramp, tr: spanRange(tg.tDay, tg.tNight), hrng: spanRange(tg.rhDay, tg.rhNight) };
+  return { day, tr: day ? tg.tDay : tg.tNight, hrng: day ? tg.rhDay : tg.rhNight };
+};
+
+const readSensor = (hass, { haTemp, haRh, tgt, sensorId, id } = {}) => {
   if ((!haTemp && !haRh) || !hass || !hass.states) return null;
   const t = haTemp ? hass.states[haTemp] : null, h = haRh ? hass.states[haRh] : null;
   const tv = t ? parseFloat(t.state) : NaN, hv = h ? parseFloat(h.state) : NaN;
   const hr = new Date(Date.now() - 7 * 3600000).getUTCHours();
-  const tg = tgt || {};
-  const day = tg.dayStart != null ? hr >= tg.dayStart && hr < tg.dayEnd : true;
-  const tr = day ? tg.tDay : tg.tNight, hrng = day ? tg.rhDay : tg.rhNight;
+  const tg = resolveTgt(hass, { tgt, sensorId, id }) || {};
+  const { day, ramp = false, tr, hrng } = targetsAt(tg, hr);
   const tf = t && t.attributes && t.attributes.unit_of_measurement === "°C" ? tv * 9 / 5 + 32 : tv;
   const inT = tr && !isNaN(tf) ? tf >= tr[0] && tf <= tr[1] : null;
   const inH = hrng && !isNaN(hv) ? hv >= hrng[0] && hv <= hrng[1] : null;
-  return { tf, hv, inT, inH, tr, hrng, day };
+  return { tf, hv, inT, inH, tr, hrng, day, ramp, tg };
 };
 
 const loadHist = async (hass, { haTemp, haRh, hrs = 24 } = {}) => {
@@ -690,6 +716,7 @@ button.money { width: 100%; text-align: left; background: var(--card-background-
 `;
 
 Object.assign(ARC, {
+  habitatTgt, resolveTgt, targetsAt,
   esc, parse, DAY, todayStr, dnum, dstr, addDays, daysBetween, nextFri, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG,
   DISPLAY_NAMES, readSensor, loadHist, histChartHtml, RoomCardBase, STYLE, _loaded: true,
 });
@@ -698,7 +725,7 @@ Object.assign(ARC, {
 // Reptile Room + Fish Room cards for Home Assistant.
 // Data lives in local_todo lists; each item's description is a JSON record.
 (() => {
-const { esc, parse, todayStr, dnum, addDays, daysBetween, nextFri, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG, readSensor, loadHist, histChartHtml, RoomCardBase, STYLE } = window.ARC;
+const { esc, parse, todayStr, dnum, addDays, daysBetween, nextFri, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG, readSensor, resolveTgt, loadHist, histChartHtml, RoomCardBase, STYLE } = window.ARC;
 
 // ======================= REPTILES =======================
 const R_ANIMALS = "todo.reptiles", R_LOG = "todo.reptile_log", R_FREEZER = "todo.reptile_freezer";
@@ -996,7 +1023,7 @@ class ReptileRoomCard extends RoomCardBase {
     if (!a.haTemp) return "";
     const hrs = this._state.histHrs || 24, h = (this._hist || {})[this._histKey(a)];
     if (!h || (!h.loading && Date.now() - h.at >= 300000)) setTimeout(() => this._loadHist(a), 0);
-    return histChartHtml({ haTemp: a.haTemp, haRh: a.haRh, tgt: a.tgt, hrs, hist: h });
+    return histChartHtml({ haTemp: a.haTemp, haRh: a.haRh, tgt: resolveTgt(this._hass, a), hrs, hist: h });
   }
 
   _sensor(a) { return a.haTemp ? readSensor(this._hass, a) : null; }
@@ -1970,7 +1997,7 @@ window.customCards.push({ type: "reptile-room-card", name: "Reptile Room", descr
 // and humidity history with shaded day/night ideal target band.
 // Matches Home Assistant's default light and dark themes.
 (() => {
-const { esc, parse, readSensor, loadHist, histChartHtml } = window.ARC;
+const { esc, parse, readSensor, resolveTgt, loadHist, histChartHtml } = window.ARC;
 const REPTILES_LIST = "todo.reptiles";
 const REFRESH_MS = 300000;
 const TOGGLE_BTNS = [[24, "24h"], [168, "7d"]];
@@ -2104,6 +2131,7 @@ class EnclosureChartCard extends HTMLElement {
         haTemp: d.haTemp || "",
         haRh: d.haRh || "",
         tgt: d.tgt && typeof d.tgt === "object" ? d.tgt : null,
+        sensorId: d.sensorId || d.id || "",
       };
     }
     const haTemp = typeof cfg.temp === "string" ? cfg.temp.trim() : "";
@@ -2181,7 +2209,7 @@ class EnclosureChartCard extends HTMLElement {
       body = `${this._nowHtml(src)}${histChartHtml({
         haTemp: src.haTemp,
         haRh: src.haRh,
-        tgt: src.tgt,
+        tgt: resolveTgt(this._hass, src),
         hrs,
         hist: h,
         buttons: TOGGLE_BTNS,
@@ -3693,7 +3721,7 @@ class MorningBriefCard extends HTMLElement {
       const d = parse(it.description);
       if (d.archived) continue;
       if (!d.haTemp && !d.haRh) continue;
-      const r = arc.readSensor(this._hass, { haTemp: d.haTemp, haRh: d.haRh, tgt: d.tgt });
+      const r = arc.readSensor(this._hass, { haTemp: d.haTemp, haRh: d.haRh, tgt: d.tgt, sensorId: d.sensorId, id: d.id });
       if (!r) continue;
       totalWithSensors++;
       const tOk = d.haTemp ? r.inT === true : true;

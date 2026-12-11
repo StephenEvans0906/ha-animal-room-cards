@@ -2,7 +2,7 @@
 // and humidity history with shaded day/night ideal target band.
 // Matches Home Assistant's default light and dark themes.
 (() => {
-const { esc, parse, readSensor, loadHist, histChartHtml } = window.ARC;
+const { esc, parse, readSensor, resolveTgt, loadHist, histChartHtml } = window.ARC;
 const REPTILES_LIST = "todo.reptiles";
 const REFRESH_MS = 300000;
 const TOGGLE_BTNS = [[24, "24h"], [168, "7d"]];
@@ -136,6 +136,7 @@ class EnclosureChartCard extends HTMLElement {
         haTemp: d.haTemp || "",
         haRh: d.haRh || "",
         tgt: d.tgt && typeof d.tgt === "object" ? d.tgt : null,
+        sensorId: d.sensorId || d.id || "",
       };
     }
     const haTemp = typeof cfg.temp === "string" ? cfg.temp.trim() : "";
@@ -213,7 +214,7 @@ class EnclosureChartCard extends HTMLElement {
       body = `${this._nowHtml(src)}${histChartHtml({
         haTemp: src.haTemp,
         haRh: src.haRh,
-        tgt: src.tgt,
+        tgt: resolveTgt(this._hass, src),
         hrs,
         hist: h,
         buttons: TOGGLE_BTNS,
