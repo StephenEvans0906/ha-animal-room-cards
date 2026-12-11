@@ -680,6 +680,11 @@ const rLogDate = (s) => {
     : { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" };
   return d.toLocaleDateString("en-US", opts);
 };
+// Display names by animal id. The id (and the todo item's summary, used by the scripts) stays unchanged.
+const R_DISPLAY = { frogs: "Dart Frogs" };
+// Deep-link keys (?animal=<key>) from the Home dashboard that differ from the animal's id or name.
+const R_LINK_ALIASES = { snakey: "gtp", betty: "carpet", loki: "bp_jennie", kyle: "cham", zachary_s_ball: "bp", liam_s_ball: "bp_liam2", cal_king: "calking" };
+const rSlug = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
 const fmtSigned = (n) => (n < 0 ? `−${fmtMoney(Math.abs(n))}` : fmtMoney(n));
 
 class ReptileRoomCard extends RoomCardBase {
@@ -690,7 +695,7 @@ class ReptileRoomCard extends RoomCardBase {
     const freezer = this._items(R_FREEZER).map((f) => ({ ...parse(f.description), uid: f.uid }));
     const today = todayStr();
     const animals = this._items(R_ANIMALS).map((it) => {
-      const a = parse(it.description); a.name = it.summary; a.uid = it.uid;
+      const a = parse(it.description); a.realName = it.summary; a.name = R_DISPLAY[a.id] || it.summary; a.uid = it.uid;
       const mine = logs.filter((l) => l._d.animalId === a.id);
       const last = (t) => { for (let i = mine.length - 1; i >= 0; i--) if (t.includes(mine[i]._d.type)) return mine[i]; return null; };
       const lastOffer = last(["feed", "refuse"]), lastFeed = last(["feed"]), lastBlue = last(["blue"]), lastShed = last(["shed"]);
@@ -999,7 +1004,7 @@ class ReptileRoomCard extends RoomCardBase {
     return {
       cats: R_CATS,
       forLabel: "Animal",
-      forItems: live.map((x) => [x.name, x.name]),
+      forItems: live.map((x) => [x.realName, x.name]),
       whatPh: "e.g. Arcadia 12% UVB bulb",
       hint: "Supplies, bulbs, enclosures, vet bills, a new animal: anything you paid for. Frozen feeders go in Freezer → Bought instead so the count updates.",
       animalMode: true,
@@ -1034,7 +1039,7 @@ class ReptileRoomCard extends RoomCardBase {
       hasTrade: false,
       cats: R_SALE_CATS,
       forLabel: "Animal",
-      forItems: live.map((x) => [x.name, x.name]),
+      forItems: live.map((x) => [x.realName, x.name]),
       whatPh: "e.g. Ball python, extra feeders",
       onSubmit: async ({ what, qty, price, buyer, cat, forVal, note, date }) => {
         const d = { type: "sale", price, cat };
@@ -1049,11 +1054,43 @@ class ReptileRoomCard extends RoomCardBase {
     };
   }
 
+  connectedCallback() {
+    super.connectedCallback();
+    if (!this._onLoc) this._onLoc = () => { this._readLink(); this._render(); };
+    window.addEventListener("location-changed", this._onLoc);
+    window.addEventListener("popstate", this._onLoc);
+    this._readLink();
+    this._render();
+  }
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    if (this._onLoc) { window.removeEventListener("location-changed", this._onLoc); window.removeEventListener("popstate", this._onLoc); }
+  }
+  // ?animal=<key> opens that animal's pop-up (once the animal list has loaded), then the parameter is removed.
+  _readLink() {
+    const key = new URLSearchParams(window.location.search).get("animal");
+    if (key) this._linkKey = key;
+  }
+  _applyLink(animals) {
+    if (!this._linkKey || !this._state || !this._data || !this._data[R_ANIMALS]) return;
+    const key = rSlug(this._linkKey); this._linkKey = null;
+    const id = R_LINK_ALIASES[key] || key;
+    const pick = (list) => list.find((x) => x.id === id) || list.find((x) => rSlug(x.realName) === key || rSlug(x.name) === key);
+    const a = pick(animals.filter((x) => !x.archived)) || pick(animals);
+    if (!a) return;
+    Object.assign(this._state, { open: a.uid, modal: null, ev: "note", fpick: null, shedPick: null, confirmDel: null, editing: null, confirmArch: null, editLog: null });
+    const url = new URL(window.location.href);
+    url.searchParams.delete("animal");
+    history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+  }
+
   _render() {
     if (!this.shadowRoot) return;
     const snap = this._snapshot();
     const s = this._state;
     const { animals, logs, fz, costMo, spend, byAnimal } = this._model();
+    if (this._linkKey === undefined) this._readLink();
+    if (this._linkKey) this._applyLink(animals);
     const live = animals.filter((a) => !a.archived);
     const archived = animals.filter((x) => x.archived);
     const rank = { late: 0, due: 1, blue: 2, ok: 3, none: 4 };
@@ -1139,7 +1176,7 @@ class ReptileRoomCard extends RoomCardBase {
           statusHtml: status,
           blocksHtml,
           logFormHtml,
-          recentHtml: this._logList(R_LOG, logs, [` · ${a.name}`]),
+          recentHtml: this._logList(R_LOG, logs, [` · ${a.realName}`]),
           detailsTitle: "Details & Notes",
           detailsHtml: details,
           footerHtml: this._itemFooterHtml({ archived: a.archived, confirmKey: a.uid }),
@@ -1190,7 +1227,7 @@ class ReptileRoomCard extends RoomCardBase {
   }
 
   _editAnimalHtml(a) {
-    const v = (k) => esc(a ? (a[k] ?? "") : "");
+    const v = (k) => esc(a ? ((k === "name" ? a.realName : a[k]) ?? "") : "");
     const pp = a && Array.isArray(a.preyPct) ? a.preyPct : ["", ""];
     const fzOpts = `<option value="">— none —</option>` + this._items(R_FREEZER).map((f) => parse(f.description)).filter((f) => !f.unused || (a && a.freezerItem === f.id)).map((f) => `<option value="${esc(f.id)}" ${a && a.freezerItem === f.id ? "selected" : ""}>${esc(f.name)}</option>`).join("");
     const t = (id, label, ph) => `<label>${label}<input id="ed_${id}" value="${v(id)}" placeholder="${esc(ph || "")}"></label>`;
@@ -1223,10 +1260,10 @@ class ReptileRoomCard extends RoomCardBase {
     if (p1 || p2) { if (!/^\d+(\.\d+)?$/.test(p1) || !/^\d+(\.\d+)?$/.test(p2)) { this._toast("Prey target needs both min and max"); return; } fields.preyPct = [+p1, +p2]; }
     const nofeed = !!r.getElementById("ed_nofeed")?.checked;
     if (a) {
-      const ch = this._diff(a, fields);
+      const ch = this._diff({ ...a, name: a.realName }, fields);
       if (nofeed !== !!a.noFeedTracking) ch.noFeedTracking = nofeed;
       if (!Object.keys(ch).length) { s.editing = null; this._render(); return; }
-      const res = await this._script("reptile_update", { animal: a.name, changes: ch });
+      const res = await this._script("reptile_update", { animal: a.realName, changes: ch });
       if (res.ok) { this._toast(`✅ ${res.summary}`); s.editing = null; } else this._toast(`⚠️ Not saved: ${res.error}`);
     } else {
       const ch = {}; Object.entries(fields).forEach(([k, v]) => { if (k !== "name" && v !== "" && v != null) ch[k] = v; });
@@ -1262,11 +1299,11 @@ class ReptileRoomCard extends RoomCardBase {
     r.getElementById("archbtn")?.addEventListener("click", async () => {
       if (!a.archived && s.confirmArch !== a.uid) { s.confirmArch = a.uid; this._render(); return; }
       s.confirmArch = null;
-      const res = await this._script("reptile_update", { animal: a.name, changes: { archived: !a.archived } });
+      const res = await this._script("reptile_update", { animal: a.realName, changes: { archived: !a.archived } });
       if (res.ok) { this._toast(`✅ ${a.archived ? "Unarchived" : "Archived"} ${a.name}`); s.open = null; } else this._toast(`⚠️ Not saved: ${res.error}`);
       this._render();
     });
-    const base = { animal: a.name };
+    const base = { animal: a.realName };
     r.querySelectorAll("[data-q]").forEach((el) => el.addEventListener("click", () => {
       const t = el.dataset.q; const d = { ...base, type: t };
       if (["feed", "refuse"].includes(t) && a.prey) d.prey = a.prey.replace(/,?\s*F\/T.*$/i, "");
