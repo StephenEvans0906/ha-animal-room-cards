@@ -3,6 +3,7 @@
 if (window.ARC && window.ARC._loaded) return;
 const ARC = (window.ARC = window.ARC || {});
 
+const DISPLAY_NAMES = { frogs: "Dart Frogs", bp_jennie: "Loki" };
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const parse = (d) => { try { const j = JSON.parse(d || "{}"); return j && typeof j === "object" ? j : {}; } catch (e) { return {}; } };
 const DAY = 86400000;
@@ -689,6 +690,6 @@ button.money { width: 100%; text-align: left; background: var(--card-background-
 
 Object.assign(ARC, {
   esc, parse, DAY, todayStr, dnum, dstr, addDays, daysBetween, nextFri, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG,
-  readSensor, loadHist, histChartHtml, RoomCardBase, STYLE, _loaded: true,
+  DISPLAY_NAMES, readSensor, loadHist, histChartHtml, RoomCardBase, STYLE, _loaded: true,
 });
 })();

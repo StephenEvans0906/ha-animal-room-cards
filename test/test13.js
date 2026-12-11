@@ -29,5 +29,6 @@ setTimeout(() => {
     const t2 = c.shadowRoot.textContent.replace(/\s+/g, " ");
     assert.ok(/1 to answer/.test(t2), "an Ask Me question still counts: " + t2.slice(0, 200));
     console.log("purchases badge ok");
+    c.remove();
   }, 50);
 }, 50);

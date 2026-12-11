@@ -4,6 +4,7 @@
 if (window.ARC && window.ARC._loaded) return;
 const ARC = (window.ARC = window.ARC || {});
 
+const DISPLAY_NAMES = { frogs: "Dart Frogs", bp_jennie: "Loki" };
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const parse = (d) => { try { const j = JSON.parse(d || "{}"); return j && typeof j === "object" ? j : {}; } catch (e) { return {}; } };
 const DAY = 86400000;
@@ -690,7 +691,7 @@ button.money { width: 100%; text-align: left; background: var(--card-background-
 
 Object.assign(ARC, {
   esc, parse, DAY, todayStr, dnum, dstr, addDays, daysBetween, nextFri, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG,
-  readSensor, loadHist, histChartHtml, RoomCardBase, STYLE, _loaded: true,
+  DISPLAY_NAMES, readSensor, loadHist, histChartHtml, RoomCardBase, STYLE, _loaded: true,
 });
 })();
 
@@ -716,7 +717,7 @@ const rLogDate = (s) => {
   return d.toLocaleDateString("en-US", opts);
 };
 // Display names by animal id. The id (and the todo item's summary, used by the scripts) stays unchanged.
-const R_DISPLAY = { frogs: "Dart Frogs", bp_jennie: "Loki" };
+const R_DISPLAY = window.ARC.DISPLAY_NAMES;
 // Deep-link keys (?animal=<key>) from the Home dashboard that differ from the animal's id or name.
 const R_LINK_ALIASES = { snakey: "gtp", betty: "carpet", loki: "bp_jennie", kyle: "cham", zachary_s_ball: "bp", liam_s_ball: "bp_liam2", cal_king: "calking" };
 const rSlug = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
@@ -2901,6 +2902,9 @@ window.customCards.push({ type: "isopod-room-card", name: "Isopod Room", descrip
 (() => {
 const DEFAULT_BRIEF = "todo.morning_brief";
 const DEFAULT_REPLIES = "todo.brief_replies";
+const DEFAULT_REPTILES = "todo.reptiles";
+const DEFAULT_STALE_AFTER = "06:30";
+const DEFAULT_EVENING_FROM = 18;
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const FULL_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -2945,10 +2949,22 @@ const sameLocalDay = (a, b) =>
   a.getMonth() === b.getMonth() &&
   a.getDate() === b.getDate();
 
-const lastFiveAm = (now = new Date()) => {
-  const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 5, 0, 0, 0);
-  if (now.getTime() < cutoff.getTime()) cutoff.setDate(cutoff.getDate() - 1);
-  return cutoff;
+const parseCutoffTime = (str) => {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(str || "").trim());
+  if (!m) return { h: 6, m: 30 };
+  return {
+    h: Math.min(23, Math.max(0, Number(m[1]))),
+    m: Math.min(59, Math.max(0, Number(m[2]))),
+  };
+};
+
+const staleCutoffInfo = (now = new Date(), staleAfter = DEFAULT_STALE_AFTER) => {
+  const { h, m } = parseCutoffTime(staleAfter);
+  const todayCutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0, 0);
+  const beforeTodayCutoff = now.getTime() < todayCutoff.getTime();
+  const cutoff = new Date(todayCutoff.getTime());
+  if (beforeTodayCutoff) cutoff.setDate(cutoff.getDate() - 1);
+  return { cutoff, beforeTodayCutoff };
 };
 
 const normKey = (s) => String((s && (s.key || s.title)) || "").trim().toLowerCase();
@@ -2994,19 +3010,43 @@ const doneChipText = (line) => {
   return `✓ ${s}`;
 };
 
-const cleanLines = (s) =>
-  s && Array.isArray(s.lines)
-    ? s.lines.filter((l) => l && typeof l === "object" && typeof l.text === "string" && l.text.length > 0)
-    : [];
+const STAT_LABEL_ALIASES = {
+  snakes: "No Handling",
+  "ok next": "Next OK",
+};
+
+const isChatLeftover = (text) => {
+  const t = String(text || "").trim();
+  return /^reply\b/i.test(t) || /reply with any fixes/i.test(t);
+};
+
+const stripReplyDoIt = (text) =>
+  String(text || "").replace(/(?:\s*(?:[–—,;·-]|\s-\s)\s*|\s+)reply\s+['"“]?do\s+it['"”]?\s+to\s+approve\.?\s*$/i, "").trim();
+
+const cleanLines = (s) => {
+  if (!s || !Array.isArray(s.lines)) return [];
+  const out = [];
+  for (const l of s.lines) {
+    if (!l || typeof l !== "object" || typeof l.text !== "string" || !l.text.length) continue;
+    if (isChatLeftover(l.text)) continue;
+    const text = stripReplyDoIt(l.text);
+    if (!text) continue;
+    out.push(text === l.text ? l : { ...l, text });
+  }
+  return out;
+};
 
 const cleanStats = (s) => {
   if (!s || !Array.isArray(s.stats)) return [];
   const out = [];
   for (const st of s.stats) {
     if (!st || typeof st !== "object") continue;
-    const label = typeof st.label === "string" ? st.label.trim() : "";
-    const value = st.value !== undefined && st.value !== null ? String(st.value).trim() : "";
+    let label = typeof st.label === "string" ? st.label.trim() : "";
+    let value = st.value !== undefined && st.value !== null ? String(st.value).trim() : "";
     if (!label && !value) continue;
+    const alias = STAT_LABEL_ALIASES[label.toLowerCase()];
+    if (alias) label = alias;
+    if (value.toLowerCase() === "now") value = "Now";
     out.push({ label, value });
     if (out.length >= 3) break;
   }
@@ -3055,6 +3095,33 @@ const ensureMetricTemp = (raw) => {
     return `${m[1]}°F (${c}°C)`;
   }
   return s;
+};
+
+const HA_WEATHER_MAP = {
+  sunny: { label: "Sunny", icon: "mdi:weather-sunny" },
+  "clear-night": { label: "Clear", icon: "mdi:weather-night" },
+  partlycloudy: { label: "Partly Cloudy", icon: "mdi:weather-partly-cloudy" },
+  cloudy: { label: "Cloudy", icon: "mdi:weather-cloudy" },
+  rainy: { label: "Rain", icon: "mdi:weather-rainy" },
+  pouring: { label: "Showers", icon: "mdi:weather-pouring" },
+  lightning: { label: "Storms", icon: "mdi:weather-lightning" },
+  "lightning-rainy": { label: "Storms", icon: "mdi:weather-lightning-rainy" },
+  fog: { label: "Fog", icon: "mdi:weather-fog" },
+  windy: { label: "Windy", icon: "mdi:weather-windy" },
+  "windy-variant": { label: "Windy", icon: "mdi:weather-windy-variant" },
+  snowy: { label: "Snow", icon: "mdi:weather-snowy" },
+  "snowy-rainy": { label: "Snow", icon: "mdi:weather-snowy-rainy" },
+  hail: { label: "Hail", icon: "mdi:weather-hail" },
+  exceptional: { label: "Exceptional", icon: "mdi:alert-circle-outline" },
+};
+
+const readHaState = (hass, entityId) => {
+  if (!entityId || !hass || !hass.states) return null;
+  const st = hass.states[entityId];
+  if (!st || st.state == null) return null;
+  const v = String(st.state).trim();
+  if (!v || v === "unavailable" || v === "unknown") return null;
+  return st;
 };
 
 const extractWeatherInfo = (sec) => {
@@ -3118,7 +3185,7 @@ const LEAVE_PHRASE_RE = /\bleave\s+by\s+(\d{1,2}:\d{2}(?:\s*[ap]\.?m\.?)?|\d{1,2
 const parseLeaveLine = (text) => {
   const raw = String(text || "").trim();
   const m = LEAVE_PHRASE_RE.exec(raw);
-  if (!m) return { chip: raw, sub: "" };
+  if (!m) return { chip: raw, sub: "", time: "" };
   const chip = `Leave by ${m[1].trim()}`;
 
   let b = raw.slice(0, m.index);
@@ -3147,7 +3214,7 @@ const parseLeaveLine = (text) => {
   let sub = bt && at ? (/^[,.;:)\]]/.test(at) ? `${bt}${at}` : `${bt} ${at}`) : (bt || at);
   sub = sub.replace(/\s+/g, " ").trim();
   if (!/[a-z0-9]/i.test(sub)) sub = "";
-  return { chip, sub };
+  return { chip, sub, time: m[1].trim() };
 };
 
 const PKG_STATUS_MAP = {
@@ -3183,6 +3250,18 @@ const resolvePkgBadges = (line) => {
   return out;
 };
 
+const isPlainMailCountLine = (text) => /^(?:mail:\s*\d+\s+piece|(?:mail:\s*)?no\s+mail\b)/i.test(String(text || "").trim());
+
+const mailRank = (info, status, badges) => {
+  if (info.isOpen) return 0;
+  if (status && status.key === "out_for_delivery") return 1;
+  if (status && status.key === "in_transit" && badges.some((b) => b.key === "live")) return 2;
+  if (status && (status.key === "in_transit" || status.key === "awaiting_tracking")) return 3;
+  if (!status) return 4;
+  if (status.key === "delivered") return 5;
+  return 4;
+};
+
 const splitOutsideParens = (text) => {
   const parts = [];
   let depth = 0;
@@ -3212,13 +3291,43 @@ const timeToMinutes = (str) => {
   return h * 60 + min;
 };
 
-const deriveAnimalStats = (handlingSec, animalsSec, enclosuresSec) => {
+const parseClockMinutes = (str, fallbackAp = "") => {
+  const m = /(\d{1,2})(?::(\d{2}))?\s*([ap])?\.?m?\.?/i.exec(String(str || "").trim());
+  if (!m) return null;
+  let h = Number(m[1]);
+  const min = m[2] ? Number(m[2]) : 0;
+  const ap = m[3] ? m[3].toLowerCase() : fallbackAp;
+  if (ap === "a") { if (h === 12) h = 0; }
+  else if (ap === "p") { if (h !== 12) h += 12; }
+  if (h > 23 || min > 59) return null;
+  return h * 60 + min;
+};
+
+const isTimePast = (timeStr, now = new Date()) => {
+  const raw = String(timeStr || "").trim();
+  if (!raw) return false;
+  const parts = raw.split(/\s*[–—-]\s*/);
+  const targetStr = parts.length > 1 ? parts[parts.length - 1] : parts[0];
+  const targetMin = parseClockMinutes(targetStr);
+  if (targetMin === null) return false;
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  return targetMin < nowMin;
+};
+
+const deriveAnimalStats = (handlingSec, animalsSec, enclosuresSec, liveReptiles = null) => {
   const explicit = [
     ...cleanStats(handlingSec),
     ...cleanStats(animalsSec),
     ...cleanStats(enclosuresSec),
   ].slice(0, 3);
-  if (explicit.length) return explicit;
+  if (explicit.length) {
+    if (liveReptiles) {
+      const idx = explicit.findIndex((st) => /^(?:on|off)\s*target$/i.test(st.label));
+      if (idx !== -1) explicit[idx] = { label: "On Target", value: liveReptiles.statValue };
+      else if (explicit.length < 3) explicit.push({ label: "On Target", value: liveReptiles.statValue });
+    }
+    return explicit;
+  }
 
   const derived = [];
   const hLines = cleanLines(handlingSec);
@@ -3245,10 +3354,14 @@ const deriveAnimalStats = (handlingSec, animalsSec, enclosuresSec) => {
     if (earliestLabel) derived.push({ label: "Next OK", value: earliestLabel });
   }
 
-  const eLines = cleanLines(enclosuresSec);
-  if (eLines.length) {
-    const off = eLines.filter((l) => l.flag === "warn" || l.flag === "urgent").length;
-    derived.push({ label: "Off Target", value: String(off) });
+  if (liveReptiles) {
+    derived.push({ label: "On Target", value: liveReptiles.statValue });
+  } else {
+    const eLines = cleanLines(enclosuresSec);
+    if (eLines.length) {
+      const off = eLines.filter((l) => l.flag === "warn" || l.flag === "urgent").length;
+      derived.push({ label: "Off Target", value: String(off) });
+    }
   }
 
   return derived.slice(0, 3);
@@ -3263,7 +3376,25 @@ const splitStatValue = (val) => {
   return { main: s, sub: "" };
 };
 
-const deriveHomeStats = (truckSec, otherSecs) => {
+const capitalizeFirst = (s) => {
+  const t = String(s || "");
+  return t ? t.replace(/^[a-z]/, (c) => c.toUpperCase()) : "";
+};
+
+const stripLeadingLabel = (text, labels) => {
+  let out = String(text || "").trim();
+  const list = (Array.isArray(labels) ? labels : [labels]).map((x) => String(x || "").trim()).filter(Boolean);
+  for (const lbl of list) {
+    const re = new RegExp(`^${escRe(lbl)}\\s*:\\s*`, "i");
+    if (re.test(out)) {
+      out = out.replace(re, "").trim();
+      break;
+    }
+  }
+  return out;
+};
+
+const deriveHomeStats = (truckSec, otherSecs, liveTruck = null) => {
   const truckStats = cleanStats(truckSec);
   if (!truckStats.length && truckSec) {
     const text = cleanLines(truckSec).map((l) => l.text).join(" ");
@@ -3271,9 +3402,20 @@ const deriveHomeStats = (truckSec, otherSecs) => {
     if (bat) truckStats.push({ label: "Battery", value: bat[1] });
     const rng = /\b(\d+(?:\.\d+)?)\s*mi\b/i.exec(text);
     if (rng) {
-      const mi = Number(rng[1]);
-      const km = Math.round(mi * 1.60934);
-      truckStats.push({ label: "Range", value: `${rng[1]} mi (${km} km)` });
+      truckStats.push({ label: "Range", value: `${rng[1]} mi` });
+    }
+  }
+  const briefTruckStats = truckStats.slice();
+  if (liveTruck) {
+    if (liveTruck.soc) {
+      const bi = truckStats.findIndex((st) => /^(?:battery|soc|charge)$/i.test(st.label));
+      if (bi !== -1) truckStats[bi] = { label: "Battery", value: liveTruck.soc };
+      else truckStats.unshift({ label: "Battery", value: liveTruck.soc });
+    }
+    if (liveTruck.range) {
+      const ri = truckStats.findIndex((st) => /^range$/i.test(st.label));
+      if (ri !== -1) truckStats[ri] = { label: "Range", value: liveTruck.range };
+      else truckStats.push({ label: "Range", value: liveTruck.range });
     }
   }
   const stats = truckStats.slice(0, 3);
@@ -3285,7 +3427,7 @@ const deriveHomeStats = (truckSec, otherSecs) => {
       stats.push(st);
     }
   }
-  return { stats, truckStats: shownTruckStats };
+  return { stats, truckStats: shownTruckStats, briefTruckStats };
 };
 
 const stripTruckStatText = (text, truckStats) => {
@@ -3320,13 +3462,14 @@ const stripTruckStatText = (text, truckStats) => {
     }
   }
 
+  out = out.replace(/:\s*[·,–—;/-]+\s*/g, ": ");
   out = out.replace(/\(\s*[·,–—:;/-]*\s*\)/g, "");
   out = out.replace(/([·,–—;]|(?:\s-\s))(?:\s*(?:[·,–—;]|(?:\s-\s)))+/g, "$1");
   out = out.replace(/^[\s·,–—:;/-]+/, "");
   out = out.replace(/[\s·,–—:;/-]+$/, "");
   out = out.replace(/\s+,/g, ",").replace(/\s+/g, " ").trim();
   if (!/[a-z0-9]/i.test(out)) return "";
-  return out;
+  return capitalizeFirst(out);
 };
 
 const estimateTileHeight = ({ statsCount = 0, visibleInfos = [], canCollapse = false, extra = 0 }) => {
@@ -3413,8 +3556,9 @@ class MorningBriefCard extends HTMLElement {
   setConfig(config) {
     const prevBrief = this._briefEntity();
     const prevReplies = this._repliesEntity();
+    const prevReptiles = this._reptilesEntity();
     this._config = config || {};
-    if (this._subs && (prevBrief !== this._briefEntity() || prevReplies !== this._repliesEntity())) {
+    if (this._subs && (prevBrief !== this._briefEntity() || prevReplies !== this._repliesEntity() || prevReptiles !== this._reptilesEntity())) {
       this._unsubscribe();
       this._subscribe();
     }
@@ -3425,16 +3569,51 @@ class MorningBriefCard extends HTMLElement {
 
   _briefEntity() { return (this._config && this._config.brief_entity) || DEFAULT_BRIEF; }
   _repliesEntity() { return (this._config && this._config.replies_entity) || DEFAULT_REPLIES; }
+  _reptilesEntity() { return (this._config && this._config.reptiles_list) || DEFAULT_REPTILES; }
+  _truckSocEntity() { return this._config && this._config.truck_soc; }
+  _truckRangeEntity() { return this._config && this._config.truck_range; }
+  _truckPlugEntity() { return this._config && this._config.truck_plug; }
+  _weatherEntity() { return this._config && this._config.weather; }
+  _staleAfter() { return (this._config && this._config.stale_after) || DEFAULT_STALE_AFTER; }
+  _eveningFrom() {
+    const v = this._config && this._config.evening_from;
+    return v !== undefined && v !== null && !isNaN(Number(v)) ? Number(v) : DEFAULT_EVENING_FROM;
+  }
+
+  _hasFocusedInput() {
+    const el = this.shadowRoot && this.shadowRoot.activeElement;
+    return !!(el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA"));
+  }
 
   set hass(hass) {
     const first = !this._hass;
     this._hass = hass;
-    if (first) this._init();
+    if (first) {
+      this._init();
+    } else if (!this._hasFocusedInput() && Date.now() - (this._lastHassRender || 0) >= 30000) {
+      this._lastHassRender = Date.now();
+      this._render();
+    }
   }
 
-  connectedCallback() { if (this._hass && !this._subs) this._subscribe(); }
+  connectedCallback() {
+    if (this._hass && !this._subs) this._subscribe();
+    if (!this._minuteTimer) {
+      this._minuteTimer = setInterval(() => {
+        if (!this._hasFocusedInput()) this._render();
+      }, 60000);
+      if (this._minuteTimer && typeof this._minuteTimer.unref === "function") {
+        this._minuteTimer.unref();
+      }
+    }
+  }
+
   disconnectedCallback() {
     this._unsubscribe();
+    if (this._minuteTimer) {
+      clearInterval(this._minuteTimer);
+      this._minuteTimer = null;
+    }
     if (this._highlightTimer) {
       clearTimeout(this._highlightTimer);
       this._highlightTimer = null;
@@ -3444,6 +3623,8 @@ class MorningBriefCard extends HTMLElement {
   _init() {
     this._briefItems = [];
     this._replyItems = [];
+    this._reptileItems = [];
+    this._lastHassRender = Date.now();
     this._queued = new Set();
     this._busy = {};
     this._recatOpen = null;
@@ -3472,7 +3653,82 @@ class MorningBriefCard extends HTMLElement {
         this._replyItems = (m && Array.isArray(m.items)) ? m.items : [];
         this._render();
       }, { type: "todo/item/subscribe", entity_id: this._repliesEntity() }),
+      c.subscribeMessage((m) => {
+        this._reptileItems = (m && Array.isArray(m.items)) ? m.items : [];
+        this._render();
+      }, { type: "todo/item/subscribe", entity_id: this._reptilesEntity() }),
     ];
+  }
+
+  _getLiveWeather() {
+    const st = readHaState(this._hass, this._weatherEntity());
+    if (!st) return null;
+    const k = String(st.state).trim().toLowerCase();
+    const mapped = HA_WEATHER_MAP[k] || { label: toTitleCase(k.replace(/[-_]/g, " ")), icon: weatherIconFor(k) };
+    let temp = "";
+    const rawTemp = st.attributes && st.attributes.temperature;
+    if (rawTemp != null && rawTemp !== "" && !isNaN(Number(rawTemp))) {
+      let tf = Number(rawTemp);
+      if (st.attributes.temperature_unit === "°C") tf = (tf * 9) / 5 + 32;
+      temp = ensureMetricTemp(String(Math.round(tf * 10) / 10));
+    }
+    return { temp, condition: mapped.label, icon: mapped.icon };
+  }
+
+  _getLiveTruck() {
+    const socSt = readHaState(this._hass, this._truckSocEntity());
+    const rngSt = readHaState(this._hass, this._truckRangeEntity());
+    const plugSt = readHaState(this._hass, this._truckPlugEntity());
+    const soc = socSt && !isNaN(parseFloat(socSt.state)) ? `${Math.round(parseFloat(socSt.state))}%` : "";
+    const range = rngSt && !isNaN(parseFloat(rngSt.state)) ? `${Math.round(parseFloat(rngSt.state))} mi` : "";
+    const plugRaw = plugSt ? String(plugSt.state).trim().toUpperCase() : "";
+    const plug = plugRaw === "CONNECTED" ? "Plugged In" : plugRaw === "DISCONNECTED" ? "Unplugged" : "";
+    if (!soc && !range && !plug) return null;
+    return { soc, range, plug, hasAny: true };
+  }
+
+  _getLiveReptiles() {
+    const arc = window.ARC;
+    if (!this._hass || !this._reptileItems || !this._reptileItems.length || !arc || typeof arc.readSensor !== "function") {
+      return null;
+    }
+    const displayNames = arc.DISPLAY_NAMES || {};
+    let totalWithSensors = 0;
+    let onTargetCount = 0;
+    const offTargetLines = [];
+    for (const it of this._reptileItems) {
+      if (!it) continue;
+      const d = parse(it.description);
+      if (d.archived) continue;
+      if (!d.haTemp && !d.haRh) continue;
+      const r = arc.readSensor(this._hass, { haTemp: d.haTemp, haRh: d.haRh, tgt: d.tgt });
+      if (!r) continue;
+      totalWithSensors++;
+      const tOk = d.haTemp ? r.inT === true : true;
+      const hOk = d.haRh ? r.inH === true : true;
+      if (tOk && hOk && (r.inT === true || r.inH === true)) onTargetCount++;
+      if (r.inT === false || r.inH === false) {
+        const name = (d.id && displayNames[d.id]) || it.summary || d.id || "";
+        const parts = [];
+        if (r.inT === false && r.tr) {
+          const tc = ((r.tf - 32) * 5) / 9;
+          parts.push(`${r.tf.toFixed(1)}°F (${tc.toFixed(1)}°C) (target ${r.tr[0]}–${r.tr[1]}°F)`);
+        }
+        if (r.inH === false && r.hrng) {
+          parts.push(`${r.hv.toFixed(1)}% RH (target ${r.hrng[0]}–${r.hrng[1]}%)`);
+        }
+        if (parts.length) {
+          offTargetLines.push({ text: `${name}: ${parts.join(" · ")}`, flag: "warn" });
+        }
+      }
+    }
+    if (!totalWithSensors) return null;
+    return {
+      onTarget: onTargetCount,
+      total: totalWithSensors,
+      statValue: `${onTargetCount}/${totalWithSensors}`,
+      offTargetLines,
+    };
   }
 
   _unsubscribe() {
@@ -3764,11 +4020,12 @@ class MorningBriefCard extends HTMLElement {
     }).join("")}</div>`;
   }
 
-  _renderTileShell({ tileId, icon, title, rightMeta = "", edgeCls = "edge-accent", stats = [], bodyHtml = "", extraCls = "", footerHtml = "", order = null }) {
+  _renderTileShell({ tileId, icon, title, subtitle = "", rightMeta = "", edgeCls = "edge-accent", stats = [], bodyHtml = "", extraCls = "", footerHtml = "", order = null }) {
     const hlCls = this._highlightTile === tileId ? " highlight" : "";
     const cls = `tile ${edgeCls}${extraCls ? ` ${extraCls}` : ""}${hlCls}`;
     const styleAttr = order !== null && order !== undefined ? ` style="order:${order}"` : "";
     const metaHtml = rightMeta ? `<span class="tile-meta">${rightMeta}</span>` : "";
+    const subHtml = subtitle ? `<div class="tile-sub">${esc(subtitle)}</div>` : "";
     return `<section class="${cls}" data-tile="${esc(tileId)}"${styleAttr}>
       <div class="tile-head">
         <div class="tile-head-left">
@@ -3777,6 +4034,7 @@ class MorningBriefCard extends HTMLElement {
         </div>
         ${metaHtml}
       </div>
+      ${subHtml}
       ${this._renderStatsHtml(stats)}
       <div class="tile-body">${bodyHtml}</div>
       ${footerHtml}
@@ -3866,7 +4124,7 @@ class MorningBriefCard extends HTMLElement {
     return { show: true, prominent: false, expanded: false, html };
   }
 
-  _renderDailyTiles(brief, openRefs, entries, openTargets) {
+  _renderDailyTiles(brief, openRefs, entries, openTargets, { now = new Date(), writtenDate = null, liveTruck = null, liveReptiles = null, isEvening = false } = {}) {
     const tagged = brief.sections.map((s, origIdx) => ({ s, origIdx, key: normKey(s), lines: cleanLines(s), stats: cleanStats(s) }));
 
     let weatherSec = null;
@@ -3969,11 +4227,12 @@ class MorningBriefCard extends HTMLElement {
         const info = this._prepareLine(line, { prefix: "", secIdx: leaveSec.origIdx, lineIdx: li, categories: cats, openRefs, entries });
         leaveInfos.push(info);
         if (info.isOpen) openTargets.push({ key: info.key, id: info.id, weekly: false, purchases: false, tileId });
-        const { chip: chipLabel, sub: subText } = parseLeaveLine(line.text);
+        const { chip: chipLabel, sub: subText, time: leaveTime } = parseLeaveLine(line.text);
+        const leavePastCls = isTimePast(leaveTime, now) ? " past" : "";
         const { chipHtml, actionsHtml, pickerHtml } = this._renderStatusAndActions(info);
         const subHtml = subText ? `<div class="leave-sub">${esc(subText)}</div>` : "";
         return `<div class="${this._lineClasses(info, "leave-box")}" data-line-id="${esc(info.id)}" data-line-key="${esc(info.key)}">
-          <div class="leave-top"><span class="leave-chip">${esc(chipLabel)}</span>${chipHtml}</div>
+          <div class="leave-top"><span class="leave-chip${leavePastCls}">${esc(chipLabel)}</span>${chipHtml}</div>
           ${subHtml}${actionsHtml}${pickerHtml}
         </div>`;
       }).join("");
@@ -4004,7 +4263,8 @@ class MorningBriefCard extends HTMLElement {
             ${actionsHtml}${pickerHtml}
           </div>`;
         }
-        return `<div class="${this._lineClasses(info, "tl-row timed")}" data-line-id="${esc(info.id)}" data-line-key="${esc(info.key)}">
+        const pastCls = isTimePast(time, now) ? " past" : "";
+        return `<div class="${this._lineClasses(info, `tl-row timed${pastCls}`)}" data-line-id="${esc(info.id)}" data-line-key="${esc(info.key)}">
           <div class="tl-time">${esc(time)}</div>
           <div class="tl-body">
             <div class="lrow"><span class="ltext">${esc(bodyText)}</span>${chipHtml}</div>
@@ -4172,18 +4432,28 @@ class MorningBriefCard extends HTMLElement {
     // 4. Mail & Packages
     if (mailSec && (mailSec.lines.length || mailSec.stats.length)) {
       const tileId = "mail";
-      const infos = mailSec.lines.map((line, li) => {
-        const info = this._prepareLine(line, { prefix: "", secIdx: mailSec.origIdx, lineIdx: li, categories: cats, openRefs, entries });
-        if (info.isOpen) openTargets.push({ key: info.key, id: info.id, weekly: false, purchases: false, tileId });
-        return info;
+      const mailCountLines = [];
+      const pkgItems = [];
+      mailSec.lines.forEach((line, li) => {
+        if (isPlainMailCountLine(line.text) && !cleanActions(line).length) {
+          mailCountLines.push(line.text.trim());
+        } else {
+          const info = this._prepareLine(line, { prefix: "", secIdx: mailSec.origIdx, lineIdx: li, categories: cats, openRefs, entries });
+          const status = resolvePkgStatus(line);
+          const badges = resolvePkgBadges(line);
+          pkgItems.push({ info, status, badges, rank: mailRank(info, status, badges), origIdx: li });
+        }
       });
+      pkgItems.sort((a, b) => a.rank - b.rank || a.origIdx - b.origIdx);
+      pkgItems.forEach(({ info }) => {
+        if (info.isOpen) openTargets.push({ key: info.key, id: info.id, weekly: false, purchases: false, tileId });
+      });
+      const infos = pkgItems.map((x) => x.info);
       const vis = this._selectVisibleIndices(infos, tileId);
       const visibleInfos = [];
-      const linesHtml = infos.map((info, idx) => {
+      const linesHtml = pkgItems.map(({ info, status, badges }, idx) => {
         if (vis.visibleSet && !vis.visibleSet.has(idx)) return "";
         visibleInfos.push(info);
-        const status = resolvePkgStatus(info.line);
-        const badges = resolvePkgBadges(info.line);
         const chips = [];
         if (status) chips.push(`<span class="pkg-chip ${status.cls}" data-pkg-status="${esc(status.key)}">${esc(status.label)}</span>`);
         for (const b of badges) {
@@ -4193,7 +4463,8 @@ class MorningBriefCard extends HTMLElement {
         return this._renderStandardLine(info, { suffixHtml, extraClass: status ? "pkg-line" : "" });
       }).join("");
 
-      const edgeCls = edgeClassForLines(mailSec.lines);
+      const mailSubtitle = mailCountLines.join(" · ");
+      const edgeCls = edgeClassForLines(pkgItems.map((x) => x.info.line));
       const footerHtml = this._renderToggleBtn(tileId, vis);
       tiles.push({
         full: false,
@@ -4206,9 +4477,10 @@ class MorningBriefCard extends HTMLElement {
           tileId,
           icon: "mdi:package-variant-closed",
           title: "Mail & Packages",
+          subtitle: mailSubtitle,
           edgeCls,
           stats: mailSec.stats,
-          bodyHtml: `<div class="lines">${linesHtml}</div>`,
+          bodyHtml: linesHtml ? `<div class="lines">${linesHtml}</div>` : "",
           footerHtml,
           order,
         }),
@@ -4221,15 +4493,25 @@ class MorningBriefCard extends HTMLElement {
       { sec: animalsSec, label: "Animals" },
       { sec: enclosuresSec, label: "Enclosures" },
     ].filter((g) => g.sec && g.sec.lines.length > 0);
-    const animalStats = deriveAnimalStats(handlingSec && handlingSec.s, animalsSec && animalsSec.s, enclosuresSec && enclosuresSec.s);
-    if (animalGroups.length || animalStats.length) {
+    const animalStats = deriveAnimalStats(
+      handlingSec && handlingSec.s,
+      animalsSec && animalsSec.s,
+      enclosuresSec && enclosuresSec.s,
+      liveReptiles
+    );
+    if (animalGroups.length || animalStats.length || (liveReptiles && liveReptiles.offTargetLines.length)) {
       const tileId = "animals";
+      const liveRowsHtml = liveReptiles && liveReptiles.offTargetLines.length
+        ? `<div class="lines">${liveReptiles.offTargetLines.map((l) => `<div class="line warn"><div class="lrow"><span class="ltext">${esc(l.text)}</span></div></div>`).join("")}</div>`
+        : "";
       const flat = [];
       for (const g of animalGroups) {
+        const lbls = [g.label, g.sec.s.title, g.sec.s.key];
         g.sec.lines.forEach((line, li) => {
           const info = this._prepareLine(line, { prefix: "", secIdx: g.sec.origIdx, lineIdx: li, categories: cats, openRefs, entries });
           if (info.isOpen) openTargets.push({ key: info.key, id: info.id, weekly: false, purchases: false, tileId });
-          flat.push({ group: g.label, secKey: g.sec.s.key || "", info });
+          const displayText = capitalizeFirst(stripLeadingLabel(line.text, lbls));
+          flat.push({ group: g.label, secKey: g.sec.s.key || "", info, displayText });
         });
       }
       const vis = this._selectVisibleIndices(flat.map((x) => x.info), tileId);
@@ -4239,13 +4521,20 @@ class MorningBriefCard extends HTMLElement {
         if (vis.visibleSet && !vis.visibleSet.has(idx)) return;
         visibleInfos.push(item.info);
         if (!byGroup.has(item.group)) byGroup.set(item.group, { secKey: item.secKey, rows: [] });
-        byGroup.get(item.group).rows.push(this._renderStandardLine(item.info));
+        byGroup.get(item.group).rows.push(this._renderStandardLine(item.info, { displayText: item.displayText }));
       });
-      const bodyHtml = [...byGroup.entries()].map(([label, { secKey, rows }]) =>
+      const briefGroupsHtml = [...byGroup.entries()].map(([label, { secKey, rows }]) =>
         `<div class="sub-sec" data-sec-key="${esc(secKey)}"><div class="sub-title">${esc(label)}</div><div class="lines">${rows.join("")}</div></div>`
       ).join("");
+      const briefCtxHtml = liveReptiles && briefGroupsHtml
+        ? `<div class="muted brief-ctx-lbl">${esc(writtenDate ? `From the ${fmtTime(writtenDate)} brief` : "From the brief")}</div>${briefGroupsHtml}`
+        : briefGroupsHtml;
+      const bodyHtml = `${liveRowsHtml}${briefCtxHtml}`;
 
-      const edgeCls = edgeClassForLines(flat.map((x) => x.info.line));
+      const edgeCls = edgeClassForLines([
+        ...(liveReptiles ? liveReptiles.offTargetLines : []),
+        ...flat.map((x) => x.info.line),
+      ]);
       const footerHtml = this._renderToggleBtn(tileId, vis);
       tiles.push({
         full: false,
@@ -4253,6 +4542,7 @@ class MorningBriefCard extends HTMLElement {
           statsCount: animalStats.length,
           visibleInfos,
           canCollapse: vis.canCollapse,
+          extra: liveReptiles ? liveReptiles.offTargetLines.length : 0,
         }),
         render: (order) => this._renderTileShell({
           tileId,
@@ -4278,28 +4568,40 @@ class MorningBriefCard extends HTMLElement {
     const homeEntries = homeOrder
       .map((h) => ({ ...h, item: homeMap[h.key] }))
       .filter((h) => h.item && h.item.lines.length > 0);
-    const { stats: homeStats, truckStats: shownTruckStats } = deriveHomeStats(
+    const { stats: homeStats, truckStats: shownTruckStats, briefTruckStats } = deriveHomeStats(
       homeMap.truck && homeMap.truck.s,
-      homeOrder.filter((h) => h.key !== "truck").map((h) => homeMap[h.key] && homeMap[h.key].s).filter(Boolean)
+      homeOrder.filter((h) => h.key !== "truck").map((h) => homeMap[h.key] && homeMap[h.key].s).filter(Boolean),
+      liveTruck
     );
-    if (homeEntries.length || homeStats.length) {
+    if (homeEntries.length || homeStats.length || (liveTruck && liveTruck.hasAny)) {
       const tileId = "home";
+      const liveTruckText = liveTruck && liveTruck.hasAny
+        ? [liveTruck.soc, liveTruck.range, liveTruck.plug].filter(Boolean).join(" · ")
+        : "";
+      const liveTruckRowHtml = liveTruckText
+        ? `<div class="line home-row"><div class="lrow"><span class="home-label">Truck</span><span class="ltext">${esc(liveTruckText)}</span></div></div>`
+        : "";
       const flat = [];
+      const stripStats = [...shownTruckStats, ...briefTruckStats];
       for (const h of homeEntries) {
         const rowLabel = h.item.s.title ? toTitleCase(h.item.s.title) : h.fallback;
+        const lbls = [rowLabel, h.item.s.title, h.fallback, h.key];
         h.item.lines.forEach((line, li) => {
-          let displayText = line.text;
-          if (h.key === "truck" && shownTruckStats.length > 0) {
-            const stripped = stripTruckStatText(line.text, shownTruckStats);
+          let displayText = stripLeadingLabel(line.text, lbls);
+          if (h.key === "truck" && stripStats.length > 0) {
+            const stripped = stripTruckStatText(displayText, stripStats);
             if (!stripped && !cleanActions(line).length && !isLineDone(line)) return;
+            // With a live truck row, the brief's leftover plug state ("plugged in.") repeats it: drop that line.
+            if (liveTruckRowHtml && /^(plugged in|unplugged|not plugged in)\.?$/i.test(stripped.trim()) && !cleanActions(line).length && !isLineDone(line)) return;
             displayText = stripped;
           }
+          displayText = capitalizeFirst(displayText);
           const info = this._prepareLine(line, { prefix: "", secIdx: h.item.origIdx, lineIdx: li, categories: cats, openRefs, entries });
           if (info.isOpen) openTargets.push({ key: info.key, id: info.id, weekly: false, purchases: false, tileId });
           flat.push({ label: rowLabel, secKey: h.key, info, displayText });
         });
       }
-      if (flat.length || homeStats.length) {
+      if (flat.length || homeStats.length || liveTruckRowHtml) {
         const vis = this._selectVisibleIndices(flat.map((x) => x.info), tileId);
         const visibleInfos = [];
         const rowsHtml = flat.map((row, idx) => {
@@ -4317,6 +4619,7 @@ class MorningBriefCard extends HTMLElement {
             statsCount: homeStats.length,
             visibleInfos,
             canCollapse: vis.canCollapse,
+            extra: liveTruckRowHtml ? 1 : 0,
           }),
           render: (order) => this._renderTileShell({
             tileId,
@@ -4324,7 +4627,7 @@ class MorningBriefCard extends HTMLElement {
             title: "Home",
             edgeCls,
             stats: homeStats,
-            bodyHtml: rowsHtml ? `<div class="home-rows">${rowsHtml}</div>` : "",
+            bodyHtml: (liveTruckRowHtml || rowsHtml) ? `<div class="home-rows">${liveTruckRowHtml}${rowsHtml}</div>` : "",
             footerHtml,
             order,
           }),
@@ -4333,9 +4636,42 @@ class MorningBriefCard extends HTMLElement {
     }
 
     // 7. School, Needs You, Heads Up, unknown sections
+    let tomorrowHtml = "";
+    let headsRenderSec = headsSec;
+    if (isEvening && headsSec && headsSec.lines.length) {
+      const tomorrowEntries = [];
+      const remainEntries = [];
+      headsSec.lines.forEach((line, li) => {
+        if (/^\s*tomorrow\s*:\s*/i.test(line.text)) {
+          tomorrowEntries.push({ line, origLineIdx: li });
+        } else {
+          remainEntries.push({ line, origLineIdx: li });
+        }
+      });
+      if (tomorrowEntries.length) {
+        const tRows = tomorrowEntries.map(({ line, origLineIdx }) => {
+          const info = this._prepareLine(line, { prefix: "", secIdx: headsSec.origIdx, lineIdx: origLineIdx, categories: cats, openRefs, entries });
+          if (info.isOpen) openTargets.push({ key: info.key, id: info.id, weekly: false, purchases: false, tileId: "tomorrow" });
+          const displayText = capitalizeFirst(stripLeadingLabel(line.text, "Tomorrow"));
+          return this._renderStandardLine(info, { displayText });
+        }).join("");
+        tomorrowHtml = `<section class="tomorrow-strip" data-tile="tomorrow"><div class="tomorrow-title">Tomorrow</div><div class="lines">${tRows}</div></section>`;
+        headsRenderSec = remainEntries.length || headsSec.stats.length
+          ? { ...headsSec, lines: remainEntries.map((e) => e.line), _lineEntries: remainEntries }
+          : null;
+      }
+    }
+
     renderSimpleTile(schoolSec, { tileId: "school", icon: "mdi:school", defaultTitle: "School" });
     renderSimpleTile(needsSec, { tileId: "needs", icon: "mdi:account-alert", defaultTitle: "Needs You" });
-    renderSimpleTile(headsSec, { tileId: "heads", icon: "mdi:alert-circle-outline", defaultTitle: "Heads Up" });
+    if (headsRenderSec) {
+      renderSimpleTile(headsRenderSec, {
+        tileId: "heads",
+        icon: "mdi:alert-circle-outline",
+        defaultTitle: "Heads Up",
+        lineEntries: headsRenderSec._lineEntries || null,
+      });
+    }
     otherSecs.forEach((item, idx) => {
       const tid = `sec-${item.key || idx}`;
       renderSimpleTile(item, { tileId: tid, icon: "mdi:text-box-outline", defaultTitle: item.s.key || "Notes" });
@@ -4354,7 +4690,7 @@ class MorningBriefCard extends HTMLElement {
     const appliedHtml = renderMutedFooter(appliedSec, { cls: "applied-footer", secKey: "applied", defaultTitle: "Applied from the Page" });
 
     const gridInnerHtml = tiles.length ? packTiles(tiles) : "";
-    return { weatherSec, gridInnerHtml, inboxHtml, appliedHtml, needsCount };
+    return { weatherSec, gridInnerHtml, tomorrowHtml, inboxHtml, appliedHtml, needsCount };
   }
 
   _render() {
@@ -4383,20 +4719,31 @@ class MorningBriefCard extends HTMLElement {
     const weeklyOpenTargets = [];
 
     let staleHtml = "";
+    let stale = false;
+    let beforeTodayCutoff = false;
     let writtenDate = null;
     let updatedDate = null;
-    let dailyRendered = { weatherSec: null, gridInnerHtml: "", inboxHtml: "", appliedHtml: "", needsCount: 0 };
+    let dailyRendered = { weatherSec: null, gridInnerHtml: "", tomorrowHtml: "", inboxHtml: "", appliedHtml: "", needsCount: 0 };
 
     if (brief) {
       writtenDate = parseDate(brief.written);
       updatedDate = parseDate(brief.updated);
-      const cutoff = lastFiveAm(now);
-      const stale = !writtenDate || writtenDate.getTime() < cutoff.getTime();
+      const cutoffInfo = staleCutoffInfo(now, this._staleAfter());
+      beforeTodayCutoff = cutoffInfo.beforeTodayCutoff;
+      stale = !writtenDate || writtenDate.getTime() < cutoffInfo.cutoff.getTime();
       const staleSub = writtenDate ? `Last written ${fmtDayTime(writtenDate)}.` : "It has never run.";
       staleHtml = stale
         ? `<div class="stale-banner" role="alert"><div class="stale-title">The Morning Brief Didn't Run Today</div><div class="stale-sub">${esc(staleSub)}</div></div>`
         : "";
-      dailyRendered = this._renderDailyTiles(brief, openRefs, entries, dailyOpenTargets);
+      const eveningFrom = this._eveningFrom();
+      const isEvening = now.getHours() >= eveningFrom && now.getHours() < 24;
+      dailyRendered = this._renderDailyTiles(brief, openRefs, entries, dailyOpenTargets, {
+        now,
+        writtenDate,
+        liveTruck: this._getLiveTruck(),
+        liveReptiles: this._getLiveReptiles(),
+        isEvening,
+      });
     }
 
     const weeklyRes = this._renderWeekly(weekly, brief, now, openRefs, entries, weeklyOpenTargets);
@@ -4406,22 +4753,27 @@ class MorningBriefCard extends HTMLElement {
 
     let bannerHtml = "";
     if (brief) {
-      const dateStr = fmtFullBannerDate(now);
+      const bannerDate = (stale || beforeTodayCutoff) && writtenDate ? writtenDate : now;
+      const dateStr = fmtFullBannerDate(bannerDate);
       const metaParts = [];
       if (writtenDate) metaParts.push(`Written ${fmtTime(writtenDate)}`);
       if (updatedDate) metaParts.push(`updated ${fmtTime(updatedDate)}`);
 
       const wInfo = extractWeatherInfo(dailyRendered.weatherSec && dailyRendered.weatherSec.s);
+      const liveW = this._getLiveWeather();
       let weatherHtml = "";
-      if (wInfo) {
+      if (wInfo || liveW) {
+        const icon = (liveW && liveW.icon) || (wInfo && wInfo.icon) || "mdi:weather-partly-cloudy";
+        const condition = (liveW && liveW.condition) || (wInfo && wInfo.condition) || "";
+        const curTemp = (liveW && liveW.temp) || "";
         let tempsStr = "";
-        if (wInfo.high && wInfo.low) tempsStr = `${wInfo.high} / ${wInfo.low}`;
-        else if (wInfo.high) tempsStr = `High ${wInfo.high}`;
-        else if (wInfo.low) tempsStr = `Low ${wInfo.low}`;
-        const chipLabel = [wInfo.condition, tempsStr].filter(Boolean).join(" · ");
+        if (wInfo && wInfo.high && wInfo.low) tempsStr = `${wInfo.high} / ${wInfo.low}`;
+        else if (wInfo && wInfo.high) tempsStr = `High ${wInfo.high}`;
+        else if (wInfo && wInfo.low) tempsStr = `Low ${wInfo.low}`;
+        const chipLabel = [curTemp, condition, tempsStr].filter(Boolean).join(" · ");
         weatherHtml = `<div class="weather-wrap">
           <div class="weather-chip">
-            <ha-icon class="weather-icon" icon="${esc(wInfo.icon)}"></ha-icon>
+            <ha-icon class="weather-icon" icon="${esc(icon)}"></ha-icon>
             ${chipLabel ? `<span class="weather-temps">${esc(chipLabel)}</span>` : ""}
           </div>
         </div>`;
@@ -4469,7 +4821,7 @@ class MorningBriefCard extends HTMLElement {
       </div>
     </div>`;
 
-    const parts = [staleHtml, bannerHtml];
+    const parts = [staleHtml, bannerHtml, dailyRendered.tomorrowHtml];
     if (weeklyRes.show && weeklyRes.prominent) {
       parts.push(weeklyRes.html, dailyGridHtml);
     } else {
@@ -4787,6 +5139,29 @@ ha-card {
   color: var(--secondary-text-color, #727272);
   flex: 0 0 auto;
 }
+.tile-sub {
+  font-size: 0.85em;
+  color: var(--secondary-text-color, #727272);
+  margin: -6px 0 10px;
+}
+.brief-ctx-lbl {
+  margin-top: 10px;
+  margin-bottom: 4px;
+  font-size: 0.8em;
+}
+.tomorrow-strip {
+  background: var(--secondary-background-color, #f5f5f5);
+  border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
+  border-left: 4px solid var(--primary-color, #03a9f4);
+  border-radius: var(--ha-card-border-radius, 12px);
+  padding: 12px 14px;
+}
+.tomorrow-title {
+  font-size: 0.9em;
+  font-weight: 700;
+  color: var(--primary-text-color, #212121);
+  margin-bottom: 6px;
+}
 
 /* Stats Row */
 .stats-row {
@@ -4967,6 +5342,10 @@ ha-card {
   min-width: 0;
   border-left: 2px solid var(--divider-color, rgba(0, 0, 0, 0.12));
   padding-left: 10px;
+}
+.tl-row.past,
+.leave-chip.past {
+  opacity: 0.5;
 }
 
 /* Money: Yesterday's Purchases */

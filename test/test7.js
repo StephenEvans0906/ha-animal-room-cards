@@ -59,7 +59,7 @@ function makeHass(initialData) {
 function mountCard(initialData) {
   const { hass, push } = makeHass(initialData);
   const card = w.document.createElement("morning-brief-card");
-  card.setConfig({});
+  card.setConfig({ stale_after: "05:00" });
   w.document.body.appendChild(card);
   card.hass = hass;
   return { card, push };
@@ -647,8 +647,8 @@ async function main() {
   assert.strictEqual(txt(mailLines[1].querySelector(".pkg-badge.badge-live")), "Live");
   assert.strictEqual(txt(mailLines[2].querySelector(".pkg-chip.pkg-secondary")), "Awaiting Tracking");
   assert.strictEqual(txt(mailLines[3].querySelector(".pkg-chip.pkg-secondary")), "Awaiting Tracking");
-  assert.strictEqual(txt(mailLines[4].querySelector(".pkg-chip.pkg-success")), "Delivered");
-  assert.strictEqual(mailLines[5].querySelector(".pkg-chip"), null, "Plain mail line must have no status chip");
+  assert.strictEqual(mailLines[4].querySelector(".pkg-chip"), null, "Plain mail line must have no status chip");
+  assert.strictEqual(txt(mailLines[5].querySelector(".pkg-chip.pkg-success")), "Delivered");
 
   // Animals combined tile: sub-headers + derived stats (3, 4:15 pm, 2)
   const animalsTile = rr.querySelector('[data-tile="animals"]');
@@ -656,19 +656,19 @@ async function main() {
   const animalStats = [...animalsTile.querySelectorAll(".stat")].map((s) => `${txt(s.querySelector(".stat-lbl"))}:${txt(s.querySelector(".stat-val"))}`);
   assert.deepStrictEqual(animalStats, ["No Handling:3", "Next OK:4:15 pm", "Off Target:2"]);
 
-  // Home tile: compact rows in order + derived truck stats with km (split into stat-main + stat-sub) + truck text stripped
+  // Home tile: compact rows in order + derived truck stats (miles only) + truck text stripped
   const homeTile = rr.querySelector('[data-tile="home"]');
   assert.deepStrictEqual([...homeTile.querySelectorAll(".home-label")].map(txt), ["Overnight", "Kitty", "Truck", "Peak", "HA"]);
   const homeStats = [...homeTile.querySelectorAll(".stat")].map((s) => `${txt(s.querySelector(".stat-lbl"))}:${txt(s.querySelector(".stat-val"))}`);
-  assert.deepStrictEqual(homeStats, ["Battery:82%", "Range:245 mi (394 km)"]);
+  assert.deepStrictEqual(homeStats, ["Battery:82%", "Range:245 mi"]);
   const homeStatEls = [...homeTile.querySelectorAll(".stat")];
   assert.strictEqual(txt(homeStatEls[0].querySelector(".stat-main")), "82%");
   assert.strictEqual(homeStatEls[0].querySelector(".stat-sub"), null);
   assert.strictEqual(txt(homeStatEls[1].querySelector(".stat-main")), "245 mi");
-  assert.strictEqual(txt(homeStatEls[1].querySelector(".stat-sub")), "(394 km)");
+  assert.strictEqual(homeStatEls[1].querySelector(".stat-sub"), null);
   assert.strictEqual(homeTile.querySelector(".stats-row").style.getPropertyValue("--stat-cols"), "2");
   const truckRow = [...homeTile.querySelectorAll(".home-row")].find((row) => txt(row.querySelector(".home-label")) === "Truck");
-  assert.strictEqual(txt(truckRow.querySelector(".ltext")), "plugged in", "Truck stats must be stripped from truck row text");
+  assert.strictEqual(txt(truckRow.querySelector(".ltext")), "Plugged in", "Truck stats must be stripped from truck row text");
 
   // School tile: 7 lines with open button at index 6 -> NEVER hidden when collapsed!
   const schoolTile = rr.querySelector('[data-tile="school"]');
@@ -907,7 +907,7 @@ async function main() {
   const mixHome = rm.querySelector('[data-tile="home"]');
   const mixTruckRows = [...mixHome.querySelectorAll(".home-row")].filter((row) => txt(row.querySelector(".home-label")) === "Truck");
   assert.strictEqual(mixTruckRows.length, 1, "Empty truck row after stripping stats must be dropped");
-  assert.strictEqual(txt(mixTruckRows[0].querySelector(".ltext")), "plugged in · 12V battery low (68%)");
+  assert.strictEqual(txt(mixTruckRows[0].querySelector(".ltext")), "Plugged in · 12V battery low (68%)");
 
   // 5f. Banner badges: A=1, N=2 (done line in needs excluded) -> "1 to answer" + "2 need you", no "All answered"
   assert.strictEqual(txt(rm.querySelector("[data-jump-open]")), "1 to answer");

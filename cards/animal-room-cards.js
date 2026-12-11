@@ -20,7 +20,7 @@ const rLogDate = (s) => {
   return d.toLocaleDateString("en-US", opts);
 };
 // Display names by animal id. The id (and the todo item's summary, used by the scripts) stays unchanged.
-const R_DISPLAY = { frogs: "Dart Frogs", bp_jennie: "Loki" };
+const R_DISPLAY = window.ARC.DISPLAY_NAMES;
 // Deep-link keys (?animal=<key>) from the Home dashboard that differ from the animal's id or name.
 const R_LINK_ALIASES = { snakey: "gtp", betty: "carpet", loki: "bp_jennie", kyle: "cham", zachary_s_ball: "bp", liam_s_ball: "bp_liam2", cal_king: "calking" };
 const rSlug = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
