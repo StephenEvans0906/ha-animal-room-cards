@@ -87,14 +87,13 @@ async function run() {
   const mounted = [];
   try {
 
-  // 1. Animal config (case-insensitive lookup), shaded target bands, both charts, °F + °C, in/out colors, no default title
+  // 1. Animal config (case-insensitive lookup), shaded target bands, both charts, °F only, in/out colors, no default title
   {
     // Choose a temperature guaranteed inside or outside depending on Phoenix hour:
     // Use an animal target or pick values and verify against current Phoenix hour.
     const hr = new Date(Date.now() - 7 * 3600000).getUTCHours();
     const isDay = hr >= 7 && hr < 19;
     const inTemp = isDay ? "81.0" : "73.0";
-    const inTempC = (((parseFloat(inTemp) - 32) * 5) / 9).toFixed(1);
     const outRh = "35"; // below both day [50,70] and night [55,75]
 
     const { card, mock } = mount(
@@ -116,7 +115,7 @@ async function run() {
 
     const nowTemp = r.querySelector(".now-temp");
     const nowRh = r.querySelector(".now-rh");
-    assert.strictEqual(txt(nowTemp), `${inTemp}°F (${inTempC}°C)`, "Current temp shows °F and °C");
+    assert.strictEqual(txt(nowTemp), `${inTemp}°F`, "Current temp shows °F only");
     assert.strictEqual(txt(nowRh), "35%", "Current humidity shows %");
     assert.ok(nowTemp.classList.contains("in"), "In-target temp gets .in class");
     assert.ok(nowRh.classList.contains("out"), "Out-of-target humidity gets .out class");
@@ -131,7 +130,7 @@ async function run() {
     const cardTxt = txt(r.querySelector("ha-card"));
     assert.ok(cardTxt.includes("Temperature"), "Temperature heading present");
     assert.ok(cardTxt.includes("Humidity"), "Humidity heading present");
-    assert.ok(cardTxt.includes("°C)"), "Chart summary includes °C");
+    assert.ok(!cardTxt.includes("°C"), "No °C anywhere on the card");
     assert.ok(cardTxt.includes("green target band"), "Target band summary present");
 
     // 44px target styling for 24h / 7d buttons
@@ -158,7 +157,7 @@ async function run() {
       "sensor.mossy_temp": { state: "95.0", attributes: { unit_of_measurement: "°F" } },
       "sensor.mossy_rh": { state: "62", attributes: { unit_of_measurement: "%" } },
     });
-    assert.strictEqual(txt(r.querySelector(".now-temp")), "95.0°F (35.0°C)");
+    assert.strictEqual(txt(r.querySelector(".now-temp")), "95.0°F");
     assert.ok(r.querySelector(".now-temp").classList.contains("out"), "Hot temp flips to .out");
     assert.ok(r.querySelector(".now-rh").classList.contains("in"), "Normal humidity flips to .in");
   }
@@ -192,7 +191,7 @@ async function run() {
     const r = card.shadowRoot;
     assert.strictEqual(mock.subs.length, 0, "Direct sensor config must not subscribe to todo.reptiles");
     assert.strictEqual(txt(r.querySelector(".title")), "Room Ambient", "Optional title renders");
-    assert.strictEqual(txt(r.querySelector(".now-temp")), "77.0°F (25.0°C)", "°C sensor converts cleanly to °F (°C)");
+    assert.strictEqual(txt(r.querySelector(".now-temp")), "77.0°F", "°C sensor converts cleanly to °F");
     assert.strictEqual(txt(r.querySelector(".now-rh")), "48%");
     assert.ok(!r.querySelector(".now-temp").classList.contains("in") && !r.querySelector(".now-temp").classList.contains("out"), "No target -> no in/out class");
 
@@ -245,7 +244,7 @@ async function run() {
     assert.strictEqual(r.querySelector("script"), null, "Name HTML must be escaped");
     assert.strictEqual(r.querySelector(".title b"), null, "No raw HTML tags in title");
     assert.strictEqual(txt(r.querySelector(".title")), badTitle);
-    assert.strictEqual(txt(r.querySelector(".now-temp")), "81.0°F (27.2°C)");
+    assert.strictEqual(txt(r.querySelector(".now-temp")), "81.0°F");
     assert.strictEqual(txt(r.querySelector(".now-rh")), "56%");
   }
 

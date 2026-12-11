@@ -37,7 +37,7 @@ the CI workflow refreshes the CDN copy, so it's live within a few minutes plus a
 3. Every button that changes something must show a toast confirming success or the error
    (use `_toast`, `_logVia`, `_script`). No silent actions.
 4. Short title-type labels use Title Case ("Log a Purchase", "Water Heater"). Sentences stay normal case.
-5. Show metric with imperial in parentheses, and imperial with metric, e.g. `244 g (8.6 oz)`, `80.0°F (26.7°C)`.
+5. US units only: °F, inches, gallons and miles, with no metric in parentheses (e.g. `80.0°F`, `245 mi`). Gram weights stay as they are for now (`244 g (8.6 oz)`).
 6. Keep emoji use light and functional. Don't add decorative emoji.
 7. Keep each card in its own file; shared code lives only in `cards/shared.js`, which the build places first in the single bundle. No imports, no external URLs.
 8. Escape anything from data with `esc()` before putting it in HTML.

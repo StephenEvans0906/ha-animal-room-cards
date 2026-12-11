@@ -85,7 +85,7 @@ const histChartHtml = ({ haTemp, haRh, tgt, hrs = 24, hist, now = Date.now(), bu
     return `<svg class="hist" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${band}<polyline points="${line}" fill="none" stroke="var(--primary-color, #03a9f4)" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>
       <div class="muted small">Low ${fmt(lo)} · high ${fmt(hi)}${dayR || nightR ? ` · ${pctIn}% of readings in the green target band` : ""}</div>`;
   };
-  const fF = (v) => `${v.toFixed(1)}°F (${((v - 32) * 5 / 9).toFixed(1)}°C)`, fH = (v) => `${Math.round(v)}%`;
+  const fF = (v) => `${v.toFixed(1)}°F`, fH = (v) => `${Math.round(v)}%`;
   return `${btns}${haTemp ? `<div class="small" style="margin-top:6px"><b>Temperature</b></div>${panel(hist.t, tg.tDay, tg.tNight, "°F", fF)}` : ""}
     ${haRh ? `<div class="small" style="margin-top:6px"><b>Humidity</b></div>${panel(hist.h, tg.rhDay, tg.rhNight, "%", fH)}` : ""}`;
 };

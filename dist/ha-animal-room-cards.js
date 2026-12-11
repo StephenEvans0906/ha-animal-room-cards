@@ -86,7 +86,7 @@ const histChartHtml = ({ haTemp, haRh, tgt, hrs = 24, hist, now = Date.now(), bu
     return `<svg class="hist" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${band}<polyline points="${line}" fill="none" stroke="var(--primary-color, #03a9f4)" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>
       <div class="muted small">Low ${fmt(lo)} · high ${fmt(hi)}${dayR || nightR ? ` · ${pctIn}% of readings in the green target band` : ""}</div>`;
   };
-  const fF = (v) => `${v.toFixed(1)}°F (${((v - 32) * 5 / 9).toFixed(1)}°C)`, fH = (v) => `${Math.round(v)}%`;
+  const fF = (v) => `${v.toFixed(1)}°F`, fH = (v) => `${Math.round(v)}%`;
   return `${btns}${haTemp ? `<div class="small" style="margin-top:6px"><b>Temperature</b></div>${panel(hist.t, tg.tDay, tg.tNight, "°F", fF)}` : ""}
     ${haRh ? `<div class="small" style="margin-top:6px"><b>Humidity</b></div>${panel(hist.h, tg.rhDay, tg.rhNight, "%", fH)}` : ""}`;
 };
@@ -1003,9 +1003,8 @@ class ReptileRoomCard extends RoomCardBase {
   _sensorHtml(a, big) {
     const s = this._sensor(a); if (!s || isNaN(s.tf)) return "";
     const c = (f) => (f === null ? "" : f ? "in" : "out");
-    const tc = ((s.tf - 32) * 5 / 9).toFixed(1);
     if (!big) return `<div class="sens"><span class="${c(s.inT)}">${s.tf.toFixed(1)}°F</span>${isNaN(s.hv) ? "" : ` · <span class="${c(s.inH)}">${Math.round(s.hv)}%</span>`}</div>`;
-    return `<div class="kv"><span>Now (${s.day ? "day" : "night"} target)</span><span><span class="${c(s.inT)}">${s.tf.toFixed(1)}°F (${tc}°C)</span>${s.tr ? ` <span class="muted">vs ${s.tr[0]}–${s.tr[1]}°F</span>` : ""}${isNaN(s.hv) ? "" : `<br><span class="${c(s.inH)}">${Math.round(s.hv)}% RH</span>${s.hrng ? ` <span class="muted">vs ${s.hrng[0]}–${s.hrng[1]}%</span>` : ""}`}</span></div>`;
+    return `<div class="kv"><span>Now (${s.day ? "day" : "night"} target)</span><span><span class="${c(s.inT)}">${s.tf.toFixed(1)}°F</span>${s.tr ? ` <span class="muted">vs ${s.tr[0]}–${s.tr[1]}°F</span>` : ""}${isNaN(s.hv) ? "" : `<br><span class="${c(s.inH)}">${Math.round(s.hv)}% RH</span>${s.hrng ? ` <span class="muted">vs ${s.hrng[0]}–${s.hrng[1]}%</span>` : ""}`}</span></div>`;
   }
   _spark(weights) {
     if (weights.length < 2) return "";
@@ -1135,7 +1134,7 @@ class ReptileRoomCard extends RoomCardBase {
     const lowN = fz.filter((f) => f.low).length;
     const offT = live.map((a) => ({ a, r: this._sensor(a) })).filter(({ r }) => r && (r.inT === false || r.inH === false));
     const summary = [due.length ? `${due.length} to feed` : "Nobody due to feed", offT.length ? `${offT.length} off target` : "", alertN ? `${alertN} alert${alertN > 1 ? "s" : ""}` : "", lowN ? `${lowN} freezer item${lowN > 1 ? "s" : ""} low` : ""].filter(Boolean).join(" · ");
-    const fC = (f) => `${f.toFixed(1)}°F (${((f - 32) * 5 / 9).toFixed(1)}°C)`;
+    const fC = (f) => `${f.toFixed(1)}°F`;
     const offHtml = offT.length ? `<div class="offt">${offT.map(({ a, r }) => {
       const bits = [];
       if (r.inT === false) bits.push(`${fC(r.tf)}, target ${r.tr[0]}–${r.tr[1]}°F`);
@@ -2146,7 +2145,7 @@ class EnclosureChartCard extends HTMLElement {
     const s = readSensor(this._hass, src);
     const cls = (f) => (f === null ? "" : f ? "in" : "out");
     const tVal = s && !isNaN(s.tf)
-      ? `${s.tf.toFixed(1)}°F <span class="now-c">(${((s.tf - 32) * 5 / 9).toFixed(1)}°C)</span>`
+      ? `${s.tf.toFixed(1)}°F`
       : `<span class="muted">—</span>`;
     const hVal = s && !isNaN(s.hv)
       ? `${Math.round(s.hv)}%`
@@ -2229,11 +2228,6 @@ ha-card {
   font-size: 1.45em;
   font-weight: 700;
   line-height: 1.2;
-}
-.now-c {
-  font-size: 0.72em;
-  font-weight: 500;
-  opacity: 0.85;
 }
 .now-rh {
   font-size: 1.3em;
@@ -3023,13 +3017,17 @@ const isChatLeftover = (text) => {
 const stripReplyDoIt = (text) =>
   String(text || "").replace(/(?:\s*(?:[–—,;·-]|\s-\s)\s*|\s+)reply\s+['"“]?do\s+it['"”]?\s+to\s+approve\.?\s*$/i, "").trim();
 
+// US units only: drop metric parentheticals such as "(22°C)", "(394 km)", "(38 L)", "(25 cm)".
+const stripMetric = (text) =>
+  String(text || "").replace(/\s*\(\s*[≈~]?-?\d+(?:[.,]\d+)?\s*(?:°\s*C|km|kilometers?|kilometres?|L|liters?|litres?|ml|mL|cm|mm)\s*\)/g, "");
+
 const cleanLines = (s) => {
   if (!s || !Array.isArray(s.lines)) return [];
   const out = [];
   for (const l of s.lines) {
     if (!l || typeof l !== "object" || typeof l.text !== "string" || !l.text.length) continue;
     if (isChatLeftover(l.text)) continue;
-    const text = stripReplyDoIt(l.text);
+    const text = stripMetric(stripReplyDoIt(l.text));
     if (!text) continue;
     out.push(text === l.text ? l : { ...l, text });
   }
@@ -3084,17 +3082,11 @@ const weatherConditionFor = (text) => {
   return "";
 };
 
-const ensureMetricTemp = (raw) => {
-  const s = String(raw || "").trim();
+const ensureFahrenheit = (raw) => {
+  const s = stripMetric(String(raw || "")).trim();
   if (!s) return "";
-  if (/\([^)]*\)/.test(s)) return s;
   const m = /^(-?\d+(?:\.\d+)?)\s*(?:°\s*F|°|F)?$/i.exec(s);
-  if (m) {
-    const f = Number(m[1]);
-    const c = Math.round(((f - 32) * 5) / 9);
-    return `${m[1]}°F (${c}°C)`;
-  }
-  return s;
+  return m ? `${m[1]}°F` : s;
 };
 
 const HA_WEATHER_MAP = {
@@ -3161,8 +3153,8 @@ const extractWeatherInfo = (sec) => {
     }
   }
 
-  high = ensureMetricTemp(high);
-  low = ensureMetricTemp(low);
+  high = ensureFahrenheit(high);
+  low = ensureFahrenheit(low);
 
   return { icon, condition, high, low };
 };
@@ -3670,7 +3662,7 @@ class MorningBriefCard extends HTMLElement {
     if (rawTemp != null && rawTemp !== "" && !isNaN(Number(rawTemp))) {
       let tf = Number(rawTemp);
       if (st.attributes.temperature_unit === "°C") tf = (tf * 9) / 5 + 32;
-      temp = ensureMetricTemp(String(Math.round(tf * 10) / 10));
+      temp = ensureFahrenheit(String(Math.round(tf * 10) / 10));
     }
     return { temp, condition: mapped.label, icon: mapped.icon };
   }
@@ -3711,8 +3703,7 @@ class MorningBriefCard extends HTMLElement {
         const name = (d.id && displayNames[d.id]) || it.summary || d.id || "";
         const parts = [];
         if (r.inT === false && r.tr) {
-          const tc = ((r.tf - 32) * 5) / 9;
-          parts.push(`${r.tf.toFixed(1)}°F (${tc.toFixed(1)}°C) (target ${r.tr[0]}–${r.tr[1]}°F)`);
+          parts.push(`${r.tf.toFixed(1)}°F (target ${r.tr[0]}–${r.tr[1]}°F)`);
         }
         if (r.inH === false && r.hrng) {
           parts.push(`${r.hv.toFixed(1)}% RH (target ${r.hrng[0]}–${r.hrng[1]}%)`);

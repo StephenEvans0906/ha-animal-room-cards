@@ -218,7 +218,7 @@ async function main() {
   // Weather chip derived from text fallback; weather NOT a tile; NO weather sentence
   assert.strictEqual(r.querySelector('[data-tile="weather"]'), null, "Weather must not be rendered as a tile");
   assert.strictEqual(r.querySelector(".weather-icon").getAttribute("icon"), "mdi:weather-sunny");
-  assert.strictEqual(txt(r.querySelector(".weather-temps")), "Clear · 72°F (22°C) / 49°F (9°C)");
+  assert.strictEqual(txt(r.querySelector(".weather-temps")), "Clear · 72°F / 49°F");
   assert.strictEqual(r.querySelector(".weather-sub"), null, "Weather sentence under chip must be removed");
 
   // Count badge: ask-1, ask-2, due-1, due-fail, stale-1, stale-2, stale-3, sugg-1, sugg-2 = 9 open (queued-1 excluded, done excluded)
@@ -507,7 +507,7 @@ async function main() {
 
   // Weather chip from stats (icon partly-cloudy, condition + high/low, NO weather-sub)
   assert.strictEqual(rr.querySelector(".weather-icon").getAttribute("icon"), "mdi:weather-partly-cloudy");
-  assert.strictEqual(txt(rr.querySelector(".weather-temps")), "Partly Cloudy · 66°F (19°C) / 44°F (7°C)");
+  assert.strictEqual(txt(rr.querySelector(".weather-temps")), "Partly Cloudy · 66°F / 44°F");
   assert.strictEqual(rr.querySelector(".weather-sub"), null, "Weather sentence under chip must be removed");
 
   // Needs a Tap HIDDEN because its only line is done; excluded Ask Me line rendered as normal tile right after Today
@@ -715,7 +715,7 @@ async function main() {
   await tick(30);
   const rl = cLeave.shadowRoot;
   assert.strictEqual(rl.querySelector(".weather-icon").getAttribute("icon"), "mdi:weather-lightning");
-  assert.strictEqual(txt(rl.querySelector(".weather-temps")), "Storms · High 60°F (16°C)");
+  assert.strictEqual(txt(rl.querySelector(".weather-temps")), "Storms · High 60°F");
   assert.strictEqual(rl.querySelector(".weather-sub"), null);
   const leaveTile = rl.querySelector('[data-tile="today"]');
   assert.ok(leaveTile, "Today tile must render when only leave section exists");
@@ -871,7 +871,7 @@ async function main() {
 
   // 5a. Computed °C in weather chip, no weather-sub
   assert.strictEqual(rm.querySelector(".weather-icon").getAttribute("icon"), "mdi:weather-sunny");
-  assert.strictEqual(txt(rm.querySelector(".weather-temps")), "Sunny · 66°F (19°C) / 41°F (5°C)");
+  assert.strictEqual(txt(rm.querySelector(".weather-temps")), "Sunny · 66°F / 41°F");
   assert.strictEqual(rm.querySelector(".weather-sub"), null);
 
   // 5b. Empty leave subtext dropped
@@ -939,7 +939,7 @@ async function main() {
   }]);
   await tick();
   assert.strictEqual(rm.querySelector(".weather-icon").getAttribute("icon"), "mdi:weather-fog");
-  assert.strictEqual(txt(rm.querySelector(".weather-temps")), "Fog · 55°F (13°C) / 42°F (6°C)");
+  assert.strictEqual(txt(rm.querySelector(".weather-temps")), "Fog · 55°F / 42°F");
   assert.strictEqual(rm.querySelector('[data-tile="needs-a-tap"]'), null, "Needs a Tap must hide when no lines have actions");
   assert.ok(rm.querySelector('[data-tile="ask"]'), "No-action Ask Me line still renders as Ask Me tile");
   assert.strictEqual(rm.querySelector("[data-jump-open]"), null);

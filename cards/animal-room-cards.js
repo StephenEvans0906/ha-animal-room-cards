@@ -306,9 +306,8 @@ class ReptileRoomCard extends RoomCardBase {
   _sensorHtml(a, big) {
     const s = this._sensor(a); if (!s || isNaN(s.tf)) return "";
     const c = (f) => (f === null ? "" : f ? "in" : "out");
-    const tc = ((s.tf - 32) * 5 / 9).toFixed(1);
     if (!big) return `<div class="sens"><span class="${c(s.inT)}">${s.tf.toFixed(1)}°F</span>${isNaN(s.hv) ? "" : ` · <span class="${c(s.inH)}">${Math.round(s.hv)}%</span>`}</div>`;
-    return `<div class="kv"><span>Now (${s.day ? "day" : "night"} target)</span><span><span class="${c(s.inT)}">${s.tf.toFixed(1)}°F (${tc}°C)</span>${s.tr ? ` <span class="muted">vs ${s.tr[0]}–${s.tr[1]}°F</span>` : ""}${isNaN(s.hv) ? "" : `<br><span class="${c(s.inH)}">${Math.round(s.hv)}% RH</span>${s.hrng ? ` <span class="muted">vs ${s.hrng[0]}–${s.hrng[1]}%</span>` : ""}`}</span></div>`;
+    return `<div class="kv"><span>Now (${s.day ? "day" : "night"} target)</span><span><span class="${c(s.inT)}">${s.tf.toFixed(1)}°F</span>${s.tr ? ` <span class="muted">vs ${s.tr[0]}–${s.tr[1]}°F</span>` : ""}${isNaN(s.hv) ? "" : `<br><span class="${c(s.inH)}">${Math.round(s.hv)}% RH</span>${s.hrng ? ` <span class="muted">vs ${s.hrng[0]}–${s.hrng[1]}%</span>` : ""}`}</span></div>`;
   }
   _spark(weights) {
     if (weights.length < 2) return "";
@@ -438,7 +437,7 @@ class ReptileRoomCard extends RoomCardBase {
     const lowN = fz.filter((f) => f.low).length;
     const offT = live.map((a) => ({ a, r: this._sensor(a) })).filter(({ r }) => r && (r.inT === false || r.inH === false));
     const summary = [due.length ? `${due.length} to feed` : "Nobody due to feed", offT.length ? `${offT.length} off target` : "", alertN ? `${alertN} alert${alertN > 1 ? "s" : ""}` : "", lowN ? `${lowN} freezer item${lowN > 1 ? "s" : ""} low` : ""].filter(Boolean).join(" · ");
-    const fC = (f) => `${f.toFixed(1)}°F (${((f - 32) * 5 / 9).toFixed(1)}°C)`;
+    const fC = (f) => `${f.toFixed(1)}°F`;
     const offHtml = offT.length ? `<div class="offt">${offT.map(({ a, r }) => {
       const bits = [];
       if (r.inT === false) bits.push(`${fC(r.tf)}, target ${r.tr[0]}–${r.tr[1]}°F`);

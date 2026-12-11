@@ -393,7 +393,7 @@ async function main() {
   assert.ok(wb3.compareDocumentPosition(inbox3) & w.Node.DOCUMENT_POSITION_FOLLOWING, "Weekly must come before Inbox footer");
   assert.ok(inbox3.compareDocumentPosition(applied3) & w.Node.DOCUMENT_POSITION_FOLLOWING, "Inbox footer must come before Applied footer");
   assert.ok(applied3.compareDocumentPosition(noteBox3) & w.Node.DOCUMENT_POSITION_FOLLOWING, "Applied footer must come before note box");
-  assert.strictEqual(txt(r3.querySelector(".weather-temps")), "High 70°F (21°C)");
+  assert.strictEqual(txt(r3.querySelector(".weather-temps")), "High 70°F");
   assert.strictEqual(r3.querySelector(".weather-sub"), null);
 
   // Top banner "<n> to answer" counts the 9 open lines inside collapsed Weekly!

@@ -24,21 +24,21 @@ The card subscribes to two Home Assistant `local_todo` lists (configurable via `
 |---|---|---|---|
 | `key` | string | Yes | Machine key for the section (case-insensitive, e.g. `"ask"`, `"due"`, `"stale"`, `"suggestion"`, `"weather"`, `"today"`, `"leave"`, `"money"`, `"purchases"`, `"mail"`, `"handling"`, `"animals"`, `"enclosures"`, `"overnight"`, `"kitty"`, `"truck"`, `"peak"`, `"ha"`, `"school"`, `"needs"`, `"heads"`, `"inbox"`, `"applied"`). |
 | `title` | string | Yes | Short Title Case heading displayed for the section or sub-section (e.g. `"Ask Me"`, `"Due"`, `"Stale"`, `"Suggestions"`). |
-| `stats` | `Stat[]` | No | Optional array of up to 3 `{ "label": string, "value": string }` callouts shown big at the top of a tile (e.g. `{"label": "High", "value": "66°F (19°C)"}`, `{"label": "No Handling", "value": "5"}`, `{"label": "Next OK", "value": "7:40 pm"}`). At most 3 are rendered. |
+| `stats` | `Stat[]` | No | Optional array of up to 3 `{ "label": string, "value": string }` callouts shown big at the top of a tile (e.g. `{"label": "High", "value": "66°F"}`, `{"label": "No Handling", "value": "5"}`, `{"label": "Next OK", "value": "7:40 pm"}`). At most 3 are rendered. |
 | `lines` | `Line[]` | Yes | Items inside the section. |
 
 #### Daily Dashboard Grouping and Tile Order
 
 The daily brief renders as a responsive tile dashboard (single column in canonical order below 600px card width; balanced two-column masonry between full-width tiles at 600px and wider):
 
-- **Top banner (full width):** Today's date (`"Tuesday, Dec 8"`), `shape`, single-line weather chip (`[icon] <Condition> · <High> / <Low>` derived from the `weather` section's `stats` or text, computing `°C` if text lacks metric; `weather` is not rendered as a tile), `Written` / `updated` timestamp, and status badges: `"<A> to answer"` (jumps to the first open-action line across daily + Weekly) when `A > 0`, `"1 needs you"` / `"<N> need you"` (scrolls to and highlights the Needs You tile) when not-done `needs` lines `N > 0`, or `"All answered"` only when `A = 0` and `N = 0`.
+- **Top banner (full width):** Today's date (`"Tuesday, Dec 8"`), `shape`, single-line weather chip (`[icon] <Condition> · <High> / <Low>` derived from the `weather` section's `stats` or text, shown in °F only, with any metric in parentheses dropped; `weather` is not rendered as a tile), `Written` / `updated` timestamp, and status badges: `"<A> to answer"` (jumps to the first open-action line across daily + Weekly) when `A > 0`, `"1 needs you"` / `"<N> need you"` (scrolls to and highlights the Needs You tile) when not-done `needs` lines `N > 0`, or `"All answered"` only when `A = 0` and `N = 0`.
 - **1. Needs a Tap (full width):** Combines `ask` / `ask me` / `ask_me`, `due`, `stale`, and `suggestion` / `suggestions` in that order as action cards (1 per row below 600px, 2 per row at 600px+) under sub-headers. Includes only lines that have `actions` and are not `done` (queued lines stay with `"✓ Queued"`). Hidden when no lines qualify; never collapses.
 - **2. Today:** Renders `leave` as a highlighted `"Leave by <time>"` chip at the top (stripping `"leave by <time>"` and joining punctuation from the subtext, or dropping the subtext if nothing meaningful remains) and `today` as a vertical timeline (untimed lines first, then timed rows).
 - **2b. Leftover Due / Ask Me / Stale / Suggestion tiles:** Any lines from `due`, `ask`, `stale`, or `suggestion` excluded from Needs a Tap (no actions, or `done`) render as normal tiles named by their section title right after Today, in the order `due`, `ask`, `stale`, `suggestion`.
 - **3. Money:** Shows `money` stats and lines, plus a collapsible `"Yesterday's Purchases"` list (collapsed by default) containing lines from the optional `"purchases"` section plus any `money` line with a `recat` action.
 - **4. Mail & Packages:** Renders `mail` with status chips (`Out for Delivery`, `In Transit`, `Awaiting Tracking`, `Delivered`) and optional `Live` / `Frozen` badges.
 - **5. Animals:** Combines `handling` (`"No Handling"`), `animals`, and `enclosures` into one tile. Uses explicit `stats` if present, otherwise derives `No Handling`, `Next OK`, and `Off Target`.
-- **6. Home:** Combines `overnight`, `kitty`, `truck`, `peak`, and `ha` as compact rows. Uses `truck.stats` if present, otherwise parses battery `%` and range (`"<n> mi (<km> km)"`). When truck stats are shown, their exact battery `%` and range substrings are stripped from the truck row text (keeping other details, or dropping the row if nothing remains).
+- **6. Home:** Combines `overnight`, `kitty`, `truck`, `peak`, and `ha` as compact rows. Uses `truck.stats` if present, otherwise parses battery `%` and range (`"<n> mi"`). When truck stats are shown, their exact battery `%` and range substrings are stripped from the truck row text (keeping other details, or dropping the row if nothing remains).
 - **7. Additional tiles (in order):** `school` (School), `needs` (Needs You), `heads` (Heads Up), and any other unknown sections in original JSON order.
 - **8. Muted footers:** Section keys `"inbox"` and `"applied"` render as compact muted footers above `"Something Else…"` (Inbox first, then Applied), not as tiles.
 
@@ -49,7 +49,7 @@ Stat rows render up to 3 equal-width columns side by side at all widths; values 
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `label` | string | Yes | Short Title Case caption shown below the value. |
-| `value` | string | Yes | Short string displayed prominently (e.g. `"66°F (19°C)"`, `"5"`, `"7:40 pm"`). |
+| `value` | string | Yes | Short string displayed prominently (e.g. `"66°F"`, `"5"`, `"7:40 pm"`). |
 
 ### `Line` Object
 
@@ -101,7 +101,7 @@ Every tap calls `script.brief_reply` with `{ kind, ref, value, label }`. For lin
 
 ## Writing Rules
 
-- **Dual units for measurements:** Write measurements in metric with imperial in parentheses, or imperial with metric in parentheses — e.g. `High 72°F (22°C)`, `244 g (8.6 oz)`, `245 mi (394 km)`.
+- **US units only:** Write °F, miles, gallons and inches, with no metric in parentheses — e.g. `High 72°F`, `245 mi`, `40 gal`. Gram weights stay as they are (e.g. `244 g (8.6 oz)`). The card drops metric parentheticals such as `(22°C)` or `(394 km)` if they appear.
 - **Title Case labels:** Section `title`, `stat.label`, and action `label` values use Title Case (`"Ask Me"`, `"Mark Paid"`). Line `text` and `shape` use normal sentence case.
 - **Plain text only:** Do not put HTML in `text`, `shape`, `stats`, or `done`; the card escapes all text.
 
@@ -119,8 +119,8 @@ Every tap calls `script.brief_reply` with `{ kind, ref, value, label }`. For lin
       "key": "weather",
       "title": "Weather",
       "stats": [
-        { "label": "High", "value": "72°F (22°C)" },
-        { "label": "Low", "value": "49°F (9°C)" }
+        { "label": "High", "value": "72°F" },
+        { "label": "Low", "value": "49°F" }
       ],
       "lines": [
         { "text": "Clear skies with a light afternoon breeze" }
@@ -263,7 +263,7 @@ The optional `"Weekly"` item uses the exact same JSON shape as `"Brief"` (`v`, `
       "key": "week",
       "title": "Week Ahead",
       "lines": [
-        { "text": "Cooler midweek, highs around 64°F (18°C)" }
+        { "text": "Cooler midweek, highs around 64°F" }
       ]
     },
     {

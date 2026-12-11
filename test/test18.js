@@ -177,13 +177,13 @@ async function run() {
 
     // Weather chip has live current temp + condition + brief high/low
     const weatherTxt = txt(r.querySelector(".weather-chip"));
-    assert.ok(weatherTxt.includes("72°F (22°C)") && weatherTxt.includes("Sunny") && weatherTxt.includes("78°F (26°C)"), "weather chip merges live temp/condition with brief high/low: " + weatherTxt);
+    assert.ok(weatherTxt.includes("72°F") && weatherTxt.includes("Sunny") && weatherTxt.includes("78°F"), "weather chip merges live temp/condition with brief high/low: " + weatherTxt);
 
     // Animals tile: live On Target 1/2, off-target Loki line, stat aliases, label strip, From the brief label
     const animalsTile = r.querySelector('[data-tile="animals"]');
     const animalsTxt = txt(animalsTile);
     assert.ok(animalsTxt.includes("1/2") && animalsTxt.includes("On Target"), "Animals shows live On Target 1/2: " + animalsTxt);
-    assert.ok(animalsTxt.includes("Loki: 84.6°F (29.2°C) (target 75–82°F) · 41.5% RH (target 55–65%)"), "Animals lists off-target Loki: " + animalsTxt);
+    assert.ok(animalsTxt.includes("Loki: 84.6°F (target 75–82°F) · 41.5% RH (target 55–65%)"), "Animals lists off-target Loki: " + animalsTxt);
     assert.ok(animalsTxt.includes("No Handling") && animalsTxt.includes("Next OK") && animalsTxt.includes("Now"), "Stat aliases applied: " + animalsTxt);
     assert.ok(animalsTxt.includes("From the 6:40 am brief"), "Animals shows brief context label: " + animalsTxt);
     assert.ok(!animalsTxt.includes("No handling: Loki") && animalsTxt.includes("Loki until Thu"), "Doubled No handling label stripped");

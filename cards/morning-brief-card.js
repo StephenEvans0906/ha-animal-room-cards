@@ -125,13 +125,17 @@ const isChatLeftover = (text) => {
 const stripReplyDoIt = (text) =>
   String(text || "").replace(/(?:\s*(?:[–—,;·-]|\s-\s)\s*|\s+)reply\s+['"“]?do\s+it['"”]?\s+to\s+approve\.?\s*$/i, "").trim();
 
+// US units only: drop metric parentheticals such as "(22°C)", "(394 km)", "(38 L)", "(25 cm)".
+const stripMetric = (text) =>
+  String(text || "").replace(/\s*\(\s*[≈~]?-?\d+(?:[.,]\d+)?\s*(?:°\s*C|km|kilometers?|kilometres?|L|liters?|litres?|ml|mL|cm|mm)\s*\)/g, "");
+
 const cleanLines = (s) => {
   if (!s || !Array.isArray(s.lines)) return [];
   const out = [];
   for (const l of s.lines) {
     if (!l || typeof l !== "object" || typeof l.text !== "string" || !l.text.length) continue;
     if (isChatLeftover(l.text)) continue;
-    const text = stripReplyDoIt(l.text);
+    const text = stripMetric(stripReplyDoIt(l.text));
     if (!text) continue;
     out.push(text === l.text ? l : { ...l, text });
   }
@@ -186,17 +190,11 @@ const weatherConditionFor = (text) => {
   return "";
 };
 
-const ensureMetricTemp = (raw) => {
-  const s = String(raw || "").trim();
+const ensureFahrenheit = (raw) => {
+  const s = stripMetric(String(raw || "")).trim();
   if (!s) return "";
-  if (/\([^)]*\)/.test(s)) return s;
   const m = /^(-?\d+(?:\.\d+)?)\s*(?:°\s*F|°|F)?$/i.exec(s);
-  if (m) {
-    const f = Number(m[1]);
-    const c = Math.round(((f - 32) * 5) / 9);
-    return `${m[1]}°F (${c}°C)`;
-  }
-  return s;
+  return m ? `${m[1]}°F` : s;
 };
 
 const HA_WEATHER_MAP = {
@@ -263,8 +261,8 @@ const extractWeatherInfo = (sec) => {
     }
   }
 
-  high = ensureMetricTemp(high);
-  low = ensureMetricTemp(low);
+  high = ensureFahrenheit(high);
+  low = ensureFahrenheit(low);
 
   return { icon, condition, high, low };
 };
@@ -772,7 +770,7 @@ class MorningBriefCard extends HTMLElement {
     if (rawTemp != null && rawTemp !== "" && !isNaN(Number(rawTemp))) {
       let tf = Number(rawTemp);
       if (st.attributes.temperature_unit === "°C") tf = (tf * 9) / 5 + 32;
-      temp = ensureMetricTemp(String(Math.round(tf * 10) / 10));
+      temp = ensureFahrenheit(String(Math.round(tf * 10) / 10));
     }
     return { temp, condition: mapped.label, icon: mapped.icon };
   }
@@ -813,8 +811,7 @@ class MorningBriefCard extends HTMLElement {
         const name = (d.id && displayNames[d.id]) || it.summary || d.id || "";
         const parts = [];
         if (r.inT === false && r.tr) {
-          const tc = ((r.tf - 32) * 5) / 9;
-          parts.push(`${r.tf.toFixed(1)}°F (${tc.toFixed(1)}°C) (target ${r.tr[0]}–${r.tr[1]}°F)`);
+          parts.push(`${r.tf.toFixed(1)}°F (target ${r.tr[0]}–${r.tr[1]}°F)`);
         }
         if (r.inH === false && r.hrng) {
           parts.push(`${r.hv.toFixed(1)}% RH (target ${r.hrng[0]}–${r.hrng[1]}%)`);

@@ -177,7 +177,7 @@ class EnclosureChartCard extends HTMLElement {
     const s = readSensor(this._hass, src);
     const cls = (f) => (f === null ? "" : f ? "in" : "out");
     const tVal = s && !isNaN(s.tf)
-      ? `${s.tf.toFixed(1)}°F <span class="now-c">(${((s.tf - 32) * 5 / 9).toFixed(1)}°C)</span>`
+      ? `${s.tf.toFixed(1)}°F`
       : `<span class="muted">—</span>`;
     const hVal = s && !isNaN(s.hv)
       ? `${Math.round(s.hv)}%`
@@ -260,11 +260,6 @@ ha-card {
   font-size: 1.45em;
   font-weight: 700;
   line-height: 1.2;
-}
-.now-c {
-  font-size: 0.72em;
-  font-weight: 500;
-  opacity: 0.85;
 }
 .now-rh {
   font-size: 1.3em;
