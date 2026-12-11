@@ -2919,7 +2919,7 @@ window.customCards.push({ type: "isopod-room-card", name: "Isopod Room", descrip
 })();
 
 // Morning Brief card for Home Assistant: dashboard of tiles backed by
-// todo.morning_brief ("Brief" + "Weekly") and todo.brief_replies,
+// todo.morning_brief ("Brief", "Weekly", "Monthly") and todo.brief_replies,
 // sending replies via script.brief_reply. Matches HA's default theme.
 (() => {
 const DEFAULT_BRIEF = "todo.morning_brief";
@@ -2946,6 +2946,7 @@ const LIVE_BADGE_HTML = `<span class="pkg-badge live-badge">Live</span>`;
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const FULL_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 const EIGHT_DAYS_MS = 8 * 24 * 60 * 60 * 1000;
 const MINOR_WORDS = new Set(["a", "an", "and", "as", "at", "by", "for", "from", "in", "of", "on", "or", "the", "to", "with"]);
 const MAX_COLLAPSED_LINES = 5;
@@ -2995,6 +2996,7 @@ const sameLocalDay = (a, b) =>
   a.getMonth() === b.getMonth() &&
   a.getDate() === b.getDate();
 const phoenixDayKey = (ms) => new Date(ms - PHOENIX_OFFSET_MS).toISOString().slice(0, 10);
+const phoenixDayOfWeek = (d) => new Date(d.getTime() - PHOENIX_OFFSET_MS).getUTCDay();
 const parseLocalDayDate = (raw) => {
   if (!raw || typeof raw !== "string") return null;
   const s = raw.trim();
@@ -4039,6 +4041,16 @@ class MorningBriefCard extends HTMLElement {
     return refs;
   }
 
+  _allReplyRefs() {
+    const refs = new Set();
+    for (const it of this._replyItems || []) {
+      if (!it) continue;
+      const j = parse(it.description);
+      if (typeof j.ref === "string" && j.ref) refs.add(j.ref);
+    }
+    return refs;
+  }
+
   async _sendReply(kind, ref, value, label) {
     try {
       const res = await this._hass.connection.sendMessagePromise({
@@ -4336,7 +4348,7 @@ class MorningBriefCard extends HTMLElement {
     const showWeekly = !!(weekly && weeklyWrittenDate && (now.getTime() - weeklyWrittenDate.getTime()) <= EIGHT_DAYS_MS);
     if (!showWeekly) return { show: false, prominent: false, expanded: false, html: "" };
 
-    const weeklyProminent = now.getDay() === 0 || sameLocalDay(weeklyWrittenDate, now);
+    const weeklyProminent = phoenixDayOfWeek(now) === 0;
     const weeklyExpanded = weeklyProminent ? true : this._weeklyExpanded === true;
     const weeklyCats = weekly.categories.length ? weekly.categories : (brief ? brief.categories : []);
 
@@ -4411,6 +4423,80 @@ class MorningBriefCard extends HTMLElement {
       </button>
     </section>`;
     return { show: true, prominent: false, expanded: false, html };
+  }
+
+  _isMonthlyVisible(monthly, now, allReplyRefs) {
+    const writtenDate = monthly ? parseDate(monthly.written) : null;
+    if (!monthly || !writtenDate) return false;
+    if (now.getTime() > writtenDate.getTime() + SEVEN_DAYS_MS) return false;
+    const actionLines = [];
+    for (const s of monthly.sections || []) {
+      for (const l of cleanLines(s)) {
+        if (cleanActions(l).length > 0) actionLines.push(l);
+      }
+    }
+    if (actionLines.length === 0) return true;
+    const allAnswered = actionLines.every((l) => isLineDone(l) || (typeof l.id === "string" && l.id.length > 0 && allReplyRefs.has(l.id)));
+    return !allAnswered;
+  }
+
+  _renderMonthly(monthly, brief, now, openRefs, allReplyRefs, entries, openTargets) {
+    if (!this._isMonthlyVisible(monthly, now, allReplyRefs)) {
+      return { show: false, html: "" };
+    }
+    const monthlyWrittenDate = parseDate(monthly.written);
+    const monthlyUpdatedDate = parseDate(monthly.updated);
+    const monthlyCats = monthly.categories.length ? monthly.categories : (brief ? brief.categories : []);
+
+    const secData = monthly.sections
+      .map((s, origIdx) => ({ s, origIdx, lines: cleanLines(s), stats: cleanStats(s) }))
+      .filter((x) => x.lines.length > 0 || x.stats.length > 0);
+
+    const allLines = [];
+    const sectionsHtml = secData.map(({ s, origIdx, lines, stats }) => {
+      const subTitle = toTitleCase(s.title || s.key || "");
+      const linesHtml = lines.map((line, li) => {
+        allLines.push(line);
+        const info = this._prepareLine(line, {
+          prefix: "m:",
+          secIdx: origIdx,
+          lineIdx: li,
+          categories: monthlyCats,
+          openRefs,
+          entries,
+        });
+        if (info.isOpen) {
+          openTargets.push({ key: info.key, id: info.id, weekly: false, monthly: true, purchases: false, tileId: null });
+        }
+        return this._renderStandardLine(info);
+      }).join("");
+
+      return `<div class="sub-sec" data-sec-key="${esc(s.key || "")}">
+        <div class="sub-title">${esc(subTitle)}</div>
+        ${this._renderStatsHtml(stats)}
+        <div class="lines">${linesHtml}</div>
+      </div>`;
+    }).join("");
+
+    const edgeCls = edgeClassForLines(allLines);
+    const writtenLabel = `Written ${fmtDayMonthDate(monthlyWrittenDate)}`;
+    const metaParts = [writtenLabel];
+    if (monthlyUpdatedDate) metaParts.push(`updated ${fmtTime(monthlyUpdatedDate)}`);
+
+    const html = `<section class="tile tile-full weekly-block monthly-block expanded ${edgeCls}" data-tile="monthly">
+      <div class="weekly-head">
+        <div class="weekly-head-main">
+          <div class="weekly-head-row">
+            <ha-icon class="tile-icon" icon="mdi:calendar-month"></ha-icon>
+            <span class="weekly-title">This Month</span>
+            <span class="meta">${esc(metaParts.join(" · "))}</span>
+          </div>
+          ${monthly.shape ? `<div class="shape">${esc(monthly.shape)}</div>` : ""}
+        </div>
+      </div>
+      <div class="tile-body">${sectionsHtml}</div>
+    </section>`;
+    return { show: true, html };
   }
 
   _renderDailyTiles(brief, openRefs, entries, openTargets, { now = new Date(), writtenDate = null, liveTruck = null, liveReptiles = null, isEvening = false } = {}) {
@@ -5131,21 +5217,26 @@ class MorningBriefCard extends HTMLElement {
     const items = this._briefItems || [];
     const briefItem = items.find((it) => it && it.summary === "Brief");
     const weeklyItem = items.find((it) => it && it.summary === "Weekly");
+    const monthlyItem = items.find((it) => it && it.summary === "Monthly");
     const brief = parseBrief(briefItem);
     const weekly = parseBrief(weeklyItem);
+    const monthly = parseBrief(monthlyItem);
 
+    const openRefs = this._openReplyRefs();
+    const allReplyRefs = this._allReplyRefs();
     const weeklyWrittenDate = weekly ? parseDate(weekly.written) : null;
     const showWeekly = !!(weekly && weeklyWrittenDate && (now.getTime() - weeklyWrittenDate.getTime()) <= EIGHT_DAYS_MS);
+    const showMonthly = this._isMonthlyVisible(monthly, now, allReplyRefs);
 
-    if (!brief && !showWeekly) {
+    if (!brief && !showWeekly && !showMonthly) {
       this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card><div class="brief-root"><div class="empty">No brief yet.</div></div></ha-card>`;
       return;
     }
 
-    const openRefs = this._openReplyRefs();
     const entries = new Map();
     const dailyOpenTargets = [];
     const weeklyOpenTargets = [];
+    const monthlyOpenTargets = [];
 
     let staleHtml = "";
     let stale = false;
@@ -5176,9 +5267,13 @@ class MorningBriefCard extends HTMLElement {
     }
 
     const weeklyRes = this._renderWeekly(weekly, brief, now, openRefs, entries, weeklyOpenTargets);
-    const allOpenTargets = weeklyRes.show && weeklyRes.prominent
-      ? [...weeklyOpenTargets, ...dailyOpenTargets]
-      : [...dailyOpenTargets, ...weeklyOpenTargets];
+    const monthlyRes = this._renderMonthly(monthly, brief, now, openRefs, allReplyRefs, entries, monthlyOpenTargets);
+    const allOpenTargets = [
+      ...(weeklyRes.show && weeklyRes.prominent ? weeklyOpenTargets : []),
+      ...(monthlyRes.show ? monthlyOpenTargets : []),
+      ...dailyOpenTargets,
+      ...(weeklyRes.show && !weeklyRes.prominent ? weeklyOpenTargets : []),
+    ];
 
     let bannerHtml = "";
     if (brief) {
@@ -5252,9 +5347,14 @@ class MorningBriefCard extends HTMLElement {
 
     const parts = [staleHtml, bannerHtml, dailyRendered.tomorrowHtml];
     if (weeklyRes.show && weeklyRes.prominent) {
-      parts.push(weeklyRes.html, dailyGridHtml);
-    } else {
-      parts.push(dailyGridHtml, weeklyRes.show ? weeklyRes.html : "");
+      parts.push(weeklyRes.html);
+    }
+    if (monthlyRes.show) {
+      parts.push(monthlyRes.html);
+    }
+    parts.push(dailyGridHtml);
+    if (weeklyRes.show && !weeklyRes.prominent) {
+      parts.push(weeklyRes.html);
     }
     parts.push(dailyRendered.inboxHtml, dailyRendered.appliedHtml, noteHtml);
 

@@ -4,7 +4,7 @@ This document describes the JSON payloads read and written by `custom:morning-br
 
 The card subscribes to two Home Assistant `local_todo` lists (configurable via `brief_entity` and `replies_entity`):
 
-- **`todo.morning_brief`**: contains an item whose `summary` is `"Brief"` (daily brief) and an optional second item whose `summary` is `"Weekly"` (weekly summary). Both items store the brief JSON format below in their `description`.
+- **`todo.morning_brief`**: contains an item whose `summary` is `"Brief"` (daily brief), an optional second item whose `summary` is `"Weekly"` (weekly summary), and an optional third item whose `summary` is `"Monthly"` (monthly review). All three items store the brief JSON format below in their `description`.
 - **`todo.brief_replies`**: open items (`status: "needs_action"`) queued by `script.brief_reply` waiting to be processed. Each item's `description` is JSON `{ "kind", "ref", "value", "ts" }`.
 
 ## Brief JSON (`todo.morning_brief` → item `"Brief"`)
@@ -31,7 +31,7 @@ The card subscribes to two Home Assistant `local_todo` lists (configurable via `
 
 The daily brief renders as a responsive tile dashboard (single column in canonical order below 600px card width; balanced two-column masonry between full-width tiles at 600px and wider):
 
-- **Top banner (full width):** Today's date (`"Tuesday, Dec 8"`), `shape`, single-line weather chip (`[icon] <Condition> · <High> / <Low>` derived from the `weather` section's `stats` or text, shown in °F only, with any metric in parentheses dropped; `weather` is not rendered as a tile), `Written` / `updated` timestamp, and status badges: `"<A> to answer"` (jumps to the first open-action line across daily + Weekly) when `A > 0`, `"1 needs you"` / `"<N> need you"` (scrolls to and highlights the Needs You tile) when not-done `needs` lines `N > 0`, or `"All answered"` only when `A = 0` and `N = 0`.
+- **Top banner (full width):** Today's date (`"Tuesday, Dec 8"`), `shape`, single-line weather chip (`[icon] <Condition> · <High> / <Low>` derived from the `weather` section's `stats` or text, shown in °F only, with any metric in parentheses dropped; `weather` is not rendered as a tile), `Written` / `updated` timestamp, and status badges: `"<A> to answer"` (jumps to the first open-action line across daily + Weekly + Monthly) when `A > 0`, `"1 needs you"` / `"<N> need you"` (scrolls to and highlights the Needs You tile) when not-done `needs` lines `N > 0`, or `"All answered"` only when `A = 0` and `N = 0`.
 - **1. Needs a Tap (full width):** Combines `ask` / `ask me` / `ask_me`, `due`, `stale`, and `suggestion` / `suggestions` in that order as action cards (1 per row below 600px, 2 per row at 600px+) under sub-headers. Includes only lines that have `actions` and are not `done` (queued lines stay with `"✓ Queued"`). Hidden when no lines qualify; never collapses.
 - **2. Today:** Renders `leave` as a highlighted `"Leave by <time>"` chip at the top (stripping `"leave by <time>"` and joining punctuation from the subtext, or dropping the subtext if nothing meaningful remains) and `today` as a vertical timeline (untimed lines first, then timed rows). Live `input_text.next_leave` (gated by `input_datetime.next_leave`, valid until 10 minutes past leave time) overrides the brief's `leave` section from about 3 hours before an event and shows a `Live` badge.
 - **2b. Leftover Due / Ask Me / Stale / Suggestion tiles:** Any lines from `due`, `ask`, `stale`, or `suggestion` excluded from Needs a Tap (no actions, or `done`) render as normal tiles named by their section title right after Today, in the order `due`, `ask`, `stale`, `suggestion`.
@@ -78,12 +78,12 @@ Each item written by `script.brief_reply` has `status: "needs_action"` until pro
 
 | Field | Type | Description |
 |---|---|---|
-| `kind` | string | One of the 9 reply kinds below. |
+| `kind` | string | One of the 11 reply kinds below. |
 | `ref` | string | Matching `line.id` from the brief, or `""` for `note`. |
 | `value` | string | Action `value`, chosen category (`recat`), or typed note (`note`). |
 | `ts` | ISO 8601 string | Timestamp when the reply was queued. |
 
-## The 9 Reply Kinds
+## The 11 Reply Kinds
 
 Every tap calls `script.brief_reply` with `{ kind, ref, value, label }`. For line actions, `label` starts with `line.text` up to the first `" — "`, `" – "`, `" · "`, or `" ("` (trimmed, capped at 50 characters with `"…"`).
 
@@ -97,6 +97,8 @@ Every tap calls `script.brief_reply` with `{ kind, ref, value, label }`. For lin
 | `stale_delete` | Stale | Sends immediately | `line.id` | `action.value` or `""` | `<short text> · <action.label>` |
 | `sugg_yes` | Suggestions | Sends immediately | `line.id` | `action.value` or `""` | `<short text> · <action.label>` |
 | `sugg_no` | Suggestions | Sends immediately | `line.id` | `action.value` or `""` | `<short text> · <action.label>` |
+| `msugg_yes` | Monthly Suggestions | Sends immediately | `line.id` | `action.value` or `""` | `<short text> · <action.label>` |
+| `msugg_no` | Monthly Suggestions | Sends immediately | `line.id` | `action.value` or `""` | `<short text> · <action.label>` |
 | `note` | Bottom "Something Else…" box | Sends typed text on Send or Enter | `""` | Trimmed typed text | Trimmed typed text (capped at 120 chars with `"…"`) |
 
 ## Writing Rules
@@ -229,8 +231,8 @@ The optional `"Weekly"` item uses the exact same JSON shape as `"Brief"` (`v`, `
 ### Visibility, Placement, and Collapse Rules
 
 - **Visibility:** The `"This Week"` tile is hidden if the `"Weekly"` item is missing, `written` is `null` or unparseable, or `written` is more than 8 days before now.
-- **Sunday or written today (local time):** Placed **above** the daily tile grid (after the top banner) and **expanded**.
-- **Other days (local time):** Placed **below** the daily tile grid (before the `"Inbox"` / `"Applied from the Page"` footers and `"Something Else…"`), **collapsed** to a single tappable button row:
+- **Sunday (`America/Phoenix`):** Placed **above** the daily tile grid (after the top banner) and **expanded**.
+- **Monday–Saturday (`America/Phoenix`):** Placed **below** the daily tile grid (before the `"Inbox"` / `"Applied from the Page"` footers and `"Something Else…"`), **collapsed** to a single tappable button row (even if written/re-published today):
   `"This Week" · "Written Mon Dec 1" · "<n> open"` (or `"Nothing open"` when `n` is `0`), where `n` is the number of Weekly lines that still show action buttons (not `done` and not queued).
   Tapping the row expands the tile and shows a `"Collapse"` button in its header. The user's expanded/collapsed toggle is kept in memory across subscription updates while the card stays mounted.
 - **Missing daily brief:** If `"Brief"` is missing or invalid while `"Weekly"` is valid, the `"This Week"` tile still renders alongside `"No brief yet."` for the daily part.
@@ -321,13 +323,31 @@ The optional `"Weekly"` item uses the exact same JSON shape as `"Brief"` (`v`, `
 }
 ```
 
+## Monthly Item (`todo.morning_brief` → item `"Monthly"`)
+
+The optional `"Monthly"` item uses the same JSON shape (`v`, `written`, `updated`, `shape`, `categories`, `sections`), and renders as a full-width **"This Month"** tile (`mdi:calendar-month`) using the same section, line, flag, stat, chip, and `script.brief_reply` behavior as `"This Week"`.
+
+### Expected Monthly Section Keys
+
+`debt`, `fixed`, `budget`, `wrong`, `suggestions`, `briefs`, `applied`
+
+- **Section order:** Monthly sections are rendered in the exact order given in the JSON; unknown keys render too. Empty sections (no lines and no stats) are hidden.
+- **Header:** Shows `"This Month"`, `"Written <Day Mon D>"` (plus `· updated h:mm am/pm` when `updated` is set), and `shape`.
+- **Actions & `done`:** Lines with `actions` (typically `msugg_yes` / `msugg_no`) render buttons using the action's own `label` and send `script.brief_reply` with `{ kind, ref: line.id, value: action.value || "", label }`. Lines with a `done` string render that text in the muted chip instead of buttons.
+
+### Visibility and Placement Rules
+
+- **Visibility:** Hidden if the `"Monthly"` item is missing or `written` is `null` or unparseable. Otherwise shown from `written` until **either** every line that has `actions` is answered (`done` is truthy or `todo.brief_replies` has an open or completed item whose JSON `ref` equals `line.id`) **or** `now > written + 7 days`, whichever comes first. If `"Monthly"` has no lines with `actions` at all, it is shown for 7 days.
+- **Placement:** Always rendered **expanded**, full-width, directly **above** the daily tile grid (after a prominent `"This Week"` tile on Sundays).
+- **Badge & Missing daily brief:** Open-action Monthly lines are included in `"<A> to answer"` and jump targets. If `"Brief"` is missing while `"Monthly"` is visible, `"This Month"` still renders alongside `"No brief yet."`.
+
 ## Card Configuration (`morning-brief-card`)
 
 All config keys are optional:
 
 | Key | Default | Description |
 |---|---|---|
-| `brief_entity` | `todo.morning_brief` | Todo list holding `"Brief"` and `"Weekly"` items. |
+| `brief_entity` | `todo.morning_brief` | Todo list holding `"Brief"`, `"Weekly"`, and `"Monthly"` items. |
 | `replies_entity` | `todo.brief_replies` | Todo list holding queued replies from `script.brief_reply`. |
 | `reptiles_list` | `todo.reptiles` | Reptile inventory list for live sensor checks. |
 | `weather` | — | `weather.*` entity for current temperature and condition. |

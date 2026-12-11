@@ -340,7 +340,7 @@ async function main() {
   await tick();
   expectWeeklyCall({ kind: "sugg_no", ref: "w-sugg-2", value: "", label: "Magazine renewal $30 · Skip" }, "w-sugg-2");
 
-  // 2. Non-Sunday (Tuesday Dec 8) when Weekly.written is TODAY -> EXPANDED and ABOVE daily grid
+  // 2. Non-Sunday (Tuesday Dec 8) when Weekly.written is TODAY -> COLLAPSED and BELOW daily grid
   mockNowMs = new RealDate(2026, 11, 8, 10, 0, 0).getTime(); // Tue Dec 8 2026
   const tueDaily = makeDaily(localIso(2026, 12, 8, 5, 30));
   const tueWeekly = makeWeekly(localIso(2026, 12, 8, 6, 15));
@@ -356,10 +356,10 @@ async function main() {
 
   const r2 = c2.shadowRoot;
   const wb2 = r2.querySelector(".weekly-block");
-  assert.ok(wb2 && wb2.classList.contains("expanded"));
-  assert.strictEqual(wb2.dataset.weeklyPos, "above");
-  assert.ok(wb2.compareDocumentPosition(r2.querySelector(".grid")) & w.Node.DOCUMENT_POSITION_FOLLOWING);
-  assert.strictEqual(txt(wb2.querySelector(".weekly-head .meta")), "Written Tue Dec 8");
+  assert.ok(wb2 && wb2.classList.contains("collapsed"));
+  assert.strictEqual(wb2.dataset.weeklyPos, "below");
+  assert.ok(r2.querySelector(".grid").compareDocumentPosition(wb2) & w.Node.DOCUMENT_POSITION_FOLLOWING);
+  assert.ok(txt(wb2.querySelector("[data-weekly-toggle]")).startsWith("This Week · Written Tue Dec 8 · "));
 
   // 3. Another day (Wednesday Dec 9, Weekly written Mon Dec 7) -> COLLAPSED and BELOW daily grid, BEFORE Applied footer
   mockNowMs = new RealDate(2026, 11, 9, 10, 0, 0).getTime(); // Wed Dec 9 2026
