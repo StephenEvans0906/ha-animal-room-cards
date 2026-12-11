@@ -16,6 +16,7 @@ const data = {
     { uid: "u3", summary: "Liam's first ball (died)", description: J({ id: "bp_liam", archived: true }) },
     { uid: "u4", summary: "Liam's New Ball", description: J({ id: "bp_liam2", feedDays: 14 }) },
     { uid: "u5", summary: "Betty Ross", description: J({ id: "carpet", feedDays: 7 }) },
+    { uid: "u6", summary: "Kyle", description: J({ id: "cham", noFeedTracking: true }) },
   ],
   "todo.reptile_log": [], "todo.reptile_freezer": [], "todo.reptile_briefing": [],
 };
@@ -30,7 +31,8 @@ setTimeout(async () => {
   const r = R.shadowRoot;
   // 1. Loaded with ?animal=loki: Jennie's Ball Python pop-up opens, param removed, others kept.
   assert.ok(r.querySelector(".modal"), "deep link on load should open a pop-up");
-  assert.ok(txt(r.querySelector(".modal")).includes("Jennie's Ball Python"), "loki -> Jennie's Ball Python");
+  assert.ok(txt(r.querySelector(".modal .mhead")).includes("Loki"), "loki -> Jennie's Ball Python, shown as Loki");
+  assert.ok(r.querySelector(".modal [data-shed]").textContent.includes("🐍"), "snakes keep the snake shed button");
   assert.strictEqual(w.location.search, "?x=1", "animal param removed, other params kept");
   assert.strictEqual(w.location.hash, "#top");
   r.getElementById("close").click();
@@ -40,6 +42,7 @@ setTimeout(async () => {
   // 3. location-changed with ?animal=frogs opens it; title uses the display name.
   nav("/dashboard-reptiles/0?animal=frogs"); await tick();
   assert.ok(txt(r.querySelector(".modal .mhead")).includes("Dart Frogs"), "frogs pop-up opens via location-changed");
+  assert.ok(!r.querySelector(".modal [data-shed]"), "no shed button for the frogs");
   assert.strictEqual(w.location.search, "");
   // Scripts still get the real name.
   r.getElementById("editbtn").click();
@@ -54,6 +57,11 @@ setTimeout(async () => {
   nav("/dashboard-reptiles/0?animal=betty"); await tick();
   assert.ok(txt(r.querySelector(".modal .mhead")).includes("Betty Ross"));
   r.getElementById("close").click();
+  nav("/dashboard-reptiles/0?animal=kyle"); await tick();
+  assert.ok(r.querySelector(".modal [data-shed]").textContent.includes("🦎 Shed"), "Kyle gets the lizard shed button");
+  r.getElementById("close").click();
+  assert.ok(r.querySelector('[data-nav="/reptile-room/room"]'), "Sensors button goes to /reptile-room/room");
+  assert.ok(txt(r.querySelector("[data-open='u2']")).includes("Loki"), "Loki tile name");
   // 5. Unknown key is ignored: no pop-up.
   nav("/dashboard-reptiles/0?animal=nobody"); await tick();
   assert.ok(!r.querySelector(".modal"), "unknown key opens nothing");

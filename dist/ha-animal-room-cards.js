@@ -681,7 +681,7 @@ const rLogDate = (s) => {
   return d.toLocaleDateString("en-US", opts);
 };
 // Display names by animal id. The id (and the todo item's summary, used by the scripts) stays unchanged.
-const R_DISPLAY = { frogs: "Dart Frogs" };
+const R_DISPLAY = { frogs: "Dart Frogs", bp_jennie: "Loki" };
 // Deep-link keys (?animal=<key>) from the Home dashboard that differ from the animal's id or name.
 const R_LINK_ALIASES = { snakey: "gtp", betty: "carpet", loki: "bp_jennie", kyle: "cham", zachary_s_ball: "bp", liam_s_ball: "bp_liam2", cal_king: "calking" };
 const rSlug = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
@@ -725,7 +725,7 @@ class ReptileRoomCard extends RoomCardBase {
       let preyChk = null;
       if (preyG && weights.length && Array.isArray(a.preyPct)) {
         const w = weights[weights.length - 1].g, pct = (preyG / w) * 100;
-        preyChk = { preyG, w, pct, lo: a.preyPct[0], hi: a.preyPct[1], stepUp: pct < a.preyPct[0], big: pct > a.preyPct[1] + 3 };
+        preyChk = { preyG, w, pct, lo: a.preyPct[0], hi: a.preyPct[1], stepUp: pct < a.preyPct[0], big: pct > a.preyPct[1] };
         if (preyChk.stepUp) alerts.push(`Prey is ${pct.toFixed(1)}% of body weight: time to step up`);
       }
       // food cost: freezer unit cost × feeds per month
@@ -1154,7 +1154,7 @@ class ReptileRoomCard extends RoomCardBase {
       } else {
         const quickHtml = `<div class="quick">
           ${a.noFeedTracking ? "" : `<button class="qb" data-q="feed" ${busy ? "disabled" : ""}>🍽️ Fed</button><button class="qb" data-q="refuse" ${busy ? "disabled" : ""}>🙅 Refused</button><button class="qb" data-q="blue" ${busy ? "disabled" : ""}>🔵 In Blue</button>`}
-          <button class="qb" data-shed="1" ${busy ? "disabled" : ""}>🐍 Shed</button>
+          ${a.id === "frogs" ? "" : `<button class="qb" data-shed="1" ${busy ? "disabled" : ""}>${a.id === "cham" ? "🦎" : "🐍"} Shed</button>`}
         </div>
         ${s.shedPick === a.uid ? `<div class="quick"><button class="qb" data-sq="clean">Clean</button><button class="qb" data-sq="sections">In sections</button><button class="qb" data-sq="retained">Retained</button></div>` : ""}
         <div class="row2"><input id="wq" inputmode="decimal" placeholder="Weight in grams"><button class="primary" id="wbtn" ${busy ? "disabled" : ""}>⚖️ Weigh</button></div>
@@ -1211,7 +1211,7 @@ class ReptileRoomCard extends RoomCardBase {
         titleHtml: `🦎 ${esc(this._lbl("title", "Reptile Room"))}`,
         summary,
         subDef: "Everything feeds on Fridays. Tap an animal to log or see its record.",
-        extraBtn: `<button class="primary alt" data-nav="/home-hub/reptile-room">${esc(this._lbl("sensors", "📈 Sensors"))}</button>`,
+        extraBtn: `<button class="primary alt" data-nav="/reptile-room/room">${esc(this._lbl("sensors", "📈 Sensors"))}</button>`,
       })}
       ${this._askHtml("Log or ask anything…")}
       ${this._sections([
@@ -1316,7 +1316,7 @@ class ReptileRoomCard extends RoomCardBase {
       if (!/^\d+(\.\d+)?$/.test(v)) { this._toast("Enter the weight in grams"); return; }
       if (await this._logVia("reptile_log", { ...base, type: "weight", grams: +v }, a.uid, R_LOG)) {
         const el = r.getElementById("wq"); if (el) el.value = "";
-        const pc = a.preyChk; if (pc) { const pct = (pc.preyG / +v) * 100; this._toast(`Prey ${+pc.preyG.toFixed(1)} g is now ${pct.toFixed(1)}% of ${+v} g (target ${pc.lo}–${pc.hi}%)${pct < pc.lo ? ": time to step up" : pct > pc.hi + 3 ? ": above target" : ""}`); }
+        const pc = a.preyChk; if (pc) { const pct = (pc.preyG / +v) * 100; this._toast(`Prey ${+pc.preyG.toFixed(1)} g is now ${pct.toFixed(1)}% of ${+v} g (target ${pc.lo}–${pc.hi}%)${pct < pc.lo ? ": time to step up" : pct > pc.hi ? ": above target" : ""}`); }
       }
     });
     r.getElementById("ev")?.addEventListener("change", (e) => { s.ev = e.target.value; this._render(); });
