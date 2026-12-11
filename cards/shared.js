@@ -164,24 +164,32 @@ class RoomCardBase extends HTMLElement {
   _toastUndo(message, eid, id) {
     this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message, duration: 10000, action: { text: "Undo", action: () => this._undo(eid, id) } }, bubbles: true, composed: true }));
   }
-  async _undo(eid, id) {
-    for (let i = 0; i < 6; i++) {
-      const it = (this._data[eid] || []).find((x) => parse(x.description).id === id);
-      if (it) {
-        try { await this._hass.callService("todo", "remove_item", { entity_id: eid, item: it.uid }); this._toast(`↩️ Undone: ${it.summary}`); }
-        catch (e) { this._toast(`⚠️ Couldn't undo: ${e.message || e}`); }
-        return;
+  async _undo(eid, idOrIds) {
+    const pending = Array.isArray(idOrIds) ? idOrIds.filter(Boolean) : [idOrIds].filter(Boolean);
+    const undone = [];
+    for (let i = 0; i < 6 && pending.length; i++) {
+      const items = this._data[eid] || [];
+      for (let j = pending.length - 1; j >= 0; j--) {
+        const it = items.find((x) => parse(x.description).id === pending[j]);
+        if (it) {
+          try {
+            await this._hass.callService("todo", "remove_item", { entity_id: eid, item: it.uid });
+            undone.push(it.summary);
+            pending.splice(j, 1);
+          } catch (e) { this._toast(`⚠️ Couldn't undo: ${e.message || e}`); return; }
+        }
       }
-      await new Promise((res) => setTimeout(res, 700));
+      if (pending.length) await new Promise((res) => setTimeout(res, 700));
     }
-    this._toast("⚠️ Couldn't find that entry to undo. Delete it from Recent instead.");
+    if (undone.length) this._toast(`↩️ Undone: ${undone.length === 1 ? undone[0] : `${undone.length} entries`}`);
+    if (pending.length) this._toast("⚠️ Couldn't find that entry to undo. Delete it from Recent instead.");
   }
-  async _logVia(service, data, busyKey, eid) {
+  async _logVia(service, data, busyKey, eid, toastSuffix = "") {
     if (busyKey) { this._state.busy = busyKey; this._render(); }
     const r = await this._script(service, data);
     if (busyKey) { this._state.busy = null; }
-    if (r.ok && r.id && eid) this._toastUndo(`✅ Logged: ${r.summary}`, eid, r.id);
-    else if (r.ok) this._toast(`✅ Logged: ${r.summary}`);
+    if (r.ok && r.id && eid) this._toastUndo(`✅ Logged: ${r.summary}${toastSuffix}`, eid, r.id);
+    else if (r.ok) this._toast(`✅ Logged: ${r.summary}${toastSuffix}`);
     else this._toast(`⚠️ Not saved: ${r.error || "unknown error"}`);
     this._render();
     return r.ok;
@@ -275,14 +283,16 @@ class RoomCardBase extends HTMLElement {
   }
 
   // ---- shared money tile & modal ----
-  _moneyTileHtml({ hasSales, yearIn = 0, yearSpent = 0, extraStatsHtml = "", catLine = "" }) {
+  _moneyTileHtml({ hasSales, yearIn = 0, yearSpent = 0, extraStatsHtml = "", catLine = "", hasActivity }) {
     const net = yearIn - yearSpent;
+    const active = hasActivity !== undefined ? hasActivity : (hasSales || yearSpent > 0 || !!catLine);
+    const msg = catLine || (active ? "" : "No purchases or sales logged yet");
     return `<button class="money" id="moneyopen">
       ${hasSales ? `<div><div class="muted small">In This Year</div><div class="big">${fmtMoney(yearIn)}</div></div>` : ""}
       <div><div class="muted small">Spent This Year</div><div class="big">${fmtMoney(yearSpent)}</div></div>
       ${hasSales ? `<div><div class="muted small">Net This Year</div><div class="big ${net >= 0 ? "pos" : "neg"}">${net >= 0 ? "+" : "−"}${fmtMoney(Math.abs(net))}</div></div>` : ""}
       ${extraStatsHtml}
-      <div class="muted small" style="flex-basis:100%">${catLine || "No purchases or sales logged yet"}<br>Tap for sales, purchases &amp; net ›</div>
+      <div class="muted small" style="flex-basis:100%">${msg ? `${msg}<br>` : ""}Tap for sales, purchases &amp; net ›</div>
     </button>`;
   }
   _moneyModalHtml({ logEid, logOpts, entityLabel, sales = [], spends = [], extraKvs = [], byHtml }) {
@@ -570,7 +580,7 @@ class RoomCardBase extends HTMLElement {
     r.getElementById("askbtn")?.addEventListener("click", () => this._ask(askService));
     r.getElementById("asktext")?.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); this._ask(askService); } });
     r.getElementById("ansclose")?.addEventListener("click", () => { s.answer = null; s.askConv = null; this._render(); });
-    const close = () => { Object.assign(s, { open: null, modal: null, confirmDel: null, editing: null, confirmArch: null, editLog: null, bcat: null, bfor: "", saleType: "Sold", saleFor: "", saleCat: null }); this._render(); };
+    const close = () => { Object.assign(s, { open: null, modal: null, confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, bcat: null, bfor: "", saleType: "Sold", saleFor: "", saleCat: null }); this._render(); };
     r.getElementById("close")?.addEventListener("click", close);
     const ov = r.getElementById("ov"); if (ov) ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
     const openBuy = () => { Object.assign(s, { modal: "buy", bcat: null, bfor: "", open: null, editing: null, editLog: null, confirmDel: null }); this._render(); };

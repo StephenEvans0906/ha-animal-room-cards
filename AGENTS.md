@@ -1,7 +1,7 @@
 # Instructions for coding agents (Antigravity, Gemini, Claude)
 
 This repo holds six custom Lovelace cards for a Home Assistant setup. Home Assistant loads
-`dist/ha-animal-room-cards.js` from the jsDelivr CDN (`@main`). When a change is merged to main,
+`dist/ha-animal-room-cards.js` from the jsDelivr CDN (pinned to a commit sha). When a change is merged to main,
 the CI workflow refreshes the CDN copy, so it's live within a few minutes plus a hard refresh.
 
 ## Files
@@ -24,7 +24,7 @@ the CI workflow refreshes the CDN copy, so it's live within a few minutes plus a
 - `test/` holds jsdom tests that render the cards with fake data and click through them.
 
 ## Uniform page structure (Reptiles, Fish Room, Isopod Grove)
-- **Header**: left side has title, big summary line, and subtitle; right side has `🧾 Log a Purchase` (`purchase`), `💵 Log a Sale` (`sale`), then one page-specific button (Reptiles: `📈 Sensors` (`sensors`); Fish: none; Isopods: `🌱 Add Species` (`add`)).
+- **Header**: left side has title, big summary line, and subtitle; right side has `🧾 Purchase` (`purchase`), `💵 Sale` (`sale`), then one page-specific button (Reptiles: `📈 Sensors` (`sensors`); Fish: `➕ Tank` (`addtank`); Isopods: `💧 Tend All` (`tendall`) and `🌱 Species` (`add`)).
 - **Body**: shared Ask box (`_askHtml`), then ordered/hideable sections via `_sections`, then the layout-undo link (`_undoHtml`). Section headings use `_sect` (`.sect2` on main page / `.sect` in modals).
 - **Money tile & modal**: main-page money button (section key `spending` on Reptiles, `money` on Fish & Isopods) shows Spent This Year always, In/Net This Year only when the page has any sale (Reptiles also keeps Food Rate). Opens the shared "Money" modal (totals kv, "Every Sale" by month, "By Animal/Tank/Species", "Spending by Category", "Every Purchase", "Buyers"; each section hidden when empty; ends with Purchase + Sale buttons).
 - **Item modal (animal / tank / bin)**: title + ✕ → subtitle → alert banners → quick-button rows → Status → page-specific blocks → "Log Something" → "Recent" (last 12 via `_logList`) → Details (collapsible) → shared footer (`✏️ Edit` · `🗄️ Archive` tap twice / `♻️ Unarchive` · page extras like Isopods `🔄 Re-research care`).
@@ -56,7 +56,7 @@ Data lives in Home Assistant `local_todo` lists. Each item's `summary` is the di
 | `todo.reptile_log` | Dated events: feed, refuse, blue, shed, weight, freezer (buy/count, qty, price), expense (what, price, cat), sale (what, count, price, buyer, cat, animalId), with `date`, `sortKey` |
 | `todo.reptile_freezer` | Frozen feeder sizes: id, name, source (shop/order), vendor, unitCost, nextItem, bag |
 | `todo.reptile_briefing` | Reference docs plus the `Page Settings` item for the Reptiles page |
-| `todo.fish_tanks` | One item per tank: id, group, size, wcDays (0 = no schedule), livestock [{name,count}], equipmentList [{name,kind,every,last}], salePrice, keepMin, planned, archived |
+| `todo.fish_tanks` | One item per tank: id, group, size, wcDays (0 = no schedule), livestock [{name,count}], equipmentList [{name,kind,every,last}], planned, archived |
 | `todo.fish_log` | Dated events: wc, filter, sale, expense, added, loss, count, molt, berried... with tankId, what, count, pct, price, buyer, cat |
 | `todo.fish_notes` | Background note plus the `Page Settings` item for the Fish Room page |
 | `todo.isopods` | Isopod bins: care card JSON, count, added, notes, starter price/size, archived (archived sets status `completed`) |
