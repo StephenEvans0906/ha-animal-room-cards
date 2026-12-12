@@ -13,7 +13,7 @@ const dnum = (s) => Date.parse(s + "T00:00:00Z");
 const dstr = (n) => new Date(n).toISOString().slice(0, 10);
 const addDays = (s, n) => dstr(dnum(s) + n * DAY);
 const daysBetween = (a, b) => Math.round((dnum(b) - dnum(a)) / DAY);
-const nextFri = (s) => { const d = new Date(dnum(s)); const add = (5 - d.getUTCDay() + 7) % 7; return addDays(s, add); };
+const nextSat = (s) => { const d = new Date(dnum(s)); const add = (6 - d.getUTCDay() + 7) % 7; return addDays(s, add); };
 const pretty = (s) => { if (!s) return "—"; const d = new Date(dnum(s)); return isNaN(d) ? "—" : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }); };
 const prettyShort = (s) => { if (!s) return ""; const d = new Date(dnum(s)); return isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }); };
 const ago = (s) => { if (!s) return ""; const n = daysBetween(s, todayStr()); return n === 0 ? "today" : n === 1 ? "yesterday" : n < 0 ? `in ${-n}d` : `${n}d ago`; };
@@ -716,7 +716,7 @@ button.money { width: 100%; text-align: left; background: var(--card-background-
 
 Object.assign(ARC, {
   habitatTgt, resolveTgt, targetsAt,
-  esc, parse, DAY, todayStr, dnum, dstr, addDays, daysBetween, nextFri, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG,
+  esc, parse, DAY, todayStr, dnum, dstr, addDays, daysBetween, nextSat, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG,
   DISPLAY_NAMES, readSensor, loadHist, histChartHtml, RoomCardBase, STYLE, _loaded: true,
 });
 })();

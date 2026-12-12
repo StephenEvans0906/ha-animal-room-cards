@@ -14,7 +14,7 @@ const dnum = (s) => Date.parse(s + "T00:00:00Z");
 const dstr = (n) => new Date(n).toISOString().slice(0, 10);
 const addDays = (s, n) => dstr(dnum(s) + n * DAY);
 const daysBetween = (a, b) => Math.round((dnum(b) - dnum(a)) / DAY);
-const nextFri = (s) => { const d = new Date(dnum(s)); const add = (5 - d.getUTCDay() + 7) % 7; return addDays(s, add); };
+const nextSat = (s) => { const d = new Date(dnum(s)); const add = (6 - d.getUTCDay() + 7) % 7; return addDays(s, add); };
 const pretty = (s) => { if (!s) return "—"; const d = new Date(dnum(s)); return isNaN(d) ? "—" : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }); };
 const prettyShort = (s) => { if (!s) return ""; const d = new Date(dnum(s)); return isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }); };
 const ago = (s) => { if (!s) return ""; const n = daysBetween(s, todayStr()); return n === 0 ? "today" : n === 1 ? "yesterday" : n < 0 ? `in ${-n}d` : `${n}d ago`; };
@@ -717,7 +717,7 @@ button.money { width: 100%; text-align: left; background: var(--card-background-
 
 Object.assign(ARC, {
   habitatTgt, resolveTgt, targetsAt,
-  esc, parse, DAY, todayStr, dnum, dstr, addDays, daysBetween, nextFri, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG,
+  esc, parse, DAY, todayStr, dnum, dstr, addDays, daysBetween, nextSat, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG,
   DISPLAY_NAMES, readSensor, loadHist, histChartHtml, RoomCardBase, STYLE, _loaded: true,
 });
 })();
@@ -725,7 +725,7 @@ Object.assign(ARC, {
 // Reptile Room + Fish Room cards for Home Assistant.
 // Data lives in local_todo lists; each item's description is a JSON record.
 (() => {
-const { esc, parse, todayStr, dnum, addDays, daysBetween, nextFri, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG, readSensor, resolveTgt, loadHist, histChartHtml, RoomCardBase, STYLE } = window.ARC;
+const { esc, parse, todayStr, dnum, addDays, daysBetween, nextSat, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG, readSensor, resolveTgt, loadHist, histChartHtml, RoomCardBase, STYLE } = window.ARC;
 
 // ======================= REPTILES =======================
 const R_ANIMALS = "todo.reptiles", R_LOG = "todo.reptile_log", R_FREEZER = "todo.reptile_freezer";
@@ -767,8 +767,8 @@ class ReptileRoomCard extends RoomCardBase {
       if (a.noFeedTracking) { status = "none"; statusText = "No feed tracking"; }
       else if (lastBlue && (!lastOffer || lastBlue._d.sortKey > lastOffer._d.sortKey) && !(lastShed && lastShed._d.sortKey > lastBlue._d.sortKey)) { status = "blue"; statusText = "In blue, feeding paused"; }
       else {
-        if (lastBlue && lastShed && lastShed._d.sortKey > lastBlue._d.sortKey && (!lastOffer || lastBlue._d.sortKey > lastOffer._d.sortKey)) due = nextFri(addDays(lastShed._d.date, 1));
-        else if (lastOffer) due = lastOffer._d.type === "feed" ? nextFri(addDays(lastOffer._d.date, (a.feedDays || 7) - 3)) : nextFri(addDays(lastOffer._d.date, 4));
+        if (lastBlue && lastShed && lastShed._d.sortKey > lastBlue._d.sortKey && (!lastOffer || lastBlue._d.sortKey > lastOffer._d.sortKey)) due = nextSat(addDays(lastShed._d.date, 1));
+        else if (lastOffer) due = lastOffer._d.type === "feed" ? nextSat(addDays(lastOffer._d.date, (a.feedDays || 7) - 3)) : nextSat(addDays(lastOffer._d.date, 4));
         if (!due) { status = "none"; statusText = "No feeds logged"; }
         else if (due > today) { status = "ok"; statusText = `Next feed ${pretty(due)}`; }
         else if (due === today) { status = "due"; statusText = "Feed due today"; }

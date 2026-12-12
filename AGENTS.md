@@ -6,7 +6,7 @@ the CI workflow refreshes the CDN copy, so it's live within a few minutes plus a
 
 ## Files
 - `cards/shared.js` is loaded FIRST in the bundle and defines the shared `window.ARC` namespace (idempotent if loaded twice):
-  - Utilities: `esc`, `parse`, date helpers (`DAY`, `todayStr`, `dnum`, `dstr`, `addDays`, `daysBetween`, `nextFri`, `pretty`, `prettyShort`, `ago`), `fmtMoney`, `g2oz`, `fmtG`
+  - Utilities: `esc`, `parse`, date helpers (`DAY`, `todayStr`, `dnum`, `dstr`, `addDays`, `daysBetween`, `nextSat`, `pretty`, `prettyShort`, `ago`), `fmtMoney`, `g2oz`, `fmtG`
   - `RoomCardBase`: base class shared by Reptile, Fish, and Isopod cards (subscriptions, page settings layer, `_logVia` / `_script` / `_toast` / `_toastUndo` / `_undo`, shared Ask box `_askHtml` / `_ask`, uniform header `_headHtml`, section headings `_sect`, archived row `_archivedHtml`, item modal `_itemModalHtml` and footer `_itemFooterHtml`, shared Purchase / Sale / Money modals and Money tile, shared `_logList` with inline ✏️ edit and tap-twice ✕ delete)
   - `ARC.STYLE`: structural CSS written against CSS variables so each card's theme block colors it
 - `cards/animal-room-cards.js` reads from `window.ARC` and defines two cards extending `RoomCardBase`:
