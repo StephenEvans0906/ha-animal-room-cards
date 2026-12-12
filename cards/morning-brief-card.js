@@ -2201,7 +2201,8 @@ class MorningBriefCard extends HTMLElement {
         .sort((a, b) => a.dueMs - b.dueMs || a.origIdx - b.origIdx)
         .map((x) => {
           const summary = String(x.it.summary || "").trim();
-          const text = x.dueDate && x.dueMs !== todayMs ? `${summary} · ${fmtShortSlashDate(x.dueDate)}` : summary;
+          const hasOwnDate = /\b\d{1,2}\/\d{1,2}\b/.test(summary);
+          const text = x.dueDate && x.dueMs !== todayMs && !hasOwnDate ? `${summary} · ${fmtShortSlashDate(x.dueDate)}` : summary;
           const flag = x.dueDate && x.dueMs === todayMs ? "warn" : undefined;
           return { text, ...(flag ? { flag } : {}) };
         });

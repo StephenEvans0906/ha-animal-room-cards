@@ -119,6 +119,7 @@ async function run() {
         { uid: "s1", summary: "Library Books Due", status: "needs_action", due: "2026-12-10" },
         { uid: "s2", summary: "Winter Concert", status: "needs_action", due: "2026-12-17" },
         { uid: "s3", summary: "Done Item", status: "completed", due: "2026-12-10" },
+        { uid: "s4", summary: "Soccer: practice Tue 12/15, game Sat 12/19", status: "needs_action", due: "2026-12-19" },
       ],
       forClaude: [
         { uid: "c1", summary: "Fix thermostat automation", status: "needs_action" },
@@ -199,6 +200,7 @@ async function run() {
     assert.ok(schoolTxt.includes("Library Books Due"), "Today school item shown");
     assert.ok(txt(schoolTile.querySelector(".line.warn")).includes("Library Books Due"), "Today school item flagged warn");
     assert.ok(schoolTxt.includes("Winter Concert · Thu 12/17"), "Future school item has short date: " + schoolTxt);
+    assert.ok(schoolTxt.includes("Soccer: practice Tue 12/15, game Sat 12/19") && !schoolTxt.includes("12/19 · 12/19") && !schoolTxt.includes("Sat 12/19 · "), "Item whose text already has a date gets no second date: " + schoolTxt);
 
     // (e) For Claude in Needs You
     const needsTile = r.querySelector('[data-tile="needs"]');
