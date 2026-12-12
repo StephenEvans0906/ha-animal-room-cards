@@ -490,7 +490,7 @@ class ReptileRoomCard extends RoomCardBase {
         ["Food cost", a.costMo ? `≈${"$"}${a.costMo.toFixed(2)}/month (${a.costItem.name} at ${"$"}${(+a.costItem.unitCost).toFixed(2)}, every ${a.feedDays} days)` : ""],
         ["Handling", a.noHandle ? `🚫 Don't handle until ${new Date(a.noHandle).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Phoenix" })}` : (a.feedDays ? "OK to handle" : "")],
       ].filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("") + this._sensorHtml(a, true);
-      const details = [["Species", a.species], ["Sex", a.sex], ["Prey", a.prey], ["Feeds every", a.feedDays ? `${a.feedDays} days (Fridays)` : ""], ["Day temp", a.tempDay], ["Night temp", a.tempNight], ["Humidity", a.humidity], ["Enclosure", a.enclosure], ["Morph", a.morph], ["Hets / possible hets", a.hets], ["Lineage", a.lineage], ["Breeder / source", a.source], ["Acquired", a.acquired], ["Paid", a.price !== undefined && a.price !== "" && a.price != null ? (/^\d+(\.\d+)?$/.test(String(a.price)) ? fmtMoney(a.price) : a.price) : ""]]
+      const details = [["Species", a.species], ["Sex", a.sex], ["Prey", a.prey], ["Feeds every", a.feedDays ? `${a.feedDays} days (Saturdays)` : ""], ["Day temp", a.tempDay], ["Night temp", a.tempNight], ["Humidity", a.humidity], ["Enclosure", a.enclosure], ["Morph", a.morph], ["Hets / possible hets", a.hets], ["Lineage", a.lineage], ["Breeder / source", a.source], ["Acquired", a.acquired], ["Paid", a.price !== undefined && a.price !== "" && a.price != null ? (/^\d+(\.\d+)?$/.test(String(a.price)) ? fmtMoney(a.price) : a.price) : ""]]
         .filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("") + (a.notes ? `<div class="notes">${esc(a.notes)}</div>` : "");
       const ev = s.ev || "note";
       const showPrey = ["feed", "refuse"].includes(ev), showG = ["feed", "refuse", "weight"].includes(ev), showQ = ev === "shed";
@@ -556,7 +556,7 @@ class ReptileRoomCard extends RoomCardBase {
       ${this._headHtml({
         titleHtml: `🦎 ${esc(this._lbl("title", "Reptile Room"))}`,
         summary,
-        subDef: "Everything feeds on Fridays. Tap an animal to log or see its record.",
+        subDef: "Everything feeds on Saturdays. Tap an animal to log or see its record.",
         extraBtn: `<button class="primary alt" data-nav="/reptile-room/room">${esc(this._lbl("sensors", "📈 Sensors"))}</button>`,
       })}
       ${offHtml}
