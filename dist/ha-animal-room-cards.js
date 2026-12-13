@@ -7810,6 +7810,9 @@ const STYLE = `
   display: flex;
   flex-direction: column;
   gap: 26px;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 16px;
   color: var(--text);
   font-family: var(--font);
 }
@@ -7882,7 +7885,8 @@ const STYLE = `
   color: var(--muted);
 }
 .big {
-  font-size: 56px;
+  font-size: clamp(40px, 8vw, 56px);
+  white-space: nowrap;
   line-height: 1;
   font-weight: 800;
   letter-spacing: -0.03em;
