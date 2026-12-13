@@ -7587,6 +7587,7 @@ class BudgetCard extends HTMLElement {
     const snapSt = states[SNAPSHOT_ENTITY];
     const snap = snapshotChip(snapSt, nowMs, nowPhx);
     const parts = [dayKey, snap ? `${snap.stale ? 1 : 0}:${snap.label}` : ""];
+    parts.push("B:" + staleBanks(snapSt).map((b) => b.text).join(","));
 
     const tot = states[TOTAL_ENTITY];
     if (isAvail(tot)) {
@@ -7727,6 +7728,9 @@ class BudgetCard extends HTMLElement {
         `<span class="chip${snap.stale ? " warn" : ""}"><ha-icon icon="mdi:clock-outline"></ha-icon>${esc(snap.label)}</span>`
       );
     }
+    for (const b of staleBanks(states[SNAPSHOT_ENTITY])) {
+      chips.push(`<span class="chip warn"><ha-icon icon="mdi:bank-off-outline"></ha-icon>${esc(b.text)}</span>`);
+    }
     if (over.length > 0) {
       chips.push(
         `<span class="chip"><ha-icon class="bad-ico" icon="mdi:alert-circle-outline"></ha-icon>${over.length} Over Cap</span>`
@@ -7779,6 +7783,18 @@ class BudgetCard extends HTMLElement {
     this.shadowRoot.innerHTML = `<style>${STYLE}</style><div class="wrap">${html}</div>`;
   }
 }
+
+const staleBanks = (snapSt) => {
+  const d = snapSt && snapSt.attributes && snapSt.attributes.data;
+  const list = d && Array.isArray(d.stale) ? d.stale : [];
+  return list
+    .filter((b) => b && b.n)
+    .map((b) => {
+      const h = Number(b.h);
+      const label = h >= 999 ? "Needs Reconnect" : h >= 48 ? `${Math.floor(h / 24)} Days Behind` : `${Math.round(h)} Hours Behind`;
+      return { text: `${b.n} ${label}` };
+    });
+};
 
 const STYLE = `
 :host {

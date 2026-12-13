@@ -168,6 +168,21 @@ try {
   assert.ok(!sr.querySelector('[data-group="within"]'), "empty Within Cap group hidden");
   assert.ok(!sr.querySelector('[data-group="unused"]'), "empty Not Used Yet group hidden");
 
+  // Stale bank chips come from sensor.budget_snapshot data.stale
+  w.Date.now = () => DEC13_NOON_PHX;
+  const staleStates = baseStates();
+  staleStates["sensor.budget_snapshot"] = {
+    state: staleStates["sensor.budget_snapshot"].state,
+    attributes: { data: { stale: [{ n: "Capital One", h: 50 }, { n: "PayPal", h: 40 }, { n: "Navy Federal", h: 999 }] } },
+  };
+  card.hass = { states: staleStates };
+  const staleHero = txt(sr.querySelector(".hero"));
+  assert.ok(staleHero.includes("Capital One 2 Days Behind"), "stale bank chip (days): " + staleHero);
+  assert.ok(staleHero.includes("PayPal 40 Hours Behind"), "stale bank chip (hours): " + staleHero);
+  assert.ok(staleHero.includes("Navy Federal Needs Reconnect"), "reconnect chip: " + staleHero);
+  card.hass = { states: baseStates() };
+  assert.ok(!txt(sr.querySelector(".hero")).includes("Behind"), "no stale chips when none");
+
   // No sensors at all shows "No budget data yet"
   card.hass = { states: {} };
   assert.strictEqual(txt(sr.querySelector(".wrap")), "No budget data yet", "empty state shows No budget data yet");
