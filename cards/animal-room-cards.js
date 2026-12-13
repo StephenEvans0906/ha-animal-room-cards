@@ -462,7 +462,7 @@ class ReptileRoomCard extends RoomCardBase {
       <div class="fzn">${f.count}${f.unitCost ? `<div class="muted small">${"$"}${(+f.unitCost).toFixed(2)} ea</div>` : ""}${f.weeks != null ? `<div class="muted small">${f.weeks >= 52 ? "1 yr+" : `${Math.floor(f.weeks)} wk`}</div>` : ""}</div></div>`).join("");
 
     // Feeding list: who is due (or due on the coming Saturday), prey size in grams, and what to pull from the freezer
-    const satStr = nextSat(todayStr());
+    let satStr = nextSat(todayStr());
     const gRange = (a) => {
       const m = /(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*g/.exec(a.prey || "");
       if (m) return [+m[1], +m[2]];
@@ -470,20 +470,23 @@ class ReptileRoomCard extends RoomCardBase {
       return w && Array.isArray(a.preyPct) ? [Math.round((w * a.preyPct[0]) / 100), Math.round((w * a.preyPct[1]) / 100)] : null;
     };
     const quar = (a) => /quarantine/i.test(a.enclosure || "");
-    const feedList = live.filter((a) => !a.noFeedTracking && a.due && a.due <= satStr && a.status !== "blue")
+    const mkList = (d) => live.filter((a) => !a.noFeedTracking && a.due && a.due <= d && a.status !== "blue")
       .map((a) => ({ a, rng: gRange(a) }))
       .sort((x, y) => (quar(x.a) - quar(y.a)) || (((x.rng ? x.rng[0] + x.rng[1] : 0)) - ((y.rng ? y.rng[0] + y.rng[1] : 0))) || x.a.name.localeCompare(y.a.name));
+    let feedList = mkList(satStr);
+    if (!feedList.length) { satStr = nextSat(addDays(satStr, 1)); feedList = mkList(satStr); }
+    const fullMode = feedList.length > 0 && daysBetween(todayStr(), satStr) <= 1;
     let feedHtml = "";
     if (feedList.length) {
-      const whenTxt = feedList.every((x) => x.a.due <= todayStr()) ? "Today" : pretty(satStr);
+      const dTo = daysBetween(todayStr(), satStr), whenTxt = dTo <= 0 ? "Today" : dTo === 1 ? "Tomorrow" : pretty(satStr);
       const rowsHtml = feedList.map(({ a, rng }, i) => {
         const w = a.weights.length ? a.weights[a.weights.length - 1] : null;
         const item = fz.find((f) => f.id === a.freezerItem);
         const gTxt = rng ? `${rng[0]}–${rng[1]} g` : "";
         const wTxt = w ? `Last weighed ${fmtG(w.g)} on ${pretty(w.date)}${rng && w.g ? ` · ${Math.round((rng[0] / w.g) * 100)}–${Math.round((rng[1] / w.g) * 100)}% of body weight` : ""}` : "No weight logged";
-        return `<button class="flrow" data-open="${esc(a.uid)}"><div class="flnum">${i + 1}</div><div class="flmain"><div><b>${esc(a.name)}</b>${a.status === "late" ? ` <span class="badge warn">Overdue</span>` : ""}${a.due > todayStr() ? ` <span class="badge">${esc(pretty(a.due))}</span>` : ""}${quar(a) ? ` <span class="badge warn">Last, Own Tools</span>` : ""}</div>
+        return `<div class="flrow"><div class="flnum">${i + 1}</div><div class="flmain"><div class="flinfo" data-open="${esc(a.uid)}"><div><b>${esc(a.name)}</b>${a.status === "late" ? ` <span class="badge warn">Overdue</span>` : ""}${a.due > todayStr() ? ` <span class="badge">${esc(pretty(a.due))}</span>` : ""}${quar(a) ? ` <span class="badge warn">Last, Own Tools</span>` : ""}</div>
           <div>${a.freezerItem ? `🧊 ${esc(item ? item.name : a.freezerItem)}` : "No freezer item set"}${gTxt ? ` · <b>${esc(gTxt)}</b>${rng ? ` (${g2oz(rng[0])}–${g2oz(rng[1])} oz)` : ""}` : ""}</div>
-          <div class="muted small">${esc(wTxt)}</div>${a.prey ? `<div class="muted small">${esc(a.prey)}</div>` : ""}</div></button>`;
+          <div class="muted small">${esc(wTxt)}</div>${a.prey ? `<div class="muted small">${esc(a.prey)}</div>` : ""}</div><div class="flbtns"><button class="primary small" data-flfed="${esc(a.uid)}">🍽️ Fed</button><button class="small" data-flref="${esc(a.uid)}">🙅 Refused</button></div></div></div>`;
       }).join("");
       const groups = {};
       feedList.forEach(({ a, rng }) => { if (!a.freezerItem) return; (groups[a.freezerItem] = groups[a.freezerItem] || []).push({ a, rng }); });
@@ -498,7 +501,9 @@ class ReptileRoomCard extends RoomCardBase {
       const shopS = shorts.filter((x) => !x.ord), ordS = shorts.filter((x) => x.ord);
       const banner = (t, l) => `<div class="offrow"><b>🏪 ${t}</b> <span>${l.map((x) => `Buy ${x.buy} ${esc(x.name)}`).join(" · ")}</span></div>`;
       const bannerHtml = (shopS.length ? banner("Shop Run", shopS) : "") + (ordS.length ? banner("Order Or Bridge", ordS) : "");
-      feedHtml = `${this._sect(this._lbl("feedlist", `🥩 Feeding List (${whenTxt})`), { major: true, sub: "· smallest prey first, quarantine last" })}${bannerHtml}<div class="fzgrid">${pullHtml}</div><div class="fllist">${rowsHtml}</div>`;
+      feedHtml = fullMode
+        ? `${this._sect(this._lbl("feedlist", `🥩 Feeding List (${whenTxt})`), { major: true, sub: "· smallest prey first, quarantine last" })}${bannerHtml}<div class="fzgrid">${pullHtml}</div><div class="fllist">${rowsHtml}</div>`
+        : `${this._sect(this._lbl("feedlist", `🥩 Next Feed: ${pretty(satStr)}`), { major: true })}<div class="muted small">Feeding: ${feedList.map((x) => esc(x.a.name)).join(", ")}</div>${bannerHtml}`;
     }
 
     const buyCfg = this._purchaseCfg(live);
@@ -682,6 +687,14 @@ class ReptileRoomCard extends RoomCardBase {
     r.getElementById("addanimal")?.addEventListener("click", () => { s.modal = "addanimal"; s.open = null; this._render(); });
     r.getElementById("edcancel")?.addEventListener("click", () => { s.editing = null; if (s.modal === "addanimal") s.modal = null; this._render(); });
     r.getElementById("edsave")?.addEventListener("click", () => this._saveAnimal(a));
+    const flLog = (uid, type) => {
+      const fa = this._model().animals.find((x) => x.uid === uid); if (!fa) return;
+      const d = { animal: fa.realName, type };
+      if (fa.prey) d.prey = fa.prey.replace(/,?\s*F\/T.*$/i, "");
+      this._logVia("reptile_log", d, fa.uid, R_LOG);
+    };
+    r.querySelectorAll("[data-flfed]").forEach((el) => el.addEventListener("click", () => flLog(el.dataset.flfed, "feed")));
+    r.querySelectorAll("[data-flref]").forEach((el) => el.addEventListener("click", () => flLog(el.dataset.flref, "refuse")));
     if (!a) return;
     r.getElementById("editbtn")?.addEventListener("click", () => { s.editing = a.uid; this._render(); });
     r.getElementById("archbtn")?.addEventListener("click", async () => {

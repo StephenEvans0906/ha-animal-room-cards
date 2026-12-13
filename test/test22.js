@@ -10,6 +10,8 @@ const w = dom.window;
 w.eval(fs.readFileSync(path.join(__dirname, "../cards/shared.js"), "utf8"));
 w.eval(fs.readFileSync(path.join(__dirname, "../cards/animal-room-cards.js"), "utf8"));
 
+const FRI = Date.UTC(2026, 11, 11, 19), MON = Date.UTC(2026, 11, 14, 19);
+w.Date.now = () => FRI;
 const { todayStr, addDays } = w.ARC;
 const J = JSON.stringify;
 const txt = (el) => (el ? el.textContent.replace(/\s+/g, " ").trim() : "");
@@ -37,6 +39,7 @@ const data = {
   "todo.reptile_briefing": [],
 };
 
+const calls = [];
 const hass = {
   states: {},
   connection: {
@@ -44,9 +47,9 @@ const hass = {
       setTimeout(() => cb({ items: data[msg.entity_id] || [] }), 0);
       return Promise.resolve(() => {});
     },
-    sendMessagePromise: async () => ({ response: { ok: true, summary: "x", id: "x1" } }),
+    sendMessagePromise: async (m) => { calls.push(m.service + " " + JSON.stringify(m.service_data)); return ({ response: { ok: true, summary: "x", id: "x1" } }); },
   },
-  callService: async () => {},
+  callService: async (d, sv, x) => { calls.push(d + "." + sv + " " + JSON.stringify(x)); },
 };
 
 const R = w.document.createElement("reptile-room-card");
@@ -54,7 +57,7 @@ R.setConfig({});
 w.document.body.appendChild(R);
 R.hass = hass;
 
-setTimeout(() => {
+setTimeout(async () => {
   try {
     const r = R.shadowRoot;
     const cardTxt = txt(r.querySelector("ha-card"));
@@ -91,10 +94,24 @@ setTimeout(() => {
     assert.ok(banners.some((t) => t.includes("Shop Run") && t.includes("Buy 1 Pinky mouse")), "Shop Run banner");
 
     // Tapping a row opens that animal's modal
-    rows[1].click();
+    rows[1].querySelector(".flinfo").click();
     const modal = r.querySelector(".modal");
     assert.ok(modal, "tapping a feeding list row opens a modal");
     assert.strictEqual(txt(modal.querySelector(".mtitle")), "Jennie's King", "modal shows tapped animal");
+
+    r.getElementById("close")?.click();
+    // Fed button logs for that animal and does not open a modal
+    r.querySelectorAll(".flrow")[0].querySelector("[data-flfed]").click();
+    await new Promise((x) => setTimeout(x, 30));
+    assert.ok(calls.some((c) => c.includes("Corn") && c.includes("feed")), "Fed button logs a feed for Corn: " + calls.join(" | "));
+
+    // Compact mode on a Monday: no rows, short line
+    w.Date.now = () => MON;
+    R._render();
+    const r2 = R.shadowRoot;
+    assert.ok(!r2.querySelector(".flrow"), "no rows in compact mode");
+    assert.ok(txt(r2.querySelector("ha-card")).includes("Next Feed"), "compact heading");
+    assert.ok(txt(r2.querySelector("ha-card")).includes("Feeding:"), "compact names line");
 
     console.log("test22 ok");
   } catch (err) {

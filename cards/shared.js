@@ -696,7 +696,9 @@ label.chk { display: flex; align-items: center; }
 .fz { display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid var(--divider-color); border-radius: 12px; }
 .fz.low { border-color: var(--warning-color, #ffa000); }
 .fllist { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-.flrow { display: flex; gap: 10px; align-items: flex-start; text-align: left; width: 100%; padding: 10px 12px; border: 1px solid var(--divider-color); border-radius: 12px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.flrow { display: flex; gap: 10px; align-items: flex-start; text-align: left; width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--divider-color); border-radius: 12px; }
+.flinfo { cursor: pointer; }
+.flbtns { display: flex; gap: 8px; margin-top: 6px; }
 .flnum { min-width: 24px; height: 24px; border-radius: 50%; background: var(--primary-color, #888); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .85em; }
 .flmain { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .fzn { font-size: 1.4em; font-weight: 700; text-align: right; }
