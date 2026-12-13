@@ -1229,8 +1229,13 @@ class ReptileRoomCard extends RoomCardBase {
         if (buy > 0) shorts.push({ id, name: f.name, buy, ord: f.source === "order", vendor: f.vendor });
       });
       const shopS = shorts.filter((x) => !x.ord), ordS = shorts.filter((x) => x.ord);
-      const banner = (t, l, btn) => `<div class="offrow"><b>🏪 ${t}</b> <span>${l.map((x) => `Buy ${x.buy} ${esc(x.name)}`).join(" · ")}${l[0].vendor && !l[0].ord ? ` at ${esc(l[0].vendor)}` : ""}</span>${btn ? l.map((x) => `<button class="primary small" data-flbuy="${esc(x.id)}:${x.buy}">🏪 Bought ${x.buy} ${esc(x.name)}</button>`).join(" ") : ""}</div>`;
-      const bannerHtml = (shopS.length ? banner("Shop Run", shopS, fullMode) : "") + (ordS.length ? banner("Order Or Bridge", ordS, false) : "");
+      const banner = (icon, t, l, btn) => {
+        const v = (l.find((x) => x.vendor) || {}).vendor;
+        const list = l.map((x) => `${x.buy} ${esc(x.name)}`).join(", ");
+        const flbuy = esc(l.map((x) => `${x.id}:${x.buy}`).join(","));
+        return `<div class="offrow"><b>${icon} ${t}${v ? ` · ${esc(v)}` : ""}</b> <span>${list}</span>${btn ? ` <button class="primary small" data-flbuy="${flbuy}">✅ Bought</button>` : ""}</div>`;
+      };
+      const bannerHtml = (shopS.length ? banner("🏪", "Shop Run", shopS, fullMode) : "") + (ordS.length ? banner("📦", "Order Or Bridge", ordS, false) : "");
       feedHtml = fullMode
         ? `${this._sect(this._lbl("feedlist", `🥩 Feeding List (${whenTxt})`), { major: true, sub: "· smallest prey first, quarantine last" })}${bannerHtml}<div class="fllist">${rowsHtml}</div>`
         : `${this._sect(this._lbl("feedlist", `🥩 Next Feed: ${pretty(satStr)}`), { major: true })}<div class="muted small">Feeding: ${feedList.map((x) => esc(x.a.name)).join(", ")}</div>${bannerHtml}`;
@@ -1427,9 +1432,12 @@ class ReptileRoomCard extends RoomCardBase {
       const fa = this._model().animals.find((x) => x.uid === el.dataset.flpull); if (!fa || !fa.freezerItem) return;
       this._logVia("reptile_log", { type: "freezer", item: fa.freezerItem, kind: "pull", qty: 1, animal: fa.realName }, fa.uid, R_LOG);
     }));
-    r.querySelectorAll("[data-flbuy]").forEach((el) => el.addEventListener("click", () => {
-      const [item, qty] = el.dataset.flbuy.split(":");
-      this._logVia("reptile_log", { type: "freezer", item, kind: "buy", qty: +qty }, "buy-" + item, R_LOG);
+    r.querySelectorAll("[data-flbuy]").forEach((el) => el.addEventListener("click", async () => {
+      const pairs = (el.dataset.flbuy || "").split(",").filter(Boolean);
+      for (const pair of pairs) {
+        const [item, qty] = pair.split(":");
+        if (item && qty) await this._logVia("reptile_log", { type: "freezer", item, kind: "buy", qty: +qty }, "buy-" + item, R_LOG);
+      }
     }));
     r.querySelectorAll("[data-flfed]").forEach((el) => el.addEventListener("click", () => flLog(el.dataset.flfed, "feed")));
     r.querySelectorAll("[data-flref]").forEach((el) => el.addEventListener("click", () => flLog(el.dataset.flref, "refuse")));

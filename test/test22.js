@@ -84,9 +84,11 @@ setTimeout(async () => {
     assert.ok(rows[0].querySelector("[data-flpull]"), "Pulled button on the row");
     // Shop Run banner (pinky: 0 in freezer, 1 needed) with a Bought button; order item gets Order Or Bridge
     const banners = [...r.querySelectorAll(".offrow")].map((el) => txt(el));
-    assert.ok(banners.some((t) => t.includes("Shop Run") && t.includes("Buy 1 Pinky mouse")), "Shop Run banner");
-    assert.ok(banners.some((t) => t.includes("Order Or Bridge")), "order banner");
-    assert.ok(r.querySelector("[data-flbuy='pinky:1']"), "Bought button on shop banner");
+    assert.ok(banners.some((t) => t.includes("Shop Run · Reptile Junction") && t.includes("1 Pinky mouse") && !t.includes("Buy 1")), "Shop Run banner");
+    assert.ok(banners.some((t) => t.includes("📦 Order Or Bridge · RodentPro") && t.includes("1 Small rat") && !t.includes("Buy 1")), "order banner");
+    const buyBtn = r.querySelector("[data-flbuy='pinky:1']");
+    assert.ok(buyBtn, "Bought button on shop banner");
+    assert.strictEqual(txt(buyBtn), "✅ Bought", "Bought button label");
 
     // Tapping a row opens that animal's modal
     rows[1].querySelector(".flinfo").click();
@@ -108,13 +110,31 @@ setTimeout(async () => {
     await new Promise((x) => setTimeout(x, 30));
     assert.ok(calls.some((c) => c.includes('"kind":"buy"') && c.includes("pinky")), "Bought logs a buy");
 
-    // Compact mode on a Monday: no rows, short line
+    // Compact mode on a Monday: no rows, short line, no Bought button
     w.Date.now = () => MON;
     R._render();
     const r2 = R.shadowRoot;
     assert.ok(!r2.querySelector(".flrow"), "no rows in compact mode");
+    assert.ok(!r2.querySelector("[data-flbuy]"), "no Bought button in compact mode");
     assert.ok(txt(r2.querySelector("ha-card")).includes("Next Feed"), "compact heading");
     assert.ok(txt(r2.querySelector("ha-card")).includes("Feeding:"), "compact names line");
+
+    // Multi-item shop run logs every short shop item in sequence
+    w.Date.now = () => FRI;
+    data["todo.reptiles"].push({ uid: "u4", summary: "Hognose", description: J({ id: "hog", species: "Hognose", feedDays: 7, prey: "Hopper mouse (7-12 g), F/T", freezerItem: "hopper" }) });
+    data["todo.reptile_log"].push({ uid: "l4", summary: "fed", description: J({ id: "a6", animalId: "hog", type: "feed", date: oldDate, sortKey: 6 }) });
+    data["todo.reptile_freezer"].push({ uid: "z3", summary: "Hopper", description: J({ id: "hopper", name: "Hopper mouse", low: 2, source: "shop", vendor: "Reptile Junction" }) });
+    R._render();
+    const r3 = R.shadowRoot;
+    const multiBanner = [...r3.querySelectorAll(".offrow")].map((el) => txt(el)).find((t) => t.includes("Shop Run"));
+    assert.ok(multiBanner && multiBanner.includes("1 Pinky mouse, 1 Hopper mouse"), "multi-item Shop Run banner: " + multiBanner);
+    const multiBtn = r3.querySelector("[data-flbuy='pinky:1,hopper:1']");
+    assert.ok(multiBtn, "multi-item Bought button");
+    calls.length = 0;
+    multiBtn.click();
+    await new Promise((x) => setTimeout(x, 50));
+    assert.ok(calls.some((c) => c.includes('"kind":"buy"') && c.includes('"item":"pinky"')), "multi Bought logs pinky");
+    assert.ok(calls.some((c) => c.includes('"kind":"buy"') && c.includes('"item":"hopper"')), "multi Bought logs hopper");
 
     console.log("test22 ok");
   } catch (err) {
