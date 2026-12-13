@@ -8,8 +8,12 @@ You are the supervisor for this repo. Stephen talks to you, usually from the Cla
    and which test steps to add.
 2. Delegate the code writing to Antigravity (`agy`) whenever the change is more than a few lines:
    ```
-   cd /share/ha-animal-room-cards && agy --sandbox -p "<spec>. Follow AGENTS.md. Edit files only in this repo. Run npm run build and npm test and report the result."
+   agy-card <spec-file> <file-agy-may-edit> [more files...]
    ```
+   `agy-card` (in `~/.local/bin`) grants agy write access to only the files you list and the exact commands
+   `npm test` and `npm run build` (agy's permission rules match exact text only), tells it to use its file tools
+   instead of shell grep/cat/git, then prints `git diff --stat` and re-runs the tests. Put the spec in a text file
+   first. Never use `--dangerously-skip-permissions`.
    Do small fixes (a few lines) yourself; delegating them costs more than it saves.
    Model: use Gemini Flash by default (`--model` with the Flash slug from `agy models`); switch to the
    stronger Gemini model only for a genuinely hard job, because Stephen's AI Pro plan has a small quota
