@@ -1215,12 +1215,18 @@ class ReptileRoomCard extends RoomCardBase {
       }).join("");
       const groups = {};
       feedList.forEach(({ a, rng }) => { if (!a.freezerItem) return; (groups[a.freezerItem] = groups[a.freezerItem] || []).push({ a, rng }); });
+      const shorts = [];
       const pullHtml = Object.keys(groups).map((id) => {
         const f = fz.find((x) => x.id === id), g = groups[id];
-        const short = f && f.count < g.length;
-        return `<div class="fz ${short ? "low" : ""}"><div><b>Pull ${g.length} ${esc(f ? f.name : id)}</b><div class="muted small">${g.map(({ a, rng }) => `${esc(a.name)}${rng ? ` ${rng[0]}–${rng[1]} g` : ""}`).join(" · ")}</div></div><div class="fzn">${f ? f.count : "?"}<div class="muted small">${short ? "Not enough" : "in freezer"}</div></div></div>`;
+        const buy = f ? g.length - Math.max(0, f.count) : 0, short = buy > 0, ord = f && f.source === "order";
+        if (short) shorts.push({ name: f.name, buy, ord, vendor: f.vendor });
+        const cap = !f ? "" : short ? (ord ? `Short ${buy}: order or buy shop rats` : `Buy ${buy} at ${esc(f.vendor || "Shop")}`) : "in freezer";
+        return `<div class="fz ${short ? "low" : ""}"><div><b>Pull ${g.length} ${esc(f ? f.name : id)}</b><div class="muted small">${g.map(({ a, rng }) => `${esc(a.name)}${rng ? ` ${rng[0]}–${rng[1]} g` : ""}`).join(" · ")}</div></div><div class="fzn">${f ? f.count : "?"}<div class="muted small">${cap}</div></div></div>`;
       }).join("");
-      feedHtml = `${this._sect(this._lbl("feedlist", `🥩 Feeding List (${whenTxt})`), { major: true, sub: "· smallest prey first, quarantine last" })}<div class="fzgrid">${pullHtml}</div><div class="fllist">${rowsHtml}</div>`;
+      const shopS = shorts.filter((x) => !x.ord), ordS = shorts.filter((x) => x.ord);
+      const banner = (t, l) => `<div class="offrow"><b>🏪 ${t}</b> <span>${l.map((x) => `Buy ${x.buy} ${esc(x.name)}`).join(" · ")}</span></div>`;
+      const bannerHtml = (shopS.length ? banner("Shop Run", shopS) : "") + (ordS.length ? banner("Order Or Bridge", ordS) : "");
+      feedHtml = `${this._sect(this._lbl("feedlist", `🥩 Feeding List (${whenTxt})`), { major: true, sub: "· smallest prey first, quarantine last" })}${bannerHtml}<div class="fzgrid">${pullHtml}</div><div class="fllist">${rowsHtml}</div>`;
     }
 
     const buyCfg = this._purchaseCfg(live);

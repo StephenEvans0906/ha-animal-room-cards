@@ -28,11 +28,11 @@ const data = {
     { uid: "l2", summary: "fed", description: J({ id: "a2", animalId: "bp_liam", type: "feed", date: oldDate, sortKey: 2 }) },
     { uid: "l3", summary: "fed", description: J({ id: "a3", animalId: "king_jennie", type: "feed", date: oldDate, sortKey: 3 }) },
     { uid: "f1", summary: "buy", description: J({ id: "a4", type: "freezer", item: "smallrat", kind: "buy", qty: 1, date: buyDate, sortKey: 4 }) },
-    { uid: "f2", summary: "buy", description: J({ id: "a5", type: "freezer", item: "pinky", kind: "buy", qty: 5, date: buyDate, sortKey: 5 }) },
+    { uid: "f2", summary: "buy", description: J({ id: "a5", type: "freezer", item: "pinky", kind: "buy", qty: 0, date: buyDate, sortKey: 5 }) },
   ],
   "todo.reptile_freezer": [
     { uid: "z1", summary: "Small rat", description: J({ id: "smallrat", name: "Small rat", low: 2, source: "order", vendor: "RodentPro" }) },
-    { uid: "z2", summary: "Pinky", description: J({ id: "pinky", name: "Pinky mouse", low: 2, source: "order", vendor: "RodentPro" }) },
+    { uid: "z2", summary: "Pinky", description: J({ id: "pinky", name: "Pinky mouse", low: 2, source: "shop", vendor: "Reptile Junction" }) },
   ],
   "todo.reptile_briefing": [],
 };
@@ -79,13 +79,16 @@ setTimeout(() => {
     const smallPull = pullCards.find((el) => txt(el).includes("Pull 2 Small rat"));
     assert.ok(smallPull, "Pull 2 Small rat card shown");
     assert.ok(smallPull.classList.contains("low"), "Pull 2 Small rat flagged low");
-    assert.ok(txt(smallPull).includes("Not enough"), "Not enough shown when only 1 in freezer");
+    assert.ok(txt(smallPull).includes("Short 1"), "Short caption for order item");
+    assert.ok([...r.querySelectorAll(".offrow")].some((el) => txt(el).includes("Order Or Bridge")), "order banner");
     assert.ok(txt(smallPull.querySelector(".fzn")).startsWith("1"), "shows 1 in freezer for Small rat");
 
     const pinkyPull = pullCards.find((el) => txt(el).includes("Pull 1 Pinky mouse"));
     assert.ok(pinkyPull, "Pull 1 Pinky mouse card shown");
-    assert.ok(!pinkyPull.classList.contains("low"), "Pinky pull not flagged low");
-    assert.ok(txt(pinkyPull).includes("in freezer"), "Pinky pull shows in freezer");
+    assert.ok(pinkyPull.classList.contains("low"), "Pinky pull flagged low");
+    assert.ok(txt(pinkyPull).includes("Buy 1 at Reptile Junction"), "Pinky buy caption");
+    const banners = [...r.querySelectorAll(".offrow")].map((el) => txt(el));
+    assert.ok(banners.some((t) => t.includes("Shop Run") && t.includes("Buy 1 Pinky mouse")), "Shop Run banner");
 
     // Tapping a row opens that animal's modal
     rows[1].click();
