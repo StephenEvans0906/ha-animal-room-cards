@@ -696,6 +696,10 @@ label.chk { display: flex; align-items: center; }
 .fzgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
 .fz { display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid var(--divider-color); border-radius: 12px; }
 .fz.low { border-color: var(--warning-color, #ffa000); }
+.fllist { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.flrow { display: flex; gap: 10px; align-items: flex-start; text-align: left; width: 100%; padding: 10px 12px; border: 1px solid var(--divider-color); border-radius: 12px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.flnum { min-width: 24px; height: 24px; border-radius: 50%; background: var(--primary-color, #888); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .85em; }
+.flmain { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .fzn { font-size: 1.4em; font-weight: 700; text-align: right; }
 .wchart { width: 100%; height: auto; display: block; margin-top: 4px; }
 .hbtns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
@@ -1185,6 +1189,40 @@ class ReptileRoomCard extends RoomCardBase {
     const fzRows = fz.map((f) => `<div class="fz ${f.low ? "low" : ""}"><div><b>${esc(f.name)}</b>${f.old ? ` <span class="badge warn">Old</span>` : ""}<div class="muted small">${f.source === "order" ? `📦 ${esc(f.vendor || "Ordered")}` : `🏪 ${esc(f.vendor || "Shop")}`} · ${f.eaters.map((a) => esc(a.name)).join(", ") || (f.leaving && f.leaving.length ? `${f.leaving.map((a) => esc(a.name)).join(", ")} stepping up off this size` : "No animal on this size")}${f.coming && f.coming.length ? ` · ⬆️ ${f.coming.map((a) => esc(a.name)).join(", ")} stepping up` : ""}</div></div>
       <div class="fzn">${f.count}${f.unitCost ? `<div class="muted small">${"$"}${(+f.unitCost).toFixed(2)} ea</div>` : ""}${f.weeks != null ? `<div class="muted small">${f.weeks >= 52 ? "1 yr+" : `${Math.floor(f.weeks)} wk`}</div>` : ""}</div></div>`).join("");
 
+    // Feeding list: who is due (or due on the coming Saturday), prey size in grams, and what to pull from the freezer
+    const satStr = nextSat(todayStr());
+    const gRange = (a) => {
+      const m = /(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*g/.exec(a.prey || "");
+      if (m) return [+m[1], +m[2]];
+      const w = a.weights.length ? a.weights[a.weights.length - 1].g : 0;
+      return w && Array.isArray(a.preyPct) ? [Math.round((w * a.preyPct[0]) / 100), Math.round((w * a.preyPct[1]) / 100)] : null;
+    };
+    const quar = (a) => /quarantine/i.test(a.enclosure || "");
+    const feedList = live.filter((a) => !a.noFeedTracking && a.due && a.due <= satStr && a.status !== "blue")
+      .map((a) => ({ a, rng: gRange(a) }))
+      .sort((x, y) => (quar(x.a) - quar(y.a)) || (((x.rng ? x.rng[0] + x.rng[1] : 0)) - ((y.rng ? y.rng[0] + y.rng[1] : 0))) || x.a.name.localeCompare(y.a.name));
+    let feedHtml = "";
+    if (feedList.length) {
+      const whenTxt = feedList.every((x) => x.a.due <= todayStr()) ? "Today" : pretty(satStr);
+      const rowsHtml = feedList.map(({ a, rng }, i) => {
+        const w = a.weights.length ? a.weights[a.weights.length - 1] : null;
+        const item = fz.find((f) => f.id === a.freezerItem);
+        const gTxt = rng ? `${rng[0]}–${rng[1]} g` : "";
+        const wTxt = w ? `Last weighed ${fmtG(w.g)} on ${pretty(w.date)}${rng && w.g ? ` · ${Math.round((rng[0] / w.g) * 100)}–${Math.round((rng[1] / w.g) * 100)}% of body weight` : ""}` : "No weight logged";
+        return `<button class="flrow" data-open="${esc(a.uid)}"><div class="flnum">${i + 1}</div><div class="flmain"><div><b>${esc(a.name)}</b>${a.status === "late" ? ` <span class="badge warn">Overdue</span>` : ""}${a.due > todayStr() ? ` <span class="badge">${esc(pretty(a.due))}</span>` : ""}${quar(a) ? ` <span class="badge warn">Last, Own Tools</span>` : ""}</div>
+          <div>${a.freezerItem ? `🧊 ${esc(item ? item.name : a.freezerItem)}` : "No freezer item set"}${gTxt ? ` · <b>${esc(gTxt)}</b>${rng ? ` (${g2oz(rng[0])}–${g2oz(rng[1])} oz)` : ""}` : ""}</div>
+          <div class="muted small">${esc(wTxt)}</div>${a.prey ? `<div class="muted small">${esc(a.prey)}</div>` : ""}</div></button>`;
+      }).join("");
+      const groups = {};
+      feedList.forEach(({ a, rng }) => { if (!a.freezerItem) return; (groups[a.freezerItem] = groups[a.freezerItem] || []).push({ a, rng }); });
+      const pullHtml = Object.keys(groups).map((id) => {
+        const f = fz.find((x) => x.id === id), g = groups[id];
+        const short = f && f.count < g.length;
+        return `<div class="fz ${short ? "low" : ""}"><div><b>Pull ${g.length} ${esc(f ? f.name : id)}</b><div class="muted small">${g.map(({ a, rng }) => `${esc(a.name)}${rng ? ` ${rng[0]}–${rng[1]} g` : ""}`).join(" · ")}</div></div><div class="fzn">${f ? f.count : "?"}<div class="muted small">${short ? "Not enough" : "in freezer"}</div></div></div>`;
+      }).join("");
+      feedHtml = `${this._sect(this._lbl("feedlist", `🥩 Feeding List (${whenTxt})`), { major: true, sub: "· smallest prey first, quarantine last" })}<div class="fzgrid">${pullHtml}</div><div class="fllist">${rowsHtml}</div>`;
+    }
+
     const buyCfg = this._purchaseCfg(live);
     const saleCfg = this._saleCfg(live);
 
@@ -1286,6 +1324,7 @@ class ReptileRoomCard extends RoomCardBase {
       ${offHtml}
       ${this._askHtml("Log or ask anything…")}
       ${this._sections([
+        ...(feedHtml ? [["feedlist", feedHtml]] : []),
         ["animals", `<div class="grid">${tiles}</div>`],
         ["freezer", `${this._sect(this._lbl("freezer", "🧊 Freezer"), { major: true, sub: costMo ? `· food ≈ $${costMo.toFixed(2)}/mo ($${(costMo * 12).toFixed(0)}/yr)` : "", right: `<button class="primary small" id="fzopen">Update</button>` })}<div class="fzgrid">${fzRows}</div>`],
         ["spending", moneyTile],

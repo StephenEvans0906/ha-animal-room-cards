@@ -695,6 +695,10 @@ label.chk { display: flex; align-items: center; }
 .fzgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
 .fz { display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid var(--divider-color); border-radius: 12px; }
 .fz.low { border-color: var(--warning-color, #ffa000); }
+.fllist { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.flrow { display: flex; gap: 10px; align-items: flex-start; text-align: left; width: 100%; padding: 10px 12px; border: 1px solid var(--divider-color); border-radius: 12px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.flnum { min-width: 24px; height: 24px; border-radius: 50%; background: var(--primary-color, #888); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .85em; }
+.flmain { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .fzn { font-size: 1.4em; font-weight: 700; text-align: right; }
 .wchart { width: 100%; height: auto; display: block; margin-top: 4px; }
 .hbtns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
