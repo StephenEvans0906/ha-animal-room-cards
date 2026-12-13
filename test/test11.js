@@ -119,6 +119,8 @@ async function run() {
         { uid: "fb_miss", summary: "2026-12-05 · Freezer · Bought 3 · ghost_item · $9", description: J({ id: "fb4", type: "freezer", item: "ghost_item", kind: "buy", qty: 3, price: 9, date: "2026-12-05", sortKey: sk("2026-12-05", 10) }) },
         { uid: "e_cur", summary: "2026-12-01 · Bramble · Expense · Heat bulb · $18", description: J({ id: "e1", type: "expense", animalId: "bramble", what: "Heat bulb", price: 18, cat: "Heat / Light", date: "2026-12-01", sortKey: sk("2026-12-01", 10) }) },
         { uid: "e_old", summary: "2025-10-15 · General · Expense · Tongs · $12", description: J({ id: "e2", type: "expense", what: "Tongs", price: 12, cat: "Supplies", date: "2025-10-15", sortKey: sk("2025-10-15", 10) }) },
+        { uid: "pl_cur", summary: "pull", description: J({ id: "pl1", type: "freezer", item: "smallrat", kind: "pull", qty: 1, animalId: "bramble", date: "2026-12-06", sortKey: sk("2026-12-06", 11) }) },
+        { uid: "pl_old", summary: "pull", description: J({ id: "pl2", type: "freezer", item: "hopper", kind: "pull", qty: 1, animalId: "bramble", date: "2025-12-02", sortKey: sk("2025-12-02", 11) }) },
         { uid: "fd_cur", summary: "2026-12-06 · Bramble · Fed · Small rat · 55 g", description: J({ id: "fd1", type: "feed", animalId: "bramble", freezerItem: "smallrat", prey: "Small rat", preyG: 55, date: "2026-12-06", sortKey: sk("2026-12-06", 10) }) },
         { uid: "fd_old", summary: "2025-12-02 · Bramble · Fed · Hopper mouse · 14 g", description: J({ id: "fd2", type: "feed", animalId: "bramble", freezerItem: "hopper", prey: "Hopper mouse", preyG: 14, date: "2025-12-02", sortKey: sk("2025-12-02", 10) }) },
       ],
@@ -182,6 +184,9 @@ async function run() {
       { uid: "b2", summary: "2026-09-01 · Freezer · Bought 30 · smallrat · $90", description: J({ id: "b2", type: "freezer", item: "smallrat", kind: "buy", qty: 30, price: 90, date: "2026-09-01", sortKey: sk("2026-09-01", 9) }) },
       // One fuzzy buy: 10 @ $15 ($1.50)
       { uid: "b3", summary: "2026-08-01 · Freezer · Bought 10 · fuzzy · $15", description: J({ id: "b3", type: "freezer", item: "fuzzy", kind: "buy", qty: 10, price: 15, date: "2026-08-01", sortKey: sk("2026-08-01", 9) }) },
+      // Freezer deducts on Pulled now (not on Fed): pulls matching the feeds below
+      { uid: "pu1", summary: "Pulled 8 smallrat", description: J({ id: "pu1", type: "freezer", item: "smallrat", kind: "pull", qty: 8, date: "2026-10-10", sortKey: sk("2026-10-10", 13) }) },
+      { uid: "pu2", summary: "Pulled 4 fuzzy", description: J({ id: "pu2", type: "freezer", item: "fuzzy", kind: "pull", qty: 4, date: "2026-10-14", sortKey: sk("2026-10-14", 13) }) },
       // Alpha: 5 feeds + 1 refuse of smallrat (6 * $2.60 = $15.60) + 1 fromShop without price ($0)
       ...Array.from({ length: 5 }, (_, i) => ({
         uid: `af${i}`, summary: `2026-10-0${i + 1} · Alpha · Fed`,
@@ -259,6 +264,7 @@ async function run() {
       ],
       "todo.reptile_log": [
         { uid: "b1", summary: "2026-11-01 · Freezer · Bought 10 · smallrat · $20", description: J({ id: "b1", type: "freezer", item: "smallrat", kind: "buy", qty: 10, price: 20, date: "2026-11-01", sortKey: sk("2026-11-01", 9) }) },
+        { uid: "pu3", summary: "Pulled 2 smallrat", description: J({ id: "pu3", type: "freezer", item: "smallrat", kind: "pull", qty: 2, date: "2026-11-12", sortKey: sk("2026-11-12", 11) }) },
         // 2 smallrat ($4) + 1 live with price ($4.50) + 1 fromShop without price ($0) + 2 pinky at fallback $1.25 ($2.50) = $11
         { uid: "f1", summary: "2026-11-05 · Delta · Fed", description: J({ id: "f1", type: "feed", animalId: "delta", freezerItem: "smallrat", date: "2026-11-05", sortKey: sk("2026-11-05", 12) }) },
         { uid: "f2", summary: "2026-11-12 · Delta · Fed", description: J({ id: "f2", type: "feed", animalId: "delta", freezerItem: "smallrat", date: "2026-11-12", sortKey: sk("2026-11-12", 12) }) },

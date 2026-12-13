@@ -77,21 +77,16 @@ setTimeout(async () => {
     );
     assert.ok(txt(rows[2]).includes("Last, Own Tools"), "quarantine row shows Last, Own Tools badge");
 
-    // Pull summary shows 'Pull 2 Small rat' with 'Not enough' (only 1 in freezer)
-    const pullCards = [...r.querySelectorAll(".fzgrid .fz")];
-    const smallPull = pullCards.find((el) => txt(el).includes("Pull 2 Small rat"));
-    assert.ok(smallPull, "Pull 2 Small rat card shown");
-    assert.ok(smallPull.classList.contains("low"), "Pull 2 Small rat flagged low");
-    assert.ok(txt(smallPull).includes("Short 1"), "Short caption for order item");
-    assert.ok([...r.querySelectorAll(".offrow")].some((el) => txt(el).includes("Order Or Bridge")), "order banner");
-    assert.ok(txt(smallPull.querySelector(".fzn")).startsWith("1"), "shows 1 in freezer for Small rat");
-
-    const pinkyPull = pullCards.find((el) => txt(el).includes("Pull 1 Pinky mouse"));
-    assert.ok(pinkyPull, "Pull 1 Pinky mouse card shown");
-    assert.ok(pinkyPull.classList.contains("low"), "Pinky pull flagged low");
-    assert.ok(txt(pinkyPull).includes("Buy 1 at Reptile Junction"), "Pinky buy caption");
+    // No pull tiles anymore; rows show the count left and a Pulled button
+    assert.ok(!txt(r.querySelector(".fllist")).includes("Pull 2"), "no pull tiles");
+    assert.ok(!r.querySelector(".fllist").previousElementSibling.classList.contains("fzgrid"), "no tile grid above rows");
+    assert.ok(txt(rows[0]).includes("left"), "row shows freezer count left");
+    assert.ok(rows[0].querySelector("[data-flpull]"), "Pulled button on the row");
+    // Shop Run banner (pinky: 0 in freezer, 1 needed) with a Bought button; order item gets Order Or Bridge
     const banners = [...r.querySelectorAll(".offrow")].map((el) => txt(el));
     assert.ok(banners.some((t) => t.includes("Shop Run") && t.includes("Buy 1 Pinky mouse")), "Shop Run banner");
+    assert.ok(banners.some((t) => t.includes("Order Or Bridge")), "order banner");
+    assert.ok(r.querySelector("[data-flbuy='pinky:1']"), "Bought button on shop banner");
 
     // Tapping a row opens that animal's modal
     rows[1].querySelector(".flinfo").click();
@@ -104,6 +99,14 @@ setTimeout(async () => {
     r.querySelectorAll(".flrow")[0].querySelector("[data-flfed]").click();
     await new Promise((x) => setTimeout(x, 30));
     assert.ok(calls.some((c) => c.includes("Corn") && c.includes("feed")), "Fed button logs a feed for Corn: " + calls.join(" | "));
+
+    // Pulled logs a freezer pull for the animal; Bought logs a freezer buy
+    r.querySelectorAll(".flrow")[0].querySelector("[data-flpull]").click();
+    await new Promise((x) => setTimeout(x, 30));
+    assert.ok(calls.some((c) => c.includes('"kind":"pull"') && c.includes("pinky") && c.includes("Corn")), "Pulled logs a pull: " + calls.join(" | "));
+    r.querySelector("[data-flbuy='pinky:1']").click();
+    await new Promise((x) => setTimeout(x, 30));
+    assert.ok(calls.some((c) => c.includes('"kind":"buy"') && c.includes("pinky")), "Bought logs a buy");
 
     // Compact mode on a Monday: no rows, short line
     w.Date.now = () => MON;
