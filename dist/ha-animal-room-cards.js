@@ -320,7 +320,7 @@ class RoomCardBase extends HTMLElement {
       <div><div class="muted small">Spent This Year</div><div class="big">${fmtMoney(yearSpent)}</div></div>
       ${hasSales ? `<div><div class="muted small">Net This Year</div><div class="big ${net >= 0 ? "pos" : "neg"}">${net >= 0 ? "+" : "−"}${fmtMoney(Math.abs(net))}</div></div>` : ""}
       ${extraStatsHtml}
-      <div class="muted small" style="flex-basis:100%">${msg ? `${msg}<br>` : ""}Tap for sales, purchases &amp; net ›</div>
+      <div class="muted small" style="flex-basis:100%">${msg ? `${msg}<br>` : ""}Tap For Sales, Purchases &amp; Net ›</div>
     </button>`;
   }
   _moneyModalHtml({ logEid, logOpts, entityLabel, sales = [], spends = [], extraKvs = [], byHtml }) {
@@ -1517,14 +1517,14 @@ class FishRoomCard extends RoomCardBase {
       const last = (ty) => { for (let i = mine.length - 1; i >= 0; i--) if (mine[i]._d.type === ty) return mine[i]; return null; };
       const lastWc = last("wc"), lastFilter = last("filter");
       const noWc = String(t.wcDays) === "0", wcDays = noWc ? 0 : (+t.wcDays || 30);
-      let status = "none", statusText = "No water change logged", nextWc = null;
+      let status = "none", statusText = "No Water Change Logged", nextWc = null;
       if (t.planned) { status = "planned"; statusText = "Planned"; }
-      else if (noWc) { status = "ok"; statusText = "WC only as needed"; }
+      else if (noWc) { status = "ok"; statusText = "WC Only As Needed"; }
       else if (lastWc) {
         nextWc = addDays(lastWc._d.date, wcDays);
         const left = daysBetween(today, nextWc);
         status = left < 0 ? "late" : left === 0 ? "due" : "ok";
-        statusText = left < 0 ? `WC overdue ${-left}d` : left === 0 ? "WC due today" : `WC in ${left}d`;
+        statusText = left < 0 ? `WC Overdue ${-left}d` : left === 0 ? "WC Due Today" : `WC In ${left}d`;
       }
       const molts = {};
       mine.filter((l) => l._d.type === "molt").forEach((l) => { const w = l._d.what || "Molt"; (molts[w] = molts[w] || []).push(l._d.date); });
@@ -1783,13 +1783,13 @@ class FishRoomCard extends RoomCardBase {
   }
   _tile(t) {
     const soft = t.moltInfo.filter((m) => m.soft);
-    return `<button class="tile st-${t.status}" data-open="${esc(t.uid)}">
+    return `<button class="tile st-${t.status === "ok" && t.gearDue.length && !t.planned ? "due" : t.status}" data-open="${esc(t.uid)}">
       <div class="tname">${esc(t.name)}</div>${this._show("size") ? `<div class="tsub">${esc(t.size || "")}</div>` : ""}
       ${this._show("status") ? `<div class="tstat">${esc(t.statusText)}</div>` : ""}
       ${t.lastWc && !t.planned && this._show("lastwc") ? `<div class="tsub">Last WC ${esc(ago(t.lastWc._d.date))}${t.lastWc._d.pct ? ` · ${t.lastWc._d.pct}%` : ""}</div>` : ""}
       ${t.started && this._show("since") ? `<div class="tsub">Since ${esc(sinceTxt(t.started).replace(/ \(.*\)$/, ""))}</div>` : ""}
       ${t.group === "Shrimp" && !t.planned && this._show("count") ? `<div class="tsub">${t.est != null ? `≈${Math.max(t.est, 0)} shrimp` : "Not counted yet"}</div>` : ""}
-      ${!this._show("alerts") ? "" : `${t.gearDue.length && !t.planned ? `<div class="badge warn">🧽 ${esc(t.gearDue.map((g) => g.name).join(", "))} ${t.gearDue.some((g) => g.late) ? "overdue" : t.gearDue.every((g) => g.never) ? "Never logged" : "due"}</div>` : ""}
+      ${!this._show("alerts") ? "" : `${t.gearDue.length && !t.planned ? `<div class="badge warn">🧽 ${esc(t.gearDue.map((g) => g.name).join(", "))} ${t.gearDue.some((g) => g.late) ? "Overdue" : t.gearDue.every((g) => g.never) ? "Never Logged" : "Due"}</div>` : ""}
       ${t.health && ["gone", "stalled"].includes(t.health.k) ? `<div class="badge warn">${esc(t.health.text)}</div>` : t.health && t.health.k === "good" ? `<div class="badge">🥚 Breeding</div>` : ""}
       ${soft.map((m) => `<div class="badge warn">🦐 ${esc(m.who)} molted ${esc(ago(m.last))}</div>`).join("")}`}
     </button>`;
@@ -1801,7 +1801,9 @@ class FishRoomCard extends RoomCardBase {
     const { tanks, tanksById, logs, sales, money } = this._model();
     const active = tanks.filter((t) => !t.archived);
     const live = active.filter((t) => !t.planned), planned = active.filter((t) => t.planned), archived = tanks.filter((t) => t.archived);
-    const dueN = live.filter((t) => t.status === "late" || t.status === "due" || t.gearDue.length).length;
+    const wcN = live.filter((t) => t.status === "late" || t.status === "due").length;
+    const gearN = live.filter((t) => t.gearDue.length).length;
+    const dueTxt = [wcN ? `${wcN} Water Change${wcN > 1 ? "s" : ""} Due` : "", gearN ? `${gearN} Tank${gearN > 1 ? "s" : ""} With Gear To Clean` : ""].filter(Boolean).join(" · ");
     const groups = F_GROUPS.concat([...new Set(live.map((t) => t.group).filter((g) => !F_GROUPS.includes(g)))]);
     const body = groups.map((g) => {
       const ts = live.filter((t) => (t.group || "Other") === g).sort((a, b) => (+a.order || 99) - (+b.order || 99));
@@ -1861,14 +1863,14 @@ class FishRoomCard extends RoomCardBase {
       const molters = t.moltInfo.map((m) => m.who);
       const alerts = [];
       t.moltInfo.filter((m) => m.soft).forEach((m) => alerts.push(`${m.who} molted ${ago(m.last)} — don't net until ${pretty(m.safeOn)}`));
-      if (!t.planned) t.gearDue.forEach((g) => alerts.push(`${g.name} ${g.late ? `overdue ${-g.left}d` : g.never ? "Never logged" : "due today"}`));
+      if (!t.planned) t.gearDue.forEach((g) => alerts.push(`${g.name} ${g.late ? `Overdue ${-g.left}d` : g.never ? "Never Logged" : "Due Today"}`));
       if (t.health && ["gone", "stalled"].includes(t.health.k)) alerts.push(t.health.text);
       const moltHtml = t.moltInfo.map((m) => `<div class="kv"><span>🦐 ${esc(m.who)}</span><span>Molted ${pretty(m.last)} (${ago(m.last)})${m.avg ? ` · ~${m.avg}-day cycle, next ≈ ${pretty(m.nextAbout)}` : ""}${m.soft ? `<br><b>🚫 Don't net until ${pretty(m.safeOn)}</b>` : ""}</span></div>`).join("");
       const popHtml = t.group === "Shrimp" && !t.planned && t.est != null
         ? `<div class="kv"><span>Estimate</span><span>≈${Math.max(t.est, 0)} (from ${esc(t.estFrom)}, plus added/born, minus sold/lost)</span></div>`
         : "";
       const lsHtml = t.livestock.length ? t.livestock.map((x) => `<div class="kv"><span>${esc(x.name)}</span><span>${x.count == null ? `<span class="muted">not counted</span>` : x.count}</span></div>`).join("") + `<div class="muted small">Sales, losses, additions and counts logged with a matching name update these. ✏️ Edit to fix one.</div>` : `<div class="muted small">No livestock listed. ✏️ Edit to add.</div>`;
-      const gearHtml = t.gear.map((g) => `<div class="kv gear"><span>${esc(g.name)}<br><span class="muted small">${esc(g.kind || "")}${g.every ? ` · every ${g.every}d` : ""}</span></span><span>${g.last ? `Cleaned ${esc(ago(g.last))}` : `<span class="muted">Never logged</span>`}${g.next ? `<br><span class="${g.late ? "neg" : g.due ? "warnc" : "muted"} small">${g.late ? `Overdue ${-g.left}d` : g.due ? "Due today" : `Due in ${g.left}d`}</span>` : ""}
+      const gearHtml = t.gear.map((g) => `<div class="kv gear"><span>${esc(g.name)}<br><span class="muted small">${esc(g.kind || "")}${g.every ? ` · every ${g.every}d` : ""}</span></span><span>${g.last ? `Cleaned ${esc(ago(g.last))}` : `<span class="muted">Never Logged</span>`}${g.next ? `<br><span class="${g.late ? "neg" : g.due ? "warnc" : "muted"} small">${g.late ? `Overdue ${-g.left}d` : g.due ? "Due Today" : `Due In ${g.left}d`}</span>` : ""}
         ${g.every ? `<br><button class="primary small" data-gear="${esc(g.name)}" ${busy ? "disabled" : ""}>✓ Cleaned</button>` : ""}</span></div>`).join("");
       const quickHtml = t.planned ? "" : `<div class="quick">${[20, 30, 50].map((p) => `<button class="qb" data-wc="${p}" ${busy ? "disabled" : ""}>💧 ${p}% WC</button>`).join("")}</div>
         <div class="quick"><button class="qb" data-ft="filter" ${busy ? "disabled" : ""}>🧽 Filter</button><button class="qb" data-ft="trim" ${busy ? "disabled" : ""}>✂️ Trim</button><button class="qb" data-ft="dose" ${busy ? "disabled" : ""}>🧪 Dosed</button>
@@ -1897,7 +1899,7 @@ class FishRoomCard extends RoomCardBase {
     this.shadowRoot.innerHTML = `<style>${STYLE}${this.THEME || ""}${this._styleExtra()}</style><ha-card>
       ${this._headHtml({
         titleHtml: `🐟 ${esc(this._lbl("title", "Fish Room"))}`,
-        summary: dueN ? `${dueN} tank${dueN > 1 ? "s" : ""} due` : "All tanks current",
+        summary: dueTxt || "All Tanks Current",
         subDef: `${live.length} tanks${planned.length ? ` + ${planned.length} planned` : ""}. Tap one to log or see its setup.`,
         extraBtn: `<button class="primary alt" id="addtankbtn">${esc(this._lbl("addtank", "➕ Tank"))}</button>`,
       })}

@@ -87,9 +87,9 @@ setTimeout(async () => {
     assert.ok(txt(r.getElementById("moneyopen")).includes("No purchases or sales logged yet"), "empty money tile shows empty message");
 
     // 4. Never-logged equipment due in header count, tile badge, and tank alerts
-    assert.ok(txt(r.querySelector(".head .big")).includes("1 tank due"), "never-logged equipment counts in header due count");
+    assert.ok(txt(r.querySelector(".head .big")).includes("1 Tank With Gear To Clean"), "never-logged equipment counts in header due count");
     const t1Tile = txt(r.querySelector("[data-open='t1']"));
-    assert.ok(t1Tile.includes("FX4") && t1Tile.includes("Never logged"), "tile badge shows Never logged: " + t1Tile);
+    assert.ok(t1Tile.includes("FX4") && t1Tile.includes("Never Logged"), "tile badge shows Never Logged: " + t1Tile);
 
     // 7. Shrimp detail screen: no "Not counted yet" or breeding lines without a Count
     r.querySelector("[data-open='t3']").click(); await tick();
@@ -109,9 +109,9 @@ setTimeout(async () => {
     assert.ok(!shrimpWithCount.includes("Unlogged breeding"), "no old unlogged breeding line");
     r.getElementById("close").click(); await tick();
 
-    // 1. Move: open t1, check alert has Never logged, click Move, save
+    // 1. Move: open t1, check alert has Never Logged, click Move, save
     r.querySelector("[data-open='t1']").click(); await tick();
-    assert.ok(txt(r.querySelector(".modal")).includes("FX4 Never logged"), "tank alert shows FX4 Never logged");
+    assert.ok(txt(r.querySelector(".modal")).includes("FX4 Never Logged"), "tank alert shows FX4 Never Logged");
     r.getElementById("movebtn").click(); await tick();
     const destOpts = [...r.getElementById("mv_dest").options].map((o) => o.value);
     assert.ok(destOpts.includes("hosp-10") && !destOpts.includes("old-tank") && !destOpts.includes("comm-40"), "dest select has other non-archived tanks only");
