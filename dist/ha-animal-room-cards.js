@@ -10905,8 +10905,10 @@ class HomeCard extends HTMLElement {
       items.length === 0
         ? "All Good"
         : items.length === 1
-          ? "1 Thing Needs You"
+          ? cleanAttentionLine(items[0]).replace(/^[^A-Za-z0-9]+/, "")
           : `${items.length} Things Need You`;
+    // One item: the headline is the item itself (no "1 Thing Needs You" plus the same thing repeated below).
+    const single = items.length === 1;
 
     let wxHtml = "";
     if (hero.weather && states[hero.weather]) {
@@ -10920,7 +10922,7 @@ class HomeCard extends HTMLElement {
       wxHtml = `<div class="wx num"><b>${esc(tempStr)}</b><span>${esc(condStr)}</span></div>`;
     }
 
-    const needsHtml = items
+    const needsHtml = (single ? [] : items)
       .map((line) => {
         const clean = cleanAttentionLine(line);
         return `<div class="need"><ha-icon icon="mdi:alert-circle-outline"></ha-icon><span>${esc(clean)}</span></div>`;
@@ -10948,7 +10950,7 @@ class HomeCard extends HTMLElement {
       `<div class="htop">` +
       `<div>` +
       `<div class="eyebrow">${esc(eyebrow)}</div>` +
-      `<div class="big">${esc(headline)}</div>` +
+      `<div class="big${single ? " one" : ""}">${single ? `<ha-icon icon="mdi:alert-circle-outline"></ha-icon>` : ""}${esc(headline)}</div>` +
       `</div>` +
       wxHtml +
       `</div>` +
@@ -11478,6 +11480,8 @@ h2 .more {
   font-weight: 800;
   letter-spacing: -.03em;
 }
+.big.one { font-size: clamp(22px, 5vw, 32px); line-height: 1.12; letter-spacing: -.02em; }
+.big.one ha-icon { --mdc-icon-size: .9em; color: var(--warn, #e9a94b); margin-right: .3em; vertical-align: -.08em; }
 .wx { margin-left: auto; text-align: right; flex: none; }
 .wx b { display: block; font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
 .wx span { font-size: 12px; color: var(--muted); font-weight: 600; }
