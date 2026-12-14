@@ -120,10 +120,20 @@ class RoomCardBase extends HTMLElement {
   setConfig(config) { this._config = config || {}; }
   getCardSize() { return 10; }
   getGridOptions() { return { columns: "full" }; }
+  // Optional config `open: "<item key>"` opens that item's detail popup once the data has loaded (used for screenshots and deep links).
+  _autoOpen() {
+    const want = this._config && this._config.open;
+    if (!want) return;
+    let tries = 0;
+    const t = setInterval(() => {
+      const el = [...this.shadowRoot.querySelectorAll("[data-open]")].find((e) => e.dataset.open === String(want) || (e.querySelector(".tname") && e.querySelector(".tname").textContent.trim() === String(want)));
+      if (el) { clearInterval(t); el.click(); } else if (++tries > 40) clearInterval(t);
+    }, 300);
+  }
   set hass(hass) {
     const first = !this._hass;
     this._hass = hass;
-    if (first) { this._state = {}; this._data = {}; this.attachShadow({ mode: "open" }); this._subscribe(); this._render(); }
+    if (first) { this._state = {}; this._data = {}; this.attachShadow({ mode: "open" }); this._subscribe(); this._render(); this._autoOpen(); }
     else if (this._wantsLive && !this.shadowRoot.activeElement && Date.now() - (this._lastLive || 0) > 30000) { this._lastLive = Date.now(); this._render(); }
   }
   connectedCallback() { if (this._hass && !this._subs) this._subscribe(); }
@@ -277,7 +287,7 @@ class RoomCardBase extends HTMLElement {
   // ---- uniform page structure helpers ----
   _headHtml({ titleHtml, summary, subKey = "subtitle", subDef = "", extraBtn = "" }) {
     return `<div class="head"><div><div class="title">${titleHtml}</div><div class="big">${esc(summary)}</div><div class="muted">${esc(this._lbl(subKey, subDef))}</div></div>
-      <div class="hbtns"><button class="primary alt" id="buyopen">${esc(this._lbl("purchase", "🧾 Purchase"))}</button><button class="primary alt" id="saleopen">${esc(this._lbl("sale", "💵 Sale"))}</button>${extraBtn}</div></div>`;
+      <div class="hbtns${((extraBtn || "").match(/<button/g) || []).length >= 2 ? " four" : ""}"><button class="primary alt" id="buyopen">${esc(this._lbl("purchase", "🧾 Purchase"))}</button><button class="primary alt" id="saleopen">${esc(this._lbl("sale", "💵 Sale"))}</button>${extraBtn}</div></div>`;
   }
   _sect(title, opts = {}) {
     const label = opts.rawTitle ? title : esc(title);
@@ -634,7 +644,7 @@ class RoomCardBase extends HTMLElement {
 const STYLE = `
 ha-card { padding: 16px; }
 .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
-@media (max-width: 560px) { .head { flex-direction: column; } .hbtns { width: 100%; flex-wrap: nowrap; justify-content: stretch; } .hbtns button { flex: 1 1 0; min-width: 0; padding-left: 6px; padding-right: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hbtns:has(> :nth-child(4)) { display: grid; grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .head { flex-direction: column; } .hbtns { width: 100%; flex-wrap: nowrap; justify-content: stretch; } .hbtns button { flex: 1 1 0; min-width: 0; padding-left: 6px; padding-right: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hbtns.four { display: grid; grid-template-columns: 1fr 1fr; } }
 .title { font-size: 1.5em; font-weight: 700; }
 .big { font-size: 1.15em; font-weight: 600; margin-top: 2px; }
 .muted { color: var(--secondary-text-color); font-size: .9em; }
