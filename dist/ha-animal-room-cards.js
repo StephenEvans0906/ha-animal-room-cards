@@ -10041,6 +10041,7 @@ const DAY_MS = 86400000;
 const HOLD_MS = 500;
 const MOVE_TOLERANCE_PX = 10;
 const CAM_REFRESH_MS = 10000;
+const CHART_REFRESH_MS = 10 * 60 * 1000;
 
 const DOT_COLORS = {
   green: "var(--good)",
@@ -10056,6 +10057,18 @@ const BAR_COLORS = {
   amber: "var(--warn)",
   red: "var(--bad)",
 };
+
+const TILE_TONES = new Set(["green", "amber", "red", "gray"]);
+
+const CHART_COLORS = {
+  green: "var(--good)",
+  amber: "var(--warn)",
+  red: "var(--bad)",
+  blue: "var(--info)",
+  gray: "var(--muted)",
+};
+
+const CHART_COLOR_CYCLE = ["blue", "green", "amber", "red"];
 
 const WEATHER_ICONS = {
   "clear-night": "mdi:weather-night",
@@ -10076,7 +10089,7 @@ const WEATHER_ICONS = {
 };
 
 const KNOWN_SECTIONS = new Set([
-  "tiles", "truck", "agenda", "packages", "cameras", "weather", "animals", "rows", "chips",
+  "tiles", "truck", "agenda", "packages", "cameras", "weather", "animals", "rows", "chips", "chart",
 ]);
 
 const esc = (s) =>
@@ -10160,12 +10173,68 @@ const withFallbackEntity = (tap, entity) => {
   return tap;
 };
 
+const fmtChartTime = (ms, hours) => {
+  const d = new Date(ms);
+  const h = d.getHours();
+  const ampm = h >= 12 ? "PM" : "AM";
+  const h12 = h % 12 || 12;
+  const timeStr = `${h12} ${ampm}`;
+  return hours > 48 ? `${DAYS_SHORT[d.getDay()]} ${timeStr}` : timeStr;
+};
+
+const fmtChartVal = (val, unit) => {
+  if (!Number.isFinite(val)) return "—";
+  const fixed = val.toFixed(1);
+  let numStr = fixed.endsWith(".0") ? fixed.slice(0, -2) : fixed;
+  if (numStr === "-0") numStr = "0";
+  return unit ? `${numStr}${unit}` : numStr;
+};
+
+const parseChartSeries = (arr, t0, t1) => {
+  if (!Array.isArray(arr) || !arr.length) return [];
+  const raw = [];
+  for (let i = 0; i < arr.length; i++) {
+    const p = arr[i];
+    if (!p || typeof p !== "object") continue;
+    const rawTs = p.lu !== undefined && p.lu !== null ? p.lu : p.lc;
+    if (rawTs === undefined || rawTs === null || rawTs === "") continue;
+    const tsSec = Number(rawTs);
+    if (!Number.isFinite(tsSec) || tsSec <= 0) continue;
+    const rawVal = p.s !== undefined ? p.s : p.state;
+    if (rawVal === null || rawVal === undefined || typeof rawVal === "boolean") continue;
+    const strVal = String(rawVal).trim();
+    if (!strVal) continue;
+    const val = Number(strVal);
+    if (!Number.isFinite(val)) continue;
+    raw.push([tsSec * 1000, val]);
+  }
+  if (!raw.length) return [];
+  if (raw.length > 1) {
+    let sorted = true;
+    for (let i = 1; i < raw.length; i++) {
+      if (raw[i][0] < raw[i - 1][0]) { sorted = false; break; }
+    }
+    if (!sorted) raw.sort((a, b) => a[0] - b[0]);
+  }
+  const pts = [];
+  let before = null;
+  for (let i = 0; i < raw.length; i++) {
+    const pt = raw[i];
+    if (pt[0] < t0) before = pt;
+    else if (pt[0] <= t1) pts.push(pt);
+  }
+  if (before && (!pts.length || pts[0][0] > t0)) {
+    pts.unshift([t0, before[1]]);
+  }
+  return pts;
+};
+
 const collectEntities = (config) => {
   const set = new Set();
   const add = (e) => {
     if (typeof e === "string" && e.trim()) set.add(e.trim());
   };
-  const hero = config && config.hero;
+  const hero = config && typeof config.hero === "object" ? config.hero : null;
   if (hero) {
     add(hero.weather);
     for (const p of hero.people || []) if (p) add(p.entity);
@@ -10223,6 +10292,11 @@ class HomeCard extends HTMLElement {
     this._forecasts = {};
     this._forecastVersion = 0;
 
+    this._charts = new Map();
+    this._chartVersion = 0;
+    this._chartGen = 0;
+    this._chartTimer = null;
+
     this._askEl = null;
     this._domReady = false;
     this._heroEl = null;
@@ -10250,6 +10324,9 @@ class HomeCard extends HTMLElement {
     this._pkgLoaded = {};
     this._pkgStateRef = {};
     this._pkgExpanded = {};
+    this._charts.clear();
+    this._chartGen++;
+    this._syncChartTimer();
 
     if (this._domReady) {
       this._buildStructure();
@@ -10259,6 +10336,7 @@ class HomeCard extends HTMLElement {
       this._subscribeAll();
       this._checkPackagesFetch(this._hass);
       this._syncCameraTimer();
+      this._syncChartTimer();
       this._syncEmbeddedHass(this._hass);
       this._requestRender(true);
     }
@@ -10287,6 +10365,7 @@ class HomeCard extends HTMLElement {
       }
       this._checkPackagesFetch(hass);
       this._syncCameraTimer();
+      this._syncChartTimer();
       this._syncEmbeddedHass(hass);
       this._requestRender(false);
     }
@@ -10298,12 +10377,14 @@ class HomeCard extends HTMLElement {
       this._subscribeAll();
     }
     this._syncCameraTimer();
+    this._syncChartTimer();
   }
 
   disconnectedCallback() {
     this._unsubscribeAll();
     this._unbindConnReady();
     this._clearCamTimer();
+    this._clearChartTimer();
     this._clearHold();
     if (this._rafId !== null) {
       if (typeof cancelAnimationFrame === "function") cancelAnimationFrame(this._rafId);
@@ -10352,6 +10433,152 @@ class HomeCard extends HTMLElement {
       clearInterval(this._camTimer);
       this._camTimer = null;
     }
+  }
+
+  _hasCharts() {
+    return Boolean(
+      this._config &&
+      Array.isArray(this._config.sections) &&
+      this._config.sections.some((s) => s && s.type === "chart")
+    );
+  }
+
+  _syncChartTimer() {
+    if (this.isConnected && this._hasCharts()) {
+      if (!this._chartTimer) {
+        this._chartTimer = setInterval(() => {
+          this._refreshCharts();
+        }, CHART_REFRESH_MS);
+      }
+    } else {
+      this._clearChartTimer();
+    }
+  }
+
+  _clearChartTimer() {
+    if (this._chartTimer) {
+      clearInterval(this._chartTimer);
+      this._chartTimer = null;
+    }
+  }
+
+  _refreshCharts() {
+    if (!this.isConnected || !this._hass || !this._config) return;
+    const sections = this._config.sections || [];
+    for (let i = 0; i < sections.length; i++) {
+      const sec = sections[i];
+      if (!sec || sec.type !== "chart") continue;
+      if (!this._charts.has(i) || !this._isShown(sec)) continue;
+      this._fetchChart(i, sec, true);
+    }
+  }
+
+  _fetchChart(idx, sec, isRefresh) {
+    const hass = this._hass;
+    const hours = typeof sec.hours === "number" && Number.isFinite(sec.hours) && sec.hours > 0 ? sec.hours : 24;
+    const endMs = Date.now();
+    const startMs = endMs - hours * 3600000;
+    const series = Array.isArray(sec.series) ? sec.series : [];
+    const entityIds = [
+      ...new Set(
+        series
+          .map((s) => (s && typeof s.entity === "string" ? s.entity.trim() : ""))
+          .filter(Boolean)
+      ),
+    ];
+
+    const existing = this._charts.get(idx);
+    const seq = ((existing && existing.seq) || 0) + 1;
+    const gen = this._chartGen;
+
+    if (!entityIds.length) {
+      const entry = { status: "empty", seq, t0: startMs, t1: endMs, hours, seriesPts: series.map(() => []) };
+      this._charts.set(idx, entry);
+      if (isRefresh) {
+        this._chartVersion++;
+        this._requestRender(false);
+      }
+      return entry;
+    }
+
+    if (!hass || typeof hass.callWS !== "function") {
+      const entry = { status: "error", seq, t0: startMs, t1: endMs, hours, seriesPts: [] };
+      this._charts.set(idx, entry);
+      if (isRefresh) {
+        this._chartVersion++;
+        this._requestRender(false);
+      }
+      return entry;
+    }
+
+    const entry = isRefresh && existing
+      ? { ...existing, seq }
+      : { status: "loading", seq, t0: startMs, t1: endMs, hours, seriesPts: [] };
+    this._charts.set(idx, entry);
+
+    let wsPromise;
+    try {
+      wsPromise = hass.callWS({
+        type: "history/history_during_period",
+        start_time: new Date(startMs).toISOString(),
+        end_time: new Date(endMs).toISOString(),
+        entity_ids: entityIds,
+        minimal_response: true,
+        no_attributes: true,
+        significant_changes_only: false,
+      });
+    } catch (e) {
+      const errEntry = isRefresh && existing && existing.status === "ready"
+        ? { ...existing, seq }
+        : { status: "error", seq, t0: startMs, t1: endMs, hours, seriesPts: [] };
+      this._charts.set(idx, errEntry);
+      if (isRefresh) {
+        this._chartVersion++;
+        this._requestRender(false);
+      }
+      return errEntry;
+    }
+
+    Promise.resolve(wsPromise).then(
+      (res) => {
+        const cur = this._charts.get(idx);
+        if (gen !== this._chartGen || !cur || cur.seq !== seq) return;
+        if (!res || typeof res !== "object") {
+          if (!isRefresh || cur.status !== "ready") {
+            this._charts.set(idx, { status: "error", seq, t0: startMs, t1: endMs, hours, seriesPts: [] });
+          }
+          this._chartVersion++;
+          this._requestRender(false);
+          return;
+        }
+        const seriesPts = series.map((s) => {
+          const eid = s && typeof s.entity === "string" ? s.entity.trim() : "";
+          return eid ? parseChartSeries(res[eid], startMs, endMs) : [];
+        });
+        const hasAny = seriesPts.some((pts) => pts.length > 0);
+        this._charts.set(idx, {
+          status: hasAny ? "ready" : "empty",
+          seq,
+          t0: startMs,
+          t1: endMs,
+          hours,
+          seriesPts,
+        });
+        this._chartVersion++;
+        this._requestRender(false);
+      },
+      () => {
+        const cur = this._charts.get(idx);
+        if (gen !== this._chartGen || !cur || cur.seq !== seq) return;
+        if (!isRefresh || cur.status !== "ready") {
+          this._charts.set(idx, { status: "error", seq, t0: startMs, t1: endMs, hours, seriesPts: [] });
+        }
+        this._chartVersion++;
+        this._requestRender(false);
+      }
+    );
+
+    return entry;
   }
 
   _tv(key) {
@@ -10504,6 +10731,7 @@ class HomeCard extends HTMLElement {
       `U:${(hass && hass.user && hass.user.id) || ""}`,
       `P:${this._pkgVersion}`,
       `F:${this._forecastVersion}`,
+      `H:${this._chartVersion}`,
     ];
     if (this._hasCameras()) {
       parts.push(`C:${Math.floor(Date.now() / CAM_REFRESH_MS)}`);
@@ -10569,7 +10797,7 @@ class HomeCard extends HTMLElement {
     this._wrapEl.textContent = "";
     this._sectionHosts = [];
 
-    if (this._config.hero) {
+    if (this._config.hero && typeof this._config.hero === "object") {
       this._heroEl = document.createElement("section");
       this._heroEl.className = "card hero";
       this._wrapEl.appendChild(this._heroEl);
@@ -10886,7 +11114,7 @@ class HomeCard extends HTMLElement {
   }
 
   _renderHero() {
-    if (!this._heroEl || !this._config || !this._config.hero) return;
+    if (!this._heroEl || !this._config || !this._config.hero || typeof this._config.hero !== "object") return;
     const hero = this._config.hero;
     const states = (this._hass && this._hass.states) || {};
     const now = new Date(Date.now());
@@ -10977,7 +11205,11 @@ class HomeCard extends HTMLElement {
     for (const item of sec.items || []) {
       if (!this._isShown(item)) continue;
       const st = item.entity ? states[item.entity] : null;
-      const isOn = item.on_t ? this._truthy(item.on_t) : Boolean(st && st.state === "on");
+      const isOn = (item.tone_t && !item.entity)
+        ? false
+        : (item.on_t ? this._truthy(item.on_t) : Boolean(st && st.state === "on"));
+      const rawTone = item.tone_t ? this._tv(item.tone_t).toLowerCase() : "";
+      const tone = TILE_TONES.has(rawTone) ? rawTone : "";
 
       let sub = "";
       if (item.state_t) {
@@ -10998,8 +11230,9 @@ class HomeCard extends HTMLElement {
       const tap = withFallbackEntity(item.tap, item.entity);
       const hold = withFallbackEntity(item.hold, item.entity);
       const act = this._regAction(tap, hold);
+      const tileCls = `t${isOn ? " on" : ""}${tone ? ` tone-${tone}` : ""}`;
       tiles.push(
-        `<div class="t${isOn ? " on" : ""}"${act}>` +
+        `<div class="${tileCls}"${act}>` +
         `<div class="ico"><ha-icon icon="${esc(item.icon || "mdi:lightbulb")}"></ha-icon></div>` +
         `<div class="tx"><b>${esc(item.name || "")}</b><span>${esc(sub)}</span></div>` +
         `</div>`
@@ -11314,6 +11547,170 @@ class HomeCard extends HTMLElement {
     return this._sectionHeader(sec) + `<div class="pets">${chips.join("")}</div>`;
   }
 
+  _renderChart(sec, idx) {
+    let entry = this._charts.get(idx);
+    if (!entry && this._hass) {
+      entry = this._fetchChart(idx, sec, false);
+    }
+    const head = this._sectionHeader(sec);
+    if (!entry || entry.status === "loading") {
+      return head + `<div class="chart-state">Loading…</div>`;
+    }
+    if (entry.status === "error") {
+      return head + `<div class="chart-state">Couldn't Load History</div>`;
+    }
+    if (entry.status === "empty") {
+      return head + `<div class="chart-state">No Data Yet</div>`;
+    }
+
+    const series = Array.isArray(sec.series) ? sec.series : [];
+    const seriesPts = entry.seriesPts || [];
+    const unit = typeof sec.unit === "string" ? sec.unit : "";
+    const hours = entry.hours || 24;
+    const t0 = entry.t0;
+    const t1 = entry.t1 > t0 ? entry.t1 : t0 + 1;
+
+    let dataMin = Infinity;
+    let dataMax = -Infinity;
+    for (let si = 0; si < seriesPts.length; si++) {
+      const pts = seriesPts[si];
+      for (let k = 0; k < pts.length; k++) {
+        const v = pts[k][1];
+        if (v < dataMin) dataMin = v;
+        if (v > dataMax) dataMax = v;
+      }
+    }
+    if (!Number.isFinite(dataMin) || !Number.isFinite(dataMax)) {
+      return head + `<div class="chart-state">No Data Yet</div>`;
+    }
+
+    const hasMin = typeof sec.min === "number" && Number.isFinite(sec.min);
+    const hasMax = typeof sec.max === "number" && Number.isFinite(sec.max);
+    let yMin;
+    let yMax;
+    if (hasMin && hasMax) {
+      yMin = sec.min;
+      yMax = sec.max > sec.min ? sec.max : sec.min + 1;
+    } else if (hasMin) {
+      yMin = sec.min;
+      const span = Math.max(0, dataMax - yMin);
+      yMax = dataMax + span * 0.05;
+      if (yMax - yMin < 1) yMax = yMin + 1;
+    } else if (hasMax) {
+      yMax = sec.max;
+      const span = Math.max(0, yMax - dataMin);
+      yMin = dataMin - span * 0.05;
+      if (yMax - yMin < 1) yMin = yMax - 1;
+    } else {
+      const span = dataMax - dataMin;
+      const pad = span * 0.05;
+      yMin = dataMin - pad;
+      yMax = dataMax + pad;
+      if (yMax - yMin < 1) {
+        const mid = (yMin + yMax) / 2;
+        yMin = mid - 0.5;
+        yMax = mid + 0.5;
+      }
+    }
+
+    const W = 600;
+    const H = 180;
+    const padL = 48;
+    const padR = 10;
+    const padT = 14;
+    const padB = 26;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const mapX = (t) => padL + ((t - t0) / (t1 - t0)) * plotW;
+    const mapY = (v) => {
+      const clamped = Math.max(yMin, Math.min(yMax, v));
+      return padT + plotH - ((clamped - yMin) / (yMax - yMin)) * plotH;
+    };
+    const fmtC = (n) => Number(n.toFixed(1));
+
+    const yLevels = [
+      { v: yMax, y: padT, lbl: `${Math.round(yMax)}${unit}` },
+      { v: (yMin + yMax) / 2, y: padT + plotH / 2, lbl: `${Math.round((yMin + yMax) / 2)}` },
+      { v: yMin, y: padT + plotH, lbl: `${Math.round(yMin)}` },
+    ];
+    const gridHtml = yLevels
+      .map(
+        (lv) =>
+          `<line class="chart-grid" x1="${padL}" y1="${fmtC(lv.y)}" x2="${W - padR}" y2="${fmtC(lv.y)}"/>` +
+          `<text class="chart-ylbl" x="${padL - 8}" y="${fmtC(lv.y)}" text-anchor="end" dominant-baseline="middle">${esc(lv.lbl)}</text>`
+      )
+      .join("");
+
+    const xMarks = [
+      { ts: t0, x: padL, anchor: "start" },
+      { ts: (t0 + t1) / 2, x: padL + plotW / 2, anchor: "middle" },
+      { ts: t1, x: W - padR, anchor: "end" },
+    ];
+    const xLblHtml = xMarks
+      .map(
+        (xm) =>
+          `<text class="chart-xlbl" x="${fmtC(xm.x)}" y="${H - 6}" text-anchor="${xm.anchor}">${esc(fmtChartTime(xm.ts, hours))}</text>`
+      )
+      .join("");
+
+    const seriesMeta = series.map((s, si) => {
+      const rawCol = s && typeof s.color === "string" ? s.color.trim().toLowerCase() : "";
+      const colKey = Object.prototype.hasOwnProperty.call(CHART_COLORS, rawCol)
+        ? rawCol
+        : CHART_COLOR_CYCLE[si % CHART_COLOR_CYCLE.length];
+      return {
+        name: (s && s.name) || (s && s.entity) || "",
+        color: CHART_COLORS[colKey],
+        pts: seriesPts[si] || [],
+      };
+    });
+
+    const pathsHtml = seriesMeta
+      .map((sm, si) => {
+        const pts = sm.pts;
+        if (!pts.length) return "";
+        let d = `M ${fmtC(mapX(pts[0][0]))} ${fmtC(mapY(pts[0][1]))}`;
+        for (let k = 1; k < pts.length; k++) {
+          const xk = fmtC(mapX(pts[k][0]));
+          const yPrev = fmtC(mapY(pts[k - 1][1]));
+          const yk = fmtC(mapY(pts[k][1]));
+          d += ` L ${xk} ${yPrev} L ${xk} ${yk}`;
+        }
+        const last = pts[pts.length - 1];
+        if (last[0] < t1 || pts.length === 1) {
+          d += ` L ${fmtC(mapX(t1))} ${fmtC(mapY(last[1]))}`;
+        }
+        return `<path class="chart-line" data-series="${si}" d="${d}" fill="none" stroke="${sm.color}"/>`;
+      })
+      .join("");
+
+    const svgHtml =
+      `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(sec.title || "Chart")}">` +
+      gridHtml +
+      pathsHtml +
+      xLblHtml +
+      `</svg>`;
+
+    const legendHtml =
+      `<div class="chart-leg">` +
+      seriesMeta
+        .map((sm) => {
+          const latest = sm.pts.length ? sm.pts[sm.pts.length - 1][1] : NaN;
+          return (
+            `<span class="chart-leg-item">` +
+            `<span class="dot" style="--c:${sm.color}"></span>` +
+            `<span class="chart-leg-name">${esc(sm.name)}</span>` +
+            `<b class="chart-leg-val num">${esc(fmtChartVal(latest, unit))}</b>` +
+            `</span>`
+          );
+        })
+        .join("") +
+      `</div>`;
+
+    return head + svgHtml + legendHtml;
+  }
+
   _render() {
     if (!this._domReady || !this._config) return;
     this._actions = [];
@@ -11350,6 +11747,7 @@ class HomeCard extends HTMLElement {
         else if (sec.type === "animals") html = this._renderAnimals(sec);
         else if (sec.type === "rows") html = this._renderRows(sec);
         else if (sec.type === "chips") html = this._renderChipsSection(sec);
+        else if (sec.type === "chart") html = this._renderChart(sec, i);
         host.el.innerHTML = html;
       }
     }
@@ -11548,6 +11946,22 @@ h2 .more {
   background: color-mix(in srgb, var(--on) 18%, transparent);
   color: var(--on);
 }
+.t.tone-green .ico {
+  background: color-mix(in srgb, var(--good) 18%, transparent);
+  color: var(--good);
+}
+.t.tone-amber .ico {
+  background: color-mix(in srgb, var(--warn) 18%, transparent);
+  color: var(--warn);
+}
+.t.tone-red .ico {
+  background: color-mix(in srgb, var(--bad) 18%, transparent);
+  color: var(--bad);
+}
+.t.tone-gray .ico {
+  background: #20262c;
+  color: var(--muted);
+}
 .t .tx { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
 .t .tx b {
   font-size: 13px;
@@ -11647,6 +12061,58 @@ h2 .more {
 }
 .days b { color: var(--text); font-size: 14px; }
 .pets { display: flex; gap: 8px; flex-wrap: wrap; }
+/* chart */
+.chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.chart-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+  opacity: .75;
+}
+.chart-ylbl, .chart-xlbl {
+  fill: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
+}
+.chart-line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: miter;
+  stroke-linecap: butt;
+  vector-effect: non-scaling-stroke;
+}
+.chart-leg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
+}
+.chart-leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  min-width: 0;
+}
+.chart-leg-val {
+  color: var(--text);
+  font-weight: 700;
+}
+.chart-state {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 20px 0;
+  text-align: center;
+}
 /* interactions */
 [data-act] {
   cursor: pointer;
