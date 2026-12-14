@@ -37,6 +37,30 @@ const CATEGORIES = [
 const TOTAL_ENTITY = "sensor.budget_variable_total";
 const SNAPSHOT_ENTITY = "sensor.budget_snapshot";
 const TX_LIST_ENTITY = "todo.budget_snapshot";
+const BRIEF_LIST_ENTITY = "todo.morning_brief";
+const REPLIES_LIST_ENTITY = "todo.brief_replies";
+
+const FALLBACK_CATEGORIES = [
+  "Groceries",
+  "Restaurants & Bars",
+  "Pets",
+  "Gas",
+  "Household",
+  "Medical",
+  "Auto Maintenance",
+  "Shopping",
+  "Home Improvement",
+  "Entertainment & Recreation",
+  "Personal",
+  "Gifts",
+  "Coffee Shops",
+  "Electronics & Tech",
+  "Clothing & Shoes",
+  "Streaming",
+  "Child Activities",
+  "Cash & ATM",
+  "Travel & Vacation",
+];
 
 const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({
@@ -96,14 +120,66 @@ const parseTxResponse = (res) => {
     const merchant = typeof row[1] === "string" ? row[1].trim() : String(row[1] ?? "").trim();
     const amount = Number(row[2]);
     const category = typeof row[3] === "string" ? row[3].trim() : "";
+    const id = row.length >= 5 && typeof row[4] === "string" ? row[4].trim() : "";
     if (!Number.isFinite(amount) || !category) continue;
-    tx.push({ date, merchant, amount, category, catKey: category.toLowerCase() });
+    tx.push({ date, merchant, amount, category, catKey: category.toLowerCase(), id });
   }
   return {
     written: typeof parsed.written === "string" ? parsed.written.trim() : "",
     month: typeof parsed.month === "string" ? parsed.month.trim() : "",
     tx,
   };
+};
+
+const parseBriefCategories = (res) => {
+  const items = res && Array.isArray(res.items) ? res.items : null;
+  if (!items) return FALLBACK_CATEGORIES;
+  const item = items.find(
+    (it) => it && typeof it.summary === "string" && it.summary.trim() === "Brief"
+  );
+  if (!item || typeof item.description !== "string" || !item.description.trim()) {
+    return FALLBACK_CATEGORIES;
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(item.description);
+  } catch {
+    return FALLBACK_CATEGORIES;
+  }
+  if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.categories)) {
+    return FALLBACK_CATEGORIES;
+  }
+  const cats = parsed.categories
+    .filter((c) => typeof c === "string" && c.trim())
+    .map((c) => c.trim());
+  return cats.length ? cats : FALLBACK_CATEGORIES;
+};
+
+const parseQueuedReplies = (res) => {
+  const map = new Map();
+  const items = res && Array.isArray(res.items) ? res.items : null;
+  if (!items) return map;
+  for (const it of items) {
+    if (!it || it.status !== "needs_action") continue;
+    if (typeof it.description !== "string" || !it.description.trim()) continue;
+    let parsed;
+    try {
+      parsed = JSON.parse(it.description);
+    } catch {
+      continue;
+    }
+    if (!parsed || typeof parsed !== "object") continue;
+    const ref = typeof parsed.ref === "string" ? parsed.ref.trim() : "";
+    const kind = typeof parsed.kind === "string" ? parsed.kind.trim() : "";
+    if (!ref) continue;
+    if (kind === "recat" || kind === "ask_ok") {
+      const val = parsed.value != null ? String(parsed.value).trim() : "";
+      if (val) map.set(ref, `→ ${val}`);
+    } else if (kind === "note") {
+      map.set(ref, "→ Described");
+    }
+  }
+  return map;
 };
 
 const colorFor = (pct) => (pct > 100 ? "var(--bad)" : pct >= 85 ? "var(--warn)" : "var(--good)");
@@ -163,6 +239,15 @@ class BudgetCard extends HTMLElement {
     this._txState = "idle";
     this._txData = null;
     this._txReqId = 0;
+    this._briefCats = FALLBACK_CATEGORIES;
+    this._queuedRemote = new Map();
+    this._queuedSession = new Map();
+    this._editTxId = null;
+    this._editNote = "";
+    this._editBusy = false;
+    this._toastMsg = "";
+    this._toastErr = false;
+    this._toastTimer = null;
     this._onWinKey = (e) => {
       if (e.key === "Escape" && this._openCat) {
         e.preventDefault();
@@ -173,6 +258,10 @@ class BudgetCard extends HTMLElement {
 
   disconnectedCallback() {
     window.removeEventListener("keydown", this._onWinKey);
+    if (this._toastTimer) {
+      clearTimeout(this._toastTimer);
+      this._toastTimer = null;
+    }
   }
 
   static getStubConfig() {
@@ -194,11 +283,49 @@ class BudgetCard extends HTMLElement {
   _ensureShadow() {
     if (this.shadowRoot) return;
     this.attachShadow({ mode: "open" });
+    this.shadowRoot.addEventListener("input", (e) => {
+      const t = e.target;
+      if (t && t.classList && t.classList.contains("ed-input")) {
+        this._editNote = t.value;
+      }
+    });
     this.shadowRoot.addEventListener("click", (e) => {
       const t = e.target;
       if (!t || typeof t.closest !== "function") return;
       if (t.classList.contains("modal-bg") || t.closest("[data-close]")) {
         this._closeModal();
+        return;
+      }
+      const editBtn = t.closest(".tx-edit");
+      if (editBtn) {
+        if (this._editBusy) return;
+        const id = editBtn.getAttribute("data-tx-id");
+        if (!id) return;
+        if (this._editTxId === id) {
+          this._editTxId = null;
+          this._editNote = "";
+        } else {
+          this._editTxId = id;
+          this._editNote = "";
+        }
+        this._render();
+        return;
+      }
+      const recatBtn = t.closest("[data-recat]");
+      if (recatBtn) {
+        const cat = recatBtn.getAttribute("data-recat");
+        if (cat) this._submitRecat(cat);
+        return;
+      }
+      if (t.closest("[data-send-note]")) {
+        this._submitNote();
+        return;
+      }
+      if (t.closest("[data-cancel-edit]")) {
+        if (this._editBusy) return;
+        this._editTxId = null;
+        this._editNote = "";
+        this._render();
         return;
       }
       const bar = t.closest("[data-cat]");
@@ -213,9 +340,16 @@ class BudgetCard extends HTMLElement {
         this._closeModal();
         return;
       }
-      if (e.key !== "Enter" && e.key !== " ") return;
       const t = e.target;
       if (!t || typeof t.closest !== "function") return;
+      if (t.classList && t.classList.contains("ed-input")) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          this._submitNote();
+        }
+        return;
+      }
+      if (e.key !== "Enter" && e.key !== " ") return;
       const bar = t.closest("[data-cat]");
       if (bar) {
         e.preventDefault();
@@ -223,6 +357,136 @@ class BudgetCard extends HTMLElement {
         if (cat) this._openModal(cat);
       }
     });
+  }
+
+  _isEditorInputFocused() {
+    const active = this.shadowRoot && this.shadowRoot.activeElement;
+    return Boolean(active && active.classList && active.classList.contains("ed-input"));
+  }
+
+  _getQueuedText(id) {
+    if (!id) return "";
+    return this._queuedSession.get(id) || this._queuedRemote.get(id) || "";
+  }
+
+  _findTxById(id) {
+    if (!id || !this._txData || !Array.isArray(this._txData.tx)) return null;
+    return this._txData.tx.find((r) => r.id === id) || null;
+  }
+
+  _showToast(msg, isErr = false) {
+    this._toastMsg = String(msg || "");
+    this._toastErr = Boolean(isErr);
+    if (this._toastTimer) {
+      clearTimeout(this._toastTimer);
+      this._toastTimer = null;
+    }
+    const el = this.shadowRoot && this.shadowRoot.querySelector(".toast");
+    if (el) {
+      el.textContent = this._toastMsg;
+      el.classList.toggle("show", Boolean(this._toastMsg));
+      el.classList.toggle("err", this._toastErr);
+    }
+    if (this._toastMsg) {
+      this._toastTimer = setTimeout(() => {
+        this._toastTimer = null;
+        this._toastMsg = "";
+        this._toastErr = false;
+        const t = this.shadowRoot && this.shadowRoot.querySelector(".toast");
+        if (t) {
+          t.textContent = "";
+          t.classList.remove("show", "err");
+        }
+      }, 4000);
+    }
+  }
+
+  async _sendBriefReply(serviceData) {
+    const conn = this._hass && this._hass.connection;
+    if (!conn || typeof conn.sendMessagePromise !== "function") {
+      throw new Error("Not connected");
+    }
+    const res = await conn.sendMessagePromise({
+      type: "call_service",
+      domain: "script",
+      service: "brief_reply",
+      service_data: serviceData,
+      return_response: true,
+    });
+    const resp = res && res.response;
+    if (!resp || resp.ok !== true) {
+      throw new Error((resp && resp.error) || "Request failed");
+    }
+    return resp;
+  }
+
+  async _submitRecat(category) {
+    if (this._editBusy || !this._editTxId) return;
+    const row = this._findTxById(this._editTxId);
+    if (!row) return;
+    const merchant = row.merchant || "Unknown";
+    const money = fmtCents(row.amount);
+    const id = row.id;
+    this._editBusy = true;
+    this._render();
+    try {
+      await this._sendBriefReply({
+        kind: "recat",
+        ref: id,
+        value: category,
+        label: `${merchant} ${money} → ${category}`,
+      });
+      this._queuedSession.set(id, `→ ${category}`);
+      this._editTxId = null;
+      this._editNote = "";
+      this._editBusy = false;
+      this._render();
+      this._showToast(`Queued: ${merchant} → ${category}`, false);
+    } catch (err) {
+      const msg = (err && err.message) || String(err || "Unknown error");
+      this._editBusy = false;
+      this._render();
+      this._showToast(`Couldn't Queue That: ${msg}`, true);
+    }
+  }
+
+  async _submitNote() {
+    if (this._editBusy || !this._editTxId) return;
+    const inp = this.shadowRoot && this.shadowRoot.querySelector(".ed-input");
+    const raw = inp ? inp.value : this._editNote;
+    this._editNote = raw;
+    const text = String(raw || "").trim();
+    if (!text) {
+      this._showToast("Type What It Was First", true);
+      return;
+    }
+    const row = this._findTxById(this._editTxId);
+    if (!row) return;
+    const merchant = row.merchant || "Unknown";
+    const money = fmtCents(row.amount);
+    const date = row.date || "";
+    const id = row.id;
+    this._editBusy = true;
+    this._render();
+    try {
+      await this._sendBriefReply({
+        kind: "note",
+        ref: id,
+        value: `About this charge: "${merchant} ${money} on ${date}". Stephen says it was: ${text}. Pick the best category for it, apply it, and tell him which one you chose.`,
+        label: `${merchant} ${money} → "${text}"`,
+      });
+      this._queuedSession.set(id, "→ Described");
+      this._editTxId = null;
+      this._editNote = "";
+      this._editBusy = false;
+      this._render();
+      this._showToast(`Queued: ${merchant}`, false);
+    } catch (err) {
+      const msg = (err && err.message) || String(err || "Unknown error");
+      this._editBusy = false;
+      this._render();
+      this._showToast(`Couldn't Queue That: ${msg}`, true);
+    }
   }
 
   _currentSnapState() {
@@ -245,6 +509,9 @@ class BudgetCard extends HTMLElement {
   _closeModal() {
     if (!this._openCat) return;
     this._openCat = null;
+    this._editTxId = null;
+    this._editNote = "";
+    this._editBusy = false;
     window.removeEventListener("keydown", this._onWinKey);
     this._render();
   }
@@ -257,24 +524,34 @@ class BudgetCard extends HTMLElement {
     if (!this._hass || typeof this._hass.callWS !== "function") {
       this._txData = null;
       this._txState = "error";
-      if (this._openCat) this._render();
+      if (this._openCat && !this._isEditorInputFocused()) this._render();
       return;
     }
     this._txState = "loading";
-    if (this._openCat) this._render();
-    Promise.resolve()
-      .then(() => this._hass.callWS({ type: "todo/item/list", entity_id: TX_LIST_ENTITY }))
-      .then((res) => {
+    if (this._openCat && !this._isEditorInputFocused()) this._render();
+    const txP = Promise.resolve().then(() =>
+      this._hass.callWS({ type: "todo/item/list", entity_id: TX_LIST_ENTITY })
+    );
+    const briefP = Promise.resolve()
+      .then(() => this._hass.callWS({ type: "todo/item/list", entity_id: BRIEF_LIST_ENTITY }))
+      .catch(() => null);
+    const repliesP = Promise.resolve()
+      .then(() => this._hass.callWS({ type: "todo/item/list", entity_id: REPLIES_LIST_ENTITY }))
+      .catch(() => null);
+    Promise.all([txP, briefP, repliesP])
+      .then(([txRes, briefRes, repliesRes]) => {
         if (reqId !== this._txReqId) return;
-        this._txData = parseTxResponse(res);
+        this._txData = parseTxResponse(txRes);
+        this._briefCats = parseBriefCategories(briefRes);
+        this._queuedRemote = parseQueuedReplies(repliesRes);
         this._txState = "ready";
-        if (this._openCat) this._render();
+        if (this._openCat && !this._isEditorInputFocused()) this._render();
       })
       .catch(() => {
         if (reqId !== this._txReqId) return;
         this._txData = null;
         this._txState = "error";
-        if (this._openCat) this._render();
+        if (this._openCat && !this._isEditorInputFocused()) this._render();
       });
   }
 
@@ -283,7 +560,8 @@ class BudgetCard extends HTMLElement {
     this._hass = hass;
     this._ensureShadow();
     // Optional config `open: "<category>"` shows that category's list on load (screenshots, deep links).
-    if (firstHass && this._config && this._config.open && !this._openCat) setTimeout(() => this._openModal(String(this._config.open)), 0);
+    if (firstHass && this._config && this._config.open && !this._openCat) setTimeout(() => { if (this._config.open_edit) this._editTxId = String(this._config.open_edit); this._openModal(String(this._config.open)); }, 0);
+    if (this._isEditorInputFocused()) return;
     const curSnap = this._currentSnapState();
     const snapChanged = this._txFetched && curSnap !== this._txSnapState;
     const sig = this._stateSig(hass);
@@ -411,20 +689,62 @@ class BudgetCard extends HTMLElement {
       }
     } else {
       const sum = Math.round(rows.reduce((acc, r) => acc + r.amount, 0) * 100) / 100;
+      let hasQueued = false;
+      const disabled = this._editBusy ? " disabled" : "";
       const listHtml = rows
-        .map(
-          (r) =>
+        .map((r) => {
+          const queuedText = r.id ? this._getQueuedText(r.id) : "";
+          if (queuedText) hasQueued = true;
+          const isEditing = Boolean(r.id && !queuedText && this._editTxId === r.id);
+          let actionHtml = "";
+          if (queuedText) {
+            actionHtml = ` <span class="tx-queued">Queued ${esc(queuedText)}</span>`;
+          } else if (r.id) {
+            actionHtml = ` <button type="button" class="tx-edit" data-tx-id="${esc(r.id)}" aria-label="Recategorize" aria-expanded="${isEditing ? "true" : "false"}">✏️</button>`;
+          }
+          let editorHtml = "";
+          if (isEditing) {
+            const choices = this._briefCats.filter((c) => c.trim().toLowerCase() !== r.catKey);
+            const catBtns = choices
+              .map(
+                (c) =>
+                  `<button type="button" class="ed-cat" data-recat="${esc(c)}"${disabled}>${esc(c)}</button>`
+              )
+              .join("");
+            editorHtml =
+              `<div class="tx-editor" data-editor-id="${esc(r.id)}">` +
+              `<div class="ed-lbl">Move To</div>` +
+              `<div class="ed-cats">${catBtns}</div>` +
+              `<div class="ed-lbl">Not Sure? Say What It Was</div>` +
+              `<div class="ed-note-row">` +
+              `<input type="text" class="ed-input" maxlength="200" placeholder="House plant, birthday gift…" value="${esc(this._editNote)}"${disabled} />` +
+              `<button type="button" class="ed-send" data-send-note${disabled}>Send</button>` +
+              `</div>` +
+              `<div class="ed-foot">` +
+              `<button type="button" class="ed-cancel" data-cancel-edit${disabled}>Cancel</button>` +
+              `</div>` +
+              `</div>`;
+          }
+          return (
+            `<div class="tx-item">` +
             `<div class="tx-row">` +
             `<span class="tx-date num">${esc(formatTxDate(r.date))}</span> ` +
             `<span class="tx-merch" title="${esc(r.merchant)}">${esc(r.merchant || "Unknown")}</span> ` +
             `<span class="tx-amt num${r.amount < 0 ? " refund" : ""}">${esc(fmtCents(r.amount))}</span>` +
+            actionHtml +
+            `</div>` +
+            editorHtml +
             `</div>`
-        )
+          );
+        })
         .join("");
       bodyHtml = `<div class="tx-list">${listHtml}</div>`;
       footHtml =
         `<div class="m-foot">` +
         `<div class="m-foot-row num"><span>Listed Total</span> <b>${esc(fmtCents(sum))}</b></div>` +
+        (hasQueued
+          ? `<div class="m-queued-note">Changes Apply At 11:40 AM Or The Next Morning. Bars Update The Next Morning.</div>`
+          : "") +
         (staleNote ? `<div class="m-note">${esc(staleNote)}</div>` : "") +
         `</div>`;
     }
@@ -592,7 +912,9 @@ class BudgetCard extends HTMLElement {
         `</section>`;
     }
 
-    this.shadowRoot.innerHTML = `<style>${STYLE}</style><div class="wrap">${html}</div>${this._renderModal(items, states)}`;
+    const toastHtml =
+      `<div class="toast${this._toastMsg ? " show" : ""}${this._toastErr ? " err" : ""}" role="status" aria-live="polite">${esc(this._toastMsg)}</div>`;
+    this.shadowRoot.innerHTML = `<style>${STYLE}</style><div class="wrap">${html}</div>${this._renderModal(items, states)}${toastHtml}`;
   }
 }
 
@@ -1076,16 +1398,18 @@ const STYLE = `
   display: flex;
   flex-direction: column;
 }
+.tx-item {
+  border-bottom: 1px solid var(--line);
+}
+.tx-item:last-child {
+  border-bottom: none;
+}
 .tx-row {
   display: flex;
-  align-items: baseline;
-  gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line);
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
   font-size: 14px;
-}
-.tx-row:last-child {
-  border-bottom: none;
 }
 .tx-date {
   color: var(--muted);
@@ -1112,6 +1436,145 @@ const STYLE = `
 .tx-amt.refund {
   color: var(--good);
 }
+.tx-edit {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  color: var(--text);
+  min-width: 36px;
+  min-height: 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  flex: none;
+}
+.tx-edit:hover {
+  border-color: color-mix(in srgb, var(--muted) 45%, var(--line));
+  background: var(--hero-glow);
+}
+.tx-edit[aria-expanded="true"] {
+  border-color: color-mix(in srgb, var(--warn) 55%, var(--line));
+  background: var(--hero-glow);
+}
+.tx-queued {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warn) 35%, var(--line));
+  border-radius: 999px;
+  padding: 4px 10px;
+  white-space: nowrap;
+  flex: none;
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tx-editor {
+  margin: 2px 0 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ed-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.ed-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ed-cat {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--font);
+  cursor: pointer;
+}
+.ed-cat:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--good) 50%, var(--line));
+  background: var(--hero-glow);
+}
+.ed-note-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.ed-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 36px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-family: var(--font);
+}
+.ed-input::placeholder {
+  color: var(--muted);
+}
+.ed-input:focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--good) 55%, var(--line));
+}
+.ed-send, .ed-cancel {
+  appearance: none;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: var(--font);
+  cursor: pointer;
+  flex: none;
+}
+.ed-send {
+  background: color-mix(in srgb, var(--good) 18%, var(--surface));
+  border-color: color-mix(in srgb, var(--good) 45%, var(--line));
+  color: var(--text);
+}
+.ed-send:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--good) 28%, var(--surface));
+}
+.ed-cancel {
+  background: transparent;
+  color: var(--muted);
+}
+.ed-cancel:hover:not(:disabled) {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--muted) 45%, var(--line));
+}
+.ed-foot {
+  display: flex;
+  justify-content: flex-end;
+}
+.ed-cat:disabled, .ed-send:disabled, .ed-cancel:disabled, .ed-input:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
 .m-foot {
   padding: 12px 20px 16px;
   border-top: 1px solid var(--line);
@@ -1132,10 +1595,38 @@ const STYLE = `
   color: var(--muted);
   font-weight: 600;
 }
-.m-note {
+.m-note, .m-queued-note {
   font-size: 12px;
   color: var(--muted);
   line-height: 1.35;
+}
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%) translateY(12px);
+  z-index: 1001;
+  max-width: min(92vw, 440px);
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--hero-glow);
+  border: 1px solid color-mix(in srgb, var(--good) 45%, var(--line));
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  text-align: center;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.toast.err {
+  border-color: color-mix(in srgb, var(--bad) 55%, var(--line));
+  color: var(--bad);
 }
 `;
 
