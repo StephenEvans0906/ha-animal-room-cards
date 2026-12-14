@@ -99,7 +99,7 @@ async function run() {
 
   // ---- 1. Header buttons + Ask box on all three pages ----
   for (const [name, root, expectedBtns] of [
-    ["Reptiles", r, ["🧾 Purchase", "💵 Sale", "📈 Sensors"]],
+    ["Reptiles", r, ["🧾 Purchase", "💵 Sale"]],
     ["Fish", f, ["🧾 Purchase", "💵 Sale", "➕ Tank"]],
     ["Isopods", iso, ["🧾 Purchase", "💵 Sale", "💧 Tend All", "🌱 Species"]],
   ]) {

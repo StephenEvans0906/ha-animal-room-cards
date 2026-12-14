@@ -62,7 +62,7 @@ setTimeout(async () => {
   nav("/dashboard-reptiles/0?animal=kyle"); await tick();
   assert.ok(r.querySelector(".modal [data-shed]").textContent.includes("🦎 Shed"), "Kyle gets the lizard shed button");
   r.getElementById("close").click();
-  assert.ok(r.querySelector('[data-nav="/reptile-room/room"]'), "Sensors button goes to /reptile-room/room");
+  assert.strictEqual(r.querySelector('[data-nav="/reptile-room/room"]'), null, "no Sensors button: the Room tab is reached from the tab bar");
   assert.ok(txt(r.querySelector("[data-open='u2']")).includes("Loki"), "Loki tile name");
   // Off-target strip: names only the enclosure out of range, with reading and target; tapping opens it.
   const offRows = [...r.querySelectorAll(".offrow")];

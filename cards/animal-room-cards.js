@@ -607,7 +607,6 @@ class ReptileRoomCard extends RoomCardBase {
         titleHtml: `🦎 ${esc(this._lbl("title", "Reptile Room"))}`,
         summary,
         subDef: "Everything feeds on Saturdays. Tap an animal to log or see its record.",
-        extraBtn: `<button class="primary alt" data-nav="/reptile-room/room">${esc(this._lbl("sensors", "📈 Sensors"))}</button>`,
       })}
       ${offHtml}
       ${this._askHtml("Log or ask anything…")}
