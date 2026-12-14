@@ -12527,12 +12527,11 @@ h2 .more {
   line-height: 1;
   flex: none;
 }
+.photo-title { align-items: flex-start; }
 .photo-title b {
   font-weight: 700;
   color: var(--text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 .photo-cap {
   font-size: 13px;
@@ -12550,10 +12549,9 @@ h2 .more {
   font-size: 12px;
   font-weight: 600;
   color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
+.photo-img.photo-ph { aspect-ratio: 16/5; }
 /* embedded card */
 .embed-head[hidden] { display: none; }
 .embed {
