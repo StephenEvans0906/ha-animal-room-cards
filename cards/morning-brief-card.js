@@ -71,6 +71,38 @@ const fmtHourMinAmPm = (d) => {
   h = h % 12 || 12;
   return min === 0 ? `${h} ${ap}` : `${h}:${String(min).padStart(2, "0")} ${ap}`;
 };
+const fmtClockAmPm = (d) => {
+  let h = d.getHours();
+  const m = String(d.getMinutes()).padStart(2, "0");
+  const ap = h >= 12 ? "PM" : "AM";
+  h = h % 12 || 12;
+  return `${h}:${m} ${ap}`;
+};
+const parseLocalDateTime = (raw) => {
+  if (!raw || typeof raw !== "string") return null;
+  const s = raw.trim();
+  if (!s || s === "unknown" || s === "unavailable") return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?$/.exec(s);
+  if (m) {
+    const y = Number(m[1]);
+    const mo = Number(m[2]) - 1;
+    const day = Number(m[3]);
+    const dt = new Date(y, mo, day, Number(m[4]), Number(m[5]), Number(m[6] || 0));
+    if (isNaN(dt.getTime()) || dt.getFullYear() !== y || dt.getMonth() !== mo || dt.getDate() !== day) return null;
+    return dt;
+  }
+  const dt = new Date(s);
+  return isNaN(dt.getTime()) ? null : dt;
+};
+const COURSE_TAG_RE = /\s*\(([A-Z]{2,6}[\s-]?\d{2,4}[A-Z]?)\)\s*$/;
+const splitCourseTag = (summary) => {
+  const s = String(summary || "").trim();
+  const m = COURSE_TAG_RE.exec(s);
+  if (!m) return { text: s, tag: "" };
+  const text = s.slice(0, m.index).trim();
+  if (!text) return { text: s, tag: "" };
+  return { text, tag: m[1].trim() };
+};
 const fmtShortSlashDate = (d) => `${DAYS[d.getDay()]} ${d.getMonth() + 1}/${d.getDate()}`;
 const sameLocalDay = (a, b) =>
   a.getFullYear() === b.getFullYear() &&
@@ -778,7 +810,9 @@ class MorningBriefCard extends HTMLElement {
       this._packagesEntity(),
       this._kidsSchoolEntity(),
       this._forClaudeEntity(),
+      this._assignmentsEntity(),
     ];
+    const prevAssignments = this._assignmentsEntity();
     this._config = config || {};
     const nextSubs = [
       this._briefEntity(),
@@ -787,7 +821,12 @@ class MorningBriefCard extends HTMLElement {
       this._packagesEntity(),
       this._kidsSchoolEntity(),
       this._forClaudeEntity(),
+      this._assignmentsEntity(),
     ];
+    if (prevAssignments !== this._assignmentsEntity()) {
+      this._assignmentsItems = [];
+      this._assignmentsLoaded = false;
+    }
     if (this._subs && prevSubs.some((v, i) => v !== nextSubs[i])) {
       this._unsubscribe();
       this._subscribe();
@@ -814,6 +853,16 @@ class MorningBriefCard extends HTMLElement {
   _mailTodayEntity() { return (this._config && this._config.mail_today) || DEFAULT_MAIL_TODAY; }
   _kidsSchoolEntity() { return (this._config && this._config.kids_school) || DEFAULT_KIDS_SCHOOL; }
   _forClaudeEntity() { return (this._config && this._config.for_claude) || DEFAULT_FOR_CLAUDE; }
+  _assignmentsEntity() { return (this._config && this._config.assignments) || ""; }
+  _statusConfig() {
+    const s = this._config && this._config.status;
+    return s && typeof s === "object" && (s.published || s.text) ? s : null;
+  }
+  _extraStatusConfig() {
+    return Array.isArray(this._config && this._config.extra_status)
+      ? this._config.extra_status.filter((e) => e && typeof e === "object")
+      : [];
+  }
   _leaveTextEntity() { return (this._config && this._config.leave_text) || DEFAULT_LEAVE_TEXT; }
   _leaveTimeEntity() { return (this._config && this._config.leave_time) || DEFAULT_LEAVE_TIME; }
   _animalStatusScript() { return (this._config && this._config.animal_status) || DEFAULT_ANIMAL_STATUS; }
@@ -830,6 +879,8 @@ class MorningBriefCard extends HTMLElement {
 
   _watchedStateSignature(hass) {
     const states = (hass && hass.states) || {};
+    const statusCfg = this._statusConfig();
+    const extraStatuses = this._extraStatusConfig();
     const watchedIds = [
       this._truckSocEntity(),
       this._truckRangeEntity(),
@@ -844,6 +895,9 @@ class MorningBriefCard extends HTMLElement {
       this._mailTodayEntity(),
       this._leaveTextEntity(),
       this._leaveTimeEntity(),
+      statusCfg && statusCfg.published,
+      statusCfg && statusCfg.text,
+      ...extraStatuses.flatMap((e) => [e.published, e.text]),
     ].filter(Boolean);
     for (const id in states) {
       if (id.startsWith("update.")) watchedIds.push(id);
@@ -909,6 +963,10 @@ class MorningBriefCard extends HTMLElement {
     this._packageItems = [];
     this._schoolItems = [];
     this._forClaudeItems = [];
+    this._assignmentsItems = [];
+    this._assignmentsLoaded = false;
+    this._chkBusy = new Set();
+    this._chkDone = new Set();
     this._reptilesSubInit = false;
     this._animalStatusCache = null;
     this._lastAnimalStatusFetch = 0;
@@ -961,9 +1019,135 @@ class MorningBriefCard extends HTMLElement {
       }, { type: "todo/item/subscribe", entity_id: this._kidsSchoolEntity() }),
       c.subscribeMessage((m) => {
         this._forClaudeItems = (m && Array.isArray(m.items)) ? m.items : [];
+        this._pruneChkDone(this._forClaudeEntity(), this._forClaudeItems);
         this._render();
       }, { type: "todo/item/subscribe", entity_id: this._forClaudeEntity() }),
     ];
+    const assignmentsEntity = this._assignmentsEntity();
+    if (assignmentsEntity) {
+      this._subs.push(
+        c.subscribeMessage((m) => {
+          this._assignmentsItems = (m && Array.isArray(m.items)) ? m.items : [];
+          this._assignmentsLoaded = true;
+          this._pruneChkDone(assignmentsEntity, this._assignmentsItems);
+          this._render();
+        }, { type: "todo/item/subscribe", entity_id: assignmentsEntity })
+      );
+    }
+  }
+
+  _pruneChkDone(entity, items) {
+    if (!entity || !this._chkDone || !this._chkDone.size) return;
+    const prefix = `${entity}:`;
+    const openUids = new Set(
+      (items || []).filter((it) => it && it.status === "needs_action" && it.uid).map((it) => String(it.uid))
+    );
+    for (const k of [...this._chkDone]) {
+      if (k.startsWith(prefix) && !openUids.has(k.slice(prefix.length))) {
+        this._chkDone.delete(k);
+      }
+    }
+  }
+
+  _renderChkBtn(entity, uid, busy) {
+    return `<button class="chk" type="button" data-chk-entity="${esc(entity)}" data-chk-uid="${esc(uid)}" aria-label="Check Off"${busy ? " disabled" : ""}></button>`;
+  }
+
+  async _onCheckOff(item) {
+    if (!item || !item.entity || !item.uid || !this._hass || typeof this._hass.callService !== "function") return;
+    const key = `${item.entity}:${item.uid}`;
+    if (!this._chkBusy) this._chkBusy = new Set();
+    if (!this._chkDone) this._chkDone = new Set();
+    if (this._chkBusy.has(key)) return;
+    this._chkBusy.add(key);
+    this._render();
+    const isClaude = item.kind === "claude";
+    try {
+      await this._hass.callService(
+        "todo",
+        "update_item",
+        { item: item.uid, status: "completed" },
+        { entity_id: item.entity }
+      );
+      this._chkBusy.delete(key);
+      this._chkDone.add(key);
+      this._toast(`${isClaude ? "Removed" : "Checked Off"}: ${item.summary}`);
+    } catch (e) {
+      this._chkBusy.delete(key);
+      this._chkDone.delete(key);
+      this._toast(`${isClaude ? "Couldn't Remove" : "Couldn't Check Off"}: ${(e && e.message) || e}`);
+    }
+    this._render();
+  }
+
+  _formatStatusFor(pubDate, statusText, now, { prefix = "", isExtra = false } = {}) {
+    const pre = prefix ? `${prefix} ` : "";
+    if (!pubDate) {
+      if (isExtra) {
+        return now.getHours() >= 6
+          ? { tone: "bad", text: `${pre}Not Updated This Morning` }
+          : null;
+      }
+      return { tone: "warn", text: "Today Page Not Updated Yet" };
+    }
+    if (sameLocalDay(pubDate, now)) {
+      const timeStr = fmtClockAmPm(pubDate);
+      if (/^issues\b/i.test(statusText)) {
+        const detail = statusText.replace(/^issues[\s:–—-]*/i, "").trim();
+        return {
+          tone: "warn",
+          text: detail ? `${pre}Updated ${timeStr} With Issues · ${detail}` : `${pre}Updated ${timeStr} With Issues`,
+        };
+      }
+      return {
+        tone: "good",
+        text: statusText ? `${pre}Updated ${timeStr} · ${statusText}` : `${pre}Updated ${timeStr}`,
+      };
+    }
+    if (isExtra) {
+      return now.getHours() >= 6
+        ? { tone: "bad", text: `${pre}Not Updated This Morning` }
+        : null;
+    }
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    if (nowMin < 6 * 60 + 30) {
+      return {
+        tone: "info",
+        text: `Today's Brief Lands About 5:50 AM · Showing ${DAYS[pubDate.getDay()]} ${fmtClockAmPm(pubDate)}`,
+      };
+    }
+    return {
+      tone: "bad",
+      text: `Not Updated This Morning · Last Update ${DAYS[pubDate.getDay()]} ${MONTHS[pubDate.getMonth()]} ${pubDate.getDate()}, ${fmtClockAmPm(pubDate)}`,
+    };
+  }
+
+  _renderRunStatuses(now) {
+    const lines = [];
+    const statusCfg = this._statusConfig();
+    if (statusCfg) {
+      const pubSt = readHaState(this._hass, statusCfg.published);
+      const pubDate = pubSt ? parseLocalDateTime(pubSt.state) : null;
+      const txtSt = readHaState(this._hass, statusCfg.text);
+      const statusText = txtSt ? String(txtSt.state).trim() : "";
+      const res = this._formatStatusFor(pubDate, statusText, now);
+      if (res) lines.push(res);
+    }
+    for (const entry of this._extraStatusConfig()) {
+      const show = String(entry.show || "").trim().toLowerCase();
+      const matches = (show === "sunday" && now.getDay() === 0) || (show === "day2" && now.getDate() === 2);
+      if (!matches) continue;
+      const pubSt = readHaState(this._hass, entry.published);
+      const pubDate = pubSt ? parseLocalDateTime(pubSt.state) : null;
+      const txtSt = readHaState(this._hass, entry.text);
+      const statusText = txtSt ? String(txtSt.state).trim() : "";
+      const res = this._formatStatusFor(pubDate, statusText, now, { prefix: String(entry.name || "").trim(), isExtra: true });
+      if (res) lines.push(res);
+    }
+    if (!lines.length) return "";
+    return `<div class="run-statuses">${lines.map((l) =>
+      `<div class="run-status status-${esc(l.tone)}"><span class="dot status-dot"></span><span class="run-status-text">${esc(l.text)}</span></div>`
+    ).join("")}</div>`;
   }
 
   _getLiveWeather() {
@@ -1705,7 +1889,7 @@ class MorningBriefCard extends HTMLElement {
     return { show: true, html };
   }
 
-  _renderDailyTiles(brief, openRefs, entries, openTargets, { now = new Date(), writtenDate = null, liveTruck = null, liveReptiles = null, isEvening = false } = {}) {
+  _renderDailyTiles(brief, openRefs, entries, openTargets, { now = new Date(), writtenDate = null, liveTruck = null, liveReptiles = null, isEvening = false, chkItems = new Map() } = {}) {
     const tagged = brief.sections.map((s, origIdx) => ({ s, origIdx, key: normKey(s), lines: cleanLines(s), stats: cleanStats(s) }));
 
     let weatherSec = null;
@@ -1930,6 +2114,98 @@ class MorningBriefCard extends HTMLElement {
       });
     };
 
+    // 2a. Card-owned Due tile (live assignments with check-off)
+    const assignmentsEntity = this._assignmentsEntity();
+    const hasLiveAssignments = Boolean(assignmentsEntity && this._assignmentsLoaded);
+    if (hasLiveAssignments) {
+      const tileId = "due";
+      const todayMs = localDayMs(now);
+      const openItems = (this._assignmentsItems || [])
+        .filter((it) => {
+          if (!it || it.status !== "needs_action") return false;
+          const uid = String(it.uid || "");
+          return !(uid && this._chkDone && this._chkDone.has(`${assignmentsEntity}:${uid}`));
+        })
+        .map((it) => {
+          const dueDate = parseLocalDayDate(it.due);
+          if (!dueDate) return null;
+          const dueMs = dueDate.getTime();
+          const dayDiff = Math.round((dueMs - todayMs) / 86400000);
+          const summary = String(it.summary || "").trim();
+          const uid = String(it.uid || "");
+          return { it, uid, summary, dueDate, dueMs, dayDiff };
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.dueMs - b.dueMs || a.summary.localeCompare(b.summary));
+
+      const listed = [];
+      let laterCount = 0;
+      for (const item of openItems) {
+        if (item.dayDiff <= 7) listed.push(item);
+        else laterCount++;
+      }
+
+      const rowModels = listed.map((item, idx) => {
+        const flag = item.dayDiff < 0 ? "urgent" : item.dayDiff === 0 ? "warn" : undefined;
+        const leadLabel = item.dayDiff < 0
+          ? `Overdue · ${fmtShortSlashDate(item.dueDate)}`
+          : item.dayDiff === 0
+            ? "Due"
+            : fmtShortSlashDate(item.dueDate);
+        const { text: cleanSummary, tag } = splitCourseTag(item.summary);
+        const chkKey = `${assignmentsEntity}:${item.uid}`;
+        if (item.uid) chkItems.set(chkKey, { entity: assignmentsEntity, uid: item.uid, summary: item.summary, kind: "assignment" });
+        const line = { text: `${leadLabel} ${cleanSummary}`, ...(flag ? { flag } : {}) };
+        const info = this._prepareLine(line, { prefix: "asg:", secIdx: 904, lineIdx: idx, categories: cats, openRefs, entries });
+        const visItem = { ...info, isOpen: item.dayDiff <= 0 };
+        return { item, flag, leadLabel, cleanSummary, tag, chkKey, info, visItem };
+      });
+
+      const vis = this._selectVisibleIndices(rowModels.map((x) => x.visItem), tileId);
+      const visibleInfos = [];
+      let linesHtml = "";
+      if (rowModels.length === 0) {
+        linesHtml = `<div class="line"><div class="lrow"><span class="ltext muted">Nothing Due This Week</span></div></div>`;
+      } else {
+        linesHtml = rowModels.map((m, idx) => {
+          if (vis.visibleSet && !vis.visibleSet.has(idx)) return "";
+          visibleInfos.push(m.info);
+          const busy = !!(this._chkBusy && this._chkBusy.has(m.chkKey));
+          const btnHtml = this._renderChkBtn(assignmentsEntity, m.item.uid, busy);
+          const tagHtml = m.tag ? `<span class="due-tag">${esc(m.tag)}</span>` : "";
+          const cls = this._lineClasses(m.info, "chk-line due-line");
+          return `<div class="${cls}" data-line-id="${esc(m.info.id)}" data-line-key="${esc(m.info.key)}"><div class="lrow">${btnHtml}<span class="ltext"><span class="due-lbl">${esc(m.leadLabel)}</span> ${esc(m.cleanSummary)}</span>${tagHtml}</div></div>`;
+        }).join("");
+      }
+      const laterHtml = laterCount > 0
+        ? `<div class="line"><div class="lrow"><span class="ltext muted">+${laterCount} Later</span></div></div>`
+        : "";
+      const edgeCls = edgeClassForLines(rowModels.map((m) => m.info.line));
+      const footerHtml = this._renderToggleBtn(tileId, vis);
+      tiles.push({
+        tileId,
+        full: false,
+        height: estimateTileHeight({
+          statsCount: 0,
+          visibleInfos,
+          canCollapse: vis.canCollapse,
+          extra: (rowModels.length === 0 ? 1 : 0) + (laterCount > 0 ? 1 : 0),
+        }),
+        render: (order, row = false) => this._renderTileShell({
+          tileId,
+          icon: "mdi:calendar-alert",
+          title: "Due",
+          rightMeta: LIVE_BADGE_HTML,
+          edgeCls,
+          bodyHtml: `<div class="lines">${linesHtml}${laterHtml}</div>`,
+          footerHtml,
+          order,
+          row,
+          hasOpen: false,
+        }),
+      });
+    }
+
     // 2b. Excluded lines from Due, Ask Me, Stale, Suggestion rendered as normal tiles right after Today
     const leftoverTaps = tapPartitioned
       .filter((x) => x.leftover.length > 0)
@@ -1941,6 +2217,7 @@ class MorningBriefCard extends HTMLElement {
       let n = 2;
       while (usedLeftoverIds.has(tid)) tid = `${meta.tileId}-${n++}`;
       usedLeftoverIds.add(tid);
+      if (hasLiveAssignments && tid.startsWith("due")) continue;
       renderSimpleTile(sec, {
         tileId: tid,
         icon: meta.icon,
@@ -2390,22 +2667,77 @@ class MorningBriefCard extends HTMLElement {
 
     // Needs You (+ live For Claude)
     const filteredNeedsLines = (needsSec ? needsSec.lines : []).filter((l) => !/^\s*for\s+claude\b/i.test(l.text));
-    const openForClaude = (this._forClaudeItems || []).filter((it) => it && it.status === "needs_action");
-    if (openForClaude.length > 0) {
-      const n = openForClaude.length;
-      const noun = n === 1 ? "request" : "requests";
-      const firstTwo = openForClaude.slice(0, 2).map((it) => String(it.summary || "").trim()).filter(Boolean).join(", ");
-      const more = n > 2 ? ", …" : "";
-      filteredNeedsLines.push({
-        text: `For Claude: ${n} ${noun} waiting (${firstTwo}${more}) – say 'do the For Claude list' in a Claude chat.`,
-      });
-    }
+    const forClaudeEntity = this._forClaudeEntity();
+    const openForClaude = (this._forClaudeItems || []).filter((it) => {
+      if (!it || it.status !== "needs_action") return false;
+      const uid = String(it.uid || "");
+      return !(uid && this._chkDone && this._chkDone.has(`${forClaudeEntity}:${uid}`));
+    });
     const needsStats = needsSec ? needsSec.stats : [];
-    if (filteredNeedsLines.length || needsStats.length) {
-      const needsItem = needsSec
-        ? { ...needsSec, lines: filteredNeedsLines }
-        : { s: { key: "needs", title: "Needs You" }, origIdx: 903, key: "needs", lines: filteredNeedsLines, stats: [] };
-      renderSimpleTile(needsItem, { tileId: "needs", icon: "mdi:account-alert", defaultTitle: "Needs You" });
+    if (filteredNeedsLines.length || openForClaude.length || needsStats.length) {
+      const tileId = "needs";
+      const briefNeedsInfos = filteredNeedsLines.map((line, li) => {
+        const info = this._prepareLine(line, {
+          prefix: "",
+          secIdx: needsSec ? needsSec.origIdx : 903,
+          lineIdx: li,
+          categories: cats,
+          openRefs,
+          entries,
+        });
+        if (info.isOpen) openTargets.push({ key: info.key, id: info.id, weekly: false, purchases: false, tileId });
+        return { kind: "brief", info };
+      });
+      const claudeEntries = openForClaude.map((it, idx) => {
+        const summary = String(it.summary || "").trim();
+        const uid = String(it.uid || "");
+        const chkKey = `${forClaudeEntity}:${uid}`;
+        if (uid) chkItems.set(chkKey, { entity: forClaudeEntity, uid, summary, kind: "claude" });
+        const line = { text: `For Claude: ${summary}` };
+        const info = this._prepareLine(line, { prefix: "fc:", secIdx: 903, lineIdx: idx, categories: cats, openRefs, entries });
+        return { kind: "claude", info, uid, chkKey };
+      });
+      const combined = [...briefNeedsInfos, ...claudeEntries];
+      const vis = this._selectVisibleIndices(combined.map((x) => x.info), tileId);
+      const visibleInfos = [];
+      const linesHtml = combined.map((item, idx) => {
+        if (vis.visibleSet && !vis.visibleSet.has(idx)) return "";
+        visibleInfos.push(item.info);
+        if (item.kind === "claude") {
+          const busy = !!(this._chkBusy && this._chkBusy.has(item.chkKey));
+          const btnHtml = this._renderChkBtn(forClaudeEntity, item.uid, busy);
+          return this._renderStandardLine(item.info, { prefixHtml: btnHtml, extraClass: "chk-line" });
+        }
+        return this._renderStandardLine(item.info);
+      }).join("");
+      const claudeHintHtml = openForClaude.length > 0
+        ? `<div class="line"><div class="lrow"><span class="ltext muted">Say 'do the For Claude list' in a Claude chat.</span></div></div>`
+        : "";
+      const title = needsSec ? toTitleCase(needsSec.s.title || "Needs You") : "Needs You";
+      const edgeCls = edgeClassForLines(filteredNeedsLines);
+      const footerHtml = this._renderToggleBtn(tileId, vis);
+      tiles.push({
+        tileId,
+        full: false,
+        height: estimateTileHeight({
+          statsCount: needsStats.length,
+          visibleInfos,
+          canCollapse: vis.canCollapse,
+          extra: openForClaude.length > 0 ? 1 : 0,
+        }),
+        render: (order, row = false) => this._renderTileShell({
+          tileId,
+          icon: "mdi:account-alert",
+          title,
+          edgeCls,
+          stats: needsStats,
+          bodyHtml: `<div class="lines">${linesHtml}${claudeHintHtml}</div>`,
+          footerHtml,
+          order,
+          row,
+          hasOpen: openTargets.some((t) => t.tileId === tileId),
+        }),
+      });
     }
 
     if (headsRenderSec) {
@@ -2421,7 +2753,7 @@ class MorningBriefCard extends HTMLElement {
       renderSimpleTile(item, { tileId: tid, icon: "mdi:text-box-outline", defaultTitle: item.s.key || "Notes" });
     });
 
-    const needsCount = filteredNeedsLines.filter((l) => !isLineDone(l)).length;
+    const needsCount = filteredNeedsLines.filter((l) => !isLineDone(l)).length + (openForClaude.length > 0 ? 1 : 0);
 
     // 8. Muted footers (Inbox first, then Applied — neither is a tile)
     const renderMutedFooter = (sec, { cls, secKey, defaultTitle }) => {
@@ -2466,10 +2798,12 @@ class MorningBriefCard extends HTMLElement {
     }
 
     const entries = new Map();
+    const chkItems = new Map();
     const dailyOpenTargets = [];
     const weeklyOpenTargets = [];
     const monthlyOpenTargets = [];
 
+    const statusCfg = this._statusConfig();
     let staleHtml = "";
     let stale = false;
     let beforeTodayCutoff = false;
@@ -2484,7 +2818,7 @@ class MorningBriefCard extends HTMLElement {
       beforeTodayCutoff = cutoffInfo.beforeTodayCutoff;
       stale = !writtenDate || writtenDate.getTime() < cutoffInfo.cutoff.getTime();
       const staleSub = writtenDate ? `Last written ${fmtDayTime(writtenDate)}.` : "It has never run.";
-      staleHtml = stale
+      staleHtml = (!statusCfg && stale)
         ? `<div class="stale-banner" role="alert"><div class="stale-title">The Morning Brief Didn't Run Today</div><div class="stale-sub">${esc(staleSub)}</div></div>`
         : "";
       const eveningFrom = this._eveningFrom();
@@ -2495,6 +2829,7 @@ class MorningBriefCard extends HTMLElement {
         liveTruck: this._getLiveTruck(),
         liveReptiles: this._getLiveReptiles(),
         isEvening,
+        chkItems,
       });
     }
 
@@ -2512,8 +2847,10 @@ class MorningBriefCard extends HTMLElement {
       const bannerDate = (stale || beforeTodayCutoff) && writtenDate ? writtenDate : now;
       const dateStr = fmtFullBannerDate(bannerDate);
       const metaParts = [];
-      if (writtenDate) metaParts.push(`Written ${fmtTime(writtenDate)}`);
-      if (updatedDate) metaParts.push(`updated ${fmtTime(updatedDate)}`);
+      if (!statusCfg) {
+        if (writtenDate) metaParts.push(`Written ${fmtTime(writtenDate)}`);
+        if (updatedDate) metaParts.push(`updated ${fmtTime(updatedDate)}`);
+      }
 
       const wInfo = extractWeatherInfo(dailyRendered.weatherSec && dailyRendered.weatherSec.s);
       const liveW = this._getLiveWeather();
@@ -2561,6 +2898,8 @@ class MorningBriefCard extends HTMLElement {
       }
       const answerHtml = `<div class="banner-badges">${badgeParts.join("")}</div>`;
 
+      const runStatusHtml = this._renderRunStatuses(now);
+
       bannerHtml = `<header class="banner">
         <div class="banner-eyebrow"><span class="banner-date">${esc(dateStr)}</span>${metaParts.length ? `<span class="eyebrow-sep" aria-hidden="true"> · </span><span class="meta">${esc(metaParts.join(" · "))}</span>` : `<span class="meta"></span>`}</div>
         <div class="banner-top">
@@ -2569,6 +2908,7 @@ class MorningBriefCard extends HTMLElement {
         </div>
         ${brief.shape ? `<p class="shape">${esc(brief.shape)}</p>` : ""}
         ${answerHtml}
+        ${runStatusHtml}
       </header>`;
     }
 
@@ -2675,6 +3015,14 @@ class MorningBriefCard extends HTMLElement {
       btn.addEventListener("click", () => {
         this._recatOpen = null;
         this._render();
+      });
+    });
+
+    r.querySelectorAll("[data-chk-uid]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = `${btn.dataset.chkEntity}:${btn.dataset.chkUid}`;
+        const item = chkItems.get(key);
+        if (item) this._onCheckOff(item);
       });
     });
   }
@@ -2890,6 +3238,36 @@ ha-card {
   border: 1px solid var(--line);
   background: #12161a;
   color: var(--good);
+}
+.run-statuses {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.run-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.35;
+}
+.run-status-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.run-status.status-good .status-dot {
+  background: var(--good);
+}
+.run-status.status-warn .status-dot {
+  background: var(--warn);
+}
+.run-status.status-bad .status-dot {
+  background: var(--bad);
+}
+.run-status.status-info .status-dot {
+  background: var(--info);
 }
 
 /* Grid, Columns & Cards */
@@ -3268,6 +3646,61 @@ ha-card {
   min-width: 0;
   color: var(--text);
   overflow-wrap: anywhere;
+}
+.chk-line .lrow {
+  align-items: flex-start;
+  flex-wrap: nowrap;
+}
+.chk {
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  padding: 0;
+  margin: 1px 0 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--muted);
+  background: transparent;
+  color: transparent;
+  cursor: pointer;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+}
+.chk:hover:not(:disabled) {
+  border-color: var(--good);
+  background: rgba(98, 187, 126, 0.14);
+}
+.chk:focus-visible {
+  outline: 2px solid var(--info);
+  outline-offset: 2px;
+}
+.chk:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.due-lbl {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-right: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.line.urgent .due-lbl {
+  color: var(--bad);
+}
+.line.warn .due-lbl {
+  color: var(--warn);
+}
+.due-tag {
+  flex: none;
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+  align-self: baseline;
 }
 
 /* Needs a Tap action cards */
