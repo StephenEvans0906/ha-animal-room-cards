@@ -36,6 +36,7 @@ const CATEGORIES = [
 
 const TOTAL_ENTITY = "sensor.budget_variable_total";
 const SNAPSHOT_ENTITY = "sensor.budget_snapshot";
+const TX_LIST_ENTITY = "todo.budget_snapshot";
 
 const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({
@@ -47,6 +48,63 @@ const esc = (s) =>
   }[c]));
 
 const fmtMoney = (n) => "$" + Math.round(Math.abs(n)).toLocaleString("en-US");
+
+const fmtCents = (n) => {
+  const rounded = Math.round(n * 100) / 100;
+  const clean = Math.abs(rounded) < 0.005 ? 0 : rounded;
+  const abs = Math.abs(clean).toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  return clean < 0 ? `+$${abs}` : `$${abs}`;
+};
+
+const formatTxDate = (s) => {
+  const raw = String(s ?? "").trim();
+  const parts = raw.split("-");
+  if (parts.length !== 3) return raw;
+  const m = parseInt(parts[1], 10);
+  const d = parseInt(parts[2], 10);
+  if (!Number.isFinite(m) || m < 1 || m > 12 || !Number.isFinite(d) || d < 1 || d > 31) {
+    return raw;
+  }
+  return `${MONTHS_SHORT[m - 1]} ${d}`;
+};
+
+const parseTxResponse = (res) => {
+  const items = res && Array.isArray(res.items) ? res.items : null;
+  if (!items) return null;
+  const item = items.find(
+    (it) => it && typeof it.summary === "string" && it.summary.trim() === "Transactions"
+  );
+  if (!item || typeof item.description !== "string" || !item.description.trim()) {
+    return null;
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(item.description);
+  } catch {
+    return null;
+  }
+  if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.tx)) {
+    return null;
+  }
+  const tx = [];
+  for (const row of parsed.tx) {
+    if (!Array.isArray(row) || row.length < 4) continue;
+    const date = typeof row[0] === "string" ? row[0].trim() : "";
+    const merchant = typeof row[1] === "string" ? row[1].trim() : String(row[1] ?? "").trim();
+    const amount = Number(row[2]);
+    const category = typeof row[3] === "string" ? row[3].trim() : "";
+    if (!Number.isFinite(amount) || !category) continue;
+    tx.push({ date, merchant, amount, category, catKey: category.toLowerCase() });
+  }
+  return {
+    written: typeof parsed.written === "string" ? parsed.written.trim() : "",
+    month: typeof parsed.month === "string" ? parsed.month.trim() : "",
+    tx,
+  };
+};
 
 const colorFor = (pct) => (pct > 100 ? "var(--bad)" : pct >= 85 ? "var(--warn)" : "var(--good)");
 
@@ -71,6 +129,11 @@ const formatPhxTime = (d) => {
   return `${h12}:${String(m).padStart(2, "0")} ${ampm}`;
 };
 
+const formatPhxDateTime = (ms) => {
+  const d = phxDate(ms);
+  return `${MONTHS_SHORT[d.getUTCMonth()]} ${d.getUTCDate()}, ${formatPhxTime(d)}`;
+};
+
 const snapshotChip = (st, nowMs, nowPhx) => {
   if (!isAvail(st)) return null;
   const snapMs = Date.parse(String(st.state).trim());
@@ -92,6 +155,26 @@ const snapshotChip = (st, nowMs, nowPhx) => {
 };
 
 class BudgetCard extends HTMLElement {
+  constructor() {
+    super();
+    this._openCat = null;
+    this._txFetched = false;
+    this._txSnapState = undefined;
+    this._txState = "idle";
+    this._txData = null;
+    this._txReqId = 0;
+    this._onWinKey = (e) => {
+      if (e.key === "Escape" && this._openCat) {
+        e.preventDefault();
+        this._closeModal();
+      }
+    };
+  }
+
+  disconnectedCallback() {
+    window.removeEventListener("keydown", this._onWinKey);
+  }
+
   static getStubConfig() {
     return {};
   }
@@ -108,12 +191,108 @@ class BudgetCard extends HTMLElement {
     return 12;
   }
 
-  set hass(hass) {
-    this._hass = hass;
-    if (!this.shadowRoot) {
-      this.attachShadow({ mode: "open" });
+  _ensureShadow() {
+    if (this.shadowRoot) return;
+    this.attachShadow({ mode: "open" });
+    this.shadowRoot.addEventListener("click", (e) => {
+      const t = e.target;
+      if (!t || typeof t.closest !== "function") return;
+      if (t.classList.contains("modal-bg") || t.closest("[data-close]")) {
+        this._closeModal();
+        return;
+      }
+      const bar = t.closest("[data-cat]");
+      if (bar) {
+        const cat = bar.getAttribute("data-cat");
+        if (cat) this._openModal(cat);
+      }
+    });
+    this.shadowRoot.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && this._openCat) {
+        e.preventDefault();
+        this._closeModal();
+        return;
+      }
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const t = e.target;
+      if (!t || typeof t.closest !== "function") return;
+      const bar = t.closest("[data-cat]");
+      if (bar) {
+        e.preventDefault();
+        const cat = bar.getAttribute("data-cat");
+        if (cat) this._openModal(cat);
+      }
+    });
+  }
+
+  _currentSnapState() {
+    const st = this._hass && this._hass.states && this._hass.states[SNAPSHOT_ENTITY];
+    return st && st.state !== undefined && st.state !== null ? String(st.state) : "";
+  }
+
+  _openModal(catName) {
+    this._openCat = catName;
+    window.removeEventListener("keydown", this._onWinKey);
+    window.addEventListener("keydown", this._onWinKey);
+    const curSnap = this._currentSnapState();
+    if (!this._txFetched || curSnap !== this._txSnapState || this._txState === "error") {
+      this._fetchTx();
+    } else {
+      this._render();
     }
+  }
+
+  _closeModal() {
+    if (!this._openCat) return;
+    this._openCat = null;
+    window.removeEventListener("keydown", this._onWinKey);
+    this._render();
+  }
+
+  _fetchTx() {
+    const snapState = this._currentSnapState();
+    this._txFetched = true;
+    this._txSnapState = snapState;
+    const reqId = ++this._txReqId;
+    if (!this._hass || typeof this._hass.callWS !== "function") {
+      this._txData = null;
+      this._txState = "error";
+      if (this._openCat) this._render();
+      return;
+    }
+    this._txState = "loading";
+    if (this._openCat) this._render();
+    Promise.resolve()
+      .then(() => this._hass.callWS({ type: "todo/item/list", entity_id: TX_LIST_ENTITY }))
+      .then((res) => {
+        if (reqId !== this._txReqId) return;
+        this._txData = parseTxResponse(res);
+        this._txState = "ready";
+        if (this._openCat) this._render();
+      })
+      .catch(() => {
+        if (reqId !== this._txReqId) return;
+        this._txData = null;
+        this._txState = "error";
+        if (this._openCat) this._render();
+      });
+  }
+
+  set hass(hass) {
+    const firstHass = !this._hass;
+    this._hass = hass;
+    this._ensureShadow();
+    // Optional config `open: "<category>"` shows that category's list on load (screenshots, deep links).
+    if (firstHass && this._config && this._config.open && !this._openCat) setTimeout(() => this._openModal(String(this._config.open)), 0);
+    const curSnap = this._currentSnapState();
+    const snapChanged = this._txFetched && curSnap !== this._txSnapState;
     const sig = this._stateSig(hass);
+    if (snapChanged) {
+      this._lastSig = sig;
+      this._fetchTx();
+      if (!this._openCat) this._render();
+      return;
+    }
     if (sig === this._lastSig) return;
     this._lastSig = sig;
     this._render();
@@ -125,8 +304,9 @@ class BudgetCard extends HTMLElement {
     const nowPhx = phxDate(nowMs);
     const dayKey = `${nowPhx.getUTCFullYear()}-${nowPhx.getUTCMonth()}-${nowPhx.getUTCDate()}`;
     const snapSt = states[SNAPSHOT_ENTITY];
+    const snapRaw = snapSt && snapSt.state !== undefined && snapSt.state !== null ? String(snapSt.state) : "";
     const snap = snapshotChip(snapSt, nowMs, nowPhx);
-    const parts = [dayKey, snap ? `${snap.stale ? 1 : 0}:${snap.label}` : ""];
+    const parts = [dayKey, snapRaw, snap ? `${snap.stale ? 1 : 0}:${snap.label}` : ""];
     parts.push("B:" + staleBanks(snapSt).map((b) => b.text).join(","));
 
     const tot = states[TOTAL_ENTITY];
@@ -153,11 +333,12 @@ class BudgetCard extends HTMLElement {
     const col = c.over ? "var(--bad)" : colorFor(c.pct);
     const width = Math.min(100, Math.max(0, c.pct));
     return (
-      `<div class="card${c.over ? " over" : ""}" style="--c:${col}">` +
+      `<div class="card${c.over ? " over" : ""}" style="--c:${col}" role="button" tabindex="0" data-cat="${esc(c.name)}">` +
       `<div class="row">` +
       `<div class="ico"><ha-icon icon="${esc(c.icon)}"></ha-icon></div>` +
       `<div class="name">${esc(c.name)}</div>` +
       `<div class="amt num"><b>${esc(fmtMoney(c.left))}</b><span>${c.over ? "Over" : "Left"}</span></div>` +
+      `<span class="chev" aria-hidden="true">›</span>` +
       `</div>` +
       `<div class="track"><div class="fill" style="width:${width}%"></div></div>` +
       `<div class="foot num"><span>${esc(fmtMoney(c.spent))} spent</span><span>of ${esc(fmtMoney(c.cap))}</span></div>` +
@@ -167,9 +348,100 @@ class BudgetCard extends HTMLElement {
 
   _renderMini(c) {
     return (
-      `<div class="mini">` +
+      `<div class="mini" role="button" tabindex="0" data-cat="${esc(c.name)}">` +
       `<div class="ico"><ha-icon icon="${esc(c.icon)}"></ha-icon></div>` +
       `<div class="t num"><b>${esc(c.name)}</b><span>${esc(fmtMoney(c.cap))} Cap</span></div>` +
+      `<span class="chev" aria-hidden="true">›</span>` +
+      `</div>`
+    );
+  }
+
+  _renderModal(items, states) {
+    if (!this._openCat) return "";
+    const targetKey = this._openCat.trim().toLowerCase();
+    const cat = items.find((c) => c.name.trim().toLowerCase() === targetKey);
+    const title = cat ? cat.name : this._openCat;
+
+    let rows = [];
+    if (this._txState === "ready" && this._txData) {
+      rows = this._txData.tx
+        .filter((r) => r.catKey === targetKey)
+        .slice()
+        .sort((a, b) => (b.date > a.date ? 1 : b.date < a.date ? -1 : 0));
+    }
+
+    let subtitle = "";
+    if (cat) {
+      subtitle = `${fmtMoney(cat.spent)} Of ${fmtMoney(cat.cap)}`;
+      if (this._txState === "ready" && this._txData) {
+        subtitle += ` · ${rows.length} ${rows.length === 1 ? "Transaction" : "Transactions"}`;
+      }
+    }
+
+    const snapSt = states[SNAPSHOT_ENTITY];
+    const snapWrittenRaw =
+      (snapSt && snapSt.attributes && snapSt.attributes.data && snapSt.attributes.data.written) ||
+      (snapSt && snapSt.attributes && snapSt.attributes.written) ||
+      (isAvail(snapSt) ? String(snapSt.state).trim() : "");
+    const snapMs = snapWrittenRaw ? Date.parse(snapWrittenRaw) : NaN;
+    const txWrittenRaw = this._txData && this._txData.written ? this._txData.written : "";
+    const txMs = txWrittenRaw ? Date.parse(txWrittenRaw) : NaN;
+
+    let staleNote = "";
+    if (this._txState === "ready" && this._txData) {
+      if (!Number.isFinite(txMs)) {
+        staleNote = "Transaction list date unavailable; totals above may reflect a newer snapshot.";
+      } else if (Number.isFinite(snapMs) && txMs < snapMs) {
+        staleNote = `Transaction list from ${formatPhxDateTime(txMs)}; totals above reflect a newer snapshot.`;
+      }
+    }
+
+    let bodyHtml = "";
+    let footHtml = "";
+    if (this._txState === "loading") {
+      bodyHtml = `<div class="m-empty">Loading…</div>`;
+    } else if (this._txState === "error") {
+      bodyHtml = `<div class="m-empty">Couldn't Load Transactions</div>`;
+    } else if (!this._txData) {
+      bodyHtml = `<div class="m-empty">No Transaction List Yet. It Arrives With The Next Morning Brief.</div>`;
+    } else if (rows.length === 0) {
+      bodyHtml = `<div class="m-empty">No Transactions This Month</div>`;
+      if (staleNote) {
+        footHtml = `<div class="m-foot"><div class="m-note">${esc(staleNote)}</div></div>`;
+      }
+    } else {
+      const sum = Math.round(rows.reduce((acc, r) => acc + r.amount, 0) * 100) / 100;
+      const listHtml = rows
+        .map(
+          (r) =>
+            `<div class="tx-row">` +
+            `<span class="tx-date num">${esc(formatTxDate(r.date))}</span> ` +
+            `<span class="tx-merch" title="${esc(r.merchant)}">${esc(r.merchant || "Unknown")}</span> ` +
+            `<span class="tx-amt num${r.amount < 0 ? " refund" : ""}">${esc(fmtCents(r.amount))}</span>` +
+            `</div>`
+        )
+        .join("");
+      bodyHtml = `<div class="tx-list">${listHtml}</div>`;
+      footHtml =
+        `<div class="m-foot">` +
+        `<div class="m-foot-row num"><span>Listed Total</span> <b>${esc(fmtCents(sum))}</b></div>` +
+        (staleNote ? `<div class="m-note">${esc(staleNote)}</div>` : "") +
+        `</div>`;
+    }
+
+    return (
+      `<div class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="tx-title">` +
+      `<div class="modal">` +
+      `<div class="m-head">` +
+      `<div class="m-titles">` +
+      `<h3 id="tx-title" class="m-title">${esc(title)}</h3>` +
+      (subtitle ? ` <div class="m-sub num">${esc(subtitle)}</div>` : "") +
+      `</div>` +
+      `<button type="button" class="m-close" data-close aria-label="Close">✕</button>` +
+      `</div>` +
+      `<div class="m-body">${bodyHtml}</div>` +
+      footHtml +
+      `</div>` +
       `</div>`
     );
   }
@@ -320,7 +592,7 @@ class BudgetCard extends HTMLElement {
         `</section>`;
     }
 
-    this.shadowRoot.innerHTML = `<style>${STYLE}</style><div class="wrap">${html}</div>`;
+    this.shadowRoot.innerHTML = `<style>${STYLE}</style><div class="wrap">${html}</div>${this._renderModal(items, states)}`;
   }
 }
 
@@ -694,6 +966,176 @@ const STYLE = `
   font-size: 12px;
   color: var(--muted);
   font-weight: 600;
+}
+.card, .mini {
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.card:hover, .mini:hover {
+  border-color: color-mix(in srgb, var(--muted) 45%, var(--line));
+  background: var(--hero-glow);
+}
+.card:focus-visible, .mini:focus-visible {
+  outline: 2px solid var(--muted);
+  outline-offset: 2px;
+}
+.chev {
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  font-weight: 600;
+  opacity: 0.7;
+  flex: none;
+  margin-left: 2px;
+}
+.mini .chev {
+  margin-left: auto;
+  font-size: 16px;
+}
+
+/* modal */
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(8, 11, 14, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal {
+  width: 100%;
+  max-width: 520px;
+  max-height: min(82vh, 640px);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  color: var(--text);
+}
+.m-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.m-titles {
+  min-width: 0;
+  flex: 1;
+}
+.m-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+.m-sub {
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.m-close {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  color: var(--muted);
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  flex: none;
+}
+.m-close:hover {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--muted) 45%, var(--line));
+}
+.m-body {
+  overflow-y: auto;
+  padding: 8px 20px;
+  flex: 1 1 auto;
+}
+.m-empty {
+  padding: 28px 4px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+.tx-list {
+  display: flex;
+  flex-direction: column;
+}
+.tx-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.tx-row:last-child {
+  border-bottom: none;
+}
+.tx-date {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  width: 50px;
+  flex: none;
+}
+.tx-merch {
+  color: var(--text);
+  font-weight: 600;
+  min-width: 0;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tx-amt {
+  color: var(--text);
+  font-weight: 700;
+  flex: none;
+  text-align: right;
+}
+.tx-amt.refund {
+  color: var(--good);
+}
+.m-foot {
+  padding: 12px 20px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--surface-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.m-foot-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+.m-foot-row span {
+  color: var(--muted);
+  font-weight: 600;
+}
+.m-note {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.35;
 }
 `;
 
