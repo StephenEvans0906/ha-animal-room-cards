@@ -23,6 +23,7 @@ the CI workflow refreshes the CDN copy, so it's live within a few minutes plus a
 - `cards/budget-card.js` defines `custom:budget-card` (Budget page: ring hero, per-category cards, Over Cap / Within Cap / Not Used Yet groups). Self-contained IIFE, display only; reads `sensor.budget_<category>`, `sensor.budget_variable_total` and `sensor.budget_snapshot` (built from `templates.yaml` on the HA side). Test: `test/test23.js`.
 - `cards/home-card.js` defines `custom:home-card` (config-driven Home page with live templates, hero, persistent `ask-box-card` and `packages-card`, tiles, truck, agenda, packages, cameras, weather forecast, animals, rows, and chips). Self-contained IIFE; no hardcoded entities. Test: `test/test24.js`.
 - `cards/agenda-card.js` defines `custom:agenda-card` (upcoming-events calendar list across configured Home Assistant calendars with filter chips, multi-day expansion, course/DUE cleanup, and expandable details). Self-contained IIFE; no hardcoded entities. Test: `test/test25.js`.
+- `cards/room-sensors-card.js` defines `custom:room-sensors-card` (animal room sensors overview in the warm terrarium theme with live tiles, alert chip, and 24h/7d SVG temperature & humidity history charts). Self-contained IIFE; no hardcoded entities. Test: `test/test26.js`.
 - `dist/ha-animal-room-cards.js` is GENERATED from `cards/shared.js` + all card files by `npm run build`. Home Assistant loads only this file. Never edit it by hand.
 - `test/` holds jsdom tests that render the cards with fake data and click through them.
 
