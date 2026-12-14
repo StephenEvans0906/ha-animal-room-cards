@@ -10187,7 +10187,7 @@ const fmtChartVal = (val, unit) => {
   const fixed = val.toFixed(1);
   let numStr = fixed.endsWith(".0") ? fixed.slice(0, -2) : fixed;
   if (numStr === "-0") numStr = "0";
-  return unit ? `${numStr}${unit}` : numStr;
+  return unit ? `${numStr}${/^[%°]/.test(unit) ? "" : " "}${unit}` : numStr;
 };
 
 const parseChartSeries = (arr, t0, t1) => {
@@ -11613,7 +11613,10 @@ class HomeCard extends HTMLElement {
       }
     }
 
-    const W = 600;
+    // Draw at the section's real pixel width so axis text stays the same size on a phone and a tablet.
+    const hostEl = this._sectionHosts && this._sectionHosts[idx];
+    const hostW = hostEl && hostEl.clientWidth ? hostEl.clientWidth - 34 : 0;
+    const W = Math.max(260, Math.min(1200, hostW || 600));
     const H = 180;
     const padL = 48;
     const padR = 10;
@@ -11630,7 +11633,7 @@ class HomeCard extends HTMLElement {
     const fmtC = (n) => Number(n.toFixed(1));
 
     const yLevels = [
-      { v: yMax, y: padT, lbl: `${Math.round(yMax)}${unit}` },
+      { v: yMax, y: padT, lbl: `${Math.round(yMax)}${/^[%°]/.test(unit) ? "" : " "}${unit}` },
       { v: (yMin + yMax) / 2, y: padT + plotH / 2, lbl: `${Math.round((yMin + yMax) / 2)}` },
       { v: yMin, y: padT + plotH, lbl: `${Math.round(yMin)}` },
     ];
