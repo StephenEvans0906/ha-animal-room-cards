@@ -1256,7 +1256,8 @@ class FishRoomCard extends RoomCardBase {
 const R_THEME = `
 :host { --t-ink: #efe6d6; --t-soft: #a9997f; --t-line: #3b3228; --t-accent: #e39b3f; --t-sand: #dcbc82; --t-ok: #93b46c; --t-warn: #e8a640; --t-late: #dc664d; }
 .offt { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 4px; }
-.offrow { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; text-align: left; width: 100%; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--t-late); background: rgba(220,102,77,.12); color: var(--t-ink); font: inherit; cursor: pointer; }
+.offt .offrow { margin-bottom: 0; }
+.offrow { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; text-align: left; width: 100%; box-sizing: border-box; margin-bottom: 8px; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--t-late); background: rgba(220,102,77,.12); color: var(--t-ink); font: inherit; cursor: pointer; }
 .offrow b { color: var(--t-late); }
 .offrow span { color: var(--t-ink); }
 ha-card { background: radial-gradient(120% 70% at 0% 0%, #33281c 0%, #1c1814 55%, #161310 100%); color: var(--t-ink); border: 1px solid var(--t-line); border-radius: 18px; padding: 20px; box-shadow: inset 0 1px 0 rgba(255,220,160,.06); }
