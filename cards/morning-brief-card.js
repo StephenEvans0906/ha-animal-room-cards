@@ -2795,7 +2795,9 @@ class MorningBriefCard extends HTMLElement {
       this._fetchAnimalStatus();
     }
     const oldRecat = this.shadowRoot.getElementById("recat-note");
-    if (oldRecat) this._recatDraft = oldRecat.value;
+    // Keep the typed text only while the same purchase's editor stays open; a sent, cancelled or
+    // switched editor starts empty (otherwise the last purchase's text shows up on the next one).
+    if (oldRecat) this._recatDraft = oldRecat.dataset.noteKey === this._recatOpen ? oldRecat.value : "";
     const oldInput = this.shadowRoot.getElementById("note-input");
     if (oldInput && !this._noteBusy) this._noteDraft = oldInput.value;
 

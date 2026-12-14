@@ -5807,7 +5807,9 @@ class MorningBriefCard extends HTMLElement {
       this._fetchAnimalStatus();
     }
     const oldRecat = this.shadowRoot.getElementById("recat-note");
-    if (oldRecat) this._recatDraft = oldRecat.value;
+    // Keep the typed text only while the same purchase's editor stays open; a sent, cancelled or
+    // switched editor starts empty (otherwise the last purchase's text shows up on the next one).
+    if (oldRecat) this._recatDraft = oldRecat.dataset.noteKey === this._recatOpen ? oldRecat.value : "";
     const oldInput = this.shadowRoot.getElementById("note-input");
     if (oldInput && !this._noteBusy) this._noteDraft = oldInput.value;
 
@@ -11707,7 +11709,7 @@ class HomeCard extends HTMLElement {
         const act = this._regAction(r.tap, r.hold);
         const whenHtml = when ? `<span class="when">${esc(when)}</span>` : "";
         const tagHtml = tag ? `<span class="tag">${esc(tag)}</span>` : "";
-        return `<div class="li"${act}>${whenHtml}<span class="what">${esc(what)}</span>${tagHtml}</div>`;
+        return `<div class="li${sec.wide_labels ? " wide" : ""}"${act}>${whenHtml}<span class="what">${esc(what)}</span>${tagHtml}</div>`;
       })
       .join("");
     return this._sectionHeader(sec) + rows;
@@ -12291,6 +12293,7 @@ h2 .more {
   padding: 2px 0;
 }
 .li .when { width: 64px; flex: none; font-size: 12px; color: var(--muted); font-weight: 700; }
+.li.wide .when { width: 96px; }
 .li .what { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; }
 .li.muted .what { color: var(--muted); }
 .li .tag { margin-left: auto; flex: 0 0 auto; max-width: 45%; text-align: right; font-size: 12px; color: var(--muted); font-weight: 700; }
