@@ -2997,7 +2997,7 @@ window.customCards.push({ type: "isopod-room-card", name: "Isopod Room", descrip
 
 // Morning Brief card for Home Assistant: dashboard of tiles backed by
 // todo.morning_brief ("Brief", "Weekly", "Monthly") and todo.brief_replies,
-// sending replies via script.brief_reply. Matches HA's default theme.
+// sending replies via script.brief_reply.
 (() => {
 const DEFAULT_BRIEF = "todo.morning_brief";
 const DEFAULT_REPLIES = "todo.brief_replies";
@@ -3029,6 +3029,7 @@ const MINOR_WORDS = new Set(["a", "an", "and", "as", "at", "by", "for", "from", 
 const MAX_COLLAPSED_LINES = 5;
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const unesc = (s) => String(s ?? "").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&gt;/g, ">").replace(/&lt;/g, "<").replace(/&amp;/g, "&");
 const parse = (d) => { try { const j = JSON.parse(d || "{}"); return j && typeof j === "object" && !Array.isArray(j) ? j : {}; } catch (e) { return {}; } };
 
 const toTitleCase = (str) => {
@@ -3153,6 +3154,7 @@ const doneChipText = (line) => {
 const STAT_LABEL_ALIASES = {
   snakes: "No Handling",
   "ok next": "Next OK",
+  "ok at": "Handling OK",
 };
 
 const isChatLeftover = (text) => {
@@ -3631,17 +3633,80 @@ const estimateTileHeight = ({ statsCount = 0, visibleInfos = [], canCollapse = f
   return h + extra;
 };
 
+const firstLineTextFromHtml = (html) => {
+  if (!html) return "";
+  const m = /<span\s+class="ltext[^"]*"[^>]*>([\s\S]*?)<\/span>/i.exec(html);
+  const raw = m ? m[1] : html;
+  return unesc(raw.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim());
+};
+
+const attentionRank = (id) => {
+  if (id === "needs") return 0;
+  if (id.startsWith("ask")) return 1;
+  if (id === "needs-a-tap") return 2;
+  return -1;
+};
+
+const dayRank = (id) => {
+  if (id === "today") return 0;
+  if (id.startsWith("due")) return 1;
+  if (id === "heads") return 2;
+  if (id.startsWith("stale")) return 3;
+  return -1;
+};
+
+const restRank = (id) => {
+  if (id === "money") return 0;
+  if (id === "animals") return 1;
+  if (id === "home") return 2;
+  if (id === "school") return 3;
+  if (id === "mail") return 4;
+  if (id.startsWith("suggestion")) return 5;
+  return 6;
+};
+
 const packTiles = (tiles) => {
+  const attention = [];
+  const day = [];
+  const extraFull = [];
+  const rest = [];
+
+  tiles.forEach((tile, origIdx) => {
+    const id = String(tile.tileId || "");
+    const aRank = attentionRank(id);
+    if (aRank >= 0) {
+      attention.push({ tile, rank: aRank, origIdx });
+      return;
+    }
+    const dRank = dayRank(id);
+    if (dRank >= 0) {
+      day.push({ tile, rank: dRank, origIdx });
+      return;
+    }
+    if (tile.full && restRank(id) === 6) {
+      extraFull.push({ tile, origIdx });
+      return;
+    }
+    rest.push({ tile, rank: restRank(id), origIdx });
+  });
+
+  const byRank = (a, b) => a.rank - b.rank || a.origIdx - b.origIdx;
+  attention.sort(byRank);
+  day.sort(byRank);
+  rest.sort(byRank);
+
   const out = [];
-  let run = [];
-  const flushRun = () => {
-    if (!run.length) return;
+  for (const { tile } of attention) {
+    out.push(tile.render(null, false));
+  }
+
+  if (day.length) {
     const left = [];
     const right = [];
     let leftH = 0;
     let rightH = 0;
-    run.forEach((tile, idx) => {
-      const html = tile.render(idx);
+    day.forEach(({ tile }, idx) => {
+      const html = tile.render(idx, false);
       if (leftH <= rightH) {
         left.push(html);
         leftH += tile.height;
@@ -3651,17 +3716,17 @@ const packTiles = (tiles) => {
       }
     });
     out.push(`<div class="pair"><div class="col">${left.join("")}</div><div class="col">${right.join("")}</div></div>`);
-    run = [];
-  };
-  for (const tile of tiles) {
-    if (tile.full) {
-      flushRun();
-      out.push(tile.render(null));
-    } else {
-      run.push(tile);
-    }
   }
-  flushRun();
+
+  for (const { tile } of extraFull) {
+    out.push(tile.render(null, false));
+  }
+
+  if (rest.length) {
+    const restHtml = rest.map(({ tile }) => tile.render(null, true)).join("");
+    out.push(`<section class="rest-card"><h2 class="tile-title">The Rest</h2>${restHtml}</section>`);
+  }
+
   return out.join("");
 };
 
@@ -3855,6 +3920,8 @@ class MorningBriefCard extends HTMLElement {
     this._weeklyExpanded = null;
     this._purchasesExpanded = false;
     this._expandedTiles = new Set();
+    this._openRows = new Set();
+    this._rowsSeen = new Set();
     this._highlightKey = null;
     this._highlightTile = null;
     this._highlightTimer = null;
@@ -3940,7 +4007,7 @@ class MorningBriefCard extends HTMLElement {
     const stats = hasFutureNext
       ? [
           { label: "No Handling", value: String(count) },
-          { label: "OK At", value: sameLocalDay(nextDate, now) ? fmtHourMinAmPm(nextDate) : `${DAYS[nextDate.getDay()]} ${fmtHourMinAmPm(nextDate)}` },
+          { label: "Handling OK", value: sameLocalDay(nextDate, now) ? fmtHourMinAmPm(nextDate) : `${DAYS[nextDate.getDay()]} ${fmtHourMinAmPm(nextDate)}` },
         ]
       : [{ label: "Handling", value: "All OK" }];
     const line = !isAllOk ? { text: `No handling: ${sensorText}` } : null;
@@ -4223,6 +4290,13 @@ class MorningBriefCard extends HTMLElement {
       this._purchasesExpanded = true;
       needRender = true;
     }
+    if (target.tileId && !this._openRows.has(target.tileId)) {
+      const collapsedRow = this.shadowRoot && [...this.shadowRoot.querySelectorAll(".tile.row.collapsed")].find((n) => n.dataset.tile === target.tileId);
+      if (collapsedRow) {
+        this._openRows.add(target.tileId);
+        needRender = true;
+      }
+    }
     if (target.tileId && !this._expandedTiles.has(target.tileId)) {
       const existing = this.shadowRoot && [...this.shadowRoot.querySelectorAll("[data-line-key]")].find((n) => n.dataset.lineKey === target.key);
       if (!existing) {
@@ -4265,6 +4339,11 @@ class MorningBriefCard extends HTMLElement {
     }
     const r = this.shadowRoot;
     if (!r) return;
+    const collapsedNeeds = r.querySelector('[data-tile="needs"].row.collapsed');
+    if (collapsedNeeds) {
+      this._openRows.add("needs");
+      this._render();
+    }
     r.querySelectorAll(".highlight").forEach((n) => n.classList.remove("highlight"));
     const el = r.querySelector('[data-tile="needs"]');
     if (el) {
@@ -4398,20 +4477,67 @@ class MorningBriefCard extends HTMLElement {
     }).join("")}</div>`;
   }
 
-  _renderTileShell({ tileId, icon, title, subtitle = "", rightMeta = "", edgeCls = "edge-accent", stats = [], bodyHtml = "", extraCls = "", footerHtml = "", order = null }) {
+  _renderTileShell({ tileId, icon, title, subtitle = "", rightMeta = "", edgeCls = "edge-accent", stats = [], bodyHtml = "", extraCls = "", footerHtml = "", order = null, row = false, summary = "", hasOpen = false }) {
+    if (!this._openRows) this._openRows = new Set();
+    if (!this._rowsSeen) this._rowsSeen = new Set();
     const hlCls = this._highlightTile === tileId ? " highlight" : "";
-    const cls = `tile ${edgeCls}${extraCls ? ` ${extraCls}` : ""}${hlCls}`;
     const styleAttr = order !== null && order !== undefined ? ` style="order:${order}"` : "";
     const metaHtml = rightMeta ? `<span class="tile-meta">${rightMeta}</span>` : "";
     const subHtml = subtitle ? `<div class="tile-sub">${esc(subtitle)}</div>` : "";
-    return `<section class="${cls}" data-tile="${esc(tileId)}"${styleAttr}>
-      <div class="tile-head">
+
+    let rowCls = "";
+    let headHtml = `<div class="tile-head">
         <div class="tile-head-left">
           <ha-icon class="tile-icon" icon="${esc(icon)}"></ha-icon>
           <h2 class="tile-title">${esc(title)}</h2>
         </div>
         ${metaHtml}
-      </div>
+      </div>`;
+
+    if (row) {
+      const hasOpenReply = Boolean(hasOpen) || /data-act-idx="/.test(bodyHtml);
+      if (!this._rowsSeen.has(tileId)) {
+        this._rowsSeen.add(tileId);
+        if (hasOpenReply) this._openRows.add(tileId);
+      }
+      const isOpen = this._openRows.has(tileId);
+      rowCls = ` row ${isOpen ? "open" : "collapsed"}`;
+
+      let summaryText = typeof summary === "string" ? summary.trim() : "";
+      if (!summaryText && Array.isArray(stats) && stats.length) {
+        const statParts = stats
+          .filter((st) => st && /\d/.test(String(st.value || "")))
+          .map((st) => [String(st.value || "").trim(), String(st.label || "").trim()].filter(Boolean).join(" "));
+        if (statParts.length) summaryText = statParts.join(" · ");
+      }
+      if (!summaryText && bodyHtml) {
+        summaryText = firstLineTextFromHtml(bodyHtml);
+      }
+
+      const warnMatches = bodyHtml.match(/\bclass="line\s+[^"]*\b(?:warn|urgent)\b[^"]*"/g);
+      const warnCount = warnMatches ? warnMatches.length : 0;
+      const statusHtml = warnCount > 0
+        ? `<span class="row-warn"><span class="dot warn-dot"></span><span class="row-warn-num">${warnCount}</span></span>`
+        : `<span class="row-ok"><ha-icon class="row-ok-icon" icon="mdi:check-circle-outline"></ha-icon></span>`;
+
+      headHtml = `<div class="tile-head">
+        <button class="row-head" type="button" data-row-toggle="${esc(tileId)}" aria-expanded="${isOpen ? "true" : "false"}">
+          <span class="row-ico"><ha-icon class="tile-icon" icon="${esc(icon)}"></ha-icon></span>
+          <span class="row-mid">
+            <span class="row-title-row"><span class="tile-title">${esc(title)}</span>${metaHtml}</span>
+            ${summaryText ? `<span class="row-summary">${esc(summaryText)}</span>` : ""}
+          </span>
+          <span class="row-right">
+            ${statusHtml}
+            <ha-icon class="row-chev" icon="mdi:chevron-right"></ha-icon>
+          </span>
+        </button>
+      </div>`;
+    }
+
+    const cls = `tile ${edgeCls}${extraCls ? ` ${extraCls}` : ""}${hlCls}${rowCls}`;
+    return `<section class="${cls}" data-tile="${esc(tileId)}"${styleAttr}>
+      ${headHtml}
       ${subHtml}
       ${this._renderStatsHtml(stats)}
       <div class="tile-body">${bodyHtml}</div>
@@ -4655,15 +4781,19 @@ class MorningBriefCard extends HTMLElement {
       }).join("");
 
       tiles.push({
+        tileId: "needs-a-tap",
         full: true,
         height: 0,
-        render: () => this._renderTileShell({
+        render: (order, row = false) => this._renderTileShell({
           tileId: "needs-a-tap",
           icon: "mdi:gesture-tap",
           title: "Needs a Tap",
           edgeCls: edgeClassForLines(tapLines),
           bodyHtml: tapBody,
           extraCls: "tile-full",
+          order,
+          row,
+          hasOpen: true,
         }),
       });
     }
@@ -4732,13 +4862,14 @@ class MorningBriefCard extends HTMLElement {
       const footerHtml = this._renderToggleBtn(tileId, vis);
       const edgeCls = edgeClassForLines([...leaveLines, ...todayLines]);
       tiles.push({
+        tileId,
         full: false,
         height: estimateTileHeight({
           statsCount: todayStats.length,
           visibleInfos: [...leaveInfos, ...visibleTodayInfos],
           canCollapse: vis.canCollapse,
         }),
-        render: (order) => this._renderTileShell({
+        render: (order, row = false) => this._renderTileShell({
           tileId,
           icon: "mdi:calendar-clock",
           title: "Today",
@@ -4747,6 +4878,8 @@ class MorningBriefCard extends HTMLElement {
           bodyHtml,
           footerHtml,
           order,
+          row,
+          hasOpen: openTargets.some((t) => t.tileId === tileId),
         }),
       });
     }
@@ -4772,13 +4905,14 @@ class MorningBriefCard extends HTMLElement {
       const edgeCls = edgeClassForLines(entriesList.map((e) => e.line));
       const footerHtml = this._renderToggleBtn(tileId, vis);
       tiles.push({
+        tileId,
         full: false,
         height: estimateTileHeight({
           statsCount: stats.length,
           visibleInfos,
           canCollapse: vis.canCollapse,
         }),
-        render: (order) => this._renderTileShell({
+        render: (order, row = false) => this._renderTileShell({
           tileId,
           icon,
           title,
@@ -4787,6 +4921,8 @@ class MorningBriefCard extends HTMLElement {
           bodyHtml: `<div class="lines">${linesHtml}</div>`,
           footerHtml,
           order,
+          row,
+          hasOpen: openTargets.some((t) => t.tileId === tileId),
         }),
       });
     };
@@ -4865,6 +5001,7 @@ class MorningBriefCard extends HTMLElement {
       const bodyHtml = `${regHtml ? `<div class="lines">${regHtml}</div>` : ""}${this._renderToggleBtn(tileId, vis)}${purchasesHtml}`;
       const edgeCls = edgeClassForLines([...moneyAll, ...(purchasesSec ? purchasesSec.lines : [])]);
       tiles.push({
+        tileId,
         full: false,
         height: estimateTileHeight({
           statsCount: moneyStats.length,
@@ -4872,7 +5009,7 @@ class MorningBriefCard extends HTMLElement {
           canCollapse: vis.canCollapse,
           extra: purchasesExtra,
         }),
-        render: (order) => this._renderTileShell({
+        render: (order, row = false) => this._renderTileShell({
           tileId,
           icon: "mdi:cash-multiple",
           title: "Money",
@@ -4880,6 +5017,8 @@ class MorningBriefCard extends HTMLElement {
           stats: moneyStats,
           bodyHtml,
           order,
+          row,
+          hasOpen: openTargets.some((t) => t.tileId === tileId),
         }),
       });
     }
@@ -4926,6 +5065,7 @@ class MorningBriefCard extends HTMLElement {
       const edgeCls = edgeClassForLines(openPkgs.map((x) => x.line));
       const footerHtml = this._renderToggleBtn(tileId, vis);
       tiles.push({
+        tileId,
         full: false,
         height: estimateTileHeight({
           statsCount: mailStats.length,
@@ -4933,7 +5073,7 @@ class MorningBriefCard extends HTMLElement {
           canCollapse: vis.canCollapse,
           extra: mailTodayText ? 1 : 0,
         }),
-        render: (order) => this._renderTileShell({
+        render: (order, row = false) => this._renderTileShell({
           tileId,
           icon: "mdi:package-variant-closed",
           title: "Mail & Packages",
@@ -4943,6 +5083,8 @@ class MorningBriefCard extends HTMLElement {
           bodyHtml: bodyLinesHtml,
           footerHtml,
           order,
+          row,
+          hasOpen: openTargets.some((t) => t.tileId === tileId),
         }),
       });
     }
@@ -5043,6 +5185,7 @@ class MorningBriefCard extends HTMLElement {
       const footerHtml = this._renderToggleBtn(tileId, vis);
       const animalsIsLive = !!(liveHandling || liveReptiles || hasLiveAnimals);
       tiles.push({
+        tileId,
         full: false,
         height: estimateTileHeight({
           statsCount: animalStats.length,
@@ -5050,7 +5193,7 @@ class MorningBriefCard extends HTMLElement {
           canCollapse: vis.canCollapse,
           extra: liveReptiles ? liveReptiles.offTargetLines.length : 0,
         }),
-        render: (order) => this._renderTileShell({
+        render: (order, row = false) => this._renderTileShell({
           tileId,
           icon: "mdi:snake",
           title: "Animals",
@@ -5060,6 +5203,8 @@ class MorningBriefCard extends HTMLElement {
           bodyHtml,
           footerHtml,
           order,
+          row,
+          hasOpen: openTargets.some((t) => t.tileId === tileId),
         }),
       });
     }
@@ -5134,6 +5279,7 @@ class MorningBriefCard extends HTMLElement {
         const footerHtml = this._renderToggleBtn(tileId, vis);
         const homeIsLive = !!(liveTruckRowHtml || livePeakRowHtml || liveHaRowHtml);
         tiles.push({
+          tileId,
           full: false,
           height: estimateTileHeight({
             statsCount: homeStats.length,
@@ -5141,7 +5287,7 @@ class MorningBriefCard extends HTMLElement {
             canCollapse: vis.canCollapse,
             extra: liveHomeCount,
           }),
-          render: (order) => this._renderTileShell({
+          render: (order, row = false) => this._renderTileShell({
             tileId,
             icon: "mdi:home",
             title: "Home",
@@ -5153,6 +5299,8 @@ class MorningBriefCard extends HTMLElement {
               : "",
             footerHtml,
             order,
+            row,
+            hasOpen: openTargets.some((t) => t.tileId === tileId),
           }),
         });
       }
@@ -5218,9 +5366,10 @@ class MorningBriefCard extends HTMLElement {
         const edgeCls = edgeClassForLines(schoolLines);
         const footerHtml = this._renderToggleBtn(tileId, vis);
         tiles.push({
+          tileId,
           full: false,
           height: estimateTileHeight({ statsCount: 0, visibleInfos, canCollapse: vis.canCollapse }),
-          render: (order) => this._renderTileShell({
+          render: (order, row = false) => this._renderTileShell({
             tileId,
             icon: "mdi:school",
             title: "School",
@@ -5229,6 +5378,8 @@ class MorningBriefCard extends HTMLElement {
             bodyHtml: `<div class="lines">${linesHtml}</div>`,
             footerHtml,
             order,
+            row,
+            hasOpen: openTargets.some((t) => t.tileId === tileId),
           }),
         });
       }
@@ -5372,17 +5523,28 @@ class MorningBriefCard extends HTMLElement {
         if (wInfo && wInfo.high && wInfo.low) tempsStr = `${wInfo.high} / ${wInfo.low}`;
         else if (wInfo && wInfo.high) tempsStr = `High ${wInfo.high}`;
         else if (wInfo && wInfo.low) tempsStr = `Low ${wInfo.low}`;
-        const chipLabel = [curTemp, condition, tempsStr].filter(Boolean).join(" · ");
+        const subLabel = [condition, tempsStr].filter(Boolean).join(" · ");
         weatherHtml = `<div class="weather-wrap">
-          <div class="weather-chip">
-            <ha-icon class="weather-icon" icon="${esc(icon)}"></ha-icon>
-            ${chipLabel ? `<span class="weather-temps">${esc(chipLabel)}</span>` : ""}
+          <div class="weather-chip num">
+            <div class="weather-main">
+              <ha-icon class="weather-icon" icon="${esc(icon)}"></ha-icon>
+              ${curTemp ? `<span class="weather-now">${esc(curTemp)}</span>` : ""}
+            </div>
+            ${subLabel ? `<span class="weather-temps">${esc(subLabel)}</span>` : ""}
           </div>
         </div>`;
       }
 
       const openTotal = allOpenTargets.length;
       const needsTotal = dailyRendered.needsCount || 0;
+      const attentionTotal = openTotal + needsTotal;
+      const heroHeadline =
+        attentionTotal === 0
+          ? "All Caught Up"
+          : attentionTotal === 1
+            ? "1 Thing Needs You"
+            : `${attentionTotal} Things Need You`;
+
       const badgeParts = [];
       if (openTotal > 0) {
         badgeParts.push(`<button class="answer-badge" type="button" data-jump-open>${openTotal} to answer</button>`);
@@ -5397,17 +5559,13 @@ class MorningBriefCard extends HTMLElement {
       const answerHtml = `<div class="banner-badges">${badgeParts.join("")}</div>`;
 
       bannerHtml = `<header class="banner">
+        <div class="banner-eyebrow"><span class="banner-date">${esc(dateStr)}</span>${metaParts.length ? `<span class="eyebrow-sep" aria-hidden="true"> · </span><span class="meta">${esc(metaParts.join(" · "))}</span>` : `<span class="meta"></span>`}</div>
         <div class="banner-top">
-          <div class="banner-main">
-            <div class="banner-date">${esc(dateStr)}</div>
-            ${brief.shape ? `<div class="shape">${esc(brief.shape)}</div>` : ""}
-          </div>
+          <h1 class="banner-headline">${esc(heroHeadline)}</h1>
           ${weatherHtml}
         </div>
-        <div class="banner-foot">
-          ${metaParts.length ? `<div class="meta">${esc(metaParts.join(" · "))}</div>` : `<div class="meta"></div>`}
-          ${answerHtml}
-        </div>
+        ${brief.shape ? `<p class="shape">${esc(brief.shape)}</p>` : ""}
+        ${answerHtml}
       </header>`;
     }
 
@@ -5485,6 +5643,15 @@ class MorningBriefCard extends HTMLElement {
       });
     });
 
+    r.querySelectorAll("[data-row-toggle]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tid = btn.dataset.rowToggle;
+        if (this._openRows.has(tid)) this._openRows.delete(tid);
+        else this._openRows.add(tid);
+        this._render();
+      });
+    });
+
     r.querySelectorAll("[data-act-idx]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const entry = entries.get(btn.dataset.lineKey);
@@ -5513,116 +5680,178 @@ class MorningBriefCard extends HTMLElement {
 const STYLE = `
 :host {
   display: block;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  box-sizing: border-box;
+  background: var(--bg);
+  min-height: 100%;
+  --bg: #0e1113;
+  --surface: #161a1e;
+  --line: #232a30;
+  --text: #e9edf0;
+  --muted: #8995a0;
+  --good: #62bb7e;
+  --warn: #e9a94b;
+  --bad: #e86a62;
+  --on: #f0c15a;
+  --info: #6aa9e8;
+  --font: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: dark;
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+*, *::before, *::after {
+  box-sizing: border-box;
 }
 ha-card {
   display: block;
-  padding: 16px;
-  background: var(--ha-card-background, var(--card-background-color, #fff));
-  color: var(--primary-text-color, #212121);
-  border-radius: var(--ha-card-border-radius, 12px);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  color: var(--text);
 }
 .brief-root {
   container: brief / inline-size;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
+.num {
+  font-variant-numeric: tabular-nums;
+}
 .empty {
-  color: var(--secondary-text-color, #727272);
-  font-size: 0.95em;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
   padding: 8px 0;
 }
+
+/* Stale Banner */
 .stale-banner {
-  border: 2px solid var(--error-color, #db4437);
-  border-radius: var(--ha-card-border-radius, 12px);
-  padding: 12px 14px;
-  background: var(--secondary-background-color, #f5f5f5);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
 }
 .stale-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
   font-weight: 700;
-  color: var(--error-color, #db4437);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.stale-title::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--bad);
+  flex: none;
 }
 .stale-sub {
-  font-size: 0.9em;
-  color: var(--primary-text-color, #212121);
+  font-size: 13px;
+  color: var(--muted);
   margin-top: 4px;
+  padding-left: 16px;
+  overflow-wrap: anywhere;
 }
 
-/* Top Banner */
+/* Hero Banner */
 .banner {
-  background: var(--secondary-background-color, #f5f5f5);
-  border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
-  border-radius: var(--ha-card-border-radius, 12px);
-  padding: 14px 16px;
+  background: radial-gradient(120% 140% at 0% 0%, #1b2228 0%, var(--surface) 55%);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
+}
+.banner-eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.banner-date,
+.banner-eyebrow .meta {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
 }
 .banner-top {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
   align-items: flex-start;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
 }
-.banner-main {
-  flex: 1 1 240px;
+.banner-headline {
+  margin: 0;
+  flex: 1 1 200px;
   min-width: 0;
-}
-.banner-date {
-  font-size: 1.3em;
-  font-weight: 700;
-  line-height: 1.25;
-  color: var(--primary-text-color, #212121);
-}
-.shape {
-  font-size: 0.95em;
-  font-weight: 500;
-  line-height: 1.45;
-  margin-top: 4px;
-  color: var(--primary-text-color, #212121);
+  font-size: clamp(28px, 7vw, 40px);
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text);
   overflow-wrap: anywhere;
 }
 .weather-wrap {
+  margin-left: auto;
+  text-align: right;
   flex: 0 1 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
   max-width: 100%;
-}
-@container brief (min-width: 600px) {
-  .weather-wrap {
-    align-items: flex-end;
-    text-align: right;
-  }
+  min-width: 0;
 }
 .weather-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  color: var(--text);
+}
+.weather-main {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--ha-card-background, var(--card-background-color, #fff));
-  border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
-  font-size: 0.9em;
-  font-weight: 600;
-  color: var(--primary-text-color, #212121);
+}
+.weather-now {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--text);
 }
 .weather-icon {
   --mdc-icon-size: 20px;
-  color: var(--primary-color, #03a9f4);
-  flex: 0 0 auto;
-}
-.banner-foot {
-  display: flex;
-  flex-wrap: wrap;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
+  justify-content: center;
+  color: var(--on);
+  flex: none;
+}
+.weather-temps {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.shape {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #c5ced6;
+  overflow-wrap: anywhere;
 }
 .banner-badges {
   display: flex;
@@ -5631,33 +5860,36 @@ ha-card {
   gap: 8px;
 }
 .meta {
-  font-size: 0.82em;
-  color: var(--secondary-text-color, #727272);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
 }
 .answer-badge {
-  min-height: 44px;
-  min-width: 44px;
-  padding: 6px 14px;
+  min-height: 36px;
+  padding: 6px 13px;
   border-radius: 999px;
-  border: 1px solid var(--primary-color, #03a9f4);
-  background: var(--primary-color, #03a9f4);
-  color: #fff;
+  border: 1px solid var(--line);
+  background: #12161a;
+  color: var(--text);
   font: inherit;
-  font-size: 0.85em;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 700;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
 }
 .answer-badge.needs-badge {
-  border-color: var(--warning-color, #ffa000);
-  background: var(--ha-card-background, var(--card-background-color, #fff));
-  color: var(--warning-color, #f57c00);
+  color: var(--warn);
 }
 .chip.all-answered {
-  border-color: var(--success-color, #43a047);
-  color: var(--success-color, #43a047);
+  border: 1px solid var(--line);
+  background: #12161a;
+  color: var(--good);
 }
 
-/* Grid, Masonry & Tiles */
+/* Grid, Columns & Cards */
 .grid {
   display: flex;
   flex-direction: column;
@@ -5671,7 +5903,7 @@ ha-card {
 .pair > .col {
   display: contents;
 }
-@container brief (min-width: 600px) {
+@container brief (min-width: 720px) {
   .pair {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -5686,26 +5918,15 @@ ha-card {
   }
 }
 .tile {
-  background: var(--secondary-background-color, #f5f5f5);
-  border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
-  border-left: 4px solid var(--primary-color, #03a9f4);
-  border-radius: var(--ha-card-border-radius, 12px);
-  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
   min-width: 0;
-  box-sizing: border-box;
   transition: box-shadow 0.25s ease;
 }
 .tile.highlight {
-  box-shadow: 0 0 0 2px var(--warning-color, #ffa000);
-}
-.tile.edge-urgent {
-  border-left-color: var(--error-color, #db4437);
-}
-.tile.edge-warn {
-  border-left-color: var(--warning-color, #ffa000);
-}
-.tile.edge-accent {
-  border-left-color: var(--primary-color, #03a9f4);
+  box-shadow: 0 0 0 2px var(--info);
 }
 .tile-full {
   width: 100%;
@@ -5715,7 +5936,7 @@ ha-card {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 .tile-head-left {
   display: flex;
@@ -5724,91 +5945,253 @@ ha-card {
   min-width: 0;
 }
 .tile-icon {
-  --mdc-icon-size: 20px;
-  color: var(--secondary-text-color, #727272);
-  flex: 0 0 auto;
-}
-.tile.edge-urgent .tile-icon {
-  color: var(--error-color, #db4437);
-}
-.tile.edge-warn .tile-icon {
-  color: var(--warning-color, #ffa000);
+  --mdc-icon-size: 16px;
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  flex: none;
 }
 .tile-title {
   margin: 0;
-  font-size: 1em;
-  font-weight: 700;
-  color: var(--primary-text-color, #212121);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
   overflow-wrap: anywhere;
 }
 .tile-meta {
-  font-size: 0.82em;
-  color: var(--secondary-text-color, #727272);
-  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  flex: none;
 }
 .tile-sub {
-  font-size: 0.85em;
-  color: var(--secondary-text-color, #727272);
+  font-size: 13px;
+  color: var(--muted);
   margin: -6px 0 10px;
+  overflow-wrap: anywhere;
 }
 .brief-ctx-lbl {
   margin-top: 10px;
   margin-bottom: 4px;
-  font-size: 0.8em;
+  font-size: 12px;
 }
+
+/* The Rest Card & Row Mode */
+.rest-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.rest-card > .tile-title {
+  margin-bottom: 10px;
+}
+.tile.row {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding: 13px 2px;
+  box-shadow: none;
+}
+.tile.row.highlight {
+  box-shadow: 0 0 0 2px var(--info);
+  border-radius: 12px;
+}
+.tile.row .tile-head {
+  margin-bottom: 0;
+}
+.tile.row.open .tile-head {
+  margin-bottom: 12px;
+}
+.tile.row.collapsed > :not(.tile-head) {
+  display: none;
+}
+.row-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+}
+.row-head:focus-visible {
+  outline: 2px solid var(--info);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+.row-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: #20262c;
+  color: var(--muted);
+}
+.row-ico .tile-icon {
+  --mdc-icon-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+.row-mid {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.row-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.row-title-row .tile-title {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+}
+.row-summary {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.row-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  margin-left: auto;
+}
+.row-warn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+.warn-dot {
+  background: var(--warn);
+}
+.row-ok {
+  display: inline-flex;
+  align-items: center;
+  color: var(--good);
+}
+.row-ok-icon {
+  --mdc-icon-size: 16px;
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--good);
+}
+.row-chev {
+  --mdc-icon-size: 18px;
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  transition: transform 0.18s ease;
+  flex: none;
+}
+.tile.row.open .row-chev {
+  transform: rotate(90deg);
+}
+
+/* Tomorrow Strip */
 .tomorrow-strip {
-  background: var(--secondary-background-color, #f5f5f5);
-  border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
-  border-left: 4px solid var(--primary-color, #03a9f4);
-  border-radius: var(--ha-card-border-radius, 12px);
-  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
 }
 .tomorrow-title {
-  font-size: 0.9em;
-  font-weight: 700;
-  color: var(--primary-text-color, #212121);
-  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
 }
 
 /* Stats Row */
 .stats-row {
-  display: grid;
-  grid-template-columns: repeat(var(--stat-cols, 1), minmax(0, 1fr));
-  gap: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
   margin-bottom: 12px;
+  font-variant-numeric: tabular-nums;
 }
 .stat {
-  container-type: inline-size;
   min-width: 0;
-  background: var(--ha-card-background, var(--card-background-color, #fff));
-  border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
-  border-radius: 10px;
-  padding: 8px;
-  box-sizing: border-box;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
 }
 .stat-val {
-  line-height: 1.2;
-  color: var(--primary-text-color, #212121);
+  line-height: 1.15;
+  color: var(--text);
   min-width: 0;
-  white-space: nowrap;
 }
 .stat-main {
   display: block;
-  font-size: clamp(0.85rem, 18cqi, 1.35rem);
-  font-weight: 700;
-  white-space: nowrap;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  overflow-wrap: anywhere;
 }
 .stat-sub {
   display: block;
-  font-size: clamp(0.68rem, 11cqi, 0.82rem);
-  font-weight: 500;
-  color: var(--secondary-text-color, #727272);
-  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
   margin-top: 2px;
+  overflow-wrap: anywhere;
 }
 .stat-lbl {
-  font-size: 0.78em;
-  color: var(--secondary-text-color, #727272);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
   margin-top: 2px;
   overflow-wrap: anywhere;
 }
@@ -5816,15 +6199,16 @@ ha-card {
 /* Sub-sections & Lines */
 .sub-sec + .sub-sec {
   margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
 }
 .sub-title {
-  font-size: 0.8em;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.02em;
-  color: var(--secondary-text-color, #727272);
+  letter-spacing: 0.04em;
+  color: var(--muted);
   margin-bottom: 8px;
+  overflow-wrap: anywhere;
 }
 .lines {
   display: flex;
@@ -5832,29 +6216,40 @@ ha-card {
   gap: 6px;
 }
 .line {
-  font-size: 0.9em;
+  font-size: 14px;
+  font-weight: 500;
   line-height: 1.45;
+  color: var(--text);
   padding: 4px 0;
-  border-radius: 6px;
+  border-radius: 8px;
   transition: box-shadow 0.25s ease, background-color 0.25s ease;
+  min-width: 0;
 }
-.line.urgent {
-  border-left: 3px solid var(--error-color, #db4437);
-  padding-left: 8px;
+.line.warn .ltext::before,
+.line.urgent .ltext::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 8px;
+  vertical-align: middle;
+  position: relative;
+  top: -1px;
 }
-.line.urgent .ltext {
-  color: var(--error-color, #db4437);
+.line.warn .ltext::before {
+  background: var(--warn);
 }
-.line.warn {
-  border-left: 3px solid var(--warning-color, #ffa000);
-  padding-left: 8px;
+.line.urgent .ltext::before {
+  background: var(--bad);
 }
-.line.warn .ltext {
-  color: var(--warning-color, #ffa000);
+.line:has(.chip.done) .ltext {
+  color: var(--muted);
+  text-decoration: line-through;
 }
 .line.highlight {
-  box-shadow: 0 0 0 2px var(--primary-color, #03a9f4);
-  background: var(--ha-card-background, var(--card-background-color, #fff));
+  box-shadow: 0 0 0 2px var(--info);
+  background: #12161a;
   padding: 6px 8px;
 }
 .lrow {
@@ -5863,10 +6258,12 @@ ha-card {
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
+  min-width: 0;
 }
 .ltext {
   flex: 1 1 auto;
   min-width: 0;
+  color: var(--text);
   overflow-wrap: anywhere;
 }
 
@@ -5882,27 +6279,18 @@ ha-card {
   }
 }
 .action-card {
-  background: var(--ha-card-background, var(--card-background-color, #fff));
-  border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
-  border-radius: 10px;
-  padding: 10px 12px;
-  box-sizing: border-box;
+  background: #12161a;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
   min-width: 0;
-}
-.action-card.urgent {
-  border-left: 3px solid var(--error-color, #db4437);
-  padding-left: 10px;
-}
-.action-card.warn {
-  border-left: 3px solid var(--warning-color, #ffa000);
-  padding-left: 10px;
 }
 
 /* Today: Leave & Timeline */
 .leave-box {
-  background: var(--ha-card-background, var(--card-background-color, #fff));
-  border: 1px solid var(--primary-color, #03a9f4);
-  border-radius: 10px;
+  background: #12161a;
+  border: 1px solid var(--line);
+  border-radius: 12px;
   padding: 10px 12px;
   margin-bottom: 10px;
 }
@@ -5914,17 +6302,21 @@ ha-card {
   flex-wrap: wrap;
 }
 .leave-chip {
-  display: inline-block;
-  font-size: 0.92em;
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
   font-weight: 700;
-  padding: 3px 10px;
+  padding: 4px 11px;
   border-radius: 999px;
-  background: var(--primary-color, #03a9f4);
-  color: #fff;
+  border: 1px solid var(--line);
+  background: #1b2228;
+  color: var(--info);
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .leave-sub {
-  font-size: 0.82em;
-  color: var(--secondary-text-color, #727272);
+  font-size: 13px;
+  color: var(--muted);
   margin-top: 6px;
   overflow-wrap: anywhere;
 }
@@ -5935,19 +6327,20 @@ ha-card {
 }
 .tl-row.timed {
   display: grid;
-  grid-template-columns: minmax(76px, auto) minmax(0, 1fr);
+  grid-template-columns: minmax(68px, auto) minmax(0, 1fr);
   gap: 10px;
   align-items: baseline;
 }
 .tl-time {
-  font-size: 0.85em;
-  font-weight: 600;
-  color: var(--secondary-text-color, #727272);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .tl-body {
   min-width: 0;
-  border-left: 2px solid var(--divider-color, rgba(0, 0, 0, 0.12));
+  border-left: 1px solid var(--line);
   padding-left: 10px;
 }
 .tl-row.past,
@@ -5957,43 +6350,52 @@ ha-card {
 
 /* Money: Yesterday's Purchases */
 .purchases-wrap {
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
 }
 .purchases-toggle {
   display: flex;
   align-items: center;
   gap: 8px;
   width: 100%;
-  min-height: 44px;
-  min-width: 44px;
-  padding: 8px 10px;
-  border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
-  border-radius: 8px;
-  background: var(--ha-card-background, var(--card-background-color, #fff));
-  color: var(--primary-text-color, #212121);
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #12161a;
+  color: var(--text);
   font: inherit;
-  font-size: 0.9em;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
   cursor: pointer;
   text-align: left;
 }
 .purchases-label {
   flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .count-pill {
-  display: inline-block;
-  font-size: 0.82em;
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 999px;
-  background: var(--secondary-background-color, #f5f5f5);
-  color: var(--secondary-text-color, #727272);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
 }
 .chev-icon {
   --mdc-icon-size: 18px;
-  color: var(--secondary-text-color, #727272);
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  flex: none;
 }
 .purchases-list {
   display: flex;
@@ -6002,10 +6404,10 @@ ha-card {
   margin-top: 8px;
 }
 .purchase-row {
-  background: var(--ha-card-background, var(--card-background-color, #fff));
-  border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
-  border-radius: 8px;
-  padding: 6px 10px;
+  background: #12161a;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 12px;
 }
 .purchase-main {
   display: flex;
@@ -6022,8 +6424,8 @@ ha-card {
 }
 .icon-act {
   padding: 6px 10px;
-  min-width: 44px;
-  min-height: 44px;
+  min-width: 40px;
+  min-height: 36px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -6037,41 +6439,36 @@ ha-card {
   flex-wrap: wrap;
 }
 .pkg-chip, .pkg-badge {
-  display: inline-block;
-  font-size: 0.78em;
-  font-weight: 600;
-  padding: 2px 8px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 9px;
   border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #12161a;
+  color: var(--text);
   white-space: nowrap;
 }
 .pkg-chip.pkg-primary {
-  background: var(--primary-color, #03a9f4);
-  color: #fff;
+  color: var(--info);
 }
 .pkg-chip.pkg-secondary {
-  border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
-  color: var(--secondary-text-color, #727272);
-  background: var(--ha-card-background, var(--card-background-color, #fff));
+  color: var(--muted);
 }
 .pkg-chip.pkg-success {
-  border: 1px solid var(--success-color, #43a047);
-  color: var(--success-color, #43a047);
-  background: var(--ha-card-background, var(--card-background-color, #fff));
+  color: var(--good);
 }
 .pkg-badge.badge-live {
-  border: 1px solid var(--warning-color, #ffa000);
-  color: var(--warning-color, #ffa000);
-  background: var(--ha-card-background, var(--card-background-color, #fff));
+  color: var(--warn);
 }
 .pkg-badge.badge-frozen {
-  border: 1px solid var(--primary-color, #03a9f4);
-  color: var(--primary-color, #03a9f4);
-  background: var(--ha-card-background, var(--card-background-color, #fff));
+  color: var(--info);
 }
 .pkg-badge.live-badge {
-  border: 1px solid var(--primary-color, #03a9f4);
-  color: var(--primary-color, #03a9f4);
-  background: var(--ha-card-background, var(--card-background-color, #fff));
+  color: var(--good);
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 /* Home compact rows */
@@ -6085,22 +6482,30 @@ ha-card {
 }
 .home-label {
   flex: 0 0 auto;
-  font-size: 0.8em;
+  font-size: 12px;
   font-weight: 700;
-  color: var(--secondary-text-color, #727272);
-  min-width: 72px;
+  color: var(--muted);
+  min-width: 68px;
 }
 
 /* Chips, Buttons, Picker */
 .chip {
-  display: inline-block;
-  font-size: 0.8em;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
   font-weight: 600;
-  padding: 2px 8px;
+  padding: 3px 10px;
   border-radius: 999px;
-  border: 1px solid var(--success-color, #43a047);
-  color: var(--success-color, #43a047);
+  border: 1px solid var(--line);
+  background: #12161a;
+  color: var(--good);
   white-space: nowrap;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.chip.done {
+  color: var(--muted);
 }
 .actions {
   display: flex;
@@ -6109,25 +6514,25 @@ ha-card {
   margin-top: 8px;
 }
 .act {
-  min-height: 44px;
+  min-height: 36px;
   min-width: 44px;
-  padding: 8px 14px;
-  border-radius: 8px;
-  border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
-  background: var(--ha-card-background, var(--card-background-color, #fff));
-  color: var(--primary-text-color, #212121);
+  padding: 7px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #12161a;
+  color: var(--text);
   font: inherit;
-  font-size: 0.88em;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 700;
   cursor: pointer;
 }
 .act.primary {
-  background: var(--primary-color, #03a9f4);
-  border-color: var(--primary-color, #03a9f4);
-  color: #fff;
+  background: var(--info);
+  border-color: var(--info);
+  color: #0e1113;
 }
 .act.cancel-btn {
-  color: var(--secondary-text-color, #727272);
+  color: var(--muted);
 }
 .act:disabled {
   opacity: 0.5;
@@ -6135,16 +6540,16 @@ ha-card {
 }
 .show-toggle {
   margin-top: 10px;
-  min-height: 44px;
+  min-height: 36px;
   min-width: 44px;
-  padding: 8px 14px;
-  border-radius: 8px;
-  border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
-  background: var(--ha-card-background, var(--card-background-color, #fff));
-  color: var(--primary-color, #03a9f4);
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #12161a;
+  color: var(--text);
   font: inherit;
-  font-size: 0.88em;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 700;
   cursor: pointer;
 }
 .picker {
@@ -6153,22 +6558,22 @@ ha-card {
   gap: 8px;
   margin-top: 8px;
   padding: 10px;
-  border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
-  border-radius: 8px;
-  background: var(--secondary-background-color, #f5f5f5);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #12161a;
 }
 .picker-label {
   flex: 1 0 100%;
-  font-size: 0.82em;
-  font-weight: 600;
-  color: var(--secondary-text-color, #727272);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
 }
 .muted {
-  color: var(--secondary-text-color, #727272);
-  font-size: 0.88em;
+  color: var(--muted);
+  font-size: 13px;
 }
 
-/* Weekly Tile */
+/* Weekly & Monthly Blocks */
 .weekly-block.collapsed {
   padding: 0;
 }
@@ -6179,13 +6584,13 @@ ha-card {
   gap: 6px;
   width: 100%;
   min-height: 44px;
-  min-width: 44px;
-  padding: 10px 14px;
+  padding: 14px 16px;
   border: 0;
-  border-radius: var(--ha-card-border-radius, 12px);
+  border-radius: 18px;
   background: transparent;
-  color: var(--primary-text-color, #212121);
+  color: var(--text);
   font: inherit;
+  font-size: 14px;
   text-align: left;
   cursor: pointer;
 }
@@ -6194,11 +6599,14 @@ ha-card {
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 .weekly-head-main {
   flex: 1 1 auto;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 .weekly-head-row {
   display: flex;
@@ -6207,68 +6615,89 @@ ha-card {
   gap: 8px;
 }
 .weekly-title {
-  font-weight: 700;
-  font-size: 1em;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 .weekly-sep {
-  color: var(--secondary-text-color, #727272);
+  color: var(--muted);
 }
 .weekly-open {
-  font-size: 0.9em;
-  font-weight: 500;
-  color: var(--primary-color, #03a9f4);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--info);
 }
 .weekly-open.none {
-  color: var(--secondary-text-color, #727272);
-  font-weight: 400;
+  color: var(--muted);
+  font-weight: 600;
 }
 .weekly-collapse {
-  flex: 0 0 auto;
+  flex: none;
 }
 
 /* Muted Footers (Inbox, Applied) */
 .muted-footer {
-  padding: 8px 4px 0;
-  border-top: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
-  color: var(--secondary-text-color, #727272);
-  font-size: 0.82em;
+  padding: 4px 4px 0;
+  color: var(--muted);
+  font-size: 12px;
 }
 .applied-title {
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
   margin-bottom: 4px;
 }
 .applied-line {
-  line-height: 1.4;
+  line-height: 1.45;
   overflow-wrap: anywhere;
 }
 
 /* Note Box */
 .note-box {
-  padding-top: 12px;
-  border-top: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
 }
 .note-title {
-  font-size: 0.9em;
-  font-weight: 600;
-  color: var(--secondary-text-color, #727272);
-  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
 }
 .note-row {
   display: flex;
   gap: 8px;
-  align-items: stretch;
+  align-items: center;
 }
 .note-row input {
   flex: 1;
   min-width: 0;
-  min-height: 44px;
-  box-sizing: border-box;
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
-  background: var(--secondary-background-color, #f5f5f5);
-  color: var(--primary-text-color, #212121);
+  min-height: 42px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #12161a;
+  color: var(--text);
+  color-scheme: dark;
   font: inherit;
+  font-size: 14px;
+}
+.note-row input::placeholder {
+  color: var(--muted);
+}
+.note-row input:focus {
+  outline: none;
+  border-color: var(--info);
+}
+.note-row #note-send {
+  border-radius: 999px;
+  padding: 9px 18px;
+  flex: none;
 }
 `;
 

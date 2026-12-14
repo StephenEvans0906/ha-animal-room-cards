@@ -61,7 +61,7 @@ async function run() {
   const todayWritten = new RealDate(2026, 11, 10, 6, 40, 0).toISOString();
 
   // (a) Brief has old handling/mail/school/peak/ha; live entities override all of them
-  // (b) Handling on hold (2 entries, handling_next today 7:40 PM) -> "No Handling" 2, "OK At" "7:40 PM"
+  // (b) Handling on hold (2 entries, handling_next today 7:40 PM) -> "No Handling" 2, "Handling OK" "7:40 PM"
   // (c) Packages: 2 open (one LIVE due today -> warn) + mail_today changed today
   // (d) kids_school: past-due hidden, today flagged warn, future has " · Thu 12/17"
   // (e) for_claude: brief "For Claude: 9 old" removed; live line with count 2
@@ -171,7 +171,7 @@ async function run() {
     const animalsTxt = txt(animalsTile);
     assert.ok(animalsTile.querySelector(".live-badge"), "Animals tile shows Live badge");
     assert.ok(animalsTxt.includes("2") && animalsTxt.includes("No Handling"), "No Handling = 2");
-    assert.ok(animalsTxt.includes("7:40 PM") && animalsTxt.includes("OK At"), "OK At = 7:40 PM");
+    assert.ok(animalsTxt.includes("7:40 PM") && animalsTxt.includes("Handling OK"), "Handling OK = 7:40 PM");
     assert.ok(animalsTxt.includes("No handling: Betty until Thu 7:40 PM, Loki until Thu 7:55 PM"), "Handling line shown");
 
     // (g) animal_status lines & warn flags

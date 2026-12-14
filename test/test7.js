@@ -558,10 +558,13 @@ async function main() {
   const orderedPairs = pairTiles.map((el) => ({ id: el.dataset.tile, order: Number(el.style.order) }));
   orderedPairs.sort((a, b) => a.order - b.order);
   assert.deepStrictEqual(orderedPairs.map((x) => x.order), orderedPairs.map((_, i) => i), "Order styles must be sequential 0..N-1");
-  assert.deepStrictEqual(
-    orderedPairs.map((x) => x.id),
-    ["today", "ask", "money", "mail", "animals", "home", "school", "needs", "heads", "sec-garden"]
-  );
+  // New layout: day tiles in the pair, attention tiles above it, everything else as rows in The Rest
+  assert.deepStrictEqual(orderedPairs.map((x) => x.id), ["today", "heads"]);
+  const allIds = [...rr.querySelectorAll(".grid [data-tile]")].map((el) => el.dataset.tile);
+  assert.deepStrictEqual(allIds.slice(0, 2), ["needs", "ask"], "Needs You and Ask Me come first");
+  assert.ok(allIds.indexOf("ask") < allIds.indexOf("today"), "Attention tiles sit above the day tiles");
+  const restIds = [...rr.querySelectorAll(".rest-card > .tile.row")].map((el) => el.dataset.tile);
+  assert.deepStrictEqual(restIds, ["money", "animals", "home", "school", "mail", "sec-garden"], "The Rest rows in fixed order");
   assert.strictEqual(rr.querySelector('[data-tile="inbox"]'), null, "Inbox must not be a tile");
 
   // Inbox and Applied footers above note-box (Inbox first, then Applied)
@@ -917,16 +920,18 @@ async function main() {
 
   // 5d. Excluded lines render as normal tiles right after Today in order Due, Ask Me, Stale, Suggestion with exact icons
   const mixPairTiles = [...rm.querySelectorAll(".grid > .pair .col > .tile")]
-    .map((el) => ({ id: el.dataset.tile, order: Number(el.style.order), icon: el.querySelector(".tile-icon").getAttribute("icon"), title: txt(el.querySelector(".tile-title")) }))
+    .map((el) => ({ id: el.dataset.tile, order: Number(el.style.order) }))
     .sort((a, b) => a.order - b.order);
-  assert.deepStrictEqual(
-    mixPairTiles.map((x) => x.id),
-    ["today", "due", "ask", "stale", "suggestion", "mail", "home", "needs"]
-  );
-  assert.strictEqual(mixPairTiles[1].icon, "mdi:calendar-alert");
-  assert.strictEqual(mixPairTiles[2].icon, "mdi:help-circle-outline");
-  assert.strictEqual(mixPairTiles[3].icon, "mdi:clock-alert-outline");
-  assert.strictEqual(mixPairTiles[4].icon, "mdi:lightbulb-outline");
+  // New layout: day tiles (Today, Due, Stale) in the pair; Needs You / Ask Me above; the others as rows in The Rest
+  assert.deepStrictEqual(mixPairTiles.map((x) => x.id), ["today", "due", "stale"]);
+  const mixIds = [...rm.querySelectorAll(".grid [data-tile]")].map((el) => el.dataset.tile);
+  assert.ok(mixIds.indexOf("needs") < mixIds.indexOf("today") && mixIds.indexOf("ask") < mixIds.indexOf("today"), "Attention tiles above the day tiles");
+  assert.deepStrictEqual([...rm.querySelectorAll(".rest-card > .tile.row")].map((el) => el.dataset.tile), ["home", "mail", "suggestion"]);
+  const iconOf = (id) => rm.querySelector(`[data-tile="${id}"] .tile-icon`).getAttribute("icon");
+  assert.strictEqual(iconOf("due"), "mdi:calendar-alert");
+  assert.strictEqual(iconOf("ask"), "mdi:help-circle-outline");
+  assert.strictEqual(iconOf("stale"), "mdi:clock-alert-outline");
+  assert.strictEqual(iconOf("suggestion"), "mdi:lightbulb-outline");
   assert.deepStrictEqual([...rm.querySelectorAll('[data-tile="due"] .line')].map((el) => el.dataset.lineId), ["m-due-done", "m-due-info"]);
   assert.deepStrictEqual([...rm.querySelectorAll('[data-tile="ask"] .line')].map((el) => el.dataset.lineId), ["m-ask-info"]);
   assert.deepStrictEqual([...rm.querySelectorAll('[data-tile="stale"] .line')].map((el) => el.dataset.lineId), ["m-stale-info"]);
