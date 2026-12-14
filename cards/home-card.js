@@ -2525,8 +2525,9 @@ h2 .more {
 /* embedded card */
 .embed-head[hidden] { display: none; }
 .embed {
-  --ha-card-background: transparent;
-  --card-background-color: transparent;
+  /* Solid, not transparent: embedded cards reuse this for popups, which must hide the page behind them. */
+  --ha-card-background: var(--surface);
+  --card-background-color: var(--surface);
   --ha-card-border-width: 0;
   --ha-card-box-shadow: none;
   --primary-text-color: var(--text);
