@@ -634,7 +634,7 @@ class RoomCardBase extends HTMLElement {
 const STYLE = `
 ha-card { padding: 16px; }
 .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
-@media (max-width: 560px) { .head { flex-direction: column; } .hbtns { width: 100%; flex-wrap: nowrap; justify-content: stretch; } .hbtns button { flex: 1 1 0; min-width: 0; padding-left: 6px; padding-right: 6px; } }
+@media (max-width: 560px) { .head { flex-direction: column; } .hbtns { width: 100%; flex-wrap: nowrap; justify-content: stretch; } .hbtns button { flex: 1 1 0; min-width: 0; padding-left: 6px; padding-right: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hbtns:has(> :nth-child(4)) { display: grid; grid-template-columns: 1fr 1fr; } }
 .title { font-size: 1.5em; font-weight: 700; }
 .big { font-size: 1.15em; font-weight: 600; margin-top: 2px; }
 .muted { color: var(--secondary-text-color); font-size: .9em; }
@@ -705,6 +705,7 @@ label.chk { display: flex; align-items: center; }
 .fzn { font-size: 1.4em; font-weight: 700; text-align: right; flex: none; white-space: nowrap; }
 .wchart { width: 100%; height: auto; display: block; margin-top: 4px; }
 .hbtns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+@media (min-width: 561px) { .hbtns { flex-wrap: nowrap; flex-shrink: 0; } }
 .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
 .link { background: none; border: none; color: var(--primary-color); font: inherit; cursor: pointer; padding: 6px 0; }
 .link.small { font-size: inherit; padding: 0; }

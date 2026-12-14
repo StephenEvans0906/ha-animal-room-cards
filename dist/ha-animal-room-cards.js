@@ -635,7 +635,7 @@ class RoomCardBase extends HTMLElement {
 const STYLE = `
 ha-card { padding: 16px; }
 .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
-@media (max-width: 560px) { .head { flex-direction: column; } .hbtns { width: 100%; flex-wrap: nowrap; justify-content: stretch; } .hbtns button { flex: 1 1 0; min-width: 0; padding-left: 6px; padding-right: 6px; } }
+@media (max-width: 560px) { .head { flex-direction: column; } .hbtns { width: 100%; flex-wrap: nowrap; justify-content: stretch; } .hbtns button { flex: 1 1 0; min-width: 0; padding-left: 6px; padding-right: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hbtns:has(> :nth-child(4)) { display: grid; grid-template-columns: 1fr 1fr; } }
 .title { font-size: 1.5em; font-weight: 700; }
 .big { font-size: 1.15em; font-weight: 600; margin-top: 2px; }
 .muted { color: var(--secondary-text-color); font-size: .9em; }
@@ -706,6 +706,7 @@ label.chk { display: flex; align-items: center; }
 .fzn { font-size: 1.4em; font-weight: 700; text-align: right; flex: none; white-space: nowrap; }
 .wchart { width: 100%; height: auto; display: block; margin-top: 4px; }
 .hbtns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+@media (min-width: 561px) { .hbtns { flex-wrap: nowrap; flex-shrink: 0; } }
 .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
 .link { background: none; border: none; color: var(--primary-color); font: inherit; cursor: pointer; padding: 6px 0; }
 .link.small { font-size: inherit; padding: 0; }
@@ -2764,7 +2765,7 @@ class IsopodRoomCard extends RoomCardBase {
       const researching = !d.care;
       const flagBits = [];
       if (this._show("flags") && /twice/i.test(care.mist_schedule || "")) flagBits.push("💧 2×/week");
-      if (this._show("count") && d.count) flagBits.push(`~${esc(d.count)}`);
+      if (this._show("count") && d.count) flagBits.push(`About ${esc(d.count)}`);
       if (this._show("flags") && d.mancae) flagBits.push(`👶 ${esc(d.mancae)}`);
       if (this._show("flags") && d.problem) flagBits.push(`⚠️ ${esc(d.problem.split(":")[0])}`);
       const flags = flagBits.join(" · ");
@@ -2780,7 +2781,7 @@ class IsopodRoomCard extends RoomCardBase {
 
     const lw = weeks[0];
     const lastWk = lw ? ` Last week: ${lw.done.length} of ${lw.done.length + lw.missed.length} tended.` : "";
-    const summary = live.length === 0 ? "The grove is empty… for now." : left === 0 ? `All ${live.length} colonies tended 🌿` : `${left} of ${live.length} colonies need tending`;
+    const summary = live.length === 0 ? "The Grove Is Empty For Now" : left === 0 ? `All ${live.length} Colonies Tended 🌿` : `${left} Of ${live.length} Colonies Need Tending`;
 
     const catLine = Object.entries(money.byCat).sort((a, b) => b[1] - a[1]).map(([c, v]) => `${esc(c)} ${fmtMoney(v)}`).join(" · ");
     const moneyTile = this._moneyTileHtml({ hasSales: money.sales.length > 0, yearIn: money.yearIn, yearSpent: money.yearSpent, catLine });

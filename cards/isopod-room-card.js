@@ -348,7 +348,7 @@ class IsopodRoomCard extends RoomCardBase {
       const researching = !d.care;
       const flagBits = [];
       if (this._show("flags") && /twice/i.test(care.mist_schedule || "")) flagBits.push("💧 2×/week");
-      if (this._show("count") && d.count) flagBits.push(`~${esc(d.count)}`);
+      if (this._show("count") && d.count) flagBits.push(`About ${esc(d.count)}`);
       if (this._show("flags") && d.mancae) flagBits.push(`👶 ${esc(d.mancae)}`);
       if (this._show("flags") && d.problem) flagBits.push(`⚠️ ${esc(d.problem.split(":")[0])}`);
       const flags = flagBits.join(" · ");
@@ -364,7 +364,7 @@ class IsopodRoomCard extends RoomCardBase {
 
     const lw = weeks[0];
     const lastWk = lw ? ` Last week: ${lw.done.length} of ${lw.done.length + lw.missed.length} tended.` : "";
-    const summary = live.length === 0 ? "The grove is empty… for now." : left === 0 ? `All ${live.length} colonies tended 🌿` : `${left} of ${live.length} colonies need tending`;
+    const summary = live.length === 0 ? "The Grove Is Empty For Now" : left === 0 ? `All ${live.length} Colonies Tended 🌿` : `${left} Of ${live.length} Colonies Need Tending`;
 
     const catLine = Object.entries(money.byCat).sort((a, b) => b[1] - a[1]).map(([c, v]) => `${esc(c)} ${fmtMoney(v)}`).join(" · ");
     const moneyTile = this._moneyTileHtml({ hasSales: money.sales.length > 0, yearIn: money.yearIn, yearSpent: money.yearSpent, catLine });

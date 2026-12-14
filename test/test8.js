@@ -384,7 +384,7 @@ async function run() {
 
   // Isopod Edit form (merges changed keys only, preserves care)
   assert.ok(!iso.querySelector(".grid [data-open='Old Bin']"), "Archived bin hidden from grid");
-  assert.ok(txt(iso.querySelector("ha-card")).includes("1 of 1 colonies need tending"), "Archived bin excluded from header counts");
+  assert.ok(txt(iso.querySelector("ha-card")).includes("1 Of 1 Colonies Need Tending"), "Archived bin excluded from header counts");
   iso.querySelector("[data-open='Rubber Ducky']").click(); await tick();
   iso.getElementById("editbtn").click(); await tick();
   iso.getElementById("ed_count").value = "45";
@@ -445,7 +445,7 @@ async function run() {
   assert.ok(txt(iso.querySelector("ha-card")).includes("Hidden: money"), "Hidden section note shown");
   const tileTxt = txt(iso.querySelector(".grid .tile"));
   assert.ok(tileTxt.includes("Needs Tending"), "Isopod tile:['status'] keeps status");
-  assert.ok(!tileTxt.includes("Moderate") && !tileTxt.includes("~30") && !tileTxt.includes("2×/week"), "Isopod tile:['status'] hides care, count, flags");
+  assert.ok(!tileTxt.includes("Moderate") && !tileTxt.includes("About 30") && !tileTxt.includes("2×/week"), "Isopod tile:['status'] hides care, count, flags");
   assert.ok(iso.querySelector("style").textContent.includes("#7a9a5b"), "Isopod moss accent applied in style");
   assert.ok(!iso.getElementById("layoutundo"), "Layout undo hidden on load even when prev differs");
 
