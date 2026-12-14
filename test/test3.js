@@ -43,7 +43,7 @@ setTimeout(async ()=>{
   console.log("R head:", txt(r.querySelector(".sect2")));
   r.querySelector("[data-open='u1']").click(); await tick();
   const m = txt(r.querySelector(".modal"));
-  console.log("R modal food:", /Food cost[^W]*/.exec(m)?.[0]);
+  console.log("R modal food:", /Food Cost[^W]*/.exec(m)?.[0]);
   console.log("R hist:", /Enclosure History.{0,200}/.exec(m)?.[0]);
   console.log("svg rects:", r.querySelectorAll(".hist rect").length, "polyline pts:", r.querySelector(".hist polyline")?.getAttribute("points").split(" ").length);
   r.querySelector("[data-hrs='168']").click(); await tick();

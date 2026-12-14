@@ -686,7 +686,9 @@ details summary.sect { cursor: pointer; }
 .msub { color: var(--secondary-text-color); margin-top: 2px; font-size: .9em; }
 .x { background: none; border: none; color: var(--primary-text-color); font-size: 1.4em; cursor: pointer; padding: 4px 8px; }
 .quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; margin: 10px 0 4px; }
-.qb { border: 1px solid var(--divider-color); border-radius: 10px; padding: 12px 4px; background: var(--secondary-background-color); color: var(--primary-text-color); font: inherit; font-weight: 600; cursor: pointer; }
+.quick.two { grid-template-columns: 1fr 1fr; }
+@media (min-width: 561px) { .quick.two { grid-template-columns: repeat(4, 1fr); } }
+.qb { border: 1px solid var(--divider-color); border-radius: 10px; padding: 12px 4px; background: var(--secondary-background-color); color: var(--primary-text-color); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; min-height: 44px; }
 select, input, textarea { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 6px; border-radius: 10px; border: 1px solid var(--divider-color); background: var(--secondary-background-color); color: var(--primary-text-color); font: inherit; }
 input[type=checkbox] { width: auto; margin: 0 6px 0 0; }
 label { display: block; margin-top: 10px; font-size: .9em; }

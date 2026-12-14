@@ -687,7 +687,9 @@ details summary.sect { cursor: pointer; }
 .msub { color: var(--secondary-text-color); margin-top: 2px; font-size: .9em; }
 .x { background: none; border: none; color: var(--primary-text-color); font-size: 1.4em; cursor: pointer; padding: 4px 8px; }
 .quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; margin: 10px 0 4px; }
-.qb { border: 1px solid var(--divider-color); border-radius: 10px; padding: 12px 4px; background: var(--secondary-background-color); color: var(--primary-text-color); font: inherit; font-weight: 600; cursor: pointer; }
+.quick.two { grid-template-columns: 1fr 1fr; }
+@media (min-width: 561px) { .quick.two { grid-template-columns: repeat(4, 1fr); } }
+.qb { border: 1px solid var(--divider-color); border-radius: 10px; padding: 12px 4px; background: var(--secondary-background-color); color: var(--primary-text-color); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; min-height: 44px; }
 select, input, textarea { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 6px; border-radius: 10px; border: 1px solid var(--divider-color); background: var(--secondary-background-color); color: var(--primary-text-color); font: inherit; }
 input[type=checkbox] { width: auto; margin: 0 6px 0 0; }
 label { display: block; margin-top: 10px; font-size: .9em; }
@@ -1049,7 +1051,7 @@ class ReptileRoomCard extends RoomCardBase {
     const s = this._sensor(a); if (!s || isNaN(s.tf)) return "";
     const c = (f) => (f === null ? "" : f ? "in" : "out");
     if (!big) return `<div class="sens"><span class="${c(s.inT)}">${s.tf.toFixed(1)}°F</span>${isNaN(s.hv) ? "" : ` · <span class="${c(s.inH)}">${Math.round(s.hv)}%</span>`}</div>`;
-    return `<div class="kv"><span>Now (${s.day ? "day" : "night"} target)</span><span><span class="${c(s.inT)}">${s.tf.toFixed(1)}°F</span>${s.tr ? ` <span class="muted">vs ${s.tr[0]}–${s.tr[1]}°F</span>` : ""}${isNaN(s.hv) ? "" : `<br><span class="${c(s.inH)}">${Math.round(s.hv)}% RH</span>${s.hrng ? ` <span class="muted">vs ${s.hrng[0]}–${s.hrng[1]}%</span>` : ""}`}</span></div>`;
+    return `<div class="kv"><span>Now (${s.day ? "Day" : "Night"} Target)</span><span><span class="${c(s.inT)}">${s.tf.toFixed(1)}°F</span>${s.tr ? ` <span class="muted">vs ${s.tr[0]}–${s.tr[1]}°F</span>` : ""}${isNaN(s.hv) ? "" : `<br><span class="${c(s.inH)}">${Math.round(s.hv)}% RH</span>${s.hrng ? ` <span class="muted">vs ${s.hrng[0]}–${s.hrng[1]}%</span>` : ""}`}</span></div>`;
   }
   _spark(weights) {
     if (weights.length < 2) return "";
@@ -1274,15 +1276,15 @@ class ReptileRoomCard extends RoomCardBase {
       const lw = a.weights[a.weights.length - 1];
       const status = [
         ["Feeding", a.statusText],
-        ["Last fed", a.lastFeed ? `${pretty(a.lastFeed._d.date)}${a.lastFeed._d.prey ? ` · ${a.lastFeed._d.prey}` : ""}${a.lastFeed._d.preyG ? ` ${fmtG(a.lastFeed._d.preyG)}` : ""}` : "—"],
-        ["Last offer", a.lastOffer && a.lastOffer !== a.lastFeed ? `${R_LABEL[a.lastOffer._d.type]} ${pretty(a.lastOffer._d.date)}` : ""],
-        ["Last shed", a.lastShed ? `${pretty(a.lastShed._d.date)}${a.lastShed._d.quality ? ` · ${a.lastShed._d.quality}` : ""}` : "—"],
+        ["Last Fed", a.lastFeed ? `${pretty(a.lastFeed._d.date)}${a.lastFeed._d.prey ? ` · ${a.lastFeed._d.prey}` : ""}${a.lastFeed._d.preyG ? ` ${fmtG(a.lastFeed._d.preyG)}` : ""}` : "—"],
+        ["Last Offer", a.lastOffer && a.lastOffer !== a.lastFeed ? `${R_LABEL[a.lastOffer._d.type]} ${pretty(a.lastOffer._d.date)}` : ""],
+        ["Last Shed", a.lastShed ? `${pretty(a.lastShed._d.date)}${a.lastShed._d.quality ? ` · ${a.lastShed._d.quality}` : ""}` : "—"],
         ["Weight", lw ? `${fmtG(lw.g)} · ${pretty(lw.date)}` : "—"],
-        ["Prey size", a.preyChk ? `${+a.preyChk.preyG.toFixed(1)} g = ${a.preyChk.pct.toFixed(1)}% of body weight (target ${a.preyChk.lo}–${a.preyChk.hi}%)${a.preyChk.stepUp ? " · ⬆️ step up" : a.preyChk.big ? " · above target" : " · ✅"}` : (Array.isArray(a.preyPct) ? `target ${a.preyPct[0]}–${a.preyPct[1]}% (needs a weight and prey grams)` : "")],
-        ["Food cost", a.costMo ? `≈${"$"}${a.costMo.toFixed(2)}/month (${a.costItem.name} at ${"$"}${(+a.costItem.unitCost).toFixed(2)}, every ${a.feedDays} days)` : ""],
+        ["Prey Size", a.preyChk ? `${+a.preyChk.preyG.toFixed(1)} g = ${a.preyChk.pct.toFixed(1)}% of body weight (target ${a.preyChk.lo}–${a.preyChk.hi}%)${a.preyChk.stepUp ? " · ⬆️ step up" : a.preyChk.big ? " · above target" : " · ✅"}` : (Array.isArray(a.preyPct) ? `target ${a.preyPct[0]}–${a.preyPct[1]}% (needs a weight and prey grams)` : "")],
+        ["Food Cost", a.costMo ? `≈${"$"}${a.costMo.toFixed(2)}/month (${a.costItem.name} at ${"$"}${(+a.costItem.unitCost).toFixed(2)}, every ${a.feedDays} days)` : ""],
         ["Handling", a.noHandle ? `🚫 Don't handle until ${new Date(a.noHandle).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Phoenix" })}` : (a.feedDays ? "OK to handle" : "")],
       ].filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("") + this._sensorHtml(a, true);
-      const details = [["Species", a.species], ["Sex", a.sex], ["Prey", a.prey], ["Feeds every", a.feedDays ? `${a.feedDays} days (Saturdays)` : ""], ["Day temp", a.tempDay], ["Night temp", a.tempNight], ["Humidity", a.humidity], ["Enclosure", a.enclosure], ["Morph", a.morph], ["Hets / possible hets", a.hets], ["Lineage", a.lineage], ["Breeder / source", a.source], ["Acquired", a.acquired], ["Paid", a.price !== undefined && a.price !== "" && a.price != null ? (/^\d+(\.\d+)?$/.test(String(a.price)) ? fmtMoney(a.price) : a.price) : ""]]
+      const details = [["Species", a.species], ["Sex", a.sex], ["Prey", a.prey], ["Feeds Every", a.feedDays ? `${a.feedDays} days (Saturdays)` : ""], ["Day Temp", a.tempDay], ["Night Temp", a.tempNight], ["Humidity", a.humidity], ["Enclosure", a.enclosure], ["Morph", a.morph], ["Hets / Possible Hets", a.hets], ["Lineage", a.lineage], ["Breeder / Source", a.source], ["Acquired", a.acquired], ["Paid", a.price !== undefined && a.price !== "" && a.price != null ? (/^\d+(\.\d+)?$/.test(String(a.price)) ? fmtMoney(a.price) : a.price) : ""]]
         .filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("") + (a.notes ? `<div class="notes">${esc(a.notes)}</div>` : "");
       const ev = s.ev || "note";
       const showPrey = ["feed", "refuse"].includes(ev), showG = ["feed", "refuse", "weight"].includes(ev), showQ = ev === "shed";
@@ -1290,11 +1292,11 @@ class ReptileRoomCard extends RoomCardBase {
       if (s.editing === a.uid) {
         modal = this._editAnimalHtml(a, fz);
       } else {
-        const quickHtml = `<div class="quick">
+        const quickHtml = `<div class="quick${!a.noFeedTracking && a.id !== "frogs" ? " two" : ""}">
           ${a.noFeedTracking ? "" : `<button class="qb" data-q="feed" ${busy ? "disabled" : ""}>🍽️ Fed</button><button class="qb" data-q="refuse" ${busy ? "disabled" : ""}>🙅 Refused</button><button class="qb" data-q="blue" ${busy ? "disabled" : ""}>🔵 In Blue</button>`}
           ${a.id === "frogs" ? "" : `<button class="qb" data-shed="1" ${busy ? "disabled" : ""}>${a.id === "cham" ? "🦎" : "🐍"} Shed</button>`}
         </div>
-        ${s.shedPick === a.uid ? `<div class="quick"><button class="qb" data-sq="clean">Clean</button><button class="qb" data-sq="sections">In sections</button><button class="qb" data-sq="retained">Retained</button></div>` : ""}
+        ${s.shedPick === a.uid ? `<div class="quick"><button class="qb" data-sq="clean">Clean</button><button class="qb" data-sq="sections">Sections</button><button class="qb" data-sq="retained">Retained</button></div>` : ""}
         <div class="row2"><input id="wq" inputmode="decimal" placeholder="Weight in grams"><button class="primary" id="wbtn" ${busy ? "disabled" : ""}>⚖️ Weigh</button></div>
         ${a.prey && !a.noFeedTracking ? `<div class="muted small">Fed logs: ${esc(a.prey)}${a.freezerItem ? "" : ""}</div>` : ""}`;
         const blocksHtml = `${a.haTemp ? `${this._sect("Enclosure History")}${this._histChart(a)}` : ""}${a.weights.length >= 2 ? `${this._sect("Weight")}${this._spark(a.weights)}` : ""}`;
@@ -1330,7 +1332,7 @@ class ReptileRoomCard extends RoomCardBase {
         entityLabel: "Animal",
         sales: spend.moneySales,
         spends: spend.moneySpends,
-        extraKvs: costMo ? [["Food at the current rate", `≈${fmtMoney(costMo)}/month`]] : [],
+        extraKvs: costMo ? [["Food At The Current Rate", `≈${fmtMoney(costMo)}/month`]] : [],
         byHtml: this._byAnimalHtml(byAnimal, spend.moneySales.length > 0),
       });
     }
@@ -1868,7 +1870,7 @@ class FishRoomCard extends RoomCardBase {
       const logFormHtml = `<select id="ev">${Object.keys(F_LABEL).map((k) => `<option value="${k}" ${k === ev ? "selected" : ""}>${F_LABEL[k]}</option>`).join("")}</select>
         ${fieldHtml}<input id="fnote" placeholder="Note${ev === "note" ? "" : " (optional)"}"><input id="fdate" type="date" value="${todayStr()}">
         <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log</button>`;
-      const info = [["Stock notes", t.stock], ["Equipment notes", t.equipment], ["Lights", t.lights], ["Plants", t.plants], ["Line", t.line], ["Founders", t.founders], ["Water changes", String(t.wcDays) === "0" ? "Only as needed (no schedule)" : `every ${t.wcDays || 30} days`]]
+      const info = [["Stock Notes", t.stock], ["Equipment Notes", t.equipment], ["Lights", t.lights], ["Plants", t.plants], ["Line", t.line], ["Founders", t.founders], ["Water Changes", String(t.wcDays) === "0" ? "Only as needed (no schedule)" : `every ${t.wcDays || 30} days`]]
         .filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("") + (t.notes ? `<div class="notes">${esc(t.notes)}</div>` : "");
       const recent = t.logs.slice().reverse().slice(0, 12);
       const molters = t.moltInfo.map((m) => m.who);
@@ -1886,8 +1888,8 @@ class FishRoomCard extends RoomCardBase {
       const quickHtml = t.planned ? "" : `<div class="quick">${[20, 30, 50].map((p) => `<button class="qb" data-wc="${p}" ${busy ? "disabled" : ""}>💧 ${p}% WC</button>`).join("")}</div>
         <div class="quick"><button class="qb" data-ft="filter" ${busy ? "disabled" : ""}>🧽 Filter</button><button class="qb" data-ft="trim" ${busy ? "disabled" : ""}>✂️ Trim</button><button class="qb" data-ft="dose" ${busy ? "disabled" : ""}>🧪 Dosed</button>
           ${molters.map((w) => `<button class="qb" data-molt="${esc(w)}" aria-label="${esc(w)} Molted" ${busy ? "disabled" : ""}>🦐 ${molters.length === 1 ? "Molted" : esc(w)}</button>`).join("")}</div>`;
-      const statusHtml = `<div class="kv"><span>Last water change</span><span>${t.lastWc ? `${pretty(t.lastWc._d.date)}${t.lastWc._d.pct ? ` · ${t.lastWc._d.pct}%` : ""}` : "—"}</span></div>
-        <div class="kv"><span>Last filter clean</span><span>${t.lastFilter ? `${pretty(t.lastFilter._d.date)}${t.lastFilter._d.what ? ` · ${esc(t.lastFilter._d.what)}` : ""}` : "—"}</span></div>
+      const statusHtml = `<div class="kv"><span>Last Water Change</span><span>${t.lastWc ? `${pretty(t.lastWc._d.date)}${t.lastWc._d.pct ? ` · ${t.lastWc._d.pct}%` : ""}` : "—"}</span></div>
+        <div class="kv"><span>Last Filter Clean</span><span>${t.lastFilter ? `${pretty(t.lastFilter._d.date)}${t.lastFilter._d.what ? ` · ${esc(t.lastFilter._d.what)}` : ""}` : "—"}</span></div>
         <div class="kv"><span>Started</span><span>${t.started ? `${esc(sinceTxt(t.started))}${t.startedNote ? `<br><span class="muted small">${esc(t.startedNote)}</span>` : ""}` : `<span class="muted">Not recorded (✏️ Edit to add)</span>`}</span></div>
         ${popHtml}${moltHtml}`;
       const blocksHtml = `${this._sect("Livestock")}${lsHtml}${t.gear.length ? `${this._sect("Equipment")}${gearHtml}` : ""}`;
@@ -2832,7 +2834,7 @@ class IsopodRoomCard extends RoomCardBase {
       const alerts = [];
       if (d.problem) alerts.push(d.problem);
       if (care.error) alerts.push(care.error);
-      const quickHtml = `<div class="quick">
+      const quickHtml = `<div class="quick two">
         <button class="qb ${b.status === "completed" ? "on" : ""}" data-q="Misted & Fed" ${busy ? "disabled" : ""}>💧 Misted + Fed</button>
         <button class="qb" data-q="Protein" ${busy ? "disabled" : ""}>🍤 Protein</button>
         <button class="qb" data-q="Calcium" ${busy ? "disabled" : ""}>🦴 Calcium</button>
