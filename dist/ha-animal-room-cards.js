@@ -9572,7 +9572,12 @@ h2 .more {
   border: 1px solid var(--line);
   border-radius: 999px;
   background: #12161a;
-  white-space: nowrap;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border-radius: 16px;
+  flex-wrap: wrap;
+  row-gap: 0;
 }
 .chip ha-icon {
   --mdc-icon-size: 14px;
