@@ -94,7 +94,7 @@ const parseLocalDateTime = (raw) => {
   const dt = new Date(s);
   return isNaN(dt.getTime()) ? null : dt;
 };
-const COURSE_TAG_RE = /\s*\(([A-Z]{2,6}[\s-]?\d{2,4}[A-Z]?)\)\s*$/;
+const COURSE_TAG_RE = /\s*\(([A-Z]{2,5}\s?\d{2,4}[A-Z]{0,3})\)\s*$/;
 const splitCourseTag = (summary) => {
   const s = String(summary || "").trim();
   const m = COURSE_TAG_RE.exec(s);
@@ -2148,7 +2148,7 @@ class MorningBriefCard extends HTMLElement {
       const rowModels = listed.map((item, idx) => {
         const flag = item.dayDiff < 0 ? "urgent" : item.dayDiff === 0 ? "warn" : undefined;
         const leadLabel = item.dayDiff < 0
-          ? `Overdue · ${fmtShortSlashDate(item.dueDate)}`
+          ? (item.dayDiff === -1 ? "Overdue · Yesterday" : `Overdue · ${fmtShortSlashDate(item.dueDate)}`)
           : item.dayDiff === 0
             ? "Due"
             : fmtShortSlashDate(item.dueDate);
