@@ -704,7 +704,16 @@ class BudgetCard extends HTMLElement {
           }
           let editorHtml = "";
           if (isEditing) {
-            const choices = this._briefCats.filter((c) => c.trim().toLowerCase() !== r.catKey);
+            // Budget categories first (Monarch's names), then every other category; the row's own category is left out.
+            const SHORT_TO_MONARCH = { restaurants: "restaurants & bars", entertainment: "entertainment & recreation", coffee: "coffee shops", electronics: "electronics & tech", clothing: "clothing & shoes", travel: "travel & vacation" };
+            const BUDGET_FIRST = ["groceries", "restaurants & bars", "pets", "gas", "household", "medical", "auto maintenance", "shopping", "home improvement", "entertainment & recreation", "personal", "gifts", "coffee shops", "electronics & tech", "clothing & shoes", "streaming", "child activities", "cash & atm", "travel & vacation"];
+            const ownKey = SHORT_TO_MONARCH[r.catKey] || r.catKey;
+            const rank = (c) => { const i = BUDGET_FIRST.indexOf(c.trim().toLowerCase()); return i === -1 ? 999 : i; };
+            const choices = this._briefCats
+              .filter((c) => { const k = c.trim().toLowerCase(); return k !== r.catKey && k !== ownKey; })
+              .map((c, i) => ({ c, i }))
+              .sort((x, y) => rank(x.c) - rank(y.c) || x.i - y.i)
+              .map((x) => x.c);
             const catBtns = choices
               .map(
                 (c) =>
@@ -713,13 +722,13 @@ class BudgetCard extends HTMLElement {
               .join("");
             editorHtml =
               `<div class="tx-editor" data-editor-id="${esc(r.id)}">` +
-              `<div class="ed-lbl">Move To</div>` +
-              `<div class="ed-cats">${catBtns}</div>` +
               `<div class="ed-lbl">Not Sure? Say What It Was</div>` +
               `<div class="ed-note-row">` +
               `<input type="text" class="ed-input" maxlength="200" placeholder="House plant, birthday gift…" value="${esc(this._editNote)}"${disabled} />` +
               `<button type="button" class="ed-send" data-send-note${disabled}>Send</button>` +
               `</div>` +
+              `<div class="ed-lbl">Or Move To</div>` +
+              `<div class="ed-cats">${catBtns}</div>` +
               `<div class="ed-foot">` +
               `<button type="button" class="ed-cancel" data-cancel-edit${disabled}>Cancel</button>` +
               `</div>` +
