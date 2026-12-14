@@ -62,8 +62,9 @@ const esc = (s) =>
 
 const escCssUrl = (url) => esc(String(url ?? "").replace(/["'()\\\r\n]/g, ""));
 
+const WEATHER_WORDS = { partlycloudy: "partly cloudy", "clear-night": "clear", "lightning-rainy": "thunderstorms", "snowy-rainy": "sleet", "windy-variant": "windy", exceptional: "severe" };
 const titleCaseState = (raw) =>
-  String(raw ?? "")
+  String(WEATHER_WORDS[String(raw ?? "")] || (raw ?? ""))
     .replace(/[_-]+/g, " ")
     .trim()
     .replace(/\b\w/g, (c) => c.toUpperCase());
@@ -1329,6 +1330,8 @@ const STYLE = `
 :host {
   display: block;
   box-sizing: border-box;
+  background: #0e1113;
+  min-height: 100%;
   --bg: #0e1113;
   --surface: #161a1e;
   --line: #232a30;
@@ -1558,9 +1561,9 @@ h2 .more {
   padding: 2px 0;
 }
 .li .when { width: 64px; flex: none; font-size: 12px; color: var(--muted); font-weight: 700; }
-.li .what { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.li .what { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; }
 .li.muted .what { color: var(--muted); }
-.li .tag { margin-left: auto; flex: none; font-size: 12px; color: var(--muted); font-weight: 700; }
+.li .tag { margin-left: auto; flex: 0 0 auto; max-width: 45%; text-align: right; font-size: 12px; color: var(--muted); font-weight: 700; }
 .sep { height: 1px; background: var(--line); margin: 2px 0; }
 .sub { font-size: 12px; color: var(--muted); font-weight: 700; }
 .pkg-summary { display: flex; flex-direction: column; gap: 12px; }
