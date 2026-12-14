@@ -10093,7 +10093,7 @@ const WEATHER_ICONS = {
 };
 
 const KNOWN_SECTIONS = new Set([
-  "tiles", "truck", "agenda", "packages", "cameras", "weather", "animals", "rows", "chips", "chart", "daybars",
+  "tiles", "truck", "agenda", "packages", "cameras", "weather", "animals", "rows", "chips", "chart", "daybars", "photos", "card",
 ]);
 
 const esc = (s) =>
@@ -10311,7 +10311,7 @@ const collectEntities = (config) => {
       for (const it of sec.items || []) if (it) add(it.entity);
     } else if (sec.type === "packages") {
       add(sec.entity);
-    } else if (sec.type === "cameras") {
+    } else if (sec.type === "cameras" || sec.type === "photos") {
       for (const it of sec.items || []) if (it) add(it.entity);
     } else if (sec.type === "weather") {
       add(sec.entity);
@@ -10364,6 +10364,7 @@ class HomeCard extends HTMLElement {
     this._chartTimer = null;
 
     this._askEl = null;
+    this._embedGen = 0;
     this._domReady = false;
     this._heroEl = null;
     this._askHostEl = null;
@@ -10482,7 +10483,7 @@ class HomeCard extends HTMLElement {
     return Boolean(
       this._config &&
       Array.isArray(this._config.sections) &&
-      this._config.sections.some((s) => s && s.type === "cameras")
+      this._config.sections.some((s) => s && (s.type === "cameras" || s.type === "photos"))
     );
   }
 
@@ -10968,6 +10969,7 @@ class HomeCard extends HTMLElement {
     if (!this._wrapEl || !this._config) return;
     this._wrapEl.textContent = "";
     this._sectionHosts = [];
+    this._embedGen++;
 
     if (this._config.hero && typeof this._config.hero === "object") {
       this._heroEl = document.createElement("section");
@@ -11011,6 +11013,16 @@ class HomeCard extends HTMLElement {
         el.appendChild(summaryEl);
         el.appendChild(expandEl);
         this._sectionHosts.push({ el, summaryEl, expandEl, pkgCard });
+      } else if (sec.type === "card") {
+        const headEl = document.createElement("div");
+        headEl.className = "embed-head";
+        const embedEl = document.createElement("div");
+        embedEl.className = "embed";
+        el.appendChild(headEl);
+        el.appendChild(embedEl);
+        const host = { el, headEl, embedEl, cardEl: null, lastHeadHtml: null };
+        this._initEmbedCard(host, sec);
+        this._sectionHosts.push(host);
       } else {
         this._sectionHosts.push({ el });
       }
@@ -11025,11 +11037,68 @@ class HomeCard extends HTMLElement {
     return "card";
   }
 
+  _initEmbedCard(host, sec) {
+    const cfg = sec && sec.card;
+    const rawType = cfg && typeof cfg.type === "string" ? cfg.type.trim() : "";
+    const tag = rawType.replace(/^custom:/, "").trim();
+    if (!cfg || typeof cfg !== "object" || !tag) {
+      host.cardEl = null;
+      host.embedEl.innerHTML = `<div class="embed-err">Couldn't Load Card</div>`;
+      return;
+    }
+    const isCustomTag = tag.includes("-");
+    if (
+      isCustomTag &&
+      typeof customElements !== "undefined" &&
+      typeof customElements.get === "function" &&
+      !customElements.get(tag) &&
+      typeof customElements.whenDefined === "function"
+    ) {
+      const gen = this._embedGen;
+      Promise.resolve(customElements.whenDefined(tag)).then(
+        () => {
+          if (gen !== this._embedGen) return;
+          this._mountEmbedCard(host, cfg, tag, true);
+        },
+        () => {
+          if (gen !== this._embedGen) return;
+          host.cardEl = null;
+          host.embedEl.innerHTML = `<div class="embed-err">Couldn't Load Card</div>`;
+        }
+      );
+      return;
+    }
+    this._mountEmbedCard(host, cfg, tag, false);
+  }
+
+  _mountEmbedCard(host, cfg, tag, syncHass) {
+    try {
+      const el = document.createElement(tag);
+      if (typeof el.setConfig === "function") {
+        el.setConfig(cfg);
+      }
+      host.cardEl = el;
+      host.embedEl.textContent = "";
+      host.embedEl.appendChild(el);
+      if (syncHass && this._hass) {
+        try { el.hass = this._hass; } catch (e) {}
+      }
+    } catch (e) {
+      host.cardEl = null;
+      host.embedEl.innerHTML = `<div class="embed-err">Couldn't Load Card</div>`;
+    }
+  }
+
   _syncEmbeddedHass(hass) {
     if (!hass) return;
     if (this._askEl) this._askEl.hass = hass;
     for (const k of Object.keys(this._pkgCards)) {
       if (this._pkgCards[k]) this._pkgCards[k].hass = hass;
+    }
+    for (const host of this._sectionHosts) {
+      if (host && host.cardEl) {
+        try { host.cardEl.hass = hass; } catch (e) {}
+      }
     }
   }
 
@@ -11641,6 +11710,63 @@ class HomeCard extends HTMLElement {
     return this._sectionHeader(sec) + `<div class="cams">${cams.join("")}</div>`;
   }
 
+  _renderPhotos(sec) {
+    const states = (this._hass && this._hass.states) || {};
+    const bucket = Math.floor(Date.now() / CAM_REFRESH_MS);
+    const rawCols = Number(sec.columns);
+    const cols = Number.isFinite(rawCols) && rawCols >= 1 ? Math.floor(rawCols) : 2;
+    const colsSm = cols === 4 ? 2 : 1;
+    const cards = [];
+
+    for (const item of sec.items || []) {
+      if (!this._isShown(item)) continue;
+      const st = item.entity ? states[item.entity] : null;
+      const pic = st && st.attributes && st.attributes.entity_picture;
+      const photoAllowed = item.photo_show_t ? this._truthy(item.photo_show_t) : true;
+      const showPhoto = Boolean(photoAllowed && st && st.state !== "unavailable" && pic);
+
+      const tap = item.tap !== undefined && item.tap !== null
+        ? withFallbackEntity(item.tap, item.entity)
+        : (item.entity ? { action: "more-info", entity: item.entity } : null);
+      const hold = withFallbackEntity(item.hold, item.entity);
+      const act = this._regAction(tap, hold);
+
+      let picHtml;
+      if (showPhoto) {
+        const sep = String(pic).includes("?") ? "&" : "?";
+        const picUrl = `${pic}${sep}t=${bucket}`;
+        picHtml = `<div class="photo-img" style="background-image:url('${escCssUrl(picUrl)}');background-size:cover;background-position:center"${act}></div>`;
+      } else {
+        const phIcon = item.icon || "mdi:image-outline";
+        picHtml = `<div class="photo-img photo-ph"${act}><ha-icon icon="${esc(phIcon)}"></ha-icon></div>`;
+      }
+
+      const rawTone = typeof item.tone === "string" ? item.tone.trim().toLowerCase() : "";
+      const toneColor = CHART_COLORS[rawTone] || "var(--muted)";
+      const title = item.title_t ? this._tv(item.title_t) : "";
+      const caption = item.caption_t ? this._tv(item.caption_t) : "";
+      const sub = item.sub_t ? this._tv(item.sub_t) : "";
+
+      const lines = [];
+      if (title) {
+        const ico = item.icon
+          ? `<ha-icon icon="${esc(item.icon)}" style="color:${toneColor}"></ha-icon>`
+          : "";
+        lines.push(`<div class="photo-title">${ico}<b>${esc(title)}</b></div>`);
+      }
+      if (caption) {
+        lines.push(`<div class="photo-cap">${esc(caption)}</div>`);
+      }
+      if (sub) {
+        lines.push(`<div class="photo-sub">${esc(sub)}</div>`);
+      }
+      const bodyHtml = lines.length ? `<div class="photo-body">${lines.join("")}</div>` : "";
+      cards.push(`<div class="photo">${picHtml}${bodyHtml}</div>`);
+    }
+
+    return this._sectionHeader(sec) + `<div class="photos" style="--cols:${cols};--cols-sm:${colsSm}">${cards.join("")}</div>`;
+  }
+
   _renderWeather(sec) {
     const list = (sec.entity && this._forecasts[sec.entity]) || [];
     const days = list.slice(0, 5).map((d) => {
@@ -12016,12 +12142,29 @@ class HomeCard extends HTMLElement {
       if (sec.type === "packages") {
         host.summaryEl.innerHTML = this._renderPackages(sec, i, host);
         host.expandEl.hidden = !this._pkgExpanded[i];
+      } else if (sec.type === "card") {
+        const hasHead = Boolean(sec.title || (sec.more_t ? this._tv(sec.more_t) : sec.more));
+        if (!hasHead) {
+          host.headEl.hidden = true;
+          if (host.lastHeadHtml !== "") {
+            host.headEl.innerHTML = "";
+            host.lastHeadHtml = "";
+          }
+        } else {
+          host.headEl.hidden = false;
+          const headHtml = this._sectionHeader(sec);
+          if (headHtml !== host.lastHeadHtml) {
+            host.headEl.innerHTML = headHtml;
+            host.lastHeadHtml = headHtml;
+          }
+        }
       } else {
         let html = "";
         if (sec.type === "tiles") html = this._renderTiles(sec);
         else if (sec.type === "truck") html = this._renderTruck(sec);
         else if (sec.type === "agenda") html = this._renderAgenda(sec);
         else if (sec.type === "cameras") html = this._renderCameras(sec);
+        else if (sec.type === "photos") html = this._renderPhotos(sec);
         else if (sec.type === "weather") html = this._renderWeather(sec);
         else if (sec.type === "animals") html = this._renderAnimals(sec);
         else if (sec.type === "rows") html = this._renderRows(sec);
@@ -12320,6 +12463,119 @@ h2 .more {
   overflow: hidden;
 }
 .cam span { position: relative; z-index: 1; text-shadow: 0 1px 3px rgba(0, 0, 0, .85); }
+/* photos */
+.photos {
+  display: grid;
+  grid-template-columns: repeat(var(--cols-sm, 1), minmax(0, 1fr));
+  gap: 12px;
+}
+@media (min-width: 520px) {
+  .photos {
+    grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+  }
+}
+.photo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.photo-img {
+  aspect-ratio: 4/3;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: #13171a;
+  background-size: cover;
+  background-position: center;
+  overflow: hidden;
+}
+.photo-ph {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.photo-ph ha-icon {
+  --mdc-icon-size: 32px;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.photo-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.photo-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.25;
+  min-width: 0;
+}
+.photo-title ha-icon {
+  --mdc-icon-size: 16px;
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  flex: none;
+}
+.photo-title b {
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.photo-cap {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text);
+  line-height: 1.35;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow-wrap: anywhere;
+}
+.photo-sub {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* embedded card */
+.embed-head[hidden] { display: none; }
+.embed {
+  --ha-card-background: transparent;
+  --card-background-color: transparent;
+  --ha-card-border-width: 0;
+  --ha-card-box-shadow: none;
+  --primary-text-color: var(--text);
+  --secondary-text-color: var(--muted);
+  --divider-color: var(--line);
+  --primary-background-color: var(--bg);
+  --secondary-background-color: #13171a;
+  --primary-color: var(--info);
+  min-width: 0;
+}
+.embed-err {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 12px 0;
+  text-align: center;
+}
 /* weather */
 .days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; text-align: center; }
 .days div {
