@@ -206,8 +206,8 @@ async function run() {
     const needsTile = r.querySelector('[data-tile="needs"]');
     const needsTxt = txt(needsTile);
     assert.ok(needsTxt.includes("Sign permission slip"), "Existing needs line preserved");
-    assert.ok(needsTxt.includes("For Claude: Fix thermostat automation") && needsTxt.includes("For Claude: Check energy script") && needsTxt.includes("Say 'do the For Claude list' in a Claude chat."), "One line per For Claude request: " + needsTxt);
-    assert.strictEqual(needsTile.querySelectorAll("button.chk").length, 3, "Each For Claude request has a check button");
+    assert.ok(needsTxt.includes("For Claude: Fix thermostat automation") && needsTxt.includes("For Claude: Check energy script") && needsTxt.includes("Say 'do the For Claude list' in a Claude chat"), "One line per For Claude request: " + needsTxt);
+    assert.strictEqual(needsTile.querySelectorAll("button.chk").length, 0, "For Claude requests have no check button");
 
     // (f) Live Leave
     const todayTile = r.querySelector('[data-tile="today"]');

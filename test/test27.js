@@ -211,7 +211,7 @@ async function run() {
     );
     assert.strictEqual(claudeLines.length, 2, "Two lines starting with 'For Claude:' rendered");
     for (const line of claudeLines) {
-      assert.ok(line.querySelector("button.chk"), "Each For Claude line has a button.chk");
+      assert.strictEqual(line.querySelector("button.chk"), null, "For Claude lines have no check button");
     }
     assert.strictEqual(txt(r.querySelector(".banner-headline")), "1 Thing Needs You", "Hero headline says '1 Thing Needs You'");
     card.remove();

@@ -1427,6 +1427,28 @@ class MorningBriefCard extends HTMLElement {
     this._render();
   }
 
+  async _onRecatNote(entry) {
+    const key = entry.key;
+    if (this._busy[key]) return;
+    const input = this.shadowRoot && this.shadowRoot.getElementById("recat-note");
+    const text = input ? String(input.value || "").trim() : "";
+    if (!text) { this._toast("Type What It Was First"); return; }
+    const ref = entry.id || "";
+    const full = String(entry.text || "").trim();
+    const value = `About this charge: "${full}". Stephen says it was: ${text}. Pick the best category for it, apply it, and tell him which one you chose.`;
+    this._recatDraft = text;
+    this._busy[key] = true;
+    this._render();
+    const ok = await this._sendReply("note", ref, value, `${shortText(entry.text)} → "${text}"`);
+    delete this._busy[key];
+    if (ok) {
+      this._queued.add(key);
+      this._recatDraft = "";
+      if (this._recatOpen === key) this._recatOpen = null;
+    }
+    this._render();
+  }
+
   async _onRecatPick(entry, category) {
     const key = entry.key;
     if (this._busy[key]) return;
@@ -1568,7 +1590,7 @@ class MorningBriefCard extends HTMLElement {
           `<button class="act pick-btn" type="button" data-pick-key="${esc(info.key)}" data-cat-idx="${ci}" ${info.busy ? "disabled" : ""}>${esc(cat)}</button>`
         ).join("")
       : `<div class="muted">No categories configured.</div>`;
-    return `<div class="picker" data-picker-for="${esc(info.key)}"><div class="picker-label">Choose Category</div>${catBtns}<button class="act cancel-btn" type="button" data-pick-cancel="${esc(info.key)}" ${info.busy ? "disabled" : ""}>Cancel</button></div>`;
+    return `<div class="picker" data-picker-for="${esc(info.key)}"><div class="picker-label">Choose Category</div>${catBtns}<button class="act cancel-btn" type="button" data-pick-cancel="${esc(info.key)}" ${info.busy ? "disabled" : ""}>Cancel</button><div class="picker-label">Not Sure? Say What It Was</div><div class="picker-note"><input id="recat-note" type="text" maxlength="200" placeholder="House plant, birthday gift…" data-note-key="${esc(info.key)}" ${info.busy ? "disabled" : ""}><button class="act primary" type="button" data-note-send="${esc(info.key)}" ${info.busy ? "disabled" : ""}>Send</button></div></div>`;
   }
 
   _renderStatusAndActions(info, opts = {}) {
@@ -2704,14 +2726,12 @@ class MorningBriefCard extends HTMLElement {
         if (vis.visibleSet && !vis.visibleSet.has(idx)) return "";
         visibleInfos.push(item.info);
         if (item.kind === "claude") {
-          const busy = !!(this._chkBusy && this._chkBusy.has(item.chkKey));
-          const btnHtml = this._renderChkBtn(forClaudeEntity, item.uid, busy);
-          return this._renderStandardLine(item.info, { prefixHtml: btnHtml, extraClass: "chk-line" });
+          return this._renderStandardLine(item.info);
         }
         return this._renderStandardLine(item.info);
       }).join("");
       const claudeHintHtml = openForClaude.length > 0
-        ? `<div class="line"><div class="lrow"><span class="ltext muted">Say 'do the For Claude list' in a Claude chat.</span></div></div>`
+        ? `<div class="line"><div class="lrow"><span class="ltext muted">Approved And Waiting. Say 'do the For Claude list' in a Claude chat to have it done.</span></div></div>`
         : "";
       const title = needsSec ? toTitleCase(needsSec.s.title || "Needs You") : "Needs You";
       const edgeCls = edgeClassForLines(filteredNeedsLines);
@@ -2774,6 +2794,8 @@ class MorningBriefCard extends HTMLElement {
     if (this._hass && (!this._lastAnimalStatusFetch || Date.now() - this._lastAnimalStatusFetch >= ANIMAL_STATUS_TTL_MS)) {
       this._fetchAnimalStatus();
     }
+    const oldRecat = this.shadowRoot.getElementById("recat-note");
+    if (oldRecat) this._recatDraft = oldRecat.value;
     const oldInput = this.shadowRoot.getElementById("note-input");
     if (oldInput && !this._noteBusy) this._noteDraft = oldInput.value;
 
@@ -3011,8 +3033,23 @@ class MorningBriefCard extends HTMLElement {
       });
     });
 
+    const recatNote = r.getElementById("recat-note");
+    if (recatNote) {
+      recatNote.value = this._recatDraft || "";
+      recatNote.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") { const e = entries.get(recatNote.dataset.noteKey); if (e) this._onRecatNote(e); }
+      });
+    }
+    r.querySelectorAll("[data-note-send]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const e = entries.get(btn.dataset.noteSend);
+        if (e) this._onRecatNote(e);
+      });
+    });
+
     r.querySelectorAll("[data-pick-cancel]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        this._recatDraft = "";
         this._recatOpen = null;
         this._render();
       });
@@ -3998,6 +4035,9 @@ ha-card {
   border-radius: 12px;
   background: #12161a;
 }
+.picker-note { flex: 1 0 100%; display: flex; gap: 8px; }
+.picker-note input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: 14px; box-sizing: border-box; }
+.picker-note input:focus { outline: none; border-color: var(--info); }
 .picker-label {
   flex: 1 0 100%;
   font-size: 12px;
