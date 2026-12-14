@@ -5,6 +5,7 @@ const DAYS_FULL = [
   "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
 ];
 const DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const DAYS_INIT = ["S", "M", "T", "W", "T", "F", "S"];
 const MONTHS_SHORT = [
   "Jan", "Feb", "Mar", "Apr", "May", "Jun",
   "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
@@ -37,6 +38,7 @@ const CHART_COLORS = {
   amber: "var(--warn)",
   red: "var(--bad)",
   blue: "var(--info)",
+  purple: "var(--purple)",
   gray: "var(--muted)",
 };
 
@@ -61,7 +63,7 @@ const WEATHER_ICONS = {
 };
 
 const KNOWN_SECTIONS = new Set([
-  "tiles", "truck", "agenda", "packages", "cameras", "weather", "animals", "rows", "chips", "chart",
+  "tiles", "truck", "agenda", "packages", "cameras", "weather", "animals", "rows", "chips", "chart", "daybars",
 ]);
 
 const esc = (s) =>
@@ -201,6 +203,68 @@ const parseChartSeries = (arr, t0, t1) => {
   return pts;
 };
 
+const dayHours = (list, states, startMs, nowMs) => {
+  if (!Number.isFinite(startMs) || !Number.isFinite(nowMs) || nowMs < startMs) return [];
+  const startDt = new Date(startMs);
+  const startDay = new Date(startDt.getFullYear(), startDt.getMonth(), startDt.getDate());
+  const endDt = new Date(nowMs);
+  const endDay = new Date(endDt.getFullYear(), endDt.getMonth(), endDt.getDate());
+  const days = dayDiff(startDay, endDay) + 1;
+  if (days <= 0) return [];
+
+  const totals = new Array(days).fill(0);
+  const stateSet = new Set(Array.isArray(states) ? states.filter((s) => typeof s === "string") : []);
+  if (!Array.isArray(list) || !list.length || !stateSet.size) return totals;
+
+  const raw = [];
+  for (let i = 0; i < list.length; i++) {
+    const p = list[i];
+    if (!p || typeof p !== "object") continue;
+    const rawTs = p.lu !== undefined && p.lu !== null ? p.lu : p.lc;
+    if (rawTs === undefined || rawTs === null || rawTs === "") continue;
+    const tsSec = Number(rawTs);
+    if (!Number.isFinite(tsSec)) continue;
+    const rawState = p.s !== undefined ? p.s : p.state;
+    if (rawState === null || rawState === undefined) continue;
+    raw.push([tsSec * 1000, String(rawState)]);
+  }
+  if (!raw.length) return totals;
+
+  if (raw.length > 1) {
+    let sorted = true;
+    for (let i = 1; i < raw.length; i++) {
+      if (raw[i][0] < raw[i - 1][0]) { sorted = false; break; }
+    }
+    if (!sorted) raw.sort((a, b) => a[0] - b[0]);
+  }
+
+  const bounds = new Array(days + 1);
+  const y0 = startDay.getFullYear();
+  const m0 = startDay.getMonth();
+  const d0 = startDay.getDate();
+  for (let i = 0; i <= days; i++) {
+    bounds[i] = new Date(y0, m0, d0 + i, 0, 0, 0, 0).getTime();
+  }
+
+  for (let i = 0; i < raw.length; i++) {
+    const state = raw[i][1];
+    if (!stateSet.has(state)) continue;
+    const segStart = Math.max(startMs, raw[i][0]);
+    const nextTs = i + 1 < raw.length ? raw[i + 1][0] : nowMs;
+    const segEnd = Math.min(nowMs, nextTs);
+    if (segEnd <= segStart) continue;
+    for (let d = 0; d < days; d++) {
+      if (bounds[d + 1] <= segStart) continue;
+      if (bounds[d] >= segEnd) break;
+      const lo = Math.max(segStart, bounds[d]);
+      const hi = Math.min(segEnd, bounds[d + 1]);
+      if (hi > lo) totals[d] += (hi - lo) / 3600000;
+    }
+  }
+
+  return totals;
+};
+
 const collectEntities = (config) => {
   const set = new Set();
   const add = (e) => {
@@ -280,6 +344,10 @@ class HomeCard extends HTMLElement {
 
   static getStubConfig() {
     return { sections: [] };
+  }
+
+  static dayHours(list, states, startMs, nowMs) {
+    return dayHours(list, states, startMs, nowMs);
   }
 
   getCardSize() {
@@ -411,7 +479,7 @@ class HomeCard extends HTMLElement {
     return Boolean(
       this._config &&
       Array.isArray(this._config.sections) &&
-      this._config.sections.some((s) => s && s.type === "chart")
+      this._config.sections.some((s) => s && (s.type === "chart" || s.type === "daybars"))
     );
   }
 
@@ -439,9 +507,10 @@ class HomeCard extends HTMLElement {
     const sections = this._config.sections || [];
     for (let i = 0; i < sections.length; i++) {
       const sec = sections[i];
-      if (!sec || sec.type !== "chart") continue;
+      if (!sec || (sec.type !== "chart" && sec.type !== "daybars")) continue;
       if (!this._charts.has(i) || !this._isShown(sec)) continue;
-      this._fetchChart(i, sec, true);
+      if (sec.type === "chart") this._fetchChart(i, sec, true);
+      else this._fetchDaybars(i, sec, true);
     }
   }
 
@@ -544,6 +613,107 @@ class HomeCard extends HTMLElement {
         if (gen !== this._chartGen || !cur || cur.seq !== seq) return;
         if (!isRefresh || cur.status !== "ready") {
           this._charts.set(idx, { status: "error", seq, t0: startMs, t1: endMs, hours, seriesPts: [] });
+        }
+        this._chartVersion++;
+        this._requestRender(false);
+      }
+    );
+
+    return entry;
+  }
+
+  _fetchDaybars(idx, sec, isRefresh) {
+    const hass = this._hass;
+    const days = typeof sec.days === "number" && Number.isFinite(sec.days) && sec.days >= 1
+      ? Math.floor(sec.days)
+      : 14;
+    const endMs = Date.now();
+    const nowDt = new Date(endMs);
+    const startMs = new Date(nowDt.getFullYear(), nowDt.getMonth(), nowDt.getDate() - (days - 1), 0, 0, 0, 0).getTime();
+    const entity = typeof sec.entity === "string" ? sec.entity.trim() : "";
+    const states = Array.isArray(sec.states) ? sec.states.filter((s) => typeof s === "string") : [];
+
+    const existing = this._charts.get(idx);
+    const seq = ((existing && existing.seq) || 0) + 1;
+    const gen = this._chartGen;
+
+    if (!entity) {
+      const entry = { status: "empty", seq, startMs, endMs, days, hours: new Array(days).fill(0) };
+      this._charts.set(idx, entry);
+      if (isRefresh) {
+        this._chartVersion++;
+        this._requestRender(false);
+      }
+      return entry;
+    }
+
+    if (!hass || typeof hass.callWS !== "function") {
+      const entry = { status: "error", seq, startMs, endMs, days, hours: [] };
+      this._charts.set(idx, entry);
+      if (isRefresh) {
+        this._chartVersion++;
+        this._requestRender(false);
+      }
+      return entry;
+    }
+
+    const entry = isRefresh && existing
+      ? { ...existing, seq }
+      : { status: "loading", seq, startMs, endMs, days, hours: [] };
+    this._charts.set(idx, entry);
+
+    let wsPromise;
+    try {
+      wsPromise = hass.callWS({
+        type: "history/history_during_period",
+        start_time: new Date(startMs).toISOString(),
+        end_time: new Date(endMs).toISOString(),
+        entity_ids: [entity],
+        minimal_response: true,
+        no_attributes: true,
+        significant_changes_only: false,
+      });
+    } catch (e) {
+      const errEntry = isRefresh && existing && existing.status === "ready"
+        ? { ...existing, seq }
+        : { status: "error", seq, startMs, endMs, days, hours: [] };
+      this._charts.set(idx, errEntry);
+      if (isRefresh) {
+        this._chartVersion++;
+        this._requestRender(false);
+      }
+      return errEntry;
+    }
+
+    Promise.resolve(wsPromise).then(
+      (res) => {
+        const cur = this._charts.get(idx);
+        if (gen !== this._chartGen || !cur || cur.seq !== seq) return;
+        if (!res || typeof res !== "object") {
+          if (!isRefresh || cur.status !== "ready") {
+            this._charts.set(idx, { status: "error", seq, startMs, endMs, days, hours: [] });
+          }
+          this._chartVersion++;
+          this._requestRender(false);
+          return;
+        }
+        const hours = dayHours(res[entity], states, startMs, endMs);
+        this._charts.set(idx, {
+          status: "ready",
+          seq,
+          startMs,
+          endMs,
+          days,
+          hours,
+        });
+        this._chartVersion++;
+        this._requestRender(false);
+      },
+      () => {
+        const cur = this._charts.get(idx);
+        if (gen !== this._chartGen || !cur || cur.seq !== seq) return;
+        if (!isRefresh || cur.status !== "ready") {
+          this._charts.set(idx, { status: "error", seq, startMs, endMs, days, hours: [] });
         }
         this._chartVersion++;
         this._requestRender(false);
@@ -1119,7 +1289,7 @@ class HomeCard extends HTMLElement {
           ? `${Math.round(Number(temp))}°`
           : "";
       const condStr = titleCaseState(st.state);
-      wxHtml = `<div class="wx num"><b>${esc(tempStr)}</b><span>${esc(condStr)}</span></div>`;
+      wxHtml = `<div class="wx num"${this._regAction({ action: "more-info", entity: hero.weather })}><b>${esc(tempStr)}</b><span>${esc(condStr)}</span></div>`;
     }
 
     const needsHtml = (single ? [] : items)
@@ -1455,7 +1625,8 @@ class HomeCard extends HTMLElement {
         : "";
       return `<div>${esc(dayLabel)}<ha-icon icon="${esc(ico)}"></ha-icon><b>${esc(hi)}</b>${esc(lo)}</div>`;
     });
-    return this._sectionHeader(sec) + `<div class="days num">${days.join("")}</div>`;
+    const act = sec.entity ? this._regAction({ action: "more-info", entity: sec.entity }) : "";
+    return this._sectionHeader(sec) + `<div class="days num"${act}>${days.join("")}</div>`;
   }
 
   _renderAnimals(sec) {
@@ -1686,6 +1857,109 @@ class HomeCard extends HTMLElement {
     return head + svgHtml + legendHtml;
   }
 
+  _renderDaybars(sec, idx) {
+    let entry = this._charts.get(idx);
+    if (!entry && this._hass) {
+      entry = this._fetchDaybars(idx, sec, false);
+    }
+    const head = this._sectionHeader(sec);
+    if (!entry || entry.status === "loading") {
+      return head + `<div class="chart-state">Loading…</div>`;
+    }
+    if (entry.status === "error") {
+      return head + `<div class="chart-state">Couldn't Load History</div>`;
+    }
+
+    const days = entry.days || 14;
+    const hours = Array.isArray(entry.hours) ? entry.hours : [];
+    const maxVal = hours.reduce((m, v) => (v > m ? v : m), 0);
+    if (entry.status === "empty" || !hours.length || maxVal <= 0) {
+      return head + `<div class="chart-state">${esc(`None In The Last ${days} Days`)}</div>`;
+    }
+
+    const rawCol = typeof sec.color === "string" ? sec.color.trim().toLowerCase() : "";
+    const barColor = Object.prototype.hasOwnProperty.call(CHART_COLORS, rawCol)
+      ? CHART_COLORS[rawCol]
+      : CHART_COLORS.blue;
+
+    const host = this._sectionHosts && this._sectionHosts[idx];
+    const hostEl = host && (host.el || host);
+    const hostW = hostEl && hostEl.clientWidth ? hostEl.clientWidth - 34 : 0;
+    const W = Math.max(260, Math.min(1200, hostW || 600));
+    const H = 170;
+    const padL = 14;
+    const padR = 14;
+    const padT = 18;
+    const padB = 34;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const baseY = padT + plotH;
+    const slotW = plotW / days;
+    const gap = Math.max(2, Math.min(8, slotW * 0.24));
+    const barW = Math.max(2, slotW - gap);
+    const showVal = barW >= 26;
+    const yMax = Math.max(1, maxVal);
+    const fmtC = (n) => Number(n.toFixed(1));
+
+    const startDt = new Date(entry.startMs);
+    const y0 = startDt.getFullYear();
+    const m0 = startDt.getMonth();
+    const d0 = startDt.getDate();
+
+    const barsHtml = [];
+    const valsHtml = [];
+    const xLblHtml = [];
+    for (let i = 0; i < days; i++) {
+      const v = hours[i] || 0;
+      const x = padL + i * slotW + gap / 2;
+      const cx = x + barW / 2;
+      const isToday = i === days - 1;
+      if (v <= 0) {
+        barsHtml.push(
+          `<rect class="daybar-bar daybar-zero" data-day="${i}" x="${fmtC(x)}" y="${fmtC(baseY - 2)}" width="${fmtC(barW)}" height="2" rx="1" ry="1" fill="var(--line)"/>`
+        );
+      } else {
+        const h = Math.max(2, (v / yMax) * plotH);
+        const y = baseY - h;
+        const r = fmtC(Math.min(4, barW / 2, h / 2));
+        const opAttr = isToday ? "" : ` fill-opacity="0.55"`;
+        barsHtml.push(
+          `<rect class="daybar-bar${isToday ? " daybar-today" : ""}" data-day="${i}" x="${fmtC(x)}" y="${fmtC(y)}" width="${fmtC(barW)}" height="${fmtC(h)}" rx="${r}" ry="${r}" fill="${barColor}"${opAttr}/>`
+        );
+        if (showVal) {
+          valsHtml.push(
+            `<text class="daybar-val" x="${fmtC(cx)}" y="${fmtC(y - 5)}" text-anchor="middle">${esc(fmtChartVal(v, ""))}</text>`
+          );
+        }
+      }
+      const dt = new Date(y0, m0, d0 + i);
+      const dow = dt.getDay();
+      xLblHtml.push(
+        `<text class="chart-xlbl" x="${fmtC(cx)}" y="${fmtC(baseY + 14)}" text-anchor="middle">${DAYS_INIT[dow]}</text>`
+      );
+      if (i === 0 || dow === 1) {
+        const dateLbl = `${MONTHS_SHORT[dt.getMonth()]} ${dt.getDate()}`;
+        xLblHtml.push(
+          `<text class="daybar-date" x="${fmtC(cx)}" y="${fmtC(baseY + 28)}" text-anchor="middle">${esc(dateLbl)}</text>`
+        );
+      }
+    }
+
+    const svgHtml =
+      `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(sec.title || "Chart")}">` +
+      barsHtml.join("") +
+      valsHtml.join("") +
+      xLblHtml.join("") +
+      `</svg>`;
+
+    const thereDays = hours.filter((h) => h > 0.05);
+    const daysThere = thereDays.length;
+    const avg = daysThere > 0 ? thereDays.reduce((a, b) => a + b, 0) / daysThere : 0;
+    const subHtml = `<div class="daybar-sub num">${esc(`Avg ${fmtChartVal(avg, "")} h On Days There · ${daysThere} Of ${days} Days`)}</div>`;
+
+    return head + svgHtml + subHtml;
+  }
+
   _render() {
     if (!this._domReady || !this._config) return;
     this._actions = [];
@@ -1723,6 +1997,7 @@ class HomeCard extends HTMLElement {
         else if (sec.type === "rows") html = this._renderRows(sec);
         else if (sec.type === "chips") html = this._renderChipsSection(sec);
         else if (sec.type === "chart") html = this._renderChart(sec, i);
+        else if (sec.type === "daybars") html = this._renderDaybars(sec, i);
         host.el.innerHTML = html;
       }
     }
@@ -1745,6 +2020,7 @@ const STYLE = `
   --bad: #e86a62;
   --on: #f0c15a;
   --info: #6aa9e8;
+  --purple: #b48ead;
   --font: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color-scheme: dark;
   color: var(--text);
@@ -2087,6 +2363,25 @@ h2 .more {
   color: var(--muted);
   padding: 20px 0;
   text-align: center;
+}
+.daybar-val {
+  fill: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
+}
+.daybar-date {
+  fill: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  font-family: var(--font);
+  opacity: .8;
+}
+.daybar-sub {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
 }
 /* interactions */
 [data-act] {
