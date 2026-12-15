@@ -84,6 +84,7 @@ The fish lists are the data an app will two-way sync. Rules, so a synced copy st
 - **Empty means absent:** don't store `null` values, except `tankId: null` on log entries not tied to a tank ("General").
 - **Units are stored in US units** (°F, gallons, inches). An app may show metric, but converts only for display.
 - **Bump `v`** only for a breaking change to a record's shape, and ship the migration with it. Field names are frozen (see Rules).
+- **Livestock names:** `script.fish_log` (and its copy, `applyToTank` in `app/www/fishlogic.js`) matches `what` to the tank's livestock by exact name first, then loosely. `as_new: true` means "this is not one of the tank's animals": no row is matched; Added / Count start a new row. Forms offer the tank's animals in a list and run typed names through `ARC.nameMatch` ("Did You Mean…?") before saving. Change the script and the app copy together and keep `test/test44.js` in step.
 - **HA-only, not synced:** `todo.fish_notes` (Page Settings and the background note) and the Ask box.
 - **App writes:** straight to the lists (todo add/update/remove plus the stamp and marker rules above), so it works offline. Scripts stay for the dashboard, the Ask box and automations.
 - **App copy of the scripts:** `app/www/fishlogic.js` is a JavaScript port of `script.fish_log` and `script.fish_tank_update` so the app works offline. When either script changes, change the port to match and re-run the Home Assistant parity check in `test/test35.js` (it compares against real Jinja output in `test/fixtures/`).

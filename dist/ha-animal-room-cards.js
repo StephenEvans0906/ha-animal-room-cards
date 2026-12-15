@@ -25,6 +25,39 @@ const daysBetween = (a, b) => Math.round((dnum(b) - dnum(a)) / DAY);
 const nextSat = (s) => { const d = new Date(dnum(s)); const add = (6 - d.getUTCDay() + 7) % 7; return addDays(s, add); };
 const pretty = (s) => { if (!s) return "—"; const d = new Date(dnum(s)); return isNaN(d) ? "—" : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }); };
 const prettyShort = (s) => { if (!s) return ""; const d = new Date(dnum(s)); return isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }); };
+// ---- matching typed names against names already saved ----
+// nameKey: the name with case, punctuation, spacing and plurals taken out ("Cherry  Shrimps" = "cherry shrimp").
+const nameKey = (n) => String(n == null ? "" : n).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean)
+  .map((w) => (w.length > 3 && w.endsWith("ies") ? `${w.slice(0, -3)}y` : w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w)).join(" ");
+const editDist = (a, b) => {
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+};
+// nameMatch(typed, names) → { same } when it is one of them written differently, { near } when it is probably a typo
+// or a shorter / longer way of saying one of them, {} when it looks new.
+const nameMatch = (typed, names) => {
+  const k = nameKey(typed);
+  if (!k) return {};
+  const base = (n) => nameKey(String(n).split(" (")[0]);
+  const same = names.find((n) => nameKey(n) === k) || names.find((n) => base(n) === k);
+  if (same != null) return { same };
+  const kw = k.split(" ");
+  let best = null, bestD = 99;
+  for (const n of names) {
+    const nk = nameKey(n), nw = nk.split(" ");
+    if (!nk) continue;
+    const sub = kw.every((w) => nw.includes(w)) || nw.every((w) => kw.includes(w));
+    const d = sub ? 0.5 : editDist(k, nk);
+    const lim = Math.max(k.length, nk.length) >= 8 ? 2 : 1;
+    if ((sub || d <= lim) && d < bestD) { best = n; bestD = d; }
+  }
+  return best != null ? { near: best } : {};
+};
 const ago = (s) => { if (!s) return ""; const n = daysBetween(s, todayStr()); return n === 0 ? "today" : n === 1 ? "yesterday" : n < 0 ? `in ${-n}d` : `${n}d ago`; };
 const fmtMoney = (n) => `$${(+n || 0).toFixed(2).replace(/\.00$/, "")}`;
 const g2oz = (g) => (g / 28.3495).toFixed(g < 100 ? 2 : 1);
@@ -512,21 +545,43 @@ class RoomCardBase extends HTMLElement {
     });
   }
 
+  // ---- "Did you mean…?" for a typed name that is close to one already saved ----
+  // Puts the question right above `before` without redrawing, so nothing typed is lost. pick(name, isNew) gets the answer.
+  _askName(before, typed, match, pick, newLabel) {
+    const r = this.shadowRoot;
+    r.getElementById("dym")?.remove();
+    const box = document.createElement("div");
+    box.className = "dym"; box.id = "dym";
+    box.innerHTML = `<div class="dymq">Did You Mean ${esc(match)}?</div><div class="muted small">You typed "${esc(typed)}".</div>
+      <button class="primary" id="dym_yes">Yes, Use ${esc(match)}</button><button class="primary alt" id="dym_no">${esc(newLabel || `No, Keep "${typed}"`)}</button>`;
+    before.parentNode.insertBefore(box, before);
+    box.querySelector("#dym_yes").addEventListener("click", () => { box.remove(); pick(match, false); });
+    box.querySelector("#dym_no").addEventListener("click", () => { box.remove(); pick(typed, true); });
+    box.scrollIntoView?.({ block: "nearest" });
+  }
+
   // ---- shared Log a Sale modal ----
   _saleModalHtml(cfg) {
     const s = this._state;
     const isTrade = Boolean(cfg.hasTrade && s.saleType === "Traded");
     const selCat = s.saleCat || cfg.defaultCat || cfg.cats[0];
     const selFor = s.saleFor || "";
+    // cards that know what lives where (cfg.whatOptions) offer a list instead of typing the name again
+    const opts = cfg.whatOptions && selFor ? cfg.whatOptions(selFor) : [];
+    const selWhat = opts.length ? (s.saleWhat === "__other__" || opts.includes(s.saleWhat) ? s.saleWhat : opts[0]) : "";
+    const forHtml = `<label>For Which ${esc(cfg.forLabel)}<select id="sfor"><option value="">General (no ${esc(cfg.forLabel.toLowerCase())})</option>${cfg.forItems.map(([v, t]) => `<option value="${esc(v)}" ${v === selFor ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
+    const whatHtml = opts.length
+      ? `<label>What<select id="swhat_sel">${opts.map((n) => `<option value="${esc(n)}" ${n === selWhat ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__other__" ${selWhat === "__other__" ? "selected" : ""}>Something Else</option></select></label>${selWhat === "__other__" ? `<label>What Was It<input id="swhat" placeholder="${esc(cfg.whatPh || "")}"></label>` : ""}`
+      : `<label>What<input id="swhat" placeholder="${esc(cfg.whatPh || "")}"></label>`;
     return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Sale</div><button class="x" id="close">✕</button></div>
       ${cfg.hint ? `<div class="muted small">${esc(cfg.hint)}</div>` : ""}
       ${cfg.hasTrade ? `<label>Type<select id="stype"><option value="Sold" ${!isTrade ? "selected" : ""}>Sold</option><option value="Traded" ${isTrade ? "selected" : ""}>Traded</option></select></label>` : ""}
-      <label>What<input id="swhat" placeholder="${esc(cfg.whatPh || "")}"></label>
+      ${cfg.whatOptions ? forHtml : ""}${whatHtml}
       <label>How Many<input id="sqty" inputmode="numeric" placeholder="${esc(cfg.qtyPh || "e.g. 10")}"></label>
       <label>Total Received $${isTrade ? " (optional)" : ""}<input id="sprice" inputmode="decimal" placeholder="${isTrade ? "optional" : "e.g. 25"}"></label>
       <label>${isTrade ? "Traded With" : "Buyer"}<input id="sbuyer" placeholder="${isTrade ? "Who you traded with (optional)" : "Buyer (optional)"}"></label>
       <label>Category<select id="scat">${cfg.cats.map((c) => `<option value="${esc(c)}" ${c === selCat ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
-      <label>For Which ${esc(cfg.forLabel)}<select id="sfor"><option value="">General (no ${esc(cfg.forLabel.toLowerCase())})</option>${cfg.forItems.map(([v, t]) => `<option value="${esc(v)}" ${v === selFor ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>
+      ${cfg.whatOptions ? "" : forHtml}
       <label>Note (optional)<input id="snote" placeholder="Note (optional)"></label>
       <label>Date<input id="sdate" type="date" value="${todayStr()}"></label>
       <button class="primary wide" id="ssave" ${s.busy ? "disabled" : ""}>Save</button>
@@ -541,13 +596,24 @@ class RoomCardBase extends HTMLElement {
       const sc = r.getElementById("scat"); if (sc) s.saleCat = sc.value;
       this._render();
     });
-    r.getElementById("sfor")?.addEventListener("change", (e) => { s.saleFor = e.target.value; });
+    // redraw (the What list depends on the tank) without losing what is already typed
+    const redraw = () => {
+      const ids = ["swhat", "sqty", "sprice", "sbuyer", "snote", "sdate"], keep = {};
+      ids.forEach((id) => { const el = r.getElementById(id); if (el) keep[id] = el.value; });
+      const sc = r.getElementById("scat"); if (sc) s.saleCat = sc.value;
+      this._render();
+      ids.forEach((id) => { const el = this.shadowRoot.getElementById(id); if (el && keep[id] != null) el.value = keep[id]; });
+    };
+    r.getElementById("sfor")?.addEventListener("change", (e) => { s.saleFor = e.target.value; if (cfg.whatOptions) { s.saleWhat = null; redraw(); } });
+    r.getElementById("swhat_sel")?.addEventListener("change", (e) => { s.saleWhat = e.target.value; redraw(); if (s.saleWhat === "__other__") this.shadowRoot.getElementById("swhat")?.focus(); });
     r.getElementById("scat")?.addEventListener("change", (e) => { s.saleCat = e.target.value; });
-    r.getElementById("ssave")?.addEventListener("click", async () => {
+    const save = async (forced) => {
       const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
       const type = cfg.hasTrade ? (g("stype") || s.saleType || "Sold") : "sale";
       const isTrade = type === "Traded";
-      const what = g("swhat"), qty = g("sqty"), price = g("sprice").replace("$", "");
+      const sel = g("swhat_sel"), opts = cfg.whatOptions && g("sfor") ? cfg.whatOptions(g("sfor")) : [];
+      let what = sel && sel !== "__other__" ? sel : g("swhat"), isNew = false;
+      const qty = g("sqty"), price = g("sprice").replace("$", "");
       const buyer = g("sbuyer"), cat = g("scat") || cfg.cats[0], forVal = g("sfor"), note = g("snote"), date = g("sdate");
       if (!isTrade) {
         if (!/^\d+(\.\d+)?$/.test(price)) { this._toast("Enter the total received"); return; }
@@ -555,9 +621,20 @@ class RoomCardBase extends HTMLElement {
         this._toast("Total received must be a number"); return;
       }
       if (qty && !/^\d+$/.test(qty)) { this._toast("How many must be a whole number"); return; }
-      const ok = await cfg.onSubmit({ type, isTrade, what, qty: qty ? +qty : null, price: price !== "" ? +price : null, buyer, cat, forVal, note, date });
-      if (ok) { s.modal = null; s.saleType = "Sold"; s.saleFor = ""; s.saleCat = null; this._render(); }
-    });
+      if (opts.length && what && !opts.includes(what)) {
+        // typed by hand: is it one of this tank's animals written differently?
+        if (forced) { what = forced.name; isNew = forced.isNew; }
+        else {
+          const m = nameMatch(what, opts);
+          if (m.same != null) what = m.same;
+          else if (m.near != null) { this._askName(r.getElementById("ssave"), what, m.near, (name, isNew2) => save({ name, isNew: isNew2 }), `No, It's Something Else`); return; }
+          else isNew = true;
+        }
+      }
+      const ok = await cfg.onSubmit({ type, isTrade, what, isNew, qty: qty ? +qty : null, price: price !== "" ? +price : null, buyer, cat, forVal, note, date });
+      if (ok) { s.modal = null; s.saleType = "Sold"; s.saleFor = ""; s.saleCat = null; s.saleWhat = null; this._render(); }
+    };
+    r.getElementById("ssave")?.addEventListener("click", () => save());
   }
 
   // ---- shared log list with edit/delete ----
@@ -650,7 +727,7 @@ class RoomCardBase extends HTMLElement {
     r.getElementById("close")?.addEventListener("click", close);
     const ov = r.getElementById("ov"); if (ov) ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
     const openBuy = () => { Object.assign(s, { modal: "buy", bcat: null, bfor: "", bsup: false, bsupName: "", open: null, editing: null, editLog: null, confirmDel: null }); this._render(); };
-    const openSale = () => { Object.assign(s, { modal: "sale", saleType: "Sold", saleFor: "", saleCat: null, open: null, editing: null, editLog: null, confirmDel: null }); this._render(); };
+    const openSale = () => { Object.assign(s, { modal: "sale", saleType: "Sold", saleFor: "", saleCat: null, saleWhat: null, open: null, editing: null, editLog: null, confirmDel: null }); this._render(); };
     r.getElementById("buyopen")?.addEventListener("click", openBuy);
     r.getElementById("moneybuy")?.addEventListener("click", openBuy);
     r.getElementById("saleopen")?.addEventListener("click", openSale);
@@ -753,6 +830,8 @@ label.chk { display: flex; align-items: center; }
 .link.small { font-size: inherit; padding: 0; }
 .link.danger { color: var(--error-color, #db4437); }
 /* fingers need more room than a mouse pointer */
+.dym { margin: 8px 0; padding: 10px; border: 1px solid var(--t-warn, #e8a640); border-radius: 12px; display: flex; flex-direction: column; gap: 8px; }
+.dym .dymq { font-weight: 600; }
 @media (pointer: coarse) { button.link, button.del, button.primary.small, button.x { min-height: 40px; min-width: 40px; } button.link.small { padding: 0 6px; } }
 .pos { color: var(--success-color, #43a047); } .neg { color: var(--error-color, #db4437); } .warnc { color: var(--warning-color, #ffa000); }
 .seg { display: flex; gap: 6px; margin-top: 4px; }
@@ -767,6 +846,7 @@ button.money { width: 100%; text-align: left; background: var(--card-background-
 `;
 
 Object.assign(ARC, {
+  nameKey, nameMatch,
   habitatTgt, resolveTgt, targetsAt,
   esc, parse, DAY, todayStr, dnum, dstr, addDays, daysBetween, nextSat, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG,
   DISPLAY_NAMES, readSensor, loadHist, histChartHtml, RoomCardBase, STYLE, _loaded: true,
@@ -776,7 +856,7 @@ Object.assign(ARC, {
 // Reptile Room + Fish Room cards for Home Assistant.
 // Data lives in local_todo lists; each item's description is a JSON record.
 (() => {
-const { esc, parse, todayStr, dnum, DAY, addDays, daysBetween, nextSat, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG, readSensor, resolveTgt, loadHist, histChartHtml, RoomCardBase, STYLE } = window.ARC;
+const { esc, parse, todayStr, dnum, DAY, addDays, daysBetween, nextSat, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG, nameKey, nameMatch, readSensor, resolveTgt, loadHist, histChartHtml, RoomCardBase, STYLE } = window.ARC;
 
 // ======================= REPTILES =======================
 const R_ANIMALS = "todo.reptiles", R_LOG = "todo.reptile_log", R_FREEZER = "todo.reptile_freezer";
@@ -1637,6 +1717,11 @@ const ROWS = {
 };
 const rowsBlock = (kind, title, items, hint = "") => `<div class="esec"><div class="elabel">${title}</div><div class="erow rhead" data-row="${kind}">${ROWS[kind].head.map((h) => `<span>${h}</span>`).join("")}</div><div class="erows" id="rows_${kind}">${items.map(ROWS[kind].html).join("")}</div>${hint ? `<div class="muted small">${hint}</div>` : ""}<button type="button" class="qb addrow" data-addrow="${kind}">${ROWS[kind].add}</button></div>`;
 const CATS = ["Shrimp", "Fish", "Snails", "Plants", "Equipment", "Other"];
+// log types where "what" is one of the tank's animals: pick it from a list instead of typing it again
+const F_PICK = ["loss", "sale", "count", "added", "birth", "molt"];
+const F_PICK_NEW = ["added", "count"]; // these can start a new kind of animal in the tank
+// money spent on animals logged with Added has no category of its own: use the tank's section
+const spendCat = (d, t) => d.cat || (d.type === "added" ? ({ Shrimp: "Shrimp", Fish: "Fish" }[t && t.group] || "Livestock") : "Other");
 const EXP_CATS = ["Shrimp", "Fish", "Snails", "Plants", "Equipment", "Food", "Supplies", "Meds / Water", "Other"];
 const sinceTxt = (s) => { if (!s) return ""; if (/^\d{4}-\d{2}-\d{2}$/.test(s)) { const d = daysBetween(s, todayStr()); return `${new Date(dnum(s)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })} (${d >= 60 ? `${Math.round(d / 30.4)} mo` : `${d} days`})`; } if (/^\d{4}-\d{2}$/.test(s)) return new Date(dnum(s + "-01")).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }); return s; };
 
@@ -1729,7 +1814,7 @@ class FishRoomCard extends RoomCardBase {
     const spendYear = spend.filter((l) => (l._d.date || "").startsWith(y));
     const byCat = {};
     year.forEach((l) => { const c = l._d.cat || "Other"; byCat[c] = (byCat[c] || 0) + (+l._d.price || 0); });
-    spendYear.forEach((l) => { const c = l._d.type === "added" ? (l._d.cat || "Livestock") : (l._d.cat || "Other"); byCat[c] = (byCat[c] || 0) + (+l._d.price || 0); });
+    spendYear.forEach((l) => { const c = spendCat(l._d, tanksById[l._d.tankId]); byCat[c] = (byCat[c] || 0) + (+l._d.price || 0); });
     const hasYearActivity = year.length > 0 || spendYear.length > 0;
     const moneySales = sales.map((l) => {
       const d = l._d, t = tanksById[d.tankId];
@@ -1739,7 +1824,7 @@ class FishRoomCard extends RoomCardBase {
     });
     const moneySpends = spend.map((l) => {
       const d = l._d, t = tanksById[d.tankId];
-      return { item: l, date: d.date || "", sortKey: d.sortKey || 0, price: +d.price || 0, entity: t ? t.name : "General", cat: d.type === "added" ? (d.cat || "Livestock") : (d.cat || "Other"), what: d.what || "" };
+      return { item: l, date: d.date || "", sortKey: d.sortKey || 0, price: +d.price || 0, entity: t ? t.name : "General", cat: spendCat(d, t), what: d.what || "" };
     });
     const supplies = this._items(F_SUP).map((it) => {
       const d = parse(it.description), qty = d.qty != null && d.qty !== "" && !isNaN(+d.qty) ? +d.qty : null;
@@ -1827,8 +1912,10 @@ class FishRoomCard extends RoomCardBase {
       forLabel: "Tank",
       forItems: activeTanks.slice().sort((a, b) => a.name.localeCompare(b.name)).map((x) => [x.id, x.name]),
       whatPh: "e.g. Blue Dreams, API kit",
-      onSubmit: async ({ what, qty, price, buyer, cat, forVal, note, date }) => {
+      whatOptions: (id) => ((activeTanks.find((x) => x.id === id) || {}).livestock || []).map((x) => x.name),
+      onSubmit: async ({ what, isNew, qty, price, buyer, cat, forVal, note, date }) => {
         const d = { type: "sale", price, cat };
+        if (isNew) d.as_new = true;
         if (forVal) d.tank = forVal;
         if (what) d.what = what;
         if (qty != null) d.count = qty;
@@ -1870,6 +1957,7 @@ class FishRoomCard extends RoomCardBase {
     for (const row of rows("ls")) {
       const name = rv(row, "r-name"), cnt = rv(row, "r-count");
       if (!name) { if (cnt) { this._toast("A livestock row has a count but no name"); return; } continue; }
+      if (ls.some((x) => nameKey(x.name) === nameKey(name))) { this._toast(`"${name}" is in the livestock list twice. Put them on one row.`); return; }
       if (cnt && !/^\d+$/.test(cnt)) { this._toast(`Count for ${name} must be a whole number`); return; }
       ls.push({ name, count: cnt ? +cnt : null });
     }
@@ -2223,13 +2311,14 @@ class FishRoomCard extends RoomCardBase {
       const busy = s.busy === t.uid;
       const fields = F_FIELDS[ev] || [];
       const ph = (f) => (F_PH_BY[ev] && F_PH_BY[ev][f]) || F_PH[f];
-      const usePick = ["loss", "sale", "count"].includes(ev);
+      const usePick = F_PICK.includes(ev);
+      const otherLbl = F_PICK_NEW.includes(ev) ? "➕ New Kind" : "Something Else";
       const lsNames = t.livestock.map((x) => x.name);
       const selVal = usePick ? (s.whatSel && (s.whatSel === "__other__" || lsNames.includes(s.whatSel)) ? s.whatSel : (lsNames[0] || "__other__")) : "";
       const fieldHtml = fields.map((f) => {
         if (f === "unit") return `<select id="f_unit" aria-label="Unit"><option value="">Unit</option>${(ev === "dose" ? DOSE_UNITS : FEED_UNITS).map((u) => `<option>${esc(u)}</option>`).join("")}</select>`;
         if (f === "cat") return `<select id="f_cat">${(ev === "expense" ? EXP_CATS : CATS).map((c) => `<option ${c === (t.group === "Shrimp" ? "Shrimp" : ev === "expense" ? "Supplies" : "Fish") ? "selected" : ""}>${c}</option>`).join("")}</select>`;
-        if (f === "what" && usePick) return `<select id="f_what_sel">${lsNames.map((n) => `<option value="${esc(n)}" ${n === selVal ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__other__" ${selVal === "__other__" ? "selected" : ""}>Other</option></select>${selVal === "__other__" ? `<input id="f_what" placeholder="${esc(ph(f))}">` : ""}`;
+        if (f === "what" && usePick) return `<select id="f_what_sel">${lsNames.map((n) => `<option value="${esc(n)}" ${n === selVal ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__other__" ${selVal === "__other__" ? "selected" : ""}>${otherLbl}</option></select>${selVal === "__other__" ? `<input id="f_what" placeholder="${esc(ph(f))}">` : ""}`;
         return `<input id="f_${f}" ${F_NUM.includes(f) ? 'inputmode="decimal"' : ""} ${f === "what" ? 'list="whatlist"' : ""} placeholder="${esc(ph(f))}">`;
       }).join("")
         + (ev === "test" ? `<div class="inputs">${t.wp.map((p) => `<input id="f_p_${esc(p.k)}" inputmode="decimal" aria-label="${esc(wpName(p))}" placeholder="${esc(wpName(p))}${hasRange(p) ? ` (${esc(rangeTxt(p))})` : ""}">`).join("")}</div>` : "")
@@ -2415,11 +2504,11 @@ class FishRoomCard extends RoomCardBase {
     }));
     r.querySelectorAll("[data-test]").forEach((el) => el.addEventListener("click", () => { s.ev = "test"; s.whatSel = null; this._render(); const f = this.shadowRoot.querySelector("[id^=f_p_]"); if (f) f.focus(); }));
     r.querySelectorAll("[data-wp]").forEach((el) => el.addEventListener("click", () => { s.wparam = el.dataset.wp; this._render(); }));
-    r.getElementById("logbtn")?.addEventListener("click", async () => {
+    const submitLog = async (forced) => {
       const v = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
       const ev = s.ev || "note";
       const d = { ...base, type: ev };
-      const usePick = ["loss", "sale", "count"].includes(ev);
+      const usePick = F_PICK.includes(ev);
       for (const f of F_FIELDS[ev] || []) {
         const val = f === "what" && usePick ? (v("f_what_sel") === "__other__" ? v("f_what") : v("f_what_sel")) : v(`f_${f}`);
         if (!val) continue;
@@ -2448,13 +2537,29 @@ class FishRoomCard extends RoomCardBase {
       if (ev === "count" && d.count == null) { this._toast("Enter the count"); return; }
       if (ev === "molt" && !d.what) { this._toast("Say who molted"); return; }
       const dt = v("fdate"); if (dt && dt !== todayStr()) d.date = dt;
-      const matched = usePick && d.what && t.livestock.some((x) => x.name.toLowerCase() === d.what.toLowerCase());
-      const suffix = usePick && !matched ? " · no livestock count changed" : "";
+      // a name typed by hand: is it one of this tank's animals written differently?
+      const names = t.livestock.map((x) => x.name);
+      if (usePick && d.what && !names.includes(d.what)) {
+        if (forced) { d.what = forced.name; if (forced.isNew) d.as_new = true; }
+        else {
+          const m = nameMatch(d.what, names);
+          if (m.same != null) d.what = m.same;
+          else if (m.near != null) {
+            this._askName(r.getElementById("logbtn"), d.what, m.near, (name, isNew) => submitLog({ name, isNew }), F_PICK_NEW.includes(ev) ? `No, "${d.what}" Is A New Kind` : "No, It's Something Else");
+            return;
+          } else d.as_new = true;
+        }
+      }
+      const matched = usePick && d.what && names.includes(d.what);
+      const makesRow = !matched && F_PICK_NEW.includes(ev) && d.what && d.count;
+      const suffix = !usePick || ev === "molt" || matched ? "" : makesRow ? ` · ${d.what} added to this tank's livestock` : " · no livestock count changed";
       if (await this._logVia("fish_log", d, key, F_LOG, suffix)) {
         r.querySelectorAll("input:not([type=date])").forEach((el) => { el.value = ""; });
+        r.getElementById("dym")?.remove();
         s.whatSel = null;
       }
-    });
+    };
+    r.getElementById("logbtn")?.addEventListener("click", () => submitLog());
   }
 }
 

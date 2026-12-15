@@ -261,13 +261,15 @@
     $("ha_status").textContent = `Syncing with ${hostOf(auth.base)}…`;
     syncLine("⏳ Syncing with Home Assistant…");
     try {
-      if (!HAAuth.fresh(auth)) await saveAuth(await HAAuth.refresh(http, auth));
+      // signing out while a renewal is on its way must not bring the sign-in back
+      const renew = async () => { const n = await HAAuth.refresh(http, a0); if (signedOut()) throw new Error("Signed out."); await saveAuth(n); };
+      if (!HAAuth.fresh(auth)) await renew();
       let conn;
       try { conn = await HAAuth.connect(window.WebSocket, auth.base, auth.access); }
       catch (e) {
         // the access token can be refused early (the phone's clock moved): renew it once before giving up
         if (!e || e.code !== "rejected") throw e;
-        await saveAuth(await HAAuth.refresh(http, auth));
+        await renew();
         conn = await HAAuth.connect(window.WebSocket, auth.base, auth.access);
       }
       try {
@@ -371,10 +373,14 @@
   });
 
   // Home Assistant sends the browser back to the app with a one-time code.
-  let started = null; const handled = new Set();
+  // remembered across a reload of the page too, so an already-used link isn't reported as a failed sign-in
+  let started = null; const HANDLED_KEY = "fishroom-links";
+  const handled = { has: (u) => { try { return (JSON.parse(sessionStorage.getItem(HANDLED_KEY)) || []).includes(u); } catch (e) { return false; } },
+    add: (u) => { try { const l = JSON.parse(sessionStorage.getItem(HANDLED_KEY)) || []; l.push(u); sessionStorage.setItem(HANDLED_KEY, JSON.stringify(l.slice(-5))); } catch (e) { /* no session storage: in-memory below */ } mem.add(u); } };
+  const mem = new Set();
   async function haCallback(url) {
     if (started) await started.catch(() => {}); // not before the saved sign-in has been read
-    if (!url || handled.has(url)) return; // Android can hand over the same link twice (and again after a reload)
+    if (!url || mem.has(url) || handled.has(url)) return; // Android can hand over the same link twice (and again after a reload)
     handled.add(url);
     let cb;
     try { cb = HAAuth.parseCallback(url); } catch (e) { await store.backend.write(HAAuth.PENDING_FILE, ""); show("data"); haView("out"); say(`⚠️ ${e.message}`, "bad"); return; }

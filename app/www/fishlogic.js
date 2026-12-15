@@ -108,7 +108,7 @@
     if (changesTank) {
       let titem = null;
       for (const it of tankItems) if ((parse(it.description) || {}).id === t.id) titem = it;
-      const nt = applyToTank(t, ev, str(a.what).toLowerCase().trim(), given(a.count) ? toInt(a.count) : 0, d, a.what);
+      const nt = applyToTank(t, ev, str(a.what).toLowerCase().trim(), given(a.count) ? toInt(a.count) : 0, d, a.what, a.as_new === true);
       if (titem && !same(nt, t)) ops.push({ op: "update", list: "tanks", uid: titem.uid, description: JSON.stringify(stamp(nt, now)) });
     }
     ops.push({ op: "add", list: "log", summary, description: JSON.stringify(e) });
@@ -116,7 +116,8 @@
   }
 
   // The tank side effects of a log entry: livestock counts, or filter "last cleaned" dates.
-  function applyToTank(t, ev, wq, n, d, what) {
+  // asNew: "what" is not one of the tank's animals, so no existing row is touched.
+  function applyToTank(t, ev, wq, n, d, what, asNew) {
     const ls = Array.isArray(t.livestock) ? t.livestock : [];
     const eq = Array.isArray(t.equipmentList) ? t.equipmentList : [];
     if (ev === "filter") {
@@ -128,11 +129,15 @@
       return { ...t, equipmentList: out };
     }
     let i = -1;
-    ls.forEach((x, k) => {
-      const xl = str(x.name).toLowerCase();
-      if (i < 0 && wq && (xl.includes(wq) || wq.includes(xl) || wq.includes(xl.split(" (")[0]))) i = k;
-    });
-    if (i < 0 && ls.length === 1 && ev !== "added") i = 0;
+    if (!asNew) {
+      // the exact name first, then the looser match that spoken / typed-by-hand names need
+      ls.forEach((x, k) => { if (i < 0 && wq && str(x.name).toLowerCase().trim() === wq) i = k; });
+      ls.forEach((x, k) => {
+        const xl = str(x.name).toLowerCase();
+        if (i < 0 && wq && (xl.includes(wq) || wq.includes(xl) || wq.includes(xl.split(" (")[0]))) i = k;
+      });
+      if (i < 0 && ls.length === 1 && ev !== "added") i = 0;
+    }
     const out = ls.map((x, k) => {
       if (k !== i) return x;
       let c = x.count === undefined ? null : x.count;
