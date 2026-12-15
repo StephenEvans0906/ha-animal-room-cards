@@ -85,13 +85,13 @@ const backup = (over = {}) => J({
   $("pastego").click(); $("pgo").click(); await tick();
   assert.ok($("msg").classList.contains("ok") && t("msg") === "✅ Imported 3 tanks, 2 log entries and 1 supply.", "success message: " + t("msg"));
   assert.strictEqual([t("c_tanks"), t("c_log"), t("c_sup")].join(","), "3,2,1", "on-phone counts");
-  assert.ok(t("c_detail").includes("2 active, 1 archived") && t("c_detail").includes("1 deletion marker"), "detail: " + t("c_detail"));
+  assert.ok(t("c_detail").includes("2 active, 1 archived") && !/deletion/.test(t("c_detail")), "detail: " + t("c_detail"));
   assert.ok(!$("tanklist"), "no separate tank list on Phone Data (the card shows the tanks)");
   assert.ok($("pastebox").classList.contains("hidden"), "paste box closed after import");
   // second import says it replaces
   $("pasteopen").click(); $("pastetext").value = backup({ supplies: [] }); $("pastego").click();
   assert.strictEqual(t("pgo"), "Replace Phone Data", "replace wording when data exists");
-  assert.ok(t("p_detail").includes("replaces what's on the phone"), "replace warning");
+  assert.ok(t("p_detail").includes("replaces everything on the phone"), "replace warning");
   $("pgo").click(); await tick();
   assert.strictEqual(t("c_sup"), "0", "replaced");
   // escaping: a tank name with HTML is shown as text

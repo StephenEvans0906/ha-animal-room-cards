@@ -152,7 +152,7 @@ const fishItems = () => ({
 
   // phone: sign in start to finish
   const H = fakeHA({ items: fishItems() });
-  const files = {};
+  const files = { "fishroom/owner.json": JSON.stringify({ unlocked: true }) }; // the link is unlocked (test46 covers the lock)
   p = boot(H, { files });
   await tick();
   assert.ok(p.shown("ha_out") && !p.shown("ha_in"), "signed out view");
@@ -217,7 +217,7 @@ const fishItems = () => ({
 
   // the app was closed while the browser was open: the launch link finishes the sign-in
   const H3 = fakeHA({ items: fishItems() });
-  const f3 = { "fishroom/ha-auth-pending.json": J({ state: "s9", base, at: Date.now() }) };
+  const f3 = { "fishroom/owner.json": J({ unlocked: true }), "fishroom/ha-auth-pending.json": J({ state: "s9", base, at: Date.now() }) };
   p = boot(H3, { files: f3, launchUrl: `${A.REDIRECT_URI}?code=good-code&state=s9` });
   await tick(100);
   assert.ok(p.t("ha_status").startsWith("✅ Connected"), "cold start sign-in: " + p.t("ha_status") + " / " + p.t("msg"));

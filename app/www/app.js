@@ -25,35 +25,46 @@
     if (!local || !window.customElements || !customElements.get("fish-room-card")) return false;
     card = document.createElement("fish-room-card");
     card.setConfig({ type: "custom:fish-room-card", ask: false });
-    card.style.setProperty("--arc-overlay-bottom", "96px"); // popups end above the toast
+    fitToast();
     $("cardhost").appendChild(card);
     card.hass = local.hass;
     return true;
   }
+  let keepMsg = false; // a notice the user hasn't seen yet stays when Phone Data opens
+  function dropPreview() { pending = null; $("preview").classList.add("hidden"); $("pastebox").classList.add("hidden"); $("pastetext").value = ""; }
   function show(view) {
     const canCard = view === "card" && startCard();
+    if (canCard) dropPreview(); // a backup looked at earlier is not waiting behind the card
     $("cardview").classList.toggle("hidden", !canCard);
     $("dataview").classList.toggle("hidden", canCard);
     $("back").classList.toggle("hidden", !startCard());
     window.scrollTo(0, 0);
   }
-  $("dataopen").addEventListener("click", () => { $("msg").className = "msg hidden"; show("data"); });
+  $("dataopen").addEventListener("click", () => { if (!keepMsg) $("msg").className = "msg hidden"; keepMsg = false; show("data"); });
   $("back").addEventListener("click", () => show("card"));
 
   // the card's messages ("hass-notification" events), with its Undo button
   let toastTimer = null;
+  // popups end above the toast, however tall it is (a long message with Undo is taller than a short one)
+  function fitToast() {
+    if (!card) return;
+    const t = $("toast"), h = t.classList.contains("hidden") ? 0 : Math.ceil(window.innerHeight - t.getBoundingClientRect().top) + 8;
+    card.style.setProperty("--arc-overlay-bottom", `${Math.max(96, h)}px`);
+  }
+  const hideToast = () => { clearTimeout(toastTimer); $("toast").classList.add("hidden"); fitToast(); };
   function toast({ message, duration, action }) {
     $("toasttext").textContent = message || "";
     const b = $("toastact");
     b.classList.toggle("hidden", !action);
     b.textContent = action ? action.text : "";
-    b.onclick = action ? () => { $("toast").classList.add("hidden"); action.action(); } : null;
+    b.onclick = action ? () => { hideToast(); action.action(); } : null;
     $("toast").classList.remove("hidden");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => $("toast").classList.add("hidden"), duration || 4500);
+    toastTimer = setTimeout(hideToast, duration || 4500);
+    fitToast();
   }
   document.addEventListener("hass-notification", (e) => toast(e.detail || {}));
-  $("toast").addEventListener("click", (e) => { if (e.target !== $("toastact")) { clearTimeout(toastTimer); $("toast").classList.add("hidden"); } });
+  $("toast").addEventListener("click", (e) => { if (e.target !== $("toastact")) hideToast(); });
 
   // Export in the card: a WebView can't download, so save the file and open Android's share sheet.
   const cap = window.Capacitor;
@@ -79,14 +90,21 @@
     $("c_tanks").textContent = c.tanks; $("c_log").textContent = c.log; $("c_sup").textContent = c.supplies;
     if (store.isEmpty()) $("c_detail").textContent = "Nothing here yet. Open Fish Room to add your first tank, or restore a backup below.";
     else {
-      const bits = [`${c.activeTanks} active, ${c.archivedTanks} archived`, plural(c.deleted, "deletion marker")];
+      const bits = [`${c.activeTanks} active, ${c.archivedTanks} archived`];
+      if (owner) bits.push(plural(c.deleted, "deletion record"));
       if (store.meta.importedAt) bits.push(`imported ${when(store.meta.importedAt)}`);
       if (store.meta.backupExported) bits.push(`backup made ${when(store.meta.backupExported)}`);
       $("c_detail").textContent = bits.join(" · ");
     }
     // said once, not on every redraw
-    if (store.problems.length) { say(`⚠️ Some saved data was damaged: ${store.problems.join(", ")}. A spare copy was used where there was one.`, "warn"); store.problems = []; }
-    else if (store.recovered) { say(`✅ A change that was cut off last time was finished (${store.recovered.join(", ")}).`, "ok"); store.recovered = null; }
+    // (the card is usually what's on screen, so it's shown there too and kept on Phone Data until it's been opened)
+    let note = null;
+    if (store.problems.length) { note = [`⚠️ Some saved data was damaged: ${store.problems.join(", ")}. A spare copy was used where there was one.`, "warn"]; store.problems = []; }
+    else if (store.recovered) { note = [`✅ A change that was cut off last time was finished${Array.isArray(store.recovered) && store.recovered.length ? ` (${store.recovered.join(", ")})` : ""}.`, "ok"]; store.recovered = null; }
+    if (note) {
+      say(note[0], note[1]);
+      if ($("dataview").classList.contains("hidden")) { keepMsg = true; toast({ message: `${note[0]}${note[1] === "warn" ? " Details are under Backup & Phone Data." : ""}`, duration: 12000 }); }
+    }
   }
 
   function showPreview(parsed) {
@@ -96,7 +114,10 @@
     const bits = [`${c.activeTanks} active, ${c.archivedTanks} archived`];
     if (parsed.exported) bits.push(`made ${when(parsed.exported)}`);
     if (parsed.skipped.length) bits.push(`${plural(parsed.skipped.length, "record")} skipped (damaged or duplicate)`);
-    if (!store.isEmpty()) bits.push("this replaces what's on the phone now");
+    const LIST_WORDS = { tanks: "tanks", log: "log entries", supplies: "supplies" };
+    const gone = (parsed.missing || []).filter((l) => LIST_WORDS[l]).map((l) => LIST_WORDS[l]);
+    if (gone.length) bits.push(`⚠️ this file has no ${gone.join(" or ")}${store.isEmpty() ? "" : ": those would be emptied on the phone"}`);
+    if (!store.isEmpty()) bits.push("this replaces everything on the phone now");
     $("p_detail").textContent = bits.join(" · ");
     $("pgo").textContent = store.isEmpty() ? "Import" : "Replace Phone Data";
     $("preview").classList.remove("hidden");
@@ -106,6 +127,7 @@
   function check(text) {
     const parsed = FishStore.parseBackup(text);
     if (!parsed.ok) { pending = null; $("preview").classList.add("hidden"); say(`⚠️ ${parsed.error}`, "bad"); return; }
+    if (parsed.empty || !(parsed.counts.tanks + parsed.counts.log + parsed.counts.supplies)) { pending = null; $("preview").classList.add("hidden"); say("⚠️ That backup has nothing in it, so there's nothing to restore. Nothing changed.", "bad"); return; }
     $("msg").className = "msg hidden";
     showPreview(parsed);
   }
@@ -129,6 +151,8 @@
   $("pcancel").addEventListener("click", () => { pending = null; $("preview").classList.add("hidden"); say("Import cancelled. Nothing changed.", "ok"); });
   $("pgo").addEventListener("click", async () => {
     if (!pending) return;
+    // data was added since the backup was looked at: say so before replacing it
+    if (!store.isEmpty() && $("pgo").textContent === "Import") { showPreview(pending); say("⚠️ There's data on this phone now. Check the summary, then tap Replace Phone Data.", "warn"); return; }
     $("pgo").disabled = true;
     try {
       // waits for any save or sync to finish, and holds them off until it's done
@@ -146,7 +170,10 @@
       show("data");
       say(`✅ Imported ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")} and ${plural(c.supplies, "supply", "supplies")}.`, "ok");
     } catch (e) {
-      say(`⚠️ Import didn't finish: ${e.message || e}. Try again.`, "bad");
+      // part of it may have been written: read back what's really saved, so the card and the phone agree
+      let reread = true;
+      try { await lockRun(() => store.load()); if (local) local.notify(); render(); } catch (e2) { reread = false; }
+      say(`⚠️ Import didn't finish: ${e.message || e}. ${reread ? "Check the numbers above, then try again." : "Close the app, open it again, then try again."}`, "bad");
     }
     $("pgo").disabled = false;
   });
@@ -313,7 +340,10 @@
     } catch (e) {
       if (signedOut()) { /* signed out while this was running: nothing to report */ }
       else if (e && e.code === "rejected") {
-        await saveAuth(null).catch(() => {}); haView("out"); syncLine("⚠️ Signed out of Home Assistant (tap here)");
+        await saveAuth(null).catch(() => {});
+        // the next sign-in may be a different or rebuilt Home Assistant: it must show its plan first
+        if (window.FishSync) await lockRun(() => store.backend.write(FishSync.STATE_FILE, "")).catch(() => {});
+        haView("out"); syncLine("⚠️ Signed out of Home Assistant (tap here)");
         say(`⚠️ ${e.message}`, "bad");
       } else {
         const msg = (e && e.message) || String(e);
@@ -325,7 +355,7 @@
   }
   $("sp_go").addEventListener("click", () => haSync({ manual: true, approve: true }));
   $("sp_no").addEventListener("click", () => { $("sync_plan").classList.add("hidden"); syncLine("⚠️ Not synced: waiting for your OK (tap here)"); say("Sync skipped. Nothing changed.", "ok"); });
-  $("syncline").addEventListener("click", () => { $("msg").className = "msg hidden"; show("data"); });
+  $("syncline").addEventListener("click", () => { if (!keepMsg) $("msg").className = "msg hidden"; keepMsg = false; show("data"); });
   setInterval(() => { if (auth && !document.hidden && $("sync_plan").classList.contains("hidden")) haSync(); }, 120000);
 
   $("ha_signin").addEventListener("click", async () => {
@@ -380,6 +410,7 @@
   const mem = new Set();
   async function haCallback(url) {
     if (started) await started.catch(() => {}); // not before the saved sign-in has been read
+    if (!owner) return; // the Home Assistant link is hidden: a link from outside does nothing
     if (!url || mem.has(url) || handled.has(url)) return; // Android can hand over the same link twice (and again after a reload)
     handled.add(url);
     let cb;
@@ -462,7 +493,13 @@
     P.App.addListener("appUrlOpen", (ev) => haCallback(ev && ev.url));
   }
   // back in the app: pick up changes made in Home Assistant, and look for a newer build
-  if (native && P.App && P.App.addListener) P.App.addListener("resume", () => { if (canSignIn) haSync(); checkUpdate(); });
+  if (native && P.App && P.App.addListener) P.App.addListener("resume", () => { newDay(); if (canSignIn && owner) haSync(); checkUpdate(); });
+  // left open overnight: "due today" and the like are worked out again when the date changes
+  const dayOf = () => new Date().toDateString();
+  let shownDay = dayOf();
+  function newDay() { if (dayOf() === shownDay) return; shownDay = dayOf(); if (local) local.notify(); }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) newDay(); });
+  setInterval(newDay, 60000);
 
   // ---- undo the last sync on this phone: put back the copy saved just before it ----
   let confirmRestore = false, restoreTimer = null;

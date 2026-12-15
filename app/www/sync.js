@@ -147,7 +147,10 @@
     return false;
   }
   // what a review showed, so that OK applies that plan and not a different one
-  const planSig = (plan) => JSON.stringify([plan.counts.byList, plan.counts.markers, plan.counts.conflicts]);
+  // (the changes themselves, not just how many: a different plan with the same counts must be shown again)
+  const hashOf = (t) => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };
+  const opsSig = (ops) => hashOf((ops || []).map((o) => [o.op, o.list, o.uid || "", o.summary || o.rename || "", o.description || "", o.status || ""].join("\u0001")).sort().join("\u0002"));
+  const planSig = (plan) => JSON.stringify([plan.counts.byList, plan.counts.markers, plan.counts.conflicts, opsSig(plan.phoneOps), opsSig(plan.haOps)]);
 
   const baseOf = (lists) => {
     const out = {};

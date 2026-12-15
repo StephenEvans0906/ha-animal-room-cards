@@ -35,12 +35,17 @@ def texts():
         time.sleep(2)
     return []
 
+class Hit:
+    """A node that was found. (An XML node with no children counts as false in Python, so it's wrapped.)"""
+    def __init__(self, node): self.node = node
+    def get(self, k): return self.node.get(k)
+
 def wait_for(sub, timeout=60, gone=False):
     end = time.time() + timeout
     while time.time() < end:
         hit = [n for t, n in texts() if sub.lower() in t.lower()]
         if bool(hit) != gone:
-            return hit[0] if hit else True
+            return Hit(hit[0]) if hit else True
         time.sleep(2)
     return None
 
@@ -66,7 +71,8 @@ def expect(ok, what):
 
 def crashes():
     log = adb("logcat", "-d", "-b", "crash", check=False)
-    return [l for l in log.splitlines() if PKG in l or "FATAL" in l][:10]
+    # only this app's crashes (the screen-reading tool itself sometimes crashes on emulators; that's not ours)
+    return [l for l in log.splitlines() if PKG in l][:10]
 
 new, prev = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else None)
 for pkg in ("com.google.android.webview", "com.android.webview", "com.android.chrome"):
