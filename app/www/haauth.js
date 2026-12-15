@@ -29,7 +29,7 @@
     if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) s = `https://${s}`;
     let u;
     try { u = new URL(s); } catch (e) { throw new AuthError("That doesn't look like a web address.", "input"); }
-    if (u.protocol === "http:") throw new AuthError("Use your https address (for example your Home Assistant Cloud link). Android won't send a sign-in over plain http.", "input");
+    if (u.protocol === "http:") throw new AuthError("Use your https address (for example your Home Assistant Link address). Android won't send a sign-in over plain http.", "input");
     if (u.protocol !== "https:" || !u.hostname) throw new AuthError("That doesn't look like a web address.", "input");
     return u.origin;
   }
