@@ -86,7 +86,7 @@ const backup = (over = {}) => J({
   assert.ok($("msg").classList.contains("ok") && t("msg") === "✅ Imported 3 tanks, 2 log entries and 1 supply.", "success message: " + t("msg"));
   assert.strictEqual([t("c_tanks"), t("c_log"), t("c_sup")].join(","), "3,2,1", "on-phone counts");
   assert.ok(t("c_detail").includes("2 active, 1 archived") && t("c_detail").includes("1 deletion marker"), "detail: " + t("c_detail"));
-  assert.strictEqual([...w.document.querySelectorAll("#tanklist li")].map((li) => li.firstChild.textContent).join("|"), "Murder Bowl 75g|Blue Dreams", "active tanks listed in order");
+  assert.ok(!$("tanklist"), "no separate tank list on Phone Data (the card shows the tanks)");
   assert.ok($("pastebox").classList.contains("hidden"), "paste box closed after import");
   // second import says it replaces
   $("pasteopen").click(); $("pastetext").value = backup({ supplies: [] }); $("pastego").click();
@@ -96,7 +96,7 @@ const backup = (over = {}) => J({
   assert.strictEqual(t("c_sup"), "0", "replaced");
   // escaping: a tank name with HTML is shown as text
   $("pasteopen").click(); $("pastetext").value = backup({ tanks: [rec("x", { id: "x", name: "<img src=x onerror=alert(1)>" })] }); $("pastego").click(); $("pgo").click(); await tick();
-  assert.ok(!w.document.querySelector("#tanklist img") && t("tanklist").includes("<img"), "tank names escaped");
+  assert.ok(!w.document.querySelector("#dataview img") && t("c_tanks") === "1", "tank names never become HTML");
   // data survives reopening the app
   const ls = w.localStorage;
   const again = await new FS.Store(FS.localStorageBackend(ls)).load();

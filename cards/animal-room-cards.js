@@ -1360,7 +1360,9 @@ class FishRoomCard extends RoomCardBase {
     } catch (e) { this._toast(`⚠️ Couldn't download: ${e.message || e}. Try Copy.`); }
   }
   async _copy({ name, text }) {
-    try { await navigator.clipboard.writeText(text); this._toast(`✅ Copied ${name}`); }
+    // the phone app sets window.ARC.copyText (Android's own clipboard); browsers use navigator.clipboard
+    const copy = window.ARC && window.ARC.copyText;
+    try { await (copy ? copy(text) : navigator.clipboard.writeText(text)); this._toast(`✅ Copied ${name}`); }
     catch (e) { this._toast(`⚠️ Couldn't copy: ${e.message || e}`); }
   }
   _tile(t) {

@@ -14,6 +14,8 @@
   // client_id must be a page HA can fetch that lists REDIRECT_URI: app/auth/index.html, pinned to the commit that
   // added it so it can never change under a signed-in phone. A new client_id means signing in again.
   const CLIENT_ID = "https://raw.githubusercontent.com/StephenEvans0906/ha-animal-room-cards/63a7065a797175e66de6d076e67e00f840420312/app/auth/index.html";
+  // The tidier address on GitHub Pages (site/app/index.html). Sign-in uses it once it's live, else CLIENT_ID.
+  const PAGES_CLIENT_ID = "https://stephenevans0906.github.io/ha-animal-room-cards/app/";
   const REDIRECT_URI = "io.github.stephenevans0906.fishroom://auth-callback";
   const AUTH_FILE = "ha-auth.json";
   const PENDING_FILE = "ha-auth-pending.json";
@@ -40,8 +42,8 @@
     return Array.from(a, (b) => b.toString(16).padStart(2, "0")).join("");
   }
 
-  function authorizeUrl(base, state) {
-    const q = new URLSearchParams({ response_type: "code", client_id: CLIENT_ID, redirect_uri: REDIRECT_URI, state });
+  function authorizeUrl(base, state, clientId = CLIENT_ID) {
+    const q = new URLSearchParams({ response_type: "code", client_id: clientId, redirect_uri: REDIRECT_URI, state });
     return `${base}/auth/authorize?${q}`;
   }
 
@@ -70,10 +72,10 @@
     return data;
   }
 
-  async function exchangeCode(http, base, code, now = Date.now()) {
-    const d = await tokenRequest(http, base, { grant_type: "authorization_code", code, client_id: CLIENT_ID });
+  async function exchangeCode(http, base, code, now = Date.now(), clientId = CLIENT_ID) {
+    const d = await tokenRequest(http, base, { grant_type: "authorization_code", code, client_id: clientId });
     if (typeof d.refresh_token !== "string") throw new AuthError("Home Assistant didn't send a refresh token.", "server");
-    return { base, clientId: CLIENT_ID, access: d.access_token, refresh: d.refresh_token, expiresAt: now + (Number(d.expires_in) || 1800) * 1000 };
+    return { base, clientId, access: d.access_token, refresh: d.refresh_token, expiresAt: now + (Number(d.expires_in) || 1800) * 1000 };
   }
 
   async function refresh(http, auth, now = Date.now()) {
@@ -87,6 +89,15 @@
   }
 
   const fresh = (auth, now = Date.now()) => auth && auth.access && auth.expiresAt - 60000 > now;
+
+  // Use the GitHub Pages page as client_id if it's up and lists our redirect; otherwise the raw.githubusercontent one.
+  async function pickClientId(http) {
+    try {
+      const r = await http({ url: PAGES_CLIENT_ID, method: "GET" });
+      if (r && r.status === 200 && String(r.data || "").includes(`href="${REDIRECT_URI}"`)) return PAGES_CLIENT_ID;
+    } catch (e) { /* not up yet */ }
+    return CLIENT_ID;
+  }
 
   // ---- websocket API ----
   // connect(WS, base, token) -> {ha_version, call(msg), subscribe(msg, cb), close()}
@@ -152,5 +163,5 @@
     return { tanks: tanks.length, activeTanks: tanks.length - archived, archivedTanks: archived, log: out.log.length, supplies: out.supplies.length, deleted: out.deleted.length };
   }
 
-  return { CLIENT_ID, REDIRECT_URI, AUTH_FILE, PENDING_FILE, AuthError, normalizeBase, randomState, authorizeUrl, parseCallback, exchangeCode, refresh, revoke, fresh, connect, haCounts, LIST_ENTITIES };
+  return { CLIENT_ID, PAGES_CLIENT_ID, pickClientId, REDIRECT_URI, AUTH_FILE, PENDING_FILE, AuthError, normalizeBase, randomState, authorizeUrl, parseCallback, exchangeCode, refresh, revoke, fresh, connect, haCounts, LIST_ENTITIES };
 });

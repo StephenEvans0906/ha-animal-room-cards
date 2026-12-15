@@ -22,6 +22,7 @@
     local = LocalHass.createLocalHass(store, FishLogic, { onChange: changedOnPhone });
     card = document.createElement("fish-room-card");
     card.setConfig({ type: "custom:fish-room-card", ask: false });
+    card.style.setProperty("--arc-overlay-bottom", "96px"); // popups end above the toast
     $("cardhost").appendChild(card);
     card.hass = local.hass;
     return true;
@@ -49,6 +50,7 @@
     toastTimer = setTimeout(() => $("toast").classList.add("hidden"), duration || 4500);
   }
   document.addEventListener("hass-notification", (e) => toast(e.detail || {}));
+  $("toast").addEventListener("click", (e) => { if (e.target !== $("toastact")) { clearTimeout(toastTimer); $("toast").classList.add("hidden"); } });
 
   // Export in the card: a WebView can't download, so save the file and open Android's share sheet.
   const cap = window.Capacitor;
@@ -80,10 +82,7 @@
       $("c_detail").textContent = bits.join(" · ");
     }
     if (store.problems.length) say(`⚠️ Some saved data was damaged and the spare copy was used: ${store.problems.join(", ")}`, "warn");
-    const tanks = store.records("tanks").map((r) => r.data).filter((t) => !t.archived)
-      .sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || String(a.name).localeCompare(String(b.name)));
-    $("tankcard").classList.toggle("hidden", !tanks.length);
-    $("tanklist").innerHTML = tanks.map((t) => `<li><span>${esc(t.name)}${t.planned ? " <span class=\"muted\">(planned)</span>" : ""}</span><span class="muted">${esc(t.size || "")}</span></li>`).join("");
+    if (store.recovered) say(`✅ A change that was cut off last time was finished (${store.recovered.join(", ")}).`, "ok");
   }
 
   function showPreview(parsed) {
@@ -146,10 +145,36 @@
   });
 
   $("storage").textContent = store.backend.label;
-  fetch("build.json").then((r) => r.json()).then((b) => { $("build").textContent = `Build ${b.number} · ${String(b.commit).slice(0, 7)} · ${b.date}`; }).catch(() => {});
+  let buildNo = null;
+  fetch("build.json").then((r) => r.json()).then((b) => { buildNo = Number(b.number) || null; $("build").textContent = `Build ${b.number} · ${String(b.commit).slice(0, 7)} · ${b.date}`; checkUpdate(); }).catch(() => {});
   // ---- Home Assistant sign-in (step 5) ----
   const P = (cap && cap.Plugins) || {};
   const native = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
+  // Copy in the card: the WebView's clipboard needs focus and permission, Android's own clipboard doesn't
+  if (native && P.Clipboard) { window.ARC = window.ARC || {}; window.ARC.copyText = (t) => P.Clipboard.write({ string: String(t) }); }
+
+  // ---- update check: is there a newer test build on GitHub? ----
+  const RELEASE_API = "https://api.github.com/repos/StephenEvans0906/ha-animal-room-cards/releases/tags/app-latest";
+  const APK_URL = "https://github.com/StephenEvans0906/ha-animal-room-cards/releases/download/app-latest/fish-room.apk";
+  let lastUpdateCheck = 0;
+  async function checkUpdate() {
+    if (!native || !P.CapacitorHttp || !buildNo || Date.now() - lastUpdateCheck < 6 * 3600000) return;
+    lastUpdateCheck = Date.now();
+    try {
+      const r = await P.CapacitorHttp.request({ url: RELEASE_API, method: "GET", headers: { Accept: "application/vnd.github+json" } });
+      const rel = typeof r.data === "string" ? JSON.parse(r.data) : r.data;
+      const m = r.status === 200 && rel && /Test build (\d+)/.exec(rel.body || "");
+      const hasApk = rel && Array.isArray(rel.assets) && rel.assets.some((a) => a.name === "fish-room.apk");
+      if (m && hasApk && Number(m[1]) > buildNo) {
+        $("update").textContent = `⬆️ Update available: build ${m[1]} (tap to install)`;
+        $("update").classList.remove("hidden");
+      }
+    } catch (e) { lastUpdateCheck = 0; /* offline: try again next time */ }
+  }
+  $("update").addEventListener("click", () => {
+    if (P.Browser) P.Browser.open({ url: APK_URL }).catch((e) => toast({ message: `⚠️ Couldn't open the download: ${(e && e.message) || e}` }));
+    toast({ message: "Downloading the update. Open it from the notification to install." });
+  });
   const canSignIn = !!(native && window.HAAuth && P.Browser && P.App && P.CapacitorHttp);
   const http = async ({ url, method, form }) => {
     const r = await P.CapacitorHttp.request({ url, method, headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" }, data: form });
@@ -157,7 +182,30 @@
   };
   let auth = null, haBusy = false, confirmOut = false;
   const readJson = async (f) => { try { const t = await store.backend.read(f); return t ? JSON.parse(t) : null; } catch (e) { return null; } };
-  const saveAuth = async (a) => { auth = a; await store.backend.write(HAAuth.AUTH_FILE, a ? JSON.stringify(a) : ""); };
+  // The sign-in is kept encrypted (Android Keystore) when that plugin is there; the plain file is only a fallback.
+  const SS = native ? P.SecureStoragePlugin : null, SS_KEY = "ha-auth";
+  const saveAuth = async (a) => {
+    auth = a;
+    if (SS) {
+      try {
+        if (a) await SS.set({ key: SS_KEY, value: JSON.stringify(a) });
+        else await SS.remove({ key: SS_KEY }).catch(() => {});
+        await store.backend.write(HAAuth.AUTH_FILE, "");
+        return;
+      } catch (e) { /* keystore trouble: fall back to the file */ }
+    }
+    await store.backend.write(HAAuth.AUTH_FILE, a ? JSON.stringify(a) : "");
+  };
+  async function loadAuth() {
+    const file = await readJson(HAAuth.AUTH_FILE);
+    if (SS) {
+      let v = null;
+      try { v = JSON.parse((await SS.get({ key: SS_KEY })).value); } catch (e) { v = null; }
+      if (v && v.refresh) { if (file) await store.backend.write(HAAuth.AUTH_FILE, "").catch(() => {}); return v; }
+      if (file) { await saveAuth(file); return file; } // move an older plain sign-in into encrypted storage
+    }
+    return file;
+  }
   const hostOf = (base) => { try { return new URL(base).host; } catch (e) { return base; } };
   function haView(v) {
     $("ha_out").classList.toggle("hidden", v !== "out");
@@ -206,6 +254,7 @@
         try {
           r = await FishSync.runSync({ conn, store, lock: local ? local.run : undefined, review: !approve });
           if (r.changedPhone && local) local.notify();
+          showRestore();
         } finally { syncing = false; }
         render();
         $("ha_status").innerHTML = `<span class="good">✅ Connected</span> to ${esc(hostOf(auth.base))} as ${esc((user && user.name) || "you")}${conn.ha_version ? ` · Home Assistant ${esc(conn.ha_version)}` : ""}`;
@@ -257,11 +306,14 @@
     $("ha_url").value = base;
     const state = HAAuth.randomState();
     try {
-      await store.backend.write(HAAuth.PENDING_FILE, JSON.stringify({ state, base, at: Date.now() }));
+      $("ha_signin").disabled = true;
+      const clientId = HAAuth.pickClientId ? await HAAuth.pickClientId(http) : HAAuth.CLIENT_ID;
+      await store.backend.write(HAAuth.PENDING_FILE, JSON.stringify({ state, base, clientId, at: Date.now() }));
       haView("wait");
       $("msg").className = "msg hidden";
-      await P.Browser.open({ url: HAAuth.authorizeUrl(base, state) });
-    } catch (e) { haView("out"); say(`⚠️ Couldn't open the sign-in page: ${(e && e.message) || e}`, "bad"); }
+      $("ha_signin").disabled = false;
+      await P.Browser.open({ url: HAAuth.authorizeUrl(base, state, clientId) });
+    } catch (e) { $("ha_signin").disabled = false; haView("out"); say(`⚠️ Couldn't open the sign-in page: ${(e && e.message) || e}`, "bad"); }
   });
   $("ha_cancel").addEventListener("click", async () => {
     await store.backend.write(HAAuth.PENDING_FILE, "");
@@ -297,7 +349,7 @@
       return;
     }
     try {
-      await saveAuth(await HAAuth.exchangeCode(http, pend.base, cb.code));
+      await saveAuth(await HAAuth.exchangeCode(http, pend.base, cb.code, Date.now(), pend.clientId || HAAuth.CLIENT_ID));
       say("✅ Signed in to Home Assistant.", "ok");
       await haSync();
     } catch (e) { haView("out"); say(`⚠️ ${(e && e.message) || e}`, "bad"); }
@@ -324,13 +376,47 @@
 
   if (canSignIn) {
     P.App.addListener("appUrlOpen", (ev) => haCallback(ev && ev.url));
-    P.App.addListener("resume", () => haSync()); // back in the app: pick up changes made in Home Assistant
   }
+  // back in the app: pick up changes made in Home Assistant, and look for a newer build
+  if (native && P.App && P.App.addListener) P.App.addListener("resume", () => { if (canSignIn) haSync(); checkUpdate(); });
+
+  // ---- undo the last sync on this phone: put back the copy saved just before it ----
+  let confirmRestore = false, restoreTimer = null;
+  async function showRestore() {
+    const snap = await readJson(FishSync.SNAPSHOT_FILE).catch(() => null);
+    const ok = !!(snap && snap.phone && snap.at);
+    $("restore").classList.toggle("hidden", !ok);
+    $("restore_hint").classList.toggle("hidden", !ok);
+    if (ok) $("restore_hint").textContent = `Copy saved ${when(new Date(snap.at).toISOString())}. Restoring puts the phone back as it was then; the next sync will ask before changing anything.`;
+    return snap;
+  }
+  $("restore").addEventListener("click", async () => {
+    if (!confirmRestore) {
+      confirmRestore = true; $("restore").textContent = "Tap Again to Restore";
+      clearTimeout(restoreTimer); restoreTimer = setTimeout(() => { confirmRestore = false; $("restore").textContent = "↩️ Restore Phone From Before Last Sync"; }, 5000);
+      return;
+    }
+    confirmRestore = false; clearTimeout(restoreTimer);
+    $("restore").textContent = "↩️ Restore Phone From Before Last Sync";
+    $("restore").disabled = true;
+    try {
+      const snap = await showRestore();
+      if (!snap) throw new Error("there's no saved copy");
+      const run = local ? local.run : (f) => f();
+      const c = await run(() => store.restoreLists(snap.phone));
+      await store.backend.write(FishSync.STATE_FILE, ""); // forget the last sync, so the next one shows its plan first
+      if (local) local.notify();
+      render();
+      say(`✅ Phone restored to before the last sync: ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")}, ${plural(c.supplies, "supply", "supplies")}. The next sync will ask first.`, "ok");
+    } catch (e) { say(`⚠️ Couldn't restore: ${(e && e.message) || e}. Phone data is unchanged.`, "bad"); }
+    $("restore").disabled = false;
+  });
 
   async function haStart() {
-    auth = await readJson(HAAuth.AUTH_FILE);
+    auth = await loadAuth();
     const pend = await readJson(HAAuth.PENDING_FILE);
     $("ha_url").value = (auth && auth.base) || (pend && pend.base) || "";
+    if (window.FishSync) showRestore();
     if (auth) { haView("in"); haSync(); } else haView(pend && canSignIn && Date.now() - pend.at < 15 * 60000 ? "wait" : "out");
     // the app may have been closed while the browser was open: pick up the link it was opened with
     if (canSignIn && P.App.getLaunchUrl) {

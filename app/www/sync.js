@@ -52,7 +52,8 @@
   }
 
   // phone, ha: {tanks, log, supplies, deleted} item arrays. base: {lists: {name: {id: canon}}} from the last sync, or null.
-  function planSync({ phone, ha, base }) {
+  const PRUNE_AFTER = 180 * 864e5; // deletion records older than this, for records gone on both sides, are dropped
+  function planSync({ phone, ha, base, now = Date.now() }) {
     const haOps = [], phoneOps = [], notes = [];
     const n = () => ({ add: 0, update: 0, remove: 0 });
     const counts = { toHA: n(), toPhone: n(), conflicts: 0, markers: 0, byList: { toHA: {}, toPhone: {} } };
@@ -62,6 +63,20 @@
     const all = new Map();
     for (const [k, v] of pm) all.set(k, v);
     for (const [k, v] of hm) if (!all.has(k) || v.deleted > all.get(k).deleted) all.set(k, v);
+    // old deletion records whose record is gone everywhere: remove on both sides instead of copying
+    const idsOf = (lists, list) => new Set((lists[list] || []).map(idOf).filter(Boolean));
+    const present = Object.fromEntries(LISTS.map((l) => [l, new Set([...idsOf(phone, l), ...idsOf(ha, l)])]));
+    const pruned = new Set();
+    for (const [k, v] of all) {
+      const i = k.indexOf(":"), list = k.slice(0, i), id = k.slice(i + 1);
+      if (v.deleted && now - v.deleted > PRUNE_AFTER && !present[list].has(id)) pruned.add(k);
+    }
+    for (const k of pruned) {
+      if (pm.has(k)) phoneOps.push({ op: "remove", list: "deleted", uid: pm.get(k).item.uid });
+      if (hm.has(k)) haOps.push({ op: "remove", list: "deleted", uid: hm.get(k).item.uid });
+      all.delete(k); pm.delete(k); hm.delete(k);
+    }
+    counts.pruned = pruned.size;
     for (const [k, v] of pm) if (!hm.has(k)) { haOps.push({ op: "add", list: "deleted", summary: v.item.summary, description: v.item.description }); counts.markers++; }
     for (const [k, v] of hm) if (!pm.has(k)) { phoneOps.push({ op: "add", list: "deleted", summary: v.item.summary, description: v.item.description }); counts.markers++; }
 
@@ -163,7 +178,7 @@
     const st = parse((await store.backend.read(STATE_FILE)) || "") || {};
     let ha = await fetchHA(conn);
     return lock(async () => {
-      const plan = planSync({ phone: store.lists, ha, base: st.base || null });
+      const plan = planSync({ phone: store.lists, ha, base: st.base || null, now });
       const first = !st.base;
       const nothing = !plan.haOps.length && !plan.phoneOps.length;
       if (review && !nothing && (first || needsReview(plan, store.lists, ha))) return { status: "review", first, plan, counts: plan.counts, ha };

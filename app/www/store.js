@@ -8,6 +8,7 @@
   else root.FishStore = api;
 })(typeof self !== "undefined" ? self : this, function () {
   const LISTS = ["tanks", "log", "supplies", "deleted"];
+  const JOURNAL = "journal.json";
   const BACKUP_FORMAT = "fish-room-backup";
   const BACKUP_VERSION = 1;
 
@@ -102,6 +103,13 @@
     async load() {
       this.problems = [];
       for (const name of LISTS) this.lists[name] = await this._readList(name);
+      // a save that touched several lists and didn't finish: the journal holds all of them, so finish it
+      const j = parseJson((await this.backend.read(JOURNAL)) || "");
+      if (isObj(j) && isObj(j.lists) && Object.keys(j.lists).every((n) => LISTS.includes(n) && Array.isArray(j.lists[n]))) {
+        for (const [n, arr] of Object.entries(j.lists)) { this.lists[n] = arr; await this.saveList(n); }
+        await this.backend.write(JOURNAL, "");
+        this.recovered = Object.keys(j.lists);
+      }
       this.meta = parseJson((await this.backend.read("meta.json")) || "{}") || {};
       return this;
     }
@@ -126,6 +134,16 @@
       if (a !== b) throw new Error("Saved data didn't match the backup when read back");
       return check.counts();
     }
+    // Put back whole lists (the copy saved before the last sync). Journalled, so it's all or nothing.
+    async restoreLists(lists) {
+      if (!isObj(lists) || !LISTS.every((n) => Array.isArray(lists[n]))) throw new Error("That saved copy is damaged");
+      const next = {}; for (const n of LISTS) next[n] = lists[n].slice();
+      await this.backend.write(JOURNAL, JSON.stringify({ at: Date.now(), lists: next }));
+      for (const n of LISTS) { this.lists[n] = next[n]; await this.saveList(n); }
+      await this.backend.write(JOURNAL, "");
+      return this.counts();
+    }
+
     // Apply todo-list changes (from FishLogic, or the card's own todo calls) and save the lists they touch.
     // Every op is checked before anything changes, so a bad op leaves the phone data as it was.
     async applyOps(ops) {
@@ -154,10 +172,21 @@
           }
         } else throw new Error(`Unknown change ${op.op}`);
       }
+      const names = Object.keys(next);
+      // Several lists at once (e.g. a log entry plus its tank): write them all to the journal first, so a crash
+      // part-way through is finished on the next start instead of leaving half a change.
+      if (names.length > 1) await this.backend.write(JOURNAL, JSON.stringify({ at: Date.now(), lists: next }));
       const prev = {};
-      for (const name of Object.keys(next)) { prev[name] = this.lists[name]; this.lists[name] = next[name]; }
-      try { for (const name of Object.keys(next)) await this.saveList(name); }
-      catch (e) { Object.assign(this.lists, prev); throw e; }
+      for (const name of names) { prev[name] = this.lists[name]; this.lists[name] = next[name]; }
+      try { for (const name of names) await this.saveList(name); }
+      catch (e) {
+        // put the old lists back on disk too; only then drop the journal (if that fails, the next start finishes the change)
+        Object.assign(this.lists, prev);
+        try { for (const name of names) await this.saveList(name); if (names.length > 1) await this.backend.write(JOURNAL, ""); }
+        catch (e2) { /* leave the journal */ }
+        throw e;
+      }
+      if (names.length > 1) await this.backend.write(JOURNAL, "");
       return added;
     }
     records(name) { return this.lists[name].map((it) => ({ ...it, data: parseJson(it.description) || {} })); }
@@ -169,5 +198,5 @@
     return localStorageBackend(g.localStorage);
   }
 
-  return { Store, LISTS, parseBackup, countsOf, memoryBackend, capacitorBackend, localStorageBackend, defaultBackend, BACKUP_FORMAT, BACKUP_VERSION };
+  return { Store, LISTS, JOURNAL, parseBackup, countsOf, memoryBackend, capacitorBackend, localStorageBackend, defaultBackend, BACKUP_FORMAT, BACKUP_VERSION };
 });

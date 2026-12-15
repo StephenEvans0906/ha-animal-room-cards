@@ -666,6 +666,7 @@ const STYLE = `
 ha-card { padding: 16px; }
 .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
 @media (max-width: 560px) { .head { flex-direction: column; } .hbtns { width: 100%; flex-wrap: nowrap; justify-content: stretch; } .hbtns button { flex: 1 1 0; min-width: 0; padding-left: 6px; padding-right: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hbtns.four { display: grid; grid-template-columns: 1fr 1fr; } }
+@media (max-width: 440px) { .hbtns:not(.four) { flex-wrap: nowrap; } .hbtns:not(.four) button { flex: 1 1 auto; } .head .hbtns button { font-size: .86em; padding-left: 3px; padding-right: 3px; letter-spacing: -.01em; } }
 .title { font-size: 1.5em; font-weight: 700; }
 .big { font-size: 1.15em; font-weight: 600; margin-top: 2px; }
 .muted { color: var(--secondary-text-color); font-size: .9em; }
@@ -699,7 +700,7 @@ details summary.sect { cursor: pointer; }
 .kv span:first-child { color: var(--secondary-text-color); white-space: nowrap; }
 .kv span:last-child { text-align: right; }
 .notes { margin-top: 10px; padding: 10px; border-radius: 10px; background: var(--secondary-background-color); white-space: pre-wrap; font-size: .9em; line-height: 1.4; }
-.overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 999; display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 24px 8px; }
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 999; display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: max(24px, calc(env(safe-area-inset-top, 0px) + 8px)) 8px var(--arc-overlay-bottom, 24px); }
 .modal { background: var(--card-background-color, #1c1c1c); color: var(--primary-text-color); border-radius: 16px; padding: 16px; width: 100%; max-width: 560px; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
 .modal.small { max-width: 420px; }
 .mhead { display: flex; justify-content: space-between; align-items: center; }
@@ -2124,7 +2125,9 @@ class FishRoomCard extends RoomCardBase {
     } catch (e) { this._toast(`⚠️ Couldn't download: ${e.message || e}. Try Copy.`); }
   }
   async _copy({ name, text }) {
-    try { await navigator.clipboard.writeText(text); this._toast(`✅ Copied ${name}`); }
+    // the phone app sets window.ARC.copyText (Android's own clipboard); browsers use navigator.clipboard
+    const copy = window.ARC && window.ARC.copyText;
+    try { await (copy ? copy(text) : navigator.clipboard.writeText(text)); this._toast(`✅ Copied ${name}`); }
     catch (e) { this._toast(`⚠️ Couldn't copy: ${e.message || e}`); }
   }
   _tile(t) {

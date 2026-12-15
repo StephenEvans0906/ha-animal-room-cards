@@ -45,6 +45,8 @@
   #dataopen { width: auto; margin: 4px auto 0; padding: 0 18px; min-height: 44px; background: transparent; border-color: transparent; color: var(--muted); font-weight: 500; }
   .toast { position: fixed; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); max-width: 520px; margin: 0 auto; z-index: 1000; display: flex; align-items: center; gap: 12px; background: #16323d; border: 1px solid #2c5866; border-radius: 12px; padding: 10px 14px; box-shadow: 0 6px 24px rgba(0,0,0,.5); font-size: 15px; }
   .toast span { flex: 1; }
+  #update { width: auto; margin: 6px auto 0; padding: 0 14px; min-height: 40px; display: block; background: transparent; border-color: var(--accent); color: var(--accent); font-size: 14px; }
+  #restore { margin-top: 10px; }
   .toast button { width: auto; min-height: 40px; margin: 0; padding: 0 14px; background: transparent; border-color: var(--accent); color: var(--accent); }
 </style>
 </head>
@@ -52,6 +54,7 @@
 <div id="cardview" class="hidden">
   <div id="cardhost"></div>
   <button id="syncline" class="hidden"></button>
+  <button id="update" class="hidden"></button>
   <button id="dataopen">⚙️ Phone Data &amp; Import</button>
 </div>
 <main id="dataview">
@@ -96,6 +99,8 @@
       </div>
       <div class="row"><button id="ha_check">🔄 Sync Now</button><button id="ha_signout">Sign Out</button></div>
     </div>
+    <button id="restore" class="hidden">↩️ Restore Phone From Before Last Sync</button>
+    <div class="muted hidden" id="restore_hint"></div>
   </section>
 
   <section class="card" id="importcard">
@@ -123,10 +128,6 @@
     <div class="row"><button id="pcancel">Cancel</button><button class="primary" id="pgo">Import</button></div>
   </section>
 
-  <section class="card hidden" id="tankcard">
-    <h2>Tanks</h2>
-    <ul class="tanks" id="tanklist"></ul>
-  </section>
 
   <footer><div id="storage"></div><div id="build">Build: local</div></footer>
 </main>
