@@ -22,7 +22,7 @@ The card subscribes to two Home Assistant `local_todo` lists (configurable via `
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `key` | string | Yes | Machine key for the section (case-insensitive, e.g. `"ask"`, `"due"`, `"stale"`, `"suggestion"`, `"weather"`, `"today"`, `"leave"`, `"money"`, `"purchases"`, `"mail"`, `"handling"`, `"animals"`, `"enclosures"`, `"overnight"`, `"kitty"`, `"truck"`, `"peak"`, `"ha"`, `"school"`, `"needs"`, `"heads"`, `"inbox"`, `"applied"`). |
+| `key` | string | Yes | Machine key for the section (case-insensitive, e.g. `"ask"`, `"due"`, `"stale"`, `"suggestion"`, `"weather"`, `"today"`, `"leave"`, `"money"`, `"purchases"`, `"mail"`, `"handling"`, `"animals"`, `"enclosures"`, `"overnight"`, `"kitty"`, `"truck"`, `"peak"`, `"ha"`, `"school"`, `"needs"`, `"heads"`, `"inbox"`, `"applied"`, `"added"`, `"taskhelp"`). |
 | `title` | string | Yes | Short Title Case heading displayed for the section or sub-section (e.g. `"Ask Me"`, `"Due"`, `"Stale"`, `"Suggestions"`). |
 | `stats` | `Stat[]` | No | Optional array of up to 3 `{ "label": string, "value": string }` callouts shown big at the top of a tile (e.g. `{"label": "High", "value": "66°F"}`, `{"label": "No Handling", "value": "5"}`, `{"label": "Next OK", "value": "7:40 pm"}`). At most 3 are rendered. |
 | `lines` | `Line[]` | Yes | Items inside the section. |
@@ -39,7 +39,7 @@ The daily brief renders as a responsive tile dashboard (single column in canonic
 - **4. Mail & Packages (`mail` — card-owned):** The card builds this from Home Assistant (`todo.packages` and `input_text.mail_today`); the brief should not write `mail` (`script.brief_publish` drops it). Renders `Live` badge, optional `"Mail: <state>"` when `mail_today` changed today (Phoenix local time), `Packages` / `Live` stats, and open `todo.packages` items sorted by due date.
 - **5. Animals:** Combines `handling` (card-owned via `sensor.snakes_no_handling` and `sensor.snakes_next_handling_ok`; the brief should not write `handling`, `script.brief_publish` drops it), `animals` (live lines from `script.animal_room_status` replace the brief's `animals` lines when available), `enclosures`, and live reptile sensor readings (`todo.reptiles` + `window.ARC.readSensor`).
 - **6. Home:** Combines `overnight`, `kitty`, `truck` (with live `truck_soc`, `truck_range`, `truck_plug`, and `truck_lock`), `peak` (card-owned via `input_text.peak_watch_last`, `binary_sensor.srp_on_peak`, `input_boolean.truck_charging_held_for_peak`; the brief should not write `peak`, `script.brief_publish` drops it), and `ha` (card-owned via `update.*` entities; the brief should not write `ha`, `script.brief_publish` drops it) as compact rows.
-- **7. Additional tiles (in order):** `school` (School — card-owned via `todo.kids_school`; the brief should not write `school`, `script.brief_publish` drops it), `needs` (Needs You — brief `For Claude` lines are dropped and replaced by live `todo.for_claude` open count; the brief should not write `For Claude` lines), `heads` (Heads Up), and any other unknown sections in original JSON order.
+- **7. Additional tiles (in order):** `school` (School — card-owned via `todo.kids_school`; the brief should not write `school`, `script.brief_publish` drops it), `needs` (Needs You — brief `For Claude` lines are dropped and replaced by live `todo.for_claude` open count; the brief should not write `For Claude` lines), `heads` (Heads Up), and any other unknown sections in original JSON order. `added` (Added to Todoist) and `taskhelp` (Task Help) are two of these: the brief writes them in that order, so Task Help sits right after Added to Todoist. Task Help info lines have no `id` or `actions`; offer lines have `id` = the Todoist task id and the actions `task_yes` ("Do It") and `task_no` ("No"), which queue a reply like the suggestion buttons do (toast, then `"✓ Queued"`).
 - **8. Muted footers:** Section keys `"inbox"` and `"applied"` render as compact muted footers above `"Something Else…"` (Inbox first, then Applied), not as tiles.
 
 Stat rows render up to 3 equal-width columns side by side at all widths; values ending in `(...)` render the main value prominently with the parenthesized part on a smaller line beneath. Tiles with more than 5 lines collapse to 5 lines with a `"Show All (<n>)"` / `"Show Less"` toggle; lines with open action buttons are never collapsed.
@@ -78,12 +78,12 @@ Each item written by `script.brief_reply` has `status: "needs_action"` until pro
 
 | Field | Type | Description |
 |---|---|---|
-| `kind` | string | One of the 11 reply kinds below. |
+| `kind` | string | One of the 13 reply kinds below. |
 | `ref` | string | Matching `line.id` from the brief, or `""` for `note`. |
 | `value` | string | Action `value`, chosen category (`recat`), or typed note (`note`). |
 | `ts` | ISO 8601 string | Timestamp when the reply was queued. |
 
-## The 11 Reply Kinds
+## The 13 Reply Kinds
 
 Every tap calls `script.brief_reply` with `{ kind, ref, value, label }`. For line actions, `label` starts with `line.text` up to the first `" — "`, `" – "`, `" · "`, or `" ("` (trimmed, capped at 50 characters with `"…"`).
 
@@ -99,6 +99,8 @@ Every tap calls `script.brief_reply` with `{ kind, ref, value, label }`. For lin
 | `sugg_no` | Suggestions | Sends immediately | `line.id` | `action.value` or `""` | `<short text> · <action.label>` |
 | `msugg_yes` | Monthly Suggestions | Sends immediately | `line.id` | `action.value` or `""` | `<short text> · <action.label>` |
 | `msugg_no` | Monthly Suggestions | Sends immediately | `line.id` | `action.value` or `""` | `<short text> · <action.label>` |
+| `task_yes` | Task Help | Sends immediately | `line.id` (a Todoist task id) | `action.value` or `""` | `<short text> · <action.label>` |
+| `task_no` | Task Help | Sends immediately | `line.id` (a Todoist task id) | `action.value` or `""` | `<short text> · <action.label>` |
 | `note` | Bottom "Something Else…" box | Sends typed text on Send or Enter | `""` | Trimmed typed text | Trimmed typed text (capped at 120 chars with `"…"`) |
 
 ## Writing Rules
