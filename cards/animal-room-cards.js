@@ -1309,13 +1309,14 @@ class FishRoomCard extends RoomCardBase {
   }
   _exportHtml(logs) {
     const s = this._state, years = this._exportYears(logs), yr = years.includes(s.exYear) ? s.exYear : years[0];
-    const row = (title, sub, id, extra = "") => `<div class="kv"><span>${title}<br><span class="muted small">${sub}</span>${extra}</span><span><button class="primary small" id="${id}">Download</button><br><button class="link small" id="${id}_c">Copy</button></span></div>`;
+    const app = !!(window.ARC && window.ARC.saveFile);
+    const row = (title, sub, id, extra = "") => `<div class="kv"><span>${title}<br><span class="muted small">${sub}</span>${extra}</span><span><button class="primary small" id="${id}">${app ? "Share" : "Download"}</button><br><button class="link small" id="${id}_c">Copy</button></span></div>`;
     return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Export</div><button class="x" id="close">✕</button></div>
       <div class="msub">Spreadsheet files (CSV) open in Excel, Google Sheets or Numbers.</div>
       ${row("Full Log", `Every entry, one row each (${logs.length})`, "ex_log")}
       ${row("Sales &amp; Expenses", "One year, for taxes", "ex_money", `<select id="ex_year" aria-label="Year">${years.map((y) => `<option ${y === yr ? "selected" : ""}>${y}</option>`).join("")}</select>`)}
       ${row("Full Backup", "Tanks, log, supplies and notes (JSON)", "ex_json")}
-      <div class="muted small" style="margin-top:10px">If a download doesn't start in the Home Assistant app, tap Copy and paste it into a note or email.</div>
+      ${app ? "" : `<div class="muted small" style="margin-top:10px">If a download doesn't start in the Home Assistant app, tap Copy and paste it into a note or email.</div>`}
     </div></div>`;
   }
   _exportData(kind, year) {
@@ -1341,7 +1342,14 @@ class FishRoomCard extends RoomCardBase {
     const doc = { format: "fish-room-backup", version: 1, exported: new Date().toISOString(), lists: { tanks: raw(F_TANKS), log: raw(F_LOG), supplies: raw(F_SUP), notes: raw("todo.fish_notes"), deleted: raw(F_DEL) } };
     return { name: `fish-room-backup-${today}.json`, text: JSON.stringify(doc, null, 2), mime: "application/json" };
   }
-  _download({ name, text, mime }) {
+  async _download({ name, text, mime }) {
+    // The phone app sets window.ARC.saveFile (a WebView can't download): it resolves with a message, or throws.
+    const save = window.ARC && window.ARC.saveFile;
+    if (save) {
+      try { const msg = await save({ name, text, mime }); this._toast(`✅ ${msg || `Saved ${name}`}`); }
+      catch (e) { this._toast(`⚠️ Couldn't share ${name}: ${e.message || e}. Try Copy.`); }
+      return;
+    }
     try {
       const url = URL.createObjectURL(new Blob([text], { type: mime }));
       const a = document.createElement("a");

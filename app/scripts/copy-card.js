@@ -1,0 +1,10 @@
+// Copies the Fish Room card source into www/card/ so the app runs the same code as the HA dashboard.
+// Run by `npm run card`, and by the APK build before `cap sync`.
+const fs = require("fs"), path = require("path");
+const root = path.join(__dirname, "..", "..");
+const out = path.join(__dirname, "..", "www", "card");
+fs.mkdirSync(out, { recursive: true });
+for (const f of ["shared.js", "animal-room-cards.js"]) {
+  fs.copyFileSync(path.join(root, "cards", f), path.join(out, f));
+  console.log(`copied cards/${f} -> www/card/${f}`);
+}

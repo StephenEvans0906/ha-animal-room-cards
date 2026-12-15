@@ -36,13 +36,24 @@
   .hidden { display: none !important; }
   footer { margin-top: 18px; font-size: 13px; color: var(--muted); text-align: center; }
   footer div + div { margin-top: 2px; }
+  #cardview { padding: env(safe-area-inset-top) 0 calc(16px + env(safe-area-inset-bottom)); }
+  #cardhost { padding: 8px; max-width: 1100px; margin: 0 auto; }
+  #dataopen { width: auto; margin: 4px auto 0; padding: 0 18px; min-height: 44px; background: transparent; border-color: transparent; color: var(--muted); font-weight: 500; }
+  .toast { position: fixed; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); max-width: 520px; margin: 0 auto; z-index: 1000; display: flex; align-items: center; gap: 12px; background: #16323d; border: 1px solid #2c5866; border-radius: 12px; padding: 10px 14px; box-shadow: 0 6px 24px rgba(0,0,0,.5); font-size: 15px; }
+  .toast span { flex: 1; }
+  .toast button { width: auto; min-height: 40px; margin: 0; padding: 0 14px; background: transparent; border-color: var(--accent); color: var(--accent); }
 </style>
 </head>
 <body>
-<main>
+<div id="cardview" class="hidden">
+  <div id="cardhost"></div>
+  <button id="dataopen">⚙️ Phone Data &amp; Import</button>
+</div>
+<main id="dataview">
   <header><div class="logo" aria-hidden="true">🐠</div><h1>Fish Room</h1></header>
 
   <div id="msg" class="msg hidden" role="status" aria-live="polite"></div>
+  <button class="primary hidden" id="back" style="margin:0 0 14px">🐟 Open Fish Room</button>
 
   <section class="card" id="onphone">
     <h2>On This Phone</h2>
@@ -86,8 +97,13 @@
 
   <footer><div id="storage"></div><div id="build">Build: local</div></footer>
 </main>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"><span id="toasttext"></span><button id="toastact" class="hidden"></button></div>
+<!-- card/ is copied from ../../cards by `npm run card` (and in the APK build); it's the same code the HA dashboard runs -->
+<script src="card/shared.js"></script>
+<script src="card/animal-room-cards.js"></script>
 <script src="store.js"></script>
-  <script src="fishlogic.js"></script>
+<script src="fishlogic.js"></script>
+<script src="localhass.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

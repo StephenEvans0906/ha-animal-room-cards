@@ -290,6 +290,7 @@ class RoomCardBase extends HTMLElement {
     this._render();
   }
   _askHtml(ph) {
+    if (this._config && this._config.ask === false) return ""; // e.g. the phone app, which has no assistant
     const s = this._state;
     return `<div class="ask"><textarea id="asktext" rows="1" placeholder="${esc(ph)}" ${s.asking ? "disabled" : ""}></textarea>
       <button class="primary" id="askbtn" ${s.asking ? "disabled" : ""}>${s.asking ? "⏳" : esc(this._lbl("send", "Send"))}</button></div>

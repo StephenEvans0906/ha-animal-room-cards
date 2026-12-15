@@ -59,6 +59,7 @@ const backup = (over = {}) => J({
   const w = dom.window;
   w.fetch = async () => ({ json: async () => ({ number: 7, commit: "abcdef1234", date: "2026-12-15" }) });
   w.Element.prototype.scrollIntoView = () => {};
+  w.scrollTo = () => {};
   w.eval(fs.readFileSync(path.join(__dirname, "../app/www/store.js"), "utf8"));
   w.eval(fs.readFileSync(path.join(__dirname, "../app/www/app.js"), "utf8"));
   const tick = (ms = 20) => new Promise((r) => setTimeout(r, ms));

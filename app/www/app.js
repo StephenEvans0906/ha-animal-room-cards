@@ -1,4 +1,5 @@
-// Fish Room app: step 2 screen (phone database + import from a Home Assistant backup).
+// Fish Room app: the real Fish Room card running on the phone's own data (step 4), plus the
+// Phone Data screen (counts, import from a Home Assistant backup).
 (function () {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -7,6 +8,59 @@
 
   const store = new FishStore.Store(FishStore.defaultBackend(window));
   let pending = null;
+
+  // ---- the Fish Room card, on a stand-in for Home Assistant ----
+  let local = null, card = null;
+  if (window.customElements && !customElements.get("ha-card")) {
+    customElements.define("ha-card", class extends HTMLElement {
+      constructor() { super(); this.attachShadow({ mode: "open" }).innerHTML = "<style>:host { display: block; }</style><slot></slot>"; }
+    });
+  }
+  function startCard() {
+    if (card) return true;
+    if (!window.LocalHass || !window.FishLogic || !window.customElements || !customElements.get("fish-room-card")) return false;
+    local = LocalHass.createLocalHass(store, FishLogic, { onChange: render });
+    card = document.createElement("fish-room-card");
+    card.setConfig({ type: "custom:fish-room-card", ask: false });
+    $("cardhost").appendChild(card);
+    card.hass = local.hass;
+    return true;
+  }
+  function show(view) {
+    const canCard = view === "card" && !store.isEmpty() && startCard();
+    $("cardview").classList.toggle("hidden", !canCard);
+    $("dataview").classList.toggle("hidden", canCard);
+    $("back").classList.toggle("hidden", store.isEmpty() || !startCard());
+    window.scrollTo(0, 0);
+  }
+  $("dataopen").addEventListener("click", () => { $("msg").className = "msg hidden"; show("data"); });
+  $("back").addEventListener("click", () => show("card"));
+
+  // the card's messages ("hass-notification" events), with its Undo button
+  let toastTimer = null;
+  function toast({ message, duration, action }) {
+    $("toasttext").textContent = message || "";
+    const b = $("toastact");
+    b.classList.toggle("hidden", !action);
+    b.textContent = action ? action.text : "";
+    b.onclick = action ? () => { $("toast").classList.add("hidden"); action.action(); } : null;
+    $("toast").classList.remove("hidden");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $("toast").classList.add("hidden"), duration || 4500);
+  }
+  document.addEventListener("hass-notification", (e) => toast(e.detail || {}));
+
+  // Export in the card: a WebView can't download, so save the file and open Android's share sheet.
+  const cap = window.Capacitor;
+  if (cap && cap.isNativePlatform && cap.isNativePlatform() && cap.Plugins && cap.Plugins.Filesystem && cap.Plugins.Share) {
+    window.ARC = window.ARC || {};
+    window.ARC.saveFile = async ({ name, text }) => {
+      const w = await cap.Plugins.Filesystem.writeFile({ path: `exports/${name}`, data: text, directory: "CACHE", encoding: "utf8", recursive: true });
+      try { await cap.Plugins.Share.share({ title: name, files: [w.uri], dialogTitle: `Share ${name}` }); }
+      catch (e) { if (/cancel/i.test(String((e && e.message) || e))) throw new Error("the share screen was closed"); throw e; }
+      return `Shared ${name}`;
+    };
+  }
 
   function say(text, kind = "ok") {
     const m = $("msg");
@@ -73,11 +127,14 @@
     if (!pending) return;
     $("pgo").disabled = true;
     try {
+      if (local) await local.idle(); // let any save from the card finish first
       const c = await store.importBackup(pending);
       await store.load();
+      if (local) local.notify();
       pending = null;
       $("preview").classList.add("hidden"); $("pastebox").classList.add("hidden"); $("pastetext").value = "";
       render();
+      show("data");
       say(`✅ Imported ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")} and ${plural(c.supplies, "supply", "supplies")}.`, "ok");
     } catch (e) {
       say(`⚠️ Import didn't finish: ${e.message || e}. Try again; until then the phone data may be only partly replaced.`, "bad");
@@ -87,5 +144,5 @@
 
   $("storage").textContent = store.backend.label;
   fetch("build.json").then((r) => r.json()).then((b) => { $("build").textContent = `Build ${b.number} · ${String(b.commit).slice(0, 7)} · ${b.date}`; }).catch(() => {});
-  store.load().then(render).catch((e) => say(`⚠️ Couldn't open the phone data: ${e.message || e}`, "bad"));
+  store.load().then(() => { render(); show(store.isEmpty() ? "data" : "card"); }).catch((e) => say(`⚠️ Couldn't open the phone data: ${e.message || e}`, "bad"));
 })();

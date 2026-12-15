@@ -5,7 +5,7 @@ name: apk
 on:
   push:
     branches: [main]
-    paths: ["app/**", "dist/**", ".github/workflows/apk.yml"]
+    paths: ["app/**", "dist/**", "cards/shared.js", "cards/animal-room-cards.js", ".github/workflows/apk.yml"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -38,6 +38,7 @@ jobs:
       - name: Stamp the build number into the app
         run: |
           printf '{"number": %s, "commit": "%s", "date": "%s"}\n' "${{ github.run_number }}" "${{ github.sha }}" "$(date -u +%Y-%m-%d)" > www/build.json
+      - run: npm run card
       - run: npx cap sync android
       - name: Build the APK
         working-directory: app/android
