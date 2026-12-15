@@ -503,12 +503,22 @@ class RoomCardBase extends HTMLElement {
         <div class="row2"><label>Total Paid $<input id="bprice" inputmode="decimal" placeholder="0 if free"></label><label>Sex<input id="bsex" placeholder="optional"></label></div>
         <label>Note (optional)<input id="bnote" placeholder="Breeder / where from (optional)"></label>
         <div class="muted small">Adds the animal to the room. Open it afterwards to set prey, feeding interval and temps.</div>`
-      : `<label>What<input id="bwhat" placeholder="${esc(cfg.whatPh || "")}"></label>
-        <label>Total Paid $<input id="bprice" inputmode="decimal" placeholder="incl. shipping/tax"></label>
-        ${cfg.showQty ? `<label>How Many (optional)<input id="bqty" inputmode="numeric" placeholder="optional"></label>` : ""}
-        ${catSelect}
-        <label>For Which ${esc(cfg.forLabel)}<select id="bfor"><option value="">General (no ${esc(cfg.forLabel.toLowerCase())})</option>${cfg.forItems.map(([v, t]) => `<option value="${esc(v)}" ${v === (s.bfor || "") ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>
-        <label>Note (optional)<input id="bnote" placeholder="Note (optional)"></label>`;
+      : (() => {
+        const forHtml = `<label>For Which ${esc(cfg.forLabel)}<select id="bfor"><option value="">General (no ${esc(cfg.forLabel.toLowerCase())})</option>${cfg.forItems.map(([v, t]) => `<option value="${esc(v)}" ${v === (s.bfor || "") ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
+        // cards that know what lives where: an animal bought for a tank is picked from that tank's list and updates its count
+        const live = Boolean(cfg.whatOptions && (cfg.liveCats || []).includes(cat));
+        const opts = live && s.bfor ? cfg.whatOptions(s.bfor) : [];
+        const selWhat = live && s.bfor ? (s.bwhatSel === "__other__" || opts.includes(s.bwhatSel) ? s.bwhatSel : (opts[0] || "__other__")) : "";
+        const whatHtml = live && s.bfor
+          ? `<label>What<select id="bwhat_sel">${opts.map((n) => `<option value="${esc(n)}" ${n === selWhat ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__other__" ${selWhat === "__other__" ? "selected" : ""}>➕ New Kind</option></select></label>${selWhat === "__other__" ? `<label>New Kind's Name<input id="bwhat" placeholder="e.g. Congo tetra"></label>` : ""}`
+          : `<label>What<input id="bwhat" placeholder="${esc(cfg.whatPh || "")}"></label>`;
+        const qtyHtml = cfg.showQty ? `<label>How Many${live && s.bfor ? "" : " (optional)"}<input id="bqty" inputmode="numeric" placeholder="${live && s.bfor ? "e.g. 6" : "optional"}"></label>` : "";
+        const priceHtml = `<label>Total Paid $<input id="bprice" inputmode="decimal" placeholder="incl. shipping/tax"></label>`;
+        const liveNote = live ? `<div class="muted small">${s.bfor ? `Adds to this ${esc(cfg.forLabel.toLowerCase())}'s livestock count.` : `Choose the ${esc(cfg.forLabel.toLowerCase())} it went into and its livestock count updates.`}</div>` : "";
+        return cfg.whatOptions
+          ? `${catSelect}${forHtml}${liveNote}${whatHtml}${qtyHtml}${priceHtml}<label>Note (optional)<input id="bnote" placeholder="Note (optional)"></label>`
+          : `${whatHtml}${priceHtml}${qtyHtml}${catSelect}${forHtml}<label>Note (optional)<input id="bnote" placeholder="Note (optional)"></label>`;
+      })();
     return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Purchase</div><button class="x" id="close">✕</button></div>
       ${cfg.hint ? `<div class="muted small">${esc(cfg.hint)}</div>` : ""}
       ${body}
@@ -520,15 +530,24 @@ class RoomCardBase extends HTMLElement {
   _bindPurchase(cfg) {
     const r = this.shadowRoot, s = this._state;
     if (s.modal !== "buy") return;
+    // redraw (the What list depends on category and tank) without losing what is already typed
+    const redraw = () => {
+      const ids = ["bwhat", "bqty", "bprice", "bnote", "bdate"], keep = {};
+      ids.forEach((id) => { const el = r.getElementById(id); if (el) keep[id] = el.value; });
+      this._render();
+      ids.forEach((id) => { const el = this.shadowRoot.getElementById(id); if (el && keep[id] != null) el.value = keep[id]; });
+    };
     r.getElementById("bcat")?.addEventListener("change", (e) => {
       s.bcat = e.target.value;
       const bf = r.getElementById("bfor"); if (bf) s.bfor = bf.value;
-      if (cfg.animalMode) this._render();
+      if (cfg.whatOptions) redraw(); else if (cfg.animalMode) this._render();
     });
-    r.getElementById("bfor")?.addEventListener("change", (e) => { s.bfor = e.target.value; });
-    r.getElementById("bsave")?.addEventListener("click", async () => {
+    r.getElementById("bfor")?.addEventListener("change", (e) => { s.bfor = e.target.value; if (cfg.whatOptions) { s.bwhatSel = null; redraw(); } });
+    r.getElementById("bwhat_sel")?.addEventListener("change", (e) => { s.bwhatSel = e.target.value; redraw(); if (s.bwhatSel === "__other__") this.shadowRoot.getElementById("bwhat")?.focus(); });
+    const save = async (forced) => {
       const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
-      const what = g("bwhat"), price = g("bprice").replace("$", ""), cat = g("bcat") || cfg.cats[0];
+      const sel = g("bwhat_sel"), price = g("bprice").replace("$", ""), cat = g("bcat") || cfg.cats[0];
+      let what = sel && sel !== "__other__" ? sel : g("bwhat"), isNew = false;
       const note = g("bnote"), date = g("bdate"), forVal = g("bfor"), qty = g("bqty");
       if (cfg.animalMode && cat === "Animal") {
         if (!what) { this._toast("Give the new animal a name"); return; }
@@ -539,9 +558,25 @@ class RoomCardBase extends HTMLElement {
       if (!what) { this._toast("Say what you bought"); return; }
       if (!/^\d+(\.\d+)?$/.test(price)) { this._toast("Enter the total paid"); return; }
       if (qty && !/^\d+$/.test(qty)) { this._toast("How many must be a whole number"); return; }
-      const ok = await cfg.onSubmit({ what, price: +price, cat, forVal, qty: qty ? +qty : null, note, date });
-      if (ok) { s.modal = null; s.bcat = null; s.bfor = ""; this._render(); }
-    });
+      const live = Boolean(cfg.whatOptions && (cfg.liveCats || []).includes(cat) && forVal);
+      if (live) {
+        if (!qty || +qty <= 0) { this._toast("Enter how many, so the livestock count updates"); return; }
+        const opts = cfg.whatOptions(forVal);
+        if (!opts.includes(what)) {
+          // typed by hand: is it one of this tank's animals written differently?
+          if (forced) { what = forced.name; isNew = forced.isNew; }
+          else {
+            const m = nameMatch(what, opts);
+            if (m.same != null) what = m.same;
+            else if (m.near != null) { this._askName(r.getElementById("bsave"), what, m.near, (name, isNew2) => save({ name, isNew: isNew2 }), `No, "${what}" Is A New Kind`); return; }
+            else isNew = true;
+          }
+        }
+      }
+      const ok = await cfg.onSubmit({ what, price: +price, cat, forVal, qty: qty ? +qty : null, note, date, live, isNew });
+      if (ok) { s.modal = null; s.bcat = null; s.bfor = ""; s.bwhatSel = null; this._render(); }
+    };
+    r.getElementById("bsave")?.addEventListener("click", () => save());
   }
 
   // ---- "Did you mean…?" for a typed name that is close to one already saved ----
@@ -725,7 +760,7 @@ class RoomCardBase extends HTMLElement {
     const close = () => { Object.assign(s, { open: null, modal: null, confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, bcat: null, bfor: "", saleType: "Sold", saleFor: "", saleCat: null }); this._render(); };
     r.getElementById("close")?.addEventListener("click", close);
     const ov = r.getElementById("ov"); if (ov) ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
-    const openBuy = () => { Object.assign(s, { modal: "buy", bcat: null, bfor: "", bsup: false, bsupName: "", open: null, editing: null, editLog: null, confirmDel: null }); this._render(); };
+    const openBuy = () => { Object.assign(s, { modal: "buy", bcat: null, bfor: "", bwhatSel: null, bsup: false, bsupName: "", open: null, editing: null, editLog: null, confirmDel: null }); this._render(); };
     const openSale = () => { Object.assign(s, { modal: "sale", saleType: "Sold", saleFor: "", saleCat: null, saleWhat: null, open: null, editing: null, editLog: null, confirmDel: null }); this._render(); };
     r.getElementById("buyopen")?.addEventListener("click", openBuy);
     r.getElementById("moneybuy")?.addEventListener("click", openBuy);

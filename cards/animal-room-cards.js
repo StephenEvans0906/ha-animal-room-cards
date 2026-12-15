@@ -1033,9 +1033,19 @@ class FishRoomCard extends RoomCardBase {
       forItems: activeTanks.slice().sort((a, b) => a.name.localeCompare(b.name)).map((x) => [x.id, x.name]),
       showQty: true,
       whatPh: "e.g. 20 Fire Red, FX4 impeller, food",
-      hint: "Livestock, plants, food, filters, meds: anything you paid for. Livestock that arrived goes in as Added on its tank instead (with the price) so counts update.",
+      hint: "Livestock, plants, food, filters, meds: anything you paid for. For animals, choose the tank they went into and its livestock count updates.",
+      liveCats: ["Shrimp", "Fish", "Snails"],
+      whatOptions: (id) => ((activeTanks.find((x) => x.id === id) || {}).livestock || []).map((x) => x.name),
       extraHtml: this._items(F_SUP).length ? `<label class="chk"><input type="checkbox" id="bsup" ${this._state.bsup ? "checked" : ""}> Add to Supplies <span class="muted small" id="bsupname">${esc(this._state.bsupName || "")}</span></label>` : "",
-      onSubmit: async ({ what, price, cat, forVal, qty, note, date }) => {
+      onSubmit: async ({ what, price, cat, forVal, qty, note, date, live, isNew }) => {
+        if (live) {
+          // an animal bought for a tank is an Added entry with a price: the tank's count goes up and the money is counted
+          const a = { type: "added", tank: forVal, what, count: qty, price, extra: { cat } };
+          if (isNew) a.as_new = true;
+          if (note) a.note = note;
+          if (date && date !== todayStr()) a.date = date;
+          return this._logVia("fish_log", a, "buy", F_LOG, isNew ? ` · ${what} added to this tank's livestock` : "");
+        }
         const d = { type: "expense", what, price, cat };
         if (forVal) d.tank = forVal;
         if (qty != null) d.count = qty;

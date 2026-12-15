@@ -121,6 +121,29 @@ const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
     assert.ok(R.getElementById("dym"), "Sale asks too"); R.getElementById("dym_yes").click(); await tick(80);
     assert.strictEqual(count("c", "Zebra Nerite"), 2);
 
+    // header Purchase: an animal bought for a tank is picked from its list and raises its count
+    R.getElementById("buyopen").click(); await tick();
+    set("bcat", "Fish", "change"); await tick(); set("bprice", "18"); set("bfor", "c", "change"); await tick();
+    assert.strictEqual(R.getElementById("bprice").value, "18", "typed values survive choosing the tank");
+    assert.deepStrictEqual([...R.getElementById("bwhat_sel").options].map((o) => o.textContent), ["Zebra Nerite", "Cherry Shrimp", "Nerite", "➕ New Kind"]);
+    R.getElementById("bsave").click(); await tick(80); assert.ok(/how many/i.test(toast), toast);
+    // typed with a spelling mistake: asked, then added to the existing animal
+    set("bwhat_sel", "__other__", "change"); await tick(); set("bwhat", "Zebra Nerrite"); set("bqty", "2"); R.getElementById("bsave").click(); await tick(80);
+    assert.ok(R.getElementById("dym").textContent.includes("Did You Mean Zebra Nerite?")); assert.strictEqual(count("c", "Zebra Nerite"), 2, "nothing saved while asking");
+    R.getElementById("dym_yes").click(); await tick(80);
+    assert.strictEqual(count("c", "Zebra Nerite"), 4, "the purchase raised the existing animal's count"); assert.strictEqual(tank("c").livestock.length, 3, "no misspelled extra row");
+    const bought = JSON.parse(JSON.parse(files["fishroom/log.json"]).pop().description);
+    assert.deepStrictEqual([bought.type, bought.what, bought.count, bought.price, bought.cat, bought.tankId], ["added", "Zebra Nerite", 2, 18, "Fish", "c"]);
+    assert.strictEqual(R.getElementById("ov"), null, "the form closed");
+    // a brand new kind makes its own row
+    R.getElementById("buyopen").click(); await tick(); set("bcat", "Fish", "change"); await tick(); set("bfor", "c", "change"); await tick();
+    set("bwhat_sel", "__other__", "change"); await tick(); set("bwhat", "Otocinclus"); set("bqty", "3"); set("bprice", "9"); R.getElementById("bsave").click(); await tick(80);
+    assert.strictEqual(count("c", "Otocinclus"), 3); assert.ok(toast.includes("added to this tank's livestock"), toast);
+    // things that aren't animals stay a plain purchase
+    R.getElementById("buyopen").click(); await tick(); set("bcat", "Equipment", "change"); await tick(); set("bfor", "c", "change"); await tick();
+    assert.strictEqual(R.getElementById("bwhat_sel"), null); set("bwhat", "Heater"); set("bprice", "20"); R.getElementById("bsave").click(); await tick(80);
+    assert.strictEqual(JSON.parse(JSON.parse(files["fishroom/log.json"]).pop().description).type, "expense"); assert.strictEqual(tank("c").livestock.length, 4);
+
     // tank editor: the same animal on two rows is refused
     await openTank("Community"); R.getElementById("editbtn").click(); await tick();
     R.querySelector("[data-addrow=ls]").click();
