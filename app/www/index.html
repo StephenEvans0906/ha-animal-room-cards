@@ -6,25 +6,87 @@
 <meta name="color-scheme" content="dark">
 <title>Fish Room</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #0b1a1f; color: #e6f4f3; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 24px; box-sizing: border-box; text-align: center; gap: 12px; }
-  .logo { font-size: 64px; line-height: 1; }
-  h1 { margin: 0; font-size: 28px; color: #3fc8c0; }
-  p { margin: 0; max-width: 28em; opacity: .85; }
-  .build { margin-top: 24px; font-size: 13px; opacity: .6; font-variant-numeric: tabular-nums; }
+  :root { --bg: #0b1a1f; --card: #12262d; --line: #24414a; --ink: #e6f4f3; --muted: #9cb8b6; --accent: #3fc8c0; --warn: #f0b44a; --bad: #f07a6c; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); box-sizing: border-box; }
+  header { display: flex; align-items: center; gap: 10px; margin: 8px 0 16px; }
+  header .logo { font-size: 32px; line-height: 1; }
+  h1 { margin: 0; font-size: 24px; color: var(--accent); }
+  h2 { margin: 0 0 8px; font-size: 17px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 8px; }
+  .stat { text-align: center; background: #0e2026; border-radius: 10px; padding: 8px 4px; }
+  .stat b { display: block; font-size: 24px; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 13px; color: var(--muted); }
+  .muted { color: var(--muted); font-size: 14px; }
+  button, .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--line); background: #183239; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; margin-top: 10px; }
+  button.primary, .btn.primary { background: var(--accent); border-color: var(--accent); color: #062124; }
+  button:disabled { opacity: .5; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row > * { margin-top: 10px; }
+  input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  textarea { width: 100%; box-sizing: border-box; min-height: 140px; margin-top: 8px; border-radius: 10px; border: 1px solid var(--line); background: #0e2026; color: var(--ink); font: 13px/1.4 ui-monospace, monospace; padding: 10px; }
+  ul.tanks { list-style: none; margin: 6px 0 0; padding: 0; }
+  ul.tanks li { padding: 8px 0; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 8px; }
+  ul.tanks li:first-child { border-top: 0; }
+  .msg { border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; }
+  .msg.ok { background: #123a33; border: 1px solid var(--accent); }
+  .msg.bad { background: #3a1d1a; border: 1px solid var(--bad); }
+  .msg.warn { background: #3a2e14; border: 1px solid var(--warn); }
+  .hidden { display: none !important; }
+  footer { margin-top: 18px; font-size: 13px; color: var(--muted); text-align: center; }
+  footer div + div { margin-top: 2px; }
 </style>
 </head>
 <body>
 <main>
-  <div class="logo" aria-hidden="true">🐠</div>
-  <h1>Fish Room</h1>
-  <p>App shell is installed. Your tanks come in the next steps.</p>
-  <div class="build" id="build">Build: local</div>
+  <header><div class="logo" aria-hidden="true">🐠</div><h1>Fish Room</h1></header>
+
+  <div id="msg" class="msg hidden" role="status" aria-live="polite"></div>
+
+  <section class="card" id="onphone">
+    <h2>On This Phone</h2>
+    <div class="stats">
+      <div class="stat"><b id="c_tanks">–</b><span>Tanks</span></div>
+      <div class="stat"><b id="c_log">–</b><span>Log Entries</span></div>
+      <div class="stat"><b id="c_sup">–</b><span>Supplies</span></div>
+    </div>
+    <div class="muted" id="c_detail">Loading…</div>
+  </section>
+
+  <section class="card" id="importcard">
+    <h2>Import From Home Assistant</h2>
+    <div class="muted">On the Fish Room page in Home Assistant, tap Export, then JSON Backup. Download it, or tap Copy and paste it here.</div>
+    <div class="row">
+      <label class="btn primary" for="file">📂 Import Backup File</label>
+      <button id="pasteopen">📋 Paste Backup</button>
+    </div>
+    <input type="file" id="file" accept="application/json,.json,text/plain">
+    <div id="pastebox" class="hidden">
+      <textarea id="pastetext" placeholder="Paste the backup here" aria-label="Backup text"></textarea>
+      <div class="row"><button id="pastecancel">Cancel</button><button class="primary" id="pastego">Check Backup</button></div>
+    </div>
+  </section>
+
+  <section class="card hidden" id="preview">
+    <h2>Backup Found</h2>
+    <div class="stats">
+      <div class="stat"><b id="p_tanks"></b><span>Tanks</span></div>
+      <div class="stat"><b id="p_log"></b><span>Log Entries</span></div>
+      <div class="stat"><b id="p_sup"></b><span>Supplies</span></div>
+    </div>
+    <div class="muted" id="p_detail"></div>
+    <div class="row"><button id="pcancel">Cancel</button><button class="primary" id="pgo">Import</button></div>
+  </section>
+
+  <section class="card hidden" id="tankcard">
+    <h2>Tanks</h2>
+    <ul class="tanks" id="tanklist"></ul>
+  </section>
+
+  <footer><div id="storage"></div><div id="build">Build: local</div></footer>
 </main>
-<script>
-  fetch("build.json").then((r) => r.json()).then((b) => {
-    document.getElementById("build").textContent = `Build ${b.number} · ${b.commit.slice(0, 7)} · ${b.date}`;
-  }).catch(() => {});
-</script>
+<script src="store.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
