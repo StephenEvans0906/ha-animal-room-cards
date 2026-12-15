@@ -1,0 +1,52 @@
+name: emulator
+# Installs the newest APK on a real Android emulator: over the previous build, with data on the phone,
+# and checks it opens, keeps the data, opens a tank and handles Back. Screenshots are kept as an artifact.
+on:
+  workflow_run:
+    workflows: [apk]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: [".github/workflows/emulator.yml", "app/scripts/emulator-check.py"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: emulator
+  cancel-in-progress: true
+jobs:
+  check:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the two newest APKs (this build and the one before it)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ids=$(gh run list --workflow apk --status success --branch main --limit 2 --json databaseId --jq '.[].databaseId')
+          set -- $ids
+          gh run download "$1" -n fish-room-apk -D new
+          if [ -n "${2:-}" ]; then gh run download "$2" -n fish-room-apk -D prev || true; fi
+          ls -la new prev 2>/dev/null || true
+      - name: Let the emulator use hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: python3 app/scripts/emulator-check.py new/fish-room.apk $(ls prev/fish-room.apk 2>/dev/null || true)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator-shots
+          path: emulator-shots
