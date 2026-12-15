@@ -153,6 +153,8 @@ class RoomCardBase extends HTMLElement {
       }
       this._render();
     }, { type: "todo/item/subscribe", entity_id: eid }));
+    // a list that doesn't exist (yet) just stays empty instead of throwing
+    this._subs.forEach((p) => p && p.catch && p.catch(() => {}));
   }
   _items(eid) { return this._data[eid] || []; }
 
@@ -332,7 +334,7 @@ class RoomCardBase extends HTMLElement {
       <div class="muted small" style="flex-basis:100%">${msg ? `${msg}<br>` : ""}Tap For Sales, Purchases &amp; Net ›</div>
     </button>`;
   }
-  _moneyModalHtml({ logEid, logOpts, entityLabel, sales = [], spends = [], extraKvs = [], byHtml }) {
+  _moneyModalHtml({ logEid, logOpts, entityLabel, sales = [], spends = [], extraKvs = [], byHtml, footHtml = "" }) {
     const yr = todayStr().slice(0, 4);
     const hasSales = sales.length > 0;
     const realSales = sales.filter((e) => !e.isTrade);
@@ -428,6 +430,7 @@ class RoomCardBase extends HTMLElement {
     return `<div class="overlay" id="ov"><div class="modal"><div class="mhead"><div class="mtitle">Money</div><button class="x" id="close">✕</button></div>
       ${kvsHtml}${everySaleHtml}${byHtml}${catHtml}${everyBuyHtml}${buyersHtml}
       <div class="row2" style="margin-top:14px"><button class="primary alt" id="moneybuy">🧾 Purchase</button><button class="primary alt" id="moneysale">💵 Sale</button></div>
+      ${footHtml}
     </div></div>`;
   }
 
@@ -453,6 +456,7 @@ class RoomCardBase extends HTMLElement {
     return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Purchase</div><button class="x" id="close">✕</button></div>
       ${cfg.hint ? `<div class="muted small">${esc(cfg.hint)}</div>` : ""}
       ${body}
+      ${cfg.extraHtml || ""}
       <label>Date<input id="bdate" type="date" value="${todayStr()}"></label>
       <button class="primary wide" id="bsave" ${s.busy ? "disabled" : ""}>Save</button>
     </div></div>`;
@@ -620,7 +624,7 @@ class RoomCardBase extends HTMLElement {
     const close = () => { Object.assign(s, { open: null, modal: null, confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, bcat: null, bfor: "", saleType: "Sold", saleFor: "", saleCat: null }); this._render(); };
     r.getElementById("close")?.addEventListener("click", close);
     const ov = r.getElementById("ov"); if (ov) ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
-    const openBuy = () => { Object.assign(s, { modal: "buy", bcat: null, bfor: "", open: null, editing: null, editLog: null, confirmDel: null }); this._render(); };
+    const openBuy = () => { Object.assign(s, { modal: "buy", bcat: null, bfor: "", bsup: false, bsupName: "", open: null, editing: null, editLog: null, confirmDel: null }); this._render(); };
     const openSale = () => { Object.assign(s, { modal: "sale", saleType: "Sold", saleFor: "", saleCat: null, open: null, editing: null, editLog: null, confirmDel: null }); this._render(); };
     r.getElementById("buyopen")?.addEventListener("click", openBuy);
     r.getElementById("moneybuy")?.addEventListener("click", openBuy);

@@ -1,7 +1,7 @@
 // Reptile Room + Fish Room cards for Home Assistant.
 // Data lives in local_todo lists; each item's description is a JSON record.
 (() => {
-const { esc, parse, todayStr, dnum, addDays, daysBetween, nextSat, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG, readSensor, resolveTgt, loadHist, histChartHtml, RoomCardBase, STYLE } = window.ARC;
+const { esc, parse, todayStr, dnum, DAY, addDays, daysBetween, nextSat, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG, readSensor, resolveTgt, loadHist, histChartHtml, RoomCardBase, STYLE } = window.ARC;
 
 // ======================= REPTILES =======================
 const R_ANIMALS = "todo.reptiles", R_LOG = "todo.reptile_log", R_FREEZER = "todo.reptile_freezer";
@@ -760,14 +760,112 @@ class ReptileRoomCard extends RoomCardBase {
 }
 
 // ======================= FISH =======================
-const F_TANKS = "todo.fish_tanks", F_LOG = "todo.fish_log";
-const F_LABEL = { wc: "Water Change", test: "Test", loss: "Loss", birth: "Birth", berried: "Berried", molt: "Molt", filter: "Filter Clean", dose: "Dose", sale: "Sale", expense: "Expense", count: "Count", added: "Added", note: "Note", trim: "Trim" };
+const F_TANKS = "todo.fish_tanks", F_LOG = "todo.fish_log", F_SUP = "todo.fish_supplies";
+const F_LABEL = { wc: "Water Change", test: "Test", feed: "Fed", loss: "Loss", birth: "Birth", berried: "Berried", molt: "Molt", filter: "Filter Clean", dose: "Dose", sale: "Sale", expense: "Expense", count: "Count", added: "Added", note: "Note", trim: "Trim" };
 const F_FIELDS = {
-  wc: ["pct"], test: [], loss: ["what", "count"], birth: ["what", "count"], berried: ["count"], molt: ["what"], filter: ["what"], dose: ["what"],
+  wc: ["pct"], test: [], feed: ["what", "amount", "unit"], loss: ["what", "count"], birth: ["what", "count"], berried: ["count"], molt: ["what"], filter: ["what"], dose: ["what", "amount", "unit"],
   sale: ["what", "count", "price", "buyer", "cat"], expense: ["what", "count", "price", "cat"], count: ["what", "count"], added: ["what", "count", "price"], note: [], trim: [],
 };
-const F_PH = { what: "What", count: "How many", pct: "Percent changed", price: "Price $ (total)", buyer: "Buyer / from" };
-const F_PH_BY = { molt: { what: "Who molted (e.g. Prawn, Pluto)" }, berried: { count: "Berried females seen" }, count: { count: "How many now (recount)" }, expense: { what: "What (e.g. 20 Fire Red, FX4 impeller, food)", price: "Total paid $ (with shipping/tax)" }, filter: { what: "Which (blank = all filters)" } };
+const F_NUM = ["count", "pct", "price", "amount"];
+const F_PH = { what: "What", count: "How many", pct: "Percent changed", price: "Price $ (total)", buyer: "Buyer / from", amount: "Amount", unit: "Unit" };
+const F_PH_BY = { molt: { what: "Who molted (e.g. Prawn, Pluto)" }, berried: { count: "Berried females seen" }, count: { count: "How many now (recount)" }, expense: { what: "What (e.g. 20 Fire Red, FX4 impeller, food)", price: "Total paid $ (with shipping/tax)" }, filter: { what: "Which (blank = all filters)" }, dose: { what: "Product (e.g. Easy Green)" }, feed: { what: "Food (e.g. pellets, bloodworms)" } };
+const DOSE_UNITS = ["mL", "drops", "pumps", "capfuls", "tsp", "g", "tablets"];
+const FEED_UNITS = ["pinches", "pellets", "cubes", "wafers", "scoops", "g", "tsp", "tablets"];
+const WDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const wday = (s) => new Date(dnum(s)).getUTCDay();
+// ---- water tests ----
+// Known values; a tank's waterParams list [{k, lo, hi}] picks which it tracks. Custom values carry their own name and unit.
+const WP = {
+  temp: { n: "Temp", u: "°F", al: ["temp", "temperature"] },
+  ph: { n: "pH", u: "", al: ["ph"] },
+  nh3: { n: "Ammonia", u: "ppm", al: ["ammonia", "nh3", "nh4"] },
+  no2: { n: "Nitrite", u: "ppm", al: ["nitrite", "no2"] },
+  no3: { n: "Nitrate", u: "ppm", al: ["nitrate", "no3"] },
+  gh: { n: "GH", u: "dGH", al: ["gh"] },
+  kh: { n: "KH", u: "dKH", al: ["kh"] },
+  tds: { n: "TDS", u: "ppm", al: ["tds"] },
+  po4: { n: "Phosphate", u: "ppm", al: ["phosphate", "po4"] },
+  sg: { n: "Salinity", u: "SG", al: ["salinity", "sg", "specific gravity"] },
+  alk: { n: "Alkalinity", u: "dKH", al: ["alkalinity", "alk"] },
+  ca: { n: "Calcium", u: "ppm", al: ["calcium", "ca"] },
+  mg: { n: "Magnesium", u: "ppm", al: ["magnesium", "mg"] },
+};
+const WP_DEFAULT = ["temp", "ph", "nh3", "no2", "no3", "gh", "kh"];
+const N3 = { nh3: [0, 0], no2: [0, 0] };
+// Common guideline ranges; every value is editable per tank.
+const WPRESETS = [
+  ["tropical", "Tropical Community", { temp: [75, 80], ph: [6.5, 7.5], ...N3, no3: [0, 20], gh: [4, 12], kh: [3, 8] }],
+  ["planted", "Planted (CO2)", { temp: [72, 80], ph: [6.0, 7.2], ...N3, no3: [0, 20], gh: [3, 10], kh: [2, 6] }],
+  ["neo", "Neocaridina Shrimp", { temp: [68, 78], ph: [6.5, 8.0], ...N3, no3: [0, 20], gh: [6, 12], kh: [2, 8], tds: [150, 300] }],
+  ["caridina", "Caridina Shrimp", { temp: [68, 74], ph: [5.8, 6.8], ...N3, no3: [0, 20], gh: [4, 6], kh: [0, 1], tds: [100, 160] }],
+  ["livebearer", "Livebearers", { temp: [72, 80], ph: [7.0, 8.2], ...N3, no3: [0, 20], gh: [10, 20], kh: [6, 12] }],
+  ["rift", "African Cichlid (Rift Lake)", { temp: [76, 82], ph: [7.8, 8.6], ...N3, no3: [0, 20], gh: [10, 20], kh: [10, 18] }],
+  ["soft", "Soft / Acidic (Discus, Tetras)", { temp: [80, 86], ph: [5.5, 7.0], ...N3, no3: [0, 20], gh: [1, 6], kh: [1, 4] }],
+  ["coldwater", "Goldfish / Coldwater", { temp: [65, 72], ph: [7.0, 8.0], ...N3, no3: [0, 20], gh: [6, 18], kh: [4, 10] }],
+  ["axolotl", "Axolotl", { temp: [60, 66], ph: [7.0, 8.0], ...N3, no3: [0, 20], gh: [7, 14], kh: [3, 8] }],
+  ["brackish", "Brackish", { temp: [75, 80], ph: [7.5, 8.5], ...N3, no3: [0, 20], sg: [1.005, 1.015] }],
+  ["marine", "Saltwater (Fish Only / Reef)", { temp: [76, 80], ph: [8.0, 8.4], ...N3, no3: [0, 10], alk: [7, 11], sg: [1.024, 1.026], ca: [400, 450], mg: [1250, 1400] }],
+  ["custom", "Custom", { temp: null, ph: null, ...N3, no3: [0, 20] }],
+];
+const presetParams = (key) => { const p = WPRESETS.find((x) => x[0] === key); return p ? Object.entries(p[2]).map(([k, r]) => (r ? { k, lo: r[0], hi: r[1] } : { k })) : []; };
+const wpOf = (t) => (Array.isArray(t.waterParams) && t.waterParams.length ? t.waterParams : WP_DEFAULT.map((k) => ({ k })));
+const wpName = (p) => p.name || (WP[p.k] && WP[p.k].n) || p.k;
+const wpUnit = (p) => (p.unit != null ? p.unit : WP[p.k] ? WP[p.k].u : "");
+const wpNameByKey = (k) => (WP[k] ? WP[k].n : k.replace(/^c_/, "").replace(/_/g, " "));
+const fmtNum = (v) => String(+(+v).toFixed(3));
+const fmtVal = (p, v) => { const u = wpUnit(p); return `${fmtNum(v)}${u === "°F" ? "°F" : u ? ` ${u}` : ""}`; };
+const hasRange = (p) => p.lo != null || p.hi != null;
+const rangeTxt = (p) => (!hasRange(p) ? "" : p.lo == null ? `≤${fmtNum(p.hi)}` : p.hi == null ? `≥${fmtNum(p.lo)}` : p.lo === p.hi ? fmtNum(p.lo) : `${fmtNum(p.lo)}–${fmtNum(p.hi)}`);
+const outOf = (p, v) => (p.lo != null && v < p.lo) || (p.hi != null && v > p.hi);
+// "Nitrate: 0-20", "Copper (ppm): 0", "Phosphate:", "TDS: <300" -> {k, lo, hi[, name, unit]}
+const parseWpLine = (line) => {
+  const m = /^(.+?)(?:\s*\(([^)]*)\))?\s*(?::\s*(.*))?$/.exec(line.trim());
+  if (!m) return null;
+  const name = m[1].trim(), unit = (m[2] || "").trim(), rng = (m[3] || "").trim();
+  if (!name) return null;
+  const low = name.toLowerCase();
+  const k = Object.keys(WP).find((key) => WP[key].al.includes(low));
+  const out = k ? { k } : { k: `c_${low.replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "")}`, name, unit };
+  if (!rng) return out;
+  let r;
+  if ((r = /^(\d*\.?\d+)\s*(?:-|–|to)\s*(\d*\.?\d+)$/.exec(rng))) { out.lo = Math.min(+r[1], +r[2]); out.hi = Math.max(+r[1], +r[2]); }
+  else if ((r = /^(?:<=?|≤|max|up to)\s*(\d*\.?\d+)$/i.exec(rng))) out.hi = +r[1];
+  else if ((r = /^(?:>=?|≥|min|at least)\s*(\d*\.?\d+)$/i.exec(rng))) out.lo = +r[1];
+  else if ((r = /^(\d*\.?\d+)$/.exec(rng))) { out.lo = +r[1]; out.hi = +r[1]; }
+  else return { error: `Can't read the range "${rng}" for ${name}. Use low-high, like 6.5-7.5.` };
+  return out;
+};
+const wpLine = (p) => `${wpName(p)}${p.name && p.unit ? ` (${p.unit})` : ""}:${hasRange(p) ? ` ${rangeTxt(p).replace("–", "-").replace("≤", "<").replace("≥", ">")}` : ""}`;
+// One value's history as a small SVG chart: target band shaded, water changes as dashed lines, out-of-range dots in red.
+const testChartHtml = (p, pts, wcDates) => {
+  if (pts.length < 2) return `<div class="muted small">Log at least 2 tests with ${esc(wpName(p))} to see a graph.</div>`;
+  const W = 300, H = 90, today = todayStr();
+  const t0 = dnum(pts[0].date), t1 = Math.max(dnum(today), dnum(pts[pts.length - 1].date)), span = t1 - t0 || DAY;
+  const ys = pts.map((x) => x.v).concat([p.lo, p.hi].filter((x) => x != null));
+  let y0 = Math.min(...ys), y1 = Math.max(...ys); const pad = (y1 - y0) * 0.12 || Math.max(Math.abs(y1) * 0.1, 0.5); y0 -= pad; y1 += pad;
+  const px = (d) => ((dnum(d) - t0) / span) * W, py = (v) => H - ((v - y0) / (y1 - y0)) * H;
+  let band = "";
+  if (hasRange(p)) {
+    const top = py(p.hi != null ? p.hi : y1), bot = py(p.lo != null ? p.lo : y0);
+    band = bot - top < 1.5 ? `<line x1="0" x2="${W}" y1="${top.toFixed(1)}" y2="${top.toFixed(1)}" stroke="var(--t-ok)" stroke-width="2" opacity=".5" vector-effect="non-scaling-stroke"/>`
+      : `<rect x="0" y="${top.toFixed(1)}" width="${W}" height="${(bot - top).toFixed(1)}" fill="var(--t-ok)" opacity=".15"/>`;
+  }
+  const wcs = wcDates.filter((d) => dnum(d) >= t0 && dnum(d) <= t1).map((d) => `<line x1="${px(d).toFixed(1)}" x2="${px(d).toFixed(1)}" y1="0" y2="${H}" stroke="var(--t-sky, #7cc4ff)" stroke-dasharray="3 3" opacity=".45" vector-effect="non-scaling-stroke"/>`).join("");
+  const line = pts.map((x) => `${px(x.date).toFixed(1)},${py(x.v).toFixed(1)}`).join(" ");
+  const dots = pts.map((x) => `<circle cx="${px(x.date).toFixed(1)}" cy="${py(x.v).toFixed(1)}" r="2.6" fill="${outOf(p, x.v) ? "var(--t-late)" : "var(--t-accent)"}"/>`).join("");
+  const vals = pts.map((x) => x.v), inN = pts.filter((x) => !outOf(p, x.v)).length;
+  return `<svg class="hist wchart2" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${band}${wcs}<polyline points="${line}" fill="none" stroke="var(--t-accent)" stroke-width="1.6" vector-effect="non-scaling-stroke"/>${dots}</svg>
+    <div class="muted small">${esc(prettyShort(pts[0].date))} – ${esc(prettyShort(pts[pts.length - 1].date))} · low ${esc(fmtVal(p, Math.min(...vals)))} · high ${esc(fmtVal(p, Math.max(...vals)))}${hasRange(p) ? ` · ${inN} of ${pts.length} tests in the green target band` : ""}${wcs ? " · dashed lines = water changes" : ""}</div>`;
+};
+// ---- export ----
+const csvCell = (v) => {
+  if (v == null) return "";
+  if (typeof v === "number") return String(v);
+  let s = String(v);
+  if (/^[=+\-@]/.test(s)) s = `'${s}`;
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+const toCsv = (rows) => rows.map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
 const GEAR_KINDS = ["canister", "hob", "sponge", "co2", "chiller", "wavemaker", "airpump", "heater", "light", "other"];
 const GEAR_DAYS = { canister: 60, hob: 30, sponge: 90, co2: 30, chiller: 90, wavemaker: 90, airpump: 180 };
 const F_GROUPS = ["Fish", "Amphibian", "Invert", "Shrimp", "Other"];
@@ -776,7 +874,7 @@ const EXP_CATS = ["Shrimp", "Fish", "Snails", "Plants", "Equipment", "Food", "Su
 const sinceTxt = (s) => { if (!s) return ""; if (/^\d{4}-\d{2}-\d{2}$/.test(s)) { const d = daysBetween(s, todayStr()); return `${new Date(dnum(s)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })} (${d >= 60 ? `${Math.round(d / 30.4)} mo` : `${d} days`})`; } if (/^\d{4}-\d{2}$/.test(s)) return new Date(dnum(s + "-01")).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }); return s; };
 
 class FishRoomCard extends RoomCardBase {
-  constructor() { super(); this.LISTS = [F_TANKS, F_LOG, "todo.fish_notes"]; this.SETTINGS_LIST = "todo.fish_notes"; this.PAGE = "fish"; this.ACCENTS = { aqua: "#3fc8c0", coral: "#f08a6c", violet: "#9b8cf0", gold: "#e2b54a", lime: "#8fd14f" }; this.THEME = F_THEME; }
+  constructor() { super(); this.LISTS = [F_TANKS, F_LOG, "todo.fish_notes", F_SUP]; this.SETTINGS_LIST = "todo.fish_notes"; this.PAGE = "fish"; this.ACCENTS = { aqua: "#3fc8c0", coral: "#f08a6c", violet: "#9b8cf0", gold: "#e2b54a", lime: "#8fd14f" }; this.THEME = F_THEME; }
   _model() {
     const logs = this._items(F_LOG).map((l) => ({ ...l, _d: parse(l.description) })).sort((a, b) => (a._d.sortKey || 0) - (b._d.sortKey || 0));
     const today = todayStr();
@@ -832,7 +930,28 @@ class FishRoomCard extends RoomCardBase {
       });
       const gearDue = gear.filter((g) => g.late || g.due);
       const livestock = Array.isArray(t.livestock) ? t.livestock : [];
-      return { ...t, logs: mine, lastWc, lastFilter, status, statusText, nextWc, moltInfo, est, estFrom, berriedLast, health, gear, gearDue, livestock };
+      // water tests: latest value of each tracked value, flagged when outside its target
+      const wp = wpOf(t), tests = mine.filter((l) => l._d.type === "test");
+      const lastTest = tests.length ? tests[tests.length - 1] : null;
+      const latest = {};
+      for (let i = tests.length - 1; i >= 0; i--) wp.forEach((p) => { const v = tests[i]._d[`p_${p.k}`]; if (latest[p.k] == null && v != null && v !== "" && !isNaN(+v)) latest[p.k] = { v: +v, date: tests[i]._d.date }; });
+      const outRange = t.planned ? [] : wp.filter((p) => latest[p.k] && outOf(p, latest[p.k].v)).map((p) => ({ p, v: latest[p.k].v }));
+      // feeding: optional "every N days" schedule that skips fasting days
+      const feeds = mine.filter((l) => l._d.type === "feed"), lastFed = feeds.length ? feeds[feeds.length - 1] : null;
+      const feedDays = +t.feedDays > 0 ? +t.feedDays : 0, fastDays = Array.isArray(t.fastDays) ? t.fastDays.filter((d) => WDAYS.includes(d)) : [];
+      let feedStatus = null, feedText = "", nextFeed = null;
+      if (feedDays && !t.planned) {
+        if (!lastFed) { feedStatus = "due"; feedText = "No Feeding Logged"; }
+        else {
+          nextFeed = addDays(lastFed._d.date, feedDays);
+          for (let i = 0; i < 7 && fastDays.includes(WDAYS[wday(nextFeed)]); i++) nextFeed = addDays(nextFeed, 1);
+          const left = daysBetween(today, nextFeed);
+          if (left <= 0 && fastDays.includes(WDAYS[wday(today)])) { feedStatus = "ok"; feedText = "Fast Day"; }
+          else { feedStatus = left < 0 ? "late" : left === 0 ? "due" : "ok"; feedText = left < 0 ? `Feed Overdue ${-left}d` : left === 0 ? "Feed Due Today" : `Next Feed in ${left}d`; }
+        }
+      }
+      const doses = (Array.isArray(t.doses) ? t.doses : []).filter((d) => d && d.what);
+      return { ...t, logs: mine, lastWc, lastFilter, status, statusText, nextWc, moltInfo, est, estFrom, berriedLast, health, gear, gearDue, livestock, wp, tests, lastTest, latest, outRange, lastFed, feedDays, fastDays, feedStatus, feedText, nextFeed, doses };
     });
     const tanksById = {}; tanks.forEach((t) => { tanksById[t.id] = t; });
     const sales = logs.filter((l) => l._d.type === "sale" && l._d.price != null);
@@ -855,13 +974,28 @@ class FishRoomCard extends RoomCardBase {
       const d = l._d, t = tanksById[d.tankId];
       return { item: l, date: d.date || "", sortKey: d.sortKey || 0, price: +d.price || 0, entity: t ? t.name : "General", cat: d.type === "added" ? (d.cat || "Livestock") : (d.cat || "Other"), what: d.what || "" };
     });
-    return { tanks, tanksById, logs, sales, spend, money: { year: sum(year), byCat, spentYear: sum(spendYear), hasYearActivity, moneySales, moneySpends } };
+    const supplies = this._items(F_SUP).map((it) => {
+      const d = parse(it.description), qty = d.qty != null && d.qty !== "" && !isNaN(+d.qty) ? +d.qty : null;
+      const low = d.low != null && d.low !== "" && !isNaN(+d.low) && qty != null && qty <= +d.low;
+      const exp = /^\d{4}-\d{2}-\d{2}$/.test(d.expires || "") ? d.expires : null, expIn = exp ? daysBetween(today, exp) : null;
+      return { ...d, uid: it.uid, name: it.summary, qty, low, exp, expired: expIn != null && expIn < 0, expSoon: expIn != null && expIn >= 0 && expIn <= 30 };
+    }).sort((a, b) => a.name.localeCompare(b.name));
+    return { tanks, tanksById, logs, sales, spend, supplies, money: { year: sum(year), byCat, spentYear: sum(spendYear), hasYearActivity, moneySales, moneySpends } };
   }
   _editFields(d) {
     const f = [["date", "Date"], ["tankId", "Tank", "select"], ["type", "What happened", "select"]];
-    (F_FIELDS[d.type] || []).forEach((k) => f.push([k, (F_PH_BY[d.type] && F_PH_BY[d.type][k]) || (k === "cat" ? "Category" : F_PH[k]), k === "cat" ? "select" : ["count", "pct", "price"].includes(k) ? "num" : ""]));
+    (F_FIELDS[d.type] || []).forEach((k) => f.push([k, (F_PH_BY[d.type] && F_PH_BY[d.type][k]) || (k === "cat" ? "Category" : F_PH[k]), k === "cat" ? "select" : F_NUM.includes(k) ? "num" : ""]));
+    if (d.type === "test") {
+      const tk = this._items(F_TANKS).map((x) => parse(x.description)).find((x) => x.id === d.tankId) || {};
+      const keys = [...new Set(wpOf(tk).map((p) => p.k).concat(Object.keys(d).filter((k) => k.startsWith("p_")).map((k) => k.slice(2))))];
+      keys.forEach((k) => { const p = wpOf(tk).find((x) => x.k === k) || { k, name: wpNameByKey(k) }; const u = wpUnit(p); f.push([`p_${k}`, `${wpName(p)}${u ? ` (${u})` : ""}`, "num"]); });
+    }
     f.push(["note", "Note"]);
     return f;
+  }
+  _paramsTxt(d) {
+    const tk = this._items(F_TANKS).map((x) => parse(x.description)).find((x) => x.id === d.tankId) || {};
+    return Object.keys(d).filter((k) => k.startsWith("p_") && d[k] != null && d[k] !== "").map((k) => { const p = wpOf(tk).find((x) => x.k === k.slice(2)) || { k: k.slice(2), name: wpNameByKey(k.slice(2)) }; return `${wpName(p)} ${fmtVal(p, d[k])}`; });
   }
   _editOptions(k) {
     if (k === "type") return Object.keys(F_LABEL).map((t) => [t, F_LABEL[t]]);
@@ -877,6 +1011,8 @@ class FishRoomCard extends RoomCardBase {
     if (d.count) out += ` · ${d.count}`;
     if (d.pct) out += ` · ${d.pct}%`;
     if (d.price != null && d.price !== "") out += ` · $${+(+d.price).toFixed(2)}`;
+    if (d.amount != null && d.amount !== "") out += ` · ${fmtNum(d.amount)}${d.unit ? ` ${d.unit}` : ""}`;
+    this._paramsTxt(d).forEach((x) => { out += ` · ${x}`; });
     return out;
   }
   _formatLog(l, opts) {
@@ -888,6 +1024,8 @@ class FishRoomCard extends RoomCardBase {
     if (d.count) bits.push(`${d.count}`);
     if (d.pct) bits.push(`${d.pct}%`);
     if (d.price != null && d.price !== "") bits.push(fmtMoney(d.price));
+    if (d.amount != null && d.amount !== "") bits.push(`${fmtNum(d.amount)}${d.unit ? ` ${d.unit}` : ""}`);
+    bits.push(...this._paramsTxt(d));
     if (d.buyer) bits.push(`→ ${d.buyer}`);
     return bits.join(" · ");
   }
@@ -899,13 +1037,19 @@ class FishRoomCard extends RoomCardBase {
       showQty: true,
       whatPh: "e.g. 20 Fire Red, FX4 impeller, food",
       hint: "Livestock, plants, food, filters, meds: anything you paid for. Livestock that arrived goes in as Added on its tank instead (with the price) so counts update.",
+      extraHtml: this._items(F_SUP).length ? `<label class="chk"><input type="checkbox" id="bsup" ${this._state.bsup ? "checked" : ""}> Add to Supplies <span class="muted small" id="bsupname">${esc(this._state.bsupName || "")}</span></label>` : "",
       onSubmit: async ({ what, price, cat, forVal, qty, note, date }) => {
         const d = { type: "expense", what, price, cat };
         if (forVal) d.tank = forVal;
         if (qty != null) d.count = qty;
         if (note) d.note = note;
         if (date && date !== todayStr()) d.date = date;
-        return this._logVia("fish_log", d, "buy", F_LOG);
+        const sup = this._state.bsup ? this._supMatch(what) : null;
+        const ok = await this._logVia("fish_log", d, "buy", F_LOG);
+        if (ok && sup) await this._supSave(sup, { qty: (sup.qty || 0) + (qty != null ? qty : 1) }, `Supplies: ${sup.name} now`);
+        else if (ok && this._state.bsup) this._toast(`⚠️ Not added to Supplies: no supply matches "${what}"`);
+        if (ok) { this._state.bsup = false; this._state.bsupName = ""; }
+        return ok;
       },
     };
   }
@@ -939,6 +1083,13 @@ class FishRoomCard extends RoomCardBase {
       <label>Livestock (one per line: Name: count, ? if unknown)<textarea id="ed_livestockTxt" rows="${Math.max(3, t.livestock.length + 1)}">${esc(t.livestock.map((x) => `${x.name}: ${x.count == null ? "?" : x.count}`).join("\n"))}</textarea></label>
       <label>Equipment to maintain (one per line: Name | kind | clean every N days)<textarea id="ed_gearTxt" rows="${Math.max(3, t.gear.length + 1)}" placeholder="FX6 | canister | 60">${esc(t.gear.map((g) => `${g.name} | ${g.kind || "other"} | ${g.every || ""}`).join("\n"))}</textarea></label>
       <div class="muted small">Kinds: ${GEAR_KINDS.join(", ")}. Leave days blank to use the default (canister 60, HOB 30, sponge 90, CO2 30, chiller 90).</div>
+      <label>Water Preset<select id="ed_waterPreset"><option value="">None (default values, no targets)</option>${WPRESETS.map(([k, n]) => `<option value="${k}" ${k === (t.waterPreset || "") ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
+      <label>Water Values To Track (one per line: Name: low-high)<textarea id="ed_wpTxt" rows="${Math.max(4, (t.waterParams || []).length + 1)}" placeholder="pH: 6.5-7.5">${esc((Array.isArray(t.waterParams) ? t.waterParams : []).map(wpLine).join("\n"))}</textarea></label>
+      <div class="muted small">Picking a preset fills these in; change any range. Blank = ${WP_DEFAULT.map((k) => WP[k].n).join(", ")} with no targets. Units: Temp °F, GH dGH, KH and Alkalinity dKH, Salinity specific gravity, the rest ppm. Also available: TDS, Phosphate, Salinity, Alkalinity, Calcium, Magnesium. Add your own with a unit: Copper (ppm): 0</div>
+      <div class="row2"><label>Feed every (days, blank = no schedule)<input id="ed_feedDays" inputmode="numeric" value="${+t.feedDays > 0 ? esc(t.feedDays) : ""}"></label>${inp("food", "Usual Food", "e.g. pellets")}</div>
+      <label>Fasting Days<input id="ed_fastTxt" value="${esc((t.fastDays || []).join(", "))}" placeholder="e.g. Sun"></label>
+      <label>Regular Doses (one per line: Product | amount | unit)<textarea id="ed_dosesTxt" rows="${Math.max(2, (t.doses || []).length + 1)}" placeholder="Easy Green | 2 | pumps">${esc((t.doses || []).map((d) => `${d.what} | ${d.amount ?? ""} | ${d.unit || ""}`).join("\n"))}</textarea></label>
+      <div class="muted small">Dose units: ${DOSE_UNITS.join(", ")}. Each regular dose gets a one-tap button.</div>
       ${ta("stock", "Stock notes", 2)}${ta("equipment", "Equipment notes", 2)}${ta("lights", "Lights", 2)}${ta("plants", "Plants", 3)}${ta("notes", "Notes", 5)}
       <label class="chk"><input type="checkbox" id="ed_planned" ${t.planned ? "checked" : ""}> Planned (not set up yet)</label>
       <div class="row2" style="margin-top:12px"><button class="primary alt" id="edcancel">Cancel</button><button class="primary" id="edsave">Save</button></div>
@@ -965,6 +1116,36 @@ class FishRoomCard extends RoomCardBase {
       gear.push({ name, kind, every: days ? +days : (GEAR_DAYS[kind] || null), last: prev ? prev.last || null : null });
     }
     fields.equipmentList = gear;
+    fields.waterPreset = g("ed_waterPreset");
+    const wps = [];
+    for (const line of g("ed_wpTxt").split("\n").map((x) => x.trim()).filter(Boolean)) {
+      const p = parseWpLine(line);
+      if (!p) continue;
+      if (p.error) { this._toast(p.error); return; }
+      if (!wps.some((x) => x.k === p.k)) wps.push(p);
+    }
+    fields.waterParams = wps;
+    const fd = g("ed_feedDays"); if (fd && !/^\d+$/.test(fd)) { this._toast("Feed every must be whole days"); return; }
+    fields.feedDays = fd && +fd > 0 ? +fd : "";
+    fields.food = g("ed_food");
+    const fast = [];
+    for (const w of g("ed_fastTxt").split(/[\s,]+/).filter(Boolean)) {
+      const d = WDAYS.find((x) => x.toLowerCase() === w.slice(0, 3).toLowerCase());
+      if (!d) { this._toast(`Fasting days: "${w}" isn't a weekday (use Sun, Mon, ...)`); return; }
+      if (!fast.includes(d)) fast.push(d);
+    }
+    fields.fastDays = fast;
+    const doses = [];
+    for (const line of g("ed_dosesTxt").split("\n").map((x) => x.trim()).filter(Boolean)) {
+      const [what, amt, unit] = line.split("|").map((x) => (x || "").trim());
+      if (!what) continue;
+      if (amt && !/^\d*\.?\d+$/.test(amt)) { this._toast(`Dose amount for ${what} must be a number`); return; }
+      doses.push({ what, amount: amt ? +amt : null, unit: unit || "" });
+    }
+    fields.doses = doses;
+    // don't write empty lists onto tanks that never had them
+    const rawT = t ? parse((this._items(F_TANKS).find((x) => x.uid === t.uid) || {}).description) : {};
+    ["waterParams", "fastDays", "doses"].forEach((k) => { if (!fields[k].length && !(Array.isArray(rawT[k]) && rawT[k].length)) delete fields[k]; });
     if (!fields.name) { this._toast("Give it a name"); return; }
     const wc = g("ed_wcDays"); if (wc && !/^\d+$/.test(wc)) { this._toast("Water change interval must be whole days"); return; }
     fields.wcDays = wc ? +wc : 30;
@@ -979,7 +1160,8 @@ class FishRoomCard extends RoomCardBase {
       this._render();
       return;
     }
-    const ch = this._diff({ ...t, livestock: t.livestock, equipmentList: t.equipmentList || [] }, fields);
+    const raw = parse((this._items(F_TANKS).find((x) => x.uid === t.uid) || {}).description);
+    const ch = this._diff({ ...raw, name: t.name, livestock: t.livestock, equipmentList: t.equipmentList || [] }, fields);
     if (planned !== !!t.planned) ch.planned = planned;
     if (!Object.keys(ch).length) { s.editing = null; this._render(); return; }
     const res = await this._script("fish_tank_update", { tank: t.id, changes: ch });
@@ -1050,9 +1232,133 @@ class FishRoomCard extends RoomCardBase {
     }
     if (firstErr) this._toast(`⚠️ Not saved: ${firstErr}`);
   }
+  // ---- supplies (todo.fish_supplies: summary = name, description = {id, qty, unit, low, expires, note}) ----
+  _supList() {
+    return this._items(F_SUP).map((it) => { const d = parse(it.description); return { ...d, uid: it.uid, name: it.summary, qty: d.qty != null && d.qty !== "" && !isNaN(+d.qty) ? +d.qty : null }; });
+  }
+  _supMatch(what) {
+    const w = String(what || "").toLowerCase().trim();
+    if (!w) return null;
+    const hits = this._supList().filter((x) => { const n = x.name.toLowerCase().trim(); return n && (w.includes(n) || (w.length >= 3 && n.includes(w))); });
+    return hits.sort((a, b) => b.name.length - a.name.length)[0] || null;
+  }
+  async _supSave(sup, changes, label) {
+    const it = this._items(F_SUP).find((x) => x.uid === sup.uid);
+    if (!it) { this._toast("⚠️ That supply is gone (deleted elsewhere?)"); return false; }
+    const d = { ...parse(it.description), ...changes };
+    try {
+      await this._hass.callService("todo", "update_item", { entity_id: F_SUP, item: it.uid, description: JSON.stringify(d) });
+      this._toast(`✅ ${label || it.summary} ${fmtNum(d.qty || 0)}${d.unit ? ` ${d.unit}` : ""}`);
+      return true;
+    } catch (e) { this._toast(`⚠️ Not saved: ${e.message || e}`); return false; }
+  }
+  _supHtml(sup) {
+    const s = this._state, v = (k) => esc(sup && sup[k] != null ? sup[k] : "");
+    return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">${sup ? `Edit ${esc(sup.name)}` : "Add a Supply"}</div><button class="x" id="close">✕</button></div>
+      <label>Name<input id="sp_name" value="${v("name")}" placeholder="e.g. Prime, Repashy, API Master Kit"></label>
+      <div class="row2"><label>On Hand<input id="sp_qty" inputmode="decimal" value="${sup && sup.qty != null ? esc(fmtNum(sup.qty)) : ""}" placeholder="e.g. 2"></label><label>Unit<input id="sp_unit" list="spunits" value="${v("unit")}" placeholder="e.g. bottles"></label></div>
+      <datalist id="spunits">${["bottles", "boxes", "bags", "jars", "kits", "packs", "cartridges", "pads", "tubs", "oz", "lb"].map((u) => `<option value="${u}">`).join("")}</datalist>
+      <div class="row2"><label>Low When At or Below<input id="sp_low" inputmode="decimal" value="${v("low")}" placeholder="optional"></label><label>Expires<input id="sp_exp" type="date" value="${v("expires")}"></label></div>
+      <label>Note (optional)<input id="sp_note" value="${v("note")}" placeholder="Note (optional)"></label>
+      <div class="muted small">Purchases whose name matches a supply can add to its count (tick Add to Supplies on the Purchase form).</div>
+      <div class="row2" style="margin-top:12px"><button class="primary alt" id="spcancel">Cancel</button><button class="primary" id="spsave" ${s.busy === "sup" ? "disabled" : ""}>Save</button></div>
+      ${sup ? `<div class="foot"><span></span><button class="link danger" id="spdel">${s.confirmSupDel === sup.uid ? "Tap again to delete" : "🗑️ Delete"}</button></div>` : ""}
+    </div></div>`;
+  }
+  async _supSubmit(sup) {
+    const r = this.shadowRoot, s = this._state;
+    const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
+    const name = g("sp_name"), qty = g("sp_qty"), low = g("sp_low"), exp = g("sp_exp");
+    if (!name) { this._toast("Give the supply a name"); return; }
+    if (qty && !/^\d*\.?\d+$/.test(qty)) { this._toast("On hand must be a number"); return; }
+    if (low && !/^\d*\.?\d+$/.test(low)) { this._toast("Low point must be a number"); return; }
+    if (exp && !/^\d{4}-\d{2}-\d{2}$/.test(exp)) { this._toast("Pick an expiry date"); return; }
+    if (this._supList().some((x) => x.name.toLowerCase() === name.toLowerCase() && (!sup || x.uid !== sup.uid))) { this._toast(`${name} is already in Supplies`); return; }
+    const old = sup ? parse((this._items(F_SUP).find((x) => x.uid === sup.uid) || {}).description) : {};
+    const d = { id: old.id || `sup-${Date.now()}` };
+    if (qty) d.qty = +qty;
+    if (g("sp_unit")) d.unit = g("sp_unit");
+    if (low) d.low = +low;
+    if (exp) d.expires = exp;
+    if (g("sp_note")) d.note = g("sp_note");
+    s.busy = "sup"; this._render();
+    try {
+      if (sup) await this._hass.callService("todo", "update_item", { entity_id: F_SUP, item: sup.uid, rename: name, description: JSON.stringify(d) });
+      else await this._hass.callService("todo", "add_item", { entity_id: F_SUP, item: name, description: JSON.stringify(d) });
+      this._toast(`✅ ${sup ? "Saved" : "Added"} ${name}`);
+      Object.assign(s, { modal: null, supEdit: null, confirmSupDel: null });
+    } catch (e) { this._toast(`⚠️ Not saved: ${e.message || e}`); }
+    s.busy = null; this._render();
+  }
+  async _supDelete(sup) {
+    const s = this._state;
+    if (s.confirmSupDel !== sup.uid) { s.confirmSupDel = sup.uid; this._render(); return; }
+    try {
+      await this._hass.callService("todo", "remove_item", { entity_id: F_SUP, item: sup.uid });
+      this._toast(`🗑️ Deleted: ${sup.name}`);
+      Object.assign(s, { modal: null, supEdit: null, confirmSupDel: null });
+    } catch (e) { this._toast(`⚠️ Couldn't delete: ${e.message || e}`); }
+    this._render();
+  }
+  // ---- export: CSV spreadsheets and a full JSON backup ----
+  _exportYears(logs) {
+    const ys = new Set([todayStr().slice(0, 4)]);
+    logs.forEach((l) => { if (["sale", "expense", "added"].includes(l._d.type) && /^\d{4}/.test(l._d.date || "")) ys.add(l._d.date.slice(0, 4)); });
+    return [...ys].sort().reverse();
+  }
+  _exportHtml(logs) {
+    const s = this._state, years = this._exportYears(logs), yr = years.includes(s.exYear) ? s.exYear : years[0];
+    const row = (title, sub, id, extra = "") => `<div class="kv"><span>${title}<br><span class="muted small">${sub}</span>${extra}</span><span><button class="primary small" id="${id}">Download</button><br><button class="link small" id="${id}_c">Copy</button></span></div>`;
+    return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Export</div><button class="x" id="close">✕</button></div>
+      <div class="msub">Spreadsheet files (CSV) open in Excel, Google Sheets or Numbers.</div>
+      ${row("Full Log", `Every entry, one row each (${logs.length})`, "ex_log")}
+      ${row("Sales &amp; Expenses", "One year, for taxes", "ex_money", `<select id="ex_year" aria-label="Year">${years.map((y) => `<option ${y === yr ? "selected" : ""}>${y}</option>`).join("")}</select>`)}
+      ${row("Full Backup", "Tanks, log, supplies and notes (JSON)", "ex_json")}
+      <div class="muted small" style="margin-top:10px">If a download doesn't start in the Home Assistant app, tap Copy and paste it into a note or email.</div>
+    </div></div>`;
+  }
+  _exportData(kind, year) {
+    const today = todayStr();
+    const { logs, tanks, tanksById, money } = this._model();
+    const tname = (id) => (id && tanksById[id] ? tanksById[id].name : "General");
+    if (kind === "log") {
+      const keys = [...new Set(logs.flatMap((l) => Object.keys(l._d).filter((k) => k.startsWith("p_") && l._d[k] != null && l._d[k] !== "")))].map((k) => k.slice(2));
+      const custom = {}; tanks.forEach((t) => t.wp.forEach((p) => { if (p.name) custom[p.k] = p; }));
+      const head = keys.map((k) => { const p = custom[k] || { k }; const u = wpUnit(p); return `${p.name || wpNameByKey(k)}${u ? ` (${u})` : ""}`; });
+      const rows = [["Date", "Tank", "Type", "What", "Count", "Percent", "Price", "Buyer", "Category", "Amount", "Unit", ...head, "Note"]];
+      logs.forEach((l) => { const d = l._d; rows.push([d.date || "", tname(d.tankId), F_LABEL[d.type] || d.type || "", d.what || "", d.count ?? "", d.pct ?? "", d.price ?? "", d.buyer || "", d.cat || "", d.amount ?? "", d.unit || "", ...keys.map((k) => d[`p_${k}`] ?? ""), d.note || l.summary || ""]); });
+      return { name: `fish-room-log-${today}.csv`, text: toCsv(rows), mime: "text/csv" };
+    }
+    if (kind === "money") {
+      const rows = [["Date", "Kind", "Tank", "What", "Qty", "Amount $", "Category", "Buyer", "Note"]];
+      const all = money.moneySales.map((x) => ({ ...x, kind: "Sale" })).concat(money.moneySpends.map((x) => ({ ...x, kind: x.item._d.type === "added" ? "Livestock Added" : "Expense" })))
+        .filter((x) => x.date.startsWith(year)).sort((a, b) => a.sortKey - b.sortKey);
+      all.forEach((x) => rows.push([x.date, x.kind, x.entity, x.what, x.item._d.count ?? "", x.price, x.cat, x.buyer || "", x.item._d.note || ""]));
+      return { name: `fish-room-money-${year}.csv`, text: toCsv(rows), mime: "text/csv" };
+    }
+    const raw = (eid) => this._items(eid).map((x) => ({ summary: x.summary, status: x.status, description: x.description }));
+    const doc = { format: "fish-room-backup", version: 1, exported: new Date().toISOString(), lists: { tanks: raw(F_TANKS), log: raw(F_LOG), supplies: raw(F_SUP), notes: raw("todo.fish_notes") } };
+    return { name: `fish-room-backup-${today}.json`, text: JSON.stringify(doc, null, 2), mime: "application/json" };
+  }
+  _download({ name, text, mime }) {
+    try {
+      const url = URL.createObjectURL(new Blob([text], { type: mime }));
+      const a = document.createElement("a");
+      a.href = url; a.download = name; a.style.display = "none";
+      this.shadowRoot.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      this._toast(`✅ Downloaded ${name}`);
+    } catch (e) { this._toast(`⚠️ Couldn't download: ${e.message || e}. Try Copy.`); }
+  }
+  async _copy({ name, text }) {
+    try { await navigator.clipboard.writeText(text); this._toast(`✅ Copied ${name}`); }
+    catch (e) { this._toast(`⚠️ Couldn't copy: ${e.message || e}`); }
+  }
   _tile(t) {
     const soft = t.moltInfo.filter((m) => m.soft);
-    return `<button class="tile st-${t.status === "ok" && t.gearDue.length && !t.planned ? "due" : t.status}" data-open="${esc(t.uid)}">
+    const warnTile = !t.planned && (t.gearDue.length || t.outRange.length || ["due", "late"].includes(t.feedStatus));
+    const oor = t.outRange.slice(0, 2).map((x) => `${wpName(x.p)} ${fmtNum(x.v)}`).join(", ") + (t.outRange.length > 2 ? ` +${t.outRange.length - 2}` : "");
+    return `<button class="tile st-${t.status === "ok" && warnTile ? "due" : t.status}" data-open="${esc(t.uid)}">
       <div class="tname">${esc(t.name)}</div>${this._show("size") ? `<div class="tsub">${esc(t.size || "")}</div>` : ""}
       ${this._show("status") ? `<div class="tstat">${esc(t.statusText)}</div>` : ""}
       ${t.lastWc && !t.planned && this._show("lastwc") ? `<div class="tsub">Last WC ${esc(ago(t.lastWc._d.date))}${t.lastWc._d.pct ? ` · ${t.lastWc._d.pct}%` : ""}</div>` : ""}
@@ -1060,19 +1366,24 @@ class FishRoomCard extends RoomCardBase {
       ${t.group === "Shrimp" && !t.planned && this._show("count") ? `<div class="tsub">${t.est != null ? `≈${Math.max(t.est, 0)} shrimp` : "Not counted yet"}</div>` : ""}
       ${!this._show("alerts") ? "" : `${t.gearDue.length && !t.planned ? `<div class="badge warn">🧽 ${esc(t.gearDue.map((g) => g.name).join(", "))} ${t.gearDue.some((g) => g.late) ? "Overdue" : t.gearDue.every((g) => g.never) ? "Never Logged" : "Due"}</div>` : ""}
       ${t.health && ["gone", "stalled"].includes(t.health.k) ? `<div class="badge warn">${esc(t.health.text)}</div>` : t.health && t.health.k === "good" ? `<div class="badge">🥚 Breeding</div>` : ""}
-      ${soft.map((m) => `<div class="badge warn">🦐 ${esc(m.who)} molted ${esc(ago(m.last))}</div>`).join("")}`}
+      ${soft.map((m) => `<div class="badge warn">🦐 ${esc(m.who)} molted ${esc(ago(m.last))}</div>`).join("")}
+      ${t.outRange.length ? `<div class="badge warn">⚠️ ${esc(oor)}</div>` : ""}
+      ${["due", "late"].includes(t.feedStatus) ? `<div class="badge warn">🍽️ ${esc(t.feedText)}</div>` : ""}`}
     </button>`;
   }
   _render() {
     if (!this.shadowRoot) return;
     const snap = this._snapshot();
     const s = this._state;
-    const { tanks, tanksById, logs, sales, money } = this._model();
+    const { tanks, tanksById, logs, sales, money, supplies } = this._model();
     const active = tanks.filter((t) => !t.archived);
     const live = active.filter((t) => !t.planned), planned = active.filter((t) => t.planned), archived = tanks.filter((t) => t.archived);
     const wcN = live.filter((t) => t.status === "late" || t.status === "due").length;
     const gearN = live.filter((t) => t.gearDue.length).length;
-    const dueTxt = [wcN ? `${wcN} Water Change${wcN > 1 ? "s" : ""} Due` : "", gearN ? `${gearN} Tank${gearN > 1 ? "s" : ""} With Gear To Clean` : ""].filter(Boolean).join(" · ");
+    const oorN = live.filter((t) => t.outRange.length).length;
+    const feedN = live.filter((t) => ["due", "late"].includes(t.feedStatus)).length;
+    const supN = supplies.filter((x) => x.low || x.expired || x.expSoon).length;
+    const dueTxt = [wcN ? `${wcN} Water Change${wcN > 1 ? "s" : ""} Due` : "", oorN ? `${oorN} Tank${oorN > 1 ? "s" : ""} Out of Range` : "", feedN ? `${feedN} Feeding${feedN > 1 ? "s" : ""} Due` : "", gearN ? `${gearN} Tank${gearN > 1 ? "s" : ""} With Gear To Clean` : "", supN ? `${supN} Suppl${supN > 1 ? "ies" : "y"} Low or Expiring` : ""].filter(Boolean).join(" · ");
     const groups = F_GROUPS.concat([...new Set(live.map((t) => t.group).filter((g) => !F_GROUPS.includes(g)))]);
     const body = groups.map((g) => {
       const ts = live.filter((t) => (t.group || "Other") === g).sort((a, b) => (+a.order || 99) - (+b.order || 99));
@@ -1084,6 +1395,13 @@ class FishRoomCard extends RoomCardBase {
     const catLine = Object.entries(money.byCat).sort((a, b) => b[1] - a[1]).map(([c, v]) => `${esc(c)} ${fmtMoney(v)}`).join(" · ");
     const moneyHtml = this._moneyTileHtml({ hasSales: sales.length > 0, yearIn: money.year, yearSpent: money.spentYear, catLine, hasActivity: money.hasYearActivity });
 
+    const supRows = supplies.map((x) => {
+      const flag = x.expired ? `Expired ${prettyShort(x.exp)}` : x.low ? "Low" : x.exp ? `Expires ${prettyShort(x.exp)}` : "";
+      const bad = x.expired || x.low || x.expSoon;
+      return `<div class="suprow"><button class="supinfo" data-supopen="${esc(x.uid)}"><b>${esc(x.name)}</b><br><span class="small ${bad ? "warnc" : "muted"}">${x.qty != null ? esc(`${fmtNum(x.qty)}${x.unit ? ` ${x.unit}` : ""}`) : "Amount not set"}${flag ? ` · ${esc(flag)}` : ""}</span></button>
+        <button class="qb" data-supdec="${esc(x.uid)}" aria-label="One less ${esc(x.name)}">−</button><button class="qb" data-supinc="${esc(x.uid)}" aria-label="One more ${esc(x.name)}">+</button></div>`;
+    }).join("");
+    const suppliesHtml = `${this._sect("Supplies", { major: true, right: `<button class="primary alt small" id="supadd">➕ Supply</button>` })}${supplies.length ? `<div class="suplist">${supRows}</div>` : `<div class="muted small">No supplies tracked yet. Add food, filter media, test kits and meds to get low-stock and expiry flags.</div>`}`;
     const buyCfg = this._purchaseCfg(active);
     const saleCfg = this._saleCfg(active);
 
@@ -1096,11 +1414,16 @@ class FishRoomCard extends RoomCardBase {
         entityLabel: "Tank",
         sales: money.moneySales,
         spends: money.moneySpends,
+        footHtml: `<div style="text-align:right;margin-top:10px"><button class="link small" id="moneyexport">⬇️ Export</button></div>`,
       });
     } else if (s.modal === "buy") {
       modal = this._purchaseModalHtml(buyCfg);
     } else if (s.modal === "sale") {
       modal = this._saleModalHtml(saleCfg);
+    } else if (s.modal === "supply") {
+      modal = this._supHtml(supplies.find((x) => x.uid === s.supEdit) || null);
+    } else if (s.modal === "export") {
+      modal = this._exportHtml(logs);
     } else if (s.modal === "addtank") {
       modal = this._editTankHtml({ name: "", group: "Fish", wcDays: "", livestock: [], gear: [] }, true);
     } else if (s.modal === "rackwc") {
@@ -1118,15 +1441,19 @@ class FishRoomCard extends RoomCardBase {
       const lsNames = t.livestock.map((x) => x.name);
       const selVal = usePick ? (s.whatSel && (s.whatSel === "__other__" || lsNames.includes(s.whatSel)) ? s.whatSel : (lsNames[0] || "__other__")) : "";
       const fieldHtml = fields.map((f) => {
+        if (f === "unit") return `<select id="f_unit" aria-label="Unit"><option value="">Unit</option>${(ev === "dose" ? DOSE_UNITS : FEED_UNITS).map((u) => `<option>${esc(u)}</option>`).join("")}</select>`;
         if (f === "cat") return `<select id="f_cat">${(ev === "expense" ? EXP_CATS : CATS).map((c) => `<option ${c === (t.group === "Shrimp" ? "Shrimp" : ev === "expense" ? "Supplies" : "Fish") ? "selected" : ""}>${c}</option>`).join("")}</select>`;
         if (f === "what" && usePick) return `<select id="f_what_sel">${lsNames.map((n) => `<option value="${esc(n)}" ${n === selVal ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__other__" ${selVal === "__other__" ? "selected" : ""}>Other</option></select>${selVal === "__other__" ? `<input id="f_what" placeholder="${esc(ph(f))}">` : ""}`;
-        return `<input id="f_${f}" ${["count", "pct", "price"].includes(f) ? 'inputmode="decimal"' : ""} ${f === "what" ? 'list="whatlist"' : ""} placeholder="${esc(ph(f))}">`;
+        return `<input id="f_${f}" ${F_NUM.includes(f) ? 'inputmode="decimal"' : ""} ${f === "what" ? 'list="whatlist"' : ""} placeholder="${esc(ph(f))}">`;
       }).join("")
-        + `<datalist id="whatlist">${(ev === "filter" ? t.gear.map((g) => g.name) : lsNames).map((n) => `<option value="${esc(n)}">`).join("")}</datalist>`;
+        + (ev === "test" ? `<div class="inputs">${t.wp.map((p) => `<input id="f_p_${esc(p.k)}" inputmode="decimal" aria-label="${esc(wpName(p))}" placeholder="${esc(wpName(p))}${hasRange(p) ? ` (${esc(rangeTxt(p))})` : ""}">`).join("")}</div>` : "")
+        + `<datalist id="whatlist">${(ev === "filter" ? t.gear.map((g) => g.name) : ev === "dose" ? t.doses.map((d) => d.what) : ev === "feed" ? [t.food].filter(Boolean) : lsNames).map((n) => `<option value="${esc(n)}">`).join("")}</datalist>`;
       const logFormHtml = `<select id="ev">${Object.keys(F_LABEL).map((k) => `<option value="${k}" ${k === ev ? "selected" : ""}>${F_LABEL[k]}</option>`).join("")}</select>
         ${fieldHtml}<input id="fnote" placeholder="Note${ev === "note" ? "" : " (optional)"}"><input id="fdate" type="date" value="${todayStr()}">
         <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log</button>`;
-      const info = [["Stock Notes", t.stock], ["Equipment Notes", t.equipment], ["Lights", t.lights], ["Plants", t.plants], ["Line", t.line], ["Founders", t.founders], ["Water Changes", String(t.wcDays) === "0" ? "Only as needed (no schedule)" : `every ${t.wcDays || 30} days`]]
+      const presetName = (WPRESETS.find((x) => x[0] === t.waterPreset) || [])[1];
+      const feedInfo = t.feedDays ? `every ${t.feedDays} day${t.feedDays === 1 ? "" : "s"}${t.food ? ` · ${t.food}` : ""}${t.fastDays.length ? ` · fasting ${t.fastDays.join(", ")}` : ""}` : t.food ? `${t.food} (no schedule)` : "";
+      const info = [["Water Preset", presetName], ["Feeding", feedInfo], ["Regular Doses", t.doses.map((d) => `${d.what}${d.amount != null ? ` ${fmtNum(d.amount)}` : ""}${d.unit ? ` ${d.unit}` : ""}`).join(", ")], ["Stock Notes", t.stock], ["Equipment Notes", t.equipment], ["Lights", t.lights], ["Plants", t.plants], ["Line", t.line], ["Founders", t.founders], ["Water Changes", String(t.wcDays) === "0" ? "Only as needed (no schedule)" : `every ${t.wcDays || 30} days`]]
         .filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("") + (t.notes ? `<div class="notes">${esc(t.notes)}</div>` : "");
       const recent = t.logs.slice().reverse().slice(0, 12);
       const molters = t.moltInfo.map((m) => m.who);
@@ -1134,6 +1461,8 @@ class FishRoomCard extends RoomCardBase {
       t.moltInfo.filter((m) => m.soft).forEach((m) => alerts.push(`${m.who} molted ${ago(m.last)} — don't net until ${pretty(m.safeOn)}`));
       if (!t.planned) t.gearDue.forEach((g) => alerts.push(`${g.name} ${g.late ? `Overdue ${-g.left}d` : g.never ? "Never Logged" : "Due Today"}`));
       if (t.health && ["gone", "stalled"].includes(t.health.k)) alerts.push(t.health.text);
+      t.outRange.forEach((x) => alerts.push(`${wpName(x.p)} ${fmtVal(x.p, x.v)} (target ${rangeTxt(x.p)})`));
+      if (t.feedStatus === "late") alerts.push(t.feedText);
       const moltHtml = t.moltInfo.map((m) => `<div class="kv"><span>🦐 ${esc(m.who)}</span><span>Molted ${pretty(m.last)} (${ago(m.last)})${m.avg ? ` · ~${m.avg}-day cycle, next ≈ ${pretty(m.nextAbout)}` : ""}${m.soft ? `<br><b>🚫 Don't net until ${pretty(m.safeOn)}</b>` : ""}</span></div>`).join("");
       const popHtml = t.group === "Shrimp" && !t.planned && t.est != null
         ? `<div class="kv"><span>Estimate</span><span>≈${Math.max(t.est, 0)} (from ${esc(t.estFrom)}, plus added/born, minus sold/lost)</span></div>`
@@ -1142,13 +1471,27 @@ class FishRoomCard extends RoomCardBase {
       const gearHtml = t.gear.map((g) => `<div class="kv gear"><span>${esc(g.name)}<br><span class="muted small">${esc(g.kind || "")}${g.every ? ` · every ${g.every}d` : ""}</span></span><span>${g.last ? `Cleaned ${esc(ago(g.last))}` : `<span class="muted">Never Logged</span>`}${g.next ? `<br><span class="${g.late ? "neg" : g.due ? "warnc" : "muted"} small">${g.late ? `Overdue ${-g.left}d` : g.due ? "Due Today" : `Due In ${g.left}d`}</span>` : ""}
         ${g.every ? `<br><button class="primary small" data-gear="${esc(g.name)}" ${busy ? "disabled" : ""}>✓ Cleaned</button>` : ""}</span></div>`).join("");
       const quickHtml = t.planned ? "" : `<div class="quick">${[20, 30, 50].map((p) => `<button class="qb" data-wc="${p}" ${busy ? "disabled" : ""}>💧 ${p}% WC</button>`).join("")}</div>
-        <div class="quick"><button class="qb" data-ft="filter" ${busy ? "disabled" : ""}>🧽 Filter</button><button class="qb" data-ft="trim" ${busy ? "disabled" : ""}>✂️ Trim</button><button class="qb" data-ft="dose" ${busy ? "disabled" : ""}>🧪 Dosed</button>
+        <div class="quick"><button class="qb" data-feed="1" ${busy ? "disabled" : ""}>🍽️ Fed</button><button class="qb" data-test="1">📊 Test</button>${t.doses.map((d, i) => `<button class="qb" data-dose="${i}" aria-label="Dosed ${esc(d.what)}" ${busy ? "disabled" : ""}>🧪 ${esc(d.what)}</button>`).join("")}</div>
+        <div class="quick"><button class="qb" data-ft="filter" ${busy ? "disabled" : ""}>🧽 Filter</button><button class="qb" data-ft="trim" ${busy ? "disabled" : ""}>✂️ Trim</button>${t.doses.length ? "" : `<button class="qb" data-ft="dose" ${busy ? "disabled" : ""}>🧪 Dosed</button>`}
           ${molters.map((w) => `<button class="qb" data-molt="${esc(w)}" aria-label="${esc(w)} Molted" ${busy ? "disabled" : ""}>🦐 ${molters.length === 1 ? "Molted" : esc(w)}</button>`).join("")}</div>`;
       const statusHtml = `<div class="kv"><span>Last Water Change</span><span>${t.lastWc ? `${pretty(t.lastWc._d.date)}${t.lastWc._d.pct ? ` · ${t.lastWc._d.pct}%` : ""}` : "—"}</span></div>
         <div class="kv"><span>Last Filter Clean</span><span>${t.lastFilter ? `${pretty(t.lastFilter._d.date)}${t.lastFilter._d.what ? ` · ${esc(t.lastFilter._d.what)}` : ""}` : "—"}</span></div>
+        <div class="kv"><span>Last Tested</span><span>${t.lastTest ? `${pretty(t.lastTest._d.date)} (${esc(ago(t.lastTest._d.date))})` : "—"}</span></div>
+        <div class="kv"><span>Last Fed</span><span>${t.lastFed ? `${pretty(t.lastFed._d.date)}${t.lastFed._d.what ? ` · ${esc(t.lastFed._d.what)}` : ""}` : "—"}${t.feedStatus ? `<br><span class="small ${t.feedStatus === "late" ? "neg" : t.feedStatus === "due" ? "warnc" : "muted"}">${esc(t.feedText)}${t.nextFeed && t.feedStatus === "ok" && t.feedText !== "Fast Day" ? ` · ${pretty(t.nextFeed)}` : ""}</span>` : ""}</span></div>
         <div class="kv"><span>Started</span><span>${t.started ? `${esc(sinceTxt(t.started))}${t.startedNote ? `<br><span class="muted small">${esc(t.startedNote)}</span>` : ""}` : `<span class="muted">Not recorded (✏️ Edit to add)</span>`}</span></div>
         ${popHtml}${moltHtml}`;
-      const blocksHtml = `${this._sect("Livestock")}${lsHtml}${t.gear.length ? `${this._sect("Equipment")}${gearHtml}` : ""}`;
+      const sel = t.wp.find((p) => p.k === s.wparam) || (t.outRange[0] && t.outRange[0].p) || t.wp.find((p) => t.latest[p.k]) || t.wp[0];
+      const pv = (l, k) => { const x = l._d[`p_${k}`]; return x != null && x !== "" && !isNaN(+x) ? +x : null; };
+      const pts = sel ? t.tests.filter((l) => pv(l, sel.k) != null).map((l) => ({ date: l._d.date, v: pv(l, sel.k) })).sort((a, b) => dnum(a.date) - dnum(b.date)).slice(-40) : [];
+      const wrows = t.wp.map((p) => {
+        const L = t.latest[p.k], bad = L && outOf(p, L.v), u = wpUnit(p);
+        return `<div class="kv"><span>${esc(wpName(p))}${hasRange(p) ? `<br><span class="muted small">target ${esc(rangeTxt(p))}${u === "°F" ? "°F" : u ? ` ${esc(u)}` : ""}</span>` : ""}</span><span>${L ? `<span class="${bad ? "neg" : ""}">${esc(fmtVal(p, L.v))}${bad ? " ⚠️" : ""}</span><br><span class="muted small">${esc(ago(L.date))}</span>` : `<span class="muted">—</span>`}</span></div>`;
+      }).join("");
+      const chartHtml = t.tests.length
+        ? `<div class="seg wrap">${t.wp.map((p) => `<button type="button" class="segb ${sel && p.k === sel.k ? "on" : ""}" data-wp="${esc(p.k)}" aria-pressed="${sel && p.k === sel.k ? "true" : "false"}">${esc(wpName(p))}</button>`).join("")}</div>${sel ? testChartHtml(sel, pts, t.logs.filter((l) => l._d.type === "wc").map((l) => l._d.date)) : ""}`
+        : `<div class="muted small">No tests logged yet. Tap 📊 Test to log one.</div>`;
+      const waterHtml = t.planned ? "" : `${this._sect("Water Tests")}${wrows}${chartHtml}${Array.isArray(t.waterParams) && t.waterParams.length ? "" : `<div class="muted small">✏️ Edit to pick a water preset and set targets.</div>`}`;
+      const blocksHtml = `${waterHtml}${this._sect("Livestock")}${lsHtml}${t.gear.length ? `${this._sect("Equipment")}${gearHtml}` : ""}`;
       modal = this._itemModalHtml({
         titleHtml: esc(t.name),
         subtitle: `${t.statusText}${t.nextWc ? ` · next ${pretty(t.nextWc)}` : ""}`,
@@ -1177,9 +1520,11 @@ class FishRoomCard extends RoomCardBase {
         ["money", moneyHtml],
         ["groups", body],
         ["planned", plannedHtml],
+        ["supplies", suppliesHtml],
         ["general", generalSales.length ? `${this._sect("Sales Not Tied to a Tank", { major: true })}${this._logList(F_LOG, generalSales, { tanksById, hideTank: true })}` : ""],
         ["archived", this._archivedHtml(archived.map((x) => ({ key: x.uid, name: x.name })))],
       ])}
+      <div style="text-align:right;margin-top:12px"><button class="link small" id="exportopen">⬇️ Export</button></div>
       ${this._undoHtml()}
     </ha-card>${modal}`;
     this._restore(snap);
@@ -1191,6 +1536,41 @@ class FishRoomCard extends RoomCardBase {
     this._bindPurchase(buyCfg);
     this._bindSale(saleCfg);
     r.getElementById("addtankbtn")?.addEventListener("click", () => { s.open = null; s.modal = "addtank"; this._render(); });
+    // supplies
+    r.getElementById("supadd")?.addEventListener("click", () => { Object.assign(s, { open: null, modal: "supply", supEdit: null, confirmSupDel: null }); this._render(); });
+    r.querySelectorAll("[data-supopen]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: null, modal: "supply", supEdit: el.dataset.supopen, confirmSupDel: null }); this._render(); }));
+    const bump = (uid, n) => { const x = this._supList().find((y) => y.uid === uid); if (!x) return; if (n < 0 && !(x.qty > 0)) { this._toast(`${x.name} is already at 0`); return; } this._supSave(x, { qty: Math.max(0, +((x.qty || 0) + n).toFixed(3)) }, `${x.name}:`); };
+    r.querySelectorAll("[data-supinc]").forEach((el) => el.addEventListener("click", () => bump(el.dataset.supinc, 1)));
+    r.querySelectorAll("[data-supdec]").forEach((el) => el.addEventListener("click", () => bump(el.dataset.supdec, -1)));
+    if (s.modal === "supply") {
+      const sup = this._supList().find((x) => x.uid === s.supEdit) || null;
+      r.getElementById("spcancel")?.addEventListener("click", () => { Object.assign(s, { modal: null, supEdit: null, confirmSupDel: null }); this._render(); });
+      r.getElementById("spsave")?.addEventListener("click", () => this._supSubmit(sup));
+      r.getElementById("spdel")?.addEventListener("click", () => sup && this._supDelete(sup));
+    }
+    // purchase: tick Add to Supplies when what you bought matches a supply
+    if (s.modal === "buy") {
+      const box = r.getElementById("bsup"), lab = r.getElementById("bsupname");
+      r.getElementById("bwhat")?.addEventListener("input", (e) => {
+        if (!box) return;
+        const m = this._supMatch(e.target.value);
+        s.bsup = !!m; s.bsupName = m ? `(${m.name})` : "";
+        box.checked = s.bsup; if (lab) lab.textContent = s.bsupName;
+      });
+      box?.addEventListener("change", () => { s.bsup = box.checked; });
+    }
+    // export
+    const openEx = () => { Object.assign(s, { open: null, modal: "export" }); this._render(); };
+    r.getElementById("exportopen")?.addEventListener("click", openEx);
+    r.getElementById("moneyexport")?.addEventListener("click", openEx);
+    if (s.modal === "export") {
+      const yr = () => r.getElementById("ex_year")?.value || todayStr().slice(0, 4);
+      r.getElementById("ex_year")?.addEventListener("change", (e) => { s.exYear = e.target.value; });
+      [["ex_log", "log"], ["ex_money", "money"], ["ex_json", "json"]].forEach(([id, kind]) => {
+        r.getElementById(id)?.addEventListener("click", () => this._download(this._exportData(kind, yr())));
+        r.getElementById(`${id}_c`)?.addEventListener("click", () => this._copy(this._exportData(kind, yr())));
+      });
+    }
     r.getElementById("rackwc")?.addEventListener("click", () => { s.open = null; s.modal = "rackwc"; this._render(); });
     r.getElementById("rwccancel")?.addEventListener("click", () => { s.modal = null; this._render(); });
     r.getElementById("rwcsave")?.addEventListener("click", () => this._saveRackWc((live || []).filter((x) => (x.group || "Other") === "Shrimp" && !x.planned)));
@@ -1198,7 +1578,7 @@ class FishRoomCard extends RoomCardBase {
       r.getElementById("edcancel")?.addEventListener("click", () => { s.modal = null; this._render(); });
       r.getElementById("edsave")?.addEventListener("click", () => this._saveTank(null));
     }
-    r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.open, modal: null, ev: "note", confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null }); this._render(); }));
+    r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.open, modal: null, ev: "note", confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, wparam: null }); this._render(); }));
     if (!t) return;
     r.getElementById("ev")?.addEventListener("change", (e) => { s.ev = e.target.value; s.whatSel = null; this._render(); });
     r.getElementById("f_what_sel")?.addEventListener("change", (e) => { s.whatSel = e.target.value; this._render(); });
@@ -1212,6 +1592,7 @@ class FishRoomCard extends RoomCardBase {
     r.getElementById("mvsave")?.addEventListener("click", () => this._saveMove(t, tanks));
     r.getElementById("edcancel")?.addEventListener("click", () => { s.editing = null; this._render(); });
     r.getElementById("edsave")?.addEventListener("click", () => this._saveTank(t));
+    r.getElementById("ed_waterPreset")?.addEventListener("change", (e) => { const ta = r.getElementById("ed_wpTxt"); if (ta && e.target.value) ta.value = presetParams(e.target.value).map(wpLine).join("\n"); });
     r.getElementById("archbtn")?.addEventListener("click", async () => {
       if (!t.archived && s.confirmArch !== t.uid) { s.confirmArch = t.uid; this._render(); return; }
       s.confirmArch = null;
@@ -1224,6 +1605,15 @@ class FishRoomCard extends RoomCardBase {
     r.querySelectorAll("[data-ft]").forEach((el) => el.addEventListener("click", () => this._logVia("fish_log", { ...base, type: el.dataset.ft }, key, F_LOG)));
     r.querySelectorAll("[data-gear]").forEach((el) => el.addEventListener("click", () => this._logVia("fish_log", { ...base, type: "filter", what: el.dataset.gear }, key, F_LOG)));
     r.querySelectorAll("[data-molt]").forEach((el) => el.addEventListener("click", () => this._logVia("fish_log", { ...base, type: "molt", what: el.dataset.molt }, key, F_LOG)));
+    r.querySelectorAll("[data-feed]").forEach((el) => el.addEventListener("click", () => this._logVia("fish_log", { ...base, type: "feed", ...(t.food ? { what: t.food } : {}) }, key, F_LOG)));
+    r.querySelectorAll("[data-dose]").forEach((el) => el.addEventListener("click", () => {
+      const ds = t.doses[+el.dataset.dose]; if (!ds) return;
+      const d = { ...base, type: "dose", what: ds.what };
+      if (ds.amount != null) { d.extra = { amount: ds.amount, ...(ds.unit ? { unit: ds.unit } : {}) }; d.detail = ` · ${fmtNum(ds.amount)}${ds.unit ? ` ${ds.unit}` : ""}`; }
+      this._logVia("fish_log", d, key, F_LOG);
+    }));
+    r.querySelectorAll("[data-test]").forEach((el) => el.addEventListener("click", () => { s.ev = "test"; s.whatSel = null; this._render(); const f = this.shadowRoot.querySelector("[id^=f_p_]"); if (f) f.focus(); }));
+    r.querySelectorAll("[data-wp]").forEach((el) => el.addEventListener("click", () => { s.wparam = el.dataset.wp; this._render(); }));
     r.getElementById("logbtn")?.addEventListener("click", async () => {
       const v = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
       const ev = s.ev || "note";
@@ -1232,9 +1622,23 @@ class FishRoomCard extends RoomCardBase {
       for (const f of F_FIELDS[ev] || []) {
         const val = f === "what" && usePick ? (v("f_what_sel") === "__other__" ? v("f_what") : v("f_what_sel")) : v(`f_${f}`);
         if (!val) continue;
-        if (["count", "pct", "price"].includes(f)) { const n = val.replace("$", ""); if (!/^\d+(\.\d+)?$/.test(n)) { this._toast(`${F_PH[f]} must be a number`); return; } d[f] = +n; }
+        if (F_NUM.includes(f)) { const n = val.replace("$", ""); if (!/^\d*\.?\d+$/.test(n)) { this._toast(`${F_PH[f]} must be a number`); return; } d[f] = +n; }
         else d[f] = val;
       }
+      // values the script stores as-is: test results, dose / feed amounts
+      const extra = {}; let detail = "";
+      if (d.amount != null) { extra.amount = d.amount; detail += ` · ${fmtNum(d.amount)}`; if (d.unit) { extra.unit = d.unit; detail += ` ${d.unit}`; } }
+      delete d.amount; delete d.unit;
+      if (ev === "test") {
+        for (const p of t.wp) {
+          const val = v(`f_p_${p.k}`);
+          if (!val) continue;
+          if (!/^\d*\.?\d+$/.test(val)) { this._toast(`${wpName(p)} must be a number`); return; }
+          extra[`p_${p.k}`] = +val; detail += ` · ${wpName(p)} ${fmtVal(p, +val)}`;
+        }
+        if (!Object.keys(extra).length) { this._toast("Enter at least one test result"); return; }
+      }
+      if (Object.keys(extra).length) { d.extra = extra; d.detail = detail; }
       const note = v("fnote"); if (note) d.note = note;
       if (ev === "note" && !note) { this._toast("Type the note first"); return; }
       if (ev === "wc" && d.pct == null) { this._toast("Enter the percent changed"); return; }
@@ -1332,6 +1736,15 @@ button.money, .money { background: linear-gradient(135deg, rgba(63,200,192,.10),
 .pos { color: var(--t-ok); } .neg { color: var(--t-late); } .warnc { color: var(--t-warn); }
 .answer, .notes { background: rgba(124,196,255,.06); border: 1px solid var(--t-line); }
 .link { color: var(--t-sky); }
+.seg.wrap { flex-wrap: wrap; margin-top: 8px; }
+.seg.wrap .segb { flex: 0 1 auto; padding: 6px 10px; background: rgba(124,196,255,.06); color: var(--t-ink); border-color: var(--t-line); }
+.seg.wrap .segb.on { background: var(--t-accent); color: #04161c; border-color: var(--t-accent); }
+.wchart2 { height: 90px; background: rgba(124,196,255,.05); }
+.inputs { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin: 6px 0; }
+.suplist { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.suprow { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--t-line); border-radius: 12px; background: rgba(124,196,255,.04); }
+.supinfo { flex: 1; text-align: left; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; padding: 0; }
+.suprow .qb { min-height: 40px; min-width: 44px; padding: 6px 10px; }
 .logedit { border-color: var(--t-accent); }
 `;
 

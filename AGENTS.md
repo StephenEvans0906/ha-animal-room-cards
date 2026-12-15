@@ -60,8 +60,9 @@ Data lives in Home Assistant `local_todo` lists. Each item's `summary` is the di
 | `todo.reptile_log` | Dated events: feed, refuse, blue, shed, weight, freezer (buy/count, qty, price), expense (what, price, cat), sale (what, count, price, buyer, cat, animalId), with `date`, `sortKey` |
 | `todo.reptile_freezer` | Frozen feeder sizes: id, name, source (shop/order), vendor, unitCost, nextItem, bag |
 | `todo.reptile_briefing` | Reference docs plus the `Page Settings` item for the Reptiles page |
-| `todo.fish_tanks` | One item per tank: id, group, size, wcDays (0 = no schedule), livestock [{name,count}], equipmentList [{name,kind,every,last}], planned, archived |
-| `todo.fish_log` | Dated events: wc, filter, sale, expense, added, loss, count, molt, berried... with tankId, what, count, pct, price, buyer, cat |
+| `todo.fish_tanks` | One item per tank: id, group, size, wcDays (0 = no schedule), livestock [{name,count}], equipmentList [{name,kind,every,last}], planned, archived, waterPreset, waterParams [{k,lo,hi} (custom: k `c_<slug>`, n, u)], feedDays ("" = no schedule), food, fastDays ["Sun"...], doses [{what,amount,unit}] |
+| `todo.fish_log` | Dated events: wc, filter, sale, expense, added, loss, count, molt, berried, test, dose, feed... with tankId, what, count, pct, price, buyer, cat; test results flat as `p_<key>` (temp, ph, nh3, no2, no3, gh, kh, tds, po4, sg, alk, ca, mg, or `c_<slug>`); dose/feed amount, unit. `script.fish_log` takes `extra` (merged into the record, can't override id/type/date) and `detail` (appended to the summary) |
+| `todo.fish_supplies` | One item per supply (summary = name): id, qty, unit, low (reorder level), expires, note |
 | `todo.fish_notes` | Background note plus the `Page Settings` item for the Fish Room page |
 | `todo.isopods` | Isopod bins: care card JSON, count, added, notes, starter price/size, archived (archived sets status `completed`) |
 | `todo.isopod_log` | Colony log: `{type:"event", id, date, sortKey, species, event, qty, price, what, cat, buyer, note}`, weekly `{type:"week", week, done, missed}`, and legacy summary-only lines |
