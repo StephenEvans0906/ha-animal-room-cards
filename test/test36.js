@@ -52,8 +52,14 @@ const listOf = (w, name) => JSON.parse(w.localStorage.getItem(`fishroom/${name}.
   // ---- empty phone: Phone Data screen first, no card ----
   let a = boot();
   await tick();
-  assert.ok(hidden(a.$("cardview")) && !hidden(a.$("dataview")), "empty phone opens Phone Data");
-  assert.ok(hidden(a.$("back")), "no Open Fish Room button without data");
+  // a new user lands on the card with a welcome and one obvious next step
+  assert.ok(!hidden(a.$("cardview")) && hidden(a.$("dataview")), "empty phone opens Fish Room");
+  { const R0 = a.w.document.querySelector("fish-room-card").shadowRoot;
+    assert.ok(/Welcome To Fish Room/.test(R0.textContent)); R0.getElementById("firsttank").click(); await tick();
+    assert.ok(R0.getElementById("ed_name"), "Add Your First Tank opens the tank form"); R0.getElementById("edcancel").click(); await tick(); }
+  a.$("dataopen").click(); await tick();
+  assert.ok(!hidden(a.$("dataview")), "Phone Data opens from the card");
+  assert.ok(hidden(a.$("hacard")), "no Home Assistant section for a new user");
   // import, then open the card
   a.$("pasteopen").click(); a.$("pastetext").value = backup(); a.$("pastego").click(); a.$("pgo").click(); await tick();
   assert.ok(txt(a.$("msg")).startsWith("✅ Imported 3 tanks"), txt(a.$("msg")));

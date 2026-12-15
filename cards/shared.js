@@ -866,6 +866,7 @@ label.chk { display: flex; align-items: center; }
 /* fingers need more room than a mouse pointer */
 .dym { margin: 8px 0; padding: 10px; border: 1px solid var(--t-warn, #e8a640); border-radius: 12px; display: flex; flex-direction: column; gap: 8px; }
 .dym .dymq { font-weight: 600; }
+.first { text-align: center; padding: 18px 14px; margin-top: 12px; border: 1px solid var(--t-line, var(--divider-color)); border-radius: 12px; }
 @media (pointer: coarse) { button.link, button.del, button.primary.small, button.x { min-height: 40px; min-width: 40px; } button.link.small { padding: 0 6px; } }
 .pos { color: var(--success-color, #43a047); } .neg { color: var(--error-color, #db4437); } .warnc { color: var(--warning-color, #ffa000); }
 .seg { display: flex; gap: 6px; margin-top: 4px; }

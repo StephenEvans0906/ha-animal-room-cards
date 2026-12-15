@@ -31,10 +31,10 @@
     return true;
   }
   function show(view) {
-    const canCard = view === "card" && !store.isEmpty() && startCard();
+    const canCard = view === "card" && startCard();
     $("cardview").classList.toggle("hidden", !canCard);
     $("dataview").classList.toggle("hidden", canCard);
-    $("back").classList.toggle("hidden", store.isEmpty() || !startCard());
+    $("back").classList.toggle("hidden", !startCard());
     window.scrollTo(0, 0);
   }
   $("dataopen").addEventListener("click", () => { $("msg").className = "msg hidden"; show("data"); });
@@ -75,9 +75,9 @@
 
   function render() {
     const c = store.counts();
-    $("back").classList.toggle("hidden", store.isEmpty() || !window.customElements || !customElements.get("fish-room-card"));
+    $("back").classList.toggle("hidden", !window.customElements || !customElements.get("fish-room-card"));
     $("c_tanks").textContent = c.tanks; $("c_log").textContent = c.log; $("c_sup").textContent = c.supplies;
-    if (store.isEmpty()) $("c_detail").textContent = "Nothing here yet. Import a backup below.";
+    if (store.isEmpty()) $("c_detail").textContent = "Nothing here yet. Open Fish Room to add your first tank, or restore a backup below.";
     else {
       const bits = [`${c.activeTanks} active, ${c.archivedTanks} archived`, plural(c.deleted, "deletion marker")];
       if (store.meta.importedAt) bits.push(`imported ${when(store.meta.importedAt)}`);
@@ -187,7 +187,7 @@
     const r = await P.CapacitorHttp.request({ url, method, headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" }, data: form });
     return { status: r.status, data: r.data };
   };
-  let auth = null, haBusy = false, confirmOut = false;
+  let auth = null, haBusy = false, confirmOut = false, owner = false;
   const readJson = async (f) => { try { const t = await store.backend.read(f); return t ? JSON.parse(t) : null; } catch (e) { return null; } };
   // The sign-in is kept encrypted (Android Keystore) when that plugin is there; the plain file is only a fallback.
   const SS = native ? P.SecureStoragePlugin : null, SS_KEY = "ha-auth";
@@ -411,7 +411,7 @@
       }
       return false;
     }
-    if (!$("dataview").classList.contains("hidden") && !store.isEmpty() && startCard()) { show("card"); return true; }
+    if (!$("dataview").classList.contains("hidden") && startCard()) { show("card"); return true; }
     return false;
   }
   if (native && P.App && P.App.addListener) {
@@ -420,6 +420,43 @@
       (P.App.minimizeApp ? P.App.minimizeApp() : P.App.exitApp()).catch(() => {}); // like other apps: back on the main screen leaves
     });
   }
+
+  // ---- the Home Assistant link is the owner's feature: hidden until unlocked (7 taps on the build line + password) ----
+  const OWNER_FILE = "owner.json", OWNER_HASH = "00ce6b1b958ca201e45518336626565a8a6bf9f8f642ef311f608e9a6d315ab7";
+  function showOwner() {
+    $("hacard").classList.toggle("hidden", !owner);
+    $("imp_title").textContent = owner ? "Import From Home Assistant" : "Restore A Backup";
+    $("imp_text").textContent = owner ? "On the Fish Room page in Home Assistant, tap Export, then JSON Backup. Download it, or tap Copy and paste it here."
+      : "Have a Fish Room backup? Choose the file, or paste its text here. To make one, open Fish Room and tap Export, then Share.";
+    if (!owner) $("syncline").classList.add("hidden");
+  }
+  async function loadOwner() { const o = await readJson(OWNER_FILE).catch(() => null); owner = !!(o && o.unlocked); showOwner(); }
+  async function setOwner(on) { owner = on; await store.backend.write(OWNER_FILE, on ? JSON.stringify({ unlocked: true }) : ""); showOwner(); }
+  async function pwHash(text) {
+    const bytes = new TextEncoder().encode(`fishroom:${String(text).trim().toLowerCase()}`);
+    return [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  let taps = 0, tapTimer = null;
+  $("build").addEventListener("click", () => {
+    clearTimeout(tapTimer); tapTimer = setTimeout(() => { taps = 0; }, 3000);
+    if (++taps < 7) return;
+    taps = 0;
+    if (!owner) { $("unlock").classList.remove("hidden"); $("unlock_pw").value = ""; $("unlock_pw").focus(); $("unlock").scrollIntoView({ block: "center" }); return; }
+    if (auth) { say("Sign out of Home Assistant first, then the link can be hidden again.", "warn"); return; }
+    setOwner(false).then(() => say("✅ Home Assistant link hidden.", "ok"), (e) => say(`⚠️ Couldn't save that: ${(e && e.message) || e}`, "bad"));
+  });
+  $("unlock_no").addEventListener("click", () => { $("unlock").classList.add("hidden"); $("unlock_pw").value = ""; });
+  const tryUnlock = async () => {
+    try {
+      if ((await pwHash($("unlock_pw").value)) !== OWNER_HASH) { $("unlock_pw").value = ""; say("⚠️ Wrong password.", "bad"); return; }
+      await setOwner(true);
+      $("unlock").classList.add("hidden"); $("unlock_pw").value = "";
+      say("✅ Home Assistant link unlocked.", "ok");
+      $("hacard").scrollIntoView({ block: "start" });
+    } catch (e) { say(`⚠️ Couldn't unlock: ${(e && e.message) || e}`, "bad"); }
+  };
+  $("unlock_go").addEventListener("click", tryUnlock);
+  $("unlock_pw").addEventListener("keydown", (e) => { if (e.key === "Enter") tryUnlock(); });
 
   if (canSignIn) {
     P.App.addListener("appUrlOpen", (ev) => haCallback(ev && ev.url));
@@ -466,6 +503,7 @@
     const pend = await readJson(HAAuth.PENDING_FILE);
     $("ha_url").value = (auth && auth.base) || (pend && pend.base) || "";
     if (window.FishSync) showRestore();
+    if (auth && !owner) await setOwner(true); // signed in before the link was hidden: it stays
     if (auth) { haView("in"); haSync(); } else haView(pend && canSignIn && Date.now() - pend.at < 15 * 60000 ? "wait" : "out");
     // the app may have been closed while the browser was open: pick up the link it was opened with
     if (canSignIn && P.App.getLaunchUrl) {
@@ -474,5 +512,5 @@
     }
   }
 
-  store.load().then(() => { render(); show(store.isEmpty() ? "data" : "card"); started = window.HAAuth ? haStart() : null; return started; }).catch((e) => { $("dataview").classList.remove("hidden"); say(`⚠️ Couldn't open the phone data: ${e.message || e}. Close the app and open it again.`, "bad"); });
+  store.load().then(async () => { await loadOwner(); render(); show("card"); started = window.HAAuth ? haStart() : null; return started; }).catch((e) => { $("dataview").classList.remove("hidden"); say(`⚠️ Couldn't open the phone data: ${e.message || e}. Close the app and open it again.`, "bad"); });
 })();

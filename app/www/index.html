@@ -55,7 +55,7 @@
   <div id="cardhost"></div>
   <button id="syncline" class="hidden"></button>
   <button id="update" class="hidden"></button>
-  <button id="dataopen">⚙️ Phone Data &amp; Import</button>
+  <button id="dataopen">⚙️ Backup &amp; Phone Data</button>
 </div>
 <main id="dataview" class="hidden">
   <header><div class="logo" aria-hidden="true">🐠</div><h1>Fish Room</h1></header>
@@ -75,7 +75,7 @@
     <div class="muted hidden" id="restore_hint"></div>
   </section>
 
-  <section class="card" id="hacard">
+  <section class="card hidden" id="hacard">
     <h2>Home Assistant</h2>
     <div id="ha_out">
       <div class="muted">Sign in to your own Home Assistant to keep this phone and your Fish Room page in step. The first sync shows what it will change and waits for your OK.</div>
@@ -104,8 +104,8 @@
   </section>
 
   <section class="card" id="importcard">
-    <h2>Import From Home Assistant</h2>
-    <div class="muted">On the Fish Room page in Home Assistant, tap Export, then JSON Backup. Download it, or tap Copy and paste it here.</div>
+    <h2 id="imp_title">Restore A Backup</h2>
+    <div class="muted" id="imp_text">Have a Fish Room backup? Choose the file, or paste its text here. To make one, open Fish Room and tap Export, then Share.</div>
     <div class="row">
       <label class="btn primary" for="file">📂 Import File</label>
       <button id="pasteopen">📋 Paste Backup</button>
@@ -128,6 +128,12 @@
     <div class="row"><button id="pcancel">Cancel</button><button class="primary" id="pgo">Import</button></div>
   </section>
 
+
+  <section class="card hidden" id="unlock">
+    <h2>Unlock</h2>
+    <input class="text" id="unlock_pw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Password" aria-label="Password">
+    <div class="row"><button id="unlock_no">Cancel</button><button class="primary" id="unlock_go">Unlock</button></div>
+  </section>
 
   <footer><div id="storage"></div><div id="build">Build: local</div></footer>
 </main>

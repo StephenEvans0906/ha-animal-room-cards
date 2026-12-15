@@ -867,6 +867,7 @@ label.chk { display: flex; align-items: center; }
 /* fingers need more room than a mouse pointer */
 .dym { margin: 8px 0; padding: 10px; border: 1px solid var(--t-warn, #e8a640); border-radius: 12px; display: flex; flex-direction: column; gap: 8px; }
 .dym .dymq { font-weight: 600; }
+.first { text-align: center; padding: 18px 14px; margin-top: 12px; border: 1px solid var(--t-line, var(--divider-color)); border-radius: 12px; }
 @media (pointer: coarse) { button.link, button.del, button.primary.small, button.x { min-height: 40px; min-width: 40px; } button.link.small { padding: 0 6px; } }
 .pos { color: var(--success-color, #43a047); } .neg { color: var(--error-color, #db4437); } .warnc { color: var(--warning-color, #ffa000); }
 .seg { display: flex; gap: 6px; margin-top: 4px; }
@@ -2304,12 +2305,14 @@ class FishRoomCard extends RoomCardBase {
     const supN = supplies.filter((x) => x.low || x.expired || x.expSoon).length;
     const dueTxt = [wcN ? `${wcN} Water Change${wcN > 1 ? "s" : ""} Due` : "", oorN ? `${oorN} Tank${oorN > 1 ? "s" : ""} Out of Range` : "", feedN ? `${feedN} Feeding${feedN > 1 ? "s" : ""} Due` : "", gearN ? `${gearN} Tank${gearN > 1 ? "s" : ""} With Gear To Clean` : "", supN ? `${supN} Suppl${supN > 1 ? "ies" : "y"} Low or Expiring` : ""].filter(Boolean).join(" · ");
     const groups = F_GROUPS.concat([...new Set(live.map((t) => t.group).filter((g) => !F_GROUPS.includes(g)))]);
-    const body = groups.map((g) => {
+    const tankBody = groups.map((g) => {
       const ts = live.filter((t) => (t.group || "Other") === g).sort((a, b) => (+a.order || 99) - (+b.order || 99));
       if (!ts.length) return "";
       const right = g === "Shrimp" ? `<button class="primary alt small" id="rackwc">${esc(this._lbl("rackwc", "💧 Change"))}</button>` : "";
       return `${this._sect(g, { major: true, right })}<div class="grid">${ts.map((t) => this._tile(t)).join("")}</div>`;
     }).join("");
+    // nothing saved at all: say what to do first
+    const body = tanks.length ? tankBody : `<div class="first"><div class="big">Welcome To Fish Room</div><div class="muted" style="margin:6px 0 12px">Add a tank to start logging water changes, tests, feeding, livestock and spending.${window.ARC_DEVICE_DATES ? " Everything is saved on this phone." : ""}</div><button class="primary wide" id="firsttank">➕ Add Your First Tank</button></div>`;
     const plannedHtml = planned.length ? `${this._sect("Planned", { major: true })}<div class="grid">${planned.map((t) => this._tile(t)).join("")}</div>` : "";
     const catLine = Object.entries(money.byCat).sort((a, b) => b[1] - a[1]).map(([c, v]) => `${esc(c)} ${fmtMoney(v)}`).join(" · ");
     const moneyHtml = this._moneyTileHtml({ hasSales: sales.length > 0, yearIn: money.year, yearSpent: money.spentYear, catLine, hasActivity: money.hasYearActivity });
@@ -2432,7 +2435,7 @@ class FishRoomCard extends RoomCardBase {
       ${this._headHtml({
         titleHtml: `🐟 ${esc(this._lbl("title", "Fish Room"))}`,
         summary: dueTxt || "All Tanks Current",
-        subDef: `${live.length} tanks${planned.length ? ` + ${planned.length} planned` : ""}. Tap one to log or see its setup.`,
+        subDef: tanks.length ? `${live.length} tank${live.length === 1 ? "" : "s"}${planned.length ? ` + ${planned.length} planned` : ""}. Tap one to log or see its setup.` : "No tanks yet.",
         extraBtn: `<button class="primary alt" id="addtankbtn">${esc(this._lbl("addtank", "➕ Tank"))}</button>`,
       })}
       ${this._askHtml("Log or ask anything…")}
@@ -2456,6 +2459,7 @@ class FishRoomCard extends RoomCardBase {
     this._bindPurchase(buyCfg);
     this._bindSale(saleCfg);
     r.getElementById("addtankbtn")?.addEventListener("click", () => { s.open = null; s.modal = "addtank"; this._render(); });
+    r.getElementById("firsttank")?.addEventListener("click", () => { s.open = null; s.modal = "addtank"; this._render(); });
     // supplies
     r.getElementById("supadd")?.addEventListener("click", () => { Object.assign(s, { open: null, modal: "supply", supEdit: null, confirmSupDel: null }); this._render(); });
     r.querySelectorAll("[data-supopen]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: null, modal: "supply", supEdit: el.dataset.supopen, confirmSupDel: null }); this._render(); }));
