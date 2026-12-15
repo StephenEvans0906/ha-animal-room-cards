@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Fish Room</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b1a1f; color: #e6f4f3; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 24px; box-sizing: border-box; text-align: center; gap: 12px; }
+  .logo { font-size: 64px; line-height: 1; }
+  h1 { margin: 0; font-size: 28px; color: #3fc8c0; }
+  p { margin: 0; max-width: 28em; opacity: .85; }
+  .build { margin-top: 24px; font-size: 13px; opacity: .6; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<main>
+  <div class="logo" aria-hidden="true">🐠</div>
+  <h1>Fish Room</h1>
+  <p>App shell is installed. Your tanks come in the next steps.</p>
+  <div class="build" id="build">Build: local</div>
+</main>
+<script>
+  fetch("build.json").then((r) => r.json()).then((b) => {
+    document.getElementById("build").textContent = `Build ${b.number} · ${b.commit.slice(0, 7)} · ${b.date}`;
+  }).catch(() => {});
+</script>
+</body>
+</html>

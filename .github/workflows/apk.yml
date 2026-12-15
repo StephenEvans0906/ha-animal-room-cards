@@ -1,0 +1,54 @@
+name: apk
+# Builds the Fish Room Android test app and publishes it to the "app-latest" release,
+# so the newest APK is always at:
+# https://github.com/<owner>/<repo>/releases/download/app-latest/fish-room.apk
+on:
+  push:
+    branches: [main]
+    paths: ["app/**", "dist/**", ".github/workflows/apk.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: apk
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: android-actions/setup-android@v3
+      - run: npm ci
+      - name: Stamp the build number into the app
+        run: |
+          printf '{"number": %s, "commit": "%s", "date": "%s"}\n' "${{ github.run_number }}" "${{ github.sha }}" "$(date -u +%Y-%m-%d)" > www/build.json
+      - run: npx cap sync android
+      - name: Build the APK
+        working-directory: app/android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: ./gradlew --no-daemon assembleDebug
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk fish-room.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fish-room-apk
+          path: app/fish-room.apk
+      - name: Publish to the app-latest release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="Test build ${{ github.run_number }} from ${GITHUB_SHA::7} ($(date -u +%Y-%m-%d)). Install fish-room.apk on your phone; it updates the app in place."
+          if ! gh release view app-latest >/dev/null 2>&1; then
+            gh release create app-latest --prerelease --title "Fish Room app (latest test build)" --notes "$notes" --target "$GITHUB_SHA"
+          else
+            gh release edit app-latest --notes "$notes"
+          fi
+          gh release upload app-latest fish-room.apk --clobber

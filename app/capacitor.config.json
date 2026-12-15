@@ -1,0 +1,8 @@
+{
+  "appId": "io.github.stephenevans0906.fishroom",
+  "appName": "Fish Room",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}
