@@ -1831,6 +1831,31 @@ button.money, .money { background: linear-gradient(135deg, rgba(63,200,192,.10),
 .supinfo { flex: 1; text-align: left; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; padding: 0; }
 .suprow .qb { min-height: 40px; min-width: 44px; padding: 6px 10px; }
 .logedit { border-color: var(--t-accent); }
+/* phone layout: nothing spills out of a popup, small popups use the same text sizes as the tank popup */
+.modal.small { font-size: 1em; }
+.modal.small .kv .small { font-size: .86em; }
+.quick .qb { white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
+.kv > span:first-child { flex: 1 1 25%; white-space: normal; overflow-wrap: anywhere; }
+.kv > span:last-child { flex: 0 1 auto; max-width: 75%; margin-left: auto; }
+.kv span span { white-space: normal; }
+.kv .badge, .pos, .neg { white-space: nowrap; }
+.kv select { max-width: 100%; }
+.supinfo { min-width: 0; overflow-wrap: anywhere; }
+.badge, .notes, .answer, .first, .muted { overflow-wrap: anywhere; }
+@media (max-width: 480px) { .kv { flex-wrap: wrap; row-gap: 2px; } .kv > span:first-child { flex-basis: 30%; } .kv > span:last-child { max-width: 100%; } }
+@media (min-width: 481px) { .kv > span:first-child { flex: 0 1 auto; max-width: 60%; } .kv > span:last-child { flex: 1 1 0; max-width: none; } }
+@media (max-width: 400px) {
+  .erow[data-row="ls"] { grid-template-columns: 1fr 56px 40px; }
+  .erow[data-row="gear"], .erow[data-row="wp"], .erow[data-row="dose"] { grid-template-columns: 1fr 1fr 40px; }
+  .erow[data-row="gear"] > :first-child, .erow[data-row="wp"] > :first-child, .erow[data-row="dose"] > :first-child { grid-column: 1 / 3; grid-row: 1; }
+  .erow[data-row="gear"] > :nth-child(3), .erow[data-row="wp"] > :nth-child(3), .erow[data-row="dose"] > :nth-child(3) { grid-column: 2 / -1; }
+  .erow > .rx { grid-column: 3; grid-row: 1; }
+  .erow.rhead:not([data-row="ls"]) > :nth-child(2) { grid-column: 1; grid-row: 2; }
+  .erow.rhead:not([data-row="ls"]) > :nth-child(3) { grid-column: 2 / -1; grid-row: 2; }
+  .erow .cust { grid-template-columns: 1fr 1fr; }
+  .erows > .erow:not([data-row="ls"]) { padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--t-line); }
+}
+@media (pointer: coarse) { .segb, .day span { min-height: 40px; } .day span { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; } .dym button { min-height: 44px; } }
 `;
 
 if (!customElements.get("reptile-room-card")) customElements.define("reptile-room-card", ReptileRoomCard);
