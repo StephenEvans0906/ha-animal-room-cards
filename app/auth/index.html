@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Fish Room (Android app)</title>
-<!-- Home Assistant reads this page during sign-in (IndieAuth): the app's client_id is this file's URL at
-     tag app-auth-v1, and the link below is the only address Home Assistant may send the sign-in code to.
-     Don't edit this file at that tag; make a new tag and client_id instead. -->
+<!-- Home Assistant reads this page during sign-in (IndieAuth): the app's client_id (CLIENT_ID in
+     app/www/haauth.js) is this file's raw.githubusercontent.com URL at commit 63a7065, and the link below
+     is the only address Home Assistant may send the sign-in code to. A changed copy needs a new client_id. -->
 <link rel="redirect_uri" href="io.github.stephenevans0906.fishroom://auth-callback">
 </head>
 <body>

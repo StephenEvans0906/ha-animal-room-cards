@@ -69,7 +69,7 @@ const fishItems = () => ({
   // ---- the sign-in page HA reads lists our redirect ----
   const page = read("app/auth/index.html");
   assert.ok(page.includes(`<link rel="redirect_uri" href="${A.REDIRECT_URI}">`), "auth page lists the redirect_uri");
-  assert.ok(A.CLIENT_ID.endsWith("/app-auth-v1/app/auth/index.html"));
+  assert.strictEqual(A.CLIENT_ID, "https://raw.githubusercontent.com/StephenEvans0906/ha-animal-room-cards/63a7065a797175e66de6d076e67e00f840420312/app/auth/index.html", "client_id pinned to a commit");
   const manifest = read("app/android/app/src/main/AndroidManifest.xml");
   assert.ok(manifest.includes('android:scheme="io.github.stephenevans0906.fishroom"') && manifest.includes('android:host="auth-callback"'), "Android opens the app for the redirect");
   assert.strictEqual(A.REDIRECT_URI, "io.github.stephenevans0906.fishroom://auth-callback");

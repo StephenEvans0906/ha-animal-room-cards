@@ -11,8 +11,9 @@
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.HAAuth = api;
 })(typeof self !== "undefined" ? self : this, function () {
-  // client_id must be a page HA can fetch that lists REDIRECT_URI (see app/auth/index.html, tag app-auth-v1)
-  const CLIENT_ID = "https://raw.githubusercontent.com/StephenEvans0906/ha-animal-room-cards/app-auth-v1/app/auth/index.html";
+  // client_id must be a page HA can fetch that lists REDIRECT_URI: app/auth/index.html, pinned to the commit that
+  // added it so it can never change under a signed-in phone. A new client_id means signing in again.
+  const CLIENT_ID = "https://raw.githubusercontent.com/StephenEvans0906/ha-animal-room-cards/63a7065a797175e66de6d076e67e00f840420312/app/auth/index.html";
   const REDIRECT_URI = "io.github.stephenevans0906.fishroom://auth-callback";
   const AUTH_FILE = "ha-auth.json";
   const PENDING_FILE = "ha-auth-pending.json";
