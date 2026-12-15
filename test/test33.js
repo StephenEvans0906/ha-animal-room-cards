@@ -125,7 +125,7 @@ setTimeout(async () => {
     assert.ok(last().includes("Enter at least one test result"), "empty test toast");
     r.getElementById("f_p_ph").value = "abc";
     r.getElementById("logbtn").click(); await tick();
-    assert.ok(last().includes("pH must be a number"), "bad value toast");
+    assert.ok(last().includes("⚠️ pH Must Be A Number"), "bad value toast");
     r.getElementById("f_p_ph").value = "7.6";
     r.getElementById("f_p_no3").value = "10";
     r.getElementById("f_p_c_copper").value = "0";
@@ -224,7 +224,7 @@ setTimeout(async () => {
     r.getElementById("f_what").value = "Excel"; r.getElementById("f_amount").value = "x";
     calls.length = 0;
     r.getElementById("logbtn").click(); await tick();
-    assert.strictEqual(calls.length, 0); assert.ok(last().includes("Amount must be a number"));
+    assert.strictEqual(calls.length, 0); assert.ok(last().includes("⚠️ Amount Must Be A Number"));
     r.getElementById("f_amount").value = "1.5"; r.getElementById("f_unit").value = "capfuls";
     r.getElementById("logbtn").click(); await tick();
     assert.strictEqual(J(calls[0].data), J({ tank: "planted-20", type: "dose", what: "Excel", extra: { amount: 1.5, unit: "capfuls" }, detail: " · 1.5 capfuls" }));
@@ -259,7 +259,7 @@ setTimeout(async () => {
 
     // ---- supplies list ----
     const supTxt = txt(r.querySelector(".suplist"));
-    assert.ok(supTxt.includes("Prime") && supTxt.includes("1 bottles · Low"), "low supply flagged: " + supTxt);
+    assert.ok(supTxt.includes("Prime") && supTxt.includes("1 bottle · Low"), "low supply flagged: " + supTxt);
     assert.ok(supTxt.includes("API Master Kit") && supTxt.includes("Expires"), "expiring supply flagged");
     svc.length = 0;
     r.querySelector("[data-supinc='s3']").click(); await tick();

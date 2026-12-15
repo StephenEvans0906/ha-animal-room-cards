@@ -112,7 +112,7 @@ const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
     assert.strictEqual(R.getElementById("swhat_sel"), null);
     set("sprice", "12"); set("sfor", "c", "change"); await tick();
     assert.strictEqual(R.getElementById("sprice").value, "12", "typed values survive choosing the tank");
-    assert.deepStrictEqual([...R.getElementById("swhat_sel").options].map((o) => o.textContent), ["Zebra Nerite", "Cherry Shrimp", "Nerite", "Something Else"]);
+    assert.deepStrictEqual([...R.getElementById("swhat_sel").options].map((o) => o.textContent), ["Choose…", "Zebra Nerite", "Cherry Shrimp", "Nerite", "Something Else"]);
     set("swhat_sel", "Cherry Shrimp", "change"); await tick(); set("sqty", "4"); R.getElementById("ssave").click(); await tick(80);
     assert.strictEqual(count("c", "Cherry Shrimp"), 50, "the sale came off the right animal"); assert.ok(toast.startsWith("✅"), toast);
     // typed with a typo: asked

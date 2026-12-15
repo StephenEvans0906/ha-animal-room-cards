@@ -18,10 +18,11 @@ const todayStr = () => {
 // ms at the start of a YYYY-MM-DD day, in the zone the page works in
 const dayStartMs = (date) => { if (deviceDates()) { const [y, m, d] = String(date).split("-").map(Number); return new Date(y, m - 1, d).getTime(); } return dnum(date) + 7 * 3600000; };
 const dnum = (s) => Date.parse(s + "T00:00:00Z");
-const dstr = (n) => new Date(n).toISOString().slice(0, 10);
-const addDays = (s, n) => dstr(dnum(s) + n * DAY);
+// A bad date or a huge number of days gives null instead of throwing, so one odd record can't stop a page.
+const dstr = (n) => (typeof n === "number" && isFinite(n) && Math.abs(n) <= 8.64e15 ? new Date(n).toISOString().slice(0, 10) : null);
+const addDays = (s, n) => (typeof s === "string" && s ? dstr(dnum(s) + n * DAY) : null);
 const daysBetween = (a, b) => Math.round((dnum(b) - dnum(a)) / DAY);
-const nextSat = (s) => { const d = new Date(dnum(s)); const add = (6 - d.getUTCDay() + 7) % 7; return addDays(s, add); };
+const nextSat = (s) => { const d = new Date(dnum(s)); if (isNaN(d)) return null; const add = (6 - d.getUTCDay() + 7) % 7; return addDays(s, add); };
 const pretty = (s) => { if (!s) return "—"; const d = new Date(dnum(s)); return isNaN(d) ? "—" : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }); };
 const prettyShort = (s) => { if (!s) return ""; const d = new Date(dnum(s)); return isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }); };
 // ---- matching typed names against names already saved ----
@@ -57,7 +58,39 @@ const nameMatch = (typed, names) => {
   }
   return best != null ? { near: best } : {};
 };
-const ago = (s) => { if (!s) return ""; const n = daysBetween(s, todayStr()); return n === 0 ? "today" : n === 1 ? "yesterday" : n < 0 ? `in ${-n}d` : `${n}d ago`; };
+const ago = (s) => { if (!s) return ""; const n = daysBetween(s, todayStr()); if (isNaN(n)) return ""; return n === 0 ? "today" : n === 1 ? "yesterday" : n < 0 ? `in ${-n}d` : `${n}d ago`; };
+// ---- one set of rules for numbers and dates typed into a form ----
+// realDate: a YYYY-MM-DD string that is a day on the calendar.
+const realDate = (x) => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x) && dstr(dnum(x)) === x;
+// readNum(text, kind, label) → { v } (null when blank) or { err } (the toast to show). Nothing is cut or rounded silently.
+//   count: whole 0..100000 · pct: whole 1..100 · days: whole 0..3650 · money: 0..1000000, up to 2 decimals
+//   amount: 0..1000000, up to 3 decimals · value: 0..1000000
+// Money takes a leading "$"; "5." and ".5" are read as 5 and 0.5 wherever decimals are allowed. Whole-number kinds take digits only.
+const NUM_RULES = { count: { whole: true, min: 0, max: 100000 }, pct: { whole: true, min: 1, max: 100 }, days: { whole: true, min: 0, max: 3650 }, money: { min: 0, max: 1000000, dec: 2 }, amount: { min: 0, max: 1000000, dec: 3 }, value: { min: 0, max: 1000000 } };
+const readNum = (text, kind, label) => {
+  const R = NUM_RULES[kind] || NUM_RULES.value;
+  let s = String(text == null ? "" : text).trim();
+  if (s === "") return { v: null };
+  if (kind === "money") s = s.replace(/^\$\s*/, "");
+  const range = `${R.min.toLocaleString("en-US")} To ${R.max.toLocaleString("en-US")}`;
+  if (R.whole) {
+    if (!/^\d+$/.test(s)) return { err: `⚠️ ${label} Must Be A Whole Number` };
+  } else if (!/^(\d+\.?\d*|\.\d+)$/.test(s)) return { err: `⚠️ ${label} Must Be A Number` };
+  else if (R.dec != null && (s.split(".")[1] || "").length > R.dec) return { err: `⚠️ ${label} Can Have Up To ${R.dec} Decimals` };
+  const v = +s;
+  if (!(v >= R.min && v <= R.max)) return { err: `⚠️ ${label} Must Be ${range}` };
+  return { v };
+};
+// readDate(text, opts) → { v } ("" when blank and not required) or { err }. Not before 1990-01-01 and not after tomorrow
+// (opts.future: an expiry date, any day up to 2100).
+const readDate = (text, opts = {}) => {
+  const s = String(text == null ? "" : text).trim(), label = opts.label || "Date";
+  if (s === "") return opts.required ? { err: "⚠️ Pick A Date" } : { v: "" };
+  if (!realDate(s)) return { err: `⚠️ That ${label} Is Not A Real Date` };
+  if (s < "1990-01-01") return { err: `⚠️ That ${label} Is Before 1990` };
+  if (opts.future ? s > "2100-12-31" : s > addDays(todayStr(), 1)) return { err: opts.future ? `⚠️ That ${label} Is Too Far Ahead` : `⚠️ That ${label} Is In The Future` };
+  return { v: s };
+};
 const fmtMoney = (n) => `$${(+n || 0).toFixed(2).replace(/\.00$/, "")}`;
 const g2oz = (g) => (g / 28.3495).toFixed(g < 100 ? 2 : 1);
 const fmtG = (g) => g == null || g === "" ? "" : `${+(+g).toFixed(1)} g (${g2oz(+g)} oz)`;
@@ -234,6 +267,13 @@ class RoomCardBase extends HTMLElement {
   }
 
   // ---- notifications, script calls, undo ----
+  // a form refusing what was typed; cards can mark these (the fish card puts ⚠️ in front)
+  _refuse(message) { this._toast(message); }
+  // Cards with typed-number / date rules (ARC.readNum, ARC.readDate) return true; the shared forms then use them.
+  _rules() { return false; }
+  // with _rules(): check a typed number / date; shows why and returns false when it can't be used
+  _okNum(text, kind, label, needMsg) { const x = readNum(text, kind, label); if (x.err) { this._toast(x.err); return false; } if (x.v == null && needMsg) { this._refuse(needMsg); return false; } return true; }
+  _okDate(text, opts) { const x = readDate(text, opts); if (x.err) { this._toast(x.err); return false; } return true; }
   _toast(message) { this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message, duration: 4500 }, bubbles: true, composed: true })); }
   async _script(service, data) {
     try {
@@ -582,18 +622,21 @@ class RoomCardBase extends HTMLElement {
       let what = sel && sel !== "__other__" ? sel : g("bwhat"), isNew = false;
       const note = g("bnote"), date = g("bdate"), forVal = g("bfor"), qty = g("bqty");
       if (cfg.animalMode && cat === "Animal") {
-        if (!what) { this._toast("Give the new animal a name"); return; }
-        if (!/^\d+(\.\d+)?$/.test(price)) { this._toast("Enter the total paid (0 if free)"); return; }
+        if (!what) { this._refuse("Give the new animal a name"); return; }
+        if (!/^\d+(\.\d+)?$/.test(price)) { this._refuse("Enter the total paid (0 if free)"); return; }
         await cfg.onAnimal({ what, species: g("bspecies"), price: +price, sex: g("bsex"), note, date });
         return;
       }
       if (r.getElementById("bwhat_sel") && !sel) { this._toast("⚠️ Choose What You Bought"); return; }
-      if (!what) { this._toast("Say what you bought"); return; }
-      if (!/^\d+(\.\d+)?$/.test(price)) { this._toast("Enter the total paid"); return; }
-      if (qty && !/^\d+$/.test(qty)) { this._toast("How many must be a whole number"); return; }
+      if (!what) { this._refuse("Say what you bought"); return; }
+      if (this._rules()) { if (!this._okNum(g("bprice"), "money", "Total Paid", "Enter the total paid") || !this._okNum(qty, "count", "How Many") || !this._okDate(date, { required: true })) return; }
+      else {
+        if (!/^\d+(\.\d+)?$/.test(price)) { this._refuse("Enter the total paid"); return; }
+        if (qty && !/^\d+$/.test(qty)) { this._refuse("How many must be a whole number"); return; }
+      }
       const live = Boolean(cfg.whatOptions && (cfg.liveCats || []).includes(cat) && forVal);
       if (live) {
-        if (!qty || +qty <= 0) { this._toast("Enter how many, so the livestock count updates"); return; }
+        if (!qty || +qty <= 0) { this._refuse("Enter how many, so the livestock count updates"); return; }
         const opts = cfg.whatOptions(forVal);
         if (!opts.includes(what)) {
           // typed by hand: is it one of this tank's animals written differently?
@@ -631,14 +674,16 @@ class RoomCardBase extends HTMLElement {
   _saleModalHtml(cfg) {
     const s = this._state;
     const isTrade = Boolean(cfg.hasTrade && s.saleType === "Traded");
-    const selCat = s.saleCat || cfg.defaultCat || cfg.cats[0];
     const selFor = s.saleFor || "";
     // cards that know what lives where (cfg.whatOptions) offer a list instead of typing the name again
     const opts = cfg.whatOptions && selFor ? cfg.whatOptions(selFor) : [];
-    const selWhat = opts.length ? (s.saleWhat === "__other__" || opts.includes(s.saleWhat) ? s.saleWhat : opts[0]) : "";
+    // nothing is pre-picked (the first animal used to be, and got logged by mistake)
+    const selWhat = opts.length ? (s.saleWhat === "__other__" || opts.includes(s.saleWhat) ? s.saleWhat : "") : "";
+    // until a category is picked by hand it follows the tank / animal chosen (cfg.catFor)
+    const selCat = s.saleCat || (cfg.catFor && cfg.catFor(selFor, selWhat && selWhat !== "__other__" ? selWhat : "")) || cfg.defaultCat || cfg.cats[0];
     const forHtml = `<label>For Which ${esc(cfg.forLabel)}<select id="sfor"><option value="">General (no ${esc(cfg.forLabel.toLowerCase())})</option>${cfg.forItems.map(([v, t]) => `<option value="${esc(v)}" ${v === selFor ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
     const whatHtml = opts.length
-      ? `<label>What<select id="swhat_sel">${opts.map((n) => `<option value="${esc(n)}" ${n === selWhat ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__other__" ${selWhat === "__other__" ? "selected" : ""}>Something Else</option></select></label>${selWhat === "__other__" ? `<label>What Was It<input id="swhat" placeholder="${esc(cfg.whatPh || "")}"></label>` : ""}`
+      ? `<label>What<select id="swhat_sel"><option value="" ${selWhat === "" ? "selected" : ""} disabled>Choose…</option>${opts.map((n) => `<option value="${esc(n)}" ${n === selWhat ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__other__" ${selWhat === "__other__" ? "selected" : ""}>Something Else</option></select></label>${selWhat === "__other__" ? `<label>What Was It<input id="swhat" placeholder="${esc(cfg.whatPh || "")}"></label>` : ""}`
       : `<label>What<input id="swhat" placeholder="${esc(cfg.whatPh || "")}"></label>`;
     return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Sale</div><button class="x" id="close">✕</button></div>
       ${cfg.hint ? `<div class="muted small">${esc(cfg.hint)}</div>` : ""}
@@ -667,7 +712,10 @@ class RoomCardBase extends HTMLElement {
     const redraw = () => {
       const ids = ["swhat", "sqty", "sprice", "sbuyer", "snote", "sdate"], keep = {};
       ids.forEach((id) => { const el = r.getElementById(id); if (el) keep[id] = el.value; });
-      const sc = r.getElementById("scat"); if (sc) s.saleCat = sc.value;
+      // a name typed before the tank was chosen is carried over: picked if the tank has it, otherwise as Something Else
+      const typed = (keep.swhat || "").trim();
+      if (typed && cfg.whatOptions && s.saleFor && !s.saleWhat) s.saleWhat = cfg.whatOptions(s.saleFor).find((n) => String(n).trim().toLowerCase() === typed.toLowerCase()) || "__other__";
+      const sc = r.getElementById("scat"); if (sc && !cfg.catFor) s.saleCat = sc.value;
       this._render();
       ids.forEach((id) => { const el = this.shadowRoot.getElementById(id); if (el && keep[id] != null) el.value = keep[id]; });
     };
@@ -682,12 +730,14 @@ class RoomCardBase extends HTMLElement {
       let what = sel && sel !== "__other__" ? sel : g("swhat"), isNew = false;
       const qty = g("sqty"), price = g("sprice").replace("$", "");
       const buyer = g("sbuyer"), cat = g("scat") || cfg.cats[0], forVal = g("sfor"), note = g("snote"), date = g("sdate");
-      if (!isTrade) {
-        if (!/^\d+(\.\d+)?$/.test(price)) { this._toast("Enter the total received"); return; }
+      if (r.getElementById("swhat_sel") && !sel) { this._toast("⚠️ Choose What You Sold"); return; }
+      if (this._rules()) { if (!this._okNum(g("sprice"), "money", "Total Received", isTrade ? "" : "Enter the total received") || !this._okNum(qty, "count", "How Many") || !this._okDate(date, { required: true })) return; }
+      else if (!isTrade) {
+        if (!/^\d+(\.\d+)?$/.test(price)) { this._refuse("Enter the total received"); return; }
       } else if (price && !/^\d+(\.\d+)?$/.test(price)) {
-        this._toast("Total received must be a number"); return;
+        this._refuse("Total received must be a number"); return;
       }
-      if (qty && !/^\d+$/.test(qty)) { this._toast("How many must be a whole number"); return; }
+      if (!this._rules() && qty && !/^\d+$/.test(qty)) { this._refuse("How many must be a whole number"); return; }
       if (opts.length && what && !opts.includes(what)) {
         // typed by hand: is it one of this tank's animals written differently?
         if (forced) { what = forced.name; isNew = forced.isNew; }
@@ -715,13 +765,19 @@ class RoomCardBase extends HTMLElement {
   _logList(eid, logs, opts) {
     if (!logs.length) return `<div class="muted">Nothing logged yet.</div>`;
     return logs.map((l) => {
-      const d = l._d || parse(l.description);
-      const conf = this._state.confirmDel === l.uid;
-      if (this._state.editLog === l.uid && !(opts && opts.noEdit)) return this._editLogHtml(l);
-      const text = this._formatLog(l, opts);
-      const showNote = d.note && !text.includes(d.note);
-      return `<div class="logline"><div><div>${esc(text)}</div>${showNote ? `<div class="muted small">${esc(d.note)}</div>` : ""}</div>
-        ${this._lineBtns(eid, l, conf)}</div>`;
+      // one entry that can't be drawn must not stop the rest of the list
+      try {
+        const d = l._d || parse(l.description);
+        const conf = this._state.confirmDel === l.uid;
+        if (this._state.editLog === l.uid && !(opts && opts.noEdit)) return this._editLogHtml(l);
+        const text = this._formatLog(l, opts);
+        const showNote = d.note && !String(text).includes(d.note);
+        return `<div class="logline"><div><div>${esc(text)}</div>${showNote ? `<div class="muted small">${esc(d.note)}</div>` : ""}</div>
+          ${this._lineBtns(eid, l, conf)}</div>`;
+      } catch (e) {
+        let btn = ""; try { btn = `<span class="lbtns"><button class="del ${this._state.confirmDel === l.uid ? "on" : ""}" data-del="${esc(l.uid)}" data-eid="${eid}" data-label="${esc(l.summary)}">${this._state.confirmDel === l.uid ? "Delete?" : "✕"}</button></span>`; } catch (e2) { /* no button */ }
+        return `<div class="logline"><div class="bad">⚠️ Can't Show This One</div>${btn}</div>`;
+      }
     }).join("");
   }
   _lineBtns(eid, l, conf) {
@@ -742,6 +798,9 @@ class RoomCardBase extends HTMLElement {
   _editOptions() { return []; }
   // hooks: values this kind of entry can't lose, and a note for the Saved toast
   _editRequired() { return []; }
+  // with _rules(): which number rule an Edit Entry field follows, and its name in a refusal
+  _numKind() { return "value"; }
+  _numLabel(k, label) { return label; }
   _editNote() { return ""; }
   async _saveLogEdit() {
     const r = this.shadowRoot, s = this._state, eid = s.editLogEid;
@@ -752,7 +811,8 @@ class RoomCardBase extends HTMLElement {
       const el = r.getElementById(`le_${k}`); if (!el) continue;
       const v = el.value.trim();
       if (k === "date") {
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { this._toast("Pick a date"); return; }
+        if (this._rules()) { if (!(v === old.date && /^\d{4}-\d{2}-\d{2}$/.test(v)) && !this._okDate(v, { required: true })) return; }
+        else if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { this._refuse("Pick a date"); return; }
         if (v !== old.date) {
           // keep the time-of-day part of the sort key, move the day
           const off = old.sortKey != null && old.date ? old.sortKey - dayStartMs(old.date) : (old.ts || 0) % DAY;
@@ -761,7 +821,13 @@ class RoomCardBase extends HTMLElement {
         continue;
       }
       if (v === "") { delete d[k]; continue; }
-      if (kind === "num") { const n = v.replace("$", ""); if (!/^\d+(\.\d+)?$/.test(n)) { this._toast(`${label} must be a number`); return; } d[k] = +n; }
+      if (kind === "num" && this._rules()) {
+        // a value left exactly as it was shown is kept as saved (older entries may not fit today's rules)
+        const shown = k === "price" && old[k] != null && old[k] !== "" ? (+old[k]).toFixed(2).replace(/\.00$/, "") : String(old[k] ?? "");
+        if (v === shown.trim()) continue;
+        const x = readNum(v, this._numKind(k), this._numLabel(k, label)); if (x.err) { this._toast(x.err); return; } d[k] = x.v;
+      }
+      else if (kind === "num") { const n = v.replace("$", ""); if (!/^\d+(\.\d+)?$/.test(n)) { this._refuse(`${label} must be a number`); return; } d[k] = +n; }
       else d[k] = v;
     }
     if (JSON.stringify(d) === JSON.stringify(old)) { this._toast("No Changes"); s.editLog = null; this._render(); return; }
@@ -808,6 +874,8 @@ class RoomCardBase extends HTMLElement {
     const ov = r.getElementById("ov"); if (ov && snap.scroll != null && sameView) ov.scrollTop = snap.scroll;
     if (this._state.asking && this._state.askText) { const t = r.getElementById("asktext"); if (t) t.value = this._state.askText; }
   }
+  // a tap outside a popup closes it; a card can say no (typed text that isn't saved yet)
+  _backdropClose() { return true; }
   _bindCommon(askService) {
     const r = this.shadowRoot, s = this._state;
     r.getElementById("askbtn")?.addEventListener("click", () => this._ask(askService));
@@ -815,7 +883,7 @@ class RoomCardBase extends HTMLElement {
     r.getElementById("ansclose")?.addEventListener("click", () => { s.answer = null; s.askConv = null; this._render(); });
     const close = () => { Object.assign(s, { open: null, modal: null, confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, bcat: null, bfor: "", saleType: "Sold", saleFor: "", saleCat: null }); this._render(); };
     r.getElementById("close")?.addEventListener("click", close);
-    const ov = r.getElementById("ov"); if (ov) ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
+    const ov = r.getElementById("ov"); if (ov) ov.addEventListener("click", (e) => { if (e.target === ov && this._backdropClose()) close(); });
     const openBuy = () => { Object.assign(s, { modal: "buy", bcat: null, bfor: "", bwhatSel: null, bsup: false, bsupName: "", bsupTouched: false, open: null, editing: null, editLog: null, confirmDel: null }); this._render(); };
     const openSale = () => { Object.assign(s, { modal: "sale", saleType: "Sold", saleFor: "", saleCat: null, saleWhat: null, open: null, editing: null, editLog: null, confirmDel: null }); this._render(); };
     r.getElementById("buyopen")?.addEventListener("click", openBuy);
@@ -948,6 +1016,7 @@ button.money { width: 100%; text-align: left; background: var(--card-background-
 Object.assign(ARC, {
   nameKey, nameMatch,
   habitatTgt, resolveTgt, targetsAt,
+  realDate, readNum, readDate, NUM_RULES,
   esc, parse, DAY, todayStr, dnum, dstr, addDays, daysBetween, nextSat, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG,
   DISPLAY_NAMES, readSensor, loadHist, histChartHtml, RoomCardBase, STYLE, _loaded: true,
 });

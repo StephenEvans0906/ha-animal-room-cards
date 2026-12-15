@@ -130,7 +130,7 @@ const SUPS = () => [rec("Prime", { id: "prime", qty: 1, unit: "bottles" }), rec(
     // the count can't be cleared, nor the date
     await edit(); h.set("le_count", ""); h.$("lesave").click(); await tick();
     assert.ok(/^⚠️ How many can't be empty$/.test(h.last()), h.last()); assert.ok(h.$("lesave"), "still open"); assert.strictEqual(h.logs()[0].count, 1);
-    h.set("le_count", "1"); h.set("le_date", ""); h.$("lesave").click(); await tick(); assert.strictEqual(h.last(), "Pick a date"); assert.ok(h.$("lesave"));
+    h.set("le_count", "1"); h.set("le_date", ""); h.$("lesave").click(); await tick(); assert.strictEqual(h.last(), "⚠️ Pick A Date"); assert.ok(h.$("lesave"));
     h.set("le_date", "2026-01-05");
     // changing the count is saved, the tank is not touched, and the toast says so
     h.set("le_count", "3"); h.$("lesave").click(); await tick(80);
