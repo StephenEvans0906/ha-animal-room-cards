@@ -241,29 +241,51 @@ class RoomCardBase extends HTMLElement {
       return (res && res.response) || { ok: false, error: "No response" };
     } catch (e) { return { ok: false, error: e.message || String(e) }; }
   }
-  _toastUndo(message, eid, id) {
-    this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message, duration: 10000, action: { text: "Undo", action: () => this._undo(eid, id) } }, bubbles: true, composed: true }));
+  // more: optional async () => text, run after a successful Undo; its text is added to the "Undone" toast
+  _toastUndo(message, eid, id, more) {
+    this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message, duration: 10000, action: { text: "Undo", action: () => this._undo(eid, id, more) } }, bubbles: true, composed: true }));
   }
-  async _undo(eid, idOrIds) {
+  // true when Home Assistant (or the app's stand-in) has this script; older setups may lack the newer ones
+  _hasScript(name) { const sv = this._hass && this._hass.services; return !!(sv && sv.script && sv.script[name]); }
+  // Remove one log entry and leave its sync marker. Cards whose data has a script for this override it.
+  // Returns {summary, reverted?, warned?} (warned: removed, but a warning toast is already up); throws when nothing was removed.
+  async _removeItem(eid, it) {
+    await this._hass.callService("todo", "remove_item", { entity_id: eid, item: it.uid });
+    return { summary: it.summary, warned: !(await this._tombstone(eid, it)) };
+  }
+  // Undo without toasts: {undone: [summaries], reverted, warned, pending, error}
+  async _undoQuiet(eid, idOrIds) {
     const pending = Array.isArray(idOrIds) ? idOrIds.filter(Boolean) : [idOrIds].filter(Boolean);
-    const undone = [];
+    const out = { undone: [], reverted: 0, warned: false, pending: 0, error: "" };
     for (let i = 0; i < 6 && pending.length; i++) {
       const items = this._data[eid] || [];
       for (let j = pending.length - 1; j >= 0; j--) {
         const it = items.find((x) => parse(x.description).id === pending[j]);
         if (it) {
           try {
-            await this._hass.callService("todo", "remove_item", { entity_id: eid, item: it.uid });
-            await this._tombstone(eid, it);
-            undone.push(it.summary);
+            const res = await this._removeItem(eid, it);
+            out.undone.push(res.summary); if (res.reverted) out.reverted++; if (res.warned) out.warned = true;
             pending.splice(j, 1);
-          } catch (e) { this._toast(`⚠️ Couldn't undo: ${e.message || e}`); return; }
+          } catch (e) { out.error = e.message || String(e); out.pending = pending.length; return out; }
         }
       }
       if (pending.length) await new Promise((res) => setTimeout(res, 700));
     }
-    if (undone.length) this._toast(`↩️ Undone: ${undone.length === 1 ? undone[0] : `${undone.length} entries`}`);
-    if (pending.length) this._toast("⚠️ Couldn't find that entry to undo. Delete it from Recent instead.");
+    out.pending = pending.length;
+    return out;
+  }
+  async _undo(eid, idOrIds, more) {
+    const u = await this._undoQuiet(eid, idOrIds);
+    if (u.error) { this._toast(`⚠️ Couldn't undo: ${u.error}`); return false; }
+    // one toast: a second one would replace the first
+    let msg = "";
+    if (u.undone.length) {
+      const extra = more ? (await more()) || "" : "";
+      msg = `↩️ Undone: ${u.undone.length === 1 ? u.undone[0] : `${u.undone.length} entries`}${u.reverted ? ` · Tank${u.reverted > 1 ? "s" : ""} Put Back` : ""}${extra}`;
+    }
+    if (u.pending) msg = msg ? `${msg} · ⚠️ ${u.pending} More Not Found (Delete From Recent)` : "⚠️ Couldn't find that entry to undo. Delete it from Recent instead.";
+    if (msg && !(u.warned && !u.pending)) this._toast(msg);
+    return u.undone.length > 0 && !u.pending;
   }
   async _logVia(service, data, busyKey, eid, toastSuffix = "") {
     if (busyKey) { this._state.busy = busyKey; this._render(); }
@@ -297,9 +319,15 @@ class RoomCardBase extends HTMLElement {
     } catch (e) { this._toast(`⚠️ Deleted, but the sync marker didn't save: ${e.message || e}`); return false; }
   }
   async _removeLog(eid, uid, label) {
+    if (this._delBusy === uid) return; // a third quick tap
+    this._delBusy = uid;
     const it = this._items(eid).find((x) => x.uid === uid);
-    try { await this._hass.callService("todo", "remove_item", { entity_id: eid, item: uid }); await this._tombstone(eid, it); this._toast(`🗑️ Deleted: ${label}`); }
-    catch (e) { this._toast(`⚠️ Couldn't delete: ${e.message || e}`); }
+    try {
+      const res = it ? await this._removeItem(eid, it) : (await this._hass.callService("todo", "remove_item", { entity_id: eid, item: uid }), {});
+      // a "marker didn't save" warning stays up instead of being replaced
+      if (!res.warned) this._toast(`🗑️ Deleted: ${label}${res.reverted ? " · Tank Put Back" : ""}`);
+    } catch (e) { this._toast(`⚠️ Couldn't delete: ${e.message || e}`); }
+    this._delBusy = null;
     this._state.confirmDel = null; this._render();
   }
 
@@ -508,9 +536,10 @@ class RoomCardBase extends HTMLElement {
         // cards that know what lives where: an animal bought for a tank is picked from that tank's list and updates its count
         const live = Boolean(cfg.whatOptions && (cfg.liveCats || []).includes(cat));
         const opts = live && s.bfor ? cfg.whatOptions(s.bfor) : [];
-        const selWhat = live && s.bfor ? (s.bwhatSel === "__other__" || opts.includes(s.bwhatSel) ? s.bwhatSel : (opts[0] || "__other__")) : "";
+        // nothing is pre-picked (the first animal used to be, and got logged by mistake)
+        const selWhat = live && s.bfor ? (s.bwhatSel === "__other__" || opts.includes(s.bwhatSel) ? s.bwhatSel : (opts.length ? "" : "__other__")) : "";
         const whatHtml = live && s.bfor
-          ? `<label>What<select id="bwhat_sel">${opts.map((n) => `<option value="${esc(n)}" ${n === selWhat ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__other__" ${selWhat === "__other__" ? "selected" : ""}>➕ New Kind</option></select></label>${selWhat === "__other__" ? `<label>New Kind's Name<input id="bwhat" placeholder="e.g. Congo tetra"></label>` : ""}`
+          ? `<label>What<select id="bwhat_sel">${opts.length ? `<option value="" ${selWhat === "" ? "selected" : ""} disabled>Choose…</option>` : ""}${opts.map((n) => `<option value="${esc(n)}" ${n === selWhat ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__other__" ${selWhat === "__other__" ? "selected" : ""}>➕ New Kind</option></select></label>${selWhat === "__other__" ? `<label>New Kind's Name<input id="bwhat" placeholder="e.g. Congo tetra"></label>` : ""}`
           : `<label>What<input id="bwhat" placeholder="${esc(cfg.whatPh || "")}"></label>`;
         const qtyHtml = cfg.showQty ? `<label>How Many${live && s.bfor ? "" : " (optional)"}<input id="bqty" inputmode="numeric" placeholder="${live && s.bfor ? "e.g. 6" : "optional"}"></label>` : "";
         const priceHtml = `<label>Total Paid $<input id="bprice" inputmode="decimal" placeholder="incl. shipping/tax"></label>`;
@@ -534,6 +563,9 @@ class RoomCardBase extends HTMLElement {
     const redraw = () => {
       const ids = ["bwhat", "bqty", "bprice", "bnote", "bdate"], keep = {};
       ids.forEach((id) => { const el = r.getElementById(id); if (el) keep[id] = el.value; });
+      // a name typed before the tank was chosen is carried over: picked if the tank has it, otherwise as a New Kind
+      const typed = (keep.bwhat || "").trim();
+      if (typed && cfg.whatOptions && s.bfor && !s.bwhatSel) s.bwhatSel = cfg.whatOptions(s.bfor).find((n) => n.trim().toLowerCase() === typed.toLowerCase()) || "__other__";
       this._render();
       ids.forEach((id) => { const el = this.shadowRoot.getElementById(id); if (el && keep[id] != null) el.value = keep[id]; });
     };
@@ -555,6 +587,7 @@ class RoomCardBase extends HTMLElement {
         await cfg.onAnimal({ what, species: g("bspecies"), price: +price, sex: g("bsex"), note, date });
         return;
       }
+      if (r.getElementById("bwhat_sel") && !sel) { this._toast("⚠️ Choose What You Bought"); return; }
       if (!what) { this._toast("Say what you bought"); return; }
       if (!/^\d+(\.\d+)?$/.test(price)) { this._toast("Enter the total paid"); return; }
       if (qty && !/^\d+$/.test(qty)) { this._toast("How many must be a whole number"); return; }
@@ -684,7 +717,7 @@ class RoomCardBase extends HTMLElement {
     return logs.map((l) => {
       const d = l._d || parse(l.description);
       const conf = this._state.confirmDel === l.uid;
-      if (this._state.editLog === l.uid) return this._editLogHtml(l);
+      if (this._state.editLog === l.uid && !(opts && opts.noEdit)) return this._editLogHtml(l);
       const text = this._formatLog(l, opts);
       const showNote = d.note && !text.includes(d.note);
       return `<div class="logline"><div><div>${esc(text)}</div>${showNote ? `<div class="muted small">${esc(d.note)}</div>` : ""}</div>
@@ -702,11 +735,14 @@ class RoomCardBase extends HTMLElement {
     const f = this._editFields(d);
     const val = (k) => (k === "price" && d[k] != null && d[k] !== "" ? (+d[k]).toFixed(2).replace(/\.00$/, "") : d[k] ?? "");
     return `<div class="logedit"><div class="muted small">Editing: ${esc(this._editLogHeader(l))}</div>
-      ${f.map(([k, label, kind]) => kind === "select" ? `<label>${label}<select id="le_${k}">${(this._editOptions(k) || []).map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(d[k] ?? "") ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`
-        : `<label>${label}<input id="le_${k}" ${kind === "num" ? 'inputmode="decimal"' : ""} ${k === "date" ? 'type="date"' : ""} value="${esc(val(k))}"></label>`).join("")}
+      ${f.map(([k, label, kind]) => kind === "select" ? `<label>${esc(label)}<select id="le_${esc(k)}">${(this._editOptions(k) || []).map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(d[k] ?? "") ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`
+        : `<label>${esc(label)}<input id="le_${esc(k)}" ${kind === "num" ? 'inputmode="decimal"' : ""} ${k === "date" ? 'type="date"' : ""} value="${esc(val(k))}"></label>`).join("")}
       <div class="row2" style="margin-top:10px"><button class="primary alt" id="lecancel">Cancel</button><button class="primary" id="lesave">Save</button></div></div>`;
   }
   _editOptions() { return []; }
+  // hooks: values this kind of entry can't lose, and a note for the Saved toast
+  _editRequired() { return []; }
+  _editNote() { return ""; }
   async _saveLogEdit() {
     const r = this.shadowRoot, s = this._state, eid = s.editLogEid;
     const it = this._items(eid).find((x) => x.uid === s.editLog);
@@ -728,12 +764,16 @@ class RoomCardBase extends HTMLElement {
       if (kind === "num") { const n = v.replace("$", ""); if (!/^\d+(\.\d+)?$/.test(n)) { this._toast(`${label} must be a number`); return; } d[k] = +n; }
       else d[k] = v;
     }
-    if (JSON.stringify(d) === JSON.stringify(old)) { s.editLog = null; this._render(); return; }
+    if (JSON.stringify(d) === JSON.stringify(old)) { this._toast("No Changes"); s.editLog = null; this._render(); return; }
+    const has = (o, k) => o[k] != null && o[k] !== "";
+    const lost = this._editRequired(d, old).find((k) => has(old, k) && !has(d, k));
+    if (lost) { const fl = this._editFields(old).find((x) => x[0] === lost); this._toast(`⚠️ ${fl ? fl[1] : lost} can't be empty`); return; }
+    const noteTxt = this._editNote(old, d);
     const summary = this._summaryFor(d, it.summary);
     this._stamp(eid, d);
     try {
       await this._hass.callService("todo", "update_item", { entity_id: eid, item: it.uid, rename: summary, description: JSON.stringify(d) });
-      this._toast(`✅ Saved: ${summary}`); s.editLog = null;
+      this._toast(`✅ Saved: ${summary}${noteTxt}`); s.editLog = null;
     } catch (e) { this._toast(`⚠️ Not saved: ${e.message || e}`); }
     this._render();
   }
@@ -745,11 +785,27 @@ class RoomCardBase extends HTMLElement {
     const ov = r.getElementById("ov");
     return { keep, scroll: ov ? ov.scrollTop : null };
   }
+  // Cards that name the popup / form on screen here get scroll and their own selects (_keepSelect) restored only within the same one.
+  _viewKey() { return null; }
+  _keepSelect() { return false; }
   _restore(snap) {
-    const r = this.shadowRoot;
-    Object.entries(snap.keep).forEach(([id, v]) => { if (this._skipLe && id.startsWith("le_")) return; const el = r.getElementById(id); if (el && (el.tagName !== "SELECT" || id.startsWith("ed_") || id.startsWith("le_"))) el.value = v; });
+    const r = this.shadowRoot, vk = this._viewKey(), sameView = vk == null || vk === this._lastView;
+    this._lastView = vk;
+    // a date box still holding the old "today" moves on when the day changes
+    const today = todayStr(), was = this._today; this._today = today;
+    const skip = this._skipIds; this._skipIds = null; // one-shot: ids (RegExp) to leave as freshly drawn
+    Object.entries(snap.keep).forEach(([id, v]) => {
+      if (this._skipLe && id.startsWith("le_")) return;
+      if (skip && skip.test(id)) return;
+      const el = r.getElementById(id); if (!el) return;
+      if (el.tagName === "SELECT") {
+        if (!(id.startsWith("ed_") || id.startsWith("le_") || (sameView && this._keepSelect(id)))) return;
+        if (![...el.options].some((o) => o.value === v)) return;
+      } else if (el.type === "date" && was && was !== today && v === was) return;
+      el.value = v;
+    });
     this._skipLe = false;
-    const ov = r.getElementById("ov"); if (ov && snap.scroll != null) ov.scrollTop = snap.scroll;
+    const ov = r.getElementById("ov"); if (ov && snap.scroll != null && sameView) ov.scrollTop = snap.scroll;
     if (this._state.asking && this._state.askText) { const t = r.getElementById("asktext"); if (t) t.value = this._state.askText; }
   }
   _bindCommon(askService) {
@@ -760,7 +816,7 @@ class RoomCardBase extends HTMLElement {
     const close = () => { Object.assign(s, { open: null, modal: null, confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, bcat: null, bfor: "", saleType: "Sold", saleFor: "", saleCat: null }); this._render(); };
     r.getElementById("close")?.addEventListener("click", close);
     const ov = r.getElementById("ov"); if (ov) ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
-    const openBuy = () => { Object.assign(s, { modal: "buy", bcat: null, bfor: "", bwhatSel: null, bsup: false, bsupName: "", open: null, editing: null, editLog: null, confirmDel: null }); this._render(); };
+    const openBuy = () => { Object.assign(s, { modal: "buy", bcat: null, bfor: "", bwhatSel: null, bsup: false, bsupName: "", bsupTouched: false, open: null, editing: null, editLog: null, confirmDel: null }); this._render(); };
     const openSale = () => { Object.assign(s, { modal: "sale", saleType: "Sold", saleFor: "", saleCat: null, saleWhat: null, open: null, editing: null, editLog: null, confirmDel: null }); this._render(); };
     r.getElementById("buyopen")?.addEventListener("click", openBuy);
     r.getElementById("moneybuy")?.addEventListener("click", openBuy);

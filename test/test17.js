@@ -122,8 +122,8 @@ setTimeout(async () => {
     r.getElementById("mvsave").click(); await tick();
     assert.strictEqual(calls.length, 2, "Move makes two fish_log calls");
     assert.strictEqual(J(calls[0]), J({ service: "fish_log", data: { tank: "comm-40", type: "loss", what: "Neon Tetra", count: 5, note: "Moved to Hospital 10g" } }));
-    assert.strictEqual(J(calls[1]), J({ service: "fish_log", data: { tank: "hosp-10", type: "added", what: "Neon Tetra", count: 5, note: "Moved from Community 40g" } }));
-    const moveToast = toasts.find((t) => t.message.includes("✅ Moved 5 Neon Tetra to Hospital 10g"));
+    assert.strictEqual(J(calls[1]), J({ service: "fish_log", data: { tank: "hosp-10", type: "added", what: "Neon Tetra", count: 5, note: "Moved from Community 40g", as_new: true } }));
+    const moveToast = toasts.find((t) => t.message.includes("✅ Moved 5 Neon Tetra To Hospital 10g"));
     assert.ok(moveToast && moveToast.action, "Move shows one toast with Undo");
     assert.strictEqual(toasts.filter((t) => t.message.includes("Moved")).length, 1);
     await moveToast.action.action(); await tick();

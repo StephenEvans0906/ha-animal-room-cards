@@ -305,7 +305,7 @@ setTimeout(async () => {
     assert.strictEqual(calls[0].data.type, "expense", "expense logged");
     const up = svc.find((x) => x.s === "update_item" && x.x.item === "s1");
     assert.ok(up && JSON.parse(up.x.description).qty === 2, "supply count raised by quantity bought");
-    assert.ok(toasts.some((t) => t.message.includes("Supplies: Prime now 2 bottles")), "supply toast");
+    assert.ok(toasts.some((t) => t.message.includes("Supplies +2 (Prime)")), "supply toast");
     // non-matching purchase with the box ticked by hand
     r.getElementById("buyopen").click(); await tick();
     r.getElementById("bwhat").value = "Net"; r.getElementById("bprice").value = "4";

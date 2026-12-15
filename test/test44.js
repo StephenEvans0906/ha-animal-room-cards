@@ -125,8 +125,8 @@ const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
     R.getElementById("buyopen").click(); await tick();
     set("bcat", "Fish", "change"); await tick(); set("bprice", "18"); set("bfor", "c", "change"); await tick();
     assert.strictEqual(R.getElementById("bprice").value, "18", "typed values survive choosing the tank");
-    assert.deepStrictEqual([...R.getElementById("bwhat_sel").options].map((o) => o.textContent), ["Zebra Nerite", "Cherry Shrimp", "Nerite", "➕ New Kind"]);
-    R.getElementById("bsave").click(); await tick(80); assert.ok(/how many/i.test(toast), toast);
+    assert.deepStrictEqual([...R.getElementById("bwhat_sel").options].map((o) => o.textContent), ["Choose…", "Zebra Nerite", "Cherry Shrimp", "Nerite", "➕ New Kind"]);
+    R.getElementById("bsave").click(); await tick(80); assert.ok(/Choose What You Bought/.test(toast), toast);
     // typed with a spelling mistake: asked, then added to the existing animal
     set("bwhat_sel", "__other__", "change"); await tick(); set("bwhat", "Zebra Nerrite"); set("bqty", "2"); R.getElementById("bsave").click(); await tick(80);
     assert.ok(R.getElementById("dym").textContent.includes("Did You Mean Zebra Nerite?")); assert.strictEqual(count("c", "Zebra Nerite"), 2, "nothing saved while asking");

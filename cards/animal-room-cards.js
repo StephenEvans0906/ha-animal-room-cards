@@ -864,6 +864,7 @@ const rowsBlock = (kind, title, items, hint = "") => `<div class="esec"><div cla
 const CATS = ["Shrimp", "Fish", "Snails", "Plants", "Equipment", "Other"];
 // log types where "what" is one of the tank's animals: pick it from a list instead of typing it again
 const F_PICK = ["loss", "sale", "count", "added", "birth", "molt"];
+const F_LIVE = ["loss", "sale", "added", "birth", "count"]; // log types that change a livestock count
 const F_PICK_NEW = ["added", "count"]; // these can start a new kind of animal in the tank
 // money spent on animals logged with Added has no category of its own: use the tank's section
 const spendCat = (d, t) => d.cat || (d.type === "added" ? ({ Shrimp: "Shrimp", Fish: "Fish" }[t && t.group] || "Livestock") : "Other");
@@ -979,6 +980,38 @@ class FishRoomCard extends RoomCardBase {
     }).sort((a, b) => a.name.localeCompare(b.name));
     return { tanks, tanksById, logs, sales, spend, supplies, money: { year: sum(year), byCat, spentYear: sum(spendYear), hasYearActivity, moneySales, moneySpends } };
   }
+  // one action per tap burst: a second tap while a save is running does nothing
+  async _logVia(service, data, busyKey, eid, toastSuffix) { if (busyKey && this._state.busy) return false; return super._logVia(service, data, busyKey, eid, toastSuffix); }
+  // undo / delete of a log entry goes through script.fish_log_remove, which also puts the tank back (older setups without it: plain remove + marker)
+  async _removeItem(eid, it) {
+    const id = parse(it.description).id;
+    if (eid !== F_LOG || id == null || id === "" || !this._hasScript("fish_log_remove")) return super._removeItem(eid, it);
+    const res = await this._script("fish_log_remove", { id });
+    if (!res.ok) throw new Error(res.error || "unknown error");
+    return { summary: res.summary || it.summary, reverted: !!res.reverted };
+  }
+  _viewKey() { const s = this._state; return [s.open, s.modal, s.editing, s.moving].map((x) => x || "").join("|"); }
+  _keepSelect(id) { return /^(mv_|f_unit$|f_cat$)/.test(id); }
+  // Edit Entry: values an entry can't lose, and a plain statement that editing never changes the tank
+  _editRequired(d) { return ({ wc: ["pct"], sale: ["price"], expense: ["what", "price"], molt: ["what"], note: ["note"] }[d.type] || []).concat(F_LIVE.includes(d.type) ? ["count"] : []); }
+  _editNote(old, d) {
+    if (!(old.tankId || d.tankId) || !(F_LIVE.includes(old.type) || F_LIVE.includes(d.type))) return "";
+    return ["count", "what", "type", "tankId"].some((k) => String(old[k] ?? "") !== String(d[k] ?? "")) ? " · Tank Count Not Changed" : "";
+  }
+  // the tank editor's row lists and tick boxes are kept as typed across a redraw (they have no ids for _restore)
+  _edKeep() {
+    const r = this.shadowRoot;
+    if (!this._edKey || !r.getElementById("rows_ls")) return null;
+    return { key: this._edKey, rows: [...r.querySelectorAll(".erows")], fast: [...r.querySelectorAll("#ed_fast input")].map((c) => [c.value, c.checked]), planned: !!r.getElementById("ed_planned")?.checked };
+  }
+  _edPut(keep) {
+    const r = this.shadowRoot, s = this._state;
+    this._edKey = r.getElementById("rows_ls") ? (s.modal === "addtank" ? "new" : s.editing) : null;
+    if (!keep || keep.key !== this._edKey) return;
+    keep.rows.forEach((el) => r.getElementById(el.id)?.replaceWith(el));
+    keep.fast.forEach(([v, on]) => { const c = [...r.querySelectorAll("#ed_fast input")].find((x) => x.value === v); if (c) c.checked = on; });
+    const pl = r.getElementById("ed_planned"); if (pl) pl.checked = keep.planned;
+  }
   _editFields(d) {
     const f = [["date", "Date"], ["tankId", "Tank", "select"], ["type", "What happened", "select"]];
     (F_FIELDS[d.type] || []).forEach((k) => f.push([k, (F_PH_BY[d.type] && F_PH_BY[d.type][k]) || (k === "cat" ? "Category" : F_PH[k]), k === "cat" ? "select" : F_NUM.includes(k) ? "num" : ""]));
@@ -1036,7 +1069,8 @@ class FishRoomCard extends RoomCardBase {
       hint: "Livestock, plants, food, filters, meds: anything you paid for. For animals, choose the tank they went into and its livestock count updates.",
       liveCats: ["Shrimp", "Fish", "Snails"],
       whatOptions: (id) => ((activeTanks.find((x) => x.id === id) || {}).livestock || []).map((x) => x.name),
-      extraHtml: this._items(F_SUP).length ? `<label class="chk"><input type="checkbox" id="bsup" ${this._state.bsup ? "checked" : ""}> Add to Supplies <span class="muted small" id="bsupname">${esc(this._state.bsupName || "")}</span></label>` : "",
+      // not offered for an animal going into a tank (that updates the tank's livestock instead)
+      extraHtml: this._items(F_SUP).length && !(["Shrimp", "Fish", "Snails"].includes(this._state.bcat || EXP_CATS[0]) && this._state.bfor) ? `<label class="chk"><input type="checkbox" id="bsup" ${this._state.bsup ? "checked" : ""}> Add to Supplies <span class="muted small" id="bsupname">${esc(this._state.bsupName || "")}</span></label>` : "",
       onSubmit: async ({ what, price, cat, forVal, qty, note, date, live, isNew }) => {
         if (live) {
           // an animal bought for a tank is an Added entry with a price: the tank's count goes up and the money is counted
@@ -1051,12 +1085,33 @@ class FishRoomCard extends RoomCardBase {
         if (qty != null) d.count = qty;
         if (note) d.note = note;
         if (date && date !== todayStr()) d.date = date;
-        const sup = this._state.bsup ? this._supMatch(what) : null;
-        const ok = await this._logVia("fish_log", d, "buy", F_LOG);
-        if (ok && sup) await this._supSave(sup, { qty: (sup.qty || 0) + (qty != null ? qty : 1) }, `Supplies: ${sup.name} now`);
-        else if (ok && this._state.bsup) this._toast(`⚠️ Not added to Supplies: no supply matches "${what}"`);
-        if (ok) { this._state.bsup = false; this._state.bsupName = ""; }
-        return ok;
+        // one save, one toast: the log entry, then the supply count; Undo takes both back
+        const s = this._state;
+        if (s.busy) return false;
+        const wantSup = !!s.bsup, sup = wantSup ? this._supMatch(what) : null, n = qty != null ? qty : 1;
+        s.busy = "buy"; this._render();
+        const res = await this._script("fish_log", d);
+        let supNote = "", more = null;
+        if (res.ok && sup) {
+          const w = await this._supWrite(sup.uid, { qty: +((this._supQty(sup.uid) || 0) + n).toFixed(3) });
+          if (w.ok) {
+            const at = w.d.qty;
+            supNote = ` · Supplies +${fmtNum(n)} (${sup.name})`;
+            // Undo lowers the supply again, unless its amount was changed in the meantime
+            more = async () => {
+              if (this._supQty(sup.uid) !== at) return " · Supplies Left As Is (Changed Since)";
+              const w2 = await this._supWrite(sup.uid, { qty: Math.max(0, +(at - n).toFixed(3)) });
+              return w2.ok ? ` · Supplies −${fmtNum(n)}` : ` · ⚠️ Supplies Not Lowered: ${w2.error}`;
+            };
+          } else supNote = ` · ⚠️ Supplies Not Changed: ${w.error}`;
+        } else if (res.ok && wantSup) supNote = ` · ⚠️ Not added to Supplies: no supply matches "${what}"`;
+        s.busy = null;
+        if (res.ok && res.id) this._toastUndo(`✅ Logged: ${res.summary}${supNote}`, F_LOG, res.id, more);
+        else if (res.ok) this._toast(`✅ Logged: ${res.summary}${supNote}`);
+        else this._toast(`⚠️ Not saved: ${res.error || "unknown error"}`);
+        if (res.ok) { s.bsup = false; s.bsupName = ""; s.bsupTouched = false; }
+        this._render();
+        return !!res.ok;
       },
     };
   }
@@ -1098,11 +1153,12 @@ class FishRoomCard extends RoomCardBase {
       ${rowsBlock("dose", "Regular Doses", t.doses || [], "Each regular dose gets a one-tap button on the tank.")}
       ${ta("stock", "Stock notes", 2)}${ta("equipment", "Equipment notes", 2)}${ta("lights", "Lights", 2)}${ta("plants", "Plants", 3)}${ta("notes", "Notes", 5)}
       <label class="chk"><input type="checkbox" id="ed_planned" ${t.planned ? "checked" : ""}> Planned (not set up yet)</label>
-      <div class="row2" style="margin-top:12px"><button class="primary alt" id="edcancel">Cancel</button><button class="primary" id="edsave">Save</button></div>
+      <div class="row2" style="margin-top:12px"><button class="primary alt" id="edcancel">Cancel</button><button class="primary" id="edsave" ${this._state.busy === "tank" ? "disabled" : ""}>Save</button></div>
     </div></div>`;
   }
   async _saveTank(t) {
     const r = this.shadowRoot, s = this._state;
+    if (s.busy) return; // a second tap while the first save is running
     const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
     const fields = {}; ["name", "size", "group", "line", "started", "startedNote", "stock", "equipment", "lights", "plants", "notes"].forEach((k) => { fields[k] = g(`ed_${k}`); });
     const rows = (kind) => [...r.querySelectorAll(`#rows_${kind} .erow`)];
@@ -1169,7 +1225,9 @@ class FishRoomCard extends RoomCardBase {
     if (!t) {
       const ch = this._diff({}, fields);
       if (planned) ch.planned = true;
+      s.busy = "tank"; this._render();
       const res = await this._script("fish_tank_update", { tank: fields.name, changes: ch, add: true });
+      s.busy = null;
       if (res.ok) { this._toast(`✅ ${res.summary}`); s.modal = null; } else this._toast(`⚠️ Not saved: ${res.error}`);
       this._render();
       return;
@@ -1177,8 +1235,13 @@ class FishRoomCard extends RoomCardBase {
     const raw = parse((this._items(F_TANKS).find((x) => x.uid === t.uid) || {}).description);
     const ch = this._diff({ ...raw, name: t.name, livestock: t.livestock, equipmentList: t.equipmentList || [] }, fields);
     if (planned !== !!t.planned) ch.planned = planned;
-    if (!Object.keys(ch).length) { s.editing = null; this._render(); return; }
+    // a row list that differs only by empty values or field order is not a change
+    const rowsKey = (a) => JSON.stringify((Array.isArray(a) ? a : []).map((x) => Object.entries(x || {}).filter(([, v]) => v != null).sort((p, q) => (p[0] < q[0] ? -1 : 1))));
+    ["livestock", "equipmentList", "doses", "waterParams"].forEach((k) => { if (ch[k] && rowsKey(ch[k]) === rowsKey(raw[k])) delete ch[k]; });
+    if (!Object.keys(ch).length) { this._toast("No Changes"); s.editing = null; this._render(); return; }
+    s.busy = "tank"; this._render();
     const res = await this._script("fish_tank_update", { tank: t.id, changes: ch });
+    s.busy = null;
     if (res.ok) { this._toast(`✅ ${res.summary}`); s.editing = null; } else this._toast(`⚠️ Not saved: ${res.error}`);
     this._render();
   }
@@ -1189,7 +1252,7 @@ class FishRoomCard extends RoomCardBase {
       <label>Destination Tank<select id="mv_dest">${dests.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select></label>
       <label>Livestock<select id="mv_what">${t.livestock.map((x) => `<option value="${esc(x.name)}">${esc(x.name)}</option>`).join("")}</select></label>
       <label>Count<input id="mv_count" inputmode="numeric" placeholder="How many"></label>
-      <div class="row2" style="margin-top:12px"><button class="primary alt" id="mvcancel">Cancel</button><button class="primary" id="mvsave">Save</button></div>
+      <div class="row2" style="margin-top:12px"><button class="primary alt" id="mvcancel">Cancel</button><button class="primary" id="mvsave" ${this._state.busy === "move" ? "disabled" : ""}>Save</button></div>
     </div></div>`;
   }
   async _saveMove(t, tanks) {
@@ -1202,18 +1265,36 @@ class FishRoomCard extends RoomCardBase {
     if (!what) { this._toast("Choose livestock to move"); return; }
     if (!/^\d+$/.test(cntStr) || +cntStr <= 0) { this._toast("Count must be a whole number"); return; }
     const count = +cntStr;
-    const r1 = await this._script("fish_log", { tank: t.id, type: "loss", what, count, note: `Moved to ${dest.name}` });
-    if (!r1.ok) { this._toast(`⚠️ Not saved: ${r1.error || "unknown error"}`); this._render(); return; }
-    const r2 = await this._script("fish_log", { tank: dest.id, type: "added", what, count, note: `Moved from ${t.name}` });
-    if (!r2.ok) {
-      if (r1.id) await this._undo(F_LOG, r1.id);
-      this._toast(`⚠️ Not saved: ${r2.error || "unknown error"}`);
-      this._render();
-      return;
+    if (s.busy) return; // a second tap while the first move is running
+    const row = t.livestock.find((x) => x.name === what), have = row && row.count != null && row.count !== "" && !isNaN(+row.count) ? +row.count : null;
+    if (have != null && count > have) { this._toast(`⚠️ Only ${have} ${what} In ${t.name}`); return; }
+    s.busy = "move"; this._render();
+    let ids = [], err = "";
+    if (this._hasScript("fish_move")) {
+      // one save for both tanks
+      const res = await this._script("fish_move", { from: t.id, to: dest.id, what, count });
+      if (res.ok) ids = (res.ids || []).filter(Boolean); else err = `⚠️ Nothing Moved: ${res.error || "unknown error"}`;
+    } else {
+      const r1 = await this._script("fish_log", { tank: t.id, type: "loss", what, count, note: `Moved to ${dest.name}` });
+      if (!r1.ok) err = `⚠️ Nothing Moved: ${r1.error || "unknown error"}`;
+      else {
+        // only a row with exactly this name is added to; anything else starts a new row (never a similar name)
+        const hasRow = dest.livestock.some((x) => String(x.name).trim().toLowerCase() === what.trim().toLowerCase());
+        const r2 = await this._script("fish_log", { tank: dest.id, type: "added", what, count, note: `Moved from ${t.name}`, ...(hasRow ? {} : { as_new: true }) });
+        if (r2.ok) ids = [r1.id, r2.id].filter(Boolean);
+        else {
+          // take the first half back so nothing is half moved
+          const e2 = r2.error || "unknown error", u = r1.id ? await this._undoQuiet(F_LOG, r1.id) : { undone: [] };
+          err = u.reverted ? `⚠️ Nothing Moved: ${e2}`
+            : u.undone.length ? `⚠️ Not Moved: ${e2}. ${t.name} Now Shows ${count} Fewer ${what}: Fix The Count In ✏️ Edit`
+              : `⚠️ Move Half Done: ${e2}. Delete The Loss Entry From Recent To Put ${what} Back In ${t.name}`;
+        }
+      }
     }
+    s.busy = null;
+    if (err) { this._toast(err); this._render(); return; }
     s.moving = null;
-    const ids = [r1.id, r2.id].filter(Boolean);
-    const msg = `✅ Moved ${count} ${what} to ${dest.name}`;
+    const msg = `✅ Moved ${count} ${what} To ${dest.name}`;
     if (ids.length) this._toastUndo(msg, F_LOG, ids);
     else this._toast(msg);
     this._render();
@@ -1222,7 +1303,7 @@ class FishRoomCard extends RoomCardBase {
     return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Shrimp Water Change</div><button class="x" id="close">✕</button></div>
       <div class="msub">${shrimpTanks.length} tank${shrimpTanks.length === 1 ? "" : "s"}</div>
       <label>Percent changed<input id="rwc_pct" inputmode="decimal" value="20"></label>
-      <div class="row2" style="margin-top:12px"><button class="primary alt" id="rwccancel">Cancel</button><button class="primary" id="rwcsave">Log</button></div>
+      <div class="row2" style="margin-top:12px"><button class="primary alt" id="rwccancel">Cancel</button><button class="primary" id="rwcsave" ${this._state.busy === "rackwc" ? "disabled" : ""}>Log</button></div>
     </div></div>`;
   }
   async _saveRackWc(shrimpTanks) {
@@ -1230,6 +1311,8 @@ class FishRoomCard extends RoomCardBase {
     const pctStr = (r.getElementById("rwc_pct")?.value || "").trim();
     if (!/^\d+(\.\d+)?$/.test(pctStr) || +pctStr <= 0) { this._toast("Percent changed must be a number"); return; }
     const pct = +pctStr;
+    if (s.busy) return; // a second tap while the first is running
+    s.busy = "rackwc"; this._render();
     const ids = [];
     let okCount = 0, firstErr = "";
     for (const st of shrimpTanks) {
@@ -1237,14 +1320,13 @@ class FishRoomCard extends RoomCardBase {
       if (res.ok) { okCount++; if (res.id) ids.push(res.id); }
       else if (!firstErr) firstErr = res.error || "unknown error";
     }
-    s.modal = null;
+    s.busy = null; s.modal = null;
     this._render();
-    if (okCount) {
-      const msg = `✅ Water change logged for ${okCount} tank${okCount === 1 ? "" : "s"}`;
-      if (ids.length) this._toastUndo(msg, F_LOG, ids);
-      else this._toast(msg);
-    }
-    if (firstErr) this._toast(`⚠️ Not saved: ${firstErr}`);
+    // one toast (a second would replace the first): how many were logged and how many failed
+    const fail = shrimpTanks.length - okCount;
+    const msg = okCount ? `✅ Water change logged for ${okCount} tank${okCount === 1 ? "" : "s"}${fail ? ` · ⚠️ ${fail} Failed: ${firstErr}` : ""}` : `⚠️ Not saved: ${firstErr || "no shrimp tanks"}`;
+    if (ids.length) this._toastUndo(msg, F_LOG, ids);
+    else this._toast(msg);
   }
   // ---- supplies (todo.fish_supplies: summary = name, description = {id, qty, unit, low, expires, note}) ----
   _supList() {
@@ -1256,15 +1338,38 @@ class FishRoomCard extends RoomCardBase {
     const hits = this._supList().filter((x) => { const n = x.name.toLowerCase().trim(); return n && (w.includes(n) || (w.length >= 3 && n.includes(w))); });
     return hits.sort((a, b) => b.name.length - a.name.length)[0] || null;
   }
-  async _supSave(sup, changes, label) {
-    const it = this._items(F_SUP).find((x) => x.uid === sup.uid);
-    if (!it) { this._toast("⚠️ That supply is gone (deleted elsewhere?)"); return false; }
+  // the amount on hand as last saved: the card's copy can lag a save that just went through
+  _supQty(uid) {
+    const it = this._items(F_SUP).find((x) => x.uid === uid); if (!it) return null;
+    const d = parse(it.description), p = (this._supPend || {})[uid];
+    const q = p && (+d.updated || 0) < p.updated ? p.qty : d.qty;
+    return q != null && q !== "" && !isNaN(+q) ? +q : null;
+  }
+  // save changes to a supply, no toast: {ok, d, name} or {ok:false, error}
+  async _supWrite(uid, changes) {
+    const it = this._items(F_SUP).find((x) => x.uid === uid);
+    if (!it) return { ok: false, error: "That supply is gone (deleted elsewhere?)" };
     const d = this._stamp(F_SUP, { ...parse(it.description), ...changes });
     try {
       await this._hass.callService("todo", "update_item", { entity_id: F_SUP, item: it.uid, description: JSON.stringify(d) });
-      this._toast(`✅ ${label || it.summary} ${fmtNum(d.qty || 0)}${d.unit ? ` ${d.unit}` : ""}`);
-      return true;
-    } catch (e) { this._toast(`⚠️ Not saved: ${e.message || e}`); return false; }
+      (this._supPend = this._supPend || {})[uid] = { qty: d.qty, updated: d.updated };
+      return { ok: true, d, name: it.summary };
+    } catch (e) { return { ok: false, error: e.message || String(e) }; }
+  }
+  async _supSave(sup, changes, label) {
+    const w = await this._supWrite(sup.uid, changes);
+    this._toast(w.ok ? `✅ ${label || w.name} ${fmtNum(w.d.qty || 0)}${w.d.unit ? ` ${w.d.unit}` : ""}` : `⚠️ ${w.error.startsWith("That supply") ? w.error : `Not saved: ${w.error}`}`);
+    return w.ok;
+  }
+  // + / − on a supply: taps are worked through one at a time, each from the amount the last one saved, so none is lost
+  _supBump(uid, n) {
+    this._supQ = (this._supQ || Promise.resolve()).then(async () => {
+      const x = this._supList().find((y) => y.uid === uid); if (!x) return;
+      const cur = this._supQty(uid);
+      if (n < 0 && !(cur > 0)) { this._toast(`${x.name} is already at 0`); return; }
+      await this._supSave(x, { qty: Math.max(0, +((cur || 0) + n).toFixed(3)) }, `${x.name}:`);
+    });
+    return this._supQ;
   }
   _supHtml(sup) {
     const s = this._state, v = (k) => esc(sup && sup[k] != null ? sup[k] : "");
@@ -1390,7 +1495,7 @@ class FishRoomCard extends RoomCardBase {
     return `<button class="tile st-${t.status === "ok" && warnTile ? "due" : t.status}" data-open="${esc(t.uid)}">
       <div class="tname">${esc(t.name)}</div>${this._show("size") ? `<div class="tsub">${esc(t.size || "")}</div>` : ""}
       ${this._show("status") ? `<div class="tstat">${esc(t.statusText)}</div>` : ""}
-      ${t.lastWc && !t.planned && this._show("lastwc") ? `<div class="tsub">Last WC ${esc(ago(t.lastWc._d.date))}${t.lastWc._d.pct ? ` · ${t.lastWc._d.pct}%` : ""}</div>` : ""}
+      ${t.lastWc && !t.planned && this._show("lastwc") ? `<div class="tsub">Last WC ${esc(ago(t.lastWc._d.date))}${t.lastWc._d.pct ? ` · ${esc(t.lastWc._d.pct)}%` : ""}</div>` : ""}
       ${t.started && this._show("since") ? `<div class="tsub">Since ${esc(sinceTxt(t.started).replace(/ \(.*\)$/, ""))}</div>` : ""}
       ${t.group === "Shrimp" && !t.planned && this._show("count") ? `<div class="tsub">${t.est != null ? `≈${Math.max(t.est, 0)} shrimp` : "Not counted yet"}</div>` : ""}
       ${!this._show("alerts") ? "" : `${t.gearDue.length && !t.planned ? `<div class="badge warn">🧽 ${esc(t.gearDue.map((g) => g.name).join(", "))} ${t.gearDue.some((g) => g.late) ? "Overdue" : t.gearDue.every((g) => g.never) ? "Never Logged" : "Due"}</div>` : ""}
@@ -1402,7 +1507,7 @@ class FishRoomCard extends RoomCardBase {
   }
   _render() {
     if (!this.shadowRoot) return;
-    const snap = this._snapshot();
+    const snap = this._snapshot(), edKeep = this._edKeep();
     const s = this._state;
     const { tanks, tanksById, logs, sales, money, supplies } = this._model();
     const active = tanks.filter((t) => !t.archived);
@@ -1499,14 +1604,14 @@ class FishRoomCard extends RoomCardBase {
       const popHtml = t.group === "Shrimp" && !t.planned && t.est != null
         ? `<div class="kv"><span>Estimate</span><span>≈${Math.max(t.est, 0)} (from ${esc(t.estFrom)}, plus added/born, minus sold/lost)</span></div>`
         : "";
-      const lsHtml = t.livestock.length ? t.livestock.map((x) => `<div class="kv"><span>${esc(x.name)}</span><span>${x.count == null ? `<span class="muted">not counted</span>` : x.count}</span></div>`).join("") + `<div class="muted small">Sales, losses, additions and counts logged with a matching name update these. ✏️ Edit to fix one.</div>` : `<div class="muted small">No livestock listed. ✏️ Edit to add.</div>`;
-      const gearHtml = t.gear.map((g) => `<div class="kv gear"><span>${esc(g.name)}<br><span class="muted small">${esc(g.kind || "")}${g.every ? ` · every ${g.every}d` : ""}</span></span><span>${g.last ? `Cleaned ${esc(ago(g.last))}` : `<span class="muted">Never Logged</span>`}${g.next ? `<br><span class="${g.late ? "neg" : g.due ? "warnc" : "muted"} small">${g.late ? `Overdue ${-g.left}d` : g.due ? "Due Today" : `Due In ${g.left}d`}</span>` : ""}
+      const lsHtml = t.livestock.length ? t.livestock.map((x) => `<div class="kv"><span>${esc(x.name)}</span><span>${x.count == null ? `<span class="muted">not counted</span>` : esc(x.count)}</span></div>`).join("") + `<div class="muted small">Sales, losses, additions and counts logged with a matching name update these. ✏️ Edit to fix one.</div>` : `<div class="muted small">No livestock listed. ✏️ Edit to add.</div>`;
+      const gearHtml = t.gear.map((g) => `<div class="kv gear"><span>${esc(g.name)}<br><span class="muted small">${esc(g.kind || "")}${g.every ? ` · every ${esc(g.every)}d` : ""}</span></span><span>${g.last ? `Cleaned ${esc(ago(g.last))}` : `<span class="muted">Never Logged</span>`}${g.next ? `<br><span class="${g.late ? "neg" : g.due ? "warnc" : "muted"} small">${g.late ? `Overdue ${-g.left}d` : g.due ? "Due Today" : `Due In ${g.left}d`}</span>` : ""}
         ${g.every ? `<br><button class="primary small" data-gear="${esc(g.name)}" ${busy ? "disabled" : ""}>✓ Cleaned</button>` : ""}</span></div>`).join("");
       const quickHtml = t.planned ? "" : `<div class="quick">${[20, 30, 50].map((p) => `<button class="qb" data-wc="${p}" ${busy ? "disabled" : ""}>💧 ${p}% WC</button>`).join("")}</div>
         <div class="quick"><button class="qb" data-feed="1" ${busy ? "disabled" : ""}>🍽️ Fed</button><button class="qb" data-test="1">📊 Test</button>${t.doses.map((d, i) => `<button class="qb" data-dose="${i}" aria-label="Dosed ${esc(d.what)}" ${busy ? "disabled" : ""}>🧪 ${esc(d.what)}</button>`).join("")}</div>
         <div class="quick"><button class="qb" data-ft="filter" ${busy ? "disabled" : ""}>🧽 Filter</button><button class="qb" data-ft="trim" ${busy ? "disabled" : ""}>✂️ Trim</button>${t.doses.length ? "" : `<button class="qb" data-ft="dose" ${busy ? "disabled" : ""}>🧪 Dosed</button>`}
           ${molters.map((w) => `<button class="qb" data-molt="${esc(w)}" aria-label="${esc(w)} Molted" ${busy ? "disabled" : ""}>🦐 ${molters.length === 1 ? "Molted" : esc(w)}</button>`).join("")}</div>`;
-      const statusHtml = `<div class="kv"><span>Last Water Change</span><span>${t.lastWc ? `${pretty(t.lastWc._d.date)}${t.lastWc._d.pct ? ` · ${t.lastWc._d.pct}%` : ""}` : "—"}</span></div>
+      const statusHtml = `<div class="kv"><span>Last Water Change</span><span>${t.lastWc ? `${pretty(t.lastWc._d.date)}${t.lastWc._d.pct ? ` · ${esc(t.lastWc._d.pct)}%` : ""}` : "—"}</span></div>
         <div class="kv"><span>Last Filter Clean</span><span>${t.lastFilter ? `${pretty(t.lastFilter._d.date)}${t.lastFilter._d.what ? ` · ${esc(t.lastFilter._d.what)}` : ""}` : "—"}</span></div>
         <div class="kv"><span>Last Tested</span><span>${t.lastTest ? `${pretty(t.lastTest._d.date)} (${esc(ago(t.lastTest._d.date))})` : "—"}</span></div>
         <div class="kv"><span>Last Fed</span><span>${t.lastFed ? `${pretty(t.lastFed._d.date)}${t.lastFed._d.what ? ` · ${esc(t.lastFed._d.what)}` : ""}` : "—"}${t.feedStatus ? `<br><span class="small ${t.feedStatus === "late" ? "neg" : t.feedStatus === "due" ? "warnc" : "muted"}">${esc(t.feedText)}${t.nextFeed && t.feedStatus === "ok" && t.feedText !== "Fast Day" ? ` · ${pretty(t.nextFeed)}` : ""}</span>` : ""}</span></div>
@@ -1553,13 +1658,14 @@ class FishRoomCard extends RoomCardBase {
         ["groups", body],
         ["planned", plannedHtml],
         ["supplies", suppliesHtml],
-        ["general", generalSales.length ? `${this._sect("Sales Not Tied to a Tank", { major: true })}${this._logList(F_LOG, generalSales, { tanksById, hideTank: true })}` : ""],
+        ["general", generalSales.length ? `${this._sect("Sales Not Tied to a Tank", { major: true })}${this._logList(F_LOG, generalSales, { tanksById, hideTank: true, noEdit: s.modal === "money" })}` : ""],
         ["archived", this._archivedHtml(archived.map((x) => ({ key: x.uid, name: x.name })))],
       ])}
       <div style="text-align:right;margin-top:12px"><button class="link small" id="exportopen">⬇️ Export</button></div>
       ${this._undoHtml()}
     </ha-card>${modal}`;
     this._restore(snap);
+    this._edPut(edKeep);
     this._bind(t, buyCfg, saleCfg, tanks, live);
   }
   _bind(t, buyCfg, saleCfg, tanks, live) {
@@ -1572,7 +1678,7 @@ class FishRoomCard extends RoomCardBase {
     // supplies
     r.getElementById("supadd")?.addEventListener("click", () => { Object.assign(s, { open: null, modal: "supply", supEdit: null, confirmSupDel: null }); this._render(); });
     r.querySelectorAll("[data-supopen]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: null, modal: "supply", supEdit: el.dataset.supopen, confirmSupDel: null }); this._render(); }));
-    const bump = (uid, n) => { const x = this._supList().find((y) => y.uid === uid); if (!x) return; if (n < 0 && !(x.qty > 0)) { this._toast(`${x.name} is already at 0`); return; } this._supSave(x, { qty: Math.max(0, +((x.qty || 0) + n).toFixed(3)) }, `${x.name}:`); };
+    const bump = (uid, n) => this._supBump(uid, n);
     r.querySelectorAll("[data-supinc]").forEach((el) => el.addEventListener("click", () => bump(el.dataset.supinc, 1)));
     r.querySelectorAll("[data-supdec]").forEach((el) => el.addEventListener("click", () => bump(el.dataset.supdec, -1)));
     if (s.modal === "supply") {
@@ -1587,10 +1693,11 @@ class FishRoomCard extends RoomCardBase {
       r.getElementById("bwhat")?.addEventListener("input", (e) => {
         if (!box) return;
         const m = this._supMatch(e.target.value);
-        s.bsup = !!m; s.bsupName = m ? `(${m.name})` : "";
-        box.checked = s.bsup; if (lab) lab.textContent = s.bsupName;
+        s.bsupName = m ? `(${m.name})` : ""; if (lab) lab.textContent = s.bsupName;
+        if (s.bsupTouched) return; // the user set the tick box by hand: leave it
+        s.bsup = !!m; box.checked = s.bsup;
       });
-      box?.addEventListener("change", () => { s.bsup = box.checked; });
+      box?.addEventListener("change", () => { s.bsup = box.checked; s.bsupTouched = true; });
     }
     // export
     const openEx = () => { Object.assign(s, { open: null, modal: "export" }); this._render(); };
@@ -1629,7 +1736,7 @@ class FishRoomCard extends RoomCardBase {
       });
     }
     if (!t) return;
-    r.getElementById("ev")?.addEventListener("change", (e) => { s.ev = e.target.value; s.whatSel = null; this._render(); });
+    r.getElementById("ev")?.addEventListener("change", (e) => { s.ev = e.target.value; s.whatSel = null; this._skipIds = /^f_(unit|cat)$/; this._render(); });
     r.getElementById("f_what_sel")?.addEventListener("change", (e) => { s.whatSel = e.target.value; this._render(); });
     r.getElementById("editbtn")?.addEventListener("click", () => { s.editing = t.uid; this._render(); });
     r.getElementById("movebtn")?.addEventListener("click", () => {
@@ -1660,7 +1767,7 @@ class FishRoomCard extends RoomCardBase {
       if (ds.amount != null) { d.extra = { amount: ds.amount, ...(ds.unit ? { unit: ds.unit } : {}) }; d.detail = ` · ${fmtNum(ds.amount)}${ds.unit ? ` ${ds.unit}` : ""}`; }
       this._logVia("fish_log", d, key, F_LOG);
     }));
-    r.querySelectorAll("[data-test]").forEach((el) => el.addEventListener("click", () => { s.ev = "test"; s.whatSel = null; this._render(); const f = this.shadowRoot.querySelector("[id^=f_p_]"); if (f) f.focus(); }));
+    r.querySelectorAll("[data-test]").forEach((el) => el.addEventListener("click", () => { s.ev = "test"; s.whatSel = null; this._skipIds = /^f_(unit|cat)$/; this._render(); const f = this.shadowRoot.querySelector("[id^=f_p_]"); if (f) f.focus(); }));
     r.querySelectorAll("[data-wp]").forEach((el) => el.addEventListener("click", () => { s.wparam = el.dataset.wp; this._render(); }));
     const submitLog = async (forced) => {
       const v = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
@@ -1712,9 +1819,9 @@ class FishRoomCard extends RoomCardBase {
       const makesRow = !matched && F_PICK_NEW.includes(ev) && d.what && d.count;
       const suffix = !usePick || ev === "molt" || matched ? "" : makesRow ? ` · ${d.what} added to this tank's livestock` : " · no livestock count changed";
       if (await this._logVia("fish_log", d, key, F_LOG, suffix)) {
-        r.querySelectorAll("input:not([type=date])").forEach((el) => { el.value = ""; });
-        r.getElementById("dym")?.remove();
-        s.whatSel = null;
+        // clear the log form only (an entry being edited below, or the Ask box, keeps what was typed) and put its date back on today
+        this._skipIds = /^(f_|fnote$|fdate$)/; s.whatSel = null;
+        this._render();
       }
     };
     r.getElementById("logbtn")?.addEventListener("click", () => submitLog());
