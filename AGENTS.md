@@ -86,6 +86,7 @@ The fish lists are the data an app will two-way sync. Rules, so a synced copy st
 - **Bump `v`** only for a breaking change to a record's shape, and ship the migration with it. Field names are frozen (see Rules).
 - **HA-only, not synced:** `todo.fish_notes` (Page Settings and the background note) and the Ask box.
 - **App writes:** straight to the lists (todo add/update/remove plus the stamp and marker rules above), so it works offline. Scripts stay for the dashboard, the Ask box and automations.
+- **App copy of the scripts:** `app/www/fishlogic.js` is a JavaScript port of `script.fish_log` and `script.fish_tank_update` so the app works offline. When either script changes, change the port to match and re-run the Home Assistant parity check in `test/test35.js` (it compares against real Jinja output in `test/fixtures/`).
 - **Remote access:** Home Assistant Cloud remote UI is on, so a phone can reach HA away from home.
 
 ## Scripts the cards call (names are fixed)

@@ -126,6 +126,40 @@
       if (a !== b) throw new Error("Saved data didn't match the backup when read back");
       return check.counts();
     }
+    // Apply todo-list changes (from FishLogic, or the card's own todo calls) and save the lists they touch.
+    // Every op is checked before anything changes, so a bad op leaves the phone data as it was.
+    async applyOps(ops) {
+      const next = {};
+      const get = (name) => {
+        if (!LISTS.includes(name)) throw new Error(`Unknown list ${name}`);
+        return next[name] || (next[name] = this.lists[name].slice());
+      };
+      const added = [];
+      for (const op of ops || []) {
+        const arr = get(op.list);
+        if (op.op === "add") {
+          if (typeof op.summary !== "string" || !op.summary.trim()) throw new Error("An item needs a name");
+          const it = { uid: newUid(), summary: op.summary, status: op.status === "completed" ? "completed" : "needs_action", description: op.description == null ? "" : String(op.description) };
+          arr.push(it); added.push(it.uid);
+        } else if (op.op === "update" || op.op === "remove") {
+          const i = arr.findIndex((x) => x.uid === op.uid);
+          if (i < 0) throw new Error(`Item not found in ${op.list}`);
+          if (op.op === "remove") arr.splice(i, 1);
+          else {
+            const it = { ...arr[i] };
+            if (op.rename != null) it.summary = String(op.rename);
+            if (op.description != null) it.description = String(op.description);
+            if (op.status) it.status = op.status === "completed" ? "completed" : "needs_action";
+            arr[i] = it;
+          }
+        } else throw new Error(`Unknown change ${op.op}`);
+      }
+      const prev = {};
+      for (const name of Object.keys(next)) { prev[name] = this.lists[name]; this.lists[name] = next[name]; }
+      try { for (const name of Object.keys(next)) await this.saveList(name); }
+      catch (e) { Object.assign(this.lists, prev); throw e; }
+      return added;
+    }
     records(name) { return this.lists[name].map((it) => ({ ...it, data: parseJson(it.description) || {} })); }
   }
 
