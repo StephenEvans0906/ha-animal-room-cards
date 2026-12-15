@@ -302,6 +302,26 @@
       await haSync();
     } catch (e) { haView("out"); say(`⚠️ ${(e && e.message) || e}`, "bad"); }
   }
+  // Android back button: step back inside the app (inline edit -> popup -> Phone Data -> card) before leaving it.
+  function goBack() {
+    if (card && !$("cardview").classList.contains("hidden")) {
+      const R = card.shadowRoot;
+      for (const id of ["lecancel", "edcancel", "mvcancel", "close"]) {
+        const b = R && R.getElementById(id);
+        if (b) { b.click(); return true; }
+      }
+      return false;
+    }
+    if (!$("dataview").classList.contains("hidden") && !store.isEmpty() && startCard()) { show("card"); return true; }
+    return false;
+  }
+  if (native && P.App && P.App.addListener) {
+    P.App.addListener("backButton", () => {
+      if (goBack()) return;
+      (P.App.minimizeApp ? P.App.minimizeApp() : P.App.exitApp()).catch(() => {}); // like other apps: back on the main screen leaves
+    });
+  }
+
   if (canSignIn) {
     P.App.addListener("appUrlOpen", (ev) => haCallback(ev && ev.url));
     P.App.addListener("resume", () => haSync()); // back in the app: pick up changes made in Home Assistant
