@@ -16,10 +16,13 @@
       constructor() { super(); this.attachShadow({ mode: "open" }).innerHTML = "<style>:host { display: block; }</style><slot></slot>"; }
     });
   }
+  // One queue for everything that changes the phone data (the card's saves, sync, import, restore).
+  if (window.LocalHass && window.FishLogic) local = LocalHass.createLocalHass(store, FishLogic, { onChange: () => changedOnPhone() });
+  let soloQueue = Promise.resolve();
+  const lockRun = (fn) => { if (local) return local.run(fn); const p = soloQueue.then(fn, fn); soloQueue = p.catch(() => {}); return p; };
   function startCard() {
     if (card) return true;
-    if (!window.LocalHass || !window.FishLogic || !window.customElements || !customElements.get("fish-room-card")) return false;
-    local = LocalHass.createLocalHass(store, FishLogic, { onChange: changedOnPhone });
+    if (!local || !window.customElements || !customElements.get("fish-room-card")) return false;
     card = document.createElement("fish-room-card");
     card.setConfig({ type: "custom:fish-room-card", ask: false });
     card.style.setProperty("--arc-overlay-bottom", "96px"); // popups end above the toast
@@ -81,8 +84,9 @@
       if (store.meta.backupExported) bits.push(`backup made ${when(store.meta.backupExported)}`);
       $("c_detail").textContent = bits.join(" · ");
     }
-    if (store.problems.length) say(`⚠️ Some saved data was damaged and the spare copy was used: ${store.problems.join(", ")}`, "warn");
-    if (store.recovered) say(`✅ A change that was cut off last time was finished (${store.recovered.join(", ")}).`, "ok");
+    // said once, not on every redraw
+    if (store.problems.length) { say(`⚠️ Some saved data was damaged: ${store.problems.join(", ")}. A spare copy was used where there was one.`, "warn"); store.problems = []; }
+    else if (store.recovered) { say(`✅ A change that was cut off last time was finished (${store.recovered.join(", ")}).`, "ok"); store.recovered = null; }
   }
 
   function showPreview(parsed) {
@@ -127,11 +131,14 @@
     if (!pending) return;
     $("pgo").disabled = true;
     try {
-      if (local) await local.idle(); // let any save from the card finish first
-      const c = await store.importBackup(pending);
-      // the last sync's memory no longer describes the phone: the next sync starts fresh and asks first
-      if (window.FishSync) await store.backend.write(FishSync.STATE_FILE, "");
-      await store.load();
+      // waits for any save or sync to finish, and holds them off until it's done
+      const c = await lockRun(async () => {
+        // the last sync's memory won't describe the phone any more: the next sync starts fresh and asks first
+        if (window.FishSync) await store.backend.write(FishSync.STATE_FILE, "");
+        const n = await store.importBackup(pending);
+        await store.load();
+        return n;
+      });
       if (local) local.notify();
       pending = null;
       $("preview").classList.add("hidden"); $("pastebox").classList.add("hidden"); $("pastetext").value = "";
@@ -139,7 +146,7 @@
       show("data");
       say(`✅ Imported ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")} and ${plural(c.supplies, "supply", "supplies")}.`, "ok");
     } catch (e) {
-      say(`⚠️ Import didn't finish: ${e.message || e}. Try again; until then the phone data may be only partly replaced.`, "bad");
+      say(`⚠️ Import didn't finish: ${e.message || e}. Try again.`, "bad");
     }
     $("pgo").disabled = false;
   });
@@ -185,26 +192,33 @@
   // The sign-in is kept encrypted (Android Keystore) when that plugin is there; the plain file is only a fallback.
   const SS = native ? P.SecureStoragePlugin : null, SS_KEY = "ha-auth";
   const saveAuth = async (a) => {
-    auth = a;
+    auth = a ? { ...a, savedAt: Date.now() } : null;
+    const text = auth ? JSON.stringify(auth) : "";
     if (SS) {
       try {
-        if (a) await SS.set({ key: SS_KEY, value: JSON.stringify(a) });
-        else await SS.remove({ key: SS_KEY }).catch(() => {});
+        if (auth) await SS.set({ key: SS_KEY, value: text });
+        else {
+          try { await SS.remove({ key: SS_KEY }); }
+          catch (e) { let still = false; try { still = !!(await SS.get({ key: SS_KEY })).value; } catch (e2) { still = false; } if (still) await SS.set({ key: SS_KEY, value: "" }); }
+        }
         await store.backend.write(HAAuth.AUTH_FILE, "");
         return;
-      } catch (e) { /* keystore trouble: fall back to the file */ }
+      } catch (e) { SS.remove({ key: SS_KEY }).catch(() => {}); /* keystore trouble: use the file, and don't leave an older copy behind */ }
     }
-    await store.backend.write(HAAuth.AUTH_FILE, a ? JSON.stringify(a) : "");
+    await store.backend.write(HAAuth.AUTH_FILE, text);
   };
   async function loadAuth() {
     const file = await readJson(HAAuth.AUTH_FILE);
     if (SS) {
       let v = null;
       try { v = JSON.parse((await SS.get({ key: SS_KEY })).value); } catch (e) { v = null; }
-      if (v && v.refresh) { if (file) await store.backend.write(HAAuth.AUTH_FILE, "").catch(() => {}); return v; }
-      if (file) { await saveAuth(file); return file; } // move an older plain sign-in into encrypted storage
+      if (v && !v.refresh) v = null;
+      // both there (a save fell back to the file once): the later one is the real one
+      if (v && file && file.refresh && (file.savedAt || 0) > (v.savedAt || 0)) v = null;
+      if (v) { if (file) await store.backend.write(HAAuth.AUTH_FILE, "").catch(() => {}); return v; }
+      if (file && file.refresh) { await saveAuth(file); return auth; } // move a plain sign-in into encrypted storage
     }
-    return file;
+    return file && file.refresh ? file : null;
   }
   const hostOf = (base) => { try { return new URL(base).host; } catch (e) { return base; } };
   function haView(v) {
@@ -216,7 +230,7 @@
   if (!canSignIn) { $("ha_signin").disabled = true; $("ha_hint").textContent = "Sign-in works in the phone app (not in this browser preview)."; }
 
   // ---- two-way sync (step 6) ----
-  let syncing = false, syncTimer = null, lastOk = null;
+  let syncing = false, syncTimer = null, lastOk = null, shownSig = null;
   const clock = (t) => new Date(t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
   function syncLine(text) { $("syncline").textContent = text; $("syncline").classList.toggle("hidden", !text); }
   // A change made in the card: sync it a few seconds later (several quick taps make one sync).
@@ -234,11 +248,13 @@
     if (c.markers) lines.push(`• ${plural(c.markers, "deletion record")} copied across`);
     if (c.conflicts) lines.push(`• ${plural(c.conflicts, "record")} changed on both sides: the newer edit wins`);
     if (r.plan.notes.length) lines.push(`• Left alone: ${r.plan.notes.join("; ")}`);
-    lines.push("A copy of both sides is saved on the phone first.");
+    if (r.lost) lines.unshift("⚠️ Some data that was on this phone is missing. This sync would copy it back from Home Assistant.");
+    lines.push("If it changes or removes anything on this phone, a copy of the phone is saved first.");
     return lines.join("\n");
   }
   async function haSync({ manual = false, approve = false } = {}) {
     if (!auth || haBusy) return;
+    const a0 = auth; let signedOut = () => auth === null || auth.refresh !== a0.refresh;
     haBusy = true; $("ha_check").disabled = true; $("sp_go").disabled = true;
     clearTimeout(syncTimer);
     haView("in");
@@ -246,13 +262,21 @@
     syncLine("⏳ Syncing with Home Assistant…");
     try {
       if (!HAAuth.fresh(auth)) await saveAuth(await HAAuth.refresh(http, auth));
-      const conn = await HAAuth.connect(window.WebSocket, auth.base, auth.access);
+      let conn;
+      try { conn = await HAAuth.connect(window.WebSocket, auth.base, auth.access); }
+      catch (e) {
+        // the access token can be refused early (the phone's clock moved): renew it once before giving up
+        if (!e || e.code !== "rejected") throw e;
+        await saveAuth(await HAAuth.refresh(http, auth));
+        conn = await HAAuth.connect(window.WebSocket, auth.base, auth.access);
+      }
       try {
         const user = await conn.call({ type: "auth/current_user" });
         syncing = true;
         let r;
         try {
-          r = await FishSync.runSync({ conn, store, lock: local ? local.run : undefined, review: !approve });
+          r = await FishSync.runSync({ conn, store, lock: lockRun, review: !approve, approved: approve ? shownSig : null, stop: signedOut });
+          if (r.status === "stopped") return;
           if (r.changedPhone && local) local.notify();
           showRestore();
         } finally { syncing = false; }
@@ -260,8 +284,10 @@
         $("ha_status").innerHTML = `<span class="good">✅ Connected</span> to ${esc(hostOf(auth.base))} as ${esc((user && user.name) || "you")}${conn.ha_version ? ` · Home Assistant ${esc(conn.ha_version)}` : ""}`;
         const h = FishStore.countsOf(r.ha);
         $("h_tanks").textContent = h.tanks; $("h_log").textContent = h.log; $("h_sup").textContent = h.supplies;
+        if (signedOut()) return;
         if (r.status === "review") {
-          $("sp_text").textContent = planText(r);
+          shownSig = r.sig;
+          $("sp_text").textContent = (approve ? "Things changed since you looked. Here's the new plan:\n" : "") + planText(r);
           $("sync_plan").classList.remove("hidden");
           $("ha_detail").textContent = `In Home Assistant: ${h.activeTanks} active, ${h.archivedTanks} archived · ${plural(h.deleted, "deletion record")}. Nothing has changed yet.`;
           syncLine("⚠️ Sync is waiting for your OK (tap here)");
@@ -283,8 +309,9 @@
         }
       } finally { conn.close(); }
     } catch (e) {
-      if (e && e.code === "rejected") {
-        await saveAuth(null); haView("out"); syncLine("⚠️ Signed out of Home Assistant (tap here)");
+      if (signedOut()) { /* signed out while this was running: nothing to report */ }
+      else if (e && e.code === "rejected") {
+        await saveAuth(null).catch(() => {}); haView("out"); syncLine("⚠️ Signed out of Home Assistant (tap here)");
         say(`⚠️ ${e.message}`, "bad");
       } else {
         const msg = (e && e.message) || String(e);
@@ -324,18 +351,31 @@
     if (!confirmOut) { confirmOut = true; $("ha_signout").textContent = "Tap Again to Sign Out"; return; }
     const was = auth;
     $("ha_signout").disabled = true;
-    let revoked = true;
-    try { await HAAuth.revoke(http, was); } catch (e) { revoked = false; }
-    await saveAuth(null);
-    if (window.FishSync) await store.backend.write(FishSync.STATE_FILE, "");
-    syncLine("");
-    $("ha_signout").disabled = false;
-    haView("out");
-    say(revoked ? "Signed out of Home Assistant. Phone data is unchanged." : "Signed out on this phone, but Home Assistant couldn't be reached to cancel the sign-in. Remove “Fish Room” under your profile → Refresh Tokens in Home Assistant.", revoked ? "ok" : "warn");
+    try {
+      auth = null; // a sync that's running sees this and stops reporting
+      clearTimeout(syncTimer);
+      let revoked = true;
+      try { await HAAuth.revoke(http, was); } catch (e) { revoked = false; }
+      // after any sync or save that's in the middle of writing
+      await lockRun(async () => {
+        await saveAuth(null);
+        if (window.FishSync) await store.backend.write(FishSync.STATE_FILE, "");
+      });
+      syncLine(""); $("sync_plan").classList.add("hidden");
+      haView("out");
+      say(revoked ? "Signed out of Home Assistant. Phone data is unchanged." : "Signed out on this phone, but Home Assistant couldn't be reached to cancel the sign-in. Remove “Fish Room” under your profile → Refresh Tokens in Home Assistant.", revoked ? "ok" : "warn");
+    } catch (e) {
+      auth = was;
+      say(`⚠️ Couldn't sign out: ${(e && e.message) || e}. Try again.`, "bad");
+    } finally { $("ha_signout").disabled = false; confirmOut = false; if (auth) $("ha_signout").textContent = "Sign Out"; }
   });
 
   // Home Assistant sends the browser back to the app with a one-time code.
+  let started = null; const handled = new Set();
   async function haCallback(url) {
+    if (started) await started.catch(() => {}); // not before the saved sign-in has been read
+    if (!url || handled.has(url)) return; // Android can hand over the same link twice (and again after a reload)
+    handled.add(url);
     let cb;
     try { cb = HAAuth.parseCallback(url); } catch (e) { await store.backend.write(HAAuth.PENDING_FILE, ""); show("data"); haView("out"); say(`⚠️ ${e.message}`, "bad"); return; }
     if (!cb) return;
@@ -345,6 +385,7 @@
     await store.backend.write(HAAuth.PENDING_FILE, "");
     if (!pend || pend.state !== cb.state || Date.now() - pend.at > 15 * 60000) {
       haView(auth ? "in" : "out");
+      if (!pend && auth) return; // an old link seen again after it was already used
       say("⚠️ That sign-in didn't start from this app, or it took too long. Tap Sign In again.", "bad");
       return;
     }
@@ -387,33 +428,35 @@
     const ok = !!(snap && snap.phone && snap.at);
     $("restore").classList.toggle("hidden", !ok);
     $("restore_hint").classList.toggle("hidden", !ok);
-    if (ok) $("restore_hint").textContent = `Copy saved ${when(new Date(snap.at).toISOString())}. Restoring puts the phone back as it was then; the next sync will ask before changing anything.`;
+    if (ok) $("restore_hint").textContent = `Copy saved ${when(new Date(snap.at).toISOString())}. That's from before the last sync that changed or removed records on this phone. Restoring puts the phone back as it was then (anything logged here since is lost); the next sync will ask before changing anything.`;
     return snap;
   }
   $("restore").addEventListener("click", async () => {
     if (!confirmRestore) {
       confirmRestore = true; $("restore").textContent = "Tap Again to Restore";
-      clearTimeout(restoreTimer); restoreTimer = setTimeout(() => { confirmRestore = false; $("restore").textContent = "↩️ Restore Phone From Before Last Sync"; }, 5000);
+      clearTimeout(restoreTimer); restoreTimer = setTimeout(() => { confirmRestore = false; $("restore").textContent = "↩️ Undo Last Sync On This Phone"; }, 5000);
       return;
     }
     confirmRestore = false; clearTimeout(restoreTimer);
-    $("restore").textContent = "↩️ Restore Phone From Before Last Sync";
+    $("restore").textContent = "↩️ Undo Last Sync On This Phone";
     $("restore").disabled = true;
     try {
       const snap = await showRestore();
       if (!snap) throw new Error("there's no saved copy");
-      const run = local ? local.run : (f) => f();
-      const c = await run(() => store.restoreLists(snap.phone));
-      await store.backend.write(FishSync.STATE_FILE, ""); // forget the last sync, so the next one shows its plan first
+      const c = await lockRun(async () => {
+        await store.backend.write(FishSync.STATE_FILE, ""); // forget the last sync, so the next one shows its plan first
+        return store.restoreLists(snap.phone);
+      });
       if (local) local.notify();
       render();
       say(`✅ Phone restored to before the last sync: ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")}, ${plural(c.supplies, "supply", "supplies")}. The next sync will ask first.`, "ok");
-    } catch (e) { say(`⚠️ Couldn't restore: ${(e && e.message) || e}. Phone data is unchanged.`, "bad"); }
+    } catch (e) { say(`⚠️ Couldn't restore: ${(e && e.message) || e}. Try again.`, "bad"); }
     $("restore").disabled = false;
   });
 
   async function haStart() {
-    auth = await loadAuth();
+    const saved = await loadAuth();
+    if (!auth) auth = saved;
     const pend = await readJson(HAAuth.PENDING_FILE);
     $("ha_url").value = (auth && auth.base) || (pend && pend.base) || "";
     if (window.FishSync) showRestore();
@@ -421,9 +464,9 @@
     // the app may have been closed while the browser was open: pick up the link it was opened with
     if (canSignIn && P.App.getLaunchUrl) {
       const l = await P.App.getLaunchUrl().catch(() => null);
-      if (l && l.url) await haCallback(l.url);
+      if (l && l.url) setTimeout(() => haCallback(l.url), 0);
     }
   }
 
-  store.load().then(() => { render(); show(store.isEmpty() ? "data" : "card"); return window.HAAuth ? haStart() : null; }).catch((e) => say(`⚠️ Couldn't open the phone data: ${e.message || e}`, "bad"));
+  store.load().then(() => { render(); show(store.isEmpty() ? "data" : "card"); started = window.HAAuth ? haStart() : null; return started; }).catch((e) => { $("dataview").classList.remove("hidden"); say(`⚠️ Couldn't open the phone data: ${e.message || e}. Close the app and open it again.`, "bad"); });
 })();

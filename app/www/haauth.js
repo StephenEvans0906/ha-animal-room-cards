@@ -65,8 +65,14 @@
     let data = res && res.data;
     if (typeof data === "string") { try { data = JSON.parse(data); } catch (e) { /* keep text */ } }
     if (res.status === 400 || res.status === 403) {
-      const why = data && (data.error_description || data.error);
-      throw new AuthError(why === "invalid_grant" || (data && data.error === "invalid_grant") ? "Home Assistant no longer accepts this sign-in. Sign in again." : `Home Assistant refused the sign-in${why ? `: ${why}` : ""}.`, "rejected");
+      // Only Home Assistant's own answer (JSON with an error code) ends a sign-in. A 400/403 page from something
+      // in between (a proxy, a Wi-Fi sign-in page, a temporary ban) is a server problem to retry later.
+      const code = data && typeof data === "object" ? data.error : null;
+      const why = code && (data.error_description || code);
+      if (code === "invalid_grant" || code === "access_denied" || code === "invalid_request" || code === "unauthorized_client") {
+        throw new AuthError(code === "invalid_grant" ? "Home Assistant no longer accepts this sign-in. Sign in again." : `Home Assistant refused the sign-in${why ? `: ${why}` : ""}.`, "rejected");
+      }
+      throw new AuthError(`Home Assistant answered with an error (${res.status}). Check the address and try again.`, "server");
     }
     if (res.status !== 200 || !data || typeof data.access_token !== "string") throw new AuthError(`Home Assistant answered with an error (${res.status}). Check the address and try again.`, "server");
     return data;
@@ -101,10 +107,10 @@
 
   // ---- websocket API ----
   // connect(WS, base, token) -> {ha_version, call(msg), subscribe(msg, cb), close()}
-  function connect(WS, base, token, { timeoutMs = 15000 } = {}) {
+  function connect(WS, base, token, { timeoutMs = 15000, callTimeoutMs = 25000 } = {}) {
     return new Promise((resolve, reject) => {
       const url = base.replace(/^http/, "ws") + "/api/websocket";
-      let ws, done = false, id = 0;
+      let ws, done = false, id = 0, closed = false;
       const pending = new Map(), subs = new Map();
       const fail = (err) => {
         if (!done) { done = true; reject(err); }
@@ -117,9 +123,16 @@
         ha_version: null,
         call(msg) {
           return new Promise((res, rej) => {
+            // a closed socket doesn't throw on send, it just drops the message: check first, and never wait forever
+            if (closed || (ws.readyState != null && ws.readyState !== 1)) { rej(new AuthError("The connection to Home Assistant closed.", "network")); return; }
             const mid = ++id;
-            pending.set(mid, { resolve: res, reject: rej });
-            try { ws.send(JSON.stringify({ ...msg, id: mid })); } catch (e) { pending.delete(mid); rej(new AuthError("The connection to Home Assistant closed.", "network")); }
+            const t = setTimeout(() => {
+              if (!pending.delete(mid)) return;
+              rej(new AuthError("Home Assistant stopped answering.", "network"));
+              closed = true; try { ws.close(); } catch (e) { /* closing */ }
+            }, callTimeoutMs);
+            pending.set(mid, { resolve: (v) => { clearTimeout(t); res(v); }, reject: (e) => { clearTimeout(t); rej(e); } });
+            try { ws.send(JSON.stringify({ ...msg, id: mid })); } catch (e) { pending.delete(mid); clearTimeout(t); rej(new AuthError("The connection to Home Assistant closed.", "network")); }
           });
         },
         async subscribe(msg, cb) {
@@ -128,7 +141,7 @@
           try { await api.call(msg); } catch (e) { subs.delete(mid); throw e; }
           return () => { subs.delete(mid); return api.call({ type: "unsubscribe_events", subscription: mid }).catch(() => {}); };
         },
-        close() { done = true; clearTimeout(timer); try { ws.close(); } catch (e) { /* closing */ } },
+        close() { done = true; closed = true; clearTimeout(timer); try { ws.close(); } catch (e) { /* closing */ } },
       };
       ws.onmessage = (ev) => {
         let m;
@@ -144,7 +157,7 @@
         } else if (m.type === "event") { const cb = subs.get(m.id); if (cb) cb(m.event); }
       };
       ws.onerror = () => fail(new AuthError(`Couldn't reach Home Assistant at ${base}.`, "network"));
-      ws.onclose = () => { clearTimeout(timer); fail(new AuthError("The connection to Home Assistant closed.", "network")); };
+      ws.onclose = () => { closed = true; clearTimeout(timer); fail(new AuthError("The connection to Home Assistant closed.", "network")); };
     });
   }
 

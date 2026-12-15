@@ -1432,7 +1432,7 @@ class FishRoomCard extends RoomCardBase {
     } else if (s.modal === "sale") {
       modal = this._saleModalHtml(saleCfg);
     } else if (s.modal === "supply") {
-      modal = this._supHtml(supplies.find((x) => x.uid === s.supEdit) || null);
+      modal = this._supHtml(this._supList().find((x) => x.uid === s.supEdit) || null);
     } else if (s.modal === "export") {
       modal = this._exportHtml(logs);
     } else if (s.modal === "addtank") {
@@ -1590,19 +1590,7 @@ class FishRoomCard extends RoomCardBase {
       r.getElementById("edsave")?.addEventListener("click", () => this._saveTank(null));
     }
     r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.open, modal: null, ev: "note", confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, wparam: null }); this._render(); }));
-    if (!t) return;
-    r.getElementById("ev")?.addEventListener("change", (e) => { s.ev = e.target.value; s.whatSel = null; this._render(); });
-    r.getElementById("f_what_sel")?.addEventListener("change", (e) => { s.whatSel = e.target.value; this._render(); });
-    r.getElementById("editbtn")?.addEventListener("click", () => { s.editing = t.uid; this._render(); });
-    r.getElementById("movebtn")?.addEventListener("click", () => {
-      if (!t.livestock.length) { this._toast("No livestock to move"); return; }
-      if (!tanks.some((x) => !x.archived && x.uid !== t.uid)) { this._toast("No other tank to move to"); return; }
-      s.moving = t.uid; this._render();
-    });
-    r.getElementById("mvcancel")?.addEventListener("click", () => { s.moving = null; this._render(); });
-    r.getElementById("mvsave")?.addEventListener("click", () => this._saveMove(t, tanks));
-    r.getElementById("edcancel")?.addEventListener("click", () => { s.editing = null; this._render(); });
-    r.getElementById("edsave")?.addEventListener("click", () => this._saveTank(t));
+    // editor rows and presets: the same for a new tank (t is null) and an existing one
     r.getElementById("ed_waterPreset")?.addEventListener("change", (e) => { const box = r.getElementById("rows_wp"); if (box && e.target.value) { box.innerHTML = presetParams(e.target.value).map(ROWS.wp.html).join(""); this._toast(`Filled in ${presetParams(e.target.value).length} water values. Change any target, then Save.`); } });
     r.querySelectorAll("[data-addrow]").forEach((b) => b.addEventListener("click", () => {
       const box = r.getElementById(`rows_${b.dataset.addrow}`); if (!box) return;
@@ -1618,6 +1606,19 @@ class FishRoomCard extends RoomCardBase {
         if (el.classList.contains("r-kind")) { const ev = row.querySelector(".r-every"); if (ev) ev.placeholder = GEAR_DAYS[el.value] || "—"; }
       });
     }
+    if (!t) return;
+    r.getElementById("ev")?.addEventListener("change", (e) => { s.ev = e.target.value; s.whatSel = null; this._render(); });
+    r.getElementById("f_what_sel")?.addEventListener("change", (e) => { s.whatSel = e.target.value; this._render(); });
+    r.getElementById("editbtn")?.addEventListener("click", () => { s.editing = t.uid; this._render(); });
+    r.getElementById("movebtn")?.addEventListener("click", () => {
+      if (!t.livestock.length) { this._toast("No livestock to move"); return; }
+      if (!tanks.some((x) => !x.archived && x.uid !== t.uid)) { this._toast("No other tank to move to"); return; }
+      s.moving = t.uid; this._render();
+    });
+    r.getElementById("mvcancel")?.addEventListener("click", () => { s.moving = null; this._render(); });
+    r.getElementById("mvsave")?.addEventListener("click", () => this._saveMove(t, tanks));
+    r.getElementById("edcancel")?.addEventListener("click", () => { s.editing = null; this._render(); });
+    r.getElementById("edsave")?.addEventListener("click", () => this._saveTank(t));
     r.getElementById("archbtn")?.addEventListener("click", async () => {
       if (!t.archived && s.confirmArch !== t.uid) { s.confirmArch = t.uid; this._render(); return; }
       s.confirmArch = null;

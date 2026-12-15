@@ -27,16 +27,19 @@
   const idOf = (it) => { const d = parse(it.description); return d && d.id != null && d.id !== "" ? String(d.id) : null; };
   const updatedOf = (it) => { const d = parse(it.description); return d && typeof d.updated === "number" ? d.updated : 0; };
 
+  const named = (it) => typeof it.summary === "string" && it.summary.trim() !== "";
   function index(items, side, list, notes) {
     const m = new Map();
-    let noId = 0, dup = 0;
+    let noId = 0, dup = 0, blank = 0;
     for (const it of items || []) {
       const id = idOf(it);
       if (!id) { noId++; continue; }
+      if (!named(it)) { blank++; continue; } // neither side can save an item with no name
       if (m.has(id)) { dup++; continue; }
       m.set(id, it);
     }
     if (noId) notes.push(`${noId} ${list} item${noId === 1 ? "" : "s"} in ${side} without an id (left alone)`);
+    if (blank) notes.push(`${blank} ${list} item${blank === 1 ? "" : "s"} in ${side} with no name (left alone)`);
     if (dup) notes.push(`${dup} duplicate ${list} item${dup === 1 ? "" : "s"} in ${side} (left alone)`);
     return m;
   }
@@ -46,7 +49,9 @@
       const d = parse(it.description);
       if (!d || !d.id || !LISTS.includes(d.list)) continue;
       const k = `${d.list}:${d.id}`;
-      if (!m.has(k)) m.set(k, { item: it, deleted: typeof d.deleted === "number" ? d.deleted : 0 });
+      // a record can be deleted, come back (edited elsewhere) and be deleted again: the newest marker counts
+      const at = typeof d.deleted === "number" ? d.deleted : 0;
+      if (!m.has(k) || at > m.get(k).deleted) m.set(k, { item: it, deleted: at });
     }
     return m;
   }
@@ -59,6 +64,7 @@
     const counts = { toHA: n(), toPhone: n(), conflicts: 0, markers: 0, byList: { toHA: {}, toPhone: {} } };
     const per = (c, list) => { const k = c === counts.toHA ? "toHA" : "toPhone"; return (counts.byList[k][list] = counts.byList[k][list] || n()); };
     const B = base && base.lists ? base.lists : null;
+    const BM = base && isObj(base.markers) ? base.markers : null; // deletion records known at the last sync
     const pm = markers(phone.deleted), hm = markers(ha.deleted);
     const all = new Map();
     for (const [k, v] of pm) all.set(k, v);
@@ -77,14 +83,16 @@
       all.delete(k); pm.delete(k); hm.delete(k);
     }
     counts.pruned = pruned.size;
-    for (const [k, v] of pm) if (!hm.has(k)) { haOps.push({ op: "add", list: "deleted", summary: v.item.summary, description: v.item.description }); counts.markers++; }
-    for (const [k, v] of hm) if (!pm.has(k)) { phoneOps.push({ op: "add", list: "deleted", summary: v.item.summary, description: v.item.description }); counts.markers++; }
+    // a newer deletion record for the same thing (deleted, came back, deleted again) is copied across too
+    for (const [k, v] of pm) if (!hm.has(k) || hm.get(k).deleted < v.deleted) { haOps.push({ op: "add", list: "deleted", summary: v.item.summary, description: v.item.description }); counts.markers++; }
+    for (const [k, v] of hm) if (!pm.has(k) || pm.get(k).deleted < v.deleted) { phoneOps.push({ op: "add", list: "deleted", summary: v.item.summary, description: v.item.description }); counts.markers++; }
 
     const copy = (ops, c, list, from, to) => {
       if (to) { ops.push({ op: "update", list, uid: to.uid, rename: from.summary, description: from.description, status: status(from) }); c.update++; per(c, list).update++; }
       else { ops.push({ op: "add", list, summary: from.summary, description: from.description, status: status(from) }); c.add++; per(c, list).add++; }
     };
-    const drop = (ops, c, list, it) => { ops.push({ op: "remove", list, uid: it.uid }); c.remove++; per(c, list).remove++; };
+    // marked: a deletion record asked for it; not marked: the record just isn't on the other side any more
+    const drop = (ops, c, list, it, marked) => { ops.push({ op: "remove", list, uid: it.uid, marked: !!marked }); c.remove++; per(c, list).remove++; };
 
     for (const list of LISTS) {
       const P = index(phone[list], "the phone", list, notes), H = index(ha[list], "Home Assistant", list, notes);
@@ -93,9 +101,12 @@
         let p = P.get(id) || null, h = H.get(id) || null;
         const was = b ? b[id] : undefined;
         const mk = all.get(`${list}:${id}`);
-        const dead = (it) => mk && updatedOf(it) <= mk.deleted;
-        if (p && dead(p)) { drop(phoneOps, counts.toPhone, list, p); p = null; }
-        if (h && dead(h)) { drop(haOps, counts.toHA, list, h); h = null; }
+        // A marker deletes a record unless the record was edited after the delete. Clocks on the two sides can
+        // disagree, so a marker made since the last sync also deletes a record that hasn't changed since then.
+        const mkNew = mk && BM && !(BM[`${list}:${id}`] >= mk.deleted);
+        const dead = (it) => mk && (updatedOf(it) <= mk.deleted || (mkNew && was !== undefined && canon(it) === was));
+        if (p && dead(p)) { drop(phoneOps, counts.toPhone, list, p, true); p = null; }
+        if (h && dead(h)) { drop(haOps, counts.toHA, list, h, true); h = null; }
         if (!p && !h) continue;
         if (p && !h) {
           if (was !== undefined && canon(p) === was) drop(phoneOps, counts.toPhone, list, p); // HA dropped it, phone didn't touch it
@@ -113,6 +124,9 @@
         let phoneWins;
         if (pChanged && !hChanged) phoneWins = true;
         else if (hChanged && !pChanged) phoneWins = false;
+        // same record changed the same way on both sides, only done/not done differs: an add to HA that was cut off before its
+        // "done" could be set (add_item can't set it), so the done side is the real one
+        else if (p.summary === h.summary && p.description === h.description) phoneWins = status(p) === "completed";
         else { counts.conflicts++; phoneWins = updatedOf(p) > updatedOf(h); }
         if (phoneWins) copy(haOps, counts.toHA, list, p, h); else copy(phoneOps, counts.toPhone, list, h, p);
       }
@@ -120,20 +134,26 @@
     return { haOps, phoneOps, counts, notes };
   }
 
-  // A sync that would delete a lot waits for the person to look at it first.
+  // A sync that would delete a lot waits for the person to look at it first. Records that vanished from one
+  // side with no deletion record are the risky kind (a wiped or damaged list looks just like that), so they
+  // get a tighter limit: more than 5, or 2 or more that make up over 20% of the list.
   function needsReview(plan, phone, ha) {
-    for (const list of LISTS) {
-      const pr = plan.phoneOps.filter((o) => o.op === "remove" && o.list === list).length;
-      const hr = plan.haOps.filter((o) => o.op === "remove" && o.list === list).length;
-      if (pr > Math.max(5, 0.2 * (phone[list] || []).length) || hr > Math.max(5, 0.2 * (ha[list] || []).length)) return true;
-    }
+    const over = (ops, list, len) => {
+      const rm = ops.filter((o) => o.op === "remove" && o.list === list);
+      const silent = rm.filter((o) => !o.marked).length;
+      return rm.length > Math.max(5, 0.2 * len) || silent > 5 || (silent >= 2 && silent > 0.2 * len);
+    };
+    for (const list of LISTS) if (over(plan.phoneOps, list, (phone[list] || []).length) || over(plan.haOps, list, (ha[list] || []).length)) return true;
     return false;
   }
+  // what a review showed, so that OK applies that plan and not a different one
+  const planSig = (plan) => JSON.stringify([plan.counts.byList, plan.counts.markers, plan.counts.conflicts]);
 
   const baseOf = (lists) => {
     const out = {};
-    for (const list of LISTS) { out[list] = {}; for (const it of lists[list] || []) { const id = idOf(it); if (id && !(id in out[list])) out[list][id] = canon(it); } }
-    return { lists: out };
+    for (const list of LISTS) { out[list] = {}; for (const it of lists[list] || []) { const id = idOf(it); if (id && named(it) && !(id in out[list])) out[list][id] = canon(it); } }
+    const mk = {}; for (const [k, v] of markers(lists.deleted)) mk[k] = v.deleted;
+    return { lists: out, markers: mk };
   };
   // Lists that still differ after a sync (should be none): ["2 log", ...]
   const keysOfMarkers = (items) => { const o = {}; for (const k of markers(items).keys()) o[k] = "1"; return o; };
@@ -167,31 +187,45 @@
     for (const o of ops) {
       if (o.op === "remove") { (removes[o.list] = removes[o.list] || []).push(o.uid); continue; }
       if (o.op === "add") await svc("add_item", o.list, { item: o.summary, ...(o.description != null ? { description: o.description } : {}) });
-      else await svc("update_item", o.list, { item: o.uid, rename: o.summary, ...(o.description != null ? { description: o.description } : {}), status: o.status });
+      else await svc("update_item", o.list, { item: o.uid, ...(o.rename != null ? { rename: o.rename } : {}), ...(o.description != null ? { description: o.description } : {}), status: o.status });
     }
     for (const [list, uids] of Object.entries(removes)) await svc("remove_item", list, { item: uids });
   }
 
   // Everything one sync does. `lock(fn)` runs fn with the card's writes paused (LocalHass run).
   // Returns {status: "done"|"review", plan, counts, left}.
-  async function runSync({ conn, store, lock = (fn) => fn(), review = true, now = Date.now() }) {
-    const st = parse((await store.backend.read(STATE_FILE)) || "") || {};
+  // stop(): checked once the lock is held; true means "don't touch anything" (the person signed out meanwhile).
+  async function runSync({ conn, store, lock = (fn) => fn(), review = true, approved = null, stop = null, now = Date.now() }) {
     let ha = await fetchHA(conn);
     return lock(async () => {
-      const plan = planSync({ phone: store.lists, ha, base: st.base || null, now });
-      const first = !st.base;
+      if (stop && stop()) return { status: "stopped" };
+      // read inside the lock: an import or restore that just ran has reset this
+      const st = parse((await store.backend.read(STATE_FILE)) || "") || {};
+      let base = st.base || null;
+      // a whole list missing on the phone that was there at the last sync (damaged or wiped storage) is not
+      // "the phone deleted everything": forget the last sync, so this one copies it back and asks first
+      const pmk = markers(store.lists.deleted);
+      const lost = base && LISTS.some((l) => !(store.lists[l] || []).length && Object.keys((base.lists && base.lists[l]) || {}).some((id) => !pmk.has(`${l}:${id}`)));
+      if (lost) base = null;
+      const plan = planSync({ phone: store.lists, ha, base, now });
+      const first = !base;
       const nothing = !plan.haOps.length && !plan.phoneOps.length;
-      if (review && !nothing && (first || needsReview(plan, store.lists, ha))) return { status: "review", first, plan, counts: plan.counts, ha };
+      const sig = planSig(plan);
+      const risky = first || needsReview(plan, store.lists, ha);
+      // review=false alone is for tests; the app passes what the person approved, and a plan that changed
+      // since then is shown again instead of applied
+      if (!nothing && risky && (review || (approved != null && approved !== sig))) return { status: "review", first, lost: !!lost, plan, counts: plan.counts, ha, sig };
       if (!nothing) {
-        await store.backend.write(SNAPSHOT_FILE, JSON.stringify({ at: now, phone: store.lists, ha }));
+        // keep a copy of the phone from before a sync that changes or removes phone records (Restore uses it)
+        if (plan.phoneOps.some((o) => o.op !== "add")) await store.backend.write(SNAPSHOT_FILE, JSON.stringify({ at: now, phone: store.lists, ha }));
         await applyHA(conn, plan.haOps);
         if (plan.phoneOps.length) await store.applyOps(plan.phoneOps);
         ha = await fetchHA(conn);
-        // HA's add_item can't set "completed": fix status on anything just added
+        // HA's add_item can't set "completed": fix status (only) on anything just added
         const fix = [];
         for (const list of LISTS) {
           const P = index(store.lists[list], "", list, []), H = index(ha[list], "", list, []);
-          for (const [id, h] of H) { const p = P.get(id); if (p && status(p) !== status(h)) fix.push({ op: "update", list, uid: h.uid, rename: p.summary, description: p.description, status: status(p) }); }
+          for (const [id, h] of H) { const p = P.get(id); if (p && status(p) !== status(h) && p.summary === h.summary && p.description === h.description) fix.push({ op: "update", list, uid: h.uid, status: status(p) }); }
         }
         if (fix.length) { await applyHA(conn, fix); ha = await fetchHA(conn); }
       }
@@ -222,5 +256,5 @@
     return bits.join(", ");
   }
 
-  return { planSync, needsReview, runSync, fetchHA, applyHA, differences, baseOf, canon, describe, describeLists, LISTS, ENTITY, STATE_FILE, SNAPSHOT_FILE };
+  return { planSync, needsReview, planSig, runSync, fetchHA, applyHA, differences, baseOf, canon, describe, describeLists, LISTS, ENTITY, STATE_FILE, SNAPSHOT_FILE };
 });

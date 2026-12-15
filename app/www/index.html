@@ -19,7 +19,7 @@
   .stat b { display: block; font-size: 24px; color: var(--accent); font-variant-numeric: tabular-nums; }
   .stat span { font-size: 13px; color: var(--muted); }
   .muted { color: var(--muted); font-size: 14px; }
-  button, .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--line); background: #183239; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; margin-top: 10px; }
+  button, .btn { display: flex; align-items: center; justify-content: center; text-align: center; padding: 4px 10px; width: 100%; min-height: 48px; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--line); background: #183239; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; margin-top: 10px; }
   button.primary, .btn.primary { background: var(--accent); border-color: var(--accent); color: #062124; }
   button:disabled { opacity: .5; }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -57,7 +57,7 @@
   <button id="update" class="hidden"></button>
   <button id="dataopen">⚙️ Phone Data &amp; Import</button>
 </div>
-<main id="dataview">
+<main id="dataview" class="hidden">
   <header><div class="logo" aria-hidden="true">🐠</div><h1>Fish Room</h1></header>
 
   <div id="msg" class="msg hidden" role="status" aria-live="polite"></div>
@@ -71,6 +71,8 @@
       <div class="stat"><b id="c_sup">–</b><span>Supplies</span></div>
     </div>
     <div class="muted" id="c_detail">Loading…</div>
+    <button id="restore" class="hidden">↩️ Undo Last Sync On This Phone</button>
+    <div class="muted hidden" id="restore_hint"></div>
   </section>
 
   <section class="card" id="hacard">
@@ -99,15 +101,13 @@
       </div>
       <div class="row"><button id="ha_check">🔄 Sync Now</button><button id="ha_signout">Sign Out</button></div>
     </div>
-    <button id="restore" class="hidden">↩️ Restore Phone From Before Last Sync</button>
-    <div class="muted hidden" id="restore_hint"></div>
   </section>
 
   <section class="card" id="importcard">
     <h2>Import From Home Assistant</h2>
     <div class="muted">On the Fish Room page in Home Assistant, tap Export, then JSON Backup. Download it, or tap Copy and paste it here.</div>
     <div class="row">
-      <label class="btn primary" for="file">📂 Import Backup File</label>
+      <label class="btn primary" for="file">📂 Import File</label>
       <button id="pasteopen">📋 Paste Backup</button>
     </div>
     <input type="file" id="file" accept="application/json,.json,text/plain">
@@ -133,6 +133,7 @@
 </main>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"><span id="toasttext"></span><button id="toastact" class="hidden"></button></div>
 <!-- card/ is copied from ../../cards by `npm run card` (and in the APK build); it's the same code the HA dashboard runs -->
+<script>window.ARC_DEVICE_DATES = true; // dates follow this phone's clock, like app/www/fishlogic.js</script>
 <script src="card/shared.js"></script>
 <script src="card/animal-room-cards.js"></script>
 <script src="store.js"></script>

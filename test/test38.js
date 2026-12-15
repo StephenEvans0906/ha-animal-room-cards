@@ -139,7 +139,7 @@ const summaries = (arr) => arr.map((x) => x.summary).sort();
     assert.strictEqual(st.lists.tanks.find((x) => x.summary === "Guppery").status, "completed");
     const saved = JSON.parse(files["sync-state.json"]);
     assert.strictEqual(saved.lastSync, 1000); assert.ok(saved.base.lists.log["app-1"]);
-    assert.ok(JSON.parse(files["before-last-sync.json"]).ha.log.length === 1, "both sides saved before changing anything");
+    assert.ok(!files["before-last-sync.json"], "nothing on the phone changed or was removed, so no copy needed");
     // reloads from disk the same
     assert.deepStrictEqual(summaries((await new Store(memoryBackend(files)).load()).lists.log), ["HA entry", "Phone entry"]);
     // nothing to do the second time
@@ -158,6 +158,7 @@ const summaries = (arr) => arr.map((x) => x.summary).sort();
     assert.strictEqual(r.status, "done", "small changes don't ask");
     assert.strictEqual(ha.view().log.length, 3, "phone's water change reached HA");
     assert.ok(st.lists.log.some((x) => x.description.includes("edited in HA")), "HA's edit reached the phone");
+    assert.ok(!JSON.parse(files["before-last-sync.json"]).phone.log.some((x) => x.description.includes("edited in HA")), "phone saved before a sync changed one of its records");
     // delete on the phone (card leaves a marker) -> gone in HA too, marker copied
     const target = st.lists.log.find((x) => x.summary === "Phone entry");
     await L.hass.callService("todo", "remove_item", { entity_id: "todo.fish_log", item: target.uid });

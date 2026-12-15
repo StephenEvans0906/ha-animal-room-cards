@@ -26,7 +26,16 @@
       label: "Saved in the app's private storage on this phone",
       async read(name) {
         try { const r = await fs.readFile(opts(name)); return typeof r.data === "string" ? r.data : null; }
-        catch (e) { return null; }
+        catch (e) {
+          // "no such file" is normal (nothing saved yet). Any other failure must not look like an empty
+          // list, or the next save would overwrite real data: if the file is there, report the error.
+          if (typeof fs.stat === "function") {
+            let there = false;
+            try { await fs.stat({ path: `fishroom/${name}`, directory: "DATA" }); there = true; } catch (e2) { there = false; }
+            if (there) throw new Error(`Couldn't read ${name}: ${(e && e.message) || e}`);
+          }
+          return null;
+        }
       },
       async write(name, text) { await fs.writeFile({ ...opts(name), data: text, recursive: true }); },
     };
@@ -95,7 +104,12 @@
         const text = await this.backend.read(file);
         if (text == null) continue;
         const arr = parseJson(text);
-        if (Array.isArray(arr)) return arr;
+        if (Array.isArray(arr)) {
+          // the main copy was damaged and the spare one is good: repair the main copy now, so a second
+          // interrupted save can't leave both damaged
+          if (file.endsWith(".new") && this.problems.some((p) => p.startsWith(`${name}.json `))) await this.backend.write(`${name}.json`, text);
+          return arr;
+        }
         this.problems.push(`${file} was damaged`);
       }
       return [];
@@ -118,6 +132,28 @@
       await this.backend.write(`${name}.json.new`, text);
       await this.backend.write(`${name}.json`, text);
     }
+    // Swap in new arrays for some lists and save them. Several lists at once (a log entry plus its tank, an
+    // import, a restore) go to the journal first, so a crash part-way is finished on the next start instead
+    // of leaving half a change. If saving fails while the app keeps running, the old lists are put back.
+    async _saveAll(next) {
+      const names = Object.keys(next);
+      // a journal that couldn't be cleared earlier must go before anything else is saved, or the next start
+      // would replay it over newer data
+      if (this._journalStuck) { await this.backend.write(JOURNAL, ""); this._journalStuck = false; }
+      const journal = names.length > 1;
+      if (journal) await this.backend.write(JOURNAL, JSON.stringify({ at: Date.now(), lists: next }));
+      const prev = {};
+      for (const name of names) { prev[name] = this.lists[name]; this.lists[name] = next[name]; }
+      try { for (const name of names) await this.saveList(name); }
+      catch (e) {
+        Object.assign(this.lists, prev);
+        try { for (const name of names) await this.saveList(name); if (journal) await this.backend.write(JOURNAL, ""); }
+        catch (e2) { if (journal) this._journalStuck = true; /* the next start finishes the change from the journal */ }
+        throw e;
+      }
+      // the change is saved; a journal that won't clear is retried before the next save
+      if (journal) { try { await this.backend.write(JOURNAL, ""); } catch (e) { this._journalStuck = true; } }
+    }
     async saveMeta() { await this.backend.write("meta.json", JSON.stringify(this.meta)); }
     counts() { return countsOf(this.lists); }
     isEmpty() { return LISTS.every((n) => !this.lists[n].length); }
@@ -125,7 +161,8 @@
     // Replace everything on the phone with a parsed backup.
     async importBackup(parsed) {
       if (!parsed || !parsed.ok) throw new Error("Nothing to import");
-      for (const name of LISTS) { this.lists[name] = parsed.lists[name]; await this.saveList(name); }
+      const next = {}; for (const name of LISTS) next[name] = parsed.lists[name];
+      await this._saveAll(next);
       this.meta = { ...this.meta, importedAt: new Date().toISOString(), backupExported: parsed.exported || null };
       await this.saveMeta();
       // read it back so what we show is what's actually stored
@@ -138,9 +175,7 @@
     async restoreLists(lists) {
       if (!isObj(lists) || !LISTS.every((n) => Array.isArray(lists[n]))) throw new Error("That saved copy is damaged");
       const next = {}; for (const n of LISTS) next[n] = lists[n].slice();
-      await this.backend.write(JOURNAL, JSON.stringify({ at: Date.now(), lists: next }));
-      for (const n of LISTS) { this.lists[n] = next[n]; await this.saveList(n); }
-      await this.backend.write(JOURNAL, "");
+      await this._saveAll(next);
       return this.counts();
     }
 
@@ -172,21 +207,7 @@
           }
         } else throw new Error(`Unknown change ${op.op}`);
       }
-      const names = Object.keys(next);
-      // Several lists at once (e.g. a log entry plus its tank): write them all to the journal first, so a crash
-      // part-way through is finished on the next start instead of leaving half a change.
-      if (names.length > 1) await this.backend.write(JOURNAL, JSON.stringify({ at: Date.now(), lists: next }));
-      const prev = {};
-      for (const name of names) { prev[name] = this.lists[name]; this.lists[name] = next[name]; }
-      try { for (const name of names) await this.saveList(name); }
-      catch (e) {
-        // put the old lists back on disk too; only then drop the journal (if that fails, the next start finishes the change)
-        Object.assign(this.lists, prev);
-        try { for (const name of names) await this.saveList(name); if (names.length > 1) await this.backend.write(JOURNAL, ""); }
-        catch (e2) { /* leave the journal */ }
-        throw e;
-      }
-      if (names.length > 1) await this.backend.write(JOURNAL, "");
+      await this._saveAll(next);
       return added;
     }
     records(name) { return this.lists[name].map((it) => ({ ...it, data: parseJson(it.description) || {} })); }

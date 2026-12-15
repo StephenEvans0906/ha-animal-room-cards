@@ -8,7 +8,15 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const parse = (d) => { try { const j = JSON.parse(d || "{}"); return j && typeof j === "object" ? j : {}; } catch (e) { return {}; } };
 const DAY = 86400000;
 // dates are YYYY-MM-DD in Phoenix time (no DST, UTC-7)
-const todayStr = () => new Date(Date.now() - 7 * 3600000).toISOString().slice(0, 10);
+// Home Assistant's scripts work in Phoenix time, so the dashboard does too. The phone app sets ARC_DEVICE_DATES
+// and uses the phone's own date instead (its copy of the scripts does the same).
+const deviceDates = () => typeof window !== "undefined" && !!window.ARC_DEVICE_DATES;
+const todayStr = () => {
+  if (deviceDates()) { const t = new Date(), p = (n) => String(n).padStart(2, "0"); return `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}`; }
+  return new Date(Date.now() - 7 * 3600000).toISOString().slice(0, 10);
+};
+// ms at the start of a YYYY-MM-DD day, in the zone the page works in
+const dayStartMs = (date) => { if (deviceDates()) { const [y, m, d] = String(date).split("-").map(Number); return new Date(y, m - 1, d).getTime(); } return dnum(date) + 7 * 3600000; };
 const dnum = (s) => Date.parse(s + "T00:00:00Z");
 const dstr = (n) => new Date(n).toISOString().slice(0, 10);
 const addDays = (s, n) => dstr(dnum(s) + n * DAY);
@@ -599,8 +607,8 @@ class RoomCardBase extends HTMLElement {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { this._toast("Pick a date"); return; }
         if (v !== old.date) {
           // keep the time-of-day part of the sort key, move the day
-          const off = old.sortKey != null && old.date ? old.sortKey - (dnum(old.date) + 7 * 3600000) : (old.ts || 0) % DAY;
-          d.date = v; d.sortKey = dnum(v) + 7 * 3600000 + off;
+          const off = old.sortKey != null && old.date ? old.sortKey - dayStartMs(old.date) : (old.ts || 0) % DAY;
+          d.date = v; d.sortKey = dayStartMs(v) + off;
         }
         continue;
       }
@@ -743,6 +751,8 @@ label.chk { display: flex; align-items: center; }
 .link { background: none; border: none; color: var(--primary-color); font: inherit; cursor: pointer; padding: 6px 0; }
 .link.small { font-size: inherit; padding: 0; }
 .link.danger { color: var(--error-color, #db4437); }
+/* fingers need more room than a mouse pointer */
+@media (pointer: coarse) { button.link, button.del, button.primary.small, button.x { min-height: 40px; min-width: 40px; } button.link.small { padding: 0 6px; } }
 .pos { color: var(--success-color, #43a047); } .neg { color: var(--error-color, #db4437); } .warnc { color: var(--warning-color, #ffa000); }
 .seg { display: flex; gap: 6px; margin-top: 4px; }
 .segb { flex: 1; border: 1px solid var(--divider-color); border-radius: 8px; padding: 6px; background: var(--secondary-background-color); color: var(--primary-text-color); font: inherit; cursor: pointer; }
