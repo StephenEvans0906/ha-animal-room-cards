@@ -59,12 +59,20 @@ def expect(ok, what):
     print(("ok   " if ok else "FAIL ") + what, flush=True)
     if not ok:
         problems.append(what)
+        # screenshots can't always be fetched: say in the log what the screen held
+        seen = [t for t, _ in texts() if t]
+        print("     on screen: " + (" | ".join(seen)[:600] if seen else "(no text found)"), flush=True)
+        print("     focus: " + adb("shell", "dumpsys", "window", check=False).split("mCurrentFocus")[-1][:160].strip(), flush=True)
 
 def crashes():
     log = adb("logcat", "-d", "-b", "crash", check=False)
     return [l for l in log.splitlines() if PKG in l or "FATAL" in l][:10]
 
 new, prev = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else None)
+for pkg in ("com.google.android.webview", "com.android.webview", "com.android.chrome"):
+    v = [l.strip() for l in adb("shell", "dumpsys", "package", pkg, check=False).splitlines() if "versionName" in l]
+    if v:
+        print(f"{pkg}: {v[0]}", flush=True)
 adb("logcat", "-c", check=False)
 
 # 1. a brand-new install opens on the welcome screen
