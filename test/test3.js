@@ -71,8 +71,25 @@ setTimeout(async ()=>{
   console.log("MB modal:", /Livestock.{0,400}/.exec(txt(f.querySelector(".modal")))?.[0]);
   f.querySelector("[data-gear='FX6']").click(); await tick();
   f.getElementById("editbtn").click(); await tick();
-  f.getElementById("ed_livestockTxt").value="Exodon juveniles: 22\nFeeder guppies: ?\nBN pleco x 1"; f.getElementById("ed_gearTxt").value="FX6 | canister | 60\nHeater | heater |\nCO2 | co2";
+  // list editors are field rows (no typed formats)
+  const lsRows = () => [...f.querySelectorAll("#rows_ls .erow")];
+  assert.strictEqual(lsRows().length, 2, "one livestock row per animal");
+  assert.strictEqual(lsRows()[1].querySelector(".r-count").value, "", "unknown count shows blank");
+  lsRows()[0].querySelector(".r-count").value = "22";
+  f.querySelector("[data-addrow='ls']").click(); await tick();
+  assert.strictEqual(lsRows().length, 3, "+ Add Livestock adds a row");
+  lsRows()[2].querySelector(".r-name").value = "BN pleco"; lsRows()[2].querySelector(".r-count").value = "1";
+  f.querySelector("[data-addrow='gear']").click(); await tick();
+  const gRows = [...f.querySelectorAll("#rows_gear .erow")];
+  const kindSel = gRows[2].querySelector(".r-kind"); kindSel.value = "co2"; kindSel.dispatchEvent(new w.Event("change", { bubbles: true })); await tick();
+  assert.strictEqual(gRows[2].querySelector(".r-every").placeholder, "30", "kind change shows its default days");
+  gRows[2].querySelector(".r-name").value = "CO2";
+  const before3 = calls.length;
   f.getElementById("edsave").click(); await tick();
+  const p3 = JSON.parse(calls.slice(before3).find((c) => c.startsWith("fish_tank_update ")).slice("fish_tank_update ".length));
+  assert.strictEqual(J(p3.changes.livestock), J([{ name: "Exodon juveniles", count: 22 }, { name: "Feeder guppies", count: null }, { name: "BN pleco", count: 1 }]), "livestock rows saved: " + J(p3.changes.livestock));
+  assert.strictEqual(J(p3.changes.equipmentList.map((g) => [g.name, g.kind, g.every])), J([["FX6", "canister", 60], ["Heater", "heater", null], ["CO2", "co2", 30]]), "equipment rows saved");
+  assert.strictEqual(p3.changes.equipmentList[0].last, "2026-10-01", "existing gear keeps its last clean");
   f.getElementById("close")?.click();
   // Tank with existing salePrice/saleBulk/keepMin: no For Sale UI and saving preserves existing keys
   f.querySelector("[data-open='t2']").click(); await tick();

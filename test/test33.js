@@ -155,33 +155,58 @@ setTimeout(async () => {
     r.getElementById("editbtn").click(); await tick();
     const ps = r.getElementById("ed_waterPreset");
     ps.value = "axolotl"; ps.dispatchEvent(new w.Event("change")); await tick();
-    const ta = r.getElementById("ed_wpTxt");
-    assert.ok(ta.value.startsWith("Temp: 60-66\npH: 7-8\nAmmonia: 0"), "preset fills the list: " + J(ta.value));
-    ta.value += "\nCopper (ppm): 0\nPhosphate: <0.5";
-    r.getElementById("ed_fastTxt").value = "sun, Wed";
-    r.getElementById("ed_dosesTxt").value = "Seachem Prime | 5 | mL";
+    const wpRows = () => [...r.querySelectorAll("#rows_wp .erow")];
+    assert.strictEqual(J(wpRows().slice(0, 2).map((x) => [x.querySelector(".r-k").value, x.querySelector(".r-lo").value, x.querySelector(".r-hi").value])), J([["temp", "60", "66"], ["ph", "7", "8"]]), "preset fills the rows");
+    assert.ok(!r.querySelector("textarea#ed_wpTxt") && !r.getElementById("ed_fastTxt") && !r.getElementById("ed_dosesTxt"), "no typed-format boxes");
+    // custom value: pick Custom, name + unit appear
+    r.querySelector("[data-addrow='wp']").click(); await tick();
+    let row = wpRows().at(-1), sel = row.querySelector(".r-k");
+    assert.ok(row.querySelector(".cust").hidden, "custom fields hidden until Custom is picked");
+    sel.value = "custom"; sel.dispatchEvent(new w.Event("change", { bubbles: true })); await tick();
+    assert.ok(!row.querySelector(".cust").hidden, "custom fields shown");
+    row.querySelector(".r-cname").value = "Copper"; row.querySelector(".r-cunit").value = "ppm"; row.querySelector(".r-lo").value = "0"; row.querySelector(".r-hi").value = "0";
+    // upper-only
+    r.querySelector("[data-addrow='wp']").click(); await tick();
+    row = wpRows().at(-1); row.querySelector(".r-k").value = "po4"; row.querySelector(".r-hi").value = "0.5";
+    // remove one row with ✕ (GH)
+    const n0 = wpRows().length;
+    wpRows().find((x) => x.querySelector(".r-k").value === "gh").querySelector("[data-rx]").click(); await tick();
+    assert.strictEqual(wpRows().length, n0 - 1, "✕ removes the row");
+    // fasting: weekday toggles
+    r.querySelector("#ed_fast input[value='Sun']").checked = true; r.querySelector("#ed_fast input[value='Wed']").checked = true;
+    // doses: row with unit select
+    r.querySelector("[data-addrow='dose']").click(); await tick();
+    row = r.querySelector("#rows_dose .erow:last-child");
+    row.querySelector(".r-name").value = "Seachem Prime"; row.querySelector(".r-amt").value = "5"; row.querySelector(".r-unit").value = "mL";
     calls.length = 0;
     r.getElementById("edsave").click(); await tick();
     assert.strictEqual(calls.length, 1, "tank save calls fish_tank_update");
     const ch = calls[0].data.changes;
     assert.strictEqual(ch.waterPreset, "axolotl");
-    assert.strictEqual(J(ch.waterParams.slice(0, 2)), J([{ k: "temp", lo: 60, hi: 66 }, { k: "ph", lo: 7, hi: 8 }]), "ranges parsed");
-    assert.strictEqual(J(ch.waterParams.find((p) => p.k === "c_copper")), J({ k: "c_copper", name: "Copper", unit: "ppm", lo: 0, hi: 0 }), "custom value parsed");
-    assert.strictEqual(J(ch.waterParams.find((p) => p.k === "po4")), J({ k: "po4", hi: 0.5 }), "upper-only range parsed");
-    assert.strictEqual(J(ch.fastDays), J(["Sun", "Wed"]), "fasting days parsed");
+    assert.strictEqual(J(ch.waterParams.slice(0, 2)), J([{ k: "temp", lo: 60, hi: 66 }, { k: "ph", lo: 7, hi: 8 }]), "ranges saved");
+    assert.strictEqual(J(ch.waterParams.find((p) => p.k === "c_copper")), J({ k: "c_copper", name: "Copper", unit: "ppm", lo: 0, hi: 0 }), "custom value saved");
+    assert.strictEqual(J(ch.waterParams.find((p) => p.k === "po4")), J({ k: "po4", hi: 0.5 }), "upper-only range saved");
+    assert.strictEqual(J(ch.fastDays), J(["Sun", "Wed"]), "fasting toggles saved");
     assert.strictEqual(J(ch.doses), J([{ what: "Seachem Prime", amount: 5, unit: "mL" }]), "doses parsed");
+    assert.ok(!ch.waterParams.some((p) => p.k === "gh"), "removed row not saved");
     assert.ok(!("feedDays" in ch) && !("food" in ch), "unchanged feeding fields not rewritten: " + J(ch));
     // bad range is refused
     r.getElementById("close").click(); await tick();
     r.querySelector("[data-open='t3']").click(); await tick();
     r.getElementById("editbtn").click(); await tick();
-    r.getElementById("ed_wpTxt").value = "pH: soft";
+    r.querySelector("[data-addrow='wp']").click(); await tick();
+    row = [...r.querySelectorAll("#rows_wp .erow")].at(-1);
+    row.querySelector(".r-k").value = "ph"; row.querySelector(".r-lo").value = "soft";
     calls.length = 0;
     r.getElementById("edsave").click(); await tick();
-    assert.strictEqual(calls.length, 0, "unreadable range not saved");
-    assert.ok(last().includes(`Can't read the range "soft"`), "range error toast: " + last());
-    // a save without touching water/feeding writes nothing new
-    r.getElementById("ed_wpTxt").value = "";
+    assert.strictEqual(calls.length, 0, "non-number not saved");
+    assert.ok(last().includes("Min for pH must be a number"), "number error toast: " + last());
+    row.querySelector(".r-lo").value = "8"; row.querySelector(".r-hi").value = "7";
+    r.getElementById("edsave").click(); await tick();
+    assert.ok(calls.length === 0 && last().includes("pH: Min is higher than Max"), "min > max refused: " + last());
+    row.querySelector(".r-lo").value = ""; row.querySelector(".r-hi").value = "";
+    row.querySelector(".r-k").value = "";
+    // an empty row and a save without touching water/feeding writes nothing new
     r.getElementById("edsave").click(); await tick();
     assert.strictEqual(calls.length, 0, "untouched tank: no empty lists written");
     assert.ok(!r.getElementById("edsave"), "nothing to save closes the editor");

@@ -1565,25 +1565,6 @@ const fmtVal = (p, v) => { const u = wpUnit(p); return `${fmtNum(v)}${u === "°F
 const hasRange = (p) => p.lo != null || p.hi != null;
 const rangeTxt = (p) => (!hasRange(p) ? "" : p.lo == null ? `≤${fmtNum(p.hi)}` : p.hi == null ? `≥${fmtNum(p.lo)}` : p.lo === p.hi ? fmtNum(p.lo) : `${fmtNum(p.lo)}–${fmtNum(p.hi)}`);
 const outOf = (p, v) => (p.lo != null && v < p.lo) || (p.hi != null && v > p.hi);
-// "Nitrate: 0-20", "Copper (ppm): 0", "Phosphate:", "TDS: <300" -> {k, lo, hi[, name, unit]}
-const parseWpLine = (line) => {
-  const m = /^(.+?)(?:\s*\(([^)]*)\))?\s*(?::\s*(.*))?$/.exec(line.trim());
-  if (!m) return null;
-  const name = m[1].trim(), unit = (m[2] || "").trim(), rng = (m[3] || "").trim();
-  if (!name) return null;
-  const low = name.toLowerCase();
-  const k = Object.keys(WP).find((key) => WP[key].al.includes(low));
-  const out = k ? { k } : { k: `c_${low.replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "")}`, name, unit };
-  if (!rng) return out;
-  let r;
-  if ((r = /^(\d*\.?\d+)\s*(?:-|–|to)\s*(\d*\.?\d+)$/.exec(rng))) { out.lo = Math.min(+r[1], +r[2]); out.hi = Math.max(+r[1], +r[2]); }
-  else if ((r = /^(?:<=?|≤|max|up to)\s*(\d*\.?\d+)$/i.exec(rng))) out.hi = +r[1];
-  else if ((r = /^(?:>=?|≥|min|at least)\s*(\d*\.?\d+)$/i.exec(rng))) out.lo = +r[1];
-  else if ((r = /^(\d*\.?\d+)$/.exec(rng))) { out.lo = +r[1]; out.hi = +r[1]; }
-  else return { error: `Can't read the range "${rng}" for ${name}. Use low-high, like 6.5-7.5.` };
-  return out;
-};
-const wpLine = (p) => `${wpName(p)}${p.name && p.unit ? ` (${p.unit})` : ""}:${hasRange(p) ? ` ${rangeTxt(p).replace("–", "-").replace("≤", "<").replace("≥", ">")}` : ""}`;
 // One value's history as a small SVG chart: target band shaded, water changes as dashed lines, out-of-range dots in red.
 const testChartHtml = (p, pts, wcDates) => {
   if (pts.length < 2) return `<div class="muted small">Log at least 2 tests with ${esc(wpName(p))} to see a graph.</div>`;
@@ -1617,6 +1598,17 @@ const toCsv = (rows) => rows.map((r) => r.map(csvCell).join(",")).join("\r\n") +
 const GEAR_KINDS = ["canister", "hob", "sponge", "co2", "chiller", "wavemaker", "airpump", "heater", "light", "other"];
 const GEAR_DAYS = { canister: 60, hob: 30, sponge: 90, co2: 30, chiller: 90, wavemaker: 90, airpump: 180 };
 const F_GROUPS = ["Fish", "Amphibian", "Invert", "Shrimp", "Other"];
+const GEAR_LABEL = { canister: "Canister", hob: "HOB", sponge: "Sponge", co2: "CO2", chiller: "Chiller", wavemaker: "Wavemaker", airpump: "Air Pump", heater: "Heater", light: "Light", other: "Other" };
+// Tank editor list rows: each list is fields per row with + Add and ✕, no typed formats.
+const rowX = `<button type="button" class="rx" data-rx="1" aria-label="Remove row">✕</button>`;
+const numV = (v) => (v == null || v === "" ? "" : esc(fmtNum(v)));
+const ROWS = {
+  ls: { add: "+ Add Livestock", head: ["Name", "Count"], html: (x = {}) => `<div class="erow" data-row="ls"><input class="r-name" placeholder="e.g. Cherry shrimp" value="${esc(x.name || "")}" aria-label="Livestock name"><input class="r-count" inputmode="numeric" placeholder="?" value="${x.count == null ? "" : esc(x.count)}" aria-label="Count (blank if unknown)">${rowX}</div>` },
+  gear: { add: "+ Add Equipment", head: ["Name", "Kind", "Clean Every (Days)"], html: (x = {}) => { const kind = GEAR_KINDS.includes(x.kind) ? x.kind : "canister"; return `<div class="erow" data-row="gear"><input class="r-name" placeholder="e.g. FX6" value="${esc(x.name || "")}" aria-label="Equipment name"><select class="r-kind" aria-label="Kind">${GEAR_KINDS.map((k) => `<option value="${k}" ${k === kind ? "selected" : ""}>${GEAR_LABEL[k]}</option>`).join("")}</select><input class="r-every" inputmode="numeric" placeholder="${GEAR_DAYS[kind] || "—"}" value="${x.every ? esc(x.every) : ""}" aria-label="Clean every how many days">${rowX}</div>`; } },
+  wp: { add: "+ Add Water Value", head: ["Value", "Min", "Max"], html: (x = {}) => { const custom = !!x.k && !WP[x.k]; const k = custom ? "custom" : x.k || ""; return `<div class="erow" data-row="wp"><select class="r-k" aria-label="Water value"><option value="" ${!k ? "selected" : ""} disabled>Pick a value</option>${Object.keys(WP).map((key) => `<option value="${key}" ${key === k ? "selected" : ""}>${esc(WP[key].n)}${WP[key].u ? ` (${esc(WP[key].u)})` : ""}</option>`).join("")}<option value="custom" ${custom ? "selected" : ""}>Custom…</option></select><input class="r-lo" inputmode="decimal" placeholder="—" value="${numV(x.lo)}" aria-label="Minimum"><input class="r-hi" inputmode="decimal" placeholder="—" value="${numV(x.hi)}" aria-label="Maximum">${rowX}<div class="cust" ${custom ? "" : "hidden"}><input class="r-cname" placeholder="Name, e.g. Copper" value="${esc(custom ? x.name || "" : "")}" aria-label="Custom value name"><input class="r-cunit" placeholder="Unit, e.g. ppm" value="${esc(custom ? x.unit || "" : "")}" aria-label="Custom value unit"></div></div>`; } },
+  dose: { add: "+ Add Dose", head: ["Product", "Amount", "Unit"], html: (x = {}) => `<div class="erow" data-row="dose"><input class="r-name" placeholder="e.g. Easy Green" value="${esc(x.what || "")}" aria-label="Product"><input class="r-amt" inputmode="decimal" placeholder="—" value="${numV(x.amount)}" aria-label="Amount"><select class="r-unit" aria-label="Unit"><option value="">—</option>${DOSE_UNITS.concat(x.unit && !DOSE_UNITS.includes(x.unit) ? [x.unit] : []).map((u) => `<option value="${esc(u)}" ${u === x.unit ? "selected" : ""}>${esc(u)}</option>`).join("")}</select>${rowX}</div>` },
+};
+const rowsBlock = (kind, title, items, hint = "") => `<div class="esec"><div class="elabel">${title}</div><div class="erow rhead" data-row="${kind}">${ROWS[kind].head.map((h) => `<span>${h}</span>`).join("")}</div><div class="erows" id="rows_${kind}">${items.map(ROWS[kind].html).join("")}</div>${hint ? `<div class="muted small">${hint}</div>` : ""}<button type="button" class="qb addrow" data-addrow="${kind}">${ROWS[kind].add}</button></div>`;
 const CATS = ["Shrimp", "Fish", "Snails", "Plants", "Equipment", "Other"];
 const EXP_CATS = ["Shrimp", "Fish", "Snails", "Plants", "Equipment", "Food", "Supplies", "Meds / Water", "Other"];
 const sinceTxt = (s) => { if (!s) return ""; if (/^\d{4}-\d{2}-\d{2}$/.test(s)) { const d = daysBetween(s, todayStr()); return `${new Date(dnum(s)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })} (${d >= 60 ? `${Math.round(d / 30.4)} mo` : `${d} days`})`; } if (/^\d{4}-\d{2}$/.test(s)) return new Date(dnum(s + "-01")).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }); return s; };
@@ -1827,17 +1819,14 @@ class FishRoomCard extends RoomCardBase {
     return `<div class="overlay" id="ov"><div class="modal"><div class="mhead"><div class="mtitle">${isNew ? "Add a Tank" : `Edit ${esc(t.name)}`}</div><button class="x" id="close">✕</button></div>
       ${inp("name", "Name")}<div class="row2">${inp("size", "Size")}<label>Group<select id="ed_group">${F_GROUPS.map((g) => `<option ${g === (t.group || "Other") ? "selected" : ""}>${g}</option>`).join("")}</select></label></div>
       <div class="row2"><label>Water change every (days, 0 = only as needed)<input id="ed_wcDays" inputmode="numeric" value="${v("wcDays")}"></label>${inp("founders", "Founders")}</div>
-      ${inp("line", "Line")}<div class="row2">${inp("started", "Started (YYYY-MM-DD or YYYY-MM)")}${inp("startedNote", "Start note")}</div>
-      <label>Livestock (one per line: Name: count, ? if unknown)<textarea id="ed_livestockTxt" rows="${Math.max(3, t.livestock.length + 1)}">${esc(t.livestock.map((x) => `${x.name}: ${x.count == null ? "?" : x.count}`).join("\n"))}</textarea></label>
-      <label>Equipment to maintain (one per line: Name | kind | clean every N days)<textarea id="ed_gearTxt" rows="${Math.max(3, t.gear.length + 1)}" placeholder="FX6 | canister | 60">${esc(t.gear.map((g) => `${g.name} | ${g.kind || "other"} | ${g.every || ""}`).join("\n"))}</textarea></label>
-      <div class="muted small">Kinds: ${GEAR_KINDS.join(", ")}. Leave days blank to use the default (canister 60, HOB 30, sponge 90, CO2 30, chiller 90).</div>
+      ${inp("line", "Line")}<div class="row2">${!t.started || /^\d{4}-\d{2}-\d{2}$/.test(t.started) ? `<label>Started<input id="ed_started" type="date" value="${v("started")}"></label>` : inp("started", "Started")}${inp("startedNote", "Start note")}</div>
+      ${rowsBlock("ls", "Livestock", t.livestock, "Leave Count blank if you don't know it.")}
+      ${rowsBlock("gear", "Equipment To Maintain", t.gear, "Leave days blank to use the default for that kind.")}
       <label>Water Preset<select id="ed_waterPreset"><option value="">None (default values, no targets)</option>${WPRESETS.map(([k, n]) => `<option value="${k}" ${k === (t.waterPreset || "") ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
-      <label>Water Values To Track (one per line: Name: low-high)<textarea id="ed_wpTxt" rows="${Math.max(4, (t.waterParams || []).length + 1)}" placeholder="pH: 6.5-7.5">${esc((Array.isArray(t.waterParams) ? t.waterParams : []).map(wpLine).join("\n"))}</textarea></label>
-      <div class="muted small">Picking a preset fills these in; change any range. Blank = ${WP_DEFAULT.map((k) => WP[k].n).join(", ")} with no targets. Units: Temp °F, GH dGH, KH and Alkalinity dKH, Salinity specific gravity, the rest ppm. Also available: TDS, Phosphate, Salinity, Alkalinity, Calcium, Magnesium. Add your own with a unit: Copper (ppm): 0</div>
-      <div class="row2"><label>Feed every (days, blank = no schedule)<input id="ed_feedDays" inputmode="numeric" value="${+t.feedDays > 0 ? esc(t.feedDays) : ""}"></label>${inp("food", "Usual Food", "e.g. pellets")}</div>
-      <label>Fasting Days<input id="ed_fastTxt" value="${esc((t.fastDays || []).join(", "))}" placeholder="e.g. Sun"></label>
-      <label>Regular Doses (one per line: Product | amount | unit)<textarea id="ed_dosesTxt" rows="${Math.max(2, (t.doses || []).length + 1)}" placeholder="Easy Green | 2 | pumps">${esc((t.doses || []).map((d) => `${d.what} | ${d.amount ?? ""} | ${d.unit || ""}`).join("\n"))}</textarea></label>
-      <div class="muted small">Dose units: ${DOSE_UNITS.join(", ")}. Each regular dose gets a one-tap button.</div>
+      ${rowsBlock("wp", "Water Values To Track", Array.isArray(t.waterParams) ? t.waterParams : [], `Picking a preset fills these in; change any target. Leave Min or Max blank for no limit. With none, the tank tracks ${WP_DEFAULT.map((k) => WP[k].n).join(", ")} with no targets.`)}
+      <div class="row2"><label>Feed Every (Days, Blank = No Schedule)<input id="ed_feedDays" inputmode="numeric" value="${+t.feedDays > 0 ? esc(t.feedDays) : ""}"></label>${inp("food", "Usual Food", "e.g. pellets")}</div>
+      <div class="esec"><div class="elabel">Fasting Days</div><div class="days" id="ed_fast">${WDAYS.map((d) => `<label class="day"><input type="checkbox" value="${d}" ${(t.fastDays || []).includes(d) ? "checked" : ""}><span>${d}</span></label>`).join("")}</div></div>
+      ${rowsBlock("dose", "Regular Doses", t.doses || [], "Each regular dose gets a one-tap button on the tank.")}
       ${ta("stock", "Stock notes", 2)}${ta("equipment", "Equipment notes", 2)}${ta("lights", "Lights", 2)}${ta("plants", "Plants", 3)}${ta("notes", "Notes", 5)}
       <label class="chk"><input type="checkbox" id="ed_planned" ${t.planned ? "checked" : ""}> Planned (not set up yet)</label>
       <div class="row2" style="margin-top:12px"><button class="primary alt" id="edcancel">Cancel</button><button class="primary" id="edsave">Save</button></div>
@@ -1847,18 +1836,21 @@ class FishRoomCard extends RoomCardBase {
     const r = this.shadowRoot, s = this._state;
     const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
     const fields = {}; ["name", "size", "group", "line", "started", "startedNote", "stock", "equipment", "lights", "plants", "notes"].forEach((k) => { fields[k] = g(`ed_${k}`); });
+    const rows = (kind) => [...r.querySelectorAll(`#rows_${kind} .erow`)];
+    const rv = (row, cls) => { const el = row.querySelector(`.${cls}`); return el ? el.value.trim() : ""; };
+    const NUM = /^-?\d*\.?\d+$/;
     const ls = [];
-    for (const line of g("ed_livestockTxt").split("\n").map((x) => x.trim()).filter(Boolean)) {
-      const m = /^(.*?)(?:\s*[:×x]\s*(\d+|\?))?$/.exec(line);
-      const name = (m && m[1] ? m[1] : line).trim(); if (!name) continue;
-      ls.push({ name, count: m && m[2] && m[2] !== "?" ? +m[2] : null });
+    for (const row of rows("ls")) {
+      const name = rv(row, "r-name"), cnt = rv(row, "r-count");
+      if (!name) { if (cnt) { this._toast("A livestock row has a count but no name"); return; } continue; }
+      if (cnt && !/^\d+$/.test(cnt)) { this._toast(`Count for ${name} must be a whole number`); return; }
+      ls.push({ name, count: cnt ? +cnt : null });
     }
     fields.livestock = ls;
     const gear = [];
-    for (const line of g("ed_gearTxt").split("\n").map((x) => x.trim()).filter(Boolean)) {
-      const [name, kind0, days] = line.split("|").map((x) => (x || "").trim());
+    for (const row of rows("gear")) {
+      const name = rv(row, "r-name"), kind = GEAR_KINDS.includes(rv(row, "r-kind")) ? rv(row, "r-kind") : "other", days = rv(row, "r-every");
       if (!name) continue;
-      const kind = GEAR_KINDS.includes((kind0 || "").toLowerCase()) ? kind0.toLowerCase() : "other";
       if (days && !/^\d+$/.test(days)) { this._toast(`Days for ${name} must be a whole number`); return; }
       const prev = t ? t.gear.find((x) => x.name.toLowerCase() === name.toLowerCase()) : null;
       gear.push({ name, kind, every: days ? +days : (GEAR_DAYS[kind] || null), last: prev ? prev.last || null : null });
@@ -1866,29 +1858,33 @@ class FishRoomCard extends RoomCardBase {
     fields.equipmentList = gear;
     fields.waterPreset = g("ed_waterPreset");
     const wps = [];
-    for (const line of g("ed_wpTxt").split("\n").map((x) => x.trim()).filter(Boolean)) {
-      const p = parseWpLine(line);
-      if (!p) continue;
-      if (p.error) { this._toast(p.error); return; }
-      if (!wps.some((x) => x.k === p.k)) wps.push(p);
+    for (const row of rows("wp")) {
+      const k0 = rv(row, "r-k"), lo = rv(row, "r-lo"), hi = rv(row, "r-hi");
+      if (!k0) { if (lo || hi) { this._toast("Pick which water value a Min/Max row is for"); return; } continue; }
+      let p;
+      if (k0 === "custom") {
+        const name = rv(row, "r-cname"); if (!name) { this._toast("Give the custom water value a name"); return; }
+        p = { k: `c_${name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "")}`, name, unit: rv(row, "r-cunit") };
+      } else p = { k: k0 };
+      const nm = wpName(p);
+      if (lo && !NUM.test(lo)) { this._toast(`Min for ${nm} must be a number`); return; }
+      if (hi && !NUM.test(hi)) { this._toast(`Max for ${nm} must be a number`); return; }
+      if (lo) p.lo = +lo; if (hi) p.hi = +hi;
+      if (lo && hi && p.lo > p.hi) { this._toast(`${nm}: Min is higher than Max`); return; }
+      if (wps.some((x) => x.k === p.k)) { this._toast(`${nm} is listed twice`); return; }
+      wps.push(p);
     }
     fields.waterParams = wps;
     const fd = g("ed_feedDays"); if (fd && !/^\d+$/.test(fd)) { this._toast("Feed every must be whole days"); return; }
     fields.feedDays = fd && +fd > 0 ? +fd : "";
     fields.food = g("ed_food");
-    const fast = [];
-    for (const w of g("ed_fastTxt").split(/[\s,]+/).filter(Boolean)) {
-      const d = WDAYS.find((x) => x.toLowerCase() === w.slice(0, 3).toLowerCase());
-      if (!d) { this._toast(`Fasting days: "${w}" isn't a weekday (use Sun, Mon, ...)`); return; }
-      if (!fast.includes(d)) fast.push(d);
-    }
-    fields.fastDays = fast;
+    fields.fastDays = [...r.querySelectorAll("#ed_fast input:checked")].map((x) => x.value).filter((d) => WDAYS.includes(d));
     const doses = [];
-    for (const line of g("ed_dosesTxt").split("\n").map((x) => x.trim()).filter(Boolean)) {
-      const [what, amt, unit] = line.split("|").map((x) => (x || "").trim());
-      if (!what) continue;
+    for (const row of rows("dose")) {
+      const what = rv(row, "r-name"), amt = rv(row, "r-amt");
+      if (!what) { if (amt) { this._toast("A dose row has an amount but no product"); return; } continue; }
       if (amt && !/^\d*\.?\d+$/.test(amt)) { this._toast(`Dose amount for ${what} must be a number`); return; }
-      doses.push({ what, amount: amt ? +amt : null, unit: unit || "" });
+      doses.push({ what, amount: amt ? +amt : null, unit: rv(row, "r-unit") });
     }
     fields.doses = doses;
     // don't write empty lists onto tanks that never had them
@@ -2340,7 +2336,21 @@ class FishRoomCard extends RoomCardBase {
     r.getElementById("mvsave")?.addEventListener("click", () => this._saveMove(t, tanks));
     r.getElementById("edcancel")?.addEventListener("click", () => { s.editing = null; this._render(); });
     r.getElementById("edsave")?.addEventListener("click", () => this._saveTank(t));
-    r.getElementById("ed_waterPreset")?.addEventListener("change", (e) => { const ta = r.getElementById("ed_wpTxt"); if (ta && e.target.value) ta.value = presetParams(e.target.value).map(wpLine).join("\n"); });
+    r.getElementById("ed_waterPreset")?.addEventListener("change", (e) => { const box = r.getElementById("rows_wp"); if (box && e.target.value) { box.innerHTML = presetParams(e.target.value).map(ROWS.wp.html).join(""); this._toast(`Filled in ${presetParams(e.target.value).length} water values. Change any target, then Save.`); } });
+    r.querySelectorAll("[data-addrow]").forEach((b) => b.addEventListener("click", () => {
+      const box = r.getElementById(`rows_${b.dataset.addrow}`); if (!box) return;
+      box.insertAdjacentHTML("beforeend", ROWS[b.dataset.addrow].html());
+      const first = box.lastElementChild.querySelector("input, select"); if (first) first.focus();
+    }));
+    const rowsHost = r.querySelector(".modal");
+    if (rowsHost && r.getElementById("rows_ls")) {
+      rowsHost.addEventListener("click", (e) => { const x = e.target.closest("[data-rx]"); if (x) x.closest(".erow").remove(); });
+      rowsHost.addEventListener("change", (e) => {
+        const el = e.target, row = el.closest(".erow"); if (!row) return;
+        if (el.classList.contains("r-k")) { const c = row.querySelector(".cust"); if (c) { c.hidden = el.value !== "custom"; if (!c.hidden) c.querySelector("input").focus(); } }
+        if (el.classList.contains("r-kind")) { const ev = row.querySelector(".r-every"); if (ev) ev.placeholder = GEAR_DAYS[el.value] || "—"; }
+      });
+    }
     r.getElementById("archbtn")?.addEventListener("click", async () => {
       if (!t.archived && s.confirmArch !== t.uid) { s.confirmArch = t.uid; this._render(); return; }
       s.confirmArch = null;
@@ -2454,6 +2464,27 @@ button.money, .money { background: linear-gradient(165deg, #2a231c, #1f1a15); bo
 `;
 // ---- Fish Room: deep water (navy, teal, aqua) ----
 const F_THEME = `
+.esec { margin: 12px 0 4px; }
+.elabel { font-weight: 600; margin-bottom: 4px; }
+.erow { display: grid; gap: 6px; align-items: center; margin-bottom: 6px; }
+.erow input, .erow select { margin-top: 0; min-width: 0; }
+.erow[data-row="ls"] { grid-template-columns: 1fr 72px 40px; }
+.erow[data-row="gear"] { grid-template-columns: 1fr 104px 72px 40px; }
+.erow[data-row="wp"] { grid-template-columns: 1fr 72px 72px 40px; }
+.erow[data-row="dose"] { grid-template-columns: 1fr 72px 92px 40px; }
+.erow.rhead { margin-bottom: 2px; font-size: .78em; opacity: .7; }
+.erow.rhead span:last-child { grid-column: span 1; }
+.erow .cust { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 150px 40px; gap: 6px; }
+.esec .rhead:has(+ .erows:empty) { display: none; }
+.erow .cust[hidden] { display: none; }
+.rx { min-height: 40px; border-radius: 10px; border: 1px solid var(--t-line, var(--divider-color)); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.addrow { width: 100%; padding: 8px; min-height: 40px; margin-top: 2px; }
+.days { display: flex; flex-wrap: wrap; gap: 6px; }
+.day { display: inline-flex; cursor: pointer; }
+.day input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.day span { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--t-line, var(--divider-color)); min-width: 36px; text-align: center; }
+.day input:checked + span { background: var(--t-accent); border-color: var(--t-accent); color: #1d1308; font-weight: 600; }
+.day input:focus-visible + span { outline: 2px solid var(--t-accent); outline-offset: 2px; }
 :host { --t-ink: #e2f0f4; --t-soft: #8db0bd; --t-line: rgba(124,196,255,.16); --t-accent: #3fc8c0; --t-sky: #7cc4ff; --t-ok: #45cf9c; --t-warn: #f2b84b; --t-late: #ef6b6b; }
 ha-card { background: radial-gradient(70% 45% at 85% 0%, rgba(124,196,255,.14), transparent 70%), radial-gradient(60% 40% at 10% 15%, rgba(63,200,192,.10), transparent 70%), linear-gradient(180deg, #0f2a38 0%, #0b1c26 50%, #08131a 100%); color: var(--t-ink); border: 1px solid #1d3b4a; border-radius: 18px; padding: 20px; }
 .title { font-weight: 700; letter-spacing: .02em; background: linear-gradient(90deg, #8fe3dc, #7cc4ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
