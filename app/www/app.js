@@ -19,7 +19,7 @@
   function startCard() {
     if (card) return true;
     if (!window.LocalHass || !window.FishLogic || !window.customElements || !customElements.get("fish-room-card")) return false;
-    local = LocalHass.createLocalHass(store, FishLogic, { onChange: render });
+    local = LocalHass.createLocalHass(store, FishLogic, { onChange: changedOnPhone });
     card = document.createElement("fish-room-card");
     card.setConfig({ type: "custom:fish-room-card", ask: false });
     $("cardhost").appendChild(card);
@@ -70,6 +70,7 @@
 
   function render() {
     const c = store.counts();
+    $("back").classList.toggle("hidden", store.isEmpty() || !window.customElements || !customElements.get("fish-room-card"));
     $("c_tanks").textContent = c.tanks; $("c_log").textContent = c.log; $("c_sup").textContent = c.supplies;
     if (store.isEmpty()) $("c_detail").textContent = "Nothing here yet. Import a backup below.";
     else {
@@ -129,6 +130,8 @@
     try {
       if (local) await local.idle(); // let any save from the card finish first
       const c = await store.importBackup(pending);
+      // the last sync's memory no longer describes the phone: the next sync starts fresh and asks first
+      if (window.FishSync) await store.backend.write(FishSync.STATE_FILE, "");
       await store.load();
       if (local) local.notify();
       pending = null;
@@ -164,34 +167,88 @@
   }
   if (!canSignIn) { $("ha_signin").disabled = true; $("ha_hint").textContent = "Sign-in works in the phone app (not in this browser preview)."; }
 
-  async function haCheck() {
+  // ---- two-way sync (step 6) ----
+  let syncing = false, syncTimer = null, lastOk = null;
+  const clock = (t) => new Date(t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  function syncLine(text) { $("syncline").textContent = text; $("syncline").classList.toggle("hidden", !text); }
+  // A change made in the card: sync it a few seconds later (several quick taps make one sync).
+  function changedOnPhone() {
+    render();
+    if (syncing || !auth) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => haSync(), 4000);
+  }
+  function planText(r) {
+    const c = r.counts, toHA = FishSync.describeLists(c.byList.toHA), toPh = FishSync.describeLists(c.byList.toPhone);
+    const lines = [r.first ? "First sync. This is what it will do:" : "This sync would remove more than usual. Check it's what you expect:"];
+    lines.push(`• Home Assistant: ${toHA || "no changes"}`);
+    lines.push(`• This phone: ${toPh || "no changes"}`);
+    if (c.markers) lines.push(`• ${plural(c.markers, "deletion record")} copied across`);
+    if (c.conflicts) lines.push(`• ${plural(c.conflicts, "record")} changed on both sides: the newer edit wins`);
+    if (r.plan.notes.length) lines.push(`• Left alone: ${r.plan.notes.join("; ")}`);
+    lines.push("A copy of both sides is saved on the phone first.");
+    return lines.join("\n");
+  }
+  async function haSync({ manual = false, approve = false } = {}) {
     if (!auth || haBusy) return;
-    haBusy = true; $("ha_check").disabled = true;
+    haBusy = true; $("ha_check").disabled = true; $("sp_go").disabled = true;
+    clearTimeout(syncTimer);
     haView("in");
-    $("ha_status").textContent = `Checking ${hostOf(auth.base)}…`;
+    $("ha_status").textContent = `Syncing with ${hostOf(auth.base)}…`;
+    syncLine("⏳ Syncing with Home Assistant…");
     try {
       if (!HAAuth.fresh(auth)) await saveAuth(await HAAuth.refresh(http, auth));
       const conn = await HAAuth.connect(window.WebSocket, auth.base, auth.access);
       try {
         const user = await conn.call({ type: "auth/current_user" });
-        const h = await HAAuth.haCounts(conn), c = store.counts();
+        syncing = true;
+        let r;
+        try {
+          r = await FishSync.runSync({ conn, store, lock: local ? local.run : undefined, review: !approve });
+          if (r.changedPhone && local) local.notify();
+        } finally { syncing = false; }
+        render();
         $("ha_status").innerHTML = `<span class="good">✅ Connected</span> to ${esc(hostOf(auth.base))} as ${esc((user && user.name) || "you")}${conn.ha_version ? ` · Home Assistant ${esc(conn.ha_version)}` : ""}`;
+        const h = FishStore.countsOf(r.ha);
         $("h_tanks").textContent = h.tanks; $("h_log").textContent = h.log; $("h_sup").textContent = h.supplies;
-        const same = ["tanks", "archivedTanks", "log", "supplies"].every((k) => h[k] === c[k]);
-        $("ha_detail").textContent = `In Home Assistant: ${h.activeTanks} active, ${h.archivedTanks} archived · ${plural(h.deleted, "deletion marker")} · checked ${new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}. ` +
-          (same ? "Same counts as this phone." : `This phone has ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")} and ${plural(c.supplies, "supply", "supplies")} (they'll match once sync is built).`);
+        if (r.status === "review") {
+          $("sp_text").textContent = planText(r);
+          $("sync_plan").classList.remove("hidden");
+          $("ha_detail").textContent = `In Home Assistant: ${h.activeTanks} active, ${h.archivedTanks} archived · ${plural(h.deleted, "deletion record")}. Nothing has changed yet.`;
+          syncLine("⚠️ Sync is waiting for your OK (tap here)");
+          if (manual) say("Sync is waiting for your OK below. Nothing has changed yet.", "warn");
+          return;
+        }
+        $("sync_plan").classList.add("hidden");
+        const toHA = FishSync.describeLists(r.counts.byList.toHA), toPh = FishSync.describeLists(r.counts.byList.toPhone);
+        const did = toHA || toPh || r.counts.markers ? `Last sync: Home Assistant ${toHA || "no changes"}; this phone ${toPh || "no changes"}.` : "Last sync: nothing to change.";
+        if (r.left.length) {
+          $("ha_detail").textContent = `${did} ⚠️ Still different after syncing: ${r.left.join(", ")}. Tap Sync Now to try again.`;
+          syncLine("⚠️ Sync didn't finish (tap here)");
+          if (manual) say(`⚠️ Sync didn't finish: ${r.left.join(", ")} still differ. Tap Sync Now to try again.`, "bad");
+        } else {
+          lastOk = Date.now();
+          $("ha_detail").textContent = `${did} Synced ${clock(lastOk)}. In Home Assistant: ${h.activeTanks} active, ${h.archivedTanks} archived · ${plural(h.deleted, "deletion record")}.`;
+          syncLine(`✅ Synced with Home Assistant ${clock(lastOk)}`);
+          if (manual) say(`✅ Synced. ${did.replace("Last sync: ", "")}`, "ok");
+        }
       } finally { conn.close(); }
     } catch (e) {
       if (e && e.code === "rejected") {
-        await saveAuth(null); haView("out");
+        await saveAuth(null); haView("out"); syncLine("⚠️ Signed out of Home Assistant (tap here)");
         say(`⚠️ ${e.message}`, "bad");
       } else {
-        $("ha_status").textContent = `⚠️ ${(e && e.message) || e} Your phone data still works.`;
-        ["h_tanks", "h_log", "h_sup"].forEach((id) => { $(id).textContent = "–"; });
-        $("ha_detail").textContent = "";
+        const msg = (e && e.message) || String(e);
+        $("ha_status").textContent = `⚠️ ${msg} Your phone data still works, and syncs when Home Assistant is back.`;
+        syncLine(`⚠️ Not synced${lastOk ? ` since ${clock(lastOk)}` : ""}: can't reach Home Assistant (tap here)`);
+        if (manual) say(`⚠️ Couldn't sync: ${msg}`, "bad");
       }
-    } finally { haBusy = false; $("ha_check").disabled = false; }
+    } finally { haBusy = false; $("ha_check").disabled = false; $("sp_go").disabled = false; }
   }
+  $("sp_go").addEventListener("click", () => haSync({ manual: true, approve: true }));
+  $("sp_no").addEventListener("click", () => { $("sync_plan").classList.add("hidden"); syncLine("⚠️ Not synced: waiting for your OK (tap here)"); say("Sync skipped. Nothing changed.", "ok"); });
+  $("syncline").addEventListener("click", () => { $("msg").className = "msg hidden"; show("data"); });
+  setInterval(() => { if (auth && !document.hidden && $("sync_plan").classList.contains("hidden")) haSync(); }, 120000);
 
   $("ha_signin").addEventListener("click", async () => {
     if (!canSignIn) return;
@@ -210,7 +267,7 @@
     await store.backend.write(HAAuth.PENDING_FILE, "");
     haView("out"); say("Sign-in cancelled. Nothing changed.", "ok");
   });
-  $("ha_check").addEventListener("click", () => haCheck());
+  $("ha_check").addEventListener("click", () => haSync({ manual: true }));
   $("ha_signout").addEventListener("click", async () => {
     if (!confirmOut) { confirmOut = true; $("ha_signout").textContent = "Tap Again to Sign Out"; return; }
     const was = auth;
@@ -218,6 +275,8 @@
     let revoked = true;
     try { await HAAuth.revoke(http, was); } catch (e) { revoked = false; }
     await saveAuth(null);
+    if (window.FishSync) await store.backend.write(FishSync.STATE_FILE, "");
+    syncLine("");
     $("ha_signout").disabled = false;
     haView("out");
     say(revoked ? "Signed out of Home Assistant. Phone data is unchanged." : "Signed out on this phone, but Home Assistant couldn't be reached to cancel the sign-in. Remove “Fish Room” under your profile → Refresh Tokens in Home Assistant.", revoked ? "ok" : "warn");
@@ -240,16 +299,19 @@
     try {
       await saveAuth(await HAAuth.exchangeCode(http, pend.base, cb.code));
       say("✅ Signed in to Home Assistant.", "ok");
-      await haCheck();
+      await haSync();
     } catch (e) { haView("out"); say(`⚠️ ${(e && e.message) || e}`, "bad"); }
   }
-  if (canSignIn) P.App.addListener("appUrlOpen", (ev) => haCallback(ev && ev.url));
+  if (canSignIn) {
+    P.App.addListener("appUrlOpen", (ev) => haCallback(ev && ev.url));
+    P.App.addListener("resume", () => haSync()); // back in the app: pick up changes made in Home Assistant
+  }
 
   async function haStart() {
     auth = await readJson(HAAuth.AUTH_FILE);
     const pend = await readJson(HAAuth.PENDING_FILE);
     $("ha_url").value = (auth && auth.base) || (pend && pend.base) || "";
-    if (auth) { haView("in"); haCheck(); } else haView(pend && canSignIn && Date.now() - pend.at < 15 * 60000 ? "wait" : "out");
+    if (auth) { haView("in"); haSync(); } else haView(pend && canSignIn && Date.now() - pend.at < 15 * 60000 ? "wait" : "out");
     // the app may have been closed while the browser was open: pick up the link it was opened with
     if (canSignIn && P.App.getLaunchUrl) {
       const l = await P.App.getLaunchUrl().catch(() => null);

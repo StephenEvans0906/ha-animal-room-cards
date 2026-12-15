@@ -84,6 +84,7 @@
     return {
       hass: { connection, callService, states: {}, user: { name: opts.userName || "Phone" }, language: "en", locale: { language: "en" }, themes: { darkMode: true }, config: {} },
       notify: () => notify(),
+      run: serial, // run fn with the card's writes waiting (used by sync)
       idle: () => queue,
     };
   }

@@ -87,6 +87,7 @@ The fish lists are the data an app will two-way sync. Rules, so a synced copy st
 - **HA-only, not synced:** `todo.fish_notes` (Page Settings and the background note) and the Ask box.
 - **App writes:** straight to the lists (todo add/update/remove plus the stamp and marker rules above), so it works offline. Scripts stay for the dashboard, the Ask box and automations.
 - **App copy of the scripts:** `app/www/fishlogic.js` is a JavaScript port of `script.fish_log` and `script.fish_tank_update` so the app works offline. When either script changes, change the port to match and re-run the Home Assistant parity check in `test/test35.js` (it compares against real Jinja output in `test/fixtures/`).
+- **How the app syncs** (`app/www/sync.js`): matches records by `id`; the side that changed since the last sync wins, both changed means newer `updated` wins (tie: Home Assistant); markers delete on both sides unless the record was edited after the delete. A record that vanishes from one side without a marker is treated as deleted there only if the other side hadn't changed it since the last sync, so always leave markers. The first sync, and any sync that would remove more than 5 records or 20% of a list, waits for an OK in the app.
 - **Remote access:** Home Assistant Cloud remote UI is on, so a phone can reach HA away from home.
 
 ## Scripts the cards call (names are fixed)

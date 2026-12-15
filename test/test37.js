@@ -140,7 +140,7 @@ const fishItems = () => ({
       };
     }
     w.WebSocket = H.WS;
-    for (const f of ["cards/shared.js", "cards/animal-room-cards.js", "app/www/store.js", "app/www/fishlogic.js", "app/www/localhass.js", "app/www/haauth.js", "app/www/app.js"]) w.eval(read(f));
+    for (const f of ["cards/shared.js", "cards/animal-room-cards.js", "app/www/store.js", "app/www/fishlogic.js", "app/www/localhass.js", "app/www/haauth.js", "app/www/sync.js", "app/www/app.js"]) w.eval(read(f));
     const $ = (id) => w.document.getElementById(id);
     return { w, $, opened, listeners, files, t: (id) => $(id).textContent.replace(/\s+/g, " ").trim(), shown: (id) => !$(id).classList.contains("hidden") };
   }
@@ -179,7 +179,8 @@ const fishItems = () => ({
   assert.ok(p.shown("ha_in"));
   assert.ok(p.t("ha_status").startsWith("✅ Connected to abc.ui.nabu.casa as Stephen · Home Assistant 2026.12.1"), p.t("ha_status"));
   assert.strictEqual([p.t("h_tanks"), p.t("h_log"), p.t("h_sup")].join(","), "3,2,1");
-  assert.ok(p.t("ha_detail").includes("2 active, 1 archived") && p.t("ha_detail").includes("This phone has 0 tanks"), p.t("ha_detail"));
+  assert.ok(p.t("ha_detail").includes("2 active, 1 archived") && p.t("ha_detail").includes("Nothing has changed yet"), p.t("ha_detail"));
+  assert.ok(p.shown("sync_plan") && p.t("sp_text").startsWith("First sync."), "first sync waits for an OK: " + p.t("sp_text"));
   const saved = JSON.parse(files["fishroom/ha-auth.json"]);
   assert.strictEqual(saved.refresh, "R1"); assert.strictEqual(saved.base, base);
   assert.strictEqual(files["fishroom/ha-auth-pending.json"], "", "pending sign-in cleared");

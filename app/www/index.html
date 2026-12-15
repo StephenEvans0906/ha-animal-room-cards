@@ -41,6 +41,7 @@
   footer div + div { margin-top: 2px; }
   #cardview { padding: env(safe-area-inset-top) 0 calc(16px + env(safe-area-inset-bottom)); }
   #cardhost { padding: 8px; max-width: 1100px; margin: 0 auto; }
+  #syncline { width: auto; margin: 6px auto 0; padding: 0 14px; min-height: 40px; background: transparent; border-color: transparent; color: var(--muted); font-weight: 500; font-size: 14px; }
   #dataopen { width: auto; margin: 4px auto 0; padding: 0 18px; min-height: 44px; background: transparent; border-color: transparent; color: var(--muted); font-weight: 500; }
   .toast { position: fixed; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); max-width: 520px; margin: 0 auto; z-index: 1000; display: flex; align-items: center; gap: 12px; background: #16323d; border: 1px solid #2c5866; border-radius: 12px; padding: 10px 14px; box-shadow: 0 6px 24px rgba(0,0,0,.5); font-size: 15px; }
   .toast span { flex: 1; }
@@ -50,6 +51,7 @@
 <body>
 <div id="cardview" class="hidden">
   <div id="cardhost"></div>
+  <button id="syncline" class="hidden"></button>
   <button id="dataopen">⚙️ Phone Data &amp; Import</button>
 </div>
 <main id="dataview">
@@ -71,7 +73,7 @@
   <section class="card" id="hacard">
     <h2>Home Assistant</h2>
     <div id="ha_out">
-      <div class="muted">Sign in to your own Home Assistant. For now this checks the connection and compares what's there with this phone; syncing comes later.</div>
+      <div class="muted">Sign in to your own Home Assistant to keep this phone and your Fish Room page in step. The first sync shows what it will change and waits for your OK.</div>
       <input class="text" id="ha_url" type="url" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="xxxx.ui.nabu.casa" aria-label="Home Assistant address">
       <div class="muted small" id="ha_hint">With Home Assistant Link, it’s the Remote access address (Settings → Home Assistant Link).</div>
       <button class="primary" id="ha_signin">🔐 Sign In</button>
@@ -88,7 +90,11 @@
         <div class="stat"><b id="h_sup">–</b><span>Supplies</span></div>
       </div>
       <div class="muted" id="ha_detail"></div>
-      <div class="row"><button id="ha_check">🔄 Check Again</button><button id="ha_signout">Sign Out</button></div>
+      <div id="sync_plan" class="hidden">
+        <div class="msg warn" id="sp_text" style="margin:10px 0 0;white-space:pre-line"></div>
+        <div class="row"><button id="sp_no">Not Now</button><button class="primary" id="sp_go">Sync</button></div>
+      </div>
+      <div class="row"><button id="ha_check">🔄 Sync Now</button><button id="ha_signout">Sign Out</button></div>
     </div>
   </section>
 
@@ -132,6 +138,7 @@
 <script src="fishlogic.js"></script>
 <script src="localhass.js"></script>
 <script src="haauth.js"></script>
+<script src="sync.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

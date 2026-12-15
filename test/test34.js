@@ -102,4 +102,5 @@ const backup = (over = {}) => J({
   const again = await new FS.Store(FS.localStorageBackend(ls)).load();
   assert.strictEqual(again.counts().tanks, 1, "persisted in storage");
   console.log("test34 ok");
+  process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });
