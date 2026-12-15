@@ -14,6 +14,18 @@
 
   const parseJson = (t) => { try { return JSON.parse(t); } catch (e) { return undefined; } };
   const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
+  // a real calendar date written YYYY-MM-DD
+  const validDate = (x) => {
+    if (typeof x !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(x)) return false;
+    const [y, m, d] = x.split("-").map(Number);
+    const t = new Date(Date.UTC(2000, m - 1, d)); t.setUTCFullYear(y);
+    return m >= 1 && m <= 12 && d >= 1 && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
+  };
+  const blank = (x) => typeof x !== "string" || x.replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, "").trim() === "";
+  // short fingerprint of a file's text (FNV-1a plus the length): tells "still the same content" apart from "changed"
+  const hashText = (text) => { let h = 0x811c9dc5; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193); } return `${(h >>> 0).toString(36)}.${text.length.toString(36)}`; };
+  // a list item the card can use: an object whose description is text
+  const goodItem = (x) => isObj(x) && typeof x.description === "string";
   let uidSeq = 0;
   const newUid = () => `local-${Date.now().toString(36)}-${(++uidSeq).toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -59,33 +71,71 @@
   }
 
   // ---- backup file (Export on the Fish Room page) ----
-  // Returns {ok, error} or {ok, lists, counts, skipped, exported}.
+  // Returns {ok, error} or {ok, lists, counts, skipped, skippedBy, missing, empty, exported}.
+  //   skipped    one line per record left out ("tanks: Name")
+  //   skippedBy  {tanks: [names], log: [...], supplies: [...], deleted: [...]} the same records, per list
+  //   missing    which of the four lists the file didn't have at all
+  //   empty      true when there is nothing to import (0 records)
   function parseBackup(text) {
     const doc = parseJson(String(text || "").trim());
     if (!isObj(doc)) return { ok: false, error: "That isn't a Fish Room backup (not readable JSON)." };
     if (doc.format !== BACKUP_FORMAT) return { ok: false, error: "That file isn't a Fish Room backup. Use the JSON Backup from Export on the Fish Room page." };
-    if (typeof doc.version !== "number" || doc.version > BACKUP_VERSION) return { ok: false, error: "This backup was made by a newer version. Update the app first." };
+    const version = doc.version == null ? 1 : doc.version; // the first backups had no version number
+    if (typeof version !== "number" || !Number.isInteger(version) || version < 1) return { ok: false, error: "That file isn't a Fish Room backup (its version number is damaged)." };
+    if (version > BACKUP_VERSION) return { ok: false, error: "This backup was made by a newer version. Update the app first." };
     if (!isObj(doc.lists)) return { ok: false, error: "The backup has no data in it." };
-    const lists = {}, skipped = [];
+    const lists = {}, skipped = [], skippedBy = {}, missing = [];
     for (const name of LISTS) {
+      if (doc.lists[name] == null) missing.push(name);
       const src = doc.lists[name] == null ? [] : doc.lists[name];
       if (!Array.isArray(src)) return { ok: false, error: `The backup's ${name} list is damaged.` };
       const seen = new Set(), out = [];
+      const skip = (label, why) => { skipped.push(`${name}: ${why ? `${why} ` : ""}${label}`); skippedBy[name].push(label); };
+      skippedBy[name] = [];
       for (const it of src) {
         const d = isObj(it) && typeof it.description === "string" ? parseJson(it.description) : undefined;
-        const id = isObj(d) && d.id != null && d.id !== "" ? String(d.id) : null;
-        if (!id || !isObj(it) || typeof it.summary !== "string") { skipped.push(`${name}: ${isObj(it) && it.summary ? it.summary : "an unreadable record"}`); continue; }
-        if (seen.has(id)) { skipped.push(`${name}: duplicate ${it.summary}`); continue; }
+        const id = isObj(d) && d.id != null && d.id !== "" && (typeof d.id === "string" || typeof d.id === "number") ? String(d.id) : null;
+        if (!id || !isObj(it) || typeof it.summary !== "string") { skip(isObj(it) && it.summary && typeof it.summary === "string" ? it.summary : "an unreadable record"); continue; }
+        if (seen.has(id)) { skip(it.summary, "duplicate"); continue; }
+        // records the card can't show: a tank or supply with no name, a log entry with no real date
+        if ((name === "tanks" || name === "supplies") && blank(it.summary)) { skip(`a ${name === "tanks" ? "tank" : "supply"} with no name (${id})`); continue; }
+        if (name === "log" && !validDate(d.date)) { skip(it.summary.trim() || `an entry (${id})`, "no date on"); continue; }
         seen.add(id);
-        out.push({ uid: newUid(), summary: it.summary, status: it.status === "completed" ? "completed" : "needs_action", description: it.description });
+        // fields of the wrong kind are cleaned out; the text is only rewritten when something had to change
+        const before = JSON.stringify(d);
+        cleanRecord(name, d);
+        const after = JSON.stringify(d);
+        out.push({ uid: newUid(), summary: it.summary, status: it.status === "completed" ? "completed" : "needs_action", description: after === before ? it.description : after });
       }
       lists[name] = out;
     }
-    return { ok: true, lists, counts: countsOf(lists), skipped, exported: typeof doc.exported === "string" ? doc.exported : null };
+    return { ok: true, lists, counts: countsOf(lists), skipped, skippedBy, missing, empty: LISTS.every((n) => !lists[n].length), exported: typeof doc.exported === "string" ? doc.exported : null };
+  }
+  // Make one backup record safe for the card, in place. null and "" (the card's "not set") are left as they are.
+  function cleanRecord(list, d) {
+    const unset = (v) => v === undefined || v === null || v === "";
+    const days = (o, k) => {
+      if (unset(o[k])) return;
+      const n = typeof o[k] === "number" ? o[k] : typeof o[k] === "string" && o[k].trim() !== "" ? Number(o[k]) : NaN;
+      if (Number.isFinite(n) && n >= 0 && n <= 3650) o[k] = n; else delete o[k];
+    };
+    const text = (o, k) => { if (o[k] !== undefined && o[k] !== null && typeof o[k] !== "string") delete o[k]; };
+    if (typeof d.id === "number") d.id = String(d.id);
+    for (const k of ["buyer", "note", "what", "notes"]) text(d, k);
+    if (list !== "tanks") return;
+    // rows are kept when they are objects with the text field the card reads: name (livestock, gear), k (water values), what (doses)
+    for (const [k, key] of [["livestock", "name"], ["equipmentList", "name"], ["waterParams", "k"], ["doses", "what"]]) {
+      if (d[k] === undefined) continue;
+      if (!Array.isArray(d[k])) { delete d[k]; continue; }
+      if (d[k].some((x) => !isObj(x) || typeof x[key] !== "string")) d[k] = d[k].filter((x) => isObj(x) && typeof x[key] === "string");
+    }
+    for (const g of d.equipmentList || []) { if (!unset(g.last) && !validDate(g.last)) delete g.last; days(g, "every"); }
+    text(d, "started");
+    days(d, "wcDays"); days(d, "feedDays");
   }
 
   function countsOf(lists) {
-    const tanks = (lists.tanks || []).map((x) => parseJson(x.description) || {});
+    const tanks = (lists.tanks || []).map((x) => (x && parseJson(x.description)) || {});
     const archived = tanks.filter((t) => t.archived).length;
     return {
       tanks: tanks.length, activeTanks: tanks.length - archived, archivedTanks: archived,
@@ -95,60 +145,123 @@
 
   // ---- the store ----
   class Store {
-    constructor(backend) { this.backend = backend; this.lists = { tanks: [], log: [], supplies: [], deleted: [] }; this.meta = {}; this.problems = []; }
+    constructor(backend) { this.backend = backend; this.lists = { tanks: [], log: [], supplies: [], deleted: [] }; this.meta = {}; this.problems = []; this._disk = {}; this._noCopy = {}; this._pending = null; }
 
     // Each list is written to <name>.json.new first, then <name>.json, so a crash mid-save
     // always leaves one complete copy; load() falls back to the .new copy if the main one is damaged.
     async _readList(name) {
+      let damaged = null, mainGone = false;
       for (const file of [`${name}.json`, `${name}.json.new`]) {
         const text = await this.backend.read(file);
-        if (text == null) continue;
+        if (text == null) { if (!file.endsWith(".new")) mainGone = true; continue; }
         const arr = parseJson(text);
         if (Array.isArray(arr)) {
-          // the main copy was damaged and the spare one is good: repair the main copy now, so a second
-          // interrupted save can't leave both damaged
-          if (file.endsWith(".new") && this.problems.some((p) => p.startsWith(`${name}.json `))) await this.backend.write(`${name}.json`, text);
-          return arr;
+          // the main copy was damaged (or never written) and the spare one is good: write the main copy now,
+          // so a second interrupted save can't tear the only good copy
+          if (file.endsWith(".new") && (mainGone || this.problems.some((p) => p.startsWith(`${name}.json `)))) { try { await this.backend.write(`${name}.json`, text); } catch (e) { if (!mainGone) throw e; } }
+          this._disk[name] = hashText(JSON.stringify(arr));
+          return this._usable(arr, file);
         }
         this.problems.push(`${file} was damaged`);
+        if (damaged == null) damaged = text;
       }
+      // no good copy at all: keep what was there before the next save writes over it
+      if (damaged != null) {
+        try { await this.backend.write(`${name}.damaged.json`, damaged); this.problems.push(`no good copy of ${name} was left, so it starts empty (the damaged text was kept as ${name}.damaged.json)`); }
+        catch (e) { this.problems.push(`no good copy of ${name} was left, and the damaged text couldn't be kept`); }
+      }
+      this._disk[name] = hashText("[]");
+      if (damaged != null) this._noCopy[name] = true;
       return [];
     }
+    // items the card would choke on (null, not an object, no description text) are left out, and said so
+    _usable(arr, where) {
+      const good = arr.filter(goodItem);
+      if (good.length !== arr.length) this.problems.push(`${arr.length - good.length} unreadable ${arr.length - good.length === 1 ? "item" : "items"} in ${where} left out`);
+      return good.length === arr.length ? arr : good;
+    }
     async load() {
-      this.problems = [];
+      this.problems = []; this._disk = {}; this._noCopy = {}; this._pending = null;
       for (const name of LISTS) this.lists[name] = await this._readList(name);
-      // a save that touched several lists and didn't finish: the journal holds all of them, so finish it
+      // a save that touched several lists and didn't finish: the journal holds all of them, so finish it.
+      // Only when the files are still where that save left them: each one holds what it held before the
+      // save (the journal keeps a fingerprint of that) or what the save was writing. If anything else has
+      // been saved since, the journal is old news and replaying it would undo newer changes.
       const j = parseJson((await this.backend.read(JOURNAL)) || "");
-      if (isObj(j) && isObj(j.lists) && Object.keys(j.lists).every((n) => LISTS.includes(n) && Array.isArray(j.lists[n]))) {
-        for (const [n, arr] of Object.entries(j.lists)) { this.lists[n] = arr; await this.saveList(n); }
+      if (isObj(j) && isObj(j.lists) && Object.keys(j.lists).length && Object.keys(j.lists).every((n) => LISTS.includes(n) && Array.isArray(j.lists[n]))) {
+        const names = Object.keys(j.lists);
+        const isAfter = (n) => this._disk[n] === hashText(JSON.stringify(j.lists[n]));
+        let fits;
+        // (a file with no readable copy was being written when the app stopped: the journal is what it should hold)
+        if (isObj(j.before)) fits = names.every((n) => isAfter(n) || this._disk[n] === j.before[n] || this._noCopy[n]);
+        else {
+          // a journal from an older build has no fingerprints. The only clock it has is its own `at`, and the
+          // records carry the time they were last changed, so: it is replayed only if no file it covers holds
+          // a record changed at or after the time the journal was written (that file was saved later, so the
+          // journal is stale). A file that already holds exactly what the journal was writing always fits.
+          const stampOf = (it) => { const d = (goodItem(it) && parseJson(it.description)) || {}; return Math.max(...[d.updated, d.ts, d.deleted].map((x) => (typeof x === "number" && Number.isFinite(x) ? x : 0))); };
+          fits = typeof j.at === "number" && names.every((n) => isAfter(n) || !this.lists[n].some((it) => stampOf(it) >= j.at));
+        }
+        if (!fits) this.problems.push(`an unfinished change to ${names.join(", ")} from an earlier session was left out, because newer changes were saved after it`);
+        else if (!names.every(isAfter)) {
+          for (const n of names) { this.lists[n] = this._usable(j.lists[n], "the unfinished change"); await this.saveList(n); }
+          this.recovered = names;
+        }
         await this.backend.write(JOURNAL, "");
-        this.recovered = Object.keys(j.lists);
       }
       this.meta = parseJson((await this.backend.read("meta.json")) || "{}") || {};
       return this;
     }
     async saveList(name) {
       const text = JSON.stringify(this.lists[name]);
+      this._disk[name] = null; // unknown until both copies are written
       await this.backend.write(`${name}.json.new`, text);
       await this.backend.write(`${name}.json`, text);
+      this._disk[name] = hashText(text);
+    }
+    // A save that failed and couldn't be put back either leaves the files half-changed, with the whole
+    // change still in the journal. It is finished here, before anything else is saved or worked out, so the
+    // phone never keeps half of it (a count changed but no log entry). `recovered` tells the app to say so.
+    // Returns true when it finished something; throws if storage still won't write (the change stays pending).
+    async finishPending() {
+      const p = this._pending;
+      if (!p) return false;
+      const prev = {};
+      for (const n of Object.keys(p)) { prev[n] = this.lists[n]; this.lists[n] = p[n]; }
+      try { for (const n of Object.keys(p)) await this.saveList(n); }
+      catch (e) { Object.assign(this.lists, prev); throw e; }
+      this._pending = null;
+      this.recovered = Object.keys(p);
+      try { await this.backend.write(JOURNAL, ""); } catch (e) { this._journalStuck = true; }
+      return true;
     }
     // Swap in new arrays for some lists and save them. Several lists at once (a log entry plus its tank, an
     // import, a restore) go to the journal first, so a crash part-way is finished on the next start instead
     // of leaving half a change. If saving fails while the app keeps running, the old lists are put back.
     async _saveAll(next) {
       const names = Object.keys(next);
-      // a journal that couldn't be cleared earlier must go before anything else is saved, or the next start
-      // would replay it over newer data
+      await this.finishPending();
+      // a journal that couldn't be cleared earlier (its change is fully saved, or fully put back) must go
+      // before anything else is saved, or the next start would replay it over newer data
       if (this._journalStuck) { await this.backend.write(JOURNAL, ""); this._journalStuck = false; }
       const journal = names.length > 1;
-      if (journal) await this.backend.write(JOURNAL, JSON.stringify({ at: Date.now(), lists: next }));
+      if (journal) {
+        const before = {};
+        for (const name of names) before[name] = this._disk[name] || hashText(JSON.stringify(this.lists[name]));
+        await this.backend.write(JOURNAL, JSON.stringify({ at: Date.now(), before, lists: next }));
+      }
       const prev = {};
       for (const name of names) { prev[name] = this.lists[name]; this.lists[name] = next[name]; }
       try { for (const name of names) await this.saveList(name); }
       catch (e) {
         Object.assign(this.lists, prev);
-        try { for (const name of names) await this.saveList(name); if (journal) await this.backend.write(JOURNAL, ""); }
-        catch (e2) { if (journal) this._journalStuck = true; /* the next start finishes the change from the journal */ }
+        let back = false;
+        try { for (const name of names) await this.saveList(name); back = true; if (journal) await this.backend.write(JOURNAL, ""); }
+        catch (e2) {
+          // put back but the journal won't clear: clear it before the next save. Not put back: the files are
+          // half-changed, so the journaled change is finished before the next save (or on the next start).
+          if (journal) { if (back) this._journalStuck = true; else this._pending = next; }
+        }
         throw e;
       }
       // the change is saved; a journal that won't clear is retried before the next save
@@ -161,6 +274,7 @@
     // Replace everything on the phone with a parsed backup.
     async importBackup(parsed) {
       if (!parsed || !parsed.ok) throw new Error("Nothing to import");
+      await this.finishPending();
       const next = {}; for (const name of LISTS) next[name] = parsed.lists[name];
       await this._saveAll(next);
       this.meta = { ...this.meta, importedAt: new Date().toISOString(), backupExported: parsed.exported || null };
@@ -182,6 +296,7 @@
     // Apply todo-list changes (from FishLogic, or the card's own todo calls) and save the lists they touch.
     // Every op is checked before anything changes, so a bad op leaves the phone data as it was.
     async applyOps(ops) {
+      await this.finishPending(); // a cut-off change is finished first, so these changes go on top of it
       const next = {};
       const get = (name) => {
         if (!LISTS.includes(name)) throw new Error(`Unknown list ${name}`);
@@ -219,5 +334,5 @@
     return localStorageBackend(g.localStorage);
   }
 
-  return { Store, LISTS, JOURNAL, parseBackup, countsOf, memoryBackend, capacitorBackend, localStorageBackend, defaultBackend, BACKUP_FORMAT, BACKUP_VERSION };
+  return { Store, LISTS, JOURNAL, parseBackup, countsOf, validDate, hashText, memoryBackend, capacitorBackend, localStorageBackend, defaultBackend, BACKUP_FORMAT, BACKUP_VERSION };
 });

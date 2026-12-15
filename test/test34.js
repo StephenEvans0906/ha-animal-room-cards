@@ -11,7 +11,7 @@ const backup = (over = {}) => J({
   format: "fish-room-backup", version: 1, exported: "2026-12-15T15:00:00.000Z",
   lists: {
     tanks: [rec("Blue Dreams", { id: "blue-dreams", name: "Blue Dreams", size: "10g (rack)", order: 2 }), rec("Murder Bowl 75g", { id: "mb", name: "Murder Bowl 75g", size: "75g", order: 1 }), rec("Guppery", { id: "gup", name: "Guppery", archived: true }, "completed")],
-    log: [rec("wc", { id: "a", type: "wc" }), rec("sale", { id: "b", type: "sale" }), rec("dup", { id: "b", type: "note" }), { summary: "old", description: "not json" }],
+    log: [rec("wc", { id: "a", type: "wc", date: "2026-12-01" }), rec("sale", { id: "b", type: "sale", date: "2026-12-01" }), rec("dup", { id: "b", type: "note" }), { summary: "old", description: "not json" }],
     supplies: [rec("Prime", { id: "sup-1", qty: 1 })],
     notes: [rec("Page Settings", { id: "x" })],
     deleted: [rec("zz", { id: "zz", list: "log", deleted: 1 })],

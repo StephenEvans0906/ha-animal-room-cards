@@ -25,7 +25,7 @@ const rec = (s, d) => ({ uid: `u-${d.id}`, summary: s, status: "needs_action", d
     assert.strictEqual(files[FS.JOURNAL], "", "journal cleared after a normal save");
     // crash between writing the journal and the lists
     const next = { tanks: [...st.lists.tanks, rec("B", { id: "b", updated: 2, v: 1 })], log: [...st.lists.log, rec("M", { id: "m", updated: 2, v: 1 })] };
-    files[FS.JOURNAL] = J({ at: 1, lists: next });
+    files[FS.JOURNAL] = J({ at: 3, lists: next }); // (written after the records it holds were stamped)
     const again = await new FS.Store(FS.memoryBackend(files)).load();
     assert.deepStrictEqual(again.recovered.sort(), ["log", "tanks"]);
     assert.strictEqual(again.counts().tanks, 2); assert.strictEqual(again.counts().log, 2);

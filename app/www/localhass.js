@@ -27,6 +27,8 @@
       }
       if (opts.onChange) opts.onChange();
     };
+    // true when any list was swapped since `before` (also when a cut-off change was finished by the store)
+    const changed = (before) => Object.keys(before).some((n) => store.lists[n] !== before[n]);
     const listOf = (eid) => {
       const n = ENTITY[eid];
       if (!n) throw new Error(`${eid || "That list"} isn't kept in the app`);
@@ -53,7 +55,8 @@
           return serial(async () => {
             const before = { ...store.lists };
             const response = await logic.runScript(store, msg.service, msg.service_data || {});
-            if (response && response.ok) notify(before);
+            // scripts: fish_log, fish_tank_update, fish_log_remove, fish_move (FishLogic.SCRIPTS)
+            if ((response && response.ok) || changed(before)) notify(before);
             return { context: { id: "local" }, response };
           });
         }
@@ -65,6 +68,15 @@
       if (domain !== "todo") return Promise.reject(new Error(`${domain}.${service} isn't available in the app`));
       return serial(async () => {
         const list = listOf(data.entity_id);
+        // a change that was cut off earlier is finished first. An edit worked out from the old copy of that
+        // list would write over it, so that edit is refused once: the card now shows the finished change.
+        if (typeof store.finishPending === "function") {
+          const was = { ...store.lists };
+          if (await store.finishPending()) {
+            notify(was);
+            if (service === "update_item" && store.lists[list] !== was[list]) throw new Error("An earlier change that was cut off has just been finished. Check it, then try again.");
+          }
+        }
         let ops;
         if (service === "add_item") {
           ops = [{ op: "add", list, summary: data.item, description: data.description, status: data.status }];
@@ -75,7 +87,7 @@
           ops = refs.map((r) => ({ op: "remove", list, uid: findUid(list, r) }));
         } else throw new Error(`todo.${service} isn't available in the app`);
         const before = { ...store.lists };
-        await store.applyOps(ops);
+        try { await store.applyOps(ops); } catch (e) { if (changed(before)) notify(before); throw e; }
         notify(before);
         return { context: { id: "local" } };
       });

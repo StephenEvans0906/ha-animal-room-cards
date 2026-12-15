@@ -1,6 +1,8 @@
 // Fish Room script logic, ported from the Home Assistant scripts so the app works offline.
 //   script.fish_log          -> fishLog(lists, args, opts)
 //   script.fish_tank_update  -> fishTankUpdate(lists, args, opts)
+//   script.fish_log_remove   -> fishLogRemove(lists, {id}, opts)   delete a log entry and put the tank back
+//   script.fish_move         -> fishMove(lists, {from, to, what, count}, opts)   app only: both tanks in one save
 // Each function is pure: it reads the lists ({tanks, log, supplies, deleted}, items shaped like HA todo
 // items {uid, summary, status, description}) and returns {result, ops}. `result` is what the HA script
 // returns ({ok, summary, ...} or {ok:false, error}); `ops` are the todo list changes to make, in order:
@@ -53,6 +55,37 @@
     return new Date(y, m - 1, d).getTime() + since;
   };
   const items = (lists, name) => (lists && Array.isArray(lists[name]) ? lists[name] : []);
+  // a real calendar date written YYYY-MM-DD
+  const validDate = (x) => {
+    if (typeof x !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(x)) return false;
+    const [y, m, d] = x.split("-").map(Number);
+    const t = new Date(Date.UTC(2000, m - 1, d)); t.setUTCFullYear(y);
+    return m >= 1 && m <= 12 && d >= 1 && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
+  };
+  // a name with zero-width characters and outer spaces removed ("" = nothing a person can see)
+  const cleanName = (x) => str(x).replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, "").trim();
+  const nameKey = (x) => str(x).trim().toLowerCase();
+  // a livestock count as a number, or null when the row isn't counted (null, "", text that isn't a number)
+  const countOf = (x) => {
+    if (typeof x === "number") return Number.isFinite(x) ? x : null;
+    if (typeof x !== "string" || x.trim() === "") return null;
+    const n = Number(x); return Number.isFinite(n) ? n : null;
+  };
+  // Which tank a script's `tank` argument means. cands: [{id, name, ref}]. An id match wins outright (the
+  // exact text first, then ignoring case); only with no id match an exact name (ignoring case); only then
+  // "name contains". Returns the matching refs: one = found, none / several = the script's error.
+  function pickTank(cands, arg, firstName) {
+    const raw = str(arg).trim(), q = raw.toLowerCase();
+    if (!raw) return [];
+    const byId = cands.filter((c) => c.id != null && String(c.id) === raw);
+    if (byId.length) return [byId[0].ref];
+    const byIdCi = cands.filter((c) => c.id != null && c.id !== "" && String(c.id).toLowerCase() === q);
+    if (byIdCi.length) return byIdCi.map((c) => c.ref);
+    const byName = cands.filter((c) => str(c.name).toLowerCase() === q);
+    if (byName.length) return firstName ? [byName[0].ref] : byName.map((c) => c.ref);
+    return cands.filter((c) => str(c.name).toLowerCase().includes(q)).map((c) => c.ref);
+  }
+  const tankError = (arg, names) => (names.length === 0 ? `No tank matches ${arg}` : `More than one tank matches ${arg}: ${names.join(", ")}`);
   const stamp = (rec, ms) => ({ ...rec, updated: ms, v: rec.v || DATA_VERSION });
 
   // ---------- script.fish_log ----------
@@ -66,16 +99,8 @@
     const tankItems = items(lists, "tanks");
     const tanks = tankItems.map((it) => parse(it.description)).filter(Boolean);
 
-    let match = [];
-    if (tq) {
-      const exactRe = new RegExp(`^${reEsc(tq)}$`, "i");
-      const exact = tanks.filter((t) => t.id === tq).concat(tanks.filter((t) => exactRe.test(str(t.name))));
-      match = exact.length ? exact.slice(0, 1) : tanks.filter((t) => str(t.name).toLowerCase().includes(tq));
-    }
-    if (tq && match.length !== 1) {
-      const error = match.length === 0 ? `No tank matches ${a.tank}` : `More than one tank matches ${a.tank}: ${match.map((t) => t.name).join(", ")}`;
-      return { result: { ok: false, error }, ops: [] };
-    }
+    const match = tq ? pickTank(tanks.map((t) => ({ id: t.id, name: t.name, ref: t })), a.tank, true) : [];
+    if (tq && match.length !== 1) return { result: { ok: false, error: tankError(a.tank, match.map((t) => t.name)) }, ops: [] };
     const t = match[0] || null;
 
     const logIds = new Set(items(lists, "log").map((it) => (parse(it.description) || {}).id));
@@ -92,24 +117,27 @@
     if (a.note) e.note = a.note;
     if (isObj(a.extra)) {
       const extra = {};
-      for (const [k, v] of Object.entries(a.extra)) if (v !== null && v !== undefined) extra[k] = v; // no nulls (sync contract)
+      for (const [k, v] of Object.entries(a.extra)) if (v !== null && v !== undefined && k !== "fx") extra[k] = v; // no nulls (sync contract); fx is ours
       e = { ...extra, ...e }; // core fields win
     }
 
     let summary = `${d} · ${t ? t.name : "General"} · ${LABEL[ev] || title(ev)}`;
     if (a.what) summary += ` · ${a.what}`;
-    if (a.count) summary += ` · ${toInt(a.count)}`;
+    if (a.count || (ev === "count" && given(a.count))) summary += ` · ${toInt(a.count)}`; // a Count of 0 is a real count
     if (a.pct) summary += ` · ${toInt(a.pct)}%`;
     if (given(a.price)) summary += ` · $${fmtG(toFloat(a.price))}`;
     if (a.detail) summary += a.detail;
 
     const ops = [];
-    const changesTank = t && ((["sale", "loss", "added", "count", "birth"].includes(ev) && given(a.count) && a.count !== 0) || ev === "filter");
+    const changesTank = t && ((["sale", "loss", "added", "count", "birth"].includes(ev) && given(a.count) && (a.count !== 0 || ev === "count")) || ev === "filter");
     if (changesTank) {
       let titem = null;
       for (const it of tankItems) if ((parse(it.description) || {}).id === t.id) titem = it;
-      const nt = applyToTank(t, ev, str(a.what).toLowerCase().trim(), given(a.count) ? toInt(a.count) : 0, d, a.what, a.as_new === true);
-      if (titem && !same(nt, t)) ops.push({ op: "update", list: "tanks", uid: titem.uid, description: JSON.stringify(stamp(nt, now)) });
+      const { tank: nt, fx } = tankEffect(t, ev, str(a.what).toLowerCase().trim(), given(a.count) ? toInt(a.count) : 0, d, a.what, a.as_new === true, opts.exactRow === true);
+      if (titem && !same(nt, t)) {
+        ops.push({ op: "update", list: "tanks", uid: titem.uid, description: JSON.stringify(stamp(nt, now)) });
+        if (fx) e.fx = fx; // what this entry changed on the tank, so removing the entry can put it back
+      }
     }
     ops.push({ op: "add", list: "log", summary, description: JSON.stringify(e) });
     return { result: { ok: true, summary, tank: t ? t.name : "General", id }, ops };
@@ -117,19 +145,32 @@
 
   // The tank side effects of a log entry: livestock counts, or filter "last cleaned" dates.
   // asNew: "what" is not one of the tank's animals, so no existing row is touched.
-  function applyToTank(t, ev, wq, n, d, what, asNew) {
+  // exactRow (fish_move): only a row with exactly this name is touched; anything else is a new row.
+  // Returns {tank, fx}. fx says what changed so fish_log_remove can undo it:
+  //   livestock {row, to, from?, made?} (from left out when the row had no count; made = this entry created the row)
+  //   filter    {gear: {"<gear name>": "<last before, or empty>"}}
+  function tankEffect(t, ev, wq, n, d, what, asNew, exactRow) {
     const ls = Array.isArray(t.livestock) ? t.livestock : [];
     const eq = Array.isArray(t.equipmentList) ? t.equipmentList : [];
     if (ev === "filter") {
-      const hit = eq.filter((x) => {
+      // the gear named exactly is the only one cleaned; otherwise the looser match that spoken names need
+      const exact = eq.filter((x) => wq && nameKey(x.name) === wq).map((x) => x.name);
+      const hit = exact.length ? exact : eq.filter((x) => {
         const nm = str(x.name).toLowerCase();
         return wq && (nm.includes(wq) || wq.includes(nm) || (x.kind != null && wq.includes(str(x.kind))));
       }).map((x) => x.name);
-      const out = eq.map((x) => ((hit.length ? hit.includes(x.name) : ["canister", "sponge", "hob"].includes(x.kind)) ? { ...x, last: d } : x));
-      return { ...t, equipmentList: out };
+      const gear = {};
+      const out = eq.map((x) => {
+        if (!(hit.length ? hit.includes(x.name) : ["canister", "sponge", "hob"].includes(x.kind))) return x;
+        if (validDate(x.last) && x.last > d) return x; // an older clean logged late never moves "last cleaned" back
+        if (x.last !== d) gear[str(x.name)] = x.last == null ? "" : x.last;
+        return { ...x, last: d };
+      });
+      return { tank: { ...t, equipmentList: out }, fx: Object.keys(gear).length ? { gear } : null };
     }
     let i = -1;
-    if (!asNew) {
+    if (exactRow) i = rowIndex(ls, what);
+    else if (!asNew) {
       // the exact name first, then the looser match that spoken / typed-by-hand names need
       ls.forEach((x, k) => { if (i < 0 && wq && str(x.name).toLowerCase().trim() === wq) i = k; });
       ls.forEach((x, k) => {
@@ -138,16 +179,27 @@
       });
       if (i < 0 && ls.length === 1 && ev !== "added") i = 0;
     }
+    let fx = null;
     const out = ls.map((x, k) => {
       if (k !== i) return x;
-      let c = x.count === undefined ? null : x.count;
+      const was = countOf(x.count); // counts typed as text are numbers; anything else is "not counted"
+      let c = was;
       if (ev === "count") c = n;
       else if (c !== null) c = Math.max(0, c + (ev === "added" || ev === "birth" ? n : -n));
       else if (ev === "added") c = n;
+      if (c === null && x.count !== undefined && x.count !== null) return x; // text that isn't a number is left alone
+      if (c !== null && c !== was) fx = was === null ? { row: str(x.name), to: c } : { row: str(x.name), to: c, from: was };
       return { ...x, count: c };
     });
-    if (i < 0 && (ev === "added" || ev === "count") && what) out.push({ name: what, count: n });
-    return { ...t, livestock: out };
+    if (i < 0 && (ev === "added" || ev === "count") && what) { out.push({ name: what, count: n }); fx = { row: str(what), to: n, made: true }; }
+    return { tank: { ...t, livestock: out }, fx };
+  }
+  const applyToTank = (t, ev, wq, n, d, what, asNew) => tankEffect(t, ev, wq, n, d, what, asNew).tank;
+  // the livestock row with this name: the very same text first, then ignoring case and outer spaces. -1 = none.
+  function rowIndex(ls, name) {
+    let i = ls.findIndex((x) => isObj(x) && x.name === name);
+    if (i < 0 && nameKey(name)) i = ls.findIndex((x) => isObj(x) && nameKey(x.name) === nameKey(name));
+    return i;
   }
 
   // ---------- script.fish_tank_update ----------
@@ -158,34 +210,119 @@
     const nm = str(a.tank).trim();
     const tankItems = items(lists, "tanks");
 
+    // names are unique ignoring case and outer spaces (the item's name, or the name inside its record)
+    const nameTaken = (name, but) => tankItems.some((i) => i !== but && (nameKey(i.summary) === nameKey(name) || nameKey((parse(i.description) || {}).name) === nameKey(name)));
     if (a.add) {
-      if (nm === "" || tankItems.some((i) => i.summary === nm)) return { result: { ok: false, error: nm === "" ? "Give the tank a name" : `${nm} already exists` }, ops: [] };
-      const base = nm.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-      const ids = tankItems.map((i) => (parse(i.description) || {}).id);
-      const newId = ids.includes(base) ? `${base}-${Math.floor(now / 1000)}` : base;
+      if (cleanName(nm) === "") return { result: { ok: false, error: "Give the tank a name" }, ops: [] };
+      if (nameTaken(nm, null)) return { result: { ok: false, error: `${nm} already exists` }, ops: [] };
+      // the id comes from the name; a name with no a-z or 0-9 still gets one, and no two tanks share an id
+      const base = nm.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || `tank-${now.toString(36)}`;
+      const ids = new Set(tankItems.map((i) => str((parse(i.description) || {}).id).toLowerCase()));
+      let newId = base;
+      for (let k = 2; ids.has(newId); k++) newId = `${base}-${k}`;
       const rec = { group: "Fish", wcDays: 30, order: 50, ...ch, id: newId, name: nm, updated: now, v: DATA_VERSION };
       return { result: { ok: true, summary: `Added ${nm}` }, ops: [{ op: "add", list: "tanks", summary: nm, description: JSON.stringify(rec) }] };
     }
 
-    const ex = [], pre = [];
-    if (nm) for (const i of tankItems) {
-      const d = parse(i.description) || {};
-      if (str(i.summary).toLowerCase() === nm.toLowerCase() || d.id === nm) ex.push(i);
-      else if (str(i.summary).toLowerCase().includes(nm.toLowerCase())) pre.push(i);
-    }
-    const match = ex.length ? ex : pre;
-    if (match.length !== 1) {
-      const error = match.length === 0 ? `No tank matches ${nm}` : `More than one tank matches ${nm}: ${match.map((i) => i.summary).join(", ")}`;
-      return { result: { ok: false, error }, ops: [] };
-    }
+    const match = pickTank(tankItems.map((i) => ({ id: (parse(i.description) || {}).id, name: i.summary, ref: i })), nm, false);
+    if (match.length !== 1) return { result: { ok: false, error: tankError(nm, match.map((i) => i.summary)) }, ops: [] };
     const it = match[0];
     const old = parse(it.description) || {};
     const newname = str(ch.name || it.summary).trim();
+    if (ch.name && cleanName(newname) === "") return { result: { ok: false, error: "Give the tank a name" }, ops: [] };
+    if (ch.name && nameTaken(newname, it)) return { result: { ok: false, error: `${newname} already exists` }, ops: [] };
     const merged = { ...old, ...ch, id: old.id, name: newname, updated: now, v: DATA_VERSION };
     return {
       result: { ok: true, summary: `Updated ${newname}: ${Object.keys(ch).join(", ")}` },
       ops: [{ op: "update", list: "tanks", uid: it.uid, rename: newname, description: JSON.stringify(merged) }],
     };
+  }
+
+  // ---------- script.fish_log_remove ----------
+  // Delete (or undo) a log entry: the entry goes, its deletion record is written, and the tank is put back
+  // the way the entry found it, all in one save. args: {id} (the entry's id; {uid} also works).
+  function fishLogRemove(lists, args = {}, opts = {}) {
+    const now = opts.now != null ? opts.now : Date.now();
+    const a = args || {};
+    const it = items(lists, "log").find((x) => (given(a.id) && str((parse(x.description) || {}).id) === str(a.id)) || (given(a.uid) && x.uid === a.uid));
+    if (!it) return { result: { ok: false, error: "That entry is already gone" }, ops: [] };
+    const e = parse(it.description) || {};
+    const ops = [{ op: "remove", list: "log", uid: it.uid }];
+    if (given(e.id)) ops.push({ op: "add", list: "deleted", summary: String(e.id), description: JSON.stringify({ id: e.id, list: "log", deleted: now, summary: it.summary, v: DATA_VERSION }) });
+    let titem = null, t = null;
+    if (given(e.tankId)) for (const ti of items(lists, "tanks")) { const d = parse(ti.description); if (d && d.id === e.tankId) { titem = ti; t = d; } }
+    let reverted = false;
+    if (t) {
+      const nt = revertOnTank(t, e);
+      if (!same(nt, t)) { ops.push({ op: "update", list: "tanks", uid: titem.uid, description: JSON.stringify(stamp(nt, now)) }); reverted = true; }
+    }
+    return { result: { ok: true, summary: it.summary, reverted, tank: t ? str(t.name || titem.summary) : "General" }, ops };
+  }
+  // The tank as it would be without log entry e.
+  function revertOnTank(t, e) {
+    const fx = isObj(e.fx) ? e.fx : null;
+    const ls = Array.isArray(t.livestock) ? t.livestock : null;
+    if (fx && isObj(fx.gear) && Array.isArray(t.equipmentList)) {
+      // only where this entry's date is still the "last cleaned" date: a later clean stays
+      const out = t.equipmentList.map((x) => {
+        if (!isObj(x) || !Object.prototype.hasOwnProperty.call(fx.gear, str(x.name)) || x.last !== e.date) return x;
+        const prev = fx.gear[str(x.name)], y = { ...x };
+        if (typeof prev === "string" && prev !== "") y.last = prev; else delete y.last;
+        return y;
+      });
+      return { ...t, equipmentList: out };
+    }
+    if (fx && typeof fx.row === "string" && typeof fx.to === "number" && ls) {
+      const i = ls.findIndex((x) => isObj(x) && x.name === fx.row);
+      if (i < 0) return t;
+      const cur = countOf(ls[i].count), from = typeof fx.from === "number" ? fx.from : null;
+      if (cur === null) return t;
+      if (fx.made && cur === fx.to) return { ...t, livestock: ls.filter((x, k) => k !== i) };
+      // untouched since: exactly as before. Changed since: take this entry's share back out.
+      const c = cur === fx.to ? from : Math.max(0, cur - (fx.to - (from === null ? 0 : from)));
+      return { ...t, livestock: ls.map((x, k) => (k === i ? { ...x, count: c } : x)) };
+    }
+    if (!fx && ls && ["loss", "sale", "added", "birth"].includes(e.type) && typeof e.count === "number" && e.count > 0 && nameKey(e.what)) {
+      // entries from before fx was recorded: only a row with exactly this name, and only if it is counted
+      const i = rowIndex(ls, e.what), cur = i < 0 ? null : countOf(ls[i].count);
+      if (cur === null) return t;
+      const c = Math.max(0, cur + (e.type === "loss" || e.type === "sale" ? e.count : -e.count));
+      return { ...t, livestock: ls.map((x, k) => (k === i ? { ...x, count: c } : x)) };
+    }
+    return t;
+  }
+
+  // ---------- script.fish_move (app only: Home Assistant does it as two fish_log calls) ----------
+  // Move livestock between tanks in one save: a Loss on the source, an Added on the destination, both tanks.
+  function fishMove(lists, args = {}, opts = {}) {
+    const now = opts.now != null ? opts.now : Date.now();
+    const a = args || {};
+    const tankItems = items(lists, "tanks");
+    const tanks = tankItems.map((it) => parse(it.description)).filter(Boolean);
+    const find = (arg) => {
+      const m = str(arg).trim() ? pickTank(tanks.map((t) => ({ id: t.id, name: t.name, ref: t })), arg, true) : [];
+      return m.length === 1 ? { t: m[0] } : { error: str(arg).trim() ? tankError(arg, m.map((t) => t.name)) : "Choose a tank" };
+    };
+    const bad = (error) => ({ result: { ok: false, error }, ops: [] });
+    const src = find(a.from), dst = find(a.to);
+    if (src.error) return bad(src.error);
+    if (dst.error) return bad(dst.error);
+    if (src.t === dst.t || (given(src.t.id) && src.t.id === dst.t.id)) return bad("Choose a different tank to move to");
+    const n = Number(a.count);
+    if (!given(a.count) || !Number.isInteger(n) || n <= 0) return bad("Count must be a whole number above 0");
+    const ls = Array.isArray(src.t.livestock) ? src.t.livestock : [];
+    const i = given(a.what) ? rowIndex(ls, a.what) : -1;
+    if (i < 0) return bad(`No ${str(a.what) || "livestock"} in ${src.t.name}`);
+    const what = str(ls[i].name), have = countOf(ls[i].count);
+    if (have !== null && n > have) return bad(`Only ${have} ${what} in ${src.t.name}`);
+    const extra = a.note ? ` · ${a.note}` : "", date = a.date ? { date: a.date } : {};
+    const o = { now, exactRow: true };
+    const out = fishLog(lists, { tank: src.t.id, type: "loss", what, count: n, note: `Moved to ${dst.t.name}${extra}`, ...date }, o);
+    if (!out.result.ok) return bad(out.result.error);
+    const lossAdd = out.ops[out.ops.length - 1];
+    const inn = fishLog({ ...lists, log: items(lists, "log").concat([{ uid: "", summary: lossAdd.summary, description: lossAdd.description }]) }, { tank: dst.t.id, type: "added", what, count: n, note: `Moved from ${src.t.name}${extra}`, ...date }, o);
+    if (!inn.result.ok) return bad(inn.result.error);
+    return { result: { ok: true, ids: [out.result.id, inn.result.id], summary: `Moved ${n} ${what} to ${dst.t.name}` }, ops: out.ops.concat(inn.ops) };
   }
 
   // ---------- deletes (sync contract: every delete leaves a marker) ----------
@@ -199,18 +336,20 @@
     return { result: { ok: true, summary: `Deleted ${it.summary}` }, ops };
   }
 
-  const SCRIPTS = { fish_log: fishLog, fish_tank_update: fishTankUpdate };
+  const SCRIPTS = { fish_log: fishLog, fish_tank_update: fishTankUpdate, fish_log_remove: fishLogRemove, fish_move: fishMove };
 
   // Run a ported script against the phone Store: work out the changes, save them, return the script's result.
   // A failed save returns {ok:false, error} and leaves the phone data as it was.
   async function runScript(store, service, data, opts = {}) {
     const fn = SCRIPTS[service];
     if (!fn) return { ok: false, error: `The app can't run ${service} yet` };
+    // a change that was cut off earlier is finished first, so this one is worked out from what is really saved
+    try { if (typeof store.finishPending === "function") await store.finishPending(); } catch (e) { return { ok: false, error: `Couldn't save on this phone: ${e && e.message ? e.message : e}` }; }
     const { result, ops } = fn(store.lists, data, opts);
     if (!result.ok || !ops.length) return result;
     try { await store.applyOps(ops); } catch (e) { return { ok: false, error: `Couldn't save on this phone: ${e && e.message ? e.message : e}` }; }
     return result;
   }
 
-  return { fishLog, fishTankUpdate, removeRecord, runScript, applyToTank, sortKeyFor, localDate, fmtG, stamp, SCRIPTS, LIST_OF, LABEL, DATA_VERSION };
+  return { fishLog, fishTankUpdate, fishLogRemove, fishMove, removeRecord, runScript, applyToTank, tankEffect, revertOnTank, pickTank, rowIndex, validDate, cleanName, countOf, sortKeyFor, localDate, fmtG, stamp, SCRIPTS, LIST_OF, LABEL, DATA_VERSION };
 });

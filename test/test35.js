@@ -32,7 +32,8 @@ fx.cases.forEach((c, i) => {
   assert.strictEqual(result.summary, want.summary, tag);
   const add = ops[ops.length - 1];
   assert.strictEqual(add.op, "add"); assert.strictEqual(add.list, "log"); assert.strictEqual(add.summary, want.summary, tag);
-  eq(JSON.parse(add.description), { ...want.entry, id: `app-${fx.ts}`, source: "app" }, tag);
+  // fx (what the entry changed on the tank, for undo) was added after these results were recorded: test47 checks it
+  { const got = JSON.parse(add.description); delete got.fx; eq(got, { ...want.entry, id: `app-${fx.ts}`, source: "app" }, tag); }
   assert.strictEqual(result.id, `app-${fx.ts}`);
   const upd = ops.filter((o) => o.op === "update");
   if (want.changed) {
@@ -71,7 +72,7 @@ assert.strictEqual(L.localDate(fx.ts), "2026-12-15");
   assert.strictEqual(add.ops[0].summary, "Shrimp Rack 1");
   // id already used by a tank with another name -> id gets the time (seconds) added
   ls.tanks.push(item({ id: "guppy-tub", name: "Old Tub" }, 8));
-  assert.strictEqual(JSON.parse(L.fishTankUpdate(ls, { tank: "Guppy Tub", add: true }, { now: fx.ts }).ops[0].description).id, `guppy-tub-${Math.floor(fx.ts / 1000)}`);
+  assert.strictEqual(JSON.parse(L.fishTankUpdate(ls, { tank: "Guppy Tub", add: true }, { now: fx.ts }).ops[0].description).id, "guppy-tub-2");
   assert.deepStrictEqual(L.fishTankUpdate(ls, { tank: "Blue Dreams", add: true }).result, { ok: false, error: "Blue Dreams already exists" });
   assert.deepStrictEqual(L.fishTankUpdate(ls, { tank: "  ", add: true }).result, { ok: false, error: "Give the tank a name" });
 
