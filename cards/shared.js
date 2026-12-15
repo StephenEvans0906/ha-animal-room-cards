@@ -878,6 +878,15 @@ label.chk { display: flex; align-items: center; }
 .kv.gear button { margin-top: 4px; }
 button.money { width: 100%; text-align: left; background: var(--card-background-color); color: var(--primary-text-color); font: inherit; cursor: pointer; }
 .money { display: flex; gap: 24px; align-items: flex-end; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--divider-color); border-radius: 12px; margin-bottom: 4px; }
+/* overflow guards: long unbroken text wraps instead of pushing buttons off screen or making a popup wider than the screen */
+.modal { min-width: 0; }
+.mhead { gap: 8px; }
+.mtitle, .tile, .logline > div:first-child, .kv > span { min-width: 0; }
+.mtitle, .msub, .tname, .tsub, .tstat, .banner, .logline > div:first-child, .kv > span:last-child, .dym { overflow-wrap: anywhere; }
+.tile > * { max-width: 100%; }
+.x, .lbtns { flex: none; }
+.qb { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dym button { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
 `;
 
 Object.assign(ARC, {
