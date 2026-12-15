@@ -144,5 +144,118 @@
 
   $("storage").textContent = store.backend.label;
   fetch("build.json").then((r) => r.json()).then((b) => { $("build").textContent = `Build ${b.number} · ${String(b.commit).slice(0, 7)} · ${b.date}`; }).catch(() => {});
-  store.load().then(() => { render(); show(store.isEmpty() ? "data" : "card"); }).catch((e) => say(`⚠️ Couldn't open the phone data: ${e.message || e}`, "bad"));
+  // ---- Home Assistant sign-in (step 5) ----
+  const P = (cap && cap.Plugins) || {};
+  const native = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
+  const canSignIn = !!(native && window.HAAuth && P.Browser && P.App && P.CapacitorHttp);
+  const http = async ({ url, method, form }) => {
+    const r = await P.CapacitorHttp.request({ url, method, headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" }, data: form });
+    return { status: r.status, data: r.data };
+  };
+  let auth = null, haBusy = false, confirmOut = false;
+  const readJson = async (f) => { try { const t = await store.backend.read(f); return t ? JSON.parse(t) : null; } catch (e) { return null; } };
+  const saveAuth = async (a) => { auth = a; await store.backend.write(HAAuth.AUTH_FILE, a ? JSON.stringify(a) : ""); };
+  const hostOf = (base) => { try { return new URL(base).host; } catch (e) { return base; } };
+  function haView(v) {
+    $("ha_out").classList.toggle("hidden", v !== "out");
+    $("ha_wait").classList.toggle("hidden", v !== "wait");
+    $("ha_in").classList.toggle("hidden", v !== "in");
+    if (v !== "in") { confirmOut = false; $("ha_signout").textContent = "Sign Out"; }
+  }
+  if (!canSignIn) { $("ha_signin").disabled = true; $("ha_hint").textContent = "Sign-in works in the phone app (not in this browser preview)."; }
+
+  async function haCheck() {
+    if (!auth || haBusy) return;
+    haBusy = true; $("ha_check").disabled = true;
+    haView("in");
+    $("ha_status").textContent = `Checking ${hostOf(auth.base)}…`;
+    try {
+      if (!HAAuth.fresh(auth)) await saveAuth(await HAAuth.refresh(http, auth));
+      const conn = await HAAuth.connect(window.WebSocket, auth.base, auth.access);
+      try {
+        const user = await conn.call({ type: "auth/current_user" });
+        const h = await HAAuth.haCounts(conn), c = store.counts();
+        $("ha_status").innerHTML = `<span class="good">✅ Connected</span> to ${esc(hostOf(auth.base))} as ${esc((user && user.name) || "you")}${conn.ha_version ? ` · Home Assistant ${esc(conn.ha_version)}` : ""}`;
+        $("h_tanks").textContent = h.tanks; $("h_log").textContent = h.log; $("h_sup").textContent = h.supplies;
+        const same = ["tanks", "archivedTanks", "log", "supplies"].every((k) => h[k] === c[k]);
+        $("ha_detail").textContent = `In Home Assistant: ${h.activeTanks} active, ${h.archivedTanks} archived · ${plural(h.deleted, "deletion marker")} · checked ${new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}. ` +
+          (same ? "Same counts as this phone." : `This phone has ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")} and ${plural(c.supplies, "supply", "supplies")} (they'll match once sync is built).`);
+      } finally { conn.close(); }
+    } catch (e) {
+      if (e && e.code === "rejected") {
+        await saveAuth(null); haView("out");
+        say(`⚠️ ${e.message}`, "bad");
+      } else {
+        $("ha_status").textContent = `⚠️ ${(e && e.message) || e} Your phone data still works.`;
+        ["h_tanks", "h_log", "h_sup"].forEach((id) => { $(id).textContent = "–"; });
+        $("ha_detail").textContent = "";
+      }
+    } finally { haBusy = false; $("ha_check").disabled = false; }
+  }
+
+  $("ha_signin").addEventListener("click", async () => {
+    if (!canSignIn) return;
+    let base;
+    try { base = HAAuth.normalizeBase($("ha_url").value); } catch (e) { say(`⚠️ ${e.message}`, "bad"); return; }
+    $("ha_url").value = base;
+    const state = HAAuth.randomState();
+    try {
+      await store.backend.write(HAAuth.PENDING_FILE, JSON.stringify({ state, base, at: Date.now() }));
+      haView("wait");
+      $("msg").className = "msg hidden";
+      await P.Browser.open({ url: HAAuth.authorizeUrl(base, state) });
+    } catch (e) { haView("out"); say(`⚠️ Couldn't open the sign-in page: ${(e && e.message) || e}`, "bad"); }
+  });
+  $("ha_cancel").addEventListener("click", async () => {
+    await store.backend.write(HAAuth.PENDING_FILE, "");
+    haView("out"); say("Sign-in cancelled. Nothing changed.", "ok");
+  });
+  $("ha_check").addEventListener("click", () => haCheck());
+  $("ha_signout").addEventListener("click", async () => {
+    if (!confirmOut) { confirmOut = true; $("ha_signout").textContent = "Tap Again to Sign Out"; return; }
+    const was = auth;
+    $("ha_signout").disabled = true;
+    let revoked = true;
+    try { await HAAuth.revoke(http, was); } catch (e) { revoked = false; }
+    await saveAuth(null);
+    $("ha_signout").disabled = false;
+    haView("out");
+    say(revoked ? "Signed out of Home Assistant. Phone data is unchanged." : "Signed out on this phone, but Home Assistant couldn't be reached to cancel the sign-in. Remove “Fish Room” under your profile → Refresh Tokens in Home Assistant.", revoked ? "ok" : "warn");
+  });
+
+  // Home Assistant sends the browser back to the app with a one-time code.
+  async function haCallback(url) {
+    let cb;
+    try { cb = HAAuth.parseCallback(url); } catch (e) { await store.backend.write(HAAuth.PENDING_FILE, ""); show("data"); haView("out"); say(`⚠️ ${e.message}`, "bad"); return; }
+    if (!cb) return;
+    if (P.Browser && P.Browser.close) P.Browser.close().catch(() => {});
+    show("data");
+    const pend = await readJson(HAAuth.PENDING_FILE);
+    await store.backend.write(HAAuth.PENDING_FILE, "");
+    if (!pend || pend.state !== cb.state || Date.now() - pend.at > 15 * 60000) {
+      haView(auth ? "in" : "out");
+      say("⚠️ That sign-in didn't start from this app, or it took too long. Tap Sign In again.", "bad");
+      return;
+    }
+    try {
+      await saveAuth(await HAAuth.exchangeCode(http, pend.base, cb.code));
+      say("✅ Signed in to Home Assistant.", "ok");
+      await haCheck();
+    } catch (e) { haView("out"); say(`⚠️ ${(e && e.message) || e}`, "bad"); }
+  }
+  if (canSignIn) P.App.addListener("appUrlOpen", (ev) => haCallback(ev && ev.url));
+
+  async function haStart() {
+    auth = await readJson(HAAuth.AUTH_FILE);
+    const pend = await readJson(HAAuth.PENDING_FILE);
+    $("ha_url").value = (auth && auth.base) || (pend && pend.base) || "";
+    if (auth) { haView("in"); haCheck(); } else haView(pend && canSignIn && Date.now() - pend.at < 15 * 60000 ? "wait" : "out");
+    // the app may have been closed while the browser was open: pick up the link it was opened with
+    if (canSignIn && P.App.getLaunchUrl) {
+      const l = await P.App.getLaunchUrl().catch(() => null);
+      if (l && l.url) await haCallback(l.url);
+    }
+  }
+
+  store.load().then(() => { render(); show(store.isEmpty() ? "data" : "card"); return window.HAAuth ? haStart() : null; }).catch((e) => say(`⚠️ Couldn't open the phone data: ${e.message || e}`, "bad"));
 })();

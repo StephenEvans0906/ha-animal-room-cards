@@ -34,6 +34,9 @@
   .msg.bad { background: #3a1d1a; border: 1px solid var(--bad); }
   .msg.warn { background: #3a2e14; border: 1px solid var(--warn); }
   .hidden { display: none !important; }
+  input.text { width: 100%; box-sizing: border-box; min-height: 48px; margin-top: 10px; border-radius: 10px; border: 1px solid var(--line); background: #0e2026; color: var(--ink); font: inherit; padding: 0 12px; }
+  .small { font-size: 13px; }
+  .good { color: var(--accent); }
   footer { margin-top: 18px; font-size: 13px; color: var(--muted); text-align: center; }
   footer div + div { margin-top: 2px; }
   #cardview { padding: env(safe-area-inset-top) 0 calc(16px + env(safe-area-inset-bottom)); }
@@ -63,6 +66,30 @@
       <div class="stat"><b id="c_sup">–</b><span>Supplies</span></div>
     </div>
     <div class="muted" id="c_detail">Loading…</div>
+  </section>
+
+  <section class="card" id="hacard">
+    <h2>Home Assistant</h2>
+    <div id="ha_out">
+      <div class="muted">Sign in to your own Home Assistant. For now this checks the connection and compares what's there with this phone; syncing comes later.</div>
+      <input class="text" id="ha_url" type="url" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="https://xxxx.ui.nabu.casa" aria-label="Home Assistant address">
+      <div class="muted small" id="ha_hint">With Home Assistant Cloud, use the Remote Control link (Settings → Home Assistant Cloud).</div>
+      <button class="primary" id="ha_signin">🔐 Sign In</button>
+    </div>
+    <div id="ha_wait" class="hidden">
+      <div class="muted">Finish signing in on the Home Assistant page that opened, then you'll come back here.</div>
+      <button id="ha_cancel">Cancel</button>
+    </div>
+    <div id="ha_in" class="hidden">
+      <div id="ha_status">Checking…</div>
+      <div class="stats">
+        <div class="stat"><b id="h_tanks">–</b><span>Tanks</span></div>
+        <div class="stat"><b id="h_log">–</b><span>Log Entries</span></div>
+        <div class="stat"><b id="h_sup">–</b><span>Supplies</span></div>
+      </div>
+      <div class="muted" id="ha_detail"></div>
+      <div class="row"><button id="ha_check">🔄 Check Again</button><button id="ha_signout">Sign Out</button></div>
+    </div>
   </section>
 
   <section class="card" id="importcard">
@@ -104,6 +131,7 @@
 <script src="store.js"></script>
 <script src="fishlogic.js"></script>
 <script src="localhass.js"></script>
+<script src="haauth.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
