@@ -27,9 +27,13 @@ jobs:
       - name: Android SDK platform (the runner image has the SDK; add the platform this app targets)
         run: |
           SDKM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
-          yes | "$SDKM" --licenses > /dev/null || true
-          "$SDKM" --install "platforms;android-37" > /dev/null
-          "$SDKM" --list_installed | grep -E "platforms;android-37|build-tools" | tail -3
+          yes 2>/dev/null | "$SDKM" --licenses > /dev/null || true
+          LIST=$("$SDKM" --list 2>/dev/null)
+          PKG=$(echo "$LIST" | grep -oE 'platforms;android-37(\.[0-9]+)?\b' | sort -u | head -1)
+          if [ -z "$PKG" ]; then echo "No android-37 platform found. Available:"; echo "$LIST" | grep -oE 'platforms;android-[0-9.A-Za-z-]+' | sort -u | tail -8; exit 1; fi
+          echo "Installing $PKG"
+          "$SDKM" --install "$PKG" > /dev/null
+          "$SDKM" --list_installed 2>/dev/null | grep -E "platforms;android-3[67]" || true
       - run: npm ci
       - name: Stamp the build number into the app
         run: |
