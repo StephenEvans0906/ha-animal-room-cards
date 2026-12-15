@@ -319,9 +319,16 @@ async function run() {
   assert.strictEqual(lastSvc().data.entity_id, "todo.fish_log");
   assert.strictEqual(lastSvc().data.item, "fl3");
   assert.strictEqual(JSON.parse(lastSvc().data.description).price, 15);
+  const ed = JSON.parse(lastSvc().data.description);
+  assert.ok(ed.updated > 0 && ed.v === 1, "fish log edit stamps updated + v");
   f.querySelector("[data-del='fl3']").click(); await tick();
   f.querySelector("[data-del='fl3']").click(); await tick();
-  assert.deepStrictEqual(lastSvc(), { domain: "todo", service: "remove_item", data: { entity_id: "todo.fish_log", item: "fl3" } });
+  const svcs = svcCalls.slice(-2);
+  assert.deepStrictEqual(svcs[0], { domain: "todo", service: "remove_item", data: { entity_id: "todo.fish_log", item: "fl3" } });
+  assert.strictEqual(svcs[1].service, "add_item", "delete leaves a sync marker");
+  assert.strictEqual(svcs[1].data.entity_id, "todo.fish_deleted");
+  const mk = JSON.parse(svcs[1].data.description);
+  assert.ok(mk.id === svcs[1].data.item && mk.list === "log" && mk.deleted > 0, "marker names the id and list: " + svcs[1].data.description);
   f.getElementById("close").click(); await tick();
 
   // Isopod Recent: week line excluded; old summary-only entry has ✕ but NO ✏️; JSON event has ✏️ + ✕

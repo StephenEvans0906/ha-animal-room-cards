@@ -238,6 +238,11 @@ setTimeout(async () => {
     assert.ok(txt(r.querySelector(".modal")).includes("Next Feed in 2d"), "next feed shown after logging");
     r.getElementById("close").click(); await tick();
     assert.ok(!txt(r.querySelector(".head .big")).includes("Feeding"), "feeding flag cleared from header");
+    // Undo on the toast removes it and leaves a sync marker
+    { const undo = toasts.filter((t) => t.action).at(-1); svc.length = 0; await undo.action.action(); await tick();
+      assert.strictEqual(svc[0].s, "remove_item"); assert.strictEqual(svc[1].s, "add_item");
+      const mk = JSON.parse(svc[1].x.description); assert.ok(svc[1].x.entity_id === "todo.fish_deleted" && mk.list === "log" && mk.id.startsWith("id_"), "undo marker: " + svc[1].x.description);
+      r.querySelector("[data-open='t2']").click(); await tick(); r.querySelector("[data-feed]").click(); await tick(); r.getElementById("close").click(); await tick(); }
 
     // ---- fasting day logic (unit-level, via model) ----
     const tk2 = JSON.parse(data["todo.fish_tanks"][1].description);
@@ -259,6 +264,7 @@ setTimeout(async () => {
     svc.length = 0;
     r.querySelector("[data-supinc='s3']").click(); await tick();
     assert.strictEqual(svc[0].s, "update_item"); assert.strictEqual(JSON.parse(svc[0].x.description).qty, 4, "+ adds one");
+    { const sd = JSON.parse(svc[0].x.description); assert.ok(sd.updated > 0 && sd.v === 1, "supply change stamps updated + v"); }
     assert.ok(last().includes("✅ Pellets: 4 jars"), "+ toast: " + last());
     r.querySelector("[data-supdec='s1']").click(); await tick();
     assert.strictEqual(JSON.parse(data["todo.fish_supplies"][0].description).qty, 0, "− removes one");
@@ -274,7 +280,7 @@ setTimeout(async () => {
     svc.length = 0;
     r.getElementById("spsave").click(); await tick();
     assert.strictEqual(svc[0].s, "add_item"); assert.strictEqual(svc[0].x.item, "Repashy");
-    const rd = JSON.parse(svc[0].x.description); assert.ok(rd.qty === 2 && rd.unit === "bags" && rd.low === 1 && rd.id, "supply record: " + svc[0].x.description);
+    const rd = JSON.parse(svc[0].x.description); assert.ok(rd.qty === 2 && rd.unit === "bags" && rd.low === 1 && rd.id && rd.updated > 0 && rd.v === 1, "supply record: " + svc[0].x.description);
     assert.ok(last().includes("✅ Added Repashy") && !r.querySelector(".modal"), "added and closed");
     // edit + delete (tap twice)
     r.querySelector("[data-supopen='s3']").click(); await tick();
@@ -284,6 +290,8 @@ setTimeout(async () => {
     svc.length = 0;
     r.getElementById("spdel").click(); await tick();
     assert.strictEqual(svc[0].s, "remove_item"); assert.ok(last().includes("Deleted: Pellets"));
+    assert.strictEqual(svc[1].s, "add_item", "supply delete leaves a sync marker");
+    { const mk = JSON.parse(svc[1].x.description); assert.ok(svc[1].x.entity_id === "todo.fish_deleted" && mk.list === "supplies" && mk.id && mk.deleted > 0, "supply marker: " + svc[1].x.description); }
 
     // ---- purchase auto-adds to a matching supply ----
     r.getElementById("buyopen").click(); await tick();

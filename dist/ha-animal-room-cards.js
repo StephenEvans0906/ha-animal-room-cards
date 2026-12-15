@@ -214,6 +214,7 @@ class RoomCardBase extends HTMLElement {
         if (it) {
           try {
             await this._hass.callService("todo", "remove_item", { entity_id: eid, item: it.uid });
+            await this._tombstone(eid, it);
             undone.push(it.summary);
             pending.splice(j, 1);
           } catch (e) { this._toast(`⚠️ Couldn't undo: ${e.message || e}`); return; }
@@ -243,8 +244,21 @@ class RoomCardBase extends HTMLElement {
     }
     return ch;
   }
+  // Sync support (cards that set SYNC_LISTS): edits carry an `updated` time and data version `v`,
+  // and deletes leave a marker in DELETED_LIST so a synced copy knows the record is gone.
+  _syncKind(eid) { return this.SYNC_LISTS ? this.SYNC_LISTS[eid] || null : null; }
+  _stamp(eid, d) { if (this._syncKind(eid)) { d.updated = Date.now(); d.v = d.v || 1; } return d; }
+  async _tombstone(eid, it) {
+    const kind = this._syncKind(eid), id = it ? parse(it.description).id : null;
+    if (!kind || !this.DELETED_LIST || !id) return true;
+    try {
+      await this._hass.callService("todo", "add_item", { entity_id: this.DELETED_LIST, item: String(id), description: JSON.stringify({ id, list: kind, deleted: Date.now(), summary: it.summary, v: 1 }) });
+      return true;
+    } catch (e) { this._toast(`⚠️ Deleted, but the sync marker didn't save: ${e.message || e}`); return false; }
+  }
   async _removeLog(eid, uid, label) {
-    try { await this._hass.callService("todo", "remove_item", { entity_id: eid, item: uid }); this._toast(`🗑️ Deleted: ${label}`); }
+    const it = this._items(eid).find((x) => x.uid === uid);
+    try { await this._hass.callService("todo", "remove_item", { entity_id: eid, item: uid }); await this._tombstone(eid, it); this._toast(`🗑️ Deleted: ${label}`); }
     catch (e) { this._toast(`⚠️ Couldn't delete: ${e.message || e}`); }
     this._state.confirmDel = null; this._render();
   }
@@ -596,6 +610,7 @@ class RoomCardBase extends HTMLElement {
     }
     if (JSON.stringify(d) === JSON.stringify(old)) { s.editLog = null; this._render(); return; }
     const summary = this._summaryFor(d, it.summary);
+    this._stamp(eid, d);
     try {
       await this._hass.callService("todo", "update_item", { entity_id: eid, item: it.uid, rename: summary, description: JSON.stringify(d) });
       this._toast(`✅ Saved: ${summary}`); s.editLog = null;
@@ -1508,7 +1523,7 @@ class ReptileRoomCard extends RoomCardBase {
 }
 
 // ======================= FISH =======================
-const F_TANKS = "todo.fish_tanks", F_LOG = "todo.fish_log", F_SUP = "todo.fish_supplies";
+const F_TANKS = "todo.fish_tanks", F_LOG = "todo.fish_log", F_SUP = "todo.fish_supplies", F_DEL = "todo.fish_deleted";
 const F_LABEL = { wc: "Water Change", test: "Test", feed: "Fed", loss: "Loss", birth: "Birth", berried: "Berried", molt: "Molt", filter: "Filter Clean", dose: "Dose", sale: "Sale", expense: "Expense", count: "Count", added: "Added", note: "Note", trim: "Trim" };
 const F_FIELDS = {
   wc: ["pct"], test: [], feed: ["what", "amount", "unit"], loss: ["what", "count"], birth: ["what", "count"], berried: ["count"], molt: ["what"], filter: ["what"], dose: ["what", "amount", "unit"],
@@ -1614,7 +1629,7 @@ const EXP_CATS = ["Shrimp", "Fish", "Snails", "Plants", "Equipment", "Food", "Su
 const sinceTxt = (s) => { if (!s) return ""; if (/^\d{4}-\d{2}-\d{2}$/.test(s)) { const d = daysBetween(s, todayStr()); return `${new Date(dnum(s)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })} (${d >= 60 ? `${Math.round(d / 30.4)} mo` : `${d} days`})`; } if (/^\d{4}-\d{2}$/.test(s)) return new Date(dnum(s + "-01")).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }); return s; };
 
 class FishRoomCard extends RoomCardBase {
-  constructor() { super(); this.LISTS = [F_TANKS, F_LOG, "todo.fish_notes", F_SUP]; this.SETTINGS_LIST = "todo.fish_notes"; this.PAGE = "fish"; this.ACCENTS = { aqua: "#3fc8c0", coral: "#f08a6c", violet: "#9b8cf0", gold: "#e2b54a", lime: "#8fd14f" }; this.THEME = F_THEME; }
+  constructor() { super(); this.LISTS = [F_TANKS, F_LOG, "todo.fish_notes", F_SUP, F_DEL]; this.SYNC_LISTS = { [F_TANKS]: "tanks", [F_LOG]: "log", [F_SUP]: "supplies" }; this.DELETED_LIST = F_DEL; this.SETTINGS_LIST = "todo.fish_notes"; this.PAGE = "fish"; this.ACCENTS = { aqua: "#3fc8c0", coral: "#f08a6c", violet: "#9b8cf0", gold: "#e2b54a", lime: "#8fd14f" }; this.THEME = F_THEME; }
   _model() {
     const logs = this._items(F_LOG).map((l) => ({ ...l, _d: parse(l.description) })).sort((a, b) => (a._d.sortKey || 0) - (b._d.sortKey || 0));
     const today = todayStr();
@@ -1989,7 +2004,7 @@ class FishRoomCard extends RoomCardBase {
   async _supSave(sup, changes, label) {
     const it = this._items(F_SUP).find((x) => x.uid === sup.uid);
     if (!it) { this._toast("⚠️ That supply is gone (deleted elsewhere?)"); return false; }
-    const d = { ...parse(it.description), ...changes };
+    const d = this._stamp(F_SUP, { ...parse(it.description), ...changes });
     try {
       await this._hass.callService("todo", "update_item", { entity_id: F_SUP, item: it.uid, description: JSON.stringify(d) });
       this._toast(`✅ ${label || it.summary} ${fmtNum(d.qty || 0)}${d.unit ? ` ${d.unit}` : ""}`);
@@ -2019,12 +2034,15 @@ class FishRoomCard extends RoomCardBase {
     if (exp && !/^\d{4}-\d{2}-\d{2}$/.test(exp)) { this._toast("Pick an expiry date"); return; }
     if (this._supList().some((x) => x.name.toLowerCase() === name.toLowerCase() && (!sup || x.uid !== sup.uid))) { this._toast(`${name} is already in Supplies`); return; }
     const old = sup ? parse((this._items(F_SUP).find((x) => x.uid === sup.uid) || {}).description) : {};
-    const d = { id: old.id || `sup-${Date.now()}` };
+    // keep any fields this form doesn't edit
+    const d = { ...old, id: old.id || `sup-${Date.now()}` };
+    ["qty", "unit", "low", "expires", "note"].forEach((k) => delete d[k]);
     if (qty) d.qty = +qty;
     if (g("sp_unit")) d.unit = g("sp_unit");
     if (low) d.low = +low;
     if (exp) d.expires = exp;
     if (g("sp_note")) d.note = g("sp_note");
+    this._stamp(F_SUP, d);
     s.busy = "sup"; this._render();
     try {
       if (sup) await this._hass.callService("todo", "update_item", { entity_id: F_SUP, item: sup.uid, rename: name, description: JSON.stringify(d) });
@@ -2038,7 +2056,9 @@ class FishRoomCard extends RoomCardBase {
     const s = this._state;
     if (s.confirmSupDel !== sup.uid) { s.confirmSupDel = sup.uid; this._render(); return; }
     try {
+      const it = this._items(F_SUP).find((x) => x.uid === sup.uid);
       await this._hass.callService("todo", "remove_item", { entity_id: F_SUP, item: sup.uid });
+      await this._tombstone(F_SUP, it);
       this._toast(`🗑️ Deleted: ${sup.name}`);
       Object.assign(s, { modal: null, supEdit: null, confirmSupDel: null });
     } catch (e) { this._toast(`⚠️ Couldn't delete: ${e.message || e}`); }
@@ -2081,7 +2101,7 @@ class FishRoomCard extends RoomCardBase {
       return { name: `fish-room-money-${year}.csv`, text: toCsv(rows), mime: "text/csv" };
     }
     const raw = (eid) => this._items(eid).map((x) => ({ summary: x.summary, status: x.status, description: x.description }));
-    const doc = { format: "fish-room-backup", version: 1, exported: new Date().toISOString(), lists: { tanks: raw(F_TANKS), log: raw(F_LOG), supplies: raw(F_SUP), notes: raw("todo.fish_notes") } };
+    const doc = { format: "fish-room-backup", version: 1, exported: new Date().toISOString(), lists: { tanks: raw(F_TANKS), log: raw(F_LOG), supplies: raw(F_SUP), notes: raw("todo.fish_notes"), deleted: raw(F_DEL) } };
     return { name: `fish-room-backup-${today}.json`, text: JSON.stringify(doc, null, 2), mime: "application/json" };
   }
   _download({ name, text, mime }) {

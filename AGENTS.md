@@ -63,6 +63,7 @@ Data lives in Home Assistant `local_todo` lists. Each item's `summary` is the di
 | `todo.fish_tanks` | One item per tank: id, group, size, wcDays (0 = no schedule), livestock [{name,count}], equipmentList [{name,kind,every,last}], planned, archived, waterPreset, waterParams [{k,lo,hi} (custom: k `c_<slug>`, n, u)], feedDays ("" = no schedule), food, fastDays ["Sun"...], doses [{what,amount,unit}] |
 | `todo.fish_log` | Dated events: wc, filter, sale, expense, added, loss, count, molt, berried, test, dose, feed... with tankId, what, count, pct, price, buyer, cat; test results flat as `p_<key>` (temp, ph, nh3, no2, no3, gh, kh, tds, po4, sg, alk, ca, mg, or `c_<slug>`); dose/feed amount, unit. `script.fish_log` takes `extra` (merged into the record, can't override id/type/date) and `detail` (appended to the summary) |
 | `todo.fish_supplies` | One item per supply (summary = name): id, qty, unit, low (reorder level), expires, note |
+| `todo.fish_deleted` | Sync markers for deleted fish records (see Sync contract) |
 | `todo.fish_notes` | Background note plus the `Page Settings` item for the Fish Room page |
 | `todo.isopods` | Isopod bins: care card JSON, count, added, notes, starter price/size, archived (archived sets status `completed`) |
 | `todo.isopod_log` | Colony log: `{type:"event", id, date, sortKey, species, event, qty, price, what, cat, buyer, note}`, weekly `{type:"week", week, done, missed}`, and legacy summary-only lines |
@@ -73,6 +74,19 @@ Data lives in Home Assistant `local_todo` lists. Each item's `summary` is the di
 | `todo.for_claude` | Open items saved for Claude; `ask-box-card` reads its `state` count and shows `"<n> saved for Claude"` when > 0 |
 
 `sortKey` = Phoenix local midnight of `date` in ms (UTC-7, no DST) plus the time-of-day part.
+
+## Sync contract (fish data, for the Android app)
+The fish lists are the data an app will two-way sync. Rules, so a synced copy stays right:
+- **Synced lists:** `todo.fish_tanks` (tanks), `todo.fish_log` (log), `todo.fish_supplies` (supplies). Each record's description is JSON with a stable `id` that never changes.
+- **Every write stamps** `updated` (ms since epoch) and `v` (data version, now `1`). The card does it via `_stamp(eid, d)` in `shared.js` (log edits, supplies); `script.fish_log` stamps new entries and any tank it changes; `script.fish_tank_update` stamps tank adds and edits. Newest `updated` wins on conflict.
+- **Every delete leaves a marker** in `todo.fish_deleted`: summary = the record id, description `{id, list: "tanks"|"log"|"supplies", deleted, summary, v}`. The card does it via `_tombstone(eid, item)` on log delete, Undo and supply delete. Anything else that removes a fish record (tools, scripts) must add the marker too. Tanks are archived (`archived: true`), not deleted.
+- **Keep fields you don't know about.** Edits merge into the stored record; never rebuild a record from only the fields a form shows.
+- **Empty means absent:** don't store `null` values, except `tankId: null` on log entries not tied to a tank ("General").
+- **Units are stored in US units** (°F, gallons, inches). An app may show metric, but converts only for display.
+- **Bump `v`** only for a breaking change to a record's shape, and ship the migration with it. Field names are frozen (see Rules).
+- **HA-only, not synced:** `todo.fish_notes` (Page Settings and the background note) and the Ask box.
+- **App writes:** straight to the lists (todo add/update/remove plus the stamp and marker rules above), so it works offline. Scripts stay for the dashboard, the Ask box and automations.
+- **Remote access:** Home Assistant Cloud remote UI is on, so a phone can reach HA away from home.
 
 ## Scripts the cards call (names are fixed)
 `script.reptile_log`, `script.reptile_update`, `script.reptile_assistant`, `script.fish_log`,

@@ -213,6 +213,7 @@ class RoomCardBase extends HTMLElement {
         if (it) {
           try {
             await this._hass.callService("todo", "remove_item", { entity_id: eid, item: it.uid });
+            await this._tombstone(eid, it);
             undone.push(it.summary);
             pending.splice(j, 1);
           } catch (e) { this._toast(`⚠️ Couldn't undo: ${e.message || e}`); return; }
@@ -242,8 +243,21 @@ class RoomCardBase extends HTMLElement {
     }
     return ch;
   }
+  // Sync support (cards that set SYNC_LISTS): edits carry an `updated` time and data version `v`,
+  // and deletes leave a marker in DELETED_LIST so a synced copy knows the record is gone.
+  _syncKind(eid) { return this.SYNC_LISTS ? this.SYNC_LISTS[eid] || null : null; }
+  _stamp(eid, d) { if (this._syncKind(eid)) { d.updated = Date.now(); d.v = d.v || 1; } return d; }
+  async _tombstone(eid, it) {
+    const kind = this._syncKind(eid), id = it ? parse(it.description).id : null;
+    if (!kind || !this.DELETED_LIST || !id) return true;
+    try {
+      await this._hass.callService("todo", "add_item", { entity_id: this.DELETED_LIST, item: String(id), description: JSON.stringify({ id, list: kind, deleted: Date.now(), summary: it.summary, v: 1 }) });
+      return true;
+    } catch (e) { this._toast(`⚠️ Deleted, but the sync marker didn't save: ${e.message || e}`); return false; }
+  }
   async _removeLog(eid, uid, label) {
-    try { await this._hass.callService("todo", "remove_item", { entity_id: eid, item: uid }); this._toast(`🗑️ Deleted: ${label}`); }
+    const it = this._items(eid).find((x) => x.uid === uid);
+    try { await this._hass.callService("todo", "remove_item", { entity_id: eid, item: uid }); await this._tombstone(eid, it); this._toast(`🗑️ Deleted: ${label}`); }
     catch (e) { this._toast(`⚠️ Couldn't delete: ${e.message || e}`); }
     this._state.confirmDel = null; this._render();
   }
@@ -595,6 +609,7 @@ class RoomCardBase extends HTMLElement {
     }
     if (JSON.stringify(d) === JSON.stringify(old)) { s.editLog = null; this._render(); return; }
     const summary = this._summaryFor(d, it.summary);
+    this._stamp(eid, d);
     try {
       await this._hass.callService("todo", "update_item", { entity_id: eid, item: it.uid, rename: summary, description: JSON.stringify(d) });
       this._toast(`✅ Saved: ${summary}`); s.editLog = null;
