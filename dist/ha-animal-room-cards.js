@@ -73,12 +73,12 @@ const readNum = (text, kind, label) => {
   const R = NUM_RULES[kind] || NUM_RULES.value;
   let s = String(text == null ? "" : text).trim();
   if (s === "") return { v: null };
+  if (/^-\s*\$?\s*[\d.,]*[1-9][\d.,]*%?$/.test(s)) return { err: `⚠️ ${label} Can't Be Negative` }; // "-5", "-1,000", "-$5" (not "-0")
   if (kind === "money") s = s.replace(/^\$\s*/, "");
   if (kind === "pct") s = s.replace(/\s*%$/, "");
   if (/^\d{1,3}(,\d{3})+(\.\d*)?$/.test(s)) s = s.replace(/,/g, "");
   if (R.whole && /^\d+\.0+$/.test(s)) s = s.replace(/\.0+$/, "");
   const range = `${R.min.toLocaleString("en-US")} To ${R.max.toLocaleString("en-US")}`;
-  if (/^-\s*(\d+\.?\d*|\.\d+)$/.test(s)) return { err: `⚠️ ${label} Can't Be Negative` };
   if (R.whole) {
     if (!/^\d+$/.test(s)) return { err: `⚠️ ${label} Must Be A Whole Number` };
   } else if (!/^(\d+\.?\d*|\.\d+)$/.test(s)) return { err: `⚠️ ${label} Must Be A Number` };
