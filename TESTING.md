@@ -5,9 +5,9 @@ The app (Android, Capacitor) is the main product; most users will never link Hom
 follows. Code rules are in `AGENTS.md`; the release steps are in `CLAUDE.md`.
 
 ## Where things stand (2026-12-16)
-- Round 7 (d8fe8cc, stream A): one edge left open, pending Stephen's call: when a count lowered by hand in Edit Tank
+- Round 7 (d8fe8cc, stream A): clean apart from one edge Stephen chose to leave (2026-12-16): when a count lowered by hand in Edit Tank
   is more than what is left after earlier entries are deleted, the tank goes to 0 on the way and the final count can
-  depend on delete order (A7/g2.js: 3 or 5). Everything else in round 7 was clean.
+  depend on delete order (A7/g2.js: 3 or 5). Everything else was clean. Next: Stephen's device checklist.
 - Rounds 1–6 done. Round 6 (f66c75c) found 1 data bug (a count changed by hand in Edit Tank between entries was
   lost when an earlier entry was deleted), fixed with test57 part 5 and in `script.fish_log_remove`; round 7 reruns A.
 - Earlier: Round 4 (122673c) found 6 data bugs, round 5 (e32bdb4) found 2 (a deleted Count's number came
