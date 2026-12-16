@@ -31,10 +31,14 @@ For the app test campaign (how test rounds run, helper briefs, what's already de
    `https://cdn.jsdelivr.net/gh/StephenEvans0906/ha-animal-room-cards@<full commit sha>/dist/ha-animal-room-cards.js`,
    and check that URL serves the same sha256 as your `dist/` file. Never use `@main` there: phones cache
    it for days. Tell Stephen in one or two lines what changed and whether a helper wrote it.
+   Whenever a push builds a new APK, put the download link and build number in that reply, every time (Stephen
+   doesn't want to scroll for it): https://github.com/StephenEvans0906/ha-animal-room-cards/releases/download/app-latest/fish-room.apk
+   (the build number is in the `app-latest` release notes).
 5. Ping his phone whenever a job finishes (done, failed, or stopped to wait for him), because he often
    isn't watching: call `notify.mobile_app_stephen_s_phone` (ha-mcp `ha_call_service`) with
    `title` like "🛠️ Workshop: done" / "🛠️ Workshop: needs you" and a one-line `message` (under ~90
-   characters so it isn't cut off), plus `data: {channel: "Workshop", tag: "workshop"}`. One ping per job,
+   characters so it isn't cut off), plus `data: {channel: "Workshop", tag: "workshop"}`. When the job built a new APK, also add
+   `clickAction` with the APK link to `data`, so tapping the ping downloads it. One ping per job,
    not per step. Never send these to anyone else.
 
 ## Boundaries
