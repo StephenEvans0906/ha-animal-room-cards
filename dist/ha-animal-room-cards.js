@@ -1540,7 +1540,19 @@ class ReptileRoomCard extends RoomCardBase {
       return `<button class="offrow" data-open="${esc(a.uid)}"><b>⚠️ ${esc(a.name)}</b> <span>${esc(bits.join(" · "))}</span></button>`;
     }).join("")}</div>` : "";
 
-    const tiles = live.slice().sort((a, b) => (rank[a.status] - rank[b.status]) || a.name.localeCompare(b.name)).map((a) => {
+    // Within each feeding group: Snakey, Betty, then snakes, lizards, frogs (each by species, then name)
+    const kind = (a) => {
+      if (a.id === "gtp") return 0;
+      if (a.id === "carpet") return 1;
+      const sp = `${a.species || ""} ${a.realName || ""}`;
+      if (/python|snake|boa|king/i.test(sp)) return 2;
+      if (/gecko|chameleon|lizard|skink|dragon|monitor|iguana|anole|tegu/i.test(sp)) return 3;
+      if (/frog|toad/i.test(sp)) return 4;
+      return 5;
+    };
+    const tileOrder = (a, b) => (rank[a.status] - rank[b.status]) || (kind(a) - kind(b))
+      || (a.species || "").localeCompare(b.species || "", undefined, { sensitivity: "base" }) || a.name.localeCompare(b.name);
+    const tiles = live.slice().sort(tileOrder).map((a) => {
       const lf = a.lastFeed ? `Fed ${ago(a.lastFeed._d.date)}` : "";
       return `<button class="tile st-${a.status}" data-open="${esc(a.uid)}">
         <div class="tname">${esc(a.name)}</div>
