@@ -279,7 +279,8 @@
   // Later entries remember numbers and dates that included the deleted entry e; they are brought in step in the same save:
   // livestock: the later entries of that row lose e's share from their "before" (and "after", up to and including the
   //   first later Count, which set the number outright), so deleting them later goes back to a number without e;
-  //   a row e made passes "made" on, so the row still goes when the last of its entries does.
+  //   a row e made passes "made" on, so the row still goes when the last of its entries does; a deleted Count passes its
+  //   "before" (or "made") to the first later entry of that row.
   // filter: a later clean whose "before" was e's date gets e's own "before" instead.
   function laterFixups(lists, it, e, tid, kept, ops, now) {
     const fx = isObj(e.fx) ? e.fx : null;
@@ -298,6 +299,18 @@
         if (o.type !== "count") nfx.to = Math.max(0, o.fx.to - share);
         ch.set(p.x.uid, { ...o, fx: nfx, updated: now });
         if (o.type === "count") break;
+      }
+    }
+    // a deleted Count (left as it is): the first later entry of that row found the number it set. A later Count takes the
+    // deleted Count's "before" instead; any later entry takes "made", so the row still goes with its last entry.
+    if (typeof fx.row === "string" && typeof fx.to === "number" && e.type === "count" && kept) {
+      const later = all.filter((p) => p.o.fx.row === fx.row && typeof p.o.fx.to === "number" && laterThan(p.o, e)).sort((a, b) => (Number(a.o.ts) || 0) - (Number(b.o.ts) || 0));
+      const p = later[0];
+      if (p && (p.o.type === "count" || fx.made)) {
+        const nfx = { ...p.o.fx };
+        if (p.o.type === "count") { delete nfx.from; delete nfx.made; if (fx.made) nfx.made = true; else if (typeof fx.from === "number") nfx.from = fx.from; }
+        else nfx.made = true;
+        ch.set(p.x.uid, { ...p.o, fx: nfx, updated: now });
       }
     }
     if (isObj(fx.gear)) {

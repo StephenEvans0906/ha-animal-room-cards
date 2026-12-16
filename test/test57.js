@@ -45,4 +45,14 @@ for (let run = 0; run < 400; run++) {
     assert.strictEqual(tk().equipmentList[0].last, exp, `run ${run}: ${ents.map((e) => e.d).join(" ")}`);
   }
 }
+// 3 (round 5): a deleted Count passes its "before" to a later Count, and "made" to the next entry of its row
+{
+  const { log, rm, tk } = setup({ id: "a", name: "A", group: "Fish", livestock: [{ name: "Neon", count: 15 }], updated: 1, v: 1 });
+  const c9 = log({ tank: "A", type: "count", what: "Neon", count: 9 }), c20 = log({ tank: "A", type: "count", what: "Neon", count: 20 });
+  assert.strictEqual(rm(c9).kept, "Count Kept: Changed Since"); assert.strictEqual(tk().livestock[0].count, 20);
+  rm(c20); assert.strictEqual(tk().livestock[0].count, 15, "no Count left: back to 15, not the deleted 9");
+  const cr = log({ tank: "A", type: "count", what: "Rili", count: 11, as_new: true }), ad = log({ tank: "A", type: "added", what: "Rili", count: 5 });
+  assert.strictEqual(tk().livestock.find((x) => x.name === "Rili").count, 16);
+  rm(cr); rm(ad); assert.deepStrictEqual(tk().livestock, [{ name: "Neon", count: 15 }], "no Rili entries left: no Rili row");
+}
 console.log("test57 ok");
