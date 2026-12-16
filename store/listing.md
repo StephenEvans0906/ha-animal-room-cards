@@ -4,6 +4,8 @@
 **Package (permanent):** app.siphon.tanks
 **Category:** Lifestyle (or Tools) · **Tags:** aquarium, fish, pets
 **Contains ads:** No · **In-app purchases:** No
+**Contact email:** siphon.app.help@gmail.com
+
 **Privacy policy:** https://stephenevans0906.github.io/ha-animal-room-cards/privacy.html
 
 ## Short description (max 80)

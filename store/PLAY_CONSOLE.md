@@ -28,7 +28,7 @@ The dashboard shows a "Set up your app" task list (also under Policy and program
 1. **Privacy policy:** paste `https://stephenevans0906.github.io/ha-animal-room-cards/privacy.html`
 2. **App access:** choose "All functionality is available without special access".
 3. **Ads:** choose "No, my app does not contain ads".
-4. **Content rating:** start the questionnaire. Email: yours. Category: utility / reference (not a game, not social). Answer No to violence, sexual content, gambling, drugs, and user-generated content shared with others. Expected result: Everyone.
+4. **Content rating:** start the questionnaire. Email: siphon.app.help@gmail.com. Category: utility / reference (not a game, not social). Answer No to violence, sexual content, gambling, drugs, and user-generated content shared with others. Expected result: Everyone.
 5. **Target audience and content:** choose 18 and over (safest for an app not made for children; the app is not aimed at kids). Answer No to "appeals to children".
 6. **Data safety:**
    - Does your app collect or share any of the required user data types? **No.**
@@ -54,7 +54,7 @@ Open **Grow users**, then **Store presence**, then **Main store listing**.
 - **Feature graphic:** upload `feature-graphic.png` (1024x500).
 - **Phone screenshots:** upload all seven from `store/screenshots/`, in order 1 to 7 (at least 2 are required).
 - Tablet screenshots are optional; skip for now.
-- Under **Store settings** (or in the listing page): **Category:** Lifestyle (Tools is also fine); **Tags:** aquarium, fish, pets. **Contact details:** an email (required), website optional.
+- Under **Store settings** (or in the listing page): **Category:** Lifestyle (Tools is also fine); **Tags:** aquarium, fish, pets. **Contact details:** siphon.app.help@gmail.com (required), website optional.
 - Choose **Save**.
 
 ## 4. Closed Testing Track
@@ -62,7 +62,7 @@ Open **Grow users**, then **Store presence**, then **Main store listing**.
 1. Go to **Test and release**, then **Testing**, then **Closed testing**. (Older layouts: Release, Testing.)
 2. Use the default track ("Closed testing - Alpha") or **Create track**. One track is plenty.
 3. **Countries/regions:** open the **Countries/regions** tab, choose Add countries, and tick where testers live (or all). Save.
-4. **Testers tab:** choose **Create email list**, name it "Siphon testers", and add Gmail addresses (12 or more; add 15 to be safe). Alternatively enter a Google Group email, which is easier to grow later. Tick the list and set the feedback email or URL (your email). Save.
+4. **Testers tab:** choose **Create email list**, name it "Siphon testers", and add Gmail addresses (12 or more; add 15 to be safe). Alternatively enter a Google Group email, which is easier to grow later. Tick the list and set the feedback email or URL (siphon.app.help@gmail.com). Save.
 5. Choose **Create new release** (on the Releases tab).
 6. **Play App Signing:** accept if prompted.
 7. **App bundles:** choose Upload and select `siphon.aab`. Wait for it to process.
