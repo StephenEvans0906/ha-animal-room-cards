@@ -78,11 +78,9 @@ being two saves (owner sync only) · the toast covering a button at 200% text (t
 Fed amount · old entries from before `fx` existed, edited to a new tank · "Import didn't finish" wording on
 restore · a kill before the journal was written loses that save (no success toast was shown).
 
-## Next, after the clean round and Stephen's device checklist (agreed 2026-12-16)
-One copy of the fish rules: the HA dashboard card runs `app/www/fishlogic.js` (bundled into dist) for logging, delete,
-undo and tank edits, and saves through the plain todo actions, as the phone app does. Keep `script.fish_log` only for
-voice (test35 checks it); retire `script.fish_log_remove` once the card no longer calls it. Add a test that runs the
-card against a fake HA with real todo actions, including a save that fails halfway. Phone app untouched.
+## Done: one copy of the fish rules (2026-12-16)
+The dashboard card runs `app/www/fishlogic.js` and saves with plain todo actions (see AGENTS.md); test61 covers parity
+with the phone, a save failing halfway, and saves made at the same time.
 
 ## Open questions for Stephen (not blocking testing)
 - Whether to allow deleting a tank (today: Archive only).

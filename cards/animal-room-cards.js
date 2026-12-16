@@ -1012,6 +1012,75 @@ const sinceTxt = (s) => { if (!s) return ""; s = String(s); if (realDate(s)) { c
 
 class FishRoomCard extends RoomCardBase {
   constructor() { super(); this.LISTS = [F_TANKS, F_LOG, "todo.fish_notes", F_SUP, F_DEL]; this.SYNC_LISTS = { [F_TANKS]: "tanks", [F_LOG]: "log", [F_SUP]: "supplies" }; this.DELETED_LIST = F_DEL; this.SETTINGS_LIST = "todo.fish_notes"; this.PAGE = "fish"; this.ACCENTS = { aqua: "#3fc8c0", coral: "#f08a6c", violet: "#9b8cf0", gold: "#e2b54a", lime: "#8fd14f" }; this.THEME = F_THEME; }
+  // ---- one copy of the fish rules: on the dashboard the card runs app/www/fishlogic.js (bundled) and saves with plain todo
+  // actions, as the phone does. The phone app (hass.local) already runs the same rules behind its stand-in. Config
+  // `use_scripts: true` goes back to the Home Assistant scripts.
+  _fishLocal(service) {
+    const FL = typeof window !== "undefined" && window.FishLogic;
+    return !!(FL && FL.SCRIPTS && FL.SCRIPTS[service] && this._hass && !this._hass.local && !(this._config && this._config.use_scripts));
+  }
+  _hasScript(name) { return this._fishLocal(name) || super._hasScript(name); }
+  _script(service, data) {
+    if (!this._fishLocal(service)) return super._script(service, data);
+    // one save at a time, each worked out from the lists as Home Assistant has them now
+    const run = () => this._fishRun(service, data).catch((e) => ({ ok: false, error: (e && e.message) || String(e) }));
+    const p = (this._fishQ || Promise.resolve()).then(run, run);
+    this._fishQ = p.catch(() => {});
+    return p;
+  }
+  async _fishRead(eid) {
+    const res = await this._hass.connection.sendMessagePromise({ type: "call_service", domain: "todo", service: "get_items", target: { entity_id: eid }, service_data: { status: ["needs_action", "completed"] }, return_response: true });
+    const items = res && res.response && res.response[eid] && res.response[eid].items;
+    if (!Array.isArray(items)) throw new Error(`Couldn't read ${eid}`);
+    return items.map((x) => ({ uid: x.uid, summary: x.summary, status: x.status, description: x.description == null ? "" : x.description }));
+  }
+  async _fishRun(service, data) {
+    const FL = window.FishLogic, EID = { tanks: F_TANKS, log: F_LOG, supplies: F_SUP, deleted: F_DEL };
+    const lists = {};
+    try { await Promise.all(Object.keys(EID).map(async (n) => { lists[n] = await this._fishRead(EID[n]); })); }
+    catch (e) { return { ok: false, error: `Couldn't read the fish lists: ${(e && e.message) || e}. Nothing changed.` }; }
+    const { result, ops } = FL.SCRIPTS[service](lists, data || {}, { now: Date.now(), tz: window.ARC_DEVICE_DATES ? null : -420, source: "ha" });
+    if (!result.ok || !ops.length) return result;
+    const svc = (name, d) => this._hass.callService("todo", name, d);
+    const was = (op) => lists[op.list].find((x) => x.uid === op.uid);
+    const done = [];
+    try {
+      for (const op of ops) {
+        const entity_id = EID[op.list];
+        if (op.op === "add") {
+          await svc("add_item", { entity_id, item: op.summary, ...(op.description != null ? { description: String(op.description) } : {}) });
+        } else if (op.op === "update") {
+          const before = was(op);
+          await svc("update_item", { entity_id, item: op.uid, ...(op.rename != null ? { rename: String(op.rename) } : {}), ...(op.description != null ? { description: String(op.description) } : {}), ...(op.status ? { status: op.status } : {}) });
+          done.push({ op, before }); continue;
+        } else if (op.op === "remove") {
+          const before = was(op);
+          await svc("remove_item", { entity_id, item: op.uid });
+          done.push({ op, before }); continue;
+        }
+        done.push({ op });
+      }
+    } catch (e) {
+      // put back what this save already wrote, newest first, so a save is all or nothing
+      const why = (e && e.message) || String(e);
+      let undone = true;
+      for (const { op, before } of done.reverse()) {
+        try {
+          const entity_id = EID[op.list];
+          if (op.op === "add") {
+            const it = (await this._fishRead(entity_id)).find((x) => x.summary === op.summary && x.description === String(op.description ?? ""));
+            if (it) await svc("remove_item", { entity_id, item: it.uid });
+          } else if (op.op === "update" && before) {
+            await svc("update_item", { entity_id, item: before.uid, rename: before.summary, description: before.description, status: before.status });
+          } else if (op.op === "remove" && before) {
+            await svc("add_item", { entity_id, item: before.summary, description: before.description });
+          }
+        } catch (e2) { undone = false; }
+      }
+      return { ok: false, error: undone ? `${why}. Nothing changed.` : `${why}. Part of it was saved: check this tank and the log.` };
+    }
+    return result;
+  }
   _model() {
     const logs = this._items(F_LOG).filter((l) => l && typeof l === "object").map((l) => ({ ...l, _d: cleanLog(parse(l.description)) })).sort((a, b) => (a._d.sortKey || 0) - (b._d.sortKey || 0));
     const today = todayStr();

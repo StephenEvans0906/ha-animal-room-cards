@@ -49,10 +49,15 @@
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const sameKeys = (a, b) => { const k = Object.keys(a).sort(); return k.length === Object.keys(b).length && k.every((x) => same(a[x], b[x])); };
   const pad = (n) => String(n).padStart(2, "0");
-  const localDate = (ms) => { const t = new Date(ms); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`; };
+  // tz: minutes east of UTC for a fixed zone (the dashboard passes Phoenix, -420, as Home Assistant's scripts use); none = this device
+  const localDate = (ms, tz) => {
+    if (tz != null) { const t = new Date(ms + tz * 60000); return `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`; }
+    const t = new Date(ms); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`;
+  };
   // ms since local midnight of `ms`, added to local midnight of `date`: keeps same-day entries in time order
-  const sortKeyFor = (date, ms) => {
+  const sortKeyFor = (date, ms, tz) => {
     const [y, m, d] = date.split("-").map(Number);
+    if (tz != null) { const DAY = 86400000, since = (((ms + tz * 60000) % DAY) + DAY) % DAY; return Date.UTC(y, m - 1, d) - tz * 60000 + since; }
     const t = new Date(ms);
     const since = ms - new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime();
     return new Date(y, m - 1, d).getTime() + since;
@@ -95,7 +100,7 @@
   function fishLog(lists, args = {}, opts = {}) {
     const now = opts.now != null ? opts.now : Date.now();
     const a = args || {};
-    const d = a.date ? str(a.date) : localDate(now);
+    const d = a.date ? str(a.date) : localDate(now, opts.tz);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return { result: { ok: false, error: `Date must be YYYY-MM-DD, not ${d}` }, ops: [] };
     const ev = str(a.type === undefined ? "note" : a.type).toLowerCase().trim();
     const tq = str(a.tank).toLowerCase().trim();
@@ -110,7 +115,7 @@
     let id = `app-${now}`;
     for (let i = 2; logIds.has(id); i++) id = `app-${now}-${i}`;
 
-    let e = { id, tankId: t ? t.id : null, type: ev, date: d, sortKey: sortKeyFor(d, now), ts: now, source: "app", updated: now, v: DATA_VERSION };
+    let e = { id, tankId: t ? t.id : null, type: ev, date: d, sortKey: sortKeyFor(d, now, opts.tz), ts: now, source: opts.source || "app", updated: now, v: DATA_VERSION };
     if (a.what) e.what = a.what;
     if (given(a.count)) e.count = toInt(a.count);
     if (given(a.pct)) e.pct = toInt(a.pct);
@@ -455,7 +460,7 @@
     const what = str(ls[i].name), have = countOf(ls[i].count);
     if (have !== null && n > have) return bad(`Only ${have} ${what} in ${src.t.name}`);
     const extra = a.note ? ` · ${a.note}` : "", date = a.date ? { date: a.date } : {};
-    const o = { now, exactRow: true };
+    const o = { ...opts, now, exactRow: true };
     const out = fishLog(lists, { tank: src.t.id, type: "loss", what, count: n, note: `Moved to ${dst.t.name}${extra}`, ...date }, o);
     if (!out.result.ok) return bad(out.result.error);
     const lossAdd = out.ops[out.ops.length - 1];
