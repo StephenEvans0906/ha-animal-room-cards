@@ -142,6 +142,7 @@
       const { tank: nt, fx } = tankEffect(t, ev, str(a.what).toLowerCase().trim(), given(a.count) ? toInt(a.count) : 0, d, a.what, a.as_new === true, opts.exactRow === true);
       if (titem) {
         if (!same(nt, t)) ops.push({ op: "update", list: "tanks", uid: titem.uid, description: JSON.stringify(stamp(nt, now)) });
+        if (fx && fx.gear) lateCleanBefore(fx, t, items(lists, "log").map((x) => parse(x.description)).filter(isObj), d);
         if (fx && (!same(nt, t) || fx.gear)) e.fx = { ...fx, tank: t.id };
       }
     }
@@ -274,6 +275,21 @@
     if (kept) result.kept = kept;
     return { result, ops };
   }
+  // A clean logged late (older than the gear's "last cleaned") has no previous date of its own. It takes the date the newer
+  // clean(s) found before them, when that is older than this clean and no clean entry holds it, so deleting the newer
+  // clean and then this one still ends on the date the gear had before any of them.
+  function lateCleanBefore(fx, t, logs, d) {
+    const eq = Array.isArray(t.equipmentList) ? t.equipmentList : [];
+    for (const name of Object.keys(fx.gear)) {
+      const g = eq.find((x) => isObj(x) && str(x.name) === name);
+      if (fx.gear[name] !== "" || !g || !validDate(g.last) || g.last <= d) continue;
+      const mine = logs.filter((o) => onTank(o, t.id) && isObj(o.fx.gear) && Object.prototype.hasOwnProperty.call(o.fx.gear, name));
+      const ons = new Set(mine.map((o) => (validDate(o.fx.on) ? o.fx.on : str(o.date))));
+      let best = "";
+      for (const o of mine) { const p = str(o.fx.gear[name]); if (validDate(p) && p < d && p > best && !ons.has(p)) best = p; }
+      fx.gear[name] = best;
+    }
+  }
   // was log entry o logged after entry e? A Count replaces the number when it is logged, whatever its date: one logged
   // before e was already in the number e changed, one logged after it replaced it. Entries without ts: by date, then ts.
   const laterThan = (o, e) => {
@@ -281,7 +297,8 @@
     if (a > 0 && b > 0) return a > b;
     return str(o.date) > str(e.date) || (str(o.date) === str(e.date) && a > b);
   };
-  const onTank = (o, tid) => (isObj(o.fx) && given(o.fx.tank) ? o.fx.tank : o.tankId) === tid;
+  // the tank an entry changed: fx.tank; fx without a tank ({}) changed none, whatever Edit Entry set; no fx (old entries): tankId
+  const onTank = (o, tid) => (isObj(o.fx) ? given(o.fx.tank) && o.fx.tank === tid : o.tankId === tid);
   // The tank as it would be without log entry e. others: the tank's other log entries (to see what came after).
   const revertOnTank = (t, e, others) => revertInfo(t, e, others).tank;
   // {tank, kept}: kept says why the tank was deliberately left as it is ("Count Kept: Recounted Since").

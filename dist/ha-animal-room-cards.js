@@ -1824,7 +1824,12 @@ class ReptileRoomCard extends RoomCardBase {
     if (!a) return;
     r.getElementById("editbtn")?.addEventListener("click", () => { s.editing = a.uid; this._render(); });
     r.getElementById("archbtn")?.addEventListener("click", async () => {
-      if (!a.archived && s.confirmArch !== a.uid) { s.confirmArch = a.uid; this._render(); return; }
+      if (!a.archived && s.confirmArch !== a.uid) {
+        s.confirmArch = a.uid; this._render();
+        this._armFor("arch", () => s.confirmArch === a.uid, () => { s.confirmArch = null; const b = this.shadowRoot.getElementById("archbtn"); if (b) b.textContent = "🗄️ Archive"; });
+        return;
+      }
+      if (!a.archived && this._armFresh("arch")) return; // the second half of a double tap is not the confirm
       s.confirmArch = null;
       const res = await this._script("reptile_update", { animal: a.realName, changes: { archived: !a.archived } });
       if (res.ok) { this._toast(`✅ ${a.archived ? "Unarchived" : "Archived"} ${a.name}`); s.open = null; } else this._toast(`⚠️ Not saved: ${res.error}`);
@@ -2275,8 +2280,13 @@ class FishRoomCard extends RoomCardBase {
     if (this._edKey && this._edSig() !== this._edClean) this._toast("Discarded Changes");
     return true;
   }
-  // ✕ on Edit Tank goes back to that tank's popup
-  _closeTo() { const s = this._state; if (s.editing && !s.modal) { s.editing = null; this._render(); return true; } return false; }
+  // ✕ on Edit Tank or Edit Entry goes back to that tank's popup (a note typed there stays, and is still guarded)
+  _closeTo() {
+    const s = this._state;
+    if (s.editLog && s.open && !s.modal) { s.editLog = null; this._render(); return true; }
+    if (s.editing && !s.modal) { s.editing = null; this._render(); return true; }
+    return false;
+  }
   _viewKey() { const s = this._state; return [s.open, s.modal, s.editing, s.moving].map((x) => x || "").join("|"); }
   _keepSelect(id) { return /^(mv_|f_unit$|f_cat$)/.test(id); }
   // Edit Entry: values an entry can't lose, and a plain statement that editing never changes the tank
@@ -2546,9 +2556,10 @@ class FishRoomCard extends RoomCardBase {
     fields.wcDays = wc.v != null ? wc.v : 30;
     const fo = readNum(g("ed_founders"), "count", "Founders"); if (bad(fo)) return;
     const planned = !!r.getElementById("ed_planned")?.checked;
-    // a start date follows the date rules (free text such as "2024-05" or "spring" is still fine); one left as saved is not re-checked.
+    // a start date follows the date rules (free text such as "2024-05" or "spring" is still fine); one left as saved is not re-checked,
+    // unless Planned was just unticked and it is still ahead.
     // A tank can be from 1900 on; a planned one can start up to 2 years ahead.
-    if (/^\d{4}-\d{2}-\d{2}$/.test(fields.started) && (fields.started !== String(rawT.started ?? "") || (!planned && fields.started > addDays(todayStr(), 1))) && bad(readDate(fields.started, { label: "Start Date", min: "1900-01-01", ...(planned ? { max: addDays(todayStr(), 730) } : {}) }))) return;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(fields.started) && (fields.started !== String(rawT.started ?? "") || (!planned && rawT.planned && fields.started > addDays(todayStr(), 1))) && bad(readDate(fields.started, { label: "Start Date", min: "1900-01-01", ...(planned ? { max: addDays(todayStr(), 730) } : {}) }))) return;
     fields.founders = fo.v != null ? fo.v : "";
     if (!t) {
       const ch = this._diff({}, fields);
@@ -3957,7 +3968,12 @@ class IsopodRoomCard extends RoomCardBase {
 
   async _archiveBin(b) {
     const s = this._state, d = b._d;
-    if (!d.archived && s.confirmArch !== b.summary) { s.confirmArch = b.summary; this._render(); return; }
+    if (!d.archived && s.confirmArch !== b.summary) {
+      s.confirmArch = b.summary; this._render();
+      this._armFor("arch", () => s.confirmArch === b.summary, () => { s.confirmArch = null; const x = this.shadowRoot.getElementById("archbtn"); if (x) x.textContent = "🗄️ Archive"; });
+      return;
+    }
+    if (!d.archived && this._armFresh("arch")) return; // the second half of a double tap is not the confirm
     s.confirmArch = null;
     const nextArchived = !d.archived;
     const next = { ...d, archived: nextArchived };

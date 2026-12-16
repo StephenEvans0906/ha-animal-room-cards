@@ -233,7 +233,12 @@ class IsopodRoomCard extends RoomCardBase {
 
   async _archiveBin(b) {
     const s = this._state, d = b._d;
-    if (!d.archived && s.confirmArch !== b.summary) { s.confirmArch = b.summary; this._render(); return; }
+    if (!d.archived && s.confirmArch !== b.summary) {
+      s.confirmArch = b.summary; this._render();
+      this._armFor("arch", () => s.confirmArch === b.summary, () => { s.confirmArch = null; const x = this.shadowRoot.getElementById("archbtn"); if (x) x.textContent = "🗄️ Archive"; });
+      return;
+    }
+    if (!d.archived && this._armFresh("arch")) return; // the second half of a double tap is not the confirm
     s.confirmArch = null;
     const nextArchived = !d.archived;
     const next = { ...d, archived: nextArchived };
