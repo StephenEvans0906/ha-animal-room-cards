@@ -90,7 +90,7 @@ const backup = (over = {}) => J({
   assert.ok($("pastebox").classList.contains("hidden"), "paste box closed after import");
   // second import says it replaces
   $("pasteopen").click(); $("pastetext").value = backup({ supplies: [] }); $("pastego").click();
-  assert.strictEqual(t("pgo"), "Replace Phone Data", "replace wording when data exists");
+  assert.strictEqual(t("pgo"), "Replace Everything", "replace wording when data exists");
   assert.ok(t("p_detail").includes("replaces everything on the phone"), "replace warning");
   $("pgo").click(); await tick();
   assert.strictEqual(t("c_sup"), "0", "replaced");

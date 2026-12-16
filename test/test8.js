@@ -265,8 +265,8 @@ async function run() {
   r.getElementById("moneyopen").click(); await tick();
   const rMoneyTxt = txt(r.querySelector(".modal"));
   assert.strictEqual(txt(r.querySelector(".mtitle")), "Money");
-  assert.ok(rMoneyTxt.includes("All time spent") && rMoneyTxt.includes("This year spent") && rMoneyTxt.includes("Spending by Category") && rMoneyTxt.includes("Every Purchase"));
-  assert.ok(!rMoneyTxt.includes("Every Sale") && !rMoneyTxt.includes("Buyers") && !rMoneyTxt.includes("All time in") && !rMoneyTxt.includes("Net"), "Reptiles Money modal hides sales sections when no sales");
+  assert.ok(rMoneyTxt.includes("All Time Spent") && rMoneyTxt.includes("This Year Spent") && rMoneyTxt.includes("Spending by Category") && rMoneyTxt.includes("Every Purchase"));
+  assert.ok(!rMoneyTxt.includes("Every Sale") && !rMoneyTxt.includes("Buyers") && !rMoneyTxt.includes("All Time In") && !rMoneyTxt.includes("Net"), "Reptiles Money modal hides sales sections when no sales");
   assert.ok(r.getElementById("moneybuy") && r.getElementById("moneysale"), "Money modal ends with Purchase & Sale buttons");
   r.getElementById("close").click(); await tick();
 
@@ -274,7 +274,7 @@ async function run() {
   f.getElementById("moneyopen").click(); await tick();
   const fMoneyTxt = txt(f.querySelector(".modal"));
   assert.strictEqual(txt(f.querySelector(".mtitle")), "Money");
-  for (const h of ["All time in", "All time spent", "Net", "Every Sale", "By Tank", "Spending by Category", "Every Purchase", "Buyers", "repeat ×2"]) {
+  for (const h of ["All Time In", "All Time Spent", "Net", "Every Sale", "By Tank", "Spending by Category", "Every Purchase", "Buyers", "repeat ×2"]) {
     assert.ok(fMoneyTxt.includes(h), `Fish Money modal missing "${h}"`);
   }
   f.getElementById("close").click(); await tick();
@@ -283,7 +283,7 @@ async function run() {
   iso.getElementById("moneyopen").click(); await tick();
   const iMoneyTxt = txt(iso.querySelector(".modal"));
   assert.strictEqual(txt(iso.querySelector(".mtitle")), "Money");
-  for (const h of ["All time in", "$55", "All time spent", "$18", "Every Sale", "By Species", "Spending by Category", "Every Purchase", "Buyers", "Sam", "Alex"]) {
+  for (const h of ["All Time In", "$55", "All Time Spent", "$18", "Every Sale", "By Species", "Spending by Category", "Every Purchase", "Buyers", "Sam", "Alex"]) {
     assert.ok(iMoneyTxt.includes(h), `Isopod Money modal missing "${h}"`);
   }
   iso.getElementById("close").click(); await tick();

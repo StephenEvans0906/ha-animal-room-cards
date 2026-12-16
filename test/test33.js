@@ -86,9 +86,9 @@ setTimeout(async () => {
     const head = txt(r.querySelector(".head .big"));
 
     // ---- header counts ----
-    assert.ok(head.includes("1 Tank Out of Range"), "header counts out-of-range tanks: " + head);
+    assert.ok(head.includes("1 Out Of Range"), "header counts out-of-range tanks: " + head);
     assert.ok(head.includes("1 Feeding Due"), "header counts feedings due: " + head);
-    assert.ok(head.includes("2 Supplies Low or Expiring"), "header counts low/expiring supplies: " + head);
+    assert.ok(head.includes("2 Supplies Low"), "header counts low/expiring supplies: " + head);
 
     // ---- tiles ----
     const t1 = r.querySelector("[data-open='t1']");

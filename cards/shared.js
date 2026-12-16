@@ -451,7 +451,7 @@ class RoomCardBase extends HTMLElement {
   }
   _itemFooterHtml({ archived, confirmKey, extraHtml = "" }) {
     const conf = this._state.confirmArch === confirmKey;
-    return `<div class="foot"><button class="link" id="editbtn">✏️ Edit</button><button class="link danger" id="archbtn">${archived ? "♻️ Unarchive" : conf ? "Tap Again To Archive" : "🗄️ Archive"}</button>${extraHtml}</div>`;
+    return `<div class="foot"><button class="link" id="editbtn">✏️ Edit</button>${extraHtml}<button class="link danger footarch" id="archbtn">${archived ? "♻️ Unarchive" : conf ? "Tap Again To Archive" : "🗄️ Archive"}</button></div>`;
   }
   _itemModalHtml({ titleHtml, subtitle = "", alerts = [], quickHtml = "", statusHtml = "", blocksHtml = "", logFormHtml = "", recentHtml = "", detailsTitle = "Details & Notes", detailsHtml = "", footerHtml = "" }) {
     return `<div class="overlay" id="ov"><div class="modal"><div class="mhead"><div class="mtitle">${titleHtml}</div><button class="x" id="close">✕</button></div>
@@ -479,7 +479,7 @@ class RoomCardBase extends HTMLElement {
       <div><div class="muted small">Spent This Year</div><div class="big">${fmtMoney(yearSpent)}</div></div>
       ${hasSales ? `<div><div class="muted small">Net This Year</div><div class="big ${net >= 0 ? "pos" : "neg"}">${net >= 0 ? "+" : "−"}${fmtMoney(Math.abs(net))}</div></div>` : ""}
       ${extraStatsHtml}
-      <div class="muted small" style="flex-basis:100%">${noteLine ? `${esc(noteLine)}<br>` : ""}${msg ? `${msg}<br>` : ""}Tap For Sales, Purchases &amp; Net ›</div>
+      <div class="muted small" style="flex-basis:100%">${noteLine ? `${esc(noteLine)}<br>` : ""}${msg ? `${msg}<br>` : ""}Tap For Details ›</div>
     </button>`;
   }
   // long Money lists show the newest N with a Show More button (like Recent in the item popup)
@@ -509,11 +509,11 @@ class RoomCardBase extends HTMLElement {
       kvs.push([`Spent (${pick})`, fmtMoney(allSpent)]);
       if (hasSales) kvs.push([`Net (${pick})`, `<b class="${pNet >= 0 ? "pos" : "neg"}">${pNet >= 0 ? "+" : "−"}${fmtMoney(Math.abs(pNet))}</b>`]);
     } else {
-    if (hasSales) kvs.push(["All time in", `${fmtMoney(allIn)} from ${realSales.length} sale${realSales.length === 1 ? "" : "s"}${trades.length ? ` · ${trades.length} trade${trades.length === 1 ? "" : "s"}` : ""}`]);
-    kvs.push(["All time spent", fmtMoney(allSpent)]);
+    if (hasSales) kvs.push(["All Time In", `${fmtMoney(allIn)} from ${realSales.length} sale${realSales.length === 1 ? "" : "s"}${trades.length ? ` · ${trades.length} trade${trades.length === 1 ? "" : "s"}` : ""}`]);
+    kvs.push(["All Time Spent", fmtMoney(allSpent)]);
     if (hasSales) kvs.push(["Net", `<b class="${net >= 0 ? "pos" : "neg"}">${net >= 0 ? "+" : "−"}${fmtMoney(Math.abs(net))}</b>`]);
-    if (hasSales) kvs.push(["This year in", fmtMoney(yearIn)]);
-    kvs.push(["This year spent", fmtMoney(yearSpent)]);
+    if (hasSales) kvs.push(["This Year In", fmtMoney(yearIn)]);
+    kvs.push(["This Year Spent", fmtMoney(yearSpent)]);
     }
     if (pick !== "all" && !sales.length && !spends.length) kvs.push(["", `<span class="muted">Nothing logged in ${pick}</span>`]);
     extraKvs.forEach(([k, v]) => { if (v) kvs.push([k, v]); });
@@ -558,7 +558,7 @@ class RoomCardBase extends HTMLElement {
           if (!hasSales) return `<div class="kv"><span>${esc(k)}</span><span>${fmtMoney(v.spent)} spent</span></div>`;
           const n = v.rev - v.spent;
           const range = v.last ? (v.first === v.last ? prettyShort(v.first) : `${prettyShort(v.first)} – ${prettyShort(v.last)}`) : "";
-          return `<div class="kv kv-stack"><span>${esc(k)}</span><span>${v.n ? `${fmtMoney(v.rev)} in · ${v.cnt ? `${v.cnt} sold · ${fmtMoney(v.rev / v.cnt)} each` : `${v.n} sale${v.n > 1 ? "s" : ""}`}` : "No sales yet"}${v.spent ? `<br>${fmtMoney(v.spent)} spent · <b class="${n >= 0 ? "pos" : "neg"}">${n >= 0 ? "+" : "−"}${fmtMoney(Math.abs(n))} net</b>` : ""}${range ? `<br><span class="muted small">${esc(range)}</span>` : ""}</span></div>`;
+          return `<div class="kv kv-stack"><span>${esc(k)}</span><span>${[v.n ? `${fmtMoney(v.rev)} in${v.cnt ? ` (${v.cnt} sold)` : ""}` : "", v.spent ? `${fmtMoney(v.spent)} spent` : "", v.n && v.spent ? `<b class="${n >= 0 ? "pos" : "neg"}">${n >= 0 ? "+" : "−"}${fmtMoney(Math.abs(n))}</b>` : ""].filter(Boolean).join(" · ")}${range ? `<br><span class="muted small">${esc(range)}</span>` : ""}</span></div>`;
         }).join("");
         byHtml = `${this._sect(`By ${entityLabel}`)}${rows}`;
       }
@@ -604,7 +604,7 @@ class RoomCardBase extends HTMLElement {
   // ---- shared Log a Purchase modal ----
   _purchaseModalHtml(cfg) {
     const s = this._state;
-    const cat = s.bcat || cfg.cats[0];
+    const cat = s.bcat || (cfg.defaultCat ? cfg.defaultCat(s.bfor || "") : cfg.cats[0]);
     const isAnimal = Boolean(cfg.animalMode && cat === "Animal");
     const catSelect = `<label>Category<select id="bcat">${cfg.cats.map((c) => `<option value="${esc(c)}" ${c === cat ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>`;
     const body = isAnimal
@@ -624,11 +624,11 @@ class RoomCardBase extends HTMLElement {
         const whatHtml = live && s.bfor
           ? `<label>What<select id="bwhat_sel">${opts.length ? `<option value="" ${selWhat === "" ? "selected" : ""} disabled>Choose…</option>` : ""}${opts.map((n) => `<option value="${esc(n)}" ${n === selWhat ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__other__" ${selWhat === "__other__" ? "selected" : ""}>➕ New Kind</option></select></label>${selWhat === "__other__" ? `<label>New Kind's Name<input id="bwhat" placeholder="e.g. Congo tetra"></label>` : ""}`
           : `<label>What<input id="bwhat" placeholder="${esc(cfg.whatPh || "")}"></label>`;
-        const qtyHtml = cfg.showQty ? `<label>How Many${live && s.bfor ? "" : " (optional)"}<input id="bqty" inputmode="numeric" placeholder="${live && s.bfor ? "e.g. 6" : "optional"}"></label>` : "";
+        const qtyHtml = cfg.showQty ? `<label>How Many${live && s.bfor ? "" : " (Optional)"}<input id="bqty" inputmode="numeric"></label>` : "";
         const priceHtml = `<label>Total Paid $<input id="bprice" inputmode="decimal" placeholder="incl. shipping/tax"></label>`;
-        const liveNote = live ? `<div class="muted small">${s.bfor ? `Adds to this ${esc(cfg.forLabel.toLowerCase())}'s livestock count.` : `Choose the ${esc(cfg.forLabel.toLowerCase())} it went into and its livestock count updates.`}</div>` : "";
+        const liveNote = live && s.bfor ? `<div class="muted small">Adds to this ${esc(cfg.forLabel.toLowerCase())}'s livestock count.</div>` : "";
         return cfg.whatOptions
-          ? `${catSelect}${forHtml}${liveNote}${whatHtml}${qtyHtml}${priceHtml}<label>Note (optional)<input id="bnote" placeholder="Note (optional)"></label>`
+          ? `${forHtml}${catSelect}${whatHtml}${liveNote}<div class="row2">${qtyHtml}${priceHtml}</div><label>Note (Optional)<input id="bnote"></label>`
           : `${whatHtml}${priceHtml}${qtyHtml}${catSelect}${forHtml}<label>Note (optional)<input id="bnote" placeholder="Note (optional)"></label>`;
       })();
     return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Purchase</div><button class="x" id="close">✕</button></div>
@@ -734,12 +734,12 @@ class RoomCardBase extends HTMLElement {
       ${cfg.hint ? `<div class="muted small">${esc(cfg.hint)}</div>` : ""}
       ${cfg.hasTrade ? `<label>Type<select id="stype"><option value="Sold" ${!isTrade ? "selected" : ""}>Sold</option><option value="Traded" ${isTrade ? "selected" : ""}>Traded</option></select></label>` : ""}
       ${cfg.whatOptions ? forHtml : ""}${whatHtml}
-      <label>How Many<input id="sqty" inputmode="numeric" placeholder="${esc(cfg.qtyPh || "e.g. 10")}"></label>
-      <label>Total Received $${isTrade ? " (optional)" : ""}<input id="sprice" inputmode="decimal" placeholder="${isTrade ? "optional" : "e.g. 25"}"></label>
+      <div class="row2"><label>How Many<input id="sqty" inputmode="numeric" placeholder="${esc(cfg.qtyPh || "")}"></label>
+      <label>Total Received $${isTrade ? " (Optional)" : ""}<input id="sprice" inputmode="decimal"></label></div>
       <label>${isTrade ? "Traded With" : "Buyer"}<input id="sbuyer" placeholder="${isTrade ? "Who you traded with (optional)" : "Buyer (optional)"}"></label>
       <label>Category<select id="scat">${cfg.cats.map((c) => `<option value="${esc(c)}" ${c === selCat ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
       ${cfg.whatOptions ? "" : forHtml}
-      <label>Note (optional)<input id="snote" placeholder="Note (optional)"></label>
+      <label>Note (Optional)<input id="snote"></label>
       <label>Date<input id="sdate" type="date" value="${todayStr()}"></label>
       <button class="primary wide" id="ssave" ${s.busy ? "disabled" : ""}>Save</button>
     </div></div>`;
@@ -816,6 +816,11 @@ class RoomCardBase extends HTMLElement {
         const d = l._d || parse(l.description);
         const conf = this._state.confirmDel === l.uid;
         if (this._state.editLog === l.uid && !(opts && opts.noEdit)) return this._editLogHtml(l);
+        if (opts && opts.twoLine) {
+          const [top, amt, sub] = opts.twoLine(d);
+          return `<div class="logline two"><div><div class="l1"><b>${esc(top)}</b><span class="amt">${esc(amt)}</span></div><div class="muted small">${esc(sub)}</div>${d.note ? `<div class="muted small">${esc(d.note)}</div>` : ""}</div>
+          ${this._lineBtns(eid, l, conf)}</div>`;
+        }
         const text = this._formatLog(l, opts);
         const showNote = d.note && !String(text).includes(d.note);
         return `<div class="logline"><div><div>${esc(text)}</div>${showNote ? `<div class="muted small">${esc(d.note)}</div>` : ""}</div>
@@ -828,7 +833,7 @@ class RoomCardBase extends HTMLElement {
   }
   _lineBtns(eid, l, conf) {
     const editBtn = this._canEditLog(l) ? `<button class="del" data-editlog="${esc(l.uid)}" data-eid="${eid}" aria-label="Edit">✏️</button>` : "";
-    return `<span class="lbtns">${editBtn}<button class="del ${conf ? "on" : ""}" data-del="${esc(l.uid)}" data-eid="${eid}" data-label="${esc(l.summary)}">${conf ? "Delete?" : "✕"}</button></span>`;
+    return `<span class="lbtns">${editBtn}<button class="del ${conf ? "on" : ""}" data-del="${esc(l.uid)}" data-eid="${eid}" data-label="${esc(l.summary)}" aria-label="${conf ? "Tap Again To Delete" : "Delete"}">${conf ? "Tap Again" : "✕"}</button></span>`;
   }
   // ---- edit a log entry in place: fields come from the subclass ----
   _editLogHeader(l) { return l.summary; }
@@ -836,7 +841,7 @@ class RoomCardBase extends HTMLElement {
     const d = l._d || parse(l.description);
     const f = this._editFields(d);
     const val = (k) => (k === "price" && d[k] != null && d[k] !== "" ? (+d[k]).toFixed(2).replace(/\.00$/, "") : d[k] ?? "");
-    return `<div class="logedit"><div class="muted small">Editing: ${esc(this._editLogHeader(l))}</div>
+    return `<div class="logedit"><div class="muted small">Editing ${esc(this._editLogHeader(l))}</div>
       ${f.map(([k, label, kind]) => kind === "select" ? `<label>${esc(label)}<select id="le_${esc(k)}">${(this._editOptions(k, d) || []).map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(this._editShown(k, d)) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`
         : `<label>${esc(label)}<input id="le_${esc(k)}" ${kind === "num" ? 'inputmode="decimal"' : ""} ${k === "date" ? 'type="date"' : ""} value="${esc(val(k))}"></label>`).join("")}
       <div class="row2" style="margin-top:10px"><button class="primary alt" id="lecancel">Cancel</button><button class="primary" id="lesave">Save</button></div></div>`;
@@ -1071,7 +1076,11 @@ label.chk { display: flex; align-items: center; }
 /* wide screens: header buttons sit beside the title and wrap to a second row when there isn't room (large text) */
 /* wide screens: the title keeps room for about 18 characters; buttons that don't fit beside it go under it */
 @media (min-width: 561px) { .head { flex-wrap: wrap; } .head > div:first-child { flex: 1 1 18ch; min-width: min(18ch, 100%); } .hbtns { flex: 0 1 auto; max-width: 100%; flex-wrap: wrap; margin-left: auto; } }
-.foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+.foot { display: flex; justify-content: flex-start; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 16px; }
+.foot .footarch { margin-left: auto; }
+.logline.two > div:first-child { flex: 1 1 auto; min-width: 0; }
+.logline.two .l1 { display: flex; justify-content: space-between; gap: 10px; }
+.logline.two .amt { white-space: nowrap; font-weight: 600; }
 .link { background: none; border: none; color: var(--primary-color); font: inherit; cursor: pointer; padding: 6px 0; }
 .link.small { font-size: inherit; padding: 0; }
 .link.danger { color: var(--error-color, #db4437); }

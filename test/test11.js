@@ -88,7 +88,7 @@ function parseLeadingMoney(s) {
 
 function getAllTimeSpent(root) {
   const kvs = [...root.querySelectorAll(".modal .kv")];
-  const row = kvs.find((el) => txt(el.querySelector("span")) === "All time spent");
+  const row = kvs.find((el) => txt(el.querySelector("span")) === "All Time Spent");
   assert.ok(row, "All time spent row must exist");
   return parseLeadingMoney(txt(row.querySelectorAll("span")[1]));
 }
@@ -143,7 +143,7 @@ async function run() {
     // 1b. Edit popup "Editing:" header shows display name + short date
     r.querySelector("[data-editlog='fb_pl']").click(); await tick();
     const editHead = txt(r.querySelector(".logedit .muted"));
-    assert.strictEqual(editHead, "Editing: Dec 2 · Freezer · Bought 40 Small Rats · $98.80");
+    assert.strictEqual(editHead, "Editing Dec 2 · Freezer · Bought 40 Small Rats · $98.80");
     r.getElementById("le_qty").value = "42";
     r.getElementById("lesave").click(); await tick();
     assert.strictEqual(svcCalls[svcCalls.length - 1].service, "update_item");
@@ -158,7 +158,7 @@ async function run() {
     assert.ok(fzLines.includes("Nov 20, 2025 · Freezer · Recount 5 ghost_item"), `Missing prev-year missing-id recount: ${fzLines.join(" | ")}`);
     assert.ok(fzLines.includes("Dec 2 · Freezer · Bought 40 Small Rats · $98.80"));
     r.querySelector("[data-editlog='fc_pl']").click(); await tick();
-    assert.strictEqual(txt(r.querySelector(".logedit .muted")), "Editing: Dec 4 · Freezer · Recount 12 Small Rats");
+    assert.strictEqual(txt(r.querySelector(".logedit .muted")), "Editing Dec 4 · Freezer · Recount 12 Small Rats");
     r.getElementById("close").click(); await tick();
 
     // 1d. Animal modal Recent list formats dates for every reptile log line
@@ -227,7 +227,7 @@ async function run() {
 
     r.getElementById("moneyopen").click(); await tick();
     const allSpent = getAllTimeSpent(r);
-    assert.strictEqual(allSpent, 175, "All time spent = 40+90+15+12+8+10 = 175");
+    assert.strictEqual(allSpent, 175, "All Time Spent = 40+90+15+12+8+10 = 175");
 
     const rows = getByAnimalRows(r);
     assert.deepStrictEqual(

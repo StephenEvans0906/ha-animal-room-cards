@@ -87,7 +87,7 @@ setTimeout(async () => {
     assert.ok(r.getElementById("moneyopen").classList.contains("slim") && txt(r.getElementById("moneyopen")).includes("Money"), "nothing sold: a slim Money line");
 
     // 4. Never-logged equipment due in header count, tile badge, and tank alerts
-    assert.ok(txt(r.querySelector(".head .big")).includes("1 Tank With Gear To Clean"), "never-logged equipment counts in header due count");
+    assert.ok(txt(r.querySelector(".head .big")).includes("1 Gear Due"), "never-logged equipment counts in header due count");
     const t1Tile = txt(r.querySelector("[data-open='t1']"));
     assert.ok(t1Tile.includes("FX4") && t1Tile.includes("Never Logged"), "tile badge shows Never Logged: " + t1Tile);
 

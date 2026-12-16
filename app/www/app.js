@@ -81,6 +81,9 @@
   function say(text, kind = "ok") {
     const m = $("msg");
     m.textContent = text; m.className = `msg ${kind}`;
+    // shown next to what was just tapped (a paste box at the bottom of the page would otherwise hide it)
+    const near = document.activeElement && document.activeElement.closest && document.activeElement.closest("section");
+    if (near && m.parentNode !== near) near.appendChild(m); else if (!near && m.parentNode !== $("dataview")) $("dataview").insertBefore(m, $("back"));
     m.scrollIntoView({ block: "nearest" });
   }
 
@@ -125,7 +128,8 @@
     if (gone.length) bits.push(`⚠️ this file has no ${gone.join(" or ")}${store.isEmpty() ? "" : ": those would be emptied on the phone"}`);
     if (!store.isEmpty()) bits.push("this replaces everything on the phone now");
     $("p_detail").textContent = bits.join(" · ");
-    $("pgo").textContent = store.isEmpty() ? "Import" : "Replace Phone Data";
+    $("pgo").textContent = store.isEmpty() ? "Import" : "Replace Everything";
+    $("pgo").classList.toggle("danger", !store.isEmpty());
     $("preview").classList.remove("hidden");
     $("preview").scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -158,7 +162,7 @@
   $("pgo").addEventListener("click", async () => {
     if (!pending) return;
     // data was added since the backup was looked at: say so before replacing it
-    if (!store.isEmpty() && $("pgo").textContent === "Import") { showPreview(pending); say("⚠️ There's data on this phone now. Check the summary, then tap Replace Phone Data.", "warn"); return; }
+    if (!store.isEmpty() && $("pgo").textContent === "Import") { showPreview(pending); say("⚠️ There's data on this phone now. Check the summary, then tap Replace Everything.", "warn"); return; }
     $("pgo").disabled = true;
     try {
       // waits for any save or sync to finish, and holds them off until it's done

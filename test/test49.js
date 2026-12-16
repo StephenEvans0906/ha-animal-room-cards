@@ -45,7 +45,7 @@ const paste = async (a, text) => { a.$("pasteopen").click(); a.$("pastetext").va
   assert.strictEqual([a.t("c_tanks"), a.t("c_log"), a.t("c_sup")].join(), "1,1,1");
   assert.ok(!/deletion/.test(a.t("c_detail")), "no sync jargon for a normal user: " + a.t("c_detail"));
   await paste(a, backup({ tanks: full.tanks }));
-  assert.ok(/no log entries or supplies/.test(a.t("p_detail")) && /emptied/.test(a.t("p_detail")) && a.t("pgo") === "Replace Phone Data", "partial backup warning: " + a.t("p_detail"));
+  assert.ok(/no log entries or supplies/.test(a.t("p_detail")) && /emptied/.test(a.t("p_detail")) && a.t("pgo") === "Replace Everything", "partial backup warning: " + a.t("p_detail"));
   a.$("pcancel").click();
 
   // an import that fails part-way: the screen shows what is really saved, and says so

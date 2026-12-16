@@ -21,6 +21,7 @@
   .muted { color: var(--muted); font-size: 14px; }
   button, .btn { display: flex; align-items: center; justify-content: center; text-align: center; padding: 4px 10px; width: 100%; min-height: 48px; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--line); background: #183239; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; margin-top: 10px; }
   button.primary, .btn.primary { background: var(--accent); border-color: var(--accent); color: #062124; }
+  button.primary.danger { background: #c4553f; border-color: #c4553f; color: #fff; }
   button:disabled { opacity: .5; }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .row > * { margin-top: 10px; }
@@ -60,7 +61,7 @@
   <button id="dataopen">⚙️ Backup &amp; Phone Data</button>
 </div>
 <main id="dataview" class="hidden">
-  <header><div class="logo" aria-hidden="true">🐠</div><h1>Fish Room</h1></header>
+  <header><div class="logo" aria-hidden="true">🐠</div><h1>Backup &amp; Phone Data</h1></header>
 
   <div id="msg" class="msg hidden" role="status" aria-live="polite"></div>
   <button class="primary hidden" id="back" style="margin:0 0 14px">🐟 Open Fish Room</button>
