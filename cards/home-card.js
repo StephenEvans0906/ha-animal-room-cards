@@ -2508,11 +2508,6 @@ h2 .more {
   font-weight: 400;
   color: var(--text);
   line-height: 1.35;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
   overflow-wrap: anywhere;
 }
 .photo-sub {
