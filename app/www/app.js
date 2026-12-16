@@ -99,9 +99,14 @@
     // said once, not on every redraw
     // (the card is usually what's on screen, so it's shown there too and kept on Phone Data until it's been opened)
     let note = null;
-    if (store.problems.length) { note = [`⚠️ Some saved data was damaged: ${store.problems.join(", ")}. A spare copy was used where there was one.`, "warn"]; store.problems = []; }
-    else if (store.undone) { note = [`↩️ A change that didn't finish saving last time was undone${Array.isArray(store.undone) && store.undone.length ? ` (${store.undone.join(", ")})` : ""}. Check your latest entries.`, "warn"]; store.undone = null; }
-    else if (store.recovered) { note = [`✅ A change that was cut off last time was finished${Array.isArray(store.recovered) && store.recovered.length ? ` (${store.recovered.join(", ")})` : ""}.`, "ok"]; store.recovered = null; }
+    const LN = (names) => (Array.isArray(names) && names.length ? ` (${names.map((n) => ({ tanks: "Tanks", log: "Log Entries", supplies: "Supplies", deleted: "Deleted Items", notes: "Notes" })[n] || n).join(", ")})` : "");
+    const parts = []; let kind = "ok";
+    if (store.undone) { parts.push(`↩️ A change that didn't finish saving last time was undone${LN(store.undone)}. Check your latest entries.`); kind = "warn"; }
+    if (store.recovered) parts.push(`✅ A change that was cut off last time was finished${LN(store.recovered)}.`);
+    if (store.problems.length) { parts.push(`⚠️ Some saved data was damaged: ${store.problems.join(", ")}. A spare copy was used where there was one.`); kind = "warn"; }
+    if (store.full) { parts.push("⚠️ The phone's storage is full. Free some space before adding anything, or new changes won't save."); kind = "warn"; }
+    if (parts.length) note = [parts.join(" "), kind];
+    store.undone = null; store.recovered = null; store.problems = []; store.full = false;
     if (note) {
       say(note[0], note[1]);
       if ($("dataview").classList.contains("hidden")) { keepMsg = true; toast({ message: `${note[0]}${note[1] === "warn" ? " Details are under Backup & Phone Data." : ""}`, duration: 12000 }); }

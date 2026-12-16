@@ -161,7 +161,7 @@ const entry = (r) => P(r.ops.filter((o) => o.op === "add" && o.list === "log").p
     assert.strictEqual(fxOf({ type: "note", extra: { fx: { row: "Guppy", to: 0, from: 99 } } }), undefined, "fx can't be passed in");
     assert.deepStrictEqual(fxOf({ type: "loss", what: "Otto", count: 1, extra: { fx: { row: "Guppy", to: 0, from: 99 } } }), {}, "fx can't be passed in");
     assert.deepStrictEqual(fxOf({ type: "loss", what: "Guppy", count: 1, extra: { fx: "x" } }), { row: "Guppy", to: 9, from: 10 });
-    assert.strictEqual(entry(run(mk([]), L.fishLog, { type: "loss", what: "Guppy", count: 1 })).fx, undefined, "General entries have none");
+    assert.deepStrictEqual(entry(run(mk([]), L.fishLog, { type: "loss", what: "Guppy", count: 1 })).fx, {}, "General entries: fx {} (changed nothing)");
   }
 
   // ---- L8: fish_log_remove ----
@@ -258,9 +258,16 @@ const entry = (r) => P(r.ops.filter((o) => o.op === "add" && o.list === "log").p
       const q1 = run(two(), L.fishLog, { tank: "a", type: "loss", what: "Guppy", count: 3 }, NOW);
       const q2 = run(q1.lists, L.fishLog, { tank: "a", type: "count", what: "Guppy", count: 9 }, NOW + 1000);
       assert.strictEqual(cnt(run(q2.lists, L.fishLogRemove, { id: q1.result.id }).lists, "a"), 9);
-      // a later count backdated before the entry does not count as "since"
+      // a Count logged later but backdated before the entry still replaced the number: it stays
       const b2 = run(q1.lists, L.fishLog, { tank: "a", type: "count", what: "Guppy", count: 9, date: "2026-12-01" }, NOW + 1000);
-      assert.strictEqual(cnt(run(b2.lists, L.fishLogRemove, { id: q1.result.id }).lists, "a"), 12, "9 + the 3 that weren't lost");
+      const b2d = run(b2.lists, L.fishLogRemove, { id: q1.result.id });
+      assert.strictEqual(cnt(b2d.lists, "a"), 9); assert.strictEqual(b2d.result.kept, "Count Kept: Recounted Since");
+      // round 3: a General sale later given a tank in Edit Entry changes nothing when deleted
+      const gs = run(two(), L.fishLog, { type: "sale", what: "Guppy", count: 5, price: 10 }, NOW);
+      assert.deepStrictEqual(P(gs.lists.log[0].description).fx, {}, "no tank: fx {}");
+      const gl = gs.lists.log.map((it) => ({ ...it, description: JSON.stringify({ ...P(it.description), tankId: "a" }) }));
+      const gd = run({ ...gs.lists, log: gl }, L.fishLogRemove, { id: gs.result.id });
+      assert.strictEqual(cnt(gd.lists, "a"), 10); assert.strictEqual(gd.result.reverted, false);
       // round 3: an entry backdated before a Count that was logged earlier: that Count was already in the number
       const c0 = run(two(), L.fishLog, { tank: "a", type: "count", what: "Guppy", count: 12 }, NOW);
       for (const [type, count, want] of [["loss", 1, 11], ["added", 5, 17], ["count", 8, 8]]) {

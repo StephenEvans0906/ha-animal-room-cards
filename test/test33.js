@@ -286,7 +286,7 @@ setTimeout(async () => {
     r.querySelector("[data-supopen='s3']").click(); await tick();
     assert.strictEqual(r.getElementById("sp_qty").value, "4", "edit form filled");
     r.getElementById("spdel").click(); await tick();
-    assert.ok(txt(r.getElementById("spdel")).includes("Tap again"), "delete asks to confirm");
+    assert.ok(txt(r.getElementById("spdel")).includes("Tap Again"), "delete asks to confirm");
     svc.length = 0;
     r.getElementById("spdel").click(); await tick();
     assert.strictEqual(svc[0].s, "remove_item"); assert.ok(last().includes("Deleted: Pellets"));

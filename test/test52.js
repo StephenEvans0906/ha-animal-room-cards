@@ -35,7 +35,7 @@ const DATA = { "todo.fish_tanks": tanks, "todo.fish_log": log, "todo.fish_notes"
     assert.ok(/\.hbtns \{[^}]*flex-wrap: wrap/.test(m560), "N1: phone header buttons wrap to a second row");
     assert.ok(!/\.hbtns:not\(\.four\) \{ flex-wrap: nowrap/.test(style), "N1: no nowrap header row at <=440px");
     const m561 = style.match(/@media \(min-width: 561px\) \{ \.head[^\n]*/)[0];
-    assert.ok(/\.hbtns \{ flex-wrap: wrap; \}/.test(m561) && !/nowrap|flex-shrink: 0/.test(m561), "N2: wide header buttons wrap when there isn't room");
+    assert.ok(/\.hbtns \{[^}]*flex-wrap: wrap;[^}]*\}/.test(m561) && /\.head \{ flex-wrap: wrap; \}/.test(m561) && !/nowrap|flex-shrink: 0/.test(m561), "N2: wide header buttons wrap when there isn't room");
     assert.ok(/\.row2 \{[^}]*flex-wrap: wrap/.test(style) && /\.row2 button \{ flex: 0 1 auto; max-width: 100%; \}/.test(style), "N4: .row2 buttons wrap/shrink");
     assert.ok(/\.row2 > label \{ display: flex; flex-direction: column; justify-content: space-between; min-width: min\(100%, calc\(8ch \+ 22px\)\); \}/.test(style), "R1 10b: side-by-side inputs line up when a label wraps");
     assert.ok(/\.kv > span:first-child \{[^}]*nowrap/.test(style) && !/\.kv span:first-child \{[^}]*nowrap/.test(style), "N4: only the kv key is nowrap, not nested value spans");

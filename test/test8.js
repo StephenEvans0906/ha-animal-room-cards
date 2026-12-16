@@ -362,7 +362,7 @@ async function run() {
   const scBeforeRA = scriptCalls.length;
   r.getElementById("archbtn").click(); await tick();
   assert.strictEqual(scriptCalls.length, scBeforeRA, "First archive tap must only confirm");
-  assert.strictEqual(txt(r.getElementById("archbtn")), "Tap again to archive");
+  assert.strictEqual(txt(r.getElementById("archbtn")), "Tap Again To Archive");
   r.getElementById("archbtn").click(); await tick();
   assert.deepStrictEqual(lastScript(), { service: "reptile_update", data: { animal: "Snakey", changes: { archived: true } } });
   assert.ok(lastToast().includes("Archived Snakey"));
@@ -379,7 +379,7 @@ async function run() {
   const scBeforeFA = scriptCalls.length;
   f.getElementById("archbtn").click(); await tick();
   assert.strictEqual(scriptCalls.length, scBeforeFA, "Fish first archive tap must only confirm");
-  assert.strictEqual(txt(f.getElementById("archbtn")), "Tap again to archive");
+  assert.strictEqual(txt(f.getElementById("archbtn")), "Tap Again To Archive");
   f.getElementById("archbtn").click(); await tick();
   assert.deepStrictEqual(lastScript(), { service: "fish_tank_update", data: { tank: "blue-dreams", changes: { archived: true } } });
   assert.ok(lastToast().includes("Archived Blue Dreams"));
@@ -412,7 +412,7 @@ async function run() {
   const svcBeforeIA = svcCalls.length;
   iso.getElementById("archbtn").click(); await tick();
   assert.strictEqual(svcCalls.length, svcBeforeIA, "Isopod first archive tap must only confirm");
-  assert.strictEqual(txt(iso.getElementById("archbtn")), "Tap again to archive");
+  assert.strictEqual(txt(iso.getElementById("archbtn")), "Tap Again To Archive");
   iso.getElementById("archbtn").click(); await tick();
   assert.strictEqual(lastSvc().service, "update_item");
   assert.strictEqual(lastSvc().data.entity_id, "todo.isopods");

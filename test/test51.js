@@ -97,7 +97,7 @@ const lg = (id, d, i = 1) => rec(`${d.date || "2026-12-01"} · ${id}`, { id, dat
     h.$("logbtn").click(); await tick(40); assert.ok(h.$("dym"), "Did You Mean is up");
     h.set("fnote", "half typed"); const note = h.$("fnote"); note.focus();
     // Archive
-    h.$("archbtn").click(); await tick(); assert.strictEqual(h.$("archbtn").textContent, "Tap again to archive");
+    h.$("archbtn").click(); await tick(); assert.strictEqual(h.$("archbtn").textContent, "Tap Again To Archive");
     h.set("fnote", "half typed more"); const note2 = h.$("fnote"); note2.focus();
     T[T.length - 1](); await tick();
     assert.strictEqual(h.$("archbtn").textContent, "🗄️ Archive"); assert.strictEqual(h.card._state.confirmArch, null);
@@ -116,7 +116,7 @@ const lg = (id, d, i = 1) => rec(`${d.date || "2026-12-01"} · ${id}`, { id, dat
     h.card._state.open = null; h.card._render();
     // supply Delete
     [...h.R.querySelectorAll("[data-supopen]")].find((b) => b.textContent.includes("Pellets")).click(); await tick();
-    h.$("spdel").click(); await tick(); assert.strictEqual(h.$("spdel").textContent, "Tap again to delete");
+    h.$("spdel").click(); await tick(); assert.strictEqual(h.$("spdel").textContent, "Tap Again To Delete");
     h.set("sp_note", "typed"); const sn = h.$("sp_note");
     T[T.length - 1](); await tick();
     assert.strictEqual(h.$("spdel").textContent, "🗑️ Delete"); assert.strictEqual(h.$("sp_note"), sn); assert.strictEqual(sn.value, "typed");

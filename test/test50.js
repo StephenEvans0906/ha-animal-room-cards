@@ -102,7 +102,7 @@ const NOISE = /NaN|undefined|\[object Object\]|Infinity|Invalid Date/;
     assert.strictEqual(await tryLog("wc", { f_pct: "150" }), "⚠️ Percent Must Be 1 To 100");
     assert.strictEqual(await tryLog("wc", { f_pct: "12.5" }), "⚠️ Percent Must Be A Whole Number");
     assert.strictEqual(await tryLog("wc", { f_pct: "0" }), "⚠️ Percent Must Be 1 To 100");
-    assert.strictEqual(await tryLog("wc", { f_pct: "" }), "⚠️ Enter the percent changed");
+    assert.strictEqual(await tryLog("wc", { f_pct: "" }), "⚠️ Enter The Percent Changed");
     assert.strictEqual(await tryLog("sale", { f_what_sel: "Neon Tetra", f_count: "1", f_price: "1000000000000" }), "⚠️ Price Must Be 0 To 1,000,000");
     assert.strictEqual(await tryLog("wc", { f_pct: "20", fdate: h.w.ARC.addDays(h.today(), 3) }), "⚠️ That Date Is In The Future");
     assert.strictEqual(await tryLog("wc", { f_pct: "20", fdate: "1970-01-01" }), "⚠️ That Date Is Before 1990");
@@ -146,22 +146,22 @@ const NOISE = /NaN|undefined|\[object Object\]|Infinity|Invalid Date/;
     h.$("saleopen").click(); await tick();
     h.set("swhat", "API kit"); h.set("sqty", "1.5"); h.set("sprice", "5"); h.calls.length = 0; h.$("ssave").click(); await tick(25);
     assert.strictEqual(h.last(), "⚠️ How Many Must Be A Whole Number"); assert.strictEqual(h.calls.length, 0);
-    h.set("sqty", "1"); h.set("sprice", ""); h.$("ssave").click(); await tick(25); assert.strictEqual(h.last(), "⚠️ Enter the total received");
+    h.set("sqty", "1"); h.set("sprice", ""); h.$("ssave").click(); await tick(25); assert.strictEqual(h.last(), "⚠️ Enter The Total Received");
     h.set("sprice", "5.123"); h.$("ssave").click(); await tick(25); assert.strictEqual(h.last(), "⚠️ Total Received Can Have Up To 2 Decimals");
     h.set("sprice", "$5."); h.set("sdate", "9999-01-01"); h.$("ssave").click(); await tick(25); assert.strictEqual(h.last(), "⚠️ That Date Is In The Future");
     h.set("sdate", h.today()); h.$("ssave").click(); await tick(35); assert.ok(h.last().startsWith("✅ Logged:"), h.last());
     assert.strictEqual(h.logs().find((l) => l.what === "API kit").price, 5);
     h.$("buyopen").click(); await tick();
     h.set("bwhat", "Net"); h.set("bprice", "abc"); h.calls.length = 0; h.$("bsave").click(); await tick(25); assert.strictEqual(h.last(), "⚠️ Total Paid Must Be A Number");
-    h.set("bprice", ""); h.$("bsave").click(); await tick(25); assert.strictEqual(h.last(), "⚠️ Enter the total paid");
+    h.set("bprice", ""); h.$("bsave").click(); await tick(25); assert.strictEqual(h.last(), "⚠️ Enter The Total Paid");
     h.set("bprice", "4"); h.set("bqty", "2.5"); h.$("bsave").click(); await tick(25); assert.strictEqual(h.last(), "⚠️ How Many Must Be A Whole Number");
-    h.set("bqty", ""); h.set("bwhat", ""); h.$("bsave").click(); await tick(25); assert.strictEqual(h.last(), "⚠️ Say what you bought");
+    h.set("bqty", ""); h.set("bwhat", ""); h.$("bsave").click(); await tick(25); assert.strictEqual(h.last(), "⚠️ Say What You Bought");
     h.set("bwhat", "Net"); h.set("bdate", "1900-01-01"); h.$("bsave").click(); await tick(25); assert.strictEqual(h.last(), "⚠️ That Date Is Before 1990"); assert.strictEqual(h.calls.length, 0);
     await h.close();
 
     // rack water change and Move
     h.$("rackwc").click(); await tick();
-    for (const [v, msg] of [["12.5", "⚠️ Percent Must Be A Whole Number"], ["300", "⚠️ Percent Must Be 1 To 100"], ["0", "⚠️ Percent Must Be 1 To 100"], ["", "⚠️ Enter the percent changed"]]) { h.set("rwc_pct", v); h.calls.length = 0; h.$("rwcsave").click(); await tick(25); assert.strictEqual(h.last(), msg); assert.strictEqual(h.calls.length, 0); }
+    for (const [v, msg] of [["12.5", "⚠️ Percent Must Be A Whole Number"], ["300", "⚠️ Percent Must Be 1 To 100"], ["0", "⚠️ Percent Must Be 1 To 100"], ["", "⚠️ Enter The Percent Changed"]]) { h.set("rwc_pct", v); h.calls.length = 0; h.$("rwcsave").click(); await tick(25); assert.strictEqual(h.last(), msg); assert.strictEqual(h.calls.length, 0); }
     await h.close();
     await h.open("Alpha"); h.$("movebtn").click(); await tick();
     for (const [v, msg] of [["1.5", "⚠️ Count Must Be A Whole Number"], ["abc", "⚠️ Count Must Be A Whole Number"], ["0", "⚠️ Enter How Many To Move"], ["", "⚠️ Enter How Many To Move"]]) { h.set("mv_count", v); h.calls.length = 0; h.$("mvsave").click(); await tick(25); assert.strictEqual(h.last(), msg); assert.strictEqual(h.calls.length, 0); }
@@ -289,10 +289,10 @@ const NOISE = /NaN|undefined|\[object Object\]|Infinity|Invalid Date/;
     const h = await boot({ tanks: TANKS() });
     const RT = h.w.setTimeout; const timers = []; h.w.setTimeout = (fn, ms, ...a) => (ms === 5000 ? (timers.push(fn), 0) : RT(fn, ms, ...a));
     await h.open("Beta"); h.$("archbtn").click(); await tick();
-    assert.strictEqual(h.$("archbtn").textContent, "Tap again to archive"); assert.strictEqual(timers.length, 1, "a 5 second timer was set");
+    assert.strictEqual(h.$("archbtn").textContent, "Tap Again To Archive"); assert.strictEqual(timers.length, 1, "a 5 second timer was set");
     timers[0](); await tick();
     assert.strictEqual(h.$("archbtn").textContent, "🗄️ Archive", "no longer armed"); assert.ok(!h.tank("b").archived);
-    h.$("archbtn").click(); await tick(); assert.strictEqual(h.$("archbtn").textContent, "Tap again to archive"); assert.ok(!h.tank("b").archived, "the tap after the timeout only arms it again");
+    h.$("archbtn").click(); await tick(); assert.strictEqual(h.$("archbtn").textContent, "Tap Again To Archive"); assert.ok(!h.tank("b").archived, "the tap after the timeout only arms it again");
     h.$("archbtn").click(); await tick(80); assert.strictEqual(h.tank("b").archived, true); assert.strictEqual(h.last(), "✅ Archived Beta");
   }
 
@@ -337,7 +337,7 @@ const NOISE = /NaN|undefined|\[object Object\]|Infinity|Invalid Date/;
     const log = async (ev, what, count, price) => { h.set("ev", ev, "change"); await tick(); h.set("f_what_sel", what, "change"); await tick(); h.set("f_count", count); if (price) h.set("f_price", price); h.$("logbtn").click(); await tick(80); return h.last(); };
     assert.strictEqual(await log("loss", "Cory", "10"), "⚠️ Only 4 Cory In Alpha", "more than counted is refused"); assert.strictEqual(h.count("a", "Cory"), 4);
     assert.ok(/· 4$/.test(await log("loss", "Cory", "4")), h.last()); assert.strictEqual(h.count("a", "Cory"), 0);
-    assert.strictEqual(await log("loss", "Neon Tetra", ""), "Just Saved That. Tap Again To Save Another", "a tap right after a save that would repeat the reset form asks first");
+    assert.ok(/^Already Saved: .*Cory · 4\. Tap Again To Save Another$/.test(await log("loss", "Neon Tetra", "")), "a tap right after a save that would repeat the reset form asks first, keeping its Undo: " + h.last()); assert.ok(h.toasts[h.toasts.length - 1].action, "Undo kept");
     h.$("logbtn").click(); await tick(80); assert.ok(h.last().endsWith(" · Count Not Changed"), h.last()); assert.strictEqual(h.count("a", "Neon Tetra"), 9);
     assert.ok((await log("birth", "Neon Tetra", "")).endsWith(" · Count Not Changed"), h.last());
     assert.ok((await log("sale", "Neon Tetra", "", "5")).endsWith(" · Count Not Changed"), h.last());

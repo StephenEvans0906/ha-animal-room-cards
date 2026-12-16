@@ -134,7 +134,8 @@
     const changesTank = t && ((["sale", "loss", "added", "count", "birth"].includes(ev) && given(a.count) && (a.count !== 0 || ev === "count")) || ev === "filter");
     // fx: what this entry did to which tank, so removing the entry can put exactly that back.
     // An entry of a kind that can change a tank always gets one, even {tank} alone (it changed nothing).
-    if (t && ["sale", "loss", "added", "count", "birth", "filter"].includes(ev)) e.fx = { tank: t.id };
+    // fx {tank}: it changed nothing on that tank; fx {} (no tank): it changed nothing, even if Edit Entry later gives it a tank
+    if (["sale", "loss", "added", "count", "birth", "filter"].includes(ev)) e.fx = t ? { tank: t.id } : {};
     if (changesTank) {
       let titem = null;
       for (const it of tankItems) if ((parse(it.description) || {}).id === t.id) titem = it;
@@ -273,11 +274,11 @@
     if (kept) result.kept = kept;
     return { result, ops };
   }
-  // was log entry o logged after entry e, and dated on or after it? A Count changes the tank when it is logged,
-  // so one logged before e was already in the number e changed. Entries without ts: by date, then ts.
+  // was log entry o logged after entry e? A Count replaces the number when it is logged, whatever its date: one logged
+  // before e was already in the number e changed, one logged after it replaced it. Entries without ts: by date, then ts.
   const laterThan = (o, e) => {
     const a = Number(o.ts) || 0, b = Number(e.ts) || 0;
-    if (a > 0 && b > 0) return a > b && str(o.date) >= str(e.date);
+    if (a > 0 && b > 0) return a > b;
     return str(o.date) > str(e.date) || (str(o.date) === str(e.date) && a > b);
   };
   const onTank = (o, tid) => (isObj(o.fx) && given(o.fx.tank) ? o.fx.tank : o.tankId) === tid;

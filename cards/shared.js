@@ -97,7 +97,8 @@ const readDate = (text, opts = {}) => {
   else if (opts.future ? s > "2100-12-31" : s > addDays(todayStr(), 1)) return { err: opts.future ? `⚠️ That ${label} Is Too Far Ahead` : `⚠️ That ${label} Is In The Future` };
   return { v: s };
 };
-const fmtMoney = (n) => `$${(+n || 0).toFixed(2).replace(/\.00$/, "")}`;
+// on screen: $1,234.50 / $12 (stored summaries are written without commas)
+const fmtMoney = (n) => { const [i, f] = (+n || 0).toFixed(2).replace(/\.00$/, "").split("."); return `$${i.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}${f ? `.${f}` : ""}`; };
 const g2oz = (g) => (g / 28.3495).toFixed(g < 100 ? 2 : 1);
 const fmtG = (g) => g == null || g === "" ? "" : `${+(+g).toFixed(1)} g (${g2oz(+g)} oz)`;
 
@@ -213,8 +214,17 @@ class RoomCardBase extends HTMLElement {
   set hass(hass) {
     const first = !this._hass;
     this._hass = hass;
-    if (first) { this._state = {}; this._data = {}; this.attachShadow({ mode: "open" }); this._subscribe(); this._render(); this._autoOpen(); }
+    if (first) { this._state = {}; this._data = {}; this.attachShadow({ mode: "open" }); this._tapWatch(); this._subscribe(); this._render(); this._autoOpen(); }
     else if (this._wantsLive && !this.shadowRoot.activeElement && Date.now() - (this._lastLive || 0) > 30000) { this._lastLive = Date.now(); this._render(); }
+  }
+  // Real taps only (a script's .click() is never held back): remembers whether the latest tap was a real one, and swallows
+  // real taps outside a popup for a moment after one closed (_shieldUntil)
+  _tapWatch() {
+    this.shadowRoot.addEventListener("click", (e) => {
+      this._tapTrusted = e.isTrusted;
+      const el = e.composedPath()[0];
+      if (e.isTrusted && Date.now() < (this._shieldUntil || 0) && !(el && el.closest && el.closest(".modal"))) { e.stopPropagation(); e.preventDefault(); }
+    }, true);
   }
   connectedCallback() { if (this._hass && !this._subs) this._subscribe(); }
   disconnectedCallback() { (this._subs || []).forEach((p) => p.then((u) => u && u()).catch(() => {})); this._subs = null; }
@@ -438,7 +448,7 @@ class RoomCardBase extends HTMLElement {
   }
   _itemFooterHtml({ archived, confirmKey, extraHtml = "" }) {
     const conf = this._state.confirmArch === confirmKey;
-    return `<div class="foot"><button class="link" id="editbtn">✏️ Edit</button><button class="link danger" id="archbtn">${archived ? "♻️ Unarchive" : conf ? "Tap again to archive" : "🗄️ Archive"}</button>${extraHtml}</div>`;
+    return `<div class="foot"><button class="link" id="editbtn">✏️ Edit</button><button class="link danger" id="archbtn">${archived ? "♻️ Unarchive" : conf ? "Tap Again To Archive" : "🗄️ Archive"}</button>${extraHtml}</div>`;
   }
   _itemModalHtml({ titleHtml, subtitle = "", alerts = [], quickHtml = "", statusHtml = "", blocksHtml = "", logFormHtml = "", recentHtml = "", detailsTitle = "Details & Notes", detailsHtml = "", footerHtml = "" }) {
     return `<div class="overlay" id="ov"><div class="modal"><div class="mhead"><div class="mtitle">${titleHtml}</div><button class="x" id="close">✕</button></div>
@@ -638,15 +648,15 @@ class RoomCardBase extends HTMLElement {
       const note = g("bnote"), date = g("bdate"), forVal = g("bfor"), qty = g("bqty");
       if (cfg.animalMode && cat === "Animal") {
         if (!what) { this._refuse("Give the new animal a name"); return; }
-        if (!/^\d+(\.\d+)?$/.test(price)) { this._refuse("Enter the total paid (0 if free)"); return; }
+        if (!/^\d+(\.\d+)?$/.test(price)) { this._refuse("Enter The Total Paid (0 If Free)"); return; }
         await cfg.onAnimal({ what, species: g("bspecies"), price: +price, sex: g("bsex"), note, date });
         return;
       }
       if (r.getElementById("bwhat_sel") && !sel) { this._toast("⚠️ Choose What You Bought"); return; }
-      if (!what) { this._refuse("Say what you bought"); return; }
-      if (this._rules()) { if (!this._okNum(g("bprice"), "money", "Total Paid", "Enter the total paid") || !this._okNum(qty, "count", "How Many") || !this._okDate(date, { required: true })) return; }
+      if (!what) { this._refuse("Say What You Bought"); return; }
+      if (this._rules()) { if (!this._okNum(g("bprice"), "money", "Total Paid", "Enter The Total Paid") || !this._okNum(qty, "count", "How Many") || !this._okDate(date, { required: true })) return; }
       else {
-        if (!/^\d+(\.\d+)?$/.test(price)) { this._refuse("Enter the total paid"); return; }
+        if (!/^\d+(\.\d+)?$/.test(price)) { this._refuse("Enter The Total Paid"); return; }
         if (qty && !/^\d+$/.test(qty)) { this._refuse("How many must be a whole number"); return; }
       }
       const live = Boolean(cfg.whatOptions && (cfg.liveCats || []).includes(cat) && forVal);
@@ -748,9 +758,9 @@ class RoomCardBase extends HTMLElement {
       const qty = g("sqty"), price = g("sprice").replace("$", "");
       const buyer = g("sbuyer"), cat = g("scat") || cfg.cats[0], forVal = g("sfor"), note = g("snote"), date = g("sdate");
       if (r.getElementById("swhat_sel") && !sel) { this._toast("⚠️ Choose What You Sold"); return; }
-      if (this._rules()) { if (!this._okNum(g("sprice"), "money", "Total Received", isTrade ? "" : "Enter the total received") || !this._okNum(qty, "count", "How Many") || !this._okDate(date, { required: true })) return; }
+      if (this._rules()) { if (!this._okNum(g("sprice"), "money", "Total Received", isTrade ? "" : "Enter The Total Received") || !this._okNum(qty, "count", "How Many") || !this._okDate(date, { required: true })) return; }
       else if (!isTrade) {
-        if (!/^\d+(\.\d+)?$/.test(price)) { this._refuse("Enter the total received"); return; }
+        if (!/^\d+(\.\d+)?$/.test(price)) { this._refuse("Enter The Total Received"); return; }
       } else if (price && !/^\d+(\.\d+)?$/.test(price)) {
         this._refuse("Total received must be a number"); return;
       }
@@ -903,6 +913,7 @@ class RoomCardBase extends HTMLElement {
   }
   // a tap outside a popup (how: "outside") or its ✕ ("x") closes it; a card can say no (typed text that isn't saved yet)
   _backdropClose() { return true; }
+  _cancelOk() { return true; }
   // a card can close part of a popup instead of all of it (true: done, already redrawn)
   _closeTo() { return false; }
   // a "tap again" that goes back after 5 seconds: still() says whether it is still armed, reset() puts the button back
@@ -910,7 +921,10 @@ class RoomCardBase extends HTMLElement {
     const T = (this._armT = this._armT || {});
     clearTimeout(T[name]);
     T[name] = setTimeout(() => { if (still()) reset(); }, 5000);
+    (this._armAt = this._armAt || {})[name] = Date.now();
   }
+  // a second tap within half a second of arming is the same double tap, not a confirm
+  _armFresh(name) { return !!(this._tapTrusted && this._armAt && Date.now() - (this._armAt[name] || 0) < 500); }
   _bindCommon(askService) {
     const r = this.shadowRoot, s = this._state;
     r.getElementById("askbtn")?.addEventListener("click", () => this._ask(askService));
@@ -929,21 +943,22 @@ class RoomCardBase extends HTMLElement {
     r.getElementById("salemore")?.addEventListener("click", () => { s.moneySaleN = Math.max(20, +s.moneySaleN || 20) + 20; this._render(); });
     r.getElementById("buymore")?.addEventListener("click", () => { s.moneyBuyN = Math.max(20, +s.moneyBuyN || 20) + 20; this._render(); });
     r.querySelectorAll("[data-del]").forEach((el) => el.addEventListener("click", () => {
-      if (s.confirmDel === el.dataset.del) this._removeLog(el.dataset.eid, el.dataset.del, el.dataset.label);
+      if (s.confirmDel === el.dataset.del) { if (!this._armFresh("del")) this._removeLog(el.dataset.eid, el.dataset.del, el.dataset.label); }
       else {
         // "Delete?" only stays armed for 5 seconds; only the buttons change, both ways (typing elsewhere is left alone)
-        const btn = (id) => [...this.shadowRoot.querySelectorAll("[data-del]")].find((x) => x.dataset.del === id);
+        // every copy of that row's button (the Money popup and the page behind it can both show one)
+        const btns = (id) => [...this.shadowRoot.querySelectorAll("[data-del]")].filter((x) => x.dataset.del === id);
+        const off = (id) => btns(id).forEach((b) => { b.textContent = "✕"; b.classList.remove("on"); });
         const was = s.confirmDel, uid = el.dataset.del; s.confirmDel = uid;
-        const ob = was && btn(was); if (ob) { ob.textContent = "✕"; ob.classList.remove("on"); }
-        el.textContent = "Delete?"; el.classList.add("on");
+        if (was) off(was);
+        btns(uid).forEach((b) => { b.textContent = "Delete?"; b.classList.add("on"); });
         this._armFor("del", () => s.confirmDel === uid, () => {
-          s.confirmDel = null;
-          const b = btn(uid); if (b) { b.textContent = "✕"; b.classList.remove("on"); }
+          s.confirmDel = null; off(uid);
         });
       }
     }));
     r.querySelectorAll("[data-editlog]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { editLog: el.dataset.editlog, editLogEid: el.dataset.eid, confirmDel: null }); this._skipLe = true; this._render(); }));
-    r.getElementById("lecancel")?.addEventListener("click", () => { s.editLog = null; this._render(); });
+    r.getElementById("lecancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; s.editLog = null; this._render(); });
     r.getElementById("lesave")?.addEventListener("click", () => this._saveLogEdit());
     r.getElementById("layoutundo")?.addEventListener("click", () => this._layoutUndo());
     r.querySelectorAll("[data-nav]").forEach((el) => el.addEventListener("click", () => {
@@ -1035,7 +1050,8 @@ label.chk { display: flex; align-items: center; }
 .wchart { width: 100%; height: auto; display: block; margin-top: 4px; }
 .hbtns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 /* wide screens: header buttons sit beside the title and wrap to a second row when there isn't room (large text) */
-@media (min-width: 561px) { .head > div:first-child { flex: 1 1 0; min-width: min(10em, 40%); } .hbtns { flex-wrap: wrap; } }
+/* wide screens: the title keeps room for about 18 characters; buttons that don't fit beside it go under it */
+@media (min-width: 561px) { .head { flex-wrap: wrap; } .head > div:first-child { flex: 1 1 18ch; min-width: min(18ch, 100%); } .hbtns { flex: 0 1 auto; max-width: 100%; flex-wrap: wrap; margin-left: auto; } }
 .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
 .link { background: none; border: none; color: var(--primary-color); font: inherit; cursor: pointer; padding: 6px 0; }
 .link.small { font-size: inherit; padding: 0; }
