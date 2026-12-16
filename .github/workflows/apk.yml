@@ -57,7 +57,7 @@ jobs:
         run: |
           notes="Test build ${{ github.run_number }} from ${GITHUB_SHA::7} ($(date -u +%Y-%m-%d)). Install fish-room.apk on your phone; it updates the app in place."
           if ! gh release view app-latest >/dev/null 2>&1; then
-            gh release create app-latest --prerelease --title "Siphon Test app (latest test build)" --notes "Uploading…" --target "$GITHUB_SHA"
+            gh release create app-latest --prerelease --title "Siphon Test App (Latest Test Build)" --notes "Uploading…" --target "$GITHUB_SHA"
           fi
           gh release upload app-latest fish-room.apk --clobber
           # the app's update check reads "Test build N" from these notes: change them only after the APK is up

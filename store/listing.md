@@ -12,25 +12,25 @@ Log water changes, tests, livestock and sales for every tank in your fish room.
 ## Full description (max 4000)
 Siphon keeps the whole fish room in one place: every tank, rack and tub, what lives in it, and what you did to it.
 
-FOR EVERY TANK
+For Every Tank
 • One-tap logs: water changes, feeding, tests, filter cleans, trims and doses
 • Days since the last water change on every tank, with optional reminders when one is due
 • Water test results with targets, out-of-range warnings and a graph per value
 • Equipment with cleaning schedules: canisters, sponges, CO2, wavemakers
 • Size by volume (gallons or liters) and dimensions, with the volume worked out for you
 
-LIVESTOCK THAT STAYS RIGHT
+Livestock That Stays Right
 • Counts that follow what you log: added, born, sold, lost, recounted
 • Shrimp colony estimates from your last count
 • Molts, berried females and breeding notes
 • Undo and delete anything; the counts go back the way they were
 
-SALES AND SPENDING (OPTIONAL)
+Sales And Spending (Optional)
 • Purchases and sales by tank and category, this year or any year
 • Buyers, net, and what each tank has cost and earned
 • Hidden behind a small Money line until you sell something
 
-YOUR DATA STAYS YOURS
+Your Data Stays Yours
 • Everything is kept on your phone. No account, no ads, no tracking
 • Back up and restore with one file; export spreadsheets (CSV) for Excel or Sheets
 

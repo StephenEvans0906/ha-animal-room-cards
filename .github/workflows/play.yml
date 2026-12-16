@@ -67,7 +67,7 @@ jobs:
         run: |
           notes="Play build ${{ github.run_number }} from ${GITHUB_SHA::7} ($(date -u +%Y-%m-%d)). Upload siphon.aab in the Play Console (Testing -> Closed testing -> Create new release)."
           if ! gh release view play-latest >/dev/null 2>&1; then
-            gh release create play-latest --prerelease --title "Siphon for Google Play (latest bundle)" --notes "$notes" --target "$GITHUB_SHA"
+            gh release create play-latest --prerelease --title "Siphon For Google Play (Latest Bundle)" --notes "$notes" --target "$GITHUB_SHA"
           fi
           gh release upload play-latest siphon.aab --clobber
           gh release edit play-latest --notes "$notes"
