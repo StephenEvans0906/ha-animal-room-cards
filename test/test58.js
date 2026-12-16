@@ -65,7 +65,9 @@ async function boot(lists, { without = [] } = {}) {
     assert.ok(h.$("ed_volcalc").textContent.startsWith("≈ 17.1 gal From Dimensions"), h.$("ed_volcalc").textContent);
     h.set("ed_volumeUnit", "L", "change"); await tick();
     h.$("ed_usevol").click(); await tick();
-    assert.strictEqual(h.$("ed_volume").value, "64.8", "Use fills Volume"); assert.ok(!h.$("ed_usevol"), "no Use once Volume has a value");
+    assert.strictEqual(h.$("ed_volume").value, "64.8", "Use fills Volume"); assert.ok(!h.$("ed_usevol"), "no Use once Volume matches");
+    h.set("ed_volume", "70"); await tick(); assert.ok(h.$("ed_usevol"), "Use is back when Volume differs");
+    h.$("ed_usevol").click(); await tick(); assert.strictEqual(h.$("ed_volume").value, "64.8");
     h.$("edsave").click(); await tick(80);
     const t = h.tankByName("Test Tank 1");
     assert.deepStrictEqual([t.volume, t.volumeUnit, t.dimL, t.dimW, t.dimH, t.dimUnit, t.size], [64.8, "L", 60, 30, 36, "cm", "64.8 L · 60 × 30 × 36 cm"]);

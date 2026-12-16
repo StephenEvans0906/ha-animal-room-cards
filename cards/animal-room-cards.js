@@ -1412,12 +1412,14 @@ class FishRoomCard extends RoomCardBase {
       <div class="esec"><div class="elabel">Dimensions (Optional)</div><div class="dims">${dim("dimL", "Length")}${dim("dimW", "Width")}${dim("dimH", "Height")}${sel("dimUnit", DIM_UNITS, z.dimUnit)}</div>
       <div class="muted small" id="ed_volcalc"></div>${!has && !old && t.size ? `<div class="muted small">Size Before: ${esc(t.size)} (kept until Volume or Dimensions are filled in)</div>` : ""}</div>`;
   }
-  // the volume the typed dimensions make, in the volume unit picked; "Use" puts it in Volume when that is empty
+  // the volume the typed dimensions make, in the volume unit picked; "Use" puts it in Volume (shown unless Volume already matches)
   _volHint() {
     const r = this.shadowRoot, box = r.getElementById("ed_volcalc"); if (!box) return;
     const v = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim().replace(/,/g, "") : "");
     const vu = v("ed_volumeUnit") || "gal", calc = calcVol(v("ed_dimL"), v("ed_dimW"), v("ed_dimH"), v("ed_dimUnit") || "in", vu);
-    box.innerHTML = calc == null ? "" : `≈ ${esc(oneDec(calc))} ${esc(vu)} From Dimensions${v("ed_volume") ? "" : ` <button class="link" id="ed_usevol">Use</button>`}`;
+    // Use: whenever Volume is empty or differs from it (to one decimal)
+    const same = calc != null && v("ed_volume") !== "" && Math.abs(+v("ed_volume") - +calc.toFixed(1)) < 0.05;
+    box.innerHTML = calc == null ? "" : `≈ ${esc(oneDec(calc))} ${esc(vu)} From Dimensions${same ? "" : ` <button class="link" id="ed_usevol">Use</button>`}`;
     r.getElementById("ed_usevol")?.addEventListener("click", () => { const el = r.getElementById("ed_volume"); if (el) el.value = String(+calc.toFixed(1)); this._volHint(); });
   }
   _editTankHtml(t, isNew = false) {
@@ -1426,7 +1428,7 @@ class FishRoomCard extends RoomCardBase {
     const ta = (id, label, rows) => `<label>${label}<textarea id="ed_${id}" rows="${rows || 3}">${v(id)}</textarea></label>`;
     return `<div class="overlay" id="ov"><div class="modal"><div class="mhead"><div class="mtitle">${isNew ? "Add a Tank" : `Edit ${esc(t.name)}`}</div><button class="x" id="close">✕</button></div>
       ${inp("name", "Name")}${this._sizeHtml(t)}<label>Group<select id="ed_group">${F_GROUPS.map((g) => `<option ${g === (t.group || "Other") ? "selected" : ""}>${g}</option>`).join("")}</select></label>
-      <div class="row2"><label>Water change every (days, 0 = only as needed)<input id="ed_wcDays" inputmode="numeric" value="${v("wcDays")}"></label><label>Founders<input id="ed_founders" inputmode="numeric" value="${v("founders")}"></label></div>
+      <label>Water Change Every (Days, 0 = Only As Needed)<input id="ed_wcDays" inputmode="numeric" value="${v("wcDays")}"></label>
       ${inp("line", "Line")}<div class="row2">${!t.started || /^\d{4}-\d{2}-\d{2}$/.test(t.started) ? `<label>Started<input id="ed_started" type="date" value="${v("started")}"></label>` : inp("started", "Started")}${inp("startedNote", "Start note")}</div>
       ${rowsBlock("ls", "Livestock", t.livestock, "Leave Count blank if you don't know it.")}
       ${rowsBlock("gear", "Equipment To Maintain", t.gear, "Leave days blank to use the default for that kind, or 0 for no schedule.")}
@@ -1517,7 +1519,6 @@ class FishRoomCard extends RoomCardBase {
     if (!fields.name) { this._refuse("Give It A Name"); return; }
     const wc = readNum(g("ed_wcDays"), "days", "Water Change Every (Days)"); if (bad(wc)) return;
     fields.wcDays = wc.v != null ? wc.v : 30;
-    const fo = readNum(g("ed_founders"), "count", "Founders"); if (bad(fo)) return;
     // size: Volume and Dimensions (each optional); "size" keeps a readable copy for the tile, exports and older versions
     for (const [k, label] of [["volume", "Volume"], ["dimL", "Length"], ["dimW", "Width"], ["dimH", "Height"]]) {
       const x = readNum(g(`ed_${k}`), "value", label); if (bad(x)) return;
@@ -1536,7 +1537,6 @@ class FishRoomCard extends RoomCardBase {
     // unless Planned was just unticked and it is still ahead.
     // A tank can be from 1900 on; a planned one can start up to 2 years ahead.
     if (/^\d{4}-\d{2}-\d{2}$/.test(fields.started) && (fields.started !== String(rawT.started ?? "") || (!planned && rawT.planned && fields.started > addDays(todayStr(), 1))) && bad(readDate(fields.started, { label: "Start Date", min: "1900-01-01", ...(planned ? { max: addDays(todayStr(), 730) } : {}) }))) return;
-    fields.founders = fo.v != null ? fo.v : "";
     if (!t) {
       const ch = this._diff({}, fields);
       if (planned) ch.planned = true;

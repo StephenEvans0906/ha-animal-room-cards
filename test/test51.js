@@ -357,9 +357,9 @@ const lg = (id, d, i = 1) => rec(`${d.date || "2026-12-01"} · ${id}`, { id, dat
     h.$("spsave").click(); await tick(40); assert.strictEqual(h.last(), "No Changes"); assert.strictEqual(h.svc.length, 0); assert.strictEqual(h.$("spsave"), null);
     // supply names: runs of spaces don't make a new one
     h.$("supadd").click(); await tick(); h.set("sp_name", "Filter   floss"); h.$("spsave").click(); await tick(40); assert.strictEqual(h.last(), "⚠️ Filter   floss is already in Supplies"); await h.close(); await h.close();
-    // tank editor: founders keypad, preset None, gear 0 = no schedule, gear days with no name
+    // tank editor: no Founders box, keypad, preset None, gear 0 = no schedule, gear days with no name
     await h.open("Alpha"); h.$("editbtn").click(); await tick();
-    assert.strictEqual(h.$("ed_founders").getAttribute("inputmode"), "numeric");
+    assert.ok(!h.$("ed_founders"), "no Founders box (the livestock rows already hold the starting animals)"); assert.strictEqual(h.$("ed_wcDays").getAttribute("inputmode"), "numeric");
     h.set("ed_waterPreset", "tropical", "change"); const nRows = h.R.querySelectorAll("#rows_wp .erow").length; assert.ok(nRows > 3);
     h.set("ed_waterPreset", "", "change"); assert.strictEqual(h.last(), "Preset Cleared, Rows Kept"); assert.strictEqual(h.R.querySelectorAll("#rows_wp .erow").length, nRows);
     h.R.querySelector("[data-addrow='gear']").click(); const gr = h.R.querySelector("#rows_gear .erow:last-child"); gr.querySelector(".r-every").value = "30";
