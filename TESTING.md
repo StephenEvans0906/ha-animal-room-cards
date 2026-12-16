@@ -1,7 +1,7 @@
 # Fish Room app: test campaign (supervisor notes)
 
 The app (Android, Capacitor) is the main product; most users will never link Home Assistant. The HA link is hidden
-(7 taps on the version line plus a password) and is Stephen-only. This file is the plan a fresh supervisor session
+(7 taps on the build line; no password, his HA login protects the data) and is Stephen-only. This file is the plan a fresh supervisor session
 follows. Code rules are in `AGENTS.md`; the release steps are in `CLAUDE.md`.
 
 ## Where things stand (2026-12-16)

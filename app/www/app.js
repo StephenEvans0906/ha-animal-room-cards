@@ -462,8 +462,9 @@
     });
   }
 
-  // ---- the Home Assistant link is the owner's feature: hidden until unlocked (7 taps on the build line + password) ----
-  const OWNER_FILE = "owner.json", OWNER_HASH = "00ce6b1b958ca201e45518336626565a8a6bf9f8f642ef311f608e9a6d315ab7";
+  // ---- the Home Assistant link is the owner's feature: hidden until 7 taps on the build line (signing in still needs
+  // the owner's own Home Assistant login, which is what protects the data) ----
+  const OWNER_FILE = "owner.json";
   function showOwner() {
     $("hacard").classList.toggle("hidden", !owner);
     $("imp_title").textContent = owner ? "Import From Home Assistant" : "Restore A Backup";
@@ -473,31 +474,19 @@
   }
   async function loadOwner() { const o = await readJson(OWNER_FILE).catch(() => null); owner = !!(o && o.unlocked); showOwner(); }
   async function setOwner(on) { owner = on; await store.backend.write(OWNER_FILE, on ? JSON.stringify({ unlocked: true }) : ""); showOwner(); }
-  async function pwHash(text) {
-    const bytes = new TextEncoder().encode(`fishroom:${String(text).trim().toLowerCase()}`);
-    return [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map((b) => b.toString(16).padStart(2, "0")).join("");
-  }
   let taps = 0, tapTimer = null;
   $("build").addEventListener("click", () => {
     clearTimeout(tapTimer); tapTimer = setTimeout(() => { taps = 0; }, 3000);
     if (++taps < 7) return;
     taps = 0;
-    if (!owner) { $("unlock").classList.remove("hidden"); $("unlock_pw").value = ""; $("unlock_pw").focus(); $("unlock").scrollIntoView({ block: "center" }); return; }
+    if (!owner) {
+      setOwner(true).then(() => { say("✅ Home Assistant Link Shown.", "ok"); $("hacard").scrollIntoView({ block: "start" }); }, (e) => say(`⚠️ Couldn't save that: ${(e && e.message) || e}`, "bad"));
+      return;
+    }
     if (auth) { say("Sign out of Home Assistant first, then the link can be hidden again.", "warn"); return; }
     setOwner(false).then(() => say("✅ Home Assistant link hidden.", "ok"), (e) => say(`⚠️ Couldn't save that: ${(e && e.message) || e}`, "bad"));
   });
-  $("unlock_no").addEventListener("click", () => { $("unlock").classList.add("hidden"); $("unlock_pw").value = ""; });
-  const tryUnlock = async () => {
-    try {
-      if ((await pwHash($("unlock_pw").value)) !== OWNER_HASH) { $("unlock_pw").value = ""; say("⚠️ Wrong password.", "bad"); return; }
-      await setOwner(true);
-      $("unlock").classList.add("hidden"); $("unlock_pw").value = "";
-      say("✅ Home Assistant link unlocked.", "ok");
-      $("hacard").scrollIntoView({ block: "start" });
-    } catch (e) { say(`⚠️ Couldn't unlock: ${(e && e.message) || e}`, "bad"); }
-  };
-  $("unlock_go").addEventListener("click", tryUnlock);
-  $("unlock_pw").addEventListener("keydown", (e) => { if (e.key === "Enter") tryUnlock(); });
+
 
   if (canSignIn) {
     P.App.addListener("appUrlOpen", (ev) => haCallback(ev && ev.url));

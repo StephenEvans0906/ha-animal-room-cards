@@ -1,4 +1,4 @@
-// The Home Assistant link is hidden until unlocked: 7 taps on the build line, then the password.
+// The Home Assistant link is hidden until 7 taps on the build line (no password: the owner's HA login protects the data).
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
@@ -24,18 +24,13 @@ const ownerFile = (files) => Object.keys(files).find((k) => k.endsWith("owner.js
 (async () => {
   const files = {};
   let a = await boot(files);
-  assert.ok(hidden(a.$("hacard")) && hidden(a.$("unlock")) && hidden(a.$("syncline")), "hidden for everyone else");
+  assert.ok(hidden(a.$("hacard")) && hidden(a.$("syncline")), "hidden for everyone else");
   assert.strictEqual(a.$("imp_title").textContent, "Restore A Backup");
-  tap(a, 6); assert.ok(hidden(a.$("unlock")), "six taps do nothing");
-  tap(a, 1); assert.ok(!hidden(a.$("unlock")), "the seventh asks for the password");
-  a.$("unlock_pw").value = "linguine"; a.$("unlock_go").click(); await tick();
-  assert.ok(hidden(a.$("hacard")) && /Wrong password/.test(a.$("msg").textContent)); assert.ok(!ownerFile(files) || !files[ownerFile(files)]);
-  a.$("unlock_no").click(); assert.ok(hidden(a.$("unlock")));
-  tap(a, 7); a.$("unlock_pw").value = " fettuccine "; a.$("unlock_go").click(); await tick();
-  assert.ok(!hidden(a.$("hacard")) && hidden(a.$("unlock")), "unlocked (capitals and spaces don't matter)");
-  assert.ok(/unlocked/.test(a.$("msg").textContent)); assert.strictEqual(a.$("imp_title").textContent, "Import From Home Assistant");
+  tap(a, 6); await tick(); assert.ok(hidden(a.$("hacard")), "six taps do nothing");
+  tap(a, 1); await tick();
+  assert.ok(!hidden(a.$("hacard")), "the seventh shows the Home Assistant link (no password: signing in needs the owner's own login)");
+  assert.ok(/Home Assistant Link Shown/.test(a.$("msg").textContent)); assert.strictEqual(a.$("imp_title").textContent, "Import From Home Assistant");
   assert.ok(files[ownerFile(files)], "remembered on the phone");
-  assert.ok(!/fettuccine/i.test(read("app/www/app.js") + read("app/www/index.html")), "the password itself isn't in the app");
   // still unlocked after closing and opening the app
   a = await boot(files);
   assert.ok(!hidden(a.$("hacard")), "stays unlocked");
