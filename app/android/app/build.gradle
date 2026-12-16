@@ -11,7 +11,7 @@ android {
     namespace = "io.github.stephenevans0906.fishroom"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "io.github.stephenevans0906.fishroom"
+        applicationId "app.siphon.tanks"
         minSdkVersion rootProject.ext.minSdkVersion
         // CI sets VERSION_CODE to the build number so each APK installs over the last
         versionCode((System.getenv("VERSION_CODE") ?: "1") as Integer)
@@ -32,13 +32,27 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        // Google Play builds: the private upload key, given by CI (play.yml) from GitHub secrets; never in the repo
+        if (System.getenv("UPLOAD_KEYSTORE")) {
+            upload {
+                storeFile file(System.getenv("UPLOAD_KEYSTORE"))
+                storePassword System.getenv("UPLOAD_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("UPLOAD_KEY_ALIAS") ?: "upload"
+                keyPassword System.getenv("UPLOAD_KEYSTORE_PASSWORD")
+            }
+        }
     }
     buildTypes {
         debug {
+            // test builds install beside the Play Store app as "Siphon Test"
+            applicationIdSuffix ".test"
+            resValue "string", "app_name", "Siphon Test"
+            resValue "string", "title_activity_main", "Siphon Test"
             signingConfig signingConfigs.testKey
         }
         release {
-            minifyEnabled true
+            if (System.getenv("UPLOAD_KEYSTORE")) signingConfig signingConfigs.upload
+            minifyEnabled false // shrinking can break Capacitor plugins at run time; the app is small without it
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }

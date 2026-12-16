@@ -16,7 +16,7 @@
   const CLIENT_ID = "https://raw.githubusercontent.com/StephenEvans0906/ha-animal-room-cards/63a7065a797175e66de6d076e67e00f840420312/app/auth/index.html";
   // The tidier address on GitHub Pages (site/app/index.html). Sign-in uses it once it's live, else CLIENT_ID.
   const PAGES_CLIENT_ID = "https://stephenevans0906.github.io/ha-animal-room-cards/app/";
-  const REDIRECT_URI = "io.github.stephenevans0906.fishroom://auth-callback";
+  const REDIRECT_URI = "app.siphon.tanks://auth-callback";
   const AUTH_FILE = "ha-auth.json";
   const PENDING_FILE = "ha-auth-pending.json";
 

@@ -24,7 +24,7 @@
     if (card) return true;
     if (!local || !window.customElements || !customElements.get("fish-room-card")) return false;
     card = document.createElement("fish-room-card");
-    card.setConfig({ type: "custom:fish-room-card", ask: false });
+    card.setConfig({ type: "custom:fish-room-card", ask: false, title: "Siphon" });
     fitToast();
     $("cardhost").appendChild(card);
     card.hass = local.hass;
@@ -91,7 +91,7 @@
     const c = store.counts();
     $("back").classList.toggle("hidden", !window.customElements || !customElements.get("fish-room-card"));
     $("c_tanks").textContent = c.tanks; $("c_log").textContent = c.log; $("c_sup").textContent = c.supplies;
-    if (store.isEmpty()) $("c_detail").textContent = "Nothing here yet. Open Fish Room to add your first tank, or restore a backup below.";
+    if (store.isEmpty()) $("c_detail").textContent = "Nothing here yet. Open Siphon to add your first tank, or restore a backup below.";
     else {
       const bits = [`${c.activeTanks} active, ${c.archivedTanks} archived`];
       if (owner) bits.push(plural(c.deleted, "deletion record"));
@@ -189,8 +189,8 @@
   });
 
   $("storage").textContent = store.backend.label;
-  let buildNo = null;
-  fetch("build.json").then((r) => r.json()).then((b) => { buildNo = Number(b.number) || null; $("build").textContent = `Build ${b.number} · ${String(b.commit).slice(0, 7)} · ${b.date}`; checkUpdate(); }).catch(() => {});
+  let buildNo = null, playBuild = false; // a Google Play build never looks for test builds on GitHub
+  fetch("build.json").then((r) => r.json()).then((b) => { buildNo = Number(b.number) || null; playBuild = b.store === "play"; $("build").textContent = `Build ${b.number} · ${String(b.commit).slice(0, 7)} · ${b.date}`; checkUpdate(); }).catch(() => {});
   // ---- Home Assistant sign-in (step 5) ----
   const P = (cap && cap.Plugins) || {};
   const native = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
@@ -202,7 +202,7 @@
   const APK_URL = "https://github.com/StephenEvans0906/ha-animal-room-cards/releases/download/app-latest/fish-room.apk";
   let lastUpdateCheck = 0;
   async function checkUpdate() {
-    if (!native || !P.CapacitorHttp || !buildNo || Date.now() - lastUpdateCheck < 6 * 3600000) return;
+    if (playBuild || !native || !P.CapacitorHttp || !buildNo || Date.now() - lastUpdateCheck < 6 * 3600000) return;
     lastUpdateCheck = Date.now();
     try {
       const r = await P.CapacitorHttp.request({ url: RELEASE_API, method: "GET", headers: { Accept: "application/vnd.github+json" } });
@@ -468,7 +468,7 @@
     $("hacard").classList.toggle("hidden", !owner);
     $("imp_title").textContent = owner ? "Import From Home Assistant" : "Restore A Backup";
     $("imp_text").textContent = owner ? "On the Fish Room page in Home Assistant, tap Export, then JSON Backup. Download it, or tap Copy and paste it here."
-      : "Have a Fish Room backup? Choose the file, or paste its text here. To make one, open Fish Room and tap Export, then Share.";
+      : "Have a backup? Choose the file, or paste its text here. To make one, open Siphon and tap Export, then Share.";
     if (!owner) $("syncline").classList.add("hidden");
   }
   async function loadOwner() { const o = await readJson(OWNER_FILE).catch(() => null); owner = !!(o && o.unlocked); showOwner(); }

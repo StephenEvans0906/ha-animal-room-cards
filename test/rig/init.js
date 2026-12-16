@@ -27,7 +27,7 @@
       T.log.push(["http", method, url]);
       if (!T.online) throw new Error("Unable to resolve host");
       if (url.includes("api.github.com")) return { status: 200, data: T.release };
-      if (url.includes("github.io")) return T.pages ? { status: 200, data: '<link rel="redirect_uri" href="io.github.stephenevans0906.fishroom://auth-callback">' } : { status: 404, data: "" };
+      if (url.includes("github.io")) return T.pages ? { status: 200, data: '<link rel="redirect_uri" href="app.siphon.tanks://auth-callback">' } : { status: 404, data: "" };
       if (url.endsWith("/auth/token")) {
         const f = typeof data === "string" ? Object.fromEntries(new URLSearchParams(data)) : data || {};
         if (f.action === "revoke" || f.token && !f.grant_type) { T.revoked = true; return { status: 200, data: {} }; }

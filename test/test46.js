@@ -48,7 +48,7 @@ const ownerFile = (files) => Object.keys(files).find((k) => k.endsWith("owner.js
   assert.ok(!hidden(a.$("hacard")), "an existing sign-in keeps the link"); assert.ok(files2[ownerFile(files2)]);
   tap(a, 7); await tick(); assert.ok(!hidden(a.$("hacard")) && /Sign out/.test(a.$("msg").textContent), "can't hide it while signed in");
   // while the link is hidden, a sign-in link from outside (a web page can send one) does nothing at all
-  const link = "io.github.stephenevans0906.fishroom://auth-callback?code=x&state=forged";
+  const link = "app.siphon.tanks://auth-callback?code=x&state=forged";
   a = await boot({}, link); await tick(100);
   await a.listeners.appUrlOpen({ url: link + "2" }); await tick();
   assert.ok(hidden(a.$("dataview")) && !a.$("msg").textContent.trim(), "a crafted link shows nothing: " + a.$("msg").textContent);

@@ -52,7 +52,7 @@ decided" list below, and these rules:
   `seed.js` imports a backup; `common.js` has storage-failure helpers; `example.js` shows a flow). Playwright and
   Chromium are preinstalled in the cloud container (`require("playwright")`); don't install them. Run scripts from
   the work folder (screenshots go to `./shots/`).
-- A brand-new user sees "Welcome To Fish Room" and `#firsttank`. Phone Data is `#dataopen`, back is `#back`.
+- A brand-new user sees "Welcome To Siphon" (the app is named Siphon; the HA card stays "Fish Room") and `#firsttank`. Phone Data is `#dataopen`, back is `#back`.
   Stored data: `localStorage["fishroom/<list>.json"]`.
 - Report: each finding with severity DATA / BROKEN / CONF / COSM, a script that reproduces it plus its output,
   expected vs actual, file:line if known; what was and wasn't covered. Only reproduced problems; no padding, no

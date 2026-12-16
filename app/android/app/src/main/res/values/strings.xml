@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Fish Room</string>
-    <string name="title_activity_main">Fish Room</string>
-    <string name="package_name">io.github.stephenevans0906.fishroom</string>
-    <string name="custom_url_scheme">io.github.stephenevans0906.fishroom</string>
+    <string name="app_name">Siphon</string>
+    <string name="title_activity_main">Siphon</string>
+    <string name="package_name">app.siphon.tanks</string>
+    <string name="custom_url_scheme">app.siphon.tanks</string>
 </resources>

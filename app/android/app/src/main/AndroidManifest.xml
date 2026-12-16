@@ -24,7 +24,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="io.github.stephenevans0906.fishroom" android:host="auth-callback" />
+                <data android:scheme="app.siphon.tanks" android:host="auth-callback" />
             </intent-filter>
         </activity>
 

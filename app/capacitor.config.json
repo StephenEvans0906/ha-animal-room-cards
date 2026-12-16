@@ -1,6 +1,6 @@
 {
-  "appId": "io.github.stephenevans0906.fishroom",
-  "appName": "Fish Room",
+  "appId": "app.siphon.tanks",
+  "appName": "Siphon",
   "webDir": "www",
   "android": {
     "allowMixedContent": false
