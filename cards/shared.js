@@ -473,7 +473,7 @@ class RoomCardBase extends HTMLElement {
     if (slim) return `<button class="money slim" id="moneyopen"><span>💰 Money</span><span class="muted small">Purchases &amp; Sales ›</span></button>`;
     const net = yearIn - yearSpent;
     const active = hasActivity !== undefined ? hasActivity : (hasSales || yearSpent > 0 || !!catLine);
-    const msg = catLine || (active ? "" : "No purchases or sales logged yet");
+    const msg = catLine || (active ? "" : "No Purchases Or Sales Logged Yet");
     return `<button class="money" id="moneyopen">
       ${hasSales ? `<div><div class="muted small">In This Year</div><div class="big">${fmtMoney(yearIn)}</div></div>` : ""}
       <div><div class="muted small">Spent This Year</div><div class="big">${fmtMoney(yearSpent)}</div></div>
@@ -612,7 +612,7 @@ class RoomCardBase extends HTMLElement {
         <label>New Animal's Name<input id="bwhat" placeholder="e.g. Nova"></label>
         <label>Species<input id="bspecies" placeholder="e.g. False water cobra (Hydrodynastes gigas)"></label>
         <div class="row2"><label>Total Paid $<input id="bprice" inputmode="decimal" placeholder="0 if free"></label><label>Sex<input id="bsex" placeholder="optional"></label></div>
-        <label>Note (optional)<input id="bnote" placeholder="Breeder / where from (optional)"></label>
+        <label>Note (Optional)<input id="bnote" placeholder="Breeder / where from (optional)"></label>
         <div class="muted small">Adds the animal to the room. Open it afterwards to set prey, feeding interval and temps.</div>`
       : (() => {
         const forHtml = `<label>For Which ${esc(cfg.forLabel)}<select id="bfor"><option value="">General (no ${esc(cfg.forLabel.toLowerCase())})</option>${cfg.forItems.map(([v, t]) => `<option value="${esc(v)}" ${v === (s.bfor || "") ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
@@ -629,7 +629,7 @@ class RoomCardBase extends HTMLElement {
         const liveNote = live && s.bfor ? `<div class="muted small">Adds to this ${esc(cfg.forLabel.toLowerCase())}'s livestock count.</div>` : "";
         return cfg.whatOptions
           ? `${forHtml}${catSelect}${whatHtml}${liveNote}<div class="row2">${qtyHtml}${priceHtml}</div><label>Note (Optional)<input id="bnote"></label>`
-          : `${whatHtml}${priceHtml}${qtyHtml}${catSelect}${forHtml}<label>Note (optional)<input id="bnote" placeholder="Note (optional)"></label>`;
+          : `${whatHtml}${priceHtml}${qtyHtml}${catSelect}${forHtml}<label>Note (Optional)<input id="bnote" placeholder="Note (Optional)"></label>`;
       })();
     return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Purchase</div><button class="x" id="close">✕</button></div>
       ${cfg.hint ? `<div class="muted small">${esc(cfg.hint)}</div>` : ""}
@@ -665,7 +665,7 @@ class RoomCardBase extends HTMLElement {
       let what = sel && sel !== "__other__" ? sel : g("bwhat"), isNew = false;
       const note = g("bnote"), date = g("bdate"), forVal = g("bfor"), qty = g("bqty");
       if (cfg.animalMode && cat === "Animal") {
-        if (!what) { this._refuse("Give the new animal a name"); return; }
+        if (!what) { this._refuse("Give The New Animal A Name"); return; }
         if (!/^\d+(\.\d+)?$/.test(price)) { this._refuse("Enter The Total Paid (0 If Free)"); return; }
         await cfg.onAnimal({ what, species: g("bspecies"), price: +price, sex: g("bsex"), note, date });
         return;
@@ -675,7 +675,7 @@ class RoomCardBase extends HTMLElement {
       if (this._rules()) { if (!this._okNum(g("bprice"), "money", "Total Paid", "Enter The Total Paid") || !this._okNum(qty, "count", "How Many") || !this._okDate(date, { required: true })) return; }
       else {
         if (!/^\d+(\.\d+)?$/.test(price)) { this._refuse("Enter The Total Paid"); return; }
-        if (qty && !/^\d+$/.test(qty)) { this._refuse("How many must be a whole number"); return; }
+        if (qty && !/^\d+$/.test(qty)) { this._refuse("How Many Must Be A Whole Number"); return; }
       }
       const live = Boolean(cfg.whatOptions && (cfg.liveCats || []).includes(cat) && forVal);
       if (live) {
@@ -780,9 +780,9 @@ class RoomCardBase extends HTMLElement {
       else if (!isTrade) {
         if (!/^\d+(\.\d+)?$/.test(price)) { this._refuse("Enter The Total Received"); return; }
       } else if (price && !/^\d+(\.\d+)?$/.test(price)) {
-        this._refuse("Total received must be a number"); return;
+        this._refuse("Total Received Must Be A Number"); return;
       }
-      if (!this._rules() && qty && !/^\d+$/.test(qty)) { this._refuse("How many must be a whole number"); return; }
+      if (!this._rules() && qty && !/^\d+$/.test(qty)) { this._refuse("How Many Must Be A Whole Number"); return; }
       if (opts.length && what && !opts.includes(what)) {
         // typed by hand: is it one of this tank's animals written differently?
         if (forced) { what = forced.name; isNew = forced.isNew; }
@@ -869,7 +869,7 @@ class RoomCardBase extends HTMLElement {
       const v = el.value.trim();
       if (k === "date") {
         if (this._rules()) { if (!(v === old.date && /^\d{4}-\d{2}-\d{2}$/.test(v)) && !this._okDate(v, { required: true })) return; }
-        else if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { this._refuse("Pick a date"); return; }
+        else if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { this._refuse("Pick A Date"); return; }
         if (v !== old.date) {
           // keep the time-of-day part of the sort key, move the day
           const off = old.sortKey != null && old.date ? old.sortKey - dayStartMs(old.date) : (old.ts || 0) % DAY;
@@ -886,14 +886,14 @@ class RoomCardBase extends HTMLElement {
         if (v === shown.trim()) continue;
         const x = this._editNum(v, k, label); if (x.err) { this._toast(x.err); return; } d[k] = x.v;
       }
-      else if (kind === "num") { const n = v.replace("$", ""); if (!/^\d+(\.\d+)?$/.test(n)) { this._refuse(`${label} must be a number`); return; } d[k] = +n; }
+      else if (kind === "num") { const n = v.replace("$", ""); if (!/^\d+(\.\d+)?$/.test(n)) { this._refuse(`${label} Must Be A Number`); return; } d[k] = +n; }
       else d[k] = v;
     }
     if (JSON.stringify(d) === JSON.stringify(old)) { this._toast("No Changes"); s.editLog = null; this._render(); return; }
     const why = this._editCheck(d, old); if (why) { this._toast(why); return; }
     const has = (o, k) => o[k] != null && o[k] !== "";
     const lost = this._editRequired(d, old).find((k) => has(old, k) && !has(d, k));
-    if (lost) { const fl = this._editFields(old).find((x) => x[0] === lost); this._toast(`⚠️ ${fl ? fl[1] : lost} can't be empty`); return; }
+    if (lost) { const fl = this._editFields(old).find((x) => x[0] === lost); this._toast(`⚠️ ${fl ? fl[1] : lost} Can't Be Empty`); return; }
     const noteTxt = this._editNote(old, d);
     const summary = this._summaryFor(d, it.summary);
     this._stamp(eid, d);

@@ -175,7 +175,7 @@ setTimeout(async () => {
       { tank: "blue-dreams", type: "wc", pct: 25 },
       { tank: "red-rili", type: "wc", pct: 25 },
     ]));
-    const rwcToast = toasts.find((t) => t.message === "✅ Water change logged for 2 tanks");
+    const rwcToast = toasts.find((t) => t.message === "✅ Water Change Logged For 2 Tanks");
     assert.ok(rwcToast && rwcToast.action, "Rack WC shows one toast with Undo");
     await rwcToast.action.action(); await tick();
     assert.strictEqual(removals.length, 2, "Rack WC Undo removes all logged entries");

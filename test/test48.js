@@ -236,7 +236,7 @@ const SUPS = () => [rec("Prime", { id: "prime", qty: 1, unit: "bottles" }), rec(
     // rack water change: each shrimp tank once
     h.$("rackwc").click(); await tick();
     assert.strictEqual(await twice("#rwcsave"), 2, "two shrimp tanks, one entry each");
-    assert.strictEqual(h.last(), "✅ Water change logged for 2 tanks");
+    assert.strictEqual(h.last(), "✅ Water Change Logged For 2 Tanks");
     // Add Tank
     h.$("addtankbtn").click(); await tick(); h.set("ed_name", "Delta"); h.toasts.length = 0;
     h.$("edsave").click(); h.$("edsave").click(); await tick(120);
@@ -376,7 +376,7 @@ const SUPS = () => [rec("Prime", { id: "prime", qty: 1, unit: "bottles" }), rec(
     // rack water change with a failure: one toast with both numbers, and Undo for the ones that were logged
     h.$("rackwc").click(); await tick(); h.failScript = (s, d) => s === "fish_log" && d.tank === "bl"; h.toasts.length = 0;
     h.$("rwcsave").click(); await tick(120);
-    assert.strictEqual(h.toasts.length, 1); assert.strictEqual(h.last(), "✅ Water change logged for 1 tank · ⚠️ 1 Failed: boom"); assert.ok(h.lastToast().action);
+    assert.strictEqual(h.toasts.length, 1); assert.strictEqual(h.last(), "✅ Water Change Logged For 1 Tank · ⚠️ 1 Failed: boom"); assert.ok(h.lastToast().action);
     h.failScript = () => true; h.$("rackwc").click(); await tick(); h.toasts.length = 0; h.$("rwcsave").click(); await tick(120);
     assert.deepStrictEqual(h.toasts.map((t) => t.message), ["⚠️ Not Saved: boom"]);
   }

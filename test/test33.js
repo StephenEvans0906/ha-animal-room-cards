@@ -235,7 +235,7 @@ setTimeout(async () => {
     calls.length = 0;
     r.querySelector("[data-feed]").click(); await tick();
     assert.strictEqual(J(calls[0].data), J({ tank: "axolotl-75", type: "feed", what: "Earthworms" }), "Fed logs the usual food");
-    assert.ok(txt(r.querySelector(".modal")).includes("Next Feed in 2d"), "next feed shown after logging");
+    assert.ok(txt(r.querySelector(".modal")).includes("Next Feed In 2d"), "next feed shown after logging");
     r.getElementById("close").click(); await tick();
     assert.ok(!txt(r.querySelector(".head .big")).includes("Feeding"), "feeding flag cleared from header");
     // Undo on the toast removes it and leaves a sync marker
@@ -251,7 +251,7 @@ setTimeout(async () => {
     data["todo.fish_log"].push({ uid: "fz", summary: "fed", description: J({ id: "fz", tankId: "axolotl-75", type: "feed", date: addDays(today, -1), sortKey: 900 }) });
     push("todo.fish_tanks"); push("todo.fish_log"); await tick();
     let ax = F._model().tanks.find((t) => t.id === "axolotl-75");
-    assert.strictEqual(ax.feedText, "Next Feed in 1d", "a feeding that lands on a fasting day moves to the next day: " + ax.feedText);
+    assert.strictEqual(ax.feedText, "Next Feed In 1d", "a feeding that lands on a fasting day moves to the next day: " + ax.feedText);
     data["todo.fish_log"].find((l) => l.uid === "fz").description = J({ id: "fz", tankId: "axolotl-75", type: "feed", date: addDays(today, -3), sortKey: 900 });
     push("todo.fish_log"); await tick();
     ax = F._model().tanks.find((t) => t.id === "axolotl-75");

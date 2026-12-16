@@ -499,7 +499,7 @@
       return;
     }
     if (auth) { say("Sign out of Home Assistant first, then the link can be hidden again.", "warn"); return; }
-    setOwner(false).then(() => say("✅ Home Assistant link hidden.", "ok"), (e) => say(`⚠️ Couldn't save that: ${(e && e.message) || e}`, "bad"));
+    setOwner(false).then(() => say("✅ Home Assistant Link Hidden.", "ok"), (e) => say(`⚠️ Couldn't save that: ${(e && e.message) || e}`, "bad"));
   });
 
 
