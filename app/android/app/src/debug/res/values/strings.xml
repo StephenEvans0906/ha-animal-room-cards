@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- test builds from GitHub: their own name, so they can sit beside the Play Store app -->
+    <string name="app_name">Siphon Test</string>
+    <string name="title_activity_main">Siphon Test</string>
+</resources>

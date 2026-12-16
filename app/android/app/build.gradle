@@ -44,10 +44,8 @@ android {
     }
     buildTypes {
         debug {
-            // test builds install beside the Play Store app as "Siphon Test"
+            // test builds install beside the Play Store app as "Siphon Test" (name in src/debug/res/values/strings.xml)
             applicationIdSuffix ".test"
-            resValue "string", "app_name", "Siphon Test"
-            resValue "string", "title_activity_main", "Siphon Test"
             signingConfig signingConfigs.testKey
         }
         release {
