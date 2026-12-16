@@ -55,4 +55,24 @@ for (let run = 0; run < 400; run++) {
   assert.strictEqual(tk().livestock.find((x) => x.name === "Rili").count, 16);
   rm(cr); rm(ad); assert.deepStrictEqual(tk().livestock, [{ name: "Neon", count: 15 }], "no Rili entries left: no Rili row");
 }
+// 4 (round 5): after any deletes, in any order, each row is what replaying the entries left gives (Loss / Sale stop at 0;
+// as logged in the app, never more than the tank had)
+for (let run = 0; run < 500; run++) {
+  const start = [{ name: "Cherry Shrimp", count: ri(3) ? 4 : 0 }];
+  const { log, rm, tk, L } = setup({ id: "a", name: "A", group: "Fish", livestock: start.map((x) => ({ ...x })), updated: 1, v: 1 });
+  const ents = [];
+  for (let i = 0, m = 2 + ri(6); i < m; i++) {
+    const type = ["added", "birth", "loss", "sale", "added"][ri(5)], count = 1 + ri(6);
+    const have = (tk().livestock.find((x) => x.name === "Cherry Shrimp") || {}).count || 0;
+    if ((type === "loss" || type === "sale") && count > have) continue; // the app refuses more than the tank has
+    const id = log({ tank: "A", type, what: "Cherry Shrimp", count, date: D(ri(20)) });
+    if (id) ents.push({ id, type, count, live: true });
+  }
+  const replay = () => { let c = start[0].count; for (const x of ents.filter((y) => y.live)) c = x.type === "added" || x.type === "birth" ? c + x.count : Math.max(0, c - x.count); return c; };
+  for (const k of ents.map((_, i) => i).sort(() => rnd() - 0.5).slice(0, 1 + ri(ents.length))) {
+    rm(ents[k].id); ents[k].live = false;
+    const row = tk().livestock.find((x) => x.name === "Cherry Shrimp");
+    assert.strictEqual(row ? row.count : 0, replay(), `run ${run}: ${J(ents)} -> ${J(tk().livestock)}`);
+  }
+}
 console.log("test57 ok");

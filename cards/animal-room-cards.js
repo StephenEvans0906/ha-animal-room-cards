@@ -1192,10 +1192,10 @@ class FishRoomCard extends RoomCardBase {
     if (this._edKey && this._edSig() !== this._edClean) this._toast("Discarded Changes");
     return true;
   }
-  // ✕ on Edit Tank or Edit Entry goes back to that tank's popup (a note typed there stays, and is still guarded)
+  // ✕ on Edit Tank or Edit Entry goes back to the popup it was opened from (tank or Money) (a note typed there stays, and is still guarded)
   _closeTo() {
     const s = this._state;
-    if (s.editLog && s.open && !s.modal) { s.editLog = null; this._render(); return true; }
+    if (s.editLog && ((s.open && !s.modal) || s.modal === "money")) { s.editLog = null; this._render(); return true; }
     if (s.editing && !s.modal) { s.editing = null; this._render(); return true; }
     return false;
   }

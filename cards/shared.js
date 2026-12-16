@@ -385,7 +385,9 @@ class RoomCardBase extends HTMLElement {
     try {
       const res = it ? await this._removeItem(eid, it) : (await this._hass.callService("todo", "remove_item", { entity_id: eid, item: uid }), {});
       // a "marker didn't save" warning stays up instead of being replaced
-      if (!res.warned) this._toast(`🗑️ Deleted: ${label}${res.kept ? ` · ${res.kept}` : res.reverted ? " · Tank Put Back" : ""}${it ? this._delNote(eid, it) : ""}`);
+      // an entry that had changed the tank but could not be put back (its row was renamed or removed since) says so
+      const fx = it ? (parse(it.description) || {}).fx : null, changed = !!(fx && typeof fx === "object" && (typeof fx.row === "string" || fx.gear));
+      if (!res.warned) this._toast(`🗑️ Deleted: ${label}${res.kept ? ` · ${res.kept}` : res.reverted ? " · Tank Put Back" : changed && res.reverted === false ? " · Tank Not Changed" : ""}${it ? this._delNote(eid, it) : ""}`);
     } catch (e) { this._toast(`⚠️ Couldn't delete: ${e.message || e}`); }
     this._delBusy = null;
     this._state.confirmDel = null; this._render();

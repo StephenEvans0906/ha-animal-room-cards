@@ -47,6 +47,7 @@
   // money in summaries: "$12", "$12.50"
   const fmtMoney = (n) => (Number.isInteger(n) ? String(n) : Number.isFinite(n) ? n.toFixed(2) : fmtG(n));
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const sameKeys = (a, b) => { const k = Object.keys(a).sort(); return k.length === Object.keys(b).length && k.every((x) => same(a[x], b[x])); };
   const pad = (n) => String(n).padStart(2, "0");
   const localDate = (ms) => { const t = new Date(ms); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`; };
   // ms since local midnight of `ms`, added to local midnight of `date`: keeps same-day entries in time order
@@ -288,18 +289,13 @@
     const ch = new Map(); // uid -> changed entry
     const all = items(lists, "log").filter((x) => x !== it).map((x) => ({ x, o: ch.get(x.uid) || parse(x.description) })).filter((p) => isObj(p.o) && isObj(p.o.fx) && onTank(p.o, tid));
     if (typeof fx.row === "string" && typeof fx.to === "number" && e.type !== "count" && kept !== "Count Kept: Changed Since") {
-      const share = fx.to - (typeof fx.from === "number" ? fx.from : 0);
-      const later = all.filter((p) => p.o.fx.row === fx.row && typeof p.o.fx.to === "number" && laterThan(p.o, e)).sort((a, b) => (Number(a.o.ts) || 0) - (Number(b.o.ts) || 0)); // in the order logged (as script.fish_log_remove)
-      for (const p of share ? later : []) {
-        const o = p.o, was = typeof o.fx.from === "number" ? o.fx.from : o.fx.made ? 0 : null;
-        if (was === null) break; // that entry found the row not counted: nothing of e's is in it, or after it
-        const nfx = { ...o.fx }, from = was - share;
-        delete nfx.from; delete nfx.made;
-        if (fx.made && from <= 0) nfx.made = true; else nfx.from = Math.max(0, from);
-        if (o.type !== "count") nfx.to = Math.max(0, o.fx.to - share);
-        ch.set(p.x.uid, { ...o, fx: nfx, updated: now });
-        if (o.type === "count") break;
-      }
+      const later = laterOnRow(all.map((p) => p.o), e, tid), rp = replayRow(e, later);
+      (rp ? rp.steps : []).forEach((st, k) => {
+        const p = all.find((q) => q.o === st.o), nfx = { ...st.o.fx, from: st.from };
+        delete nfx.made; if (k === 0 && fx.made) nfx.made = true;
+        if (st.o.type !== "count") nfx.to = st.to;
+        if (!sameKeys(nfx, st.o.fx)) ch.set(p.x.uid, { ...st.o, fx: nfx, updated: now });
+      });
     }
     // a deleted Count (left as it is): the first later entry of that row found the number it set. A later Count takes the
     // deleted Count's "before" instead; any later entry takes "made", so the row still goes with its last entry.
@@ -325,6 +321,28 @@
     }
     for (const [uid, o] of ch) ops.push({ op: "update", list: "log", uid, description: JSON.stringify(o) });
   }
+  // The row as if entry e had never been logged: start from what e found and replay the later entries of that row (in the
+  // order logged) up to and including the first later Count. Each later entry adds or takes away what it did; a Loss / Sale
+  // that was cut off at 0 takes away its full count. null when e found the row not counted.
+  // Returns {steps: [{o, from, to}], end, count} (count: it stopped at a later Count).
+  function replayRow(e, later) {
+    const fx = e.fx;
+    let run = typeof fx.from === "number" ? fx.from : fx.made ? 0 : null;
+    if (run === null) return null;
+    const steps = [];
+    for (const o of later) {
+      if (o.type === "count") { steps.push({ o, from: run, to: o.fx.to }); return { steps, end: run, count: true }; }
+      const f = typeof o.fx.from === "number" ? o.fx.from : o.fx.made ? 0 : null;
+      if (f === null) break; // the row was not counted when it was logged
+      let d = o.fx.to - f;
+      if ((o.type === "loss" || o.type === "sale") && o.fx.to === 0 && typeof o.count === "number" && o.count > -d) d = -o.count;
+      const to = Math.max(0, run + d);
+      steps.push({ o, from: run, to }); run = to;
+    }
+    return { steps, end: run, count: false };
+  }
+  const byTs = (a, b) => (Number(a.ts) || 0) - (Number(b.ts) || 0);
+  const laterOnRow = (list, e, tid) => list.filter((o) => isObj(o.fx) && onTank(o, tid) && o.fx.row === e.fx.row && typeof o.fx.to === "number" && laterThan(o, e)).sort(byTs);
   // A clean logged late (older than the gear's "last cleaned") takes the date the gear had before it: follow the newer
   // cleans' "before" dates back to the first one on or before this clean ("" if none is known).
   function lateCleanBefore(fx, t, logs, d) {
@@ -383,7 +401,9 @@
       if (i < 0) return keep(null);
       const cur = countOf(ls[i].count), from = typeof fx.from === "number" ? fx.from : null;
       if (cur === null) return keep(null);
-      if (cur === fx.to && !recounted(fx.row)) {
+      // later entries of this row (in the order logged): the row as if this entry had never been logged replays them
+      const rp = replayRow(e, laterOnRow(others, e, t.id)), after = !!(rp && rp.steps.length);
+      if (cur === fx.to && !recounted(fx.row) && !after) {
         // untouched since: exactly as before
         if (fx.made) return { tank: { ...t, livestock: ls.filter((x, k) => k !== i) }, kept: null };
         return { tank: { ...t, livestock: ls.map((x, k) => (k === i ? { ...x, count: from } : x)) }, kept: null };
@@ -391,8 +411,9 @@
       // changed since. A Count set the number outright, and so did a later Count: either way it stays.
       if (e.type === "count") return keep("Count Kept: Changed Since");
       if (recounted(fx.row)) return keep("Count Kept: Recounted Since");
-      // otherwise take this entry's share back out; a row this entry made that would be left with none goes
-      const c = cur - (fx.to - (from === null ? 0 : from));
+      // otherwise the row as if this entry had never been logged (the later entries replayed, keeping any change made by hand
+      // since); with no later entries, this entry's share comes back out. A row this entry made that is left with none goes.
+      const c = after ? cur + (rp.end - rp.steps[rp.steps.length - 1].o.fx.to) : cur - (fx.to - (from === null ? 0 : from));
       if (fx.made && c <= 0) return { tank: { ...t, livestock: ls.filter((x, k) => k !== i) }, kept: null };
       return { tank: { ...t, livestock: ls.map((x, k) => (k === i ? { ...x, count: Math.max(0, c) } : x)) }, kept: null };
     }

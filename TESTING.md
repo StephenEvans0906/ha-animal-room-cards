@@ -5,19 +5,18 @@ The app (Android, Capacitor) is the main product; most users will never link Hom
 follows. Code rules are in `AGENTS.md`; the release steps are in `CLAUDE.md`.
 
 ## Where things stand (2026-12-16)
-- Rounds 1–4 done. Round 4 (on 122673c) found 6 data bugs, all fixed in commits 8decf4e and the "Round 4 fixes" commit
-  after it, with tests test56, test57 and a new test50 case. `script.fish_log` and `script.fish_log_remove` in Home
-  Assistant were changed to match (checked live). Round 5 reruns streams A, B and C, which all found data bugs.
-- Fixed in round 4: a no-tank entry later given a tank counted as a recount; deleting cleans in some orders left a
-  date with no entry behind it, or lost the original one; deleting an entry and then the Count after it miscounted;
-  deleting a new kind's entries oldest-first left a 0 row; the shrimp estimate ignored "a Count logged later wins".
-- Known and left (low, typed-name only): a Count typed with a loose name that leaves the number unchanged is not seen
-  as a recount when an earlier entry is deleted.
+- Rounds 1–5 done. Round 4 (122673c) found 6 data bugs, round 5 (e32bdb4) found 2 (a deleted Count's number came
+  back; a Loss that had taken a row to 0 made later deletes order-dependent). All fixed with tests (test56, test57,
+  test50): deleting an entry now replays the later entries of its row, so any delete order gives what replaying the
+  entries left gives. `script.fish_log` and `script.fish_log_remove` in Home Assistant match the app (checked on
+  ~3,000 generated cases against the app code, plus a live template run). Round 6 reruns streams A and B.
+- Known and left (low): a Count typed with a loose name that leaves the number unchanged is not seen as a recount;
+  entries with no `ts` (none are written today) are ordered first when later entries are brought in step.
 - Free regression tests: `npm test` (test2–test57) runs on every push in GitHub. test54 is the phone-storage crash
   test (60,000 random cut-off saves plus full-storage start-up). test52's screen-size measurements run in Chromium,
   which CI now installs (the test fails in CI if the browser is missing, rather than skipping).
-- Helpers: `app/www/card/` only exists after `npm run build`; helpers who can't build must copy `cards/shared.js` and
-  `cards/animal-room-cards.js` into a scratch copy of `app/www` (the supervisor can run `npm run build` first instead).
+- Helpers: `app/www/card/` only exists in the APK build; helpers copy `cards/shared.js` and `cards/animal-room-cards.js`
+  into a scratch copy of `app/www/card/`.
 
 ## How a round runs (cheap by default)
 1. **Helpers run on Sonnet** (Agent tool `model: "sonnet"`). The supervisor keeps the stronger model for checking
