@@ -5,6 +5,9 @@ The app (Android, Capacitor) is the main product; most users will never link Hom
 follows. Code rules are in `AGENTS.md`; the release steps are in `CLAUDE.md`.
 
 ## Where things stand (2026-12-16)
+- Round 7 (d8fe8cc, stream A): one edge left open, pending Stephen's call: when a count lowered by hand in Edit Tank
+  is more than what is left after earlier entries are deleted, the tank goes to 0 on the way and the final count can
+  depend on delete order (A7/g2.js: 3 or 5). Everything else in round 7 was clean.
 - Rounds 1–6 done. Round 6 (f66c75c) found 1 data bug (a count changed by hand in Edit Tank between entries was
   lost when an earlier entry was deleted), fixed with test57 part 5 and in `script.fish_log_remove`; round 7 reruns A.
 - Earlier: Round 4 (122673c) found 6 data bugs, round 5 (e32bdb4) found 2 (a deleted Count's number came
@@ -12,7 +15,8 @@ follows. Code rules are in `AGENTS.md`; the release steps are in `CLAUDE.md`.
   test50): deleting an entry now replays the later entries of its row, so any delete order gives what replaying the
   entries left gives. `script.fish_log` and `script.fish_log_remove` in Home Assistant match the app (checked on
   ~3,000 generated cases against the app code, plus a live template run). 
-- Known and left (low): a Count typed with a loose name that leaves the number unchanged is not seen as a recount;
+- Known and left (low): deleting an entry changed in Edit Entry takes back the amount it changed the tank by, not
+  the edited amount (follows from "editing doesn't change the tank count"); a Count typed with a loose name that leaves the number unchanged is not seen as a recount;
   entries with no `ts` (none are written today) are ordered first when later entries are brought in step.
 - Free regression tests: `npm test` (test2–test57) runs on every push in GitHub. test54 is the phone-storage crash
   test (60,000 random cut-off saves plus full-storage start-up). test52's screen-size measurements run in Chromium,
