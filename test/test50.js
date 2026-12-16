@@ -77,7 +77,7 @@ const NOISE = /NaN|undefined|\[object Object\]|Infinity|Invalid Date/;
     const { readNum, readDate, addDays, todayStr } = h.w.ARC;
     const eq = (a, b) => assert.deepStrictEqual(P(J(a)), b);
     eq(readNum("12", "count", "Count"), { v: 12 }); eq(readNum("", "count", "Count"), { v: null }); eq(readNum("0", "count", "Count"), { v: 0 });
-    for (const bad of ["1.5", "5.", "$5", "abc", "-1", "1e3"]) eq(readNum(bad, "count", "Count"), { err: "⚠️ Count Must Be A Whole Number" });
+    for (const bad of ["1.5", "5.", "$5", "abc", "1e3"]) eq(readNum(bad, "count", "Count"), { err: "⚠️ Count Must Be A Whole Number" }); eq(readNum("-1", "count", "Count"), { err: "⚠️ Count Can't Be Negative" });
     eq(readNum("100001", "count", "Count"), { err: "⚠️ Count Must Be 0 To 100,000" });
     eq(readNum("100", "pct", "Percent"), { v: 100 }); eq(readNum("0", "pct", "Percent"), { err: "⚠️ Percent Must Be 1 To 100" }); eq(readNum("300", "pct", "Percent"), { err: "⚠️ Percent Must Be 1 To 100" });
     eq(readNum("12.5", "pct", "Percent"), { err: "⚠️ Percent Must Be A Whole Number" });
@@ -310,6 +310,13 @@ const NOISE = /NaN|undefined|\[object Object\]|Infinity|Invalid Date/;
     const reds = h.card._model().tanks.find((t) => t.id === "r");
     assert.strictEqual(reds.est, 55, "60 counted − 10 sold + 5 added; the snail count and loss are left out"); assert.strictEqual(reds.health && reds.health.k !== "gone", true);
     const tileTxt = [...h.R.querySelectorAll(".tile")].find((x) => x.textContent.includes("Reds")).textContent; assert.ok(tileTxt.includes("≈55 shrimp") && !tileTxt.includes("Basically gone"), tileTxt);
+    // round 4: a Count logged later (ts) replaces the number whatever its date, as on the tank: Added +5 dated Dec 1,
+    // then a Count of 18 dated Nov 20 logged after it is ≈18, not 23
+    const hts = await boot({ tanks: TANKS(), log: [
+      rec("t1", { id: "t1", tankId: "r", type: "added", what: "Blue Dream", count: 5, date: "2026-12-01", sortKey: 3000, ts: 1000 }),
+      rec("t2", { id: "t2", tankId: "r", type: "count", what: "Blue Dream", count: 18, date: "2026-11-20", sortKey: 2000, ts: 2000 }),
+    ] });
+    assert.strictEqual(hts.card._model().tanks.find((t) => t.id === "r").est, 18, "the Count logged last wins");
     // a Count with no name is still the whole tank; a later named shrimp Count replaces it
     const hw = await boot({ tanks: TANKS(), log: [lg("w1", { tankId: "r", type: "count", count: 42 }, 1), lg("w2", { tankId: "r", type: "loss", count: 2 }, 2)] });
     assert.strictEqual(hw.card._model().tanks.find((t) => t.id === "r").est, 40);

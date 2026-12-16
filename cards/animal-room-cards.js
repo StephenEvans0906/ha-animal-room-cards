@@ -678,12 +678,12 @@ class ReptileRoomCard extends RoomCardBase {
       if (nofeed !== !!a.noFeedTracking) ch.noFeedTracking = nofeed;
       if (!Object.keys(ch).length) { s.editing = null; this._render(); return; }
       const res = await this._script("reptile_update", { animal: a.realName, changes: ch });
-      if (res.ok) { this._toast(`✅ ${res.summary}`); s.editing = null; } else this._toast(`⚠️ Not saved: ${res.error}`);
+      if (res.ok) { this._toast(`✅ ${res.summary}`); s.editing = null; } else this._toast(`⚠️ Not Saved: ${res.error}`);
     } else {
       const ch = {}; Object.entries(fields).forEach(([k, v]) => { if (k !== "name" && v !== "" && v != null) ch[k] = v; });
       if (nofeed) ch.noFeedTracking = true;
       const res = await this._script("reptile_update", { animal: fields.name, changes: ch, add: true });
-      if (res.ok) { this._toast(`✅ ${res.summary}`); s.modal = null; } else this._toast(`⚠️ Not saved: ${res.error}`);
+      if (res.ok) { this._toast(`✅ ${res.summary}`); s.modal = null; } else this._toast(`⚠️ Not Saved: ${res.error}`);
     }
     this._render();
   }
@@ -738,7 +738,7 @@ class ReptileRoomCard extends RoomCardBase {
       if (!a.archived && this._armFresh("arch")) return; // the second half of a double tap is not the confirm
       s.confirmArch = null;
       const res = await this._script("reptile_update", { animal: a.realName, changes: { archived: !a.archived } });
-      if (res.ok) { this._toast(`✅ ${a.archived ? "Unarchived" : "Archived"} ${a.name}`); s.open = null; } else this._toast(`⚠️ Not saved: ${res.error}`);
+      if (res.ok) { this._toast(`✅ ${a.archived ? "Unarchived" : "Archived"} ${a.name}`); s.open = null; } else this._toast(`⚠️ Not Saved: ${res.error}`);
       this._render();
     });
     const base = { animal: a.realName };
@@ -907,7 +907,8 @@ const customKey = (name) => {
   return `c_x${h.toString(36)}`;
 };
 // "$12.5" in a toast is shown as "$12.50" (whole amounts stay "$12")
-const moneyTxt = (m) => String(m).replace(/\$(\d[\d,]*)\.(\d)(?!\d)/g, (_, a, b) => `$${a}.${b}0`);
+// and "$123456.78" as "$123,456.78"
+const moneyTxt = (m) => String(m).replace(/\$(\d[\d,]*)\.(\d)(?!\d)/g, (_, a, b) => `$${a}.${b}0`).replace(/\$(\d{4,})(?![\d,])/g, (_, a) => `$${a.replace(/\B(?=(\d{3})+$)/g, ",")}`);
 // the name a supply is compared by: case and runs of spaces don't count
 const supKey = (n) => String(n || "").toLowerCase().replace(/\s+/g, " ").trim();
 // One value's history as a small SVG chart: target band shaded, water changes as dashed lines, out-of-range dots in red.
@@ -963,7 +964,7 @@ const F_PICK_NEW = ["added", "count"]; // these can start a new kind of animal i
 // money spent on animals logged with Added has no category of its own: use the tank's section
 const spendCat = (d, t) => d.cat || (d.type === "added" ? ({ Shrimp: "Shrimp", Fish: "Fish" }[t && t.group] || "Livestock") : "Other");
 const EXP_CATS = ["Shrimp", "Fish", "Snails", "Plants", "Equipment", "Food", "Supplies", "Meds / Water", "Other"];
-const sinceTxt = (s) => { if (!s) return ""; s = String(s); if (realDate(s)) { const d = daysBetween(s, todayStr()), a = Math.abs(d), n = a >= 60 ? `${Math.round(a / 30.4)} mo` : `${a} day${a === 1 ? "" : "s"}`; return `${new Date(dnum(s)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })} (${d < 0 ? `in ${n}` : n})`; } if (/^\d{4}-(0[1-9]|1[0-2])$/.test(s)) return new Date(dnum(s + "-01")).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }); return s; };
+const sinceTxt = (s) => { if (!s) return ""; s = String(s); if (realDate(s)) { const d = daysBetween(s, todayStr()), a = Math.abs(d), n = a >= 60 ? `${Math.round(a / 30.4)} mo` : `${a} day${a === 1 ? "" : "s"}`; return `${new Date(dnum(s)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })} (${d === 0 ? "Today" : d < 0 ? `in ${n}` : n})`; } if (/^\d{4}-(0[1-9]|1[0-2])$/.test(s)) return new Date(dnum(s + "-01")).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }); return s; };
 
 class FishRoomCard extends RoomCardBase {
   constructor() { super(); this.LISTS = [F_TANKS, F_LOG, "todo.fish_notes", F_SUP, F_DEL]; this.SYNC_LISTS = { [F_TANKS]: "tanks", [F_LOG]: "log", [F_SUP]: "supplies" }; this.DELETED_LIST = F_DEL; this.SETTINGS_LIST = "todo.fish_notes"; this.PAGE = "fish"; this.ACCENTS = { aqua: "#3fc8c0", coral: "#f08a6c", violet: "#9b8cf0", gold: "#e2b54a", lime: "#8fd14f" }; this.THEME = F_THEME; }
@@ -1000,7 +1001,9 @@ class FishRoomCard extends RoomCardBase {
       // A Count with no name is the whole tank. Kinds that are not shrimp (snails, fish) are left out of the total.
       const kindOf = (what) => { const k = nameKey(what); if (!k) return ""; const row = t.livestock.find((x) => nameKey(x.name) === k); return row ? nameKey(row.name) : k; };
       const kinds = {};
-      mine.filter((l) => ["count", "added", "birth", "sale", "loss"].includes(l._d.type)).forEach((l) => {
+      // in the order they were logged (ts), like the tank count: a Count logged later replaces the number whatever its date
+      const byTs = (l) => Number(l._d.ts) || Number(l._d.sortKey) || 0;
+      mine.filter((l) => ["count", "added", "birth", "sale", "loss"].includes(l._d.type)).sort((a, b) => byTs(a) - byTs(b)).forEach((l) => {
         const k = kindOf(l._d.what), n = +l._d.count || 0;
         if (l._d.type === "count") {
           if (l._d.count == null) return;
@@ -1014,7 +1017,7 @@ class FishRoomCard extends RoomCardBase {
       const mineKinds = Object.entries(kinds).filter(([k]) => !k || !NOT_SHRIMP.test(k)).map(([, x]) => x);
       if (mineKinds.length) {
         est = mineKinds.reduce((a, x) => a + Math.max(x.n, 0), 0);
-        base = mineKinds.map((x) => x.base).sort((a, b) => b._d.sortKey - a._d.sortKey)[0];
+        base = mineKinds.map((x) => x.base).sort((a, b) => byTs(b) - byTs(a))[0];
         estFrom = `recount ${pretty(base._d.date)}`;
       }
       const br = dated.filter((l) => ["berried", "birth"].includes(l._d.type)); if (br.length) berriedLast = br[br.length - 1]._d.date;
@@ -1118,9 +1121,11 @@ class FishRoomCard extends RoomCardBase {
   _once(key, fn, sig) {
     return async () => {
       const L = this._lastTap;
-      if (L && L.k === key && Date.now() - L.at < 1500 && (!sig || L.sig === sig())) {
+      // a third tap of the same quick burst (within 0.5 s of the "Already Saved" notice) is still the same tap
+      if (this._tapTrusted && L && L.k === key && L.warned && Date.now() - L.warned < 500 && (!sig || L.sig === sig())) return;
+      if (L && L.k === key && !L.warned && Date.now() - L.at < 1500 && (!sig || L.sig === sig())) {
         // keep the Undo of the save this tap repeated
-        this._lastTap = null; const U = this._lastUndo;
+        this._lastTap = { k: key, warned: Date.now(), sig: L.sig }; const U = this._lastUndo;
         if (U && U.at >= L.at - 5000) super._toastUndo(`Already Saved: ${U.m.replace(/^✅ /, "")}. Tap Again To Save Another`, U.eid, U.id, U.more);
         else this._toast("Just Saved That. Tap Again To Save Another");
         return;
@@ -1175,6 +1180,7 @@ class FishRoomCard extends RoomCardBase {
   }
   _backdropClose(how) {
     if (!this._edKey || this._edSig() === this._edClean) return true;
+    if (this._tapTrusted && this._discardAt && Date.now() - this._discardAt < 500) return false; // the second half of a double tap
     if (this._discardAt && Date.now() - this._discardAt < 5000) { this._discardAt = 0; this._toast("Discarded Changes"); return true; }
     this._discardAt = Date.now();
     this._toast(how === "outside" ? "⚠️ Not Saved Yet. Tap Outside Again To Discard" : "⚠️ Not Saved Yet. Tap Again To Discard");
@@ -1331,7 +1337,7 @@ class FishRoomCard extends RoomCardBase {
         s.busy = null;
         if (res.ok && res.id) this._toastUndo(`✅ Logged: ${res.summary}${supNote}`, F_LOG, res.id, more);
         else if (res.ok) this._toast(`✅ Logged: ${res.summary}${supNote}`);
-        else this._toast(`⚠️ Not saved: ${res.error || "unknown error"}`);
+        else this._toast(`⚠️ Not Saved: ${res.error || "unknown error"}`);
         if (res.ok) { s.bsup = false; s.bsupName = ""; s.bsupTouched = false; }
         this._render();
         return !!res.ok;
@@ -1473,7 +1479,7 @@ class FishRoomCard extends RoomCardBase {
       s.busy = "tank"; this._render();
       const res = await this._script("fish_tank_update", { tank: fields.name, changes: ch, add: true });
       s.busy = null;
-      if (res.ok) { this._toast(`✅ ${res.summary}`); s.modal = null; } else this._toast(`⚠️ Not saved: ${res.error}`);
+      if (res.ok) { this._toast(`✅ ${res.summary}`); s.modal = null; } else this._toast(`⚠️ Not Saved: ${res.error}`);
       this._render();
       return;
     }
@@ -1487,7 +1493,7 @@ class FishRoomCard extends RoomCardBase {
     s.busy = "tank"; this._render();
     const res = await this._script("fish_tank_update", { tank: t.id, changes: ch });
     s.busy = null;
-    if (res.ok) { this._toast(`✅ Saved ${fields.name}`); s.editing = null; } else this._toast(`⚠️ Not saved: ${res.error}`);
+    if (res.ok) { this._toast(`✅ Saved ${fields.name}`); s.editing = null; } else this._toast(`⚠️ Not Saved: ${res.error}`);
     this._render();
   }
   _moveHtml(t, tanks) {
@@ -1571,7 +1577,7 @@ class FishRoomCard extends RoomCardBase {
     this._render();
     // one toast (a second would replace the first): how many were logged and how many failed
     const fail = shrimpTanks.length - okCount;
-    const msg = okCount ? `✅ Water change logged for ${okCount} tank${okCount === 1 ? "" : "s"}${fail ? ` · ⚠️ ${fail} Failed: ${firstErr}` : ""}` : `⚠️ Not saved: ${firstErr || "no shrimp tanks"}`;
+    const msg = okCount ? `✅ Water change logged for ${okCount} tank${okCount === 1 ? "" : "s"}${fail ? ` · ⚠️ ${fail} Failed: ${firstErr}` : ""}` : `⚠️ Not Saved: ${firstErr || "no shrimp tanks"}`;
     if (ids.length) this._toastUndo(msg, F_LOG, ids);
     else this._toast(msg);
   }
@@ -1610,7 +1616,7 @@ class FishRoomCard extends RoomCardBase {
   }
   async _supSave(sup, changes, label) {
     const w = await this._supWrite(sup.uid, changes);
-    this._toast(w.ok ? `✅ ${label || w.name} ${fmtNum(w.d.qty || 0)}${w.d.unit ? ` ${unitTxt(w.d.qty, w.d.unit)}` : ""}` : `⚠️ ${w.error.startsWith("That supply") ? w.error : `Not saved: ${w.error}`}`);
+    this._toast(w.ok ? `✅ ${label || w.name} ${fmtNum(w.d.qty || 0)}${w.d.unit ? ` ${unitTxt(w.d.qty, w.d.unit)}` : ""}` : `⚠️ ${w.error.startsWith("That supply") ? w.error : `Not Saved: ${w.error}`}`);
     return w.ok;
   }
   // + / − on a supply: taps are worked through one at a time, each from the amount the last one saved, so none is lost
@@ -1667,7 +1673,7 @@ class FishRoomCard extends RoomCardBase {
       else await this._hass.callService("todo", "add_item", { entity_id: F_SUP, item: name, description: JSON.stringify(d) });
       this._toast(`✅ ${sup ? "Saved" : "Added"} ${name}`);
       Object.assign(s, { modal: null, supEdit: null, confirmSupDel: null });
-    } catch (e) { this._toast(`⚠️ Not saved: ${e.message || e}`); }
+    } catch (e) { this._toast(`⚠️ Not Saved: ${e.message || e}`); }
     s.busy = null; this._render();
   }
   async _supDelete(sup) {
@@ -2050,7 +2056,7 @@ class FishRoomCard extends RoomCardBase {
       if (!t.archived && this._armFresh("arch")) return; // the second half of a double tap is not the confirm
       s.confirmArch = null;
       const res = await this._script("fish_tank_update", { tank: t.id, changes: { archived: !t.archived } });
-      if (res.ok) { this._toast(`✅ ${t.archived ? "Unarchived" : "Archived"} ${t.name}`); s.open = null; } else this._toast(`⚠️ Not saved: ${res.error}`);
+      if (res.ok) { this._toast(`✅ ${t.archived ? "Unarchived" : "Archived"} ${t.name}`); s.open = null; } else this._toast(`⚠️ Not Saved: ${res.error}`);
       this._render();
     });
     const key = t.uid, base = { tank: t.id };
@@ -2119,10 +2125,12 @@ class FishRoomCard extends RoomCardBase {
           } else d.as_new = true;
         }
       }
-      const matched = usePick && d.what && names.includes(d.what);
-      const over = matched && (ev === "loss" || ev === "sale") ? this._overCount(t, d.what, d.count) : ""; if (over) { this._toast(over); return; }
+      // no What on a tank with one kind of animal: the script counts it against that one (not on Added)
+      const only = usePick && !d.what && ev !== "added" && names.length === 1 && d.count ? names[0] : null;
+      const matched = usePick && ((d.what && names.includes(d.what)) || only);
+      const over = matched && (ev === "loss" || ev === "sale") ? this._overCount(t, d.what || only, d.count) : ""; if (over) { this._toast(over); return; }
       const makesRow = !matched && F_PICK_NEW.includes(ev) && d.what && d.count;
-      const suffix = !usePick || ev === "molt" ? "" : matched ? this._countNote(t, ev, d.what, d.count) : makesRow ? ` · ${d.what} added to this tank's livestock` : " · no livestock count changed";
+      const suffix = !usePick || ev === "molt" ? "" : matched ? this._countNote(t, ev, d.what || only, d.count) : makesRow ? ` · ${d.what} added to this tank's livestock` : " · no livestock count changed";
       if (await this._logVia("fish_log", d, key, F_LOG, suffix)) {
         // clear the log form only (an entry being edited below, or the Ask box, keeps what was typed) and put its date back on today
         this._skipIds = /^(f_|fnote$|fdate$)/; s.whatSel = null; s.fcatSet = false;

@@ -137,7 +137,7 @@ const rec = (s, d) => ({ uid: `u-${d.id}`, summary: s, status: "needs_action", d
   $("dataopen").click();
   assert.ok(shown("restore") && t("restore_hint").includes("Copy saved"), "restore offered: " + t("restore_hint"));
   $("restore").click(); await tick();
-  assert.strictEqual(t("restore"), "Tap Again to Restore");
+  assert.strictEqual(t("restore"), "Tap Again To Restore");
   assert.strictEqual(JSON.parse(files["fishroom/tanks.json"]).length, 1, "first tap changes nothing");
   $("restore").click(); await tick(150);
   assert.deepStrictEqual(JSON.parse(files["fishroom/tanks.json"]).map((x) => x.summary), ["Old Tank", "Two"], "phone restored");

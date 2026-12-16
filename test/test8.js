@@ -469,7 +469,7 @@ async function run() {
   const toastCountBeforeFail = toasts.length;
   r.getElementById("bsave").click(); await tick();
   assert.strictEqual(toasts.length, toastCountBeforeFail + 1, "Failed script must fire a toast");
-  assert.strictEqual(lastToast(), "⚠️ Not saved: x", "Error toast shows script error");
+  assert.strictEqual(lastToast(), "⚠️ Not Saved: x", "Error toast shows script error");
 
   console.log(`test8 passed: ${scriptCalls.length} script calls, ${svcCalls.length} todo calls, ${toasts.length} toasts`);
 }

@@ -386,7 +386,7 @@
   });
   $("ha_check").addEventListener("click", () => haSync({ manual: true }));
   $("ha_signout").addEventListener("click", async () => {
-    if (!confirmOut) { confirmOut = true; $("ha_signout").textContent = "Tap Again to Sign Out"; return; }
+    if (!confirmOut) { confirmOut = true; $("ha_signout").textContent = "Tap Again To Sign Out"; return; }
     const was = auth;
     $("ha_signout").disabled = true;
     try {
@@ -519,7 +519,7 @@
   }
   $("restore").addEventListener("click", async () => {
     if (!confirmRestore) {
-      confirmRestore = true; $("restore").textContent = "Tap Again to Restore";
+      confirmRestore = true; $("restore").textContent = "Tap Again To Restore";
       clearTimeout(restoreTimer); restoreTimer = setTimeout(() => { confirmRestore = false; $("restore").textContent = "↩️ Undo Last Sync On This Phone"; }, 5000);
       return;
     }

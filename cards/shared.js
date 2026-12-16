@@ -77,6 +77,7 @@ const readNum = (text, kind, label) => {
   if (/^\d{1,3}(,\d{3})+(\.\d*)?$/.test(s)) s = s.replace(/,/g, "");
   if (R.whole && /^\d+\.0+$/.test(s)) s = s.replace(/\.0+$/, "");
   const range = `${R.min.toLocaleString("en-US")} To ${R.max.toLocaleString("en-US")}`;
+  if (/^-\s*(\d+\.?\d*|\.\d+)$/.test(s)) return { err: `⚠️ ${label} Can't Be Negative` };
   if (R.whole) {
     if (!/^\d+$/.test(s)) return { err: `⚠️ ${label} Must Be A Whole Number` };
   } else if (!/^(\d+\.?\d*|\.\d+)$/.test(s)) return { err: `⚠️ ${label} Must Be A Number` };
@@ -350,7 +351,7 @@ class RoomCardBase extends HTMLElement {
     if (busyKey) { this._state.busy = null; }
     if (r.ok && r.id && eid) this._toastUndo(`✅ Logged: ${r.summary}${toastSuffix}`, eid, r.id);
     else if (r.ok) this._toast(`✅ Logged: ${r.summary}${toastSuffix}`);
-    else this._toast(`⚠️ Not saved: ${r.error || "unknown error"}`);
+    else this._toast(`⚠️ Not Saved: ${r.error || "unknown error"}`);
     this._render();
     return r.ok;
   }
@@ -877,7 +878,7 @@ class RoomCardBase extends HTMLElement {
     try {
       await this._hass.callService("todo", "update_item", { entity_id: eid, item: it.uid, rename: summary, description: JSON.stringify(d) });
       this._toast(`✅ Saved: ${summary}${noteTxt}`); s.editLog = null;
-    } catch (e) { this._toast(`⚠️ Not saved: ${e.message || e}`); }
+    } catch (e) { this._toast(`⚠️ Not Saved: ${e.message || e}`); }
     this._render();
   }
 

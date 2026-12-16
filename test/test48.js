@@ -290,7 +290,7 @@ const SUPS = () => [rec("Prime", { id: "prime", qty: 1, unit: "bottles" }), rec(
     h.R.querySelector("#ed_fast input[value=Sun]").checked = true; h.$("ed_planned").checked = true; h.set("ed_size", "40 gal");
     h.failScript = (s) => s === "fish_tank_update";
     h.$("edsave").click(); await tick(80);
-    assert.strictEqual(h.last(), "⚠️ Not saved: boom");
+    assert.strictEqual(h.last(), "⚠️ Not Saved: boom");
     assert.deepStrictEqual(lsRows(), [["Neon Tetra", "9"], ["Cory", "4"], ["Otocinclus", "5"]], "livestock rows as typed");
     assert.deepStrictEqual([...h.R.querySelectorAll("#rows_gear .erow")].map((x) => [x.querySelector(".r-name").value, x.querySelector(".r-kind").value]), [["FX4", "canister"], ["Sponge", "sponge"]]);
     assert.ok(h.R.querySelector("#ed_fast input[value=Sun]").checked && h.$("ed_planned").checked, "tick boxes as typed"); assert.strictEqual(h.$("ed_size").value, "40 gal");
@@ -378,7 +378,7 @@ const SUPS = () => [rec("Prime", { id: "prime", qty: 1, unit: "bottles" }), rec(
     h.$("rwcsave").click(); await tick(120);
     assert.strictEqual(h.toasts.length, 1); assert.strictEqual(h.last(), "✅ Water change logged for 1 tank · ⚠️ 1 Failed: boom"); assert.ok(h.lastToast().action);
     h.failScript = () => true; h.$("rackwc").click(); await tick(); h.toasts.length = 0; h.$("rwcsave").click(); await tick(120);
-    assert.deepStrictEqual(h.toasts.map((t) => t.message), ["⚠️ Not saved: boom"]);
+    assert.deepStrictEqual(h.toasts.map((t) => t.message), ["⚠️ Not Saved: boom"]);
   }
 
   // ================= J. Everything from data is escaped =================

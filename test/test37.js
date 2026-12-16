@@ -200,7 +200,7 @@ const fishItems = () => ({
   H.down = false;
   // sign out needs a second tap, revokes in HA
   p.$("ha_signout").click();
-  assert.strictEqual(p.t("ha_signout"), "Tap Again to Sign Out");
+  assert.strictEqual(p.t("ha_signout"), "Tap Again To Sign Out");
   assert.ok(files["fishroom/ha-auth.json"], "not yet");
   p.$("ha_signout").click(); await tick(60);
   assert.deepStrictEqual(H.revoked, ["R1"]);

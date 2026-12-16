@@ -270,24 +270,63 @@
       const r = revertInfo(t, e, others);
       kept = r.kept;
       if (!same(r.tank, t)) { ops.push({ op: "update", list: "tanks", uid: titem.uid, description: JSON.stringify(stamp(r.tank, now)) }); reverted = true; }
+      laterFixups(lists, it, e, t.id, kept, ops, now);
     }
     const result = { ok: true, summary: it.summary, reverted, tank: t ? str(t.name || titem.summary) : "General" };
     if (kept) result.kept = kept;
     return { result, ops };
   }
-  // A clean logged late (older than the gear's "last cleaned") has no previous date of its own. It takes the date the newer
-  // clean(s) found before them, when that is older than this clean and no clean entry holds it, so deleting the newer
-  // clean and then this one still ends on the date the gear had before any of them.
+  // Later entries remember numbers and dates that included the deleted entry e; they are brought in step in the same save:
+  // livestock: the later entries of that row lose e's share from their "before" (and "after", up to and including the
+  //   first later Count, which set the number outright), so deleting them later goes back to a number without e;
+  //   a row e made passes "made" on, so the row still goes when the last of its entries does.
+  // filter: a later clean whose "before" was e's date gets e's own "before" instead.
+  function laterFixups(lists, it, e, tid, kept, ops, now) {
+    const fx = isObj(e.fx) ? e.fx : null;
+    if (!fx) return;
+    const ch = new Map(); // uid -> changed entry
+    const all = items(lists, "log").filter((x) => x !== it).map((x) => ({ x, o: ch.get(x.uid) || parse(x.description) })).filter((p) => isObj(p.o) && isObj(p.o.fx) && onTank(p.o, tid));
+    if (typeof fx.row === "string" && typeof fx.to === "number" && e.type !== "count" && kept !== "Count Kept: Changed Since") {
+      const share = fx.to - (typeof fx.from === "number" ? fx.from : 0);
+      const later = all.filter((p) => p.o.fx.row === fx.row && typeof p.o.fx.to === "number" && laterThan(p.o, e)).sort((a, b) => (Number(a.o.ts) || 0) - (Number(b.o.ts) || 0)); // in the order logged (as script.fish_log_remove)
+      for (const p of share ? later : []) {
+        const o = p.o, was = typeof o.fx.from === "number" ? o.fx.from : o.fx.made ? 0 : null;
+        if (was === null) break; // that entry found the row not counted: nothing of e's is in it, or after it
+        const nfx = { ...o.fx }, from = was - share;
+        delete nfx.from; delete nfx.made;
+        if (fx.made && from <= 0) nfx.made = true; else nfx.from = Math.max(0, from);
+        if (o.type !== "count") nfx.to = Math.max(0, o.fx.to - share);
+        ch.set(p.x.uid, { ...o, fx: nfx, updated: now });
+        if (o.type === "count") break;
+      }
+    }
+    if (isObj(fx.gear)) {
+      const on = validDate(fx.on) ? fx.on : str(e.date);
+      for (const p of all) {
+        const o = ch.get(p.x.uid) || p.o;
+        if (!isObj(o.fx.gear)) continue;
+        let g = null;
+        for (const name of Object.keys(fx.gear)) if (Object.prototype.hasOwnProperty.call(o.fx.gear, name) && o.fx.gear[name] === on && fx.gear[name] !== on) (g = g || { ...o.fx.gear })[name] = str(fx.gear[name]);
+        if (g) ch.set(p.x.uid, { ...o, fx: { ...o.fx, gear: g }, updated: now });
+      }
+    }
+    for (const [uid, o] of ch) ops.push({ op: "update", list: "log", uid, description: JSON.stringify(o) });
+  }
+  // A clean logged late (older than the gear's "last cleaned") takes the date the gear had before it: follow the newer
+  // cleans' "before" dates back to the first one on or before this clean ("" if none is known).
   function lateCleanBefore(fx, t, logs, d) {
     const eq = Array.isArray(t.equipmentList) ? t.equipmentList : [];
     for (const name of Object.keys(fx.gear)) {
       const g = eq.find((x) => isObj(x) && str(x.name) === name);
       if (fx.gear[name] !== "" || !g || !validDate(g.last) || g.last <= d) continue;
-      const mine = logs.filter((o) => onTank(o, t.id) && isObj(o.fx.gear) && Object.prototype.hasOwnProperty.call(o.fx.gear, name));
-      const ons = new Set(mine.map((o) => (validDate(o.fx.on) ? o.fx.on : str(o.date))));
-      let best = "";
-      for (const o of mine) { const p = str(o.fx.gear[name]); if (validDate(p) && p < d && p > best && !ons.has(p)) best = p; }
-      fx.gear[name] = best;
+      const mine = logs.filter((o) => onTank(o, t.id) && isObj(o.fx) && isObj(o.fx.gear) && Object.prototype.hasOwnProperty.call(o.fx.gear, name));
+      let p = g.last;
+      for (let k = 0; k < 200 && validDate(p) && p > d; k++) {
+        const o = mine.find((x) => (validDate(x.fx.on) ? x.fx.on : str(x.date)) === p);
+        const q = o ? str(o.fx.gear[name]) : "";
+        p = q === p ? "" : q;
+      }
+      fx.gear[name] = validDate(p) && p <= d ? p : "";
     }
   }
   // was log entry o logged after entry e? A Count replaces the number when it is logged, whatever its date: one logged

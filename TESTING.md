@@ -5,11 +5,19 @@ The app (Android, Capacitor) is the main product; most users will never link Hom
 follows. Code rules are in `AGENTS.md`; the release steps are in `CLAUDE.md`.
 
 ## Where things stand (2026-12-16)
-- Rounds 1–3 done. Every data-loss finding from them is fixed (last fixes: commits 1532223, c670b28; APK build 28;
-  HA card pinned to c670b28). Round 4 was started and stopped before any results; it starts over.
-- Free regression tests: `npm test` (test2–test54) runs on every push in GitHub. test54 is the phone-storage crash
+- Rounds 1–4 done. Round 4 (on 122673c) found 6 data bugs, all fixed in commits 8decf4e and the "Round 4 fixes" commit
+  after it, with tests test56, test57 and a new test50 case. `script.fish_log` and `script.fish_log_remove` in Home
+  Assistant were changed to match (checked live). Round 5 reruns streams A, B and C, which all found data bugs.
+- Fixed in round 4: a no-tank entry later given a tank counted as a recount; deleting cleans in some orders left a
+  date with no entry behind it, or lost the original one; deleting an entry and then the Count after it miscounted;
+  deleting a new kind's entries oldest-first left a 0 row; the shrimp estimate ignored "a Count logged later wins".
+- Known and left (low, typed-name only): a Count typed with a loose name that leaves the number unchanged is not seen
+  as a recount when an earlier entry is deleted.
+- Free regression tests: `npm test` (test2–test57) runs on every push in GitHub. test54 is the phone-storage crash
   test (60,000 random cut-off saves plus full-storage start-up). test52's screen-size measurements run in Chromium,
   which CI now installs (the test fails in CI if the browser is missing, rather than skipping).
+- Helpers: `app/www/card/` only exists after `npm run build`; helpers who can't build must copy `cards/shared.js` and
+  `cards/animal-room-cards.js` into a scratch copy of `app/www` (the supervisor can run `npm run build` first instead).
 
 ## How a round runs (cheap by default)
 1. **Helpers run on Sonnet** (Agent tool `model: "sonnet"`). The supervisor keeps the stronger model for checking

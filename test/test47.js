@@ -231,7 +231,7 @@ const entry = (r) => P(r.ops.filter((o) => o.op === "add" && o.list === "log").p
       const fd = run(f2.lists, L.fishLogRemove, { id: f1.result.id });
       assert.deepStrictEqual(tankOf(fd.lists, "t").equipmentList, [{ name: "Sponge", kind: "sponge", last: "2026-12-14" }, { name: "HOB", kind: "hob" }], "the later clean stays; the gear with no earlier date has none again");
       const fd2 = run(fd.lists, L.fishLogRemove, { id: f2.result.id });
-      assert.strictEqual(tankOf(fd2.lists, "t").equipmentList[0].last, "2026-12-10", "back to what that entry found");
+      assert.strictEqual(tankOf(fd2.lists, "t").equipmentList[0].last, "2026-12-01", "back to the date before both cleans (the deleted 12-10 clean is not brought back)");
     }
     // ---- round 2 findings ----
     {
