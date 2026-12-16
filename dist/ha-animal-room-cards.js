@@ -1139,7 +1139,8 @@ Object.assign(ARC, {
 (function (root, factory) {
   const api = factory();
   if (typeof module === "object" && module.exports) module.exports = api;
-  else root.FishLogic = api;
+  // in a page (the dashboard bundle, the app) always on the window, even if something else left a global `module`
+  if (typeof self !== "undefined" && self.document) self.FishLogic = api; else if (!(typeof module === "object" && module.exports)) root.FishLogic = api;
 })(typeof self !== "undefined" ? self : this, function () {
   const DATA_VERSION = 1;
   const LABEL = {
@@ -1237,8 +1238,9 @@ Object.assign(ARC, {
     const t = match[0] || null;
 
     const logIds = new Set(items(lists, "log").map((it) => (parse(it.description) || {}).id));
-    let id = `app-${now}`;
-    for (let i = 2; logIds.has(id); i++) id = `app-${now}-${i}`;
+    const pre = opts.source === "ha" ? "ha" : "app"; // as the Home Assistant script names its entries
+    let id = `${pre}-${now}`;
+    for (let i = 2; logIds.has(id); i++) id = `${pre}-${now}-${i}`;
 
     let e = { id, tankId: t ? t.id : null, type: ev, date: d, sortKey: sortKeyFor(d, now, opts.tz), ts: now, source: opts.source || "app", updated: now, v: DATA_VERSION };
     if (a.what) e.what = a.what;
@@ -2649,8 +2651,9 @@ class FishRoomCard extends RoomCardBase {
     if (!this._fishLocal(service)) return super._script(service, data);
     // one save at a time, each worked out from the lists as Home Assistant has them now
     const run = () => this._fishRun(service, data).catch((e) => ({ ok: false, error: (e && e.message) || String(e) }));
-    const p = (this._fishQ || Promise.resolve()).then(run, run);
-    this._fishQ = p.catch(() => {});
+    // one queue for the page, so two fish cards on one dashboard don't save over each other
+    const p = (window.__fishQ || Promise.resolve()).then(run, run);
+    window.__fishQ = p.catch(() => {});
     return p;
   }
   async _fishRead(eid) {
@@ -2669,8 +2672,10 @@ class FishRoomCard extends RoomCardBase {
     const svc = (name, d) => this._hass.callService("todo", name, d);
     const was = (op) => lists[op.list].find((x) => x.uid === op.uid);
     const done = [];
+    let cur = null;
     try {
       for (const op of ops) {
+        cur = op;
         const entity_id = EID[op.list];
         if (op.op === "add") {
           await svc("add_item", { entity_id, item: op.summary, ...(op.description != null ? { description: String(op.description) } : {}) });
@@ -2689,6 +2694,12 @@ class FishRoomCard extends RoomCardBase {
       // put back what this save already wrote, newest first, so a save is all or nothing
       const why = (e && e.message) || String(e);
       let undone = true;
+      // the write that failed may still have been made (the reply was lost): look, and put it back too
+      try {
+        const now = await this._fishRead(EID[cur.list]);
+        const it = cur.op === "add" ? now.find((x) => x.summary === cur.summary && x.description === String(cur.description ?? "")) : now.find((x) => x.uid === cur.uid);
+        if (cur.op === "add" ? it : cur.op === "remove" ? !it : it && cur.description != null && it.description === String(cur.description)) done.push({ op: cur, before: was(cur) });
+      } catch (e3) { undone = false; }
       for (const { op, before } of done.reverse()) {
         try {
           const entity_id = EID[op.list];
@@ -2696,9 +2707,16 @@ class FishRoomCard extends RoomCardBase {
             const it = (await this._fishRead(entity_id)).find((x) => x.summary === op.summary && x.description === String(op.description ?? ""));
             if (it) await svc("remove_item", { entity_id, item: it.uid });
           } else if (op.op === "update" && before) {
+            // only if it is still as this save left it (a change made meanwhile by someone else is not written over)
+            const it = (await this._fishRead(entity_id)).find((x) => x.uid === before.uid);
+            if (!it || (op.description != null && it.description !== String(op.description))) { undone = false; continue; }
             await svc("update_item", { entity_id, item: before.uid, rename: before.summary, description: before.description, status: before.status });
           } else if (op.op === "remove" && before) {
             await svc("add_item", { entity_id, item: before.summary, description: before.description });
+            if (before.status === "completed") {
+              const it = (await this._fishRead(entity_id)).find((x) => x.summary === before.summary && x.description === before.description && x.status !== "completed");
+              if (it) await svc("update_item", { entity_id, item: it.uid, status: "completed" });
+            }
           }
         } catch (e2) { undone = false; }
       }
