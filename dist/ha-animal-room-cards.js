@@ -2566,7 +2566,10 @@ class FishRoomCard extends RoomCardBase {
     const vu = v("ed_volumeUnit") || "gal", calc = calcVol(v("ed_dimL"), v("ed_dimW"), v("ed_dimH"), v("ed_dimUnit") || "in", vu);
     // Use: whenever Volume is empty or differs from it (to one decimal)
     const same = calc != null && v("ed_volume") !== "" && Math.abs(+v("ed_volume") - +calc.toFixed(1)) < 0.05;
-    box.innerHTML = calc == null ? "" : `≈ ${esc(oneDec(calc))} ${esc(vu)} From Dimensions${same ? "" : ` <button class="link" id="ed_usevol">Use</button>`}`;
+    const html = calc == null ? "" : `≈ ${esc(oneDec(calc))} ${esc(vu)} From Dimensions${same ? "" : ` <button class="link" id="ed_usevol">Use</button>`}`;
+    // unchanged: leave the button in place (a "change" on leaving a box would otherwise swap it out from under the tap)
+    if (box.dataset.html === html) return;
+    box.dataset.html = html; box.innerHTML = html;
     r.getElementById("ed_usevol")?.addEventListener("click", () => { const el = r.getElementById("ed_volume"); if (el) el.value = String(+calc.toFixed(1)); this._volHint(); });
   }
   _editTankHtml(t, isNew = false) {
@@ -3050,13 +3053,15 @@ class FishRoomCard extends RoomCardBase {
     // nothing saved at all: say what to do first
     const body = tanks.length ? tankBody : `<div class="first"><div class="big">Welcome To ${esc((this._config && this._config.title) || "Fish Room")}</div><div class="muted" style="margin:6px 0 12px">Add a tank to start logging water changes, tests, feeding, livestock and spending.${window.ARC_DEVICE_DATES ? " Everything is saved on this phone." : ""}</div><button class="primary wide" id="firsttank">➕ Add Your First Tank</button></div>`;
     const plannedHtml = planned.length ? `${this._sect("Planned", { major: true })}<div class="grid">${planned.map((t) => this._tile(t)).join("")}</div>` : "";
-    const catTxt = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([c, v]) => `${esc(c)} ${fmtMoney(v)}`).join(" · ");
-    const catLine = [[money.soldByCat, "Sold"], [money.byCat, "Spent"]].filter(([o]) => Object.keys(o).length).map(([o, k]) => `${k}: ${catTxt(o)}`).join("<br>");
+    const catTxt = (o) => Object.entries(o).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).map(([c, v]) => `${esc(c)} ${fmtMoney(v)}`).join(" · ");
+    const catLine = [[money.soldByCat, "Sold"], [money.byCat, "Spent"]].filter(([o]) => Object.values(o).some((v) => v)).map(([o, k]) => `${k}: ${catTxt(o)}`).join("<br>");
     // the big money numbers: Auto = once anything has been sold; otherwise a slim Money line (the switch is in the Money popup)
-    const mPref = this._moneyPref(), bigMoney = mPref === "show" || (mPref === "auto" && sales.length > 0);
     const today = todayStr(), lastYr = String(+today.slice(0, 4) - 1), prevIn = sales.filter((l) => String(l._d.date || "").startsWith(lastYr)).reduce((a, l) => a + (+l._d.price || 0), 0);
     const prevSpent = money.moneySpends.filter((e) => String(e.date || "").startsWith(lastYr)).reduce((a, e) => a + (+e.price || 0), 0);
     const noteLine = today.slice(5, 7) === "01" && (prevIn || prevSpent) ? `Last Year (${lastYr}): ${sales.length ? `${fmtMoney(prevIn)} In · ` : ""}${fmtMoney(prevSpent)} Spent` : "";
+    // Auto: big once something was sold this year (in January, last year too, so its totals show)
+    const soldIn = (y) => sales.some((l) => String(l._d.date || "").startsWith(y));
+    const mPref = this._moneyPref(), bigMoney = mPref === "show" || (mPref === "auto" && (soldIn(today.slice(0, 4)) || (today.slice(5, 7) === "01" && soldIn(lastYr))));
     const moneyHtml = this._moneyTileHtml({ hasSales: sales.length > 0, yearIn: money.year, yearSpent: money.spentYear, catLine, hasActivity: money.hasYearActivity, slim: !bigMoney, noteLine });
 
     const supRows = supplies.map((x) => {

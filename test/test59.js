@@ -83,5 +83,13 @@ async function boot(lists, { without = [] } = {}) {
     assert.ok(h.$("moneyopen").classList.contains("slim"), "Always Small");
     h.$("moneyopen").click(); await tick(); h.set("moneypref", "auto", "change"); await tick();
   }
+  // round 8: only an older sale (and a $0 sale this year) keeps Auto slim; a $0 total isn't listed
+  if (new Date().getMonth() !== 0) {
+    const h = await boot({ tanks: TANK, log: [lg("s0", { tankId: "a", type: "sale", what: "Neon", count: 5, price: 40, cat: "Fish", date: `${P}-06-03`, sortKey: 1 })] });
+    assert.ok(h.$("moneyopen").classList.contains("slim"), "slim: nothing sold this year");
+    h.$("moneyopen").click(); await tick(); h.set("moneypref", "show", "change"); await tick(); h.R.getElementById("close").click(); await tick();
+    assert.ok(!/Sold:/.test(h.$("moneyopen").textContent), "no Sold line for this year");
+    h.$("moneyopen").click(); await tick(); h.set("moneypref", "auto", "change"); await tick();
+  }
   console.log("test59 ok");
 })().catch((e) => { console.error(e); process.exit(1); });

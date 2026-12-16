@@ -67,6 +67,8 @@ async function boot(lists, { without = [] } = {}) {
     h.$("ed_usevol").click(); await tick();
     assert.strictEqual(h.$("ed_volume").value, "64.8", "Use fills Volume"); assert.ok(!h.$("ed_usevol"), "no Use once Volume matches");
     h.set("ed_volume", "70"); await tick(); assert.ok(h.$("ed_usevol"), "Use is back when Volume differs");
+    // a "change" from leaving a box keeps the same Use button, so the tap lands on the first try
+    const use1 = h.$("ed_usevol"); h.$("ed_dimH").dispatchEvent(new h.w.Event("change", { bubbles: true })); assert.strictEqual(h.$("ed_usevol"), use1);
     h.$("ed_usevol").click(); await tick(); assert.strictEqual(h.$("ed_volume").value, "64.8");
     h.$("edsave").click(); await tick(80);
     const t = h.tankByName("Test Tank 1");

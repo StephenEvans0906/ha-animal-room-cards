@@ -5,6 +5,10 @@ The app (Android, Capacitor) is the main product; most users will never link Hom
 follows. Code rules are in `AGENTS.md`; the release steps are in `CLAUDE.md`.
 
 ## Where things stand (2026-12-16)
+- Round 8 (2be1b1e): 0 DATA left after fixes. Fixed with tests (test58–60): size cleared with its boxes, failed new-tank
+  Added entries keep the animals, Paid needs a count, Start This Tank on a future date, Phone Data messages after
+  Import/Cancel, Use on the first tap, Money tile Auto follows this year's sales. Left (COSM): Reptile By Animal ignores
+  the year picker (reptile card, other session); a Dose with a blank product saves; no double-tap guard on Send Feedback.
 - Since round 7: renamed to Siphon (`app.siphon.tanks`), tank size fields, Founders removed, blank Water Change = 0,
   new-tank livestock logged as Added, Money tile auto/slim with a year picker, visual-audit fixes, no HA password,
   Send Feedback (hidden until an address is set). Round 8 tests these (diff `d8fe8cc..HEAD -- app cards`).
