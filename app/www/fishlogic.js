@@ -14,7 +14,8 @@
 (function (root, factory) {
   const api = factory();
   if (typeof module === "object" && module.exports) module.exports = api;
-  else root.FishLogic = api;
+  // in a page (the dashboard bundle, the app) always on the window, even if something else left a global `module`
+  if (typeof self !== "undefined" && self.document) self.FishLogic = api; else if (!(typeof module === "object" && module.exports)) root.FishLogic = api;
 })(typeof self !== "undefined" ? self : this, function () {
   const DATA_VERSION = 1;
   const LABEL = {
@@ -112,8 +113,9 @@
     const t = match[0] || null;
 
     const logIds = new Set(items(lists, "log").map((it) => (parse(it.description) || {}).id));
-    let id = `app-${now}`;
-    for (let i = 2; logIds.has(id); i++) id = `app-${now}-${i}`;
+    const pre = opts.source === "ha" ? "ha" : "app"; // as the Home Assistant script names its entries
+    let id = `${pre}-${now}`;
+    for (let i = 2; logIds.has(id); i++) id = `${pre}-${now}-${i}`;
 
     let e = { id, tankId: t ? t.id : null, type: ev, date: d, sortKey: sortKeyFor(d, now, opts.tz), ts: now, source: opts.source || "app", updated: now, v: DATA_VERSION };
     if (a.what) e.what = a.what;

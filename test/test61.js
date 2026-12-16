@@ -33,6 +33,7 @@ function fakeHA(lists) {
       assert.strictEqual(domain, "todo");
       h.writes++;
       if (h.failWrite && h.failWrite(h.writes, service, d)) throw new Error("Connection lost");
+      const lost = h.loseReply && h.loseReply(h.writes, service, d);
       const L = h.lists[EIDS[d.entity_id]];
       if (service === "add_item") L.push({ uid: `n${++n}`, summary: d.item, status: "needs_action", description: d.description || "" });
       else {
@@ -41,6 +42,8 @@ function fakeHA(lists) {
         else { const it = L[i]; if (d.rename != null) it.summary = d.rename; if (d.description != null) it.description = d.description; if (d.status) it.status = d.status; }
       }
       h.lists[EIDS[d.entity_id]] = L.slice(); push();
+      if (h.during) { const f = h.during; h.during = null; await f(); }
+      if (lost) throw new Error("Timed out");
     },
   };
   return h;
@@ -118,6 +121,27 @@ const phoenixToday = () => new Date(Date.now() - 7 * 3600000).toISOString().slic
     assert.strictEqual(tank(h.lists, "b").livestock.find((x) => x.name === "Guppy").count, 2);
     void before;
   }
+  // a write Home Assistant made but whose reply was lost is put back too
+  {
+    const before = snap(h.lists), w0 = h.writes;
+    h.loseReply = (n) => n === w0 + 2;
+    const x = await c._script("fish_log", { tank: "a", type: "loss", what: "Neon", count: 1 }); h.loseReply = null;
+    assert.ok(!x.ok && /Nothing changed/.test(x.error), J(x)); assert.strictEqual(snap(h.lists), before, "lost reply: put back");
+    assert.ok(P(h.lists.log.at(-1).description).id.startsWith("ha-"), "dashboard ids start ha- as the script's do");
+  }
+  // a completed entry that is put back stays completed; a tank changed meanwhile by someone else is not written over
+  {
+    const e = h.lists.log.find((x) => P(x.description).type === "added"); e.status = "completed";
+    const id = P(e.description).id, ops = FishLogic.fishLogRemove(h.lists, { id }, {}).ops.length, w0 = h.writes;
+    h.failWrite = (n) => n === w0 + ops;
+    const x = await c._script("fish_log_remove", { id }); h.failWrite = null;
+    assert.ok(!x.ok); assert.strictEqual(h.lists.log.find((y) => P(y.description).id === id).status, "completed");
+    const w1 = h.writes;
+    h.during = async () => { const t = h.lists.tanks.find((y) => P(y.description).id === "a"); t.description = J({ ...P(t.description), note: "voice edit" }); };
+    h.failWrite = (n) => n === w1 + 2;
+    const y = await c._script("fish_log", { tank: "a", type: "loss", what: "Neon", count: 1 }); h.failWrite = null;
+    assert.ok(!y.ok && /Part of it was saved/.test(y.error), J(y)); assert.strictEqual(tank(h.lists, "a").note, "voice edit");
+  }
   // use_scripts: true goes back to the Home Assistant scripts
   {
     const h2 = fakeHA({ tanks: TANKS(), log: [], supplies: [], deleted: [], notes: [] });
@@ -131,6 +155,12 @@ const phoenixToday = () => new Date(Date.now() - 7 * 3600000).toISOString().slic
     const o = FishLogic.fishLog({ tanks: TANKS(), log: [] }, { tank: "a", type: "wc", pct: 10 }, { now: t, tz: -420 });
     const e = P(o.ops.find((x) => x.list === "log").description);
     assert.strictEqual(e.date, "2026-12-16"); assert.strictEqual(e.sortKey, Date.UTC(2026, 11, 16) + 7 * 3600000 + (23 * 60 + 30) * 60000);
+  }
+  // a page with a stray global `module` still gets window.FishLogic
+  {
+    const dom = new JSDOM("<!doctype html><body></body>", { runScripts: "outside-only", url: "https://localhost/" });
+    dom.window.eval("var module = { exports: {} };"); dom.window.eval(read("app/www/fishlogic.js"));
+    assert.ok(dom.window.FishLogic && dom.window.FishLogic.SCRIPTS.fish_log);
   }
   console.log("test61 ok");
   process.exit(0);
