@@ -100,6 +100,7 @@
     // (the card is usually what's on screen, so it's shown there too and kept on Phone Data until it's been opened)
     let note = null;
     if (store.problems.length) { note = [`⚠️ Some saved data was damaged: ${store.problems.join(", ")}. A spare copy was used where there was one.`, "warn"]; store.problems = []; }
+    else if (store.undone) { note = [`↩️ A change that didn't finish saving last time was undone${Array.isArray(store.undone) && store.undone.length ? ` (${store.undone.join(", ")})` : ""}. Check your latest entries.`, "warn"]; store.undone = null; }
     else if (store.recovered) { note = [`✅ A change that was cut off last time was finished${Array.isArray(store.recovered) && store.recovered.length ? ` (${store.recovered.join(", ")})` : ""}.`, "ok"]; store.recovered = null; }
     if (note) {
       say(note[0], note[1]);

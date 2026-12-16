@@ -108,7 +108,7 @@ assert.strictEqual(L.localDate(fx.ts), "2026-12-15");
   assert.strictEqual(r.ok, true, JSON.stringify(r));
   const again = await new Store(memoryBackend(files)).load();
   assert.strictEqual(again.lists.log.length, 1);
-  assert.strictEqual(again.lists.log[0].summary, "2026-12-15 · Blue Dreams · Sale · Blue Dream Shrimp · 3 · $12.5");
+  assert.strictEqual(again.lists.log[0].summary, "2026-12-15 · Blue Dreams · Sale · Blue Dream Shrimp · 3 · $12.50");
   assert.ok(again.lists.log[0].uid);
   assert.strictEqual(again.records("tanks").find((t) => t.data.id === "blue-dreams").data.livestock[0].count, 27, "tank count saved");
 

@@ -145,7 +145,7 @@
 
   // ---- the store ----
   class Store {
-    constructor(backend) { this.backend = backend; this.lists = { tanks: [], log: [], supplies: [], deleted: [] }; this.meta = {}; this.problems = []; this._disk = {}; this._noCopy = {}; this._pending = null; }
+    constructor(backend) { this.backend = backend; this.lists = { tanks: [], log: [], supplies: [], deleted: [] }; this.meta = {}; this.problems = []; this._disk = {}; this._noCopy = {}; this._fromSpare = {}; this._pending = null; }
 
     // Each list is written to <name>.json.new first, then <name>.json, so a crash mid-save
     // always leaves one complete copy; load() falls back to the .new copy if the main one is damaged.
@@ -160,6 +160,7 @@
           // so a second interrupted save can't tear the only good copy
           if (file.endsWith(".new") && (mainGone || this.problems.some((p) => p.startsWith(`${name}.json `)))) { try { await this.backend.write(`${name}.json`, text); } catch (e) { if (!mainGone) throw e; } }
           this._disk[name] = hashText(JSON.stringify(arr));
+          if (file.endsWith(".new")) this._fromSpare[name] = true;
           return this._usable(arr, file);
         }
         this.problems.push(`${file} was damaged`);
@@ -181,24 +182,42 @@
       return good.length === arr.length ? arr : good;
     }
     async load() {
-      this.problems = []; this._disk = {}; this._noCopy = {}; this._pending = null;
+      this.problems = []; this._disk = {}; this._noCopy = {}; this._fromSpare = {}; this._pending = null; this.undone = null; this.recovered = null;
       for (const name of LISTS) this.lists[name] = await this._readList(name);
       // a save that touched several lists and didn't finish: the journal holds all of them, so finish it.
       // Only when the files are still where that save left them: each one holds what it held before the
       // save (the journal keeps a fingerprint of that) or what the save was writing. If anything else has
       // been saved since, the journal is old news and replaying it would undo newer changes.
       const j = parseJson((await this.backend.read(JOURNAL)) || "");
-      if (isObj(j) && isObj(j.lists) && Object.keys(j.lists).length && Object.keys(j.lists).every((n) => LISTS.includes(n) && Array.isArray(j.lists[n]))) {
+      const listsOk = (o) => isObj(o) && Object.keys(o).length && Object.keys(o).every((n) => LISTS.includes(n) && Array.isArray(o[n]));
+      if (isObj(j) && listsOk(j.back) && isObj(j.before) && isObj(j.after)) {
+        // a save that didn't finish (the app stopped, or storage failed and the app was closed before it could
+        // put things back). The app never said "saved" for it, so it is undone: every list goes back to what
+        // it held before. Only when the files are still where that save left them (each holds what it held
+        // before or what the save was writing); if they all hold the new version, the save did finish.
+        const names = Object.keys(j.back);
+        const isAfter = (n) => this._disk[n] === j.after[n];
+        const isBefore = (n) => this._disk[n] === j.before[n];
+        // (a list read from its spare copy was still being written: that save did not finish)
+        if (names.every((n) => isAfter(n) && !this._fromSpare[n])) { /* finished; only the journal wasn't cleared */ }
+        else if (names.every((n) => isAfter(n) || isBefore(n) || this._noCopy[n])) {
+          const changed = names.filter((n) => !isBefore(n));
+          for (const n of changed) { this.lists[n] = this._usable(j.back[n], "the unfinished change"); await this.saveList(n); }
+          if (changed.length) this.undone = names;
+        } else this.problems.push(`an unfinished change to ${names.join(", ")} from an earlier session was left out, because newer changes were saved after it`);
+        await this.backend.write(JOURNAL, "");
+      } else if (isObj(j) && listsOk(j.lists)) {
+        // a journal from an older build holds the new version of each list, so it is finished instead
         const names = Object.keys(j.lists);
         const isAfter = (n) => this._disk[n] === hashText(JSON.stringify(j.lists[n]));
         let fits;
         // (a file with no readable copy was being written when the app stopped: the journal is what it should hold)
         if (isObj(j.before)) fits = names.every((n) => isAfter(n) || this._disk[n] === j.before[n] || this._noCopy[n]);
         else {
-          // a journal from an older build has no fingerprints. The only clock it has is its own `at`, and the
-          // records carry the time they were last changed, so: it is replayed only if no file it covers holds
-          // a record changed at or after the time the journal was written (that file was saved later, so the
-          // journal is stale). A file that already holds exactly what the journal was writing always fits.
+          // no fingerprints either. The only clock it has is its own `at`, and the records carry the time they
+          // were last changed, so: it is replayed only if no file it covers holds a record changed at or after
+          // the time the journal was written (that file was saved later, so the journal is stale). A file that
+          // already holds exactly what the journal was writing always fits.
           const stampOf = (it) => { const d = (goodItem(it) && parseJson(it.description)) || {}; return Math.max(...[d.updated, d.ts, d.deleted].map((x) => (typeof x === "number" && Number.isFinite(x) ? x : 0))); };
           fits = typeof j.at === "number" && names.every((n) => isAfter(n) || !this.lists[n].some((it) => stampOf(it) >= j.at));
         }
@@ -208,7 +227,7 @@
           this.recovered = names;
         }
         await this.backend.write(JOURNAL, "");
-      }
+      } else if (isObj(j)) await this.backend.write(JOURNAL, "");
       this.meta = parseJson((await this.backend.read("meta.json")) || "{}") || {};
       return this;
     }
@@ -219,53 +238,54 @@
       await this.backend.write(`${name}.json`, text);
       this._disk[name] = hashText(text);
     }
-    // A save that failed and couldn't be put back either leaves the files half-changed, with the whole
-    // change still in the journal. It is finished here, before anything else is saved or worked out, so the
-    // phone never keeps half of it (a count changed but no log entry). `recovered` tells the app to say so.
-    // Returns true when it finished something; throws if storage still won't write (the change stays pending).
+    // A save that failed, and whose files couldn't be put back straight away either (storage still failing).
+    // The app already shows the lists as they were before it and said "not saved", so the files are put back
+    // to match here, before anything else is saved. Nothing on screen changes. Returns true when it wrote
+    // something; throws if storage still won't write (it stays pending, and the journal undoes it on the
+    // next start).
     async finishPending() {
       const p = this._pending;
       if (!p) return false;
-      const prev = {};
-      for (const n of Object.keys(p)) { prev[n] = this.lists[n]; this.lists[n] = p[n]; }
-      try { for (const n of Object.keys(p)) await this.saveList(n); }
-      catch (e) { Object.assign(this.lists, prev); throw e; }
+      for (const n of Object.keys(p)) this.lists[n] = p[n];
+      for (const n of Object.keys(p)) await this.saveList(n);
       this._pending = null;
-      this.recovered = Object.keys(p);
       try { await this.backend.write(JOURNAL, ""); } catch (e) { this._journalStuck = true; }
       return true;
     }
-    // Swap in new arrays for some lists and save them. Several lists at once (a log entry plus its tank, an
-    // import, a restore) go to the journal first, so a crash part-way is finished on the next start instead
-    // of leaving half a change. If saving fails while the app keeps running, the old lists are put back.
+    // Swap in new arrays for some lists and save them. The lists as they were go to the journal first, so a
+    // save cut off part-way (a log entry without its tank change, half an import) is undone on the next start.
+    // If saving fails while the app keeps running, the old lists are put back.
     async _saveAll(next) {
       const names = Object.keys(next);
       await this.finishPending();
       // a journal that couldn't be cleared earlier (its change is fully saved, or fully put back) must go
       // before anything else is saved, or the next start would replay it over newer data
       if (this._journalStuck) { await this.backend.write(JOURNAL, ""); this._journalStuck = false; }
-      const journal = names.length > 1;
-      if (journal) {
-        const before = {};
-        for (const name of names) before[name] = this._disk[name] || hashText(JSON.stringify(this.lists[name]));
-        await this.backend.write(JOURNAL, JSON.stringify({ at: Date.now(), before, lists: next }));
+      // every save goes to the journal first, holding the lists as they were: if it is cut off, it is undone
+      const before = {}, after = {}, back = {};
+      for (const name of names) {
+        before[name] = this._disk[name] || hashText(JSON.stringify(this.lists[name]));
+        after[name] = hashText(JSON.stringify(next[name]));
+        back[name] = this.lists[name];
       }
+      await this.backend.write(JOURNAL, JSON.stringify({ at: Date.now(), before, after, back }));
       const prev = {};
       for (const name of names) { prev[name] = this.lists[name]; this.lists[name] = next[name]; }
       try { for (const name of names) await this.saveList(name); }
       catch (e) {
+        // not saved: the app goes back to the lists as they were, and so do the files
         Object.assign(this.lists, prev);
-        let back = false;
-        try { for (const name of names) await this.saveList(name); back = true; if (journal) await this.backend.write(JOURNAL, ""); }
+        let putBack = false;
+        try { for (const name of names) await this.saveList(name); putBack = true; await this.backend.write(JOURNAL, ""); }
         catch (e2) {
-          // put back but the journal won't clear: clear it before the next save. Not put back: the files are
-          // half-changed, so the journaled change is finished before the next save (or on the next start).
-          if (journal) { if (back) this._journalStuck = true; else this._pending = next; }
+          // put back but the journal won't clear: clear it before the next save. Not put back: put the files
+          // back before the next save (or the journal undoes it on the next start).
+          if (putBack) this._journalStuck = true; else this._pending = prev;
         }
         throw e;
       }
       // the change is saved; a journal that won't clear is retried before the next save
-      if (journal) { try { await this.backend.write(JOURNAL, ""); } catch (e) { this._journalStuck = true; } }
+      try { await this.backend.write(JOURNAL, ""); } catch (e) { this._journalStuck = true; }
     }
     async saveMeta() { await this.backend.write("meta.json", JSON.stringify(this.meta)); }
     counts() { return countsOf(this.lists); }

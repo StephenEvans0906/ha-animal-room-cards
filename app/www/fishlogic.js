@@ -44,6 +44,8 @@
     }
     return String(Number(n.toPrecision(6)));
   };
+  // money in summaries: "$12", "$12.50"
+  const fmtMoney = (n) => (Number.isInteger(n) ? String(n) : Number.isFinite(n) ? n.toFixed(2) : fmtG(n));
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const pad = (n) => String(n).padStart(2, "0");
   const localDate = (ms) => { const t = new Date(ms); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`; };
@@ -125,18 +127,21 @@
     if (a.what) summary += ` · ${a.what}`;
     if (a.count || (ev === "count" && given(a.count))) summary += ` · ${toInt(a.count)}`; // a Count of 0 is a real count
     if (a.pct) summary += ` · ${toInt(a.pct)}%`;
-    if (given(a.price)) summary += ` · $${fmtG(toFloat(a.price))}`;
+    if (given(a.price)) summary += ` · $${fmtMoney(toFloat(a.price))}`;
     if (a.detail) summary += a.detail;
 
     const ops = [];
     const changesTank = t && ((["sale", "loss", "added", "count", "birth"].includes(ev) && given(a.count) && (a.count !== 0 || ev === "count")) || ev === "filter");
+    // fx: what this entry did to which tank, so removing the entry can put exactly that back.
+    // An entry of a kind that can change a tank always gets one, even {tank} alone (it changed nothing).
+    if (t && ["sale", "loss", "added", "count", "birth", "filter"].includes(ev)) e.fx = { tank: t.id };
     if (changesTank) {
       let titem = null;
       for (const it of tankItems) if ((parse(it.description) || {}).id === t.id) titem = it;
       const { tank: nt, fx } = tankEffect(t, ev, str(a.what).toLowerCase().trim(), given(a.count) ? toInt(a.count) : 0, d, a.what, a.as_new === true, opts.exactRow === true);
-      if (titem && !same(nt, t)) {
-        ops.push({ op: "update", list: "tanks", uid: titem.uid, description: JSON.stringify(stamp(nt, now)) });
-        if (fx) e.fx = fx; // what this entry changed on the tank, so removing the entry can put it back
+      if (titem) {
+        if (!same(nt, t)) ops.push({ op: "update", list: "tanks", uid: titem.uid, description: JSON.stringify(stamp(nt, now)) });
+        if (fx && (!same(nt, t) || fx.gear)) e.fx = { ...fx, tank: t.id };
       }
     }
     ops.push({ op: "add", list: "log", summary, description: JSON.stringify(e) });
@@ -148,7 +153,8 @@
   // exactRow (fish_move): only a row with exactly this name is touched; anything else is a new row.
   // Returns {tank, fx}. fx says what changed so fish_log_remove can undo it:
   //   livestock {row, to, from?, made?} (from left out when the row had no count; made = this entry created the row)
-  //   filter    {gear: {"<gear name>": "<last before, or empty>"}}
+  //   filter    {gear: {"<gear name>": "<last before, or empty>"}, on: "<date it set>"} (every gear the clean
+  //             counted for, also one already cleaned that day, so removing one of two cleans keeps the other)
   function tankEffect(t, ev, wq, n, d, what, asNew, exactRow) {
     const ls = Array.isArray(t.livestock) ? t.livestock : [];
     const eq = Array.isArray(t.equipmentList) ? t.equipmentList : [];
@@ -163,10 +169,10 @@
       const out = eq.map((x) => {
         if (!(hit.length ? hit.includes(x.name) : ["canister", "sponge", "hob"].includes(x.kind))) return x;
         if (validDate(x.last) && x.last > d) return x; // an older clean logged late never moves "last cleaned" back
-        if (x.last !== d) gear[str(x.name)] = x.last == null ? "" : x.last;
-        return { ...x, last: d };
+        gear[str(x.name)] = x.last == null ? "" : str(x.last);
+        return x.last === d ? x : { ...x, last: d };
       });
-      return { tank: { ...t, equipmentList: out }, fx: Object.keys(gear).length ? { gear } : null };
+      return { tank: { ...t, equipmentList: out }, fx: Object.keys(gear).length ? { gear, on: d } : null };
     }
     let i = -1;
     if (exactRow) i = rowIndex(ls, what);
@@ -249,47 +255,78 @@
     const e = parse(it.description) || {};
     const ops = [{ op: "remove", list: "log", uid: it.uid }];
     if (given(e.id)) ops.push({ op: "add", list: "deleted", summary: String(e.id), description: JSON.stringify({ id: e.id, list: "log", deleted: now, summary: it.summary, v: DATA_VERSION }) });
+    // the tank the entry was logged on (fx.tank): Edit Entry may have pointed the entry at another tank since
+    const tid = isObj(e.fx) && given(e.fx.tank) ? e.fx.tank : e.tankId;
     let titem = null, t = null;
-    if (given(e.tankId)) for (const ti of items(lists, "tanks")) { const d = parse(ti.description); if (d && d.id === e.tankId) { titem = ti; t = d; } }
-    let reverted = false;
+    if (given(tid)) for (const ti of items(lists, "tanks")) { const d = parse(ti.description); if (d && d.id === tid) { titem = ti; t = d; } }
+    let reverted = false, kept = null;
     if (t) {
-      const nt = revertOnTank(t, e);
-      if (!same(nt, t)) { ops.push({ op: "update", list: "tanks", uid: titem.uid, description: JSON.stringify(stamp(nt, now)) }); reverted = true; }
+      const others = items(lists, "log").filter((x) => x !== it).map((x) => parse(x.description)).filter(isObj);
+      const r = revertInfo(t, e, others);
+      kept = r.kept;
+      if (!same(r.tank, t)) { ops.push({ op: "update", list: "tanks", uid: titem.uid, description: JSON.stringify(stamp(r.tank, now)) }); reverted = true; }
     }
-    return { result: { ok: true, summary: it.summary, reverted, tank: t ? str(t.name || titem.summary) : "General" }, ops };
+    const result = { ok: true, summary: it.summary, reverted, tank: t ? str(t.name || titem.summary) : "General" };
+    if (kept) result.kept = kept;
+    return { result, ops };
   }
-  // The tank as it would be without log entry e.
-  function revertOnTank(t, e) {
+  // is log entry o later than entry e (by date, then by when it was logged)?
+  const laterThan = (o, e) => str(o.date) > str(e.date) || (str(o.date) === str(e.date) && (Number(o.ts) || 0) > (Number(e.ts) || 0));
+  const onTank = (o, tid) => (isObj(o.fx) && given(o.fx.tank) ? o.fx.tank : o.tankId) === tid;
+  // The tank as it would be without log entry e. others: the tank's other log entries (to see what came after).
+  const revertOnTank = (t, e, others) => revertInfo(t, e, others).tank;
+  // {tank, kept}: kept says why the tank was deliberately left as it is ("Count Kept: Recounted Since").
+  function revertInfo(t, e, others = []) {
     const fx = isObj(e.fx) ? e.fx : null;
     const ls = Array.isArray(t.livestock) ? t.livestock : null;
+    const keep = (kept) => ({ tank: t, kept });
     if (fx && isObj(fx.gear) && Array.isArray(t.equipmentList)) {
-      // only where this entry's date is still the "last cleaned" date: a later clean stays
+      // only where this entry's date is still the "last cleaned" date: a later clean stays. It goes back to the
+      // newest other clean of that gear on or before it, or to what it was before this one.
+      const on = validDate(fx.on) ? fx.on : e.date;
       const out = t.equipmentList.map((x) => {
-        if (!isObj(x) || !Object.prototype.hasOwnProperty.call(fx.gear, str(x.name)) || x.last !== e.date) return x;
-        const prev = fx.gear[str(x.name)], y = { ...x };
-        if (typeof prev === "string" && prev !== "") y.last = prev; else delete y.last;
+        if (!isObj(x) || !Object.prototype.hasOwnProperty.call(fx.gear, str(x.name)) || x.last !== on) return x;
+        let prev = str(fx.gear[str(x.name)]);
+        for (const o of others) {
+          if (!onTank(o, t.id) || !isObj(o.fx) || !isObj(o.fx.gear) || !Object.prototype.hasOwnProperty.call(o.fx.gear, str(x.name))) continue;
+          const d = validDate(o.fx.on) ? o.fx.on : str(o.date);
+          if (validDate(d) && d <= on && d > prev) prev = d;
+        }
+        const y = { ...x };
+        if (validDate(prev)) y.last = prev; else delete y.last;
         return y;
       });
-      return { ...t, equipmentList: out };
+      return { tank: { ...t, equipmentList: out }, kept: null };
     }
+    // a later Count of the same animals on this tank: that number was counted, so it stays
+    const recounted = (row) => others.some((o) => o.type === "count" && onTank(o, t.id) && laterThan(o, e) && (isObj(o.fx) && typeof o.fx.row === "string" ? o.fx.row === row : nameKey(o.what) === nameKey(row)));
     if (fx && typeof fx.row === "string" && typeof fx.to === "number" && ls) {
       const i = ls.findIndex((x) => isObj(x) && x.name === fx.row);
-      if (i < 0) return t;
+      if (i < 0) return keep(null);
       const cur = countOf(ls[i].count), from = typeof fx.from === "number" ? fx.from : null;
-      if (cur === null) return t;
-      if (fx.made && cur === fx.to) return { ...t, livestock: ls.filter((x, k) => k !== i) };
-      // untouched since: exactly as before. Changed since: take this entry's share back out.
-      const c = cur === fx.to ? from : Math.max(0, cur - (fx.to - (from === null ? 0 : from)));
-      return { ...t, livestock: ls.map((x, k) => (k === i ? { ...x, count: c } : x)) };
+      if (cur === null) return keep(null);
+      if (cur === fx.to && !recounted(fx.row)) {
+        // untouched since: exactly as before
+        if (fx.made) return { tank: { ...t, livestock: ls.filter((x, k) => k !== i) }, kept: null };
+        return { tank: { ...t, livestock: ls.map((x, k) => (k === i ? { ...x, count: from } : x)) }, kept: null };
+      }
+      // changed since. A Count set the number outright, and so did a later Count: either way it stays.
+      if (e.type === "count") return keep("Count Kept: Changed Since");
+      if (recounted(fx.row)) return keep("Count Kept: Recounted Since");
+      // otherwise take this entry's share back out; a row this entry made that would be left with none goes
+      const c = cur - (fx.to - (from === null ? 0 : from));
+      if (fx.made && c <= 0) return { tank: { ...t, livestock: ls.filter((x, k) => k !== i) }, kept: null };
+      return { tank: { ...t, livestock: ls.map((x, k) => (k === i ? { ...x, count: Math.max(0, c) } : x)) }, kept: null };
     }
     if (!fx && ls && ["loss", "sale", "added", "birth"].includes(e.type) && typeof e.count === "number" && e.count > 0 && nameKey(e.what)) {
       // entries from before fx was recorded: only a row with exactly this name, and only if it is counted
       const i = rowIndex(ls, e.what), cur = i < 0 ? null : countOf(ls[i].count);
-      if (cur === null) return t;
+      if (cur === null) return keep(null);
+      if (recounted(str(ls[i].name))) return keep("Count Kept: Recounted Since");
       const c = Math.max(0, cur + (e.type === "loss" || e.type === "sale" ? e.count : -e.count));
-      return { ...t, livestock: ls.map((x, k) => (k === i ? { ...x, count: c } : x)) };
+      return { tank: { ...t, livestock: ls.map((x, k) => (k === i ? { ...x, count: c } : x)) }, kept: null };
     }
-    return t;
+    return keep(null);
   }
 
   // ---------- script.fish_move (app only: Home Assistant does it as two fish_log calls) ----------
@@ -351,5 +388,5 @@
     return result;
   }
 
-  return { fishLog, fishTankUpdate, fishLogRemove, fishMove, removeRecord, runScript, applyToTank, tankEffect, revertOnTank, pickTank, rowIndex, validDate, cleanName, countOf, sortKeyFor, localDate, fmtG, stamp, SCRIPTS, LIST_OF, LABEL, DATA_VERSION };
+  return { fishLog, fishTankUpdate, fishLogRemove, fishMove, removeRecord, runScript, applyToTank, tankEffect, revertOnTank, revertInfo, pickTank, rowIndex, validDate, cleanName, countOf, sortKeyFor, localDate, fmtG, fmtMoney, stamp, SCRIPTS, LIST_OF, LABEL, DATA_VERSION };
 });
