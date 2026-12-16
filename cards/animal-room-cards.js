@@ -436,7 +436,11 @@ class ReptileRoomCard extends RoomCardBase {
     const due = live.filter((a) => a.status === "due" || a.status === "late");
     const alertN = live.reduce((n, a) => n + a.alerts.length, 0);
     const lowN = fz.filter((f) => f.low).length;
-    const offT = live.map((a) => ({ a, r: this._sensor(a) })).filter(({ r }) => r && (r.inT === false || r.inH === false));
+    // Worst first: degrees °F outside the target, plus RH points outside / 5 (temperature counts more)
+    const miss = (v, rg) => (rg && !isNaN(v) ? Math.max(rg[0] - v, v - rg[1], 0) : 0);
+    const offBy = (r) => (r.inT === false ? miss(r.tf, r.tr) : 0) + (r.inH === false ? miss(r.hv, r.hrng) / 5 : 0);
+    const offT = live.map((a) => ({ a, r: this._sensor(a) })).filter(({ r }) => r && (r.inT === false || r.inH === false))
+      .sort((x, y) => offBy(y.r) - offBy(x.r) || x.a.name.localeCompare(y.a.name));
     const summary = [due.length ? `${due.length} to feed` : "Nobody due to feed", offT.length ? `${offT.length} off target` : "", alertN ? `${alertN} alert${alertN > 1 ? "s" : ""}` : "", lowN ? `${lowN} freezer item${lowN > 1 ? "s" : ""} low` : ""].filter(Boolean).join(" · ");
     const fC = (f) => `${f.toFixed(1)}°F`;
     const offHtml = offT.length ? `<div class="offt">${offT.map(({ a, r }) => {
