@@ -1222,6 +1222,12 @@ class FishRoomCard extends RoomCardBase {
     if (this._edKey && this._edSig() !== this._edClean) this._toast("Discarded Changes");
     return true;
   }
+  // how the money numbers show on the main page, kept on this device: auto | show | small
+  _moneyPref() { try { const v = window.localStorage.getItem("fishroom/pref.moneyTile"); return ["auto", "show", "small"].includes(v) ? v : "auto"; } catch (e) { return "auto"; } }
+  _setMoneyPref(v) {
+    try { window.localStorage.setItem("fishroom/pref.moneyTile", v); } catch (e) { this._toast("⚠️ Couldn't Save That Choice On This Device"); return; }
+    this._toast(`✅ Money On The Main Page: ${{ auto: "Auto", show: "Always Big", small: "Always Small" }[v]}`); this._render();
+  }
   // ✕ on Edit Tank or Edit Entry goes back to the popup it was opened from (tank or Money) (a note typed there stays, and is still guarded)
   _closeTo() {
     const s = this._state;
@@ -1872,7 +1878,12 @@ class FishRoomCard extends RoomCardBase {
     const plannedHtml = planned.length ? `${this._sect("Planned", { major: true })}<div class="grid">${planned.map((t) => this._tile(t)).join("")}</div>` : "";
     const catTxt = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([c, v]) => `${esc(c)} ${fmtMoney(v)}`).join(" · ");
     const catLine = [[money.soldByCat, "Sold"], [money.byCat, "Spent"]].filter(([o]) => Object.keys(o).length).map(([o, k]) => `${k}: ${catTxt(o)}`).join("<br>");
-    const moneyHtml = this._moneyTileHtml({ hasSales: sales.length > 0, yearIn: money.year, yearSpent: money.spentYear, catLine, hasActivity: money.hasYearActivity });
+    // the big money numbers: Auto = once anything has been sold; otherwise a slim Money line (the switch is in the Money popup)
+    const mPref = this._moneyPref(), bigMoney = mPref === "show" || (mPref === "auto" && sales.length > 0);
+    const today = todayStr(), lastYr = String(+today.slice(0, 4) - 1), prevIn = sales.filter((l) => String(l._d.date || "").startsWith(lastYr)).reduce((a, l) => a + (+l._d.price || 0), 0);
+    const prevSpent = money.moneySpends.filter((e) => String(e.date || "").startsWith(lastYr)).reduce((a, e) => a + (+e.price || 0), 0);
+    const noteLine = today.slice(5, 7) === "01" && (prevIn || prevSpent) ? `Last Year (${lastYr}): ${sales.length ? `${fmtMoney(prevIn)} In · ` : ""}${fmtMoney(prevSpent)} Spent` : "";
+    const moneyHtml = this._moneyTileHtml({ hasSales: sales.length > 0, yearIn: money.year, yearSpent: money.spentYear, catLine, hasActivity: money.hasYearActivity, slim: !bigMoney, noteLine });
 
     const supRows = supplies.map((x) => {
       const flag = [x.low ? "Low" : "", x.expired ? `Expired ${prettyShort(x.exp)}` : x.exp ? `Expires ${prettyShort(x.exp)}` : ""].filter(Boolean).join(" · ");
@@ -1895,7 +1906,8 @@ class FishRoomCard extends RoomCardBase {
         entityLabel: "Tank",
         sales: money.moneySales,
         spends: money.moneySpends,
-        footHtml: `<div style="text-align:right;margin-top:10px"><button class="link small" id="moneyexport">⬇️ Export</button></div>`,
+        footHtml: `<div style="text-align:right;margin-top:10px"><button class="link small" id="moneyexport">⬇️ Export</button></div>
+          <label class="yrpick" style="margin-top:12px">Money On The Main Page<select id="moneypref">${[["auto", "Auto (Big Once Something Is Sold)"], ["show", "Always Big"], ["small", "Always Small"]].map(([k, n]) => `<option value="${k}" ${k === this._moneyPref() ? "selected" : ""}>${n}</option>`).join("")}</select></label>`,
       });
     } else if (s.modal === "buy") {
       modal = this._purchaseModalHtml(buyCfg);
@@ -2073,6 +2085,7 @@ class FishRoomCard extends RoomCardBase {
       r.getElementById("edsave")?.addEventListener("click", () => this._saveTank(null));
     }
     r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.open, modal: null, ev: "note", confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, wparam: null, recentN: 12, fcatSet: false }); this._render(); }));
+    r.getElementById("moneypref")?.addEventListener("change", (e) => this._setMoneyPref(e.target.value));
     // tank size: the volume the dimensions make, kept up to date while typing
     ["ed_volume", "ed_volumeUnit", "ed_dimL", "ed_dimW", "ed_dimH", "ed_dimUnit"].forEach((id) => { const el = r.getElementById(id); if (el) { el.addEventListener("input", () => this._volHint()); el.addEventListener("change", () => this._volHint()); } });
     this._volHint();

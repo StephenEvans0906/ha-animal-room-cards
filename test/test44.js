@@ -104,8 +104,10 @@ const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
     set("ev", "added", "change"); await tick(); set("f_count", "10"); set("f_price", "30"); R.getElementById("logbtn").click(); await tick(80);
     assert.strictEqual(count("bd", "Blue Dream Neocaridina"), 30);
     R.getElementById("close").click(); await tick();
-    const moneyTxt = R.querySelector("[data-open-money], #moneybox, .money")?.textContent || R.textContent;
-    assert.ok(/Shrimp \$30/.test(moneyTxt) && !/Livestock \$/.test(moneyTxt), "spending is filed under Shrimp");
+    R.getElementById("moneyopen").click(); await tick(); // no sales yet: the slim Money line opens the popup
+    const moneyTxt = R.querySelector(".modal").textContent;
+    assert.ok(/Shrimp\s*\$30/.test(moneyTxt) && !/Livestock\s*\$/.test(moneyTxt), "spending is filed under Shrimp");
+    R.getElementById("close").click(); await tick();
 
     // header Sale: choosing a tank offers its animals
     R.getElementById("saleopen").click(); await tick();

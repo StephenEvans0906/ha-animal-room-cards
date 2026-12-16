@@ -84,7 +84,7 @@ setTimeout(async () => {
     const r = F.shadowRoot;
 
     // 6a. Money empty message when no purchases or sales in the year
-    assert.ok(txt(r.getElementById("moneyopen")).includes("No purchases or sales logged yet"), "empty money tile shows empty message");
+    assert.ok(r.getElementById("moneyopen").classList.contains("slim") && txt(r.getElementById("moneyopen")).includes("Money"), "nothing sold: a slim Money line");
 
     // 4. Never-logged equipment due in header count, tile badge, and tank alerts
     assert.ok(txt(r.querySelector(".head .big")).includes("1 Tank With Gear To Clean"), "never-logged equipment counts in header due count");
@@ -204,9 +204,11 @@ setTimeout(async () => {
     data["todo.fish_log"].push({ uid: "exp1", summary: "exp", description: J({ id: "e1", type: "expense", what: "Filter", price: 25, cat: "Equipment", date: `${yr}-02-01`, sortKey: 60 }) });
     pushCb["todo.fish_log"]({ items: data["todo.fish_log"] });
     await tick();
-    const moneyTxt = txt(r.getElementById("moneyopen"));
-    assert.ok(!moneyTxt.includes("No purchases or sales logged yet"), "empty message hidden when purchase exists in year");
-    assert.ok(moneyTxt.includes("Equipment $25"), "expense category shown in Money tile: " + moneyTxt);
+    // nothing sold, so the main page keeps the slim Money line; the popup files the purchase under Equipment
+    r.getElementById("moneyopen").click(); await tick();
+    const moneyTxt = txt(r.querySelector(".modal"));
+    assert.ok(/Equipment\s*\$25/.test(moneyTxt), "expense category shown in the Money popup: " + moneyTxt.slice(0, 300));
+    r.getElementById("close").click(); await tick();
 
     console.log("test17 ok");
   } catch (e) {

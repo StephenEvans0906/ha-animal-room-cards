@@ -468,7 +468,9 @@ class RoomCardBase extends HTMLElement {
   }
 
   // ---- shared money tile & modal ----
-  _moneyTileHtml({ hasSales, yearIn = 0, yearSpent = 0, extraStatsHtml = "", catLine = "", hasActivity }) {
+  _moneyTileHtml({ hasSales, yearIn = 0, yearSpent = 0, extraStatsHtml = "", catLine = "", hasActivity, slim = false, noteLine = "" }) {
+    // slim: one quiet line that still opens the Money popup (for pages where the big numbers aren't wanted)
+    if (slim) return `<button class="money slim" id="moneyopen"><span>💰 Money</span><span class="muted small">Purchases &amp; Sales ›</span></button>`;
     const net = yearIn - yearSpent;
     const active = hasActivity !== undefined ? hasActivity : (hasSales || yearSpent > 0 || !!catLine);
     const msg = catLine || (active ? "" : "No purchases or sales logged yet");
@@ -477,7 +479,7 @@ class RoomCardBase extends HTMLElement {
       <div><div class="muted small">Spent This Year</div><div class="big">${fmtMoney(yearSpent)}</div></div>
       ${hasSales ? `<div><div class="muted small">Net This Year</div><div class="big ${net >= 0 ? "pos" : "neg"}">${net >= 0 ? "+" : "−"}${fmtMoney(Math.abs(net))}</div></div>` : ""}
       ${extraStatsHtml}
-      <div class="muted small" style="flex-basis:100%">${msg ? `${msg}<br>` : ""}Tap For Sales, Purchases &amp; Net ›</div>
+      <div class="muted small" style="flex-basis:100%">${noteLine ? `${esc(noteLine)}<br>` : ""}${msg ? `${msg}<br>` : ""}Tap For Sales, Purchases &amp; Net ›</div>
     </button>`;
   }
   // long Money lists show the newest N with a Show More button (like Recent in the item popup)
@@ -486,6 +488,11 @@ class RoomCardBase extends HTMLElement {
   }
   _moneyModalHtml({ logEid, logOpts, entityLabel, sales = [], spends = [], extraKvs = [], byHtml, footHtml = "" }) {
     const yr = todayStr().slice(0, 4);
+    // Show: All Time or one year; everything below follows the year picked
+    const years = [...new Set([...sales, ...spends].map((e) => String(e.date || "").slice(0, 4)).filter((y) => /^\d{4}$/.test(y)).concat(yr))].sort().reverse();
+    const pick = years.includes(this._state.moneyYear) ? this._state.moneyYear : "all";
+    if (pick !== "all") { sales = sales.filter((e) => String(e.date || "").startsWith(pick)); spends = spends.filter((e) => String(e.date || "").startsWith(pick)); }
+    const yearPick = `<label class="yrpick">Show<select id="moneyyear"><option value="all" ${pick === "all" ? "selected" : ""}>All Time</option>${years.map((y) => `<option value="${y}" ${y === pick ? "selected" : ""}>${y === yr ? `This Year (${y})` : y}</option>`).join("")}</select></label>`;
     const hasSales = sales.length > 0;
     const realSales = sales.filter((e) => !e.isTrade);
     const trades = sales.filter((e) => e.isTrade);
@@ -496,11 +503,19 @@ class RoomCardBase extends HTMLElement {
     const net = allIn - allSpent;
 
     const kvs = [];
+    if (pick !== "all") {
+      const pIn = sales.reduce((s, e) => s + (+e.price || 0), 0), pNet = pIn - allSpent;
+      if (hasSales) kvs.push([`In (${pick})`, `${fmtMoney(pIn)} from ${realSales.length} sale${realSales.length === 1 ? "" : "s"}${trades.length ? ` · ${trades.length} trade${trades.length === 1 ? "" : "s"}` : ""}`]);
+      kvs.push([`Spent (${pick})`, fmtMoney(allSpent)]);
+      if (hasSales) kvs.push([`Net (${pick})`, `<b class="${pNet >= 0 ? "pos" : "neg"}">${pNet >= 0 ? "+" : "−"}${fmtMoney(Math.abs(pNet))}</b>`]);
+    } else {
     if (hasSales) kvs.push(["All time in", `${fmtMoney(allIn)} from ${realSales.length} sale${realSales.length === 1 ? "" : "s"}${trades.length ? ` · ${trades.length} trade${trades.length === 1 ? "" : "s"}` : ""}`]);
     kvs.push(["All time spent", fmtMoney(allSpent)]);
     if (hasSales) kvs.push(["Net", `<b class="${net >= 0 ? "pos" : "neg"}">${net >= 0 ? "+" : "−"}${fmtMoney(Math.abs(net))}</b>`]);
     if (hasSales) kvs.push(["This year in", fmtMoney(yearIn)]);
     kvs.push(["This year spent", fmtMoney(yearSpent)]);
+    }
+    if (pick !== "all" && !sales.length && !spends.length) kvs.push(["", `<span class="muted">Nothing logged in ${pick}</span>`]);
     extraKvs.forEach(([k, v]) => { if (v) kvs.push([k, v]); });
     const kvsHtml = kvs.map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span>${v}</span></div>`).join("");
 
@@ -580,7 +595,7 @@ class RoomCardBase extends HTMLElement {
       : "";
 
     return `<div class="overlay" id="ov"><div class="modal"><div class="mhead"><div class="mtitle">Money</div><button class="x" id="close">✕</button></div>
-      ${kvsHtml}${everySaleHtml}${byHtml}${catHtml}${everyBuyHtml}${buyersHtml}
+      ${yearPick}${kvsHtml}${everySaleHtml}${byHtml}${catHtml}${everyBuyHtml}${buyersHtml}
       <div class="row2" style="margin-top:14px"><button class="primary alt" id="moneybuy">🧾 Purchase</button><button class="primary alt" id="moneysale">💵 Sale</button></div>
       ${footHtml}
     </div></div>`;
@@ -942,6 +957,7 @@ class RoomCardBase extends HTMLElement {
     r.getElementById("moneybuy")?.addEventListener("click", openBuy);
     r.getElementById("saleopen")?.addEventListener("click", openSale);
     r.getElementById("moneysale")?.addEventListener("click", openSale);
+    r.getElementById("moneyyear")?.addEventListener("change", (e) => { s.moneyYear = e.target.value; this._render(); });
     r.getElementById("moneyopen")?.addEventListener("click", () => { Object.assign(s, { modal: "money", open: null, editing: null, editLog: null, confirmDel: null, moneySaleN: 20, moneyBuyN: 20 }); this._render(); });
     r.getElementById("salemore")?.addEventListener("click", () => { s.moneySaleN = Math.max(20, +s.moneySaleN || 20) + 20; this._render(); });
     r.getElementById("buymore")?.addEventListener("click", () => { s.moneyBuyN = Math.max(20, +s.moneyBuyN || 20) + 20; this._render(); });
@@ -1073,6 +1089,9 @@ label.chk { display: flex; align-items: center; }
 .lbtns { display: flex; gap: 2px; flex: 0 0 auto; }
 .kv.gear button { margin-top: 4px; }
 button.money { width: 100%; text-align: left; background: var(--card-background-color); color: var(--primary-text-color); font: inherit; cursor: pointer; }
+.money.slim { align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; }
+.yrpick { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+.yrpick select { flex: 1 1 auto; min-width: 0; }
 .money { display: flex; gap: 24px; align-items: flex-end; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--divider-color); border-radius: 12px; margin-bottom: 4px; }
 /* overflow guards: long unbroken text wraps instead of pushing buttons off screen or making a popup wider than the screen */
 .modal { min-width: 0; }
