@@ -166,7 +166,7 @@ const NOISE = /NaN|undefined|\[object Object\]|Infinity|Invalid Date/;
     await h.open("Alpha"); h.$("movebtn").click(); await tick();
     for (const [v, msg] of [["1.5", "⚠️ Count Must Be A Whole Number"], ["abc", "⚠️ Count Must Be A Whole Number"], ["0", "⚠️ Enter How Many To Move"], ["", "⚠️ Enter How Many To Move"]]) { h.set("mv_count", v); h.calls.length = 0; h.$("mvsave").click(); await tick(25); assert.strictEqual(h.last(), msg); assert.strictEqual(h.calls.length, 0); }
     // every refusal in this block started with ⚠️
-    assert.ok(h.toasts.every((t) => /^(✅|⚠️|🗑️|↩️|No Changes)/.test(t.message)), J(h.toasts.map((t) => t.message).filter((m) => !/^(✅|⚠️|🗑️|↩️|No Changes)/.test(m))));
+    assert.ok(h.toasts.every((t) => /^(✅|⚠️|🗑️|↩️|No Changes|Discarded Changes)/.test(t.message)), J(h.toasts.map((t) => t.message).filter((m) => !/^(✅|⚠️|🗑️|↩️|No Changes|Discarded Changes)/.test(m))));
   }
 
   // ================= Sale popup: nothing is pre-picked =================
@@ -330,20 +330,24 @@ const NOISE = /NaN|undefined|\[object Object\]|Infinity|Invalid Date/;
     await h.close();
     await h.open("Reds"); h.set("ev", "sale", "change"); await tick(); assert.strictEqual(h.$("f_cat").value, "Shrimp");
     h.set("f_what_sel", "Nerite Snail", "change"); await tick(); assert.strictEqual(h.$("f_cat").value, "Snails", "follows the animal picked");
-    h.set("f_cat", "Other", "change"); h.set("f_what_sel", "Blue Dream", "change"); await tick(); assert.strictEqual(h.$("f_cat").value, "Other", "set by hand: left alone");
+    h.set("f_cat", "Other", "change"); h.set("f_what_sel", "Blue Dream", "change"); await tick(); assert.strictEqual(h.$("f_cat").value, "Shrimp", "picking another animal: follows it again");
     await h.close();
     // the toast says what happened to the count
     await h.open("Alpha");
     const log = async (ev, what, count, price) => { h.set("ev", ev, "change"); await tick(); h.set("f_what_sel", what, "change"); await tick(); h.set("f_count", count); if (price) h.set("f_price", price); h.$("logbtn").click(); await tick(80); return h.last(); };
-    assert.ok((await log("loss", "Cory", "10")).endsWith(" · Count Now 0"), h.last()); assert.strictEqual(h.count("a", "Cory"), 0);
-    assert.ok((await log("loss", "Neon Tetra", "")).endsWith(" · Count Not Changed"), h.last()); assert.strictEqual(h.count("a", "Neon Tetra"), 9);
+    assert.strictEqual(await log("loss", "Cory", "10"), "⚠️ Only 4 Cory In Alpha", "more than counted is refused"); assert.strictEqual(h.count("a", "Cory"), 4);
+    assert.ok(/· 4$/.test(await log("loss", "Cory", "4")), h.last()); assert.strictEqual(h.count("a", "Cory"), 0);
+    assert.strictEqual(await log("loss", "Neon Tetra", ""), "Just Saved That. Tap Again To Save Another", "a tap right after a save that would repeat the reset form asks first");
+    h.$("logbtn").click(); await tick(80); assert.ok(h.last().endsWith(" · Count Not Changed"), h.last()); assert.strictEqual(h.count("a", "Neon Tetra"), 9);
     assert.ok((await log("birth", "Neon Tetra", "")).endsWith(" · Count Not Changed"), h.last());
     assert.ok((await log("sale", "Neon Tetra", "", "5")).endsWith(" · Count Not Changed"), h.last());
     assert.ok((await log("loss", "Mystery Snail", "1")).endsWith(" · Count Not Changed (Not Counted Yet)"), h.last()); assert.strictEqual(h.count("a", "Mystery Snail"), null);
     assert.ok(/· 2$/.test(await log("loss", "Neon Tetra", "2")), "an ordinary loss has no extra note: " + h.last()); assert.strictEqual(h.count("a", "Neon Tetra"), 7);
     await h.close();
     h.$("saleopen").click(); await tick(); h.set("sfor", "a", "change"); await tick(); h.set("swhat_sel", "Neon Tetra", "change"); await tick(); h.set("sqty", "50"); h.set("sprice", "20"); h.$("ssave").click(); await tick(80);
-    assert.ok(h.last().endsWith(" · Count Now 0"), h.last()); assert.strictEqual(h.count("a", "Neon Tetra"), 0);
+    assert.strictEqual(h.last(), "⚠️ Only 7 Neon Tetra In Alpha"); assert.strictEqual(h.count("a", "Neon Tetra"), 7);
+    h.set("sqty", "7"); h.$("ssave").click(); await tick(80);
+    assert.ok(h.last().startsWith("✅"), h.last()); assert.strictEqual(h.count("a", "Neon Tetra"), 0);
   }
 
   // ================= P. Recent: Show More =================
@@ -376,7 +380,8 @@ const NOISE = /NaN|undefined|\[object Object\]|Infinity|Invalid Date/;
     assert.ok(h.$("edsave"), "kept open"); assert.strictEqual(h.R.querySelector("#rows_ls .r-count").value, "11");
     h.$("edsave").click(); await tick(80); assert.strictEqual(h.count("a", "Neon Tetra"), 11);
     // other popups still close on a tap outside
-    h.$("saleopen").click(); await tick(); h.set("sprice", "5"); await outside(); assert.strictEqual(h.$("ssave"), null);
+    h.$("saleopen").click(); await tick(); h.set("sprice", "5"); await outside(); assert.ok(h.$("ssave"), "a typed Sale asks first"); await outside(); assert.strictEqual(h.$("ssave"), null);
+    h.$("saleopen").click(); await tick(); await outside(); assert.strictEqual(h.$("ssave"), null, "an empty Sale closes on one tap");
   }
 
   // ================= R. Export =================

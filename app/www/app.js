@@ -439,7 +439,7 @@
       const R = card.shadowRoot;
       for (const id of ["lecancel", "edcancel", "mvcancel", "close"]) {
         const b = R && R.getElementById(id);
-        if (b) { b.click(); return true; }
+        if (b) { card._viaBack = true; try { b.click(); } finally { card._viaBack = false; } return true; }
       }
       return false;
     }

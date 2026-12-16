@@ -65,13 +65,17 @@ const realDate = (x) => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x) &
 // readNum(text, kind, label) → { v } (null when blank) or { err } (the toast to show). Nothing is cut or rounded silently.
 //   count: whole 0..100000 · pct: whole 1..100 · days: whole 0..3650 · money: 0..1000000, up to 2 decimals
 //   amount: 0..1000000, up to 3 decimals · value: 0..1000000
-// Money takes a leading "$"; "5." and ".5" are read as 5 and 0.5 wherever decimals are allowed. Whole-number kinds take digits only.
+// Money takes a leading "$", percent a trailing "%"; "5." and ".5" are read as 5 and 0.5 wherever decimals are allowed.
+// Thousands commas in the right places are fine ("1,250", "$1,250.50"); "7,2" is not. Whole-number kinds take digits (and "12.0").
 const NUM_RULES = { count: { whole: true, min: 0, max: 100000 }, pct: { whole: true, min: 1, max: 100 }, days: { whole: true, min: 0, max: 3650 }, money: { min: 0, max: 1000000, dec: 2 }, amount: { min: 0, max: 1000000, dec: 3 }, value: { min: 0, max: 1000000 } };
 const readNum = (text, kind, label) => {
   const R = NUM_RULES[kind] || NUM_RULES.value;
   let s = String(text == null ? "" : text).trim();
   if (s === "") return { v: null };
   if (kind === "money") s = s.replace(/^\$\s*/, "");
+  if (kind === "pct") s = s.replace(/\s*%$/, "");
+  if (/^\d{1,3}(,\d{3})+(\.\d*)?$/.test(s)) s = s.replace(/,/g, "");
+  if (R.whole && /^\d+\.0+$/.test(s)) s = s.replace(/\.0+$/, "");
   const range = `${R.min.toLocaleString("en-US")} To ${R.max.toLocaleString("en-US")}`;
   if (R.whole) {
     if (!/^\d+$/.test(s)) return { err: `⚠️ ${label} Must Be A Whole Number` };
@@ -82,13 +86,15 @@ const readNum = (text, kind, label) => {
   return { v };
 };
 // readDate(text, opts) → { v } ("" when blank and not required) or { err }. Not before 1990-01-01 and not after tomorrow
-// (opts.future: an expiry date, any day up to 2100).
+// (opts.future: an expiry date, any day up to 2100; opts.min / opts.max: other limits, e.g. a tank's start date).
 const readDate = (text, opts = {}) => {
   const s = String(text == null ? "" : text).trim(), label = opts.label || "Date";
   if (s === "") return opts.required ? { err: "⚠️ Pick A Date" } : { v: "" };
   if (!realDate(s)) return { err: `⚠️ That ${label} Is Not A Real Date` };
-  if (s < "1990-01-01") return { err: `⚠️ That ${label} Is Before 1990` };
-  if (opts.future ? s > "2100-12-31" : s > addDays(todayStr(), 1)) return { err: opts.future ? `⚠️ That ${label} Is Too Far Ahead` : `⚠️ That ${label} Is In The Future` };
+  const min = opts.min || "1990-01-01";
+  if (s < min) return { err: `⚠️ That ${label} Is Before ${min.slice(0, 4)}` };
+  if (opts.max) { if (s > opts.max) return { err: `⚠️ That ${label} Is Too Far Ahead` }; }
+  else if (opts.future ? s > "2100-12-31" : s > addDays(todayStr(), 1)) return { err: opts.future ? `⚠️ That ${label} Is Too Far Ahead` : `⚠️ That ${label} Is In The Future` };
   return { v: s };
 };
 const fmtMoney = (n) => `$${(+n || 0).toFixed(2).replace(/\.00$/, "")}`;
@@ -288,15 +294,16 @@ class RoomCardBase extends HTMLElement {
   // true when Home Assistant (or the app's stand-in) has this script; older setups may lack the newer ones
   _hasScript(name) { const sv = this._hass && this._hass.services; return !!(sv && sv.script && sv.script[name]); }
   // Remove one log entry and leave its sync marker. Cards whose data has a script for this override it.
-  // Returns {summary, reverted?, warned?} (warned: removed, but a warning toast is already up); throws when nothing was removed.
+  // Returns {summary, reverted?, kept?, warned?} (kept: why the tank was left as it is; warned: removed, but a warning toast is
+  // already up); throws when nothing was removed.
   async _removeItem(eid, it) {
     await this._hass.callService("todo", "remove_item", { entity_id: eid, item: it.uid });
     return { summary: it.summary, warned: !(await this._tombstone(eid, it)) };
   }
-  // Undo without toasts: {undone: [summaries], reverted, warned, pending, error}
+  // Undo without toasts: {undone: [summaries], reverted, kept: [texts], warned, pending, error}
   async _undoQuiet(eid, idOrIds) {
     const pending = Array.isArray(idOrIds) ? idOrIds.filter(Boolean) : [idOrIds].filter(Boolean);
-    const out = { undone: [], reverted: 0, warned: false, pending: 0, error: "" };
+    const out = { undone: [], reverted: 0, kept: [], warned: false, pending: 0, error: "" };
     for (let i = 0; i < 6 && pending.length; i++) {
       const items = this._data[eid] || [];
       for (let j = pending.length - 1; j >= 0; j--) {
@@ -304,7 +311,7 @@ class RoomCardBase extends HTMLElement {
         if (it) {
           try {
             const res = await this._removeItem(eid, it);
-            out.undone.push(res.summary); if (res.reverted) out.reverted++; if (res.warned) out.warned = true;
+            out.undone.push(res.summary); if (res.kept) out.kept.push(res.kept); else if (res.reverted) out.reverted++; if (res.warned) out.warned = true;
             pending.splice(j, 1);
           } catch (e) { out.error = e.message || String(e); out.pending = pending.length; return out; }
         }
@@ -321,7 +328,7 @@ class RoomCardBase extends HTMLElement {
     let msg = "";
     if (u.undone.length) {
       const extra = more ? (await more()) || "" : "";
-      msg = `↩️ Undone: ${u.undone.length === 1 ? u.undone[0] : `${u.undone.length} entries`}${u.reverted ? ` · Tank${u.reverted > 1 ? "s" : ""} Put Back` : ""}${extra}`;
+      msg = `↩️ Undone: ${u.undone.length === 1 ? u.undone[0] : `${u.undone.length} entries`}${u.reverted ? ` · Tank${u.reverted > 1 ? "s" : ""} Put Back` : ""}${[...new Set(u.kept)].map((k) => ` · ${k}`).join("")}${extra}`;
     }
     if (u.pending) msg = msg ? `${msg} · ⚠️ ${u.pending} More Not Found (Delete From Recent)` : "⚠️ Couldn't find that entry to undo. Delete it from Recent instead.";
     if (msg && !(u.warned && !u.pending)) this._toast(msg);
@@ -358,6 +365,8 @@ class RoomCardBase extends HTMLElement {
       return true;
     } catch (e) { this._toast(`⚠️ Deleted, but the sync marker didn't save: ${e.message || e}`); return false; }
   }
+  // a card's extra words for the Deleted toast (what deleting this entry did not do)
+  _delNote() { return ""; }
   async _removeLog(eid, uid, label) {
     if (this._delBusy === uid) return; // a third quick tap
     this._delBusy = uid;
@@ -365,7 +374,7 @@ class RoomCardBase extends HTMLElement {
     try {
       const res = it ? await this._removeItem(eid, it) : (await this._hass.callService("todo", "remove_item", { entity_id: eid, item: uid }), {});
       // a "marker didn't save" warning stays up instead of being replaced
-      if (!res.warned) this._toast(`🗑️ Deleted: ${label}${res.reverted ? " · Tank Put Back" : ""}`);
+      if (!res.warned) this._toast(`🗑️ Deleted: ${label}${res.kept ? ` · ${res.kept}` : res.reverted ? " · Tank Put Back" : ""}${it ? this._delNote(eid, it) : ""}`);
     } catch (e) { this._toast(`⚠️ Couldn't delete: ${e.message || e}`); }
     this._delBusy = null;
     this._state.confirmDel = null; this._render();
@@ -458,6 +467,10 @@ class RoomCardBase extends HTMLElement {
       <div class="muted small" style="flex-basis:100%">${msg ? `${msg}<br>` : ""}Tap For Sales, Purchases &amp; Net ›</div>
     </button>`;
   }
+  // long Money lists show the newest N with a Show More button (like Recent in the item popup)
+  _moreHtml(id, n, total) {
+    return total > n ? `<div class="muted small" style="margin-top:8px">Showing the newest ${n} of ${total}</div><button class="primary alt wide" id="${id}" style="min-height:44px;margin-top:6px">Show More</button>` : "";
+  }
   _moneyModalHtml({ logEid, logOpts, entityLabel, sales = [], spends = [], extraKvs = [], byHtml, footHtml = "" }) {
     const yr = todayStr().slice(0, 4);
     const hasSales = sales.length > 0;
@@ -481,20 +494,21 @@ class RoomCardBase extends HTMLElement {
     // Every Sale grouped by month
     let everySaleHtml = "";
     if (hasSales) {
+      const saleN = Math.max(20, +this._state.moneySaleN || 20);
       const sortedSales = sales.slice().sort((a, b) => (b.sortKey || 0) - (a.sortKey || 0) || (b.date || "").localeCompare(a.date || ""));
       const groups = [];
       const groupMap = {};
-      sortedSales.forEach((e) => {
+      sortedSales.forEach((e, i) => {
         const ym = e.date && /^\d{4}-\d{2}/.test(e.date) ? e.date.slice(0, 7) : "";
         if (!groupMap[ym]) { groupMap[ym] = { ym, items: [], sum: 0 }; groups.push(groupMap[ym]); }
-        groupMap[ym].items.push(e.item);
+        if (i < saleN) groupMap[ym].items.push(e.item);
         groupMap[ym].sum += +e.price || 0;
       });
-      const monthBlocks = groups.map((g) => {
+      const monthBlocks = groups.filter((g) => g.items.length).map((g) => {
         const label = g.ym ? new Date(dnum(`${g.ym}-01`)).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" }) : "Undated";
         return `${this._sect(`${label} · ${fmtMoney(g.sum)}`)}${this._logList(logEid, g.items, logOpts)}`;
       }).join("");
-      everySaleHtml = `${this._sect("Every Sale", { major: true })}${monthBlocks}`;
+      everySaleHtml = `${this._sect("Every Sale", { major: true })}${monthBlocks}${this._moreHtml("salemore", saleN, sales.length)}`;
     }
 
     // By <Animal|Tank|Species>
@@ -516,7 +530,7 @@ class RoomCardBase extends HTMLElement {
           if (!hasSales) return `<div class="kv"><span>${esc(k)}</span><span>${fmtMoney(v.spent)} spent</span></div>`;
           const n = v.rev - v.spent;
           const range = v.last ? (v.first === v.last ? prettyShort(v.first) : `${prettyShort(v.first)} – ${prettyShort(v.last)}`) : "";
-          return `<div class="kv"><span>${esc(k)}</span><span>${v.n ? `${fmtMoney(v.rev)} in · ${v.cnt ? `${v.cnt} sold · ${fmtMoney(v.rev / v.cnt)} each` : `${v.n} sale${v.n > 1 ? "s" : ""}`}` : "No sales yet"}${v.spent ? `<br>${fmtMoney(v.spent)} spent · <b class="${n >= 0 ? "pos" : "neg"}">${n >= 0 ? "+" : "−"}${fmtMoney(Math.abs(n))} net</b>` : ""}${range ? `<br><span class="muted small">${esc(range)}</span>` : ""}</span></div>`;
+          return `<div class="kv kv-stack"><span>${esc(k)}</span><span>${v.n ? `${fmtMoney(v.rev)} in · ${v.cnt ? `${v.cnt} sold · ${fmtMoney(v.rev / v.cnt)} each` : `${v.n} sale${v.n > 1 ? "s" : ""}`}` : "No sales yet"}${v.spent ? `<br>${fmtMoney(v.spent)} spent · <b class="${n >= 0 ? "pos" : "neg"}">${n >= 0 ? "+" : "−"}${fmtMoney(Math.abs(n))} net</b>` : ""}${range ? `<br><span class="muted small">${esc(range)}</span>` : ""}</span></div>`;
         }).join("");
         byHtml = `${this._sect(`By ${entityLabel}`)}${rows}`;
       }
@@ -533,8 +547,9 @@ class RoomCardBase extends HTMLElement {
     // Every Purchase
     let everyBuyHtml = "";
     if (spends.length) {
-      const sortedSpends = spends.slice().sort((a, b) => (b.sortKey || 0) - (a.sortKey || 0) || (b.date || "").localeCompare(a.date || ""));
-      everyBuyHtml = `${this._sect(`Every Purchase (${spends.length})`)}${this._logList(logEid, sortedSpends.map((e) => e.item), logOpts)}`;
+      const buyN = Math.max(20, +this._state.moneyBuyN || 20);
+      const sortedSpends = spends.slice().sort((a, b) => (b.sortKey || 0) - (a.sortKey || 0) || (b.date || "").localeCompare(a.date || "")).slice(0, buyN);
+      everyBuyHtml = `${this._sect(`Every Purchase (${spends.length})`)}${this._logList(logEid, sortedSpends.map((e) => e.item), logOpts)}${this._moreHtml("buymore", buyN, spends.length)}`;
     }
 
     // Buyers
@@ -636,7 +651,7 @@ class RoomCardBase extends HTMLElement {
       }
       const live = Boolean(cfg.whatOptions && (cfg.liveCats || []).includes(cat) && forVal);
       if (live) {
-        if (!qty || +qty <= 0) { this._refuse("Enter how many, so the livestock count updates"); return; }
+        if (!qty || !((this._rules() ? readNum(qty, "count", "").v : +qty) > 0)) { this._refuse("Enter how many, so the livestock count updates"); return; }
         const opts = cfg.whatOptions(forVal);
         if (!opts.includes(what)) {
           // typed by hand: is it one of this tank's animals written differently?
@@ -649,7 +664,9 @@ class RoomCardBase extends HTMLElement {
           }
         }
       }
-      const ok = await cfg.onSubmit({ what, price: +price, cat, forVal, qty: qty ? +qty : null, note, date, live, isNew });
+      // with the number rules, what was typed is read the same way it was checked ("1,250.50", "$12")
+      const pn = this._rules() ? readNum(g("bprice"), "money", "").v : +price, qn = this._rules() ? readNum(qty, "count", "").v : (qty ? +qty : null);
+      const ok = await cfg.onSubmit({ what, price: pn, cat, forVal, qty: qn, note, date, live, isNew });
       if (ok) { s.modal = null; s.bcat = null; s.bfor = ""; s.bwhatSel = null; this._render(); }
     };
     r.getElementById("bsave")?.addEventListener("click", () => save());
@@ -748,7 +765,8 @@ class RoomCardBase extends HTMLElement {
           else isNew = true;
         }
       }
-      const ok = await cfg.onSubmit({ type, isTrade, what, isNew, qty: qty ? +qty : null, price: price !== "" ? +price : null, buyer, cat, forVal, note, date });
+      const pn = this._rules() ? readNum(g("sprice"), "money", "").v : price !== "" ? +price : null, qn = this._rules() ? readNum(qty, "count", "").v : qty ? +qty : null;
+      const ok = await cfg.onSubmit({ type, isTrade, what, isNew, qty: qn, price: pn, buyer, cat, forVal, note, date });
       if (ok) { s.modal = null; s.saleType = "Sold"; s.saleFor = ""; s.saleCat = null; s.saleWhat = null; this._render(); }
     };
     r.getElementById("ssave")?.addEventListener("click", () => save());
@@ -791,21 +809,27 @@ class RoomCardBase extends HTMLElement {
     const f = this._editFields(d);
     const val = (k) => (k === "price" && d[k] != null && d[k] !== "" ? (+d[k]).toFixed(2).replace(/\.00$/, "") : d[k] ?? "");
     return `<div class="logedit"><div class="muted small">Editing: ${esc(this._editLogHeader(l))}</div>
-      ${f.map(([k, label, kind]) => kind === "select" ? `<label>${esc(label)}<select id="le_${esc(k)}">${(this._editOptions(k) || []).map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(d[k] ?? "") ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`
+      ${f.map(([k, label, kind]) => kind === "select" ? `<label>${esc(label)}<select id="le_${esc(k)}">${(this._editOptions(k, d) || []).map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(this._editShown(k, d)) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`
         : `<label>${esc(label)}<input id="le_${esc(k)}" ${kind === "num" ? 'inputmode="decimal"' : ""} ${k === "date" ? 'type="date"' : ""} value="${esc(val(k))}"></label>`).join("")}
       <div class="row2" style="margin-top:10px"><button class="primary alt" id="lecancel">Cancel</button><button class="primary" id="lesave">Save</button></div></div>`;
   }
   _editOptions() { return []; }
+  // the value a select shows for an entry (a card can show a default for a value that was never saved)
+  _editShown(k, d) { return d[k] ?? ""; }
   // hooks: values this kind of entry can't lose, and a note for the Saved toast
   _editRequired() { return []; }
   // with _rules(): which number rule an Edit Entry field follows, and its name in a refusal
   _numKind() { return "value"; }
   _numLabel(k, label) { return label; }
   _editNote() { return ""; }
+  // with _rules(): read one typed number of an Edit Entry field → { v } or { err }
+  _editNum(v, k, label) { return readNum(v, this._numKind(k), this._numLabel(k, label)); }
+  // a card's own check of the edited entry: the refusal to show, or ""
+  _editCheck() { return ""; }
   async _saveLogEdit() {
     const r = this.shadowRoot, s = this._state, eid = s.editLogEid;
     const it = this._items(eid).find((x) => x.uid === s.editLog);
-    if (!it) { this._toast("⚠️ That entry is gone (deleted elsewhere?)"); s.editLog = null; this._render(); return; }
+    if (!it) { this._toast("⚠️ That Entry Is Gone (Deleted Elsewhere?)"); s.editLog = null; this._render(); return; }
     const old = parse(it.description), d = { ...old };
     for (const [k, label, kind] of this._editFields(old)) {
       const el = r.getElementById(`le_${k}`); if (!el) continue;
@@ -820,17 +844,20 @@ class RoomCardBase extends HTMLElement {
         }
         continue;
       }
+      // a select left on what it showed keeps the saved value as it is (or its absence)
+      if (kind === "select" && v === String(this._editShown(k, old))) continue;
       if (v === "") { delete d[k]; continue; }
       if (kind === "num" && this._rules()) {
         // a value left exactly as it was shown is kept as saved (older entries may not fit today's rules)
         const shown = k === "price" && old[k] != null && old[k] !== "" ? (+old[k]).toFixed(2).replace(/\.00$/, "") : String(old[k] ?? "");
         if (v === shown.trim()) continue;
-        const x = readNum(v, this._numKind(k), this._numLabel(k, label)); if (x.err) { this._toast(x.err); return; } d[k] = x.v;
+        const x = this._editNum(v, k, label); if (x.err) { this._toast(x.err); return; } d[k] = x.v;
       }
       else if (kind === "num") { const n = v.replace("$", ""); if (!/^\d+(\.\d+)?$/.test(n)) { this._refuse(`${label} must be a number`); return; } d[k] = +n; }
       else d[k] = v;
     }
     if (JSON.stringify(d) === JSON.stringify(old)) { this._toast("No Changes"); s.editLog = null; this._render(); return; }
+    const why = this._editCheck(d, old); if (why) { this._toast(why); return; }
     const has = (o, k) => o[k] != null && o[k] !== "";
     const lost = this._editRequired(d, old).find((k) => has(old, k) && !has(d, k));
     if (lost) { const fl = this._editFields(old).find((x) => x[0] === lost); this._toast(`⚠️ ${fl ? fl[1] : lost} can't be empty`); return; }
@@ -874,26 +901,46 @@ class RoomCardBase extends HTMLElement {
     const ov = r.getElementById("ov"); if (ov && snap.scroll != null && sameView) ov.scrollTop = snap.scroll;
     if (this._state.asking && this._state.askText) { const t = r.getElementById("asktext"); if (t) t.value = this._state.askText; }
   }
-  // a tap outside a popup closes it; a card can say no (typed text that isn't saved yet)
+  // a tap outside a popup (how: "outside") or its ✕ ("x") closes it; a card can say no (typed text that isn't saved yet)
   _backdropClose() { return true; }
+  // a card can close part of a popup instead of all of it (true: done, already redrawn)
+  _closeTo() { return false; }
+  // a "tap again" that goes back after 5 seconds: still() says whether it is still armed, reset() puts the button back
+  _armFor(name, still, reset) {
+    const T = (this._armT = this._armT || {});
+    clearTimeout(T[name]);
+    T[name] = setTimeout(() => { if (still()) reset(); }, 5000);
+  }
   _bindCommon(askService) {
     const r = this.shadowRoot, s = this._state;
     r.getElementById("askbtn")?.addEventListener("click", () => this._ask(askService));
     r.getElementById("asktext")?.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); this._ask(askService); } });
     r.getElementById("ansclose")?.addEventListener("click", () => { s.answer = null; s.askConv = null; this._render(); });
     const close = () => { Object.assign(s, { open: null, modal: null, confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, bcat: null, bfor: "", saleType: "Sold", saleFor: "", saleCat: null }); this._render(); };
-    r.getElementById("close")?.addEventListener("click", close);
-    const ov = r.getElementById("ov"); if (ov) ov.addEventListener("click", (e) => { if (e.target === ov && this._backdropClose()) close(); });
+    r.getElementById("close")?.addEventListener("click", () => { if (this._backdropClose("x") && !this._closeTo()) close(); });
+    const ov = r.getElementById("ov"); if (ov) ov.addEventListener("click", (e) => { if (e.target === ov && this._backdropClose("outside") && !this._closeTo()) close(); });
     const openBuy = () => { Object.assign(s, { modal: "buy", bcat: null, bfor: "", bwhatSel: null, bsup: false, bsupName: "", bsupTouched: false, open: null, editing: null, editLog: null, confirmDel: null }); this._render(); };
     const openSale = () => { Object.assign(s, { modal: "sale", saleType: "Sold", saleFor: "", saleCat: null, saleWhat: null, open: null, editing: null, editLog: null, confirmDel: null }); this._render(); };
     r.getElementById("buyopen")?.addEventListener("click", openBuy);
     r.getElementById("moneybuy")?.addEventListener("click", openBuy);
     r.getElementById("saleopen")?.addEventListener("click", openSale);
     r.getElementById("moneysale")?.addEventListener("click", openSale);
-    r.getElementById("moneyopen")?.addEventListener("click", () => { Object.assign(s, { modal: "money", open: null, editing: null, editLog: null, confirmDel: null }); this._render(); });
+    r.getElementById("moneyopen")?.addEventListener("click", () => { Object.assign(s, { modal: "money", open: null, editing: null, editLog: null, confirmDel: null, moneySaleN: 20, moneyBuyN: 20 }); this._render(); });
+    r.getElementById("salemore")?.addEventListener("click", () => { s.moneySaleN = Math.max(20, +s.moneySaleN || 20) + 20; this._render(); });
+    r.getElementById("buymore")?.addEventListener("click", () => { s.moneyBuyN = Math.max(20, +s.moneyBuyN || 20) + 20; this._render(); });
     r.querySelectorAll("[data-del]").forEach((el) => el.addEventListener("click", () => {
       if (s.confirmDel === el.dataset.del) this._removeLog(el.dataset.eid, el.dataset.del, el.dataset.label);
-      else { s.confirmDel = el.dataset.del; this._render(); }
+      else {
+        // "Delete?" only stays armed for 5 seconds; only the buttons change, both ways (typing elsewhere is left alone)
+        const btn = (id) => [...this.shadowRoot.querySelectorAll("[data-del]")].find((x) => x.dataset.del === id);
+        const was = s.confirmDel, uid = el.dataset.del; s.confirmDel = uid;
+        const ob = was && btn(was); if (ob) { ob.textContent = "✕"; ob.classList.remove("on"); }
+        el.textContent = "Delete?"; el.classList.add("on");
+        this._armFor("del", () => s.confirmDel === uid, () => {
+          s.confirmDel = null;
+          const b = btn(uid); if (b) { b.textContent = "✕"; b.classList.remove("on"); }
+        });
+      }
     }));
     r.querySelectorAll("[data-editlog]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { editLog: el.dataset.editlog, editLogEid: el.dataset.eid, confirmDel: null }); this._skipLe = true; this._render(); }));
     r.getElementById("lecancel")?.addEventListener("click", () => { s.editLog = null; this._render(); });
@@ -908,8 +955,8 @@ class RoomCardBase extends HTMLElement {
 const STYLE = `
 ha-card { padding: 16px; }
 .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
-@media (max-width: 560px) { .head { flex-direction: column; } .hbtns { width: 100%; flex-wrap: nowrap; justify-content: stretch; } .hbtns button { flex: 1 1 0; min-width: 0; padding-left: 6px; padding-right: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hbtns.four { display: grid; grid-template-columns: 1fr 1fr; } }
-@media (max-width: 440px) { .hbtns:not(.four) { flex-wrap: nowrap; } .hbtns:not(.four) button { flex: 1 1 auto; } .head .hbtns button { font-size: .86em; padding-left: 3px; padding-right: 3px; letter-spacing: -.01em; } }
+@media (max-width: 560px) { .head { flex-direction: column; } .hbtns { width: 100%; flex-wrap: wrap; justify-content: stretch; } .hbtns button { flex: 1 1 auto; min-width: 0; padding-left: 6px; padding-right: 6px; } .hbtns.four { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 440px) { .hbtns:not(.four) button { flex: 1 1 auto; } .head .hbtns button { font-size: .86em; padding-left: 3px; padding-right: 3px; letter-spacing: -.01em; } }
 .title { font-size: 1.5em; font-weight: 700; }
 .big { font-size: 1.15em; font-weight: 600; margin-top: 2px; }
 .muted { color: var(--secondary-text-color); font-size: .9em; }
@@ -930,7 +977,7 @@ ha-card { padding: 16px; }
 .badge { display: inline-block; margin-top: 4px; font-size: .75em; padding: 2px 6px; border-radius: 8px; background: var(--secondary-background-color); }
 .badge.warn { background: rgba(255,160,0,.18); color: var(--warning-color, #ffa000); }
 .banner { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(255,160,0,.15); color: var(--warning-color, #ffa000); font-weight: 600; }
-button.primary { background: var(--primary-color); color: var(--text-primary-color, #fff); border: none; border-radius: 10px; padding: 10px 14px; font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
+button.primary { background: var(--primary-color); color: var(--text-primary-color, #fff); border: none; border-radius: 10px; padding: 10px 14px; font: inherit; font-weight: 600; cursor: pointer; white-space: normal; overflow-wrap: break-word; }
 button.primary.alt { background: var(--secondary-background-color); color: var(--primary-text-color); border: 1px solid var(--divider-color); }
 button.primary.small { padding: 6px 10px; font-size: .85em; }
 button.primary:disabled, .qb:disabled { opacity: .5; }
@@ -939,8 +986,11 @@ button.wide { width: 100%; margin-top: 10px; }
 .sect.sect-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 details summary.sect { cursor: pointer; }
 .sect2 { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 8px; font-weight: 700; font-size: 1.05em; }
+.sect2 { flex-wrap: wrap; column-gap: 8px; } .sect2 > button { white-space: nowrap; margin-left: auto; }
 .kv { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--divider-color); font-size: .93em; }
-.kv span:first-child { color: var(--secondary-text-color); white-space: nowrap; }
+.kv > span:first-child { color: var(--secondary-text-color); white-space: nowrap; }
+/* Money "By …" rows: on a phone the name always sits on its own line with the figures under it */
+@media (max-width: 480px) { .kv.kv-stack { flex-direction: column; align-items: stretch; gap: 2px; } .kv.kv-stack > span:first-child, .kv.kv-stack > span:last-child { flex: none; max-width: none; white-space: normal; } }
 .kv span:last-child { text-align: right; }
 .notes { margin-top: 10px; padding: 10px; border-radius: 10px; background: var(--secondary-background-color); white-space: pre-wrap; font-size: .9em; line-height: 1.4; }
 .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 999; display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: max(24px, calc(env(safe-area-inset-top, 0px) + 8px)) 8px var(--arc-overlay-bottom, 24px); }
@@ -958,9 +1008,11 @@ select, input, textarea { width: 100%; box-sizing: border-box; padding: 10px; ma
 input[type=checkbox] { width: auto; margin: 0 6px 0 0; }
 label { display: block; margin-top: 10px; font-size: .9em; }
 label.chk { display: flex; align-items: center; }
-.row2 { display: flex; gap: 8px; align-items: stretch; margin-top: 6px; }
+.row2 { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; margin-top: 6px; }
 .row2 > * { flex: 1; margin-top: 0; }
-.row2 button { flex: 0 0 auto; }
+.row2 button { flex: 0 1 auto; max-width: 100%; }
+/* two fields side by side: labels at the top, inputs on one line even when one label wraps */
+.row2 > label { display: flex; flex-direction: column; justify-content: space-between; min-width: min(100%, calc(8ch + 22px)); }
 .logline { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; padding: 6px 0; border-bottom: 1px solid var(--divider-color); font-size: .9em; }
 .del { background: none; border: 1px solid transparent; color: var(--secondary-text-color); border-radius: 8px; cursor: pointer; padding: 2px 8px; font: inherit; white-space: nowrap; }
 .del.on { color: var(--error-color, #db4437); border-color: var(--error-color, #db4437); font-weight: 600; }
@@ -982,7 +1034,8 @@ label.chk { display: flex; align-items: center; }
 .fzn { font-size: 1.4em; font-weight: 700; text-align: right; flex: none; white-space: nowrap; }
 .wchart { width: 100%; height: auto; display: block; margin-top: 4px; }
 .hbtns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-@media (min-width: 561px) { .hbtns { flex-wrap: nowrap; flex-shrink: 0; } }
+/* wide screens: header buttons sit beside the title and wrap to a second row when there isn't room (large text) */
+@media (min-width: 561px) { .head > div:first-child { flex: 1 1 0; min-width: min(10em, 40%); } .hbtns { flex-wrap: wrap; } }
 .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
 .link { background: none; border: none; color: var(--primary-color); font: inherit; cursor: pointer; padding: 6px 0; }
 .link.small { font-size: inherit; padding: 0; }

@@ -185,7 +185,7 @@ async function phone(lists, files = {}) { const st = await new FS.Store(FS.memor
       [...R.querySelectorAll("[data-supopen]")].find((b) => b.textContent.includes(name)).click(); await tick();
       assert.strictEqual(R.getElementById("sp_low").value, low, `${name}: low field`);
       R.getElementById("spsave").click(); await tick(60);
-      assert.ok(toast.startsWith("✅"), `${name} saves as is: ${toast}`);
+      assert.strictEqual(toast, "No Changes", `${name} saves as is: ${toast}`);
     }
     // dates follow the phone's clock in the app, Phoenix on the dashboard
     const local = (() => { const t = new Date(), p = (x) => String(x).padStart(2, "0"); return `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}`; })();

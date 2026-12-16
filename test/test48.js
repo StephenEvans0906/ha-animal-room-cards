@@ -129,7 +129,7 @@ const SUPS = () => [rec("Prime", { id: "prime", qty: 1, unit: "bottles" }), rec(
     assert.strictEqual(h.last(), "No Changes"); assert.strictEqual(h.$("lesave"), null, "the form closed"); assert.strictEqual(h.svc.length, 0);
     // the count can't be cleared, nor the date
     await edit(); h.set("le_count", ""); h.$("lesave").click(); await tick();
-    assert.ok(/^⚠️ How many can't be empty$/.test(h.last()), h.last()); assert.ok(h.$("lesave"), "still open"); assert.strictEqual(h.logs()[0].count, 1);
+    assert.ok(/^⚠️ Count Can't Be Empty$/.test(h.last()), h.last()); assert.ok(h.$("lesave"), "still open"); assert.strictEqual(h.logs()[0].count, 1);
     h.set("le_count", "1"); h.set("le_date", ""); h.$("lesave").click(); await tick(); assert.strictEqual(h.last(), "⚠️ Pick A Date"); assert.ok(h.$("lesave"));
     h.set("le_date", "2026-01-05");
     // changing the count is saved, the tank is not touched, and the toast says so
@@ -210,7 +210,7 @@ const SUPS = () => [rec("Prime", { id: "prime", qty: 1, unit: "bottles" }), rec(
     h.$("lecancel").click(); await tick(); assert.strictEqual(h.$("lesave"), null, "Cancel works");
     h.R.querySelector("#ov [data-editlog]").click(); await tick();
     h.set("le_price", "6.5"); h.$("lesave").click(); await tick(80);
-    assert.strictEqual(h.logs()[0].price, 6.5, "Save works"); assert.ok(/^✅ Saved: .*\$6\.5$/.test(h.last()), h.last());
+    assert.strictEqual(h.logs()[0].price, 6.5, "Save works"); assert.ok(/^✅ Saved: .*\$6\.50$/.test(h.last()), h.last());
     assert.ok(h.logs()[0].updated > 1, "stamped");
     // from the main page it still works
     await h.close(); h.R.querySelector("ha-card [data-editlog]").click(); await tick();
@@ -298,7 +298,7 @@ const SUPS = () => [rec("Prime", { id: "prime", qty: 1, unit: "bottles" }), rec(
     // rows still work (remove) and the retry saves what is on screen
     h.failScript = null; h.$("ed_planned").checked = false;
     h.$("edsave").click(); await tick(80);
-    assert.ok(/^✅ Updated Alpha/.test(h.last()), h.last()); assert.strictEqual(h.count("a", "Otocinclus"), 5); assert.deepStrictEqual(h.tank("a").fastDays, ["Sun"]);
+    assert.ok(/^✅ Saved Alpha/.test(h.last()), h.last()); assert.strictEqual(h.count("a", "Otocinclus"), 5); assert.deepStrictEqual(h.tank("a").fastDays, ["Sun"]);
     // opening the editor again shows the saved data, not a stale copy
     h.$("editbtn").click(); await tick(); assert.strictEqual(lsRows().length, 3); h.$("edcancel").click(); await tick();
   }

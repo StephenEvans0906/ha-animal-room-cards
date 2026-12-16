@@ -122,7 +122,7 @@ setTimeout(async () => {
     calls.length = 0;
     r.getElementById("logbtn").click(); await tick();
     assert.strictEqual(calls.length, 0, "empty test is not logged");
-    assert.ok(last().includes("Enter at least one test result"), "empty test toast");
+    assert.ok(/enter at least one test result/i.test(last()), "empty test toast");
     r.getElementById("f_p_ph").value = "abc";
     r.getElementById("logbtn").click(); await tick();
     assert.ok(last().includes("⚠️ pH Must Be A Number"), "bad value toast");
@@ -200,10 +200,10 @@ setTimeout(async () => {
     calls.length = 0;
     r.getElementById("edsave").click(); await tick();
     assert.strictEqual(calls.length, 0, "non-number not saved");
-    assert.ok(last().includes("Min for pH must be a number"), "number error toast: " + last());
+    assert.ok(/min for ph must be a number/i.test(last()), "number error toast: " + last());
     row.querySelector(".r-lo").value = "8"; row.querySelector(".r-hi").value = "7";
     r.getElementById("edsave").click(); await tick();
-    assert.ok(calls.length === 0 && last().includes("pH: Min is higher than Max"), "min > max refused: " + last());
+    assert.ok(calls.length === 0 && /pH: min is higher than max/i.test(last()), "min > max refused: " + last());
     row.querySelector(".r-lo").value = ""; row.querySelector(".r-hi").value = "";
     row.querySelector(".r-k").value = "";
     // an empty row and a save without touching water/feeding writes nothing new

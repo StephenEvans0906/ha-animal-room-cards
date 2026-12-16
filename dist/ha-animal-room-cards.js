@@ -66,13 +66,17 @@ const realDate = (x) => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x) &
 // readNum(text, kind, label) → { v } (null when blank) or { err } (the toast to show). Nothing is cut or rounded silently.
 //   count: whole 0..100000 · pct: whole 1..100 · days: whole 0..3650 · money: 0..1000000, up to 2 decimals
 //   amount: 0..1000000, up to 3 decimals · value: 0..1000000
-// Money takes a leading "$"; "5." and ".5" are read as 5 and 0.5 wherever decimals are allowed. Whole-number kinds take digits only.
+// Money takes a leading "$", percent a trailing "%"; "5." and ".5" are read as 5 and 0.5 wherever decimals are allowed.
+// Thousands commas in the right places are fine ("1,250", "$1,250.50"); "7,2" is not. Whole-number kinds take digits (and "12.0").
 const NUM_RULES = { count: { whole: true, min: 0, max: 100000 }, pct: { whole: true, min: 1, max: 100 }, days: { whole: true, min: 0, max: 3650 }, money: { min: 0, max: 1000000, dec: 2 }, amount: { min: 0, max: 1000000, dec: 3 }, value: { min: 0, max: 1000000 } };
 const readNum = (text, kind, label) => {
   const R = NUM_RULES[kind] || NUM_RULES.value;
   let s = String(text == null ? "" : text).trim();
   if (s === "") return { v: null };
   if (kind === "money") s = s.replace(/^\$\s*/, "");
+  if (kind === "pct") s = s.replace(/\s*%$/, "");
+  if (/^\d{1,3}(,\d{3})+(\.\d*)?$/.test(s)) s = s.replace(/,/g, "");
+  if (R.whole && /^\d+\.0+$/.test(s)) s = s.replace(/\.0+$/, "");
   const range = `${R.min.toLocaleString("en-US")} To ${R.max.toLocaleString("en-US")}`;
   if (R.whole) {
     if (!/^\d+$/.test(s)) return { err: `⚠️ ${label} Must Be A Whole Number` };
@@ -83,13 +87,15 @@ const readNum = (text, kind, label) => {
   return { v };
 };
 // readDate(text, opts) → { v } ("" when blank and not required) or { err }. Not before 1990-01-01 and not after tomorrow
-// (opts.future: an expiry date, any day up to 2100).
+// (opts.future: an expiry date, any day up to 2100; opts.min / opts.max: other limits, e.g. a tank's start date).
 const readDate = (text, opts = {}) => {
   const s = String(text == null ? "" : text).trim(), label = opts.label || "Date";
   if (s === "") return opts.required ? { err: "⚠️ Pick A Date" } : { v: "" };
   if (!realDate(s)) return { err: `⚠️ That ${label} Is Not A Real Date` };
-  if (s < "1990-01-01") return { err: `⚠️ That ${label} Is Before 1990` };
-  if (opts.future ? s > "2100-12-31" : s > addDays(todayStr(), 1)) return { err: opts.future ? `⚠️ That ${label} Is Too Far Ahead` : `⚠️ That ${label} Is In The Future` };
+  const min = opts.min || "1990-01-01";
+  if (s < min) return { err: `⚠️ That ${label} Is Before ${min.slice(0, 4)}` };
+  if (opts.max) { if (s > opts.max) return { err: `⚠️ That ${label} Is Too Far Ahead` }; }
+  else if (opts.future ? s > "2100-12-31" : s > addDays(todayStr(), 1)) return { err: opts.future ? `⚠️ That ${label} Is Too Far Ahead` : `⚠️ That ${label} Is In The Future` };
   return { v: s };
 };
 const fmtMoney = (n) => `$${(+n || 0).toFixed(2).replace(/\.00$/, "")}`;
@@ -289,15 +295,16 @@ class RoomCardBase extends HTMLElement {
   // true when Home Assistant (or the app's stand-in) has this script; older setups may lack the newer ones
   _hasScript(name) { const sv = this._hass && this._hass.services; return !!(sv && sv.script && sv.script[name]); }
   // Remove one log entry and leave its sync marker. Cards whose data has a script for this override it.
-  // Returns {summary, reverted?, warned?} (warned: removed, but a warning toast is already up); throws when nothing was removed.
+  // Returns {summary, reverted?, kept?, warned?} (kept: why the tank was left as it is; warned: removed, but a warning toast is
+  // already up); throws when nothing was removed.
   async _removeItem(eid, it) {
     await this._hass.callService("todo", "remove_item", { entity_id: eid, item: it.uid });
     return { summary: it.summary, warned: !(await this._tombstone(eid, it)) };
   }
-  // Undo without toasts: {undone: [summaries], reverted, warned, pending, error}
+  // Undo without toasts: {undone: [summaries], reverted, kept: [texts], warned, pending, error}
   async _undoQuiet(eid, idOrIds) {
     const pending = Array.isArray(idOrIds) ? idOrIds.filter(Boolean) : [idOrIds].filter(Boolean);
-    const out = { undone: [], reverted: 0, warned: false, pending: 0, error: "" };
+    const out = { undone: [], reverted: 0, kept: [], warned: false, pending: 0, error: "" };
     for (let i = 0; i < 6 && pending.length; i++) {
       const items = this._data[eid] || [];
       for (let j = pending.length - 1; j >= 0; j--) {
@@ -305,7 +312,7 @@ class RoomCardBase extends HTMLElement {
         if (it) {
           try {
             const res = await this._removeItem(eid, it);
-            out.undone.push(res.summary); if (res.reverted) out.reverted++; if (res.warned) out.warned = true;
+            out.undone.push(res.summary); if (res.kept) out.kept.push(res.kept); else if (res.reverted) out.reverted++; if (res.warned) out.warned = true;
             pending.splice(j, 1);
           } catch (e) { out.error = e.message || String(e); out.pending = pending.length; return out; }
         }
@@ -322,7 +329,7 @@ class RoomCardBase extends HTMLElement {
     let msg = "";
     if (u.undone.length) {
       const extra = more ? (await more()) || "" : "";
-      msg = `↩️ Undone: ${u.undone.length === 1 ? u.undone[0] : `${u.undone.length} entries`}${u.reverted ? ` · Tank${u.reverted > 1 ? "s" : ""} Put Back` : ""}${extra}`;
+      msg = `↩️ Undone: ${u.undone.length === 1 ? u.undone[0] : `${u.undone.length} entries`}${u.reverted ? ` · Tank${u.reverted > 1 ? "s" : ""} Put Back` : ""}${[...new Set(u.kept)].map((k) => ` · ${k}`).join("")}${extra}`;
     }
     if (u.pending) msg = msg ? `${msg} · ⚠️ ${u.pending} More Not Found (Delete From Recent)` : "⚠️ Couldn't find that entry to undo. Delete it from Recent instead.";
     if (msg && !(u.warned && !u.pending)) this._toast(msg);
@@ -359,6 +366,8 @@ class RoomCardBase extends HTMLElement {
       return true;
     } catch (e) { this._toast(`⚠️ Deleted, but the sync marker didn't save: ${e.message || e}`); return false; }
   }
+  // a card's extra words for the Deleted toast (what deleting this entry did not do)
+  _delNote() { return ""; }
   async _removeLog(eid, uid, label) {
     if (this._delBusy === uid) return; // a third quick tap
     this._delBusy = uid;
@@ -366,7 +375,7 @@ class RoomCardBase extends HTMLElement {
     try {
       const res = it ? await this._removeItem(eid, it) : (await this._hass.callService("todo", "remove_item", { entity_id: eid, item: uid }), {});
       // a "marker didn't save" warning stays up instead of being replaced
-      if (!res.warned) this._toast(`🗑️ Deleted: ${label}${res.reverted ? " · Tank Put Back" : ""}`);
+      if (!res.warned) this._toast(`🗑️ Deleted: ${label}${res.kept ? ` · ${res.kept}` : res.reverted ? " · Tank Put Back" : ""}${it ? this._delNote(eid, it) : ""}`);
     } catch (e) { this._toast(`⚠️ Couldn't delete: ${e.message || e}`); }
     this._delBusy = null;
     this._state.confirmDel = null; this._render();
@@ -459,6 +468,10 @@ class RoomCardBase extends HTMLElement {
       <div class="muted small" style="flex-basis:100%">${msg ? `${msg}<br>` : ""}Tap For Sales, Purchases &amp; Net ›</div>
     </button>`;
   }
+  // long Money lists show the newest N with a Show More button (like Recent in the item popup)
+  _moreHtml(id, n, total) {
+    return total > n ? `<div class="muted small" style="margin-top:8px">Showing the newest ${n} of ${total}</div><button class="primary alt wide" id="${id}" style="min-height:44px;margin-top:6px">Show More</button>` : "";
+  }
   _moneyModalHtml({ logEid, logOpts, entityLabel, sales = [], spends = [], extraKvs = [], byHtml, footHtml = "" }) {
     const yr = todayStr().slice(0, 4);
     const hasSales = sales.length > 0;
@@ -482,20 +495,21 @@ class RoomCardBase extends HTMLElement {
     // Every Sale grouped by month
     let everySaleHtml = "";
     if (hasSales) {
+      const saleN = Math.max(20, +this._state.moneySaleN || 20);
       const sortedSales = sales.slice().sort((a, b) => (b.sortKey || 0) - (a.sortKey || 0) || (b.date || "").localeCompare(a.date || ""));
       const groups = [];
       const groupMap = {};
-      sortedSales.forEach((e) => {
+      sortedSales.forEach((e, i) => {
         const ym = e.date && /^\d{4}-\d{2}/.test(e.date) ? e.date.slice(0, 7) : "";
         if (!groupMap[ym]) { groupMap[ym] = { ym, items: [], sum: 0 }; groups.push(groupMap[ym]); }
-        groupMap[ym].items.push(e.item);
+        if (i < saleN) groupMap[ym].items.push(e.item);
         groupMap[ym].sum += +e.price || 0;
       });
-      const monthBlocks = groups.map((g) => {
+      const monthBlocks = groups.filter((g) => g.items.length).map((g) => {
         const label = g.ym ? new Date(dnum(`${g.ym}-01`)).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" }) : "Undated";
         return `${this._sect(`${label} · ${fmtMoney(g.sum)}`)}${this._logList(logEid, g.items, logOpts)}`;
       }).join("");
-      everySaleHtml = `${this._sect("Every Sale", { major: true })}${monthBlocks}`;
+      everySaleHtml = `${this._sect("Every Sale", { major: true })}${monthBlocks}${this._moreHtml("salemore", saleN, sales.length)}`;
     }
 
     // By <Animal|Tank|Species>
@@ -517,7 +531,7 @@ class RoomCardBase extends HTMLElement {
           if (!hasSales) return `<div class="kv"><span>${esc(k)}</span><span>${fmtMoney(v.spent)} spent</span></div>`;
           const n = v.rev - v.spent;
           const range = v.last ? (v.first === v.last ? prettyShort(v.first) : `${prettyShort(v.first)} – ${prettyShort(v.last)}`) : "";
-          return `<div class="kv"><span>${esc(k)}</span><span>${v.n ? `${fmtMoney(v.rev)} in · ${v.cnt ? `${v.cnt} sold · ${fmtMoney(v.rev / v.cnt)} each` : `${v.n} sale${v.n > 1 ? "s" : ""}`}` : "No sales yet"}${v.spent ? `<br>${fmtMoney(v.spent)} spent · <b class="${n >= 0 ? "pos" : "neg"}">${n >= 0 ? "+" : "−"}${fmtMoney(Math.abs(n))} net</b>` : ""}${range ? `<br><span class="muted small">${esc(range)}</span>` : ""}</span></div>`;
+          return `<div class="kv kv-stack"><span>${esc(k)}</span><span>${v.n ? `${fmtMoney(v.rev)} in · ${v.cnt ? `${v.cnt} sold · ${fmtMoney(v.rev / v.cnt)} each` : `${v.n} sale${v.n > 1 ? "s" : ""}`}` : "No sales yet"}${v.spent ? `<br>${fmtMoney(v.spent)} spent · <b class="${n >= 0 ? "pos" : "neg"}">${n >= 0 ? "+" : "−"}${fmtMoney(Math.abs(n))} net</b>` : ""}${range ? `<br><span class="muted small">${esc(range)}</span>` : ""}</span></div>`;
         }).join("");
         byHtml = `${this._sect(`By ${entityLabel}`)}${rows}`;
       }
@@ -534,8 +548,9 @@ class RoomCardBase extends HTMLElement {
     // Every Purchase
     let everyBuyHtml = "";
     if (spends.length) {
-      const sortedSpends = spends.slice().sort((a, b) => (b.sortKey || 0) - (a.sortKey || 0) || (b.date || "").localeCompare(a.date || ""));
-      everyBuyHtml = `${this._sect(`Every Purchase (${spends.length})`)}${this._logList(logEid, sortedSpends.map((e) => e.item), logOpts)}`;
+      const buyN = Math.max(20, +this._state.moneyBuyN || 20);
+      const sortedSpends = spends.slice().sort((a, b) => (b.sortKey || 0) - (a.sortKey || 0) || (b.date || "").localeCompare(a.date || "")).slice(0, buyN);
+      everyBuyHtml = `${this._sect(`Every Purchase (${spends.length})`)}${this._logList(logEid, sortedSpends.map((e) => e.item), logOpts)}${this._moreHtml("buymore", buyN, spends.length)}`;
     }
 
     // Buyers
@@ -637,7 +652,7 @@ class RoomCardBase extends HTMLElement {
       }
       const live = Boolean(cfg.whatOptions && (cfg.liveCats || []).includes(cat) && forVal);
       if (live) {
-        if (!qty || +qty <= 0) { this._refuse("Enter how many, so the livestock count updates"); return; }
+        if (!qty || !((this._rules() ? readNum(qty, "count", "").v : +qty) > 0)) { this._refuse("Enter how many, so the livestock count updates"); return; }
         const opts = cfg.whatOptions(forVal);
         if (!opts.includes(what)) {
           // typed by hand: is it one of this tank's animals written differently?
@@ -650,7 +665,9 @@ class RoomCardBase extends HTMLElement {
           }
         }
       }
-      const ok = await cfg.onSubmit({ what, price: +price, cat, forVal, qty: qty ? +qty : null, note, date, live, isNew });
+      // with the number rules, what was typed is read the same way it was checked ("1,250.50", "$12")
+      const pn = this._rules() ? readNum(g("bprice"), "money", "").v : +price, qn = this._rules() ? readNum(qty, "count", "").v : (qty ? +qty : null);
+      const ok = await cfg.onSubmit({ what, price: pn, cat, forVal, qty: qn, note, date, live, isNew });
       if (ok) { s.modal = null; s.bcat = null; s.bfor = ""; s.bwhatSel = null; this._render(); }
     };
     r.getElementById("bsave")?.addEventListener("click", () => save());
@@ -749,7 +766,8 @@ class RoomCardBase extends HTMLElement {
           else isNew = true;
         }
       }
-      const ok = await cfg.onSubmit({ type, isTrade, what, isNew, qty: qty ? +qty : null, price: price !== "" ? +price : null, buyer, cat, forVal, note, date });
+      const pn = this._rules() ? readNum(g("sprice"), "money", "").v : price !== "" ? +price : null, qn = this._rules() ? readNum(qty, "count", "").v : qty ? +qty : null;
+      const ok = await cfg.onSubmit({ type, isTrade, what, isNew, qty: qn, price: pn, buyer, cat, forVal, note, date });
       if (ok) { s.modal = null; s.saleType = "Sold"; s.saleFor = ""; s.saleCat = null; s.saleWhat = null; this._render(); }
     };
     r.getElementById("ssave")?.addEventListener("click", () => save());
@@ -792,21 +810,27 @@ class RoomCardBase extends HTMLElement {
     const f = this._editFields(d);
     const val = (k) => (k === "price" && d[k] != null && d[k] !== "" ? (+d[k]).toFixed(2).replace(/\.00$/, "") : d[k] ?? "");
     return `<div class="logedit"><div class="muted small">Editing: ${esc(this._editLogHeader(l))}</div>
-      ${f.map(([k, label, kind]) => kind === "select" ? `<label>${esc(label)}<select id="le_${esc(k)}">${(this._editOptions(k) || []).map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(d[k] ?? "") ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`
+      ${f.map(([k, label, kind]) => kind === "select" ? `<label>${esc(label)}<select id="le_${esc(k)}">${(this._editOptions(k, d) || []).map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(this._editShown(k, d)) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`
         : `<label>${esc(label)}<input id="le_${esc(k)}" ${kind === "num" ? 'inputmode="decimal"' : ""} ${k === "date" ? 'type="date"' : ""} value="${esc(val(k))}"></label>`).join("")}
       <div class="row2" style="margin-top:10px"><button class="primary alt" id="lecancel">Cancel</button><button class="primary" id="lesave">Save</button></div></div>`;
   }
   _editOptions() { return []; }
+  // the value a select shows for an entry (a card can show a default for a value that was never saved)
+  _editShown(k, d) { return d[k] ?? ""; }
   // hooks: values this kind of entry can't lose, and a note for the Saved toast
   _editRequired() { return []; }
   // with _rules(): which number rule an Edit Entry field follows, and its name in a refusal
   _numKind() { return "value"; }
   _numLabel(k, label) { return label; }
   _editNote() { return ""; }
+  // with _rules(): read one typed number of an Edit Entry field → { v } or { err }
+  _editNum(v, k, label) { return readNum(v, this._numKind(k), this._numLabel(k, label)); }
+  // a card's own check of the edited entry: the refusal to show, or ""
+  _editCheck() { return ""; }
   async _saveLogEdit() {
     const r = this.shadowRoot, s = this._state, eid = s.editLogEid;
     const it = this._items(eid).find((x) => x.uid === s.editLog);
-    if (!it) { this._toast("⚠️ That entry is gone (deleted elsewhere?)"); s.editLog = null; this._render(); return; }
+    if (!it) { this._toast("⚠️ That Entry Is Gone (Deleted Elsewhere?)"); s.editLog = null; this._render(); return; }
     const old = parse(it.description), d = { ...old };
     for (const [k, label, kind] of this._editFields(old)) {
       const el = r.getElementById(`le_${k}`); if (!el) continue;
@@ -821,17 +845,20 @@ class RoomCardBase extends HTMLElement {
         }
         continue;
       }
+      // a select left on what it showed keeps the saved value as it is (or its absence)
+      if (kind === "select" && v === String(this._editShown(k, old))) continue;
       if (v === "") { delete d[k]; continue; }
       if (kind === "num" && this._rules()) {
         // a value left exactly as it was shown is kept as saved (older entries may not fit today's rules)
         const shown = k === "price" && old[k] != null && old[k] !== "" ? (+old[k]).toFixed(2).replace(/\.00$/, "") : String(old[k] ?? "");
         if (v === shown.trim()) continue;
-        const x = readNum(v, this._numKind(k), this._numLabel(k, label)); if (x.err) { this._toast(x.err); return; } d[k] = x.v;
+        const x = this._editNum(v, k, label); if (x.err) { this._toast(x.err); return; } d[k] = x.v;
       }
       else if (kind === "num") { const n = v.replace("$", ""); if (!/^\d+(\.\d+)?$/.test(n)) { this._refuse(`${label} must be a number`); return; } d[k] = +n; }
       else d[k] = v;
     }
     if (JSON.stringify(d) === JSON.stringify(old)) { this._toast("No Changes"); s.editLog = null; this._render(); return; }
+    const why = this._editCheck(d, old); if (why) { this._toast(why); return; }
     const has = (o, k) => o[k] != null && o[k] !== "";
     const lost = this._editRequired(d, old).find((k) => has(old, k) && !has(d, k));
     if (lost) { const fl = this._editFields(old).find((x) => x[0] === lost); this._toast(`⚠️ ${fl ? fl[1] : lost} can't be empty`); return; }
@@ -875,26 +902,46 @@ class RoomCardBase extends HTMLElement {
     const ov = r.getElementById("ov"); if (ov && snap.scroll != null && sameView) ov.scrollTop = snap.scroll;
     if (this._state.asking && this._state.askText) { const t = r.getElementById("asktext"); if (t) t.value = this._state.askText; }
   }
-  // a tap outside a popup closes it; a card can say no (typed text that isn't saved yet)
+  // a tap outside a popup (how: "outside") or its ✕ ("x") closes it; a card can say no (typed text that isn't saved yet)
   _backdropClose() { return true; }
+  // a card can close part of a popup instead of all of it (true: done, already redrawn)
+  _closeTo() { return false; }
+  // a "tap again" that goes back after 5 seconds: still() says whether it is still armed, reset() puts the button back
+  _armFor(name, still, reset) {
+    const T = (this._armT = this._armT || {});
+    clearTimeout(T[name]);
+    T[name] = setTimeout(() => { if (still()) reset(); }, 5000);
+  }
   _bindCommon(askService) {
     const r = this.shadowRoot, s = this._state;
     r.getElementById("askbtn")?.addEventListener("click", () => this._ask(askService));
     r.getElementById("asktext")?.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); this._ask(askService); } });
     r.getElementById("ansclose")?.addEventListener("click", () => { s.answer = null; s.askConv = null; this._render(); });
     const close = () => { Object.assign(s, { open: null, modal: null, confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, bcat: null, bfor: "", saleType: "Sold", saleFor: "", saleCat: null }); this._render(); };
-    r.getElementById("close")?.addEventListener("click", close);
-    const ov = r.getElementById("ov"); if (ov) ov.addEventListener("click", (e) => { if (e.target === ov && this._backdropClose()) close(); });
+    r.getElementById("close")?.addEventListener("click", () => { if (this._backdropClose("x") && !this._closeTo()) close(); });
+    const ov = r.getElementById("ov"); if (ov) ov.addEventListener("click", (e) => { if (e.target === ov && this._backdropClose("outside") && !this._closeTo()) close(); });
     const openBuy = () => { Object.assign(s, { modal: "buy", bcat: null, bfor: "", bwhatSel: null, bsup: false, bsupName: "", bsupTouched: false, open: null, editing: null, editLog: null, confirmDel: null }); this._render(); };
     const openSale = () => { Object.assign(s, { modal: "sale", saleType: "Sold", saleFor: "", saleCat: null, saleWhat: null, open: null, editing: null, editLog: null, confirmDel: null }); this._render(); };
     r.getElementById("buyopen")?.addEventListener("click", openBuy);
     r.getElementById("moneybuy")?.addEventListener("click", openBuy);
     r.getElementById("saleopen")?.addEventListener("click", openSale);
     r.getElementById("moneysale")?.addEventListener("click", openSale);
-    r.getElementById("moneyopen")?.addEventListener("click", () => { Object.assign(s, { modal: "money", open: null, editing: null, editLog: null, confirmDel: null }); this._render(); });
+    r.getElementById("moneyopen")?.addEventListener("click", () => { Object.assign(s, { modal: "money", open: null, editing: null, editLog: null, confirmDel: null, moneySaleN: 20, moneyBuyN: 20 }); this._render(); });
+    r.getElementById("salemore")?.addEventListener("click", () => { s.moneySaleN = Math.max(20, +s.moneySaleN || 20) + 20; this._render(); });
+    r.getElementById("buymore")?.addEventListener("click", () => { s.moneyBuyN = Math.max(20, +s.moneyBuyN || 20) + 20; this._render(); });
     r.querySelectorAll("[data-del]").forEach((el) => el.addEventListener("click", () => {
       if (s.confirmDel === el.dataset.del) this._removeLog(el.dataset.eid, el.dataset.del, el.dataset.label);
-      else { s.confirmDel = el.dataset.del; this._render(); }
+      else {
+        // "Delete?" only stays armed for 5 seconds; only the buttons change, both ways (typing elsewhere is left alone)
+        const btn = (id) => [...this.shadowRoot.querySelectorAll("[data-del]")].find((x) => x.dataset.del === id);
+        const was = s.confirmDel, uid = el.dataset.del; s.confirmDel = uid;
+        const ob = was && btn(was); if (ob) { ob.textContent = "✕"; ob.classList.remove("on"); }
+        el.textContent = "Delete?"; el.classList.add("on");
+        this._armFor("del", () => s.confirmDel === uid, () => {
+          s.confirmDel = null;
+          const b = btn(uid); if (b) { b.textContent = "✕"; b.classList.remove("on"); }
+        });
+      }
     }));
     r.querySelectorAll("[data-editlog]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { editLog: el.dataset.editlog, editLogEid: el.dataset.eid, confirmDel: null }); this._skipLe = true; this._render(); }));
     r.getElementById("lecancel")?.addEventListener("click", () => { s.editLog = null; this._render(); });
@@ -909,8 +956,8 @@ class RoomCardBase extends HTMLElement {
 const STYLE = `
 ha-card { padding: 16px; }
 .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
-@media (max-width: 560px) { .head { flex-direction: column; } .hbtns { width: 100%; flex-wrap: nowrap; justify-content: stretch; } .hbtns button { flex: 1 1 0; min-width: 0; padding-left: 6px; padding-right: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hbtns.four { display: grid; grid-template-columns: 1fr 1fr; } }
-@media (max-width: 440px) { .hbtns:not(.four) { flex-wrap: nowrap; } .hbtns:not(.four) button { flex: 1 1 auto; } .head .hbtns button { font-size: .86em; padding-left: 3px; padding-right: 3px; letter-spacing: -.01em; } }
+@media (max-width: 560px) { .head { flex-direction: column; } .hbtns { width: 100%; flex-wrap: wrap; justify-content: stretch; } .hbtns button { flex: 1 1 auto; min-width: 0; padding-left: 6px; padding-right: 6px; } .hbtns.four { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 440px) { .hbtns:not(.four) button { flex: 1 1 auto; } .head .hbtns button { font-size: .86em; padding-left: 3px; padding-right: 3px; letter-spacing: -.01em; } }
 .title { font-size: 1.5em; font-weight: 700; }
 .big { font-size: 1.15em; font-weight: 600; margin-top: 2px; }
 .muted { color: var(--secondary-text-color); font-size: .9em; }
@@ -931,7 +978,7 @@ ha-card { padding: 16px; }
 .badge { display: inline-block; margin-top: 4px; font-size: .75em; padding: 2px 6px; border-radius: 8px; background: var(--secondary-background-color); }
 .badge.warn { background: rgba(255,160,0,.18); color: var(--warning-color, #ffa000); }
 .banner { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(255,160,0,.15); color: var(--warning-color, #ffa000); font-weight: 600; }
-button.primary { background: var(--primary-color); color: var(--text-primary-color, #fff); border: none; border-radius: 10px; padding: 10px 14px; font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
+button.primary { background: var(--primary-color); color: var(--text-primary-color, #fff); border: none; border-radius: 10px; padding: 10px 14px; font: inherit; font-weight: 600; cursor: pointer; white-space: normal; overflow-wrap: break-word; }
 button.primary.alt { background: var(--secondary-background-color); color: var(--primary-text-color); border: 1px solid var(--divider-color); }
 button.primary.small { padding: 6px 10px; font-size: .85em; }
 button.primary:disabled, .qb:disabled { opacity: .5; }
@@ -940,8 +987,11 @@ button.wide { width: 100%; margin-top: 10px; }
 .sect.sect-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 details summary.sect { cursor: pointer; }
 .sect2 { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 8px; font-weight: 700; font-size: 1.05em; }
+.sect2 { flex-wrap: wrap; column-gap: 8px; } .sect2 > button { white-space: nowrap; margin-left: auto; }
 .kv { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--divider-color); font-size: .93em; }
-.kv span:first-child { color: var(--secondary-text-color); white-space: nowrap; }
+.kv > span:first-child { color: var(--secondary-text-color); white-space: nowrap; }
+/* Money "By …" rows: on a phone the name always sits on its own line with the figures under it */
+@media (max-width: 480px) { .kv.kv-stack { flex-direction: column; align-items: stretch; gap: 2px; } .kv.kv-stack > span:first-child, .kv.kv-stack > span:last-child { flex: none; max-width: none; white-space: normal; } }
 .kv span:last-child { text-align: right; }
 .notes { margin-top: 10px; padding: 10px; border-radius: 10px; background: var(--secondary-background-color); white-space: pre-wrap; font-size: .9em; line-height: 1.4; }
 .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 999; display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: max(24px, calc(env(safe-area-inset-top, 0px) + 8px)) 8px var(--arc-overlay-bottom, 24px); }
@@ -959,9 +1009,11 @@ select, input, textarea { width: 100%; box-sizing: border-box; padding: 10px; ma
 input[type=checkbox] { width: auto; margin: 0 6px 0 0; }
 label { display: block; margin-top: 10px; font-size: .9em; }
 label.chk { display: flex; align-items: center; }
-.row2 { display: flex; gap: 8px; align-items: stretch; margin-top: 6px; }
+.row2 { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; margin-top: 6px; }
 .row2 > * { flex: 1; margin-top: 0; }
-.row2 button { flex: 0 0 auto; }
+.row2 button { flex: 0 1 auto; max-width: 100%; }
+/* two fields side by side: labels at the top, inputs on one line even when one label wraps */
+.row2 > label { display: flex; flex-direction: column; justify-content: space-between; min-width: min(100%, calc(8ch + 22px)); }
 .logline { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; padding: 6px 0; border-bottom: 1px solid var(--divider-color); font-size: .9em; }
 .del { background: none; border: 1px solid transparent; color: var(--secondary-text-color); border-radius: 8px; cursor: pointer; padding: 2px 8px; font: inherit; white-space: nowrap; }
 .del.on { color: var(--error-color, #db4437); border-color: var(--error-color, #db4437); font-weight: 600; }
@@ -983,7 +1035,8 @@ label.chk { display: flex; align-items: center; }
 .fzn { font-size: 1.4em; font-weight: 700; text-align: right; flex: none; white-space: nowrap; }
 .wchart { width: 100%; height: auto; display: block; margin-top: 4px; }
 .hbtns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-@media (min-width: 561px) { .hbtns { flex-wrap: nowrap; flex-shrink: 0; } }
+/* wide screens: header buttons sit beside the title and wrap to a second row when there isn't room (large text) */
+@media (min-width: 561px) { .head > div:first-child { flex: 1 1 0; min-width: min(10em, 40%); } .hbtns { flex-wrap: wrap; } }
 .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
 .link { background: none; border: none; color: var(--primary-color); font: inherit; cursor: pointer; padding: 6px 0; }
 .link.small { font-size: inherit; padding: 0; }
@@ -1794,7 +1847,7 @@ const F_FIELDS = {
 };
 const F_NUM = ["count", "pct", "price", "amount"];
 const F_PH = { what: "What", count: "How many", pct: "Percent changed", price: "Price $ (total)", buyer: "Buyer / from", amount: "Amount", unit: "Unit" };
-const F_PH_BY = { molt: { what: "Who molted (e.g. Prawn, Pluto)" }, berried: { count: "Berried females seen" }, count: { count: "How many now (recount)" }, expense: { what: "What (e.g. 20 Fire Red, FX4 impeller, food)", price: "Total paid $ (with shipping/tax)" }, filter: { what: "Which (blank = all filters)" }, dose: { what: "Product (e.g. Easy Green)" }, feed: { what: "Food (e.g. pellets, bloodworms)" } };
+const F_PH_BY = { molt: { what: "Who molted (e.g. Prawn, Pluto)" }, berried: { count: "Berried females seen" }, count: { count: "How Many Now" }, expense: { what: "What (e.g. FX4 Impeller)", price: "Total $ Incl. Ship/Tax" }, filter: { what: "Which (Blank = All)" }, dose: { what: "Product (e.g. Prime)" }, feed: { what: "Food (e.g. Pellets)" } };
 const DOSE_UNITS = ["mL", "drops", "pumps", "capfuls", "tsp", "g", "tablets"];
 const FEED_UNITS = ["pinches", "pellets", "cubes", "wafers", "scoops", "g", "tsp", "tablets"];
 const WDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -1857,7 +1910,7 @@ const cleanTank = (raw, summary) => {
   if (t.equipmentList != null) t.equipmentList = (Array.isArray(t.equipmentList) ? t.equipmentList : []).filter((x) => x && typeof x === "object" && txt(x.name).trim()).map((x) => {
     const g = { ...x, name: txt(x.name) };
     if ("kind" in g) g.kind = txt(g.kind);
-    if (g.every != null && g.every !== "") { const n = days(g.every); if (n) g.every = n; else delete g.every; }
+    if (g.every != null && g.every !== "") { const n = days(g.every); if (n) g.every = n; else if (numOrNull(g.every) === 0) g.every = 0; else delete g.every; }
     if (g.last != null && !realDate(g.last)) delete g.last;
     return g;
   });
@@ -1896,6 +1949,24 @@ const fmtVal = (p, v) => { const u = wpUnit(p); return `${fmtNum(v)}${u === "°F
 const hasRange = (p) => p.lo != null || p.hi != null;
 const rangeTxt = (p) => (!hasRange(p) ? "" : p.lo == null ? `≤${fmtNum(p.hi)}` : p.hi == null ? `≥${fmtNum(p.lo)}` : p.lo === p.hi ? fmtNum(p.lo) : `${fmtNum(p.lo)}–${fmtNum(p.hi)}`);
 const outOf = (p, v) => (p.lo != null && v < p.lo) || (p.hi != null && v > p.hi);
+// test results a kit can't give: refused when typed (values already saved are shown as they are)
+const WP_RANGE = { ph: [0, 14], temp: [32, 120], gh: [0, 50], kh: [0, 50], nh3: [0, 20], no2: [0, 20], no3: [0, 500], po4: [0, 500], tds: [0, 5000] };
+const readWp = (text, k, label) => {
+  const x = readNum(text, "value", label); if (x.err || x.v == null) return x;
+  const [lo, hi] = WP_RANGE[k] || [0, 100000];
+  return x.v < lo || x.v > hi ? { err: `⚠️ ${label} ${fmtNum(x.v)} Is Not Possible (${lo.toLocaleString("en-US")} To ${hi.toLocaleString("en-US")})` } : x;
+};
+// a custom water value's key: from its name, or (a name with no a-z / 0-9, e.g. "硬度") from a short hash of it
+const customKey = (name) => {
+  const slug = String(name).toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+  if (slug) return `c_${slug}`;
+  let h = 2166136261; for (const ch of String(name)) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  return `c_x${h.toString(36)}`;
+};
+// "$12.5" in a toast is shown as "$12.50" (whole amounts stay "$12")
+const moneyTxt = (m) => String(m).replace(/\$(\d[\d,]*)\.(\d)(?!\d)/g, (_, a, b) => `$${a}.${b}0`);
+// the name a supply is compared by: case and runs of spaces don't count
+const supKey = (n) => String(n || "").toLowerCase().replace(/\s+/g, " ").trim();
 // One value's history as a small SVG chart: target band shaded, water changes as dashed lines, out-of-range dots in red.
 const testChartHtml = (p, pts, wcDates) => {
   if (pts.length < 2) return `<div class="muted small">Log at least 2 tests with ${esc(wpName(p))} to see a graph.</div>`;
@@ -1936,7 +2007,7 @@ const rowX = `<button type="button" class="rx" data-rx="1" aria-label="Remove ro
 const numV = (v) => (v == null || v === "" ? "" : esc(fmtNum(v)));
 const ROWS = {
   ls: { add: "+ Add Livestock", head: ["Name", "Count"], html: (x = {}) => `<div class="erow" data-row="ls"><input class="r-name" placeholder="e.g. Cherry shrimp" value="${esc(x.name || "")}" aria-label="Livestock name"><input class="r-count" inputmode="numeric" placeholder="?" value="${x.count == null ? "" : esc(x.count)}" aria-label="Count (blank if unknown)">${rowX}</div>` },
-  gear: { add: "+ Add Equipment", head: ["Name", "Kind", "Clean Every (Days)"], html: (x = {}) => { const kind = GEAR_KINDS.includes(x.kind) ? x.kind : "canister"; return `<div class="erow" data-row="gear" data-orig="${esc(x.name || "")}"><input class="r-name" placeholder="e.g. FX6" value="${esc(x.name || "")}" aria-label="Equipment name"><select class="r-kind" aria-label="Kind">${GEAR_KINDS.map((k) => `<option value="${k}" ${k === kind ? "selected" : ""}>${GEAR_LABEL[k]}</option>`).join("")}</select><input class="r-every" inputmode="numeric" placeholder="${GEAR_DAYS[kind] || "—"}" value="${x.every ? esc(x.every) : ""}" aria-label="Clean every how many days">${rowX}</div>`; } },
+  gear: { add: "+ Add Equipment", head: ["Name", "Kind", "Clean Every (Days)"], html: (x = {}) => { const kind = GEAR_KINDS.includes(x.kind) ? x.kind : "canister"; return `<div class="erow" data-row="gear" data-orig="${esc(x.name || "")}"><input class="r-name" placeholder="e.g. FX6" value="${esc(x.name || "")}" aria-label="Equipment name"><select class="r-kind" aria-label="Kind">${GEAR_KINDS.map((k) => `<option value="${k}" ${k === kind ? "selected" : ""}>${GEAR_LABEL[k]}</option>`).join("")}</select><input class="r-every" inputmode="numeric" placeholder="${GEAR_DAYS[kind] || "—"}" value="${x.every != null && x.every !== "" ? esc(x.every) : ""}" aria-label="Clean every how many days">${rowX}</div>`; } },
   wp: { add: "+ Add Water Value", head: ["Value", "Min", "Max"], html: (x = {}) => { const custom = !!x.k && !WP[x.k]; const k = custom ? "custom" : x.k || ""; return `<div class="erow" data-row="wp"><select class="r-k" aria-label="Water value"><option value="" ${!k ? "selected" : ""} disabled>Pick a value</option>${Object.keys(WP).map((key) => `<option value="${key}" ${key === k ? "selected" : ""}>${esc(WP[key].n)}${WP[key].u ? ` (${esc(WP[key].u)})` : ""}</option>`).join("")}<option value="custom" ${custom ? "selected" : ""}>Custom…</option></select><input class="r-lo" inputmode="decimal" placeholder="—" value="${numV(x.lo)}" aria-label="Minimum"><input class="r-hi" inputmode="decimal" placeholder="—" value="${numV(x.hi)}" aria-label="Maximum">${rowX}<div class="cust" ${custom ? "" : "hidden"}><input class="r-cname" placeholder="Name, e.g. Copper" value="${esc(custom ? x.name || "" : "")}" aria-label="Custom value name"><input class="r-cunit" placeholder="Unit, e.g. ppm" value="${esc(custom ? x.unit || "" : "")}" aria-label="Custom value unit"></div></div>`; } },
   dose: { add: "+ Add Dose", head: ["Product", "Amount", "Unit"], html: (x = {}) => `<div class="erow" data-row="dose"><input class="r-name" placeholder="e.g. Easy Green" value="${esc(x.what || "")}" aria-label="Product"><input class="r-amt" inputmode="decimal" placeholder="—" value="${numV(x.amount)}" aria-label="Amount"><select class="r-unit" aria-label="Unit"><option value="">—</option>${DOSE_UNITS.concat(x.unit && !DOSE_UNITS.includes(x.unit) ? [x.unit] : []).map((u) => `<option value="${esc(u)}" ${u === x.unit ? "selected" : ""}>${esc(u)}</option>`).join("")}</select>${rowX}</div>` },
 };
@@ -2084,7 +2155,26 @@ class FishRoomCard extends RoomCardBase {
     if (eid !== F_LOG || id == null || id === "" || !this._hasScript("fish_log_remove")) return super._removeItem(eid, it);
     const res = await this._script("fish_log_remove", { id });
     if (!res.ok) throw new Error(res.error || "unknown error");
-    return { summary: res.summary || it.summary, reverted: !!res.reverted };
+    // kept: the entry is gone but the tank was left as it is on purpose (e.g. "Count Kept: Recounted Since")
+    return { summary: res.summary || it.summary, reverted: !!res.reverted, kept: res.kept ? String(res.kept) : "" };
+  }
+  // what deleting an entry from Recent does not do
+  _delNote(eid, it) {
+    if (eid !== F_LOG) return "";
+    const d = parse(it.description);
+    if (d.type === "expense" && this._supMatch(d.what)) return " · Supplies Not Changed";
+    if (/^Moved (to|from) /.test(txt(d.note))) return " · The Other Half Is Still In Recent";
+    return "";
+  }
+  _toast(message) { super._toast(moneyTxt(message)); }
+  _toastUndo(message, eid, id, more) { super._toastUndo(moneyTxt(message), eid, id, more); }
+  // a quick button (or Log) tapped again within 1.5 s of its own save is a double tap: the toast already confirmed it.
+  // sig (Log): what the form holds; a form filled in again after the save is a new entry, not a double tap.
+  _once(key, fn, sig) {
+    return async () => {
+      const L = this._lastTap; if (L && L.k === key && Date.now() - L.at < 1500 && (!sig || L.sig === sig())) { this._lastTap = null; this._toast("Just Saved That. Tap Again To Save Another"); return; }
+      if (await fn()) this._lastTap = { k: key, at: Date.now(), sig: sig ? sig() : null };
+    };
   }
   // typed numbers and dates follow ARC.readNum / ARC.readDate in every form; a refusal always starts with ⚠️
   _rules() { return true; }
@@ -2100,20 +2190,69 @@ class FishRoomCard extends RoomCardBase {
     if (have == null) return type === "added" ? "" : " · Count Not Changed (Not Counted Yet)";
     return !up && count > have ? " · Count Now 0" : "";
   }
-  // Add / Edit Tank: a tap outside doesn't throw away what was typed; a second tap within 5 seconds does
-  _edSig() { const m = this.shadowRoot.querySelector(".modal"); return m ? JSON.stringify([...m.querySelectorAll("input, textarea, select")].map((el) => (el.type === "checkbox" ? el.checked : el.value))) : ""; }
-  _backdropClose() {
-    const s = this._state;
-    if (!(s.modal === "addtank" || s.editing) || !this.shadowRoot.getElementById("rows_ls") || this._edSig() === this._edClean) return true;
-    if (this._discardAt && Date.now() - this._discardAt < 5000) { this._discardAt = 0; return true; }
+  // a Loss / Sale of more than a counted row holds is refused, as Move does (a row that isn't counted is fine)
+  _overCount(t, what, count) {
+    const row = t && what ? t.livestock.find((x) => x.name === what) : null;
+    const have = row && row.count != null && row.count !== "" && !isNaN(+row.count) ? +row.count : null;
+    return have != null && count != null && count > have ? `⚠️ Only ${have} ${what} In ${t.name}` : "";
+  }
+  // Add / Edit Tank, Purchase, Sale, Add / Edit Supply and a typed tank note: a tap outside, ✕, Cancel or Android back doesn't
+  // throw away what was typed; a second one within 5 seconds does
+  _formKey() {
+    const s = this._state, r = this.shadowRoot;
+    if (s.modal === "addtank") return "new";
+    if (s.modal === "buy" || s.modal === "sale") return s.modal;
+    if (s.modal === "supply") return `sup:${s.supEdit || ""}`;
+    if (s.modal) return null;
+    if (s.editing && r.getElementById("rows_ls")) return `ed:${s.editing}`;
+    if (s.open && !s.moving && r.getElementById("fnote")) return `tank:${s.open}`;
+    return null;
+  }
+  _edSig() {
+    const r = this.shadowRoot, m = r.querySelector(".modal"); if (!m) return "";
+    if (String(this._edKey || "").startsWith("tank:")) return (r.getElementById("fnote")?.value || "").trim();
+    return JSON.stringify([...m.querySelectorAll("input, textarea, select")].map((el) => (el.type === "checkbox" ? el.checked : el.value)));
+  }
+  // the saved record's `updated` when its editor opened: a save refuses if Undo or a delete changed it since
+  _formBase() {
+    const k = String(this._edKey || ""), [eid, uid] = k.startsWith("ed:") ? [F_TANKS, k.slice(3)] : k.startsWith("sup:") ? [F_SUP, k.slice(4)] : [];
+    if (!uid) return null;
+    const it = this._items(eid).find((x) => x.uid === uid);
+    return String(parse(it && it.description).updated ?? "");
+  }
+  _backdropClose(how) {
+    if (!this._edKey || this._edSig() === this._edClean) return true;
+    if (this._discardAt && Date.now() - this._discardAt < 5000) { this._discardAt = 0; this._toast("Discarded Changes"); return true; }
     this._discardAt = Date.now();
-    this._toast("⚠️ Not Saved Yet. Tap Outside Again To Discard");
+    this._toast(how === "outside" ? "⚠️ Not Saved Yet. Tap Outside Again To Discard" : "⚠️ Not Saved Yet. Tap Again To Discard");
     return false;
   }
+  // a deliberate Cancel tap discards at once; Android back (app.js sets _viaBack) asks first like ✕
+  _cancelOk() {
+    if (this._viaBack) return this._backdropClose("x");
+    if (this._edKey && this._edSig() !== this._edClean) this._toast("Discarded Changes");
+    return true;
+  }
+  // ✕ on Edit Tank goes back to that tank's popup
+  _closeTo() { const s = this._state; if (s.editing && !s.modal) { s.editing = null; this._render(); return true; } return false; }
   _viewKey() { const s = this._state; return [s.open, s.modal, s.editing, s.moving].map((x) => x || "").join("|"); }
   _keepSelect(id) { return /^(mv_|f_unit$|f_cat$)/.test(id); }
   // Edit Entry: values an entry can't lose, and a plain statement that editing never changes the tank
-  _editRequired(d) { return ({ wc: ["pct"], sale: ["price"], expense: ["what", "price"], molt: ["what"], note: ["note"] }[d.type] || []).concat(F_LIVE.includes(d.type) ? ["count"] : []); }
+  _editRequired(d) { return ({ wc: ["pct"], sale: ["price"], expense: ["what", "price"], molt: ["what"], note: ["note"] }[d.type] || []).concat(F_LIVE.includes(d.type) ? ["what", "count"] : []); }
+  // refusals in Title Case. A value already missing in an older entry (a whole-tank Count) still lets its note be edited.
+  _editCheck(d, old) {
+    const has = (o, k) => o[k] != null && o[k] !== "", newType = d.type !== old.type;
+    const L = { what: d.type === "molt" ? "Who Molted" : "What", count: "Count", pct: "Percent", price: "Price", note: "Note" };
+    const lost = [...new Set(this._editRequired(d))].find((k) => !has(d, k) && (has(old, k) || (newType && k === "what")));
+    if (lost) return `⚠️ ${L[lost] || lost} Can't Be Empty`;
+    const anyP = (o) => Object.keys(o).some((k) => k.startsWith("p_") && has(o, k));
+    if (d.type === "test" && !anyP(d) && (newType || anyP(old))) return "⚠️ Enter At Least One Test Result";
+    if (["loss", "sale", "added", "birth"].includes(d.type) && d.count === 0 && (old.count !== 0 || newType)) return "⚠️ Count Must Be At Least 1";
+    return "";
+  }
+  // a sale / expense saved without a category is shown (and kept) as Other
+  _editShown(k, d) { return k === "cat" && (d.cat == null || d.cat === "") ? "Other" : super._editShown(k, d); }
+  _editNum(v, k, label) { return k.startsWith("p_") ? readWp(v, k.slice(2), String(label).replace(/ \(.*\)$/, "")) : super._editNum(v, k, label); }
   _editNote(old, d) {
     if (!(old.tankId || d.tankId) || !(F_LIVE.includes(old.type) || F_LIVE.includes(d.type))) return "";
     return ["count", "what", "type", "tankId"].some((k) => String(old[k] ?? "") !== String(d[k] ?? "")) ? " · Tank Count Not Changed" : "";
@@ -2125,11 +2264,11 @@ class FishRoomCard extends RoomCardBase {
     return { key: this._edKey, rows: [...r.querySelectorAll(".erows")], fast: [...r.querySelectorAll("#ed_fast input")].map((c) => [c.value, c.checked]), planned: !!r.getElementById("ed_planned")?.checked };
   }
   _edPut(keep) {
-    const r = this.shadowRoot, s = this._state;
+    const r = this.shadowRoot;
     const was = this._edKey;
-    this._edKey = r.getElementById("rows_ls") ? (s.modal === "addtank" ? "new" : s.editing) : null;
-    // a freshly opened editor: remember how it looked, to tell later whether anything was typed
-    if (this._edKey !== was || !keep) { this._edClean = this._edKey ? this._edSig() : null; this._discardAt = 0; }
+    this._edKey = this._formKey();
+    // a freshly opened form: remember how it looked, to tell later whether anything was typed (a tank note starts empty)
+    if (this._edKey !== was) { this._edClean = this._edKey ? (this._edKey.startsWith("tank:") ? "" : this._edSig()) : null; this._discardAt = 0; this._edBase = this._formBase(); }
     if (!keep || keep.key !== this._edKey) return;
     keep.rows.forEach((el) => r.getElementById(el.id)?.replaceWith(el));
     keep.fast.forEach(([v, on]) => { const c = [...r.querySelectorAll("#ed_fast input")].find((x) => x.value === v); if (c) c.checked = on; });
@@ -2150,9 +2289,9 @@ class FishRoomCard extends RoomCardBase {
     const tk = this._items(F_TANKS).map((x) => parse(x.description)).find((x) => x.id === d.tankId) || {};
     return Object.keys(d).filter((k) => k.startsWith("p_") && d[k] != null && d[k] !== "").map((k) => { const p = wpOf(tk).find((x) => x.k === k.slice(2)) || { k: k.slice(2), name: wpNameByKey(k.slice(2)) }; return `${wpName(p)} ${fmtVal(p, d[k])}`; });
   }
-  _editOptions(k) {
+  _editOptions(k, d) {
     if (k === "type") return Object.keys(F_LABEL).map((t) => [t, F_LABEL[t]]);
-    if (k === "cat") return [...new Set(CATS.concat(EXP_CATS))].map((c) => [c, c]);
+    if (k === "cat") return [...new Set(CATS.concat(EXP_CATS, d && d.cat ? [txt(d.cat)] : []))].filter(Boolean).map((c) => [c, c]);
     if (k === "tankId") return [["", "General (no tank)"]].concat(this._items(F_TANKS).map((t) => [parse(t.description).id, t.summary]).sort((a, b) => a[1].localeCompare(b[1])));
     return [];
   }
@@ -2163,7 +2302,7 @@ class FishRoomCard extends RoomCardBase {
     if (d.what) out += ` · ${d.what}`;
     if (d.count) out += ` · ${d.count}`;
     if (d.pct) out += ` · ${d.pct}%`;
-    if (d.price != null && d.price !== "" && isFinite(+d.price)) out += ` · $${+(+d.price).toFixed(2)}`;
+    if (d.price != null && d.price !== "" && isFinite(+d.price)) out += ` · ${fmtMoney(d.price)}`;
     if (d.amount != null && d.amount !== "") out += ` · ${fmtNum(d.amount)}${d.unit ? ` ${d.unit}` : ""}`;
     this._paramsTxt(d).forEach((x) => { out += ` · ${x}`; });
     return out;
@@ -2188,7 +2327,7 @@ class FishRoomCard extends RoomCardBase {
       forLabel: "Tank",
       forItems: activeTanks.slice().sort((a, b) => a.name.localeCompare(b.name)).map((x) => [x.id, x.name]),
       showQty: true,
-      whatPh: "e.g. 20 Fire Red, FX4 impeller, food",
+      whatPh: "e.g. FX4 Impeller, Food",
       hint: "Livestock, plants, food, filters, meds: anything you paid for. For animals, choose the tank they went into and its livestock count updates.",
       liveCats: ["Shrimp", "Fish", "Snails"],
       whatOptions: (id) => ((activeTanks.find((x) => x.id === id) || {}).livestock || []).map((x) => x.name),
@@ -2248,6 +2387,9 @@ class FishRoomCard extends RoomCardBase {
       catFor: (id, what) => catFor(activeTanks.find((x) => x.id === id), what),
       whatOptions: (id) => ((activeTanks.find((x) => x.id === id) || {}).livestock || []).map((x) => x.name),
       onSubmit: async ({ what, isNew, qty, price, buyer, cat, forVal, note, date }) => {
+        if (!what) { this._refuse("Say What You Sold"); return false; }
+        if (qty === 0) { this._refuse("How Many Must Be At Least 1"); return false; }
+        const over = isNew ? "" : this._overCount(activeTanks.find((x) => x.id === forVal), what, qty); if (over) { this._toast(over); return false; }
         const d = { type: "sale", price, cat };
         if (isNew) d.as_new = true;
         if (forVal) d.tank = forVal;
@@ -2266,11 +2408,11 @@ class FishRoomCard extends RoomCardBase {
     const ta = (id, label, rows) => `<label>${label}<textarea id="ed_${id}" rows="${rows || 3}">${v(id)}</textarea></label>`;
     return `<div class="overlay" id="ov"><div class="modal"><div class="mhead"><div class="mtitle">${isNew ? "Add a Tank" : `Edit ${esc(t.name)}`}</div><button class="x" id="close">✕</button></div>
       ${inp("name", "Name")}<div class="row2">${inp("size", "Size")}<label>Group<select id="ed_group">${F_GROUPS.map((g) => `<option ${g === (t.group || "Other") ? "selected" : ""}>${g}</option>`).join("")}</select></label></div>
-      <div class="row2"><label>Water change every (days, 0 = only as needed)<input id="ed_wcDays" inputmode="numeric" value="${v("wcDays")}"></label>${inp("founders", "Founders")}</div>
+      <div class="row2"><label>Water change every (days, 0 = only as needed)<input id="ed_wcDays" inputmode="numeric" value="${v("wcDays")}"></label><label>Founders<input id="ed_founders" inputmode="numeric" value="${v("founders")}"></label></div>
       ${inp("line", "Line")}<div class="row2">${!t.started || /^\d{4}-\d{2}-\d{2}$/.test(t.started) ? `<label>Started<input id="ed_started" type="date" value="${v("started")}"></label>` : inp("started", "Started")}${inp("startedNote", "Start note")}</div>
       ${rowsBlock("ls", "Livestock", t.livestock, "Leave Count blank if you don't know it.")}
-      ${rowsBlock("gear", "Equipment To Maintain", t.gear, "Leave days blank to use the default for that kind.")}
-      <label>Water Preset<select id="ed_waterPreset"><option value="">None (default values, no targets)</option>${WPRESETS.map(([k, n]) => `<option value="${k}" ${k === (t.waterPreset || "") ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
+      ${rowsBlock("gear", "Equipment To Maintain", t.gear, "Leave days blank to use the default for that kind, or 0 for no schedule.")}
+      <label>Water Preset<select id="ed_waterPreset"><option value="">None (No Targets)</option>${WPRESETS.map(([k, n]) => `<option value="${k}" ${k === (t.waterPreset || "") ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
       ${rowsBlock("wp", "Water Values To Track", Array.isArray(t.waterParams) ? t.waterParams : [], `Picking a preset fills these in; change any target. Leave Min or Max blank for no limit. With none, the tank tracks ${WP_DEFAULT.map((k) => WP[k].n).join(", ")} with no targets.`)}
       <div class="row2"><label>Feed Every (Days, Blank = No Schedule)<input id="ed_feedDays" inputmode="numeric" value="${+t.feedDays > 0 ? esc(t.feedDays) : ""}"></label>${inp("food", "Usual Food", "e.g. pellets")}</div>
       <div class="esec"><div class="elabel">Fasting Days</div><div class="days" id="ed_fast">${WDAYS.map((d) => `<label class="day"><input type="checkbox" value="${d}" ${(t.fastDays || []).includes(d) ? "checked" : ""}><span>${d}</span></label>`).join("")}</div></div>
@@ -2287,71 +2429,82 @@ class FishRoomCard extends RoomCardBase {
     const fields = {}; ["name", "size", "group", "line", "started", "startedNote", "stock", "equipment", "lights", "plants", "notes"].forEach((k) => { fields[k] = g(`ed_${k}`); });
     const rows = (kind) => [...r.querySelectorAll(`#rows_${kind} .erow`)];
     const rv = (row, cls) => { const el = row.querySelector(`.${cls}`); return el ? el.value.trim() : ""; };
-    const NUM = /^-?\d*\.?\d+$/;
     const bad = (x) => { if (x.err) this._toast(x.err); return !!x.err; };
+    const rawT = t ? parse((this._items(F_TANKS).find((x) => x.uid === t.uid) || {}).description) : {};
+    // Undo or a delete changed this tank after the form opened: saving now would put the old values back
+    if (t && String(rawT.updated ?? "") !== String(this._edBase ?? "")) { this._refuse("This Tank Changed While You Were Editing. Close And Reopen Edit."); return; }
     const ls = [];
     for (const row of rows("ls")) {
       const name = rv(row, "r-name"), cnt = rv(row, "r-count");
-      if (!name) { if (cnt) { this._refuse("A livestock row has a count but no name"); return; } continue; }
+      if (!name) { if (cnt) { this._refuse("A Livestock Row Has A Count But No Name"); return; } continue; }
       if (ls.some((x) => nameKey(x.name) === nameKey(name) || x.name.toLowerCase() === name.toLowerCase())) { this._refuse(`"${name}" is in the livestock list twice. Put them on one row.`); return; }
-      if (bad(readNum(cnt, "count", `Count For ${name}`))) return;
-      ls.push({ name, count: cnt ? +cnt : null });
+      const c = readNum(cnt, "count", `Count For ${name}`); if (bad(c)) return;
+      ls.push({ name, count: c.v }); // a blank count stays null: "not counted"
     }
     fields.livestock = ls;
     const gear = [];
     for (const row of rows("gear")) {
       const name = rv(row, "r-name"), kind = GEAR_KINDS.includes(rv(row, "r-kind")) ? rv(row, "r-kind") : "other", days = rv(row, "r-every");
-      if (!name) continue;
+      if (!name) { if (days) { this._refuse("An Equipment Row Has Days But No Name"); return; } continue; }
       if (gear.some((x) => x.name.toLowerCase() === name.toLowerCase())) { this._refuse(`"${name}" is in the equipment list twice. Give each a different name.`); return; }
-      if (bad(readNum(days, "days", `Days For ${name}`))) return;
+      const dx = readNum(days, "days", `Days For ${name}`); if (bad(dx)) return;
       // a renamed row is still the same piece of equipment: it keeps its last-cleaned date
       const orig = (row.dataset.orig || "").toLowerCase();
       const prev = t ? (orig && t.gear.find((x) => x.name.toLowerCase() === orig)) || t.gear.find((x) => x.name.toLowerCase() === name.toLowerCase()) : null;
-      gear.push({ name, kind, every: days && +days > 0 ? +days : (GEAR_DAYS[kind] || null), last: prev ? prev.last || null : null });
+      // blank = the kind's default, 0 = no schedule; a value that isn't there is left out (never saved as null)
+      const every = dx.v != null ? dx.v : GEAR_DAYS[kind], gr = { name, kind };
+      if (every != null) gr.every = every;
+      if (prev && prev.last) gr.last = prev.last;
+      gear.push(gr);
     }
     fields.equipmentList = gear;
     fields.waterPreset = g("ed_waterPreset");
     const wps = [];
     for (const row of rows("wp")) {
       const k0 = rv(row, "r-k"), lo = rv(row, "r-lo"), hi = rv(row, "r-hi");
-      if (!k0) { if (lo || hi) { this._refuse("Pick which water value a Min/Max row is for"); return; } continue; }
+      if (!k0) { if (lo || hi) { this._refuse("Pick Which Water Value A Min/Max Row Is For"); return; } continue; }
       let p;
       if (k0 === "custom") {
-        const name = rv(row, "r-cname"); if (!name) { this._refuse("Give the custom water value a name"); return; }
-        p = { k: `c_${name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "")}`, name, unit: rv(row, "r-cunit") };
+        const name = rv(row, "r-cname"); if (!name) { this._refuse("Give The Custom Water Value A Name"); return; }
+        // a custom value already saved under this name keeps its key (its past test results use it)
+        const had = (Array.isArray(rawT.waterParams) ? rawT.waterParams : []).find((x) => x && x.name === name && /^c_/.test(String(x.k)));
+        p = { k: had ? had.k : customKey(name), name, unit: rv(row, "r-cunit") };
       } else p = { k: k0 };
       const nm = wpName(p);
-      if (lo && !(NUM.test(lo) && Math.abs(+lo) <= 1000000)) { this._refuse(`Min for ${nm} must be a number (up to 1,000,000)`); return; }
-      if (hi && !(NUM.test(hi) && Math.abs(+hi) <= 1000000)) { this._refuse(`Max for ${nm} must be a number (up to 1,000,000)`); return; }
-      if (lo) p.lo = +lo; if (hi) p.hi = +hi;
-      if (lo && hi && p.lo > p.hi) { this._refuse(`${nm}: Min is higher than Max`); return; }
-      if (wps.some((x) => x.k === p.k)) { this._refuse(`${nm} is listed twice`); return; }
+      for (const [txtV, w] of [[lo, "Min"], [hi, "Max"]]) {
+        if (!txtV) continue;
+        if (/^-/.test(txtV)) { this._refuse(`${w} For ${nm} Can't Be Below 0`); return; }
+        const x = readNum(txtV, "value", `${w} For ${nm}`); if (bad(x)) return;
+        p[w === "Min" ? "lo" : "hi"] = x.v;
+      }
+      if (p.lo != null && p.hi != null && p.lo > p.hi) { this._refuse(`${nm}: Min Is Higher Than Max`); return; }
+      if (wps.some((x) => x.k === p.k)) { this._refuse(`${nm} Is Listed Twice`); return; }
       wps.push(p);
     }
     fields.waterParams = wps;
-    const fd = g("ed_feedDays"); if (bad(readNum(fd, "days", "Feed Every (Days)"))) return;
-    fields.feedDays = fd && +fd > 0 ? +fd : "";
+    const fd = readNum(g("ed_feedDays"), "days", "Feed Every (Days)"); if (bad(fd)) return;
+    fields.feedDays = fd.v > 0 ? fd.v : "";
     fields.food = g("ed_food");
     fields.fastDays = [...r.querySelectorAll("#ed_fast input:checked")].map((x) => x.value).filter((d) => WDAYS.includes(d));
     const doses = [];
     for (const row of rows("dose")) {
       const what = rv(row, "r-name"), amt = rv(row, "r-amt");
-      if (!what) { if (amt) { this._refuse("A dose row has an amount but no product"); return; } continue; }
-      if (bad(readNum(amt, "amount", `Dose Amount For ${what}`))) return;
-      doses.push({ what, amount: amt ? +amt : null, unit: rv(row, "r-unit") });
+      if (!what) { if (amt) { this._refuse("A Dose Row Has An Amount But No Product"); return; } continue; }
+      const a = readNum(amt, "amount", `Dose Amount For ${what}`); if (bad(a)) return;
+      doses.push({ what, ...(a.v != null ? { amount: a.v } : {}), unit: rv(row, "r-unit") });
     }
     fields.doses = doses;
     // don't write empty lists onto tanks that never had them
-    const rawT = t ? parse((this._items(F_TANKS).find((x) => x.uid === t.uid) || {}).description) : {};
     ["waterParams", "fastDays", "doses"].forEach((k) => { if (!fields[k].length && !(Array.isArray(rawT[k]) && rawT[k].length)) delete fields[k]; });
-    if (!fields.name) { this._refuse("Give it a name"); return; }
-    const wc = g("ed_wcDays"); if (bad(readNum(wc, "days", "Water Change Every (Days)"))) return;
-    fields.wcDays = wc ? +wc : 30;
-    const fo = g("ed_founders"); if (bad(readNum(fo, "count", "Founders"))) return;
-    // a start date follows the date rules (free text such as "2024-05" or "spring" is still fine); one left as saved is not re-checked
-    if (/^\d{4}-\d{2}-\d{2}$/.test(fields.started) && fields.started !== String(rawT.started ?? "") && bad(readDate(fields.started, { label: "Start Date" }))) return;
-    fields.founders = fo ? +fo : "";
+    if (!fields.name) { this._refuse("Give It A Name"); return; }
+    const wc = readNum(g("ed_wcDays"), "days", "Water Change Every (Days)"); if (bad(wc)) return;
+    fields.wcDays = wc.v != null ? wc.v : 30;
+    const fo = readNum(g("ed_founders"), "count", "Founders"); if (bad(fo)) return;
     const planned = !!r.getElementById("ed_planned")?.checked;
+    // a start date follows the date rules (free text such as "2024-05" or "spring" is still fine); one left as saved is not re-checked.
+    // A tank can be from 1900 on; a planned one can start up to 2 years ahead.
+    if (/^\d{4}-\d{2}-\d{2}$/.test(fields.started) && fields.started !== String(rawT.started ?? "") && bad(readDate(fields.started, { label: "Start Date", min: "1900-01-01", ...(planned ? { max: addDays(todayStr(), 730) } : {}) }))) return;
+    fields.founders = fo.v != null ? fo.v : "";
     if (!t) {
       const ch = this._diff({}, fields);
       if (planned) ch.planned = true;
@@ -2372,7 +2525,7 @@ class FishRoomCard extends RoomCardBase {
     s.busy = "tank"; this._render();
     const res = await this._script("fish_tank_update", { tank: t.id, changes: ch });
     s.busy = null;
-    if (res.ok) { this._toast(`✅ ${res.summary}`); s.editing = null; } else this._toast(`⚠️ Not saved: ${res.error}`);
+    if (res.ok) { this._toast(`✅ Saved ${fields.name}`); s.editing = null; } else this._toast(`⚠️ Not saved: ${res.error}`);
     this._render();
   }
   _moveHtml(t, tanks) {
@@ -2395,7 +2548,7 @@ class FishRoomCard extends RoomCardBase {
     if (!what) { this._refuse("Choose livestock to move"); return; }
     const cn = readNum(cntStr, "count", "Count"); if (cn.err) { this._toast(cn.err); return; }
     if (!cn.v) { this._refuse("Enter How Many To Move"); return; }
-    const count = +cntStr;
+    const count = cn.v;
     if (s.busy) return; // a second tap while the first move is running
     const row = t.livestock.find((x) => x.name === what), have = row && row.count != null && row.count !== "" && !isNaN(+row.count) ? +row.count : null;
     if (have != null && count > have) { this._toast(`⚠️ Only ${have} ${what} In ${t.name}`); return; }
@@ -2442,7 +2595,7 @@ class FishRoomCard extends RoomCardBase {
     const pctStr = (r.getElementById("rwc_pct")?.value || "").trim();
     const pn = readNum(pctStr, "pct", "Percent"); if (pn.err) { this._toast(pn.err); return; }
     if (pn.v == null) { this._refuse("Enter the percent changed"); return; }
-    const pct = +pctStr;
+    const pct = pn.v;
     if (s.busy) return; // a second tap while the first is running
     s.busy = "rackwc"; this._render();
     const ids = [];
@@ -2470,9 +2623,9 @@ class FishRoomCard extends RoomCardBase {
     });
   }
   _supMatch(what) {
-    const w = String(what || "").toLowerCase().trim();
+    const w = supKey(what);
     if (!w) return null;
-    const hits = this._supList().filter((x) => { const n = x.name.toLowerCase().trim(); return n && (w.includes(n) || (w.length >= 3 && n.includes(w))); });
+    const hits = this._supList().filter((x) => { const n = supKey(x.name); return n && (w.includes(n) || (w.length >= 3 && n.includes(w))); });
     return hits.sort((a, b) => b.name.length - a.name.length)[0] || null;
   }
   // the amount on hand as last saved: the card's copy can lag a save that just went through
@@ -2511,7 +2664,7 @@ class FishRoomCard extends RoomCardBase {
   _supHtml(sup) {
     const s = this._state, v = (k) => esc(sup && sup[k] != null ? sup[k] : "");
     return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">${sup ? `Edit ${esc(sup.name)}` : "Add a Supply"}</div><button class="x" id="close">✕</button></div>
-      <label>Name<input id="sp_name" value="${v("name")}" placeholder="e.g. Prime, Repashy, API Master Kit"></label>
+      <label>Name<input id="sp_name" value="${v("name")}" placeholder="e.g. Prime, API Master Kit"></label>
       <div class="row2"><label>On Hand<input id="sp_qty" inputmode="decimal" value="${sup && sup.qty != null ? esc(fmtNum(sup.qty)) : ""}" placeholder="e.g. 2"></label><label>Unit<input id="sp_unit" list="spunits" value="${v("unit")}" placeholder="e.g. bottles"></label></div>
       <datalist id="spunits">${["bottles", "boxes", "bags", "jars", "kits", "packs", "cartridges", "pads", "tubs", "oz", "lb"].map((u) => `<option value="${u}">`).join("")}</datalist>
       <div class="row2"><label>Low When At or Below<input id="sp_low" inputmode="decimal" value="${v("low")}" placeholder="optional"></label><label>Expires<input id="sp_exp" type="date" value="${v("expires")}"></label></div>
@@ -2523,20 +2676,28 @@ class FishRoomCard extends RoomCardBase {
   }
   async _supSubmit(sup) {
     const r = this.shadowRoot, s = this._state;
+    if (s.busy) return; // a second tap while the first save is running
     const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
     const name = g("sp_name"), qty = g("sp_qty"), low = g("sp_low"), exp = g("sp_exp");
-    if (!name) { this._refuse("Give the supply a name"); return; }
-    const old = sup ? parse((this._items(F_SUP).find((x) => x.uid === sup.uid) || {}).description) : {};
-    for (const x of [readNum(qty, "amount", "On Hand"), readNum(low, "amount", "Low Point"), exp === String(old.expires ?? "") ? {} : readDate(exp, { future: true, label: "Expiry Date" })]) if (x.err) { this._toast(x.err); return; }
-    if (this._supList().some((x) => x.name.toLowerCase() === name.toLowerCase() && (!sup || x.uid !== sup.uid))) { this._refuse(`${name} is already in Supplies`); return; }
+    if (!name) { this._refuse("Give The Supply A Name"); return; }
+    const it = sup ? this._items(F_SUP).find((x) => x.uid === sup.uid) : null;
+    if (sup && !it) { this._refuse("That Supply Is Gone (Deleted Elsewhere?)"); return; }
+    const old = it ? parse(it.description) : {};
+    const qn = readNum(qty, "amount", "On Hand"), ln = readNum(low, "amount", "Low Point");
+    for (const x of [qn, ln, exp === String(old.expires ?? "") ? {} : readDate(exp, { future: true, label: "Expiry Date" })]) if (x.err) { this._toast(x.err); return; }
+    if (this._supList().some((x) => supKey(x.name) === supKey(name) && (!sup || x.uid !== sup.uid))) { this._refuse(`${name} is already in Supplies`); return; }
+    // Undo or a delete changed this supply after the form opened: saving now would put the old amount back
+    if (sup && String(old.updated ?? "") !== String(this._edBase ?? "")) { this._refuse("This Supply Changed While You Were Editing. Close And Reopen Edit."); return; }
     // keep any fields this form doesn't edit
     const d = { ...old, id: old.id || `sup-${Date.now()}` };
     ["qty", "unit", "low", "expires", "note"].forEach((k) => delete d[k]);
-    if (qty) d.qty = +qty;
+    if (qn.v != null) d.qty = qn.v;
     if (g("sp_unit")) d.unit = g("sp_unit");
-    if (low) d.low = +low;
+    if (ln.v != null) d.low = ln.v;
     if (exp) d.expires = exp;
     if (g("sp_note")) d.note = g("sp_note");
+    const same = (o) => JSON.stringify(Object.entries(o).filter(([k]) => k !== "updated" && k !== "v").sort((a, b) => (a[0] < b[0] ? -1 : 1)));
+    if (sup && name === it.summary && same(d) === same(old)) { this._toast("No Changes"); Object.assign(s, { modal: null, supEdit: null, confirmSupDel: null }); this._render(); return; }
     this._stamp(F_SUP, d);
     s.busy = "sup"; this._render();
     try {
@@ -2549,7 +2710,12 @@ class FishRoomCard extends RoomCardBase {
   }
   async _supDelete(sup) {
     const s = this._state;
-    if (s.confirmSupDel !== sup.uid) { s.confirmSupDel = sup.uid; this._render(); return; }
+    if (s.confirmSupDel !== sup.uid) {
+      // "tap again" only stays armed for 5 seconds; only the button changes, both ways
+      s.confirmSupDel = sup.uid; const db = this.shadowRoot.getElementById("spdel"); if (db) db.textContent = "Tap again to delete";
+      this._armFor("supdel", () => s.confirmSupDel === sup.uid, () => { s.confirmSupDel = null; const b = this.shadowRoot.getElementById("spdel"); if (b) b.textContent = "🗑️ Delete"; });
+      return;
+    }
     try {
       const it = this._items(F_SUP).find((x) => x.uid === sup.uid);
       await this._hass.callService("todo", "remove_item", { entity_id: F_SUP, item: sup.uid });
@@ -2628,7 +2794,7 @@ class FishRoomCard extends RoomCardBase {
   _tile(t) {
     const cant = () => `<button class="tile st-none" data-open="${esc(t && t.uid)}"><div class="tname">${esc(t && t.name)}</div><div class="badge warn">⚠️ Can't Show This One</div></button>`;
     if (!t || t.broken) return cant();
-    try { return this._tileHtml(t); } catch (e) { return cant(); }
+    try { return this._tileHtml(t); } catch (e) { t.broken = true; return cant(); }
   }
   _tileHtml(t) {
     const soft = t.moltInfo.filter((m) => m.soft);
@@ -2640,7 +2806,7 @@ class FishRoomCard extends RoomCardBase {
       ${t.lastWc && !t.planned && this._show("lastwc") ? `<div class="tsub">Last WC ${esc(ago(t.lastWc._d.date))}${t.lastWc._d.pct ? ` · ${esc(t.lastWc._d.pct)}%` : ""}</div>` : ""}
       ${t.started && this._show("since") ? `<div class="tsub">Since ${esc(String(sinceTxt(t.started)).replace(/ \(.*\)$/, ""))}</div>` : ""}
       ${t.group === "Shrimp" && !t.planned && this._show("count") ? `<div class="tsub">${t.est != null ? `≈${Math.max(t.est, 0)} shrimp` : "Not counted yet"}</div>` : ""}
-      ${!this._show("alerts") ? "" : `${t.gearDue.length && !t.planned ? `<div class="badge warn">🧽 ${esc(t.gearDue.map((g) => g.name).join(", "))} ${t.gearDue.some((g) => g.late) ? "Overdue" : t.gearDue.every((g) => g.never) ? "Never Logged" : "Due"}</div>` : ""}
+      ${!this._show("alerts") ? "" : `${t.gearDue.length && !t.planned ? `<div class="badge warn">🧽 ${esc(t.gearDue.slice(0, 2).map((g) => g.name).join(", ") + (t.gearDue.length > 2 ? ` +${t.gearDue.length - 2}` : ""))} ${t.gearDue.some((g) => g.late) ? "Overdue" : t.gearDue.every((g) => g.never) ? "Never Logged" : "Due"}</div>` : ""}
       ${t.health && ["gone", "stalled"].includes(t.health.k) ? `<div class="badge warn">${esc(t.health.text)}</div>` : t.health && t.health.k === "good" ? `<div class="badge">🥚 Breeding</div>` : ""}
       ${soft.map((m) => `<div class="badge warn">🦐 ${esc(m.who)} molted ${esc(ago(m.last))}</div>`).join("")}
       ${t.outRange.length ? `<div class="badge warn">⚠️ ${esc(oor)}</div>` : ""}
@@ -2709,6 +2875,9 @@ class FishRoomCard extends RoomCardBase {
       modal = this._editTankHtml({ name: "", group: "Fish", wcDays: "", livestock: [], gear: [] }, true);
     } else if (s.modal === "rackwc") {
       modal = this._rackWcHtml(live.filter((x) => (x.group || "Other") === "Shrimp" && !x.planned));
+    } else if (t && t.broken) {
+      // a tank that can't be read can't be edited or logged to (a save would blank what can't be shown); it can still be archived
+      modal = `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">${esc(t.name)}</div><button class="x" id="close">✕</button></div><div class="banner">⚠️ Can't Show This One</div><div class="muted small">Something saved for this tank can't be read, so it can't be edited or logged to here. The rest of the page still works.</div><div class="foot"><span></span><button class="link danger" id="archbtn">${t.archived ? "♻️ Unarchive" : s.confirmArch === t.uid ? "Tap again to archive" : "🗄️ Archive"}</button></div></div></div>`;
     } else if (t && s.editing === t.uid) {
       modal = this._editTankHtml(t);
     } else if (t && s.moving === t.uid) {
@@ -2751,7 +2920,7 @@ class FishRoomCard extends RoomCardBase {
         ? `<div class="kv"><span>Estimate</span><span>≈${Math.max(t.est, 0)} (from ${esc(t.estFrom)}, plus added/born, minus sold/lost)</span></div>`
         : "";
       const lsHtml = t.livestock.length ? t.livestock.map((x) => `<div class="kv"><span>${esc(x.name)}</span><span>${x.count == null ? `<span class="muted">not counted</span>` : esc(x.count)}</span></div>`).join("") + `<div class="muted small">Sales, losses, additions and counts logged with a matching name update these. ✏️ Edit to fix one.</div>` : `<div class="muted small">No livestock listed. ✏️ Edit to add.</div>`;
-      const gearHtml = t.gear.map((g) => `<div class="kv gear"><span>${esc(g.name)}<br><span class="muted small">${esc(g.kind || "")}${g.every ? ` · every ${esc(g.every)}d` : ""}</span></span><span>${g.last ? `Cleaned ${esc(ago(g.last))}` : `<span class="muted">Never Logged</span>`}${g.next ? `<br><span class="${g.late ? "neg" : g.due ? "warnc" : "muted"} small">${g.late ? `Overdue ${-g.left}d` : g.due ? "Due Today" : `Due In ${g.left}d`}</span>` : ""}
+      const gearHtml = t.gear.map((g) => `<div class="kv gear"><span>${esc(g.name)}<br><span class="muted small">${esc(g.kind || "")}${g.every ? ` · every ${esc(g.every)}d` : g.every === 0 ? " · no schedule" : ""}</span></span><span>${g.last ? `Cleaned ${esc(ago(g.last))}` : `<span class="muted">Never Logged</span>`}${g.next ? `<br><span class="${g.late ? "neg" : g.due ? "warnc" : "muted"} small">${g.late ? `Overdue ${-g.left}d` : g.due ? "Due Today" : `Due In ${g.left}d`}</span>` : ""}
         ${g.every ? `<br><button class="primary small" data-gear="${esc(g.name)}" ${busy ? "disabled" : ""}>✓ Cleaned</button>` : ""}</span></div>`).join("");
       const quickHtml = t.planned ? "" : `<div class="quick">${[20, 30, 50].map((p) => `<button class="qb" data-wc="${p}" ${busy ? "disabled" : ""}>💧 ${p}% WC</button>`).join("")}</div>
         <div class="quick"><button class="qb" data-feed="1" ${busy ? "disabled" : ""}>🍽️ Fed</button><button class="qb" data-test="1">📊 Test</button>${t.doses.map((d, i) => `<button class="qb" data-dose="${i}" aria-label="Dosed ${esc(d.what)}" ${busy ? "disabled" : ""}>🧪 ${esc(d.what)}</button>`).join("")}</div>
@@ -2832,7 +3001,7 @@ class FishRoomCard extends RoomCardBase {
     r.querySelectorAll("[data-supdec]").forEach((el) => el.addEventListener("click", () => bump(el.dataset.supdec, -1)));
     if (s.modal === "supply") {
       const sup = this._supList().find((x) => x.uid === s.supEdit) || null;
-      r.getElementById("spcancel")?.addEventListener("click", () => { Object.assign(s, { modal: null, supEdit: null, confirmSupDel: null }); this._render(); });
+      r.getElementById("spcancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; Object.assign(s, { modal: null, supEdit: null, confirmSupDel: null }); this._render(); });
       r.getElementById("spsave")?.addEventListener("click", () => this._supSubmit(sup));
       r.getElementById("spdel")?.addEventListener("click", () => sup && this._supDelete(sup));
     }
@@ -2864,12 +3033,16 @@ class FishRoomCard extends RoomCardBase {
     r.getElementById("rwccancel")?.addEventListener("click", () => { s.modal = null; this._render(); });
     r.getElementById("rwcsave")?.addEventListener("click", () => this._saveRackWc((live || []).filter((x) => (x.group || "Other") === "Shrimp" && !x.planned)));
     if (s.modal === "addtank") {
-      r.getElementById("edcancel")?.addEventListener("click", () => { s.modal = null; this._render(); });
+      r.getElementById("edcancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; s.modal = null; this._render(); });
       r.getElementById("edsave")?.addEventListener("click", () => this._saveTank(null));
     }
     r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.open, modal: null, ev: "note", confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, wparam: null, recentN: 12, fcatSet: false }); this._render(); }));
     // editor rows and presets: the same for a new tank (t is null) and an existing one
-    r.getElementById("ed_waterPreset")?.addEventListener("change", (e) => { const box = r.getElementById("rows_wp"); if (box && e.target.value) { box.innerHTML = presetParams(e.target.value).map(ROWS.wp.html).join(""); this._toast(`Filled in ${presetParams(e.target.value).length} water values. Change any target, then Save.`); } });
+    r.getElementById("ed_waterPreset")?.addEventListener("change", (e) => {
+      const box = r.getElementById("rows_wp"); if (!box) return;
+      if (e.target.value) { box.innerHTML = presetParams(e.target.value).map(ROWS.wp.html).join(""); this._toast(`Filled in ${presetParams(e.target.value).length} water values. Change any target, then Save.`); }
+      else this._toast("Preset Cleared, Rows Kept"); // the rows may hold targets typed by hand
+    });
     r.querySelectorAll("[data-addrow]").forEach((b) => b.addEventListener("click", () => {
       const box = r.getElementById(`rows_${b.dataset.addrow}`); if (!box) return;
       box.insertAdjacentHTML("beforeend", ROWS[b.dataset.addrow].html());
@@ -2888,7 +3061,8 @@ class FishRoomCard extends RoomCardBase {
     r.getElementById("ev")?.addEventListener("change", (e) => { s.ev = e.target.value; s.whatSel = null; s.fcatSet = false; this._skipIds = /^f_(unit|cat)$/; this._render(); });
     // the category follows the animal picked until it is set by hand
     r.getElementById("f_cat")?.addEventListener("change", () => { s.fcatSet = true; });
-    r.getElementById("f_what_sel")?.addEventListener("change", (e) => { s.whatSel = e.target.value; if (!s.fcatSet) this._skipIds = /^f_cat$/; this._render(); });
+    // a different animal: the category follows it again
+    r.getElementById("f_what_sel")?.addEventListener("change", (e) => { s.whatSel = e.target.value; s.fcatSet = false; this._skipIds = /^f_cat$/; this._render(); });
     r.getElementById("recentmore")?.addEventListener("click", () => { s.recentN = Math.max(12, +s.recentN || 12) + 12; this._render(); });
     r.getElementById("editbtn")?.addEventListener("click", () => { s.editing = t.uid; this._render(); });
     r.getElementById("movebtn")?.addEventListener("click", () => {
@@ -2898,14 +3072,13 @@ class FishRoomCard extends RoomCardBase {
     });
     r.getElementById("mvcancel")?.addEventListener("click", () => { s.moving = null; this._render(); });
     r.getElementById("mvsave")?.addEventListener("click", () => this._saveMove(t, tanks));
-    r.getElementById("edcancel")?.addEventListener("click", () => { s.editing = null; this._render(); });
+    r.getElementById("edcancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; s.editing = null; this._render(); });
     r.getElementById("edsave")?.addEventListener("click", () => this._saveTank(t));
     r.getElementById("archbtn")?.addEventListener("click", async () => {
-      clearTimeout(this._archT);
       if (!t.archived && s.confirmArch !== t.uid) {
-        // "tap again" only stays armed for 5 seconds
-        s.confirmArch = t.uid; this._render();
-        this._archT = setTimeout(() => { if (s.confirmArch === t.uid) { s.confirmArch = null; this._render(); } }, 5000);
+        // "tap again" only stays armed for 5 seconds; only the button changes, both ways (typing and a Did You Mean are left alone)
+        s.confirmArch = t.uid; const ab = this.shadowRoot.getElementById("archbtn"); if (ab) ab.textContent = "Tap again to archive";
+        this._armFor("arch", () => s.confirmArch === t.uid, () => { s.confirmArch = null; const b = this.shadowRoot.getElementById("archbtn"); if (b) b.textContent = "🗄️ Archive"; });
         return;
       }
       s.confirmArch = null;
@@ -2914,17 +3087,19 @@ class FishRoomCard extends RoomCardBase {
       this._render();
     });
     const key = t.uid, base = { tank: t.id };
-    r.querySelectorAll("[data-wc]").forEach((el) => el.addEventListener("click", () => this._logVia("fish_log", { ...base, type: "wc", pct: +el.dataset.wc }, key, F_LOG)));
-    r.querySelectorAll("[data-ft]").forEach((el) => el.addEventListener("click", () => this._logVia("fish_log", { ...base, type: el.dataset.ft }, key, F_LOG)));
-    r.querySelectorAll("[data-gear]").forEach((el) => el.addEventListener("click", () => this._logVia("fish_log", { ...base, type: "filter", what: el.dataset.gear }, key, F_LOG)));
-    r.querySelectorAll("[data-molt]").forEach((el) => el.addEventListener("click", () => this._logVia("fish_log", { ...base, type: "molt", what: el.dataset.molt }, key, F_LOG)));
-    r.querySelectorAll("[data-feed]").forEach((el) => el.addEventListener("click", () => this._logVia("fish_log", { ...base, type: "feed", ...(t.food ? { what: t.food } : {}) }, key, F_LOG)));
-    r.querySelectorAll("[data-dose]").forEach((el) => el.addEventListener("click", () => {
-      const ds = t.doses[+el.dataset.dose]; if (!ds) return;
+    // each quick button ignores a second tap on itself within 1.5 s of its save (two different buttons both count)
+    const quick = (attr, fn) => r.querySelectorAll(`[data-${attr}]`).forEach((el) => el.addEventListener("click", this._once(`${key}|${attr}|${el.dataset[attr]}`, () => fn(el))));
+    quick("wc", (el) => this._logVia("fish_log", { ...base, type: "wc", pct: +el.dataset.wc }, key, F_LOG));
+    quick("ft", (el) => this._logVia("fish_log", { ...base, type: el.dataset.ft }, key, F_LOG));
+    quick("gear", (el) => this._logVia("fish_log", { ...base, type: "filter", what: el.dataset.gear }, key, F_LOG));
+    quick("molt", (el) => this._logVia("fish_log", { ...base, type: "molt", what: el.dataset.molt }, key, F_LOG));
+    quick("feed", () => this._logVia("fish_log", { ...base, type: "feed", ...(t.food ? { what: t.food } : {}) }, key, F_LOG));
+    quick("dose", async (el) => {
+      const ds = t.doses[+el.dataset.dose]; if (!ds) return false;
       const d = { ...base, type: "dose", what: ds.what };
       if (ds.amount != null) { d.extra = { amount: ds.amount, ...(ds.unit ? { unit: ds.unit } : {}) }; d.detail = ` · ${fmtNum(ds.amount)}${ds.unit ? ` ${ds.unit}` : ""}`; }
-      this._logVia("fish_log", d, key, F_LOG);
-    }));
+      return this._logVia("fish_log", d, key, F_LOG);
+    });
     r.querySelectorAll("[data-test]").forEach((el) => el.addEventListener("click", () => { s.ev = "test"; s.whatSel = null; this._skipIds = /^f_(unit|cat)$/; this._render(); const f = this.shadowRoot.querySelector("[id^=f_p_]"); if (f) f.focus(); }));
     r.querySelectorAll("[data-wp]").forEach((el) => el.addEventListener("click", () => { s.wparam = el.dataset.wp; this._render(); }));
     const submitLog = async (forced) => {
@@ -2946,10 +3121,10 @@ class FishRoomCard extends RoomCardBase {
         for (const p of t.wp) {
           const val = v(`f_p_${p.k}`);
           if (!val) continue;
-          const x = readNum(val, "value", wpName(p)); if (x.err) { this._toast(x.err); return; }
-          extra[`p_${p.k}`] = +val; detail += ` · ${wpName(p)} ${fmtVal(p, +val)}`;
+          const x = readWp(val, p.k, wpName(p)); if (x.err) { this._toast(x.err); return; }
+          extra[`p_${p.k}`] = x.v; detail += ` · ${wpName(p)} ${fmtVal(p, x.v)}`;
         }
-        if (!Object.keys(extra).length) { this._refuse("Enter at least one test result"); return; }
+        if (!Object.keys(extra).length) { this._refuse("Enter At Least One Test Result"); return; }
       }
       if (Object.keys(extra).length) { d.extra = extra; d.detail = detail; }
       const note = v("fnote"); if (note) d.note = note;
@@ -2959,6 +3134,9 @@ class FishRoomCard extends RoomCardBase {
       if (ev === "expense" && !d.what) { this._refuse("Say what you bought"); return; }
       if (ev === "count" && d.count == null) { this._refuse("Enter the count"); return; }
       if (ev === "molt" && !d.what) { this._refuse("Say who molted"); return; }
+      if (ev === "sale" && !d.what) { this._refuse("Say What You Sold"); return; }
+      if (ev === "added" && !d.what) { this._refuse("Give The New Kind A Name"); return; }
+      if (["loss", "sale", "added", "birth"].includes(ev) && d.count === 0) { this._refuse("How Many Must Be At Least 1"); return; }
       const dx = readDate(v("fdate")); if (dx.err) { this._toast(dx.err); return; }
       const dt = dx.v; if (dt && dt !== todayStr()) d.date = dt;
       // a name typed by hand: is it one of this tank's animals written differently?
@@ -2975,15 +3153,19 @@ class FishRoomCard extends RoomCardBase {
         }
       }
       const matched = usePick && d.what && names.includes(d.what);
+      const over = matched && (ev === "loss" || ev === "sale") ? this._overCount(t, d.what, d.count) : ""; if (over) { this._toast(over); return; }
       const makesRow = !matched && F_PICK_NEW.includes(ev) && d.what && d.count;
       const suffix = !usePick || ev === "molt" ? "" : matched ? this._countNote(t, ev, d.what, d.count) : makesRow ? ` · ${d.what} added to this tank's livestock` : " · no livestock count changed";
       if (await this._logVia("fish_log", d, key, F_LOG, suffix)) {
         // clear the log form only (an entry being edited below, or the Ask box, keeps what was typed) and put its date back on today
-        this._skipIds = /^(f_|fnote$|fdate$)/; s.whatSel = null;
+        this._skipIds = /^(f_|fnote$|fdate$)/; s.whatSel = null; s.fcatSet = false;
         this._render();
+        return true;
       }
+      return false;
     };
-    r.getElementById("logbtn")?.addEventListener("click", () => submitLog());
+    const logSig = () => JSON.stringify([...this.shadowRoot.querySelectorAll("#ev, [id^=f_], #fnote, #fdate")].map((el) => [el.id, el.value]));
+    r.getElementById("logbtn")?.addEventListener("click", this._once(`${key}|log`, () => submitLog(), logSig));
   }
 }
 
@@ -3040,11 +3222,12 @@ const F_THEME = `
 .elabel { font-weight: 600; margin-bottom: 4px; }
 .erow { display: grid; gap: 6px; align-items: center; margin-bottom: 6px; }
 .erow input, .erow select { margin-top: 0; min-width: 0; }
-.erow[data-row="ls"] { grid-template-columns: 1fr 72px 40px; }
-.erow[data-row="gear"] { grid-template-columns: 1fr 104px 72px 40px; }
-.erow[data-row="wp"] { grid-template-columns: 1fr 72px 72px 40px; }
-.erow[data-row="dose"] { grid-template-columns: 1fr 72px 92px 40px; }
-.erow.rhead { margin-bottom: 2px; font-size: .78em; opacity: .7; }
+.erow[data-row="ls"] { grid-template-columns: minmax(0, 1fr) max(72px, calc(6ch + 26px)) 40px; }
+.erow[data-row="gear"] { grid-template-columns: minmax(0, 1fr) max(104px, calc(10ch + 36px)) 72px 40px; }
+.erow[data-row="wp"] { grid-template-columns: minmax(0, 1fr) 72px 72px 40px; }
+.erow[data-row="dose"] { grid-template-columns: minmax(0, 1fr) 72px 92px 40px; }
+.erow.rhead { margin-bottom: 2px; opacity: .7; }
+.erow.rhead > span { font-size: .78em; min-width: 0; overflow-wrap: break-word; }
 .erow.rhead span:last-child { grid-column: span 1; }
 .erow .cust { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 150px 40px; gap: 6px; }
 .esec .rhead:has(+ .erows:empty) { display: none; }
@@ -3091,7 +3274,7 @@ button.money, .money { background: linear-gradient(135deg, rgba(63,200,192,.10),
 .seg.wrap .segb { flex: 0 1 auto; padding: 6px 10px; background: rgba(124,196,255,.06); color: var(--t-ink); border-color: var(--t-line); }
 .seg.wrap .segb.on { background: var(--t-accent); color: #04161c; border-color: var(--t-accent); }
 .wchart2 { height: 90px; background: rgba(124,196,255,.05); }
-.inputs { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin: 6px 0; }
+.inputs { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(130px, 14ch), 1fr)); gap: 8px; margin: 6px 0; }
 .suplist { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
 .suprow { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--t-line); border-radius: 12px; background: rgba(124,196,255,.04); }
 .supinfo { flex: 1; text-align: left; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; padding: 0; }
@@ -3110,16 +3293,26 @@ button.money, .money { background: linear-gradient(135deg, rgba(63,200,192,.10),
 .badge, .notes, .answer, .first, .muted { overflow-wrap: anywhere; }
 @media (max-width: 480px) { .kv { flex-wrap: wrap; row-gap: 2px; } .kv > span:first-child { flex-basis: 30%; } .kv > span:last-child { max-width: 100%; } }
 @media (min-width: 481px) { .kv > span:first-child { flex: 0 1 auto; max-width: 60%; } .kv > span:last-child { flex: 1 1 0; max-width: none; } }
-@media (max-width: 400px) {
-  .erow[data-row="ls"] { grid-template-columns: 1fr 56px 40px; }
-  .erow[data-row="gear"], .erow[data-row="wp"], .erow[data-row="dose"] { grid-template-columns: 1fr 1fr 40px; }
+/* Edit Tank rows go to two lines when the popup is narrow for its text size (a small phone, or large text on any phone) */
+.modal { container-type: inline-size; }
+@container (max-width: 40ch) {
+  .erow[data-row="ls"] { grid-template-columns: minmax(0, 1fr) calc(6ch + 26px) 40px; }
+  .erow[data-row="wp"], .erow[data-row="dose"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px; }
+  .erow[data-row="gear"] { grid-template-columns: minmax(0, 1fr) calc(3ch + 26px) 40px; }
   .erow[data-row="gear"] > :first-child, .erow[data-row="wp"] > :first-child, .erow[data-row="dose"] > :first-child { grid-column: 1 / 3; grid-row: 1; }
   .erow[data-row="gear"] > :nth-child(3), .erow[data-row="wp"] > :nth-child(3), .erow[data-row="dose"] > :nth-child(3) { grid-column: 2 / -1; }
   .erow > .rx { grid-column: 3; grid-row: 1; }
   .erow.rhead:not([data-row="ls"]) > :nth-child(2) { grid-column: 1; grid-row: 2; }
   .erow.rhead:not([data-row="ls"]) > :nth-child(3) { grid-column: 2 / -1; grid-row: 2; }
-  .erow .cust { grid-template-columns: 1fr 1fr; }
+  .erow .cust { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .erows > .erow:not([data-row="ls"]) { padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--t-line); }
+}
+/* too narrow for Kind and Clean Every side by side: each gets its own line so "Wavemaker" shows in full */
+@container (max-width: calc(13ch + 116px)) {
+  .erow[data-row="gear"] > :nth-child(2), .erow[data-row="gear"] > :nth-child(3) { grid-column: 1 / -1; }
+  .erow[data-row="gear"] > :nth-child(3) { grid-row: 3; }
+  .erow.rhead[data-row="gear"] > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+  .erow.rhead[data-row="gear"] > :nth-child(3) { grid-column: 1 / -1; grid-row: 3; }
 }
 @media (pointer: coarse) { .segb, .day span { min-height: 40px; } .day span { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; } .dym button { min-height: 44px; } }
 `;

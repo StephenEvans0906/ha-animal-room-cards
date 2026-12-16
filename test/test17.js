@@ -189,7 +189,7 @@ setTimeout(async () => {
     calls.length = 0; toasts.length = 0;
     r.getElementById("edsave").click(); await tick();
     assert.strictEqual(calls.length, 0, "name required before calling fish_tank_update");
-    assert.ok(toasts.some((t) => t.message.includes("Give it a name")), "toasts missing name error");
+    assert.ok(toasts.some((t) => /give it a name/i.test(t.message)), "toasts missing name error");
     r.getElementById("ed_name").value = "Quarantine 20g";
     r.getElementById("ed_size").value = "20g";
     r.getElementById("edsave").click(); await tick();
