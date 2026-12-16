@@ -1,0 +1,55 @@
+# Siphon: Google Play listing
+
+**App name (title, max 30):** Siphon: Aquarium & Fish Tank
+**Package (permanent):** app.siphon.tanks
+**Category:** Lifestyle (or Tools) · **Tags:** aquarium, fish, pets
+**Contains ads:** No · **In-app purchases:** No
+**Privacy policy:** https://stephenevans0906.github.io/ha-animal-room-cards/privacy.html
+
+## Short description (max 80)
+Log water changes, tests, livestock and sales for every tank in your fish room.
+
+## Full description (max 4000)
+Siphon keeps the whole fish room in one place: every tank, rack and tub, what lives in it, and what you did to it.
+
+FOR EVERY TANK
+• One-tap logs: water changes, feeding, tests, filter cleans, trims and doses
+• Days since the last water change on every tank, with optional reminders when one is due
+• Water test results with targets, out-of-range warnings and a graph per value
+• Equipment with cleaning schedules: canisters, sponges, CO2, wavemakers
+• Size by volume (gallons or liters) and dimensions, with the volume worked out for you
+
+LIVESTOCK THAT STAYS RIGHT
+• Counts that follow what you log: added, born, sold, lost, recounted
+• Shrimp colony estimates from your last count
+• Molts, berried females and breeding notes
+• Undo and delete anything; the counts go back the way they were
+
+SALES AND SPENDING (OPTIONAL)
+• Purchases and sales by tank and category, this year or any year
+• Buyers, net, and what each tank has cost and earned
+• Hidden behind a small Money line until you sell something
+
+YOUR DATA STAYS YOURS
+• Everything is kept on your phone. No account, no ads, no tracking
+• Back up and restore with one file; export spreadsheets (CSV) for Excel or Sheets
+
+Made by a fish keeper with a room full of shrimp racks, for anyone with more than one tank.
+
+## Graphics in this folder
+- icon-512.png (512×512, app icon)
+- feature-graphic.png (1024×500)
+- Phone screenshots (1080×1920): 1-tanks, 2-tank, 3-tank-tests, 4-shrimp, 5-money, 6-add-tank
+
+## Data safety form (answers)
+- Does the app collect or share user data? **No.** (All data stays on the device. The optional Home Assistant
+  sign-in sends data only to the user's own server, chosen by the user; it is not collected by the developer.)
+- Is data encrypted in transit? Not applicable (nothing is sent to the developer).
+- Can users request deletion? Uninstalling deletes all data.
+
+## Content rating
+Questionnaire: utility / reference app, no user-generated content shared with others, no violence, no gambling → Everyone.
+
+## Closed testing (needed before public release on a personal account)
+At least 12 testers opted in for 14 days in a row. Add testers by email list (or a Google Group), share the opt-in
+link from Testing → Closed testing → Testers.
