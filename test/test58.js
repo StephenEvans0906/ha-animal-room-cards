@@ -155,5 +155,14 @@ async function boot(lists, { without = [] } = {}) {
     assert.ok(/Not Logged \(Added To The Tank Only\): Guppy × 3/.test(h.last()), h.last());
     assert.deepStrictEqual(h.tankByName("N1").livestock.map((x) => [x.name, x.count]).sort(), [["Guppy", 3], ["Neon", 6]]);
   }
+  // equipment rows: Title Case, and no "Never Logged" for gear that has no cleaning schedule
+  {
+    const today = new Date(Date.now() - 7 * 3600000).toISOString().slice(0, 10);
+    const h = await boot({ tanks: [rec("Gq", { id: "gq", name: "Gq", group: "Fish", equipmentList: [{ name: "FX6", kind: "canister", every: 60, last: today }, { name: "Lamp", kind: "light" }] })] });
+    await h.open("Gq");
+    const rows = [...h.R.querySelectorAll(".kv.gear")].map((x) => x.textContent.replace(/\s+/g, " ").trim());
+    assert.ok(/Canister · Every 60 Days/.test(rows[0]) && /Cleaned Today/.test(rows[0]), rows[0]);
+    assert.ok(/Lamp ?Light/.test(rows[1]) && !/Never Logged/.test(rows[1]), rows[1]);
+  }
   console.log("test58 ok");
 })().catch((e) => { console.error(e); process.exit(1); });
