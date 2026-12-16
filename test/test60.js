@@ -30,7 +30,9 @@ async function boot(files, launchUrl, pre) {
   });
   ({ $ } = r); const w = r.w;
   assert.ok(!$("fbcard").classList.contains("hidden"), "address set: Feedback card shown");
-  $("feedback").click(); await tick();
+  let opens = 0; const o = w.__openUrl; w.__openUrl = (u) => { opens++; o(u); };
+  $("feedback").click(); $("feedback").click(); await tick();
+  assert.strictEqual(opens, 1, "a double tap opens the email app once");
   const u = w.__opened; assert.strictEqual(u, w.__lastMailto); assert.ok(u && u.startsWith("mailto:dev@example.com?"), u);
   const q = new URLSearchParams(u.split("?")[1]);
   assert.strictEqual(q.get("subject"), "Siphon Feedback (Build 77)");

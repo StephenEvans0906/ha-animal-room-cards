@@ -563,6 +563,8 @@ class RoomCardBase extends HTMLElement {
         byHtml = `${this._sect(`By ${entityLabel}`)}${rows}`;
       }
     }
+    // a card's own By section (Reptiles: food and freezer costs) is worked out over all years: say so when a year is picked
+    else if (pick !== "all" && byHtml) byHtml += `<div class="muted small">By ${esc(entityLabel)} covers all years, not just ${pick}.</div>`;
 
     // Spending by Category
     const byCat = {};

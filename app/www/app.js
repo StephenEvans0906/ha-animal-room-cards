@@ -202,7 +202,10 @@
   const FEEDBACK_EMAIL = String(window.SIPHON_FEEDBACK_EMAIL || "").trim();
   let buildInfo = null;
   $("fbcard").classList.toggle("hidden", !FEEDBACK_EMAIL);
+  let fbAt = 0;
   $("feedback").addEventListener("click", () => {
+    if (Date.now() - fbAt < 3000) return; // a double tap opens the email app once
+    fbAt = Date.now();
     const ua = navigator.userAgent || "", android = (/Android ([\d.]+)/.exec(ua) || [])[1] || "?", model = (/Android [\d.]+; ([^;)]+)/.exec(ua) || [])[1] || "?";
     const b = buildInfo ? `Build ${buildInfo.number} (${String(buildInfo.commit).slice(0, 7)}${buildInfo.store === "play" ? ", Google Play" : ", test build"})` : "Build: unknown";
     const body = `What happened, or what would you like?\n\n\n---\nSiphon ${b}\nAndroid ${android} · ${model}\n${store.counts().tanks} tanks · ${store.counts().log} log entries`;

@@ -2331,6 +2331,7 @@ class FishRoomCard extends RoomCardBase {
         if (F_NUM.includes(f)) { const x = readNum(val, this._numKind(f), this._numLabel(f)); if (x.err) { this._toast(x.err); return; } d[f] = x.v; }
         else d[f] = val;
       }
+      if (ev === "dose" && !d.what) { this._refuse("Type The Product"); return; }
       // values the script stores as-is: test results, dose / feed amounts
       const extra = {}; let detail = "";
       if (d.amount != null) { extra.amount = d.amount; detail += ` · ${fmtNum(d.amount)}`; if (d.unit) { extra.unit = d.unit; detail += ` ${d.unit}`; } }

@@ -164,5 +164,12 @@ async function boot(lists, { without = [] } = {}) {
     assert.ok(/Canister · Every 60 Days/.test(rows[0]) && /Cleaned Today/.test(rows[0]), rows[0]);
     assert.ok(/Lamp ?Light/.test(rows[1]) && !/Never Logged/.test(rows[1]), rows[1]);
   }
+  // a Dose needs a product
+  {
+    const h = await boot({ tanks: [rec("Dz", { id: "dz", name: "Dz", group: "Fish" })] });
+    await h.open("Dz"); h.set("ev", "dose", "change"); await tick();
+    h.set("f_amount", "2"); h.$("logbtn").click(); await tick(80);
+    assert.strictEqual(h.last(), "⚠️ Type The Product"); assert.strictEqual(h.st.lists.log.length, 0);
+  }
   console.log("test58 ok");
 })().catch((e) => { console.error(e); process.exit(1); });
