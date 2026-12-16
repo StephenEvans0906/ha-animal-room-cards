@@ -133,9 +133,10 @@ const entry = (r) => P(r.ops.filter((o) => o.op === "add" && o.list === "log").p
     // a clean logged late never moves "last cleaned" back
     const back = run(ls, L.fishLog, { tank: "t", type: "filter", date: "2026-12-05" });
     assert.deepStrictEqual(lasts(back), ["2026-12-05", "2026-12-05", "2026-12-10", ""]);
-    assert.deepStrictEqual(entry(back).fx, { gear: { Sponge: "2026-12-01", "Sponge 2": "" }, on: "2026-12-05", tank: "t" });
+    assert.deepStrictEqual(entry(back).fx, { gear: { Sponge: "2026-12-01", "Sponge 2": "", "HOB Sponge Prefilter": "" }, on: "2026-12-05", tank: "t" }, "the later-cleaned gear is recorded with no previous date");
     const none = run(ls, L.fishLog, { tank: "t", type: "filter", what: "HOB Sponge Prefilter", date: "2026-12-05" });
-    assert.strictEqual(none.ops.length, 1, "older than last: the entry is logged, the tank untouched"); assert.deepStrictEqual(entry(none).fx, { tank: "t" }, "it changed nothing, and says so");
+    assert.strictEqual(none.ops.length, 1, "older than last: the entry is logged, the tank untouched"); assert.deepStrictEqual(entry(none).fx, { gear: { "HOB Sponge Prefilter": "" }, on: "2026-12-05", tank: "t" }, "recorded, so it counts if the newer clean goes");
+    assert.deepStrictEqual(lasts(run(none.lists, L.fishLogRemove, { id: entry(none).id })), lasts({ lists: ls }), "deleting it changes nothing");
     const sameDay = run(ls, L.fishLog, { tank: "t", type: "filter", what: "HOB Sponge Prefilter", date: "2026-12-10" });
     assert.strictEqual(sameDay.ops.length, 1); assert.deepStrictEqual(entry(sameDay).fx, { gear: { "HOB Sponge Prefilter": "2026-12-10" }, on: "2026-12-10", tank: "t" }, "a second clean the same day still counts for that gear");
     // a `last` that isn't a date doesn't block a clean
@@ -260,6 +261,19 @@ const entry = (r) => P(r.ops.filter((o) => o.op === "add" && o.list === "log").p
       // a later count backdated before the entry does not count as "since"
       const b2 = run(q1.lists, L.fishLog, { tank: "a", type: "count", what: "Guppy", count: 9, date: "2026-12-01" }, NOW + 1000);
       assert.strictEqual(cnt(run(b2.lists, L.fishLogRemove, { id: q1.result.id }).lists, "a"), 12, "9 + the 3 that weren't lost");
+      // round 3: an entry backdated before a Count that was logged earlier: that Count was already in the number
+      const c0 = run(two(), L.fishLog, { tank: "a", type: "count", what: "Guppy", count: 12 }, NOW);
+      for (const [type, count, want] of [["loss", 1, 11], ["added", 5, 17], ["count", 8, 8]]) {
+        const bk = run(c0.lists, L.fishLog, { tank: "a", type, what: "Guppy", count, date: "2026-12-14" }, NOW + 1000);
+        assert.strictEqual(cnt(bk.lists, "a"), want);
+        const un = run(bk.lists, L.fishLogRemove, { id: bk.result.id });
+        assert.strictEqual(cnt(un.lists, "a"), 12, `backdated ${type} undone`); assert.strictEqual(un.result.kept, undefined);
+      }
+      // round 3: a late-logged older clean still counts when the newer clean is deleted
+      const fl1 = run(two(), L.fishLog, { tank: "a", type: "filter", what: "FX6", date: "2026-12-15" }, NOW);
+      const fl2 = run(fl1.lists, L.fishLog, { tank: "a", type: "filter", what: "FX6", date: "2026-12-10" }, NOW + 1000);
+      assert.strictEqual(tankOf(fl2.lists, "a").equipmentList[0].last, "2026-12-15");
+      assert.strictEqual(tankOf(run(fl2.lists, L.fishLogRemove, { id: fl1.result.id }).lists, "a").equipmentList[0].last, "2026-12-10");
       // still the plain case: two losses by mistake, delete one
       const p1 = run(two(), L.fishLog, { tank: "a", type: "loss", what: "Guppy", count: 2 }, NOW);
       const p2 = run(p1.lists, L.fishLog, { tank: "a", type: "loss", what: "Guppy", count: 2 }, NOW + 1000);

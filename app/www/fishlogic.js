@@ -154,7 +154,8 @@
   // Returns {tank, fx}. fx says what changed so fish_log_remove can undo it:
   //   livestock {row, to, from?, made?} (from left out when the row had no count; made = this entry created the row)
   //   filter    {gear: {"<gear name>": "<last before, or empty>"}, on: "<date it set>"} (every gear the clean
-  //             counted for, also one already cleaned that day, so removing one of two cleans keeps the other)
+  //             counted for, also one already cleaned that day or later — then with "" — so removing one clean
+  //             falls back to the others)
   function tankEffect(t, ev, wq, n, d, what, asNew, exactRow) {
     const ls = Array.isArray(t.livestock) ? t.livestock : [];
     const eq = Array.isArray(t.equipmentList) ? t.equipmentList : [];
@@ -168,7 +169,9 @@
       const gear = {};
       const out = eq.map((x) => {
         if (!(hit.length ? hit.includes(x.name) : ["canister", "sponge", "hob"].includes(x.kind))) return x;
-        if (validDate(x.last) && x.last > d) return x; // an older clean logged late never moves "last cleaned" back
+        // an older clean logged late never moves "last cleaned" back, but is still recorded (with no previous date) so
+        // it counts if the newer clean is deleted
+        if (validDate(x.last) && x.last > d) { gear[str(x.name)] = ""; return x; }
         gear[str(x.name)] = x.last == null ? "" : str(x.last);
         return x.last === d ? x : { ...x, last: d };
       });
@@ -270,8 +273,13 @@
     if (kept) result.kept = kept;
     return { result, ops };
   }
-  // is log entry o later than entry e (by date, then by when it was logged)?
-  const laterThan = (o, e) => str(o.date) > str(e.date) || (str(o.date) === str(e.date) && (Number(o.ts) || 0) > (Number(e.ts) || 0));
+  // was log entry o logged after entry e, and dated on or after it? A Count changes the tank when it is logged,
+  // so one logged before e was already in the number e changed. Entries without ts: by date, then ts.
+  const laterThan = (o, e) => {
+    const a = Number(o.ts) || 0, b = Number(e.ts) || 0;
+    if (a > 0 && b > 0) return a > b && str(o.date) >= str(e.date);
+    return str(o.date) > str(e.date) || (str(o.date) === str(e.date) && a > b);
+  };
   const onTank = (o, tid) => (isObj(o.fx) && given(o.fx.tank) ? o.fx.tank : o.tankId) === tid;
   // The tank as it would be without log entry e. others: the tank's other log entries (to see what came after).
   const revertOnTank = (t, e, others) => revertInfo(t, e, others).tank;
