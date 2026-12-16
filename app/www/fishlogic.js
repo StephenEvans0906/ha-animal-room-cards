@@ -417,7 +417,7 @@
       // otherwise the row as if this entry had never been logged (the later entries replayed, keeping any change made by hand
       // since); with no later entries, this entry's share comes back out. A row this entry made that is left with none goes.
       const c = after ? cur + (rp.end - rp.steps[rp.steps.length - 1].o.fx.to) : cur - (fx.to - (from === null ? 0 : from));
-      if (fx.made && c <= 0 && !after) return { tank: { ...t, livestock: ls.filter((x, k) => k !== i) }, kept: null }; // with later entries left, the row stays (at 0)
+      if (fx.made && c <= 0) return { tank: { ...t, livestock: ls.filter((x, k) => k !== i) }, kept: null };
       return { tank: { ...t, livestock: ls.map((x, k) => (k === i ? { ...x, count: Math.max(0, c) } : x)) }, kept: null };
     }
     if (!fx && ls && ["loss", "sale", "added", "birth"].includes(e.type) && typeof e.count === "number" && e.count > 0 && nameKey(e.what)) {
