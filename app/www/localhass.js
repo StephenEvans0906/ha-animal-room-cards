@@ -95,7 +95,7 @@
 
     return {
       // services: which scripts exist here, as Home Assistant lists them (cards check before using a newer script)
-      hass: { connection, callService, services: { script: Object.fromEntries(Object.keys(logic.SCRIPTS || {}).map((k) => [k, {}])), todo: { add_item: {}, update_item: {}, remove_item: {} } }, states: {}, user: { name: opts.userName || "Phone" }, language: "en", locale: { language: "en" }, themes: { darkMode: true }, config: {} },
+      hass: { local: true, connection, callService, services: { script: Object.fromEntries(Object.keys(logic.SCRIPTS || {}).map((k) => [k, {}])), todo: { add_item: {}, update_item: {}, remove_item: {} } }, states: {}, user: { name: opts.userName || "Phone" }, language: "en", locale: { language: "en" }, themes: { darkMode: true }, config: {} },
       notify: () => notify(),
       run: serial, // run fn with the card's writes waiting (used by sync)
       idle: () => queue,
