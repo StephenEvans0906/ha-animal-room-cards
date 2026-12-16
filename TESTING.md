@@ -5,11 +5,13 @@ The app (Android, Capacitor) is the main product; most users will never link Hom
 follows. Code rules are in `AGENTS.md`; the release steps are in `CLAUDE.md`.
 
 ## Where things stand (2026-12-16)
-- Rounds 1–5 done. Round 4 (122673c) found 6 data bugs, round 5 (e32bdb4) found 2 (a deleted Count's number came
+- Rounds 1–6 done. Round 6 (f66c75c) found 1 data bug (a count changed by hand in Edit Tank between entries was
+  lost when an earlier entry was deleted), fixed with test57 part 5 and in `script.fish_log_remove`; round 7 reruns A.
+- Earlier: Round 4 (122673c) found 6 data bugs, round 5 (e32bdb4) found 2 (a deleted Count's number came
   back; a Loss that had taken a row to 0 made later deletes order-dependent). All fixed with tests (test56, test57,
   test50): deleting an entry now replays the later entries of its row, so any delete order gives what replaying the
   entries left gives. `script.fish_log` and `script.fish_log_remove` in Home Assistant match the app (checked on
-  ~3,000 generated cases against the app code, plus a live template run). Round 6 reruns streams A and B.
+  ~3,000 generated cases against the app code, plus a live template run). 
 - Known and left (low): a Count typed with a loose name that leaves the number unchanged is not seen as a recount;
   entries with no `ts` (none are written today) are ordered first when later entries are brought in step.
 - Free regression tests: `npm test` (test2–test57) runs on every push in GitHub. test54 is the phone-storage crash

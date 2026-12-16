@@ -75,4 +75,22 @@ for (let run = 0; run < 500; run++) {
     assert.strictEqual(row ? row.count : 0, replay(), `run ${run}: ${J(ents)} -> ${J(tk().livestock)}`);
   }
 }
+// 5 (round 6): a count changed by hand in Edit Tank between entries is kept when earlier entries are deleted
+for (let run = 0; run < 300; run++) {
+  const { L, log, rm, tk } = setup({ id: "a", name: "A", group: "Fish", livestock: [{ name: "Tetra", count: 10 }], updated: 1, v: 1 });
+  const ev = []; // {id, type, count, live} or {hand: delta}
+  const cur = () => tk().livestock.find((x) => x.name === "Tetra").count;
+  for (let i = 0, m = 3 + ri(5); i < m; i++) {
+    if (ri(4) === 0) { const delta = 1 + ri(9); const r = FL.fishTankUpdate(L, { tank: "A", changes: { livestock: [{ name: "Tetra", count: cur() + delta }] } }, { now: 2e12 + i });
+      assert.ok(r.result.ok); for (const o of r.ops) { const it = L[o.list].find((x) => x.uid === o.uid); it.description = o.description; } ev.push({ hand: delta }); continue; }
+    const type = ["added", "loss", "added", "sale"][ri(4)], count = 1 + ri(5);
+    if ((type === "loss" || type === "sale") && count > cur()) continue;
+    ev.push({ id: log({ tank: "A", type, what: "Tetra", count }), type, count, live: true });
+  }
+  const replay = () => { let c = 10; for (const x of ev) { if (x.hand) c += x.hand; else if (x.live) c = x.type === "added" ? c + x.count : Math.max(0, c - x.count); } return c; };
+  for (const x of ev.filter((y) => y.id).sort(() => rnd() - 0.5).slice(0, 1 + ri(3))) {
+    rm(x.id); x.live = false;
+    assert.strictEqual(cur(), replay(), `run ${run}: ${J(ev)}`);
+  }
+}
 console.log("test57 ok");

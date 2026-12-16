@@ -323,17 +323,20 @@
   }
   // The row as if entry e had never been logged: start from what e found and replay the later entries of that row (in the
   // order logged) up to and including the first later Count. Each later entry adds or takes away what it did; a Loss / Sale
-  // that was cut off at 0 takes away its full count. null when e found the row not counted.
+  // that was cut off at 0 takes away its full count; a change made by hand between two entries (one's "after" is not the
+  // next one's "before") is kept. null when e found the row not counted.
   // Returns {steps: [{o, from, to}], end, count} (count: it stopped at a later Count).
   function replayRow(e, later) {
     const fx = e.fx;
-    let run = typeof fx.from === "number" ? fx.from : fx.made ? 0 : null;
+    let run = typeof fx.from === "number" ? fx.from : fx.made ? 0 : null, prev = fx.to;
     if (run === null) return null;
     const steps = [];
     for (const o of later) {
       if (o.type === "count") { steps.push({ o, from: run, to: o.fx.to }); return { steps, end: run, count: true }; }
       const f = typeof o.fx.from === "number" ? o.fx.from : o.fx.made ? 0 : null;
       if (f === null) break; // the row was not counted when it was logged
+      run = Math.max(0, run + (f - prev)); // a change made by hand between the two entries is kept
+      prev = o.fx.to;
       let d = o.fx.to - f;
       if ((o.type === "loss" || o.type === "sale") && o.fx.to === 0 && typeof o.count === "number" && o.count > -d) d = -o.count;
       const to = Math.max(0, run + d);
@@ -414,7 +417,7 @@
       // otherwise the row as if this entry had never been logged (the later entries replayed, keeping any change made by hand
       // since); with no later entries, this entry's share comes back out. A row this entry made that is left with none goes.
       const c = after ? cur + (rp.end - rp.steps[rp.steps.length - 1].o.fx.to) : cur - (fx.to - (from === null ? 0 : from));
-      if (fx.made && c <= 0) return { tank: { ...t, livestock: ls.filter((x, k) => k !== i) }, kept: null };
+      if (fx.made && c <= 0 && !after) return { tank: { ...t, livestock: ls.filter((x, k) => k !== i) }, kept: null }; // with later entries left, the row stays (at 0)
       return { tank: { ...t, livestock: ls.map((x, k) => (k === i ? { ...x, count: Math.max(0, c) } : x)) }, kept: null };
     }
     if (!fx && ls && ["loss", "sale", "added", "birth"].includes(e.type) && typeof e.count === "number" && e.count > 0 && nameKey(e.what)) {
