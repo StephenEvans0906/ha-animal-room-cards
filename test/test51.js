@@ -367,7 +367,7 @@ const lg = (id, d, i = 1) => rec(`${d.date || "2026-12-01"} · ${id}`, { id, dat
     gr.remove(); h.R.querySelector("#rows_gear .erow .r-every").value = "0"; h.$("edsave").click(); await tick(80);
     assert.strictEqual(h.last(), "✅ Saved Alpha", "the tank toast has no field names");
     assert.strictEqual(h.tank("a").equipmentList.find((g) => g.name === "FX4").every, 0, "0 = no schedule");
-    assert.strictEqual(h.R.querySelector("[data-gear='FX4']"), null, "no schedule: no Cleaned button"); assert.ok(h.$("ov").textContent.includes("no schedule"));
+    assert.strictEqual(h.R.querySelector("[data-gear='FX4']"), null, "no schedule: no Cleaned button"); assert.ok(h.$("ov").textContent.includes("No Schedule"));
     h.$("editbtn").click(); await tick(); assert.strictEqual(h.R.querySelector("#rows_gear .erow .r-every").value, "0", "shown as 0 again");
     h.calls.length = 0; h.$("edsave").click(); await tick(40); assert.strictEqual(h.last(), "No Changes"); assert.strictEqual(h.calls.length, 0);
     // Edit Entry refusals are Title Case
