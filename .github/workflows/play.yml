@@ -70,4 +70,4 @@ jobs:
             gh release create play-latest --prerelease --title "Siphon For Google Play (Latest Bundle)" --notes "$notes" --target "$GITHUB_SHA"
           fi
           gh release upload play-latest siphon.aab --clobber
-          gh release edit play-latest --notes "$notes"
+          gh release edit play-latest --title "Siphon For Google Play (Latest Bundle)" --notes "$notes"

@@ -61,4 +61,4 @@ jobs:
           fi
           gh release upload app-latest fish-room.apk --clobber
           # the app's update check reads "Test build N" from these notes: change them only after the APK is up
-          gh release edit app-latest --notes "$notes"
+          gh release edit app-latest --title "Siphon Test App (Latest Test Build)" --notes "$notes"
