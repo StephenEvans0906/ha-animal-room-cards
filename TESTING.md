@@ -1,10 +1,14 @@
-# Fish Room app: test campaign (supervisor notes)
+# Siphon App: Test Campaign (Supervisor Notes)
 
 The app (Android, Capacitor) is the main product; most users will never link Home Assistant. The HA link is hidden
 (7 taps on the build line; no password, his HA login protects the data) and is Stephen-only. This file is the plan a fresh supervisor session
 follows. Code rules are in `AGENTS.md`; the release steps are in `CLAUDE.md`.
 
 ## Where things stand (2026-12-16)
+- Since round 7: renamed to Siphon (`app.siphon.tanks`), tank size fields, Founders removed, blank Water Change = 0,
+  new-tank livestock logged as Added, Money tile auto/slim with a year picker, visual-audit fixes, no HA password,
+  Send Feedback (hidden until an address is set). Round 8 tests these (diff `d8fe8cc..HEAD -- app cards`).
+- Play Store: Stephen goes straight to the closed test (12 testers, 14 days). Steps in `store/PLAY_CONSOLE.md`.
 - Round 7 (d8fe8cc, stream A): clean apart from one edge Stephen chose to leave (2026-12-16): when a count lowered by hand in Edit Tank
   is more than what is left after earlier entries are deleted, the tank goes to 0 on the way and the final count can
   depend on delete order (A7/g2.js: 3 or 5). Everything else was clean. Next: Stephen's device checklist.
@@ -18,7 +22,7 @@ follows. Code rules are in `AGENTS.md`; the release steps are in `CLAUDE.md`.
 - Known and left (low): deleting an entry changed in Edit Entry takes back the amount it changed the tank by, not
   the edited amount (follows from "editing doesn't change the tank count"); a Count typed with a loose name that leaves the number unchanged is not seen as a recount;
   entries with no `ts` (none are written today) are ordered first when later entries are brought in step.
-- Free regression tests: `npm test` (test2–test57) runs on every push in GitHub. test54 is the phone-storage crash
+- Free regression tests: `npm test` (test2–test60) runs on every push in GitHub. test54 is the phone-storage crash
   test (60,000 random cut-off saves plus full-storage start-up). test52's screen-size measurements run in Chromium,
   which CI now installs (the test fails in CI if the browser is missing, rather than skipping).
 - Helpers: `app/www/card/` only exists in the APK build; helpers copy `cards/shared.js` and `cards/animal-room-cards.js`
@@ -77,7 +81,6 @@ voice (test35 checks it); retire `script.fish_log_remove` once the card no longe
 card against a fake HA with real todo actions, including a save that fails halfway. Phone app untouched.
 
 ## Open questions for Stephen (not blocking testing)
-- The app ID contains his handle; decide before the first Play Store upload.
 - Whether to allow deleting a tank (today: Archive only).
 
 ## Stephen's device checklist (~20 minutes, after the clean round)

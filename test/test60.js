@@ -1,0 +1,42 @@
+// Send Feedback: hidden until an address is set; then opens a mailto with the build and phone filled in, and says so.
+const assert = require("assert");
+const fs = require("fs");
+const path = require("path");
+const { JSDOM } = require("jsdom");
+const J = JSON.stringify;
+const read = (p) => fs.readFileSync(path.join(__dirname, "..", p), "utf8");
+const tick = (ms = 40) => new Promise((r) => setTimeout(r, ms));
+async function boot(files, launchUrl, pre) {
+  const listeners = {};
+  for (const k of ["tanks", "log", "deleted", "supplies"]) if (!(`fishroom/${k}.json` in files)) files[`fishroom/${k}.json`] = "[]";
+  const dom = new JSDOM(read("app/www/index.html").replace(/<script src="[^"]+"><\/script>/g, ""), { runScripts: "outside-only", url: "https://localhost/" });
+  const w = dom.window; w.fetch = async () => { throw new Error("x"); }; w.Element.prototype.scrollIntoView = () => {}; w.scrollTo = () => {};
+  Object.defineProperty(w, "crypto", { value: require("crypto").webcrypto, configurable: true }); w.TextEncoder = TextEncoder; w.Uint8Array = Uint8Array;
+    w.Capacitor = { isNativePlatform: () => true, Plugins: { Filesystem: { async readFile({ path: p }) { if (!(p in files)) throw new Error("File does not exist"); return { data: files[p] }; }, async writeFile({ path: p, data }) { files[p] = data; return { uri: p }; } }, Share: {}, Browser: {}, App: { addListener(n, f) { listeners[n] = f; }, async getLaunchUrl() { return launchUrl ? { url: launchUrl } : null; } }, CapacitorHttp: { async request() { throw new Error("offline"); } } } };
+  if (pre) pre(w);
+  for (const f of ["cards/shared.js", "cards/animal-room-cards.js", "app/www/store.js", "app/www/fishlogic.js", "app/www/localhass.js", "app/www/haauth.js", "app/www/sync.js", "app/www/app.js"]) w.eval(read(f));
+  await tick(200);
+  return { w, listeners, $: (id) => w.document.getElementById(id) };
+}
+
+(async () => {
+  let { $ } = await boot({});
+  assert.ok($("fbcard").classList.contains("hidden"), "no address set: Feedback card hidden");
+  const tanks = J([{ id: "t1", name: "A" }]);
+  const r = await boot({ "fishroom/tanks.json": tanks }, null, (w) => {
+    w.SIPHON_FEEDBACK_EMAIL = "dev@example.com"; w.__openUrl = (u) => { w.__opened = u; };
+    w.fetch = async (u) => { if (String(u) === "build.json") return { json: async () => ({ number: 77, commit: "abcdef1234", date: "2026-12-16", store: "play" }) }; throw new Error("x"); };
+    Object.defineProperty(w.navigator, "userAgent", { value: "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit", configurable: true });
+  });
+  ({ $ } = r); const w = r.w;
+  assert.ok(!$("fbcard").classList.contains("hidden"), "address set: Feedback card shown");
+  $("feedback").click(); await tick();
+  const u = w.__opened; assert.strictEqual(u, w.__lastMailto); assert.ok(u && u.startsWith("mailto:dev@example.com?"), u);
+  const q = new URLSearchParams(u.split("?")[1]);
+  assert.strictEqual(q.get("subject"), "Siphon Feedback (Build 77)");
+  const b = q.get("body");
+  for (const s of ["Build 77 (abcdef1, Google Play)", "Android 14 · Pixel 8", "tanks ·"]) assert.ok(b.includes(s), `body has ${s}: ${b}`);
+  assert.ok(/email app/i.test(w.document.body.textContent), "a toast says what happened");
+  console.log("test60 ok");
+  process.exit(0);
+})().catch((e) => { console.error("FAIL test60", e); process.exit(1); });

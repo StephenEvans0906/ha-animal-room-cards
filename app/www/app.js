@@ -190,12 +190,26 @@
 
   $("storage").textContent = store.backend.label;
   let buildNo = null, playBuild = false; // a Google Play build never looks for test builds on GitHub
-  fetch("build.json").then((r) => r.json()).then((b) => { buildNo = Number(b.number) || null; playBuild = b.store === "play"; $("build").textContent = `Build ${b.number} · ${String(b.commit).slice(0, 7)} · ${b.date}`; checkUpdate(); }).catch(() => {});
+  fetch("build.json").then((r) => r.json()).then((b) => { buildNo = Number(b.number) || null; playBuild = b.store === "play"; buildInfo = b; $("build").textContent = `Build ${b.number} · ${String(b.commit).slice(0, 7)} · ${b.date}`; checkUpdate(); }).catch(() => {});
   // ---- Home Assistant sign-in (step 5) ----
   const P = (cap && cap.Plugins) || {};
   const native = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
   // Copy in the card: the WebView's clipboard needs focus and permission, Android's own clipboard doesn't
   if (native && P.Clipboard) { window.ARC = window.ARC || {}; window.ARC.copyText = (t) => P.Clipboard.write({ string: String(t) }); }
+
+  // ---- Send Feedback: an email to the developer with the build and phone filled in (hidden until an address is set) ----
+  const FEEDBACK_EMAIL = String(window.SIPHON_FEEDBACK_EMAIL || "").trim();
+  let buildInfo = null;
+  $("fbcard").classList.toggle("hidden", !FEEDBACK_EMAIL);
+  $("feedback").addEventListener("click", () => {
+    const ua = navigator.userAgent || "", android = (/Android ([\d.]+)/.exec(ua) || [])[1] || "?", model = (/Android [\d.]+; ([^;)]+)/.exec(ua) || [])[1] || "?";
+    const b = buildInfo ? `Build ${buildInfo.number} (${String(buildInfo.commit).slice(0, 7)}${buildInfo.store === "play" ? ", Google Play" : ", test build"})` : "Build: unknown";
+    const body = `What happened, or what would you like?\n\n\n---\nSiphon ${b}\nAndroid ${android} · ${model}\n${store.counts().tanks} tanks · ${store.counts().log} log entries`;
+    const url = `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(`Siphon Feedback (${buildInfo ? `Build ${buildInfo.number}` : "Build ?"})`)}&body=${encodeURIComponent(body)}`;
+    window.__lastMailto = url;
+    try { (window.__openUrl || ((u) => { window.location.href = u; }))(url); toast({ message: "Opening your email app…" }); }
+    catch (e) { toast({ message: `⚠️ Couldn't open an email app. Write to ${FEEDBACK_EMAIL}` }); }
+  });
 
   // ---- update check: is there a newer test build on GitHub? ----
   const RELEASE_API = "https://api.github.com/repos/StephenEvans0906/ha-animal-room-cards/releases/tags/app-latest";

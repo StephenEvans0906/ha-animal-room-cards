@@ -112,5 +112,12 @@ The "Log or ask anything…" box lets Gemini change a whitelisted set of layout 
 order, tile, density (roomy/compact), accent (preset names), and reptile freezer thresholds. Cards read
 them with `_st()`. Don't bypass this or let any setting inject raw HTML/CSS.
 
+## The Android app (Siphon)
+- Name **Siphon** (store title "Siphon: Aquarium & Fish Tank"), app ID `app.siphon.tanks`, sign-in link `app.siphon.tanks://auth-callback`. Test builds (`apk.yml`, debug) install beside it as `app.siphon.tanks.test`, named "Siphon Test" (`app/android/app/src/debug/res/values/strings.xml`). The HA dashboard card keeps the name "Fish Room"; the app passes `title: "Siphon"` in the card config.
+- `apk.yml` builds the test APK on every push (release `app-latest`). `play.yml` (run by hand) builds the signed Play bundle `siphon.aab` (release `play-latest`) with the upload key from the secrets `UPLOAD_KEYSTORE_B64`, `UPLOAD_KEYSTORE_PASSWORD`, `UPLOAD_KEY_ALIAS` (made by `scripts/make-upload-key.sh`; never commit a key). Play builds have `"store": "play"` in `build.json`, which turns off the GitHub update check.
+- Store texts, data-safety and content-rating answers, icon, feature graphic and screenshots are in `store/` (`store/PLAY_CONSOLE.md` walks through the Play Console). Privacy page: `site/privacy.html`.
+- The Home Assistant link is hidden until 7 taps on the build line (no password). Send Feedback (Phone Data page) stays hidden until `window.SIPHON_FEEDBACK_EMAIL` is set.
+- Tank form: Water Change Every left blank saves 0 (no reminders; new tanks default to 0). In a new tank, livestock rows with a count are logged as Added entries (with the optional Paid $) once the tank is saved. The Money tile is big after the first sale this calendar year, otherwise slim; a per-phone switch and a year picker are in the Money popup (`fishroom/pref.moneyTile`).
+
 ## Testing
-`npm install` once, then `npm test`. Tests live in `test/test2.js`...`test12.js`; `test/run.js` checks syntax of all card files (including `cards/shared.js`) and the built bundle, and fails on any JS error.
+`npm install` once, then `npm test`. Tests live in `test/test2.js`...`test60.js` (`test/run.js` lists them); `test/run.js` checks syntax of all card files (including `cards/shared.js`) and the built bundle, and fails on any JS error.
