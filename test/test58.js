@@ -130,5 +130,28 @@ async function boot(lists, { without = [] } = {}) {
     await h.open("Crays 10"); h.$("editbtn").click(); await tick();
     assert.ok(!h.R.querySelector(".modal").classList.contains("newtank"));
   }
+  // round 8: emptying Volume / Dimensions clears the readable size too; Paid needs a count; a failed Added entry
+  // still puts the animals on the tank; Start This Tank on a tank dated ahead starts it today
+  {
+    const h = await boot({ tanks: [rec("V", { id: "v", name: "V", group: "Fish", volume: 20, volumeUnit: "gal", size: "20 gal", mystery: 1 }), rec("G", { id: "g", name: "G", group: "Fish", size: "20g" }), rec("P", { id: "p", name: "P", group: "Fish", planned: true, started: "2099-01-01" })] });
+    for (const n of ["V", "G"]) {
+      await h.open(n); h.$("editbtn").click(); await tick(); h.set("ed_volume", ""); h.$("edsave").click(); await tick(80);
+      assert.strictEqual(h.tankByName(n).size, "", `${n}: size cleared with Volume`); h.R.getElementById("close")?.click(); await tick();
+    }
+    assert.strictEqual(h.tankByName("V").mystery, 1);
+    await h.open("P"); h.R.querySelector("[data-start]").click(); await tick(80);
+    const p = h.tankByName("P"); assert.ok(!p.planned && p.started <= "2098", `started today: ${p.started}`);
+    h.R.getElementById("close")?.click(); await tick();
+    h.$("addtankbtn").click(); await tick(); h.set("ed_name", "N1");
+    const add = async () => { h.R.querySelector("[data-addrow=ls]").click(); await tick(); return [...h.R.querySelectorAll("#rows_ls .erow")].at(-1); };
+    let row = await add(); row.querySelector(".r-name").value = "Neon"; row.querySelector(".r-paid").value = "12";
+    h.$("edsave").click(); await tick(80); assert.strictEqual(h.last(), "⚠️ Paid For Neon Needs A Count");
+    row.querySelector(".r-count").value = "6";
+    row = await add(); row.querySelector(".r-name").value = "Guppy"; row.querySelector(".r-count").value = "3";
+    h.failScript = (svc, d) => svc === "fish_log" && d.what === "Guppy";
+    h.$("edsave").click(); await tick(150); h.failScript = null;
+    assert.ok(/Not Logged \(Added To The Tank Only\): Guppy × 3/.test(h.last()), h.last());
+    assert.deepStrictEqual(h.tankByName("N1").livestock.map((x) => [x.name, x.count]).sort(), [["Guppy", 3], ["Neon", 6]]);
+  }
   console.log("test58 ok");
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -2610,6 +2610,7 @@ class FishRoomCard extends RoomCardBase {
       if (!name) { if (cnt) { this._refuse("A Livestock Row Has A Count But No Name"); return; } continue; }
       if (ls.some((x) => nameKey(x.name) === nameKey(name) || x.name.toLowerCase() === name.toLowerCase())) { this._refuse(`"${name}" is in the livestock list twice. Put them on one row.`); return; }
       const c = readNum(cnt, "count", `Count For ${name}`); if (bad(c)) return;
+      if (!t && rv(row, "r-paid") && !(c.v > 0)) { this._refuse(`Paid For ${name} Needs A Count`); return; }
       // a new tank: animals with a count are logged as Added (with what was paid), the same as a Purchase into the tank
       if (!t && c.v != null && c.v > 0) {
         const pd = readNum(rv(row, "r-paid"), "money", `Paid For ${name}`); if (bad(pd)) return;
@@ -2689,7 +2690,9 @@ class FishRoomCard extends RoomCardBase {
     if (fields.volume === "") fields.volumeUnit = txt(rawT.volumeUnit);
     if (fields.dimL === "" && fields.dimW === "" && fields.dimH === "") fields.dimUnit = txt(rawT.dimUnit);
     const sized = ["volume", "dimL", "dimW", "dimH"].some((k) => fields[k] !== "");
-    fields.size = sized ? sizeText(fields) : txt(rawT.size);
+    // all boxes emptied: the readable copy goes too (it is kept only when it never filled the boxes, such as "big bowl")
+    const shown = ["volume", "dimL", "dimW", "dimH"].some((k) => sizeNum(rawT[k]) != null) || !!parseOldSize(rawT.size);
+    fields.size = sized ? sizeText(fields) : shown ? "" : txt(rawT.size);
     const planned = !!r.getElementById("ed_planned")?.checked;
     // a start date follows the date rules (free text such as "2024-05" or "spring" is still fine); one left as saved is not re-checked,
     // unless Planned was just unticked and it is still ahead.
@@ -2706,10 +2709,21 @@ class FishRoomCard extends RoomCardBase {
       const failed = [];
       for (const a of startAdds) {
         const r2 = await this._script("fish_log", { tank: res.id || fields.name, type: "added", what: a.name, count: a.count, ...(a.price != null ? { price: a.price } : {}), date: day, as_new: true });
-        if (!r2.ok) failed.push(`${a.name} (${r2.error})`);
+        if (!r2.ok) failed.push(a);
+      }
+      // an Added entry that failed: the animals still go on the tank (without a log entry), so nothing typed is lost
+      let kept = !failed.length;
+      if (failed.length) {
+        // the rows the logged entries made are kept (from the saved tank, or as typed if it isn't shown yet)
+        const now = cleanTank(parse((this._items(F_TANKS).find((x) => res.id && parse(x.description).id === res.id) || {}).description), fields.name).livestock || [];
+        const ok = startAdds.filter((a) => !failed.includes(a));
+        const keep = [...now]; for (const x of [...ls, ...ok]) if (!keep.some((y) => y.name === x.name)) keep.push({ name: x.name, count: x.count });
+        const r3 = await this._script("fish_tank_update", { tank: res.id || fields.name, changes: { livestock: [...keep, ...failed.map((a) => ({ name: a.name, count: a.count }))] } });
+        kept = r3.ok;
       }
       s.busy = null; s.modal = null;
-      this._toast(failed.length ? `⚠️ ${fields.name} Saved, But Not Logged: ${failed.join(", ")}` : `✅ ${res.summary}${startAdds.length ? ` · ${startAdds.length} Added ${startAdds.length === 1 ? "Entry" : "Entries"}` : ""}`);
+      const names = failed.map((a) => `${a.name} × ${a.count}`).join(", ");
+      this._toast(failed.length ? (kept ? `⚠️ ${fields.name} Saved. Not Logged (Added To The Tank Only): ${names}` : `⚠️ ${fields.name} Saved Without: ${names}. Add Them In Edit Tank.`) : `✅ ${res.summary}${startAdds.length ? ` · ${startAdds.length} Added ${startAdds.length === 1 ? "Entry" : "Entries"}` : ""}`);
       this._render();
       return;
     }
@@ -3297,7 +3311,7 @@ class FishRoomCard extends RoomCardBase {
     r.querySelector("[data-unarch]")?.addEventListener("click", () => r.getElementById("archbtn")?.click());
     r.querySelector("[data-start]")?.addEventListener("click", async () => {
       if (s.busy) return; s.busy = "start"; this._render();
-      const res = await this._script("fish_tank_update", { tank: t.id, changes: { planned: false, ...(t.started ? {} : { started: todayStr() }) } });
+      const res = await this._script("fish_tank_update", { tank: t.id, changes: { planned: false, ...(realDate(t.started) && t.started > todayStr() || !t.started ? { started: todayStr() } : {}) } });
       s.busy = null; this._toast(res.ok ? `✅ Started ${t.name}` : `⚠️ Not Saved: ${res.error}`); this._render();
     });
     r.getElementById("movebtn")?.addEventListener("click", () => {

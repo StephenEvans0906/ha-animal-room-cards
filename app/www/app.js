@@ -82,7 +82,8 @@
     const m = $("msg");
     m.textContent = text; m.className = `msg ${kind}`;
     // shown next to what was just tapped (a paste box at the bottom of the page would otherwise hide it)
-    const near = document.activeElement && document.activeElement.closest && document.activeElement.closest("section");
+    let near = document.activeElement && document.activeElement.closest && document.activeElement.closest("section");
+    if (near && (near.id === "preview" || near.closest(".hidden"))) near = null; // the import preview closes itself after Import / Cancel
     if (near && m.parentNode !== near) near.appendChild(m); else if (!near && m.parentNode !== $("dataview")) $("dataview").insertBefore(m, $("back"));
     m.scrollIntoView({ block: "nearest" });
   }
@@ -487,7 +488,7 @@
     if (!owner) $("syncline").classList.add("hidden");
   }
   async function loadOwner() { const o = await readJson(OWNER_FILE).catch(() => null); owner = !!(o && o.unlocked); showOwner(); }
-  async function setOwner(on) { owner = on; await store.backend.write(OWNER_FILE, on ? JSON.stringify({ unlocked: true }) : ""); showOwner(); }
+  async function setOwner(on) { await store.backend.write(OWNER_FILE, on ? JSON.stringify({ unlocked: true }) : ""); owner = on; showOwner(); }
   let taps = 0, tapTimer = null;
   $("build").addEventListener("click", () => {
     clearTimeout(tapTimer); tapTimer = setTimeout(() => { taps = 0; }, 3000);

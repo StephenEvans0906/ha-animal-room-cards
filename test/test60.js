@@ -37,6 +37,9 @@ async function boot(files, launchUrl, pre) {
   const b = q.get("body");
   for (const s of ["Build 77 (abcdef1, Google Play)", "Android 14 · Pixel 8", "tanks ·"]) assert.ok(b.includes(s), `body has ${s}: ${b}`);
   assert.ok(/email app/i.test(w.document.body.textContent), "a toast says what happened");
+  // a message after Cancel in the import preview is shown (not inside the preview that just closed)
+  $("preview").classList.remove("hidden"); $("pcancel").focus(); $("pcancel").click(); await tick();
+  assert.ok(!$("preview").contains($("msg")), "message not inside the closed preview"); assert.ok(/cancelled/i.test($("msg").textContent));
   console.log("test60 ok");
   process.exit(0);
 })().catch((e) => { console.error("FAIL test60", e); process.exit(1); });
