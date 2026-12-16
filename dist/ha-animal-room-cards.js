@@ -2119,7 +2119,7 @@ const numV = (v) => (v == null || v === "" ? "" : esc(fmtNum(v)));
 // a box in an Edit Tank row with its own small label above it
 const rf = (label, inner) => `<label class="rf"><span class="rfl">${label}</span>${inner}</label>`;
 const ROWS = {
-  ls: { add: "+ Add Livestock", head: ["Name", "Count"], html: (x = {}) => `<div class="erow" data-row="ls"><input class="r-name" placeholder="e.g. Cherry shrimp" value="${esc(x.name || "")}" aria-label="Livestock name"><input class="r-count" inputmode="numeric" placeholder="?" value="${x.count == null ? "" : esc(x.count)}" aria-label="Count (blank if unknown)">${rowX}</div>` },
+  ls: { add: "+ Add Livestock", head: ["Name", "Count"], html: (x = {}) => `<div class="erow" data-row="ls"><input class="r-name" placeholder="e.g. Cherry shrimp" value="${esc(x.name || "")}" aria-label="Livestock name"><input class="r-count" inputmode="numeric" placeholder="?" value="${x.count == null ? "" : esc(x.count)}" aria-label="Count (blank if unknown)">${rowX}<label class="rf rpaid"><span class="rfl">Paid $ For These (Optional)</span><input class="r-paid" inputmode="decimal" aria-label="Paid for these (optional)"></label></div>` },
   gear: { add: "+ Add Equipment", head: ["Name", "Kind", "Clean Every (Days)"], html: (x = {}) => { const kind = GEAR_KINDS.includes(x.kind) ? x.kind : "canister"; return `<div class="erow" data-row="gear" data-orig="${esc(x.name || "")}">${rf("Name", `<input class="r-name" placeholder="e.g. FX6" value="${esc(x.name || "")}" aria-label="Equipment name">`)}${rf("Kind", `<select class="r-kind" aria-label="Kind">${GEAR_KINDS.map((k) => `<option value="${k}" ${k === kind ? "selected" : ""}>${GEAR_LABEL[k]}</option>`).join("")}</select>`)}${rf("Every (Days)", `<input class="r-every" inputmode="numeric" placeholder="${GEAR_DAYS[kind] || "—"}" value="${x.every != null && x.every !== "" ? esc(x.every) : ""}" aria-label="Clean every how many days">`)}${rowX}</div>`; } },
   wp: { add: "+ Add Water Value", head: ["Value", "Min", "Max"], html: (x = {}) => { const custom = !!x.k && !WP[x.k]; const k = custom ? "custom" : x.k || ""; return `<div class="erow" data-row="wp">${rf("Value", `<select class="r-k" aria-label="Water value"><option value="" ${!k ? "selected" : ""} disabled>Pick a value</option>${Object.keys(WP).map((key) => `<option value="${key}" ${key === k ? "selected" : ""}>${esc(WP[key].n)}${WP[key].u ? ` (${esc(WP[key].u)})` : ""}</option>`).join("")}<option value="custom" ${custom ? "selected" : ""}>Custom…</option></select>`)}${rf("Min", `<input class="r-lo" inputmode="decimal" placeholder="—" value="${numV(x.lo)}" aria-label="Minimum">`)}${rf("Max", `<input class="r-hi" inputmode="decimal" placeholder="—" value="${numV(x.hi)}" aria-label="Maximum">`)}${rowX}<div class="cust" ${custom ? "" : "hidden"}><input class="r-cname" placeholder="Name, e.g. Copper" value="${esc(custom ? x.name || "" : "")}" aria-label="Custom value name"><input class="r-cunit" placeholder="Unit, e.g. ppm" value="${esc(custom ? x.unit || "" : "")}" aria-label="Custom value unit"></div></div>`; } },
   dose: { add: "+ Add Dose", head: ["Product", "Amount", "Unit"], html: (x = {}) => `<div class="erow" data-row="dose">${rf("Product", `<input class="r-name" placeholder="e.g. Easy Green" value="${esc(x.what || "")}" aria-label="Product">`)}${rf("Amount", `<input class="r-amt" inputmode="decimal" placeholder="—" value="${numV(x.amount)}" aria-label="Amount">`)}${rf("Unit", `<select class="r-unit" aria-label="Unit"><option value="">—</option>${DOSE_UNITS.concat(x.unit && !DOSE_UNITS.includes(x.unit) ? [x.unit] : []).map((u) => `<option value="${esc(u)}" ${u === x.unit ? "selected" : ""}>${esc(u)}</option>`).join("")}</select>`)}${rowX}</div>` },
@@ -2573,14 +2573,14 @@ class FishRoomCard extends RoomCardBase {
     const v = (k) => esc(t[k] ?? "");
     const inp = (id, label, ph) => `<label>${label}<input id="ed_${id}" value="${v(id)}" placeholder="${esc(ph || "")}"></label>`;
     const ta = (id, label, rows) => `<label>${label}<textarea id="ed_${id}" rows="${rows || 3}">${v(id)}</textarea></label>`;
-    return `<div class="overlay" id="ov"><div class="modal"><div class="mhead"><div class="mtitle">${isNew ? "Add a Tank" : `Edit ${esc(t.name)}`}</div><button class="primary small edtop" id="edsave2" ${this._state.busy === "tank" ? "disabled" : ""}>Save</button><button class="x" id="close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal${isNew ? " newtank" : ""}"><div class="mhead"><div class="mtitle">${isNew ? "Add a Tank" : `Edit ${esc(t.name)}`}</div><button class="primary small edtop" id="edsave2" ${this._state.busy === "tank" ? "disabled" : ""}>Save</button><button class="x" id="close">✕</button></div>
       ${inp("name", "Name")}
       <label>Group<select id="ed_group">${F_GROUPS.map((g) => `<option ${g === (t.group || "Other") ? "selected" : ""}>${g}</option>`).join("")}</select></label>
       <label class="chk"><input type="checkbox" id="ed_planned" ${t.planned ? "checked" : ""}> Planned (Not Set Up Yet)</label>
       <label>Water Change Every (Days)<input id="ed_wcDays" inputmode="numeric" value="${v("wcDays")}"></label><div class="muted small">Blank or 0: no reminders; the tank still shows days since the last water change.</div>
       ${this._sizeHtml(t)}
       ${inp("line", "Strain / Line")}<div class="row2">${!t.started || /^\d{4}-\d{2}-\d{2}$/.test(t.started) ? `<label>Started<input id="ed_started" type="date" value="${v("started")}"></label>` : inp("started", "Started")}${inp("startedNote", "Start Note")}</div>
-      ${rowsBlock("ls", "Livestock", t.livestock, "Leave Count blank if you don't know it.")}
+      ${rowsBlock("ls", "Livestock", t.livestock, isNew ? "Leave Count blank if you don't know it. Animals with a count are logged as Added on the start date, with what you paid." : "Leave Count blank if you don't know it.")}
       ${rowsBlock("gear", "Equipment To Maintain", t.gear, "Leave days blank to use the default for that kind, or 0 for no schedule.")}
       <label>Water Preset<select id="ed_waterPreset"><option value="">None (No Targets)</option>${WPRESETS.map(([k, n]) => `<option value="${k}" ${k === (t.waterPreset || "") ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
       ${rowsBlock("wp", "Water Values To Track", Array.isArray(t.waterParams) ? t.waterParams : [], `Picking a preset fills these in; change any target. Leave Min or Max blank for no limit. With none, the tank tracks ${WP_DEFAULT.map((k) => WP[k].n).join(", ")} with no targets.`)}
@@ -2604,11 +2604,19 @@ class FishRoomCard extends RoomCardBase {
     // Undo or a delete changed this tank after the form opened: saving now would put the old values back
     if (t && String(rawT.updated ?? "") !== String(this._edBase ?? "")) { this._refuse("This Tank Changed While You Were Editing. Close And Reopen Edit."); return; }
     const ls = [];
+    const startAdds = [];
     for (const row of rows("ls")) {
       const name = rv(row, "r-name"), cnt = rv(row, "r-count");
       if (!name) { if (cnt) { this._refuse("A Livestock Row Has A Count But No Name"); return; } continue; }
       if (ls.some((x) => nameKey(x.name) === nameKey(name) || x.name.toLowerCase() === name.toLowerCase())) { this._refuse(`"${name}" is in the livestock list twice. Put them on one row.`); return; }
       const c = readNum(cnt, "count", `Count For ${name}`); if (bad(c)) return;
+      // a new tank: animals with a count are logged as Added (with what was paid), the same as a Purchase into the tank
+      if (!t && c.v != null && c.v > 0) {
+        const pd = readNum(rv(row, "r-paid"), "money", `Paid For ${name}`); if (bad(pd)) return;
+        if (ls.some((x) => x.name === name) || startAdds.some((x) => nameKey(x.name) === nameKey(name))) { this._refuse(`"${name}" is in the livestock list twice. Put them on one row.`); return; }
+        startAdds.push({ name, count: c.v, price: pd.v }); continue;
+      }
+      if (startAdds.some((x) => nameKey(x.name) === nameKey(name))) { this._refuse(`"${name}" is in the livestock list twice. Put them on one row.`); return; }
       ls.push({ name, count: c.v }); // a blank count stays null: "not counted"
     }
     fields.livestock = ls;
@@ -2692,8 +2700,16 @@ class FishRoomCard extends RoomCardBase {
       if (planned) ch.planned = true;
       s.busy = "tank"; this._render();
       const res = await this._script("fish_tank_update", { tank: fields.name, changes: ch, add: true });
-      s.busy = null;
-      if (res.ok) { this._toast(`✅ ${res.summary}`); s.modal = null; } else this._toast(`⚠️ Not Saved: ${res.error}`);
+      if (!res.ok) { s.busy = null; this._toast(`⚠️ Not Saved: ${res.error}`); this._render(); return; }
+      // then each starting animal as an Added entry, dated the start date (today if none or still ahead)
+      const day = realDate(fields.started) && fields.started <= todayStr() ? fields.started : todayStr();
+      const failed = [];
+      for (const a of startAdds) {
+        const r2 = await this._script("fish_log", { tank: res.id || fields.name, type: "added", what: a.name, count: a.count, ...(a.price != null ? { price: a.price } : {}), date: day, as_new: true });
+        if (!r2.ok) failed.push(`${a.name} (${r2.error})`);
+      }
+      s.busy = null; s.modal = null;
+      this._toast(failed.length ? `⚠️ ${fields.name} Saved, But Not Logged: ${failed.join(", ")}` : `✅ ${res.summary}${startAdds.length ? ` · ${startAdds.length} Added ${startAdds.length === 1 ? "Entry" : "Entries"}` : ""}`);
       this._render();
       return;
     }
@@ -3456,6 +3472,8 @@ const F_THEME = `
 details.morenotes { margin: 12px 0 4px; }
 details.morenotes > summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 .savebar { margin-top: 12px; }
+.erow .rpaid { grid-column: 1 / 3; }
+.modal:not(.newtank) .erow .rpaid { display: none; }
 .mhead .edtop { margin-left: auto; margin-right: 8px; min-height: 40px; padding: 6px 16px; white-space: nowrap; flex: 0 0 auto; }
 .savebar button { flex: 1 1 0; }
 .erow.rhead > span { font-size: .78em; min-width: 0; overflow-wrap: break-word; }

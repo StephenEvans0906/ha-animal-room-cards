@@ -112,5 +112,23 @@ async function boot(lists, { without = [] } = {}) {
     h.$("addtankbtn").click(); await tick(); h.set("ed_name", "Blank WC"); h.$("edsave").click(); await tick(80);
     assert.strictEqual(String(h.tankByName("Blank WC").wcDays), "0");
   }
+  // a new tank's starting animals: a row with a count is logged as Added (with what was paid), like a Purchase
+  {
+    const h = await boot({ tanks: [] });
+    h.$("addtankbtn").click(); await tick(); h.set("ed_name", "Crays 10");
+    h.set("ed_started", "2026-12-13");
+    const add = async () => { h.R.querySelector("[data-addrow=ls]").click(); await tick(); return [...h.R.querySelectorAll("#rows_ls .erow")].at(-1); };
+    let row = await add(); row.querySelector(".r-name").value = "Dwarf crayfish"; row.querySelector(".r-count").value = "11"; row.querySelector(".r-paid").value = "40";
+    row = await add(); row.querySelector(".r-name").value = "Feeder guppies";
+    h.$("edsave").click(); await tick(150);
+    assert.ok(/✅ .*· 1 Added Entry$/.test(h.last()), h.last());
+    const t = h.tankByName("Crays 10");
+    assert.deepStrictEqual(t.livestock, [{ name: "Feeder guppies", count: null }, { name: "Dwarf crayfish", count: 11 }]);
+    const e = h.st.lists.log.map((x) => P(x.description)).find((d) => d.type === "added");
+    assert.deepStrictEqual([e.what, e.count, e.price, e.date, e.tankId, !!(e.fx && e.fx.made)], ["Dwarf crayfish", 11, 40, "2026-12-13", t.id, true]);
+    // Paid is only offered for a new tank
+    await h.open("Crays 10"); h.$("editbtn").click(); await tick();
+    assert.ok(!h.R.querySelector(".modal").classList.contains("newtank"));
+  }
   console.log("test58 ok");
 })().catch((e) => { console.error(e); process.exit(1); });
