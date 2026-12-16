@@ -91,6 +91,7 @@ const DATA = { "todo.fish_tanks": tanks, "todo.fish_log": log, "todo.fish_notes"
   // ---- 3. Chromium measurements (skipped when Playwright or its browser isn't installed) ----
   let chromium = null; try { ({ chromium } = require("playwright")); } catch (e) {}
   let browser = null; if (chromium) { try { browser = await chromium.launch(); } catch (e) { browser = null; } }
+  if (!browser && process.env.CI) throw new Error("test52: Chromium must be installed in CI (see .github/workflows/test.yml)");
   if (!browser) { console.log("test52: Chromium not available, skipped the measured part"); console.log("test52 ok"); return; }
   const bad = [];
   try {
