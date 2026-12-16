@@ -1428,7 +1428,7 @@ class FishRoomCard extends RoomCardBase {
     const ta = (id, label, rows) => `<label>${label}<textarea id="ed_${id}" rows="${rows || 3}">${v(id)}</textarea></label>`;
     return `<div class="overlay" id="ov"><div class="modal"><div class="mhead"><div class="mtitle">${isNew ? "Add a Tank" : `Edit ${esc(t.name)}`}</div><button class="x" id="close">✕</button></div>
       ${inp("name", "Name")}${this._sizeHtml(t)}<label>Group<select id="ed_group">${F_GROUPS.map((g) => `<option ${g === (t.group || "Other") ? "selected" : ""}>${g}</option>`).join("")}</select></label>
-      <label>Water Change Every (Days, 0 = Only As Needed)<input id="ed_wcDays" inputmode="numeric" value="${v("wcDays")}"></label>
+      <label>Water Change Every (Days, Blank Or 0 = No Schedule)<input id="ed_wcDays" inputmode="numeric" value="${v("wcDays")}"></label>
       ${inp("line", "Line")}<div class="row2">${!t.started || /^\d{4}-\d{2}-\d{2}$/.test(t.started) ? `<label>Started<input id="ed_started" type="date" value="${v("started")}"></label>` : inp("started", "Started")}${inp("startedNote", "Start note")}</div>
       ${rowsBlock("ls", "Livestock", t.livestock, "Leave Count blank if you don't know it.")}
       ${rowsBlock("gear", "Equipment To Maintain", t.gear, "Leave days blank to use the default for that kind, or 0 for no schedule.")}
@@ -1518,7 +1518,7 @@ class FishRoomCard extends RoomCardBase {
     ["waterParams", "fastDays", "doses"].forEach((k) => { if (!fields[k].length && !(Array.isArray(rawT[k]) && rawT[k].length)) delete fields[k]; });
     if (!fields.name) { this._refuse("Give It A Name"); return; }
     const wc = readNum(g("ed_wcDays"), "days", "Water Change Every (Days)"); if (bad(wc)) return;
-    fields.wcDays = wc.v != null ? wc.v : 30;
+    fields.wcDays = wc.v != null ? wc.v : 0; // blank = no schedule (Stephen, 2026-12-16)
     // size: Volume and Dimensions (each optional); "size" keeps a readable copy for the tile, exports and older versions
     for (const [k, label] of [["volume", "Volume"], ["dimL", "Length"], ["dimW", "Width"], ["dimH", "Height"]]) {
       const x = readNum(g(`ed_${k}`), "value", label); if (bad(x)) return;

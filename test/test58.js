@@ -106,5 +106,11 @@ async function boot(lists, { without = [] } = {}) {
     await h.open("Plain"); h.$("editbtn").click(); await tick(); h.$("edsave").click(); await tick(80);
     assert.strictEqual(h.last(), "No Changes");
   }
+  // a new tank with Water Change Every left blank has no schedule (0)
+  {
+    const h = await boot({ tanks: [] });
+    h.$("addtankbtn").click(); await tick(); h.set("ed_name", "Blank WC"); h.$("edsave").click(); await tick(80);
+    assert.strictEqual(String(h.tankByName("Blank WC").wcDays), "0");
+  }
   console.log("test58 ok");
 })().catch((e) => { console.error(e); process.exit(1); });
