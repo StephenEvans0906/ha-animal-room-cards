@@ -1932,6 +1932,33 @@ const wpName = (p) => p.name || (WP[p.k] && WP[p.k].n) || p.k;
 const wpUnit = (p) => (p.unit != null ? p.unit : WP[p.k] ? WP[p.k].u : "");
 const wpNameByKey = (k) => (WP[k] ? WP[k].n : k.replace(/^c_/, "").replace(/_/g, " "));
 const fmtNum = (v) => (v == null || v === "" || typeof v === "object" || !isFinite(+v) ? "" : String(+(+v).toFixed(3)));
+// ---- tank size: an optional volume (gal or L, kept as typed) and optional dimensions L x W x H (in or cm) ----
+const VOL_UNITS = ["gal", "L"], DIM_UNITS = ["in", "cm"];
+const sizeNum = (v) => (v === "" || v == null || typeof v === "object" || typeof v === "boolean" || !isFinite(+v) || +v <= 0 ? null : +v);
+// the volume three dimensions make, in volUnit (null unless all three are there)
+const calcVol = (l, w, h, dimUnit, volUnit) => {
+  if (sizeNum(l) == null || sizeNum(w) == null || sizeNum(h) == null) return null;
+  const cubic = +l * +w * +h, liters = dimUnit === "cm" ? cubic / 1000 : cubic * 0.016387064;
+  return volUnit === "L" ? liters : liters / 3.785411784;
+};
+const oneDec = (v) => String(+v.toFixed(1)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+// "20 gal · 24 × 12 × 16 in", or "≈19.9 gal · 24 × 12 × 16 in" when only the dimensions are given; "" when nothing is
+const sizeText = (t) => {
+  const vu = VOL_UNITS.includes(t.volumeUnit) ? t.volumeUnit : "gal", du = DIM_UNITS.includes(t.dimUnit) ? t.dimUnit : "in";
+  const dims = [t.dimL, t.dimW, t.dimH].map(sizeNum), calc = calcVol(t.dimL, t.dimW, t.dimH, du, vu);
+  const vol = sizeNum(t.volume) != null ? `${oneDec(+t.volume)} ${vu}` : calc != null ? `≈${oneDec(calc)} ${vu}` : "";
+  const dim = dims.some((x) => x != null) ? `${dims.map((x) => (x == null ? "?" : oneDec(x))).join(" × ")} ${du}` : "";
+  return [vol, dim].filter(Boolean).join(" · ");
+};
+// an older free-text size that reads plainly as a volume ("20g", "40 L") or dimensions ("24x12x16 in"); null otherwise
+const parseOldSize = (text) => {
+  const s = String(text || "").trim();
+  let m = s.match(/^(\d+(?:\.\d+)?)\s*(g|gal|gals|gallons?|l|ltr|liters?|litres?)\.?$/i);
+  if (m) return { volume: +m[1], volumeUnit: /^l/i.test(m[2]) ? "L" : "gal" };
+  m = s.match(/^(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)\s*(in|inch|inches|"|cm)?\.?$/i);
+  if (m) return { dimL: +m[1], dimW: +m[2], dimH: +m[3], dimUnit: m[4] && /cm/i.test(m[4]) ? "cm" : "in" };
+  return null;
+};
 // "1 jar", "2 jars": a plural unit loses its s for exactly one
 const unitTxt = (qty, unit) => { const u = String(unit || ""); return +qty === 1 ? (/(ch|x)es$/i.test(u) ? u.slice(0, -2) : /[^s]s$/i.test(u) && u.length > 3 ? u.slice(0, -1) : u) : u; };
 // ---- records as the card needs them: odd shapes (hand edits, a bad import) are read as empty instead of breaking the page ----
@@ -1943,6 +1970,9 @@ const cleanTank = (raw, summary) => {
   t.name = txt(summary);
   ["size", "group", "line", "started", "startedNote", "stock", "equipment", "lights", "plants", "notes", "food", "waterPreset"].forEach((k) => { if (t[k] != null && typeof t[k] !== "string") t[k] = txt(t[k]); });
   if (t.founders != null && typeof t.founders === "object") t.founders = "";
+  ["volume", "dimL", "dimW", "dimH"].forEach((k) => { if (t[k] != null && t[k] !== "") t[k] = sizeNum(t[k]) ?? ""; });
+  if (!VOL_UNITS.includes(t.volumeUnit)) t.volumeUnit = "gal";
+  if (!DIM_UNITS.includes(t.dimUnit)) t.dimUnit = "in";
   const days = (v) => { const n = numOrNull(v); return n != null && n > 0 ? Math.min(MAX_DAYS, Math.max(1, Math.round(n))) : null; };
   if (String(t.wcDays) !== "0" && t.wcDays != null && t.wcDays !== "") t.wcDays = days(t.wcDays) || 30;
   if (t.feedDays != null && t.feedDays !== "") t.feedDays = days(t.feedDays) || "";
@@ -2466,12 +2496,33 @@ class FishRoomCard extends RoomCardBase {
       },
     };
   }
+  // Volume and Dimensions, both optional. An older free-text size fills them in when it reads plainly; otherwise it is
+  // shown (and kept) until they are filled in.
+  _sizeHtml(t) {
+    const has = ["volume", "dimL", "dimW", "dimH"].some((k) => sizeNum(t[k]) != null);
+    const old = !has && t.size ? parseOldSize(t.size) : null;
+    const z = { volumeUnit: "gal", dimUnit: "in", ...t, ...(old || {}) };
+    const num = (k) => (sizeNum(z[k]) != null ? esc(fmtNum(z[k])) : "");
+    const sel = (id, list, cur) => `<select id="ed_${id}" aria-label="${id === "volumeUnit" ? "Volume Unit" : "Dimension Unit"}">${list.map((u) => `<option value="${u}" ${u === cur ? "selected" : ""}>${u}</option>`).join("")}</select>`;
+    const dim = (k, ph) => `<input id="ed_${k}" inputmode="decimal" placeholder="${ph}" aria-label="${ph}" value="${num(k)}">`;
+    return `<label>Volume (Optional)<span class="inu"><input id="ed_volume" inputmode="decimal" value="${num("volume")}">${sel("volumeUnit", VOL_UNITS, z.volumeUnit)}</span></label>
+      <div class="esec"><div class="elabel">Dimensions (Optional)</div><div class="dims">${dim("dimL", "Length")}${dim("dimW", "Width")}${dim("dimH", "Height")}${sel("dimUnit", DIM_UNITS, z.dimUnit)}</div>
+      <div class="muted small" id="ed_volcalc"></div>${!has && !old && t.size ? `<div class="muted small">Size Before: ${esc(t.size)} (kept until Volume or Dimensions are filled in)</div>` : ""}</div>`;
+  }
+  // the volume the typed dimensions make, in the volume unit picked; "Use" puts it in Volume when that is empty
+  _volHint() {
+    const r = this.shadowRoot, box = r.getElementById("ed_volcalc"); if (!box) return;
+    const v = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim().replace(/,/g, "") : "");
+    const vu = v("ed_volumeUnit") || "gal", calc = calcVol(v("ed_dimL"), v("ed_dimW"), v("ed_dimH"), v("ed_dimUnit") || "in", vu);
+    box.innerHTML = calc == null ? "" : `≈ ${esc(oneDec(calc))} ${esc(vu)} From Dimensions${v("ed_volume") ? "" : ` <button class="link" id="ed_usevol">Use</button>`}`;
+    r.getElementById("ed_usevol")?.addEventListener("click", () => { const el = r.getElementById("ed_volume"); if (el) el.value = String(+calc.toFixed(1)); this._volHint(); });
+  }
   _editTankHtml(t, isNew = false) {
     const v = (k) => esc(t[k] ?? "");
     const inp = (id, label, ph) => `<label>${label}<input id="ed_${id}" value="${v(id)}" placeholder="${esc(ph || "")}"></label>`;
     const ta = (id, label, rows) => `<label>${label}<textarea id="ed_${id}" rows="${rows || 3}">${v(id)}</textarea></label>`;
     return `<div class="overlay" id="ov"><div class="modal"><div class="mhead"><div class="mtitle">${isNew ? "Add a Tank" : `Edit ${esc(t.name)}`}</div><button class="x" id="close">✕</button></div>
-      ${inp("name", "Name")}<div class="row2">${inp("size", "Size")}<label>Group<select id="ed_group">${F_GROUPS.map((g) => `<option ${g === (t.group || "Other") ? "selected" : ""}>${g}</option>`).join("")}</select></label></div>
+      ${inp("name", "Name")}${this._sizeHtml(t)}<label>Group<select id="ed_group">${F_GROUPS.map((g) => `<option ${g === (t.group || "Other") ? "selected" : ""}>${g}</option>`).join("")}</select></label>
       <div class="row2"><label>Water change every (days, 0 = only as needed)<input id="ed_wcDays" inputmode="numeric" value="${v("wcDays")}"></label><label>Founders<input id="ed_founders" inputmode="numeric" value="${v("founders")}"></label></div>
       ${inp("line", "Line")}<div class="row2">${!t.started || /^\d{4}-\d{2}-\d{2}$/.test(t.started) ? `<label>Started<input id="ed_started" type="date" value="${v("started")}"></label>` : inp("started", "Started")}${inp("startedNote", "Start note")}</div>
       ${rowsBlock("ls", "Livestock", t.livestock, "Leave Count blank if you don't know it.")}
@@ -2490,7 +2541,7 @@ class FishRoomCard extends RoomCardBase {
     const r = this.shadowRoot, s = this._state;
     if (s.busy) return; // a second tap while the first save is running
     const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
-    const fields = {}; ["name", "size", "group", "line", "started", "startedNote", "stock", "equipment", "lights", "plants", "notes"].forEach((k) => { fields[k] = g(`ed_${k}`); });
+    const fields = {}; ["name", "group", "line", "started", "startedNote", "stock", "equipment", "lights", "plants", "notes"].forEach((k) => { fields[k] = g(`ed_${k}`); });
     const rows = (kind) => [...r.querySelectorAll(`#rows_${kind} .erow`)];
     const rv = (row, cls) => { const el = row.querySelector(`.${cls}`); return el ? el.value.trim() : ""; };
     const bad = (x) => { if (x.err) this._toast(x.err); return !!x.err; };
@@ -2564,6 +2615,19 @@ class FishRoomCard extends RoomCardBase {
     const wc = readNum(g("ed_wcDays"), "days", "Water Change Every (Days)"); if (bad(wc)) return;
     fields.wcDays = wc.v != null ? wc.v : 30;
     const fo = readNum(g("ed_founders"), "count", "Founders"); if (bad(fo)) return;
+    // size: Volume and Dimensions (each optional); "size" keeps a readable copy for the tile, exports and older versions
+    for (const [k, label] of [["volume", "Volume"], ["dimL", "Length"], ["dimW", "Width"], ["dimH", "Height"]]) {
+      const x = readNum(g(`ed_${k}`), "value", label); if (bad(x)) return;
+      if (x.v === 0) { this._refuse(`${label} Must Be More Than 0`); return; }
+      fields[k] = x.v != null ? x.v : "";
+    }
+    fields.volumeUnit = VOL_UNITS.includes(g("ed_volumeUnit")) ? g("ed_volumeUnit") : "gal";
+    fields.dimUnit = DIM_UNITS.includes(g("ed_dimUnit")) ? g("ed_dimUnit") : "in";
+    // a unit is only stored with a number that uses it (an untouched older tank saves as "No Changes")
+    if (fields.volume === "") fields.volumeUnit = txt(rawT.volumeUnit);
+    if (fields.dimL === "" && fields.dimW === "" && fields.dimH === "") fields.dimUnit = txt(rawT.dimUnit);
+    const sized = ["volume", "dimL", "dimW", "dimH"].some((k) => fields[k] !== "");
+    fields.size = sized ? sizeText(fields) : txt(rawT.size);
     const planned = !!r.getElementById("ed_planned")?.checked;
     // a start date follows the date rules (free text such as "2024-05" or "spring" is still fine); one left as saved is not re-checked,
     // unless Planned was just unticked and it is still ahead.
@@ -3106,6 +3170,9 @@ class FishRoomCard extends RoomCardBase {
       r.getElementById("edsave")?.addEventListener("click", () => this._saveTank(null));
     }
     r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.open, modal: null, ev: "note", confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, wparam: null, recentN: 12, fcatSet: false }); this._render(); }));
+    // tank size: the volume the dimensions make, kept up to date while typing
+    ["ed_volume", "ed_volumeUnit", "ed_dimL", "ed_dimW", "ed_dimH", "ed_dimUnit"].forEach((id) => { const el = r.getElementById(id); if (el) { el.addEventListener("input", () => this._volHint()); el.addEventListener("change", () => this._volHint()); } });
+    this._volHint();
     // editor rows and presets: the same for a new tank (t is null) and an existing one
     r.getElementById("ed_waterPreset")?.addEventListener("change", (e) => {
       const box = r.getElementById("rows_wp"); if (!box) return;
@@ -3352,6 +3419,12 @@ button.money, .money { background: linear-gradient(135deg, rgba(63,200,192,.10),
 .supinfo { flex: 1; text-align: left; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; padding: 0; }
 .suprow .qb { min-height: 40px; min-width: 44px; padding: 6px 10px; }
 .logedit { border-color: var(--t-accent); }
+/* tank size: a number with its unit, and three dimensions with theirs, on one line */
+.inu { display: flex; gap: 6px; }
+.inu input { flex: 1 1 auto; min-width: 0; }
+.inu select, .dims select { flex: 0 0 auto; width: auto; }
+.dims { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 6px; }
+.dims input { min-width: 0; }
 /* phone layout: nothing spills out of a popup, small popups use the same text sizes as the tank popup */
 .modal.small { font-size: 1em; }
 .modal.small .kv .small { font-size: .86em; }

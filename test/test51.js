@@ -129,14 +129,14 @@ const lg = (id, d, i = 1) => rec(`${d.date || "2026-12-01"} · ${id}`, { id, dat
     await h.open("Alpha");
     h.set("ev", "loss", "change"); await tick(); h.set("f_what_sel", "Cory", "change"); await tick(); h.set("f_count", "1"); h.$("logbtn").click(); await tick(80);
     const undo = h.lastToast(); assert.strictEqual(h.count("a", "Cory"), 3);
-    h.$("editbtn").click(); await tick(); h.set("ed_size", "20 gal");
+    h.$("editbtn").click(); await tick(); h.set("ed_volume", "20");
     await undo.action.action(); await tick(80); assert.strictEqual(h.count("a", "Cory"), 4, "Undo put the count back");
     assert.ok(h.$("edsave"), "the editor is still open"); h.calls.length = 0;
     h.$("edsave").click(); await tick(60);
     assert.strictEqual(h.last(), "⚠️ This Tank Changed While You Were Editing. Close And Reopen Edit.");
     assert.strictEqual(h.calls.length, 0); assert.strictEqual(h.count("a", "Cory"), 4); assert.ok(!h.tank("a").size);
     // closed and reopened: saves
-    h.card._state.editing = null; h.card._render(); h.$("editbtn").click(); await tick(); h.set("ed_size", "20 gal"); h.$("edsave").click(); await tick(80);
+    h.card._state.editing = null; h.card._render(); h.$("editbtn").click(); await tick(); h.set("ed_volume", "20"); h.$("edsave").click(); await tick(80);
     assert.strictEqual(h.last(), "✅ Saved Alpha"); assert.strictEqual(h.tank("a").size, "20 gal"); assert.strictEqual(h.count("a", "Cory"), 4);
     await h.close();
     // a supply
@@ -201,12 +201,12 @@ const lg = (id, d, i = 1) => rec(`${d.date || "2026-12-01"} · ${id}`, { id, dat
     const back = async () => { for (const id of ["lecancel", "edcancel", "mvcancel", "close"]) { const b = h.$(id); if (b) { h.card._viaBack = true; try { b.click(); } finally { h.card._viaBack = false; } break; } } await tick(); };
     await h.open("Alpha"); h.$("editbtn").click(); await tick(); await h.close();
     assert.strictEqual(h.$("edsave"), null); assert.ok(h.$("logbtn"), "✕ on an unchanged Edit Tank goes back to the tank");
-    h.$("editbtn").click(); await tick(); h.set("ed_size", "99 gal"); h.toasts.length = 0; await h.close();
-    assert.ok(h.$("edsave"), "kept open"); assert.strictEqual(h.last(), "⚠️ Not Saved Yet. Tap Again To Discard"); assert.strictEqual(h.$("ed_size").value, "99 gal");
+    h.$("editbtn").click(); await tick(); h.set("ed_volume", "99"); h.toasts.length = 0; await h.close();
+    assert.ok(h.$("edsave"), "kept open"); assert.strictEqual(h.last(), "⚠️ Not Saved Yet. Tap Again To Discard"); assert.strictEqual(h.$("ed_volume").value, "99");
     await h.close(); assert.strictEqual(h.$("edsave"), null); assert.ok(h.$("logbtn"), "back on the tank"); assert.strictEqual(h.last(), "Discarded Changes"); assert.ok(!h.tank("a").size);
-    h.$("editbtn").click(); await tick(); h.set("ed_size", "99 gal"); await back(); assert.ok(h.$("edsave"), "back is guarded too"); await back(); assert.ok(h.$("logbtn") && !h.$("edsave")); assert.strictEqual(h.last(), "Discarded Changes");
+    h.$("editbtn").click(); await tick(); h.set("ed_volume", "99"); await back(); assert.ok(h.$("edsave"), "back is guarded too"); await back(); assert.ok(h.$("logbtn") && !h.$("edsave")); assert.strictEqual(h.last(), "Discarded Changes");
     // a deliberate Cancel tap discards at once
-    h.$("editbtn").click(); await tick(); h.set("ed_size", "99 gal"); h.$("edcancel").click(); await tick(); assert.ok(h.$("logbtn") && !h.$("edsave"), "Cancel discards at once"); assert.strictEqual(h.last(), "Discarded Changes"); assert.ok(!h.tank("a").size);
+    h.$("editbtn").click(); await tick(); h.set("ed_volume", "99"); h.$("edcancel").click(); await tick(); assert.ok(h.$("logbtn") && !h.$("edsave"), "Cancel discards at once"); assert.strictEqual(h.last(), "Discarded Changes"); assert.ok(!h.tank("a").size);
     // a typed tank note
     h.set("fnote", "unsaved"); await back(); assert.ok(h.$("logbtn"), "the tank stays open"); assert.strictEqual(h.$("fnote").value, "unsaved");
     await outside(h); assert.strictEqual(h.$("ov"), null); assert.strictEqual(h.last(), "Discarded Changes");
@@ -339,7 +339,7 @@ const lg = (id, d, i = 1) => rec(`${d.date || "2026-12-01"} · ${id}`, { id, dat
     assert.strictEqual(new Set(keys).size, 4, J(keys)); assert.strictEqual(keys[0], "c_copper", "a Latin name keeps its key"); assert.strictEqual(keys[3], "c_iron");
     assert.ok(/^c_x[0-9a-z]+$/.test(keys[1]) && /^c_x[0-9a-z]+$/.test(keys[2]), J(keys));
     // the key is the same on the next save (past results stay with their value)
-    h.$("editbtn").click(); await tick(); h.set("ed_size", "10 gal"); h.$("edsave").click(); await tick(80); assert.deepStrictEqual(h.tank("a").waterParams.map((p) => p.k), keys);
+    h.$("editbtn").click(); await tick(); h.set("ed_volume", "10"); h.$("edsave").click(); await tick(80); assert.deepStrictEqual(h.tank("a").waterParams.map((p) => p.k), keys);
   }
 
   // ================= M. wording =================

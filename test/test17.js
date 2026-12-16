@@ -191,13 +191,13 @@ setTimeout(async () => {
     assert.strictEqual(calls.length, 0, "name required before calling fish_tank_update");
     assert.ok(toasts.some((t) => /give it a name/i.test(t.message)), "toasts missing name error");
     r.getElementById("ed_name").value = "Quarantine 20g";
-    r.getElementById("ed_size").value = "20g";
+    r.getElementById("ed_volume").value = "20";
     r.getElementById("edsave").click(); await tick();
     assert.strictEqual(calls.length, 1);
     assert.strictEqual(calls[0].service, "fish_tank_update");
     assert.strictEqual(calls[0].data.tank, "Quarantine 20g");
     assert.strictEqual(calls[0].data.add, true);
-    assert.strictEqual(calls[0].data.changes.size, "20g");
+    assert.strictEqual(calls[0].data.changes.size, "20 gal"); assert.strictEqual(calls[0].data.changes.volume, 20);
     assert.ok(toasts.some((t) => t.message.includes("✅")), "toasts success on tank add");
 
     // 6b. Money tile with an expense in the year: hides empty message and shows expense category

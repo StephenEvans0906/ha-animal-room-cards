@@ -1,0 +1,108 @@
+// Card input rules and robustness: one set of number / date rules in every form, refusals start with ⚠️, one bad record
+// never stops the card, tank editor rows, Archive arm timeout, wording (money tile, estimate, categories, count notes),
+// Show More in Recent, Add / Edit Tank keeps typing on a tap outside, export fixes.
+// The card runs on the app stand-in (LocalHass + FishLogic over a Store), as in the phone app.
+const assert = require("assert");
+const fs = require("fs");
+const path = require("path");
+const { JSDOM } = require("jsdom");
+const { Store, memoryBackend } = require("../app/www/store.js");
+const LocalHass = require("../app/www/localhass.js");
+const FishLogic = require("../app/www/fishlogic.js");
+const J = JSON.stringify, P = JSON.parse;
+const read = (p) => fs.readFileSync(path.join(__dirname, "..", p), "utf8");
+const tick = (ms = 40) => new Promise((r) => setTimeout(r, ms));
+const rec = (s, d) => ({ uid: `u-${d.id}`, summary: s, status: "needs_action", description: J({ updated: 1, v: 1, ...d }) });
+
+// One card on its own data. without: scripts this "Home Assistant" doesn't have (the card must fall back).
+async function boot(lists, { without = [] } = {}) {
+  const dom = new JSDOM("<!doctype html><body></body>", { runScripts: "outside-only", url: "https://localhost/" });
+  const w = dom.window; w.Element.prototype.scrollIntoView = () => {}; w.scrollTo = () => {};
+  w.ARC_DEVICE_DATES = true;
+  // the page's clock can be moved forward (left open over midnight)
+  const RD = w.Date; let shift = 0;
+  w.Date = class extends RD { constructor(...a) { if (a.length) super(...a); else super(RD.now() + shift); } static now() { return RD.now() + shift; } };
+  for (const f of ["cards/shared.js", "cards/animal-room-cards.js"]) w.eval(read(f));
+  w.customElements.define("ha-card", class extends w.HTMLElement {});
+  const st = await new Store(memoryBackend({})).load();
+  for (const n of ["tanks", "log", "supplies", "deleted"]) { st.lists[n] = (lists[n] || []).map((x) => ({ ...x })); await st.saveList(n); }
+  const SCRIPTS = Object.fromEntries(Object.entries(FishLogic.SCRIPTS).filter(([k]) => !without.includes(k)));
+  const logic = { ...FishLogic, SCRIPTS, runScript: (store, svc, data, o) => (SCRIPTS[svc] ? FishLogic.runScript(store, svc, data, o) : Promise.resolve({ ok: false, error: `Service script.${svc} not found` })) };
+  const local = LocalHass.createLocalHass(st, logic);
+  const h = { w, st, local, calls: [], svc: [], toasts: [], failScript: null, failSvc: null };
+  const hass = {
+    ...local.hass,
+    connection: {
+      ...local.hass.connection,
+      sendMessagePromise: (m) => { h.calls.push({ service: m.service, data: m.service_data }); return h.failScript && h.failScript(m.service, m.service_data) ? Promise.resolve({ response: { ok: false, error: "boom" } }) : local.hass.connection.sendMessagePromise(m); },
+    },
+    callService: (d, s, x) => { h.svc.push({ s, x }); return h.failSvc && h.failSvc(s, x) ? Promise.reject(new Error("boom")) : local.hass.callService(d, s, x); },
+  };
+  w.document.addEventListener("hass-notification", (e) => h.toasts.push(e.detail));
+  const card = w.document.createElement("fish-room-card");
+  card.setConfig({ type: "custom:fish-room-card", ask: false });
+  w.document.body.appendChild(card); card.hass = hass;
+  await tick(60);
+  const R = card.shadowRoot;
+  Object.assign(h, {
+    card, R, $: (id) => R.getElementById(id),
+    last: () => (h.toasts.length ? h.toasts[h.toasts.length - 1].message : ""),
+    tankByName: (n) => P(st.lists.tanks.find((x) => x.summary === n).description),
+    set: (id, v, ev = "input") => { const el = R.getElementById(id); assert.ok(el, `#${id} is there`); el.value = v; el.dispatchEvent(new w.Event(ev, { bubbles: true })); },
+    open: async (name) => { [...R.querySelectorAll("[data-open]")].find((b) => b.textContent.includes(name)).click(); await tick(); },
+  });
+  return h;
+}
+(async () => {
+  // a new tank: volume in liters kept as typed, dimensions in cm, the readable size on the tile
+  {
+    const h = await boot({ tanks: [rec("Old", { id: "o", name: "Old", group: "Fish", size: "20g" }), rec("Odd", { id: "d", name: "Odd", group: "Fish", size: "the big one" })] });
+    h.$("addtankbtn").click(); await tick();
+    h.set("ed_name", "Test Tank 1");
+    h.set("ed_dimL", "60"); h.set("ed_dimW", "30"); h.set("ed_dimH", "36"); h.set("ed_dimUnit", "cm", "change"); h.set("ed_volumeUnit", "L", "change"); await tick();
+    assert.strictEqual(h.$("ed_volcalc").textContent.trim(), "≈ 64.8 L From Dimensions Use", "60 x 30 x 36 cm is 64.8 L");
+    h.set("ed_volumeUnit", "gal", "change"); await tick();
+    assert.ok(h.$("ed_volcalc").textContent.startsWith("≈ 17.1 gal From Dimensions"), h.$("ed_volcalc").textContent);
+    h.set("ed_volumeUnit", "L", "change"); await tick();
+    h.$("ed_usevol").click(); await tick();
+    assert.strictEqual(h.$("ed_volume").value, "64.8", "Use fills Volume"); assert.ok(!h.$("ed_usevol"), "no Use once Volume has a value");
+    h.$("edsave").click(); await tick(80);
+    const t = h.tankByName("Test Tank 1");
+    assert.deepStrictEqual([t.volume, t.volumeUnit, t.dimL, t.dimW, t.dimH, t.dimUnit, t.size], [64.8, "L", 60, 30, 36, "cm", "64.8 L · 60 × 30 × 36 cm"]);
+    assert.ok([...h.R.querySelectorAll(".tile")].some((x) => x.textContent.includes("64.8 L · 60 × 30 × 36 cm")), "the tile shows the size");
+  }
+  // only dimensions (inches): the size shows the calculated gallons; only a volume: just that; neither: no size
+  {
+    const h = await boot({ tanks: [] });
+    const add = async (name, f) => { h.$("addtankbtn").click(); await tick(); h.set("ed_name", name); for (const [k, v] of Object.entries(f)) h.set(k, v, k.endsWith("Unit") ? "change" : "input"); h.$("edsave").click(); await tick(80); return h.tankByName(name); };
+    assert.strictEqual((await add("Dims", { ed_dimL: "24", ed_dimW: "12", ed_dimH: "16" })).size, "≈19.9 gal · 24 × 12 × 16 in");
+    const v = await add("Vol", { ed_volume: "29" }); assert.strictEqual(v.size, "29 gal"); assert.ok(v.dimL == null || v.dimL === "", "no dimensions stored");
+    assert.strictEqual((await add("Part", { ed_dimL: "36", ed_dimH: "18" })).size, "36 × ? × 18 in");
+    assert.ok(!(await add("None", {})).size, "no size");
+    // bad numbers are refused with a toast and nothing is saved
+    h.$("addtankbtn").click(); await tick(); h.set("ed_name", "Bad"); h.set("ed_volume", "-5"); h.$("edsave").click(); await tick(80);
+    assert.strictEqual(h.last(), "⚠️ Volume Can't Be Negative"); assert.ok(!h.st.lists.tanks.some((x) => x.summary === "Bad"));
+    h.set("ed_volume", ""); h.set("ed_dimW", "0"); h.$("edsave").click(); await tick(80);
+    assert.strictEqual(h.last(), "⚠️ Width Must Be More Than 0");
+    h.set("ed_dimW", "abc"); h.$("edsave").click(); await tick(80); assert.strictEqual(h.last(), "⚠️ Width Must Be A Number");
+  }
+  // an older free-text size: "20g" fills Volume in Edit Tank; text that doesn't read as a size is shown and kept
+  {
+    const h = await boot({ tanks: [rec("Old", { id: "o", name: "Old", group: "Fish", size: "20g" }), rec("Odd", { id: "d", name: "Odd", group: "Fish", size: "the big one" }), rec("Box", { id: "b", name: "Box", group: "Fish", size: "24 x 12 x 16\"" })] });
+    const edit = async (name) => { await h.open(name); h.$("editbtn").click(); await tick(); };
+    await edit("Old"); assert.strictEqual(h.$("ed_volume").value, "20"); assert.strictEqual(h.$("ed_volumeUnit").value, "gal");
+    h.$("edsave").click(); await tick(80); assert.strictEqual(h.tankByName("Old").size, "20 gal"); assert.strictEqual(h.tankByName("Old").volume, 20);
+    h.R.getElementById("close")?.click(); await tick();
+    await edit("Box"); assert.deepStrictEqual([h.$("ed_dimL").value, h.$("ed_dimW").value, h.$("ed_dimH").value, h.$("ed_dimUnit").value], ["24", "12", "16", "in"]);
+    h.R.getElementById("edcancel").click(); await tick(); h.R.getElementById("close")?.click(); await tick();
+    await edit("Odd"); assert.ok(h.R.querySelector(".modal").textContent.includes("Size Before: the big one"));
+    h.set("ed_line", "x"); h.$("edsave").click(); await tick(80); assert.strictEqual(h.tankByName("Odd").size, "the big one", "kept while Volume and Dimensions are empty");
+  }
+  // an older tank saved with nothing changed is "No Changes" (no units written for empty fields)
+  {
+    const h = await boot({ tanks: [rec("Plain", { id: "p", name: "Plain", group: "Fish", wcDays: 7 })] });
+    await h.open("Plain"); h.$("editbtn").click(); await tick(); h.$("edsave").click(); await tick(80);
+    assert.strictEqual(h.last(), "No Changes");
+  }
+  console.log("test58 ok");
+})().catch((e) => { console.error(e); process.exit(1); });

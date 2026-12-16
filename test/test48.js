@@ -287,13 +287,13 @@ const SUPS = () => [rec("Prime", { id: "prime", qty: 1, unit: "bottles" }), rec(
     const lsRows = () => [...h.R.querySelectorAll("#rows_ls .erow")].map((x) => [x.querySelector(".r-name").value, x.querySelector(".r-count").value]);
     const lastRow = [...h.R.querySelectorAll("#rows_ls .erow")].pop(); lastRow.querySelector(".r-name").value = "Otocinclus"; lastRow.querySelector(".r-count").value = "5";
     h.R.querySelector("[data-addrow=gear]").click(); const gearRow = [...h.R.querySelectorAll("#rows_gear .erow")].pop(); gearRow.querySelector(".r-name").value = "Sponge"; gearRow.querySelector(".r-kind").value = "sponge";
-    h.R.querySelector("#ed_fast input[value=Sun]").checked = true; h.$("ed_planned").checked = true; h.set("ed_size", "40 gal");
+    h.R.querySelector("#ed_fast input[value=Sun]").checked = true; h.$("ed_planned").checked = true; h.set("ed_volume", "40");
     h.failScript = (s) => s === "fish_tank_update";
     h.$("edsave").click(); await tick(80);
     assert.strictEqual(h.last(), "⚠️ Not Saved: boom");
     assert.deepStrictEqual(lsRows(), [["Neon Tetra", "9"], ["Cory", "4"], ["Otocinclus", "5"]], "livestock rows as typed");
     assert.deepStrictEqual([...h.R.querySelectorAll("#rows_gear .erow")].map((x) => [x.querySelector(".r-name").value, x.querySelector(".r-kind").value]), [["FX4", "canister"], ["Sponge", "sponge"]]);
-    assert.ok(h.R.querySelector("#ed_fast input[value=Sun]").checked && h.$("ed_planned").checked, "tick boxes as typed"); assert.strictEqual(h.$("ed_size").value, "40 gal");
+    assert.ok(h.R.querySelector("#ed_fast input[value=Sun]").checked && h.$("ed_planned").checked, "tick boxes as typed"); assert.strictEqual(h.$("ed_volume").value, "40");
     assert.ok(!h.$("edsave").disabled, "Save is usable again");
     // rows still work (remove) and the retry saves what is on screen
     h.failScript = null; h.$("ed_planned").checked = false;
