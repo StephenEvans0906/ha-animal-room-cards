@@ -72,7 +72,20 @@
     card.style.setProperty("--arc-overlay-bottom", `${Math.max(96, h)}px`);
   }
   const hideToast = () => { clearTimeout(toastTimer); $("toast").classList.add("hidden"); fitToast(); };
+  // ---- problems log: the last 20 errors and ⚠️ messages, kept on this phone only; Send Feedback adds them to the email ----
+  const ERRS = "fishroom/problems";
+  function noteProblem(msg) {
+    try {
+      const list = JSON.parse(window.localStorage.getItem(ERRS) || "[]");
+      list.push({ t: new Date().toISOString().slice(0, 16).replace("T", " "), m: String(msg || "").slice(0, 300) });
+      window.localStorage.setItem(ERRS, JSON.stringify(list.slice(-20)));
+    } catch (e) {}
+  }
+  const problems = () => { try { const l = JSON.parse(window.localStorage.getItem(ERRS) || "[]"); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
+  window.addEventListener("error", (e) => noteProblem(`Error: ${(e && e.message) || e}${e && e.filename ? ` (${String(e.filename).split("/").pop()}:${e.lineno})` : ""}`));
+  window.addEventListener("unhandledrejection", (e) => noteProblem(`Error: ${(e && e.reason && e.reason.message) || (e && e.reason) || "a task failed"}`));
   function toast({ message, duration, action }) {
+    if (/^⚠️/.test(String(message || ""))) noteProblem(message);
     $("toasttext").textContent = message || "";
     const b = $("toastact");
     b.classList.toggle("hidden", !action);
@@ -296,7 +309,8 @@
     fbAt = Date.now();
     const ua = navigator.userAgent || "", android = (/Android ([\d.]+)/.exec(ua) || [])[1] || "?", model = (/Android [\d.]+; ([^;)]+)/.exec(ua) || [])[1] || "?";
     const b = buildInfo ? `Build ${buildInfo.number} (${String(buildInfo.commit).slice(0, 7)}${buildInfo.store === "play" ? ", Google Play" : ", test build"})` : "Build: unknown";
-    const body = `What happened, or what would you like?\n\n\n---\nSiphon ${b}\nAndroid ${android} · ${model}\n${store.counts().tanks} tanks · ${store.counts().log} log entries`;
+    const pr = problems().slice(-10);
+    const body = `What happened, or what would you like?\n\n\n---\nSiphon ${b}\nAndroid ${android} · ${model}\n${store.counts().tanks} tanks · ${store.counts().log} log entries${pr.length ? `\n\nRecent problems on this phone (delete these lines if you'd rather not send them):\n${pr.map((x) => `${x.t} · ${x.m}`).join("\n")}` : ""}`;
     const url = `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(`Siphon Feedback (${buildInfo ? `Build ${buildInfo.number}` : "Build ?"})`)}&body=${encodeURIComponent(body)}`;
     window.__lastMailto = url;
     try { (window.__openUrl || ((u) => { window.location.href = u; }))(url); toast({ message: "Opening your email app…" }); }

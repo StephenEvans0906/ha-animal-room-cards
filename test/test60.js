@@ -30,6 +30,8 @@ async function boot(files, launchUrl, pre) {
   });
   ({ $ } = r); const w = r.w;
   assert.ok(!$("fbcard").classList.contains("hidden"), "address set: Feedback card shown");
+  // a ⚠️ message is kept (on this phone only) and goes into the feedback email
+  w.document.dispatchEvent(new w.CustomEvent("hass-notification", { detail: { message: "⚠️ Not Saved: disk full" } })); await tick();
   let opens = 0; const o = w.__openUrl; w.__openUrl = (u) => { opens++; o(u); };
   $("feedback").click(); $("feedback").click(); await tick();
   assert.strictEqual(opens, 1, "a double tap opens the email app once");
@@ -37,6 +39,7 @@ async function boot(files, launchUrl, pre) {
   const q = new URLSearchParams(u.split("?")[1]);
   assert.strictEqual(q.get("subject"), "Siphon Feedback (Build 77)");
   const b = q.get("body");
+  assert.ok(/Recent problems on this phone[\s\S]*⚠️ Not Saved: disk full/.test(b), "recent problems in the email");
   for (const s of ["Build 77 (abcdef1, Google Play)", "Android 14 · Pixel 8", "tanks ·"]) assert.ok(b.includes(s), `body has ${s}: ${b}`);
   assert.ok(/email app/i.test(w.document.body.textContent), "a toast says what happened");
   // a message after Cancel in the import preview is shown (not inside the preview that just closed)
