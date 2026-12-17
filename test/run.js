@@ -2,7 +2,7 @@
 const { spawnSync } = require("child_process");
 const path = require("path");
 let bad = 0;
-for (const f of ["test2", "test3", "test4", "test5", "test6", "test7", "test8", "test9", "test10", "test11", "test12", "test13", "test14", "test15", "test16", "test17", "test18", "test19", "test20", "test21", "test22", "test23", "test24", "test25", "test26", "test27", "test28", "test29", "test30", "test31", "test32", "test33", "test34", "test35", "test36", "test37", "test38", "test39", "test40", "test41", "test42", "test43", "test44", "test45", "test46", "test47", "test48", "test49", "test50", "test51", "test52", "test53", "test54", "test55", "test56", "test57", "test58", "test59", "test60", "test61"]) {
+for (const f of ["test2", "test3", "test4", "test5", "test6", "test7", "test8", "test9", "test10", "test11", "test12", "test13", "test14", "test15", "test16", "test17", "test18", "test19", "test20", "test21", "test22", "test23", "test24", "test25", "test26", "test27", "test28", "test29", "test30", "test31", "test32", "test33", "test34", "test35", "test36", "test37", "test38", "test39", "test40", "test41", "test42", "test43", "test44", "test45", "test46", "test47", "test48", "test49", "test50", "test51", "test52", "test53", "test54", "test55", "test56", "test57", "test58", "test59", "test60", "test61", "test62"]) {
   const r = spawnSync(process.execPath, [path.join(__dirname, f + ".js")], { encoding: "utf8", timeout: 90000 });
   const out = (r.stdout || "") + (r.stderr || "");
   const err = r.status !== 0 || /\b(TypeError|ReferenceError|SyntaxError|Uncaught|is not a function|Cannot read prop)/.test(out);
@@ -35,6 +35,8 @@ const c9 = spawnSync(process.execPath, ["--check", path.join(__dirname, "../card
 if (c9.status !== 0) { bad++; console.log("FAIL syntax room-sensors-card.js\n" + c9.stderr); }
 const c10 = spawnSync(process.execPath, ["--check", path.join(__dirname, "../cards/wildlife-log-card.js")], { encoding: "utf8" });
 if (c10.status !== 0) { bad++; console.log("FAIL syntax wildlife-log-card.js\n" + c10.stderr); }
+const c10b = spawnSync(process.execPath, ["--check", path.join(__dirname, "../cards/hall-log-card.js")], { encoding: "utf8" });
+if (c10b.status !== 0) { bad++; console.log("FAIL syntax hall-log-card.js\n" + c10b.stderr); }
 const c11 = spawnSync(process.execPath, ["--check", path.join(__dirname, "../cards/camera-visits-card.js")], { encoding: "utf8" });
 if (c11.status !== 0) { bad++; console.log("FAIL syntax camera-visits-card.js\n" + c11.stderr); }
 const b = spawnSync(process.execPath, ["--check", path.join(__dirname, "../dist/ha-animal-room-cards.js")], { encoding: "utf8" });
