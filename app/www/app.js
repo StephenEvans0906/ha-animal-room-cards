@@ -616,7 +616,7 @@
   function showOwner() {
     $("hacard").classList.toggle("hidden", !owner);
     $("imp_title").textContent = owner ? "Import From Home Assistant" : "Restore A Backup";
-    $("imp_text").textContent = owner ? "On the Fish Room page in Home Assistant, tap Export, then JSON Backup. Download it, or tap Copy and paste it here."
+    $("imp_text").textContent = owner ? "On the Fish Room page in Home Assistant, tap Export, then Full Backup. Download it, or tap Copy and paste it here."
       : "Have a backup? Choose the file, or paste its text here. To make one, open Siphon and tap Export, then Share.";
     if (!owner) $("syncline").classList.add("hidden");
   }
@@ -640,7 +640,7 @@
     P.App.addListener("appUrlOpen", (ev) => haCallback(ev && ev.url));
   }
   // back in the app: pick up changes made in Home Assistant, and look for a newer build
-  if (native && P.App && P.App.addListener) P.App.addListener("resume", () => { newDay(); try { remLater(); } catch (e) {} if (canSignIn && owner) haSync(); checkUpdate(); });
+  if (native && P.App && P.App.addListener) P.App.addListener("resume", () => { newDay(); try { remLater(); } catch (e) {} if (canSignIn && owner) haSync(); checkUpdate(); autoBackup().catch(() => {}); });
   // left open overnight: "due today" and the like are worked out again when the date changes
   const dayOf = () => new Date().toDateString();
   let shownDay = dayOf();
@@ -796,5 +796,84 @@
     finally { sampleBusy = false; }
   });
 
-  store.load().then(async () => { await loadOwner(); render(); show("card"); started = window.HAAuth ? haStart() : null; return started; }).catch((e) => { $("dataview").classList.remove("hidden"); say(`⚠️ Couldn't open the phone data: ${e.message || e}. Close the app and open it again.`, "bad"); });
+  // ---- automatic weekly backup: once a week, when the app opens or resumes, the phone's data is written to auto-backup.json
+  // (same format as Export → Full Backup, only the latest kept). Phone Data shows it, restores it (tap twice) and shares it.
+  const AUTO_FILE = "auto-backup.json", AUTO_TRY = "fishroom/pref.autoBackupTry", WEEK = 7 * 86400000;
+  const autoDoc = () => JSON.stringify({ format: FishStore.BACKUP_FORMAT, version: FishStore.BACKUP_VERSION, exported: new Date().toISOString(), lists: { tanks: store.lists.tanks, log: store.lists.log, supplies: store.lists.supplies, notes: [], deleted: store.lists.deleted } }, null, 2);
+  const autoStamp = async () => { try { const t = await store.backend.read(AUTO_FILE); const d = t ? JSON.parse(t) : null; const ms = d && Date.parse(d.exported); return ms ? { at: ms, iso: d.exported, text: t } : null; } catch (e) { return null; } };
+  async function showAuto() {
+    const a = await autoStamp();
+    $("auto_info").textContent = a ? `Automatic Backup: ${when(a.iso)}` : "Automatic Backup: None Yet (Made Weekly)";
+    $("autorestore").classList.toggle("hidden", !a);
+    $("autoshare").classList.toggle("hidden", !a);
+    if (!confirmAuto) $("autorestore").textContent = "↩️ Restore Automatic Backup";
+    return a;
+  }
+  let autoBusy = false;
+  async function autoBackup() {
+    if (autoBusy) return false;
+    autoBusy = true;
+    try {
+      if (store.isEmpty()) return false;
+      const a = await autoStamp();
+      if (a && Date.now() - a.at < WEEK && a.at <= Date.now() + 86400000) return false;
+      let tried = 0; try { tried = Number(window.localStorage.getItem(AUTO_TRY)) || 0; } catch (e) {}
+      if (tried && Date.now() - tried < WEEK && tried <= Date.now()) return false; // a failed try is not repeated for a week
+      try { window.localStorage.setItem(AUTO_TRY, String(Date.now())); } catch (e) {}
+      try {
+        // written safely: the new copy first, then the real one, then read back
+        const text = await lockRun(async () => { const t = autoDoc(); await store.backend.write(`${AUTO_FILE}.new`, t); await store.backend.write(AUTO_FILE, t); return t; });
+        if ((await store.backend.read(AUTO_FILE)) !== text) throw new Error("it didn't read back the same");
+        try { window.localStorage.removeItem(AUTO_TRY); } catch (e) {}
+      } catch (e) { noteProblem(`Error: Automatic backup failed: ${(e && e.message) || e}`); return false; }
+      await showAuto().catch(() => {});
+      return true;
+    } finally { autoBusy = false; }
+  }
+  let confirmAuto = false, autoTimer = null;
+  $("autorestore").addEventListener("click", async () => {
+    if (!confirmAuto) {
+      confirmAuto = true; $("autorestore").textContent = "Tap Again To Restore";
+      const a = await autoStamp();
+      say(a ? `Restoring puts the phone back as it was on ${when(a.iso)}. Anything logged since is lost (Undo Last Import can bring it back). Tap again to restore.` : "⚠️ There's no automatic backup to restore.", a ? "warn" : "bad");
+      clearTimeout(autoTimer); autoTimer = setTimeout(() => { confirmAuto = false; $("autorestore").textContent = "↩️ Restore Automatic Backup"; }, 5000);
+      return;
+    }
+    confirmAuto = false; clearTimeout(autoTimer);
+    $("autorestore").textContent = "↩️ Restore Automatic Backup"; $("autorestore").disabled = true;
+    try {
+      const a = await autoStamp();
+      if (!a) throw new Error("there's no automatic backup");
+      const parsed = FishStore.parseBackup(a.text);
+      if (!parsed.ok) throw new Error(parsed.error);
+      const c = await lockRun(async () => {
+        if (window.FishSync) await store.backend.write(FishSync.STATE_FILE, "");
+        if (window.FishSync && !store.isEmpty()) await store.backend.write(FishSync.SNAPSHOT_FILE, JSON.stringify({ at: Date.now(), phone: store.lists, why: "import" }));
+        const n = await store.importBackup(parsed);
+        await store.load();
+        return n;
+      });
+      if (local) local.notify();
+      render();
+      say(`✅ Restored the automatic backup from ${when(a.iso)}: ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")}, ${plural(c.supplies, "supply", "supplies")}.`, "ok");
+      if (window.FishSync) showRestore();
+    } catch (e) {
+      try { await lockRun(() => store.load()); if (local) local.notify(); render(); } catch (e2) {}
+      say(`⚠️ Couldn't restore the automatic backup: ${(e && e.message) || e}. Try again.`, "bad");
+    }
+    $("autorestore").disabled = false;
+  });
+  $("autoshare").addEventListener("click", async () => {
+    try {
+      const a = await autoStamp();
+      if (!a) throw new Error("there's no automatic backup");
+      const save = window.ARC && window.ARC.saveFile;
+      if (!save) throw new Error("sharing works in the phone app");
+      const name = `siphon-auto-backup-${a.iso.slice(0, 10)}.json`;
+      const msg = await save({ name, text: a.text, mime: "application/json" });
+      say(`✅ ${msg || `Shared ${name}`}`, "ok");
+    } catch (e) { say(`⚠️ Couldn't share the automatic backup: ${(e && e.message) || e}.`, "bad"); }
+  });
+
+  store.load().then(async () => { await loadOwner(); render(); show("card"); started = window.HAAuth ? haStart() : null; autoBackup().catch(() => {}); showAuto().catch(() => {}); return started; }).catch((e) => { $("dataview").classList.remove("hidden"); say(`⚠️ Couldn't open the phone data: ${e.message || e}. Close the app and open it again.`, "bad"); });
 })();

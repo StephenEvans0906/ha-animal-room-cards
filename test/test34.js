@@ -28,7 +28,7 @@ const backup = (over = {}) => J({
   assert.strictEqual(p.lists.tanks[2].status, "completed", "status kept");
   assert.ok(p.lists.tanks.every((x) => x.uid && x.uid.startsWith("local-")), "local uids assigned");
   assert.ok(!("notes" in p.lists), "HA-only notes are not imported");
-  for (const [bad, msg] of [["", "not readable"], ["{}", "isn't a Fish Room backup"], [J({ format: "fish-room-backup", version: 2, lists: {} }), "newer version"], [J({ format: "fish-room-backup", version: 1 }), "no data"], [J({ format: "fish-room-backup", version: 1, lists: { log: {} } }), "log list is damaged"]]) {
+  for (const [bad, msg] of [["", "not readable"], ["{}", "isn't a Siphon backup"], [J({ format: "fish-room-backup", version: 2, lists: {} }), "newer version"], [J({ format: "fish-room-backup", version: 1 }), "no data"], [J({ format: "fish-room-backup", version: 1, lists: { log: {} } }), "log list is damaged"]]) {
     const r = FS.parseBackup(bad);
     assert.ok(!r.ok && r.error.includes(msg), `refuses ${J(bad).slice(0, 40)}: ${r.error}`);
   }
@@ -73,7 +73,7 @@ const backup = (over = {}) => J({
   $("pasteopen").click(); $("pastego").click();
   assert.ok(t("msg").includes("Paste the backup first"), "empty paste refused");
   $("pastetext").value = '{"format":"something"}'; $("pastego").click();
-  assert.ok($("msg").classList.contains("bad") && t("msg").includes("isn't a Fish Room backup"), "wrong file refused");
+  assert.ok($("msg").classList.contains("bad") && t("msg").includes("isn't a Siphon backup"), "wrong file refused");
   $("pastetext").value = backup(); $("pastego").click();
   assert.ok(!$("preview").classList.contains("hidden"), "preview shown");
   assert.strictEqual([t("p_tanks"), t("p_log"), t("p_sup")].join(","), "3,2,1", "preview counts");
