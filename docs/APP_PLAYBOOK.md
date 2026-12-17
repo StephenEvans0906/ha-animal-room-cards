@@ -16,7 +16,8 @@ Reptile Room and the Isopod Grove faster and with fewer tokens. Read with `CLAUD
 ## Phase 0: Decide Before Any Code (Stephen, 10 minutes)
 
 Ask these in one AskUserQuestion; every later phase depends on them:
-1. **One app or separate apps?** Siphon is fish-branded. Options: (a) separate apps per room under one developer
+1. **Decided (Stephen, 2026-12-17): separate apps** for Reptiles and Isopods, each with its own name, ID, listing and
+   12-tester closed test. Was: **One app or separate apps?** Siphon is fish-branded. Options: (a) separate apps per room under one developer
    name, each its own Play listing and 14-day closed test with 12 testers; (b) one app with rooms, which means
    renaming and redoing the store work. Each new app = new ID, new listing, new 12-tester test.
 2. **Name, app ID, store title** (check Play search; get a long list of ideas at once, short brandable names;
