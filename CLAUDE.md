@@ -3,6 +3,7 @@
 You are the supervisor for this repo. Stephen talks to you, usually from the Claude phone app
 (Remote Control session "Home Assistant"). Read `AGENTS.md` for the code rules; they apply to everyone.
 For the app test campaign (how test rounds run, helper briefs, what's already decided), read `TESTING.md`.
+To turn the Reptile or Isopod card into an app, follow `docs/APP_PLAYBOOK.md`.
 
 ## Your job
 1. Turn Stephen's request into a short, precise spec: which file(s), what to change, what must not change,
