@@ -44,7 +44,7 @@
     if (card) return true;
     if (!local || !window.customElements || !customElements.get("fish-room-card")) return false;
     card = document.createElement("fish-room-card");
-    card.setConfig({ type: "custom:fish-room-card", ask: false, title: "Siphon", pro_gate: true, free_tanks: 5, samples: true });
+    card.setConfig({ type: "custom:fish-room-card", ask: false, title: "Siphon", pro_gate: true, free_tanks: 5, samples: true, units_pref: true });
     fitToast();
     $("cardhost").appendChild(card);
     card.hass = local.hass;
@@ -60,6 +60,18 @@
     $("back").classList.toggle("hidden", !startCard());
     window.scrollTo(0, 0);
   }
+  // Units: Temperature °F / °C is a per-phone choice (the data stays °F); the card reads the pref on every render
+  const TEMP_UNIT = "fishroom/pref.tempUnit";
+  const tempUnit = () => { try { return window.localStorage.getItem(TEMP_UNIT) === "C" ? "C" : "F"; } catch (e) { return "F"; } };
+  const showTempUnit = () => { $("tempunit").textContent = `Temperature: °${tempUnit()}`; };
+  showTempUnit();
+  $("tempunit").addEventListener("click", () => {
+    const next = tempUnit() === "C" ? "F" : "C";
+    try { window.localStorage.setItem(TEMP_UNIT, next); } catch (e) { toast({ message: "⚠️ Couldn't Save That Choice On This Phone" }); return; }
+    showTempUnit();
+    if (card && card._render) card._render();
+    toast({ message: `✅ Temperature In °${next}` });
+  });
   $("dataopen").addEventListener("click", () => { if (!keepMsg) $("msg").className = "msg hidden"; keepMsg = false; show("data"); });
   $("back").addEventListener("click", () => show("card"));
 

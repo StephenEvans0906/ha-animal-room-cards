@@ -868,7 +868,7 @@ class RoomCardBase extends HTMLElement {
   _editLogHtml(l) {
     const d = l._d || parse(l.description);
     const f = this._editFields(d);
-    const val = (k) => (k === "price" && d[k] != null && d[k] !== "" ? (+d[k]).toFixed(2).replace(/\.00$/, "") : d[k] ?? "");
+    const val = (k) => this._editInput(k, d) ?? (k === "price" && d[k] != null && d[k] !== "" ? (+d[k]).toFixed(2).replace(/\.00$/, "") : d[k] ?? "");
     return `<div class="logedit"><div class="muted small">Editing ${esc(this._editLogHeader(l))}</div>
       ${f.map(([k, label, kind]) => kind === "select" ? `<label>${esc(label)}<select id="le_${esc(k)}">${(this._editOptions(k, d) || []).map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(this._editShown(k, d)) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`
         : `<label>${esc(label)}<input id="le_${esc(k)}" ${kind === "num" ? 'inputmode="decimal"' : ""} ${k === "date" ? 'type="date"' : ""} value="${esc(val(k))}"></label>`).join("")}
@@ -877,6 +877,8 @@ class RoomCardBase extends HTMLElement {
   _editOptions() { return []; }
   // the value a select shows for an entry (a card can show a default for a value that was never saved)
   _editShown(k, d) { return d[k] ?? ""; }
+  // a card can show a number field in another form than stored (null = as stored); a left-alone box is kept as saved
+  _editInput() { return null; }
   // hooks: values this kind of entry can't lose, and a note for the Saved toast
   _editRequired() { return []; }
   // with _rules(): which number rule an Edit Entry field follows, and its name in a refusal
@@ -910,7 +912,7 @@ class RoomCardBase extends HTMLElement {
       if (v === "") { delete d[k]; continue; }
       if (kind === "num" && this._rules()) {
         // a value left exactly as it was shown is kept as saved (older entries may not fit today's rules)
-        const shown = k === "price" && old[k] != null && old[k] !== "" ? (+old[k]).toFixed(2).replace(/\.00$/, "") : String(old[k] ?? "");
+        const shown = this._editInput(k, old) ?? (k === "price" && old[k] != null && old[k] !== "" ? (+old[k]).toFixed(2).replace(/\.00$/, "") : String(old[k] ?? ""));
         if (v === shown.trim()) continue;
         const x = this._editNum(v, k, label); if (x.err) { this._toast(x.err); return; } d[k] = x.v;
       }

@@ -3,7 +3,7 @@
 **App name (title, max 30):** Siphon: Aquarium & Fish Tank
 **Package (permanent):** app.siphon.tanks
 **Category:** Lifestyle (or Tools) · **Tags:** aquarium, fish, pets
-**Contains ads:** No · **In-app purchases:** No
+**Contains ads:** No · **In-app purchases:** No (closed test: Pro is unlocked for every tester; change to Yes when Play Billing is added at launch)
 **Contact email:** siphon.app.help@gmail.com
 
 **Privacy policy:** https://stephenevans0906.github.io/ha-animal-room-cards/privacy.html
@@ -25,7 +25,7 @@ Livestock That Stays Right
 • Counts that follow what you log: added, born, sold, lost, recounted
 • Shrimp colony estimates from your last count
 • Molts, berried females and breeding notes
-• Undo and delete anything; the counts go back the way they were
+• Undo or delete entries: the counts go back, and anything that can't (a newer count, say) tells you why
 
 Sales And Spending (Optional)
 • Purchases and sales by tank and category, this year or any year
