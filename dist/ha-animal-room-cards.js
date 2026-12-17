@@ -239,7 +239,10 @@ class RoomCardBase extends HTMLElement {
     }, true);
   }
   connectedCallback() { if (this._hass && !this._subs) this._subscribe(); }
-  disconnectedCallback() { (this._subs || []).forEach((p) => p.then((u) => u && u()).catch(() => {})); this._subs = null; }
+  disconnectedCallback() {
+    if (this._onArcPop) window.removeEventListener("popstate", this._onArcPop);
+    this._arcPushed = false; this._arcIgnore = 0;
+    (this._subs || []).forEach((p) => p.then((u) => u && u()).catch(() => {})); this._subs = null; }
   _subscribe() {
     if (!this._hass || this._subs) return;
     const c = this._hass.connection;
@@ -949,6 +952,40 @@ class RoomCardBase extends HTMLElement {
     this._skipLe = false;
     const ov = r.getElementById("ov"); if (ov && snap.scroll != null && sameView) ov.scrollTop = snap.scroll;
     if (this._state.asking && this._state.askText) { const t = r.getElementById("asktext"); if (t) t.value = this._state.askText; }
+    this._historySync();
+  }
+  // Phone/browser Back closes the popup instead of leaving the page. While any popup (#ov) is on screen the card owns exactly ONE
+  // extra history entry (same URL, only a state marker; no location-changed, so Home Assistant's router never sees it). Back (a popstate
+  // where our marker is gone) closes the top layer like ✕. Closing any other way pops the entry again. The standalone Android app
+  // handles Back itself (app.js sets ARC.appBack), so it never adds entries. Several cards on a page each use their own marker id.
+  _historySync() {
+    if (window.ARC && window.ARC.appBack) return;
+    const open = !!(this.shadowRoot && this.shadowRoot.getElementById("ov"));
+    if (open && !this._arcPushed) {
+      this._arcId = this._arcId || ("c" + Math.random().toString(36).slice(2));
+      const prev = history.state && typeof history.state === "object" ? history.state : {};
+      try { history.pushState({ ...prev, arcPopup: this._arcId }, ""); } catch (e) { return; }
+      this._arcPushed = true;
+      if (!this._onArcPop) this._onArcPop = () => this._arcPop();
+      window.addEventListener("popstate", this._onArcPop);
+    } else if (!open && this._arcPushed) {
+      this._arcPushed = false;
+      this._arcIgnore = (this._arcIgnore || 0) + 1;
+      history.back();
+    }
+  }
+  _arcPop() {
+    if (this._arcIgnore) { this._arcIgnore--; return; } // the popstate from our own history.back()
+    if (!this._arcPushed) return;
+    if (history.state && history.state.arcPopup === this._arcId) return; // our entry is still current
+    this._arcPushed = false; // Back already used it up
+    // one layer, like ✕; if the card refuses (unsaved edits, it toasts) the popup stays and the sync below puts the entry back
+    if (this._backdropClose("x") && !this._closeTo()) this._closeAll();
+    this._historySync();
+  }
+  _closeAll() {
+    Object.assign(this._state, { open: null, modal: null, confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, bcat: null, bfor: "", saleType: "Sold", saleFor: "", saleCat: null });
+    this._render();
   }
   // a tap outside a popup (how: "outside") or its ✕ ("x") closes it; a card can say no (typed text that isn't saved yet)
   _backdropClose() { return true; }
@@ -969,7 +1006,7 @@ class RoomCardBase extends HTMLElement {
     r.getElementById("askbtn")?.addEventListener("click", () => this._ask(askService));
     r.getElementById("asktext")?.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); this._ask(askService); } });
     r.getElementById("ansclose")?.addEventListener("click", () => { s.answer = null; s.askConv = null; this._render(); });
-    const close = () => { Object.assign(s, { open: null, modal: null, confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, bcat: null, bfor: "", saleType: "Sold", saleFor: "", saleCat: null }); this._render(); };
+    const close = () => this._closeAll();
     r.getElementById("close")?.addEventListener("click", () => { if (this._backdropClose("x") && !this._closeTo()) close(); });
     const ov = r.getElementById("ov"); if (ov) ov.addEventListener("click", (e) => { if (e.target === ov && this._backdropClose("outside") && !this._closeTo()) close(); });
     const openBuy = () => { Object.assign(s, { modal: "buy", bcat: null, bfor: "", bwhatSel: null, bsup: false, bsupName: "", bsupTouched: false, open: null, editing: null, editLog: null, confirmDel: null }); this._render(); };

@@ -460,6 +460,8 @@
       await haSync();
     } catch (e) { haView("out"); say(`⚠️ ${(e && e.message) || e}`, "bad"); }
   }
+  // the app handles Back itself (goBack below), so the cards must not add browser-history entries for popups
+  window.ARC = window.ARC || {}; window.ARC.appBack = true;
   // Android back button: step back inside the app (inline edit -> popup -> Phone Data -> card) before leaving it.
   function goBack() {
     if (card && !$("cardview").classList.contains("hidden")) {
