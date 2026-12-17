@@ -191,5 +191,11 @@ async function boot(lists, { without = [] } = {}) {
     await h.open("Cz"); h.set("ev", "sale", "change"); await tick();
     assert.ok(/Category: Inverts/.test(h.R.querySelector(".catline").textContent));
   }
+  // a tank with no water-change schedule shows no status line on its tile (Last WC says it all)
+  {
+    const h = await boot({ tanks: [rec("Nw", { id: "nw", name: "Nw", group: "Fish", wcDays: 0 }), rec("Sw", { id: "sw", name: "Sw", group: "Fish", wcDays: 7 })] });
+    const tile = (n) => [...h.R.querySelectorAll("[data-open]")].find((b) => b.textContent.includes(n));
+    assert.ok(!tile("Nw").querySelector(".tstat") && tile("Sw").querySelector(".tstat"));
+  }
   console.log("test58 ok");
 })().catch((e) => { console.error(e); process.exit(1); });

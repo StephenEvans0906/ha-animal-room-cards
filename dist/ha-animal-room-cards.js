@@ -3702,7 +3702,7 @@ class FishRoomCard extends RoomCardBase {
     const oor = t.outRange.slice(0, 2).map((x) => `${wpName(x.p)} ${fmtNum(x.v)}`).join(", ") + (t.outRange.length > 2 ? ` +${t.outRange.length - 2}` : "");
     return `<button class="tile st-${t.status === "ok" && warnTile ? "due" : t.status}" data-open="${esc(t.uid)}">
       <div class="tname">${esc(t.name)}</div>${this._show("size") ? `<div class="tsub">${esc(t.size || "")}</div>` : ""}
-      ${this._show("status") ? `<div class="tstat${t.status === "none" || String(t.wcDays) === "0" ? " quiet" : ""}">${esc(t.statusText)}</div>` : ""}
+      ${this._show("status") && (t.planned || String(t.wcDays) !== "0") ? `<div class="tstat${t.status === "none" ? " quiet" : ""}">${esc(t.statusText)}</div>` : ""}
       ${t.lastWc && !t.planned && this._show("lastwc") ? `<div class="tsub">Last WC ${esc(agoT(t.lastWc._d.date))}${t.lastWc._d.pct ? ` · ${esc(t.lastWc._d.pct)}%` : ""}</div>` : ""}
       ${t.started && this._show("since") ? `<div class="tsub">${realDate(String(t.started)) && String(t.started) > todayStr() ? "Starts" : "Since"} ${esc(String(sinceTxt(t.started)).replace(/ \(.*\)$/, ""))}</div>` : ""}
       ${!t.planned && this._show("count") ? `<div class="tsub">${esc(stockLine(t))}</div>` : ""}
