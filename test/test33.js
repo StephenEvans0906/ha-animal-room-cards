@@ -319,7 +319,7 @@ setTimeout(async () => {
     assert.ok(headRow.includes("pH") && headRow.includes("Nitrate (ppm)") && headRow.includes("Copper (ppm)") && headRow.includes("TDS (ppm)"), "log CSV value columns: " + headRow);
     assert.ok(logCsv.includes(`"'=Bob, ""the"" buyer"`), "CSV escapes quotes/commas and blocks formulas");
     const money = F._exportData("money", yr);
-    assert.ok(money.name === `fish-room-money-${yr}.csv` && money.text.includes("Sale") && money.text.includes("Expense") && !money.text.includes("Old net"), "money CSV is one year: " + money.text);
+    assert.ok(money.name === `siphon-money-${yr}.csv` && money.text.includes("Sale") && money.text.includes("Expense") && !money.text.includes("Old net"), "money CSV is one year: " + money.text);
     const bk = JSON.parse(F._exportData("json").text);
     assert.ok(bk.format === "fish-room-backup" && bk.lists.tanks.length === 3 && bk.lists.supplies.length >= 3 && bk.lists.notes[0].description === "Room notes", "backup has every list");
     r.getElementById("exportopen").click(); await tick();
@@ -329,11 +329,11 @@ setTimeout(async () => {
     w.URL.createObjectURL = () => (blobUrl = "blob:x"); w.URL.revokeObjectURL = () => {};
     w.HTMLAnchorElement.prototype.click = function () { dlName = this.download; };
     r.getElementById("ex_json").click(); await tick();
-    assert.ok(blobUrl && dlName === `fish-room-backup-${today}.json` && last().includes("✅ Downloaded fish-room-backup-"), "download toast: " + last());
+    assert.ok(blobUrl && dlName === `siphon-backup-${today}.json` && last().includes("✅ Downloaded siphon-backup-"), "download toast: " + last());
     let copied = "";
     Object.defineProperty(w.navigator, "clipboard", { value: { writeText: async (t) => { copied = t; } }, configurable: true });
     r.getElementById("ex_log_c").click(); await tick();
-    assert.ok(copied.startsWith("Date,Tank,Type") && last().includes("✅ Copied fish-room-log-"), "copy works");
+    assert.ok(copied.startsWith("Date,Tank,Type") && last().includes("✅ Copied siphon-log-"), "copy works");
     Object.defineProperty(w.navigator, "clipboard", { value: { writeText: async () => { throw new Error("denied"); } }, configurable: true });
     r.getElementById("ex_money_c").click(); await tick();
     assert.ok(last().includes("⚠️ Couldn't copy: denied"), "copy failure toast");

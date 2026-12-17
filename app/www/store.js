@@ -70,7 +70,7 @@
     };
   }
 
-  // ---- backup file (Export on the Fish Room page) ----
+  // ---- backup file (Export → Full Backup) ----
   // Returns {ok, error} or {ok, lists, counts, skipped, skippedBy, missing, empty, exported}.
   //   skipped    one line per record left out ("tanks: Name")
   //   skippedBy  {tanks: [names], log: [...], supplies: [...], deleted: [...]} the same records, per list
@@ -78,10 +78,10 @@
   //   empty      true when there is nothing to import (0 records)
   function parseBackup(text) {
     const doc = parseJson(String(text || "").trim());
-    if (!isObj(doc)) return { ok: false, error: "That isn't a Fish Room backup (not readable JSON)." };
-    if (doc.format !== BACKUP_FORMAT) return { ok: false, error: "That file isn't a Fish Room backup. Use the JSON Backup from Export on the Fish Room page." };
+    if (!isObj(doc)) return { ok: false, error: "That isn't a Siphon backup (not readable JSON)." };
+    if (doc.format !== BACKUP_FORMAT) return { ok: false, error: "That file isn't a Siphon backup. Use Export → Full Backup." };
     const version = doc.version == null ? 1 : doc.version; // the first backups had no version number
-    if (typeof version !== "number" || !Number.isInteger(version) || version < 1) return { ok: false, error: "That file isn't a Fish Room backup (its version number is damaged)." };
+    if (typeof version !== "number" || !Number.isInteger(version) || version < 1) return { ok: false, error: "That file isn't a Siphon backup (its version number is damaged)." };
     if (version > BACKUP_VERSION) return { ok: false, error: "This backup was made by a newer version. Update the app first." };
     if (!isObj(doc.lists)) return { ok: false, error: "The backup has no data in it." };
     const lists = {}, skipped = [], skippedBy = {}, missing = [];

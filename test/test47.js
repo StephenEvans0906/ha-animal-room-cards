@@ -557,7 +557,7 @@ const entry = (r) => P(r.ops.filter((o) => o.op === "add" && o.list === "log").p
     assert.ok(FS.parseBackup(doc(validLists, { version: undefined })).ok, "no version is version 1");
     assert.ok(FS.parseBackup(doc(validLists, { version: null })).ok);
     assert.ok(FS.parseBackup(doc(validLists, { version: 2 })).error.includes("newer version"));
-    for (const version of [0, -1, 1.5, "1", "abc", true, {}]) { const r = FS.parseBackup(doc(validLists, { version })); assert.ok(!r.ok && r.error.includes("isn't a Fish Room backup") && !r.error.includes("newer"), `version ${J(version)}: ${r.error}`); }
+    for (const version of [0, -1, 1.5, "1", "abc", true, {}]) { const r = FS.parseBackup(doc(validLists, { version })); assert.ok(!r.ok && r.error.includes("isn't a Siphon backup") && !r.error.includes("newer"), `version ${J(version)}: ${r.error}`); }
 
     // missing lists and empty backups are reported, not hidden
     const part = FS.parseBackup(doc({ tanks: validLists.tanks }));

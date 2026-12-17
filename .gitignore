@@ -3,3 +3,4 @@ test/preview/
 siphon-upload.jks
 siphon-upload-password.txt
 *.jks
+.claude/worktrees/
