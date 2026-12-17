@@ -301,7 +301,8 @@ const lg = (id, d, i = 1) => rec(`${d.date || "2026-12-01"} · ${id}`, { id, dat
     h.$("edsave").click(); await tick(40); assert.strictEqual(h.last(), "⚠️ Min For pH Can't Be Below 0");
     wr.querySelector(".r-lo").value = "6.5"; wr.querySelector(".r-hi").value = "-7"; h.$("edsave").click(); await tick(40); assert.strictEqual(h.last(), "⚠️ Max For pH Can't Be Below 0");
     wr.querySelector(".r-hi").value = "7.5"; h.R.querySelector("#rows_ls .r-count").value = "1,000"; h.set("ed_wcDays", "12.0"); h.$("edsave").click(); await tick(80);
-    assert.strictEqual(h.last(), "✅ Saved Beta"); assert.strictEqual(h.count("b", "Green Neon Tetra"), 1000); assert.strictEqual(h.tank("b").wcDays, 12);
+    assert.strictEqual(h.last(), "✅ Saved Beta · Count Logged"); assert.strictEqual(h.count("b", "Green Neon Tetra"), 1000);
+    { const c = h.logs().find((l) => l.type === "count" && l.what === "Green Neon Tetra"); assert.ok(c && c.count === 1000 && /Changed in Edit Tank/.test(c.note), "a count changed by hand is logged as a Count"); } assert.strictEqual(h.tank("b").wcDays, 12);
     assert.deepStrictEqual(h.tank("b").waterParams, [{ k: "ph", lo: 6.5, hi: 7.5 }]);
     await h.close();
     h.$("rackwc").click(); await tick(); h.set("rwc_pct", "25%"); h.$("rwcsave").click(); await tick(80); assert.ok(h.last().startsWith("✅"), h.last()); assert.strictEqual(h.logs().find((l) => l.type === "wc").pct, 25);

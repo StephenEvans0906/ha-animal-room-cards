@@ -72,7 +72,7 @@ changing the type in Edit Entry doesn't change fields · update check / store li
 "Moved to X" uses the old tank name · reserved name "General" · invisible characters in names · entry-form typing
 lost on Edit Tank + Cancel · delete toast showing the edited count · DST sortKey · deleting the Dec 10 then Dec 15
 filter clean leaves Dec 10 · Move undo being two saves · same-name gear sharing an fx key · long names cut in select
-boxes · Isopod header on 2 rows at 561px+ · a hand-changed count in Edit Tank is not a recount · Qty carrying
+boxes · Isopod header on 2 rows at 561px+ · a count changed in Edit Tank is logged as a Count entry (by design, so the history explains every number) · Qty carrying
 from a refused Sale to Expense · "undone" notice after a "Not saved" while storage is still full · supply delete
 being two saves (owner sync only) · the toast covering a button at 200% text (tap closes it) · no upper limit on
 Fed amount · old entries from before `fx` existed, edited to a new tank · "Import didn't finish" wording on

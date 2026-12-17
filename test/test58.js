@@ -197,5 +197,21 @@ async function boot(lists, { without = [] } = {}) {
     const tile = (n) => [...h.R.querySelectorAll("[data-open]")].find((b) => b.textContent.includes(n));
     assert.ok(!tile("Nw").querySelector(".tstat") && tile("Sw").querySelector(".tstat"));
   }
+  // a count changed in Edit Tank is logged as a Count; a renamed row, a blank count and an untouched row are not
+  {
+    const h = await boot({ tanks: [rec("Ec", { id: "ec", name: "Ec", group: "Fish", livestock: [{ name: "Neon", count: 10 }, { name: "Cory", count: 4 }, { name: "Pleco", count: 1 }, { name: "Snail", count: null }] })] });
+    await h.open("Ec"); h.$("editbtn").click(); await tick();
+    const rows = [...h.R.querySelectorAll("#rows_ls .erow")];
+    rows[0].querySelector(".r-count").value = "8";          // Neon 10 -> 8
+    rows[1].querySelector(".r-name").value = "Corydoras";   // renamed, same count
+    rows[3].querySelector(".r-count").value = "";           // stays blank
+    h.R.querySelector("[data-addrow=ls]").click(); await tick();
+    const nr = [...h.R.querySelectorAll("#rows_ls .erow")].at(-1); nr.querySelector(".r-name").value = "Otocinclus"; nr.querySelector(".r-count").value = "3";
+    h.$("edsave").click(); await tick(200);
+    assert.strictEqual(h.last(), "✅ Saved Ec · Count Logged", h.last());
+    const counts = h.st.lists.log.map((x) => P(x.description)).filter((d) => d.type === "count").map((d) => [d.what, d.count, d.note]).sort();
+    assert.deepStrictEqual(counts, [["Neon", 8, "Changed in Edit Tank (was 10)"], ["Otocinclus", 3, "Set in Edit Tank"]]);
+    const t = h.tankByName("Ec"); assert.deepStrictEqual(t.livestock.map((x) => [x.name, x.count]), [["Neon", 8], ["Corydoras", 4], ["Pleco", 1], ["Snail", null], ["Otocinclus", 3]]);
+  }
   console.log("test58 ok");
 })().catch((e) => { console.error(e); process.exit(1); });

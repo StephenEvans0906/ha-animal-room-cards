@@ -3422,9 +3422,30 @@ class FishRoomCard extends RoomCardBase {
     ["livestock", "equipmentList", "doses", "waterParams"].forEach((k) => { if (ch[k] && rowsKey(ch[k]) === rowsKey(raw[k])) delete ch[k]; });
     if (!Object.keys(ch).length) { this._toast("No Changes"); s.editing = null; this._render(); return; }
     s.busy = "tank"; this._render();
+    // a count changed by hand is also logged as a Count entry, so the history explains every number (a renamed row is not a count change)
+    const counted = [];
+    if (ch.livestock) {
+      const was = new Map((Array.isArray(raw.livestock) ? raw.livestock : []).filter((x) => x && x.name).map((x) => [String(x.name), x.count == null || x.count === "" ? null : +x.count]));
+      const gone = [...was.keys()].filter((n) => !ls.some((x) => x.name === n));
+      for (const x of ls) {
+        if (x.count == null) continue;
+        if (was.has(x.name)) { if (was.get(x.name) !== x.count) counted.push({ name: x.name, count: x.count, from: was.get(x.name) }); }
+        else if (!gone.some((n) => was.get(n) === x.count)) counted.push({ name: x.name, count: x.count, from: null });
+      }
+    }
+    s.busy = "tank"; this._render();
     const res = await this._script("fish_tank_update", { tank: t.id, changes: ch });
+    let extra = "";
+    if (res.ok && counted.length) {
+      const bad = [];
+      for (const c of counted) {
+        const r2 = await this._script("fish_log", { tank: t.id, type: "count", what: c.name, count: c.count, note: c.from == null ? "Set in Edit Tank" : `Changed in Edit Tank (was ${c.from})` });
+        if (!r2.ok) bad.push(c.name);
+      }
+      extra = bad.length ? ` · ⚠️ Count Not Logged: ${bad.join(", ")}` : ` · Count Logged`;
+    }
     s.busy = null;
-    if (res.ok) { this._toast(`✅ Saved ${fields.name}`); s.editing = null; } else this._toast(`⚠️ Not Saved: ${res.error}`);
+    if (res.ok) { this._toast(`✅ Saved ${fields.name}${extra}`); s.editing = null; } else this._toast(`⚠️ Not Saved: ${res.error}`);
     this._render();
   }
   _moveHtml(t, tanks) {
