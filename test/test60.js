@@ -45,6 +45,21 @@ async function boot(files, launchUrl, pre) {
   // a message after Cancel in the import preview is shown (not inside the preview that just closed)
   $("preview").classList.remove("hidden"); $("pcancel").focus(); $("pcancel").click(); await tick();
   assert.ok(!$("preview").contains($("msg")), "message not inside the closed preview"); assert.ok(/cancelled/i.test($("msg").textContent));
+  // Replace Everything keeps a copy first: Undo Last Import (tap twice) puts the phone back
+  {
+    const files = { "fishroom/tanks.json": J([{ uid: "u1", summary: "Mine", status: "needs_action", description: J({ id: "t1", name: "Mine", updated: 1, v: 1 }) }]) };
+    const { $, w } = await boot(files);
+    const bk = J({ format: "fish-room-backup", version: 1, lists: { tanks: [{ summary: "Other", status: "needs_action", description: J({ id: "o1", name: "Other", updated: 1, v: 1 }) }], log: [], supplies: [], deleted: [] } });
+    $("pasteopen").click(); $("pastetext").value = bk; $("pastego").click(); await tick();
+    assert.strictEqual($("pgo").textContent, "Replace Everything");
+    $("pgo").click(); await tick(150);
+    assert.ok(/"Other"/.test(files["fishroom/tanks.json"]) && !/"Mine"/.test(files["fishroom/tanks.json"]), "replaced");
+    assert.ok(/Undo Last Import is on this page/.test($("msg").textContent), $("msg").textContent);
+    assert.ok(!$("restore").classList.contains("hidden") && $("restore").textContent === "↩️ Undo Last Import", $("restore").textContent);
+    $("restore").click(); await tick(); $("restore").click(); await tick(150);
+    assert.ok(/restored to before the last import/.test($("msg").textContent), $("msg").textContent);
+    assert.ok(/"Mine"/.test(files["fishroom/tanks.json"]) && !/"Other"/.test(files["fishroom/tanks.json"]), "back as before the import"); void w;
+  }
   console.log("test60 ok");
   process.exit(0);
 })().catch((e) => { console.error("FAIL test60", e); process.exit(1); });

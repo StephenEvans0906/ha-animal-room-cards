@@ -200,9 +200,12 @@
     $("pgo").disabled = true;
     try {
       // waits for any save or sync to finish, and holds them off until it's done
+      let saved = false;
       const c = await lockRun(async () => {
         // the last sync's memory won't describe the phone any more: the next sync starts fresh and asks first
         if (window.FishSync) await store.backend.write(FishSync.STATE_FILE, "");
+        // keep a copy of what's on the phone first, so the import can be undone (Phone Data → Undo Last Import)
+        if (window.FishSync && !store.isEmpty()) { await store.backend.write(FishSync.SNAPSHOT_FILE, JSON.stringify({ at: Date.now(), phone: store.lists, why: "import" })); saved = true; }
         const n = await store.importBackup(pending);
         await store.load();
         return n;
@@ -212,7 +215,8 @@
       $("preview").classList.add("hidden"); $("pastebox").classList.add("hidden"); $("pastetext").value = "";
       render();
       show("data");
-      say(`✅ Imported ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")} and ${plural(c.supplies, "supply", "supplies")}.`, "ok");
+      say(`✅ Imported ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")} and ${plural(c.supplies, "supply", "supplies")}.${saved ? " Changed your mind? Undo Last Import is on this page." : ""}`, "ok");
+      if (window.FishSync) showRestore();
     } catch (e) {
       // part of it may have been written: read back what's really saved, so the card and the phone agree
       let reread = true;
@@ -633,23 +637,28 @@
   setInterval(newDay, 60000);
 
   // ---- undo the last sync on this phone: put back the copy saved just before it ----
-  let confirmRestore = false, restoreTimer = null;
+  let confirmRestore = false, restoreTimer = null, restoreWhy = "sync";
+  const restoreLabel = () => (restoreWhy === "import" ? "↩️ Undo Last Import" : "↩️ Undo Last Sync On This Phone");
   async function showRestore() {
     const snap = await readJson(FishSync.SNAPSHOT_FILE).catch(() => null);
     const ok = !!(snap && snap.phone && snap.at);
+    restoreWhy = ok && snap.why === "import" ? "import" : "sync";
     $("restore").classList.toggle("hidden", !ok);
     $("restore_hint").classList.toggle("hidden", !ok);
-    if (ok) $("restore_hint").textContent = `Copy saved ${when(new Date(snap.at).toISOString())}. That's from before the last sync that changed or removed records on this phone. Restoring puts the phone back as it was then (anything logged here since is lost); the next sync will ask before changing anything.`;
+    if (!confirmRestore) $("restore").textContent = restoreLabel();
+    if (ok) $("restore_hint").textContent = restoreWhy === "import"
+      ? `Copy saved ${when(new Date(snap.at).toISOString())}, just before a backup was imported. Undoing puts the phone back as it was then (anything logged here since is lost).`
+      : `Copy saved ${when(new Date(snap.at).toISOString())}. That's from before the last sync that changed or removed records on this phone. Restoring puts the phone back as it was then (anything logged here since is lost); the next sync will ask before changing anything.`;
     return snap;
   }
   $("restore").addEventListener("click", async () => {
     if (!confirmRestore) {
       confirmRestore = true; $("restore").textContent = "Tap Again To Restore";
-      clearTimeout(restoreTimer); restoreTimer = setTimeout(() => { confirmRestore = false; $("restore").textContent = "↩️ Undo Last Sync On This Phone"; }, 5000);
+      clearTimeout(restoreTimer); restoreTimer = setTimeout(() => { confirmRestore = false; $("restore").textContent = restoreLabel(); }, 5000);
       return;
     }
     confirmRestore = false; clearTimeout(restoreTimer);
-    $("restore").textContent = "↩️ Undo Last Sync On This Phone";
+    $("restore").textContent = restoreLabel();
     $("restore").disabled = true;
     try {
       const snap = await showRestore();
@@ -660,7 +669,7 @@
       });
       if (local) local.notify();
       render();
-      say(`✅ Phone restored to before the last sync: ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")}, ${plural(c.supplies, "supply", "supplies")}. The next sync will ask first.`, "ok");
+      say(`✅ Phone restored to before the last ${restoreWhy === "import" ? "import" : "sync"}: ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")}, ${plural(c.supplies, "supply", "supplies")}. The next sync will ask first.`, "ok");
     } catch (e) { say(`⚠️ Couldn't restore: ${(e && e.message) || e}. Try again.`, "bad"); }
     $("restore").disabled = false;
   });
@@ -715,19 +724,33 @@
     ];
   };
   // removes every sample tank, log entry and supply, with a deletion marker for each, in one save
+  // a sample tank the user has made their own (renamed it, or logged something of their own on it) is kept: it and its
+  // entries stop being samples. Everything else marked sample goes. Returns {removed, kept: [names]}.
   async function clearSamples() {
-    const isSample = (it) => { try { return JSON.parse(it.description).sample === true; } catch (e) { return false; } };
-    const ops = [], now = Date.now();
+    const rec = (it) => { try { return JSON.parse(it.description) || {}; } catch (e) { return {}; } };
+    const isSample = (it) => rec(it).sample === true;
+    const ops = [], now = Date.now(), kept = [], keepIds = new Set();
+    for (const it of store.lists.tanks) {
+      if (!isSample(it)) continue;
+      const d = rec(it);
+      const renamed = !/^Sample: /.test(String(it.summary || ""));
+      const used = store.lists.log.some((l) => { const x = rec(l); return x.tankId === d.id && x.sample !== true; });
+      if (renamed || used) { keepIds.add(d.id); kept.push(it.summary); }
+    }
+    const unSample = (it) => { const d = rec(it); delete d.sample; return JSON.stringify({ ...d, updated: now }); };
+    for (const it of store.lists.tanks) if (isSample(it) && keepIds.has(rec(it).id)) ops.push({ op: "update", list: "tanks", uid: it.uid, description: unSample(it) });
+    for (const it of store.lists.log) if (isSample(it) && keepIds.has(rec(it).tankId)) ops.push({ op: "update", list: "log", uid: it.uid, description: unSample(it) });
     for (const [list, name] of [["tanks", "tanks"], ["log", "log"], ["supplies", "supplies"]]) {
       for (const it of store.lists[list]) {
         if (!isSample(it)) continue;
+        if (list === "tanks" ? keepIds.has(rec(it).id) : list === "log" ? keepIds.has(rec(it).tankId) : false) continue;
         ops.push({ op: "remove", list, uid: it.uid });
         const id = JSON.parse(it.description).id;
         if (id != null && id !== "") ops.push({ op: "add", list: "deleted", summary: String(id), description: JSON.stringify({ id: String(id), list: name, deleted: now, summary: it.summary, v: 1 }) });
       }
     }
     if (ops.length) await store.applyOps(ops);
-    return ops.filter((o) => o.op === "remove").length;
+    return { removed: ops.filter((o) => o.op === "remove").length, kept };
   }
   document.addEventListener("siphon-samples", async () => {
     if (sampleBusy) return;
@@ -754,9 +777,9 @@
     sampleBusy = true;
     try {
       if (!local) throw new Error("the app isn't ready yet");
-      await lockRun(() => clearSamples());
+      const res = await lockRun(() => clearSamples());
       local.notify();
-      toast({ message: "✅ Samples Cleared" });
+      toast({ message: res.kept.length ? `✅ Samples Cleared · Kept ${res.kept.join(", ")} (You've Used It)` : "✅ Samples Cleared" });
     } catch (e) { toast({ message: `⚠️ Not Cleared: ${(e && e.message) || e}` }); }
     finally { sampleBusy = false; }
   });

@@ -75,7 +75,11 @@ const recs = (files, n) => list(files, n).map((x) => ({ ...x, d: P(x.description
   assert.ok(r.response.ok); await tick(100);
   assert.strictEqual(card._activeTankCount(), 1, "a real tank counts");
   const sampleLogIds = logs.map((l) => l.d.id), sampleTankIds = tanks.map((t) => t.d.id);
-  root().getElementById("clearsamples").click(); await tick(400);
+  // one tap only arms it; the second (a moment later) clears
+  root().getElementById("clearsamples").click(); await tick(50);
+  assert.strictEqual(root().getElementById("clearsamples").textContent, "Tap Again To Clear");
+  assert.strictEqual(recs(files, "tanks").length, 4, "nothing cleared on one tap");
+  await tick(600); root().getElementById("clearsamples").click(); await tick(400);
   assert.ok(/✅ Samples Cleared/.test($("toasttext").textContent), $("toasttext").textContent);
   tanks = recs(files, "tanks"); logs = recs(files, "log");
   assert.deepStrictEqual(tanks.map((t) => t.summary), ["Real Tank"]);
@@ -90,6 +94,23 @@ const recs = (files, n) => list(files, n).map((x) => ({ ...x, d: P(x.description
   w.document.dispatchEvent(new w.CustomEvent("siphon-samples")); await tick(100);
   assert.ok(/Linked To Home Assistant/.test($("toasttext").textContent), $("toasttext").textContent);
   assert.strictEqual(list(files, "tanks").length, 0);
+  // a sample tank the user has used (logged on, or renamed) is kept and stops being a sample
+  {
+    let { w, files, $, root } = await boot({});
+    root().getElementById("trysamples").click(); await tick(400);
+    const card = root().host;
+    const send = (service, data) => card._hass.connection.sendMessagePromise({ type: "call_service", domain: "script", service, service_data: data });
+    const betta = recs(files, "tanks").find((t) => /Betta/.test(t.summary)), shrimp = recs(files, "tanks").find((t) => /Shrimp/.test(t.summary));
+    assert.ok((await send("fish_log", { tank: betta.d.id, type: "wc", pct: 30 })).response.ok);
+    assert.ok((await send("fish_tank_update", { tank: shrimp.d.id, changes: { name: "My Rack" } })).response.ok);
+    await tick(100);
+    root().getElementById("clearsamples").click(); await tick(650); root().getElementById("clearsamples").click(); await tick(400);
+    assert.ok(/Kept .*You've Used It/.test($("toasttext").textContent), $("toasttext").textContent);
+    const left = recs(files, "tanks");
+    assert.deepStrictEqual(left.map((t) => t.summary).sort(), ["My Rack", betta.summary].sort());
+    assert.ok(left.every((t) => t.d.sample !== true), "kept tanks are no longer samples");
+    assert.ok(recs(files, "log").every((l) => l.d.sample !== true && [betta.d.id, shrimp.d.id].includes(l.d.tankId)), "their entries are kept as real ones; the other sample's entries are gone");
+  }
   console.log("test66 ok");
   process.exit(0);
 })().catch((e) => { console.error("FAIL test66", e); process.exit(1); });

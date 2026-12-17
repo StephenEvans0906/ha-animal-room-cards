@@ -365,8 +365,8 @@ class RoomCardBase extends HTMLElement {
     if (busyKey) { this._state.busy = busyKey; this._render(); }
     const r = await this._script(service, data);
     if (busyKey) { this._state.busy = null; }
-    if (r.ok && r.id && eid) this._toastUndo(`✅ Logged: ${r.summary}${toastSuffix}`, eid, r.id);
-    else if (r.ok) this._toast(`✅ Logged: ${r.summary}${toastSuffix}`);
+    if (r.ok && r.id && eid) this._toastUndo(`✅ Logged: ${r.summary}${r.note ? ` · ${r.note}` : ""}${toastSuffix}`, eid, r.id);
+    else if (r.ok) this._toast(`✅ Logged: ${r.summary}${r.note ? ` · ${r.note}` : ""}${toastSuffix}`);
     else this._toast(`⚠️ Not Saved: ${r.error || "unknown error"}`);
     this._render();
     return r.ok;
@@ -1327,6 +1327,7 @@ Object.assign(ARC, {
     if (a.detail) summary += a.detail;
 
     const ops = [];
+    let note = "";
     const changesTank = t && ((["sale", "loss", "added", "count", "birth"].includes(ev) && given(a.count) && (a.count !== 0 || ev === "count")) || ev === "filter");
     // fx: what this entry did to which tank, so removing the entry can put exactly that back.
     // An entry of a kind that can change a tank always gets one, even {tank} alone (it changed nothing).
@@ -1335,7 +1336,17 @@ Object.assign(ARC, {
     if (changesTank) {
       let titem = null;
       for (const it of tankItems) if ((parse(it.description) || {}).id === t.id) titem = it;
-      const { tank: nt, fx } = tankEffect(t, ev, str(a.what).toLowerCase().trim(), given(a.count) ? toInt(a.count) : 0, d, a.what, a.as_new === true, opts.exactRow === true);
+      let { tank: nt, fx } = tankEffect(t, ev, str(a.what).toLowerCase().trim(), given(a.count) ? toInt(a.count) : 0, d, a.what, a.as_new === true, opts.exactRow === true);
+      // dated before a Count of the same animals (a later date): that Count already includes it, so the number is left as is
+      if (fx && typeof fx.row === "string" && !fx.made) {
+        const later = items(lists, "log").map((x) => parse(x.description)).filter((o) => isObj(o) && o.type === "count" && onTank(o, t.id) && validDate(o.date) && o.date > d
+          && (isObj(o.fx) && typeof o.fx.row === "string" ? o.fx.row === fx.row : nameKey(o.what) === nameKey(fx.row)));
+        if (later.length) {
+          const c = later.reduce((x, y) => (y.date > x.date ? y : x));
+          nt = t; fx = null; e.fx = { tank: t.id };
+          note = `Count Left As Is: Counted ${c.date}`;
+        }
+      }
       if (titem) {
         if (!same(nt, t)) ops.push({ op: "update", list: "tanks", uid: titem.uid, description: JSON.stringify(stamp(nt, now)) });
         if (fx && fx.gear) lateCleanBefore(fx, t, items(lists, "log").map((x) => parse(x.description)).filter(isObj), d);
@@ -1343,7 +1354,7 @@ Object.assign(ARC, {
       }
     }
     ops.push({ op: "add", list: "log", summary, description: JSON.stringify(e) });
-    return { result: { ok: true, summary, tank: t ? t.name : "General", id }, ops };
+    return { result: { ok: true, summary, tank: t ? t.name : "General", id, ...(note ? { note } : {}) }, ops };
   }
 
   // The tank side effects of a log entry: livestock counts, or filter "last cleaned" dates.
@@ -3194,8 +3205,8 @@ class FishRoomCard extends RoomCardBase {
           } else supNote = ` · ⚠️ Supplies Not Changed: ${w.error}`;
         } else if (res.ok && wantSup) supNote = ` · ⚠️ Not added to Supplies: no supply matches "${what}"`;
         s.busy = null;
-        if (res.ok && res.id) this._toastUndo(`✅ Logged: ${res.summary}${supNote}`, F_LOG, res.id, more);
-        else if (res.ok) this._toast(`✅ Logged: ${res.summary}${supNote}`);
+        if (res.ok && res.id) this._toastUndo(`✅ Logged: ${res.summary}${res.note ? ` · ${res.note}` : ""}${supNote}`, F_LOG, res.id, more);
+        else if (res.ok) this._toast(`✅ Logged: ${res.summary}${res.note ? ` · ${res.note}` : ""}${supNote}`);
         else this._toast(`⚠️ Not Saved: ${res.error || "unknown error"}`);
         if (res.ok) { s.bsup = false; s.bsupName = ""; s.bsupTouched = false; }
         this._render();
@@ -3954,7 +3965,18 @@ class FishRoomCard extends RoomCardBase {
     r.getElementById("getpro")?.addEventListener("click", () => this._getPro("tanks"));
     r.getElementById("firsttank")?.addEventListener("click", () => { s.open = null; s.modal = "addtank"; this._render(); });
     r.getElementById("trysamples")?.addEventListener("click", () => this.dispatchEvent(new CustomEvent("siphon-samples", { bubbles: true, composed: true })));
-    r.getElementById("clearsamples")?.addEventListener("click", () => this.dispatchEvent(new CustomEvent("siphon-samples-clear", { bubbles: true, composed: true })));
+    // tap twice: the first arms it for 5 seconds
+    r.getElementById("clearsamples")?.addEventListener("click", (ev) => {
+      const b = ev.currentTarget;
+      if (!s.clearArm) {
+        s.clearArm = true; b.textContent = "Tap Again To Clear";
+        this._armFor("clearsamples", () => s.clearArm, () => { s.clearArm = false; const x = this.shadowRoot.getElementById("clearsamples"); if (x) x.textContent = "Clear Samples"; });
+        return;
+      }
+      if (this._armFresh("clearsamples")) return; // the second half of a double tap is not the confirm
+      s.clearArm = false;
+      this.dispatchEvent(new CustomEvent("siphon-samples-clear", { bubbles: true, composed: true }));
+    });
     // supplies
     r.getElementById("supadd")?.addEventListener("click", () => { Object.assign(s, { open: null, modal: "supply", supEdit: null, confirmSupDel: null }); this._render(); });
     r.querySelectorAll("[data-supopen]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: null, modal: "supply", supEdit: el.dataset.supopen, confirmSupDel: null }); this._render(); }));

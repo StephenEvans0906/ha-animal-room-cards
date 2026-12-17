@@ -364,8 +364,8 @@ class RoomCardBase extends HTMLElement {
     if (busyKey) { this._state.busy = busyKey; this._render(); }
     const r = await this._script(service, data);
     if (busyKey) { this._state.busy = null; }
-    if (r.ok && r.id && eid) this._toastUndo(`✅ Logged: ${r.summary}${toastSuffix}`, eid, r.id);
-    else if (r.ok) this._toast(`✅ Logged: ${r.summary}${toastSuffix}`);
+    if (r.ok && r.id && eid) this._toastUndo(`✅ Logged: ${r.summary}${r.note ? ` · ${r.note}` : ""}${toastSuffix}`, eid, r.id);
+    else if (r.ok) this._toast(`✅ Logged: ${r.summary}${r.note ? ` · ${r.note}` : ""}${toastSuffix}`);
     else this._toast(`⚠️ Not Saved: ${r.error || "unknown error"}`);
     this._render();
     return r.ok;

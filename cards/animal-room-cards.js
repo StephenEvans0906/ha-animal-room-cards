@@ -1504,8 +1504,8 @@ class FishRoomCard extends RoomCardBase {
           } else supNote = ` · ⚠️ Supplies Not Changed: ${w.error}`;
         } else if (res.ok && wantSup) supNote = ` · ⚠️ Not added to Supplies: no supply matches "${what}"`;
         s.busy = null;
-        if (res.ok && res.id) this._toastUndo(`✅ Logged: ${res.summary}${supNote}`, F_LOG, res.id, more);
-        else if (res.ok) this._toast(`✅ Logged: ${res.summary}${supNote}`);
+        if (res.ok && res.id) this._toastUndo(`✅ Logged: ${res.summary}${res.note ? ` · ${res.note}` : ""}${supNote}`, F_LOG, res.id, more);
+        else if (res.ok) this._toast(`✅ Logged: ${res.summary}${res.note ? ` · ${res.note}` : ""}${supNote}`);
         else this._toast(`⚠️ Not Saved: ${res.error || "unknown error"}`);
         if (res.ok) { s.bsup = false; s.bsupName = ""; s.bsupTouched = false; }
         this._render();
@@ -2264,7 +2264,18 @@ class FishRoomCard extends RoomCardBase {
     r.getElementById("getpro")?.addEventListener("click", () => this._getPro("tanks"));
     r.getElementById("firsttank")?.addEventListener("click", () => { s.open = null; s.modal = "addtank"; this._render(); });
     r.getElementById("trysamples")?.addEventListener("click", () => this.dispatchEvent(new CustomEvent("siphon-samples", { bubbles: true, composed: true })));
-    r.getElementById("clearsamples")?.addEventListener("click", () => this.dispatchEvent(new CustomEvent("siphon-samples-clear", { bubbles: true, composed: true })));
+    // tap twice: the first arms it for 5 seconds
+    r.getElementById("clearsamples")?.addEventListener("click", (ev) => {
+      const b = ev.currentTarget;
+      if (!s.clearArm) {
+        s.clearArm = true; b.textContent = "Tap Again To Clear";
+        this._armFor("clearsamples", () => s.clearArm, () => { s.clearArm = false; const x = this.shadowRoot.getElementById("clearsamples"); if (x) x.textContent = "Clear Samples"; });
+        return;
+      }
+      if (this._armFresh("clearsamples")) return; // the second half of a double tap is not the confirm
+      s.clearArm = false;
+      this.dispatchEvent(new CustomEvent("siphon-samples-clear", { bubbles: true, composed: true }));
+    });
     // supplies
     r.getElementById("supadd")?.addEventListener("click", () => { Object.assign(s, { open: null, modal: "supply", supEdit: null, confirmSupDel: null }); this._render(); });
     r.querySelectorAll("[data-supopen]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: null, modal: "supply", supEdit: el.dataset.supopen, confirmSupDel: null }); this._render(); }));
