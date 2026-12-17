@@ -1027,7 +1027,7 @@ class FishRoomCard extends RoomCardBase {
   _pro() { const c = this._config || {}; return !c.pro_gate || !!(window.SiphonPro && window.SiphonPro.active); }
   _proYears() { return this._pro(); }
   _freeTanks() { const n = +((this._config || {}).free_tanks); return Number.isInteger(n) && n > 0 ? n : 5; }
-  _activeTankCount() { return this._items(F_TANKS).filter((it) => { const d = parse(it.description); return !(d && d.archived); }).length; }
+  _activeTankCount() { return this._items(F_TANKS).filter((it) => { const d = parse(it.description); return !(d && (d.archived || d.sample === true)); }).length; } // sample tanks never count toward the free limit
   _atTankLimit() { return !this._pro() && this._activeTankCount() >= this._freeTanks(); }
   _proLimitHtml() {
     const n = this._freeTanks(), have = this._activeTankCount();
@@ -2045,7 +2045,9 @@ class FishRoomCard extends RoomCardBase {
       return `${this._sect(g, { major: true, right })}<div class="grid">${ts.map((t) => this._tile(t)).join("")}</div>`;
     }).join("");
     // nothing saved at all: say what to do first
-    const body = tanks.length ? tankBody : `<div class="first"><div class="big">Welcome To ${esc((this._config && this._config.title) || "Fish Room")}</div><div class="muted" style="margin:6px 0 12px">Add a tank to start logging water changes, tests, feeding, livestock and spending.${window.ARC_DEVICE_DATES ? " Everything is saved on this phone." : ""}</div><button class="primary wide" id="firsttank">➕ Add Your First Tank</button></div>`;
+    const body = tanks.length ? tankBody : `<div class="first"><div class="big">Welcome To ${esc((this._config && this._config.title) || "Fish Room")}</div><div class="muted" style="margin:6px 0 12px">Add a tank to start logging water changes, tests, feeding, livestock and spending.${window.ARC_DEVICE_DATES ? " Everything is saved on this phone." : ""}</div><button class="primary wide" id="firsttank">➕ Add Your First Tank</button>${this._config && this._config.samples ? `<button class="primary alt wide" id="trysamples" style="margin-top:8px">🐟 Try Sample Tanks</button>` : ""}</div>`;
+    // sample tanks (added by the app's Try Sample Tanks) get a slim banner with a way to clear them
+    const sampleBanner = tanks.some((t) => t.sample === true) ? `<div class="banner" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>You're looking at sample tanks.</span><button class="primary alt small" id="clearsamples">Clear Samples</button></div>` : "";
     const plannedHtml = planned.length ? `${this._sect("Planned", { major: true })}<div class="grid">${planned.map((t) => this._tile(t)).join("")}</div>` : "";
     const catTxt = (o) => Object.entries(o).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).map(([c, v]) => `${esc(c)} ${fmtMoney(v)}`).join(" · ");
     const catLine = [[money.soldByCat, "Sold"], [money.byCat, "Spent"]].filter(([o]) => Object.values(o).some((v) => v)).map(([o, k]) => `${k}: ${catTxt(o)}`).join("<br>");
@@ -2214,6 +2216,7 @@ class FishRoomCard extends RoomCardBase {
         subDef: tanks.length ? `${live.length} tank${live.length === 1 ? "" : "s"}${planned.length ? ` + ${planned.length} planned` : ""}. Tap one to log or see its setup.` : "No tanks yet.",
         extraBtn: `<button class="primary alt" id="addtankbtn">${esc(this._lbl("addtank", "➕ Tank"))}</button>`,
       })}
+      ${sampleBanner}
       ${this._askHtml("Log or ask anything…")}
       ${this._sections([
         ["money", moneyHtml],
@@ -2240,6 +2243,8 @@ class FishRoomCard extends RoomCardBase {
     r.getElementById("addtankbtn")?.addEventListener("click", () => { s.open = null; s.modal = this._atTankLimit() ? "prolimit" : "addtank"; this._render(); });
     r.getElementById("getpro")?.addEventListener("click", () => this._getPro("tanks"));
     r.getElementById("firsttank")?.addEventListener("click", () => { s.open = null; s.modal = "addtank"; this._render(); });
+    r.getElementById("trysamples")?.addEventListener("click", () => this.dispatchEvent(new CustomEvent("siphon-samples", { bubbles: true, composed: true })));
+    r.getElementById("clearsamples")?.addEventListener("click", () => this.dispatchEvent(new CustomEvent("siphon-samples-clear", { bubbles: true, composed: true })));
     // supplies
     r.getElementById("supadd")?.addEventListener("click", () => { Object.assign(s, { open: null, modal: "supply", supEdit: null, confirmSupDel: null }); this._render(); });
     r.querySelectorAll("[data-supopen]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: null, modal: "supply", supEdit: el.dataset.supopen, confirmSupDel: null }); this._render(); }));

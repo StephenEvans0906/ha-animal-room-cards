@@ -44,7 +44,7 @@
     if (card) return true;
     if (!local || !window.customElements || !customElements.get("fish-room-card")) return false;
     card = document.createElement("fish-room-card");
-    card.setConfig({ type: "custom:fish-room-card", ask: false, title: "Siphon", pro_gate: true, free_tanks: 5 });
+    card.setConfig({ type: "custom:fish-room-card", ask: false, title: "Siphon", pro_gate: true, free_tanks: 5, samples: true });
     fitToast();
     $("cardhost").appendChild(card);
     card.hass = local.hass;
@@ -416,6 +416,11 @@
   }
   async function haSync({ manual = false, approve = false } = {}) {
     if (!auth || haBusy) return;
+    // sample tanks must never reach Home Assistant
+    if (store.lists.tanks.some((x) => { try { return JSON.parse(x.description).sample === true; } catch (e) { return false; } })) {
+      if (manual) toast({ message: "⚠️ Not Synced: Clear The Sample Tanks First" });
+      $("ha_status").textContent = "Not synced: clear the sample tanks first."; return;
+    }
     const a0 = auth; let signedOut = () => auth === null || auth.refresh !== a0.refresh;
     haBusy = true; $("ha_check").disabled = true; $("sp_go").disabled = true;
     clearTimeout(syncTimer);
@@ -674,6 +679,87 @@
       if (l && l.url) setTimeout(() => haCallback(l.url), 0);
     }
   }
+
+  // ---- Try Sample Tanks: three made-up tanks (every record has sample: true) so a new user sees a lively page; cleared from the card's banner.
+  // Written through the same FishLogic scripts the card uses (so fx / stamps are right). Never on a phone linked to Home Assistant.
+  let sampleBusy = false;
+  const ago = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const hasSamples = () => store.lists.tanks.some((it) => { try { return JSON.parse(it.description).sample === true; } catch (e) { return false; } });
+  const sampleSteps = () => {
+    const X = { sample: true };
+    const tank = (name, changes) => ["fish_tank_update", { add: true, tank: name, changes: { ...changes, sample: true } }];
+    const log = (t, a) => ["fish_log", { tank: t, ...a, extra: { ...X, ...(a.extra || {}) } }];
+    const P = "Sample: Planted 29", S = "Sample: Shrimp Rack", B = "Sample: Betta 5", BD = "Blue Dream Neocaridina";
+    return [
+      tank(P, { group: "Fish", size: "29 gal", volume: 29, volumeUnit: "gal", wcDays: 7, feedDays: 1, food: "Flakes", livestock: [], equipmentList: [{ name: "Canister Filter", kind: "canister", every: 30 }] }),
+      tank(S, { group: "Shrimp", size: "10 gal", volume: 10, volumeUnit: "gal", wcDays: 14, feedDays: "", livestock: [], equipmentList: [{ name: "Sponge Filter", kind: "sponge", every: 30 }] }),
+      tank(B, { group: "Fish", size: "5 gal", volume: 5, volumeUnit: "gal", wcDays: 7, feedDays: 1, food: "Betta Pellets", livestock: [], equipmentList: [] }),
+      log(P, { type: "added", what: "Neon Tetras", count: 8, date: ago(21) }),
+      log(P, { type: "added", what: "Panda Corydoras", count: 4, date: ago(21) }),
+      log(P, { type: "wc", pct: 30, date: ago(21) }), log(P, { type: "wc", pct: 30, date: ago(14) }), log(P, { type: "wc", pct: 30, date: ago(7) }),
+      log(P, { type: "filter", what: "Canister Filter", date: ago(12) }),
+      log(P, { type: "test", date: ago(20), extra: { p_temp: 77, p_ph: 7.0, p_nh3: 0, p_no2: 0, p_no3: 10 } }),
+      log(P, { type: "test", date: ago(10), extra: { p_temp: 78, p_ph: 7.2, p_nh3: 0, p_no2: 0, p_no3: 15 } }),
+      log(P, { type: "test", date: ago(1), extra: { p_temp: 78, p_ph: 7.2, p_nh3: 0, p_no2: 0, p_no3: 20 } }),
+      log(P, { type: "feed", date: ago(0) }),
+      log(S, { type: "added", what: BD, count: 20, date: ago(40) }),
+      log(S, { type: "count", what: BD, count: 45, date: ago(5) }),
+      log(S, { type: "berried", what: BD, date: ago(3) }),
+      log(S, { type: "wc", pct: 20, date: ago(4) }),
+      log(S, { type: "filter", what: "Sponge Filter", date: ago(10) }),
+      log(S, { type: "expense", what: "Starter Colony", price: 30, cat: "Shrimp", date: ago(0) }),
+      log(S, { type: "sale", what: BD, count: 10, price: 25, cat: "Shrimp", buyer: "Local Fish Club", date: ago(0) }),
+      log(B, { type: "added", what: "Betta", count: 1, date: ago(60) }),
+      log(B, { type: "wc", pct: 50, date: ago(9) }),
+      log(B, { type: "feed", date: ago(1) }),
+    ];
+  };
+  // removes every sample tank, log entry and supply, with a deletion marker for each, in one save
+  async function clearSamples() {
+    const isSample = (it) => { try { return JSON.parse(it.description).sample === true; } catch (e) { return false; } };
+    const ops = [], now = Date.now();
+    for (const [list, name] of [["tanks", "tanks"], ["log", "log"], ["supplies", "supplies"]]) {
+      for (const it of store.lists[list]) {
+        if (!isSample(it)) continue;
+        ops.push({ op: "remove", list, uid: it.uid });
+        const id = JSON.parse(it.description).id;
+        if (id != null && id !== "") ops.push({ op: "add", list: "deleted", summary: String(id), description: JSON.stringify({ id: String(id), list: name, deleted: now, summary: it.summary, v: 1 }) });
+      }
+    }
+    if (ops.length) await store.applyOps(ops);
+    return ops.filter((o) => o.op === "remove").length;
+  }
+  document.addEventListener("siphon-samples", async () => {
+    if (sampleBusy) return;
+    sampleBusy = true;
+    try {
+      if (!local) throw new Error("the app isn't ready yet");
+      if (auth || owner) { toast({ message: "⚠️ Samples Not Added: Siphon Is Linked To Home Assistant" }); return; }
+      if (store.lists.tanks.length) { toast({ message: "⚠️ Samples Not Added: This Phone Already Has Tanks" }); return; }
+      let err = null;
+      await lockRun(async () => {
+        for (const [svc, data] of sampleSteps()) {
+          const r = await FishLogic.runScript(store, svc, data);
+          if (!r || !r.ok) { err = (r && r.error) || "unknown error"; break; }
+        }
+        if (err) { try { await clearSamples(); } catch (e) { /* what was written stays marked sample: true, so Clear Samples can still remove it */ } }
+      });
+      local.notify();
+      toast({ message: err ? `⚠️ Samples Not Added: ${err}` : "✅ Sample Tanks Added. Clear Them Any Time From The Banner." });
+    } catch (e) { toast({ message: `⚠️ Samples Not Added: ${(e && e.message) || e}` }); }
+    finally { sampleBusy = false; }
+  });
+  document.addEventListener("siphon-samples-clear", async () => {
+    if (sampleBusy) return;
+    sampleBusy = true;
+    try {
+      if (!local) throw new Error("the app isn't ready yet");
+      await lockRun(() => clearSamples());
+      local.notify();
+      toast({ message: "✅ Samples Cleared" });
+    } catch (e) { toast({ message: `⚠️ Not Cleared: ${(e && e.message) || e}` }); }
+    finally { sampleBusy = false; }
+  });
 
   store.load().then(async () => { await loadOwner(); render(); show("card"); started = window.HAAuth ? haStart() : null; return started; }).catch((e) => { $("dataview").classList.remove("hidden"); say(`⚠️ Couldn't open the phone data: ${e.message || e}. Close the app and open it again.`, "bad"); });
 })();
