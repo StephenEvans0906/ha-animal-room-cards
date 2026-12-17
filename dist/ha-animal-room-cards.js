@@ -2800,6 +2800,22 @@ class FishRoomCard extends RoomCardBase {
     }
     return result;
   }
+  // What's due on each of the coming days (for the app's phone reminders): same rules and wording as the header summary.
+  // Overdue things keep counting; supplies low only on today's entry. Returns [{ date, text }], only days with something due.
+  dueSchedule(days = 14) {
+    const { tanks, supplies } = this._model();
+    const today = todayStr(), live = tanks.filter((t) => !t.archived && !t.planned), out = [];
+    for (let i = 0; i < days; i++) {
+      const d = addDays(today, i); if (!d) continue;
+      const wcN = live.filter((t) => t.nextWc && t.nextWc <= d).length;
+      const feedN = live.filter((t) => t.feedDays && (i === 0 ? ["due", "late"].includes(t.feedStatus) : !t.fastDays.includes(WDAYS[wday(d)]) && (!t.lastFed || (t.nextFeed && t.nextFeed <= d)))).length;
+      const gearN = live.filter((t) => t.gear.some((g) => g.never || (g.next && g.next <= d))).length;
+      const supN = i === 0 ? supplies.filter((x) => x.low || x.expired || x.expSoon).length : 0;
+      const text = [wcN ? `${wcN} WC Due` : "", feedN ? `${feedN} Feeding${feedN > 1 ? "s" : ""} Due` : "", gearN ? `Gear Due On ${gearN} Tank${gearN > 1 ? "s" : ""}` : "", supN ? `${supN} Suppl${supN > 1 ? "ies" : "y"} Low` : ""].filter(Boolean).join(" · ");
+      if (text) out.push({ date: d, text });
+    }
+    return out;
+  }
   _model() {
     const logs = this._items(F_LOG).filter((l) => l && typeof l === "object").map((l) => ({ ...l, _d: cleanLog(parse(l.description)) })).sort((a, b) => (a._d.sortKey || 0) - (b._d.sortKey || 0));
     const today = todayStr();

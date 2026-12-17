@@ -119,6 +119,7 @@ them with `_st()`. Don't bypass this or let any setting inject raw HTML/CSS.
 - Store texts, data-safety and content-rating answers, icon, feature graphic and screenshots are in `store/` (`store/PLAY_CONSOLE.md` walks through the Play Console). Privacy page: `site/privacy.html`.
 - The Home Assistant link is hidden until 7 taps on the build line (no password). Send Feedback (Phone Data page) mails `window.SIPHON_FEEDBACK_EMAIL` (set in `app/www/index.html`; hidden if empty).
 - Tank form: Water Change Every left blank saves 0 (no reminders; new tanks default to 0). In a new tank, livestock rows with a count are logged as Added entries (with the optional Paid $) once the tank is saved. The Money tile is big after the first sale this calendar year, otherwise slim; a per-phone switch and a year picker are in the Money popup (`fishroom/pref.moneyTile`).
+- Phone Reminders (Siphon Pro, Phone Data page): `@capacitor/local-notifications` posts one notification a day for the next 14 days at the chosen time (pref `fishroom/pref.reminders` = `{on,time}`), text from `FishRoomCard.dueSchedule()` (same rules and wording as the header summary). Rescheduled on every data change, app start, time change and Pro change; ids 7000-7013. Free builds show a Pro button and cancel any reminders. Test: `test/test65.js`.
 
 ## Testing
 `npm install` once, then `npm test`. Tests live in `test/test2.js`...`test60.js` (`test/run.js` lists them); `test/run.js` checks syntax of all card files (including `cards/shared.js`) and the built bundle, and fails on any JS error.

@@ -32,6 +32,7 @@
     window.SiphonPro.reason = byBuild;
     showPro();
     if (card && card._render) card._render();
+    try { remShow(); remLater(); } catch (e) {}
   }
   function showPro() {
     const P = window.SiphonPro, test = P.reason === "test";
@@ -225,6 +226,66 @@
   // the card asks for Pro (Add Tank past the limit, past years in Money)
   document.addEventListener("siphon-pro", () => { toast({ message: "⭐ Siphon Pro Comes With The Play Store Release. Until Then, Archive A Tank To Free A Slot." }); });
 
+  // ---- Phone Reminders (Siphon Pro): one local notification a day for the next 14 days, at the chosen time, from the card's dueSchedule() ----
+  const LN = P.LocalNotifications, REM = "fishroom/pref.reminders", REM_IDS = Array.from({ length: 14 }, (_, i) => ({ id: 7000 + i }));
+  const remPref = () => {
+    try { const v = JSON.parse(window.localStorage.getItem(REM) || "null") || {}; return { on: !!v.on, time: /^\d\d:\d\d$/.test(v.time) ? v.time : "09:00" }; } catch (e) { return { on: false, time: "09:00" }; }
+  };
+  const remSave = (p) => { try { window.localStorage.setItem(REM, JSON.stringify(p)); return true; } catch (e) { return false; } };
+  const remClock = (t) => { const [h, m] = t.split(":").map(Number); return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
+  const remMsg = (e) => String((e && e.message) || e || "unknown error");
+  let remChain = Promise.resolve(), remTimer = null;
+  function remShow() {
+    if (!LN) return;
+    const p = remPref(), pro = window.SiphonPro.active;
+    $("remcard").classList.remove("hidden");
+    $("remtime").value = p.time;
+    $("remtime").classList.toggle("hidden", !pro);
+    $("remtoggle").textContent = !pro ? "⭐ Phone Reminders Are Siphon Pro" : p.on ? "Turn Off Phone Reminders" : "Turn On Phone Reminders";
+  }
+  // cancel ours, then schedule from the card. Quiet unless asked; any plugin error becomes one toast.
+  function remApply(loud) {
+    remChain = remChain.then(async () => {
+      if (!LN) return;
+      try {
+        const p = remPref();
+        await LN.cancel({ notifications: REM_IDS });
+        if (!p.on || !window.SiphonPro.active || !startCard() || !card.dueSchedule) return;
+        const [hh, mm] = p.time.split(":").map(Number), now = Date.now(), list = [];
+        card.dueSchedule(14).slice(0, 14).forEach((d, i) => {
+          const [y, mo, da] = d.date.split("-").map(Number), at = new Date(y, mo - 1, da, hh, mm, 0, 0);
+          if (at.getTime() > now) list.push({ id: 7000 + i, title: "Siphon", body: d.text, schedule: { at, allowWhileIdle: true } });
+        });
+        if (list.length) await LN.schedule({ notifications: list });
+        if (loud) toast({ message: `✅ Phone Reminders On: Daily At ${remClock(p.time)}` });
+      } catch (e) { toast({ message: `⚠️ Couldn't Set Phone Reminders: ${remMsg(e)}` }); }
+    });
+    return remChain;
+  }
+  function remLater() { if (!LN) return; clearTimeout(remTimer); remTimer = setTimeout(() => remApply(false), 2000); }
+  if (LN) {
+    remShow();
+    $("remtoggle").addEventListener("click", async () => {
+      if (!window.SiphonPro.active) { document.dispatchEvent(new CustomEvent("siphon-pro", { detail: { why: "reminders" } })); remApply(false); return; }
+      const p = remPref();
+      if (p.on) {
+        if (!remSave({ ...p, on: false })) { toast({ message: "⚠️ Couldn't Change That On This Phone" }); return; }
+        remShow(); await remApply(false); toast({ message: "✅ Phone Reminders Off" }); return;
+      }
+      let granted = false;
+      try { const r = await LN.requestPermissions(); granted = !!r && r.display === "granted"; } catch (e) { toast({ message: `⚠️ Couldn't Set Phone Reminders: ${remMsg(e)}` }); return; }
+      if (!granted) { toast({ message: "⚠️ Notifications Are Off For Siphon. Turn Them On In Android Settings." }); return; }
+      if (!remSave({ ...p, on: true, time: $("remtime").value || p.time })) { toast({ message: "⚠️ Couldn't Change That On This Phone" }); return; }
+      remShow(); await remApply(true);
+    });
+    $("remtime").addEventListener("change", async () => {
+      const p = remPref(), t = /^\d\d:\d\d$/.test($("remtime").value) ? $("remtime").value : p.time;
+      if (!remSave({ ...p, time: t })) { toast({ message: "⚠️ Couldn't Change That On This Phone" }); return; }
+      if (p.on && window.SiphonPro.active) await remApply(true); else toast({ message: `✅ Reminder Time Saved: ${remClock(t)}` });
+    });
+    setTimeout(() => remApply(false), 2500); // app start: once the card has its data
+  }
+
   // ---- Send Feedback: an email to the developer with the build and phone filled in (hidden until an address is set) ----
   const FEEDBACK_EMAIL = String(window.SIPHON_FEEDBACK_EMAIL || "").trim();
   let buildInfo = null;
@@ -318,6 +379,7 @@
   // A change made in the card: sync it a few seconds later (several quick taps make one sync).
   function changedOnPhone() {
     render();
+    try { remLater(); } catch (e) {}
     if (syncing || !auth) return;
     clearTimeout(syncTimer);
     syncTimer = setTimeout(() => haSync(), 4000);
