@@ -85,7 +85,7 @@ const lg = (id, d, i = 1) => rec(`${d.date || "2026-12-01"} · ${id}`, { id, dat
     h.set("f_cat", "Other", "change"); h.set("f_count", "1"); h.set("f_price", "5"); h.$("logbtn").click(); await tick(80);
     assert.ok(h.last().startsWith("✅ Logged:"), h.last()); assert.strictEqual(h.logs()[0].cat, "Other", "the category set by hand is saved");
     assert.strictEqual(h.$("f_cat").value, "Shrimp", "after Log the category follows the animal again");
-    h.set("f_what_sel", "Nerite Snail", "change"); await tick(); assert.strictEqual(h.$("f_cat").value, "Snails");
+    h.set("f_what_sel", "Nerite Snail", "change"); await tick(); assert.strictEqual(h.$("f_cat").value, "Other", "the category used last time for this animal is remembered");
   }
 
   // ================= B. "tap again" goes back after 5 s: only that button changes =================

@@ -810,8 +810,11 @@ class RoomCardBase extends HTMLElement {
     strip.forEach((x) => { text = text.replace(x, ""); });
     return text;
   }
+  // money on a log line: green for money in (a sale), red for money out (anything else with a price)
+  _moneyDir(d) { return d.type === "sale" ? "pos" : d.price != null && d.price !== "" && +d.price > 0 ? "neg" : ""; }
   _logList(eid, logs, opts) {
     if (!logs.length) return `<div class="muted">Nothing logged yet.</div>`;
+    const money = (html, d) => { const c = this._moneyDir(d); return c ? html.replace(/\$[\d,]+(?:\.\d+)?/, (m) => `<span class="${c} amtc">${m}</span>`) : html; };
     return logs.map((l) => {
       // one entry that can't be drawn must not stop the rest of the list
       try {
@@ -820,12 +823,12 @@ class RoomCardBase extends HTMLElement {
         if (this._state.editLog === l.uid && !(opts && opts.noEdit)) return this._editLogHtml(l);
         if (opts && opts.twoLine) {
           const [top, amt, sub] = opts.twoLine(d);
-          return `<div class="logline two"><div><div class="l1"><b>${esc(top)}</b><span class="amt">${esc(amt)}</span></div><div class="muted small">${esc(sub)}</div>${d.note ? `<div class="muted small">${esc(d.note)}</div>` : ""}</div>
+          return `<div class="logline two"><div><div class="l1"><b>${esc(top)}</b><span class="amt">${money(esc(amt), d)}</span></div><div class="muted small">${esc(sub)}</div>${d.note ? `<div class="muted small">${esc(d.note)}</div>` : ""}</div>
           ${this._lineBtns(eid, l, conf)}</div>`;
         }
         const text = this._formatLog(l, opts);
         const showNote = d.note && !String(text).includes(d.note);
-        return `<div class="logline"><div><div>${esc(text)}</div>${showNote ? `<div class="muted small">${esc(d.note)}</div>` : ""}</div>
+        return `<div class="logline"><div><div>${money(esc(text), d)}</div>${showNote ? `<div class="muted small">${esc(d.note)}</div>` : ""}</div>
           ${this._lineBtns(eid, l, conf)}</div>`;
       } catch (e) {
         let btn = ""; try { btn = `<span class="lbtns"><button class="del ${this._state.confirmDel === l.uid ? "on" : ""}" data-del="${esc(l.uid)}" data-eid="${eid}" data-label="${esc(l.summary)}">${this._state.confirmDel === l.uid ? "Delete?" : "✕"}</button></span>`; } catch (e2) { /* no button */ }
@@ -1088,7 +1091,7 @@ label.chk { display: flex; align-items: center; }
 .link.danger { color: var(--error-color, #db4437); }
 /* fingers need more room than a mouse pointer */
 .dym { margin: 8px 0; padding: 10px; border: 1px solid var(--t-warn, #e8a640); border-radius: 12px; display: flex; flex-direction: column; gap: 8px; }
-.dym .dymq { font-weight: 600; }
+.dym .dymq { font-weight: 600; } .catline { margin: 2px 0 10px; } .amtc { font-weight: 600; }
 .first { text-align: center; padding: 18px 14px; margin-top: 12px; border: 1px solid var(--t-line, var(--divider-color)); border-radius: 12px; }
 @media (pointer: coarse) { button.link, button.del, button.primary.small, button.x { min-height: 40px; min-width: 40px; } button.link.small { padding: 0 6px; } }
 .pos { color: var(--success-color, #43a047); } .neg { color: var(--error-color, #db4437); } .warnc { color: var(--warning-color, #ffa000); }

@@ -811,8 +811,11 @@ class RoomCardBase extends HTMLElement {
     strip.forEach((x) => { text = text.replace(x, ""); });
     return text;
   }
+  // money on a log line: green for money in (a sale), red for money out (anything else with a price)
+  _moneyDir(d) { return d.type === "sale" ? "pos" : d.price != null && d.price !== "" && +d.price > 0 ? "neg" : ""; }
   _logList(eid, logs, opts) {
     if (!logs.length) return `<div class="muted">Nothing logged yet.</div>`;
+    const money = (html, d) => { const c = this._moneyDir(d); return c ? html.replace(/\$[\d,]+(?:\.\d+)?/, (m) => `<span class="${c} amtc">${m}</span>`) : html; };
     return logs.map((l) => {
       // one entry that can't be drawn must not stop the rest of the list
       try {
@@ -821,12 +824,12 @@ class RoomCardBase extends HTMLElement {
         if (this._state.editLog === l.uid && !(opts && opts.noEdit)) return this._editLogHtml(l);
         if (opts && opts.twoLine) {
           const [top, amt, sub] = opts.twoLine(d);
-          return `<div class="logline two"><div><div class="l1"><b>${esc(top)}</b><span class="amt">${esc(amt)}</span></div><div class="muted small">${esc(sub)}</div>${d.note ? `<div class="muted small">${esc(d.note)}</div>` : ""}</div>
+          return `<div class="logline two"><div><div class="l1"><b>${esc(top)}</b><span class="amt">${money(esc(amt), d)}</span></div><div class="muted small">${esc(sub)}</div>${d.note ? `<div class="muted small">${esc(d.note)}</div>` : ""}</div>
           ${this._lineBtns(eid, l, conf)}</div>`;
         }
         const text = this._formatLog(l, opts);
         const showNote = d.note && !String(text).includes(d.note);
-        return `<div class="logline"><div><div>${esc(text)}</div>${showNote ? `<div class="muted small">${esc(d.note)}</div>` : ""}</div>
+        return `<div class="logline"><div><div>${money(esc(text), d)}</div>${showNote ? `<div class="muted small">${esc(d.note)}</div>` : ""}</div>
           ${this._lineBtns(eid, l, conf)}</div>`;
       } catch (e) {
         let btn = ""; try { btn = `<span class="lbtns"><button class="del ${this._state.confirmDel === l.uid ? "on" : ""}" data-del="${esc(l.uid)}" data-eid="${eid}" data-label="${esc(l.summary)}">${this._state.confirmDel === l.uid ? "Delete?" : "✕"}</button></span>`; } catch (e2) { /* no button */ }
@@ -1089,7 +1092,7 @@ label.chk { display: flex; align-items: center; }
 .link.danger { color: var(--error-color, #db4437); }
 /* fingers need more room than a mouse pointer */
 .dym { margin: 8px 0; padding: 10px; border: 1px solid var(--t-warn, #e8a640); border-radius: 12px; display: flex; flex-direction: column; gap: 8px; }
-.dym .dymq { font-weight: 600; }
+.dym .dymq { font-weight: 600; } .catline { margin: 2px 0 10px; } .amtc { font-weight: 600; }
 .first { text-align: center; padding: 18px 14px; margin-top: 12px; border: 1px solid var(--t-line, var(--divider-color)); border-radius: 12px; }
 @media (pointer: coarse) { button.link, button.del, button.primary.small, button.x { min-height: 40px; min-width: 40px; } button.link.small { padding: 0 6px; } }
 .pos { color: var(--success-color, #43a047); } .neg { color: var(--error-color, #db4437); } .warnc { color: var(--warning-color, #ffa000); }
@@ -2558,7 +2561,7 @@ const cleanLog = (raw) => {
 // a tank that couldn't be worked out at all: still listed, so the rest of the page works
 const brokenTank = (it) => { const d = parse(it && it.description); return { id: d.id, archived: !!d.archived, planned: !!d.planned, group: txt(d.group), name: txt(it && it.summary), uid: it && it.uid, broken: true, logs: [], status: "none", statusText: "⚠️ Can't Show This One", moltInfo: [], gear: [], gearDue: [], livestock: [], wp: [], tests: [], latest: {}, outRange: [], doses: [], fastDays: [], feedDays: 0 }; };
 // which sale category an animal belongs to: by its name, then by its tank's section
-const catFor = (t, what) => { const n = String(what || "").toLowerCase(); if (/snail|nerite|ramshorn/.test(n)) return "Snails"; if (/shrimp|caridina/.test(n)) return "Shrimp"; if (/fish/.test(n)) return "Fish"; const g = t && t.group; return g === "Shrimp" ? "Shrimp" : g === "Fish" ? "Fish" : "Other"; };
+const catFor = (t, what) => { const n = String(what || "").toLowerCase(); if (/snail|nerite|ramshorn/.test(n)) return "Snails"; if (/shrimp|caridina/.test(n)) return "Shrimp"; if (/crayfish|crawfish|lobster|crab|clam|mussel/.test(n)) return "Inverts"; if (/fish/.test(n)) return "Fish"; const g = t && t.group; return g === "Shrimp" ? "Shrimp" : g === "Fish" ? "Fish" : g === "Invert" ? "Inverts" : "Other"; };
 // animals in a shrimp tank that are not shrimp (their counts stay out of the shrimp estimate)
 const NOT_SHRIMP = /snail|nerite|ramshorn|limpet|fish|pleco|otocinclus|cory|tetra|guppy|rasbora|betta/i;
 const fmtVal = (p, v) => { const u = wpUnit(p); return `${fmtNum(v)}${u === "°F" ? "°F" : u ? ` ${u}` : ""}`; };
@@ -2631,14 +2634,14 @@ const ROWS = {
   dose: { add: "+ Add Dose", head: ["Product", "Amount", "Unit"], html: (x = {}) => `<div class="erow" data-row="dose">${rf("Product", `<input class="r-name" placeholder="e.g. Easy Green" value="${esc(x.what || "")}" aria-label="Product">`)}${rf("Amount", `<input class="r-amt" inputmode="decimal" placeholder="—" value="${numV(x.amount)}" aria-label="Amount">`)}${rf("Unit", `<select class="r-unit" aria-label="Unit"><option value="">—</option>${DOSE_UNITS.concat(x.unit && !DOSE_UNITS.includes(x.unit) ? [x.unit] : []).map((u) => `<option value="${esc(u)}" ${u === x.unit ? "selected" : ""}>${esc(u)}</option>`).join("")}</select>`)}${rowX}</div>` },
 };
 const rowsBlock = (kind, title, items, hint = "") => `<div class="esec"><div class="elabel">${title}</div>${kind === "ls" ? `<div class="erow rhead" data-row="${kind}">${ROWS[kind].head.map((h) => `<span>${h}</span>`).join("")}</div>` : ""}<div class="erows" id="rows_${kind}">${items.map(ROWS[kind].html).join("")}</div>${hint ? `<div class="muted small">${hint}</div>` : ""}<button type="button" class="qb addrow" data-addrow="${kind}">${ROWS[kind].add}</button></div>`;
-const CATS = ["Shrimp", "Fish", "Snails", "Plants", "Equipment", "Other"];
+const CATS = ["Shrimp", "Fish", "Snails", "Inverts", "Plants", "Equipment", "Other"];
 // log types where "what" is one of the tank's animals: pick it from a list instead of typing it again
 const F_PICK = ["loss", "sale", "count", "added", "birth", "molt"];
 const F_LIVE = ["loss", "sale", "added", "birth", "count"]; // log types that change a livestock count
 const F_PICK_NEW = ["added", "count"]; // these can start a new kind of animal in the tank
 // money spent on animals logged with Added has no category of its own: use the tank's section
 const spendCat = (d, t) => d.cat || (d.type === "added" ? ({ Shrimp: "Shrimp", Fish: "Fish" }[t && t.group] || "Livestock") : "Other");
-const EXP_CATS = ["Shrimp", "Fish", "Snails", "Plants", "Equipment", "Food", "Supplies", "Meds / Water", "Other"];
+const EXP_CATS = ["Shrimp", "Fish", "Snails", "Inverts", "Plants", "Equipment", "Food", "Supplies", "Meds / Water", "Other"];
 const sinceTxt = (s) => { if (!s) return ""; s = String(s); if (realDate(s)) { const d = daysBetween(s, todayStr()), a = Math.abs(d), n = a >= 60 ? `${Math.round(a / 30.4)} mo` : `${a} Day${a === 1 ? "" : "s"}`; return `${new Date(dnum(s)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })} (${d === 0 ? "Today" : d < 0 ? `In ${n}` : n})`; } if (/^\d{4}-(0[1-9]|1[0-2])$/.test(s)) return new Date(dnum(s + "-01")).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }); return s; };
 
 class FishRoomCard extends RoomCardBase {
@@ -3706,17 +3709,25 @@ class FishRoomCard extends RoomCardBase {
       const usePick = F_PICK.includes(ev);
       const otherLbl = F_PICK_NEW.includes(ev) ? "➕ New Kind" : "Something Else";
       const lsNames = t.livestock.map((x) => x.name);
+      // the category this animal was logged with last time (any tank), if any
+      const catOfName = (n) => { let best = null; for (const l of this._items(F_LOG)) { const d = parse(l.description); if (d && d.cat && CATS.includes(d.cat) && nameKey(d.what) === nameKey(n) && (!best || (d.sortKey || 0) > (best.sortKey || 0))) best = d; } return best ? best.cat : ""; };
       const selVal = usePick ? (s.whatSel && (s.whatSel === "__other__" || lsNames.includes(s.whatSel)) ? s.whatSel : (lsNames[0] || "__other__")) : "";
+      const catPick = usePick && selVal && selVal !== "__other__" ? catOfName(selVal) : "";
       const lbl = (f) => (F_LBL_BY[ev] && F_LBL_BY[ev][f]) || F_LBL[f] || f;
       // examples only as placeholders ("e.g. ..."); the label says what the box is
       const exPh = (f) => { const x = ph(f); const m = /\((e\.g\.[^)]*)\)/i.exec(x); return m ? m[1] : ""; };
       const ctl = (f) => {
         if (f === "unit") return `<select id="f_unit" aria-label="Unit"><option value="">Unit</option>${(ev === "dose" ? DOSE_UNITS : FEED_UNITS).map((u) => `<option>${esc(u)}</option>`).join("")}</select>`;
-        if (f === "cat") { const def = ev === "expense" ? (t.group === "Shrimp" ? "Shrimp" : "Supplies") : catFor(t, selVal && selVal !== "__other__" ? selVal : ""); return `<select id="f_cat">${(ev === "expense" ? EXP_CATS : CATS).map((c) => `<option ${c === def ? "selected" : ""}>${c}</option>`).join("")}</select>`; }
+        if (f === "cat") { const def = ev === "expense" ? (t.group === "Shrimp" ? "Shrimp" : "Supplies") : catPick || catFor(t, selVal && selVal !== "__other__" ? selVal : ""); return `<select id="f_cat">${(ev === "expense" ? EXP_CATS : CATS).map((c) => `<option ${c === def ? "selected" : ""}>${c}</option>`).join("")}</select>`; }
         if (f === "what" && usePick) return `<select id="f_what_sel">${lsNames.map((n) => `<option value="${esc(n)}" ${n === selVal ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__other__" ${selVal === "__other__" ? "selected" : ""}>${otherLbl}</option></select>${selVal === "__other__" ? `<input id="f_what" placeholder="${esc(ph(f))}">` : ""}`;
         return `<input id="f_${f}" ${F_NUM.includes(f) ? 'inputmode="decimal"' : ""} ${f === "what" ? 'list="whatlist"' : ""} placeholder="${esc(exPh(f))}">`;
       };
-      const box = (f) => `<label class="lf">${esc(lbl(f))}${ctl(f)}</label>`;
+      // an animal picked from the tank: its category is known (the one used for it before, else a good guess), so it isn't asked;
+      // "Change" opens the list
+      const catAuto = ev !== "expense" && usePick && selVal && selVal !== "__other__" && !s.catOpen;
+      const box = (f) => f === "cat" && catAuto
+        ? `<div class="muted small catline">Category: ${esc(catPick || catFor(t, selVal))} <button class="link" id="f_catchg">Change</button><input type="hidden" id="f_cat" value="${esc(catPick || catFor(t, selVal))}"></div>`
+        : `<label class="lf">${esc(lbl(f))}${ctl(f)}</label>`;
       const pairs = [["count", "price"], ["amount", "unit"]];
       const done = new Set();
       const fieldHtml = fields.map((f) => {
@@ -3896,11 +3907,12 @@ class FishRoomCard extends RoomCardBase {
       });
     }
     if (!t) return;
-    r.getElementById("ev")?.addEventListener("change", (e) => { s.ev = e.target.value; s.whatSel = null; s.fcatSet = false; this._skipIds = /^f_(unit|cat)$/; this._render(); });
+    r.getElementById("ev")?.addEventListener("change", (e) => { s.ev = e.target.value; s.whatSel = null; s.fcatSet = false; s.catOpen = false; this._skipIds = /^f_(unit|cat)$/; this._render(); });
     // the category follows the animal picked until it is set by hand
     r.getElementById("f_cat")?.addEventListener("change", () => { s.fcatSet = true; });
+    r.getElementById("f_catchg")?.addEventListener("click", () => { s.catOpen = true; this._skipIds = /^f_cat$/; this._render(); });
     // a different animal: the category follows it again
-    r.getElementById("f_what_sel")?.addEventListener("change", (e) => { s.whatSel = e.target.value; s.fcatSet = false; this._skipIds = /^f_cat$/; this._render(); });
+    r.getElementById("f_what_sel")?.addEventListener("change", (e) => { s.whatSel = e.target.value; s.fcatSet = false; s.catOpen = false; this._skipIds = /^f_cat$/; this._render(); });
     r.getElementById("recentmore")?.addEventListener("click", () => { s.recentN = Math.max(12, +s.recentN || 12) + 12; this._render(); });
     r.getElementById("editbtn")?.addEventListener("click", () => { s.editing = t.uid; this._render(); });
     // archived: Unarchive up top does what the footer's Unarchive does; planned: Start takes it off Planned (today, if no start date)
@@ -4008,7 +4020,7 @@ class FishRoomCard extends RoomCardBase {
       const suffix = !usePick || ev === "molt" ? "" : matched ? this._countNote(t, ev, d.what || only, d.count) : makesRow ? ` · ${d.what} added to this tank's livestock` : " · no livestock count changed";
       if (await this._logVia("fish_log", d, key, F_LOG, suffix)) {
         // clear the log form only (an entry being edited below, or the Ask box, keeps what was typed) and put its date back on today
-        this._skipIds = /^(f_|fnote$|fdate$)/; s.whatSel = null; s.fcatSet = false;
+        this._skipIds = /^(f_|fnote$|fdate$)/; s.whatSel = null; s.fcatSet = false; s.catOpen = false;
         this._render();
         return true;
       }

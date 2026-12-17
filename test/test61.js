@@ -71,7 +71,7 @@ const phoenixToday = () => new Date(Date.now() - 7 * 3600000).toISOString().slic
   const c = await card(h);
   const st = await new Store(memoryBackend({})).load(); st.lists.tanks = TANKS(); await st.saveList("tanks");
   for (const [svc, d] of steps) {
-    const r1 = await c._script(svc, d), r2 = await FishLogic.runScript(st, svc, d);
+    const r1 = await c._script(svc, d), r2 = await FishLogic.runScript(st, svc, d, { tz: -420, source: "ha" }); // the same Phoenix day as the dashboard
     assert.ok(r1.ok, J(r1)); assert.strictEqual(r1.summary, r2.summary);
   }
   assert.deepStrictEqual(h.scripts, [], "no fish script called");

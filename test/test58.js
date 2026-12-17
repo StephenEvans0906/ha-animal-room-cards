@@ -157,7 +157,7 @@ async function boot(lists, { without = [] } = {}) {
   }
   // equipment rows: Title Case, and no "Never Logged" for gear that has no cleaning schedule
   {
-    const today = new Date(Date.now() - 7 * 3600000).toISOString().slice(0, 10);
+    const n0 = new Date(), today = `${n0.getFullYear()}-${String(n0.getMonth() + 1).padStart(2, "0")}-${String(n0.getDate()).padStart(2, "0")}`; // the app follows the device clock
     const h = await boot({ tanks: [rec("Gq", { id: "gq", name: "Gq", group: "Fish", equipmentList: [{ name: "FX6", kind: "canister", every: 60, last: today }, { name: "Lamp", kind: "light" }] })] });
     await h.open("Gq");
     const rows = [...h.R.querySelectorAll(".kv.gear")].map((x) => x.textContent.replace(/\s+/g, " ").trim());
@@ -170,6 +170,26 @@ async function boot(lists, { without = [] } = {}) {
     await h.open("Dz"); h.set("ev", "dose", "change"); await tick();
     h.set("f_amount", "2"); h.$("logbtn").click(); await tick(80);
     assert.strictEqual(h.last(), "⚠️ Type The Product"); assert.strictEqual(h.st.lists.log.length, 0);
+  }
+  // selling an animal from the tank: the category isn't asked (the one used before, else a guess); money is green in, red out
+  {
+    const lg = (id, d) => rec(id, { id, tankId: "cr", sortKey: 1, date: "2026-12-13", ...d });
+    const h = await boot({ tanks: [rec("Cr", { id: "cr", name: "Cr", group: "Fish", livestock: [{ name: "Dwarf Crayfish", count: 11 }, { name: "Neon", count: 5 }] })],
+      log: [lg("l1", { type: "added", what: "Dwarf Crayfish", count: 11, price: 80, cat: "Shrimp" })] });
+    await h.open("Cr"); h.set("ev", "sale", "change"); await tick();
+    assert.ok(/Category: Shrimp/.test(h.R.querySelector(".catline").textContent), "remembered category shown, not asked");
+    h.set("f_count", "2"); h.set("f_price", "40"); h.$("logbtn").click(); await tick(100);
+    const sale = h.st.lists.log.map((x) => P(x.description)).find((d) => d.type === "sale"); assert.strictEqual(sale.cat, "Shrimp");
+    h.set("f_what_sel", "Neon", "change"); await tick(); assert.ok(/Category: Fish/.test(h.R.querySelector(".catline").textContent));
+    h.$("f_catchg").click(); await tick(); assert.strictEqual(h.$("f_cat").tagName, "SELECT", "Change opens the list");
+    const lines = [...h.R.querySelectorAll(".logline")].map((x) => x.innerHTML);
+    assert.ok(lines.some((x) => /class="pos amtc">\$40/.test(x)) && lines.some((x) => /class="neg amtc">\$80/.test(x)), "sale green, purchase red");
+  }
+  // a crayfish with no history is an invert
+  {
+    const h = await boot({ tanks: [rec("Cz", { id: "cz", name: "Cz", group: "Fish", livestock: [{ name: "Blue Crayfish", count: 3 }] })] });
+    await h.open("Cz"); h.set("ev", "sale", "change"); await tick();
+    assert.ok(/Category: Inverts/.test(h.R.querySelector(".catline").textContent));
   }
   console.log("test58 ok");
 })().catch((e) => { console.error(e); process.exit(1); });
