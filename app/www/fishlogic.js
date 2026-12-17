@@ -480,7 +480,8 @@
     const lossAdd = out.ops[out.ops.length - 1];
     const inn = fishLog({ ...lists, log: items(lists, "log").concat([{ uid: "", summary: lossAdd.summary, description: lossAdd.description }]) }, { tank: dst.t.id, type: "added", what, count: n, note: `Moved from ${src.t.name}${extra}`, extra: { move: "in", moveTank: src.t.id }, ...date }, o);
     if (!inn.result.ok) return bad(inn.result.error);
-    return { result: { ok: true, ids: [out.result.id, inn.result.id], summary: `Moved ${n} ${what} to ${dst.t.name}` }, ops: out.ops.concat(inn.ops) };
+    const note = [out.result.note && `${src.t.name}: ${out.result.note}`, inn.result.note && `${dst.t.name}: ${inn.result.note}`].filter(Boolean).join(" · ");
+    return { result: { ok: true, ids: [out.result.id, inn.result.id], summary: `Moved ${n} ${what} to ${dst.t.name}`, ...(note ? { note } : {}) }, ops: out.ops.concat(inn.ops) };
   }
 
   // ---------- deletes (sync contract: every delete leaves a marker) ----------

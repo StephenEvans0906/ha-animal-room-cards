@@ -800,7 +800,13 @@
   // (same format as Export → Full Backup, only the latest kept). Phone Data shows it, restores it (tap twice) and shares it.
   const AUTO_FILE = "auto-backup.json", AUTO_TRY = "fishroom/pref.autoBackupTry", WEEK = 7 * 86400000;
   const autoDoc = () => JSON.stringify({ format: FishStore.BACKUP_FORMAT, version: FishStore.BACKUP_VERSION, exported: new Date().toISOString(), lists: { tanks: store.lists.tanks, log: store.lists.log, supplies: store.lists.supplies, notes: [], deleted: store.lists.deleted } }, null, 2);
-  const autoStamp = async () => { try { const t = await store.backend.read(AUTO_FILE); const d = t ? JSON.parse(t) : null; const ms = d && Date.parse(d.exported); return ms ? { at: ms, iso: d.exported, text: t } : null; } catch (e) { return null; } };
+  // the main copy, or the ".new" copy written just before it if the main one was cut off mid-write
+  const autoStamp = async () => {
+    for (const f of [AUTO_FILE, `${AUTO_FILE}.new`]) {
+      try { const t = await store.backend.read(f); const d = t ? JSON.parse(t) : null; const ms = d && Date.parse(d.exported); if (ms) return { at: ms, iso: d.exported, text: t }; } catch (e) { /* try the other copy */ }
+    }
+    return null;
+  };
   async function showAuto() {
     const a = await autoStamp();
     $("auto_info").textContent = a ? `Automatic Backup: ${when(a.iso)}` : "Automatic Backup: None Yet (Made Weekly)";

@@ -1347,19 +1347,21 @@ class FishRoomCard extends RoomCardBase {
   // Loss / Sale subtract (not below 0), Count sets. Matching is by animal name (ignoring case, punctuation and plurals);
   // an entry with no name counts for a tank with one kind of animal. An entry dated before a Count already logged
   // (a later date) is left out, as the scripts do. Returns {n, used} (n null when no entry explains the row).
+  // the row's number as its log entries made it: follows each entry's fx (the row it really changed on this tank, whatever name it
+  // was typed with), starting from the number the first one found. null + why when the log can't say (no entries, or the row's
+  // starting number was never logged, e.g. typed in Edit Tank before counts were logged)
   _replayRowCount(t, row) {
-    const key = nameKey(row.name), one = t.livestock.length === 1;
-    const list = (t.logs || []).map((l) => l._d || l).filter((d) => ["count", "added", "birth", "sale", "loss"].includes(d.type)
-      && (nameKey(d.what) === key || (!nameKey(d.what) && one && d.type !== "added")));
+    const list = (t.logs || []).map((l) => l._d || l).filter((d) => d && d.fx && typeof d.fx === "object" && d.fx.tank === t.id && d.fx.row === row.name && ["count", "added", "birth", "sale", "loss"].includes(d.type));
+    if (!list.length) return { n: null, why: "none" };
     list.sort((a, b) => (Number(a.ts) || Number(a.sortKey) || 0) - (Number(b.ts) || Number(b.sortKey) || 0));
-    let n = 0, used = 0, counted = "";
+    const f = list[0].fx;
+    let n = f.made ? 0 : f.from != null && f.from !== "" && !isNaN(+f.from) ? +f.from : list[0].type === "count" ? 0 : null;
+    if (n == null) return { n: null, why: "start" };
     for (const d of list) {
       const c = +d.count || 0;
-      if (d.type === "count") { if (d.count == null || d.count === "" || isNaN(+d.count)) continue; n = c; used++; if (String(d.date || "") > counted) counted = String(d.date || ""); continue; }
-      if (counted && String(d.date || "") < counted) continue; // that Count already includes it
-      n = d.type === "added" || d.type === "birth" ? n + c : Math.max(0, n - c); used++;
+      n = d.type === "count" ? c : d.type === "added" || d.type === "birth" ? n + c : Math.max(0, n - c);
     }
-    return { n: used ? n : null, used };
+    return { n, used: list.length };
   }
   // Edit Entry, Add / Edit Tank, Purchase, Sale, Add / Edit Supply and a typed tank note: a tap outside, ✕, Cancel or Android back doesn't
   // throw away what was typed; a second one within 5 seconds does
@@ -1854,11 +1856,11 @@ class FishRoomCard extends RoomCardBase {
     const row = t.livestock.find((x) => x.name === what), have = row && row.count != null && row.count !== "" && !isNaN(+row.count) ? +row.count : null;
     if (have != null && count > have) { this._toast(`⚠️ Only ${have} ${what} In ${t.name}`); return; }
     s.busy = "move"; this._render();
-    let ids = [], err = "";
+    let ids = [], err = "", mvNote = "";
     if (this._hasScript("fish_move")) {
       // one save for both tanks
       const res = await this._script("fish_move", { from: t.id, to: dest.id, what, count, ...date });
-      if (res.ok) ids = (res.ids || []).filter(Boolean); else err = `⚠️ Nothing Moved: ${res.error || "unknown error"}`;
+      if (res.ok) { ids = (res.ids || []).filter(Boolean); mvNote = res.note || ""; } else err = `⚠️ Nothing Moved: ${res.error || "unknown error"}`;
     } else {
       const r1 = await this._script("fish_log", { tank: t.id, type: "loss", what, count, note: `Moved to ${dest.name}`, extra: { move: "out", moveTank: dest.id }, ...date });
       if (!r1.ok) err = `⚠️ Nothing Moved: ${r1.error || "unknown error"}`;
@@ -1879,7 +1881,7 @@ class FishRoomCard extends RoomCardBase {
     s.busy = null;
     if (err) { this._toast(err); this._render(); return; }
     s.moving = null;
-    const msg = `✅ Moved ${count} ${what} To ${dest.name}`;
+    const msg = `✅ Moved ${count} ${what} To ${dest.name}${mvNote ? ` · ${mvNote}` : ""}`;
     if (ids.length) this._toastUndo(msg, F_LOG, ids);
     else this._toast(msg);
     this._render();
@@ -2103,7 +2105,7 @@ class FishRoomCard extends RoomCardBase {
   }
   _tileHtml(t) {
     const soft = t.moltInfo.filter((m) => m.soft);
-    const warnTile = !t.planned && (t.gearDue.length || t.outRange.length || (t.testInfo && t.testInfo.due) || t.doseDue.length || ["due", "late"].includes(t.feedStatus));
+    const warnTile = !t.planned && (t.gearDue.length || t.outRange.length || (t.testInfo && (t.testInfo.due || t.testInfo.late)) || t.doseDue.length || ["due", "late"].includes(t.feedStatus));
     const oor = t.outRange.slice(0, 2).map((x) => `${wpName(x.p)} ${fmtNum(x.v)}`).join(", ") + (t.outRange.length > 2 ? ` +${t.outRange.length - 2}` : "");
     return `<button class="tile st-${t.status === "ok" && warnTile ? "due" : t.status}" data-open="${esc(t.uid)}">
       <div class="tname">${esc(t.name)}</div>${this._show("size") && t.size ? `<div class="tsub">${esc(t.size)}</div>` : ""}
@@ -2448,7 +2450,7 @@ class FishRoomCard extends RoomCardBase {
       const arm = s.recalcArm;
       if (!arm || arm.tank !== t.id || arm.name !== row.name) {
         const rp = this._replayRowCount(t, row);
-        if (rp.n == null) { s.recalcArm = null; this._toast(`⚠️ No Entries For ${row.name}. Nothing Changed`); return; }
+        if (rp.n == null) { s.recalcArm = null; this._toast(rp.why === "start" ? `⚠️ The Log Doesn't Say Where ${row.name} Started. Nothing Changed` : `⚠️ No Entries For ${row.name}. Nothing Changed`); return; }
         const was = row.count == null || row.count === "" ? null : +row.count;
         if (was === rp.n) { s.recalcArm = null; this._toast(`✅ ${row.name} Already Matches The Log (${rp.n}). Nothing Changed`); return; }
         s.recalcArm = { tank: t.id, name: row.name, n: rp.n, was };
