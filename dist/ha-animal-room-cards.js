@@ -26,6 +26,13 @@ const daysBetween = (a, b) => Math.round((dnum(b) - dnum(a)) / DAY);
 const nextSat = (s) => { const d = new Date(dnum(s)); if (isNaN(d)) return null; const add = (6 - d.getUTCDay() + 7) % 7; return addDays(s, add); };
 const pretty = (s) => { if (!s) return "—"; const d = new Date(dnum(s)); return isNaN(d) ? "—" : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }); };
 const prettyShort = (s) => { if (!s) return ""; const d = new Date(dnum(s)); return isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }); };
+// "Dec 20 – Dec 26"; with the year on both ends only when the two dates are in different years
+const prettyRange = (a, b) => {
+  if (!a || !b || a === b) return prettyShort(a || b);
+  if (String(a).slice(0, 4) === String(b).slice(0, 4)) return `${prettyShort(a)} – ${prettyShort(b)}`;
+  const y = (s) => `${prettyShort(s)}, ${String(s).slice(0, 4)}`;
+  return `${y(a)} – ${y(b)}`;
+};
 // ---- matching typed names against names already saved ----
 // nameKey: the name with case, punctuation, spacing and plurals taken out ("Cherry  Shrimps" = "cherry shrimp").
 const nameKey = (n) => String(n == null ? "" : n).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean)
@@ -554,10 +561,16 @@ class RoomCardBase extends HTMLElement {
         if (i < saleN) groupMap[ym].items.push(e.item);
         groupMap[ym].sum += +e.price || 0;
       });
-      const monthBlocks = groups.filter((g) => g.items.length).map((g) => {
+      const blockOf = (g) => {
         const label = g.ym ? new Date(dnum(`${g.ym}-01`)).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" }) : "Undated";
         return `${this._sect(`${label} · ${fmtMoney(g.sum)}`)}${this._logList(logEid, g.items, logOpts)}`;
-      }).join("");
+      };
+      const shown = groups.filter((g) => g.items.length);
+      // Free view lists every year; the earlier years sit under one collapsed heading below this year's entries
+      const isPast = (g) => !pro && g.ym && g.ym.slice(0, 4) < yr;
+      const pastN = !pro ? listSales.filter((e) => /^\d{4}/.test(e.date || "") && e.date.slice(0, 4) < yr).length : 0;
+      const monthBlocks = shown.filter((g) => !isPast(g)).map(blockOf).join("")
+        + (pastN && shown.some(isPast) ? `<details class="earlier"><summary>Earlier Years (${pastN})</summary>${shown.filter(isPast).map(blockOf).join("")}</details>` : "");
       everySaleHtml = `${this._sect("Every Sale", { major: true })}${monthBlocks}${this._moreHtml("salemore", saleN, listSales.length)}`;
     }
 
@@ -579,7 +592,7 @@ class RoomCardBase extends HTMLElement {
         const rows = byKeys.map(([k, v]) => {
           if (!hasSales) return `<div class="kv"><span>${esc(k)}</span><span>${fmtMoney(v.spent)} spent</span></div>`;
           const n = v.rev - v.spent;
-          const range = v.last ? (v.first === v.last ? prettyShort(v.first) : `${prettyShort(v.first)} – ${prettyShort(v.last)}`) : "";
+          const range = v.last ? prettyRange(v.first, v.last) : "";
           return `<div class="kv kv-stack"><span>${esc(k)}</span><span>${[v.n ? `${fmtMoney(v.rev)} in${v.cnt ? ` (${v.cnt} sold)` : ""}` : "", v.spent ? `${fmtMoney(v.spent)} spent` : "", v.n && v.spent ? `<b class="${n >= 0 ? "pos" : "neg"}">${n >= 0 ? "+" : "−"}${fmtMoney(Math.abs(n))}</b>` : ""].filter(Boolean).join(" · ")}${range ? `<br><span class="muted small">${esc(range)}</span>` : ""}</span></div>`;
         }).join("");
         byHtml = `${this._sect(`By ${entityLabel}`)}${rows}`;
@@ -601,7 +614,12 @@ class RoomCardBase extends HTMLElement {
     if (listSpends.length) {
       const buyN = Math.max(20, +this._state.moneyBuyN || 20);
       const sortedSpends = listSpends.slice().sort((a, b) => (b.sortKey || 0) - (a.sortKey || 0) || (b.date || "").localeCompare(a.date || "")).slice(0, buyN);
-      everyBuyHtml = `${this._sect(`Every Purchase (${listSpends.length})`)}${this._logList(logEid, sortedSpends.map((e) => e.item), logOpts)}${this._moreHtml("buymore", buyN, listSpends.length)}`;
+      const oldBuy = (e) => !pro && /^\d{4}/.test(e.date || "") && e.date.slice(0, 4) < yr;
+      const nowBuys = sortedSpends.filter((e) => !oldBuy(e)), oldBuys = sortedSpends.filter(oldBuy);
+      const oldBuyN = !pro ? listSpends.filter(oldBuy).length : 0;
+      const buyList = (nowBuys.length ? this._logList(logEid, nowBuys.map((e) => e.item), logOpts) : "")
+        + (oldBuys.length ? `<details class="earlier"><summary>Earlier Years (${oldBuyN})</summary>${this._logList(logEid, oldBuys.map((e) => e.item), logOpts)}</details>` : "");
+      everyBuyHtml = `${this._sect(`Every Purchase (${listSpends.length})`)}${buyList}${this._moreHtml("buymore", buyN, listSpends.length)}`;
     }
 
     // Buyers
@@ -752,7 +770,7 @@ class RoomCardBase extends HTMLElement {
     const selCat = s.saleCat || (cfg.catFor && cfg.catFor(selFor, selWhat && selWhat !== "__other__" ? selWhat : "")) || cfg.defaultCat || cfg.cats[0];
     const forHtml = `<label>For Which ${esc(cfg.forLabel)}<select id="sfor"><option value="">General (no ${esc(cfg.forLabel.toLowerCase())})</option>${cfg.forItems.map(([v, t]) => `<option value="${esc(v)}" ${v === selFor ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
     const whatHtml = opts.length
-      ? `<label>What<select id="swhat_sel"><option value="" ${selWhat === "" ? "selected" : ""} disabled>Choose…</option>${opts.map((n) => `<option value="${esc(n)}" ${n === selWhat ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__other__" ${selWhat === "__other__" ? "selected" : ""}>Something Else</option></select></label>${selWhat === "__other__" ? `<label>What Was It<input id="swhat" placeholder="${esc(cfg.whatPh || "")}"></label>` : ""}`
+      ? `<label>What<select id="swhat_sel"><option value="" ${selWhat === "" ? "selected" : ""} disabled>Choose…</option>${opts.map((n) => `<option value="${esc(n)}" ${n === selWhat ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__other__" ${selWhat === "__other__" ? "selected" : ""}>➕ New Kind</option></select></label>${selWhat === "__other__" ? `<label>New Kind's Name<input id="swhat" placeholder="${esc(cfg.whatPh || "")}"></label>` : ""}`
       : `<label>What<input id="swhat" placeholder="${esc(cfg.whatPh || "")}"></label>`;
     return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Sale</div><button class="x" id="close">✕</button></div>
       ${cfg.hint ? `<div class="muted small">${esc(cfg.hint)}</div>` : ""}
@@ -760,7 +778,7 @@ class RoomCardBase extends HTMLElement {
       ${cfg.whatOptions ? forHtml : ""}${whatHtml}
       <div class="row2"><label>How Many<input id="sqty" inputmode="numeric" placeholder="${esc(cfg.qtyPh || "")}"></label>
       <label>Total Received $${isTrade ? " (Optional)" : ""}<input id="sprice" inputmode="decimal"></label></div>
-      <label>${isTrade ? "Traded With" : "Buyer"}<input id="sbuyer" placeholder="${isTrade ? "Who you traded with (optional)" : "Buyer (optional)"}"></label>
+      <label>${isTrade ? "Traded With" : "Buyer"}<input id="sbuyer" placeholder="${isTrade ? "Who you traded with (Optional)" : "Buyer (Optional)"}"></label>
       <label>Category<select id="scat">${cfg.cats.map((c) => `<option value="${esc(c)}" ${c === selCat ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
       ${cfg.whatOptions ? "" : forHtml}
       <label>Note (Optional)<input id="snote"></label>
@@ -826,6 +844,8 @@ class RoomCardBase extends HTMLElement {
 
   // ---- shared log list with edit/delete ----
   _canEditLog() { return true; }
+  // opened from the top of the page: a card with exactly one choice pre-selects it (id), else ""
+  _soleFor() { return ""; }
   _formatLog(l, opts) {
     let text = l.summary;
     const strip = Array.isArray(opts) ? opts : (opts && opts.strip) || [];
@@ -1021,8 +1041,8 @@ class RoomCardBase extends HTMLElement {
     const close = () => this._closeAll();
     r.getElementById("close")?.addEventListener("click", () => { if (this._backdropClose("x") && !this._closeTo()) close(); });
     const ov = r.getElementById("ov"); if (ov) ov.addEventListener("click", (e) => { if (e.target === ov && this._backdropClose("outside") && !this._closeTo()) close(); });
-    const openBuy = () => { Object.assign(s, { modal: "buy", bcat: null, bfor: "", bwhatSel: null, bsup: false, bsupName: "", bsupTouched: false, open: null, editing: null, editLog: null, confirmDel: null }); this._render(); };
-    const openSale = () => { Object.assign(s, { modal: "sale", saleType: "Sold", saleFor: "", saleCat: null, saleWhat: null, open: null, editing: null, editLog: null, confirmDel: null }); this._render(); };
+    const openBuy = () => { Object.assign(s, { modal: "buy", bcat: null, bfor: this._soleFor(), bwhatSel: null, bsup: false, bsupName: "", bsupTouched: false, open: null, editing: null, editLog: null, confirmDel: null }); this._render(); };
+    const openSale = () => { Object.assign(s, { modal: "sale", saleType: "Sold", saleFor: this._soleFor(), saleCat: null, saleWhat: null, open: null, editing: null, editLog: null, confirmDel: null }); this._render(); };
     r.getElementById("buyopen")?.addEventListener("click", openBuy);
     r.getElementById("moneybuy")?.addEventListener("click", openBuy);
     r.getElementById("saleopen")?.addEventListener("click", openSale);
@@ -1182,7 +1202,7 @@ button.money { width: 100%; text-align: left; background: var(--card-background-
 Object.assign(ARC, {
   nameKey, nameMatch,
   habitatTgt, resolveTgt, targetsAt,
-  realDate, readNum, readDate, NUM_RULES,
+  prettyRange, realDate, readNum, readDate, NUM_RULES,
   esc, parse, DAY, todayStr, dnum, dstr, addDays, daysBetween, nextSat, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG,
   DISPLAY_NAMES, readSensor, loadHist, histChartHtml, RoomCardBase, STYLE, _loaded: true,
 });
@@ -1321,7 +1341,8 @@ Object.assign(ARC, {
       e = { ...extra, ...e }; // core fields win
     }
 
-    let summary = `${d} · ${t ? t.name : "General"} · ${LABEL[ev] || title(ev)}`;
+    const mvLabel = e.move === "out" ? "Moved Out" : e.move === "in" ? "Moved In" : "";
+    let summary = `${d} · ${t ? t.name : "General"} · ${mvLabel || LABEL[ev] || title(ev)}`;
     if (a.what) summary += ` · ${a.what}`;
     if (a.count || (ev === "count" && given(a.count))) summary += ` · ${toInt(a.count)}`; // a Count of 0 is a real count
     if (a.pct) summary += ` · ${toInt(a.pct)}%`;
@@ -1664,10 +1685,10 @@ Object.assign(ARC, {
     if (have !== null && n > have) return bad(`Only ${have} ${what} in ${src.t.name}`);
     const extra = a.note ? ` · ${a.note}` : "", date = a.date ? { date: a.date } : {};
     const o = { ...opts, now, exactRow: true };
-    const out = fishLog(lists, { tank: src.t.id, type: "loss", what, count: n, note: `Moved to ${dst.t.name}${extra}`, ...date }, o);
+    const out = fishLog(lists, { tank: src.t.id, type: "loss", what, count: n, note: `Moved to ${dst.t.name}${extra}`, extra: { move: "out", moveTank: dst.t.id }, ...date }, o);
     if (!out.result.ok) return bad(out.result.error);
     const lossAdd = out.ops[out.ops.length - 1];
-    const inn = fishLog({ ...lists, log: items(lists, "log").concat([{ uid: "", summary: lossAdd.summary, description: lossAdd.description }]) }, { tank: dst.t.id, type: "added", what, count: n, note: `Moved from ${src.t.name}${extra}`, ...date }, o);
+    const inn = fishLog({ ...lists, log: items(lists, "log").concat([{ uid: "", summary: lossAdd.summary, description: lossAdd.description }]) }, { tank: dst.t.id, type: "added", what, count: n, note: `Moved from ${src.t.name}${extra}`, extra: { move: "in", moveTank: src.t.id }, ...date }, o);
     if (!inn.result.ok) return bad(inn.result.error);
     return { result: { ok: true, ids: [out.result.id, inn.result.id], summary: `Moved ${n} ${what} to ${dst.t.name}` }, ops: out.ops.concat(inn.ops) };
   }
@@ -2685,7 +2706,7 @@ const testChartHtml = (p, pts, wcDates) => {
   const dots = pts.map((x) => `<circle cx="${px(x.date).toFixed(1)}" cy="${py(x.v).toFixed(1)}" r="2.6" fill="${outOf(p, x.v) ? "var(--t-late)" : "var(--t-accent)"}"/>`).join("");
   const vals = pts.map((x) => x.v), inN = pts.filter((x) => !outOf(p, x.v)).length;
   return `<svg class="hist wchart2" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${band}${wcs}<polyline points="${line}" fill="none" stroke="var(--t-accent)" stroke-width="1.6" vector-effect="non-scaling-stroke"/>${dots}</svg>
-    <div class="muted small">${esc(prettyShort(pts[0].date))} – ${esc(prettyShort(pts[pts.length - 1].date))} · low ${esc(fmtVal(p, Math.min(...vals)))} · high ${esc(fmtVal(p, Math.max(...vals)))}${hasRange(p) ? ` · ${inN} of ${pts.length} tests in the green target band` : ""}${wcs ? " · dashed lines = water changes" : ""}</div>`;
+    <div class="muted small">${esc(window.ARC.prettyRange(pts[0].date, pts[pts.length - 1].date))} · low ${esc(fmtVal(p, Math.min(...vals)))} · high ${esc(fmtVal(p, Math.max(...vals)))}${hasRange(p) ? ` · ${inN} of ${pts.length} tests in the green target band` : ""}${wcs ? " · dashed lines = water changes" : ""}</div>`;
 };
 // ---- export ----
 const csvCell = (v) => {
@@ -2717,6 +2738,8 @@ const ROWS = {
 const rowsBlock = (kind, title, items, hint = "") => `<div class="esec"><div class="elabel">${title}</div>${kind === "ls" ? `<div class="erow rhead" data-row="${kind}">${ROWS[kind].head.map((h) => `<span>${h}</span>`).join("")}</div>` : ""}<div class="erows" id="rows_${kind}">${items.map(ROWS[kind].html).join("")}</div>${hint ? `<div class="muted small">${hint}</div>` : ""}<button type="button" class="qb addrow" data-addrow="${kind}">${ROWS[kind].add}</button></div>`;
 const CATS = ["Shrimp", "Fish", "Snails", "Inverts", "Plants", "Equipment", "Other"];
 // log types where "what" is one of the tank's animals: pick it from a list instead of typing it again
+// a Move is a Loss + an Added marked move: "out" / "in"; shown as Moved Out / Moved In
+const fLabel = (d) => (d && d.move === "out" ? "Moved Out" : d && d.move === "in" ? "Moved In" : F_LABEL[d && d.type] || (d && d.type));
 const F_PICK = ["loss", "sale", "count", "added", "birth", "molt"];
 const F_LIVE = ["loss", "sale", "added", "birth", "count"]; // log types that change a livestock count
 const F_PICK_NEW = ["added", "count"]; // these can start a new kind of animal in the tank
@@ -2856,8 +2879,9 @@ class FishRoomCard extends RoomCardBase {
       let status = "none", statusText = "No Water Change Logged", nextWc = null;
       if (t.planned) { status = "planned"; statusText = "Planned"; }
       else if (noWc) { status = "ok"; statusText = "WC Only As Needed"; }
-      else if (lastWc && addDays(lastWc._d.date, wcDays)) {
-        nextWc = addDays(lastWc._d.date, wcDays);
+      else if ((lastWc && addDays(lastWc._d.date, wcDays)) || (!lastWc && realDate(t.started) && t.started <= today && addDays(t.started, wcDays))) {
+        // no water change logged yet: count from the tank's Started date
+        nextWc = addDays(lastWc ? lastWc._d.date : t.started, wcDays);
         const left = daysBetween(today, nextWc);
         status = left < 0 ? "late" : left === 0 ? "due" : "ok";
         statusText = left < 0 ? `WC Overdue ${-left}d` : left === 0 ? "WC Due Today" : `WC In ${left}d`;
@@ -2986,8 +3010,11 @@ class FishRoomCard extends RoomCardBase {
     if (/^Moved (to|from) /.test(txt(d.note))) return " · The Other Half Is Still In Recent";
     return "";
   }
-  _toast(message) { super._toast(moneyTxt(message)); }
-  _toastUndo(message, eid, id, more) { const m = moneyTxt(message); this._lastUndo = { m, eid, id, more, at: Date.now() }; super._toastUndo(m, eid, id, more); }
+  // Sale / Purchase toasts show the date like the screens ("Thu, Dec 17"); stored data and log summaries stay ISO
+  _nice(message) { const m = moneyTxt(message); return this._niceDate ? m.replace(/\b(\d{4}-\d{2}-\d{2})\b/, (x) => (realDate(x) ? pretty(x) : x)) : m; }
+  _toast(message) { super._toast(this._nice(message)); }
+  async _niceLog(fn) { this._niceDate = true; try { return await fn(); } finally { this._niceDate = false; } }
+  _toastUndo(message, eid, id, more) { const m = this._nice(message); this._lastUndo = { m, eid, id, more, at: Date.now() }; super._toastUndo(m, eid, id, more); }
   // after an Undo the next tap is a fresh save, not a repeat
   _undo(...a) { this._lastTap = null; this._lastUndo = null; return super._undo(...a); }
   // a quick button (or Log) tapped again within 1.5 s of its own save is a double tap: the toast already confirmed it.
@@ -3084,7 +3111,9 @@ class FishRoomCard extends RoomCardBase {
   // Edit Entry: values an entry can't lose, and a plain statement that editing never changes the tank
   _editRequired(d) { return ({ wc: ["pct"], sale: ["price"], expense: ["what", "price"], molt: ["what"], dose: ["what", "amount"], note: ["note"] }[d.type] || []).concat(F_LIVE.includes(d.type) ? ["what", "count"] : []); }
   // refusals in Title Case. A value already missing in an older entry (a whole-tank Count) still lets its note be edited.
+  _editLogHeader(l) { const d = l._d || parse(l.description); return d && d.move ? String(l.summary).replace(/ · (Loss|Added) · /, ` · ${fLabel(d)} · `) : l.summary; }
   _editCheck(d, old) {
+    if (old.move && d.type !== old.type) { delete d.move; delete d.moveTank; } // changed to another kind: an ordinary entry
     const has = (o, k) => o[k] != null && o[k] !== "", newType = d.type !== old.type;
     const L = { what: d.type === "molt" ? "Who Molted" : d.type === "dose" ? "Product" : "What", count: "Count", pct: "Percent", price: "Price", note: "Note", amount: "Amount" };
     const lost = [...new Set(this._editRequired(d))].find((k) => !has(d, k) && (has(old, k) || (newType && k === "what")));
@@ -3142,7 +3171,7 @@ class FishRoomCard extends RoomCardBase {
   }
   _editOptions(k, d) {
     // a value this version doesn't know (a newer backup) is offered as it is, so a save leaves it alone
-    if (k === "type") return Object.keys(F_LABEL).map((t) => [t, F_LABEL[t]]).concat(d && d.type && !F_LABEL[d.type] ? [[txt(d.type), txt(d.type)]] : []);
+    if (k === "type") return Object.keys(F_LABEL).map((t) => [t, d && d.move && t === d.type ? fLabel(d) : F_LABEL[t]]).concat(d && d.type && !F_LABEL[d.type] ? [[txt(d.type), txt(d.type)]] : []);
     if (k === "cat") return [...new Set(CATS.concat(EXP_CATS, d && d.cat ? [txt(d.cat)] : []))].filter(Boolean).map((c) => [c, c]);
     if (k === "tankId") return [["", "General (No Tank)"]].concat(this._items(F_TANKS).map((t) => [parse(t.description).id, t.summary]).sort((a, b) => a[1].localeCompare(b[1])));
     return [];
@@ -3152,7 +3181,7 @@ class FishRoomCard extends RoomCardBase {
     const fmtMoney = (n) => `$${(+n || 0).toFixed(2).replace(/\.00$/, "")}`;
     const t = this._items(F_TANKS).find((x) => parse(x.description).id === d.tankId);
     if (!d.tankId) delete d.tankId;
-    let out = `${d.date} · ${t ? t.summary : "General"} · ${F_LABEL[d.type] || d.type}`;
+    let out = `${d.date} · ${t ? t.summary : "General"} · ${fLabel(d)}`;
     if (d.what) out += ` · ${d.what}`;
     if (d.count) out += ` · ${d.count}`;
     if (d.pct) out += ` · ${d.pct}%`;
@@ -3165,7 +3194,7 @@ class FishRoomCard extends RoomCardBase {
     const d = l._d; const t = opts && opts.tanksById && opts.tanksById[d.tankId];
     const bits = [pretty(d.date).replace(/^\w+, /, "")];
     if (!opts || !opts.hideTank) bits.push(t ? t.name : "General");
-    bits.push(F_LABEL[d.type] || d.type);
+    bits.push(fLabel(d));
     if (d.what) bits.push(d.what);
     if (d.count) bits.push(`${d.count}`);
     if (d.pct) bits.push(`${d.pct}%`);
@@ -3175,6 +3204,7 @@ class FishRoomCard extends RoomCardBase {
     if (d.buyer) bits.push(`→ ${d.buyer}`);
     return bits.join(" · ");
   }
+  _soleFor() { const a = this._items(F_TANKS).map((x) => parse(x.description)).filter((x) => x && !x.archived); return a.length === 1 && a[0].id ? String(a[0].id) : ""; }
   _purchaseCfg(activeTanks) {
     return {
       cats: EXP_CATS,
@@ -3196,7 +3226,7 @@ class FishRoomCard extends RoomCardBase {
           if (isNew) a.as_new = true;
           if (note) a.note = note;
           if (date && date !== todayStr()) a.date = date;
-          return this._logVia("fish_log", a, "buy", F_LOG, isNew ? ` · ${what} added to this tank's livestock` : "");
+          return this._niceLog(() => this._logVia("fish_log", a, "buy", F_LOG, isNew ? ` · ${what} added to this tank's livestock` : ""));
         }
         const d = { type: "expense", what, price, cat };
         if (forVal) d.tank = forVal;
@@ -3224,9 +3254,11 @@ class FishRoomCard extends RoomCardBase {
           } else supNote = ` · ⚠️ Supplies Not Changed: ${w.error}`;
         } else if (res.ok && wantSup) supNote = ` · ⚠️ Not added to Supplies: no supply matches "${what}"`;
         s.busy = null;
+        this._niceDate = true;
         if (res.ok && res.id) this._toastUndo(`✅ Logged: ${res.summary}${res.note ? ` · ${res.note}` : ""}${supNote}`, F_LOG, res.id, more);
         else if (res.ok) this._toast(`✅ Logged: ${res.summary}${res.note ? ` · ${res.note}` : ""}${supNote}`);
         else this._toast(`⚠️ Not Saved: ${res.error || "unknown error"}`);
+        this._niceDate = false;
         if (res.ok) { s.bsup = false; s.bsupName = ""; s.bsupTouched = false; }
         this._render();
         return !!res.ok;
@@ -3254,7 +3286,7 @@ class FishRoomCard extends RoomCardBase {
         if (buyer) d.buyer = buyer;
         if (note) d.note = note;
         if (date && date !== todayStr()) d.date = date;
-        return this._logVia("fish_log", d, "sale", F_LOG, isNew ? "" : this._countNote(activeTanks.find((x) => x.id === forVal), "sale", what, qty));
+        return this._niceLog(() => this._logVia("fish_log", d, "sale", F_LOG, isNew ? "" : this._countNote(activeTanks.find((x) => x.id === forVal), "sale", what, qty)));
       },
     };
   }
@@ -3490,6 +3522,7 @@ class FishRoomCard extends RoomCardBase {
       <label>Destination Tank<select id="mv_dest">${dests.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select></label>
       <label>Livestock<select id="mv_what">${t.livestock.map((x) => `<option value="${esc(x.name)}">${esc(x.name)}</option>`).join("")}</select></label>
       <label>Count<input id="mv_count" inputmode="numeric" placeholder="How many"></label>
+      <label>Date<input id="mv_date" type="date" value="${todayStr()}"></label>
       <div class="row2" style="margin-top:12px"><button class="primary alt" id="mvcancel">Cancel</button><button class="primary" id="mvsave" ${this._state.busy === "move" ? "disabled" : ""}>Save</button></div>
     </div></div>`;
   }
@@ -3504,6 +3537,8 @@ class FishRoomCard extends RoomCardBase {
     const cn = readNum(cntStr, "count", "Count"); if (cn.err) { this._toast(cn.err); return; }
     if (!cn.v) { this._refuse("Enter How Many To Move"); return; }
     const count = cn.v;
+    const dx = readDate((r.getElementById("mv_date")?.value || "").trim(), { required: true }); if (dx.err) { this._toast(dx.err); return; }
+    const date = dx.v !== todayStr() ? { date: dx.v } : {};
     if (s.busy) return; // a second tap while the first move is running
     const row = t.livestock.find((x) => x.name === what), have = row && row.count != null && row.count !== "" && !isNaN(+row.count) ? +row.count : null;
     if (have != null && count > have) { this._toast(`⚠️ Only ${have} ${what} In ${t.name}`); return; }
@@ -3511,15 +3546,15 @@ class FishRoomCard extends RoomCardBase {
     let ids = [], err = "";
     if (this._hasScript("fish_move")) {
       // one save for both tanks
-      const res = await this._script("fish_move", { from: t.id, to: dest.id, what, count });
+      const res = await this._script("fish_move", { from: t.id, to: dest.id, what, count, ...date });
       if (res.ok) ids = (res.ids || []).filter(Boolean); else err = `⚠️ Nothing Moved: ${res.error || "unknown error"}`;
     } else {
-      const r1 = await this._script("fish_log", { tank: t.id, type: "loss", what, count, note: `Moved to ${dest.name}` });
+      const r1 = await this._script("fish_log", { tank: t.id, type: "loss", what, count, note: `Moved to ${dest.name}`, extra: { move: "out", moveTank: dest.id }, ...date });
       if (!r1.ok) err = `⚠️ Nothing Moved: ${r1.error || "unknown error"}`;
       else {
         // only a row with exactly this name is added to; anything else starts a new row (never a similar name)
         const hasRow = dest.livestock.some((x) => String(x.name).trim().toLowerCase() === what.trim().toLowerCase());
-        const r2 = await this._script("fish_log", { tank: dest.id, type: "added", what, count, note: `Moved from ${t.name}`, ...(hasRow ? {} : { as_new: true }) });
+        const r2 = await this._script("fish_log", { tank: dest.id, type: "added", what, count, note: `Moved from ${t.name}`, extra: { move: "in", moveTank: t.id }, ...date, ...(hasRow ? {} : { as_new: true }) });
         if (r2.ok) ids = [r1.id, r2.id].filter(Boolean);
         else {
           // take the first half back so nothing is half moved
@@ -3889,7 +3924,7 @@ class FishRoomCard extends RoomCardBase {
         if (pr) { done.add(pr[1]); return `<div class="row2">${box(pr[0])}${box(pr[1])}</div>`; }
         return box(f);
       }).join("")
-        + (ev === "test" ? `<div class="inputs">${t.wp.map((p) => `<input id="f_p_${esc(p.k)}" inputmode="decimal" aria-label="${esc(wpName(p))}" placeholder="${esc(wpName(p))}${hasRange(p) ? ` (${esc(rangeTxt(p))})` : ""}">`).join("")}</div>` : "")
+        + (ev === "test" ? `<div class="inputs">${t.wp.map((p) => { const u = p.k === "temp" && p.unit == null ? `°${this._tempUnit()}` : wpUnit(p); return `<label class="tlab"><span class="tlname">${esc(wpName(p))}${u ? ` (${esc(u)})` : ""}</span><input id="f_p_${esc(p.k)}" inputmode="decimal" aria-label="${esc(wpName(p))}" placeholder="${esc(wpName(p))}${hasRange(p) ? ` (${esc(rangeTxt(p))})` : ""}"></label>`; }).join("")}</div>` : "")
         + `<datalist id="whatlist">${(ev === "filter" ? t.gear.map((g) => g.name) : ev === "dose" ? t.doses.map((d) => d.what) : ev === "feed" ? [t.food].filter(Boolean) : lsNames).map((n) => `<option value="${esc(n)}">`).join("")}</datalist>`;
       const logFormHtml = `<select id="ev">${Object.keys(F_LABEL).map((k) => `<option value="${k}" ${k === ev ? "selected" : ""}>${F_LABEL[k]}</option>`).join("")}</select>
         ${fieldHtml}<label class="lf">${ev === "note" ? "Note" : "Note (Optional)"}<input id="fnote"></label><label class="lf">Date<input id="fdate" type="date" value="${todayStr()}"></label>
@@ -4320,6 +4355,8 @@ button.money, .money { background: linear-gradient(135deg, rgba(63,200,192,.10),
 .seg.wrap .segb { flex: 0 1 auto; padding: 6px 10px; background: rgba(124,196,255,.06); color: var(--t-ink); border-color: var(--t-line); }
 .seg.wrap .segb.on { background: var(--t-accent); color: #04161c; border-color: var(--t-accent); }
 .wchart2 { height: 90px; background: rgba(124,196,255,.05); }
+.inputs .tlab { display: block; margin: 0; }
+.inputs .tlname { display: block; font-size: 11px; opacity: .75; margin: 0 0 2px 2px; }
 .inputs { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(130px, 14ch), 1fr)); gap: 8px; margin: 6px 0; }
 .suplist { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
 .suprow { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--t-line); border-radius: 12px; background: rgba(124,196,255,.04); }

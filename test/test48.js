@@ -182,8 +182,8 @@ const SUPS = () => [rec("Prime", { id: "prime", qty: 1, unit: "bottles" }), rec(
     await h.close(); await h.open("Alpha");
     await move("b", "Neon Tetra", "3", 2); // double tap
     assert.strictEqual(J(h.calls.map((c) => c.data)), J([
-      { tank: "a", type: "loss", what: "Neon Tetra", count: 3, note: "Moved to Beta" },
-      { tank: "b", type: "added", what: "Neon Tetra", count: 3, note: "Moved from Alpha", as_new: true },
+      { tank: "a", type: "loss", what: "Neon Tetra", count: 3, note: "Moved to Beta", extra: { move: "out", moveTank: "b" } },
+      { tank: "b", type: "added", what: "Neon Tetra", count: 3, note: "Moved from Alpha", extra: { move: "in", moveTank: "a" }, as_new: true },
     ]), "moved once; the destination has no row with exactly this name, so a new one");
     assert.strictEqual(h.count("a", "Neon Tetra"), 6); assert.strictEqual(h.count("b", "Green Neon Tetra"), 6); assert.strictEqual(h.count("b", "Neon Tetra"), 3);
     assert.strictEqual(h.last(), "✅ Moved 3 Neon Tetra To Beta"); assert.ok(h.lastToast().action);

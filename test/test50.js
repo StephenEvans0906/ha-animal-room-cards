@@ -173,7 +173,7 @@ const NOISE = /NaN|undefined|\[object Object\]|Infinity|Invalid Date/;
   {
     const h = await boot({ tanks: TANKS() });
     h.$("saleopen").click(); await tick(); h.set("sprice", "10"); h.set("sqty", "2"); h.set("sfor", "a", "change"); await tick();
-    assert.deepStrictEqual([...h.$("swhat_sel").options].map((o) => o.textContent), ["Choose…", "Neon Tetra", "Cory", "Mystery Snail", "Something Else"]);
+    assert.deepStrictEqual([...h.$("swhat_sel").options].map((o) => o.textContent), ["Choose…", "Neon Tetra", "Cory", "Mystery Snail", "➕ New Kind"]);
     assert.strictEqual(h.$("swhat_sel").value, "", "starts on Choose…");
     h.calls.length = 0; h.$("ssave").click(); await tick(60);
     assert.strictEqual(h.last(), "⚠️ Choose What You Sold"); assert.strictEqual(h.calls.length, 0); assert.strictEqual(h.count("a", "Neon Tetra"), 9);

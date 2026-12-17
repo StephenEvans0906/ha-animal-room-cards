@@ -131,7 +131,8 @@
       e = { ...extra, ...e }; // core fields win
     }
 
-    let summary = `${d} · ${t ? t.name : "General"} · ${LABEL[ev] || title(ev)}`;
+    const mvLabel = e.move === "out" ? "Moved Out" : e.move === "in" ? "Moved In" : "";
+    let summary = `${d} · ${t ? t.name : "General"} · ${mvLabel || LABEL[ev] || title(ev)}`;
     if (a.what) summary += ` · ${a.what}`;
     if (a.count || (ev === "count" && given(a.count))) summary += ` · ${toInt(a.count)}`; // a Count of 0 is a real count
     if (a.pct) summary += ` · ${toInt(a.pct)}%`;
@@ -474,10 +475,10 @@
     if (have !== null && n > have) return bad(`Only ${have} ${what} in ${src.t.name}`);
     const extra = a.note ? ` · ${a.note}` : "", date = a.date ? { date: a.date } : {};
     const o = { ...opts, now, exactRow: true };
-    const out = fishLog(lists, { tank: src.t.id, type: "loss", what, count: n, note: `Moved to ${dst.t.name}${extra}`, ...date }, o);
+    const out = fishLog(lists, { tank: src.t.id, type: "loss", what, count: n, note: `Moved to ${dst.t.name}${extra}`, extra: { move: "out", moveTank: dst.t.id }, ...date }, o);
     if (!out.result.ok) return bad(out.result.error);
     const lossAdd = out.ops[out.ops.length - 1];
-    const inn = fishLog({ ...lists, log: items(lists, "log").concat([{ uid: "", summary: lossAdd.summary, description: lossAdd.description }]) }, { tank: dst.t.id, type: "added", what, count: n, note: `Moved from ${src.t.name}${extra}`, ...date }, o);
+    const inn = fishLog({ ...lists, log: items(lists, "log").concat([{ uid: "", summary: lossAdd.summary, description: lossAdd.description }]) }, { tank: dst.t.id, type: "added", what, count: n, note: `Moved from ${src.t.name}${extra}`, extra: { move: "in", moveTank: src.t.id }, ...date }, o);
     if (!inn.result.ok) return bad(inn.result.error);
     return { result: { ok: true, ids: [out.result.id, inn.result.id], summary: `Moved ${n} ${what} to ${dst.t.name}` }, ops: out.ops.concat(inn.ops) };
   }

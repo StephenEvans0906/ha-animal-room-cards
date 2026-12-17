@@ -25,6 +25,13 @@ const daysBetween = (a, b) => Math.round((dnum(b) - dnum(a)) / DAY);
 const nextSat = (s) => { const d = new Date(dnum(s)); if (isNaN(d)) return null; const add = (6 - d.getUTCDay() + 7) % 7; return addDays(s, add); };
 const pretty = (s) => { if (!s) return "—"; const d = new Date(dnum(s)); return isNaN(d) ? "—" : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }); };
 const prettyShort = (s) => { if (!s) return ""; const d = new Date(dnum(s)); return isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }); };
+// "Dec 20 – Dec 26"; with the year on both ends only when the two dates are in different years
+const prettyRange = (a, b) => {
+  if (!a || !b || a === b) return prettyShort(a || b);
+  if (String(a).slice(0, 4) === String(b).slice(0, 4)) return `${prettyShort(a)} – ${prettyShort(b)}`;
+  const y = (s) => `${prettyShort(s)}, ${String(s).slice(0, 4)}`;
+  return `${y(a)} – ${y(b)}`;
+};
 // ---- matching typed names against names already saved ----
 // nameKey: the name with case, punctuation, spacing and plurals taken out ("Cherry  Shrimps" = "cherry shrimp").
 const nameKey = (n) => String(n == null ? "" : n).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean)
@@ -553,10 +560,16 @@ class RoomCardBase extends HTMLElement {
         if (i < saleN) groupMap[ym].items.push(e.item);
         groupMap[ym].sum += +e.price || 0;
       });
-      const monthBlocks = groups.filter((g) => g.items.length).map((g) => {
+      const blockOf = (g) => {
         const label = g.ym ? new Date(dnum(`${g.ym}-01`)).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" }) : "Undated";
         return `${this._sect(`${label} · ${fmtMoney(g.sum)}`)}${this._logList(logEid, g.items, logOpts)}`;
-      }).join("");
+      };
+      const shown = groups.filter((g) => g.items.length);
+      // Free view lists every year; the earlier years sit under one collapsed heading below this year's entries
+      const isPast = (g) => !pro && g.ym && g.ym.slice(0, 4) < yr;
+      const pastN = !pro ? listSales.filter((e) => /^\d{4}/.test(e.date || "") && e.date.slice(0, 4) < yr).length : 0;
+      const monthBlocks = shown.filter((g) => !isPast(g)).map(blockOf).join("")
+        + (pastN && shown.some(isPast) ? `<details class="earlier"><summary>Earlier Years (${pastN})</summary>${shown.filter(isPast).map(blockOf).join("")}</details>` : "");
       everySaleHtml = `${this._sect("Every Sale", { major: true })}${monthBlocks}${this._moreHtml("salemore", saleN, listSales.length)}`;
     }
 
@@ -578,7 +591,7 @@ class RoomCardBase extends HTMLElement {
         const rows = byKeys.map(([k, v]) => {
           if (!hasSales) return `<div class="kv"><span>${esc(k)}</span><span>${fmtMoney(v.spent)} spent</span></div>`;
           const n = v.rev - v.spent;
-          const range = v.last ? (v.first === v.last ? prettyShort(v.first) : `${prettyShort(v.first)} – ${prettyShort(v.last)}`) : "";
+          const range = v.last ? prettyRange(v.first, v.last) : "";
           return `<div class="kv kv-stack"><span>${esc(k)}</span><span>${[v.n ? `${fmtMoney(v.rev)} in${v.cnt ? ` (${v.cnt} sold)` : ""}` : "", v.spent ? `${fmtMoney(v.spent)} spent` : "", v.n && v.spent ? `<b class="${n >= 0 ? "pos" : "neg"}">${n >= 0 ? "+" : "−"}${fmtMoney(Math.abs(n))}</b>` : ""].filter(Boolean).join(" · ")}${range ? `<br><span class="muted small">${esc(range)}</span>` : ""}</span></div>`;
         }).join("");
         byHtml = `${this._sect(`By ${entityLabel}`)}${rows}`;
@@ -600,7 +613,12 @@ class RoomCardBase extends HTMLElement {
     if (listSpends.length) {
       const buyN = Math.max(20, +this._state.moneyBuyN || 20);
       const sortedSpends = listSpends.slice().sort((a, b) => (b.sortKey || 0) - (a.sortKey || 0) || (b.date || "").localeCompare(a.date || "")).slice(0, buyN);
-      everyBuyHtml = `${this._sect(`Every Purchase (${listSpends.length})`)}${this._logList(logEid, sortedSpends.map((e) => e.item), logOpts)}${this._moreHtml("buymore", buyN, listSpends.length)}`;
+      const oldBuy = (e) => !pro && /^\d{4}/.test(e.date || "") && e.date.slice(0, 4) < yr;
+      const nowBuys = sortedSpends.filter((e) => !oldBuy(e)), oldBuys = sortedSpends.filter(oldBuy);
+      const oldBuyN = !pro ? listSpends.filter(oldBuy).length : 0;
+      const buyList = (nowBuys.length ? this._logList(logEid, nowBuys.map((e) => e.item), logOpts) : "")
+        + (oldBuys.length ? `<details class="earlier"><summary>Earlier Years (${oldBuyN})</summary>${this._logList(logEid, oldBuys.map((e) => e.item), logOpts)}</details>` : "");
+      everyBuyHtml = `${this._sect(`Every Purchase (${listSpends.length})`)}${buyList}${this._moreHtml("buymore", buyN, listSpends.length)}`;
     }
 
     // Buyers
@@ -751,7 +769,7 @@ class RoomCardBase extends HTMLElement {
     const selCat = s.saleCat || (cfg.catFor && cfg.catFor(selFor, selWhat && selWhat !== "__other__" ? selWhat : "")) || cfg.defaultCat || cfg.cats[0];
     const forHtml = `<label>For Which ${esc(cfg.forLabel)}<select id="sfor"><option value="">General (no ${esc(cfg.forLabel.toLowerCase())})</option>${cfg.forItems.map(([v, t]) => `<option value="${esc(v)}" ${v === selFor ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
     const whatHtml = opts.length
-      ? `<label>What<select id="swhat_sel"><option value="" ${selWhat === "" ? "selected" : ""} disabled>Choose…</option>${opts.map((n) => `<option value="${esc(n)}" ${n === selWhat ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__other__" ${selWhat === "__other__" ? "selected" : ""}>Something Else</option></select></label>${selWhat === "__other__" ? `<label>What Was It<input id="swhat" placeholder="${esc(cfg.whatPh || "")}"></label>` : ""}`
+      ? `<label>What<select id="swhat_sel"><option value="" ${selWhat === "" ? "selected" : ""} disabled>Choose…</option>${opts.map((n) => `<option value="${esc(n)}" ${n === selWhat ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__other__" ${selWhat === "__other__" ? "selected" : ""}>➕ New Kind</option></select></label>${selWhat === "__other__" ? `<label>New Kind's Name<input id="swhat" placeholder="${esc(cfg.whatPh || "")}"></label>` : ""}`
       : `<label>What<input id="swhat" placeholder="${esc(cfg.whatPh || "")}"></label>`;
     return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Sale</div><button class="x" id="close">✕</button></div>
       ${cfg.hint ? `<div class="muted small">${esc(cfg.hint)}</div>` : ""}
@@ -759,7 +777,7 @@ class RoomCardBase extends HTMLElement {
       ${cfg.whatOptions ? forHtml : ""}${whatHtml}
       <div class="row2"><label>How Many<input id="sqty" inputmode="numeric" placeholder="${esc(cfg.qtyPh || "")}"></label>
       <label>Total Received $${isTrade ? " (Optional)" : ""}<input id="sprice" inputmode="decimal"></label></div>
-      <label>${isTrade ? "Traded With" : "Buyer"}<input id="sbuyer" placeholder="${isTrade ? "Who you traded with (optional)" : "Buyer (optional)"}"></label>
+      <label>${isTrade ? "Traded With" : "Buyer"}<input id="sbuyer" placeholder="${isTrade ? "Who you traded with (Optional)" : "Buyer (Optional)"}"></label>
       <label>Category<select id="scat">${cfg.cats.map((c) => `<option value="${esc(c)}" ${c === selCat ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
       ${cfg.whatOptions ? "" : forHtml}
       <label>Note (Optional)<input id="snote"></label>
@@ -825,6 +843,8 @@ class RoomCardBase extends HTMLElement {
 
   // ---- shared log list with edit/delete ----
   _canEditLog() { return true; }
+  // opened from the top of the page: a card with exactly one choice pre-selects it (id), else ""
+  _soleFor() { return ""; }
   _formatLog(l, opts) {
     let text = l.summary;
     const strip = Array.isArray(opts) ? opts : (opts && opts.strip) || [];
@@ -1020,8 +1040,8 @@ class RoomCardBase extends HTMLElement {
     const close = () => this._closeAll();
     r.getElementById("close")?.addEventListener("click", () => { if (this._backdropClose("x") && !this._closeTo()) close(); });
     const ov = r.getElementById("ov"); if (ov) ov.addEventListener("click", (e) => { if (e.target === ov && this._backdropClose("outside") && !this._closeTo()) close(); });
-    const openBuy = () => { Object.assign(s, { modal: "buy", bcat: null, bfor: "", bwhatSel: null, bsup: false, bsupName: "", bsupTouched: false, open: null, editing: null, editLog: null, confirmDel: null }); this._render(); };
-    const openSale = () => { Object.assign(s, { modal: "sale", saleType: "Sold", saleFor: "", saleCat: null, saleWhat: null, open: null, editing: null, editLog: null, confirmDel: null }); this._render(); };
+    const openBuy = () => { Object.assign(s, { modal: "buy", bcat: null, bfor: this._soleFor(), bwhatSel: null, bsup: false, bsupName: "", bsupTouched: false, open: null, editing: null, editLog: null, confirmDel: null }); this._render(); };
+    const openSale = () => { Object.assign(s, { modal: "sale", saleType: "Sold", saleFor: this._soleFor(), saleCat: null, saleWhat: null, open: null, editing: null, editLog: null, confirmDel: null }); this._render(); };
     r.getElementById("buyopen")?.addEventListener("click", openBuy);
     r.getElementById("moneybuy")?.addEventListener("click", openBuy);
     r.getElementById("saleopen")?.addEventListener("click", openSale);
@@ -1181,7 +1201,7 @@ button.money { width: 100%; text-align: left; background: var(--card-background-
 Object.assign(ARC, {
   nameKey, nameMatch,
   habitatTgt, resolveTgt, targetsAt,
-  realDate, readNum, readDate, NUM_RULES,
+  prettyRange, realDate, readNum, readDate, NUM_RULES,
   esc, parse, DAY, todayStr, dnum, dstr, addDays, daysBetween, nextSat, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG,
   DISPLAY_NAMES, readSensor, loadHist, histChartHtml, RoomCardBase, STYLE, _loaded: true,
 });

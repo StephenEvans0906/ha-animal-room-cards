@@ -160,6 +160,7 @@ async function run() {
 
   // Fish Purchase (with tank)
   f.getElementById("buyopen").click(); await tick();
+  f.getElementById("bfor").value = ""; f.getElementById("bfor").dispatchEvent(new w.Event("change", { bubbles: true })); await tick(); // a lone tank is pre-picked
   f.getElementById("bwhat").value = "Sponge filter";
   f.getElementById("bprice").value = "14";
   f.getElementById("bqty").value = "2";
@@ -176,6 +177,7 @@ async function run() {
   // Fish Sale (General - no tank)
   f.getElementById("saleopen").click(); await tick();
   assert.strictEqual(f.getElementById("stype"), null, "Fish Sale modal must not have Type select");
+  f.getElementById("sfor").value = ""; f.getElementById("sfor").dispatchEvent(new w.Event("change", { bubbles: true })); await tick(); // a lone tank is pre-picked
   f.getElementById("swhat").value = "Java moss";
   f.getElementById("sqty").value = "3";
   f.getElementById("sprice").value = "18";
