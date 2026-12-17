@@ -308,7 +308,7 @@ class ReptileRoomCard extends RoomCardBase {
     const s = this._sensor(a); if (!s || isNaN(s.tf)) return "";
     const c = (f) => (f === null ? "" : f ? "in" : "out");
     if (!big) return `<div class="sens"><span class="${c(s.inT)}">${s.tf.toFixed(1)}°F</span>${isNaN(s.hv) ? "" : ` · <span class="${c(s.inH)}">${Math.round(s.hv)}%</span>`}</div>`;
-    return `<div class="kv"><span>Now (${s.day ? "Day" : "Night"} Target)</span><span><span class="${c(s.inT)}">${s.tf.toFixed(1)}°F</span>${s.tr ? ` <span class="muted">vs ${s.tr[0]}–${s.tr[1]}°F</span>` : ""}${isNaN(s.hv) ? "" : `<br><span class="${c(s.inH)}">${Math.round(s.hv)}% RH</span>${s.hrng ? ` <span class="muted">vs ${s.hrng[0]}–${s.hrng[1]}%</span>` : ""}`}</span></div>`;
+    return `<div class="kv"><span>Now (${s.ramp ? "Ramp" : s.day ? "Day" : "Night"} Target)</span><span><span class="${c(s.inT)}">${s.tf.toFixed(1)}°F</span>${s.tr ? ` <span class="muted">vs ${s.tr[0]}–${s.tr[1]}°F</span>` : ""}${isNaN(s.hv) ? "" : `<br><span class="${c(s.inH)}">${Math.round(s.hv)}% RH</span>${s.hrng ? ` <span class="muted">vs ${s.hrng[0]}–${s.hrng[1]}%</span>` : ""}`}</span></div>`;
   }
   _spark(weights) {
     if (weights.length < 2) return "";

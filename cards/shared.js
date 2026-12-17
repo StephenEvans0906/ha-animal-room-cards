@@ -103,21 +103,29 @@ const fmtMoney = (n) => { const [i, f] = (+n || 0).toFixed(2).replace(/\.00$/, "
 const g2oz = (g) => (g / 28.3495).toFixed(g < 100 ? 2 : 1);
 const fmtG = (g) => g == null || g === "" ? "" : `${+(+g).toFixed(1)} g (${g2oz(+g)} oz)`;
 
-// Enclosure targets come from sensor.habitat_targets (HA's single source, also read by the phone widget,
-// morning summary and nightly trend check): {"<key>": [on, off, tDayLo, tDayHi, rhDayLo, rhDayHi,
-// tNightLo, tNightHi, rhNightLo, rhNightHi]}. The first 2 hours after lights on and after lights off are
-// ramp hours, when the day and night ranges are combined. An animal's own `tgt` is the fallback.
-const HABITAT_SENSOR = "sensor.habitat_targets";
+// Enclosure targets come from sensor.reptile_habitat_data (HA's single source, also read by the phone widget,
+// morning summary and nightly trend check). Its `targets` attribute is {"<key>": [on, off, tDayLo, tDayHi,
+// rhDayLo, rhDayHi, tNightLo, tNightHi, rhNightLo, rhNightHi, daysBetweenMeals]}; the old sensor.habitat_targets
+// (same object as JSON in its state, 10 numbers) is the fallback. The first 2 hours after lights on and after
+// lights off are ramp hours, when the day and night ranges are combined. An animal's own `tgt` is the last fallback.
+const HABITAT_SENSOR = "sensor.reptile_habitat_data";
+const HABITAT_SENSOR_OLD = "sensor.habitat_targets";
 const HABITAT_KEYS = { gtp: "snakey", carpet: "betty", bp_jennie: "loki", cham: "kyle", frogs: "frogs" };
+const habitatAll = (hass) => {
+  const st = hass.states[HABITAT_SENSOR];
+  const at = st && st.attributes && st.attributes.targets;
+  if (at && typeof at === "object") return at;
+  const old = hass.states[HABITAT_SENSOR_OLD];
+  if (!old) return null;
+  try { return JSON.parse(old.state); } catch (e) { return null; }
+};
 const habitatTgt = (hass, key) => {
   if (!key || !hass || !hass.states) return null;
-  const st = hass.states[HABITAT_SENSOR];
-  if (!st) return null;
-  let all;
-  try { all = JSON.parse(st.state); } catch (e) { return null; }
+  const all = habitatAll(hass);
+  if (!all || typeof all !== "object") return null;
   const k = String(key).toLowerCase();
-  const a = all && (all[HABITAT_KEYS[k] || k] || all[k]);
-  if (!Array.isArray(a) || a.length < 10 || a.some((x) => typeof x !== "number")) return null;
+  const a = all[HABITAT_KEYS[k] || k] || all[k];
+  if (!Array.isArray(a) || a.length < 10 || a.slice(0, 10).some((x) => typeof x !== "number")) return null;
   return { dayStart: a[0], dayEnd: a[1], tDay: [a[2], a[3]], rhDay: [a[4], a[5]], tNight: [a[6], a[7]], rhNight: [a[8], a[9]], ramp: true, src: "habitat" };
 };
 const resolveTgt = (hass, { tgt, sensorId, id } = {}) => habitatTgt(hass, sensorId) || habitatTgt(hass, id) || tgt || null;
@@ -175,27 +183,29 @@ const histChartHtml = ({ haTemp, haRh, tgt, hrs = 24, hist, now = Date.now(), bu
   if (!hist || hist.loading) return `${btns}<div class="muted small">Loading history…</div>`;
   if (hist.err) return `${btns}<div class="bad small">⚠️ Couldn't load history: ${esc(hist.err)}</div>`;
   const tg = tgt || {}, t1 = now, t0 = t1 - hrs * 3600000;
-  const isDay = (ms) => { const hr = new Date(ms - 7 * 3600000).getUTCHours(); return tg.dayStart != null ? hr >= tg.dayStart && hr < tg.dayEnd : true; };
-  const panel = (pts, dayR, nightR, unit, fmt) => {
+  // range in force at a moment: same rules as the alerts (targetsAt), so ramp hours use the combined range
+  const rangeAt = (ms, k) => { const r = targetsAt(tg, new Date(ms - 7 * 3600000).getUTCHours()); return k === "t" ? r.tr : r.hrng; };
+  const panel = (pts, k, dayR, nightR, unit, fmt) => {
     if (!pts || pts.length < 2) return `<div class="muted small">Not enough ${unit === "%" ? "humidity" : "temperature"} history yet.</div>`;
     const W = 300, H = 80, ys = pts.map((p) => p[1]).concat([dayR, nightR].filter(Boolean).flat());
     let y0 = Math.min(...ys), y1 = Math.max(...ys); const pad = (y1 - y0) * 0.1 || 1; y0 -= pad; y1 += pad;
     const px = (x) => ((x - t0) / (t1 - t0)) * W, py = (y) => H - ((y - y0) / (y1 - y0)) * H;
     let band = "";
-    let segStart = t0, segR = isDay(t0) ? dayR : nightR;
+    const same = (a, b) => (a && b ? a[0] === b[0] && a[1] === b[1] : a === b);
+    let segStart = t0, segR = rangeAt(t0, k);
     const flush = (end) => { if (segR) band += `<rect x="${px(segStart).toFixed(1)}" y="${py(segR[1]).toFixed(1)}" width="${(px(end) - px(segStart)).toFixed(1)}" height="${(py(segR[0]) - py(segR[1])).toFixed(1)}" fill="var(--success-color, #43a047)" opacity=".15"/>`; };
-    for (let x = t0 + 3600000; x < t1; x += 3600000) { const r = isDay(x) ? dayR : nightR; if (r !== segR) { flush(x); segStart = x; segR = r; } }
+    for (let x = t0 + 3600000; x < t1; x += 3600000) { const r = rangeAt(x, k); if (!same(r, segR)) { flush(x); segStart = x; segR = r; } }
     flush(t1);
     const line = pts.filter((p) => p[0] >= t0).map((p) => `${px(p[0]).toFixed(1)},${py(p[1]).toFixed(1)}`).join(" ");
     const vals = pts.map((p) => p[1]), lo = Math.min(...vals), hi = Math.max(...vals);
-    const inR = (p) => { const r = isDay(p[0]) ? dayR : nightR; return !r || (p[1] >= r[0] && p[1] <= r[1]); };
+    const inR = (p) => { const r = rangeAt(p[0], k); return !r || (p[1] >= r[0] && p[1] <= r[1]); };
     const pctIn = Math.round((pts.filter(inR).length / pts.length) * 100);
     return `<svg class="hist" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${band}<polyline points="${line}" fill="none" stroke="var(--primary-color, #03a9f4)" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>
       <div class="muted small">Low ${fmt(lo)} · high ${fmt(hi)}${dayR || nightR ? ` · ${pctIn}% of readings in the green target band` : ""}</div>`;
   };
   const fF = (v) => `${v.toFixed(1)}°F`, fH = (v) => `${Math.round(v)}%`;
-  return `${btns}${haTemp ? `<div class="small" style="margin-top:6px"><b>Temperature</b></div>${panel(hist.t, tg.tDay, tg.tNight, "°F", fF)}` : ""}
-    ${haRh ? `<div class="small" style="margin-top:6px"><b>Humidity</b></div>${panel(hist.h, tg.rhDay, tg.rhNight, "%", fH)}` : ""}`;
+  return `${btns}${haTemp ? `<div class="small" style="margin-top:6px"><b>Temperature</b></div>${panel(hist.t, "t", tg.tDay, tg.tNight, "°F", fF)}` : ""}
+    ${haRh ? `<div class="small" style="margin-top:6px"><b>Humidity</b></div>${panel(hist.h, "h", tg.rhDay, tg.rhNight, "%", fH)}` : ""}`;
 };
 
 class RoomCardBase extends HTMLElement {
