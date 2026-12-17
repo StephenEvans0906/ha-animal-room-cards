@@ -304,6 +304,8 @@ class RoomCardBase extends HTMLElement {
   // with _rules(): check a typed number / date; shows why and returns false when it can't be used
   _okNum(text, kind, label, needMsg) { const x = readNum(text, kind, label); if (x.err) { this._toast(x.err); return false; } if (x.v == null && needMsg) { this._refuse(needMsg); return false; } return true; }
   _okDate(text, opts) { const x = readDate(text, opts); if (x.err) { this._toast(x.err); return false; } return true; }
+  // ask the app to offer Siphon Pro (it answers with a toast or the purchase)
+  _getPro(why) { this.dispatchEvent(new CustomEvent("siphon-pro", { detail: { why }, bubbles: true, composed: true })); }
   _toast(message) { this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message, duration: 4500 }, bubbles: true, composed: true })); }
   async _script(service, data) {
     try {
@@ -503,9 +505,12 @@ class RoomCardBase extends HTMLElement {
     const yr = todayStr().slice(0, 4);
     // Show: All Time or one year; everything below follows the year picked
     const years = [...new Set([...sales, ...spends].map((e) => String(e.date || "").slice(0, 4)).filter((y) => /^\d{4}$/.test(y)).concat(yr))].sort().reverse();
-    const pick = years.includes(this._state.moneyYear) ? this._state.moneyYear : "all";
+    // Siphon Free shows this year only; past years and All Time are Pro (the dashboard and other cards: always all)
+    const pro = this._proYears();
+    const pick = !pro ? yr : years.includes(this._state.moneyYear) ? this._state.moneyYear : "all";
     if (pick !== "all") { sales = sales.filter((e) => String(e.date || "").startsWith(pick)); spends = spends.filter((e) => String(e.date || "").startsWith(pick)); }
     const yearPick = `<label class="yrpick">Show<select id="moneyyear"><option value="all" ${pick === "all" ? "selected" : ""}>All Time</option>${years.map((y) => `<option value="${y}" ${y === pick ? "selected" : ""}>${y === yr ? `This Year (${y})` : y}</option>`).join("")}</select></label>`;
+    const yearPickOut = pro ? yearPick : `<div class="muted small yrpick">This Year (${yr})${years.length > 1 ? ` · <button class="link" id="moneypro">⭐ Past Years With Siphon Pro</button>` : ""}</div>`;
     const hasSales = sales.length > 0;
     const realSales = sales.filter((e) => !e.isTrade);
     const trades = sales.filter((e) => e.isTrade);
@@ -610,7 +615,7 @@ class RoomCardBase extends HTMLElement {
       : "";
 
     return `<div class="overlay" id="ov"><div class="modal"><div class="mhead"><div class="mtitle">Money</div><button class="x" id="close">✕</button></div>
-      ${yearPick}${kvsHtml}${everySaleHtml}${byHtml}${catHtml}${everyBuyHtml}${buyersHtml}
+      ${yearPickOut}${kvsHtml}${everySaleHtml}${byHtml}${catHtml}${everyBuyHtml}${buyersHtml}
       <div class="row2" style="margin-top:14px"><button class="primary alt" id="moneybuy">🧾 Purchase</button><button class="primary alt" id="moneysale">💵 Sale</button></div>
       ${footHtml}
     </div></div>`;
@@ -823,6 +828,8 @@ class RoomCardBase extends HTMLElement {
     strip.forEach((x) => { text = text.replace(x, ""); });
     return text;
   }
+  // Pro hooks (the Siphon app): true here, so the dashboard and other cards are never limited
+  _proYears() { return true; }
   // money on a log line: green for money in (a sale), red for money out (anything else with a price)
   _moneyDir(d) { return d.type === "sale" ? "pos" : d.price != null && d.price !== "" && +d.price > 0 ? "neg" : ""; }
   _logList(eid, logs, opts) {
@@ -1015,6 +1022,7 @@ class RoomCardBase extends HTMLElement {
     r.getElementById("saleopen")?.addEventListener("click", openSale);
     r.getElementById("moneysale")?.addEventListener("click", openSale);
     r.getElementById("moneyyear")?.addEventListener("change", (e) => { s.moneyYear = e.target.value; this._render(); });
+    r.getElementById("moneypro")?.addEventListener("click", () => this._getPro("years"));
     r.getElementById("moneyopen")?.addEventListener("click", () => { Object.assign(s, { modal: "money", open: null, editing: null, editLog: null, confirmDel: null, moneySaleN: 20, moneyBuyN: 20 }); this._render(); });
     r.getElementById("salemore")?.addEventListener("click", () => { s.moneySaleN = Math.max(20, +s.moneySaleN || 20) + 20; this._render(); });
     r.getElementById("buymore")?.addEventListener("click", () => { s.moneyBuyN = Math.max(20, +s.moneyBuyN || 20) + 20; this._render(); });

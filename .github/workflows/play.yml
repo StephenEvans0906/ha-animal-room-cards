@@ -7,6 +7,11 @@ name: play
 # The bundle is attached to the "play-latest" release, ready to upload in the Play Console.
 on:
   workflow_dispatch:
+    inputs:
+      pro_for_all:
+        description: "Pro for everyone (the closed test). Turn off once Play Billing is in."
+        type: boolean
+        default: true
 permissions:
   contents: write
 concurrency:
@@ -41,7 +46,7 @@ jobs:
       - run: npm ci
       - name: "Stamp the build (a Play build, so no GitHub update check)"
         run: |
-          printf '{"number": %s, "commit": "%s", "date": "%s", "store": "play"}\n' "${{ github.run_number }}" "${{ github.sha }}" "$(date -u +%Y-%m-%d)" > www/build.json
+          printf '{"number": %s, "commit": "%s", "date": "%s", "store": "play", "proForAll": %s}\n' "${{ github.run_number }}" "${{ github.sha }}" "$(date -u +%Y-%m-%d)" "${{ inputs.pro_for_all && 'true' || 'false' }}" > www/build.json
       - run: npm run card
       - run: npx cap sync android
       - name: Build the signed bundle

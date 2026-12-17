@@ -1022,6 +1022,20 @@ class FishRoomCard extends RoomCardBase {
     return !!(FL && FL.SCRIPTS && FL.SCRIPTS[service] && this._hass && !this._hass.local && !(this._config && this._config.use_scripts));
   }
   _hasScript(name) { return this._fishLocal(name) || super._hasScript(name); }
+  // ---- Siphon Pro (the app passes pro_gate: true; the dashboard never limits). Free: up to free_tanks active tanks (archived
+  // don't count; planned do) and this year in Money. Nothing is ever hidden or locked: only adding or unarchiving a tank past the limit.
+  _pro() { const c = this._config || {}; return !c.pro_gate || !!(window.SiphonPro && window.SiphonPro.active); }
+  _proYears() { return this._pro(); }
+  _freeTanks() { const n = +((this._config || {}).free_tanks); return Number.isInteger(n) && n > 0 ? n : 5; }
+  _activeTankCount() { return this._items(F_TANKS).filter((it) => { const d = parse(it.description); return d && !d.archived; }).length; }
+  _atTankLimit() { return !this._pro() && this._activeTankCount() >= this._freeTanks(); }
+  _proLimitHtml() {
+    const n = this._freeTanks(), have = this._activeTankCount();
+    return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">⭐ Siphon Pro</div><button class="x" id="close">✕</button></div>
+      <div>Siphon Free covers ${n} tanks, and you have ${have} active. Siphon Pro unlocks unlimited tanks, past years in Money and phone reminders, for one payment.</div>
+      <div class="muted small" style="margin-top:8px">Or archive a tank you no longer use to free a slot. Archived tanks keep all their history.</div>
+      <button class="primary wide" id="getpro" style="margin-top:12px">⭐ Get Siphon Pro</button></div></div>`;
+  }
   _script(service, data) {
     if (!this._fishLocal(service)) return super._script(service, data);
     // one save at a time, each worked out from the lists as Home Assistant has them now
@@ -1663,6 +1677,7 @@ class FishRoomCard extends RoomCardBase {
     // unless Planned was just unticked and it is still ahead.
     // A tank can be from 1900 on; a planned one can start up to 2 years ahead.
     if (/^\d{4}-\d{2}-\d{2}$/.test(fields.started) && (fields.started !== String(rawT.started ?? "") || (!planned && rawT.planned && fields.started > addDays(todayStr(), 1))) && bad(readDate(fields.started, { label: "Start Date", min: "1900-01-01", ...(planned ? { max: addDays(todayStr(), 730) } : {}) }))) return;
+    if (!t && this._atTankLimit()) { s.modal = "prolimit"; this._render(); return; }
     if (!t) {
       const ch = this._diff({}, fields);
       if (planned) ch.planned = true;
@@ -2020,7 +2035,7 @@ class FishRoomCard extends RoomCardBase {
     // the big money numbers: Auto = once anything has been sold; otherwise a slim Money line (the switch is in the Money popup)
     const today = todayStr(), lastYr = String(+today.slice(0, 4) - 1), prevIn = sales.filter((l) => String(l._d.date || "").startsWith(lastYr)).reduce((a, l) => a + (+l._d.price || 0), 0);
     const prevSpent = money.moneySpends.filter((e) => String(e.date || "").startsWith(lastYr)).reduce((a, e) => a + (+e.price || 0), 0);
-    const noteLine = today.slice(5, 7) === "01" && (prevIn || prevSpent) ? `Last Year (${lastYr}): ${sales.length ? `${fmtMoney(prevIn)} In · ` : ""}${fmtMoney(prevSpent)} Spent` : "";
+    const noteLine = this._pro() && today.slice(5, 7) === "01" && (prevIn || prevSpent) ? `Last Year (${lastYr}): ${sales.length ? `${fmtMoney(prevIn)} In · ` : ""}${fmtMoney(prevSpent)} Spent` : "";
     // Auto: big once something was sold this year (in January, last year too, so its totals show)
     const soldIn = (y) => sales.some((l) => String(l._d.date || "").startsWith(y));
     const mPref = this._moneyPref(), bigMoney = mPref === "show" || (mPref === "auto" && (soldIn(today.slice(0, 4)) || (today.slice(5, 7) === "01" && soldIn(lastYr))));
@@ -2058,6 +2073,8 @@ class FishRoomCard extends RoomCardBase {
       modal = this._supHtml(this._supList().find((x) => x.uid === s.supEdit) || null);
     } else if (s.modal === "export") {
       modal = this._exportHtml(logs);
+    } else if (s.modal === "prolimit") {
+      modal = this._proLimitHtml();
     } else if (s.modal === "addtank") {
       modal = this._editTankHtml({ name: "", group: "Fish", wcDays: "", livestock: [], gear: [] }, true);
     } else if (s.modal === "rackwc") {
@@ -2203,7 +2220,8 @@ class FishRoomCard extends RoomCardBase {
     this._bindCommon("fish_assistant");
     this._bindPurchase(buyCfg);
     this._bindSale(saleCfg);
-    r.getElementById("addtankbtn")?.addEventListener("click", () => { s.open = null; s.modal = "addtank"; this._render(); });
+    r.getElementById("addtankbtn")?.addEventListener("click", () => { s.open = null; s.modal = this._atTankLimit() ? "prolimit" : "addtank"; this._render(); });
+    r.getElementById("getpro")?.addEventListener("click", () => this._getPro("tanks"));
     r.getElementById("firsttank")?.addEventListener("click", () => { s.open = null; s.modal = "addtank"; this._render(); });
     // supplies
     r.getElementById("supadd")?.addEventListener("click", () => { Object.assign(s, { open: null, modal: "supply", supEdit: null, confirmSupDel: null }); this._render(); });
@@ -2308,6 +2326,7 @@ class FishRoomCard extends RoomCardBase {
         return;
       }
       if (!t.archived && this._armFresh("arch")) return; // the second half of a double tap is not the confirm
+      if (t.archived && this._atTankLimit()) { s.open = null; s.modal = "prolimit"; this._render(); return; }
       s.confirmArch = null;
       const res = await this._script("fish_tank_update", { tank: t.id, changes: { archived: !t.archived } });
       if (res.ok) { this._toast(`✅ ${t.archived ? "Unarchived" : "Archived"} ${t.name}`); s.open = null; } else this._toast(`⚠️ Not Saved: ${res.error}`);

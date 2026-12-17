@@ -1,95 +1,93 @@
-// Hall Log card: fetch request, ordering, filters, full captions, bad data skipped, empty state, overlay.
+// Siphon Pro: free covers 5 active tanks (archived free) and this year in Money; Pro and the dashboard have no limits.
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
 const { JSDOM } = require("jsdom");
+const { Store, memoryBackend } = require("../app/www/store.js");
+const LocalHass = require("../app/www/localhass.js");
+const FishLogic = require("../app/www/fishlogic.js");
+const J = JSON.stringify, P = JSON.parse;
+const read = (p) => fs.readFileSync(path.join(__dirname, "..", p), "utf8");
+const tick = (ms = 40) => new Promise((r) => setTimeout(r, ms));
+const rec = (s, d) => ({ uid: `u-${d.id}`, summary: s, status: "needs_action", description: J({ updated: 1, v: 1, ...d }) });
 
-const dom = new JSDOM(`<!DOCTYPE html><body></body>`, { runScripts: "outside-only" });
-const w = dom.window;
-w.eval(fs.readFileSync(path.join(__dirname, "../cards/hall-log-card.js"), "utf8"));
-
-const J = JSON.stringify;
-const txt = (el) => (el ? el.textContent.replace(/\s+/g, " ").trim() : "");
-const tick = (ms = 25) => new Promise((r) => setTimeout(r, ms));
-const localSec = (y, m, d, hh, mm) => Math.floor(new Date(y, m - 1, d, hh, mm, 0).getTime() / 1000);
-
-function mountCard(states, callWS, config = {}) {
-  const card = w.document.createElement("hall-log-card");
-  card.setConfig(config);
-  w.document.body.appendChild(card);
-  card.hass = { states, callWS };
-  return card;
+// One card on its own data. without: scripts this "Home Assistant" doesn't have (the card must fall back).
+async function boot(lists, { without = [], config = {}, pro = null } = {}) {
+  const dom = new JSDOM("<!doctype html><body></body>", { runScripts: "outside-only", url: "https://localhost/" });
+  const w = dom.window; w.Element.prototype.scrollIntoView = () => {}; w.scrollTo = () => {};
+  w.ARC_DEVICE_DATES = true;
+  // the page's clock can be moved forward (left open over midnight)
+  const RD = w.Date; let shift = 0;
+  w.Date = class extends RD { constructor(...a) { if (a.length) super(...a); else super(RD.now() + shift); } static now() { return RD.now() + shift; } };
+  if (pro !== null) w.SiphonPro = { active: pro };
+  for (const f of ["cards/shared.js", "cards/animal-room-cards.js"]) w.eval(read(f));
+  w.customElements.define("ha-card", class extends w.HTMLElement {});
+  const st = await new Store(memoryBackend({})).load();
+  for (const n of ["tanks", "log", "supplies", "deleted"]) { st.lists[n] = (lists[n] || []).map((x) => ({ ...x })); await st.saveList(n); }
+  const SCRIPTS = Object.fromEntries(Object.entries(FishLogic.SCRIPTS).filter(([k]) => !without.includes(k)));
+  const logic = { ...FishLogic, SCRIPTS, runScript: (store, svc, data, o) => (SCRIPTS[svc] ? FishLogic.runScript(store, svc, data, o) : Promise.resolve({ ok: false, error: `Service script.${svc} not found` })) };
+  const local = LocalHass.createLocalHass(st, logic);
+  const h = { w, st, local, calls: [], svc: [], toasts: [], failScript: null, failSvc: null };
+  const hass = {
+    ...local.hass,
+    connection: {
+      ...local.hass.connection,
+      sendMessagePromise: (m) => { h.calls.push({ service: m.service, data: m.service_data }); return h.failScript && h.failScript(m.service, m.service_data) ? Promise.resolve({ response: { ok: false, error: "boom" } }) : local.hass.connection.sendMessagePromise(m); },
+    },
+    callService: (d, s, x) => { h.svc.push({ s, x }); return h.failSvc && h.failSvc(s, x) ? Promise.reject(new Error("boom")) : local.hass.callService(d, s, x); },
+  };
+  w.document.addEventListener("hass-notification", (e) => h.toasts.push(e.detail));
+  const card = w.document.createElement("fish-room-card");
+  card.setConfig({ type: "custom:fish-room-card", ask: false, ...config });
+  w.document.body.appendChild(card); card.hass = hass;
+  await tick(60);
+  const R = card.shadowRoot;
+  Object.assign(h, {
+    card, R, $: (id) => R.getElementById(id),
+    last: () => (h.toasts.length ? h.toasts[h.toasts.length - 1].message : ""),
+    tankByName: (n) => P(st.lists.tanks.find((x) => x.summary === n).description),
+    set: (id, v, ev = "input") => { const el = R.getElementById(id); assert.ok(el, `#${id} is there`); el.value = v; el.dispatchEvent(new w.Event(ev, { bubbles: true })); },
+    open: async (name) => { [...R.querySelectorAll("[data-open]")].find((b) => b.textContent.includes(name)).click(); await tick(); },
+  });
+  return h;
 }
-
-const LONG = "A very long caption that keeps going and going so nothing should ever be cut off at the end of it <b>x</b> THE END";
-
-async function run() {
-  // empty state + request shape
+(async () => {
+  const T = (n, extra = {}) => rec(`T${n}`, { id: `t${n}`, name: `T${n}`, group: "Fish", ...extra });
+  const five = () => [1, 2, 3, 4, 5].map((n) => T(n)).concat([T(6, { archived: true })]);
+  const gate = { config: { pro_gate: true, free_tanks: 5 } };
+  // free: a 6th active tank isn't added; the Pro box says why and offers archiving; nothing else is locked
   {
-    const calls = [];
-    const card = mountCard({ "todo.ksp_hall_log": { state: "0" } }, async (m) => { calls.push(m); return { items: [] }; });
-    await tick();
-    assert.deepEqual(calls[0], { type: "todo/item/list", entity_id: "todo.ksp_hall_log" });
-    assert.ok(txt(card.shadowRoot).includes("No Hall Log Shots Yet"));
-    card.remove();
+    const h = await boot({ tanks: five() }, { ...gate, pro: false });
+    let asked = 0; h.w.document.addEventListener("siphon-pro", () => asked++);
+    h.$("addtankbtn").click(); await tick();
+    assert.ok(/Siphon Free covers 5 tanks, and you have 5 active/.test(h.R.querySelector(".modal").textContent));
+    h.$("getpro").click(); await tick(); assert.strictEqual(asked, 1, "Get Pro asks the app");
+    h.R.getElementById("close").click(); await tick(600);
+    // unarchiving a 6th is stopped too; archiving one frees a slot
+    await h.open("T6"); h.R.querySelector("[data-unarch]").click(); await tick();
+    assert.ok(h.R.querySelector(".modal") && /Siphon Pro/.test(h.R.querySelector(".modal").textContent)); assert.ok(h.tankByName("T6").archived);
+    h.R.getElementById("close").click(); await tick(600);
+    await h.open("T1"); h.R.getElementById("archbtn").click(); await tick(); h.R.getElementById("archbtn").click(); await tick(700); h.R.getElementById("archbtn")?.click(); await tick(100);
+    assert.ok(h.tankByName("T1").archived, "archived");
+    h.$("addtankbtn").click(); await tick(); assert.ok(h.$("ed_name"), "a slot is free: Add Tank opens");
   }
-  // entity override
-  {
-    const calls = [];
-    const card = mountCard({}, async (m) => { calls.push(m); return { items: [] }; }, { entity: "todo.other" });
-    await tick();
-    assert.strictEqual(calls[0].entity_id, "todo.other");
-    card.remove();
+  // Pro (or no gate: the dashboard): no limit
+  for (const opt of [{ ...gate, pro: true }, {}]) {
+    const h = await boot({ tanks: five() }, opt);
+    h.$("addtankbtn").click(); await tick(); assert.ok(h.$("ed_name"), "Add Tank opens with Pro / on the dashboard");
   }
-  // data
+  // Money: free shows this year only, with a Pro button; Pro has the year picker
   {
-    const items = [
-      { summary: "Fame · 8/10", description: J({ t: localSec(2026, 12, 15, 9, 5), kind: "fame", score: 8, cam: "Front Yard NW", cap: "Older fame", img: "hall/a.jpg" }) },
-      { summary: "Shame · 3/10", description: J({ t: localSec(2026, 12, 16, 16, 40), kind: "shame", score: 3, cam: "Back Patio", cap: LONG, img: "hall/b.jpg" }) },
-      { summary: "Fame · 9/10", description: J({ t: localSec(2026, 12, 16, 18, 0), kind: "fame", score: 9, cam: "Garage", cap: "Newest fame", img: "hall/c.jpg" }) },
-      { summary: "bad", description: "{not json" },
-      { summary: "none", description: "" },
-    ];
-    let state = "3";
-    const states = { "todo.ksp_hall_log": { state } };
-    let n = 0;
-    const card = mountCard(states, async () => { n++; return { items }; });
-    await tick();
-    const sr = card.shadowRoot;
-    const tiles = () => [...sr.querySelectorAll(".tile")];
-    assert.strictEqual(tiles().length, 3, "malformed description skipped");
-    assert.ok(txt(sr.querySelector(".sub")).includes("2 Fame · 1 Shame"), txt(sr.querySelector(".sub")));
-    assert.deepEqual(tiles().map((t) => txt(t.querySelector(".cap")).slice(0, 8)), ["Newest f", "A very l", "Older fa"], "newest first");
-    assert.strictEqual(txt(tiles()[1].querySelector(".cap")), LONG.replace("<b>x</b>", "<b>x</b>"), "full caption shown");
-    assert.strictEqual(sr.querySelector(".cap b"), null, "caption escaped");
-    assert.ok(txt(tiles()[1]).includes("Back Patio · Wed Dec 16, 4:40 PM"), txt(tiles()[1]));
-    assert.ok(txt(tiles()[1]).includes("🗑️ 3/10"));
-    assert.ok(txt(tiles()[0]).includes("🏆 9/10"));
-    assert.strictEqual(sr.querySelector("img").getAttribute("loading"), "lazy");
-    assert.strictEqual(sr.querySelector("img").getAttribute("src"), "/local/cam_look/hall/c.jpg");
-
-    // filters
-    sr.querySelector('[data-filter="fame"]').click();
-    assert.strictEqual(tiles().length, 2);
-    sr.querySelector('[data-filter="shame"]').click();
-    assert.strictEqual(tiles().length, 1);
-    assert.ok(txt(tiles()[0]).includes("Back Patio"));
-    sr.querySelector('[data-filter="all"]').click();
-    assert.strictEqual(tiles().length, 3);
-
-    // overlay
-    tiles()[0].click();
-    assert.ok(sr.querySelector(".overlay"), "overlay opens");
-    assert.ok(txt(sr.querySelector(".overlay")).includes("Garage"));
-    sr.querySelector(".ov-close").click();
-    assert.strictEqual(sr.querySelector(".overlay"), null, "overlay closes");
-
-    // refetch on state change
-    card.hass = { states: { "todo.ksp_hall_log": { state: "4" } }, callWS: async () => { n++; return { items }; } };
-    await tick();
-    assert.strictEqual(n, 2, "refetched on state change");
-    card.remove();
+    const Y = String(new Date().getFullYear()), P = String(+Y - 1);
+    const lg = (id, d) => rec(id, { id, tankId: "t1", type: "sale", what: "Neon", count: 1, cat: "Fish", sortKey: 1, ...d });
+    const log = [lg("s1", { price: 10, date: `${Y}-01-02` }), lg("s0", { price: 40, date: `${P}-06-02` })];
+    const h = await boot({ tanks: [T(1)], log }, { ...gate, pro: false });
+    h.$("moneyopen").click(); await tick();
+    const txt = h.R.querySelector(".modal").textContent;
+    assert.ok(!h.$("moneyyear") && h.$("moneypro") && txt.includes(`In (${Y})$10`) && !txt.includes("$40"), txt.slice(0, 200));
+    const h2 = await boot({ tanks: [T(1)], log }, { ...gate, pro: true });
+    h2.$("moneyopen").click(); await tick(); assert.ok(h2.$("moneyyear"), "Pro: year picker");
   }
   console.log("test62 ok");
-}
-run().catch((e) => { console.error(e); process.exit(1); });
+  process.exit(0);
+})().catch((e) => { console.error(e); process.exit(1); });

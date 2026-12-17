@@ -20,11 +20,30 @@
   if (window.LocalHass && window.FishLogic) local = LocalHass.createLocalHass(store, FishLogic, { onChange: () => changedOnPhone() });
   let soloQueue = Promise.resolve();
   const lockRun = (fn) => { if (local) return local.run(fn); const p = soloQueue.then(fn, fn); soloQueue = p.catch(() => {}); return p; };
+  // ---- Siphon Pro: unlimited tanks, past years in Money, phone reminders. Until Play Billing is added, Pro comes from the build:
+  // test builds (GitHub) and Play builds stamped proForAll (the closed test) are Pro for everyone. "Preview Free" (test builds)
+  // shows the free limits.
+  window.SiphonPro = { active: true, reason: "" };
+  const PREVIEW_FREE = "fishroom/pref.previewFree";
+  const previewFree = () => { try { return window.localStorage.getItem(PREVIEW_FREE) === "1"; } catch (e) { return false; } };
+  function setPro(b) {
+    const byBuild = !b || b.store !== "play" ? "test" : b.proForAll ? "beta" : "";
+    window.SiphonPro.active = !!byBuild && !(byBuild === "test" && previewFree());
+    window.SiphonPro.reason = byBuild;
+    showPro();
+    if (card && card._render) card._render();
+  }
+  function showPro() {
+    const P = window.SiphonPro, test = P.reason === "test";
+    $("prostatus").textContent = P.active ? (P.reason === "beta" ? "⭐ Pro: unlocked for beta testers. Thank you for testing!" : "⭐ Pro: unlocked on this test build.") : test ? "Showing the free version (5 tanks, this year in Money) as a preview." : "Siphon Free: up to 5 tanks and this year in Money.";
+    $("propreview").classList.toggle("hidden", !test);
+    $("propreview").textContent = previewFree() ? "Show Pro Again" : "Preview Free Version";
+  }
   function startCard() {
     if (card) return true;
     if (!local || !window.customElements || !customElements.get("fish-room-card")) return false;
     card = document.createElement("fish-room-card");
-    card.setConfig({ type: "custom:fish-room-card", ask: false, title: "Siphon" });
+    card.setConfig({ type: "custom:fish-room-card", ask: false, title: "Siphon", pro_gate: true, free_tanks: 5 });
     fitToast();
     $("cardhost").appendChild(card);
     card.hass = local.hass;
@@ -191,12 +210,20 @@
 
   $("storage").textContent = store.backend.label;
   let buildNo = null, playBuild = false; // a Google Play build never looks for test builds on GitHub
-  fetch("build.json").then((r) => r.json()).then((b) => { buildNo = Number(b.number) || null; playBuild = b.store === "play"; buildInfo = b; $("build").textContent = `Build ${b.number} · ${String(b.commit).slice(0, 7)} · ${b.date}`; checkUpdate(); }).catch(() => {});
+  fetch("build.json").then((r) => r.json()).then((b) => { buildNo = Number(b.number) || null; playBuild = b.store === "play"; buildInfo = b; setPro(b); $("build").textContent = `Build ${b.number} · ${String(b.commit).slice(0, 7)} · ${b.date}`; checkUpdate(); }).catch(() => {});
   // ---- Home Assistant sign-in (step 5) ----
   const P = (cap && cap.Plugins) || {};
   const native = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
   // Copy in the card: the WebView's clipboard needs focus and permission, Android's own clipboard doesn't
   if (native && P.Clipboard) { window.ARC = window.ARC || {}; window.ARC.copyText = (t) => P.Clipboard.write({ string: String(t) }); }
+
+  showPro();
+  $("propreview").addEventListener("click", () => {
+    try { window.localStorage.setItem(PREVIEW_FREE, previewFree() ? "0" : "1"); } catch (e) { toast({ message: "⚠️ Couldn't change that on this phone" }); return; }
+    setPro(buildInfo); toast({ message: previewFree() ? "✅ Showing The Free Version" : "✅ Pro Shown Again" });
+  });
+  // the card asks for Pro (Add Tank past the limit, past years in Money)
+  document.addEventListener("siphon-pro", () => { toast({ message: "⭐ Siphon Pro Comes With The Play Store Release. Until Then, Archive A Tank To Free A Slot." }); });
 
   // ---- Send Feedback: an email to the developer with the build and phone filled in (hidden until an address is set) ----
   const FEEDBACK_EMAIL = String(window.SIPHON_FEEDBACK_EMAIL || "").trim();
