@@ -509,9 +509,12 @@ class RoomCardBase extends HTMLElement {
     // Siphon Free shows this year only; past years and All Time are Pro (the dashboard and other cards: always all)
     const pro = this._proYears();
     const pick = !pro ? yr : years.includes(this._state.moneyYear) ? this._state.moneyYear : "all";
+    // the entry lists always hold every entry (free users can still edit or delete an old one); totals follow the year picked
+    const allSales = sales, allSpends = spends;
     if (pick !== "all") { sales = sales.filter((e) => String(e.date || "").startsWith(pick)); spends = spends.filter((e) => String(e.date || "").startsWith(pick)); }
+    const listSales = pro ? sales : allSales, listSpends = pro ? spends : allSpends;
     const yearPick = `<label class="yrpick">Show<select id="moneyyear"><option value="all" ${pick === "all" ? "selected" : ""}>All Time</option>${years.map((y) => `<option value="${y}" ${y === pick ? "selected" : ""}>${y === yr ? `This Year (${y})` : y}</option>`).join("")}</select></label>`;
-    const yearPickOut = pro ? yearPick : `<div class="muted small yrpick">This Year (${yr})${years.length > 1 ? ` · <button class="link" id="moneypro">⭐ Past Years With Siphon Pro</button>` : ""}</div>`;
+    const yearPickOut = pro ? yearPick : `<div class="muted small yrpick">This Year (${yr})${years.some((y) => y < yr) ? ` · <button class="link" id="moneypro">⭐ Past Years With Siphon Pro</button>` : ""}</div>`;
     const hasSales = sales.length > 0;
     const realSales = sales.filter((e) => !e.isTrade);
     const trades = sales.filter((e) => e.isTrade);
@@ -540,9 +543,9 @@ class RoomCardBase extends HTMLElement {
 
     // Every Sale grouped by month
     let everySaleHtml = "";
-    if (hasSales) {
+    if (listSales.length) {
       const saleN = Math.max(20, +this._state.moneySaleN || 20);
-      const sortedSales = sales.slice().sort((a, b) => (b.sortKey || 0) - (a.sortKey || 0) || (b.date || "").localeCompare(a.date || ""));
+      const sortedSales = listSales.slice().sort((a, b) => (b.sortKey || 0) - (a.sortKey || 0) || (b.date || "").localeCompare(a.date || ""));
       const groups = [];
       const groupMap = {};
       sortedSales.forEach((e, i) => {
@@ -555,7 +558,7 @@ class RoomCardBase extends HTMLElement {
         const label = g.ym ? new Date(dnum(`${g.ym}-01`)).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" }) : "Undated";
         return `${this._sect(`${label} · ${fmtMoney(g.sum)}`)}${this._logList(logEid, g.items, logOpts)}`;
       }).join("");
-      everySaleHtml = `${this._sect("Every Sale", { major: true })}${monthBlocks}${this._moreHtml("salemore", saleN, sales.length)}`;
+      everySaleHtml = `${this._sect("Every Sale", { major: true })}${monthBlocks}${this._moreHtml("salemore", saleN, listSales.length)}`;
     }
 
     // By <Animal|Tank|Species>
@@ -595,10 +598,10 @@ class RoomCardBase extends HTMLElement {
 
     // Every Purchase
     let everyBuyHtml = "";
-    if (spends.length) {
+    if (listSpends.length) {
       const buyN = Math.max(20, +this._state.moneyBuyN || 20);
-      const sortedSpends = spends.slice().sort((a, b) => (b.sortKey || 0) - (a.sortKey || 0) || (b.date || "").localeCompare(a.date || "")).slice(0, buyN);
-      everyBuyHtml = `${this._sect(`Every Purchase (${spends.length})`)}${this._logList(logEid, sortedSpends.map((e) => e.item), logOpts)}${this._moreHtml("buymore", buyN, spends.length)}`;
+      const sortedSpends = listSpends.slice().sort((a, b) => (b.sortKey || 0) - (a.sortKey || 0) || (b.date || "").localeCompare(a.date || "")).slice(0, buyN);
+      everyBuyHtml = `${this._sect(`Every Purchase (${listSpends.length})`)}${this._logList(logEid, sortedSpends.map((e) => e.item), logOpts)}${this._moreHtml("buymore", buyN, listSpends.length)}`;
     }
 
     // Buyers
@@ -2714,7 +2717,7 @@ class FishRoomCard extends RoomCardBase {
   _pro() { const c = this._config || {}; return !c.pro_gate || !!(window.SiphonPro && window.SiphonPro.active); }
   _proYears() { return this._pro(); }
   _freeTanks() { const n = +((this._config || {}).free_tanks); return Number.isInteger(n) && n > 0 ? n : 5; }
-  _activeTankCount() { return this._items(F_TANKS).filter((it) => { const d = parse(it.description); return d && !d.archived; }).length; }
+  _activeTankCount() { return this._items(F_TANKS).filter((it) => { const d = parse(it.description); return !(d && d.archived); }).length; }
   _atTankLimit() { return !this._pro() && this._activeTankCount() >= this._freeTanks(); }
   _proLimitHtml() {
     const n = this._freeTanks(), have = this._activeTankCount();
@@ -3380,7 +3383,8 @@ class FishRoomCard extends RoomCardBase {
     // unless Planned was just unticked and it is still ahead.
     // A tank can be from 1900 on; a planned one can start up to 2 years ahead.
     if (/^\d{4}-\d{2}-\d{2}$/.test(fields.started) && (fields.started !== String(rawT.started ?? "") || (!planned && rawT.planned && fields.started > addDays(todayStr(), 1))) && bad(readDate(fields.started, { label: "Start Date", min: "1900-01-01", ...(planned ? { max: addDays(todayStr(), 730) } : {}) }))) return;
-    if (!t && this._atTankLimit()) { s.modal = "prolimit"; this._render(); return; }
+    // the limit was reached while this form was open (a sync, another device): the typing is kept
+    if (!t && this._atTankLimit()) { this._toast(`⚠️ Not Saved: Siphon Free Covers ${this._freeTanks()} Active Tanks. Archive One, Or Get Siphon Pro.`); return; }
     if (!t) {
       const ch = this._diff({}, fields);
       if (planned) ch.planned = true;

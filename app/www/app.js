@@ -237,7 +237,7 @@
     setPro(buildInfo); toast({ message: previewFree() ? "✅ Showing The Free Version" : "✅ Pro Shown Again" });
   });
   // the card asks for Pro (Add Tank past the limit, past years in Money)
-  document.addEventListener("siphon-pro", () => { toast({ message: "⭐ Siphon Pro Comes With The Play Store Release. Until Then, Archive A Tank To Free A Slot." }); });
+  document.addEventListener("siphon-pro", () => { toast({ message: "⭐ Siphon Pro Comes With The Play Store Release" }); });
 
   // ---- Phone Reminders (Siphon Pro): one local notification a day for the next 14 days, at the chosen time, from the card's dueSchedule() ----
   const LN = P.LocalNotifications, REM = "fishroom/pref.reminders", REM_IDS = Array.from({ length: 14 }, (_, i) => ({ id: 7000 + i }));
@@ -262,16 +262,20 @@
       if (!LN) return;
       try {
         const p = remPref();
+        const want = p.on && window.SiphonPro.active;
+        // nothing is cancelled until the new ones can be worked out (the card may still be starting)
+        if (want && (!startCard() || !card.dueSchedule)) { if (loud) toast({ message: "⚠️ Couldn't Set Phone Reminders: Siphon Is Still Starting. Try Again." }); return; }
         await LN.cancel({ notifications: REM_IDS });
-        if (!p.on || !window.SiphonPro.active || !startCard() || !card.dueSchedule) return;
+        if (!want) return true;
         const [hh, mm] = p.time.split(":").map(Number), now = Date.now(), list = [];
         card.dueSchedule(14).slice(0, 14).forEach((d, i) => {
           const [y, mo, da] = d.date.split("-").map(Number), at = new Date(y, mo - 1, da, hh, mm, 0, 0);
           if (at.getTime() > now) list.push({ id: 7000 + i, title: "Siphon", body: d.text, schedule: { at, allowWhileIdle: true } });
         });
         if (list.length) await LN.schedule({ notifications: list });
-        if (loud) toast({ message: `✅ Phone Reminders On: Daily At ${remClock(p.time)}` });
-      } catch (e) { toast({ message: `⚠️ Couldn't Set Phone Reminders: ${remMsg(e)}` }); }
+        if (loud) toast({ message: `✅ Phone Reminders On: ${remClock(p.time)} On Days Something Is Due` });
+        return true;
+      } catch (e) { toast({ message: `⚠️ Couldn't Set Phone Reminders: ${remMsg(e)}` }); return false; }
     });
     return remChain;
   }
@@ -283,7 +287,7 @@
       const p = remPref();
       if (p.on) {
         if (!remSave({ ...p, on: false })) { toast({ message: "⚠️ Couldn't Change That On This Phone" }); return; }
-        remShow(); await remApply(false); toast({ message: "✅ Phone Reminders Off" }); return;
+        remShow(); if (await remApply(false)) toast({ message: "✅ Phone Reminders Off" }); return;
       }
       let granted = false;
       try { const r = await LN.requestPermissions(); granted = !!r && r.display === "granted"; } catch (e) { toast({ message: `⚠️ Couldn't Set Phone Reminders: ${remMsg(e)}` }); return; }
@@ -615,7 +619,7 @@
     P.App.addListener("appUrlOpen", (ev) => haCallback(ev && ev.url));
   }
   // back in the app: pick up changes made in Home Assistant, and look for a newer build
-  if (native && P.App && P.App.addListener) P.App.addListener("resume", () => { newDay(); if (canSignIn && owner) haSync(); checkUpdate(); });
+  if (native && P.App && P.App.addListener) P.App.addListener("resume", () => { newDay(); try { remLater(); } catch (e) {} if (canSignIn && owner) haSync(); checkUpdate(); });
   // left open overnight: "due today" and the like are worked out again when the date changes
   const dayOf = () => new Date().toDateString();
   let shownDay = dayOf();

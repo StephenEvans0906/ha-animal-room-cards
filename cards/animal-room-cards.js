@@ -1027,7 +1027,7 @@ class FishRoomCard extends RoomCardBase {
   _pro() { const c = this._config || {}; return !c.pro_gate || !!(window.SiphonPro && window.SiphonPro.active); }
   _proYears() { return this._pro(); }
   _freeTanks() { const n = +((this._config || {}).free_tanks); return Number.isInteger(n) && n > 0 ? n : 5; }
-  _activeTankCount() { return this._items(F_TANKS).filter((it) => { const d = parse(it.description); return d && !d.archived; }).length; }
+  _activeTankCount() { return this._items(F_TANKS).filter((it) => { const d = parse(it.description); return !(d && d.archived); }).length; }
   _atTankLimit() { return !this._pro() && this._activeTankCount() >= this._freeTanks(); }
   _proLimitHtml() {
     const n = this._freeTanks(), have = this._activeTankCount();
@@ -1693,7 +1693,8 @@ class FishRoomCard extends RoomCardBase {
     // unless Planned was just unticked and it is still ahead.
     // A tank can be from 1900 on; a planned one can start up to 2 years ahead.
     if (/^\d{4}-\d{2}-\d{2}$/.test(fields.started) && (fields.started !== String(rawT.started ?? "") || (!planned && rawT.planned && fields.started > addDays(todayStr(), 1))) && bad(readDate(fields.started, { label: "Start Date", min: "1900-01-01", ...(planned ? { max: addDays(todayStr(), 730) } : {}) }))) return;
-    if (!t && this._atTankLimit()) { s.modal = "prolimit"; this._render(); return; }
+    // the limit was reached while this form was open (a sync, another device): the typing is kept
+    if (!t && this._atTankLimit()) { this._toast(`⚠️ Not Saved: Siphon Free Covers ${this._freeTanks()} Active Tanks. Archive One, Or Get Siphon Pro.`); return; }
     if (!t) {
       const ch = this._diff({}, fields);
       if (planned) ch.planned = true;

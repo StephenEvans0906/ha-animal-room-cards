@@ -84,7 +84,8 @@ async function boot(lists, { without = [], config = {}, pro = null } = {}) {
     const h = await boot({ tanks: [T(1)], log }, { ...gate, pro: false });
     h.$("moneyopen").click(); await tick();
     const txt = h.R.querySelector(".modal").textContent;
-    assert.ok(!h.$("moneyyear") && h.$("moneypro") && txt.includes(`In (${Y})$10`) && !txt.includes("$40"), txt.slice(0, 200));
+    assert.ok(!h.$("moneyyear") && h.$("moneypro") && txt.includes(`In (${Y})$10`) && txt.includes(`Net (${Y})+$10`), txt.slice(0, 200));
+    assert.ok(txt.includes("$40"), "an old entry is still listed, so it can be edited or deleted");
     const h2 = await boot({ tanks: [T(1)], log }, { ...gate, pro: true });
     h2.$("moneyopen").click(); await tick(); assert.ok(h2.$("moneyyear"), "Pro: year picker");
   }

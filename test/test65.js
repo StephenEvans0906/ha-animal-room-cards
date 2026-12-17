@@ -81,7 +81,7 @@ const now = () => new Date(), pad = (n) => String(n).padStart(2, "0");
     assert.ok(!h.$("remcard").classList.contains("hidden")); assert.strictEqual(h.$("remtoggle").textContent, "Turn On Phone Reminders");
     h.$("remtoggle").click(); await tick(300);
     assert.strictEqual(h.calls.request, 1);
-    assert.ok(/Phone Reminders On: Daily At 11:59 PM/.test(h.toastText()), h.toastText());
+    assert.ok(/Phone Reminders On: 11:59 PM On Days Something Is Due/.test(h.toastText()), h.toastText());
     assert.strictEqual(h.w.localStorage.getItem("fishroom/pref.reminders"), J({ on: true, time: "23:59" }));
     const list = h.calls.schedule[h.calls.schedule.length - 1].notifications;
     assert.strictEqual(list.length, 14);
@@ -92,7 +92,7 @@ const now = () => new Date(), pad = (n) => String(n).padStart(2, "0");
     // time change while on: reschedule + toast
     const n = h.calls.schedule.length;
     h.$("remtime").value = "07:30"; h.$("remtime").dispatchEvent(new h.w.Event("change", { bubbles: true })); await tick(300);
-    assert.strictEqual(h.calls.schedule.length, n + 1); assert.ok(/Daily At 7:30 AM/.test(h.toastText()), h.toastText());
+    assert.strictEqual(h.calls.schedule.length, n + 1); assert.ok(/7:30 AM On Days Something Is Due/.test(h.toastText()), h.toastText());
     const l2 = h.calls.schedule[n].notifications; assert.ok(l2.every((x) => x.schedule.at.getHours() === 7 && x.schedule.at.getMinutes() === 30));
     assert.ok(!l2.some((x) => x.id === 7000) || l2[0].schedule.at.getTime() > Date.now(), "a past today time is skipped");
     // turn off
