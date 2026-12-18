@@ -21,6 +21,8 @@ async function boot(lists, { build = { number: 5, commit: "abcdef1234", date: "2
     async checkPermissions() { return { display: perm }; },
     async schedule(o) { calls.schedule.push(o); return {}; },
     async cancel(o) { calls.cancel.push(o); },
+    async getPending() { const last = calls.schedule.filter((o) => o.notifications.some((n) => n.id < 7014)).pop(); return { notifications: last ? last.notifications : [] }; },
+    async checkExactNotificationSetting() { return { exact_alarm: "denied" }; },
   };
   w.Capacitor = { isNativePlatform: () => true, Plugins: { Filesystem: { async readFile({ path: p }) { if (!(p in files)) throw new Error("File does not exist"); return { data: files[p] }; }, async writeFile({ path: p, data }) { files[p] = data; return { uri: p }; } }, Share: {}, Browser: {}, App: { addListener() {}, async getLaunchUrl() { return null; } }, CapacitorHttp: { async request() { throw new Error("offline"); } }, ...(noPlugin ? {} : { LocalNotifications }) } };
   if (pref) w.localStorage.setItem("fishroom/pref.reminders", J(pref));
@@ -117,6 +119,28 @@ const now = () => new Date(), pad = (n) => String(n).padStart(2, "0");
     assert.ok(/Notifications Are Off For Siphon/.test(h.toastText()), h.toastText());
     assert.strictEqual(h.calls.schedule.length, 0); assert.strictEqual(h.$("remtoggle").textContent, "Turn On Phone Reminders");
     assert.ok(!(h.w.localStorage.getItem("fishroom/pref.reminders") || "").includes('"on":true'));
+  }
+  // reminders on but Android blocks notifications: warned at start, button asks again, no test button
+  {
+    const h = await boot(lists, { perm: "denied", pref: { on: true, time: "23:59" } });
+    await tick(3000);
+    assert.ok(/Reminders Are On But Notifications Are Off/.test(h.toastText()), h.toastText());
+    assert.strictEqual(h.$("remtoggle").textContent, "Allow Notifications");
+    assert.ok(/Notifications Are Off For Siphon/.test(h.$("remstatus").textContent), h.$("remstatus").textContent);
+    assert.ok(h.$("remtest").classList.contains("hidden"));
+    const r0 = h.calls.request; h.$("remtoggle").click(); await tick(300);
+    assert.strictEqual(h.calls.request, r0 + 1); assert.ok(/Android Still Blocks Them/.test(h.toastText()), h.toastText());
+    assert.ok(JSON.parse(h.w.localStorage.getItem("fishroom/pref.reminders")).on, "still on: they come back once allowed");
+  }
+  // allowed: the next reminder is shown, and a test reminder can be sent
+  {
+    const h = await boot(lists, { pref: { on: true, time: "23:59" } });
+    await tick(3000);
+    assert.ok(/^Next Reminder: .+ At 11:59 PM\. Android May Deliver It A Few Minutes Late\.$/.test(h.$("remstatus").textContent), h.$("remstatus").textContent);
+    assert.ok(!h.$("remtest").classList.contains("hidden"));
+    h.$("remtest").click(); await tick(300);
+    const t = h.calls.schedule[h.calls.schedule.length - 1].notifications[0];
+    assert.strictEqual(t.id, 7099); assert.ok(/Test Reminder Coming In 5 Seconds/.test(h.toastText()), h.toastText());
   }
   // plugin error: one toast, no throw
   {

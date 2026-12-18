@@ -263,14 +263,39 @@
   const remSave = (p) => { try { window.localStorage.setItem(REM, JSON.stringify(p)); return true; } catch (e) { return false; } };
   const remClock = (t) => { const [h, m] = t.split(":").map(Number); return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
   const remMsg = (e) => String((e && e.message) || e || "unknown error");
-  let remChain = Promise.resolve(), remTimer = null;
+  let remChain = Promise.resolve(), remTimer = null, remBlocked = false, remWarned = false;
   function remShow() {
     if (!LN) return;
     const p = remPref(), pro = window.SiphonPro.active;
     $("remcard").classList.remove("hidden");
     $("remtime").value = p.time;
     $("remtime").classList.toggle("hidden", !pro);
-    $("remtoggle").textContent = !pro ? "⭐ Phone Reminders Are Siphon Pro" : p.on ? "Turn Off Phone Reminders" : "Turn On Phone Reminders";
+    $("remtoggle").textContent = !pro ? "⭐ Phone Reminders Are Siphon Pro" : p.on && remBlocked ? "Allow Notifications" : p.on ? "Turn Off Phone Reminders" : "Turn On Phone Reminders";
+    $("remtest").classList.toggle("hidden", !(pro && p.on && !remBlocked));
+  }
+  const remDay = (d) => d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  // Is Android letting Siphon show them, and when is the next one? Shown under the button; warns once per app start when
+  // reminders are on but notifications are off (Android can turn them off, or the permission was never given).
+  async function remStatus() {
+    if (!LN) return;
+    const p = remPref(), el = $("remstatus"), on = p.on && window.SiphonPro.active;
+    const say = (t) => { el.textContent = t; el.classList.toggle("hidden", !t); };
+    if (!on) { remBlocked = false; remShow(); say(""); return; }
+    try {
+      const perm = await LN.checkPermissions();
+      remBlocked = !perm || perm.display !== "granted";
+      remShow();
+      if (remBlocked) {
+        say("⚠️ Notifications Are Off For Siphon, So No Reminders Can Show. Tap Allow Notifications, Or Turn Them On In Android Settings › Apps › Siphon › Notifications.");
+        if (!remWarned) { remWarned = true; toast({ message: "⚠️ Phone Reminders Are On But Notifications Are Off For Siphon: Tap Allow Notifications In Settings" }); }
+        return;
+      }
+      const pend = ((await LN.getPending()) || {}).notifications || [];
+      const next = pend.filter((n) => n.id >= 7000 && n.id < 7014 && n.schedule && n.schedule.at).map((n) => new Date(n.schedule.at)).sort((a, b) => a - b)[0];
+      let late = "";
+      try { const x = await LN.checkExactNotificationSetting(); if (x && x.exact_alarm && x.exact_alarm !== "granted") late = " Android May Deliver It A Few Minutes Late."; } catch (e) {}
+      say(next ? `Next Reminder: ${remDay(next)} At ${remClock(`${String(next.getHours()).padStart(2, "0")}:${String(next.getMinutes()).padStart(2, "0")}`)}.${late}` : "Nothing Is Due In The Next 14 Days, So No Reminder Is Set Yet.");
+    } catch (e) { say(`⚠️ Couldn't Check Phone Reminders: ${remMsg(e)}`); }
   }
   // cancel ours, then schedule from the card. Quiet unless asked; any plugin error becomes one toast.
   function remApply(loud) {
@@ -292,6 +317,7 @@
         if (loud) toast({ message: `✅ Phone Reminders On: ${remClock(p.time)} On Days Something Is Due` });
         return true;
       } catch (e) { toast({ message: `⚠️ Couldn't Set Phone Reminders: ${remMsg(e)}` }); return false; }
+      finally { await remStatus(); }
     });
     return remChain;
   }
@@ -301,13 +327,19 @@
     $("remtoggle").addEventListener("click", async () => {
       if (!window.SiphonPro.active) { document.dispatchEvent(new CustomEvent("siphon-pro", { detail: { why: "reminders" } })); remApply(false); return; }
       const p = remPref();
+      if (p.on && remBlocked) { // on, but Android blocks them: ask again (Android may only point to its settings now)
+        let ok = false;
+        try { const r = await LN.requestPermissions(); ok = !!r && r.display === "granted"; } catch (e) { toast({ message: `⚠️ Couldn't Ask For Notifications: ${remMsg(e)}` }); return; }
+        if (!ok) { toast({ message: "⚠️ Android Still Blocks Them: Open Android Settings › Apps › Siphon › Notifications And Turn Them On" }); await remStatus(); return; }
+        await remApply(true); return;
+      }
       if (p.on) {
         if (!remSave({ ...p, on: false })) { toast({ message: "⚠️ Couldn't Change That On This Phone" }); return; }
         remShow(); if (await remApply(false)) toast({ message: "✅ Phone Reminders Off" }); return;
       }
       let granted = false;
       try { const r = await LN.requestPermissions(); granted = !!r && r.display === "granted"; } catch (e) { toast({ message: `⚠️ Couldn't Set Phone Reminders: ${remMsg(e)}` }); return; }
-      if (!granted) { toast({ message: "⚠️ Notifications Are Off For Siphon. Turn Them On In Android Settings." }); return; }
+      if (!granted) { toast({ message: "⚠️ Notifications Are Off For Siphon: Open Android Settings › Apps › Siphon › Notifications And Turn Them On, Then Tap Again" }); return; }
       if (!remSave({ ...p, on: true, time: $("remtime").value || p.time })) { toast({ message: "⚠️ Couldn't Change That On This Phone" }); return; }
       remShow(); await remApply(true);
     });
@@ -315,6 +347,15 @@
       const p = remPref(), t = /^\d\d:\d\d$/.test($("remtime").value) ? $("remtime").value : p.time;
       if (!remSave({ ...p, time: t })) { toast({ message: "⚠️ Couldn't Change That On This Phone" }); return; }
       if (p.on && window.SiphonPro.active) await remApply(true); else toast({ message: `✅ Reminder Time Saved: ${remClock(t)}` });
+    });
+    // a test notification a few seconds from now: proves Android shows Siphon's notifications on this phone
+    $("remtest").addEventListener("click", async () => {
+      try {
+        const perm = await LN.checkPermissions();
+        if (!perm || perm.display !== "granted") { await remStatus(); toast({ message: "⚠️ Notifications Are Off For Siphon: Tap Allow Notifications" }); return; }
+        await LN.schedule({ notifications: [{ id: 7099, title: "Siphon", body: "Test Reminder: Phone Reminders Work On This Phone.", schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true } }] });
+        toast({ message: "✅ Test Reminder Coming In 5 Seconds" });
+      } catch (e) { toast({ message: `⚠️ Couldn't Send A Test Reminder: ${remMsg(e)}` }); }
     });
     setTimeout(() => remApply(false), 2500); // app start: once the card has its data
   }
