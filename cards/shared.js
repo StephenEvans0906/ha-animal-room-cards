@@ -381,7 +381,7 @@ class RoomCardBase extends HTMLElement {
     if (busyKey) { this._state.busy = null; }
     if (r.ok && r.id && eid) this._toastUndo(`✅ Logged: ${r.summary}${r.note ? ` · ${noteTxt(r.note)}` : ""}${toastSuffix}`, eid, r.id);
     else if (r.ok) this._toast(`✅ Logged: ${r.summary}${r.note ? ` · ${noteTxt(r.note)}` : ""}${toastSuffix}`);
-    else this._toast(`⚠️ Not Saved: ${r.error || "unknown error"}`);
+    else this._toast(this._failTxt(r.error));
     this._render();
     return r.ok;
   }
@@ -417,7 +417,7 @@ class RoomCardBase extends HTMLElement {
       // a "marker didn't save" warning stays up instead of being replaced
       // an entry that had changed the tank but could not be put back (its row was renamed or removed since) says so
       const fx = it ? (parse(it.description) || {}).fx : null, changed = !!(fx && typeof fx === "object" && (typeof fx.row === "string" || fx.gear));
-      if (!res.warned) this._toast(`🗑️ Deleted: ${label}${res.kept ? ` · ${res.kept}` : res.reverted ? " · Tank Put Back" : changed && res.reverted === false ? " · Tank Not Changed" : ""}${it ? this._delNote(eid, it) : ""}`);
+      if (!res.warned) this._toast(`🗑️ Deleted: ${label}${res.kept ? ` · ${res.kept}` : res.now ? ` · ${res.now}` : res.reverted ? " · Tank Put Back" : changed && res.reverted === false ? " · Tank Not Changed" : ""}${it ? this._delNote(eid, it) : ""}`);
     } catch (e) { this._toast(`⚠️ Couldn't delete: ${e.message || e}`); }
     this._delBusy = null;
     this._state.confirmDel = null; this._render();
@@ -954,13 +954,21 @@ class RoomCardBase extends HTMLElement {
     if (lost) { const fl = this._editFields(old).find((x) => x[0] === lost); this._toast(`⚠️ ${fl ? fl[1] : lost} Can't Be Empty`); return; }
     const noteTxt = this._editNote(old, d);
     const summary = this._summaryFor(d, it.summary);
-    this._stamp(eid, d);
     try {
-      await this._hass.callService("todo", "update_item", { entity_id: eid, item: it.uid, rename: summary, description: JSON.stringify(d) });
-      this._toast(`✅ Saved: ${summary}${noteTxt}`); s.editLog = null;
+      const r = await this._commitEdit(eid, it, old, d, summary);
+      if (r && r.error) { this._toast(r.error); this._render(); return; } // refused: the editor stays open
+      this._toast(`✅ Saved: ${summary}${noteTxt}${(r && r.note) || ""}`); s.editLog = null;
     } catch (e) { this._toast(`⚠️ Not Saved: ${e.message || e}`); }
     this._render();
   }
+  // saves an edited entry (a card can route it through a script that recounts something); returns {note?, error?} or throws
+  async _commitEdit(eid, it, old, d, summary) {
+    this._stamp(eid, d);
+    await this._hass.callService("todo", "update_item", { entity_id: eid, item: it.uid, rename: summary, description: JSON.stringify(d) });
+    return {};
+  }
+  // the toast for a script that refused or failed
+  _failTxt(err) { return `⚠️ Not Saved: ${err || "unknown error"}`; }
 
   // keep typed values + scroll across re-renders
   _snapshot() {

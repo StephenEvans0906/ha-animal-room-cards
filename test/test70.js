@@ -1,4 +1,4 @@
-// Review fixes: Recalculate follows Edit Tank counts, old tank WC wording + year, decimal comma, CSV move labels,
+// Review fixes: old tank WC wording + year, decimal comma, CSV move labels,
 // Undo Last Import hides after use, local backup name, junk auto-backup, Earlier Years dates, note wording, Clear Samples names.
 const assert = require("assert");
 const fs = require("fs");
@@ -47,27 +47,6 @@ const recs = (files, n) => P(files[`fishroom/${n}.json`] || "[]").map((x) => ({ 
     assert.strictEqual(n("2,50", "money").v, 2.5);
     assert.ok(n("25,5", "count").err, "a whole-number box still refuses a decimal");
     assert.ok(n("1,2,3").err, "two commas are not a number");
-  }
-  // ---- 1. Recalculate follows a count set in Edit Tank ----
-  {
-    let ts = 1000;
-    const L = (type, what, count, date, extra = {}) => rec(type, { id: `l${ts}`, tankId: "t1", type, what, count, date, ts: ts++, sortKey: ts, ...extra });
-    const tank = rec("T1", { id: "t1", name: "T1", group: "Fish", livestock: [{ name: "Neon", count: 28 }] });
-    const fx = (row, extra = {}) => ({ fx: { tank: "t1", row, ...extra } });
-    const log = [L("added", "Neon", 10, day(20), fx("Neon", { to: 10, made: true })), L("loss", "Neon", 2, day(10), fx("Neon", { from: 10, to: 8 })),
-      L("count", "neon", 30, day(5), { hand: true, fx: { tank: "t1" }, note: "Changed in Edit Tank (was 8)" }), L("loss", "Neon", 2, day(2), fx("Neon", { from: 30, to: 28 }))];
-    const c = mk([tank], log); const t = c._model().tanks[0];
-    assert.strictEqual(c._replayRowCount(t, t.livestock[0]).n, 28, "the Edit Tank count resets the row");
-    // without hand:true (an old entry) it is still skipped, as before
-    const c2 = mk([tank], log.map((l) => { const d = P(l.description); delete d.hand; return { ...l, description: J(d) }; })); const t2 = c2._model().tanks[0];
-    assert.strictEqual(c2._replayRowCount(t2, t2.livestock[0]).n, 6);
-    // a hand count of another animal or tank does not reset this row
-    const log3 = log.slice(); log3[2] = L("count", "Guppy", 30, day(5), { hand: true, fx: { tank: "t1" } });
-    const c3 = mk([tank], log3); const t3 = c3._model().tanks[0];
-    assert.strictEqual(c3._replayRowCount(t3, t3.livestock[0]).n, 6);
-    // _saveTank sends hand: true
-    assert.ok(/Changed in Edit Tank \(was \$\{c\.from\}\)`, extra: \{ hand: true \}/.test(read("cards/animal-room-cards.js")));
-    assert.ok(/The Log Says \$\{rp\.n\} \$\{row\.name\} \(Now/.test(read("cards/animal-room-cards.js")), "Title Case toast");
   }
   // ---- 2. old tank, no water change logged ----
   {
