@@ -1,0 +1,4 @@
+notes: ["1 log item in Home Assistant with no name (left alone)"]
+phone ops: [{"op":"remove","list":"log","uid":"p1","marked":false}]
+needs review: false
+BUG REPRODUCED: the note says left alone, but the phone's sale (with its $20) is removed without asking

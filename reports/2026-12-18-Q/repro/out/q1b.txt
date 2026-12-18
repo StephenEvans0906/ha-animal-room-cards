@@ -1,0 +1,5 @@
+toast: ✅ Samples Cleared · Kept Betta 5 (Only Your Own Entries Kept)
+kept tank: Betta 5 row: {"name":"Betta","count":1,"base":{"rid":"r-sample-betta-5-betta","n":null,"ids":[],"not":[],"made":true}}
+livestock log entries left for this tank: 0
+fish_recount (runs after every sync) -> {"ok":true,"changed":["Betta 5"],"notes":[],"summary":"Recounted Betta 5"}
+Betta 5 livestock after recount: []
