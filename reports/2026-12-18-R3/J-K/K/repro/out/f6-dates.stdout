@@ -1,0 +1,38 @@
+[
+ {
+  "date": "2026-02-30",
+  "appSays": "⚠️ Not A Real Date: 2026-02-30",
+  "voiceSays": "2026-02-30 · Tank · Loss · Neon · 3",
+  "voiceCount": 9,
+  "phoneAfterSync": 9,
+  "editCountTo4": "2026-02-30 · Tank · Loss · Neon · 3",
+  "validDate": false
+ },
+ {
+  "date": "2026-13-45",
+  "appSays": "⚠️ Not A Real Date: 2026-13-45",
+  "voiceSays": "2026-13-45 · Tank · Loss · Neon · 3",
+  "voiceCount": 9,
+  "phoneAfterSync": 9,
+  "editCountTo4": "2026-13-45 · Tank · Loss · Neon · 3",
+  "validDate": false
+ },
+ {
+  "date": "2026-12-15",
+  "appSays": "2026-12-15 · Tank · Loss · Neon · 3",
+  "voiceSays": "2026-12-15 · Tank · Loss · Neon · 3",
+  "voiceCount": 9,
+  "phoneAfterSync": 9,
+  "editCountTo4": "2026-12-15 · Tank · Loss · Neon · 3",
+  "validDate": true
+ },
+ {
+  "date": "2027-01-05",
+  "appSays": "2027-01-05 · Tank · Loss · Neon · 3",
+  "voiceSays": "2027-01-05 · Tank · Loss · Neon · 3",
+  "voiceCount": 9,
+  "phoneAfterSync": 9,
+  "editCountTo4": "2027-01-05 · Tank · Loss · Neon · 3",
+  "validDate": true
+ }
+]

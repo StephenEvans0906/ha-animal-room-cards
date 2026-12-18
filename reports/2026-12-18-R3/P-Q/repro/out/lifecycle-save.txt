@@ -1,0 +1,9 @@
+1. resume mid-save: phone log 1, HA log 1, automatic backup has 1 log entry (made 2026-12-18T22:02) · toast "✅ Logged: Fri, Dec 18 · Planted 29 · Water Change · 30%"
+2. plan on screen, resume after HA changed:
+   before: "• This phone: 1 tank added"
+   after:  "• This phone: 1 tank added"
+   "changed since you looked" warning shown: false
+   tapped Sync (person had read the first plan): phone tanks 1 · msg "Sync is waiting for your OK below. Nothing has changed yet." · plan now "Things changed since you looked. Here's the new plan: / First sync. This is what it will do: / • Home Assistant: 1 tank added"
+   tapped Sync again on the new plan: phone tanks 8 · HA tanks 8 · line "✅ Synced With Home Assistant 10:02 PM"
+   plan gone, resume: line "✅ Synced With Home Assistant 10:02 PM"
+3. plan waiting, an entry logged in the card: before "• Home Assistant: 1 tank added" -> 4.8 s later "• Home Assistant: 1 tank added" · warning shown false

@@ -1,0 +1,85 @@
+A. POPUPS: focus after open / page behind / focus after each way of closing (want: back on the opener)
+  Purchase via esc: opener=card:button#buyopen afterOpen=card:div#mtitle afterClose=card:button#buyopen OK | inert=true ovInsideCard=false appShellTabStops=[]
+  Purchase via x: opener=card:button#buyopen afterOpen=card:div#mtitle afterClose=card:button#buyopen OK
+  Purchase via back: opener=card:button#buyopen afterOpen=card:div#mtitle afterClose=card:button#buyopen OK
+  Sale via esc: opener=card:button#saleopen afterOpen=card:div#mtitle afterClose=card:button#saleopen OK | inert=true ovInsideCard=false appShellTabStops=[]
+  Sale via x: opener=card:button#saleopen afterOpen=card:div#mtitle afterClose=card:button#saleopen OK
+  Sale via back: opener=card:button#saleopen afterOpen=card:div#mtitle afterClose=card:button#saleopen OK
+  Add A Tank via esc: opener=card:button#addtankbtn afterOpen=card:div#mtitle afterClose=card:button#addtankbtn OK | inert=true ovInsideCard=false appShellTabStops=[]
+  Add A Tank via x: opener=card:button#addtankbtn afterOpen=card:div#mtitle afterClose=card:button#addtankbtn OK
+  Add A Tank via back: opener=card:button#addtankbtn afterOpen=card:div#mtitle afterClose=card:button#addtankbtn OK
+  Add A Tank via edcancel: opener=card:button#addtankbtn afterOpen=card:div#mtitle afterClose=card:button#addtankbtn OK
+  Money via esc: opener=card:button#moneyopen afterOpen=card:div#mtitle afterClose=card:button#moneyopen OK | inert=true ovInsideCard=false appShellTabStops=[]
+  Money via x: opener=card:button#moneyopen afterOpen=card:div#mtitle afterClose=card:button#moneyopen OK
+  Money via back: opener=card:button#moneyopen afterOpen=card:div#mtitle afterClose=card:button#moneyopen OK
+  Add A Supply via esc: opener=card:button#supadd afterOpen=card:div#mtitle afterClose=card:button#supadd OK | inert=true ovInsideCard=false appShellTabStops=[]
+  Add A Supply via x: opener=card:button#supadd afterOpen=card:div#mtitle afterClose=card:button#supadd OK
+  Add A Supply via back: opener=card:button#supadd afterOpen=card:div#mtitle afterClose=card:button#supadd OK
+  Add A Supply via spcancel: opener=card:button#supadd afterOpen=card:div#mtitle afterClose=card:button#supadd OK
+  Edit Supply via esc: opener=card:button[data-supopen=u-s1] afterOpen=card:div#mtitle afterClose=card:button[data-supopen=u-s1] OK | inert=true ovInsideCard=false appShellTabStops=[]
+  Edit Supply via x: opener=card:button[data-supopen=u-s1] afterOpen=card:div#mtitle afterClose=card:button[data-supopen=u-s1] OK
+  Edit Supply via back: opener=card:button[data-supopen=u-s1] afterOpen=card:div#mtitle afterClose=card:button[data-supopen=u-s1] OK
+  Shrimp Water Change via esc: opener=card:button#rackwc afterOpen=card:div#mtitle afterClose=card:button#rackwc OK | inert=true ovInsideCard=false appShellTabStops=[]
+  Shrimp Water Change via x: opener=card:button#rackwc afterOpen=card:div#mtitle afterClose=card:button#rackwc OK
+  Shrimp Water Change via back: opener=card:button#rackwc afterOpen=card:div#mtitle afterClose=card:button#rackwc OK
+  Shrimp Water Change via rwccancel: opener=card:button#rackwc afterOpen=card:div#mtitle afterClose=card:button#rackwc OK
+  Tank popup via esc: opener=card:button[data-open=u-c40] afterOpen=card:div#mtitle afterClose=card:button[data-open=u-c40] OK | inert=true ovInsideCard=false appShellTabStops=[]
+  Tank popup via x: opener=card:button[data-open=u-c40] afterOpen=card:div#mtitle afterClose=card:button[data-open=u-c40] OK
+  Tank popup via back: opener=card:button[data-open=u-c40] afterOpen=card:div#mtitle afterClose=card:button[data-open=u-c40] OK
+  Planned tank via esc: opener=card:button[data-open=u-go] afterOpen=card:div#mtitle afterClose=card:button[data-open=u-go] OK | inert=true ovInsideCard=false appShellTabStops=[]
+  Planned tank via x: opener=card:button[data-open=u-go] afterOpen=card:div#mtitle afterClose=card:button[data-open=u-go] OK
+  Planned tank via back: opener=card:button[data-open=u-go] afterOpen=card:div#mtitle afterClose=card:button[data-open=u-go] OK
+  Archived tank via esc: opener=card:button[data-open=u-og] afterOpen=card:div#mtitle afterClose=card:button[data-open=u-og] OK | inert=true ovInsideCard=false appShellTabStops=[]
+  Archived tank via x: opener=card:button[data-open=u-og] afterOpen=card:div#mtitle afterClose=card:button[data-open=u-og] OK
+  Archived tank via back: opener=card:button[data-open=u-og] afterOpen=card:div#mtitle afterClose=card:button[data-open=u-og] OK
+  Export (from Money) via esc: afterOpen=card:div#mtitle title=Export → now open=false title=- focus=card:button[data-open=u-og]
+
+B. NESTED LAYERS (Escape and Back must close only the top layer)
+  Edit Tank (Edit Community 40g, focus card:div#mtitle) esc → Community 40g focus=card:div#mtitle → esc again → closed focus=card:button[data-open=u-c40]
+  Edit Tank (Edit Community 40g, focus card:div#mtitle) back → Community 40g focus=card:div#mtitle → back again → closed focus=card:button[data-open=u-c40]
+  Edit Tank (Edit Community 40g, focus card:div#mtitle) x → Community 40g focus=card:div#mtitle → x again → closed focus=card:button[data-open=u-c40]
+  Move Livestock (Move Livestock, focus card:div#mtitle) esc → Community 40g focus=card:div#mtitle → esc again → closed focus=card:button[data-open=u-c40]
+  Move Livestock (Move Livestock, focus card:div#mtitle) back → Community 40g focus=card:div#mtitle → back again → closed focus=card:button[data-open=u-c40]
+  Edit Entry inline (lecancel shown=true) esc → tank popup open=true lecancel gone=true focus=card:div#mtitle
+  Edit Entry inline back → tank popup open=true lecancel gone=true focus=card:div#mtitle
+  Purchase with typed text: esc → open=true toast="⚠️ Not Saved Yet. Tap Again To Discard"; esc again → open=false focus=card:button#buyopen
+  Escape on the main page: open=false focus=card:button#buyopen
+
+C. FOCUS AFTER SAVE
+  Add A Supply → Save: open=false focus=card:button#supadd (want card:button#supadd)
+  Purchase → button#bsave: open=false focus=card:button#buyopen toast="✅ Logged: Fri, Dec 18 · General · Purchase · Drift" (want card:button#buyopen)
+  Edit Tank → Save: tank popup Community 40g focus=card:div#mtitle
+
+D. FOCUS AFTER TAPS THAT REDRAW (want: on the same control)
+  Supply +: card:button[data-supinc=local-mxtj5k] → card:button[data-supinc=local-mxtj5k]  OK
+  Supply −: card:button[data-supdec=local-mxtj5k] → card:button[data-supdec=local-mxtj5k]  OK
+  Open tank: card:button[data-open=u-c40] → card:div#mtitle
+  🍽️ Fed (busy while saving): card:button[data-feed=1] → card:div#mtitle
+  💧 30% WC (busy while saving): card:button[data-wc=30] → card:div#mtitle
+  📊 Test: card:button[data-test=1] → card:input#f_p_temp
+  🧽 Filter (fills the form): card:button[data-ft=filter] → card:div#mtitle
+  Graph chip pH: card:button[data-wp=ph] → card:button[data-wp=ph]  OK
+  ✕ on a log line (arms): card:button[data-del=local-mxtj5m] → card:button[data-del=local-mxtj5m]  OK
+  Tap Again (deletes the line): card:button[data-del=local-mxtj5m] → card:div#mtitle
+  Typing in Note, then a redraw: focus=card:input#fnote value="hello world" caret=5
+  Typing in Note, then a Home Assistant update: focus=card:input#fnote
+  Did You Mean shown=true role=alert focus=card:button#dym_yes
+  after "Yes, Use Neon Tetra": focus=card:div#mtitle toast="✅ Logged: Fri, Dec 18 · Community 40g · Added · Neon Tetra ·"
+  Archive (arms): card:button#archbtn → card:button#archbtn  OK
+  Tap Again To Archive (tank leaves the page): open=false focus=card:button[data-open=u-c40]
+
+E. LIVE REGIONS
+  #toast hidden: computed display=flex (want not "none": rendered but out of sight); #toastact display=none
+  20% WC: text changes=[{"hiddenClass":false,"display":"flex","text":"✅ Logged: Fri, Dec 18 · Commun"}]
+  Undo shown=true text="Undo" timers=[20000]
+  Focus on Undo (doc:button#toastact), then the card redraws with the popup open: focus=card:div#mtitle
+  Focus on Undo, then a Home Assistant update: focus=doc:button#toastact
+  Focus on Undo, no popup, card redraws: focus=doc:button#toastact
+  #msg before: class="msg hidden" display=block parent=dataview
+  Check Backup with bad text: text changes=[{"cls":"msg bad","display":"block","parent":"importcard"}]
+  Phone Data → Back → card shown=true
+
+F. NORMAL CLICK PATH (open tank, log, close)
+  log entries 11 → 12; note box after Log=""; popup closed with one ✕=true; focus=BODY; toast="✅ Logged: Fri, Dec 18 · Community 40g · Note"
+
+ERRORS: none

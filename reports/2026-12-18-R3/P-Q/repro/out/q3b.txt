@@ -1,0 +1,2 @@
+Sync Now 1: phone log 1 · HA log 1 · line "⚠️ Sync Didn't Finish (Tap Here)" · plan shown false · detail "Last sync: nothing to change. ⚠️ Left alone: 1 log item in Home Assistant with no name. ⚠️ Still different after syncing: 1 log. Tap Sync Now to try again."
+Sync Now 2: phone log 1 · HA log 1 · line "⚠️ Sync Didn't Finish (Tap Here)" · plan shown false · detail "Last sync: nothing to change. ⚠️ Left alone: 1 log item in Home Assistant with no name. ⚠️ Still different after syncing: 1 log. Tap Sync Now to try again."

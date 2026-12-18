@@ -1,0 +1,333 @@
+{
+ "rows": 21,
+ "firstTouch": [],
+ "editTankNoop": null,
+ "deletes": {
+  "total": 239,
+  "sameAsOld": 205,
+  "refused": [],
+  "differCount": 34,
+  "differ": [
+   {
+    "entry": "2025-01-07 · Shrimp Rack 2 · Added · Blue Dream Shrimp · 15 · $45 (no fx)",
+    "newRules": [
+     "Shrimp Rack 2 / Blue Dream Shrimp: 31 -> 16"
+    ],
+    "oldRules": [],
+    "oldKept": "Count Kept: Recounted Since"
+   },
+   {
+    "entry": "2025-02-16 · Betta 5g · Added · Nerite Snail · 2 · $6 (no fx)",
+    "newRules": [],
+    "oldRules": [
+     "Betta 5g / Nerite Snail: 5 -> 3"
+    ],
+    "oldKept": null
+   },
+   {
+    "entry": "2025-04-11 · Shrimp Rack 2 · Loss · Blue Dream Shrimp · 1 (no fx)",
+    "newRules": [
+     "Shrimp Rack 2 / Blue Dream Shrimp: 31 -> 32"
+    ],
+    "oldRules": [],
+    "oldKept": "Count Kept: Recounted Since"
+   },
+   {
+    "entry": "2025-04-17 · Quarantine 10g · Added · Neon Tetra · 10 · $20 (no fx)",
+    "newRules": [],
+    "oldRules": [
+     "Quarantine 10g / Neon Tetra: 7 -> 0"
+    ],
+    "oldKept": null
+   },
+   {
+    "entry": "2025-05-15 · Shrimp Rack 2 · Loss · Blue Dream Shrimp · 1 (no fx)",
+    "newRules": [
+     "Shrimp Rack 2 / Blue Dream Shrimp: 31 -> 32"
+    ],
+    "oldRules": [],
+    "oldKept": "Count Kept: Recounted Since"
+   },
+   {
+    "entry": "2025-05-28 · Shrimp Rack 2 · Loss · Blue Dream Shrimp · 1 (no fx)",
+    "newRules": [
+     "Shrimp Rack 2 / Blue Dream Shrimp: 31 -> 32"
+    ],
+    "oldRules": [],
+    "oldKept": "Count Kept: Recounted Since"
+   },
+   {
+    "entry": "2025-06-01 · Shrimp Rack 2 · Birth · Blue Dream Shrimp · 3 (no fx)",
+    "newRules": [
+     "Shrimp Rack 2 / Blue Dream Shrimp: 31 -> 28"
+    ],
+    "oldRules": [],
+    "oldKept": "Count Kept: Recounted Since"
+   },
+   {
+    "entry": "2025-06-09 · Shrimp Rack 2 · Loss · Blue Dream Shrimp · 1 (no fx)",
+    "newRules": [
+     "Shrimp Rack 2 / Blue Dream Shrimp: 31 -> 32"
+    ],
+    "oldRules": [],
+    "oldKept": "Count Kept: Recounted Since"
+   },
+   {
+    "entry": "2025-08-27 · Shrimp Rack 2 · Birth · Blue Dream Shrimp · 9 (no fx)",
+    "newRules": [
+     "Shrimp Rack 2 / Blue Dream Shrimp: 31 -> 22"
+    ],
+    "oldRules": [],
+    "oldKept": "Count Kept: Recounted Since"
+   },
+   {
+    "entry": "2025-09-04 · Cichlid 55 · Added · Apistogramma · 2 · $60 (no fx)",
+    "newRules": [
+     "Cichlid 55 / Apistogramma: 43 -> 41"
+    ],
+    "oldRules": [],
+    "oldKept": "Count Kept: Recounted Since"
+   },
+   {
+    "entry": "2025-09-18 · Cichlid 55 · Birth · Apistogramma · 8 (no fx)",
+    "newRules": [
+     "Cichlid 55 / Apistogramma: 43 -> 35"
+    ],
+    "oldRules": [],
+    "oldKept": "Count Kept: Recounted Since"
+   },
+   {
+    "entry": "2025-11-06 · Shrimp Rack 2 · Birth · Blue Dream Shrimp · 11 (no fx)",
+    "newRules": [
+     "Shrimp Rack 2 / Blue Dream Shrimp: 31 -> 20"
+    ],
+    "oldRules": [],
+    "oldKept": "Count Kept: Recounted Since"
+   },
+   {
+    "entry": "2025-11-14 · Cichlid 55 · Loss · Apistogramma · 1 (no fx)",
+    "newRules": [
+     "Cichlid 55 / Apistogramma: 43 -> 44"
+    ],
+    "oldRules": [],
+    "oldKept": "Count Kept: Recounted Since"
+   },
+   {
+    "entry": "2025-11-17 · Shrimp Rack 2 · Sale · Blue Dream Shrimp · 7 · $60 (no fx)",
+    "newRules": [
+     "Shrimp Rack 2 / Blue Dream Shrimp: 31 -> 38"
+    ],
+    "oldRules": [],
+    "oldKept": "Count Kept: Recounted Since"
+   },
+   {
+    "entry": "2025-11-23 · Shrimp Rack 2 · Birth · Blue Dream Shrimp · 7 (no fx)",
+    "newRules": [
+     "Shrimp Rack 2 / Blue Dream Shrimp: 31 -> 24"
+    ],
+    "oldRules": [],
+    "oldKept": "Count Kept: Recounted Since"
+   },
+   {
+    "entry": "2025-11-29 · Shrimp Rack 2 · Sale · Blue Dream Shrimp · 8 · $15 (no fx)",
+    "newRules": [
+     "Shrimp Rack 2 / Blue Dream Shrimp: 31 -> 39"
+    ],
+    "oldRules": [],
+    "oldKept": "Count Kept: Recounted Since"
+   },
+   {
+    "entry": "2025-12-08 · Quarantine 10g · Added · Neon Tetra · 6 · $16 (no fx)",
+    "newRules": [
+     "Quarantine 10g / Neon Tetra: 7 -> 5"
+    ],
+    "oldRules": [
+     "Quarantine 10g / Neon Tetra: 7 -> 1"
+    ],
+    "oldKept": null
+   },
+   {
+    "entry": "2025-12-24 · Cichlid 55 · Birth · Apistogramma · 4 (no fx)",
+    "newRules": [
+     "Cichlid 55 / Apistogramma: 43 -> 39"
+    ],
+    "oldRules": [],
+    "oldKept": "Count Kept: Recounted Since"
+   },
+   {
+    "entry": "2025-12-27 · Shrimp Rack 2 · Loss · Blue Dream Shrimp · 1 (no fx)",
+    "newRules": [
+     "Shrimp Rack 2 / Blue Dream Shrimp: 31 -> 32"
+    ],
+    "oldRules": [],
+    "oldKept": "Count Kept: Recounted Since"
+   },
+   {
+    "entry": "2026-01-07 · Shrimp Rack 2 · Birth · Blue Dream Shrimp · 9 (no fx)",
+    "newRules": [
+     "Shrimp Rack 2 / Blue Dream Shrimp: 31 -> 22"
+    ],
+    "oldRules": [],
+    "oldKept": "Count Kept: Recounted Since"
+   },
+   {
+    "entry": "2026-03-01 · Shrimp Rack 2 · Birth · Blue Dream Shrimp · 9 (no fx)",
+    "newRules": [
+     "Shrimp Rack 2 / Blue Dream Shrimp: 31 -> 22"
+    ],
+    "oldRules": [],
+    "oldKept": "Count Kept: Recounted Since"
+   },
+   {
+    "entry": "2026-03-04 · Cichlid 55 · Birth · Apistogramma · 2 (no fx)",
+    "newRules": [
+     "Cichlid 55 / Apistogramma: 43 -> 41"
+    ],
+    "oldRules": [],
+    "oldKept": "Count Kept: Recounted Since"
+   },
+   {
+    "entry": "2026-03-30 · Community 75g · Count · Neon tetra · 31 (no fx) (voice)",
+    "newRules": [
+     "Community 75g / Neon Tetra: 28 -> 29"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-04-12 · Shrimp Rack 2 · Birth · Blue Dream Shrimp · 10 (no fx)",
+    "newRules": [
+     "Shrimp Rack 2 / Blue Dream Shrimp: 31 -> 21"
+    ],
+    "oldRules": [],
+    "oldKept": "Count Kept: Recounted Since"
+   },
+   {
+    "entry": "2026-04-18 · Cichlid 55 · Sale · Apistogramma · 4 · $40 (no fx)",
+    "newRules": [
+     "Cichlid 55 / Apistogramma: 43 -> 47"
+    ],
+    "oldRules": [],
+    "oldKept": "Count Kept: Recounted Since"
+   },
+   {
+    "entry": "2026-05-08 · Betta 5g · Added · Nerite Snail · 3 · $29 (no fx)",
+    "newRules": [
+     "Betta 5g / Nerite Snail: 5 -> 3"
+    ],
+    "oldRules": [
+     "Betta 5g / Nerite Snail: 5 -> 2"
+    ],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-05-11 · Cichlid 55 · Birth · Apistogramma · 6 (no fx)",
+    "newRules": [
+     "Cichlid 55 / Apistogramma: 43 -> 37"
+    ],
+    "oldRules": [],
+    "oldKept": "Count Kept: Recounted Since"
+   },
+   {
+    "entry": "2026-05-19 · Cichlid 55 · Sale · Apistogramma · 5 · $58 (no fx)",
+    "newRules": [
+     "Cichlid 55 / Apistogramma: 43 -> 48"
+    ],
+    "oldRules": [],
+    "oldKept": "Count Kept: Recounted Since"
+   },
+   {
+    "entry": "2026-06-11 · Cichlid 55 · Loss · Apistogramma · 1 (no fx)",
+    "newRules": [
+     "Cichlid 55 / Apistogramma: 43 -> 44"
+    ],
+    "oldRules": [],
+    "oldKept": "Count Kept: Recounted Since"
+   },
+   {
+    "entry": "2026-07-01 · Cichlid 55 · Loss · Apistogramma · 1 (no fx)",
+    "newRules": [
+     "Cichlid 55 / Apistogramma: 43 -> 44"
+    ],
+    "oldRules": [],
+    "oldKept": "Count Kept: Recounted Since"
+   },
+   {
+    "entry": "2026-08-14 · Community 75g · Count · Platy · 5 (no fx)",
+    "newRules": [
+     "Community 75g / Platy: 4 -> 5"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-08-25 · Planted 40B · Count · Harlequin Rasbora · 6 (no fx)",
+    "newRules": [
+     "Planted 40B / Harlequin Rasbora: 6 -> 7"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-10-12 · Pond Tub · Count · Ricefish · 46 (no fx)",
+    "newRules": [
+     "Pond Tub / Ricefish: 50 -> 42"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-12-18 · Guppy Grow-out · Count · Guppy · 30",
+    "newRules": [
+     "Guppy Grow-out / Guppy: 30 -> 20"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   }
+  ]
+ },
+ "editCount": {
+  "total": 239,
+  "ok": 214,
+  "refused": {
+   "No <what> In <tank>": {
+    "n": 21,
+    "examples": [
+     "2025-02-10 · Community 75g · Loss · Cardinals · 1",
+     "2025-03-05 · Guppy Grow-out · Sale · guppies · 3 · $37 (voice)",
+     "2025-03-15 · Community 75g · Loss · Cardinals · 1",
+     "2025-03-20 · Shrimp Rack 2 · Sale · blue dream · 5 · $55 (voice)",
+     "2025-05-01 · Community 75g · Loss · Cardinals · 1",
+     "2025-05-27 · Planted 40B · Loss · Nerite Snail · 1"
+    ]
+   },
+   "Only N <row> On <date>": {
+    "n": 4,
+    "examples": [
+     "2025-05-18 · Quarantine 10g · Loss · Neon Tetra · 1",
+     "2025-12-13 · Old 29g · Moved Out · Platy · 8",
+     "2026-04-12 · Betta 5g · Loss · Betta · 1",
+     "2026-04-12 · Betta 5g · Loss · Nerite Snail · 5"
+    ]
+   }
+  },
+  "movedOtherRows": []
+ },
+ "editDate": {
+  "total": 239,
+  "ok": 216,
+  "refused": {
+   "No <what> In <tank>": {
+    "n": 20,
+    "examples": [
+     "2025-02-10 · Community 75g · Loss · Cardinals · 1",
+     "2025-03-05 · Guppy Grow-out · Sale · guppies · 3 · $37 (voice)",
+     "2025-03-15 · Community 75g · Loss · Cardinals · 1",
+     "2025-03-20 · Shrimp Rack 2 · Sale · blue dream · 5 · $55 (voice)",
+     "2025-05-01 · Community 75g · Loss · Cardinals · 1",
+     "2025-05-27 · Planted 40B · Loss · Nerite Snail · 1"
+    ]
+   }
+  }
+ }
+}

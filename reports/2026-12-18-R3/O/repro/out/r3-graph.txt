@@ -1,0 +1,4 @@
+no3: svg role=img name="Nitrate over time, 1 of 3 tests in range" crosses=2 dots=1
+ph: svg role=img name="pH over time, 1 of 3 tests in range" crosses=2 dots=1
+temp: svg role=null name="null" crosses=0 dots=0
+status line hidden: Community 40g [WC Overdue | 🧽 Canister Overdue | ⚠️ pH 8.1, Nitrate 40 ppm | 🍽️ No Feeding Logged] class=tile st-late  ;  Blue Dreams [🦐 Blue Dream Shrimp Molted 4d Ago] class=tile st-none  ;  Grow Out [] class=tile st-planned

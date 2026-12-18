@@ -1,0 +1,2 @@
+1 tank(s) on the phone, signed in to an empty Home Assistant: plan asked first true · phone tanks now 1 · HA tanks 0 · msg "✅ Signed in to Home Assistant." · ha_detail "In Home Assistant: 0 active, 0 archived · 0 deletion records. Nothing has changed yet."
+3 tank(s) on the phone, signed in to an empty Home Assistant: plan asked first true · phone tanks now 3 · HA tanks 0 · msg "✅ Signed in to Home Assistant." · ha_detail "In Home Assistant: 0 active, 0 archived · 0 deletion records. Nothing has changed yet."

@@ -1,0 +1,3 @@
+redraws after tapping 30% WC (ms after the tap): [0,30]
+focus moved to Undo at ~0.4 s; then: 2.9s:toastact  5.4s:toastact  7.9s:toastact  10.4s:toastact  12.9s:toastact  15.4s:toastact  17.9s:toastact  20.4s:toastact
+one more redraw with Undo focused: before=toastact after=card #mtitle

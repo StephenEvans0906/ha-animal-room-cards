@@ -1,0 +1,32 @@
+K1 Guppy:- ["Removed Neon In A"]
+ok   K1 removal kept (the Loss was before it): got "Guppy=5" want "Guppy=5"
+K2 phone after sync: Neon=3 ["Kept Neon In A (Logged Since It Was Removed)"] gone []
+ok   K2 phone deletes the voice Added: got "" want ""
+ok   K2 phone a later Neon Added 2: got "Neon=2" want "Neon=2"
+K2 dash after sync: Neon=3 ["Kept Neon In A (Logged Since It Was Removed)"] gone []
+   notes []
+ok   K2 dash deletes the voice Added: got "" want ""
+ok   K2 dash a later Neon Added 2: got "Neon=2" want "Neon=2"
+K3 Neon=3 ["Kept Neon In A (Logged Since It Was Removed)"]
+ok   K3 second phone keeps Neon 3: got "Neon=3" want "Neon=3"
+L1 Guppy:r-a-guppy ["Removed Neon In A"]
+ok   L1: got "Guppy=4" want "Guppy=4"
+L2 Guppy:- []
+ok   L2 dashboard's newer removal stands: got "Guppy=5" want "Guppy=5"
+L3 Neon Blue:r-a-neon []
+ok   L3 one row, 9: got "X=9" want "X=9"
+L4 Neon:r-a-neon-tmxo20l3k0 ["Removed Neon In A","Brought Back Neon In A"]
+ok   L4 new Neon 3 only: got "Neon=3" want "Neon=3"
+L5 Guppy:r-a-neon ["Removed Guppy In A","Renamed Neon To Guppy In A"]
+ok   L5 phone's removal + rename both kept: got "Guppy=9" want "Guppy=9"
+N1 dash rids before: phone Neon:r-a-neon-app1797300001000 | dash gone ["r-a-neon","r-a-neon-app1797300001500","app-1797300001500"]
+N1 dash wins: Neon:r-a-neon-app1797300001000 ["Brought Back Neon In A"]
+ok   N1 dash record wins: phone's Neon 6: got "Neon=6" want "Neon=6"
+N1 phone rids before: phone Neon:r-a-neon-app1797300001000 | dash gone ["r-a-neon","r-a-neon-app1797300001500","app-1797300001500"]
+N1 phone wins: Neon:r-a-neon-app1797300001000 []
+ok   N1 phone record wins: phone's Neon 6: got "Neon=6" want "Neon=6"
+N2 before: Neon:r-a-neon-app1797300004000 | Neon:r-a-neon-app1797300004500
+BAD  N2 one Neon 10: got "Neon=4, Neon 2=6" want "Neon=10"
+L5b after save: Guppy=10 Guppy:r-a-neon gone ["r-a-guppy","ha-1797300000007"]
+ok   L5b old Neon now Guppy, after a Loss 1: got "Guppy=9" want "Guppy=9"
+L5c phone before sync: Guppy=10 Guppy:r-a-neon {"rows":[{"tank":"a","row":{"name":"Guppy","count":10,"base":{"rid":"r-a-neon","n":10,"ids":[],"own":[],"names":["Neon"]}}}],"gone":{"a":["r-a-guppy"]},"goneAt":{"a":{"r-a-guppy":1797300001000}}}

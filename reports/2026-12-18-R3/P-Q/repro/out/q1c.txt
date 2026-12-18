@@ -1,0 +1,7 @@
+kept "Sample: Betta 5": toast "✅ Samples Cleared · Kept Betta 5 (Only Your Own Entries Kept)" · row {"name":"Betta","count":1}
+  Loss 1 Betta: ok · count now 0 (expected 0)
+  Added 2 Betta (no loss first): ok · count now 3 (expected 3)
+  fish_recount: Nothing To Recount · Betta row now {"name":"Betta","count":1} (expected count 1)
+kept "Sample: Shrimp Rack": row {"name":"Blue Dream Neocaridina","count":35}
+  fish_recount: Nothing To Recount · row now {"name":"Blue Dream Neocaridina","count":35} (expected count 35)
+  Added 5: ok · count now 40 (expected 40)

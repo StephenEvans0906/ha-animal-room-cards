@@ -1,0 +1,4 @@
+notes: ["1 log item in Home Assistant with no name"]
+phone ops: []
+needs review: false
+no bug

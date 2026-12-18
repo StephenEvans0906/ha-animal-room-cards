@@ -1,0 +1,20 @@
+main page  level 2  "🐟 Siphon"
+main page  level 3  "Fish"
+main page  level 3  "Shrimp💧 Change"  CONTAINS 1 control(s): rackwc
+main page  level 3  "Planned"
+main page  level 3  "Supplies➕ Supply"  CONTAINS 1 control(s): supadd
+main page  level 3  "Not Tied To A Tank"
+app page headings: H1 "Backup & Phone Data" visibleWithCard=false | H2 "On This Phone" visibleWithCard=false | H2 "Home Assistant" visibleWithCard=false | H2 "Restore A Backup" visibleWithCard=false | H2 "Backup Found" visibleWithCard=false | H2 "Siphon Pro" visibleWithCard=false | H2 "Phone Reminders" visibleWithCard=false | H2 "Units" visibleWithCard=false | H2 "Feedback" visibleWithCard=false
+tank popup  level 2  "🐟 Siphon"
+tank popup  level 3  "Fish"
+tank popup  level 3  "Shrimp💧 Change"  CONTAINS 1 control(s): rackwc
+tank popup  level 3  "Planned"
+tank popup  level 3  "Supplies➕ Supply"  CONTAINS 1 control(s): supadd
+tank popup  level 3  "Not Tied To A Tank"
+tank popup  level 2  "Community 40g"
+tank popup  level 4  "Status"
+tank popup  level 4  "Livestock"
+tank popup  level 4  "Water Tests"
+tank popup  level 4  "Equipment"
+tank popup  level 4  "Log Something"
+tank popup  level 4  "Recent"

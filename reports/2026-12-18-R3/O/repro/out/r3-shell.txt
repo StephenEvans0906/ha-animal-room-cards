@@ -1,0 +1,2 @@
+popup open=true; app-page tab order around the card: [CARD: popup] → #syncline → #update → #dataopen
+inert set on: nothing in the app page
