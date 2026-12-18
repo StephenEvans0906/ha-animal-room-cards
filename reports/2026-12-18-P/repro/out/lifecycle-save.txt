@@ -1,0 +1,7 @@
+1. resume mid-save: phone log 1, HA log 1, automatic backup has 1 log entry (made 2026-12-18T20:34) · toast "✅ Logged: Fri, Dec 18 · Planted 29 · Water Change · 30%"
+2. plan on screen, resume after HA changed:
+   before: "• This phone: 1 tank added"
+   after:  "• This phone: 7 tanks added"
+   "changed since you looked" warning shown: false
+   tapped Sync (person had read the first plan): phone tanks 8 · msg "✅ Synced. Home Assistant 1 tank added; this phone 7 tanks added."
+3. plan waiting, an entry logged in the card: before "• Home Assistant: 1 tank added" -> 4.8 s later "• Home Assistant: 1 tank added, 1 log entry added" · warning shown false

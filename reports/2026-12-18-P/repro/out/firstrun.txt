@@ -1,0 +1,12 @@
+a. samples, killed after 3 writes (welcome shown first: true): reopened with tanks [Sample: Planted 29], 0 log · Try Sample Tanks offered false · Clear button "Clear Samples" · msg "" · toast ""
+   after Clear (2 taps): tanks 0, log 0, deletion markers 1 · Try Sample Tanks offered again true
+a. samples, killed after 9 writes (welcome shown first: true): reopened with tanks [Sample: Planted 29, Sample: Shrimp Rack], 0 log · Try Sample Tanks offered false · Clear button "Clear Samples" · msg "↩️ A change that didn't finish saving last time was undone (Tanks). Check your latest entries." · toast "↩️ A change that didn't finish saving last time was undone (Tanks). Check your latest entries. Details are under Backup & Phone Data."
+   after Clear (2 taps): tanks 0, log 0, deletion markers 2 · Try Sample Tanks offered again true
+a. samples, killed after 20 writes (welcome shown first: true): reopened with tanks [Sample: Planted 29, Sample: Shrimp Rack, Sample: Betta 5], 1 log · Try Sample Tanks offered false · Clear button "Clear Samples" · msg "↩️ A change that didn't finish saving last time was undone (Tanks, Log Entries). Check your latest entries." · toast "↩️ A change that didn't finish saving last time was undone (Tanks, Log Entries). Check your latest entries. Details are under Backup & Phone Data."
+   after Clear (2 taps): tanks 0, log 0, deletion markers 4 · Try Sample Tanks offered again true
+b. first tank, killed after 0 of its writes (panel used: true): reopened with 0 tank(s) · panel offered again true · msg ""
+b. first tank, killed after 1 of its writes (panel used: true): reopened with 0 tank(s) · panel offered again true · msg "↩️ A change that didn't finish saving last time was undone (Tanks). Check your latest entries."
+b. first tank, killed after 2 of its writes (panel used: true): reopened with 0 tank(s) · panel offered again true · msg "↩️ A change that didn't finish saving last time was undone (Tanks). Check your latest entries."
+b. first tank, killed after 3 of its writes (panel used: true): reopened with 1 tank(s) (wcDays 7) · panel offered again false · msg ""
+c. killed during sign-in, opened by the link: signed in true · token requests 1 · plan shown true · msg "✅ Signed in to Home Assistant."
+   link 20 min later: signed in false · view ha_out · msg "⚠️ That sign-in didn't start from this app, or it took too long. Tap Sign In again."

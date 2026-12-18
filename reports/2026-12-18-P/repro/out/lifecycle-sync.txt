@@ -1,0 +1,8 @@
+1. drop mid-write: phone log 3, HA log 1 · status "⚠️ The connection to Home Assistant closed. Your phone data still works, and syncs when Home Assistant is back." · msg "⚠️ Couldn't sync: The connection to Home Assistant closed."
+   network back, Sync Now: phone log 3, HA log 3 (distinct ids 3) · msg "✅ Synced. Home Assistant 2 log entries added; this phone no changes."
+2. control, no drop: first sync: phone Neon 7 · recount ran: true · msg "✅ Synced. Home Assistant 1 log entry added; this phone 1 tank changed, 1 log entry added."
+   network back, Sync Now x2: phone Neon 7, HA Neon 7, log says 7 · recount ran: true
+2. drop after phone took HA's changes: first sync: phone Neon 8 · recount ran: false · msg "⚠️ Couldn't sync: Couldn't read todo.fish_tanks in Home Assistant: The connection to Home Assistant closed."
+   network back, Sync Now x2: phone Neon 8, HA Neon 8, log says 7 · recount ran: false
+3. recount failed: toast "⚠️ Counts Not Rechecked After Sync: Tap Sync Now To Try Again" -> tapped Sync Now: recount ran again: false · msg "✅ Synced. nothing to change."
+4. resume x2 mid-sync: syncs started 1, HA log 1, phone log 1 · line "✅ Synced with Home Assistant 8:34 PM"

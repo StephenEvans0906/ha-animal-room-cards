@@ -1,0 +1,16 @@
+Sync Now x2 (gap 0): syncs run = 1 · msg "✅ Synced. nothing to change."
+Sign Out x2 (gap 0): signed in = false · msg "Signed out on this phone, but Home Assistant couldn't be reached to cancel the sign-in. Remove “Fish Room” under your profile → Refresh Tokens in Home Assistant."
+Plan "Sync" x2 (gap 0): syncs run = 1, HA tanks 1, HA log 1
+Undo Last Sync x2 (gap 0): log entries 2 -> 0 · msg "✅ Phone restored to before the last sync: 1 tank, 0 log entries, 0 supplies."
+Restore Automatic Backup x2 (gap 0): log entries 2 -> 0 · msg "✅ Restored the automatic backup from Dec 16, 2026, 8:33 PM: 1 tank, 0 log entries, 0 supplies."
+Replace Everything x2 (gap 0): tanks.json written 1 time(s) · msg "✅ Imported 1 tank, 0 log entries and 0 supplies. Changed your mind? Undo Last Import is on this page."
+Reminders "Turn Off Phone Reminders" x2 (gap 0): pref now {"on":true,"time":"09:00"} · button "Turn Off Phone Reminders" · toast "✅ Phone Reminders On: 9:00 AM On Days Something Is Due"
+Temperature x2 (gap 0): "Temperature: °F" · toast "✅ Temperature In °F"
+Sync Now x2 (gap 150): syncs run = 2 · msg "✅ Synced. nothing to change."
+Sign Out x2 (gap 150): signed in = false · msg "Signed out on this phone, but Home Assistant couldn't be reached to cancel the sign-in. Remove “Fish Room” under your profile → Refresh Tokens in Home Assistant."
+Plan "Sync" x2 (gap 150): syncs run = 2, HA tanks 1, HA log 1
+Undo Last Sync x2 (gap 150): log entries 2 -> 0 · msg "✅ Phone restored to before the last sync: 1 tank, 0 log entries, 0 supplies."
+Restore Automatic Backup x2 (gap 150): log entries 2 -> 0 · msg "✅ Restored the automatic backup from Dec 16, 2026, 8:33 PM: 1 tank, 0 log entries, 0 supplies."
+Replace Everything x2 (gap 150): tanks.json written 1 time(s) · msg "✅ Imported 1 tank, 0 log entries and 0 supplies. Changed your mind? Undo Last Import is on this page."
+Reminders "Turn Off Phone Reminders" x2 (gap 150): pref now {"on":true,"time":"09:00"} · button "Turn Off Phone Reminders" · toast "✅ Phone Reminders On: 9:00 AM On Days Something Is Due"
+Temperature x2 (gap 150): "Temperature: °F" · toast "✅ Temperature In °F"
