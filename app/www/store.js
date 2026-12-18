@@ -172,9 +172,21 @@
     };
   }
 
+  // A list whose text is at least this long keeps only the changed stretch in the save journal
+  const BIG_LIST = 200000;
+  // What an old list differs from a new one by: the items before and after the changed stretch are shared (the same
+  // objects), so only the old items of that stretch are kept. null when that is most of the list (it is kept whole then).
+  function patchBack(old, next) {
+    const a = old.length, b = next.length, m = Math.min(a, b);
+    let p = 0; while (p < m && old[p] === next[p]) p++;
+    let s = 0; while (s < m - p && old[a - 1 - s] === next[b - 1 - s]) s++;
+    const mid = old.slice(p, a - s);
+    return mid.length * 4 > a ? null : { n: b, p, s, mid };
+  }
+
   // ---- the store ----
   class Store {
-    constructor(backend) { this.backend = backend; this.lists = { tanks: [], log: [], supplies: [], deleted: [] }; this.meta = {}; this.lost = {}; this.problems = []; this._disk = {}; this._noCopy = {}; this._fromSpare = {}; this._pending = null; }
+    constructor(backend) { this.backend = backend; this.lists = { tanks: [], log: [], supplies: [], deleted: [] }; this.meta = {}; this.lost = {}; this.problems = []; this._disk = {}; this._diskArr = {}; this._noCopy = {}; this._fromSpare = {}; this._pending = null; }
 
     // Each list is written to <name>.json.new first, then <name>.json, so a crash mid-save
     // always leaves one complete copy; load() falls back to the .new copy if the main one is damaged.
@@ -188,7 +200,7 @@
           // the main copy was damaged (or never written) and the spare one is good: load() writes the main copy
           // once the journal has been looked at (writing it now would hide that a save was cut off)
           if (file.endsWith(".new") && (mainGone || this.problems.some((p) => p.startsWith(`${name}.json `)))) this._fixMain[name] = true;
-          this._disk[name] = hashText(JSON.stringify(arr));
+          this._diskArr[name] = arr; // its fingerprint is worked out only if something asks (a journal to check, the next save)
           if (file.endsWith(".new")) this._fromSpare[name] = true;
           return this._usable(arr, file);
         }
@@ -205,6 +217,11 @@
       this.lost[name] = true; // both files gone (or both damaged): the list starts empty, and a sync has to know it didn't start that way
       return [];
     }
+    // the fingerprint of what a list's file holds (worked out the first time it is needed)
+    _dh(name) {
+      if (!(name in this._disk) && this._diskArr[name]) { this._disk[name] = hashText(JSON.stringify(this._diskArr[name])); }
+      return this._disk[name];
+    }
     // items the card would choke on (null, not an object, no description text) are left out, and said so
     _usable(arr, where) {
       const good = arr.filter(goodItem);
@@ -212,7 +229,7 @@
       return good.length === arr.length ? arr : good;
     }
     async load() {
-      this.problems = []; this.lost = {}; this._disk = {}; this._noCopy = {}; this._fromSpare = {}; this._fixMain = {}; this._pending = null; this._journalStuck = false; this.full = false; this.undone = null; this.recovered = null;
+      this.problems = []; this.lost = {}; this._disk = {}; this._diskArr = {}; this._noCopy = {}; this._fromSpare = {}; this._fixMain = {}; this._pending = null; this._journalStuck = false; this.full = false; this.undone = null; this.recovered = null;
       for (const name of LISTS) this.lists[name] = await this._readList(name);
       // a save that touched several lists and didn't finish: the journal holds all of them, so finish it.
       // Only when the files are still where that save left them: each one holds what it held before the
@@ -221,19 +238,28 @@
       const j = parseJson((await this.backend.read(JOURNAL)) || "");
       let clearJ = false; // the journal is cleared last, so a start stopped part-way does all of this again
       const listsOk = (o) => isObj(o) && Object.keys(o).length && Object.keys(o).every((n) => LISTS.includes(n) && Array.isArray(o[n]));
-      if (isObj(j) && listsOk(j.back) && isObj(j.before) && isObj(j.after)) {
+      const patchOk = (o) => isObj(o) && Object.keys(o).every((n) => LISTS.includes(n) && isObj(o[n]) && Array.isArray(o[n].mid) && [o[n].n, o[n].p, o[n].s].every((x) => Number.isInteger(x) && x >= 0) && o[n].p + o[n].s <= o[n].n);
+      const hasPatch = isObj(j) && j.patch !== undefined && patchOk(j.patch) && Object.keys(j.patch).length > 0;
+      if (isObj(j) && (listsOk(j.back) || (hasPatch && (j.back === undefined || isObj(j.back) && Object.keys(j.back).every((n) => LISTS.includes(n) && Array.isArray(j.back[n]))))) && isObj(j.before) && isObj(j.after)) {
         // a save that didn't finish (the app stopped, or storage failed and the app was closed before it could
         // put things back). The app never said "saved" for it, so it is undone: every list goes back to what
         // it held before. Only when the files are still where that save left them (each holds what it held
         // before or what the save was writing); if they all hold the new version, the save did finish.
-        const names = Object.keys(j.back);
-        const isAfter = (n) => this._disk[n] === j.after[n];
-        const isBefore = (n) => this._disk[n] === j.before[n];
+        const names = [...Object.keys(j.back || {}), ...(hasPatch ? Object.keys(j.patch) : [])];
+        const isAfter = (n) => this._dh(n) === j.after[n];
+        const isBefore = (n) => this._dh(n) === j.before[n];
         // (a list read from its spare copy was still being written: that save did not finish)
         if (names.every((n) => isAfter(n) && !this._fromSpare[n])) clearJ = true; // finished; only the journal wasn't cleared
-        else if (names.every((n) => isAfter(n) || isBefore(n) || this._noCopy[n])) {
+        else if (names.every((n) => isAfter(n) || isBefore(n) || (this._noCopy[n] && !(hasPatch && j.patch[n])))) {
           const changed = names.filter((n) => !isBefore(n));
-          for (const n of changed) this.lists[n] = this._usable(j.back[n], "the unfinished change");
+          for (const n of changed) {
+            if (j.back && j.back[n]) { this.lists[n] = this._usable(j.back[n], "the unfinished change"); continue; }
+            // a big list: the old one is the new one (what the files hold) with the changed stretch put back
+            const q = j.patch[n], cur = this.lists[n];
+            const old = cur.length === q.n ? cur.slice(0, q.p).concat(q.mid, cur.slice(q.n - q.s)) : null;
+            if (old && hashText(JSON.stringify(old)) === j.before[n]) this.lists[n] = this._usable(old, "the unfinished change");
+            else this.problems.push(`an unfinished change to ${n} could not be undone, because the saved copy doesn't match the journal`);
+          }
           // (said even when nothing needed writing back: the app may have been stopped again while it was undoing)
           this.undone = names;
           // a file torn by that cut-off save is expected, and what it held is replaced by the undo: no alarm for it
@@ -243,10 +269,10 @@
       } else if (isObj(j) && listsOk(j.lists)) {
         // a journal from an older build holds the new version of each list, so it is finished instead
         const names = Object.keys(j.lists);
-        const isAfter = (n) => this._disk[n] === hashText(JSON.stringify(j.lists[n]));
+        const isAfter = (n) => this._dh(n) === hashText(JSON.stringify(j.lists[n]));
         let fits;
         // (a file with no readable copy was being written when the app stopped: the journal is what it should hold)
-        if (isObj(j.before)) fits = names.every((n) => isAfter(n) || this._disk[n] === j.before[n] || this._noCopy[n]);
+        if (isObj(j.before)) fits = names.every((n) => isAfter(n) || this._dh(n) === j.before[n] || this._noCopy[n]);
         else {
           // no fingerprints either. The only clock it has is its own `at`, and the records carry the time they
           // were last changed, so: it is replayed only if no file it covers holds a record changed at or after
@@ -301,12 +327,13 @@
       return true;
     }
     async _clearJournal() { try { await this.backend.write(JOURNAL, ""); } catch (e) { this._journalStuck = true; } }
-    async saveList(name) {
-      const text = JSON.stringify(this.lists[name]);
+    // text/hash: the list's text and fingerprint when the caller has already made them (a big list is stringified once per save)
+    async saveList(name, text = JSON.stringify(this.lists[name]), hash = null) {
       this._disk[name] = null; // unknown until both copies are written
+      delete this._diskArr[name];
       await this.backend.write(`${name}.json.new`, text);
       await this.backend.write(`${name}.json`, text);
-      this._disk[name] = hashText(text);
+      this._disk[name] = hash || hashText(text);
     }
     // A save that failed, and whose files couldn't be put back straight away either (storage still failing).
     // The app already shows the lists as they were before it and said "not saved", so the files are put back
@@ -332,16 +359,19 @@
       // before anything else is saved, or the next start would replay it over newer data
       if (this._journalStuck) { await this.backend.write(JOURNAL, ""); this._journalStuck = false; }
       // every save goes to the journal first, holding the lists as they were: if it is cut off, it is undone
-      const before = {}, after = {}, back = {};
+      // (a big list keeps only what differs from the new one, not a whole second copy of itself)
+      const before = {}, after = {}, back = {}, patch = {}, texts = {};
       for (const name of names) {
-        before[name] = this._disk[name] || hashText(JSON.stringify(this.lists[name]));
-        after[name] = hashText(JSON.stringify(next[name]));
-        back[name] = this.lists[name];
+        before[name] = this._dh(name) || hashText(JSON.stringify(this.lists[name]));
+        texts[name] = JSON.stringify(next[name]);
+        after[name] = hashText(texts[name]);
+        const p = texts[name].length >= (this.bigList || BIG_LIST) ? patchBack(this.lists[name], next[name]) : null;
+        if (p) patch[name] = p; else back[name] = this.lists[name];
       }
-      await this.backend.write(JOURNAL, JSON.stringify({ at: Date.now(), before, after, back }));
+      await this.backend.write(JOURNAL, JSON.stringify(Object.keys(patch).length ? { at: Date.now(), before, after, back, patch } : { at: Date.now(), before, after, back }));
       const prev = {};
       for (const name of names) { prev[name] = this.lists[name]; this.lists[name] = next[name]; }
-      try { for (const name of names) await this.saveList(name); }
+      try { for (const name of names) await this.saveList(name, texts[name], after[name]); }
       catch (e) {
         // not saved: the app goes back to the lists as they were, and so do the files
         Object.assign(this.lists, prev);

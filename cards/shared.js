@@ -267,7 +267,8 @@ class RoomCardBase extends HTMLElement {
     const c = this._hass.connection;
     this._subs = this.LISTS.map((eid) => c.subscribeMessage((m) => {
       const prevDoc = eid === this.SETTINGS_LIST && this._data[eid] ? JSON.stringify(this._settingsDoc()) : null;
-      this._data[eid] = m.items || [];
+      // always a new array object when data arrives: the model cache is keyed on array identity (a sender may re-send the same, edited, array)
+      this._data[eid] = m.items ? (m.items === this._data[eid] ? m.items.slice() : m.items) : [];
       if (eid === this.SETTINGS_LIST && this._state._askedSettings != null) {
         const curDoc = JSON.stringify(this._settingsDoc());
         if (curDoc !== this._state._askedSettings && curDoc !== prevDoc) {
@@ -275,7 +276,7 @@ class RoomCardBase extends HTMLElement {
           this._state._askedSettings = null;
         }
       }
-      this._render();
+      if (!this._holdPush) this._render();
     }, { type: "todo/item/subscribe", entity_id: eid }));
     // a list that doesn't exist (yet) just stays empty instead of throwing
     this._subs.forEach((p) => p && p.catch && p.catch(() => {}));
@@ -382,7 +383,9 @@ class RoomCardBase extends HTMLElement {
   }
   async _logVia(service, data, busyKey, eid, toastSuffix = "") {
     if (busyKey) { this._state.busy = busyKey; this._render(); }
-    const r = await this._script(service, data);
+    // the list pushes that arrive while the save runs wait for the one render below (the data is already in this._data)
+    this._holdPush = !!busyKey;
+    let r; try { r = await this._script(service, data); } finally { this._holdPush = false; }
     if (busyKey) { this._state.busy = null; }
     if (r.ok && r.id && eid) this._toastUndo(`✅ Logged: ${r.summary}${r.note ? ` · ${noteTxt(r.note)}` : ""}${toastSuffix}`, eid, r.id);
     else if (r.ok) this._toast(`✅ Logged: ${r.summary}${r.note ? ` · ${noteTxt(r.note)}` : ""}${toastSuffix}`);
