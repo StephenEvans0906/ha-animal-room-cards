@@ -393,7 +393,7 @@ if (failures.length) { console.log(failures.join("\n")); console.log(`test71 FAI
   const voice = (x, what, count, type = "added", ago = 0) => x.L.log.push({ uid: "v" + count + what, summary: "v", status: "needs_action", description: JSON.stringify({ id: `ha-v-${what}-${count}`, tankId: "a", type, what, count, date: D(ago), ts: 1797300090000 }) });
   // 1: old rows touched on different devices, the phone's record wins
   { const [p, d] = two([{ name: "Neon", count: 10 }, { name: "Guppy", count: 5 }]); d.go(FL.fishLog, { tank: "a", type: "loss", what: "Neon", count: 2 }); p.go(FL.fishLog, { tank: "a", type: "loss", what: "Guppy", count: 1 });
-    const r = sync(p, d, "phone"); chk("1 counts", p.names(), "Neon 8, Guppy 4"); chk("1 no notes", (r.notes || []).join(), ""); }
+    const r = sync(p, d, "phone"); chk("1 counts", p.names(), "Neon 8, Guppy 4"); chk("1 recount said", (r.notes || []).join(), "Recounted Neon In A: 10 → 8"); }
   // 2: a swap lost in a sync
   { const [p, d] = two([{ name: "Neon", count: 10 }, { name: "Guppy", count: 5 }]);
     p.go(FL.fishTankUpdate, { tank: "a", changes: { livestock: p.tk().livestock.map((r) => ({ ...r, name: r.name === "Neon" ? "Guppy" : "Neon", renamedFrom: r.name })) } });
@@ -540,6 +540,58 @@ if (failures.length) { console.log(failures.join("\n")); console.log(`test71 FAI
   { const x = mk([{ name: "Neon", count: 10 }, { name: "Guppy", count: 5 }]); const a1 = x.go(FL.fishLog, { tank: "a", type: "added", what: "Neon", count: 3 });
     x.go(FL.fishTankUpdate, { tank: "a", changes: { livestock: [{ name: "Guppy", count: 5 }] } });
     x.go(FL.fishEdit, { id: a1.id, changes: { what: "Guppy" } }); chk("5 retargeted entry counts", x.names(), "Guppy 8"); }
+}
+// ---- 14: Duet round J / K repros (upgrade from the old build, voice names) ----
+{
+  const D = (ago) => { const t = new Date(1797300000000 - 7 * 3600000 - ago * 86400000); return t.toISOString().slice(0, 10); };
+  const mk = (rows = [], oldLog = []) => {
+    const st = { n: 1 }, L = { tanks: [{ uid: "ta", summary: "A", status: "needs_action", description: JSON.stringify({ id: "a", name: "A", livestock: rows }) }], log: oldLog.map((d, k) => ({ uid: "o" + k, summary: "old", status: "needs_action", description: JSON.stringify({ tankId: "a", ...d }) })), supplies: [], deleted: [] };
+    let now = 1797300000000;
+    const go = (f, args, step = 1000) => { const r = f(L, args, { now: (now += step), tz: -420 }); if (r.result.ok) applyOps(L, r.ops, st); return r.result; };
+    const tk = () => JSON.parse(L.tanks[0].description);
+    const n = (name) => (tk().livestock.find((x) => x.name === name) || {}).count;
+    const edit = (fn) => { L.tanks[0].description = JSON.stringify(fn(tk())); };
+    return { L, go, tk, n, strip: () => edit((t) => ({ ...t, livestock: t.livestock.map((x) => ({ name: x.name, count: x.count })) })), setCount: (name, c) => edit((t) => ({ ...t, livestock: t.livestock.map((x) => (x.name === name ? { ...x, count: c } : x)) })) };
+  };
+  const chk = (name, got, want) => { if (got !== want) failures.push(`FAIL check 14 (${name}): ${JSON.stringify(got)} != ${JSON.stringify(want)}`); };
+  // J2: a row without a base whose id other entries already carry (an old phone's Edit Tank dropped it): they count once
+  { const x = mk([{ name: "Neon", count: 10 }]); x.go(FL.fishLog, { tank: "a", type: "loss", what: "Neon", count: 1 }); x.strip();
+    x.go(FL.fishLog, { tank: "a", type: "added", what: "Neon", count: 1 }); chk("J2 after Added", x.n("Neon"), 10);
+    x.go(FL.fishRecount, { rows: [], gone: {} }); chk("J2 after recount", x.n("Neon"), 10); }
+  // J3: deleting the old Edit Tank Count goes back to the number before it
+  { const x = mk([{ name: "Guppy", count: 30 }], [{ id: "oC", type: "count", what: "Guppy", count: 30, date: D(5), ts: 1, note: "Changed in Edit Tank (was 27)" }]);
+    x.go(FL.fishLogRemove, { id: "oC" }); chk("J3 delete Count (was 27)", x.n("Guppy"), 27); }
+  { const x = mk([{ name: "Guppy", count: 30 }], [{ id: "oA", type: "added", what: "Guppy", count: 2, date: D(9), ts: 1 }, { id: "oC", type: "count", what: "Guppy", count: 30, date: D(5), ts: 2, fx: { tank: "a", row: "Guppy", to: 30, from: 25 } }]);
+    x.go(FL.fishLogRemove, { id: "oC" }); chk("J3 delete Count (fx.from)", x.n("Guppy"), 25); }
+  { const x = mk([{ name: "Guppy", count: 30 }], [{ id: "oC", type: "count", what: "Guppy", count: 30, date: D(5), ts: 1 }]);
+    x.go(FL.fishLogRemove, { id: "oC" }); chk("J3 unknown start stays 30", x.n("Guppy"), 30); }
+  // J4: a later Count set the number: deleting or editing an older entry doesn't change it
+  for (const how of ["delete", "count", "date"]) {
+    const old = [{ id: "oA", type: "added", what: "Neon", count: 15, date: D(30), ts: 1 }, { id: "oC", type: "count", what: "Neon", count: 25, date: D(20), ts: 2 }, { id: "oS", type: "added", what: "Neon", count: 6, date: D(10), ts: 3 }];
+    const x = mk([{ name: "Neon", count: 33 }], old); // 33, not the 31 its history gives: the row is frozen
+    if (how === "delete") x.go(FL.fishLogRemove, { id: "oA" }); else if (how === "count") x.go(FL.fishEdit, { id: "oA", changes: { count: 14 } }); else x.go(FL.fishEdit, { id: "oA", changes: { date: D(25) } });
+    chk(`J4 ${how} before a Count`, x.n("Neon"), 33);
+    x.go(FL.fishLog, { tank: "a", type: "added", what: "Neon", count: 1 }); chk(`J4 ${how} then Added`, x.n("Neon"), 34); }
+  // J5 / K3: an entry without a row id or name is matched by the loose name
+  { const x = mk([{ name: "Neon Tetra", count: 28 }]); x.go(FL.fishLog, { tank: "a", type: "added", what: "Neon Tetra", count: 2 });
+    x.L.log.push({ uid: "v1", summary: "voice", status: "needs_action", description: JSON.stringify({ id: "v1", tankId: "a", type: "loss", what: "neon", count: 1, date: D(0), ts: 1797300009000, source: "ha" }) }); x.setCount("Neon Tetra", 29);
+    x.go(FL.fishLog, { tank: "a", type: "added", what: "Neon Tetra", count: 1 }); chk("J5 voice loose name counts", x.n("Neon Tetra"), 30); }
+  // J6: Edit Entry on an old entry whose name is loose or unknown: count and date save
+  { const x = mk([{ name: "Cardinal Tetra", count: 10 }, { name: "Guppy", count: 5 }], [{ id: "c1", type: "loss", what: "Cardinals", count: 1, date: D(30), ts: 1 }, { id: "g1", type: "sale", what: "guppies", count: 2, price: 8, date: D(20), ts: 2 }, { id: "p1", type: "loss", what: "Platypus", count: 1, date: D(9), ts: 3 }]);
+    const r1 = x.go(FL.fishEdit, { id: "c1", changes: { count: 2 } }); chk("J6 Cardinals count saved", r1.ok, true); chk("J6 Cardinal Tetra", x.n("Cardinal Tetra"), 9);
+    const r2 = x.go(FL.fishEdit, { id: "g1", changes: { date: D(21) } }); chk("J6 guppies date saved", r2.ok, true);
+    const r3 = x.go(FL.fishEdit, { id: "p1", changes: { date: D(10), count: 3 } }); chk("J6 unknown name saved", r3.ok, true); }
+  // K1: a recount that moves a number says so
+  { const x = mk([{ name: "Neon", count: 10 }]); x.go(FL.fishLog, { tank: "a", type: "added", what: "Neon", count: 1 });
+    const rid = x.tk().livestock[0].base.rid;
+    x.L.log.push({ uid: "z", summary: "other device", status: "needs_action", description: JSON.stringify({ id: "z1", tankId: "a", type: "added", what: "Neon", count: 3, rid, row: "Neon", date: D(0), ts: 1797300009000, fx: { tank: "a" } }) });
+    const r = x.go(FL.fishRecount, { rows: [], gone: {} }); chk("K1 note", /Recounted Neon In A: 11 → 14/.test((r.notes || []).join()), true); }
+  // K5: "neon" means Neon Tetra, not Black Neon Tetra
+  { const x = mk([{ name: "Black Neon Tetra", count: 5 }, { name: "Neon Tetra", count: 8 }]); x.go(FL.fishLog, { tank: "a", type: "loss", what: "neon", count: 1 });
+    chk("K5 Neon Tetra", x.n("Neon Tetra"), 7); chk("K5 Black Neon Tetra", x.n("Black Neon Tetra"), 5); }
+  // K6: an impossible date is refused
+  { const x = mk([{ name: "Neon", count: 10 }]); const r = x.go(FL.fishLog, { tank: "a", type: "loss", what: "Neon", count: 1, date: "2026-02-30" });
+    chk("K6 refused", r.ok, false); chk("K6 message", r.error, "⚠️ Not A Real Date: 2026-02-30"); chk("K6 unchanged", x.n("Neon"), 10); }
 }
 if (failures.length) { console.log(failures.join("\n")); console.log(`test71 FAILED (${failures.length} failure(s))`); process.exit(1); }
 console.log("test71 ok");
