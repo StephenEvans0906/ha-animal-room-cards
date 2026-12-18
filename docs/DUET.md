@@ -25,13 +25,15 @@ Claude updates this queue after each report.
 
 | Item | Prompt | Status |
 |---|---|---|
-| Round 9 (counts confirmation) | docs/duet-round9.md | ⏳ running |
-| I. Play Store readiness | docs/duet-campaign.md, section I | |
-| F. Fresh-user walkthrough | docs/duet-campaign.md, section F | |
-| E. Security and robustness | docs/duet-campaign.md, section E | |
-| A. Sync engine | docs/duet-campaign.md, section A | |
-| B. Backup, restore and import | docs/duet-campaign.md, section B | |
-| C. Money | docs/duet-campaign.md, section C | |
-| D. Dates, time zones and schedules | docs/duet-campaign.md, section D | |
-| G. Dashboard card versus app parity | docs/duet-campaign.md, section G | |
-| H. Scale and performance | docs/duet-campaign.md, section H | |
+| Round 9 (counts confirmation) | docs/duet-round9.md | ⏳ report not received yet |
+| I. Play Store readiness | docs/duet-campaign.md, section I | ✅ 2026-12-18, fixing |
+| F. Fresh-user walkthrough | docs/duet-campaign.md, section F | ✅ 2026-12-18, fixing |
+| E. Security and robustness | docs/duet-campaign.md, section E | ✅ 2026-12-18, fixing |
+| A. Sync engine | docs/duet-campaign.md, section A | ✅ 2026-12-18, fixing |
+| B. Backup, restore and import | docs/duet-campaign.md, section B | ✅ 2026-12-18, fixing |
+| C. Money | docs/duet-campaign.md, section C | ✅ 2026-12-18, fixing |
+| D. Dates, time zones and schedules | docs/duet-campaign.md, section D | ✅ 2026-12-18, fixing |
+| G. Dashboard card versus app parity | docs/duet-campaign.md, section G | ✅ 2026-12-18, fixing |
+| H. Scale and performance | docs/duet-campaign.md, section H | ✅ 2026-12-18, fixing |
+
+When every item is ✅ and there's nothing new to run, say so and stop.

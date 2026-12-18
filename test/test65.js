@@ -140,7 +140,7 @@ const now = () => new Date(), pad = (n) => String(n).padStart(2, "0");
   {
     const h = await boot(lists, { pref: { on: true, time: "23:59" } });
     await tick(3000);
-    assert.ok(/^Next Reminder: .+ At 11:59 PM\. Android May Deliver It A Few Minutes Late\.$/.test(h.$("remstatus").textContent), h.$("remstatus").textContent);
+    assert.ok(/^Next Reminder: .+ At 11:59 PM\.$/.test(h.$("remstatus").textContent), h.$("remstatus").textContent);
     assert.ok(!h.$("remtest").classList.contains("hidden"));
     h.$("remtest").click(); await tick(300);
     const t = h.calls.schedule[h.calls.schedule.length - 1].notifications[0];

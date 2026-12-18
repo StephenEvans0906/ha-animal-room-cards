@@ -23,11 +23,13 @@
   // ---- Siphon Pro: unlimited tanks, past years in Money, phone reminders. Until Play Billing is added, Pro comes from the build:
   // test builds (GitHub) and Play builds stamped proForAll (the closed test) are Pro for everyone. "Preview Free" (test builds)
   // shows the free limits.
-  window.SiphonPro = { active: true, reason: "" };
+  // Pro is off until build.json is read: a Play build whose build.json can't be read never unlocks Pro by mistake
+  window.SiphonPro = { active: false, reason: "" };
   const PREVIEW_FREE = "fishroom/pref.previewFree";
   const previewFree = () => { try { return window.localStorage.getItem(PREVIEW_FREE) === "1"; } catch (e) { return false; } };
   function setPro(b) {
-    const byBuild = !b || b.store !== "play" ? "test" : b.proForAll ? "beta" : "";
+    // a test build (GitHub: build.json without store) is Pro; a Play build only when stamped proForAll; unreadable: not Pro
+    const byBuild = !b || b.store === "unknown" ? "" : b.store !== "play" ? "test" : b.proForAll ? "beta" : "";
     window.SiphonPro.active = !!byBuild && !(byBuild === "test" && previewFree());
     window.SiphonPro.reason = byBuild;
     showPro();
@@ -240,7 +242,7 @@
 
   $("storage").textContent = store.backend.label;
   let buildNo = null, playBuild = false; // a Google Play build never looks for test builds on GitHub
-  fetch("build.json").then((r) => r.json()).then((b) => { buildNo = Number(b.number) || null; playBuild = b.store === "play"; buildInfo = b; setPro(b); $("build").textContent = `Build ${b.number} · ${String(b.commit).slice(0, 7)} · ${b.date}`; checkUpdate(); }).catch(() => {});
+  fetch("build.json").then((r) => r.json()).then((b) => { buildNo = Number(b.number) || null; playBuild = b.store === "play"; buildInfo = b; setPro(b); $("build").textContent = `Build ${b.number} · ${String(b.commit).slice(0, 7)} · ${b.date}`; checkUpdate(); }).catch(() => { setPro({ store: "unknown" }); });
   // ---- Home Assistant sign-in (step 5) ----
   const P = (cap && cap.Plugins) || {};
   const native = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
@@ -293,9 +295,7 @@
       }
       const pend = ((await LN.getPending()) || {}).notifications || [];
       const next = pend.filter((n) => n.id >= 7000 && n.id < 7014 && n.schedule && n.schedule.at).map((n) => new Date(n.schedule.at)).sort((a, b) => a - b)[0];
-      let late = "";
-      try { const x = await LN.checkExactNotificationSetting(); if (x && x.exact_alarm && x.exact_alarm !== "granted") late = " Android May Deliver It A Few Minutes Late."; } catch (e) {}
-      say(next ? `Next Reminder: ${remDay(next)} At ${remClock(`${String(next.getHours()).padStart(2, "0")}:${String(next.getMinutes()).padStart(2, "0")}`)}.${late}` : "Nothing Is Due In The Next 14 Days, So No Reminder Is Set Yet.");
+      say(next ? `Next Reminder: ${remDay(next)} At ${remClock(`${String(next.getHours()).padStart(2, "0")}:${String(next.getMinutes()).padStart(2, "0")}`)}.` : "Nothing Is Due In The Next 14 Days, So No Reminder Is Set Yet.");
     } catch (e) { say(`⚠️ Couldn't Check Phone Reminders: ${remMsg(e)}`); }
   }
   // cancel ours, then schedule from the card. Quiet unless asked; any plugin error becomes one toast.
@@ -373,6 +373,7 @@
   const FEEDBACK_EMAIL = String(window.SIPHON_FEEDBACK_EMAIL || "").trim();
   let buildInfo = null;
   $("fbcard").classList.toggle("hidden", !FEEDBACK_EMAIL);
+  $("fbaddr").textContent = FEEDBACK_EMAIL ? `No Email App? Write To ${FEEDBACK_EMAIL}` : "";
   let fbAt = 0;
   $("feedback").addEventListener("click", () => {
     if (Date.now() - fbAt < 3000) return; // a double tap opens the email app once
@@ -383,8 +384,8 @@
     const body = `What happened, or what would you like?\n\n\n---\nSiphon ${b}\nAndroid ${android} · ${model}\n${store.counts().tanks} tanks · ${store.counts().log} log entries${pr.length ? `\n\nRecent problems on this phone (delete these lines if you'd rather not send them):\n${pr.map((x) => `${x.t} · ${x.m}`).join("\n")}` : ""}`;
     const url = `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(`Siphon Feedback (${buildInfo ? `Build ${buildInfo.number}` : "Build ?"})`)}&body=${encodeURIComponent(body)}`;
     window.__lastMailto = url;
-    try { (window.__openUrl || ((u) => { window.location.href = u; }))(url); toast({ message: "Opening your email app…" }); }
-    catch (e) { toast({ message: `⚠️ Couldn't open an email app. Write to ${FEEDBACK_EMAIL}` }); }
+    try { (window.__openUrl || ((u) => { window.location.href = u; }))(url); toast({ message: "✉️ Opening Your Email App…" }); }
+    catch (e) { toast({ message: `⚠️ Couldn't Open An Email App: Write To ${FEEDBACK_EMAIL}` }); }
   });
 
   // ---- update check: is there a newer test build on GitHub? ----
@@ -656,7 +657,12 @@
     if (!url || mem.has(url) || handled.has(url)) return; // Android can hand over the same link twice (and again after a reload)
     handled.add(url);
     let cb;
-    try { cb = HAAuth.parseCallback(url); } catch (e) { await store.backend.write(HAAuth.PENDING_FILE, ""); show("data"); haView("out"); say(`⚠️ ${e.message}`, "bad"); return; }
+    try { cb = HAAuth.parseCallback(url); } catch (e) {
+      // only a link for the sign-in in progress (same state) can end it: any other app's link is ignored
+      const p0 = await readJson(HAAuth.PENDING_FILE), st = new URLSearchParams(url.slice(url.indexOf("?") + 1 || url.length)).get("state");
+      if (!p0 || !st || p0.state !== st) return;
+      await store.backend.write(HAAuth.PENDING_FILE, ""); show("data"); haView("out"); say(`⚠️ ${e.message}`, "bad"); return;
+    }
     if (!cb) return;
     if (P.Browser && P.Browser.close) P.Browser.close().catch(() => {});
     show("data");
@@ -847,17 +853,15 @@
       if (nm !== it.summary) { const base = nm; let k = 2; taken.delete(String(it.summary).trim().toLowerCase()); while (taken.has(nm.toLowerCase())) nm = `${base} ${k++}`; taken.add(nm.toLowerCase()); }
       newName[it.uid] = nm; kept.push(nm);
     }
-    const unSample = (it) => { const d = rec(it); delete d.sample; return JSON.stringify({ ...d, updated: now }); };
     for (const it of store.lists.tanks) if (isSample(it) && keepIds.has(rec(it).id)) {
       const d = rec(it); delete d.sample; const nm = newName[it.uid];
       if (nm !== it.summary) { if ("name" in d) d.name = nm; if ("summary" in d) d.summary = nm; }
       ops.push({ op: "update", list: "tanks", uid: it.uid, rename: nm, description: JSON.stringify({ ...d, updated: now }) });
     }
-    for (const it of store.lists.log) if (isSample(it) && keepIds.has(rec(it).tankId)) ops.push({ op: "update", list: "log", uid: it.uid, description: unSample(it) });
     for (const [list, name] of [["tanks", "tanks"], ["log", "log"], ["supplies", "supplies"]]) {
       for (const it of store.lists[list]) {
         if (!isSample(it)) continue;
-        if (list === "tanks" ? keepIds.has(rec(it).id) : list === "log" ? keepIds.has(rec(it).tankId) : false) continue;
+        if (list === "tanks" && keepIds.has(rec(it).id)) continue; // a tank the user renamed or logged on stays; its made-up entries go
         ops.push({ op: "remove", list, uid: it.uid });
         const id = JSON.parse(it.description).id;
         if (id != null && id !== "") ops.push({ op: "add", list: "deleted", summary: String(id), description: JSON.stringify({ id: String(id), list: name, deleted: now, summary: it.summary, v: 1 }) });
@@ -893,7 +897,7 @@
       if (!local) throw new Error("the app isn't ready yet");
       const res = await lockRun(() => clearSamples());
       local.notify();
-      toast({ message: res.kept.length ? `✅ Samples Cleared · Kept ${res.kept.join(" And ")} (Their Sample Entries Stay)` : "✅ Samples Cleared" });
+      toast({ message: res.kept.length ? `✅ Samples Cleared · Kept ${res.kept.join(" And ")} (Only Your Own Entries Kept)` : "✅ Samples Cleared" });
     } catch (e) { toast({ message: `⚠️ Not Cleared: ${(e && e.message) || e}` }); }
     finally { sampleBusy = false; }
   });

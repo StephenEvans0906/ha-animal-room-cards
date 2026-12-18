@@ -16,7 +16,7 @@ Siphon keeps the whole fish room in one place: every tank, rack and tub, what li
 
 For Every Tank
 • One-tap logs: water changes, feeding, tests, filter cleans, trims and doses
-• Days since the last water change on every tank, with optional reminders when one is due
+• Days since the last water change on every tank, with optional phone reminders when one is due (Siphon Pro)
 • Water test results with targets, out-of-range warnings and a graph per value
 • Equipment with cleaning schedules: canisters, sponges, CO2, wavemakers
 • Size by volume (gallons or liters) and dimensions, with the volume worked out for you
@@ -25,10 +25,10 @@ Livestock That Stays Right
 • Counts that follow what you log: added, born, sold, lost, recounted
 • Shrimp colony estimates from your last count
 • Molts, berried females and breeding notes
-• Undo or delete entries: the counts go back, and anything that can't (a newer count, say) tells you why
+• Undo or delete entries: the counts follow, and when a later count sets the number, it says so
 
 Sales And Spending (Optional)
-• Purchases and sales by tank and category, this year or any year
+• Purchases and sales by tank and category for this year (past years with Siphon Pro)
 • Buyers, net, and what each tank has cost and earned
 • Hidden behind a small Money line until you sell something
 

@@ -8,7 +8,7 @@ Key facts: app "Siphon: Aquarium & Fish Tank" (shows as "Siphon" on phones), pac
 
 1. **Developer account.** You need a Google Play developer account (one-time fee, identity verification). A personal account created after November 2023 must run a closed test first (see section 6).
 2. **Upload key.** Run `bash scripts/make-upload-key.sh` once. It stores the upload key as three GitHub secrets (`UPLOAD_KEYSTORE_B64`, `UPLOAD_KEYSTORE_PASSWORD`, `UPLOAD_KEY_ALIAS`) and never shows it. You can keep a private copy with `KEEP_COPY=1`; never commit it.
-3. **Bundle.** On GitHub open the repo, then Actions, then **play**, then **Run workflow**. When it goes green, download `siphon.aab` from https://github.com/StephenEvans0906/ha-animal-room-cards/releases/tag/play-latest (under Assets).
+3. **Bundle.** On GitHub open the repo, then Actions, then **play**, then **Run workflow**. For the closed test, tick **Pro for everyone** (testers get Pro free). When it goes green, download `siphon.aab` from https://github.com/StephenEvans0906/ha-animal-room-cards/releases/tag/play-latest (under Assets).
 4. **Graphics.** Open the repo's `store/` folder: `icon-512.png`, `feature-graphic.png`, and the seven phone screenshots in `store/screenshots/` (1-tanks, 2-quick-actions, 3-livestock-tests, 4-shrimp-racks, 5-money, 6-dimensions, 7-log-sale).
 5. Play App Signing is used. Google keeps the real app signing key; your upload key only proves uploads are yours. Accept Play App Signing when asked.
 
@@ -26,7 +26,7 @@ Key facts: app "Siphon: Aquarium & Fish Tank" (shows as "Siphon" on phones), pac
 The dashboard shows a "Set up your app" task list (also under Policy and programs, then **App content**). Do each task:
 
 1. **Privacy policy:** paste `https://stephenevans0906.github.io/ha-animal-room-cards/privacy.html`
-2. **App access:** choose "All functionality is available without special access".
+2. **App access:** choose "All functionality is available without special access". (The optional Home Assistant sync is hidden and only for people who run their own Home Assistant server; if Google asks, say it connects to the user's own server and the app works fully without it.)
 3. **Ads:** choose "No, my app does not contain ads".
 4. **Content rating:** start the questionnaire. Email: siphon.app.help@gmail.com. Category: utility / reference (not a game, not social). Answer No to violence, sexual content, gambling, drugs, and user-generated content shared with others. Expected result: Everyone.
 5. **Target audience and content:** choose 18 and over (safest for an app not made for children; the app is not aimed at kids). Answer No to "appeals to children".
@@ -88,7 +88,7 @@ Open **Grow users**, then **Store presence**, then **Main store listing**.
 - A new personal account needs at least 12 testers opted in continuously for 14 days before applying for production access.
 - If a tester opts out, the count can drop below 12; add spare testers so you keep 12 or more throughout.
 - After 14 days: Dashboard, then **Apply for production** (under the production access task). Answer the questions about your testing (how many testers, how you recruited them, feedback received, what you changed). Google says review usually takes up to 7 days.
-- When approved, go to **Test and release**, then **Production**, **Create new release**, and promote the same bundle (or a newer one) with release notes, then send it for review.
+- When approved, **don't promote the closed-test bundle**: it has Pro for everyone, and Pro can't be taken back from public users later. Production needs Play Billing first (ask Claude to add it). Then run the **play** workflow with **Pro for everyone unticked**, and upload that new bundle under **Test and release**, then **Production**, **Create new release**, with release notes, then send it for review.
 - Keep the closed test running while you apply.
 
 ## 7. Updating Later

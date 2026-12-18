@@ -9,9 +9,9 @@ on:
   workflow_dispatch:
     inputs:
       pro_for_all:
-        description: "Pro for everyone (the closed test). Turn off once Play Billing is in."
+        description: "Pro for everyone: tick ONLY for the closed test. Never for production (it can't be taken back from users later)."
         type: boolean
-        default: true
+        default: false
 permissions:
   contents: write
 concurrency:

@@ -140,7 +140,7 @@ const recs = (files, n) => P(files[`fishroom/${n}.json`] || "[]").map((x) => ({ 
     const bn = betta.summary.replace(/^Sample: /, "");
     assert.ok(left.some((t) => t.summary === bn && t.d.name !== "Sample: " + bn), left.map((t) => t.summary).join());
     assert.ok(left.every((t) => !/^Sample: Betta/.test(t.summary)), "prefix dropped");
-    assert.ok(new RegExp(`Kept .*${bn}.* \\(Their Sample Entries Stay\\)`).test(e.$("toasttext").textContent), e.$("toasttext").textContent);
+    assert.ok(new RegExp(`Kept .*${bn}.* \\(Only Your Own Entries Kept\\)`).test(e.$("toasttext").textContent), e.$("toasttext").textContent);
     assert.ok(left.every((t) => t.d.sample !== true));
   }
   console.log("test70 ok");

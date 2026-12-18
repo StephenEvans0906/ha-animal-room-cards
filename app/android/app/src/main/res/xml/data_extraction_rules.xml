@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: cloud backup and device transfer keep the tank data, never the Home Assistant sign-in -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="fishroom/ha-auth.json" />
+        <exclude domain="file" path="fishroom/ha-auth-pending.json" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="fishroom/ha-auth.json" />
+        <exclude domain="file" path="fishroom/ha-auth-pending.json" />
+    </device-transfer>
+</data-extraction-rules>

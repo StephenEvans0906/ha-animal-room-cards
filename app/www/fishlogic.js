@@ -59,8 +59,10 @@
   const sortKeyFor = (date, ms, tz) => {
     const [y, m, d] = date.split("-").map(Number);
     if (tz != null) { const DAY = 86400000, since = (((ms + tz * 60000) % DAY) + DAY) % DAY; return Date.UTC(y, m - 1, d) - tz * 60000 + since; }
+    // the wall-clock time of day (not ms since midnight: the day the clocks go back has 25 hours, and an entry backdated
+    // late that evening would sort into the next day)
     const t = new Date(ms);
-    const since = ms - new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime();
+    const since = ((t.getHours() * 60 + t.getMinutes()) * 60 + t.getSeconds()) * 1000 + t.getMilliseconds();
     return new Date(y, m - 1, d).getTime() + since;
   };
   const items = (lists, name) => (lists && Array.isArray(lists[name]) ? lists[name] : []);
