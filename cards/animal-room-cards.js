@@ -2756,6 +2756,20 @@ details.graph > summary { cursor: pointer; color: var(--t-mute, var(--secondary-
   .erow.rhead[data-row="gear"] > :nth-child(3) { grid-column: 1 / -1; grid-row: 3; }
 }
 @media (pointer: coarse) { .segb, .day span { min-height: 40px; } .day span { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; } .dym button { min-height: 44px; } }
+
+/* tap targets at least ~40px (layout check, Dec 18) */
+.lbtns .del { min-width: 40px; min-height: 40px; }
+.foot button, .foot .link { min-height: 44px; padding-top: 6px; padding-bottom: 6px; }
+button[data-recalc] { min-height: 36px; margin: 4px 0 10px; }
+button[data-gear], #moneypro, #f_catchg { min-height: 40px; }
+details > summary { padding: 10px 0; }
+.mhead .x { min-width: 40px; min-height: 40px; }
+/* Edit Tank livestock rows on a narrow popup: the name gets the whole first line, the count goes below it */
+@container (max-width: 40ch) {
+  .erow[data-row="ls"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px; }
+  .erow[data-row="ls"] > :first-child { grid-column: 1 / 3; grid-row: 1; }
+  .erow[data-row="ls"] > :nth-child(2) { grid-column: 1 / 3; grid-row: 2; }
+}
 `;
 
 if (!customElements.get("reptile-room-card")) customElements.define("reptile-room-card", ReptileRoomCard);
