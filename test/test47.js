@@ -149,7 +149,8 @@ const entry = (r) => P(r.ops.filter((o) => o.op === "add" && o.list === "log").p
     const ls = mk([{ id: "t", name: "T", livestock: [{ name: "Guppy", count: 10 }, { name: "Otto" }, { name: "Snail", count: null }] }]);
     const fxOf = (a) => { const fx = entry(run(ls, L.fishLog, { tank: "t", ...a })).fx; if (fx) assert.strictEqual(fx.tank, "t", "fx names the tank"); if (fx) delete fx.tank; return fx; };
     assert.deepStrictEqual(fxOf({ type: "loss", what: "Guppy", count: 3 }), { row: "Guppy", to: 7, from: 10 });
-    assert.deepStrictEqual(fxOf({ type: "sale", what: "guppy", count: 30 }), { row: "Guppy", to: 0, from: 10 }, "clamped at 0: fx says what really happened");
+    assert.deepStrictEqual(fxOf({ type: "sale", what: "guppy", count: 10 }), { row: "Guppy", to: 0, from: 10 }, "all of them: to 0");
+    assert.strictEqual(run(ls, L.fishLog, { tank: "t", type: "sale", what: "guppy", count: 30 }).result.ok, false, "more than there were on that date is refused (no longer cut off at 0)");
     assert.deepStrictEqual(fxOf({ type: "birth", what: "Guppy", count: 5 }), { row: "Guppy", to: 15, from: 10 });
     assert.deepStrictEqual(fxOf({ type: "count", what: "Otto", count: 4 }), { row: "Otto", to: 4 }, "no `from` when the row had no count");
     assert.deepStrictEqual(fxOf({ type: "added", what: "Snail", count: 2 }), { row: "Snail", to: 2 });
@@ -168,9 +169,9 @@ const entry = (r) => P(r.ops.filter((o) => o.op === "add" && o.list === "log").p
   {
     const base = () => mk([{ id: "t", name: "T", livestock: [{ name: "Guppy", count: 10 }, { name: "Otto" }], equipmentList: [{ name: "Sponge", kind: "sponge", last: "2026-12-01" }, { name: "HOB", kind: "hob" }] }]);
     const start = tankOf(base(), "t");
-    const strip = (t) => { const { updated, v, ...rest } = t; return rest; };
+    const strip = (t) => { const { updated, v, ...rest } = t; return Array.isArray(rest.livestock) ? { ...rest, livestock: rest.livestock.map(({ base, ...x }) => x) } : rest; }; // rows keep their log baseline (`base`)
     // every kind of entry, removed straight away, leaves the tank as it was
-    for (const a of [{ type: "loss", what: "Guppy", count: 3 }, { type: "sale", what: "Guppy", count: 30, price: 5 }, { type: "added", what: "Guppy", count: 2 }, { type: "birth", what: "Guppy", count: 2 }, { type: "count", what: "Guppy", count: 0 }, { type: "count", what: "Otto", count: 6 }, { type: "added", what: "Otto", count: 6 }, { type: "added", what: "Pleco", count: 1 }, { type: "count", what: "Betta", count: 2 }, { type: "filter" }, { type: "filter", what: "HOB" }]) {
+    for (const a of [{ type: "loss", what: "Guppy", count: 3 }, { type: "sale", what: "Guppy", count: 10, price: 5 }, { type: "added", what: "Guppy", count: 2 }, { type: "birth", what: "Guppy", count: 2 }, { type: "count", what: "Guppy", count: 0 }, { type: "count", what: "Otto", count: 6 }, { type: "added", what: "Otto", count: 6 }, { type: "added", what: "Pleco", count: 1 }, { type: "count", what: "Betta", count: 2 }, { type: "filter" }, { type: "filter", what: "HOB" }]) {
       const r = run(base(), L.fishLog, { tank: "t", ...a }, NOW);
       assert.strictEqual(r.ops.length, 2, J(a));
       const d = run(r.lists, L.fishLogRemove, { id: r.result.id }, NOW + 50);
@@ -205,21 +206,21 @@ const entry = (r) => P(r.ops.filter((o) => o.op === "add" && o.list === "log").p
       assert.strictEqual(tankOf(d1.lists, "t").livestock[0].count, 15, "12 + the 3 that weren't lost");
       const d2 = run(d1.lists, L.fishLogRemove, { id: r2.result.id });
       assert.strictEqual(tankOf(d2.lists, "t").livestock[0].count, 10);
-      // a Count entry removed after other changes: the number was counted, so it stays (round 2: it used to shift)
+      // a Count entry removed after other changes: the number is recounted from the log (new rule: 10, then the Loss of 4 = 6)
       const c1 = run(base(), L.fishLog, { tank: "t", type: "count", what: "Guppy", count: 20 }, NOW); // 10 -> 20
       const c2 = run(c1.lists, L.fishLog, { tank: "t", type: "loss", what: "Guppy", count: 4 }, NOW + 1); // 16
       const cd = run(c2.lists, L.fishLogRemove, { id: c1.result.id });
-      assert.strictEqual(tankOf(cd.lists, "t").livestock[0].count, 16); assert.strictEqual(cd.result.reverted, false); assert.strictEqual(cd.result.kept, "Count Kept: Changed Since");
+      assert.strictEqual(tankOf(cd.lists, "t").livestock[0].count, 6);
       // an entry followed by a later Count of the same animals: the later count stands
       const s1 = run(base(), L.fishLog, { tank: "t", type: "added", what: "Guppy", count: 8 }, NOW); // 18
       const s2 = run(s1.lists, L.fishLog, { tank: "t", type: "count", what: "Guppy", count: 2 }, NOW + 1);
       const sd = run(s2.lists, L.fishLogRemove, { id: s1.result.id });
-      assert.strictEqual(tankOf(sd.lists, "t").livestock[0].count, 2); assert.strictEqual(sd.result.kept, "Count Kept: Recounted Since");
+      assert.strictEqual(tankOf(sd.lists, "t").livestock[0].count, 2);
       // a row this entry made, since changed: stays, minus this entry's animals
       const m1 = run(base(), L.fishLog, { tank: "t", type: "added", what: "Pleco", count: 2 }, NOW);
       const m2 = run(m1.lists, L.fishLog, { tank: "t", type: "added", what: "Pleco", count: 1 }, NOW + 1);
       const md = run(m2.lists, L.fishLogRemove, { id: m1.result.id });
-      assert.deepStrictEqual(tankOf(md.lists, "t").livestock[2], { name: "Pleco", count: 1 });
+      assert.deepStrictEqual((({ base, ...x }) => x)(tankOf(md.lists, "t").livestock[2]), { name: "Pleco", count: 1 });
       // the row was renamed or removed since: the entry goes, the tank is left alone
       const x1 = run(base(), L.fishLog, { tank: "t", type: "loss", what: "Guppy", count: 3 });
       const renamed = run(x1.lists, L.fishTankUpdate, { tank: "t", changes: { livestock: [{ name: "Fancy Guppy", count: 7 }] } });
@@ -244,11 +245,11 @@ const entry = (r) => P(r.ops.filter((o) => o.op === "add" && o.list === "log").p
       assert.strictEqual(cnt(d1.lists, "a"), 10); assert.strictEqual(cnt(d1.lists, "b"), 20); assert.strictEqual(d1.result.tank, "Alpha");
       // N2: an entry that changed nothing changes nothing when removed
       const z = run(two(), L.fishLog, { tank: "a", type: "loss", what: "Nerite", count: 2 }, NOW); // already 0
-      const zd = run(z.lists, L.fishLogRemove, { id: z.result.id });
-      assert.strictEqual(cnt(zd.lists, "a", 1), 0); assert.strictEqual(zd.result.reverted, false);
+      assert.strictEqual(z.result.ok, false, "a Loss for animals the row didn't have is refused now (no entry, no change)"); assert.strictEqual(cnt(z.lists, "a", 1), 0); assert.strictEqual(z.lists.log.length, 0);
       const u = run(two(), L.fishLog, { tank: "a", type: "loss", what: "Snail", count: 1 }, NOW); // not counted
       const counted = run(u.lists, L.fishTankUpdate, { tank: "a", changes: { livestock: [{ name: "Guppy", count: 10 }, { name: "Nerite", count: 0 }, { name: "Snail", count: 5 }] } });
-      assert.strictEqual(cnt(run(counted.lists, L.fishLogRemove, { id: u.result.id }).lists, "a", 2), 5);
+      const counted2 = run(counted.lists, L.fishLog, { tank: "a", type: "count", what: "Snail", count: 5, extra: { hand: true } }, NOW + 1000); // Edit Tank also logs the Count (a number typed by hand lives in the log)
+      assert.strictEqual(cnt(run(counted2.lists, L.fishLogRemove, { id: u.result.id }).lists, "a", 2), 5);
       const sx = run(two(), L.fishLog, { tank: "a", type: "sale", what: "Mystery Snail", count: 2, as_new: true }, NOW);
       assert.deepStrictEqual(P(sx.lists.log[0].description).fx, { tank: "a" });
       // N3: deleting an older Count or Loss after a newer Count leaves the newer count
@@ -307,9 +308,9 @@ const entry = (r) => P(r.ops.filter((o) => o.op === "add" && o.list === "log").p
       const n1 = run(two(), L.fishLog, { tank: "a", type: "added", what: "Otocinclus", count: 5 }, NOW);
       const n2 = run(n1.lists, L.fishLog, { tank: "a", type: "loss", what: "Otocinclus", count: 2 }, NOW + 1000);
       const nd = run(n2.lists, L.fishLogRemove, { id: n1.result.id });
-      assert.ok(!tankOf(nd.lists, "a").livestock.some((x) => x.name === "Otocinclus"), "the row it made goes when nothing of it is left");
+      assert.strictEqual(tankOf(nd.lists, "a").livestock.find((x) => x.name === "Otocinclus").count, 0, "the Loss is still in its log: counted from 0, never below 0, no phantom animals");
       const nd2 = run(nd.lists, L.fishLogRemove, { id: n2.result.id });
-      assert.ok(!tankOf(nd2.lists, "a").livestock.some((x) => x.name === "Otocinclus"));
+      assert.ok(!tankOf(nd2.lists, "a").livestock.some((x) => x.name === "Otocinclus"), "the row its entries made goes when none of them is left");
       // N5: one of two same-day filter cleans deleted: still cleaned today
       const f1 = run(two(), L.fishLog, { tank: "a", type: "filter", what: "FX6" }, NOW);
       const f2 = run(f1.lists, L.fishLog, { tank: "a", type: "filter", what: "FX6" }, NOW + 1000);
@@ -327,7 +328,10 @@ const entry = (r) => P(r.ops.filter((o) => o.op === "add" && o.list === "log").p
       assert.strictEqual(tankOf(old({ type: "added", what: "Guppy", count: 4 }).lists, "t").livestock[0].count, 6);
       assert.strictEqual(tankOf(old({ type: "birth", what: "Guppy", count: 40 }).lists, "t").livestock[0].count, 0);
       for (const e of [{ type: "count", what: "Guppy", count: 2 }, { type: "loss", what: "Gup", count: 2 }, { type: "loss", count: 2 }, { type: "loss", what: "Otto", count: 2 }, { type: "loss", what: "Guppy" }, { type: "filter" }]) {
-        const d = old(e); assert.strictEqual(d.result.ok, true); assert.strictEqual(d.result.reverted, false, J(e)); assert.strictEqual(d.ops.length, 2);
+        const d = old(e); assert.strictEqual(d.result.ok, true); assert.strictEqual(d.result.reverted, false, J(e));
+        // the tank may now be saved once to give a livestock row its log baseline; the counts themselves don't change
+        assert.ok(d.ops.length === 2 || (d.ops.length === 3 && d.ops[2].op === "update" && d.ops[2].list === "tanks"), J(e));
+        assert.deepStrictEqual(tankOf(d.lists, "t").livestock.map(({ base, ...x }) => x), [{ name: "Guppy", count: 10 }, { name: "Otto" }], J(e));
       }
     }
   }
@@ -339,34 +343,36 @@ const entry = (r) => P(r.ops.filter((o) => o.op === "add" && o.list === "log").p
       { id: "b", name: "Beta", livestock: [{ name: "Green Neon Tetra", count: 4 }] },
       { id: "c", name: "Gamma", livestock: [{ name: "Neon Tetra", count: 2 }] },
     ]);
+    const nb = (ls) => ls.map(({ base, ...x }) => x); // rows keep their log baseline (`base`), entries their `row`
+    const noRow = ({ row, ...x }) => x;
     const m = run(base(), L.fishMove, { from: "a", to: "b", what: "Neon Tetra", count: 3 });
     assert.deepStrictEqual(m.result, { ok: true, ids: [`app-${NOW}`, `app-${NOW}-2`], summary: "Moved 3 Neon Tetra to Beta" });
     assert.deepStrictEqual(m.ops.map((o) => `${o.op} ${o.list}`), ["update tanks", "add log", "update tanks", "add log"], "one save for both tanks and both entries");
-    assert.deepStrictEqual(tankOf(m.lists, "a").livestock[0], { name: "Neon Tetra", count: 4 });
-    assert.deepStrictEqual(tankOf(m.lists, "b").livestock, [{ name: "Green Neon Tetra", count: 4 }, { name: "Neon Tetra", count: 3 }], "a new row, never added to a different animal");
-    const [e1, e2] = m.lists.log.map((x) => P(x.description));
+    assert.deepStrictEqual(nb(tankOf(m.lists, "a").livestock)[0], { name: "Neon Tetra", count: 4 });
+    assert.deepStrictEqual(nb(tankOf(m.lists, "b").livestock), [{ name: "Green Neon Tetra", count: 4 }, { name: "Neon Tetra", count: 3 }], "a new row, never added to a different animal");
+    const [e1raw, e2raw] = m.lists.log.map((x) => P(x.description)), e1 = noRow(e1raw), e2 = noRow(e2raw);
     assert.deepStrictEqual(e1, { id: `app-${NOW}`, tankId: "a", type: "loss", date: "2026-12-15", sortKey: e1.sortKey, ts: NOW, source: "app", updated: NOW, v: 1, what: "Neon Tetra", count: 3, note: "Moved to Beta", move: "out", moveTank: "b", fx: { row: "Neon Tetra", to: 4, from: 7, tank: "a" } });
     assert.deepStrictEqual(e2, { id: `app-${NOW}-2`, tankId: "b", type: "added", date: "2026-12-15", sortKey: e1.sortKey, ts: NOW, source: "app", updated: NOW, v: 1, what: "Neon Tetra", count: 3, note: "Moved from Alpha", move: "in", moveTank: "a", fx: { row: "Neon Tetra", to: 3, made: true, tank: "b" } });
     assert.strictEqual(m.lists.log[0].summary, "2026-12-15 · Alpha · Moved Out · Neon Tetra · 3"); assert.strictEqual(m.lists.log[1].summary, "2026-12-15 · Beta · Moved In · Neon Tetra · 3");
     // the same entries fish_log writes
     const viaLog = run(base(), L.fishLog, { tank: "a", type: "loss", what: "Neon Tetra", count: 3, note: "Moved to Beta", extra: { move: "out", moveTank: "b" } });
-    assert.deepStrictEqual(e1, entry(viaLog));
+    assert.deepStrictEqual(e1raw, entry(viaLog));
     // an exact row at the destination gets the count
     const m2 = run(base(), L.fishMove, { from: "Alpha", to: "Gamma", what: "Neon Tetra", count: 7, note: "rehome" });
     assert.strictEqual(tankOf(m2.lists, "a").livestock[0].count, 0); assert.strictEqual(tankOf(m2.lists, "c").livestock[0].count, 9);
     assert.strictEqual(P(m2.lists.log[0].description).note, "Moved to Gamma · rehome"); assert.deepStrictEqual(P(m2.lists.log[1].description).fx, { row: "Neon Tetra", to: 9, from: 2, tank: P(m2.lists.log[1].description).tankId });
     // undoing both entries puts both tanks back
     let u = run(m.lists, L.fishLogRemove, { id: m.result.ids[0] }); u = run(u.lists, L.fishLogRemove, { id: m.result.ids[1] });
-    assert.deepStrictEqual(tankOf(u.lists, "a").livestock, tankOf(base(), "a").livestock); assert.deepStrictEqual(tankOf(u.lists, "b").livestock, tankOf(base(), "b").livestock);
+    assert.deepStrictEqual(nb(tankOf(u.lists, "a").livestock), tankOf(base(), "a").livestock); assert.deepStrictEqual(nb(tankOf(u.lists, "b").livestock), tankOf(base(), "b").livestock);
     // an uncounted source row: allowed, the source stays uncounted
     const m3 = run(base(), L.fishMove, { from: "a", to: "b", what: "Otto", count: 2 });
     assert.ok(m3.result.ok); assert.deepStrictEqual(Object.keys(P(m3.lists.log[0].description).fx), ["tank"], "the loss changed no count");
     assert.ok(!(tankOf(m3.lists, "a").livestock[1].count > 0), "still uncounted");
-    assert.deepStrictEqual(tankOf(m3.lists, "b").livestock[1], { name: "Otto", count: 2 });
+    assert.deepStrictEqual(nb(tankOf(m3.lists, "b").livestock)[1], { name: "Otto", count: 2 });
     // refusals change nothing
     for (const [a, error] of [
-      [{ from: "a", to: "b", what: "Neon Tetra", count: 8 }, "Only 7 Neon Tetra in Alpha"],
-      [{ from: "a", to: "b", what: "Neon Tetra", count: 500 }, "Only 7 Neon Tetra in Alpha"],
+      [{ from: "a", to: "b", what: "Neon Tetra", count: 8 }, "Only 7 Neon Tetra On 2026-12-15"],
+      [{ from: "a", to: "b", what: "Neon Tetra", count: 500 }, "Only 7 Neon Tetra On 2026-12-15"],
       [{ from: "a", to: "b", what: "Neon", count: 1 }, "No Neon in Alpha"],
       [{ from: "b", to: "a", what: "Neon Tetra", count: 1 }, "No Neon Tetra in Beta"],
       [{ from: "a", to: "b", what: "", count: 1 }, "No livestock in Alpha"],

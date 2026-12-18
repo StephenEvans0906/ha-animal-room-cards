@@ -50,46 +50,50 @@ for (let run = 0; run < 400; run++) {
 {
   const { log, rm, tk } = setup({ id: "a", name: "A", group: "Fish", livestock: [{ name: "Neon", count: 15 }], updated: 1, v: 1 });
   const c9 = log({ tank: "A", type: "count", what: "Neon", count: 9 }), c20 = log({ tank: "A", type: "count", what: "Neon", count: 20 });
-  assert.strictEqual(rm(c9).kept, "Count Kept: Changed Since"); assert.strictEqual(tk().livestock[0].count, 20);
+  rm(c9); assert.strictEqual(tk().livestock[0].count, 20);
   rm(c20); assert.strictEqual(tk().livestock[0].count, 15, "no Count left: back to 15, not the deleted 9");
   const cr = log({ tank: "A", type: "count", what: "Rili", count: 11, as_new: true }), ad = log({ tank: "A", type: "added", what: "Rili", count: 5 });
   assert.strictEqual(tk().livestock.find((x) => x.name === "Rili").count, 16);
-  rm(cr); rm(ad); assert.deepStrictEqual(tk().livestock, [{ name: "Neon", count: 15 }], "no Rili entries left: no Rili row");
+  rm(cr); assert.strictEqual(tk().livestock.find((x) => x.name === "Rili").count, 5, "Count gone: the Added alone from 0");
+  rm(ad); assert.deepStrictEqual(tk().livestock.map(({ base, ...x }) => x), [{ name: "Neon", count: 15 }], "no Rili entries left: no Rili row");
 }
-// 4 (round 5): after any deletes, in any order, each row is what replaying the entries left gives (Loss / Sale stop at 0;
-// as logged in the app, never more than the tank had)
+// 4 (round 5, new rule): after any deletes, in any order, each row is what replaying the entries left in date order
+// (same date: typed order) from the row's start gives (Loss / Sale stop at 0; one dated before there were enough
+// animals is refused by the app, so it never gets in the list)
 for (let run = 0; run < 500; run++) {
   const start = [{ name: "Cherry Shrimp", count: ri(3) ? 4 : 0 }];
-  const { log, rm, tk, L } = setup({ id: "a", name: "A", group: "Fish", livestock: start.map((x) => ({ ...x })), updated: 1, v: 1 });
+  const { log, rm, tk } = setup({ id: "a", name: "A", group: "Fish", livestock: start.map((x) => ({ ...x })), updated: 1, v: 1 });
   const ents = [];
   for (let i = 0, m = 2 + ri(6); i < m; i++) {
-    const type = ["added", "birth", "loss", "sale", "added"][ri(5)], count = 1 + ri(6);
-    const have = (tk().livestock.find((x) => x.name === "Cherry Shrimp") || {}).count || 0;
-    if ((type === "loss" || type === "sale") && count > have) continue; // the app refuses more than the tank has
-    const id = log({ tank: "A", type, what: "Cherry Shrimp", count, date: D(ri(20)) });
-    if (id) ents.push({ id, type, count, live: true });
+    const type = ["added", "birth", "loss", "sale", "added"][ri(5)], count = 1 + ri(6), date = D(ri(20));
+    const id = log({ tank: "A", type, what: "Cherry Shrimp", count, date }); // null: refused (not enough animals at that date)
+    if (id) ents.push({ id, type, count, date, i, live: true });
   }
-  const replay = () => { let c = start[0].count; for (const x of ents.filter((y) => y.live)) c = x.type === "added" || x.type === "birth" ? c + x.count : Math.max(0, c - x.count); return c; };
+  const replay = (es) => { let c = start[0].count; for (const x of es.filter((y) => y.live).sort((p, q) => (p.date < q.date ? -1 : p.date > q.date ? 1 : p.i - q.i))) c = x.type === "added" || x.type === "birth" ? c + x.count : Math.max(0, c - x.count); return c; };
   for (const k of ents.map((_, i) => i).sort(() => rnd() - 0.5).slice(0, 1 + ri(ents.length))) {
     rm(ents[k].id); ents[k].live = false;
     const row = tk().livestock.find((x) => x.name === "Cherry Shrimp");
-    assert.strictEqual(row ? row.count : 0, replay(), `run ${run}: ${J(ents)} -> ${J(tk().livestock)}`);
+    assert.strictEqual(row ? row.count : 0, replay(ents), `run ${run}: ${J(ents)} -> ${J(tk().livestock)}`);
   }
 }
-// 5 (round 6): a count changed by hand in Edit Tank between entries is kept when earlier entries are deleted
+// 5 (round 6, new rule; the first step is never a hand change: a row first touched by a hand change starts from it): a count changed by hand in Edit Tank is a Count entry in the log (the card sends the new number
+// with fish_tank_update, then logs a Count); every row is what replaying the entries left in date order gives, whichever
+// entries are deleted (Edit Tank Counts included)
 for (let run = 0; run < 300; run++) {
   const { L, log, rm, tk } = setup({ id: "a", name: "A", group: "Fish", livestock: [{ name: "Tetra", count: 10 }], updated: 1, v: 1 });
-  const ev = []; // {id, type, count, live} or {hand: delta}
+  const ev = []; // {id, type, count, date, i, live}
   const cur = () => tk().livestock.find((x) => x.name === "Tetra").count;
   for (let i = 0, m = 3 + ri(5); i < m; i++) {
-    if (ri(4) === 0) { const delta = 1 + ri(9); const r = FL.fishTankUpdate(L, { tank: "A", changes: { livestock: [{ name: "Tetra", count: cur() + delta }] } }, { now: 2e12 + i });
-      assert.ok(r.result.ok); for (const o of r.ops) { const it = L[o.list].find((x) => x.uid === o.uid); it.description = o.description; } ev.push({ hand: delta }); continue; }
-    const type = ["added", "loss", "added", "sale"][ri(4)], count = 1 + ri(5);
-    if ((type === "loss" || type === "sale") && count > cur()) continue;
-    ev.push({ id: log({ tank: "A", type, what: "Tetra", count }), type, count, live: true });
+    if (i > 0 && ri(4) === 0) { const count = cur() + 1 + ri(9), date = D(ri(20));
+      const r = FL.fishTankUpdate(L, { tank: "A", changes: { livestock: [{ name: "Tetra", count }] } }, { now: 2e12 + i });
+      assert.ok(r.result.ok); for (const o of r.ops) { const it = L[o.list].find((x) => x.uid === o.uid); it.description = o.description; }
+      const id = log({ tank: "A", type: "count", what: "Tetra", count, date, extra: { hand: true } }); if (id) ev.push({ id, type: "count", count, date, i, live: true }); continue; }
+    const type = ["added", "loss", "added", "sale"][ri(4)], count = 1 + ri(5), date = D(ri(20));
+    const id = log({ tank: "A", type, what: "Tetra", count, date }); // null: refused (not enough animals at that date)
+    if (id) ev.push({ id, type, count, date, i, live: true });
   }
-  const replay = () => { let c = 10; for (const x of ev) { if (x.hand) c += x.hand; else if (x.live) c = x.type === "added" ? c + x.count : Math.max(0, c - x.count); } return c; };
-  for (const x of ev.filter((y) => y.id).sort(() => rnd() - 0.5).slice(0, 1 + ri(3))) {
+  const replay = () => { let c = 10; for (const x of ev.filter((y) => y.live).sort((p, q) => (p.date < q.date ? -1 : p.date > q.date ? 1 : p.i - q.i))) c = x.type === "count" ? x.count : x.type === "added" ? c + x.count : Math.max(0, c - x.count); return c; };
+  for (const x of ev.slice().sort(() => rnd() - 0.5).slice(0, 1 + ri(3))) {
     rm(x.id); x.live = false;
     assert.strictEqual(cur(), replay(), `run ${run}: ${J(ev)}`);
   }
