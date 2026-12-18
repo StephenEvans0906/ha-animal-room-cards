@@ -182,5 +182,18 @@ for (let seed = 1; seed <= 100 && failures.length < 6; seed++) {
 }
 
 if (failures.length) { console.log(failures.join("\n")); console.log(`test71 FAILED (${failures.length} failure(s))`); process.exit(1); }
+// ---- 6: Edit Tank on a row from before the log rules: the old number becomes the baseline, so deleting the logged Count goes back ----
+{
+  const st = { n: 1 }, opt = { now: 1797300000000, tz: -420 };
+  const L = { tanks: [{ uid: "t", summary: "A", status: "needs_action", description: JSON.stringify({ id: "a", name: "A", livestock: [{ name: "Neon", count: 10 }] }) }], log: [], supplies: [], deleted: [] };
+  const go = (r) => { if (!r.result.ok) throw new Error(r.result.error); applyOps(L, r.ops, st); return r.result; };
+  go(FL.fishTankUpdate(L, { tank: "a", changes: { livestock: [{ name: "Neon", count: 19 }] } }, opt));
+  const c = go(FL.fishLog(L, { tank: "a", type: "count", what: "Neon", count: 19, extra: { hand: true } }, { ...opt, now: opt.now + 1000 }));
+  const n = () => JSON.parse(L.tanks[0].description).livestock[0].count;
+  if (n() !== 19) failures.push(`FAIL check 6: after Edit Tank ${n()} != 19`);
+  go(FL.fishLogRemove(L, { id: c.id }, { ...opt, now: opt.now + 2000 }));
+  if (n() !== 10) failures.push(`FAIL check 6: deleting the Edit Tank Count gave ${n()}, expected the old 10`);
+}
+if (failures.length) { console.log(failures.join("\n")); console.log(`test71 FAILED (${failures.length} failure(s))`); process.exit(1); }
 console.log("test71 ok");
 process.exit(0);
