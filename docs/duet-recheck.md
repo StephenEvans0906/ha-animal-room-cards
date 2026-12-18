@@ -14,7 +14,14 @@ Test the latest commit on branch `counts-from-log`. Your reports and repro scrip
    - **The feedback card:** the address is shown.
    - **Sign-in links:** an error link must match the pending sign-in's state.
    - **Android:** the backup rules and file_paths.
-3. Known and accepted, so don't re-report these:
+3. Also re-run your livestock-count repro files (rounds 6 to 9, in `siphon-round9` or wherever you kept them) and the count stress runs. Round 9 fixes to confirm:
+   - **DATA 1:** rows re-added in Edit Tank get their own ID, never a shared `-2`.
+   - **DATA 2:** an old frozen entry edited on the other side is unfrozen, compared by a stored signature (`base.sig`).
+   - **Confusing 3:** a removed row comes back only for an Added or a Count logged since the removal.
+   - **Confusing 5:** Edit Entry changing a removed row's entry to another animal or tank takes it out of `gone`, so it counts there.
+
+   Also known and accepted: round 9 item 4 (clock skew) and round 8 item 5 (rows frozen by an unreleased build).
+4. Known and accepted, so don't re-report these:
    - A2 (clock skew).
    - A3 (a delete cut off between its two saves).
    - C2 (free users can export past years, for taxes).

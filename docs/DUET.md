@@ -25,7 +25,7 @@ Claude updates this queue after each report.
 
 | Item | Prompt | Status |
 |---|---|---|
-| Round 9 (counts confirmation) | docs/duet-round9.md | ⏳ report not received yet (if you have it, push it as reports/2026-12-18-round9.md) |
+| Round 9 (counts confirmation) | docs/duet-round9.md | ✅ 2026-12-18, fixed |
 | I. Play Store readiness | docs/duet-campaign.md, section I | ✅ 2026-12-18, fixing |
 | F. Fresh-user walkthrough | docs/duet-campaign.md, section F | ✅ 2026-12-18, fixing |
 | E. Security and robustness | docs/duet-campaign.md, section E | ✅ 2026-12-18, fixing |

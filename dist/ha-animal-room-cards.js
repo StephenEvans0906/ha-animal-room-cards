@@ -1551,7 +1551,8 @@ Object.assign(ARC, {
         // baseline first, so the Count the form logs next can be deleted back to it
         if (o) return countOf(x.count) !== countOf(o.count) ? { ...x, base: ensureBase(o, old, logs, now) } : x;
         // a new row: starts from what was typed, without the history of any removed row that had its name
-        return { ...x, base: { rid: ridFor(old, x.name, now, prev.filter(isObj).map((y) => ridOf(y) || stableRid(old, y.name))), n: countOf(x.count), ids: [], not: sameNameIds(logs, old, str(x.name), null) } };
+        const r0 = ridFor(old, x.name, now, prev.filter(isObj).map((y) => ridOf(y) || stableRid(old, y.name))), s0 = stableRid(old, x.name);
+        return { ...x, base: { rid: r0 === s0 ? s0 : `${s0}-t${Number(now).toString(36)}${k}`, n: countOf(x.count), ids: [], not: sameNameIds(logs, old, str(x.name), null) } };
       });
       // rows taken out here are remembered (gone: their id, or the entries of one without), so a sync or an edit of an old
       // entry doesn't bring them back
@@ -1789,6 +1790,7 @@ Object.assign(ARC, {
   // a row from before these rules: a starting number such that replaying ALL its entries gives the number it has now (so
   // its old entries stay live: deleting or editing one counts); when its history can't give that number (changed by hand
   // before), the number as it is with those entries counted in (ids)
+  const sigOf = (o) => [o.type, o.count, o.date, o.what, isObj(o.fx) ? o.fx.tank : o.tankId].map(str).join("|");
   const effOf = (o) => (o.type === "added" || o.type === "birth" ? toInt(o.count) : o.type === "loss" || o.type === "sale" ? -toInt(o.count) : 0);
   // (also gives the row its id, claiming its entries so far that have none: own)
   const ensureBase = (row, t, logs, now) => {
@@ -1808,7 +1810,7 @@ Object.assign(ARC, {
       const b = n - mine.reduce((sum, o) => sum + effOf(o), 0);
       for (const cand of [b, 0]) if (cand >= 0 && replayCount({ n: cand, ids: [] }, mine) === n) return mk({ n: cand, ids: [] });
     }
-    return mk({ n, ids: mine.map((o) => str(o.id)), eff: Object.fromEntries(mine.map((o) => [str(o.id), o.type === "count" ? null : effOf(o)])) });
+    return mk({ n, ids: mine.map((o) => str(o.id)), eff: Object.fromEntries(mine.map((o) => [str(o.id), o.type === "count" ? null : effOf(o)])), sig: Object.fromEntries(mine.map((o) => [str(o.id), sigOf(o)])) });
   };
   // the baseline without entry e when e is one of the entries counted into it (its own effect taken back out)
   const unfreeze = (base, e) => {
@@ -1953,7 +1955,9 @@ Object.assign(ARC, {
       const newTid = isObj(e2.fx) && given(e2.fx.tank) ? e2.fx.tank : e2.tankId;
       for (const tid of [...new Set([oldTid, newTid].filter(given).map(String))]) {
         const ti = tankItems.find((x) => str((parse(x.description) || {}).id) === tid); if (!ti) continue;
-        const t = parse(ti.description); const ls = Array.isArray(t.livestock) ? t.livestock : [];
+        let t = parse(ti.description); const ls = Array.isArray(t.livestock) ? t.livestock : [];
+        const ungone = retarget && Array.isArray(t.gone) && t.gone.includes(str(e.id));
+        if (ungone) t = { ...t, gone: t.gone.filter((x) => x !== str(e.id)) };
         const names = new Set();
         if (onTank(e, t.id)) { const r = rowOf(e, ls); if (r && ls.some((x) => isObj(x) && str(x.name) === r)) names.add(r); }
         let nls = ls;
@@ -1986,7 +1990,7 @@ Object.assign(ARC, {
           const n = replayCount(base, rl);
           nls = nls.map((x) => (x === row ? { ...x, count: keepCount(x, n), base } : x));
         }
-        if (!same(nls, ls)) ops.push({ op: "update", list: "tanks", uid: ti.uid, description: JSON.stringify(stamp({ ...t, livestock: nls }, now)) });
+        if (!same(nls, ls) || ungone) ops.push({ op: "update", list: "tanks", uid: ti.uid, description: JSON.stringify(stamp({ ...t, livestock: nls }, now)) });
       }
     }
     ops[0].description = JSON.stringify(e2);
@@ -2028,7 +2032,7 @@ Object.assign(ARC, {
         if (!gone.has(r)) return [x];
         const at = Number(goneAt[r]) || 0;
         const since = tl.filter((o) => live(o) && !gone.has(str(o.id)) && ofRow(o, x, r) && (Number(o.ts) || 0) > at);
-        if (!since.length) { notes.push(`Removed ${str(x.name)} In ${tname}`); return []; }
+        if (!since.some((o) => o.type === "added" || o.type === "count")) { notes.push(`Removed ${str(x.name)} In ${tname}`); return []; }
         gone.delete(r);
         notes.push(`Kept ${str(x.name)} In ${tname} (Logged Since It Was Removed)`);
         return [{ ...x, count: null, base: { rid: r, n: null, ids: [], not: tl.filter((o) => live(o) && gone.has(str(o.id)) && ofRow(o, x, r)).map((o) => str(o.id)), made: true } }];
@@ -2068,26 +2072,25 @@ Object.assign(ARC, {
         gone.delete(rid);
         notes.push(`Brought Back ${name} In ${tname}`);
       }
-      // 5. entries counted into a baseline (frozen) that were deleted or changed since, on the other side: the old effect
-      //    comes out (and a changed one that's still on this row counts as it is now)
+      // 5. entries counted into a baseline (frozen) that were deleted or changed since, on the other side: unfrozen as Edit
+      //    Entry or Delete would (the old effect comes out; a changed one still on this row then counts as it is now, at its date)
       const byId = new Map(tl.map((o) => [str(o.id), o]));
       ls = ls.map((x) => {
         const b = x.base;
         if (!isObj(b) || !Array.isArray(b.ids) || !isObj(b.eff)) return x;
         const mineNow = new Set(rowLog(tl, { ...t, gone: [...gone], livestock: ls }, str(x.name)).map((o) => str(o.id)));
-        let n = b.n, ids = b.ids.slice(), changedHere = false; const eff = { ...b.eff };
+        let n = b.n, ids = b.ids.slice(), changedHere = false; const eff = { ...b.eff }, sig = isObj(b.sig) ? { ...b.sig } : null;
         for (const id of b.ids) {
           const o = byId.get(str(id)), still = o && mineNow.has(str(id));
-          const now = still && given(o.count) ? (o.type === "count" ? null : effOf(o)) : undefined;
-          if (still && now === eff[id]) continue;
+          const same0 = still && (sig && sig[id] !== undefined ? sigOf(o) === sig[id] : given(o.count) && (o.type === "count" ? null : effOf(o)) === eff[id]);
+          if (same0) continue;
           if (n !== null && n !== undefined && typeof eff[id] === "number") n = Math.max(0, countOf(n) - eff[id]);
-          if (still && typeof now === "number" && n !== null && n !== undefined) { n = Math.max(0, countOf(n) + now); eff[id] = now; }
-          else { ids = ids.filter((z) => z !== id); delete eff[id]; }
+          ids = ids.filter((z) => z !== id); delete eff[id]; if (sig) delete sig[id];
           changedHere = true;
         }
         if (!changedHere) return x;
         notes.push(`Recounted ${str(x.name)} In ${tname} (An Older Entry Changed On The Other Side)`);
-        return { ...x, base: { ...b, n, ids, eff } };
+        return { ...x, base: { ...b, n, ids, eff, ...(sig ? { sig } : {}) } };
       });
       const t1 = gone.size || Array.isArray(t.gone) ? { ...t, gone: [...gone], ...(Object.keys(goneAt).length ? { goneAt } : {}) } : t;
       let nls = ls;
