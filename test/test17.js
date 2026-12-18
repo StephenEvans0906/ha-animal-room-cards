@@ -184,7 +184,7 @@ setTimeout(async () => {
     const addBtn = r.getElementById("addtankbtn");
     assert.ok(addBtn && addBtn.classList.contains("alt") && addBtn.textContent.includes("Tank"), "Header has Tank button with primary alt class");
     addBtn.click(); await tick();
-    assert.ok(txt(r.querySelector(".modal .mhead")).includes("Add a Tank"), "modal title is Add a Tank");
+    assert.ok(txt(r.querySelector(".modal .mhead")).includes("Add A Tank"), "modal title is Add A Tank");
     assert.strictEqual(r.getElementById("ed_name").value, "", "name input starts blank");
     calls.length = 0; toasts.length = 0;
     r.getElementById("edsave").click(); await tick();

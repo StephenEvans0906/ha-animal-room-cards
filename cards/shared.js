@@ -77,7 +77,7 @@ const nameMatch = (typed, names) => {
   }
   return best != null ? { near: best } : {};
 };
-const ago = (s) => { if (!s) return ""; const n = daysBetween(s, todayStr()); if (isNaN(n)) return ""; return n === 0 ? "today" : n === 1 ? "yesterday" : n < 0 ? `in ${-n}d` : `${n}d ago`; };
+const ago = (s) => { if (!s) return ""; const n = daysBetween(s, todayStr()); if (isNaN(n)) return ""; return n === 0 ? "today" : n === 1 ? "yesterday" : n === -1 ? "tomorrow" : n < 0 ? `in ${-n}d` : `${n}d ago`; };
 // ---- one set of rules for numbers and dates typed into a form ----
 // realDate: a YYYY-MM-DD string that is a day on the calendar.
 const realDate = (x) => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x) && dstr(dnum(x)) === x;
@@ -422,7 +422,7 @@ class RoomCardBase extends HTMLElement {
       // a "marker didn't save" warning stays up instead of being replaced
       // an entry that had changed the tank but could not be put back (its row was renamed or removed since) says so
       const fx = it ? (parse(it.description) || {}).fx : null, changed = !!(fx && typeof fx === "object" && (typeof fx.row === "string" || fx.gear));
-      if (!res.warned) this._toast(`🗑️ Deleted: ${label}${res.kept ? ` · ${res.kept}` : res.now ? ` · ${res.now}` : res.reverted ? " · Tank Put Back" : changed && res.reverted === false ? " · Tank Not Changed" : ""}${it ? this._delNote(eid, it) : ""}`);
+      if (!res.warned) this._toast(`🗑️ ${res.head || `Deleted: ${label}`}${res.kept ? ` · ${res.kept}` : res.now ? ` · ${res.now}` : res.reverted ? " · Tank Put Back" : changed && res.reverted === false ? " · Tank Not Changed" : ""}${res.note || ""}${it && !res.head ? this._delNote(eid, it) : ""}`);
     } catch (e) { this._toast(`⚠️ Couldn't delete: ${e.message || e}`); }
     this._delBusy = null;
     this._state.confirmDel = null; this._render();
@@ -506,7 +506,7 @@ class RoomCardBase extends HTMLElement {
   _moneyTileHtml({ hasSales, yearIn = 0, yearSpent = 0, extraStatsHtml = "", catLine = "", hasActivity, slim = false, noteLine = "" }) {
     // slim: one quiet line that still opens the Money popup (for pages where the big numbers aren't wanted)
     if (slim) return `<button class="money slim" id="moneyopen"><span>💰 Money</span><span class="muted small">Purchases &amp; Sales ›</span></button>`;
-    const net = yearIn - yearSpent;
+    const net = Math.round((yearIn - yearSpent) * 100) / 100;
     const active = hasActivity !== undefined ? hasActivity : (hasSales || yearSpent > 0 || !!catLine);
     const msg = catLine || (active ? "" : "No Purchases Or Sales Logged Yet");
     return `<button class="money" id="moneyopen">
@@ -541,11 +541,11 @@ class RoomCardBase extends HTMLElement {
     const yearIn = sales.filter((e) => (e.date || "").startsWith(yr)).reduce((s, e) => s + (+e.price || 0), 0);
     const allSpent = spends.reduce((s, e) => s + (+e.price || 0), 0);
     const yearSpent = spends.filter((e) => (e.date || "").startsWith(yr)).reduce((s, e) => s + (+e.price || 0), 0);
-    const net = allIn - allSpent;
+    const net = Math.round((allIn - allSpent) * 100) / 100;
 
     const kvs = [];
     if (pick !== "all") {
-      const pIn = sales.reduce((s, e) => s + (+e.price || 0), 0), pNet = pIn - allSpent;
+      const pIn = sales.reduce((s, e) => s + (+e.price || 0), 0), pNet = Math.round((pIn - allSpent) * 100) / 100;
       if (hasSales) kvs.push([`In (${pick})`, `${fmtMoney(pIn)} from ${realSales.length} sale${realSales.length === 1 ? "" : "s"}${trades.length ? ` · ${trades.length} trade${trades.length === 1 ? "" : "s"}` : ""}`]);
       kvs.push([`Spent (${pick})`, fmtMoney(allSpent)]);
       if (hasSales) kvs.push([`Net (${pick})`, `<b class="${pNet >= 0 ? "pos" : "neg"}">${pNet >= 0 ? "+" : "−"}${fmtMoney(Math.abs(pNet))}</b>`]);
@@ -603,7 +603,7 @@ class RoomCardBase extends HTMLElement {
         byKeys.sort((a, b) => hasSales ? (b[1].rev - b[1].spent) - (a[1].rev - a[1].spent) : b[1].spent - a[1].spent);
         const rows = byKeys.map(([k, v]) => {
           if (!hasSales) return `<div class="kv"><span>${esc(k)}</span><span>${fmtMoney(v.spent)} spent</span></div>`;
-          const n = v.rev - v.spent;
+          const n = Math.round((v.rev - v.spent) * 100) / 100;
           const range = v.last ? prettyRange(v.first, v.last) : "";
           return `<div class="kv kv-stack"><span>${esc(k)}</span><span>${[v.n ? `${fmtMoney(v.rev)} in${v.cnt ? ` (${v.cnt} sold)` : ""}` : "", v.spent ? `${fmtMoney(v.spent)} spent` : "", v.n && v.spent ? `<b class="${n >= 0 ? "pos" : "neg"}">${n >= 0 ? "+" : "−"}${fmtMoney(Math.abs(n))}</b>` : ""].filter(Boolean).join(" · ")}${range ? `<br><span class="muted small">${esc(range)}</span>` : ""}</span></div>`;
         }).join("");
@@ -618,7 +618,7 @@ class RoomCardBase extends HTMLElement {
     spends.forEach((e) => { const c = e.cat || "Other"; byCat[c] = (byCat[c] || 0) + (+e.price || 0); });
     const catEntries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
     const catHtml = catEntries.length
-      ? `${this._sect("Spending by Category")}${catEntries.map(([c, v]) => `<div class="kv"><span>${esc(c)}</span><span>${fmtMoney(v)}</span></div>`).join("")}`
+      ? `${this._sect("Spending By Category")}${catEntries.map(([c, v]) => `<div class="kv"><span>${esc(c)}</span><span>${fmtMoney(v)}</span></div>`).join("")}`
       : "";
 
     // Every Purchase

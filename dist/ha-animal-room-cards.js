@@ -78,7 +78,7 @@ const nameMatch = (typed, names) => {
   }
   return best != null ? { near: best } : {};
 };
-const ago = (s) => { if (!s) return ""; const n = daysBetween(s, todayStr()); if (isNaN(n)) return ""; return n === 0 ? "today" : n === 1 ? "yesterday" : n < 0 ? `in ${-n}d` : `${n}d ago`; };
+const ago = (s) => { if (!s) return ""; const n = daysBetween(s, todayStr()); if (isNaN(n)) return ""; return n === 0 ? "today" : n === 1 ? "yesterday" : n === -1 ? "tomorrow" : n < 0 ? `in ${-n}d` : `${n}d ago`; };
 // ---- one set of rules for numbers and dates typed into a form ----
 // realDate: a YYYY-MM-DD string that is a day on the calendar.
 const realDate = (x) => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x) && dstr(dnum(x)) === x;
@@ -423,7 +423,7 @@ class RoomCardBase extends HTMLElement {
       // a "marker didn't save" warning stays up instead of being replaced
       // an entry that had changed the tank but could not be put back (its row was renamed or removed since) says so
       const fx = it ? (parse(it.description) || {}).fx : null, changed = !!(fx && typeof fx === "object" && (typeof fx.row === "string" || fx.gear));
-      if (!res.warned) this._toast(`🗑️ Deleted: ${label}${res.kept ? ` · ${res.kept}` : res.now ? ` · ${res.now}` : res.reverted ? " · Tank Put Back" : changed && res.reverted === false ? " · Tank Not Changed" : ""}${it ? this._delNote(eid, it) : ""}`);
+      if (!res.warned) this._toast(`🗑️ ${res.head || `Deleted: ${label}`}${res.kept ? ` · ${res.kept}` : res.now ? ` · ${res.now}` : res.reverted ? " · Tank Put Back" : changed && res.reverted === false ? " · Tank Not Changed" : ""}${res.note || ""}${it && !res.head ? this._delNote(eid, it) : ""}`);
     } catch (e) { this._toast(`⚠️ Couldn't delete: ${e.message || e}`); }
     this._delBusy = null;
     this._state.confirmDel = null; this._render();
@@ -507,7 +507,7 @@ class RoomCardBase extends HTMLElement {
   _moneyTileHtml({ hasSales, yearIn = 0, yearSpent = 0, extraStatsHtml = "", catLine = "", hasActivity, slim = false, noteLine = "" }) {
     // slim: one quiet line that still opens the Money popup (for pages where the big numbers aren't wanted)
     if (slim) return `<button class="money slim" id="moneyopen"><span>💰 Money</span><span class="muted small">Purchases &amp; Sales ›</span></button>`;
-    const net = yearIn - yearSpent;
+    const net = Math.round((yearIn - yearSpent) * 100) / 100;
     const active = hasActivity !== undefined ? hasActivity : (hasSales || yearSpent > 0 || !!catLine);
     const msg = catLine || (active ? "" : "No Purchases Or Sales Logged Yet");
     return `<button class="money" id="moneyopen">
@@ -542,11 +542,11 @@ class RoomCardBase extends HTMLElement {
     const yearIn = sales.filter((e) => (e.date || "").startsWith(yr)).reduce((s, e) => s + (+e.price || 0), 0);
     const allSpent = spends.reduce((s, e) => s + (+e.price || 0), 0);
     const yearSpent = spends.filter((e) => (e.date || "").startsWith(yr)).reduce((s, e) => s + (+e.price || 0), 0);
-    const net = allIn - allSpent;
+    const net = Math.round((allIn - allSpent) * 100) / 100;
 
     const kvs = [];
     if (pick !== "all") {
-      const pIn = sales.reduce((s, e) => s + (+e.price || 0), 0), pNet = pIn - allSpent;
+      const pIn = sales.reduce((s, e) => s + (+e.price || 0), 0), pNet = Math.round((pIn - allSpent) * 100) / 100;
       if (hasSales) kvs.push([`In (${pick})`, `${fmtMoney(pIn)} from ${realSales.length} sale${realSales.length === 1 ? "" : "s"}${trades.length ? ` · ${trades.length} trade${trades.length === 1 ? "" : "s"}` : ""}`]);
       kvs.push([`Spent (${pick})`, fmtMoney(allSpent)]);
       if (hasSales) kvs.push([`Net (${pick})`, `<b class="${pNet >= 0 ? "pos" : "neg"}">${pNet >= 0 ? "+" : "−"}${fmtMoney(Math.abs(pNet))}</b>`]);
@@ -604,7 +604,7 @@ class RoomCardBase extends HTMLElement {
         byKeys.sort((a, b) => hasSales ? (b[1].rev - b[1].spent) - (a[1].rev - a[1].spent) : b[1].spent - a[1].spent);
         const rows = byKeys.map(([k, v]) => {
           if (!hasSales) return `<div class="kv"><span>${esc(k)}</span><span>${fmtMoney(v.spent)} spent</span></div>`;
-          const n = v.rev - v.spent;
+          const n = Math.round((v.rev - v.spent) * 100) / 100;
           const range = v.last ? prettyRange(v.first, v.last) : "";
           return `<div class="kv kv-stack"><span>${esc(k)}</span><span>${[v.n ? `${fmtMoney(v.rev)} in${v.cnt ? ` (${v.cnt} sold)` : ""}` : "", v.spent ? `${fmtMoney(v.spent)} spent` : "", v.n && v.spent ? `<b class="${n >= 0 ? "pos" : "neg"}">${n >= 0 ? "+" : "−"}${fmtMoney(Math.abs(n))}</b>` : ""].filter(Boolean).join(" · ")}${range ? `<br><span class="muted small">${esc(range)}</span>` : ""}</span></div>`;
         }).join("");
@@ -619,7 +619,7 @@ class RoomCardBase extends HTMLElement {
     spends.forEach((e) => { const c = e.cat || "Other"; byCat[c] = (byCat[c] || 0) + (+e.price || 0); });
     const catEntries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
     const catHtml = catEntries.length
-      ? `${this._sect("Spending by Category")}${catEntries.map(([c, v]) => `<div class="kv"><span>${esc(c)}</span><span>${fmtMoney(v)}</span></div>`).join("")}`
+      ? `${this._sect("Spending By Category")}${catEntries.map(([c, v]) => `<div class="kv"><span>${esc(c)}</span><span>${fmtMoney(v)}</span></div>`).join("")}`
       : "";
 
     // Every Purchase
@@ -2368,7 +2368,7 @@ class ReptileRoomCard extends RoomCardBase {
     if (d.type === "freezer") return d.kind === "count" || d.kind === "pull" ? [["date", "Date"], ["qty", "How many", "num"], ["note", "Note"]] : [["date", "Date"], ["qty", "How many", "num"], ["price", "Total paid $", "num"], ["note", "Note"]];
     if (d.type === "expense") return [["date", "Date"], ["what", "What"], ["price", "Total paid $", "num"], ["cat", "Category", "select"], ["animalId", "For", "select"], ["note", "Note"]];
     if (d.type === "sale") return [["date", "Date"], ["what", "What"], ["count", "How many", "num"], ["price", "Total received $", "num"], ["buyer", "Buyer"], ["cat", "Category", "select"], ["animalId", "For", "select"], ["note", "Note"]];
-    const f = [["date", "Date"], ["type", "What happened", "select"]];
+    const f = [["date", "Date"], ["type", "What Happened", "select"]];
     if (["feed", "refuse"].includes(d.type)) f.push(["prey", "Prey"], ["freezerItem", "Came from", "select"], ["preyG", "Prey grams", "num"]);
     if (d.type === "weight") f.push(["grams", "Body grams", "num"]);
     if (d.type === "shed") f.push(["quality", "Shed", "select"]);
@@ -2896,7 +2896,7 @@ class ReptileRoomCard extends RoomCardBase {
 
 // ======================= FISH =======================
 const F_TANKS = "todo.fish_tanks", F_LOG = "todo.fish_log", F_SUP = "todo.fish_supplies", F_DEL = "todo.fish_deleted";
-const F_LABEL = { wc: "Water Change", test: "Test", feed: "Fed", loss: "Loss", birth: "Birth", berried: "Berried", molt: "Molt", filter: "Filter Clean", dose: "Dose", sale: "Sale", expense: "Expense", count: "Count", added: "Added", note: "Note", trim: "Trim" };
+const F_LABEL = { wc: "Water Change", test: "Test", feed: "Fed", loss: "Loss", birth: "Birth", berried: "Berried", molt: "Molt", filter: "Filter Clean", dose: "Dose", sale: "Sale", expense: "Purchase", count: "Count", added: "Added", note: "Note", trim: "Trim" };
 const F_FIELDS = {
   wc: ["pct"], test: [], feed: ["what", "amount", "unit"], loss: ["what", "count"], birth: ["what", "count"], berried: ["count"], molt: ["what"], filter: ["what"], dose: ["what", "amount", "unit"],
   sale: ["what", "count", "price", "buyer", "cat"], expense: ["what", "count", "price", "cat"], count: ["what", "count"], added: ["what", "count", "price"], note: [], trim: [],
@@ -3056,7 +3056,8 @@ const NOT_SHRIMP = /snail|nerite|ramshorn|limpet|fish|pleco|otocinclus|cory|tetr
 const fmtVal = (p, v) => { const u = wpUnit(p); return `${fmtNum(dispV(p.k, v))}${/^°[FC]$/.test(u) ? u : u ? ` ${u}` : ""}`; };
 const hasRange = (p) => p.lo != null || p.hi != null;
 const rangeTxt = (p) => { const n = (x) => fmtNum(dispV(p.k, x)); return !hasRange(p) ? "" : p.lo == null ? `≤${n(p.hi)}` : p.hi == null ? `≥${n(p.lo)}` : p.lo === p.hi ? n(p.lo) : `${n(p.lo)}–${n(p.hi)}`; };
-const outOf = (p, v) => (p.lo != null && v < p.lo) || (p.hi != null && v > p.hi);
+// compared in the unit shown: in °C a value on the shown edge (82 °F = 27.8 °C) is in range (0.05 °C slack)
+const outOf = (p, v) => { const sl = p.k === "temp" && TU === "C" ? 0.05 : 0, c = (x) => (sl ? +dispV(p.k, x) : +x); return (p.lo != null && c(v) < c(p.lo) - sl) || (p.hi != null && c(v) > c(p.hi) + sl); };
 // test results a kit can't give: refused when typed (values already saved are shown as they are)
 const WP_RANGE = { ph: [0, 14], temp: [32, 120], gh: [0, 50], kh: [0, 50], nh3: [0, 20], no2: [0, 20], no3: [0, 500], po4: [0, 500], tds: [0, 5000] };
 const readWp = (text, k, label) => {
@@ -3160,8 +3161,9 @@ class FishRoomCard extends RoomCardBase {
     const n = this._freeTanks(), have = this._activeTankCount();
     return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">⭐ Siphon Pro</div><button class="x" id="close">✕</button></div>
       <div>Siphon Free covers ${n} tanks, and you have ${have} active. Siphon Pro unlocks unlimited tanks, past years in Money and phone reminders, for one payment.</div>
-      <div class="muted small" style="margin-top:8px">Or archive a tank you no longer use to free a slot. Archived tanks keep all their history.</div>
-      <button class="primary wide" id="getpro" style="margin-top:12px">⭐ Get Siphon Pro</button></div></div>`;
+      <div class="muted small" style="margin-top:8px">Or archive a tank you no longer use to free a slot: open the tank and tap Archive at the bottom. Archived tanks keep all their history.</div>
+      <button class="primary wide" id="getpro" style="margin-top:12px">⭐ Get Siphon Pro</button>
+      <button class="link wide" id="gotanks" style="margin-top:6px">🗄️ Go To My Tanks</button></div></div>`;
   }
   _script(service, data) {
     if (!this._fishLocal(service)) return super._script(service, data);
@@ -3209,13 +3211,13 @@ class FishRoomCard extends RoomCardBase {
     } catch (e) {
       // put back what this save already wrote, newest first, so a save is all or nothing
       const why = (e && e.message) || String(e);
-      let undone = true;
+      let undone = true, unchecked = false;
       // the write that failed may still have been made (the reply was lost): look, and put it back too
       try {
         const now = await this._fishRead(EID[cur.list]);
         const it = cur.op === "add" ? now.find((x) => x.summary === cur.summary && x.description === String(cur.description ?? "")) : now.find((x) => x.uid === cur.uid);
         if (cur.op === "add" ? it : cur.op === "remove" ? !it : it && cur.description != null && it.description === String(cur.description)) done.push({ op: cur, before: was(cur) });
-      } catch (e3) { undone = false; }
+      } catch (e3) { undone = false; unchecked = true; }
       for (const { op, before } of done.reverse()) {
         try {
           const entity_id = EID[op.list];
@@ -3236,6 +3238,7 @@ class FishRoomCard extends RoomCardBase {
           }
         } catch (e2) { undone = false; }
       }
+      if (unchecked && !done.length) return { ok: false, error: "⚠️ Not Saved: Connection Lost. It May Not Have Saved: Check This Tank And The Log" }; // no write was confirmed and the check could not run
       return { ok: false, error: undone ? `${why}. Nothing changed.` : `${why}. Part of it was saved: check this tank and the log.` };
     }
     return result;
@@ -3403,11 +3406,21 @@ class FishRoomCard extends RoomCardBase {
     for (const x of Array.isArray(ls) ? ls : []) if (x && x.name) out[x.name] = x.count == null || x.count === "" || isNaN(+x.count) ? null : +x.count;
     return { raw: it.description, map: out };
   }
-  // after a script ran: wait (a moment) for the card's copy of the tank to change, then say which numbers moved ("Neon Now 8")
-  async _rowsNow(tid, before) {
-    for (let i = 0, n = this._hass && this._hass.local ? 1 : 24; i < n && this._rowNums(tid).raw === before.raw; i++) await new Promise((r) => setTimeout(r, i ? 50 : 0)); // the app updates the card at once; Home Assistant pushes a moment later
+  // after a script ran: wait (a moment) for the card's copy of the tank to change, then say which numbers moved ("Neon Now 8").
+  // opts.pushed(): true once Home Assistant's push for the written log list has arrived (then a short grace is enough);
+  // opts.rows: the livestock names the entry is about: other rows that moved meanwhile are not named
+  async _rowsNow(tid, before, opts = {}) {
+    const local = !!(this._hass && this._hass.local);
+    for (let i = 0, n = local ? 1 : 24; i < n && this._rowNums(tid).raw === before.raw; i++) {
+      if (!local && opts.pushed && i >= 6 && opts.pushed()) break; // the push arrived and no number moved: ~300 ms is enough
+      await new Promise((r) => setTimeout(r, i ? 50 : 0)); // the app updates the card at once; Home Assistant pushes a moment later
+    }
     const now = this._rowNums(tid).map;
-    return Object.keys(now).filter((n) => now[n] != null && before.map[n] !== now[n]).map((n) => `${n} Now ${now[n]}`).join(" · ");
+    let names = Object.keys(now).filter((n) => now[n] != null && before.map[n] !== now[n]);
+    const mine = (opts.rows || []).map((x) => String(x || "").trim().toLowerCase()).filter(Boolean);
+    const own = names.filter((n) => mine.includes(n.trim().toLowerCase()));
+    if (mine.length && own.length) names = own;
+    return names.map((n) => `${n} Now ${now[n]}`).join(" · ");
   }
   // undo / delete of a log entry goes through script.fish_log_remove, which also puts the tank back (older setups without it: plain remove + marker).
   // A livestock number is worked out again from the log; the toast says the new number.
@@ -3416,10 +3429,51 @@ class FishRoomCard extends RoomCardBase {
     if (eid !== F_LOG || id == null || id === "" || !this._hasScript("fish_log_remove")) return super._removeItem(eid, it);
     const tid = d.fx && typeof d.fx === "object" && d.fx.tank != null ? d.fx.tank : d.tankId;
     const before = F_LIVE.includes(d.type) ? this._rowNums(tid) : null;
+    const logRaw = () => { const x = this._items(F_LOG).find((y) => y.uid === it.uid); return x ? x.description : null; };
     const res = await this._script("fish_log_remove", { id });
     if (!res.ok) throw new Error(res.error || "unknown error");
-    const now = before ? await this._rowsNow(tid, before) : "";
-    return { summary: res.summary || it.summary, reverted: !!res.reverted, kept: res.kept ? String(res.kept) : "", now };
+    // a livestock row the script left alone (reverted false) changes no number: nothing to wait for
+    let now = "";
+    if (before && res.reverted !== false) now = await this._rowsNow(tid, before, { pushed: () => logRaw() === null, rows: [d.what] });
+    let kept = res.kept ? String(res.kept) : "";
+    if (!kept && before && res.reverted === false && !now && this._laterCount(d, tid)) kept = `${d.what ? `${d.what} ` : ""}Count Kept: A Later Count Sets It`;
+    const out = { summary: res.summary || it.summary, reverted: !!res.reverted, kept, now };
+    return this._pairDelete ? this._removePartner(eid, it, d, out) : out;
+  }
+  // is there a Count entry for this row after the entry d (it set the number outright, so removing d leaves it as it is)
+  _laterCount(d, tid) {
+    const w = String(d.what || "").trim().toLowerCase(), ts0 = Number(d.ts) || 0;
+    return this._items(F_LOG).some((x) => {
+      const o = parse(x.description);
+      if (!o || o.type !== "count" || String(o.what || "").trim().toLowerCase() !== w || String(o.tankId) !== String(tid)) return false;
+      return (String(o.date || "") > String(d.date || "")) || (String(o.date || "") === String(d.date || "") && (Number(o.ts) || 0) > ts0);
+    });
+  }
+  _tankNameOf(tid) {
+    const it = tid != null && tid !== "" && this._items(F_TANKS).find((x) => String(parse(x.description).id) === String(tid));
+    return it ? it.summary : "";
+  }
+  // Deleting one half of a Move ("Moved to X" / "Moved from Y") deletes the other half too, so both tanks are put back
+  async _removePartner(eid, it, d, out) {
+    if (!(d.move === "out" || d.move === "in") || d.moveTank == null || d.moveTank === "") return out;
+    const want = d.move === "out" ? "in" : "out";
+    const cand = this._items(F_LOG).filter((x) => {
+      if (x.uid === it.uid) return false;
+      const o = parse(x.description);
+      return o && o.move === want && String(o.moveTank) === String(d.tankId) && String(o.tankId) === String(d.moveTank)
+        && String(o.what || "").trim().toLowerCase() === String(d.what || "").trim().toLowerCase() && String(o.count) === String(d.count) && String(o.date || "") === String(d.date || "");
+    }).sort((x, y) => Math.abs((Number(parse(x.description).ts) || 0) - (Number(d.ts) || 0)) - Math.abs((Number(parse(y.description).ts) || 0) - (Number(d.ts) || 0)));
+    const other = cand[0], otherTank = this._tankNameOf(d.moveTank) || "The Other Tank";
+    if (!other) return { ...out, note: ` · Other Half Not Found: Check ${otherTank}` };
+    const od = parse(other.description), srcId = d.move === "out" ? d.tankId : d.moveTank;
+    const res2 = await this._script("fish_log_remove", { id: od.id }).catch((e) => ({ ok: false, error: (e && e.message) || String(e) }));
+    if (!res2.ok) return { ...out, note: ` · ⚠️ Other Half Not Deleted (${this._failTxt(res2.error).replace(/^⚠️ /, "")}): Delete It From Recent, Then Check ${otherTank}` };
+    const src = this._tankNameOf(srcId);
+    return { ...out, head: `Deleted The Move: ${d.count != null && d.count !== "" ? `${d.count} ` : ""}${d.what || "Livestock"}${src ? ` Back In ${src}` : ""}`, kept: "", now: "", reverted: undefined };
+  }
+  async _removeLog(eid, uid, label) {
+    this._pairDelete = true;
+    try { return await super._removeLog(eid, uid, label); } finally { this._pairDelete = false; }
   }
   // Edit Entry on a livestock entry: the script recounts the tank (the entry's old row and its new one) from the log
   async _commitEdit(eid, it, old, d, summary) {
@@ -3437,11 +3491,14 @@ class FishRoomCard extends RoomCardBase {
     const res = await this._script("fish_edit", { id: old.id, changes, summary });
     if (!res.ok) return { error: this._failTxt(res.error) };
     const notes = [];
-    for (const [t, b] of before) { const n = await this._rowsNow(t, b); if (n) notes.push(n); }
+    const myRaw = () => { const x = this._items(F_LOG).find((y) => y.uid === it.uid); return x ? x.description : null; };
+    const pushed = () => myRaw() !== it.description;
+    for (const [t, b] of before) { const n = await this._rowsNow(t, b, { pushed, rows: [old.what, d.what] }); if (n) notes.push(n); }
     return { note: notes.length ? ` · ${notes.join(" · ")}` : "" };
   }
   // a refusal from the log rules ("Only 0 Neon On 2026-12-08") reads with the date as shown on screen
   _failTxt(err) {
+    if (/^⚠️ /.test(String(err || ""))) return String(err);
     const m = /^Only (\d+) (.+) On (\d{4}-\d{2}-\d{2})$/.exec(String(err || ""));
     return m ? `⚠️ Only ${m[1]} ${m[2]} On ${pretty(m[3])}: Check The Date` : `⚠️ Not Saved: ${err || "unknown error"}`;
   }
@@ -3450,11 +3507,12 @@ class FishRoomCard extends RoomCardBase {
     if (eid !== F_LOG) return "";
     const d = parse(it.description);
     if (d.type === "expense" && this._supMatch(d.what)) return " · Supplies Not Changed";
-    if (/^Moved (to|from) /.test(txt(d.note))) return " · The Other Half Is Still In Recent";
     return "";
   }
   // Sale / Purchase toasts show the date like the screens ("Thu, Dec 17"); stored data and log summaries stay ISO
-  _nice(message) { const m = moneyTxt(message); return this._niceDate ? m.replace(/\b(\d{4}-\d{2}-\d{2})\b/, (x) => (realDate(x) ? pretty(x) : x)) : m; }
+  // a Purchase is stored as type "expense" and its stored summary says Expense; the screen says Purchase
+  _readable(text) { return String(text == null ? "" : text).replace(/ · Expense( · |$)/, " · Purchase$1").replace(/\b(\d{4}-\d{2}-\d{2})\b/, (x) => (realDate(x) ? pretty(x) : x)); }
+  _nice(message) { return this._readable(moneyTxt(message)); }
   _toast(message) { super._toast(this._nice(message)); }
   async _niceLog(fn) { this._niceDate = true; try { return await fn(); } finally { this._niceDate = false; } }
   _toastUndo(message, eid, id, more) { const m = this._nice(message); this._lastUndo = { m, eid, id, more, at: Date.now() }; super._toastUndo(m, eid, id, more); }
@@ -3554,7 +3612,7 @@ class FishRoomCard extends RoomCardBase {
   // Edit Entry: values an entry can't lose
   _editRequired(d) { return ({ wc: ["pct"], sale: ["price"], expense: ["what", "price"], molt: ["what"], dose: ["what", "amount"], note: ["note"] }[d.type] || []).concat(F_LIVE.includes(d.type) ? ["what", "count"] : []); }
   // refusals in Title Case. A value already missing in an older entry (a whole-tank Count) still lets its note be edited.
-  _editLogHeader(l) { const d = l._d || parse(l.description); return d && d.move ? String(l.summary).replace(/ · (Loss|Added) · /, ` · ${fLabel(d)} · `) : l.summary; }
+  _editLogHeader(l) { const d = l._d || parse(l.description); return this._readable(d && d.move ? String(l.summary).replace(/ · (Loss|Added) · /, ` · ${fLabel(d)} · `) : l.summary); }
   _editCheck(d, old) {
     if (old.move && d.type !== old.type) { delete d.move; delete d.moveTank; } // changed to another kind: an ordinary entry
     const has = (o, k) => o[k] != null && o[k] !== "", newType = d.type !== old.type;
@@ -3594,8 +3652,8 @@ class FishRoomCard extends RoomCardBase {
     const pl = r.getElementById("ed_planned"); if (pl) pl.checked = keep.planned;
   }
   _editFields(d) {
-    const f = [["date", "Date"], ["tankId", "Tank", "select"], ["type", "What happened", "select"]];
-    (F_FIELDS[d.type] || []).forEach((k) => f.push([k, (F_PH_BY[d.type] && F_PH_BY[d.type][k]) || (k === "cat" ? "Category" : F_PH[k]), k === "cat" ? "select" : F_NUM.includes(k) ? "num" : ""]));
+    const f = [["date", "Date"], ["tankId", "Tank", "select"], ["type", "What Happened", "select"]];
+    (F_FIELDS[d.type] || []).forEach((k) => f.push([k, (F_LBL_BY[d.type] && F_LBL_BY[d.type][k]) || (k === "cat" ? "Category" : F_LBL[k] || F_PH[k]), k === "cat" ? "select" : F_NUM.includes(k) ? "num" : ""]));
     if (d.type === "test") {
       const tk = this._items(F_TANKS).map((x) => parse(x.description)).find((x) => x.id === d.tankId) || {};
       const keys = [...new Set(wpOf(tk).map((p) => p.k).concat(Object.keys(d).filter((k) => k.startsWith("p_")).map((k) => k.slice(2))))];
@@ -3620,7 +3678,7 @@ class FishRoomCard extends RoomCardBase {
     const fmtMoney = (n) => `$${(+n || 0).toFixed(2).replace(/\.00$/, "")}`;
     const t = this._items(F_TANKS).find((x) => parse(x.description).id === d.tankId);
     if (!d.tankId) delete d.tankId;
-    let out = `${d.date} · ${t ? t.summary : "General"} · ${fLabel(d)}`;
+    let out = `${d.date} · ${t ? t.summary : "General"} · ${fLabel(d) === "Purchase" ? "Expense" : fLabel(d)}`; // stored summaries keep the script's word
     if (d.what) out += ` · ${d.what}`;
     if (d.count) out += ` · ${d.count}`;
     if (d.pct) out += ` · ${d.pct}%`;
@@ -3759,7 +3817,7 @@ class FishRoomCard extends RoomCardBase {
     const v = (k) => esc(t[k] ?? "");
     const inp = (id, label, ph) => `<label>${label}<input id="ed_${id}" value="${v(id)}" placeholder="${esc(ph || "")}"></label>`;
     const ta = (id, label, rows) => `<label>${label}<textarea id="ed_${id}" rows="${rows || 3}">${v(id)}</textarea></label>`;
-    return `<div class="overlay" id="ov"><div class="modal${isNew ? " newtank" : ""}"><div class="mhead"><div class="mtitle">${isNew ? "Add a Tank" : `Edit ${esc(t.name)}`}</div><button class="primary small edtop" id="edsave2" ${this._state.busy === "tank" ? "disabled" : ""}>Save</button><button class="x" id="close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal${isNew ? " newtank" : ""}"><div class="mhead"><div class="mtitle">${isNew ? "Add A Tank" : `Edit ${esc(t.name)}`}</div><button class="primary small edtop" id="edsave2" ${this._state.busy === "tank" ? "disabled" : ""}>Save</button><button class="x" id="close">✕</button></div>
       ${inp("name", "Name")}
       <label>Group<select id="ed_group">${F_GROUPS.map((g) => `<option ${g === (t.group || "Other") ? "selected" : ""}>${g}</option>`).join("")}</select></label>
       <label class="chk"><input type="checkbox" id="ed_planned" ${t.planned ? "checked" : ""}> Planned (Not Set Up Yet)</label>
@@ -4102,11 +4160,11 @@ class FishRoomCard extends RoomCardBase {
   }
   _supHtml(sup) {
     const s = this._state, v = (k) => esc(sup && sup[k] != null ? sup[k] : "");
-    return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">${sup ? `Edit ${esc(sup.name)}` : "Add a Supply"}</div><button class="x" id="close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">${sup ? `Edit ${esc(sup.name)}` : "Add A Supply"}</div><button class="x" id="close">✕</button></div>
       <label>Name<input id="sp_name" value="${v("name")}" placeholder="e.g. Prime, API Master Kit"></label>
       <div class="row2"><label>On Hand<input id="sp_qty" inputmode="decimal" value="${sup && sup.qty != null ? esc(fmtNum(sup.qty)) : ""}" placeholder="e.g. 2"></label><label>Unit<input id="sp_unit" list="spunits" value="${v("unit")}" placeholder="e.g. bottles"></label></div>
       <datalist id="spunits">${["bottles", "boxes", "bags", "jars", "kits", "packs", "cartridges", "pads", "tubs", "oz", "lb"].map((u) => `<option value="${u}">`).join("")}</datalist>
-      <div class="row2"><label>Low When At or Below<input id="sp_low" inputmode="decimal" value="${v("low")}" placeholder="optional"></label><label>Expires<input id="sp_exp" type="date" value="${v("expires")}"></label></div>
+      <div class="row2"><label>Low When At Or Below<input id="sp_low" inputmode="decimal" value="${v("low")}" placeholder="optional"></label><label>Expires<input id="sp_exp" type="date" value="${v("expires")}"></label></div>
       <label>Note (Optional)<input id="sp_note" value="${v("note")}" placeholder="Note (Optional)"></label>
       <div class="muted small">Purchases whose name matches a supply can add to its count (tick Add To Supplies on the Purchase form).</div>
       <div class="row2" style="margin-top:12px"><button class="primary alt" id="spcancel">Cancel</button><button class="primary" id="spsave" ${s.busy === "sup" ? "disabled" : ""}>Save</button></div>
@@ -4178,7 +4236,7 @@ class FishRoomCard extends RoomCardBase {
     return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Export</div><button class="x" id="close">✕</button></div>
       <div class="msub">Spreadsheet files (CSV) open in Excel, Google Sheets or Numbers.</div>
       ${row("Full Log", `Every entry, one row each (${logs.length})`, "ex_log")}
-      ${row("Sales &amp; Expenses", "One year, for taxes", "ex_money", `<select id="ex_year" aria-label="Year">${years.map((y) => `<option ${y === yr ? "selected" : ""}>${y}</option>`).join("")}</select>`)}
+      ${row("Sales &amp; Purchases", "One year, for taxes", "ex_money", `<select id="ex_year" aria-label="Year">${years.map((y) => `<option ${y === yr ? "selected" : ""}>${y}</option>`).join("")}</select>`)}
       ${row("Full Backup", "Tanks, log, supplies and notes (JSON)", "ex_json")}
       ${app ? "" : `<div class="muted small" style="margin-top:10px">If a download doesn't start in the Home Assistant app, tap Copy and paste it into a note or email.</div>`}
     </div></div>`;
@@ -4200,7 +4258,7 @@ class FishRoomCard extends RoomCardBase {
     }
     if (kind === "money") {
       const rows = [["Date", "Kind", "Tank", "What", "Qty", "Amount $", "Category", "Buyer", "Note"]];
-      const all = money.moneySales.map((x) => ({ ...x, kind: "Sale" })).concat(money.moneySpends.map((x) => ({ ...x, kind: x.item._d.type === "added" ? "Livestock Added" : "Expense" })))
+      const all = money.moneySales.map((x) => ({ ...x, kind: "Sale" })).concat(money.moneySpends.map((x) => ({ ...x, kind: x.item._d.type === "added" ? "Livestock Added" : "Purchase" })))
         .filter((x) => x.date.startsWith(year)).sort((a, b) => a.sortKey - b.sortKey);
       all.forEach((x) => rows.push([x.date, x.kind, x.entity, x.what, x.item._d.count ?? "", x.price, x.cat, x.buyer || "", x.item._d.note || ""]));
       return { name: `siphon-money-${year}.csv`, text: BOM + toCsv(rows), mime: "text/csv" };
@@ -4242,7 +4300,7 @@ class FishRoomCard extends RoomCardBase {
   _tileHtml(t) {
     const soft = t.moltInfo.filter((m) => m.soft);
     const warnTile = !t.planned && (t.gearDue.length || t.outRange.length || (t.testInfo && (t.testInfo.due || t.testInfo.late)) || t.doseDue.length || ["due", "late"].includes(t.feedStatus));
-    const oor = t.outRange.slice(0, 2).map((x) => `${wpName(x.p)} ${fmtNum(x.v)}`).join(", ") + (t.outRange.length > 2 ? ` +${t.outRange.length - 2}` : "");
+    const oor = t.outRange.slice(0, 2).map((x) => `${wpName(x.p)} ${fmtVal(x.p, x.v)}`).join(", ") + (t.outRange.length > 2 ? ` +${t.outRange.length - 2}` : "");
     return `<button class="tile st-${t.status === "ok" && warnTile ? "due" : t.status}" data-open="${esc(t.uid)}">
       <div class="tname">${esc(t.name)}</div>${this._show("size") && t.size ? `<div class="tsub">${esc(t.size)}</div>` : ""}
       ${this._show("status") && (t.planned || String(t.wcDays) !== "0") ? `<div class="tstat${t.status === "none" ? " quiet" : ""}">${esc(t.statusText)}</div>` : ""}
@@ -4481,6 +4539,7 @@ class FishRoomCard extends RoomCardBase {
     this._bindSale(saleCfg);
     r.getElementById("addtankbtn")?.addEventListener("click", () => { s.open = null; s.modal = this._atTankLimit() ? "prolimit" : "addtank"; s.wcPick = null; this._render(); });
     r.getElementById("getpro")?.addEventListener("click", () => this._getPro("tanks"));
+    r.getElementById("gotanks")?.addEventListener("click", () => { s.modal = null; s.open = null; this._render(); });
     r.getElementById("firsttank")?.addEventListener("click", () => { s.open = null; s.modal = "addtank"; s.wcPick = null; this._render(); });
     r.getElementById("trysamples")?.addEventListener("click", () => this.dispatchEvent(new CustomEvent("siphon-samples", { bubbles: true, composed: true })));
     // tap twice: the first arms it for 5 seconds

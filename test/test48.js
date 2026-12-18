@@ -357,7 +357,7 @@ const SUPS = () => [rec("Prime", { id: "prime", qty: 1, unit: "bottles" }), rec(
     h.$("bsup").checked = true; h.$("bsup").dispatchEvent(new h.w.Event("change")); await h.close();
     await buy("Seachem Prime", "2");
     assert.strictEqual(h.toasts.length, 1, `one toast: ${J(h.toasts.map((t) => t.message))}`);
-    assert.ok(/^✅ Logged: .* · Expense · Seachem Prime · 2 · \$18 · Supplies \+2 \(Prime\)$/.test(h.last()), h.last()); assert.ok(h.lastToast().action, "with Undo");
+    assert.ok(/^✅ Logged: .* · Purchase · Seachem Prime · 2 · \$18 · Supplies \+2 \(Prime\)$/.test(h.last()), h.last()); assert.ok(h.lastToast().action, "with Undo");
     assert.strictEqual(h.sup("prime").qty, 3); assert.ok(h.sup("prime").updated > 1 && h.sup("prime").v === 1, "supply stamped");
     assert.strictEqual(h.$("ov"), null, "the form closed");
     // Undo takes the entry and the supply count back

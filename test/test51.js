@@ -388,7 +388,8 @@ const lg = (id, d, i = 1) => rec(`${d.date || "2026-12-01"} · ${id}`, { id, dat
     await h.open("Alpha"); h.$("movebtn").click(); await tick(); h.set("mv_dest", "b", "change"); h.set("mv_what", "Cory", "change"); h.set("mv_count", "1"); h.$("mvsave").click(); await tick(100);
     assert.ok(h.last().startsWith("✅ Moved"), h.last());
     const b = () => h.R.querySelector("#ov [data-del]"); b().click(); await tick(); b().click(); await tick(80);
-    assert.ok(h.last().endsWith(" · The Other Half Is Still In Recent"), h.last());
+    assert.strictEqual(h.last(), "🗑️ Deleted The Move: 1 Cory Back In Alpha", h.last());
+    assert.strictEqual(h.R.querySelectorAll("#ov [data-del]").length, 0, "both halves are gone from Recent");
   }
 
   // ================= O. Undo / Delete when the script kept the tank as it is =================

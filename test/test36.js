@@ -88,7 +88,7 @@ const listOf = (w, name) => JSON.parse(w.localStorage.getItem(`fishroom/${name}.
   assert.ok(wc, "water change buttons in the tank popup");
   wc.click(); await tick(80);
   assert.ok(!hidden(b.$("toast")), "toast shown");
-  assert.ok(/^✅ Logged: \d{4}-\d\d-\d\d · Murder Bowl 75g · Water Change · 50%$/.test(txt(b.$("toasttext"))), txt(b.$("toasttext")));
+  assert.ok(/^✅ Logged: \w{3}, \w{3} \d+ · Murder Bowl 75g · Water Change · 50%$/.test(txt(b.$("toasttext"))), txt(b.$("toasttext")));
   assert.strictEqual(txt(b.$("toastact")), "Undo");
   let log = listOf(b.w, "log");
   assert.strictEqual(log.length, 2, "saved on the phone");

@@ -319,11 +319,11 @@ setTimeout(async () => {
     assert.ok(headRow.includes("pH") && headRow.includes("Nitrate (ppm)") && headRow.includes("Copper (ppm)") && headRow.includes("TDS (ppm)"), "log CSV value columns: " + headRow);
     assert.ok(logCsv.includes(`"'=Bob, ""the"" buyer"`), "CSV escapes quotes/commas and blocks formulas");
     const money = F._exportData("money", yr);
-    assert.ok(money.name === `siphon-money-${yr}.csv` && money.text.includes("Sale") && money.text.includes("Expense") && !money.text.includes("Old net"), "money CSV is one year: " + money.text);
+    assert.ok(money.name === `siphon-money-${yr}.csv` && money.text.includes("Sale") && money.text.includes("Purchase") && !money.text.includes("Old net"), "money CSV is one year: " + money.text);
     const bk = JSON.parse(F._exportData("json").text);
     assert.ok(bk.format === "fish-room-backup" && bk.lists.tanks.length === 3 && bk.lists.supplies.length >= 3 && bk.lists.notes[0].description === "Room notes", "backup has every list");
     r.getElementById("exportopen").click(); await tick();
-    assert.ok(txt(r.querySelector(".modal")).includes("Sales & Expenses"), "export screen opens");
+    assert.ok(txt(r.querySelector(".modal")).includes("Sales & Purchases"), "export screen opens");
     let blobUrl = null;
     let dlName = "";
     w.URL.createObjectURL = () => (blobUrl = "blob:x"); w.URL.revokeObjectURL = () => {};
