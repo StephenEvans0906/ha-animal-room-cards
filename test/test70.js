@@ -97,7 +97,7 @@ const recs = (files, n) => P(files[`fishroom/${n}.json`] || "[]").map((x) => ({ 
     const snap = { at: Date.now() - 1000, why: "import", phone: { tanks: [tankA], log: [], supplies: [], deleted: [] } };
     const e = await boot({ "fishroom/tanks.json": J([tankA, tankB]), "fishroom/before-last-sync.json": J(snap) });
     if (!e.$("restore").classList.contains("hidden")) {
-      e.$("restore").click(); await tick(60);
+      e.$("restore").click(); await tick(600);
       e.$("restore").click(); await tick(600);
       assert.strictEqual(recs(e.files, "tanks").length, 1, "restored");
       assert.strictEqual(e.files["fishroom/before-last-sync.json"], "", "snapshot cleared");

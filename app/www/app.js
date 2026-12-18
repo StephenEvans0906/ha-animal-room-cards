@@ -19,6 +19,9 @@
   // One queue for everything that changes the phone data (the card's saves, sync, import, restore).
   if (window.LocalHass && window.FishLogic) local = LocalHass.createLocalHass(store, FishLogic, { onChange: () => changedOnPhone() });
   let soloQueue = Promise.resolve();
+  // A second tap within 0.5 s of the first is a double tap, not a decision (like the card's _armFresh)
+  const tapAt = {};
+  const tooSoon = (key) => { const n = Date.now(), t = tapAt[key]; if (t && n - t < 500) return true; tapAt[key] = n; return false; };
   const lockRun = (fn) => { if (local) return local.run(fn); const p = soloQueue.then(fn, fn); soloQueue = p.catch(() => {}); return p; };
   // ---- Siphon Pro: unlimited tanks, past years in Money, phone reminders. Until Play Billing is added, Pro comes from the build:
   // test builds (GitHub) and Play builds stamped proForAll (the closed test) are Pro for everyone. "Preview Free" (test builds)
@@ -68,6 +71,7 @@
   const showTempUnit = () => { $("tempunit").textContent = `Temperature: °${tempUnit()}`; };
   showTempUnit();
   $("tempunit").addEventListener("click", () => {
+    if (tooSoon("tempunit")) return;
     const next = tempUnit() === "C" ? "F" : "C";
     try { window.localStorage.setItem(TEMP_UNIT, next); } catch (e) { toast({ message: "⚠️ Couldn't Save That Choice On This Phone" }); return; }
     showTempUnit();
@@ -223,6 +227,7 @@
     catch (e) { if (copied) await store.backend.write(FishSync.IMPORT_FILE, oldCopy || "").catch(() => {}); throw e; }
     // the phone is what's right now: the next sync (which asks first) makes Home Assistant match it
     if (window.FishSync) await store.backend.write(FishSync.STATE_FILE, JSON.stringify({ phoneWins: true, at: Date.now() })).catch(() => store.backend.write(FishSync.STATE_FILE, "").catch(() => {}));
+    await store.backend.write("recount-owed.json", "").catch(() => {}); // a recount owed for the old data means nothing for the new
     await store.load();
     return { counts, saved };
   }
@@ -263,6 +268,7 @@
 
   showPro();
   $("propreview").addEventListener("click", () => {
+    if (tooSoon("propreview")) return;
     try { window.localStorage.setItem(PREVIEW_FREE, previewFree() ? "0" : "1"); } catch (e) { toast({ message: "⚠️ Couldn't change that on this phone" }); return; }
     setPro(buildInfo); toast({ message: previewFree() ? "✅ Showing The Free Version" : "✅ Pro Shown Again" });
   });
@@ -338,6 +344,7 @@
   if (LN) {
     remShow();
     $("remtoggle").addEventListener("click", async () => {
+      if (tooSoon("remtoggle")) return;
       if (!window.SiphonPro.active) { document.dispatchEvent(new CustomEvent("siphon-pro", { detail: { why: "reminders" } })); remApply(false); return; }
       const p = remPref();
       if (p.on && remBlocked) { // on, but Android blocks them: ask again (Android may only point to its settings now)
@@ -363,6 +370,7 @@
     });
     // blocked by Android: reminders can still be turned off here (then nothing warns any more)
     $("remoff").addEventListener("click", async () => {
+      if (tooSoon("remoff")) return;
       if (!remSave({ ...remPref(), on: false })) { toast({ message: "⚠️ Couldn't Change That On This Phone" }); return; }
       if (await remApply(false)) toast({ message: "✅ Phone Reminders Off" });
     });
@@ -404,16 +412,17 @@
   const RELEASE_API = "https://api.github.com/repos/StephenEvans0906/ha-animal-room-cards/releases/tags/app-latest";
   const APK_URL = "https://github.com/StephenEvans0906/ha-animal-room-cards/releases/download/app-latest/fish-room.apk";
   let lastUpdateCheck = 0;
+  const HTTP_TIMEOUT = 15000; // ms: native HTTP connect / read timeout
   async function checkUpdate() {
     if (playBuild || !native || !P.CapacitorHttp || !buildNo || Date.now() - lastUpdateCheck < 6 * 3600000) return;
     lastUpdateCheck = Date.now();
     try {
-      const r = await P.CapacitorHttp.request({ url: RELEASE_API, method: "GET", headers: { Accept: "application/vnd.github+json" } });
+      const r = await P.CapacitorHttp.request({ url: RELEASE_API, method: "GET", headers: { Accept: "application/vnd.github+json" }, connectTimeout: HTTP_TIMEOUT, readTimeout: HTTP_TIMEOUT });
       const rel = typeof r.data === "string" ? JSON.parse(r.data) : r.data;
       const m = r.status === 200 && rel && /Test build (\d+)/.exec(rel.body || "");
       const hasApk = rel && Array.isArray(rel.assets) && rel.assets.some((a) => a.name === "fish-room.apk");
       if (m && hasApk && Number(m[1]) > buildNo) {
-        $("update").textContent = `⬆️ Update available: build ${m[1]} (tap to install)`;
+        $("update").textContent = `⬆️ Update Available: Build ${m[1]} (Tap To Install)`;
         $("update").classList.remove("hidden");
       }
     } catch (e) { lastUpdateCheck = 0; /* offline: try again next time */ }
@@ -423,11 +432,17 @@
     toast({ message: "Downloading the update. Open it from the notification to install." });
   });
   const canSignIn = !!(native && window.HAAuth && P.Browser && P.App && P.CapacitorHttp);
+  // Native requests have a timeout of their own (connect and read), and this one backs it up: a request that never
+  // answers ends with a clear message, so a sync can't stay "busy" until the app is restarted.
   const http = async ({ url, method, form }) => {
-    const r = await P.CapacitorHttp.request({ url, method, headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" }, data: form });
-    return { status: r.status, data: r.data };
+    let timer;
+    const late = new Promise((_, rej) => { timer = setTimeout(() => rej(new Error("It took too long to answer (timed out)")), HTTP_TIMEOUT + 5000); });
+    try {
+      const r = await Promise.race([P.CapacitorHttp.request({ url, method, headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" }, data: form, connectTimeout: HTTP_TIMEOUT, readTimeout: HTTP_TIMEOUT }), late]);
+      return { status: r.status, data: r.data };
+    } finally { clearTimeout(timer); }
   };
-  let auth = null, haBusy = false, confirmOut = false, owner = false;
+  let auth = null, haBusy = false, confirmOut = false, signoutArmed = 0, owner = false;
   const readJson = async (f) => { try { const t = await store.backend.read(f); return t ? JSON.parse(t) : null; } catch (e) { return null; } };
   // The sign-in is kept encrypted (Android Keystore) when that plugin is there; the plain file is only a fallback.
   const SS = native ? P.SecureStoragePlugin : null, SS_KEY = "ha-auth";
@@ -511,15 +526,26 @@
     }
     return { rows, gone, goneAt };
   }
+  // "Recount owed": written before a sync applies its changes, cleared only after fish_recount worked. A sync that is cut
+  // off (the network drops, the app is killed) or a recount that fails leaves it there, and the next sync or app start
+  // recounts even when nothing changed. It keeps the phone's rows as they were before that sync.
+  const OWED_FILE = "recount-owed.json";
+  const owedWrite = async (before) => {
+    if (await readJson(OWED_FILE)) return; // an older one is still owed: it keeps the older rows
+    await store.backend.write(OWED_FILE, JSON.stringify({ at: Date.now(), rows: (before && before.rows) || [], gone: (before && before.gone) || {}, goneAt: (before && before.goneAt) || {} }));
+  };
   async function recountAfterSync(r, before) {
     const again = Date.now() - recountResync < 60000; recountResync = 0; // a recount right after a follow-up sync doesn't start another
     try {
       if (!r || r.status !== "done" || !local) return;
       const byList = (r.counts && r.counts.byList) || {}, n = (o) => Object.values(o || {}).some((v) => v && (typeof v === "object" ? Object.values(v).some(Boolean) : v));
-      if (!r.changedPhone && !n(byList.toHA) && !n(byList.toPhone)) return;
+      const owed = await readJson(OWED_FILE);
+      if (!owed && !r.changedPhone && !n(byList.toHA) && !n(byList.toPhone)) return;
+      if (owed) before = owed;
       const res = await local.hass.connection.sendMessagePromise({ type: "call_service", domain: "script", service: "fish_recount", service_data: { rows: (before && before.rows) || [], gone: (before && before.gone) || {}, goneAt: (before && before.goneAt) || {} }, return_response: true }); // goes through the same queue as every other write
       const out = res && res.response;
       if (!out || !out.ok) throw new Error((out && out.error) || "no answer");
+      await store.backend.write(OWED_FILE, "").catch(() => {}); // done: nothing is owed any more
       // the recount changed numbers here: send them to Home Assistant soon, so the dashboard shows them too
       if (out.changed && out.changed.length && !again) { recountResync = Date.now(); clearTimeout(syncTimer); syncTimer = setTimeout(() => haSync(), 4000); }
       // rows the recount brought back, kept, removed or renamed: said, never silent
@@ -529,19 +555,26 @@
       toast({ message: "⚠️ Counts Not Rechecked After Sync: Tap Sync Now To Try Again" });
     }
   }
+  // app start with nothing to sync (not signed in): a recount still owed from an earlier sync is done now
+  async function owedRecount() {
+    if (!local || !(await readJson(OWED_FILE))) return;
+    await recountAfterSync({ status: "done", counts: {}, changedPhone: false }, null);
+  }
   async function haSync({ manual = false, approve = false } = {}) {
     if (!auth || haBusy) return;
+    // an automatic sync (resume, a change in the card, a timer) never replaces a plan that is waiting for the person's OK
+    if (!manual && !approve && !$("sync_plan").classList.contains("hidden")) return;
     // sample tanks must never reach Home Assistant
     if (store.lists.tanks.some((x) => { try { return JSON.parse(x.description).sample === true; } catch (e) { return false; } })) {
       if (manual) toast({ message: "⚠️ Not Synced: Clear The Sample Tanks First" });
-      $("ha_status").textContent = "Not synced: clear the sample tanks first."; return;
+      $("ha_status").textContent = "Not Synced: Clear The Sample Tanks First"; return;
     }
     const a0 = auth; let signedOut = () => auth === null || auth.refresh !== a0.refresh;
     haBusy = true; $("ha_check").disabled = true; $("sp_go").disabled = true;
     clearTimeout(syncTimer);
     haView("in");
     $("ha_status").textContent = `Syncing with ${hostOf(auth.base)}…`;
-    syncLine("⏳ Syncing with Home Assistant…");
+    syncLine("⏳ Syncing With Home Assistant…");
     try {
       // signing out while a renewal is on its way must not bring the sign-in back
       const renew = async () => { const n = await HAAuth.refresh(http, a0); if (signedOut()) throw new Error("Signed out."); await saveAuth(n); };
@@ -559,7 +592,7 @@
         syncing = true;
         let r; const rowsBefore = rowsNow();
         try {
-          r = await FishSync.runSync({ conn, store, lock: lockRun, review: !approve, approved: approve ? shownSig : null, stop: signedOut });
+          r = await FishSync.runSync({ conn, store, lock: lockRun, review: !approve, approved: approve ? shownSig : null, stop: signedOut, beforeWrite: () => owedWrite(rowsBefore) });
           if (r.status === "stopped") return;
           if (r.changedPhone && local) local.notify();
           showRestore();
@@ -575,23 +608,24 @@
           $("sp_text").textContent = (approve ? "Things changed since you looked. Here's the new plan:\n" : "") + planText(r);
           $("sync_plan").classList.remove("hidden");
           $("ha_detail").textContent = `In Home Assistant: ${h.activeTanks} active, ${h.archivedTanks} archived · ${plural(h.deleted, "deletion record")}. Nothing has changed yet.`;
-          syncLine("⚠️ Sync is waiting for your OK (tap here)");
+          syncLine("⚠️ Sync Is Waiting For Your OK (Tap Here)");
           if (manual) say("Sync is waiting for your OK below. Nothing has changed yet.", "warn");
           return;
         }
         $("sync_plan").classList.add("hidden");
         const toHA = FishSync.describeLists(r.counts.byList.toHA), toPh = FishSync.describeLists(r.counts.byList.toPhone);
         // records Home Assistant sent that Siphon left alone or cleaned are said here too, not only in a review
-        const odd = (r.plan && Array.isArray(r.plan.notes) ? r.plan.notes : []), oddTxt = odd.length ? ` ⚠️ Left alone in Home Assistant: ${odd.join("; ")}.` : "";
-        const did = (toHA || toPh || r.counts.markers ? `Last sync: Home Assistant ${toHA || "no changes"}; this phone ${toPh || "no changes"}.` : "Last sync: nothing to change.") + oddTxt;
+        const odd = (r.plan && Array.isArray(r.plan.notes) ? r.plan.notes : []), oddTxt = odd.length ? ` ⚠️ Left alone: ${odd.join("; ")}.` : "";
+        const fixed = (r.plan && Array.isArray(r.plan.cleaned) ? r.plan.cleaned : []), fixedTxt = fixed.length ? ` Cleaned: ${fixed.join("; ")}.` : "";
+        const did = (toHA || toPh || r.counts.markers ? `Last sync: Home Assistant ${toHA || "no changes"}; this phone ${toPh || "no changes"}.` : "Last sync: nothing to change.") + oddTxt + fixedTxt;
         if (r.left.length) {
           $("ha_detail").textContent = `${did} ⚠️ Still different after syncing: ${r.left.join(", ")}. Tap Sync Now to try again.`;
-          syncLine("⚠️ Sync didn't finish (tap here)");
+          syncLine("⚠️ Sync Didn't Finish (Tap Here)");
           if (manual) say(`⚠️ Sync didn't finish: ${r.left.join(", ")} still differ. Tap Sync Now to try again.`, "bad");
         } else {
           lastOk = Date.now();
           $("ha_detail").textContent = `${did} Synced ${clock(lastOk)}. In Home Assistant: ${h.activeTanks} active, ${h.archivedTanks} archived · ${plural(h.deleted, "deletion record")}.`;
-          syncLine(`✅ Synced with Home Assistant ${clock(lastOk)}`);
+          syncLine(`✅ Synced With Home Assistant ${clock(lastOk)}`);
           if (manual) say(`✅ Synced. ${did.replace("Last sync: ", "")}`, "ok");
         }
       } finally { conn.close(); }
@@ -601,23 +635,23 @@
         await saveAuth(null).catch(() => {});
         // the next sign-in may be a different or rebuilt Home Assistant: it must show its plan first
         if (window.FishSync) await lockRun(() => store.backend.write(FishSync.STATE_FILE, "")).catch(() => {});
-        haView("out"); syncLine("⚠️ Signed out of Home Assistant (tap here)");
+        haView("out"); syncLine("⚠️ Signed Out Of Home Assistant (Tap Here)");
         say(`⚠️ ${e.message}`, "bad");
       } else if (e && e.code === "unreadable") {
         // Home Assistant answered, but with lists that aren't lists of records: nothing was changed on either side
         $("ha_status").textContent = "⚠️ Home Assistant Sent Lists Siphon Can't Read: Nothing Changed";
-        syncLine("⚠️ Not synced: Home Assistant sent lists Siphon can't read (tap here)");
+        syncLine("⚠️ Not Synced: Home Assistant Sent Lists Siphon Can't Read (Tap Here)");
         if (manual) say("⚠️ Home Assistant Sent Lists Siphon Can't Read: Nothing Changed", "bad");
       } else {
         const msg = (e && e.message) || String(e);
-        $("ha_status").textContent = `⚠️ ${msg} Your phone data still works, and syncs when Home Assistant is back.`;
-        syncLine(`⚠️ Not synced${lastOk ? ` since ${clock(lastOk)}` : ""}: can't reach Home Assistant (tap here)`);
+        $("ha_status").textContent = `⚠️ ${msg.replace(/[.!?\s]+$/, "")}. Your phone data still works, and syncs when Home Assistant is back.`;
+        syncLine(`⚠️ Not Synced${lastOk ? ` Since ${clock(lastOk)}` : ""}: Can't Reach Home Assistant (Tap Here)`);
         if (manual) say(`⚠️ Couldn't sync: ${msg}`, "bad");
       }
     } finally { haBusy = false; $("ha_check").disabled = false; $("sp_go").disabled = false; }
   }
   $("sp_go").addEventListener("click", () => haSync({ manual: true, approve: true }));
-  $("sp_no").addEventListener("click", () => { $("sync_plan").classList.add("hidden"); syncLine("⚠️ Not synced: waiting for your OK (tap here)"); say("Sync skipped. Nothing changed.", "ok"); });
+  $("sp_no").addEventListener("click", () => { $("sync_plan").classList.add("hidden"); syncLine("⚠️ Not Synced: Waiting For Your OK (Tap Here)"); say("Sync skipped. Nothing changed.", "ok"); });
   $("syncline").addEventListener("click", () => { if (!keepMsg) $("msg").className = "msg hidden"; keepMsg = false; show("data"); });
   setInterval(() => { if (auth && !document.hidden && $("sync_plan").classList.contains("hidden")) haSync(); }, 120000);
 
@@ -643,7 +677,8 @@
   });
   $("ha_check").addEventListener("click", () => haSync({ manual: true }));
   $("ha_signout").addEventListener("click", async () => {
-    if (!confirmOut) { confirmOut = true; $("ha_signout").textContent = "Tap Again To Sign Out"; return; }
+    if (!confirmOut) { confirmOut = true; signoutArmed = Date.now(); $("ha_signout").textContent = "Tap Again To Sign Out"; return; }
+    if (Date.now() - signoutArmed < 500) return; // a double tap is not the confirmation
     const was = auth;
     $("ha_signout").disabled = true;
     try {
@@ -696,7 +731,12 @@
       return;
     }
     try {
-      await saveAuth(await HAAuth.exchangeCode(http, pend.base, cb.code, Date.now(), pend.clientId || HAAuth.CLIENT_ID));
+      const tokens = await HAAuth.exchangeCode(http, pend.base, cb.code, Date.now(), pend.clientId || HAAuth.CLIENT_ID);
+      // a sign-in where none was saved (a new install, or Android restored the app's data): whatever the sync memory
+      // says belongs to some earlier link, so the first sync shows its plan
+      const fresh = !auth;
+      await saveAuth(tokens);
+      if (fresh && window.FishSync) await lockRun(() => store.backend.write(FishSync.STATE_FILE, ""));
       say("✅ Signed in to Home Assistant.", "ok");
       await haSync();
     } catch (e) { haView("out"); say(`⚠️ ${(e && e.message) || e}`, "bad"); }
@@ -762,7 +802,7 @@
   setInterval(newDay, 60000);
 
   // ---- undo the last sync on this phone: put back the copy saved just before it ----
-  let confirmRestore = false, restoreTimer = null, restoreWhy = "sync", restoreFile = null;
+  let confirmRestore = false, restoreArmed = 0, restoreTimer = null, restoreWhy = "sync", restoreFile = null;
   const restoreLabel = () => (restoreWhy === "import" ? "↩️ Undo Last Import" : "↩️ Undo Last Sync On This Phone");
   async function showRestore() {
     // the copy from before the last import has its own file, so a sync can't replace it (older copies kept it in the sync file)
@@ -781,10 +821,11 @@
   }
   $("restore").addEventListener("click", async () => {
     if (!confirmRestore) {
-      confirmRestore = true; $("restore").textContent = "Tap Again To Restore";
+      confirmRestore = true; restoreArmed = Date.now(); $("restore").textContent = "Tap Again To Restore";
       clearTimeout(restoreTimer); restoreTimer = setTimeout(() => { confirmRestore = false; $("restore").textContent = restoreLabel(); }, 5000);
       return;
     }
+    if (Date.now() - restoreArmed < 500) return; // a double tap is not the confirmation
     confirmRestore = false; clearTimeout(restoreTimer);
     $("restore").textContent = restoreLabel();
     $("restore").disabled = true;
@@ -815,7 +856,7 @@
     $("ha_url").value = (auth && auth.base) || (pend && pend.base) || "";
     if (window.FishSync) showRestore();
     if (auth && !owner) await setOwner(true); // signed in before the link was hidden: it stays
-    if (auth) { haView("in"); haSync(); } else haView(pend && canSignIn && Date.now() - pend.at < 15 * 60000 ? "wait" : "out");
+    if (auth) { haView("in"); haSync(); } else { haView(pend && canSignIn && Date.now() - pend.at < 15 * 60000 ? "wait" : "out"); owedRecount().catch(() => {}); }
     // the app may have been closed while the browser was open: pick up the link it was opened with
     if (canSignIn && P.App.getLaunchUrl) {
       const l = await P.App.getLaunchUrl().catch(() => null);
@@ -882,6 +923,9 @@
     }
     for (const it of store.lists.tanks) if (isSample(it) && keepIds.has(rec(it).id)) {
       const d = rec(it); delete d.sample; const nm = newName[it.uid];
+      // its made-up entries go, so its livestock rows can't be "what the entries say" any more: they become plain rows
+      // (no base) that keep their number
+      if (Array.isArray(d.livestock)) d.livestock = d.livestock.map((row) => { if (row && typeof row === "object" && "base" in row) { const { base, ...plain } = row; return plain; } return row; });
       if (nm !== it.summary) { if ("name" in d) d.name = nm; if ("summary" in d) d.summary = nm; }
       ops.push({ op: "update", list: "tanks", uid: it.uid, rename: nm, description: JSON.stringify({ ...d, updated: now }) });
     }
@@ -969,15 +1013,16 @@
       return true;
     } finally { autoBusy = false; }
   }
-  let confirmAuto = false, autoTimer = null;
+  let confirmAuto = false, autoArmed = 0, autoTimer = null;
   $("autorestore").addEventListener("click", async () => {
     if (!confirmAuto) {
-      confirmAuto = true; $("autorestore").textContent = "Tap Again To Restore";
+      confirmAuto = true; autoArmed = Date.now(); $("autorestore").textContent = "Tap Again To Restore";
       const a = await autoStamp();
       say(a ? `Restoring puts the phone back as it was on ${when(a.iso)}. Anything logged since is lost (Undo Last Import can bring it back). Tap again to restore.` : "⚠️ There's no automatic backup to restore.", a ? "warn" : "bad");
       clearTimeout(autoTimer); autoTimer = setTimeout(() => { confirmAuto = false; $("autorestore").textContent = "↩️ Restore Automatic Backup"; }, 5000);
       return;
     }
+    if (Date.now() - autoArmed < 500) return; // a double tap is not the confirmation
     confirmAuto = false; clearTimeout(autoTimer);
     $("autorestore").textContent = "↩️ Restore Automatic Backup"; $("autorestore").disabled = true;
     try {

@@ -142,7 +142,15 @@
       if (!Array.isArray(d[k])) { delete d[k]; continue; }
       if (d[k].some((x) => !isObj(x) || typeof x[key] !== "string")) d[k] = d[k].filter((x) => isObj(x) && typeof x[key] === "string");
     }
-    for (const g of d.livestock || []) { if (!unset(g.count)) { const n = num(g.count); if (!(Number.isFinite(n) && n >= 0 && n <= 1e6)) g.count = 0; } if (g.name.length > NAME_MAX) g.name = g.name.slice(0, NAME_MAX); }
+    // a livestock count written as text ("lots") is kept as written (the card reads text as "not counted"); only a
+    // number that is negative, too big or not finite is fixed. (A numeric text like "-3" is a number written as text: fixed too.)
+    for (const g of d.livestock || []) {
+      if (!unset(g.count)) {
+        const n = num(g.count), isText = typeof g.count === "string" && !Number.isFinite(n);
+        if (!isText && !(Number.isFinite(n) && n >= 0 && n <= 1e6)) g.count = 0;
+      }
+      if (g.name.length > NAME_MAX) g.name = g.name.slice(0, NAME_MAX);
+    }
     for (const g of d.equipmentList || []) { if (!unset(g.last) && !validDate(g.last)) delete g.last; days(g, "every"); }
     text(d, "started");
     days(d, "wcDays"); days(d, "feedDays");
@@ -292,7 +300,10 @@
       // <name>.damaged.json): write them out whole now, so the next start doesn't trip over the same files
       for (const n of LISTS) {
         if ((!this._fixMain[n] && !this._noCopy[n]) || (this._pending && this._pending[n])) continue;
-        try { await this.saveList(n); } catch (e) { /* the next save writes both copies anyway */ }
+        try {
+          if (this._fixMain[n] && !this._noCopy[n]) await this._repairMain(n);
+          else await this.saveList(n);
+        } catch (e) { /* the next save writes both copies anyway */ }
       }
       if (clearJ) await this._clearJournal();
       this.meta = parseJson((await this.backend.read("meta.json")) || "{}") || {};
@@ -327,6 +338,14 @@
       return true;
     }
     async _clearJournal() { try { await this.backend.write(JOURNAL, ""); } catch (e) { this._journalStuck = true; } }
+    // The main copy was torn and the ".new" copy is the good one: the good copy is never written over while it is
+    // the only one. The main file is written directly (a cut-off write leaves ".new" whole, and the next start repairs again).
+    async _repairMain(name) {
+      const text = JSON.stringify(this.lists[name]);
+      this._disk[name] = null; delete this._diskArr[name];
+      await this.backend.write(`${name}.json`, text);
+      this._disk[name] = hashText(text);
+    }
     // text/hash: the list's text and fingerprint when the caller has already made them (a big list is stringified once per save)
     async saveList(name, text = JSON.stringify(this.lists[name]), hash = null) {
       this._disk[name] = null; // unknown until both copies are written

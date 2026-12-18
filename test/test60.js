@@ -57,7 +57,7 @@ async function boot(files, launchUrl, pre) {
     assert.ok(/"Other"/.test(files["fishroom/tanks.json"]) && !/"Mine"/.test(files["fishroom/tanks.json"]), "replaced");
     assert.ok(/Undo Last Import is on this page/.test($("msg").textContent), $("msg").textContent);
     assert.ok(!$("restore").classList.contains("hidden") && $("restore").textContent === "↩️ Undo Last Import", $("restore").textContent);
-    $("restore").click(); await tick(); $("restore").click(); await tick(150);
+    $("restore").click(); await tick(600); $("restore").click(); await tick(150);
     assert.ok(/restored to before the last import/.test($("msg").textContent), $("msg").textContent);
     assert.ok(/"Mine"/.test(files["fishroom/tanks.json"]) && !/"Other"/.test(files["fishroom/tanks.json"]), "back as before the import"); void w;
   }
