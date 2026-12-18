@@ -44,6 +44,7 @@ Claude updates this queue after each report.
 | P. App shell and lifecycle | docs/duet-campaign2.md, section P | ✅ 2026-12-18, fixing |
 | O. Accessibility | docs/duet-campaign2.md, section O | ✅ 2026-12-18, fixing |
 | R3. Re-check campaign 2 fixes | docs/duet-recheck3.md | ✅ 2026-12-18, fixed |
-| R4. Re-check the R3 blockers | docs/duet-recheck4.md | |
+| R4. Re-check the R3 blockers | docs/duet-recheck4.md | ✅ 2026-12-18, fixed |
+| R5. Re-check the R4 blockers | docs/duet-recheck5.md | |
 
 When every item is ✅ and there's nothing new to run, say so and stop.

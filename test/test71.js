@@ -4,7 +4,7 @@
 // Loss / Sale subtract, never below 0. A row with no baseline starts at 0. A Loss / Sale dated before there were
 // enough animals at that date (by this replay) is refused. Moves are a Loss on the source tank and an Added on the
 // destination, both dated with the move. The oracle is kept from this file's own record of entries (never from fx).
-// Checks: 1 random histories (every step), 2 typing order, 3 delete then re-add, 4 baseline, 5 review item cases, 6-15 later review repros.
+// Checks: 1 random histories (every step), 2 typing order, 3 delete then re-add, 4 baseline, 5 review item cases, 6-16 later review repros.
 // Deterministic (seeded); on failure prints the check, seed and a shrunk step list, then exits 1.
 const FL = require("../app/www/fishlogic.js");
 const J = JSON.stringify;
@@ -526,7 +526,10 @@ if (failures.length) { console.log(failures.join("\n")); console.log(`test71 FAI
     sync(p, d, win); chk(`1 ${win} newer`, p.names().split(", ").filter((x) => /^Neon/.test(x)).join(), "Neon 6"); }
   // 2: an old frozen Count edited (number or date) on the other side
   // (the phone logs a Loss and syncs, so both sides have the row frozen; then the dashboard edits the old Count; the phone logs last, so its tank record, with the old Count still frozen, wins)
-  for (const [ch, want] of [[{ count: 12 }, 12], [{ date: D9(0) }, 10]]) {
+  // (the row's history doesn't add up: Count 10, Sale 3 = 7 but the row had 4, so 3 are missing without an entry. The row
+  // keeps that −3 (base.off) until a newer Count: the old Count edited to 12 gives 12 − 3 − 1 + 1 − 3 = 6; moved to today,
+  // after everything, it sets the number: 10 − 1 + 1 = 10)
+  for (const [ch, want] of [[{ count: 12 }, 6], [{ date: D9(0) }, 10]]) {
     const old = [{ id: "oC", type: "count", what: "Neon", count: 10, date: D9(10), ts: 1 }, { id: "oS", type: "sale", what: "Neon", count: 3, date: D9(5), ts: 2 }];
     const [p, d] = two([{ name: "Neon", count: 4 }], old); p.go(FL.fishLog, { tank: "a", type: "loss", what: "Neon", count: 1 });
     d.L.tanks = JSON.parse(JSON.stringify(p.L.tanks)); d.L.log = JSON.parse(JSON.stringify(p.L.log)); // the first sync
@@ -622,6 +625,30 @@ if (failures.length) { console.log(failures.join("\n")); console.log(`test71 FAI
   { const x = mk([{ name: "Cherry Shrimp", count: "lots" }], []); x.go(FL.fishLog, { tank: "a", type: "added", what: "Cherry Shrimp", count: 5 }); chk("4 Added on lots", x.n("Cherry Shrimp"), "lots");
     const c = x.go(FL.fishLog, { tank: "a", type: "count", what: "Cherry Shrimp", count: 40 }); chk("4 Count gives a number", x.n("Cherry Shrimp"), 40);
     x.go(FL.fishLogRemove, { id: c.id }); chk("4 deleting the Count brings lots back", x.n("Cherry Shrimp"), "lots"); }
+}
+// ---- 16: Duet R4 repros ----
+{
+  const chk = (name, got, want) => { if (got !== want) failures.push(`FAIL check 16 (${name}): ${JSON.stringify(got)} != ${JSON.stringify(want)}`); };
+  const mk = (rows, log) => {
+    const st = { n: 1 }, L = { tanks: [{ uid: "ta", summary: "A", status: "needs_action", description: JSON.stringify({ id: "a", name: "A", livestock: rows }) }],
+      log: log.map((d, k) => ({ uid: "o" + k, summary: "old", status: "needs_action", description: JSON.stringify({ tankId: "a", ts: k + 1, ...d }) })), supplies: [], deleted: [] };
+    let now = 1797300000000;
+    const go = (f, args) => { const r = f(L, args, { now: (now += 1000), tz: -420 }); if (r.result.ok) applyOps(L, r.ops, st); return r.result; };
+    const n = (nm) => { const r = JSON.parse(L.tanks[0].description).livestock.find((x) => x.name === nm); return r ? r.count : "none"; };
+    return { L, go, n };
+  };
+  // 1: "lots" with an older Count in its history stays "lots" through a Sale and an Added
+  { const x = mk([{ name: "Cherry Shrimp", count: "lots" }], [{ id: "c0", type: "count", what: "Cherry Shrimp", count: 40, date: "2026-10-01" }]);
+    x.go(FL.fishLog, { tank: "a", type: "sale", what: "Cherry Shrimp", count: 5, price: 10 }); chk("1 Sale keeps lots", x.n("Cherry Shrimp"), "lots");
+    x.go(FL.fishLog, { tank: "a", type: "added", what: "Cherry Shrimp", count: 5 }); chk("1 Added keeps lots", x.n("Cherry Shrimp"), "lots"); }
+  // 2: an old voice entry whose word voice didn't match (plural on a two-row tank) changed nothing: deleting it gives nothing back
+  { const x = mk([{ name: "Neon Tetra", count: 20 }, { name: "Otto", count: 3 }], [{ id: "a0", type: "added", what: "Neon Tetra", count: 20, date: "2026-10-01" }, { id: "v1", type: "loss", what: "neons", count: 2, date: "2026-11-01", source: "ha" }]);
+    x.go(FL.fishLogRemove, { id: "v1" }); chk("2 nothing given back", x.n("Neon Tetra"), 20); }
+  // 3: a row whose old history doesn't add up still follows a newer Count, and backdated entries before its last Count don't move it
+  { const x = mk([{ name: "Neon", count: 4 }], [{ id: "c1", type: "count", what: "Neon", count: 10, date: "2026-10-01" }, { id: "s1", type: "sale", what: "Neon", count: 3, date: "2026-10-05" }]);
+    x.go(FL.fishLog, { tank: "a", type: "loss", what: "Neon", count: 1 }); chk("3 live", x.n("Neon"), 3);
+    x.go(FL.fishLog, { tank: "a", type: "count", what: "Neon", count: 30 }); chk("3 a newer Count sets it", x.n("Neon"), 30);
+    x.go(FL.fishLog, { tank: "a", type: "loss", what: "Neon", count: 3, date: "2026-10-02" }); chk("3 backdated before the Count", x.n("Neon"), 30); }
 }
 if (failures.length) { console.log(failures.join("\n")); console.log(`test71 FAILED (${failures.length} failure(s))`); process.exit(1); }
 console.log("test71 ok");
