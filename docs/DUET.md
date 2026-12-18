@@ -2,7 +2,7 @@
 
 You're testing the Siphon fish-tank app in the repo StephenEvans0906/ha-animal-room-cards. Read this file from branch `counts-from-log`. Read AGENTS.md first.
 
-1. **Run every item in the queue below that isn't marked ✅, one after another, top to bottom, without stopping to ask.** If Stephen named items ("run F" or "run J and K"), run only those.
+1. **Run every item in the queue below that isn't marked ✅ or ⏸ (⏸ means wait), one after another, top to bottom, without stopping to ask.** If Stephen named items ("run F" or "run J and K"), run only those.
 2. Each item's prompt is in the file it points to. Follow that prompt in full, then push its report (step 5) before starting the next item, so Claude can start fixing while you work. If an item can't be done (a tool is missing, say), push a short report saying why and go on to the next one.
 3. Rules for every run:
    - Don't contact outside services. Don't change or push any code.
