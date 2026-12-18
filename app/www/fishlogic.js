@@ -323,7 +323,7 @@
       const keptRids = new Set(merged.livestock.map(ridOf).filter(Boolean));
       const gone = prev.filter((y) => isObj(y) && !kept.has(str(y.name)) && !(ridOf(y) && keptRids.has(ridOf(y))))
         .flatMap((y) => [ridOf(y) || stableRid(old, y.name), ...(ridOf(y) && Array.isArray(y.base.own) ? y.base.own.map(String) : []),
-          ...rowLog(logs, old, str(y.name)).filter((o) => given(o.id) && !given(o.rid)).map((o) => str(o.id))]);
+          ...rowLog(logs, old, str(y.name)).filter((o) => given(o.id)).map((o) => str(o.id))]);
       if (gone.length) merged.gone = [...new Set([...(Array.isArray(old.gone) ? old.gone : []), ...gone])];
     }
     return {
@@ -492,11 +492,15 @@
   const ridOf = (x) => (isObj(x) && isObj(x.base) && given(x.base.rid) ? str(x.base.rid) : null);
   // A row's id comes from its tank and name, so the phone and the dashboard touching the same row (or making the same new
   // kind) separately give it the same id; only when that id is gone (removed) or taken on the tank does it get the time.
-  const stableRid = (t, name) => `r-${str(t.id)}-${nameKey(name).replace(/[^a-z0-9]+/g, "")}`;
+  // (letters and digits of any script; a name of only symbols or emoji by a short hash of it). A name made again after a
+  // removal gets the next free -2, -3…, the same on both devices.
+  const hashKey = (x) => { let h = 5381; for (const ch of x) h = ((h * 33) ^ ch.codePointAt(0)) >>> 0; return h.toString(36); };
+  const stableRid = (t, name) => { const k = nameKey(name).replace(/[^\p{L}\p{N}]+/gu, ""); return `r-${str(t.id)}-${k || `h${hashKey(nameKey(name))}`}`; };
   const ridFor = (t, name, now, taken = []) => {
     const s = stableRid(t, name);
     const used = new Set([...(Array.isArray(t.gone) ? t.gone : []), ...(Array.isArray(t.livestock) ? t.livestock : []).map(ridOf).filter(Boolean), ...taken].map(String));
-    return used.has(s) ? `${s}-${Number(now || 0).toString(36)}` : s;
+    let r = s; for (let k = 2; used.has(r); k++) r = `${s}-${k}`;
+    return r;
   };
   const rowOf = (o, ls) => {
     const all = ls.filter(isObj);
@@ -561,7 +565,7 @@
       const b = n - mine.reduce((sum, o) => sum + effOf(o), 0);
       for (const cand of [b, 0]) if (cand >= 0 && replayCount({ n: cand, ids: [] }, mine) === n) return mk({ n: cand, ids: [] });
     }
-    return mk({ n, ids: mine.map((o) => str(o.id)) });
+    return mk({ n, ids: mine.map((o) => str(o.id)), eff: Object.fromEntries(mine.map((o) => [str(o.id), o.type === "count" ? null : effOf(o)])) });
   };
   // the baseline without entry e when e is one of the entries counted into it (its own effect taken back out)
   const unfreeze = (base, e) => {
@@ -752,34 +756,78 @@
   // back, unless it was removed on purpose (tank.gone).
   function fishRecount(lists, args = {}, opts = {}) {
     const now = opts.now != null ? opts.now : Date.now();
-    const a = args || {}, ops = [], changed = [], restored = [];
+    const a = args || {}, ops = [], changed = [], notes = [];
     const logs = items(lists, "log").map((x) => parse(x.description)).filter(isObj);
     for (const ti of items(lists, "tanks")) {
       const t = parse(ti.description); if (!isObj(t) || (given(a.tank) && str(t.id) !== str(a.tank))) continue;
-      const ls0 = Array.isArray(t.livestock) ? t.livestock : [];
+      const ls0 = Array.isArray(t.livestock) ? t.livestock : [], tname = str(t.name || ti.summary);
       const mine = (Array.isArray(a.rows) ? a.rows : []).filter((x) => isObj(x) && isObj(x.row) && str(x.tank) === str(t.id)).map((x) => x.row);
-      // rows removed on the phone stay removed even when the sync kept the other side's tank record (args.gone: {tank: [...]})
+      // rows removed on the phone (args.gone: {tank: [...]}) whose removal the sync lost (the other side's tank record won)
       const phoneGone = isObj(a.gone) && Array.isArray(a.gone[t.id]) ? a.gone[t.id].map(String) : [];
-      const gone = new Set([...(Array.isArray(t.gone) ? t.gone.map(String) : []), ...phoneGone]);
-      const t1 = gone.size ? { ...t, gone: [...gone] } : t;
-      // rows the sync left without their base: the phone's copy (the same row: its id from the tank and name, or a phone
-      // row that has that id under a new name, a rename the sync lost)
-      const lostGone = new Set(phoneGone.filter((x) => !(Array.isArray(t.gone) && t.gone.map(String).includes(x))));
-      let ls = ls0.filter((x) => !(isObj(x) && lostGone.has(ridOf(x) || stableRid(t, x.name)))).map((x) => {
-        if (!isObj(x) || isObj(x.base)) return x;
-        const m = mine.find((y) => isObj(y.base) && ridOf(y) === stableRid(t, x.name)) || mine.find((y) => str(y.name) === str(x.name) && isObj(y.base));
-        return m ? { ...x, name: m.name, base: m.base } : x;
+      const hadGone = new Set(Array.isArray(t.gone) ? t.gone.map(String) : []);
+      const lostGone = new Set(phoneGone.filter((x) => !hadGone.has(x)));
+      const gone = new Set([...hadGone, ...phoneGone]);
+      const rid0 = (x) => ridOf(x) || stableRid(t, x.name); // a row without a base: the id it will get
+      const live = (o) => LIVE_TYPES.includes(o.type) && onTank(o, t.id);
+      const ofRow = (o, x, r) => (given(o.rid) ? str(o.rid) === r : rowOf(o, [x]) === str(x.name));
+      let ls = ls0.filter(isObj);
+      // 1. a removal the sync lost is applied again, unless the row has entries since (logged on the other side after it):
+      //    then it stays, counted from those alone
+      ls = ls.flatMap((x) => {
+        const r = rid0(x);
+        if (!lostGone.has(r)) return [x];
+        const since = logs.filter((o) => live(o) && !gone.has(str(o.id)) && ofRow(o, x, r));
+        if (!since.length) { notes.push(`Removed ${str(x.name)} In ${tname}`); return []; }
+        gone.delete(r);
+        notes.push(`Kept ${str(x.name)} In ${tname} (Logged Since It Was Removed)`);
+        return [{ ...x, count: null, base: { rid: r, n: null, ids: [], not: logs.filter((o) => live(o) && gone.has(str(o.id)) && ofRow(o, x, r)).map((o) => str(o.id)), made: true } }];
       });
-      // entries whose row (by id) is missing: the row comes back (the phone's copy if it has one)
+      // 2. the phone's copy of the same row (same id): a base the sync lost comes back, and so does a rename the sync lost
+      //    (the phone's name, when it renamed from this one), unless that would give two rows one name
+      ls = ls.map((x) => {
+        const m = mine.find((y) => isObj(y.base) && ridOf(y) === rid0(x)) || (!isObj(x.base) ? mine.find((y) => isObj(y.base) && str(y.name) === str(x.name)) : null);
+        if (!m) return x;
+        const renamed = str(m.name) !== str(x.name) && Array.isArray(m.base.names) && m.base.names.some((nm) => nameKey(nm) === nameKey(x.name));
+        const base = isObj(x.base) ? (renamed ? { ...x.base, names: [...new Set([...(Array.isArray(x.base.names) ? x.base.names : []), ...m.base.names])].filter((nm) => nm !== str(m.name)) } : x.base) : m.base;
+        return renamed ? { ...x, name: str(m.name), base, from: str(x.name) } : { ...x, base };
+      });
+      ls = ls.map((x) => {
+        if (!given(x.from)) return x;
+        const { from, ...y } = x;
+        if (ls.filter((z) => str(z.name) === str(x.name)).length > 1) return { ...y, name: from };
+        notes.push(`Renamed ${from} To ${str(x.name)} In ${tname}`);
+        return y;
+      });
+      // 3. a row without a base whose id other entries already carry (touched on the other side, whose tank record lost):
+      //    its baseline now, from the number it has without those entries
+      ls = ls.map((x) => {
+        if (isObj(x.base)) return x;
+        const r = stableRid(t, x.name);
+        if (gone.has(r) || !logs.some((o) => live(o) && str(o.rid) === r)) return x;
+        return { ...x, base: { ...ensureBase(x, { ...t, gone: [...gone], livestock: ls }, logs, now), rid: r } };
+      });
+      // 4. entries whose row (by id) is missing: the row comes back (the phone's copy if it has one)
       const lost = {};
-      for (const o of logs) if (LIVE_TYPES.includes(o.type) && onTank(o, t.id) && given(o.rid) && !gone.has(str(o.rid)) && !gone.has(str(o.id)) && !ls.some((x) => ridOf(x) === str(o.rid))) (lost[str(o.rid)] = lost[str(o.rid)] || []).push(o);
+      for (const o of logs) if (live(o) && given(o.rid) && !gone.has(str(o.rid)) && !gone.has(str(o.id)) && !ls.some((x) => ridOf(x) === str(o.rid))) (lost[str(o.rid)] = lost[str(o.rid)] || []).push(o);
       for (const rid of Object.keys(lost)) {
         const m = mine.find((y) => ridOf(y) === rid), first = lost[rid].slice().sort(byWhen)[0];
         let name = m ? str(m.name) : str(first.row || first.what || "Animals");
         for (let k = 2; ls.some((x) => isObj(x) && str(x.name) === name); k++) name = `${m ? str(m.name) : str(first.row || first.what)} ${k}`;
         ls = ls.concat([m ? { ...m, name } : { name, count: null, base: { rid, n: null, ids: [], made: true } }]);
-        restored.push(`${name} In ${str(t.name || ti.summary)}`);
+        notes.push(`Brought Back ${name} In ${tname}`);
       }
+      // 5. entries counted into a baseline (frozen) that were deleted since, on the other side: their effect comes out
+      const have = new Set(logs.map((o) => str(o.id)));
+      ls = ls.map((x) => {
+        const b = x.base;
+        if (!isObj(b) || !Array.isArray(b.ids) || !isObj(b.eff)) return x;
+        const miss = b.ids.filter((id) => !have.has(str(id)));
+        if (!miss.length) return x;
+        let n = b.n; const eff = { ...b.eff };
+        for (const id of miss) { if (n !== null && n !== undefined && typeof eff[id] === "number") n = Math.max(0, countOf(n) - eff[id]); delete eff[id]; }
+        return { ...x, base: { ...b, n, ids: b.ids.filter((id) => !miss.includes(id)), eff } };
+      });
+      const t1 = gone.size || Array.isArray(t.gone) ? { ...t, gone: [...gone] } : t;
       let nls = ls;
       for (const row of ls) {
         if (!isObj(row) || !isObj(row.base)) continue; // never touched by these rules: as typed
@@ -791,7 +839,7 @@
       }
       if (!same(nls, ls0) || !same(t1.gone, t.gone)) { ops.push({ op: "update", list: "tanks", uid: ti.uid, description: JSON.stringify(stamp({ ...t1, livestock: nls }, now)) }); changed.push(str(t.name || ti.summary)); }
     }
-    return { result: { ok: true, changed, restored, summary: changed.length ? `Recounted ${changed.join(", ")}` : "Nothing To Recount" }, ops };
+    return { result: { ok: true, changed, notes, summary: changed.length ? `Recounted ${changed.join(", ")}` : "Nothing To Recount" }, ops };
   }
 
   const SCRIPTS = { fish_recount: fishRecount, fish_edit: fishEdit, fish_log: fishLog, fish_tank_update: fishTankUpdate, fish_log_remove: fishLogRemove, fish_move: fishMove };

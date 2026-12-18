@@ -1828,11 +1828,12 @@ class FishRoomCard extends RoomCardBase {
     const counted = [];
     if (ch.livestock) {
       const was = new Map((Array.isArray(raw.livestock) ? raw.livestock : []).filter((x) => x && x.name).map((x) => [String(x.name), x.count == null || x.count === "" ? null : +x.count]));
-      const gone = [...was.keys()].filter((n) => !ls.some((x) => x.name === n));
       for (const x of ls) {
         if (x.count == null) continue;
-        if (was.has(x.name)) { if (was.get(x.name) !== x.count) counted.push({ name: x.name, count: x.count, from: was.get(x.name) }); }
-        else if (!gone.some((n) => was.get(n) === x.count)) counted.push({ name: x.name, count: x.count, from: null });
+        // the row it was: its old name when renamed here, none when added here (fresh), else its own name
+        const prior = x.renamedFrom ? String(x.renamedFrom) : x.fresh ? null : x.name;
+        if (prior && was.has(prior)) { if (was.get(prior) !== x.count) counted.push({ name: x.name, count: x.count, from: was.get(prior) }); }
+        else counted.push({ name: x.name, count: x.count, from: null });
       }
     }
     s.busy = "tank"; this._render();

@@ -41,8 +41,13 @@ const prettyRange = (a, b) => {
 };
 // ---- matching typed names against names already saved ----
 // nameKey: the name with case, punctuation, spacing and plurals taken out ("Cherry  Shrimps" = "cherry shrimp").
-const nameKey = (n) => String(n == null ? "" : n).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean)
-  .map((w) => (w.length > 3 && w.endsWith("ies") ? `${w.slice(0, -3)}y` : w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w)).join(" ");
+// Letters and digits of any script count (ネオン and グッピー differ); a name of only symbols or emoji keys as itself.
+const nameKey = (n) => {
+  const raw = String(n == null ? "" : n).toLowerCase();
+  const k = raw.replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").filter(Boolean)
+    .map((w) => (w.length > 3 && w.endsWith("ies") ? `${w.slice(0, -3)}y` : w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w)).join(" ");
+  return k || raw.replace(/\s+/g, " ").trim();
+};
 const editDist = (a, b) => {
   let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
   for (let i = 1; i <= a.length; i++) {
