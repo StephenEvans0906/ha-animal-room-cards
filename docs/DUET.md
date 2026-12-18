@@ -25,7 +25,7 @@ Claude updates this queue after each report.
 
 | Item | Prompt | Status |
 |---|---|---|
-| Round 9 (counts confirmation) | docs/duet-round9.md | ⏳ report not received yet |
+| Round 9 (counts confirmation) | docs/duet-round9.md | ⏳ report not received yet (if you have it, push it as reports/2026-12-18-round9.md) |
 | I. Play Store readiness | docs/duet-campaign.md, section I | ✅ 2026-12-18, fixing |
 | F. Fresh-user walkthrough | docs/duet-campaign.md, section F | ✅ 2026-12-18, fixing |
 | E. Security and robustness | docs/duet-campaign.md, section E | ✅ 2026-12-18, fixing |
@@ -35,5 +35,6 @@ Claude updates this queue after each report.
 | D. Dates, time zones and schedules | docs/duet-campaign.md, section D | ✅ 2026-12-18, fixing |
 | G. Dashboard card versus app parity | docs/duet-campaign.md, section G | ✅ 2026-12-18, fixing |
 | H. Scale and performance | docs/duet-campaign.md, section H | ✅ 2026-12-18, fixing |
+| R1. Re-check the campaign fixes | docs/duet-recheck.md | |
 
 When every item is ✅ and there's nothing new to run, say so and stop.
