@@ -3254,7 +3254,7 @@ class FishRoomCard extends RoomCardBase {
   async _logVia(service, data, busyKey, eid, toastSuffix) { if (busyKey && this._state.busy) return false; return super._logVia(service, data, busyKey, eid, toastSuffix); }
   // the counts of one tank's livestock rows, as the card has them now (name -> number or null)
   _rowNums(tid) {
-    const it = tid != null && this._items(F_TANKS).find((x) => String(parse(x.description).id) === String(tid));
+    const it = tid != null && tid !== "" && this._items(F_TANKS).find((x) => String(parse(x.description).id) === String(tid));
     const out = {}; if (!it) return { raw: "", map: out };
     const ls = parse(it.description).livestock;
     for (const x of Array.isArray(ls) ? ls : []) if (x && x.name) out[x.name] = x.count == null || x.count === "" || isNaN(+x.count) ? null : +x.count;
@@ -3262,7 +3262,7 @@ class FishRoomCard extends RoomCardBase {
   }
   // after a script ran: wait (a moment) for the card's copy of the tank to change, then say which numbers moved ("Neon Now 8")
   async _rowsNow(tid, before) {
-    for (let i = 0, n = this._hass && this._hass.local ? 1 : 8; i < n && this._rowNums(tid).raw === before.raw; i++) await new Promise((r) => setTimeout(r, i ? 50 : 0)); // the app updates the card at once; Home Assistant pushes a moment later
+    for (let i = 0, n = this._hass && this._hass.local ? 1 : 24; i < n && this._rowNums(tid).raw === before.raw; i++) await new Promise((r) => setTimeout(r, i ? 50 : 0)); // the app updates the card at once; Home Assistant pushes a moment later
     const now = this._rowNums(tid).map;
     return Object.keys(now).filter((n) => now[n] != null && before.map[n] !== now[n]).map((n) => `${n} Now ${now[n]}`).join(" · ");
   }
@@ -3288,7 +3288,8 @@ class FishRoomCard extends RoomCardBase {
       if (["id", "updated", "v", "fx", "row"].includes(k)) continue;
       if (JSON.stringify(old[k] ?? null) !== JSON.stringify(d[k] ?? null)) changes[k] = d[k] ?? null;
     }
-    const tids = [...new Set([old.tankId, d.tankId].filter((x) => x != null && x !== ""))];
+    const fxTank = (e) => (e && e.fx && typeof e.fx === "object" && e.fx.tank != null && e.fx.tank !== "" ? e.fx.tank : e && e.tankId); // the tank the entry was recounted on
+    const tids = [...new Set([fxTank(old), d.tankId].filter((x) => x != null && x !== ""))];
     const before = tids.map((t) => [t, this._rowNums(t)]);
     const res = await this._script("fish_edit", { id: old.id, changes, summary });
     if (!res.ok) return { error: this._failTxt(res.error) };
@@ -3572,7 +3573,7 @@ class FishRoomCard extends RoomCardBase {
       onSubmit: async ({ what, isNew, qty, price, buyer, cat, forVal, note, date }) => {
         if (!what) { this._refuse("Say What You Sold"); return false; }
         if (qty === 0) { this._refuse("How Many Must Be At Least 1"); return false; }
-        const over = isNew ? "" : this._overCount(activeTanks.find((x) => x.id === forVal), what, qty); if (over) { this._toast(over); return false; }
+        const over = isNew || (date && date !== todayStr()) ? "" : this._overCount(activeTanks.find((x) => x.id === forVal), what, qty); if (over) { this._toast(over); return false; }
         const d = { type: "sale", price, cat };
         if (isNew) d.as_new = true;
         if (forVal) d.tank = forVal;
@@ -3664,7 +3665,8 @@ class FishRoomCard extends RoomCardBase {
       if (startAdds.some((x) => nameKey(x.name) === nameKey(name))) { this._refuse(`"${name}" is in the livestock list twice. Put them on one row.`); return; }
       // the row keeps its other saved fields (its baseline, `base`), found by the name it had when the form opened
       const orig = row.dataset.orig || name, prev = t && (Array.isArray(rawT.livestock) ? rawT.livestock : []).find((x) => x && typeof x === "object" && (x.name === orig || (orig === name && nameKey(x.name) === nameKey(name))));
-      ls.push({ ...(prev || {}), name, count: c.v }); // a blank count stays null: "not counted"
+      const was = row.dataset.orig || ""; // a row renamed here is the same row: the script keeps its log history under the new name
+      ls.push({ ...(prev ? (({ renamedFrom, ...keep }) => keep)(prev) : {}), name, count: c.v, ...(was && was !== name && t ? { renamedFrom: was } : {}) }); // a blank count stays null: "not counted"
     }
     fields.livestock = ls;
     const gear = [];
@@ -3842,13 +3844,13 @@ class FishRoomCard extends RoomCardBase {
     const date = dx.v !== todayStr() ? { date: dx.v } : {};
     if (s.busy) return; // a second tap while the first move is running
     const row = t.livestock.find((x) => x.name === what), have = row && row.count != null && row.count !== "" && !isNaN(+row.count) ? +row.count : null;
-    if (have != null && count > have) { this._toast(`⚠️ Only ${have} ${what} In ${t.name}`); return; }
+    if (have != null && count > have && !date.date) { this._toast(`⚠️ Only ${have} ${what} In ${t.name}`); return; } // a backdated move is checked by the script, at its date
     s.busy = "move"; this._render();
     let ids = [], err = "", mvNote = "";
     if (this._hasScript("fish_move")) {
       // one save for both tanks
       const res = await this._script("fish_move", { from: t.id, to: dest.id, what, count, ...date });
-      if (res.ok) { ids = (res.ids || []).filter(Boolean); mvNote = noteTxt(res.note || ""); } else err = `⚠️ Nothing Moved: ${res.error || "unknown error"}`;
+      if (res.ok) { ids = (res.ids || []).filter(Boolean); mvNote = noteTxt(res.note || ""); } else err = /^Only \d+ .+ On \d{4}-\d{2}-\d{2}$/.test(String(res.error)) ? this._failTxt(res.error) : `⚠️ Nothing Moved: ${res.error || "unknown error"}`;
     } else {
       const r1 = await this._script("fish_log", { tank: t.id, type: "loss", what, count, note: `Moved to ${dest.name}`, extra: { move: "out", moveTank: dest.id }, ...date });
       if (!r1.ok) err = `⚠️ Nothing Moved: ${r1.error || "unknown error"}`;
@@ -4531,7 +4533,7 @@ class FishRoomCard extends RoomCardBase {
       // no What on a tank with one kind of animal: the script counts it against that one (not on Added)
       const only = usePick && !d.what && ev !== "added" && names.length === 1 && d.count ? names[0] : null;
       const matched = usePick && ((d.what && names.includes(d.what)) || only);
-      const over = matched && (ev === "loss" || ev === "sale") ? this._overCount(t, d.what || only, d.count) : ""; if (over) { this._toast(over); return; }
+      const over = matched && (ev === "loss" || ev === "sale") && (!d.date || d.date === todayStr()) ? this._overCount(t, d.what || only, d.count) : ""; if (over) { this._toast(over); return; }
       const makesRow = !matched && F_PICK_NEW.includes(ev) && d.what && d.count;
       const suffix = !usePick || ev === "molt" ? "" : matched ? this._countNote(t, ev, d.what || only, d.count) : makesRow ? ` · ${d.what} added to this tank's livestock` : " · no livestock count changed";
       if (await this._logVia("fish_log", d, key, F_LOG, suffix)) {

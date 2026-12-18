@@ -430,6 +430,21 @@
     lines.push("If it changes or removes anything on this phone, a copy of the phone is saved first.");
     return lines.join("\n");
   }
+  // A sync that changed records on either side can leave a livestock number that no longer matches its log (both sides logged on one row).
+  // The scripts recount every row from the log; the corrected tanks go out with the next sync. Quiet unless it fails.
+  async function recountAfterSync(r) {
+    try {
+      if (!r || r.status !== "done" || !local) return;
+      const byList = (r.counts && r.counts.byList) || {}, n = (o) => Object.values(o || {}).some((v) => v && (typeof v === "object" ? Object.values(v).some(Boolean) : v));
+      if (!r.changedPhone && !n(byList.toHA) && !n(byList.toPhone)) return;
+      const res = await local.hass.connection.sendMessagePromise({ type: "call_service", domain: "script", service: "fish_recount", service_data: {}, return_response: true }); // goes through the same queue as every other write
+      const out = res && res.response;
+      if (!out || !out.ok) throw new Error((out && out.error) || "no answer");
+    } catch (e) {
+      noteProblem(`Recount after sync failed: ${(e && e.message) || e}`);
+      toast({ message: "⚠️ Counts Not Rechecked After Sync: Tap Sync Now To Try Again" });
+    }
+  }
   async function haSync({ manual = false, approve = false } = {}) {
     if (!auth || haBusy) return;
     // sample tanks must never reach Home Assistant
@@ -465,6 +480,7 @@
           if (r.changedPhone && local) local.notify();
           showRestore();
         } finally { syncing = false; }
+        await recountAfterSync(r);
         render();
         $("ha_status").innerHTML = `<span class="good">✅ Connected</span> to ${esc(hostOf(auth.base))} as ${esc((user && user.name) || "you")}${conn.ha_version ? ` · Home Assistant ${esc(conn.ha_version)}` : ""}`;
         const h = FishStore.countsOf(r.ha);
