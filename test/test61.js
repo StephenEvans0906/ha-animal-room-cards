@@ -75,7 +75,9 @@ const phoenixToday = () => new Date(Date.now() - 7 * 3600000).toISOString().slic
     assert.ok(r1.ok, J(r1)); assert.strictEqual(r1.summary, r2.summary);
   }
   assert.deepStrictEqual(h.scripts, [], "no fish script called");
-  assert.deepStrictEqual(["a", "b"].map((id) => tank(h.lists, id).livestock), ["a", "b"].map((id) => tank(st.lists, id).livestock));
+  // (row ids are made from the clock, so they differ between the two runs)
+  const noRid = (ls) => ls.map((x) => (x.base ? { ...x, base: { ...x.base, rid: "-" } } : x));
+  assert.deepStrictEqual(["a", "b"].map((id) => noRid(tank(h.lists, id).livestock)), ["a", "b"].map((id) => noRid(tank(st.lists, id).livestock)));
   assert.strictEqual(neon(tank(h.lists, "a")), 4);
   const logs = h.lists.log.map((x) => P(x.description));
   assert.deepStrictEqual(logs.map((e) => e.type).sort(), st.lists.log.map((x) => P(x.description).type).sort());

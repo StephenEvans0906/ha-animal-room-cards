@@ -4,7 +4,7 @@
 // Loss / Sale subtract, never below 0. A row with no baseline starts at 0. A Loss / Sale dated before there were
 // enough animals at that date (by this replay) is refused. Moves are a Loss on the source tank and an Added on the
 // destination, both dated with the move. The oracle is kept from this file's own record of entries (never from fx).
-// Checks: 1 random histories (every step), 2 typing order, 3 delete then re-add, 4 baseline, 5 review item cases.
+// Checks: 1 random histories (every step), 2 typing order, 3 delete then re-add, 4 baseline, 5 review item cases, 6-9 later review repros.
 // Deterministic (seeded); on failure prints the check, seed and a shrunk step list, then exits 1.
 const FL = require("../app/www/fishlogic.js");
 const J = JSON.stringify;
@@ -250,6 +250,52 @@ if (failures.length) { console.log(failures.join("\n")); console.log(`test71 FAI
     x.L.log.push({ uid: "s1", summary: "s", status: "needs_action", description: JSON.stringify({ id: "s1", tankId: "a", type: "loss", what: "Neon", count: 2, date: D(0), ts: 1797300100000 }) },
       { uid: "s2", summary: "s", status: "needs_action", description: JSON.stringify({ id: "s2", tankId: "a", type: "added", what: "Neon", count: 5, date: D(0), ts: 1797300100001 }) });
     const r = x.go(FL.fishRecount, {}); chk("4 recount", x.cnt("a", "Neon"), 13); chk("4 says which", (r.changed || []).join(), "A"); }
+}
+// ---- 9: Duet round-5 repros (rows have a permanent id) ----
+{
+  const mk = () => {
+    const st = { n: 1 }, L = { tanks: [{ uid: "ta", summary: "A", status: "needs_action", description: JSON.stringify({ id: "a", name: "A", livestock: [] }) }, { uid: "tb", summary: "B", status: "needs_action", description: JSON.stringify({ id: "b", name: "B", livestock: [] }) }], log: [], supplies: [], deleted: [] };
+    let now = 1797300000000;
+    const go = (f, args) => { const r = f(L, args, { now: (now += 1000), tz: -420 }); if (r.result.ok) applyOps(L, r.ops, st); return r.result; };
+    const tk = (id) => JSON.parse(L.tanks.find((x) => JSON.parse(x.description).id === id).description);
+    const set = (id, t) => { L.tanks.find((x) => JSON.parse(x.description).id === id).description = JSON.stringify(t); };
+    const cnt = (id, nm) => { const r = tk(id).livestock.find((x) => x.name === nm); return r ? r.count : "none"; };
+    return { L, go, tk, set, cnt };
+  };
+  const chk = (name, got, want) => { if (got !== want) failures.push(`FAIL check 9 (${name}): ${JSON.stringify(got)} != ${JSON.stringify(want)}`); };
+  const seven = (x) => { x.go(FL.fishLog, { tank: "a", type: "added", what: "Neon", count: 10, as_new: true }); return x.go(FL.fishLog, { tank: "a", type: "loss", what: "Neon", count: 3 }); };
+  // 1: a new row with a renamed row's old name doesn't take its history; recount leaves both
+  { const x = mk(); seven(x);
+    x.go(FL.fishTankUpdate, { tank: "a", changes: { livestock: x.tk("a").livestock.map((r) => ({ ...r, name: "Neon Prime", renamedFrom: "Neon" })) } });
+    x.go(FL.fishTankUpdate, { tank: "a", changes: { livestock: x.tk("a").livestock.concat([{ name: "Neon", count: 2 }]) } });
+    chk("1 prime", x.cnt("a", "Neon Prime"), 7); chk("1 new neon", x.cnt("a", "Neon"), 2);
+    x.go(FL.fishRecount, {}); chk("1 prime after recount", x.cnt("a", "Neon Prime"), 7); chk("1 neon after recount", x.cnt("a", "Neon"), 2);
+    x.go(FL.fishLog, { tank: "a", type: "loss", what: "Neon", count: 1 }); chk("1 loss hits the new row", x.cnt("a", "Neon"), 1); chk("1 not the old", x.cnt("a", "Neon Prime"), 7); }
+  // 2 + 5: a removed row's old entries stay out of a new row with its name; editing or deleting them changes nothing
+  { const x = mk(); const l = seven(x);
+    x.go(FL.fishTankUpdate, { tank: "a", changes: { livestock: [] } });
+    chk("5 edit removed row's entry ok", x.go(FL.fishEdit, { id: l.id, changes: { note: "x" } }).ok, true); chk("5 row stays gone", x.cnt("a", "Neon"), "none");
+    x.go(FL.fishTankUpdate, { tank: "a", changes: { livestock: [{ name: "Neon", count: 4 }] } }); chk("2 new row", x.cnt("a", "Neon"), 4);
+    x.go(FL.fishLogRemove, { id: l.id }); chk("2 delete old loss", x.cnt("a", "Neon"), 4);
+    x.go(FL.fishRecount, {}); chk("2 recount", x.cnt("a", "Neon"), 4); }
+  // 3: a row made on this phone, lost when the other side's tank record won the sync, comes back on recount
+  { const x = mk(); x.go(FL.fishLog, { tank: "a", type: "added", what: "Guppy", count: 6, as_new: true });
+    const before = x.tk("a").livestock.map((row) => ({ tank: "a", row }));
+    const t = x.tk("a"); t.livestock = []; x.set("a", t);
+    x.go(FL.fishRecount, { rows: before }); chk("3 row back", x.cnt("a", "Guppy"), 6);
+    const y = mk(); y.go(FL.fishLog, { tank: "a", type: "added", what: "Guppy", count: 6, as_new: true });
+    const t2 = y.tk("a"); t2.livestock = []; y.set("a", t2); y.go(FL.fishRecount, {}); chk("3 row back without the phone copy", y.cnt("a", "Guppy"), 6);
+    const z = mk(); z.go(FL.fishLog, { tank: "a", type: "added", what: "Guppy", count: 6, as_new: true }); z.go(FL.fishTankUpdate, { tank: "a", changes: { livestock: [] } });
+    z.go(FL.fishRecount, {}); chk("3 removed on purpose stays gone", z.cnt("a", "Guppy"), "none"); }
+  // 4: a row the sync left without its base gets the phone's back, and is recounted
+  { const x = mk(); seven(x); const before = x.tk("a").livestock.map((row) => ({ tank: "a", row }));
+    const t = x.tk("a"); t.livestock = [{ name: "Neon", count: 10 }]; x.set("a", t);
+    x.go(FL.fishRecount, { rows: before }); chk("4 recounted", x.cnt("a", "Neon"), 7); chk("4 base back", !!x.tk("a").livestock[0].base, true); }
+  // 6: the two halves of a Move have different times
+  { const x = mk(); x.go(FL.fishLog, { tank: "a", type: "added", what: "Neon", count: 10, as_new: true });
+    const m = x.go(FL.fishMove, { from: "A", to: "B", what: "Neon", count: 4 });
+    const es = x.L.log.map((i) => JSON.parse(i.description)).filter((e) => (m.ids || []).includes(e.id));
+    chk("6 two entries", es.length, 2); chk("6 distinct ts", es.length === 2 && es[0].ts !== es[1].ts, true); chk("6 counts", `${x.cnt("a", "Neon")}/${x.cnt("b", "Neon")}`, "6/4"); }
 }
 if (failures.length) { console.log(failures.join("\n")); console.log(`test71 FAILED (${failures.length} failure(s))`); process.exit(1); }
 console.log("test71 ok");

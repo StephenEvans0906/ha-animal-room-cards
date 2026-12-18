@@ -344,15 +344,15 @@ const entry = (r) => P(r.ops.filter((o) => o.op === "add" && o.list === "log").p
       { id: "c", name: "Gamma", livestock: [{ name: "Neon Tetra", count: 2 }] },
     ]);
     const nb = (ls) => ls.map(({ base, ...x }) => x); // rows keep their log baseline (`base`), entries their `row`
-    const noRow = ({ row, ...x }) => x;
+    const noRow = ({ row, rid, ...x }) => x;
     const m = run(base(), L.fishMove, { from: "a", to: "b", what: "Neon Tetra", count: 3 });
-    assert.deepStrictEqual(m.result, { ok: true, ids: [`app-${NOW}`, `app-${NOW}-2`], summary: "Moved 3 Neon Tetra to Beta" });
+    assert.deepStrictEqual(m.result, { ok: true, ids: [`app-${NOW}`, `app-${NOW + 1}`], summary: "Moved 3 Neon Tetra to Beta" });
     assert.deepStrictEqual(m.ops.map((o) => `${o.op} ${o.list}`), ["update tanks", "add log", "update tanks", "add log"], "one save for both tanks and both entries");
     assert.deepStrictEqual(nb(tankOf(m.lists, "a").livestock)[0], { name: "Neon Tetra", count: 4 });
     assert.deepStrictEqual(nb(tankOf(m.lists, "b").livestock), [{ name: "Green Neon Tetra", count: 4 }, { name: "Neon Tetra", count: 3 }], "a new row, never added to a different animal");
     const [e1raw, e2raw] = m.lists.log.map((x) => P(x.description)), e1 = noRow(e1raw), e2 = noRow(e2raw);
     assert.deepStrictEqual(e1, { id: `app-${NOW}`, tankId: "a", type: "loss", date: "2026-12-15", sortKey: e1.sortKey, ts: NOW, source: "app", updated: NOW, v: 1, what: "Neon Tetra", count: 3, note: "Moved to Beta", move: "out", moveTank: "b", fx: { row: "Neon Tetra", to: 4, from: 7, tank: "a" } });
-    assert.deepStrictEqual(e2, { id: `app-${NOW}-2`, tankId: "b", type: "added", date: "2026-12-15", sortKey: e1.sortKey, ts: NOW, source: "app", updated: NOW, v: 1, what: "Neon Tetra", count: 3, note: "Moved from Alpha", move: "in", moveTank: "a", fx: { row: "Neon Tetra", to: 3, made: true, tank: "b" } });
+    assert.deepStrictEqual(e2, { id: `app-${NOW + 1}`, tankId: "b", type: "added", date: "2026-12-15", sortKey: e1.sortKey + 1, ts: NOW + 1, source: "app", updated: NOW + 1, v: 1, what: "Neon Tetra", count: 3, note: "Moved from Alpha", move: "in", moveTank: "a", fx: { row: "Neon Tetra", to: 3, made: true, tank: "b" } });
     assert.strictEqual(m.lists.log[0].summary, "2026-12-15 · Alpha · Moved Out · Neon Tetra · 3"); assert.strictEqual(m.lists.log[1].summary, "2026-12-15 · Beta · Moved In · Neon Tetra · 3");
     // the same entries fish_log writes
     const viaLog = run(base(), L.fishLog, { tank: "a", type: "loss", what: "Neon Tetra", count: 3, note: "Moved to Beta", extra: { move: "out", moveTank: "b" } });
