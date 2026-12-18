@@ -637,7 +637,13 @@
               base = { n: orow ? countOf(orow.count) : null, ids: rowLog(others, t, name).map((o) => o.id).filter(given).map(String) };
             } else base = ensureBase(row, t, others);
           }
-          const n = replayCount(base, rowLog(newLogs, t, name));
+          const rl = rowLog(newLogs, t, name);
+          // the edited Loss / Sale must still have had enough animals at its (new) date, as when it was logged
+          if (e2.row === name && (e2.type === "loss" || e2.type === "sale") && given(e2.count) && rl.includes(e2)) {
+            const r0 = replayCount(base, rl, e2), at0 = r0 === null && base.made ? 0 : r0;
+            if (at0 !== null && at0 < toInt(e2.count)) return { result: { ok: false, error: `Only ${at0} ${name} On ${str(e2.date)}` }, ops: [] };
+          }
+          const n = replayCount(base, rl);
           nls = nls.map((x) => (x === row ? { ...x, count: keepCount(x, n), base } : x));
         }
         if (!same(nls, ls)) ops.push({ op: "update", list: "tanks", uid: ti.uid, description: JSON.stringify(stamp({ ...t, livestock: nls }, now)) });

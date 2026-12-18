@@ -194,6 +194,19 @@ if (failures.length) { console.log(failures.join("\n")); console.log(`test71 FAI
   go(FL.fishLogRemove(L, { id: c.id }, { ...opt, now: opt.now + 2000 }));
   if (n() !== 10) failures.push(`FAIL check 6: deleting the Edit Tank Count gave ${n()}, expected the old 10`);
 }
+// ---- 7: Edit Entry moving a Loss to before the animals were added is refused, and nothing changes ----
+{
+  const st = { n: 1 }, opt = { now: 1797300000000, tz: -420 };
+  const L = { tanks: [{ uid: "t", summary: "A", status: "needs_action", description: JSON.stringify({ id: "a", name: "A", livestock: [] }) }], log: [], supplies: [], deleted: [] };
+  const go = (r) => { if (!r.result.ok) throw new Error(r.result.error); applyOps(L, r.ops, st); return r.result; };
+  go(FL.fishLog(L, { tank: "a", type: "added", what: "Neon", count: 5, as_new: true }, opt));
+  const l = go(FL.fishLog(L, { tank: "a", type: "loss", what: "Neon", count: 2 }, { ...opt, now: opt.now + 1000 }));
+  const r = FL.fishEdit(L, { id: l.id, changes: { date: "2026-11-01" } }, { ...opt, now: opt.now + 2000 });
+  if (r.result.ok || !/^Only 0 Neon On 2026-11-01$/.test(r.result.error)) failures.push(`FAIL check 7: Edit Entry to before the Added: ${JSON.stringify(r.result)}`);
+  const ok = FL.fishEdit(L, { id: l.id, changes: { count: 4 } }, { ...opt, now: opt.now + 3000 });
+  if (!ok.result.ok) failures.push(`FAIL check 7: a valid edit was refused: ${ok.result.error}`);
+  else { applyOps(L, ok.ops, st); const n = JSON.parse(L.tanks[0].description).livestock[0].count; if (n !== 1) failures.push(`FAIL check 7: Loss edited 2 -> 4 gave ${n}, expected 1`); }
+}
 if (failures.length) { console.log(failures.join("\n")); console.log(`test71 FAILED (${failures.length} failure(s))`); process.exit(1); }
 console.log("test71 ok");
 process.exit(0);

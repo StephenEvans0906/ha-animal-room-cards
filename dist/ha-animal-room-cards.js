@@ -1518,7 +1518,10 @@ Object.assign(ARC, {
       merged.livestock = ch.livestock.map((x) => {
         if (!isObj(x) || isObj(x.base)) return x;
         const o = prev.find((y) => isObj(y) && str(y.name) === str(x.name));
-        if (o) return isObj(o.base) ? { ...x, base: o.base } : x;
+        if (o && isObj(o.base)) return { ...x, base: o.base };
+        // a row from before the log rules whose number is changed here: the old number (with its entries so far) becomes its
+        // baseline first, so the Count the form logs next can be deleted back to it
+        if (o) return countOf(x.count) !== countOf(o.count) ? { ...x, base: ensureBase(o, old, items(lists, "log").map((y) => parse(y.description)).filter(isObj)) } : x;
         return { ...x, base: { n: countOf(x.count), ids: [] } };
       });
     }
@@ -1860,7 +1863,13 @@ Object.assign(ARC, {
               base = { n: orow ? countOf(orow.count) : null, ids: rowLog(others, t, name).map((o) => o.id).filter(given).map(String) };
             } else base = ensureBase(row, t, others);
           }
-          const n = replayCount(base, rowLog(newLogs, t, name));
+          const rl = rowLog(newLogs, t, name);
+          // the edited Loss / Sale must still have had enough animals at its (new) date, as when it was logged
+          if (e2.row === name && (e2.type === "loss" || e2.type === "sale") && given(e2.count) && rl.includes(e2)) {
+            const r0 = replayCount(base, rl, e2), at0 = r0 === null && base.made ? 0 : r0;
+            if (at0 !== null && at0 < toInt(e2.count)) return { result: { ok: false, error: `Only ${at0} ${name} On ${str(e2.date)}` }, ops: [] };
+          }
+          const n = replayCount(base, rl);
           nls = nls.map((x) => (x === row ? { ...x, count: keepCount(x, n), base } : x));
         }
         if (!same(nls, ls)) ops.push({ op: "update", list: "tanks", uid: ti.uid, description: JSON.stringify(stamp({ ...t, livestock: nls }, now)) });
