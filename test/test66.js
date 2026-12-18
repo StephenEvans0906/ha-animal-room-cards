@@ -106,9 +106,9 @@ const recs = (files, n) => list(files, n).map((x) => ({ ...x, d: P(x.description
     assert.ok((await send("fish_tank_update", { tank: shrimp.d.id, changes: { name: "My Rack" } })).response.ok);
     await tick(100);
     root().getElementById("clearsamples").click(); await tick(650); root().getElementById("clearsamples").click(); await tick(400);
-    assert.ok(/Kept .*You've Used It/.test($("toasttext").textContent), $("toasttext").textContent);
+    assert.ok(/Kept .*\(Their Sample Entries Stay\)/.test($("toasttext").textContent), $("toasttext").textContent);
     const left = recs(files, "tanks");
-    assert.deepStrictEqual(left.map((t) => t.summary).sort(), ["My Rack", betta.summary].sort());
+    assert.deepStrictEqual(left.map((t) => t.summary).sort(), ["My Rack", betta.summary.replace(/^Sample: /, "")].sort());
     assert.ok(left.every((t) => t.d.sample !== true), "kept tanks are no longer samples");
     assert.ok(recs(files, "log").every((l) => l.d.sample !== true && [betta.d.id, shrimp.d.id].includes(l.d.tankId)), "their entries are kept as real ones; the other sample's entries are gone");
   }
