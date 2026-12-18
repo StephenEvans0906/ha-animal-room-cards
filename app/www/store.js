@@ -11,6 +11,9 @@
   const JOURNAL = "journal.json";
   const BACKUP_FORMAT = "fish-room-backup";
   const BACKUP_VERSION = 1;
+  const NAME_MAX = 200; // longest name kept (a tank, a log line, a supply)
+  const LOST_FILE = "lost.json"; // lists whose files were missing at start-up, until a sync has dealt with them
+  const STATE_FILE = "sync-state.json";
 
   const parseJson = (t) => { try { return JSON.parse(t); } catch (e) { return undefined; } };
   const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
@@ -78,7 +81,11 @@
   //   empty      true when there is nothing to import (0 records)
   function parseBackup(text) {
     const doc = parseJson(String(text || "").trim());
-    if (!isObj(doc)) return { ok: false, error: "That isn't a Siphon backup (not readable JSON)." };
+    if (!isObj(doc)) {
+      // a Siphon backup that stops part-way: say so, so nobody thinks they picked the wrong file
+      if (/^\uFEFF?\s*\{\s*"format"\s*:\s*"fish-room-backup"/.test(String(text || ""))) return { ok: false, damaged: true, error: "This Backup Is Damaged Or Cut Off: Export It Again" };
+      return { ok: false, error: "That isn't a Siphon backup (not readable JSON)." };
+    }
     if (doc.format !== BACKUP_FORMAT) return { ok: false, error: "That file isn't a Siphon backup. Use Export → Full Backup." };
     const version = doc.version == null ? 1 : doc.version; // the first backups had no version number
     if (typeof version !== "number" || !Number.isInteger(version) || version < 1) return { ok: false, error: "That file isn't a Siphon backup (its version number is damaged)." };
@@ -105,7 +112,7 @@
         const before = JSON.stringify(d);
         cleanRecord(name, d);
         const after = JSON.stringify(d);
-        out.push({ uid: newUid(), summary: it.summary, status: it.status === "completed" ? "completed" : "needs_action", description: after === before ? it.description : after });
+        out.push({ uid: newUid(), summary: it.summary.length > NAME_MAX ? it.summary.slice(0, NAME_MAX) : it.summary, status: it.status === "completed" ? "completed" : "needs_action", description: after === before ? it.description : after });
       }
       lists[name] = out;
     }
@@ -122,6 +129,12 @@
     const text = (o, k) => { if (o[k] !== undefined && o[k] !== null && typeof o[k] !== "string") delete o[k]; };
     if (typeof d.id === "number") d.id = String(d.id);
     for (const k of ["buyer", "note", "what", "notes"]) text(d, k);
+    if (typeof d.name === "string" && d.name.length > NAME_MAX) d.name = d.name.slice(0, NAME_MAX);
+    // numbers: a price is a real amount, a percent is 0 to 100, a count is a whole non-negative number
+    const num = (v) => (typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN);
+    if (!unset(d.price)) { const n = num(d.price); if (Number.isFinite(n) && n >= 0 && n <= 1e7) d.price = n; else delete d.price; }
+    if (!unset(d.pct)) { const n = num(d.pct); if (Number.isFinite(n) && n >= 0 && n <= 100) d.pct = n; else delete d.pct; }
+    if (list === "log" && !unset(d.count)) { const n = num(d.count); if (Number.isFinite(n) && n >= 0 && n <= 1e6) d.count = n; else delete d.count; }
     if (list !== "tanks") return;
     // rows are kept when they are objects with the text field the card reads: name (livestock, gear), k (water values), what (doses)
     for (const [k, key] of [["livestock", "name"], ["equipmentList", "name"], ["waterParams", "k"], ["doses", "what"]]) {
@@ -129,9 +142,25 @@
       if (!Array.isArray(d[k])) { delete d[k]; continue; }
       if (d[k].some((x) => !isObj(x) || typeof x[key] !== "string")) d[k] = d[k].filter((x) => isObj(x) && typeof x[key] === "string");
     }
+    for (const g of d.livestock || []) { if (!unset(g.count)) { const n = num(g.count); if (!(Number.isFinite(n) && n >= 0 && n <= 1e6)) g.count = 0; } if (g.name.length > NAME_MAX) g.name = g.name.slice(0, NAME_MAX); }
     for (const g of d.equipmentList || []) { if (!unset(g.last) && !validDate(g.last)) delete g.last; days(g, "every"); }
     text(d, "started");
     days(d, "wcDays"); days(d, "feedDays");
+  }
+
+  // A record that arrived from Home Assistant, cleaned the way a backup import cleans it.
+  // Returns {summary, description, changed, bad}: bad is why the record can't be used at all (the sync leaves it alone).
+  function cleanItem(list, it) {
+    const d = isObj(it) && typeof it.description === "string" ? parseJson(it.description) : undefined;
+    if (!isObj(d)) return { summary: it && it.summary, description: it && it.description, changed: false, bad: null };
+    let summary = typeof it.summary === "string" ? it.summary : "";
+    if (list === "log" && d.date !== undefined && d.date !== null && d.date !== "" && !validDate(d.date)) return { summary, description: it.description, changed: false, bad: "not a real date" };
+    const before = JSON.stringify(d);
+    cleanRecord(list, d);
+    if (summary.length > NAME_MAX) summary = summary.slice(0, NAME_MAX);
+    const after = JSON.stringify(d);
+    const changed = after !== before || summary !== it.summary;
+    return { summary, description: after === before ? it.description : after, changed, bad: null };
   }
 
   function countsOf(lists) {
@@ -145,7 +174,7 @@
 
   // ---- the store ----
   class Store {
-    constructor(backend) { this.backend = backend; this.lists = { tanks: [], log: [], supplies: [], deleted: [] }; this.meta = {}; this.problems = []; this._disk = {}; this._noCopy = {}; this._fromSpare = {}; this._pending = null; }
+    constructor(backend) { this.backend = backend; this.lists = { tanks: [], log: [], supplies: [], deleted: [] }; this.meta = {}; this.lost = {}; this.problems = []; this._disk = {}; this._noCopy = {}; this._fromSpare = {}; this._pending = null; }
 
     // Each list is written to <name>.json.new first, then <name>.json, so a crash mid-save
     // always leaves one complete copy; load() falls back to the .new copy if the main one is damaged.
@@ -173,6 +202,7 @@
       }
       this._disk[name] = hashText("[]");
       if (damaged != null) this._noCopy[name] = true;
+      this.lost[name] = true; // both files gone (or both damaged): the list starts empty, and a sync has to know it didn't start that way
       return [];
     }
     // items the card would choke on (null, not an object, no description text) are left out, and said so
@@ -182,7 +212,7 @@
       return good.length === arr.length ? arr : good;
     }
     async load() {
-      this.problems = []; this._disk = {}; this._noCopy = {}; this._fromSpare = {}; this._fixMain = {}; this._pending = null; this._journalStuck = false; this.full = false; this.undone = null; this.recovered = null;
+      this.problems = []; this.lost = {}; this._disk = {}; this._noCopy = {}; this._fromSpare = {}; this._fixMain = {}; this._pending = null; this._journalStuck = false; this.full = false; this.undone = null; this.recovered = null;
       for (const name of LISTS) this.lists[name] = await this._readList(name);
       // a save that touched several lists and didn't finish: the journal holds all of them, so finish it.
       // Only when the files are still where that save left them: each one holds what it held before the
@@ -240,7 +270,23 @@
       }
       if (clearJ) await this._clearJournal();
       this.meta = parseJson((await this.backend.read("meta.json")) || "{}") || {};
+      await this._keepLost();
       return this;
+    }
+    // Remember which lists were missing until a sync has copied them back from Home Assistant (a restart
+    // in between must not forget it, and a new record added to the empty list doesn't make it any less lost).
+    // Only kept when the phone has synced before: a fresh phone has nothing to lose.
+    async _keepLost() {
+      let was = [];
+      try { const a = parseJson((await this.backend.read(LOST_FILE)) || ""); if (Array.isArray(a)) was = a.filter((n) => LISTS.includes(n)); } catch (e) { /* unreadable: nothing remembered */ }
+      for (const n of was) this.lost[n] = true;
+      const names = LISTS.filter((n) => this.lost[n]);
+      if (names.length === was.length && names.every((n) => was.includes(n))) return;
+      try { if ((await this.backend.read(STATE_FILE)) || "") await this.backend.write(LOST_FILE, JSON.stringify(names)); } catch (e) { /* the flag still holds until the app closes */ }
+    }
+    async clearLost() {
+      this.lost = {};
+      try { if ((await this.backend.read(LOST_FILE)) || "") await this.backend.write(LOST_FILE, ""); } catch (e) { /* harmless: the sync ignores it when nothing is missing */ }
     }
     // At start-up: write lists that load() changed (an undo, or an old journal finished) and clear the journal.
     // If storage won't take it (full), the app still opens with the lists as they should be; they are written
@@ -321,8 +367,11 @@
       await this.finishPending();
       const next = {}; for (const name of LISTS) next[name] = parsed.lists[name];
       await this._saveAll(next);
+      await this.clearLost();
+      // the import date is only for show: all the lists are saved, so a failure here doesn't undo the import
       this.meta = { ...this.meta, importedAt: new Date().toISOString(), backupExported: parsed.exported || null };
-      await this.saveMeta();
+      this.metaFailed = false;
+      try { await this.saveMeta(); } catch (e) { this.metaFailed = true; }
       // read it back so what we show is what's actually stored
       const check = await new Store(this.backend).load();
       const a = JSON.stringify(check.counts()), b = JSON.stringify(parsed.counts);
@@ -334,6 +383,7 @@
       if (!isObj(lists) || !LISTS.every((n) => Array.isArray(lists[n]))) throw new Error("That saved copy is damaged");
       const next = {}; for (const n of LISTS) next[n] = lists[n].slice();
       await this._saveAll(next);
+      await this.clearLost();
       return this.counts();
     }
 
@@ -378,5 +428,5 @@
     return localStorageBackend(g.localStorage);
   }
 
-  return { Store, LISTS, JOURNAL, parseBackup, countsOf, validDate, hashText, memoryBackend, capacitorBackend, localStorageBackend, defaultBackend, BACKUP_FORMAT, BACKUP_VERSION };
+  return { Store, LISTS, JOURNAL, parseBackup, cleanItem, NAME_MAX, countsOf, validDate, hashText, memoryBackend, capacitorBackend, localStorageBackend, defaultBackend, BACKUP_FORMAT, BACKUP_VERSION };
 });

@@ -51,7 +51,7 @@ const paste = async (a, text) => { a.$("pasteopen").click(); a.$("pastetext").va
 
   // an import that fails part-way: the screen shows what is really saved, and says so
   await paste(a, backup({ tanks: [rec("B", { id: "b", name: "B" }), rec("C", { id: "c", name: "C" })], log: [], supplies: [], deleted: [] }));
-  a.st.fail = (p) => /meta\.json$/.test(p);
+  a.st.fail = (p) => /log\.json\.new$/.test(p);
   a.$("pgo").click(); await tick(120);
   a.st.fail = () => false;
   assert.ok(a.$("msg").classList.contains("bad") && /didn't finish/.test(a.t("msg")), "failure reported: " + a.t("msg"));
