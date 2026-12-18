@@ -1,0 +1,35 @@
+ok    Pro with no build.json (read fails): off
+      actual: off; Data page says "Siphon Free: up to 5 tanks and this year in Money."
+ok    Pro with Play build, proForAll false: off
+      actual: off; Data page says "Siphon Free: up to 5 tanks and this year in Money."
+ok    Pro with Play build, proForAll true: on
+      actual: on; Data page says "⭐ Pro: unlocked for beta testers. Thank you for testing!"
+ok    Pro with GitHub test build: on
+      actual: on; Data page says "⭐ Pro: unlocked on this test build."
+ok    Pro with build.json is not JSON: off
+      actual: off; Data page says "Siphon Free: up to 5 tanks and this year in Money."
+..    Pro with build.json is {} (no store): on (a Play build always writes store, so this only matters for a damaged file)
+ok    Pro is off at start, before build.json is read
+ok    Feedback card shows the address to write to
+      card text: " Feedback Found a problem or have an idea? It goes straight to the developer, with your build number and phone model filled in. ✉️ Send Feedback No Email App? Write To test@example.invalid "
+ok    Clear Samples keeps only the person's own entry on the sample tank they used
+      sample log entries before: 20; tanks now ["Planted 29","My Real Tank"]; entries left on Planted 29: ["2026-12-18 wc"]; any sample record left: false; toast "✅ Samples Cleared · Kept Planted 29 (Only Your Own Entries Kept)"
+ok    Money shows no made-up sample sale after Clear Samples
+      Money "By …" rows: on a phone the name always sits on its own line with the figures under it */ @media (max-width: 480px) { .kv.kv-stack { flex-direction: column; al
+ok    Deleting Moved Out deletes both halves, with a deletion record for each
+      Main 40 10, Grow Out 20 null, move entries left 0, deletion records 2; toast "🗑️ Deleted The Move: 4 Guppy Back In Main 40"
+..    Deletes have no Undo button (as before), so a deleted Move is not brought back by Undo
+ok    Deleting an Added before a later Count: count stays 12 and the toast says why
+      count 12; toast "🗑️ Deleted: Fri, Dec 18 · Main 40 · Added · Neon Tetra · 10 · Neon Tetra Count Kept: A Later Count Sets It"
+FAILS Export toast names the file as saved
+      file saved as "siphon-log-2026-12-18.csv"; toast "✅ Shared siphon-log-Fri, Dec 18.csv"
+ok    Sign-in link, error link with another state: pending sign-in kept, nothing shown
+      pending sign-in kept: true; message: "(none)"
+ok    Sign-in link, error link with no state: pending sign-in kept, nothing shown
+      pending sign-in kept: true; message: "(none)"
+FAILS Sign-in link, code link with another state: pending sign-in kept, nothing shown
+      pending sign-in kept: false; message: "⚠️ That sign-in didn't start from this app, or it took too long. Tap Sign In again."
+ok    Sign-in link, error link with the right state: sign-in ended, message shown
+      pending sign-in kept: false; message: "⚠️ Home Assistant said: Denied"
+
+14 ok, 2 fail

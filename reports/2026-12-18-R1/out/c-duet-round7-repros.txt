@@ -1,0 +1,15 @@
+ok  1 two old rows, phone newer: got "Neon 8, Guppy 4" | want "Neon 8, Guppy 4"
+    toast: []
+ok  2 swap lost in a sync: got "Guppy 10, Neon 4" | want "Guppy 10, Neon 4"
+ok  3a two new kinds on two devices (order aside): got "グッピー 4, ネオン 6" | want "グッピー 4, ネオン 6"
+ok  3b two old rows on two devices: got "ネオン 9, グッピー 3" | want "ネオン 9, グッピー 3"
+ok  4 re-made row touched on two devices: got "Neon 3" | want "Neon 3"
+    hand Counts the card logs: []
+ok  5 rename chain, other device's Loss: got "Neon Prime 9, Neon 3" | want "Neon Prime 9, Neon 3"
+ok  6 frozen old row, delete + Sale: got "Neon 6" | want "Neon 6"
+ok  7 newer voice Added after a removal: got "Neon 3" | want "Neon 3"
+    voice entry still in the log, on no row: true
+ok  7b newer Edit Tank number after a removal: got "Neon 12" | want "Neon 12"
+    toast: ["Kept Neon In A (Logged Since It Was Removed)"]
+ok  8 re-made kind on two devices (round 9: two rows by design, total 10): got "Neon 4, Neon 2 6" | want "Neon 4, Neon 2 6"
+    toast: ["Brought Back Neon 2 In A"]

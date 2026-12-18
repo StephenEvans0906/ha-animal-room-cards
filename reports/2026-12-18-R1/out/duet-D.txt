@@ -1,0 +1,1572 @@
+==== TZ=America/Phoenix ====
+PASS  America/Phoenix DST start (US) (today 2026-03-08) page's today
+PASS  America/Phoenix DST start (US) (today 2026-03-08) wc 0d ago: "WC In 7d"
+PASS  America/Phoenix DST start (US) (today 2026-03-08) wc 0d ago: tile "Last WC Today"
+PASS  America/Phoenix DST start (US) (today 2026-03-08) wc 1d ago: "WC In 6d"
+PASS  America/Phoenix DST start (US) (today 2026-03-08) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Phoenix DST start (US) (today 2026-03-08) wc 6d ago: "WC In 1d"
+PASS  America/Phoenix DST start (US) (today 2026-03-08) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Phoenix DST start (US) (today 2026-03-08) wc 7d ago: "WC Due Today"
+PASS  America/Phoenix DST start (US) (today 2026-03-08) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Phoenix DST start (US) (today 2026-03-08) wc 8d ago: "WC Overdue 1d"
+PASS  America/Phoenix DST start (US) (today 2026-03-08) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Phoenix DST start (US) (today 2026-03-08) wc 40d ago: "WC Overdue 33d"
+PASS  America/Phoenix DST start (US) (today 2026-03-08) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Phoenix DST start (US) (today 2026-03-08) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Phoenix DST start (US) (today 2026-03-08) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Phoenix DST start (US) (today 2026-03-08) test every 14, last 14d ago: due today
+PASS  America/Phoenix DST start (US) (today 2026-03-08) dose every 3, last 5d ago: overdue 2d
+PASS  America/Phoenix DST start (US) (today 2026-03-08) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Phoenix DST start (US) (today 2026-03-08) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Phoenix DST start (US) (today 2026-03-08) dueSchedule(14): 14 days, dates and wording
+PASS  America/Phoenix DST start (US) +1h (today 2026-03-08) page's today
+PASS  America/Phoenix DST start (US) +1h (today 2026-03-08) wc 0d ago: "WC In 7d"
+PASS  America/Phoenix DST start (US) +1h (today 2026-03-08) wc 0d ago: tile "Last WC Today"
+PASS  America/Phoenix DST start (US) +1h (today 2026-03-08) wc 1d ago: "WC In 6d"
+PASS  America/Phoenix DST start (US) +1h (today 2026-03-08) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Phoenix DST start (US) +1h (today 2026-03-08) wc 6d ago: "WC In 1d"
+PASS  America/Phoenix DST start (US) +1h (today 2026-03-08) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Phoenix DST start (US) +1h (today 2026-03-08) wc 7d ago: "WC Due Today"
+PASS  America/Phoenix DST start (US) +1h (today 2026-03-08) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Phoenix DST start (US) +1h (today 2026-03-08) wc 8d ago: "WC Overdue 1d"
+PASS  America/Phoenix DST start (US) +1h (today 2026-03-08) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Phoenix DST start (US) +1h (today 2026-03-08) wc 40d ago: "WC Overdue 33d"
+PASS  America/Phoenix DST start (US) +1h (today 2026-03-08) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Phoenix DST start (US) +1h (today 2026-03-08) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Phoenix DST start (US) +1h (today 2026-03-08) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Phoenix DST start (US) +1h (today 2026-03-08) test every 14, last 14d ago: due today
+PASS  America/Phoenix DST start (US) +1h (today 2026-03-08) dose every 3, last 5d ago: overdue 2d
+PASS  America/Phoenix DST start (US) +1h (today 2026-03-08) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Phoenix DST start (US) +1h (today 2026-03-08) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Phoenix DST start (US) +1h (today 2026-03-08) dueSchedule(14): 14 days, dates and wording
+PASS  America/Phoenix DST end (US) (today 2026-11-01) page's today
+PASS  America/Phoenix DST end (US) (today 2026-11-01) wc 0d ago: "WC In 7d"
+PASS  America/Phoenix DST end (US) (today 2026-11-01) wc 0d ago: tile "Last WC Today"
+PASS  America/Phoenix DST end (US) (today 2026-11-01) wc 1d ago: "WC In 6d"
+PASS  America/Phoenix DST end (US) (today 2026-11-01) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Phoenix DST end (US) (today 2026-11-01) wc 6d ago: "WC In 1d"
+PASS  America/Phoenix DST end (US) (today 2026-11-01) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Phoenix DST end (US) (today 2026-11-01) wc 7d ago: "WC Due Today"
+PASS  America/Phoenix DST end (US) (today 2026-11-01) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Phoenix DST end (US) (today 2026-11-01) wc 8d ago: "WC Overdue 1d"
+PASS  America/Phoenix DST end (US) (today 2026-11-01) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Phoenix DST end (US) (today 2026-11-01) wc 40d ago: "WC Overdue 33d"
+PASS  America/Phoenix DST end (US) (today 2026-11-01) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Phoenix DST end (US) (today 2026-11-01) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Phoenix DST end (US) (today 2026-11-01) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Phoenix DST end (US) (today 2026-11-01) test every 14, last 14d ago: due today
+PASS  America/Phoenix DST end (US) (today 2026-11-01) dose every 3, last 5d ago: overdue 2d
+PASS  America/Phoenix DST end (US) (today 2026-11-01) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Phoenix DST end (US) (today 2026-11-01) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Phoenix DST end (US) (today 2026-11-01) dueSchedule(14): 14 days, dates and wording
+PASS  America/Phoenix DST end (US) repeat hour (today 2026-11-01) page's today
+PASS  America/Phoenix DST end (US) repeat hour (today 2026-11-01) wc 0d ago: "WC In 7d"
+PASS  America/Phoenix DST end (US) repeat hour (today 2026-11-01) wc 0d ago: tile "Last WC Today"
+PASS  America/Phoenix DST end (US) repeat hour (today 2026-11-01) wc 1d ago: "WC In 6d"
+PASS  America/Phoenix DST end (US) repeat hour (today 2026-11-01) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Phoenix DST end (US) repeat hour (today 2026-11-01) wc 6d ago: "WC In 1d"
+PASS  America/Phoenix DST end (US) repeat hour (today 2026-11-01) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Phoenix DST end (US) repeat hour (today 2026-11-01) wc 7d ago: "WC Due Today"
+PASS  America/Phoenix DST end (US) repeat hour (today 2026-11-01) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Phoenix DST end (US) repeat hour (today 2026-11-01) wc 8d ago: "WC Overdue 1d"
+PASS  America/Phoenix DST end (US) repeat hour (today 2026-11-01) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Phoenix DST end (US) repeat hour (today 2026-11-01) wc 40d ago: "WC Overdue 33d"
+PASS  America/Phoenix DST end (US) repeat hour (today 2026-11-01) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Phoenix DST end (US) repeat hour (today 2026-11-01) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Phoenix DST end (US) repeat hour (today 2026-11-01) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Phoenix DST end (US) repeat hour (today 2026-11-01) test every 14, last 14d ago: due today
+PASS  America/Phoenix DST end (US) repeat hour (today 2026-11-01) dose every 3, last 5d ago: overdue 2d
+PASS  America/Phoenix DST end (US) repeat hour (today 2026-11-01) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Phoenix DST end (US) repeat hour (today 2026-11-01) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Phoenix DST end (US) repeat hour (today 2026-11-01) dueSchedule(14): 14 days, dates and wording
+PASS  America/Phoenix DST end (US) late (today 2026-11-01) page's today
+PASS  America/Phoenix DST end (US) late (today 2026-11-01) wc 0d ago: "WC In 7d"
+PASS  America/Phoenix DST end (US) late (today 2026-11-01) wc 0d ago: tile "Last WC Today"
+PASS  America/Phoenix DST end (US) late (today 2026-11-01) wc 1d ago: "WC In 6d"
+PASS  America/Phoenix DST end (US) late (today 2026-11-01) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Phoenix DST end (US) late (today 2026-11-01) wc 6d ago: "WC In 1d"
+PASS  America/Phoenix DST end (US) late (today 2026-11-01) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Phoenix DST end (US) late (today 2026-11-01) wc 7d ago: "WC Due Today"
+PASS  America/Phoenix DST end (US) late (today 2026-11-01) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Phoenix DST end (US) late (today 2026-11-01) wc 8d ago: "WC Overdue 1d"
+PASS  America/Phoenix DST end (US) late (today 2026-11-01) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Phoenix DST end (US) late (today 2026-11-01) wc 40d ago: "WC Overdue 33d"
+PASS  America/Phoenix DST end (US) late (today 2026-11-01) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Phoenix DST end (US) late (today 2026-11-01) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Phoenix DST end (US) late (today 2026-11-01) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Phoenix DST end (US) late (today 2026-11-01) test every 14, last 14d ago: due today
+PASS  America/Phoenix DST end (US) late (today 2026-11-01) dose every 3, last 5d ago: overdue 2d
+PASS  America/Phoenix DST end (US) late (today 2026-11-01) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Phoenix DST end (US) late (today 2026-11-01) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Phoenix DST end (US) late (today 2026-11-01) dueSchedule(14): 14 days, dates and wording
+PASS  America/Phoenix DST start (UK) (today 2026-03-29) page's today
+PASS  America/Phoenix DST start (UK) (today 2026-03-29) wc 0d ago: "WC In 7d"
+PASS  America/Phoenix DST start (UK) (today 2026-03-29) wc 0d ago: tile "Last WC Today"
+PASS  America/Phoenix DST start (UK) (today 2026-03-29) wc 1d ago: "WC In 6d"
+PASS  America/Phoenix DST start (UK) (today 2026-03-29) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Phoenix DST start (UK) (today 2026-03-29) wc 6d ago: "WC In 1d"
+PASS  America/Phoenix DST start (UK) (today 2026-03-29) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Phoenix DST start (UK) (today 2026-03-29) wc 7d ago: "WC Due Today"
+PASS  America/Phoenix DST start (UK) (today 2026-03-29) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Phoenix DST start (UK) (today 2026-03-29) wc 8d ago: "WC Overdue 1d"
+PASS  America/Phoenix DST start (UK) (today 2026-03-29) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Phoenix DST start (UK) (today 2026-03-29) wc 40d ago: "WC Overdue 33d"
+PASS  America/Phoenix DST start (UK) (today 2026-03-29) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Phoenix DST start (UK) (today 2026-03-29) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Phoenix DST start (UK) (today 2026-03-29) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Phoenix DST start (UK) (today 2026-03-29) test every 14, last 14d ago: due today
+PASS  America/Phoenix DST start (UK) (today 2026-03-29) dose every 3, last 5d ago: overdue 2d
+PASS  America/Phoenix DST start (UK) (today 2026-03-29) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Phoenix DST start (UK) (today 2026-03-29) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Phoenix DST start (UK) (today 2026-03-29) dueSchedule(14): 14 days, dates and wording
+PASS  America/Phoenix DST start (UK) +1h (today 2026-03-29) page's today
+PASS  America/Phoenix DST start (UK) +1h (today 2026-03-29) wc 0d ago: "WC In 7d"
+PASS  America/Phoenix DST start (UK) +1h (today 2026-03-29) wc 0d ago: tile "Last WC Today"
+PASS  America/Phoenix DST start (UK) +1h (today 2026-03-29) wc 1d ago: "WC In 6d"
+PASS  America/Phoenix DST start (UK) +1h (today 2026-03-29) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Phoenix DST start (UK) +1h (today 2026-03-29) wc 6d ago: "WC In 1d"
+PASS  America/Phoenix DST start (UK) +1h (today 2026-03-29) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Phoenix DST start (UK) +1h (today 2026-03-29) wc 7d ago: "WC Due Today"
+PASS  America/Phoenix DST start (UK) +1h (today 2026-03-29) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Phoenix DST start (UK) +1h (today 2026-03-29) wc 8d ago: "WC Overdue 1d"
+PASS  America/Phoenix DST start (UK) +1h (today 2026-03-29) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Phoenix DST start (UK) +1h (today 2026-03-29) wc 40d ago: "WC Overdue 33d"
+PASS  America/Phoenix DST start (UK) +1h (today 2026-03-29) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Phoenix DST start (UK) +1h (today 2026-03-29) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Phoenix DST start (UK) +1h (today 2026-03-29) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Phoenix DST start (UK) +1h (today 2026-03-29) test every 14, last 14d ago: due today
+PASS  America/Phoenix DST start (UK) +1h (today 2026-03-29) dose every 3, last 5d ago: overdue 2d
+PASS  America/Phoenix DST start (UK) +1h (today 2026-03-29) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Phoenix DST start (UK) +1h (today 2026-03-29) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Phoenix DST start (UK) +1h (today 2026-03-29) dueSchedule(14): 14 days, dates and wording
+PASS  America/Phoenix DST end (UK) (today 2026-10-25) page's today
+PASS  America/Phoenix DST end (UK) (today 2026-10-25) wc 0d ago: "WC In 7d"
+PASS  America/Phoenix DST end (UK) (today 2026-10-25) wc 0d ago: tile "Last WC Today"
+PASS  America/Phoenix DST end (UK) (today 2026-10-25) wc 1d ago: "WC In 6d"
+PASS  America/Phoenix DST end (UK) (today 2026-10-25) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Phoenix DST end (UK) (today 2026-10-25) wc 6d ago: "WC In 1d"
+PASS  America/Phoenix DST end (UK) (today 2026-10-25) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Phoenix DST end (UK) (today 2026-10-25) wc 7d ago: "WC Due Today"
+PASS  America/Phoenix DST end (UK) (today 2026-10-25) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Phoenix DST end (UK) (today 2026-10-25) wc 8d ago: "WC Overdue 1d"
+PASS  America/Phoenix DST end (UK) (today 2026-10-25) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Phoenix DST end (UK) (today 2026-10-25) wc 40d ago: "WC Overdue 33d"
+PASS  America/Phoenix DST end (UK) (today 2026-10-25) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Phoenix DST end (UK) (today 2026-10-25) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Phoenix DST end (UK) (today 2026-10-25) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Phoenix DST end (UK) (today 2026-10-25) test every 14, last 14d ago: due today
+PASS  America/Phoenix DST end (UK) (today 2026-10-25) dose every 3, last 5d ago: overdue 2d
+PASS  America/Phoenix DST end (UK) (today 2026-10-25) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Phoenix DST end (UK) (today 2026-10-25) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Phoenix DST end (UK) (today 2026-10-25) dueSchedule(14): 14 days, dates and wording
+PASS  America/Phoenix DST end (UK) late (today 2026-10-25) page's today
+PASS  America/Phoenix DST end (UK) late (today 2026-10-25) wc 0d ago: "WC In 7d"
+PASS  America/Phoenix DST end (UK) late (today 2026-10-25) wc 0d ago: tile "Last WC Today"
+PASS  America/Phoenix DST end (UK) late (today 2026-10-25) wc 1d ago: "WC In 6d"
+PASS  America/Phoenix DST end (UK) late (today 2026-10-25) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Phoenix DST end (UK) late (today 2026-10-25) wc 6d ago: "WC In 1d"
+PASS  America/Phoenix DST end (UK) late (today 2026-10-25) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Phoenix DST end (UK) late (today 2026-10-25) wc 7d ago: "WC Due Today"
+PASS  America/Phoenix DST end (UK) late (today 2026-10-25) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Phoenix DST end (UK) late (today 2026-10-25) wc 8d ago: "WC Overdue 1d"
+PASS  America/Phoenix DST end (UK) late (today 2026-10-25) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Phoenix DST end (UK) late (today 2026-10-25) wc 40d ago: "WC Overdue 33d"
+PASS  America/Phoenix DST end (UK) late (today 2026-10-25) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Phoenix DST end (UK) late (today 2026-10-25) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Phoenix DST end (UK) late (today 2026-10-25) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Phoenix DST end (UK) late (today 2026-10-25) test every 14, last 14d ago: due today
+PASS  America/Phoenix DST end (UK) late (today 2026-10-25) dose every 3, last 5d ago: overdue 2d
+PASS  America/Phoenix DST end (UK) late (today 2026-10-25) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Phoenix DST end (UK) late (today 2026-10-25) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Phoenix DST end (UK) late (today 2026-10-25) dueSchedule(14): 14 days, dates and wording
+PASS  America/Phoenix Jan 31 23:59 (today 2026-01-31) page's today
+PASS  America/Phoenix Jan 31 23:59 (today 2026-01-31) wc 0d ago: "WC In 7d"
+PASS  America/Phoenix Jan 31 23:59 (today 2026-01-31) wc 0d ago: tile "Last WC Today"
+PASS  America/Phoenix Jan 31 23:59 (today 2026-01-31) wc 1d ago: "WC In 6d"
+PASS  America/Phoenix Jan 31 23:59 (today 2026-01-31) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Phoenix Jan 31 23:59 (today 2026-01-31) wc 6d ago: "WC In 1d"
+PASS  America/Phoenix Jan 31 23:59 (today 2026-01-31) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Phoenix Jan 31 23:59 (today 2026-01-31) wc 7d ago: "WC Due Today"
+PASS  America/Phoenix Jan 31 23:59 (today 2026-01-31) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Phoenix Jan 31 23:59 (today 2026-01-31) wc 8d ago: "WC Overdue 1d"
+PASS  America/Phoenix Jan 31 23:59 (today 2026-01-31) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Phoenix Jan 31 23:59 (today 2026-01-31) wc 40d ago: "WC Overdue 33d"
+PASS  America/Phoenix Jan 31 23:59 (today 2026-01-31) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Phoenix Jan 31 23:59 (today 2026-01-31) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Phoenix Jan 31 23:59 (today 2026-01-31) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Phoenix Jan 31 23:59 (today 2026-01-31) test every 14, last 14d ago: due today
+PASS  America/Phoenix Jan 31 23:59 (today 2026-01-31) dose every 3, last 5d ago: overdue 2d
+PASS  America/Phoenix Jan 31 23:59 (today 2026-01-31) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Phoenix Jan 31 23:59 (today 2026-01-31) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Phoenix Jan 31 23:59 (today 2026-01-31) dueSchedule(14): 14 days, dates and wording
+PASS  America/Phoenix Feb 1 00:00 (today 2026-02-01) page's today
+PASS  America/Phoenix Feb 1 00:00 (today 2026-02-01) wc 0d ago: "WC In 7d"
+PASS  America/Phoenix Feb 1 00:00 (today 2026-02-01) wc 0d ago: tile "Last WC Today"
+PASS  America/Phoenix Feb 1 00:00 (today 2026-02-01) wc 1d ago: "WC In 6d"
+PASS  America/Phoenix Feb 1 00:00 (today 2026-02-01) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Phoenix Feb 1 00:00 (today 2026-02-01) wc 6d ago: "WC In 1d"
+PASS  America/Phoenix Feb 1 00:00 (today 2026-02-01) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Phoenix Feb 1 00:00 (today 2026-02-01) wc 7d ago: "WC Due Today"
+PASS  America/Phoenix Feb 1 00:00 (today 2026-02-01) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Phoenix Feb 1 00:00 (today 2026-02-01) wc 8d ago: "WC Overdue 1d"
+PASS  America/Phoenix Feb 1 00:00 (today 2026-02-01) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Phoenix Feb 1 00:00 (today 2026-02-01) wc 40d ago: "WC Overdue 33d"
+PASS  America/Phoenix Feb 1 00:00 (today 2026-02-01) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Phoenix Feb 1 00:00 (today 2026-02-01) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Phoenix Feb 1 00:00 (today 2026-02-01) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Phoenix Feb 1 00:00 (today 2026-02-01) test every 14, last 14d ago: due today
+PASS  America/Phoenix Feb 1 00:00 (today 2026-02-01) dose every 3, last 5d ago: overdue 2d
+PASS  America/Phoenix Feb 1 00:00 (today 2026-02-01) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Phoenix Feb 1 00:00 (today 2026-02-01) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Phoenix Feb 1 00:00 (today 2026-02-01) dueSchedule(14): 14 days, dates and wording
+PASS  America/Phoenix Feb 28 23:59 (2027) (today 2027-02-28) page's today
+PASS  America/Phoenix Feb 28 23:59 (2027) (today 2027-02-28) wc 0d ago: "WC In 7d"
+PASS  America/Phoenix Feb 28 23:59 (2027) (today 2027-02-28) wc 0d ago: tile "Last WC Today"
+PASS  America/Phoenix Feb 28 23:59 (2027) (today 2027-02-28) wc 1d ago: "WC In 6d"
+PASS  America/Phoenix Feb 28 23:59 (2027) (today 2027-02-28) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Phoenix Feb 28 23:59 (2027) (today 2027-02-28) wc 6d ago: "WC In 1d"
+PASS  America/Phoenix Feb 28 23:59 (2027) (today 2027-02-28) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Phoenix Feb 28 23:59 (2027) (today 2027-02-28) wc 7d ago: "WC Due Today"
+PASS  America/Phoenix Feb 28 23:59 (2027) (today 2027-02-28) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Phoenix Feb 28 23:59 (2027) (today 2027-02-28) wc 8d ago: "WC Overdue 1d"
+PASS  America/Phoenix Feb 28 23:59 (2027) (today 2027-02-28) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Phoenix Feb 28 23:59 (2027) (today 2027-02-28) wc 40d ago: "WC Overdue 33d"
+PASS  America/Phoenix Feb 28 23:59 (2027) (today 2027-02-28) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Phoenix Feb 28 23:59 (2027) (today 2027-02-28) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Phoenix Feb 28 23:59 (2027) (today 2027-02-28) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Phoenix Feb 28 23:59 (2027) (today 2027-02-28) test every 14, last 14d ago: due today
+PASS  America/Phoenix Feb 28 23:59 (2027) (today 2027-02-28) dose every 3, last 5d ago: overdue 2d
+PASS  America/Phoenix Feb 28 23:59 (2027) (today 2027-02-28) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Phoenix Feb 28 23:59 (2027) (today 2027-02-28) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Phoenix Feb 28 23:59 (2027) (today 2027-02-28) dueSchedule(14): 14 days, dates and wording
+PASS  America/Phoenix Mar 1 00:01 (2027) (today 2027-03-01) page's today
+PASS  America/Phoenix Mar 1 00:01 (2027) (today 2027-03-01) wc 0d ago: "WC In 7d"
+PASS  America/Phoenix Mar 1 00:01 (2027) (today 2027-03-01) wc 0d ago: tile "Last WC Today"
+PASS  America/Phoenix Mar 1 00:01 (2027) (today 2027-03-01) wc 1d ago: "WC In 6d"
+PASS  America/Phoenix Mar 1 00:01 (2027) (today 2027-03-01) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Phoenix Mar 1 00:01 (2027) (today 2027-03-01) wc 6d ago: "WC In 1d"
+PASS  America/Phoenix Mar 1 00:01 (2027) (today 2027-03-01) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Phoenix Mar 1 00:01 (2027) (today 2027-03-01) wc 7d ago: "WC Due Today"
+PASS  America/Phoenix Mar 1 00:01 (2027) (today 2027-03-01) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Phoenix Mar 1 00:01 (2027) (today 2027-03-01) wc 8d ago: "WC Overdue 1d"
+PASS  America/Phoenix Mar 1 00:01 (2027) (today 2027-03-01) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Phoenix Mar 1 00:01 (2027) (today 2027-03-01) wc 40d ago: "WC Overdue 33d"
+PASS  America/Phoenix Mar 1 00:01 (2027) (today 2027-03-01) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Phoenix Mar 1 00:01 (2027) (today 2027-03-01) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Phoenix Mar 1 00:01 (2027) (today 2027-03-01) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Phoenix Mar 1 00:01 (2027) (today 2027-03-01) test every 14, last 14d ago: due today
+PASS  America/Phoenix Mar 1 00:01 (2027) (today 2027-03-01) dose every 3, last 5d ago: overdue 2d
+PASS  America/Phoenix Mar 1 00:01 (2027) (today 2027-03-01) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Phoenix Mar 1 00:01 (2027) (today 2027-03-01) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Phoenix Mar 1 00:01 (2027) (today 2027-03-01) dueSchedule(14): 14 days, dates and wording
+PASS  America/Phoenix Feb 29 (2028) (today 2028-02-29) page's today
+PASS  America/Phoenix Feb 29 (2028) (today 2028-02-29) wc 0d ago: "WC In 7d"
+PASS  America/Phoenix Feb 29 (2028) (today 2028-02-29) wc 0d ago: tile "Last WC Today"
+PASS  America/Phoenix Feb 29 (2028) (today 2028-02-29) wc 1d ago: "WC In 6d"
+PASS  America/Phoenix Feb 29 (2028) (today 2028-02-29) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Phoenix Feb 29 (2028) (today 2028-02-29) wc 6d ago: "WC In 1d"
+PASS  America/Phoenix Feb 29 (2028) (today 2028-02-29) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Phoenix Feb 29 (2028) (today 2028-02-29) wc 7d ago: "WC Due Today"
+PASS  America/Phoenix Feb 29 (2028) (today 2028-02-29) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Phoenix Feb 29 (2028) (today 2028-02-29) wc 8d ago: "WC Overdue 1d"
+PASS  America/Phoenix Feb 29 (2028) (today 2028-02-29) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Phoenix Feb 29 (2028) (today 2028-02-29) wc 40d ago: "WC Overdue 33d"
+PASS  America/Phoenix Feb 29 (2028) (today 2028-02-29) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Phoenix Feb 29 (2028) (today 2028-02-29) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Phoenix Feb 29 (2028) (today 2028-02-29) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Phoenix Feb 29 (2028) (today 2028-02-29) test every 14, last 14d ago: due today
+PASS  America/Phoenix Feb 29 (2028) (today 2028-02-29) dose every 3, last 5d ago: overdue 2d
+PASS  America/Phoenix Feb 29 (2028) (today 2028-02-29) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Phoenix Feb 29 (2028) (today 2028-02-29) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Phoenix Feb 29 (2028) (today 2028-02-29) dueSchedule(14): 14 days, dates and wording
+PASS  America/Phoenix Mar 1 (2028) (today 2028-03-01) page's today
+PASS  America/Phoenix Mar 1 (2028) (today 2028-03-01) wc 0d ago: "WC In 7d"
+PASS  America/Phoenix Mar 1 (2028) (today 2028-03-01) wc 0d ago: tile "Last WC Today"
+PASS  America/Phoenix Mar 1 (2028) (today 2028-03-01) wc 1d ago: "WC In 6d"
+PASS  America/Phoenix Mar 1 (2028) (today 2028-03-01) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Phoenix Mar 1 (2028) (today 2028-03-01) wc 6d ago: "WC In 1d"
+PASS  America/Phoenix Mar 1 (2028) (today 2028-03-01) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Phoenix Mar 1 (2028) (today 2028-03-01) wc 7d ago: "WC Due Today"
+PASS  America/Phoenix Mar 1 (2028) (today 2028-03-01) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Phoenix Mar 1 (2028) (today 2028-03-01) wc 8d ago: "WC Overdue 1d"
+PASS  America/Phoenix Mar 1 (2028) (today 2028-03-01) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Phoenix Mar 1 (2028) (today 2028-03-01) wc 40d ago: "WC Overdue 33d"
+PASS  America/Phoenix Mar 1 (2028) (today 2028-03-01) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Phoenix Mar 1 (2028) (today 2028-03-01) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Phoenix Mar 1 (2028) (today 2028-03-01) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Phoenix Mar 1 (2028) (today 2028-03-01) test every 14, last 14d ago: due today
+PASS  America/Phoenix Mar 1 (2028) (today 2028-03-01) dose every 3, last 5d ago: overdue 2d
+PASS  America/Phoenix Mar 1 (2028) (today 2028-03-01) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Phoenix Mar 1 (2028) (today 2028-03-01) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Phoenix Mar 1 (2028) (today 2028-03-01) dueSchedule(14): 14 days, dates and wording
+PASS  America/Phoenix Dec 31 23:59 (today 2026-12-31) page's today
+PASS  America/Phoenix Dec 31 23:59 (today 2026-12-31) wc 0d ago: "WC In 7d"
+PASS  America/Phoenix Dec 31 23:59 (today 2026-12-31) wc 0d ago: tile "Last WC Today"
+PASS  America/Phoenix Dec 31 23:59 (today 2026-12-31) wc 1d ago: "WC In 6d"
+PASS  America/Phoenix Dec 31 23:59 (today 2026-12-31) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Phoenix Dec 31 23:59 (today 2026-12-31) wc 6d ago: "WC In 1d"
+PASS  America/Phoenix Dec 31 23:59 (today 2026-12-31) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Phoenix Dec 31 23:59 (today 2026-12-31) wc 7d ago: "WC Due Today"
+PASS  America/Phoenix Dec 31 23:59 (today 2026-12-31) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Phoenix Dec 31 23:59 (today 2026-12-31) wc 8d ago: "WC Overdue 1d"
+PASS  America/Phoenix Dec 31 23:59 (today 2026-12-31) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Phoenix Dec 31 23:59 (today 2026-12-31) wc 40d ago: "WC Overdue 33d"
+PASS  America/Phoenix Dec 31 23:59 (today 2026-12-31) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Phoenix Dec 31 23:59 (today 2026-12-31) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Phoenix Dec 31 23:59 (today 2026-12-31) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Phoenix Dec 31 23:59 (today 2026-12-31) test every 14, last 14d ago: due today
+PASS  America/Phoenix Dec 31 23:59 (today 2026-12-31) dose every 3, last 5d ago: overdue 2d
+PASS  America/Phoenix Dec 31 23:59 (today 2026-12-31) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Phoenix Dec 31 23:59 (today 2026-12-31) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Phoenix Dec 31 23:59 (today 2026-12-31) dueSchedule(14): 14 days, dates and wording
+PASS  America/Phoenix Jan 1 00:00 (today 2027-01-01) page's today
+PASS  America/Phoenix Jan 1 00:00 (today 2027-01-01) wc 0d ago: "WC In 7d"
+PASS  America/Phoenix Jan 1 00:00 (today 2027-01-01) wc 0d ago: tile "Last WC Today"
+PASS  America/Phoenix Jan 1 00:00 (today 2027-01-01) wc 1d ago: "WC In 6d"
+PASS  America/Phoenix Jan 1 00:00 (today 2027-01-01) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Phoenix Jan 1 00:00 (today 2027-01-01) wc 6d ago: "WC In 1d"
+PASS  America/Phoenix Jan 1 00:00 (today 2027-01-01) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Phoenix Jan 1 00:00 (today 2027-01-01) wc 7d ago: "WC Due Today"
+PASS  America/Phoenix Jan 1 00:00 (today 2027-01-01) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Phoenix Jan 1 00:00 (today 2027-01-01) wc 8d ago: "WC Overdue 1d"
+PASS  America/Phoenix Jan 1 00:00 (today 2027-01-01) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Phoenix Jan 1 00:00 (today 2027-01-01) wc 40d ago: "WC Overdue 33d"
+PASS  America/Phoenix Jan 1 00:00 (today 2027-01-01) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Phoenix Jan 1 00:00 (today 2027-01-01) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Phoenix Jan 1 00:00 (today 2027-01-01) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Phoenix Jan 1 00:00 (today 2027-01-01) test every 14, last 14d ago: due today
+PASS  America/Phoenix Jan 1 00:00 (today 2027-01-01) dose every 3, last 5d ago: overdue 2d
+PASS  America/Phoenix Jan 1 00:00 (today 2027-01-01) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Phoenix Jan 1 00:00 (today 2027-01-01) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Phoenix Jan 1 00:00 (today 2027-01-01) dueSchedule(14): 14 days, dates and wording
+PASS  America/Phoenix midnight (today 2026-12-18) page's today
+PASS  America/Phoenix midnight (today 2026-12-18) wc 0d ago: "WC In 7d"
+PASS  America/Phoenix midnight (today 2026-12-18) wc 0d ago: tile "Last WC Today"
+PASS  America/Phoenix midnight (today 2026-12-18) wc 1d ago: "WC In 6d"
+PASS  America/Phoenix midnight (today 2026-12-18) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Phoenix midnight (today 2026-12-18) wc 6d ago: "WC In 1d"
+PASS  America/Phoenix midnight (today 2026-12-18) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Phoenix midnight (today 2026-12-18) wc 7d ago: "WC Due Today"
+PASS  America/Phoenix midnight (today 2026-12-18) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Phoenix midnight (today 2026-12-18) wc 8d ago: "WC Overdue 1d"
+PASS  America/Phoenix midnight (today 2026-12-18) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Phoenix midnight (today 2026-12-18) wc 40d ago: "WC Overdue 33d"
+PASS  America/Phoenix midnight (today 2026-12-18) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Phoenix midnight (today 2026-12-18) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Phoenix midnight (today 2026-12-18) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Phoenix midnight (today 2026-12-18) test every 14, last 14d ago: due today
+PASS  America/Phoenix midnight (today 2026-12-18) dose every 3, last 5d ago: overdue 2d
+PASS  America/Phoenix midnight (today 2026-12-18) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Phoenix midnight (today 2026-12-18) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Phoenix midnight (today 2026-12-18) dueSchedule(14): 14 days, dates and wording
+PASS  America/Phoenix US DST end: WC logged at 23:59 is dated 2026-11-01
+PASS  America/Phoenix US DST end: right after, "WC In 7d" and "Last WC Today"
+PASS  America/Phoenix US DST end: two minutes later (2026-11-02), "WC In 6d" and "Last WC Yesterday"
+PASS  America/Phoenix UK DST end: WC logged at 23:59 is dated 2026-10-25
+PASS  America/Phoenix UK DST end: right after, "WC In 7d" and "Last WC Today"
+PASS  America/Phoenix UK DST end: two minutes later (2026-10-26), "WC In 6d" and "Last WC Yesterday"
+PASS  America/Phoenix year end: WC logged at 23:59 is dated 2026-12-31
+PASS  America/Phoenix year end: right after, "WC In 7d" and "Last WC Today"
+PASS  America/Phoenix year end: two minutes later (2027-01-01), "WC In 6d" and "Last WC Yesterday"
+PASS  America/Phoenix leap day: WC logged at 23:59 is dated 2028-02-28
+PASS  America/Phoenix leap day: right after, "WC In 7d" and "Last WC Today"
+PASS  America/Phoenix leap day: two minutes later (2028-02-29), "WC In 6d" and "Last WC Yesterday"
+PASS  America/Phoenix US clocks-back day: WC at 00:10 today, then one backdated to yesterday at 23:30: the list keeps them in date order
+PASS  America/Phoenix US clocks-back day: the tile still says "Last WC Today" and "WC In 7d"
+PASS  America/Phoenix UK clocks-back day: WC at 00:10 today, then one backdated to yesterday at 23:30: the list keeps them in date order
+PASS  America/Phoenix UK clocks-back day: the tile still says "Last WC Today" and "WC In 7d"
+INFO  America/Phoenix WC dated tomorrow: saved "2026-12-19", tile " Fut WC In 8d Last WC Tomorrow · 25% No Livestock Listed ", status "WC In 8d"
+PASS  America/Phoenix WC dated tomorrow: the tile does not say "Last WC In 1d"
+PASS  America/Phoenix WC dated 2 days ahead is refused
+INFO  °C popup after logging 26.7 °C against a 76–80 °F target: "Temp 26.7°C ✏️✕ Tank DetailsWater ChangesOnly As Needed (No Schedule)"; tile " Temp No Livestock Listed "
+PASS  °C: the tile's warning badge shows the reading in °C (26.7), not the stored °F number
+PASS  °C: the target is shown as 24.4–26.7
+PASS  °C: a reading of 26.7 °C (the target's own top, as shown) counts as in range
+PASS  °C: a reading of 24.4 °C (the target's own bottom, as shown) counts as in range
+PASS  °C edit box shows 78 °F as 25.6
+PASS  °C: editing only the note keeps 78 °F exactly
+PASS  America/Phoenix reminders, fall back: 13 days (today's 09:00 has passed), each at 09:00 local
+PASS  America/Phoenix reminders, spring forward: 13 days (today's 09:00 has passed), each at 09:00 local
+PASS  America/Phoenix reminders, spring forward, 2:30 AM: 13 days (today's 02:30 has passed), each at 02:30 local
+PASS  America/Phoenix reminders, UK fall back: 13 days (today's 09:00 has passed), each at 09:00 local
+INFO  America/Phoenix fall back: first 2026-10-27 09:00, last 2026-11-08 09:00, status line "Next Reminder: Tue, Oct 27 At 9:00 AM."
+INFO  America/Phoenix spring forward: first 2026-03-03 09:00, last 2026-03-15 09:00, status line "Next Reminder: Tue, Mar 3 At 9:00 AM."
+INFO  America/Phoenix spring forward, 2:30 AM: first 2026-03-03 02:30, last 2026-03-15 02:30, status line "Next Reminder: Tue, Mar 3 At 2:30 AM."
+INFO  America/Phoenix UK fall back: first 2026-10-21 09:00, last 2026-11-02 09:00, status line "Next Reminder: Wed, Oct 21 At 9:00 AM."
+
+America/Phoenix: 388 passed, 0 failed
+
+==== TZ=America/Denver ====
+PASS  America/Denver DST start (US) (today 2026-03-08) page's today
+PASS  America/Denver DST start (US) (today 2026-03-08) wc 0d ago: "WC In 7d"
+PASS  America/Denver DST start (US) (today 2026-03-08) wc 0d ago: tile "Last WC Today"
+PASS  America/Denver DST start (US) (today 2026-03-08) wc 1d ago: "WC In 6d"
+PASS  America/Denver DST start (US) (today 2026-03-08) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Denver DST start (US) (today 2026-03-08) wc 6d ago: "WC In 1d"
+PASS  America/Denver DST start (US) (today 2026-03-08) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Denver DST start (US) (today 2026-03-08) wc 7d ago: "WC Due Today"
+PASS  America/Denver DST start (US) (today 2026-03-08) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Denver DST start (US) (today 2026-03-08) wc 8d ago: "WC Overdue 1d"
+PASS  America/Denver DST start (US) (today 2026-03-08) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Denver DST start (US) (today 2026-03-08) wc 40d ago: "WC Overdue 33d"
+PASS  America/Denver DST start (US) (today 2026-03-08) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Denver DST start (US) (today 2026-03-08) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Denver DST start (US) (today 2026-03-08) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Denver DST start (US) (today 2026-03-08) test every 14, last 14d ago: due today
+PASS  America/Denver DST start (US) (today 2026-03-08) dose every 3, last 5d ago: overdue 2d
+PASS  America/Denver DST start (US) (today 2026-03-08) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Denver DST start (US) (today 2026-03-08) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Denver DST start (US) (today 2026-03-08) dueSchedule(14): 14 days, dates and wording
+PASS  America/Denver DST start (US) +1h (today 2026-03-08) page's today
+PASS  America/Denver DST start (US) +1h (today 2026-03-08) wc 0d ago: "WC In 7d"
+PASS  America/Denver DST start (US) +1h (today 2026-03-08) wc 0d ago: tile "Last WC Today"
+PASS  America/Denver DST start (US) +1h (today 2026-03-08) wc 1d ago: "WC In 6d"
+PASS  America/Denver DST start (US) +1h (today 2026-03-08) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Denver DST start (US) +1h (today 2026-03-08) wc 6d ago: "WC In 1d"
+PASS  America/Denver DST start (US) +1h (today 2026-03-08) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Denver DST start (US) +1h (today 2026-03-08) wc 7d ago: "WC Due Today"
+PASS  America/Denver DST start (US) +1h (today 2026-03-08) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Denver DST start (US) +1h (today 2026-03-08) wc 8d ago: "WC Overdue 1d"
+PASS  America/Denver DST start (US) +1h (today 2026-03-08) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Denver DST start (US) +1h (today 2026-03-08) wc 40d ago: "WC Overdue 33d"
+PASS  America/Denver DST start (US) +1h (today 2026-03-08) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Denver DST start (US) +1h (today 2026-03-08) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Denver DST start (US) +1h (today 2026-03-08) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Denver DST start (US) +1h (today 2026-03-08) test every 14, last 14d ago: due today
+PASS  America/Denver DST start (US) +1h (today 2026-03-08) dose every 3, last 5d ago: overdue 2d
+PASS  America/Denver DST start (US) +1h (today 2026-03-08) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Denver DST start (US) +1h (today 2026-03-08) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Denver DST start (US) +1h (today 2026-03-08) dueSchedule(14): 14 days, dates and wording
+PASS  America/Denver DST end (US) (today 2026-11-01) page's today
+PASS  America/Denver DST end (US) (today 2026-11-01) wc 0d ago: "WC In 7d"
+PASS  America/Denver DST end (US) (today 2026-11-01) wc 0d ago: tile "Last WC Today"
+PASS  America/Denver DST end (US) (today 2026-11-01) wc 1d ago: "WC In 6d"
+PASS  America/Denver DST end (US) (today 2026-11-01) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Denver DST end (US) (today 2026-11-01) wc 6d ago: "WC In 1d"
+PASS  America/Denver DST end (US) (today 2026-11-01) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Denver DST end (US) (today 2026-11-01) wc 7d ago: "WC Due Today"
+PASS  America/Denver DST end (US) (today 2026-11-01) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Denver DST end (US) (today 2026-11-01) wc 8d ago: "WC Overdue 1d"
+PASS  America/Denver DST end (US) (today 2026-11-01) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Denver DST end (US) (today 2026-11-01) wc 40d ago: "WC Overdue 33d"
+PASS  America/Denver DST end (US) (today 2026-11-01) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Denver DST end (US) (today 2026-11-01) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Denver DST end (US) (today 2026-11-01) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Denver DST end (US) (today 2026-11-01) test every 14, last 14d ago: due today
+PASS  America/Denver DST end (US) (today 2026-11-01) dose every 3, last 5d ago: overdue 2d
+PASS  America/Denver DST end (US) (today 2026-11-01) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Denver DST end (US) (today 2026-11-01) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Denver DST end (US) (today 2026-11-01) dueSchedule(14): 14 days, dates and wording
+PASS  America/Denver DST end (US) repeat hour (today 2026-11-01) page's today
+PASS  America/Denver DST end (US) repeat hour (today 2026-11-01) wc 0d ago: "WC In 7d"
+PASS  America/Denver DST end (US) repeat hour (today 2026-11-01) wc 0d ago: tile "Last WC Today"
+PASS  America/Denver DST end (US) repeat hour (today 2026-11-01) wc 1d ago: "WC In 6d"
+PASS  America/Denver DST end (US) repeat hour (today 2026-11-01) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Denver DST end (US) repeat hour (today 2026-11-01) wc 6d ago: "WC In 1d"
+PASS  America/Denver DST end (US) repeat hour (today 2026-11-01) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Denver DST end (US) repeat hour (today 2026-11-01) wc 7d ago: "WC Due Today"
+PASS  America/Denver DST end (US) repeat hour (today 2026-11-01) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Denver DST end (US) repeat hour (today 2026-11-01) wc 8d ago: "WC Overdue 1d"
+PASS  America/Denver DST end (US) repeat hour (today 2026-11-01) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Denver DST end (US) repeat hour (today 2026-11-01) wc 40d ago: "WC Overdue 33d"
+PASS  America/Denver DST end (US) repeat hour (today 2026-11-01) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Denver DST end (US) repeat hour (today 2026-11-01) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Denver DST end (US) repeat hour (today 2026-11-01) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Denver DST end (US) repeat hour (today 2026-11-01) test every 14, last 14d ago: due today
+PASS  America/Denver DST end (US) repeat hour (today 2026-11-01) dose every 3, last 5d ago: overdue 2d
+PASS  America/Denver DST end (US) repeat hour (today 2026-11-01) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Denver DST end (US) repeat hour (today 2026-11-01) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Denver DST end (US) repeat hour (today 2026-11-01) dueSchedule(14): 14 days, dates and wording
+PASS  America/Denver DST end (US) late (today 2026-11-01) page's today
+PASS  America/Denver DST end (US) late (today 2026-11-01) wc 0d ago: "WC In 7d"
+PASS  America/Denver DST end (US) late (today 2026-11-01) wc 0d ago: tile "Last WC Today"
+PASS  America/Denver DST end (US) late (today 2026-11-01) wc 1d ago: "WC In 6d"
+PASS  America/Denver DST end (US) late (today 2026-11-01) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Denver DST end (US) late (today 2026-11-01) wc 6d ago: "WC In 1d"
+PASS  America/Denver DST end (US) late (today 2026-11-01) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Denver DST end (US) late (today 2026-11-01) wc 7d ago: "WC Due Today"
+PASS  America/Denver DST end (US) late (today 2026-11-01) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Denver DST end (US) late (today 2026-11-01) wc 8d ago: "WC Overdue 1d"
+PASS  America/Denver DST end (US) late (today 2026-11-01) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Denver DST end (US) late (today 2026-11-01) wc 40d ago: "WC Overdue 33d"
+PASS  America/Denver DST end (US) late (today 2026-11-01) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Denver DST end (US) late (today 2026-11-01) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Denver DST end (US) late (today 2026-11-01) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Denver DST end (US) late (today 2026-11-01) test every 14, last 14d ago: due today
+PASS  America/Denver DST end (US) late (today 2026-11-01) dose every 3, last 5d ago: overdue 2d
+PASS  America/Denver DST end (US) late (today 2026-11-01) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Denver DST end (US) late (today 2026-11-01) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Denver DST end (US) late (today 2026-11-01) dueSchedule(14): 14 days, dates and wording
+PASS  America/Denver DST start (UK) (today 2026-03-29) page's today
+PASS  America/Denver DST start (UK) (today 2026-03-29) wc 0d ago: "WC In 7d"
+PASS  America/Denver DST start (UK) (today 2026-03-29) wc 0d ago: tile "Last WC Today"
+PASS  America/Denver DST start (UK) (today 2026-03-29) wc 1d ago: "WC In 6d"
+PASS  America/Denver DST start (UK) (today 2026-03-29) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Denver DST start (UK) (today 2026-03-29) wc 6d ago: "WC In 1d"
+PASS  America/Denver DST start (UK) (today 2026-03-29) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Denver DST start (UK) (today 2026-03-29) wc 7d ago: "WC Due Today"
+PASS  America/Denver DST start (UK) (today 2026-03-29) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Denver DST start (UK) (today 2026-03-29) wc 8d ago: "WC Overdue 1d"
+PASS  America/Denver DST start (UK) (today 2026-03-29) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Denver DST start (UK) (today 2026-03-29) wc 40d ago: "WC Overdue 33d"
+PASS  America/Denver DST start (UK) (today 2026-03-29) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Denver DST start (UK) (today 2026-03-29) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Denver DST start (UK) (today 2026-03-29) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Denver DST start (UK) (today 2026-03-29) test every 14, last 14d ago: due today
+PASS  America/Denver DST start (UK) (today 2026-03-29) dose every 3, last 5d ago: overdue 2d
+PASS  America/Denver DST start (UK) (today 2026-03-29) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Denver DST start (UK) (today 2026-03-29) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Denver DST start (UK) (today 2026-03-29) dueSchedule(14): 14 days, dates and wording
+PASS  America/Denver DST start (UK) +1h (today 2026-03-29) page's today
+PASS  America/Denver DST start (UK) +1h (today 2026-03-29) wc 0d ago: "WC In 7d"
+PASS  America/Denver DST start (UK) +1h (today 2026-03-29) wc 0d ago: tile "Last WC Today"
+PASS  America/Denver DST start (UK) +1h (today 2026-03-29) wc 1d ago: "WC In 6d"
+PASS  America/Denver DST start (UK) +1h (today 2026-03-29) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Denver DST start (UK) +1h (today 2026-03-29) wc 6d ago: "WC In 1d"
+PASS  America/Denver DST start (UK) +1h (today 2026-03-29) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Denver DST start (UK) +1h (today 2026-03-29) wc 7d ago: "WC Due Today"
+PASS  America/Denver DST start (UK) +1h (today 2026-03-29) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Denver DST start (UK) +1h (today 2026-03-29) wc 8d ago: "WC Overdue 1d"
+PASS  America/Denver DST start (UK) +1h (today 2026-03-29) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Denver DST start (UK) +1h (today 2026-03-29) wc 40d ago: "WC Overdue 33d"
+PASS  America/Denver DST start (UK) +1h (today 2026-03-29) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Denver DST start (UK) +1h (today 2026-03-29) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Denver DST start (UK) +1h (today 2026-03-29) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Denver DST start (UK) +1h (today 2026-03-29) test every 14, last 14d ago: due today
+PASS  America/Denver DST start (UK) +1h (today 2026-03-29) dose every 3, last 5d ago: overdue 2d
+PASS  America/Denver DST start (UK) +1h (today 2026-03-29) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Denver DST start (UK) +1h (today 2026-03-29) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Denver DST start (UK) +1h (today 2026-03-29) dueSchedule(14): 14 days, dates and wording
+PASS  America/Denver DST end (UK) (today 2026-10-25) page's today
+PASS  America/Denver DST end (UK) (today 2026-10-25) wc 0d ago: "WC In 7d"
+PASS  America/Denver DST end (UK) (today 2026-10-25) wc 0d ago: tile "Last WC Today"
+PASS  America/Denver DST end (UK) (today 2026-10-25) wc 1d ago: "WC In 6d"
+PASS  America/Denver DST end (UK) (today 2026-10-25) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Denver DST end (UK) (today 2026-10-25) wc 6d ago: "WC In 1d"
+PASS  America/Denver DST end (UK) (today 2026-10-25) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Denver DST end (UK) (today 2026-10-25) wc 7d ago: "WC Due Today"
+PASS  America/Denver DST end (UK) (today 2026-10-25) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Denver DST end (UK) (today 2026-10-25) wc 8d ago: "WC Overdue 1d"
+PASS  America/Denver DST end (UK) (today 2026-10-25) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Denver DST end (UK) (today 2026-10-25) wc 40d ago: "WC Overdue 33d"
+PASS  America/Denver DST end (UK) (today 2026-10-25) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Denver DST end (UK) (today 2026-10-25) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Denver DST end (UK) (today 2026-10-25) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Denver DST end (UK) (today 2026-10-25) test every 14, last 14d ago: due today
+PASS  America/Denver DST end (UK) (today 2026-10-25) dose every 3, last 5d ago: overdue 2d
+PASS  America/Denver DST end (UK) (today 2026-10-25) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Denver DST end (UK) (today 2026-10-25) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Denver DST end (UK) (today 2026-10-25) dueSchedule(14): 14 days, dates and wording
+PASS  America/Denver DST end (UK) late (today 2026-10-25) page's today
+PASS  America/Denver DST end (UK) late (today 2026-10-25) wc 0d ago: "WC In 7d"
+PASS  America/Denver DST end (UK) late (today 2026-10-25) wc 0d ago: tile "Last WC Today"
+PASS  America/Denver DST end (UK) late (today 2026-10-25) wc 1d ago: "WC In 6d"
+PASS  America/Denver DST end (UK) late (today 2026-10-25) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Denver DST end (UK) late (today 2026-10-25) wc 6d ago: "WC In 1d"
+PASS  America/Denver DST end (UK) late (today 2026-10-25) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Denver DST end (UK) late (today 2026-10-25) wc 7d ago: "WC Due Today"
+PASS  America/Denver DST end (UK) late (today 2026-10-25) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Denver DST end (UK) late (today 2026-10-25) wc 8d ago: "WC Overdue 1d"
+PASS  America/Denver DST end (UK) late (today 2026-10-25) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Denver DST end (UK) late (today 2026-10-25) wc 40d ago: "WC Overdue 33d"
+PASS  America/Denver DST end (UK) late (today 2026-10-25) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Denver DST end (UK) late (today 2026-10-25) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Denver DST end (UK) late (today 2026-10-25) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Denver DST end (UK) late (today 2026-10-25) test every 14, last 14d ago: due today
+PASS  America/Denver DST end (UK) late (today 2026-10-25) dose every 3, last 5d ago: overdue 2d
+PASS  America/Denver DST end (UK) late (today 2026-10-25) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Denver DST end (UK) late (today 2026-10-25) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Denver DST end (UK) late (today 2026-10-25) dueSchedule(14): 14 days, dates and wording
+PASS  America/Denver Jan 31 23:59 (today 2026-01-31) page's today
+PASS  America/Denver Jan 31 23:59 (today 2026-01-31) wc 0d ago: "WC In 7d"
+PASS  America/Denver Jan 31 23:59 (today 2026-01-31) wc 0d ago: tile "Last WC Today"
+PASS  America/Denver Jan 31 23:59 (today 2026-01-31) wc 1d ago: "WC In 6d"
+PASS  America/Denver Jan 31 23:59 (today 2026-01-31) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Denver Jan 31 23:59 (today 2026-01-31) wc 6d ago: "WC In 1d"
+PASS  America/Denver Jan 31 23:59 (today 2026-01-31) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Denver Jan 31 23:59 (today 2026-01-31) wc 7d ago: "WC Due Today"
+PASS  America/Denver Jan 31 23:59 (today 2026-01-31) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Denver Jan 31 23:59 (today 2026-01-31) wc 8d ago: "WC Overdue 1d"
+PASS  America/Denver Jan 31 23:59 (today 2026-01-31) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Denver Jan 31 23:59 (today 2026-01-31) wc 40d ago: "WC Overdue 33d"
+PASS  America/Denver Jan 31 23:59 (today 2026-01-31) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Denver Jan 31 23:59 (today 2026-01-31) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Denver Jan 31 23:59 (today 2026-01-31) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Denver Jan 31 23:59 (today 2026-01-31) test every 14, last 14d ago: due today
+PASS  America/Denver Jan 31 23:59 (today 2026-01-31) dose every 3, last 5d ago: overdue 2d
+PASS  America/Denver Jan 31 23:59 (today 2026-01-31) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Denver Jan 31 23:59 (today 2026-01-31) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Denver Jan 31 23:59 (today 2026-01-31) dueSchedule(14): 14 days, dates and wording
+PASS  America/Denver Feb 1 00:00 (today 2026-02-01) page's today
+PASS  America/Denver Feb 1 00:00 (today 2026-02-01) wc 0d ago: "WC In 7d"
+PASS  America/Denver Feb 1 00:00 (today 2026-02-01) wc 0d ago: tile "Last WC Today"
+PASS  America/Denver Feb 1 00:00 (today 2026-02-01) wc 1d ago: "WC In 6d"
+PASS  America/Denver Feb 1 00:00 (today 2026-02-01) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Denver Feb 1 00:00 (today 2026-02-01) wc 6d ago: "WC In 1d"
+PASS  America/Denver Feb 1 00:00 (today 2026-02-01) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Denver Feb 1 00:00 (today 2026-02-01) wc 7d ago: "WC Due Today"
+PASS  America/Denver Feb 1 00:00 (today 2026-02-01) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Denver Feb 1 00:00 (today 2026-02-01) wc 8d ago: "WC Overdue 1d"
+PASS  America/Denver Feb 1 00:00 (today 2026-02-01) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Denver Feb 1 00:00 (today 2026-02-01) wc 40d ago: "WC Overdue 33d"
+PASS  America/Denver Feb 1 00:00 (today 2026-02-01) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Denver Feb 1 00:00 (today 2026-02-01) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Denver Feb 1 00:00 (today 2026-02-01) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Denver Feb 1 00:00 (today 2026-02-01) test every 14, last 14d ago: due today
+PASS  America/Denver Feb 1 00:00 (today 2026-02-01) dose every 3, last 5d ago: overdue 2d
+PASS  America/Denver Feb 1 00:00 (today 2026-02-01) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Denver Feb 1 00:00 (today 2026-02-01) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Denver Feb 1 00:00 (today 2026-02-01) dueSchedule(14): 14 days, dates and wording
+PASS  America/Denver Feb 28 23:59 (2027) (today 2027-02-28) page's today
+PASS  America/Denver Feb 28 23:59 (2027) (today 2027-02-28) wc 0d ago: "WC In 7d"
+PASS  America/Denver Feb 28 23:59 (2027) (today 2027-02-28) wc 0d ago: tile "Last WC Today"
+PASS  America/Denver Feb 28 23:59 (2027) (today 2027-02-28) wc 1d ago: "WC In 6d"
+PASS  America/Denver Feb 28 23:59 (2027) (today 2027-02-28) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Denver Feb 28 23:59 (2027) (today 2027-02-28) wc 6d ago: "WC In 1d"
+PASS  America/Denver Feb 28 23:59 (2027) (today 2027-02-28) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Denver Feb 28 23:59 (2027) (today 2027-02-28) wc 7d ago: "WC Due Today"
+PASS  America/Denver Feb 28 23:59 (2027) (today 2027-02-28) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Denver Feb 28 23:59 (2027) (today 2027-02-28) wc 8d ago: "WC Overdue 1d"
+PASS  America/Denver Feb 28 23:59 (2027) (today 2027-02-28) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Denver Feb 28 23:59 (2027) (today 2027-02-28) wc 40d ago: "WC Overdue 33d"
+PASS  America/Denver Feb 28 23:59 (2027) (today 2027-02-28) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Denver Feb 28 23:59 (2027) (today 2027-02-28) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Denver Feb 28 23:59 (2027) (today 2027-02-28) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Denver Feb 28 23:59 (2027) (today 2027-02-28) test every 14, last 14d ago: due today
+PASS  America/Denver Feb 28 23:59 (2027) (today 2027-02-28) dose every 3, last 5d ago: overdue 2d
+PASS  America/Denver Feb 28 23:59 (2027) (today 2027-02-28) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Denver Feb 28 23:59 (2027) (today 2027-02-28) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Denver Feb 28 23:59 (2027) (today 2027-02-28) dueSchedule(14): 14 days, dates and wording
+PASS  America/Denver Mar 1 00:01 (2027) (today 2027-03-01) page's today
+PASS  America/Denver Mar 1 00:01 (2027) (today 2027-03-01) wc 0d ago: "WC In 7d"
+PASS  America/Denver Mar 1 00:01 (2027) (today 2027-03-01) wc 0d ago: tile "Last WC Today"
+PASS  America/Denver Mar 1 00:01 (2027) (today 2027-03-01) wc 1d ago: "WC In 6d"
+PASS  America/Denver Mar 1 00:01 (2027) (today 2027-03-01) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Denver Mar 1 00:01 (2027) (today 2027-03-01) wc 6d ago: "WC In 1d"
+PASS  America/Denver Mar 1 00:01 (2027) (today 2027-03-01) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Denver Mar 1 00:01 (2027) (today 2027-03-01) wc 7d ago: "WC Due Today"
+PASS  America/Denver Mar 1 00:01 (2027) (today 2027-03-01) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Denver Mar 1 00:01 (2027) (today 2027-03-01) wc 8d ago: "WC Overdue 1d"
+PASS  America/Denver Mar 1 00:01 (2027) (today 2027-03-01) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Denver Mar 1 00:01 (2027) (today 2027-03-01) wc 40d ago: "WC Overdue 33d"
+PASS  America/Denver Mar 1 00:01 (2027) (today 2027-03-01) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Denver Mar 1 00:01 (2027) (today 2027-03-01) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Denver Mar 1 00:01 (2027) (today 2027-03-01) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Denver Mar 1 00:01 (2027) (today 2027-03-01) test every 14, last 14d ago: due today
+PASS  America/Denver Mar 1 00:01 (2027) (today 2027-03-01) dose every 3, last 5d ago: overdue 2d
+PASS  America/Denver Mar 1 00:01 (2027) (today 2027-03-01) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Denver Mar 1 00:01 (2027) (today 2027-03-01) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Denver Mar 1 00:01 (2027) (today 2027-03-01) dueSchedule(14): 14 days, dates and wording
+PASS  America/Denver Feb 29 (2028) (today 2028-02-29) page's today
+PASS  America/Denver Feb 29 (2028) (today 2028-02-29) wc 0d ago: "WC In 7d"
+PASS  America/Denver Feb 29 (2028) (today 2028-02-29) wc 0d ago: tile "Last WC Today"
+PASS  America/Denver Feb 29 (2028) (today 2028-02-29) wc 1d ago: "WC In 6d"
+PASS  America/Denver Feb 29 (2028) (today 2028-02-29) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Denver Feb 29 (2028) (today 2028-02-29) wc 6d ago: "WC In 1d"
+PASS  America/Denver Feb 29 (2028) (today 2028-02-29) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Denver Feb 29 (2028) (today 2028-02-29) wc 7d ago: "WC Due Today"
+PASS  America/Denver Feb 29 (2028) (today 2028-02-29) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Denver Feb 29 (2028) (today 2028-02-29) wc 8d ago: "WC Overdue 1d"
+PASS  America/Denver Feb 29 (2028) (today 2028-02-29) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Denver Feb 29 (2028) (today 2028-02-29) wc 40d ago: "WC Overdue 33d"
+PASS  America/Denver Feb 29 (2028) (today 2028-02-29) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Denver Feb 29 (2028) (today 2028-02-29) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Denver Feb 29 (2028) (today 2028-02-29) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Denver Feb 29 (2028) (today 2028-02-29) test every 14, last 14d ago: due today
+PASS  America/Denver Feb 29 (2028) (today 2028-02-29) dose every 3, last 5d ago: overdue 2d
+PASS  America/Denver Feb 29 (2028) (today 2028-02-29) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Denver Feb 29 (2028) (today 2028-02-29) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Denver Feb 29 (2028) (today 2028-02-29) dueSchedule(14): 14 days, dates and wording
+PASS  America/Denver Mar 1 (2028) (today 2028-03-01) page's today
+PASS  America/Denver Mar 1 (2028) (today 2028-03-01) wc 0d ago: "WC In 7d"
+PASS  America/Denver Mar 1 (2028) (today 2028-03-01) wc 0d ago: tile "Last WC Today"
+PASS  America/Denver Mar 1 (2028) (today 2028-03-01) wc 1d ago: "WC In 6d"
+PASS  America/Denver Mar 1 (2028) (today 2028-03-01) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Denver Mar 1 (2028) (today 2028-03-01) wc 6d ago: "WC In 1d"
+PASS  America/Denver Mar 1 (2028) (today 2028-03-01) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Denver Mar 1 (2028) (today 2028-03-01) wc 7d ago: "WC Due Today"
+PASS  America/Denver Mar 1 (2028) (today 2028-03-01) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Denver Mar 1 (2028) (today 2028-03-01) wc 8d ago: "WC Overdue 1d"
+PASS  America/Denver Mar 1 (2028) (today 2028-03-01) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Denver Mar 1 (2028) (today 2028-03-01) wc 40d ago: "WC Overdue 33d"
+PASS  America/Denver Mar 1 (2028) (today 2028-03-01) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Denver Mar 1 (2028) (today 2028-03-01) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Denver Mar 1 (2028) (today 2028-03-01) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Denver Mar 1 (2028) (today 2028-03-01) test every 14, last 14d ago: due today
+PASS  America/Denver Mar 1 (2028) (today 2028-03-01) dose every 3, last 5d ago: overdue 2d
+PASS  America/Denver Mar 1 (2028) (today 2028-03-01) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Denver Mar 1 (2028) (today 2028-03-01) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Denver Mar 1 (2028) (today 2028-03-01) dueSchedule(14): 14 days, dates and wording
+PASS  America/Denver Dec 31 23:59 (today 2026-12-31) page's today
+PASS  America/Denver Dec 31 23:59 (today 2026-12-31) wc 0d ago: "WC In 7d"
+PASS  America/Denver Dec 31 23:59 (today 2026-12-31) wc 0d ago: tile "Last WC Today"
+PASS  America/Denver Dec 31 23:59 (today 2026-12-31) wc 1d ago: "WC In 6d"
+PASS  America/Denver Dec 31 23:59 (today 2026-12-31) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Denver Dec 31 23:59 (today 2026-12-31) wc 6d ago: "WC In 1d"
+PASS  America/Denver Dec 31 23:59 (today 2026-12-31) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Denver Dec 31 23:59 (today 2026-12-31) wc 7d ago: "WC Due Today"
+PASS  America/Denver Dec 31 23:59 (today 2026-12-31) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Denver Dec 31 23:59 (today 2026-12-31) wc 8d ago: "WC Overdue 1d"
+PASS  America/Denver Dec 31 23:59 (today 2026-12-31) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Denver Dec 31 23:59 (today 2026-12-31) wc 40d ago: "WC Overdue 33d"
+PASS  America/Denver Dec 31 23:59 (today 2026-12-31) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Denver Dec 31 23:59 (today 2026-12-31) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Denver Dec 31 23:59 (today 2026-12-31) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Denver Dec 31 23:59 (today 2026-12-31) test every 14, last 14d ago: due today
+PASS  America/Denver Dec 31 23:59 (today 2026-12-31) dose every 3, last 5d ago: overdue 2d
+PASS  America/Denver Dec 31 23:59 (today 2026-12-31) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Denver Dec 31 23:59 (today 2026-12-31) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Denver Dec 31 23:59 (today 2026-12-31) dueSchedule(14): 14 days, dates and wording
+PASS  America/Denver Jan 1 00:00 (today 2027-01-01) page's today
+PASS  America/Denver Jan 1 00:00 (today 2027-01-01) wc 0d ago: "WC In 7d"
+PASS  America/Denver Jan 1 00:00 (today 2027-01-01) wc 0d ago: tile "Last WC Today"
+PASS  America/Denver Jan 1 00:00 (today 2027-01-01) wc 1d ago: "WC In 6d"
+PASS  America/Denver Jan 1 00:00 (today 2027-01-01) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Denver Jan 1 00:00 (today 2027-01-01) wc 6d ago: "WC In 1d"
+PASS  America/Denver Jan 1 00:00 (today 2027-01-01) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Denver Jan 1 00:00 (today 2027-01-01) wc 7d ago: "WC Due Today"
+PASS  America/Denver Jan 1 00:00 (today 2027-01-01) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Denver Jan 1 00:00 (today 2027-01-01) wc 8d ago: "WC Overdue 1d"
+PASS  America/Denver Jan 1 00:00 (today 2027-01-01) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Denver Jan 1 00:00 (today 2027-01-01) wc 40d ago: "WC Overdue 33d"
+PASS  America/Denver Jan 1 00:00 (today 2027-01-01) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Denver Jan 1 00:00 (today 2027-01-01) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Denver Jan 1 00:00 (today 2027-01-01) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Denver Jan 1 00:00 (today 2027-01-01) test every 14, last 14d ago: due today
+PASS  America/Denver Jan 1 00:00 (today 2027-01-01) dose every 3, last 5d ago: overdue 2d
+PASS  America/Denver Jan 1 00:00 (today 2027-01-01) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Denver Jan 1 00:00 (today 2027-01-01) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Denver Jan 1 00:00 (today 2027-01-01) dueSchedule(14): 14 days, dates and wording
+PASS  America/Denver midnight (today 2026-12-18) page's today
+PASS  America/Denver midnight (today 2026-12-18) wc 0d ago: "WC In 7d"
+PASS  America/Denver midnight (today 2026-12-18) wc 0d ago: tile "Last WC Today"
+PASS  America/Denver midnight (today 2026-12-18) wc 1d ago: "WC In 6d"
+PASS  America/Denver midnight (today 2026-12-18) wc 1d ago: tile "Last WC Yesterday"
+PASS  America/Denver midnight (today 2026-12-18) wc 6d ago: "WC In 1d"
+PASS  America/Denver midnight (today 2026-12-18) wc 6d ago: tile "Last WC 6d Ago"
+PASS  America/Denver midnight (today 2026-12-18) wc 7d ago: "WC Due Today"
+PASS  America/Denver midnight (today 2026-12-18) wc 7d ago: tile "Last WC 7d Ago"
+PASS  America/Denver midnight (today 2026-12-18) wc 8d ago: "WC Overdue 1d"
+PASS  America/Denver midnight (today 2026-12-18) wc 8d ago: tile "Last WC 8d Ago"
+PASS  America/Denver midnight (today 2026-12-18) wc 40d ago: "WC Overdue 33d"
+PASS  America/Denver midnight (today 2026-12-18) wc 40d ago: tile "Last WC 40d Ago"
+PASS  America/Denver midnight (today 2026-12-18) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  America/Denver midnight (today 2026-12-18) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  America/Denver midnight (today 2026-12-18) test every 14, last 14d ago: due today
+PASS  America/Denver midnight (today 2026-12-18) dose every 3, last 5d ago: overdue 2d
+PASS  America/Denver midnight (today 2026-12-18) feed skips the fast day: "Next Feed In 3d"
+PASS  America/Denver midnight (today 2026-12-18) today is a fast day and feeding is overdue: "Fast Day"
+PASS  America/Denver midnight (today 2026-12-18) dueSchedule(14): 14 days, dates and wording
+PASS  America/Denver US DST end: WC logged at 23:59 is dated 2026-11-01
+PASS  America/Denver US DST end: right after, "WC In 7d" and "Last WC Today"
+PASS  America/Denver US DST end: two minutes later (2026-11-02), "WC In 6d" and "Last WC Yesterday"
+PASS  America/Denver UK DST end: WC logged at 23:59 is dated 2026-10-25
+PASS  America/Denver UK DST end: right after, "WC In 7d" and "Last WC Today"
+PASS  America/Denver UK DST end: two minutes later (2026-10-26), "WC In 6d" and "Last WC Yesterday"
+PASS  America/Denver year end: WC logged at 23:59 is dated 2026-12-31
+PASS  America/Denver year end: right after, "WC In 7d" and "Last WC Today"
+PASS  America/Denver year end: two minutes later (2027-01-01), "WC In 6d" and "Last WC Yesterday"
+PASS  America/Denver leap day: WC logged at 23:59 is dated 2028-02-28
+PASS  America/Denver leap day: right after, "WC In 7d" and "Last WC Today"
+PASS  America/Denver leap day: two minutes later (2028-02-29), "WC In 6d" and "Last WC Yesterday"
+PASS  America/Denver US clocks-back day: WC at 00:10 today, then one backdated to yesterday at 23:30: the list keeps them in date order
+PASS  America/Denver US clocks-back day: the tile still says "Last WC Today" and "WC In 7d"
+PASS  America/Denver UK clocks-back day: WC at 00:10 today, then one backdated to yesterday at 23:30: the list keeps them in date order
+PASS  America/Denver UK clocks-back day: the tile still says "Last WC Today" and "WC In 7d"
+INFO  America/Denver WC dated tomorrow: saved "2026-12-19", tile " Fut WC In 8d Last WC Tomorrow · 25% No Livestock Listed ", status "WC In 8d"
+PASS  America/Denver WC dated tomorrow: the tile does not say "Last WC In 1d"
+PASS  America/Denver WC dated 2 days ahead is refused
+PASS  America/Denver reminders, fall back: 13 days (today's 09:00 has passed), each at 09:00 local
+PASS  America/Denver reminders, spring forward: 13 days (today's 09:00 has passed), each at 09:00 local
+FAIL  America/Denver reminders, spring forward, 2:30 AM: 13 days (today's 02:30 has passed), each at 02:30 local  -> 13 scheduled; differing: ["2026-03-08 03:30"]
+PASS  America/Denver reminders, UK fall back: 13 days (today's 09:00 has passed), each at 09:00 local
+INFO  America/Denver fall back: first 2026-10-27 09:00, last 2026-11-08 09:00, status line "Next Reminder: Tue, Oct 27 At 9:00 AM."
+INFO  America/Denver spring forward: first 2026-03-03 09:00, last 2026-03-15 09:00, status line "Next Reminder: Tue, Mar 3 At 9:00 AM."
+INFO  America/Denver spring forward, 2:30 AM: first 2026-03-03 02:30, last 2026-03-15 02:30, status line "Next Reminder: Tue, Mar 3 At 2:30 AM."
+INFO  America/Denver UK fall back: first 2026-10-21 09:00, last 2026-11-02 09:00, status line "Next Reminder: Wed, Oct 21 At 9:00 AM."
+
+America/Denver: 381 passed, 1 failed
+
+==== TZ=Europe/London ====
+PASS  Europe/London DST start (US) (today 2026-03-08) page's today
+PASS  Europe/London DST start (US) (today 2026-03-08) wc 0d ago: "WC In 7d"
+PASS  Europe/London DST start (US) (today 2026-03-08) wc 0d ago: tile "Last WC Today"
+PASS  Europe/London DST start (US) (today 2026-03-08) wc 1d ago: "WC In 6d"
+PASS  Europe/London DST start (US) (today 2026-03-08) wc 1d ago: tile "Last WC Yesterday"
+PASS  Europe/London DST start (US) (today 2026-03-08) wc 6d ago: "WC In 1d"
+PASS  Europe/London DST start (US) (today 2026-03-08) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Europe/London DST start (US) (today 2026-03-08) wc 7d ago: "WC Due Today"
+PASS  Europe/London DST start (US) (today 2026-03-08) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Europe/London DST start (US) (today 2026-03-08) wc 8d ago: "WC Overdue 1d"
+PASS  Europe/London DST start (US) (today 2026-03-08) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Europe/London DST start (US) (today 2026-03-08) wc 40d ago: "WC Overdue 33d"
+PASS  Europe/London DST start (US) (today 2026-03-08) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Europe/London DST start (US) (today 2026-03-08) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Europe/London DST start (US) (today 2026-03-08) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Europe/London DST start (US) (today 2026-03-08) test every 14, last 14d ago: due today
+PASS  Europe/London DST start (US) (today 2026-03-08) dose every 3, last 5d ago: overdue 2d
+PASS  Europe/London DST start (US) (today 2026-03-08) feed skips the fast day: "Next Feed In 3d"
+PASS  Europe/London DST start (US) (today 2026-03-08) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Europe/London DST start (US) (today 2026-03-08) dueSchedule(14): 14 days, dates and wording
+PASS  Europe/London DST start (US) +1h (today 2026-03-08) page's today
+PASS  Europe/London DST start (US) +1h (today 2026-03-08) wc 0d ago: "WC In 7d"
+PASS  Europe/London DST start (US) +1h (today 2026-03-08) wc 0d ago: tile "Last WC Today"
+PASS  Europe/London DST start (US) +1h (today 2026-03-08) wc 1d ago: "WC In 6d"
+PASS  Europe/London DST start (US) +1h (today 2026-03-08) wc 1d ago: tile "Last WC Yesterday"
+PASS  Europe/London DST start (US) +1h (today 2026-03-08) wc 6d ago: "WC In 1d"
+PASS  Europe/London DST start (US) +1h (today 2026-03-08) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Europe/London DST start (US) +1h (today 2026-03-08) wc 7d ago: "WC Due Today"
+PASS  Europe/London DST start (US) +1h (today 2026-03-08) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Europe/London DST start (US) +1h (today 2026-03-08) wc 8d ago: "WC Overdue 1d"
+PASS  Europe/London DST start (US) +1h (today 2026-03-08) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Europe/London DST start (US) +1h (today 2026-03-08) wc 40d ago: "WC Overdue 33d"
+PASS  Europe/London DST start (US) +1h (today 2026-03-08) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Europe/London DST start (US) +1h (today 2026-03-08) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Europe/London DST start (US) +1h (today 2026-03-08) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Europe/London DST start (US) +1h (today 2026-03-08) test every 14, last 14d ago: due today
+PASS  Europe/London DST start (US) +1h (today 2026-03-08) dose every 3, last 5d ago: overdue 2d
+PASS  Europe/London DST start (US) +1h (today 2026-03-08) feed skips the fast day: "Next Feed In 3d"
+PASS  Europe/London DST start (US) +1h (today 2026-03-08) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Europe/London DST start (US) +1h (today 2026-03-08) dueSchedule(14): 14 days, dates and wording
+PASS  Europe/London DST end (US) (today 2026-11-01) page's today
+PASS  Europe/London DST end (US) (today 2026-11-01) wc 0d ago: "WC In 7d"
+PASS  Europe/London DST end (US) (today 2026-11-01) wc 0d ago: tile "Last WC Today"
+PASS  Europe/London DST end (US) (today 2026-11-01) wc 1d ago: "WC In 6d"
+PASS  Europe/London DST end (US) (today 2026-11-01) wc 1d ago: tile "Last WC Yesterday"
+PASS  Europe/London DST end (US) (today 2026-11-01) wc 6d ago: "WC In 1d"
+PASS  Europe/London DST end (US) (today 2026-11-01) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Europe/London DST end (US) (today 2026-11-01) wc 7d ago: "WC Due Today"
+PASS  Europe/London DST end (US) (today 2026-11-01) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Europe/London DST end (US) (today 2026-11-01) wc 8d ago: "WC Overdue 1d"
+PASS  Europe/London DST end (US) (today 2026-11-01) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Europe/London DST end (US) (today 2026-11-01) wc 40d ago: "WC Overdue 33d"
+PASS  Europe/London DST end (US) (today 2026-11-01) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Europe/London DST end (US) (today 2026-11-01) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Europe/London DST end (US) (today 2026-11-01) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Europe/London DST end (US) (today 2026-11-01) test every 14, last 14d ago: due today
+PASS  Europe/London DST end (US) (today 2026-11-01) dose every 3, last 5d ago: overdue 2d
+PASS  Europe/London DST end (US) (today 2026-11-01) feed skips the fast day: "Next Feed In 3d"
+PASS  Europe/London DST end (US) (today 2026-11-01) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Europe/London DST end (US) (today 2026-11-01) dueSchedule(14): 14 days, dates and wording
+PASS  Europe/London DST end (US) repeat hour (today 2026-11-01) page's today
+PASS  Europe/London DST end (US) repeat hour (today 2026-11-01) wc 0d ago: "WC In 7d"
+PASS  Europe/London DST end (US) repeat hour (today 2026-11-01) wc 0d ago: tile "Last WC Today"
+PASS  Europe/London DST end (US) repeat hour (today 2026-11-01) wc 1d ago: "WC In 6d"
+PASS  Europe/London DST end (US) repeat hour (today 2026-11-01) wc 1d ago: tile "Last WC Yesterday"
+PASS  Europe/London DST end (US) repeat hour (today 2026-11-01) wc 6d ago: "WC In 1d"
+PASS  Europe/London DST end (US) repeat hour (today 2026-11-01) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Europe/London DST end (US) repeat hour (today 2026-11-01) wc 7d ago: "WC Due Today"
+PASS  Europe/London DST end (US) repeat hour (today 2026-11-01) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Europe/London DST end (US) repeat hour (today 2026-11-01) wc 8d ago: "WC Overdue 1d"
+PASS  Europe/London DST end (US) repeat hour (today 2026-11-01) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Europe/London DST end (US) repeat hour (today 2026-11-01) wc 40d ago: "WC Overdue 33d"
+PASS  Europe/London DST end (US) repeat hour (today 2026-11-01) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Europe/London DST end (US) repeat hour (today 2026-11-01) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Europe/London DST end (US) repeat hour (today 2026-11-01) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Europe/London DST end (US) repeat hour (today 2026-11-01) test every 14, last 14d ago: due today
+PASS  Europe/London DST end (US) repeat hour (today 2026-11-01) dose every 3, last 5d ago: overdue 2d
+PASS  Europe/London DST end (US) repeat hour (today 2026-11-01) feed skips the fast day: "Next Feed In 3d"
+PASS  Europe/London DST end (US) repeat hour (today 2026-11-01) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Europe/London DST end (US) repeat hour (today 2026-11-01) dueSchedule(14): 14 days, dates and wording
+PASS  Europe/London DST end (US) late (today 2026-11-01) page's today
+PASS  Europe/London DST end (US) late (today 2026-11-01) wc 0d ago: "WC In 7d"
+PASS  Europe/London DST end (US) late (today 2026-11-01) wc 0d ago: tile "Last WC Today"
+PASS  Europe/London DST end (US) late (today 2026-11-01) wc 1d ago: "WC In 6d"
+PASS  Europe/London DST end (US) late (today 2026-11-01) wc 1d ago: tile "Last WC Yesterday"
+PASS  Europe/London DST end (US) late (today 2026-11-01) wc 6d ago: "WC In 1d"
+PASS  Europe/London DST end (US) late (today 2026-11-01) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Europe/London DST end (US) late (today 2026-11-01) wc 7d ago: "WC Due Today"
+PASS  Europe/London DST end (US) late (today 2026-11-01) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Europe/London DST end (US) late (today 2026-11-01) wc 8d ago: "WC Overdue 1d"
+PASS  Europe/London DST end (US) late (today 2026-11-01) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Europe/London DST end (US) late (today 2026-11-01) wc 40d ago: "WC Overdue 33d"
+PASS  Europe/London DST end (US) late (today 2026-11-01) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Europe/London DST end (US) late (today 2026-11-01) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Europe/London DST end (US) late (today 2026-11-01) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Europe/London DST end (US) late (today 2026-11-01) test every 14, last 14d ago: due today
+PASS  Europe/London DST end (US) late (today 2026-11-01) dose every 3, last 5d ago: overdue 2d
+PASS  Europe/London DST end (US) late (today 2026-11-01) feed skips the fast day: "Next Feed In 3d"
+PASS  Europe/London DST end (US) late (today 2026-11-01) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Europe/London DST end (US) late (today 2026-11-01) dueSchedule(14): 14 days, dates and wording
+PASS  Europe/London DST start (UK) (today 2026-03-29) page's today
+PASS  Europe/London DST start (UK) (today 2026-03-29) wc 0d ago: "WC In 7d"
+PASS  Europe/London DST start (UK) (today 2026-03-29) wc 0d ago: tile "Last WC Today"
+PASS  Europe/London DST start (UK) (today 2026-03-29) wc 1d ago: "WC In 6d"
+PASS  Europe/London DST start (UK) (today 2026-03-29) wc 1d ago: tile "Last WC Yesterday"
+PASS  Europe/London DST start (UK) (today 2026-03-29) wc 6d ago: "WC In 1d"
+PASS  Europe/London DST start (UK) (today 2026-03-29) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Europe/London DST start (UK) (today 2026-03-29) wc 7d ago: "WC Due Today"
+PASS  Europe/London DST start (UK) (today 2026-03-29) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Europe/London DST start (UK) (today 2026-03-29) wc 8d ago: "WC Overdue 1d"
+PASS  Europe/London DST start (UK) (today 2026-03-29) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Europe/London DST start (UK) (today 2026-03-29) wc 40d ago: "WC Overdue 33d"
+PASS  Europe/London DST start (UK) (today 2026-03-29) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Europe/London DST start (UK) (today 2026-03-29) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Europe/London DST start (UK) (today 2026-03-29) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Europe/London DST start (UK) (today 2026-03-29) test every 14, last 14d ago: due today
+PASS  Europe/London DST start (UK) (today 2026-03-29) dose every 3, last 5d ago: overdue 2d
+PASS  Europe/London DST start (UK) (today 2026-03-29) feed skips the fast day: "Next Feed In 3d"
+PASS  Europe/London DST start (UK) (today 2026-03-29) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Europe/London DST start (UK) (today 2026-03-29) dueSchedule(14): 14 days, dates and wording
+PASS  Europe/London DST start (UK) +1h (today 2026-03-29) page's today
+PASS  Europe/London DST start (UK) +1h (today 2026-03-29) wc 0d ago: "WC In 7d"
+PASS  Europe/London DST start (UK) +1h (today 2026-03-29) wc 0d ago: tile "Last WC Today"
+PASS  Europe/London DST start (UK) +1h (today 2026-03-29) wc 1d ago: "WC In 6d"
+PASS  Europe/London DST start (UK) +1h (today 2026-03-29) wc 1d ago: tile "Last WC Yesterday"
+PASS  Europe/London DST start (UK) +1h (today 2026-03-29) wc 6d ago: "WC In 1d"
+PASS  Europe/London DST start (UK) +1h (today 2026-03-29) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Europe/London DST start (UK) +1h (today 2026-03-29) wc 7d ago: "WC Due Today"
+PASS  Europe/London DST start (UK) +1h (today 2026-03-29) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Europe/London DST start (UK) +1h (today 2026-03-29) wc 8d ago: "WC Overdue 1d"
+PASS  Europe/London DST start (UK) +1h (today 2026-03-29) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Europe/London DST start (UK) +1h (today 2026-03-29) wc 40d ago: "WC Overdue 33d"
+PASS  Europe/London DST start (UK) +1h (today 2026-03-29) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Europe/London DST start (UK) +1h (today 2026-03-29) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Europe/London DST start (UK) +1h (today 2026-03-29) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Europe/London DST start (UK) +1h (today 2026-03-29) test every 14, last 14d ago: due today
+PASS  Europe/London DST start (UK) +1h (today 2026-03-29) dose every 3, last 5d ago: overdue 2d
+PASS  Europe/London DST start (UK) +1h (today 2026-03-29) feed skips the fast day: "Next Feed In 3d"
+PASS  Europe/London DST start (UK) +1h (today 2026-03-29) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Europe/London DST start (UK) +1h (today 2026-03-29) dueSchedule(14): 14 days, dates and wording
+PASS  Europe/London DST end (UK) (today 2026-10-25) page's today
+PASS  Europe/London DST end (UK) (today 2026-10-25) wc 0d ago: "WC In 7d"
+PASS  Europe/London DST end (UK) (today 2026-10-25) wc 0d ago: tile "Last WC Today"
+PASS  Europe/London DST end (UK) (today 2026-10-25) wc 1d ago: "WC In 6d"
+PASS  Europe/London DST end (UK) (today 2026-10-25) wc 1d ago: tile "Last WC Yesterday"
+PASS  Europe/London DST end (UK) (today 2026-10-25) wc 6d ago: "WC In 1d"
+PASS  Europe/London DST end (UK) (today 2026-10-25) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Europe/London DST end (UK) (today 2026-10-25) wc 7d ago: "WC Due Today"
+PASS  Europe/London DST end (UK) (today 2026-10-25) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Europe/London DST end (UK) (today 2026-10-25) wc 8d ago: "WC Overdue 1d"
+PASS  Europe/London DST end (UK) (today 2026-10-25) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Europe/London DST end (UK) (today 2026-10-25) wc 40d ago: "WC Overdue 33d"
+PASS  Europe/London DST end (UK) (today 2026-10-25) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Europe/London DST end (UK) (today 2026-10-25) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Europe/London DST end (UK) (today 2026-10-25) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Europe/London DST end (UK) (today 2026-10-25) test every 14, last 14d ago: due today
+PASS  Europe/London DST end (UK) (today 2026-10-25) dose every 3, last 5d ago: overdue 2d
+PASS  Europe/London DST end (UK) (today 2026-10-25) feed skips the fast day: "Next Feed In 3d"
+PASS  Europe/London DST end (UK) (today 2026-10-25) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Europe/London DST end (UK) (today 2026-10-25) dueSchedule(14): 14 days, dates and wording
+PASS  Europe/London DST end (UK) late (today 2026-10-25) page's today
+PASS  Europe/London DST end (UK) late (today 2026-10-25) wc 0d ago: "WC In 7d"
+PASS  Europe/London DST end (UK) late (today 2026-10-25) wc 0d ago: tile "Last WC Today"
+PASS  Europe/London DST end (UK) late (today 2026-10-25) wc 1d ago: "WC In 6d"
+PASS  Europe/London DST end (UK) late (today 2026-10-25) wc 1d ago: tile "Last WC Yesterday"
+PASS  Europe/London DST end (UK) late (today 2026-10-25) wc 6d ago: "WC In 1d"
+PASS  Europe/London DST end (UK) late (today 2026-10-25) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Europe/London DST end (UK) late (today 2026-10-25) wc 7d ago: "WC Due Today"
+PASS  Europe/London DST end (UK) late (today 2026-10-25) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Europe/London DST end (UK) late (today 2026-10-25) wc 8d ago: "WC Overdue 1d"
+PASS  Europe/London DST end (UK) late (today 2026-10-25) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Europe/London DST end (UK) late (today 2026-10-25) wc 40d ago: "WC Overdue 33d"
+PASS  Europe/London DST end (UK) late (today 2026-10-25) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Europe/London DST end (UK) late (today 2026-10-25) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Europe/London DST end (UK) late (today 2026-10-25) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Europe/London DST end (UK) late (today 2026-10-25) test every 14, last 14d ago: due today
+PASS  Europe/London DST end (UK) late (today 2026-10-25) dose every 3, last 5d ago: overdue 2d
+PASS  Europe/London DST end (UK) late (today 2026-10-25) feed skips the fast day: "Next Feed In 3d"
+PASS  Europe/London DST end (UK) late (today 2026-10-25) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Europe/London DST end (UK) late (today 2026-10-25) dueSchedule(14): 14 days, dates and wording
+PASS  Europe/London Jan 31 23:59 (today 2026-01-31) page's today
+PASS  Europe/London Jan 31 23:59 (today 2026-01-31) wc 0d ago: "WC In 7d"
+PASS  Europe/London Jan 31 23:59 (today 2026-01-31) wc 0d ago: tile "Last WC Today"
+PASS  Europe/London Jan 31 23:59 (today 2026-01-31) wc 1d ago: "WC In 6d"
+PASS  Europe/London Jan 31 23:59 (today 2026-01-31) wc 1d ago: tile "Last WC Yesterday"
+PASS  Europe/London Jan 31 23:59 (today 2026-01-31) wc 6d ago: "WC In 1d"
+PASS  Europe/London Jan 31 23:59 (today 2026-01-31) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Europe/London Jan 31 23:59 (today 2026-01-31) wc 7d ago: "WC Due Today"
+PASS  Europe/London Jan 31 23:59 (today 2026-01-31) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Europe/London Jan 31 23:59 (today 2026-01-31) wc 8d ago: "WC Overdue 1d"
+PASS  Europe/London Jan 31 23:59 (today 2026-01-31) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Europe/London Jan 31 23:59 (today 2026-01-31) wc 40d ago: "WC Overdue 33d"
+PASS  Europe/London Jan 31 23:59 (today 2026-01-31) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Europe/London Jan 31 23:59 (today 2026-01-31) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Europe/London Jan 31 23:59 (today 2026-01-31) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Europe/London Jan 31 23:59 (today 2026-01-31) test every 14, last 14d ago: due today
+PASS  Europe/London Jan 31 23:59 (today 2026-01-31) dose every 3, last 5d ago: overdue 2d
+PASS  Europe/London Jan 31 23:59 (today 2026-01-31) feed skips the fast day: "Next Feed In 3d"
+PASS  Europe/London Jan 31 23:59 (today 2026-01-31) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Europe/London Jan 31 23:59 (today 2026-01-31) dueSchedule(14): 14 days, dates and wording
+PASS  Europe/London Feb 1 00:00 (today 2026-02-01) page's today
+PASS  Europe/London Feb 1 00:00 (today 2026-02-01) wc 0d ago: "WC In 7d"
+PASS  Europe/London Feb 1 00:00 (today 2026-02-01) wc 0d ago: tile "Last WC Today"
+PASS  Europe/London Feb 1 00:00 (today 2026-02-01) wc 1d ago: "WC In 6d"
+PASS  Europe/London Feb 1 00:00 (today 2026-02-01) wc 1d ago: tile "Last WC Yesterday"
+PASS  Europe/London Feb 1 00:00 (today 2026-02-01) wc 6d ago: "WC In 1d"
+PASS  Europe/London Feb 1 00:00 (today 2026-02-01) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Europe/London Feb 1 00:00 (today 2026-02-01) wc 7d ago: "WC Due Today"
+PASS  Europe/London Feb 1 00:00 (today 2026-02-01) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Europe/London Feb 1 00:00 (today 2026-02-01) wc 8d ago: "WC Overdue 1d"
+PASS  Europe/London Feb 1 00:00 (today 2026-02-01) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Europe/London Feb 1 00:00 (today 2026-02-01) wc 40d ago: "WC Overdue 33d"
+PASS  Europe/London Feb 1 00:00 (today 2026-02-01) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Europe/London Feb 1 00:00 (today 2026-02-01) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Europe/London Feb 1 00:00 (today 2026-02-01) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Europe/London Feb 1 00:00 (today 2026-02-01) test every 14, last 14d ago: due today
+PASS  Europe/London Feb 1 00:00 (today 2026-02-01) dose every 3, last 5d ago: overdue 2d
+PASS  Europe/London Feb 1 00:00 (today 2026-02-01) feed skips the fast day: "Next Feed In 3d"
+PASS  Europe/London Feb 1 00:00 (today 2026-02-01) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Europe/London Feb 1 00:00 (today 2026-02-01) dueSchedule(14): 14 days, dates and wording
+PASS  Europe/London Feb 28 23:59 (2027) (today 2027-02-28) page's today
+PASS  Europe/London Feb 28 23:59 (2027) (today 2027-02-28) wc 0d ago: "WC In 7d"
+PASS  Europe/London Feb 28 23:59 (2027) (today 2027-02-28) wc 0d ago: tile "Last WC Today"
+PASS  Europe/London Feb 28 23:59 (2027) (today 2027-02-28) wc 1d ago: "WC In 6d"
+PASS  Europe/London Feb 28 23:59 (2027) (today 2027-02-28) wc 1d ago: tile "Last WC Yesterday"
+PASS  Europe/London Feb 28 23:59 (2027) (today 2027-02-28) wc 6d ago: "WC In 1d"
+PASS  Europe/London Feb 28 23:59 (2027) (today 2027-02-28) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Europe/London Feb 28 23:59 (2027) (today 2027-02-28) wc 7d ago: "WC Due Today"
+PASS  Europe/London Feb 28 23:59 (2027) (today 2027-02-28) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Europe/London Feb 28 23:59 (2027) (today 2027-02-28) wc 8d ago: "WC Overdue 1d"
+PASS  Europe/London Feb 28 23:59 (2027) (today 2027-02-28) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Europe/London Feb 28 23:59 (2027) (today 2027-02-28) wc 40d ago: "WC Overdue 33d"
+PASS  Europe/London Feb 28 23:59 (2027) (today 2027-02-28) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Europe/London Feb 28 23:59 (2027) (today 2027-02-28) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Europe/London Feb 28 23:59 (2027) (today 2027-02-28) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Europe/London Feb 28 23:59 (2027) (today 2027-02-28) test every 14, last 14d ago: due today
+PASS  Europe/London Feb 28 23:59 (2027) (today 2027-02-28) dose every 3, last 5d ago: overdue 2d
+PASS  Europe/London Feb 28 23:59 (2027) (today 2027-02-28) feed skips the fast day: "Next Feed In 3d"
+PASS  Europe/London Feb 28 23:59 (2027) (today 2027-02-28) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Europe/London Feb 28 23:59 (2027) (today 2027-02-28) dueSchedule(14): 14 days, dates and wording
+PASS  Europe/London Mar 1 00:01 (2027) (today 2027-03-01) page's today
+PASS  Europe/London Mar 1 00:01 (2027) (today 2027-03-01) wc 0d ago: "WC In 7d"
+PASS  Europe/London Mar 1 00:01 (2027) (today 2027-03-01) wc 0d ago: tile "Last WC Today"
+PASS  Europe/London Mar 1 00:01 (2027) (today 2027-03-01) wc 1d ago: "WC In 6d"
+PASS  Europe/London Mar 1 00:01 (2027) (today 2027-03-01) wc 1d ago: tile "Last WC Yesterday"
+PASS  Europe/London Mar 1 00:01 (2027) (today 2027-03-01) wc 6d ago: "WC In 1d"
+PASS  Europe/London Mar 1 00:01 (2027) (today 2027-03-01) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Europe/London Mar 1 00:01 (2027) (today 2027-03-01) wc 7d ago: "WC Due Today"
+PASS  Europe/London Mar 1 00:01 (2027) (today 2027-03-01) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Europe/London Mar 1 00:01 (2027) (today 2027-03-01) wc 8d ago: "WC Overdue 1d"
+PASS  Europe/London Mar 1 00:01 (2027) (today 2027-03-01) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Europe/London Mar 1 00:01 (2027) (today 2027-03-01) wc 40d ago: "WC Overdue 33d"
+PASS  Europe/London Mar 1 00:01 (2027) (today 2027-03-01) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Europe/London Mar 1 00:01 (2027) (today 2027-03-01) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Europe/London Mar 1 00:01 (2027) (today 2027-03-01) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Europe/London Mar 1 00:01 (2027) (today 2027-03-01) test every 14, last 14d ago: due today
+PASS  Europe/London Mar 1 00:01 (2027) (today 2027-03-01) dose every 3, last 5d ago: overdue 2d
+PASS  Europe/London Mar 1 00:01 (2027) (today 2027-03-01) feed skips the fast day: "Next Feed In 3d"
+PASS  Europe/London Mar 1 00:01 (2027) (today 2027-03-01) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Europe/London Mar 1 00:01 (2027) (today 2027-03-01) dueSchedule(14): 14 days, dates and wording
+PASS  Europe/London Feb 29 (2028) (today 2028-02-29) page's today
+PASS  Europe/London Feb 29 (2028) (today 2028-02-29) wc 0d ago: "WC In 7d"
+PASS  Europe/London Feb 29 (2028) (today 2028-02-29) wc 0d ago: tile "Last WC Today"
+PASS  Europe/London Feb 29 (2028) (today 2028-02-29) wc 1d ago: "WC In 6d"
+PASS  Europe/London Feb 29 (2028) (today 2028-02-29) wc 1d ago: tile "Last WC Yesterday"
+PASS  Europe/London Feb 29 (2028) (today 2028-02-29) wc 6d ago: "WC In 1d"
+PASS  Europe/London Feb 29 (2028) (today 2028-02-29) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Europe/London Feb 29 (2028) (today 2028-02-29) wc 7d ago: "WC Due Today"
+PASS  Europe/London Feb 29 (2028) (today 2028-02-29) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Europe/London Feb 29 (2028) (today 2028-02-29) wc 8d ago: "WC Overdue 1d"
+PASS  Europe/London Feb 29 (2028) (today 2028-02-29) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Europe/London Feb 29 (2028) (today 2028-02-29) wc 40d ago: "WC Overdue 33d"
+PASS  Europe/London Feb 29 (2028) (today 2028-02-29) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Europe/London Feb 29 (2028) (today 2028-02-29) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Europe/London Feb 29 (2028) (today 2028-02-29) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Europe/London Feb 29 (2028) (today 2028-02-29) test every 14, last 14d ago: due today
+PASS  Europe/London Feb 29 (2028) (today 2028-02-29) dose every 3, last 5d ago: overdue 2d
+PASS  Europe/London Feb 29 (2028) (today 2028-02-29) feed skips the fast day: "Next Feed In 3d"
+PASS  Europe/London Feb 29 (2028) (today 2028-02-29) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Europe/London Feb 29 (2028) (today 2028-02-29) dueSchedule(14): 14 days, dates and wording
+PASS  Europe/London Mar 1 (2028) (today 2028-03-01) page's today
+PASS  Europe/London Mar 1 (2028) (today 2028-03-01) wc 0d ago: "WC In 7d"
+PASS  Europe/London Mar 1 (2028) (today 2028-03-01) wc 0d ago: tile "Last WC Today"
+PASS  Europe/London Mar 1 (2028) (today 2028-03-01) wc 1d ago: "WC In 6d"
+PASS  Europe/London Mar 1 (2028) (today 2028-03-01) wc 1d ago: tile "Last WC Yesterday"
+PASS  Europe/London Mar 1 (2028) (today 2028-03-01) wc 6d ago: "WC In 1d"
+PASS  Europe/London Mar 1 (2028) (today 2028-03-01) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Europe/London Mar 1 (2028) (today 2028-03-01) wc 7d ago: "WC Due Today"
+PASS  Europe/London Mar 1 (2028) (today 2028-03-01) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Europe/London Mar 1 (2028) (today 2028-03-01) wc 8d ago: "WC Overdue 1d"
+PASS  Europe/London Mar 1 (2028) (today 2028-03-01) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Europe/London Mar 1 (2028) (today 2028-03-01) wc 40d ago: "WC Overdue 33d"
+PASS  Europe/London Mar 1 (2028) (today 2028-03-01) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Europe/London Mar 1 (2028) (today 2028-03-01) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Europe/London Mar 1 (2028) (today 2028-03-01) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Europe/London Mar 1 (2028) (today 2028-03-01) test every 14, last 14d ago: due today
+PASS  Europe/London Mar 1 (2028) (today 2028-03-01) dose every 3, last 5d ago: overdue 2d
+PASS  Europe/London Mar 1 (2028) (today 2028-03-01) feed skips the fast day: "Next Feed In 3d"
+PASS  Europe/London Mar 1 (2028) (today 2028-03-01) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Europe/London Mar 1 (2028) (today 2028-03-01) dueSchedule(14): 14 days, dates and wording
+PASS  Europe/London Dec 31 23:59 (today 2026-12-31) page's today
+PASS  Europe/London Dec 31 23:59 (today 2026-12-31) wc 0d ago: "WC In 7d"
+PASS  Europe/London Dec 31 23:59 (today 2026-12-31) wc 0d ago: tile "Last WC Today"
+PASS  Europe/London Dec 31 23:59 (today 2026-12-31) wc 1d ago: "WC In 6d"
+PASS  Europe/London Dec 31 23:59 (today 2026-12-31) wc 1d ago: tile "Last WC Yesterday"
+PASS  Europe/London Dec 31 23:59 (today 2026-12-31) wc 6d ago: "WC In 1d"
+PASS  Europe/London Dec 31 23:59 (today 2026-12-31) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Europe/London Dec 31 23:59 (today 2026-12-31) wc 7d ago: "WC Due Today"
+PASS  Europe/London Dec 31 23:59 (today 2026-12-31) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Europe/London Dec 31 23:59 (today 2026-12-31) wc 8d ago: "WC Overdue 1d"
+PASS  Europe/London Dec 31 23:59 (today 2026-12-31) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Europe/London Dec 31 23:59 (today 2026-12-31) wc 40d ago: "WC Overdue 33d"
+PASS  Europe/London Dec 31 23:59 (today 2026-12-31) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Europe/London Dec 31 23:59 (today 2026-12-31) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Europe/London Dec 31 23:59 (today 2026-12-31) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Europe/London Dec 31 23:59 (today 2026-12-31) test every 14, last 14d ago: due today
+PASS  Europe/London Dec 31 23:59 (today 2026-12-31) dose every 3, last 5d ago: overdue 2d
+PASS  Europe/London Dec 31 23:59 (today 2026-12-31) feed skips the fast day: "Next Feed In 3d"
+PASS  Europe/London Dec 31 23:59 (today 2026-12-31) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Europe/London Dec 31 23:59 (today 2026-12-31) dueSchedule(14): 14 days, dates and wording
+PASS  Europe/London Jan 1 00:00 (today 2027-01-01) page's today
+PASS  Europe/London Jan 1 00:00 (today 2027-01-01) wc 0d ago: "WC In 7d"
+PASS  Europe/London Jan 1 00:00 (today 2027-01-01) wc 0d ago: tile "Last WC Today"
+PASS  Europe/London Jan 1 00:00 (today 2027-01-01) wc 1d ago: "WC In 6d"
+PASS  Europe/London Jan 1 00:00 (today 2027-01-01) wc 1d ago: tile "Last WC Yesterday"
+PASS  Europe/London Jan 1 00:00 (today 2027-01-01) wc 6d ago: "WC In 1d"
+PASS  Europe/London Jan 1 00:00 (today 2027-01-01) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Europe/London Jan 1 00:00 (today 2027-01-01) wc 7d ago: "WC Due Today"
+PASS  Europe/London Jan 1 00:00 (today 2027-01-01) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Europe/London Jan 1 00:00 (today 2027-01-01) wc 8d ago: "WC Overdue 1d"
+PASS  Europe/London Jan 1 00:00 (today 2027-01-01) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Europe/London Jan 1 00:00 (today 2027-01-01) wc 40d ago: "WC Overdue 33d"
+PASS  Europe/London Jan 1 00:00 (today 2027-01-01) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Europe/London Jan 1 00:00 (today 2027-01-01) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Europe/London Jan 1 00:00 (today 2027-01-01) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Europe/London Jan 1 00:00 (today 2027-01-01) test every 14, last 14d ago: due today
+PASS  Europe/London Jan 1 00:00 (today 2027-01-01) dose every 3, last 5d ago: overdue 2d
+PASS  Europe/London Jan 1 00:00 (today 2027-01-01) feed skips the fast day: "Next Feed In 3d"
+PASS  Europe/London Jan 1 00:00 (today 2027-01-01) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Europe/London Jan 1 00:00 (today 2027-01-01) dueSchedule(14): 14 days, dates and wording
+PASS  Europe/London midnight (today 2026-12-18) page's today
+PASS  Europe/London midnight (today 2026-12-18) wc 0d ago: "WC In 7d"
+PASS  Europe/London midnight (today 2026-12-18) wc 0d ago: tile "Last WC Today"
+PASS  Europe/London midnight (today 2026-12-18) wc 1d ago: "WC In 6d"
+PASS  Europe/London midnight (today 2026-12-18) wc 1d ago: tile "Last WC Yesterday"
+PASS  Europe/London midnight (today 2026-12-18) wc 6d ago: "WC In 1d"
+PASS  Europe/London midnight (today 2026-12-18) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Europe/London midnight (today 2026-12-18) wc 7d ago: "WC Due Today"
+PASS  Europe/London midnight (today 2026-12-18) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Europe/London midnight (today 2026-12-18) wc 8d ago: "WC Overdue 1d"
+PASS  Europe/London midnight (today 2026-12-18) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Europe/London midnight (today 2026-12-18) wc 40d ago: "WC Overdue 33d"
+PASS  Europe/London midnight (today 2026-12-18) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Europe/London midnight (today 2026-12-18) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Europe/London midnight (today 2026-12-18) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Europe/London midnight (today 2026-12-18) test every 14, last 14d ago: due today
+PASS  Europe/London midnight (today 2026-12-18) dose every 3, last 5d ago: overdue 2d
+PASS  Europe/London midnight (today 2026-12-18) feed skips the fast day: "Next Feed In 3d"
+PASS  Europe/London midnight (today 2026-12-18) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Europe/London midnight (today 2026-12-18) dueSchedule(14): 14 days, dates and wording
+PASS  Europe/London US DST end: WC logged at 23:59 is dated 2026-11-01
+PASS  Europe/London US DST end: right after, "WC In 7d" and "Last WC Today"
+PASS  Europe/London US DST end: two minutes later (2026-11-02), "WC In 6d" and "Last WC Yesterday"
+PASS  Europe/London UK DST end: WC logged at 23:59 is dated 2026-10-25
+PASS  Europe/London UK DST end: right after, "WC In 7d" and "Last WC Today"
+PASS  Europe/London UK DST end: two minutes later (2026-10-26), "WC In 6d" and "Last WC Yesterday"
+PASS  Europe/London year end: WC logged at 23:59 is dated 2026-12-31
+PASS  Europe/London year end: right after, "WC In 7d" and "Last WC Today"
+PASS  Europe/London year end: two minutes later (2027-01-01), "WC In 6d" and "Last WC Yesterday"
+PASS  Europe/London leap day: WC logged at 23:59 is dated 2028-02-28
+PASS  Europe/London leap day: right after, "WC In 7d" and "Last WC Today"
+PASS  Europe/London leap day: two minutes later (2028-02-29), "WC In 6d" and "Last WC Yesterday"
+PASS  Europe/London US clocks-back day: WC at 00:10 today, then one backdated to yesterday at 23:30: the list keeps them in date order
+PASS  Europe/London US clocks-back day: the tile still says "Last WC Today" and "WC In 7d"
+PASS  Europe/London UK clocks-back day: WC at 00:10 today, then one backdated to yesterday at 23:30: the list keeps them in date order
+PASS  Europe/London UK clocks-back day: the tile still says "Last WC Today" and "WC In 7d"
+INFO  Europe/London WC dated tomorrow: saved "2026-12-19", tile " Fut WC In 8d Last WC Tomorrow · 25% No Livestock Listed ", status "WC In 8d"
+PASS  Europe/London WC dated tomorrow: the tile does not say "Last WC In 1d"
+PASS  Europe/London WC dated 2 days ahead is refused
+PASS  Europe/London reminders, fall back: 13 days (today's 09:00 has passed), each at 09:00 local
+PASS  Europe/London reminders, spring forward: 13 days (today's 09:00 has passed), each at 09:00 local
+PASS  Europe/London reminders, spring forward, 2:30 AM: 13 days (today's 02:30 has passed), each at 02:30 local
+PASS  Europe/London reminders, UK fall back: 13 days (today's 09:00 has passed), each at 09:00 local
+INFO  Europe/London fall back: first 2026-10-27 09:00, last 2026-11-08 09:00, status line "Next Reminder: Tue, Oct 27 At 9:00 AM."
+INFO  Europe/London spring forward: first 2026-03-03 09:00, last 2026-03-15 09:00, status line "Next Reminder: Tue, Mar 3 At 9:00 AM."
+INFO  Europe/London spring forward, 2:30 AM: first 2026-03-03 02:30, last 2026-03-15 02:30, status line "Next Reminder: Tue, Mar 3 At 2:30 AM."
+INFO  Europe/London UK fall back: first 2026-10-21 09:00, last 2026-11-02 09:00, status line "Next Reminder: Wed, Oct 21 At 9:00 AM."
+
+Europe/London: 382 passed, 0 failed
+
+==== TZ=Asia/Tokyo ====
+PASS  Asia/Tokyo DST start (US) (today 2026-03-08) page's today
+PASS  Asia/Tokyo DST start (US) (today 2026-03-08) wc 0d ago: "WC In 7d"
+PASS  Asia/Tokyo DST start (US) (today 2026-03-08) wc 0d ago: tile "Last WC Today"
+PASS  Asia/Tokyo DST start (US) (today 2026-03-08) wc 1d ago: "WC In 6d"
+PASS  Asia/Tokyo DST start (US) (today 2026-03-08) wc 1d ago: tile "Last WC Yesterday"
+PASS  Asia/Tokyo DST start (US) (today 2026-03-08) wc 6d ago: "WC In 1d"
+PASS  Asia/Tokyo DST start (US) (today 2026-03-08) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Asia/Tokyo DST start (US) (today 2026-03-08) wc 7d ago: "WC Due Today"
+PASS  Asia/Tokyo DST start (US) (today 2026-03-08) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Asia/Tokyo DST start (US) (today 2026-03-08) wc 8d ago: "WC Overdue 1d"
+PASS  Asia/Tokyo DST start (US) (today 2026-03-08) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Asia/Tokyo DST start (US) (today 2026-03-08) wc 40d ago: "WC Overdue 33d"
+PASS  Asia/Tokyo DST start (US) (today 2026-03-08) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Asia/Tokyo DST start (US) (today 2026-03-08) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Asia/Tokyo DST start (US) (today 2026-03-08) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Asia/Tokyo DST start (US) (today 2026-03-08) test every 14, last 14d ago: due today
+PASS  Asia/Tokyo DST start (US) (today 2026-03-08) dose every 3, last 5d ago: overdue 2d
+PASS  Asia/Tokyo DST start (US) (today 2026-03-08) feed skips the fast day: "Next Feed In 3d"
+PASS  Asia/Tokyo DST start (US) (today 2026-03-08) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Asia/Tokyo DST start (US) (today 2026-03-08) dueSchedule(14): 14 days, dates and wording
+PASS  Asia/Tokyo DST start (US) +1h (today 2026-03-08) page's today
+PASS  Asia/Tokyo DST start (US) +1h (today 2026-03-08) wc 0d ago: "WC In 7d"
+PASS  Asia/Tokyo DST start (US) +1h (today 2026-03-08) wc 0d ago: tile "Last WC Today"
+PASS  Asia/Tokyo DST start (US) +1h (today 2026-03-08) wc 1d ago: "WC In 6d"
+PASS  Asia/Tokyo DST start (US) +1h (today 2026-03-08) wc 1d ago: tile "Last WC Yesterday"
+PASS  Asia/Tokyo DST start (US) +1h (today 2026-03-08) wc 6d ago: "WC In 1d"
+PASS  Asia/Tokyo DST start (US) +1h (today 2026-03-08) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Asia/Tokyo DST start (US) +1h (today 2026-03-08) wc 7d ago: "WC Due Today"
+PASS  Asia/Tokyo DST start (US) +1h (today 2026-03-08) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Asia/Tokyo DST start (US) +1h (today 2026-03-08) wc 8d ago: "WC Overdue 1d"
+PASS  Asia/Tokyo DST start (US) +1h (today 2026-03-08) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Asia/Tokyo DST start (US) +1h (today 2026-03-08) wc 40d ago: "WC Overdue 33d"
+PASS  Asia/Tokyo DST start (US) +1h (today 2026-03-08) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Asia/Tokyo DST start (US) +1h (today 2026-03-08) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Asia/Tokyo DST start (US) +1h (today 2026-03-08) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Asia/Tokyo DST start (US) +1h (today 2026-03-08) test every 14, last 14d ago: due today
+PASS  Asia/Tokyo DST start (US) +1h (today 2026-03-08) dose every 3, last 5d ago: overdue 2d
+PASS  Asia/Tokyo DST start (US) +1h (today 2026-03-08) feed skips the fast day: "Next Feed In 3d"
+PASS  Asia/Tokyo DST start (US) +1h (today 2026-03-08) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Asia/Tokyo DST start (US) +1h (today 2026-03-08) dueSchedule(14): 14 days, dates and wording
+PASS  Asia/Tokyo DST end (US) (today 2026-11-01) page's today
+PASS  Asia/Tokyo DST end (US) (today 2026-11-01) wc 0d ago: "WC In 7d"
+PASS  Asia/Tokyo DST end (US) (today 2026-11-01) wc 0d ago: tile "Last WC Today"
+PASS  Asia/Tokyo DST end (US) (today 2026-11-01) wc 1d ago: "WC In 6d"
+PASS  Asia/Tokyo DST end (US) (today 2026-11-01) wc 1d ago: tile "Last WC Yesterday"
+PASS  Asia/Tokyo DST end (US) (today 2026-11-01) wc 6d ago: "WC In 1d"
+PASS  Asia/Tokyo DST end (US) (today 2026-11-01) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Asia/Tokyo DST end (US) (today 2026-11-01) wc 7d ago: "WC Due Today"
+PASS  Asia/Tokyo DST end (US) (today 2026-11-01) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Asia/Tokyo DST end (US) (today 2026-11-01) wc 8d ago: "WC Overdue 1d"
+PASS  Asia/Tokyo DST end (US) (today 2026-11-01) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Asia/Tokyo DST end (US) (today 2026-11-01) wc 40d ago: "WC Overdue 33d"
+PASS  Asia/Tokyo DST end (US) (today 2026-11-01) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Asia/Tokyo DST end (US) (today 2026-11-01) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Asia/Tokyo DST end (US) (today 2026-11-01) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Asia/Tokyo DST end (US) (today 2026-11-01) test every 14, last 14d ago: due today
+PASS  Asia/Tokyo DST end (US) (today 2026-11-01) dose every 3, last 5d ago: overdue 2d
+PASS  Asia/Tokyo DST end (US) (today 2026-11-01) feed skips the fast day: "Next Feed In 3d"
+PASS  Asia/Tokyo DST end (US) (today 2026-11-01) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Asia/Tokyo DST end (US) (today 2026-11-01) dueSchedule(14): 14 days, dates and wording
+PASS  Asia/Tokyo DST end (US) repeat hour (today 2026-11-01) page's today
+PASS  Asia/Tokyo DST end (US) repeat hour (today 2026-11-01) wc 0d ago: "WC In 7d"
+PASS  Asia/Tokyo DST end (US) repeat hour (today 2026-11-01) wc 0d ago: tile "Last WC Today"
+PASS  Asia/Tokyo DST end (US) repeat hour (today 2026-11-01) wc 1d ago: "WC In 6d"
+PASS  Asia/Tokyo DST end (US) repeat hour (today 2026-11-01) wc 1d ago: tile "Last WC Yesterday"
+PASS  Asia/Tokyo DST end (US) repeat hour (today 2026-11-01) wc 6d ago: "WC In 1d"
+PASS  Asia/Tokyo DST end (US) repeat hour (today 2026-11-01) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Asia/Tokyo DST end (US) repeat hour (today 2026-11-01) wc 7d ago: "WC Due Today"
+PASS  Asia/Tokyo DST end (US) repeat hour (today 2026-11-01) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Asia/Tokyo DST end (US) repeat hour (today 2026-11-01) wc 8d ago: "WC Overdue 1d"
+PASS  Asia/Tokyo DST end (US) repeat hour (today 2026-11-01) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Asia/Tokyo DST end (US) repeat hour (today 2026-11-01) wc 40d ago: "WC Overdue 33d"
+PASS  Asia/Tokyo DST end (US) repeat hour (today 2026-11-01) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Asia/Tokyo DST end (US) repeat hour (today 2026-11-01) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Asia/Tokyo DST end (US) repeat hour (today 2026-11-01) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Asia/Tokyo DST end (US) repeat hour (today 2026-11-01) test every 14, last 14d ago: due today
+PASS  Asia/Tokyo DST end (US) repeat hour (today 2026-11-01) dose every 3, last 5d ago: overdue 2d
+PASS  Asia/Tokyo DST end (US) repeat hour (today 2026-11-01) feed skips the fast day: "Next Feed In 3d"
+PASS  Asia/Tokyo DST end (US) repeat hour (today 2026-11-01) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Asia/Tokyo DST end (US) repeat hour (today 2026-11-01) dueSchedule(14): 14 days, dates and wording
+PASS  Asia/Tokyo DST end (US) late (today 2026-11-01) page's today
+PASS  Asia/Tokyo DST end (US) late (today 2026-11-01) wc 0d ago: "WC In 7d"
+PASS  Asia/Tokyo DST end (US) late (today 2026-11-01) wc 0d ago: tile "Last WC Today"
+PASS  Asia/Tokyo DST end (US) late (today 2026-11-01) wc 1d ago: "WC In 6d"
+PASS  Asia/Tokyo DST end (US) late (today 2026-11-01) wc 1d ago: tile "Last WC Yesterday"
+PASS  Asia/Tokyo DST end (US) late (today 2026-11-01) wc 6d ago: "WC In 1d"
+PASS  Asia/Tokyo DST end (US) late (today 2026-11-01) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Asia/Tokyo DST end (US) late (today 2026-11-01) wc 7d ago: "WC Due Today"
+PASS  Asia/Tokyo DST end (US) late (today 2026-11-01) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Asia/Tokyo DST end (US) late (today 2026-11-01) wc 8d ago: "WC Overdue 1d"
+PASS  Asia/Tokyo DST end (US) late (today 2026-11-01) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Asia/Tokyo DST end (US) late (today 2026-11-01) wc 40d ago: "WC Overdue 33d"
+PASS  Asia/Tokyo DST end (US) late (today 2026-11-01) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Asia/Tokyo DST end (US) late (today 2026-11-01) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Asia/Tokyo DST end (US) late (today 2026-11-01) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Asia/Tokyo DST end (US) late (today 2026-11-01) test every 14, last 14d ago: due today
+PASS  Asia/Tokyo DST end (US) late (today 2026-11-01) dose every 3, last 5d ago: overdue 2d
+PASS  Asia/Tokyo DST end (US) late (today 2026-11-01) feed skips the fast day: "Next Feed In 3d"
+PASS  Asia/Tokyo DST end (US) late (today 2026-11-01) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Asia/Tokyo DST end (US) late (today 2026-11-01) dueSchedule(14): 14 days, dates and wording
+PASS  Asia/Tokyo DST start (UK) (today 2026-03-29) page's today
+PASS  Asia/Tokyo DST start (UK) (today 2026-03-29) wc 0d ago: "WC In 7d"
+PASS  Asia/Tokyo DST start (UK) (today 2026-03-29) wc 0d ago: tile "Last WC Today"
+PASS  Asia/Tokyo DST start (UK) (today 2026-03-29) wc 1d ago: "WC In 6d"
+PASS  Asia/Tokyo DST start (UK) (today 2026-03-29) wc 1d ago: tile "Last WC Yesterday"
+PASS  Asia/Tokyo DST start (UK) (today 2026-03-29) wc 6d ago: "WC In 1d"
+PASS  Asia/Tokyo DST start (UK) (today 2026-03-29) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Asia/Tokyo DST start (UK) (today 2026-03-29) wc 7d ago: "WC Due Today"
+PASS  Asia/Tokyo DST start (UK) (today 2026-03-29) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Asia/Tokyo DST start (UK) (today 2026-03-29) wc 8d ago: "WC Overdue 1d"
+PASS  Asia/Tokyo DST start (UK) (today 2026-03-29) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Asia/Tokyo DST start (UK) (today 2026-03-29) wc 40d ago: "WC Overdue 33d"
+PASS  Asia/Tokyo DST start (UK) (today 2026-03-29) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Asia/Tokyo DST start (UK) (today 2026-03-29) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Asia/Tokyo DST start (UK) (today 2026-03-29) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Asia/Tokyo DST start (UK) (today 2026-03-29) test every 14, last 14d ago: due today
+PASS  Asia/Tokyo DST start (UK) (today 2026-03-29) dose every 3, last 5d ago: overdue 2d
+PASS  Asia/Tokyo DST start (UK) (today 2026-03-29) feed skips the fast day: "Next Feed In 3d"
+PASS  Asia/Tokyo DST start (UK) (today 2026-03-29) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Asia/Tokyo DST start (UK) (today 2026-03-29) dueSchedule(14): 14 days, dates and wording
+PASS  Asia/Tokyo DST start (UK) +1h (today 2026-03-29) page's today
+PASS  Asia/Tokyo DST start (UK) +1h (today 2026-03-29) wc 0d ago: "WC In 7d"
+PASS  Asia/Tokyo DST start (UK) +1h (today 2026-03-29) wc 0d ago: tile "Last WC Today"
+PASS  Asia/Tokyo DST start (UK) +1h (today 2026-03-29) wc 1d ago: "WC In 6d"
+PASS  Asia/Tokyo DST start (UK) +1h (today 2026-03-29) wc 1d ago: tile "Last WC Yesterday"
+PASS  Asia/Tokyo DST start (UK) +1h (today 2026-03-29) wc 6d ago: "WC In 1d"
+PASS  Asia/Tokyo DST start (UK) +1h (today 2026-03-29) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Asia/Tokyo DST start (UK) +1h (today 2026-03-29) wc 7d ago: "WC Due Today"
+PASS  Asia/Tokyo DST start (UK) +1h (today 2026-03-29) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Asia/Tokyo DST start (UK) +1h (today 2026-03-29) wc 8d ago: "WC Overdue 1d"
+PASS  Asia/Tokyo DST start (UK) +1h (today 2026-03-29) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Asia/Tokyo DST start (UK) +1h (today 2026-03-29) wc 40d ago: "WC Overdue 33d"
+PASS  Asia/Tokyo DST start (UK) +1h (today 2026-03-29) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Asia/Tokyo DST start (UK) +1h (today 2026-03-29) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Asia/Tokyo DST start (UK) +1h (today 2026-03-29) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Asia/Tokyo DST start (UK) +1h (today 2026-03-29) test every 14, last 14d ago: due today
+PASS  Asia/Tokyo DST start (UK) +1h (today 2026-03-29) dose every 3, last 5d ago: overdue 2d
+PASS  Asia/Tokyo DST start (UK) +1h (today 2026-03-29) feed skips the fast day: "Next Feed In 3d"
+PASS  Asia/Tokyo DST start (UK) +1h (today 2026-03-29) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Asia/Tokyo DST start (UK) +1h (today 2026-03-29) dueSchedule(14): 14 days, dates and wording
+PASS  Asia/Tokyo DST end (UK) (today 2026-10-25) page's today
+PASS  Asia/Tokyo DST end (UK) (today 2026-10-25) wc 0d ago: "WC In 7d"
+PASS  Asia/Tokyo DST end (UK) (today 2026-10-25) wc 0d ago: tile "Last WC Today"
+PASS  Asia/Tokyo DST end (UK) (today 2026-10-25) wc 1d ago: "WC In 6d"
+PASS  Asia/Tokyo DST end (UK) (today 2026-10-25) wc 1d ago: tile "Last WC Yesterday"
+PASS  Asia/Tokyo DST end (UK) (today 2026-10-25) wc 6d ago: "WC In 1d"
+PASS  Asia/Tokyo DST end (UK) (today 2026-10-25) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Asia/Tokyo DST end (UK) (today 2026-10-25) wc 7d ago: "WC Due Today"
+PASS  Asia/Tokyo DST end (UK) (today 2026-10-25) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Asia/Tokyo DST end (UK) (today 2026-10-25) wc 8d ago: "WC Overdue 1d"
+PASS  Asia/Tokyo DST end (UK) (today 2026-10-25) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Asia/Tokyo DST end (UK) (today 2026-10-25) wc 40d ago: "WC Overdue 33d"
+PASS  Asia/Tokyo DST end (UK) (today 2026-10-25) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Asia/Tokyo DST end (UK) (today 2026-10-25) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Asia/Tokyo DST end (UK) (today 2026-10-25) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Asia/Tokyo DST end (UK) (today 2026-10-25) test every 14, last 14d ago: due today
+PASS  Asia/Tokyo DST end (UK) (today 2026-10-25) dose every 3, last 5d ago: overdue 2d
+PASS  Asia/Tokyo DST end (UK) (today 2026-10-25) feed skips the fast day: "Next Feed In 3d"
+PASS  Asia/Tokyo DST end (UK) (today 2026-10-25) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Asia/Tokyo DST end (UK) (today 2026-10-25) dueSchedule(14): 14 days, dates and wording
+PASS  Asia/Tokyo DST end (UK) late (today 2026-10-25) page's today
+PASS  Asia/Tokyo DST end (UK) late (today 2026-10-25) wc 0d ago: "WC In 7d"
+PASS  Asia/Tokyo DST end (UK) late (today 2026-10-25) wc 0d ago: tile "Last WC Today"
+PASS  Asia/Tokyo DST end (UK) late (today 2026-10-25) wc 1d ago: "WC In 6d"
+PASS  Asia/Tokyo DST end (UK) late (today 2026-10-25) wc 1d ago: tile "Last WC Yesterday"
+PASS  Asia/Tokyo DST end (UK) late (today 2026-10-25) wc 6d ago: "WC In 1d"
+PASS  Asia/Tokyo DST end (UK) late (today 2026-10-25) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Asia/Tokyo DST end (UK) late (today 2026-10-25) wc 7d ago: "WC Due Today"
+PASS  Asia/Tokyo DST end (UK) late (today 2026-10-25) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Asia/Tokyo DST end (UK) late (today 2026-10-25) wc 8d ago: "WC Overdue 1d"
+PASS  Asia/Tokyo DST end (UK) late (today 2026-10-25) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Asia/Tokyo DST end (UK) late (today 2026-10-25) wc 40d ago: "WC Overdue 33d"
+PASS  Asia/Tokyo DST end (UK) late (today 2026-10-25) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Asia/Tokyo DST end (UK) late (today 2026-10-25) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Asia/Tokyo DST end (UK) late (today 2026-10-25) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Asia/Tokyo DST end (UK) late (today 2026-10-25) test every 14, last 14d ago: due today
+PASS  Asia/Tokyo DST end (UK) late (today 2026-10-25) dose every 3, last 5d ago: overdue 2d
+PASS  Asia/Tokyo DST end (UK) late (today 2026-10-25) feed skips the fast day: "Next Feed In 3d"
+PASS  Asia/Tokyo DST end (UK) late (today 2026-10-25) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Asia/Tokyo DST end (UK) late (today 2026-10-25) dueSchedule(14): 14 days, dates and wording
+PASS  Asia/Tokyo Jan 31 23:59 (today 2026-01-31) page's today
+PASS  Asia/Tokyo Jan 31 23:59 (today 2026-01-31) wc 0d ago: "WC In 7d"
+PASS  Asia/Tokyo Jan 31 23:59 (today 2026-01-31) wc 0d ago: tile "Last WC Today"
+PASS  Asia/Tokyo Jan 31 23:59 (today 2026-01-31) wc 1d ago: "WC In 6d"
+PASS  Asia/Tokyo Jan 31 23:59 (today 2026-01-31) wc 1d ago: tile "Last WC Yesterday"
+PASS  Asia/Tokyo Jan 31 23:59 (today 2026-01-31) wc 6d ago: "WC In 1d"
+PASS  Asia/Tokyo Jan 31 23:59 (today 2026-01-31) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Asia/Tokyo Jan 31 23:59 (today 2026-01-31) wc 7d ago: "WC Due Today"
+PASS  Asia/Tokyo Jan 31 23:59 (today 2026-01-31) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Asia/Tokyo Jan 31 23:59 (today 2026-01-31) wc 8d ago: "WC Overdue 1d"
+PASS  Asia/Tokyo Jan 31 23:59 (today 2026-01-31) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Asia/Tokyo Jan 31 23:59 (today 2026-01-31) wc 40d ago: "WC Overdue 33d"
+PASS  Asia/Tokyo Jan 31 23:59 (today 2026-01-31) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Asia/Tokyo Jan 31 23:59 (today 2026-01-31) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Asia/Tokyo Jan 31 23:59 (today 2026-01-31) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Asia/Tokyo Jan 31 23:59 (today 2026-01-31) test every 14, last 14d ago: due today
+PASS  Asia/Tokyo Jan 31 23:59 (today 2026-01-31) dose every 3, last 5d ago: overdue 2d
+PASS  Asia/Tokyo Jan 31 23:59 (today 2026-01-31) feed skips the fast day: "Next Feed In 3d"
+PASS  Asia/Tokyo Jan 31 23:59 (today 2026-01-31) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Asia/Tokyo Jan 31 23:59 (today 2026-01-31) dueSchedule(14): 14 days, dates and wording
+PASS  Asia/Tokyo Feb 1 00:00 (today 2026-02-01) page's today
+PASS  Asia/Tokyo Feb 1 00:00 (today 2026-02-01) wc 0d ago: "WC In 7d"
+PASS  Asia/Tokyo Feb 1 00:00 (today 2026-02-01) wc 0d ago: tile "Last WC Today"
+PASS  Asia/Tokyo Feb 1 00:00 (today 2026-02-01) wc 1d ago: "WC In 6d"
+PASS  Asia/Tokyo Feb 1 00:00 (today 2026-02-01) wc 1d ago: tile "Last WC Yesterday"
+PASS  Asia/Tokyo Feb 1 00:00 (today 2026-02-01) wc 6d ago: "WC In 1d"
+PASS  Asia/Tokyo Feb 1 00:00 (today 2026-02-01) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Asia/Tokyo Feb 1 00:00 (today 2026-02-01) wc 7d ago: "WC Due Today"
+PASS  Asia/Tokyo Feb 1 00:00 (today 2026-02-01) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Asia/Tokyo Feb 1 00:00 (today 2026-02-01) wc 8d ago: "WC Overdue 1d"
+PASS  Asia/Tokyo Feb 1 00:00 (today 2026-02-01) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Asia/Tokyo Feb 1 00:00 (today 2026-02-01) wc 40d ago: "WC Overdue 33d"
+PASS  Asia/Tokyo Feb 1 00:00 (today 2026-02-01) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Asia/Tokyo Feb 1 00:00 (today 2026-02-01) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Asia/Tokyo Feb 1 00:00 (today 2026-02-01) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Asia/Tokyo Feb 1 00:00 (today 2026-02-01) test every 14, last 14d ago: due today
+PASS  Asia/Tokyo Feb 1 00:00 (today 2026-02-01) dose every 3, last 5d ago: overdue 2d
+PASS  Asia/Tokyo Feb 1 00:00 (today 2026-02-01) feed skips the fast day: "Next Feed In 3d"
+PASS  Asia/Tokyo Feb 1 00:00 (today 2026-02-01) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Asia/Tokyo Feb 1 00:00 (today 2026-02-01) dueSchedule(14): 14 days, dates and wording
+PASS  Asia/Tokyo Feb 28 23:59 (2027) (today 2027-02-28) page's today
+PASS  Asia/Tokyo Feb 28 23:59 (2027) (today 2027-02-28) wc 0d ago: "WC In 7d"
+PASS  Asia/Tokyo Feb 28 23:59 (2027) (today 2027-02-28) wc 0d ago: tile "Last WC Today"
+PASS  Asia/Tokyo Feb 28 23:59 (2027) (today 2027-02-28) wc 1d ago: "WC In 6d"
+PASS  Asia/Tokyo Feb 28 23:59 (2027) (today 2027-02-28) wc 1d ago: tile "Last WC Yesterday"
+PASS  Asia/Tokyo Feb 28 23:59 (2027) (today 2027-02-28) wc 6d ago: "WC In 1d"
+PASS  Asia/Tokyo Feb 28 23:59 (2027) (today 2027-02-28) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Asia/Tokyo Feb 28 23:59 (2027) (today 2027-02-28) wc 7d ago: "WC Due Today"
+PASS  Asia/Tokyo Feb 28 23:59 (2027) (today 2027-02-28) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Asia/Tokyo Feb 28 23:59 (2027) (today 2027-02-28) wc 8d ago: "WC Overdue 1d"
+PASS  Asia/Tokyo Feb 28 23:59 (2027) (today 2027-02-28) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Asia/Tokyo Feb 28 23:59 (2027) (today 2027-02-28) wc 40d ago: "WC Overdue 33d"
+PASS  Asia/Tokyo Feb 28 23:59 (2027) (today 2027-02-28) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Asia/Tokyo Feb 28 23:59 (2027) (today 2027-02-28) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Asia/Tokyo Feb 28 23:59 (2027) (today 2027-02-28) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Asia/Tokyo Feb 28 23:59 (2027) (today 2027-02-28) test every 14, last 14d ago: due today
+PASS  Asia/Tokyo Feb 28 23:59 (2027) (today 2027-02-28) dose every 3, last 5d ago: overdue 2d
+PASS  Asia/Tokyo Feb 28 23:59 (2027) (today 2027-02-28) feed skips the fast day: "Next Feed In 3d"
+PASS  Asia/Tokyo Feb 28 23:59 (2027) (today 2027-02-28) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Asia/Tokyo Feb 28 23:59 (2027) (today 2027-02-28) dueSchedule(14): 14 days, dates and wording
+PASS  Asia/Tokyo Mar 1 00:01 (2027) (today 2027-03-01) page's today
+PASS  Asia/Tokyo Mar 1 00:01 (2027) (today 2027-03-01) wc 0d ago: "WC In 7d"
+PASS  Asia/Tokyo Mar 1 00:01 (2027) (today 2027-03-01) wc 0d ago: tile "Last WC Today"
+PASS  Asia/Tokyo Mar 1 00:01 (2027) (today 2027-03-01) wc 1d ago: "WC In 6d"
+PASS  Asia/Tokyo Mar 1 00:01 (2027) (today 2027-03-01) wc 1d ago: tile "Last WC Yesterday"
+PASS  Asia/Tokyo Mar 1 00:01 (2027) (today 2027-03-01) wc 6d ago: "WC In 1d"
+PASS  Asia/Tokyo Mar 1 00:01 (2027) (today 2027-03-01) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Asia/Tokyo Mar 1 00:01 (2027) (today 2027-03-01) wc 7d ago: "WC Due Today"
+PASS  Asia/Tokyo Mar 1 00:01 (2027) (today 2027-03-01) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Asia/Tokyo Mar 1 00:01 (2027) (today 2027-03-01) wc 8d ago: "WC Overdue 1d"
+PASS  Asia/Tokyo Mar 1 00:01 (2027) (today 2027-03-01) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Asia/Tokyo Mar 1 00:01 (2027) (today 2027-03-01) wc 40d ago: "WC Overdue 33d"
+PASS  Asia/Tokyo Mar 1 00:01 (2027) (today 2027-03-01) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Asia/Tokyo Mar 1 00:01 (2027) (today 2027-03-01) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Asia/Tokyo Mar 1 00:01 (2027) (today 2027-03-01) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Asia/Tokyo Mar 1 00:01 (2027) (today 2027-03-01) test every 14, last 14d ago: due today
+PASS  Asia/Tokyo Mar 1 00:01 (2027) (today 2027-03-01) dose every 3, last 5d ago: overdue 2d
+PASS  Asia/Tokyo Mar 1 00:01 (2027) (today 2027-03-01) feed skips the fast day: "Next Feed In 3d"
+PASS  Asia/Tokyo Mar 1 00:01 (2027) (today 2027-03-01) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Asia/Tokyo Mar 1 00:01 (2027) (today 2027-03-01) dueSchedule(14): 14 days, dates and wording
+PASS  Asia/Tokyo Feb 29 (2028) (today 2028-02-29) page's today
+PASS  Asia/Tokyo Feb 29 (2028) (today 2028-02-29) wc 0d ago: "WC In 7d"
+PASS  Asia/Tokyo Feb 29 (2028) (today 2028-02-29) wc 0d ago: tile "Last WC Today"
+PASS  Asia/Tokyo Feb 29 (2028) (today 2028-02-29) wc 1d ago: "WC In 6d"
+PASS  Asia/Tokyo Feb 29 (2028) (today 2028-02-29) wc 1d ago: tile "Last WC Yesterday"
+PASS  Asia/Tokyo Feb 29 (2028) (today 2028-02-29) wc 6d ago: "WC In 1d"
+PASS  Asia/Tokyo Feb 29 (2028) (today 2028-02-29) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Asia/Tokyo Feb 29 (2028) (today 2028-02-29) wc 7d ago: "WC Due Today"
+PASS  Asia/Tokyo Feb 29 (2028) (today 2028-02-29) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Asia/Tokyo Feb 29 (2028) (today 2028-02-29) wc 8d ago: "WC Overdue 1d"
+PASS  Asia/Tokyo Feb 29 (2028) (today 2028-02-29) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Asia/Tokyo Feb 29 (2028) (today 2028-02-29) wc 40d ago: "WC Overdue 33d"
+PASS  Asia/Tokyo Feb 29 (2028) (today 2028-02-29) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Asia/Tokyo Feb 29 (2028) (today 2028-02-29) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Asia/Tokyo Feb 29 (2028) (today 2028-02-29) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Asia/Tokyo Feb 29 (2028) (today 2028-02-29) test every 14, last 14d ago: due today
+PASS  Asia/Tokyo Feb 29 (2028) (today 2028-02-29) dose every 3, last 5d ago: overdue 2d
+PASS  Asia/Tokyo Feb 29 (2028) (today 2028-02-29) feed skips the fast day: "Next Feed In 3d"
+PASS  Asia/Tokyo Feb 29 (2028) (today 2028-02-29) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Asia/Tokyo Feb 29 (2028) (today 2028-02-29) dueSchedule(14): 14 days, dates and wording
+PASS  Asia/Tokyo Mar 1 (2028) (today 2028-03-01) page's today
+PASS  Asia/Tokyo Mar 1 (2028) (today 2028-03-01) wc 0d ago: "WC In 7d"
+PASS  Asia/Tokyo Mar 1 (2028) (today 2028-03-01) wc 0d ago: tile "Last WC Today"
+PASS  Asia/Tokyo Mar 1 (2028) (today 2028-03-01) wc 1d ago: "WC In 6d"
+PASS  Asia/Tokyo Mar 1 (2028) (today 2028-03-01) wc 1d ago: tile "Last WC Yesterday"
+PASS  Asia/Tokyo Mar 1 (2028) (today 2028-03-01) wc 6d ago: "WC In 1d"
+PASS  Asia/Tokyo Mar 1 (2028) (today 2028-03-01) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Asia/Tokyo Mar 1 (2028) (today 2028-03-01) wc 7d ago: "WC Due Today"
+PASS  Asia/Tokyo Mar 1 (2028) (today 2028-03-01) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Asia/Tokyo Mar 1 (2028) (today 2028-03-01) wc 8d ago: "WC Overdue 1d"
+PASS  Asia/Tokyo Mar 1 (2028) (today 2028-03-01) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Asia/Tokyo Mar 1 (2028) (today 2028-03-01) wc 40d ago: "WC Overdue 33d"
+PASS  Asia/Tokyo Mar 1 (2028) (today 2028-03-01) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Asia/Tokyo Mar 1 (2028) (today 2028-03-01) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Asia/Tokyo Mar 1 (2028) (today 2028-03-01) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Asia/Tokyo Mar 1 (2028) (today 2028-03-01) test every 14, last 14d ago: due today
+PASS  Asia/Tokyo Mar 1 (2028) (today 2028-03-01) dose every 3, last 5d ago: overdue 2d
+PASS  Asia/Tokyo Mar 1 (2028) (today 2028-03-01) feed skips the fast day: "Next Feed In 3d"
+PASS  Asia/Tokyo Mar 1 (2028) (today 2028-03-01) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Asia/Tokyo Mar 1 (2028) (today 2028-03-01) dueSchedule(14): 14 days, dates and wording
+PASS  Asia/Tokyo Dec 31 23:59 (today 2026-12-31) page's today
+PASS  Asia/Tokyo Dec 31 23:59 (today 2026-12-31) wc 0d ago: "WC In 7d"
+PASS  Asia/Tokyo Dec 31 23:59 (today 2026-12-31) wc 0d ago: tile "Last WC Today"
+PASS  Asia/Tokyo Dec 31 23:59 (today 2026-12-31) wc 1d ago: "WC In 6d"
+PASS  Asia/Tokyo Dec 31 23:59 (today 2026-12-31) wc 1d ago: tile "Last WC Yesterday"
+PASS  Asia/Tokyo Dec 31 23:59 (today 2026-12-31) wc 6d ago: "WC In 1d"
+PASS  Asia/Tokyo Dec 31 23:59 (today 2026-12-31) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Asia/Tokyo Dec 31 23:59 (today 2026-12-31) wc 7d ago: "WC Due Today"
+PASS  Asia/Tokyo Dec 31 23:59 (today 2026-12-31) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Asia/Tokyo Dec 31 23:59 (today 2026-12-31) wc 8d ago: "WC Overdue 1d"
+PASS  Asia/Tokyo Dec 31 23:59 (today 2026-12-31) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Asia/Tokyo Dec 31 23:59 (today 2026-12-31) wc 40d ago: "WC Overdue 33d"
+PASS  Asia/Tokyo Dec 31 23:59 (today 2026-12-31) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Asia/Tokyo Dec 31 23:59 (today 2026-12-31) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Asia/Tokyo Dec 31 23:59 (today 2026-12-31) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Asia/Tokyo Dec 31 23:59 (today 2026-12-31) test every 14, last 14d ago: due today
+PASS  Asia/Tokyo Dec 31 23:59 (today 2026-12-31) dose every 3, last 5d ago: overdue 2d
+PASS  Asia/Tokyo Dec 31 23:59 (today 2026-12-31) feed skips the fast day: "Next Feed In 3d"
+PASS  Asia/Tokyo Dec 31 23:59 (today 2026-12-31) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Asia/Tokyo Dec 31 23:59 (today 2026-12-31) dueSchedule(14): 14 days, dates and wording
+PASS  Asia/Tokyo Jan 1 00:00 (today 2027-01-01) page's today
+PASS  Asia/Tokyo Jan 1 00:00 (today 2027-01-01) wc 0d ago: "WC In 7d"
+PASS  Asia/Tokyo Jan 1 00:00 (today 2027-01-01) wc 0d ago: tile "Last WC Today"
+PASS  Asia/Tokyo Jan 1 00:00 (today 2027-01-01) wc 1d ago: "WC In 6d"
+PASS  Asia/Tokyo Jan 1 00:00 (today 2027-01-01) wc 1d ago: tile "Last WC Yesterday"
+PASS  Asia/Tokyo Jan 1 00:00 (today 2027-01-01) wc 6d ago: "WC In 1d"
+PASS  Asia/Tokyo Jan 1 00:00 (today 2027-01-01) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Asia/Tokyo Jan 1 00:00 (today 2027-01-01) wc 7d ago: "WC Due Today"
+PASS  Asia/Tokyo Jan 1 00:00 (today 2027-01-01) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Asia/Tokyo Jan 1 00:00 (today 2027-01-01) wc 8d ago: "WC Overdue 1d"
+PASS  Asia/Tokyo Jan 1 00:00 (today 2027-01-01) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Asia/Tokyo Jan 1 00:00 (today 2027-01-01) wc 40d ago: "WC Overdue 33d"
+PASS  Asia/Tokyo Jan 1 00:00 (today 2027-01-01) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Asia/Tokyo Jan 1 00:00 (today 2027-01-01) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Asia/Tokyo Jan 1 00:00 (today 2027-01-01) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Asia/Tokyo Jan 1 00:00 (today 2027-01-01) test every 14, last 14d ago: due today
+PASS  Asia/Tokyo Jan 1 00:00 (today 2027-01-01) dose every 3, last 5d ago: overdue 2d
+PASS  Asia/Tokyo Jan 1 00:00 (today 2027-01-01) feed skips the fast day: "Next Feed In 3d"
+PASS  Asia/Tokyo Jan 1 00:00 (today 2027-01-01) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Asia/Tokyo Jan 1 00:00 (today 2027-01-01) dueSchedule(14): 14 days, dates and wording
+PASS  Asia/Tokyo midnight (today 2026-12-18) page's today
+PASS  Asia/Tokyo midnight (today 2026-12-18) wc 0d ago: "WC In 7d"
+PASS  Asia/Tokyo midnight (today 2026-12-18) wc 0d ago: tile "Last WC Today"
+PASS  Asia/Tokyo midnight (today 2026-12-18) wc 1d ago: "WC In 6d"
+PASS  Asia/Tokyo midnight (today 2026-12-18) wc 1d ago: tile "Last WC Yesterday"
+PASS  Asia/Tokyo midnight (today 2026-12-18) wc 6d ago: "WC In 1d"
+PASS  Asia/Tokyo midnight (today 2026-12-18) wc 6d ago: tile "Last WC 6d Ago"
+PASS  Asia/Tokyo midnight (today 2026-12-18) wc 7d ago: "WC Due Today"
+PASS  Asia/Tokyo midnight (today 2026-12-18) wc 7d ago: tile "Last WC 7d Ago"
+PASS  Asia/Tokyo midnight (today 2026-12-18) wc 8d ago: "WC Overdue 1d"
+PASS  Asia/Tokyo midnight (today 2026-12-18) wc 8d ago: tile "Last WC 8d Ago"
+PASS  Asia/Tokyo midnight (today 2026-12-18) wc 40d ago: "WC Overdue 33d"
+PASS  Asia/Tokyo midnight (today 2026-12-18) wc 40d ago: tile "Last WC 40d Ago"
+PASS  Asia/Tokyo midnight (today 2026-12-18) no WC logged, started 9d ago, every 7: "WC Overdue 2d"
+PASS  Asia/Tokyo midnight (today 2026-12-18) gear 31d/30: overdue 1d, 30d/30: due today
+PASS  Asia/Tokyo midnight (today 2026-12-18) test every 14, last 14d ago: due today
+PASS  Asia/Tokyo midnight (today 2026-12-18) dose every 3, last 5d ago: overdue 2d
+PASS  Asia/Tokyo midnight (today 2026-12-18) feed skips the fast day: "Next Feed In 3d"
+PASS  Asia/Tokyo midnight (today 2026-12-18) today is a fast day and feeding is overdue: "Fast Day"
+PASS  Asia/Tokyo midnight (today 2026-12-18) dueSchedule(14): 14 days, dates and wording
+PASS  Asia/Tokyo US DST end: WC logged at 23:59 is dated 2026-11-01
+PASS  Asia/Tokyo US DST end: right after, "WC In 7d" and "Last WC Today"
+PASS  Asia/Tokyo US DST end: two minutes later (2026-11-02), "WC In 6d" and "Last WC Yesterday"
+PASS  Asia/Tokyo UK DST end: WC logged at 23:59 is dated 2026-10-25
+PASS  Asia/Tokyo UK DST end: right after, "WC In 7d" and "Last WC Today"
+PASS  Asia/Tokyo UK DST end: two minutes later (2026-10-26), "WC In 6d" and "Last WC Yesterday"
+PASS  Asia/Tokyo year end: WC logged at 23:59 is dated 2026-12-31
+PASS  Asia/Tokyo year end: right after, "WC In 7d" and "Last WC Today"
+PASS  Asia/Tokyo year end: two minutes later (2027-01-01), "WC In 6d" and "Last WC Yesterday"
+PASS  Asia/Tokyo leap day: WC logged at 23:59 is dated 2028-02-28
+PASS  Asia/Tokyo leap day: right after, "WC In 7d" and "Last WC Today"
+PASS  Asia/Tokyo leap day: two minutes later (2028-02-29), "WC In 6d" and "Last WC Yesterday"
+PASS  Asia/Tokyo US clocks-back day: WC at 00:10 today, then one backdated to yesterday at 23:30: the list keeps them in date order
+PASS  Asia/Tokyo US clocks-back day: the tile still says "Last WC Today" and "WC In 7d"
+PASS  Asia/Tokyo UK clocks-back day: WC at 00:10 today, then one backdated to yesterday at 23:30: the list keeps them in date order
+PASS  Asia/Tokyo UK clocks-back day: the tile still says "Last WC Today" and "WC In 7d"
+INFO  Asia/Tokyo WC dated tomorrow: saved "2026-12-19", tile " Fut WC In 8d Last WC Tomorrow · 25% No Livestock Listed ", status "WC In 8d"
+PASS  Asia/Tokyo WC dated tomorrow: the tile does not say "Last WC In 1d"
+PASS  Asia/Tokyo WC dated 2 days ahead is refused
+PASS  Asia/Tokyo reminders, fall back: 13 days (today's 09:00 has passed), each at 09:00 local
+PASS  Asia/Tokyo reminders, spring forward: 13 days (today's 09:00 has passed), each at 09:00 local
+PASS  Asia/Tokyo reminders, spring forward, 2:30 AM: 13 days (today's 02:30 has passed), each at 02:30 local
+PASS  Asia/Tokyo reminders, UK fall back: 13 days (today's 09:00 has passed), each at 09:00 local
+INFO  Asia/Tokyo fall back: first 2026-10-27 09:00, last 2026-11-08 09:00, status line "Next Reminder: Tue, Oct 27 At 9:00 AM."
+INFO  Asia/Tokyo spring forward: first 2026-03-03 09:00, last 2026-03-15 09:00, status line "Next Reminder: Tue, Mar 3 At 9:00 AM."
+INFO  Asia/Tokyo spring forward, 2:30 AM: first 2026-03-03 02:30, last 2026-03-15 02:30, status line "Next Reminder: Tue, Mar 3 At 2:30 AM."
+INFO  Asia/Tokyo UK fall back: first 2026-10-21 09:00, last 2026-11-02 09:00, status line "Next Reminder: Wed, Oct 21 At 9:00 AM."
+
+Asia/Tokyo: 382 passed, 0 failed
+
+EXIT 1

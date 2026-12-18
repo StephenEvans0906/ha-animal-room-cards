@@ -1,0 +1,179 @@
+=== 600017
+{
+ "scName": "combined",
+ "seed": 600017,
+ "viol": [
+  {
+   "kind": "phone-wipe:HA-copy-deleted",
+   "msg": "p8 lost when the phone's log storage was lost"
+  }
+ ],
+ "notes": [
+  "wiped-phone-log"
+ ],
+ "syncs": 21,
+ "reviews": 2,
+ "conflicts": 0,
+ "records": 16,
+ "skewGaps": [
+  {
+   "gap": 61,
+   "clockDiff": 452
+  }
+ ],
+ "ledger:p8": [
+  "phone:put@real1041720/stamp1076074",
+  "phone:del+mk@real2335147/stamp2369501",
+  "ha:put@real2395998/stamp1978412"
+ ],
+ "trace": [
+  "218996 sync review toHA=add:tanks:Tank 1,add:log:Note 7,add:supplies:Supply 3 toPh=add:deleted:h4,add:supplies:Supply 2,add:supplies:Supply 5",
+  "218996 approved -> done",
+  "398427 sync done toHA= toPh=",
+  "835430 sync done toHA=add:deleted:h5,remove:supplies:ha-3 toPh=add:deleted:p7,remove:log:local-mxtdrsbf-8-t95j0e",
+  "993651 sync done toHA= toPh=",
+  "1235780 sync done toHA=add:log:Note 8,add:supplies:Supply 9 toPh=",
+  "1235780 sync done toHA= toPh=",
+  "1235780 wiped phone log",
+  "1298438 sync review toHA= toPh=add:log:Note 8,add:log:Note 10",
+  "1298438 approved -> done",
+  "1449020 sync done toHA=update:supplies:Supply 9 #1 toPh=add:deleted:h10,remove:log:local-mxtdrsbw-k-zsbexm",
+  "1608222 sync done toHA= toPh=",
+  "1646185 sync done toHA= toPh=",
+  "1807803 sync done toHA= toPh=",
+  "1811540 sync done toHA= toPh=",
+  "2076578 sync done toHA= toPh=add:tanks:Tank 11",
+  "2478486 sync done toHA=add:deleted:p8,remove:log:ha-10 toPh=update:supplies:Supply 2 #1,add:supplies:Supply 12",
+  "2883721 sync done toHA= toPh=add:log:Note 13 #1,add:supplies:Supply 14",
+  "2946389 sync done toHA= toPh=",
+  "3578558 sync done toHA=add:supplies:Supply 16 toPh=add:log:Note 17",
+  "4206056 sync done toHA=update:tanks:Tank 11 #1,update:log:Note 15 toPh=add:deleted:h13,add:deleted:h17,add:deleted:h12,remove:log:local-mxtdrsc4-s-8ntdfy,remove:log:local-mxtdrsc7-y-o7r83a,remove:supplies:local-mxtdrsc3-p-l2u8bd",
+  "4207056 sync done toHA= toPh="
+ ]
+}
+
+== combined: 0/1 sessions clean (21 syncs, 2 reviews, 16 records, 0 two-sided edits, 0s)
+   skew records: 1; longest real gap between the two events 61s; gaps longer than the clock difference: 0
+   phone-wipe:HA-copy-deleted: 1 sessions  e.g. seed 600017 p8 lost when the phone's log storage was lost
+=== 600578
+  "wiped-phone-log"
+ ],
+ "syncs": 32,
+ "reviews": 3,
+ "conflicts": 0,
+ "records": 31,
+ "skewGaps": [
+  {
+   "gap": 158,
+   "clockDiff": 359
+  }
+ ],
+ "ledger:p22": [
+  "phone:put@real4074243/stamp3907245",
+  "phone:del+mk@real4972900/stamp4805902",
+  "ha:put@real5130928/stamp4604873",
+  "ha:put@real5314276/stamp4788221"
+ ],
+ "trace": [
+  "714559 sync review toHA=add:deleted:p1,add:log:Note 7,add:supplies:Supply 3 toPh=add:deleted:h5,add:deleted:h2,add:deleted:h8,add:tanks:Tank 4,add:log:Note 6",
+  "714559 approved -> done",
+  "849692 sync done toHA=update:tanks:Tank 4 #2 toPh=",
+  "971634 sync done toHA= toPh=",
+  "1261604 sync done toHA= toPh=update:tanks:Tank 4 #3,update:log:Note 6 #1",
+  "1362678 sync done toHA= toPh=add:tanks:Tank 9",
+  "1567936 sync done toHA=add:log:Note 10 toPh=add:supplies:Supply 11",
+  "2345234 sync done toHA=add:log:Note 12 #1,add:log:Note 14,add:supplies:Supply 11 toPh=add:deleted:h11,add:tanks:Tank 16,add:log:Note 13,add:log:Note 15",
+  "2519057 sync done toHA= toPh=",
+  "2621141 sync done toHA=add:tanks:Tank 17 toPh=update:log:Note 10",
+  "2752947 sync done toHA= toPh=",
+  "3287699 sync done toHA=add:log:Note 19 toPh=add:deleted:p14,add:deleted:p3,add:tanks:Tank 18,remove:log:local-mxtdrse7-l-x41wnc,update:log:Note 13,remove:supplies:local-mxtdrsdr-4-n7pzze,add:supplies:Supply 20",
+  "3406331 sync done toHA=update:tanks:Tank 9 #1 toPh=",
+  "4464986 sync done toHA=add:deleted:h11,add:deleted:h6,add:tanks:Tank 23,add:log:Note 22,remove:log:ha-4 toPh=add:tanks:Tank 21,update:supplies:Supply 20 #1,add:supplies:Supply 11",
+  "4464986 sync done toHA= toPh=",
+  "4464986 wiped phone log",
+  "4547197 sync review toHA=add:log:Note 24,add:log:Note 25 toPh=add:log:Note 7,add:log:Note 10,add:log:Note 13,add:log:Note 15,add:log:Note 12 #1,add:log:Note 19,add:log:Note 22",
+  "4547197 approved -> done",
+  "4808841 sync review toHA=add:deleted:p24,add:deleted:p25,add:deleted:p7,add:deleted:p10,add:deleted:h13,add:deleted:h15,add:deleted:p12,remove:log:ha-10,remove:log:ha-14,remove:log:ha-15,remove:log:ha-16,remove:log:ha-19,remove:log:ha-33,remove:log:ha-34 toPh=add:deleted:p19,add:deleted:h20,remov
+  "4808841 approved -> done",
+  "4910243 sync done toHA= toPh=",
+  "5451792 sync done toHA=add:deleted:p22,add:log:Note 26,remove:log:ha-32 toPh=update:tanks:Tank 21,add:tanks:Tank 27",
+  "5526037 sync done toHA=update:log:Note 26 #1 toPh=",
+  "5592235 sync done toHA= toPh=",
+  "5868057 sync done toHA=add:deleted:p26,remove:log:ha-46 toPh=update:tanks:Tank 18 #1,add:supplies:Supply 28",
+  "5895501 sync done toHA= toPh=",
+  "6051613 sync done toHA= toPh=",
+  "6229859 sync done toHA= toPh=",
+  "6365129 sync done toHA= toPh=",
+  "6791831 sync done toHA=update:tanks:Tank 9 #2 toPh=add:log:Note 29,add:supplies:Supply 30",
+  "6856362 sync done toHA= toPh=add:deleted:h28,remove:supplies:local-mxtdrsf1-26-ey7zhb",
+  "7010898 sync done toHA= toPh=",
+  "7470843 sync done toHA=add:deleted:h29,update:tanks:Tank 23,remove:log:ha-49 toPh=add:log:Note 31,update:supplies:Supply 11",
+  "7530843 sync done toHA= toPh=",
+  "7531843 sync done toHA= toPh="
+ ]
+}
+
+== combined: 0/1 sessions clean (32 syncs, 3 reviews, 31 records, 0 two-sided edits, 0s)
+   skew records: 1; longest real gap between the two events 158s; gaps longer than the clock difference: 0
+   phone-wipe-then-add:HA-copy-deleted: 1 sessions  e.g. seed 600578 p22 lost when the phone's log storage was lost
+=== 600335
+  }
+ ],
+ "notes": [
+  "wiped-phone-log",
+  "wiped-phone-supplies"
+ ],
+ "syncs": 27,
+ "reviews": 5,
+ "conflicts": 1,
+ "staleOk": 1,
+ "staleOkReshown": 1,
+ "records": 24,
+ "ledger:h7": [
+  "ha:put@real35000/stamp-506320",
+  "ha:put@real443146/stamp-98174",
+  "ha:put@real831648/stamp290328",
+  "ha:put@real1075399/stamp534079",
+  "phone:put@real1754729/stamp2180839",
+  "ha:put@real1931260/stamp1389940",
+  "ha:put@real2600556/stamp2059236",
+  "phone:del-mk@real2752297/stamp3178407"
+ ],
+ "trace": [
+  "623094 sync review toHA=add:log:Note 1,add:log:Note 3,add:log:Note 5,add:log:Note 6,add:log:Note 8 toPh=add:deleted:h2,add:deleted:h4,add:supplies:Supply 7",
+  "768956 sync review toHA=add:tanks:Tank 9,add:log:Note 1,add:log:Note 3,add:log:Note 5,add:log:Note 6,add:log:Note 8 toPh=add:deleted:h2,add:deleted:h4,add:supplies:Supply 7",
+  "768956 approved -> done",
+  "884182 sync done toHA=update:log:Note 1 #1 toPh=update:supplies:Supply 7",
+  "1273864 sync done toHA=update:log:Note 5 toPh=add:deleted:p6,remove:log:local-mxtdrsgv-8-8s1aeu,update:supplies:Supply 7 #3",
+  "1472547 sync done toHA= toPh=update:tanks:Tank 9",
+  "1498943 sync done toHA= toPh=",
+  "2096400 sync done toHA=update:log:Note 5 #2,update:supplies:Supply 7 #4 toPh=add:supplies:Supply 10",
+  "2096400 sync done toHA= toPh=",
+  "2096400 wiped phone log",
+  "2375470 sync review toHA=add:log:Note 12 toPh=add:log:Note 1 #1,add:log:Note 3,add:log:Note 5 #2,add:log:Note 8,add:log:Note 11",
+  "2468828 sync review toHA=add:deleted:p12,add:log:Note 13 toPh=add:log:Note 1 #1,add:log:Note 3,add:log:Note 5 #3,add:log:Note 8,add:log:Note 11",
+  "2468828 approved -> done",
+  "2909411 sync done toHA=add:deleted:p1,remove:log:ha-7,remove:log:ha-16 toPh=add:supplies:Supply 7 #5",
+  "3143776 sync done toHA= toPh=update:tanks:Tank 9,update:log:Note 3 #1,update:log:Note 5 #3",
+  "3203708 sync done toHA=add:tanks:Tank 14 toPh=",
+  "3382740 sync done toHA= toPh=",
+  "4358674 sync done toHA=update:log:Note 8 #1,add:log:Note 15 toPh=update:log:Note 3 #1,add:log:Note 17,add:supplies:Supply 16,add:supplies:Supply 18",
+  "4805044 sync done toHA=update:tanks:Tank 14 toPh=add:tanks:Tank 19,add:tanks:Tank 20",
+  "5224161 sync done toHA=update:supplies:Supply 18 toPh=update:tanks:Tank 20,add:log:Note 21",
+  "5829278 sync done toHA=add:deleted:h21,remove:log:ha-25,add:supplies:Supply 22 toPh=add:deleted:h16,update:tanks:Tank 19,update:supplies:Supply 10,remove:supplies:local-mxtdrshq-15-xe4wbv",
+  "6045588 sync done toHA=add:deleted:p8,update:log:Note 3 #1,remove:log:ha-11 toPh=",
+  "6045588 sync done toHA= toPh=",
+  "6045588 wiped phone supplies",
+  "6151692 sync review toHA= toPh=add:supplies:Supply 7 #5,add:supplies:Supply 10,add:supplies:Supply 18,add:supplies:Supply 22",
+  "6151692 approved -> done",
+  "6201392 sync done toHA= toPh=",
+  "6211906 sync done toHA= toPh=",
+  "6491883 sync done toHA=update:tanks:Tank 9,add:log:Note 23 toPh=add:deleted:h10,add:log:Note 24,remove:supplies:local-mxtdrsi1-1j-0gxo3z",
+  "6492883 sync done toHA= toPh="
+ ]
+}
+
+== combined: 0/1 sessions clean (27 syncs, 5 reviews, 24 records, 1 two-sided edits, 0s)
+   OK pressed after the plan changed: 1, shown again: 1; HA log emptied (6+): 0, stopped for review before applying: 0
+   phone-wipe:HA-removal-without-review: 1 sessions  e.g. seed 600335 1 HA log removed with no review
+   delete-lost:lost-marker: 1 sessions  e.g. seed 600335 h7 deleted last but still there

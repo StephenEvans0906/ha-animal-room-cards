@@ -1,0 +1,35 @@
+
+== basic: 1000/1000 sessions clean (19878 syncs, 1561 reviews, 25825 records, 818 two-sided edits, 15s)
+   OK pressed after the plan changed: 334, shown again: 334; HA log emptied (6+): 0, stopped for review before applying: 0
+
+== skew: 751/1000 sessions clean (20126 syncs, 1637 reviews, 25776 records, 837 two-sided edits, 17s)
+   OK pressed after the plan changed: 384, shown again: 384; HA log emptied (6+): 0, stopped for review before applying: 0
+   skew records: 295; longest real gap between the two events 1031s; gaps longer than the clock difference: 0
+   edit-after-delete-lost:skew: 134 sessions  e.g. seed 200009 p19 edited after its delete but gone
+   not-latest-edit:skew: 92 sessions  e.g. seed 200005 p1 doesn't hold its latest edit
+   delete-lost:skew: 51 sessions  e.g. seed 200036 p11 deleted last but still there
+
+== cutoff: 1000/1000 sessions clean (20184 syncs, 1581 reviews, 25890 records, 961 two-sided edits, 15s)
+   OK pressed after the plan changed: 341, shown again: 341; HA log emptied (6+): 0, stopped for review before applying: 0
+
+== kill: 976/1000 sessions clean (19971 syncs, 1925 reviews, 24051 records, 959 two-sided edits, 15s)
+   OK pressed after the plan changed: 362, shown again: 361; HA log emptied (6+): 0, stopped for review before applying: 0
+   delete-lost:lost-marker: 24 sessions  e.g. seed 400035 p14 deleted last but still there
+
+== review: 989/1000 sessions clean (21753 syncs, 2836 reviews, 26409 records, 624 two-sided edits, 14s)
+   OK pressed after the plan changed: 578, shown again: 577; HA log emptied (6+): 35, stopped for review before applying: 33
+   delete-lost:silent-wipe: 11 sessions  e.g. seed 500040 h13 deleted last but still there
+
+== combined: 760/1000 sessions clean (20949 syncs, 2908 reviews, 25163 records, 728 two-sided edits, 15s)
+   OK pressed after the plan changed: 545, shown again: 544; HA log emptied (6+): 50, stopped for review before applying: 48
+   skew records: 251; longest real gap between the two events 846s; gaps longer than the clock difference: 0
+   edit-after-delete-lost:skew: 128 sessions  e.g. seed 600027 p13 edited after its delete but gone
+   not-latest-edit:skew: 64 sessions  e.g. seed 600007 h19 doesn't hold its latest edit
+   delete-lost:skew: 32 sessions  e.g. seed 600020 h13 deleted last but still there
+   delete-lost:lost-marker: 23 sessions  e.g. seed 600016 p9 deleted last but still there
+   delete-lost:silent-wipe: 10 sessions  e.g. seed 600208 p19 deleted last but still there
+   phone-wipe:HA-removal-without-review: 4 sessions  e.g. seed 600335 1 HA log removed with no review
+   edit-after-delete-lost:lost-marker: 3 sessions  e.g. seed 600620 h2 edited after its delete but gone
+   edit-after-delete-lost:silent-wipe: 3 sessions  e.g. seed 600802 p13 edited after its delete but gone
+   phone-wipe:HA-copy-deleted: 2 sessions  e.g. seed 600017 p8 lost when the phone's log storage was lost
+   phone-wipe-then-add:HA-copy-deleted: 2 sessions  e.g. seed 600578 p22 lost when the phone's log storage was lost

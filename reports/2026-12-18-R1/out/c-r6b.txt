@@ -1,0 +1,11 @@
+ok  1 old row touched on two devices: got Neon 5 | want Neon 5
+ok  2 rename lost in a sync: got Neon Prime 7 | want Neon Prime 7
+ok  3 removal lost in a sync: got  | want 
+ok  4 after save: got Neon Prime 7, Neon 2 | want Neon Prime 7, Neon 2
+ok  4 after recount: got Neon Prime 7, Neon 2 | want Neon Prime 7, Neon 2
+ok  5 Edit Entry What on an old entry: got Neon 4, Guppy 8 | want Neon 4, Guppy 8
+ok  5b same edit, first touch: got Neon 5, Guppy 8 | want Neon 5, Guppy 8
+ok  5b then recount: got Neon 5, Guppy 8 | want Neon 5, Guppy 8
+ok  6 swap with a voice entry: got Guppy 8, Neon 8 | want Guppy 8, Neon 8
+ok  7 removed row's old entry deleted: got Neon 2 | want Neon 2
+ok  8 same new kind on two devices: got Molly 10 | want Molly 10
