@@ -1,4 +1,4 @@
-// Siphon wording in backups, automatic weekly backup, Recalculate From Entries, Test / Dose reminders.
+// Siphon wording in backups, automatic weekly backup, Test / Dose reminders.
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
@@ -108,51 +108,6 @@ async function boot(lists, files = {}) {
     await e4.w.__ls.resume(); await tick(100);
     assert.strictEqual(probs().length, 1, "not again within a week");
     assert.ok(e4.$("autorestore").classList.contains("hidden"), "no backup to restore");
-  }
-
-  // ---- 3. Recalculate From Entries ----
-  {
-    const { w, mk } = cardEnv();
-    const day = (n) => w.ARC.addDays(w.ARC.todayStr(), -n);
-    let ts = 1000;
-    const L = (type, what, count, date, extra = {}) => rec(type, { id: `l${ts}`, tankId: "t1", type, what, count, date, ts: ts++, sortKey: ts, ...extra });
-    const tank = rec("T1", { id: "t1", name: "T1", group: "Fish", livestock: [{ name: "Neon Tetra", count: 99 }, { name: "Guppy", count: 3 }, { name: "Ghost", count: 4 }, { name: "Cory", count: 8 }, { name: "Pleco", count: 2 }] });
-    const fx = (row, extra = {}) => ({ fx: { tank: "t1", row, ...extra } });
-    // as real entries are stored: fx says which row each one changed (a loose name, "neon tetras", still changed Neon Tetra)
-    const log = [L("added", "Neon Tetra", 10, day(20), fx("Neon Tetra", { to: 10, made: true })), L("loss", "neon tetras", 2, day(10), fx("Neon Tetra", { from: 10, to: 8 })),
-      L("birth", "Neon Tetra", 3, day(8), fx("Neon Tetra", { from: 8, to: 11 })), L("sale", "Neon Tetra", 1, day(5), fx("Neon Tetra", { from: 11, to: 10 })),
-      L("count", "Guppy", 7, day(6), fx("Guppy", { from: 3, to: 7 })), L("loss", "Guppy", 1, day(2), fx("Guppy", { from: 7, to: 6 })),
-      // Cory: 10 typed in Edit Tank long ago, then a loss of 2 logged: the log starts from the 10 it found
-      L("loss", "Cory", 2, day(4), fx("Cory", { from: 10, to: 8 })),
-      // Pleco: the row was never counted before its first entry: the log can't say where it started
-      L("loss", "Pleco", 1, day(4), fx("Pleco", { to: 2 }))];
-    const c = mk([tank], log);
-    const t = c._model().tanks[0];
-    assert.strictEqual(c._replayRowCount(t, t.livestock[0]).n, 10, "10-2+3-1, the loose-name loss included");
-    assert.strictEqual(c._replayRowCount(t, t.livestock[1]).n, 6, "count sets 7, loss 1");
-    assert.strictEqual(c._replayRowCount(t, t.livestock[2]).n, null, "no entries");
-    assert.strictEqual(c._replayRowCount(t, t.livestock[3]).n, 8, "starts from the number the first entry found");
-    assert.strictEqual(J(c._replayRowCount(t, t.livestock[4])), J({ n: null, why: "start" }));
-    // a loss dated before a later Count changed nothing (fx {tank}), so it isn't replayed
-    const log2 = [L("count", "Guppy", 5, day(3), fx("Guppy", { from: 3, to: 5 })), L("loss", "Guppy", 2, day(9), { fx: { tank: "t1" } })];
-    const c2 = mk([tank], log2); const t2 = c2._model().tanks[0];
-    assert.strictEqual(c2._replayRowCount(t2, t2.livestock[1]).n, 5);
-    // the button: tap twice, logs a Count with the note
-    c._state.open = "u-t1"; c._render();
-    const calls = []; c._logVia = async (svc, data, key, eid) => { calls.push([svc, data]); return true; };
-    const btn = () => [...c.shadowRoot.querySelectorAll("[data-recalc]")];
-    assert.strictEqual(btn().length, 5);
-    btn()[0].click(); assert.strictEqual(calls.length, 0, "first tap logs nothing");
-    assert.ok(/Set To 10/.test(btn()[0].textContent), btn()[0].textContent);
-    btn()[0]._noop = 1; await tick(600);
-    c._tapTrusted = false; btn()[0].click(); await tick(20);
-    assert.strictEqual(calls.length, 1);
-    assert.strictEqual(calls[0][0], "fish_log");
-    assert.strictEqual(J(calls[0][1]), J({ tank: "t1", type: "count", what: "Neon Tetra", count: 10, note: "Recalculated From Entries (was 99)" }));
-    // no entries: says so, changes nothing
-    c._render(); btn()[2].click(); await tick(20);
-    assert.strictEqual(calls.length, 1);
-    const toast = () => (c.shadowRoot.getElementById("toast") || {}).textContent || c._lastToast || "";
   }
 
   // ---- 4. Test / Dose reminders ----

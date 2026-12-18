@@ -382,7 +382,7 @@ class RoomCardBase extends HTMLElement {
     if (busyKey) { this._state.busy = null; }
     if (r.ok && r.id && eid) this._toastUndo(`✅ Logged: ${r.summary}${r.note ? ` · ${noteTxt(r.note)}` : ""}${toastSuffix}`, eid, r.id);
     else if (r.ok) this._toast(`✅ Logged: ${r.summary}${r.note ? ` · ${noteTxt(r.note)}` : ""}${toastSuffix}`);
-    else this._toast(`⚠️ Not Saved: ${r.error || "unknown error"}`);
+    else this._toast(this._failTxt(r.error));
     this._render();
     return r.ok;
   }
@@ -418,7 +418,7 @@ class RoomCardBase extends HTMLElement {
       // a "marker didn't save" warning stays up instead of being replaced
       // an entry that had changed the tank but could not be put back (its row was renamed or removed since) says so
       const fx = it ? (parse(it.description) || {}).fx : null, changed = !!(fx && typeof fx === "object" && (typeof fx.row === "string" || fx.gear));
-      if (!res.warned) this._toast(`🗑️ Deleted: ${label}${res.kept ? ` · ${res.kept}` : res.reverted ? " · Tank Put Back" : changed && res.reverted === false ? " · Tank Not Changed" : ""}${it ? this._delNote(eid, it) : ""}`);
+      if (!res.warned) this._toast(`🗑️ Deleted: ${label}${res.kept ? ` · ${res.kept}` : res.now ? ` · ${res.now}` : res.reverted ? " · Tank Put Back" : changed && res.reverted === false ? " · Tank Not Changed" : ""}${it ? this._delNote(eid, it) : ""}`);
     } catch (e) { this._toast(`⚠️ Couldn't delete: ${e.message || e}`); }
     this._delBusy = null;
     this._state.confirmDel = null; this._render();
@@ -955,13 +955,21 @@ class RoomCardBase extends HTMLElement {
     if (lost) { const fl = this._editFields(old).find((x) => x[0] === lost); this._toast(`⚠️ ${fl ? fl[1] : lost} Can't Be Empty`); return; }
     const noteTxt = this._editNote(old, d);
     const summary = this._summaryFor(d, it.summary);
-    this._stamp(eid, d);
     try {
-      await this._hass.callService("todo", "update_item", { entity_id: eid, item: it.uid, rename: summary, description: JSON.stringify(d) });
-      this._toast(`✅ Saved: ${summary}${noteTxt}`); s.editLog = null;
+      const r = await this._commitEdit(eid, it, old, d, summary);
+      if (r && r.error) { this._toast(r.error); this._render(); return; } // refused: the editor stays open
+      this._toast(`✅ Saved: ${summary}${noteTxt}${(r && r.note) || ""}`); s.editLog = null;
     } catch (e) { this._toast(`⚠️ Not Saved: ${e.message || e}`); }
     this._render();
   }
+  // saves an edited entry (a card can route it through a script that recounts something); returns {note?, error?} or throws
+  async _commitEdit(eid, it, old, d, summary) {
+    this._stamp(eid, d);
+    await this._hass.callService("todo", "update_item", { entity_id: eid, item: it.uid, rename: summary, description: JSON.stringify(d) });
+    return {};
+  }
+  // the toast for a script that refused or failed
+  _failTxt(err) { return `⚠️ Not Saved: ${err || "unknown error"}`; }
 
   // keep typed values + scroll across re-renders
   _snapshot() {
@@ -1378,7 +1386,8 @@ Object.assign(ARC, {
         }
         if (rowName) {
           const logs = items(lists, "log").map((x) => parse(x.description)).filter(isObj);
-          const before = ls0.find((x) => isObj(x) && str(x.name) === rowName);
+          const made = !!(fx && fx.made); // this entry made the row (a new kind, even with a name the tank already has)
+          const before = made ? null : ls0.find((x) => isObj(x) && str(x.name) === rowName);
           const base = before ? ensureBase(before, t, logs) : { n: null, ids: [], made: true };
           e.row = rowName;
           const all = rowLog(logs, t, rowName).concat([e]);
@@ -1388,7 +1397,8 @@ Object.assign(ARC, {
           }
           const n = replayCount(base, all), was = before ? countOf(before.count) : null;
           const ls1 = Array.isArray(nt.livestock) ? nt.livestock : [];
-          nt = { ...nt, livestock: ls1.map((x) => (isObj(x) && str(x.name) === rowName ? { ...x, count: n, base } : x)) };
+          let at = -1; ls1.forEach((x, k) => { if (isObj(x) && str(x.name) === rowName && (made ? true : at < 0)) at = k; }); // made: the new (last) row
+          nt = { ...nt, livestock: ls1.map((x, k) => (k === at ? { ...x, count: keepCount(x, n), base } : x)) };
           fx = n === was && !base.made ? null : { row: rowName, to: n, ...(was !== null ? { from: was } : {}), ...(base.made ? { made: true } : {}) };
           if (ev !== "count" && n === was) {
             const later = all.filter((o) => o !== e && o.type === "count" && byWhen(o, e) > 0);
@@ -1551,7 +1561,7 @@ Object.assign(ARC, {
         const rest = rowLog(others, t, rowName);
         const live = rest.filter((o) => !(Array.isArray(base.ids) && base.ids.includes(str(o.id))));
         if (base.made && !live.length) nt = { ...t, livestock: ls.filter((x) => x !== row) }; // a row its entries made, none left: it goes
-        else { const n = replayCount(base, rest); nt = { ...t, livestock: ls.map((x) => (x === row ? { ...x, count: n, base } : x)) }; }
+        else { const n = replayCount(base, rest); nt = { ...t, livestock: ls.map((x) => (x === row ? { ...x, count: keepCount(x, n), base } : x)) }; }
       } else {
         const r = revertInfo(t, e, others);
         kept = r.kept; nt = r.tank;
@@ -1681,6 +1691,8 @@ Object.assign(ARC, {
     const ls = Array.isArray(t.livestock) ? t.livestock : [];
     return logs.filter((o) => isObj(o) && LIVE_TYPES.includes(o.type) && onTank(o, t.id) && rowOf(o, ls) === name);
   };
+  // an unknown number stays as it was written (text such as "lots" is kept)
+  const keepCount = (x, n) => (n === null && countOf(x.count) === null ? x.count : n);
   const byWhen = (a, b) => { const da = str(a.date), db = str(b.date); return da < db ? -1 : da > db ? 1 : (Number(a.ts) || 0) - (Number(b.ts) || 0); };
   // upto: stop just before that entry (what the row had then)
   function replayCount(base, entries, upto) {
@@ -1849,7 +1861,7 @@ Object.assign(ARC, {
             } else base = ensureBase(row, t, others);
           }
           const n = replayCount(base, rowLog(newLogs, t, name));
-          nls = nls.map((x) => (x === row ? { ...x, count: n, base } : x));
+          nls = nls.map((x) => (x === row ? { ...x, count: keepCount(x, n), base } : x));
         }
         if (!same(nls, ls)) ops.push({ op: "update", list: "tanks", uid: ti.uid, description: JSON.stringify(stamp({ ...t, livestock: nls }, now)) });
       }
@@ -2886,7 +2898,7 @@ const numV = (v) => (v == null || v === "" ? "" : esc(fmtNum(v)));
 // a box in an Edit Tank row with its own small label above it
 const rf = (label, inner) => `<label class="rf"><span class="rfl">${label}</span>${inner}</label>`;
 const ROWS = {
-  ls: { add: "+ Add Livestock", head: ["Name", "Count"], html: (x = {}) => `<div class="erow" data-row="ls"><input class="r-name" placeholder="e.g. Cherry shrimp" value="${esc(x.name || "")}" aria-label="Livestock name"><input class="r-count" inputmode="numeric" placeholder="?" value="${x.count == null ? "" : esc(x.count)}" aria-label="Count (blank if unknown)">${rowX}<label class="rf rpaid"><span class="rfl">Paid $ For These (Optional)</span><input class="r-paid" inputmode="decimal" aria-label="Paid for these (optional)"></label></div>` },
+  ls: { add: "+ Add Livestock", head: ["Name", "Count"], html: (x = {}) => `<div class="erow" data-row="ls" data-orig="${esc(x.name || "")}"><input class="r-name" placeholder="e.g. Cherry shrimp" value="${esc(x.name || "")}" aria-label="Livestock name"><input class="r-count" inputmode="numeric" placeholder="?" value="${x.count == null ? "" : esc(x.count)}" aria-label="Count (blank if unknown)">${rowX}<label class="rf rpaid"><span class="rfl">Paid $ For These (Optional)</span><input class="r-paid" inputmode="decimal" aria-label="Paid for these (optional)"></label></div>` },
   gear: { add: "+ Add Equipment", head: ["Name", "Kind", "Clean Every (Days)"], html: (x = {}) => { const kind = GEAR_KINDS.includes(x.kind) ? x.kind : "canister"; return `<div class="erow" data-row="gear" data-orig="${esc(x.name || "")}">${rf("Name", `<input class="r-name" placeholder="e.g. FX6" value="${esc(x.name || "")}" aria-label="Equipment name">`)}${rf("Kind", `<select class="r-kind" aria-label="Kind">${GEAR_KINDS.map((k) => `<option value="${k}" ${k === kind ? "selected" : ""}>${GEAR_LABEL[k]}</option>`).join("")}</select>`)}${rf("Every (Days)", `<input class="r-every" inputmode="numeric" placeholder="${GEAR_DAYS[kind] || "—"}" value="${x.every != null && x.every !== "" ? esc(x.every) : ""}" aria-label="Clean every how many days">`)}${rowX}</div>`; } },
   wp: { add: "+ Add Water Value", head: ["Value", "Min", "Max"], html: (x = {}) => { const custom = !!x.k && !WP[x.k]; const k = custom ? "custom" : x.k || ""; return `<div class="erow" data-row="wp">${rf("Value", `<select class="r-k" aria-label="Water value"><option value="" ${!k ? "selected" : ""} disabled>Pick a value</option>${Object.keys(WP).map((key) => `<option value="${key}" ${key === k ? "selected" : ""}>${esc(WP[key].n)}${WP[key].u ? ` (${esc(WP[key].u)})` : ""}</option>`).join("")}<option value="custom" ${custom ? "selected" : ""}>Custom…</option></select>`)}${rf("Min", `<input class="r-lo" inputmode="decimal" placeholder="—" value="${numV(dispV(x.k, x.lo))}" ${tdf(x, "lo")} aria-label="Minimum">`)}${rf("Max", `<input class="r-hi" inputmode="decimal" placeholder="—" value="${numV(dispV(x.k, x.hi))}" ${tdf(x, "hi")} aria-label="Maximum">`)}${rowX}<div class="cust" ${custom ? "" : "hidden"}><input class="r-cname" placeholder="Name, e.g. Copper" value="${esc(custom ? x.name || "" : "")}" aria-label="Custom value name"><input class="r-cunit" placeholder="Unit, e.g. ppm" value="${esc(custom ? x.unit || "" : "")}" aria-label="Custom value unit"></div></div>`; } },
   dose: { add: "+ Add Dose", head: ["Product", "Amount", "Unit", "Every (Days)"], html: (x = {}) => `<div class="erow" data-row="dose">${rf("Product", `<input class="r-name" placeholder="e.g. Easy Green" value="${esc(x.what || "")}" aria-label="Product">`)}${rf("Amount", `<input class="r-amt" inputmode="decimal" placeholder="—" value="${numV(x.amount)}" aria-label="Amount">`)}${rf("Unit", `<select class="r-unit" aria-label="Unit"><option value="">—</option>${DOSE_UNITS.concat(x.unit && !DOSE_UNITS.includes(x.unit) ? [x.unit] : []).map((u) => `<option value="${esc(u)}" ${u === x.unit ? "selected" : ""}>${esc(u)}</option>`).join("")}</select>`)}${rf("Every (Days)", `<input class="r-every" inputmode="numeric" placeholder="—" value="${x.every ? esc(x.every) : ""}" aria-label="Every (Days)">`)}${rowX}</div>` },
@@ -3160,14 +3172,54 @@ class FishRoomCard extends RoomCardBase {
   }
   // one action per tap burst: a second tap while a save is running does nothing
   async _logVia(service, data, busyKey, eid, toastSuffix) { if (busyKey && this._state.busy) return false; return super._logVia(service, data, busyKey, eid, toastSuffix); }
-  // undo / delete of a log entry goes through script.fish_log_remove, which also puts the tank back (older setups without it: plain remove + marker)
+  // the counts of one tank's livestock rows, as the card has them now (name -> number or null)
+  _rowNums(tid) {
+    const it = tid != null && this._items(F_TANKS).find((x) => String(parse(x.description).id) === String(tid));
+    const out = {}; if (!it) return { raw: "", map: out };
+    const ls = parse(it.description).livestock;
+    for (const x of Array.isArray(ls) ? ls : []) if (x && x.name) out[x.name] = x.count == null || x.count === "" || isNaN(+x.count) ? null : +x.count;
+    return { raw: it.description, map: out };
+  }
+  // after a script ran: wait (a moment) for the card's copy of the tank to change, then say which numbers moved ("Neon Now 8")
+  async _rowsNow(tid, before) {
+    for (let i = 0, n = this._hass && this._hass.local ? 1 : 8; i < n && this._rowNums(tid).raw === before.raw; i++) await new Promise((r) => setTimeout(r, i ? 50 : 0)); // the app updates the card at once; Home Assistant pushes a moment later
+    const now = this._rowNums(tid).map;
+    return Object.keys(now).filter((n) => now[n] != null && before.map[n] !== now[n]).map((n) => `${n} Now ${now[n]}`).join(" · ");
+  }
+  // undo / delete of a log entry goes through script.fish_log_remove, which also puts the tank back (older setups without it: plain remove + marker).
+  // A livestock number is worked out again from the log; the toast says the new number.
   async _removeItem(eid, it) {
-    const id = parse(it.description).id;
+    const d = parse(it.description), id = d.id;
     if (eid !== F_LOG || id == null || id === "" || !this._hasScript("fish_log_remove")) return super._removeItem(eid, it);
+    const tid = d.fx && typeof d.fx === "object" && d.fx.tank != null ? d.fx.tank : d.tankId;
+    const before = F_LIVE.includes(d.type) ? this._rowNums(tid) : null;
     const res = await this._script("fish_log_remove", { id });
     if (!res.ok) throw new Error(res.error || "unknown error");
-    // kept: the entry is gone but the tank was left as it is on purpose (e.g. "Count Kept: Recounted Since")
-    return { summary: res.summary || it.summary, reverted: !!res.reverted, kept: res.kept ? String(res.kept) : "" };
+    const now = before ? await this._rowsNow(tid, before) : "";
+    return { summary: res.summary || it.summary, reverted: !!res.reverted, kept: res.kept ? String(res.kept) : "", now };
+  }
+  // Edit Entry on a livestock entry: the script recounts the tank (the entry's old row and its new one) from the log
+  async _commitEdit(eid, it, old, d, summary) {
+    const live = F_LIVE.includes(old.type) || F_LIVE.includes(d.type);
+    const touched = ["count", "date", "type", "what", "tankId"].some((k) => String(old[k] ?? "") !== String(d[k] ?? ""));
+    if (eid !== F_LOG || !live || !touched || old.id == null || !this._hasScript("fish_edit")) return super._commitEdit(eid, it, old, d, summary);
+    const changes = {};
+    for (const k of new Set([...Object.keys(old), ...Object.keys(d)])) {
+      if (["id", "updated", "v", "fx", "row"].includes(k)) continue;
+      if (JSON.stringify(old[k] ?? null) !== JSON.stringify(d[k] ?? null)) changes[k] = d[k] ?? null;
+    }
+    const tids = [...new Set([old.tankId, d.tankId].filter((x) => x != null && x !== ""))];
+    const before = tids.map((t) => [t, this._rowNums(t)]);
+    const res = await this._script("fish_edit", { id: old.id, changes, summary });
+    if (!res.ok) return { error: this._failTxt(res.error) };
+    const notes = [];
+    for (const [t, b] of before) { const n = await this._rowsNow(t, b); if (n) notes.push(n); }
+    return { note: notes.length ? ` · ${notes.join(" · ")}` : "" };
+  }
+  // a refusal from the log rules ("Only 0 Neon On 2026-12-08") reads with the date as shown on screen
+  _failTxt(err) {
+    const m = /^Only (\d+) (.+) On (\d{4}-\d{2}-\d{2})$/.exec(String(err || ""));
+    return m ? `⚠️ Only ${m[1]} ${m[2]} On ${pretty(m[3])}: Check The Date` : `⚠️ Not Saved: ${err || "unknown error"}`;
   }
   // what deleting an entry from Recent does not do
   _delNote(eid, it) {
@@ -3220,28 +3272,6 @@ class FishRoomCard extends RoomCardBase {
     const row = t && what ? t.livestock.find((x) => x.name === what) : null;
     const have = row && row.count != null && row.count !== "" && !isNaN(+row.count) ? +row.count : null;
     return have != null && count != null && count > have ? `⚠️ Only ${have} ${what} In ${t.name}` : "";
-  }
-  // What the log alone says a livestock row holds: its entries in the order they were logged (ts), Added / Birth add,
-  // Loss / Sale subtract (not below 0), Count sets. Matching is by animal name (ignoring case, punctuation and plurals);
-  // an entry with no name counts for a tank with one kind of animal. An entry dated before a Count already logged
-  // (a later date) is left out, as the scripts do. Returns {n, used} (n null when no entry explains the row).
-  // the row's number as its log entries made it: follows each entry's fx (the row it really changed on this tank, whatever name it
-  // was typed with), starting from the number the first one found. null + why when the log can't say (no entries, or the row's
-  // starting number was never logged, e.g. typed in Edit Tank before counts were logged)
-  _replayRowCount(t, row) {
-    const rk = nameKey(row.name);
-    // a Count typed in Edit Tank (hand: true) has no fx row: it counts as a reset of the row with that name on this tank
-    const list = (t.logs || []).map((l) => l._d || l).filter((d) => d && ["count", "added", "birth", "sale", "loss"].includes(d.type) && ((d.fx && typeof d.fx === "object" && d.fx.tank === t.id && d.fx.row === row.name) || (d.type === "count" && d.hand && d.fx && typeof d.fx === "object" && d.fx.tank === t.id && nameKey(d.what) === rk)));
-    if (!list.length) return { n: null, why: "none" };
-    list.sort((a, b) => (Number(a.ts) || Number(a.sortKey) || 0) - (Number(b.ts) || Number(b.sortKey) || 0));
-    const f = list[0].fx;
-    let n = f.made ? 0 : f.from != null && f.from !== "" && !isNaN(+f.from) ? +f.from : list[0].type === "count" ? 0 : null;
-    if (n == null) return { n: null, why: "start" };
-    for (const d of list) {
-      const c = +d.count || 0;
-      n = d.type === "count" ? c : d.type === "added" || d.type === "birth" ? n + c : Math.max(0, n - c);
-    }
-    return { n, used: list.length };
   }
   // Edit Entry, Add / Edit Tank, Purchase, Sale, Add / Edit Supply and a typed tank note: a tap outside, ✕, Cancel or Android back doesn't
   // throw away what was typed; a second one within 5 seconds does
@@ -3297,7 +3327,7 @@ class FishRoomCard extends RoomCardBase {
   }
   _viewKey() { const s = this._state; return [s.open, s.modal, s.editing, s.moving].map((x) => x || "").join("|"); }
   _keepSelect(id) { return /^(mv_|f_unit$|f_cat$)/.test(id); }
-  // Edit Entry: values an entry can't lose, and a plain statement that editing never changes the tank
+  // Edit Entry: values an entry can't lose
   _editRequired(d) { return ({ wc: ["pct"], sale: ["price"], expense: ["what", "price"], molt: ["what"], dose: ["what", "amount"], note: ["note"] }[d.type] || []).concat(F_LIVE.includes(d.type) ? ["what", "count"] : []); }
   // refusals in Title Case. A value already missing in an older entry (a whole-tank Count) still lets its note be edited.
   _editLogHeader(l) { const d = l._d || parse(l.description); return d && d.move ? String(l.summary).replace(/ · (Loss|Added) · /, ` · ${fLabel(d)} · `) : l.summary; }
@@ -3322,10 +3352,6 @@ class FishRoomCard extends RoomCardBase {
   // Edit Entry shows a stored °F temperature in the chosen unit (text left alone is kept as saved)
   _editInput(k, d) { return k === "p_temp" && TU === "C" && d[k] != null && d[k] !== "" && isFinite(+d[k]) ? fmtNum(f2c(d[k])) : null; }
   _editNum(v, k, label) { return k.startsWith("p_") ? readWp(v, k.slice(2), String(label).replace(/ \(.*\)$/, "")) : super._editNum(v, k, label); }
-  _editNote(old, d) {
-    if (!(old.tankId || d.tankId) || !(F_LIVE.includes(old.type) || F_LIVE.includes(d.type))) return "";
-    return ["count", "what", "type", "tankId"].some((k) => String(old[k] ?? "") !== String(d[k] ?? "")) ? " · Tank Count Not Changed" : "";
-  }
   // the tank editor's row lists and tick boxes are kept as typed across a redraw (they have no ids for _restore)
   _edKeep() {
     const r = this.shadowRoot;
@@ -3446,7 +3472,7 @@ class FishRoomCard extends RoomCardBase {
         this._niceDate = true;
         if (res.ok && res.id) this._toastUndo(`✅ Logged: ${res.summary}${res.note ? ` · ${noteTxt(res.note)}` : ""}${supNote}`, F_LOG, res.id, more);
         else if (res.ok) this._toast(`✅ Logged: ${res.summary}${res.note ? ` · ${noteTxt(res.note)}` : ""}${supNote}`);
-        else this._toast(`⚠️ Not Saved: ${res.error || "unknown error"}`);
+        else this._toast(this._failTxt(res.error));
         this._niceDate = false;
         if (res.ok) { s.bsup = false; s.bsupName = ""; s.bsupTouched = false; }
         this._render();
@@ -3556,7 +3582,9 @@ class FishRoomCard extends RoomCardBase {
         startAdds.push({ name, count: c.v, price: pd.v }); continue;
       }
       if (startAdds.some((x) => nameKey(x.name) === nameKey(name))) { this._refuse(`"${name}" is in the livestock list twice. Put them on one row.`); return; }
-      ls.push({ name, count: c.v }); // a blank count stays null: "not counted"
+      // the row keeps its other saved fields (its baseline, `base`), found by the name it had when the form opened
+      const orig = row.dataset.orig || name, prev = t && (Array.isArray(rawT.livestock) ? rawT.livestock : []).find((x) => x && typeof x === "object" && (x.name === orig || (orig === name && nameKey(x.name) === nameKey(name))));
+      ls.push({ ...(prev || {}), name, count: c.v }); // a blank count stays null: "not counted"
     }
     fields.livestock = ls;
     const gear = [];
@@ -4145,7 +4173,7 @@ class FishRoomCard extends RoomCardBase {
       const popHtml = t.group === "Shrimp" && !t.planned && t.est != null
         ? `<div class="kv"><span>Estimate</span><span>≈${Math.max(t.est, 0)} (from ${esc(t.estFrom)}, plus added/born, minus sold/lost)</span></div>`
         : "";
-      const lsHtml = t.livestock.length ? t.livestock.map((x, i) => `<div class="kv"><span>${esc(x.name)}</span><span>${x.count == null ? `<span class="muted">Not Counted</span>` : esc(x.count)}</span></div>${t.archived ? "" : `<button class="small" data-recalc="${i}" ${busy ? "disabled" : ""}>${s.recalcArm && s.recalcArm.tank === t.id && s.recalcArm.name === x.name ? `Tap Again: Set To ${esc(s.recalcArm.n)}` : "🔢 Recalculate"}</button>`}`).join("") + `<div class="muted small">Sales, losses, additions and counts logged with a matching name update these. ✏️ Edit to fix one.</div>` : `<div class="muted small">No livestock listed. ✏️ Edit to add.</div>`;
+      const lsHtml = t.livestock.length ? t.livestock.map((x, i) => `<div class="kv"><span>${esc(x.name)}</span><span>${x.count == null ? `<span class="muted">Not Counted</span>` : esc(x.count)}</span></div>`).join("") + `<div class="muted small">Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.</div>` : `<div class="muted small">No livestock listed. ✏️ Edit to add.</div>`;
       const gearHtml = t.gear.map((g) => `<div class="kv gear"><span>${esc(g.name)}<br><span class="muted small">${esc(GEAR_LABEL[g.kind] || g.kind || "")}${g.every ? ` · Every ${esc(g.every)} Day${+g.every === 1 ? "" : "s"}` : g.every === 0 ? " · No Schedule" : ""}</span></span><span>${g.last ? `Cleaned ${esc(agoT(g.last))}` : g.every ? `<span class="muted">Never Logged</span>` : ""}${g.next ? `<br><span class="${g.late ? "neg" : g.due ? "warnc" : "muted"} small">${g.late ? `Overdue ${-g.left}d` : g.due ? "Due Today" : `Due In ${g.left}d`}</span>` : ""}
         ${g.every ? `<br><button class="primary small" data-gear="${esc(g.name)}" ${busy ? "disabled" : ""}>✓ Cleaned</button>` : ""}</span></div>`).join("");
       // archived: says so, with Unarchive up top instead of the log buttons; planned: a Start button
@@ -4324,26 +4352,6 @@ class FishRoomCard extends RoomCardBase {
     r.getElementById("editbtn")?.addEventListener("click", () => { s.editing = t.uid; this._render(); });
     // archived: Unarchive up top does what the footer's Unarchive does; planned: Start takes it off Planned (today, if no start date)
     r.querySelector("[data-unarch]")?.addEventListener("click", () => r.getElementById("archbtn")?.click());
-    // 🔢 Recalculate (tap twice): the row's number from the log alone; the second tap logs it as a Count entry
-    r.querySelectorAll("[data-recalc]").forEach((b) => b.addEventListener("click", async () => {
-      const row = t.livestock[+b.dataset.recalc]; if (!row || s.busy) return;
-      const arm = s.recalcArm;
-      if (!arm || arm.tank !== t.id || arm.name !== row.name) {
-        const rp = this._replayRowCount(t, row);
-        if (rp.n == null) { s.recalcArm = null; this._toast(rp.why === "start" ? `⚠️ The Log Doesn't Say Where ${row.name} Started. Nothing Changed` : `⚠️ No Entries For ${row.name}. Nothing Changed`); return; }
-        const was = row.count == null || row.count === "" ? null : +row.count;
-        if (was === rp.n) { s.recalcArm = null; this._toast(`✅ ${row.name} Already Matches The Log (${rp.n}). Nothing Changed`); return; }
-        s.recalcArm = { tank: t.id, name: row.name, n: rp.n, was };
-        b.textContent = `Tap Again: Set To ${rp.n}`;
-        this._toast(`The Log Says ${rp.n} ${row.name} (Now ${was == null ? "Not Counted" : was}). Tap Again To Log A Count Of ${rp.n}`);
-        this._armFor("recalc", () => s.recalcArm && s.recalcArm.name === row.name, () => { s.recalcArm = null; const x = [...this.shadowRoot.querySelectorAll("[data-recalc]")].find((y) => y.dataset.recalc === b.dataset.recalc); if (x) x.textContent = "🔢 Recalculate"; });
-        return;
-      }
-      if (this._armFresh("recalc")) return; // the second half of a double tap is not the confirm
-      s.recalcArm = null;
-      await this._logVia("fish_log", { tank: t.id, type: "count", what: row.name, count: arm.n, note: `Recalculated From Entries (was ${arm.was == null ? "not counted" : arm.was})` }, "recalc", F_LOG);
-      this._render();
-    }));
     r.querySelector("[data-start]")?.addEventListener("click", async () => {
       if (s.busy) return; s.busy = "start"; this._render();
       const res = await this._script("fish_tank_update", { tank: t.id, changes: { planned: false, ...(realDate(t.started) && t.started > todayStr() || !t.started ? { started: todayStr() } : {}) } });
@@ -4638,7 +4646,6 @@ details.graph > summary { cursor: pointer; color: var(--t-mute, var(--secondary-
 /* tap targets at least ~40px (layout check, Dec 18) */
 .lbtns .del { min-width: 40px; min-height: 40px; }
 .foot button, .foot .link { min-height: 44px; padding-top: 6px; padding-bottom: 6px; }
-button[data-recalc] { min-height: 36px; margin: 4px 0 10px; }
 button[data-gear], #moneypro, #f_catchg { min-height: 40px; }
 details > summary { padding: 10px 0; }
 .mhead .x { min-width: 40px; min-height: 40px; }

@@ -132,16 +132,16 @@ const SUPS = () => [rec("Prime", { id: "prime", qty: 1, unit: "bottles" }), rec(
     assert.ok(/^⚠️ Count Can't Be Empty$/.test(h.last()), h.last()); assert.ok(h.$("lesave"), "still open"); assert.strictEqual(h.logs()[0].count, 1);
     h.set("le_count", "1"); h.set("le_date", ""); h.$("lesave").click(); await tick(); assert.strictEqual(h.last(), "⚠️ Pick A Date"); assert.ok(h.$("lesave"));
     h.set("le_date", "2026-01-05");
-    // changing the count is saved, the tank is not touched, and the toast says so
+    // changing the count is saved through fish_edit (the tank is recounted from the log)
     h.set("le_count", "3"); h.$("lesave").click(); await tick(80);
-    assert.strictEqual(h.logs()[0].count, 3); assert.strictEqual(h.count("a", "Cory"), 4, "tank count unchanged");
-    assert.ok(/^✅ Saved: .* · Cory · 3 · Tank Count Not Changed$/.test(h.last()), h.last());
+    assert.strictEqual(h.logs()[0].count, 3); assert.strictEqual(h.count("a", "Cory"), 2);
+    assert.ok(/^✅ Saved: .* · Cory · 3/.test(h.last()) && !h.last().includes("Not Changed"), h.last());
     // changing only the note: no such remark
     await edit(); h.set("le_note", "found late"); h.$("lesave").click(); await tick(80);
     assert.ok(/^✅ Saved: /.test(h.last()) && !h.last().includes("Tank Count"), h.last());
-    // changing the type of a livestock entry says it too
+    // changing the type of a livestock entry recounts too
     await edit(); h.set("le_type", "sale", "change"); h.$("lesave").click(); await tick(80);
-    assert.ok(h.last().endsWith(" · Tank Count Not Changed"), h.last()); assert.strictEqual(h.count("a", "Cory"), 4);
+    assert.ok(/^✅ Saved: /.test(h.last()) && !h.last().includes("Not Changed"), h.last());
     // tank editor: Save with nothing changed
     h.$("editbtn").click(); await tick(); h.calls.length = 0; h.$("edsave").click(); await tick();
     assert.strictEqual(h.last(), "No Changes"); assert.strictEqual(h.$("edsave"), null); assert.strictEqual(h.calls.length, 0);

@@ -24,7 +24,7 @@ follows. Code rules are in `AGENTS.md`; the release steps are in `CLAUDE.md`.
   entries left gives. `script.fish_log` and `script.fish_log_remove` in Home Assistant match the app (checked on
   ~3,000 generated cases against the app code, plus a live template run). 
 - Known and left (low): deleting an entry changed in Edit Entry takes back the amount it changed the tank by, not
-  the edited amount (follows from "editing doesn't change the tank count"); a Count typed with a loose name that leaves the number unchanged is not seen as a recount;
+  the edited amount (no longer applies: counts are recounted from the log); a Count typed with a loose name that leaves the number unchanged is not seen as a recount;
   entries with no `ts` (none are written today) are ordered first when later entries are brought in step.
 - Free regression tests: `npm test` (test2–test60) runs on every push in GitHub. test54 is the phone-storage crash
   test (60,000 random cut-off saves plus full-storage start-up). test52's screen-size measurements run in Chromium,
@@ -67,7 +67,7 @@ decided" list below, and these rules:
   fix code. Under ~500 words.
 
 ## Already decided: helpers must not report these
-No Delete Tank (Archive only) · editing an entry doesn't change the tank count · `count: null` = not counted ·
+No Delete Tank (Archive only) · a livestock number is its baseline plus the log in date order (Edit Entry and Delete recount; no Recalculate; no "Count Kept"; voice stays incremental) · `count: null` = not counted ·
 changing the type in Edit Entry doesn't change fields · update check / store listing · sync behaviour · CSV
 "Moved to X" uses the old tank name · reserved name "General" · invisible characters in names · entry-form typing
 lost on Edit Tank + Cancel · delete toast showing the edited count · DST sortKey · deleting the Dec 10 then Dec 15
