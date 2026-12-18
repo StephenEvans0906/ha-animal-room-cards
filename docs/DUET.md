@@ -36,5 +36,14 @@ Claude updates this queue after each report.
 | G. Dashboard card versus app parity | docs/duet-campaign.md, section G | ✅ 2026-12-18, fixing |
 | H. Scale and performance | docs/duet-campaign.md, section H | ✅ 2026-12-18, fixing |
 | R1. Re-check the campaign fixes | docs/duet-recheck.md | ✅ 2026-12-18, fixed |
+| R2. Final check before release | docs/duet-recheck2.md | |
+| J. Upgrading to this release | docs/duet-campaign2.md, section J | |
+| K. Voice script parity | docs/duet-campaign2.md, section K | |
+| Q. Code review for real bugs | docs/duet-campaign2.md, section Q | |
+| P. App shell and lifecycle | docs/duet-campaign2.md, section P | |
+| L. Reptile card | docs/duet-campaign2.md, section L | |
+| M. Isopod card | docs/duet-campaign2.md, section M | |
+| N. The other dashboard cards | docs/duet-campaign2.md, section N | |
+| O. Accessibility | docs/duet-campaign2.md, section O | |
 
 When every item is ✅ and there's nothing new to run, say so and stop.
