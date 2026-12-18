@@ -1,9 +1,9 @@
-# Duet: run the next test
+# Duet: run the test queue
 
 You're testing the Siphon fish-tank app in the repo StephenEvans0906/ha-animal-room-cards. Read this file from branch `counts-from-log`. Read AGENTS.md first.
 
-1. Open the queue below and take the **first item not marked ✅ or ⏳**. If Stephen named an item ("run F"), run that one instead.
-2. Its prompt is in the file it points to. Follow that prompt in full.
+1. **Run every item in the queue below that isn't marked ✅, one after another, top to bottom, without stopping to ask.** If Stephen named items ("run F" or "run J and K"), run only those.
+2. Each item's prompt is in the file it points to. Follow that prompt in full, then push its report (step 5) before starting the next item, so Claude can start fixing while you work. If an item can't be done (a tool is missing, say), push a short report saying why and go on to the next one.
 3. Rules for every run:
    - Don't contact outside services. Don't change or push any code.
    - Report each finding with:
@@ -16,7 +16,8 @@ You're testing the Siphon fish-tank app in the repo StephenEvans0906/ha-animal-r
 5. **Hand the report over without Stephen pasting it.**
    - Save the report as `reports/<YYYY-MM-DD>-<item letter or round>.md`, with your repro files next to it in `reports/<same name>/`.
    - Commit them to the branch `duet-reports`; create it from `counts-from-log` if it doesn't exist. Push only that branch, and only files under `reports/`.
-   - Then tell Stephen in one line: "Report pushed: reports/<name>.md".
+   - Tell Stephen in one line after each push ("Report pushed: reports/<name>.md"), and keep going.
+6. When the queue is done, finish with one line per item: its report file and its worst finding.
    - If you can't push, give the report in chat as before.
 
 ## Queue
