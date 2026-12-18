@@ -292,7 +292,10 @@
       merged.livestock = ch.livestock.map((x) => {
         if (!isObj(x) || isObj(x.base)) return x;
         const o = prev.find((y) => isObj(y) && str(y.name) === str(x.name));
-        if (o) return isObj(o.base) ? { ...x, base: o.base } : x;
+        if (o && isObj(o.base)) return { ...x, base: o.base };
+        // a row from before the log rules whose number is changed here: the old number (with its entries so far) becomes its
+        // baseline first, so the Count the form logs next can be deleted back to it
+        if (o) return countOf(x.count) !== countOf(o.count) ? { ...x, base: ensureBase(o, old, items(lists, "log").map((y) => parse(y.description)).filter(isObj)) } : x;
         return { ...x, base: { n: countOf(x.count), ids: [] } };
       });
     }
