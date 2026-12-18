@@ -4,7 +4,7 @@
 // Loss / Sale subtract, never below 0. A row with no baseline starts at 0. A Loss / Sale dated before there were
 // enough animals at that date (by this replay) is refused. Moves are a Loss on the source tank and an Added on the
 // destination, both dated with the move. The oracle is kept from this file's own record of entries (never from fx).
-// Checks: 1 random histories (every step), 2 typing order, 3 delete then re-add, 4 baseline, 5 review item cases, 6-11 later review repros.
+// Checks: 1 random histories (every step), 2 typing order, 3 delete then re-add, 4 baseline, 5 review item cases, 6-12 later review repros.
 // Deterministic (seeded); on failure prints the check, seed and a shrunk step list, then exits 1.
 const FL = require("../app/www/fishlogic.js");
 const J = JSON.stringify;
@@ -410,7 +410,9 @@ if (failures.length) { console.log(failures.join("\n")); console.log(`test71 FAI
   { const [p, d] = two([{ name: "Neon", count: 6 }], [{ id: "ha-v6", type: "added", what: "Neon", count: 6, date: D(1), ts: 5 }], { gone: ["r-a-neon"] });
     p.go(FL.fishLog, { tank: "a", type: "loss", what: "Neon", count: 1 }); d.go(FL.fishLog, { tank: "a", type: "loss", what: "Neon", count: 2 }); sync(p, d, "dash"); chk("4 one row", p.names(), "Neon 3"); }
   { const [p, d] = two([], [], { gone: ["r-a-neon"] }); p.go(FL.fishLog, { tank: "a", type: "added", what: "Neon", count: 4, as_new: true }); d.go(FL.fishLog, { tank: "a", type: "added", what: "Neon", count: 6, as_new: true });
-    sync(p, d, "dash"); chk("8 one row", p.names(), "Neon 10"); }
+    // made again after a removal, on both devices: two rows (each its own id, so a removal on one side can't take the
+    // other's), the total right, and the recount says so (round 8 #3)
+    const r = sync(p, d, "dash"); chk("8 two rows, said", `${p.names()} | ${/Brought Back Neon 2/.test((r.notes || []).join())}`, "Neon 6, Neon 2 4 | true"); }
   // 6: an old row whose entries don't add up: a delete on the phone, a Sale on the dashboard
   { const old = [{ id: "oC", type: "count", what: "Neon", count: 10, date: D(10), ts: 1 }, { id: "oS", type: "sale", what: "Neon", count: 3, date: D(5), ts: 2 }];
     const [p, d] = two([{ name: "Neon", count: 4 }], old); p.go(FL.fishLogRemove, { id: "oS" }); chk("6 phone", p.cnt("Neon"), 7);
@@ -424,6 +426,64 @@ if (failures.length) { console.log(failures.join("\n")); console.log(`test71 FAI
     sync(p, d, "dash"); chk("7b typed 12 kept", p.names(), "Neon 12"); }
   { const [p, d] = two([{ name: "Neon", count: 10 }]); p.go(FL.fishTankUpdate, { tank: "a", changes: { livestock: [] } }); d.go(FL.fishTankUpdate, { tank: "a", changes: { wcDays: 3 } });
     const r = sync(p, d, "dash"); chk("7c nothing since: removed", p.names(), ""); chk("7c said", /Removed Neon In A/.test((r.notes || []).join()), true); }
+}
+// ---- 12: Duet round-8 repros ----
+{
+  const D = (ago) => { const t = new Date(1797300000000 - 7 * 3600000 - ago * 86400000); return t.toISOString().slice(0, 10); };
+  const mk = (rows = [], oldLog = [], t0 = 1797300000000, tank = {}) => {
+    const st = { n: 1 }, L = { tanks: [{ uid: "ta", summary: "A", status: "needs_action", description: JSON.stringify({ id: "a", name: "A", livestock: rows, ...tank }) }], log: oldLog.map((d, k) => ({ uid: "o" + k, summary: "old", status: "needs_action", description: JSON.stringify({ tankId: "a", ...d }) })), supplies: [], deleted: [] };
+    let now = t0;
+    const go = (f, args, step = 1000) => { const r = f(L, args, { now: (now += step), tz: -420 }); if (r.result.ok) applyOps(L, r.ops, st); return r.result; };
+    const tk = () => JSON.parse(L.tanks[0].description);
+    const set = (t) => { L.tanks[0].description = JSON.stringify(t); };
+    const names = () => tk().livestock.map((x) => `${x.name} ${x.count}`).join(", ");
+    const snap = () => ({ rows: tk().livestock.filter((r) => r.base).map((row) => ({ tank: "a", row })), gone: tk().gone ? { a: tk().gone } : {}, goneAt: tk().goneAt ? { a: tk().goneAt } : {} });
+    return { L, go, tk, set, names, snap };
+  };
+  // the log merges (deletes win, an entry on both sides: the newer edit), the tank record of `win` wins, then the phone's recount
+  const sync = (p, d, win) => {
+    const P = (x) => JSON.parse(x.description);
+    const del = new Set([...p.L.deleted, ...d.L.deleted].map((x) => P(x).id));
+    for (const it of d.L.log) {
+      const e = P(it), k = p.L.log.findIndex((x) => P(x).id === e.id);
+      if (k < 0) p.L.log.push(it); else if ((e.updated || 0) > (P(p.L.log[k]).updated || 0)) p.L.log[k] = it;
+    }
+    p.L.log = p.L.log.filter((x) => !del.has(P(x).id));
+    // as sync.js joinGone: the newer tank record wins, with the other side's removed rows added
+    const before = p.snap(), w = win === "dash" ? d.tk() : p.tk(), l = win === "dash" ? p.tk() : d.tk();
+    const g = [...(w.gone || []), ...(l.gone || []).filter((x) => !(w.gone || []).includes(x))];
+    p.set(g.length ? { ...w, gone: g, goneAt: { ...(l.goneAt || {}), ...(w.goneAt || {}) } } : w);
+    return p.go(FL.fishRecount, before);
+  };
+  const two = (rows, oldLog, tank) => [mk(rows, oldLog, 1797300000000, tank), mk(rows, oldLog, 1797300000500, tank)];
+  const chk = (name, got, want) => { if (got !== want) failures.push(`FAIL check 12 (${name}): ${JSON.stringify(got)} != ${JSON.stringify(want)}`); };
+  // 1: an entry logged before the removal doesn't keep the removed row
+  { const [p, d] = two([{ name: "Neon", count: 10 }, { name: "Guppy", count: 5 }]); d.go(FL.fishLog, { tank: "a", type: "loss", what: "Neon", count: 1 });
+    p.go(FL.fishTankUpdate, { tank: "a", changes: { livestock: [p.tk().livestock[1]] } }, 60000); d.go(FL.fishTankUpdate, { tank: "a", changes: { wcDays: 3 } }, 120000);
+    const r = sync(p, d, "dash"); chk("1 removed", p.names(), "Guppy 5"); chk("1 said", /Removed Neon In A/.test((r.notes || []).join()), true); }
+  // 2: remove Guppy and rename Neon to Guppy in one save
+  { const x = mk([{ name: "Neon", count: 10 }, { name: "Guppy", count: 5 }], [{ id: "ha-g2", type: "added", what: "Guppy", count: 2, date: D(3), ts: 3 }]);
+    x.go(FL.fishTankUpdate, { tank: "a", changes: { livestock: [{ name: "Guppy", count: 10, renamedFrom: "Neon" }] } }); x.go(FL.fishLog, { tank: "a", type: "loss", what: "Guppy", count: 1 });
+    chk("2 one device", x.names(), "Guppy 9"); }
+  { const [p, d] = two([{ name: "Neon", count: 10 }, { name: "Guppy", count: 5 }]);
+    p.go(FL.fishTankUpdate, { tank: "a", changes: { livestock: [{ name: "Guppy", count: 10, renamedFrom: "Neon" }] } }); d.go(FL.fishLog, { tank: "a", type: "loss", what: "Neon", count: 1 });
+    sync(p, d, "dash"); const rids = p.tk().livestock.map((r) => r.base && r.base.rid).filter(Boolean); chk("2 synced ids distinct", new Set(rids).size, rids.length); }
+  // 3: -2 ids when the devices' gone lists differ
+  for (const win of ["dash", "phone"]) {
+    const [p, d] = two([], [], { gone: ["r-a-neon"] }); d.go(FL.fishLog, { tank: "a", type: "added", what: "Neon", count: 4, as_new: true }); d.go(FL.fishTankUpdate, { tank: "a", changes: { livestock: [] } });
+    p.go(FL.fishLog, { tank: "a", type: "added", what: "Neon", count: 6, as_new: true }); sync(p, d, win); chk(`3 ${win} newer`, p.names(), "Neon 6"); }
+  // 4: a frozen entry edited on the other side
+  { const old = () => [{ id: "oC", type: "count", what: "Neon", count: 10, date: D(10), ts: 1 }, { id: "oS", type: "sale", what: "Neon", count: 3, date: D(5), ts: 2 }];
+    for (const [ch, want] of [[{ count: 1 }, "Neon 5"], [{ type: "added" }, "Neon 9"]]) {
+      const [p, d] = two([{ name: "Neon", count: 4 }], old()); p.go(FL.fishLog, { tank: "a", type: "loss", what: "Neon", count: 1 });
+      d.go(FL.fishEdit, { id: "oS", changes: ch }, 60000); sync(p, d, "dash"); chk(`4 edit ${JSON.stringify(ch)}`, p.names(), want); } }
+  // 6: emoji names don't share ids
+  { const [p, d] = two([]); p.go(FL.fishLog, { tank: "a", type: "added", what: "🐠🐸", count: 2, as_new: true }); d.go(FL.fishLog, { tank: "a", type: "added", what: "🐡🐙", count: 3, as_new: true });
+    sync(p, d, "dash"); chk("6 two rows", p.names(), "🐡🐙 3, 🐠🐸 2"); }
+  // 7: an undone rename is said
+  { const [p, d] = two([{ name: "Neon", count: 10 }]); p.go(FL.fishTankUpdate, { tank: "a", changes: { livestock: [{ name: "Tetra", count: 10, renamedFrom: "Neon" }] } });
+    d.go(FL.fishLog, { tank: "a", type: "added", what: "Tetra", count: 3, as_new: true }); const r = sync(p, d, "dash");
+    chk("7 said", /Kept The Name Neon In A: Tetra Is Taken/.test((r.notes || []).join()), true); }
 }
 if (failures.length) { console.log(failures.join("\n")); console.log(`test71 FAILED (${failures.length} failure(s))`); process.exit(1); }
 console.log("test71 ok");

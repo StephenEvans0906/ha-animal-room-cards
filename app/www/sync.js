@@ -58,6 +58,15 @@
 
   // phone, ha: {tanks, log, supplies, deleted} item arrays. base: {lists: {name: {id: canon}}} from the last sync, or null.
   const PRUNE_AFTER = 180 * 864e5; // deletion records older than this, for records gone on both sides, are dropped
+  // the winning tank record with the losing one's removed livestock rows added (null when there's nothing to add)
+  function joinGone(win, lose) {
+    const w = parse(win.description), l = parse(lose.description);
+    if (!w || !l || !Array.isArray(l.gone) || !l.gone.length) return null;
+    const wg = Array.isArray(w.gone) ? w.gone : [], add = l.gone.filter((x) => !wg.includes(x));
+    if (!add.length) return null;
+    const goneAt = { ...(l.goneAt && typeof l.goneAt === "object" ? l.goneAt : {}), ...(w.goneAt && typeof w.goneAt === "object" ? w.goneAt : {}) };
+    return { ...win, description: JSON.stringify({ ...w, gone: [...wg, ...add], goneAt }) };
+  }
   function planSync({ phone, ha, base, now = Date.now() }) {
     const haOps = [], phoneOps = [], notes = [];
     const n = () => ({ add: 0, update: 0, remove: 0 });
@@ -128,6 +137,12 @@
         // "done" could be set (add_item can't set it), so the done side is the real one
         else if (p.summary === h.summary && p.description === h.description) phoneWins = status(p) === "completed";
         else { counts.conflicts++; phoneWins = updatedOf(p) > updatedOf(h); }
+        // a tank changed on both sides: the newer record wins, but livestock rows removed on either side stay removed
+        // (gone / goneAt are joined; the app's recount after the sync applies them)
+        if (list === "tanks" && pChanged && hChanged) {
+          const m = joinGone(phoneWins ? p : h, phoneWins ? h : p);
+          if (m) { copy(haOps, counts.toHA, list, m, h); copy(phoneOps, counts.toPhone, list, m, p); continue; }
+        }
         if (phoneWins) copy(haOps, counts.toHA, list, p, h); else copy(phoneOps, counts.toPhone, list, h, p);
       }
     }

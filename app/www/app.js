@@ -272,6 +272,7 @@
     $("remtime").classList.toggle("hidden", !pro);
     $("remtoggle").textContent = !pro ? "⭐ Phone Reminders Are Siphon Pro" : p.on && remBlocked ? "Allow Notifications" : p.on ? "Turn Off Phone Reminders" : "Turn On Phone Reminders";
     $("remtest").classList.toggle("hidden", !(pro && p.on && !remBlocked));
+    $("remoff").classList.toggle("hidden", !(pro && p.on && remBlocked));
   }
   const remDay = (d) => d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
   // Is Android letting Siphon show them, and when is the next one? Shown under the button; warns once per app start when
@@ -287,7 +288,7 @@
       remShow();
       if (remBlocked) {
         say("⚠️ Notifications Are Off For Siphon, So No Reminders Can Show. Tap Allow Notifications, Or Turn Them On In Android Settings › Apps › Siphon › Notifications.");
-        if (!remWarned) { remWarned = true; toast({ message: "⚠️ Phone Reminders Are On But Notifications Are Off For Siphon: Tap Allow Notifications In Settings" }); }
+        if (!remWarned) { remWarned = true; toast({ message: "⚠️ Phone Reminders Are On But Android Blocks Siphon's Notifications: See Phone Reminders In Siphon's Settings" }); }
         return;
       }
       const pend = ((await LN.getPending()) || {}).notifications || [];
@@ -348,6 +349,14 @@
       if (!remSave({ ...p, time: t })) { toast({ message: "⚠️ Couldn't Change That On This Phone" }); return; }
       if (p.on && window.SiphonPro.active) await remApply(true); else toast({ message: `✅ Reminder Time Saved: ${remClock(t)}` });
     });
+    // blocked by Android: reminders can still be turned off here (then nothing warns any more)
+    $("remoff").addEventListener("click", async () => {
+      if (!remSave({ ...remPref(), on: false })) { toast({ message: "⚠️ Couldn't Change That On This Phone" }); return; }
+      if (await remApply(false)) toast({ message: "✅ Phone Reminders Off" });
+    });
+    // notifications can be switched off from the notification shade without the app pausing: check again when it's shown
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) remStatus(); });
+    window.addEventListener("focus", () => remStatus());
     // a test notification a few seconds from now: proves Android shows Siphon's notifications on this phone
     $("remtest").addEventListener("click", async () => {
       try {
@@ -477,15 +486,16 @@
   let recountResync = 0; // when the follow-up sync was asked for (it counts for a minute, even if that sync fails early)
   // (and the rows removed on the phone, gone, so a removal the sync lost stays removed)
   function rowsNow() {
-    const rows = [], gone = {};
+    const rows = [], gone = {}, goneAt = {};
     for (const it of store.lists.tanks) {
       try {
         const t = JSON.parse(it.description);
         for (const row of t.livestock || []) if (row && typeof row === "object" && row.base) rows.push({ tank: t.id, row });
         if (Array.isArray(t.gone) && t.gone.length) gone[t.id] = t.gone;
+        if (t.goneAt && typeof t.goneAt === "object") goneAt[t.id] = t.goneAt;
       } catch (e) {}
     }
-    return { rows, gone };
+    return { rows, gone, goneAt };
   }
   async function recountAfterSync(r, before) {
     const again = Date.now() - recountResync < 60000; recountResync = 0; // a recount right after a follow-up sync doesn't start another
@@ -493,7 +503,7 @@
       if (!r || r.status !== "done" || !local) return;
       const byList = (r.counts && r.counts.byList) || {}, n = (o) => Object.values(o || {}).some((v) => v && (typeof v === "object" ? Object.values(v).some(Boolean) : v));
       if (!r.changedPhone && !n(byList.toHA) && !n(byList.toPhone)) return;
-      const res = await local.hass.connection.sendMessagePromise({ type: "call_service", domain: "script", service: "fish_recount", service_data: { rows: (before && before.rows) || [], gone: (before && before.gone) || {} }, return_response: true }); // goes through the same queue as every other write
+      const res = await local.hass.connection.sendMessagePromise({ type: "call_service", domain: "script", service: "fish_recount", service_data: { rows: (before && before.rows) || [], gone: (before && before.gone) || {}, goneAt: (before && before.goneAt) || {} }, return_response: true }); // goes through the same queue as every other write
       const out = res && res.response;
       if (!out || !out.ok) throw new Error((out && out.error) || "no answer");
       // the recount changed numbers here: send them to Home Assistant soon, so the dashboard shows them too

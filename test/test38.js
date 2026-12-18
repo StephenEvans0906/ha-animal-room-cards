@@ -70,6 +70,16 @@ const summaries = (arr) => arr.map((x) => x.summary).sort();
     assert.strictEqual(p.counts.conflicts, 1);
     assert.deepStrictEqual(p.counts.toHA, { add: 1, update: 1, remove: 0 });
   }
+  // a tank changed on both sides: the newer record wins, with the other side's removed livestock rows (gone) joined in
+  {
+    const was = { tanks: [item("A", { id: "a", name: "A", livestock: [{ name: "Neon", count: 10 }], updated: 1 })] };
+    const phone = { ...empty(), tanks: [item("A", { id: "a", name: "A", livestock: [], gone: ["r-a-neon"], goneAt: { "r-a-neon": 5 }, updated: 5 })] };
+    const ha = { ...empty(), tanks: [item("A", { id: "a", name: "A", livestock: [{ name: "Neon", count: 10 }], wcDays: 3, updated: 9 })] };
+    const p = S.planSync({ phone, ha, base: S.baseOf(was) });
+    const toPhone = JSON.parse(p.phoneOps[0].description), toHA = JSON.parse(p.haOps[0].description);
+    assert.strictEqual(toPhone.wcDays, 3, "the newer record wins"); assert.deepStrictEqual(toPhone.gone, ["r-a-neon"]); assert.deepStrictEqual(toPhone.goneAt, { "r-a-neon": 5 });
+    assert.deepStrictEqual(toHA, toPhone, "both sides get the joined record");
+  }
   // later syncs: whichever side changed wins; both changed -> newer; tie -> Home Assistant
   {
     const was = { log: [item("X", { id: "x", updated: 1 }), item("Y", { id: "y", updated: 1 }), item("Z", { id: "z", updated: 1 }), item("T", { id: "t", updated: 1 })] };
