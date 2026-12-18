@@ -280,7 +280,7 @@ const NOISE = /NaN|undefined|\[object Object\]|Infinity|Invalid Date/;
     // a blank count is saved as null (not counted), as existing data has it
     lr.querySelector(".r-name").value = "Otocinclus"; lr.querySelector(".r-count").value = "";
     h.$("edsave").click(); await tick(80); assert.ok(h.last().startsWith("✅"), h.last());
-    assert.deepStrictEqual(h.tank("a").livestock.find((x) => x.name === "Otocinclus"), { name: "Otocinclus", count: null });
+    { const { base, ...oto } = h.tank("a").livestock.find((x) => x.name === "Otocinclus"); void base; assert.deepStrictEqual(oto, { name: "Otocinclus", count: null }); }
     assert.deepStrictEqual(h.tank("a").livestock.find((x) => x.name === "Mystery Snail"), { name: "Mystery Snail", count: null });
   }
 

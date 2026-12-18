@@ -124,7 +124,7 @@ const phoenixToday = () => new Date(Date.now() - 7 * 3600000).toISOString().slic
   // a write Home Assistant made but whose reply was lost is put back too
   {
     const before = snap(h.lists), w0 = h.writes;
-    h.loseReply = (n) => n === w0 + 2;
+    h.loseReply = (n) => n === w0 + 1; // the first write (the stored number may already match the log after the half-saved step above)
     const x = await c._script("fish_log", { tank: "a", type: "loss", what: "Neon", count: 1 }); h.loseReply = null;
     assert.ok(!x.ok && /Nothing changed/.test(x.error), J(x)); assert.strictEqual(snap(h.lists), before, "lost reply: put back");
     assert.ok(P(h.lists.log.at(-1).description).id.startsWith("ha-"), "dashboard ids start ha- as the script's do");
@@ -136,6 +136,7 @@ const phoenixToday = () => new Date(Date.now() - 7 * 3600000).toISOString().slic
     h.failWrite = (n) => n === w0 + ops;
     const x = await c._script("fish_log_remove", { id }); h.failWrite = null;
     assert.ok(!x.ok); assert.strictEqual(h.lists.log.find((y) => P(y.description).id === id).status, "completed");
+    assert.ok((await c._script("fish_log", { tank: "a", type: "count", what: "Neon", count: 20 })).ok); // the row back in step with its log after the half-saved steps above
     const w1 = h.writes;
     h.during = async () => { const t = h.lists.tanks.find((y) => P(y.description).id === "a"); t.description = J({ ...P(t.description), note: "voice edit" }); };
     h.failWrite = (n) => n === w1 + 2;

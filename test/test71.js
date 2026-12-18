@@ -1,0 +1,186 @@
+// Permanent stress test for livestock counts (fishlogic.js, pure functions on todo-shaped lists).
+// The rule ("oracle"): one animal row on one tank = a replay of the surviving log entries of that row in date order
+// (same date: in the order typed, by ts) from the row's baseline: a Count sets the number, Added / Birth add,
+// Loss / Sale subtract, never below 0. A row with no baseline starts at 0. A Loss / Sale dated before there were
+// enough animals at that date (by this replay) is refused. Moves are a Loss on the source tank and an Added on the
+// destination, both dated with the move. The oracle is kept from this file's own record of entries (never from fx).
+// Checks: 1 random histories (every step), 2 typing order, 3 delete then re-add, 4 baseline, 5 review item cases.
+// Deterministic (seeded); on failure prints the check, seed and a shrunk step list, then exits 1.
+const FL = require("../app/www/fishlogic.js");
+const J = JSON.stringify;
+const TZ = -420, NOW0 = Date.UTC(2026, 11, 15, 19, 0, 0); // 2026-12-15 12:00 in Phoenix
+const dateAgo = (k) => FL.localDate(NOW0 - k * 864e5, TZ);
+const NAMES = ["Neon", "Guppy", "Rili"], TANKS = ["a", "b"];
+
+function mulberry32(a) { return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const mkRng = (seed) => { const r = mulberry32(seed); const ri = (n) => Math.floor(r() * n); return { r, ri, pick: (a) => a[ri(a.length)], shuffle: (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = ri(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; } }; };
+
+const rec = (d) => ({ uid: "t" + d.id, summary: d.name, status: "needs_action", description: J(d) });
+function applyOps(L, ops, st) { // add / update / remove by uid, new uids for adds
+  for (const o of ops) {
+    if (o.op === "add") L[o.list].push({ uid: "n" + st.n++, summary: o.summary, status: "needs_action", description: o.description });
+    else if (o.op === "remove") L[o.list] = L[o.list].filter((x) => x.uid !== o.uid);
+    else { const it = L[o.list].find((x) => x.uid === o.uid); if (!it) throw new Error("op points at a missing item"); it.description = o.description; }
+  }
+}
+
+// ---- the oracle ----
+const byTime = (a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.ts - b.ts);
+// replay the entries of one row; `cand` (one of them) gets its "before" recorded
+function replay(es, base = 0, cand = null) {
+  let c = base, before = null;
+  for (const e of es.slice().sort(byTime)) {
+    if (e === cand) before = c;
+    if (e.type === "count") c = e.count; else if (e.type === "added" || e.type === "birth") c += e.count; else c = Math.max(0, c - e.count);
+  }
+  return { final: c, before };
+}
+const rowEs = (entries, tank, row) => entries.filter((e) => e.tank === tank && e.row === row);
+
+// ---- a run: a script of steps against fresh lists ----
+// steps: {k:"log",ref,tank,type,what,count,ago} | {k:"move",ref,from,to,what,count,ago} | {k:"del",target}
+// refs of a move are ref+"o" (source Loss) and ref+"i" (destination Added)
+const desc = (s) => s.k === "log" ? `${s.type} ${s.tank}/${s.what} x${s.count} ${s.ago}d ago [${s.ref}]` : s.k === "move" ? `move ${s.from}->${s.to} ${s.what} x${s.count} ${s.ago}d ago [${s.ref}]` : `delete [${s.target}]`;
+function run(script, o = {}) {
+  const verifyEach = o.verifyEach !== false;
+  const L = { tanks: TANKS.map((id) => rec({ id, name: "Tank " + id.toUpperCase(), group: "Fish", livestock: [], updated: 1, v: 1 })), log: [], supplies: [], deleted: [] };
+  const st = { n: 0 }, refs = {}, entries = [];
+  let clock = NOW0, refused = 0, err = null;
+  const tank = (id) => JSON.parse(L.tanks.find((x) => JSON.parse(x.description).id === id).description);
+  const hasRow = (t, name) => (tank(t).livestock || []).some((x) => String(x.name).toLowerCase() === name.toLowerCase());
+  const stored = (t, name) => { const r = (tank(t).livestock || []).find((x) => String(x.name).toLowerCase() === name.toLowerCase()); return r ? Number(r.count) || 0 : 0; };
+  const verify = (i) => {
+    for (const t of TANKS) for (const row of NAMES) {
+      const want = replay(rowEs(entries, t, row)).final, got = stored(t, row);
+      if (want !== got) return `after step ${i} (${desc(script[i])}): tank ${t} ${row} stored ${got}, oracle ${want}`;
+    }
+    return null;
+  };
+  for (let i = 0; i < script.length && !err; i++) {
+    const s = script[i], now = (clock += 1000), opt = { now, tz: TZ };
+    try {
+      if (s.k === "log") {
+        if (s.type === "birth" && !hasRow(s.tank, s.what)) continue; // a Birth needs an animal row to exist (it never makes one)
+        const date = dateAgo(s.ago), cand = { tank: s.tank, row: s.what, type: s.type, count: s.count, date, ts: now };
+        const sub = s.type === "loss" || s.type === "sale";
+        if (sub && !hasRow(s.tank, s.what)) continue; // a Loss / Sale for an animal the tank doesn't have changes nothing (logged as before)
+        const expectRefuse = sub && replay(rowEs(entries, s.tank, s.what).concat(cand), 0, cand).before < s.count;
+        const args = { tank: s.tank, type: s.type, what: s.what, count: s.count, date };
+        if (!sub && !hasRow(s.tank, s.what)) args.as_new = true;
+        const r = FL.fishLog(L, args, opt);
+        if (r.result.ok === expectRefuse) err = `step ${i} (${desc(s)}): ${expectRefuse ? "should have been refused (not enough animals at that date)" : "was refused: " + r.result.error}`;
+        else if (r.result.ok) { applyOps(L, r.ops, st); cand.id = r.result.id; entries.push(cand); refs[s.ref] = cand; } else refused++;
+      } else if (s.k === "move") {
+        const date = dateAgo(s.ago), out = { tank: s.from, row: s.what, type: "loss", count: s.count, date, ts: now }, inn = { tank: s.to, row: s.what, type: "added", count: s.count, date, ts: now };
+        const expectRefuse = replay(rowEs(entries, s.from, s.what).concat(out), 0, out).before < s.count;
+        const r = FL.fishMove(L, { from: s.from, to: s.to, what: s.what, count: s.count, date }, opt);
+        if (r.result.ok === expectRefuse) err = `step ${i} (${desc(s)}): ${expectRefuse ? "should have been refused (not enough animals at that date)" : "was refused: " + r.result.error}`;
+        else if (r.result.ok) { applyOps(L, r.ops, st); out.id = r.result.ids[0]; inn.id = r.result.ids[1]; entries.push(out, inn); refs[s.ref + "o"] = out; refs[s.ref + "i"] = inn; } else refused++;
+      } else {
+        const e = refs[s.target];
+        if (!e) continue; // that step was refused or already deleted
+        const r = FL.fishLogRemove(L, { id: e.id }, opt);
+        if (!r.result.ok) err = `step ${i} (${desc(s)}): delete failed: ${r.result.error}`;
+        else { applyOps(L, r.ops, st); entries.splice(entries.indexOf(e), 1); delete refs[s.target]; }
+      }
+      if (!err && verifyEach) err = verify(i);
+    } catch (x) { err = `step ${i} (${desc(s)}): threw ${x && x.message}`; }
+  }
+  if (!err && !verifyEach && script.length) err = verify(script.length - 1);
+  return { err, refused, entries, refs, stored, L };
+}
+// drop steps while the run still fails
+function shrink(script, o) {
+  let cur = script.slice(), changed = true;
+  while (changed) { changed = false; for (let i = cur.length - 1; i >= 0; i--) { const t = cur.slice(0, i).concat(cur.slice(i + 1)); if (run(t, o).err) { cur = t; changed = true; } } }
+  return cur;
+}
+const failures = [];
+function fail(check, seed, script, o) {
+  const min = shrink(script, o), r = run(min, o);
+  failures.push(`FAIL ${check} seed ${seed}: ${r.err}\n  minimal steps:\n` + min.map((s, i) => `    ${i}. ${desc(s)}`).join("\n"));
+}
+
+// ---- generators ----
+const TYPES = ["added", "added", "added", "birth", "loss", "loss", "sale", "count"];
+function genStep(R, ref, keys) {
+  const x = R.ri(100);
+  if (x < 14 && keys.length) return { k: "del", target: R.pick(keys) };
+  if (x < 28) { const from = R.pick(TANKS); return { k: "move", ref, from, to: TANKS.find((t) => t !== from), what: R.pick(NAMES), count: 1 + R.ri(5), ago: R.ri(31) }; }
+  const type = R.pick(TYPES);
+  return { k: "log", ref, tank: R.pick(TANKS), type, what: R.pick(NAMES), count: type === "count" ? R.ri(13) : type === "added" || type === "birth" ? 1 + R.ri(8) : 1 + R.ri(4), ago: R.ri(31) };
+}
+function genScript(R, n, noDel) {
+  const out = [], keys = [];
+  for (let i = 0; i < n; i++) {
+    const s = genStep(R, "r" + i, noDel ? [] : keys);
+    if (s.k === "del") { out.push(s); keys.splice(keys.indexOf(s.target), 1); continue; }
+    out.push(s); if (s.k === "log") keys.push(s.ref); else keys.push(s.ref + "o", s.ref + "i");
+  }
+  return out;
+}
+
+// ---- 1: random histories, every row checked after every step ----
+for (let seed = 1; seed <= 200 && failures.length < 6; seed++) {
+  const script = genScript(mkRng(seed), 60, false);
+  if (run(script).err) fail("check 1 (random history)", seed, script, {});
+}
+
+// ---- 2: typing order: one row, distinct dates, 10 random orders each ----
+for (let seed = 1; seed <= 150 && failures.length < 6; seed++) {
+  const R = mkRng(100000 + seed), n = 4 + R.ri(3), agos = R.shuffle([...Array(31).keys()]).slice(0, n);
+  const set = agos.map((ago, i) => { const type = R.pick(TYPES); return { k: "log", ref: "e" + i, tank: "a", type, what: "Neon", count: type === "count" ? R.ri(13) : type === "added" || type === "birth" ? 1 + R.ri(8) : 1 + R.ri(4), ago }; });
+  for (let o = 0; o < 10; o++) {
+    const script = R.shuffle(set), r = run(script);
+    if (r.err) { fail("check 2 (typing order)", seed + "/order " + o, script, {}); break; }
+    if (!r.refused && r.entries.length === n) { const want = replay(r.entries.filter((e) => e.row === "Neon")).final; if (r.stored("a", "Neon") !== want) { failures.push(`FAIL check 2 seed ${seed}/order ${o}: final ${r.stored("a", "Neon")} != oracle ${want}`); break; } }
+  }
+}
+
+// ---- 3: delete one entry, log it again with the same date / type / count ----
+for (let seed = 1; seed <= 100 && failures.length < 6; seed++) {
+  const R = mkRng(200000 + seed), hist = genScript(R, 25, true), first = run(hist, { verifyEach: false });
+  if (first.err) { fail("check 3 (history before the delete)", seed, hist, { verifyEach: false }); continue; }
+  const cands = hist.filter((s) => s.k === "log" && first.refs[s.ref]);
+  if (!cands.length) continue;
+  const t = R.pick(cands), script = hist.concat([{ k: "del", target: t.ref }, { ...t, ref: "again" }]);
+  if (run(script, { verifyEach: false }).err) fail("check 3 (delete then re-add)", seed, script, { verifyEach: false });
+}
+
+// ---- 4: a baseline row (typed in Edit Tank, no entries): entries logged after it apply on top, whatever their date ----
+{
+  const L = { tanks: [rec({ id: "a", name: "Tank A", group: "Fish", livestock: [{ name: "Neon", count: 20 }], updated: 1, v: 1 })], log: [], supplies: [], deleted: [] };
+  const st = { n: 0 }; let clock = NOW0;
+  const cnt = () => JSON.parse(L.tanks[0].description).livestock.find((x) => x.name === "Neon").count;
+  const log = (a) => { const r = FL.fishLog(L, { tank: "a", what: "Neon", ...a }, { now: (clock += 1000), tz: TZ }); if (r.result.ok) applyOps(L, r.ops, st); return r.result; };
+  const step = (what, got, want) => { if (got !== want) failures.push(`FAIL check 4 (baseline): ${what}: got ${J(got)}, expected ${J(want)}`); };
+  const a = log({ type: "loss", count: 3, date: dateAgo(1) }); step("Loss 3 yesterday ok", a.ok, true); step("Loss 3 yesterday -> 17", cnt(), 17);
+  const d = FL.fishLogRemove(L, { id: a.id }, { now: (clock += 1000), tz: TZ }); if (d.result.ok) applyOps(L, d.ops, st); step("delete -> 20", cnt(), 20);
+  const b = log({ type: "loss", count: 5, date: dateAgo(30) }); step("Loss 5 thirty days ago ok", b.ok, true); step("Loss 5 thirty days ago -> 15", cnt(), 15);
+}
+
+// ---- 5: item cases from a review ----
+{
+  const L = (ref, tank, type, what, count, ago) => ({ k: "log", ref, tank, type, what, count, ago });
+  const items = [
+    ["Count 10 today, Loss 8, Count 2 dated 21 days back -> 2", [L("c1", "a", "count", "Neon", 10, 0), L("l1", "a", "loss", "Neon", 8, 0), L("c2", "a", "count", "Neon", 2, 21)], 2, 0],
+    ["Added 5, Count 3 dated 10 days back (8), delete the Added -> 3", [L("a1", "a", "added", "Neon", 5, 0), L("c1", "a", "count", "Neon", 3, 10)], 8, 0, [{ k: "del", target: "a1" }], 3],
+    ["Count 6, Added 4 dated 10 days back, delete the Count -> 4", [L("c1", "a", "count", "Neon", 6, 0), L("a1", "a", "added", "Neon", 4, 10)], 6, 0, [{ k: "del", target: "c1" }], 4],
+    ["Added 7, Added 6, Sale 13, delete first Added, delete Sale -> 6", [L("a1", "a", "added", "Neon", 7, 0), L("a2", "a", "added", "Neon", 6, 0), L("s1", "a", "sale", "Neon", 13, 0)], 0, 0, [{ k: "del", target: "a1" }, { k: "del", target: "s1" }], 6],
+    ["Added 4, Count 10 dated 15 days back -> 14", [L("a1", "a", "added", "Neon", 4, 0), L("c1", "a", "count", "Neon", 10, 15)], 14, 0],
+    ["Added 5, Loss 2 dated 10 days back is refused", [L("a1", "a", "added", "Neon", 5, 0), L("l1", "a", "loss", "Neon", 2, 10)], 5, 1],
+  ];
+  for (const [name, steps, mid, refusals, more, end] of items) {
+    const r = run(steps);
+    if (r.err) { failures.push(`FAIL check 5 (${name}): ${r.err}`); continue; }
+    if (r.refused !== refusals) { failures.push(`FAIL check 5 (${name}): expected ${refusals} refused step(s), got ${r.refused}`); continue; }
+    if (name.indexOf("Count 10 today") === 0 || more == null) { if (r.stored("a", "Neon") !== mid) failures.push(`FAIL check 5 (${name}): got ${r.stored("a", "Neon")}`); continue; }
+    if (r.stored("a", "Neon") !== mid) { failures.push(`FAIL check 5 (${name}): before the delete got ${r.stored("a", "Neon")}, expected ${mid}`); continue; }
+    const r2 = run(steps.concat(more));
+    if (r2.err || r2.stored("a", "Neon") !== end) failures.push(`FAIL check 5 (${name}): ${r2.err || "got " + r2.stored("a", "Neon")}`);
+  }
+}
+
+if (failures.length) { console.log(failures.join("\n")); console.log(`test71 FAILED (${failures.length} failure(s))`); process.exit(1); }
+console.log("test71 ok");
+process.exit(0);

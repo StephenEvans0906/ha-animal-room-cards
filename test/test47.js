@@ -110,7 +110,7 @@ const entry = (r) => P(r.ops.filter((o) => o.op === "add" && o.list === "log").p
     assert.strictEqual(tankOf(run(ls, L.fishLog, { tank: "t", type: "loss", what: "Guppy", count: 2 }).lists, "t").livestock[0].count, 10);
     assert.strictEqual(tankOf(run(ls, L.fishLog, { tank: "t", type: "birth", what: "Pleco", count: 2 }).lists, "t").livestock[3].count, 6);
     const b = run(ls, L.fishLog, { tank: "t", type: "loss", what: "Snail", count: 2 });
-    assert.strictEqual(b.ops.length, 1, "text that isn't a number is uncounted: a loss changes nothing"); assert.deepStrictEqual(entry(b).fx, { tank: "t" });
+    assert.strictEqual(tankOf(b.lists, "t").livestock.find((x) => x.name === "Snail").count, tankOf(ls, "t").livestock.find((x) => x.name === "Snail").count, "text that isn't a number is uncounted: a loss changes nothing"); assert.deepStrictEqual(entry(b).fx, { tank: "t" });
     const c = run(ls, L.fishLog, { tank: "t", type: "added", what: "Snail", count: 2 });
     assert.strictEqual(tankOf(c.lists, "t").livestock[1].count, 2); assert.deepStrictEqual(entry(c).fx, { row: "Snail", to: 2, tank: "t" });
     assert.strictEqual(tankOf(run(ls, L.fishLog, { tank: "t", type: "added", what: "Shrimp", count: 5 }).lists, "t").livestock[2].count, 5);

@@ -30,7 +30,8 @@ for (let run = 0; run < 400; run++) {
   const hist = J(tk().livestock);
   ids.sort(() => rnd() - 0.5).forEach((id) => rm(id));
   if (withCount) continue; // a Count overwrites history: only checked for no crash
-  assert.deepStrictEqual(tk().livestock, start.livestock, `run ${run}: ${hist} -> ${J(tk().livestock)} (expected the start)`);
+  const noBase = (ls) => ls.map(({ base, ...x }) => x); // rows keep their log baseline (counts come from the log)
+  assert.deepStrictEqual(noBase(tk().livestock), noBase(start.livestock), `run ${run}: ${hist} -> ${J(tk().livestock)} (expected the start)`);
 }
 // 2
 for (let run = 0; run < 400; run++) {
