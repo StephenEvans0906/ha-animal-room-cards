@@ -1,0 +1,325 @@
+PASS  seed 1 Pro today=2026-12-18 tile In This Year
+PASS  seed 1 Pro today=2026-12-18 tile Spent This Year
+PASS  seed 1 Pro today=2026-12-18 tile Net This Year (value and colour)
+PASS  seed 1 Pro today=2026-12-18 tile Spent-by-category line
+PASS  seed 1 Pro today=2026-12-18 tile Sold-by-category line
+PASS  seed 1 Pro today=2026-12-18 [All Time] In
+PASS  seed 1 Pro today=2026-12-18 [All Time] sale count
+PASS  seed 1 Pro today=2026-12-18 [All Time] Spent
+PASS  seed 1 Pro today=2026-12-18 [All Time] Net (value and colour)
+PASS  seed 1 Pro today=2026-12-18 [All Time] This Year In
+PASS  seed 1 Pro today=2026-12-18 [All Time] This Year Spent
+PASS  seed 1 Pro today=2026-12-18 [All Time] Spending by Category
+PASS  seed 1 Pro today=2026-12-18 [All Time] By Tank
+PASS  seed 1 Pro today=2026-12-18 [All Time] month headers under Every Sale
+PASS  seed 1 Pro today=2026-12-18 [All Time] Every Purchase count
+PASS  seed 1 Pro today=2026-12-18 [All Time] purchases red, sales green
+PASS  seed 1 Pro today=2026-12-18 [2027] Spent
+PASS  seed 1 Pro today=2026-12-18 [2027] Spending by Category
+PASS  seed 1 Pro today=2026-12-18 [2027] By Tank
+PASS  seed 1 Pro today=2026-12-18 [2027] month headers under Every Sale
+PASS  seed 1 Pro today=2026-12-18 [2027] Every Purchase count
+PASS  seed 1 Pro today=2026-12-18 [2027] purchases red, sales green
+PASS  seed 1 Pro today=2026-12-18 [2026] In
+PASS  seed 1 Pro today=2026-12-18 [2026] sale count
+PASS  seed 1 Pro today=2026-12-18 [2026] Spent
+PASS  seed 1 Pro today=2026-12-18 [2026] Net (value and colour)
+PASS  seed 1 Pro today=2026-12-18 [2026] Spending by Category
+PASS  seed 1 Pro today=2026-12-18 [2026] By Tank
+PASS  seed 1 Pro today=2026-12-18 [2026] month headers under Every Sale
+PASS  seed 1 Pro today=2026-12-18 [2026] Every Purchase count
+PASS  seed 1 Pro today=2026-12-18 [2026] purchases red, sales green
+PASS  seed 1 Pro today=2026-12-18 [2025] In
+PASS  seed 1 Pro today=2026-12-18 [2025] sale count
+PASS  seed 1 Pro today=2026-12-18 [2025] Spent
+PASS  seed 1 Pro today=2026-12-18 [2025] Net (value and colour)
+PASS  seed 1 Pro today=2026-12-18 [2025] Spending by Category
+PASS  seed 1 Pro today=2026-12-18 [2025] By Tank
+PASS  seed 1 Pro today=2026-12-18 [2025] month headers under Every Sale
+PASS  seed 1 Pro today=2026-12-18 [2025] Every Purchase count
+PASS  seed 1 Pro today=2026-12-18 [2025] purchases red, sales green
+PASS  seed 1 Free today=2026-12-18 tile In This Year
+PASS  seed 1 Free today=2026-12-18 tile Spent This Year
+PASS  seed 1 Free today=2026-12-18 tile Net This Year (value and colour)
+PASS  seed 1 Free today=2026-12-18 tile Spent-by-category line
+PASS  seed 1 Free today=2026-12-18 tile Sold-by-category line
+PASS  seed 1 Free today=2026-12-18 [2026] In
+PASS  seed 1 Free today=2026-12-18 [2026] sale count
+PASS  seed 1 Free today=2026-12-18 [2026] Spent
+PASS  seed 1 Free today=2026-12-18 [2026] Net (value and colour)
+PASS  seed 1 Free today=2026-12-18 [2026] Spending by Category
+PASS  seed 1 Free today=2026-12-18 [2026] By Tank
+PASS  seed 1 Free today=2026-12-18 [2026] month headers under Every Sale
+PASS  seed 1 Free today=2026-12-18 [2026] Every Purchase count
+PASS  seed 1 Free today=2026-12-18 [2026] purchases red, sales green
+PASS  seed 2 Pro today=2026-12-18 tile In This Year
+PASS  seed 2 Pro today=2026-12-18 tile Spent This Year
+PASS  seed 2 Pro today=2026-12-18 tile Net This Year (value and colour)
+PASS  seed 2 Pro today=2026-12-18 tile Spent-by-category line
+PASS  seed 2 Pro today=2026-12-18 tile Sold-by-category line
+PASS  seed 2 Pro today=2026-12-18 [All Time] In
+PASS  seed 2 Pro today=2026-12-18 [All Time] sale count
+PASS  seed 2 Pro today=2026-12-18 [All Time] Spent
+PASS  seed 2 Pro today=2026-12-18 [All Time] Net (value and colour)
+PASS  seed 2 Pro today=2026-12-18 [All Time] This Year In
+PASS  seed 2 Pro today=2026-12-18 [All Time] This Year Spent
+PASS  seed 2 Pro today=2026-12-18 [All Time] Spending by Category
+PASS  seed 2 Pro today=2026-12-18 [All Time] By Tank
+PASS  seed 2 Pro today=2026-12-18 [All Time] month headers under Every Sale
+PASS  seed 2 Pro today=2026-12-18 [All Time] Every Purchase count
+PASS  seed 2 Pro today=2026-12-18 [All Time] purchases red, sales green
+PASS  seed 2 Pro today=2026-12-18 [2027] In
+PASS  seed 2 Pro today=2026-12-18 [2027] sale count
+PASS  seed 2 Pro today=2026-12-18 [2027] Spent
+PASS  seed 2 Pro today=2026-12-18 [2027] Net (value and colour)
+PASS  seed 2 Pro today=2026-12-18 [2027] Spending by Category
+PASS  seed 2 Pro today=2026-12-18 [2027] By Tank
+PASS  seed 2 Pro today=2026-12-18 [2027] month headers under Every Sale
+PASS  seed 2 Pro today=2026-12-18 [2027] Every Purchase count
+PASS  seed 2 Pro today=2026-12-18 [2027] purchases red, sales green
+PASS  seed 2 Pro today=2026-12-18 [2026] In
+PASS  seed 2 Pro today=2026-12-18 [2026] sale count
+PASS  seed 2 Pro today=2026-12-18 [2026] Spent
+PASS  seed 2 Pro today=2026-12-18 [2026] Net (value and colour)
+PASS  seed 2 Pro today=2026-12-18 [2026] Spending by Category
+PASS  seed 2 Pro today=2026-12-18 [2026] By Tank
+PASS  seed 2 Pro today=2026-12-18 [2026] month headers under Every Sale
+PASS  seed 2 Pro today=2026-12-18 [2026] Every Purchase count
+PASS  seed 2 Pro today=2026-12-18 [2026] purchases red, sales green
+PASS  seed 2 Pro today=2026-12-18 [2025] In
+PASS  seed 2 Pro today=2026-12-18 [2025] sale count
+PASS  seed 2 Pro today=2026-12-18 [2025] Spent
+PASS  seed 2 Pro today=2026-12-18 [2025] Net (value and colour)
+PASS  seed 2 Pro today=2026-12-18 [2025] Spending by Category
+PASS  seed 2 Pro today=2026-12-18 [2025] By Tank
+PASS  seed 2 Pro today=2026-12-18 [2025] month headers under Every Sale
+PASS  seed 2 Pro today=2026-12-18 [2025] Every Purchase count
+PASS  seed 2 Pro today=2026-12-18 [2025] purchases red, sales green
+PASS  seed 2 Free today=2026-12-18 tile In This Year
+PASS  seed 2 Free today=2026-12-18 tile Spent This Year
+PASS  seed 2 Free today=2026-12-18 tile Net This Year (value and colour)
+PASS  seed 2 Free today=2026-12-18 tile Spent-by-category line
+PASS  seed 2 Free today=2026-12-18 tile Sold-by-category line
+PASS  seed 2 Free today=2026-12-18 [2026] In
+PASS  seed 2 Free today=2026-12-18 [2026] sale count
+PASS  seed 2 Free today=2026-12-18 [2026] Spent
+PASS  seed 2 Free today=2026-12-18 [2026] Net (value and colour)
+PASS  seed 2 Free today=2026-12-18 [2026] Spending by Category
+PASS  seed 2 Free today=2026-12-18 [2026] By Tank
+PASS  seed 2 Free today=2026-12-18 [2026] month headers under Every Sale
+PASS  seed 2 Free today=2026-12-18 [2026] Every Purchase count
+PASS  seed 2 Free today=2026-12-18 [2026] purchases red, sales green
+PASS  seed 3 Pro today=2027-01-01 tile In This Year
+PASS  seed 3 Pro today=2027-01-01 tile Spent This Year
+PASS  seed 3 Pro today=2027-01-01 tile Net This Year (value and colour)
+PASS  seed 3 Pro today=2027-01-01 tile Spent-by-category line
+PASS  seed 3 Pro today=2027-01-01 tile Sold-by-category line
+PASS  seed 3 Pro today=2027-01-01 [All Time] In
+PASS  seed 3 Pro today=2027-01-01 [All Time] sale count
+PASS  seed 3 Pro today=2027-01-01 [All Time] Spent
+PASS  seed 3 Pro today=2027-01-01 [All Time] Net (value and colour)
+PASS  seed 3 Pro today=2027-01-01 [All Time] This Year In
+PASS  seed 3 Pro today=2027-01-01 [All Time] This Year Spent
+PASS  seed 3 Pro today=2027-01-01 [All Time] Spending by Category
+PASS  seed 3 Pro today=2027-01-01 [All Time] By Tank
+PASS  seed 3 Pro today=2027-01-01 [All Time] month headers under Every Sale
+PASS  seed 3 Pro today=2027-01-01 [All Time] Every Purchase count
+PASS  seed 3 Pro today=2027-01-01 [All Time] purchases red, sales green
+PASS  seed 3 Pro today=2027-01-01 [2027] In
+PASS  seed 3 Pro today=2027-01-01 [2027] sale count
+PASS  seed 3 Pro today=2027-01-01 [2027] Spent
+PASS  seed 3 Pro today=2027-01-01 [2027] Net (value and colour)
+PASS  seed 3 Pro today=2027-01-01 [2027] Spending by Category
+PASS  seed 3 Pro today=2027-01-01 [2027] By Tank
+PASS  seed 3 Pro today=2027-01-01 [2027] month headers under Every Sale
+PASS  seed 3 Pro today=2027-01-01 [2027] Every Purchase count
+PASS  seed 3 Pro today=2027-01-01 [2027] purchases red, sales green
+PASS  seed 3 Pro today=2027-01-01 [2026] In
+PASS  seed 3 Pro today=2027-01-01 [2026] sale count
+PASS  seed 3 Pro today=2027-01-01 [2026] Spent
+PASS  seed 3 Pro today=2027-01-01 [2026] Net (value and colour)
+PASS  seed 3 Pro today=2027-01-01 [2026] Spending by Category
+PASS  seed 3 Pro today=2027-01-01 [2026] By Tank
+PASS  seed 3 Pro today=2027-01-01 [2026] month headers under Every Sale
+PASS  seed 3 Pro today=2027-01-01 [2026] Every Purchase count
+PASS  seed 3 Pro today=2027-01-01 [2026] purchases red, sales green
+PASS  seed 3 Pro today=2027-01-01 [2025] In
+PASS  seed 3 Pro today=2027-01-01 [2025] sale count
+PASS  seed 3 Pro today=2027-01-01 [2025] Spent
+PASS  seed 3 Pro today=2027-01-01 [2025] Net (value and colour)
+PASS  seed 3 Pro today=2027-01-01 [2025] Spending by Category
+PASS  seed 3 Pro today=2027-01-01 [2025] By Tank
+PASS  seed 3 Pro today=2027-01-01 [2025] month headers under Every Sale
+PASS  seed 3 Pro today=2027-01-01 [2025] Every Purchase count
+PASS  seed 3 Pro today=2027-01-01 [2025] purchases red, sales green
+PASS  seed 3 Free today=2027-01-01 tile In This Year
+PASS  seed 3 Free today=2027-01-01 tile Spent This Year
+PASS  seed 3 Free today=2027-01-01 tile Net This Year (value and colour)
+PASS  seed 3 Free today=2027-01-01 tile Spent-by-category line
+PASS  seed 3 Free today=2027-01-01 tile Sold-by-category line
+PASS  seed 3 Free today=2027-01-01 [2027] In
+PASS  seed 3 Free today=2027-01-01 [2027] sale count
+PASS  seed 3 Free today=2027-01-01 [2027] Spent
+PASS  seed 3 Free today=2027-01-01 [2027] Net (value and colour)
+PASS  seed 3 Free today=2027-01-01 [2027] Spending by Category
+PASS  seed 3 Free today=2027-01-01 [2027] By Tank
+PASS  seed 3 Free today=2027-01-01 [2027] month headers under Every Sale
+PASS  seed 3 Free today=2027-01-01 [2027] Every Purchase count
+PASS  seed 3 Free today=2027-01-01 [2027] purchases red, sales green
+PASS  seed 4 Pro today=2026-12-31 tile In This Year
+PASS  seed 4 Pro today=2026-12-31 tile Spent This Year
+PASS  seed 4 Pro today=2026-12-31 tile Net This Year (value and colour)
+PASS  seed 4 Pro today=2026-12-31 tile Spent-by-category line
+PASS  seed 4 Pro today=2026-12-31 tile Sold-by-category line
+PASS  seed 4 Pro today=2026-12-31 [All Time] In
+PASS  seed 4 Pro today=2026-12-31 [All Time] sale count
+PASS  seed 4 Pro today=2026-12-31 [All Time] Spent
+PASS  seed 4 Pro today=2026-12-31 [All Time] Net (value and colour)
+PASS  seed 4 Pro today=2026-12-31 [All Time] This Year In
+PASS  seed 4 Pro today=2026-12-31 [All Time] This Year Spent
+PASS  seed 4 Pro today=2026-12-31 [All Time] Spending by Category
+PASS  seed 4 Pro today=2026-12-31 [All Time] By Tank
+PASS  seed 4 Pro today=2026-12-31 [All Time] month headers under Every Sale
+PASS  seed 4 Pro today=2026-12-31 [All Time] Every Purchase count
+PASS  seed 4 Pro today=2026-12-31 [All Time] purchases red, sales green
+PASS  seed 4 Pro today=2026-12-31 [2027] In
+PASS  seed 4 Pro today=2026-12-31 [2027] sale count
+PASS  seed 4 Pro today=2026-12-31 [2027] Spent
+PASS  seed 4 Pro today=2026-12-31 [2027] Net (value and colour)
+PASS  seed 4 Pro today=2026-12-31 [2027] Spending by Category
+PASS  seed 4 Pro today=2026-12-31 [2027] By Tank
+PASS  seed 4 Pro today=2026-12-31 [2027] month headers under Every Sale
+PASS  seed 4 Pro today=2026-12-31 [2027] Every Purchase count
+PASS  seed 4 Pro today=2026-12-31 [2027] purchases red, sales green
+PASS  seed 4 Pro today=2026-12-31 [2026] In
+PASS  seed 4 Pro today=2026-12-31 [2026] sale count
+PASS  seed 4 Pro today=2026-12-31 [2026] Spent
+PASS  seed 4 Pro today=2026-12-31 [2026] Net (value and colour)
+PASS  seed 4 Pro today=2026-12-31 [2026] Spending by Category
+PASS  seed 4 Pro today=2026-12-31 [2026] By Tank
+PASS  seed 4 Pro today=2026-12-31 [2026] month headers under Every Sale
+PASS  seed 4 Pro today=2026-12-31 [2026] Every Purchase count
+PASS  seed 4 Pro today=2026-12-31 [2026] purchases red, sales green
+PASS  seed 4 Pro today=2026-12-31 [2025] In
+PASS  seed 4 Pro today=2026-12-31 [2025] sale count
+PASS  seed 4 Pro today=2026-12-31 [2025] Spent
+PASS  seed 4 Pro today=2026-12-31 [2025] Net (value and colour)
+PASS  seed 4 Pro today=2026-12-31 [2025] Spending by Category
+PASS  seed 4 Pro today=2026-12-31 [2025] By Tank
+PASS  seed 4 Pro today=2026-12-31 [2025] month headers under Every Sale
+PASS  seed 4 Pro today=2026-12-31 [2025] Every Purchase count
+PASS  seed 4 Pro today=2026-12-31 [2025] purchases red, sales green
+PASS  seed 4 Free today=2026-12-31 tile In This Year
+PASS  seed 4 Free today=2026-12-31 tile Spent This Year
+PASS  seed 4 Free today=2026-12-31 tile Net This Year (value and colour)
+PASS  seed 4 Free today=2026-12-31 tile Spent-by-category line
+PASS  seed 4 Free today=2026-12-31 tile Sold-by-category line
+PASS  seed 4 Free today=2026-12-31 [2026] In
+PASS  seed 4 Free today=2026-12-31 [2026] sale count
+PASS  seed 4 Free today=2026-12-31 [2026] Spent
+PASS  seed 4 Free today=2026-12-31 [2026] Net (value and colour)
+PASS  seed 4 Free today=2026-12-31 [2026] Spending by Category
+PASS  seed 4 Free today=2026-12-31 [2026] By Tank
+PASS  seed 4 Free today=2026-12-31 [2026] month headers under Every Sale
+PASS  seed 4 Free today=2026-12-31 [2026] Every Purchase count
+PASS  seed 4 Free today=2026-12-31 [2026] purchases red, sales green
+PASS  seed 5 Pro today=2025-12-31 tile In This Year
+PASS  seed 5 Pro today=2025-12-31 tile Spent This Year
+PASS  seed 5 Pro today=2025-12-31 tile Net This Year (value and colour)
+PASS  seed 5 Pro today=2025-12-31 tile Spent-by-category line
+PASS  seed 5 Pro today=2025-12-31 tile Sold-by-category line
+PASS  seed 5 Pro today=2025-12-31 [All Time] In
+PASS  seed 5 Pro today=2025-12-31 [All Time] sale count
+PASS  seed 5 Pro today=2025-12-31 [All Time] Spent
+PASS  seed 5 Pro today=2025-12-31 [All Time] Net (value and colour)
+PASS  seed 5 Pro today=2025-12-31 [All Time] This Year In
+PASS  seed 5 Pro today=2025-12-31 [All Time] This Year Spent
+PASS  seed 5 Pro today=2025-12-31 [All Time] Spending by Category
+PASS  seed 5 Pro today=2025-12-31 [All Time] By Tank
+PASS  seed 5 Pro today=2025-12-31 [All Time] month headers under Every Sale
+PASS  seed 5 Pro today=2025-12-31 [All Time] Every Purchase count
+PASS  seed 5 Pro today=2025-12-31 [All Time] purchases red, sales green
+PASS  seed 5 Pro today=2025-12-31 [2027] In
+PASS  seed 5 Pro today=2025-12-31 [2027] sale count
+PASS  seed 5 Pro today=2025-12-31 [2027] Spent
+PASS  seed 5 Pro today=2025-12-31 [2027] Net (value and colour)
+PASS  seed 5 Pro today=2025-12-31 [2027] Spending by Category
+PASS  seed 5 Pro today=2025-12-31 [2027] By Tank
+PASS  seed 5 Pro today=2025-12-31 [2027] month headers under Every Sale
+PASS  seed 5 Pro today=2025-12-31 [2027] Every Purchase count
+PASS  seed 5 Pro today=2025-12-31 [2027] purchases red, sales green
+PASS  seed 5 Pro today=2025-12-31 [2026] In
+PASS  seed 5 Pro today=2025-12-31 [2026] sale count
+PASS  seed 5 Pro today=2025-12-31 [2026] Spent
+PASS  seed 5 Pro today=2025-12-31 [2026] Net (value and colour)
+PASS  seed 5 Pro today=2025-12-31 [2026] Spending by Category
+PASS  seed 5 Pro today=2025-12-31 [2026] By Tank
+PASS  seed 5 Pro today=2025-12-31 [2026] month headers under Every Sale
+PASS  seed 5 Pro today=2025-12-31 [2026] Every Purchase count
+PASS  seed 5 Pro today=2025-12-31 [2026] purchases red, sales green
+PASS  seed 5 Pro today=2025-12-31 [2025] In
+PASS  seed 5 Pro today=2025-12-31 [2025] sale count
+PASS  seed 5 Pro today=2025-12-31 [2025] Spent
+PASS  seed 5 Pro today=2025-12-31 [2025] Net (value and colour)
+PASS  seed 5 Pro today=2025-12-31 [2025] Spending by Category
+PASS  seed 5 Pro today=2025-12-31 [2025] By Tank
+PASS  seed 5 Pro today=2025-12-31 [2025] month headers under Every Sale
+PASS  seed 5 Pro today=2025-12-31 [2025] Every Purchase count
+PASS  seed 5 Pro today=2025-12-31 [2025] purchases red, sales green
+PASS  seed 5 Free today=2025-12-31 tile In This Year
+PASS  seed 5 Free today=2025-12-31 tile Spent This Year
+PASS  seed 5 Free today=2025-12-31 tile Net This Year (value and colour)
+PASS  seed 5 Free today=2025-12-31 tile Spent-by-category line
+PASS  seed 5 Free today=2025-12-31 tile Sold-by-category line
+PASS  seed 5 Free today=2025-12-31 [2025] In
+PASS  seed 5 Free today=2025-12-31 [2025] sale count
+PASS  seed 5 Free today=2025-12-31 [2025] Spent
+PASS  seed 5 Free today=2025-12-31 [2025] Net (value and colour)
+PASS  seed 5 Free today=2025-12-31 [2025] Spending by Category
+PASS  seed 5 Free today=2025-12-31 [2025] By Tank
+PASS  seed 5 Free today=2025-12-31 [2025] month headers under Every Sale
+PASS  seed 5 Free today=2025-12-31 [2025] Every Purchase count
+PASS  seed 5 Free today=2025-12-31 [2025] purchases red, sales green
+FAIL  break-even tile: 0.30 in, 0.10 + 0.20 spent shows Net +$0 in green  -> tile shows "−$0" class "big neg"
+FAIL  break-even popup: All Time Net shows +$0 in green  -> popup shows "−$0" class "neg"
+FAIL  break-even popup: By Tank shows +$0  -> $0.30 in (1 sold) · $0.30 spent · −$0Mar 1
+INFO  break-even By Tank row: [["Neon Tank","$0.30 in (1 sold) · $0.30 spent · −$0Mar 1"]]
+PASS  rounding tile: 3 × $0.10 + 100 × $0.07 = $7.30 spent
+PASS  rounding tile: 3 × $19.99 = $59.97 in
+PASS  rounding tile: net +$52.67
+PASS  $10.10 shows with two decimals
+PASS  thousands commas
+PASS  edit a purchase $4 -> $4.35: Spent follows
+PASS  edit a purchase: Net follows (+$5.65)
+PASS  move a sale to last year: this year's In drops to none
+PASS  …and 2025 now shows it
+PASS  delete the purchase: Spent goes to $0
+PASS  Added with a price counts as Fish spending
+PASS  archived tank: its Added purchase still counts (Shrimp $30)
+PASS  missing tank: Added purchase is still counted ($25)
+PASS  missing tank: Added purchase keeps a livestock category, not Other
+PASS  archived tank keeps its own By Tank row
+INFO  missing tank: By Tank rows ["Fish (No Tank)","Old 40B","General"]; categories [["Shrimp","$30"],["Livestock","$25"],["Food","$5"]]
+PASS  free: no year picker, Pro button shown
+PASS  free: totals are this year only
+PASS  free: Earlier Years (1) under Every Sale, (2) under Every Purchase
+PASS  free: earlier-year month headers still show their totals (June 2025 · $40)
+FAIL  free: Export > Sales & Expenses offers only this year (past years are Pro)  -> year list ["2026","2025","2024"]; 2025 CSV has 2 rows: ["2025-06-02,Sale,Neon Tank,s25,1,40,Fish,,\r","2025-06-03,Expense,Neon Tank,p25,1,7,Food,,"]
+PASS  Pro: year picker lists 2026, 2025, 2024
+PASS  January (Pro): tile says Last Year (2026): $19.99 In · $0.10 Spent
+PASS  January (free): no Last Year line
+PASS  America/Phoenix 23:30 Dec 31: the form's date is the phone's date
+PASS  America/Phoenix 23:30 Dec 31: saved as 2026-12-31, $19.99
+PASS  America/Phoenix 23:30 Dec 31: tile Spent This Year $19.99
+PASS  America/Phoenix 00:30 Jan 1: tile rolls over to 2027 ($0 spent, $0 in)
+PASS  America/Phoenix 00:30 Jan 1 (Pro): Last Year line has the Dec 31 heater
+PASS  America/Phoenix dashboard at 23:30 Phoenix Dec 31: still 2026
+PASS  Asia/Tokyo 23:30 Dec 31: the form's date is the phone's date
+PASS  Asia/Tokyo 23:30 Dec 31: saved as 2026-12-31, $19.99
+PASS  Asia/Tokyo 23:30 Dec 31: tile Spent This Year $19.99
+PASS  Asia/Tokyo 00:30 Jan 1: tile rolls over to 2027 ($0 spent, $0 in)
+PASS  Asia/Tokyo 00:30 Jan 1 (Pro): Last Year line has the Dec 31 heater
+PASS  Asia/Tokyo dashboard at 23:30 Phoenix Dec 31: still 2026
+
+
+310 passed, 4 failed (TZ=America/Phoenix)
