@@ -277,7 +277,8 @@ const lg = (id, d, i = 1) => rec(`${d.date || "2026-12-01"} · ${id}`, { id, dat
     eq(readNum("$1,250.50", "money", "Price"), { v: 1250.5 }); eq(readNum("1,234.50", "money", "Price"), { v: 1234.5 }); eq(readNum("1,000,000", "money", "Price"), { v: 1000000 });
     eq(readNum("12.0", "count", "Count"), { v: 12 }); eq(readNum("12.00", "days", "Days"), { v: 12 }); eq(readNum("12.5", "count", "Count"), { err: "⚠️ Count Must Be A Whole Number" });
     eq(readNum("25%", "pct", "Percent"), { v: 25 }); eq(readNum("25 %", "pct", "Percent"), { v: 25 }); eq(readNum("25%", "count", "Count"), { err: "⚠️ Count Must Be A Whole Number" });
-    for (const bad of ["7,2", "1,25", "12,34,567", ",100"]) eq(readNum(bad, "money", "Price"), { err: "⚠️ Price Must Be A Number" });
+    for (const bad of ["12,34,567", ",100"]) eq(readNum(bad, "money", "Price"), { err: "⚠️ Price Must Be A Number" });
+    eq(readNum("7,2", "money", "Price"), { v: 7.2 }); eq(readNum("1,25", "money", "Price"), { v: 1.25 }); // a decimal comma
     eq(readNum("5.", "count", "Count"), { err: "⚠️ Count Must Be A Whole Number" });
     const today = todayStr();
     eq(readDate("1950-06-01", { label: "Start Date", min: "1900-01-01" }), { v: "1950-06-01" });
