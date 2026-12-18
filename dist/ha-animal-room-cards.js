@@ -1367,7 +1367,27 @@ Object.assign(ARC, {
         if (later.length) {
           const c = later.reduce((x, y) => (y.date > x.date ? y : x));
           nt = t; fx = null; e.fx = { tank: t.id };
-          note = `Count Left As Is: Counted ${c.date}`;
+          note = `Count Left As Is (Counted ${c.date})`;
+        }
+      }
+      // a Count dated before later entries of the same animals (and no later Count): those entries happened after it, so they are
+      // applied on top, in date order, as if logged in order (whatever order they were typed in)
+      if (ev === "count" && !note) {
+        const ls0 = Array.isArray(nt.livestock) ? nt.livestock : [];
+        let rowName = fx && typeof fx.row === "string" ? fx.row : null;
+        if (!rowName && !(fx && fx.made)) { const i = rowIndex(ls0, a.what); if (i >= 0) rowName = str(ls0[i].name); }
+        if (rowName && !(fx && fx.made)) {
+          const after = items(lists, "log").map((x) => parse(x.description)).filter((o) => isObj(o) && ["added", "birth", "loss", "sale"].includes(o.type) && onTank(o, t.id)
+            && isObj(o.fx) && o.fx.row === rowName && validDate(o.date) && o.date > d)
+            .sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : (Number(x.ts) || 0) - (Number(y.ts) || 0)));
+          if (after.length) {
+            let run = toInt(a.count);
+            for (const o of after) { const c = toInt(o.count) || 0; run = Math.max(0, run + (o.type === "added" || o.type === "birth" ? c : -c)); }
+            const was = countOf((t.livestock || []).find((x) => str(x.name) === rowName)?.count);
+            nt = { ...nt, livestock: ls0.map((x) => (str(x.name) === rowName ? { ...x, count: run } : x)) };
+            fx = run === was ? null : { row: rowName, to: run, ...(was != null ? { from: was } : {}) };
+            note = `Count Of ${toInt(a.count)} On ${d}, Plus ${after.length} Later ${after.length === 1 ? "Entry" : "Entries"}: ${run}`;
+          }
         }
       }
       if (titem) {
@@ -1561,7 +1581,14 @@ Object.assign(ARC, {
     if (run === null) return null;
     const steps = [];
     for (const o of later) {
-      if (o.type === "count") { steps.push({ o, from: run, to: o.fx.to }); return { steps, end: run, count: true }; }
+      if (o.type === "count") {
+        // a Count dated before e had e applied on top of it: without e it is that Count less e's change
+        if (validDate(o.date) && validDate(e.date) && o.date < e.date && typeof fx.from === "number") {
+          const back = Math.max(0, o.fx.to - (fx.to - fx.from));
+          steps.push({ o, from: run, to: back }); return { steps, end: back, count: true };
+        }
+        steps.push({ o, from: run, to: o.fx.to }); return { steps, end: run, count: true };
+      }
       const f = typeof o.fx.from === "number" ? o.fx.from : o.fx.made ? 0 : null;
       if (f === null) break; // the row was not counted when it was logged
       run = Math.max(0, run + (f - prev)); // a change made by hand between the two entries is kept
@@ -1627,7 +1654,8 @@ Object.assign(ARC, {
       return { tank: { ...t, equipmentList: out }, kept: null };
     }
     // a later Count of the same animals on this tank: that number was counted, so it stays
-    const recounted = (row) => others.some((o) => o.type === "count" && onTank(o, t.id) && laterThan(o, e) && (isObj(o.fx) && typeof o.fx.row === "string" ? o.fx.row === row : nameKey(o.what) === nameKey(row)));
+    // a Count recounts this entry only if logged after it and not dated before it (a Count dated earlier had this entry applied on top)
+    const recounted = (row) => others.some((o) => o.type === "count" && onTank(o, t.id) && laterThan(o, e) && !(validDate(o.date) && validDate(e.date) && o.date < e.date) && (isObj(o.fx) && typeof o.fx.row === "string" ? o.fx.row === row : nameKey(o.what) === nameKey(row)));
     if (fx && typeof fx.row === "string" && typeof fx.to === "number" && ls) {
       const i = ls.findIndex((x) => isObj(x) && x.name === fx.row);
       if (i < 0) return keep(null);

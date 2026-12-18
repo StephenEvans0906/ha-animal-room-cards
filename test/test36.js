@@ -39,6 +39,7 @@ function boot(storage, { native } = {}) {
     };
   }
   // same order as index.html
+  w.ARC_DEVICE_DATES = true; // as app/www/index.html sets it: the app follows the phone's clock
   for (const f of ["cards/shared.js", "cards/animal-room-cards.js", "app/www/store.js", "app/www/fishlogic.js", "app/www/localhass.js", "app/www/app.js"]) w.eval(read(f));
   return { w, shared, $: (id) => w.document.getElementById(id) };
 }

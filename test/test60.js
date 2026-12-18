@@ -14,6 +14,7 @@ async function boot(files, launchUrl, pre) {
   Object.defineProperty(w, "crypto", { value: require("crypto").webcrypto, configurable: true }); w.TextEncoder = TextEncoder; w.Uint8Array = Uint8Array;
     w.Capacitor = { isNativePlatform: () => true, Plugins: { Filesystem: { async readFile({ path: p }) { if (!(p in files)) throw new Error("File does not exist"); return { data: files[p] }; }, async writeFile({ path: p, data }) { files[p] = data; return { uri: p }; } }, Share: {}, Browser: {}, App: { addListener(n, f) { listeners[n] = f; }, async getLaunchUrl() { return launchUrl ? { url: launchUrl } : null; } }, CapacitorHttp: { async request() { throw new Error("offline"); } } } };
   if (pre) pre(w);
+  w.ARC_DEVICE_DATES = true; // as app/www/index.html sets it: the app follows the phone's clock
   for (const f of ["cards/shared.js", "cards/animal-room-cards.js", "app/www/store.js", "app/www/fishlogic.js", "app/www/localhass.js", "app/www/haauth.js", "app/www/sync.js", "app/www/app.js"]) w.eval(read(f));
   await tick(200);
   return { w, listeners, $: (id) => w.document.getElementById(id) };

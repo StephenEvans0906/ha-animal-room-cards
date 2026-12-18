@@ -235,6 +235,7 @@ const summaries = (arr) => arr.map((x) => x.summary).sort();
       },
     };
     w.WebSocket = WS;
+    w.ARC_DEVICE_DATES = true; // as app/www/index.html sets it: the app follows the phone's clock
     for (const f of ["cards/shared.js", "cards/animal-room-cards.js", "app/www/store.js", "app/www/fishlogic.js", "app/www/localhass.js", "app/www/haauth.js", "app/www/sync.js", "app/www/app.js"]) w.eval(read(f));
     const $ = (id) => w.document.getElementById(id), t = (id) => $(id).textContent.replace(/\s+/g, " ").trim(), shown = (id) => !$(id).classList.contains("hidden");
     await tick(150);

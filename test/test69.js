@@ -37,6 +37,7 @@ async function boot(lists, files = {}) {
     Share: { async share(o) { shared.push(o); return {}; } },
     App: { addListener(ev, cb) { (w.__ls = w.__ls || {})[ev] = cb; } },
   } };
+  w.ARC_DEVICE_DATES = true; // as app/www/index.html sets it: the app follows the phone's clock
   for (const f of ["cards/shared.js", "cards/animal-room-cards.js", "app/www/store.js", "app/www/fishlogic.js", "app/www/localhass.js", "app/www/haauth.js", "app/www/sync.js", "app/www/app.js"]) w.eval(read(f));
   await tick(300);
   return { w, files, shared, $: (id) => w.document.getElementById(id), msg: () => w.document.getElementById("msg").textContent };

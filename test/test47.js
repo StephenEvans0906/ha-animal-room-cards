@@ -258,10 +258,11 @@ const entry = (r) => P(r.ops.filter((o) => o.op === "add" && o.list === "log").p
       const q1 = run(two(), L.fishLog, { tank: "a", type: "loss", what: "Guppy", count: 3 }, NOW);
       const q2 = run(q1.lists, L.fishLog, { tank: "a", type: "count", what: "Guppy", count: 9 }, NOW + 1000);
       assert.strictEqual(cnt(run(q2.lists, L.fishLogRemove, { id: q1.result.id }).lists, "a"), 9);
-      // a Count logged later but backdated before the entry still replaced the number: it stays
+      // a Count logged later but dated before the entry: the entry is applied on top (9 - 3 = 6); deleting the entry gives the Count's 9
       const b2 = run(q1.lists, L.fishLog, { tank: "a", type: "count", what: "Guppy", count: 9, date: "2026-12-01" }, NOW + 1000);
+      assert.strictEqual(cnt(b2.lists, "a"), 6);
       const b2d = run(b2.lists, L.fishLogRemove, { id: q1.result.id });
-      assert.strictEqual(cnt(b2d.lists, "a"), 9); assert.strictEqual(b2d.result.kept, "Count Kept: Recounted Since");
+      assert.strictEqual(cnt(b2d.lists, "a"), 9); assert.strictEqual(b2d.result.kept, undefined);
       // round 3: a General sale later given a tank in Edit Entry changes nothing when deleted
       const gs = run(two(), L.fishLog, { type: "sale", what: "Guppy", count: 5, price: 10 }, NOW);
       assert.deepStrictEqual(P(gs.lists.log[0].description).fx, {}, "no tank: fx {}");
@@ -274,10 +275,21 @@ const entry = (r) => P(r.ops.filter((o) => o.op === "add" && o.list === "log").p
       for (const [type, count] of [["loss", 1], ["added", 5], ["count", 8], ["sale", 2]]) {
         const bk = run(c0.lists, L.fishLog, { tank: "a", type, what: "Guppy", count, date: "2026-12-01" }, NOW + 1000);
         assert.strictEqual(cnt(bk.lists, "a"), 12, `backdated ${type} leaves the Count`);
-        assert.strictEqual(bk.result.note, `Count Left As Is: Counted ${cdate}`);
+        if (type !== "count") assert.strictEqual(bk.result.note, `Count Left As Is (Counted ${cdate})`);
         assert.deepStrictEqual(P(bk.lists.log.at(-1).description).fx, { tank: "a" }, "changed nothing");
         const un = run(bk.lists, L.fishLogRemove, { id: bk.result.id });
         assert.strictEqual(cnt(un.lists, "a"), 12, `backdated ${type} deleted: still 12`);
+      }
+      // the same two entries in either typing order give the same number (review 2): Loss 2 dated Dec 16, Count 15 dated Dec 12
+      {
+        const base = run(two(), L.fishLog, { tank: "a", type: "count", what: "Guppy", count: 10, date: "2026-12-01" }, NOW);
+        const a1 = run(base.lists, L.fishLog, { tank: "a", type: "loss", what: "Guppy", count: 2, date: "2026-12-16" }, NOW + 1000);
+        const a2 = run(a1.lists, L.fishLog, { tank: "a", type: "count", what: "Guppy", count: 15, date: "2026-12-12" }, NOW + 2000);
+        const b1 = run(base.lists, L.fishLog, { tank: "a", type: "count", what: "Guppy", count: 15, date: "2026-12-12" }, NOW + 1000);
+        const b2 = run(b1.lists, L.fishLog, { tank: "a", type: "loss", what: "Guppy", count: 2, date: "2026-12-16" }, NOW + 2000);
+        assert.strictEqual(cnt(a2.lists, "a"), 13, "Count typed second: the later loss is applied on top");
+        assert.strictEqual(cnt(b2.lists, "a"), 13, "typed in date order: same result");
+        assert.strictEqual(a2.result.note, "Count Of 15 On 2026-12-12, Plus 1 Later Entry: 13");
       }
       // dated the same day as the Count, or after it: counts as usual
       const sd = run(c0.lists, L.fishLog, { tank: "a", type: "loss", what: "Guppy", count: 1, date: cdate }, NOW + 1000);
