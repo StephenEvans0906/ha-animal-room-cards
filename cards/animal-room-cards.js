@@ -1694,9 +1694,11 @@ class FishRoomCard extends RoomCardBase {
       }
       if (startAdds.some((x) => nameKey(x.name) === nameKey(name))) { this._refuse(`"${name}" is in the livestock list twice. Put them on one row.`); return; }
       // the row keeps its other saved fields (its baseline, `base`), found by the name it had when the form opened
-      const orig = row.dataset.orig || name, prev = t && (Array.isArray(rawT.livestock) ? rawT.livestock : []).find((x) => x && typeof x === "object" && (x.name === orig || (orig === name && nameKey(x.name) === nameKey(name))));
+      // a row added in this form (no data-orig) is a new row, even with the name of one removed or renamed here: it never
+      // takes another row's fields or history (fresh)
       const was = row.dataset.orig || ""; // a row renamed here is the same row: the script keeps its log history under the new name
-      ls.push({ ...(prev ? (({ renamedFrom, ...keep }) => keep)(prev) : {}), name, count: c.v, ...(was && was !== name && t ? { renamedFrom: was } : {}) }); // a blank count stays null: "not counted"
+      const prev = t && was && (Array.isArray(rawT.livestock) ? rawT.livestock : []).find((x) => x && typeof x === "object" && (x.name === was || nameKey(x.name) === nameKey(was)));
+      ls.push({ ...(prev ? (({ renamedFrom, fresh, ...keep }) => keep)(prev) : {}), name, count: c.v, ...(was && was !== name && t ? { renamedFrom: was } : {}), ...(!was && t ? { fresh: true } : {}) }); // a blank count stays null: "not counted"
     }
     fields.livestock = ls;
     const gear = [];

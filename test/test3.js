@@ -87,7 +87,7 @@ setTimeout(async ()=>{
   const before3 = calls.length;
   f.getElementById("edsave").click(); await tick();
   const p3 = JSON.parse(calls.slice(before3).find((c) => c.startsWith("fish_tank_update ")).slice("fish_tank_update ".length));
-  assert.strictEqual(J(p3.changes.livestock), J([{ name: "Exodon juveniles", count: 22 }, { name: "Feeder guppies", count: null }, { name: "BN pleco", count: 1 }]), "livestock rows saved: " + J(p3.changes.livestock));
+  assert.strictEqual(J(p3.changes.livestock), J([{ name: "Exodon juveniles", count: 22 }, { name: "Feeder guppies", count: null }, { name: "BN pleco", count: 1, fresh: true }]), "livestock rows saved: " + J(p3.changes.livestock));
   assert.strictEqual(J(p3.changes.equipmentList.map((g) => [g.name, g.kind, g.every])), J([["FX6", "canister", 60], ["Heater", "heater", null], ["CO2", "co2", 30]]), "equipment rows saved");
   assert.strictEqual(p3.changes.equipmentList[0].last, "2026-10-01", "existing gear keeps its last clean");
   f.getElementById("close")?.click();

@@ -434,23 +434,31 @@
   // The scripts recount every row from the log; the corrected tanks go out with the next sync. Quiet unless it fails.
   // the phone's livestock rows before a sync: the recount gives back a row (or its starting number) the sync lost
   let recountResync = false;
+  // (and the rows removed on the phone, gone, so a removal the sync lost stays removed)
   function rowsNow() {
-    const out = [];
-    for (const it of store.lists.tanks) { try { const t = JSON.parse(it.description); for (const row of t.livestock || []) if (row && typeof row === "object" && row.base) out.push({ tank: t.id, row }); } catch (e) {} }
-    return out;
+    const rows = [], gone = {};
+    for (const it of store.lists.tanks) {
+      try {
+        const t = JSON.parse(it.description);
+        for (const row of t.livestock || []) if (row && typeof row === "object" && row.base) rows.push({ tank: t.id, row });
+        if (Array.isArray(t.gone) && t.gone.length) gone[t.id] = t.gone;
+      } catch (e) {}
+    }
+    return { rows, gone };
   }
-  async function recountAfterSync(r, rows) {
+  async function recountAfterSync(r, before) {
+    const again = recountResync; recountResync = false; // a recount right after a follow-up sync doesn't start another
     try {
       if (!r || r.status !== "done" || !local) return;
       const byList = (r.counts && r.counts.byList) || {}, n = (o) => Object.values(o || {}).some((v) => v && (typeof v === "object" ? Object.values(v).some(Boolean) : v));
       if (!r.changedPhone && !n(byList.toHA) && !n(byList.toPhone)) return;
-      const res = await local.hass.connection.sendMessagePromise({ type: "call_service", domain: "script", service: "fish_recount", service_data: { rows: rows || [] }, return_response: true }); // goes through the same queue as every other write
+      const res = await local.hass.connection.sendMessagePromise({ type: "call_service", domain: "script", service: "fish_recount", service_data: { rows: (before && before.rows) || [], gone: (before && before.gone) || {} }, return_response: true }); // goes through the same queue as every other write
       const out = res && res.response;
       if (!out || !out.ok) throw new Error((out && out.error) || "no answer");
       // the recount changed numbers here: send them to Home Assistant soon, so the dashboard shows them too
-      // (once: a recount right after that one doesn't start another)
-      if (out.changed && out.changed.length && !recountResync) { recountResync = true; clearTimeout(syncTimer); syncTimer = setTimeout(() => haSync(), 4000); }
-      else recountResync = false;
+      if (out.changed && out.changed.length && !again) { recountResync = true; clearTimeout(syncTimer); syncTimer = setTimeout(() => haSync(), 4000); }
+      // a row the sync had dropped is back: say so, it shouldn't appear silently
+      if (out.restored && out.restored.length) toast({ message: `↩️ Kept After Sync: ${out.restored.join(", ")}` });
     } catch (e) {
       noteProblem(`Recount after sync failed: ${(e && e.message) || e}`);
       toast({ message: "⚠️ Counts Not Rechecked After Sync: Tap Sync Now To Try Again" });
