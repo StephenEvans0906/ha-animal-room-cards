@@ -204,7 +204,7 @@ const fishItems = () => ({
   p.$("ha_signout").click();
   assert.strictEqual(p.t("ha_signout"), "Tap Again To Sign Out");
   assert.ok(files["fishroom/ha-auth.json"], "not yet");
-  p.$("ha_signout").click(); await tick(60);
+  await tick(600); p.$("ha_signout").click(); await tick(60);
   assert.deepStrictEqual(H.revoked, ["R1"]);
   assert.strictEqual(files["fishroom/ha-auth.json"], "");
   assert.ok(p.shown("ha_out") && p.t("msg").startsWith("Signed out of Home Assistant"), p.t("msg"));

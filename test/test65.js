@@ -82,7 +82,7 @@ const now = () => new Date(), pad = (n) => String(n).padStart(2, "0");
   {
     const h = await boot(lists, { pref: { on: false, time: "23:59" } });
     assert.ok(!h.$("remcard").classList.contains("hidden")); assert.strictEqual(h.$("remtoggle").textContent, "Turn On Phone Reminders");
-    h.$("remtoggle").click(); await tick(300);
+    h.$("remtoggle").click(); await tick(520);
     assert.strictEqual(h.calls.request, 1);
     assert.ok(/Phone Reminders On: 11:59 PM On Days Something Is Due/.test(h.toastText()), h.toastText());
     assert.strictEqual(h.w.localStorage.getItem("fishroom/pref.reminders"), J({ on: true, time: "23:59" }));
@@ -100,22 +100,22 @@ const now = () => new Date(), pad = (n) => String(n).padStart(2, "0");
     assert.ok(!l2.some((x) => x.id === 7000) || l2[0].schedule.at.getTime() > Date.now(), "a past today time is skipped");
     // turn off
     const c0 = h.calls.cancel.length;
-    h.$("remtoggle").click(); await tick(300);
+    h.$("remtoggle").click(); await tick(520);
     assert.ok(h.calls.cancel.length > c0); assert.ok(/Phone Reminders Off/.test(h.toastText()));
     assert.strictEqual(JSON.parse(h.w.localStorage.getItem("fishroom/pref.reminders")).on, false);
   }
   // today's time already passed: today's entry skipped
   {
     const h = await boot(lists, { pref: { on: true, time: "00:00" } });
-    h.$("remtoggle").click(); await tick(100); // off
-    h.$("remtoggle").click(); await tick(300); // on again
+    h.$("remtoggle").click(); await tick(520); // off
+    h.$("remtoggle").click(); await tick(520); // on again
     const list = h.calls.schedule[h.calls.schedule.length - 1].notifications;
     assert.strictEqual(list.length, 13); assert.strictEqual(list[0].id, 7001, "today skipped");
   }
   // permission denied: stays off
   {
     const h = await boot(lists, { perm: "denied" });
-    h.$("remtoggle").click(); await tick(300);
+    h.$("remtoggle").click(); await tick(520);
     assert.ok(/Notifications Are Off For Siphon/.test(h.toastText()), h.toastText());
     assert.strictEqual(h.calls.schedule.length, 0); assert.strictEqual(h.$("remtoggle").textContent, "Turn On Phone Reminders");
     assert.ok(!(h.w.localStorage.getItem("fishroom/pref.reminders") || "").includes('"on":true'));
@@ -128,11 +128,11 @@ const now = () => new Date(), pad = (n) => String(n).padStart(2, "0");
     assert.strictEqual(h.$("remtoggle").textContent, "Allow Notifications");
     assert.ok(/Notifications Are Off For Siphon/.test(h.$("remstatus").textContent), h.$("remstatus").textContent);
     assert.ok(h.$("remtest").classList.contains("hidden"));
-    const r0 = h.calls.request; h.$("remtoggle").click(); await tick(300);
+    const r0 = h.calls.request; h.$("remtoggle").click(); await tick(520);
     assert.strictEqual(h.calls.request, r0 + 1); assert.ok(/Android Still Blocks Them/.test(h.toastText()), h.toastText());
     assert.ok(JSON.parse(h.w.localStorage.getItem("fishroom/pref.reminders")).on, "still on: they come back once allowed");
     assert.ok(!h.$("remoff").classList.contains("hidden"), "blocked: can still turn them off");
-    h.$("remoff").click(); await tick(300);
+    h.$("remoff").click(); await tick(520);
     assert.ok(/Phone Reminders Off/.test(h.toastText()), h.toastText()); assert.strictEqual(JSON.parse(h.w.localStorage.getItem("fishroom/pref.reminders")).on, false);
     assert.strictEqual(h.$("remtoggle").textContent, "Turn On Phone Reminders"); assert.ok(h.$("remoff").classList.contains("hidden"));
   }
@@ -150,7 +150,7 @@ const now = () => new Date(), pad = (n) => String(n).padStart(2, "0");
   {
     const h = await boot(lists, {});
     h.w.Capacitor.Plugins.LocalNotifications.schedule = async () => { throw new Error("boom"); };
-    h.$("remtoggle").click(); await tick(300);
+    h.$("remtoggle").click(); await tick(520);
     assert.ok(/Couldn't Set Phone Reminders: boom/.test(h.toastText()), h.toastText());
   }
   // free build: Pro button, event, cancel
@@ -159,7 +159,7 @@ const now = () => new Date(), pad = (n) => String(n).padStart(2, "0");
     assert.strictEqual(h.$("remtoggle").textContent, "⭐ Phone Reminders Are Siphon Pro");
     let asked = null; h.w.document.addEventListener("siphon-pro", (e) => { asked = e.detail; });
     const c0 = h.calls.cancel.length;
-    h.$("remtoggle").click(); await tick(300);
+    h.$("remtoggle").click(); await tick(520);
     assert.strictEqual(asked && asked.why, "reminders"); assert.ok(h.calls.cancel.length > c0, "reminders cancelled"); assert.strictEqual(h.calls.schedule.length, 0);
     assert.strictEqual(h.calls.request, 0);
   }

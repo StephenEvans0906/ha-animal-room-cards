@@ -31,19 +31,23 @@
   const updatedOf = (it) => { const d = parse(it.description); return d && typeof d.updated === "number" ? d.updated : 0; };
 
   const named = (it) => typeof it.summary === "string" && it.summary.trim() !== "";
-  function index(items, side, list, notes) {
+  // "1 tank" / "2 tanks", "1 log item" / "3 log items", "1 supply" / "2 supplies"
+  const ITEM = { tanks: ["tank", "tanks"], log: ["log item", "log items"], supplies: ["supply", "supplies"] };
+  const items = (n, list) => `${n} ${ITEM[list][n === 1 ? 0 : 1]}`;
+  // skip: {list: Set(id)}; an item with an id but no name is added to it, so the plan leaves it alone on both sides
+  function index(items_, side, list, notes, skip) {
     const m = new Map();
     let noId = 0, dup = 0, blank = 0;
-    for (const it of items || []) {
+    for (const it of items_ || []) {
       const id = idOf(it);
       if (!id) { noId++; continue; }
-      if (!named(it)) { blank++; continue; } // neither side can save an item with no name
+      if (!named(it)) { blank++; if (skip) (skip[list] = skip[list] || new Set()).add(id); continue; } // neither side can save an item with no name
       if (m.has(id)) { dup++; continue; }
       m.set(id, it);
     }
-    if (noId) notes.push(`${noId} ${list} item${noId === 1 ? "" : "s"} in ${side} without an id (left alone)`);
-    if (blank) notes.push(`${blank} ${list} item${blank === 1 ? "" : "s"} in ${side} with no name (left alone)`);
-    if (dup) notes.push(`${dup} duplicate ${list} item${dup === 1 ? "" : "s"} in ${side} (left alone)`);
+    if (noId) notes.push(`${items(noId, list)} in ${side} without an id`);
+    if (blank) notes.push(`${items(blank, list)} in ${side} with no name`);
+    if (dup) notes.push(`${dup} duplicate ${ITEM[list][dup === 1 ? 0 : 1]} in ${side}`);
     return m;
   }
   function markers(items) {
@@ -76,14 +80,17 @@
   //   differences are pushed, Home Assistant's own records are removed (with deletion records), and its old deletion
   //   records for records the phone has are dropped.
   // skipIds: {list: Set(id)} records from Home Assistant that couldn't be used: left alone on both sides.
+  // uncleaned: {list: {id: canon}} Home Assistant's records as they came, before cleaning (so "differs only by cleaning" isn't a conflict).
   // markAt: the time on deletion records a phone-wins plan makes (the import's time, so the same plan looks the same each
   // time it is worked out and the OK given to it goes through)
-  function planSync({ phone, ha, base, now = Date.now(), lostLists = null, phoneWins: phoneRules = false, skipIds = null, markAt = null }) {
+  function planSync({ phone, ha, base, now = Date.now(), lostLists = null, phoneWins: phoneRules = false, skipIds = null, markAt = null, uncleaned = null }) {
     const haOps = [], phoneOps = [], notes = [];
     const n = () => ({ add: 0, update: 0, remove: 0 });
     const counts = { toHA: n(), toPhone: n(), conflicts: 0, markers: 0, byList: { toHA: {}, toPhone: {} } };
     const per = (c, list) => { const k = c === counts.toHA ? "toHA" : "toPhone"; return (counts.byList[k][list] = counts.byList[k][list] || n()); };
     const B = base && base.lists ? base.lists : null;
+    // records that can't be used (from the caller) plus those with an id but no name: left alone on both sides
+    const skip = {}; for (const l of LISTS) skip[l] = new Set(skipIds && skipIds[l] ? skipIds[l] : []);
     const BM = base && isObj(base.markers) ? base.markers : null; // deletion records known at the last sync
     const pm = markers(phone.deleted), hm = markers(ha.deleted);
     if (phoneRules) {
@@ -125,10 +132,10 @@
     };
 
     for (const list of LISTS) {
-      const P = index(phone[list], "the phone", list, notes), H = index(ha[list], "Home Assistant", list, notes);
+      const P = index(phone[list], "the phone", list, notes, skip), H = index(ha[list], "Home Assistant", list, notes, skip);
       const b = B && B[list] && !(lostLists && lostLists.has(list)) ? B[list] : null;
       for (const id of new Set([...P.keys(), ...H.keys()])) {
-        if (skipIds && skipIds[list] && skipIds[list].has(id)) continue;
+        if (skip[list].has(id)) continue;
         let p = P.get(id) || null, h = H.get(id) || null;
         const was = b ? b[id] : undefined;
         const mk = all.get(`${list}:${id}`);
@@ -158,7 +165,11 @@
         // same record changed the same way on both sides, only done/not done differs: an add to HA that was cut off before its
         // "done" could be set (add_item can't set it), so the done side is the real one
         else if (p.summary === h.summary && p.description === h.description) phoneWins = status(p) === "completed";
-        else { counts.conflicts++; phoneWins = updatedOf(p) > updatedOf(h); }
+        else {
+          // a record Home Assistant holds exactly as the phone does, differing only by what cleaning changed, is no conflict
+          if (!(uncleaned && uncleaned[list] && uncleaned[list][id] === cp)) counts.conflicts++;
+          phoneWins = updatedOf(p) > updatedOf(h);
+        }
         // a tank changed on both sides: the newer record wins, but livestock rows removed on either side stay removed
         // (gone / goneAt are joined; the app's recount after the sync applies them)
         if (list === "tanks" && pChanged && hChanged) {
@@ -225,21 +236,28 @@
   // Home Assistant's records as the phone may keep them: cleaned the way a backup import cleans them.
   // Records that can't be used (a log entry with no real date) are left out and their ids listed in skipIds.
   function cleanHA(ha) {
-    const lists = { ...ha }, skipIds = {}, notes = [], cleaned = [];
+    const lists = { ...ha }, skipIds = {}, notes = [], cleaned = [], uncleaned = {};
     const store = FS();
     for (const list of LISTS) {
-      let bad = 0, fixed = 0; const why = new Set(); skipIds[list] = new Set();
+      let bad = 0; const why = new Set(), fixedNames = []; skipIds[list] = new Set(); uncleaned[list] = {};
       lists[list] = (ha[list] || []).filter(Boolean).map((it) => {
         const id = idOf(it);
         const c = store.cleanItem(list, it);
         if (c.bad && id) { bad++; why.add(c.bad); skipIds[list].add(id); return null; }
-        if (c.changed && id) { fixed++; return { ...it, summary: c.summary, description: c.description }; }
+        if (c.changed && id) {
+          fixedNames.push(String(c.summary || "").trim() || "(no name)");
+          uncleaned[list][id] = canon(it);
+          return { ...it, summary: c.summary, description: c.description };
+        }
         return it;
       }).filter(Boolean);
-      if (bad) notes.push(`${bad} ${list} item${bad === 1 ? "" : "s"} in Home Assistant skipped (${[...why].join(", ")})`);
-      if (fixed) cleaned.push(`${fixed} ${list} item${fixed === 1 ? "" : "s"} from Home Assistant had values Siphon can't use (negative or odd numbers, long names); they were fixed on this phone`);
+      if (bad) notes.push(`${items(bad, list)} in Home Assistant skipped (${[...why].join(", ")})`);
+      if (fixedNames.length) {
+        const shown = fixedNames.slice(0, 3).map((x) => (x.length > 40 ? `${x.slice(0, 40)}…` : x)).join(", ") + (fixedNames.length > 3 ? ` and ${fixedNames.length - 3} more` : "");
+        cleaned.push(`${items(fixedNames.length, list)} from Home Assistant (${shown}) had values Siphon can't use (negative or odd numbers, long names); they were fixed on this phone`);
+      }
     }
-    return { lists, skipIds, notes, cleaned };
+    return { lists, skipIds, notes, cleaned, uncleaned };
   }
 
   // Write planned changes to Home Assistant, one list call at a time.
@@ -257,7 +275,7 @@
   // Everything one sync does. `lock(fn)` runs fn with the card's writes paused (LocalHass run).
   // Returns {status: "done"|"review", plan, counts, left}.
   // stop(): checked once the lock is held; true means "don't touch anything" (the person signed out meanwhile).
-  async function runSync({ conn, store, lock = (fn) => fn(), review = true, approved = null, stop = null, now = Date.now() }) {
+  async function runSync({ conn, store, lock = (fn) => fn(), review = true, approved = null, stop = null, beforeWrite = null, now = Date.now() }) {
     let haRaw = await fetchHA(conn);
     return lock(async () => {
       if (stop && stop()) return { status: "stopped" };
@@ -284,7 +302,7 @@
         }
       }
       const lost = lostLists.size > 0;
-      const plan = planSync({ phone: store.lists, ha, base, now, lostLists, phoneWins, skipIds: clean.skipIds, markAt: phoneWins ? Number(st.at) || 1 : null });
+      const plan = planSync({ phone: store.lists, ha, base, now, lostLists, phoneWins, skipIds: clean.skipIds, uncleaned: clean.uncleaned, markAt: phoneWins ? Number(st.at) || 1 : null });
       plan.notes.push(...clean.notes); plan.cleaned = clean.cleaned;
       const first = !base || lost;
       const nothing = !plan.haOps.length && !plan.phoneOps.length;
@@ -294,6 +312,8 @@
       // since then is shown again instead of applied
       if (!nothing && risky && (review || (approved != null && approved !== sig))) return { status: "review", first, lost, phoneWins, plan, counts: plan.counts, ha, sig };
       if (!nothing) {
+        // the caller can note what is owed (a recount) before anything is written: if this is cut off, it still knows
+        if (beforeWrite) await beforeWrite(plan);
         // keep a copy of the phone from before a sync that changes or removes phone records (Restore uses it)
         if (plan.phoneOps.some((o) => o.op !== "add")) await store.backend.write(SNAPSHOT_FILE, JSON.stringify({ at: now, phone: store.lists, ha: haRaw }));
         // and of Home Assistant before a sync that removes its records
@@ -305,7 +325,7 @@
         // HA's add_item can't set "completed": fix status (only) on anything just added
         const fix = [];
         for (const list of LISTS) {
-          const P = index(store.lists[list], "", list, []), H = index(ha[list], "", list, []);
+          const P = index(store.lists[list], "", list, [], null), H = index(ha[list], "", list, [], null);
           for (const [id, h] of H) { const p = P.get(id); if (p && status(p) !== status(h) && p.summary === h.summary && p.description === h.description) fix.push({ op: "update", list, uid: h.uid, status: status(p) }); }
         }
         if (fix.length) { await applyHA(conn, fix); haRaw = await fetchHA(conn); clean = cleanHA(haRaw); ha = clean.lists; }

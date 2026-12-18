@@ -248,10 +248,10 @@ const summaries = (arr) => arr.map((x) => x.summary).sort();
     w.ARC_DEVICE_DATES = true; // as app/www/index.html sets it: the app follows the phone's clock
     for (const f of ["cards/shared.js", "cards/animal-room-cards.js", "app/www/store.js", "app/www/fishlogic.js", "app/www/localhass.js", "app/www/haauth.js", "app/www/sync.js", "app/www/app.js"]) w.eval(read(f));
     const $ = (id) => w.document.getElementById(id), t = (id) => $(id).textContent.replace(/\s+/g, " ").trim(), shown = (id) => !$(id).classList.contains("hidden");
-    await tick(150);
+    await tick(1500);
     // opens on the card; the first sync is waiting for an OK
     assert.ok(shown("cardview"));
-    assert.strictEqual(t("syncline"), "⚠️ Sync is waiting for your OK (tap here)");
+    assert.strictEqual(t("syncline"), "⚠️ Sync Is Waiting For Your OK (Tap Here)");
     assert.strictEqual(ha.calls.length, 0, "nothing written before the OK");
     $("syncline").click();
     assert.ok(shown("dataview") && shown("sync_plan"));
@@ -259,7 +259,7 @@ const summaries = (arr) => arr.map((x) => x.summary).sort();
     $("sp_go").click(); await tick(200);
     assert.ok(t("msg").startsWith("✅ Synced."), t("msg"));
     assert.ok(!shown("sync_plan"));
-    assert.ok(t("syncline").startsWith("✅ Synced with Home Assistant"), t("syncline"));
+    assert.ok(t("syncline").startsWith("✅ Synced With Home Assistant"), t("syncline"));
     assert.deepStrictEqual(summaries(ha.view().tanks), ["From HA Tank", "Phone Tank"]);
     assert.strictEqual(t("c_tanks"), "2"); assert.strictEqual(t("h_tanks"), "2");
     // the card shows HA's tank, and a change in the card reaches HA a few seconds later
@@ -282,7 +282,7 @@ const summaries = (arr) => arr.map((x) => x.summary).sort();
     w.WebSocket = class { constructor() { setTimeout(() => { this.onerror(); this.onclose(); }, 1); } send() {} close() {} };
     $("dataopen").click(); $("ha_check").click(); await tick(100);
     assert.ok(t("msg").startsWith("⚠️ Couldn't sync"), t("msg"));
-    assert.ok(t("syncline").startsWith("⚠️ Not synced since"), t("syncline"));
+    assert.ok(t("syncline").startsWith("⚠️ Not Synced Since"), t("syncline"));
     // a new import makes the next sync start over (asks first)
     assert.ok(files["fishroom/sync-state.json"]);
     $("pasteopen").click();

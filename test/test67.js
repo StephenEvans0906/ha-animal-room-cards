@@ -176,10 +176,10 @@ async function logTest(h, v) {
     await tick(200);
     const $ = (id) => w.document.getElementById(id), toastText = () => $("toasttext").textContent;
     assert.strictEqual($("tempunit").textContent, "Temperature: °F");
-    $("tempunit").click(); await tick();
+    $("tempunit").click(); await tick(520);
     assert.strictEqual($("tempunit").textContent, "Temperature: °C"); assert.strictEqual(toastText(), "✅ Temperature In °C"); assert.strictEqual(w.localStorage.getItem("fishroom/pref.tempUnit"), "C");
     assert.strictEqual(w.document.querySelector("fish-room-card")._tempUnit(), "C", "the app card follows the pref");
-    $("tempunit").click(); await tick();
+    $("tempunit").click(); await tick(520);
     assert.strictEqual($("tempunit").textContent, "Temperature: °F"); assert.strictEqual(toastText(), "✅ Temperature In °F"); assert.strictEqual(w.localStorage.getItem("fishroom/pref.tempUnit"), "F");
   }
   console.log("test67 ok");

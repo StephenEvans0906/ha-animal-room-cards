@@ -116,7 +116,7 @@ const rec = (s, d) => ({ uid: `u-${d.id}`, summary: s, status: "needs_action", d
   assert.strictEqual(card.style.getPropertyValue("--arc-overlay-bottom"), "96px");
 
   // update check: build 7 on GitHub, this is build 5
-  assert.ok(shown("update") && t("update") === "⬆️ Update available: build 7 (tap to install)", t("update"));
+  assert.ok(shown("update") && t("update") === "⬆️ Update Available: Build 7 (Tap To Install)", t("update"));
   $("update").click(); await tick();
   assert.ok(opened.includes("https://github.com/StephenEvans0906/ha-animal-room-cards/releases/download/app-latest/fish-room.apk"), "opens the APK");
   assert.ok(shown("toast") && t("toasttext").includes("Downloading the update"), "says what's happening");
@@ -140,7 +140,7 @@ const rec = (s, d) => ({ uid: `u-${d.id}`, summary: s, status: "needs_action", d
   $("restore").click(); await tick();
   assert.strictEqual(t("restore"), "Tap Again To Restore");
   assert.strictEqual(JSON.parse(files["fishroom/tanks.json"]).length, 1, "first tap changes nothing");
-  $("restore").click(); await tick(150);
+  await tick(600); $("restore").click(); await tick(150);
   assert.deepStrictEqual(JSON.parse(files["fishroom/tanks.json"]).map((x) => x.summary), ["Old Tank", "Two"], "phone restored");
   assert.strictEqual(files["fishroom/sync-state.json"], "", "next sync starts fresh (asks first)");
   assert.ok($("msg").classList.contains("ok") && t("msg").startsWith("✅ Phone restored to before the last sync: 2 tanks"), t("msg"));
@@ -151,7 +151,7 @@ const rec = (s, d) => ({ uid: `u-${d.id}`, summary: s, status: "needs_action", d
   // no newer build: no banner (checked at most every 6 hours, so a fresh app here)
   releaseBody = "Test build 5 from abc1234";
   // signing out removes the encrypted copy
-  $("ha_signout").click(); $("ha_signout").click(); await tick(100);
+  $("ha_signout").click(); await tick(600); $("ha_signout").click(); await tick(100);
   assert.ok(!("ha-auth" in secure), "signed out: secure copy removed");
   assert.ok(shown("ha_out"));
   console.log("test40 ok");

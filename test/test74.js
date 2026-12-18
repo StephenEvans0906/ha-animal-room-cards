@@ -245,7 +245,7 @@ const reopen = (files) => new Store(memoryBackend(files)).load();
     files["fishroom/before-last-sync.json"] = J({ at: 9, phone: { tanks: [], log: [], supplies: [], deleted: [] } });
     assert.ok(files["fishroom/before-import.json"]);
     // Undo Last Import: puts Mine back, uses phone-wins too
-    e.$("restore").click(); await tick(60); e.$("restore").click(); await tick(500);
+    e.$("restore").click(); await tick(600); e.$("restore").click(); await tick(500);
     assert.deepStrictEqual(JSON.parse(files["fishroom/tanks.json"]).map((x) => x.summary), ["Mine"], "undone");
     assert.strictEqual(files["fishroom/before-import.json"], "", "used");
     assert.strictEqual(JSON.parse(files["fishroom/sync-state.json"]).phoneWins, true);
