@@ -106,7 +106,8 @@ setTimeout(async () => {
     assert.ok(r.querySelector("svg.wchart2"), "graph renders");
     assert.ok(r.querySelector("svg.wchart2 rect"), "graph shades the target band");
     assert.ok(r.querySelector("svg.wchart2 line[stroke-dasharray]"), "graph marks the water change");
-    assert.ok(r.querySelector("svg.wchart2 circle[fill='var(--t-late)']"), "out-of-range point is red");
+    assert.ok(r.querySelector("svg.wchart2 path[stroke='var(--t-late)']"), "out-of-range point is a red cross (not colour alone)");
+    assert.ok(r.querySelector("svg.wchart2[role=img]"), "graph has a text name");
     const tdsBtn = r.querySelector("[data-wp='tds']");
     tdsBtn.click(); await tick();
     assert.strictEqual(r.querySelector("[data-wp='tds']").getAttribute("aria-pressed"), "true", "value switcher selects TDS");

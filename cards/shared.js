@@ -246,11 +246,20 @@ class RoomCardBase extends HTMLElement {
     const first = !this._hass;
     this._hass = hass;
     if (first) { this._state = {}; this._data = {}; this.attachShadow({ mode: "open" }); this._tapWatch(); this._subscribe(); this._render(); this._autoOpen(); }
-    else if (this._wantsLive && !this.shadowRoot.activeElement && Date.now() - (this._lastLive || 0) > 30000) { this._lastLive = Date.now(); this._render(); }
+    else if (this._wantsLive && !this._typing() && Date.now() - (this._lastLive || 0) > 30000) { this._lastLive = Date.now(); this._render(); }
   }
   // Real taps only (a script's .click() is never held back): remembers whether the latest tap was a real one, and swallows
   // real taps outside a popup for a moment after one closed (_shieldUntil)
+  _typing() { const a = this.shadowRoot && this.shadowRoot.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); }
   _tapWatch() {
+    // Escape closes the top layer, in the same order as Android Back (the app's goBack)
+    this.shadowRoot.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      const b = ["lecancel", "edcancel", "spcancel", "mvcancel", "close"].map((id) => this.shadowRoot.getElementById(id)).find(Boolean);
+      if (!b) return;
+      e.preventDefault(); e.stopPropagation();
+      this._viaBack = true; try { b.click(); } finally { this._viaBack = false; }
+    });
     this.shadowRoot.addEventListener("click", (e) => {
       this._tapTrusted = e.isTrusted;
       const el = e.composedPath()[0];
@@ -336,7 +345,7 @@ class RoomCardBase extends HTMLElement {
   }
   // more: optional async () => text, run after a successful Undo; its text is added to the "Undone" toast
   _toastUndo(message, eid, id, more) {
-    this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message, duration: 10000, action: { text: "Undo", action: () => this._undo(eid, id, more) } }, bubbles: true, composed: true }));
+    this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message, duration: 20000, action: { text: "Undo", action: () => this._undo(eid, id, more) } }, bubbles: true, composed: true }));
   }
   // true when Home Assistant (or the app's stand-in) has this script; older setups may lack the newer ones
   _hasScript(name) { const sv = this._hass && this._hass.services; return !!(sv && sv.script && sv.script[name]); }
@@ -472,15 +481,15 @@ class RoomCardBase extends HTMLElement {
 
   // ---- uniform page structure helpers ----
   _headHtml({ titleHtml, summary, subKey = "subtitle", subDef = "", extraBtn = "" }) {
-    return `<div class="head"><div><div class="title">${titleHtml}</div><div class="big">${esc(summary)}</div><div class="muted">${esc(this._lbl(subKey, subDef))}</div></div>
+    return `<div class="head"><div><div class="title" role="heading" aria-level="2">${titleHtml}</div><div class="big">${esc(summary)}</div><div class="muted">${esc(this._lbl(subKey, subDef))}</div></div>
       <div class="hbtns${((extraBtn || "").match(/<button/g) || []).length >= 2 ? " four" : ""}"><button class="primary alt" id="buyopen">${esc(this._lbl("purchase", "🧾 Purchase"))}</button><button class="primary alt" id="saleopen">${esc(this._lbl("sale", "💵 Sale"))}</button>${extraBtn}</div></div>`;
   }
   _sect(title, opts = {}) {
     const label = opts.rawTitle ? title : esc(title);
     const sub = opts.sub ? ` <span class="muted small">${opts.sub}</span>` : "";
-    if (opts.major) return `<div class="sect2"><span>${label}${sub}</span>${opts.right || ""}</div>`;
-    if (opts.right) return `<div class="sect sect-row"><span>${label}${sub}</span>${opts.right}</div>`;
-    return `<div class="sect">${label}${sub}</div>`;
+    if (opts.major) return `<div class="sect2" role="heading" aria-level="3"><span>${label}${sub}</span>${opts.right || ""}</div>`;
+    if (opts.right) return `<div class="sect sect-row" role="heading" aria-level="4"><span>${label}${sub}</span>${opts.right}</div>`;
+    return `<div class="sect" role="heading" aria-level="4">${label}${sub}</div>`;
   }
   _archivedHtml(items) {
     return items.length
@@ -492,7 +501,7 @@ class RoomCardBase extends HTMLElement {
     return `<div class="foot"><button class="link" id="editbtn">✏️ Edit</button>${extraHtml}<button class="link danger footarch" id="archbtn">${archived ? "♻️ Unarchive" : conf ? "Tap Again To Archive" : "🗄️ Archive"}</button></div>`;
   }
   _itemModalHtml({ titleHtml, subtitle = "", alerts = [], quickHtml = "", statusHtml = "", blocksHtml = "", logFormHtml = "", recentHtml = "", detailsTitle = "Details & Notes", detailsHtml = "", footerHtml = "" }) {
-    return `<div class="overlay" id="ov"><div class="modal"><div class="mhead"><div class="mtitle">${titleHtml}</div><button class="x" id="close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${titleHtml}</div><button class="x" id="close" aria-label="Close">✕</button></div>
       ${subtitle ? `<div class="msub">${esc(subtitle)}</div>` : ""}
       ${alerts.map((x) => `<div class="banner">⚠️ ${esc(x)}</div>`).join("")}
       ${quickHtml}
@@ -651,7 +660,7 @@ class RoomCardBase extends HTMLElement {
       ? `${this._sect("Buyers")}${buyerEntries.map(([k, v]) => `<div class="kv"><span>${esc(k)}${v.n > 1 ? ` <span class="badge">repeat ×${v.n}</span>` : ""}</span><span>${fmtMoney(v.rev)}${v.last ? ` · last ${esc(prettyShort(v.last))}` : ""}${v.what.size ? `<br><span class="muted small">${esc([...v.what].filter(Boolean).join(", "))}</span>` : ""}</span></div>`).join("")}`
       : "";
 
-    return `<div class="overlay" id="ov"><div class="modal"><div class="mhead"><div class="mtitle">Money</div><button class="x" id="close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Money</div><button class="x" id="close" aria-label="Close">✕</button></div>
       ${yearPickOut}${kvsHtml}${everySaleHtml}${byHtml}${catHtml}${everyBuyHtml}${buyersHtml}
       <div class="row2" style="margin-top:14px"><button class="primary alt" id="moneybuy">🧾 Purchase</button><button class="primary alt" id="moneysale">💵 Sale</button></div>
       ${footHtml}
@@ -688,7 +697,7 @@ class RoomCardBase extends HTMLElement {
           ? `${forHtml}${catSelect}${whatHtml}${liveNote}<div class="row2">${qtyHtml}${priceHtml}</div><label>Note (Optional)<input id="bnote"></label>`
           : `${whatHtml}${priceHtml}${qtyHtml}${catSelect}${forHtml}<label>Note (Optional)<input id="bnote" placeholder="Note (Optional)"></label>`;
       })();
-    return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Purchase</div><button class="x" id="close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Purchase</div><button class="x" id="close" aria-label="Close">✕</button></div>
       ${cfg.hint ? `<div class="muted small">${esc(cfg.hint)}</div>` : ""}
       ${body}
       ${cfg.extraHtml || ""}
@@ -763,13 +772,14 @@ class RoomCardBase extends HTMLElement {
     const r = this.shadowRoot;
     r.getElementById("dym")?.remove();
     const box = document.createElement("div");
-    box.className = "dym"; box.id = "dym";
+    box.className = "dym"; box.id = "dym"; box.setAttribute("role", "alert");
     box.innerHTML = `<div class="dymq">Did You Mean ${esc(match)}?</div><div class="muted small">You typed "${esc(typed)}".</div>
       <button class="primary" id="dym_yes">Yes, Use ${esc(match)}</button><button class="primary alt" id="dym_no">${esc(newLabel || `No, Keep "${typed}"`)}</button>`;
     before.parentNode.insertBefore(box, before);
     box.querySelector("#dym_yes").addEventListener("click", () => { box.remove(); pick(match, false); });
     box.querySelector("#dym_no").addEventListener("click", () => { box.remove(); pick(typed, true); });
     box.scrollIntoView?.({ block: "nearest" });
+    try { box.querySelector("#dym_yes").focus({ preventScroll: true }); } catch (e) { /* no focus here */ }
   }
 
   // ---- shared Log a Sale modal ----
@@ -787,7 +797,7 @@ class RoomCardBase extends HTMLElement {
     const whatHtml = opts.length
       ? `<label>What<select id="swhat_sel"><option value="" ${selWhat === "" ? "selected" : ""} disabled>Choose…</option>${opts.map((n) => `<option value="${esc(n)}" ${n === selWhat ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__other__" ${selWhat === "__other__" ? "selected" : ""}>➕ New Kind</option></select></label>${selWhat === "__other__" ? `<label>New Kind's Name<input id="swhat" placeholder="${esc(cfg.whatPh || "")}"></label>` : ""}`
       : `<label>What<input id="swhat" placeholder="${esc(cfg.whatPh || "")}"></label>`;
-    return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Sale</div><button class="x" id="close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Sale</div><button class="x" id="close" aria-label="Close">✕</button></div>
       ${cfg.hint ? `<div class="muted small">${esc(cfg.hint)}</div>` : ""}
       ${cfg.hasTrade ? `<label>Type<select id="stype"><option value="Sold" ${!isTrade ? "selected" : ""}>Sold</option><option value="Traded" ${isTrade ? "selected" : ""}>Traded</option></select></label>` : ""}
       ${cfg.whatOptions ? forHtml : ""}${whatHtml}
@@ -896,8 +906,8 @@ class RoomCardBase extends HTMLElement {
     }).join("");
   }
   _lineBtns(eid, l, conf) {
-    const editBtn = this._canEditLog(l) ? `<button class="del" data-editlog="${esc(l.uid)}" data-eid="${eid}" aria-label="Edit">✏️</button>` : "";
-    return `<span class="lbtns">${editBtn}<button class="del ${conf ? "on" : ""}" data-del="${esc(l.uid)}" data-eid="${eid}" data-label="${esc(l.summary)}" aria-label="${conf ? "Tap Again To Delete" : "Delete"}">${conf ? "Tap Again" : "✕"}</button></span>`;
+    const editBtn = this._canEditLog(l) ? `<button class="del" data-editlog="${esc(l.uid)}" data-eid="${eid}" aria-label="Edit ${esc(l.summary)}">✏️</button>` : "";
+    return `<span class="lbtns">${editBtn}<button class="del ${conf ? "on" : ""}" data-del="${esc(l.uid)}" data-eid="${eid}" data-label="${esc(l.summary)}" aria-label="${conf ? "Tap Again To Delete" : "Delete"} ${esc(l.summary)}">${conf ? "Tap Again" : "✕"}</button></span>`;
   }
   // ---- edit a log entry in place: fields come from the subclass ----
   _editLogHeader(l) { return l.summary; }
@@ -983,7 +993,35 @@ class RoomCardBase extends HTMLElement {
     const keep = {}; const r = this.shadowRoot;
     r.querySelectorAll("input, textarea, select").forEach((el) => { if (el.id) keep[el.id] = el.value; });
     const ov = r.getElementById("ov");
-    return { keep, scroll: ov ? ov.scrollTop : null };
+    const fo = this._focusKey(r.activeElement);
+    // the button that opened a popup, to give focus back to when it closes
+    if (!ov) this._opener = fo ? fo.sel : null;
+    return { keep, scroll: ov ? ov.scrollTop : null, focus: fo, hadOv: !!ov };
+  }
+  // a selector for a control that survives a redraw: its id, else its first data-* attribute
+  _focusKey(el) {
+    if (!el || !el.getAttribute || el === this.shadowRoot.host) return null;
+    const q = (n, v) => `[${n}="${String(v).replace(/["\\]/g, "\\$&")}"]`;
+    let sel = null;
+    if (el.id) sel = q("id", el.id);
+    else { const a = [...el.attributes].find((x) => x.name.startsWith("data-")); if (a) sel = q(a.name, a.value); }
+    if (!sel) return null;
+    let from = null, to = null; try { from = el.selectionStart; to = el.selectionEnd; } catch (e) { /* not a text box */ }
+    return { sel, from, to, inOv: !!(el.closest && el.closest("#ov")) };
+  }
+  _focusBack(snap) {
+    const r = this.shadowRoot, ov = r.getElementById("ov");
+    // the page behind a popup can't be reached with Tab or a screen reader
+    r.querySelectorAll("ha-card").forEach((c) => { if (ov) c.setAttribute("inert", ""); else c.removeAttribute("inert"); });
+    const go = (sel) => { if (!sel) return false; let el = null; try { el = r.querySelector(sel); } catch (e) { return false; } if (!el || el.disabled) return false; try { el.focus({ preventScroll: true }); } catch (e) { return false; } return true; };
+    // a popup just opened: focus goes into it, not back to the page behind
+    const intoPopup = ov && (!snap.hadOv || !(snap.focus && snap.focus.inOv));
+    if (!intoPopup && snap.focus && go(snap.focus.sel)) {
+      const el = r.activeElement; if (el && snap.focus.from != null) { try { el.setSelectionRange(snap.focus.from, snap.focus.to); } catch (e) { /* not a text box */ } }
+      return;
+    }
+    if (ov) { const t = r.getElementById("mtitle"); if (t) { try { t.focus({ preventScroll: true }); } catch (e) { /* no focus here */ } } return; }
+    if (snap.hadOv && this._opener) go(this._opener);
   }
   // Cards that name the popup / form on screen here get scroll and their own selects (_keepSelect) restored only within the same one.
   _viewKey() { return null; }
@@ -1007,6 +1045,7 @@ class RoomCardBase extends HTMLElement {
     this._skipLe = false;
     const ov = r.getElementById("ov"); if (ov && snap.scroll != null && sameView) ov.scrollTop = snap.scroll;
     if (this._state.asking && this._state.askText) { const t = r.getElementById("asktext"); if (t) t.value = this._state.askText; }
+    this._focusBack(snap);
     this._historySync();
   }
   // Phone/browser Back closes the popup instead of leaving the page. While any popup (#ov) is on screen the card owns exactly ONE

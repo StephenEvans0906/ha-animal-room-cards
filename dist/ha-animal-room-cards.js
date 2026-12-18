@@ -247,11 +247,20 @@ class RoomCardBase extends HTMLElement {
     const first = !this._hass;
     this._hass = hass;
     if (first) { this._state = {}; this._data = {}; this.attachShadow({ mode: "open" }); this._tapWatch(); this._subscribe(); this._render(); this._autoOpen(); }
-    else if (this._wantsLive && !this.shadowRoot.activeElement && Date.now() - (this._lastLive || 0) > 30000) { this._lastLive = Date.now(); this._render(); }
+    else if (this._wantsLive && !this._typing() && Date.now() - (this._lastLive || 0) > 30000) { this._lastLive = Date.now(); this._render(); }
   }
   // Real taps only (a script's .click() is never held back): remembers whether the latest tap was a real one, and swallows
   // real taps outside a popup for a moment after one closed (_shieldUntil)
+  _typing() { const a = this.shadowRoot && this.shadowRoot.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); }
   _tapWatch() {
+    // Escape closes the top layer, in the same order as Android Back (the app's goBack)
+    this.shadowRoot.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      const b = ["lecancel", "edcancel", "spcancel", "mvcancel", "close"].map((id) => this.shadowRoot.getElementById(id)).find(Boolean);
+      if (!b) return;
+      e.preventDefault(); e.stopPropagation();
+      this._viaBack = true; try { b.click(); } finally { this._viaBack = false; }
+    });
     this.shadowRoot.addEventListener("click", (e) => {
       this._tapTrusted = e.isTrusted;
       const el = e.composedPath()[0];
@@ -337,7 +346,7 @@ class RoomCardBase extends HTMLElement {
   }
   // more: optional async () => text, run after a successful Undo; its text is added to the "Undone" toast
   _toastUndo(message, eid, id, more) {
-    this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message, duration: 10000, action: { text: "Undo", action: () => this._undo(eid, id, more) } }, bubbles: true, composed: true }));
+    this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message, duration: 20000, action: { text: "Undo", action: () => this._undo(eid, id, more) } }, bubbles: true, composed: true }));
   }
   // true when Home Assistant (or the app's stand-in) has this script; older setups may lack the newer ones
   _hasScript(name) { const sv = this._hass && this._hass.services; return !!(sv && sv.script && sv.script[name]); }
@@ -473,15 +482,15 @@ class RoomCardBase extends HTMLElement {
 
   // ---- uniform page structure helpers ----
   _headHtml({ titleHtml, summary, subKey = "subtitle", subDef = "", extraBtn = "" }) {
-    return `<div class="head"><div><div class="title">${titleHtml}</div><div class="big">${esc(summary)}</div><div class="muted">${esc(this._lbl(subKey, subDef))}</div></div>
+    return `<div class="head"><div><div class="title" role="heading" aria-level="2">${titleHtml}</div><div class="big">${esc(summary)}</div><div class="muted">${esc(this._lbl(subKey, subDef))}</div></div>
       <div class="hbtns${((extraBtn || "").match(/<button/g) || []).length >= 2 ? " four" : ""}"><button class="primary alt" id="buyopen">${esc(this._lbl("purchase", "🧾 Purchase"))}</button><button class="primary alt" id="saleopen">${esc(this._lbl("sale", "💵 Sale"))}</button>${extraBtn}</div></div>`;
   }
   _sect(title, opts = {}) {
     const label = opts.rawTitle ? title : esc(title);
     const sub = opts.sub ? ` <span class="muted small">${opts.sub}</span>` : "";
-    if (opts.major) return `<div class="sect2"><span>${label}${sub}</span>${opts.right || ""}</div>`;
-    if (opts.right) return `<div class="sect sect-row"><span>${label}${sub}</span>${opts.right}</div>`;
-    return `<div class="sect">${label}${sub}</div>`;
+    if (opts.major) return `<div class="sect2" role="heading" aria-level="3"><span>${label}${sub}</span>${opts.right || ""}</div>`;
+    if (opts.right) return `<div class="sect sect-row" role="heading" aria-level="4"><span>${label}${sub}</span>${opts.right}</div>`;
+    return `<div class="sect" role="heading" aria-level="4">${label}${sub}</div>`;
   }
   _archivedHtml(items) {
     return items.length
@@ -493,7 +502,7 @@ class RoomCardBase extends HTMLElement {
     return `<div class="foot"><button class="link" id="editbtn">✏️ Edit</button>${extraHtml}<button class="link danger footarch" id="archbtn">${archived ? "♻️ Unarchive" : conf ? "Tap Again To Archive" : "🗄️ Archive"}</button></div>`;
   }
   _itemModalHtml({ titleHtml, subtitle = "", alerts = [], quickHtml = "", statusHtml = "", blocksHtml = "", logFormHtml = "", recentHtml = "", detailsTitle = "Details & Notes", detailsHtml = "", footerHtml = "" }) {
-    return `<div class="overlay" id="ov"><div class="modal"><div class="mhead"><div class="mtitle">${titleHtml}</div><button class="x" id="close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${titleHtml}</div><button class="x" id="close" aria-label="Close">✕</button></div>
       ${subtitle ? `<div class="msub">${esc(subtitle)}</div>` : ""}
       ${alerts.map((x) => `<div class="banner">⚠️ ${esc(x)}</div>`).join("")}
       ${quickHtml}
@@ -652,7 +661,7 @@ class RoomCardBase extends HTMLElement {
       ? `${this._sect("Buyers")}${buyerEntries.map(([k, v]) => `<div class="kv"><span>${esc(k)}${v.n > 1 ? ` <span class="badge">repeat ×${v.n}</span>` : ""}</span><span>${fmtMoney(v.rev)}${v.last ? ` · last ${esc(prettyShort(v.last))}` : ""}${v.what.size ? `<br><span class="muted small">${esc([...v.what].filter(Boolean).join(", "))}</span>` : ""}</span></div>`).join("")}`
       : "";
 
-    return `<div class="overlay" id="ov"><div class="modal"><div class="mhead"><div class="mtitle">Money</div><button class="x" id="close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Money</div><button class="x" id="close" aria-label="Close">✕</button></div>
       ${yearPickOut}${kvsHtml}${everySaleHtml}${byHtml}${catHtml}${everyBuyHtml}${buyersHtml}
       <div class="row2" style="margin-top:14px"><button class="primary alt" id="moneybuy">🧾 Purchase</button><button class="primary alt" id="moneysale">💵 Sale</button></div>
       ${footHtml}
@@ -689,7 +698,7 @@ class RoomCardBase extends HTMLElement {
           ? `${forHtml}${catSelect}${whatHtml}${liveNote}<div class="row2">${qtyHtml}${priceHtml}</div><label>Note (Optional)<input id="bnote"></label>`
           : `${whatHtml}${priceHtml}${qtyHtml}${catSelect}${forHtml}<label>Note (Optional)<input id="bnote" placeholder="Note (Optional)"></label>`;
       })();
-    return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Purchase</div><button class="x" id="close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Purchase</div><button class="x" id="close" aria-label="Close">✕</button></div>
       ${cfg.hint ? `<div class="muted small">${esc(cfg.hint)}</div>` : ""}
       ${body}
       ${cfg.extraHtml || ""}
@@ -764,13 +773,14 @@ class RoomCardBase extends HTMLElement {
     const r = this.shadowRoot;
     r.getElementById("dym")?.remove();
     const box = document.createElement("div");
-    box.className = "dym"; box.id = "dym";
+    box.className = "dym"; box.id = "dym"; box.setAttribute("role", "alert");
     box.innerHTML = `<div class="dymq">Did You Mean ${esc(match)}?</div><div class="muted small">You typed "${esc(typed)}".</div>
       <button class="primary" id="dym_yes">Yes, Use ${esc(match)}</button><button class="primary alt" id="dym_no">${esc(newLabel || `No, Keep "${typed}"`)}</button>`;
     before.parentNode.insertBefore(box, before);
     box.querySelector("#dym_yes").addEventListener("click", () => { box.remove(); pick(match, false); });
     box.querySelector("#dym_no").addEventListener("click", () => { box.remove(); pick(typed, true); });
     box.scrollIntoView?.({ block: "nearest" });
+    try { box.querySelector("#dym_yes").focus({ preventScroll: true }); } catch (e) { /* no focus here */ }
   }
 
   // ---- shared Log a Sale modal ----
@@ -788,7 +798,7 @@ class RoomCardBase extends HTMLElement {
     const whatHtml = opts.length
       ? `<label>What<select id="swhat_sel"><option value="" ${selWhat === "" ? "selected" : ""} disabled>Choose…</option>${opts.map((n) => `<option value="${esc(n)}" ${n === selWhat ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__other__" ${selWhat === "__other__" ? "selected" : ""}>➕ New Kind</option></select></label>${selWhat === "__other__" ? `<label>New Kind's Name<input id="swhat" placeholder="${esc(cfg.whatPh || "")}"></label>` : ""}`
       : `<label>What<input id="swhat" placeholder="${esc(cfg.whatPh || "")}"></label>`;
-    return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Sale</div><button class="x" id="close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Sale</div><button class="x" id="close" aria-label="Close">✕</button></div>
       ${cfg.hint ? `<div class="muted small">${esc(cfg.hint)}</div>` : ""}
       ${cfg.hasTrade ? `<label>Type<select id="stype"><option value="Sold" ${!isTrade ? "selected" : ""}>Sold</option><option value="Traded" ${isTrade ? "selected" : ""}>Traded</option></select></label>` : ""}
       ${cfg.whatOptions ? forHtml : ""}${whatHtml}
@@ -897,8 +907,8 @@ class RoomCardBase extends HTMLElement {
     }).join("");
   }
   _lineBtns(eid, l, conf) {
-    const editBtn = this._canEditLog(l) ? `<button class="del" data-editlog="${esc(l.uid)}" data-eid="${eid}" aria-label="Edit">✏️</button>` : "";
-    return `<span class="lbtns">${editBtn}<button class="del ${conf ? "on" : ""}" data-del="${esc(l.uid)}" data-eid="${eid}" data-label="${esc(l.summary)}" aria-label="${conf ? "Tap Again To Delete" : "Delete"}">${conf ? "Tap Again" : "✕"}</button></span>`;
+    const editBtn = this._canEditLog(l) ? `<button class="del" data-editlog="${esc(l.uid)}" data-eid="${eid}" aria-label="Edit ${esc(l.summary)}">✏️</button>` : "";
+    return `<span class="lbtns">${editBtn}<button class="del ${conf ? "on" : ""}" data-del="${esc(l.uid)}" data-eid="${eid}" data-label="${esc(l.summary)}" aria-label="${conf ? "Tap Again To Delete" : "Delete"} ${esc(l.summary)}">${conf ? "Tap Again" : "✕"}</button></span>`;
   }
   // ---- edit a log entry in place: fields come from the subclass ----
   _editLogHeader(l) { return l.summary; }
@@ -984,7 +994,35 @@ class RoomCardBase extends HTMLElement {
     const keep = {}; const r = this.shadowRoot;
     r.querySelectorAll("input, textarea, select").forEach((el) => { if (el.id) keep[el.id] = el.value; });
     const ov = r.getElementById("ov");
-    return { keep, scroll: ov ? ov.scrollTop : null };
+    const fo = this._focusKey(r.activeElement);
+    // the button that opened a popup, to give focus back to when it closes
+    if (!ov) this._opener = fo ? fo.sel : null;
+    return { keep, scroll: ov ? ov.scrollTop : null, focus: fo, hadOv: !!ov };
+  }
+  // a selector for a control that survives a redraw: its id, else its first data-* attribute
+  _focusKey(el) {
+    if (!el || !el.getAttribute || el === this.shadowRoot.host) return null;
+    const q = (n, v) => `[${n}="${String(v).replace(/["\\]/g, "\\$&")}"]`;
+    let sel = null;
+    if (el.id) sel = q("id", el.id);
+    else { const a = [...el.attributes].find((x) => x.name.startsWith("data-")); if (a) sel = q(a.name, a.value); }
+    if (!sel) return null;
+    let from = null, to = null; try { from = el.selectionStart; to = el.selectionEnd; } catch (e) { /* not a text box */ }
+    return { sel, from, to, inOv: !!(el.closest && el.closest("#ov")) };
+  }
+  _focusBack(snap) {
+    const r = this.shadowRoot, ov = r.getElementById("ov");
+    // the page behind a popup can't be reached with Tab or a screen reader
+    r.querySelectorAll("ha-card").forEach((c) => { if (ov) c.setAttribute("inert", ""); else c.removeAttribute("inert"); });
+    const go = (sel) => { if (!sel) return false; let el = null; try { el = r.querySelector(sel); } catch (e) { return false; } if (!el || el.disabled) return false; try { el.focus({ preventScroll: true }); } catch (e) { return false; } return true; };
+    // a popup just opened: focus goes into it, not back to the page behind
+    const intoPopup = ov && (!snap.hadOv || !(snap.focus && snap.focus.inOv));
+    if (!intoPopup && snap.focus && go(snap.focus.sel)) {
+      const el = r.activeElement; if (el && snap.focus.from != null) { try { el.setSelectionRange(snap.focus.from, snap.focus.to); } catch (e) { /* not a text box */ } }
+      return;
+    }
+    if (ov) { const t = r.getElementById("mtitle"); if (t) { try { t.focus({ preventScroll: true }); } catch (e) { /* no focus here */ } } return; }
+    if (snap.hadOv && this._opener) go(this._opener);
   }
   // Cards that name the popup / form on screen here get scroll and their own selects (_keepSelect) restored only within the same one.
   _viewKey() { return null; }
@@ -1008,6 +1046,7 @@ class RoomCardBase extends HTMLElement {
     this._skipLe = false;
     const ov = r.getElementById("ov"); if (ov && snap.scroll != null && sameView) ov.scrollTop = snap.scroll;
     if (this._state.asking && this._state.askText) { const t = r.getElementById("asktext"); if (t) t.value = this._state.askText; }
+    this._focusBack(snap);
     this._historySync();
   }
   // Phone/browser Back closes the popup instead of leaving the page. While any popup (#ov) is on screen the card owns exactly ONE
@@ -2661,7 +2700,7 @@ class ReptileRoomCard extends RoomCardBase {
     let modal = "";
     if (s.modal === "freezer") {
       const fzLogs = logs.filter((l) => l._d.type === "freezer").slice().reverse().slice(0, 12);
-      modal = `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Freezer</div><button class="x" id="close">✕</button></div>
+      modal = `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Freezer</div><button class="x" id="close" aria-label="Close">✕</button></div>
         <label>Item<select id="fzitem">${fz.map((f) => `<option value="${esc(f.id)}" ${f.id === s.fzItem ? "selected" : ""}>${esc(f.name)} (${f.count} on hand)</option>`).join("")}</select></label>
         <label>How Many<input id="fzqty" inputmode="numeric" placeholder="e.g. 20"></label>
         <label>Total Paid $ (optional, Bought only)<input id="fzprice" inputmode="decimal" placeholder="e.g. 54.80 incl. shipping/tax"></label>
@@ -2700,7 +2739,7 @@ class ReptileRoomCard extends RoomCardBase {
         <div class="row2"><input id="wq" inputmode="decimal" placeholder="Weight in grams"><button class="primary" id="wbtn" ${busy ? "disabled" : ""}>⚖️ Weigh</button></div>
         ${a.prey && !a.noFeedTracking ? `<div class="muted small">Fed logs: ${esc(a.prey)}${a.freezerItem ? "" : ""}</div>` : ""}`;
         const blocksHtml = `${a.haTemp ? `${this._sect("Enclosure History")}${this._histChart(a)}` : ""}${a.weights.length >= 2 ? `${this._sect("Weight")}${this._spark(a.weights)}` : ""}`;
-        const logFormHtml = `<select id="ev">${R_FORM.map((t) => `<option value="${t}" ${t === ev ? "selected" : ""}>${R_LABEL[t]}</option>`).join("")}</select>
+        const logFormHtml = `<select id="ev" aria-label="What To Log">${R_FORM.map((t) => `<option value="${t}" ${t === ev ? "selected" : ""}>${R_LABEL[t]}</option>`).join("")}</select>
           ${showPrey ? `<label>Prey came from<select id="fpick">${fz.map((f) => `<option value="fz:${esc(f.id)}" ${f.id === (s.fpick ? s.fpick.replace("fz:", "") : a.freezerItem) ? "selected" : ""}>🧊 ${esc(f.name)} (${f.count} left)</option>`).join("")}
             <option value="shop" ${s.fpick === "shop" ? "selected" : ""}>🏪 Bought thawed at the shop</option><option value="live" ${s.fpick === "live" || (!s.fpick && !a.freezerItem) ? "selected" : ""}>🐁 Live</option></select></label>
             <input id="fprey" placeholder="Prey detail (blank = ${esc(a.prey ? a.prey.replace(/,?\s*F\/T.*$/i, "") : "the size picked")})">` : ""}
@@ -2772,7 +2811,7 @@ class ReptileRoomCard extends RoomCardBase {
     const pp = a && Array.isArray(a.preyPct) ? a.preyPct : ["", ""];
     const fzOpts = `<option value="">— none —</option>` + this._items(R_FREEZER).map((f) => parse(f.description)).filter((f) => !f.unused || (a && a.freezerItem === f.id)).map((f) => `<option value="${esc(f.id)}" ${a && a.freezerItem === f.id ? "selected" : ""}>${esc(f.name)}</option>`).join("");
     const t = (id, label, ph) => `<label>${label}<input id="ed_${id}" value="${v(id)}" placeholder="${esc(ph || "")}"></label>`;
-    return `<div class="overlay" id="ov"><div class="modal"><div class="mhead"><div class="mtitle">${a ? `Edit ${esc(a.name)}` : "Add an Animal"}</div><button class="x" id="close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${a ? `Edit ${esc(a.name)}` : "Add an Animal"}</div><button class="x" id="close" aria-label="Close">✕</button></div>
       ${t("name", "Name")}${t("species", "Species", "e.g. False water cobra (Hydrodynastes gigas)")}${t("sex", "Sex")}
       ${t("prey", "Prey (what Fed logs)", "e.g. Small rat (50-60 g), F/T")}
       <div class="row2"><label>Feeds every (days)<input id="ed_feedDays" inputmode="numeric" value="${v("feedDays")}" placeholder="7, 14 or 28"></label>
@@ -3109,9 +3148,10 @@ const testChartHtml = (p, pts, wcDates) => {
   }
   const wcs = wcDates.filter((d) => dnum(d) >= t0 && dnum(d) <= t1).map((d) => `<line x1="${px(d).toFixed(1)}" x2="${px(d).toFixed(1)}" y1="0" y2="${H}" stroke="var(--t-sky, #7cc4ff)" stroke-dasharray="3 3" opacity=".45" vector-effect="non-scaling-stroke"/>`).join("");
   const line = pts.map((x) => `${px(x.date).toFixed(1)},${py(x.v).toFixed(1)}`).join(" ");
-  const dots = pts.map((x) => `<circle cx="${px(x.date).toFixed(1)}" cy="${py(x.v).toFixed(1)}" r="2.6" fill="${outOf(p, x.v) ? "var(--t-late)" : "var(--t-accent)"}"/>`).join("");
+  // out of range = a red cross (not just a red dot), so it doesn't rely on colour
+  const dots = pts.map((x) => { const cx = px(x.date).toFixed(1), cy = py(x.v).toFixed(1); return outOf(p, x.v) ? `<path d="M${(cx - 3.2).toFixed(1)},${(cy - 3.2).toFixed(1)} l6.4,6.4 m0,-6.4 l-6.4,6.4" stroke="var(--t-late)" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>` : `<circle cx="${cx}" cy="${cy}" r="2.6" fill="var(--t-accent)"/>`; }).join("");
   const vals = pts.map((x) => x.v), inN = pts.filter((x) => !outOf(p, x.v)).length;
-  return `<svg class="hist wchart2" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${band}${wcs}<polyline points="${line}" fill="none" stroke="var(--t-accent)" stroke-width="1.6" vector-effect="non-scaling-stroke"/>${dots}</svg>
+  return `<svg class="hist wchart2" role="img" aria-label="${esc(`${wpName(p)} over time, ${hasRange(p) ? `${inN} of ${pts.length} tests in range` : `${pts.length} tests`}`)}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${band}${wcs}<polyline points="${line}" fill="none" stroke="var(--t-accent)" stroke-width="1.6" vector-effect="non-scaling-stroke"/>${dots}</svg>
     <div class="muted small">${esc(window.ARC.prettyRange(pts[0].date, pts[pts.length - 1].date))} · low ${esc(fmtVal(p, Math.min(...vals)))} · high ${esc(fmtVal(p, Math.max(...vals)))}${hasRange(p) ? ` · ${inN} of ${pts.length} tests in the green target band` : ""}${wcs ? " · dashed lines = water changes" : ""}</div>`;
 };
 // ---- export ----
@@ -3173,7 +3213,7 @@ class FishRoomCard extends RoomCardBase {
   _atTankLimit() { return !this._pro() && this._activeTankCount() >= this._freeTanks(); }
   _proLimitHtml() {
     const n = this._freeTanks(), have = this._activeTankCount();
-    return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">⭐ Siphon Pro</div><button class="x" id="close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">⭐ Siphon Pro</div><button class="x" id="close" aria-label="Close">✕</button></div>
       <div>Siphon Free covers ${n} tanks, and you have ${have} active. Siphon Pro unlocks unlimited tanks, past years in Money and phone reminders, for one payment.</div>
       <div class="muted small" style="margin-top:8px">Or archive a tank you no longer use to free a slot: open the tank and tap Archive at the bottom. Archived tanks keep all their history.</div>
       <button class="primary wide" id="getpro" style="margin-top:12px">⭐ Get Siphon Pro</button>
@@ -3459,9 +3499,19 @@ class FishRoomCard extends RoomCardBase {
     let now = "";
     if (before && res.reverted !== false) now = await this._rowsNow(tid, before, { pushed: () => logRaw() === null, rows: [d.what] });
     let kept = res.kept ? String(res.kept) : "";
-    if (!kept && before && res.reverted === false && !now && this._laterCount(d, tid)) kept = `${d.what ? `${d.what} ` : ""}Count Kept: A Later Count Sets It`;
+    if (!kept && before && res.reverted === false && !now && this._laterCount(d, tid)) { const rn = this._rowNameOf(d, tid); kept = `${rn ? `${rn} ` : ""}Count Kept: A Later Count Sets It`; }
     const out = { summary: res.summary || it.summary, reverted: !!res.reverted, kept, now };
     return this._pairDelete ? this._removePartner(eid, it, d, out) : out;
+  }
+  // the name the entry's row has now (it may have been renamed since the entry was written); "" when no row can be found
+  _rowNameOf(d, tid) {
+    const it = tid != null && tid !== "" && this._items(F_TANKS).find((x) => String(parse(x.description).id) === String(tid));
+    const ls = ((it && parse(it.description).livestock) || []).filter((x) => x && x.name);
+    const fx = d.fx && typeof d.fx === "object" ? d.fx : {};
+    const key = (v) => String(v || "").trim().toLowerCase();
+    const hit = (d.rid && ls.find((x) => x.base && x.base.rid === d.rid)) || ls.find((x) => x.name === (d.row || fx.row))
+      || ls.find((x) => key(x.name) === key(d.what));
+    return hit ? hit.name : "";
   }
   // is there a Count entry for this row after the entry d (it set the number outright, so removing d leaves it as it is)
   _laterCount(d, tid) {
@@ -3578,7 +3628,7 @@ class FishRoomCard extends RoomCardBase {
     const have = row && row.count != null && row.count !== "" && !isNaN(+row.count) ? +row.count : null;
     return have != null && count != null && count > have ? `⚠️ Only ${have} ${what} In ${t.name}` : "";
   }
-  // Edit Entry, Add / Edit Tank, Purchase, Sale, Add / Edit Supply and a typed tank note: a tap outside, ✕, Cancel or Android back doesn't
+  // Edit Entry, Add / Edit Tank, Purchase, Sale, Add / Edit Supply, a typed tank note or Log form, a Move with a typed count and a Shrimp water change: a tap outside, ✕, Cancel or Android back doesn't
   // throw away what was typed; a second one within 5 seconds does
   _formKey() {
     const s = this._state, r = this.shadowRoot;
@@ -3586,14 +3636,17 @@ class FishRoomCard extends RoomCardBase {
     if (s.modal === "addtank") return "new";
     if (s.modal === "buy" || s.modal === "sale") return s.modal;
     if (s.modal === "supply") return `sup:${s.supEdit || ""}`;
+    if (s.modal === "rackwc") return r.getElementById("rwc_pct") ? "rackwc" : null;
     if (s.modal) return null;
+    if (s.moving && r.getElementById("mv_count")) return `mv:${s.moving}`;
     if (s.editing && r.getElementById("rows_ls")) return `ed:${s.editing}`;
     if (s.open && !s.moving && r.getElementById("fnote")) return `tank:${s.open}`;
     return null;
   }
   _edSig() {
     const r = this.shadowRoot, m = r.querySelector(".modal"); if (!m) return "";
-    if (String(this._edKey || "").startsWith("tank:")) return (r.getElementById("fnote")?.value || "").trim();
+    // the tank popup: the note and whatever is typed in the Log form (empty when nothing is)
+    if (String(this._edKey || "").startsWith("tank:")) return [...m.querySelectorAll("input, textarea")].filter((el) => !["date", "hidden", "checkbox", "radio", "button"].includes(el.type)).map((el) => el.value.trim()).filter(Boolean).join("\u0001");
     return JSON.stringify([...m.querySelectorAll("input, textarea, select")].map((el) => (el.type === "checkbox" ? el.checked : el.value)));
   }
   // the saved record's `updated` when its editor opened: a save refuses if Undo or a delete changed it since
@@ -3840,7 +3893,7 @@ class FishRoomCard extends RoomCardBase {
     const v = (k) => esc(t[k] ?? "");
     const inp = (id, label, ph) => `<label>${label}<input id="ed_${id}" value="${v(id)}" placeholder="${esc(ph || "")}"></label>`;
     const ta = (id, label, rows) => `<label>${label}<textarea id="ed_${id}" rows="${rows || 3}">${v(id)}</textarea></label>`;
-    return `<div class="overlay" id="ov"><div class="modal${isNew ? " newtank" : ""}"><div class="mhead"><div class="mtitle">${isNew ? "Add A Tank" : `Edit ${esc(t.name)}`}</div><button class="primary small edtop" id="edsave2" ${this._state.busy === "tank" ? "disabled" : ""}>Save</button><button class="x" id="close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal${isNew ? " newtank" : ""}" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${isNew ? "Add A Tank" : `Edit ${esc(t.name)}`}</div><button class="primary small edtop" id="edsave2" ${this._state.busy === "tank" ? "disabled" : ""}>Save</button><button class="x" id="close" aria-label="Close">✕</button></div>
       ${inp("name", "Name")}
       <label>Group<select id="ed_group">${F_GROUPS.map((g) => `<option ${g === (t.group || "Other") ? "selected" : ""}>${g}</option>`).join("")}</select></label>
       <label class="chk"><input type="checkbox" id="ed_planned" ${t.planned ? "checked" : ""}> Planned (Not Set Up Yet)</label>
@@ -4047,7 +4100,7 @@ class FishRoomCard extends RoomCardBase {
   }
   _moveHtml(t, tanks) {
     const dests = tanks.filter((x) => !x.archived && x.uid !== t.uid).sort((a, b) => a.name.localeCompare(b.name));
-    return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Move Livestock</div><button class="x" id="close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Move Livestock</div><button class="x" id="close" aria-label="Close">✕</button></div>
       <div class="msub">From ${esc(t.name)}</div>
       <label>Destination Tank<select id="mv_dest">${dests.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select></label>
       <label>Livestock<select id="mv_what">${t.livestock.map((x) => `<option value="${esc(x.name)}">${esc(x.name)}</option>`).join("")}</select></label>
@@ -4104,7 +4157,7 @@ class FishRoomCard extends RoomCardBase {
     this._render();
   }
   _rackWcHtml(shrimpTanks) {
-    return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Shrimp Water Change</div><button class="x" id="close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Shrimp Water Change</div><button class="x" id="close" aria-label="Close">✕</button></div>
       <div class="msub">${shrimpTanks.length} tank${shrimpTanks.length === 1 ? "" : "s"}</div>
       <label>Percent Changed<input id="rwc_pct" inputmode="numeric" value="20"></label>
       <div class="row2" style="margin-top:12px"><button class="primary alt" id="rwccancel">Cancel</button><button class="primary" id="rwcsave" ${this._state.busy === "rackwc" ? "disabled" : ""}>Log</button></div>
@@ -4183,7 +4236,7 @@ class FishRoomCard extends RoomCardBase {
   }
   _supHtml(sup) {
     const s = this._state, v = (k) => esc(sup && sup[k] != null ? sup[k] : "");
-    return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">${sup ? `Edit ${esc(sup.name)}` : "Add A Supply"}</div><button class="x" id="close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${sup ? `Edit ${esc(sup.name)}` : "Add A Supply"}</div><button class="x" id="close" aria-label="Close">✕</button></div>
       <label>Name<input id="sp_name" value="${v("name")}" placeholder="e.g. Prime, API Master Kit"></label>
       <div class="row2"><label>On Hand<input id="sp_qty" inputmode="decimal" value="${sup && sup.qty != null ? esc(fmtNum(sup.qty)) : ""}" placeholder="e.g. 2"></label><label>Unit<input id="sp_unit" list="spunits" value="${v("unit")}" placeholder="e.g. bottles"></label></div>
       <datalist id="spunits">${["bottles", "boxes", "bags", "jars", "kits", "packs", "cartridges", "pads", "tubs", "oz", "lb"].map((u) => `<option value="${u}">`).join("")}</datalist>
@@ -4256,7 +4309,7 @@ class FishRoomCard extends RoomCardBase {
     const s = this._state, years = this._exportYears(logs), yr = years.includes(s.exYear) ? s.exYear : years[0];
     const app = !!(window.ARC && window.ARC.saveFile);
     const row = (title, sub, id, extra = "") => `<div class="kv"><span>${title}<br><span class="muted small">${sub}</span>${extra}</span><span><button class="primary small" id="${id}">${app ? "Share" : "Download"}</button><br><button class="link small" id="${id}_c">Copy</button></span></div>`;
-    return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Export</div><button class="x" id="close">✕</button></div>
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Export</div><button class="x" id="close" aria-label="Close">✕</button></div>
       <div class="msub">Spreadsheet files (CSV) open in Excel, Google Sheets or Numbers.</div>
       ${row("Full Log", `Every entry, one row each (${logs.length})`, "ex_log")}
       ${row("Sales &amp; Purchases", "One year, for taxes", "ex_money", `<select id="ex_year" aria-label="Year">${years.map((y) => `<option ${y === yr ? "selected" : ""}>${y}</option>`).join("")}</select>`)}
@@ -4327,6 +4380,7 @@ class FishRoomCard extends RoomCardBase {
     return `<button class="tile st-${t.status === "ok" && warnTile ? "due" : t.status}" data-open="${esc(t.uid)}">
       <div class="tname">${esc(t.name)}</div>${this._show("size") && t.size ? `<div class="tsub">${esc(t.size)}</div>` : ""}
       ${this._show("status") && (t.planned || String(t.wcDays) !== "0") ? `<div class="tstat${t.status === "none" ? " quiet" : ""}">${esc(t.statusText)}</div>` : ""}
+      ${!this._show("status") && !t.planned && (t.status === "late" || t.status === "due") ? `<div class="badge warn">${t.status === "late" ? "WC Overdue" : "WC Due"}</div>` : ""}
       ${t.lastWc && !t.planned && this._show("lastwc") ? `<div class="tsub">Last WC ${esc(agoT(t.lastWc._d.date))}${t.lastWc._d.pct ? ` · ${esc(t.lastWc._d.pct)}%` : ""}</div>` : ""}
       ${!t.planned && this._show("count") ? `<div class="tsub">${esc(stockLine(t))}</div>` : ""}
       ${!this._show("alerts") ? "" : `${t.gearDue.length && !t.planned ? `<div class="badge warn">🧽 ${esc(t.gearDue.slice(0, 2).map((g) => g.name).join(", ") + (t.gearDue.length > 2 ? ` +${t.gearDue.length - 2}` : ""))} ${t.gearDue.some((g) => g.late) ? "Overdue" : t.gearDue.every((g) => g.never) ? "Never Logged" : "Due"}</div>` : ""}
@@ -4418,7 +4472,7 @@ class FishRoomCard extends RoomCardBase {
       modal = this._rackWcHtml(live.filter((x) => (x.group || "Other") === "Shrimp" && !x.planned));
     } else if (t && t.broken) {
       // a tank that can't be read can't be edited or logged to (a save would blank what can't be shown); it can still be archived
-      modal = `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">${esc(t.name)}</div><button class="x" id="close">✕</button></div><div class="banner">⚠️ Can't Show This One</div><div class="muted small">Something saved for this tank can't be read, so it can't be edited or logged to here. The rest of the page still works.</div><div class="foot"><span></span><button class="link danger" id="archbtn">${t.archived ? "♻️ Unarchive" : s.confirmArch === t.uid ? "Tap Again To Archive" : "🗄️ Archive"}</button></div></div></div>`;
+      modal = `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${esc(t.name)}</div><button class="x" id="close" aria-label="Close">✕</button></div><div class="banner">⚠️ Can't Show This One</div><div class="muted small">Something saved for this tank can't be read, so it can't be edited or logged to here. The rest of the page still works.</div><div class="foot"><span></span><button class="link danger" id="archbtn">${t.archived ? "♻️ Unarchive" : s.confirmArch === t.uid ? "Tap Again To Archive" : "🗄️ Archive"}</button></div></div></div>`;
     } else if (t && s.editing === t.uid) {
       modal = this._editTankHtml(t);
     } else if (t && s.moving === t.uid) {
@@ -4441,7 +4495,7 @@ class FishRoomCard extends RoomCardBase {
       const ctl = (f) => {
         if (f === "unit") return `<select id="f_unit" aria-label="Unit"><option value="">Unit</option>${(ev === "dose" ? DOSE_UNITS : FEED_UNITS).map((u) => `<option>${esc(u)}</option>`).join("")}</select>`;
         if (f === "cat") { const def = ev === "expense" ? (t.group === "Shrimp" ? "Shrimp" : "Supplies") : catPick || catFor(t, selVal && selVal !== "__other__" ? selVal : ""); return `<select id="f_cat">${(ev === "expense" ? EXP_CATS : CATS).map((c) => `<option ${c === def ? "selected" : ""}>${c}</option>`).join("")}</select>`; }
-        if (f === "what" && usePick) return `<select id="f_what_sel">${lsNames.map((n) => `<option value="${esc(n)}" ${n === selVal ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__other__" ${selVal === "__other__" ? "selected" : ""}>${otherLbl}</option></select>${selVal === "__other__" ? `<input id="f_what" placeholder="${esc(ph(f))}">` : ""}`;
+        if (f === "what" && usePick) return `<select id="f_what_sel">${lsNames.map((n) => `<option value="${esc(n)}" ${n === selVal ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__other__" ${selVal === "__other__" ? "selected" : ""}>${otherLbl}</option></select>${selVal === "__other__" ? `<input id="f_what" aria-label="${esc(lbl(f))} (New Name)" placeholder="${esc(ph(f))}">` : ""}`;
         return `<input id="f_${f}" ${F_NUM.includes(f) ? 'inputmode="decimal"' : ""} ${f === "what" ? 'list="whatlist"' : ""} placeholder="${esc(exPh(f))}">`;
       };
       // an animal picked from the tank: its category is known (the one used for it before, else a good guess), so it isn't asked;
@@ -4460,7 +4514,7 @@ class FishRoomCard extends RoomCardBase {
       }).join("")
         + (ev === "test" ? `<div class="inputs">${t.wp.map((p) => { const u = p.k === "temp" && p.unit == null ? `°${this._tempUnit()}` : wpUnit(p); return `<label class="tlab"><span class="tlname">${esc(wpName(p))}${u ? ` (${esc(u)})` : ""}</span><input id="f_p_${esc(p.k)}" inputmode="decimal" aria-label="${esc(wpName(p))}" placeholder="${esc(wpName(p))}${hasRange(p) ? ` (${esc(rangeTxt(p))})` : ""}"></label>`; }).join("")}</div>` : "")
         + `<datalist id="whatlist">${(ev === "filter" ? t.gear.map((g) => g.name) : ev === "dose" ? t.doses.map((d) => d.what) : ev === "feed" ? [t.food].filter(Boolean) : lsNames).map((n) => `<option value="${esc(n)}">`).join("")}</datalist>`;
-      const logFormHtml = `<select id="ev">${Object.keys(F_LABEL).map((k) => `<option value="${k}" ${k === ev ? "selected" : ""}>${F_LABEL[k]}</option>`).join("")}</select>
+      const logFormHtml = `<select id="ev" aria-label="What To Log">${Object.keys(F_LABEL).map((k) => `<option value="${k}" ${k === ev ? "selected" : ""}>${F_LABEL[k]}</option>`).join("")}</select>
         ${fieldHtml}<label class="lf">${ev === "note" ? "Note" : "Note (Optional)"}<input id="fnote"></label><label class="lf">Date<input id="fdate" type="date" value="${todayStr()}"></label>
         <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log</button>`;
       const presetName = (WPRESETS.find((x) => x[0] === t.waterPreset) || [])[1];
@@ -4488,7 +4542,7 @@ class FishRoomCard extends RoomCardBase {
       // archived: says so, with Unarchive up top instead of the log buttons; planned: a Start button
       const quickHtml = t.archived ? `<div class="banner">🗄️ Archived. Its history is kept.</div><button class="primary wide" data-unarch="1">♻️ Unarchive</button>`
         : t.planned ? `<button class="primary wide" data-start="1" ${busy ? "disabled" : ""}>▶️ Start This Tank</button>`
-        : `<div class="quick three">${[20, 30, 50].map((p) => `<button class="qb" data-wc="${p}" aria-label="${p}% Water Change" ${busy ? "disabled" : ""}>💧 ${p}% WC</button>`).join("")}</div>
+        : `<div class="quick three">${[20, 30, 50].map((p) => `<button class="qb" data-wc="${p}" aria-label="${p}% WC, Water Change" ${busy ? "disabled" : ""}>💧 ${p}% WC</button>`).join("")}</div>
         <div class="quick three"><button class="qb" data-feed="1" ${busy ? "disabled" : ""}>🍽️ Fed</button><button class="qb" data-test="1">📊 Test</button><button class="qb" data-ft="filter" ${busy ? "disabled" : ""}>🧽 Filter</button><button class="qb" data-ft="trim" ${busy ? "disabled" : ""}>✂️ Trim</button>${t.doses.map((d, i) => `<button class="qb" data-dose="${i}" aria-label="Dosed ${esc(d.what)}" ${busy ? "disabled" : ""}>🧪 ${esc(d.what)}</button>`).join("")}${t.doses.length ? "" : `<button class="qb" data-ft="dose" ${busy ? "disabled" : ""}>🧪 Dosed</button>`}${molters.map((w) => `<button class="qb" data-molt="${esc(w)}" aria-label="${esc(w)} Molted" ${busy ? "disabled" : ""}>🦐 ${molters.length === 1 ? "Molted" : esc(w)}</button>`).join("")}</div>`;
       const statusHtml = `<div class="kv"><span>Last Water Change</span><span>${t.lastWc ? `${pretty(t.lastWc._d.date)}${t.lastWc._d.pct ? ` · ${esc(t.lastWc._d.pct)}%` : ""}` : "—"}</span></div>
         <div class="kv"><span>Last Filter Clean</span><span>${t.lastFilter ? `${pretty(t.lastFilter._d.date)}${t.lastFilter._d.what ? ` · ${esc(t.lastFilter._d.what)}` : ""}` : "—"}</span></div>
@@ -4525,7 +4579,7 @@ class FishRoomCard extends RoomCardBase {
       });
     }
     } catch (e) {
-      modal = `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">${esc(t ? t.name : "Fish Room")}</div><button class="x" id="close">✕</button></div><div class="banner">⚠️ Can't Show This One</div><div class="muted small">Something saved here can't be read. The rest of the page still works.</div></div></div>`;
+      modal = `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${esc(t ? t.name : "Fish Room")}</div><button class="x" id="close" aria-label="Close">✕</button></div><div class="banner">⚠️ Can't Show This One</div><div class="muted small">Something saved here can't be read. The rest of the page still works.</div></div></div>`;
     }
 
     const generalSales = logs.filter((l) => !l._d.tankId).slice().reverse().slice(0, 6);
@@ -4614,7 +4668,7 @@ class FishRoomCard extends RoomCardBase {
       });
     }
     r.getElementById("rackwc")?.addEventListener("click", () => { s.open = null; s.modal = "rackwc"; this._render(); });
-    r.getElementById("rwccancel")?.addEventListener("click", () => { s.modal = null; this._render(); });
+    r.getElementById("rwccancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; s.modal = null; this._render(); });
     r.getElementById("rwcsave")?.addEventListener("click", () => this._saveRackWc((live || []).filter((x) => (x.group || "Other") === "Shrimp" && !x.planned)));
     [["wcq7", 7, "✅ Reminders Every 7 Days"], ["wcq0", 0, "✅ Just Tracking, No Reminders"]].forEach(([id, n, msg]) => r.getElementById(id)?.addEventListener("click", () => {
       s.wcPick = n; const box = r.getElementById("ed_wcDays"); if (box) box.value = n ? String(n) : "";
@@ -4672,7 +4726,7 @@ class FishRoomCard extends RoomCardBase {
       if (!tanks.some((x) => !x.archived && x.uid !== t.uid)) { this._refuse("No Other Tank To Move To"); return; }
       s.moving = t.uid; this._render();
     });
-    r.getElementById("mvcancel")?.addEventListener("click", () => { s.moving = null; this._render(); });
+    r.getElementById("mvcancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; s.moving = null; this._render(); });
     r.getElementById("mvsave")?.addEventListener("click", () => this._saveMove(t, tanks));
     r.getElementById("edcancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; s.editing = null; this._render(); });
     r.getElementById("edsave")?.addEventListener("click", () => this._saveTank(t));
@@ -4843,7 +4897,9 @@ details.morenotes > summary { cursor: pointer; font-weight: 600; padding: 6px 0;
 .savebar { margin-top: 12px; }
 .erow .rpaid { grid-column: 1 / 3; }
 .modal:not(.newtank) .erow .rpaid { display: none; }
-.mhead .edtop { margin-left: auto; margin-right: 8px; min-height: 40px; padding: 6px 16px; white-space: nowrap; flex: 0 0 auto; }
+.mhead { flex-wrap: wrap; }
+.mhead .mtitle { flex: 1 1 12ch; }
+.mhead .edtop { margin-left: auto; margin-right: 8px; min-height: 40px; padding: 6px 16px; }
 .savebar button { flex: 1 1 0; }
 .erow.rhead > span { font-size: .78em; min-width: 0; overflow-wrap: break-word; }
 .erow.rhead span:last-child { grid-column: span 1; }
@@ -4869,7 +4925,7 @@ ha-card { background: radial-gradient(70% 45% at 85% 0%, rgba(124,196,255,.14), 
 .tname { color: #f1fbfd; }
 .st-ok { border-left-color: var(--t-ok); } .st-due { border-left-color: var(--t-warn); } .st-late { border-left-color: var(--t-late); } .st-planned { border-left-color: #4b6b7a; border-style: dashed; }
 .badge { background: rgba(124,196,255,.12); color: #bfe6ee; }
-.badge.warn { background: rgba(242,184,75,.15); color: var(--t-warn); }
+.badge.warn { background: rgba(242,184,75,.10); color: #f6c86a; }
 .banner { background: rgba(242,184,75,.14); color: var(--t-warn); }
 button.primary { background: linear-gradient(135deg, #3fc8c0, #3a9fd8); color: #04161c; box-shadow: 0 2px 10px rgba(0,0,0,.35); }
 button.primary.alt { background: rgba(124,196,255,.08); color: #bfe6ee; border: 1px solid rgba(124,196,255,.28); box-shadow: none; }
@@ -4880,7 +4936,14 @@ button.primary.alt { background: rgba(124,196,255,.08); color: #bfe6ee; border: 
 .mtitle { color: #bfe6ee; }
 .msub { color: var(--t-soft); }
 .x { color: var(--t-soft); }
-select, input, textarea, .ask textarea { color-scheme: dark; background: #0a1820; color: var(--t-ink); border: 1px solid #1f3d4d; }
+select, input, textarea, .ask textarea { color-scheme: dark; background: #0a1820; color: var(--t-ink); border: 1px solid #4d7a8c; }
+:host { --t-mute: var(--t-soft); }
+.tile .tsub { color: #9dbfcc; }
+.link.danger, .del.on { color: var(--t-late); border-color: var(--t-late); }
+.del { color: var(--t-soft); }
+.segb.on { background: var(--t-accent); color: #04161c; border-color: var(--t-accent); }
+button:focus-visible, summary:focus-visible, .mtitle:focus-visible { outline: 2px solid var(--t-accent); outline-offset: 2px; }
+.mtitle:focus { outline: none; }
 select:focus, input:focus, textarea:focus { outline: none; border-color: var(--t-accent); }
 .kv, .logline { border-bottom-color: rgba(124,196,255,.10); }
 button.money, .money { background: linear-gradient(135deg, rgba(63,200,192,.10), rgba(124,196,255,.05)); border: 1px solid var(--t-line); color: var(--t-ink); }
@@ -4893,7 +4956,7 @@ button.money, .money { background: linear-gradient(135deg, rgba(63,200,192,.10),
 .seg.wrap .segb.on { background: var(--t-accent); color: #04161c; border-color: var(--t-accent); }
 .wchart2 { height: 90px; background: rgba(124,196,255,.05); }
 .inputs .tlab { display: block; margin: 0; }
-.inputs .tlname { display: block; font-size: 11px; opacity: .75; margin: 0 0 2px 2px; }
+.inputs .tlname { display: block; font-size: .8em; opacity: .75; margin: 0 0 2px 2px; }
 .inputs { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(130px, 14ch), 1fr)); gap: 8px; margin: 6px 0; }
 .suplist { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
 .suprow { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--t-line); border-radius: 12px; background: rgba(124,196,255,.04); }
