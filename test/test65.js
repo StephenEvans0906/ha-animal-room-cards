@@ -124,13 +124,17 @@ const now = () => new Date(), pad = (n) => String(n).padStart(2, "0");
   {
     const h = await boot(lists, { perm: "denied", pref: { on: true, time: "23:59" } });
     await tick(3000);
-    assert.ok(/Reminders Are On But Notifications Are Off/.test(h.toastText()), h.toastText());
+    assert.ok(/Reminders Are On But Android Blocks Siphon/.test(h.toastText()), h.toastText());
     assert.strictEqual(h.$("remtoggle").textContent, "Allow Notifications");
     assert.ok(/Notifications Are Off For Siphon/.test(h.$("remstatus").textContent), h.$("remstatus").textContent);
     assert.ok(h.$("remtest").classList.contains("hidden"));
     const r0 = h.calls.request; h.$("remtoggle").click(); await tick(300);
     assert.strictEqual(h.calls.request, r0 + 1); assert.ok(/Android Still Blocks Them/.test(h.toastText()), h.toastText());
     assert.ok(JSON.parse(h.w.localStorage.getItem("fishroom/pref.reminders")).on, "still on: they come back once allowed");
+    assert.ok(!h.$("remoff").classList.contains("hidden"), "blocked: can still turn them off");
+    h.$("remoff").click(); await tick(300);
+    assert.ok(/Phone Reminders Off/.test(h.toastText()), h.toastText()); assert.strictEqual(JSON.parse(h.w.localStorage.getItem("fishroom/pref.reminders")).on, false);
+    assert.strictEqual(h.$("remtoggle").textContent, "Turn On Phone Reminders"); assert.ok(h.$("remoff").classList.contains("hidden"));
   }
   // allowed: the next reminder is shown, and a test reminder can be sent
   {

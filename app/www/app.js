@@ -272,6 +272,7 @@
     $("remtime").classList.toggle("hidden", !pro);
     $("remtoggle").textContent = !pro ? "⭐ Phone Reminders Are Siphon Pro" : p.on && remBlocked ? "Allow Notifications" : p.on ? "Turn Off Phone Reminders" : "Turn On Phone Reminders";
     $("remtest").classList.toggle("hidden", !(pro && p.on && !remBlocked));
+    $("remoff").classList.toggle("hidden", !(pro && p.on && remBlocked));
   }
   const remDay = (d) => d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
   // Is Android letting Siphon show them, and when is the next one? Shown under the button; warns once per app start when
@@ -287,7 +288,7 @@
       remShow();
       if (remBlocked) {
         say("⚠️ Notifications Are Off For Siphon, So No Reminders Can Show. Tap Allow Notifications, Or Turn Them On In Android Settings › Apps › Siphon › Notifications.");
-        if (!remWarned) { remWarned = true; toast({ message: "⚠️ Phone Reminders Are On But Notifications Are Off For Siphon: Tap Allow Notifications In Settings" }); }
+        if (!remWarned) { remWarned = true; toast({ message: "⚠️ Phone Reminders Are On But Android Blocks Siphon's Notifications: See Phone Reminders In Siphon's Settings" }); }
         return;
       }
       const pend = ((await LN.getPending()) || {}).notifications || [];
@@ -348,6 +349,14 @@
       if (!remSave({ ...p, time: t })) { toast({ message: "⚠️ Couldn't Change That On This Phone" }); return; }
       if (p.on && window.SiphonPro.active) await remApply(true); else toast({ message: `✅ Reminder Time Saved: ${remClock(t)}` });
     });
+    // blocked by Android: reminders can still be turned off here (then nothing warns any more)
+    $("remoff").addEventListener("click", async () => {
+      if (!remSave({ ...remPref(), on: false })) { toast({ message: "⚠️ Couldn't Change That On This Phone" }); return; }
+      if (await remApply(false)) toast({ message: "✅ Phone Reminders Off" });
+    });
+    // notifications can be switched off from the notification shade without the app pausing: check again when it's shown
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) remStatus(); });
+    window.addEventListener("focus", () => remStatus());
     // a test notification a few seconds from now: proves Android shows Siphon's notifications on this phone
     $("remtest").addEventListener("click", async () => {
       try {
