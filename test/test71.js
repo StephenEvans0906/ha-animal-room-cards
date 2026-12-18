@@ -207,6 +207,50 @@ if (failures.length) { console.log(failures.join("\n")); console.log(`test71 FAI
   if (!ok.result.ok) failures.push(`FAIL check 7: a valid edit was refused: ${ok.result.error}`);
   else { applyOps(L, ok.ops, st); const n = JSON.parse(L.tanks[0].description).livestock[0].count; if (n !== 1) failures.push(`FAIL check 7: Loss edited 2 -> 4 gave ${n}, expected 1`); }
 }
+// ---- 8: Duet round-2 repros ----
+{
+  const D = (ago) => { const t = new Date(1797300000000 - 7 * 3600000 - ago * 86400000); return t.toISOString().slice(0, 10); };
+  const mk = (rows, oldLog = []) => {
+    const st = { n: 1 }, L = { tanks: [{ uid: "ta", summary: "A", status: "needs_action", description: JSON.stringify({ id: "a", name: "A", livestock: rows }) }, { uid: "tb", summary: "B", status: "needs_action", description: JSON.stringify({ id: "b", name: "B", livestock: [] }) }],
+      log: oldLog.map((d, k) => ({ uid: "o" + k, summary: "old", status: "needs_action", description: JSON.stringify({ tankId: "a", ...d }) })), supplies: [], deleted: [] };
+    let now = 1797300000000;
+    const go = (f, args) => { const r = f(L, args, { now: (now += 1000), tz: -420 }); if (r.result.ok) applyOps(L, r.ops, st); return r.result; };
+    const cnt = (tk, nm) => { const r = JSON.parse(L.tanks.find((x) => JSON.parse(x.description).id === tk).description).livestock.find((x) => x.name === nm); return r ? r.count : "none"; };
+    return { L, go, cnt };
+  };
+  const chk = (name, got, want) => { if (got !== want) failures.push(`FAIL check 8 (${name}): ${JSON.stringify(got)} != ${JSON.stringify(want)}`); };
+  const old = () => [{ id: "oA", type: "added", what: "Neon", count: 5, date: D(10), ts: 1 }, { id: "oL", type: "loss", what: "Neon", count: 2, date: D(5), ts: 2 }];
+  // 1: older entries stay live after the first touch
+  { const x = mk([{ name: "Neon", count: 10 }], old()); x.go(FL.fishLog, { tank: "a", type: "added", what: "Neon", count: 1 }); chk("1 first touch", x.cnt("a", "Neon"), 11);
+    x.go(FL.fishLogRemove, { id: "oA" }); chk("1 delete old Added", x.cnt("a", "Neon"), 6); }
+  { const x = mk([{ name: "Neon", count: 10 }], old()); x.go(FL.fishLog, { tank: "a", type: "added", what: "Neon", count: 1 }); x.go(FL.fishEdit, { id: "oA", changes: { count: 3 } }); chk("1 edit old Added", x.cnt("a", "Neon"), 9); }
+  { const x = mk([{ name: "Neon", count: 10 }], old()); x.go(FL.fishLog, { tank: "a", type: "added", what: "Neon", count: 1 }); x.go(FL.fishEdit, { id: "oL", changes: { tankId: "b" } }); chk("1 old Loss to tank B (refused there: no Neon)", x.cnt("a", "Neon"), 11); }
+  { const x = mk([{ name: "Neon", count: 10 }], old()); x.go(FL.fishLog, { tank: "a", type: "count", what: "Neon", count: 3, date: D(15) }); chk("1 backdated Count first touch", x.cnt("a", "Neon"), 6); }
+  // 2: a rename keeps the history
+  { const x = mk([]); x.go(FL.fishLog, { tank: "a", type: "added", what: "Neon", count: 10, as_new: true }); x.go(FL.fishLog, { tank: "a", type: "loss", what: "Neon", count: 3 });
+    const rows = JSON.parse(x.L.tanks[0].description).livestock.map((r) => ({ ...r, name: "Neon Prime", renamedFrom: "Neon" }));
+    x.go(FL.fishTankUpdate, { tank: "a", changes: { livestock: rows } }); chk("2 renamed keeps 7", x.cnt("a", "Neon Prime"), 7);
+    const r = x.go(FL.fishLog, { tank: "a", type: "loss", what: "Neon Prime", count: 1 }); chk("2 loss after rename ok", r.ok, true); chk("2 then 6", x.cnt("a", "Neon Prime"), 6); }
+  // 3 + 8: Edit Entry to another animal / tank makes the row there, and the emptied made row goes
+  { const x = mk([]); const ad = x.go(FL.fishLog, { tank: "a", type: "added", what: "Neon", count: 5, as_new: true });
+    x.go(FL.fishEdit, { id: ad.id, changes: { what: "Guppy" } }); chk("3 Guppy made", x.cnt("a", "Guppy"), 5); chk("8 Neon row gone", x.cnt("a", "Neon"), "none"); }
+  { const x = mk([]); const ad = x.go(FL.fishLog, { tank: "a", type: "added", what: "Neon", count: 5, as_new: true });
+    x.go(FL.fishEdit, { id: ad.id, changes: { tankId: "b" } }); chk("3 moved to B", x.cnt("b", "Neon"), 5); chk("3 gone from A", x.cnt("a", "Neon"), "none"); }
+  { const x = mk([]); x.go(FL.fishLog, { tank: "a", type: "added", what: "Neon", count: 5, as_new: true }); const l = x.go(FL.fishLog, { tank: "a", type: "loss", what: "Neon", count: 1 });
+    chk("3 loss to a tank without the animal is refused", x.go(FL.fishEdit, { id: l.id, changes: { tankId: "b" } }).ok, false); }
+  // 6: a removed row's history doesn't come back with a new row of that name
+  { const x = mk([]); x.go(FL.fishLog, { tank: "a", type: "added", what: "Neon", count: 10, as_new: true });
+    x.go(FL.fishTankUpdate, { tank: "a", changes: { livestock: [] } }); x.go(FL.fishLog, { tank: "a", type: "added", what: "Neon", count: 3, as_new: true }); chk("6 fresh row", x.cnt("a", "Neon"), 3); }
+  // 7: a number typed in Edit Tank wins over an entry dated tomorrow
+  { const x = mk([]); x.go(FL.fishLog, { tank: "a", type: "added", what: "Neon", count: 5, as_new: true, date: D(-1) });
+    x.go(FL.fishLog, { tank: "a", type: "count", what: "Neon", count: 10, extra: { hand: true } }); chk("7 hand count", x.cnt("a", "Neon"), 10); }
+  // 4: a recount after a sync brings the stored number in line with the merged log
+  { const x = mk([]); x.go(FL.fishLog, { tank: "a", type: "added", what: "Neon", count: 10, as_new: true });
+    const t = JSON.parse(x.L.tanks[0].description); t.livestock[0].count = 15; x.L.tanks[0].description = JSON.stringify(t); // the newer tank record won the sync
+    x.L.log.push({ uid: "s1", summary: "s", status: "needs_action", description: JSON.stringify({ id: "s1", tankId: "a", type: "loss", what: "Neon", count: 2, date: D(0), ts: 1797300100000 }) },
+      { uid: "s2", summary: "s", status: "needs_action", description: JSON.stringify({ id: "s2", tankId: "a", type: "added", what: "Neon", count: 5, date: D(0), ts: 1797300100001 }) });
+    const r = x.go(FL.fishRecount, {}); chk("4 recount", x.cnt("a", "Neon"), 13); chk("4 says which", (r.changed || []).join(), "A"); }
+}
 if (failures.length) { console.log(failures.join("\n")); console.log(`test71 FAILED (${failures.length} failure(s))`); process.exit(1); }
 console.log("test71 ok");
 process.exit(0);

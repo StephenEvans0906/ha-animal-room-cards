@@ -1388,8 +1388,13 @@ Object.assign(ARC, {
           const logs = items(lists, "log").map((x) => parse(x.description)).filter(isObj);
           const made = !!(fx && fx.made); // this entry made the row (a new kind, even with a name the tank already has)
           const before = made ? null : ls0.find((x) => isObj(x) && str(x.name) === rowName);
-          const base = before ? ensureBase(before, t, logs) : { n: null, ids: [], made: true };
+          const base = before ? ensureBase(before, t, logs) : { n: null, ids: sameNameIds(logs, t, rowName, null), made: true };
           e.row = rowName;
+          // a number typed in Edit Tank is what's there now: dated after any entry of that row dated ahead (tomorrow)
+          if (ev === "count" && isObj(a.extra) && a.extra.hand === true && !a.date) {
+            const last = rowLog(logs, t, rowName).map((o) => str(o.date)).filter(validDate).sort().pop();
+            if (last && last > d) { summary = summary.replace(d, last); e.date = last; e.sortKey = sortKeyFor(last, now, opts.tz); }
+          }
           const all = rowLog(logs, t, rowName).concat([e]);
           if ((ev === "loss" || ev === "sale") && given(a.count)) {
             const r0 = replayCount(base, all, e), at = r0 === null && base.made ? 0 : r0; // a row its entries made had none before them
@@ -1515,14 +1520,28 @@ Object.assign(ARC, {
     // livestock rows sent by a form keep their baseline (by name); a row typed new starts from what was typed
     if (Array.isArray(ch.livestock)) {
       const prev = Array.isArray(old.livestock) ? old.livestock : [];
-      merged.livestock = ch.livestock.map((x) => {
-        if (!isObj(x) || isObj(x.base)) return x;
+      const logs = items(lists, "log").map((y) => parse(y.description)).filter(isObj);
+      merged.livestock = ch.livestock.map((x0) => {
+        if (!isObj(x0)) return x0;
+        const { renamedFrom, ...x } = x0;
+        // a row renamed in Edit Tank: its history comes along (the old name is kept in base.names)
+        if (given(renamedFrom) && str(renamedFrom) !== str(x.name)) {
+          const o = prev.find((y) => isObj(y) && str(y.name) === str(renamedFrom));
+          if (o) {
+            const b = ensureBase(o, old, logs);
+            const names = [...new Set([...(Array.isArray(b.names) ? b.names : []), str(renamedFrom)])].filter((nm) => nm !== str(x.name));
+            const base = { ...b, names }, n = countOf(x.count);
+            return n !== countOf(o.count) ? { ...x, base } : { ...x, count: o.count, base };
+          }
+        }
+        if (isObj(x.base)) return x;
         const o = prev.find((y) => isObj(y) && str(y.name) === str(x.name));
         if (o && isObj(o.base)) return { ...x, base: o.base };
         // a row from before the log rules whose number is changed here: the old number (with its entries so far) becomes its
         // baseline first, so the Count the form logs next can be deleted back to it
-        if (o) return countOf(x.count) !== countOf(o.count) ? { ...x, base: ensureBase(o, old, items(lists, "log").map((y) => parse(y.description)).filter(isObj)) } : x;
-        return { ...x, base: { n: countOf(x.count), ids: [] } };
+        if (o) return countOf(x.count) !== countOf(o.count) ? { ...x, base: ensureBase(o, old, logs) } : x;
+        // a new row: starts from what was typed, without the history of any removed row that had its name
+        return { ...x, base: { n: countOf(x.count), ids: sameNameIds(logs, old, str(x.name), null) } };
       });
     }
     return {
@@ -1556,11 +1575,7 @@ Object.assign(ARC, {
       if (row) {
         // livestock: the row without this entry, worked out from its log. A row from before these rules first takes its
         // baseline from the old undo (the number as if this entry had never been logged).
-        let base = row.base;
-        if (!isObj(base)) {
-          const old = revertInfo(t, e, others).tank, orow = (Array.isArray(old.livestock) ? old.livestock : []).find((x) => isObj(x) && str(x.name) === rowName);
-          base = orow ? ensureBase({ ...orow, base: undefined }, t, others, e.id) : { n: null, ids: [], made: true };
-        }
+        const base = unfreeze(ensureBase(row, t, others.concat([e])), e);
         const rest = rowLog(others, t, rowName);
         const live = rest.filter((o) => !(Array.isArray(base.ids) && base.ids.includes(str(o.id))));
         if (base.made && !live.length) nt = { ...t, livestock: ls.filter((x) => x !== row) }; // a row its entries made, none left: it goes
@@ -1684,11 +1699,20 @@ Object.assign(ARC, {
   // (counting from 0). The baseline {n, ids, made?} is the number the row had when these rules first touched it, with the
   // entries already in it (ids, skipped in the replay); a row an entry made starts at {n: null, ids: [], made: true}.
   const LIVE_TYPES = ["added", "birth", "loss", "sale", "count"];
+  // the row (by its current name) a log entry belongs to on a tank with livestock ls: the row it recorded, else the row its
+  // name matches; a row renamed in Edit Tank keeps its old names (base.names), so its entries stay with it
   const rowOf = (o, ls) => {
-    if (typeof o.row === "string") return o.row;
-    if (isObj(o.fx) && typeof o.fx.row === "string") return o.fx.row;
+    const rows = ls.filter(isObj);
+    const cur = (nm) => {
+      if (rows.some((x) => str(x.name) === nm)) return nm;
+      const r = rows.find((x) => isObj(x.base) && Array.isArray(x.base.names) && x.base.names.some((a) => str(a) === nm || nameKey(a) === nameKey(nm)));
+      return r ? str(r.name) : nm;
+    };
+    if (typeof o.row === "string") return cur(o.row);
+    if (isObj(o.fx) && typeof o.fx.row === "string") return cur(o.fx.row);
     const i = given(o.what) ? rowIndex(ls, o.what) : -1;
-    return i >= 0 ? str(ls[i].name) : null;
+    if (i >= 0) return str(ls[i].name);
+    return given(o.what) ? (cur(str(o.what)) !== str(o.what) ? cur(str(o.what)) : null) : null;
   };
   const rowLog = (logs, t, name) => {
     const ls = Array.isArray(t.livestock) ? t.livestock : [];
@@ -1714,9 +1738,29 @@ Object.assign(ARC, {
     }
     return n;
   }
-  // a row from before these rules: its number as it is, with every entry of it so far counted in (except one being removed)
-  const ensureBase = (row, t, logs, except) => (isObj(row.base) ? row.base
-    : { n: countOf(row.count), ids: rowLog(logs, t, str(row.name)).map((o) => o.id).filter((id) => given(id) && str(id) !== str(except)).map(String) });
+  // a row from before these rules: a starting number such that replaying ALL its entries gives the number it has now (so
+  // its old entries stay live: deleting or editing one counts); when its history can't give that number (changed by hand
+  // before), the number as it is with those entries counted in (ids)
+  const effOf = (o) => (o.type === "added" || o.type === "birth" ? toInt(o.count) : o.type === "loss" || o.type === "sale" ? -toInt(o.count) : 0);
+  const ensureBase = (row, t, logs) => {
+    if (isObj(row.base)) return row.base;
+    const n = countOf(row.count), mine = rowLog(logs, t, str(row.name)).filter((o) => given(o.id) && given(o.count));
+    if (n === null) { if (replayCount({ n: null, ids: [] }, mine) === null) return { n: null, ids: [] }; }
+    else {
+      const b = n - mine.reduce((sum, o) => sum + effOf(o), 0);
+      for (const cand of [b, 0]) if (cand >= 0 && replayCount({ n: cand, ids: [] }, mine) === n) return { n: cand, ids: [] };
+    }
+    return { n, ids: mine.map((o) => str(o.id)) };
+  };
+  // the baseline without entry e when e is one of the entries counted into it (its own effect taken back out)
+  const unfreeze = (base, e) => {
+    if (!isObj(base) || !Array.isArray(base.ids) || !base.ids.includes(str(e.id))) return base;
+    const n = base.n === null || base.n === undefined || e.type === "count" ? base.n : Math.max(0, countOf(base.n) - effOf(e));
+    return { ...base, n, ids: base.ids.filter((x) => x !== str(e.id)) };
+  };
+  // entries on tank t already named like a row (a removed row's history): a new row with that name starts without them
+  const sameNameIds = (logs, t, name, except) => logs.filter((o) => isObj(o) && LIVE_TYPES.includes(o.type) && onTank(o, t.id) && o !== except && given(o.id)
+    && (str(o.row) === name || (isObj(o.fx) && str(o.fx.row) === name) || nameKey(o.what) === nameKey(name))).map((o) => str(o.id));
   // The tank as it would be without log entry e. others: the tank's other log entries (to see what came after).
   const revertOnTank = (t, e, others) => revertInfo(t, e, others).tank;
   // {tank, kept}: kept says why the tank was deliberately left as it is ("Count Kept: Recounted Since").
@@ -1851,24 +1895,29 @@ Object.assign(ARC, {
         const ti = tankItems.find((x) => str((parse(x.description) || {}).id) === tid); if (!ti) continue;
         const t = parse(ti.description); const ls = Array.isArray(t.livestock) ? t.livestock : [];
         const names = new Set();
-        if (onTank(e, t.id)) { const r = rowOf(e, ls); if (r) names.add(r); }
-        if (onTank(e2, t.id)) { const r = rowOf(e2, ls); if (r) { names.add(r); e2.row = r; } }
+        if (onTank(e, t.id)) { const r = rowOf(e, ls); if (r && ls.some((x) => isObj(x) && str(x.name) === r)) names.add(r); }
         let nls = ls;
+        if (onTank(e2, t.id) && LIVE_TYPES.includes(e2.type)) {
+          let r = rowOf(e2, ls);
+          if (!r || !ls.some((x) => isObj(x) && str(x.name) === r)) {
+            // now an animal this tank doesn't have: Added / Count start its row (as logging it would); a Loss, Sale or Birth can't
+            if (!(e2.type === "added" || e2.type === "count") || !given(e2.what)) return { result: { ok: false, error: `No ${str(e2.what) || "Such Animals"} In ${str(t.name)}` }, ops: [] };
+            r = str(e2.what);
+            nls = nls.concat([{ name: r, count: null, base: { n: null, ids: sameNameIds(others, t, r, null), made: true } }]);
+          }
+          names.add(r); e2.row = r;
+        }
         for (const name of names) {
           const row = nls.find((x) => isObj(x) && str(x.name) === name); if (!row) continue;
-          let base = row.base;
-          if (!isObj(base)) {
-            if (onTank(e, t.id) && rowOf(e, ls) === name) {
-              const old = revertInfo(t, e, others).tank, orow = (old.livestock || []).find((x) => isObj(x) && str(x.name) === name);
-              base = { n: orow ? countOf(orow.count) : null, ids: rowLog(others, t, name).map((o) => o.id).filter(given).map(String) };
-            } else base = ensureBase(row, t, others);
-          }
-          const rl = rowLog(newLogs, t, name);
+          const base = rowOf(e, ls) === name && onTank(e, t.id) ? unfreeze(ensureBase(row, t, others.concat([e])), e) : ensureBase(row, t, others);
+          const rl = rowLog(newLogs, { ...t, livestock: nls }, name);
           // the edited Loss / Sale must still have had enough animals at its (new) date, as when it was logged
           if (e2.row === name && (e2.type === "loss" || e2.type === "sale") && given(e2.count) && rl.includes(e2)) {
             const r0 = replayCount(base, rl, e2), at0 = r0 === null && base.made ? 0 : r0;
             if (at0 !== null && at0 < toInt(e2.count)) return { result: { ok: false, error: `Only ${at0} ${name} On ${str(e2.date)}` }, ops: [] };
           }
+          const live = rl.filter((o) => !(Array.isArray(base.ids) && base.ids.includes(str(o.id))));
+          if (base.made && !live.length) { nls = nls.filter((x) => x !== row); continue; } // a row its entries made, none left: it goes
           const n = replayCount(base, rl);
           nls = nls.map((x) => (x === row ? { ...x, count: keepCount(x, n), base } : x));
         }
@@ -1879,7 +1928,29 @@ Object.assign(ARC, {
     return { result: { ok: true, summary: given(a.summary) ? str(a.summary) : it.summary, id: e.id }, ops };
   }
 
-  const SCRIPTS = { fish_edit: fishEdit, fish_log: fishLog, fish_tank_update: fishTankUpdate, fish_log_remove: fishLogRemove, fish_move: fishMove };
+  // ---------- recount (after a sync): every row with a baseline, from its log; only tanks whose numbers change are written ----------
+  function fishRecount(lists, args = {}, opts = {}) {
+    const now = opts.now != null ? opts.now : Date.now();
+    const a = args || {}, ops = [], changed = [];
+    const logs = items(lists, "log").map((x) => parse(x.description)).filter(isObj);
+    for (const ti of items(lists, "tanks")) {
+      const t = parse(ti.description); if (!isObj(t) || (given(a.tank) && str(t.id) !== str(a.tank))) continue;
+      const ls = Array.isArray(t.livestock) ? t.livestock : [];
+      let nls = ls;
+      for (const row of ls) {
+        if (!isObj(row) || !isObj(row.base)) continue; // never touched by these rules: as typed
+        const rl = rowLog(logs, t, str(row.name)), base = row.base;
+        const live = rl.filter((o) => !(Array.isArray(base.ids) && base.ids.includes(str(o.id))));
+        if (base.made && !live.length) { nls = nls.filter((x) => x !== row); continue; }
+        const n = keepCount(row, replayCount(base, rl));
+        if (n !== row.count) nls = nls.map((x) => (x === row ? { ...x, count: n } : x));
+      }
+      if (!same(nls, ls)) { ops.push({ op: "update", list: "tanks", uid: ti.uid, description: JSON.stringify(stamp({ ...t, livestock: nls }, now)) }); changed.push(str(t.name || ti.summary)); }
+    }
+    return { result: { ok: true, changed, summary: changed.length ? `Recounted ${changed.join(", ")}` : "Nothing To Recount" }, ops };
+  }
+
+  const SCRIPTS = { fish_recount: fishRecount, fish_edit: fishEdit, fish_log: fishLog, fish_tank_update: fishTankUpdate, fish_log_remove: fishLogRemove, fish_move: fishMove };
 
   // Run a ported script against the phone Store: work out the changes, save them, return the script's result.
   // A failed save returns {ok:false, error} and leaves the phone data as it was.
@@ -1894,7 +1965,7 @@ Object.assign(ARC, {
     return result;
   }
 
-  return { fishEdit, fishLog, fishTankUpdate, fishLogRemove, fishMove, removeRecord, runScript, applyToTank, tankEffect, revertOnTank, revertInfo, pickTank, rowIndex, validDate, cleanName, countOf, sortKeyFor, localDate, fmtG, fmtMoney, stamp, SCRIPTS, LIST_OF, LABEL, DATA_VERSION };
+  return { fishRecount, fishEdit, fishLog, fishTankUpdate, fishLogRemove, fishMove, removeRecord, runScript, applyToTank, tankEffect, revertOnTank, revertInfo, pickTank, rowIndex, validDate, cleanName, countOf, sortKeyFor, localDate, fmtG, fmtMoney, stamp, SCRIPTS, LIST_OF, LABEL, DATA_VERSION };
 });
 
 // Reptile Room + Fish Room cards for Home Assistant.
