@@ -5,14 +5,19 @@ You're testing the Siphon fish-tank app in the repo StephenEvans0906/ha-animal-r
 1. Open the queue below and take the **first item not marked ✅ or ⏳**. If Stephen named an item ("run F"), run that one instead.
 2. Its prompt is in the file it points to. Follow that prompt in full.
 3. Rules for every run:
-   - Don't contact outside services and don't push anything.
+   - Don't contact outside services. Don't change or push any code.
    - Report each finding with:
      - a label: DATA, BROKEN, CONFUSING or POLISH;
      - exact repro steps, ideally a runnable test file;
      - expected versus actual;
      - the file and line.
    - Put the worst findings first. Say plainly when an area is clean.
-4. Start your report with `Report for <item>` and the commit you tested, so Stephen can paste it straight back to Claude.
+4. Start your report with `Report for <item>` and the commit you tested.
+5. **Hand the report over without Stephen pasting it.**
+   - Save the report as `reports/<YYYY-MM-DD>-<item letter or round>.md`, with your repro files next to it in `reports/<same name>/`.
+   - Commit them to the branch `duet-reports`; create it from `counts-from-log` if it doesn't exist. Push only that branch, and only files under `reports/`.
+   - Then tell Stephen in one line: "Report pushed: reports/<name>.md".
+   - If you can't push, give the report in chat as before.
 
 ## Queue
 
