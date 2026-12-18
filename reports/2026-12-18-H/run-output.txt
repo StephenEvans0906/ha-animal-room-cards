@@ -1,0 +1,28 @@
+Data: 50 tanks, 20000 log entries, 500 supplies (built in 5.2 s). Files: tanks 0.04 MB, log 7.06 MB, supplies 0.08 MB, deleted 0.00 MB
+Machine: Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, Node v22.23.5, TZ America/Phoenix
+
+SLOW  App start: scripts run → 50 tank tiles on screen             1608.0 ms   ×4 ≈   6432 ms (runs 1727, 1605, 1608)
+      memory: JS heap grows 171 MB with the app open on this data (whole page incl. jsdom)
+SLOW  Main page render (_render, whole card)                        356.6 ms   ×4 ≈   1427 ms 
+SLOW    of which the model (_model: every tank's status)            202.8 ms   ×4 ≈    811 ms 
+SLOW  Due schedule for reminders (dueSchedule(14))                  135.2 ms   ×4 ≈    541 ms 
+SLOW  Open and close a tank popup (Tank 25, ~400 entries)           720.8 ms   ×4 ≈   2883 ms 
+SLOW  Log an entry (💧 30% tap → toast, includes the phone save)   2262.4 ms   ×4 ≈   9050 ms (✅ Logged: 2026-12-18 · Tank 25 · Water Change · 30%)
+      one log, broken down: 1990 ms to toast; 3 whole-card renders (1143 ms, of which 3 model builds 409 ms); 4 file writes, 21.2 MB: journal.json 7.06 MB, log.json.new 7.06 MB, log.json 7.06 MB, journal.json 0.00 MB
+      second tap during the save: button enabled; entries added 1; toasts: ✅ Logged: 2026-12-18 · Tank 25 · Water Change · 50% / Already Saved: Logged: 2026-12-18 · Tank 25 · Water Change · 50%. Tap Again To Save Another
+ok      the fish_log rules alone (one Water Change)                  21.0 ms   ×4 ≈     84 ms 
+ok      the fish_log rules alone (a Loss backdated 1 year)           43.0 ms   ×4 ≈    172 ms 
+ok      the phone save of the log list (store.saveList)              23.3 ms   ×4 ≈     93 ms 
+SLOW  Open and close Money                                          705.2 ms   ×4 ≈   2821 ms 
+SLOW  Recount after a sync (fish_recount, all tanks)                320.2 ms   ×4 ≈   1281 ms 
+SLOW  Sync planning (planSync, 200 entries edited in Home Assistant)    304.7 ms   ×4 ≈   1219 ms (plan: {"toHA":{"add":0,"update":0,"remove":0},"toPhone":{"add":0,"update":195,"remove":0}})
+SLOW  Sync: baseOf (the 'last sync' snapshot saved after each sync)    123.4 ms   ×4 ≈    494 ms 
+SLOW  Dashboard: card added → 50 tiles (4 todo pushes)             1012.9 ms   ×4 ≈   4052 ms (renders while loading: 6, longest 323 ms)
+      memory: JS heap grows 35 MB with the dashboard card open
+SLOW  Dashboard: re-render (_render)                                342.2 ms   ×4 ≈   1369 ms 
+      dashboard save: 4 list reads, 1 writes, 3 renders
+SLOW  Dashboard: log an entry (💧 tap → toast)                      845.0 ms   ×4 ≈   3380 ms (✅ Logged: 2026-12-18 · Tank 25 · Water Change · 30%)
+ok      of which reading the 4 lists (get_items, JSON copy)          29.2 ms   ×4 ≈    117 ms 
+SLOW  Dashboard: open and close Money                               757.4 ms   ×4 ≈   3030 ms 
+
+Over 300 ms at ×4: App start: scripts run → 50 tank tiles on screen; Main page render (_render, whole card); of which the model (_model: every tank's status); Due schedule for reminders (dueSchedule(14)); Open and close a tank popup (Tank 25, ~400 entries); Log an entry (💧 30% tap → toast, includes the phone save); Open and close Money; Recount after a sync (fish_recount, all tanks); Sync planning (planSync, 200 entries edited in Home Assistant); Sync: baseOf (the 'last sync' snapshot saved after each sync); Dashboard: card added → 50 tiles (4 todo pushes); Dashboard: re-render (_render); Dashboard: log an entry (💧 tap → toast); Dashboard: open and close Money

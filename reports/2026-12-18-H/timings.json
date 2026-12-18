@@ -1,0 +1,110 @@
+[
+ {
+  "name": "App start: scripts run → 50 tank tiles on screen",
+  "ms": 1607.9862479999993,
+  "x4": 6431.944991999997,
+  "note": "(runs 1727, 1605, 1608)"
+ },
+ {
+  "name": "Main page render (_render, whole card)",
+  "ms": 356.6321420000004,
+  "x4": 1426.5285680000015,
+  "note": ""
+ },
+ {
+  "name": "  of which the model (_model: every tank's status)",
+  "ms": 202.83729399999902,
+  "x4": 811.3491759999961,
+  "note": ""
+ },
+ {
+  "name": "Due schedule for reminders (dueSchedule(14))",
+  "ms": 135.1525819999988,
+  "x4": 540.6103279999952,
+  "note": ""
+ },
+ {
+  "name": "Open and close a tank popup (Tank 25, ~400 entries)",
+  "ms": 720.8145189999996,
+  "x4": 2883.2580759999983,
+  "note": ""
+ },
+ {
+  "name": "Log an entry (💧 30% tap → toast, includes the phone save)",
+  "ms": 2262.4498609999973,
+  "x4": 9049.79944399999,
+  "note": "(✅ Logged: 2026-12-18 · Tank 25 · Water Change · 30%)"
+ },
+ {
+  "name": "  the fish_log rules alone (one Water Change)",
+  "ms": 20.963208999994094,
+  "x4": 83.85283599997638,
+  "note": ""
+ },
+ {
+  "name": "  the fish_log rules alone (a Loss backdated 1 year)",
+  "ms": 43.019776999994065,
+  "x4": 172.07910799997626,
+  "note": ""
+ },
+ {
+  "name": "  the phone save of the log list (store.saveList)",
+  "ms": 23.339874999997846,
+  "x4": 93.35949999999139,
+  "note": ""
+ },
+ {
+  "name": "Open and close Money",
+  "ms": 705.1937050000051,
+  "x4": 2820.7748200000206,
+  "note": ""
+ },
+ {
+  "name": "Recount after a sync (fish_recount, all tanks)",
+  "ms": 320.15373499999987,
+  "x4": 1280.6149399999995,
+  "note": ""
+ },
+ {
+  "name": "Sync planning (planSync, 200 entries edited in Home Assistant)",
+  "ms": 304.73292599999695,
+  "x4": 1218.9317039999878,
+  "note": "(plan: {\"toHA\":{\"add\":0,\"update\":0,\"remove\":0},\"toPhone\":{\"add\":0,\"update\":195,\"remove\":0}})"
+ },
+ {
+  "name": "Sync: baseOf (the 'last sync' snapshot saved after each sync)",
+  "ms": 123.40061300000525,
+  "x4": 493.602452000021,
+  "note": ""
+ },
+ {
+  "name": "Dashboard: card added → 50 tiles (4 todo pushes)",
+  "ms": 1012.883557000001,
+  "x4": 4051.534228000004,
+  "note": "(renders while loading: 6, longest 323 ms)"
+ },
+ {
+  "name": "Dashboard: re-render (_render)",
+  "ms": 342.24836199999845,
+  "x4": 1368.9934479999938,
+  "note": ""
+ },
+ {
+  "name": "Dashboard: log an entry (💧 tap → toast)",
+  "ms": 845.0178070000038,
+  "x4": 3380.0712280000153,
+  "note": "(✅ Logged: 2026-12-18 · Tank 25 · Water Change · 30%)"
+ },
+ {
+  "name": "  of which reading the 4 lists (get_items, JSON copy)",
+  "ms": 29.167148000000452,
+  "x4": 116.66859200000181,
+  "note": ""
+ },
+ {
+  "name": "Dashboard: open and close Money",
+  "ms": 757.4478479999962,
+  "x4": 3029.7913919999846,
+  "note": ""
+ }
+]
