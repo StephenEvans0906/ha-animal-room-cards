@@ -76,7 +76,9 @@
   //   differences are pushed, Home Assistant's own records are removed (with deletion records), and its old deletion
   //   records for records the phone has are dropped.
   // skipIds: {list: Set(id)} records from Home Assistant that couldn't be used: left alone on both sides.
-  function planSync({ phone, ha, base, now = Date.now(), lostLists = null, phoneWins: phoneRules = false, skipIds = null }) {
+  // markAt: the time on deletion records a phone-wins plan makes (the import's time, so the same plan looks the same each
+  // time it is worked out and the OK given to it goes through)
+  function planSync({ phone, ha, base, now = Date.now(), lostLists = null, phoneWins: phoneRules = false, skipIds = null, markAt = null }) {
     const haOps = [], phoneOps = [], notes = [];
     const n = () => ({ add: 0, update: 0, remove: 0 });
     const counts = { toHA: n(), toPhone: n(), conflicts: 0, markers: 0, byList: { toHA: {}, toPhone: {} } };
@@ -118,7 +120,7 @@
     const drop = (ops, c, list, it, marked) => { ops.push({ op: "remove", list, uid: it.uid, marked: !!marked }); c.remove++; per(c, list).remove++; };
     // the phone wins and removes a record from Home Assistant: a deletion record goes to both sides with it
     const markGone = (list, id, it) => {
-      const description = JSON.stringify({ id, list, deleted: now, summary: it.summary, v: 1 });
+      const description = JSON.stringify({ id, list, deleted: markAt != null ? markAt : now, summary: it.summary, v: 1 });
       haOps.push({ op: "add", list: "deleted", summary: String(id), description }); phoneOps.push({ op: "add", list: "deleted", summary: String(id), description }); counts.markers++;
     };
 
@@ -282,7 +284,7 @@
         }
       }
       const lost = lostLists.size > 0;
-      const plan = planSync({ phone: store.lists, ha, base, now, lostLists, phoneWins, skipIds: clean.skipIds });
+      const plan = planSync({ phone: store.lists, ha, base, now, lostLists, phoneWins, skipIds: clean.skipIds, markAt: phoneWins ? Number(st.at) || 1 : null });
       plan.notes.push(...clean.notes); plan.cleaned = clean.cleaned;
       const first = !base || lost;
       const nothing = !plan.haOps.length && !plan.phoneOps.length;

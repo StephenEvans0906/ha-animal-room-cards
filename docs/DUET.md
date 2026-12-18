@@ -35,6 +35,6 @@ Claude updates this queue after each report.
 | D. Dates, time zones and schedules | docs/duet-campaign.md, section D | ✅ 2026-12-18, fixing |
 | G. Dashboard card versus app parity | docs/duet-campaign.md, section G | ✅ 2026-12-18, fixing |
 | H. Scale and performance | docs/duet-campaign.md, section H | ✅ 2026-12-18, fixing |
-| R1. Re-check the campaign fixes | docs/duet-recheck.md | |
+| R1. Re-check the campaign fixes | docs/duet-recheck.md | ✅ 2026-12-18, fixed |
 
 When every item is ✅ and there's nothing new to run, say so and stop.

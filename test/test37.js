@@ -166,9 +166,10 @@ const fishItems = () => ({
   assert.strictEqual(p.opened.length, 1, "browser opened");
   const state = new URL(p.opened[0]).searchParams.get("state");
   assert.ok(p.shown("ha_wait"), "waiting view");
-  // a link with the wrong state is refused, and nothing is saved
+  // a link with the wrong state is ignored: nothing is saved, and the sign-in in progress keeps waiting (Duet R1)
   await p.listeners.appUrlOpen({ url: `${A.REDIRECT_URI}?code=good-code&state=forged` }); await tick();
-  assert.ok(p.t("msg").includes("didn't start from this app"), "forged state refused");
+  assert.ok(p.shown("ha_wait"), "forged state ignored: still waiting");
+  assert.ok(files["fishroom/ha-auth-pending.json"], "the sign-in in progress is kept");
   assert.ok(!files["fishroom/ha-auth.json"], "no tokens saved");
   assert.ok(H.codes.has("good-code"), "code not spent");
   // the real one

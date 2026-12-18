@@ -581,7 +581,9 @@
         }
         $("sync_plan").classList.add("hidden");
         const toHA = FishSync.describeLists(r.counts.byList.toHA), toPh = FishSync.describeLists(r.counts.byList.toPhone);
-        const did = toHA || toPh || r.counts.markers ? `Last sync: Home Assistant ${toHA || "no changes"}; this phone ${toPh || "no changes"}.` : "Last sync: nothing to change.";
+        // records Home Assistant sent that Siphon left alone or cleaned are said here too, not only in a review
+        const odd = (r.plan && Array.isArray(r.plan.notes) ? r.plan.notes : []), oddTxt = odd.length ? ` ⚠️ Left alone in Home Assistant: ${odd.join("; ")}.` : "";
+        const did = (toHA || toPh || r.counts.markers ? `Last sync: Home Assistant ${toHA || "no changes"}; this phone ${toPh || "no changes"}.` : "Last sync: nothing to change.") + oddTxt;
         if (r.left.length) {
           $("ha_detail").textContent = `${did} ⚠️ Still different after syncing: ${r.left.join(", ")}. Tap Sync Now to try again.`;
           syncLine("⚠️ Sync didn't finish (tap here)");
@@ -685,6 +687,7 @@
     if (P.Browser && P.Browser.close) P.Browser.close().catch(() => {});
     show("data");
     const pend = await readJson(HAAuth.PENDING_FILE);
+    if (pend && pend.state !== cb.state && Date.now() - pend.at <= 15 * 60000) return; // another sign-in's link: the one in progress stays
     await store.backend.write(HAAuth.PENDING_FILE, "");
     if (!pend || pend.state !== cb.state || Date.now() - pend.at > 15 * 60000) {
       haView(auth ? "in" : "out");

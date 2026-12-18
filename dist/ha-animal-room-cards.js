@@ -3252,7 +3252,7 @@ class FishRoomCard extends RoomCardBase {
           }
         } catch (e2) { undone = false; }
       }
-      if (unchecked && !done.length) return { ok: false, error: "⚠️ Not Saved: Connection Lost. It May Not Have Saved: Check This Tank And The Log" }; // no write was confirmed and the check could not run
+      if (unchecked && !done.length) return { ok: false, error: "⚠️ Connection Lost: It May Not Have Saved. Check This Tank And The Log" }; // no write was confirmed and the check could not run
       return { ok: false, error: undone ? `${why}. Nothing changed.` : `${why}. Part of it was saved: check this tank and the log.` };
     }
     return result;
@@ -3534,7 +3534,7 @@ class FishRoomCard extends RoomCardBase {
   }
   // Sale / Purchase toasts show the date like the screens ("Thu, Dec 17"); stored data and log summaries stay ISO
   // a Purchase is stored as type "expense" and its stored summary says Expense; the screen says Purchase
-  _readable(text) { return String(text == null ? "" : text).replace(/ · Expense( · |$)/, " · Purchase$1").replace(/\b(\d{4}-\d{2}-\d{2})\b/, (x) => (realDate(x) ? pretty(x) : x)); }
+  _readable(text) { return String(text == null ? "" : text).replace(/ · Expense( · |$)/, " · Purchase$1").replace(/(?<![\w-])(\d{4}-\d{2}-\d{2})(?![\w.-])/, (x) => (realDate(x) ? pretty(x) : x)); } // (a date inside a file name stays)
   _nice(message) { return this._readable(moneyTxt(message)); }
   _toast(message) { super._toast(this._nice(message)); }
   async _niceLog(fn) { this._niceDate = true; try { return await fn(); } finally { this._niceDate = false; } }
@@ -4260,7 +4260,7 @@ class FishRoomCard extends RoomCardBase {
       <div class="msub">Spreadsheet files (CSV) open in Excel, Google Sheets or Numbers.</div>
       ${row("Full Log", `Every entry, one row each (${logs.length})`, "ex_log")}
       ${row("Sales &amp; Purchases", "One year, for taxes", "ex_money", `<select id="ex_year" aria-label="Year">${years.map((y) => `<option ${y === yr ? "selected" : ""}>${y}</option>`).join("")}</select>`)}
-      ${row("Full Backup", "Tanks, log, supplies and notes (JSON)", "ex_json")}
+      ${row("Full Backup", this._hass && this._hass.local ? "Tanks, log and supplies (JSON)" : "Tanks, log, supplies and page settings (JSON)", "ex_json")}
       ${app ? "" : `<div class="muted small" style="margin-top:10px">If a download doesn't start in the Home Assistant app, tap Copy and paste it into a note or email.</div>`}
     </div></div>`;
   }
