@@ -1360,6 +1360,12 @@ Object.assign(ARC, {
   // then a row whose name starts with it, then one containing it (the shortest: "neon" = Neon Tetra, not Black Neon Tetra),
   // then a row whose name is inside it ("neon tetras school"). strict: several equally close rows = none. -1 = none.
   // plain: no plural handling (voice in Home Assistant matches only by containing, so the same here)
+  // The rule the Home Assistant voice script uses (and every build used before row ids): the first row, in list order,
+  // whose name contains the spoken word or is contained in it. Kept exactly, so the app picks the row voice picked.
+  function voiceIndex(ls, name) {
+    const wq = str(name).toLowerCase().trim(); if (!wq) return -1;
+    return ls.findIndex((x) => { if (!isObj(x)) return false; const xl = str(x.name).toLowerCase(); return !!xl && (xl.includes(wq) || wq.includes(xl) || wq.includes(xl.split(" (")[0])); });
+  }
   function looseIndex(ls, name, strict, plain) {
     const kf = plain ? (x) => str(x).toLowerCase().trim() : lkey;
     const w = kf(name); if (!w) return -1;
@@ -1479,7 +1485,7 @@ Object.assign(ARC, {
           const n = replayCount(base, all), was = before ? countOf(before.count) : null;
           const ls1 = Array.isArray(nt.livestock) ? nt.livestock : [];
           let at = -1; ls1.forEach((x, k) => { if (isObj(x) && str(x.name) === rowName && (made ? true : at < 0)) at = k; }); // made: the new (last) row
-          nt = { ...nt, livestock: ls1.map((x, k) => (k === at ? { ...x, count: keepCount(x, n), base } : x)) };
+          nt = { ...nt, livestock: ls1.map((x, k) => (k === at ? { ...x, count: keepCount(before || x, n, all, base), base } : x)) };
           fx = n === was && !base.made ? null : { row: rowName, to: n, ...(was !== null ? { from: was } : {}), ...(base.made ? { made: true } : {}) };
           if (ev !== "count" && n === was) {
             const later = all.filter((o) => o !== e && o.type === "count" && byWhen(o, e) > 0);
@@ -1534,7 +1540,7 @@ Object.assign(ARC, {
     else if (!asNew) {
       // the exact name first, then the looser match that spoken / typed-by-hand names need
       ls.forEach((x, k) => { if (i < 0 && wq && str(x.name).toLowerCase().trim() === wq) i = k; });
-      if (i < 0 && wq) i = looseIndex(ls, what, false, true);
+      if (i < 0 && wq) i = voiceIndex(ls, what);
       if (i < 0 && ls.length === 1 && ev !== "added") i = 0;
     }
     let fx = null;
@@ -1665,7 +1671,7 @@ Object.assign(ARC, {
         const base = unfreeze(ensureBase(row, t, others.concat([e]), now), e, laterCountOf(rest, e));
         const live = rest.filter((o) => !(Array.isArray(base.ids) && base.ids.includes(str(o.id))));
         if (base.made && !live.length) nt = { ...t, livestock: ls.filter((x) => x !== row) }; // a row its entries made, none left: it goes
-        else { const n = replayCount(base, rest); nt = { ...t, livestock: ls.map((x) => (x === row ? { ...x, count: keepCount(x, n), base } : x)) }; }
+        else { const n = replayCount(base, rest); nt = { ...t, livestock: ls.map((x) => (x === row ? { ...x, count: keepCount(x, n, rest, base), base } : x)) }; }
       } else if (LIVE_TYPES.includes(e.type) && onTank(e, t.id) && (given(e.rid) || (Array.isArray(t.gone) && t.gone.includes(str(e.id))))) {
         nt = t; // an entry of a row since removed: the row stays gone, nothing else changes
       } else {
@@ -1826,7 +1832,10 @@ Object.assign(ARC, {
     if (i >= 0) return str(rows[i].name);
     if (!given(o.what)) return null;
     if (cur(str(o.what)) !== str(o.what)) return cur(str(o.what));
-    // an old or spoken name ("guppies", "Cardinals", "neon"): the row it loosely means
+    // an old or spoken name ("neon", "guppies", "Cardinals"): first the row voice (and every older build) picked for it, so
+    // deleting it takes it back from that row; else the row it loosely means (plurals, a renamed row's old name)
+    const v = voiceIndex(rows, o.what);
+    if (v >= 0) return str(rows[v].name);
     const j = looseIndex(rows, o.what, true);
     return j >= 0 ? str(rows[j].name) : null;
   };
@@ -1835,7 +1844,15 @@ Object.assign(ARC, {
     return logs.filter((o) => isObj(o) && LIVE_TYPES.includes(o.type) && onTank(o, t.id) && !gone.has(str(o.id)) && rowOf(o, ls) === name);
   };
   // an unknown number stays as it was written (text such as "lots" is kept)
-  const keepCount = (x, n) => (n === null && countOf(x.count) === null ? x.count : n);
+  // ...and a count written as text ("lots") stays until a Count gives the row a number (Added / Loss on "lots" keep "lots")
+  // (the text is kept in the row's base, so deleting that Count brings it back)
+  const textOf = (x, base) => (typeof x.count === "string" && x.count.trim() !== "" && countOf(x.count) === null ? x.count : isObj(base) && typeof base.text === "string" ? base.text : null);
+  const keepCount = (x, n, entries, base) => {
+    const text = textOf(x, base), counted = (entries || []).some((o) => isObj(o) && o.type === "count");
+    if (text !== null && !counted) return text;
+    if (countOf(x.count) !== null || text !== null) return n;
+    return n === null ? x.count : n;
+  };
   const byWhen = (a, b) => { const da = str(a.date), db = str(b.date); return da < db ? -1 : da > db ? 1 : (Number(a.ts) || 0) - (Number(b.ts) || 0); };
   // upto: stop just before that entry (what the row had then)
   function replayCount(base, entries, upto) {
@@ -1871,7 +1888,8 @@ Object.assign(ARC, {
     }
     const not = byName.filter((o) => gone.has(str(o.id))).map((o) => str(o.id));
     const rid = ridOver || ridFor(t, row.name, now);
-    const mk = (b) => ({ rid, ...b, own: claim(), ...(not.length ? { not } : {}) });
+    const tx = typeof row.count === "string" && row.count.trim() !== "" && countOf(row.count) === null ? { text: row.count } : {};
+    const mk = (b) => ({ rid, ...b, own: claim(), ...(not.length ? { not } : {}), ...tx });
     // entries already carrying the id this row gets (another device gave it that id): when this device logs or edits, the
     // number has them in it (the recount after a sync would have given the row its base otherwise), so they count in the
     // baseline like the rest of its history. Not in the recount's step 3: there they were logged on the other side, without it.
@@ -1879,19 +1897,19 @@ Object.assign(ARC, {
     const n = countOf(row.count), seen = new Set(), mine = rowLog(logs, t, str(row.name)).concat(carry).filter((o) => given(o.id) && given(o.count) && !gone.has(str(o.id)) && !seen.has(o) && seen.add(o));
     if (n === null) { if (replayCount({ n: null, ids: [] }, mine) === null) return mk({ n: null, ids: [] }); }
     else {
-      // a history with a Count: every start replays to today's number, so the real one is what the row had just before its
-      // first Count (that entry's "from", or the old build's "(was 27)"); unknown: freeze it as it is rather than invent one
-      const sorted = mine.slice().sort(byWhen), fc = sorted.findIndex((o) => o.type === "count");
+      // a live start number, so later Counts keep setting the number. With a Count in the history every start replays to
+      // today's number, so pick the likeliest: what the row had just before its first Count (that entry's "from", or the old
+      // build's "(was 27)"); unknown: that the Count matched it. Without a Count: the start that replays to today's number.
+      // Frozen only when no start fits.
+      const sorted = mine.slice().sort(byWhen), fc = sorted.findIndex((o) => o.type === "count"), cands = [];
       if (fc >= 0) {
         const c0 = sorted[fc], m = /\(was (\d+)\)/i.exec(str(c0.note)), v = isObj(c0.fx) && typeof c0.fx.from === "number" ? c0.fx.from : m ? Number(m[1]) : null;
-        if (v !== null) {
-          const b0 = v - sorted.slice(0, fc).reduce((sum, o) => sum + effOf(o), 0);
-          if (b0 >= 0 && replayCount({ n: b0, ids: [] }, mine) === n) return mk({ n: b0, ids: [] });
-        }
-      } else {
-        const b = n - mine.reduce((sum, o) => sum + effOf(o), 0);
-        for (const cand of [b, 0]) if (cand >= 0 && replayCount({ n: cand, ids: [] }, mine) === n) return mk({ n: cand, ids: [] });
+        const before = sorted.slice(0, fc).reduce((sum, o) => sum + effOf(o), 0);
+        if (v !== null) cands.push(v - before);
+        if (given(c0.count)) cands.push(toInt(c0.count) - before);
       }
+      cands.push(n - mine.reduce((sum, o) => sum + effOf(o), 0), 0);
+      for (const cand of cands) if (cand >= 0 && replayCount({ n: cand, ids: [] }, mine) === n) return mk({ n: cand, ids: [] });
     }
     return mk({ n, ids: mine.map((o) => str(o.id)), eff: Object.fromEntries(mine.map((o) => [str(o.id), o.type === "count" ? null : effOf(o)])), sig: Object.fromEntries(mine.map((o) => [str(o.id), sigOf(o)])) });
   };
@@ -2023,6 +2041,7 @@ Object.assign(ARC, {
     const ch = isObj(a.changes) ? a.changes : {};
     const e2 = { ...e, ...ch, id: e.id, updated: now, v: e.v || DATA_VERSION };
     for (const k of Object.keys(e2)) if (e2[k] === null && k !== "tankId") delete e2[k];
+    if (Object.prototype.hasOwnProperty.call(ch, "date") && !validDate(str(e2.date))) return { result: { ok: false, error: `⚠️ Not A Real Date: ${str(e2.date)}` }, ops: [] };
     const live = LIVE_TYPES.includes(e.type) || LIVE_TYPES.includes(e2.type);
     const oldTid = isObj(e.fx) && given(e.fx.tank) ? e.fx.tank : e.tankId;
     let retarget = false;
@@ -2052,7 +2071,9 @@ Object.assign(ARC, {
           let r = rowOf(retarget ? { ...e2, id: undefined } : e2, ls); // a new animal / tank: by name, not by an old claim
           if (!r || !ls.some((x) => isObj(x) && str(x.name) === r)) {
             // now an animal this tank doesn't have: Added / Count start its row (as logging it would); a Loss, Sale or Birth can't
-            if (!retarget && !(e2.type === "added" || e2.type === "count") && names.size === 0) continue; // an old entry no row matches (and only its number, date, price or note changed): just saved
+            // an old entry no row matches, its animal and tank unchanged: just saved (a row is only started when the edit gives
+            // it a new animal or tank, never brought back or made up from an old entry)
+            if (!retarget && names.size === 0) continue;
             if (!(e2.type === "added" || e2.type === "count") || !given(e2.what)) return { result: { ok: false, error: `No ${str(e2.what) || "Such Animals"} In ${str(t.name)}` }, ops: [] };
             r = str(e2.what);
             nls = nls.concat([{ name: r, count: null, base: { rid: madeRid(t, r, e2.id), n: null, ids: [], not: sameNameIds(others, t, r, null), made: true } }]);
@@ -2083,7 +2104,7 @@ Object.assign(ARC, {
           const live = rl.filter((o) => !(Array.isArray(base.ids) && base.ids.includes(str(o.id))));
           if (base.made && !live.length) { nls = nls.filter((x) => x !== row); continue; } // a row its entries made, none left: it goes
           const n = replayCount(base, rl);
-          nls = nls.map((x) => (x === row ? { ...x, count: keepCount(x, n), base } : x));
+          nls = nls.map((x) => (x === row ? { ...x, count: keepCount(x, n, rl, base), base } : x));
         }
         if (!same(nls, ls) || ungone) ops.push({ op: "update", list: "tanks", uid: ti.uid, description: JSON.stringify(stamp({ ...t, livestock: nls }, now)) });
       }
@@ -2207,10 +2228,11 @@ Object.assign(ARC, {
         const rl = rowLog(tl, { ...t1, livestock: ls }, str(row.name)), base = row.base;
         const live = rl.filter((o) => !(Array.isArray(base.ids) && base.ids.includes(str(o.id))));
         if (base.made && !live.length) { nls = nls.filter((x) => x !== row); continue; }
-        const n = keepCount(row, replayCount(base, rl));
+        const n = keepCount(row, replayCount(base, rl), rl, base);
         if (n !== row.count) {
           nls = nls.map((x) => (x === row ? { ...x, count: n } : x));
-          if (!said.has(str(row.name)) && n !== null && countOf(n) !== countOf(row.count)) notes.push(`Recounted ${str(row.name)} In ${tname}: ${countOf(row.count) === null ? (str(row.count) || "?") : countOf(row.count)} → ${n}`);
+          const shown = (mine.find((y) => ridOf(y) && ridOf(y) === ridOf(row)) || row).count;
+          if (!said.has(str(row.name)) && n !== null && countOf(n) !== countOf(row.count) && countOf(n) !== countOf(shown)) notes.push(`Recounted ${str(row.name)} In ${tname}: ${countOf(shown) === null ? (str(shown) || "?") : countOf(shown)} → ${n}`);
         }
       }
       if (!same(nls, ls0) || !same(t1.gone, t.gone)) { ops.push({ op: "update", list: "tanks", uid: ti.uid, description: JSON.stringify(stamp({ ...t1, livestock: nls }, now)) }); changed.push(str(t.name || ti.summary)); }

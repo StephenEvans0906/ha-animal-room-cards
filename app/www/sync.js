@@ -179,7 +179,7 @@
         if (phoneWins) copy(haOps, counts.toHA, list, p, h); else copy(phoneOps, counts.toPhone, list, h, p);
       }
     }
-    return { haOps, phoneOps, counts, notes, cleaned: [] };
+    return { haOps, phoneOps, counts, notes, cleaned: [], skip };
   }
 
   // A sync that would delete a lot waits for the person to look at it first. Records that vanished from one
@@ -330,7 +330,7 @@
         }
         if (fix.length) { await applyHA(conn, fix); haRaw = await fetchHA(conn); clean = cleanHA(haRaw); ha = clean.lists; }
       }
-      const left = differences(store.lists, ha, clean.skipIds);
+      const left = differences(store.lists, ha, plan.skip || clean.skipIds);
       const newState = { base: baseOf(store.lists), lastSync: now, lastCounts: plan.counts, left };
       if (!left.length) {
         await store.backend.write(STATE_FILE, JSON.stringify(newState));

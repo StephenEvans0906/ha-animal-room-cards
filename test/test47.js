@@ -112,7 +112,8 @@ const entry = (r) => P(r.ops.filter((o) => o.op === "add" && o.list === "log").p
     const b = run(ls, L.fishLog, { tank: "t", type: "loss", what: "Snail", count: 2 });
     assert.strictEqual(tankOf(b.lists, "t").livestock.find((x) => x.name === "Snail").count, tankOf(ls, "t").livestock.find((x) => x.name === "Snail").count, "text that isn't a number is uncounted: a loss changes nothing"); assert.deepStrictEqual(entry(b).fx, { tank: "t" });
     const c = run(ls, L.fishLog, { tank: "t", type: "added", what: "Snail", count: 2 });
-    assert.strictEqual(tankOf(c.lists, "t").livestock[1].count, 2); assert.deepStrictEqual(entry(c).fx, { row: "Snail", to: 2, tank: "t" });
+    // a count written as text ("lots") stays until a Count gives the row a number (Duet R3)
+    assert.strictEqual(tankOf(c.lists, "t").livestock[1].count, tankOf(ls, "t").livestock[1].count); assert.strictEqual(entry(c).fx.row, "Snail");
     assert.strictEqual(tankOf(run(ls, L.fishLog, { tank: "t", type: "added", what: "Shrimp", count: 5 }).lists, "t").livestock[2].count, 5);
     assert.strictEqual(L.countOf("7"), 7); assert.strictEqual(L.countOf(null), null); assert.strictEqual(L.countOf("x"), null); assert.strictEqual(L.countOf(Infinity), null); assert.strictEqual(L.countOf(true), null);
   }
@@ -325,9 +326,11 @@ const entry = (r) => P(r.ops.filter((o) => o.op === "add" && o.list === "log").p
       const old = (e) => { const ls = base(); ls.log.push(item({ id: "old1", tankId: "t", date: "2026-12-01", ...e }, "old entry")); return run(ls, L.fishLogRemove, { id: "old1" }); };
       assert.strictEqual(tankOf(old({ type: "loss", what: "Guppy", count: 2 }).lists, "t").livestock[0].count, 12);
       assert.strictEqual(tankOf(old({ type: "sale", what: " guppy ", count: 2 }).lists, "t").livestock[0].count, 12);
+      // a spoken part of a name took from the row voice picked (the first containing it), so deleting it gives them back
+      assert.strictEqual(tankOf(old({ type: "loss", what: "Gup", count: 2 }).lists, "t").livestock[0].count, 12);
       assert.strictEqual(tankOf(old({ type: "added", what: "Guppy", count: 4 }).lists, "t").livestock[0].count, 6);
       assert.strictEqual(tankOf(old({ type: "birth", what: "Guppy", count: 40 }).lists, "t").livestock[0].count, 0);
-      for (const e of [{ type: "count", what: "Guppy", count: 2 }, { type: "loss", what: "Gup", count: 2 }, { type: "loss", count: 2 }, { type: "loss", what: "Otto", count: 2 }, { type: "loss", what: "Guppy" }, { type: "filter" }]) {
+      for (const e of [{ type: "count", what: "Guppy", count: 2 }, { type: "loss", count: 2 }, { type: "loss", what: "Otto", count: 2 }, { type: "loss", what: "Guppy" }, { type: "filter" }]) {
         const d = old(e); assert.strictEqual(d.result.ok, true); assert.strictEqual(d.result.reverted, false, J(e));
         // the tank may now be saved once to give a livestock row its log baseline; the counts themselves don't change
         assert.ok(d.ops.length === 2 || (d.ops.length === 3 && d.ops[2].op === "update" && d.ops[2].list === "tanks"), J(e));

@@ -350,8 +350,10 @@
     async saveList(name, text = JSON.stringify(this.lists[name]), hash = null) {
       this._disk[name] = null; // unknown until both copies are written
       delete this._diskArr[name];
-      await this.backend.write(`${name}.json.new`, text);
-      await this.backend.write(`${name}.json`, text);
+      // normally the spare (.new) first, then the main copy; when the main copy is the damaged one (the list was read from
+      // the spare), the main copy first, so the only good copy is never written over before the other is whole again
+      if (this._fixMain && this._fixMain[name]) { await this.backend.write(`${name}.json`, text); await this.backend.write(`${name}.json.new`, text); delete this._fixMain[name]; }
+      else { await this.backend.write(`${name}.json.new`, text); await this.backend.write(`${name}.json`, text); }
       this._disk[name] = hash || hashText(text);
     }
     // A save that failed, and whose files couldn't be put back straight away either (storage still failing).

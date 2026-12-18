@@ -4,7 +4,7 @@
 // Loss / Sale subtract, never below 0. A row with no baseline starts at 0. A Loss / Sale dated before there were
 // enough animals at that date (by this replay) is refused. Moves are a Loss on the source tank and an Added on the
 // destination, both dated with the move. The oracle is kept from this file's own record of entries (never from fx).
-// Checks: 1 random histories (every step), 2 typing order, 3 delete then re-add, 4 baseline, 5 review item cases, 6-13 later review repros.
+// Checks: 1 random histories (every step), 2 typing order, 3 delete then re-add, 4 baseline, 5 review item cases, 6-15 later review repros.
 // Deterministic (seeded); on failure prints the check, seed and a shrunk step list, then exits 1.
 const FL = require("../app/www/fishlogic.js");
 const J = JSON.stringify;
@@ -586,12 +586,42 @@ if (failures.length) { console.log(failures.join("\n")); console.log(`test71 FAI
     const rid = x.tk().livestock[0].base.rid;
     x.L.log.push({ uid: "z", summary: "other device", status: "needs_action", description: JSON.stringify({ id: "z1", tankId: "a", type: "added", what: "Neon", count: 3, rid, row: "Neon", date: D(0), ts: 1797300009000, fx: { tank: "a" } }) });
     const r = x.go(FL.fishRecount, { rows: [], gone: {} }); chk("K1 note", /Recounted Neon In A: 11 → 14/.test((r.notes || []).join()), true); }
-  // K5: "neon" means Neon Tetra, not Black Neon Tetra
+  // K5: a loose "neon" goes to the first row containing it, as the Home Assistant voice script does (parity: the app
+  // picks the row voice would have picked, so old voice entries are counted and taken back on the row they changed)
   { const x = mk([{ name: "Black Neon Tetra", count: 5 }, { name: "Neon Tetra", count: 8 }]); x.go(FL.fishLog, { tank: "a", type: "loss", what: "neon", count: 1 });
-    chk("K5 Neon Tetra", x.n("Neon Tetra"), 7); chk("K5 Black Neon Tetra", x.n("Black Neon Tetra"), 5); }
+    chk("K5 Neon Tetra", x.n("Neon Tetra"), 8); chk("K5 Black Neon Tetra", x.n("Black Neon Tetra"), 4); }
   // K6: an impossible date is refused
   { const x = mk([{ name: "Neon", count: 10 }]); const r = x.go(FL.fishLog, { tank: "a", type: "loss", what: "Neon", count: 1, date: "2026-02-30" });
     chk("K6 refused", r.ok, false); chk("K6 message", r.error, "⚠️ Not A Real Date: 2026-02-30"); chk("K6 unchanged", x.n("Neon"), 10); }
+}
+// ---- 15: Duet R3 repros ----
+{
+  const chk = (name, got, want) => { if (got !== want) failures.push(`FAIL check 15 (${name}): ${JSON.stringify(got)} != ${JSON.stringify(want)}`); };
+  const mk = (rows, log) => {
+    const st = { n: 1 }, L = { tanks: [{ uid: "ta", summary: "A", status: "needs_action", description: JSON.stringify({ id: "a", name: "A", livestock: rows }) }],
+      log: log.map((d, k) => ({ uid: "o" + k, summary: "old", status: "needs_action", description: JSON.stringify({ tankId: "a", ts: k + 1, ...d }) })), supplies: [], deleted: [] };
+    let now = 1797300000000;
+    const go = (f, args) => { const r = f(L, args, { now: (now += 1000), tz: -420 }); if (r.result.ok) applyOps(L, r.ops, st); return r.result; };
+    const n = (nm) => { const r = JSON.parse(L.tanks[0].description).livestock.find((x) => x.name === nm); return r ? r.count : "none"; };
+    return { L, go, n };
+  };
+  // 1: an old row whose Counts have no "from" keeps following its later Counts (not frozen)
+  const hist = () => [{ id: "a1", type: "added", what: "Neon", count: 10, date: "2026-10-01" }, { id: "c1", type: "count", what: "Neon", count: 12, date: "2026-10-10", source: "ha" },
+    { id: "l1", type: "loss", what: "Neon", count: 1, date: "2026-10-20" }, { id: "c2", type: "count", what: "Neon", count: 14, date: "2026-11-01", source: "ha" },
+    { id: "a2", type: "added", what: "Neon", count: 2, date: "2026-11-10" }, { id: "l2", type: "loss", what: "Neon", count: 1, date: "2026-11-20" }];
+  { const x = mk([{ name: "Neon", count: 15 }], hist()); x.go(FL.fishLog, { tank: "a", type: "loss", what: "Neon", count: 1, date: "2026-10-31" }); chk("1 Loss before the last Count", x.n("Neon"), 15); }
+  { const x = mk([{ name: "Neon", count: 15 }], hist()); x.go(FL.fishLog, { tank: "a", type: "count", what: "Neon", count: 40, date: "2026-10-25" }); chk("1 Count before the last Count", x.n("Neon"), 15); }
+  { const x = mk([{ name: "Neon", count: 15 }], hist()); x.go(FL.fishLogRemove, { id: "a2" }); chk("1 delete after the last Count", x.n("Neon"), 13); }
+  // 2: an old voice "neon" took from the first row containing it (as the voice script does); deleting it gives them back there
+  { const x = mk([{ name: "Black Neon Tetra", count: 10 }, { name: "Neon Tetra", count: 20 }], [{ id: "v1", type: "added", what: "Black Neon Tetra", count: 12, date: "2026-10-01" }, { id: "v0", type: "added", what: "Neon Tetra", count: 20, date: "2026-10-01" }, { id: "v2", type: "loss", what: "neon", count: 2, date: "2026-11-01", source: "ha" }]);
+    x.go(FL.fishLogRemove, { id: "v2" }); chk("2 Black Neon back", x.n("Black Neon Tetra"), 12); chk("2 Neon Tetra unchanged", x.n("Neon Tetra"), 20); }
+  // 3: Edit Entry on an old Count no row matches doesn't make a row
+  { const x = mk([{ name: "Corydoras", count: 4 }], [{ id: "k1", type: "count", what: "cory 6", count: 6, date: "2026-11-01", source: "ha" }]);
+    x.go(FL.fishEdit, { id: "k1", changes: { date: "2026-11-02" } }); chk("3 no new row", JSON.parse(x.L.tanks[0].description).livestock.map((r) => r.name).join(), "Corydoras"); }
+  // 4: a count written as text stays through Added, and comes back when a Count on it is deleted
+  { const x = mk([{ name: "Cherry Shrimp", count: "lots" }], []); x.go(FL.fishLog, { tank: "a", type: "added", what: "Cherry Shrimp", count: 5 }); chk("4 Added on lots", x.n("Cherry Shrimp"), "lots");
+    const c = x.go(FL.fishLog, { tank: "a", type: "count", what: "Cherry Shrimp", count: 40 }); chk("4 Count gives a number", x.n("Cherry Shrimp"), 40);
+    x.go(FL.fishLogRemove, { id: c.id }); chk("4 deleting the Count brings lots back", x.n("Cherry Shrimp"), "lots"); }
 }
 if (failures.length) { console.log(failures.join("\n")); console.log(`test71 FAILED (${failures.length} failure(s))`); process.exit(1); }
 console.log("test71 ok");
