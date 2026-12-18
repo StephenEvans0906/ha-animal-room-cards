@@ -1,0 +1,38 @@
+
+== basic: 1000/1000 sessions clean (19878 syncs, 1561 reviews, 25825 records, 818 two-sided edits, 13s)
+   OK pressed after the plan changed: 334, shown again: 334; HA log emptied (6+): 0, stopped for review before applying: 0
+
+== skew: 757/1000 sessions clean (20130 syncs, 1583 reviews, 25787 records, 834 two-sided edits, 14s)
+   OK pressed after the plan changed: 373, shown again: 373; HA log emptied (6+): 0, stopped for review before applying: 0
+   skew records: 286; longest real gap between the two events 1031s; gaps longer than the clock difference: 0
+   edit-after-delete-lost:skew: 133 sessions  e.g. seed 200009 p19 edited after its delete but gone
+   not-latest-edit:skew: 91 sessions  e.g. seed 200005 p1 doesn't hold its latest edit
+   delete-lost:skew: 46 sessions  e.g. seed 200036 p11 deleted last but still there
+
+== cutoff: 1000/1000 sessions clean (20184 syncs, 1581 reviews, 25890 records, 961 two-sided edits, 15s)
+   OK pressed after the plan changed: 341, shown again: 341; HA log emptied (6+): 0, stopped for review before applying: 0
+
+== kill: 977/1000 sessions clean (19978 syncs, 1916 reviews, 24062 records, 956 two-sided edits, 13s)
+   OK pressed after the plan changed: 357, shown again: 356; HA log emptied (6+): 0, stopped for review before applying: 0
+   delete-lost:lost-marker: 23 sessions  e.g. seed 400035 p14 deleted last but still there
+
+== review: 849/1000 sessions clean (21758 syncs, 2730 reviews, 26406 records, 643 two-sided edits, 13s)
+   OK pressed after the plan changed: 555, shown again: 551; HA log emptied (6+): 36, stopped for review before applying: 33
+   phone-wipe-then-add:HA-copy-deleted: 136 sessions  e.g. seed 500003 h2 lost when the phone's supplies storage was lost
+   phone-wipe:HA-removal-without-review: 34 sessions  e.g. seed 500000 1 HA log removed with no review
+   delete-lost:silent-wipe: 14 sessions  e.g. seed 500040 h13 deleted last but still there
+   phone-wipe:HA-copy-deleted: 3 sessions  e.g. seed 500000 p7 lost when the phone's log storage was lost
+
+== combined: 697/1000 sessions clean (20974 syncs, 2749 reviews, 25156 records, 757 two-sided edits, 12s)
+   OK pressed after the plan changed: 510, shown again: 509; HA log emptied (6+): 47, stopped for review before applying: 45
+   skew records: 249; longest real gap between the two events 846s; gaps longer than the clock difference: 0
+   edit-after-delete-lost:skew: 124 sessions  e.g. seed 600027 p13 edited after its delete but gone
+   phone-wipe-then-add:HA-copy-deleted: 79 sessions  e.g. seed 600001 h16 lost when the phone's supplies storage was lost
+   not-latest-edit:skew: 68 sessions  e.g. seed 600007 h21 doesn't hold its latest edit
+   delete-lost:skew: 30 sessions  e.g. seed 600020 h13 deleted last but still there
+   delete-lost:lost-marker: 24 sessions  e.g. seed 600015 p28 deleted last but still there
+   phone-wipe:HA-removal-without-review: 21 sessions  e.g. seed 600051 1 HA supplies removed with no review
+   delete-lost:silent-wipe: 15 sessions  e.g. seed 600208 p19 deleted last but still there
+   phone-wipe:HA-copy-deleted: 4 sessions  e.g. seed 600017 p8 lost when the phone's log storage was lost
+   edit-after-delete-lost:lost-marker: 3 sessions  e.g. seed 600620 h2 edited after its delete but gone
+   edit-after-delete-lost:silent-wipe: 3 sessions  e.g. seed 600802 p13 edited after its delete but gone

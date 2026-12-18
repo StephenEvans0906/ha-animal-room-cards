@@ -1,0 +1,22 @@
+
+  review shown: true, flagged as missing phone data: false, plan removes 3 supplies from Home Assistant
+
+FAILS 1. phone loses its supplies list, one supply added before the sync, OK pressed
+  expected: Supply 1-3 copied back to the phone (the review says data is missing)
+  actual:   Home Assistant supplies now s9; phone s9; copy saved before the sync: no
+
+FAILS 2. phone loses a one-record supplies list, one supply added, ordinary sync
+  expected: Prime copied back, or the sync stops and asks
+  actual:   status done; Home Assistant supplies now s9
+
+FAILS 3. record came back after a delete, then the phone loses its log list
+  expected: Water Change copied back to the phone
+  actual:   came back first: l1; then status done, lost flagged: false; Home Assistant log now (none)
+
+FAILS 4. edit made 5 minutes after a delete, phone clock 10 minutes fast
+  expected: the edit wins: Feed is on both sides
+  actual:   Home Assistant log (none); phone log (none)
+
+FAILS 5. app stopped between the remove and the marker save, HA edited the entry earlier
+  expected: the delete (the last change) wins, or the person is told the delete didn't finish
+  actual:   status done, ops ["add"]; phone log l1,l2; notes: none
