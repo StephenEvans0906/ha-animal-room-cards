@@ -1,0 +1,196 @@
+seeds 400 (from 2000), up to 300 steps each, 91958 steps run, 295 seeds clean
+
+[9x, seed 2012] count | ee-count
+  0. start (older data): A Neon 0, B Guppy 11, A Cherry Shrimp 1; old entries: #1 A loss Neon 1 36d back (nofx), #2 A birth Neon 5 31d back (fxtank), #3 B loss Guppy 1 28d back (oldfx), #4 B sale Guppy 3 25d back (plural), #5 A sale Neon 4 24d back (oldfx), #6 B count Guppy 9 23d back (fxtank), #7 A sale Cherry Shrimp 1 22d back (oldfx), #8 B count Guppy 14 21d back (oldfx), #9 A sale Cherry Shrimp 2 16d back (plural), #10 A added Cherry Shrimp 3 11d back (oldfx), #11 A sale Cherry Shrimp 5 5d back (fxtank)
+  1. Edit Entry of old entry #4: count → 0
+  => [{"kind":"count","tank":"Tank B","what":"Guppy","code":11,"oracle":14}]
+
+[38x, seed 2018] count | added
+  0. start (older data): A Neon 7, B Guppy 18, A Cherry Shrimp "lots"; old entries: #1 A loss Neon 6 45d back (oldfx), #2 A sale Cherry Shrimp 4 32d back (plural), #3 A count Neon 0 19d back (nofx), #4 A count Neon 11 15d back (oldfx), #5 A count Neon 13 14d back (plural)
+  1. A: added Cherry Shrimp 1
+  => [{"kind":"count","tank":"Tank A","what":"Cherry Shrimp","code":null,"oracle":1}]
+
+[14x, seed 2046] count | del
+  0. start (older data): A Neon 19, B Guppy 14; old entries: #1 A birth Neon 4 39d back (plural), #2 A birth Neon 4 22d back (oldfx), #3 A count Neon 9 18d back (case), #4 A count Neon 8 9d back (case), #5 B count Guppy 12 9d back (plural), #6 B count Guppy 15 6d back (fxtank)
+  1. delete old entry #1
+  => [{"kind":"count","tank":"Tank A","what":"Neon","code":19,"oracle":15}]
+
+[6x, seed 2157] count | ee-date
+  0. start (older data): A Neon 8, B Guppy 11, A Cherry Shrimp 0; old entries: #1 A count Neon 11 45d back (nofx), #2 A count Cherry Shrimp 6 43d back (plural), #3 B loss Guppy 5 32d back (plural), #4 A count Neon 12 19d back (oldfx), #5 B added Guppy 3 17d back (oldfx), #6 A birth Cherry Shrimp 3 14d back (fxtank), #7 A added Neon 1 11d back (nofx), #8 A loss Cherry Shrimp 2 7d back (oldfx), #9 B birth Guppy 5 3d back (fxtank), #10 A added Cherry Shrimp 6 2d back (oldfx)
+  1. Edit Entry of old entry #1: date → 23d back
+  => [{"kind":"count","tank":"Tank A","what":"Neon","code":8,"oracle":11}]
+
+[3x, seed 2182] refused-but-enough | loss*
+  0. start (older data): A Neon "lots", B Guppy 12; old entries: #1 A birth Neon 6 39d back (oldfx), #2 B count Guppy 10 22d back (oldfx), #3 B added Guppy 2 16d back (nofx)
+  1. B: loss Guppy 1 dated 26d back
+  => [{"kind":"refused-but-enough","what":"Guppy","at":10,"count":1,"err":"Only 0 Guppy On 2026-10-08"}]
+
+[1x, seed 2203] edit-accepted-not-enough | ee-type
+  0. start (older data): A Neon 5, B Guppy 3, A Cherry Shrimp 7; old entries: #1 B count Guppy 14 30d back (nofx), #2 B loss Guppy 2 28d back (oldfx), #3 B count Guppy 2 21d back (case), #4 B count Guppy 3 18d back (plural), #5 A birth Cherry Shrimp 5 18d back (fxtank), #6 A loss Cherry Shrimp 6 18d back (oldfx)
+  1. Edit Entry of old entry #1: type → loss
+  => [{"kind":"edit-accepted-not-enough","at":5,"count":14,"f":"type"}]
+
+[3x, seed 2206] count | ee-tank
+  0. start (older data): A Neon 12, B Guppy 7, A Cherry Shrimp 12; old entries: #1 A count Neon 12 36d back (oldfx), #2 A loss Cherry Shrimp 1 26d back (oldfx), #3 B added Guppy 2 14d back (fxtank), #4 A count Cherry Shrimp 13 4d back (fxtank)
+  1. Edit Entry of old entry #1: tank → other tank
+  => [{"kind":"count","tank":"Tank A","what":"Neon","code":0,"oracle":12}]
+
+[1x, seed 2263] refused-but-enough | sale*
+  0. start (older data): A Neon 9, B Guppy 0, A Cherry Shrimp 5; old entries: #1 A count Cherry Shrimp 6 36d back (nofx), #2 A added Cherry Shrimp 5 23d back (oldfx), #3 A loss Cherry Shrimp 1 19d back (case), #4 A count Neon 9 8d back (oldfx)
+  1. A: sale Neon 1 dated 23d back
+  => [{"kind":"refused-but-enough","what":"Neon","at":9,"count":1,"err":"Only 0 Neon On 2026-10-12"}]
+
+[1x, seed 2297] count | ee-what
+  0. start (older data): A Neon 6, B Guppy 6, A Cherry Shrimp 16; old entries: #1 A added Neon 6 45d back (plural), #2 A added Cherry Shrimp 5 33d back (case), #3 B added Guppy 4 31d back (fxtank), #4 B loss Guppy 2 31d back (fxtank), #5 A birth Cherry Shrimp 4 26d back (oldfx), #6 A loss Neon 3 24d back (oldfx), #7 A added Neon 2 22d back (oldfx), #8 A added Cherry Shrimp 5 18d back (plural), #9 A count Neon 9 9d back (plural), #10 A count Cherry Shrimp 11 8d back (fxtank)
+  1. Edit Entry of old entry #8: what → Otocinclus
+  => [{"kind":"count","tank":"Tank A","what":"Cherry Shrimp","code":16,"oracle":11}]
+
+[1x, seed 2393] refused-but-enough | move*
+  0. start (older data): A Neon 7, B Guppy 0; old entries: #1 B loss Guppy 2 20d back (fxtank), #2 A count Neon 7 6d back (oldfx)
+  1. move Neon 1 A→B dated 13d back
+  => [{"kind":"refused-but-enough","what":"Neon","at":7,"count":1,"err":"Only 0 Neon On 2026-10-19"}]
+
+[2x, seed 2004] count+row-missing | move ee-tank
+  0. start (older data): A Neon 8, B Guppy 17; old entries: #1 B birth Guppy 2 45d back (oldfx), #2 B count Guppy 8 43d back (plural), #3 A added Neon 2 30d back (plural), #4 A birth Neon 1 24d back (fxtank), #5 B count Guppy 11 16d back (oldfx), #6 B added Guppy 4 12d back (plural), #7 A added Neon 5 9d back (case)
+  1. move Neon 1 A→B
+  2. Edit Entry of old entry #3: tank → other tank
+  => [{"kind":"count","tank":"Tank B","what":"Neon","code":3,"oracle":1},{"kind":"row-missing","tank":"Tank B","what":"Neons","oracle":2}]
+
+[3x, seed 2015] count | added move
+  0. start (older data): A Neon "lots", B Guppy 1; old entries: #1 A sale Neon 3 40d back (fxtank)
+  1. B: added Neon 1
+  2. move Neon 1 B→A
+  => [{"kind":"count","tank":"Tank A","what":"Neon","code":null,"oracle":1}]
+
+[2x, seed 2055] count | move move
+  0. start (older data): A Neon 12, B Guppy 0, A Cherry Shrimp "lots"; old entries: #1 A added Cherry Shrimp 1 36d back (plural), #2 A birth Cherry Shrimp 5 25d back (oldfx), #3 A loss Cherry Shrimp 5 16d back (oldfx)
+  1. move Cherry Shrimp 1 A→B
+  2. move Cherry Shrimp 1 B→A
+  => [{"kind":"count","tank":"Tank A","what":"Cherry Shrimp","code":null,"oracle":1}]
+
+[1x, seed 2068] count | count move
+  0. start (older data): A Neon 10, B Guppy 7, A Cherry Shrimp "lots"; old entries: #1 B added Guppy 5 41d back (plural), #2 A added Neon 6 29d back (nofx), #3 B birth Guppy 2 20d back (fxtank), #4 A added Cherry Shrimp 3 18d back (case), #5 A loss Neon 5 14d back (oldfx), #6 A loss Cherry Shrimp 6 13d back (plural)
+  1. B: count Cherry Shrimp 1
+  2. move Cherry Shrimp 1 B→A
+  => [{"kind":"count","tank":"Tank A","what":"Cherry Shrimp","code":null,"oracle":1}]
+
+[2x, seed 2102] count | added del
+  0. start (older data): A Neon 0, B Guppy "lots", A Cherry Shrimp 18; old entries: #1 A loss Cherry Shrimp 3 44d back (oldfx), #2 A added Cherry Shrimp 2 41d back (plural), #3 A loss Cherry Shrimp 6 32d back (oldfx), #4 A added Cherry Shrimp 4 31d back (oldfx), #5 B count Guppy 13 29d back (nofx), #6 B loss Guppy 4 9d back (case)
+  1. B: added Guppy 1
+  2. delete old entry #5
+  => [{"kind":"count","tank":"Tank B","what":"Guppy","code":null,"oracle":1}]
+
+[1x, seed 2105] count | del del
+  0. start (older data): A Neon 10, B Guppy "lots", A Cherry Shrimp 4; old entries: #1 A count Neon 2 39d back (case), #2 A count Neon 10 24d back (plural)
+  1. delete old entry #2
+  2. delete old entry #1
+  => [{"kind":"count","tank":"Tank A","what":"Neon","code":2,"oracle":10}]
+
+[1x, seed 2176] count | et-count ee-what
+  0. start (older data): A Neon 6, B Guppy 14, A Cherry Shrimp 4; old entries: #1 A count Cherry Shrimp 8 42d back (nofx), #2 A added Neon 6 30d back (oldfx), #3 B sale Guppy 2 30d back (oldfx), #4 A loss Cherry Shrimp 4 10d back (plural), #5 B count Guppy 12 9d back (fxtank)
+  1. B: Edit Tank Neon = 2
+  2. Edit Entry of old entry #3: what → Neon
+  => [{"kind":"count","tank":"Tank B","what":"Guppy","code":14,"oracle":16}]
+
+[1x, seed 2254] count | et-count move
+  0. start (older data): A Neon "lots", B Guppy 4; old entries: #1 B added Guppy 4 40d back (case), #2 A added Neon 4 24d back (case), #3 A added Neon 1 21d back (case)
+  1. B: Edit Tank Neon = 1
+  2. move Neon 1 B→A
+  => [{"kind":"count","tank":"Tank A","what":"Neon","code":null,"oracle":1}]
+
+[1x, seed 2282] count | del added
+  0. start (older data): A Neon 1, B Guppy "lots", A Cherry Shrimp 0; old entries: #1 A count Neon 1 43d back (oldfx), #2 B count Guppy 2 41d back (fxtank), #3 A sale Cherry Shrimp 2 37d back (case), #4 B loss Guppy 5 14d back (plural)
+  1. delete old entry #2
+  2. B: added Guppy 1
+  => [{"kind":"count","tank":"Tank B","what":"Guppy","code":null,"oracle":1}]
+
+[2x, seed 2358] edit-accepted-not-enough | count ee-count
+  0. start (older data): A Neon 0, B Guppy 4; old entries: #1 A loss Neon 6 39d back (fxtank), #2 A loss Neon 6 37d back (oldfx), #3 B added Guppy 4 35d back (fxtank), #4 A added Neon 3 21d back (plural)
+  1. A: count Neon 0
+  2. Edit Entry of old entry #2: count → 15
+  => [{"kind":"edit-accepted-not-enough","at":6,"count":15,"f":"count"}]
+
+[1x, seed 2360] edit-to-missing-row-accepted+count+count | move ee-tank
+  0. start (older data): A Neon 0, B Guppy 8, A Cherry Shrimp 4; old entries: #1 B loss Guppy 2 36d back (plural), #2 A sale Cherry Shrimp 1 32d back (nofx), #3 A birth Cherry Shrimp 3 31d back (plural), #4 A birth Cherry Shrimp 2 20d back (case)
+  1. move Cherry Shrimp 1 A→B
+  2. Edit Entry of old entry #3: tank → other tank
+  => [{"kind":"edit-to-missing-row-accepted","type":"birth","f":"tank"},{"kind":"count","tank":"Tank A","what":"Cherry Shrimp","code":0,"oracle":3},{"kind":"count","tank":"Tank B","what":"Cherry Shrimp","code":4,"oracle":1}]
+
+[1x, seed 2394] edit-to-missing-row-accepted+count | move ee-tank
+  0. start (older data): A Neon 7, B Guppy 9, A Cherry Shrimp 4; old entries: #1 A sale Cherry Shrimp 4 34d back (plural), #2 B birth Guppy 3 17d back (plural), #3 B count Guppy 13 16d back (oldfx), #4 B sale Guppy 4 11d back (oldfx)
+  1. move Guppy 1 B→A
+  2. Edit Entry of old entry #2: tank → other tank
+  => [{"kind":"edit-to-missing-row-accepted","type":"birth","f":"tank"},{"kind":"count","tank":"Tank A","what":"Guppy","code":4,"oracle":1}]
+
+[1x, seed 2011] count | del move ee-tank
+  0. start (older data): A Neon "lots", B Guppy 10; old entries: #1 A birth Neon 5 44d back (oldfx), #2 A count Neon 4 2d back (oldfx)
+  1. delete old entry #2
+  2. move Neon 1 A→B
+  3. Edit Entry of step 2 (2nd half): tank → other tank
+  => [{"kind":"count","tank":"Tank A","what":"Neon","code":null,"oracle":1}]
+
+[1x, seed 2047] edit-accepted-not-enough | loss* et-count ee-count
+  0. start (older data): A Neon 13, B Guppy 6, A Cherry Shrimp 4; old entries: #1 B birth Guppy 6 45d back (nofx), #2 A count Neon 13 37d back (plural), #3 B birth Guppy 2 35d back (plural), #4 A loss Neon 3 33d back (plural), #5 A sale Cherry Shrimp 4 28d back (oldfx), #6 B loss Guppy 5 27d back (oldfx), #7 A added Neon 5 22d back (case), #8 A added Cherry Shrimp 3 9d back (fxtank), #9 B loss Guppy 5 6d back (fxtank), #10 A sale Neon 4 4d back (oldfx), #11 A loss Cherry Shrimp 1 3d back (fxtank)
+  1. A: loss Neon 13 dated 21d back
+  2. A: Edit Tank Neon = 1
+  3. Edit Entry of old entry #10: count → 9
+  => [{"kind":"edit-accepted-not-enough","at":4,"count":9,"f":"count"}]
+
+[1x, seed 2063] count | et-count ee-date ee-date
+  0. start (older data): A Neon 3, B Guppy 20; old entries: #1 A birth Neon 5 41d back (oldfx), #2 A count Neon 3 41d back (fxtank), #3 B added Guppy 6 38d back (oldfx), #4 A sale Neon 6 34d back (oldfx), #5 A birth Neon 6 18d back (case), #6 B loss Guppy 1 16d back (oldfx), #7 B count Guppy 15 1d back (fxtank)
+  1. A: Edit Tank Neon = 0
+  2. Edit Entry of old entry #5: date → 0d back
+  3. Edit Entry of step 1: date → 14d back
+  => [{"kind":"count","tank":"Tank A","what":"Neon","code":0,"oracle":6}]
+
+[1x, seed 2075] accepted-not-enough | et-count del sale*
+  0. start (older data): A Neon 4, B Guppy 1; old entries: #1 B added Guppy 4 45d back (oldfx)
+  1. B: Edit Tank Guppy = 0
+  2. delete old entry #1
+  3. B: sale Guppy 1 dated 18d back
+  => [{"kind":"accepted-not-enough","what":"Guppy","at":0,"count":1}]
+
+[1x, seed 2090] count | count ee-count del
+  0. start (older data): A Neon 2, B Guppy 0; old entries: #1 A sale Neon 2 13d back (oldfx), #2 B added Guppy 6 3d back (oldfx)
+  1. B: count Guppy 0
+  2. Edit Entry of old entry #2: count → 1
+  3. delete entry of step 1
+  => [{"kind":"count","tank":"Tank B","what":"Guppy","code":0,"oracle":1}]
+
+[1x, seed 2215] edit-accepted-not-enough | count* count ee-type
+  0. start (older data): A Neon 4, B Guppy 13; old entries: #1 B birth Guppy 4 27d back (case), #2 B loss Guppy 1 27d back (nofx), #3 B count Guppy 13 22d back (oldfx), #4 B birth Guppy 2 4d back (nofx)
+  1. B: count Guppy 0 dated 24d back
+  2. B: count Guppy 0
+  3. Edit Entry of old entry #3: type → loss
+  => [{"kind":"edit-accepted-not-enough","at":0,"count":13,"f":"type"}]
+
+[1x, seed 2219] refused-but-enough | et-count ee-date sale*
+  0. start (older data): A Neon 5, B Guppy 7, A Cherry Shrimp 5; old entries: #1 A birth Cherry Shrimp 5 41d back (plural), #2 A loss Neon 1 39d back (plural), #3 B birth Guppy 1 38d back (oldfx), #4 A count Cherry Shrimp 5 36d back (oldfx), #5 A added Cherry Shrimp 5 35d back (case), #6 B count Guppy 15 25d back (oldfx), #7 B birth Guppy 5 21d back (oldfx), #8 A loss Cherry Shrimp 6 20d back (fxtank), #9 B added Guppy 5 14d back (nofx)
+  1. A: Edit Tank Cherry Shrimp = 0
+  2. Edit Entry of old entry #8: date → 1d back
+  3. A: sale Cherry Shrimp 10 dated 30d back
+  => [{"kind":"refused-but-enough","what":"Cherry Shrimp","at":11,"count":10,"err":"Only 5 Cherry Shrimp On 2026-10-05"}]
+
+[1x, seed 2310] refused-but-enough | count ee-date move*
+  0. start (older data): A Neon 20, B Guppy 3; old entries: #1 A count Neon 14 36d back (oldfx), #2 B sale Guppy 2 30d back (fxtank), #3 A added Neon 4 29d back (case), #4 A birth Neon 3 25d back (fxtank), #5 B count Guppy 11 21d back (oldfx), #6 B sale Guppy 6 15d back (case)
+  1. B: count Guppy 0
+  2. Edit Entry of old entry #6: date → 9d back
+  3. move Guppy 7 B→A dated 28d back
+  => [{"kind":"refused-but-enough","what":"Guppy","at":9,"count":7,"err":"Only 3 Guppy On 2026-10-18"}]
+
+[1x, seed 2370] refused-but-enough | et-count del sale*
+  0. start (older data): A Neon 0, B Guppy 11, A Cherry Shrimp "lots"; old entries: #1 A birth Cherry Shrimp 4 38d back (oldfx), #2 A sale Neon 5 20d back (fxtank), #3 A sale Neon 3 19d back (case), #4 A added Neon 3 18d back (nofx), #5 A added Cherry Shrimp 3 10d back (oldfx), #6 B added Guppy 6 9d back (case)
+  1. A: Edit Tank Neon = 1
+  2. delete old entry #3
+  3. A: sale Neon 1 dated 5d back
+  => [{"kind":"refused-but-enough","what":"Neon","at":3,"count":1,"err":"Only 0 Neon On 2026-10-28"}]
+
+[1x, seed 2396] accepted-not-enough | count del added* birth* added* sale*
+  0. start (older data): A Neon 0, B Guppy 6; old entries: #1 A added Neon 5 44d back (nofx), #2 A count Neon 12 42d back (case), #3 B added Guppy 1 33d back (nofx), #4 B count Guppy 11 19d back (nofx), #5 B added Guppy 3 13d back (case), #6 B added Guppy 5 13d back (oldfx), #7 A sale Neon 2 2d back (case)
+  1. B: count Guppy 0
+  2. delete old entry #5
+  3. B: added Guppy 1 dated 20d back
+  4. B: birth Guppy 4 dated 15d back
+  5. B: added Guppy 3 dated 15d back
+  6. B: sale Guppy 14 dated 18d back
+  => [{"kind":"accepted-not-enough","what":"Guppy","at":11,"count":14}]

@@ -1,0 +1,15 @@
+TZ=America/Phoenix
+made 11:59 PM Dec 11: 1 min before a week: kept true, shows "Automatic Backup: Dec 11, 2026, 11:59 PM" | 1 min after a week, on resume: new copy true (2026-12-19T07:00:00.000Z), shows "Automatic Backup: Dec 19, 2026, 12:00 AM", share "✅ Shared siphon-auto-backup-2026-12-19.json"
+made 12:01 AM Dec 12: 1 min before a week: kept true, shows "Automatic Backup: Dec 12, 2026, 12:01 AM" | 1 min after a week, on resume: new copy true (2026-12-19T07:02:00.000Z), shows "Automatic Backup: Dec 19, 2026, 12:02 AM", share "✅ Shared siphon-auto-backup-2026-12-19.json"
+copy dated a year ahead: replaced at start 2026-12-18
+copy dated 20 h ahead: replaced at start false (next copy only 7 days after that future time)
+TZ=Australia/Sydney
+made 11:59 PM Dec 11: 1 min before a week: kept true, shows "Automatic Backup: Dec 11, 2026, 11:59 PM" | 1 min after a week, on resume: new copy true (2026-12-18T13:00:00.000Z), shows "Automatic Backup: Dec 19, 2026, 12:00 AM", share "✅ Shared siphon-auto-backup-2026-12-19.json"
+made 12:01 AM Dec 12: 1 min before a week: kept true, shows "Automatic Backup: Dec 12, 2026, 12:01 AM" | 1 min after a week, on resume: new copy true (2026-12-18T13:02:00.000Z), shows "Automatic Backup: Dec 19, 2026, 12:02 AM", share "✅ Shared siphon-auto-backup-2026-12-19.json"
+copy dated a year ahead: replaced at start 2026-12-17
+copy dated 20 h ahead: replaced at start false (next copy only 7 days after that future time)
+TZ=America/New_York
+made 11:59 PM Dec 11: 1 min before a week: kept true, shows "Automatic Backup: Dec 11, 2026, 11:59 PM" | 1 min after a week, on resume: new copy true (2026-12-19T05:00:00.000Z), shows "Automatic Backup: Dec 19, 2026, 12:00 AM", share "✅ Shared siphon-auto-backup-2026-12-19.json"
+made 12:01 AM Dec 12: 1 min before a week: kept true, shows "Automatic Backup: Dec 12, 2026, 12:01 AM" | 1 min after a week, on resume: new copy true (2026-12-19T05:02:00.000Z), shows "Automatic Backup: Dec 19, 2026, 12:02 AM", share "✅ Shared siphon-auto-backup-2026-12-19.json"
+copy dated a year ahead: replaced at start 2026-12-18
+copy dated 20 h ahead: replaced at start false (next copy only 7 days after that future time)

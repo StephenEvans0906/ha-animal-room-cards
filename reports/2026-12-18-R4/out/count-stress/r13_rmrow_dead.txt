@@ -1,0 +1,331 @@
+seeds 150 (from 8500), up to 300 steps each, 37620 steps run, 87 seeds clean
+
+[7x, seed 8504] edit-accepted-not-enough | added et-remove ee-type
+  0. start: two empty tanks
+  1. B: added Cherry Shrimp 1
+  2. B: Edit Tank remove row Cherry Shrimp
+  3. Edit Entry of step 1: type → loss
+  => [{"kind":"edit-accepted-not-enough","at":0,"count":1,"f":"type"}]
+
+[3x, seed 8534] edit-accepted-not-enough | count et-remove ee-type
+  0. start: two empty tanks
+  1. B: count Guppy 1
+  2. B: Edit Tank remove row Guppy
+  3. Edit Entry of step 1: type → loss
+  => [{"kind":"edit-accepted-not-enough","at":0,"count":1,"f":"type"}]
+
+[4x, seed 8513] edit-accepted-not-enough | added loss et-remove ee-count
+  0. start: two empty tanks
+  1. A: added Cherry Shrimp 1
+  2. A: loss Cherry Shrimp 1
+  3. A: Edit Tank remove row Cherry Shrimp
+  4. Edit Entry of step 2: count → 19
+  => [{"kind":"edit-accepted-not-enough","at":1,"count":19,"f":"count"}]
+
+[2x, seed 8517] edit-accepted-not-enough | added loss et-remove ee-date
+  0. start: two empty tanks
+  1. B: added Neon 1
+  2. B: loss Neon 1
+  3. B: Edit Tank remove row Neon
+  4. Edit Entry of step 2: date → 11d back
+  => [{"kind":"edit-accepted-not-enough","at":0,"count":1,"f":"date"}]
+
+[3x, seed 8524] edit-accepted-not-enough | added move et-remove ee-count
+  0. start: two empty tanks
+  1. B: added Neon 1
+  2. move Neon 1 B→A
+  3. B: Edit Tank remove row Neon
+  4. Edit Entry of step 2: count → 17
+  => [{"kind":"edit-accepted-not-enough","at":1,"count":17,"f":"count"}]
+
+[3x, seed 8535] edit-accepted-not-enough | count sale et-remove ee-count
+  0. start: two empty tanks
+  1. A: count Guppy 1
+  2. A: sale Guppy 1
+  3. A: Edit Tank remove row Guppy
+  4. Edit Entry of step 2: count → 11
+  => [{"kind":"edit-accepted-not-enough","at":1,"count":11,"f":"count"}]
+
+[3x, seed 8536] edit-accepted-not-enough | et-count sale et-remove ee-count
+  0. start: two empty tanks
+  1. A: Edit Tank Guppy = 1
+  2. A: sale Guppy 1
+  3. A: Edit Tank remove row Guppy
+  4. Edit Entry of step 2: count → 15
+  => [{"kind":"edit-accepted-not-enough","at":1,"count":15,"f":"count"}]
+
+[1x, seed 8547] edit-accepted-not-enough | added* move et-remove ee-count
+  0. start: two empty tanks
+  1. A: added Otocinclus 1 dated tomorrow
+  2. move Otocinclus 1 A→B
+  3. A: Edit Tank remove row Otocinclus
+  4. Edit Entry of step 2: count → 12
+  => [{"kind":"edit-accepted-not-enough","at":1,"count":12,"f":"count"}]
+
+[1x, seed 8562] edit-accepted-not-enough | added sale et-remove ee-count
+  0. start: two empty tanks
+  1. A: added Guppy 1
+  2. A: sale Guppy 1
+  3. A: Edit Tank remove row Guppy
+  4. Edit Entry of step 2: count → 8
+  => [{"kind":"edit-accepted-not-enough","at":1,"count":8,"f":"count"}]
+
+[2x, seed 8563] edit-accepted-not-enough | count loss et-remove ee-count
+  0. start: two empty tanks
+  1. A: count Cherry Shrimp 1
+  2. A: loss Cherry Shrimp 1
+  3. A: Edit Tank remove row Cherry Shrimp
+  4. Edit Entry of step 2: count → 17
+  => [{"kind":"edit-accepted-not-enough","at":1,"count":17,"f":"count"}]
+
+[2x, seed 8575] edit-accepted-not-enough | added birth et-remove ee-type
+  0. start: two empty tanks
+  1. B: added Cherry Shrimp 1
+  2. B: birth Cherry Shrimp 2
+  3. B: Edit Tank remove row Cherry Shrimp
+  4. Edit Entry of step 2: type → loss
+  => [{"kind":"edit-accepted-not-enough","at":1,"count":2,"f":"type"}]
+
+[1x, seed 8576] edit-accepted-not-enough | added sale* et-remove ee-date
+  0. start: two empty tanks
+  1. A: added Cherry Shrimp 1
+  2. A: sale Cherry Shrimp 1 dated tomorrow
+  3. A: Edit Tank remove row Cherry Shrimp
+  4. Edit Entry of step 2: date → 21d back
+  => [{"kind":"edit-accepted-not-enough","at":0,"count":1,"f":"date"}]
+
+[3x, seed 8588] edit-accepted-not-enough | et-count move et-remove ee-count
+  0. start: two empty tanks
+  1. B: Edit Tank Guppy = 1
+  2. move Guppy 1 B→A
+  3. B: Edit Tank remove row Guppy
+  4. Edit Entry of step 2: count → 13
+  => [{"kind":"edit-accepted-not-enough","at":1,"count":13,"f":"count"}]
+
+[1x, seed 8595] edit-accepted-not-enough | count loss* et-remove ee-count
+  0. start: two empty tanks
+  1. A: count Neon 1
+  2. A: loss Neon 1 dated tomorrow
+  3. A: Edit Tank remove row Neon
+  4. Edit Entry of step 2: count → 13
+  => [{"kind":"edit-accepted-not-enough","at":1,"count":13,"f":"count"}]
+
+[2x, seed 8596] edit-accepted-not-enough | et-count loss et-remove ee-count
+  0. start: two empty tanks
+  1. A: Edit Tank Neon = 1
+  2. A: loss Neon 1
+  3. A: Edit Tank remove row Neon
+  4. Edit Entry of step 2: count → 19
+  => [{"kind":"edit-accepted-not-enough","at":1,"count":19,"f":"count"}]
+
+[1x, seed 8603] edit-accepted-not-enough | added loss* et-remove ee-date
+  0. start: two empty tanks
+  1. A: added Guppy 1
+  2. A: loss Guppy 1 dated tomorrow
+  3. A: Edit Tank remove row Guppy
+  4. Edit Entry of step 2: date → 29d back
+  => [{"kind":"edit-accepted-not-enough","at":0,"count":1,"f":"date"}]
+
+[1x, seed 8607] edit-accepted-not-enough | count move* et-remove ee-type
+  0. start: two empty tanks
+  1. A: count Neon 1
+  2. move Neon 1 A→B dated tomorrow
+  3. B: Edit Tank remove row Neon
+  4. Edit Entry of step 2 (2nd half): type → sale
+  => [{"kind":"edit-accepted-not-enough","at":0,"count":1,"f":"type"}]
+
+[1x, seed 8625] edit-accepted-not-enough | added move et-remove ee-date
+  0. start: two empty tanks
+  1. B: added Otocinclus 1
+  2. move Otocinclus 1 B→A
+  3. B: Edit Tank remove row Otocinclus
+  4. Edit Entry of step 2: date → 19d back
+  => [{"kind":"edit-accepted-not-enough","at":0,"count":1,"f":"date"}]
+
+[1x, seed 8629] edit-accepted-not-enough | count loss et-remove ee-date
+  0. start: two empty tanks
+  1. A: count Guppy 1
+  2. A: loss Guppy 1
+  3. A: Edit Tank remove row Guppy
+  4. Edit Entry of step 2: date → 15d back
+  => [{"kind":"edit-accepted-not-enough","at":0,"count":1,"f":"date"}]
+
+[1x, seed 8635] edit-accepted-not-enough | added* birth et-remove ee-type
+  0. start: two empty tanks
+  1. B: added Guppy 1 dated tomorrow
+  2. B: birth Guppy 2
+  3. B: Edit Tank remove row Guppy
+  4. Edit Entry of step 2: type → loss
+  => [{"kind":"edit-accepted-not-enough","at":1,"count":2,"f":"type"}]
+
+[1x, seed 8639] edit-accepted-not-enough | count move et-remove ee-date
+  0. start: two empty tanks
+  1. A: count Neon 1
+  2. move Neon 1 A→B
+  3. A: Edit Tank remove row Neon
+  4. Edit Entry of step 2: date → 28d back
+  => [{"kind":"edit-accepted-not-enough","at":0,"count":1,"f":"date"}]
+
+[1x, seed 8526] edit-accepted-not-enough | added move move et-remove ee-date
+  0. start: two empty tanks
+  1. A: added Guppy 1
+  2. move Guppy 1 A→B
+  3. move Guppy 1 B→A
+  4. B: Edit Tank remove row Guppy
+  5. Edit Entry of step 3: date → 15d back
+  => [{"kind":"edit-accepted-not-enough","at":0,"count":1,"f":"date"}]
+
+[2x, seed 8540] edit-accepted-not-enough | et-count added* loss* et-remove ee-date
+  0. start: two empty tanks
+  1. A: Edit Tank Cherry Shrimp = 0
+  2. A: added Cherry Shrimp 1 dated 29d back
+  3. A: loss Cherry Shrimp 1 dated 13d back
+  4. A: Edit Tank remove row Cherry Shrimp
+  5. Edit Entry of step 3: date → 0d back
+  => [{"kind":"edit-accepted-not-enough","at":0,"count":1,"f":"date"}]
+
+[1x, seed 8541] edit-accepted-not-enough | et-count count loss* et-remove ee-date
+  0. start: two empty tanks
+  1. B: Edit Tank Otocinclus = 1
+  2. B: count Otocinclus 0
+  3. B: loss Otocinclus 1 dated 23d back
+  4. B: Edit Tank remove row Otocinclus
+  5. Edit Entry of step 3: date → 0d back
+  => [{"kind":"edit-accepted-not-enough","at":0,"count":1,"f":"date"}]
+
+[1x, seed 8546] edit-accepted-not-enough | et-count move move et-remove ee-count
+  0. start: two empty tanks
+  1. B: Edit Tank Cherry Shrimp = 1
+  2. move Cherry Shrimp 1 B→A
+  3. move Cherry Shrimp 1 A→B
+  4. A: Edit Tank remove row Cherry Shrimp
+  5. Edit Entry of step 3: count → 14
+  => [{"kind":"edit-accepted-not-enough","at":1,"count":14,"f":"count"}]
+
+[1x, seed 8559] edit-accepted-not-enough | et-count move loss et-remove ee-date
+  0. start: two empty tanks
+  1. A: Edit Tank Otocinclus = 1
+  2. move Otocinclus 1 A→B
+  3. B: loss Otocinclus 1
+  4. B: Edit Tank remove row Otocinclus
+  5. Edit Entry of step 3: date → 26d back
+  => [{"kind":"edit-accepted-not-enough","at":0,"count":1,"f":"date"}]
+
+[1x, seed 8572] edit-accepted-not-enough | et-count sale et-count et-remove ee-date
+  0. start: two empty tanks
+  1. B: Edit Tank Cherry Shrimp = 2
+  2. B: sale Cherry Shrimp 1
+  3. B: Edit Tank Cherry Shrimp = 0
+  4. B: Edit Tank remove row Cherry Shrimp
+  5. Edit Entry of step 2: date → 0d back
+  => [{"kind":"edit-accepted-not-enough","at":0,"count":1,"f":"date"}]
+
+[1x, seed 8573] edit-accepted-not-enough | et-count added loss et-remove ee-date
+  0. start: two empty tanks
+  1. A: Edit Tank Otocinclus = 16
+  2. A: added Otocinclus 1
+  3. A: loss Otocinclus 17
+  4. A: Edit Tank remove row Otocinclus
+  5. Edit Entry of step 3: date → 7d back
+  => [{"kind":"edit-accepted-not-enough","at":16,"count":17,"f":"date"}]
+
+[1x, seed 8581] edit-accepted-not-enough | added move et-count et-remove ee-type
+  0. start: two empty tanks
+  1. B: added Guppy 1
+  2. move Guppy 1 B→A
+  3. A: Edit Tank Guppy = 2
+  4. A: Edit Tank remove row Guppy
+  5. Edit Entry of step 3: type → sale
+  => [{"kind":"edit-accepted-not-enough","at":1,"count":2,"f":"type"}]
+
+[1x, seed 8604] edit-accepted-not-enough | added ee-tank loss et-remove ee-count
+  0. start: two empty tanks
+  1. B: added Guppy 1
+  2. Edit Entry of step 1: tank → other tank
+  3. A: loss Guppy 1
+  4. A: Edit Tank remove row Guppy
+  5. Edit Entry of step 3: count → 15
+  => [{"kind":"edit-accepted-not-enough","at":1,"count":15,"f":"count"}]
+
+[1x, seed 8606] edit-accepted-not-enough | added move move et-remove ee-type
+  0. start: two empty tanks
+  1. A: added Neon 1
+  2. move Neon 1 A→B
+  3. move Neon 1 B→A
+  4. A: Edit Tank remove row Neon
+  5. Edit Entry of step 3 (2nd half): type → sale
+  => [{"kind":"edit-accepted-not-enough","at":0,"count":1,"f":"type"}]
+
+[1x, seed 8608] edit-accepted-not-enough | added ee-tank sale et-remove ee-count
+  0. start: two empty tanks
+  1. B: added Otocinclus 1
+  2. Edit Entry of step 1: tank → other tank
+  3. A: sale Otocinclus 1
+  4. A: Edit Tank remove row Otocinclus
+  5. Edit Entry of step 3: count → 16
+  => [{"kind":"edit-accepted-not-enough","at":1,"count":16,"f":"count"}]
+
+[1x, seed 8619] edit-accepted-not-enough | added move loss et-remove ee-count
+  0. start: two empty tanks
+  1. B: added Cherry Shrimp 1
+  2. move Cherry Shrimp 1 B→A
+  3. A: loss Cherry Shrimp 1
+  4. A: Edit Tank remove row Cherry Shrimp
+  5. Edit Entry of step 3: count → 17
+  => [{"kind":"edit-accepted-not-enough","at":1,"count":17,"f":"count"}]
+
+[1x, seed 8638] edit-accepted-not-enough | count move sale et-remove ee-date
+  0. start: two empty tanks
+  1. B: count Guppy 1
+  2. move Guppy 1 B→A
+  3. A: sale Guppy 1
+  4. A: Edit Tank remove row Guppy
+  5. Edit Entry of step 3: date → 21d back
+  => [{"kind":"edit-accepted-not-enough","at":0,"count":1,"f":"date"}]
+
+[1x, seed 8641] edit-accepted-not-enough | added sale et-count et-remove ee-date
+  0. start: two empty tanks
+  1. A: added Guppy 2
+  2. A: sale Guppy 1
+  3. A: Edit Tank Guppy = 0
+  4. A: Edit Tank remove row Guppy
+  5. Edit Entry of step 2: date → 0d back
+  => [{"kind":"edit-accepted-not-enough","at":0,"count":1,"f":"date"}]
+
+[1x, seed 8643] edit-accepted-not-enough | et-count move move et-remove ee-date
+  0. start: two empty tanks
+  1. A: Edit Tank Neon = 1
+  2. move Neon 1 A→B
+  3. move Neon 1 B→A
+  4. B: Edit Tank remove row Neon
+  5. Edit Entry of step 3: date → 28d back
+  => [{"kind":"edit-accepted-not-enough","at":0,"count":1,"f":"date"}]
+
+[1x, seed 8648] edit-accepted-not-enough | added move move et-remove ee-count
+  0. start: two empty tanks
+  1. B: added Otocinclus 1
+  2. move Otocinclus 1 B→A
+  3. move Otocinclus 1 A→B
+  4. A: Edit Tank remove row Otocinclus
+  5. Edit Entry of step 3: count → 12
+  => [{"kind":"edit-accepted-not-enough","at":1,"count":12,"f":"count"}]
+
+[1x, seed 8500] edit-accepted-not-enough | et-count added sale et-remove ee-date ee-date
+  0. start: two empty tanks
+  1. B: Edit Tank Otocinclus = 0
+  2. B: added Otocinclus 1
+  3. B: sale Otocinclus 1
+  4. B: Edit Tank remove row Otocinclus
+  5. Edit Entry of step 2: date → 19d back
+  6. Edit Entry of step 3: date → 0d back
+  => [{"kind":"edit-accepted-not-enough","at":0,"count":1,"f":"date"}]
+
+[1x, seed 8555] edit-accepted-not-enough | count added loss et-remove del ee-date
+  0. start: two empty tanks
+  1. A: count Otocinclus 14
+  2. A: added Otocinclus 1
+  3. A: loss Otocinclus 15
+  4. A: Edit Tank remove row Otocinclus
+  5. delete entry of step 2
+  6. Edit Entry of step 3: date → 0d back
+  => [{"kind":"edit-accepted-not-enough","at":14,"count":15,"f":"date"}]

@@ -1,0 +1,7 @@
+test build 90, release says 95: banner "⬆️ Update Available: Build 95 (Tap To Install)" · GitHub asked 1x · tap opens ["https://github.com/StephenEvans0906/ha-animal-room-cards/releases/download/app-latest/fish-room.apk"] · toast "Downloading the update. Open it from the notification to install."
+test build 90, release says 90: banner hidden · GitHub asked 1x
+test build 90, release mid-upload: banner hidden · GitHub asked 1x
+test build 90, notes say 95 but the APK isn't up: banner hidden · GitHub asked 1x
+Play build: banner hidden · GitHub asked 0x
+offline at start, online at resume: banner "⬆️ Update Available: Build 95 (Tap To Install)" · GitHub asked 2x (after resume: 2 asks)
+resume right after a check: banner hidden · GitHub asked 1x (after resume: 1 asks)

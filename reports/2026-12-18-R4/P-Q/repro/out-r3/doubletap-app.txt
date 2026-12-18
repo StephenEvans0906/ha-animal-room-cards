@@ -1,0 +1,16 @@
+Sync Now x2 (gap 0): syncs run = 1 · msg "✅ Synced. nothing to change."
+Sign Out x2 (gap 0): signed in = true · msg "✅ Synced. nothing to change."
+Plan "Sync" x2 (gap 0): syncs run = 1, HA tanks 1, HA log 1
+Undo Last Sync x2 (gap 0): log entries 2 -> 2 · msg ""
+Restore Automatic Backup x2 (gap 0): log entries 2 -> 2 · msg "Restoring puts the phone back as it was on Dec 16, 2026, 9:56 PM. Anything logged since is lost (Undo Last Import can bring it back). Tap again to restore."
+Replace Everything x2 (gap 0): tanks.json written 1 time(s) · msg "✅ Imported 1 tank, 0 log entries and 0 supplies. Changed your mind? Undo Last Import is on this page."
+Reminders "Turn Off Phone Reminders" x2 (gap 0): pref now {"on":false,"time":"09:00"} · button "Turn On Phone Reminders" · toast "✅ Phone Reminders Off"
+Temperature x2 (gap 0): "Temperature: °C" · toast "✅ Temperature In °C"
+Sync Now x2 (gap 150): syncs run = 2 · msg "✅ Synced. nothing to change."
+Sign Out x2 (gap 150): signed in = true · msg "✅ Synced. nothing to change."
+Plan "Sync" x2 (gap 150): syncs run = 2, HA tanks 1, HA log 1
+Undo Last Sync x2 (gap 150): log entries 2 -> 2 · msg ""
+Restore Automatic Backup x2 (gap 150): log entries 2 -> 2 · msg "Restoring puts the phone back as it was on Dec 16, 2026, 9:56 PM. Anything logged since is lost (Undo Last Import can bring it back). Tap again to restore."
+Replace Everything x2 (gap 150): tanks.json written 1 time(s) · msg "✅ Imported 1 tank, 0 log entries and 0 supplies. Changed your mind? Undo Last Import is on this page."
+Reminders "Turn Off Phone Reminders" x2 (gap 150): pref now {"on":false,"time":"09:00"} · button "Turn On Phone Reminders" · toast "✅ Phone Reminders Off"
+Temperature x2 (gap 150): "Temperature: °C" · toast "✅ Temperature In °C"

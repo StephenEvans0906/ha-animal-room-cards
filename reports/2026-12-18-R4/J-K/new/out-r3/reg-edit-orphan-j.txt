@@ -1,0 +1,13 @@
+475 edits tried; 12 changed which rows the tank has:
+2024-12-18 · Community 75g · Added · Cardinals · 12 · $36 {"date":"2024-12-19"}: rows [Neon Tetra, Cardinal Tetra, Corydoras, Otocinclus, Platy] -> [Neon Tetra, Cardinal Tetra, Corydoras, Otocinclus, Platy, Cardinals]
+2024-12-18 · Community 75g · Added · Cardinals · 12 · $36 {"count":13}: rows [Neon Tetra, Cardinal Tetra, Corydoras, Otocinclus, Platy] -> [Neon Tetra, Cardinal Tetra, Corydoras, Otocinclus, Platy, Cardinals]
+2025-01-05 · Community 75g · Count · cory · 6 {"date":"2025-01-06"}: rows [Neon Tetra, Cardinal Tetra, Corydoras, Otocinclus, Platy] -> [Neon Tetra, Cardinal Tetra, Corydoras, Otocinclus, Platy, cory]
+2025-01-05 · Community 75g · Count · cory · 6 {"count":7}: rows [Neon Tetra, Cardinal Tetra, Corydoras, Otocinclus, Platy] -> [Neon Tetra, Cardinal Tetra, Corydoras, Otocinclus, Platy, cory]
+2025-03-05 · Community 75g · Count · Cardinals · 9 {"date":"2025-03-06"}: rows [Neon Tetra, Cardinal Tetra, Corydoras, Otocinclus, Platy] -> [Neon Tetra, Cardinal Tetra, Corydoras, Otocinclus, Platy, Cardinals]
+2025-03-05 · Community 75g · Count · Cardinals · 9 {"count":10}: rows [Neon Tetra, Cardinal Tetra, Corydoras, Otocinclus, Platy] -> [Neon Tetra, Cardinal Tetra, Corydoras, Otocinclus, Platy, Cardinals]
+2025-03-18 · Planted 40B · Added · Nerite Snail · 4 · $12 {"date":"2025-03-19"}: rows [Harlequin Rasbora, Nerites] -> [Harlequin Rasbora, Nerites, Nerite Snail]
+2025-03-18 · Planted 40B · Added · Nerite Snail · 4 · $12 {"count":5}: rows [Harlequin Rasbora, Nerites] -> [Harlequin Rasbora, Nerites, Nerite Snail]
+2025-07-04 · Community 75g · Count · Cardinals · 8 {"date":"2025-07-05"}: rows [Neon Tetra, Cardinal Tetra, Corydoras, Otocinclus, Platy] -> [Neon Tetra, Cardinal Tetra, Corydoras, Otocinclus, Platy, Cardinals]
+2025-07-04 · Community 75g · Count · Cardinals · 8 {"count":9}: rows [Neon Tetra, Cardinal Tetra, Corydoras, Otocinclus, Platy] -> [Neon Tetra, Cardinal Tetra, Corydoras, Otocinclus, Platy, Cardinals]
+2025-11-23 · Planted 40B · Added · Nerite Snail · 7 · $14 {"date":"2025-11-24"}: rows [Harlequin Rasbora, Nerites] -> [Harlequin Rasbora, Nerites, Nerite Snail]
+2025-11-23 · Planted 40B · Added · Nerite Snail · 7 · $14 {"count":8}: rows [Harlequin Rasbora, Nerites] -> [Harlequin Rasbora, Nerites, Nerite Snail]

@@ -1,0 +1,9 @@
+Undo Last Sync, taps 700 ms: log entries 2 -> 0 · msg "✅ Phone restored to before the last sync: 1 tank, 0 log entries, 0 supplies."
+Restore Automatic Backup, taps 700 ms: log entries 2 -> 0 · msg "✅ Restored the automatic backup from Dec 16, 2026, 10:01 PM: 1 tank, 0 log entries, 0 supplies."
+Sign Out, taps 700 ms: signed in = false · button "Sign Out" · msg "Signed out of Home Assistant. Phone data is unchanged."
+Temperature, taps 700 ms: "Temperature: °F"
+Undo Last Sync, taps 300+300 ms: log entries 2 -> 0 · msg "✅ Phone restored to before the last sync: 1 tank, 0 log entries, 0 supplies."
+Restore Automatic Backup, taps 300+300 ms: log entries 2 -> 0 · msg "✅ Restored the automatic backup from Dec 16, 2026, 10:02 PM: 1 tank, 0 log entries, 0 supplies."
+Sign Out, taps 300+300 ms: signed in = false · button "Sign Out" · msg "Signed out of Home Assistant. Phone data is unchanged."
+Temperature, taps 300+300 ms: "Temperature: °F"
+Preview Free x2 (gap 0): "Preview Free Version" -> "Show Pro Again" · toast "✅ Showing The Free Version" · hidden false

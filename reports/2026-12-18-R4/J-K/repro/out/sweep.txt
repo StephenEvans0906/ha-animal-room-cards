@@ -1,0 +1,390 @@
+{
+ "rows": 21,
+ "firstTouch": [],
+ "editTankNoop": null,
+ "deletes": {
+  "total": 239,
+  "sameAsOld": 195,
+  "refused": [],
+  "differCount": 44,
+  "differ": [
+   {
+    "entry": "2024-12-18 · Community 75g · Added · Corydoras · 6 · $30 (no fx)",
+    "newRules": [],
+    "oldRules": [
+     "Community 75g / Corydoras: 4 -> 0"
+    ],
+    "oldKept": null
+   },
+   {
+    "entry": "2024-12-21 · Shrimp Rack 1 · Added · Cherry Shrimp · 20 · $40 (no fx)",
+    "newRules": [
+     "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2025-01-07 · Shrimp Rack 1 · Birth · cherry shrimp · 7 (no fx) (voice)",
+    "newRules": [
+     "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2025-01-22 · Shrimp Rack 1 · Sale · Cherry Shrimp · 5 · $24 (no fx)",
+    "newRules": [
+     "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2025-02-13 · Shrimp Rack 1 · Count · Cherry Shrimp · 21 (no fx)",
+    "newRules": [
+     "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2025-02-16 · Betta 5g · Added · Nerite Snail · 2 · $6 (no fx)",
+    "newRules": [],
+    "oldRules": [
+     "Betta 5g / Nerite Snail: 5 -> 3"
+    ],
+    "oldKept": null
+   },
+   {
+    "entry": "2025-03-02 · Shrimp Rack 1 · Birth · Cherry Shrimp · 3 (no fx)",
+    "newRules": [
+     "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2025-04-03 · Shrimp Rack 1 · Birth · Cherry Shrimp · 2 (no fx)",
+    "newRules": [
+     "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2025-04-17 · Quarantine 10g · Added · Neon Tetra · 10 · $20 (no fx)",
+    "newRules": [],
+    "oldRules": [
+     "Quarantine 10g / Neon Tetra: 7 -> 0"
+    ],
+    "oldKept": null
+   },
+   {
+    "entry": "2025-04-28 · Shrimp Rack 1 · Birth · Cherry Shrimp · 5 (no fx)",
+    "newRules": [
+     "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2025-05-25 · Shrimp Rack 1 · Sale · Cherry Shrimp · 3 · $10 (no fx)",
+    "newRules": [
+     "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2025-06-16 · Shrimp Rack 1 · Birth · Cherry Shrimp · 7 (no fx)",
+    "newRules": [
+     "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2025-07-03 · Shrimp Rack 1 · Sale · Cherry Shrimp · 5 · $11 (no fx)",
+    "newRules": [
+     "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2025-07-04 · Community 75g · Count · Cardinals · 8 (no fx) (voice)",
+    "newRules": [
+     "Community 75g / Cardinal Tetra: 6 -> 5"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2025-08-31 · Shrimp Rack 1 · Birth · Cherry Shrimp · 10 (no fx)",
+    "newRules": [
+     "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2025-10-11 · Shrimp Rack 1 · Sale · Cherry Shrimp · 9 · $30 (no fx)",
+    "newRules": [
+     "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2025-10-17 · Shrimp Rack 1 · Count · Cherry Shrimp · 26 (no fx)",
+    "newRules": [
+     "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2025-11-11 · Shrimp Rack 1 · Birth · Cherry Shrimp · 7 (no fx)",
+    "newRules": [
+     "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2025-11-15 · Shrimp Rack 1 · Count · Cherry Shrimp · 29 (no fx)",
+    "newRules": [
+     "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2025-11-24 · Shrimp Rack 1 · Birth · Cherry Shrimp · 5 (no fx)",
+    "newRules": [
+     "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2025-11-29 · Shrimp Rack 1 · Sale · cherry · 5 · $36 (no fx) (voice)",
+    "newRules": [
+     "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2025-12-08 · Quarantine 10g · Added · Neon Tetra · 6 · $16 (no fx)",
+    "newRules": [
+     "Quarantine 10g / Neon Tetra: 7 -> 5"
+    ],
+    "oldRules": [
+     "Quarantine 10g / Neon Tetra: 7 -> 1"
+    ],
+    "oldKept": null
+   },
+   {
+    "entry": "2025-12-25 · Shrimp Rack 1 · Loss · Cherry Shrimp · 1 (no fx)",
+    "newRules": [
+     "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-01-09 · Shrimp Rack 1 · Birth · Cherry Shrimp · 7 (no fx)",
+    "newRules": [
+     "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-01-24 · Shrimp Rack 1 · Loss · Cherry Shrimp · 1 (no fx)",
+    "newRules": [
+     "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-02-21 · Shrimp Rack 1 · Loss · Cherry Shrimp · 1 (no fx)",
+    "newRules": [
+     "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-03-28 · Shrimp Rack 1 · Birth · Cherry Shrimp · 7 (no fx)",
+    "newRules": [
+     "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-05-08 · Betta 5g · Added · Nerite Snail · 3 · $29 (no fx)",
+    "newRules": [
+     "Betta 5g / Nerite Snail: 5 -> 3"
+    ],
+    "oldRules": [
+     "Betta 5g / Nerite Snail: 5 -> 2"
+    ],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-05-16 · Planted 40B · Count · Nerites · 7 (no fx)",
+    "newRules": [
+     "Planted 40B / Nerites: 4 -> 6"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-05-22 · Community 75g · Loss · neons · 2 (no fx) (voice)",
+    "newRules": [
+     "Community 75g / Neon Tetra: 28 -> 30"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-05-31 · Shrimp Rack 1 · Sale · Cherry Shrimp · 3 · $30 (no fx)",
+    "newRules": [
+     "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-06-10 · Shrimp Rack 1 · Birth · Cherry Shrimp · 2 (no fx)",
+    "newRules": [
+     "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-07-06 · Shrimp Rack 1 · Sale · Cherry Shrimp · 3 · $46 (no fx)",
+    "newRules": [
+     "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-08-03 · Shrimp Rack 1 · Sale · Cherry Shrimp · 3 · $31 (no fx)",
+    "newRules": [
+     "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-08-13 · Shrimp Rack 2 · Sale · blue dream · 7 · $50 (no fx) (voice)",
+    "newRules": [
+     "Shrimp Rack 2 / Blue Dream Shrimp: 31 -> 38"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-08-14 · Community 75g · Count · Platy · 5 (no fx)",
+    "newRules": [
+     "Community 75g / Platy: 4 -> 5"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-08-18 · Cichlid 55 · Loss · apisto · 1 (no fx) (voice)",
+    "newRules": [
+     "Cichlid 55 / Apistogramma: 43 -> 44"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-08-19 · Shrimp Rack 1 · Sale · Cherry Shrimp · 3 · $42 (no fx)",
+    "newRules": [
+     "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-10-05 · Cichlid 55 · Birth · apisto · 7 (no fx) (voice)",
+    "newRules": [
+     "Cichlid 55 / Apistogramma: 43 -> 36"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-10-12 · Pond Tub · Count · Ricefish · 46 (no fx)",
+    "newRules": [
+     "Pond Tub / Ricefish: 50 -> 42"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-10-30 · Shrimp Rack 1 · Birth · Cherry Shrimp · 9 (no fx)",
+    "newRules": [
+     "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-11-01 · Shrimp Rack 1 · Birth · Cherry Shrimp · 3 (no fx)",
+    "newRules": [
+     "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-12-02 · Shrimp Rack 1 · Sale · Cherry Shrimp · 3 · $24",
+    "newRules": [
+     "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-12-18 · Guppy Grow-out · Count · Guppy · 30",
+    "newRules": [
+     "Guppy Grow-out / Guppy: 30 -> 27"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   }
+  ]
+ },
+ "editCount": {
+  "total": 239,
+  "ok": 235,
+  "refused": {
+   "Only N <row> On <date>": {
+    "n": 4,
+    "examples": [
+     "2025-05-18 · Quarantine 10g · Loss · Neon Tetra · 1",
+     "2025-12-13 · Old 29g · Moved Out · Platy · 8",
+     "2026-04-12 · Betta 5g · Loss · Betta · 1",
+     "2026-04-12 · Betta 5g · Loss · Nerite Snail · 5"
+    ]
+   }
+  },
+  "movedOtherRows": []
+ },
+ "editDate": {
+  "total": 239,
+  "ok": 236,
+  "refused": {}
+ }
+}

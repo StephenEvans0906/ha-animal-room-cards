@@ -1,0 +1,5 @@
+toast: ✅ Samples Cleared · Kept Betta 5 (Only Your Own Entries Kept)
+kept tank: Betta 5 row: {"name":"Betta","count":1}
+livestock log entries left for this tank: 0
+fish_recount (runs after every sync) -> {"ok":true,"changed":[],"notes":[],"summary":"Nothing To Recount"}
+Betta 5 livestock after recount: [["Betta",1]]

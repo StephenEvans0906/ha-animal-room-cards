@@ -1,0 +1,6 @@
+toast: ✅ Samples Cleared · Kept Betta 5 (Only Your Own Entries Kept)
+kept tank: Betta 5 row: {"name":"Betta","count":1}
+livestock log entries left for this tank: 0
+Loss 1 Betta -> {"ok":true,"summary":"2026-12-18 · Betta 5 · Loss · Betta · 1","tank":"Betta 5","id":"app-1797630893081"}
+Added 2 Betta -> true row count now 2 (expected 3)
+BUG REPRODUCED
