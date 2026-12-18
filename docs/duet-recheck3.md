@@ -17,4 +17,5 @@ Test the latest commit on branch `counts-from-log`. Your campaign 2 reports (R2,
    - double-tap guards;
    - Back asking before discarding;
    - the accessibility changes (names, focus, aria-live).
-4. Report release blockers first, then a short list of everything else. The known and accepted items are the same as in R2.
+4. Also accepted: J2's recount-only case, where an old phone app (build 81 or older) saves Edit Tank after the new dashboard, and a recount runs before any new log on that row. Stephen updates both at once.
+5. Report release blockers first, then a short list of everything else. The known and accepted items are the same as in R2.
