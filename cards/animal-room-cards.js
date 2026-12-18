@@ -1148,12 +1148,21 @@ class FishRoomCard extends RoomCardBase {
     }
     return out;
   }
+  // The model only depends on the three lists and today's date, so it is rebuilt only when one of those changes
+  // (a list that changes is always replaced by a new array, never edited in place).
   _model() {
+    const a = this._items(F_LOG), b = this._items(F_TANKS), c = this._items(F_SUP), today = todayStr(), tu = TU, k = this._modelKey; // TU (shown temperature unit) also changes the tests' in-range checks
+    if (k && k.a === a && k.b === b && k.c === c && k.today === today && k.tu === tu) return this._modelVal;
+    this._modelVal = this._buildModel(); this._modelKey = { a, b, c, today, tu }; this._modelBuilds = (this._modelBuilds || 0) + 1;
+    return this._modelVal;
+  }
+  _buildModel() {
     const logs = this._items(F_LOG).filter((l) => l && typeof l === "object").map((l) => ({ ...l, _d: cleanLog(parse(l.description)) })).sort((a, b) => (a._d.sortKey || 0) - (b._d.sortKey || 0));
     const today = todayStr();
+    const byTank = new Map(); for (const l of logs) { const g = byTank.get(l._d.tankId); if (g) g.push(l); else byTank.set(l._d.tankId, [l]); }
     const build = (it) => {
       const t = cleanTank(parse(it.description), it.summary); t.uid = it.uid;
-      const mine = logs.filter((l) => l._d.tankId === t.id);
+      const mine = byTank.get(t.id) || [];
       // schedules and "last time" lines only use entries with a real date
       const dated = mine.filter((l) => l._d.date);
       const last = (ty) => { for (let i = dated.length - 1; i >= 0; i--) if (dated[i]._d.type === ty) return dated[i]; return null; };
