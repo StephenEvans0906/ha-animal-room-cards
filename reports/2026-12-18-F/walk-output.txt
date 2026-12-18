@@ -1,0 +1,269 @@
+
+=== 1. First run ===
+Main page head: Welcome To SiphonAdd a tank to start logging water changes, tests, feeding, livestock and spending. Everything is saved on this phone.➕ Add Your First Tank🐟 Try Sample Tanks
+Data page visible on first run? false card visible? true
+
+=== 2. Sample Tanks ===
+• Try Sample Tanks
+    toast: ✅ Sample Tanks Added. Clear Them Any Time From The Banner.
+tiles: [
+  'Sample: Planted 2929 gal WC Due Today Last WC 7d Ago · 30% 8',
+  'Sample: Betta 55 gal WC Overdue 2d Last WC 9d Ago · 50% 1 Be',
+  'Sample: Shrimp Rack10 gal WC In 10d Last WC 4d Ago · 20% ≈35'
+]
+• Open a sample tank
+    (no toast)
+• Close popup
+    (no toast)
+• Open Money (samples)
+    (no toast)
+Money popup text: Money✕ ShowAll TimeThis Year (2026)All Time In$25 from 1 saleAll Time Spent$30Net−$5This Year In$25This Year Spent$30Every SaleDecember 2026 · $25Blue Dream Neocaridina × 10$25Dec 18 · Sample: Shrimp Rack · → Local Fish Club ✏️✕By TankSample: Shrimp Rack$25 in (10 sold) · $30 spent · −$5Dec 18Spending by CategoryShrimp$30Every Purchase (1)Starter Colony$30Dec 18 · Sample: Shrimp Rack ✏️✕BuyersLocal Fish Club$25 · last Dec 18Sample: Shrimp Rack 🧾 Purchase💵 Sale ⬇️ Export Money On The Main PageAuto (Big Once Something Is Sold)Always BigAlways Small
+• Close Money
+    (no toast)
+• Clear Samples (first tap arms it)
+    (no toast)
+    button now: Tap Again To Clear
+• Clear Samples (second tap)
+    toast: ✅ Samples Cleared
+    tanks left: 0 welcome back? true samples button back? true
+
+=== 3. First real tank ===
+• Add Your First Tank
+    (no toast)
+Add Tank form text: Add a TankSave✕ Name GroupFishAmphibianInvertShrimpOther Planned (Not Set Up Yet) Water Change Reminders?🔔 Remind Me Every 7 Days📋 Just Track (No Reminders) Water Change Every (Days)Blank or 0: no reminders; the tank still shows days since the last water change. Test Every (Days)Optional. Blank: no water test reminders. Size (Optional)VolumegalL Dimensions (L × W × H)incm Strain / LineStartedStart Note LivestockNameCountLeave Count blank if you don't know it. Animals with a count are logged as Added on the start date, with what you paid.+ Add Livestock Equipment To MaintainLeave days blank to use the default for that kind, or 0 for no schedule.+ Add Equipment Water PresetNone (No Targets)Tropical CommunityPlanted (CO2)Neocaridina ShrimpCaridina ShrimpLivebearersAfrican Cichlid (Rift Lake)Soft / Acidic (Discus, Tetras)Goldfish / ColdwaterAxolotlBrackishSaltwater (Fish Only / Reef)Custom Water Values To TrackPicking a preset fills these in; change any target. Leave Min or Max blank for no limit. With none, the tank tracks Temp, pH, Ammonia, Nitrite, Nitrate, GH, KH with no targets.+ Add Water Value Feed Every (Days, Blank = No Schedule)Usual Food Fasting DaysSunMonTueWedThuFriSat Regular DosesEach regular dose gets a one-tap button on the tank.+ Add Dose More Notes (Stock, Equipment, Lights, Plants, Notes) Stock NotesEquipment NotesLightsPlantsNotes CancelSave
+• Save with no name
+    toast: ⚠️ Give It A Name
+• Remind Me Every 7 Days
+    toast: ✅ Reminders Every 7 Days
+• Save first tank
+    toast: ✅ Added Living Room 40
+Main page summary: 🐟 SiphonAll Tanks Current1 tank. Tap one to log or see its setup. 🧾 Purchase💵 Sale➕ Tank 💰 MoneyPurchases & Sales ›Fish Living Room 40 No Water Change Logged No Livestock Listed Supplies➕ SupplyNo supplies tracked yet. Add food, filter media, test kits and meds to get low-stock and expiry flags. ⬇️ Export
+
+=== 4. Logging ===
+• Open the tank
+    (no toast)
+Tank popup text: Living Room 40✕ No Water Change Logged 💧 20% WC💧 30% WC💧 50% WC 🍽️ Fed📊 Test🧽 Filter✂️ Trim🧪 Dosed StatusLast Water Change— Last Filter Clean— Last Tested— Last Fed— StartedNot Recorded (✏️ Edit to add) LivestockNo livestock listed. ✏️ Edit to add.Water TestsNot Tested Yet: Temp, pH, Ammonia, Nitrite, Nitrate, GH, KHNo tests logged yet. Tap 📊 Test to log one.✏️ Edit to pick a water preset and set targets. Log SomethingWater ChangeTestFedLossBirthBerriedMoltFilter CleanDoseSaleExpenseCountAddedNoteTrim NoteDate Log RecentNothing logged yet. Tank DetailsWater ChangesEvery 7 Days ✏️ Edit↪️ Move🗄️ Archive
+• 💧 30% WC
+    toast: ✅ Logged: 2026-12-18 · Living Room 40 · Water Change · 30%
+• Log Added: Neon Tetra x12 $30
+    toast: ✅ Logged: 2026-12-18 · Living Room 40 · Added · Neon Tetra · 12 · $30 · Neon Tetra added to this tank's livestock
+    livestock now: [ 'Neon Tetra12' ]
+• Log Loss: Neon Tetra x1
+    toast: ✅ Logged: 2026-12-18 · Living Room 40 · Loss · Neon Tetra · 1
+• Log Birth: Neon Tetra x5
+    toast: ✅ Logged: 2026-12-18 · Living Room 40 · Birth · Neon Tetra · 5
+• Log with nothing typed (Loss, no count)
+    toast: ✅ Logged: 2026-12-18 · Living Room 40 · Loss · Neon Tetra · Count Not Changed
+• Close tank
+    (no toast)
+• Open 💵 Sale
+    (no toast)
+Sale form text: Sale✕ For Which TankGeneral (No Tank)Living Room 40WhatChoose…Neon Tetra➕ New Kind How Many Total Received $ Buyer CategoryShrimpFishSnailsInvertsPlantsEquipmentOther Note (Optional) Date Save
+• Save sale with nothing picked
+    toast: ⚠️ Choose What You Sold
+• Sale: 4 Neon Tetra, $12, buyer Club
+    toast: ✅ Logged: Fri, Dec 18 · Living Room 40 · Sale · Neon Tetra · 4 · $12
+• Open 🧾 Purchase
+    (no toast)
+Purchase form text: Purchase✕ Livestock, plants, food, filters, meds: anything you paid for. For animals, choose the tank they went into and its livestock count updates. For Which TankGeneral (No Tank)Living Room 40CategoryShrimpFishSnailsInvertsPlantsEquipmentFoodSuppliesMeds / WaterOtherWhatChoose…Neon Tetra➕ New KindAdds to this tank's livestock count.How ManyTotal Paid $Note (Optional) Date Save
+• Save purchase with nothing typed
+    toast: ⚠️ Choose What You Bought
+• Purchase: Fluval filter $89.99
+    toast: ✅ Logged: Fri, Dec 18 · Living Room 40 · Expense · Fluval 207 Filter · $89.99
+
+=== 5. Move ===
+• Add a second tank
+    toast: ✅ Added Quarantine 10
+• Open tank → ↪️ Move
+    (no toast)
+Move form text: Move Livestock✕ From Living Room 40 Destination TankQuarantine 10 LivestockNeon Tetra Count Date CancelSave
+• Move with nothing chosen
+    toast: ⚠️ Enter How Many To Move
+• Move 3 Neon Tetra to Quarantine 10
+    toast: ✅ Moved 3 Neon Tetra To Quarantine 10
+
+=== 6. Edit Tank, Edit Entry, Delete ===
+• ✏️ Edit (tank)
+    (no toast)
+Edit Tank text: Edit Living Room 40Save✕ Name GroupFishAmphibianInvertShrimpOther Planned (Not Set Up Yet) Water Change Every (Days)Blank or 0: no reminders; the tank still shows days since the last water change. Test Every (Days)Optional. Blank: no water test reminders. Size (Optional)VolumegalL Dimensions (L × W × H)incm Strain / LineStartedStart Note LivestockNameCount✕Paid $ For These (Optional)Leave Count blank if you don't know it.+ Add Livestock Equipment To MaintainLeave days blank to use the default for that kind, or 0 for no schedule.+ Add Equipment Water PresetNone (No Targets)Tropical CommunityPlanted (CO2)Neocaridina ShrimpCaridina ShrimpLivebearersAfrican Cichlid (Rift Lake)Soft / Acidic (Discus, Tetras)Goldfish / ColdwaterAxolotlBrackishSaltwater (Fish Only / Reef)Custom Water Values To TrackPicking a preset fills these in; change any target. Leave Min or Max blank for no limit. With none, the tank tracks Temp, pH, Ammonia, Nitrite, Nitrate, GH, KH with no targets.+ Add Water Value Feed Every (Days, Blank = No Schedule)Usual Food Fasting DaysSunMonTueWedThuFriSat Regular DosesEach regular dose gets a one-tap button on the tank.+ Add Dose More Notes (Stock, Equipment, Lights, Plants, Notes) Stock NotesEquipment NotesLightsPlantsNotes CancelSave
+• Edit Tank: save with no change
+    toast: No Changes
+• Edit Tank: WC every 10 days, save
+    toast: ✅ Saved Living Room 40
+    recent entries with edit buttons: 8 [
+  'Dec 18 · Moved Out · Neon Tetra · 3Moved to Quarantine 10 ✏️✕',
+  'Dec 18 · Expense · Fluval 207 Filter · $89.99 ✏️✕',
+  'Dec 18 · Sale · Neon Tetra · 4 · $12 · → Club ✏️✕',
+  'Dec 18 · Loss · Neon Tetra ✏️✕',
+  'Dec 18 · Birth · Neon Tetra · 5 ✏️✕',
+  'Dec 18 · Loss · Neon Tetra · 1 ✏️✕',
+  'Dec 18 · Added · Neon Tetra · 12 · $30 ✏️✕',
+  'Dec 18 · Water Change · 30% ✏️✕'
+]
+• Open Edit Entry (Loss)
+    (no toast)
+Edit Entry text: Living Room 40✕ WC In 10d · Next Mon, Dec 28 💧 20% WC💧 30% WC💧 50% WC 🍽️ Fed📊 Test🧽 Filter✂️ Trim🧪 Dosed StatusLast Water ChangeFri, Dec 18 · 30% Last Filter Clean— Last Tested— Last Fed— StartedNot Recorded (✏️ Edit to add) LivestockNeon Tetra9Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.Water TestsNot Tested Yet: Temp, pH, Ammonia, Nitrite, Nitrate, GH, KHNo tests logged yet. Tap 📊 Test to log one.✏️ Edit to pick a water preset and set targets. Log SomethingWater ChangeTestFedLossBirthBerriedMoltFilter CleanDoseSaleExpenseCountAddedNoteTrim NoteDate Log RecentDec 18 · Moved Out · Neon Tetra · 3Moved to Quarantine 10 ✏️✕Dec 18 · Expense · Fluval 207 Filter · $89.99 ✏️✕Dec 18 · Sale · Neon Tetra · 4 · $12 · → Club ✏️✕Editing 2026-12-18 · Living Room 40 · Loss · Neon Tetra DateTankGeneral (No Tan
+• Edit Entry: save unchanged
+    toast: No Changes
+• Edit Entry: count 1 → 2, save
+    toast: ✅ Saved: 2026-12-18 · Living Room 40 · Loss · Neon Tetra · 2 · Neon Tetra Now 7
+    delete buttons: 8 [ '✕ aria=Delete', '✕ aria=Delete', '✕ aria=Delete' ]
+• Delete: first tap
+    (no toast)
+    after first tap: Delete?
+• Delete: second tap
+    toast: 🗑️ Deleted: 2026-12-18 · Living Room 40 · Moved Out · Neon Tetra · 3 · Neon Tetra Now 10 · The Other Half Is Still In Recent
+
+=== 7. Money ===
+• Open 💰 Money
+    (no toast)
+Money text: Money✕ ShowAll TimeThis Year (2026)All Time In$12 from 1 saleAll Time Spent$119.99Net−$107.99This Year In$12This Year Spent$119.99Every SaleDecember 2026 · $12Neon Tetra × 4$12Dec 18 · Living Room 40 · → Club ✏️✕By TankLiving Room 40$12 in (4 sold) · $119.99 spent · −$107.99Dec 18Spending by CategoryEquipment$89.99Fish$30Every Purchase (2)Fluval 207 Filter$89.99Dec 18 · Living Room 40 ✏️✕Neon Tetra × 12$30Dec 18 · Living Room 40 · Livestock Added ✏️✕BuyersClub$12 · last Dec 18Living Room 40 🧾 Purchase💵 Sale ⬇️ Export Money On The Main PageAuto (Big Once Something Is Sold)Always BigAlways Small
+• Money On The Main Page → Always Big
+    toast: ✅ Money On The Main Page: Always Big
+• Money ⬇️ Export
+    (no toast)
+Export text: Export✕ Spreadsheet files (CSV) open in Excel, Google Sheets or Numbers. Full LogEvery entry, one row each (8)ShareCopy Sales & ExpensesOne year, for taxes2026ShareCopy Full BackupTanks, log, supplies and notes (JSON)ShareCopy
+• Export: Share
+    toast: ✅ Shared siphon-log-2026-12-18.csv
+• Export: Share
+    toast: ✅ Shared siphon-money-2026.csv
+• Export: Share
+    toast: ✅ Shared siphon-backup-2026-12-18.json
+
+=== 8. Backup & Phone Data: reminders, feedback ===
+• ⚙️ Backup & Phone Data
+    (no toast)
+    cards visible: [ 'onphone', 'importcard', 'procard', 'remcard', 'unitcard', 'fbcard' ]
+    Pro text: ⭐ Pro: unlocked on this test build.
+    auto info: Automatic Backup: None Yet (Made Weekly)
+• Turn On Phone Reminders
+    toast: ✅ Phone Reminders On: 9:00 AM On Days Something Is Due
+    status: Next Reminder: Mon, Dec 28 At 9:00 AM. | scheduled: 4 [ 'Siphon — 1 WC Due', 'Siphon — 1 WC Due' ]
+• Send A Test Reminder
+    toast: ✅ Test Reminder Coming In 5 Seconds
+• Change reminder time to 07:30
+    toast: ✅ Phone Reminders On: 7:30 AM On Days Something Is Due
+• Turn On with notifications denied
+    toast: ✅ Phone Reminders Off
+    status: 
+Error: Not implemented: navigation (except hash changes)
+• ✉️ Send Feedback
+    toast: Opening your email app…
+    opened: [ 'share:siphon-backup-2026-12-18.json' ]
+• Temperature: °F → °C
+    toast: ✅ Temperature In °C
+• Paste Backup (open)
+    (no toast)
+• Check Backup with empty box
+    (no toast)
+• Check Backup with junk text
+    (no toast)
+    msg: ⚠️ That isn't a Siphon backup (not readable JSON).
+    back button: 🐟 Open Siphon
+• 🐟 Open Siphon
+    (no toast)
+
+=== 9. Free version ===
+• Free: add tank 1
+    toast: ✅ Added Tank 1
+• Free: add tank 2
+    toast: ✅ Added Tank 2
+• Free: add tank 3
+    toast: ✅ Added Tank 3
+• Free: add tank 4
+    toast: ✅ Added Tank 4
+• Free: add tank 5
+    toast: ✅ Added Tank 5
+• Free: add tank 6  !! ERROR no tank form: ⭐ Siphon Pro✕
+      Siphon Free covers 5 tanks, and you have 5 active. Siphon Pro unlocks unlimited tanks, past years in Money and phone reminders, for one payment.
+      Or archive a tank you no longer use to free a slot. Archived tanks keep all their history.
+      ⭐ Get Siphon Pro
+    (no toast)
+Limit popup: ⭐ Siphon Pro✕ Siphon Free covers 5 tanks, and you have 5 active. Siphon Pro unlocks unlimited tanks, past years in Money and phone reminders, for one payment. Or archive a tank you no longer use to free a slot. Archived tanks keep all their history. ⭐ Get Siphon Pro
+• Get Siphon Pro
+    toast: ⭐ Siphon Pro Comes With The Play Store Release
+• Data page (free)
+    (no toast)
+    remcard visible (free): true | fbcard: true | Pro text: ⭐ Pro: unlocked on this test build.
+
+=== 10. More ===
+    after move 4 Guppy: Main 40 = 6 | Grow Out 20 = 4
+• Delete the Moved Out entry (tap twice)
+    toast: 🗑️ Deleted: 2026-12-18 · Main 40 · Moved Out · Guppy · 4 · Guppy Now 10 · The Other Half Is Still In Recent
+    after deleting Moved Out: Main 40 = 10 | Grow Out 20 = 4 (10 guppies in all before)
+• 🗄️ Archive (first tap)
+    (no toast)
+    button now: Tap Again To Archive
+• 🗄️ Archive (second tap)
+    toast: ✅ Archived Grow Out 20
+    popup still open? false | archived section: Archived: Grow Out 20 ⬇️ Export 
+• Open archived tank
+    (no toast)
+• ♻️ Unarchive
+    toast: ✅ Unarchived Grow Out 20
+• Add a planned tank
+    toast: ✅ Added Future 75
+    planned popup: Future 75✕ Planned ▶️ Start This Tank StatusLast Water Change— Last Filter Clean— Last Tested— Last Fed— StartedNot Recorded (✏️ Edit to add) LivestockNo livestock listed. ✏️ Edit to add. Log SomethingWater ChangeTestFedLossBirthBerriedMoltFilter CleanDoseSaleExpenseCountAddedNoteTrim NoteDate Log R
+• ▶️ Start This Tank
+    toast: ✅ Started Future 75
+• ➕ Supply (open)
+    (no toast)
+    supply form: Add a Supply✕ Name On HandUnit Low When At or BelowExpires Note (Optional) Purchases whose name matches a supply can add to its count (tick Add To Supplies on the Purchase form). CancelSave
+• Supply: save empty
+    toast: ⚠️ Give The Supply A Name
+• Supply: Prime, 1 bottle, low at 1
+    toast: ✅ Added Seachem Prime
+• Supply +
+    toast: ✅ Seachem Prime: 2
+• Supply −
+    toast: ✅ Seachem Prime: 1
+• Supply: Delete (first tap)
+    (no toast)
+    button now: Tap Again To Delete
+• Supply: Delete (second tap)
+    toast: 🗑️ Deleted: Seachem Prime
+• Data page
+    (no toast)
+• Turn On Phone Reminders (notifications denied)
+    toast: ⚠️ Notifications Are Off For Siphon: Open Android Settings › Apps › Siphon › Notifications And Turn Them On, Then Tap Again
+    button: Turn On Phone Reminders | status: (none)
+• Add a real tank while samples show
+    toast: ✅ Added My Real Tank
+• Log a 30% WC on a sample tank
+    toast: ✅ Logged: 2026-12-18 · Sample: Planted 29 · Water Change · 30%
+• Clear Samples with real data mixed in
+    toast: ✅ Samples Cleared · Kept Planted 29 (Their Sample Entries Stay)
+    tanks left: [ 'Planted 29', 'My Real Tank' ]
+
+=== Actions that gave no toast ===
+  - Check Backup with empty box
+  - Check Backup with junk text
+
+=== Labels, titles and buttons that aren't Title Case ===
+  [banner] "You're looking at sample tanks.Clear Samples"  (samples main) → looking, at, sample, tanks.Clear
+  [label] "Spending by Category"  (money (samples)) → by
+  [title] "Add a Tank"  (add tank form) → a
+  [option] "in"  (add tank form) → in
+  [option] "cm"  (add tank form) → cm
+  [option] "pinches"  (log form: feed) → pinches
+  [option] "pellets"  (log form: feed) → pellets
+  [option] "cubes"  (log form: feed) → cubes
+  [option] "wafers"  (log form: feed) → wafers
+  [option] "scoops"  (log form: feed) → scoops
+  [option] "tsp"  (log form: feed) → tsp
+  [option] "tablets"  (log form: feed) → tablets
+  [option] "drops"  (log form: dose) → drops
+  [option] "pumps"  (log form: dose) → pumps
+  [option] "capfuls"  (log form: dose) → capfuls
+  [label] "What happened"  (edit entry) → happened
+  [label] "How many"  (edit entry) → many
+  [title] "Add a Supply"  (supply form) → a
+  [label] "Low When At or Below"  (supply form) → or
+
+=== Toast texts that aren't Title Case (short ones only) ===
+  "✅ Shared siphon-log-2026-12-18.csv" → siphon-log-2026-12-18.csv
+  "✅ Shared siphon-money-2026.csv" → siphon-money-2026.csv
+  "✅ Shared siphon-backup-2026-12-18.json" → siphon-backup-2026-12-18.json
+  "Opening your email app…" → your, email, app
+
+80 steps, 262 distinct texts seen.
