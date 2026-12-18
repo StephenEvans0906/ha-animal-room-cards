@@ -172,7 +172,7 @@ const listOf = (w, name) => JSON.parse(w.localStorage.getItem(`fishroom/${name}.
   const card3 = d.w.document.querySelector("fish-room-card");
   card3.shadowRoot.getElementById("exportopen").click(); await tick();
   card3.shadowRoot.getElementById("ex_log").click(); await tick(80);
-  assert.ok(/^⚠️ Couldn't share siphon-log-.*: the share screen was closed\. Try Copy\.$/.test(txt(d.$("toasttext"))), txt(d.$("toasttext")));
+  assert.strictEqual(txt(d.$("toasttext")), "Not Shared", "closing the share screen is not a warning");
   console.log("test36 ok");
   process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

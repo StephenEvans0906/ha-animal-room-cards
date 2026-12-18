@@ -9,14 +9,17 @@
 //     `updated` wins (a tie goes to Home Assistant).
 // The planner is pure; runSync() fetches, plans, writes both sides, verifies, and returns what happened.
 (function (root, factory) {
-  const api = factory();
+  const api = factory(root);
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.FishSync = api;
-})(typeof self !== "undefined" ? self : this, function () {
+})(typeof self !== "undefined" ? self : this, function (root) {
+  const FS = () => (typeof module === "object" && module.exports ? require("./store.js") : root.FishStore);
   const LISTS = ["tanks", "log", "supplies"];
   const ENTITY = { tanks: "todo.fish_tanks", log: "todo.fish_log", supplies: "todo.fish_supplies", deleted: "todo.fish_deleted" };
   const STATE_FILE = "sync-state.json";
   const SNAPSHOT_FILE = "before-last-sync.json";
+  const IMPORT_FILE = "before-import.json"; // the phone as it was before the last import (Undo Last Import); a sync never touches it
+  const HA_COPY_FILE = "before-ha-change.json"; // Home Assistant's lists as they were before a sync that removed records there
 
   const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
   const parse = (s) => { try { const v = JSON.parse(s); return isObj(v) ? v : null; } catch (e) { return null; } };
@@ -67,7 +70,13 @@
     const goneAt = { ...(l.goneAt && typeof l.goneAt === "object" ? l.goneAt : {}), ...(w.goneAt && typeof w.goneAt === "object" ? w.goneAt : {}) };
     return { ...win, description: JSON.stringify({ ...w, gone: [...wg, ...add], goneAt }) };
   }
-  function planSync({ phone, ha, base, now = Date.now() }) {
+  // lostLists: lists whose phone files went missing: the last sync's memory of them is ignored, so their records are
+  //   copied back from Home Assistant instead of being read as "deleted on the phone".
+  // phoneWins: base is Home Assistant as it is now, and the phone is what's right (after an import or restore): phone
+  //   differences are pushed, Home Assistant's own records are removed (with deletion records), and its old deletion
+  //   records for records the phone has are dropped.
+  // skipIds: {list: Set(id)} records from Home Assistant that couldn't be used: left alone on both sides.
+  function planSync({ phone, ha, base, now = Date.now(), lostLists = null, phoneWins: phoneRules = false, skipIds = null }) {
     const haOps = [], phoneOps = [], notes = [];
     const n = () => ({ add: 0, update: 0, remove: 0 });
     const counts = { toHA: n(), toPhone: n(), conflicts: 0, markers: 0, byList: { toHA: {}, toPhone: {} } };
@@ -75,6 +84,11 @@
     const B = base && base.lists ? base.lists : null;
     const BM = base && isObj(base.markers) ? base.markers : null; // deletion records known at the last sync
     const pm = markers(phone.deleted), hm = markers(ha.deleted);
+    if (phoneRules) {
+      // Home Assistant's own deletion records for things the phone has again must not delete them
+      const onPhone = new Set(); for (const l of LISTS) for (const it of phone[l] || []) { const id = idOf(it); if (id) onPhone.add(`${l}:${id}`); }
+      for (const [k, v] of [...hm]) if (onPhone.has(k) && !(pm.has(k) && pm.get(k).deleted >= v.deleted)) { haOps.push({ op: "remove", list: "deleted", uid: v.item.uid, marked: true }); hm.delete(k); }
+    }
     const all = new Map();
     for (const [k, v] of pm) all.set(k, v);
     for (const [k, v] of hm) if (!all.has(k) || v.deleted > all.get(k).deleted) all.set(k, v);
@@ -102,11 +116,17 @@
     };
     // marked: a deletion record asked for it; not marked: the record just isn't on the other side any more
     const drop = (ops, c, list, it, marked) => { ops.push({ op: "remove", list, uid: it.uid, marked: !!marked }); c.remove++; per(c, list).remove++; };
+    // the phone wins and removes a record from Home Assistant: a deletion record goes to both sides with it
+    const markGone = (list, id, it) => {
+      const description = JSON.stringify({ id, list, deleted: now, summary: it.summary, v: 1 });
+      haOps.push({ op: "add", list: "deleted", summary: String(id), description }); phoneOps.push({ op: "add", list: "deleted", summary: String(id), description }); counts.markers++;
+    };
 
     for (const list of LISTS) {
       const P = index(phone[list], "the phone", list, notes), H = index(ha[list], "Home Assistant", list, notes);
-      const b = B && B[list] ? B[list] : null;
+      const b = B && B[list] && !(lostLists && lostLists.has(list)) ? B[list] : null;
       for (const id of new Set([...P.keys(), ...H.keys()])) {
+        if (skipIds && skipIds[list] && skipIds[list].has(id)) continue;
         let p = P.get(id) || null, h = H.get(id) || null;
         const was = b ? b[id] : undefined;
         const mk = all.get(`${list}:${id}`);
@@ -123,7 +143,7 @@
           continue;
         }
         if (h && !p) {
-          if (was !== undefined && canon(h) === was) drop(haOps, counts.toHA, list, h);
+          if (was !== undefined && canon(h) === was) { drop(haOps, counts.toHA, list, h, phoneRules); if (phoneRules) markGone(list, id, h); }
           else copy(phoneOps, counts.toPhone, list, h, null);
           continue;
         }
@@ -146,7 +166,7 @@
         if (phoneWins) copy(haOps, counts.toHA, list, p, h); else copy(phoneOps, counts.toPhone, list, h, p);
       }
     }
-    return { haOps, phoneOps, counts, notes };
+    return { haOps, phoneOps, counts, notes, cleaned: [] };
   }
 
   // A sync that would delete a lot waits for the person to look at it first. Records that vanished from one
@@ -175,13 +195,13 @@
   };
   // Lists that still differ after a sync (should be none): ["2 log", ...]
   const keysOfMarkers = (items) => { const o = {}; for (const k of markers(items).keys()) o[k] = "1"; return o; };
-  function differences(phone, ha) {
+  function differences(phone, ha, skipIds = null) {
     const out = [];
     for (const list of [...LISTS, "deleted"]) {
       const pa = list === "deleted" ? keysOfMarkers(phone.deleted) : baseOf(phone).lists[list];
       const hb = list === "deleted" ? keysOfMarkers(ha.deleted) : baseOf(ha).lists[list];
       let n = 0;
-      for (const id of new Set([...Object.keys(pa), ...Object.keys(hb)])) if (pa[id] !== hb[id]) n++;
+      for (const id of new Set([...Object.keys(pa), ...Object.keys(hb)])) if (pa[id] !== hb[id] && !(skipIds && skipIds[list] && skipIds[list].has(id))) n++;
       if (n) out.push(`${n} ${list}`);
     }
     return out;
@@ -193,9 +213,31 @@
       let r;
       try { r = await conn.call({ type: "todo/item/list", entity_id: eid }); }
       catch (e) { throw new Error(`Couldn't read ${eid} in Home Assistant: ${e.message}`); }
-      out[name] = ((r && r.items) || []).map((x) => ({ uid: x.uid, summary: x.summary, status: x.status, description: x.description }));
+      // an answer that isn't a list of items: Home Assistant was reached, but what it sent can't be used
+      if (!isObj(r) || !Array.isArray(r.items) || r.items.some((x) => !isObj(x))) { const e = new Error("Home Assistant sent lists Siphon can't read"); e.code = "unreadable"; throw e; }
+      out[name] = r.items.map((x) => ({ uid: x.uid, summary: x.summary, status: x.status, description: x.description }));
     }
     return out;
+  }
+
+  // Home Assistant's records as the phone may keep them: cleaned the way a backup import cleans them.
+  // Records that can't be used (a log entry with no real date) are left out and their ids listed in skipIds.
+  function cleanHA(ha) {
+    const lists = { ...ha }, skipIds = {}, notes = [], cleaned = [];
+    const store = FS();
+    for (const list of LISTS) {
+      let bad = 0, fixed = 0; const why = new Set(); skipIds[list] = new Set();
+      lists[list] = (ha[list] || []).filter(Boolean).map((it) => {
+        const id = idOf(it);
+        const c = store.cleanItem(list, it);
+        if (c.bad && id) { bad++; why.add(c.bad); skipIds[list].add(id); return null; }
+        if (c.changed && id) { fixed++; return { ...it, summary: c.summary, description: c.description }; }
+        return it;
+      }).filter(Boolean);
+      if (bad) notes.push(`${bad} ${list} item${bad === 1 ? "" : "s"} in Home Assistant skipped (${[...why].join(", ")})`);
+      if (fixed) cleaned.push(`${fixed} ${list} item${fixed === 1 ? "" : "s"} from Home Assistant had values Siphon can't use (negative or odd numbers, long names); they were fixed on this phone`);
+    }
+    return { lists, skipIds, notes, cleaned };
   }
 
   // Write planned changes to Home Assistant, one list call at a time.
@@ -214,43 +256,64 @@
   // Returns {status: "done"|"review", plan, counts, left}.
   // stop(): checked once the lock is held; true means "don't touch anything" (the person signed out meanwhile).
   async function runSync({ conn, store, lock = (fn) => fn(), review = true, approved = null, stop = null, now = Date.now() }) {
-    let ha = await fetchHA(conn);
+    let haRaw = await fetchHA(conn);
     return lock(async () => {
       if (stop && stop()) return { status: "stopped" };
       // read inside the lock: an import or restore that just ran has reset this
       const st = parse((await store.backend.read(STATE_FILE)) || "") || {};
       let base = st.base || null;
-      // a whole list missing on the phone that was there at the last sync (damaged or wiped storage) is not
-      // "the phone deleted everything": forget the last sync, so this one copies it back and asks first
+      let clean = cleanHA(haRaw), ha = clean.lists;
+      // after an import or restore the phone is what's right: Home Assistant as it is now is the starting point,
+      // so whatever differs is the phone's change (and asks first)
+      const phoneWins = !base && st.phoneWins === true;
+      if (phoneWins) base = baseOf(ha);
+      // a list that was there at the last sync but is missing on the phone (files gone, or damaged) is not
+      // "the phone deleted it": forget the last sync for that list, so this one copies the records back and asks first.
+      // A deletion record only counts when it is newer than the record it covers (an older one is a past life of it).
       const pmk = markers(store.lists.deleted);
-      const lost = base && LISTS.some((l) => !(store.lists[l] || []).length && Object.keys((base.lists && base.lists[l]) || {}).some((id) => !pmk.has(`${l}:${id}`)));
-      if (lost) base = null;
-      const plan = planSync({ phone: store.lists, ha, base, now });
-      const first = !base;
+      const lostLists = new Set();
+      if (base && !phoneWins) {
+        for (const l of LISTS) {
+          const bl = (base.lists && base.lists[l]) || {};
+          const onPhone = new Set((store.lists[l] || []).map(idOf).filter(Boolean));
+          const stampOf = (c) => { try { const d = JSON.parse(c)[2]; return isObj(d) && typeof d.updated === "number" ? d.updated : 0; } catch (e) { return 0; } };
+          const missing = Object.keys(bl).some((id) => !onPhone.has(id) && !(pmk.has(`${l}:${id}`) && pmk.get(`${l}:${id}`).deleted >= stampOf(bl[id])));
+          if (missing && (!(store.lists[l] || []).length || (store.lost && store.lost[l]))) lostLists.add(l);
+        }
+      }
+      const lost = lostLists.size > 0;
+      const plan = planSync({ phone: store.lists, ha, base, now, lostLists, phoneWins, skipIds: clean.skipIds });
+      plan.notes.push(...clean.notes); plan.cleaned = clean.cleaned;
+      const first = !base || lost;
       const nothing = !plan.haOps.length && !plan.phoneOps.length;
       const sig = planSig(plan);
-      const risky = first || needsReview(plan, store.lists, ha);
+      const risky = first || phoneWins || needsReview(plan, store.lists, ha);
       // review=false alone is for tests; the app passes what the person approved, and a plan that changed
       // since then is shown again instead of applied
-      if (!nothing && risky && (review || (approved != null && approved !== sig))) return { status: "review", first, lost: !!lost, plan, counts: plan.counts, ha, sig };
+      if (!nothing && risky && (review || (approved != null && approved !== sig))) return { status: "review", first, lost, phoneWins, plan, counts: plan.counts, ha, sig };
       if (!nothing) {
         // keep a copy of the phone from before a sync that changes or removes phone records (Restore uses it)
-        if (plan.phoneOps.some((o) => o.op !== "add")) await store.backend.write(SNAPSHOT_FILE, JSON.stringify({ at: now, phone: store.lists, ha }));
+        if (plan.phoneOps.some((o) => o.op !== "add")) await store.backend.write(SNAPSHOT_FILE, JSON.stringify({ at: now, phone: store.lists, ha: haRaw }));
+        // and of Home Assistant before a sync that removes its records
+        if (plan.haOps.some((o) => o.op === "remove" && o.list !== "deleted")) await store.backend.write(HA_COPY_FILE, JSON.stringify({ at: now, ha: haRaw }));
         await applyHA(conn, plan.haOps);
         if (plan.phoneOps.length) await store.applyOps(plan.phoneOps);
-        ha = await fetchHA(conn);
+        haRaw = await fetchHA(conn);
+        clean = cleanHA(haRaw); ha = clean.lists;
         // HA's add_item can't set "completed": fix status (only) on anything just added
         const fix = [];
         for (const list of LISTS) {
           const P = index(store.lists[list], "", list, []), H = index(ha[list], "", list, []);
           for (const [id, h] of H) { const p = P.get(id); if (p && status(p) !== status(h) && p.summary === h.summary && p.description === h.description) fix.push({ op: "update", list, uid: h.uid, status: status(p) }); }
         }
-        if (fix.length) { await applyHA(conn, fix); ha = await fetchHA(conn); }
+        if (fix.length) { await applyHA(conn, fix); haRaw = await fetchHA(conn); clean = cleanHA(haRaw); ha = clean.lists; }
       }
-      const left = differences(store.lists, ha);
+      const left = differences(store.lists, ha, clean.skipIds);
       const newState = { base: baseOf(store.lists), lastSync: now, lastCounts: plan.counts, left };
-      if (!left.length) await store.backend.write(STATE_FILE, JSON.stringify(newState));
-      else await store.backend.write(STATE_FILE, JSON.stringify({ ...st, lastTry: now, left }));
+      if (!left.length) {
+        await store.backend.write(STATE_FILE, JSON.stringify(newState));
+        if (store.lost && Object.keys(store.lost).length && typeof store.clearLost === "function") await store.clearLost();
+      } else await store.backend.write(STATE_FILE, JSON.stringify({ ...st, lastTry: now, left }));
       return { status: "done", plan, counts: plan.counts, left, ha, changedPhone: plan.phoneOps.length > 0 };
     });
   }
@@ -274,5 +337,5 @@
     return bits.join(", ");
   }
 
-  return { planSync, needsReview, planSig, runSync, fetchHA, applyHA, differences, baseOf, canon, describe, describeLists, LISTS, ENTITY, STATE_FILE, SNAPSHOT_FILE };
+  return { planSync, needsReview, planSig, runSync, fetchHA, cleanHA, applyHA, differences, baseOf, canon, describe, describeLists, LISTS, ENTITY, STATE_FILE, SNAPSHOT_FILE, IMPORT_FILE, HA_COPY_FILE };
 });

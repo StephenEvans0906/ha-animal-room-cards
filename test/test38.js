@@ -288,7 +288,8 @@ const summaries = (arr) => arr.map((x) => x.summary).sort();
     $("pasteopen").click();
     $("pastetext").value = J({ format: "fish-room-backup", version: 1, lists: { tanks: [{ summary: "Only", status: "needs_action", description: J({ id: "only", name: "Only" }) }], log: [], supplies: [], deleted: [] } });
     $("pastego").click(); $("pgo").click(); await tick(60);
-    assert.strictEqual(files["fishroom/sync-state.json"], "", "sync memory reset by import");
+    assert.strictEqual(JSON.parse(files["fishroom/sync-state.json"]).phoneWins, true, "sync memory reset by import: the phone wins the next sync");
+    assert.ok(!JSON.parse(files["fishroom/sync-state.json"]).base, "no base");
     console.log("test38 ok");
     process.exit(0);
   }

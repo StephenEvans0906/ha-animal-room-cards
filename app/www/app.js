@@ -108,7 +108,7 @@
     toastTimer = setTimeout(hideToast, duration || 4500);
     fitToast();
   }
-  document.addEventListener("hass-notification", (e) => toast(e.detail || {}));
+  document.addEventListener("hass-notification", (e) => { const d = e.detail || {}; toast(typeof d.message === "string" && /^✅ Not Shared$/.test(d.message) ? { ...d, message: "Not Shared" } : d); });
   $("toast").addEventListener("click", (e) => { if (e.target !== $("toastact")) hideToast(); });
 
   // Export in the card: a WebView can't download, so save the file and open Android's share sheet.
@@ -118,7 +118,8 @@
     window.ARC.saveFile = async ({ name, text }) => {
       const w = await cap.Plugins.Filesystem.writeFile({ path: `exports/${name}`, data: text, directory: "CACHE", encoding: "utf8", recursive: true });
       try { await cap.Plugins.Share.share({ title: name, files: [w.uri], dialogTitle: `Share ${name}` }); }
-      catch (e) { if (/cancel/i.test(String((e && e.message) || e))) throw new Error("the share screen was closed"); throw e; }
+      // closing the share screen is the person's choice, not a failure: no warning (the card puts a check mark in front, taken off below)
+      catch (e) { if (/cancel/i.test(String((e && e.message) || e))) return "Not Shared"; throw e; }
       return `Shared ${name}`;
     };
   }
@@ -204,6 +205,25 @@
     if (!t) { say("⚠️ Paste the backup first.", "bad"); return; }
     check(t);
   });
+  // Replace everything on the phone with a parsed backup (Replace Everything, and restoring the automatic backup).
+  // Runs inside lockRun. Nothing but the phone's lists changes unless the import succeeds: the copy for Undo Last
+  // Import is put back as it was if it fails, and the sync memory is only changed once the import has worked.
+  async function replaceEverything(parsed) {
+    let oldCopy = null, copied = false, saved = false;
+    if (window.FishSync) {
+      oldCopy = await store.backend.read(FishSync.IMPORT_FILE).catch(() => null);
+      // keep a copy of what's on the phone first, so the import can be undone (Phone Data → Undo Last Import)
+      await store.backend.write(FishSync.IMPORT_FILE, store.isEmpty() ? "" : JSON.stringify({ at: Date.now(), phone: store.lists, why: "import" }));
+      copied = true; saved = !store.isEmpty();
+    }
+    let counts;
+    try { counts = await store.importBackup(parsed); }
+    catch (e) { if (copied) await store.backend.write(FishSync.IMPORT_FILE, oldCopy || "").catch(() => {}); throw e; }
+    // the phone is what's right now: the next sync (which asks first) makes Home Assistant match it
+    if (window.FishSync) await store.backend.write(FishSync.STATE_FILE, JSON.stringify({ phoneWins: true, at: Date.now() })).catch(() => store.backend.write(FishSync.STATE_FILE, "").catch(() => {}));
+    await store.load();
+    return { counts, saved };
+  }
   $("pcancel").addEventListener("click", () => { pending = null; $("preview").classList.add("hidden"); say("Import cancelled. Nothing changed.", "ok"); });
   $("pgo").addEventListener("click", async () => {
     if (!pending) return;
@@ -213,15 +233,7 @@
     try {
       // waits for any save or sync to finish, and holds them off until it's done
       let saved = false;
-      const c = await lockRun(async () => {
-        // the last sync's memory won't describe the phone any more: the next sync starts fresh and asks first
-        if (window.FishSync) await store.backend.write(FishSync.STATE_FILE, "");
-        // keep a copy of what's on the phone first, so the import can be undone (Phone Data → Undo Last Import)
-        if (window.FishSync && !store.isEmpty()) { await store.backend.write(FishSync.SNAPSHOT_FILE, JSON.stringify({ at: Date.now(), phone: store.lists, why: "import" })); saved = true; }
-        const n = await store.importBackup(pending);
-        await store.load();
-        return n;
-      });
+      const c = await lockRun(async () => { const r = await replaceEverything(pending); saved = r.saved; return r.counts; });
       if (local) local.notify();
       pending = null;
       $("preview").classList.add("hidden"); $("pastebox").classList.add("hidden"); $("pastetext").value = "";
@@ -470,14 +482,15 @@
   }
   function planText(r) {
     const c = r.counts, toHA = FishSync.describeLists(c.byList.toHA), toPh = FishSync.describeLists(c.byList.toPhone);
-    const lines = [r.first ? "First sync. This is what it will do:" : "This sync would remove more than usual. Check it's what you expect:"];
+    const lines = [r.phoneWins ? "Home Assistant Will Be Changed To Match This Phone. This is what it will do:" : r.first ? "First sync. This is what it will do:" : "This sync would remove more than usual. Check it's what you expect:"];
     lines.push(`• Home Assistant: ${toHA || "no changes"}`);
     lines.push(`• This phone: ${toPh || "no changes"}`);
     if (c.markers) lines.push(`• ${plural(c.markers, "deletion record")} copied across`);
     if (c.conflicts) lines.push(`• ${plural(c.conflicts, "record")} changed on both sides: the newer edit wins`);
     if (r.plan.notes.length) lines.push(`• Left alone: ${r.plan.notes.join("; ")}`);
+    if (r.plan.cleaned && r.plan.cleaned.length) lines.push(`• Cleaned: ${r.plan.cleaned.join("; ")}`);
     if (r.lost) lines.unshift("⚠️ Some data that was on this phone is missing. This sync would copy it back from Home Assistant.");
-    lines.push("If it changes or removes anything on this phone, a copy of the phone is saved first.");
+    lines.push("If it changes or removes anything on this phone, a copy of the phone is saved first." + (r.phoneWins ? " Home Assistant's old copy is saved on this phone before anything is removed from it." : ""));
     return lines.join("\n");
   }
   // A sync that changed records on either side can leave a livestock number that no longer matches its log (both sides logged on one row).
@@ -587,6 +600,11 @@
         if (window.FishSync) await lockRun(() => store.backend.write(FishSync.STATE_FILE, "")).catch(() => {});
         haView("out"); syncLine("⚠️ Signed out of Home Assistant (tap here)");
         say(`⚠️ ${e.message}`, "bad");
+      } else if (e && e.code === "unreadable") {
+        // Home Assistant answered, but with lists that aren't lists of records: nothing was changed on either side
+        $("ha_status").textContent = "⚠️ Home Assistant Sent Lists Siphon Can't Read: Nothing Changed";
+        syncLine("⚠️ Not synced: Home Assistant sent lists Siphon can't read (tap here)");
+        if (manual) say("⚠️ Home Assistant Sent Lists Siphon Can't Read: Nothing Changed", "bad");
       } else {
         const msg = (e && e.message) || String(e);
         $("ha_status").textContent = `⚠️ ${msg} Your phone data still works, and syncs when Home Assistant is back.`;
@@ -735,12 +753,15 @@
   setInterval(newDay, 60000);
 
   // ---- undo the last sync on this phone: put back the copy saved just before it ----
-  let confirmRestore = false, restoreTimer = null, restoreWhy = "sync";
+  let confirmRestore = false, restoreTimer = null, restoreWhy = "sync", restoreFile = null;
   const restoreLabel = () => (restoreWhy === "import" ? "↩️ Undo Last Import" : "↩️ Undo Last Sync On This Phone");
   async function showRestore() {
-    const snap = await readJson(FishSync.SNAPSHOT_FILE).catch(() => null);
+    // the copy from before the last import has its own file, so a sync can't replace it (older copies kept it in the sync file)
+    let snap = await readJson(FishSync.IMPORT_FILE).catch(() => null);
+    restoreFile = FishSync.IMPORT_FILE;
+    if (!(snap && snap.phone && snap.at)) { snap = await readJson(FishSync.SNAPSHOT_FILE).catch(() => null); restoreFile = FishSync.SNAPSHOT_FILE; }
     const ok = !!(snap && snap.phone && snap.at);
-    restoreWhy = ok && snap.why === "import" ? "import" : "sync";
+    restoreWhy = ok && (snap.why === "import" || restoreFile === FishSync.IMPORT_FILE) ? "import" : "sync";
     $("restore").classList.toggle("hidden", !ok);
     $("restore_hint").classList.toggle("hidden", !ok);
     if (!confirmRestore) $("restore").textContent = restoreLabel();
@@ -762,9 +783,12 @@
       const snap = await showRestore();
       if (!snap) throw new Error("there's no saved copy");
       const c = await lockRun(async () => {
-        await store.backend.write(FishSync.STATE_FILE, ""); // forget the last sync, so the next one shows its plan first
         const n = await store.restoreLists(snap.phone);
-        if (restoreWhy === "import") await store.backend.write(FishSync.SNAPSHOT_FILE, ""); // used: the button goes away
+        // Undo Last Import: the restored phone is what's right, so the next sync (which asks first) makes Home Assistant match it.
+        // Undo Last Sync: forget the last sync, so the next one shows its plan first. Written only after the restore worked.
+        const state = restoreWhy === "import" ? JSON.stringify({ phoneWins: true, at: Date.now() }) : "";
+        await store.backend.write(FishSync.STATE_FILE, state).catch(() => store.backend.write(FishSync.STATE_FILE, "").catch(() => {}));
+        if (restoreWhy === "import") await store.backend.write(restoreFile, ""); // used: the button goes away
         return n;
       });
       if (local) local.notify();
@@ -954,13 +978,7 @@
       if (!a) throw new Error("there's no automatic backup");
       const parsed = FishStore.parseBackup(a.text);
       if (!parsed.ok) throw new Error(parsed.error);
-      const c = await lockRun(async () => {
-        if (window.FishSync) await store.backend.write(FishSync.STATE_FILE, "");
-        if (window.FishSync && !store.isEmpty()) await store.backend.write(FishSync.SNAPSHOT_FILE, JSON.stringify({ at: Date.now(), phone: store.lists, why: "import" }));
-        const n = await store.importBackup(parsed);
-        await store.load();
-        return n;
-      });
+      const c = await lockRun(async () => (await replaceEverything(parsed)).counts);
       if (local) local.notify();
       render();
       say(`✅ Restored the automatic backup from ${when(a.iso)}: ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")}, ${plural(c.supplies, "supply", "supplies")}.`, "ok");
@@ -979,7 +997,7 @@
       if (!save) throw new Error("sharing works in the phone app");
       const ld = new Date(a.at), name = `siphon-auto-backup-${ld.getFullYear()}-${String(ld.getMonth() + 1).padStart(2, "0")}-${String(ld.getDate()).padStart(2, "0")}.json`;
       const msg = await save({ name, text: a.text, mime: "application/json" });
-      say(`✅ ${msg || `Shared ${name}`}`, "ok");
+      say(msg === "Not Shared" ? "Not Shared" : `✅ ${msg || `Shared ${name}`}`, "ok");
     } catch (e) { say(`⚠️ Couldn't share the automatic backup: ${(e && e.message) || e}.`, "bad"); }
   });
 
