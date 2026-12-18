@@ -1,0 +1,58 @@
+ok   old fx entries, Added 2 today
+     before {"Neon":10} after {"Neon":12} expected {"Neon":12} 
+ok   old fx entries, Loss 1 dated 15d back (before both)
+     before {"Neon":10} after {"Neon":9} expected {"Neon":9} 
+ok   old fx entries, Count 3 dated 15d back (before Added 5, Loss 2)
+     before {"Neon":10} after {"Neon":6} expected {"Neon":6}  note: Count Of 3 On 2026-12-03, Plus 2 Later Entries: 6
+ok   old fx entries, Count 3 today
+     before {"Neon":10} after {"Neon":3} expected {"Neon":3} 
+ok   no-fx entry, Added 1
+     before {"Neon":10} after {"Neon":11} expected {"Neon":11} 
+ok   fx {tank} 'left as is' entry, Added 1
+     before {"Neon":10} after {"Neon":11} expected {"Neon":11} 
+ok   loose name, Added 1 'Neon Tetras'
+     before {"Neon Tetra":9} after {"Neon Tetra":10} expected {"Neon Tetra":10} 
+ok   uncounted 'lots', Loss 1
+     before {"Neon":"lots"} after {"Neon":"lots"} expected {"Neon":"lots"} 
+ok   uncounted 'lots', Birth 3
+     before {"Neon":"lots"} after {"Neon":"lots"} expected {"Neon":"lots"} 
+BAD  uncounted 'lots', Added 5
+     before {"Neon":"lots"} after {"Neon":5} expected {"Neon":"lots"} 
+ok   uncounted null, Added 5 (rule: counts from 0)
+     before {"Neon":null} after {"Neon":5} expected {"Neon":5} 
+ok   count typed as text '10', Added 1
+     before {"Neon":"10"} after {"Neon":11} expected {"Neon":11} 
+ok   two rows, one Neon one Guppy, Loss 1 no what
+     before {"Neon":10,"Guppy":3} after {"Neon":10,"Guppy":3} expected {"Neon":10,"Guppy":3} 
+ok   one row, Loss 1 with no what
+     before {"Neon":10} after {"Neon":9} expected {"Neon":9} 
+ok   delete old Added 5 (old undo: 10-5)
+     before {"Neon":10} after {"Neon":5} expected {"Neon":5} 
+ok   delete old Loss 2
+     before {"Neon":10} after {"Neon":12} expected {"Neon":12} 
+ok   delete no-fx Added 3
+     before {"Neon":10} after {"Neon":7} expected {"Neon":7} 
+ok   delete loose-name Added 2
+     before {"Neon Tetra":9} after {"Neon Tetra":7} expected {"Neon Tetra":7} 
+ok   edit old Added 5 -> 3
+     before {"Neon":10} after {"Neon":8} expected {"Neon":8} 
+ok   edit old Loss 2 date back 30d
+     before {"Neon":10} after {"Neon":10} expected {"Neon":10} 
+ok   edit no-fx Added 3 -> 1
+     before {"Neon":10} after {"Neon":8} expected {"Neon":8} 
+ok   edit old Added 5 type -> loss
+     before {"Neon":10} after {"Neon":0} expected {"Neon":0} 
+ok   edit old Added note only
+     before {"Neon":10} after {"Neon":10} expected {"Neon":10} 
+ok   Edit Tank 10 -> 20 (fish_tank_update + hand Count)
+     before {"Neon":10} after {"Neon":20} expected {"Neon":20} 
+ok   Edit Tank rename only (no count change)
+     before {"Neon":10} after {"Neon Tetra":10} expected {"Neon Tetra":10} 
+ok   after a new Added 1: delete old Added 5
+     before {"Neon":10} after {"Neon":6} expected {"Neon":6} 
+ok   after a new Added 1: edit old Added 5 -> 3
+     before {"Neon":10} after {"Neon":9} expected {"Neon":9} 
+ok   after a new Added 1: edit old Loss 2 tank -> B
+     before {"Neon":10} after {"Neon":13} expected {"Neon":13} 
+ok   after Edit Tank rename to Neon Tetra: delete old Added 5
+     before {"Neon":10} after {"Neon Tetra":5} expected {"Neon Tetra":5} 

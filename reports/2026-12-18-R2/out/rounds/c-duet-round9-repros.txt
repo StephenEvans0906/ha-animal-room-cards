@@ -1,0 +1,24 @@
+    ids: phone Guppy:undefined Neon:r-a-neon-tmxo20m981 | dash gone ["r-a-neon","r-a-neon-tmxo20okk1","app-1797300007500"]
+ok  1 dash record newer: the phone's own new Neon 6 stays: got "Guppy 5, Neon 6" | want "Guppy 5, Neon 6"
+    toast: ["Brought Back Neon In A"]
+    ids: phone Guppy:undefined Neon:r-a-neon-tmxo20m981 | dash gone ["r-a-neon","r-a-neon-tmxo20okk1","app-1797300007500"]
+ok  1 phone record newer: the phone's own new Neon 6 stays: got "Guppy 5, Neon 6" | want "Guppy 5, Neon 6"
+    toast: []
+ok  1b same through entries: got "Guppy 5, Neon 6" | want "Guppy 5, Neon 6"
+ok  2 dash edits Count 10 -> 12, other side logs Added 1 later (as on one device): got "Neon 12" | want "Neon 12"
+    toast: ["Recounted Neon In A (An Older Entry Changed On The Other Side)"]
+ok  2 phone edits Count 10 -> 12, other side logs Added 1 later (as on one device): got "Neon 12" | want "Neon 12"
+    toast: ["Recounted Neon In A (An Older Entry Changed On The Other Side)"]
+ok  2 dash edits Count 10 moved to today, other side logs Added 1 later (as on one device): got "Neon 10" | want "Neon 10"
+    toast: ["Recounted Neon In A (An Older Entry Changed On The Other Side)"]
+ok  2 phone edits Count 10 moved to today, other side logs Added 1 later (as on one device): got "Neon 10" | want "Neon 10"
+    toast: ["Recounted Neon In A (An Older Entry Changed On The Other Side)"]
+ok  3 removed row after a Loss logged 1 s later: got "Guppy 5" | want "Guppy 5"
+    toast: ["Removed Neon In A"]
+BAD 4 voice Added 3 after the removal, phone clock 10 min fast: got "Guppy 5" | want "Guppy 5, Neon 3"
+    toast: []
+ok  5 removed, re-added (Edit Tank), removed; phone Loss before: got "Guppy 5" | want "Guppy 5"
+ok  5b removed, re-made (entry), removed; phone Added 4 after: got "Guppy 5, Neon 4" | want "Guppy 5, Neon 4"
+ok  5c removed on both sides at different times: got "Guppy 5" | want "Guppy 5"
+ok  6 voice Added 2, 1 s before the removal: got "Guppy 5" | want "Guppy 5"
+ok  6 voice Added 2, 1 s after the removal: got "Guppy 5, Neon 2" | want "Guppy 5, Neon 2"

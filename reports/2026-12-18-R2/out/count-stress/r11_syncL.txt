@@ -1,0 +1,9 @@
+seeds 300 (from 7000), up to 300 steps each, 89737 steps run, 299 seeds clean
+
+[1x, seed 7272] entry-changed | fork ee-date ee-count merge
+  0. start (older data): A Neon 10, B Guppy 0; old entries: #1 A count Neon 10 42d back (fxtank), #2 A sale Neon 2 29d back (plural), #3 A sale Neon 5 9d back (plural)
+  1. -- phone and Home Assistant start apart (no sync) --
+  2. [HA] Edit Entry of old entry #1: date → 0d back
+  3. [phone] Edit Entry of old entry #1: count → 0
+  4. -- sync: newest tank record wins, logs merged by id, then fish_recount --
+  => [{"kind":"entry-changed","id":"old-1"}]

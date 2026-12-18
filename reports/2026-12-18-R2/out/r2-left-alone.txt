@@ -1,0 +1,4 @@
+first sync: ✅ Synced with Home Assistant 8:41 PM
+after a normal sync: ✅ Synced with Home Assistant 8:41 PM 
+  detail: Last sync: Home Assistant no changes; this phone 1 supply added. ⚠️ Left alone in Home Assistant: 1 log item in Home Assistant without an id (left alone); 1 log item in Home Assistant with no name (left alone). Synced 8:41 PM. In Home Assistant: 1 active, 0 archived · 0 deletion records.
+ok    #3 records left alone are said after a normal sync
