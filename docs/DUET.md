@@ -37,11 +37,12 @@ Claude updates this queue after each report.
 | G. Dashboard card versus app parity | docs/duet-campaign.md, section G | ✅ 2026-12-18, fixing |
 | H. Scale and performance | docs/duet-campaign.md, section H | ✅ 2026-12-18, fixing |
 | R1. Re-check the campaign fixes | docs/duet-recheck.md | ✅ 2026-12-18, fixed |
-| R2. Final check before release | docs/duet-recheck2.md | |
-| J. Upgrading to this release | docs/duet-campaign2.md, section J | |
-| K. Voice script parity | docs/duet-campaign2.md, section K | |
-| Q. Code review for real bugs | docs/duet-campaign2.md, section Q | |
-| P. App shell and lifecycle | docs/duet-campaign2.md, section P | |
-| O. Accessibility | docs/duet-campaign2.md, section O | |
+| R2. Final check before release | docs/duet-recheck2.md | ✅ 2026-12-18, fixing |
+| J. Upgrading to this release | docs/duet-campaign2.md, section J | ✅ 2026-12-18, fixing |
+| K. Voice script parity | docs/duet-campaign2.md, section K | ✅ 2026-12-18, fixing |
+| Q. Code review for real bugs | docs/duet-campaign2.md, section Q | ✅ 2026-12-18, fixing |
+| P. App shell and lifecycle | docs/duet-campaign2.md, section P | ✅ 2026-12-18, fixing |
+| O. Accessibility | docs/duet-campaign2.md, section O | ✅ 2026-12-18, fixing |
+| R3. Re-check campaign 2 fixes | docs/duet-recheck3.md | ⏸ wait until Claude says go |
 
 When every item is ✅ and there's nothing new to run, say so and stop.
