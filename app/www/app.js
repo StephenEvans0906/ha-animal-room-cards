@@ -677,11 +677,14 @@
       if (!snap) throw new Error("there's no saved copy");
       const c = await lockRun(async () => {
         await store.backend.write(FishSync.STATE_FILE, ""); // forget the last sync, so the next one shows its plan first
-        return store.restoreLists(snap.phone);
+        const n = await store.restoreLists(snap.phone);
+        if (restoreWhy === "import") await store.backend.write(FishSync.SNAPSHOT_FILE, ""); // used: the button goes away
+        return n;
       });
       if (local) local.notify();
       render();
-      say(`✅ Phone restored to before the last ${restoreWhy === "import" ? "import" : "sync"}: ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")}, ${plural(c.supplies, "supply", "supplies")}. The next sync will ask first.`, "ok");
+      say(`✅ Phone restored to before the last ${restoreWhy === "import" ? "import" : "sync"}: ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")}, ${plural(c.supplies, "supply", "supplies")}.${auth ? " The next sync will ask first." : ""}`, "ok");
+      await showRestore().catch(() => {});
     } catch (e) { say(`⚠️ Couldn't restore: ${(e && e.message) || e}. Try again.`, "bad"); }
     $("restore").disabled = false;
   });
@@ -747,10 +750,23 @@
       const d = rec(it);
       const renamed = !/^Sample: /.test(String(it.summary || ""));
       const used = store.lists.log.some((l) => { const x = rec(l); return x.tankId === d.id && x.sample !== true; });
-      if (renamed || used) { keepIds.add(d.id); kept.push(it.summary); }
+      if (renamed || used) keepIds.add(d.id);
+    }
+    // a kept tank loses its "Sample: " prefix (kept unique: names are unique ignoring case)
+    const taken = new Set(store.lists.tanks.filter((x) => !(isSample(x) && !keepIds.has(rec(x).id))).map((x) => String(x.summary).trim().toLowerCase()));
+    const newName = {};
+    for (const it of store.lists.tanks) {
+      if (!isSample(it) || !keepIds.has(rec(it).id)) continue;
+      let nm = String(it.summary || "").replace(/^Sample:\s*/, "").trim() || String(it.summary);
+      if (nm !== it.summary) { const base = nm; let k = 2; taken.delete(String(it.summary).trim().toLowerCase()); while (taken.has(nm.toLowerCase())) nm = `${base} ${k++}`; taken.add(nm.toLowerCase()); }
+      newName[it.uid] = nm; kept.push(nm);
     }
     const unSample = (it) => { const d = rec(it); delete d.sample; return JSON.stringify({ ...d, updated: now }); };
-    for (const it of store.lists.tanks) if (isSample(it) && keepIds.has(rec(it).id)) ops.push({ op: "update", list: "tanks", uid: it.uid, description: unSample(it) });
+    for (const it of store.lists.tanks) if (isSample(it) && keepIds.has(rec(it).id)) {
+      const d = rec(it); delete d.sample; const nm = newName[it.uid];
+      if (nm !== it.summary) { if ("name" in d) d.name = nm; if ("summary" in d) d.summary = nm; }
+      ops.push({ op: "update", list: "tanks", uid: it.uid, rename: nm, description: JSON.stringify({ ...d, updated: now }) });
+    }
     for (const it of store.lists.log) if (isSample(it) && keepIds.has(rec(it).tankId)) ops.push({ op: "update", list: "log", uid: it.uid, description: unSample(it) });
     for (const [list, name] of [["tanks", "tanks"], ["log", "log"], ["supplies", "supplies"]]) {
       for (const it of store.lists[list]) {
@@ -791,7 +807,7 @@
       if (!local) throw new Error("the app isn't ready yet");
       const res = await lockRun(() => clearSamples());
       local.notify();
-      toast({ message: res.kept.length ? `✅ Samples Cleared · Kept ${res.kept.join(", ")} (You've Used It)` : "✅ Samples Cleared" });
+      toast({ message: res.kept.length ? `✅ Samples Cleared · Kept ${res.kept.join(" And ")} (Their Sample Entries Stay)` : "✅ Samples Cleared" });
     } catch (e) { toast({ message: `⚠️ Not Cleared: ${(e && e.message) || e}` }); }
     finally { sampleBusy = false; }
   });
@@ -803,7 +819,7 @@
   // the main copy, or the ".new" copy written just before it if the main one was cut off mid-write
   const autoStamp = async () => {
     for (const f of [AUTO_FILE, `${AUTO_FILE}.new`]) {
-      try { const t = await store.backend.read(f); const d = t ? JSON.parse(t) : null; const ms = d && Date.parse(d.exported); if (ms) return { at: ms, iso: d.exported, text: t }; } catch (e) { /* try the other copy */ }
+      try { const t = await store.backend.read(f); const d = t ? JSON.parse(t) : null; const ms = d && d.format === FishStore.BACKUP_FORMAT && d.lists && typeof d.lists === "object" && Array.isArray(d.lists.tanks) && Array.isArray(d.lists.log) && Date.parse(d.exported); if (ms) return { at: ms, iso: d.exported, text: t }; } catch (e) { /* try the other copy */ }
     }
     return null;
   };
@@ -865,7 +881,7 @@
       if (window.FishSync) showRestore();
     } catch (e) {
       try { await lockRun(() => store.load()); if (local) local.notify(); render(); } catch (e2) {}
-      say(`⚠️ Couldn't restore the automatic backup: ${(e && e.message) || e}. Try again.`, "bad");
+      say(`⚠️ Couldn't restore the automatic backup: ${String((e && e.message) || e).replace(/[.\s]+$/, "")}. Try again.`, "bad");
     }
     $("autorestore").disabled = false;
   });
@@ -875,7 +891,7 @@
       if (!a) throw new Error("there's no automatic backup");
       const save = window.ARC && window.ARC.saveFile;
       if (!save) throw new Error("sharing works in the phone app");
-      const name = `siphon-auto-backup-${a.iso.slice(0, 10)}.json`;
+      const ld = new Date(a.at), name = `siphon-auto-backup-${ld.getFullYear()}-${String(ld.getMonth() + 1).padStart(2, "0")}-${String(ld.getDate()).padStart(2, "0")}.json`;
       const msg = await save({ name, text: a.text, mime: "application/json" });
       say(`✅ ${msg || `Shared ${name}`}`, "ok");
     } catch (e) { say(`⚠️ Couldn't share the automatic backup: ${(e && e.message) || e}.`, "bad"); }

@@ -175,7 +175,7 @@ async function boot(lists, files = {}) {
     // badges and header
     c2.setConfig({ type: "custom:fish-room-card", ask: false }); c2._render();
     const html = c2.shadowRoot.innerHTML;
-    assert.ok(html.includes("🧪 Test Due") && html.includes("💊 Dose Due"), "badges");
+    assert.ok(html.includes("📊 Test Due") && html.includes("💊 Dose Due"), "badges");
     assert.ok(/1 Test Due · 1 Dose Due/.test(html), "header summary");
     // Edit Tank has the optional field, and the dose rows an Every column
     c2._state.open = "u-t1"; c2._state.editing = "u-t1"; c2._render();

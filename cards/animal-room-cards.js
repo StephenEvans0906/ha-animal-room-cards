@@ -2,7 +2,7 @@
 // Data lives in local_todo lists; each item's description is a JSON record.
 (() => {
 const { realDate, readNum, readDate } = window.ARC;
-const { esc, parse, todayStr, dnum, DAY, addDays, daysBetween, nextSat, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG, nameKey, nameMatch, readSensor, resolveTgt, loadHist, histChartHtml, RoomCardBase, STYLE } = window.ARC;
+const { esc, parse, todayStr, dnum, DAY, addDays, daysBetween, nextSat, pretty, prettyShort, prettyIn, noteTxt, ago, fmtMoney, g2oz, fmtG, nameKey, nameMatch, readSensor, resolveTgt, loadHist, histChartHtml, RoomCardBase, STYLE } = window.ARC;
 
 // ======================= REPTILES =======================
 const R_ANIMALS = "todo.reptiles", R_LOG = "todo.reptile_log", R_FREEZER = "todo.reptile_freezer";
@@ -1164,7 +1164,7 @@ class FishRoomCard extends RoomCardBase {
         nextWc = addDays(lastWc ? lastWc._d.date : t.started, wcDays);
         const left = daysBetween(today, nextWc);
         status = left < 0 ? "late" : left === 0 ? "due" : "ok";
-        statusText = left < 0 ? `WC Overdue ${-left}d` : left === 0 ? "WC Due Today" : `WC In ${left}d`;
+        statusText = left < 0 ? (!lastWc && -left > wcDays ? "WC Due (None Logged Yet)" : `WC Overdue ${-left}d`) : left === 0 ? "WC Due Today" : `WC In ${left}d`;
       }
       const molts = {};
       dated.filter((l) => l._d.type === "molt").forEach((l) => { const w = l._d.what || "Molt"; (molts[w] = molts[w] || []).push(l._d.date); });
@@ -1351,7 +1351,9 @@ class FishRoomCard extends RoomCardBase {
   // was typed with), starting from the number the first one found. null + why when the log can't say (no entries, or the row's
   // starting number was never logged, e.g. typed in Edit Tank before counts were logged)
   _replayRowCount(t, row) {
-    const list = (t.logs || []).map((l) => l._d || l).filter((d) => d && d.fx && typeof d.fx === "object" && d.fx.tank === t.id && d.fx.row === row.name && ["count", "added", "birth", "sale", "loss"].includes(d.type));
+    const rk = nameKey(row.name);
+    // a Count typed in Edit Tank (hand: true) has no fx row: it counts as a reset of the row with that name on this tank
+    const list = (t.logs || []).map((l) => l._d || l).filter((d) => d && ["count", "added", "birth", "sale", "loss"].includes(d.type) && ((d.fx && typeof d.fx === "object" && d.fx.tank === t.id && d.fx.row === row.name) || (d.type === "count" && d.hand && d.fx && typeof d.fx === "object" && d.fx.tank === t.id && nameKey(d.what) === rk)));
     if (!list.length) return { n: null, why: "none" };
     list.sort((a, b) => (Number(a.ts) || Number(a.sortKey) || 0) - (Number(b.ts) || Number(b.sortKey) || 0));
     const f = list[0].fx;
@@ -1564,8 +1566,8 @@ class FishRoomCard extends RoomCardBase {
         } else if (res.ok && wantSup) supNote = ` · ⚠️ Not added to Supplies: no supply matches "${what}"`;
         s.busy = null;
         this._niceDate = true;
-        if (res.ok && res.id) this._toastUndo(`✅ Logged: ${res.summary}${res.note ? ` · ${res.note}` : ""}${supNote}`, F_LOG, res.id, more);
-        else if (res.ok) this._toast(`✅ Logged: ${res.summary}${res.note ? ` · ${res.note}` : ""}${supNote}`);
+        if (res.ok && res.id) this._toastUndo(`✅ Logged: ${res.summary}${res.note ? ` · ${noteTxt(res.note)}` : ""}${supNote}`, F_LOG, res.id, more);
+        else if (res.ok) this._toast(`✅ Logged: ${res.summary}${res.note ? ` · ${noteTxt(res.note)}` : ""}${supNote}`);
         else this._toast(`⚠️ Not Saved: ${res.error || "unknown error"}`);
         this._niceDate = false;
         if (res.ok) { s.bsup = false; s.bsupName = ""; s.bsupTouched = false; }
@@ -1819,7 +1821,7 @@ class FishRoomCard extends RoomCardBase {
     if (res.ok && counted.length) {
       const bad = [];
       for (const c of counted) {
-        const r2 = await this._script("fish_log", { tank: t.id, type: "count", what: c.name, count: c.count, note: c.from == null ? "Set in Edit Tank" : `Changed in Edit Tank (was ${c.from})` });
+        const r2 = await this._script("fish_log", { tank: t.id, type: "count", what: c.name, count: c.count, note: c.from == null ? "Set in Edit Tank" : `Changed in Edit Tank (was ${c.from})`, extra: { hand: true } });
         if (!r2.ok) bad.push(c.name);
       }
       extra = bad.length ? ` · ⚠️ Count Not Logged: ${bad.join(", ")}` : ` · Count Logged`;
@@ -1860,7 +1862,7 @@ class FishRoomCard extends RoomCardBase {
     if (this._hasScript("fish_move")) {
       // one save for both tanks
       const res = await this._script("fish_move", { from: t.id, to: dest.id, what, count, ...date });
-      if (res.ok) { ids = (res.ids || []).filter(Boolean); mvNote = res.note || ""; } else err = `⚠️ Nothing Moved: ${res.error || "unknown error"}`;
+      if (res.ok) { ids = (res.ids || []).filter(Boolean); mvNote = noteTxt(res.note || ""); } else err = `⚠️ Nothing Moved: ${res.error || "unknown error"}`;
     } else {
       const r1 = await this._script("fish_log", { tank: t.id, type: "loss", what, count, note: `Moved to ${dest.name}`, extra: { move: "out", moveTank: dest.id }, ...date });
       if (!r1.ok) err = `⚠️ Nothing Moved: ${r1.error || "unknown error"}`;
@@ -2059,7 +2061,7 @@ class FishRoomCard extends RoomCardBase {
       const head = keys.map((k) => { const p = custom[k] || { k }; const u = wpUnit(p); return `${p.name || wpNameByKey(k)}${u ? ` (${u})` : ""}`; });
       TU = tu0;
       const rows = [["Date", "Tank", "Type", "What", "Count", "Percent", "Price", "Buyer", "Category", "Amount", "Unit", ...head, "Note"]];
-      logs.forEach((l) => { const d = l._d; rows.push([d.date || "", tname(d.tankId), F_LABEL[d.type] || d.type || "", d.what || "", d.count ?? "", d.pct ?? "", d.price ?? "", d.buyer || "", d.cat || "", d.amount ?? "", d.unit || "", ...keys.map((k) => d[`p_${k}`] ?? ""), d.note || ""]); });
+      logs.forEach((l) => { const d = l._d; rows.push([d.date || "", tname(d.tankId), d.move === "out" ? "Moved Out" : d.move === "in" ? "Moved In" : F_LABEL[d.type] || d.type || "", d.what || "", d.count ?? "", d.pct ?? "", d.price ?? "", d.buyer || "", d.cat || "", d.amount ?? "", d.unit || "", ...keys.map((k) => d[`p_${k}`] ?? ""), d.note || ""]); });
       return { name: `siphon-log-${today}.csv`, text: BOM + toCsv(rows), mime: "text/csv" };
     }
     if (kind === "money") {
@@ -2117,7 +2119,7 @@ class FishRoomCard extends RoomCardBase {
       ${soft.map((m) => `<div class="badge warn">🦐 ${esc(m.who)} Molted ${esc(agoT(m.last))}</div>`).join("")}
       ${t.outRange.length ? `<div class="badge warn">⚠️ ${esc(oor)}</div>` : ""}
       ${["due", "late"].includes(t.feedStatus) ? `<div class="badge warn">🍽️ ${esc(t.feedText)}</div>` : ""}
-      ${!t.planned && t.testInfo && (t.testInfo.due || t.testInfo.late) ? `<div class="badge warn">🧪 Test Due</div>` : ""}
+      ${!t.planned && t.testInfo && (t.testInfo.due || t.testInfo.late) ? `<div class="badge warn">📊 Test Due</div>` : ""}
       ${!t.planned && t.doseDue.length ? `<div class="badge warn">💊 ${t.doseDue.length > 1 ? `${t.doseDue.length} ` : ""}Dose${t.doseDue.length > 1 ? "s" : ""} Due</div>` : ""}`}
     </button>`;
   }
@@ -2178,7 +2180,7 @@ class FishRoomCard extends RoomCardBase {
     if (s.modal === "money") {
       modal = this._moneyModalHtml({
         logEid: F_LOG,
-        logOpts: { tanksById, hideTank: false, twoLine: (d) => [[d.what || F_LABEL[d.type] || "", d.count ? `× ${d.count}` : ""].filter(Boolean).join(" "), d.price != null && d.price !== "" ? fmtMoney(+d.price) : "", [d.date ? prettyShort(d.date) : "", d.tankId && tanksById[d.tankId] ? tanksById[d.tankId].name : "General", d.buyer ? `→ ${d.buyer}` : "", d.type === "added" ? "Livestock Added" : ""].filter(Boolean).join(" · ")] },
+        logOpts: { tanksById, hideTank: false, twoLine: (d) => [[d.what || F_LABEL[d.type] || "", d.count ? `× ${d.count}` : ""].filter(Boolean).join(" "), d.price != null && d.price !== "" ? fmtMoney(+d.price) : "", [d.date ? prettyIn(d.date) : "", d.tankId && tanksById[d.tankId] ? tanksById[d.tankId].name : "General", d.buyer ? `→ ${d.buyer}` : "", d.type === "added" ? "Livestock Added" : ""].filter(Boolean).join(" · ")] },
         entityLabel: "Tank",
         sales: money.moneySales,
         spends: money.moneySpends,
@@ -2295,7 +2297,7 @@ class FishRoomCard extends RoomCardBase {
       const blocksHtml = `${this._sect("Livestock")}${lsHtml}${waterHtml}${t.gear.length ? `${this._sect("Equipment")}${gearHtml}` : ""}`;
       modal = this._itemModalHtml({
         titleHtml: esc(t.name),
-        subtitle: t.archived ? "Archived" : `${t.statusText}${t.nextWc ? ` · Next ${pretty(t.nextWc)}` : ""}`,
+        subtitle: t.archived ? "Archived" : `${t.statusText}${t.nextWc ? ` · Next ${prettyIn(t.nextWc, true)}` : ""}`,
         alerts,
         quickHtml,
         statusHtml,
@@ -2455,7 +2457,7 @@ class FishRoomCard extends RoomCardBase {
         if (was === rp.n) { s.recalcArm = null; this._toast(`✅ ${row.name} Already Matches The Log (${rp.n}). Nothing Changed`); return; }
         s.recalcArm = { tank: t.id, name: row.name, n: rp.n, was };
         b.textContent = `Tap Again: Set To ${rp.n}`;
-        this._toast(`The log says ${rp.n} ${row.name} (now ${was == null ? "not counted" : was}). Tap Again To Log A Count Of ${rp.n}`);
+        this._toast(`The Log Says ${rp.n} ${row.name} (Now ${was == null ? "Not Counted" : was}). Tap Again To Log A Count Of ${rp.n}`);
         this._armFor("recalc", () => s.recalcArm && s.recalcArm.name === row.name, () => { s.recalcArm = null; const x = [...this.shadowRoot.querySelectorAll("[data-recalc]")].find((y) => y.dataset.recalc === b.dataset.recalc); if (x) x.textContent = "🔢 Recalculate"; });
         return;
       }

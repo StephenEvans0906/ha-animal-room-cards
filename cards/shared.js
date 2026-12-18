@@ -25,6 +25,13 @@ const daysBetween = (a, b) => Math.round((dnum(b) - dnum(a)) / DAY);
 const nextSat = (s) => { const d = new Date(dnum(s)); if (isNaN(d)) return null; const add = (6 - d.getUTCDay() + 7) % 7; return addDays(s, add); };
 const pretty = (s) => { if (!s) return "—"; const d = new Date(dnum(s)); return isNaN(d) ? "—" : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }); };
 const prettyShort = (s) => { if (!s) return ""; const d = new Date(dnum(s)); return isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }); };
+// with the year ("Feb 2, 2025"; wd: "Fri, Mar 8, 2024"): for dates outside this year
+const prettyY = (s, wd) => { if (!s) return ""; const d = new Date(dnum(s)); return isNaN(d) ? "" : d.toLocaleDateString("en-US", { ...(wd ? { weekday: "short" } : {}), month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }); };
+const prettyIn = (s, wd) => (s && String(s).slice(0, 4) !== todayStr().slice(0, 4) ? prettyY(s, wd) : wd ? pretty(s) : prettyShort(s));
+// a script's note in toast wording: ISO dates in screen format; "Count Left As Is: Counted <date>" is "Count Left As Is (Counted <date>)"
+const noteTxt = (n) => String(n == null ? "" : n)
+  .replace(/Count Left As Is: Counted (\d{4}-\d{2}-\d{2})/g, "Count Left As Is (Counted $1)")
+  .replace(/\d{4}-\d{2}-\d{2}/g, (m) => (realDate(m) ? pretty(m) : m));
 // "Dec 20 – Dec 26"; with the year on both ends only when the two dates are in different years
 const prettyRange = (a, b) => {
   if (!a || !b || a === b) return prettyShort(a || b);
@@ -83,6 +90,7 @@ const readNum = (text, kind, label) => {
   if (kind === "money") s = s.replace(/^\$\s*/, "");
   if (kind === "pct") s = s.replace(/\s*%$/, "");
   if (/^\d{1,3}(,\d{3})+(\.\d*)?$/.test(s)) s = s.replace(/,/g, "");
+  else if (/^\d+,\d+$/.test(s) && !/^\d+,\d{3}$/.test(s)) s = s.replace(",", "."); // decimal comma: "25,5"
   if (R.whole && /^\d+\.0+$/.test(s)) s = s.replace(/\.0+$/, "");
   const range = `${R.min.toLocaleString("en-US")} To ${R.max.toLocaleString("en-US")}`;
   if (R.whole) {
@@ -371,8 +379,8 @@ class RoomCardBase extends HTMLElement {
     if (busyKey) { this._state.busy = busyKey; this._render(); }
     const r = await this._script(service, data);
     if (busyKey) { this._state.busy = null; }
-    if (r.ok && r.id && eid) this._toastUndo(`✅ Logged: ${r.summary}${r.note ? ` · ${r.note}` : ""}${toastSuffix}`, eid, r.id);
-    else if (r.ok) this._toast(`✅ Logged: ${r.summary}${r.note ? ` · ${r.note}` : ""}${toastSuffix}`);
+    if (r.ok && r.id && eid) this._toastUndo(`✅ Logged: ${r.summary}${r.note ? ` · ${noteTxt(r.note)}` : ""}${toastSuffix}`, eid, r.id);
+    else if (r.ok) this._toast(`✅ Logged: ${r.summary}${r.note ? ` · ${noteTxt(r.note)}` : ""}${toastSuffix}`);
     else this._toast(`⚠️ Not Saved: ${r.error || "unknown error"}`);
     this._render();
     return r.ok;
@@ -656,7 +664,7 @@ class RoomCardBase extends HTMLElement {
         <label>Note (Optional)<input id="bnote" placeholder="Breeder / where from (optional)"></label>
         <div class="muted small">Adds the animal to the room. Open it afterwards to set prey, feeding interval and temps.</div>`
       : (() => {
-        const forHtml = `<label>For Which ${esc(cfg.forLabel)}<select id="bfor"><option value="">General (no ${esc(cfg.forLabel.toLowerCase())})</option>${cfg.forItems.map(([v, t]) => `<option value="${esc(v)}" ${v === (s.bfor || "") ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
+        const forHtml = `<label>For Which ${esc(cfg.forLabel)}<select id="bfor"><option value="">General (No ${esc(cfg.forLabel)})</option>${cfg.forItems.map(([v, t]) => `<option value="${esc(v)}" ${v === (s.bfor || "") ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
         // cards that know what lives where: an animal bought for a tank is picked from that tank's list and updates its count
         const live = Boolean(cfg.whatOptions && (cfg.liveCats || []).includes(cat));
         const opts = live && s.bfor ? cfg.whatOptions(s.bfor) : [];
@@ -767,7 +775,7 @@ class RoomCardBase extends HTMLElement {
     const selWhat = opts.length ? (s.saleWhat === "__other__" || opts.includes(s.saleWhat) ? s.saleWhat : "") : "";
     // until a category is picked by hand it follows the tank / animal chosen (cfg.catFor)
     const selCat = s.saleCat || (cfg.catFor && cfg.catFor(selFor, selWhat && selWhat !== "__other__" ? selWhat : "")) || cfg.defaultCat || cfg.cats[0];
-    const forHtml = `<label>For Which ${esc(cfg.forLabel)}<select id="sfor"><option value="">General (no ${esc(cfg.forLabel.toLowerCase())})</option>${cfg.forItems.map(([v, t]) => `<option value="${esc(v)}" ${v === selFor ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
+    const forHtml = `<label>For Which ${esc(cfg.forLabel)}<select id="sfor"><option value="">General (No ${esc(cfg.forLabel)})</option>${cfg.forItems.map(([v, t]) => `<option value="${esc(v)}" ${v === selFor ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
     const whatHtml = opts.length
       ? `<label>What<select id="swhat_sel"><option value="" ${selWhat === "" ? "selected" : ""} disabled>Choose…</option>${opts.map((n) => `<option value="${esc(n)}" ${n === selWhat ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__other__" ${selWhat === "__other__" ? "selected" : ""}>➕ New Kind</option></select></label>${selWhat === "__other__" ? `<label>New Kind's Name<input id="swhat" placeholder="${esc(cfg.whatPh || "")}"></label>` : ""}`
       : `<label>What<input id="swhat" placeholder="${esc(cfg.whatPh || "")}"></label>`;
@@ -1201,7 +1209,7 @@ button.money { width: 100%; text-align: left; background: var(--card-background-
 Object.assign(ARC, {
   nameKey, nameMatch,
   habitatTgt, resolveTgt, targetsAt,
-  prettyRange, realDate, readNum, readDate, NUM_RULES,
+  prettyY, prettyIn, noteTxt, prettyRange, realDate, readNum, readDate, NUM_RULES,
   esc, parse, DAY, todayStr, dnum, dstr, addDays, daysBetween, nextSat, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG,
   DISPLAY_NAMES, readSensor, loadHist, histChartHtml, RoomCardBase, STYLE, _loaded: true,
 });
