@@ -1,0 +1,438 @@
+{
+ "unnamed": [
+  {
+   "where": "popup:Tank popup",
+   "control": "select#ev",
+   "text": "Water ChangeTestFedLossBirthBerriedMoltF",
+   "name": "",
+   "screens": [
+    "popup:Tank popup",
+    "popup:Tank popup, Log type wc",
+    "popup:Tank popup, Log type test",
+    "popup:Tank popup, Log type feed",
+    "popup:Tank popup, Log type loss",
+    "popup:Tank popup, Log type birth",
+    "popup:Tank popup, Log type berried",
+    "popup:Tank popup, Log type molt",
+    "popup:Tank popup, Log type filter",
+    "popup:Tank popup, Log type dose",
+    "popup:Tank popup, Log type sale",
+    "popup:Tank popup, Log type expense",
+    "popup:Tank popup, Log type count",
+    "popup:Tank popup, Log type added",
+    "popup:Tank popup, Log type note",
+    "popup:Tank popup, Log type trim",
+    "popup:Tank popup, graph open",
+    "popup:Tank popup, log entry edit",
+    "popup:Tank popup, Tank Details open",
+    "popup:Planned tank",
+    "popup:Archived tank"
+   ]
+  }
+ ],
+ "placeholderOnly": [
+  {
+   "where": "popup:Tank popup, Log type loss",
+   "control": "input#f_what[type=text]",
+   "text": "What",
+   "name": "What",
+   "screens": [
+    "popup:Tank popup, Log type loss",
+    "popup:Tank popup, Log type birth",
+    "popup:Tank popup, Log type sale",
+    "popup:Tank popup, Log type count",
+    "popup:Tank popup, Log type added"
+   ]
+  },
+  {
+   "where": "popup:Tank popup, Log type molt",
+   "control": "input#f_what[type=text]",
+   "text": "Who molted (e.g. Prawn, Pluto)",
+   "name": "Who molted (e.g. Prawn, Pluto)",
+   "screens": [
+    "popup:Tank popup, Log type molt"
+   ]
+  }
+ ],
+ "symbolOnly": [
+  {
+   "where": "popup:Purchase",
+   "control": "button#close",
+   "text": "✕",
+   "name": "✕",
+   "screens": [
+    "popup:Purchase",
+    "popup:Sale",
+    "popup:Add A Tank",
+    "popup:Money",
+    "popup:Export (from Money)",
+    "popup:Add A Supply",
+    "popup:Edit Supply",
+    "popup:Shrimp Water Change",
+    "popup:Tank popup",
+    "popup:Tank popup, Log type wc",
+    "popup:Tank popup, Log type test",
+    "popup:Tank popup, Log type feed",
+    "popup:Tank popup, Log type loss",
+    "popup:Tank popup, Log type birth",
+    "popup:Tank popup, Log type berried",
+    "popup:Tank popup, Log type molt",
+    "popup:Tank popup, Log type filter",
+    "popup:Tank popup, Log type dose",
+    "popup:Tank popup, Log type sale",
+    "popup:Tank popup, Log type expense",
+    "popup:Tank popup, Log type count",
+    "popup:Tank popup, Log type added",
+    "popup:Tank popup, Log type note",
+    "popup:Tank popup, Log type trim",
+    "popup:Tank popup, graph open",
+    "popup:Tank popup, log entry edit",
+    "popup:Tank popup, Tank Details open",
+    "popup:Edit Tank",
+    "popup:Move Livestock",
+    "popup:Planned tank",
+    "popup:Archived tank",
+    "popup:Siphon Pro (tank limit)"
+   ]
+  }
+ ],
+ "genericNames": {
+  "Edit": 21,
+  "Delete": 21,
+  "Cancel": 9,
+  "Log": 22
+ },
+ "popups": [
+  {
+   "popup": "Purchase",
+   "opener": "card:button#buyopen",
+   "focusAfterOpen": "body (nothing focused)",
+   "roleDialog": false,
+   "ariaModal": false,
+   "titleLinked": false,
+   "backgroundStillTabbable": 19,
+   "backgroundInert": false,
+   "escapeCloses": false,
+   "closedBy": "close",
+   "focusAfterClose": "body (nothing focused)",
+   "focusReturned": false
+  },
+  {
+   "popup": "Sale",
+   "opener": "card:button#saleopen",
+   "focusAfterOpen": "body (nothing focused)",
+   "roleDialog": false,
+   "ariaModal": false,
+   "titleLinked": false,
+   "backgroundStillTabbable": 19,
+   "backgroundInert": false,
+   "escapeCloses": false,
+   "closedBy": "close",
+   "focusAfterClose": "body (nothing focused)",
+   "focusReturned": false
+  },
+  {
+   "popup": "Add A Tank",
+   "opener": "card:button#addtankbtn",
+   "focusAfterOpen": "body (nothing focused)",
+   "roleDialog": false,
+   "ariaModal": false,
+   "titleLinked": false,
+   "backgroundStillTabbable": 19,
+   "backgroundInert": false,
+   "escapeCloses": false,
+   "closedBy": "edcancel",
+   "focusAfterClose": "body (nothing focused)",
+   "focusReturned": false
+  },
+  {
+   "popup": "Money",
+   "opener": "card:button#moneyopen",
+   "focusAfterOpen": "body (nothing focused)",
+   "roleDialog": false,
+   "ariaModal": false,
+   "titleLinked": false,
+   "backgroundStillTabbable": 19,
+   "backgroundInert": false,
+   "escapeCloses": false,
+   "closedBy": "close",
+   "focusAfterClose": "body (nothing focused)",
+   "focusReturned": false
+  },
+  {
+   "popup": "Export (from Money)",
+   "opener": "card:button#moneyopen",
+   "focusAfterOpen": "body (nothing focused)",
+   "roleDialog": false,
+   "ariaModal": false,
+   "titleLinked": false,
+   "backgroundStillTabbable": 19,
+   "backgroundInert": false,
+   "escapeCloses": false,
+   "closedBy": "close",
+   "focusAfterClose": "body (nothing focused)",
+   "focusReturned": false
+  },
+  {
+   "popup": "Add A Supply",
+   "opener": "card:button#supadd",
+   "focusAfterOpen": "body (nothing focused)",
+   "roleDialog": false,
+   "ariaModal": false,
+   "titleLinked": false,
+   "backgroundStillTabbable": 19,
+   "backgroundInert": false,
+   "escapeCloses": false,
+   "closedBy": "close",
+   "focusAfterClose": "body (nothing focused)",
+   "focusReturned": false
+  },
+  {
+   "popup": "Edit Supply",
+   "opener": "card:button[data-supopen]",
+   "focusAfterOpen": "body (nothing focused)",
+   "roleDialog": false,
+   "ariaModal": false,
+   "titleLinked": false,
+   "backgroundStillTabbable": 19,
+   "backgroundInert": false,
+   "escapeCloses": false,
+   "closedBy": "close",
+   "focusAfterClose": "body (nothing focused)",
+   "focusReturned": false
+  },
+  {
+   "popup": "Shrimp Water Change",
+   "opener": "card:button#rackwc",
+   "focusAfterOpen": "body (nothing focused)",
+   "roleDialog": false,
+   "ariaModal": false,
+   "titleLinked": false,
+   "backgroundStillTabbable": 19,
+   "backgroundInert": false,
+   "escapeCloses": false,
+   "closedBy": "close",
+   "focusAfterClose": "body (nothing focused)",
+   "focusReturned": false
+  },
+  {
+   "popup": "Tank popup",
+   "opener": "card:button[data-open]=u-c40",
+   "focusAfterOpen": "body (nothing focused)",
+   "roleDialog": false,
+   "ariaModal": false,
+   "titleLinked": false,
+   "backgroundStillTabbable": 19,
+   "backgroundInert": false,
+   "escapeCloses": false,
+   "closedBy": "close",
+   "focusAfterClose": "body (nothing focused)",
+   "focusReturned": false
+  },
+  {
+   "popup": "Edit Tank",
+   "opener": "card:button[data-open]=u-c40",
+   "focusAfterOpen": "body (nothing focused)",
+   "roleDialog": false,
+   "ariaModal": false,
+   "titleLinked": false,
+   "backgroundStillTabbable": 19,
+   "backgroundInert": false,
+   "escapeCloses": false,
+   "closedBy": "edcancel",
+   "focusAfterClose": "body (nothing focused)",
+   "focusReturned": false,
+   "afterCloseStillOpen": true
+  },
+  {
+   "popup": "Move Livestock",
+   "opener": "card:button[data-open]=u-c40",
+   "focusAfterOpen": "body (nothing focused)",
+   "roleDialog": false,
+   "ariaModal": false,
+   "titleLinked": false,
+   "backgroundStillTabbable": 19,
+   "backgroundInert": false,
+   "escapeCloses": false,
+   "closedBy": "mvcancel",
+   "focusAfterClose": "body (nothing focused)",
+   "focusReturned": false,
+   "afterCloseStillOpen": true
+  },
+  {
+   "popup": "Planned tank",
+   "opener": "card:button[data-open]=u-go",
+   "focusAfterOpen": "body (nothing focused)",
+   "roleDialog": false,
+   "ariaModal": false,
+   "titleLinked": false,
+   "backgroundStillTabbable": 19,
+   "backgroundInert": false,
+   "escapeCloses": false,
+   "closedBy": "close",
+   "focusAfterClose": "body (nothing focused)",
+   "focusReturned": false
+  },
+  {
+   "popup": "Archived tank",
+   "opener": "card:button[data-open]=u-og",
+   "focusAfterOpen": "body (nothing focused)",
+   "roleDialog": false,
+   "ariaModal": false,
+   "titleLinked": false,
+   "backgroundStillTabbable": 19,
+   "backgroundInert": false,
+   "escapeCloses": false,
+   "closedBy": "close",
+   "focusAfterClose": "body (nothing focused)",
+   "focusReturned": false
+  },
+  {
+   "popup": "Siphon Pro (tank limit)",
+   "opener": "card:button#addtankbtn",
+   "focusAfterOpen": "body (nothing focused)",
+   "roleDialog": false,
+   "ariaModal": false,
+   "titleLinked": false,
+   "backgroundStillTabbable": 23,
+   "backgroundInert": false,
+   "escapeCloses": false,
+   "closedBy": "close",
+   "focusAfterClose": "body (nothing focused)",
+   "focusReturned": false
+  }
+ ],
+ "back": [
+  {
+   "popup": "Purchase",
+   "opened": true,
+   "backClosedIt": true
+  },
+  {
+   "popup": "Sale",
+   "opened": true,
+   "backClosedIt": true
+  },
+  {
+   "popup": "Add A Tank",
+   "opened": true,
+   "backClosedIt": true
+  },
+  {
+   "popup": "Money",
+   "opened": true,
+   "backClosedIt": true
+  },
+  {
+   "popup": "Export",
+   "opened": true,
+   "backClosedIt": true
+  },
+  {
+   "popup": "Add A Supply",
+   "opened": true,
+   "backClosedIt": true
+  },
+  {
+   "popup": "Shrimp Water Change",
+   "opened": true,
+   "backClosedIt": true
+  },
+  {
+   "popup": "Tank popup",
+   "opened": true,
+   "backClosedIt": true
+  },
+  {
+   "popup": "Move Livestock",
+   "opened": true,
+   "backClosedIt": false
+  }
+ ],
+ "toast": [
+  {
+   "action": "30% WC in tank popup",
+   "events": [
+    {
+     "hiddenWhenTextChanged": false,
+     "text": "✅ Logged: Fri, Dec 18 · Community 40g · Water Change · 30%Un"
+    }
+   ],
+   "role": "status",
+   "ariaLive": "polite",
+   "undoShown": true,
+   "focusAfter": "body (nothing focused)"
+  },
+  {
+   "action": "Phone Data: Check Backup with bad text (#msg)",
+   "events": [
+    {
+     "hiddenWhenTextChanged": false,
+     "parent": "importcard"
+    }
+   ],
+   "role": "status",
+   "ariaLive": "polite",
+   "text": "⚠️ That isn't a Siphon backup (not readable JSON)."
+  }
+ ],
+ "dym": {
+  "shown": true,
+  "live": false,
+  "focusAfter": "card:button#logbtn",
+  "toast": ""
+ },
+ "delArmed": {
+  "name": "Delete",
+  "live": false
+ },
+ "buildTap": {
+  "tag": "DIV",
+  "role": null,
+  "tabindex": null
+ },
+ "log": [
+  "main page (card): 19 controls",
+  "app shell (card view, outside the card): 1 controls",
+  "popup:Purchase: 10 controls",
+  "popup:Sale: 10 controls",
+  "popup:Add A Tank: 33 controls",
+  "popup:Money: 12 controls",
+  "popup:Export (from Money): 8 controls",
+  "popup:Add A Supply: 9 controls",
+  "popup:Edit Supply: 10 controls",
+  "popup:Shrimp Water Change: 4 controls",
+  "popup:Tank popup: 27 controls",
+  "popup:Tank popup, Log type wc: 28 controls",
+  "popup:Tank popup, Log type test: 30 controls",
+  "popup:Tank popup, Log type feed: 30 controls",
+  "popup:Tank popup, Log type loss: 30 controls",
+  "popup:Tank popup, Log type birth: 30 controls",
+  "popup:Tank popup, Log type berried: 28 controls",
+  "popup:Tank popup, Log type molt: 29 controls",
+  "popup:Tank popup, Log type filter: 28 controls",
+  "popup:Tank popup, Log type dose: 30 controls",
+  "popup:Tank popup, Log type sale: 33 controls",
+  "popup:Tank popup, Log type expense: 31 controls",
+  "popup:Tank popup, Log type count: 30 controls",
+  "popup:Tank popup, Log type added: 31 controls",
+  "popup:Tank popup, Log type note: 27 controls",
+  "popup:Tank popup, Log type trim: 27 controls",
+  "popup:Tank popup, Did You Mean: 2 controls",
+  "popup:Tank popup, graph open: 35 controls",
+  "popup:Tank popup, log entry edit: 32 controls",
+  "popup:Tank popup, Tank Details open: 32 controls",
+  "popup:Edit Tank: 71 controls",
+  "popup:Move Livestock: 7 controls",
+  "popup:Planned tank: 10 controls",
+  "popup:Archived tank: 9 controls",
+  "Phone Data: 7 controls",
+  "Phone Data, paste box: 10 controls",
+  "Phone Data, backup preview: 10 controls",
+  "Phone Data, Home Assistant section (all states): 7 controls",
+  "Phone Data, reminders section (all states): 4 controls",
+  "Phone Data, footer: 0 controls",
+  "first run (empty phone): 8 controls",
+  "popup:Siphon Pro (tank limit): 3 controls"
+ ]
+}

@@ -1,0 +1,90 @@
+UNNAMED CONTROLS (1)
+  select#ev  "Water ChangeTestFedLossBirthBerriedMoltF"  name=""  [popup:Tank popup; popup:Tank popup, Log type wc; popup:Tank popup, Log type test; popup:Tank popup, Log type feed …]
+
+NAME ONLY FROM PLACEHOLDER (2)
+  input#f_what[type=text]  "What"  name="What"  [popup:Tank popup, Log type loss; popup:Tank popup, Log type birth; popup:Tank popup, Log type sale; popup:Tank popup, Log type count …]
+  input#f_what[type=text]  "Who molted (e.g. Prawn, Pluto)"  name="Who molted (e.g. Prawn, Pluto)"  [popup:Tank popup, Log type molt]
+
+NAME IS ONLY A SYMBOL / EMOJI (1)
+  button#close  "✕"  name="✕"  [popup:Purchase; popup:Sale; popup:Add A Tank; popup:Money …]
+
+GENERIC NAMES (count of distinct controls): {"Edit":21,"Delete":21,"Cancel":9,"Log":22}
+
+POPUPS
+  Purchase: dialog=false aria-modal=false labelled=false bgInert=false bgTabStopsBefore=19 | opener=card:button#buyopen | afterOpen=body (nothing focused) | Esc closes=false | after close focus=body (nothing focused) returned=false
+  Sale: dialog=false aria-modal=false labelled=false bgInert=false bgTabStopsBefore=19 | opener=card:button#saleopen | afterOpen=body (nothing focused) | Esc closes=false | after close focus=body (nothing focused) returned=false
+  Add A Tank: dialog=false aria-modal=false labelled=false bgInert=false bgTabStopsBefore=19 | opener=card:button#addtankbtn | afterOpen=body (nothing focused) | Esc closes=false | after edcancel focus=body (nothing focused) returned=false
+  Money: dialog=false aria-modal=false labelled=false bgInert=false bgTabStopsBefore=19 | opener=card:button#moneyopen | afterOpen=body (nothing focused) | Esc closes=false | after close focus=body (nothing focused) returned=false
+  Export (from Money): dialog=false aria-modal=false labelled=false bgInert=false bgTabStopsBefore=19 | opener=card:button#moneyopen | afterOpen=body (nothing focused) | Esc closes=false | after close focus=body (nothing focused) returned=false
+  Add A Supply: dialog=false aria-modal=false labelled=false bgInert=false bgTabStopsBefore=19 | opener=card:button#supadd | afterOpen=body (nothing focused) | Esc closes=false | after close focus=body (nothing focused) returned=false
+  Edit Supply: dialog=false aria-modal=false labelled=false bgInert=false bgTabStopsBefore=19 | opener=card:button[data-supopen] | afterOpen=body (nothing focused) | Esc closes=false | after close focus=body (nothing focused) returned=false
+  Shrimp Water Change: dialog=false aria-modal=false labelled=false bgInert=false bgTabStopsBefore=19 | opener=card:button#rackwc | afterOpen=body (nothing focused) | Esc closes=false | after close focus=body (nothing focused) returned=false
+  Tank popup: dialog=false aria-modal=false labelled=false bgInert=false bgTabStopsBefore=19 | opener=card:button[data-open]=u-c40 | afterOpen=body (nothing focused) | Esc closes=false | after close focus=body (nothing focused) returned=false
+  Edit Tank: dialog=false aria-modal=false labelled=false bgInert=false bgTabStopsBefore=19 | opener=card:button[data-open]=u-c40 | afterOpen=body (nothing focused) | Esc closes=false | after edcancel focus=body (nothing focused) returned=false (went back to the tank popup)
+  Move Livestock: dialog=false aria-modal=false labelled=false bgInert=false bgTabStopsBefore=19 | opener=card:button[data-open]=u-c40 | afterOpen=body (nothing focused) | Esc closes=false | after mvcancel focus=body (nothing focused) returned=false (went back to the tank popup)
+  Planned tank: dialog=false aria-modal=false labelled=false bgInert=false bgTabStopsBefore=19 | opener=card:button[data-open]=u-go | afterOpen=body (nothing focused) | Esc closes=false | after close focus=body (nothing focused) returned=false
+  Archived tank: dialog=false aria-modal=false labelled=false bgInert=false bgTabStopsBefore=19 | opener=card:button[data-open]=u-og | afterOpen=body (nothing focused) | Esc closes=false | after close focus=body (nothing focused) returned=false
+  Siphon Pro (tank limit): dialog=false aria-modal=false labelled=false bgInert=false bgTabStopsBefore=23 | opener=card:button#addtankbtn | afterOpen=body (nothing focused) | Esc closes=false | after close focus=body (nothing focused) returned=false
+
+ANDROID BACK
+  Purchase: opened=true back closed it=true
+  Sale: opened=true back closed it=true
+  Add A Tank: opened=true back closed it=true
+  Money: opened=true back closed it=true
+  Export: opened=true back closed it=true
+  Add A Supply: opened=true back closed it=true
+  Shrimp Water Change: opened=true back closed it=true
+  Tank popup: opened=true back closed it=true
+  Move Livestock: opened=true back closed it=false
+
+LIVE REGIONS
+  30% WC in tank popup: role=status aria-live=polite text changes=[{"hiddenWhenTextChanged":false,"text":"✅ Logged: Fri, Dec 18 · Community 40g · Water Change · 30%Un"}] focusAfter=body (nothing focused)
+  Phone Data: Check Backup with bad text (#msg): role=status aria-live=polite text changes=[{"hiddenWhenTextChanged":false,"parent":"importcard"}]
+
+DID YOU MEAN: {"shown":true,"live":false,"focusAfter":"card:button#logbtn","toast":""}
+ARMED DELETE: {"name":"Delete","live":false}
+BUILD LINE (7 taps): {"tag":"DIV","role":null,"tabindex":null}
+
+SCREENS SCANNED
+main page (card): 19 controls
+app shell (card view, outside the card): 1 controls
+popup:Purchase: 10 controls
+popup:Sale: 10 controls
+popup:Add A Tank: 33 controls
+popup:Money: 12 controls
+popup:Export (from Money): 8 controls
+popup:Add A Supply: 9 controls
+popup:Edit Supply: 10 controls
+popup:Shrimp Water Change: 4 controls
+popup:Tank popup: 27 controls
+popup:Tank popup, Log type wc: 28 controls
+popup:Tank popup, Log type test: 30 controls
+popup:Tank popup, Log type feed: 30 controls
+popup:Tank popup, Log type loss: 30 controls
+popup:Tank popup, Log type birth: 30 controls
+popup:Tank popup, Log type berried: 28 controls
+popup:Tank popup, Log type molt: 29 controls
+popup:Tank popup, Log type filter: 28 controls
+popup:Tank popup, Log type dose: 30 controls
+popup:Tank popup, Log type sale: 33 controls
+popup:Tank popup, Log type expense: 31 controls
+popup:Tank popup, Log type count: 30 controls
+popup:Tank popup, Log type added: 31 controls
+popup:Tank popup, Log type note: 27 controls
+popup:Tank popup, Log type trim: 27 controls
+popup:Tank popup, Did You Mean: 2 controls
+popup:Tank popup, graph open: 35 controls
+popup:Tank popup, log entry edit: 32 controls
+popup:Tank popup, Tank Details open: 32 controls
+popup:Edit Tank: 71 controls
+popup:Move Livestock: 7 controls
+popup:Planned tank: 10 controls
+popup:Archived tank: 9 controls
+Phone Data: 7 controls
+Phone Data, paste box: 10 controls
+Phone Data, backup preview: 10 controls
+Phone Data, Home Assistant section (all states): 7 controls
+Phone Data, reminders section (all states): 4 controls
+Phone Data, footer: 0 controls
+first run (empty phone): 8 controls
+popup:Siphon Pro (tank limit): 3 controls

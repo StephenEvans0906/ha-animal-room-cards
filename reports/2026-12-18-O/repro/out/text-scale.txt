@@ -1,0 +1,42 @@
+viewport meta: "width=device-width, initial-scale=1, viewport-fit=cover" → pinch zoom allowed
+
+Rules that can cut or overflow text at 200% (read each against the screens; most are safe, see report):
+app/www/index.html:10  html, body  →  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif
+app/www/index.html:13  header .logo  →  font-size: 32px
+app/www/index.html:14  h1  →  font-size: 24px
+app/www/index.html:15  h2  →  font-size: 17px
+app/www/index.html:19  .stat b  →  font-size: 24px
+app/www/index.html:20  .stat span  →  font-size: 13px
+app/www/index.html:21  .muted  →  font-size: 14px
+app/www/index.html:28  input[type=file]  →  height: 1px
+app/www/index.html:29  textarea  →  font: 13px/1.4 ui-monospace, monospace
+app/www/index.html:39  .small  →  font-size: 13px
+app/www/index.html:41  footer  →  font-size: 13px
+app/www/index.html:45  #syncline  →  font-size: 14px
+app/www/index.html:47  .toast  →  font-size: 15px
+app/www/index.html:51  #update  →  font-size: 14px
+cards/shared.js:1137  .sect2 > button  →  white-space: nowrap
+cards/shared.js:1139  .kv > span:first-child  →  white-space: nowrap
+cards/shared.js:1154  .qb  →  white-space: nowrap
+cards/shared.js:1165  .del  →  white-space: nowrap
+cards/shared.js:1180  .flnum  →  height: 24px
+cards/shared.js:1182  .fzn  →  white-space: nowrap
+cards/shared.js:1192  .logline.two .amt  →  white-space: nowrap
+cards/shared.js:1205  .hist  →  height: 80px
+cards/shared.js:1221  .qb  →  overflow: hidden; text-overflow: ellipsis
+cards/animal-room-cards.js:2706  .erow[data-row="ls"]  →  grid-template-columns: minmax(0, 1fr) max(72px, calc(6ch + 26px)) 40px
+cards/animal-room-cards.js:2707  .erow[data-row="gear"]  →  grid-template-columns: minmax(0, 1fr) max(104px, calc(10ch + 36px)) 72px 40px
+cards/animal-room-cards.js:2708  .erow[data-row="wp"]  →  grid-template-columns: minmax(0, 1fr) 72px 72px 40px
+cards/animal-room-cards.js:2709  .erow[data-row="dose"]  →  grid-template-columns: minmax(0, 1fr) 72px 92px 40px
+cards/animal-room-cards.js:2719  .mhead .edtop  →  white-space: nowrap
+cards/animal-room-cards.js:2723  .erow .cust  →  grid-template-columns: 1fr 150px 40px
+cards/animal-room-cards.js:2730  .day input  →  height: 1px
+cards/animal-room-cards.js:2767  .wchart2  →  height: 90px
+cards/animal-room-cards.js:2769  .inputs .tlname  →  font-size: 11px
+cards/animal-room-cards.js:2770  .inputs  →  grid-template-columns: repeat(auto-fill, minmax(max(130px, 14ch), 1fr))
+cards/animal-room-cards.js:2793  .kv .badge, .pos, .neg  →  white-space: nowrap
+cards/animal-room-cards.js:2802  .erow[data-row="ls"]  →  grid-template-columns: minmax(0, 1fr) calc(6ch + 26px) 40px
+cards/animal-room-cards.js:2803  .erow[data-row="wp"], .erow[data-row="dose"]  →  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px
+cards/animal-room-cards.js:2804  .erow[data-row="gear"]  →  grid-template-columns: minmax(0, 1fr) calc(3ch + 26px) 40px
+cards/animal-room-cards.js:2815  .erow[data-row="ls"]  →  grid-template-columns: minmax(0, 1fr) 40px
+cards/animal-room-cards.js:2837  .erow[data-row="ls"]  →  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px
