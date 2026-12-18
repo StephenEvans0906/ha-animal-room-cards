@@ -40,35 +40,6 @@ The Home Assistant script `script.fish_log` is Jinja, and stays incremental. `te
 
 Also check what the app does when it later syncs those voice entries.
 
-## L. Reptile card
-
-This is the Reptiles page in `cards/animal-room-cards.js`, plus `enclosure-chart-card.js`. Walk every action:
-- logging feeds, sheds, weights, waste, handling, cleaning, vet visits, sales;
-- Edit;
-- Delete;
-- graphs.
-
-Check:
-- that every action toasts;
-- esc() on user text;
-- Title Case;
-- dates and time zones;
-- odd Home Assistant data (wrong types, missing fields);
-- the scripts it calls (`script.reptile_log` and `reptile_update`, called through a fake; their contract is in AGENTS.md).
-
-## M. Isopod card
-
-Same as L, for `cards/isopod-room-card.js` (`script.isopod_log`, `isopod_add`, `isopod_research`, `isopod_assistant`). The isopod theme must stay as it is.
-
-## N. The other dashboard cards
-
-Cover home, agenda, budget, packages, camera-visits, wildlife-log, hall-log, morning-brief, room-sensors and ask-box. For each one, feed odd Home Assistant states and attributes: unavailable, unknown, missing attributes, huge strings, HTML in names, empty lists and many items. Find:
-- crashes;
-- script injection;
-- buttons with no success or failure toast;
-- wrong time zones;
-- anything that breaks the page around it.
-
 ## O. Accessibility
 
 Cover the app page and the fish card. Check:

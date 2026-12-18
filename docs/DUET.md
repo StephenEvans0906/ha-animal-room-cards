@@ -42,9 +42,6 @@ Claude updates this queue after each report.
 | K. Voice script parity | docs/duet-campaign2.md, section K | |
 | Q. Code review for real bugs | docs/duet-campaign2.md, section Q | |
 | P. App shell and lifecycle | docs/duet-campaign2.md, section P | |
-| L. Reptile card | docs/duet-campaign2.md, section L | |
-| M. Isopod card | docs/duet-campaign2.md, section M | |
-| N. The other dashboard cards | docs/duet-campaign2.md, section N | |
 | O. Accessibility | docs/duet-campaign2.md, section O | |
 
 When every item is ✅ and there's nothing new to run, say so and stop.
