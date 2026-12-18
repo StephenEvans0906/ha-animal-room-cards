@@ -18858,7 +18858,7 @@ const parseShots = (res) => {
     }
     if (!d || typeof d !== "object" || Array.isArray(d)) continue;
     const kind = typeof d.kind === "string" ? d.kind.trim().toLowerCase() : "";
-    if (kind !== "fame" && kind !== "shame") continue;
+    if (kind !== "fame" && kind !== "shame" && kind !== "catch") continue;
     let t = Number(d.t);
     let dateOnly = "";
     if (d.t === undefined || d.t === null || d.t === "" || !Number.isFinite(t) || t <= 0) {
@@ -19032,7 +19032,7 @@ class HallLogCard extends HTMLElement {
   }
 
   _badge(s) {
-    const icon = s.kind === "fame" ? "🏆" : "🗑️";
+    const icon = s.kind === "fame" ? "🏆" : s.kind === "catch" ? "🐠" : "🗑️";
     const score = s.score === null ? "" : ` ${esc(s.score)}/10`;
     return `<span class="badge ${esc(s.kind)}">${icon}${score}</span>`;
   }
@@ -19041,14 +19041,17 @@ class HallLogCard extends HTMLElement {
     if (!this.shadowRoot) return;
     const shots = this._shots;
     const fame = shots.filter((s) => s.kind === "fame").length;
-    const shame = shots.length - fame;
+    const shame = shots.filter((s) => s.kind === "shame").length;
+    // title option: a gallery of one kind of shot (for example Catch Of The Day) drops the Fame / Shame chips
+    const catchMode = this._config.mode === "catch";
+    const title = (this._config.title && String(this._config.title).trim()) || (catchMode ? "Catch Of The Day" : "Hall Log");
     let body;
     if (this._state === "loading") {
       body = `<div class="empty">Loading…</div>`;
     } else if (this._state === "error") {
-      body = `<div class="empty">Couldn't Load Hall Log</div>`;
+      body = `<div class="empty">Couldn't Load ${esc(title)}</div>`;
     } else if (!shots.length) {
-      body = `<div class="empty">No Hall Log Shots Yet</div>`;
+      body = `<div class="empty">${catchMode ? "No Catches Yet" : "No Hall Log Shots Yet"}</div>`;
     } else {
       const shown = shots.filter((s) => this._filter === "all" || s.kind === this._filter);
       body = shown.length
@@ -19061,15 +19064,15 @@ class HallLogCard extends HTMLElement {
                 `</div>`
             )
             .join("")}</div>`
-        : `<div class="empty">No Hall Log Shots Yet</div>`;
+        : `<div class="empty">${catchMode ? "No Catches Yet" : "No Hall Log Shots Yet"}</div>`;
     }
-    const chips = FILTERS.map(
+    const chips = catchMode ? "" : FILTERS.map(
       (f) =>
         `<button type="button" class="chip${this._filter === f.key ? " on" : ""}" data-filter="${f.key}">${esc(f.label)}</button>`
     ).join("");
     const head =
-      `<div class="head"><div class="title">Hall Log</div>` +
-      `<div class="sub num">${fame} Fame · ${shame} Shame</div></div>`;
+      `<div class="head"><div class="title">${esc(title)}</div>` +
+      `<div class="sub num">${catchMode ? `${shots.length} ${shots.length === 1 ? "Catch" : "Catches"}` : `${fame} Fame · ${shame} Shame`}</div></div>`;
     let overlay = "";
     const o = this._openIdx !== null ? shots[this._openIdx] : null;
     if (o) {
@@ -19081,7 +19084,7 @@ class HallLogCard extends HTMLElement {
         `<div class="meta">${esc(o.cam)}</div><div class="meta">${esc(o.when)}</div></div></div></div>`;
     }
     this.shadowRoot.innerHTML =
-      `<style>${STYLE}</style><div class="wrap">${head}<div class="chips">${chips}</div>${body}</div>${overlay}`;
+      `<style>${STYLE}</style><div class="wrap">${head}${chips ? `<div class="chips">${chips}</div>` : ""}${body}</div>${overlay}`;
   }
 }
 
