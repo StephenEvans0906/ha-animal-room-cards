@@ -6,7 +6,22 @@ the app opens, the tank is still there, a tank opens, and the back button closes
 import json, os, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 
-PKG = "io.github.stephenevans0906.fishroom"
+def apk_package(apk):
+    """The Android package name inside an APK (it changed from io.github.stephenevans0906.fishroom to
+    app.siphon.tanks on Dec 16, 2026; test builds add .test), read with the SDK's aapt2/aapt."""
+    import glob
+    sdk = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT") or "/usr/local/lib/android/sdk"
+    for tool in sorted(glob.glob(f"{sdk}/build-tools/*/aapt2"), reverse=True)[:1]:
+        r = subprocess.run([tool, "dump", "packagename", apk], capture_output=True, text=True)
+        if r.returncode == 0 and r.stdout.strip():
+            return r.stdout.strip().splitlines()[0].strip()
+    for tool in sorted(glob.glob(f"{sdk}/build-tools/*/aapt"), reverse=True)[:1]:
+        m = re.search(r"package: name='([^']+)'", subprocess.run([tool, "dump", "badging", apk], capture_output=True, text=True).stdout)
+        if m:
+            return m.group(1)
+    return "app.siphon.tanks.test"
+
+PKG = apk_package(sys.argv[1])
 SHOTS = "emulator-shots"
 os.makedirs(SHOTS, exist_ok=True)
 problems = []
@@ -75,6 +90,10 @@ def crashes():
     return [l for l in log.splitlines() if PKG in l][:10]
 
 new, prev = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else None)
+print(f"package: {PKG}", flush=True)
+if prev and apk_package(prev) != PKG:
+    print(f"previous build is a different app ({apk_package(prev)}): skipping the update-over check", flush=True)
+    prev = None
 for pkg in ("com.google.android.webview", "com.android.webview", "com.android.chrome"):
     v = [l.strip() for l in adb("shell", "dumpsys", "package", pkg, check=False).splitlines() if "versionName" in l]
     if v:
@@ -85,7 +104,7 @@ adb("logcat", "-c", check=False)
 first = prev or new
 adb("install", "-r", first)
 launch()
-welcome = wait_for("Welcome To Fish Room", 90) or wait_for("Fish Room", 20)
+welcome = wait_for("Welcome To", 90) or wait_for("Siphon", 20)
 shot("1-first-open")
 expect(bool(welcome), f"a fresh install of {'the previous' if prev else 'this'} build opens")
 
