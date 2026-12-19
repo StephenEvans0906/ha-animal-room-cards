@@ -1261,7 +1261,108 @@ button.money { width: 100%; text-align: left; background: var(--card-background-
 .dym button { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
 `;
 
+// ---- photos: kept on this device in IndexedDB (database "siphon-photos", store "photos"), never synced ----
+// Keys: tank:<tankId>, row:<tankId>:<rowId>, plant:<tankId>:<plantId>. Several photos per key, newest first, 12 at most.
+const PHOTOS = (() => {
+  const MAX_PER_KEY = 12, MAX_SIDE = 1280, QUALITY = 0.8, DB = "siphon-photos", STORE = "photos";
+  const seg = (v) => String(v == null ? "" : v).replace(/:/g, "_");
+  const tankKey = (t) => `tank:${seg(t)}`, rowKey = (t, r) => `row:${seg(t)}:${seg(r)}`, plantKey = (t, p) => `plant:${seg(t)}:${seg(p)}`;
+  const validKey = (k) => typeof k === "string" && /^(tank:[^:]+|row:[^:]+:[^:]+|plant:[^:]+:[^:]+)$/.test(k);
+  // the size a photo is shrunk to: the long side is at most MAX_SIDE, never enlarged
+  const fitSize = (w, h) => {
+    w = +w; h = +h;
+    if (!(w > 0) || !(h > 0)) return { w: 0, h: 0 };
+    const k = Math.min(1, MAX_SIDE / Math.max(w, h));
+    return { w: Math.max(1, Math.round(w * k)), h: Math.max(1, Math.round(h * k)) };
+  };
+  const reqP = (r) => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error || new Error("storage error")); });
+  let dbP = null;
+  const open = () => {
+    if (dbP) return dbP;
+    dbP = new Promise((res, rej) => {
+      const idb = typeof indexedDB !== "undefined" ? indexedDB : null;
+      if (!idb) { rej(new Error("this browser can't keep photos")); return; }
+      const rq = idb.open(DB, 1);
+      rq.onupgradeneeded = () => { const st = rq.result.createObjectStore(STORE, { keyPath: "id", autoIncrement: true }); st.createIndex("key", "key", { unique: false }); };
+      rq.onsuccess = () => res(rq.result);
+      rq.onerror = () => rej(rq.error || new Error("couldn't open the photo storage"));
+      rq.onblocked = () => rej(new Error("the photo storage is busy"));
+    }).catch((e) => { dbP = null; throw e; });
+    return dbP;
+  };
+  const tx = async (mode, fn) => { const db = await open(); const t = db.transaction(STORE, mode); const out = fn(t.objectStore(STORE)); const done = new Promise((res, rej) => { t.oncomplete = () => res(); t.onerror = () => rej(t.error || new Error("storage error")); t.onabort = () => rej(t.error || new Error("storage error")); }); const v = await out; await done; return v; };
+  const newestFirst = (a, b) => (b.at - a.at) || (b.id - a.id);
+  const api = {
+    MAX_PER_KEY, MAX_SIDE, QUALITY, tankKey, rowKey, plantKey, validKey, fitSize,
+    // true where the browser has IndexedDB
+    available: () => typeof indexedDB !== "undefined" && !!indexedDB,
+    // the photos of one key, newest first: [{id, key, data (a data: URL), at}]
+    async list(key) {
+      if (!validKey(key)) return [];
+      const rows = await tx("readonly", (st) => reqP(st.index("key").getAll(key)));
+      return rows.slice().sort(newestFirst);
+    },
+    // adds a photo. At 12 for the key it rejects with code "full" unless dropOldest is true (then the oldest goes)
+    async add(key, data, opts = {}) {
+      if (!validKey(key)) throw new Error("that photo has nowhere to go");
+      if (typeof data !== "string" || !/^data:image\//.test(data)) throw new Error("that isn't a photo");
+      const have = await api.list(key);
+      if (have.length >= MAX_PER_KEY) {
+        if (!opts.dropOldest) { const e = new Error(`there are already ${MAX_PER_KEY} photos here`); e.code = "full"; throw e; }
+        const drop = have.slice(MAX_PER_KEY - 1);
+        await tx("readwrite", (st) => Promise.all(drop.map((x) => reqP(st.delete(x.id)))));
+      }
+      const at = Math.max(Date.now(), have.length ? have[0].at + 1 : 0);
+      await tx("readwrite", (st) => reqP(st.add({ key, data, at })));
+      return at;
+    },
+    async remove(id) { await tx("readwrite", (st) => reqP(st.delete(id))); },
+    // every photo on this device (for a backup)
+    async all() { return (await tx("readonly", (st) => reqP(st.getAll()))).sort(newestFirst); },
+    async count() { return (await tx("readonly", (st) => reqP(st.count()))); },
+    // puts photos from a backup back: ones already here (same key and time) are skipped, 12 per key at most (newest kept).
+    // Returns how many were added.
+    async restore(list) {
+      const clean = (Array.isArray(list) ? list : []).filter((x) => x && validKey(x.key) && typeof x.data === "string" && /^data:image\//.test(x.data) && Number.isFinite(+x.at));
+      if (!clean.length) return 0;
+      const have = await api.all();
+      const seen = new Set(have.map((x) => `${x.key}|${x.at}`));
+      const byKey = {};
+      have.forEach((x) => { (byKey[x.key] = byKey[x.key] || []).push({ at: x.at, id: x.id }); });
+      const add = [];
+      for (const x of clean) { const k = `${x.key}|${+x.at}`; if (seen.has(k)) continue; seen.add(k); add.push({ key: x.key, data: x.data, at: +x.at }); }
+      const drop = [];
+      const keys = new Set(add.map((x) => x.key));
+      for (const k of keys) {
+        const all = (byKey[k] || []).concat(add.filter((x) => x.key === k).map((x) => ({ at: x.at, id: 0, add: x }))).sort((a, b) => b.at - a.at);
+        all.slice(MAX_PER_KEY).forEach((x) => { if (x.add) x.add.skip = true; else drop.push(x.id); });
+      }
+      const put = add.filter((x) => !x.skip).map((x) => ({ key: x.key, data: x.data, at: x.at }));
+      await tx("readwrite", (st) => Promise.all(drop.map((id) => reqP(st.delete(id))).concat(put.map((x) => reqP(st.add(x))))));
+      return put.length;
+    },
+    // a picked file, shrunk to MAX_SIDE and saved as a JPEG data: URL. Uses the browser's image decoder and a canvas.
+    async resize(file) {
+      if (!file || !/^image\//.test(file.type || "image/")) throw new Error("that isn't a photo");
+      const url = URL.createObjectURL(file);
+      try {
+        const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error("can't read that photo")); im.src = url; });
+        const { w, h } = fitSize(img.naturalWidth || img.width, img.naturalHeight || img.height);
+        if (!w) throw new Error("can't read that photo");
+        const c = document.createElement("canvas"); c.width = w; c.height = h;
+        const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
+        const out = c.toDataURL("image/jpeg", QUALITY);
+        if (!/^data:image\/jpeg/.test(out)) throw new Error("this browser can't shrink photos");
+        return out;
+      } finally { URL.revokeObjectURL(url); }
+    },
+    _reset() { dbP = null; },
+  };
+  return api;
+})();
+
 Object.assign(ARC, {
+  photos: PHOTOS,
   nameKey, nameMatch,
   habitatTgt, resolveTgt, targetsAt,
   prettyY, prettyIn, noteTxt, prettyRange, realDate, readNum, readDate, NUM_RULES,
