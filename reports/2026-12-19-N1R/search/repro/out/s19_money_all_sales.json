@@ -1,0 +1,22 @@
+[
+ {
+  "tankSales": 1000,
+  "openGeneralSaleFromSearchMs": 648,
+  "title": "Money",
+  "loglines": 1000,
+  "popupKB": 462,
+  "keystrokeInEditorMs": null,
+  "cancelMs": 562,
+  "openTankSaleFromSearchMs": 22
+ },
+ {
+  "tankSales": 3000,
+  "openGeneralSaleFromSearchMs": 2399,
+  "title": "Money",
+  "loglines": 3000,
+  "popupKB": 1394,
+  "keystrokeInEditorMs": null,
+  "cancelMs": 2716,
+  "openTankSaleFromSearchMs": 24
+ }
+]

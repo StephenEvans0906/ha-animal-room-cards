@@ -1,0 +1,10 @@
+PASS WC after the last reading (same day, later): cleared (decision) :: Wcafter Last WC 2d Ago · 30% 10 Neon
+PASS last reading exactly 30 days old: still warns :: D30 10 Neon 📈 Nitrate Rising
+PASS last reading 31 days old: no warning :: D31 10 Neon
+PASS WC backdated to before the readings: still warns :: Back Last WC 10d Ago · 25% 10 Neon 📈 Nitrate Rising
+PASS WC synced in from the other device after the last reading: cleared :: Sync Last WC Yesterday · 40% 10 Neon
+PASS 23:54: mid still warns (30 days) :: Mid 10 Neon 📈 Nitrate Rising
+PASS 00:12 next day, no tap: mid's warning is gone (31 days) :: Mid 10 Neon
+PASS popup of Back (still warning) shows the rising line :: 📈 Nitrate Rising
+PASS popup of Sync (cleared) shows no rising line
+9 pass, 0 fail

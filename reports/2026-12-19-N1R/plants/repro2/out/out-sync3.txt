@@ -1,0 +1,86 @@
+== M1 three devices each add Moss and trim it, then sync A, B, A, B
+   [A] add Moss: ✅ Saved A
+   [A] trim: ✅ Logged: Sat, Dec 19 · A · Trim · Moss
+   [B] add Moss: ✅ Saved A
+   [B] trim: ✅ Logged: Sat, Dec 19 · A · Trim · Moss
+   [dash] add Moss: ✅ Saved A
+   [dash] trim: ✅ Logged: Sat, Dec 19 · A · Trim · Moss
+   sync syncA: done
+   sync syncB: done
+   sync syncA: done
+   sync syncB: done
+   A : p1:Rotala[bl|]  t5e7:Moss[flfrfc|] ids=pxkp,can4
+   B : p1:Rotala[bl|]  t5e7:Moss[flfrfc|] ids=pxkp,can4
+   HA: p1:Rotala[bl|]  t5e7:Moss[flfrfc|] ids=pxkp,can4
+   OK   one Moss on HA :: 1
+   OK   A, B and HA hold the same plants
+   OK   cells from all three copies :: ["fl","fr","fc"]
+   OK   A: Moss history shows the 3 trims, once each :: Moss Close WhereFront Left, Front Right, Front Center AddedSat, Dec 19 Trims3 · Last Sat, Dec 19 Sat, Dec 19MossSat, Dec 19MossSat, Dec 19Moss
+   OK   B: Moss history shows the 3 trims, once each :: Moss Close WhereFront Left, Front Right, Front Center AddedSat, Dec 19 Trims3 · Last Sat, Dec 19 Sat, Dec 19MossSat, Dec 19MossSat, Dec 19Moss
+   OK   dash: Moss history shows the 3 trims, once each :: Moss Close WhereFront Left, Front Right, Front Center AddedSat, Dec 19 Trims3 · Last Sat, Dec 19 Sat, Dec 19MossSat, Dec 19MossSat, Dec 19Moss
+   OK   A: every trim's plantIds is the plant or one of its ids :: []
+   OK   B: every trim's plantIds is the plant or one of its ids :: []
+   OK   HA: every trim's plantIds is the plant or one of its ids :: []
+   OK   A: Edit Tank saves after :: ✅ Saved A
+   OK   B: Edit Tank saves after :: ✅ Saved A
+   OK   dash: Edit Tank saves after :: ✅ Saved A
+== M2 merge, then a rename on A
+   [A] trim: ✅ Logged: Sat, Dec 19 · A · Trim · Moss
+   [dash] trim: ✅ Logged: Sat, Dec 19 · A · Trim · Moss
+   sync A: done
+   after merge HA: p1:Rotala[bl|]  9785:Moss[|] ids=ga0p
+   [A] rename: ✅ Saved A
+   sync A: done; sync B: done
+   HA: p1:Rotala[bl|]  9785:Christmas moss[|] ids=ga0p names=["Moss"]
+   OK   A: renamed merged plant keeps both trims :: Christmas moss Close WhereNot Placed Yet AddedSat, Dec 19 Trims2 · Last Sat, Dec 19 Sat, Dec 19MossSat, Dec 19Moss
+   OK   B: renamed merged plant keeps both trims :: Christmas moss Close WhereNot Placed Yet AddedSat, Dec 19 Trims2 · Last Sat, Dec 19 Sat, Dec 19MossSat, Dec 19Moss
+   OK   dash: renamed merged plant keeps both trims :: Christmas moss Close WhereNot Placed Yet AddedSat, Dec 19 Trims2 · Last Sat, Dec 19 Sat, Dec 19MossSat, Dec 19Moss
+   [dash] add a NEW plant named Moss: ✅ Saved A
+   new Moss history: Moss Close WhereNot Placed Yet AddedSat, Dec 19 TrimsNone Logged Yet 
+   OK   the brand-new Moss shows no trims (they were logged with the picker, by id)
+== M3 both add Moss; A removes its copy, dash edits its copy (adds Floating), then sync
+   [A] remove: ✅ Saved A
+   [dash] tag: ✅ Saved A
+   sync A: done
+   A : p1:Rotala[bl|]  wo9j:Moss[fr|floating]  8q5r:Moss(gone)[fl|]
+   HA: p1:Rotala[bl|]  wo9j:Moss[fr|floating]  8q5r:Moss(gone)[fl|]
+   OK   one active Moss (the dashboard's), A's removed copy listed as Removed
+   OK   A and HA equal
+   -- then: merged first, A removes Moss, dash later adds a cell; sync
+== M4 stale copy of the kept plant on B wins by upd: are the merged ids kept?
+   sync B (B gets the dashboard's Moss): done  B: p1:Rotala[bl|]  dm:Moss[fc|]
+   [A] trim its moss: ✅ Logged: Sat, Dec 19 · A · Trim · moss
+   sync A: done
+   HA after merge: p1:Rotala[bl|]  dm:Moss[fcfl|] ids=c6y2 names=["moss"]
+   [B] edit Moss (adds Middle Center): ✅ Saved A
+   sync B: done; sync A: done
+   A : p1:Rotala[bl|]  dm:Moss[mcfc|]
+   B : p1:Rotala[bl|]  dm:Moss[mcfc|]
+   HA: p1:Rotala[bl|]  dm:Moss[mcfc|]
+   FAIL A: Moss still shows A's trim (logged on the copy merged into it) :: Moss Close WhereMiddle Center, Front Center AddedTue, Dec 1 TrimsNone Logged Yet 
+   FAIL B: Moss still shows A's trim (logged on the copy merged into it) :: Moss Close WhereMiddle Center, Front Center AddedTue, Dec 1 TrimsNone Logged Yet 
+   FAIL dash: Moss still shows A's trim (logged on the copy merged into it) :: Moss Close WhereMiddle Center, Front Center AddedTue, Dec 1 TrimsNone Logged Yet 
+   FAIL A: no trim points at a plant id the tank no longer knows :: ["pl-mxuhdqe8yc6y2"]
+   FAIL B: no trim points at a plant id the tank no longer knows :: ["pl-mxuhdqe8yc6y2"]
+   FAIL HA: no trim points at a plant id the tank no longer knows :: ["pl-mxuhdqe8yc6y2"]
+   FAIL A's copy's cell (fl) still in the merged plant :: ["mc","fc"]
+   OK   B's newer cell (mc) kept :: ["mc","fc"]
+== M5 the copy that was merged away is edited (renamed / removed) on a device that hasn't synced since
+   [rename] sync A: done  HA: p1:Rotala[bl|]  am:Moss[flfr|] ids=9ph4
+   [rename] B renames its Moss (dm): ✅ Saved A
+   [rename] sync B: done
+   [rename] HA: p1:Rotala[bl|]  am:Moss[flfr|] ids=9ph4
+   [rename] B : p1:Rotala[bl|]  am:Moss[flfr|] ids=9ph4
+   FAIL B's rename (made after the merge, by upd newer) is kept :: Moss
+   [remove] sync A: done  HA: p1:Rotala[bl|]  am:Moss[flfr|] ids=o0yz
+   [remove] B removes its Moss (dm): ✅ Saved A
+   [remove] sync B: done
+   [remove] HA: p1:Rotala[bl|]  am:Moss[flfr|] ids=o0yz
+   [remove] B : p1:Rotala[bl|]  am:Moss[flfr|] ids=o0yz
+   FAIL B's removal (newer) is kept
+   [cell] sync A: done  HA: p1:Rotala[bl|]  am:Moss[flfr|] ids=a6nk
+   [cell] B cells its Moss (dm): ✅ Saved A
+   [cell] sync B: done
+   [cell] HA: p1:Rotala[bl|]  am:Moss[flfr|] ids=a6nk
+   [cell] B : p1:Rotala[bl|]  am:Moss[flfr|] ids=a6nk
+   FAIL B's new cell (newer) is kept :: ["fl","fr"]

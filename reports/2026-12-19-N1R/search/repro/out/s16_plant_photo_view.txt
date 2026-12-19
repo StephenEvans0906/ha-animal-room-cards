@@ -1,0 +1,3 @@
+plant history thumbs: [ 'plant:tc:p1 (filled)' ]
+tap -> viewer: true | 1 / 1 · Jan 1, 1970✕ ‹🗑️ Delete›
+Edit Tank thumbs: [ 'plant:tc:p1 in pl_body', 'plant:tc:p2 in pl_body' ]

@@ -1,0 +1,33 @@
+{
+ "n": {
+  "searchModelMs": 18.8,
+  "resultsHtmlMs": 135,
+  "innerHTMLMs": 344,
+  "bindMs": 6,
+  "rows": 200,
+  "shown": 200,
+  "total": 27000,
+  "kb": 22
+ },
+ "neon": {
+  "searchModelMs": 11.6,
+  "resultsHtmlMs": 120,
+  "innerHTMLMs": 195,
+  "bindMs": 4,
+  "rows": 150,
+  "shown": 150,
+  "total": 2600,
+  "kb": 18
+ },
+ "a": {
+  "searchModelMs": 11.8,
+  "resultsHtmlMs": 101,
+  "innerHTMLMs": 250,
+  "bindMs": 3,
+  "rows": 200,
+  "shown": 200,
+  "total": 15000,
+  "kb": 22
+ },
+ "formatLogPerCallMs": 1.85
+}

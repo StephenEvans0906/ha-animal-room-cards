@@ -1,0 +1,9 @@
+{"case":"corrupt","type":"image/jpeg","toast":"⚠️ Couldn't Save The Photo: can't read that photo","drawnAt":null}
+{"case":"huge","type":"image/jpeg","toast":"✅ Photo Saved","drawnAt":[1280,960]}
+{"case":"nocontext","type":"image/jpeg","toast":"⚠️ Couldn't Save The Photo: this device couldn't shrink that photo","drawnAt":null}
+{"case":"notjpeg","type":"image/png","toast":"⚠️ Couldn't Save The Photo: this device couldn't shrink that photo","drawnAt":[800,600]}
+{"case":"ok","type":"","toast":"✅ Photo Saved","drawnAt":[800,600]}
+{"case":"ok","type":"application/pdf","toast":"⚠️ Couldn't Save The Photo: that isn't a photo","drawnAt":null}
+{"race":"two saves at 11","stored":12,"limit":12,"toasts":["✅ Photo Saved","✅ Photo Saved"]}
+{"restoreOf20MBPhoto":1,"storedLength":[27],"shrunk":true}
+{"restoreOf20MBThatCantBeDecoded":0}

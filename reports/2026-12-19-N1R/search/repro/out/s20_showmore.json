@@ -1,0 +1,14 @@
+{
+ "normal": {
+  "more": true,
+  "text": "Showing the newest 12 of 100"
+ },
+ "fromSearch": {
+  "more": true,
+  "text": "Showing the newest 12 of 100Show More\n      Tan"
+ },
+ "afterCancel": {
+  "more": true,
+  "text": "Showing the newest 12 of 100Show More\n      Tan"
+ }
+}

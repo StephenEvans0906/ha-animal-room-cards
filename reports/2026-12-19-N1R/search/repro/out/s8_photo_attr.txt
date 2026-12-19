@@ -1,0 +1,4 @@
+parseBackup ok: true | photos kept: 0 
+ARC.photos.restore added: 0
+banner <img> attributes: (none)
+viewer <img> attributes: (none)

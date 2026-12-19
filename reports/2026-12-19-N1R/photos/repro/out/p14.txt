@@ -1,0 +1,3 @@
+export wording: ["Photos Stay On This Device (Included In Exported Backups)"] | orphan line: "1 Photo Not Attached To Anything🗑️ Delete"
+Delete tapped twice: {"asks":2,"toasts":["✅ Deleted 3 Photos","✅ Deleted 3 Photos"],"left":0}
+Delete with a storage failure: {"toast":"⚠️ Couldn't Delete The Photos: delete failed","left":3,"line":"3 Photos Not Attached To Anything🗑️ Delete"}

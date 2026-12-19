@@ -1,0 +1,127 @@
+-- S1 full mix, dashboard newer
+   [phone] restore Java fern: ✅ Restored Java fern
+   [phone] trim: ✅ Logged: Sat, Dec 19 · A · Trim · Rotala, Moss, Hornwort
+   [dash] trim: ✅ Logged: Sat, Dec 19 · A · Trim · Ludwigia, Frogbit
+== S1 full mix, dashboard newer
+   sync1 done {"toHA":{"tanks":{"add":0,"update":1,"remove":0},"log":{"add":1,"update":0,"remove":0}},"toPhone":{"tanks":{"add":0,"update":1,"remove":0},"log":{"add":1,"update":0,"remove":0}}} conflicts=1; sync2 done
+   phone: p1:Rotala(gone)[blbc|]  p2:Ludwigia[ml|emersed]  p3:Java fern(gone)[|wood]  pl-mxu15e9dg3bwz:Frogbit[|floating]  pl-mxu15da56sjty:Moss[fc|rock]
+   HA   : p1:Rotala(gone)[blbc|]  p2:Ludwigia[ml|emersed]  p3:Java fern(gone)[|wood]  pl-mxu15e9dg3bwz:Frogbit[|floating]  pl-mxu15da56sjty:Moss[fc|rock]
+   OK   no plant lost
+   OK   no id twice
+   OK   no active name twice
+   OK   both sides hold the same plants
+   OK   every trim's plantIds are on the tank (2 trims)
+   OK   Edit Tank Save on the phone after the sync: ✅ Saved A
+   OK   Edit Tank Save on the dashboard after the sync: ✅ Saved A
+-- S2 full mix, phone newer
+   [dash] trim: ✅ Logged: Sat, Dec 19 · A · Trim · Ludwigia, Frogbit
+   [phone] restore Java fern: ✅ Restored Java fern
+   [phone] trim: ✅ Logged: Sat, Dec 19 · A · Trim · Rotala, Moss, Hornwort
+== S2 full mix, phone newer
+   sync1 done {"toHA":{"tanks":{"add":0,"update":1,"remove":0},"log":{"add":1,"update":0,"remove":0}},"toPhone":{"tanks":{"add":0,"update":1,"remove":0},"log":{"add":1,"update":0,"remove":0}}} conflicts=1; sync2 done
+   phone: p1:Rotala[blbcbr|]  p2:Ludwigia Repens[ml|]  p3:Java fern[|wood]  pl-mxu15gfscmygr:Moss[fc|rock]  pl-mxu15fpus0ofl:Frogbit[|floating]
+   HA   : p1:Rotala[blbcbr|]  p2:Ludwigia Repens[ml|]  p3:Java fern[|wood]  pl-mxu15gfscmygr:Moss[fc|rock]  pl-mxu15fpus0ofl:Frogbit[|floating]
+   OK   no plant lost
+   OK   no id twice
+   OK   no active name twice
+   OK   both sides hold the same plants
+   OK   every trim's plantIds are on the tank (2 trims)
+   OK   Edit Tank Save on the phone after the sync: ✅ Saved A
+   OK   Edit Tank Save on the dashboard after the sync: ✅ Saved A
+   [phone] migrate: ✅ Saved A
+   [dash] migrate: ✅ Saved A
+== S3 both sides check the old note offline
+   sync1 done {"toHA":{"tanks":{"add":0,"update":1,"remove":0}},"toPhone":{"tanks":{"add":0,"update":1,"remove":0}}} conflicts=1; sync2 done
+   phone: pl-mxu15ibu86147:Rotala[blbcbr|]  pl-mxu15ibu4tlx0:Ludwigia[blbcbr|]  pl-mxu15ibuiwvak:Monte Carlo[flfcfr|]  pl-mxu15i28ycnx7:Rotala[blbcbr|]  pl-mxu15i28wterv:Ludwigia[blbcbr|]  pl-mxu15i285nt7k:Monte Carlo[flfcfr|]
+   HA   : pl-mxu15ibu86147:Rotala[blbcbr|]  pl-mxu15ibu4tlx0:Ludwigia[blbcbr|]  pl-mxu15ibuiwvak:Monte Carlo[flfcfr|]  pl-mxu15i28ycnx7:Rotala[blbcbr|]  pl-mxu15i28wterv:Ludwigia[blbcbr|]  pl-mxu15i285nt7k:Monte Carlo[flfcfr|]
+   OK   no plant lost
+   OK   no id twice
+   FAIL no active name twice: ["rotala","ludwigia","monte carlo"]
+   OK   both sides hold the same plants
+   OK   every trim's plantIds are on the tank (0 trims)
+   FAIL Edit Tank Save on the phone after the sync: ⚠️ "Rotala" is in the plant list twice. Give each a different name.
+   FAIL Edit Tank Save on the dashboard after the sync: ⚠️ "Rotala" is in the plant list twice. Give each a different name.
+   add Moss: ✅ Saved A
+   add Moss: ✅ Saved A
+== S4 both sides add 'Moss'
+   sync1 done {"toHA":{"tanks":{"add":0,"update":1,"remove":0}},"toPhone":{"tanks":{"add":0,"update":1,"remove":0}}} conflicts=1; sync2 done
+   phone: p1:Rotala[blbc|]  p2:Ludwigia[ml|]  p3:Java fern(gone)[|wood]  pl-mxu15jl6ofere:Moss[fc|]  pl-mxu15j8vsjc04:Moss[fc|]
+   HA   : p1:Rotala[blbc|]  p2:Ludwigia[ml|]  p3:Java fern(gone)[|wood]  pl-mxu15jl6ofere:Moss[fc|]  pl-mxu15j8vsjc04:Moss[fc|]
+   OK   no plant lost
+   OK   no id twice
+   FAIL no active name twice: ["moss"]
+   OK   both sides hold the same plants
+   OK   every trim's plantIds are on the tank (0 trims)
+   FAIL Edit Tank Save on the phone after the sync: ⚠️ "Moss" is in the plant list twice. Give each a different name.
+   FAIL Edit Tank Save on the dashboard after the sync: ⚠️ "Moss" is in the plant list twice. Give each a different name.
+   [phone] migrate: ✅ Saved A
+   [dash] notes: ✅ Saved A
+== S5 phone migrates, dashboard newer with no list
+   sync1 done {"toHA":{"tanks":{"add":0,"update":1,"remove":0}},"toPhone":{"tanks":{"add":0,"update":1,"remove":0}}} conflicts=1; sync2 done
+   phone: pl-mxu15kkxltec7:Rotala[blbcbr|]  pl-mxu15kkx5dutx:Ludwigia[blbcbr|]
+   HA   : pl-mxu15kkxltec7:Rotala[blbcbr|]  pl-mxu15kkx5dutx:Ludwigia[blbcbr|]
+   OK   no plant lost
+   OK   no id twice
+   OK   no active name twice
+   OK   both sides hold the same plants
+   OK   every trim's plantIds are on the tank (0 trims)
+   OK   phone's 2 plants kept
+   OK   Edit Tank Save on the phone after the sync: ✅ Saved A
+   OK   Edit Tank Save on the dashboard after the sync: ✅ Saved A
+   [phone] start empty: ✅ Saved A
+   [dash] wc: ✅ Saved A
+== S6 phone Start Empty, dashboard newer
+   sync1 done {"toHA":{},"toPhone":{"tanks":{"add":0,"update":1,"remove":0}}} conflicts=1; sync2 done
+   phone: undefined
+   HA   : undefined
+   OK   no plant lost
+   OK   no id twice
+   OK   no active name twice
+   OK   both sides hold the same plants
+   OK   every trim's plantIds are on the tank (0 trims)
+   FAIL the empty list made on purpose is kept (the review isn't offered again): plants2=undefined
+   OK   Edit Tank Save on the phone after the sync: ✅ Saved A
+   OK   Edit Tank Save on the dashboard after the sync: ✅ Saved A
+   [phone] remove Ludwigia: ✅ Saved A
+   [dash] wc: ✅ Saved A
+== S7 phone removes, dashboard newer (other field)
+   sync1 done {"toHA":{},"toPhone":{"tanks":{"add":0,"update":1,"remove":0}}} conflicts=1; sync2 done
+   phone: p1:Rotala[blbc|]  p2:Ludwigia[ml|]  p3:Java fern(gone)[|wood]
+   HA   : p1:Rotala[blbc|]  p2:Ludwigia[ml|]  p3:Java fern(gone)[|wood]
+   OK   no plant lost
+   OK   no id twice
+   OK   no active name twice
+   OK   both sides hold the same plants
+   OK   every trim's plantIds are on the tank (0 trims)
+   FAIL Ludwigia stays removed: Ludwigia is active again
+   OK   Edit Tank Save on the phone after the sync: ✅ Saved A
+   OK   Edit Tank Save on the dashboard after the sync: ✅ Saved A
+   [phone] rename: ✅ Saved A
+   [dash] wc: ✅ Saved A
+== S8 phone renames, dashboard newer (other field)
+   sync1 done {"toHA":{},"toPhone":{"tanks":{"add":0,"update":1,"remove":0}}} conflicts=1; sync2 done
+   phone: p1:Rotala[blbc|]  p2:Ludwigia[ml|]  p3:Java fern(gone)[|wood]
+   HA   : p1:Rotala[blbc|]  p2:Ludwigia[ml|]  p3:Java fern(gone)[|wood]
+   OK   no plant lost
+   OK   no id twice
+   OK   no active name twice
+   OK   both sides hold the same plants
+   OK   every trim's plantIds are on the tank (0 trims)
+   FAIL rename kept: Rotala
+   OK   Edit Tank Save on the phone after the sync: ✅ Saved A
+   OK   Edit Tank Save on the dashboard after the sync: ✅ Saved A
+   [phone] add Moss: ✅ Saved A
+   [phone] trim: ✅ Logged: Sat, Dec 19 · A · Trim · Moss
+   [dash] remove Rotala: ✅ Saved A
+== S9 phone add+trim, dashboard newer remove
+   sync1 done {"toHA":{"tanks":{"add":0,"update":1,"remove":0},"log":{"add":1,"update":0,"remove":0}},"toPhone":{"tanks":{"add":0,"update":1,"remove":0}}} conflicts=1; sync2 done
+   phone: p1:Rotala(gone)[blbc|]  p2:Ludwigia[ml|]  p3:Java fern(gone)[|wood]  pl-mxu15pf2dey4z:Moss[|]
+   HA   : p1:Rotala(gone)[blbc|]  p2:Ludwigia[ml|]  p3:Java fern(gone)[|wood]  pl-mxu15pf2dey4z:Moss[|]
+   OK   no plant lost
+   OK   no id twice
+   OK   no active name twice
+   OK   both sides hold the same plants
+   OK   every trim's plantIds are on the tank (1 trims)
+   OK   Edit Tank Save on the phone after the sync: ✅ Saved A
+   OK   Edit Tank Save on the dashboard after the sync: ✅ Saved A
+   dashboard history of Moss: MossClose WhereNot Placed Yet AddedSat, Dec 19 Trims1 · Last Sat, Dec 19 Sat, Dec 19Moss

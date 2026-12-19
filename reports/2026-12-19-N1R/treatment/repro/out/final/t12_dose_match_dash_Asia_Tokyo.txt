@@ -1,0 +1,17 @@
+PASS lowercase 'paraguard' counts :: ["2026-12-18","2026-12-19"]
+PASS UPPERCASE counts :: ["2026-12-19"]
+PASS plural 'Paraguards' counts (nameKey drops plurals) :: ["2026-12-19"]
+PASS 'para-guard' vs course 'Para Guard' counts (punctuation) :: ["2026-12-19"]
+PASS partial 'para' does not count (decision: same name) :: []
+PASS 'Kanaplex' vs course 'Seachem Kanaplex': does NOT count (decision: same name) [note] :: []
+PASS two courses Kanaplex + Kanaplex Plus: a 'Kanaplex Plus' dose counts only for Plus :: {"k":[],"kp":["2026-12-19"]}
+PASS two overlapping courses of the same medicine: one dose (tagged for course 1) covers both :: {"s1":["2026-12-19"],"s2":["2026-12-19"]}
+PASS dose on another tank doesn't count :: []
+PASS dose the day before the course start doesn't count; dose after the end doesn't count :: []
+PASS course with no medicine name: an empty / 'Treatment' dose doesn't count :: []
+PASS 'general cure' vs course 'API General Cure': does NOT count [note] :: []
+PASS dueSchedule today: 6 Treatments Due :: {"date":"2026-12-19","text":"6 Treatments Due"}
+PASS Edit Entry: the dose renamed to Prime -> course due again (Dosed Today offered) :: ✅ Saved: Sat, Dec 19 · Lc · Dose · Prime · ["2026-12-18"]
+PASS Log form Dose 'Paraguard' -> box shows ✅ Dosed Today :: ✅ Logged: Sat, Dec 19 · Lc · Dose · Paraguard · 5 · Treatment💊 ParaguardDay 2 Of 5Ends Tue, Dec 22 ✅ Dosed TodayEnd Course
+PASS counts never changed :: [[{"name":"Neon","count":10}],[{"name":"Neon","count":10}],[{"name":"Neon","count":10}],[{"name":"Neon","count":10}],[{"name":"Neon","count":10}],[{"name":"Neon","count":10}],[{"name":"Neon","count":10}],[{"name":"Neon","count":10}],[{"name":"Neon","count":10}],[{"name":"Neon","count":10}],[{"name":"Neon","count":10}],[{"name":"Neon","count":10}]]
+16 pass, 0 fail

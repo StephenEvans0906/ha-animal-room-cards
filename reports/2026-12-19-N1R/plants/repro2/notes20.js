@@ -1,0 +1,23 @@
+// the 20 new messy notes for N1R: [key, note, what a person would expect]
+module.exports = [
+  ["dash-list", "- Rotala rotundifolia\n- Ludwigia repens\n  - Java fern (on wood)\n-- Monte Carlo", ["Rotala rotundifolia", "Ludwigia repens", "Java fern", "Monte Carlo"]],
+  ["num-paren", "1) Rotala 2) Ludwigia 3) Hornwort", ["Rotala", "Ludwigia", "Hornwort"]],
+  ["num-lines", "1. Vallisneria\n2. Rotala\n10. Java moss\n11. Anubias", ["Vallisneria", "Rotala", "Java moss", "Anubias"]],
+  ["mixed-sect", "Back: Rotala, Ludwigia\nMid - Crypts wendtii; Anubias\nFront—Monte Carlo\nFloating: Frogbit, Salvinia", ["Rotala", "Ludwigia", "Crypts wendtii", "Anubias", "Monte Carlo", "Frogbit", "Salvinia"]],
+  ["x3", "Anubias nana x3, Java fern x 2, Crypt wendtii ×4", ["Anubias nana", "Java fern", "Crypt wendtii"]],
+  ["pots", "Monte Carlo (2 pots), Dwarf sag (1 pot), Rotala (3 portions)", ["Monte Carlo", "Dwarf sag", "Rotala"]],
+  ["dates", "Rotala (added 12/1), Ludwigia — planted Nov 3rd 2026, Java fern added 3 Nov, Monte Carlo 2026-11-15", ["Rotala", "Ludwigia", "Java fern", "Monte Carlo"]],
+  ["var", "Anubias barteri var. nana 'Petite', Cryptocoryne wendtii var. Tropica, Hygrophila corymbosa var. siamensis", ["Anubias barteri var. nana 'Petite'", "Cryptocoryne wendtii var. Tropica", "Hygrophila corymbosa var. siamensis"]],
+  ["cultivar", "Rotala 'H'ra', Alternanthera reineckii \"Mini\", Ludwigia ‘Super Red’, Bucephalandra “Wavy Green”", ["Rotala 'H'ra'", "Alternanthera reineckii \"Mini\"", "Ludwigia ‘Super Red’", "Bucephalandra “Wavy Green”"]],
+  ["emoji-bullets", "🌱 Rotala\n🌿 Ludwigia\n✅ Java fern\n➡️ Monte Carlo\n🔴 Alternanthera", ["Rotala", "Ludwigia", "Java fern", "Monte Carlo", "Alternanthera"]],
+  ["long-line", "Back: " + "Rotala rotundifolia which I got from the club auction last spring and which has been growing like crazy ever since I upped the CO2 and started dosing iron twice a week", ["Rotala rotundifolia"]],
+  ["html", "<p>Back: Rotala, Ludwigia</p><br>Front: Monte Carlo<br/>&amp; Dwarf sag", ["Rotala", "Ludwigia", "Monte Carlo", "Dwarf sag"]],
+  ["html-list", "<ul><li>Rotala</li><li>Java fern</li></ul>", ["Rotala", "Java fern"]],
+  ["and", "Back: Rotala and Ludwigia. Front: Monte Carlo & Dwarf sag", ["Rotala", "Ludwigia", "Monte Carlo", "Dwarf sag"]],
+  ["slash", "Rotala/Ludwigia in back, Monte Carlo up front", ["Rotala", "Ludwigia", "Monte Carlo"]],
+  ["abbr-genus", "R. rotundifolia, L. repens, H. pinnatifida", ["R. rotundifolia", "L. repens", "H. pinnatifida"]],
+  ["months-full", "Rotala bought September 3, Ludwigia (added Sept. 12), Java fern added Dec. 2", ["Rotala", "Ludwigia", "Java fern"]],
+  ["cf-aff", "Bucephalandra cf. Kedagang, Cryptocoryne aff. parva, Rotala sp. 'Colorata', Ludwigia spp.", ["Bucephalandra cf. Kedagang", "Cryptocoryne aff. parva", "Rotala sp. 'Colorata'", "Ludwigia spp."]],
+  ["nested", "Back: Rotala (red (from Dave)), Ludwigia (green; trimmed often), Java fern", ["Rotala", "Ludwigia", "Java fern"]],
+  ["tabs-crlf", "Back:\tRotala,\r\n\tLudwigia\r\nFront:\r\n\t* Monte Carlo\r\n\t• Dwarf sag\r\n", ["Rotala", "Ludwigia", "Monte Carlo", "Dwarf sag"]],
+];

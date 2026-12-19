@@ -1,0 +1,15 @@
+"1. Plant A\n2. Plant B\n3. Plant C\n4. Plant D\n5. Plant E\n6. Plant F\n7. Plant G\n8. Pl
+   -> ["Plant A","Plant B","Plant C","Plant D","Plant E","Plant F","Plant G","Plant H","Plant I","Plant J","Plant K","Plant L"]
+"Back:\n1. Rotala\n2. Ludwigia\nFront:\n1. Monte Carlo\n2. Dwarf sag"
+   -> ["Rotala[blbcbr]","Ludwigia[blbcbr]","Monte Carlo[flfcfr]","Dwarf sag[flfcfr]"]
+"Bought in Oct. Rotala grows fast. Ludwigia"
+   -> ["Ludwigia"]
+"Rotala 2. Ludwigia"
+   -> ["Rotala 2","Ludwigia"]
+"Hygrophila 'Araguaia' 2.0, Rotala 1.5 inch"
+   -> ["Hygrophila 'Araguaia' 2.0","Rotala 1.5 inch"]
+"R. rotundifolia 'H'ra'; L. palustris"
+   -> ["R","rotundifolia 'H'ra'","L","palustris"]
+"Ludwigia added Oct. Rotala, Java fern" -> [["Ludwigia","","added Oct. Rotala"],["Java fern","",""]]
+"Monte Carlo (bought Oct.) Rotala" -> [["Monte Carlo Rotala","","bought Oct."]]
+"Front: Monte Carlo planted early Nov. Back: Rotala, Ludwigia" -> [["Monte Carlo","flfcfr","planted early Nov. Back: Rotala"],["Ludwigia","flfcfr",""]]

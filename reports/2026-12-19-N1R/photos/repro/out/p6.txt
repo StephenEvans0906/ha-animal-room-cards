@@ -1,0 +1,5 @@
+plant 📷 key: plant:scape:p1 | label: Add Photo: Java Fern
+toast: ✅ Photo Saved | stored: 1
+{"plantThumbsInEditor":2,"plantThumbsInEditorRows":2,"plantThumbsInPopupWithHistoryOpen":1,"imagesInPopup":["plant:scape:p1"],"historyOpen":true}
+RESULT: ok
+{"newPlantKey":"plant:scape:pl-mxuh0mh3mq747","plantSaved":false,"photoStillStored":1,"editorClosed":true}

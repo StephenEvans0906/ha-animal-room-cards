@@ -1,0 +1,3 @@
+FAIL after picking Treatment the editor offers a Days box :: le_date,le_tankId,le_type,le_what,le_amount,le_unit,le_note
+FAIL Dose -> Treatment with no Days: refused, not saved as a course that never shows :: toast: ✅ Saved: Sat, Dec 19 · Main · Treatment · Paraguard · 5 mL · stored {"type":"treat","what":"Paraguard"} · box: "" · tile: Main 10 Neon
+0 pass, 2 fail

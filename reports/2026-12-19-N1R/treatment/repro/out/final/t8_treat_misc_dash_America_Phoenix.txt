@@ -1,0 +1,4 @@
+FAIL a Paraguard dose logged today another way (voice / Log form) counts as today's course dose :: [{"date":"2026-12-19","text":"1 Treatment Due"},{"date":"2026-12-20","text":"1 Treatment Due"},{"date":"2026-12-21","text":"1 Treatment Due"}]
+PASS …and the box shows ✅ Dosed Today (no second dose offered) :: Treatment💊 ParaguardDay 2 Of 5Ends Tue, Dec 22 ✅ Dosed TodayEnd Course
+TypeError: Cannot read properties of null (reading 'click')
+    at /root/w/n1r-C/repro/t8_treat_misc.js:23:50

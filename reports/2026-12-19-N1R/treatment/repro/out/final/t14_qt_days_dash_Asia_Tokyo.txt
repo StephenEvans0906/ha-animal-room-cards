@@ -1,0 +1,26 @@
+PASS A. row added in Edit Tank stores qSince = today :: {"name":"Pleco","count":2,"qSince":"2026-12-19","base":{"rid":"r-qt-pleco","n":2,"ids":[],"not":[]}}
+PASS A. shows Clear On today+28 :: Pleco2 🩺 Clear On Sat, Jan 16Counts come from the log: Added, Birth, 
+PASS B. two days later Clear On is still today+28 (not restarted) :: Pleco2 🩺 Clear On Sat, Jan 16Counts come from the log: Added, Birth, 
+PASS C/D. rename + count change keeps qSince (clear date unchanged) :: {"name":"Bristlenose","count":3,"qSince":"2026-12-19","base":{"rid":"r-qt-pleco","n":2,"ids":[],"not":[],"names":["Pleco"]}} · Bristlenose3 🩺 Clear On Sat, Jan 16Counts come from the log: Added, B
+PASS C/D. count is 3 as typed :: {"name":"Bristlenose","count":3,"qSince":"2026-12-19","base":{"rid":"r-qt-pleco","n":2,"ids":[],"not":[],"names":["Pleco"]}}
+PASS E. removed then re-added by hand: one row, qSince the new day :: [{"name":"Neon","count":10},{"name":"Bristlenose","count":1,"qSince":"2026-12-21","base":{"rid":"r-qt-bristlenose","n":1,"ids":[],"not":["ha-1797879600328"]}}]
+PASS F. not a QT: no qSince stored :: [{"name":"Neon","count":10},{"name":"Otto","count":2,"base":{"rid":"r-plain-otto","n":2,"ids":[],"not":[]}}]
+PASS F. switched on + row added in the same save: Cory gets qSince :: [{"name":"Neon","count":10},{"name":"Otto","count":2,"base":{"rid":"r-plain-otto","n":2,"ids":[],"not":[]}},{"name":"Cory","count":4,"qSince":"2026-12-21","base":{"rid":"r-plain-cory","n":4,"ids":[],"not":[]}}]
+PASS F. Otto (added by hand before the switch, no Added entry): what does it show? :: Otto2 Cory4 🩺 Clear On Mon, Jan 18Counts come from the log: Added, Bi
+PASS F. Neon of Plain (no Added entry ever): what does it show? :: Neon10 Otto2 Cory4 🩺 Clear On Mon, Jan 18Counts come from the log: Ad
+PASS G. Quarantine Days "0" refused :: {"toast":"⚠️ Quarantine Days Must Be At Least 1","stored":28}
+PASS G. Quarantine Days "00" refused :: {"toast":"⚠️ Quarantine Days Must Be At Least 1","stored":28}
+PASS G. Quarantine Days "-1" refused :: {"toast":"⚠️ Quarantine Days Can't Be Negative","stored":28}
+PASS G. Quarantine Days "1.5" refused :: {"toast":"⚠️ Quarantine Days Must Be A Whole Number","stored":28}
+PASS G. Quarantine Days "abc" refused :: {"toast":"⚠️ Quarantine Days Must Be A Whole Number","stored":28}
+PASS G. Quarantine Days "4000" refused :: {"toast":"⚠️ Quarantine Days Must Be 0 To 3,650","stored":28}
+PASS G. Quarantine Days "1" saved :: {"toast":"✅ Saved Qt","stored":1}
+PASS G. Quarantine Days "" saved :: {"toast":"✅ Saved Qt","stored":28}
+PASS G. Quarantine Days "3650" saved :: {"toast":"✅ Saved Qt","stored":3650}
+PASS G. non-QT tank, Quarantine Days box typed 0, switch off: result :: box present true; toast ⚠️ Quarantine Days Must Be At Least 1
+PASS H. Log form Treatment Days "0" refused :: ⚠️ Enter The Course Length In Days
+PASS H. Log form Treatment Days "" refused :: ⚠️ Enter The Course Length In Days
+PASS H. Log form Treatment Days "-2" refused :: ⚠️ Days Can't Be Negative
+PASS H. Edit Entry: Note -> Treatment with Days blank is refused (or Days set) :: ⚠️ Medicine Can't Be Empty · stored {"type":"note"} · box: 
+PASS counts: Qt Neon 10, Main Neon 10 :: {"qt":[{"name":"Neon","count":10},{"name":"Bristlenose","count":1,"qSince":"2026-12-21","base":{"rid":"r-qt-bristlenose","n":1,"ids":[],"not":["ha-1797879600328"]}}],"main":[{"name":"Neon","count":10}]}
+25 pass, 0 fail

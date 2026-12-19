@@ -1,0 +1,20 @@
+"cafe" -> ["Café Shrimp","Café Cherry (NFD)"]   | expected: Café Shrimp + Café Cherry (NFD)
+"café" -> ["Café Shrimp","Café Cherry (NFD)"]   | expected: both Café
+"café" -> ["Café Shrimp","Café Cherry (NFD)"]   | expected: both Café (query typed decomposed)
+"pleco" -> ["Plécostomus"]   | expected: Plécostomus
+"nandu" -> ["Ñandú"]   | expected: Ñandú
+"izmir" -> ["İzmir"]   | expected: İzmir
+"ψαρια" -> ["Ψάρια Tank"]   | expected: Ψάρια
+"olstykke" -> []   | expected: Ølstykke (Ø has no decomposition)
+"strasse" -> []   | expected: Straße (ß)
+"lodz" -> []   | expected: Łódź (Ł has no decomposition)
+"ガラス" -> ["ガラス Tank (glass)","カラス Tank (crow)"]   | expected: only ガラス (glass)
+"カラス" -> ["ガラス Tank (glass)","カラス Tank (crow)"]   | expected: only カラス (crow)
+"ปู" -> ["ปลา Tank (fish)","ปู Tank (crab)"]   | expected: only ปู (crab)
+"मछली" -> ["मछली Tank (fish)","मछला Tank"]   | expected: only मछली
+"neon" -> []   | expected: Ｎｅｏｎ (fullwidth)
+"fish" -> ["ปลา Tank (fish)","मछली Tank (fish)"]   | expected: ﬁsh (ligature)
+"❤" -> ["❤️ Heart"]   | expected: ❤️ Heart
+"1" -> ["1️⃣ Keycap"]   | expected: 1️⃣ Keycap
+"́" -> []   | expected: nothing (query is only a mark)
+searchFold('ガ') = "カ"  (dakuten U+3099 is \p{M})

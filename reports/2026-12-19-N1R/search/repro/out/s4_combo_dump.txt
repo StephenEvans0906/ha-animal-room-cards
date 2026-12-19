@@ -1,0 +1,66 @@
+TILE: <button class="tile st-none" data-open="u-tc">
+      <div class="tname">Combo</div>
+      <div class="tstat quiet">No Water Change Logged</div>
+      
+      
+      <div class="tsub">6 Neon, 2 Otto</div>
+      <div class="badge warn">💊 Paraguard Day 3 Of 5</div>
+      <div class="badge">🩺 Quarantine: 18 Days Left</div>
+      
+      
+      
+      
+      <div class="badge warn">📈 Nitrate Rising</div>
+      
+      
+      
+    </button>
+POPUP TEXT: Combo✕ No Water Change Logged 📷 Add Photo💧 20% WC💧 30% WC💧 50% WC 🍽️ Fed📊 Test🧽 Filter✂️ Trim💊 Treat🧪 PrimeTreatment💊 Paraguard 5 mLDay 3 Of 5Ends Mon, Dec 21 💊 Dosed TodayEnd Course StatusLast Water Change— Last Filter Clean— Last TestedFri, Dec 18 (Yesterday) Last Fed— StartedNot Recorded (✏️ Edit to add) Livestock🩺 Quarantine Tank: 28 Days From Each Added / Move In.Neon6 📷🩺 Clear On Wed, Jan 6Otto2 📷✅ Quarantine DoneCounts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.Tank MapBack LeftBack CenterBack RightMiddle LeftJava FernMiddle CenterMiddle RightFront LeftJava FernFront CenterFront RightSeen from above, back of the tank at the top. Tap a plant for its history.FloatingSalviniaOn WoodJava FernRemovedAmazon Sword Removed Dec 14↩️ RestoreWater Tests📈 Nitrate RisingLast Tested YesterdayAmmonia0.25 ppmNitrate20 ppmNot Tested Yet: Temp, pH, Nitrite, GH, KH📈 GraphTemppHAmmoniaNitriteNitrateGHKHLog at least 2 tests with Ammonia to see a graph.✏️ Edit to pick a water preset and set targets.Regular Doses🧪 PrimeLast Wed, Dec 16 (3d Ago)Due In 4 Days Log SomethingWater ChangeTestFedLossBirthBerriedMoltFilter CleanDoseTreatmentSalePurchaseCountAddedNoteTrim NoteDate Log RecentDec 18 · Test · Nitrate 20 ppm · Ammonia 0.25 ppm ✏️✕Dec 17 · Treatment · Paraguard · 5 Days · 5 mL ✏️✕Dec 16 · Trim · Java Fern ✏️✕Dec 16 · Dose · Prime · 2 mL ✏️✕Dec 15 · Test · Nitrate 10 ppm ✏️✕Dec 13 · Test · Nitrate 5 ppm ✏️✕Dec 9 · Added · Neon · 6 ✏️✕Nov 9 · Added · Otto · 2 ✏️✕ Tank DetailsRegular DosesPrime 2 mLWater ChangesEvery 7 Days ✏️ Edit↪️ Move🗄️ Archive 
+BUTTONS: close [✕]
+photo=tank:tc [📷 Add Photo]
+wc=20 [💧 20% WC]
+wc=30 [💧 30% WC]
+wc=50 [💧 50% WC]
+feed=1 [🍽️ Fed]
+test=1 [📊 Test]
+ft=filter [🧽 Filter]
+trimform=1 [✂️ Trim]
+treat=1 [💊 Treat]
+dose=0 [🧪 Prime]
+tdose=t1 [💊 Dosed Today]
+tend=t1 [End Course]
+photo=row:tc:r-tc-neon [📷]
+photo=row:tc:r-tc-otto [📷]
+plhist=p1 [Java Fern]
+plhist=p1 [Java Fern]
+plhist=p2 [Salvinia]
+plhist=p1 [Java Fern]
+plhist=p3 [Amazon Sword]
+plrestore=p3 [↩️ Restore]
+wp=temp [Temp]
+wp=ph [pH]
+wp=nh3 [Ammonia]
+wp=no2 [Nitrite]
+wp=no3 [Nitrate]
+wp=gh [GH]
+wp=kh [KH]
+logbtn [Log]
+editlog=ul-w3,eid=todo.fish_log [✏️]
+del=ul-w3,eid=todo.fish_log,label=test   [✕]
+editlog=ul-t1,eid=todo.fish_log [✏️]
+del=ul-t1,eid=todo.fish_log,label=treat Paraguard  [✕]
+editlog=ul-tr1,eid=todo.fish_log [✏️]
+del=ul-tr1,eid=todo.fish_log,label=trim Java Fern  [✕]
+editlog=ul-d1,eid=todo.fish_log [✏️]
+del=ul-d1,eid=todo.fish_log,label=dose Prime  [✕]
+editlog=ul-w2,eid=todo.fish_log [✏️]
+del=ul-w2,eid=todo.fish_log,label=test   [✕]
+editlog=ul-w1,eid=todo.fish_log [✏️]
+del=ul-w1,eid=todo.fish_log,label=test   [✕]
+editlog=ul-a1,eid=todo.fish_log [✏️]
+del=ul-a1,eid=todo.fish_log,label=added Neon  [✕]
+editlog=ul-a2,eid=todo.fish_log [✏️]
+del=ul-a2,eid=todo.fish_log,label=added Otto  [✕]
+editbtn [✏️ Edit]
+movebtn [↪️ Move]
+archbtn [🗄️ Archive]

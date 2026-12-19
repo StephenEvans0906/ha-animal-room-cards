@@ -1,0 +1,20 @@
+PASS two courses: both badges :: Alpha 10 Neon, 3 Otto 💊 Paraguard Day 3 Of 5💊 Ich-X Day 2 Of 3
+PASS two courses: header 2 Treatments Due
+PASS two courses: dueSchedule :: [{"date":"2026-12-19","text":"2 Treatments Due"},{"date":"2026-12-20","text":"2 Treatments Due"},{"date":"2026-12-21","text":"1 Treatment Due"}]
+PASS two Dosed Today buttons :: 2
+PASS Ich-X dosed toast :: ✅ Logged: Sat, Dec 19 · Alpha · Dose · Ich-X
+PASS only Ich-X shows ✅ Dosed Today, Paraguard still has its button :: Treatment💊 Paraguard 5 mLDay 3 Of 5Ends Mon, Dec 21 💊 Dosed TodayEnd Course💊 Ich-XDay 2 Of 3Ends Sun, Dec 20 ✅ Dosed TodayEnd Course
+PASS dueSchedule today: 1 Treatment Due :: [{"date":"2026-12-19","text":"1 Treatment Due"},{"date":"2026-12-20","text":"2 Treatments Due"},{"date":"2026-12-21","text":"1 Treatment Due"}]
+PASS End Course toasts with Undo :: ✅ Course Ended
+PASS after End Course: Paraguard gone from dueSchedule :: [{"date":"2026-12-20","text":"1 Treatment Due"}]
+PASS Undo End Course: Paraguard runs again :: [{"date":"2026-12-19","text":"1 Treatment Due"},{"date":"2026-12-20","text":"2 Treatments Due"},{"date":"2026-12-21","text":"1 Treatment Due"}] ↩️ Undone: Sat, Dec 19 · Alpha · Note
+PASS editor has Days box with 5 :: 5
+PASS edit days toasts :: ✅ Saved: Thu, Dec 17 · Alpha · Treatment · Paraguard · 3 Days · 5 mL
+PASS course now Day 3 Of 3 :: Treatment💊 Paraguard 5 mLDay 3 Of 3Ends Sat, Dec 19 💊 Dosed TodayEnd Course💊 Ich-XDay 2 Of 3Ends Sun, Dec 20 ✅ Dosed TodayEnd Course
+PASS Edit Entry refuses Days 0 like the Log form (Enter The Course Length) :: toast: ⚠️ Course Length Must Be At Least 1 Day · days saved: 3
+PASS renamed course keeps today's dose :: Treatment💊 Paraguard 5 mLDay 3 Of 3Ends Sat, Dec 19 💊 Dosed TodayEnd Course💊 Ich-X PlusDay 2 Of 3Ends Sun, Dec 20 ✅ Dosed TodayEnd Course
+PASS type changed to Note: course gone :: ✅ Saved: Fri, Dec 18 · Alpha · Note · Ich-X Plus
+PASS delete Treatment entry toasts :: 🗑️ Deleted: Thu, Dec 17 · Alpha · Treatment · Paraguard · 3 Days · 5 mL
+PASS deleted: no Treatment box, nothing due :: []
+PASS counts untouched :: [{"name":"Neon","count":10},{"name":"Otto","count":3}]
+19 pass, 0 fail

@@ -1,0 +1,3 @@
+Java Fern history: {"thumbLabel":"View Photos: Java Fern","viewer":"1 / 2 · Dec 19, 2026","afterDelete":1,"toast":"✅ Photo Deleted","viewerStill":true}
+removed plant history: {"open":true,"thumb":true,"addButton":false}
+merged Rotala: {"plants2":[{"id":"p1","ids":["p2"]}],"historyOpen":true,"photosShown":[],"storedUnderMergedId":1}

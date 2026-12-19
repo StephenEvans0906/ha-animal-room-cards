@@ -1,0 +1,53 @@
+== dash-list OK    "- Rotala rotundifolia\n- Ludwigia repens\n  - Java fern (on wood)\n-- Monte Carlo"
+   got : "Rotala rotundifolia"[|]  "Ludwigia repens"[|]  "Java fern"[|] note="on wood"  "Monte Carlo"[|]
+== num-paren OK    "1) Rotala 2) Ludwigia 3) Hornwort"
+   got : "Rotala"[|]  "Ludwigia"[|]  "Hornwort"[|]
+== num-lines DIFF  "1. Vallisneria\n2. Rotala\n10. Java moss\n11. Anubias"
+   got : "Vallisneria"[|]  "Rotala"[|]  "10"[|]  "Java moss"[|]  "11"[|]  "Anubias"[|]
+   want: ["Vallisneria","Rotala","Java moss","Anubias"]
+== mixed-sect DIFF  "Back: Rotala, Ludwigia\nMid - Crypts wendtii; Anubias\nFront—Monte Carlo\nFloating: Frogbit, Salvinia"
+   got : "Rotala"[blbcbr|]  "Ludwigia"[blbcbr|]  "Crypts wendtii"[mlmcmr|]  "Anubias"[mlmcmr|]  "Monte Carlo"[flfcfr|]  "Floating: Frogbit"[flfcfr|]  "Salvinia"[flfcfr|]
+   want: ["Rotala","Ludwigia","Crypts wendtii","Anubias","Monte Carlo","Frogbit","Salvinia"]
+== x3 DIFF  "Anubias nana x3, Java fern x 2, Crypt wendtii ×4"
+   got : "Anubias nana x3"[|]  "Java fern x 2"[|]  "Crypt wendtii ×4"[|]
+   want: ["Anubias nana","Java fern","Crypt wendtii"]
+== pots OK    "Monte Carlo (2 pots), Dwarf sag (1 pot), Rotala (3 portions)"
+   got : "Monte Carlo"[|] note="2 pots"  "Dwarf sag"[|] note="1 pot"  "Rotala"[|] note="3 portions"
+== dates DIFF  "Rotala (added 12/1), Ludwigia — planted Nov 3rd 2026, Java fern added 3 Nov, Monte Carlo 2026-11-15"
+   got : "Rotala"[|] note="added 12/1" added=2026-12-01  "Ludwigia"[|] note="planted Nov 3rd 2026" added=2026-11-03  "Java fern"[|] note="added 3 Nov" added=2026-11-03  "Monte Carlo 2026-11-15"[|]
+   want: ["Rotala","Ludwigia","Java fern","Monte Carlo"]
+== var OK    "Anubias barteri var. nana 'Petite', Cryptocoryne wendtii var. Tropica, Hygrophila corymbosa var. siamensis"
+   got : "Anubias barteri var. nana 'Petite'"[|]  "Cryptocoryne wendtii var. Tropica"[|]  "Hygrophila corymbosa var. siamensis"[|]
+== cultivar OK    "Rotala 'H'ra', Alternanthera reineckii \"Mini\", Ludwigia ‘Super Red’, Bucephalandra “Wavy Green”"
+   got : "Rotala 'H'ra'"[|]  "Alternanthera reineckii \"Mini\""[|]  "Ludwigia ‘Super Red’"[|]  "Bucephalandra “Wavy Green”"[|]
+== emoji-bullets OK    "🌱 Rotala\n🌿 Ludwigia\n✅ Java fern\n➡️ Monte Carlo\n🔴 Alternanthera"
+   got : "Rotala"[|]  "Ludwigia"[|]  "Java fern"[|]  "Monte Carlo"[|]  "Alternanthera"[|]
+== long-line DIFF  "Back: Rotala rotundifolia which I got from the club auction last spring and which has been growing like crazy
+   got : "Rotala rotundifolia which I got from the club auction last spring and which has been growing like crazy ever since I upped the CO2 and started dosing iron twice a week"[blbcbr|]
+   want: ["Rotala rotundifolia"]
+== html DIFF  "<p>Back: Rotala, Ludwigia</p><br>Front: Monte Carlo<br/>&amp; Dwarf sag"
+   got : "<p>Back: Rotala"[|]  "Ludwigia</p><br>Front: Monte Carlo<br/>&amp"[|]  "Dwarf sag"[|]
+   want: ["Rotala","Ludwigia","Monte Carlo","Dwarf sag"]
+== html-list DIFF  "<ul><li>Rotala</li><li>Java fern</li></ul>"
+   got : "<ul><li>Rotala</li><li>Java fern</li></ul>"[|]
+   want: ["Rotala","Java fern"]
+== and DIFF  "Back: Rotala and Ludwigia. Front: Monte Carlo & Dwarf sag"
+   got : "Rotala and Ludwigia"[blbcbr|]  "Monte Carlo & Dwarf sag"[flfcfr|]
+   want: ["Rotala","Ludwigia","Monte Carlo","Dwarf sag"]
+== slash DIFF  "Rotala/Ludwigia in back, Monte Carlo up front"
+   got : "Rotala/Ludwigia in back"[|]  "Monte Carlo up front"[|]
+   want: ["Rotala","Ludwigia","Monte Carlo"]
+== abbr-genus DIFF  "R. rotundifolia, L. repens, H. pinnatifida"
+   got : "R"[|]  "rotundifolia"[|]  "L"[|]  "repens"[|]  "H"[|]  "pinnatifida"[|]
+   want: ["R. rotundifolia","L. repens","H. pinnatifida"]
+== months-full OK    "Rotala bought September 3, Ludwigia (added Sept. 12), Java fern added Dec. 2"
+   got : "Rotala"[|] note="bought September 3" added=2026-09-03  "Ludwigia"[|] note="added Sept. 12" added=2026-09-12  "Java fern"[|] note="added Dec. 2" added=2026-12-02
+== cf-aff OK    "Bucephalandra cf. Kedagang, Cryptocoryne aff. parva, Rotala sp. 'Colorata', Ludwigia spp."
+   got : "Bucephalandra cf. Kedagang"[|]  "Cryptocoryne aff. parva"[|]  "Rotala sp. 'Colorata'"[|]  "Ludwigia spp."[|]
+== nested DIFF  "Back: Rotala (red (from Dave)), Ludwigia (green; trimmed often), Java fern"
+   got : "Rotala )"[blbcbr|] note="red (from Dave"  "Ludwigia"[blbcbr|] note="green; trimmed often"  "Java fern"[blbcbr|]
+   want: ["Rotala","Ludwigia","Java fern"]
+== tabs-crlf OK    "Back:\tRotala,\r\n\tLudwigia\r\nFront:\r\n\t* Monte Carlo\r\n\t• Dwarf sag\r\n"
+   got : "Rotala"[blbcbr|]  "Ludwigia"[blbcbr|]  "Monte Carlo"[flfcfr|]  "Dwarf sag"[flfcfr|]
+
+9 of 20 read as a person would expect

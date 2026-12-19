@@ -1,0 +1,3 @@
+L6 Neon=10, Tetra=4 Neon:r-a-neon Tetra:r-a-tetra notes ["Kept The Name Neon In A: Tetra Is Taken"]
+S5 before sync: phone Neon=2 dash Neon=6
+S5 after: Neon=5 notes ["Recounted Neon In A: 2 → 5"] changed ["A"]

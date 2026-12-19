@@ -1,0 +1,163 @@
+== spec (121 chars) popup 62 ms
+   offer: 🌱 Check 5 Plants From Your Notes
+   review: Found 5 Plants In Your Notes: Check Them (69 ms)
+   toast: 5 Plants Listed. Check Them, Then Save.
+   writes before any Save (open, review, Use, close): 0 []
+   plants2 after close: undefined
+   save: ✅ Saved T (173 ms)
+   saved 5: "Rotala 'Blood Red'"[bl,bc,br|]  "Ludwigia repens"[bl,bc,br|] note="added Oct 31"  "Crypts wendtii"[ml,mc,mr|]  "Java fern"[ml,mc,mr|wood,emersed]  "Monte Carlo"[fl,fc,fr|]
+   note kept: true
+   html <img in map: false, alerts: [], errors: []
+== lines (145 chars) popup 55 ms
+   offer: 🌱 Check 6 Plants From Your Notes
+   review: Found 6 Plants In Your Notes: Check Them (57 ms)
+   toast: 6 Plants Listed. Check Them, Then Save.
+   writes before any Save (open, review, Use, close): 0 []
+   plants2 after close: undefined
+   save: ✅ Saved T (160 ms)
+   saved 6: "Vallisneria spiralis"[bl,bc,br|]  "Rotala rotundifolia"[bl,bc,br|]  "Cryptocoryne wendtii 'Green'"[ml,mc,mr|]  "Anubias nana petite"[ml,mc,mr|]  "Monte Carlo"[fl,fc,fr|]  "Dwarf sag"[fl,fc,fr|]
+   note kept: true
+   html <img in map: false, alerts: [], errors: []
+== dupes (85 chars) popup 50 ms
+   offer: 🌱 Check 3 Plants From Your Notes
+   review: Found 3 Plants In Your Notes: Check Them (57 ms)
+   toast: 3 Plants Listed. Check Them, Then Save.
+   writes before any Save (open, review, Use, close): 0 []
+   plants2 after close: undefined
+   save: ✅ Saved T (159 ms)
+   saved 3: "Java fern"[|] note="on wood"  "Anubias"[|]  "anubias nana"[|]
+   note kept: true
+   html <img in map: false, alerts: [], errors: []
+== emoji (52 chars) popup 50 ms
+   offer: 🌱 Check 3 Plants From Your Notes
+   review: Found 3 Plants In Your Notes: Check Them (57 ms)
+   toast: 3 Plants Listed. Check Them, Then Save.
+   writes before any Save (open, review, Use, close): 0 []
+   plants2 after close: undefined
+   save: ✅ Saved T (154 ms)
+   saved 3: "🌿 Back: Rotala"[|]  "🍀 Front: Monte Carlo 🌱"[|]  "🪴 Pothos"[|]
+   note kept: true
+   html <img in map: false, alerts: [], errors: []
+== empty (35 chars) popup 49 ms
+   offer: 🌱 Check 2 Plants From Your Notes
+   review: Found 2 Plants In Your Notes: Check Them (56 ms)
+   toast: 2 Plants Listed. Check Them, Then Save.
+   writes before any Save (open, review, Use, close): 0 []
+   plants2 after close: undefined
+   save: ✅ Saved T (158 ms)
+   saved 2: "Rotala"[|]  "Ludwigia"[|]
+   note kept: true
+   html <img in map: false, alerts: [], errors: []
+== unclosed (51 chars) popup 51 ms
+   offer: 🌱 Check 1 Plant From Your Notes
+   review: Found 1 Plant In Your Notes: Check Them (54 ms)
+   toast: 1 Plant Listed. Check Them, Then Save.
+   writes before any Save (open, review, Use, close): 0 []
+   plants2 after close: undefined
+   save: ✅ Saved T (168 ms)
+   saved 1: "Rotala"[bl,bc,br|] note="red, Ludwigia, Monte Carlo, Java fern"
+   note kept: true
+   html <img in map: false, alerts: [], errors: []
+== sp (98 chars) popup 51 ms
+   offer: 🌱 Check 8 Plants From Your Notes
+   review: Found 8 Plants In Your Notes: Check Them (56 ms)
+   toast: 8 Plants Listed. Check Them, Then Save.
+   writes before any Save (open, review, Use, close): 0 []
+   plants2 after close: undefined
+   save: ✅ Saved T (160 ms)
+   saved 8: "Ludwigia sp"[|]  "'Red'"[|]  "Hygrophila sp"[|]  "'Araguaia'"[|]  "Bucephalandra sp"[|]  "Kedagang"[|]  "Rotala sp"[|]  "Vietnam H'ra"[|]
+   note kept: true
+   html <img in map: false, alerts: [], errors: []
+== numbered (34 chars) popup 51 ms
+   offer: 🌱 Check 4 Plants From Your Notes
+   review: Found 4 Plants In Your Notes: Check Them (55 ms)
+   toast: 4 Plants Listed. Check Them, Then Save.
+   writes before any Save (open, review, Use, close): 0 []
+   plants2 after close: undefined
+   save: ✅ Saved T (161 ms)
+   saved 4: "1"[|]  "Rotala 2"[|]  "Ludwigia 3"[|]  "Java fern"[|]
+   note kept: true
+   html <img in map: false, alerts: [], errors: []
+== bgplants (85 chars) popup 49 ms
+   offer: 🌱 Check 4 Plants From Your Notes
+   review: Found 4 Plants In Your Notes: Check Them (70 ms)
+   toast: 4 Plants Listed. Check Them, Then Save.
+   writes before any Save (open, review, Use, close): 0 []
+   plants2 after close: undefined
+   save: ✅ Saved T (153 ms)
+   saved 4: "plants: Vallisneria"[bl,bc,br|]  "Rotala"[bl,bc,br|]  "wall: Java moss"[bl,bc,br|]  "left: Monte Carlo"[fl,fc,fr|]
+   note kept: true
+   html <img in map: false, alerts: [], errors: []
+== bullets (41 chars) popup 49 ms
+   offer: 🌱 Check 4 Plants From Your Notes
+   review: Found 4 Plants In Your Notes: Check Them (56 ms)
+   toast: 4 Plants Listed. Check Them, Then Save.
+   writes before any Save (open, review, Use, close): 0 []
+   plants2 after close: undefined
+   save: ✅ Saved T (153 ms)
+   saved 4: "• Rotala"[|]  "* Ludwigia"[|]  "Java fern"[|]  "Anubias"[|]
+   note kept: true
+   html <img in map: false, alerts: [], errors: []
+== dates (105 chars) popup 49 ms
+   offer: 🌱 Check 5 Plants From Your Notes
+   review: Found 5 Plants In Your Notes: Check Them (57 ms)
+   toast: 5 Plants Listed. Check Them, Then Save.
+   writes before any Save (open, review, Use, close): 0 []
+   plants2 after close: undefined
+   save: ✅ Saved T (155 ms)
+   saved 5: "Rotala"[|] note="added 10/31"  "Ludwigia"[|] note="planted 31.10.2026"  "Monte Carlo"[|] note="bought Oct"  "31"[|]  "Java fern"[|] note="added 2026-10-31"
+   note kept: true
+   html <img in map: false, alerts: [], errors: []
+== xss (63 chars) popup 49 ms
+   offer: 🌱 Check 3 Plants From Your Notes
+   review: Found 3 Plants In Your Notes: Check Them (54 ms)
+   toast: 3 Plants Listed. Check Them, Then Save.
+   writes before any Save (open, review, Use, close): 0 []
+   plants2 after close: undefined
+   save: ✅ Saved T (151 ms)
+   saved 3: "<img src=x onerror=alert >"[|] note="1"  "Rotala <b>bold</b>"[|]  "\"quoted\" & co"[|]
+   note kept: true
+   html <img in map: false, alerts: [], errors: []
+== emersed (49 chars) popup 49 ms
+   offer: 🌱 Check 4 Plants From Your Notes
+   review: Found 4 Plants In Your Notes: Check Them (56 ms)
+   toast: 4 Plants Listed. Check Them, Then Save.
+   writes before any Save (open, review, Use, close): 0 []
+   plants2 after close: undefined
+   save: ✅ Saved T (153 ms)
+   saved 4: "pothos"[|wood,emersed]  "Monstera"[|wood,emersed]  "Rotala"[bl,bc,br|]  "Ludwigia"[bl,bc,br|]
+   note kept: true
+   html <img in map: false, alerts: [], errors: []
+== emersed2 (40 chars) popup 49 ms
+   offer: 🌱 Check 3 Plants From Your Notes
+   review: Found 3 Plants In Your Notes: Check Them (54 ms)
+   toast: 3 Plants Listed. Check Them, Then Save.
+   writes before any Save (open, review, Use, close): 0 []
+   plants2 after close: undefined
+   save: ✅ Saved T (152 ms)
+   saved 3: "Rotala"[bl,bc,br|]  "Pothos"[bl,bc,br|wood,emersed] note="emersed"  "Ludwigia"[bl,bc,br|]
+   note kept: true
+   html <img in map: false, alerts: [], errors: []
+== onlyWords (29 chars) popup 48 ms
+   offer: (no offer)
+   writes: 0
+== unknown (53 chars) popup 48 ms
+   offer: 🌱 Check 2 Plants From Your Notes
+   review: Found 2 Plants In Your Notes: Check Them (53 ms)
+   toast: 2 Plants Listed. Check Them, Then Save.
+   writes before any Save (open, review, Use, close): 0 []
+   plants2 after close: undefined
+   save: ✅ Saved T (151 ms)
+   saved 2: "Unknown: red stem by the trunk"[|]  "Unknown: tiny floater"[|]
+   note kept: true
+   html <img in map: false, alerts: [], errors: []
+== huge (109469 chars) popup 460 ms
+   offer: 🌱 Check 5000 Plants From Your Notes
+   review: Found 5000 Plants In Your Notes: Check Them (6201 ms)
+   toast: 5000 Plants Listed. Check Them, Then Save.
+   writes before any Save (open, review, Use, close): 0 []
+   plants2 after close: undefined
+   save: ✅ Saved T (22702 ms)
+   saved 5000: "Plant 0"[bl,bc,br|] note="added Oct 1"  "Other 0"[bl,bc,br|]  "Plant 1"[ml,mc,mr|] note="added Oct 2"  "Other 1"[ml,mc,mr|]  "Plant 2"[fl,fc,fr|] note="added Oct 3"  "Other 2"[fl,fc,fr|]  "Plant 3"[bl,bc,br|] note="added Oct 4"  "Other 3"[bl,bc,br|]  "Plant 4"[ml,mc,mr|] note="added Oct 5"  "Other 4"[ml,mc,mr|]  "Plant 5"[fl,fc,fr|] note="added Oct 6"  "Other 5"[fl,fc,fr|] …
+   note kept: true
+   html <img in map: false, alerts: [], errors: []

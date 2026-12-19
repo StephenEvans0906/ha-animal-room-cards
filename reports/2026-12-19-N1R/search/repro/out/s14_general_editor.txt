@@ -1,0 +1,34 @@
+1 open General note: {"title":"Search","q":"gravel","editor":true,"sedit":true,"results":4}
+1 injected elements in popup (img/b): 0 | window.__p=undefined
+1 le_note value equals raw note: true
+1 editor fields: ["le_date","le_tankId","le_type","le_note"]
+1 delete button anywhere in Search popup: 0
+1 main page lists this entry (behind): false
+1b typing in the box keeps the editor: {"title":"Search","q":"gravel shrimp","editor":true,"sedit":true,"results":1}
+1c untouched editor, Cancel: {"title":"Search","q":"gravel","editor":false,"sedit":false,"results":4,"toasts":[]}
+1d only the query changed, Esc: {"title":"Search","q":"gravel s","editor":true,"sedit":true,"results":3,"toasts":["⚠️ Not Saved Yet. Tap Again To Discard"]}
+1d ...Esc again: {"title":"Search","q":"gravel s","editor":false,"sedit":false,"results":3,"toasts":["⚠️ Not Saved Yet. Tap Again To Discard","Discarded Changes"]}
+1d only the query changed, app Back: {"title":"Search","q":"gravel s","editor":true,"sedit":true,"results":3,"toasts":["⚠️ Not Saved Yet. Tap Again To Discard"]}
+2 Cancel: {"title":"Search","q":"gravel shrimp","editor":false,"sedit":false,"results":1,"toasts":["Discarded Changes"]}
+3 Save: {"title":"Search","q":"gravel","editor":false,"sedit":false,"results":4,"toasts":["✅ Saved: Thu, Nov 19 · General · Note"]}
+3 stored note: <b>gravel</b> "q" 'a' & </div><img src=x onerror=window.__p=1> edited
+3 results show the new text: true
+4 empty note Save: {"title":"Search","q":"edited","editor":true,"sedit":true,"results":1,"toasts":["⚠️ Note Can't Be Empty"]}
+5 dirty + Back, Back: {"b1":"lecancel","s1":{"title":"Search","q":"edited","editor":true,"sedit":true,"results":1},"b2":"lecancel","s2":{"title":"Search","q":"edited","editor":false,"sedit":false,"results":1},"toasts":["⚠️ Not Saved Yet. Tap Again To Discard","Discarded Changes"],"stored":"edited"}
+6 dirty + Esc x3 (focus in le_note): {"e1":{"title":"Search","q":"edited","editor":true,"sedit":true,"results":1},"e2":{"title":"Search","q":"edited","editor":false,"sedit":false,"results":1},"e3":{"title":"(none)","q":null,"editor":false,"sedit":false,"results":null},"toasts":["⚠️ Not Saved Yet. Tap Again To Discard","Discarded Changes"]}
+7 tank options: ["General (No Tank)","Main 40"]
+7 after moving to Main 40: {"title":"Search","q":"edited","editor":false,"sedit":false,"results":1,"toasts":["✅ Saved: Thu, Nov 19 · Main 40 · Note"],"tankId":"ta"}
+8 General sale: open / Back / Back: {"a":{"title":"Money","q":null,"editor":true,"sedit":false,"results":null},"ba":"lecancel","b":{"title":"Money","q":null,"editor":false,"sedit":false,"results":null},"bb":"close","c":{"title":"Search","q":"gravel","editor":false,"sedit":false,"results":4}}
+8 General sale Save in Money: {"title":"Money","q":null,"editor":false,"sedit":false,"results":null,"toasts":["✅ Saved: Wed, Dec 16 · General · Sale · gravel shrimp · 10 · $25"]}
+8 General purchase: open / Back / Back: {"a":{"title":"Money","q":null,"editor":true,"sedit":false,"results":null},"ba":"lecancel","b":{"title":"Money","q":null,"editor":false,"sedit":false,"results":null},"bb":"close","c":{"title":"Search","q":"gravel","editor":false,"sedit":false,"results":4}}
+8 General purchase Save in Money: {"title":"Money","q":null,"editor":false,"sedit":false,"results":null,"toasts":["✅ Saved: Wed, Dec 16 · General · Purchase · gravel bag · $12"]}
+9 tank back x3: {"a":{"title":"Main 40","q":null,"editor":false,"sedit":false,"results":null,"plHist":null},"b":{"title":"Search","q":"main","editor":false,"sedit":false,"results":5},"c":{"title":"(none)","q":null,"editor":false,"sedit":false,"results":null},"d":{"title":"(none)","q":null,"editor":false,"sedit":false,"results":null}}
+9 tank esc x3: {"a":{"title":"Main 40","q":null,"editor":false,"sedit":false,"results":null,"plHist":null},"b":{"title":"Search","q":"main","editor":false,"sedit":false,"results":5},"c":{"title":"(none)","q":null,"editor":false,"sedit":false,"results":null},"d":{"title":"(none)","q":null,"editor":false,"sedit":false,"results":null}}
+9 livestock back x3: {"a":{"title":"Main 40","q":null,"editor":false,"sedit":false,"results":null,"plHist":null},"b":{"title":"Search","q":"neon","editor":false,"sedit":false,"results":1},"c":{"title":"(none)","q":null,"editor":false,"sedit":false,"results":null},"d":{"title":"(none)","q":null,"editor":false,"sedit":false,"results":null}}
+9 livestock esc x3: {"a":{"title":"Main 40","q":null,"editor":false,"sedit":false,"results":null,"plHist":null},"b":{"title":"Search","q":"neon","editor":false,"sedit":false,"results":1},"c":{"title":"(none)","q":null,"editor":false,"sedit":false,"results":null},"d":{"title":"(none)","q":null,"editor":false,"sedit":false,"results":null}}
+9 plant back x3: {"a":{"title":"Main 40","q":null,"editor":false,"sedit":false,"results":null,"plHist":"p1"},"b":{"title":"Search","q":"fern","editor":false,"sedit":false,"results":1},"c":{"title":"(none)","q":null,"editor":false,"sedit":false,"results":null},"d":{"title":"(none)","q":null,"editor":false,"sedit":false,"results":null}}
+9 plant esc x3: {"a":{"title":"Main 40","q":null,"editor":false,"sedit":false,"results":null,"plHist":"p1"},"b":{"title":"Search","q":"fern","editor":false,"sedit":false,"results":1},"c":{"title":"(none)","q":null,"editor":false,"sedit":false,"results":null},"d":{"title":"(none)","q":null,"editor":false,"sedit":false,"results":null}}
+9 tank log back x3: {"a":{"title":"Main 40","q":null,"editor":true,"sedit":false,"results":null,"plHist":null},"b":{"title":"Main 40","q":null,"editor":false,"sedit":false,"results":null},"c":{"title":"Search","q":"vac in main","editor":false,"sedit":false,"results":1},"d":{"title":"(none)","q":null,"editor":false,"sedit":false,"results":null}}
+9 tank log esc x3: {"a":{"title":"Main 40","q":null,"editor":true,"sedit":false,"results":null,"plHist":null},"b":{"title":"Main 40","q":null,"editor":false,"sedit":false,"results":null},"c":{"title":"Search","q":"vac in main","editor":false,"sedit":false,"results":1},"d":{"title":"(none)","q":null,"editor":false,"sedit":false,"results":null}}
+10 dirty General editor then tap a livestock result: {"title":"Main 40","q":null,"editor":false,"sedit":false,"results":null,"toasts":[]}
+errors: []

@@ -1,0 +1,5 @@
+journal note (3701 chars): offer = 🌱 Check 24 Plants From Your Notes
+  first rows of the review: ["The rotala is growing fast and I trimmed it last week","Week 0","Ludwigia is melting a bit after the move","Need to dose iron more often","Java fern is doing great","Crypts melted again","Waiting for them to come back","Week 5"]
+100 plants (988 chars): popup 57 ms, review 135, Use 89, open row 58, Done 53, Save 300 (✅ Saved T), popup after 62 ms
+500 plants (5388 chars): popup 56 ms, review 318, Use 343, open row 80, Done 75, Save 1327 (✅ Saved T), popup after 87 ms
+2000 plants (22888 chars): popup 66 ms, review 2463, Use 5296, open row 266, Done 243, Save 8398 (✅ Saved T), popup after 183 ms

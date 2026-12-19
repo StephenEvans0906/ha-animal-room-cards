@@ -1,0 +1,2 @@
+{"restoredEach":[5,5],"stored":10,"expected":5}
+{"sameTwiceInOneFile":1,"stored":1}

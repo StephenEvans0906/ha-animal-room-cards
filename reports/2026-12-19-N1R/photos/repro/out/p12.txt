@@ -1,0 +1,9 @@
+A shown: "4 Photos Not Attached To Anything🗑️ Delete"
+A asked: ["Delete 4 photos that aren't attached to any tank, livestock or plant? This can't be undone."] | toast: "✅ Deleted 4 Photos"
+A deleted: ["removed row","deleted tank","plant never saved","old N1 drifted key"]
+A kept: ["tank","row with id","old row, id it will get","plant","removed plant","archived tank","archived tank's row","planned tank","planned tank's emoji row"]
+A after delete shown: ""
+A No: {"toast":"Nothing Deleted","stillThere":1}
+B merged plant: {"plants2":[{"id":"p1","name":"rotala ","ids":["p2"]}],"thumbsInTank":[],"exportSays":"1 Photo Not Attached To Anything🗑️ Delete"}
+B after Delete: photo of the merged Rotala still stored: 0
+C Edit Tank merge: {"toasts":["✅ Saved Main 40 · Merged 2 Rotala Rows"],"plantsAfter":[{"id":"p1","ids":["p2"]}],"p2ThumbBefore":0,"exportSays":"1 Photo Not Attached To Anything🗑️ Delete"}

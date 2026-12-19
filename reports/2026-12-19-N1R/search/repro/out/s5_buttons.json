@@ -1,0 +1,364 @@
+[
+ {
+  "sel": "#close",
+  "text": "✕",
+  "toasts": [],
+  "after": "popup closed",
+  "errors": []
+ },
+ {
+  "sel": "[data-photo=\"tank:tc\"]",
+  "text": "📷 Add Photo",
+  "toasts": [],
+  "picker": 1,
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "[data-wc=\"20\"]",
+  "text": "💧 20% WC",
+  "toasts": [
+   "✅ Logged: Sat, Dec 19 · Combo · Water Change · 20%"
+  ],
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "[data-wc=\"30\"]",
+  "text": "💧 30% WC",
+  "toasts": [
+   "✅ Logged: Sat, Dec 19 · Combo · Water Change · 30%"
+  ],
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "[data-wc=\"50\"]",
+  "text": "💧 50% WC",
+  "toasts": [
+   "✅ Logged: Sat, Dec 19 · Combo · Water Change · 50%"
+  ],
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "[data-feed=\"1\"]",
+  "text": "🍽️ Fed",
+  "toasts": [
+   "✅ Logged: Sat, Dec 19 · Combo · Fed"
+  ],
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "[data-test=\"1\"]",
+  "text": "📊 Test",
+  "toasts": [],
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "[data-ft=\"filter\"]",
+  "text": "🧽 Filter",
+  "toasts": [
+   "✅ Logged: Sat, Dec 19 · Combo · Filter Clean"
+  ],
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "[data-trimform=\"1\"]",
+  "text": "✂️ Trim",
+  "toasts": [],
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "[data-treat=\"1\"]",
+  "text": "💊 Treat",
+  "toasts": [],
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "[data-dose=\"0\"]",
+  "text": "🧪 Prime",
+  "toasts": [
+   "✅ Logged: Sat, Dec 19 · Combo · Dose · Prime · 2 mL"
+  ],
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "[data-tdose=\"t1\"]",
+  "text": "💊 Dosed Today",
+  "toasts": [
+   "✅ Logged: Sat, Dec 19 · Combo · Dose · Paraguard · 5 mL"
+  ],
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "[data-tend=\"t1\"]",
+  "text": "End Course",
+  "toasts": [
+   "✅ Course Ended"
+  ],
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "[data-photo=\"row:tc:r-tc-neon\"]",
+  "text": "📷",
+  "toasts": [],
+  "picker": 1,
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "[data-photo=\"row:tc:r-tc-otto\"]",
+  "text": "📷",
+  "toasts": [],
+  "picker": 1,
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "[data-plhist=\"p1\"]",
+  "text": "Java Fern",
+  "toasts": [],
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "[data-plhist=\"p2\"]",
+  "text": "Salvinia",
+  "toasts": [],
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "[data-plhist=\"p3\"]",
+  "text": "Amazon Sword",
+  "toasts": [],
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "[data-plrestore=\"p3\"]",
+  "text": "↩️ Restore",
+  "toasts": [
+   "✅ Restored Amazon Sword"
+  ],
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "[data-wp=\"temp\"]",
+  "text": "Temp",
+  "toasts": [],
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "[data-wp=\"ph\"]",
+  "text": "pH",
+  "toasts": [],
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "[data-wp=\"nh3\"]",
+  "text": "Ammonia",
+  "toasts": [],
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "[data-wp=\"no2\"]",
+  "text": "Nitrite",
+  "toasts": [],
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "[data-wp=\"no3\"]",
+  "text": "Nitrate",
+  "toasts": [],
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "[data-wp=\"gh\"]",
+  "text": "GH",
+  "toasts": [],
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "[data-wp=\"kh\"]",
+  "text": "KH",
+  "toasts": [],
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "#logbtn",
+  "text": "Log",
+  "toasts": [
+   "⚠️ Type The Note First"
+  ],
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "[data-editlog=\"ul-w3\"]",
+  "text": "✏️",
+  "toasts": [],
+  "after": "Combo +editor",
+  "errors": []
+ },
+ {
+  "sel": "[data-del=\"ul-w3\"]",
+  "text": "Delete?",
+  "toasts": [],
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "[data-editlog=\"ul-t1\"]",
+  "text": "✏️",
+  "toasts": [],
+  "after": "Combo +editor",
+  "errors": []
+ },
+ {
+  "sel": "[data-del=\"ul-t1\"]",
+  "text": "Delete?",
+  "toasts": [],
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "[data-editlog=\"ul-tr1\"]",
+  "text": "✏️",
+  "toasts": [],
+  "after": "Combo +editor",
+  "errors": []
+ },
+ {
+  "sel": "[data-del=\"ul-tr1\"]",
+  "text": "Delete?",
+  "toasts": [],
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "[data-editlog=\"ul-d1\"]",
+  "text": "✏️",
+  "toasts": [],
+  "after": "Combo +editor",
+  "errors": []
+ },
+ {
+  "sel": "[data-del=\"ul-d1\"]",
+  "text": "Delete?",
+  "toasts": [],
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "[data-editlog=\"ul-w2\"]",
+  "text": "✏️",
+  "toasts": [],
+  "after": "Combo +editor",
+  "errors": []
+ },
+ {
+  "sel": "[data-del=\"ul-w2\"]",
+  "text": "Delete?",
+  "toasts": [],
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "[data-editlog=\"ul-w1\"]",
+  "text": "✏️",
+  "toasts": [],
+  "after": "Combo +editor",
+  "errors": []
+ },
+ {
+  "sel": "[data-del=\"ul-w1\"]",
+  "text": "Delete?",
+  "toasts": [],
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "[data-editlog=\"ul-a1\"]",
+  "text": "✏️",
+  "toasts": [],
+  "after": "Combo +editor",
+  "errors": []
+ },
+ {
+  "sel": "[data-del=\"ul-a1\"]",
+  "text": "Delete?",
+  "toasts": [],
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "[data-editlog=\"ul-a2\"]",
+  "text": "✏️",
+  "toasts": [],
+  "after": "Combo +editor",
+  "errors": []
+ },
+ {
+  "sel": "[data-del=\"ul-a2\"]",
+  "text": "Delete?",
+  "toasts": [],
+  "after": "Combo",
+  "errors": []
+ },
+ {
+  "sel": "#editbtn",
+  "text": "✏️ Edit",
+  "toasts": [],
+  "after": "Edit Combo",
+  "errors": []
+ },
+ {
+  "sel": "#movebtn",
+  "text": "↪️ Move",
+  "toasts": [],
+  "after": "Move Livestock",
+  "errors": []
+ },
+ {
+  "sel": "#archbtn (tapped twice)",
+  "text": "Tap Again To Archive",
+  "toasts": [
+   "✅ Archived Combo"
+  ],
+  "after": "popup closed",
+  "errors": []
+ },
+ {
+  "sel": "banner",
+  "filled": true,
+  "hidden": false
+ },
+ {
+  "sel": "banner click",
+  "viewer": true,
+  "text": "1 / 1 · Jan 1, 1970✕ ‹🗑️ Delete›"
+ },
+ {
+  "sel": "plant thumb in popup",
+  "present": false,
+  "filled": false
+ }
+]

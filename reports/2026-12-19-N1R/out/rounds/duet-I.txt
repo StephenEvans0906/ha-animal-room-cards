@@ -1,0 +1,4 @@
+ok  after Added 10 then Count 12: got "Neon 12" | want "Neon 12"
+ok  delete the Added: count stays (a newer Count sets it): got "Neon 12" | want "Neon 12"
+BAD delete result says why the count stayed: got false | want true
+    result: {"ok":true,"summary":"2026-12-09 · A · Added · Neon · 10","reverted":false,"tank":"A"}

@@ -1,0 +1,127 @@
+-- S1 full mix, dashboard newer
+   [phone] restore Java fern: ✅ Restored Java fern
+   [phone] trim: ✅ Logged: Sat, Dec 19 · A · Trim · Rotala, Moss, Hornwort
+   [dash] trim: ✅ Logged: Sat, Dec 19 · A · Trim · Ludwigia, Frogbit
+== S1 full mix, dashboard newer
+   sync1 done {"toHA":{"tanks":{"add":0,"update":1,"remove":0},"log":{"add":1,"update":0,"remove":0}},"toPhone":{"tanks":{"add":0,"update":1,"remove":0},"log":{"add":1,"update":0,"remove":0}}} conflicts=1; sync2 done
+   phone: p1:Rotala(gone)[blbc|]  p2:Ludwigia[ml|emersed]  p3:Java fern[|wood]  pl-mxugydre2ruwk:Frogbit[|floating]  pl-mxugycos2p0dc:Moss[fc|rock]
+   HA   : p1:Rotala(gone)[blbc|]  p2:Ludwigia[ml|emersed]  p3:Java fern[|wood]  pl-mxugydre2ruwk:Frogbit[|floating]  pl-mxugycos2p0dc:Moss[fc|rock]
+   OK   no plant lost
+   OK   no id twice
+   OK   no active name twice
+   OK   both sides hold the same plants
+   OK   every trim's plantIds are on the tank (2 trims)
+   OK   Edit Tank Save on the phone after the sync: ✅ Saved A
+   OK   Edit Tank Save on the dashboard after the sync: ✅ Saved A
+-- S2 full mix, phone newer
+   [dash] trim: ✅ Logged: Sat, Dec 19 · A · Trim · Ludwigia, Frogbit
+   [phone] restore Java fern: ✅ Restored Java fern
+   [phone] trim: ✅ Logged: Sat, Dec 19 · A · Trim · Rotala, Moss, Hornwort
+== S2 full mix, phone newer
+   sync1 done {"toHA":{"tanks":{"add":0,"update":1,"remove":0},"log":{"add":1,"update":0,"remove":0}},"toPhone":{"tanks":{"add":0,"update":1,"remove":0},"log":{"add":1,"update":0,"remove":0}}} conflicts=1; sync2 done
+   phone: p1:Rotala[blbcbr|]  p2:Ludwigia Repens[ml|]  p3:Java fern[|wood]  pl-mxugyg2aizs34:Moss[fc|rock]  pl-mxugyfb2pf91a:Frogbit[|floating]
+   HA   : p1:Rotala[blbcbr|]  p2:Ludwigia Repens[ml|]  p3:Java fern[|wood]  pl-mxugyg2aizs34:Moss[fc|rock]  pl-mxugyfb2pf91a:Frogbit[|floating]
+   OK   no plant lost
+   OK   no id twice
+   OK   no active name twice
+   OK   both sides hold the same plants
+   OK   every trim's plantIds are on the tank (2 trims)
+   OK   Edit Tank Save on the phone after the sync: ✅ Saved A
+   OK   Edit Tank Save on the dashboard after the sync: ✅ Saved A
+   [phone] migrate: ✅ Saved A
+   [dash] migrate: ✅ Saved A
+== S3 both sides check the old note offline
+   sync1 done {"toHA":{"tanks":{"add":0,"update":1,"remove":0}},"toPhone":{"tanks":{"add":0,"update":1,"remove":0}}} conflicts=1; sync2 done
+   phone: pl-mxugyhznkh3tv:Rotala[blbcbr|]  pl-mxugyhznfq30m:Ludwigia[blbcbr|]  pl-mxugyhzn4rpyz:Monte Carlo[flfcfr|]
+   HA   : pl-mxugyhznkh3tv:Rotala[blbcbr|]  pl-mxugyhznfq30m:Ludwigia[blbcbr|]  pl-mxugyhzn4rpyz:Monte Carlo[flfcfr|]
+   OK   no plant lost
+   OK   no id twice
+   OK   no active name twice
+   OK   both sides hold the same plants
+   OK   every trim's plantIds are on the tank (0 trims)
+   OK   Edit Tank Save on the phone after the sync: ✅ Saved A
+   OK   Edit Tank Save on the dashboard after the sync: ✅ Saved A
+   add Moss: ✅ Saved A
+   add Moss: ✅ Saved A
+== S4 both sides add 'Moss'
+   sync1 done {"toHA":{"tanks":{"add":0,"update":1,"remove":0}},"toPhone":{"tanks":{"add":0,"update":1,"remove":0}}} conflicts=1; sync2 done
+   phone: p1:Rotala[blbc|]  p2:Ludwigia[ml|]  p3:Java fern(gone)[|wood]  pl-mxugyjfbttsbt:Moss[fc|]
+   HA   : p1:Rotala[blbc|]  p2:Ludwigia[ml|]  p3:Java fern(gone)[|wood]  pl-mxugyjfbttsbt:Moss[fc|]
+   OK   no plant lost
+   OK   no id twice
+   OK   no active name twice
+   OK   both sides hold the same plants
+   OK   every trim's plantIds are on the tank (0 trims)
+   OK   Edit Tank Save on the phone after the sync: ✅ Saved A
+   OK   Edit Tank Save on the dashboard after the sync: ✅ Saved A
+   [phone] migrate: ✅ Saved A
+   [dash] notes: ✅ Saved A
+== S5 phone migrates, dashboard newer with no list
+   sync1 done {"toHA":{"tanks":{"add":0,"update":1,"remove":0}},"toPhone":{"tanks":{"add":0,"update":1,"remove":0}}} conflicts=1; sync2 done
+   phone: pl-mxugykyw0mu7y:Rotala[blbcbr|]  pl-mxugykywjypiq:Ludwigia[blbcbr|]
+   HA   : pl-mxugykyw0mu7y:Rotala[blbcbr|]  pl-mxugykywjypiq:Ludwigia[blbcbr|]
+   OK   no plant lost
+   OK   no id twice
+   OK   no active name twice
+   OK   both sides hold the same plants
+   OK   every trim's plantIds are on the tank (0 trims)
+   OK   phone's 2 plants kept
+   OK   Edit Tank Save on the phone after the sync: ✅ Saved A
+   OK   Edit Tank Save on the dashboard after the sync: ✅ Saved A
+   [phone] start empty: ✅ Saved A
+   [dash] wc: ✅ Saved A
+== S6 phone Start Empty, dashboard newer
+   sync1 done {"toHA":{"tanks":{"add":0,"update":1,"remove":0}},"toPhone":{"tanks":{"add":0,"update":1,"remove":0}}} conflicts=1; sync2 done
+   phone: 
+   HA   : 
+   OK   no plant lost
+   OK   no id twice
+   OK   no active name twice
+   OK   both sides hold the same plants
+   OK   every trim's plantIds are on the tank (0 trims)
+   OK   the empty list made on purpose is kept (the review isn't offered again)
+   OK   Edit Tank Save on the phone after the sync: ✅ Saved A
+   OK   Edit Tank Save on the dashboard after the sync: ✅ Saved A
+   [phone] remove Ludwigia: ✅ Saved A
+   [dash] wc: ✅ Saved A
+== S7 phone removes, dashboard newer (other field)
+   sync1 done {"toHA":{"tanks":{"add":0,"update":1,"remove":0}},"toPhone":{"tanks":{"add":0,"update":1,"remove":0}}} conflicts=1; sync2 done
+   phone: p1:Rotala[blbc|]  p2:Ludwigia(gone)[ml|]  p3:Java fern(gone)[|wood]
+   HA   : p1:Rotala[blbc|]  p2:Ludwigia(gone)[ml|]  p3:Java fern(gone)[|wood]
+   OK   no plant lost
+   OK   no id twice
+   OK   no active name twice
+   OK   both sides hold the same plants
+   OK   every trim's plantIds are on the tank (0 trims)
+   OK   Ludwigia stays removed
+   OK   Edit Tank Save on the phone after the sync: ✅ Saved A
+   OK   Edit Tank Save on the dashboard after the sync: ✅ Saved A
+   [phone] rename: ✅ Saved A
+   [dash] wc: ✅ Saved A
+== S8 phone renames, dashboard newer (other field)
+   sync1 done {"toHA":{"tanks":{"add":0,"update":1,"remove":0}},"toPhone":{"tanks":{"add":0,"update":1,"remove":0}}} conflicts=1; sync2 done
+   phone: p1:Rotala Blood Red[blbc|]  p2:Ludwigia[ml|]  p3:Java fern(gone)[|wood]
+   HA   : p1:Rotala Blood Red[blbc|]  p2:Ludwigia[ml|]  p3:Java fern(gone)[|wood]
+   OK   no plant lost
+   OK   no id twice
+   OK   no active name twice
+   OK   both sides hold the same plants
+   OK   every trim's plantIds are on the tank (0 trims)
+   OK   rename kept
+   OK   Edit Tank Save on the phone after the sync: ✅ Saved A
+   OK   Edit Tank Save on the dashboard after the sync: ✅ Saved A
+   [phone] add Moss: ✅ Saved A
+   [phone] trim: ✅ Logged: Sat, Dec 19 · A · Trim · Moss
+   [dash] remove Rotala: ✅ Saved A
+== S9 phone add+trim, dashboard newer remove
+   sync1 done {"toHA":{"tanks":{"add":0,"update":1,"remove":0},"log":{"add":1,"update":0,"remove":0}},"toPhone":{"tanks":{"add":0,"update":1,"remove":0}}} conflicts=1; sync2 done
+   phone: p1:Rotala(gone)[blbc|]  p2:Ludwigia[ml|]  p3:Java fern(gone)[|wood]  pl-mxugyqc3n6b6g:Moss[|]
+   HA   : p1:Rotala(gone)[blbc|]  p2:Ludwigia[ml|]  p3:Java fern(gone)[|wood]  pl-mxugyqc3n6b6g:Moss[|]
+   OK   no plant lost
+   OK   no id twice
+   OK   no active name twice
+   OK   both sides hold the same plants
+   OK   every trim's plantIds are on the tank (1 trims)
+   OK   Edit Tank Save on the phone after the sync: ✅ Saved A
+   OK   Edit Tank Save on the dashboard after the sync: ✅ Saved A
+   dashboard history of Moss: Moss Close WhereNot Placed Yet AddedSat, Dec 19 Trims1 · Last Sat, Dec 19 Sat, Dec 19Moss

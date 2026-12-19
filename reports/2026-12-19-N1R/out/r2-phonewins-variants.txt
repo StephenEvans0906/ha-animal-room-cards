@@ -1,0 +1,16 @@
+ok    V1 import, 5 Home Assistant-only records on three lists: one OK applies
+      1 tap(s), done; plan: 1 tank removed, 3 log entries removed, 1 supply removed; HA markers 5; sides match true
+ok    V2 import, Home Assistant adds a record between review and OK: one new review, then the second OK applies
+      2 tap(s), done; reviews: ["1 log entry removed","2 log entries removed"]; sides match true
+ok    V2b import, Home Assistant edits a record between review and OK: new review, phone's copy wins after OK
+      2 tap(s), done; reviews: ["1 log entry removed","1 log entry changed, 1 log entry removed"]; HA l1 now "WC"
+ok    V3 Undo Last Import with a Home Assistant-only record: one OK applies
+      1 tap(s), done; plan: 1 log entry added, 1 log entry removed; phone log ["l1","l2"], HA log ["l1","l2"]
+ok    V4 Restore Automatic Backup with 2 Home Assistant-only records: one OK applies
+      1 tap(s), done; plan: 2 log entries removed
+ok    V5 two reviews 60 ms apart give the same plan; the first one's OK applies
+      sig same true; OK -> done
+ok    V6 next sync after the phone-wins OK is empty (marker dated at the import, record dated later)
+      next sync: done; l9 on HA false, on phone false
+
+all ok

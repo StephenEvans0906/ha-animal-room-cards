@@ -1,0 +1,5 @@
+plant:tc:p1 photos stored: 1
+tank popup (Tank Map) | plant thumbs: 0 | plant 📷 buttons: 0 | row thumbs: 2
+plant history open | plant thumbs: 0 | plant 📷 buttons: 0 | row thumbs: 2
+Edit Tank | plant thumbs: 0 | plant 📷 buttons: 0 | row thumbs: 0
+Edit Tank, Java Fern row opened | plant thumbs: 0 | plant 📷 buttons: 1 | row thumbs: 0

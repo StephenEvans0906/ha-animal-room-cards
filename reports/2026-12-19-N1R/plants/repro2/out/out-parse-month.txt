@@ -1,0 +1,9 @@
+"Front: Monte Carlo planted early Nov. Back: Rotala, Ludwigia"
+   7d3005c: [["Monte Carlo","flfcfr","planted early Nov. Back: Rotala"],["Ludwigia","flfcfr",""]]
+   6df3647: [["Monte Carlo","flfcfr","planted early Nov"],["Rotala","blbcbr",""],["Ludwigia","blbcbr",""]]
+"Ludwigia added Oct. Rotala, Java fern"
+   7d3005c: [["Ludwigia","","added Oct. Rotala"],["Java fern","",""]]
+   6df3647: [["Ludwigia","","added Oct"],["Rotala","",""],["Java fern","",""]]
+"Bought in Oct. Rotala grows fast. Ludwigia"
+   7d3005c: [["Ludwigia","",""]]
+   6df3647: [["Rotala grows fast","",""],["Ludwigia","",""]]

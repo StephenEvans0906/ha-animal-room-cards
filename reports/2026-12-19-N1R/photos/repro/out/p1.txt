@@ -1,0 +1,7 @@
+parseBackup ok: true photos passed on: 0
+restored: 0
+banner HTML: 
+injected <b id=pwn> in banner: false
+viewer has injected element: false
+TypeError: Cannot read properties of null (reading 'querySelector')
+    at /root/w/n1r-B/repro/p1-backup-photo-injects-html.js:24:5

@@ -1,0 +1,24 @@
+PASS [2027-01-31 -> next] tile Day 2 at 23:59:30, Day 3 at 00:01 Phoenix (TZ America/New_York) :: Alpha 10 Neon 💊 Paraguard Day 2 Of 3 | Alpha 10 Neon 💊 Paraguard Day 2 Of 3 | Alpha 10 Neon 💊 Paraguard Day 3 Of 3
+PASS [2026-03-07 -> next] tile Day 2 at 23:59:30, Day 3 at 00:01 Phoenix (TZ America/New_York) :: Alpha 10 Neon 💊 Paraguard Day 2 Of 3 | Alpha 10 Neon 💊 Paraguard Day 2 Of 3 | Alpha 10 Neon 💊 Paraguard Day 3 Of 3
+PASS [2026-10-31 -> next] tile Day 2 at 23:59:30, Day 3 at 00:01 Phoenix (TZ America/New_York) :: Alpha 10 Neon 💊 Paraguard Day 2 Of 3 | Alpha 10 Neon 💊 Paraguard Day 2 Of 3 | Alpha 10 Neon 💊 Paraguard Day 3 Of 3
+PASS [2026-03-08 -> next] tile Day 2 at 23:59:30, Day 3 at 00:01 Phoenix (TZ America/New_York) :: Alpha 10 Neon 💊 Paraguard Day 2 Of 3 | Alpha 10 Neon 💊 Paraguard Day 2 Of 3 | Alpha 10 Neon 💊 Paraguard Day 3 Of 3
+PASS [2026-11-01 -> next] tile Day 2 at 23:59:30, Day 3 at 00:01 Phoenix (TZ America/New_York) :: Alpha 10 Neon 💊 Paraguard Day 2 Of 3 | Alpha 10 Neon 💊 Paraguard Day 2 Of 3 | Alpha 10 Neon 💊 Paraguard Day 3 Of 3
+PASS before midnight: hass pushes don't redraw
+PASS after midnight: exactly one redraw for 10 hass pushes :: 1
+PASS log form has a note box :: fnote,fdate
+PASS typing across midnight: box not redrawn yet (focus in the note) and text intact :: Treatment💊 ParaguardDay 2 Of 3Ends Sun, Dec 20 💊 Dosed TodayEnd Course
+PASS after blur: redraw to Day 3 Of 3 :: Treatment💊 ParaguardDay 3 Of 3Ends Sun, Dec 20 💊 Dosed TodayEnd Course
+PASS …and the typed note survived the redraw :: Fish looked pale at lights out
+PASS …and the date box moved from the old today to the new one :: 2026-12-19 -> 2026-12-20
+PASS saving after the redraw logs the note dated the new day :: {"id":"ha-1797750180136","tankId":"alpha","type":"note","date":"2026-12-20","sortKey":1797750180136,"ts":1797750180136,"source":"ha","updated":1797750180136,"v":1,"note":"Fish looked pale at lights out"} ✅ Logged: Sun, Dec 20 · Alpha · Note
+PASS Edit Tank open across midnight: the unsaved new row 'Pleco 2' is still there :: ["Neon:10","Pleco:2"]
+PASS Edit Tank open across midnight: the typed name is kept :: Alpha QT
+PASS Edit Entry open across midnight: still open and the typed note kept :: new note typed
+PASS Edit Entry (entry dated the old today): date box keeps 2026-12-19 :: 2026-12-19
+FAIL Edit Entry: a date the user changed to 2026-12-19 (the old today) is kept across the midnight redraw :: 2026-12-17
+PASS Log form: a date picked by hand that equals the old today follows to the new day (shown, not silent?) :: fdate now 2026-12-20
+PASS search popup opens :: <button class="primary alt" id="searchbtn" aria-label="Search">🔍</button>
+PASS search popup kept open with the query across midnight :: parag | LogDec 18 · Alpha · Treatment · Paraguard · 3 Days
+PASS a delete armed at 23:59 isn't silently confirmed by the midnight redraw :: armed: Delete? · after: Tap Again
+FAIL focus left in an EMPTY note box overnight: the 7 AM page still shows yesterday (Day 2 Of 3) [observation] :: Treatment💊 ParaguardDay 2 Of 3Ends Sun, Dec 20 💊 Dosed TodayEnd Course · date box 2026-12-19
+21 pass, 2 fail

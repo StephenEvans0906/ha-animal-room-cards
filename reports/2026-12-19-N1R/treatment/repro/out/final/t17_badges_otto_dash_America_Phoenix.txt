@@ -1,0 +1,5 @@
+PASS tile: treatment badge 💊 Kanaplex Day 2 Of 3, regular doses 🧪 2 Doses Due :: Alpha 10 Neon 💊 Kanaplex Day 2 Of 3 🧪 2 Doses Due
+FAIL QT switched on, Otto listed by hand earlier (no Added): row shows a quarantine line [observation] :: Otto3 Counts come from the log: Added, Birth, Loss, Sale and
+FAIL Move Otto out of the new QT: asks first [observation] :: ✅ Moved 1 Otto To Main
+PASS counts: Otto 3 -> 2 in QT, 1 in Main :: [{"name":"Otto","count":2,"base":{"rid":"r-qt-otto","n":3,"ids":[],"own":[]}}][{"name":"Neon","count":10},{"name":"Otto","count":1,"base":{"rid":"r-main-otto","n":null,"ids":[],"not":[],"made":true}}]
+2 pass, 2 fail

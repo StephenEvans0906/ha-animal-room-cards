@@ -1,0 +1,4 @@
+FAIL 7:30 AM, focus still in the Note box: Treatment box shows today's Day 3 Of 3 :: Treatment💊 ParaguardDay 2 Of 3Ends Sun, Dec 20 💊 Dosed TodayEnd Course
+FAIL 7:30 AM: the date box shows today :: 2026-12-19
+FAIL the note typed at 7:30 AM Dec 20 is dated Dec 20 :: {"date":"2026-12-19","note":"Lights on, all fish fine"} · ✅ Logged: Sat, Dec 19 · Alpha · Note
+0 pass, 3 fail

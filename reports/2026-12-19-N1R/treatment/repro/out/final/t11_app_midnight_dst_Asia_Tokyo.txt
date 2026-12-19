@@ -1,0 +1,31 @@
+PASS [2026-03-07] today is 2026-03-07 :: 2026-03-07
+PASS [2026-03-07] 23:58 dose dated 2026-03-07 :: {"treat":"c1","id":"app-1772895480262","tankId":"alpha","type":"dose","date":"2026-03-07","sortKey":1772895480262,"ts":1772895480262,"source":"app","updated":1772895480262,"v":1,"what":"Paraguard"}
+PASS [2026-03-07] 5 min later is the next day :: 2026-03-08
+PASS [2026-03-07] box Day 3 Of 4, Dosed Today offered :: Treatment💊 ParaguardDay 3 Of 4Ends Mon, Mar 9 💊 Dosed TodayEnd Course
+PASS [2026-03-07] dueSchedule 2026-03-08 and the day after :: ["2026-03-08","2026-03-09"]
+PASS [2026-03-07] second dose dated 2026-03-08 :: ["2026-03-07","2026-03-08"]
+PASS [2026-03-07] counts untouched
+PASS [2026-10-31] today is 2026-10-31 :: 2026-10-31
+PASS [2026-10-31] 23:58 dose dated 2026-10-31 :: {"treat":"c1","id":"app-1793458680164","tankId":"alpha","type":"dose","date":"2026-10-31","sortKey":1793458680164,"ts":1793458680164,"source":"app","updated":1793458680164,"v":1,"what":"Paraguard"}
+PASS [2026-10-31] 5 min later is the next day :: 2026-11-01
+PASS [2026-10-31] box Day 3 Of 4, Dosed Today offered :: Treatment💊 ParaguardDay 3 Of 4Ends Mon, Nov 2 💊 Dosed TodayEnd Course
+PASS [2026-10-31] dueSchedule 2026-11-01 and the day after :: ["2026-11-01","2026-11-02"]
+PASS [2026-10-31] second dose dated 2026-11-01 :: ["2026-10-31","2026-11-01"]
+PASS [2026-10-31] counts untouched
+PASS [2026-03-08] today is 2026-03-08 :: 2026-03-08
+PASS [2026-03-08] 23:58 dose dated 2026-03-08 :: {"treat":"c1","id":"app-1772981880145","tankId":"alpha","type":"dose","date":"2026-03-08","sortKey":1772981880145,"ts":1772981880145,"source":"app","updated":1772981880145,"v":1,"what":"Paraguard"}
+PASS [2026-03-08] 5 min later is the next day :: 2026-03-09
+PASS [2026-03-08] box Day 3 Of 4, Dosed Today offered :: Treatment💊 ParaguardDay 3 Of 4Ends Tue, Mar 10 💊 Dosed TodayEnd Course
+PASS [2026-03-08] dueSchedule 2026-03-09 and the day after :: ["2026-03-09","2026-03-10"]
+PASS [2026-03-08] second dose dated 2026-03-09 :: ["2026-03-08","2026-03-09"]
+PASS [2026-03-08] counts untouched
+PASS [2026-11-01] today is 2026-11-01 :: 2026-11-01
+PASS [2026-11-01] 23:58 dose dated 2026-11-01 :: {"treat":"c1","id":"app-1793545080141","tankId":"alpha","type":"dose","date":"2026-11-01","sortKey":1793545080141,"ts":1793545080141,"source":"app","updated":1793545080141,"v":1,"what":"Paraguard"}
+PASS [2026-11-01] 5 min later is the next day :: 2026-11-02
+PASS [2026-11-01] box Day 3 Of 4, Dosed Today offered :: Treatment💊 ParaguardDay 3 Of 4Ends Tue, Nov 3 💊 Dosed TodayEnd Course
+PASS [2026-11-01] dueSchedule 2026-11-02 and the day after :: ["2026-11-02","2026-11-03"]
+PASS [2026-11-01] second dose dated 2026-11-02 :: ["2026-11-01","2026-11-02"]
+PASS [2026-11-01] counts untouched
+FAIL app: Edit Entry date the user changed to 2026-12-19 (old today) kept after the midnight redraw :: 2026-12-17
+FAIL app: …and Save stores 2026-12-19 :: 2026-12-17 · No Changes
+28 pass, 2 fail

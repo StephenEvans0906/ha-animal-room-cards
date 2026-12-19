@@ -1,0 +1,9 @@
+{"failAt":"getAll","error":"getAll failed","photos":12,"oldestKept":true,"newSaved":false}
+{"failAt":"delete","error":"delete failed","photos":12,"oldestKept":true,"newSaved":false}
+{"failAt":"add","error":"the storage on this device is full","photos":12,"oldestKept":true,"newSaved":false}
+{"failAt":"commit","error":"commit failed","photos":12,"oldestKept":true,"newSaved":false}
+{"card":"13th, disk full","toast":"⚠️ Couldn't Save The Photo: the storage on this device is full","photos":12}
+{"quickSaves":[true,true],"asked":2,"toasts":["✅ Photo Saved","✅ Photo Saved"],"photos":12,"oldestTwoGone":true}
+{"quickSaves":[true,false],"asked":2,"toasts":["⚠️ Photo Not Saved: Nothing Was Removed","✅ Photo Saved"],"photos":12,"oldestTwoGone":false}
+{"restored":12,"before":18,"question":"This has 12 photos already. Remove the oldest to make room?","toast":"✅ Photo Saved","after":12,"removedByOneNewPhoto":7}
+unhandled promise rejections: []

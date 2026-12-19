@@ -1,0 +1,3 @@
+Edit Tank number change: {"ok":true,"keysBefore":["row:ta:r-ta-neontetras","row:ta:r-ta-u2qsf"],"shownBefore":[true,true],"rids":["r-ta-neontetras","r-ta-u2qsf"],"keysAfter":["row:ta:r-ta-neontetras","row:ta:r-ta-u2qsf"],"shownAfter":[true,true],"samePhotoOnBothRows":false}
+plain id already gone: {"ok":true,"keysBefore":["row:ta:r-ta-neon-2"],"shownBefore":[true],"rids":["r-ta-neon-2"],"keysAfter":["row:ta:r-ta-neon-2"],"shownAfter":[true],"samePhotoOnBothRows":false}
+two names, one plain id (second touched first): {"ok":true,"keysBefore":["row:ta:r-ta-neontetra","row:ta:r-ta-neontetra"],"shownBefore":[true,true],"rids":[null,"r-ta-neontetra"],"keysAfter":["row:ta:r-ta-neontetra-2","row:ta:r-ta-neontetra"],"shownAfter":[false,true],"samePhotoOnBothRows":true}

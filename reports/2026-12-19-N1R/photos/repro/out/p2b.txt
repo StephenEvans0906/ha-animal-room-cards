@@ -1,0 +1,7 @@
+toast: ⚠️ Couldn't Save The Photo: the storage on this device is full
+photos before: 12 after: 12
+oldest photo still there: true
+new photo saved: false
+unhandled promise rejections: []
+RESULT: ok
+plain save on a full phone, toast: ⚠️ Couldn't Save The Photo: the storage on this device is full

@@ -1,0 +1,34 @@
+[
+ {
+  "entries": 100,
+  "normalOpenMs": 93,
+  "openFromSearchMs": 26,
+  "popupKB": 7,
+  "cancelEditorMs": 15,
+  "more": "no Show More (all rendered)"
+ },
+ {
+  "entries": 500,
+  "normalOpenMs": 75,
+  "openFromSearchMs": 23,
+  "popupKB": 7,
+  "cancelEditorMs": 18,
+  "more": "no Show More (all rendered)"
+ },
+ {
+  "entries": 1000,
+  "normalOpenMs": 66,
+  "openFromSearchMs": 23,
+  "popupKB": 7,
+  "cancelEditorMs": 16,
+  "more": "no Show More (all rendered)"
+ },
+ {
+  "entries": 3000,
+  "normalOpenMs": 56,
+  "openFromSearchMs": 21,
+  "popupKB": 8,
+  "cancelEditorMs": 19,
+  "more": "no Show More (all rendered)"
+ }
+]

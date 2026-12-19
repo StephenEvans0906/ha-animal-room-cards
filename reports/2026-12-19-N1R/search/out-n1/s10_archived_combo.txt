@@ -1,0 +1,6 @@
+before archive: dueSchedule(3): ["1 Treatment Due","1 Treatment Due","1 Treatment Due"]
+  header: 1 Treatment Due
+archive toast: ✅ Archived Combo
+after archive: dueSchedule(3): []
+  header: All Tanks Current
+archived popup has Treatment box: false | Tank Map: true | quarantine line: true | banner: true

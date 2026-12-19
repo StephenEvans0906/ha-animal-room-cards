@@ -1,0 +1,3 @@
+PASS app 7:30 AM, focus in the Note box: box shows Day 3 Of 3 :: Treatment💊 ParaguardDay 3 Of 3Ends Sun, Dec 20 💊 Dosed TodayEnd Course
+PASS app: the note is dated Dec 20 :: "2026-12-20" · ✅ Logged: Sun, Dec 20 · Alpha · Note
+2 pass, 0 fail

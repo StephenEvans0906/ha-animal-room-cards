@@ -1,0 +1,3 @@
+{"rowHadBase":true,"saved":true,"keyBefore":"row:ta:r-ta-neon","keyAfter":"row:ta:r-ta-neon","rowThumbAfterRename":true}
+{"rowHadBase":false,"saved":true,"keyBefore":"row:ta:r-ta-neon","keyAfter":"row:ta:r-ta-neon","rowThumbAfterRename":true}
+{"emojiRowKeys":["row:ta:r-ta-","row:ta:r-ta-"],"rowsShowingThePhotoOfRow1":[true,true]}

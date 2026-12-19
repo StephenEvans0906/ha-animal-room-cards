@@ -1,0 +1,4 @@
+📷 labels: ["Add Photo: Main <b>40</b>","Add Photo: Guppy \"<img src=x onerror=1>\""]
+after a photo save the lists are unchanged (nothing to sync to Home Assistant): ok
+view / delete / toasts / Escape / tank rename: ok
+backup with photos: 3 | without: 0

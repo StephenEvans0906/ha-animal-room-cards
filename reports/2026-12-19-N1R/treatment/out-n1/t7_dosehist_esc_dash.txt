@@ -1,0 +1,15 @@
+PASS Prime: Last + Due In 4 Days (newest, case ignored) :: Regular Doses🧪 PrimeLast Wed, Dec 16 (3d Ago)Due In 4 Days🧪 ExcelLast Fri, Dec 18 (Yesterday)Due Today🧪 Easy GreenLast Sun, Nov 29 (20d Ago)🧪 IronLast Mon, Dec 14 (5d Ago)Overdue 2 Days🧪 Ferts <img src=x onerror="window.__x=1">"'&Never Logged Log SomethingWater ChangeTestFedLossBirthBerriedMolt
+PASS Excel: Due Today :: Regular Doses🧪 PrimeLast Wed, Dec 16 (3d Ago)Due In 4 Days🧪 ExcelLast Fri, Dec 18 (Yesterday)Due Today🧪 Easy GreenLast Sun, Nov 29 (20d Ago)🧪 IronLast Mon, Dec 14 (5d Ago)Overdue 2 Days🧪 Ferts <img src=x onerror="window.__x=1">"'&Never Logged Log SomethingWater ChangeTestFedLossBirthBerriedMolt
+PASS Iron: Overdue 2 Days :: Regular Doses🧪 PrimeLast Wed, Dec 16 (3d Ago)Due In 4 Days🧪 ExcelLast Fri, Dec 18 (Yesterday)Due Today🧪 Easy GreenLast Sun, Nov 29 (20d Ago)🧪 IronLast Mon, Dec 14 (5d Ago)Overdue 2 Days🧪 Ferts <img src=x onerror="window.__x=1">"'&Never Logged Log SomethingWater ChangeTestFedLossBirthBerriedMolt
+PASS Easy Green (no Every): Last only :: Regular Doses🧪 PrimeLast Wed, Dec 16 (3d Ago)Due In 4 Days🧪 ExcelLast Fri, Dec 18 (Yesterday)Due Today🧪 Easy GreenLast Sun, Nov 29 (20d Ago)🧪 IronLast Mon, Dec 14 (5d Ago)Overdue 2 Days🧪 Ferts <img src=x onerror="window.__x=1">"'&Never Logged Log SomethingWater ChangeTestFedLossBirthBerriedMoltFilter CleanDoseTreatmentSalePurchaseCountAddedNoteTrim NoteDate Log RecentDec 18 · Treatment · Kana
+PASS never-logged dose with an Every says Never Logged :: Regular Doses🧪 PrimeLast Wed, Dec 16 (3d Ago)Due In 4 Days🧪 ExcelLast Fri, Dec 18 (Yesterday)Due Today🧪 Easy GreenLast Sun, Nov 29 (20d Ago)🧪 IronLast Mon, Dec 14 (5d Ago)Overdue 2 Days🧪 Ferts <img src=x onerror="window.__x=1">"'&Never Logged Log SomethingWater ChangeTestFedLossBirthBerriedMoltFilter CleanDoseTreatmentSalePurchaseCountAddedNoteTrim NoteDate Log RecentDec 18 · Treatment · Kanaplex <img src=x onerror="window.__x=1">"'& · 3 Daysnote <img src=x onerror="window.__x=1">"'& ✏️✕Dec
+PASS no <img> injected anywhere
+PASS medicine name shown as text in the Treatment box :: Treatment💊 Kanaplex <img src=x onerror="window.__x=1">"'&Day 2 Of 3Ends Sun, Dec 20 💊 Dosed TodayEnd Course
+PASS Dosed Today button keeps the course id
+PASS dose saved with the medicine name as typed :: {"treat":"cx","id":"ha-1797706800255","tankId":"alpha","type":"dose","date":"2026-12-19","sortKey":1797706800255,"ts":1797706800255,"source":"ha","updated":1797706800255,"v":1,"what":"Kanaplex <img src=x onerror=\"window.__x=1\">\"'&"}
+PASS still no injection after save
+PASS Treat form datalist offers the past medicine, escaped :: ["Kanaplex <img src=x onerror=\"window.__x=1\">\"'&"]
+PASS tile escapes medicine name in badge :: Alpha 5 Neon <img src=x onerror="window.__x=1">"'& 💊 Kanaplex <img src=x onerror="window.__x=1">"'& Day 2 Of 3 🩺 Quarantine: 26 Days Left 💊 3 Doses Due
+PASS Treatment box labels Title Case :: ["✅ Dosed Today","End Course"]
+PASS Treatment form labels :: ["Medicine","Course Length (Days)","Dose Amount (Optional)","Unit","Note (Optional)","Date"]
+14 pass, 0 fail

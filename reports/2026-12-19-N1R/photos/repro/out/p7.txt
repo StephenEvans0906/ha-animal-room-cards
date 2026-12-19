@@ -1,0 +1,5 @@
+1 app: {"viewerOpened":true,"afterFirstBack":{"viewer":false,"popup":true},"afterSecondBack":{"viewer":false,"popup":false}}
+2 dashboard: {"historyEntryWhileOpen":{"arcPopup":"ca3sg95pkry"},"afterBack":{"viewer":false,"popup":true}}
+3 escape after ›: {"viewerFocusedOnOpen":true,"focusAfterTap":"<button data-pv=\"next\" aria-label=\"Next ","afterEscape":{"viewer":false,"popup":true}}
+TypeError: Cannot read properties of null (reading 'querySelector')
+    at /root/w/n1r-B/repro/p7-viewer-back-escape-focus.js:50:30

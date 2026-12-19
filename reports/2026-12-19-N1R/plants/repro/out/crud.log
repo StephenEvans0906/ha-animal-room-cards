@@ -1,0 +1,50 @@
+OK   1a migrated Ludwigia shows its 2 older trims (by name) :: Ludwigia Close WhereBack Left, Back Center, Back Right AddedNot Recorded Trims2 · Last Fri, Nov 20 Fri, Nov 20Ludwigia, RotalaSun, Nov 1Ludwigia
+OK   1b rename saved :: ✅ Saved Scape
+OK   1c after the rename the plant still shows those 2 trims (spec: rename keeps history) :: Ludwigia Super Red Close WhereBack Left, Back Center, Back Right AddedNot Recorded Trims2 · Last Fri, Nov 20 Fri, Nov 20Ludwigia, RotalaSun, Nov 1Ludwigia
+OK   1d trim logged :: ✅ Logged: Sat, Dec 19 · Scape · Trim · Ludwigia Super Red
+OK   1e second rename: all 3 trims still there :: Ludwigia 'Mini' Close WhereBack Left, Back Center, Back Right AddedNot Recorded Trims3 · Last Sat, Dec 19 Sat, Dec 19Ludwigia Super RedFri, Nov 20Ludwigia, Rota
+OK   2a trim links both :: {"plantIds":["p1","p2"],"id":"app-1797687890797","tankId":"scape","type":"trim","date":"2026-12-19","sortKey":1797687890797,"ts":1797687890797,"source":"app","updated":1797687890797,"v":1,"what":"Rotala, Ludwigia"}
+OK   2b Edit Entry has a What box for a trim
+OK   2c after editing What to Rotala, Ludwigia's history no longer counts it :: what="Rotala" plantIds=["p1"] toast=✅ Saved: Sat, Dec 19 · Scape · Trim · Rotala
+OK   2d Ludwigia history shows no trim :: Ludwigia Close WhereMiddle Center AddedNot Recorded TrimsNone Logged Yet 
+OK   3a tank popup (map, strips, Removed list, recent log): no element from data :: 0
+OK   3b history of the plant with the evil id: escaped and its trim found :: <img src=x onerror=alert(1)> Close WhereBack Left · On Wood AddedSat, Oct 31 Note<script>alert(3)</script><img src=x one
+OK   3c trim picker :: 0
+OK   3d trim with that plant links its id :: ["\"><img src=x onerror=alert(2)>"]
+OK   3e Edit Tank plant rows :: 0
+OK   3f plant editor (name, note, photo key) :: 0
+OK   3g photo key keeps the id as data :: plant:x:"><img src=x onerror=alert(2)>
+OK   3h restore toast :: ✅ Restored Unknown: <img src=x onerror=alert(1)>
+OK   3i search results escaped :: 0
+OK   3j nothing ran, no page errors :: [][]
+OK   4a save 4 plants :: ✅ Saved G
+OK   4b Not Placed Yet strip :: ["FloatingFrogbit","On WoodBucephalandra","On RockBucephalandra","Not Placed YetMoss"]
+OK   4c 9 cells reads Everywhere :: Carpet Close WhereEverywhere AddedSat, Dec 19 TrimsNone Logged Yet 
+OK   4d remove + save :: Removed Moss (Saved When You Tap Save) / ✅ Saved G
+OK   4e a new plant with a removed plant's name :: ✅ Saved G
+OK   4f popup restore refuses the duplicate name :: ⚠️ Moss Is Already In The Plant List
+FAIL 4g Edit Tank restore of the duplicate is refused at Save :: Restored Moss (Saved When You Tap Save) / ⚠️ Moss Is In The Plant List Twice: Give Each A Different Name
+OK   4h still one active Moss :: [["Carpet",""],["Frogbit",""],["Moss","2026-12-19"],["Bucephalandra",""],["Moss",""]]
+OK   4i 201-char name refused :: ⚠️ Plant Names Can Be Up To 200 Characters
+OK   5a logged :: ✅ Logged: Sat, Dec 19 · T · Trim · Rotala 'Blood Red', Ludwigia, Super Red, Hornwort, Java moss :: 2026-12-19 · T · Trim · Rotala 'Blood Red', Ludwigia, Super Red, Hornwort, Java moss :: plantIds=["a","b"]
+OK   5b comma name history by id
+OK   5c typing the exact name of a plant that has a comma links it :: 2026-12-19 · T · Trim · Ludwigia, Super Red plantIds=["b"]
+OK   5d removed plant history :: Hornwort Close WhereNot Placed Yet AddedNot Recorded RemovedTue, Dec 1 TrimsNone Logged Yet 
+---- toasts per button ----
+Start Empty: Starting With An Empty Plant List. Your Plants Note Is Kept.
++ Add Plant: (no toast)
+Done with no name: ⚠️ Give The Plant A Name
+grid cell: (no toast)
+tag chip: (no toast)
+Done: (no toast)
+Remove (unsaved): Removed Moss (Saved When You Tap Save)
+Save (empty on purpose): ✅ Saved N
++ Add Plant / Done / Save: ✅ Saved N
+Remove (saved): Removed Java fern (Saved When You Tap Save)
+Restore in Edit Tank: Restored Java fern (Saved When You Tap Save)
+Remove again + Save: Removed Java fern (Saved When You Tap Save) | ✅ Saved N
+Restore in popup: ✅ Restored Java fern
+tap plant (history): (no toast)
+Close history: (no toast)
+---- short labels seen in the tank popup ----
+["🧾 Purchase","💵 Sale","🔍","➕ Tank","💰 MoneyPurchases & Sales ›","Fish","Supplies➕ Supply","➕ Supply","⬇️ Export","✕","💧 20% WC","💧 30% WC","💧 50% WC","🍽️ Fed","📊 Test","🧽 Filter","✂️ Trim","💊 Treat","🧪 Dosed","Status","Livestock","Tank Map","On Wood","Java fern","Water Tests","Log Something","Log","Recent","Tank Details","✏️ Edit","↪️ Move","🗄️ Archive"]

@@ -1,0 +1,27 @@
+order+case 'TETRA neon' livestock: ["Neon Tetra"]
+accent 'cafe' tanks (name Café): ["Café Shrimp"]
+accent 'café' tanks: ["Café Shrimp"]
+accent NFC 'café' livestock (row stored NFD Cafe\u0301): ["Café Cherry"]
+accent 'pleco' livestock (row Plécostomus): ["Plécostomus"]
+emoji '🦐' livestock: ["🦐 Blue Dream"]
+tank+row words 'neon main' total: 1
+archived 'betta': [["Old Betta Bowl",true]]
+removed plant 'sword': [["Amazon Sword",true]]
+gravel result text: LogDec 18 · <img src=x onerror=alert(1)> · Note <script>bad()</script> gravelDec 18 · General · Purchase · gravel vac · $12 Dec 18 · General · Note bought a new gravel vacDec 16 · General · Note gravel in the old tank
+HTML elements injected (img/script/u/b/i) in results: 0
+tank name with markup shown as text: true
+img elements: 0
+<b> name shown literally: true
+<i> plant shown literally: true
+livestock result opens: Main 40
+plant result opens: Main 40
+archived tank result opens: Old Betta Bowl
+General note (tankId null) click -> toast: []
+  ...log editor open?: true
+  ...search still open?: true
+General expense click -> modal: Money
+  ...log editor open?: true
+entry of a missing tank -> toast: ["⚠️ That Entry's Tank Is Gone"]
+after closing a result's popup, search box still there?: true
+Esc from inside the input closes: true
+app.js goBack presses: "lecancel", "edcancel", "mvcancel", "close"

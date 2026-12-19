@@ -1,0 +1,30 @@
+== H1 trims by name from before the plant list survive a merge and a rename, counted once
+   [A] use: ✅ Saved A
+   [dash] use: ✅ Saved A
+   HA: [["Moss",["pl-mxuhdj10vzepf"],null],["Rotala",["pl-mxuhdj10brf31"],null]]
+   OK   2 plants after the merge
+   OK   Moss shows its 2 old trims once each :: Moss Close WhereBack Left, Back Center, Back Right AddedNot Recorded Trims2 · Last Fri, Nov 20 Fri, Nov 20moss, RotalaSun, Nov 1Moss
+   [dash] rename Moss -> Christmas moss: ✅ Saved A
+   OK   A: renamed plant keeps the 2 old trims (not "Java moss") :: Christmas moss Close WhereBack Left, Back Center, Back Right AddedNot Recorded Trims2 · Last Fri, Nov 20 Fri, Nov 20moss, RotalaSun, Nov 1Moss
+   OK   dash: renamed plant keeps the 2 old trims (not "Java moss") :: Christmas moss Close WhereBack Left, Back Center, Back Right AddedNot Recorded Trims2 · Last Fri, Nov 20 Fri, Nov 20moss, RotalaSun, Nov 1Moss
+   [dash] rename -> Java moss: ✅ Saved A
+   history after a rename to a name an old trim used: Trims 3 (2 own + o3 by name)
+   [dash] add a new plant Moss: ✅ Saved A
+   new Moss: Trims 2; Java moss: Trims 3
+   FAIL an old trim counts for one plant only :: new Moss 2, Java moss 3
+== E1 esc() on merged plants and new texts
+   OK   popup with saved same-name duplicates: no element from data :: 0
+   OK   Edit Tank Save merges the saved duplicates (only notes changed) and says so :: ✅ Saved A · Merged 2 Moss <img src=x onerror=alert(1)> Rows
+   saved: [["x1","Moss <img src=x onerror=alert(1)>",["x2"],["<b onmouseover=alert(4)>old</b>","moss  <img src=x onerror=alert(1)>"],"<script>alert(2)</script>; \"><svg onload=alert(3)>",["fl","fr"]],["x3","Rotala",null,null,null,[]],["x4","Rotala",null,null,null,[]]]
+   OK   merged plant history: no element from data :: 0
+   OK   nothing ran, no page errors :: [[],[]]
+   comma name: ⚠️ Plant Names Can't Have Commas: Ludwigia, Red
+   duplicate made here: ⚠️ MOSS Is In The Plant List Twice: Give Each A Different Name
+   duplicate ignoring spaces: ⚠️ M o s s Is In The Plant List Twice: Give Each A Different Name
+   toasts: ["✅ Saved A · Merged 2 Moss <img src=x onerror=alert(1)> Rows","⚠️ Plant Names Can't Have Commas: Ludwigia, Red","⚠️ MOSS Is In The Plant List Twice: Give Each A Different Name","⚠️ M o s s Is In The Plant List Twice: Give Each A Different Name"]
+== K1 clock skew: A's clock 1 hour ahead
+   [A, +1h] Rotala +bc: ✅ Saved A
+   [dash, later in real time] Rotala +br, Ludwigia +ml: ✅ Saved A
+   HA: [["Rotala",["bl","bc"]],["Ludwigia",["ml"]]]
+   (Rotala: A's earlier edit wins over the dashboard's later one because A's clock is ahead; Ludwigia: only the dashboard touched it, so its edit stays)
+   OK   a plant only the other device changed keeps that change, whichever tank record won

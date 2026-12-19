@@ -1,0 +1,3 @@
+a General sales+purchases=300: {"openFromSearchMs":293,"popupKB":145,"loglines":299,"cancelEditorMs":206,"normalMoneyOpenMs":27,"normalMoneyKB":21}
+a General sales+purchases=3000: {"openFromSearchMs":2484,"popupKB":1453,"loglines":2999,"cancelEditorMs":2247,"normalMoneyOpenMs":32,"normalMoneyKB":21}
+b General entry deleted elsewhere while its editor is open in Search: {"a":{"editor":true},"b":{"editor":false,"sedit":false,"editLog":"ul-g1","results":"No Matches"},"back1":["close",{"open":true,"title":"Search"}],"back2":["close",{"open":true,"title":"Search"}],"back3":["close",{"open":false}],"toasts":["⚠️ Not Saved Yet. Tap Again To Discard","Discarded Changes"]}

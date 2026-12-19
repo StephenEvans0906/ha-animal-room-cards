@@ -1,0 +1,7 @@
+parseBackup ok: true photos passed on: 2
+restored: 2
+banner HTML: <img src="data:image/png,"><b id="pwn">injected</b><img src="" alt="Tank Photo" loading="lazy">
+injected <b id=pwn> in banner: true
+viewer has injected element: true
+viewer <img> onerror attribute: window.__pwned=1
+RESULT: BROKEN (HTML from the backup file is injected)

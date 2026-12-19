@@ -1,0 +1,5 @@
+Hall Log (default), list has 1 fame, 1 shame, 1 catch:
+  header: 1 Fame · 1 Shame | tiles under All: 3 | badges: 🐠 9/10 🗑️ 2/10 🏆 8/10
+mode: catch, no entity (defaults to todo.ksp_hall_log), same list:
+  title: Catch Of The Day | header: 3 Catches | badges: 🐠 9/10 🗑️ 2/10 🏆 8/10
+custom title escaped: &lt;b&gt;Fish&lt;/b&gt; Cam

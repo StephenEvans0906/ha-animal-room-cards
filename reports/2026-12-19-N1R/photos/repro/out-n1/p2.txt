@@ -1,0 +1,7 @@
+toast: ⚠️ Couldn't Save The Photo: The quota has been exceeded.
+photos before: 12 after: 11
+oldest photo still there: false
+new photo saved: false
+unhandled promise rejections: ["The quota has been exceeded."]
+RESULT: DATA (a failed save deleted the oldest photo)
+plain save on a full phone, toast: ⚠️ Couldn't Save The Photo: The quota has been exceeded.
