@@ -58,7 +58,8 @@ async function phone(lists, files = {}) { const st = await new FS.Store(FS.memor
     // ...but an old deletion record known at the last sync doesn't kill a record that came back
     const base2 = S.baseOf({ ...empty(), log: [rec], deleted: [mark("log", "e", 900)] });
     const p2 = S.planSync({ phone: { ...empty(), log: [rec], deleted: [mark("log", "e", 900)] }, ha: { ...empty(), log: [rec], deleted: [mark("log", "e", 900)] }, base: base2 });
-    assert.strictEqual(p2.haOps.length + p2.phoneOps.length, 0);
+    // (the record outlived it: the deletion records are removed on both sides, nothing else changes)
+    assert.deepStrictEqual([...p2.haOps, ...p2.phoneOps].map((o) => `${o.op}:${o.list}`), ["remove:deleted", "remove:deleted"]);
   }
   // an add to HA cut off before "done" could be set: done wins on the retry
   {

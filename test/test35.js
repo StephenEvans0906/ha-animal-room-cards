@@ -12,8 +12,9 @@ const fx = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures/fishlog-cas
 const ha = fs.readFileSync(path.join(__dirname, "fixtures/fishlog-ha-results.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
 const sortObj = (x) => (Array.isArray(x) ? x.map(sortObj) : x && typeof x === "object" ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, sortObj(x[k])])) : x);
 // the app also writes `row` on livestock entries and `base` on livestock rows (counts come from the log; AGENTS.md); the
-// Home Assistant script (voice) doesn't, so those two fields are left out of the comparison. Everything else must match.
-const noLogFields = (x) => (Array.isArray(x) ? x.map(noLogFields) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).filter(([k]) => k !== "row" && k !== "rid" && k !== "base").map(([k, v]) => [k, noLogFields(v)])) : x);
+// Home Assistant script (voice) doesn't, so those two fields are left out of the comparison, as is a tank's `fat` (when each
+// setting last changed, for the sync). Everything else must match.
+const noLogFields = (x) => (Array.isArray(x) ? x.map(noLogFields) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).filter(([k]) => k !== "row" && k !== "rid" && k !== "base" && k !== "fat").map(([k, v]) => [k, noLogFields(v)])) : x);
 const eq = (a, b, msg) => assert.deepStrictEqual(sortObj(noLogFields(a)), sortObj(noLogFields(b)), msg);
 const item = (t, i) => ({ uid: `u${i}`, summary: t.name, status: "needs_action", description: JSON.stringify(t) });
 const lists = () => ({ tanks: fx.tanks.map(item), log: [], supplies: [], deleted: [] });

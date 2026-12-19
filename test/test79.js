@@ -204,7 +204,7 @@ function fakeHA(lists) {
 
     // P1: the connection drops when Home Assistant is read again after the phone took its changes
     ha.lists["todo.fish_log"].push({ uid: "ha-l", summary: "2026-12-01 · Phone Tank · Note", status: "needs_action", description: J({ id: "hl1", type: "note", tankId: "pt", date: "2026-12-01", sortKey: 1, updated: Date.now(), v: 1 }) });
-    ha.listCalls = 0; ha.failListAt = 5; recounts = 0;
+    ha.listCalls = 0; ha.failListAt = 9; recounts = 0; // (reads 1-4: the plan, 5-8: the check just before writing)
     $("ha_check").click(); await tick(300);
     ha.failListAt = null;
     assert.ok(t("syncline").startsWith("⚠️ Not Synced"), t("syncline"));

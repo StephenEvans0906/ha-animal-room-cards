@@ -97,6 +97,15 @@ function fakeHA() {
         else {
           if (p.k === "edit" && h.k === "edit") {
             out = J([p.s, p.status, p.d]) === J([h.s, h.status, h.d]) ? val(p) : (p.s === h.s && J(p.d) === J(h.d)) ? { ...val(p), status: "completed" } : (p.t > h.t ? val(p) : val(h));
+            // a tank changed on both sides: what only the losing side changed since the last sync is kept (sync.js mergeTankFields)
+            if (key.startsWith("tanks:") && cur && !(J([p.s, p.status, p.d]) === J([h.s, h.status, h.d]) || (p.s === h.s && J(p.d) === J(h.d)))) {
+              const lose = out.d === p.d && out.s === p.s ? h : p, d = { ...out.d };
+              for (const k of new Set([...Object.keys(out.d), ...Object.keys(lose.d)])) {
+                if (["updated", "id", "v"].includes(k)) continue;
+                if (J(out.d[k]) === J(cur.d[k]) && J(lose.d[k]) !== J(cur.d[k])) { if (lose.d[k] === undefined) delete d[k]; else d[k] = lose.d[k]; }
+              }
+              out = { ...out, d, s: out.s === cur.s && lose.s !== cur.s ? lose.s : out.s };
+            }
           }
           else if (p.k === "edit") out = h.k === "gone" ? val(p) : (p.t > h.t ? val(p) : null);
           else if (h.k === "edit") out = p.k === "gone" ? val(h) : (h.t > p.t ? val(h) : null);
