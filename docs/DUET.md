@@ -26,7 +26,7 @@ Claude updates this queue after each report.
 
 | Item | Prompt | Status |
 |---|---|---|
-| N1. New features (plants, photos, treatment, quarantine, trend, search) | docs/duet-batch1.md | |
+| N1. New features (plants, photos, treatment, quarantine, trend, search) | docs/duet-batch1.md | ✅ 2026-12-19, fixing |
 | Round 9 (counts confirmation) | docs/duet-round9.md | ✅ 2026-12-18, fixed |
 | I. Play Store readiness | docs/duet-campaign.md, section I | ✅ 2026-12-18, fixing |
 | F. Fresh-user walkthrough | docs/duet-campaign.md, section F | ✅ 2026-12-18, fixing |
