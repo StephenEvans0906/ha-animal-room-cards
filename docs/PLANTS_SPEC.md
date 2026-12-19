@@ -39,7 +39,7 @@ Agreed with Stephen on Dec 19, 2026.
 ## Sync and backup
 
 - `plants2` is part of the tank record, so sync and backups carry it with no new list.
-- **Both sides edit the plants before a sync:** the newer tank record wins, the same as other tank fields. Plants added on the losing side are joined by id, like livestock rows (`joinGone`).
+- **Both sides edit the plants before a sync:** each plant carries `upd` (ms, set on every change); per plant id the newer `upd` wins, whichever tank record won. Plants added on the losing side are joined by id (`joinGone`). Active plants with the same name (case and spaces ignored) become one: the older is kept, with the others' cells, tags, notes, names and ids (Supervisor, Dec 2026, batch 1).
 
 ## Not now
 

@@ -3468,34 +3468,109 @@ const plTagsTxt = (p) => (p.tags || []).map((k) => PL_TAG_NAME[k]).filter(Boolea
 // the small 3×3 picture of where a plant grows
 const plMini = (cells) => `<span class="plmini" aria-hidden="true">${PL_CELLS.map((c) => `<i${(cells || []).includes(c) ? ' class="on"' : ""}></i>`).join("")}</span>`;
 const plWhere = (p) => [(p.cells || []).length === 9 ? "Everywhere" : (p.cells || []).map((c) => PL_CELL_NAME[c]).join(", "), plTagsTxt(p)].filter(Boolean).join(" · ");
+// "the same plant": its name with case and spaces ignored
+const plKey = (n) => txt(n).toLowerCase().replace(/\s+/g, "");
+// a plant's content for "did it change" (its `upd` stamp, empty values and key order ignored)
+const plCanon = (p) => JSON.stringify(Object.keys(p || {}).filter((k) => k !== "upd" && p[k] != null && p[k] !== "" && !(Array.isArray(p[k]) && !p[k].length)).sort().map((k) => [k, p[k]]));
+// the plants a Trim's What names: the whole text first (an old name with a comma), else each comma-separated part
+const plPick = (what, plants) => {
+  const s = String(what || "").trim(), find = (w) => plants.find((p) => plKey(p.name) === plKey(w));
+  if (!s) return { picked: [], rest: [] };
+  const whole = find(s); if (whole) return { picked: [whole], rest: [] };
+  const picked = [], rest = [];
+  for (const w of s.split(",").map((x) => x.trim()).filter(Boolean)) { const p = find(w); if (p) { if (!picked.includes(p)) picked.push(p); } else rest.push(w); }
+  return { picked, rest };
+};
+// Active plants with the same name (plKey) become one: the older one is kept (earliest `added`, then the smaller id),
+// with the others' cells, tags and notes added, their names in `names` and their ids in `ids` (so their trims still count
+// for it). → { list, merged: [[name, how many]] }. The same rule as sync.js mergePlants (a sync joining both sides' plants).
+const mergePlants = (list) => {
+  const o = (x) => x && typeof x === "object" && !Array.isArray(x), groups = new Map();
+  for (const p of list) if (o(p) && !p.gone && plKey(p.name)) { const k = plKey(p.name); groups.set(k, [...(groups.get(k) || []), p]); }
+  const drop = new Set(), repl = new Map(), merged = [];
+  for (const g of groups.values()) {
+    if (g.length < 2) continue;
+    const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+    const ord = g.slice().sort((a, b) => cmp(String(a.added || "~"), String(b.added || "~")) || cmp(String(a.id), String(b.id)));
+    const k0 = ord[0], uni = (f) => [...new Set(ord.flatMap(f))], arr = (v) => (Array.isArray(v) ? v : []);
+    const m = { ...k0, cells: uni((p) => arr(p.cells)), tags: uni((p) => arr(p.tags)) };
+    const notes = uni((p) => (p.note ? [String(p.note)] : [])); if (notes.length) m.note = notes.join("; ");
+    const names = uni((p) => [...arr(p.names).map(String), String(p.name)]).filter((n) => n !== String(k0.name)); if (names.length) m.names = names;
+    const ids = uni((p) => [...arr(p.ids).map(String), ...(p === k0 ? [] : [String(p.id)])]); if (ids.length) m.ids = ids;
+    const upd = Math.max(...ord.map((p) => (Number.isFinite(+p.upd) ? +p.upd : 0))); if (upd) m.upd = upd;
+    repl.set(k0, m); for (const p of ord.slice(1)) drop.add(p);
+    merged.push([String(k0.name), g.length]);
+  }
+  return { list: list.filter((p) => !drop.has(p)).map((p) => repl.get(p) || p), merged };
+};
+// the date in a remark such as "added Oct 31", "planted 10/31", "bought 31.10.2026" (a date with no year: the last one
+// on or before today); null when there's none or it's in the future
+const PL_MON = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+const plNoteDate = (text) => {
+  const x = String(text || "").toLowerCase(), MO = "(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?";
+  let r, y = null, m, d;
+  if ((r = /\b(\d{4})-(\d{1,2})-(\d{1,2})\b/.exec(x))) [y, m, d] = [+r[1], +r[2], +r[3]];
+  else if ((r = /\b(\d{1,2})\.(\d{1,2})\.(\d{4})\b/.exec(x))) [d, m, y] = [+r[1], +r[2], +r[3]];
+  else if ((r = /\b(\d{1,2})\/(\d{1,2})(?:\/(\d{4}|\d{2}))?\b/.exec(x))) [m, d, y] = [+r[1], +r[2], r[3] ? (r[3].length === 2 ? 2000 + +r[3] : +r[3]) : null];
+  else if ((r = new RegExp(`\\b${MO}\\s*(\\d{1,2})(?:st|nd|rd|th)?\\b(?:,?\\s+(\\d{4}))?`).exec(x))) [m, d, y] = [PL_MON.indexOf(r[1]) + 1, +r[2], r[3] ? +r[3] : null];
+  else if ((r = new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?${MO}(?:,?\\s+(\\d{4}))?`).exec(x))) [d, m, y] = [+r[1], PL_MON.indexOf(r[2]) + 1, r[3] ? +r[3] : null];
+  else return null;
+  const today = todayStr(), mk = (yy) => `${yy}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  if (y == null) { y = +today.slice(0, 4); if (mk(y) > today) y--; }
+  const out = mk(y);
+  return realDate(out) && out <= today ? out : null;
+};
 // The old free-text Plants note read as a plant list, for review before anything is saved. Split on commas, semicolons,
-// periods and new lines (not inside parentheses or a decimal); a section word sets the row for the plants after it:
-// Back / Background, Mid / Middle, Front / Foreground / Carpet, Stems / Crypts (middle); "on the trunk" / "emersed" tag
-// them On Wood + Emersed. A plant under a row gets all three cells of it; what's in parentheses and remarks such as
-// "added Oct 31" go into its note. The same name twice is one plant.
+// periods and new lines (not inside parentheses, a decimal, or after "sp." "spp." "var." "cf." or a month such as "Oct.");
+// a "(" with no ")" ends at the item's end; list numbers ("1." "2)") start an item and are dropped. Leading bullets and
+// emoji are skipped. A section word sets the row for the plants after it: Back / Background, Mid / Middle, Front /
+// Foreground / Carpet, Stems / Crypts (middle), also followed by "plants" or a side ("Background plants:", "Front left:",
+// a side gives that one cell); "on the trunk" / "emersed" tag them On Wood + Emersed. A plant under a row gets all three
+// cells of it; what's in parentheses and remarks such as "added Oct 31" go into its note (and a date there into `added`).
+// The same name twice is one plant.
+const PL_ABBR = /(?:^|[^\p{L}])(?:sp|spp|ssp|subsp|var|cv|cf|aff|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)$/iu;
 const parsePlantNote = (text) => {
   const s = String(text || ""), segs = [];
-  let cur = "", depth = 0;
+  let cur = "", depth = 0, num = 0;
   for (let i = 0; i < s.length; i++) {
     const ch = s[i];
-    if (ch === "(") depth++; else if (ch === ")") depth = Math.max(0, depth - 1);
+    // a list number: "1." / "1)" at an item's start (or after a section's colon), then 2, 3… anywhere
+    if (!depth && /\d/.test(ch) && (i === 0 || /[\s,;:]/.test(s[i - 1]))) {
+      const lm = /^(\d{1,2})[.)](?=\s|$)/.exec(s.slice(i, i + 4));
+      if (lm && ((+lm[1] === 1 && (!cur.trim() || /:\s*$/.test(cur))) || (num && +lm[1] === num + 1))) {
+        if (cur.trim() && !/:\s*$/.test(cur)) { segs.push(cur); cur = ""; }
+        num = +lm[1]; i += lm[0].length - 1; cur += " "; continue;
+      }
+    }
+    if (ch === "(") {
+      // counts only when its ")" comes before the next "(" or new line; else it ends at the item's end
+      const rest = s.slice(i + 1), c = rest.search(/[)]/), o = rest.search(/[(\n\r]/);
+      if (c >= 0 && (o < 0 || c < o)) depth++;
+    } else if (ch === ")") depth = Math.max(0, depth - 1);
     const dec = ch === "." && /\d/.test(s[i - 1] || "") && /\d/.test(s[i + 1] || "");
-    if (!depth && (/[,;\n\r]/.test(ch) || (ch === "." && !dec))) { segs.push(cur); cur = ""; } else cur += ch;
+    const abbr = ch === "." && PL_ABBR.test(cur);
+    if (!depth && (/[,;\n\r]/.test(ch) || (ch === "." && !dec && !abbr))) { segs.push(cur); cur = ""; } else cur += ch;
   }
   segs.push(cur);
-  const out = [];
-  let row = null, tags = [];
-  const SECT = /^(back(?:\s?ground)?|mid(?:dle|\s?ground)?|front|fore\s?ground|carpet|stems|crypts|on the trunk|emersed)\b\s*([:\-–—])?\s*(.*)$/i;
+  const out = [], byKey = new Map();
+  let row = null, col = null, tags = [];
+  const W = "back(?:\\s?ground)?|mid(?:dle|\\s?ground)?|front|fore\\s?ground|carpet|stems|crypts|on the trunk|emersed";
+  const SECT = new RegExp(`^(${W})\\b\\s*([:\\-–—])?\\s*(.*)$`, "i");
+  const SECT2 = new RegExp(`^(${W})\\s+(?:plants?|(left|right|cent(?:er|re))|wall|side)\\s*([:\\-–—])\\s*(.*)$`, "i");
   for (const seg0 of segs) {
-    let seg = seg0.replace(/\s+/g, " ").trim().replace(/^plants?\s*[:\-–—]\s*/i, "");
+    let seg = seg0.replace(/\s+/g, " ").trim()
+      .replace(/^(?:[•*·▪◦‣\-–—\s]|\p{Extended_Pictographic}|\uFE0F|\u200D)+/u, "").replace(/(?:\s|\p{Extended_Pictographic}|\uFE0F|\u200D)+$/u, "")
+      .replace(/^plants?\s*[:\-–—]\s*/i, "");
     if (!seg) continue;
-    const m = SECT.exec(seg);
+    const m2 = SECT2.exec(seg), m = m2 ? [m2[0], m2[1], m2[3], m2[4]] : SECT.exec(seg);
     if (m) {
       const w = m[1].toLowerCase().replace(/\s+/g, ""), isTag = w === "onthetrunk" || w === "emersed";
       row = isTag ? null : /^back/.test(w) ? "b" : /^mid/.test(w) || w === "stems" || w === "crypts" ? "m" : "f";
+      const side = m2 && m2[2] ? m2[2].toLowerCase() : "";
+      col = side ? side[0] : null;
       tags = isTag ? ["wood", "emersed"] : [];
       // "Crypts wendtii": the word is part of the plant's name
-      seg = !m[2] && (w === "stems" || w === "crypts") && m[3] ? seg : m[3];
+      seg = !m2 && !m[2] && (w === "stems" || w === "crypts") && m[3] ? seg : m[3];
     }
     const notes = [];
     let name = seg.replace(/\(([^)]*)\)?/g, (_, x) => { if (x.trim()) notes.push(x.trim()); return " "; });
@@ -3505,14 +3580,18 @@ const parsePlantNote = (text) => {
     const bare = name.replace(/\bon the trunk\b/gi, " ").replace(/\s+/g, " ").trim();
     name = (bare.replace(/\bemersed\b/gi, " ").replace(/\s+/g, " ").trim() || bare).replace(/^[:\-–—\s]+|[:\-–—\s]+$/g, "");
     if (!name) continue;
-    const cells = row ? PL_COLS.map(([c]) => row + c) : [];
-    const had = out.find((p) => p.name.toLowerCase() === name.toLowerCase());
+    const cells = row ? (col ? [row + col] : PL_COLS.map(([c]) => row + c)) : [];
+    let added = null;
+    for (const n of notes) { const dm = /^(?:added|planted|bought)\b\s*(.*)$/i.exec(n); if (dm && (added = plNoteDate(dm[1]))) break; }
+    const had = byKey.get(plKey(name));
     if (had) {
       had.cells = [...new Set([...had.cells, ...cells])]; had.tags = [...new Set([...had.tags, ...ptags])];
       if (notes.length) had.note = [had.note, ...notes].filter(Boolean).join("; ");
+      if (added && !had.added) had.added = added;
       continue;
     }
-    out.push({ id: plantId(), name, cells, tags: [...new Set(ptags)], ...(notes.length ? { note: notes.join("; ") } : {}) });
+    const np = { id: plantId(), name, cells, tags: [...new Set(ptags)], ...(notes.length ? { note: notes.join("; ") } : {}), ...(added ? { added } : {}) };
+    out.push(np); byKey.set(plKey(name), np);
   }
   return out;
 };
@@ -3950,6 +4029,13 @@ class FishRoomCard extends RoomCardBase {
   }
   // Edit Entry on a livestock entry: the script recounts the tank (the entry's old row and its new one) from the log
   async _commitEdit(eid, it, old, d, summary) {
+    // a Trim's plants (plantIds) follow its What, type and tank when they're edited: the tank's plants named in What
+    if (eid === F_LOG && (d.type === "trim" || old.plantIds) && ["type", "what", "tankId"].some((k) => String(old[k] ?? "") !== String(d[k] ?? ""))) {
+      const tk = d.type === "trim" ? (this._model().tanksById || {})[d.tankId] : null, pl = tk && Array.isArray(tk.plants2) ? tk.plants2 : [];
+      const a = plPick(d.what, pl.filter((p) => !p.gone)), g = plPick(a.rest.join(", "), pl.filter((p) => p.gone));
+      const ids = [...a.picked, ...g.picked].map((p) => p.id);
+      if (ids.length) d.plantIds = ids; else delete d.plantIds;
+    }
     const live = F_LIVE.includes(old.type) || F_LIVE.includes(d.type);
     const touched = ["count", "date", "type", "what", "tankId"].some((k) => String(old[k] ?? "") !== String(d[k] ?? ""));
     if (eid !== F_LOG || !live || !touched || old.id == null || !this._hasScript("fish_edit")) return super._commitEdit(eid, it, old, d, summary);
@@ -4322,11 +4408,28 @@ class FishRoomCard extends RoomCardBase {
         <div class="row2"><button type="button" class="primary alt" id="pl_skip">Start Empty</button><button type="button" class="primary" id="pl_use">Use These ${n}</button></div></div>`;
     }
     const all = list || [], act = all.filter((p) => !p.gone), gone = all.filter((p) => p.gone);
-    const rowHtml = (p) => (st.open === p.id ? this._plEditorHtml(p, st)
-      : `<button type="button" class="plrow" data-plopen="${esc(p.id)}" aria-label="Edit ${esc(p.name || "Plant")}"><span class="pln">${p.name ? esc(p.name) : `<span class="muted">No Name Yet</span>`}</span>${plMini(p.cells)}<span class="muted small plt">${esc(plTagsTxt(p))}</span></button>`);
-    return `${act.length ? act.map(rowHtml).join("") : `<div class="muted small">No plants listed yet.</div>`}
+    return `${act.length ? act.map((p) => this._plRowHtml(p, st)).join("") : `<div class="muted small">No plants listed yet.</div>`}
       <button type="button" class="qb addrow" id="pl_add">+ Add Plant</button>
       ${gone.length ? `<div class="muted small" style="margin-top:8px">Removed</div>${gone.map((p) => `<div class="kv"><span>${esc(p.name)}</span><span><button type="button" class="link" data-plundo="${esc(p.id)}">↩️ Restore</button></span></div>`).join("")}` : ""}`;
+  }
+  _plRowHtml(p, st) {
+    return st.open === p.id ? this._plEditorHtml(p, st)
+      : `<button type="button" class="plrow" data-plopen="${esc(p.id)}" aria-label="Edit ${esc(p.name || "Plant")}"><span class="pln">${p.name ? esc(p.name) : `<span class="muted">No Name Yet</span>`}</span>${plMini(p.cells)}<span class="muted small plt">${esc(plTagsTxt(p))}</span></button>`;
+  }
+  // opening / closing a row redraws only the rows that change (a whole redraw is slow on a long list); else _plPut
+  _plSwap(st, list, ids) {
+    const r = this.shadowRoot, body = r.getElementById("pl_body"), at = r.getElementById("pl_add");
+    if (!body || !at || !body.querySelector("[data-plopen], .pled")) { this._plPut(st, list); return; }
+    r.getElementById("ed_plants2").value = JSON.stringify(list); st.list = list;
+    const tpl = r.ownerDocument.createElement("template");
+    for (const id of ids) {
+      if (!id) continue;
+      const p = list.find((x) => x.id === id && !x.gone);
+      const el = [...body.querySelectorAll(".pled, [data-plopen]")].find((x) => (x.dataset.pl || x.dataset.plopen) === id);
+      if (!p) { if (el) el.remove(); continue; }
+      tpl.innerHTML = this._plRowHtml(p, st); const nu = tpl.content.firstElementChild;
+      if (el) el.replaceWith(nu); else at.before(nu);
+    }
   }
   _plEditorHtml(p, st) {
     const cells = Array.isArray(p.cells) ? p.cells : [], tags = Array.isArray(p.tags) ? p.tags : [];
@@ -4354,10 +4457,10 @@ class FishRoomCard extends RoomCardBase {
     if (el.id === "pl_add") {
       if (!named()) return;
       const p = { id: plantId(), name: "", cells: [], tags: [], added: todayStr() };
-      list.push(p); open(p.id); this._plPut(st, list); r.getElementById("pl_name")?.focus(); return;
+      list.push(p); open(p.id); this._plSwap(st, list, [cur && cur.id, p.id]); r.getElementById("pl_name")?.focus(); return;
     }
-    if (el.dataset.plopen) { if (!named()) return; open(el.dataset.plopen); this._plPut(st, list); r.getElementById("pl_name")?.focus(); return; }
-    if (el.id === "pl_done") { if (!named()) return; open(""); this._plPut(st, list); if (cur) [...r.querySelectorAll("[data-plopen]")].find((b) => b.dataset.plopen === cur.id)?.focus(); return; }
+    if (el.dataset.plopen) { if (!named()) return; open(el.dataset.plopen); this._plSwap(st, list, [cur && cur.id, el.dataset.plopen]); r.getElementById("pl_name")?.focus(); return; }
+    if (el.id === "pl_done") { if (!named()) return; open(""); this._plSwap(st, list, [cur && cur.id]); if (cur) [...r.querySelectorAll("[data-plopen]")].find((b) => b.dataset.plopen === cur.id)?.focus(); return; }
     if (el.id === "pl_rm") {
       if (!cur) return;
       // a plant that was saved is kept, marked removed (its history stays); one added just now simply goes
@@ -4372,8 +4475,10 @@ class FishRoomCard extends RoomCardBase {
       const [k, v] = el.dataset.plcell ? ["cells", el.dataset.plcell] : ["tags", el.dataset.pltag];
       cur[k] = cur[k].includes(v) ? cur[k].filter((x) => x !== v) : [...cur[k], v];
       if (k === "cells") cur.cells = PL_CELLS.filter((c) => cur.cells.includes(c));
-      this._plPut(st, list);
-      r.querySelector(el.dataset.plcell ? `[data-plcell="${v}"]` : `[data-pltag="${v}"]`)?.focus();
+      // only this button changes (redrawing every row is slow on a long list)
+      r.getElementById("ed_plants2").value = JSON.stringify(list);
+      const on = cur[k].includes(v); el.classList.toggle("on", on); el.setAttribute("aria-pressed", String(on));
+      if (el.dataset.plcell) el.textContent = on ? "✓" : "";
     }
   }
   _plInput(e) {
@@ -4387,7 +4492,8 @@ class FishRoomCard extends RoomCardBase {
   _tankMapHtml(t) {
     const s = this._state;
     if (!Array.isArray(t.plants2)) {
-      const n = t.plants && !t.archived ? parsePlantNote(t.plants).length : 0;
+      if (!this._plNoteN || this._plNoteN[0] !== t.plants) this._plNoteN = [t.plants, t.plants && !t.archived ? parsePlantNote(t.plants).length : 0];
+      const n = t.archived ? 0 : this._plNoteN[1];
       return n ? `${this._sect("Tank Map")}<div class="muted small">Your Plants note lists ${n} plant${n === 1 ? "" : "s"}. Check them once to see them on a map of the tank.</div><button class="primary alt wide" id="plreview">🌱 Check ${n} Plant${n === 1 ? "" : "s"} From Your Notes</button>` : "";
     }
     const act = t.plants2.filter((p) => !p.gone), gone = t.plants2.filter((p) => p.gone);
@@ -4400,10 +4506,13 @@ class FishRoomCard extends RoomCardBase {
     const goneHtml = gone.length ? `<div class="muted small" style="margin-top:8px">Removed</div>${gone.map((p) => `<div class="kv"><span>${nm(p)} <span class="muted small">${realDate(p.gone) ? `Removed ${esc(prettyShort(p.gone))}` : "Removed"}</span></span><span><button type="button" class="link" data-plrestore="${esc(p.id)}" ${s.busy ? "disabled" : ""}>↩️ Restore</button></span></div>`).join("")}` : "";
     return `${this._sect("Tank Map")}${grid}${strips}${act.length ? "" : `<div class="muted small">No plants in the tank now. ✏️ Edit to add one.</div>`}${hp ? this._plHistHtml(t, hp) : ""}${goneHtml}`;
   }
-  // a plant's history: when it was added and its trims (linked by its id, so a rename keeps them; older trims by name)
+  // a plant's history: when it was added and its trims (linked by its id, or an id merged into it, so a rename keeps them;
+  // older trims with no ids by its name or any name it had before, `names`)
   _plHistHtml(t, p) {
-    const nk = p.name.trim().toLowerCase();
-    const trims = t.logs.filter((l) => l._d.type === "trim" && (Array.isArray(l._d.plantIds) ? l._d.plantIds.map(String).includes(p.id) : String(l._d.what || "").split(",").map((x) => x.trim().toLowerCase()).includes(nk))).slice().reverse();
+    const ids = new Set([p.id, ...(Array.isArray(p.ids) ? p.ids : [])].map(String));
+    const keys = new Set([p.name, ...(Array.isArray(p.names) ? p.names : [])].map(plKey).filter(Boolean));
+    const byName = (w) => keys.has(plKey(w)) || String(w || "").split(",").some((x) => keys.has(plKey(x)));
+    const trims = t.logs.filter((l) => l._d.type === "trim" && (Array.isArray(l._d.plantIds) ? l._d.plantIds.some((id) => ids.has(String(id))) : byName(l._d.what))).slice().reverse();
     return `<div class="plhist" role="region" aria-label="History Of ${esc(p.name)}"><div class="plhh"><b>${esc(p.name)}</b><button type="button" class="link" id="plhistclose">Close</button></div>
       <div class="kv"><span>Where</span><span>${esc(plWhere(p)) || `<span class="muted">Not Placed Yet</span>`}</span></div>
       <div class="kv"><span>Added</span><span>${p.added ? esc(pretty(p.added)) : `<span class="muted">Not Recorded</span>`}</span></div>
@@ -4419,8 +4528,8 @@ class FishRoomCard extends RoomCardBase {
     const arr = Array.isArray(raw.plants2) ? raw.plants2 : [];
     const p = arr.find((x) => x && typeof x === "object" && String(x.id) === String(id));
     if (!p || !p.gone) { this._refuse("That Plant Isn't In The Removed List Any More"); return; }
-    if (arr.some((x) => x && typeof x === "object" && x !== p && !x.gone && txt(x.name).trim().toLowerCase() === txt(p.name).trim().toLowerCase())) { this._refuse(`${txt(p.name)} Is Already In The Plant List`); return; }
-    const next = arr.map((x) => (x === p ? (({ gone, ...keep }) => keep)(x) : x));
+    if (arr.some((x) => x && typeof x === "object" && x !== p && !x.gone && plKey(x.name) === plKey(p.name))) { this._refuse(`${txt(p.name)} Is Already In The Plant List`); return; }
+    const next = arr.map((x) => (x === p ? (({ gone, ...keep }) => ({ ...keep, upd: Date.now() }))(x) : x));
     s.busy = t.uid; this._render();
     const res = await this._script("fish_tank_update", { tank: t.id, changes: { plants2: next } });
     s.busy = null;
@@ -4548,18 +4657,39 @@ class FishRoomCard extends RoomCardBase {
     fields.doses = doses;
     // plants: the list as edited in the Plants section ("null": the tank has no list yet and none was made here)
     let pl = null; try { pl = JSON.parse(r.getElementById("ed_plants2")?.value || "null"); } catch (e) { pl = null; }
+    let plMerged = "";
     if (Array.isArray(pl)) {
-      const names = [], list = [];
+      // each plant changed here gets `upd` (now), so a sync keeps the newer version of each plant; a renamed one keeps its
+      // old name in `names` (older trims logged by name stay in its history)
+      const was = new Map((Array.isArray(rawT.plants2) ? rawT.plants2 : []).filter((x) => x && typeof x === "object" && x.id != null).map((x) => [String(x.id), x]));
+      // names already in the saved list twice (both devices added it before a sync): merged here, never a reason to refuse
+      const twice = new Set(), seen = new Set();
+      for (const x of was.values()) if (!x.gone && plKey(x.name)) { const k = plKey(x.name); if (seen.has(k)) twice.add(k); seen.add(k); }
+      const keys = new Set(), list = [], now = Date.now();
       for (const p0 of pl) {
         if (!p0 || typeof p0 !== "object") continue;
         const name = String(p0.name || "").trim();
         if (!name) { this._refuse("A Plant Has No Name"); return; }
         if (name.length > 200) { this._refuse("Plant Names Can Be Up To 200 Characters"); return; }
-        if (!p0.gone && names.includes(name.toLowerCase())) { this._refuse(`"${name}" is in the plant list twice. Give each a different name.`); return; }
-        if (!p0.gone) names.push(name.toLowerCase());
+        const w0 = was.get(String(p0.id)), oldName = w0 ? txt(w0.name).trim() : "";
+        // a Trim's What lists plants with commas between them
+        if (name.includes(",") && name !== oldName) { this._refuse(`Plant Names Can't Have Commas: ${name}`); return; }
+        const k = plKey(name);
+        if (!p0.gone && keys.has(k) && !twice.has(k)) { this._refuse(`${name} Is In The Plant List Twice: Give Each A Different Name`); return; }
+        if (!p0.gone) keys.add(k);
         const p = { ...p0, name }, note = String(p.note || "").trim();
         if (note) p.note = note; else delete p.note;
+        if (oldName && plKey(oldName) !== k) {
+          const nm = [...new Set([...(Array.isArray(p.names) ? p.names.map(String) : []), oldName])].filter((x) => plKey(x) !== k);
+          if (nm.length) p.names = nm; else delete p.names;
+        }
+        if (!w0 || plCanon(p) !== plCanon(w0)) p.upd = now;
         list.push(p);
+      }
+      const mg = mergePlants(list);
+      if (mg.merged.length) {
+        list.splice(0, list.length, ...mg.list.map((p) => (mg.merged.some(([n]) => n === p.name) && Array.isArray(p.ids) ? { ...p, upd: now } : p)));
+        plMerged = mg.merged.map(([n, c]) => `Merged ${c} ${n} Rows`).join(" · ");
       }
       // a tank that never had a plant list gets one only when something is in it, or the note's plants were skipped on purpose
       if (list.length || Array.isArray(rawT.plants2) || r.getElementById("rows_pl")?.dataset.skip === "1") fields.plants2 = list;
@@ -4659,7 +4789,7 @@ class FishRoomCard extends RoomCardBase {
       extra = bad.length ? ` · ⚠️ Count Not Logged: ${bad.join(", ")}` : ` · Count Logged`;
     }
     s.busy = null;
-    if (res.ok) { this._toast(`✅ Saved ${fields.name}${extra}`); s.editing = null; } else this._toast(`⚠️ Not Saved: ${res.error}`);
+    if (res.ok) { this._toast(`✅ Saved ${fields.name}${extra}${plMerged ? ` · ${plMerged}` : ""}`); s.editing = null; } else this._toast(`⚠️ Not Saved: ${res.error}`);
     this._render();
   }
   _moveHtml(t, tanks) {
@@ -5610,9 +5740,9 @@ class FishRoomCard extends RoomCardBase {
         // the plants picked, plus any typed name that is one of the tank's plants: linked by id (their history shows the trim)
         const act = Array.isArray(t.plants2) ? t.plants2.filter((p) => !p.gone) : [];
         const picked = (s.trimSel || []).map((id) => act.find((p) => p.id === id)).filter(Boolean);
-        const typed = String(d.what || "").split(",").map((x) => x.trim()).filter(Boolean);
-        for (const w of typed) { const p = act.find((x) => x.name.trim().toLowerCase() === w.toLowerCase()); if (p && !picked.includes(p)) picked.push(p); }
-        const names = [...picked.map((p) => p.name), ...typed.filter((w) => !picked.some((p) => p.name.trim().toLowerCase() === w.toLowerCase()))];
+        const typed = plPick(d.what, act);
+        for (const p of typed.picked) if (!picked.includes(p)) picked.push(p);
+        const names = [...picked.map((p) => p.name), ...typed.rest];
         if (names.length) d.what = names.join(", "); else delete d.what;
         if (picked.length) extra.plantIds = picked.map((p) => p.id);
       }

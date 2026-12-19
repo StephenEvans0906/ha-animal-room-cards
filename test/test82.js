@@ -126,7 +126,7 @@ const NOTE = "Back: Rotala 'Blood Red', Ludwigia repens (added Oct 31). Mid: Cry
     await h.click(h.$("pl_add")); h.set("pl_name", "Ludwigia"); await h.click(h.q('[data-plcell="mc"]')); await h.click(h.$("pl_done"));
     // the same name twice is refused
     await h.click(h.$("pl_add")); h.set("pl_name", "ludwigia "); h.$("edsave").click(); await tick(100);
-    assert.ok(/plant list twice/.test(h.last()), h.last());
+    assert.ok(/Is In The Plant List Twice: Give Each A Different Name/.test(h.last()), h.last());
     await h.click(h.$("pl_rm")); assert.ok(/^Removed ludwigia/.test(h.last()), "an unsaved plant just goes");
     h.$("edsave").click(); await tick(100);
     assert.ok(h.last().startsWith("✅ Saved Scape"), h.last());

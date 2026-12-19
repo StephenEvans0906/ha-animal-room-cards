@@ -70,6 +70,29 @@
   // rows removed there stay removed (gone / goneAt); a row the winner has without a base gets the other side's (it was
   // touched there: an entry deleted or logged, so the winner's plain number is out of date; the recount after the sync
   // counts it again); a count typed as text there after the winner's text stays. Null when there's nothing to add.
+  // Active plants with the same name (case and spaces ignored) become one: the older one is kept (earliest `added`, then
+  // the smaller id), with the others' cells, tags and notes added, their names in `names` and their ids in `ids` (so trims
+  // logged on them still count for it). The same rule as the card's mergePlants (cards/animal-room-cards.js).
+  function mergePlants(list) {
+    const o = (x) => x && typeof x === "object" && !Array.isArray(x), key = (n) => String(n == null ? "" : n).toLowerCase().replace(/\s+/g, "");
+    const groups = new Map();
+    for (const p of list) if (o(p) && !p.gone && key(p.name)) { const k = key(p.name); groups.set(k, [...(groups.get(k) || []), p]); }
+    const drop = new Set(), repl = new Map(), merged = [];
+    for (const g of groups.values()) {
+      if (g.length < 2) continue;
+      const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+      const ord = g.slice().sort((a, b) => cmp(String(a.added || "~"), String(b.added || "~")) || cmp(String(a.id), String(b.id)));
+      const k0 = ord[0], uni = (f) => [...new Set(ord.flatMap(f))], arr = (v) => (Array.isArray(v) ? v : []);
+      const m = { ...k0, cells: uni((p) => arr(p.cells)), tags: uni((p) => arr(p.tags)) };
+      const notes = uni((p) => (p.note ? [String(p.note)] : [])); if (notes.length) m.note = notes.join("; ");
+      const names = uni((p) => [...arr(p.names).map(String), String(p.name)]).filter((n) => n !== String(k0.name)); if (names.length) m.names = names;
+      const ids = uni((p) => [...arr(p.ids).map(String), ...(p === k0 ? [] : [String(p.id)])]); if (ids.length) m.ids = ids;
+      const upd = Math.max(...ord.map((p) => (Number.isFinite(+p.upd) ? +p.upd : 0))); if (upd) m.upd = upd;
+      repl.set(k0, m); for (const p of ord.slice(1)) drop.add(p);
+      merged.push([String(k0.name), g.length]);
+    }
+    return { list: list.filter((p) => !drop.has(p)).map((p) => repl.get(p) || p), merged };
+  }
   function joinGone(win, lose) {
     const w = parse(win.description), l = parse(lose.description);
     if (!w || !l) return null;
@@ -124,13 +147,27 @@
         out.livestock = out.livestock.concat([y]); changed = true;
       }
     }
-    // plants (plants2): joined by id like livestock rows; the winner's version of a plant stays, plants only the other side
-    // has are added (a plant removed there is kept with its `gone` date, so it still shows as Removed)
-    if (Array.isArray(l.plants2) && l.plants2.length) {
-      const wp = Array.isArray(w.plants2) ? w.plants2 : [];
-      const ids = new Set(wp.filter(obj).map((x) => String(x.id)));
-      const add = l.plants2.filter((y) => obj(y) && y.id != null && !ids.has(String(y.id)));
-      if (add.length) { out.plants2 = [...wp, ...add]; changed = true; }
+    // plants (plants2): joined per plant id, the newer `upd` (ms, set on every change: add, edit, remove, restore) wins,
+    // whichever side's tank record won (a tie, or no `upd`, keeps the winner's); plants only the other side has are added
+    // (a plant removed there is kept with its `gone` date, so it still shows as Removed). Then active plants with the same
+    // name (case and spaces ignored: both devices added it, or both read the old Plants note) become one (mergePlants).
+    // An empty list made on purpose (Start Empty) is kept when the winner has no list at all.
+    const lp = Array.isArray(l.plants2) ? l.plants2 : null, wpl = Array.isArray(w.plants2) ? w.plants2 : null;
+    if (lp && !lp.length && !wpl) { out.plants2 = []; changed = true; }
+    else if (lp && lp.length) {
+      const wp = wpl || [], updOf = (x) => (Number.isFinite(+x.upd) ? +x.upd : 0);
+      const theirs = new Map(lp.filter((y) => obj(y) && y.id != null).map((y) => [String(y.id), y]));
+      const seen = new Set();
+      let next = wp.map((x) => {
+        if (!obj(x) || x.id == null) return x;
+        const id = String(x.id), y = theirs.get(id); seen.add(id);
+        return y && updOf(y) > updOf(x) ? y : x;
+      });
+      for (const y of lp) if (obj(y) && y.id != null && !seen.has(String(y.id))) { seen.add(String(y.id)); next.push(y); }
+      // a plant merged into another (its id in that one's `ids`) stays merged
+      const alias = new Set(next.flatMap((x) => (obj(x) && Array.isArray(x.ids) ? x.ids.map(String) : [])));
+      next = mergePlants(next.filter((x) => !(obj(x) && x.id != null && alias.has(String(x.id))))).list;
+      if (JSON.stringify(next) !== JSON.stringify(wp) || !wpl) { out.plants2 = next; changed = true; }
     }
     return changed ? { ...win, description: JSON.stringify(out) } : null;
   }
@@ -419,5 +456,5 @@
     return bits.join(", ");
   }
 
-  return { planSync, needsReview, planSig, runSync, fetchHA, cleanHA, applyHA, differences, baseOf, canon, describe, describeLists, LISTS, ENTITY, STATE_FILE, SNAPSHOT_FILE, IMPORT_FILE, HA_COPY_FILE };
+  return { planSync, needsReview, planSig, mergePlants, runSync, fetchHA, cleanHA, applyHA, differences, baseOf, canon, describe, describeLists, LISTS, ENTITY, STATE_FILE, SNAPSHOT_FILE, IMPORT_FILE, HA_COPY_FILE };
 });
