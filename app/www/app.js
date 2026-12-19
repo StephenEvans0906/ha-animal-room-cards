@@ -191,7 +191,9 @@
   }
 
   function check(text) {
-    const parsed = FishStore.parseBackup(text);
+    let parsed;
+    // a backup no rule expected must still get an answer, not a silent Check
+    try { parsed = FishStore.parseBackup(text); } catch (e) { parsed = { ok: false, error: "That backup couldn't be read. Nothing changed." }; }
     if (!parsed.ok) { pending = null; $("preview").classList.add("hidden"); say(`⚠️ ${parsed.error}`, "bad"); return; }
     if (parsed.empty || !(parsed.counts.tanks + parsed.counts.log + parsed.counts.supplies)) { pending = null; $("preview").classList.add("hidden"); say("⚠️ That backup has nothing in it, so there's nothing to restore. Nothing changed.", "bad"); return; }
     $("msg").className = "msg hidden";

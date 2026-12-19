@@ -161,7 +161,7 @@
     if (a.note) e.note = a.note;
     if (isObj(a.extra)) {
       const extra = {};
-      for (const [k, v] of Object.entries(a.extra)) if (v !== null && v !== undefined && k !== "fx") extra[k] = v; // no nulls (sync contract); fx is ours
+      for (const [k, v] of Object.entries(a.extra)) if (v !== null && v !== undefined && k !== "fx" && k !== "__proto__") extra[k] = v; // no nulls (sync contract); fx is ours
       e = { ...extra, ...e }; // core fields win
     }
 
@@ -252,7 +252,7 @@
         const nm = str(x.name).toLowerCase();
         return wq && (nm.includes(wq) || wq.includes(nm) || (x.kind != null && wq.includes(str(x.kind))));
       }).map((x) => x.name);
-      const gear = {};
+      const gear = Object.create(null); // keyed by gear names people type ("__proto__" is an ordinary key)
       const out = eq.map((x) => {
         if (!(hit.length ? hit.includes(x.name) : ["canister", "sponge", "hob"].includes(x.kind))) return x;
         // an older clean logged late never moves "last cleaned" back, but is still recorded (with no previous date) so

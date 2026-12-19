@@ -27,6 +27,22 @@
   const blank = (x) => typeof x !== "string" || x.replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, "").trim() === "";
   // short fingerprint of a file's text (FNV-1a plus the length): tells "still the same content" apart from "changed"
   const hashText = (text) => { let h = 0x811c9dc5; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193); } return `${(h >>> 0).toString(36)}.${text.length.toString(36)}`; };
+  // A record the app can work with safely: nested at most MAX_DEPTH deep (a crafted record nested thousands of levels
+  // would overflow the stack in JSON.stringify and stop every sync or import) and with no "__proto__" key (dropped in
+  // place: it could set an object's prototype once copied with Object.assign). Walked without recursion.
+  // Returns { bad } (why the record can't be used, "" when fine) and { dropped } (how many "__proto__" keys went).
+  const MAX_DEPTH = 64;
+  const scrubTree = (root) => {
+    const todo = [[root, 1]]; let dropped = 0;
+    while (todo.length) {
+      const [o, depth] = todo.pop();
+      if (depth > MAX_DEPTH) return { bad: "nested too deeply to read", dropped };
+      if (Array.isArray(o)) { for (const v of o) if (v && typeof v === "object") todo.push([v, depth + 1]); continue; }
+      if (Object.prototype.hasOwnProperty.call(o, "__proto__")) { delete o["__proto__"]; dropped++; }
+      for (const k of Object.keys(o)) { const v = o[k]; if (v && typeof v === "object") todo.push([v, depth + 1]); }
+    }
+    return { bad: "", dropped };
+  };
   // a list item the card can use: an object whose description is text
   const goodItem = (x) => isObj(x) && typeof x.description === "string";
   let uidSeq = 0;
@@ -104,12 +120,14 @@
         const id = isObj(d) && d.id != null && d.id !== "" && (typeof d.id === "string" || typeof d.id === "number") ? String(d.id) : null;
         if (!id || !isObj(it) || typeof it.summary !== "string") { skip(isObj(it) && it.summary && typeof it.summary === "string" ? it.summary : "an unreadable record"); continue; }
         if (seen.has(id)) { skip(it.summary, "duplicate"); continue; }
+        const sc = scrubTree(d);
+        if (sc.bad) { skip(it.summary, "damaged"); continue; }
         // records the card can't show: a tank or supply with no name, a log entry with no real date
         if ((name === "tanks" || name === "supplies") && blank(it.summary)) { skip(`a ${name === "tanks" ? "tank" : "supply"} with no name (${id})`); continue; }
         if (name === "log" && !validDate(d.date)) { skip(it.summary.trim() || `an entry (${id})`, "no date on"); continue; }
         seen.add(id);
         // fields of the wrong kind are cleaned out; the text is only rewritten when something had to change
-        const before = JSON.stringify(d);
+        const before = sc.dropped ? "" : JSON.stringify(d);
         cleanRecord(name, d);
         const after = JSON.stringify(d);
         out.push({ uid: newUid(), summary: it.summary.length > NAME_MAX ? it.summary.slice(0, NAME_MAX) : it.summary, status: it.status === "completed" ? "completed" : "needs_action", description: after === before ? it.description : after });
@@ -166,7 +184,9 @@
     if (!isObj(d)) return { summary: it && it.summary, description: it && it.description, changed: false, bad: null };
     let summary = typeof it.summary === "string" ? it.summary : "";
     if (list === "log" && d.date !== undefined && d.date !== null && d.date !== "" && !validDate(d.date)) return { summary, description: it.description, changed: false, bad: "not a real date" };
-    const before = JSON.stringify(d);
+    const sc = scrubTree(d);
+    if (sc.bad) return { summary, description: it.description, changed: false, bad: sc.bad };
+    const before = sc.dropped ? "" : JSON.stringify(d);
     cleanRecord(list, d);
     if (summary.length > NAME_MAX) summary = summary.slice(0, NAME_MAX);
     const after = JSON.stringify(d);

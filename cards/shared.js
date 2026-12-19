@@ -23,8 +23,11 @@ const dstr = (n) => (typeof n === "number" && isFinite(n) && Math.abs(n) <= 8.64
 const addDays = (s, n) => (typeof s === "string" && s ? dstr(dnum(s) + n * DAY) : null);
 const daysBetween = (a, b) => Math.round((dnum(b) - dnum(a)) / DAY);
 const nextSat = (s) => { const d = new Date(dnum(s)); if (isNaN(d)) return null; const add = (6 - d.getUTCDay() + 7) % 7; return addDays(s, add); };
-const pretty = (s) => { if (!s) return "—"; const d = new Date(dnum(s)); return isNaN(d) ? "—" : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }); };
-const prettyShort = (s) => { if (!s) return ""; const d = new Date(dnum(s)); return isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }); };
+// toLocaleDateString is slow (tens of µs a call) and a long log draws the same few thousand days again and again:
+// the words for a day never change, so they are remembered (dropped wholesale past 20,000 days)
+const memoDay = (f) => { const m = new Map(); return (s) => { const k = typeof s === "string" ? s : null; if (k == null) return f(s); let v = m.get(k); if (v === undefined) { if (m.size > 20000) m.clear(); v = f(s); m.set(k, v); } return v; }; };
+const pretty = memoDay((s) => { if (!s) return "—"; const d = new Date(dnum(s)); return isNaN(d) ? "—" : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }); });
+const prettyShort = memoDay((s) => { if (!s) return ""; const d = new Date(dnum(s)); return isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }); });
 // with the year ("Feb 2, 2025"; wd: "Fri, Mar 8, 2024"): for dates outside this year
 const prettyY = (s, wd) => { if (!s) return ""; const d = new Date(dnum(s)); return isNaN(d) ? "" : d.toLocaleDateString("en-US", { ...(wd ? { weekday: "short" } : {}), month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }); };
 const prettyIn = (s, wd) => (s && String(s).slice(0, 4) !== todayStr().slice(0, 4) ? prettyY(s, wd) : wd ? pretty(s) : prettyShort(s));
@@ -48,6 +51,8 @@ const nameKey = (n) => {
     .map((w) => (w.length > 3 && w.endsWith("ies") ? `${w.slice(0, -3)}y` : w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w)).join(" ");
   return k || raw.replace(/\s+/g, " ").trim();
 };
+// longest name a form takes (the phone's import and sync keep the same 200, store.js NAME_MAX)
+const NAME_LEN = 200;
 const editDist = (a, b) => {
   let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
   for (let i = 1; i <= a.length; i++) {
@@ -65,14 +70,16 @@ const nameMatch = (typed, names) => {
   const base = (n) => nameKey(String(n).split(" (")[0]);
   const same = names.find((n) => nameKey(n) === k) || names.find((n) => base(n) === k);
   if (same != null) return { same };
-  const kw = k.split(" ");
+  const kw = k.split(" "), kws = new Set(kw);
   let best = null, bestD = 99;
   for (const n of names) {
-    const nk = nameKey(n), nw = nk.split(" ");
+    const nk = nameKey(n), nw = nk.split(" "), nws = new Set(nw);
     if (!nk) continue;
-    const sub = kw.every((w) => nw.includes(w)) || nw.every((w) => kw.includes(w));
-    const d = sub ? 0.5 : editDist(k, nk);
+    const sub = kw.every((w) => nws.has(w)) || nw.every((w) => kws.has(w));
     const lim = Math.max(k.length, nk.length) >= 8 ? 2 : 1;
+    // the distance is at least the difference in length, and a typo check on very long text (a pasted paragraph) is
+    // pointless and slow (length × length): skip both
+    const d = sub ? 0.5 : Math.abs(k.length - nk.length) > lim || Math.min(k.length, nk.length) > NAME_LEN ? 99 : editDist(k, nk);
     if ((sub || d <= lim) && d < bestD) { best = n; bestD = d; }
   }
   return best != null ? { near: best } : {};
@@ -94,8 +101,16 @@ const readNum = (text, kind, label) => {
   if (/^-\s*\$?\s*[\d.,]*[1-9][\d.,]*%?$/.test(s)) return { err: `⚠️ ${label} Can't Be Negative` }; // "-5", "-1,000", "-$5" (not "-0")
   if (kind === "money") s = s.replace(/^\$\s*/, "");
   if (kind === "pct") s = s.replace(/\s*%$/, "");
-  if (/^\d{1,3}(,\d{3})+(\.\d*)?$/.test(s)) s = s.replace(/,/g, "");
-  else if (/^\d+,\d+$/.test(s) && !/^\d+,\d{3}$/.test(s)) s = s.replace(",", "."); // decimal comma: "25,5"
+  // an amount (a dose, 3 decimals allowed) written "1,250" could be 1250 or a comma-decimal phone's 1.25: ask, don't guess
+  // (a price can't have 3 decimals, and a water value that size, TDS 1,200, is thousands)
+  const ask = (a, b) => ({ err: `⚠️ ${label} ${text.trim()}: Write ${a} Or ${b}` });
+  if (/^0,\d+$/.test(s)) s = s.replace(",", "."); // "0,250" can't be thousands: 0.25
+  else if (/^[1-9]\d{0,2}(,\d{3})+(\.\d*)?$/.test(s)) {
+    if (kind === "amount" && /^\d+,\d{3}$/.test(s)) return ask(s.replace(",", ""), s.replace(",", ".").replace(/0+$/, "").replace(/\.$/, ""));
+    s = s.replace(/,/g, "");
+  } else if (/^\d+,\d+$/.test(s) && !/^\d+,\d{3}$/.test(s)) s = s.replace(",", "."); // decimal comma: "25,5"
+  // a whole number written "1.000" is a thousand in much of Europe and 1 in the US: ask ("12.0", "1.00" are fine)
+  if (R.whole && /^[1-9]\d{0,2}\.000$/.test(s)) return ask(s.replace(".", ""), s.split(".")[0]);
   if (R.whole && /^\d+\.0+$/.test(s)) s = s.replace(/\.0+$/, "");
   const range = `${R.min.toLocaleString("en-US")} To ${R.max.toLocaleString("en-US")}`;
   if (R.whole) {
@@ -603,7 +618,8 @@ class RoomCardBase extends HTMLElement {
 
     // By <Animal|Tank|Species>
     if (byHtml == null) {
-      const byLine = {};
+      // keyed by names people type: no prototype, so "constructor" or "__proto__" is an ordinary key
+      const byLine = Object.create(null);
       const lineOf = (key) => (byLine[key] = byLine[key] || { rev: 0, n: 0, cnt: 0, first: "9999", last: "", spent: 0 });
       spends.forEach((e) => { lineOf(e.entity || "General").spent += +e.price || 0; });
       sales.forEach((e) => {
@@ -629,7 +645,7 @@ class RoomCardBase extends HTMLElement {
     else if (pick !== "all" && byHtml) byHtml += `<div class="muted small">By ${esc(entityLabel)} covers all years, not just ${pick}.</div>`;
 
     // Spending by Category
-    const byCat = {};
+    const byCat = Object.create(null);
     spends.forEach((e) => { const c = e.cat || "Other"; byCat[c] = (byCat[c] || 0) + (+e.price || 0); });
     const catEntries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
     const catHtml = catEntries.length
@@ -650,7 +666,7 @@ class RoomCardBase extends HTMLElement {
     }
 
     // Buyers
-    const byBuyer = {};
+    const byBuyer = Object.create(null);
     sales.forEach((e) => {
       if (!e.buyer) return;
       const y = (byBuyer[e.buyer] = byBuyer[e.buyer] || { rev: 0, n: 0, last: "", what: new Set() });
@@ -678,7 +694,7 @@ class RoomCardBase extends HTMLElement {
     const catSelect = `<label>Category<select id="bcat">${cfg.cats.map((c) => `<option value="${esc(c)}" ${c === cat ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>`;
     const body = isAnimal
       ? `${catSelect}
-        <label>New Animal's Name<input id="bwhat" placeholder="e.g. Nova"></label>
+        <label>New Animal's Name<input id="bwhat" maxlength="200" placeholder="e.g. Nova"></label>
         <label>Species<input id="bspecies" placeholder="e.g. False water cobra (Hydrodynastes gigas)"></label>
         <div class="row2"><label>Total Paid $<input id="bprice" inputmode="decimal" placeholder="0 if free"></label><label>Sex<input id="bsex" placeholder="optional"></label></div>
         <label>Note (Optional)<input id="bnote" placeholder="Breeder / where from (optional)"></label>
@@ -691,8 +707,8 @@ class RoomCardBase extends HTMLElement {
         // nothing is pre-picked (the first animal used to be, and got logged by mistake)
         const selWhat = live && s.bfor ? (s.bwhatSel === "__other__" || opts.includes(s.bwhatSel) ? s.bwhatSel : (opts.length ? "" : "__other__")) : "";
         const whatHtml = live && s.bfor
-          ? `<label>What<select id="bwhat_sel">${opts.length ? `<option value="" ${selWhat === "" ? "selected" : ""} disabled>Choose…</option>` : ""}${opts.map((n) => `<option value="${esc(n)}" ${n === selWhat ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__other__" ${selWhat === "__other__" ? "selected" : ""}>➕ New Kind</option></select></label>${selWhat === "__other__" ? `<label>New Kind's Name<input id="bwhat" placeholder="e.g. Congo tetra"></label>` : ""}`
-          : `<label>What<input id="bwhat" placeholder="${esc(cfg.whatPh || "")}"></label>`;
+          ? `<label>What<select id="bwhat_sel">${opts.length ? `<option value="" ${selWhat === "" ? "selected" : ""} disabled>Choose…</option>` : ""}${opts.map((n) => `<option value="${esc(n)}" ${n === selWhat ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__other__" ${selWhat === "__other__" ? "selected" : ""}>➕ New Kind</option></select></label>${selWhat === "__other__" ? `<label>New Kind's Name<input id="bwhat" maxlength="200" placeholder="e.g. Congo tetra"></label>` : ""}`
+          : `<label>What<input id="bwhat" maxlength="200" placeholder="${esc(cfg.whatPh || "")}"></label>`;
         const qtyHtml = cfg.showQty ? `<label>How Many${live && s.bfor ? "" : " (Optional)"}<input id="bqty" inputmode="numeric"></label>` : "";
         const priceHtml = `<label>Total Paid $<input id="bprice" inputmode="decimal" placeholder="incl. shipping/tax"></label>`;
         const liveNote = live && s.bfor ? `<div class="muted small">Adds to this ${esc(cfg.forLabel.toLowerCase())}'s livestock count.</div>` : "";
@@ -798,15 +814,15 @@ class RoomCardBase extends HTMLElement {
     const selCat = s.saleCat || (cfg.catFor && cfg.catFor(selFor, selWhat && selWhat !== "__other__" ? selWhat : "")) || cfg.defaultCat || cfg.cats[0];
     const forHtml = `<label>For Which ${esc(cfg.forLabel)}<select id="sfor"><option value="">General (No ${esc(cfg.forLabel)})</option>${cfg.forItems.map(([v, t]) => `<option value="${esc(v)}" ${v === selFor ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
     const whatHtml = opts.length
-      ? `<label>What<select id="swhat_sel"><option value="" ${selWhat === "" ? "selected" : ""} disabled>Choose…</option>${opts.map((n) => `<option value="${esc(n)}" ${n === selWhat ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__other__" ${selWhat === "__other__" ? "selected" : ""}>➕ New Kind</option></select></label>${selWhat === "__other__" ? `<label>New Kind's Name<input id="swhat" placeholder="${esc(cfg.whatPh || "")}"></label>` : ""}`
-      : `<label>What<input id="swhat" placeholder="${esc(cfg.whatPh || "")}"></label>`;
+      ? `<label>What<select id="swhat_sel"><option value="" ${selWhat === "" ? "selected" : ""} disabled>Choose…</option>${opts.map((n) => `<option value="${esc(n)}" ${n === selWhat ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__other__" ${selWhat === "__other__" ? "selected" : ""}>➕ New Kind</option></select></label>${selWhat === "__other__" ? `<label>New Kind's Name<input id="swhat" maxlength="200" placeholder="${esc(cfg.whatPh || "")}"></label>` : ""}`
+      : `<label>What<input id="swhat" maxlength="200" placeholder="${esc(cfg.whatPh || "")}"></label>`;
     return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Sale</div><button class="x" id="close" aria-label="Close">✕</button></div>
       ${cfg.hint ? `<div class="muted small">${esc(cfg.hint)}</div>` : ""}
       ${cfg.hasTrade ? `<label>Type<select id="stype"><option value="Sold" ${!isTrade ? "selected" : ""}>Sold</option><option value="Traded" ${isTrade ? "selected" : ""}>Traded</option></select></label>` : ""}
       ${cfg.whatOptions ? forHtml : ""}${whatHtml}
       <div class="row2"><label>How Many<input id="sqty" inputmode="numeric" placeholder="${esc(cfg.qtyPh || "")}"></label>
       <label>Total Received $${isTrade ? " (Optional)" : ""}<input id="sprice" inputmode="decimal"></label></div>
-      <label>${isTrade ? "Traded With" : "Buyer"}<input id="sbuyer" placeholder="${isTrade ? "Who you traded with (Optional)" : "Buyer (Optional)"}"></label>
+      <label>${isTrade ? "Traded With" : "Buyer"}<input id="sbuyer" maxlength="200" placeholder="${isTrade ? "Who you traded with (Optional)" : "Buyer (Optional)"}"></label>
       <label>Category<select id="scat">${cfg.cats.map((c) => `<option value="${esc(c)}" ${c === selCat ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
       ${cfg.whatOptions ? "" : forHtml}
       <label>Note (Optional)<input id="snote"></label>
@@ -1420,7 +1436,7 @@ const PHOTOS = (() => {
 
 Object.assign(ARC, {
   photos: PHOTOS,
-  nameKey, nameMatch,
+  nameKey, nameMatch, NAME_LEN,
   habitatTgt, resolveTgt, targetsAt,
   prettyY, prettyIn, noteTxt, prettyRange, realDate, readNum, readDate, NUM_RULES,
   esc, parse, DAY, todayStr, dnum, dstr, addDays, daysBetween, nextSat, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG,
