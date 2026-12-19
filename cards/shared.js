@@ -247,6 +247,8 @@ class RoomCardBase extends HTMLElement {
     this._hass = hass;
     if (first) { this._state = {}; this._data = {}; this.attachShadow({ mode: "open" }); this._tapWatch(); this._subscribe(); this._render(); this._autoOpen(); }
     else if (this._wantsLive && !this._typing() && Date.now() - (this._lastLive || 0) > 30000) { this._lastLive = Date.now(); this._render(); }
+    // a page left open past midnight draws the new day (this._today is the day of the last draw)
+    else if (this._today && this._today !== todayStr() && !this._typing()) this._render();
   }
   // Real taps only (a script's .click() is never held back): remembers whether the latest tap was a real one, and swallows
   // real taps outside a popup for a moment after one closed (_shieldUntil)
@@ -390,14 +392,15 @@ class RoomCardBase extends HTMLElement {
     if (msg && !(u.warned && !u.pending)) this._toast(msg);
     return u.undone.length > 0 && !u.pending;
   }
-  async _logVia(service, data, busyKey, eid, toastSuffix = "") {
+  async _logVia(service, data, busyKey, eid, toastSuffix = "", toastMsg = "") {
     if (busyKey) { this._state.busy = busyKey; this._render(); }
     // the list pushes that arrive while the save runs wait for the one render below (the data is already in this._data)
     this._holdPush = !!busyKey;
     let r; try { r = await this._script(service, data); } finally { this._holdPush = false; }
     if (busyKey) { this._state.busy = null; }
-    if (r.ok && r.id && eid) this._toastUndo(`✅ Logged: ${r.summary}${r.note ? ` · ${noteTxt(r.note)}` : ""}${toastSuffix}`, eid, r.id);
-    else if (r.ok) this._toast(`✅ Logged: ${r.summary}${r.note ? ` · ${noteTxt(r.note)}` : ""}${toastSuffix}`);
+    const okMsg = toastMsg || `✅ Logged: ${r.summary}${r.note ? ` · ${noteTxt(r.note)}` : ""}${toastSuffix}`;
+    if (r.ok && r.id && eid) this._toastUndo(okMsg, eid, r.id);
+    else if (r.ok) this._toast(okMsg);
     else this._toast(this._failTxt(r.error));
     this._render();
     return r.ok;
@@ -1078,7 +1081,7 @@ class RoomCardBase extends HTMLElement {
     this._historySync();
   }
   _closeAll() {
-    Object.assign(this._state, { open: null, modal: null, confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, bcat: null, bfor: "", saleType: "Sold", saleFor: "", saleCat: null });
+    Object.assign(this._state, { open: null, modal: null, confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, fromSearch: false, recentFocus: null, bcat: null, bfor: "", saleType: "Sold", saleFor: "", saleCat: null });
     this._render();
   }
   // a tap outside a popup (how: "outside") or its ✕ ("x") closes it; a card can say no (typed text that isn't saved yet)

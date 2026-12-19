@@ -248,6 +248,8 @@ class RoomCardBase extends HTMLElement {
     this._hass = hass;
     if (first) { this._state = {}; this._data = {}; this.attachShadow({ mode: "open" }); this._tapWatch(); this._subscribe(); this._render(); this._autoOpen(); }
     else if (this._wantsLive && !this._typing() && Date.now() - (this._lastLive || 0) > 30000) { this._lastLive = Date.now(); this._render(); }
+    // a page left open past midnight draws the new day (this._today is the day of the last draw)
+    else if (this._today && this._today !== todayStr() && !this._typing()) this._render();
   }
   // Real taps only (a script's .click() is never held back): remembers whether the latest tap was a real one, and swallows
   // real taps outside a popup for a moment after one closed (_shieldUntil)
@@ -391,14 +393,15 @@ class RoomCardBase extends HTMLElement {
     if (msg && !(u.warned && !u.pending)) this._toast(msg);
     return u.undone.length > 0 && !u.pending;
   }
-  async _logVia(service, data, busyKey, eid, toastSuffix = "") {
+  async _logVia(service, data, busyKey, eid, toastSuffix = "", toastMsg = "") {
     if (busyKey) { this._state.busy = busyKey; this._render(); }
     // the list pushes that arrive while the save runs wait for the one render below (the data is already in this._data)
     this._holdPush = !!busyKey;
     let r; try { r = await this._script(service, data); } finally { this._holdPush = false; }
     if (busyKey) { this._state.busy = null; }
-    if (r.ok && r.id && eid) this._toastUndo(`✅ Logged: ${r.summary}${r.note ? ` · ${noteTxt(r.note)}` : ""}${toastSuffix}`, eid, r.id);
-    else if (r.ok) this._toast(`✅ Logged: ${r.summary}${r.note ? ` · ${noteTxt(r.note)}` : ""}${toastSuffix}`);
+    const okMsg = toastMsg || `✅ Logged: ${r.summary}${r.note ? ` · ${noteTxt(r.note)}` : ""}${toastSuffix}`;
+    if (r.ok && r.id && eid) this._toastUndo(okMsg, eid, r.id);
+    else if (r.ok) this._toast(okMsg);
     else this._toast(this._failTxt(r.error));
     this._render();
     return r.ok;
@@ -1079,7 +1082,7 @@ class RoomCardBase extends HTMLElement {
     this._historySync();
   }
   _closeAll() {
-    Object.assign(this._state, { open: null, modal: null, confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, bcat: null, bfor: "", saleType: "Sold", saleFor: "", saleCat: null });
+    Object.assign(this._state, { open: null, modal: null, confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, fromSearch: false, recentFocus: null, bcat: null, bfor: "", saleType: "Sold", saleFor: "", saleCat: null });
     this._render();
   }
   // a tap outside a popup (how: "outside") or its ✕ ("x") closes it; a card can say no (typed text that isn't saved yet)
@@ -3523,20 +3526,22 @@ const fLabel = (d) => (d && d.move === "out" ? "Moved Out" : d && d.move === "in
 const F_PICK = ["loss", "sale", "count", "added", "birth", "molt"];
 // Search: pure. Every word of the query must appear (any order, any case) in a tank name, livestock row name, plant name
 // or log entry (summary, what, note). Groups come back in the order Tanks, Livestock, Plants, Log (newest first),
-// capped at 50 results in all; `total` is how many matched.
+// capped at 50 results per group; `total` is how many matched.
 const SEARCH_MAX = 50;
+// accents and case are folded on both sides: "cafe" finds "Café", and a decomposed é matches a composed one
+const searchFold = (x) => String(x == null ? "" : x).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 function searchModel(model, query) {
-  const words = String(query == null ? "" : query).toLowerCase().split(/\s+/).filter(Boolean);
+  const words = searchFold(query).split(/\s+/).filter(Boolean);
   const out = { words, groups: { tanks: [], livestock: [], plants: [], log: [] }, total: 0, shown: 0 };
   if (!words.length || !model) return out;
-  const hit = (...parts) => { const h = parts.filter((x) => x != null).join(" ").toLowerCase(); return words.every((w) => h.includes(w)); };
+  const hit = (...parts) => { const h = searchFold(parts.filter((x) => x != null).join(" ")); return words.every((w) => h.includes(w)); };
   const all = { tanks: [], livestock: [], plants: [], log: [] };
   for (const t of (model.tanks || [])) {
     if (!t || t.broken) continue;
     const tname = String(t.name || "");
     if (hit(tname)) all.tanks.push({ uid: t.uid, name: tname, archived: !!t.archived, planned: !!t.planned });
-    for (const x of (Array.isArray(t.livestock) ? t.livestock : [])) if (x && x.name && hit(x.name)) all.livestock.push({ uid: t.uid, tank: tname, name: String(x.name), count: x.count, archived: !!t.archived, gone: !!x.gone });
-    for (const x of (Array.isArray(t.plants2) ? t.plants2 : [])) if (x && x.name && hit(x.name)) all.plants.push({ uid: t.uid, tank: tname, name: String(x.name), archived: !!t.archived, gone: !!x.gone });
+    for (const x of (Array.isArray(t.livestock) ? t.livestock : [])) if (x && x.name && hit(x.name, tname)) all.livestock.push({ uid: t.uid, tank: tname, name: String(x.name), count: x.count, archived: !!t.archived, gone: !!x.gone });
+    for (const x of (Array.isArray(t.plants2) ? t.plants2 : [])) if (x && x.name && hit(x.name, tname)) all.plants.push({ uid: t.uid, id: x.id, tank: tname, name: String(x.name), archived: !!t.archived, gone: !!x.gone });
   }
   const byTank = model.tanksById || {};
   for (const l of (model.logs || []).slice().reverse()) {
@@ -3546,9 +3551,8 @@ function searchModel(model, query) {
     all.log.push({ uid: l.uid, log: l, tankUid: t ? t.uid : null, archived: !!(t && t.archived) });
   }
   out.total = all.tanks.length + all.livestock.length + all.plants.length + all.log.length;
-  let room = SEARCH_MAX;
-  for (const k of Object.keys(all)) { out.groups[k] = all[k].slice(0, room); room -= out.groups[k].length; }
-  out.shown = SEARCH_MAX - room;
+  // the cap is per group, so a common word in the livestock names can't hide the log
+  for (const k of Object.keys(all)) { out.groups[k] = all[k].slice(0, SEARCH_MAX); out.shown += out.groups[k].length; }
   return out;
 }
 window.ARC.searchModel = searchModel;
@@ -3776,7 +3780,9 @@ class FishRoomCard extends RoomCardBase {
         const d = l._d, n = numOrNull(d.days), days = n != null && n >= 1 ? Math.min(MAX_DAYS, Math.round(n)) : 0;
         if (!days) return null;
         const id = String(d.id != null && d.id !== "" ? d.id : l.uid);
-        const dosedOn = new Set(mine.filter((e) => e._d.type === "dose" && e._d.treat != null && String(e._d.treat) === id && e._d.date).map((e) => e._d.date));
+        // a dose counts on a course day when it carries the course id or is the same medicine (however it was logged)
+        const endD = addDays(d.date, days), medKey = nameKey(d.what);
+        const dosedOn = new Set(mine.filter((e) => e._d.type === "dose" && e._d.date && e._d.date >= d.date && e._d.date < endD && ((e._d.treat != null && String(e._d.treat) === id) || (medKey && nameKey(e._d.what) === medKey))).map((e) => e._d.date));
         return { id, what: d.what || "Treatment", start: d.date, days, end: addDays(d.date, days), ended: treatEnded.has(id), amount: d.amount, unit: d.unit, dosedOn };
       }).filter(Boolean);
       const treatRun = t.planned ? [] : treats.filter((x) => !x.ended && x.start <= today && x.end > today).map((x) => ({ ...x, day: daysBetween(x.start, today) + 1, dosedToday: x.dosedOn.has(today) }));
@@ -3787,7 +3793,9 @@ class FishRoomCard extends RoomCardBase {
         return d.row ? d.row === row.name || nameKey(d.row) === nameKey(row.name) : nameKey(d.what) === nameKey(row.name);
       };
       const quar = t.quarantine === true && !t.planned ? t.livestock.map((row) => {
-        const adds = dated.filter((l) => l._d.type === "added" && rowHit(l._d, row)), since = adds.length ? adds[adds.length - 1]._d.date : null;
+        const adds = dated.filter((l) => l._d.type === "added" && rowHit(l._d, row));
+        let since = adds.length ? adds[adds.length - 1]._d.date : null;
+        if (realDate(row.qSince) && (!since || row.qSince > since)) since = row.qSince; // a row added by hand in Edit Tank starts the day it was added
         if (!since) return { name: row.name, count: row.count, since: null };
         const clear = addDays(since, qDays), left = daysBetween(today, clear);
         return { name: row.name, count: row.count, since, clear, left, done: left <= 0 };
@@ -3800,7 +3808,7 @@ class FishRoomCard extends RoomCardBase {
       const latest = {};
       for (let i = tests.length - 1; i >= 0; i--) wp.forEach((p) => { const v = tests[i]._d[`p_${p.k}`]; if (latest[p.k] == null && v != null && v !== "" && !isNaN(+v)) latest[p.k] = { v: +v, date: tests[i]._d.date }; });
       const outRange = t.planned ? [] : wp.filter((p) => latest[p.k] && outOf(p, latest[p.k].v)).map((p) => ({ p, v: latest[p.k].v }));
-      // rising trend: the last three readings each went up, and no water change was logged between the first and the last
+      // rising trend: the last three readings each went up, no water change was logged since the first of them, and the last is 30 days old at most
       const wcKeys = mine.filter((l) => l._d.type === "wc").map((l) => l._d.sortKey || 0);
       const rising = t.planned ? [] : wp.filter((p) => RISE_K.includes(p.k)).filter((p) => {
         const r3 = tests.filter((l) => { const v = l._d[`p_${p.k}`]; return v != null && v !== "" && !isNaN(+v); }).slice(-3);
@@ -3808,7 +3816,9 @@ class FishRoomCard extends RoomCardBase {
         const v = r3.map((l) => +l._d[`p_${p.k}`]);
         if (!(v[0] < v[1] && v[1] < v[2])) return false;
         const a = r3[0]._d.sortKey || 0, b = r3[2]._d.sortKey || 0;
-        return !wcKeys.some((k) => k > a && k < b);
+        if (wcKeys.some((k) => k > a)) return false; // a water change after the first of the three (so also after the last) clears it
+        const lastDate = r3[2]._d.date;
+        return !(realDate(lastDate) && daysBetween(lastDate, today) > 30); // a last reading older than 30 days is no trend
       });
       // feeding: optional "every N days" schedule that skips fasting days
       const feeds = dated.filter((l) => l._d.type === "feed"), lastFed = feeds.length ? feeds[feeds.length - 1] : null;
@@ -3860,7 +3870,7 @@ class FishRoomCard extends RoomCardBase {
     return { tanks, tanksById, logs, sales, spend, supplies, money: { year: sum(year), byCat, soldByCat, spentYear: sum(spendYear), hasYearActivity, moneySales, moneySpends } };
   }
   // one action per tap burst: a second tap while a save is running does nothing
-  async _logVia(service, data, busyKey, eid, toastSuffix) { if (busyKey && this._state.busy) return false; return super._logVia(service, data, busyKey, eid, toastSuffix); }
+  async _logVia(service, data, busyKey, eid, toastSuffix, toastMsg) { if (busyKey && this._state.busy) return false; return super._logVia(service, data, busyKey, eid, toastSuffix, toastMsg); }
   // the counts of one tank's livestock rows, as the card has them now (name -> number or null)
   _rowNums(tid) {
     const it = tid != null && tid !== "" && this._items(F_TANKS).find((x) => String(parse(x.description).id) === String(tid));
@@ -4079,8 +4089,10 @@ class FishRoomCard extends RoomCardBase {
   // ✕ on Edit Tank or Edit Entry goes back to the popup it was opened from (tank or Money) (a note typed there stays, and is still guarded)
   _closeTo() {
     const s = this._state;
-    if (s.editLog && ((s.open && !s.modal) || s.modal === "money")) { s.editLog = null; this._render(); return true; }
+    if (s.editLog && ((s.open && !s.modal) || s.modal === "money" || s.modal === "search")) { s.editLog = null; this._render(); return true; }
     if (s.editing && !s.modal) { s.editing = null; this._render(); return true; }
+    // a popup opened from a search result goes back to the search, the query kept
+    if (s.fromSearch && (s.open || s.modal === "money")) { Object.assign(s, { open: null, modal: "search", fromSearch: false, editLog: null, confirmDel: null, plHist: null, recentFocus: null }); this._render(); return true; }
     return false;
   }
   _viewKey() { const s = this._state; return [s.open, s.modal, s.editing, s.moving].map((x) => x || "").join("|"); }
@@ -4095,6 +4107,7 @@ class FishRoomCard extends RoomCardBase {
     const L = { what: d.type === "molt" ? "Who Molted" : d.type === "dose" ? "Product" : d.type === "treat" ? "Medicine" : "What", count: "Count", pct: "Percent", price: "Price", note: "Note", amount: "Amount", days: "Days" };
     const lost = [...new Set(this._editRequired(d))].find((k) => !has(d, k) && (has(old, k) || (newType && k === "what")));
     if (lost) return `⚠️ ${L[lost] || lost} Can't Be Empty`;
+    if (d.type === "treat" && has(d, "days") && !(+d.days >= 1)) return "⚠️ Course Length Must Be At Least 1 Day";
     const anyP = (o) => Object.keys(o).some((k) => k.startsWith("p_") && has(o, k));
     if (d.type === "test" && !anyP(d) && (newType || anyP(old))) return "⚠️ Enter At Least One Test Result";
     if (["loss", "sale", "added", "birth"].includes(d.type) && d.count === 0 && (old.count !== 0 || newType)) return "⚠️ Count Must Be At Least 1";
@@ -4486,7 +4499,7 @@ class FishRoomCard extends RoomCardBase {
       // takes another row's fields or history (fresh)
       const was = row.dataset.orig || ""; // a row renamed here is the same row: the script keeps its log history under the new name
       const prev = t && was && (Array.isArray(rawT.livestock) ? rawT.livestock : []).find((x) => x && typeof x === "object" && (x.name === was || nameKey(x.name) === nameKey(was)));
-      ls.push({ ...(prev ? (({ renamedFrom, fresh, ...keep }) => keep)(prev) : {}), name, count: c.v, ...(was && was !== name && t ? { renamedFrom: was } : {}), ...(!was && t ? { fresh: true } : {}) }); // a blank count stays null: "not counted"
+      ls.push({ ...(prev ? (({ renamedFrom, fresh, ...keep }) => keep)(prev) : {}), name, count: c.v, ...(was && was !== name && t ? { renamedFrom: was } : {}), ...(!was && t ? { fresh: true } : {}), ...(!was && t && r.getElementById("ed_quarantine")?.checked ? { qSince: todayStr() } : {}) }); // a blank count stays null: "not counted"
     }
     fields.livestock = ls;
     const gear = [];
@@ -4574,6 +4587,7 @@ class FishRoomCard extends RoomCardBase {
     // quarantine tank: stored only once it has been switched on (quarantine true, qDays, blank = 28)
     const qOn = !!r.getElementById("ed_quarantine")?.checked;
     const qd = readNum(g("ed_qDays"), "days", "Quarantine Days"); if (bad(qd)) return;
+    if (qd.v === 0) { this._refuse("Quarantine Days Must Be At Least 1"); return; }
     if (qOn) { fields.quarantine = true; fields.qDays = qd.v > 0 ? qd.v : 28; }
     else if (rawT.quarantine != null) { fields.quarantine = false; if (qd.v > 0) fields.qDays = qd.v; }
     // size: Volume and Dimensions (each optional); "size" keeps a readable copy for the tile, exports and older versions
@@ -5026,7 +5040,13 @@ class FishRoomCard extends RoomCardBase {
     const s = this._state;
     return `<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Search</div><button class="x" id="close" aria-label="Close">✕</button></div>
       <input type="search" id="sq" class="wide" style="width:100%;box-sizing:border-box" placeholder="Tanks, Livestock, Plants, Log" aria-label="Search" autocomplete="off" value="${esc(s.q || "")}">
-      <div id="sres">${this._searchResultsHtml(s.q || "")}</div></div></div>`;
+      ${this._searchEditHtml()}<div id="sres">${this._searchResultsHtml(s.q || "")}</div></div></div>`;
+  }
+  // a General (no tank) entry opened from Search is edited right here, above the results
+  _searchEditHtml() {
+    const s = this._state; if (!s.editLog) return "";
+    const m = this._model(), l = (m.logs || []).find((x) => x.uid === s.editLog); if (!l) return "";
+    return `<div id="sedit" style="margin-top:10px">${this._logList(F_LOG, [l], { tanksById: m.tanksById, hideTank: true })}</div>`;
   }
   _searchResultsHtml(q) {
     const m = this._model(), res = searchModel(m, q);
@@ -5037,21 +5057,28 @@ class FishRoomCard extends RoomCardBase {
     const parts = [];
     if (g.tanks.length) parts.push(this._sect("Tanks") + g.tanks.map((x) => row(`data-sopen="${esc(x.uid)}"`, esc(x.name), `${x.archived ? "Archived" : x.planned ? "Planned" : ""}`)).join(""));
     if (g.livestock.length) parts.push(this._sect("Livestock") + g.livestock.map((x) => row(`data-sopen="${esc(x.uid)}"`, esc(x.name), esc([x.count != null && x.count !== "" ? `${x.count}` : "", x.tank, x.gone ? "Removed" : "", x.archived ? "Archived" : ""].filter(Boolean).join(" · ")))).join(""));
-    if (g.plants.length) parts.push(this._sect("Plants") + g.plants.map((x) => row(`data-sopen="${esc(x.uid)}"`, esc(x.name), esc([x.tank, x.gone ? "Removed" : "", x.archived ? "Archived" : ""].filter(Boolean).join(" · ")))).join(""));
-    if (g.log.length) parts.push(this._sect("Log") + g.log.map((x) => row(`data-sle="${esc(x.log.uid)}" data-sopen="${esc(x.tankUid || "")}" data-smoney="${x.tankUid || ["sale", "expense"].includes(x.log._d && x.log._d.type) ? 1 : ""}"`, esc(this._formatLog(x.log, { tanksById: m.tanksById })), esc([x.log._d && x.log._d.note ? x.log._d.note : "", x.archived ? "Archived" : ""].filter(Boolean).join(" · ")))).join(""));
+    if (g.plants.length) parts.push(this._sect("Plants") + g.plants.map((x) => row(`data-sopen="${esc(x.uid)}" data-splant="${esc(x.id || "")}"`, esc(x.name), esc([x.tank, x.gone ? "Removed" : "", x.archived ? "Archived" : ""].filter(Boolean).join(" · ")))).join(""));
+    if (g.log.length) parts.push(this._sect("Log") + g.log.map((x) => row(`data-sle="${esc(x.log.uid)}" data-sopen="${esc(x.tankUid || "")}" data-sgone="${x.log._d && x.log._d.tankId && !x.tankUid ? 1 : ""}" data-smoney="${!x.tankUid && ["sale", "expense"].includes(x.log._d && x.log._d.type) ? 1 : ""}"`, esc(this._formatLog(x.log, { tanksById: m.tanksById })), esc([x.log._d && x.log._d.note ? x.log._d.note : "", x.archived ? "Archived" : ""].filter(Boolean).join(" · ")))).join(""));
     return parts.join("") + (res.total > res.shown ? `<div class="muted small" style="margin-top:8px">Showing ${res.shown} Of ${res.total}</div>` : "");
   }
   _searchBindResults() {
     const r = this.shadowRoot, s = this._state;
     r.querySelectorAll("[data-sopen]").forEach((el) => el.addEventListener("click", () => {
-      const reset = { modal: null, ev: "note", confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, wparam: null, recentN: 12, fcatSet: false };
+      const reset = { modal: null, ev: "note", confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, wparam: null, recentN: 12, recentFocus: null, plHist: null, fcatSet: false, fromSearch: true };
       const uid = el.dataset.sopen, le = el.dataset.sle;
-      if (le && !el.dataset.smoney) { this._toast("⚠️ That Entry's Tank Is Gone"); return; }
       if (le) {
-        const t = (this._model().tanks || []).find((x) => x.uid === uid);
-        Object.assign(s, reset, t ? { open: uid, recentN: Math.max(12, t.logs.length) } : { open: null, modal: "money", moneySaleN: 9999, moneyBuyN: 9999 }, { editLog: le, editLogEid: F_LOG });
+        if (el.dataset.sgone) { this._toast("⚠️ That Entry's Tank Is Gone"); return; }
+        const m = this._model(), t = uid ? (m.tanks || []).find((x) => x.uid === uid) : null;
+        if (uid && !t) { this._toast("⚠️ That Entry's Tank Is Gone"); return; }
+        if (t) {
+          // only the entry's neighbourhood is drawn, not the whole history of the tank
+          const pos = t.logs.length - 1 - t.logs.findIndex((x) => x.uid === le);
+          Object.assign(s, reset, { open: uid, recentFocus: pos >= 12 ? le : null });
+        } else if (el.dataset.smoney) Object.assign(s, reset, { open: null, modal: "money", moneySaleN: 9999, moneyBuyN: 9999 });
+        else Object.assign(s, { editLog: le, editLogEid: F_LOG, confirmDel: null }, { modal: "search" }); // General entry: edited in the Search popup itself
+        Object.assign(s, { editLog: le, editLogEid: F_LOG });
         this._skipLe = true;
-      } else Object.assign(s, reset, { open: uid });
+      } else Object.assign(s, reset, { open: uid, plHist: el.dataset.splant || null });
       this._render();
     }));
   }
@@ -5126,7 +5153,7 @@ class FishRoomCard extends RoomCardBase {
   }
   _tileHtml(t) {
     const soft = t.moltInfo.filter((m) => m.soft);
-    const warnTile = !t.planned && (t.gearDue.length || t.outRange.length || t.rising.length || t.treatRun.some((x) => !x.dosedToday) || (t.testInfo && (t.testInfo.due || t.testInfo.late)) || t.doseDue.length || ["due", "late"].includes(t.feedStatus));
+    const warnTile = !t.planned && (t.gearDue.length || t.outRange.length || (t.rising.length && this._show("alerts")) || t.treatRun.some((x) => !x.dosedToday) || (t.testInfo && (t.testInfo.due || t.testInfo.late)) || t.doseDue.length || ["due", "late"].includes(t.feedStatus));
     const oor = t.outRange.slice(0, 2).map((x) => `${wpName(x.p)} ${fmtVal(x.p, x.v)}`).join(", ") + (t.outRange.length > 2 ? ` +${t.outRange.length - 2}` : "");
     return `<button class="tile st-${t.status === "ok" && warnTile ? "due" : t.status}" data-open="${esc(t.uid)}">
       <div class="tname">${esc(t.name)}</div>${this._show("size") && t.size ? `<div class="tsub">${esc(t.size)}</div>` : ""}
@@ -5143,7 +5170,7 @@ class FishRoomCard extends RoomCardBase {
       ${t.rising.map((p) => `<div class="badge warn">📈 ${esc(wpName(p))} Rising</div>`).join("")}
       ${["due", "late"].includes(t.feedStatus) ? `<div class="badge warn">🍽️ ${esc(t.feedText)}</div>` : ""}
       ${!t.planned && t.testInfo && (t.testInfo.due || t.testInfo.late) ? `<div class="badge warn">📊 Test Due</div>` : ""}
-      ${!t.planned && t.doseDue.length ? `<div class="badge warn">💊 ${t.doseDue.length > 1 ? `${t.doseDue.length} ` : ""}Dose${t.doseDue.length > 1 ? "s" : ""} Due</div>` : ""}`}
+      ${!t.planned && t.doseDue.length ? `<div class="badge warn">🧪 ${t.doseDue.length > 1 ? `${t.doseDue.length} ` : ""}Dose${t.doseDue.length > 1 ? "s" : ""} Due</div>` : ""}`}
     </button>`;
   }
   _render() {
@@ -5282,8 +5309,11 @@ class FishRoomCard extends RoomCardBase {
       const feedInfo = t.feedDays ? `Every ${t.feedDays} Day${t.feedDays === 1 ? "" : "s"}${t.food ? ` · ${t.food}` : ""}${t.fastDays.length ? ` · Fasting ${t.fastDays.join(", ")}` : ""}` : t.food ? `${t.food} (No Schedule)` : "";
       const info = [["Water Preset", presetName], ["Feeding", feedInfo], ["Regular Doses", t.doses.map((d) => `${d.what}${d.amount != null ? ` ${fmtNum(d.amount)}` : ""}${d.unit ? ` ${d.unit}` : ""}`).join(", ")], ["Stock Notes", t.stock], ["Equipment Notes", t.equipment], ["Lights", t.lights], [Array.isArray(t.plants2) ? "Plants Note" : "Plants", t.plants], ["Line", t.line], ["Founders", t.founders], ["Water Changes", String(t.wcDays) === "0" ? "Only As Needed (No Schedule)" : `Every ${t.wcDays || 30} Days`]]
         .filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("") + (t.notes ? `<div class="notes">${esc(t.notes)}</div>` : "");
-      const recentN = Math.max(12, +s.recentN || 12), recent = t.logs.slice().reverse().slice(0, recentN);
-      const moreHtml = t.logs.length > recentN ? `<div class="muted small" style="margin-top:8px">Showing the newest ${recentN} of ${t.logs.length}</div><button class="primary alt wide" id="recentmore" style="min-height:44px;margin-top:6px">Show More</button>` : "";
+      const recentN = Math.max(12, +s.recentN || 12), newest = t.logs.slice().reverse();
+      // opened from a Search result far down the history: just that entry and its neighbours, with a way back to the newest
+      const fAt = s.recentFocus ? newest.findIndex((x) => x.uid === s.recentFocus) : -1;
+      const recent = fAt >= 0 ? newest.slice(Math.max(0, fAt - 5), fAt + 6) : newest.slice(0, recentN);
+      const moreHtml = fAt >= 0 ? `<div class="muted small" style="margin-top:8px">Showing entries around the one you picked</div><button class="primary alt wide" id="recentnewest" style="min-height:44px;margin-top:6px">Show Newest</button>` : t.logs.length > recentN ? `<div class="muted small" style="margin-top:8px">Showing the newest ${recentN} of ${t.logs.length}</div><button class="primary alt wide" id="recentmore" style="min-height:44px;margin-top:6px">Show More</button>` : "";
       const molters = t.moltInfo.map((m) => m.who);
       const alerts = [];
       t.moltInfo.filter((m) => m.soft).forEach((m) => alerts.push(`${m.who} molted ${ago(m.last)} — don't net until ${pretty(m.safeOn)}`));
@@ -5370,7 +5400,7 @@ class FishRoomCard extends RoomCardBase {
         ["groups", body],
         ["planned", plannedHtml],
         ["supplies", suppliesHtml],
-        ["general", generalSales.length ? `${this._sect("Not Tied To A Tank", { major: true })}${this._logList(F_LOG, generalSales, { tanksById, hideTank: true, noEdit: s.modal === "money" })}` : ""],
+        ["general", generalSales.length ? `${this._sect("Not Tied To A Tank", { major: true })}${this._logList(F_LOG, generalSales, { tanksById, hideTank: true, noEdit: s.modal === "money" || s.modal === "search" })}` : ""],
         ["archived", this._archivedHtml(archived.map((x) => ({ key: x.uid, name: x.name })))],
       ])}
       <div style="text-align:right;margin-top:12px"><button class="link small" id="exportopen">⬇️ Export</button></div>
@@ -5462,7 +5492,7 @@ class FishRoomCard extends RoomCardBase {
       r.getElementById("edsave")?.addEventListener("click", () => this._saveTank(null));
       r.getElementById("edsave2")?.addEventListener("click", () => this._saveTank(null));
     }
-    r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.open, modal: null, ev: "note", confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, wparam: null, recentN: 12, fcatSet: false, plHist: null, trimSel: [] }); this._render(); }));
+    r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.open, modal: null, ev: "note", confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, wparam: null, recentN: 12, recentFocus: null, fromSearch: false, fcatSet: false, plHist: null, trimSel: [] }); this._render(); }));
     r.getElementById("moneypref")?.addEventListener("change", (e) => this._setMoneyPref(e.target.value));
     // tank size: the volume the dimensions make, kept up to date while typing
     ["ed_volume", "ed_volumeUnit", "ed_dimL", "ed_dimW", "ed_dimH", "ed_dimUnit"].forEach((id) => { const el = r.getElementById(id); if (el) { el.addEventListener("input", () => this._volHint()); el.addEventListener("change", () => this._volHint()); } });
@@ -5512,6 +5542,7 @@ class FishRoomCard extends RoomCardBase {
     // a different animal: the category follows it again
     r.getElementById("f_what_sel")?.addEventListener("change", (e) => { s.whatSel = e.target.value; s.fcatSet = false; s.catOpen = false; this._skipIds = /^f_cat$/; this._render(); });
     r.getElementById("recentmore")?.addEventListener("click", () => { s.recentN = Math.max(12, +s.recentN || 12) + 12; this._render(); });
+    r.getElementById("recentnewest")?.addEventListener("click", () => { s.recentFocus = null; this._render(); });
     r.getElementById("editbtn")?.addEventListener("click", () => { s.editing = t.uid; this._render(); });
     // archived: Unarchive up top does what the footer's Unarchive does; planned: Start takes it off Planned (today, if no start date)
     r.querySelector("[data-unarch]")?.addEventListener("click", () => r.getElementById("archbtn")?.click());
@@ -5573,7 +5604,8 @@ class FishRoomCard extends RoomCardBase {
     });
     quick("tend", (el) => {
       const x = t.treatRun.find((y) => y.id === el.dataset.tend); if (!x) return false;
-      return this._logVia("fish_log", { ...base, type: "note", note: `Ended ${x.what} Early`, extra: { treatEnd: x.id } }, key, F_LOG);
+      const last = x.day >= x.days; // on the last day it ran its course: not "early"
+      return this._logVia("fish_log", { ...base, type: "note", note: last ? `Finished ${x.what}` : `Ended ${x.what} Early`, extra: { treatEnd: x.id } }, key, F_LOG, "", "✅ Course Ended");
     });
     r.querySelectorAll("[data-test]").forEach((el) => el.addEventListener("click", () => { s.ev = "test"; s.whatSel = null; this._skipIds = /^f_(unit|cat)$/; this._render(); const f = this.shadowRoot.querySelector("[id^=f_p_]"); if (f) f.focus(); }));
     r.querySelectorAll("[data-wp]").forEach((el) => el.addEventListener("click", () => { s.wparam = el.dataset.wp; this._render(); }));
@@ -5710,6 +5742,9 @@ button.money, .money { background: linear-gradient(165deg, #2a231c, #1f1a15); bo
 `;
 // ---- Fish Room: deep water (navy, teal, aqua) ----
 const F_THEME = `
+.offrow { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; text-align: left; width: 100%; box-sizing: border-box; margin-bottom: 8px; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--divider-color); border-left: 4px solid var(--accent, var(--divider-color)); background: var(--card-background-color); color: var(--primary-text-color); font: inherit; cursor: pointer; }
+.offrow b { color: var(--primary-text-color); overflow-wrap: anywhere; }
+.offrow span { opacity: .75; font-size: .92em; overflow-wrap: anywhere; }
 .esec { margin: 12px 0 4px; }
 .elabel { font-weight: 600; margin-bottom: 4px; }
 .erow { display: grid; gap: 6px; align-items: center; margin-bottom: 6px; }
