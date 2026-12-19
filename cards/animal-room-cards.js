@@ -1021,6 +1021,37 @@ const CATS = ["Shrimp", "Fish", "Snails", "Inverts", "Plants", "Equipment", "Oth
 // a Move is a Loss + an Added marked move: "out" / "in"; shown as Moved Out / Moved In
 const fLabel = (d) => (d && d.move === "out" ? "Moved Out" : d && d.move === "in" ? "Moved In" : F_LABEL[d && d.type] || (d && d.type));
 const F_PICK = ["loss", "sale", "count", "added", "birth", "molt"];
+// Search: pure. Every word of the query must appear (any order, any case) in a tank name, livestock row name, plant name
+// or log entry (summary, what, note). Groups come back in the order Tanks, Livestock, Plants, Log (newest first),
+// capped at 50 results in all; `total` is how many matched.
+const SEARCH_MAX = 50;
+function searchModel(model, query) {
+  const words = String(query == null ? "" : query).toLowerCase().split(/\s+/).filter(Boolean);
+  const out = { words, groups: { tanks: [], livestock: [], plants: [], log: [] }, total: 0, shown: 0 };
+  if (!words.length || !model) return out;
+  const hit = (...parts) => { const h = parts.filter((x) => x != null).join(" ").toLowerCase(); return words.every((w) => h.includes(w)); };
+  const all = { tanks: [], livestock: [], plants: [], log: [] };
+  for (const t of (model.tanks || [])) {
+    if (!t || t.broken) continue;
+    const tname = String(t.name || "");
+    if (hit(tname)) all.tanks.push({ uid: t.uid, name: tname, archived: !!t.archived, planned: !!t.planned });
+    for (const x of (Array.isArray(t.livestock) ? t.livestock : [])) if (x && x.name && hit(x.name)) all.livestock.push({ uid: t.uid, tank: tname, name: String(x.name), count: x.count, archived: !!t.archived, gone: !!x.gone });
+    for (const x of (Array.isArray(t.plants2) ? t.plants2 : [])) if (x && x.name && hit(x.name)) all.plants.push({ uid: t.uid, tank: tname, name: String(x.name), archived: !!t.archived, gone: !!x.gone });
+  }
+  const byTank = model.tanksById || {};
+  for (const l of (model.logs || []).slice().reverse()) {
+    const d = l._d || {};
+    if (!hit(l.summary, d.what, d.note)) continue;
+    const t = byTank[d.tankId];
+    all.log.push({ uid: l.uid, log: l, tankUid: t ? t.uid : null, archived: !!(t && t.archived) });
+  }
+  out.total = all.tanks.length + all.livestock.length + all.plants.length + all.log.length;
+  let room = SEARCH_MAX;
+  for (const k of Object.keys(all)) { out.groups[k] = all[k].slice(0, room); room -= out.groups[k].length; }
+  out.shown = SEARCH_MAX - room;
+  return out;
+}
+window.ARC.searchModel = searchModel;
 const F_LIVE = ["loss", "sale", "added", "birth", "count"]; // log types that change a livestock count
 const F_PICK_NEW = ["added", "count"]; // these can start a new kind of animal in the tank
 // money spent on animals logged with Added has no category of its own: use the tank's section
@@ -2139,6 +2170,38 @@ class FishRoomCard extends RoomCardBase {
     logs.forEach((l) => { if (["sale", "expense", "added"].includes(l._d.type) && /^\d{4}/.test(l._d.date || "")) ys.add(l._d.date.slice(0, 4)); });
     return [...ys].sort().reverse();
   }
+  _searchHtml() {
+    const s = this._state;
+    return `<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Search</div><button class="x" id="close" aria-label="Close">✕</button></div>
+      <input type="search" id="sq" class="wide" style="width:100%;box-sizing:border-box" placeholder="Tanks, Livestock, Plants, Log" aria-label="Search" autocomplete="off" value="${esc(s.q || "")}">
+      <div id="sres">${this._searchResultsHtml(s.q || "")}</div></div></div>`;
+  }
+  _searchResultsHtml(q) {
+    const m = this._model(), res = searchModel(m, q);
+    if (!res.words.length) return "";
+    if (!res.total) return `<div class="muted" style="margin-top:12px">No Matches</div>`;
+    const g = res.groups, tag = (txt) => ` <span class="badge">${txt}</span>`;
+    const row = (attrs, main, sub) => `<button class="offrow" ${attrs}><b>${main}</b> <span>${sub}</span></button>`;
+    const parts = [];
+    if (g.tanks.length) parts.push(this._sect("Tanks") + g.tanks.map((x) => row(`data-sopen="${esc(x.uid)}"`, esc(x.name), `${x.archived ? "Archived" : x.planned ? "Planned" : ""}`)).join(""));
+    if (g.livestock.length) parts.push(this._sect("Livestock") + g.livestock.map((x) => row(`data-sopen="${esc(x.uid)}"`, esc(x.name), esc([x.count != null && x.count !== "" ? `${x.count}` : "", x.tank, x.gone ? "Removed" : "", x.archived ? "Archived" : ""].filter(Boolean).join(" · ")))).join(""));
+    if (g.plants.length) parts.push(this._sect("Plants") + g.plants.map((x) => row(`data-sopen="${esc(x.uid)}"`, esc(x.name), esc([x.tank, x.gone ? "Removed" : "", x.archived ? "Archived" : ""].filter(Boolean).join(" · ")))).join(""));
+    if (g.log.length) parts.push(this._sect("Log") + g.log.map((x) => row(`data-sle="${esc(x.log.uid)}" data-sopen="${esc(x.tankUid || "")}"`, esc(this._formatLog(x.log, { tanksById: m.tanksById })), esc([x.log._d && x.log._d.note ? x.log._d.note : "", x.archived ? "Archived" : ""].filter(Boolean).join(" · ")))).join(""));
+    return parts.join("") + (res.total > res.shown ? `<div class="muted small" style="margin-top:8px">Showing ${res.shown} Of ${res.total}</div>` : "");
+  }
+  _searchBindResults() {
+    const r = this.shadowRoot, s = this._state;
+    r.querySelectorAll("[data-sopen]").forEach((el) => el.addEventListener("click", () => {
+      const reset = { modal: null, ev: "note", confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, wparam: null, recentN: 12, fcatSet: false };
+      const uid = el.dataset.sopen, le = el.dataset.sle;
+      if (le) {
+        const t = (this._model().tanks || []).find((x) => x.uid === uid);
+        Object.assign(s, reset, t ? { open: uid, recentN: Math.max(12, t.logs.length) } : { open: null, modal: "money", moneySaleN: 9999, moneyBuyN: 9999 }, { editLog: le, editLogEid: F_LOG });
+        this._skipLe = true;
+      } else Object.assign(s, reset, { open: uid });
+      this._render();
+    }));
+  }
   _exportHtml(logs) {
     const s = this._state, years = this._exportYears(logs), yr = years.includes(s.exYear) ? s.exYear : years[0];
     const app = !!(window.ARC && window.ARC.saveFile);
@@ -2298,6 +2361,8 @@ class FishRoomCard extends RoomCardBase {
       modal = this._supHtml(this._supList().find((x) => x.uid === s.supEdit) || null);
     } else if (s.modal === "export") {
       modal = this._exportHtml(logs);
+    } else if (s.modal === "search") {
+      modal = this._searchHtml();
     } else if (s.modal === "prolimit") {
       modal = this._proLimitHtml();
     } else if (s.modal === "addtank") {
@@ -2422,7 +2487,7 @@ class FishRoomCard extends RoomCardBase {
         titleHtml: `🐟 ${esc(this._lbl("title", (this._config && this._config.title) || "Fish Room"))}`,
         summary: dueTxt || (tanks.length ? "All Tanks Current" : "Welcome"),
         subDef: tanks.length ? `${live.length} tank${live.length === 1 ? "" : "s"}${planned.length ? ` + ${planned.length} planned` : ""}. Tap one to log or see its setup.` : "No tanks yet.",
-        extraBtn: `<button class="primary alt" id="addtankbtn">${esc(this._lbl("addtank", "➕ Tank"))}</button>`,
+        extraBtn: `<button class="primary alt" id="searchbtn" aria-label="Search">🔍</button><button class="primary alt" id="addtankbtn">${esc(this._lbl("addtank", "➕ Tank"))}</button>`,
       })}
       ${sampleBanner}
       ${this._askHtml("Log or ask anything…")}
@@ -2450,6 +2515,13 @@ class FishRoomCard extends RoomCardBase {
     this._bindSale(saleCfg);
     r.getElementById("addtankbtn")?.addEventListener("click", () => { s.open = null; s.modal = this._atTankLimit() ? "prolimit" : "addtank"; s.wcPick = null; this._render(); });
     r.getElementById("getpro")?.addEventListener("click", () => this._getPro("tanks"));
+    r.getElementById("searchbtn")?.addEventListener("click", () => { Object.assign(s, { open: null, modal: "search", q: "", editLog: null, confirmDel: null }); this._render(); });
+    if (s.modal === "search") {
+      const q = r.getElementById("sq"), box = r.getElementById("sres");
+      q?.addEventListener("input", () => { s.q = q.value; if (box) { box.innerHTML = this._searchResultsHtml(s.q); this._searchBindResults(); } });
+      this._searchBindResults();
+      if (q && r.activeElement !== q) { try { q.focus(); } catch (e) { /* no focus */ } }
+    }
     r.getElementById("gotanks")?.addEventListener("click", () => { s.modal = null; s.open = null; this._render(); });
     r.getElementById("firsttank")?.addEventListener("click", () => { s.open = null; s.modal = "addtank"; s.wcPick = null; this._render(); });
     r.getElementById("trysamples")?.addEventListener("click", () => this.dispatchEvent(new CustomEvent("siphon-samples", { bubbles: true, composed: true })));
