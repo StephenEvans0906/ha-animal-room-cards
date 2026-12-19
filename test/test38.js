@@ -138,9 +138,10 @@ const summaries = (arr) => arr.map((x) => x.summary).sort();
     const phone = { ...empty(), log: [e2, e3, item("E4 edited", { id: "e4", updated: 50 })], deleted: [mark("log", "e1", 10), mark("log", "e5", 10)] };
     const ha = { ...empty(), log: [e1, item("E5 edited later", { id: "e5", updated: 20 })], deleted: [mark("log", "e2", 10)] };
     const p = S.planSync({ phone, ha, base });
-    assert.deepStrictEqual(ops(p.haOps), ["add:deleted:e1", "add:deleted:e5", "add:log:E4 edited", `remove:log:${e1.uid}`]);
-    assert.deepStrictEqual(ops(p.phoneOps), ["add:deleted:e2", "add:log:E5 edited later", `remove:log:${e2.uid}`, `remove:log:${e3.uid}`]);
-    assert.strictEqual(p.counts.markers, 3);
+    // (e5's deletion record is outlived by the later edit: removed here instead of copied, so no other device deletes the edit)
+    assert.deepStrictEqual(ops(p.haOps), ["add:deleted:e1", "add:log:E4 edited", `remove:log:${e1.uid}`]);
+    assert.deepStrictEqual(ops(p.phoneOps), ["add:deleted:e2", "add:log:E5 edited later", `remove:deleted:${phone.deleted[1].uid}`, `remove:log:${e2.uid}`, `remove:log:${e3.uid}`]);
+    assert.strictEqual(p.counts.markers, 2);
   }
   // records without an id are left alone and reported
   {

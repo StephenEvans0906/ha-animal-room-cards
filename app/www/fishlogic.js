@@ -129,6 +129,14 @@
   }
   const tankError = (arg, names) => (names.length === 0 ? `No tank matches ${arg}` : `More than one tank matches ${arg}: ${names.join(", ")}`);
   const stamp = (rec, ms) => ({ ...rec, updated: ms, v: rec.v || DATA_VERSION });
+  // a tank's settings (every field but its livestock, plants and stamps) remember when each last changed (`fat`: field ->
+  // ms), so a sync joining two changed copies keeps the newer change of each field (sync.js mergeTankFields)
+  const NOT_SETTINGS = new Set(["livestock", "gone", "goneAt", "plants2", "updated", "id", "v", "fat"]);
+  const fieldStamp = (old, nt, ms) => {
+    const fat = { ...(isObj(old) && isObj(old.fat) ? old.fat : {}) }; let ch = false;
+    for (const k of new Set([...Object.keys(isObj(old) ? old : {}), ...Object.keys(nt)])) if (!NOT_SETTINGS.has(k) && JSON.stringify(isObj(old) ? old[k] : undefined) !== JSON.stringify(nt[k])) { fat[k] = ms; ch = true; }
+    return ch ? { ...nt, fat } : nt;
+  };
 
   // ---------- script.fish_log ----------
   function fishLog(lists, args = {}, opts = {}) {
@@ -225,7 +233,7 @@
         }
       }
       if (titem) {
-        if (!same(nt, t)) ops.push({ op: "update", list: "tanks", uid: titem.uid, description: JSON.stringify(stamp(nt, now)) });
+        if (!same(nt, t)) ops.push({ op: "update", list: "tanks", uid: titem.uid, description: JSON.stringify(stamp(fieldStamp(t, nt, now), now)) });
         if (fx && fx.gear) lateCleanBefore(fx, t, items(lists, "log").map((x) => parse(x.description)).filter(isObj), d);
         if (fx && (!same(nt, t) || fx.gear)) e.fx = { ...fx, tank: t.id };
       }
@@ -382,7 +390,7 @@
     }
     return {
       result: { ok: true, summary: `Updated ${newname}: ${Object.keys(ch).join(", ")}` },
-      ops: [{ op: "update", list: "tanks", uid: it.uid, rename: newname, description: JSON.stringify(merged) }],
+      ops: [{ op: "update", list: "tanks", uid: it.uid, rename: newname, description: JSON.stringify(fieldStamp(old, merged, now)) }],
     };
   }
 
@@ -423,7 +431,7 @@
         kept = r.kept; nt = r.tank;
         laterFixups(lists, it, e, t.id, kept, ops, now);
       }
-      if (!same(nt, t)) { ops.push({ op: "update", list: "tanks", uid: titem.uid, description: JSON.stringify(stamp(nt, now)) }); reverted = !same({ ...nt, livestock: (nt.livestock || []).map((x) => ({ ...x, base: undefined })) }, { ...t, livestock: (t.livestock || []).map((x) => ({ ...x, base: undefined })) }); }
+      if (!same(nt, t)) { ops.push({ op: "update", list: "tanks", uid: titem.uid, description: JSON.stringify(stamp(fieldStamp(t, nt, now), now)) }); reverted = !same({ ...nt, livestock: (nt.livestock || []).map((x) => ({ ...x, base: undefined })) }, { ...t, livestock: (t.livestock || []).map((x) => ({ ...x, base: undefined })) }); }
     }
     const result = { ok: true, summary: it.summary, reverted, tank: t ? str(t.name || titem.summary) : "General" };
     if (kept) result.kept = kept;
@@ -1015,7 +1023,10 @@
       ls = ls.map((x) => {
         const m = mine.find((y) => isObj(y.base) && ridOf(y) === rid0(x));
         if (!m) return x;
-        const renamed = str(m.name) !== str(x.name) && Array.isArray(m.base.names) && m.base.names.some((nm) => nameKey(nm) === nameKey(x.name));
+        // (not when the sync's copy was itself renamed from the phone's name: both renamed, one into the other's name, and
+        // the sync's record won; putting the phone's name back would make each device undo the other on every sync)
+        const renamed = str(m.name) !== str(x.name) && Array.isArray(m.base.names) && m.base.names.some((nm) => nameKey(nm) === nameKey(x.name))
+          && !(isObj(x.base) && Array.isArray(x.base.names) && x.base.names.some((nm) => nameKey(nm) === nameKey(m.name)));
         const base = isObj(x.base) ? (renamed ? { ...x.base, names: [...new Set([...(Array.isArray(x.base.names) ? x.base.names : []), ...m.base.names])].filter((nm) => nm !== str(m.name)) } : x.base) : m.base;
         return renamed ? { ...x, name: str(m.name), base, from: str(x.name) } : { ...x, base };
       });

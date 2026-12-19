@@ -2,11 +2,11 @@
 // Records are matched by the `id` inside each item's JSON description; HA and the phone have their own uids.
 // Rules:
 //   - Deletes: a marker in either `deleted` list removes that record on both sides, unless the record was
-//     edited after the delete (its `updated` is newer). Markers are copied both ways.
+//     edited after the delete (its `updated` is newer). Markers are copied both ways; one the record outlived is removed.
 //   - A record on one side only: new there -> copied to the other side. If it was there at the last sync and
 //     the other side dropped it without a marker, the drop wins, unless this side edited it since.
 //   - On both sides but different: the side that changed since the last sync wins; if both changed, the newer
-//     `updated` wins (a tie goes to Home Assistant).
+//     `updated` wins (a tie goes to Home Assistant). A tank changed on both sides is joined (mergeTankFields, joinGone).
 // The planner is pure; runSync() fetches, plans, writes both sides, verifies, and returns what happened.
 (function (root, factory) {
   const api = factory(root);
@@ -35,19 +35,20 @@
   const ITEM = { tanks: ["tank", "tanks"], log: ["log item", "log items"], supplies: ["supply", "supplies"] };
   const items = (n, list) => `${n} ${ITEM[list][n === 1 ? 0 : 1]}`;
   // skip: {list: Set(id)}; an item with an id but no name is added to it, so the plan leaves it alone on both sides
-  function index(items_, side, list, notes, skip) {
+  // dups (Home Assistant only): {id: [every copy]} for ids held more than once, so the plan can keep one and remove the rest
+  function index(items_, side, list, notes, skip, dups) {
     const m = new Map();
     let noId = 0, dup = 0, blank = 0;
     for (const it of items_ || []) {
       const id = idOf(it);
       if (!id) { noId++; continue; }
       if (!named(it)) { blank++; if (skip) (skip[list] = skip[list] || new Set()).add(id); continue; } // neither side can save an item with no name
-      if (m.has(id)) { dup++; continue; }
+      if (m.has(id)) { dup++; if (dups) (dups[id] = dups[id] || [m.get(id)]).push(it); continue; }
       m.set(id, it);
     }
     if (noId) notes.push(`${items(noId, list)} in ${side} without an id`);
     if (blank) notes.push(`${items(blank, list)} in ${side} with no name`);
-    if (dup) notes.push(`${dup} duplicate ${ITEM[list][dup === 1 ? 0 : 1]} in ${side}`);
+    if (dup) notes.push(`${dup} duplicate ${ITEM[list][dup === 1 ? 0 : 1]} in ${side}${dups ? " (removed)" : ""}`);
     return m;
   }
   function markers(items) {
@@ -59,6 +60,18 @@
       // a record can be deleted, come back (edited elsewhere) and be deleted again: the newest marker counts
       const at = typeof d.deleted === "number" ? d.deleted : 0;
       if (!m.has(k) || at > m.get(k).deleted) m.set(k, { item: it, deleted: at });
+    }
+    return m;
+  }
+
+  // every deletion record per record ("list:id" -> [items]): two devices that deleted the same record each leave one
+  function markersAll(items) {
+    const m = new Map();
+    for (const it of items || []) {
+      const d = parse(it.description);
+      if (!d || !d.id || !LISTS.includes(d.list)) continue;
+      const k = `${d.list}:${d.id}`;
+      m.set(k, [...(m.get(k) || []), it]);
     }
     return m;
   }
@@ -93,12 +106,66 @@
     }
     return { list: list.filter((p) => !drop.has(p)).map((p) => repl.get(p) || p), merged };
   }
-  function joinGone(win, lose) {
+  // Three-way join of one value: what only one side changed since the last sync (b) is kept; changed on both, objects are
+  // joined key by key and lists of named things (gear) name by name; otherwise the winner's (w) stays.
+  const same = (a, b) => JSON.stringify(sortKeys(a)) === JSON.stringify(sortKeys(b));
+  const byName = (a) => { if (!Array.isArray(a) || !a.every((x) => isObj(x) && typeof x.name === "string")) return null; const m = new Map(a.map((x) => [x.name, x])); return m.size === a.length ? m : null; };
+  function merge3(w, l, b) {
+    if (same(w, l) || same(l, b)) return w;
+    if (same(w, b)) return l;
+    if (isObj(w) && isObj(l) && isObj(b)) {
+      const o = {};
+      for (const k of new Set([...Object.keys(w), ...Object.keys(l)])) { const v = merge3(w[k], l[k], b[k]); if (v !== undefined) o[k] = v; }
+      return o;
+    }
+    const W = byName(w), Lm = byName(l), Bm = byName(b);
+    if (!W || !Lm || !Bm) return w;
+    const out = [];
+    for (const x of w) {
+      const y = Lm.get(x.name), bx = Bm.get(x.name);
+      if (!bx) out.push(x); // added here
+      else if (!y) { if (!same(x, bx)) out.push(x); } // removed there: gone, unless changed here since
+      else out.push(merge3(x, y, bx));
+    }
+    for (const y of l) if (!W.has(y.name) && !Bm.has(y.name)) out.push(y); // added there
+    return out;
+  }
+  // the record as it was at the last sync, from its canon: {summary, status, d} (null when it can't be read)
+  const baseRec = (was) => { try { const c = JSON.parse(was); return Array.isArray(c) && isObj(c[2]) ? { summary: c[0], status: c[1], d: c[2] } : null; } catch (e) { return null; } };
+  // A tank changed on both sides: every setting (name, schedule, food, doses, water values, gear and its cleaned dates,
+  // notes, archived) is joined three-way against the last sync, so a change made on one side isn't lost because the other
+  // side logged on the tank later (which rewrites and stamps the whole record). A setting changed on both sides: the newer
+  // change of it (`fat`, when each field last changed, stamped by fishlogic), else the newer record's. Livestock, gone and
+  // plants are joinGone's.
+  const JOINED = new Set(["livestock", "gone", "goneAt", "plants2", "updated", "id", "v", "fat"]);
+  function mergeTankFields(win, lose, br) {
+    const w = parse(win.description), l = parse(lose.description);
+    if (!w || !l || !br) return win;
+    const wf = isObj(w.fat) ? w.fat : {}, lf = isObj(l.fat) ? l.fat : {};
+    const theirs = (k) => Number.isFinite(lf[k]) && Number.isFinite(wf[k]) && lf[k] > wf[k]; // the losing side changed k later
+    const out = { ...w };
+    for (const k of new Set([...Object.keys(w), ...Object.keys(l)])) {
+      if (JOINED.has(k)) continue;
+      const v = theirs(k) ? merge3(l[k], w[k], br.d[k]) : merge3(w[k], l[k], br.d[k]);
+      if (v === undefined) delete out[k]; else out[k] = v;
+    }
+    const fk = [...new Set([...Object.keys(wf), ...Object.keys(lf)])].filter((k) => Number.isFinite(wf[k]) || Number.isFinite(lf[k]));
+    if (fk.length) out.fat = Object.fromEntries(fk.map((k) => [k, Math.max(Number.isFinite(wf[k]) ? wf[k] : 0, Number.isFinite(lf[k]) ? lf[k] : 0)]));
+    const summary = theirs("name") ? merge3(lose.summary, win.summary, br.summary) : merge3(win.summary, lose.summary, br.summary);
+    if (same(out, w) && summary === win.summary) return win;
+    return { ...win, summary, description: JSON.stringify(out) };
+  }
+  // bd: the tank as it was at the last sync (null when not known). With it, a removal id the winner took out of `gone`
+  // since then (a row kept because it was logged after its removal) isn't put back from the other side, and a row the
+  // winner dropped since then (a row an entry made, whose last entry went) isn't "a row the other side added": otherwise
+  // the two sides' recounts undo each other on every sync.
+  function joinGone(win, lose, bd = null) {
     const w = parse(win.description), l = parse(lose.description);
     if (!w || !l) return null;
     const out = { ...w }; let changed = false;
+    const bGone = isObj(bd) ? new Set((Array.isArray(bd.gone) ? bd.gone : []).map(String)) : null;
     if (Array.isArray(l.gone) && l.gone.length) {
-      const wg = Array.isArray(w.gone) ? w.gone : [], add = l.gone.filter((x) => !wg.includes(x));
+      const wg = Array.isArray(w.gone) ? w.gone : [], add = l.gone.filter((x) => !wg.includes(x) && !(bGone && bGone.has(String(x))));
       if (add.length) {
         out.gone = [...wg, ...add];
         out.goneAt = { ...(l.goneAt && typeof l.goneAt === "object" ? l.goneAt : {}), ...(w.goneAt && typeof w.goneAt === "object" ? w.goneAt : {}) };
@@ -111,6 +178,7 @@
       // the id a row without a base will get (fishlogic stableRid: tank id + the name's letters and digits, else its code points)
       const stable = (name) => { const nk = String(name == null ? "" : name).trim().toLowerCase(), k = nk.replace(/[^\p{L}\p{N}]+/gu, ""); return `r-${w.id}-${k || `u${[...nk].filter((c) => c.trim()).map((c) => c.codePointAt(0).toString(36)).join(".")}`}`; };
       const wRids = new Set(w.livestock.map(ridOf).filter(Boolean));
+      const bRids = isObj(bd) && Array.isArray(bd.livestock) ? new Set(bd.livestock.map(ridOf).filter(Boolean)) : null;
       // the same row: by its id when the winner's row has one; a row without one by name, unless the other side's row of that
       // name is a different row the winner has under another name (a rename or a swap there)
       out.livestock = w.livestock.map((x) => {
@@ -143,7 +211,7 @@
       for (const y of l.livestock) {
         const yr = ridOf(y);
         // (a winner's row that is itself removed (its id in gone) doesn't hold its name: the recount takes it out)
-        if (!yr || wRids.has(yr) || gone.has(yr) || out.livestock.some((x) => obj(x) && ((x.name === y.name && !gone.has(ridOf(x) || stable(x.name))) || ridOf(x) === yr || (!ridOf(x) && stable(x.name) === yr)))) continue;
+        if (!yr || wRids.has(yr) || gone.has(yr) || (bRids && bRids.has(yr)) || out.livestock.some((x) => obj(x) && ((x.name === y.name && !gone.has(ridOf(x) || stable(x.name))) || ridOf(x) === yr || (!ridOf(x) && stable(x.name) === yr)))) continue;
         out.livestock = out.livestock.concat([y]); changed = true;
       }
     }
@@ -207,10 +275,12 @@
     const skip = {}; for (const l of LISTS) skip[l] = new Set(skipIds && skipIds[l] ? skipIds[l] : []);
     const BM = base && isObj(base.markers) ? base.markers : null; // deletion records known at the last sync
     const pm = markers(phone.deleted), hm = markers(ha.deleted);
+    const pmAll = markersAll(phone.deleted), hmAll = markersAll(ha.deleted);
     if (phoneRules) {
-      // Home Assistant's own deletion records for things the phone has again must not delete them
+      // Home Assistant's own deletion records for things the phone has again must not delete them (every one of them:
+      // two devices that deleted it each left one)
       const onPhone = new Set(); for (const l of LISTS) for (const it of phone[l] || []) { const id = idOf(it); if (id) onPhone.add(`${l}:${id}`); }
-      for (const [k, v] of [...hm]) if (onPhone.has(k) && !(pm.has(k) && pm.get(k).deleted >= v.deleted)) { haOps.push({ op: "remove", list: "deleted", uid: v.item.uid, marked: true }); hm.delete(k); }
+      for (const [k, v] of [...hm]) if (onPhone.has(k) && !(pm.has(k) && pm.get(k).deleted >= v.deleted)) { for (const it of hmAll.get(k) || [v.item]) haOps.push({ op: "remove", list: "deleted", uid: it.uid, marked: true }); hm.delete(k); hmAll.delete(k); }
     }
     const all = new Map();
     for (const [k, v] of pm) all.set(k, v);
@@ -224,14 +294,14 @@
       if (v.deleted && now - v.deleted > PRUNE_AFTER && !present[list].has(id)) pruned.add(k);
     }
     for (const k of pruned) {
-      if (pm.has(k)) phoneOps.push({ op: "remove", list: "deleted", uid: pm.get(k).item.uid });
-      if (hm.has(k)) haOps.push({ op: "remove", list: "deleted", uid: hm.get(k).item.uid });
+      for (const it of pmAll.get(k) || []) phoneOps.push({ op: "remove", list: "deleted", uid: it.uid });
+      for (const it of hmAll.get(k) || []) haOps.push({ op: "remove", list: "deleted", uid: it.uid });
       all.delete(k); pm.delete(k); hm.delete(k);
     }
     counts.pruned = pruned.size;
-    // a newer deletion record for the same thing (deleted, came back, deleted again) is copied across too
-    for (const [k, v] of pm) if (!hm.has(k) || hm.get(k).deleted < v.deleted) { haOps.push({ op: "add", list: "deleted", summary: v.item.summary, description: v.item.description }); counts.markers++; }
-    for (const [k, v] of hm) if (!pm.has(k) || pm.get(k).deleted < v.deleted) { phoneOps.push({ op: "add", list: "deleted", summary: v.item.summary, description: v.item.description }); counts.markers++; }
+    // deletion records the record outlived (it was edited after the delete, so it stays): removed on both sides instead of
+    // copied, so a device that gets the record late can't read it as "deleted since my last sync" and delete the newer edit
+    const outlived = new Set();
 
     const copy = (ops, c, list, from, to) => {
       if (to) { ops.push({ op: "update", list, uid: to.uid, rename: from.summary, description: from.description, status: status(from) }); c.update++; per(c, list).update++; }
@@ -246,7 +316,17 @@
     };
 
     for (const list of LISTS) {
-      const P = index(phone[list], "the phone", list, notes, skip), H = index(ha[list], "Home Assistant", list, notes, skip);
+      const hDups = {};
+      const P = index(phone[list], "the phone", list, notes, skip), H = index(ha[list], "Home Assistant", list, notes, skip, hDups);
+      // a record Home Assistant holds twice under one id (an add whose reply was lost and was made again, or a sync cut off
+      // between its adds and its removes): the copy the phone holds is kept (else the newest), the others are removed
+      for (const [id, its] of Object.entries(hDups)) {
+        if (skip[list].has(id)) continue;
+        const pc = P.has(id) ? canon(P.get(id)) : null;
+        const keep = its.find((x) => canon(x) === pc) || its.reduce((a, x) => (updatedOf(x) > updatedOf(a) ? x : a));
+        H.set(id, keep);
+        for (const x of its) if (x !== keep) { haOps.push({ op: "remove", list, uid: x.uid, marked: true, dup: true }); counts.dups = (counts.dups || 0) + 1; }
+      }
       const b = B && B[list] && !(lostLists && lostLists.has(list)) ? B[list] : null;
       for (const id of new Set([...P.keys(), ...H.keys()])) {
         if (skip[list].has(id)) continue;
@@ -262,14 +342,15 @@
         if (!p && !h) continue;
         if (p && !h) {
           if (was !== undefined && canon(p) === was) drop(phoneOps, counts.toPhone, list, p); // HA dropped it, phone didn't touch it
-          else copy(haOps, counts.toHA, list, p, null); // new on the phone (or edited here after HA dropped it)
+          else { copy(haOps, counts.toHA, list, p, null); if (mk) outlived.add(`${list}:${id}`); } // new on the phone (or edited here after HA dropped it)
           continue;
         }
         if (h && !p) {
           if (was !== undefined && canon(h) === was) { drop(haOps, counts.toHA, list, h, phoneRules); if (phoneRules) markGone(list, id, h); }
-          else copy(phoneOps, counts.toPhone, list, h, null);
+          else { copy(phoneOps, counts.toPhone, list, h, null); if (mk) outlived.add(`${list}:${id}`); }
           continue;
         }
+        if (mk) outlived.add(`${list}:${id}`);
         const cp = canon(p), ch = canon(h);
         if (cp === ch) continue;
         const pChanged = was === undefined || cp !== was, hChanged = was === undefined || ch !== was;
@@ -286,13 +367,28 @@
         }
         // a tank changed on both sides: the newer record wins, but livestock rows removed on either side stay removed
         // (gone / goneAt are joined; the app's recount after the sync applies them)
+        // (and the settings each side changed are joined three-way against the last sync: mergeTankFields)
         if (list === "tanks" && pChanged && hChanged) {
-          const m = joinGone(phoneWins ? p : h, phoneWins ? h : p);
-          if (m) { copy(haOps, counts.toHA, list, m, h); copy(phoneOps, counts.toPhone, list, m, p); continue; }
+          const win = phoneWins ? p : h, lose = phoneWins ? h : p, br = was !== undefined ? baseRec(was) : null;
+          const f = mergeTankFields(win, lose, br);
+          const m = joinGone(f, lose, br ? br.d : null) || (f !== win ? f : null);
+          if (m) {
+            const cm = canon(m);
+            if (cm !== ch) copy(haOps, counts.toHA, list, m, h);
+            if (cm !== cp) copy(phoneOps, counts.toPhone, list, m, p);
+            continue;
+          }
         }
         if (phoneWins) copy(haOps, counts.toHA, list, p, h); else copy(phoneOps, counts.toPhone, list, h, p);
       }
     }
+    for (const k of outlived) {
+      for (const it of pmAll.get(k) || []) phoneOps.push({ op: "remove", list: "deleted", uid: it.uid });
+      for (const it of hmAll.get(k) || []) haOps.push({ op: "remove", list: "deleted", uid: it.uid, marked: true });
+    }
+    // the others are copied across (a newer one for the same thing, deleted, came back, deleted again, too)
+    for (const [k, v] of pm) if (!outlived.has(k) && (!hm.has(k) || hm.get(k).deleted < v.deleted)) { haOps.push({ op: "add", list: "deleted", summary: v.item.summary, description: v.item.description }); counts.markers++; }
+    for (const [k, v] of hm) if (!outlived.has(k) && (!pm.has(k) || pm.get(k).deleted < v.deleted)) { phoneOps.push({ op: "add", list: "deleted", summary: v.item.summary, description: v.item.description }); counts.markers++; }
     return { haOps, phoneOps, counts, notes, cleaned: [], skip };
   }
 
@@ -395,36 +491,51 @@
       if (stop && stop()) return { status: "stopped" };
       // read inside the lock: an import or restore that just ran has reset this
       const st = parse((await store.backend.read(STATE_FILE)) || "") || {};
-      let base = st.base || null;
-      let clean = cleanHA(haRaw), ha = clean.lists;
-      // after an import or restore the phone is what's right: Home Assistant as it is now is the starting point,
-      // so whatever differs is the phone's change (and asks first)
-      const phoneWins = !base && st.phoneWins === true;
-      if (phoneWins) base = baseOf(ha);
-      // a list that was there at the last sync but is missing on the phone (files gone, or damaged) is not
-      // "the phone deleted it": forget the last sync for that list, so this one copies the records back and asks first.
-      // A deletion record only counts when it is newer than the record it covers (an older one is a past life of it).
-      const pmk = markers(store.lists.deleted);
-      const lostLists = new Set();
-      if (base && !phoneWins) {
-        for (const l of LISTS) {
-          const bl = (base.lists && base.lists[l]) || {};
-          const onPhone = new Set((store.lists[l] || []).map(idOf).filter(Boolean));
-          const stampOf = (c) => { try { const d = JSON.parse(c)[2]; return isObj(d) && typeof d.updated === "number" ? d.updated : 0; } catch (e) { return 0; } };
-          const missing = Object.keys(bl).some((id) => !onPhone.has(id) && !(pmk.has(`${l}:${id}`) && pmk.get(`${l}:${id}`).deleted >= stampOf(bl[id])));
-          if (missing && (!(store.lists[l] || []).length || (store.lost && store.lost[l]))) lostLists.add(l);
+      // plan from one read of Home Assistant
+      const planFrom = (raw) => {
+        let base = st.base || null;
+        const clean = cleanHA(raw), ha = clean.lists;
+        // after an import or restore the phone is what's right: Home Assistant as it is now is the starting point,
+        // so whatever differs is the phone's change (and asks first)
+        const phoneWins = !base && st.phoneWins === true;
+        if (phoneWins) base = baseOf(ha);
+        // a list that was there at the last sync but is missing on the phone (files gone, or damaged) is not
+        // "the phone deleted it": forget the last sync for that list, so this one copies the records back and asks first.
+        // A deletion record only counts when it is newer than the record it covers (an older one is a past life of it).
+        const pmk = markers(store.lists.deleted);
+        const lostLists = new Set();
+        if (base && !phoneWins) {
+          for (const l of LISTS) {
+            const bl = (base.lists && base.lists[l]) || {};
+            const onPhone = new Set((store.lists[l] || []).map(idOf).filter(Boolean));
+            const stampOf = (c) => { try { const d = JSON.parse(c)[2]; return isObj(d) && typeof d.updated === "number" ? d.updated : 0; } catch (e) { return 0; } };
+            const missing = Object.keys(bl).some((id) => !onPhone.has(id) && !(pmk.has(`${l}:${id}`) && pmk.get(`${l}:${id}`).deleted >= stampOf(bl[id])));
+            if (missing && (!(store.lists[l] || []).length || (store.lost && store.lost[l]))) lostLists.add(l);
+          }
         }
-      }
-      const lost = lostLists.size > 0;
-      const plan = planSync({ phone: store.lists, ha, base, now, lostLists, phoneWins, skipIds: clean.skipIds, uncleaned: clean.uncleaned, markAt: phoneWins ? Number(st.at) || 1 : null });
-      plan.notes.push(...clean.notes); plan.cleaned = clean.cleaned;
-      const first = !base || lost;
-      const nothing = !plan.haOps.length && !plan.phoneOps.length;
-      const sig = planSig(plan);
-      const risky = first || phoneWins || needsReview(plan, store.lists, ha);
+        const lost = lostLists.size > 0;
+        const plan = planSync({ phone: store.lists, ha, base, now, lostLists, phoneWins, skipIds: clean.skipIds, uncleaned: clean.uncleaned, markAt: phoneWins ? Number(st.at) || 1 : null });
+        plan.notes.push(...clean.notes); plan.cleaned = clean.cleaned;
+        const first = !base || lost;
+        const nothing = !plan.haOps.length && !plan.phoneOps.length;
+        const risky = first || phoneWins || needsReview(plan, store.lists, ha);
+        return { clean, ha, phoneWins, lost, plan, first, nothing, sig: planSig(plan), risky };
+      };
       // review=false alone is for tests; the app passes what the person approved, and a plan that changed
       // since then is shown again instead of applied
-      if (!nothing && risky && (review || (approved != null && approved !== sig))) return { status: "review", first, lost, phoneWins, plan, counts: plan.counts, ha, sig };
+      const mustAsk = (x) => !x.nothing && x.risky && (review || (approved != null && approved !== x.sig));
+      const rawKey = (raw) => JSON.stringify(Object.keys(ENTITY).map((n) => (raw[n] || []).map((x) => [x.uid, x.summary, x.status, x.description])));
+      let P = planFrom(haRaw);
+      // Home Assistant is read again just before writing: another device that saved meanwhile (the dashboard, another
+      // phone) would otherwise be overwritten by a plan made from the older read. A change means plan again.
+      for (let i = 0; i < 3 && !P.nothing && !mustAsk(P); i++) {
+        const again = await fetchHA(conn);
+        if (rawKey(again) === rawKey(haRaw)) break;
+        haRaw = again; P = planFrom(haRaw);
+      }
+      let { clean, ha } = P;
+      const { phoneWins, lost, plan, first, nothing, sig } = P;
+      if (mustAsk(P)) return { status: "review", first, lost, phoneWins, plan, counts: plan.counts, ha, sig };
       if (!nothing) {
         // the caller can note what is owed (a recount) before anything is written: if this is cut off, it still knows
         if (beforeWrite) await beforeWrite(plan);

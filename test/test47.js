@@ -170,7 +170,7 @@ const entry = (r) => P(r.ops.filter((o) => o.op === "add" && o.list === "log").p
   {
     const base = () => mk([{ id: "t", name: "T", livestock: [{ name: "Guppy", count: 10 }, { name: "Otto" }], equipmentList: [{ name: "Sponge", kind: "sponge", last: "2026-12-01" }, { name: "HOB", kind: "hob" }] }]);
     const start = tankOf(base(), "t");
-    const strip = (t) => { const { updated, v, ...rest } = t; return Array.isArray(rest.livestock) ? { ...rest, livestock: rest.livestock.map(({ base, ...x }) => x) } : rest; }; // rows keep their log baseline (`base`)
+    const strip = (t) => { const { updated, v, fat, ...rest } = t; return Array.isArray(rest.livestock) ? { ...rest, livestock: rest.livestock.map(({ base, ...x }) => x) } : rest; }; // rows keep their log baseline (`base`)
     // every kind of entry, removed straight away, leaves the tank as it was
     for (const a of [{ type: "loss", what: "Guppy", count: 3 }, { type: "sale", what: "Guppy", count: 10, price: 5 }, { type: "added", what: "Guppy", count: 2 }, { type: "birth", what: "Guppy", count: 2 }, { type: "count", what: "Guppy", count: 0 }, { type: "count", what: "Otto", count: 6 }, { type: "added", what: "Otto", count: 6 }, { type: "added", what: "Pleco", count: 1 }, { type: "count", what: "Betta", count: 2 }, { type: "filter" }, { type: "filter", what: "HOB" }]) {
       const r = run(base(), L.fishLog, { tank: "t", ...a }, NOW);
