@@ -786,14 +786,14 @@ const F_TANKS = "todo.fish_tanks", F_LOG = "todo.fish_log", F_SUP = "todo.fish_s
 const F_LABEL = { wc: "Water Change", test: "Test", feed: "Fed", loss: "Loss", birth: "Birth", berried: "Berried", molt: "Molt", filter: "Filter Clean", dose: "Dose", treat: "Treatment", sale: "Sale", expense: "Purchase", count: "Count", added: "Added", note: "Note", trim: "Trim" };
 const F_FIELDS = {
   wc: ["pct"], test: [], feed: ["what", "amount", "unit"], loss: ["what", "count"], birth: ["what", "count"], berried: ["count"], molt: ["what"], filter: ["what"], dose: ["what", "amount", "unit"], treat: ["what", "days", "amount", "unit"],
-  sale: ["what", "count", "price", "buyer", "cat"], expense: ["what", "count", "price", "cat"], count: ["what", "count"], added: ["what", "count", "price"], note: [], trim: [],
+  sale: ["what", "count", "price", "buyer", "cat"], expense: ["what", "count", "price", "cat"], count: ["what", "count"], added: ["what", "count", "price"], note: [], trim: ["what"],
 };
 const F_NUM = ["count", "pct", "price", "amount", "days"];
 const F_PH = { what: "What", count: "How many", pct: "Percent changed", price: "Price $ (total)", buyer: "Buyer / from", amount: "Amount", unit: "Unit", days: "Days" };
 const F_PH_BY = { molt: { what: "Who molted (e.g. Prawn, Pluto)" }, berried: { count: "Berried females seen" }, count: { count: "How Many Now" }, expense: { what: "What (e.g. FX4 Impeller)", price: "Total $ Incl. Ship/Tax" }, filter: { what: "Which (Blank = All)" }, dose: { what: "Product (e.g. Prime)" }, treat: { what: "Medicine (e.g. Paraguard)", days: "Course Length (e.g. 7)" }, feed: { what: "Food (e.g. Pellets)" } };
 // labels over the Log Something boxes (the box's placeholder is gone once something is typed)
 const F_LBL = { what: "What", count: "How Many", pct: "Percent Changed", price: "Total Price $", buyer: "Buyer", amount: "Amount", unit: "Unit", cat: "Category", days: "Days" };
-const F_LBL_BY = { molt: { what: "Who Molted" }, berried: { count: "Berried Females Seen" }, count: { count: "How Many Now" }, expense: { price: "Total $ (Incl. Ship / Tax)" }, filter: { what: "Which Filter (Blank = All)" }, dose: { what: "Product" }, treat: { what: "Medicine", days: "Course Length (Days)", amount: "Dose Amount (Optional)" }, feed: { what: "Food" } };
+const F_LBL_BY = { molt: { what: "Who Molted" }, berried: { count: "Berried Females Seen" }, count: { count: "How Many Now" }, expense: { price: "Total $ (Incl. Ship / Tax)" }, filter: { what: "Which Filter (Blank = All)" }, dose: { what: "Product" }, treat: { what: "Medicine", days: "Course Length (Days)", amount: "Dose Amount (Optional)" }, feed: { what: "Food" }, trim: { what: "What Was Trimmed" } };
 // the livestock line on a tile: a shrimp tank's estimate or total; otherwise the two biggest groups and how many more
 // "today", "3d ago" as a label: "Today", "3d Ago"
 const agoT = (s) => ago(s).replace(/(^|\s)([a-z])/g, (m, sp, c) => sp + c.toUpperCase());
@@ -926,6 +926,7 @@ const cleanTank = (raw, summary) => {
     return q;
   });
   if (t.fastDays != null) t.fastDays = Array.isArray(t.fastDays) ? t.fastDays.filter((d) => typeof d === "string") : [];
+  if (Array.isArray(t.plants2)) t.plants2 = cleanPlants(t.plants2); else delete t.plants2; // no list yet: the Plants note is offered for review
   return t;
 };
 const cleanLog = (raw) => {
@@ -1020,6 +1021,75 @@ const ROWS = {
   dose: { add: "+ Add Dose", head: ["Product", "Amount", "Unit", "Every (Days)"], html: (x = {}) => `<div class="erow" data-row="dose">${rf("Product", `<input class="r-name" placeholder="e.g. Easy Green" value="${esc(x.what || "")}" aria-label="Product">`)}${rf("Amount", `<input class="r-amt" inputmode="decimal" placeholder="—" value="${numV(x.amount)}" aria-label="Amount">`)}${rf("Unit", `<select class="r-unit" aria-label="Unit"><option value="">—</option>${DOSE_UNITS.concat(x.unit && !DOSE_UNITS.includes(x.unit) ? [x.unit] : []).map((u) => `<option value="${esc(u)}" ${u === x.unit ? "selected" : ""}>${esc(u)}</option>`).join("")}</select>`)}${rf("Every (Days)", `<input class="r-every" inputmode="numeric" placeholder="—" value="${x.every ? esc(x.every) : ""}" aria-label="Every (Days)">`)}${rowX}</div>` },
 };
 const rowsBlock = (kind, title, items, hint = "") => `<div class="esec"><div class="elabel">${title}</div>${kind === "ls" ? `<div class="erow rhead" data-row="${kind}">${ROWS[kind].head.map((h) => `<span>${h}</span>`).join("")}</div>` : ""}<div class="erows" id="rows_${kind}">${items.map(ROWS[kind].html).join("")}</div>${hint ? `<div class="muted small">${hint}</div>` : ""}<button type="button" class="qb addrow" data-addrow="${kind}">${ROWS[kind].add}</button></div>`;
+// ---- plants: plants2 on the tank record [{id, name, cells, tags, note?, added?, gone?}] (docs/PLANTS_SPEC.md) ----
+// a 3×3 top-down grid, back row first (front at the bottom, as seen from above); a plant can be in several cells
+const PL_ROWS = [["b", "Back"], ["m", "Middle"], ["f", "Front"]], PL_COLS = [["l", "Left"], ["c", "Center"], ["r", "Right"]];
+const PL_CELLS = PL_ROWS.flatMap(([r]) => PL_COLS.map(([c]) => r + c));
+const PL_CELL_NAME = Object.fromEntries(PL_ROWS.flatMap(([r, rn]) => PL_COLS.map(([c, cn]) => [r + c, `${rn} ${cn}`])));
+const PL_TAGS = [["floating", "Floating"], ["wood", "On Wood"], ["rock", "On Rock"], ["emersed", "Emersed"]];
+const PL_TAG_NAME = Object.fromEntries(PL_TAGS);
+const plantId = () => `pl-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+// plants as the card shows them: odd shapes are read as empty (other fields on a plant are kept)
+const cleanPlants = (a) => (Array.isArray(a) ? a : []).filter((x) => x && typeof x === "object" && x.id != null && x.id !== "" && txt(x.name).trim()).map((x) => {
+  const p = { ...x, id: String(x.id), name: txt(x.name) };
+  p.cells = Array.isArray(x.cells) ? [...new Set(x.cells.filter((c) => PL_CELLS.includes(c)))] : [];
+  p.tags = Array.isArray(x.tags) ? [...new Set(x.tags.filter((c) => typeof c === "string" && PL_TAG_NAME[c]))] : [];
+  if ("note" in p) p.note = txt(p.note);
+  if (p.added != null && !realDate(p.added)) delete p.added;
+  return p;
+});
+const plTagsTxt = (p) => (p.tags || []).map((k) => PL_TAG_NAME[k]).filter(Boolean).join(" · ");
+// the small 3×3 picture of where a plant grows
+const plMini = (cells) => `<span class="plmini" aria-hidden="true">${PL_CELLS.map((c) => `<i${(cells || []).includes(c) ? ' class="on"' : ""}></i>`).join("")}</span>`;
+const plWhere = (p) => [(p.cells || []).length === 9 ? "Everywhere" : (p.cells || []).map((c) => PL_CELL_NAME[c]).join(", "), plTagsTxt(p)].filter(Boolean).join(" · ");
+// The old free-text Plants note read as a plant list, for review before anything is saved. Split on commas, semicolons,
+// periods and new lines (not inside parentheses or a decimal); a section word sets the row for the plants after it:
+// Back / Background, Mid / Middle, Front / Foreground / Carpet, Stems / Crypts (middle); "on the trunk" / "emersed" tag
+// them On Wood + Emersed. A plant under a row gets all three cells of it; what's in parentheses and remarks such as
+// "added Oct 31" go into its note. The same name twice is one plant.
+const parsePlantNote = (text) => {
+  const s = String(text || ""), segs = [];
+  let cur = "", depth = 0;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (ch === "(") depth++; else if (ch === ")") depth = Math.max(0, depth - 1);
+    const dec = ch === "." && /\d/.test(s[i - 1] || "") && /\d/.test(s[i + 1] || "");
+    if (!depth && (/[,;\n\r]/.test(ch) || (ch === "." && !dec))) { segs.push(cur); cur = ""; } else cur += ch;
+  }
+  segs.push(cur);
+  const out = [];
+  let row = null, tags = [];
+  const SECT = /^(back(?:\s?ground)?|mid(?:dle|\s?ground)?|front|fore\s?ground|carpet|stems|crypts|on the trunk|emersed)\b\s*([:\-–—])?\s*(.*)$/i;
+  for (const seg0 of segs) {
+    let seg = seg0.replace(/\s+/g, " ").trim().replace(/^plants?\s*[:\-–—]\s*/i, "");
+    if (!seg) continue;
+    const m = SECT.exec(seg);
+    if (m) {
+      const w = m[1].toLowerCase().replace(/\s+/g, ""), isTag = w === "onthetrunk" || w === "emersed";
+      row = isTag ? null : /^back/.test(w) ? "b" : /^mid/.test(w) || w === "stems" || w === "crypts" ? "m" : "f";
+      tags = isTag ? ["wood", "emersed"] : [];
+      // "Crypts wendtii": the word is part of the plant's name
+      seg = !m[2] && (w === "stems" || w === "crypts") && m[3] ? seg : m[3];
+    }
+    const notes = [];
+    let name = seg.replace(/\(([^)]*)\)?/g, (_, x) => { if (x.trim()) notes.push(x.trim()); return " "; });
+    name = name.replace(/\s*\b((?:added|planted|bought)\b.*)$/i, (_, x) => { notes.push(x.trim()); return ""; });
+    const ptags = [...tags];
+    if (/\bon the trunk\b|\bemersed\b/i.test(name) || notes.some((n) => /\bon the trunk\b|\bemersed\b/i.test(n))) ptags.push("wood", "emersed");
+    const bare = name.replace(/\bon the trunk\b/gi, " ").replace(/\s+/g, " ").trim();
+    name = (bare.replace(/\bemersed\b/gi, " ").replace(/\s+/g, " ").trim() || bare).replace(/^[:\-–—\s]+|[:\-–—\s]+$/g, "");
+    if (!name) continue;
+    const cells = row ? PL_COLS.map(([c]) => row + c) : [];
+    const had = out.find((p) => p.name.toLowerCase() === name.toLowerCase());
+    if (had) {
+      had.cells = [...new Set([...had.cells, ...cells])]; had.tags = [...new Set([...had.tags, ...ptags])];
+      if (notes.length) had.note = [had.note, ...notes].filter(Boolean).join("; ");
+      continue;
+    }
+    out.push({ id: plantId(), name, cells, tags: [...new Set(ptags)], ...(notes.length ? { note: notes.join("; ") } : {}) });
+  }
+  return out;
+};
 const CATS = ["Shrimp", "Fish", "Snails", "Inverts", "Plants", "Equipment", "Other"];
 // log types where "what" is one of the tank's animals: pick it from a list instead of typing it again
 // a Move is a Loss + an Added marked move: "out" / "in"; shown as Moved Out / Moved In
@@ -1796,6 +1866,141 @@ class FishRoomCard extends RoomCardBase {
     box.dataset.html = html; box.innerHTML = html;
     r.getElementById("ed_usevol")?.addEventListener("click", () => { const el = r.getElementById("ed_volume"); if (el) el.value = String(+calc.toFixed(1)); this._volHint(); });
   }
+  // Edit Tank's Plants section. The list being edited lives in the hidden #ed_plants2 (JSON, "null" = no list yet), so it is
+  // kept across a redraw with the other editor rows (.erows); its state is on #rows_pl.
+  _plantsEdHtml(t, isNew) {
+    const raw = isNew ? {} : parse((this._items(F_TANKS).find((x) => x.uid === t.uid) || {}).description);
+    const list = Array.isArray(raw.plants2) ? cleanPlants(raw.plants2) : null;
+    const st = { tank: isNew ? "" : txt(raw.id || t.id), note: isNew ? "" : txt(raw.plants), saved: (list || []).map((p) => p.id), open: "", skip: "" };
+    return `<div class="esec"><div class="elabel">Plants</div><div class="erows plrows" id="rows_pl" data-tank="${esc(st.tank)}" data-note="${esc(st.note)}" data-saved="${esc(JSON.stringify(st.saved))}" data-plcur="" data-skip=""><input type="hidden" id="ed_plants2" value="${esc(JSON.stringify(list))}"><div id="pl_body">${this._plBodyHtml(list, st)}</div></div></div>`;
+  }
+  _plState() {
+    const r = this.shadowRoot, box = r.getElementById("rows_pl"), hid = r.getElementById("ed_plants2"); if (!box || !hid) return null;
+    let list = null, saved = [];
+    try { list = JSON.parse(hid.value); } catch (e) { list = null; }
+    try { saved = JSON.parse(box.dataset.saved || "[]"); } catch (e) { saved = []; }
+    return { box, list: Array.isArray(list) ? list : null, tank: box.dataset.tank || "", note: box.dataset.note || "", saved: Array.isArray(saved) ? saved : [], open: box.dataset.plcur || "", skip: box.dataset.skip || "" };
+  }
+  _plPut(st, list) {
+    const hid = this.shadowRoot.getElementById("ed_plants2"); if (hid) hid.value = JSON.stringify(list);
+    st.list = list;
+    const body = this.shadowRoot.getElementById("pl_body"); if (body) body.innerHTML = this._plBodyHtml(list, st);
+  }
+  _plBodyHtml(list, st) {
+    // first time: the old Plants note read as a list, shown for review (nothing is saved until Save)
+    const found = !list && st.note && st.skip !== "1" ? parsePlantNote(st.note) : [];
+    if (found.length) {
+      const n = found.length;
+      return `<div class="plreview" role="group" aria-labelledby="pl_rvt"><div class="elabel" id="pl_rvt">Found ${n} Plant${n === 1 ? "" : "s"} In Your Notes: Check Them</div><div class="muted small">Read from your Plants note (the note is kept). Nothing is saved until you tap Save, and you can change any of them first.</div>
+        ${found.map((p) => `<div class="kv"><span>${esc(p.name)}${p.note ? `<br><span class="muted small">${esc(p.note)}</span>` : ""}</span><span>${plMini(p.cells)}${p.tags.length ? ` <span class="small">${esc(plTagsTxt(p))}</span>` : ""}</span></div>`).join("")}
+        <div class="row2"><button type="button" class="primary alt" id="pl_skip">Start Empty</button><button type="button" class="primary" id="pl_use">Use These ${n}</button></div></div>`;
+    }
+    const all = list || [], act = all.filter((p) => !p.gone), gone = all.filter((p) => p.gone);
+    const rowHtml = (p) => (st.open === p.id ? this._plEditorHtml(p, st)
+      : `<button type="button" class="plrow" data-plopen="${esc(p.id)}" aria-label="Edit ${esc(p.name || "Plant")}"><span class="pln">${p.name ? esc(p.name) : `<span class="muted">No Name Yet</span>`}</span>${plMini(p.cells)}<span class="muted small plt">${esc(plTagsTxt(p))}</span></button>`);
+    return `${act.length ? act.map(rowHtml).join("") : `<div class="muted small">No plants listed yet.</div>`}
+      <button type="button" class="qb addrow" id="pl_add">+ Add Plant</button>
+      ${gone.length ? `<div class="muted small" style="margin-top:8px">Removed</div>${gone.map((p) => `<div class="kv"><span>${esc(p.name)}</span><span><button type="button" class="link" data-plundo="${esc(p.id)}">↩️ Restore</button></span></div>`).join("")}` : ""}`;
+  }
+  _plEditorHtml(p, st) {
+    const cells = Array.isArray(p.cells) ? p.cells : [], tags = Array.isArray(p.tags) ? p.tags : [];
+    return `<div class="pled" data-pl="${esc(p.id)}">
+      <label>Name<input id="pl_name" value="${esc(p.name || "")}" placeholder="e.g. Rotala 'Blood Red', or Unknown: red stem"></label>
+      <div class="elabel" style="margin-top:8px">Where It Grows</div>
+      <div class="plgrid" role="group" aria-label="Where It Grows, Back Of The Tank At The Top">${PL_CELLS.map((c) => `<button type="button" class="plc${cells.includes(c) ? " on" : ""}" data-plcell="${c}" aria-pressed="${cells.includes(c)}" aria-label="${PL_CELL_NAME[c]}">${cells.includes(c) ? "✓" : ""}</button>`).join("")}</div>
+      <div class="muted small">Seen from above, back of the tank at the top. Tap every spot it grows.</div>
+      <div class="seg wrap" role="group" aria-label="Tags">${PL_TAGS.map(([k, n]) => `<button type="button" class="segb${tags.includes(k) ? " on" : ""}" data-pltag="${k}" aria-pressed="${tags.includes(k)}">${n}</button>`).join("")}</div>
+      <label>Note<input id="pl_note" value="${esc(p.note || "")}" placeholder="e.g. from the club auction"></label>
+      <div class="plbar">${st.tank ? `<button type="button" class="phbtn" data-photo="plant:${esc(st.tank)}:${esc(p.id)}" aria-label="Photos Of ${esc(p.name || "This Plant")}">📷</button>` : ""}<button type="button" class="link danger" id="pl_rm">Remove</button><button type="button" class="primary" id="pl_done">Done</button></div>
+    </div>`;
+  }
+  // taps in the Plants section: they change the list being edited (saved with Edit Tank's Save)
+  _plClick(e) {
+    const el = e.target.closest("[data-plopen], [data-plcell], [data-pltag], [data-plundo], #pl_add, #pl_done, #pl_rm, #pl_use, #pl_skip");
+    if (!el || !el.closest("#rows_pl")) return;
+    const r = this.shadowRoot, st = this._plState(); if (!st) return;
+    const list = (st.list || []).map((p) => ({ ...p, cells: Array.isArray(p.cells) ? [...p.cells] : [], tags: Array.isArray(p.tags) ? [...p.tags] : [] }));
+    const cur = list.find((p) => p.id === st.open);
+    const open = (id) => { st.box.dataset.plcur = id; st.open = id; };
+    const named = () => { if (cur && !String(cur.name || "").trim()) { this._refuse("Give The Plant A Name"); r.getElementById("pl_name")?.focus(); return false; } return true; };
+    if (el.id === "pl_use") { const found = parsePlantNote(st.note); this._plPut(st, found); this._toast(`${found.length} Plant${found.length === 1 ? "" : "s"} Listed. Check Them, Then Save.`); return; }
+    if (el.id === "pl_skip") { st.box.dataset.skip = "1"; st.skip = "1"; this._plPut(st, []); this._toast("Starting With An Empty Plant List. Your Plants Note Is Kept."); return; }
+    if (el.id === "pl_add") {
+      if (!named()) return;
+      const p = { id: plantId(), name: "", cells: [], tags: [], added: todayStr() };
+      list.push(p); open(p.id); this._plPut(st, list); r.getElementById("pl_name")?.focus(); return;
+    }
+    if (el.dataset.plopen) { if (!named()) return; open(el.dataset.plopen); this._plPut(st, list); r.getElementById("pl_name")?.focus(); return; }
+    if (el.id === "pl_done") { if (!named()) return; open(""); this._plPut(st, list); if (cur) [...r.querySelectorAll("[data-plopen]")].find((b) => b.dataset.plopen === cur.id)?.focus(); return; }
+    if (el.id === "pl_rm") {
+      if (!cur) return;
+      // a plant that was saved is kept, marked removed (its history stays); one added just now simply goes
+      const next = st.saved.includes(cur.id) ? list.map((p) => (p === cur ? { ...p, gone: todayStr() } : p)) : list.filter((p) => p !== cur);
+      open(""); this._plPut(st, next); this._toast(`Removed ${cur.name.trim() || "The Plant"} (Saved When You Tap Save)`); return;
+    }
+    if (el.dataset.plundo) {
+      const p = list.find((x) => x.id === el.dataset.plundo); if (!p) return;
+      delete p.gone; this._plPut(st, list); this._toast(`Restored ${p.name} (Saved When You Tap Save)`); return;
+    }
+    if (cur && (el.dataset.plcell || el.dataset.pltag)) {
+      const [k, v] = el.dataset.plcell ? ["cells", el.dataset.plcell] : ["tags", el.dataset.pltag];
+      cur[k] = cur[k].includes(v) ? cur[k].filter((x) => x !== v) : [...cur[k], v];
+      if (k === "cells") cur.cells = PL_CELLS.filter((c) => cur.cells.includes(c));
+      this._plPut(st, list);
+      r.querySelector(el.dataset.plcell ? `[data-plcell="${v}"]` : `[data-pltag="${v}"]`)?.focus();
+    }
+  }
+  _plInput(e) {
+    const el = e.target; if (!el || !["pl_name", "pl_note"].includes(el.id)) return;
+    const st = this._plState(); if (!st || !st.list) return;
+    const p = st.list.find((x) => x.id === st.open); if (!p) return;
+    if (el.id === "pl_name") p.name = el.value; else p.note = el.value;
+    this.shadowRoot.getElementById("ed_plants2").value = JSON.stringify(st.list);
+  }
+  // the tank popup's Tank Map: the 3×3 grid with the plants in each cell, a strip per tag, and the Removed list
+  _tankMapHtml(t) {
+    const s = this._state;
+    if (!Array.isArray(t.plants2)) {
+      const n = t.plants && !t.archived ? parsePlantNote(t.plants).length : 0;
+      return n ? `${this._sect("Tank Map")}<div class="muted small">Your Plants note lists ${n} plant${n === 1 ? "" : "s"}. Check them once to see them on a map of the tank.</div><button class="primary alt wide" id="plreview">🌱 Check ${n} Plant${n === 1 ? "" : "s"} From Your Notes</button>` : "";
+    }
+    const act = t.plants2.filter((p) => !p.gone), gone = t.plants2.filter((p) => p.gone);
+    if (!act.length && !gone.length) return "";
+    const nm = (p) => `<button type="button" class="plname${s.plHist === p.id ? " on" : ""}" data-plhist="${esc(p.id)}" aria-expanded="${s.plHist === p.id}">${esc(p.name)}</button>`;
+    const grid = act.some((p) => p.cells.length) ? `<div class="plmap" role="group" aria-label="Tank Map, Seen From Above">${PL_CELLS.map((c) => `<div class="plcell"><span class="plcl">${PL_CELL_NAME[c]}</span>${act.filter((p) => p.cells.includes(c)).map(nm).join("")}</div>`).join("")}</div><div class="muted small">Seen from above, back of the tank at the top. Tap a plant for its history.</div>` : "";
+    const strip = (label, xs) => (xs.length ? `<div class="plstrip"><span class="plcl">${label}</span>${xs.map(nm).join("")}</div>` : "");
+    const strips = PL_TAGS.map(([k, n]) => strip(n, act.filter((p) => p.tags.includes(k)))).join("") + strip("Not Placed Yet", act.filter((p) => !p.cells.length && !p.tags.length));
+    const hp = s.plHist && t.plants2.find((p) => p.id === s.plHist);
+    const goneHtml = gone.length ? `<div class="muted small" style="margin-top:8px">Removed</div>${gone.map((p) => `<div class="kv"><span>${nm(p)} <span class="muted small">${realDate(p.gone) ? `Removed ${esc(prettyShort(p.gone))}` : "Removed"}</span></span><span><button type="button" class="link" data-plrestore="${esc(p.id)}" ${s.busy ? "disabled" : ""}>↩️ Restore</button></span></div>`).join("")}` : "";
+    return `${this._sect("Tank Map")}${grid}${strips}${act.length ? "" : `<div class="muted small">No plants in the tank now. ✏️ Edit to add one.</div>`}${hp ? this._plHistHtml(t, hp) : ""}${goneHtml}`;
+  }
+  // a plant's history: when it was added and its trims (linked by its id, so a rename keeps them; older trims by name)
+  _plHistHtml(t, p) {
+    const nk = p.name.trim().toLowerCase();
+    const trims = t.logs.filter((l) => l._d.type === "trim" && (Array.isArray(l._d.plantIds) ? l._d.plantIds.map(String).includes(p.id) : String(l._d.what || "").split(",").map((x) => x.trim().toLowerCase()).includes(nk))).slice().reverse();
+    return `<div class="plhist" role="region" aria-label="History Of ${esc(p.name)}"><div class="plhh"><b>${esc(p.name)}</b><button type="button" class="link" id="plhistclose">Close</button></div>
+      <div class="kv"><span>Where</span><span>${esc(plWhere(p)) || `<span class="muted">Not Placed Yet</span>`}</span></div>
+      <div class="kv"><span>Added</span><span>${p.added ? esc(pretty(p.added)) : `<span class="muted">Not Recorded</span>`}</span></div>
+      ${p.gone ? `<div class="kv"><span>Removed</span><span>${realDate(p.gone) ? esc(pretty(p.gone)) : "Yes"}</span></div>` : ""}
+      ${p.note ? `<div class="kv"><span>Note</span><span>${esc(p.note)}</span></div>` : ""}
+      <div class="kv"><span>Trims</span><span>${trims.length ? `${trims.length} · Last ${esc(trims[0]._d.date ? pretty(trims[0]._d.date) : "(No Date)")}` : "None Logged Yet"}</span></div>
+      ${trims.slice(0, 20).map((l) => `<div class="kv small"><span>${esc(l._d.date ? pretty(l._d.date) : "No Date")}</span><span>${esc([l._d.what, l._d.note].filter(Boolean).join(" · "))}</span></div>`).join("")}</div>`;
+  }
+  // Restore in the tank popup's Removed list: saves at once
+  async _plRestore(t, id) {
+    const s = this._state; if (s.busy) return;
+    const raw = parse((this._items(F_TANKS).find((x) => x.uid === t.uid) || {}).description);
+    const arr = Array.isArray(raw.plants2) ? raw.plants2 : [];
+    const p = arr.find((x) => x && typeof x === "object" && String(x.id) === String(id));
+    if (!p || !p.gone) { this._refuse("That Plant Isn't In The Removed List Any More"); return; }
+    if (arr.some((x) => x && typeof x === "object" && x !== p && !x.gone && txt(x.name).trim().toLowerCase() === txt(p.name).trim().toLowerCase())) { this._refuse(`${txt(p.name)} Is Already In The Plant List`); return; }
+    const next = arr.map((x) => (x === p ? (({ gone, ...keep }) => keep)(x) : x));
+    s.busy = t.uid; this._render();
+    const res = await this._script("fish_tank_update", { tank: t.id, changes: { plants2: next } });
+    s.busy = null;
+    this._toast(res.ok ? `✅ Restored ${txt(p.name)}` : `⚠️ Not Saved: ${res.error}`);
+    this._render();
+  }
   _editTankHtml(t, isNew = false) {
     const v = (k) => esc(t[k] ?? "");
     const inp = (id, label, ph) => `<label>${label}<input id="ed_${id}" value="${v(id)}" placeholder="${esc(ph || "")}"></label>`;
@@ -1818,8 +2023,9 @@ class FishRoomCard extends RoomCardBase {
       <div class="row2"><label>Feed Every (Days, Blank = No Schedule)<input id="ed_feedDays" inputmode="numeric" value="${+t.feedDays > 0 ? esc(t.feedDays) : ""}"></label>${inp("food", "Usual Food", "e.g. pellets")}</div>
       <div class="esec"><div class="elabel">Fasting Days</div><div class="days" id="ed_fast">${WDAYS.map((d) => `<label class="day"><input type="checkbox" value="${d}" ${(t.fastDays || []).includes(d) ? "checked" : ""}><span>${d}</span></label>`).join("")}</div></div>
       ${rowsBlock("dose", "Regular Doses", t.doses || [], "Each regular dose gets a one-tap button on the tank.")}
-      <details class="morenotes" ${["stock", "equipment", "lights", "plants", "notes"].some((k) => String(t[k] || "").trim()) ? "open" : ""}><summary>More Notes (Stock, Equipment, Lights, Plants, Notes)</summary>
-      ${ta("stock", "Stock Notes", 2)}${ta("equipment", "Equipment Notes", 2)}${ta("lights", "Lights", 2)}${ta("plants", "Plants", 3)}${ta("notes", "Notes", 4)}</details>
+      ${this._plantsEdHtml(t, isNew)}
+      <details class="morenotes" ${["stock", "equipment", "lights", "notes"].some((k) => String(t[k] || "").trim()) ? "open" : ""}><summary>More Notes (Stock, Equipment, Lights, Notes)</summary>
+      ${ta("stock", "Stock Notes", 2)}${ta("equipment", "Equipment Notes", 2)}${ta("lights", "Lights", 2)}${ta("notes", "Notes", 4)}</details>
       <div class="row2 savebar"><button class="primary alt" id="edcancel">Cancel</button><button class="primary" id="edsave" ${this._state.busy === "tank" ? "disabled" : ""}>Save</button></div>
     </div></div>`;
   }
@@ -1827,7 +2033,7 @@ class FishRoomCard extends RoomCardBase {
     const r = this.shadowRoot, s = this._state;
     if (s.busy) return; // a second tap while the first save is running
     const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
-    const fields = {}; ["name", "group", "line", "started", "startedNote", "stock", "equipment", "lights", "plants", "notes"].forEach((k) => { fields[k] = g(`ed_${k}`); });
+    const fields = {}; ["name", "group", "line", "started", "startedNote", "stock", "equipment", "lights", "notes"].forEach((k) => { fields[k] = g(`ed_${k}`); });
     const rows = (kind) => [...r.querySelectorAll(`#rows_${kind} .erow`)];
     const rv = (row, cls) => { const el = row.querySelector(`.${cls}`); return el ? el.value.trim() : ""; };
     const bad = (x) => { if (x.err) this._toast(x.err); return !!x.err; };
@@ -1914,6 +2120,24 @@ class FishRoomCard extends RoomCardBase {
       doses.push({ what, ...(a.v != null ? { amount: a.v } : {}), unit: rv(row, "r-unit"), ...(ev.v ? { every: ev.v } : {}) });
     }
     fields.doses = doses;
+    // plants: the list as edited in the Plants section ("null": the tank has no list yet and none was made here)
+    let pl = null; try { pl = JSON.parse(r.getElementById("ed_plants2")?.value || "null"); } catch (e) { pl = null; }
+    if (Array.isArray(pl)) {
+      const names = [], list = [];
+      for (const p0 of pl) {
+        if (!p0 || typeof p0 !== "object") continue;
+        const name = String(p0.name || "").trim();
+        if (!name) { this._refuse("A Plant Has No Name"); return; }
+        if (name.length > 200) { this._refuse("Plant Names Can Be Up To 200 Characters"); return; }
+        if (!p0.gone && names.includes(name.toLowerCase())) { this._refuse(`"${name}" is in the plant list twice. Give each a different name.`); return; }
+        if (!p0.gone) names.push(name.toLowerCase());
+        const p = { ...p0, name }, note = String(p.note || "").trim();
+        if (note) p.note = note; else delete p.note;
+        list.push(p);
+      }
+      // a tank that never had a plant list gets one only when something is in it, or the note's plants were skipped on purpose
+      if (list.length || Array.isArray(rawT.plants2) || r.getElementById("rows_pl")?.dataset.skip === "1") fields.plants2 = list;
+    }
     // don't write empty lists onto tanks that never had them
     ["waterParams", "fastDays", "doses"].forEach((k) => { if (!fields[k].length && !(Array.isArray(rawT[k]) && rawT[k].length)) delete fields[k]; });
     if (!fields.name) { this._refuse("Give It A Name"); return; }
@@ -1982,7 +2206,7 @@ class FishRoomCard extends RoomCardBase {
     if (planned !== !!t.planned) ch.planned = planned;
     // a row list that differs only by empty values or field order is not a change
     const rowsKey = (a) => JSON.stringify((Array.isArray(a) ? a : []).map((x) => Object.entries(x || {}).filter(([, v]) => v != null).sort((p, q) => (p[0] < q[0] ? -1 : 1))));
-    ["livestock", "equipmentList", "doses", "waterParams"].forEach((k) => { if (ch[k] && rowsKey(ch[k]) === rowsKey(raw[k])) delete ch[k]; });
+    ["livestock", "equipmentList", "doses", "waterParams", "plants2"].forEach((k) => { if (ch[k] && rowsKey(ch[k]) === rowsKey(raw[k]) && (k !== "plants2" || Array.isArray(raw[k]))) delete ch[k]; }); // (an empty plant list made on purpose is a change)
     if (!Object.keys(ch).length) { this._toast("No Changes"); s.editing = null; this._render(); return; }
     s.busy = "tank"; this._render();
     // a count changed by hand is also logged as a Count entry, so the history explains every number (a renamed row is not a count change)
@@ -2590,6 +2814,8 @@ class FishRoomCard extends RoomCardBase {
       const usePick = F_PICK.includes(ev);
       const otherLbl = F_PICK_NEW.includes(ev) ? "➕ New Kind" : "Something Else";
       const lsNames = t.livestock.map((x) => x.name);
+      const actPl = Array.isArray(t.plants2) ? t.plants2.filter((p) => !p.gone) : [];
+      const trimSel = (s.trimSel || []).filter((id) => actPl.some((p) => p.id === id));
       // the category this animal was logged with last time (any tank), if any
       const catOfName = (n) => { let best = null; for (const l of this._items(F_LOG)) { const d = parse(l.description); if (d && d.cat && CATS.includes(d.cat) && nameKey(d.what) === nameKey(n) && (!best || (d.sortKey || 0) > (best.sortKey || 0))) best = d; } return best ? best.cat : ""; };
       const selVal = usePick ? (s.whatSel && (s.whatSel === "__other__" || lsNames.includes(s.whatSel)) ? s.whatSel : (lsNames[0] || "__other__")) : "";
@@ -2606,7 +2832,9 @@ class FishRoomCard extends RoomCardBase {
       // an animal picked from the tank: its category is known (the one used for it before, else a good guess), so it isn't asked;
       // "Change" opens the list
       const catAuto = ev !== "expense" && usePick && selVal && selVal !== "__other__" && !s.catOpen;
-      const box = (f) => f === "cat" && catAuto
+      // Trim: pick any of the tank's plants (several at once), or type something else
+      const trimBox = () => `<div class="lf trimwhat"><span id="trimlbl">${esc(lbl("what"))}</span>${actPl.length ? `<div class="seg wrap" role="group" aria-labelledby="trimlbl">${actPl.map((p) => `<button type="button" class="segb${trimSel.includes(p.id) ? " on" : ""}" data-trimpl="${esc(p.id)}" aria-pressed="${trimSel.includes(p.id)}">${esc(p.name)}</button>`).join("")}</div>` : ""}<input id="f_what" list="whatlist" aria-label="${actPl.length ? "Something Else (Optional)" : esc(lbl("what"))}" placeholder="${actPl.length ? "Something else (optional)" : "e.g. Rotala"}"></div>`;
+      const box = (f) => f === "what" && ev === "trim" ? trimBox() : f === "cat" && catAuto
         ? `<div class="muted small catline">Category: ${esc(catPick || catFor(t, selVal))} <button class="link" id="f_catchg">Change</button><input type="hidden" id="f_cat" value="${esc(catPick || catFor(t, selVal))}"></div>`
         : `<label class="lf">${esc(lbl(f))}${ctl(f)}</label>`;
       const pairs = [["count", "price"], ["amount", "unit"]];
@@ -2618,13 +2846,13 @@ class FishRoomCard extends RoomCardBase {
         return box(f);
       }).join("")
         + (ev === "test" ? `<div class="inputs">${t.wp.map((p) => { const u = p.k === "temp" && p.unit == null ? `°${this._tempUnit()}` : wpUnit(p); return `<label class="tlab"><span class="tlname">${esc(wpName(p))}${u ? ` (${esc(u)})` : ""}</span><input id="f_p_${esc(p.k)}" inputmode="decimal" aria-label="${esc(wpName(p))}" placeholder="${esc(wpName(p))}${hasRange(p) ? ` (${esc(rangeTxt(p))})` : ""}"></label>`; }).join("")}</div>` : "")
-        + `<datalist id="whatlist">${(ev === "filter" ? t.gear.map((g) => g.name) : ev === "dose" ? [...new Set(t.doses.map((d) => d.what).concat(FERTS))] : ev === "treat" ? [...new Set(t.logs.filter((l) => l._d.type === "treat" && l._d.what).map((l) => l._d.what))] : ev === "feed" ? [t.food].filter(Boolean) : lsNames).map((n) => `<option value="${esc(n)}">`).join("")}</datalist>`;
+        + `<datalist id="whatlist">${(ev === "filter" ? t.gear.map((g) => g.name) : ev === "trim" ? actPl.map((p) => p.name) : ev === "dose" ? [...new Set(t.doses.map((d) => d.what).concat(FERTS))] : ev === "treat" ? [...new Set(t.logs.filter((l) => l._d.type === "treat" && l._d.what).map((l) => l._d.what))] : ev === "feed" ? [t.food].filter(Boolean) : lsNames).map((n) => `<option value="${esc(n)}">`).join("")}</datalist>`;
       const logFormHtml = `<select id="ev" aria-label="What To Log">${Object.keys(F_LABEL).map((k) => `<option value="${k}" ${k === ev ? "selected" : ""}>${F_LABEL[k]}</option>`).join("")}</select>
-        ${fieldHtml}<label class="lf">${ev === "note" ? "Note" : "Note (Optional)"}<input id="fnote"></label><label class="lf">Date<input id="fdate" type="date" value="${todayStr()}"></label>
+        ${fieldHtml}<label class="lf">${ev === "note" ? "Note" : "Note (Optional)"}<input id="fnote"${ev === "trim" ? ' placeholder="e.g. 20 stems, 10 sold"' : ""}></label><label class="lf">Date<input id="fdate" type="date" value="${todayStr()}"></label>
         <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log</button>`;
       const presetName = (WPRESETS.find((x) => x[0] === t.waterPreset) || [])[1];
       const feedInfo = t.feedDays ? `Every ${t.feedDays} Day${t.feedDays === 1 ? "" : "s"}${t.food ? ` · ${t.food}` : ""}${t.fastDays.length ? ` · Fasting ${t.fastDays.join(", ")}` : ""}` : t.food ? `${t.food} (No Schedule)` : "";
-      const info = [["Water Preset", presetName], ["Feeding", feedInfo], ["Regular Doses", t.doses.map((d) => `${d.what}${d.amount != null ? ` ${fmtNum(d.amount)}` : ""}${d.unit ? ` ${d.unit}` : ""}`).join(", ")], ["Stock Notes", t.stock], ["Equipment Notes", t.equipment], ["Lights", t.lights], ["Plants", t.plants], ["Line", t.line], ["Founders", t.founders], ["Water Changes", String(t.wcDays) === "0" ? "Only As Needed (No Schedule)" : `Every ${t.wcDays || 30} Days`]]
+      const info = [["Water Preset", presetName], ["Feeding", feedInfo], ["Regular Doses", t.doses.map((d) => `${d.what}${d.amount != null ? ` ${fmtNum(d.amount)}` : ""}${d.unit ? ` ${d.unit}` : ""}`).join(", ")], ["Stock Notes", t.stock], ["Equipment Notes", t.equipment], ["Lights", t.lights], [Array.isArray(t.plants2) ? "Plants Note" : "Plants", t.plants], ["Line", t.line], ["Founders", t.founders], ["Water Changes", String(t.wcDays) === "0" ? "Only As Needed (No Schedule)" : `Every ${t.wcDays || 30} Days`]]
         .filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("") + (t.notes ? `<div class="notes">${esc(t.notes)}</div>` : "");
       const recentN = Math.max(12, +s.recentN || 12), recent = t.logs.slice().reverse().slice(0, recentN);
       const moreHtml = t.logs.length > recentN ? `<div class="muted small" style="margin-top:8px">Showing the newest ${recentN} of ${t.logs.length}</div><button class="primary alt wide" id="recentmore" style="min-height:44px;margin-top:6px">Show More</button>` : "";
@@ -2652,7 +2880,7 @@ class FishRoomCard extends RoomCardBase {
       const quickHtml = t.archived ? `<div class="banner">🗄️ Archived. Its history is kept.</div><button class="primary wide" data-unarch="1">♻️ Unarchive</button>`
         : t.planned ? `<button class="primary wide" data-start="1" ${busy ? "disabled" : ""}>▶️ Start This Tank</button>`
         : `<div class="quick three">${[20, 30, 50].map((p) => `<button class="qb" data-wc="${p}" aria-label="${p}% WC, Water Change" ${busy ? "disabled" : ""}>💧 ${p}% WC</button>`).join("")}</div>
-        <div class="quick three"><button class="qb" data-feed="1" ${busy ? "disabled" : ""}>🍽️ Fed</button><button class="qb" data-test="1">📊 Test</button><button class="qb" data-ft="filter" ${busy ? "disabled" : ""}>🧽 Filter</button><button class="qb" data-ft="trim" ${busy ? "disabled" : ""}>✂️ Trim</button><button class="qb" data-treat="1">💊 Treat</button>${t.doses.map((d, i) => `<button class="qb" data-dose="${i}" aria-label="Dosed ${esc(d.what)}" ${busy ? "disabled" : ""}>🧪 ${esc(d.what)}</button>`).join("")}${t.doses.length ? "" : `<button class="qb" data-ft="dose" ${busy ? "disabled" : ""}>🧪 Dosed</button>`}${molters.map((w) => `<button class="qb" data-molt="${esc(w)}" aria-label="${esc(w)} Molted" ${busy ? "disabled" : ""}>🦐 ${molters.length === 1 ? "Molted" : esc(w)}</button>`).join("")}</div>${treatHtml}`;
+        <div class="quick three"><button class="qb" data-feed="1" ${busy ? "disabled" : ""}>🍽️ Fed</button><button class="qb" data-test="1">📊 Test</button><button class="qb" data-ft="filter" ${busy ? "disabled" : ""}>🧽 Filter</button>${actPl.length ? `<button class="qb" data-trimform="1">✂️ Trim</button>` : `<button class="qb" data-ft="trim" ${busy ? "disabled" : ""}>✂️ Trim</button>`}<button class="qb" data-treat="1">💊 Treat</button>${t.doses.map((d, i) => `<button class="qb" data-dose="${i}" aria-label="Dosed ${esc(d.what)}" ${busy ? "disabled" : ""}>🧪 ${esc(d.what)}</button>`).join("")}${t.doses.length ? "" : `<button class="qb" data-ft="dose" ${busy ? "disabled" : ""}>🧪 Dosed</button>`}${molters.map((w) => `<button class="qb" data-molt="${esc(w)}" aria-label="${esc(w)} Molted" ${busy ? "disabled" : ""}>🦐 ${molters.length === 1 ? "Molted" : esc(w)}</button>`).join("")}</div>${treatHtml}`;
       const statusHtml = `<div class="kv"><span>Last Water Change</span><span>${t.lastWc ? `${pretty(t.lastWc._d.date)}${t.lastWc._d.pct ? ` · ${esc(t.lastWc._d.pct)}%` : ""}` : "—"}</span></div>
         <div class="kv"><span>Last Filter Clean</span><span>${t.lastFilter ? `${pretty(t.lastFilter._d.date)}${t.lastFilter._d.what ? ` · ${esc(t.lastFilter._d.what)}` : ""}` : "—"}</span></div>
         <div class="kv"><span>Last Tested</span><span>${t.lastTest ? `${pretty(t.lastTest._d.date)} (${esc(agoT(t.lastTest._d.date))})` : "—"}</span></div>
@@ -2680,7 +2908,7 @@ class FishRoomCard extends RoomCardBase {
         const dueTxt = !due ? "" : due.never ? "" : due.late ? `Overdue ${-due.left} Day${due.left === -1 ? "" : "s"}` : due.left === 0 ? "Due Today" : `Due In ${due.left} Day${due.left === 1 ? "" : "s"}`;
         return `<div class="kv"><span>🧪 ${esc(x.what)}</span><span>${lastD ? `Last ${esc(pretty(lastD))} (${esc(agoT(lastD))})` : `<span class="muted">Never Logged</span>`}${dueTxt ? `<br><span class="small ${due.late ? "neg" : due.left === 0 ? "warnc" : "muted"}">${dueTxt}</span>` : ""}</span></div>`;
       }).join("")}`;
-      const blocksHtml = `${this._sect("Livestock")}${lsHtml}${waterHtml}${doseHist}${t.gear.length ? `${this._sect("Equipment")}${gearHtml}` : ""}`;
+      const blocksHtml = `${this._sect("Livestock")}${lsHtml}${this._tankMapHtml(t)}${waterHtml}${doseHist}${t.gear.length ? `${this._sect("Equipment")}${gearHtml}` : ""}`;
       modal = this._itemModalHtml({
         titleHtml: esc(t.name),
         subtitle: t.archived ? "Archived" : `${t.statusText}${t.nextWc ? ` · Next ${prettyIn(t.nextWc, true)}` : ""}`,
@@ -2806,7 +3034,7 @@ class FishRoomCard extends RoomCardBase {
       r.getElementById("edsave")?.addEventListener("click", () => this._saveTank(null));
       r.getElementById("edsave2")?.addEventListener("click", () => this._saveTank(null));
     }
-    r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.open, modal: null, ev: "note", confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, wparam: null, recentN: 12, fcatSet: false }); this._render(); }));
+    r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.open, modal: null, ev: "note", confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, wparam: null, recentN: 12, fcatSet: false, plHist: null, trimSel: [] }); this._render(); }));
     r.getElementById("moneypref")?.addEventListener("change", (e) => this._setMoneyPref(e.target.value));
     // tank size: the volume the dimensions make, kept up to date while typing
     ["ed_volume", "ed_volumeUnit", "ed_dimL", "ed_dimW", "ed_dimH", "ed_dimUnit"].forEach((id) => { const el = r.getElementById(id); if (el) { el.addEventListener("input", () => this._volHint()); el.addEventListener("change", () => this._volHint()); } });
@@ -2831,8 +3059,25 @@ class FishRoomCard extends RoomCardBase {
         if (el.classList.contains("r-kind")) { const ev = row.querySelector(".r-every"); if (ev) ev.placeholder = GEAR_DAYS[el.value] || "—"; }
       });
     }
+    // the Plants section of Add / Edit Tank
+    if (rowsHost && r.getElementById("rows_pl")) {
+      rowsHost.addEventListener("click", (e) => this._plClick(e));
+      rowsHost.addEventListener("input", (e) => this._plInput(e));
+    }
     if (!t) return;
-    r.getElementById("ev")?.addEventListener("change", (e) => { s.ev = e.target.value; s.whatSel = null; s.fcatSet = false; s.catOpen = false; this._skipIds = /^f_(unit|cat)$/; this._render(); });
+    // Tank Map: a plant's history, Restore, and checking the plants read from the old note (in Edit Tank)
+    r.getElementById("plreview")?.addEventListener("click", () => { s.editing = t.uid; this._render(); this.shadowRoot.getElementById("rows_pl")?.scrollIntoView({ block: "start" }); });
+    r.querySelectorAll("[data-plhist]").forEach((el) => el.addEventListener("click", () => { s.plHist = s.plHist === el.dataset.plhist ? null : el.dataset.plhist; this._render(); }));
+    r.getElementById("plhistclose")?.addEventListener("click", () => { s.plHist = null; this._render(); });
+    r.querySelectorAll("[data-plrestore]").forEach((el) => el.addEventListener("click", () => this._plRestore(t, el.dataset.plrestore)));
+    // Trim: the plants picked (kept as tapped; the form isn't redrawn)
+    r.querySelectorAll("[data-trimpl]").forEach((el) => el.addEventListener("click", () => {
+      const id = el.dataset.trimpl, cur = s.trimSel || [];
+      s.trimSel = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
+      const on = s.trimSel.includes(id); el.classList.toggle("on", on); el.setAttribute("aria-pressed", String(on));
+    }));
+    r.querySelector("[data-trimform]")?.addEventListener("click", () => { s.ev = "trim"; s.whatSel = null; s.trimSel = []; this._skipIds = /^f_(unit|cat)$/; this._render(); this.shadowRoot.getElementById("ev")?.scrollIntoView({ block: "center" }); });
+    r.getElementById("ev")?.addEventListener("change", (e) => { s.ev = e.target.value; s.whatSel = null; s.trimSel = []; s.fcatSet = false; s.catOpen = false; this._skipIds = /^f_(unit|cat)$/; this._render(); });
     // the category follows the animal picked until it is set by hand
     r.getElementById("f_cat")?.addEventListener("change", () => { s.fcatSet = true; });
     r.getElementById("f_catchg")?.addEventListener("click", () => { s.catOpen = true; this._skipIds = /^f_cat$/; this._render(); });
@@ -2933,6 +3178,16 @@ class FishRoomCard extends RoomCardBase {
         }
         if (!Object.keys(extra).length) { this._refuse("Enter At Least One Test Result"); return; }
       }
+      if (ev === "trim") {
+        // the plants picked, plus any typed name that is one of the tank's plants: linked by id (their history shows the trim)
+        const act = Array.isArray(t.plants2) ? t.plants2.filter((p) => !p.gone) : [];
+        const picked = (s.trimSel || []).map((id) => act.find((p) => p.id === id)).filter(Boolean);
+        const typed = String(d.what || "").split(",").map((x) => x.trim()).filter(Boolean);
+        for (const w of typed) { const p = act.find((x) => x.name.trim().toLowerCase() === w.toLowerCase()); if (p && !picked.includes(p)) picked.push(p); }
+        const names = [...picked.map((p) => p.name), ...typed.filter((w) => !picked.some((p) => p.name.trim().toLowerCase() === w.toLowerCase()))];
+        if (names.length) d.what = names.join(", "); else delete d.what;
+        if (picked.length) extra.plantIds = picked.map((p) => p.id);
+      }
       if (Object.keys(extra).length) { d.extra = extra; d.detail = detail; }
       const note = v("fnote"); if (note) d.note = note;
       if (ev === "note" && !note) { this._refuse("Type The Note First"); return; }
@@ -2967,13 +3222,13 @@ class FishRoomCard extends RoomCardBase {
       const suffix = !usePick || ev === "molt" ? "" : matched ? this._countNote(t, ev, d.what || only, d.count) : makesRow ? ` · ${d.what} added to this tank's livestock` : " · no livestock count changed";
       if (await this._logVia("fish_log", d, key, F_LOG, suffix)) {
         // clear the log form only (an entry being edited below, or the Ask box, keeps what was typed) and put its date back on today
-        this._skipIds = /^(f_|fnote$|fdate$)/; s.whatSel = null; s.fcatSet = false; s.catOpen = false;
+        this._skipIds = /^(f_|fnote$|fdate$)/; s.whatSel = null; s.fcatSet = false; s.catOpen = false; s.trimSel = [];
         this._render();
         return true;
       }
       return false;
     };
-    const logSig = () => JSON.stringify([...this.shadowRoot.querySelectorAll("#ev, [id^=f_], #fnote, #fdate")].map((el) => [el.id, el.value]));
+    const logSig = () => JSON.stringify([...this.shadowRoot.querySelectorAll("#ev, [id^=f_], #fnote, #fdate")].map((el) => [el.id, el.value]).concat([["trim", s.trimSel || []]]));
     r.getElementById("logbtn")?.addEventListener("click", this._once(`${key}|log`, () => submitLog(), logSig));
   }
 }
@@ -3040,6 +3295,31 @@ const F_THEME = `
 .erow .rfl { font-size: .78em; opacity: .7; }
 .erow > .rx { align-self: end; }
 details.morenotes { margin: 12px 0 4px; }
+/* plants: list rows, the tap grid, the Tank Map */
+.plmini { display: inline-grid; grid-template-columns: repeat(3, 7px); gap: 1px; vertical-align: middle; flex: none; }
+.plmini i { width: 7px; height: 7px; border-radius: 1px; background: rgba(124,196,255,.14); }
+.plmini i.on { background: var(--t-ok); }
+.plrow { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin-bottom: 6px; padding: 8px 10px; text-align: left; border: 1px solid var(--t-line); border-radius: 12px; background: rgba(124,196,255,.04); color: inherit; font: inherit; cursor: pointer; }
+.plrow .pln { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.plrow .plt { flex: 0 1 auto; text-align: right; }
+.pled { border: 1px solid var(--t-accent); border-radius: 12px; padding: 10px; margin-bottom: 8px; }
+.plgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; max-width: 240px; margin: 4px 0; }
+.plc { min-height: 44px; border-radius: 8px; border: 1px solid var(--t-line); background: rgba(124,196,255,.05); color: #04161c; font: inherit; font-weight: 700; cursor: pointer; }
+.plc.on { background: var(--t-ok); border-color: var(--t-ok); }
+.plbar { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.plbar .primary { margin-left: auto; min-height: 40px; padding: 6px 18px; }
+.phbtn { min-height: 40px; min-width: 44px; border-radius: 10px; border: 1px solid var(--t-line); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.plreview { border: 1px solid var(--t-warn); border-radius: 12px; padding: 10px; margin-bottom: 8px; }
+.plmap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 6px 0 4px; }
+.plcell, .plstrip { border: 1px solid var(--t-line); border-radius: 8px; padding: 4px 6px; min-height: 44px; background: rgba(124,196,255,.04); display: flex; flex-wrap: wrap; gap: 2px 6px; align-content: flex-start; min-width: 0; }
+.plstrip { margin-top: 4px; align-items: center; }
+.plcl { width: 100%; font-size: .72em; opacity: .65; }
+.plstrip .plcl { width: auto; margin-right: 4px; }
+.plname { background: none; border: 0; padding: 2px 0; min-height: 28px; color: var(--t-sky); font: inherit; font-size: .88em; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.plname.on { text-decoration: underline; }
+.plhist { border: 1px solid var(--t-accent); border-radius: 12px; padding: 8px 10px; margin: 8px 0; }
+.plhh { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.trimwhat { display: block; }
 details.morenotes > summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 .savebar { margin-top: 12px; }
 .erow .rpaid { grid-column: 1 / 3; }

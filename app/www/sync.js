@@ -124,6 +124,14 @@
         out.livestock = out.livestock.concat([y]); changed = true;
       }
     }
+    // plants (plants2): joined by id like livestock rows; the winner's version of a plant stays, plants only the other side
+    // has are added (a plant removed there is kept with its `gone` date, so it still shows as Removed)
+    if (Array.isArray(l.plants2) && l.plants2.length) {
+      const wp = Array.isArray(w.plants2) ? w.plants2 : [];
+      const ids = new Set(wp.filter(obj).map((x) => String(x.id)));
+      const add = l.plants2.filter((y) => obj(y) && y.id != null && !ids.has(String(y.id)));
+      if (add.length) { out.plants2 = [...wp, ...add]; changed = true; }
+    }
     return changed ? { ...win, description: JSON.stringify(out) } : null;
   }
   // lostLists: lists whose phone files went missing: the last sync's memory of them is ignored, so their records are
