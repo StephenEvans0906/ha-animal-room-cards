@@ -83,7 +83,7 @@ const S = require("../app/www/sync.js");
     const out = h.st.lists.log.find((x) => P(x.description).move === "out"), inn = h.st.lists.log.find((x) => P(x.description).move === "in");
     h.st.lists.log = h.st.lists.log.filter((x) => x !== inn); await h.st.saveList("log"); await tick(40);
     h.toasts.length = 0; await delVia(h, out.uid);
-    assert.ok(/Other Half Not Found: Check Quarantine$/.test(h.last()) && !/Still In Recent/.test(h.last()), h.last());
+    assert.ok(/Only This Half Deleted: Its Other Half Isn't In Quarantine$/.test(h.last()) && !/Still In Recent/.test(h.last()), h.last());
   }
   // the second delete fails: a clear partial-failure toast
   {
