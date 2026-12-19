@@ -1,0 +1,35 @@
+# Known Issues
+
+These are rare cases, almost all of them when **two devices edit the same tank while out of sync** (for example,
+the phone offline and the dashboard used at the same time). Counts stay right in every case below unless it says
+otherwise; what can go wrong is a name or which row an entry is shown under. The fix in each case is a quick
+Count or rename on one device.
+
+## When two devices edit while out of sync
+- **A row removed on one device and renamed on the other:** after the sync the rename can be lost when the phone's
+  copy wins. The count is right.
+- **A chain of renames (A → B → C) on the losing device:** only the last name may survive, or the row may keep its
+  old name. The count is right.
+- **Two rows swapped by name on the dashboard while the phone was offline:** the phone may show the old names
+  until the next edit. Counts follow the rows, not the names.
+- **A row removed on one device while the other logs a Sale or Loss for it:** the row stays removed. Only an Added or
+  Count logged after the removal brings it back.
+- **Clocks that disagree between devices:** "newer wins" uses each device's clock. A device with a clock that's minutes
+  off can win or lose a same-minute edit the other way round.
+- **A rename on the losing device that matches an existing name:** the kept row becomes "Name 2".
+
+## Counts in unusual histories
+- **A one-row tank:** old entries with no fish name count toward the only row, judged when the row is first touched.
+  If a second row is added later, those old entries stay with the first row.
+- **Two rows with the same word in their names** (for example "Red Cherry" and "Red Cherry Grow-Outs"): an old
+  voice entry with only "cherry" goes to the first row containing the word.
+- **Text counts ("lots", "a few"):** a text count lasts until the next number Count. The day it starts uses the
+  device's time zone, so two devices in different time zones can disagree by a day on very old entries.
+- **A Count dated before older entries (backdated):** it applies at its own date; entries after it still count on top.
+  The Count's note may read oddly ("was N") because N is worked out at the time it was typed.
+- **More sold or lost than the row had, then a backdated Added:** the order of entries can make the row read lower than
+  expected. A Count fixes it.
+
+## Other
+- **Photos stay on the device** that took them (they're in that device's backups, not synced to Home Assistant).
+- **Pro can't be bought in the Play Store build yet:** Play Billing comes before the public release.
