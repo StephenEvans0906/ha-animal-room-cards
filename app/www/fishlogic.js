@@ -355,7 +355,9 @@
       merged.livestock = merged.livestock.map((x) => {
         if (!isObj(x) || !isObj(x.base) || typeof x.count !== "string" || x.count.trim() === "" || countOf(x.count) !== null) return x;
         const o = prev.find((y) => isObj(y) && ((ridOf(y) && ridOf(y) === ridOf(x)) || str(y.name) === str(x.name)));
-        return o && o.count === x.count && x.base.text === x.count ? x : { ...x, base: { ...x.base, text: x.count, textAt: now } };
+        if (o && o.count === x.count && x.base.text === x.count) return x;
+        const hist = Number(x.base.textAt) > 0 ? [...new Set([...(Array.isArray(x.base.textHist) ? x.base.textHist : []), Number(x.base.textAt)])] : x.base.textHist;
+        return { ...x, base: { ...x.base, text: x.count, textAt: now, ...(hist && hist.length ? { textHist: hist } : {}) } };
       });
       // rows taken out here are remembered (gone: their id, or the entries of one without), so a sync or an edit of an old
       // entry doesn't bring them back
@@ -592,10 +594,13 @@
   const textFrom = (base, tz) => (isObj(base) && Number(base.textAt) > 1 ? localDate(Number(base.textAt), tz) : "");
   // did the row show text where entry e sits in its history? From the day its text began until the first Count logged
   // after it (a Count before e in the history: e was against that number)
+  // (every time the text began counts: base.textHist holds the earlier starts, so typing it again doesn't undo an earlier period)
   const textOn = (x, base, entries, e, tz) => {
-    const since = isObj(base) && Number(base.textAt) > 0 ? Number(base.textAt) : 0;
-    if (textOf(x, base) === null || textFrom(base, tz) > str(e.date)) return false;
-    return !(entries || []).some((o) => isObj(o) && o !== e && o.type === "count" && (Number(o.ts) || 0) >= since && byWhen(o, e) < 0);
+    if (textOf(x, base) === null || !isObj(base)) return false;
+    const starts = [...(Array.isArray(base.textHist) ? base.textHist : []), base.textAt].map(Number).filter((v) => v > 0);
+    if (!starts.length) starts.push(0);
+    return starts.some((since) => (since <= 1 || localDate(since, tz) <= str(e.date))
+      && !(entries || []).some((o) => isObj(o) && o !== e && o.type === "count" && (Number(o.ts) || 0) >= since && byWhen(o, e) < 0));
   };
   const keepCount = (x, n, entries, base) => {
     const since = isObj(base) && Number(base.textAt) > 0 ? Number(base.textAt) : 0;
@@ -921,7 +926,7 @@
         if (!since.some((o) => o.type === "added" || o.type === "count")) { notes.push(`Removed ${str(x.name)} In ${tname}`); said.add(str(x.name)); return []; }
         gone.delete(r);
         notes.push(`Kept ${str(x.name)} In ${tname} (Logged Since It Was Removed)`); said.add(str(x.name));
-        return [{ ...x, count: null, base: { rid: r, n: null, ids: [], not: tl.filter((o) => live(o) && gone.has(str(o.id)) && ofRow(o, x, r)).map((o) => str(o.id)), made: true } }];
+        return [{ ...x, count: null, base: { rid: r, n: null, ids: [], not: tl.filter((o) => live(o) && ofRow(o, x, r) && (gone.has(str(o.id)) || (Number(o.ts) || 0) <= at)).map((o) => str(o.id)), made: true } }];
       });
       // 2. the phone's copy of the same row (same id): a base the sync lost comes back, and so does a rename the sync lost
       //    (the phone's name, when it renamed from this one), unless that would give two rows one name
@@ -948,9 +953,20 @@
         return { ...x, base: { ...ensureBase(x, { ...t, gone: [...gone], livestock: ls }, tl, now, r, true), rid: r } };
       });
       // 4. entries whose row (by id) is missing: the row comes back (the phone's copy if it has one)
-      const lost = {};
-      for (const o of tl) if (live(o) && given(o.rid) && !gone.has(str(o.rid)) && !gone.has(str(o.id)) && !ls.some((x) => ridOf(x) === str(o.rid))) (lost[str(o.rid)] = lost[str(o.rid)] || []).push(o);
+      //    (a row removed here comes back too when the other side logged an Added or a Count on it after the removal: counted
+      //    from those entries alone)
+      const lost = {}, after = (o) => given(o.rid) && gone.has(str(o.rid)) && (Number(o.ts) || 0) > (Number(goneAt[str(o.rid)]) || Infinity);
+      for (const o of tl) if (live(o) && given(o.rid) && (!gone.has(str(o.rid)) || after(o)) && !gone.has(str(o.id)) && !ls.some((x) => ridOf(x) === str(o.rid))) (lost[str(o.rid)] = lost[str(o.rid)] || []).push(o);
+      for (const rid of Object.keys(lost)) if (gone.has(rid) && !lost[rid].some((o) => o.type === "added" || o.type === "count")) delete lost[rid];
       for (const rid of Object.keys(lost)) {
+        if (gone.has(rid)) {
+          const g0 = Number(goneAt[rid]) || 0, first = lost[rid].slice().sort(byWhen)[0];
+          let name = str(first.row || first.what || "Animals");
+          for (let k = 2; ls.some((x) => isObj(x) && str(x.name) === name); k++) name = `${str(first.row || first.what)} ${k}`;
+          ls = ls.concat([{ name, count: null, base: { rid, n: null, ids: [], not: tl.filter((o) => live(o) && str(o.rid) === rid && (Number(o.ts) || 0) <= g0).map((o) => str(o.id)), made: true } }]);
+          gone.delete(rid); notes.push(`Kept ${name} In ${tname} (Logged Since It Was Removed)`); said.add(name);
+          continue;
+        }
         const m = mine.find((y) => ridOf(y) === rid), first = lost[rid].slice().sort(byWhen)[0];
         let name = m ? str(m.name) : str(first.row || first.what || "Animals");
         for (let k = 2; ls.some((x) => isObj(x) && str(x.name) === name); k++) name = `${m ? str(m.name) : str(first.row || first.what)} ${k}`;

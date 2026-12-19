@@ -48,6 +48,7 @@ Claude updates this queue after each report.
 | R5. Re-check the R4 blockers | docs/duet-recheck5.md | ✅ 2026-12-19, fixed |
 | R6. Re-check the R5 blockers | docs/duet-recheck6.md | ✅ 2026-12-19, fixed |
 | R7. Re-check the R6 blockers | docs/duet-recheck7.md | ✅ 2026-12-19, fixed |
-| R8. Re-check the R7 blockers | docs/duet-recheck8.md | |
+| R8. Re-check the R7 blockers | docs/duet-recheck8.md | ✅ 2026-12-19, fixed |
+| R9. Re-check the R8 blockers | docs/duet-recheck9.md | |
 
 When every item is ✅ and there's nothing new to run, say so and stop.
