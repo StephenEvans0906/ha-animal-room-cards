@@ -103,8 +103,15 @@
         else if (y.name !== x.name && Array.isArray(y.base.names) && y.base.names.includes(x.name) && !(Array.isArray(x.base.names) && x.base.names.includes(y.name)) && !w.livestock.some((v) => obj(v) && v.name === y.name)) {
           r = { ...x, name: y.name, base: { ...x.base, names: [...new Set([...(Array.isArray(x.base.names) ? x.base.names : []), ...y.base.names])].filter((nm) => nm !== y.name) } }; changed = true;
         }
-        const yt = y.base.text, yat = Number(y.base.textAt) || 0, rat = obj(r.base) ? Number(r.base.textAt) || 0 : 0;
-        if (typeof yt === "string" && yat > rat) { r = { ...r, count: yt, base: { ...r.base, text: yt, textAt: yat } }; changed = true; }
+        // text counts: the latest text wins, and every time either side set text is kept (textHist), so no text period is lost
+        if (obj(r.base) && (typeof y.base.text === "string" || Array.isArray(y.base.textHist))) {
+          const starts = (b) => [...(Array.isArray(b.textHist) ? b.textHist : []), ...(Number(b.textAt) > 0 ? [Number(b.textAt)] : [])].map(Number);
+          const yat = Number(y.base.textAt) || 0, rat = Number(r.base.textAt) || 0, newer = typeof y.base.text === "string" && yat > rat;
+          const all = [...new Set([...starts(r.base), ...starts(y.base)])].sort((p, q) => p - q), at = newer ? yat : rat;
+          const hist = all.filter((v) => v !== at);
+          const nb = { ...r.base, ...(newer ? { text: y.base.text, textAt: yat } : {}), ...(hist.length ? { textHist: hist } : {}) };
+          if (JSON.stringify(nb) !== JSON.stringify(r.base)) { r = { ...r, ...(newer ? { count: y.base.text } : {}), base: nb }; changed = true; }
+        }
         return r;
       });
       // a row the other side added (it has an id the winner doesn't know, wasn't removed here, and its name is free): kept

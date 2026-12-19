@@ -2115,7 +2115,8 @@ Object.assign(ARC, {
         // an entry of a row since removed (what and tank unchanged): only the entry changes, the row stays gone
         const orphan = given(e2.rid) ? !ls.some((x) => ridOf(x) === str(e2.rid)) : !retarget && Array.isArray(t.gone) && t.gone.includes(str(e2.id)) && !ls.some((x) => isObj(x) && str(x.name) === rowOf(e2, ls));
         if (onTank(e2, t.id) && LIVE_TYPES.includes(e2.type) && !orphan) {
-          let r = rowOf(retarget ? { ...e2, id: undefined, fx: undefined, source: undefined } : e2, ls); // a new animal / tank: by name, not by an old claim
+          // a new animal / tank: by name, not by an old claim; otherwise the row the entry was on (a type-only edit keeps it there)
+          let r = retarget ? rowOf({ ...e2, id: undefined, fx: undefined, source: undefined }, ls) : names.size ? [...names][0] : rowOf(e2, ls);
           if (!r || !ls.some((x) => isObj(x) && str(x.name) === r)) {
             // now an animal this tank doesn't have: Added / Count start its row (as logging it would); a Loss, Sale or Birth can't
             // an old entry no row matches, its animal and tank unchanged: just saved (a row is only started when the edit gives
@@ -2198,8 +2199,11 @@ Object.assign(ARC, {
         const since = tl.filter((o) => live(o) && !gone.has(str(o.id)) && ofRow(o, x, r) && (Number(o.ts) || 0) > at);
         if (!since.some((o) => o.type === "added" || o.type === "count")) { notes.push(`Removed ${str(x.name)} In ${tname}`); said.add(str(x.name)); return []; }
         gone.delete(r);
-        notes.push(`Kept ${str(x.name)} In ${tname} (Logged Since It Was Removed)`); said.add(str(x.name));
-        return [{ ...x, count: null, base: { rid: r, n: null, ids: [], not: tl.filter((o) => live(o) && ofRow(o, x, r) && (gone.has(str(o.id)) || (Number(o.ts) || 0) <= at)).map((o) => str(o.id)), made: true } }];
+        // (a new row of that name was added there meanwhile: this one gets the next free "Name 2")
+        let nm = str(x.name);
+        for (let k = 2; ls0.some((z) => isObj(z) && z !== x && str(z.name) === nm); k++) nm = `${str(x.name)} ${k}`;
+        notes.push(`Kept ${nm} In ${tname} (Logged Since It Was Removed)`); said.add(nm);
+        return [{ ...x, name: nm, count: null, base: { rid: r, n: null, ids: [], not: tl.filter((o) => live(o) && ofRow(o, x, r) && (gone.has(str(o.id)) || (Number(o.ts) || 0) <= at)).map((o) => str(o.id)), made: true } }];
       });
       // 2. the phone's copy of the same row (same id): a base the sync lost comes back, and so does a rename the sync lost
       //    (the phone's name, when it renamed from this one), unless that would give two rows one name

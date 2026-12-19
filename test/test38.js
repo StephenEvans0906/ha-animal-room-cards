@@ -108,6 +108,14 @@ const summaries = (arr) => arr.map((x) => x.summary).sort();
     assert.strictEqual(new Set(rids).size, rids.length, "no two rows share an id: " + J(toPh.livestock));
     assert.ok(toPh.livestock.some((r) => r.name === "Platy" && r.count === "lots"), "the row the phone added is kept");
   }
+  // Duet R9: every time either side set a text count is kept through the join (textHist)
+  {
+    const was = { tanks: [item("A", { id: "a", name: "A", livestock: [{ name: "Cherry", count: 60 }], updated: 1 })] };
+    const ha = { ...empty(), tanks: [item("A", { id: "a", name: "A", livestock: [{ name: "Cherry", count: 59, base: { rid: "r-a-cherry", n: 0, ids: [], own: [], text: "lots", textAt: 10 } }], updated: 9 })] };
+    const phone = { ...empty(), tanks: [item("A", { id: "a", name: "A", livestock: [{ name: "Cherry", count: "lots", base: { rid: "r-a-cherry", n: 0, ids: [], own: [], text: "lots", textAt: 50, textHist: [10] } }], updated: 5 })] };
+    const toPh = JSON.parse(S.planSync({ phone, ha, base: S.baseOf(was) }).phoneOps[0].description).livestock[0];
+    assert.strictEqual(toPh.count, "lots"); assert.strictEqual(toPh.base.textAt, 50); assert.deepStrictEqual(toPh.base.textHist, [10]);
+  }
   // later syncs: whichever side changed wins; both changed -> newer; tie -> Home Assistant
   {
     const was = { log: [item("X", { id: "x", updated: 1 }), item("Y", { id: "y", updated: 1 }), item("Z", { id: "z", updated: 1 }), item("T", { id: "t", updated: 1 })] };
