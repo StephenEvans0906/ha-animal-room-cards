@@ -4,7 +4,7 @@
 // Loss / Sale subtract, never below 0. A row with no baseline starts at 0. A Loss / Sale dated before there were
 // enough animals at that date (by this replay) is refused. Moves are a Loss on the source tank and an Added on the
 // destination, both dated with the move. The oracle is kept from this file's own record of entries (never from fx).
-// Checks: 1 random histories (every step), 2 typing order, 3 delete then re-add, 4 baseline, 5 review item cases, 6-16 later review repros.
+// Checks: 1 random histories (every step), 2 typing order, 3 delete then re-add, 4 baseline, 5 review item cases, 6-17 later review repros.
 // Deterministic (seeded); on failure prints the check, seed and a shrunk step list, then exits 1.
 const FL = require("../app/www/fishlogic.js");
 const J = JSON.stringify;
@@ -649,6 +649,33 @@ if (failures.length) { console.log(failures.join("\n")); console.log(`test71 FAI
     x.go(FL.fishLog, { tank: "a", type: "loss", what: "Neon", count: 1 }); chk("3 live", x.n("Neon"), 3);
     x.go(FL.fishLog, { tank: "a", type: "count", what: "Neon", count: 30 }); chk("3 a newer Count sets it", x.n("Neon"), 30);
     x.go(FL.fishLog, { tank: "a", type: "loss", what: "Neon", count: 3, date: "2026-10-02" }); chk("3 backdated before the Count", x.n("Neon"), 30); }
+}
+// ---- 17: Duet R5 repros ----
+{
+  const chk = (name, got, want) => { if (got !== want) failures.push(`FAIL check 17 (${name}): ${JSON.stringify(got)} != ${JSON.stringify(want)}`); };
+  const mk = (rows, log, t0 = 1797300000000) => {
+    const st = { n: 1 }, L = { tanks: [{ uid: "ta", summary: "A", status: "needs_action", description: JSON.stringify({ id: "a", name: "A", livestock: rows }) }],
+      log: log.map((d, k) => ({ uid: "o" + k, summary: "old", status: "needs_action", description: JSON.stringify({ tankId: "a", ts: k + 1, ...d }) })), supplies: [], deleted: [] };
+    let now = t0;
+    const go = (f, args) => { const r = f(L, args, { now: (now += 1000), tz: -420 }); if (r.result.ok) applyOps(L, r.ops, st); return r.result; };
+    const n = (nm) => { const r = JSON.parse(L.tanks[0].description).livestock.find((x) => x.name === nm); return r ? r.count : "none"; };
+    return { L, go, n };
+  };
+  // 1: a row with a kept difference reaches 0 when every animal is sold
+  { const x = mk([{ name: "Neon", count: 20 }], [{ id: "a1", type: "count", what: "Neon", count: 13, date: "2026-10-01" }]);
+    x.go(FL.fishLog, { tank: "a", type: "loss", what: "Neon", count: 15 }); chk("1 Loss 15 of 20", x.n("Neon"), 5);
+    x.go(FL.fishLog, { tank: "a", type: "sale", what: "Neon", count: 5, price: 5 }); chk("1 sold out", x.n("Neon"), 0); }
+  // 2: a "lots" row touched first on two devices: both date the text the same way (from its old history)
+  { const hist = [{ id: "c0", type: "count", what: "Cherry Shrimp", count: 40, date: "2026-10-01" }];
+    const p = mk([{ name: "Cherry Shrimp", count: "lots" }], hist), d = mk([{ name: "Cherry Shrimp", count: "lots" }], hist, 1797300500000);
+    p.go(FL.fishLog, { tank: "a", type: "sale", what: "Cherry Shrimp", count: 2, price: 4 }); d.go(FL.fishLog, { tank: "a", type: "added", what: "Cherry Shrimp", count: 2 });
+    const tp = JSON.parse(p.L.tanks[0].description).livestock[0].base, td = JSON.parse(d.L.tanks[0].description).livestock[0].base;
+    chk("2 same textAt", tp.textAt, td.textAt); chk("2 after the old Count", tp.textAt > 1, true); }
+  // 3: an old "lots" row with an old Count isn't frozen: a backdated Count before a later old Count doesn't win
+  { const x = mk([{ name: "Guppy", count: "lots" }], [{ id: "c1", type: "count", what: "Guppy", count: 15, date: "2026-10-20" }, { id: "c2", type: "count", what: "Guppy", count: 35, date: "2026-11-20" }]);
+    x.go(FL.fishLog, { tank: "a", type: "count", what: "Guppy", count: 40, date: "2026-11-01" }); const b = JSON.parse(x.L.tanks[0].description).livestock[0].base;
+    chk("3 live, not frozen", Array.isArray(b.ids) && b.ids.length, 0);
+    const r = x.go(FL.fishLog, { tank: "a", type: "loss", what: "Guppy", count: 5, date: "2026-10-30" }); chk("3 a valid Loss is allowed", r.ok, true); }
 }
 if (failures.length) { console.log(failures.join("\n")); console.log(`test71 FAILED (${failures.length} failure(s))`); process.exit(1); }
 console.log("test71 ok");

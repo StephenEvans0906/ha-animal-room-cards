@@ -567,7 +567,8 @@
     if (isObj(o.fx) && given(o.fx.tank) && !given(o.row) && o.type !== "count") return null;
     const i = given(o.what) ? rowIndex(rows, o.what) : -1;
     if (i >= 0) return str(rows[i].name);
-    if (!given(o.what)) return null;
+    // no animal named: voice (and every older build) used the only row of a one-row tank, except for an Added
+    if (!given(o.what)) return !given(o.rid) && !isObj(o.fx) && rows.length === 1 && o.type !== "added" ? str(rows[0].name) : null;
     if (cur(str(o.what)) !== str(o.what)) return cur(str(o.what));
     // an old or spoken name ("neon", "guppies", "Cardinals"): first the row voice (and every older build) picked for it, so
     // deleting it takes it back from that row; else the row it loosely means (plurals, a renamed row's old name)
@@ -601,19 +602,21 @@
     const live = entries.filter((o) => !(isObj(base) && (!given(o.id) ? !base.made : skip.has(str(o.id))))).sort(byWhen);
     // base.off: a row whose old history doesn't add up to the number it had keeps the difference (off), as of its last
     // entry then (base.at); a Count logged after that sets the number outright and the difference is gone
+    // (applied at that point, so entries after it, and a Count after it, work on the corrected number)
     const at = isObj(base) && base.off && isObj(base.at) ? base.at : null;
-    let reset = false;
+    let applied = !at;
+    const applyOff = () => { if (!applied) { applied = true; if (n !== null) n = Math.max(0, n + Number(base.off)); } };
     for (const o of live) {
-      if (upto && o !== upto && byWhen(o, upto) >= 0) break;
-      if (upto && o === upto) break;
+      if (upto && (o === upto || byWhen(o, upto) >= 0)) { if (byWhen(upto, at || upto) > 0) applyOff(); return n; }
+      if (!applied && byWhen(o, at) > 0) applyOff();
       if (!given(o.count)) continue;
       const c = toInt(o.count);
-      if (o.type === "count") { n = c; if (at && byWhen(o, at) > 0) reset = true; }
+      if (o.type === "count") n = c;
       else if (o.type === "added") n = (n === null ? 0 : n) + c;
       else if (o.type === "birth") n = n === null ? null : n + c;
       else n = n === null ? null : Math.max(0, n - c);
     }
-    if (at && !reset && n !== null && (!upto || byWhen(upto, at) > 0)) n = Math.max(0, n + Number(base.off));
+    if (!upto || byWhen(upto, at || upto) > 0) applyOff();
     return n;
   }
   // a row from before these rules: a starting number such that replaying ALL its entries gives the number it has now (so
@@ -633,14 +636,21 @@
     }
     const not = byName.filter((o) => gone.has(str(o.id))).map((o) => str(o.id));
     const rid = ridOver || ridFor(t, row.name, now);
-    const tx = typeof row.count === "string" && row.count.trim() !== "" && countOf(row.count) === null ? { text: row.count, textAt: Math.min(Number(now) || Date.now(), ...logs.filter((o) => isObj(o) && given(o.rid) && str(o.rid) === rid).map((o) => (Number(o.ts) || Infinity) - 1)) } : {};
+    const tx = typeof row.count === "string" && row.count.trim() !== "" && countOf(row.count) === null ? { text: row.count, textAt: Math.max(1, ...byName.map((o) => (Number(o.ts) || 0) + 1)) } : {};
     const mk = (b) => ({ rid, ...b, own: claim(), ...(not.length ? { not } : {}), ...tx });
     // entries already carrying the id this row gets (another device gave it that id): when this device logs or edits, the
     // number has them in it (the recount after a sync would have given the row its base otherwise), so they count in the
     // baseline like the rest of its history. Not in the recount's step 3: there they were logged on the other side, without it.
     const carry = noCarry ? [] : logs.filter((o) => isObj(o) && LIVE_TYPES.includes(o.type) && onTank(o, t.id) && given(o.rid) && str(o.rid) === rid && given(o.id) && !gone.has(str(o.id)));
     const n = countOf(row.count), seen = new Set(), mine = rowLog(logs, t, str(row.name)).concat(carry).filter((o) => given(o.id) && given(o.count) && !gone.has(str(o.id)) && !seen.has(o) && seen.add(o));
-    if (n === null) { if (replayCount({ n: null, ids: [] }, mine) === null) return mk({ n: null, ids: [] }); }
+    if (n === null) {
+      if (replayCount({ n: null, ids: [] }, mine) === null) return mk({ n: null, ids: [] });
+      // not counted ("lots") but with numbers in its history: a live start like any row (the text shows until a newer Count)
+      const sorted = mine.slice().sort(byWhen), fc = sorted.findIndex((o) => o.type === "count");
+      let b = 0;
+      if (fc >= 0) { const c0 = sorted[fc], m = /\(was (\d+)\)/i.exec(str(c0.note)), v = isObj(c0.fx) && typeof c0.fx.from === "number" ? c0.fx.from : m ? Number(m[1]) : given(c0.count) ? toInt(c0.count) : 0; b = Math.max(0, v - sorted.slice(0, fc).reduce((sum, o) => sum + effOf(o), 0)); }
+      return mk({ n: b, ids: [] });
+    }
     else {
       // a live start number, so later Counts keep setting the number. With a Count in the history every start replays to
       // today's number, so pick the likeliest: what the row had just before its first Count (that entry's "from", or the old
