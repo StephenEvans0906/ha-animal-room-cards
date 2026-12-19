@@ -1,0 +1,6 @@
+OK    J Community 75g / Cardinal Tetra: shows 6, sale 6 -> 0 (want 0) · 2026-12-18 · Community 75g · Sale · Cardinal Tetra · 6 · $1
+OK    J Community 75g / Corydoras: shows 4, loss 4 -> 0 (want 0) · 2026-12-18 · Community 75g · Loss · Corydoras · 4 · $1
+OK    J Shrimp Rack 2 / Blue Dream Shrimp: shows 31, sale 31 -> 0 (want 0) · 2026-12-18 · Shrimp Rack 2 · Sale · Blue Dream Shrimp · 31 · $1
+OK    Neon 20 (log explains 13): Loss 20 -> 0 (want 0) · 2026-12-18 · T · Loss · Neon · 20
+OK    same row: Loss 15 -> 5 (want 5)
+OK    same row: Count 0 -> 0 (want 0)

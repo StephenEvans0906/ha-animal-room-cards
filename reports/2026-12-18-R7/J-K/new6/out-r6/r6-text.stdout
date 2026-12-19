@@ -1,0 +1,48 @@
+OK    phone Sale and dashboard Added at different times: same textAt: true
+      phone 1780340400005 · dashboard 1780340400005 · last old ts 1780340400004
+OK      textAt is just after the old history: 1780340400005
+OK      whole base the same on both: true
+      phone {"rid":"r-t-cherryshrimp","n":1,"ids":[],"own":["e1","e2","e3","e4"],"text":"lots","textAt":1780340400005}
+OK    phone Edit Tank (other field; makes no base), dashboard Sale: phone has no base: "phone base null"
+      phone null · dashboard 1780340400009
+OK    Count 40: 40
+OK      delete it: "lots"
+      2026-12-18 · T · Count · Cherry Shrimp · 40
+OK      Edit Tank 'heaps': "heaps"
+      textAt 1797609609000
+OK      then Count 12 dated 2025-01-01 (logged after the text): 40
+      2025-01-01 · T · Count · Cherry Shrimp · 12 | note: Count Of 12 On 2025-01-01, Plus 4 Later Entries: 40
+OK      then delete the Count 40 (text typed after it stays): "heaps"
+      2026-12-18 · T · Count · Cherry Shrimp · 40
+OK    two devices: phone Count 40, dashboard Sale 5, sync: "35 | 35"
+      notes ["Recounted Cherry Shrimp In T: 40 → 35"]
+OK      then dashboard deletes the Count 40, sync: "\"lots\" | \"lots\""
+      notes []
+OK    two devices: dashboard Added 2, phone Count 40 dated 2025-03-01, sync: "44 | 44"
+      notes ["Recounted Cherry Shrimp In T: 42 → 44"]
+OK    phone Count 40, sync, dashboard Loss 2, sync: "38 | 38"
+      notes []
+OK    phone Count 40, dashboard Edit Tank notes (newer tank record), sync: "40 | 40"
+      notes ["Recounted Cherry Shrimp In T: lots → 40"] · phone textAt 1780340400029 · dashboard 1780340400029
+OK      then dashboard Sale 5, sync: "35 | 35"
+      notes []
+OK    old 'lots' row: live start, nothing frozen: "n 1, ids []"
+      base {"rid":"r-t-cherryshrimp","n":1,"ids":[],"own":["e29","e30","e31","e32"],"text":"lots","textAt":1780340400033}
+WRONG old 'lots' row showing 'lots': Sale 50: "Only 23 Cherry Shrimp On 2026-12-18"   (want "lots")
+      REFUSED Only 23 Cherry Shrimp On 2026-12-18
+OK    old 'lots' row: Loss 30 dated 2025-03-01 (its old Count 21 is on 2025-02-01): "Only 21 Cherry Shrimp On 2025-03-01"
+      REFUSED Only 21 Cherry Shrimp On 2025-03-01
+OK    old 'lots' row: Count 30 dated 2026-01-01: 25
+      2026-01-01 · T · Count · Cherry Shrimp · 30 | note: Count Of 30 On 2026-01-01, Plus 1 Later Entry: 25
+OK      then Loss 5 dated 2026-03-01 (30 there): 20
+      2026-03-01 · T · Loss · Cherry Shrimp · 5
+OK      then Loss 25 today (25 there): 0
+      2026-12-18 · T · Loss · Cherry Shrimp · 25
+OK      then delete it: "lots"
+      2026-01-01 · T · Count · Cherry Shrimp · 30
+WRONG 'lots' row, no old Count (hidden 17): Sale 20: "Only 17 Cherry Shrimp On 2026-12-18"   (want "lots")
+      REFUSED Only 17 Cherry Shrimp On 2026-12-18
+OK      Count 50 dated 2025-02-01 (before the old Loss 3): 47
+      2025-02-01 · T · Count · Cherry Shrimp · 50 | note: Count Of 50 On 2025-02-01, Plus 1 Later Entry: 47
+WRONG '(was 4)' start negative: lots row vs number row, Loss 11 dated 2025-01-15: "lots: Only 10 Cherry Shrimp On 2025-01-15 · number: saved"   (want "lots: saved · number: saved")
+      lots base n 0 · number base n 2

@@ -1,0 +1,246 @@
+{
+ "steps": [
+  {
+   "step": "phone: Added 3 Neon Tetra (Community 75g)",
+   "result": "{\"ok\":true,\"summary\":\"2026-12-18 · Community 75g · Added · Neon Tetra · 3\",\"tank\":\"Community 75g\",\"id\":\"app-1797642893804\"}",
+   "phoneMoved": [
+    "Community 75g / Neon Tetra: 28 -> 31"
+   ],
+   "haMoved": [],
+   "phoneToasts": [],
+   "dashToasts": []
+  },
+  {
+   "step": "dashboard: Loss 1 Neon Tetra (Community 75g)",
+   "result": "{\"ok\":true,\"summary\":\"2026-12-18 · Community 75g · Loss · Neon Tetra · 1\",\"tank\":\"Community 75g\",\"id\":\"ha-1797642894229\"}",
+   "phoneMoved": [],
+   "haMoved": [
+    "Community 75g / Neon Tetra: 28 -> 27"
+   ],
+   "phoneToasts": [],
+   "dashToasts": []
+  },
+  {
+   "step": "phone: Birth 5 Guppy (Guppy Grow-out)",
+   "result": "{\"ok\":true,\"summary\":\"2026-12-18 · Guppy Grow-out · Birth · Guppy · 5\",\"tank\":\"Guppy Grow-out\",\"id\":\"app-1797642894731\"}",
+   "phoneMoved": [
+    "Guppy Grow-out / Guppy: 30 -> 35"
+   ],
+   "haMoved": [],
+   "phoneToasts": [],
+   "dashToasts": []
+  },
+  {
+   "step": "dashboard: Sale 4 Apistogramma (Cichlid 55)",
+   "result": "{\"ok\":true,\"summary\":\"2026-12-18 · Cichlid 55 · Sale · Apistogramma · 4 · $30\",\"tank\":\"Cichlid 55\",\"id\":\"ha-1797642895118\"}",
+   "phoneMoved": [],
+   "haMoved": [
+    "Cichlid 55 / Apistogramma: 43 -> 39"
+   ],
+   "phoneToasts": [],
+   "dashToasts": []
+  },
+  {
+   "step": "sync (phone), recount, follow-up sync",
+   "result": "{\"syncline\":\"✅ Synced With Home Assistant 6:15 PM\",\"detail\":\"Last sync: Home Assistant 1 tank changed; this phone no changes. Synced 6:15 PM. In Home Assistant: 11 active, 1 archived · 6 deletion records.\",\"plan\":null}",
+   "phoneMoved": [
+    "Community 75g / Neon Tetra: 31 -> 30",
+    "Cichlid 55 / Apistogramma: 43 -> 39"
+   ],
+   "haMoved": [
+    "Community 75g / Neon Tetra: 27 -> 30",
+    "Guppy Grow-out / Guppy: 30 -> 35"
+   ],
+   "phoneToasts": [
+    "↩️ After Sync: Recounted Neon Tetra In Community 75g: 31 → 30"
+   ],
+   "dashToasts": []
+  },
+  {
+   "step": "phone: Sale 5 Cherry Shrimp (Shrimp Rack 1, was \"lots\")",
+   "result": "{\"ok\":true,\"summary\":\"2026-12-18 · Shrimp Rack 1 · Sale · Cherry Shrimp · 5 · $20\",\"tank\":\"Shrimp Rack 1\",\"id\":\"app-1797642901888\"}",
+   "phoneMoved": [],
+   "haMoved": [],
+   "phoneToasts": [],
+   "dashToasts": []
+  },
+  {
+   "step": "dashboard: Sale 5 Cherry Shrimp (Shrimp Rack 1, \"lots\" in HA)",
+   "result": "{\"ok\":true,\"summary\":\"2026-12-18 · Shrimp Rack 1 · Sale · Cherry Shrimp · 5 · $20\",\"tank\":\"Shrimp Rack 1\",\"id\":\"ha-1797642902273\"}",
+   "phoneMoved": [],
+   "haMoved": [],
+   "phoneToasts": [],
+   "dashToasts": []
+  },
+  {
+   "step": "sync",
+   "result": "{\"syncline\":\"✅ Synced With Home Assistant 6:15 PM\",\"detail\":\"Last sync: nothing to change. Synced 6:15 PM. In Home Assistant: 11 active, 1 archived · 6 deletion records.\",\"plan\":null}",
+   "phoneMoved": [],
+   "haMoved": [],
+   "phoneToasts": [],
+   "dashToasts": []
+  },
+  {
+   "step": "phone Edit Tank (Community 75g): Corydoras +1, rename Otocinclus to Oto Cats",
+   "result": "saved",
+   "phoneMoved": [
+    "Community 75g / Corydoras: 4 -> 5",
+    "Community 75g / Otocinclus: 3 -> (no row)",
+    "Community 75g / Oto Cats: (no row) -> 3"
+   ],
+   "haMoved": [],
+   "phoneToasts": [
+    "✅ Saved Community 75g · Count Logged"
+   ],
+   "dashToasts": []
+  },
+  {
+   "step": "sync",
+   "result": "{\"syncline\":\"✅ Synced With Home Assistant 6:15 PM\",\"detail\":\"Last sync: nothing to change. Synced 6:15 PM. In Home Assistant: 11 active, 1 archived · 6 deletion records.\",\"plan\":null}",
+   "phoneMoved": [],
+   "haMoved": [
+    "Community 75g / Corydoras: 4 -> 5",
+    "Community 75g / Otocinclus: 3 -> (no row)",
+    "Community 75g / Oto Cats: (no row) -> 3"
+   ],
+   "phoneToasts": [],
+   "dashToasts": []
+  },
+  {
+   "step": "phone Edit Entry (UI): the voice Birth 'guppies' 7 -> 5 (Guppy Grow-out)",
+   "result": 5,
+   "phoneMoved": [],
+   "haMoved": [],
+   "phoneToasts": [
+    "✅ Saved: Fri, Dec 18 · Guppy Grow-out · Birth · guppies · 5"
+   ],
+   "dashToasts": []
+  },
+  {
+   "step": "phone Edit Entry: Apistogramma Birth 2025-12-24 count 4 -> 6",
+   "result": "✅ Saved: 2025-12-24 · Cichlid 55 · Birth · Apistogramma · 6",
+   "phoneMoved": [],
+   "haMoved": [],
+   "phoneToasts": [
+    "✅ Saved: Wed, Dec 24 · Cichlid 55 · Birth · Apistogramma · 6"
+   ],
+   "dashToasts": []
+  },
+  {
+   "step": "phone Edit Entry: Neon Tetra Loss 2026-04-02 moved 7 days later",
+   "result": "✅ Saved: 2026-04-09 · Community 75g · Loss · Neon Tetra · 1",
+   "phoneMoved": [],
+   "haMoved": [],
+   "phoneToasts": [
+    "✅ Saved: Thu, Apr 9 · Community 75g · Loss · Neon Tetra · 1"
+   ],
+   "dashToasts": []
+  },
+  {
+   "step": "phone Delete: a 2025 Ricefish Birth (Pond Tub)",
+   "result": "2025-11-12 · Pond Tub · Birth · Ricefish · 3",
+   "phoneMoved": [],
+   "haMoved": [],
+   "phoneToasts": [
+    "🗑️ Deleted: Birth · Ricefish Count Kept: A Later Count Sets It"
+   ],
+   "dashToasts": []
+  },
+  {
+   "step": "phone Delete: the first Added of 'Cardinals' (renamed to Cardinal Tetra)",
+   "result": "2024-12-18 · Community 75g · Added · Cardinals · 12 · $36",
+   "phoneMoved": [],
+   "haMoved": [],
+   "phoneToasts": [
+    "🗑️ Deleted: Added · Count Kept: A Later Count Sets It"
+   ],
+   "dashToasts": []
+  },
+  {
+   "step": "phone Delete: an old Cherry Shrimp Birth (Shrimp Rack 1)",
+   "result": "2026-11-01 · Shrimp Rack 1 · Birth · Cherry Shrimp · 3",
+   "phoneMoved": [],
+   "haMoved": [],
+   "phoneToasts": [
+    "🗑️ Deleted: Birth"
+   ],
+   "dashToasts": []
+  },
+  {
+   "step": "phone Delete: the voice Loss 'neons' (matched no row in the old rules)",
+   "result": "2026-05-22 · Community 75g · Loss · neons · 2",
+   "phoneMoved": [],
+   "haMoved": [],
+   "phoneToasts": [
+    "🗑️ Deleted: Loss"
+   ],
+   "dashToasts": []
+  },
+  {
+   "step": "phone Delete: a 2025 Guppy Sale (Guppy Grow-out)",
+   "result": "2025-11-18 · Guppy Grow-out · Sale · guppy · 5 · $52",
+   "phoneMoved": [],
+   "haMoved": [],
+   "phoneToasts": [
+    "🗑️ Deleted: Sale · Guppy Count Kept: A Later Count Sets It"
+   ],
+   "dashToasts": []
+  },
+  {
+   "step": "phone Delete: a 2025 Neon Tetra Loss said by voice ('neon')",
+   "result": "none",
+   "phoneMoved": [],
+   "haMoved": [],
+   "phoneToasts": [],
+   "dashToasts": []
+  },
+  {
+   "step": "dashboard Delete: a 2025 Blue Dream Shrimp Birth (Shrimp Rack 2)",
+   "result": "2025-11-20 5",
+   "phoneMoved": [],
+   "haMoved": [],
+   "phoneToasts": [],
+   "dashToasts": [
+    "🗑️ Deleted: Birth"
+   ]
+  },
+  {
+   "step": "sync",
+   "result": "{\"syncline\":\"✅ Synced With Home Assistant 6:15 PM\",\"detail\":\"Last sync: nothing to change. Synced 6:15 PM. In Home Assistant: 11 active, 1 archived · 12 deletion records.\",\"plan\":null}",
+   "phoneMoved": [],
+   "haMoved": [],
+   "phoneToasts": [],
+   "dashToasts": []
+  }
+ ],
+ "phoneVsHA": [],
+ "dashboardVsHA": [
+  "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+ ],
+ "phoneCardVsPhone": [
+  "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+ ],
+ "finalPhone": {
+  "Community 75g / Neon Tetra": 30,
+  "Community 75g / Cardinal Tetra": 6,
+  "Community 75g / Corydoras": 5,
+  "Community 75g / Oto Cats": 3,
+  "Community 75g / Platy": 4,
+  "Old 29g / Platy": 0,
+  "Old 29g / Zebra Danio": 3,
+  "Shrimp Rack 1 / Cherry Shrimp": "lots",
+  "Shrimp Rack 2 / Blue Dream Shrimp": 31,
+  "Shrimp Rack 2 / Amano Shrimp": 9,
+  "Guppy Grow-out / Guppy": 35,
+  "Betta 5g / Betta": 6,
+  "Betta 5g / Nerite Snail": 5,
+  "Planted 40B / Harlequin Rasbora": 6,
+  "Planted 40B / Nerites": 4,
+  "Quarantine 10g / Neon Tetra": 7,
+  "Pond Tub / Ricefish": 50,
+  "Axolotl 40 / Axolotl": 1,
+  "Cichlid 55 / Apistogramma": 39,
+  "Planned 125 / Rummynose Tetra": 0,
+  "Planned 125 / Bristlenose Pleco": null
+ }
+}

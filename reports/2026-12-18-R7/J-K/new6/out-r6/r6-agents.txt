@@ -1,0 +1,31 @@
+OK    negative start: first touch Added 1: 14
+      base {"rid":"r-t-neon","n":0,"ids":[],"own":["e1","e2","e3"]}
+WRONG   delete the old Count 8 (taken as matched: no change): 15   (want 13)
+      2026-02-01 · count · Neon · 8
+WRONG   Loss 9 dated 2026-01-15 (8 there if the Count matched): "saved 13"   (want "Only 8 Neon On 2026-01-15")
+OK    negative '(was)' start, matched start 2: base n: 2
+OK      delete the old Count 12: 17
+      2026-02-01 · count · Neon · 12
+OK    made row: Added 5 Guppy makes the row: 5
+      base {"rid":"r-t-guppy","n":null,"ids":[],"not":[],"made":true}
+OK      Edit Tank 'lots': "lots"
+      Updated T: livestock · base {"rid":"r-t-guppy","n":null,"ids":[],"not":[],"made":true,"text":"lots","textAt":1797609607000}
+OK      then Sale 2: "lots"
+      2026-12-18 · T · Sale · Guppy · 2 · $1
+WRONG   then Sale 9 (more than the 5 logged): "Only 5 Guppy On 2026-12-18"   (want "lots")
+      REFUSED Only 5 Guppy On 2026-12-18
+OK      then Count 20: 20
+OK        then delete the Count: "lots"
+      2026-12-18 · T · Count · Guppy · 20
+WRONG   delete the Added 5 that made the row (text typed after it): "(no row)"   (want "lots")
+      2026-12-18 · T · Added · Guppy · 5
+WRONG   move the Added 5 to Platy: "\"(no row)\" / Platy 5"   (want "\"lots\" / Platy 5")
+      2026-12-18 · T · Added · Guppy · 5
+WRONG   two devices: phone Edit Tank 'lots', dashboard Sale 1 (later), sync: "4 | 4"   (want "\"lots\" | \"lots\"")
+      notes []
+WRONG number row: phone Edit Tank 'lots', dashboard Sale 1 (later), sync: 29 | 29   (want "lots" | "lots")
+      notes []
+OK    number row: phone Edit Tank 25, dashboard Sale 1 (later), sync: 24 | 24   (want 24 | 24)
+      notes ["Recounted Neon In T: 25 → 24"]
+OK    number row: phone Edit Tank Neon 'lots', dashboard Loss 1 Otto (later), sync: "lots" | "lots"   (want "lots" | "lots")
+      notes ["Recounted Neon In T: 30 → lots"]

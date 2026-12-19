@@ -1,0 +1,48 @@
+OK    first touch: app Loss 1: 19
+      base {"rid":"r-t-neon","n":5,"ids":[],"off":7,"at":{"date":"2026-03-01","ts":1772391600003},"own":["e1","e2","e3"]}
+OK    Count 30 today: 30
+      2026-12-18 · T · Count · Neon · 30
+OK    Count 30 dated 2026-06-01 (after base.at): 29
+      2026-06-01 · T · Count · Neon · 30 | note: Count Of 30 On 2026-06-01, Plus 1 Later Entry: 29
+OK    Count 30 dated 2026-02-15 (between the Count and base.at): 41
+      2026-02-15 · T · Count · Neon · 30 | note: Count Of 30 On 2026-02-15, Plus 2 Later Entries: 41
+OK    Count 30 dated 2026-01-15 (before the old Count): 19
+      2026-01-15 · T · Count · Neon · 30 | note: Count Of 30 On 2026-01-15, Plus 3 Later Entries: 19
+OK    Loss 3 dated 2026-06-01 (after base.at): 16
+      2026-06-01 · T · Loss · Neon · 3
+OK    Loss 3 dated 2026-02-15 (before base.at, after the Count): 16
+      2026-02-15 · T · Loss · Neon · 3
+OK    Loss 3 dated 2026-01-15 (before the Count): 19
+      2026-01-15 · T · Loss · Neon · 3 | note: Count Left As Is (Counted 2026-02-01)
+OK    delete the old Added 5 (03-01, = base.at): 14
+      2026-03-01 · added · Neon · 5
+WRONG delete the old Count 8: 26   (want 21)
+      2026-02-01 · count · Neon · 8
+OK    delete the old Added 10: 19
+      2026-01-01 · added · Neon · 10
+OK    edit the old Count 8 -> 10: 21
+      2026-02-01 · count · Neon · 8
+OK    move the old Count 8 to 2026-06-01 (after base.at): 7
+      2026-02-01 · count · Neon · 8
+OK    move the old Added 5 to 2026-01-20 (before the Count): 14
+      2026-03-01 · added · Neon · 5
+OK    move the old Added 5 to 2026-06-01 (after base.at): 19
+      2026-03-01 · added · Neon · 5
+OK    Count 30 today, Loss 2: 28
+OK      then delete the Count 30: 17
+      2026-12-18 · T · Count · Neon · 30
+OK    Count 30 today moved to 2026-02-15: 41
+      2026-12-18 · T · Count · Neon · 30
+WRONG Sale 19 today (19 there): 7   (want 0)
+      2026-12-18 · T · Sale · Neon · 19 · $1
+OK    Sale 20 today (refused, only 19): "Only 19 Neon On 2026-12-18"
+OK    two devices: phone Loss 1, dashboard Sale 2, sync: "17 | 17"
+      notes ["Recounted Neon In T: 19 → 17"]
+OK      then dashboard Count 30 today, phone Loss 3 dated 2026-02-15, sync: "30 | 30"
+      notes ["Recounted Neon In T: 14 → 30"]
+OK      then dashboard deletes the Count 30, sync: "14 | 14"
+      notes []
+OK      then phone deletes the old Added 5, sync: "9 | 9"
+      notes []
+OK    phone touched, sync; dashboard moves the old Count 8 to 2026-06-01, sync: "7 | 7"
+      notes []

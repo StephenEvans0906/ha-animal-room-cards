@@ -1,0 +1,33 @@
+OK    old row: Sale 5: "lots"
+OK      then Count 30: 30
+OK      then Loss 2: 28
+OK      then delete the Count 30: "lots"
+      2026-12-18 · T · Count · Cherry Shrimp · 30
+OK      or edit the Count 30 -> 35: 33
+      2026-12-18 · T · Count · Cherry Shrimp · 30
+OK    old row: Count 40 dated 2026-03-01 (before the old Sale 5 on 06-01): 35
+      2026-03-01 · T · Count · Cherry Shrimp · 40 | note: Count Of 40 On 2026-03-01, Plus 1 Later Entry: 35
+OK    old row: Count 40 dated 2024-12-01 (before all its history; the old Count 21 then sets it): 23
+      2024-12-01 · T · Count · Cherry Shrimp · 40 | note: Count Of 40 On 2024-12-01, Plus 4 Later Entries: 23
+OK    old row: move the old Count 21 (logged before the text) to today: "lots"
+      2025-02-01 · count · Cherry Shrimp · 21
+OK    number row: Count 40: 40
+OK      then Edit Tank 'lots': "lots"
+      Updated T: livestock
+OK      then Sale 5: "lots"
+OK      then Count 12: 12
+OK      then Edit Tank 'many': "many"
+OK      then Edit Tank with no change: "many"
+OK      then Added 3: "many"
+OK    two devices (phone Count first), sync: "35 | 35"
+      phone 40 | dashboard "lots" · notes ["Recounted Cherry Shrimp In T: 40 → 35"]
+OK    two devices (dashboard Sale first), sync: "40 | 40"
+      phone 40 | dashboard "lots" · notes []
+OK    two devices, 'lots' row with no Count in its history (phone Count first, dashboard Sale later), sync: "35 | 35"
+      phone showed 40 · notes ["Recounted Cherry Shrimp In T: 40 → 35"]
+OK    two devices with the base already synced (phone Count first, dashboard Sale later), sync: "35 | 35"
+      notes ["Recounted Cherry Shrimp In T: 40 → 35"]
+OK    dashboard Count 40, then phone Edit Tank 'lots' (later), sync: "\"lots\" | \"lots\""
+      notes []
+OK    phone Edit Tank 'lots', then dashboard Count 40 (later), sync: "40 | 40"
+      notes ["Recounted Cherry Shrimp In T: lots → 40"]

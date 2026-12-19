@@ -1,0 +1,41 @@
+A1 before sync: Neon:r-a-neon-app1797300003000 | Neon:r-a-neon-app1797300006000
+A1 after: Neon=4, Neon 2=6 Neon:r-a-neon-app1797300006000 Neon 2:r-a-neon-app1797300003000
+BAD  A1 one Neon row: got "Neon=4, Neon 2=6" want "Neon=10"
+A2 after: Neon=4, Neon 2=6 Neon:r-a-neon-tmxo20o6o0 Neon 2:r-a-neon-tmxo20lvc0
+A3 before sync: Neon:r-a-neon-2 | Neon:r-a-neon-2
+A3 after: Neon=3 Neon:r-a-neon-2
+ok   A3 Neon: got "Neon=3" want "Neon=3"
+A3b after: Neon=3 Neon:r-a-neon-2
+ok   A3b Neon: got "Neon=3" want "Neon=3"
+B1 after: Neon-Tetra=10 Neon-Tetra:r-a-neontetra
+B2 rids: ネオン:r-a-ネオン | グッピー:r-a-グッピー
+B2 after: グッピー=4, ネオン=6 グッピー:r-a-グッピー ネオン:r-a-ネオン
+BAD  B2 both kinds: got "グッピー=4, ネオン=6" want "ネオン=6, グッピー=4"
+B3: 🐟=6, 🦐=4 🐟:r-a-u2qsf 🦐:r-a-u2rv4
+ B3 loss 🦐 1: {"ok":true,"summary":"2026-12-14 · A · Loss · 🦐 · 1","tank":"A","id":"app-1797300003000"} 🐟=6, 🦐=3
+ B3 recount: 🐟=6, 🦐=3
+B4 rids: ネオン:r-a-ネオン グッピー:- | ネオン:- グッピー:r-a-グッピー
+B4 after: ネオン=9, グッピー=3 ネオン:r-a-ネオン グッピー:r-a-グッピー
+ok   B4: got "ネオン=9, グッピー=3" want "ネオン=9, グッピー=3"
+B5 after: ネオン=9, グッピー=3 ネオン:r-a-ネオン グッピー:r-a-グッピー
+ok   B5: got "ネオン=9, グッピー=3" want "ネオン=9, グッピー=3"
+C1 phone: Guppy=10, Neon=5 Guppy:r-a-neon Neon:r-a-guppy
+C1 dash: Neon=10, Guppy=4 Neon:- Guppy:r-a-guppy
+C1 after: Neon=4, Guppy=5 Neon:r-a-guppy Guppy:r-a-guppy
+BAD  C1: got "Neon=4, Guppy=5" want "Guppy=10, Neon=4"
+C2: Neon=5 Neon:r-a-guppy ["r-a-neon"]
+ C2 new Guppy: Neon=5, Guppy=3 Neon:r-a-guppy Guppy:r-a-guppy-app1797300003000
+ C2 recount: Neon=5, Guppy=3
+C3: Neon Prime=9, Neon=4 Neon Prime:r-a-neon Neon:r-a-tetra
+ C3 loss Neon 1: Neon Prime=9, Neon=3 Neon Prime:r-a-neon Neon:r-a-tetra
+ok   C3 recount: got "Neon Prime=9, Neon=3" want "Neon Prime=9, Neon=3"
+C4 dash: Neon:r-a-neon Tetra:r-a-tetra
+C4 phone: Neon Prime:r-a-neon Neon:r-a-tetra
+C4 after: Neon Prime=9, Neon=3 Neon Prime:r-a-neon Neon:r-a-tetra
+ok   C4: got "Neon Prime=9, Neon=3" want "Neon Prime=9, Neon=3"
+E1 after: "Neon=12" undefined
+ok   E2 re-added row kept: got "Neon=3" want "Neon=3"
+ok   E3 one save re-add (old plain row): got "Neon=3" want "Neon=3"
+E4 after: "Neon=3" voice entry still in log: 1
+ok   E5 voice re-add after a full sync: got "Neon=3" want "Neon=3"
+ok   E6 second phone after voice re-add: got "Neon=3" want "Neon=3"

@@ -1,0 +1,8 @@
+OK    A app: dashboard Delete old Added 5 Neon, phone Added 2 Otto later, Sync: Neon 5 | 5 · Otto 5 | 5
+      HA Neon after the dashboard delete: 5; phone Neon before sync: 10
+      ✅ Synced With Home Assistant 6:55 PM · toasts ["↩️ After Sync: Recounted Neon In T: 10 → 5"]
+      second sync: Neon 5 | 5
+OK    B app: phone Delete old Added 5 Neon, dashboard Added 2 Otto later, Sync: Neon 5 | 5 · Otto 5 | 5
+      phone Neon after the phone delete: 5; HA Neon before sync: 10
+      ✅ Synced With Home Assistant 6:56 PM · toasts ["↩️ After Sync: Recounted Neon In T: 10 → 5"]
+      second sync: Neon 5 | 5

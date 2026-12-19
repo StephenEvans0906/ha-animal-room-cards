@@ -1,0 +1,63 @@
+{
+ "counts": {
+  "tanks": 12,
+  "log": 1916,
+  "deleted": 18,
+  "supplies": 5
+ },
+ "phone": {
+  "tanks": 12,
+  "log": 1917,
+  "deleted": 6,
+  "supplies": 5
+ },
+ "stats": {
+  "entries": 1934,
+  "voice": 229,
+  "deletes": 18,
+  "removeNoRevert": 6,
+  "edits": 2,
+  "handCounts": 3,
+  "refused": 0
+ },
+ "voiceNoFx": 226,
+ "noFx": 1899,
+ "archived": 2,
+ "toasts": {
+  "editTankToast": "✅ Saved Guppy Grow-out · Count Logged",
+  "editEntryToast": "✅ Saved: 2026-11-14 · Shrimp Rack 2 · Birth · Blue Dream Shrimp · 8 · Tank Count Not Changed",
+  "deleteToast": "🗑️ Deleted: Birth · Count Kept: Recounted Since"
+ },
+ "offRows": [
+  "Community 75g / Cardinal Tetra: stored 6, its entries by exact name give 0",
+  "Community 75g / Corydoras: stored 4, its entries by exact name give 2",
+  "Shrimp Rack 1 / Cherry Shrimp: stored \"lots\", its entries by exact name give 44",
+  "Shrimp Rack 2 / Blue Dream Shrimp: stored 31, its entries by exact name give 39",
+  "Shrimp Rack 2 / Amano Shrimp: stored 9, its entries by exact name give 8",
+  "Cichlid 55 / Apistogramma: stored 43, its entries by exact name give 37",
+  "Planned 125 / Bristlenose Pleco: stored null, its entries by exact name give 0"
+ ]
+}
+numbers: {
+ "Community 75g / Neon Tetra": 28,
+ "Community 75g / Cardinal Tetra": 6,
+ "Community 75g / Corydoras": 4,
+ "Community 75g / Otocinclus": 3,
+ "Community 75g / Platy": 4,
+ "Old 29g / Platy": 0,
+ "Old 29g / Zebra Danio": 3,
+ "Shrimp Rack 1 / Cherry Shrimp": "lots",
+ "Shrimp Rack 2 / Blue Dream Shrimp": 31,
+ "Shrimp Rack 2 / Amano Shrimp": 9,
+ "Guppy Grow-out / Guppy": 30,
+ "Betta 5g / Betta": 6,
+ "Betta 5g / Nerite Snail": 5,
+ "Planted 40B / Harlequin Rasbora": 6,
+ "Planted 40B / Nerites": 4,
+ "Quarantine 10g / Neon Tetra": 7,
+ "Pond Tub / Ricefish": 50,
+ "Axolotl 40 / Axolotl": 1,
+ "Cichlid 55 / Apistogramma": 43,
+ "Planned 125 / Rummynose Tetra": 0,
+ "Planned 125 / Bristlenose Pleco": null
+}

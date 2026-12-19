@@ -1,0 +1,5 @@
+start 1: log entries shown = 40 problems = ["log.json was damaged"]
+files after start 1: log.json.new is whole ; log.json is whole
+start 2: log entries shown = 40 lost = {} problems = []
+log.damaged.json length: 0 (the good copy was 8631 chars)
+no bug
