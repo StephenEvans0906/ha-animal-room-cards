@@ -1,0 +1,68 @@
+
+================ back by ✕ ================
+  tank: tapped "Shrimp Rack 10"
+     [Shrimp Rack 10] → [Search q="shrimp rack"] → [main page]
+  livestock: tapped "Otocinclus 5 · Planted 29"
+     [Planted 29] → [Search q="otocinclus"] → [main page]
+  plant: tapped "Rotala 'Blood Red' Planted 29"
+     [Planted 29 · plant history: Rotala 'Blood Red'] → [Search q="rotala"] → [main page]
+  removed plant: tapped "Monte Carlo Planted 29 · Removed"
+     [Planted 29 · plant history: Monte Carlo] → [Search q="monte"] → [main page]
+  log: a note (recent): tapped "Dec 5 · Planted 29 · Note Water a bit cloudy after the resca"
+     [Planted 29 · editor open · neighbourhood view] → editing: "Editing Sat, Dec 5 · Planted 29 · Note" fields: Date,TankGeneral,What,Note | ✕ on that line: yes → [Planted 29 · neighbourhood view] → [Search q="cloudy"] → [main page]
+  log: an old entry (>12 back): tapped "Dec 3 · Planted 29 · Added · Neon Tetra · 12 · $30"
+     [Planted 29 · editor open · neighbourhood view] → editing: "Editing Thu, Dec 3 · Planted 29 · Added · Neon Tetra · 12 · $30" fields: Date,TankGeneral,What,What,How,Total,Note | ✕ on that line: yes → [Planted 29 · neighbourhood view] → [Search q="neon tetra"] → [main page]
+  log: a General purchase: tapped "Dec 9 · General · Purchase · Fluval 207 Filter · $89.99 Spar"
+     [Money · editor open] → editing: "Editing Wed, Dec 9 · General · Purchase · Fluval 207 Filter · $89.99" fields: Date,TankGeneral,What,What,How,Total,CategoryShrimpFishSnailsInvertsPlantsEquipmentOtherFoodSuppliesMeds,Note | ✕ on that line: yes → [Money] → [Search q="fluval"] → [main page]
+  archived tank: tapped "Betta Bowl Archived"
+     [Betta Bowl] → [Search q="betta"] → [main page]
+  livestock in archived tank: tapped "Betta 0 · Betta Bowl · Archived"
+     [Betta Bowl] → [Search q="betta"] → [main page]
+  log in archived tank: tapped "Dec 11 · Betta Bowl · Loss · Betta · 1 Old age, he was 3 · A"
+     [Betta Bowl · editor open] → editing: "Editing Fri, Dec 11 · Betta Bowl · Loss · Betta · 1" fields: Date,TankGeneral,What,What,How,Note | ✕ on that line: yes → [Betta Bowl] → [Search q="old age"] → [main page]
+
+================ back by Esc ================
+  tank: tapped "Shrimp Rack 10"
+     [Shrimp Rack 10] → [Search q="shrimp rack"] → [main page]
+  livestock: tapped "Otocinclus 5 · Planted 29"
+     [Planted 29] → [Search q="otocinclus"] → [main page]
+  plant: tapped "Rotala 'Blood Red' Planted 29"
+     [Planted 29 · plant history: Rotala 'Blood Red'] → [Search q="rotala"] → [main page]
+  removed plant: tapped "Monte Carlo Planted 29 · Removed"
+     [Planted 29 · plant history: Monte Carlo] → [Search q="monte"] → [main page]
+  log: a note (recent): tapped "Dec 5 · Planted 29 · Note Water a bit cloudy after the resca"
+     [Planted 29 · editor open · neighbourhood view] → [Planted 29 · neighbourhood view] → [Search q="cloudy"] → [main page]
+  log: an old entry (>12 back): tapped "Dec 3 · Planted 29 · Added · Neon Tetra · 12 · $30"
+     [Planted 29 · editor open · neighbourhood view] → [Planted 29 · neighbourhood view] → [Search q="neon tetra"] → [main page]
+  log: a General purchase: tapped "Dec 9 · General · Purchase · Fluval 207 Filter · $89.99 Spar"
+     [Money · editor open] → [Money] → [Search q="fluval"] → [main page]
+  archived tank: tapped "Betta Bowl Archived"
+     [Betta Bowl] → [Search q="betta"] → [main page]
+  livestock in archived tank: tapped "Betta 0 · Betta Bowl · Archived"
+     [Betta Bowl] → [Search q="betta"] → [main page]
+  log in archived tank: tapped "Dec 11 · Betta Bowl · Loss · Betta · 1 Old age, he was 3 · A"
+     [Betta Bowl · editor open] → [Betta Bowl] → [Search q="old age"] → [main page]
+
+================ back by Android back ================
+  tank: tapped "Shrimp Rack 10"
+     [Shrimp Rack 10] → [Search q="shrimp rack"] → [main page]
+  livestock: tapped "Otocinclus 5 · Planted 29"
+     [Planted 29] → [Search q="otocinclus"] → [main page]
+  plant: tapped "Rotala 'Blood Red' Planted 29"
+     [Planted 29 · plant history: Rotala 'Blood Red'] → [Search q="rotala"] → [main page]
+  removed plant: tapped "Monte Carlo Planted 29 · Removed"
+     [Planted 29 · plant history: Monte Carlo] → [Search q="monte"] → [main page]
+  log: a note (recent): tapped "Dec 5 · Planted 29 · Note Water a bit cloudy after the resca"
+     [Planted 29 · editor open · neighbourhood view] → [Planted 29 · neighbourhood view] → [Search q="cloudy"] → [main page]
+  log: an old entry (>12 back): tapped "Dec 3 · Planted 29 · Added · Neon Tetra · 12 · $30"
+     [Planted 29 · editor open · neighbourhood view] → [Planted 29 · neighbourhood view] → [Search q="neon tetra"] → [main page]
+  log: a General purchase: tapped "Dec 9 · General · Purchase · Fluval 207 Filter · $89.99 Spar"
+     [Money · editor open] → [Money] → [Search q="fluval"] → [main page]
+  archived tank: tapped "Betta Bowl Archived"
+     [Betta Bowl] → [Search q="betta"] → [main page]
+  livestock in archived tank: tapped "Betta 0 · Betta Bowl · Archived"
+     [Betta Bowl] → [Search q="betta"] → [main page]
+  log in archived tank: tapped "Dec 11 · Betta Bowl · Loss · Betta · 1 Old age, he was 3 · A"
+     [Betta Bowl · editor open] → [Betta Bowl] → [Search q="old age"] → [main page]
+
+Android back on the main page: [ 'minimized' ]

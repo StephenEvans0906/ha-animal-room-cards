@@ -1,0 +1,77 @@
+🔍 "purchase"
+   No Matches
+🔍 "expense"
+   [Log] Dec 9 · General · Purchase · Fluval 207 Filter · $89.99 | Spare for the QT
+🔍 "club"
+   [Log] Dec 3 · QT 10 · Added · Kuhli Loach · 5 · $25 | Club auction, Señor Díaz's tank
+🔍 "→ club"
+   No Matches
+🔍 "dec 9"
+   No Matches
+🔍 "2026-12-09"
+   [Log] Dec 9 · General · Purchase · Fluval 207 Filter · $89.99 | Spare for the QT
+   [Log] Dec 9 · Shrimp Rack 10 · Sale · Cherry Shrimp · 10 · $25 · → Club | 
+🔍 "dec"
+   No Matches
+🔍 "wed"
+   No Matches
+
+=== Rename QT 10 → Hospital Tank (✏️ Edit, Name, Save) ===
+• Edit → Name 'Hospital Tank' → Save
+    toast: ✅ Saved Hospital Tank
+🔍 "hospital"
+   [Tanks] Hospital Tank | 
+   [Livestock] Kuhli Loach | 0 · Hospital Tank
+🔍 "hospital fed"
+   No Matches
+🔍 "qt"
+   [Log] Dec 13 · Planted 29 · Moved In · Kuhli Loach · 5 | Moved from QT 10
+   [Log] Dec 13 · Hospital Tank · Moved Out · Kuhli Loach · 5 | Moved to Planted 29
+   [Log] Dec 12 · Hospital Tank · Fed | 
+   [Log] Dec 12 · Hospital Tank · Note | White spots on one loach, watching it
+   [Log] Dec 9 · General · Purchase · Fluval 207 Filter · $89.99 | Spare for the QT
+   [Log] Dec 6 · Hospital Tank · Fed | 
+   [Log] Dec 3 · Hospital Tank · Added · Kuhli Loach · 5 · $25 | Club auction, Señor Díaz's tank
+🔍 "qt 10 fed"
+   [Log] Dec 12 · Hospital Tank · Fed | 
+   [Log] Dec 6 · Hospital Tank · Fed | 
+🔍 "white spots"
+   [Log] Dec 12 · Hospital Tank · Note | White spots on one loach, watching it
+
+=== Rename a livestock row: Planted 29 → Edit → 'Otocinclus' → 'Oto Catfish' → Save ===
+• rename row, Save
+    toast: ✅ Saved Planted 29
+🔍 "oto catfish"
+   [Livestock] Oto Catfish | 5 · Planted 29
+🔍 "catfish"
+   [Livestock] Oto Catfish | 5 · Planted 29
+🔍 "otocinclus"
+   [Log] Dec 7 · Planted 29 · Loss · Otocinclus · 1 | Found behind the filter
+   [Log] Dec 3 · Planted 29 · Added · Otocinclus · 6 · $18 | From Petco, look thin
+Oto Catfish count: 5
+
+=== Edit an entry's What: Search 'easy green' → newest dose → What 'Easy Carbo' → Save ===
+  now: [Planted 29 · editor open]
+• What → Easy Carbo, Save
+    toast: ✅ Saved: Thu, Dec 17 · Planted 29 · Dose · Easy Carbo · 2 pumps
+🔍 "easy carbo"
+   [Log] Dec 17 · Planted 29 · Dose · Easy Carbo · 2 pumps | 
+🔍 "carbo"
+   [Log] Dec 17 · Planted 29 · Dose · Easy Carbo · 2 pumps | 
+
+=== Edit an entry's Tank: Search 'kuhli' → the Added in Hospital Tank → Tank: Shrimp Rack 10 → Save ===
+   [Livestock] Kuhli Loach | 5 · Planted 29
+   [Livestock] Kuhli Loach | 0 · Hospital Tank
+   [Log] Dec 13 · Planted 29 · Moved In · Kuhli Loach · 5 | Moved from QT 10
+   [Log] Dec 13 · Hospital Tank · Moved Out · Kuhli Loach · 5 | Moved to Planted 29
+   [Log] Dec 3 · Hospital Tank · Added · Kuhli Loach · 5 · $25 | Club auction, Señor Díaz's tank
+  now: [Hospital Tank · editor open] | Tank select options: General (No Tank), Betta Bowl, Hospital Tank, Planted 29, Shrimp Rack 10
+• Tank → Shrimp Rack 10, Save
+    toast: ✅ Saved: Thu, Dec 3 · Shrimp Rack 10 · Added · Kuhli Loach · 5 · $25 · Kuhli Loach Now 5
+  now: [Hospital Tank] | counts before { hosp: 0, shr: undefined } after hosp 0 shrimp 5 planted 5
+   [Livestock] Kuhli Loach | 5 · Planted 29
+   [Livestock] Kuhli Loach | 5 · Shrimp Rack 10
+   [Livestock] Kuhli Loach | 0 · Hospital Tank
+   [Log] Dec 13 · Planted 29 · Moved In · Kuhli Loach · 5 | Moved from QT 10
+   [Log] Dec 13 · Hospital Tank · Moved Out · Kuhli Loach · 5 | Moved to Planted 29
+   [Log] Dec 3 · Shrimp Rack 10 · Added · Kuhli Loach · 5 · $25 | Club auction, Señor Díaz's tank

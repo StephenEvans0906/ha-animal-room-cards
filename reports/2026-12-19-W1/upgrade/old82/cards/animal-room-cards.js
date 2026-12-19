@@ -1,0 +1,2871 @@
+// Reptile Room + Fish Room cards for Home Assistant.
+// Data lives in local_todo lists; each item's description is a JSON record.
+(() => {
+const { realDate, readNum, readDate } = window.ARC;
+const { esc, parse, todayStr, dnum, DAY, addDays, daysBetween, nextSat, pretty, prettyShort, prettyIn, noteTxt, ago, fmtMoney, g2oz, fmtG, nameKey, nameMatch, readSensor, resolveTgt, loadHist, histChartHtml, RoomCardBase, STYLE } = window.ARC;
+
+// ======================= REPTILES =======================
+const R_ANIMALS = "todo.reptiles", R_LOG = "todo.reptile_log", R_FREEZER = "todo.reptile_freezer";
+const R_LABEL = { feed: "Fed", refuse: "Refused", blue: "In Blue", shed: "Shed", weight: "Weighed", waste: "Waste", handle: "Handled", clean: "Cleaned", vet: "Vet", note: "Note", reading: "Temp / RH", freezer: "Freezer", expense: "Expense", sale: "Sale" };
+const R_FORM = ["note", "feed", "refuse", "blue", "shed", "weight", "waste", "handle", "clean", "vet"];
+const R_CATS = ["Supplies", "Food", "Enclosure", "Heat / Light", "Vet", "Animal", "Other"];
+const R_SALE_CATS = ["Animal", "Feeders", "Supplies", "Other"];
+const rTitleCase = (s) => String(s || "").replace(/(^|[\s-/])([a-z])/g, (_, sep, ch) => sep + ch.toUpperCase());
+const rLogDate = (s) => {
+  if (!s) return "";
+  const d = new Date(dnum(s));
+  if (isNaN(d)) return s;
+  const opts = s.slice(0, 4) === todayStr().slice(0, 4)
+    ? { month: "short", day: "numeric", timeZone: "UTC" }
+    : { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" };
+  return d.toLocaleDateString("en-US", opts);
+};
+// Display names by animal id. The id (and the todo item's summary, used by the scripts) stays unchanged.
+const R_DISPLAY = window.ARC.DISPLAY_NAMES;
+// Deep-link keys (?animal=<key>) from the Home dashboard that differ from the animal's id or name.
+const R_LINK_ALIASES = { snakey: "gtp", betty: "carpet", loki: "bp_jennie", kyle: "cham", zachary_s_ball: "bp", liam_s_ball: "bp_liam2", cal_king: "calking" };
+const rSlug = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+const fmtSigned = (n) => (n < 0 ? `−${fmtMoney(Math.abs(n))}` : fmtMoney(n));
+
+class ReptileRoomCard extends RoomCardBase {
+  constructor() { super(); this.LISTS = [R_ANIMALS, R_LOG, R_FREEZER, "todo.reptile_briefing"]; this.SETTINGS_LIST = "todo.reptile_briefing"; this.PAGE = "reptile"; this.ACCENTS = { amber: "#e39b3f", jade: "#4fb38a", crimson: "#d0574b", violet: "#9b7be0", slate: "#8aa0b4" }; this._wantsLive = true; this.THEME = R_THEME; }
+
+  _model() {
+    const logs = this._items(R_LOG).map((l) => ({ ...l, _d: parse(l.description) })).sort((a, b) => (a._d.sortKey || 0) - (b._d.sortKey || 0));
+    const freezer = this._items(R_FREEZER).map((f) => ({ ...parse(f.description), uid: f.uid }));
+    const today = todayStr();
+    const animals = this._items(R_ANIMALS).map((it) => {
+      const a = parse(it.description); a.realName = it.summary; a.name = R_DISPLAY[a.id] || it.summary; a.uid = it.uid;
+      const mine = logs.filter((l) => l._d.animalId === a.id);
+      const last = (t) => { for (let i = mine.length - 1; i >= 0; i--) if (t.includes(mine[i]._d.type)) return mine[i]; return null; };
+      const lastOffer = last(["feed", "refuse"]), lastFeed = last(["feed"]), lastBlue = last(["blue"]), lastShed = last(["shed"]);
+      const weights = mine.filter((l) => l._d.type === "weight" && l._d.grams).map((l) => ({ date: l._d.date, g: +l._d.grams }));
+      let due = null, status = "none", statusText = "";
+      if (a.noFeedTracking) { status = "none"; statusText = "No feed tracking"; }
+      else if (lastBlue && (!lastOffer || lastBlue._d.sortKey > lastOffer._d.sortKey) && !(lastShed && lastShed._d.sortKey > lastBlue._d.sortKey)) { status = "blue"; statusText = "In blue, feeding paused"; }
+      else {
+        if (lastBlue && lastShed && lastShed._d.sortKey > lastBlue._d.sortKey && (!lastOffer || lastBlue._d.sortKey > lastOffer._d.sortKey)) due = nextSat(addDays(lastShed._d.date, 1));
+        else if (lastOffer) due = lastOffer._d.type === "feed" ? nextSat(addDays(lastOffer._d.date, (a.feedDays || 7) - 3)) : nextSat(addDays(lastOffer._d.date, 4));
+        if (!due) { status = "none"; statusText = "No feeds logged"; }
+        else if (due > today) { status = "ok"; statusText = `Next feed ${pretty(due)}`; }
+        else if (due === today) { status = "due"; statusText = "Feed due today"; }
+        else { status = "late"; statusText = `Feed overdue since ${pretty(due)}`; }
+      }
+      // alerts
+      const alerts = [];
+      let streak = 0; for (let i = mine.length - 1; i >= 0; i--) { const t = mine[i]._d.type; if (t === "refuse") streak++; else if (t === "feed") break; }
+      if (streak >= 3) alerts.push(`${streak} refusals in a row`);
+      if (weights.length >= 2 && weights[weights.length - 1].g < weights[weights.length - 2].g) alerts.push(`Weight down ${+(weights[weights.length - 2].g - weights[weights.length - 1].g).toFixed(1)} g`);
+      let noHandle = null;
+      if (lastFeed && lastFeed._d.ts) { const until = lastFeed._d.ts + 48 * 3600000; if (until > Date.now()) noHandle = until; }
+      // prey size vs body weight
+      const pg = mine.filter((l) => l._d.type === "feed" && l._d.preyG).map((l) => +l._d.preyG).slice(-3);
+      const m = /(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*g/.exec(a.prey || "");
+      const preyG = pg.length ? pg.reduce((s, x) => s + x, 0) / pg.length : m ? (+m[1] + +m[2]) / 2 : null;
+      let preyChk = null;
+      if (preyG && weights.length && Array.isArray(a.preyPct)) {
+        const w = weights[weights.length - 1].g, pct = (preyG / w) * 100;
+        preyChk = { preyG, w, pct, lo: a.preyPct[0], hi: a.preyPct[1], stepUp: pct < a.preyPct[0], big: pct > a.preyPct[1] };
+        if (preyChk.stepUp) alerts.push(`Prey is ${pct.toFixed(1)}% of body weight: time to step up`);
+      }
+      // food cost: freezer unit cost × feeds per month
+      const fi = freezer.find((f) => f.id === a.freezerItem);
+      const costMo = fi && fi.unitCost && a.feedDays && !a.noFeedTracking && !a.archived ? (+fi.unitCost * 30.4) / +a.feedDays : null;
+      return { ...a, logs: mine, lastFeed, lastShed, lastOffer, weights, due, status, statusText, alerts, streak, noHandle, preyChk, costMo, costItem: fi };
+    });
+    // freezer counts
+    const fz = freezer.filter((f) => !f.unused).map((f) => {
+      const flogs = logs.filter((l) => l._d.type === "freezer" && l._d.item === f.id);
+      const counts = flogs.filter((l) => l._d.kind === "count");
+      const base = counts.length ? counts[counts.length - 1] : null;
+      const baseKey = base ? base._d.sortKey : -Infinity;
+      const buys = flogs.filter((l) => l._d.kind === "buy" && l._d.sortKey > baseKey);
+      const used = flogs.filter((l) => l._d.kind === "pull" && l._d.sortKey > baseKey).reduce((n, l) => n + (+l._d.qty || 1), 0);
+      const count = (base ? +base._d.qty : 0) + buys.reduce((s, l) => s + (+l._d.qty || 0), 0) - used;
+      const nextOf = (id) => (freezer.find((x) => x.id === id) || {}).nextItem || "";
+      const tracked = animals.filter((a) => !a.archived && !a.noFeedTracking && a.freezerItem);
+      const eaters = tracked.filter((a) => a.freezerItem === f.id && !(a.preyChk && a.preyChk.stepUp && nextOf(a.freezerItem)));
+      const coming = tracked.filter((a) => a.preyChk && a.preyChk.stepUp && nextOf(a.freezerItem) === f.id);
+      const leaving = tracked.filter((a) => a.freezerItem === f.id && a.preyChk && a.preyChk.stepUp && nextOf(a.freezerItem));
+      const perWeek = eaters.concat(coming).reduce((s, a) => s + 7 / (a.feedDays || 7), 0);
+      const weeks = perWeek ? count / perWeek : null;
+      const allBuys = flogs.filter((l) => l._d.kind === "buy").slice().reverse();
+      let need = count, oldest = null; for (const b of allBuys) { if (need <= 0) break; oldest = b._d.date; need -= +b._d.qty || 0; }
+      const th = this._st().thresholds || {};
+      const old = oldest && daysBetween(oldest, todayStr()) > (+th.oldDays || 270);
+      const low = (f.low != null && f.low !== "" && count <= +f.low) || (weeks != null && weeks < (f.source === "order" ? (+th.orderWeeks || 5) : (+th.shopWeeks || 2)));
+      return { ...f, count, weeks, eaters, coming, leaving, low, old, oldest };
+    });
+    const costMo = animals.reduce((t, a) => t + (a.costMo || 0), 0);
+    const byId = {}; animals.forEach((a) => { byId[a.id] = a; });
+    const buys = logs.filter((l) => (l._d.type === "expense" || (l._d.type === "freezer" && l._d.kind === "buy")) && l._d.price != null && l._d.price !== "");
+    const salesLogs = logs.filter((l) => l._d.type === "sale" && l._d.price != null && l._d.price !== "");
+    const yr = todayStr().slice(0, 4);
+    const catOf = (l) => (l._d.type === "freezer" ? "Food" : l._d.cat || "Other");
+    const sumP = (arr) => arr.reduce((t, l) => t + (+l._d.price || 0), 0);
+    const byCat = {}; buys.filter((l) => (l._d.date || "").startsWith(yr)).forEach((l) => { byCat[catOf(l)] = (byCat[catOf(l)] || 0) + (+l._d.price || 0); });
+    const moneySpends = buys.map((l) => {
+      const an = byId[l._d.animalId];
+      return { item: l, date: l._d.date || "", sortKey: l._d.sortKey || 0, price: +l._d.price || 0, entity: an ? an.name : "General", cat: catOf(l), what: l._d.what || "" };
+    });
+    const moneySales = salesLogs.map((l) => {
+      const an = byId[l._d.animalId];
+      return { item: l, date: l._d.date || "", sortKey: l._d.sortKey || 0, price: +l._d.price || 0, qty: +l._d.count || 0, entity: an ? an.name : "General", buyer: (l._d.buyer || "").trim(), cat: l._d.cat || "Other", what: l._d.what || "" };
+    });
+    const spend = {
+      buys, sales: salesLogs,
+      year: sumP(buys.filter((l) => (l._d.date || "").startsWith(yr))),
+      yearIn: sumP(salesLogs.filter((l) => (l._d.date || "").startsWith(yr))),
+      byCat, moneySpends, moneySales,
+    };
+    // By Animal food-cost & spending breakdown
+    const fzById = {};
+    freezer.forEach((f) => { fzById[f.id] = f; });
+    const buyTotals = {};
+    logs.forEach((l) => {
+      const d = l._d;
+      if (d.type === "freezer" && d.kind === "buy" && d.item && d.price != null && d.price !== "" && !isNaN(+d.price)) {
+        const b = (buyTotals[d.item] = buyTotals[d.item] || { price: 0, qty: 0 });
+        b.price += +d.price;
+        b.qty += +d.qty || 0;
+      }
+    });
+    const unitCostOf = (id) => {
+      if (!id) return 0;
+      const b = buyTotals[id];
+      if (b && b.qty > 0) return b.price / b.qty;
+      const f = fzById[id];
+      return f && f.unitCost != null && f.unitCost !== "" && !isNaN(+f.unitCost) ? +f.unitCost : 0;
+    };
+    const anSpend = {};
+    const ensureAn = (an) => (anSpend[an.id] = anSpend[an.id] || { id: an.id, name: an.name, archived: !!an.archived, food: 0, other: 0 });
+    let generalSpent = 0;
+    logs.forEach((l) => {
+      const d = l._d;
+      if (d.type === "feed" || d.type === "refuse") {
+        const an = byId[d.animalId];
+        if (!an) return;
+        let cost = 0;
+        if (d.live || d.fromShop) {
+          cost = d.price != null && d.price !== "" && !isNaN(+d.price) ? +d.price : 0;
+        } else if (d.freezerItem) {
+          cost = unitCostOf(d.freezerItem);
+        }
+        if (cost > 0) ensureAn(an).food += cost;
+      } else if (d.type === "expense" && d.price != null && d.price !== "" && !isNaN(+d.price)) {
+        const p = +d.price;
+        const an = byId[d.animalId];
+        if (an) ensureAn(an).other += p;
+        else generalSpent += p;
+      }
+    });
+    const salesByAn = {};
+    let generalSales = null;
+    const addSale = (obj, e) => {
+      obj.rev += +e.price || 0; obj.n++; obj.cnt += +e.qty || 0;
+      if (e.date && e.date < obj.first) obj.first = e.date;
+      if (e.date && e.date > obj.last) obj.last = e.date;
+    };
+    moneySales.forEach((e) => {
+      const an = byId[e.item._d.animalId];
+      if (an) {
+        salesByAn[an.id] = salesByAn[an.id] || { rev: 0, n: 0, cnt: 0, first: "9999", last: "" };
+        addSale(salesByAn[an.id], e);
+        ensureAn(an);
+      } else {
+        generalSales = generalSales || { rev: 0, n: 0, cnt: 0, first: "9999", last: "" };
+        addSale(generalSales, e);
+      }
+    });
+    const animalRows = Object.values(anSpend)
+      .map((x) => ({ ...x, total: x.food + x.other, sale: salesByAn[x.id] || null }))
+      .filter((x) => x.total >= 0.005 || x.sale)
+      .sort((a, b) => (b.total - a.total) || a.name.localeCompare(b.name));
+    const inFreezerVal = fz.reduce((s, f) => s + Math.max(0, f.count) * unitCostOf(f.id), 0);
+    const shownGeneral = generalSpent >= 0.005 ? generalSpent : 0;
+    const shownInFreezer = inFreezerVal >= 0.005 ? inFreezerVal : 0;
+    const allSpent = sumP(buys);
+    const rowsSum = animalRows.reduce((s, x) => s + x.total, 0) + shownGeneral + shownInFreezer;
+    const unalloc = allSpent - rowsSum;
+    const showUnalloc = Math.abs(unalloc) > 0.01;
+    const byAnimal = { animalRows, general: shownGeneral, generalSales, inFreezer: shownInFreezer, unalloc, showUnalloc, allSpent };
+    return { animals, logs, fz, costMo, spend, byAnimal };
+  }
+
+  // ---- log display & editing ----
+  _freezerItemLabel(itemId, qty) {
+    const fi = this._items(R_FREEZER).map((f) => parse(f.description)).find((f) => f.id === itemId);
+    if (!fi) return itemId || "";
+    const raw = Number(qty) !== 1 && fi.plural ? fi.plural : fi.name;
+    return raw ? rTitleCase(raw) : (itemId || "");
+  }
+  _formatLog(l, opts) {
+    const d = l._d || parse(l.description);
+    if (d.type === "freezer") {
+      const verb = d.kind === "count" ? "Recount" : d.kind === "pull" ? "Pulled" : "Bought";
+      const qty = d.qty ?? 0;
+      const name = this._freezerItemLabel(d.item, qty);
+      const parts = [rLogDate(d.date), "Freezer", `${verb} ${qty}${name ? ` ${name}` : ""}`];
+      if (d.kind === "buy" && d.price != null && d.price !== "") parts.push(fmtMoney(d.price));
+      return parts.filter(Boolean).join(" · ");
+    }
+    let text = l.summary || "";
+    const strip = Array.isArray(opts) ? opts : (opts && opts.strip) || [];
+    strip.forEach((x) => { text = text.replace(x, ""); });
+    return text.replace(/^(\d{4}-\d{2}-\d{2})(?=\s*·|$)/, (_, ds) => rLogDate(ds));
+  }
+  _editLogHeader(l) { return this._formatLog(l); }
+  _byAnimalHtml(byAnimal, hasSales) {
+    const { animalRows, general, generalSales, inFreezer, unalloc, showUnalloc } = byAnimal;
+    if (!animalRows.length && !general && !generalSales && !inFreezer && !showUnalloc) return "";
+    const fmtSpend = (x) => {
+      if (x.total < 0.005) return "";
+      const parts = [];
+      if (x.food >= 0.005) parts.push(`Food ${fmtMoney(x.food)}`);
+      if (x.other >= 0.005) parts.push(`Other ${fmtMoney(x.other)}`);
+      return `${fmtMoney(x.total)}${parts.length ? ` (${parts.join(" · ")})` : ""}`;
+    };
+    const fmtSaleBlock = (v, spent, spendLabel) => {
+      const n = v.rev - spent;
+      const range = v.last ? (v.first === v.last ? prettyShort(v.first) : `${prettyShort(v.first)} – ${prettyShort(v.last)}`) : "";
+      return `${fmtMoney(v.rev)} in · ${v.cnt ? `${v.cnt} sold · ${fmtMoney(v.rev / v.cnt)} each` : `${v.n} sale${v.n > 1 ? "s" : ""}`}${spendLabel ? `<br>${esc(spendLabel)} · <b class="${n >= 0 ? "pos" : "neg"}">${n >= 0 ? "+" : "−"}${fmtMoney(Math.abs(n))} net</b>` : ""}${range ? `<br><span class="muted small">${esc(range)}</span>` : ""}`;
+    };
+    const rows = [];
+    animalRows.forEach((x) => {
+      const cls = x.archived ? "kv muted" : "kv";
+      const sp = fmtSpend(x);
+      const valHtml = hasSales && x.sale ? fmtSaleBlock(x.sale, x.total, sp) : esc(sp);
+      rows.push(`<div class="${cls}"><span>${esc(x.name)}</span><span>${valHtml}</span></div>`);
+    });
+    if (general > 0 || generalSales) {
+      const sp = general > 0 ? fmtMoney(general) : "";
+      const valHtml = hasSales && generalSales ? fmtSaleBlock(generalSales, general, sp) : esc(sp);
+      rows.push(`<div class="kv"><span>General</span><span>${valHtml}</span></div>`);
+    }
+    if (inFreezer > 0) {
+      rows.push(`<div class="kv"><span>In Freezer (Unused)</span><span>${fmtMoney(inFreezer)}</span></div>`);
+    }
+    if (showUnalloc) {
+      rows.push(`<div class="kv"><span>Unallocated Food</span><span>${fmtSigned(unalloc)}</span></div>`);
+    }
+    return `${this._sect("By Animal")}${rows.join("")}`;
+  }
+
+  _editFields(d) {
+    if (d.type === "freezer") return d.kind === "count" || d.kind === "pull" ? [["date", "Date"], ["qty", "How many", "num"], ["note", "Note"]] : [["date", "Date"], ["qty", "How many", "num"], ["price", "Total paid $", "num"], ["note", "Note"]];
+    if (d.type === "expense") return [["date", "Date"], ["what", "What"], ["price", "Total paid $", "num"], ["cat", "Category", "select"], ["animalId", "For", "select"], ["note", "Note"]];
+    if (d.type === "sale") return [["date", "Date"], ["what", "What"], ["count", "How many", "num"], ["price", "Total received $", "num"], ["buyer", "Buyer"], ["cat", "Category", "select"], ["animalId", "For", "select"], ["note", "Note"]];
+    const f = [["date", "Date"], ["type", "What Happened", "select"]];
+    if (["feed", "refuse"].includes(d.type)) f.push(["prey", "Prey"], ["freezerItem", "Came from", "select"], ["preyG", "Prey grams", "num"]);
+    if (d.type === "weight") f.push(["grams", "Body grams", "num"]);
+    if (d.type === "shed") f.push(["quality", "Shed", "select"]);
+    f.push(["note", "Note"]);
+    return f;
+  }
+  _editOptions(k) {
+    if (k === "type") return R_FORM.map((t) => [t, R_LABEL[t]]);
+    if (k === "cat") return [...new Set(R_CATS.concat(R_SALE_CATS))].map((c) => [c, c]);
+    if (k === "animalId") return [["", "General (no animal)"]].concat(this._items(R_ANIMALS).map((x) => [parse(x.description).id, x.summary]));
+    if (k === "quality") return [["clean", "Clean"], ["sections", "In sections"], ["retained", "Retained"]];
+    if (k === "freezerItem") return [["", "Live / shop (not my freezer)"]].concat(this._items(R_FREEZER).map((f) => parse(f.description)).map((f) => [f.id, `Freezer: ${f.name}`]));
+    return [];
+  }
+  _summaryFor(d, oldSummary) {
+    const parts = oldSummary.split(" · ");
+    if (d.type === "freezer") {
+      const p = [d.date, "Freezer", `${d.kind === "count" ? "Recount" : d.kind === "pull" ? "Pulled" : "Bought"} ${d.qty ?? 0}`, parts[3] || d.item || ""];
+      if (d.kind === "buy" && d.price != null && d.price !== "") p.push(`$${+(+d.price).toFixed(2)}`);
+      return p.filter(Boolean).join(" · ");
+    }
+    if (d.type === "expense") { const an = this._items(R_ANIMALS).find((x) => parse(x.description).id === d.animalId); if (!d.animalId) delete d.animalId; return [d.date, an ? an.summary : "General", "Expense", d.what, d.price != null && d.price !== "" ? `$${+(+d.price).toFixed(2)}` : ""].filter(Boolean).join(" · "); }
+    if (d.type === "sale") { const an = this._items(R_ANIMALS).find((x) => parse(x.description).id === d.animalId); if (!d.animalId) delete d.animalId; return [d.date, an ? an.summary : "General", "Sale", d.what, d.count ? String(d.count) : "", d.price != null && d.price !== "" ? `$${+(+d.price).toFixed(2)}` : "", d.buyer ? `→ ${d.buyer}` : ""].filter(Boolean).join(" · "); }
+    let out = `${d.date} · ${parts[1]} · ${R_LABEL[d.type] || d.type}`;
+    if (d.prey) out += ` · ${d.prey}`;
+    const g = d.type === "weight" ? d.grams : d.preyG; if (g != null && g !== "") out += ` · ${g} g`;
+    if (d.quality) out += ` · ${d.quality}`;
+    return out;
+  }
+
+  // ---- sensor history chart (HA recorder) ----
+  _histKey(a) { return `${a.id}:${this._state.histHrs || 24}`; }
+  async _loadHist(a) {
+    const hrs = this._state.histHrs || 24, key = this._histKey(a);
+    const c = (this._hist = this._hist || {});
+    if (c[key] && (c[key].loading || Date.now() - c[key].at < 300000)) return;
+    c[key] = { loading: true, at: Date.now() };
+    c[key] = await loadHist(this._hass, { haTemp: a.haTemp, haRh: a.haRh, hrs });
+    this._render();
+  }
+  _histChart(a) {
+    if (!a.haTemp) return "";
+    const hrs = this._state.histHrs || 24, h = (this._hist || {})[this._histKey(a)];
+    if (!h || (!h.loading && Date.now() - h.at >= 300000)) setTimeout(() => this._loadHist(a), 0);
+    return histChartHtml({ haTemp: a.haTemp, haRh: a.haRh, tgt: resolveTgt(this._hass, a), hrs, hist: h });
+  }
+
+  _sensor(a) { return a.haTemp ? readSensor(this._hass, a) : null; }
+  _sensorHtml(a, big) {
+    const s = this._sensor(a); if (!s || isNaN(s.tf)) return "";
+    const c = (f) => (f === null ? "" : f ? "in" : "out");
+    if (!big) return `<div class="sens"><span class="${c(s.inT)}">${s.tf.toFixed(1)}°F</span>${isNaN(s.hv) ? "" : ` · <span class="${c(s.inH)}">${Math.round(s.hv)}%</span>`}</div>`;
+    return `<div class="kv"><span>Now (${s.ramp ? "Ramp" : s.day ? "Day" : "Night"} Target)</span><span><span class="${c(s.inT)}">${s.tf.toFixed(1)}°F</span>${s.tr ? ` <span class="muted">vs ${s.tr[0]}–${s.tr[1]}°F</span>` : ""}${isNaN(s.hv) ? "" : `<br><span class="${c(s.inH)}">${Math.round(s.hv)}% RH</span>${s.hrng ? ` <span class="muted">vs ${s.hrng[0]}–${s.hrng[1]}%</span>` : ""}`}</span></div>`;
+  }
+  _spark(weights) {
+    if (weights.length < 2) return "";
+    const W = 320, H = 140, L = 44, R = 14, T = 20, B = 26;
+    const xs = weights.map((w) => dnum(w.date)), ys = weights.map((w) => w.g);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs);
+    const mn = Math.min(...ys), mx = Math.max(...ys);
+    const mid = (mn + mx) / 2, half = Math.max((mx - mn) * 0.65, mid * 0.15);
+    const lo = Math.max(0, mid - half), hi = mid + half;
+    const px = (x) => L + ((x - x0) / ((x1 - x0) || 1)) * (W - L - R), py = (y) => T + (1 - (y - lo) / (hi - lo)) * (H - T - B);
+    const step = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].find((x) => (hi - lo) / x <= 4) || 1000;
+    let grid = "";
+    for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
+      const y = py(v);
+      grid += `<line x1="${L}" x2="${W - R}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="currentColor" opacity=".12"/><text x="${L - 6}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="currentColor" opacity=".55">${v} g</text>`;
+    }
+    const pts = weights.map((w) => [px(dnum(w.date)), py(w.g)]);
+    const line = pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+    const area = `${L},${H - B} ${line} ${(W - R)},${H - B}`;
+    const showVal = (i) => weights.length <= 6 || i === 0 || i === weights.length - 1;
+    const dots = weights.map((w, i) => `<circle cx="${pts[i][0].toFixed(1)}" cy="${pts[i][1].toFixed(1)}" r="3.5" fill="var(--t-accent, var(--primary-color))"/>${showVal(i) ? `<text x="${pts[i][0].toFixed(1)}" y="${(pts[i][1] - 8).toFixed(1)}" text-anchor="${i === 0 ? "start" : i === weights.length - 1 ? "end" : "middle"}" font-size="10.5" font-weight="600" fill="currentColor">${+w.g.toFixed(1)}</text>` : ""}`).join("");
+    const short = (d) => pretty(d).replace(/^\w+, /, "");
+    const xl = `<text x="${L}" y="${H - 8}" font-size="10" fill="currentColor" opacity=".55">${short(weights[0].date)}</text><text x="${W - R}" y="${H - 8}" text-anchor="end" font-size="10" fill="currentColor" opacity=".55">${short(weights[weights.length - 1].date)}</text>`;
+    const f = weights[0], l = weights[weights.length - 1], dg = l.g - f.g, days = daysBetween(f.date, l.date) || 1;
+    const sign = dg >= 0 ? "+" : "−";
+    const sum = `${sign}${Math.abs(+dg.toFixed(1))} g (${g2oz(Math.abs(dg))} oz) · ${sign}${Math.abs((dg / f.g) * 100).toFixed(0)}% over ${days} days · ≈${sign}${Math.abs(+((dg / days) * 7).toFixed(1))} g/week`;
+    return `<svg class="wchart" viewBox="0 0 ${W} ${H}"><polygon points="${area}" fill="var(--t-accent, var(--primary-color))" opacity=".10"/>${grid}<polyline points="${line}" fill="none" stroke="var(--t-accent, var(--primary-color))" stroke-width="2" stroke-linejoin="round"/>${dots}${xl}</svg>
+      <div class="muted small">${sum}</div>`;
+  }
+
+  _purchaseCfg(live) {
+    return {
+      cats: R_CATS,
+      forLabel: "Animal",
+      forItems: live.map((x) => [x.realName, x.name]),
+      whatPh: "e.g. Arcadia 12% UVB bulb",
+      hint: "Supplies, bulbs, enclosures, vet bills, a new animal: anything you paid for. Frozen feeders go in Freezer → Bought instead so the count updates.",
+      animalMode: true,
+      onSubmit: async ({ what, price, cat, forVal, note, date }) => {
+        const d = { type: "expense", what, price, cat };
+        if (forVal) d.animal = forVal;
+        if (note) d.note = note;
+        if (date && date !== todayStr()) d.date = date;
+        return this._logVia("reptile_log", d, "buy", R_LOG);
+      },
+      onAnimal: async ({ what, species, price, sex, note, date }) => {
+        const s = this._state;
+        if (this._items(R_ANIMALS).some((x) => x.summary.toLowerCase() === what.toLowerCase())) { this._toast(`${what} is already in the room`); return; }
+        const ch = { acquired: date || todayStr(), price };
+        if (species) ch.species = species; if (sex) ch.sex = sex; if (note) ch.source = note;
+        s.busy = "buy"; this._render();
+        const res = await this._script("reptile_update", { animal: what, changes: ch, add: true });
+        s.busy = null;
+        if (!res.ok) { this._toast(`⚠️ Not added: ${res.error}`); this._render(); return; }
+        if (price > 0) {
+          const e = { type: "expense", what: `Bought ${what}${ch.species ? ` (${ch.species.split("(")[0].trim()})` : ""}`, price, cat: "Animal", animal: what };
+          if (note) e.note = note; if (date && date !== todayStr()) e.date = date;
+          const lr = await this._script("reptile_log", e);
+          this._toast(lr.ok ? `✅ Added ${what} and logged ${fmtMoney(price)}. Open ${what} to set feeding details.` : `⚠️ Added ${what}, but the purchase didn't log: ${lr.error}`);
+        } else this._toast(`✅ Added ${what}. Open it to set feeding details.`);
+        s.modal = null; s.bcat = null; this._render();
+      },
+    };
+  }
+  _saleCfg(live) {
+    return {
+      hasTrade: false,
+      cats: R_SALE_CATS,
+      forLabel: "Animal",
+      forItems: live.map((x) => [x.realName, x.name]),
+      whatPh: "e.g. Ball python, extra feeders",
+      onSubmit: async ({ what, qty, price, buyer, cat, forVal, note, date }) => {
+        const d = { type: "sale", price, cat };
+        if (what) d.what = what;
+        if (qty != null) d.count = qty;
+        if (buyer) d.buyer = buyer;
+        if (forVal) d.animal = forVal;
+        if (note) d.note = note;
+        if (date && date !== todayStr()) d.date = date;
+        return this._logVia("reptile_log", d, "sale", R_LOG);
+      },
+    };
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    if (!this._onLoc) this._onLoc = () => { this._readLink(); this._render(); };
+    window.addEventListener("location-changed", this._onLoc);
+    window.addEventListener("popstate", this._onLoc);
+    this._readLink();
+    this._render();
+  }
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    if (this._onLoc) { window.removeEventListener("location-changed", this._onLoc); window.removeEventListener("popstate", this._onLoc); }
+  }
+  // ?animal=<key> opens that animal's pop-up (once the animal list has loaded), then the parameter is removed.
+  _readLink() {
+    const key = new URLSearchParams(window.location.search).get("animal");
+    if (key) this._linkKey = key;
+  }
+  _applyLink(animals) {
+    if (!this._linkKey || !this._state || !this._data || !this._data[R_ANIMALS]) return;
+    const key = rSlug(this._linkKey); this._linkKey = null;
+    const id = R_LINK_ALIASES[key] || key;
+    const pick = (list) => list.find((x) => x.id === id) || list.find((x) => rSlug(x.realName) === key || rSlug(x.name) === key);
+    const a = pick(animals.filter((x) => !x.archived)) || pick(animals);
+    if (!a) return;
+    Object.assign(this._state, { open: a.uid, modal: null, ev: "note", fpick: null, shedPick: null, confirmDel: null, editing: null, confirmArch: null, editLog: null });
+    const url = new URL(window.location.href);
+    url.searchParams.delete("animal");
+    history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+  }
+
+  _render() {
+    if (!this.shadowRoot) return;
+    const snap = this._snapshot();
+    const s = this._state;
+    const { animals, logs, fz, costMo, spend, byAnimal } = this._model();
+    if (this._linkKey === undefined) this._readLink();
+    if (this._linkKey) this._applyLink(animals);
+    const live = animals.filter((a) => !a.archived);
+    const archived = animals.filter((x) => x.archived);
+    const rank = { late: 0, due: 1, blue: 2, ok: 3, none: 4 };
+    const due = live.filter((a) => a.status === "due" || a.status === "late");
+    const alertN = live.reduce((n, a) => n + a.alerts.length, 0);
+    const lowN = fz.filter((f) => f.low).length;
+    // Worst first: degrees °F outside the target, plus RH points outside / 5 (temperature counts more)
+    const miss = (v, rg) => (rg && !isNaN(v) ? Math.max(rg[0] - v, v - rg[1], 0) : 0);
+    const offBy = (r) => (r.inT === false ? miss(r.tf, r.tr) : 0) + (r.inH === false ? miss(r.hv, r.hrng) / 5 : 0);
+    const offT = live.map((a) => ({ a, r: this._sensor(a) })).filter(({ r }) => r && (r.inT === false || r.inH === false))
+      .sort((x, y) => offBy(y.r) - offBy(x.r) || x.a.name.localeCompare(y.a.name));
+    const summary = [due.length ? `${due.length} to feed` : "Nobody due to feed", offT.length ? `${offT.length} off target` : "", alertN ? `${alertN} alert${alertN > 1 ? "s" : ""}` : "", lowN ? `${lowN} freezer item${lowN > 1 ? "s" : ""} low` : ""].filter(Boolean).join(" · ");
+    const fC = (f) => `${f.toFixed(1)}°F`;
+    const offHtml = offT.length ? `<div class="offt">${offT.map(({ a, r }) => {
+      const bits = [];
+      if (r.inT === false) bits.push(`${fC(r.tf)}, target ${r.tr[0]}–${r.tr[1]}°F`);
+      if (r.inH === false) bits.push(`${Math.round(r.hv)}% RH, target ${r.hrng[0]}–${r.hrng[1]}%`);
+      return `<button class="offrow" data-open="${esc(a.uid)}"><b>⚠️ ${esc(a.name)}</b> <span>${esc(bits.join(" · "))}</span></button>`;
+    }).join("")}</div>` : "";
+
+    // Within each feeding group: Snakey, Betty, then snakes, lizards, frogs (each by species, then name)
+    const kind = (a) => {
+      if (a.id === "gtp") return 0;
+      if (a.id === "carpet") return 1;
+      const sp = `${a.species || ""} ${a.realName || ""}`;
+      if (/python|snake|boa|king/i.test(sp)) return 2;
+      if (/gecko|chameleon|lizard|skink|dragon|monitor|iguana|anole|tegu/i.test(sp)) return 3;
+      if (/frog|toad/i.test(sp)) return 4;
+      return 5;
+    };
+    const tileOrder = (a, b) => (rank[a.status] - rank[b.status]) || (kind(a) - kind(b))
+      || (a.species || "").localeCompare(b.species || "", undefined, { sensitivity: "base" }) || a.name.localeCompare(b.name);
+    const tiles = live.slice().sort(tileOrder).map((a) => {
+      const lf = a.lastFeed ? `Fed ${ago(a.lastFeed._d.date)}` : "";
+      return `<button class="tile st-${a.status}" data-open="${esc(a.uid)}">
+        <div class="tname">${esc(a.name)}</div>
+        ${this._show("species") ? `<div class="tsub">${esc((a.species || "").split("(")[0].trim())}</div>` : ""}
+        ${this._show("status") ? `<div class="tstat">${esc(a.statusText)}</div>` : ""}
+        ${lf && this._show("lastfed") ? `<div class="tsub">${esc(lf)}</div>` : ""}
+        ${this._show("sensor") ? this._sensorHtml(a, false) : ""}
+        ${this._show("alerts") ? `${a.noHandle ? `<div class="badge">🚫 No handling</div>` : ""}
+        ${a.alerts.map((x) => `<div class="badge warn">⚠️ ${esc(x)}</div>`).join("")}` : ""}
+      </button>`;
+    }).join("");
+
+    const fzRows = fz.map((f) => `<div class="fz ${f.low ? "low" : ""}"><div><b>${esc(f.name)}</b>${f.old ? ` <span class="badge warn">Old</span>` : ""}<div class="muted small">${f.source === "order" ? `📦 ${esc(f.vendor || "Ordered")}` : `🏪 ${esc(f.vendor || "Shop")}`} · ${f.eaters.map((a) => esc(a.name)).join(", ") || (f.leaving && f.leaving.length ? `${f.leaving.map((a) => esc(a.name)).join(", ")} stepping up off this size` : "No animal on this size")}${f.coming && f.coming.length ? ` · ⬆️ ${f.coming.map((a) => esc(a.name)).join(", ")} stepping up` : ""}</div></div>
+      <div class="fzn">${f.count}${f.unitCost ? `<div class="muted small">${"$"}${(+f.unitCost).toFixed(2)} ea</div>` : ""}${f.weeks != null ? `<div class="muted small">${f.weeks >= 52 ? "1 yr+" : `${Math.floor(f.weeks)} wk`}</div>` : ""}</div></div>`).join("");
+
+    // Feeding list: who is due (or due on the coming Saturday), prey size in grams, and what to pull from the freezer
+    let satStr = nextSat(todayStr());
+    const gRange = (a) => {
+      const m = /(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*g/.exec(a.prey || "");
+      if (m) return [+m[1], +m[2]];
+      const w = a.weights.length ? a.weights[a.weights.length - 1].g : 0;
+      return w && Array.isArray(a.preyPct) ? [Math.round((w * a.preyPct[0]) / 100), Math.round((w * a.preyPct[1]) / 100)] : null;
+    };
+    const quar = (a) => /quarantine/i.test(a.enclosure || "");
+    const mkList = (d) => live.filter((a) => !a.noFeedTracking && a.due && a.due <= d && a.status !== "blue")
+      .map((a) => ({ a, rng: gRange(a) }))
+      .sort((x, y) => (quar(x.a) - quar(y.a)) || (((x.rng ? x.rng[0] + x.rng[1] : 0)) - ((y.rng ? y.rng[0] + y.rng[1] : 0))) || x.a.name.localeCompare(y.a.name));
+    let feedList = mkList(satStr);
+    if (!feedList.length) { satStr = nextSat(addDays(satStr, 1)); feedList = mkList(satStr); }
+    const fullMode = feedList.length > 0 && daysBetween(todayStr(), satStr) <= 1;
+    let feedHtml = "";
+    if (feedList.length) {
+      const dTo = daysBetween(todayStr(), satStr), whenTxt = dTo <= 0 ? "Today" : dTo === 1 ? "Tomorrow" : pretty(satStr);
+      const pulledNow = (a) => logs.some((l) => l._d.type === "freezer" && l._d.kind === "pull" && l._d.animalId === a.id && l._d.sortKey > (a.lastOffer ? a.lastOffer._d.sortKey : -1));
+      const rowsHtml = feedList.map(({ a, rng }, i) => {
+        const w = a.weights.length ? a.weights[a.weights.length - 1] : null;
+        const item = fz.find((f) => f.id === a.freezerItem);
+        const gTxt = rng ? `${rng[0]}–${rng[1]} g` : "";
+        const pulled = pulledNow(a);
+        const wTxt = w ? `Last weighed ${fmtG(w.g)} on ${pretty(w.date)}${rng && w.g ? ` · ${Math.round((rng[0] / w.g) * 100)}–${Math.round((rng[1] / w.g) * 100)}% of body weight` : ""}` : "No weight logged";
+        return `<div class="flrow"><div class="flnum">${i + 1}</div><div class="flmain"><div class="flinfo" data-open="${esc(a.uid)}"><div><b>${esc(a.name)}</b>${a.status === "late" ? ` <span class="badge warn">Overdue</span>` : ""}${a.due > todayStr() ? ` <span class="badge">${esc(pretty(a.due))}</span>` : ""}${quar(a) ? ` <span class="badge warn">Last, Own Tools</span>` : ""}</div>
+          <div>${a.freezerItem ? `🧊 ${esc(item ? item.name : a.freezerItem)}${item ? ` · ${item.count} left` : ""}` : "No freezer item set"}${gTxt ? ` · <b>${esc(gTxt)}</b>${rng ? ` (${g2oz(rng[0])}–${g2oz(rng[1])} oz)` : ""}` : ""}</div>
+          <div class="muted small">${esc(wTxt)}</div>${a.prey ? `<div class="muted small">${esc(a.prey)}</div>` : ""}</div><div class="flbtns">${a.freezerItem ? (pulled ? `<button class="small" disabled>✓ Pulled</button>` : `<button class="small" data-flpull="${esc(a.uid)}">🧊 Pulled</button>`) : ""}<button class="primary small" data-flfed="${esc(a.uid)}">🍽️ Fed</button><button class="small" data-flref="${esc(a.uid)}">🙅 Refused</button></div></div></div>`;
+      }).join("");
+      const groups = {};
+      feedList.forEach(({ a }) => { if (!a.freezerItem || (fullMode && pulledNow(a))) return; (groups[a.freezerItem] = groups[a.freezerItem] || []).push(a); });
+      const shorts = [];
+      Object.keys(groups).forEach((id) => {
+        const f = fz.find((x) => x.id === id); if (!f) return;
+        const buy = groups[id].length - Math.max(0, f.count);
+        if (buy > 0) shorts.push({ id, name: f.name, buy, ord: f.source === "order", vendor: f.vendor });
+      });
+      const shopS = shorts.filter((x) => !x.ord), ordS = shorts.filter((x) => x.ord);
+      const banner = (icon, t, l, btn) => {
+        const v = (l.find((x) => x.vendor) || {}).vendor;
+        const list = l.map((x) => `${x.buy} ${esc(x.name)}`).join(", ");
+        const flbuy = esc(l.map((x) => `${x.id}:${x.buy}`).join(","));
+        return `<div class="offrow"><b>${icon} ${t}${v ? ` · ${esc(v)}` : ""}</b> <span>${list}</span>${btn ? ` <button class="primary small" data-flbuy="${flbuy}">✅ Bought</button>` : ""}</div>`;
+      };
+      const bannerHtml = (shopS.length ? banner("🏪", "Shop Run", shopS, fullMode) : "") + (ordS.length ? banner("📦", "Order Or Bridge", ordS, false) : "");
+      feedHtml = fullMode
+        ? `${this._sect(this._lbl("feedlist", `🥩 Feeding List (${whenTxt})`), { major: true, sub: "· smallest prey first, quarantine last" })}${bannerHtml}<div class="fllist">${rowsHtml}</div>`
+        : `${this._sect(this._lbl("feedlist", `🥩 Next Feed: ${pretty(satStr)}`), { major: true })}<div class="muted small">Feeding: ${feedList.map((x) => esc(x.a.name)).join(", ")}</div>${bannerHtml}`;
+    }
+
+    const buyCfg = this._purchaseCfg(live);
+    const saleCfg = this._saleCfg(live);
+
+    let modal = "";
+    if (s.modal === "freezer") {
+      const fzLogs = logs.filter((l) => l._d.type === "freezer").slice().reverse().slice(0, 12);
+      modal = `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Freezer</div><button class="x" id="close" aria-label="Close">✕</button></div>
+        <label>Item<select id="fzitem">${fz.map((f) => `<option value="${esc(f.id)}" ${f.id === s.fzItem ? "selected" : ""}>${esc(f.name)} (${f.count} on hand)</option>`).join("")}</select></label>
+        <label>How Many<input id="fzqty" inputmode="numeric" placeholder="e.g. 20"></label>
+        <label>Total Paid $ (optional, Bought only)<input id="fzprice" inputmode="decimal" placeholder="e.g. 54.80 incl. shipping/tax"></label>
+        <label>Note (optional)<input id="fznote" placeholder="e.g. RodentPro order"></label>
+        <div class="muted small">A price also updates that size's cost per feeder for the food-cost numbers.</div>
+        <div class="row2"><button class="primary" id="fzbuy" ${s.busy ? "disabled" : ""}>➕ Bought</button><button class="primary alt" id="fzcount" ${s.busy ? "disabled" : ""}>🔢 Recount</button></div>
+        ${fzLogs.length ? `${this._sect("Freezer History")}${this._logList(R_LOG, fzLogs)}` : ""}</div></div>`;
+    }
+    const a = s.open && animals.find((x) => x.uid === s.open);
+    if (a) {
+      const busy = s.busy === a.uid;
+      const lw = a.weights[a.weights.length - 1];
+      const status = [
+        ["Feeding", a.statusText],
+        ["Last Fed", a.lastFeed ? `${pretty(a.lastFeed._d.date)}${a.lastFeed._d.prey ? ` · ${a.lastFeed._d.prey}` : ""}${a.lastFeed._d.preyG ? ` ${fmtG(a.lastFeed._d.preyG)}` : ""}` : "—"],
+        ["Last Offer", a.lastOffer && a.lastOffer !== a.lastFeed ? `${R_LABEL[a.lastOffer._d.type]} ${pretty(a.lastOffer._d.date)}` : ""],
+        ["Last Shed", a.lastShed ? `${pretty(a.lastShed._d.date)}${a.lastShed._d.quality ? ` · ${a.lastShed._d.quality}` : ""}` : "—"],
+        ["Weight", lw ? `${fmtG(lw.g)} · ${pretty(lw.date)}` : "—"],
+        ["Prey Size", a.preyChk ? `${+a.preyChk.preyG.toFixed(1)} g = ${a.preyChk.pct.toFixed(1)}% of body weight (target ${a.preyChk.lo}–${a.preyChk.hi}%)${a.preyChk.stepUp ? " · ⬆️ step up" : a.preyChk.big ? " · above target" : " · ✅"}` : (Array.isArray(a.preyPct) ? `target ${a.preyPct[0]}–${a.preyPct[1]}% (needs a weight and prey grams)` : "")],
+        ["Food Cost", a.costMo ? `≈${"$"}${a.costMo.toFixed(2)}/month (${a.costItem.name} at ${"$"}${(+a.costItem.unitCost).toFixed(2)}, every ${a.feedDays} days)` : ""],
+        ["Handling", a.noHandle ? `🚫 Don't handle until ${new Date(a.noHandle).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Phoenix" })}` : (a.feedDays ? "OK to handle" : "")],
+      ].filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("") + this._sensorHtml(a, true);
+      const details = [["Species", a.species], ["Sex", a.sex], ["Prey", a.prey], ["Feeds Every", a.feedDays ? `${a.feedDays} days (Saturdays)` : ""], ["Day Temp", a.tempDay], ["Night Temp", a.tempNight], ["Humidity", a.humidity], ["Enclosure", a.enclosure], ["Morph", a.morph], ["Hets / Possible Hets", a.hets], ["Lineage", a.lineage], ["Breeder / Source", a.source], ["Acquired", a.acquired], ["Paid", a.price !== undefined && a.price !== "" && a.price != null ? (/^\d+(\.\d+)?$/.test(String(a.price)) ? fmtMoney(a.price) : a.price) : ""]]
+        .filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("") + (a.notes ? `<div class="notes">${esc(a.notes)}</div>` : "");
+      const ev = s.ev || "note";
+      const showPrey = ["feed", "refuse"].includes(ev), showG = ["feed", "refuse", "weight"].includes(ev), showQ = ev === "shed";
+      const logs = a.logs.slice().reverse().slice(0, 12);
+      if (s.editing === a.uid) {
+        modal = this._editAnimalHtml(a, fz);
+      } else {
+        const quickHtml = `<div class="quick${!a.noFeedTracking && a.id !== "frogs" ? " two" : ""}">
+          ${a.noFeedTracking ? "" : `<button class="qb" data-q="feed" ${busy ? "disabled" : ""}>🍽️ Fed</button><button class="qb" data-q="refuse" ${busy ? "disabled" : ""}>🙅 Refused</button><button class="qb" data-q="blue" ${busy ? "disabled" : ""}>🔵 In Blue</button>`}
+          ${a.id === "frogs" ? "" : `<button class="qb" data-shed="1" ${busy ? "disabled" : ""}>${a.id === "cham" ? "🦎" : "🐍"} Shed</button>`}
+        </div>
+        ${s.shedPick === a.uid ? `<div class="quick"><button class="qb" data-sq="clean">Clean</button><button class="qb" data-sq="sections">Sections</button><button class="qb" data-sq="retained">Retained</button></div>` : ""}
+        <div class="row2"><input id="wq" inputmode="decimal" placeholder="Weight in grams"><button class="primary" id="wbtn" ${busy ? "disabled" : ""}>⚖️ Weigh</button></div>
+        ${a.prey && !a.noFeedTracking ? `<div class="muted small">Fed logs: ${esc(a.prey)}${a.freezerItem ? "" : ""}</div>` : ""}`;
+        const blocksHtml = `${a.haTemp ? `${this._sect("Enclosure History")}${this._histChart(a)}` : ""}${a.weights.length >= 2 ? `${this._sect("Weight")}${this._spark(a.weights)}` : ""}`;
+        const logFormHtml = `<select id="ev" aria-label="What To Log">${R_FORM.map((t) => `<option value="${t}" ${t === ev ? "selected" : ""}>${R_LABEL[t]}</option>`).join("")}</select>
+          ${showPrey ? `<label>Prey came from<select id="fpick">${fz.map((f) => `<option value="fz:${esc(f.id)}" ${f.id === (s.fpick ? s.fpick.replace("fz:", "") : a.freezerItem) ? "selected" : ""}>🧊 ${esc(f.name)} (${f.count} left)</option>`).join("")}
+            <option value="shop" ${s.fpick === "shop" ? "selected" : ""}>🏪 Bought thawed at the shop</option><option value="live" ${s.fpick === "live" || (!s.fpick && !a.freezerItem) ? "selected" : ""}>🐁 Live</option></select></label>
+            <input id="fprey" placeholder="Prey detail (blank = ${esc(a.prey ? a.prey.replace(/,?\s*F\/T.*$/i, "") : "the size picked")})">` : ""}
+          ${showG || showQ ? `<div class="row2">${showG ? `<input id="fg" inputmode="decimal" placeholder="${ev === "weight" ? "Body weight (g)" : "Prey weight (g, optional)"}">` : ""}${showQ ? `<select id="fq"><option value="clean">Clean</option><option value="sections">In sections</option><option value="retained">Retained</option></select>` : ""}</div>` : ""}
+          <input id="fnote" placeholder="Note${ev === "note" ? "" : " (optional)"}">
+          <input id="fdate" type="date" value="${todayStr()}">
+          <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log</button>`;
+        modal = this._itemModalHtml({
+          titleHtml: esc(a.name),
+          subtitle: [a.species, a.morph, a.sex].filter(Boolean).join(" · "),
+          alerts: a.alerts,
+          quickHtml,
+          statusHtml: status,
+          blocksHtml,
+          logFormHtml,
+          recentHtml: this._logList(R_LOG, logs, [` · ${a.realName}`]),
+          detailsTitle: "Details & Notes",
+          detailsHtml: details,
+          footerHtml: this._itemFooterHtml({ archived: a.archived, confirmKey: a.uid }),
+        });
+      }
+    }
+    if (s.modal === "addanimal") modal = this._editAnimalHtml(null, fz);
+    if (s.modal === "buy") modal = this._purchaseModalHtml(buyCfg);
+    if (s.modal === "sale") modal = this._saleModalHtml(saleCfg);
+    if (s.modal === "money") {
+      modal = this._moneyModalHtml({
+        logEid: R_LOG,
+        entityLabel: "Animal",
+        sales: spend.moneySales,
+        spends: spend.moneySpends,
+        extraKvs: costMo ? [["Food At The Current Rate", `≈${fmtMoney(costMo)}/month`]] : [],
+        byHtml: this._byAnimalHtml(byAnimal, spend.moneySales.length > 0),
+      });
+    }
+
+    const catLine = Object.entries(spend.byCat).sort((a, b) => b[1] - a[1]).map(([c, v]) => `${esc(c)} ${fmtMoney(v)}`).join(" · ");
+    const moneyTile = this._moneyTileHtml({
+      hasSales: spend.sales.length > 0,
+      yearIn: spend.yearIn,
+      yearSpent: spend.year,
+      extraStatsHtml: `<div><div class="muted small">Food Rate</div><div class="big">≈${fmtMoney(costMo)}/mo</div></div>`,
+      catLine: catLine || "No purchases logged yet",
+    });
+
+    this.shadowRoot.innerHTML = `<style>${STYLE}${this.THEME || ""}${this._styleExtra()}</style><ha-card>
+      ${this._headHtml({
+        titleHtml: `🦎 ${esc(this._lbl("title", "Reptile Room"))}`,
+        summary,
+        subDef: "Everything feeds on Saturdays. Tap an animal to log or see its record.",
+      })}
+      ${offHtml}
+      ${this._askHtml("Log or ask anything…")}
+      ${this._sections([
+        ...(feedHtml ? [["feedlist", feedHtml]] : []),
+        ["animals", `<div class="grid">${tiles}</div>`],
+        ["freezer", `${this._sect(this._lbl("freezer", "🧊 Freezer"), { major: true, sub: costMo ? `· food ≈ $${costMo.toFixed(2)}/mo ($${(costMo * 12).toFixed(0)}/yr)` : "", right: `<button class="primary small" id="fzopen">Update</button>` })}<div class="fzgrid">${fzRows}</div>`],
+        ["spending", moneyTile],
+        ["archived", this._archivedHtml(archived.map((x) => ({ key: x.uid, name: x.name })))],
+      ])}
+      ${this._undoHtml()}
+    </ha-card>${modal}`;
+    this._restore(snap);
+    this._bind(a, buyCfg, saleCfg);
+  }
+
+  _editAnimalHtml(a) {
+    const v = (k) => esc(a ? ((k === "name" ? a.realName : a[k]) ?? "") : "");
+    const pp = a && Array.isArray(a.preyPct) ? a.preyPct : ["", ""];
+    const fzOpts = `<option value="">— none —</option>` + this._items(R_FREEZER).map((f) => parse(f.description)).filter((f) => !f.unused || (a && a.freezerItem === f.id)).map((f) => `<option value="${esc(f.id)}" ${a && a.freezerItem === f.id ? "selected" : ""}>${esc(f.name)}</option>`).join("");
+    const t = (id, label, ph) => `<label>${label}<input id="ed_${id}" value="${v(id)}" placeholder="${esc(ph || "")}"></label>`;
+    return `<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${a ? `Edit ${esc(a.name)}` : "Add an Animal"}</div><button class="x" id="close" aria-label="Close">✕</button></div>
+      ${t("name", "Name")}${t("species", "Species", "e.g. False water cobra (Hydrodynastes gigas)")}${t("sex", "Sex")}
+      ${t("prey", "Prey (what Fed logs)", "e.g. Small rat (50-60 g), F/T")}
+      <div class="row2"><label>Feeds every (days)<input id="ed_feedDays" inputmode="numeric" value="${v("feedDays")}" placeholder="7, 14 or 28"></label>
+        <label>Freezer size<select id="ed_freezerItem">${fzOpts}</select></label></div>
+      <div class="row2"><label>Prey target min %<input id="ed_pmin" inputmode="decimal" value="${esc(pp[0])}"></label><label>Max %<input id="ed_pmax" inputmode="decimal" value="${esc(pp[1])}"></label></div>
+      ${t("tempDay", "Day temps")}${t("tempNight", "Night temps")}${t("humidity", "Humidity")}${t("enclosure", "Enclosure")}
+      ${this._sect("Genetics & Value")}
+      <div class="row2">${t("morph", "Morph", "e.g. Pastel Enchi")}${t("hets", "Hets", "e.g. 66% het clown")}</div>
+      ${t("lineage", "Lineage", "e.g. Gamma line, sire/dam")}
+      <div class="row2">${t("source", "Breeder / source")}${t("acquired", "Acquired", "YYYY-MM-DD")}</div>
+      ${t("price", "Paid ($)", "e.g. 250")}
+      <label>Notes<textarea id="ed_notes" rows="6">${v("notes")}</textarea></label>
+      <label class="chk"><input type="checkbox" id="ed_nofeed" ${a && a.noFeedTracking ? "checked" : ""}> No feed tracking (no Todoist feed task)</label>
+      <div class="row2" style="margin-top:12px"><button class="primary alt" id="edcancel">Cancel</button><button class="primary" id="edsave">${a ? "Save" : "Add Animal"}</button></div>
+    </div></div>`;
+  }
+  async _saveAnimal(a) {
+    const r = this.shadowRoot, s = this._state;
+    const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
+    const fields = { name: g("ed_name"), species: g("ed_species"), sex: g("ed_sex"), prey: g("ed_prey"), freezerItem: g("ed_freezerItem"), tempDay: g("ed_tempDay"), tempNight: g("ed_tempNight"), humidity: g("ed_humidity"), enclosure: g("ed_enclosure"), notes: g("ed_notes"),
+      morph: g("ed_morph"), hets: g("ed_hets"), lineage: g("ed_lineage"), source: g("ed_source"), acquired: g("ed_acquired"), price: g("ed_price").replace("$", "") };
+    if (!fields.name) { this._toast("Give it a name"); return; }
+    const fd = g("ed_feedDays"); if (fd && !/^\d+$/.test(fd)) { this._toast("Feed interval must be whole days"); return; }
+    fields.feedDays = fd ? +fd : "";
+    const p1 = g("ed_pmin"), p2 = g("ed_pmax");
+    if (p1 || p2) { if (!/^\d+(\.\d+)?$/.test(p1) || !/^\d+(\.\d+)?$/.test(p2)) { this._toast("Prey target needs both min and max"); return; } fields.preyPct = [+p1, +p2]; }
+    const nofeed = !!r.getElementById("ed_nofeed")?.checked;
+    if (a) {
+      const ch = this._diff({ ...a, name: a.realName }, fields);
+      if (nofeed !== !!a.noFeedTracking) ch.noFeedTracking = nofeed;
+      if (!Object.keys(ch).length) { s.editing = null; this._render(); return; }
+      const res = await this._script("reptile_update", { animal: a.realName, changes: ch });
+      if (res.ok) { this._toast(`✅ ${res.summary}`); s.editing = null; } else this._toast(`⚠️ Not Saved: ${res.error}`);
+    } else {
+      const ch = {}; Object.entries(fields).forEach(([k, v]) => { if (k !== "name" && v !== "" && v != null) ch[k] = v; });
+      if (nofeed) ch.noFeedTracking = true;
+      const res = await this._script("reptile_update", { animal: fields.name, changes: ch, add: true });
+      if (res.ok) { this._toast(`✅ ${res.summary}`); s.modal = null; } else this._toast(`⚠️ Not Saved: ${res.error}`);
+    }
+    this._render();
+  }
+
+  _bind(a, buyCfg, saleCfg) {
+    const r = this.shadowRoot, s = this._state;
+    this._bindCommon("reptile_assistant");
+    this._bindPurchase(buyCfg);
+    this._bindSale(saleCfg);
+    r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.open, modal: null, ev: "note", fpick: null, shedPick: null, confirmDel: null, editing: null, confirmArch: null, editLog: null }); this._render(); }));
+    r.getElementById("fzopen")?.addEventListener("click", () => { s.modal = "freezer"; this._render(); });
+    r.getElementById("fzitem")?.addEventListener("change", (e) => { s.fzItem = e.target.value; });
+    const fz = async (kind) => {
+      const item = r.getElementById("fzitem").value, qty = r.getElementById("fzqty").value.trim(), note = r.getElementById("fznote").value.trim(), price = r.getElementById("fzprice").value.trim().replace("$", "");
+      if (!/^\d+$/.test(qty)) { this._toast("Enter how many"); return; }
+      if (price && !/^\d+(\.\d+)?$/.test(price)) { this._toast("Price must be a number"); return; }
+      const ok = await this._logVia("reptile_log", { type: "freezer", item, kind, qty: +qty, ...(note ? { note } : {}), ...(price && kind === "buy" ? { price: +price } : {}) }, "freezer", R_LOG);
+      if (ok) { s.modal = null; this._render(); }
+    };
+    r.getElementById("fzbuy")?.addEventListener("click", () => fz("buy"));
+    r.getElementById("fzcount")?.addEventListener("click", () => fz("count"));
+    r.getElementById("addanimal")?.addEventListener("click", () => { s.modal = "addanimal"; s.open = null; this._render(); });
+    r.getElementById("edcancel")?.addEventListener("click", () => { s.editing = null; if (s.modal === "addanimal") s.modal = null; this._render(); });
+    r.getElementById("edsave")?.addEventListener("click", () => this._saveAnimal(a));
+    const flLog = (uid, type) => {
+      const fa = this._model().animals.find((x) => x.uid === uid); if (!fa) return;
+      const d = { animal: fa.realName, type };
+      if (fa.prey) d.prey = fa.prey.replace(/,?\s*F\/T.*$/i, "");
+      this._logVia("reptile_log", d, fa.uid, R_LOG);
+    };
+    r.querySelectorAll("[data-flpull]").forEach((el) => el.addEventListener("click", () => {
+      const fa = this._model().animals.find((x) => x.uid === el.dataset.flpull); if (!fa || !fa.freezerItem) return;
+      this._logVia("reptile_log", { type: "freezer", item: fa.freezerItem, kind: "pull", qty: 1, animal: fa.realName }, fa.uid, R_LOG);
+    }));
+    r.querySelectorAll("[data-flbuy]").forEach((el) => el.addEventListener("click", async () => {
+      const pairs = (el.dataset.flbuy || "").split(",").filter(Boolean);
+      for (const pair of pairs) {
+        const [item, qty] = pair.split(":");
+        if (item && qty) await this._logVia("reptile_log", { type: "freezer", item, kind: "buy", qty: +qty }, "buy-" + item, R_LOG);
+      }
+    }));
+    r.querySelectorAll("[data-flfed]").forEach((el) => el.addEventListener("click", () => flLog(el.dataset.flfed, "feed")));
+    r.querySelectorAll("[data-flref]").forEach((el) => el.addEventListener("click", () => flLog(el.dataset.flref, "refuse")));
+    if (!a) return;
+    r.getElementById("editbtn")?.addEventListener("click", () => { s.editing = a.uid; this._render(); });
+    r.getElementById("archbtn")?.addEventListener("click", async () => {
+      if (!a.archived && s.confirmArch !== a.uid) {
+        s.confirmArch = a.uid; this._render();
+        this._armFor("arch", () => s.confirmArch === a.uid, () => { s.confirmArch = null; const b = this.shadowRoot.getElementById("archbtn"); if (b) b.textContent = "🗄️ Archive"; });
+        return;
+      }
+      if (!a.archived && this._armFresh("arch")) return; // the second half of a double tap is not the confirm
+      s.confirmArch = null;
+      const res = await this._script("reptile_update", { animal: a.realName, changes: { archived: !a.archived } });
+      if (res.ok) { this._toast(`✅ ${a.archived ? "Unarchived" : "Archived"} ${a.name}`); s.open = null; } else this._toast(`⚠️ Not Saved: ${res.error}`);
+      this._render();
+    });
+    const base = { animal: a.realName };
+    r.querySelectorAll("[data-q]").forEach((el) => el.addEventListener("click", () => {
+      const t = el.dataset.q; const d = { ...base, type: t };
+      if (["feed", "refuse"].includes(t) && a.prey) d.prey = a.prey.replace(/,?\s*F\/T.*$/i, "");
+      this._logVia("reptile_log", d, a.uid, R_LOG);
+    }));
+    r.querySelector("[data-shed]")?.addEventListener("click", () => { s.shedPick = s.shedPick === a.uid ? null : a.uid; this._render(); });
+    r.querySelectorAll("[data-sq]").forEach((el) => el.addEventListener("click", async () => { s.shedPick = null; await this._logVia("reptile_log", { ...base, type: "shed", quality: el.dataset.sq }, a.uid, R_LOG); }));
+    r.getElementById("wbtn")?.addEventListener("click", async () => {
+      const v = r.getElementById("wq").value.trim();
+      if (!/^\d+(\.\d+)?$/.test(v)) { this._toast("Enter the weight in grams"); return; }
+      if (await this._logVia("reptile_log", { ...base, type: "weight", grams: +v }, a.uid, R_LOG)) {
+        const el = r.getElementById("wq"); if (el) el.value = "";
+        const pc = a.preyChk; if (pc) { const pct = (pc.preyG / +v) * 100; this._toast(`Prey ${+pc.preyG.toFixed(1)} g is now ${pct.toFixed(1)}% of ${+v} g (target ${pc.lo}–${pc.hi}%)${pct < pc.lo ? ": time to step up" : pct > pc.hi ? ": above target" : ""}`); }
+      }
+    });
+    r.getElementById("ev")?.addEventListener("change", (e) => { s.ev = e.target.value; this._render(); });
+    r.getElementById("fpick")?.addEventListener("change", (e) => { s.fpick = e.target.value; });
+    r.querySelectorAll("[data-hrs]").forEach((el) => el.addEventListener("click", () => { s.histHrs = +el.dataset.hrs; this._render(); }));
+    r.getElementById("logbtn")?.addEventListener("click", async () => {
+      const v = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
+      const t = s.ev || "note"; const d = { ...base, type: t };
+      const note = v("fnote"); if (note) d.note = note;
+      if (t === "note" && !note) { this._toast("Type the note first"); return; }
+      if (["feed", "refuse"].includes(t)) {
+        const pick = v("fpick") || (a.freezerItem ? `fz:${a.freezerItem}` : "live");
+        const fzi = pick.startsWith("fz:") ? this._items(R_FREEZER).map((f) => parse(f.description)).find((f) => f.id === pick.slice(3)) : null;
+        if (fzi) d.freezer_item = fzi.id; else if (pick === "live") d.live = true; else if (pick === "shop") d.from_shop = true;
+        d.prey = v("fprey") || (fzi && fzi.id !== a.freezerItem ? fzi.name : (a.prey || "").replace(/,?\s*F\/T.*$/i, "")) || (pick === "live" ? "Live" : "");
+        if (!d.prey) delete d.prey;
+      }
+      const g = v("fg"); if (g) { if (!/^\d+(\.\d+)?$/.test(g)) { this._toast("Grams must be a number"); return; } d.grams = +g; }
+      if (t === "weight" && !g) { this._toast("Enter the weight in grams"); return; }
+      if (t === "shed") d.quality = v("fq");
+      const dt = v("fdate"); if (dt && dt !== todayStr()) d.date = dt;
+      if (await this._logVia("reptile_log", d, a.uid, R_LOG)) ["fnote", "fprey", "fg"].forEach((id) => { const el = r.getElementById(id); if (el) el.value = ""; });
+    });
+  }
+}
+
+// ======================= FISH =======================
+const F_TANKS = "todo.fish_tanks", F_LOG = "todo.fish_log", F_SUP = "todo.fish_supplies", F_DEL = "todo.fish_deleted";
+const F_LABEL = { wc: "Water Change", test: "Test", feed: "Fed", loss: "Loss", birth: "Birth", berried: "Berried", molt: "Molt", filter: "Filter Clean", dose: "Dose", sale: "Sale", expense: "Purchase", count: "Count", added: "Added", note: "Note", trim: "Trim" };
+const F_FIELDS = {
+  wc: ["pct"], test: [], feed: ["what", "amount", "unit"], loss: ["what", "count"], birth: ["what", "count"], berried: ["count"], molt: ["what"], filter: ["what"], dose: ["what", "amount", "unit"],
+  sale: ["what", "count", "price", "buyer", "cat"], expense: ["what", "count", "price", "cat"], count: ["what", "count"], added: ["what", "count", "price"], note: [], trim: [],
+};
+const F_NUM = ["count", "pct", "price", "amount"];
+const F_PH = { what: "What", count: "How many", pct: "Percent changed", price: "Price $ (total)", buyer: "Buyer / from", amount: "Amount", unit: "Unit" };
+const F_PH_BY = { molt: { what: "Who molted (e.g. Prawn, Pluto)" }, berried: { count: "Berried females seen" }, count: { count: "How Many Now" }, expense: { what: "What (e.g. FX4 Impeller)", price: "Total $ Incl. Ship/Tax" }, filter: { what: "Which (Blank = All)" }, dose: { what: "Product (e.g. Prime)" }, feed: { what: "Food (e.g. Pellets)" } };
+// labels over the Log Something boxes (the box's placeholder is gone once something is typed)
+const F_LBL = { what: "What", count: "How Many", pct: "Percent Changed", price: "Total Price $", buyer: "Buyer", amount: "Amount", unit: "Unit", cat: "Category" };
+const F_LBL_BY = { molt: { what: "Who Molted" }, berried: { count: "Berried Females Seen" }, count: { count: "How Many Now" }, expense: { price: "Total $ (Incl. Ship / Tax)" }, filter: { what: "Which Filter (Blank = All)" }, dose: { what: "Product" }, feed: { what: "Food" } };
+// the livestock line on a tile: a shrimp tank's estimate or total; otherwise the two biggest groups and how many more
+// "today", "3d ago" as a label: "Today", "3d Ago"
+const agoT = (s) => ago(s).replace(/(^|\s)([a-z])/g, (m, sp, c) => sp + c.toUpperCase());
+const stockLine = (t) => {
+  const ls = (t.livestock || []).filter((x) => x && x.name);
+  const counted = ls.filter((x) => typeof x.count === "number" && x.count > 0), total = counted.reduce((a, x) => a + x.count, 0);
+  if (t.group === "Shrimp") return t.est != null ? `≈${Math.max(t.est, 0)} shrimp` : total ? `${total} shrimp` : ls.length ? "Not Counted Yet" : "No Livestock Listed";
+  if (!ls.length) return "No Livestock Listed";
+  const top = ls.slice().sort((a, b) => (b.count || 0) - (a.count || 0)).slice(0, 2).map((x) => (x.count ? `${x.count} ${x.name}` : x.name));
+  return top.join(", ") + (ls.length > 2 ? ` +${ls.length - 2}` : "");
+};
+const DOSE_UNITS = ["mL", "drops", "pumps", "capfuls", "tsp", "g", "tablets"];
+const FEED_UNITS = ["pinches", "pellets", "cubes", "wafers", "scoops", "g", "tsp", "tablets"];
+const WDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const wday = (s) => new Date(dnum(s)).getUTCDay();
+// ---- water tests ----
+// Known values; a tank's waterParams list [{k, lo, hi}] picks which it tracks. Custom values carry their own name and unit.
+const WP = {
+  temp: { n: "Temp", u: "°F", al: ["temp", "temperature"] },
+  ph: { n: "pH", u: "", al: ["ph"] },
+  nh3: { n: "Ammonia", u: "ppm", al: ["ammonia", "nh3", "nh4"] },
+  no2: { n: "Nitrite", u: "ppm", al: ["nitrite", "no2"] },
+  no3: { n: "Nitrate", u: "ppm", al: ["nitrate", "no3"] },
+  gh: { n: "GH", u: "dGH", al: ["gh"] },
+  kh: { n: "KH", u: "dKH", al: ["kh"] },
+  tds: { n: "TDS", u: "ppm", al: ["tds"] },
+  po4: { n: "Phosphate", u: "ppm", al: ["phosphate", "po4"] },
+  sg: { n: "Salinity", u: "SG", al: ["salinity", "sg", "specific gravity"] },
+  alk: { n: "Alkalinity", u: "dKH", al: ["alkalinity", "alk"] },
+  ca: { n: "Calcium", u: "ppm", al: ["calcium", "ca"] },
+  mg: { n: "Magnesium", u: "ppm", al: ["magnesium", "mg"] },
+};
+const WP_DEFAULT = ["temp", "ph", "nh3", "no2", "no3", "gh", "kh"];
+const N3 = { nh3: [0, 0], no2: [0, 0] };
+// Common guideline ranges; every value is editable per tank.
+const WPRESETS = [
+  ["tropical", "Tropical Community", { temp: [75, 80], ph: [6.5, 7.5], ...N3, no3: [0, 20], gh: [4, 12], kh: [3, 8] }],
+  ["planted", "Planted (CO2)", { temp: [72, 80], ph: [6.0, 7.2], ...N3, no3: [0, 20], gh: [3, 10], kh: [2, 6] }],
+  ["neo", "Neocaridina Shrimp", { temp: [68, 78], ph: [6.5, 8.0], ...N3, no3: [0, 20], gh: [6, 12], kh: [2, 8], tds: [150, 300] }],
+  ["caridina", "Caridina Shrimp", { temp: [68, 74], ph: [5.8, 6.8], ...N3, no3: [0, 20], gh: [4, 6], kh: [0, 1], tds: [100, 160] }],
+  ["livebearer", "Livebearers", { temp: [72, 80], ph: [7.0, 8.2], ...N3, no3: [0, 20], gh: [10, 20], kh: [6, 12] }],
+  ["rift", "African Cichlid (Rift Lake)", { temp: [76, 82], ph: [7.8, 8.6], ...N3, no3: [0, 20], gh: [10, 20], kh: [10, 18] }],
+  ["soft", "Soft / Acidic (Discus, Tetras)", { temp: [80, 86], ph: [5.5, 7.0], ...N3, no3: [0, 20], gh: [1, 6], kh: [1, 4] }],
+  ["coldwater", "Goldfish / Coldwater", { temp: [65, 72], ph: [7.0, 8.0], ...N3, no3: [0, 20], gh: [6, 18], kh: [4, 10] }],
+  ["axolotl", "Axolotl", { temp: [60, 66], ph: [7.0, 8.0], ...N3, no3: [0, 20], gh: [7, 14], kh: [3, 8] }],
+  ["brackish", "Brackish", { temp: [75, 80], ph: [7.5, 8.5], ...N3, no3: [0, 20], sg: [1.005, 1.015] }],
+  ["marine", "Saltwater (Fish Only / Reef)", { temp: [76, 80], ph: [8.0, 8.4], ...N3, no3: [0, 10], alk: [7, 11], sg: [1.024, 1.026], ca: [400, 450], mg: [1250, 1400] }],
+  ["custom", "Custom", { temp: null, ph: null, ...N3, no3: [0, 20] }],
+];
+const presetParams = (key) => { const p = WPRESETS.find((x) => x[0] === key); return p ? Object.entries(p[2]).map(([k, r]) => (r ? { k, lo: r[0], hi: r[1] } : { k })) : []; };
+const wpOf = (t) => { const a = Array.isArray(t && t.waterParams) ? t.waterParams.filter((p) => p && typeof p === "object" && typeof p.k === "string" && p.k) : []; return a.length ? a : WP_DEFAULT.map((k) => ({ k })); };
+const wpName = (p) => p.name || (WP[p.k] && WP[p.k].n) || p.k;
+// Temperature is ALWAYS stored in °F. TU ("F" | "C") is what this card shows and takes typed (set on every render from
+// _tempUnit(): "C" only in the phone app with the per-phone pref). Convert at the edges only, rounded to 0.1.
+let TU = "F";
+const f2c = (f) => Math.round(((+f - 32) * 5 / 9) * 10) / 10;
+const c2f = (c) => Math.round((+c * 9 / 5 + 32) * 10) / 10;
+const dispV = (k, v) => (k === "temp" && TU === "C" && v != null && v !== "" && typeof v !== "object" && isFinite(+v) ? f2c(v) : v);
+const wpUnit = (p) => (p.unit != null ? p.unit : p.k === "temp" && TU === "C" ? "°C" : WP[p.k] ? WP[p.k].u : "");
+const wpNameByKey = (k) => (WP[k] ? WP[k].n : k.replace(/^c_/, "").replace(/_/g, " "));
+const fmtNum = (v) => (v == null || v === "" || typeof v === "object" || !isFinite(+v) ? "" : String(+(+v).toFixed(3)));
+// ---- tank size: an optional volume (gal or L, kept as typed) and optional dimensions L x W x H (in or cm) ----
+const VOL_UNITS = ["gal", "L"], DIM_UNITS = ["in", "cm"];
+const sizeNum = (v) => (v === "" || v == null || typeof v === "object" || typeof v === "boolean" || !isFinite(+v) || +v <= 0 ? null : +v);
+// the volume three dimensions make, in volUnit (null unless all three are there)
+const calcVol = (l, w, h, dimUnit, volUnit) => {
+  if (sizeNum(l) == null || sizeNum(w) == null || sizeNum(h) == null) return null;
+  const cubic = +l * +w * +h, liters = dimUnit === "cm" ? cubic / 1000 : cubic * 0.016387064;
+  return volUnit === "L" ? liters : liters / 3.785411784;
+};
+const oneDec = (v) => String(+v.toFixed(1)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+// "20 gal · 24 × 12 × 16 in", or "≈19.9 gal · 24 × 12 × 16 in" when only the dimensions are given; "" when nothing is
+const sizeText = (t) => {
+  const vu = VOL_UNITS.includes(t.volumeUnit) ? t.volumeUnit : "gal", du = DIM_UNITS.includes(t.dimUnit) ? t.dimUnit : "in";
+  const dims = [t.dimL, t.dimW, t.dimH].map(sizeNum), calc = calcVol(t.dimL, t.dimW, t.dimH, du, vu);
+  const vol = sizeNum(t.volume) != null ? `${oneDec(+t.volume)} ${vu}` : calc != null ? `≈${oneDec(calc)} ${vu}` : "";
+  const dim = dims.some((x) => x != null) ? `${dims.map((x) => (x == null ? "?" : oneDec(x))).join(" × ")} ${du}` : "";
+  return [vol, dim].filter(Boolean).join(" · ");
+};
+// an older free-text size that reads plainly as a volume ("20g", "40 L") or dimensions ("24x12x16 in"); null otherwise
+const parseOldSize = (text) => {
+  const s = String(text || "").trim();
+  let m = s.match(/^(\d+(?:\.\d+)?)\s*(g|gal|gals|gallons?|l|ltr|liters?|litres?)\.?$/i);
+  if (m) return { volume: +m[1], volumeUnit: /^l/i.test(m[2]) ? "L" : "gal" };
+  m = s.match(/^(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)\s*(in|inch|inches|"|cm)?\.?$/i);
+  if (m) return { dimL: +m[1], dimW: +m[2], dimH: +m[3], dimUnit: m[4] && /cm/i.test(m[4]) ? "cm" : "in" };
+  return null;
+};
+// "1 jar", "2 jars": a plural unit loses its s for exactly one
+const unitTxt = (qty, unit) => { const u = String(unit || ""); return +qty === 1 ? (/(ch|x)es$/i.test(u) ? u.slice(0, -2) : /[^s]s$/i.test(u) && u.length > 3 ? u.slice(0, -1) : u) : u; };
+// ---- records as the card needs them: odd shapes (hand edits, a bad import) are read as empty instead of breaking the page ----
+const txt = (v) => (typeof v === "string" ? v : typeof v === "number" && isFinite(v) ? String(v) : "");
+const numOrNull = (v) => (v == null || v === "" || typeof v === "object" || typeof v === "boolean" || !isFinite(+v) ? null : +v);
+const MAX_DAYS = 3650;
+const cleanTank = (raw, summary) => {
+  const t = { ...raw };
+  t.name = txt(summary);
+  ["size", "group", "line", "started", "startedNote", "stock", "equipment", "lights", "plants", "notes", "food", "waterPreset"].forEach((k) => { if (t[k] != null && typeof t[k] !== "string") t[k] = txt(t[k]); });
+  if (t.founders != null && typeof t.founders === "object") t.founders = "";
+  ["volume", "dimL", "dimW", "dimH"].forEach((k) => { if (t[k] != null && t[k] !== "") t[k] = sizeNum(t[k]) ?? ""; });
+  if (!VOL_UNITS.includes(t.volumeUnit)) t.volumeUnit = "gal";
+  if (!DIM_UNITS.includes(t.dimUnit)) t.dimUnit = "in";
+  const days = (v) => { const n = numOrNull(v); return n != null && n > 0 ? Math.min(MAX_DAYS, Math.max(1, Math.round(n))) : null; };
+  if (String(t.wcDays) !== "0" && t.wcDays != null && t.wcDays !== "") t.wcDays = days(t.wcDays) || 30;
+  if (t.feedDays != null && t.feedDays !== "") t.feedDays = days(t.feedDays) || "";
+  if (t.testDays != null && t.testDays !== "") t.testDays = days(t.testDays) || ""; // water tests: blank or 0 = no reminder
+  t.livestock = (Array.isArray(t.livestock) ? t.livestock : []).filter((x) => x && typeof x === "object" && txt(x.name).trim()).map((x) => ({ ...x, name: txt(x.name), count: numOrNull(x.count) }));
+  if (t.equipmentList != null) t.equipmentList = (Array.isArray(t.equipmentList) ? t.equipmentList : []).filter((x) => x && typeof x === "object" && txt(x.name).trim()).map((x) => {
+    const g = { ...x, name: txt(x.name) };
+    if ("kind" in g) g.kind = txt(g.kind);
+    if (g.every != null && g.every !== "") { const n = days(g.every); if (n) g.every = n; else if (numOrNull(g.every) === 0) g.every = 0; else delete g.every; }
+    if (g.last != null && !realDate(g.last)) delete g.last;
+    return g;
+  });
+  if (t.waterParams != null) t.waterParams = (Array.isArray(t.waterParams) ? t.waterParams : []).filter((x) => x && typeof x === "object" && typeof x.k === "string" && x.k).map((x) => {
+    const q = { ...x };
+    ["name", "unit"].forEach((k) => { if (k in q) q[k] = txt(q[k]); });
+    ["lo", "hi"].forEach((k) => { if (k in q) { const n = numOrNull(q[k]); if (n == null) delete q[k]; else q[k] = n; } });
+    return q;
+  });
+  if (t.doses != null) t.doses = (Array.isArray(t.doses) ? t.doses : []).filter((x) => x && typeof x === "object" && txt(x.what).trim()).map((x) => {
+    const q = { ...x, what: txt(x.what) };
+    if ("unit" in q) q.unit = txt(q.unit);
+    if ("every" in q) { const n = days(q.every); if (n) q.every = n; else delete q.every; }
+    if ("amount" in q) { const n = numOrNull(q.amount); if (n == null) delete q.amount; else q.amount = n; }
+    return q;
+  });
+  if (t.fastDays != null) t.fastDays = Array.isArray(t.fastDays) ? t.fastDays.filter((d) => typeof d === "string") : [];
+  return t;
+};
+const cleanLog = (raw) => {
+  const d = { ...raw };
+  d.date = realDate(d.date) ? d.date : "";
+  d.type = txt(d.type) || "note";
+  const sk = numOrNull(d.sortKey); d.sortKey = sk != null ? sk : d.date ? dnum(d.date) : 0;
+  ["what", "buyer", "note", "cat", "unit"].forEach((k) => { if (d[k] != null && typeof d[k] !== "string") d[k] = txt(d[k]); });
+  if (d.tankId != null && typeof d.tankId === "object") d.tankId = null;
+  Object.keys(d).forEach((k) => { if (["count", "pct", "price", "amount"].includes(k) || k.startsWith("p_")) { const n = numOrNull(d[k]); if (n == null) delete d[k]; else d[k] = n; } });
+  return d;
+};
+// a tank that couldn't be worked out at all: still listed, so the rest of the page works
+const brokenTank = (it) => { const d = parse(it && it.description); return { id: d.id, archived: !!d.archived, planned: !!d.planned, group: txt(d.group), name: txt(it && it.summary), uid: it && it.uid, broken: true, logs: [], status: "none", statusText: "⚠️ Can't Show This One", moltInfo: [], gear: [], gearDue: [], livestock: [], wp: [], tests: [], latest: {}, outRange: [], doses: [], fastDays: [], feedDays: 0 }; };
+// which sale category an animal belongs to: by its name, then by its tank's section
+const catFor = (t, what) => { const n = String(what || "").toLowerCase(); if (/snail|nerite|ramshorn/.test(n)) return "Snails"; if (/shrimp|caridina/.test(n)) return "Shrimp"; if (/crayfish|crawfish|lobster|crab|clam|mussel/.test(n)) return "Inverts"; if (/fish/.test(n)) return "Fish"; const g = t && t.group; return g === "Shrimp" ? "Shrimp" : g === "Fish" ? "Fish" : g === "Invert" ? "Inverts" : "Other"; };
+// animals in a shrimp tank that are not shrimp (their counts stay out of the shrimp estimate)
+const NOT_SHRIMP = /snail|nerite|ramshorn|limpet|fish|pleco|otocinclus|cory|tetra|guppy|rasbora|betta/i;
+const fmtVal = (p, v) => { const u = wpUnit(p); return `${fmtNum(dispV(p.k, v))}${/^°[FC]$/.test(u) ? u : u ? ` ${u}` : ""}`; };
+const hasRange = (p) => p.lo != null || p.hi != null;
+const rangeTxt = (p) => { const n = (x) => fmtNum(dispV(p.k, x)); return !hasRange(p) ? "" : p.lo == null ? `≤${n(p.hi)}` : p.hi == null ? `≥${n(p.lo)}` : p.lo === p.hi ? n(p.lo) : `${n(p.lo)}–${n(p.hi)}`; };
+// compared in the unit shown: in °C a value on the shown edge (82 °F = 27.8 °C) is in range (0.05 °C slack)
+const outOf = (p, v) => { const sl = p.k === "temp" && TU === "C" ? 0.05 : 0, c = (x) => (sl ? +dispV(p.k, x) : +x); return (p.lo != null && c(v) < c(p.lo) - sl) || (p.hi != null && c(v) > c(p.hi) + sl); };
+// test results a kit can't give: refused when typed (values already saved are shown as they are)
+const WP_RANGE = { ph: [0, 14], temp: [32, 120], gh: [0, 50], kh: [0, 50], nh3: [0, 20], no2: [0, 20], no3: [0, 500], po4: [0, 500], tds: [0, 5000] };
+const readWp = (text, k, label) => {
+  const x = readNum(text, "value", label); if (x.err || x.v == null) return x;
+  const inC = k === "temp" && TU === "C";
+  const [lo, hi] = inC ? [0, 49] : WP_RANGE[k] || [0, 100000]; // 0-49 °C is the same span as 32-120 °F
+  if (x.v < lo || x.v > hi) return { err: `⚠️ ${label} ${fmtNum(x.v)} Is Not Possible (${lo.toLocaleString("en-US")} To ${hi.toLocaleString("en-US")})` };
+  return inC ? { ...x, v: c2f(x.v) } : x;
+};
+// a custom water value's key: from its name, or (a name with no a-z / 0-9, e.g. "硬度") from a short hash of it
+const customKey = (name) => {
+  const slug = String(name).toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+  if (slug) return `c_${slug}`;
+  let h = 2166136261; for (const ch of String(name)) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  return `c_x${h.toString(36)}`;
+};
+// "$12.5" in a toast is shown as "$12.50" (whole amounts stay "$12")
+// and "$123456.78" as "$123,456.78"
+const moneyTxt = (m) => String(m).replace(/\$(\d[\d,]*)\.(\d)(?!\d)/g, (_, a, b) => `$${a}.${b}0`).replace(/\$(\d{4,})(?![\d,])/g, (_, a) => `$${a.replace(/\B(?=(\d{3})+$)/g, ",")}`);
+// the name a supply is compared by: case and runs of spaces don't count
+const supKey = (n) => String(n || "").toLowerCase().replace(/\s+/g, " ").trim();
+// One value's history as a small SVG chart: target band shaded, water changes as dashed lines, out-of-range dots in red.
+const testChartHtml = (p, pts, wcDates) => {
+  if (pts.length < 2) return `<div class="muted small">Log at least 2 tests with ${esc(wpName(p))} to see a graph.</div>`;
+  const W = 300, H = 90, today = todayStr();
+  const t0 = dnum(pts[0].date), t1 = Math.max(dnum(today), dnum(pts[pts.length - 1].date)), span = t1 - t0 || DAY;
+  const ys = pts.map((x) => x.v).concat([p.lo, p.hi].filter((x) => x != null));
+  let y0 = Math.min(...ys), y1 = Math.max(...ys); const pad = (y1 - y0) * 0.12 || Math.max(Math.abs(y1) * 0.1, 0.5); y0 -= pad; y1 += pad;
+  const px = (d) => ((dnum(d) - t0) / span) * W, py = (v) => H - ((v - y0) / (y1 - y0)) * H;
+  let band = "";
+  if (hasRange(p)) {
+    const top = py(p.hi != null ? p.hi : y1), bot = py(p.lo != null ? p.lo : y0);
+    band = bot - top < 1.5 ? `<line x1="0" x2="${W}" y1="${top.toFixed(1)}" y2="${top.toFixed(1)}" stroke="var(--t-ok)" stroke-width="2" opacity=".5" vector-effect="non-scaling-stroke"/>`
+      : `<rect x="0" y="${top.toFixed(1)}" width="${W}" height="${(bot - top).toFixed(1)}" fill="var(--t-ok)" opacity=".15"/>`;
+  }
+  const wcs = wcDates.filter((d) => dnum(d) >= t0 && dnum(d) <= t1).map((d) => `<line x1="${px(d).toFixed(1)}" x2="${px(d).toFixed(1)}" y1="0" y2="${H}" stroke="var(--t-sky, #7cc4ff)" stroke-dasharray="3 3" opacity=".45" vector-effect="non-scaling-stroke"/>`).join("");
+  const line = pts.map((x) => `${px(x.date).toFixed(1)},${py(x.v).toFixed(1)}`).join(" ");
+  // out of range = a red cross (not just a red dot), so it doesn't rely on colour
+  const dots = pts.map((x) => { const cx = px(x.date).toFixed(1), cy = py(x.v).toFixed(1); return outOf(p, x.v) ? `<path d="M${(cx - 3.2).toFixed(1)},${(cy - 3.2).toFixed(1)} l6.4,6.4 m0,-6.4 l-6.4,6.4" stroke="var(--t-late)" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>` : `<circle cx="${cx}" cy="${cy}" r="2.6" fill="var(--t-accent)"/>`; }).join("");
+  const vals = pts.map((x) => x.v), inN = pts.filter((x) => !outOf(p, x.v)).length;
+  return `<svg class="hist wchart2" role="img" aria-label="${esc(`${wpName(p)} over time, ${hasRange(p) ? `${inN} of ${pts.length} tests in range` : `${pts.length} tests`}`)}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${band}${wcs}<polyline points="${line}" fill="none" stroke="var(--t-accent)" stroke-width="1.6" vector-effect="non-scaling-stroke"/>${dots}</svg>
+    <div class="muted small">${esc(window.ARC.prettyRange(pts[0].date, pts[pts.length - 1].date))} · low ${esc(fmtVal(p, Math.min(...vals)))} · high ${esc(fmtVal(p, Math.max(...vals)))}${hasRange(p) ? ` · ${inN} of ${pts.length} tests in the green target band` : ""}${wcs ? " · dashed lines = water changes" : ""}</div>`;
+};
+// ---- export ----
+const csvCell = (v) => {
+  if (v == null) return "";
+  if (typeof v === "number") return String(v);
+  let s = String(v);
+  if (/^[=+\-@]/.test(s)) s = `'${s}`;
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+const BOM = "\uFEFF"; // at the start of a CSV file so Excel reads accents; left out of a Copy
+const toCsv = (rows) => rows.map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+const GEAR_KINDS = ["canister", "hob", "sponge", "co2", "chiller", "wavemaker", "airpump", "heater", "light", "other"];
+const GEAR_DAYS = { canister: 60, hob: 30, sponge: 90, co2: 30, chiller: 90, wavemaker: 90, airpump: 180 };
+const F_GROUPS = ["Fish", "Amphibian", "Invert", "Shrimp", "Other"];
+const GEAR_LABEL = { canister: "Canister", hob: "HOB", sponge: "Sponge", co2: "CO2", chiller: "Chiller", wavemaker: "Wavemaker", airpump: "Air Pump", heater: "Heater", light: "Light", other: "Other" };
+// Tank editor list rows: each list is fields per row with + Add and ✕, no typed formats.
+const rowX = `<button type="button" class="rx" data-rx="1" aria-label="Remove row">✕</button>`;
+// a temperature target shown in °C remembers its stored °F, so a save with the box untouched keeps it exactly
+const tdf = (x, f) => (x.k === "temp" && TU === "C" && x[f] != null ? `data-f="${esc(x[f])}"` : "");
+const numV = (v) => (v == null || v === "" ? "" : esc(fmtNum(v)));
+// a box in an Edit Tank row with its own small label above it
+const rf = (label, inner) => `<label class="rf"><span class="rfl">${label}</span>${inner}</label>`;
+const ROWS = {
+  ls: { add: "+ Add Livestock", head: ["Name", "Count"], html: (x = {}) => `<div class="erow" data-row="ls" data-orig="${esc(x.name || "")}"><input class="r-name" placeholder="e.g. Cherry shrimp" value="${esc(x.name || "")}" aria-label="Livestock name"><input class="r-count" inputmode="numeric" placeholder="?" value="${x.count == null ? "" : esc(x.count)}" aria-label="Count (blank if unknown)">${rowX}<label class="rf rpaid"><span class="rfl">Paid $ For These (Optional)</span><input class="r-paid" inputmode="decimal" aria-label="Paid for these (optional)"></label></div>` },
+  gear: { add: "+ Add Equipment", head: ["Name", "Kind", "Clean Every (Days)"], html: (x = {}) => { const kind = GEAR_KINDS.includes(x.kind) ? x.kind : "canister"; return `<div class="erow" data-row="gear" data-orig="${esc(x.name || "")}">${rf("Name", `<input class="r-name" placeholder="e.g. FX6" value="${esc(x.name || "")}" aria-label="Equipment name">`)}${rf("Kind", `<select class="r-kind" aria-label="Kind">${GEAR_KINDS.map((k) => `<option value="${k}" ${k === kind ? "selected" : ""}>${GEAR_LABEL[k]}</option>`).join("")}</select>`)}${rf("Every (Days)", `<input class="r-every" inputmode="numeric" placeholder="${GEAR_DAYS[kind] || "—"}" value="${x.every != null && x.every !== "" ? esc(x.every) : ""}" aria-label="Clean every how many days">`)}${rowX}</div>`; } },
+  wp: { add: "+ Add Water Value", head: ["Value", "Min", "Max"], html: (x = {}) => { const custom = !!x.k && !WP[x.k]; const k = custom ? "custom" : x.k || ""; return `<div class="erow" data-row="wp">${rf("Value", `<select class="r-k" aria-label="Water value"><option value="" ${!k ? "selected" : ""} disabled>Pick a value</option>${Object.keys(WP).map((key) => `<option value="${key}" ${key === k ? "selected" : ""}>${esc(WP[key].n)}${WP[key].u ? ` (${esc(WP[key].u)})` : ""}</option>`).join("")}<option value="custom" ${custom ? "selected" : ""}>Custom…</option></select>`)}${rf("Min", `<input class="r-lo" inputmode="decimal" placeholder="—" value="${numV(dispV(x.k, x.lo))}" ${tdf(x, "lo")} aria-label="Minimum">`)}${rf("Max", `<input class="r-hi" inputmode="decimal" placeholder="—" value="${numV(dispV(x.k, x.hi))}" ${tdf(x, "hi")} aria-label="Maximum">`)}${rowX}<div class="cust" ${custom ? "" : "hidden"}><input class="r-cname" placeholder="Name, e.g. Copper" value="${esc(custom ? x.name || "" : "")}" aria-label="Custom value name"><input class="r-cunit" placeholder="Unit, e.g. ppm" value="${esc(custom ? x.unit || "" : "")}" aria-label="Custom value unit"></div></div>`; } },
+  dose: { add: "+ Add Dose", head: ["Product", "Amount", "Unit", "Every (Days)"], html: (x = {}) => `<div class="erow" data-row="dose">${rf("Product", `<input class="r-name" placeholder="e.g. Easy Green" value="${esc(x.what || "")}" aria-label="Product">`)}${rf("Amount", `<input class="r-amt" inputmode="decimal" placeholder="—" value="${numV(x.amount)}" aria-label="Amount">`)}${rf("Unit", `<select class="r-unit" aria-label="Unit"><option value="">—</option>${DOSE_UNITS.concat(x.unit && !DOSE_UNITS.includes(x.unit) ? [x.unit] : []).map((u) => `<option value="${esc(u)}" ${u === x.unit ? "selected" : ""}>${esc(u)}</option>`).join("")}</select>`)}${rf("Every (Days)", `<input class="r-every" inputmode="numeric" placeholder="—" value="${x.every ? esc(x.every) : ""}" aria-label="Every (Days)">`)}${rowX}</div>` },
+};
+const rowsBlock = (kind, title, items, hint = "") => `<div class="esec"><div class="elabel">${title}</div>${kind === "ls" ? `<div class="erow rhead" data-row="${kind}">${ROWS[kind].head.map((h) => `<span>${h}</span>`).join("")}</div>` : ""}<div class="erows" id="rows_${kind}">${items.map(ROWS[kind].html).join("")}</div>${hint ? `<div class="muted small">${hint}</div>` : ""}<button type="button" class="qb addrow" data-addrow="${kind}">${ROWS[kind].add}</button></div>`;
+const CATS = ["Shrimp", "Fish", "Snails", "Inverts", "Plants", "Equipment", "Other"];
+// log types where "what" is one of the tank's animals: pick it from a list instead of typing it again
+// a Move is a Loss + an Added marked move: "out" / "in"; shown as Moved Out / Moved In
+const fLabel = (d) => (d && d.move === "out" ? "Moved Out" : d && d.move === "in" ? "Moved In" : F_LABEL[d && d.type] || (d && d.type));
+const F_PICK = ["loss", "sale", "count", "added", "birth", "molt"];
+const F_LIVE = ["loss", "sale", "added", "birth", "count"]; // log types that change a livestock count
+const F_PICK_NEW = ["added", "count"]; // these can start a new kind of animal in the tank
+// money spent on animals logged with Added has no category of its own: use the tank's section
+const spendCat = (d, t) => d.cat || (d.type === "added" ? ({ Shrimp: "Shrimp", Fish: "Fish" }[t && t.group] || "Livestock") : "Other");
+const EXP_CATS = ["Shrimp", "Fish", "Snails", "Inverts", "Plants", "Equipment", "Food", "Supplies", "Meds / Water", "Other"];
+const sinceTxt = (s) => { if (!s) return ""; s = String(s); if (realDate(s)) { const d = daysBetween(s, todayStr()), a = Math.abs(d), n = a >= 60 ? `${Math.round(a / 30.4)} mo` : `${a} Day${a === 1 ? "" : "s"}`; return `${new Date(dnum(s)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })} (${d === 0 ? "Today" : d < 0 ? `In ${n}` : n})`; } if (/^\d{4}-(0[1-9]|1[0-2])$/.test(s)) return new Date(dnum(s + "-01")).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }); return s; };
+
+class FishRoomCard extends RoomCardBase {
+  constructor() { super(); this.LISTS = [F_TANKS, F_LOG, "todo.fish_notes", F_SUP, F_DEL]; this.SYNC_LISTS = { [F_TANKS]: "tanks", [F_LOG]: "log", [F_SUP]: "supplies" }; this.DELETED_LIST = F_DEL; this.SETTINGS_LIST = "todo.fish_notes"; this.PAGE = "fish"; this.ACCENTS = { aqua: "#3fc8c0", coral: "#f08a6c", violet: "#9b8cf0", gold: "#e2b54a", lime: "#8fd14f" }; this.THEME = F_THEME; }
+  // ---- one copy of the fish rules: on the dashboard the card runs app/www/fishlogic.js (bundled) and saves with plain todo
+  // actions, as the phone does. The phone app (hass.local) already runs the same rules behind its stand-in. Config
+  // `use_scripts: true` goes back to the Home Assistant scripts.
+  _fishLocal(service) {
+    const FL = typeof window !== "undefined" && window.FishLogic;
+    return !!(FL && FL.SCRIPTS && FL.SCRIPTS[service] && this._hass && !this._hass.local && !(this._config && this._config.use_scripts));
+  }
+  _hasScript(name) { return this._fishLocal(name) || super._hasScript(name); }
+  // ---- Siphon Pro (the app passes pro_gate: true; the dashboard never limits). Free: up to free_tanks active tanks (archived
+  // don't count; planned do) and this year in Money. Nothing is ever hidden or locked: only adding or unarchiving a tank past the limit.
+  _pro() { const c = this._config || {}; return !c.pro_gate || !!(window.SiphonPro && window.SiphonPro.active); }
+  _proYears() { return this._pro(); }
+  _freeTanks() { const n = +((this._config || {}).free_tanks); return Number.isInteger(n) && n > 0 ? n : 5; }
+  _activeTankCount() { return this._items(F_TANKS).filter((it) => { const d = parse(it.description); return !(d && (d.archived || d.sample === true)); }).length; } // sample tanks never count toward the free limit
+  _atTankLimit() { return !this._pro() && this._activeTankCount() >= this._freeTanks(); }
+  _proLimitHtml() {
+    const n = this._freeTanks(), have = this._activeTankCount();
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">⭐ Siphon Pro</div><button class="x" id="close" aria-label="Close">✕</button></div>
+      <div>Siphon Free covers ${n} tanks, and you have ${have} active. Siphon Pro unlocks unlimited tanks, past years in Money and phone reminders, for one payment.</div>
+      <div class="muted small" style="margin-top:8px">Or archive a tank you no longer use to free a slot: open the tank and tap Archive at the bottom. Archived tanks keep all their history.</div>
+      <button class="primary wide" id="getpro" style="margin-top:12px">⭐ Get Siphon Pro</button>
+      <button class="link wide" id="gotanks" style="margin-top:6px">🗄️ Go To My Tanks</button></div></div>`;
+  }
+  _script(service, data) {
+    if (!this._fishLocal(service)) return super._script(service, data);
+    // one save at a time, each worked out from the lists as Home Assistant has them now
+    const run = () => this._fishRun(service, data).catch((e) => ({ ok: false, error: (e && e.message) || String(e) }));
+    // one queue for the page, so two fish cards on one dashboard don't save over each other
+    const p = (window.__fishQ || Promise.resolve()).then(run, run);
+    window.__fishQ = p.catch(() => {});
+    return p;
+  }
+  async _fishRead(eid) {
+    const res = await this._hass.connection.sendMessagePromise({ type: "call_service", domain: "todo", service: "get_items", target: { entity_id: eid }, service_data: { status: ["needs_action", "completed"] }, return_response: true });
+    const items = res && res.response && res.response[eid] && res.response[eid].items;
+    if (!Array.isArray(items)) throw new Error(`Couldn't read ${eid}`);
+    return items.map((x) => ({ uid: x.uid, summary: x.summary, status: x.status, description: x.description == null ? "" : x.description }));
+  }
+  async _fishRun(service, data) {
+    const FL = window.FishLogic, EID = { tanks: F_TANKS, log: F_LOG, supplies: F_SUP, deleted: F_DEL };
+    const lists = {};
+    try { await Promise.all(Object.keys(EID).map(async (n) => { lists[n] = await this._fishRead(EID[n]); })); }
+    catch (e) { return { ok: false, error: `Couldn't read the fish lists: ${(e && e.message) || e}. Nothing changed.` }; }
+    const { result, ops } = FL.SCRIPTS[service](lists, data || {}, { now: Date.now(), tz: window.ARC_DEVICE_DATES ? null : -420, source: "ha" });
+    if (!result.ok || !ops.length) return result;
+    const svc = (name, d) => this._hass.callService("todo", name, d);
+    const was = (op) => lists[op.list].find((x) => x.uid === op.uid);
+    const done = [];
+    let cur = null;
+    try {
+      for (const op of ops) {
+        cur = op;
+        const entity_id = EID[op.list];
+        if (op.op === "add") {
+          await svc("add_item", { entity_id, item: op.summary, ...(op.description != null ? { description: String(op.description) } : {}) });
+        } else if (op.op === "update") {
+          const before = was(op);
+          await svc("update_item", { entity_id, item: op.uid, ...(op.rename != null ? { rename: String(op.rename) } : {}), ...(op.description != null ? { description: String(op.description) } : {}), ...(op.status ? { status: op.status } : {}) });
+          done.push({ op, before }); continue;
+        } else if (op.op === "remove") {
+          const before = was(op);
+          await svc("remove_item", { entity_id, item: op.uid });
+          done.push({ op, before }); continue;
+        }
+        done.push({ op });
+      }
+    } catch (e) {
+      // put back what this save already wrote, newest first, so a save is all or nothing
+      const why = (e && e.message) || String(e);
+      let undone = true, unchecked = false;
+      // the write that failed may still have been made (the reply was lost): look, and put it back too
+      try {
+        const now = await this._fishRead(EID[cur.list]);
+        const it = cur.op === "add" ? now.find((x) => x.summary === cur.summary && x.description === String(cur.description ?? "")) : now.find((x) => x.uid === cur.uid);
+        if (cur.op === "add" ? it : cur.op === "remove" ? !it : it && cur.description != null && it.description === String(cur.description)) done.push({ op: cur, before: was(cur) });
+      } catch (e3) { undone = false; unchecked = true; }
+      for (const { op, before } of done.reverse()) {
+        try {
+          const entity_id = EID[op.list];
+          if (op.op === "add") {
+            const it = (await this._fishRead(entity_id)).find((x) => x.summary === op.summary && x.description === String(op.description ?? ""));
+            if (it) await svc("remove_item", { entity_id, item: it.uid });
+          } else if (op.op === "update" && before) {
+            // only if it is still as this save left it (a change made meanwhile by someone else is not written over)
+            const it = (await this._fishRead(entity_id)).find((x) => x.uid === before.uid);
+            if (!it || (op.description != null && it.description !== String(op.description))) { undone = false; continue; }
+            await svc("update_item", { entity_id, item: before.uid, rename: before.summary, description: before.description, status: before.status });
+          } else if (op.op === "remove" && before) {
+            await svc("add_item", { entity_id, item: before.summary, description: before.description });
+            if (before.status === "completed") {
+              const it = (await this._fishRead(entity_id)).find((x) => x.summary === before.summary && x.description === before.description && x.status !== "completed");
+              if (it) await svc("update_item", { entity_id, item: it.uid, status: "completed" });
+            }
+          }
+        } catch (e2) { undone = false; }
+      }
+      if (unchecked && !done.length) return { ok: false, error: "⚠️ Connection Lost: It May Not Have Saved. Check This Tank And The Log" }; // no write was confirmed and the check could not run
+      return { ok: false, error: undone ? `${why}. Nothing changed.` : `${why}. Part of it was saved: check this tank and the log.` };
+    }
+    return result;
+  }
+  // What's due on each of the coming days (for the app's phone reminders): same rules and wording as the header summary.
+  // Overdue things keep counting; supplies low only on today's entry. Returns [{ date, text }], only days with something due.
+  dueSchedule(days = 14) {
+    const { tanks, supplies } = this._model();
+    const today = todayStr(), live = tanks.filter((t) => !t.archived && !t.planned), out = [];
+    for (let i = 0; i < days; i++) {
+      const d = addDays(today, i); if (!d) continue;
+      const wcN = live.filter((t) => t.nextWc && t.nextWc <= d).length;
+      const feedN = live.filter((t) => t.feedDays && (i === 0 ? ["due", "late"].includes(t.feedStatus) : !t.fastDays.includes(WDAYS[wday(d)]) && (!t.lastFed || (t.nextFeed && t.nextFeed <= d)))).length;
+      const gearN = live.filter((t) => t.gear.some((g) => g.never || (g.next && g.next <= d))).length;
+      const supN = i === 0 ? supplies.filter((x) => x.low || x.expired || x.expSoon).length : 0;
+      const testN = live.filter((t) => t.testInfo && (t.testInfo.never || t.testInfo.next <= d)).length;
+      const doseN = live.reduce((n, t) => n + t.doseAll.filter((x) => !x.lastD || addDays(x.lastD, x.every) <= d).length, 0);
+      const text = [wcN ? `${wcN} WC Due` : "", feedN ? `${feedN} Feeding${feedN > 1 ? "s" : ""} Due` : "", gearN ? `Gear Due On ${gearN} Tank${gearN > 1 ? "s" : ""}` : "", supN ? `${supN} Suppl${supN > 1 ? "ies" : "y"} Low` : "", testN ? `${testN} Test${testN > 1 ? "s" : ""} Due` : "", doseN ? `${doseN} Dose${doseN > 1 ? "s" : ""} Due` : ""].filter(Boolean).join(" · ");
+      if (text) out.push({ date: d, text });
+    }
+    return out;
+  }
+  // The model only depends on the three lists and today's date, so it is rebuilt only when one of those changes
+  // (a list that changes is always replaced by a new array, never edited in place).
+  _model() {
+    const a = this._items(F_LOG), b = this._items(F_TANKS), c = this._items(F_SUP), today = todayStr(), tu = TU, k = this._modelKey; // TU (shown temperature unit) also changes the tests' in-range checks
+    if (k && k.a === a && k.b === b && k.c === c && k.today === today && k.tu === tu) return this._modelVal;
+    this._modelVal = this._buildModel(); this._modelKey = { a, b, c, today, tu }; this._modelBuilds = (this._modelBuilds || 0) + 1;
+    return this._modelVal;
+  }
+  _buildModel() {
+    const logs = this._items(F_LOG).filter((l) => l && typeof l === "object").map((l) => ({ ...l, _d: cleanLog(parse(l.description)) })).sort((a, b) => (a._d.sortKey || 0) - (b._d.sortKey || 0));
+    const today = todayStr();
+    const byTank = new Map(); for (const l of logs) { const g = byTank.get(l._d.tankId); if (g) g.push(l); else byTank.set(l._d.tankId, [l]); }
+    const build = (it) => {
+      const t = cleanTank(parse(it.description), it.summary); t.uid = it.uid;
+      const mine = byTank.get(t.id) || [];
+      // schedules and "last time" lines only use entries with a real date
+      const dated = mine.filter((l) => l._d.date);
+      const last = (ty) => { for (let i = dated.length - 1; i >= 0; i--) if (dated[i]._d.type === ty) return dated[i]; return null; };
+      const lastWc = last("wc"), lastFilter = last("filter");
+      const noWc = String(t.wcDays) === "0", wcDays = noWc ? 0 : (+t.wcDays || 30);
+      let status = "none", statusText = "No Water Change Logged", nextWc = null;
+      if (t.planned) { status = "planned"; statusText = "Planned"; }
+      else if (noWc) { status = "ok"; statusText = "WC Only As Needed"; }
+      else if ((lastWc && addDays(lastWc._d.date, wcDays)) || (!lastWc && realDate(t.started) && t.started <= today && addDays(t.started, wcDays))) {
+        // no water change logged yet: count from the tank's Started date
+        nextWc = addDays(lastWc ? lastWc._d.date : t.started, wcDays);
+        const left = daysBetween(today, nextWc);
+        status = left < 0 ? "late" : left === 0 ? "due" : "ok";
+        statusText = left < 0 ? (!lastWc && -left > wcDays ? "WC Due (None Logged Yet)" : `WC Overdue ${-left}d`) : left === 0 ? "WC Due Today" : `WC In ${left}d`;
+      }
+      const molts = {};
+      dated.filter((l) => l._d.type === "molt").forEach((l) => { const w = l._d.what || "Molt"; (molts[w] = molts[w] || []).push(l._d.date); });
+      const moltInfo = Object.entries(molts).map(([who, dates]) => {
+        const lastD = dates[dates.length - 1], since = daysBetween(lastD, today);
+        const gaps = dates.slice(1).map((d, i) => daysBetween(dates[i], d));
+        const avg = gaps.length ? Math.round(gaps.reduce((s, x) => s + x, 0) / gaps.length) : null;
+        return { who, last: lastD, since, avg, soft: since < 5, safeOn: addDays(lastD, 5), nextAbout: avg ? addDays(lastD, avg) : null };
+      });
+      let est = null, estFrom = "", berriedLast = null, base = null;
+      // Shrimp estimate: each kind starts from its own last Count, then added / born / sold / lost of that kind.
+      // A Count with no name is the whole tank. Kinds that are not shrimp (snails, fish) are left out of the total.
+      const kindOf = (what) => { const k = nameKey(what); if (!k) return ""; const row = t.livestock.find((x) => nameKey(x.name) === k); return row ? nameKey(row.name) : k; };
+      const kinds = {};
+      // in the order they were logged (ts), like the tank count: a Count logged later replaces the number whatever its date
+      const byTs = (l) => Number(l._d.ts) || Number(l._d.sortKey) || 0;
+      mine.filter((l) => ["count", "added", "birth", "sale", "loss"].includes(l._d.type)).sort((a, b) => byTs(a) - byTs(b)).forEach((l) => {
+        const k = kindOf(l._d.what), n = +l._d.count || 0;
+        if (l._d.type === "count") {
+          if (l._d.count == null) return;
+          if (!k) Object.keys(kinds).forEach((x) => delete kinds[x]); else if (!NOT_SHRIMP.test(k)) delete kinds[""];
+          kinds[k] = { n, base: l };
+        } else {
+          const x = kinds[k] || (NOT_SHRIMP.test(k) ? null : kinds[""]); if (!x) return;
+          x.n += l._d.type === "added" || l._d.type === "birth" ? n : -n;
+        }
+      });
+      const mineKinds = Object.entries(kinds).filter(([k]) => !k || !NOT_SHRIMP.test(k)).map(([, x]) => x);
+      if (mineKinds.length) {
+        est = mineKinds.reduce((a, x) => a + Math.max(x.n, 0), 0);
+        base = mineKinds.map((x) => x.base).sort((a, b) => byTs(b) - byTs(a))[0];
+        estFrom = `recount ${pretty(base._d.date)}`;
+      }
+      const br = dated.filter((l) => ["berried", "birth"].includes(l._d.type)); if (br.length) berriedLast = br[br.length - 1]._d.date;
+      let health = null;
+      if (t.group === "Shrimp" && !t.planned) {
+        const age = realDate(t.started) ? daysBetween(t.started, today) : null;
+        if (base && est != null && est < 5) health = { k: "gone", text: "Basically Gone (<5 at Last Count)" };
+        else if (berriedLast && daysBetween(berriedLast, today) <= 60) health = { k: "good", text: `Breeding (Berried/Young ${agoT(berriedLast)})` };
+        else if (berriedLast && (age == null || age > 60)) health = { k: "stalled", text: `Stalled? Last Berried ${agoT(berriedLast)}` };
+        else health = { k: "unknown", text: "Log Berried when you see berried females, and a Count during the rack move, to get thriving / stalled / gone flags." };
+      }
+      const gear = (Array.isArray(t.equipmentList) ? t.equipmentList : []).map((g) => {
+        const every = g.every != null && g.every !== "" && !isNaN(+g.every) && +g.every > 0 ? Math.min(+g.every, MAX_DAYS) : null;
+        const next = every && g.last ? addDays(g.last, every) : null;
+        const left = next ? daysBetween(today, next) : null;
+        const never = !!(every && !g.last);
+        return { ...g, next, left, late: left != null && left < 0, due: left === 0 || never, never };
+      });
+      const gearDue = gear.filter((g) => g.late || g.due);
+      // water tests and regular doses with an "every" value: due like gear (never logged counts as due)
+      const dueOf = (every, lastD) => { const next = lastD ? addDays(lastD, every) : null, left = next ? daysBetween(today, next) : null; return { next, left, late: left != null && left < 0, due: left === 0 || !lastD, never: !lastD }; };
+      const testEvery = +t.testDays > 0 ? Math.min(+t.testDays, MAX_DAYS) : 0;
+      const testInfo = testEvery ? dueOf(testEvery, (last("test") || { _d: {} })._d.date) : null;
+      const doseAll = (Array.isArray(t.doses) ? t.doses : []).filter((x) => +x.every > 0).map((x) => {
+        const l = [...dated].reverse().find((e) => e._d.type === "dose" && nameKey(e._d.what) === nameKey(x.what)), every = Math.min(+x.every, MAX_DAYS);
+        return { ...x, every, lastD: l ? l._d.date : "", ...dueOf(every, l ? l._d.date : "") };
+      });
+      const doseDue = doseAll.filter((x) => x.late || x.due);
+      const livestock = t.livestock;
+      // water tests: latest value of each tracked value, flagged when outside its target
+      const wp = wpOf(t), tests = mine.filter((l) => l._d.type === "test");
+      const lastTest = tests.length ? tests[tests.length - 1] : null;
+      const latest = {};
+      for (let i = tests.length - 1; i >= 0; i--) wp.forEach((p) => { const v = tests[i]._d[`p_${p.k}`]; if (latest[p.k] == null && v != null && v !== "" && !isNaN(+v)) latest[p.k] = { v: +v, date: tests[i]._d.date }; });
+      const outRange = t.planned ? [] : wp.filter((p) => latest[p.k] && outOf(p, latest[p.k].v)).map((p) => ({ p, v: latest[p.k].v }));
+      // feeding: optional "every N days" schedule that skips fasting days
+      const feeds = dated.filter((l) => l._d.type === "feed"), lastFed = feeds.length ? feeds[feeds.length - 1] : null;
+      const feedDays = +t.feedDays > 0 ? Math.min(+t.feedDays, MAX_DAYS) : 0, fastDays = Array.isArray(t.fastDays) ? t.fastDays.filter((d) => WDAYS.includes(d)) : [];
+      let feedStatus = null, feedText = "", nextFeed = null;
+      if (feedDays && !t.planned) {
+        if (!lastFed || !addDays(lastFed._d.date, feedDays)) { feedStatus = "due"; feedText = "No Feeding Logged"; }
+        else {
+          nextFeed = addDays(lastFed._d.date, feedDays);
+          for (let i = 0; i < 7 && fastDays.includes(WDAYS[wday(nextFeed)]); i++) nextFeed = addDays(nextFeed, 1);
+          const left = daysBetween(today, nextFeed);
+          if (left <= 0 && fastDays.includes(WDAYS[wday(today)])) { feedStatus = "ok"; feedText = "Fast Day"; }
+          else { feedStatus = left < 0 ? "late" : left === 0 ? "due" : "ok"; feedText = left < 0 ? `Feed Overdue ${-left}d` : left === 0 ? "Feed Due Today" : `Next Feed In ${left}d`; }
+        }
+      }
+      const doses = Array.isArray(t.doses) ? t.doses : [];
+      return { ...t, logs: mine, lastWc, lastFilter, status, statusText, nextWc, moltInfo, est, estFrom, berriedLast, health, gear, gearDue, testInfo, doseAll, doseDue, livestock, wp, tests, lastTest, latest, outRange, lastFed, feedDays, fastDays, feedStatus, feedText, nextFeed, doses };
+    };
+    // one tank that can't be worked out is still listed (as "Can't Show This One") and the others are unaffected
+    const tanks = this._items(F_TANKS).filter((it) => it && typeof it === "object").map((it) => { try { return build(it); } catch (e) { return brokenTank(it); } });
+    const tanksById = {}; tanks.forEach((t) => { tanksById[t.id] = t; });
+    const sales = logs.filter((l) => l._d.type === "sale" && l._d.price != null);
+    const spend = logs.filter((l) => (l._d.type === "expense" || l._d.type === "added") && l._d.price != null && l._d.price !== "");
+    const y = today.slice(0, 4);
+    const sum = (arr) => arr.reduce((s, l) => s + (+l._d.price || 0), 0);
+    const year = sales.filter((l) => (l._d.date || "").startsWith(y));
+    const spendYear = spend.filter((l) => (l._d.date || "").startsWith(y));
+    // money in and money out are kept apart: one label never mixes the two
+    const byCat = {}, soldByCat = {};
+    year.forEach((l) => { const c = l._d.cat || "Other"; soldByCat[c] = (soldByCat[c] || 0) + (+l._d.price || 0); });
+    spendYear.forEach((l) => { const c = spendCat(l._d, tanksById[l._d.tankId]); byCat[c] = (byCat[c] || 0) + (+l._d.price || 0); });
+    const hasYearActivity = year.length > 0 || spendYear.length > 0;
+    const moneySales = sales.map((l) => {
+      const d = l._d, t = tanksById[d.tankId];
+      const rawB = d.buyer || (d.note && /facebook|auction/i.test(d.note) ? d.note : "");
+      const buyer = rawB ? rawB.replace(/\s*-\s*facebook/i, "").split(" (")[0].trim() : "";
+      return { item: l, date: d.date || "", sortKey: d.sortKey || 0, price: +d.price || 0, qty: +d.count || 0, entity: t ? t.name : (d.cat ? `${d.cat} (No Tank)` : "General"), buyer, cat: d.cat || "Other", what: d.what || "" };
+    });
+    const moneySpends = spend.map((l) => {
+      const d = l._d, t = tanksById[d.tankId];
+      return { item: l, date: d.date || "", sortKey: d.sortKey || 0, price: +d.price || 0, entity: t ? t.name : "General", cat: spendCat(d, t), what: d.what || "" };
+    });
+    const supplies = this._supList().map((d) => {
+      const it = { uid: d.uid, summary: d.name }, qty = d.qty != null && d.qty !== "" && !isNaN(+d.qty) ? +d.qty : null;
+      const low = d.low != null && d.low !== "" && !isNaN(+d.low) && qty != null && qty <= +d.low;
+      const exp = realDate(d.expires) ? d.expires : null, expIn = exp ? daysBetween(today, exp) : null;
+      return { ...d, uid: it.uid, name: it.summary, qty, low, exp, expired: expIn != null && expIn < 0, expSoon: expIn != null && expIn >= 0 && expIn <= 30 };
+    }).sort((a, b) => a.name.localeCompare(b.name));
+    return { tanks, tanksById, logs, sales, spend, supplies, money: { year: sum(year), byCat, soldByCat, spentYear: sum(spendYear), hasYearActivity, moneySales, moneySpends } };
+  }
+  // one action per tap burst: a second tap while a save is running does nothing
+  async _logVia(service, data, busyKey, eid, toastSuffix) { if (busyKey && this._state.busy) return false; return super._logVia(service, data, busyKey, eid, toastSuffix); }
+  // the counts of one tank's livestock rows, as the card has them now (name -> number or null)
+  _rowNums(tid) {
+    const it = tid != null && tid !== "" && this._items(F_TANKS).find((x) => String(parse(x.description).id) === String(tid));
+    const out = {}; if (!it) return { raw: "", map: out };
+    const ls = parse(it.description).livestock;
+    for (const x of Array.isArray(ls) ? ls : []) if (x && x.name) out[x.name] = x.count == null || x.count === "" || isNaN(+x.count) ? null : +x.count;
+    return { raw: it.description, map: out };
+  }
+  // after a script ran: wait (a moment) for the card's copy of the tank to change, then say which numbers moved ("Neon Now 8").
+  // opts.pushed(): true once Home Assistant's push for the written log list has arrived (then a short grace is enough);
+  // opts.rows: the livestock names the entry is about: other rows that moved meanwhile are not named
+  async _rowsNow(tid, before, opts = {}) {
+    const local = !!(this._hass && this._hass.local);
+    for (let i = 0, n = local ? 1 : 24; i < n && this._rowNums(tid).raw === before.raw; i++) {
+      if (!local && opts.pushed && i >= 6 && opts.pushed()) break; // the push arrived and no number moved: ~300 ms is enough
+      await new Promise((r) => setTimeout(r, i ? 50 : 0)); // the app updates the card at once; Home Assistant pushes a moment later
+    }
+    const now = this._rowNums(tid).map;
+    let names = Object.keys(now).filter((n) => now[n] != null && before.map[n] !== now[n]);
+    const mine = (opts.rows || []).map((x) => String(x || "").trim().toLowerCase()).filter(Boolean);
+    const own = names.filter((n) => mine.includes(n.trim().toLowerCase()));
+    if (mine.length && own.length) names = own;
+    return names.map((n) => `${n} Now ${now[n]}`).join(" · ");
+  }
+  // undo / delete of a log entry goes through script.fish_log_remove, which also puts the tank back (older setups without it: plain remove + marker).
+  // A livestock number is worked out again from the log; the toast says the new number.
+  async _removeItem(eid, it) {
+    const d = parse(it.description), id = d.id;
+    if (eid !== F_LOG || id == null || id === "" || !this._hasScript("fish_log_remove")) return super._removeItem(eid, it);
+    const tid = d.fx && typeof d.fx === "object" && d.fx.tank != null ? d.fx.tank : d.tankId;
+    const before = F_LIVE.includes(d.type) ? this._rowNums(tid) : null;
+    const logRaw = () => { const x = this._items(F_LOG).find((y) => y.uid === it.uid); return x ? x.description : null; };
+    const res = await this._script("fish_log_remove", { id });
+    if (!res.ok) throw new Error(res.error || "unknown error");
+    // a livestock row the script left alone (reverted false) changes no number: nothing to wait for
+    let now = "";
+    if (before && res.reverted !== false) now = await this._rowsNow(tid, before, { pushed: () => logRaw() === null, rows: [d.what] });
+    let kept = res.kept ? String(res.kept) : "";
+    if (!kept && before && res.reverted === false && !now && this._laterCount(d, tid)) { const rn = this._rowNameOf(d, tid); kept = `${rn ? `${rn} ` : ""}Count Kept: A Later Count Sets It`; }
+    const out = { summary: res.summary || it.summary, reverted: !!res.reverted, kept, now };
+    return this._pairDelete ? this._removePartner(eid, it, d, out) : out;
+  }
+  // the name the entry's row has now (it may have been renamed since the entry was written); "" when no row can be found
+  _rowNameOf(d, tid) {
+    const it = tid != null && tid !== "" && this._items(F_TANKS).find((x) => String(parse(x.description).id) === String(tid));
+    const ls = ((it && parse(it.description).livestock) || []).filter((x) => x && x.name);
+    const fx = d.fx && typeof d.fx === "object" ? d.fx : {};
+    const key = (v) => String(v || "").trim().toLowerCase();
+    const hit = (d.rid && ls.find((x) => x.base && x.base.rid === d.rid)) || ls.find((x) => x.name === (d.row || fx.row))
+      || ls.find((x) => key(x.name) === key(d.what));
+    return hit ? hit.name : "";
+  }
+  // is there a Count entry for this row after the entry d (it set the number outright, so removing d leaves it as it is)
+  _laterCount(d, tid) {
+    const w = String(d.what || "").trim().toLowerCase(), ts0 = Number(d.ts) || 0;
+    return this._items(F_LOG).some((x) => {
+      const o = parse(x.description);
+      if (!o || o.type !== "count" || String(o.what || "").trim().toLowerCase() !== w || String(o.tankId) !== String(tid)) return false;
+      return (String(o.date || "") > String(d.date || "")) || (String(o.date || "") === String(d.date || "") && (Number(o.ts) || 0) > ts0);
+    });
+  }
+  _tankNameOf(tid) {
+    const it = tid != null && tid !== "" && this._items(F_TANKS).find((x) => String(parse(x.description).id) === String(tid));
+    return it ? it.summary : "";
+  }
+  // Deleting one half of a Move ("Moved to X" / "Moved from Y") deletes the other half too, so both tanks are put back
+  async _removePartner(eid, it, d, out) {
+    if (!(d.move === "out" || d.move === "in") || d.moveTank == null || d.moveTank === "") return out;
+    const want = d.move === "out" ? "in" : "out";
+    const cand = this._items(F_LOG).filter((x) => {
+      if (x.uid === it.uid) return false;
+      const o = parse(x.description);
+      return o && o.move === want && String(o.moveTank) === String(d.tankId) && String(o.tankId) === String(d.moveTank)
+        && String(o.what || "").trim().toLowerCase() === String(d.what || "").trim().toLowerCase() && String(o.count) === String(d.count) && String(o.date || "") === String(d.date || "");
+    }).sort((x, y) => Math.abs((Number(parse(x.description).ts) || 0) - (Number(d.ts) || 0)) - Math.abs((Number(parse(y.description).ts) || 0) - (Number(d.ts) || 0)));
+    const other = cand[0], otherTank = this._tankNameOf(d.moveTank) || "The Other Tank";
+    if (!other) return { ...out, note: ` · Other Half Not Found: Check ${otherTank}` };
+    const od = parse(other.description), srcId = d.move === "out" ? d.tankId : d.moveTank;
+    const res2 = await this._script("fish_log_remove", { id: od.id }).catch((e) => ({ ok: false, error: (e && e.message) || String(e) }));
+    if (!res2.ok) return { ...out, note: ` · ⚠️ Other Half Not Deleted (${this._failTxt(res2.error).replace(/^⚠️ /, "")}): Delete It From Recent, Then Check ${otherTank}` };
+    const src = this._tankNameOf(srcId);
+    return { ...out, head: `Deleted The Move: ${d.count != null && d.count !== "" ? `${d.count} ` : ""}${d.what || "Livestock"}${src ? ` Back In ${src}` : ""}`, kept: "", now: "", reverted: undefined };
+  }
+  async _removeLog(eid, uid, label) {
+    this._pairDelete = true;
+    try { return await super._removeLog(eid, uid, label); } finally { this._pairDelete = false; }
+  }
+  // Edit Entry on a livestock entry: the script recounts the tank (the entry's old row and its new one) from the log
+  async _commitEdit(eid, it, old, d, summary) {
+    const live = F_LIVE.includes(old.type) || F_LIVE.includes(d.type);
+    const touched = ["count", "date", "type", "what", "tankId"].some((k) => String(old[k] ?? "") !== String(d[k] ?? ""));
+    if (eid !== F_LOG || !live || !touched || old.id == null || !this._hasScript("fish_edit")) return super._commitEdit(eid, it, old, d, summary);
+    const changes = {};
+    for (const k of new Set([...Object.keys(old), ...Object.keys(d)])) {
+      if (["id", "updated", "v", "fx", "row"].includes(k)) continue;
+      if (JSON.stringify(old[k] ?? null) !== JSON.stringify(d[k] ?? null)) changes[k] = d[k] ?? null;
+    }
+    const fxTank = (e) => (e && e.fx && typeof e.fx === "object" && e.fx.tank != null && e.fx.tank !== "" ? e.fx.tank : e && e.tankId); // the tank the entry was recounted on
+    const tids = [...new Set([fxTank(old), d.tankId].filter((x) => x != null && x !== ""))];
+    const before = tids.map((t) => [t, this._rowNums(t)]);
+    const res = await this._script("fish_edit", { id: old.id, changes, summary });
+    if (!res.ok) return { error: this._failTxt(res.error) };
+    const notes = [];
+    const myRaw = () => { const x = this._items(F_LOG).find((y) => y.uid === it.uid); return x ? x.description : null; };
+    const pushed = () => myRaw() !== it.description;
+    for (const [t, b] of before) { const n = await this._rowsNow(t, b, { pushed, rows: [old.what, d.what] }); if (n) notes.push(n); }
+    return { note: notes.length ? ` · ${notes.join(" · ")}` : "" };
+  }
+  // a refusal from the log rules ("Only 0 Neon On 2026-12-08") reads with the date as shown on screen
+  _failTxt(err) {
+    if (/^⚠️ /.test(String(err || ""))) return String(err);
+    const m = /^Only (\d+) (.+) On (\d{4}-\d{2}-\d{2})$/.exec(String(err || ""));
+    return m ? `⚠️ Only ${m[1]} ${m[2]} On ${pretty(m[3])}: Check The Date` : `⚠️ Not Saved: ${err || "unknown error"}`;
+  }
+  // what deleting an entry from Recent does not do
+  _delNote(eid, it) {
+    if (eid !== F_LOG) return "";
+    const d = parse(it.description);
+    if (d.type === "expense" && this._supMatch(d.what)) return " · Supplies Not Changed";
+    return "";
+  }
+  // Sale / Purchase toasts show the date like the screens ("Thu, Dec 17"); stored data and log summaries stay ISO
+  // a Purchase is stored as type "expense" and its stored summary says Expense; the screen says Purchase
+  _readable(text) { return String(text == null ? "" : text).replace(/ · Expense( · |$)/, " · Purchase$1").replace(/(?<![\w-])(\d{4}-\d{2}-\d{2})(?![\w.-])/, (x) => (realDate(x) ? pretty(x) : x)); } // (a date inside a file name stays)
+  _nice(message) { return this._readable(moneyTxt(message)); }
+  _toast(message) { super._toast(this._nice(message)); }
+  async _niceLog(fn) { this._niceDate = true; try { return await fn(); } finally { this._niceDate = false; } }
+  _toastUndo(message, eid, id, more) { const m = this._nice(message); this._lastUndo = { m, eid, id, more, at: Date.now() }; super._toastUndo(m, eid, id, more); }
+  // after an Undo the next tap is a fresh save, not a repeat
+  _undo(...a) { this._lastTap = null; this._lastUndo = null; return super._undo(...a); }
+  // a quick button (or Log) tapped again within 1.5 s of its own save is a double tap: the toast already confirmed it.
+  // sig (Log): what the form holds; a form filled in again after the save is a new entry, not a double tap.
+  _once(key, fn, sig) {
+    return async () => {
+      const L = this._lastTap;
+      // a third tap of the same quick burst (within 0.5 s of the "Already Saved" notice) is still the same tap
+      if (this._tapTrusted && L && L.k === key && L.warned && Date.now() - L.warned < 500 && (!sig || L.sig === sig())) return;
+      if (L && L.k === key && !L.warned && Date.now() - L.at < 1500 && (!sig || L.sig === sig())) {
+        // keep the Undo of the save this tap repeated
+        this._lastTap = { k: key, warned: Date.now(), sig: L.sig }; const U = this._lastUndo;
+        if (U && U.at >= L.at - 5000) super._toastUndo(`Already Saved: ${U.m.replace(/^✅ /, "")}. Tap Again To Save Another`, U.eid, U.id, U.more);
+        else this._toast("Just Saved That. Tap Again To Save Another");
+        return;
+      }
+      if (await fn()) this._lastTap = { k: key, at: Date.now(), sig: sig ? sig() : null };
+    };
+  }
+  // typed numbers and dates follow ARC.readNum / ARC.readDate in every form; a refusal always starts with ⚠️
+  _rules() { return true; }
+  _refuse(message) { this._toast(String(message).startsWith("⚠️") ? message : `⚠️ ${message}`); }
+  _numKind(k) { return { count: "count", pct: "pct", price: "money", amount: "amount" }[k] || "value"; }
+  _numLabel(k, label) { return { count: "Count", pct: "Percent", price: "Price", amount: "Amount" }[k] || label; }
+  // what a livestock entry did to the tank's count, for the toast (the script lowers a count to 0 at most, and leaves an uncounted row alone)
+  _countNote(t, type, what, count) {
+    if (!t || !["added", "loss", "sale", "birth"].includes(type) || !what) return "";
+    const row = t.livestock.find((x) => x.name === what); if (!row) return "";
+    const have = row.count == null || row.count === "" || isNaN(+row.count) ? null : +row.count, up = type === "added" || type === "birth";
+    if (!count) return have == null && type === "added" ? "" : " · Count Not Changed";
+    if (have == null) return type === "added" ? "" : " · Count Not Changed (Not Counted Yet)";
+    return !up && count > have ? " · Count Now 0" : "";
+  }
+  // a Loss / Sale of more than a counted row holds is refused, as Move does (a row that isn't counted is fine)
+  _overCount(t, what, count) {
+    const row = t && what ? t.livestock.find((x) => x.name === what) : null;
+    const have = row && row.count != null && row.count !== "" && !isNaN(+row.count) ? +row.count : null;
+    return have != null && count != null && count > have ? `⚠️ Only ${have} ${what} In ${t.name}` : "";
+  }
+  // Edit Entry, Add / Edit Tank, Purchase, Sale, Add / Edit Supply, a typed tank note or Log form, a Move with a typed count and a Shrimp water change: a tap outside, ✕, Cancel or Android back doesn't
+  // throw away what was typed; a second one within 5 seconds does
+  _formKey() {
+    const s = this._state, r = this.shadowRoot;
+    if (s.editLog) return `le:${s.editLog}`;
+    if (s.modal === "addtank") return "new";
+    if (s.modal === "buy" || s.modal === "sale") return s.modal;
+    if (s.modal === "supply") return `sup:${s.supEdit || ""}`;
+    if (s.modal === "rackwc") return r.getElementById("rwc_pct") ? "rackwc" : null;
+    if (s.modal) return null;
+    if (s.moving && r.getElementById("mv_count")) return `mv:${s.moving}`;
+    if (s.editing && r.getElementById("rows_ls")) return `ed:${s.editing}`;
+    if (s.open && !s.moving && r.getElementById("fnote")) return `tank:${s.open}`;
+    return null;
+  }
+  _edSig() {
+    const r = this.shadowRoot, m = r.querySelector(".modal"); if (!m) return "";
+    // the tank popup: the note and whatever is typed in the Log form (empty when nothing is)
+    if (String(this._edKey || "").startsWith("tank:")) return [...m.querySelectorAll("input, textarea")].filter((el) => !["date", "hidden", "checkbox", "radio", "button"].includes(el.type)).map((el) => el.value.trim()).filter(Boolean).join("\u0001");
+    return JSON.stringify([...m.querySelectorAll("input, textarea, select")].map((el) => (el.type === "checkbox" ? el.checked : el.value)));
+  }
+  // the saved record's `updated` when its editor opened: a save refuses if Undo or a delete changed it since
+  _formBase() {
+    const k = String(this._edKey || ""), [eid, uid] = k.startsWith("ed:") ? [F_TANKS, k.slice(3)] : k.startsWith("sup:") ? [F_SUP, k.slice(4)] : [];
+    if (!uid) return null;
+    const it = this._items(eid).find((x) => x.uid === uid);
+    return String(parse(it && it.description).updated ?? "");
+  }
+  _backdropClose(how) {
+    if (!this._edKey || this._edSig() === this._edClean) return true;
+    if (this._tapTrusted && this._discardAt && Date.now() - this._discardAt < 500) return false; // the second half of a double tap
+    if (this._discardAt && Date.now() - this._discardAt < 5000) { this._discardAt = 0; this._toast("Discarded Changes"); return true; }
+    this._discardAt = Date.now();
+    this._toast(how === "outside" ? "⚠️ Not Saved Yet. Tap Outside Again To Discard" : "⚠️ Not Saved Yet. Tap Again To Discard");
+    return false;
+  }
+  // a deliberate Cancel tap discards at once; Android back (app.js sets _viaBack) asks first like ✕
+  _cancelOk() {
+    if (this._viaBack) return this._backdropClose("x");
+    if (this._edKey && this._edSig() !== this._edClean) this._toast("Discarded Changes");
+    return true;
+  }
+  // how the money numbers show on the main page, kept on this device: auto | show | small
+  _moneyPref() { try { const v = window.localStorage.getItem("fishroom/pref.moneyTile"); return ["auto", "show", "small"].includes(v) ? v : "auto"; } catch (e) { return "auto"; } }
+  _setMoneyPref(v) {
+    try { window.localStorage.setItem("fishroom/pref.moneyTile", v); } catch (e) { this._toast("⚠️ Couldn't Save That Choice On This Device"); return; }
+    this._toast(`✅ Money On The Main Page: ${{ auto: "Auto", show: "Always Big", small: "Always Small" }[v]}`); this._render();
+  }
+  // ✕ on Edit Tank or Edit Entry goes back to the popup it was opened from (tank or Money) (a note typed there stays, and is still guarded)
+  _closeTo() {
+    const s = this._state;
+    if (s.editLog && ((s.open && !s.modal) || s.modal === "money")) { s.editLog = null; this._render(); return true; }
+    if (s.editing && !s.modal) { s.editing = null; this._render(); return true; }
+    return false;
+  }
+  _viewKey() { const s = this._state; return [s.open, s.modal, s.editing, s.moving].map((x) => x || "").join("|"); }
+  _keepSelect(id) { return /^(mv_|f_unit$|f_cat$)/.test(id); }
+  // Edit Entry: values an entry can't lose
+  _editRequired(d) { return ({ wc: ["pct"], sale: ["price"], expense: ["what", "price"], molt: ["what"], dose: ["what", "amount"], note: ["note"] }[d.type] || []).concat(F_LIVE.includes(d.type) ? ["what", "count"] : []); }
+  // refusals in Title Case. A value already missing in an older entry (a whole-tank Count) still lets its note be edited.
+  _editLogHeader(l) { const d = l._d || parse(l.description); return this._readable(d && d.move ? String(l.summary).replace(/ · (Loss|Added) · /, ` · ${fLabel(d)} · `) : l.summary); }
+  _editCheck(d, old) {
+    if (old.move && d.type !== old.type) { delete d.move; delete d.moveTank; } // changed to another kind: an ordinary entry
+    const has = (o, k) => o[k] != null && o[k] !== "", newType = d.type !== old.type;
+    const L = { what: d.type === "molt" ? "Who Molted" : d.type === "dose" ? "Product" : "What", count: "Count", pct: "Percent", price: "Price", note: "Note", amount: "Amount" };
+    const lost = [...new Set(this._editRequired(d))].find((k) => !has(d, k) && (has(old, k) || (newType && k === "what")));
+    if (lost) return `⚠️ ${L[lost] || lost} Can't Be Empty`;
+    const anyP = (o) => Object.keys(o).some((k) => k.startsWith("p_") && has(o, k));
+    if (d.type === "test" && !anyP(d) && (newType || anyP(old))) return "⚠️ Enter At Least One Test Result";
+    if (["loss", "sale", "added", "birth"].includes(d.type) && d.count === 0 && (old.count !== 0 || newType)) return "⚠️ Count Must Be At Least 1";
+    return "";
+  }
+  // a sale / expense saved without a category is shown (and kept) as Other
+  _editShown(k, d) { return k === "cat" && (d.cat == null || d.cat === "") ? "Other" : super._editShown(k, d); }
+  // °C only in the phone app (config units_pref) with the per-phone pref set; the dashboard is always °F
+  _tempUnit() {
+    if (!(this._config && this._config.units_pref)) return "F";
+    try { return window.localStorage.getItem("fishroom/pref.tempUnit") === "C" ? "C" : "F"; } catch (e) { return "F"; }
+  }
+  // Edit Entry shows a stored °F temperature in the chosen unit (text left alone is kept as saved)
+  _editInput(k, d) { return k === "p_temp" && TU === "C" && d[k] != null && d[k] !== "" && isFinite(+d[k]) ? fmtNum(f2c(d[k])) : null; }
+  _editNum(v, k, label) { return k.startsWith("p_") ? readWp(v, k.slice(2), String(label).replace(/ \(.*\)$/, "")) : super._editNum(v, k, label); }
+  // the tank editor's row lists and tick boxes are kept as typed across a redraw (they have no ids for _restore)
+  _edKeep() {
+    const r = this.shadowRoot;
+    if (!this._edKey || !r.getElementById("rows_ls")) return null;
+    return { key: this._edKey, rows: [...r.querySelectorAll(".erows")], fast: [...r.querySelectorAll("#ed_fast input")].map((c) => [c.value, c.checked]), planned: !!r.getElementById("ed_planned")?.checked };
+  }
+  _edPut(keep) {
+    const r = this.shadowRoot;
+    const was = this._edKey;
+    this._edKey = this._formKey();
+    // a freshly opened form: remember how it looked, to tell later whether anything was typed (a tank note starts empty)
+    if (this._edKey !== was) { this._edClean = this._edKey ? (this._edKey.startsWith("tank:") ? "" : this._edSig()) : null; this._discardAt = 0; this._edBase = this._formBase(); }
+    if (!keep || keep.key !== this._edKey) return;
+    keep.rows.forEach((el) => r.getElementById(el.id)?.replaceWith(el));
+    keep.fast.forEach(([v, on]) => { const c = [...r.querySelectorAll("#ed_fast input")].find((x) => x.value === v); if (c) c.checked = on; });
+    const pl = r.getElementById("ed_planned"); if (pl) pl.checked = keep.planned;
+  }
+  _editFields(d) {
+    const f = [["date", "Date"], ["tankId", "Tank", "select"], ["type", "What Happened", "select"]];
+    (F_FIELDS[d.type] || []).forEach((k) => f.push([k, (F_LBL_BY[d.type] && F_LBL_BY[d.type][k]) || (k === "cat" ? "Category" : F_LBL[k] || F_PH[k]), k === "cat" ? "select" : F_NUM.includes(k) ? "num" : ""]));
+    if (d.type === "test") {
+      const tk = this._items(F_TANKS).map((x) => parse(x.description)).find((x) => x.id === d.tankId) || {};
+      const keys = [...new Set(wpOf(tk).map((p) => p.k).concat(Object.keys(d).filter((k) => k.startsWith("p_")).map((k) => k.slice(2))))];
+      keys.forEach((k) => { const p = wpOf(tk).find((x) => x.k === k) || { k, name: wpNameByKey(k) }; const u = wpUnit(p); f.push([`p_${k}`, `${wpName(p)}${u ? ` (${u})` : ""}`, "num"]); });
+    }
+    f.push(["note", "Note"]);
+    return f;
+  }
+  _paramsTxt(d) {
+    const tk = this._items(F_TANKS).map((x) => parse(x.description)).find((x) => x.id === d.tankId) || {};
+    return Object.keys(d).filter((k) => k.startsWith("p_") && d[k] != null && d[k] !== "").map((k) => { const p = wpOf(tk).find((x) => x.k === k.slice(2)) || { k: k.slice(2), name: wpNameByKey(k.slice(2)) }; return `${wpName(p)} ${fmtVal(p, d[k])}`; });
+  }
+  _editOptions(k, d) {
+    // a value this version doesn't know (a newer backup) is offered as it is, so a save leaves it alone
+    if (k === "type") return Object.keys(F_LABEL).map((t) => [t, d && d.move && t === d.type ? fLabel(d) : F_LABEL[t]]).concat(d && d.type && !F_LABEL[d.type] ? [[txt(d.type), txt(d.type)]] : []);
+    if (k === "cat") return [...new Set(CATS.concat(EXP_CATS, d && d.cat ? [txt(d.cat)] : []))].filter(Boolean).map((c) => [c, c]);
+    if (k === "tankId") return [["", "General (No Tank)"]].concat(this._items(F_TANKS).map((t) => [parse(t.description).id, t.summary]).sort((a, b) => a[1].localeCompare(b[1])));
+    return [];
+  }
+  // the stored summary matches what the scripts write: no thousands commas
+  _summaryFor(d) {
+    const fmtMoney = (n) => `$${(+n || 0).toFixed(2).replace(/\.00$/, "")}`;
+    const t = this._items(F_TANKS).find((x) => parse(x.description).id === d.tankId);
+    if (!d.tankId) delete d.tankId;
+    let out = `${d.date} · ${t ? t.summary : "General"} · ${fLabel(d) === "Purchase" ? "Expense" : fLabel(d)}`; // stored summaries keep the script's word
+    if (d.what) out += ` · ${d.what}`;
+    if (d.count) out += ` · ${d.count}`;
+    if (d.pct) out += ` · ${d.pct}%`;
+    if (d.price != null && d.price !== "" && isFinite(+d.price)) out += ` · ${fmtMoney(d.price)}`;
+    if (d.amount != null && d.amount !== "") out += ` · ${fmtNum(d.amount)}${d.unit ? ` ${d.unit}` : ""}`;
+    this._paramsTxt(d).forEach((x) => { out += ` · ${x}`; });
+    return out;
+  }
+  _formatLog(l, opts) {
+    const d = l._d; const t = opts && opts.tanksById && opts.tanksById[d.tankId];
+    const bits = [pretty(d.date).replace(/^\w+, /, "")];
+    if (!opts || !opts.hideTank) bits.push(t ? t.name : "General");
+    bits.push(fLabel(d));
+    if (d.what) bits.push(d.what);
+    if (d.count) bits.push(`${d.count}`);
+    if (d.pct) bits.push(`${d.pct}%`);
+    if (d.price != null && d.price !== "") bits.push(fmtMoney(d.price));
+    if (d.amount != null && d.amount !== "") bits.push(`${fmtNum(d.amount)}${d.unit ? ` ${d.unit}` : ""}`);
+    bits.push(...this._paramsTxt(d));
+    if (d.buyer) bits.push(`→ ${d.buyer}`);
+    return bits.join(" · ");
+  }
+  _soleFor() { const a = this._items(F_TANKS).map((x) => parse(x.description)).filter((x) => x && !x.archived); return a.length === 1 && a[0].id ? String(a[0].id) : ""; }
+  _purchaseCfg(activeTanks) {
+    return {
+      cats: EXP_CATS,
+      forLabel: "Tank",
+      forItems: activeTanks.slice().sort((a, b) => a.name.localeCompare(b.name)).map((x) => [x.id, x.name]),
+      showQty: true,
+      whatPh: "e.g. FX4 Impeller, Food",
+      hint: "Livestock, plants, food, filters, meds: anything you paid for. For animals, choose the tank they went into and its livestock count updates.",
+      // until picked by hand, the category follows the tank: its animals for a Shrimp or Fish tank, Other otherwise
+      defaultCat: (id) => { const g = (activeTanks.find((x) => x.id === id) || {}).group; return g === "Shrimp" || g === "Fish" ? g : "Other"; },
+      liveCats: ["Shrimp", "Fish", "Snails"],
+      whatOptions: (id) => ((activeTanks.find((x) => x.id === id) || {}).livestock || []).map((x) => x.name),
+      // not offered for an animal going into a tank (that updates the tank's livestock instead)
+      extraHtml: this._items(F_SUP).length && !(["Shrimp", "Fish", "Snails"].includes(this._state.bcat || (((activeTanks.find((x) => x.id === this._state.bfor) || {}).group) === "Shrimp" ? "Shrimp" : ((activeTanks.find((x) => x.id === this._state.bfor) || {}).group) === "Fish" ? "Fish" : "Other")) && this._state.bfor) ? `<label class="chk"><input type="checkbox" id="bsup" ${this._state.bsup ? "checked" : ""}> Add To Supplies <span class="muted small" id="bsupname">${esc(this._state.bsupName || "")}</span></label>` : "",
+      onSubmit: async ({ what, price, cat, forVal, qty, note, date, live, isNew }) => {
+        if (live) {
+          // an animal bought for a tank is an Added entry with a price: the tank's count goes up and the money is counted
+          const a = { type: "added", tank: forVal, what, count: qty, price, extra: { cat } };
+          if (isNew) a.as_new = true;
+          if (note) a.note = note;
+          if (date && date !== todayStr()) a.date = date;
+          return this._niceLog(() => this._logVia("fish_log", a, "buy", F_LOG, isNew ? ` · ${what} added to this tank's livestock` : ""));
+        }
+        const d = { type: "expense", what, price, cat };
+        if (forVal) d.tank = forVal;
+        if (qty != null) d.count = qty;
+        if (note) d.note = note;
+        if (date && date !== todayStr()) d.date = date;
+        // one save, one toast: the log entry, then the supply count; Undo takes both back
+        const s = this._state;
+        if (s.busy) return false;
+        const wantSup = !!s.bsup, sup = wantSup ? this._supMatch(what) : null, n = qty != null ? qty : 1;
+        s.busy = "buy"; this._render();
+        const res = await this._script("fish_log", d);
+        let supNote = "", more = null;
+        if (res.ok && sup) {
+          const w = await this._supWrite(sup.uid, { qty: +((this._supQty(sup.uid) || 0) + n).toFixed(3) });
+          if (w.ok) {
+            const at = w.d.qty;
+            supNote = ` · Supplies +${fmtNum(n)} (${sup.name})`;
+            // Undo lowers the supply again, unless its amount was changed in the meantime
+            more = async () => {
+              if (this._supQty(sup.uid) !== at) return " · Supplies Left As Is (Changed Since)";
+              const w2 = await this._supWrite(sup.uid, { qty: Math.max(0, +(at - n).toFixed(3)) });
+              return w2.ok ? ` · Supplies −${fmtNum(n)}` : ` · ⚠️ Supplies Not Lowered: ${w2.error}`;
+            };
+          } else supNote = ` · ⚠️ Supplies Not Changed: ${w.error}`;
+        } else if (res.ok && wantSup) supNote = ` · ⚠️ Not added to Supplies: no supply matches "${what}"`;
+        s.busy = null;
+        this._niceDate = true;
+        if (res.ok && res.id) this._toastUndo(`✅ Logged: ${res.summary}${res.note ? ` · ${noteTxt(res.note)}` : ""}${supNote}`, F_LOG, res.id, more);
+        else if (res.ok) this._toast(`✅ Logged: ${res.summary}${res.note ? ` · ${noteTxt(res.note)}` : ""}${supNote}`);
+        else this._toast(this._failTxt(res.error));
+        this._niceDate = false;
+        if (res.ok) { s.bsup = false; s.bsupName = ""; s.bsupTouched = false; }
+        this._render();
+        return !!res.ok;
+      },
+    };
+  }
+  _saleCfg(activeTanks) {
+    return {
+      hasTrade: false,
+      cats: CATS,
+      forLabel: "Tank",
+      forItems: activeTanks.slice().sort((a, b) => a.name.localeCompare(b.name)).map((x) => [x.id, x.name]),
+      whatPh: "e.g. Blue Dreams, API kit",
+      catFor: (id, what) => catFor(activeTanks.find((x) => x.id === id), what),
+      whatOptions: (id) => ((activeTanks.find((x) => x.id === id) || {}).livestock || []).map((x) => x.name),
+      onSubmit: async ({ what, isNew, qty, price, buyer, cat, forVal, note, date }) => {
+        if (!what) { this._refuse("Say What You Sold"); return false; }
+        if (qty === 0) { this._refuse("How Many Must Be At Least 1"); return false; }
+        const over = isNew || (date && date !== todayStr()) ? "" : this._overCount(activeTanks.find((x) => x.id === forVal), what, qty); if (over) { this._toast(over); return false; }
+        const d = { type: "sale", price, cat };
+        if (isNew) d.as_new = true;
+        if (forVal) d.tank = forVal;
+        if (what) d.what = what;
+        if (qty != null) d.count = qty;
+        if (buyer) d.buyer = buyer;
+        if (note) d.note = note;
+        if (date && date !== todayStr()) d.date = date;
+        return this._niceLog(() => this._logVia("fish_log", d, "sale", F_LOG, isNew ? "" : this._countNote(activeTanks.find((x) => x.id === forVal), "sale", what, qty)));
+      },
+    };
+  }
+  // Volume and Dimensions, both optional. An older free-text size fills them in when it reads plainly; otherwise it is
+  // shown (and kept) until they are filled in.
+  _sizeHtml(t) {
+    const has = ["volume", "dimL", "dimW", "dimH"].some((k) => sizeNum(t[k]) != null);
+    const old = !has && t.size ? parseOldSize(t.size) : null;
+    const z = { volumeUnit: "gal", dimUnit: "in", ...t, ...(old || {}) };
+    const num = (k) => (sizeNum(z[k]) != null ? esc(fmtNum(z[k])) : "");
+    const sel = (id, list, cur) => `<select id="ed_${id}" aria-label="${id === "volumeUnit" ? "Volume Unit" : "Dimension Unit"}">${list.map((u) => `<option value="${u}" ${u === cur ? "selected" : ""}>${u}</option>`).join("")}</select>`;
+    const dim = (k, ph, name) => `<input id="ed_${k}" inputmode="decimal" placeholder="${ph}" aria-label="${name}" value="${num(k)}">`;
+    return `<div class="esec"><div class="elabel">Size (Optional)</div><label>Volume<span class="inu"><input id="ed_volume" inputmode="decimal" value="${num("volume")}">${sel("volumeUnit", VOL_UNITS, z.volumeUnit)}</span></label>
+      <label>Dimensions (L × W × H)</label><div class="dims">${dim("dimL", "L", "Length")}${dim("dimW", "W", "Width")}${dim("dimH", "H", "Height")}${sel("dimUnit", DIM_UNITS, z.dimUnit)}</div>
+      <div class="muted small" id="ed_volcalc"></div>${!has && !old && t.size ? `<div class="muted small">Size Before: ${esc(t.size)} (kept until Volume or Dimensions are filled in)</div>` : ""}</div>`;
+  }
+  // the volume the typed dimensions make, in the volume unit picked; "Use" puts it in Volume (shown unless Volume already matches)
+  _volHint() {
+    const r = this.shadowRoot, box = r.getElementById("ed_volcalc"); if (!box) return;
+    const v = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim().replace(/,/g, "") : "");
+    const vu = v("ed_volumeUnit") || "gal", calc = calcVol(v("ed_dimL"), v("ed_dimW"), v("ed_dimH"), v("ed_dimUnit") || "in", vu);
+    // Use: whenever Volume is empty or differs from it (to one decimal)
+    const same = calc != null && v("ed_volume") !== "" && Math.abs(+v("ed_volume") - +calc.toFixed(1)) < 0.05;
+    const html = calc == null ? "" : `≈ ${esc(oneDec(calc))} ${esc(vu)} From Dimensions${same ? "" : ` <button class="link" id="ed_usevol">Use</button>`}`;
+    // unchanged: leave the button in place (a "change" on leaving a box would otherwise swap it out from under the tap)
+    if (box.dataset.html === html) return;
+    box.dataset.html = html; box.innerHTML = html;
+    r.getElementById("ed_usevol")?.addEventListener("click", () => { const el = r.getElementById("ed_volume"); if (el) el.value = String(+calc.toFixed(1)); this._volHint(); });
+  }
+  _editTankHtml(t, isNew = false) {
+    const v = (k) => esc(t[k] ?? "");
+    const inp = (id, label, ph) => `<label>${label}<input id="ed_${id}" value="${v(id)}" placeholder="${esc(ph || "")}"></label>`;
+    const ta = (id, label, rows) => `<label>${label}<textarea id="ed_${id}" rows="${rows || 3}">${v(id)}</textarea></label>`;
+    return `<div class="overlay" id="ov"><div class="modal${isNew ? " newtank" : ""}" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${isNew ? "Add A Tank" : `Edit ${esc(t.name)}`}</div><button class="primary small edtop" id="edsave2" ${this._state.busy === "tank" ? "disabled" : ""}>Save</button><button class="x" id="close" aria-label="Close">✕</button></div>
+      ${inp("name", "Name")}
+      <label>Group<select id="ed_group">${F_GROUPS.map((g) => `<option ${g === (t.group || "Other") ? "selected" : ""}>${g}</option>`).join("")}</select></label>
+      <label class="chk"><input type="checkbox" id="ed_planned" ${t.planned ? "checked" : ""}> Planned (Not Set Up Yet)</label>
+      ${isNew && !this._items(F_TANKS).length ? `<div class="esec" id="wcq"><div class="elabel">Water Change Reminders?</div><div class="quick"><button type="button" class="qb segb ${this._state.wcPick === 7 ? "on" : ""}" id="wcq7" aria-pressed="${this._state.wcPick === 7}">🔔 Remind Me Every 7 Days</button><button type="button" class="qb segb ${this._state.wcPick === 0 ? "on" : ""}" id="wcq0" aria-pressed="${this._state.wcPick === 0}">📋 Just Track (No Reminders)</button></div></div>` : ""}
+      <label>Water Change Every (Days)<input id="ed_wcDays" inputmode="numeric" value="${v("wcDays")}"></label><div class="muted small">Blank or 0: no reminders; the tank still shows days since the last water change.</div>
+      <label>Test Every (Days)<input id="ed_testDays" inputmode="numeric" value="${v("testDays")}"></label><div class="muted small">Optional. Blank: no water test reminders.</div>
+      ${this._sizeHtml(t)}
+      ${inp("line", "Strain / Line")}<div class="row2">${!t.started || /^\d{4}-\d{2}-\d{2}$/.test(t.started) ? `<label>Started<input id="ed_started" type="date" value="${v("started")}"></label>` : inp("started", "Started")}${inp("startedNote", "Start Note")}</div>
+      ${rowsBlock("ls", "Livestock", t.livestock, isNew ? "Leave Count blank if you don't know it. Animals with a count are logged as Added on the start date, with what you paid." : "Leave Count blank if you don't know it.")}
+      ${rowsBlock("gear", "Equipment To Maintain", t.gear, "Leave days blank to use the default for that kind, or 0 for no schedule.")}
+      <label>Water Preset<select id="ed_waterPreset"><option value="">None (No Targets)</option>${WPRESETS.map(([k, n]) => `<option value="${k}" ${k === (t.waterPreset || "") ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
+      ${rowsBlock("wp", "Water Values To Track", Array.isArray(t.waterParams) ? t.waterParams : [], `Picking a preset fills these in; change any target. Leave Min or Max blank for no limit. With none, the tank tracks ${WP_DEFAULT.map((k) => WP[k].n).join(", ")} with no targets.`)}
+      <div class="row2"><label>Feed Every (Days, Blank = No Schedule)<input id="ed_feedDays" inputmode="numeric" value="${+t.feedDays > 0 ? esc(t.feedDays) : ""}"></label>${inp("food", "Usual Food", "e.g. pellets")}</div>
+      <div class="esec"><div class="elabel">Fasting Days</div><div class="days" id="ed_fast">${WDAYS.map((d) => `<label class="day"><input type="checkbox" value="${d}" ${(t.fastDays || []).includes(d) ? "checked" : ""}><span>${d}</span></label>`).join("")}</div></div>
+      ${rowsBlock("dose", "Regular Doses", t.doses || [], "Each regular dose gets a one-tap button on the tank.")}
+      <details class="morenotes" ${["stock", "equipment", "lights", "plants", "notes"].some((k) => String(t[k] || "").trim()) ? "open" : ""}><summary>More Notes (Stock, Equipment, Lights, Plants, Notes)</summary>
+      ${ta("stock", "Stock Notes", 2)}${ta("equipment", "Equipment Notes", 2)}${ta("lights", "Lights", 2)}${ta("plants", "Plants", 3)}${ta("notes", "Notes", 4)}</details>
+      <div class="row2 savebar"><button class="primary alt" id="edcancel">Cancel</button><button class="primary" id="edsave" ${this._state.busy === "tank" ? "disabled" : ""}>Save</button></div>
+    </div></div>`;
+  }
+  async _saveTank(t) {
+    const r = this.shadowRoot, s = this._state;
+    if (s.busy) return; // a second tap while the first save is running
+    const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
+    const fields = {}; ["name", "group", "line", "started", "startedNote", "stock", "equipment", "lights", "plants", "notes"].forEach((k) => { fields[k] = g(`ed_${k}`); });
+    const rows = (kind) => [...r.querySelectorAll(`#rows_${kind} .erow`)];
+    const rv = (row, cls) => { const el = row.querySelector(`.${cls}`); return el ? el.value.trim() : ""; };
+    const bad = (x) => { if (x.err) this._toast(x.err); return !!x.err; };
+    const rawT = t ? parse((this._items(F_TANKS).find((x) => x.uid === t.uid) || {}).description) : {};
+    // Undo or a delete changed this tank after the form opened: saving now would put the old values back
+    if (t && String(rawT.updated ?? "") !== String(this._edBase ?? "")) { this._refuse("This Tank Changed While You Were Editing. Close And Reopen Edit."); return; }
+    const ls = [];
+    const startAdds = [];
+    for (const row of rows("ls")) {
+      const name = rv(row, "r-name"), cnt = rv(row, "r-count");
+      if (!name) { if (cnt) { this._refuse("A Livestock Row Has A Count But No Name"); return; } continue; }
+      if (ls.some((x) => nameKey(x.name) === nameKey(name) || x.name.toLowerCase() === name.toLowerCase())) { this._refuse(`"${name}" is in the livestock list twice. Put them on one row.`); return; }
+      const c = readNum(cnt, "count", `Count For ${name}`); if (bad(c)) return;
+      if (!t && rv(row, "r-paid") && !(c.v > 0)) { this._refuse(`Paid For ${name} Needs A Count`); return; }
+      // a new tank: animals with a count are logged as Added (with what was paid), the same as a Purchase into the tank
+      if (!t && c.v != null && c.v > 0) {
+        const pd = readNum(rv(row, "r-paid"), "money", `Paid For ${name}`); if (bad(pd)) return;
+        if (ls.some((x) => x.name === name) || startAdds.some((x) => nameKey(x.name) === nameKey(name))) { this._refuse(`"${name}" is in the livestock list twice. Put them on one row.`); return; }
+        startAdds.push({ name, count: c.v, price: pd.v }); continue;
+      }
+      if (startAdds.some((x) => nameKey(x.name) === nameKey(name))) { this._refuse(`"${name}" is in the livestock list twice. Put them on one row.`); return; }
+      // the row keeps its other saved fields (its baseline, `base`), found by the name it had when the form opened
+      // a row added in this form (no data-orig) is a new row, even with the name of one removed or renamed here: it never
+      // takes another row's fields or history (fresh)
+      const was = row.dataset.orig || ""; // a row renamed here is the same row: the script keeps its log history under the new name
+      const prev = t && was && (Array.isArray(rawT.livestock) ? rawT.livestock : []).find((x) => x && typeof x === "object" && (x.name === was || nameKey(x.name) === nameKey(was)));
+      ls.push({ ...(prev ? (({ renamedFrom, fresh, ...keep }) => keep)(prev) : {}), name, count: c.v, ...(was && was !== name && t ? { renamedFrom: was } : {}), ...(!was && t ? { fresh: true } : {}) }); // a blank count stays null: "not counted"
+    }
+    fields.livestock = ls;
+    const gear = [];
+    for (const row of rows("gear")) {
+      const name = rv(row, "r-name"), kind = GEAR_KINDS.includes(rv(row, "r-kind")) ? rv(row, "r-kind") : "other", days = rv(row, "r-every");
+      if (!name) { if (days) { this._refuse("An Equipment Row Has Days But No Name"); return; } continue; }
+      if (gear.some((x) => x.name.toLowerCase() === name.toLowerCase())) { this._refuse(`"${name}" is in the equipment list twice. Give each a different name.`); return; }
+      const dx = readNum(days, "days", `Days For ${name}`); if (bad(dx)) return;
+      // a renamed row is still the same piece of equipment: it keeps its last-cleaned date
+      const orig = (row.dataset.orig || "").toLowerCase();
+      const prev = t ? (orig && t.gear.find((x) => x.name.toLowerCase() === orig)) || t.gear.find((x) => x.name.toLowerCase() === name.toLowerCase()) : null;
+      // blank = the kind's default, 0 = no schedule; a value that isn't there is left out (never saved as null)
+      const every = dx.v != null ? dx.v : GEAR_DAYS[kind], gr = { name, kind };
+      if (every != null) gr.every = every;
+      if (prev && prev.last) gr.last = prev.last;
+      gear.push(gr);
+    }
+    fields.equipmentList = gear;
+    fields.waterPreset = g("ed_waterPreset");
+    const wps = [];
+    for (const row of rows("wp")) {
+      const k0 = rv(row, "r-k"), lo = rv(row, "r-lo"), hi = rv(row, "r-hi");
+      if (!k0) { if (lo || hi) { this._refuse("Pick Which Water Value A Min/Max Row Is For"); return; } continue; }
+      let p;
+      if (k0 === "custom") {
+        const name = rv(row, "r-cname"); if (!name) { this._refuse("Give The Custom Water Value A Name"); return; }
+        // a custom value already saved under this name keeps its key (its past test results use it)
+        const had = (Array.isArray(rawT.waterParams) ? rawT.waterParams : []).find((x) => x && x.name === name && /^c_/.test(String(x.k)));
+        p = { k: had ? had.k : customKey(name), name, unit: rv(row, "r-cunit") };
+      } else p = { k: k0 };
+      const nm = wpName(p);
+      for (const [txtV, w] of [[lo, "Min"], [hi, "Max"]]) {
+        if (!txtV) continue;
+        if (/^-/.test(txtV)) { this._refuse(`${w} For ${nm} Can't Be Below 0`); return; }
+        const x = readNum(txtV, "value", `${w} For ${nm}`); if (bad(x)) return;
+        if (k0 === "temp" && TU === "C") {
+          const keep = (row.querySelector(w === "Min" ? ".r-lo" : ".r-hi") || {}).dataset;
+          x.v = keep && keep.f != null && keep.f !== "" && txtV === fmtNum(f2c(keep.f)) ? +keep.f : c2f(x.v);
+        }
+        p[w === "Min" ? "lo" : "hi"] = x.v;
+      }
+      if (p.lo != null && p.hi != null && p.lo > p.hi) { this._refuse(`${nm}: Min Is Higher Than Max`); return; }
+      if (wps.some((x) => x.k === p.k)) { this._refuse(`${nm} Is Listed Twice`); return; }
+      wps.push(p);
+    }
+    fields.waterParams = wps;
+    const fd = readNum(g("ed_feedDays"), "days", "Feed Every (Days)"); if (bad(fd)) return;
+    fields.feedDays = fd.v > 0 ? fd.v : "";
+    fields.food = g("ed_food");
+    fields.fastDays = [...r.querySelectorAll("#ed_fast input:checked")].map((x) => x.value).filter((d) => WDAYS.includes(d));
+    const doses = [];
+    for (const row of rows("dose")) {
+      const what = rv(row, "r-name"), amt = rv(row, "r-amt");
+      if (!what) { if (amt) { this._refuse("A Dose Row Has An Amount But No Product"); return; } continue; }
+      const a = readNum(amt, "amount", `Dose Amount For ${what}`); if (bad(a)) return;
+      const ev = readNum(rv(row, "r-every"), "days", `Every (Days) For ${what}`); if (bad(ev)) return;
+      doses.push({ what, ...(a.v != null ? { amount: a.v } : {}), unit: rv(row, "r-unit"), ...(ev.v ? { every: ev.v } : {}) });
+    }
+    fields.doses = doses;
+    // don't write empty lists onto tanks that never had them
+    ["waterParams", "fastDays", "doses"].forEach((k) => { if (!fields[k].length && !(Array.isArray(rawT[k]) && rawT[k].length)) delete fields[k]; });
+    if (!fields.name) { this._refuse("Give It A Name"); return; }
+    const wc = readNum(g("ed_wcDays"), "days", "Water Change Every (Days)"); if (bad(wc)) return;
+    fields.wcDays = wc.v != null ? wc.v : 0; // blank = no schedule (Stephen, 2026-12-16)
+    const td = readNum(g("ed_testDays"), "days", "Test Every (Days)"); if (bad(td)) return;
+    fields.testDays = td.v ? td.v : ""; // blank or 0 = no water test reminders
+    // size: Volume and Dimensions (each optional); "size" keeps a readable copy for the tile, exports and older versions
+    for (const [k, label] of [["volume", "Volume"], ["dimL", "Length"], ["dimW", "Width"], ["dimH", "Height"]]) {
+      const x = readNum(g(`ed_${k}`), "value", label); if (bad(x)) return;
+      if (x.v === 0) { this._refuse(`${label} Must Be More Than 0`); return; }
+      fields[k] = x.v != null ? x.v : "";
+    }
+    fields.volumeUnit = VOL_UNITS.includes(g("ed_volumeUnit")) ? g("ed_volumeUnit") : "gal";
+    fields.dimUnit = DIM_UNITS.includes(g("ed_dimUnit")) ? g("ed_dimUnit") : "in";
+    // a unit is only stored with a number that uses it (an untouched older tank saves as "No Changes")
+    if (fields.volume === "") fields.volumeUnit = txt(rawT.volumeUnit);
+    if (fields.dimL === "" && fields.dimW === "" && fields.dimH === "") fields.dimUnit = txt(rawT.dimUnit);
+    const sized = ["volume", "dimL", "dimW", "dimH"].some((k) => fields[k] !== "");
+    // all boxes emptied: the readable copy goes too (it is kept only when it never filled the boxes, such as "big bowl")
+    const shown = ["volume", "dimL", "dimW", "dimH"].some((k) => sizeNum(rawT[k]) != null) || !!parseOldSize(rawT.size);
+    fields.size = sized ? sizeText(fields) : shown ? "" : txt(rawT.size);
+    const planned = !!r.getElementById("ed_planned")?.checked;
+    // a start date follows the date rules (free text such as "2024-05" or "spring" is still fine); one left as saved is not re-checked,
+    // unless Planned was just unticked and it is still ahead.
+    // A tank can be from 1900 on; a planned one can start up to 2 years ahead.
+    if (/^\d{4}-\d{2}-\d{2}$/.test(fields.started) && (fields.started !== String(rawT.started ?? "") || (!planned && rawT.planned && fields.started > addDays(todayStr(), 1))) && bad(readDate(fields.started, { label: "Start Date", min: "1900-01-01", ...(planned ? { max: addDays(todayStr(), 730) } : {}) }))) return;
+    // the limit was reached while this form was open (a sync, another device): the typing is kept
+    if (!t && this._atTankLimit()) { this._toast(`⚠️ Not Saved: Siphon Free Covers ${this._freeTanks()} Active Tanks. Archive One, Or Get Siphon Pro.`); return; }
+    if (!t) {
+      const ch = this._diff({}, fields);
+      if (planned) ch.planned = true;
+      s.busy = "tank"; this._render();
+      const res = await this._script("fish_tank_update", { tank: fields.name, changes: ch, add: true });
+      if (!res.ok) { s.busy = null; this._toast(`⚠️ Not Saved: ${res.error}`); this._render(); return; }
+      // then each starting animal as an Added entry, dated the start date (today if none or still ahead)
+      const day = realDate(fields.started) && fields.started <= todayStr() ? fields.started : todayStr();
+      const failed = [];
+      for (const a of startAdds) {
+        const r2 = await this._script("fish_log", { tank: res.id || fields.name, type: "added", what: a.name, count: a.count, ...(a.price != null ? { price: a.price } : {}), date: day, as_new: true });
+        if (!r2.ok) failed.push(a);
+      }
+      // an Added entry that failed: the animals still go on the tank (without a log entry), so nothing typed is lost
+      let kept = !failed.length;
+      if (failed.length) {
+        // the rows the logged entries made are kept (from the saved tank, or as typed if it isn't shown yet)
+        const now = cleanTank(parse((this._items(F_TANKS).find((x) => res.id && parse(x.description).id === res.id) || {}).description), fields.name).livestock || [];
+        const ok = startAdds.filter((a) => !failed.includes(a));
+        const keep = [...now]; for (const x of [...ls, ...ok]) if (!keep.some((y) => y.name === x.name)) keep.push({ name: x.name, count: x.count });
+        const r3 = await this._script("fish_tank_update", { tank: res.id || fields.name, changes: { livestock: [...keep, ...failed.map((a) => ({ name: a.name, count: a.count }))] } });
+        kept = r3.ok;
+      }
+      s.busy = null; s.modal = null;
+      const names = failed.map((a) => `${a.name} × ${a.count}`).join(", ");
+      this._toast(failed.length ? (kept ? `⚠️ ${fields.name} Saved. Not Logged (Added To The Tank Only): ${names}` : `⚠️ ${fields.name} Saved Without: ${names}. Add Them In Edit Tank.`) : `✅ ${res.summary}${startAdds.length ? ` · ${startAdds.length} Added ${startAdds.length === 1 ? "Entry" : "Entries"}` : ""}`);
+      this._render();
+      return;
+    }
+    const raw = parse((this._items(F_TANKS).find((x) => x.uid === t.uid) || {}).description);
+    const ch = this._diff({ ...raw, name: t.name, livestock: t.livestock, equipmentList: t.equipmentList || [] }, fields);
+    if (planned !== !!t.planned) ch.planned = planned;
+    // a row list that differs only by empty values or field order is not a change
+    const rowsKey = (a) => JSON.stringify((Array.isArray(a) ? a : []).map((x) => Object.entries(x || {}).filter(([, v]) => v != null).sort((p, q) => (p[0] < q[0] ? -1 : 1))));
+    ["livestock", "equipmentList", "doses", "waterParams"].forEach((k) => { if (ch[k] && rowsKey(ch[k]) === rowsKey(raw[k])) delete ch[k]; });
+    if (!Object.keys(ch).length) { this._toast("No Changes"); s.editing = null; this._render(); return; }
+    s.busy = "tank"; this._render();
+    // a count changed by hand is also logged as a Count entry, so the history explains every number (a renamed row is not a count change)
+    const counted = [];
+    if (ch.livestock) {
+      const was = new Map((Array.isArray(raw.livestock) ? raw.livestock : []).filter((x) => x && x.name).map((x) => [String(x.name), x.count == null || x.count === "" ? null : +x.count]));
+      for (const x of ls) {
+        if (x.count == null) continue;
+        // the row it was: its old name when renamed here, none when added here (fresh), else its own name
+        const prior = x.renamedFrom ? String(x.renamedFrom) : x.fresh ? null : x.name;
+        if (prior && was.has(prior)) { if (was.get(prior) !== x.count) counted.push({ name: x.name, count: x.count, from: was.get(prior) }); }
+        else counted.push({ name: x.name, count: x.count, from: null });
+      }
+    }
+    s.busy = "tank"; this._render();
+    const res = await this._script("fish_tank_update", { tank: t.id, changes: ch });
+    let extra = "";
+    if (res.ok && counted.length) {
+      const bad = [];
+      for (const c of counted) {
+        const r2 = await this._script("fish_log", { tank: t.id, type: "count", what: c.name, count: c.count, note: c.from == null ? "Set in Edit Tank" : `Changed in Edit Tank (was ${c.from})`, extra: { hand: true } });
+        if (!r2.ok) bad.push(c.name);
+      }
+      extra = bad.length ? ` · ⚠️ Count Not Logged: ${bad.join(", ")}` : ` · Count Logged`;
+    }
+    s.busy = null;
+    if (res.ok) { this._toast(`✅ Saved ${fields.name}${extra}`); s.editing = null; } else this._toast(`⚠️ Not Saved: ${res.error}`);
+    this._render();
+  }
+  _moveHtml(t, tanks) {
+    const dests = tanks.filter((x) => !x.archived && x.uid !== t.uid).sort((a, b) => a.name.localeCompare(b.name));
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Move Livestock</div><button class="x" id="close" aria-label="Close">✕</button></div>
+      <div class="msub">From ${esc(t.name)}</div>
+      <label>Destination Tank<select id="mv_dest">${dests.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select></label>
+      <label>Livestock<select id="mv_what">${t.livestock.map((x) => `<option value="${esc(x.name)}">${esc(x.name)}</option>`).join("")}</select></label>
+      <label>Count<input id="mv_count" inputmode="numeric" placeholder="How many"></label>
+      <label>Date<input id="mv_date" type="date" value="${todayStr()}"></label>
+      <div class="row2" style="margin-top:12px"><button class="primary alt" id="mvcancel">Cancel</button><button class="primary" id="mvsave" ${this._state.busy === "move" ? "disabled" : ""}>Save</button></div>
+    </div></div>`;
+  }
+  async _saveMove(t, tanks) {
+    const r = this.shadowRoot, s = this._state;
+    const destId = r.getElementById("mv_dest")?.value || "";
+    const what = r.getElementById("mv_what")?.value || "";
+    const cntStr = (r.getElementById("mv_count")?.value || "").trim();
+    const dest = tanks.find((x) => x.id === destId);
+    if (!dest) { this._refuse("Choose A Destination Tank"); return; }
+    if (!what) { this._refuse("Choose Livestock To Move"); return; }
+    const cn = readNum(cntStr, "count", "Count"); if (cn.err) { this._toast(cn.err); return; }
+    if (!cn.v) { this._refuse("Enter How Many To Move"); return; }
+    const count = cn.v;
+    const dx = readDate((r.getElementById("mv_date")?.value || "").trim(), { required: true }); if (dx.err) { this._toast(dx.err); return; }
+    const date = dx.v !== todayStr() ? { date: dx.v } : {};
+    if (s.busy) return; // a second tap while the first move is running
+    const row = t.livestock.find((x) => x.name === what), have = row && row.count != null && row.count !== "" && !isNaN(+row.count) ? +row.count : null;
+    if (have != null && count > have && !date.date) { this._toast(`⚠️ Only ${have} ${what} In ${t.name}`); return; } // a backdated move is checked by the script, at its date
+    s.busy = "move"; this._render();
+    let ids = [], err = "", mvNote = "";
+    if (this._hasScript("fish_move")) {
+      // one save for both tanks
+      const res = await this._script("fish_move", { from: t.id, to: dest.id, what, count, ...date });
+      if (res.ok) { ids = (res.ids || []).filter(Boolean); mvNote = noteTxt(res.note || ""); } else err = /^Only \d+ .+ On \d{4}-\d{2}-\d{2}$/.test(String(res.error)) ? this._failTxt(res.error) : `⚠️ Nothing Moved: ${res.error || "unknown error"}`;
+    } else {
+      const r1 = await this._script("fish_log", { tank: t.id, type: "loss", what, count, note: `Moved to ${dest.name}`, extra: { move: "out", moveTank: dest.id }, ...date });
+      if (!r1.ok) err = `⚠️ Nothing Moved: ${r1.error || "unknown error"}`;
+      else {
+        // only a row with exactly this name is added to; anything else starts a new row (never a similar name)
+        const hasRow = dest.livestock.some((x) => String(x.name).trim().toLowerCase() === what.trim().toLowerCase());
+        const r2 = await this._script("fish_log", { tank: dest.id, type: "added", what, count, note: `Moved from ${t.name}`, extra: { move: "in", moveTank: t.id }, ...date, ...(hasRow ? {} : { as_new: true }) });
+        if (r2.ok) ids = [r1.id, r2.id].filter(Boolean);
+        else {
+          // take the first half back so nothing is half moved
+          const e2 = r2.error || "unknown error", u = r1.id ? await this._undoQuiet(F_LOG, r1.id) : { undone: [] };
+          err = u.reverted ? `⚠️ Nothing Moved: ${e2}`
+            : u.undone.length ? `⚠️ Not Moved: ${e2}. ${t.name} Now Shows ${count} Fewer ${what}: Fix The Count In ✏️ Edit`
+              : `⚠️ Move Half Done: ${e2}. Delete The Loss Entry From Recent To Put ${what} Back In ${t.name}`;
+        }
+      }
+    }
+    s.busy = null;
+    if (err) { this._toast(err); this._render(); return; }
+    s.moving = null;
+    const msg = `✅ Moved ${count} ${what} To ${dest.name}${mvNote ? ` · ${mvNote}` : ""}`;
+    if (ids.length) this._toastUndo(msg, F_LOG, ids);
+    else this._toast(msg);
+    this._render();
+  }
+  _rackWcHtml(shrimpTanks) {
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Shrimp Water Change</div><button class="x" id="close" aria-label="Close">✕</button></div>
+      <div class="msub">${shrimpTanks.length} tank${shrimpTanks.length === 1 ? "" : "s"}</div>
+      <label>Percent Changed<input id="rwc_pct" inputmode="numeric" value="20"></label>
+      <div class="row2" style="margin-top:12px"><button class="primary alt" id="rwccancel">Cancel</button><button class="primary" id="rwcsave" ${this._state.busy === "rackwc" ? "disabled" : ""}>Log</button></div>
+    </div></div>`;
+  }
+  async _saveRackWc(shrimpTanks) {
+    const r = this.shadowRoot, s = this._state;
+    const pctStr = (r.getElementById("rwc_pct")?.value || "").trim();
+    const pn = readNum(pctStr, "pct", "Percent"); if (pn.err) { this._toast(pn.err); return; }
+    if (pn.v == null) { this._refuse("Enter The Percent Changed"); return; }
+    const pct = pn.v;
+    if (s.busy) return; // a second tap while the first is running
+    s.busy = "rackwc"; this._render();
+    const ids = [];
+    let okCount = 0, firstErr = "";
+    for (const st of shrimpTanks) {
+      const res = await this._script("fish_log", { tank: st.id, type: "wc", pct });
+      if (res.ok) { okCount++; if (res.id) ids.push(res.id); }
+      else if (!firstErr) firstErr = res.error || "unknown error";
+    }
+    s.busy = null; s.modal = null;
+    this._render();
+    // one toast (a second would replace the first): how many were logged and how many failed
+    const fail = shrimpTanks.length - okCount;
+    const msg = okCount ? `✅ Water Change Logged For ${okCount} Tank${okCount === 1 ? "" : "s"}${fail ? ` · ⚠️ ${fail} Failed: ${firstErr}` : ""}` : `⚠️ Not Saved: ${firstErr || "No Shrimp Tanks"}`;
+    if (ids.length) this._toastUndo(msg, F_LOG, ids);
+    else this._toast(msg);
+  }
+  // ---- supplies (todo.fish_supplies: summary = name, description = {id, qty, unit, low, expires, note}) ----
+  _supList() {
+    return this._items(F_SUP).filter((it) => it && typeof it === "object").map((it) => {
+      const d = parse(it.description);
+      ["unit", "note", "expires"].forEach((k) => { if (d[k] != null && typeof d[k] !== "string") d[k] = txt(d[k]); });
+      if (d.low != null && numOrNull(d.low) == null) delete d.low;
+      return { ...d, uid: it.uid, name: txt(it.summary), qty: numOrNull(d.qty) };
+    });
+  }
+  _supMatch(what) {
+    const w = supKey(what);
+    if (!w) return null;
+    const hits = this._supList().filter((x) => { const n = supKey(x.name); return n && (w.includes(n) || (w.length >= 3 && n.includes(w))); });
+    return hits.sort((a, b) => b.name.length - a.name.length)[0] || null;
+  }
+  // the amount on hand as last saved: the card's copy can lag a save that just went through
+  _supQty(uid) {
+    const it = this._items(F_SUP).find((x) => x.uid === uid); if (!it) return null;
+    const d = parse(it.description), p = (this._supPend || {})[uid];
+    const q = p && (+d.updated || 0) < p.updated ? p.qty : d.qty;
+    return q != null && q !== "" && !isNaN(+q) ? +q : null;
+  }
+  // save changes to a supply, no toast: {ok, d, name} or {ok:false, error}
+  async _supWrite(uid, changes) {
+    const it = this._items(F_SUP).find((x) => x.uid === uid);
+    if (!it) return { ok: false, error: "That supply is gone (deleted elsewhere?)" };
+    const d = this._stamp(F_SUP, { ...parse(it.description), ...changes });
+    try {
+      await this._hass.callService("todo", "update_item", { entity_id: F_SUP, item: it.uid, description: JSON.stringify(d) });
+      (this._supPend = this._supPend || {})[uid] = { qty: d.qty, updated: d.updated };
+      return { ok: true, d, name: it.summary };
+    } catch (e) { return { ok: false, error: e.message || String(e) }; }
+  }
+  async _supSave(sup, changes, label) {
+    const w = await this._supWrite(sup.uid, changes);
+    this._toast(w.ok ? `✅ ${label || w.name} ${fmtNum(w.d.qty || 0)}${w.d.unit ? ` ${unitTxt(w.d.qty, w.d.unit)}` : ""}` : `⚠️ ${w.error.startsWith("That supply") ? w.error : `Not Saved: ${w.error}`}`);
+    return w.ok;
+  }
+  // + / − on a supply: taps are worked through one at a time, each from the amount the last one saved, so none is lost
+  _supBump(uid, n) {
+    this._supQ = (this._supQ || Promise.resolve()).then(async () => {
+      const x = this._supList().find((y) => y.uid === uid); if (!x) return;
+      const cur = this._supQty(uid);
+      if (n < 0 && !(cur > 0)) { this._refuse(`${x.name} is already at 0`); return; }
+      await this._supSave(x, { qty: Math.max(0, +((cur || 0) + n).toFixed(3)) }, `${x.name}:`);
+    });
+    return this._supQ;
+  }
+  _supHtml(sup) {
+    const s = this._state, v = (k) => esc(sup && sup[k] != null ? sup[k] : "");
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${sup ? `Edit ${esc(sup.name)}` : "Add A Supply"}</div><button class="x" id="close" aria-label="Close">✕</button></div>
+      <label>Name<input id="sp_name" value="${v("name")}" placeholder="e.g. Prime, API Master Kit"></label>
+      <div class="row2"><label>On Hand<input id="sp_qty" inputmode="decimal" value="${sup && sup.qty != null ? esc(fmtNum(sup.qty)) : ""}" placeholder="e.g. 2"></label><label>Unit<input id="sp_unit" list="spunits" value="${v("unit")}" placeholder="e.g. bottles"></label></div>
+      <datalist id="spunits">${["bottles", "boxes", "bags", "jars", "kits", "packs", "cartridges", "pads", "tubs", "oz", "lb"].map((u) => `<option value="${u}">`).join("")}</datalist>
+      <div class="row2"><label>Low When At Or Below<input id="sp_low" inputmode="decimal" value="${v("low")}" placeholder="optional"></label><label>Expires<input id="sp_exp" type="date" value="${v("expires")}"></label></div>
+      <label>Note (Optional)<input id="sp_note" value="${v("note")}" placeholder="Note (Optional)"></label>
+      <div class="muted small">Purchases whose name matches a supply can add to its count (tick Add To Supplies on the Purchase form).</div>
+      <div class="row2" style="margin-top:12px"><button class="primary alt" id="spcancel">Cancel</button><button class="primary" id="spsave" ${s.busy === "sup" ? "disabled" : ""}>Save</button></div>
+      ${sup ? `<div class="foot"><span></span><button class="link danger" id="spdel">${s.confirmSupDel === sup.uid ? "Tap Again To Delete" : "🗑️ Delete"}</button></div>` : ""}
+    </div></div>`;
+  }
+  async _supSubmit(sup) {
+    const r = this.shadowRoot, s = this._state;
+    if (s.busy) return; // a second tap while the first save is running
+    const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
+    const name = g("sp_name"), qty = g("sp_qty"), low = g("sp_low"), exp = g("sp_exp");
+    if (!name) { this._refuse("Give The Supply A Name"); return; }
+    const it = sup ? this._items(F_SUP).find((x) => x.uid === sup.uid) : null;
+    if (sup && !it) { this._refuse("That Supply Is Gone (Deleted Elsewhere?)"); return; }
+    const old = it ? parse(it.description) : {};
+    const qn = readNum(qty, "amount", "On Hand"), ln = readNum(low, "amount", "Low Point");
+    for (const x of [qn, ln, exp === String(old.expires ?? "") ? {} : readDate(exp, { future: true, label: "Expiry Date" })]) if (x.err) { this._toast(x.err); return; }
+    if (this._supList().some((x) => supKey(x.name) === supKey(name) && (!sup || x.uid !== sup.uid))) { this._refuse(`${name} is already in Supplies`); return; }
+    // Undo or a delete changed this supply after the form opened: saving now would put the old amount back
+    if (sup && String(old.updated ?? "") !== String(this._edBase ?? "")) { this._refuse("This Supply Changed While You Were Editing. Close And Reopen Edit."); return; }
+    // keep any fields this form doesn't edit
+    const d = { ...old, id: old.id || `sup-${Date.now()}` };
+    ["qty", "unit", "low", "expires", "note"].forEach((k) => delete d[k]);
+    if (qn.v != null) d.qty = qn.v;
+    if (g("sp_unit")) d.unit = g("sp_unit");
+    if (ln.v != null) d.low = ln.v;
+    if (exp) d.expires = exp;
+    if (g("sp_note")) d.note = g("sp_note");
+    const same = (o) => JSON.stringify(Object.entries(o).filter(([k]) => k !== "updated" && k !== "v").sort((a, b) => (a[0] < b[0] ? -1 : 1)));
+    if (sup && name === it.summary && same(d) === same(old)) { this._toast("No Changes"); Object.assign(s, { modal: null, supEdit: null, confirmSupDel: null }); this._render(); return; }
+    this._stamp(F_SUP, d);
+    s.busy = "sup"; this._render();
+    try {
+      if (sup) await this._hass.callService("todo", "update_item", { entity_id: F_SUP, item: sup.uid, rename: name, description: JSON.stringify(d) });
+      else await this._hass.callService("todo", "add_item", { entity_id: F_SUP, item: name, description: JSON.stringify(d) });
+      this._toast(`✅ ${sup ? "Saved" : "Added"} ${name}`);
+      Object.assign(s, { modal: null, supEdit: null, confirmSupDel: null });
+    } catch (e) { this._toast(`⚠️ Not Saved: ${e.message || e}`); }
+    s.busy = null; this._render();
+  }
+  async _supDelete(sup) {
+    const s = this._state;
+    if (s.confirmSupDel !== sup.uid) {
+      // "tap again" only stays armed for 5 seconds; only the button changes, both ways
+      s.confirmSupDel = sup.uid; const db = this.shadowRoot.getElementById("spdel"); if (db) db.textContent = "Tap Again To Delete";
+      this._armFor("supdel", () => s.confirmSupDel === sup.uid, () => { s.confirmSupDel = null; const b = this.shadowRoot.getElementById("spdel"); if (b) b.textContent = "🗑️ Delete"; });
+      return;
+    }
+    if (this._armFresh("supdel")) return; // the second half of a double tap is not the confirm
+    try {
+      const it = this._items(F_SUP).find((x) => x.uid === sup.uid);
+      await this._hass.callService("todo", "remove_item", { entity_id: F_SUP, item: sup.uid });
+      await this._tombstone(F_SUP, it);
+      this._toast(`🗑️ Deleted: ${sup.name}`);
+      Object.assign(s, { modal: null, supEdit: null, confirmSupDel: null });
+    } catch (e) { this._toast(`⚠️ Couldn't delete: ${e.message || e}`); }
+    this._render();
+  }
+  // ---- export: CSV spreadsheets and a full JSON backup ----
+  _exportYears(logs) {
+    const ys = new Set([todayStr().slice(0, 4)]);
+    logs.forEach((l) => { if (["sale", "expense", "added"].includes(l._d.type) && /^\d{4}/.test(l._d.date || "")) ys.add(l._d.date.slice(0, 4)); });
+    return [...ys].sort().reverse();
+  }
+  _exportHtml(logs) {
+    const s = this._state, years = this._exportYears(logs), yr = years.includes(s.exYear) ? s.exYear : years[0];
+    const app = !!(window.ARC && window.ARC.saveFile);
+    const row = (title, sub, id, extra = "") => `<div class="kv"><span>${title}<br><span class="muted small">${sub}</span>${extra}</span><span><button class="primary small" id="${id}">${app ? "Share" : "Download"}</button><br><button class="link small" id="${id}_c">Copy</button></span></div>`;
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Export</div><button class="x" id="close" aria-label="Close">✕</button></div>
+      <div class="msub">Spreadsheet files (CSV) open in Excel, Google Sheets or Numbers.</div>
+      ${row("Full Log", `Every entry, one row each (${logs.length})`, "ex_log")}
+      ${row("Sales &amp; Purchases", "One year, for taxes", "ex_money", `<select id="ex_year" aria-label="Year">${years.map((y) => `<option ${y === yr ? "selected" : ""}>${y}</option>`).join("")}</select>`)}
+      ${row("Full Backup", this._hass && this._hass.local ? "Tanks, log and supplies (JSON)" : "Tanks, log, supplies and page settings (JSON)", "ex_json")}
+      ${app ? "" : `<div class="muted small" style="margin-top:10px">If a download doesn't start in the Home Assistant app, tap Copy and paste it into a note or email.</div>`}
+    </div></div>`;
+  }
+  _exportData(kind, year) {
+    const today = todayStr();
+    const { logs, tanks, tanksById, money } = this._model();
+    const tname = (id) => (id && tanksById[id] ? tanksById[id].name : "General");
+    if (kind === "log") {
+      const keys = [...new Set(logs.flatMap((l) => Object.keys(l._d).filter((k) => k.startsWith("p_") && l._d[k] != null && l._d[k] !== "")))].map((k) => k.slice(2));
+      const custom = {}; tanks.forEach((t) => t.wp.forEach((p) => { if (p.name) custom[p.k] = p; }));
+      // the CSV is always in °F (as stored), so the Temp column is labelled "Temp (°F)" whatever unit the card shows
+      const tu0 = TU; TU = "F";
+      const head = keys.map((k) => { const p = custom[k] || { k }; const u = wpUnit(p); return `${p.name || wpNameByKey(k)}${u ? ` (${u})` : ""}`; });
+      TU = tu0;
+      const rows = [["Date", "Tank", "Type", "What", "Count", "Percent", "Price", "Buyer", "Category", "Amount", "Unit", ...head, "Note"]];
+      logs.forEach((l) => { const d = l._d; rows.push([d.date || "", tname(d.tankId), d.move === "out" ? "Moved Out" : d.move === "in" ? "Moved In" : F_LABEL[d.type] || d.type || "", d.what || "", d.count ?? "", d.pct ?? "", d.price ?? "", d.buyer || "", d.cat || "", d.amount ?? "", d.unit || "", ...keys.map((k) => d[`p_${k}`] ?? ""), d.note || ""]); });
+      return { name: `siphon-log-${today}.csv`, text: BOM + toCsv(rows), mime: "text/csv" };
+    }
+    if (kind === "money") {
+      const rows = [["Date", "Kind", "Tank", "What", "Qty", "Amount $", "Category", "Buyer", "Note"]];
+      const all = money.moneySales.map((x) => ({ ...x, kind: "Sale" })).concat(money.moneySpends.map((x) => ({ ...x, kind: x.item._d.type === "added" ? "Livestock Added" : "Purchase" })))
+        .filter((x) => x.date.startsWith(year)).sort((a, b) => a.sortKey - b.sortKey);
+      all.forEach((x) => rows.push([x.date, x.kind, x.entity, x.what, x.item._d.count ?? "", x.price, x.cat, x.buyer || "", x.item._d.note || ""]));
+      return { name: `siphon-money-${year}.csv`, text: BOM + toCsv(rows), mime: "text/csv" };
+    }
+    const raw = (eid) => this._items(eid).map((x) => ({ summary: x.summary, status: x.status, description: x.description }));
+    const doc = { format: "fish-room-backup", version: 1, exported: new Date().toISOString(), lists: { tanks: raw(F_TANKS), log: raw(F_LOG), supplies: raw(F_SUP), notes: raw("todo.fish_notes"), deleted: raw(F_DEL) } };
+    return { name: `siphon-backup-${today}.json`, text: JSON.stringify(doc, null, 2), mime: "application/json" };
+  }
+  async _download({ name, text, mime }) {
+    // The phone app sets window.ARC.saveFile (a WebView can't download): it resolves with a message, or throws.
+    const save = window.ARC && window.ARC.saveFile;
+    if (save) {
+      try { const msg = await save({ name, text, mime }); this._toast(`✅ ${msg || `Saved ${name}`}`); }
+      catch (e) { this._toast(`⚠️ Couldn't share ${name}: ${e.message || e}. Try Copy.`); }
+      return;
+    }
+    try {
+      const url = URL.createObjectURL(new Blob([text], { type: mime }));
+      const a = document.createElement("a");
+      a.href = url; a.download = name; a.style.display = "none";
+      this.shadowRoot.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      this._toast(`✅ Downloaded ${name}`);
+    } catch (e) { this._toast(`⚠️ Couldn't download: ${e.message || e}. Try Copy.`); }
+  }
+  async _copy({ name, text }) {
+    // the phone app sets window.ARC.copyText (Android's own clipboard); browsers use navigator.clipboard
+    const copy = window.ARC && window.ARC.copyText;
+    if (text.startsWith(BOM)) text = text.slice(1);
+    try { await (copy ? copy(text) : navigator.clipboard.writeText(text)); this._toast(`✅ Copied ${name}`); }
+    catch (e) { this._toast(`⚠️ Couldn't copy: ${e.message || e}`); }
+  }
+  // one tank that can't be drawn must not stop the page
+  _tile(t) {
+    const cant = () => `<button class="tile st-none" data-open="${esc(t && t.uid)}"><div class="tname">${esc(t && t.name)}</div><div class="badge warn">⚠️ Can't Show This One</div></button>`;
+    if (!t || t.broken) return cant();
+    try { return this._tileHtml(t); } catch (e) { t.broken = true; return cant(); }
+  }
+  _tileHtml(t) {
+    const soft = t.moltInfo.filter((m) => m.soft);
+    const warnTile = !t.planned && (t.gearDue.length || t.outRange.length || (t.testInfo && (t.testInfo.due || t.testInfo.late)) || t.doseDue.length || ["due", "late"].includes(t.feedStatus));
+    const oor = t.outRange.slice(0, 2).map((x) => `${wpName(x.p)} ${fmtVal(x.p, x.v)}`).join(", ") + (t.outRange.length > 2 ? ` +${t.outRange.length - 2}` : "");
+    return `<button class="tile st-${t.status === "ok" && warnTile ? "due" : t.status}" data-open="${esc(t.uid)}">
+      <div class="tname">${esc(t.name)}</div>${this._show("size") && t.size ? `<div class="tsub">${esc(t.size)}</div>` : ""}
+      ${this._show("status") && (t.planned || String(t.wcDays) !== "0") ? `<div class="tstat${t.status === "none" ? " quiet" : ""}">${esc(t.statusText)}</div>` : ""}
+      ${!this._show("status") && !t.planned && (t.status === "late" || t.status === "due") ? `<div class="badge warn">${t.status === "late" ? "WC Overdue" : "WC Due"}</div>` : ""}
+      ${t.lastWc && !t.planned && this._show("lastwc") ? `<div class="tsub">Last WC ${esc(agoT(t.lastWc._d.date))}${t.lastWc._d.pct ? ` · ${esc(t.lastWc._d.pct)}%` : ""}</div>` : ""}
+      ${!t.planned && this._show("count") ? `<div class="tsub">${esc(stockLine(t))}</div>` : ""}
+      ${!this._show("alerts") ? "" : `${t.gearDue.length && !t.planned ? `<div class="badge warn">🧽 ${esc(t.gearDue.slice(0, 2).map((g) => g.name).join(", ") + (t.gearDue.length > 2 ? ` +${t.gearDue.length - 2}` : ""))} ${t.gearDue.some((g) => g.late) ? "Overdue" : t.gearDue.every((g) => g.never) ? "Never Logged" : "Due"}</div>` : ""}
+      ${t.health && ["gone", "stalled"].includes(t.health.k) ? `<div class="badge warn">${esc(t.health.text)}</div>` : t.health && t.health.k === "good" ? `<div class="badge">🥚 Breeding</div>` : ""}
+      ${soft.map((m) => `<div class="badge warn">🦐 ${esc(m.who)} Molted ${esc(agoT(m.last))}</div>`).join("")}
+      ${t.outRange.length ? `<div class="badge warn">⚠️ ${esc(oor)}</div>` : ""}
+      ${["due", "late"].includes(t.feedStatus) ? `<div class="badge warn">🍽️ ${esc(t.feedText)}</div>` : ""}
+      ${!t.planned && t.testInfo && (t.testInfo.due || t.testInfo.late) ? `<div class="badge warn">📊 Test Due</div>` : ""}
+      ${!t.planned && t.doseDue.length ? `<div class="badge warn">💊 ${t.doseDue.length > 1 ? `${t.doseDue.length} ` : ""}Dose${t.doseDue.length > 1 ? "s" : ""} Due</div>` : ""}`}
+    </button>`;
+  }
+  _render() {
+    if (!this.shadowRoot) return;
+    TU = this._tempUnit();
+    const hadModal = !!this.shadowRoot.getElementById("ov");
+    const snap = this._snapshot(), edKeep = this._edKeep();
+    const s = this._state;
+    const { tanks, tanksById, logs, sales, money, supplies } = this._model();
+    const active = tanks.filter((t) => !t.archived);
+    const live = active.filter((t) => !t.planned), planned = active.filter((t) => t.planned), archived = tanks.filter((t) => t.archived);
+    const wcN = live.filter((t) => t.status === "late" || t.status === "due").length;
+    const gearN = live.filter((t) => t.gearDue.length).length;
+    const oorN = live.filter((t) => t.outRange.length).length;
+    const feedN = live.filter((t) => ["due", "late"].includes(t.feedStatus)).length;
+    const supN = supplies.filter((x) => x.low || x.expired || x.expSoon).length;
+    const testN = live.filter((t) => t.testInfo && (t.testInfo.due || t.testInfo.late)).length;
+    const doseN = live.reduce((n, t) => n + t.doseDue.length, 0);
+    const dueTxt = [wcN ? `${wcN} WC Due` : "", oorN ? `${oorN} Out Of Range` : "", feedN ? `${feedN} Feeding${feedN > 1 ? "s" : ""} Due` : "", gearN ? `Gear Due On ${gearN} Tank${gearN > 1 ? "s" : ""}` : "", supN ? `${supN} Suppl${supN > 1 ? "ies" : "y"} Low` : "", testN ? `${testN} Test${testN > 1 ? "s" : ""} Due` : "", doseN ? `${doseN} Dose${doseN > 1 ? "s" : ""} Due` : ""].filter(Boolean).join(" · ");
+    const groups = F_GROUPS.concat([...new Set(live.map((t) => t.group).filter((g) => !F_GROUPS.includes(g)))]);
+    const tankBody = groups.map((g) => {
+      const ts = live.filter((t) => (t.group || "Other") === g).sort((a, b) => (+a.order || 99) - (+b.order || 99));
+      if (!ts.length) return "";
+      const right = g === "Shrimp" ? `<button class="primary alt small" id="rackwc">${esc(this._lbl("rackwc", "💧 Change"))}</button>` : "";
+      return `${this._sect(g, { major: true, right })}<div class="grid">${ts.map((t) => this._tile(t)).join("")}</div>`;
+    }).join("");
+    // nothing saved at all: say what to do first
+    const body = tanks.length ? tankBody : `<div class="first"><div class="big">Welcome To ${esc((this._config && this._config.title) || "Fish Room")}</div><div class="muted" style="margin:6px 0 12px">Add a tank to start logging water changes, tests, feeding, livestock and spending.${window.ARC_DEVICE_DATES ? " Everything is saved on this phone." : ""}</div><button class="primary wide" id="firsttank">➕ Add Your First Tank</button>${this._config && this._config.samples ? `<button class="primary alt wide" id="trysamples" style="margin-top:8px">🐟 Try Sample Tanks</button>` : ""}</div>`;
+    // sample tanks (added by the app's Try Sample Tanks) get a slim banner with a way to clear them
+    const sampleBanner = tanks.some((t) => t.sample === true) ? `<div class="banner" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>You're looking at sample tanks.</span><button class="primary alt small" id="clearsamples">Clear Samples</button></div>` : "";
+    const plannedHtml = planned.length ? `${this._sect("Planned", { major: true })}<div class="grid">${planned.map((t) => this._tile(t)).join("")}</div>` : "";
+    const catTxt = (o) => Object.entries(o).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).map(([c, v]) => `${esc(c)} ${fmtMoney(v)}`).join(" · ");
+    const catLine = [[money.soldByCat, "Sold"], [money.byCat, "Spent"]].filter(([o]) => Object.values(o).some((v) => v)).map(([o, k]) => `${k}: ${catTxt(o)}`).join("<br>");
+    // the big money numbers: Auto = once anything has been sold; otherwise a slim Money line (the switch is in the Money popup)
+    const today = todayStr(), lastYr = String(+today.slice(0, 4) - 1), prevIn = sales.filter((l) => String(l._d.date || "").startsWith(lastYr)).reduce((a, l) => a + (+l._d.price || 0), 0);
+    const prevSpent = money.moneySpends.filter((e) => String(e.date || "").startsWith(lastYr)).reduce((a, e) => a + (+e.price || 0), 0);
+    const noteLine = this._pro() && today.slice(5, 7) === "01" && (prevIn || prevSpent) ? `Last Year (${lastYr}): ${sales.length ? `${fmtMoney(prevIn)} In · ` : ""}${fmtMoney(prevSpent)} Spent` : "";
+    // Auto: big once something was sold this year (in January, last year too, so its totals show)
+    const soldIn = (y) => sales.some((l) => String(l._d.date || "").startsWith(y));
+    const mPref = this._moneyPref(), bigMoney = mPref === "show" || (mPref === "auto" && (soldIn(today.slice(0, 4)) || (today.slice(5, 7) === "01" && soldIn(lastYr))));
+    const moneyHtml = this._moneyTileHtml({ hasSales: sales.length > 0, yearIn: money.year, yearSpent: money.spentYear, catLine, hasActivity: money.hasYearActivity, slim: !bigMoney, noteLine });
+
+    const supRows = supplies.map((x) => {
+      const flag = [x.low ? "Low" : "", x.expired ? `Expired ${prettyShort(x.exp)}` : x.exp ? `Expires ${prettyShort(x.exp)}` : ""].filter(Boolean).join(" · ");
+      const bad = x.expired || x.low || x.expSoon;
+      return `<div class="suprow"><button class="supinfo" data-supopen="${esc(x.uid)}"><b>${esc(x.name)}</b><br><span class="small ${bad ? "warnc" : "muted"}">${x.qty != null ? esc(`${fmtNum(x.qty)}${x.unit ? ` ${unitTxt(x.qty, x.unit)}` : ""}`) : "Amount Not Set"}${flag ? ` · ${esc(flag)}` : ""}</span></button>
+        <button class="qb" data-supdec="${esc(x.uid)}" aria-label="One less ${esc(x.name)}">−</button><button class="qb" data-supinc="${esc(x.uid)}" aria-label="One more ${esc(x.name)}">+</button></div>`;
+    }).join("");
+    const suppliesHtml = `${this._sect("Supplies", { major: true, right: `<button class="primary alt small" id="supadd">➕ Supply</button>` })}${supplies.length ? `<div class="suplist">${supRows}</div>` : `<div class="muted small">No supplies tracked yet. Add food, filter media, test kits and meds to get low-stock and expiry flags.</div>`}`;
+    const buyCfg = this._purchaseCfg(active);
+    const saleCfg = this._saleCfg(active);
+
+    let modal = "";
+    const t = s.open && tanks.find((x) => x.uid === s.open);
+    // a popup that can't be drawn says so instead of taking the page down
+    try {
+    if (s.modal === "money") {
+      modal = this._moneyModalHtml({
+        logEid: F_LOG,
+        logOpts: { tanksById, hideTank: false, twoLine: (d) => [[d.what || F_LABEL[d.type] || "", d.count ? `× ${d.count}` : ""].filter(Boolean).join(" "), d.price != null && d.price !== "" ? fmtMoney(+d.price) : "", [d.date ? prettyIn(d.date) : "", d.tankId && tanksById[d.tankId] ? tanksById[d.tankId].name : "General", d.buyer ? `→ ${d.buyer}` : "", d.type === "added" ? "Livestock Added" : ""].filter(Boolean).join(" · ")] },
+        entityLabel: "Tank",
+        sales: money.moneySales,
+        spends: money.moneySpends,
+        footHtml: `<div style="text-align:right;margin-top:10px"><button class="link small" id="moneyexport">⬇️ Export</button></div>
+          <label class="yrpick" style="margin-top:12px">Money On The Main Page<select id="moneypref">${[["auto", "Auto (Big Once Something Is Sold)"], ["show", "Always Big"], ["small", "Always Small"]].map(([k, n]) => `<option value="${k}" ${k === this._moneyPref() ? "selected" : ""}>${n}</option>`).join("")}</select></label>`,
+      });
+    } else if (s.modal === "buy") {
+      modal = this._purchaseModalHtml(buyCfg);
+    } else if (s.modal === "sale") {
+      modal = this._saleModalHtml(saleCfg);
+    } else if (s.modal === "supply") {
+      modal = this._supHtml(this._supList().find((x) => x.uid === s.supEdit) || null);
+    } else if (s.modal === "export") {
+      modal = this._exportHtml(logs);
+    } else if (s.modal === "prolimit") {
+      modal = this._proLimitHtml();
+    } else if (s.modal === "addtank") {
+      modal = this._editTankHtml({ name: "", group: "Fish", wcDays: "", livestock: [], gear: [] }, true);
+    } else if (s.modal === "rackwc") {
+      modal = this._rackWcHtml(live.filter((x) => (x.group || "Other") === "Shrimp" && !x.planned));
+    } else if (t && t.broken) {
+      // a tank that can't be read can't be edited or logged to (a save would blank what can't be shown); it can still be archived
+      modal = `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${esc(t.name)}</div><button class="x" id="close" aria-label="Close">✕</button></div><div class="banner">⚠️ Can't Show This One</div><div class="muted small">Something saved for this tank can't be read, so it can't be edited or logged to here. The rest of the page still works.</div><div class="foot"><span></span><button class="link danger" id="archbtn">${t.archived ? "♻️ Unarchive" : s.confirmArch === t.uid ? "Tap Again To Archive" : "🗄️ Archive"}</button></div></div></div>`;
+    } else if (t && s.editing === t.uid) {
+      modal = this._editTankHtml(t);
+    } else if (t && s.moving === t.uid) {
+      modal = this._moveHtml(t, tanks);
+    } else if (t) {
+      const ev = s.ev || "note";
+      const busy = s.busy === t.uid;
+      const fields = F_FIELDS[ev] || [];
+      const ph = (f) => (F_PH_BY[ev] && F_PH_BY[ev][f]) || F_PH[f];
+      const usePick = F_PICK.includes(ev);
+      const otherLbl = F_PICK_NEW.includes(ev) ? "➕ New Kind" : "Something Else";
+      const lsNames = t.livestock.map((x) => x.name);
+      // the category this animal was logged with last time (any tank), if any
+      const catOfName = (n) => { let best = null; for (const l of this._items(F_LOG)) { const d = parse(l.description); if (d && d.cat && CATS.includes(d.cat) && nameKey(d.what) === nameKey(n) && (!best || (d.sortKey || 0) > (best.sortKey || 0))) best = d; } return best ? best.cat : ""; };
+      const selVal = usePick ? (s.whatSel && (s.whatSel === "__other__" || lsNames.includes(s.whatSel)) ? s.whatSel : (lsNames[0] || "__other__")) : "";
+      const catPick = usePick && selVal && selVal !== "__other__" ? catOfName(selVal) : "";
+      const lbl = (f) => (F_LBL_BY[ev] && F_LBL_BY[ev][f]) || F_LBL[f] || f;
+      // examples only as placeholders ("e.g. ..."); the label says what the box is
+      const exPh = (f) => { const x = ph(f); const m = /\((e\.g\.[^)]*)\)/i.exec(x); return m ? m[1] : ""; };
+      const ctl = (f) => {
+        if (f === "unit") return `<select id="f_unit" aria-label="Unit"><option value="">Unit</option>${(ev === "dose" ? DOSE_UNITS : FEED_UNITS).map((u) => `<option>${esc(u)}</option>`).join("")}</select>`;
+        if (f === "cat") { const def = ev === "expense" ? (t.group === "Shrimp" ? "Shrimp" : "Supplies") : catPick || catFor(t, selVal && selVal !== "__other__" ? selVal : ""); return `<select id="f_cat">${(ev === "expense" ? EXP_CATS : CATS).map((c) => `<option ${c === def ? "selected" : ""}>${c}</option>`).join("")}</select>`; }
+        if (f === "what" && usePick) return `<select id="f_what_sel">${lsNames.map((n) => `<option value="${esc(n)}" ${n === selVal ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__other__" ${selVal === "__other__" ? "selected" : ""}>${otherLbl}</option></select>${selVal === "__other__" ? `<input id="f_what" aria-label="${esc(lbl(f))} (New Name)" placeholder="${esc(ph(f))}">` : ""}`;
+        return `<input id="f_${f}" ${F_NUM.includes(f) ? 'inputmode="decimal"' : ""} ${f === "what" ? 'list="whatlist"' : ""} placeholder="${esc(exPh(f))}">`;
+      };
+      // an animal picked from the tank: its category is known (the one used for it before, else a good guess), so it isn't asked;
+      // "Change" opens the list
+      const catAuto = ev !== "expense" && usePick && selVal && selVal !== "__other__" && !s.catOpen;
+      const box = (f) => f === "cat" && catAuto
+        ? `<div class="muted small catline">Category: ${esc(catPick || catFor(t, selVal))} <button class="link" id="f_catchg">Change</button><input type="hidden" id="f_cat" value="${esc(catPick || catFor(t, selVal))}"></div>`
+        : `<label class="lf">${esc(lbl(f))}${ctl(f)}</label>`;
+      const pairs = [["count", "price"], ["amount", "unit"]];
+      const done = new Set();
+      const fieldHtml = fields.map((f) => {
+        if (done.has(f)) return "";
+        const pr = pairs.find(([a, b]) => a === f && fields.includes(b));
+        if (pr) { done.add(pr[1]); return `<div class="row2">${box(pr[0])}${box(pr[1])}</div>`; }
+        return box(f);
+      }).join("")
+        + (ev === "test" ? `<div class="inputs">${t.wp.map((p) => { const u = p.k === "temp" && p.unit == null ? `°${this._tempUnit()}` : wpUnit(p); return `<label class="tlab"><span class="tlname">${esc(wpName(p))}${u ? ` (${esc(u)})` : ""}</span><input id="f_p_${esc(p.k)}" inputmode="decimal" aria-label="${esc(wpName(p))}" placeholder="${esc(wpName(p))}${hasRange(p) ? ` (${esc(rangeTxt(p))})` : ""}"></label>`; }).join("")}</div>` : "")
+        + `<datalist id="whatlist">${(ev === "filter" ? t.gear.map((g) => g.name) : ev === "dose" ? t.doses.map((d) => d.what) : ev === "feed" ? [t.food].filter(Boolean) : lsNames).map((n) => `<option value="${esc(n)}">`).join("")}</datalist>`;
+      const logFormHtml = `<select id="ev" aria-label="What To Log">${Object.keys(F_LABEL).map((k) => `<option value="${k}" ${k === ev ? "selected" : ""}>${F_LABEL[k]}</option>`).join("")}</select>
+        ${fieldHtml}<label class="lf">${ev === "note" ? "Note" : "Note (Optional)"}<input id="fnote"></label><label class="lf">Date<input id="fdate" type="date" value="${todayStr()}"></label>
+        <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log</button>`;
+      const presetName = (WPRESETS.find((x) => x[0] === t.waterPreset) || [])[1];
+      const feedInfo = t.feedDays ? `Every ${t.feedDays} Day${t.feedDays === 1 ? "" : "s"}${t.food ? ` · ${t.food}` : ""}${t.fastDays.length ? ` · Fasting ${t.fastDays.join(", ")}` : ""}` : t.food ? `${t.food} (No Schedule)` : "";
+      const info = [["Water Preset", presetName], ["Feeding", feedInfo], ["Regular Doses", t.doses.map((d) => `${d.what}${d.amount != null ? ` ${fmtNum(d.amount)}` : ""}${d.unit ? ` ${d.unit}` : ""}`).join(", ")], ["Stock Notes", t.stock], ["Equipment Notes", t.equipment], ["Lights", t.lights], ["Plants", t.plants], ["Line", t.line], ["Founders", t.founders], ["Water Changes", String(t.wcDays) === "0" ? "Only As Needed (No Schedule)" : `Every ${t.wcDays || 30} Days`]]
+        .filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("") + (t.notes ? `<div class="notes">${esc(t.notes)}</div>` : "");
+      const recentN = Math.max(12, +s.recentN || 12), recent = t.logs.slice().reverse().slice(0, recentN);
+      const moreHtml = t.logs.length > recentN ? `<div class="muted small" style="margin-top:8px">Showing the newest ${recentN} of ${t.logs.length}</div><button class="primary alt wide" id="recentmore" style="min-height:44px;margin-top:6px">Show More</button>` : "";
+      const molters = t.moltInfo.map((m) => m.who);
+      const alerts = [];
+      t.moltInfo.filter((m) => m.soft).forEach((m) => alerts.push(`${m.who} molted ${ago(m.last)} — don't net until ${pretty(m.safeOn)}`));
+      if (!t.planned) t.gearDue.forEach((g) => alerts.push(`${g.name} ${g.late ? `Overdue ${-g.left}d` : g.never ? "Never Logged" : "Due Today"}`));
+      if (!t.planned && t.testInfo && (t.testInfo.due || t.testInfo.late)) alerts.push(`Water Test ${t.testInfo.late ? `Overdue ${-t.testInfo.left}d` : t.testInfo.never ? "Never Logged" : "Due Today"}`);
+      if (!t.planned) t.doseDue.forEach((x) => alerts.push(`${x.what} Dose ${x.late ? `Overdue ${-x.left}d` : x.never ? "Never Logged" : "Due Today"}`));
+      if (t.health && ["gone", "stalled"].includes(t.health.k)) alerts.push(t.health.text);
+      t.outRange.forEach((x) => alerts.push(`${wpName(x.p)} ${fmtVal(x.p, x.v)} (target ${rangeTxt(x.p)})`));
+      if (t.feedStatus === "late") alerts.push(t.feedText);
+      const moltHtml = t.moltInfo.map((m) => `<div class="kv"><span>🦐 ${esc(m.who)}</span><span>Molted ${pretty(m.last)} (${agoT(m.last)})${m.avg ? ` · ~${m.avg}-Day Cycle, Next ≈ ${pretty(m.nextAbout)}` : ""}${m.soft ? `<br><b>🚫 Don't net until ${pretty(m.safeOn)}</b>` : ""}</span></div>`).join("");
+      const popHtml = t.group === "Shrimp" && !t.planned && t.est != null
+        ? `<div class="kv"><span>Estimate</span><span>≈${Math.max(t.est, 0)} (from ${esc(t.estFrom)}, plus added/born, minus sold/lost)</span></div>`
+        : "";
+      const lsHtml = t.livestock.length ? t.livestock.map((x, i) => `<div class="kv"><span>${esc(x.name)}</span><span>${x.count == null ? `<span class="muted">Not Counted</span>` : esc(x.count)}</span></div>`).join("") + `<div class="muted small">Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.</div>` : `<div class="muted small">No livestock listed. ✏️ Edit to add.</div>`;
+      const gearHtml = t.gear.map((g) => `<div class="kv gear"><span>${esc(g.name)}<br><span class="muted small">${esc(GEAR_LABEL[g.kind] || g.kind || "")}${g.every ? ` · Every ${esc(g.every)} Day${+g.every === 1 ? "" : "s"}` : g.every === 0 ? " · No Schedule" : ""}</span></span><span>${g.last ? `Cleaned ${esc(agoT(g.last))}` : g.every ? `<span class="muted">Never Logged</span>` : ""}${g.next ? `<br><span class="${g.late ? "neg" : g.due ? "warnc" : "muted"} small">${g.late ? `Overdue ${-g.left}d` : g.due ? "Due Today" : `Due In ${g.left}d`}</span>` : ""}
+        ${g.every ? `<br><button class="primary small" data-gear="${esc(g.name)}" ${busy ? "disabled" : ""}>✓ Cleaned</button>` : ""}</span></div>`).join("");
+      // archived: says so, with Unarchive up top instead of the log buttons; planned: a Start button
+      const quickHtml = t.archived ? `<div class="banner">🗄️ Archived. Its history is kept.</div><button class="primary wide" data-unarch="1">♻️ Unarchive</button>`
+        : t.planned ? `<button class="primary wide" data-start="1" ${busy ? "disabled" : ""}>▶️ Start This Tank</button>`
+        : `<div class="quick three">${[20, 30, 50].map((p) => `<button class="qb" data-wc="${p}" aria-label="${p}% WC, Water Change" ${busy ? "disabled" : ""}>💧 ${p}% WC</button>`).join("")}</div>
+        <div class="quick three"><button class="qb" data-feed="1" ${busy ? "disabled" : ""}>🍽️ Fed</button><button class="qb" data-test="1">📊 Test</button><button class="qb" data-ft="filter" ${busy ? "disabled" : ""}>🧽 Filter</button><button class="qb" data-ft="trim" ${busy ? "disabled" : ""}>✂️ Trim</button>${t.doses.map((d, i) => `<button class="qb" data-dose="${i}" aria-label="Dosed ${esc(d.what)}" ${busy ? "disabled" : ""}>🧪 ${esc(d.what)}</button>`).join("")}${t.doses.length ? "" : `<button class="qb" data-ft="dose" ${busy ? "disabled" : ""}>🧪 Dosed</button>`}${molters.map((w) => `<button class="qb" data-molt="${esc(w)}" aria-label="${esc(w)} Molted" ${busy ? "disabled" : ""}>🦐 ${molters.length === 1 ? "Molted" : esc(w)}</button>`).join("")}</div>`;
+      const statusHtml = `<div class="kv"><span>Last Water Change</span><span>${t.lastWc ? `${pretty(t.lastWc._d.date)}${t.lastWc._d.pct ? ` · ${esc(t.lastWc._d.pct)}%` : ""}` : "—"}</span></div>
+        <div class="kv"><span>Last Filter Clean</span><span>${t.lastFilter ? `${pretty(t.lastFilter._d.date)}${t.lastFilter._d.what ? ` · ${esc(t.lastFilter._d.what)}` : ""}` : "—"}</span></div>
+        <div class="kv"><span>Last Tested</span><span>${t.lastTest ? `${pretty(t.lastTest._d.date)} (${esc(agoT(t.lastTest._d.date))})` : "—"}</span></div>
+        <div class="kv"><span>Last Fed</span><span>${t.lastFed ? `${pretty(t.lastFed._d.date)}${t.lastFed._d.what ? ` · ${esc(t.lastFed._d.what)}` : ""}` : t.feedStatus ? "" : "—"}${t.feedStatus ? `${t.lastFed ? "<br>" : ""}<span class="small ${t.feedStatus === "late" ? "neg" : t.feedStatus === "due" ? "warnc" : "muted"}">${esc(t.feedText)}${t.nextFeed && t.feedStatus === "ok" && t.feedText !== "Fast Day" ? ` · ${pretty(t.nextFeed)}` : ""}</span>` : ""}</span></div>
+        <div class="kv"><span>Started</span><span>${t.started ? `${esc(sinceTxt(t.started))}${t.startedNote ? `<br><span class="muted small">${esc(t.startedNote)}</span>` : ""}` : `<span class="muted">Not Recorded (✏️ Edit to add)</span>`}</span></div>
+        ${popHtml}${moltHtml}`;
+      const sel = t.wp.find((p) => p.k === s.wparam) || (t.outRange[0] && t.outRange[0].p) || t.wp.find((p) => t.latest[p.k]) || t.wp[0];
+      const pv = (l, k) => { const x = l._d[`p_${k}`]; return x != null && x !== "" && !isNaN(+x) ? +x : null; };
+      const pts = sel ? t.tests.filter((l) => pv(l, sel.k) != null).map((l) => ({ date: l._d.date, v: pv(l, sel.k) })).sort((a, b) => dnum(a.date) - dnum(b.date)).slice(-40) : [];
+      const lastTestDate = t.lastTest ? t.lastTest._d.date : "";
+      const tested = t.wp.filter((p) => t.latest[p.k]), untested = t.wp.filter((p) => !t.latest[p.k]);
+      const wrows = (lastTestDate ? `<div class="muted small">Last Tested ${esc(agoT(lastTestDate))}</div>` : "") + tested.map((p) => {
+        const L = t.latest[p.k], bad = outOf(p, L.v), u = wpUnit(p);
+        return `<div class="kv"><span>${esc(wpName(p))}${hasRange(p) ? ` <span class="muted small">(${esc(rangeTxt(p))}${/^°[FC]$/.test(u) ? u : u ? ` ${esc(u)}` : ""})</span>` : ""}</span><span><span class="${bad ? "neg" : ""}">${esc(fmtVal(p, L.v))}${bad ? " ⚠️" : ""}</span>${L.date !== lastTestDate ? ` <span class="muted small">${esc(agoT(L.date))}</span>` : ""}</span></div>`;
+      }).join("") + (untested.length ? `<div class="muted small" style="margin-top:6px">Not Tested Yet: ${esc(untested.map((p) => wpName(p)).join(", "))}</div>` : "");
+      const chartHtml = t.tests.length
+        ? `<details class="graph" ${s.wparam ? "open" : ""}><summary>📈 Graph</summary><div class="seg wrap">${t.wp.map((p) => `<button type="button" class="segb ${sel && p.k === sel.k ? "on" : ""}" data-wp="${esc(p.k)}" aria-pressed="${sel && p.k === sel.k ? "true" : "false"}">${esc(wpName(p))}</button>`).join("")}</div>${sel ? testChartHtml(sel, pts, t.logs.filter((l) => l._d.type === "wc").map((l) => l._d.date)) : ""}</details>`
+        : `<div class="muted small">No tests logged yet. Tap 📊 Test to log one.</div>`;
+      const waterHtml = t.planned ? "" : `${this._sect("Water Tests")}${wrows}${chartHtml}${Array.isArray(t.waterParams) && t.waterParams.length ? "" : `<div class="muted small">✏️ Edit to pick a water preset and set targets.</div>`}`;
+      const blocksHtml = `${this._sect("Livestock")}${lsHtml}${waterHtml}${t.gear.length ? `${this._sect("Equipment")}${gearHtml}` : ""}`;
+      modal = this._itemModalHtml({
+        titleHtml: esc(t.name),
+        subtitle: t.archived ? "Archived" : `${t.statusText}${t.nextWc ? ` · Next ${prettyIn(t.nextWc, true)}` : ""}`,
+        alerts,
+        quickHtml,
+        statusHtml,
+        blocksHtml,
+        logFormHtml,
+        recentHtml: this._logList(F_LOG, recent, { tanksById, hideTank: true }) + moreHtml,
+        detailsTitle: "Tank Details",
+        detailsHtml: info,
+        footerHtml: this._itemFooterHtml({ archived: t.archived, confirmKey: t.uid, extraHtml: !t.archived ? `<button class="link" id="movebtn">↪️ Move</button>` : "" }),
+      });
+    }
+    } catch (e) {
+      modal = `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${esc(t ? t.name : "Fish Room")}</div><button class="x" id="close" aria-label="Close">✕</button></div><div class="banner">⚠️ Can't Show This One</div><div class="muted small">Something saved here can't be read. The rest of the page still works.</div></div></div>`;
+    }
+
+    const generalSales = logs.filter((l) => !l._d.tankId).slice().reverse().slice(0, 6);
+    this.shadowRoot.innerHTML = `<style>${STYLE}${this.THEME || ""}${this._styleExtra()}</style><ha-card>
+      ${this._headHtml({
+        titleHtml: `🐟 ${esc(this._lbl("title", (this._config && this._config.title) || "Fish Room"))}`,
+        summary: dueTxt || (tanks.length ? "All Tanks Current" : "Welcome"),
+        subDef: tanks.length ? `${live.length} tank${live.length === 1 ? "" : "s"}${planned.length ? ` + ${planned.length} planned` : ""}. Tap one to log or see its setup.` : "No tanks yet.",
+        extraBtn: `<button class="primary alt" id="addtankbtn">${esc(this._lbl("addtank", "➕ Tank"))}</button>`,
+      })}
+      ${sampleBanner}
+      ${this._askHtml("Log or ask anything…")}
+      ${this._sections([
+        ["money", moneyHtml],
+        ["groups", body],
+        ["planned", plannedHtml],
+        ["supplies", suppliesHtml],
+        ["general", generalSales.length ? `${this._sect("Not Tied To A Tank", { major: true })}${this._logList(F_LOG, generalSales, { tanksById, hideTank: true, noEdit: s.modal === "money" })}` : ""],
+        ["archived", this._archivedHtml(archived.map((x) => ({ key: x.uid, name: x.name })))],
+      ])}
+      <div style="text-align:right;margin-top:12px"><button class="link small" id="exportopen">⬇️ Export</button></div>
+      ${this._undoHtml()}
+    </ha-card>${modal}`;
+    this._restore(snap);
+    this._edPut(edKeep);
+    this._bind(t, buyCfg, saleCfg, tanks, live);
+    // a popup just closed: the rest of a double tap on its Save must not open what was underneath
+    if (hadModal && !this.shadowRoot.getElementById("ov")) this._shieldUntil = Date.now() + 450;
+  }
+  _bind(t, buyCfg, saleCfg, tanks, live) {
+    const r = this.shadowRoot, s = this._state;
+    this._bindCommon("fish_assistant");
+    this._bindPurchase(buyCfg);
+    this._bindSale(saleCfg);
+    r.getElementById("addtankbtn")?.addEventListener("click", () => { s.open = null; s.modal = this._atTankLimit() ? "prolimit" : "addtank"; s.wcPick = null; this._render(); });
+    r.getElementById("getpro")?.addEventListener("click", () => this._getPro("tanks"));
+    r.getElementById("gotanks")?.addEventListener("click", () => { s.modal = null; s.open = null; this._render(); });
+    r.getElementById("firsttank")?.addEventListener("click", () => { s.open = null; s.modal = "addtank"; s.wcPick = null; this._render(); });
+    r.getElementById("trysamples")?.addEventListener("click", () => this.dispatchEvent(new CustomEvent("siphon-samples", { bubbles: true, composed: true })));
+    // tap twice: the first arms it for 5 seconds
+    r.getElementById("clearsamples")?.addEventListener("click", (ev) => {
+      const b = ev.currentTarget;
+      if (!s.clearArm) {
+        s.clearArm = true; b.textContent = "Tap Again To Clear";
+        this._armFor("clearsamples", () => s.clearArm, () => { s.clearArm = false; const x = this.shadowRoot.getElementById("clearsamples"); if (x) x.textContent = "Clear Samples"; });
+        return;
+      }
+      if (this._armFresh("clearsamples")) return; // the second half of a double tap is not the confirm
+      s.clearArm = false;
+      this.dispatchEvent(new CustomEvent("siphon-samples-clear", { bubbles: true, composed: true }));
+    });
+    // supplies
+    r.getElementById("supadd")?.addEventListener("click", () => { Object.assign(s, { open: null, modal: "supply", supEdit: null, confirmSupDel: null }); this._render(); });
+    r.querySelectorAll("[data-supopen]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: null, modal: "supply", supEdit: el.dataset.supopen, confirmSupDel: null }); this._render(); }));
+    const bump = (uid, n) => this._supBump(uid, n);
+    r.querySelectorAll("[data-supinc]").forEach((el) => el.addEventListener("click", () => bump(el.dataset.supinc, 1)));
+    r.querySelectorAll("[data-supdec]").forEach((el) => el.addEventListener("click", () => bump(el.dataset.supdec, -1)));
+    if (s.modal === "supply") {
+      const sup = this._supList().find((x) => x.uid === s.supEdit) || null;
+      r.getElementById("spcancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; Object.assign(s, { modal: null, supEdit: null, confirmSupDel: null }); this._render(); });
+      r.getElementById("spsave")?.addEventListener("click", () => this._supSubmit(sup));
+      r.getElementById("spdel")?.addEventListener("click", () => sup && this._supDelete(sup));
+    }
+    // purchase: tick Add to Supplies when what you bought matches a supply
+    if (s.modal === "buy") {
+      const box = r.getElementById("bsup"), lab = r.getElementById("bsupname");
+      r.getElementById("bwhat")?.addEventListener("input", (e) => {
+        if (!box) return;
+        const m = this._supMatch(e.target.value);
+        s.bsupName = m ? `(${m.name})` : ""; if (lab) lab.textContent = s.bsupName;
+        if (s.bsupTouched) return; // the user set the tick box by hand: leave it
+        s.bsup = !!m; box.checked = s.bsup;
+      });
+      box?.addEventListener("change", () => { s.bsup = box.checked; s.bsupTouched = true; });
+    }
+    // export
+    const openEx = () => { Object.assign(s, { open: null, modal: "export" }); this._render(); };
+    r.getElementById("exportopen")?.addEventListener("click", openEx);
+    r.getElementById("moneyexport")?.addEventListener("click", openEx);
+    if (s.modal === "export") {
+      const yr = () => r.getElementById("ex_year")?.value || todayStr().slice(0, 4);
+      r.getElementById("ex_year")?.addEventListener("change", (e) => { s.exYear = e.target.value; });
+      [["ex_log", "log"], ["ex_money", "money"], ["ex_json", "json"]].forEach(([id, kind]) => {
+        r.getElementById(id)?.addEventListener("click", () => this._download(this._exportData(kind, yr())));
+        r.getElementById(`${id}_c`)?.addEventListener("click", () => this._copy(this._exportData(kind, yr())));
+      });
+    }
+    r.getElementById("rackwc")?.addEventListener("click", () => { s.open = null; s.modal = "rackwc"; this._render(); });
+    r.getElementById("rwccancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; s.modal = null; this._render(); });
+    r.getElementById("rwcsave")?.addEventListener("click", () => this._saveRackWc((live || []).filter((x) => (x.group || "Other") === "Shrimp" && !x.planned)));
+    [["wcq7", 7, "✅ Reminders Every 7 Days"], ["wcq0", 0, "✅ Just Tracking, No Reminders"]].forEach(([id, n, msg]) => r.getElementById(id)?.addEventListener("click", () => {
+      s.wcPick = n; const box = r.getElementById("ed_wcDays"); if (box) box.value = n ? String(n) : "";
+      [["wcq7", 7], ["wcq0", 0]].forEach(([i, m]) => { const b = r.getElementById(i); if (b) { b.setAttribute("aria-pressed", String(m === n)); b.classList.toggle("on", m === n); } });
+      this._toast(msg);
+    }));
+    if (s.modal === "addtank") {
+      r.getElementById("edcancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; s.modal = null; this._render(); });
+      r.getElementById("edsave")?.addEventListener("click", () => this._saveTank(null));
+      r.getElementById("edsave2")?.addEventListener("click", () => this._saveTank(null));
+    }
+    r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.open, modal: null, ev: "note", confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, wparam: null, recentN: 12, fcatSet: false }); this._render(); }));
+    r.getElementById("moneypref")?.addEventListener("change", (e) => this._setMoneyPref(e.target.value));
+    // tank size: the volume the dimensions make, kept up to date while typing
+    ["ed_volume", "ed_volumeUnit", "ed_dimL", "ed_dimW", "ed_dimH", "ed_dimUnit"].forEach((id) => { const el = r.getElementById(id); if (el) { el.addEventListener("input", () => this._volHint()); el.addEventListener("change", () => this._volHint()); } });
+    this._volHint();
+    // editor rows and presets: the same for a new tank (t is null) and an existing one
+    r.getElementById("ed_waterPreset")?.addEventListener("change", (e) => {
+      const box = r.getElementById("rows_wp"); if (!box) return;
+      if (e.target.value) { box.innerHTML = presetParams(e.target.value).map(ROWS.wp.html).join(""); this._toast(`Filled in ${presetParams(e.target.value).length} water values. Change any target, then Save.`); }
+      else this._toast("Preset Cleared, Rows Kept"); // the rows may hold targets typed by hand
+    });
+    r.querySelectorAll("[data-addrow]").forEach((b) => b.addEventListener("click", () => {
+      const box = r.getElementById(`rows_${b.dataset.addrow}`); if (!box) return;
+      box.insertAdjacentHTML("beforeend", ROWS[b.dataset.addrow].html());
+      const first = box.lastElementChild.querySelector("input, select"); if (first) first.focus();
+    }));
+    const rowsHost = r.querySelector(".modal");
+    if (rowsHost && r.getElementById("rows_ls")) {
+      rowsHost.addEventListener("click", (e) => { const x = e.target.closest("[data-rx]"); if (x) x.closest(".erow").remove(); });
+      rowsHost.addEventListener("change", (e) => {
+        const el = e.target, row = el.closest(".erow"); if (!row) return;
+        if (el.classList.contains("r-k")) { const c = row.querySelector(".cust"); if (c) { c.hidden = el.value !== "custom"; if (!c.hidden) c.querySelector("input").focus(); } }
+        if (el.classList.contains("r-kind")) { const ev = row.querySelector(".r-every"); if (ev) ev.placeholder = GEAR_DAYS[el.value] || "—"; }
+      });
+    }
+    if (!t) return;
+    r.getElementById("ev")?.addEventListener("change", (e) => { s.ev = e.target.value; s.whatSel = null; s.fcatSet = false; s.catOpen = false; this._skipIds = /^f_(unit|cat)$/; this._render(); });
+    // the category follows the animal picked until it is set by hand
+    r.getElementById("f_cat")?.addEventListener("change", () => { s.fcatSet = true; });
+    r.getElementById("f_catchg")?.addEventListener("click", () => { s.catOpen = true; this._skipIds = /^f_cat$/; this._render(); });
+    // a different animal: the category follows it again
+    r.getElementById("f_what_sel")?.addEventListener("change", (e) => { s.whatSel = e.target.value; s.fcatSet = false; s.catOpen = false; this._skipIds = /^f_cat$/; this._render(); });
+    r.getElementById("recentmore")?.addEventListener("click", () => { s.recentN = Math.max(12, +s.recentN || 12) + 12; this._render(); });
+    r.getElementById("editbtn")?.addEventListener("click", () => { s.editing = t.uid; this._render(); });
+    // archived: Unarchive up top does what the footer's Unarchive does; planned: Start takes it off Planned (today, if no start date)
+    r.querySelector("[data-unarch]")?.addEventListener("click", () => r.getElementById("archbtn")?.click());
+    r.querySelector("[data-start]")?.addEventListener("click", async () => {
+      if (s.busy) return; s.busy = "start"; this._render();
+      const res = await this._script("fish_tank_update", { tank: t.id, changes: { planned: false, ...(realDate(t.started) && t.started > todayStr() || !t.started ? { started: todayStr() } : {}) } });
+      s.busy = null; this._toast(res.ok ? `✅ Started ${t.name}` : `⚠️ Not Saved: ${res.error}`); this._render();
+    });
+    r.getElementById("movebtn")?.addEventListener("click", () => {
+      if (!t.livestock.length) { this._refuse("No Livestock To Move"); return; }
+      if (!tanks.some((x) => !x.archived && x.uid !== t.uid)) { this._refuse("No Other Tank To Move To"); return; }
+      s.moving = t.uid; this._render();
+    });
+    r.getElementById("mvcancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; s.moving = null; this._render(); });
+    r.getElementById("mvsave")?.addEventListener("click", () => this._saveMove(t, tanks));
+    r.getElementById("edcancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; s.editing = null; this._render(); });
+    r.getElementById("edsave")?.addEventListener("click", () => this._saveTank(t));
+    r.getElementById("edsave2")?.addEventListener("click", () => this._saveTank(t));
+    r.getElementById("archbtn")?.addEventListener("click", async () => {
+      if (!t.archived && s.confirmArch !== t.uid) {
+        // "tap again" only stays armed for 5 seconds; only the button changes, both ways (typing and a Did You Mean are left alone)
+        s.confirmArch = t.uid; const ab = this.shadowRoot.getElementById("archbtn"); if (ab) ab.textContent = "Tap Again To Archive";
+        this._armFor("arch", () => s.confirmArch === t.uid, () => { s.confirmArch = null; const b = this.shadowRoot.getElementById("archbtn"); if (b) b.textContent = "🗄️ Archive"; });
+        return;
+      }
+      if (!t.archived && this._armFresh("arch")) return; // the second half of a double tap is not the confirm
+      if (t.archived && this._atTankLimit()) { s.open = null; s.modal = "prolimit"; this._render(); return; }
+      s.confirmArch = null;
+      const res = await this._script("fish_tank_update", { tank: t.id, changes: { archived: !t.archived } });
+      if (res.ok) { this._toast(`✅ ${t.archived ? "Unarchived" : "Archived"} ${t.name}`); s.open = null; } else this._toast(`⚠️ Not Saved: ${res.error}`);
+      this._render();
+    });
+    const key = t.uid, base = { tank: t.id };
+    // each quick button ignores a second tap on itself within 1.5 s of its save (two different buttons both count)
+    const quick = (attr, fn) => r.querySelectorAll(`[data-${attr}]`).forEach((el) => el.addEventListener("click", this._once(`${key}|${attr}|${el.dataset[attr]}`, () => fn(el))));
+    quick("wc", (el) => this._logVia("fish_log", { ...base, type: "wc", pct: +el.dataset.wc }, key, F_LOG));
+    quick("ft", (el) => this._logVia("fish_log", { ...base, type: el.dataset.ft }, key, F_LOG));
+    quick("gear", (el) => this._logVia("fish_log", { ...base, type: "filter", what: el.dataset.gear }, key, F_LOG));
+    quick("molt", (el) => this._logVia("fish_log", { ...base, type: "molt", what: el.dataset.molt }, key, F_LOG));
+    quick("feed", () => this._logVia("fish_log", { ...base, type: "feed", ...(t.food ? { what: t.food } : {}) }, key, F_LOG));
+    quick("dose", async (el) => {
+      const ds = t.doses[+el.dataset.dose]; if (!ds) return false;
+      const d = { ...base, type: "dose", what: ds.what };
+      if (ds.amount != null) { d.extra = { amount: ds.amount, ...(ds.unit ? { unit: ds.unit } : {}) }; d.detail = ` · ${fmtNum(ds.amount)}${ds.unit ? ` ${ds.unit}` : ""}`; }
+      return this._logVia("fish_log", d, key, F_LOG);
+    });
+    r.querySelectorAll("[data-test]").forEach((el) => el.addEventListener("click", () => { s.ev = "test"; s.whatSel = null; this._skipIds = /^f_(unit|cat)$/; this._render(); const f = this.shadowRoot.querySelector("[id^=f_p_]"); if (f) f.focus(); }));
+    r.querySelectorAll("[data-wp]").forEach((el) => el.addEventListener("click", () => { s.wparam = el.dataset.wp; this._render(); }));
+    const submitLog = async (forced) => {
+      const v = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
+      const ev = s.ev || "note";
+      const d = { ...base, type: ev };
+      const usePick = F_PICK.includes(ev);
+      for (const f of F_FIELDS[ev] || []) {
+        const val = f === "what" && usePick ? (v("f_what_sel") === "__other__" ? v("f_what") : v("f_what_sel")) : v(`f_${f}`);
+        if (!val) continue;
+        if (F_NUM.includes(f)) { const x = readNum(val, this._numKind(f), this._numLabel(f)); if (x.err) { this._toast(x.err); return; } d[f] = x.v; }
+        else d[f] = val;
+      }
+      if (ev === "dose" && !d.what) { this._refuse("Type The Product"); return; }
+      // values the script stores as-is: test results, dose / feed amounts
+      const extra = {}; let detail = "";
+      if (d.amount != null) { extra.amount = d.amount; detail += ` · ${fmtNum(d.amount)}`; if (d.unit) { extra.unit = d.unit; detail += ` ${d.unit}`; } }
+      delete d.amount; delete d.unit;
+      if (ev === "test") {
+        for (const p of t.wp) {
+          const val = v(`f_p_${p.k}`);
+          if (!val) continue;
+          const x = readWp(val, p.k, wpName(p)); if (x.err) { this._toast(x.err); return; }
+          extra[`p_${p.k}`] = x.v; detail += ` · ${wpName(p)} ${fmtVal(p, x.v)}`;
+        }
+        if (!Object.keys(extra).length) { this._refuse("Enter At Least One Test Result"); return; }
+      }
+      if (Object.keys(extra).length) { d.extra = extra; d.detail = detail; }
+      const note = v("fnote"); if (note) d.note = note;
+      if (ev === "note" && !note) { this._refuse("Type The Note First"); return; }
+      if (ev === "wc" && d.pct == null) { this._refuse("Enter The Percent Changed"); return; }
+      if ((ev === "sale" || ev === "expense") && d.price == null) { this._refuse("Enter The Price"); return; }
+      if (ev === "expense" && !d.what) { this._refuse("Say What You Bought"); return; }
+      if (ev === "count" && d.count == null) { this._refuse("Enter The Count"); return; }
+      if (ev === "molt" && !d.what) { this._refuse("Say Who Molted"); return; }
+      if (ev === "sale" && !d.what) { this._refuse("Say What You Sold"); return; }
+      if (ev === "added" && !d.what) { this._refuse("Give The New Kind A Name"); return; }
+      if (["loss", "sale", "added", "birth"].includes(ev) && d.count === 0) { this._refuse("How Many Must Be At Least 1"); return; }
+      const dx = readDate(v("fdate")); if (dx.err) { this._toast(dx.err); return; }
+      const dt = dx.v; if (dt && dt !== todayStr()) d.date = dt;
+      // a name typed by hand: is it one of this tank's animals written differently?
+      const names = t.livestock.map((x) => x.name);
+      if (usePick && d.what && !names.includes(d.what)) {
+        if (forced) { d.what = forced.name; if (forced.isNew) d.as_new = true; }
+        else {
+          const m = nameMatch(d.what, names);
+          if (m.same != null) d.what = m.same;
+          else if (m.near != null) {
+            this._askName(r.getElementById("logbtn"), d.what, m.near, (name, isNew) => submitLog({ name, isNew }), F_PICK_NEW.includes(ev) ? `No, "${d.what}" Is A New Kind` : "No, It's Something Else");
+            return;
+          } else d.as_new = true;
+        }
+      }
+      // no What on a tank with one kind of animal: the script counts it against that one (not on Added)
+      const only = usePick && !d.what && ev !== "added" && names.length === 1 && d.count ? names[0] : null;
+      const matched = usePick && ((d.what && names.includes(d.what)) || only);
+      const over = matched && (ev === "loss" || ev === "sale") && (!d.date || d.date === todayStr()) ? this._overCount(t, d.what || only, d.count) : ""; if (over) { this._toast(over); return; }
+      const makesRow = !matched && F_PICK_NEW.includes(ev) && d.what && d.count;
+      const suffix = !usePick || ev === "molt" ? "" : matched ? this._countNote(t, ev, d.what || only, d.count) : makesRow ? ` · ${d.what} added to this tank's livestock` : " · no livestock count changed";
+      if (await this._logVia("fish_log", d, key, F_LOG, suffix)) {
+        // clear the log form only (an entry being edited below, or the Ask box, keeps what was typed) and put its date back on today
+        this._skipIds = /^(f_|fnote$|fdate$)/; s.whatSel = null; s.fcatSet = false; s.catOpen = false;
+        this._render();
+        return true;
+      }
+      return false;
+    };
+    const logSig = () => JSON.stringify([...this.shadowRoot.querySelectorAll("#ev, [id^=f_], #fnote, #fdate")].map((el) => [el.id, el.value]));
+    r.getElementById("logbtn")?.addEventListener("click", this._once(`${key}|log`, () => submitLog(), logSig));
+  }
+}
+
+// ---- Reptile Room: warm terrarium (basalt, sand, amber) ----
+const R_THEME = `
+:host { --t-ink: #efe6d6; --t-soft: #a9997f; --t-line: #3b3228; --t-accent: #e39b3f; --t-sand: #dcbc82; --t-ok: #93b46c; --t-warn: #e8a640; --t-late: #dc664d; }
+.offt { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 4px; }
+.offt .offrow { margin-bottom: 0; }
+.offrow { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; text-align: left; width: 100%; box-sizing: border-box; margin-bottom: 8px; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--t-late); background: rgba(220,102,77,.12); color: var(--t-ink); font: inherit; cursor: pointer; }
+.offrow b { color: var(--t-late); }
+.offrow span { color: var(--t-ink); }
+ha-card { background: radial-gradient(120% 70% at 0% 0%, #33281c 0%, #1c1814 55%, #161310 100%); color: var(--t-ink); border: 1px solid var(--t-line); border-radius: 18px; padding: 20px; box-shadow: inset 0 1px 0 rgba(255,220,160,.06); }
+.title { font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif; font-weight: 600; color: var(--t-sand); letter-spacing: .01em; }
+.big { color: var(--t-ink); }
+.muted, .tsub, .kv span:first-child { color: var(--t-soft); }
+.sect { color: var(--t-accent); letter-spacing: .12em; }
+.sect2 { color: var(--t-sand); font-family: Georgia, serif; font-weight: 600; border-bottom: 1px solid var(--t-line); padding-bottom: 6px; }
+.tile { background: linear-gradient(165deg, #2b241c 0%, #201b16 100%); border: 1px solid var(--t-line); border-left: 4px solid var(--t-line); border-radius: 14px; color: var(--t-ink); box-shadow: 0 3px 12px rgba(0,0,0,.35); }
+.tname { font-family: Georgia, serif; color: #f6ecdb; }
+.st-ok { border-left-color: var(--t-ok); } .st-due { border-left-color: var(--t-warn); } .st-late { border-left-color: var(--t-late); } .st-blue { border-left-color: #6f9bd1; }
+.in { color: var(--t-ok); } .out { color: var(--t-warn); }
+.badge { background: #352c22; color: var(--t-sand); }
+.badge.warn { background: rgba(232,166,64,.16); color: var(--t-warn); }
+.banner { background: rgba(232,166,64,.14); color: var(--t-warn); }
+button.primary { background: var(--t-accent); color: #1d1308; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+button.primary.alt { background: rgba(220,188,130,.06); color: var(--t-sand); border: 1px solid #5a4934; box-shadow: none; }
+.qb { background: #2a231c; color: var(--t-ink); border: 1px solid var(--t-line); }
+.qb:active, .segb.on { background: var(--t-accent); color: #1d1308; border-color: var(--t-accent); }
+.segb { background: #221d18; color: var(--t-ink); border-color: var(--t-line); }
+.overlay { background: rgba(12,9,6,.65); backdrop-filter: blur(2px); }
+.modal { background: linear-gradient(175deg, #2a2219 0%, #1b1713 100%); color: var(--t-ink); border: 1px solid #4a3c2b; border-radius: 18px; }
+.mtitle { font-family: Georgia, serif; color: var(--t-sand); font-weight: 600; }
+.msub { color: var(--t-soft); font-style: italic; margin-top: -2px; }
+.x { color: var(--t-soft); }
+select, input, textarea, .ask textarea { color-scheme: dark; background: #1a1612; color: var(--t-ink); border: 1px solid var(--t-line); }
+select:focus, input:focus, textarea:focus { outline: none; border-color: var(--t-accent); }
+.kv, .logline { border-bottom-color: #2e271f; }
+.kv.muted, .kv.muted span { color: var(--t-soft); opacity: .75; }
+.fz { background: linear-gradient(165deg, #251f19, #1d1915); border-color: var(--t-line); }
+.fz.low { border-color: var(--t-warn); }
+.fzn { color: var(--t-sand); }
+.fzn .small { font-size: .5em; font-weight: 500; margin-top: 0; }
+.answer, .notes { background: #231d17; border: 1px solid var(--t-line); }
+.hist { background: #1a1612; }
+.link { color: var(--t-sand); }
+.logedit { border-color: var(--t-accent); }
+button.money, .money { background: linear-gradient(165deg, #2a231c, #1f1a15); border: 1px solid var(--t-line); color: var(--t-ink); margin-top: 10px; }
+.money .big { color: var(--t-sand); }
+.pos { color: var(--t-ok); } .neg { color: var(--t-late); } .warnc { color: var(--t-warn); }
+`;
+// ---- Fish Room: deep water (navy, teal, aqua) ----
+const F_THEME = `
+.esec { margin: 12px 0 4px; }
+.elabel { font-weight: 600; margin-bottom: 4px; }
+.erow { display: grid; gap: 6px; align-items: center; margin-bottom: 6px; }
+.erow input, .erow select { margin-top: 0; min-width: 0; }
+.erow[data-row="ls"] { grid-template-columns: minmax(0, 1fr) max(72px, calc(6ch + 26px)) 40px; }
+.erow[data-row="gear"] { grid-template-columns: minmax(0, 1fr) max(104px, calc(10ch + 36px)) 72px 40px; }
+.erow[data-row="wp"] { grid-template-columns: minmax(0, 1fr) 72px 72px 40px; }
+.erow[data-row="dose"] { grid-template-columns: minmax(0, 1fr) 72px 92px 40px; }
+.erow.rhead { margin-bottom: 2px; opacity: .7; }
+.erow .rf { display: flex; flex-direction: column; gap: 2px; min-width: 0; margin: 0; }
+.erow .rfl { font-size: .78em; opacity: .7; }
+.erow > .rx { align-self: end; }
+details.morenotes { margin: 12px 0 4px; }
+details.morenotes > summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+.savebar { margin-top: 12px; }
+.erow .rpaid { grid-column: 1 / 3; }
+.modal:not(.newtank) .erow .rpaid { display: none; }
+.mhead { flex-wrap: wrap; }
+.mhead .mtitle { flex: 1 1 12ch; }
+.mhead .edtop { margin-left: auto; margin-right: 8px; min-height: 40px; padding: 6px 16px; }
+.savebar button { flex: 1 1 0; }
+.erow.rhead > span { font-size: .78em; min-width: 0; overflow-wrap: break-word; }
+.erow.rhead span:last-child { grid-column: span 1; }
+.erow .cust { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 150px 40px; gap: 6px; }
+.esec .rhead:has(+ .erows:empty) { display: none; }
+.erow .cust[hidden] { display: none; }
+.rx { min-height: 40px; border-radius: 10px; border: 1px solid var(--t-line, var(--divider-color)); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.addrow { width: 100%; padding: 8px; min-height: 40px; margin-top: 2px; white-space: normal; overflow-wrap: anywhere; }
+.days { display: flex; flex-wrap: wrap; gap: 6px; }
+.day { display: inline-flex; cursor: pointer; }
+.day input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.day span { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--t-line, var(--divider-color)); min-width: 36px; text-align: center; }
+.day input:checked + span { background: var(--t-accent); border-color: var(--t-accent); color: #1d1308; font-weight: 600; }
+.day input:focus-visible + span { outline: 2px solid var(--t-accent); outline-offset: 2px; }
+:host { --t-ink: #e2f0f4; --t-soft: #8db0bd; --t-line: rgba(124,196,255,.16); --t-accent: #3fc8c0; --t-sky: #7cc4ff; --t-ok: #45cf9c; --t-warn: #f2b84b; --t-late: #ef6b6b; }
+ha-card { background: radial-gradient(70% 45% at 85% 0%, rgba(124,196,255,.14), transparent 70%), radial-gradient(60% 40% at 10% 15%, rgba(63,200,192,.10), transparent 70%), linear-gradient(180deg, #0f2a38 0%, #0b1c26 50%, #08131a 100%); color: var(--t-ink); border: 1px solid #1d3b4a; border-radius: 18px; padding: 20px; }
+.title { font-weight: 700; letter-spacing: .02em; background: linear-gradient(90deg, #8fe3dc, #7cc4ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.big { color: var(--t-ink); }
+.muted, .tsub, .kv span:first-child { color: var(--t-soft); }
+.sect { color: var(--t-accent); letter-spacing: .12em; }
+.sect2 { color: #bfe6ee; border-bottom: 1px solid var(--t-line); padding-bottom: 6px; letter-spacing: .02em; }
+.tile { background: linear-gradient(165deg, rgba(124,196,255,.07), rgba(255,255,255,.02)); border: 1px solid var(--t-line); border-left: 4px solid var(--t-line); border-radius: 14px; color: var(--t-ink); box-shadow: 0 3px 14px rgba(0,0,0,.35); }
+.tname { color: #f1fbfd; }
+.st-ok { border-left-color: var(--t-ok); } .st-due { border-left-color: var(--t-warn); } .st-late { border-left-color: var(--t-late); } .st-planned { border-left-color: #4b6b7a; border-style: dashed; }
+.badge { background: rgba(124,196,255,.12); color: #bfe6ee; }
+.badge.warn { background: rgba(242,184,75,.10); color: #f6c86a; }
+.banner { background: rgba(242,184,75,.14); color: var(--t-warn); }
+button.primary { background: linear-gradient(135deg, #3fc8c0, #3a9fd8); color: #04161c; box-shadow: 0 2px 10px rgba(0,0,0,.35); }
+button.primary.alt { background: rgba(124,196,255,.08); color: #bfe6ee; border: 1px solid rgba(124,196,255,.28); box-shadow: none; }
+.qb { background: rgba(124,196,255,.07); color: var(--t-ink); border: 1px solid var(--t-line); }
+.qb:active { background: var(--t-accent); color: #04161c; }
+.overlay { background: rgba(3,10,14,.7); backdrop-filter: blur(3px); }
+.modal { background: linear-gradient(180deg, #11303f 0%, #0b1c26 100%); color: var(--t-ink); border: 1px solid #245065; border-radius: 18px; }
+.mtitle { color: #bfe6ee; }
+.msub { color: var(--t-soft); }
+.x { color: var(--t-soft); }
+select, input, textarea, .ask textarea { color-scheme: dark; background: #0a1820; color: var(--t-ink); border: 1px solid #4d7a8c; }
+:host { --t-mute: var(--t-soft); }
+.tile .tsub { color: #9dbfcc; }
+.link.danger, .del.on { color: var(--t-late); border-color: var(--t-late); }
+.del { color: var(--t-soft); }
+.segb.on { background: var(--t-accent); color: #04161c; border-color: var(--t-accent); }
+button:focus-visible, summary:focus-visible, .mtitle:focus-visible { outline: 2px solid var(--t-accent); outline-offset: 2px; }
+.mtitle:focus { outline: none; }
+select:focus, input:focus, textarea:focus { outline: none; border-color: var(--t-accent); }
+.kv, .logline { border-bottom-color: rgba(124,196,255,.10); }
+button.money, .money { background: linear-gradient(135deg, rgba(63,200,192,.10), rgba(124,196,255,.05)); border: 1px solid var(--t-line); color: var(--t-ink); }
+.money .big { color: #e9fbff; }
+.pos { color: var(--t-ok); } .neg { color: var(--t-late); } .warnc { color: var(--t-warn); }
+.answer, .notes { background: rgba(124,196,255,.06); border: 1px solid var(--t-line); }
+.link { color: var(--t-sky); }
+.seg.wrap { flex-wrap: wrap; margin-top: 8px; }
+.seg.wrap .segb { flex: 0 1 auto; padding: 6px 10px; background: rgba(124,196,255,.06); color: var(--t-ink); border-color: var(--t-line); }
+.seg.wrap .segb.on { background: var(--t-accent); color: #04161c; border-color: var(--t-accent); }
+.wchart2 { height: 90px; background: rgba(124,196,255,.05); }
+.inputs .tlab { display: block; margin: 0; }
+.inputs .tlname { display: block; font-size: .8em; opacity: .75; margin: 0 0 2px 2px; }
+.inputs { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(130px, 14ch), 1fr)); gap: 8px; margin: 6px 0; }
+.suplist { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.suprow { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--t-line); border-radius: 12px; background: rgba(124,196,255,.04); }
+.supinfo { flex: 1; text-align: left; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; padding: 0; }
+.suprow .qb { min-height: 40px; min-width: 44px; padding: 6px 10px; }
+.logedit { border-color: var(--t-accent); }
+/* tank size: a number with its unit, and three dimensions with theirs, on one line */
+.inu { display: flex; gap: 6px; }
+.inu input { flex: 1 1 auto; min-width: 0; }
+.inu select, .dims select { flex: 0 0 auto; width: auto; }
+.dims { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 6px; }
+.dims input { min-width: 0; }
+/* phone layout: nothing spills out of a popup, small popups use the same text sizes as the tank popup */
+.modal.small { font-size: 1em; }
+.modal.small .kv .small { font-size: .86em; }
+.quick .qb { white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
+.quick.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tstat.quiet { font-weight: 500; opacity: .7; }
+details.graph { margin-top: 8px; }
+details.graph > summary { cursor: pointer; color: var(--t-mute, var(--secondary-text-color)); font-size: .9em; padding: 6px 0; }
+.kv > span:first-child { flex: 1 1 25%; white-space: normal; overflow-wrap: anywhere; }
+.kv > span:last-child { flex: 0 1 auto; max-width: 75%; margin-left: auto; }
+.kv span span { white-space: normal; }
+.kv .badge, .pos, .neg { white-space: nowrap; }
+.kv select { max-width: 100%; }
+.supinfo { min-width: 0; overflow-wrap: anywhere; }
+.badge, .notes, .answer, .first, .muted { overflow-wrap: anywhere; }
+@media (max-width: 480px) { .kv { flex-wrap: wrap; row-gap: 2px; } .kv > span:first-child { flex-basis: 30%; } .kv > span:last-child { max-width: 100%; } }
+@media (min-width: 481px) { .kv > span:first-child { flex: 0 1 auto; max-width: 60%; } .kv > span:last-child { flex: 1 1 0; max-width: none; } }
+/* Edit Tank rows go to two lines when the popup is narrow for its text size (a small phone, or large text on any phone) */
+.modal { container-type: inline-size; }
+@container (max-width: 40ch) {
+  .erow[data-row="ls"] { grid-template-columns: minmax(0, 1fr) calc(6ch + 26px) 40px; }
+  .erow[data-row="wp"], .erow[data-row="dose"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px; }
+  .erow[data-row="gear"] { grid-template-columns: minmax(0, 1fr) calc(3ch + 26px) 40px; }
+  .erow[data-row="gear"] > :first-child, .erow[data-row="wp"] > :first-child, .erow[data-row="dose"] > :first-child { grid-column: 1 / 3; grid-row: 1; }
+  .erow[data-row="gear"] > :nth-child(3), .erow[data-row="wp"] > :nth-child(3), .erow[data-row="dose"] > :nth-child(3) { grid-column: 2 / -1; }
+  .erow > .rx { grid-column: 3; grid-row: 1; }
+  .erow.rhead:not([data-row="ls"]) > :nth-child(2) { grid-column: 1; grid-row: 2; }
+  .erow.rhead:not([data-row="ls"]) > :nth-child(3) { grid-column: 2 / -1; grid-row: 2; }
+  .erow .cust { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .erows > .erow:not([data-row="ls"]) { padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--t-line); }
+}
+/* very narrow for the text size (large text on a small phone): a livestock row's name gets the whole line, its count goes under it */
+@container (max-width: 26ch) {
+  .erow[data-row="ls"] { grid-template-columns: minmax(0, 1fr) 40px; }
+  .erow[data-row="ls"] > :first-child { grid-column: 1; grid-row: 1; }
+  .erow[data-row="ls"] > :nth-child(2) { grid-column: 1; grid-row: 2; max-width: calc(8ch + 26px); }
+  .erow[data-row="ls"] > .rx { grid-column: 2; grid-row: 1; }
+}
+/* too narrow for Kind and Clean Every side by side: each gets its own line so "Wavemaker" shows in full */
+@container (max-width: calc(13ch + 116px)) {
+  .erow[data-row="gear"] > :nth-child(2), .erow[data-row="gear"] > :nth-child(3) { grid-column: 1 / -1; }
+  .erow[data-row="gear"] > :nth-child(3) { grid-row: 3; }
+  .erow.rhead[data-row="gear"] > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+  .erow.rhead[data-row="gear"] > :nth-child(3) { grid-column: 1 / -1; grid-row: 3; }
+}
+@media (pointer: coarse) { .segb, .day span { min-height: 40px; } .day span { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; } .dym button { min-height: 44px; } }
+
+/* tap targets at least ~40px (layout check, Dec 18) */
+.lbtns .del { min-width: 40px; min-height: 40px; }
+.foot button, .foot .link { min-height: 44px; padding-top: 6px; padding-bottom: 6px; }
+button[data-gear], #moneypro, #f_catchg { min-height: 40px; }
+details > summary { padding: 10px 0; }
+.mhead .x { min-width: 40px; min-height: 40px; }
+/* Edit Tank livestock rows on a narrow popup: the name gets the whole first line, the count goes below it */
+@container (max-width: 40ch) {
+  .erow[data-row="ls"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px; }
+  .erow[data-row="ls"] > :first-child { grid-column: 1 / 3; grid-row: 1; }
+  .erow[data-row="ls"] > :nth-child(2) { grid-column: 1 / 3; grid-row: 2; }
+}
+`;
+
+if (!customElements.get("reptile-room-card")) customElements.define("reptile-room-card", ReptileRoomCard);
+if (!customElements.get("fish-room-card")) customElements.define("fish-room-card", FishRoomCard);
+window.customCards = window.customCards || [];
+window.customCards.push({ type: "reptile-room-card", name: "Reptile Room", description: "Animals, feeding, freezer" }, { type: "fish-room-card", name: "Fish Room", description: "Tanks, water changes, sales" });
+})();

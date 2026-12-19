@@ -1,0 +1,1271 @@
+// Shared utilities, base class, modals, and structural CSS for Reptile, Fish, and Isopod room cards.
+(() => {
+if (window.ARC && window.ARC._loaded) return;
+const ARC = (window.ARC = window.ARC || {});
+
+const DISPLAY_NAMES = { frogs: "Dart Frogs", bp_jennie: "Loki" };
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const parse = (d) => { try { const j = JSON.parse(d || "{}"); return j && typeof j === "object" ? j : {}; } catch (e) { return {}; } };
+const DAY = 86400000;
+// dates are YYYY-MM-DD in Phoenix time (no DST, UTC-7)
+// Home Assistant's scripts work in Phoenix time, so the dashboard does too. The phone app sets ARC_DEVICE_DATES
+// and uses the phone's own date instead (its copy of the scripts does the same).
+const deviceDates = () => typeof window !== "undefined" && !!window.ARC_DEVICE_DATES;
+const todayStr = () => {
+  if (deviceDates()) { const t = new Date(), p = (n) => String(n).padStart(2, "0"); return `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}`; }
+  return new Date(Date.now() - 7 * 3600000).toISOString().slice(0, 10);
+};
+// ms at the start of a YYYY-MM-DD day, in the zone the page works in
+const dayStartMs = (date) => { if (deviceDates()) { const [y, m, d] = String(date).split("-").map(Number); return new Date(y, m - 1, d).getTime(); } return dnum(date) + 7 * 3600000; };
+const dnum = (s) => Date.parse(s + "T00:00:00Z");
+// A bad date or a huge number of days gives null instead of throwing, so one odd record can't stop a page.
+const dstr = (n) => (typeof n === "number" && isFinite(n) && Math.abs(n) <= 8.64e15 ? new Date(n).toISOString().slice(0, 10) : null);
+const addDays = (s, n) => (typeof s === "string" && s ? dstr(dnum(s) + n * DAY) : null);
+const daysBetween = (a, b) => Math.round((dnum(b) - dnum(a)) / DAY);
+const nextSat = (s) => { const d = new Date(dnum(s)); if (isNaN(d)) return null; const add = (6 - d.getUTCDay() + 7) % 7; return addDays(s, add); };
+const pretty = (s) => { if (!s) return "—"; const d = new Date(dnum(s)); return isNaN(d) ? "—" : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }); };
+const prettyShort = (s) => { if (!s) return ""; const d = new Date(dnum(s)); return isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }); };
+// with the year ("Feb 2, 2025"; wd: "Fri, Mar 8, 2024"): for dates outside this year
+const prettyY = (s, wd) => { if (!s) return ""; const d = new Date(dnum(s)); return isNaN(d) ? "" : d.toLocaleDateString("en-US", { ...(wd ? { weekday: "short" } : {}), month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }); };
+const prettyIn = (s, wd) => (s && String(s).slice(0, 4) !== todayStr().slice(0, 4) ? prettyY(s, wd) : wd ? pretty(s) : prettyShort(s));
+// a script's note in toast wording: ISO dates in screen format; "Count Left As Is: Counted <date>" is "Count Left As Is (Counted <date>)"
+const noteTxt = (n) => String(n == null ? "" : n)
+  .replace(/Count Left As Is: Counted (\d{4}-\d{2}-\d{2})/g, "Count Left As Is (Counted $1)")
+  .replace(/\d{4}-\d{2}-\d{2}/g, (m) => (realDate(m) ? pretty(m) : m));
+// "Dec 20 – Dec 26"; with the year on both ends only when the two dates are in different years
+const prettyRange = (a, b) => {
+  if (!a || !b || a === b) return prettyShort(a || b);
+  if (String(a).slice(0, 4) === String(b).slice(0, 4)) return `${prettyShort(a)} – ${prettyShort(b)}`;
+  const y = (s) => `${prettyShort(s)}, ${String(s).slice(0, 4)}`;
+  return `${y(a)} – ${y(b)}`;
+};
+// ---- matching typed names against names already saved ----
+// nameKey: the name with case, punctuation, spacing and plurals taken out ("Cherry  Shrimps" = "cherry shrimp").
+// Letters and digits of any script count (ネオン and グッピー differ); a name of only symbols or emoji keys as itself.
+const nameKey = (n) => {
+  const raw = String(n == null ? "" : n).toLowerCase();
+  const k = raw.replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").filter(Boolean)
+    .map((w) => (w.length > 3 && w.endsWith("ies") ? `${w.slice(0, -3)}y` : w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w)).join(" ");
+  return k || raw.replace(/\s+/g, " ").trim();
+};
+const editDist = (a, b) => {
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+};
+// nameMatch(typed, names) → { same } when it is one of them written differently, { near } when it is probably a typo
+// or a shorter / longer way of saying one of them, {} when it looks new.
+const nameMatch = (typed, names) => {
+  const k = nameKey(typed);
+  if (!k) return {};
+  const base = (n) => nameKey(String(n).split(" (")[0]);
+  const same = names.find((n) => nameKey(n) === k) || names.find((n) => base(n) === k);
+  if (same != null) return { same };
+  const kw = k.split(" ");
+  let best = null, bestD = 99;
+  for (const n of names) {
+    const nk = nameKey(n), nw = nk.split(" ");
+    if (!nk) continue;
+    const sub = kw.every((w) => nw.includes(w)) || nw.every((w) => kw.includes(w));
+    const d = sub ? 0.5 : editDist(k, nk);
+    const lim = Math.max(k.length, nk.length) >= 8 ? 2 : 1;
+    if ((sub || d <= lim) && d < bestD) { best = n; bestD = d; }
+  }
+  return best != null ? { near: best } : {};
+};
+const ago = (s) => { if (!s) return ""; const n = daysBetween(s, todayStr()); if (isNaN(n)) return ""; return n === 0 ? "today" : n === 1 ? "yesterday" : n === -1 ? "tomorrow" : n < 0 ? `in ${-n}d` : `${n}d ago`; };
+// ---- one set of rules for numbers and dates typed into a form ----
+// realDate: a YYYY-MM-DD string that is a day on the calendar.
+const realDate = (x) => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x) && dstr(dnum(x)) === x;
+// readNum(text, kind, label) → { v } (null when blank) or { err } (the toast to show). Nothing is cut or rounded silently.
+//   count: whole 0..100000 · pct: whole 1..100 · days: whole 0..3650 · money: 0..1000000, up to 2 decimals
+//   amount: 0..1000000, up to 3 decimals · value: 0..1000000
+// Money takes a leading "$", percent a trailing "%"; "5." and ".5" are read as 5 and 0.5 wherever decimals are allowed.
+// Thousands commas in the right places are fine ("1,250", "$1,250.50"); "7,2" is not. Whole-number kinds take digits (and "12.0").
+const NUM_RULES = { count: { whole: true, min: 0, max: 100000 }, pct: { whole: true, min: 1, max: 100 }, days: { whole: true, min: 0, max: 3650 }, money: { min: 0, max: 1000000, dec: 2 }, amount: { min: 0, max: 1000000, dec: 3 }, value: { min: 0, max: 1000000 } };
+const readNum = (text, kind, label) => {
+  const R = NUM_RULES[kind] || NUM_RULES.value;
+  let s = String(text == null ? "" : text).trim();
+  if (s === "") return { v: null };
+  if (/^-\s*\$?\s*[\d.,]*[1-9][\d.,]*%?$/.test(s)) return { err: `⚠️ ${label} Can't Be Negative` }; // "-5", "-1,000", "-$5" (not "-0")
+  if (kind === "money") s = s.replace(/^\$\s*/, "");
+  if (kind === "pct") s = s.replace(/\s*%$/, "");
+  if (/^\d{1,3}(,\d{3})+(\.\d*)?$/.test(s)) s = s.replace(/,/g, "");
+  else if (/^\d+,\d+$/.test(s) && !/^\d+,\d{3}$/.test(s)) s = s.replace(",", "."); // decimal comma: "25,5"
+  if (R.whole && /^\d+\.0+$/.test(s)) s = s.replace(/\.0+$/, "");
+  const range = `${R.min.toLocaleString("en-US")} To ${R.max.toLocaleString("en-US")}`;
+  if (R.whole) {
+    if (!/^\d+$/.test(s)) return { err: `⚠️ ${label} Must Be A Whole Number` };
+  } else if (!/^(\d+\.?\d*|\.\d+)$/.test(s)) return { err: `⚠️ ${label} Must Be A Number` };
+  else if (R.dec != null && (s.split(".")[1] || "").length > R.dec) return { err: `⚠️ ${label} Can Have Up To ${R.dec} Decimals` };
+  const v = +s;
+  if (!(v >= R.min && v <= R.max)) return { err: `⚠️ ${label} Must Be ${range}` };
+  return { v };
+};
+// readDate(text, opts) → { v } ("" when blank and not required) or { err }. Not before 1990-01-01 and not after tomorrow
+// (opts.future: an expiry date, any day up to 2100; opts.min / opts.max: other limits, e.g. a tank's start date).
+const readDate = (text, opts = {}) => {
+  const s = String(text == null ? "" : text).trim(), label = opts.label || "Date";
+  if (s === "") return opts.required ? { err: "⚠️ Pick A Date" } : { v: "" };
+  if (!realDate(s)) return { err: `⚠️ That ${label} Is Not A Real Date` };
+  const min = opts.min || "1990-01-01";
+  if (s < min) return { err: `⚠️ That ${label} Is Before ${min.slice(0, 4)}` };
+  if (opts.max) { if (s > opts.max) return { err: `⚠️ That ${label} Is Too Far Ahead` }; }
+  else if (opts.future ? s > "2100-12-31" : s > addDays(todayStr(), 1)) return { err: opts.future ? `⚠️ That ${label} Is Too Far Ahead` : `⚠️ That ${label} Is In The Future` };
+  return { v: s };
+};
+// on screen: $1,234.50 / $12 (stored summaries are written without commas)
+const fmtMoney = (n) => { const [i, f] = (+n || 0).toFixed(2).replace(/\.00$/, "").split("."); return `$${i.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}${f ? `.${f}` : ""}`; };
+const g2oz = (g) => (g / 28.3495).toFixed(g < 100 ? 2 : 1);
+const fmtG = (g) => g == null || g === "" ? "" : `${+(+g).toFixed(1)} g (${g2oz(+g)} oz)`;
+
+// Enclosure targets come from sensor.reptile_habitat_data (HA's single source, also read by the phone widget,
+// morning summary and nightly trend check). Its `targets` attribute is {"<key>": [on, off, tDayLo, tDayHi,
+// rhDayLo, rhDayHi, tNightLo, tNightHi, rhNightLo, rhNightHi, daysBetweenMeals]}; the old sensor.habitat_targets
+// (same object as JSON in its state, 10 numbers) is the fallback. The first 2 hours after lights on and after
+// lights off are ramp hours, when the day and night ranges are combined. An animal's own `tgt` is the last fallback.
+const HABITAT_SENSOR = "sensor.reptile_habitat_data";
+const HABITAT_SENSOR_OLD = "sensor.habitat_targets";
+const HABITAT_KEYS = { gtp: "snakey", carpet: "betty", bp_jennie: "loki", cham: "kyle", frogs: "frogs" };
+const habitatAll = (hass) => {
+  const st = hass.states[HABITAT_SENSOR];
+  const at = st && st.attributes && st.attributes.targets;
+  if (at && typeof at === "object") return at;
+  const old = hass.states[HABITAT_SENSOR_OLD];
+  if (!old) return null;
+  try { return JSON.parse(old.state); } catch (e) { return null; }
+};
+const habitatTgt = (hass, key) => {
+  if (!key || !hass || !hass.states) return null;
+  const all = habitatAll(hass);
+  if (!all || typeof all !== "object") return null;
+  const k = String(key).toLowerCase();
+  const a = all[HABITAT_KEYS[k] || k] || all[k];
+  if (!Array.isArray(a) || a.length < 10 || a.slice(0, 10).some((x) => typeof x !== "number")) return null;
+  return { dayStart: a[0], dayEnd: a[1], tDay: [a[2], a[3]], rhDay: [a[4], a[5]], tNight: [a[6], a[7]], rhNight: [a[8], a[9]], ramp: true, src: "habitat" };
+};
+const resolveTgt = (hass, { tgt, sensorId, id } = {}) => habitatTgt(hass, sensorId) || habitatTgt(hass, id) || tgt || null;
+const spanRange = (a, b) => (a && b ? [Math.min(a[0], b[0]), Math.max(a[1], b[1])] : a || b);
+const targetsAt = (tg, hr) => {
+  if (!tg || tg.dayStart == null) return { day: true, tr: tg && tg.tDay, hrng: tg && tg.rhDay };
+  const day = hr >= tg.dayStart && hr < tg.dayEnd;
+  const ramp = !!tg.ramp && ((hr >= tg.dayStart && hr < tg.dayStart + 2) || (hr >= tg.dayEnd && hr < tg.dayEnd + 2));
+  if (ramp) return { day, ramp, tr: spanRange(tg.tDay, tg.tNight), hrng: spanRange(tg.rhDay, tg.rhNight) };
+  return { day, tr: day ? tg.tDay : tg.tNight, hrng: day ? tg.rhDay : tg.rhNight };
+};
+
+const readSensor = (hass, { haTemp, haRh, tgt, sensorId, id } = {}) => {
+  if ((!haTemp && !haRh) || !hass || !hass.states) return null;
+  const t = haTemp ? hass.states[haTemp] : null, h = haRh ? hass.states[haRh] : null;
+  const tv = t ? parseFloat(t.state) : NaN, hv = h ? parseFloat(h.state) : NaN;
+  const hr = new Date(Date.now() - 7 * 3600000).getUTCHours();
+  const tg = resolveTgt(hass, { tgt, sensorId, id }) || {};
+  const { day, ramp = false, tr, hrng } = targetsAt(tg, hr);
+  const tf = t && t.attributes && t.attributes.unit_of_measurement === "°C" ? tv * 9 / 5 + 32 : tv;
+  const inT = tr && !isNaN(tf) ? tf >= tr[0] && tf <= tr[1] : null;
+  const inH = hrng && !isNaN(hv) ? hv >= hrng[0] && hv <= hrng[1] : null;
+  return { tf, hv, inT, inH, tr, hrng, day, ramp, tg };
+};
+
+const loadHist = async (hass, { haTemp, haRh, hrs = 24 } = {}) => {
+  const ids = [haTemp, haRh].filter(Boolean);
+  if (!ids.length || !hass || !hass.connection) return { at: Date.now(), t: [], h: [] };
+  try {
+    const res = await hass.connection.sendMessagePromise({
+      type: "history/history_during_period",
+      start_time: new Date(Date.now() - hrs * 3600000).toISOString(),
+      entity_ids: ids,
+      minimal_response: true,
+      no_attributes: true,
+      significant_changes_only: false,
+    });
+    const pts = (id) => (res && res[id] || []).map((p) => [((p.lu ?? p.lc) || 0) * 1000, parseFloat(p.s)]).filter((x) => x[0] && !isNaN(x[1]));
+    const unitC = haTemp ? ((hass.states?.[haTemp]?.attributes?.unit_of_measurement || "") === "°C") : false;
+    return {
+      at: Date.now(),
+      t: haTemp ? pts(haTemp).map(([x, y]) => [x, unitC ? y * 9 / 5 + 32 : y]) : [],
+      h: haRh ? pts(haRh) : [],
+    };
+  } catch (e) {
+    return { at: Date.now(), err: e.message || String(e) };
+  }
+};
+
+const histChartHtml = ({ haTemp, haRh, tgt, hrs = 24, hist, now = Date.now(), buttons = [[24, "24 h"], [168, "7 days"]] } = {}) => {
+  if (!haTemp && !haRh) return "";
+  const btns = buttons
+    ? `<div class="seg">${buttons.map(([v, t]) => `<button type="button" class="segb ${v === hrs ? "on" : ""}" data-hrs="${v}" aria-pressed="${v === hrs ? "true" : "false"}">${esc(t)}</button>`).join("")}</div>`
+    : "";
+  if (!hist || hist.loading) return `${btns}<div class="muted small">Loading history…</div>`;
+  if (hist.err) return `${btns}<div class="bad small">⚠️ Couldn't load history: ${esc(hist.err)}</div>`;
+  const tg = tgt || {}, t1 = now, t0 = t1 - hrs * 3600000;
+  // range in force at a moment: same rules as the alerts (targetsAt), so ramp hours use the combined range
+  const rangeAt = (ms, k) => { const r = targetsAt(tg, new Date(ms - 7 * 3600000).getUTCHours()); return k === "t" ? r.tr : r.hrng; };
+  const panel = (pts, k, dayR, nightR, unit, fmt) => {
+    if (!pts || pts.length < 2) return `<div class="muted small">Not enough ${unit === "%" ? "humidity" : "temperature"} history yet.</div>`;
+    const W = 300, H = 80, ys = pts.map((p) => p[1]).concat([dayR, nightR].filter(Boolean).flat());
+    let y0 = Math.min(...ys), y1 = Math.max(...ys); const pad = (y1 - y0) * 0.1 || 1; y0 -= pad; y1 += pad;
+    const px = (x) => ((x - t0) / (t1 - t0)) * W, py = (y) => H - ((y - y0) / (y1 - y0)) * H;
+    let band = "";
+    const same = (a, b) => (a && b ? a[0] === b[0] && a[1] === b[1] : a === b);
+    let segStart = t0, segR = rangeAt(t0, k);
+    const flush = (end) => { if (segR) band += `<rect x="${px(segStart).toFixed(1)}" y="${py(segR[1]).toFixed(1)}" width="${(px(end) - px(segStart)).toFixed(1)}" height="${(py(segR[0]) - py(segR[1])).toFixed(1)}" fill="var(--success-color, #43a047)" opacity=".15"/>`; };
+    for (let x = t0 + 3600000; x < t1; x += 3600000) { const r = rangeAt(x, k); if (!same(r, segR)) { flush(x); segStart = x; segR = r; } }
+    flush(t1);
+    const line = pts.filter((p) => p[0] >= t0).map((p) => `${px(p[0]).toFixed(1)},${py(p[1]).toFixed(1)}`).join(" ");
+    const vals = pts.map((p) => p[1]), lo = Math.min(...vals), hi = Math.max(...vals);
+    const inR = (p) => { const r = rangeAt(p[0], k); return !r || (p[1] >= r[0] && p[1] <= r[1]); };
+    const pctIn = Math.round((pts.filter(inR).length / pts.length) * 100);
+    return `<svg class="hist" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${band}<polyline points="${line}" fill="none" stroke="var(--primary-color, #03a9f4)" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>
+      <div class="muted small">Low ${fmt(lo)} · high ${fmt(hi)}${dayR || nightR ? ` · ${pctIn}% of readings in the green target band` : ""}</div>`;
+  };
+  const fF = (v) => `${v.toFixed(1)}°F`, fH = (v) => `${Math.round(v)}%`;
+  return `${btns}${haTemp ? `<div class="small" style="margin-top:6px"><b>Temperature</b></div>${panel(hist.t, "t", tg.tDay, tg.tNight, "°F", fF)}` : ""}
+    ${haRh ? `<div class="small" style="margin-top:6px"><b>Humidity</b></div>${panel(hist.h, "h", tg.rhDay, tg.rhNight, "%", fH)}` : ""}`;
+};
+
+class RoomCardBase extends HTMLElement {
+  setConfig(config) { this._config = config || {}; }
+  getCardSize() { return 10; }
+  getGridOptions() { return { columns: "full" }; }
+  // Optional config `open: "<item key>"` opens that item's detail popup once the data has loaded (used for screenshots and deep links).
+  _autoOpen() {
+    const want = this._config && this._config.open;
+    if (!want) return;
+    let tries = 0;
+    const t = setInterval(() => {
+      const el = [...this.shadowRoot.querySelectorAll("[data-open]")].find((e) => e.dataset.open === String(want) || (e.querySelector(".tname") && e.querySelector(".tname").textContent.trim() === String(want)));
+      if (el) { clearInterval(t); el.click(); } else if (++tries > 40) clearInterval(t);
+    }, 300);
+  }
+  set hass(hass) {
+    const first = !this._hass;
+    this._hass = hass;
+    if (first) { this._state = {}; this._data = {}; this.attachShadow({ mode: "open" }); this._tapWatch(); this._subscribe(); this._render(); this._autoOpen(); }
+    else if (this._wantsLive && !this._typing() && Date.now() - (this._lastLive || 0) > 30000) { this._lastLive = Date.now(); this._render(); }
+  }
+  // Real taps only (a script's .click() is never held back): remembers whether the latest tap was a real one, and swallows
+  // real taps outside a popup for a moment after one closed (_shieldUntil)
+  _typing() { const a = this.shadowRoot && this.shadowRoot.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); }
+  _tapWatch() {
+    // Escape closes the top layer, in the same order as Android Back (the app's goBack)
+    this.shadowRoot.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      const b = ["lecancel", "edcancel", "spcancel", "mvcancel", "close"].map((id) => this.shadowRoot.getElementById(id)).find(Boolean);
+      if (!b) return;
+      e.preventDefault(); e.stopPropagation();
+      this._viaBack = true; try { b.click(); } finally { this._viaBack = false; }
+    });
+    this.shadowRoot.addEventListener("click", (e) => {
+      this._tapTrusted = e.isTrusted;
+      const el = e.composedPath()[0];
+      if (e.isTrusted && Date.now() < (this._shieldUntil || 0) && !(el && el.closest && el.closest(".modal"))) { e.stopPropagation(); e.preventDefault(); }
+    }, true);
+  }
+  connectedCallback() { if (this._hass && !this._subs) this._subscribe(); }
+  disconnectedCallback() {
+    if (this._onArcPop) window.removeEventListener("popstate", this._onArcPop);
+    this._arcPushed = false; this._arcIgnore = 0;
+    (this._subs || []).forEach((p) => p.then((u) => u && u()).catch(() => {})); this._subs = null; }
+  _subscribe() {
+    if (!this._hass || this._subs) return;
+    const c = this._hass.connection;
+    this._subs = this.LISTS.map((eid) => c.subscribeMessage((m) => {
+      const prevDoc = eid === this.SETTINGS_LIST && this._data[eid] ? JSON.stringify(this._settingsDoc()) : null;
+      // always a new array object when data arrives: the model cache is keyed on array identity (a sender may re-send the same, edited, array)
+      this._data[eid] = m.items ? (m.items === this._data[eid] ? m.items.slice() : m.items) : [];
+      if (eid === this.SETTINGS_LIST && this._state._askedSettings != null) {
+        const curDoc = JSON.stringify(this._settingsDoc());
+        if (curDoc !== this._state._askedSettings && curDoc !== prevDoc) {
+          this._state.layoutSaved = true;
+          this._state._askedSettings = null;
+        }
+      }
+      if (!this._holdPush) this._render();
+    }, { type: "todo/item/subscribe", entity_id: eid }));
+    // a list that doesn't exist (yet) just stays empty instead of throwing
+    this._subs.forEach((p) => p && p.catch && p.catch(() => {}));
+  }
+  _items(eid) { return this._data[eid] || []; }
+
+  // ---- page settings (whitelisted, changed via script.page_settings_update) ----
+  _settingsDoc() { const it = this._items(this.SETTINGS_LIST).find((x) => x.summary === "Page Settings"); return it ? parse(it.description) : {}; }
+  _st() { const c = this._settingsDoc().current; return c && typeof c === "object" ? c : {}; }
+  _lbl(key, def) { const l = this._st().labels; return (l && typeof l[key] === "string" && l[key]) || def; }
+  _show(field) { const t = this._st().tile; return !Array.isArray(t) || t.includes(field); }
+  _sections(defs) {
+    // defs: [[key, html]] in default order; apply order + hide
+    const st = this._st(), hide = Array.isArray(st.hide) ? st.hide : [], order = Array.isArray(st.order) ? st.order : [];
+    const keys = defs.map((d) => d[0]); const map = Object.fromEntries(defs);
+    const seq = order.filter((k) => keys.includes(k)).concat(keys.filter((k) => !order.includes(k)));
+    const hidden = seq.filter((k) => hide.includes(k));
+    return seq.filter((k) => !hide.includes(k)).map((k) => map[k]).join("") + (hidden.length ? `<div class="muted small" style="margin-top:10px">Hidden: ${hidden.join(", ")} (ask the box to show them)</div>` : "");
+  }
+  _accentCss(a) {
+    return `:host { --t-accent: ${a}; } button.primary { background: ${a}; } .sect { color: ${a}; } .qb:active, .segb.on { background: ${a}; border-color: ${a}; } .logedit { border-color: ${a}; }`;
+  }
+  _styleExtra() {
+    const st = this._st(), a = (this.ACCENTS || {})[st.accent];
+    let css = "";
+    if (a) css += this._accentCss(a);
+    if (st.density === "compact") css += `.grid { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 7px; } .tile { padding: 7px 9px; } .tname { font-size: .95em; } .tstat { font-size: .85em; margin-top: 2px; } .tsub { font-size: .74em; } .badge { font-size: .7em; } .sect2 { margin: 12px 0 6px; } ha-card { padding: 14px; }`;
+    return css;
+  }
+  _undoHtml() {
+    if (!this._state.layoutSaved) return "";
+    const d = this._settingsDoc();
+    return d.prev && JSON.stringify(d.prev) !== JSON.stringify(d.current || {}) ? `<div style="text-align:right;margin-top:10px"><button class="link small" id="layoutundo">↩️ Undo</button></div>` : "";
+  }
+  async _layoutUndo() {
+    const r = await this._script("page_settings_update", { page: this.PAGE, undo: true });
+    if (r.ok) { this._state.layoutSaved = false; this._render(); }
+    this._toast(r.ok ? `✅ ${r.summary}` : `⚠️ Couldn't undo: ${r.error}`);
+  }
+
+  // ---- notifications, script calls, undo ----
+  // a form refusing what was typed; cards can mark these (the fish card puts ⚠️ in front)
+  _refuse(message) { this._toast(message); }
+  // Cards with typed-number / date rules (ARC.readNum, ARC.readDate) return true; the shared forms then use them.
+  _rules() { return false; }
+  // with _rules(): check a typed number / date; shows why and returns false when it can't be used
+  _okNum(text, kind, label, needMsg) { const x = readNum(text, kind, label); if (x.err) { this._toast(x.err); return false; } if (x.v == null && needMsg) { this._refuse(needMsg); return false; } return true; }
+  _okDate(text, opts) { const x = readDate(text, opts); if (x.err) { this._toast(x.err); return false; } return true; }
+  // ask the app to offer Siphon Pro (it answers with a toast or the purchase)
+  _getPro(why) { this.dispatchEvent(new CustomEvent("siphon-pro", { detail: { why }, bubbles: true, composed: true })); }
+  _toast(message) { this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message, duration: 4500 }, bubbles: true, composed: true })); }
+  async _script(service, data) {
+    try {
+      const res = await this._hass.connection.sendMessagePromise({ type: "call_service", domain: "script", service, service_data: data, return_response: true });
+      return (res && res.response) || { ok: false, error: "No response" };
+    } catch (e) { return { ok: false, error: e.message || String(e) }; }
+  }
+  // more: optional async () => text, run after a successful Undo; its text is added to the "Undone" toast
+  _toastUndo(message, eid, id, more) {
+    this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message, duration: 20000, action: { text: "Undo", action: () => this._undo(eid, id, more) } }, bubbles: true, composed: true }));
+  }
+  // true when Home Assistant (or the app's stand-in) has this script; older setups may lack the newer ones
+  _hasScript(name) { const sv = this._hass && this._hass.services; return !!(sv && sv.script && sv.script[name]); }
+  // Remove one log entry and leave its sync marker. Cards whose data has a script for this override it.
+  // Returns {summary, reverted?, kept?, warned?} (kept: why the tank was left as it is; warned: removed, but a warning toast is
+  // already up); throws when nothing was removed.
+  async _removeItem(eid, it) {
+    await this._hass.callService("todo", "remove_item", { entity_id: eid, item: it.uid });
+    return { summary: it.summary, warned: !(await this._tombstone(eid, it)) };
+  }
+  // Undo without toasts: {undone: [summaries], reverted, kept: [texts], warned, pending, error}
+  async _undoQuiet(eid, idOrIds) {
+    const pending = Array.isArray(idOrIds) ? idOrIds.filter(Boolean) : [idOrIds].filter(Boolean);
+    const out = { undone: [], reverted: 0, kept: [], warned: false, pending: 0, error: "" };
+    for (let i = 0; i < 6 && pending.length; i++) {
+      const items = this._data[eid] || [];
+      for (let j = pending.length - 1; j >= 0; j--) {
+        const it = items.find((x) => parse(x.description).id === pending[j]);
+        if (it) {
+          try {
+            const res = await this._removeItem(eid, it);
+            out.undone.push(res.summary); if (res.kept) out.kept.push(res.kept); else if (res.reverted) out.reverted++; if (res.warned) out.warned = true;
+            pending.splice(j, 1);
+          } catch (e) { out.error = e.message || String(e); out.pending = pending.length; return out; }
+        }
+      }
+      if (pending.length) await new Promise((res) => setTimeout(res, 700));
+    }
+    out.pending = pending.length;
+    return out;
+  }
+  async _undo(eid, idOrIds, more) {
+    const u = await this._undoQuiet(eid, idOrIds);
+    if (u.error) { this._toast(`⚠️ Couldn't undo: ${u.error}`); return false; }
+    // one toast: a second one would replace the first
+    let msg = "";
+    if (u.undone.length) {
+      const extra = more ? (await more()) || "" : "";
+      msg = `↩️ Undone: ${u.undone.length === 1 ? u.undone[0] : `${u.undone.length} entries`}${u.reverted ? ` · Tank${u.reverted > 1 ? "s" : ""} Put Back` : ""}${[...new Set(u.kept)].map((k) => ` · ${k}`).join("")}${extra}`;
+    }
+    if (u.pending) msg = msg ? `${msg} · ⚠️ ${u.pending} More Not Found (Delete From Recent)` : "⚠️ Couldn't find that entry to undo. Delete it from Recent instead.";
+    if (msg && !(u.warned && !u.pending)) this._toast(msg);
+    return u.undone.length > 0 && !u.pending;
+  }
+  async _logVia(service, data, busyKey, eid, toastSuffix = "") {
+    if (busyKey) { this._state.busy = busyKey; this._render(); }
+    // the list pushes that arrive while the save runs wait for the one render below (the data is already in this._data)
+    this._holdPush = !!busyKey;
+    let r; try { r = await this._script(service, data); } finally { this._holdPush = false; }
+    if (busyKey) { this._state.busy = null; }
+    if (r.ok && r.id && eid) this._toastUndo(`✅ Logged: ${r.summary}${r.note ? ` · ${noteTxt(r.note)}` : ""}${toastSuffix}`, eid, r.id);
+    else if (r.ok) this._toast(`✅ Logged: ${r.summary}${r.note ? ` · ${noteTxt(r.note)}` : ""}${toastSuffix}`);
+    else this._toast(this._failTxt(r.error));
+    this._render();
+    return r.ok;
+  }
+  // only the fields that changed; "" clears to empty, numbers stay numbers
+  _diff(old, fields) {
+    const ch = {};
+    for (const [k, v] of Object.entries(fields)) {
+      const o = old[k];
+      if (Array.isArray(v) ? JSON.stringify(v) !== JSON.stringify(o) : String(v ?? "") !== String(o ?? "")) ch[k] = v;
+    }
+    return ch;
+  }
+  // Sync support (cards that set SYNC_LISTS): edits carry an `updated` time and data version `v`,
+  // and deletes leave a marker in DELETED_LIST so a synced copy knows the record is gone.
+  _syncKind(eid) { return this.SYNC_LISTS ? this.SYNC_LISTS[eid] || null : null; }
+  _stamp(eid, d) { if (this._syncKind(eid)) { d.updated = Date.now(); d.v = d.v || 1; } return d; }
+  async _tombstone(eid, it) {
+    const kind = this._syncKind(eid), id = it ? parse(it.description).id : null;
+    if (!kind || !this.DELETED_LIST || !id) return true;
+    try {
+      await this._hass.callService("todo", "add_item", { entity_id: this.DELETED_LIST, item: String(id), description: JSON.stringify({ id, list: kind, deleted: Date.now(), summary: it.summary, v: 1 }) });
+      return true;
+    } catch (e) { this._toast(`⚠️ Deleted, but the sync marker didn't save: ${e.message || e}`); return false; }
+  }
+  // a card's extra words for the Deleted toast (what deleting this entry did not do)
+  _delNote() { return ""; }
+  async _removeLog(eid, uid, label) {
+    if (this._delBusy === uid) return; // a third quick tap
+    this._delBusy = uid;
+    const it = this._items(eid).find((x) => x.uid === uid);
+    try {
+      const res = it ? await this._removeItem(eid, it) : (await this._hass.callService("todo", "remove_item", { entity_id: eid, item: uid }), {});
+      // a "marker didn't save" warning stays up instead of being replaced
+      // an entry that had changed the tank but could not be put back (its row was renamed or removed since) says so
+      const fx = it ? (parse(it.description) || {}).fx : null, changed = !!(fx && typeof fx === "object" && (typeof fx.row === "string" || fx.gear));
+      if (!res.warned) this._toast(`🗑️ ${res.head || `Deleted: ${label}`}${res.kept ? ` · ${res.kept}` : res.now ? ` · ${res.now}` : res.reverted ? " · Tank Put Back" : changed && res.reverted === false ? " · Tank Not Changed" : ""}${res.note || ""}${it && !res.head ? this._delNote(eid, it) : ""}`);
+    } catch (e) { this._toast(`⚠️ Couldn't delete: ${e.message || e}`); }
+    this._delBusy = null;
+    this._state.confirmDel = null; this._render();
+  }
+
+  // ---- ask box ----
+  async _ask(service) {
+    const r = this.shadowRoot;
+    const text = r.getElementById("asktext").value.trim();
+    if (!text || this._state.asking) return;
+    const prevSettings = JSON.stringify(this._settingsDoc());
+    Object.assign(this._state, { asking: true, answer: null, askText: text, _askedSettings: prevSettings }); this._render();
+    const payload = { text };
+    if (this._state.askConv) payload.conversation_id = this._state.askConv;
+    const out = await this._script(service, payload);
+    if (out.reply !== undefined) {
+      if (JSON.stringify(this._settingsDoc()) !== prevSettings) {
+        this._state.layoutSaved = true;
+        this._state._askedSettings = null;
+      }
+      this._state.askConv = out.conversation_id || null;
+      this._state.answer = { q: text, reply: out.reply || "No answer came back.", done: out.done || [], failed: out.failed || [] };
+      this._state.askText = "";
+      if ((out.done || []).length) this._toast(`✅ Logged ${out.done.length} thing${out.done.length === 1 ? "" : "s"}`);
+    } else {
+      this._state._askedSettings = null;
+      this._state.answer = { q: text, reply: `⚠️ Couldn't reach Gemini: ${out.error}. Nothing was logged.`, done: [], failed: [] };
+    }
+    this._state.asking = false;
+    const box = this.shadowRoot.getElementById("asktext"); if (box) box.value = this._state.askText || "";
+    this._render();
+  }
+  _askHtml(ph) {
+    if (this._config && this._config.ask === false) return ""; // e.g. the phone app, which has no assistant
+    const s = this._state;
+    return `<div class="ask"><textarea id="asktext" rows="1" placeholder="${esc(ph)}" ${s.asking ? "disabled" : ""}></textarea>
+      <button class="primary" id="askbtn" ${s.asking ? "disabled" : ""}>${s.asking ? "⏳" : esc(this._lbl("send", "Send"))}</button></div>
+      ${s.asking ? `<div class="answer muted">⏳ Working on: “${esc(s.askText)}”…</div>` : ""}
+      ${s.answer ? `<div class="answer"><div class="ahead"><span class="muted">You: ${esc(s.answer.q)}</span><button class="x" id="ansclose">✕</button></div>
+        ${s.answer.done.length ? `<div class="good">${s.answer.done.map((d) => `✅ ${esc(d)}`).join("<br>")}</div>` : ""}
+        ${s.answer.failed.length ? `<div class="bad">${s.answer.failed.map((d) => `⚠️ Not logged: ${esc(d)}`).join("<br>")}</div>` : ""}
+        <div>${esc(s.answer.reply)}</div></div>` : ""}`;
+  }
+
+  // ---- uniform page structure helpers ----
+  _headHtml({ titleHtml, summary, subKey = "subtitle", subDef = "", extraBtn = "" }) {
+    return `<div class="head"><div><div class="title" role="heading" aria-level="2">${titleHtml}</div><div class="big">${esc(summary)}</div><div class="muted">${esc(this._lbl(subKey, subDef))}</div></div>
+      <div class="hbtns${((extraBtn || "").match(/<button/g) || []).length >= 2 ? " four" : ""}"><button class="primary alt" id="buyopen">${esc(this._lbl("purchase", "🧾 Purchase"))}</button><button class="primary alt" id="saleopen">${esc(this._lbl("sale", "💵 Sale"))}</button>${extraBtn}</div></div>`;
+  }
+  _sect(title, opts = {}) {
+    const label = opts.rawTitle ? title : esc(title);
+    const sub = opts.sub ? ` <span class="muted small">${opts.sub}</span>` : "";
+    if (opts.major) return `<div class="sect2" role="heading" aria-level="3"><span>${label}${sub}</span>${opts.right || ""}</div>`;
+    if (opts.right) return `<div class="sect sect-row" role="heading" aria-level="4"><span>${label}${sub}</span>${opts.right}</div>`;
+    return `<div class="sect" role="heading" aria-level="4">${label}${sub}</div>`;
+  }
+  _archivedHtml(items) {
+    return items.length
+      ? `<div class="muted small" style="margin-top:12px">Archived: ${items.map((x) => `<button class="link small" data-open="${esc(x.key)}">${esc(x.name)}</button>`).join(", ")}</div>`
+      : "";
+  }
+  _itemFooterHtml({ archived, confirmKey, extraHtml = "" }) {
+    const conf = this._state.confirmArch === confirmKey;
+    return `<div class="foot"><button class="link" id="editbtn">✏️ Edit</button>${extraHtml}<button class="link danger footarch" id="archbtn">${archived ? "♻️ Unarchive" : conf ? "Tap Again To Archive" : "🗄️ Archive"}</button></div>`;
+  }
+  _itemModalHtml({ titleHtml, subtitle = "", alerts = [], quickHtml = "", statusHtml = "", blocksHtml = "", logFormHtml = "", recentHtml = "", detailsTitle = "Details & Notes", detailsHtml = "", footerHtml = "" }) {
+    return `<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${titleHtml}</div><button class="x" id="close" aria-label="Close">✕</button></div>
+      ${subtitle ? `<div class="msub">${esc(subtitle)}</div>` : ""}
+      ${alerts.map((x) => `<div class="banner">⚠️ ${esc(x)}</div>`).join("")}
+      ${quickHtml}
+      ${this._sect("Status")}${statusHtml}
+      ${blocksHtml}
+      ${this._sect("Log Something")}${logFormHtml}
+      ${this._sect("Recent")}${recentHtml}
+      ${detailsHtml ? `<details><summary class="sect">${esc(detailsTitle)}</summary>${detailsHtml}</details>` : ""}
+      ${footerHtml}
+    </div></div>`;
+  }
+
+  // ---- shared money tile & modal ----
+  _moneyTileHtml({ hasSales, yearIn = 0, yearSpent = 0, extraStatsHtml = "", catLine = "", hasActivity, slim = false, noteLine = "" }) {
+    // slim: one quiet line that still opens the Money popup (for pages where the big numbers aren't wanted)
+    if (slim) return `<button class="money slim" id="moneyopen"><span>💰 Money</span><span class="muted small">Purchases &amp; Sales ›</span></button>`;
+    const net = Math.round((yearIn - yearSpent) * 100) / 100;
+    const active = hasActivity !== undefined ? hasActivity : (hasSales || yearSpent > 0 || !!catLine);
+    const msg = catLine || (active ? "" : "No Purchases Or Sales Logged Yet");
+    return `<button class="money" id="moneyopen">
+      ${hasSales ? `<div><div class="muted small">In This Year</div><div class="big">${fmtMoney(yearIn)}</div></div>` : ""}
+      <div><div class="muted small">Spent This Year</div><div class="big">${fmtMoney(yearSpent)}</div></div>
+      ${hasSales ? `<div><div class="muted small">Net This Year</div><div class="big ${net >= 0 ? "pos" : "neg"}">${net >= 0 ? "+" : "−"}${fmtMoney(Math.abs(net))}</div></div>` : ""}
+      ${extraStatsHtml}
+      <div class="muted small" style="flex-basis:100%">${noteLine ? `${esc(noteLine)}<br>` : ""}${msg ? `${msg}<br>` : ""}Tap For Details ›</div>
+    </button>`;
+  }
+  // long Money lists show the newest N with a Show More button (like Recent in the item popup)
+  _moreHtml(id, n, total) {
+    return total > n ? `<div class="muted small" style="margin-top:8px">Showing the newest ${n} of ${total}</div><button class="primary alt wide" id="${id}" style="min-height:44px;margin-top:6px">Show More</button>` : "";
+  }
+  _moneyModalHtml({ logEid, logOpts, entityLabel, sales = [], spends = [], extraKvs = [], byHtml, footHtml = "" }) {
+    const yr = todayStr().slice(0, 4);
+    // Show: All Time or one year; everything below follows the year picked
+    const years = [...new Set([...sales, ...spends].map((e) => String(e.date || "").slice(0, 4)).filter((y) => /^\d{4}$/.test(y)).concat(yr))].sort().reverse();
+    // Siphon Free shows this year only; past years and All Time are Pro (the dashboard and other cards: always all)
+    const pro = this._proYears();
+    const pick = !pro ? yr : years.includes(this._state.moneyYear) ? this._state.moneyYear : "all";
+    // the entry lists always hold every entry (free users can still edit or delete an old one); totals follow the year picked
+    const allSales = sales, allSpends = spends;
+    if (pick !== "all") { sales = sales.filter((e) => String(e.date || "").startsWith(pick)); spends = spends.filter((e) => String(e.date || "").startsWith(pick)); }
+    const listSales = pro ? sales : allSales, listSpends = pro ? spends : allSpends;
+    const yearPick = `<label class="yrpick">Show<select id="moneyyear"><option value="all" ${pick === "all" ? "selected" : ""}>All Time</option>${years.map((y) => `<option value="${y}" ${y === pick ? "selected" : ""}>${y === yr ? `This Year (${y})` : y}</option>`).join("")}</select></label>`;
+    const yearPickOut = pro ? yearPick : `<div class="muted small yrpick">This Year (${yr})${years.some((y) => y < yr) ? ` · <button class="link" id="moneypro">⭐ Past Years With Siphon Pro</button>` : ""}</div>`;
+    const hasSales = sales.length > 0;
+    const realSales = sales.filter((e) => !e.isTrade);
+    const trades = sales.filter((e) => e.isTrade);
+    const allIn = sales.reduce((s, e) => s + (+e.price || 0), 0);
+    const yearIn = sales.filter((e) => (e.date || "").startsWith(yr)).reduce((s, e) => s + (+e.price || 0), 0);
+    const allSpent = spends.reduce((s, e) => s + (+e.price || 0), 0);
+    const yearSpent = spends.filter((e) => (e.date || "").startsWith(yr)).reduce((s, e) => s + (+e.price || 0), 0);
+    const net = Math.round((allIn - allSpent) * 100) / 100;
+
+    const kvs = [];
+    if (pick !== "all") {
+      const pIn = sales.reduce((s, e) => s + (+e.price || 0), 0), pNet = Math.round((pIn - allSpent) * 100) / 100;
+      if (hasSales) kvs.push([`In (${pick})`, `${fmtMoney(pIn)} from ${realSales.length} sale${realSales.length === 1 ? "" : "s"}${trades.length ? ` · ${trades.length} trade${trades.length === 1 ? "" : "s"}` : ""}`]);
+      kvs.push([`Spent (${pick})`, fmtMoney(allSpent)]);
+      if (hasSales) kvs.push([`Net (${pick})`, `<b class="${pNet >= 0 ? "pos" : "neg"}">${pNet >= 0 ? "+" : "−"}${fmtMoney(Math.abs(pNet))}</b>`]);
+    } else {
+    if (hasSales) kvs.push(["All Time In", `${fmtMoney(allIn)} from ${realSales.length} sale${realSales.length === 1 ? "" : "s"}${trades.length ? ` · ${trades.length} trade${trades.length === 1 ? "" : "s"}` : ""}`]);
+    kvs.push(["All Time Spent", fmtMoney(allSpent)]);
+    if (hasSales) kvs.push(["Net", `<b class="${net >= 0 ? "pos" : "neg"}">${net >= 0 ? "+" : "−"}${fmtMoney(Math.abs(net))}</b>`]);
+    if (hasSales) kvs.push(["This Year In", fmtMoney(yearIn)]);
+    kvs.push(["This Year Spent", fmtMoney(yearSpent)]);
+    }
+    if (pick !== "all" && !sales.length && !spends.length) kvs.push(["", `<span class="muted">Nothing logged in ${pick}</span>`]);
+    extraKvs.forEach(([k, v]) => { if (v) kvs.push([k, v]); });
+    const kvsHtml = kvs.map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span>${v}</span></div>`).join("");
+
+    // Every Sale grouped by month
+    let everySaleHtml = "";
+    if (listSales.length) {
+      const saleN = Math.max(20, +this._state.moneySaleN || 20);
+      const sortedSales = listSales.slice().sort((a, b) => (b.sortKey || 0) - (a.sortKey || 0) || (b.date || "").localeCompare(a.date || ""));
+      const groups = [];
+      const groupMap = {};
+      sortedSales.forEach((e, i) => {
+        const ym = e.date && /^\d{4}-\d{2}/.test(e.date) ? e.date.slice(0, 7) : "";
+        if (!groupMap[ym]) { groupMap[ym] = { ym, items: [], sum: 0 }; groups.push(groupMap[ym]); }
+        if (i < saleN) groupMap[ym].items.push(e.item);
+        groupMap[ym].sum += +e.price || 0;
+      });
+      const blockOf = (g) => {
+        const label = g.ym ? new Date(dnum(`${g.ym}-01`)).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" }) : "Undated";
+        return `${this._sect(`${label} · ${fmtMoney(g.sum)}`)}${this._logList(logEid, g.items, logOpts)}`;
+      };
+      const shown = groups.filter((g) => g.items.length);
+      // Free view lists every year; the earlier years sit under one collapsed heading below this year's entries
+      const isPast = (g) => !pro && g.ym && g.ym.slice(0, 4) < yr;
+      const pastN = !pro ? listSales.filter((e) => /^\d{4}/.test(e.date || "") && e.date.slice(0, 4) < yr).length : 0;
+      const monthBlocks = shown.filter((g) => !isPast(g)).map(blockOf).join("")
+        + (pastN && shown.some(isPast) ? `<details class="earlier"><summary>Earlier Years (${pastN})</summary>${shown.filter(isPast).map(blockOf).join("")}</details>` : "");
+      everySaleHtml = `${this._sect("Every Sale", { major: true })}${monthBlocks}${this._moreHtml("salemore", saleN, listSales.length)}`;
+    }
+
+    // By <Animal|Tank|Species>
+    if (byHtml == null) {
+      const byLine = {};
+      const lineOf = (key) => (byLine[key] = byLine[key] || { rev: 0, n: 0, cnt: 0, first: "9999", last: "", spent: 0 });
+      spends.forEach((e) => { lineOf(e.entity || "General").spent += +e.price || 0; });
+      sales.forEach((e) => {
+        const x = lineOf(e.entity || "General");
+        x.rev += +e.price || 0; x.n++; x.cnt += +e.qty || 0;
+        if (e.date && e.date < x.first) x.first = e.date;
+        if (e.date && e.date > x.last) x.last = e.date;
+      });
+      const byKeys = Object.entries(byLine);
+      byHtml = "";
+      if (byKeys.length) {
+        byKeys.sort((a, b) => hasSales ? (b[1].rev - b[1].spent) - (a[1].rev - a[1].spent) : b[1].spent - a[1].spent);
+        const rows = byKeys.map(([k, v]) => {
+          if (!hasSales) return `<div class="kv"><span>${esc(k)}</span><span>${fmtMoney(v.spent)} spent</span></div>`;
+          const n = Math.round((v.rev - v.spent) * 100) / 100;
+          const range = v.last ? prettyRange(v.first, v.last) : "";
+          return `<div class="kv kv-stack"><span>${esc(k)}</span><span>${[v.n ? `${fmtMoney(v.rev)} in${v.cnt ? ` (${v.cnt} sold)` : ""}` : "", v.spent ? `${fmtMoney(v.spent)} spent` : "", v.n && v.spent ? `<b class="${n >= 0 ? "pos" : "neg"}">${n >= 0 ? "+" : "−"}${fmtMoney(Math.abs(n))}</b>` : ""].filter(Boolean).join(" · ")}${range ? `<br><span class="muted small">${esc(range)}</span>` : ""}</span></div>`;
+        }).join("");
+        byHtml = `${this._sect(`By ${entityLabel}`)}${rows}`;
+      }
+    }
+    // a card's own By section (Reptiles: food and freezer costs) is worked out over all years: say so when a year is picked
+    else if (pick !== "all" && byHtml) byHtml += `<div class="muted small">By ${esc(entityLabel)} covers all years, not just ${pick}.</div>`;
+
+    // Spending by Category
+    const byCat = {};
+    spends.forEach((e) => { const c = e.cat || "Other"; byCat[c] = (byCat[c] || 0) + (+e.price || 0); });
+    const catEntries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+    const catHtml = catEntries.length
+      ? `${this._sect("Spending By Category")}${catEntries.map(([c, v]) => `<div class="kv"><span>${esc(c)}</span><span>${fmtMoney(v)}</span></div>`).join("")}`
+      : "";
+
+    // Every Purchase
+    let everyBuyHtml = "";
+    if (listSpends.length) {
+      const buyN = Math.max(20, +this._state.moneyBuyN || 20);
+      const sortedSpends = listSpends.slice().sort((a, b) => (b.sortKey || 0) - (a.sortKey || 0) || (b.date || "").localeCompare(a.date || "")).slice(0, buyN);
+      const oldBuy = (e) => !pro && /^\d{4}/.test(e.date || "") && e.date.slice(0, 4) < yr;
+      const nowBuys = sortedSpends.filter((e) => !oldBuy(e)), oldBuys = sortedSpends.filter(oldBuy);
+      const oldBuyN = !pro ? listSpends.filter(oldBuy).length : 0;
+      const buyList = (nowBuys.length ? this._logList(logEid, nowBuys.map((e) => e.item), logOpts) : "")
+        + (oldBuys.length ? `<details class="earlier"><summary>Earlier Years (${oldBuyN})</summary>${this._logList(logEid, oldBuys.map((e) => e.item), logOpts)}</details>` : "");
+      everyBuyHtml = `${this._sect(`Every Purchase (${listSpends.length})`)}${buyList}${this._moreHtml("buymore", buyN, listSpends.length)}`;
+    }
+
+    // Buyers
+    const byBuyer = {};
+    sales.forEach((e) => {
+      if (!e.buyer) return;
+      const y = (byBuyer[e.buyer] = byBuyer[e.buyer] || { rev: 0, n: 0, last: "", what: new Set() });
+      y.rev += +e.price || 0; y.n++;
+      if (e.date && e.date > y.last) y.last = e.date;
+      if (e.what || e.entity) y.what.add(e.entity || e.what);
+    });
+    const buyerEntries = Object.entries(byBuyer).sort((a, b) => b[1].rev - a[1].rev || b[1].n - a[1].n);
+    const buyersHtml = buyerEntries.length
+      ? `${this._sect("Buyers")}${buyerEntries.map(([k, v]) => `<div class="kv"><span>${esc(k)}${v.n > 1 ? ` <span class="badge">repeat ×${v.n}</span>` : ""}</span><span>${fmtMoney(v.rev)}${v.last ? ` · last ${esc(prettyShort(v.last))}` : ""}${v.what.size ? `<br><span class="muted small">${esc([...v.what].filter(Boolean).join(", "))}</span>` : ""}</span></div>`).join("")}`
+      : "";
+
+    return `<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Money</div><button class="x" id="close" aria-label="Close">✕</button></div>
+      ${yearPickOut}${kvsHtml}${everySaleHtml}${byHtml}${catHtml}${everyBuyHtml}${buyersHtml}
+      <div class="row2" style="margin-top:14px"><button class="primary alt" id="moneybuy">🧾 Purchase</button><button class="primary alt" id="moneysale">💵 Sale</button></div>
+      ${footHtml}
+    </div></div>`;
+  }
+
+  // ---- shared Log a Purchase modal ----
+  _purchaseModalHtml(cfg) {
+    const s = this._state;
+    const cat = s.bcat || (cfg.defaultCat ? cfg.defaultCat(s.bfor || "") : cfg.cats[0]);
+    const isAnimal = Boolean(cfg.animalMode && cat === "Animal");
+    const catSelect = `<label>Category<select id="bcat">${cfg.cats.map((c) => `<option value="${esc(c)}" ${c === cat ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>`;
+    const body = isAnimal
+      ? `${catSelect}
+        <label>New Animal's Name<input id="bwhat" placeholder="e.g. Nova"></label>
+        <label>Species<input id="bspecies" placeholder="e.g. False water cobra (Hydrodynastes gigas)"></label>
+        <div class="row2"><label>Total Paid $<input id="bprice" inputmode="decimal" placeholder="0 if free"></label><label>Sex<input id="bsex" placeholder="optional"></label></div>
+        <label>Note (Optional)<input id="bnote" placeholder="Breeder / where from (optional)"></label>
+        <div class="muted small">Adds the animal to the room. Open it afterwards to set prey, feeding interval and temps.</div>`
+      : (() => {
+        const forHtml = `<label>For Which ${esc(cfg.forLabel)}<select id="bfor"><option value="">General (No ${esc(cfg.forLabel)})</option>${cfg.forItems.map(([v, t]) => `<option value="${esc(v)}" ${v === (s.bfor || "") ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
+        // cards that know what lives where: an animal bought for a tank is picked from that tank's list and updates its count
+        const live = Boolean(cfg.whatOptions && (cfg.liveCats || []).includes(cat));
+        const opts = live && s.bfor ? cfg.whatOptions(s.bfor) : [];
+        // nothing is pre-picked (the first animal used to be, and got logged by mistake)
+        const selWhat = live && s.bfor ? (s.bwhatSel === "__other__" || opts.includes(s.bwhatSel) ? s.bwhatSel : (opts.length ? "" : "__other__")) : "";
+        const whatHtml = live && s.bfor
+          ? `<label>What<select id="bwhat_sel">${opts.length ? `<option value="" ${selWhat === "" ? "selected" : ""} disabled>Choose…</option>` : ""}${opts.map((n) => `<option value="${esc(n)}" ${n === selWhat ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__other__" ${selWhat === "__other__" ? "selected" : ""}>➕ New Kind</option></select></label>${selWhat === "__other__" ? `<label>New Kind's Name<input id="bwhat" placeholder="e.g. Congo tetra"></label>` : ""}`
+          : `<label>What<input id="bwhat" placeholder="${esc(cfg.whatPh || "")}"></label>`;
+        const qtyHtml = cfg.showQty ? `<label>How Many${live && s.bfor ? "" : " (Optional)"}<input id="bqty" inputmode="numeric"></label>` : "";
+        const priceHtml = `<label>Total Paid $<input id="bprice" inputmode="decimal" placeholder="incl. shipping/tax"></label>`;
+        const liveNote = live && s.bfor ? `<div class="muted small">Adds to this ${esc(cfg.forLabel.toLowerCase())}'s livestock count.</div>` : "";
+        return cfg.whatOptions
+          ? `${forHtml}${catSelect}${whatHtml}${liveNote}<div class="row2">${qtyHtml}${priceHtml}</div><label>Note (Optional)<input id="bnote"></label>`
+          : `${whatHtml}${priceHtml}${qtyHtml}${catSelect}${forHtml}<label>Note (Optional)<input id="bnote" placeholder="Note (Optional)"></label>`;
+      })();
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Purchase</div><button class="x" id="close" aria-label="Close">✕</button></div>
+      ${cfg.hint ? `<div class="muted small">${esc(cfg.hint)}</div>` : ""}
+      ${body}
+      ${cfg.extraHtml || ""}
+      <label>Date<input id="bdate" type="date" value="${todayStr()}"></label>
+      <button class="primary wide" id="bsave" ${s.busy ? "disabled" : ""}>Save</button>
+    </div></div>`;
+  }
+  _bindPurchase(cfg) {
+    const r = this.shadowRoot, s = this._state;
+    if (s.modal !== "buy") return;
+    // redraw (the What list depends on category and tank) without losing what is already typed
+    const redraw = () => {
+      const ids = ["bwhat", "bqty", "bprice", "bnote", "bdate"], keep = {};
+      ids.forEach((id) => { const el = r.getElementById(id); if (el) keep[id] = el.value; });
+      // a name typed before the tank was chosen is carried over: picked if the tank has it, otherwise as a New Kind
+      const typed = (keep.bwhat || "").trim();
+      if (typed && cfg.whatOptions && s.bfor && !s.bwhatSel) s.bwhatSel = cfg.whatOptions(s.bfor).find((n) => n.trim().toLowerCase() === typed.toLowerCase()) || "__other__";
+      this._render();
+      ids.forEach((id) => { const el = this.shadowRoot.getElementById(id); if (el && keep[id] != null) el.value = keep[id]; });
+    };
+    r.getElementById("bcat")?.addEventListener("change", (e) => {
+      s.bcat = e.target.value;
+      const bf = r.getElementById("bfor"); if (bf) s.bfor = bf.value;
+      if (cfg.whatOptions) redraw(); else if (cfg.animalMode) this._render();
+    });
+    r.getElementById("bfor")?.addEventListener("change", (e) => { s.bfor = e.target.value; if (cfg.whatOptions) { s.bwhatSel = null; redraw(); } });
+    r.getElementById("bwhat_sel")?.addEventListener("change", (e) => { s.bwhatSel = e.target.value; redraw(); if (s.bwhatSel === "__other__") this.shadowRoot.getElementById("bwhat")?.focus(); });
+    const save = async (forced) => {
+      const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
+      const sel = g("bwhat_sel"), price = g("bprice").replace("$", ""), cat = g("bcat") || cfg.cats[0];
+      let what = sel && sel !== "__other__" ? sel : g("bwhat"), isNew = false;
+      const note = g("bnote"), date = g("bdate"), forVal = g("bfor"), qty = g("bqty");
+      if (cfg.animalMode && cat === "Animal") {
+        if (!what) { this._refuse("Give The New Animal A Name"); return; }
+        if (!/^\d+(\.\d+)?$/.test(price)) { this._refuse("Enter The Total Paid (0 If Free)"); return; }
+        await cfg.onAnimal({ what, species: g("bspecies"), price: +price, sex: g("bsex"), note, date });
+        return;
+      }
+      if (r.getElementById("bwhat_sel") && !sel) { this._toast("⚠️ Choose What You Bought"); return; }
+      if (!what) { this._refuse("Say What You Bought"); return; }
+      if (this._rules()) { if (!this._okNum(g("bprice"), "money", "Total Paid", "Enter The Total Paid") || !this._okNum(qty, "count", "How Many") || !this._okDate(date, { required: true })) return; }
+      else {
+        if (!/^\d+(\.\d+)?$/.test(price)) { this._refuse("Enter The Total Paid"); return; }
+        if (qty && !/^\d+$/.test(qty)) { this._refuse("How Many Must Be A Whole Number"); return; }
+      }
+      const live = Boolean(cfg.whatOptions && (cfg.liveCats || []).includes(cat) && forVal);
+      if (live) {
+        if (!qty || !((this._rules() ? readNum(qty, "count", "").v : +qty) > 0)) { this._refuse("Enter how many, so the livestock count updates"); return; }
+        const opts = cfg.whatOptions(forVal);
+        if (!opts.includes(what)) {
+          // typed by hand: is it one of this tank's animals written differently?
+          if (forced) { what = forced.name; isNew = forced.isNew; }
+          else {
+            const m = nameMatch(what, opts);
+            if (m.same != null) what = m.same;
+            else if (m.near != null) { this._askName(r.getElementById("bsave"), what, m.near, (name, isNew2) => save({ name, isNew: isNew2 }), `No, "${what}" Is A New Kind`); return; }
+            else isNew = true;
+          }
+        }
+      }
+      // with the number rules, what was typed is read the same way it was checked ("1,250.50", "$12")
+      const pn = this._rules() ? readNum(g("bprice"), "money", "").v : +price, qn = this._rules() ? readNum(qty, "count", "").v : (qty ? +qty : null);
+      const ok = await cfg.onSubmit({ what, price: pn, cat, forVal, qty: qn, note, date, live, isNew });
+      if (ok) { s.modal = null; s.bcat = null; s.bfor = ""; s.bwhatSel = null; this._render(); }
+    };
+    r.getElementById("bsave")?.addEventListener("click", () => save());
+  }
+
+  // ---- "Did you mean…?" for a typed name that is close to one already saved ----
+  // Puts the question right above `before` without redrawing, so nothing typed is lost. pick(name, isNew) gets the answer.
+  _askName(before, typed, match, pick, newLabel) {
+    const r = this.shadowRoot;
+    r.getElementById("dym")?.remove();
+    const box = document.createElement("div");
+    box.className = "dym"; box.id = "dym"; box.setAttribute("role", "alert");
+    box.innerHTML = `<div class="dymq">Did You Mean ${esc(match)}?</div><div class="muted small">You typed "${esc(typed)}".</div>
+      <button class="primary" id="dym_yes">Yes, Use ${esc(match)}</button><button class="primary alt" id="dym_no">${esc(newLabel || `No, Keep "${typed}"`)}</button>`;
+    before.parentNode.insertBefore(box, before);
+    box.querySelector("#dym_yes").addEventListener("click", () => { box.remove(); pick(match, false); });
+    box.querySelector("#dym_no").addEventListener("click", () => { box.remove(); pick(typed, true); });
+    box.scrollIntoView?.({ block: "nearest" });
+    try { box.querySelector("#dym_yes").focus({ preventScroll: true }); } catch (e) { /* no focus here */ }
+  }
+
+  // ---- shared Log a Sale modal ----
+  _saleModalHtml(cfg) {
+    const s = this._state;
+    const isTrade = Boolean(cfg.hasTrade && s.saleType === "Traded");
+    const selFor = s.saleFor || "";
+    // cards that know what lives where (cfg.whatOptions) offer a list instead of typing the name again
+    const opts = cfg.whatOptions && selFor ? cfg.whatOptions(selFor) : [];
+    // nothing is pre-picked (the first animal used to be, and got logged by mistake)
+    const selWhat = opts.length ? (s.saleWhat === "__other__" || opts.includes(s.saleWhat) ? s.saleWhat : "") : "";
+    // until a category is picked by hand it follows the tank / animal chosen (cfg.catFor)
+    const selCat = s.saleCat || (cfg.catFor && cfg.catFor(selFor, selWhat && selWhat !== "__other__" ? selWhat : "")) || cfg.defaultCat || cfg.cats[0];
+    const forHtml = `<label>For Which ${esc(cfg.forLabel)}<select id="sfor"><option value="">General (No ${esc(cfg.forLabel)})</option>${cfg.forItems.map(([v, t]) => `<option value="${esc(v)}" ${v === selFor ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
+    const whatHtml = opts.length
+      ? `<label>What<select id="swhat_sel"><option value="" ${selWhat === "" ? "selected" : ""} disabled>Choose…</option>${opts.map((n) => `<option value="${esc(n)}" ${n === selWhat ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__other__" ${selWhat === "__other__" ? "selected" : ""}>➕ New Kind</option></select></label>${selWhat === "__other__" ? `<label>New Kind's Name<input id="swhat" placeholder="${esc(cfg.whatPh || "")}"></label>` : ""}`
+      : `<label>What<input id="swhat" placeholder="${esc(cfg.whatPh || "")}"></label>`;
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Sale</div><button class="x" id="close" aria-label="Close">✕</button></div>
+      ${cfg.hint ? `<div class="muted small">${esc(cfg.hint)}</div>` : ""}
+      ${cfg.hasTrade ? `<label>Type<select id="stype"><option value="Sold" ${!isTrade ? "selected" : ""}>Sold</option><option value="Traded" ${isTrade ? "selected" : ""}>Traded</option></select></label>` : ""}
+      ${cfg.whatOptions ? forHtml : ""}${whatHtml}
+      <div class="row2"><label>How Many<input id="sqty" inputmode="numeric" placeholder="${esc(cfg.qtyPh || "")}"></label>
+      <label>Total Received $${isTrade ? " (Optional)" : ""}<input id="sprice" inputmode="decimal"></label></div>
+      <label>${isTrade ? "Traded With" : "Buyer"}<input id="sbuyer" placeholder="${isTrade ? "Who you traded with (Optional)" : "Buyer (Optional)"}"></label>
+      <label>Category<select id="scat">${cfg.cats.map((c) => `<option value="${esc(c)}" ${c === selCat ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
+      ${cfg.whatOptions ? "" : forHtml}
+      <label>Note (Optional)<input id="snote"></label>
+      <label>Date<input id="sdate" type="date" value="${todayStr()}"></label>
+      <button class="primary wide" id="ssave" ${s.busy ? "disabled" : ""}>Save</button>
+    </div></div>`;
+  }
+  _bindSale(cfg) {
+    const r = this.shadowRoot, s = this._state;
+    if (s.modal !== "sale") return;
+    r.getElementById("stype")?.addEventListener("change", (e) => {
+      s.saleType = e.target.value;
+      const sf = r.getElementById("sfor"); if (sf) s.saleFor = sf.value;
+      const sc = r.getElementById("scat"); if (sc) s.saleCat = sc.value;
+      this._render();
+    });
+    // redraw (the What list depends on the tank) without losing what is already typed
+    const redraw = () => {
+      const ids = ["swhat", "sqty", "sprice", "sbuyer", "snote", "sdate"], keep = {};
+      ids.forEach((id) => { const el = r.getElementById(id); if (el) keep[id] = el.value; });
+      // a name typed before the tank was chosen is carried over: picked if the tank has it, otherwise as Something Else
+      const typed = (keep.swhat || "").trim();
+      if (typed && cfg.whatOptions && s.saleFor && !s.saleWhat) s.saleWhat = cfg.whatOptions(s.saleFor).find((n) => String(n).trim().toLowerCase() === typed.toLowerCase()) || "__other__";
+      const sc = r.getElementById("scat"); if (sc && !cfg.catFor) s.saleCat = sc.value;
+      this._render();
+      ids.forEach((id) => { const el = this.shadowRoot.getElementById(id); if (el && keep[id] != null) el.value = keep[id]; });
+    };
+    r.getElementById("sfor")?.addEventListener("change", (e) => { s.saleFor = e.target.value; if (cfg.whatOptions) { s.saleWhat = null; redraw(); } });
+    r.getElementById("swhat_sel")?.addEventListener("change", (e) => { s.saleWhat = e.target.value; redraw(); if (s.saleWhat === "__other__") this.shadowRoot.getElementById("swhat")?.focus(); });
+    r.getElementById("scat")?.addEventListener("change", (e) => { s.saleCat = e.target.value; });
+    const save = async (forced) => {
+      const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
+      const type = cfg.hasTrade ? (g("stype") || s.saleType || "Sold") : "sale";
+      const isTrade = type === "Traded";
+      const sel = g("swhat_sel"), opts = cfg.whatOptions && g("sfor") ? cfg.whatOptions(g("sfor")) : [];
+      let what = sel && sel !== "__other__" ? sel : g("swhat"), isNew = false;
+      const qty = g("sqty"), price = g("sprice").replace("$", "");
+      const buyer = g("sbuyer"), cat = g("scat") || cfg.cats[0], forVal = g("sfor"), note = g("snote"), date = g("sdate");
+      if (r.getElementById("swhat_sel") && !sel) { this._toast("⚠️ Choose What You Sold"); return; }
+      if (this._rules()) { if (!this._okNum(g("sprice"), "money", "Total Received", isTrade ? "" : "Enter The Total Received") || !this._okNum(qty, "count", "How Many") || !this._okDate(date, { required: true })) return; }
+      else if (!isTrade) {
+        if (!/^\d+(\.\d+)?$/.test(price)) { this._refuse("Enter The Total Received"); return; }
+      } else if (price && !/^\d+(\.\d+)?$/.test(price)) {
+        this._refuse("Total Received Must Be A Number"); return;
+      }
+      if (!this._rules() && qty && !/^\d+$/.test(qty)) { this._refuse("How Many Must Be A Whole Number"); return; }
+      if (opts.length && what && !opts.includes(what)) {
+        // typed by hand: is it one of this tank's animals written differently?
+        if (forced) { what = forced.name; isNew = forced.isNew; }
+        else {
+          const m = nameMatch(what, opts);
+          if (m.same != null) what = m.same;
+          else if (m.near != null) { this._askName(r.getElementById("ssave"), what, m.near, (name, isNew2) => save({ name, isNew: isNew2 }), `No, It's Something Else`); return; }
+          else isNew = true;
+        }
+      }
+      const pn = this._rules() ? readNum(g("sprice"), "money", "").v : price !== "" ? +price : null, qn = this._rules() ? readNum(qty, "count", "").v : qty ? +qty : null;
+      const ok = await cfg.onSubmit({ type, isTrade, what, isNew, qty: qn, price: pn, buyer, cat, forVal, note, date });
+      if (ok) { s.modal = null; s.saleType = "Sold"; s.saleFor = ""; s.saleCat = null; s.saleWhat = null; this._render(); }
+    };
+    r.getElementById("ssave")?.addEventListener("click", () => save());
+  }
+
+  // ---- shared log list with edit/delete ----
+  _canEditLog() { return true; }
+  // opened from the top of the page: a card with exactly one choice pre-selects it (id), else ""
+  _soleFor() { return ""; }
+  _formatLog(l, opts) {
+    let text = l.summary;
+    const strip = Array.isArray(opts) ? opts : (opts && opts.strip) || [];
+    strip.forEach((x) => { text = text.replace(x, ""); });
+    return text;
+  }
+  // Pro hooks (the Siphon app): true here, so the dashboard and other cards are never limited
+  _proYears() { return true; }
+  // money on a log line: green for money in (a sale), red for money out (anything else with a price)
+  _moneyDir(d) { return d.type === "sale" ? "pos" : d.price != null && d.price !== "" && +d.price > 0 ? "neg" : ""; }
+  _logList(eid, logs, opts) {
+    if (!logs.length) return `<div class="muted">Nothing logged yet.</div>`;
+    const money = (html, d) => { const c = this._moneyDir(d); return c ? html.replace(/\$[\d,]+(?:\.\d+)?/, (m) => `<span class="${c} amtc">${m}</span>`) : html; };
+    return logs.map((l) => {
+      // one entry that can't be drawn must not stop the rest of the list
+      try {
+        const d = l._d || parse(l.description);
+        const conf = this._state.confirmDel === l.uid;
+        if (this._state.editLog === l.uid && !(opts && opts.noEdit)) return this._editLogHtml(l);
+        if (opts && opts.twoLine) {
+          const [top, amt, sub] = opts.twoLine(d);
+          return `<div class="logline two"><div><div class="l1"><b>${esc(top)}</b><span class="amt">${money(esc(amt), d)}</span></div><div class="muted small">${esc(sub)}</div>${d.note ? `<div class="muted small">${esc(d.note)}</div>` : ""}</div>
+          ${this._lineBtns(eid, l, conf)}</div>`;
+        }
+        const text = this._formatLog(l, opts);
+        const showNote = d.note && !String(text).includes(d.note);
+        return `<div class="logline"><div><div>${money(esc(text), d)}</div>${showNote ? `<div class="muted small">${esc(d.note)}</div>` : ""}</div>
+          ${this._lineBtns(eid, l, conf)}</div>`;
+      } catch (e) {
+        let btn = ""; try { btn = `<span class="lbtns"><button class="del ${this._state.confirmDel === l.uid ? "on" : ""}" data-del="${esc(l.uid)}" data-eid="${eid}" data-label="${esc(l.summary)}">${this._state.confirmDel === l.uid ? "Delete?" : "✕"}</button></span>`; } catch (e2) { /* no button */ }
+        return `<div class="logline"><div class="bad">⚠️ Can't Show This One</div>${btn}</div>`;
+      }
+    }).join("");
+  }
+  _lineBtns(eid, l, conf) {
+    const editBtn = this._canEditLog(l) ? `<button class="del" data-editlog="${esc(l.uid)}" data-eid="${eid}" aria-label="Edit ${esc(l.summary)}">✏️</button>` : "";
+    return `<span class="lbtns">${editBtn}<button class="del ${conf ? "on" : ""}" data-del="${esc(l.uid)}" data-eid="${eid}" data-label="${esc(l.summary)}" aria-label="${conf ? "Tap Again To Delete" : "Delete"} ${esc(l.summary)}">${conf ? "Tap Again" : "✕"}</button></span>`;
+  }
+  // ---- edit a log entry in place: fields come from the subclass ----
+  _editLogHeader(l) { return l.summary; }
+  _editLogHtml(l) {
+    const d = l._d || parse(l.description);
+    const f = this._editFields(d);
+    const val = (k) => this._editInput(k, d) ?? (k === "price" && d[k] != null && d[k] !== "" ? (+d[k]).toFixed(2).replace(/\.00$/, "") : d[k] ?? "");
+    return `<div class="logedit"><div class="muted small">Editing ${esc(this._editLogHeader(l))}</div>
+      ${f.map(([k, label, kind]) => kind === "select" ? `<label>${esc(label)}<select id="le_${esc(k)}">${(this._editOptions(k, d) || []).map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(this._editShown(k, d)) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`
+        : `<label>${esc(label)}<input id="le_${esc(k)}" ${kind === "num" ? 'inputmode="decimal"' : ""} ${k === "date" ? 'type="date"' : ""} value="${esc(val(k))}"></label>`).join("")}
+      <div class="row2" style="margin-top:10px"><button class="primary alt" id="lecancel">Cancel</button><button class="primary" id="lesave">Save</button></div></div>`;
+  }
+  _editOptions() { return []; }
+  // the value a select shows for an entry (a card can show a default for a value that was never saved)
+  _editShown(k, d) { return d[k] ?? ""; }
+  // a card can show a number field in another form than stored (null = as stored); a left-alone box is kept as saved
+  _editInput() { return null; }
+  // hooks: values this kind of entry can't lose, and a note for the Saved toast
+  _editRequired() { return []; }
+  // with _rules(): which number rule an Edit Entry field follows, and its name in a refusal
+  _numKind() { return "value"; }
+  _numLabel(k, label) { return label; }
+  _editNote() { return ""; }
+  // with _rules(): read one typed number of an Edit Entry field → { v } or { err }
+  _editNum(v, k, label) { return readNum(v, this._numKind(k), this._numLabel(k, label)); }
+  // a card's own check of the edited entry: the refusal to show, or ""
+  _editCheck() { return ""; }
+  async _saveLogEdit() {
+    const r = this.shadowRoot, s = this._state, eid = s.editLogEid;
+    const it = this._items(eid).find((x) => x.uid === s.editLog);
+    if (!it) { this._toast("⚠️ That Entry Is Gone (Deleted Elsewhere?)"); s.editLog = null; this._render(); return; }
+    const old = parse(it.description), d = { ...old };
+    for (const [k, label, kind] of this._editFields(old)) {
+      const el = r.getElementById(`le_${k}`); if (!el) continue;
+      const v = el.value.trim();
+      if (k === "date") {
+        if (this._rules()) { if (!(v === old.date && /^\d{4}-\d{2}-\d{2}$/.test(v)) && !this._okDate(v, { required: true })) return; }
+        else if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { this._refuse("Pick A Date"); return; }
+        if (v !== old.date) {
+          // keep the time-of-day part of the sort key, move the day
+          const off = old.sortKey != null && old.date ? old.sortKey - dayStartMs(old.date) : (old.ts || 0) % DAY;
+          d.date = v; d.sortKey = dayStartMs(v) + off;
+        }
+        continue;
+      }
+      // a select left on what it showed keeps the saved value as it is (or its absence)
+      if (kind === "select" && v === String(this._editShown(k, old))) continue;
+      if (v === "") { delete d[k]; continue; }
+      if (kind === "num" && this._rules()) {
+        // a value left exactly as it was shown is kept as saved (older entries may not fit today's rules)
+        const shown = this._editInput(k, old) ?? (k === "price" && old[k] != null && old[k] !== "" ? (+old[k]).toFixed(2).replace(/\.00$/, "") : String(old[k] ?? ""));
+        if (v === shown.trim()) continue;
+        const x = this._editNum(v, k, label); if (x.err) { this._toast(x.err); return; } d[k] = x.v;
+      }
+      else if (kind === "num") { const n = v.replace("$", ""); if (!/^\d+(\.\d+)?$/.test(n)) { this._refuse(`${label} Must Be A Number`); return; } d[k] = +n; }
+      else d[k] = v;
+    }
+    if (JSON.stringify(d) === JSON.stringify(old)) { this._toast("No Changes"); s.editLog = null; this._render(); return; }
+    const why = this._editCheck(d, old); if (why) { this._toast(why); return; }
+    const has = (o, k) => o[k] != null && o[k] !== "";
+    const lost = this._editRequired(d, old).find((k) => has(old, k) && !has(d, k));
+    if (lost) { const fl = this._editFields(old).find((x) => x[0] === lost); this._toast(`⚠️ ${fl ? fl[1] : lost} Can't Be Empty`); return; }
+    const noteTxt = this._editNote(old, d);
+    const summary = this._summaryFor(d, it.summary);
+    try {
+      const r = await this._commitEdit(eid, it, old, d, summary);
+      if (r && r.error) { this._toast(r.error); this._render(); return; } // refused: the editor stays open
+      this._toast(`✅ Saved: ${summary}${noteTxt}${(r && r.note) || ""}`); s.editLog = null;
+    } catch (e) { this._toast(`⚠️ Not Saved: ${e.message || e}`); }
+    this._render();
+  }
+  // saves an edited entry (a card can route it through a script that recounts something); returns {note?, error?} or throws
+  async _commitEdit(eid, it, old, d, summary) {
+    this._stamp(eid, d);
+    await this._hass.callService("todo", "update_item", { entity_id: eid, item: it.uid, rename: summary, description: JSON.stringify(d) });
+    return {};
+  }
+  // the toast for a script that refused or failed
+  _failTxt(err) { return `⚠️ Not Saved: ${err || "unknown error"}`; }
+
+  // keep typed values + scroll across re-renders
+  _snapshot() {
+    const keep = {}; const r = this.shadowRoot;
+    r.querySelectorAll("input, textarea, select").forEach((el) => { if (el.id) keep[el.id] = el.value; });
+    const ov = r.getElementById("ov");
+    const fo = this._focusKey(r.activeElement);
+    // the button that opened a popup, to give focus back to when it closes
+    if (!ov) this._opener = fo ? fo.sel : null;
+    return { keep, scroll: ov ? ov.scrollTop : null, focus: fo, hadOv: !!ov };
+  }
+  // a selector for a control that survives a redraw: its id, else its first data-* attribute
+  _focusKey(el) {
+    if (!el || !el.getAttribute || el === this.shadowRoot.host) return null;
+    const q = (n, v) => `[${n}="${String(v).replace(/["\\]/g, "\\$&")}"]`;
+    let sel = null;
+    if (el.id) sel = q("id", el.id);
+    else { const a = [...el.attributes].find((x) => x.name.startsWith("data-")); if (a) sel = q(a.name, a.value); }
+    if (!sel) return null;
+    let from = null, to = null; try { from = el.selectionStart; to = el.selectionEnd; } catch (e) { /* not a text box */ }
+    return { sel, from, to, inOv: !!(el.closest && el.closest("#ov")) };
+  }
+  _focusBack(snap) {
+    const r = this.shadowRoot, ov = r.getElementById("ov");
+    // the page behind a popup can't be reached with Tab or a screen reader
+    r.querySelectorAll("ha-card").forEach((c) => { if (ov) c.setAttribute("inert", ""); else c.removeAttribute("inert"); });
+    const go = (sel) => { if (!sel) return false; let el = null; try { el = r.querySelector(sel); } catch (e) { return false; } if (!el || el.disabled) return false; try { el.focus({ preventScroll: true }); } catch (e) { return false; } return true; };
+    // a popup just opened: focus goes into it, not back to the page behind
+    const intoPopup = ov && (!snap.hadOv || !(snap.focus && snap.focus.inOv));
+    if (!intoPopup && snap.focus && go(snap.focus.sel)) {
+      const el = r.activeElement; if (el && snap.focus.from != null) { try { el.setSelectionRange(snap.focus.from, snap.focus.to); } catch (e) { /* not a text box */ } }
+      return;
+    }
+    if (ov) { const t = r.getElementById("mtitle"); if (t) { try { t.focus({ preventScroll: true }); } catch (e) { /* no focus here */ } } return; }
+    if (snap.hadOv && this._opener) go(this._opener);
+  }
+  // Cards that name the popup / form on screen here get scroll and their own selects (_keepSelect) restored only within the same one.
+  _viewKey() { return null; }
+  _keepSelect() { return false; }
+  _restore(snap) {
+    const r = this.shadowRoot, vk = this._viewKey(), sameView = vk == null || vk === this._lastView;
+    this._lastView = vk;
+    // a date box still holding the old "today" moves on when the day changes
+    const today = todayStr(), was = this._today; this._today = today;
+    const skip = this._skipIds; this._skipIds = null; // one-shot: ids (RegExp) to leave as freshly drawn
+    Object.entries(snap.keep).forEach(([id, v]) => {
+      if (this._skipLe && id.startsWith("le_")) return;
+      if (skip && skip.test(id)) return;
+      const el = r.getElementById(id); if (!el) return;
+      if (el.tagName === "SELECT") {
+        if (!(id.startsWith("ed_") || id.startsWith("le_") || (sameView && this._keepSelect(id)))) return;
+        if (![...el.options].some((o) => o.value === v)) return;
+      } else if (el.type === "date" && was && was !== today && v === was) return;
+      el.value = v;
+    });
+    this._skipLe = false;
+    const ov = r.getElementById("ov"); if (ov && snap.scroll != null && sameView) ov.scrollTop = snap.scroll;
+    if (this._state.asking && this._state.askText) { const t = r.getElementById("asktext"); if (t) t.value = this._state.askText; }
+    this._focusBack(snap);
+    this._historySync();
+  }
+  // Phone/browser Back closes the popup instead of leaving the page. While any popup (#ov) is on screen the card owns exactly ONE
+  // extra history entry (same URL, only a state marker; no location-changed, so Home Assistant's router never sees it). Back (a popstate
+  // where our marker is gone) closes the top layer like ✕. Closing any other way pops the entry again. The standalone Android app
+  // handles Back itself (app.js sets ARC.appBack), so it never adds entries. Several cards on a page each use their own marker id.
+  _historySync() {
+    if (window.ARC && window.ARC.appBack) return;
+    const open = !!(this.shadowRoot && this.shadowRoot.getElementById("ov"));
+    if (open && !this._arcPushed) {
+      this._arcId = this._arcId || ("c" + Math.random().toString(36).slice(2));
+      const prev = history.state && typeof history.state === "object" ? history.state : {};
+      try { history.pushState({ ...prev, arcPopup: this._arcId }, ""); } catch (e) { return; }
+      this._arcPushed = true;
+      if (!this._onArcPop) this._onArcPop = () => this._arcPop();
+      window.addEventListener("popstate", this._onArcPop);
+    } else if (!open && this._arcPushed) {
+      this._arcPushed = false;
+      this._arcIgnore = (this._arcIgnore || 0) + 1;
+      history.back();
+    }
+  }
+  _arcPop() {
+    if (this._arcIgnore) { this._arcIgnore--; return; } // the popstate from our own history.back()
+    if (!this._arcPushed) return;
+    if (history.state && history.state.arcPopup === this._arcId) return; // our entry is still current
+    this._arcPushed = false; // Back already used it up
+    // one layer, like ✕; if the card refuses (unsaved edits, it toasts) the popup stays and the sync below puts the entry back
+    if (this._backdropClose("x") && !this._closeTo()) this._closeAll();
+    this._historySync();
+  }
+  _closeAll() {
+    Object.assign(this._state, { open: null, modal: null, confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, bcat: null, bfor: "", saleType: "Sold", saleFor: "", saleCat: null });
+    this._render();
+  }
+  // a tap outside a popup (how: "outside") or its ✕ ("x") closes it; a card can say no (typed text that isn't saved yet)
+  _backdropClose() { return true; }
+  _cancelOk() { return true; }
+  // a card can close part of a popup instead of all of it (true: done, already redrawn)
+  _closeTo() { return false; }
+  // a "tap again" that goes back after 5 seconds: still() says whether it is still armed, reset() puts the button back
+  _armFor(name, still, reset) {
+    const T = (this._armT = this._armT || {});
+    clearTimeout(T[name]);
+    T[name] = setTimeout(() => { if (still()) reset(); }, 5000);
+    (this._armAt = this._armAt || {})[name] = Date.now();
+  }
+  // a second tap within half a second of arming is the same double tap, not a confirm
+  _armFresh(name) { return !!(this._tapTrusted && this._armAt && Date.now() - (this._armAt[name] || 0) < 500); }
+  _bindCommon(askService) {
+    const r = this.shadowRoot, s = this._state;
+    r.getElementById("askbtn")?.addEventListener("click", () => this._ask(askService));
+    r.getElementById("asktext")?.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); this._ask(askService); } });
+    r.getElementById("ansclose")?.addEventListener("click", () => { s.answer = null; s.askConv = null; this._render(); });
+    const close = () => this._closeAll();
+    r.getElementById("close")?.addEventListener("click", () => { if (this._backdropClose("x") && !this._closeTo()) close(); });
+    const ov = r.getElementById("ov"); if (ov) ov.addEventListener("click", (e) => { if (e.target === ov && this._backdropClose("outside") && !this._closeTo()) close(); });
+    const openBuy = () => { Object.assign(s, { modal: "buy", bcat: null, bfor: this._soleFor(), bwhatSel: null, bsup: false, bsupName: "", bsupTouched: false, open: null, editing: null, editLog: null, confirmDel: null }); this._render(); };
+    const openSale = () => { Object.assign(s, { modal: "sale", saleType: "Sold", saleFor: this._soleFor(), saleCat: null, saleWhat: null, open: null, editing: null, editLog: null, confirmDel: null }); this._render(); };
+    r.getElementById("buyopen")?.addEventListener("click", openBuy);
+    r.getElementById("moneybuy")?.addEventListener("click", openBuy);
+    r.getElementById("saleopen")?.addEventListener("click", openSale);
+    r.getElementById("moneysale")?.addEventListener("click", openSale);
+    r.getElementById("moneyyear")?.addEventListener("change", (e) => { s.moneyYear = e.target.value; this._render(); });
+    r.getElementById("moneypro")?.addEventListener("click", () => this._getPro("years"));
+    r.getElementById("moneyopen")?.addEventListener("click", () => { Object.assign(s, { modal: "money", open: null, editing: null, editLog: null, confirmDel: null, moneySaleN: 20, moneyBuyN: 20 }); this._render(); });
+    r.getElementById("salemore")?.addEventListener("click", () => { s.moneySaleN = Math.max(20, +s.moneySaleN || 20) + 20; this._render(); });
+    r.getElementById("buymore")?.addEventListener("click", () => { s.moneyBuyN = Math.max(20, +s.moneyBuyN || 20) + 20; this._render(); });
+    r.querySelectorAll("[data-del]").forEach((el) => el.addEventListener("click", () => {
+      if (s.confirmDel === el.dataset.del) { if (!this._armFresh("del")) this._removeLog(el.dataset.eid, el.dataset.del, el.dataset.label); }
+      else {
+        // "Delete?" only stays armed for 5 seconds; only the buttons change, both ways (typing elsewhere is left alone)
+        // every copy of that row's button (the Money popup and the page behind it can both show one)
+        const btns = (id) => [...this.shadowRoot.querySelectorAll("[data-del]")].filter((x) => x.dataset.del === id);
+        const off = (id) => btns(id).forEach((b) => { b.textContent = "✕"; b.classList.remove("on"); });
+        const was = s.confirmDel, uid = el.dataset.del; s.confirmDel = uid;
+        if (was) off(was);
+        btns(uid).forEach((b) => { b.textContent = "Delete?"; b.classList.add("on"); });
+        this._armFor("del", () => s.confirmDel === uid, () => {
+          s.confirmDel = null; off(uid);
+        });
+      }
+    }));
+    r.querySelectorAll("[data-editlog]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { editLog: el.dataset.editlog, editLogEid: el.dataset.eid, confirmDel: null }); this._skipLe = true; this._render(); }));
+    r.getElementById("lecancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; s.editLog = null; this._render(); });
+    r.getElementById("lesave")?.addEventListener("click", () => this._saveLogEdit());
+    r.getElementById("layoutundo")?.addEventListener("click", () => this._layoutUndo());
+    r.querySelectorAll("[data-nav]").forEach((el) => el.addEventListener("click", () => {
+      history.pushState(null, "", el.dataset.nav); window.dispatchEvent(new CustomEvent("location-changed"));
+    }));
+  }
+}
+
+const STYLE = `
+ha-card { padding: 16px; }
+.head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+@media (max-width: 560px) { .head { flex-direction: column; } .hbtns { width: 100%; flex-wrap: wrap; justify-content: stretch; } .hbtns button { flex: 1 1 auto; min-width: 0; padding-left: 6px; padding-right: 6px; } .hbtns.four { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 440px) { .hbtns:not(.four) button { flex: 1 1 auto; } .head .hbtns button { font-size: .86em; padding-left: 3px; padding-right: 3px; letter-spacing: -.01em; } }
+.title { font-size: 1.5em; font-weight: 700; }
+.big { font-size: 1.15em; font-weight: 600; margin-top: 2px; }
+.muted { color: var(--secondary-text-color); font-size: .9em; }
+.small { font-size: .8em; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; }
+.tile { text-align: left; border: 1px solid var(--divider-color); border-left: 5px solid var(--divider-color); border-radius: 12px; padding: 10px 12px; background: var(--card-background-color); color: var(--primary-text-color); cursor: pointer; font: inherit; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; }
+.tile:active { transform: scale(.98); }
+.st-ok { border-left-color: var(--success-color, #43a047); }
+.st-due { border-left-color: var(--warning-color, #ffa000); }
+.st-late { border-left-color: var(--error-color, #db4437); }
+.st-blue { border-left-color: #4f8bd6; }
+.st-planned { border-left-color: var(--secondary-text-color); border-style: dashed; }
+.tname { font-weight: 700; font-size: 1.05em; }
+.tstat { margin-top: 4px; font-size: .92em; font-weight: 600; }
+.tsub { margin-top: 2px; font-size: .8em; color: var(--secondary-text-color); }
+.sens { margin-top: 4px; font-size: .85em; }
+.in { color: var(--success-color, #43a047); } .out { color: var(--warning-color, #ffa000); font-weight: 600; }
+.badge { display: inline-block; margin-top: 4px; font-size: .75em; padding: 2px 6px; border-radius: 8px; background: var(--secondary-background-color); }
+.badge.warn { background: rgba(255,160,0,.18); color: var(--warning-color, #ffa000); }
+.banner { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(255,160,0,.15); color: var(--warning-color, #ffa000); font-weight: 600; }
+button.primary { background: var(--primary-color); color: var(--text-primary-color, #fff); border: none; border-radius: 10px; padding: 10px 14px; font: inherit; font-weight: 600; cursor: pointer; white-space: normal; overflow-wrap: break-word; }
+button.primary.alt { background: var(--secondary-background-color); color: var(--primary-text-color); border: 1px solid var(--divider-color); }
+button.primary.small { padding: 6px 10px; font-size: .85em; }
+button.primary:disabled, .qb:disabled { opacity: .5; }
+button.wide { width: 100%; margin-top: 10px; }
+.sect { margin: 16px 0 6px; font-weight: 700; text-transform: uppercase; font-size: .78em; letter-spacing: .06em; color: var(--secondary-text-color); cursor: default; }
+.sect.sect-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+details summary.sect { cursor: pointer; }
+.sect2 { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 8px; font-weight: 700; font-size: 1.05em; }
+.sect2 { flex-wrap: wrap; column-gap: 8px; } .sect2 > button { white-space: nowrap; margin-left: auto; }
+.kv { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--divider-color); font-size: .93em; }
+.kv > span:first-child { color: var(--secondary-text-color); white-space: nowrap; }
+/* Money "By …" rows: on a phone the name always sits on its own line with the figures under it */
+@media (max-width: 480px) { .kv.kv-stack { flex-direction: column; align-items: stretch; gap: 2px; } .kv.kv-stack > span:first-child, .kv.kv-stack > span:last-child { flex: none; max-width: none; white-space: normal; } }
+.kv span:last-child { text-align: right; }
+.notes { margin-top: 10px; padding: 10px; border-radius: 10px; background: var(--secondary-background-color); white-space: pre-wrap; font-size: .9em; line-height: 1.4; }
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 999; display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: max(24px, calc(env(safe-area-inset-top, 0px) + 8px)) 8px var(--arc-overlay-bottom, 24px); }
+.modal { background: var(--card-background-color, #1c1c1c); color: var(--primary-text-color); border-radius: 16px; padding: 16px; width: 100%; max-width: 560px; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
+.modal.small { max-width: 420px; }
+.mhead { display: flex; justify-content: space-between; align-items: center; }
+.mtitle { font-size: 1.35em; font-weight: 700; }
+.msub { color: var(--secondary-text-color); margin-top: 2px; font-size: .9em; }
+.x { background: none; border: none; color: var(--primary-text-color); font-size: 1.4em; cursor: pointer; padding: 4px 8px; }
+.quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; margin: 10px 0 4px; }
+.quick.two { grid-template-columns: 1fr 1fr; }
+@media (min-width: 561px) { .quick.two { grid-template-columns: repeat(4, 1fr); } }
+.qb { border: 1px solid var(--divider-color); border-radius: 10px; padding: 12px 4px; background: var(--secondary-background-color); color: var(--primary-text-color); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; min-height: 44px; }
+select, input, textarea { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 6px; border-radius: 10px; border: 1px solid var(--divider-color); background: var(--secondary-background-color); color: var(--primary-text-color); font: inherit; }
+input[type=checkbox] { width: auto; margin: 0 6px 0 0; }
+label { display: block; margin-top: 10px; font-size: .9em; }
+label.chk { display: flex; align-items: center; }
+.row2 { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; margin-top: 6px; }
+.row2 > * { flex: 1; margin-top: 0; }
+.row2 button { flex: 0 1 auto; max-width: 100%; }
+/* two fields side by side: labels at the top, inputs on one line even when one label wraps */
+.row2 > label { display: flex; flex-direction: column; justify-content: space-between; min-width: min(100%, calc(8ch + 22px)); }
+.logline { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; padding: 6px 0; border-bottom: 1px solid var(--divider-color); font-size: .9em; }
+.del { background: none; border: 1px solid transparent; color: var(--secondary-text-color); border-radius: 8px; cursor: pointer; padding: 2px 8px; font: inherit; white-space: nowrap; }
+.del.on { color: var(--error-color, #db4437); border-color: var(--error-color, #db4437); font-weight: 600; }
+.ask { display: flex; gap: 8px; align-items: stretch; margin-bottom: 10px; }
+.ask textarea { flex: 1; margin-top: 0; resize: vertical; }
+.answer { padding: 12px; border-radius: 12px; background: var(--secondary-background-color); margin-bottom: 12px; line-height: 1.4; }
+.ahead { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.good { margin: 6px 0; font-weight: 600; color: var(--success-color, #43a047); }
+.bad { margin: 6px 0; font-weight: 600; color: var(--warning-color, #ffa000); }
+.fzgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.fz { display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid var(--divider-color); border-radius: 12px; }
+.fz.low { border-color: var(--warning-color, #ffa000); }
+.fllist { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.flrow { display: flex; gap: 10px; align-items: flex-start; text-align: left; width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--divider-color); border-radius: 12px; }
+.flinfo { cursor: pointer; }
+.flbtns { display: flex; gap: 8px; margin-top: 6px; }
+.flnum { min-width: 24px; height: 24px; border-radius: 50%; background: var(--primary-color, #888); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .85em; }
+.flmain { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.fzn { font-size: 1.4em; font-weight: 700; text-align: right; flex: none; white-space: nowrap; }
+.wchart { width: 100%; height: auto; display: block; margin-top: 4px; }
+.hbtns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+/* wide screens: header buttons sit beside the title and wrap to a second row when there isn't room (large text) */
+/* wide screens: the title keeps room for about 18 characters; buttons that don't fit beside it go under it */
+@media (min-width: 561px) { .head { flex-wrap: wrap; } .head > div:first-child { flex: 1 1 18ch; min-width: min(18ch, 100%); } .hbtns { flex: 0 1 auto; max-width: 100%; flex-wrap: wrap; margin-left: auto; } }
+.foot { display: flex; justify-content: flex-start; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 16px; }
+.foot .footarch { margin-left: auto; }
+.logline.two > div:first-child { flex: 1 1 auto; min-width: 0; }
+.logline.two .l1 { display: flex; justify-content: space-between; gap: 10px; }
+.logline.two .amt { white-space: nowrap; font-weight: 600; }
+.link { background: none; border: none; color: var(--primary-color); font: inherit; cursor: pointer; padding: 6px 0; }
+.link.small { font-size: inherit; padding: 0; }
+.link.danger { color: var(--error-color, #db4437); }
+/* fingers need more room than a mouse pointer */
+.dym { margin: 8px 0; padding: 10px; border: 1px solid var(--t-warn, #e8a640); border-radius: 12px; display: flex; flex-direction: column; gap: 8px; }
+.dym .dymq { font-weight: 600; } .catline { margin: 2px 0 10px; } .amtc { font-weight: 600; }
+.first { text-align: center; padding: 18px 14px; margin-top: 12px; border: 1px solid var(--t-line, var(--divider-color)); border-radius: 12px; }
+@media (pointer: coarse) { button.link, button.del, button.primary.small, button.x { min-height: 40px; min-width: 40px; } button.link.small { padding: 0 6px; } }
+.pos { color: var(--success-color, #43a047); } .neg { color: var(--error-color, #db4437); } .warnc { color: var(--warning-color, #ffa000); }
+.seg { display: flex; gap: 6px; margin-top: 4px; }
+.segb { flex: 1; border: 1px solid var(--divider-color); border-radius: 8px; padding: 6px; background: var(--secondary-background-color); color: var(--primary-text-color); font: inherit; cursor: pointer; }
+.segb.on { background: var(--primary-color); color: var(--text-primary-color, #fff); border-color: var(--primary-color); }
+.hist { width: 100%; height: 80px; margin-top: 4px; border-radius: 8px; background: var(--secondary-background-color); }
+.logedit { padding: 10px; margin: 6px 0; border: 1px solid var(--primary-color); border-radius: 10px; }
+.lbtns { display: flex; gap: 2px; flex: 0 0 auto; }
+.kv.gear button { margin-top: 4px; }
+button.money { width: 100%; text-align: left; background: var(--card-background-color); color: var(--primary-text-color); font: inherit; cursor: pointer; }
+.money.slim { align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; }
+.yrpick { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+.yrpick select { flex: 1 1 auto; min-width: 0; }
+.money { display: flex; gap: 24px; align-items: flex-end; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--divider-color); border-radius: 12px; margin-bottom: 4px; }
+/* overflow guards: long unbroken text wraps instead of pushing buttons off screen or making a popup wider than the screen */
+.modal { min-width: 0; }
+.mhead { gap: 8px; }
+.mtitle, .tile, .logline > div:first-child, .kv > span { min-width: 0; }
+.mtitle, .msub, .tname, .tsub, .tstat, .banner, .logline > div:first-child, .kv > span:last-child, .dym { overflow-wrap: anywhere; }
+.tile > * { max-width: 100%; }
+.x, .lbtns { flex: none; }
+.qb { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dym button { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
+`;
+
+Object.assign(ARC, {
+  nameKey, nameMatch,
+  habitatTgt, resolveTgt, targetsAt,
+  prettyY, prettyIn, noteTxt, prettyRange, realDate, readNum, readDate, NUM_RULES,
+  esc, parse, DAY, todayStr, dnum, dstr, addDays, daysBetween, nextSat, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG,
+  DISPLAY_NAMES, readSensor, loadHist, histChartHtml, RoomCardBase, STYLE, _loaded: true,
+});
+})();

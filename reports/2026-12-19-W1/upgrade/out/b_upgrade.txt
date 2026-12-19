@@ -1,0 +1,178 @@
+build 83 = c16fc48; backup: 3 tanks, 22 log, 1 supplies, photos key present: false
+
+=== B1. fresh phone: first screen ===
+    card shown? true | data page shown? false | welcome: Welcome To SiphonAdd a tank to start logging water changes, tests, feeding, livestock and spending. Everything is saved on this phone.➕ Add Your First Tank🐟 Try Sample Tanks
+    buttons on the first screen: 🧾 Purchase | 💵 Sale | 🔍 | ➕ Tank | 💰 MoneyPurchases & Sales › | ➕ Add Your First Tank | 🐟 Try Sample Tanks | ➕ Supply | ⬇️ Export | ⚙️ Backup & Phone Data
+
+=== B2. import the build-82 backup ===
+• [phone 1] ⚙️ Backup & Phone Data
+    Restore card: Restore A Backup Have a backup? Choose the file, or paste its text here. To make one, open Siphon and tap Export, then Share. 📂 Import File 📋 Paste Backup CancelCheck Backup
+• [phone 1] 📂 Import File (siphon-backup-2026-12-18.json)
+    Preview shown? true | Backup Found 3Tanks 22Log Entries 1Supplies 3 active, 0 archived · made Dec 18, 2026, 9:00 PM CancelImport
+• [phone 1] Tap "Import"
+    (no toast)
+    Message: ✅ Imported 3 tanks, 22 log entries and 1 supply.
+    On This Phone: On This Phone 3Tanks 22Log Entries 1Supplies 3 active, 0 archived · imported Dec 19, 2026, 10:00 AM · backup made Dec 18, 2026, 9:00 PM ↩️ Undo Last Sync On This Phone Automatic Backup: None Yet (Made Weekly) ↩️ Restore Automatic Backup 📤 Share Automatic Backup
+• [phone 1] Tap "🐟 Open Siphon"
+    after import: {
+ "Planted 40": {
+  "live": "Neon Tetra=11, Otocinclus=3, Harlequin Rasbora=4",
+  "plants2": null,
+  "note": "Background plants:\n1. Rotala rotundifolia (from the club auction)\n2. Ludwigia sp. 'Super Red'\n3. Hygrophila polysperma, Vallisneria spiralis x3\nMid: Cryptocoryne wendtii (brown), Anubias nana petite on the trunk; Java fern (Windelov) on the trunk\nFront: Monte Carlo carpet. Staurogyne repens added Oct. 31\nFloating: red root floaters, salvinia"
+ },
+ "Shrimp 10": {
+  "live": "Cherry Shrimp=35, Nerite Snail=2",
+  "plants2": null,
+  "note": "Java moss on the wood, Subwassertang\nBuce sp. (Kedagang) emersed\nMarimo balls x4\nhornwort (floating, needs trimming every week"
+ },
+ "Quarantine 5": {
+  "live": "Harlequin Rasbora=4",
+  "plants2": null,
+  "note": ""
+ }
+}
+    main page tiles: Planted 40 WC In 3d Last WC 4d Ago · 30% 11 Neon Tetra, 4 Harlequin Rasbora +1
+      Shrimp 10 No Water Change Logged 35 Cherry Shrimp, 2 Nerite Snail
+      Quarantine 5 No Water Change Logged 4 Harlequin Rasbora
+    log entries on phone: 22 (backup had 22)
+
+=== B3. plant review: Planted 40 ===
+• [phone 1] Open Planted 40
+    Tank Map section: Planted 40✕ WC In 3d · Next Tue, Dec 22 📷 Add Photo💧 20% WC💧 30% WC💧 50% WC 🍽️ Fed📊 Test🧽 Filter✂️ Trim💊 Treat🧪 Easy Green StatusLast Water ChangeTue, Dec 15 · 30% Last Filter Clean— Last TestedTue, Dec 15 (4d Ago) Last FedTue, Dec 15 StartedNot Recorded (✏️ Edit to add) LivestockNeon Tetra11 📷Otocinclus3 📷Harlequin Rasbora4 📷Counts come from the log: Added, Birth, Loss, Sale and Count
+    info rows about plants: ["PlantsBackground plants: 1. Rotala rotundifolia (from the club auction) 2. Ludwigia sp. 'Super Red' 3. Hygrophila polysperma, Vallisneria spiralis x3 Mid: Cryptocoryne wendtii (brown), Anubias nana petite on the trunk; Java fern (Windelov) on the trunk Front: Monte Carlo carpet. Staurogyne repens added Oct. 31 Floating: red root floaters, salvinia"]
+• [phone 1] Tap "🌱 Check 11 Plants From Your Notes"
+    now showing: Edit Planted 40 | review panel: Found 11 Plants In Your Notes: Check ThemRead from your Plants note (the note is kept). Nothing is saved until you tap Save, and you can change any of them first. Rotala rotundifoliafrom the club auctionLudwigia sp. 'Super Red'Hygrophila polyspermaVallisneria spiralisx3Cryptocoryne wendtiibrownAnubias nana petite On Wood · EmersedJava fernWindelov On Wood · EmersedMonte Carlo carpetStaurogyne repensadded Oct. 31red root floaters Floatingsalvinia Floating Start EmptyUse These 11
+    review rows (11):
+      Rotala rotundifoliafrom the club auction
+      Ludwigia sp. 'Super Red'
+      Hygrophila polysperma
+      Vallisneria spiralisx3
+      Cryptocoryne wendtiibrown
+      Anubias nana petite On Wood · Emersed
+      Java fernWindelov On Wood · Emersed
+      Monte Carlo carpet
+      Staurogyne repensadded Oct. 31
+      red root floaters Floating
+      salvinia Floating
+    grid labels: ["<i class=\"on\"></i><i class=\"on\"></i><i class=\"on\"></i><i></i><i></i><i></i><i></","<i class=\"on\"></i><i class=\"on\"></i><i class=\"on\"></i><i></i><i></i><i></i><i></","<i class=\"on\"></i><i class=\"on\"></i><i class=\"on\"></i><i></i><i></i><i></i><i></","<i class=\"on\"></i><i class=\"on\"></i><i class=\"on\"></i><i></i><i></i><i></i><i></","<i></i><i></i><i></i><i class=\"on\"></i><i class=\"on\"></i><i class=\"on\"></i><i></","<i></i><i></i><i></i><i class=\"on\"></i><i class=\"on\"></i><i class=\"on\"></i><i></","<i></i><i></i><i></i><i class=\"on\"></i><i class=\"on\"></i><i class=\"on\"></i><i></","<i></i><i></i><i></i><i></i><i></i><i></i><i class=\"on\"></i><i class=\"on\"></i><i","<i></i><i></i><i></i><i></i><i></i><i></i><i class=\"on\"></i><i class=\"on\"></i><i","<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>","<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>"]
+    plants note box still in More Notes? false 
+• [phone 1] Tap "Use These 11"
+    toast: 11 Plants Listed. Check Them, Then Save.
+    list now:
+      Edit Rotala rotundifolia / Rotala rotundifolia
+      Edit Ludwigia sp. 'Super Red' / Ludwigia sp. 'Super Red'
+      Edit Hygrophila polysperma / Hygrophila polysperma
+      Edit Vallisneria spiralis / Vallisneria spiralis
+      Edit Cryptocoryne wendtii / Cryptocoryne wendtii
+      Edit Anubias nana petite / Anubias nana petiteOn Wood · Emersed
+      Edit Java fern / Java fernOn Wood · Emersed
+      Edit Monte Carlo carpet / Monte Carlo carpet
+      Edit Staurogyne repens / Staurogyne repens
+      Edit red root floaters / red root floatersFloating
+      Edit salvinia / salviniaFloating
+• [phone 1] Fix Monte Carlo carpet: rename to Monte Carlo
+• [phone 1] Save (Edit Tank)
+    toast: ✅ Saved Planted 40
+    saved plants2: [{"n":"Rotala rotundifolia","c":["bl","bc","br"],"t":[],"note":"from the club auction"},{"n":"Ludwigia sp. 'Super Red'","c":["bl","bc","br"],"t":[]},{"n":"Hygrophila polysperma","c":["bl","bc","br"],"t":[]},{"n":"Vallisneria spiralis","c":["bl","bc","br"],"t":[],"note":"x3"},{"n":"Cryptocoryne wendtii","c":["ml","mc","mr"],"t":[],"note":"brown"},{"n":"Anubias nana petite","c":["ml","mc","mr"],"t":["wood","emersed"]},{"n":"Java fern","c":["ml","mc","mr"],"t":["wood","emersed"],"note":"Windelov"},{"n":"Monte Carlo","c":["fl","fc","fr"],"t":[]},{"n":"Staurogyne repens","c":["fl","fc","fr"],"t":[],"note":"added Oct. 31","added":"2026-10-31"},{"n":"red root floaters","c":[],"t":["floating"]},{"n":"salvinia","c":[],"t":["floating"]}]
+    Plants note kept? "Background plants:\n1. Rotala rotundifolia (from the club auction)\n2. Ludwigia
+    tank popup Tank Map: Planted 40✕ WC In 3d · Next Tue, Dec 22 📷 Add Photo💧 20% WC💧 30% WC💧 50% WC 🍽️ Fed📊 Test🧽 Filter✂️ Trim💊 Treat🧪 Easy Green StatusLast Water ChangeTue, Dec 15 · 30% Last Filter Clean— Last TestedTue, Dec 15 (4d Ago) Last FedTue, Dec 15 StartedNot Recorded (✏️ Edit to add) LivestockNeon Tetra11 📷Otocinclus3 📷Harlequin Rasbora4 📷Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.Tank MapBack LeftRotala rotundifoliaLudwigia sp. 'Super Red'Hygrophila polyspermaVallisneria spiralisBack CenterRotala rotundifoliaLudwigia sp. 'Super Red'Hygrophila polyspermaVallisneria spiralisBack RightRotala rotundifoliaLudw
+    info rows about plants now: ["Plants NoteBackground plants: 1. Rotala rotundifolia (from the club auction) 2. Ludwigia sp. 'Super Red' 3. Hygrophila polysperma, Vallisneria spiralis x3 Mid: Cryptocoryne wendtii (brown), Anubias nana petite on the trunk; Java fern (Windelov) on the trunk Front: Monte Carlo carpet. Staurogyne repens added Oct. 31 Floating: red root floaters, salvinia"]
+
+=== B4. plant review: Shrimp 10 ===
+• [phone 1] Open Shrimp 10
+    Tank Map section: Shrimp 10✕ No Water Change Logged 📷 Add Photo💧 20% WC💧 30% WC💧 50% WC 🍽️ Fed📊 Test🧽 Filter✂️ Trim💊 Treat🧪 Dosed StatusLast Water Change— Last Filter Clean— Last Tested— Last FedTue, Dec 15 StartedNot Recorded (✏️ Edit to add) LivestockCherry Shrimp35 📷Nerite Snail2 📷Counts come from the l
+• [phone 1] Tap "🌱 Check 6 Plants From Your Notes"
+    review rows:
+      Java moss on the wood
+      Subwassertang
+      Buce sp.Kedagang On Wood · Emersed
+      Marimo ballsx4
+      hornwortfloating
+      needs trimming every week
+• [phone 1] Tap "Use These 6"
+    toast: 6 Plants Listed. Check Them, Then Save.
+• [phone 1] Save (Edit Tank)
+    toast: ✅ Saved Shrimp 10
+    saved plants2: [{"n":"Java moss on the wood","c":[],"t":[]},{"n":"Subwassertang","c":[],"t":[]},{"n":"Buce sp.","c":[],"t":["wood","emersed"],"note":"Kedagang"},{"n":"Marimo balls","c":[],"t":[],"note":"x4"},{"n":"hornwort","c":[],"t":[],"note":"floating"},{"n":"needs trimming every week","c":[],"t":[]}]
+    Quarantine 5 (no note) shows a review? false
+
+=== B5. photos ===
+    tank photo button: 📷 Add Photo (Add Photo: Planted 40)
+• [phone 1] 📷 Add Photo (tank)
+    toast: ✅ Photo Saved
+    livestock row photo buttons: Add Photo: Neon Tetra → row:planted-40:r-planted-40-neontetra | Add Photo: Otocinclus → row:planted-40:r-planted-40-otocinclus | Add Photo: Harlequin Rasbora → row:planted-40:r-planted-40-harlequinrasbora
+• [phone 1] 📷 Neon Tetra row
+    toast: ✅ Photo Saved
+    Tank Map plant buttons: Rotala rotundifolia | Ludwigia sp. 'Super Red' | Hygrophila polysperma | Vallisneria spiralis | Rotala rotundifolia | Ludwigia sp. 'Super Red' | Hygrophila polysperma | Vallisneria spiralis | Rotala rotundifolia | Ludwigia sp. 'Super Red' | Hygrophila polysperma | Vallisneria spiralis | Cryptocoryne wendtii | Anubias nana petite | Java fern | Cryptocoryne wendtii | Anubias nana petite | Java fern | Cryptocoryne wendtii | Anubias nana petite
+• [phone 1] Tap Rotala rotundifolia on the Tank Map
+    plant history: Rotala rotundifolia📷 Close WhereBack Left, Back Center, Back Right AddedNot Recorded Notefrom the club auction TrimsNone Logged Yet
+• [phone 1] 📷 Rotala (from its history)
+    toast: ✅ Photo Saved
+    thumbnails painted in the popup: tank:planted-40:img row:planted-40:r-planted-40-neontetra:img row:planted-40:r-planted-40-otocinclus:empty row:planted-40:r-planted-40-harlequinrasbora:empty plant:planted-40:pl-mxu8xadb8mee1:img
+    photos on phone 1: plant:planted-40:pl-mxu8xadb8mee1, row:planted-40:r-planted-40-neontetra, tank:planted-40
+
+=== B6. export a backup with photos ===
+    Export button at the bottom of the main page? true ⬇️ Export
+• [phone 1] ⬇️ Export
+    Export popup: Export✕ Spreadsheet files (CSV) open in Excel, Google Sheets or Numbers. Full LogEvery entry, one row each (22)ShareCopy Sales & PurchasesOne year, for taxes2026ShareCopy Full BackupTanks, log and supplies (JSON)ShareCopy Photos Stay On This Device (Included In Exported Backups)
+• [phone 1] Full Backup → Share
+    toast: ✅ Shared siphon-backup-2026-12-19.json
+    exports/siphon-backup-2026-12-19.json: 14.6 KB, 3 tanks, 22 log, photos: 3 (plant:planted-40:pl-mxu8xadb8mee1, row:planted-40:r-planted-40-neontetra, tank:planted-40)
+    share sheet got: [{"title":"siphon-backup-2026-12-19.json","files":["exports/siphon-backup-2026-12-19.json"]}]
+
+=== C1. second fresh phone imports it ===
+• [phone 2] ⚙️ Backup & Phone Data
+    Restore card: Restore A Backup Have a backup? Choose the file, or paste its text here. To make one, open Siphon and tap Export, then Share. 📂 Import File 📋 Paste Backup CancelCheck Backup
+• [phone 2] 📂 Import File (siphon-backup-2026-12-19.json)
+    Preview shown? true | Backup Found 3Tanks 22Log Entries 1Supplies 3 active, 0 archived · made Dec 19, 2026, 12:00 PM · 3 photos (added to this phone's photos; none are removed) CancelImport
+• [phone 2] Tap "Import"
+    (no toast)
+    Message: ✅ Imported 3 tanks, 22 log entries and 1 supply. 3 photos restored.
+    On This Phone: On This Phone 3Tanks 22Log Entries 1Supplies 3 active, 0 archived · imported Dec 19, 2026, 1:00 PM · backup made Dec 19, 2026, 12:00 PM ↩️ Undo Last Sync On This Phone Automatic Backup: None Yet (Made Weekly) ↩️ Restore Automatic Backup 📤 Share Automatic Backup
+• [phone 2] Tap "🐟 Open Siphon"
+    phone 1: {"Planted 40":{"live":"Neon Tetra=11, Otocinclus=3, Harlequin Rasbora=4","plants2":"Rotala rotundifolia[blbcbr]; Ludwigia sp. 'Super Red'[blbcbr]; Hygrophila polysperma[blbcbr]; Vallisneria spiralis[blbcbr]; Cryptocoryne wendtii[mlmcmr]; Anubias nana petite[mlmcmr|wood+emersed]; Java fern[mlmcmr|wood+emersed]; Monte Carlo[flfcfr]; Staurogyne repens[flfcfr]; red root floaters[|floating]; salvinia[|floating]","note":"Background plants:\n1. Rotala rotundifolia (from the club auction)\n2. Ludwigia sp. 'Super Red'\n3. Hygrophila polysperma, Vallisneria spiralis x3\nMid: Cryptocoryne wendtii (brown), Anubias nana petite on the trunk; Java fern (Windelov) on the trunk\nFront: Monte Carlo carpet. Staurogyne repens added Oct. 31\nFloating: red root floaters, salvinia"},"Shrimp 10":{"live":"Cherry Shrimp=35, Nerite Snail=2","plants2":"Java moss on the wood[]; Subwassertang[]; Buce sp.[|wood+emersed]; Marimo balls[]; hornwort[]; needs trimming every week[]","note":"Java moss on the wood, Subwassertang\nBuce sp. (Kedagang) emersed\nMarimo balls x4\nhornwort (floating, needs trimming every week"},"Quarantine 5":{"live":"Harlequin Rasbora=4","plants2":null,"note":""}}
+    phone 2: {"Planted 40":{"live":"Neon Tetra=11, Otocinclus=3, Harlequin Rasbora=4","plants2":"Rotala rotundifolia[blbcbr]; Ludwigia sp. 'Super Red'[blbcbr]; Hygrophila polysperma[blbcbr]; Vallisneria spiralis[blbcbr]; Cryptocoryne wendtii[mlmcmr]; Anubias nana petite[mlmcmr|wood+emersed]; Java fern[mlmcmr|wood+emersed]; Monte Carlo[flfcfr]; Staurogyne repens[flfcfr]; red root floaters[|floating]; salvinia[|floating]","note":"Background plants:\n1. Rotala rotundifolia (from the club auction)\n2. Ludwigia sp. 'Super Red'\n3. Hygrophila polysperma, Vallisneria spiralis x3\nMid: Cryptocoryne wendtii (brown), Anubias nana petite on the trunk; Java fern (Windelov) on the trunk\nFront: Monte Carlo carpet. Staurogyne repens added Oct. 31\nFloating: red root floaters, salvinia"},"Shrimp 10":{"live":"Cherry Shrimp=35, Nerite Snail=2","plants2":"Java moss on the wood[]; Subwassertang[]; Buce sp.[|wood+emersed]; Marimo balls[]; hornwort[]; needs trimming every week[]","note":"Java moss on the wood, Subwassertang\nBuce sp. (Kedagang) emersed\nMarimo balls x4\nhornwort (floating, needs trimming every week"},"Quarantine 5":{"live":"Harlequin Rasbora=4","plants2":null,"note":""}}
+    tanks/livestock/plants/notes equal? true
+    log equal? true (22 vs 22)
+    plant ids and upd equal? true
+    photos on phone 2: 3 plant:planted-40:pl-mxu8xadb8mee1, row:planted-40:r-planted-40-neontetra, tank:planted-40 | same as phone 1? true
+    thumbnails painted on phone 2: tank:planted-40:img row:planted-40:r-planted-40-neontetra:img row:planted-40:r-planted-40-otocinclus:empty row:planted-40:r-planted-40-harlequinrasbora:empty
+    Rotala history on phone 2: Rotala rotundifolia📷 Close WhereBack Left, Back Center, Back Right AddedNot Recorded Notefrom the club auction TrimsNone Logged Yet | thumb: img
+
+=== C2. import the same file again on phone 2 (doubling?) ===
+• [phone 2] ⚙️ Backup & Phone Data
+    Restore card: Restore A Backup Have a backup? Choose the file, or paste its text here. To make one, open Siphon and tap Export, then Share. 📂 Import File 📋 Paste Backup CancelCheck Backup
+• [phone 2] 📂 Import File (siphon-backup-2026-12-19.json)
+    Preview shown? true | Backup Found 3Tanks 22Log Entries 1Supplies 3 active, 0 archived · made Dec 19, 2026, 12:00 PM · 3 photos (added to this phone's photos; none are removed) · this replaces everything on the phone now CancelReplace Everything
+• [phone 2] Tap "Replace Everything"
+    (no toast)
+    Message: ✅ Imported 3 tanks, 22 log entries and 1 supply. 0 photos restored. Changed your mind? Undo Last Import is on this page.
+    On This Phone: On This Phone 3Tanks 22Log Entries 1Supplies 3 active, 0 archived · imported Dec 19, 2026, 1:00 PM · backup made Dec 19, 2026, 12:00 PM ↩️ Undo Last Import Copy saved Dec 19, 2026, 1:00 PM, just before a backup was imported. Undoing puts the phone back as it was then (anything logged here since is l
+• [phone 2] Tap "🐟 Open Siphon"
+    photos after a second import: 3 | tanks: 3 | log: 22
+
+=== C3. phone 2 logs a Loss on the Neon row: does its photo stay? ===
+• [phone 2] Loss: 1 Neon Tetra
+    toast: ✅ Logged: Sat, Dec 19 · Planted 40 · Loss · Neon Tetra · 1
+    Neon row thumb: row:planted-40:r-planted-40-neontetra:img row:planted-40:r-planted-40-otocinclus:empty row:planted-40:r-planted-40-harlequinrasbora:empty
+
+=== C4. phone 1 re-imports the OLD build-82 file over its reviewed plants (Replace Everything) ===
+• [phone 1] ⚙️ Backup & Phone Data
+    Restore card: Restore A Backup Have a backup? Choose the file, or paste its text here. To make one, open Siphon and tap Export, then Share. 📂 Import File 📋 Paste Backup CancelCheck Backup
+• [phone 1] 📂 Import File (siphon-backup-2026-12-18.json)
+    Preview shown? true | Backup Found 3Tanks 22Log Entries 1Supplies 3 active, 0 archived · made Dec 18, 2026, 9:00 PM · this replaces everything on the phone now CancelReplace Everything
+• [phone 1] Tap "Replace Everything"
+    (no toast)
+    Message: ✅ Imported 3 tanks, 22 log entries and 1 supply. Changed your mind? Undo Last Import is on this page.
+    On This Phone: On This Phone 3Tanks 22Log Entries 1Supplies 3 active, 0 archived · imported Dec 19, 2026, 1:00 PM · backup made Dec 18, 2026, 9:00 PM ↩️ Undo Last Import Copy saved Dec 19, 2026, 1:00 PM, just before a backup was imported. Undoing puts the phone back as it was then (anything logged here since is lo
+• [phone 1] Tap "🐟 Open Siphon"
+    Planted 40 plants2 after: none (review offered again) | photos kept: 3
+• [phone 1] ⚙️ Backup & Phone Data
+    Export / orphan line on data page: On This Phone 3Tanks 22Log Entries 1Supplies 3 active, 0 archived · imported Dec 19, 2026, 1:00 PM · backup made Dec 18, 2026, 9:00 PM ↩️ Undo Last Import Copy saved Dec 19, 2026, 1:00 PM, just before a backup was imported. Undoing puts the phone back as it was then (anything logged here since is lo
+• [phone 1] ⬇️ Export
+    Export popup now: Export✕ Spreadsheet files (CSV) open in Excel, Google Sheets or Numbers. Full LogEvery entry, one row each (22)ShareCopy Sales & PurchasesOne year, for taxes2026ShareCopy Full BackupTanks, log and supplies (JSON)ShareCopy Photos Stay On This Device (Included In Exported Backups)1 Photo Not Attached To Anything🗑️ Delete
+
+errors: []
+
+findings flagged by the script:
+  (none)

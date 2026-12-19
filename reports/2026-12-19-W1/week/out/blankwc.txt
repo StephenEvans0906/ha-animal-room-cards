@@ -1,0 +1,5 @@
+second tank form shows the 🔔/📋 question? false · hint: Blank or 0: no reminders; the tank still shows days since the last water change.
+saved wcDays: 0
+tile after a WC: Second Last WC Today · 30% No Livestock Listed
+Tank Details: Water ChangesOnly As Needed (No Schedule) 
+Jan 18 tile: Second Last WC 30d Ago · 30% No Livestock Listed · header: All Tanks Current · shown: 

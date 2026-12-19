@@ -1,0 +1,53 @@
+=== Before ===
+Otocinclus count in store: 5
+Money popup: Money✕ ShowAll TimeThis Year (2026)All Time In$25 from 1 saleAll Time Spent$217.99Net−$192.99This Year In$25This Year Spent$217.99Every SaleDecember 2026 · $25Cherry Shrimp × 10$25Dec 9 · Shrimp Rack 10 · → Club ✏️✕By TankShrimp Rack 10$25 in (10 sold) · $40 spent · −$15Dec 9Betta Bowl$15 spentQT 10$25 spentPlanted 29$48 spentGeneral$89.99 spentSpending By CategoryEquipment$89.99Fish$88Shrimp$40Every Purchase (6)Fluval 207 Filter$89.99Dec 9 · GeneralSpare for the QT ✏️✕Betta × 1$15Dec 3 · Betta Bowl · Livestock Added ✏️✕Kuhli Loach × 5$25Dec 3 · QT 10 · Livestock AddedClub auction, Señor Díaz's tank ✏️✕Cherry Shrimp × 20$40Dec 3 · Shrimp Rack 10 · Livestock Added ✏️✕Otocinclus × 6$18Dec 3 · Planted 29 · Livestock AddedFrom Petco, look thin ✏️✕Neon Tetra × 12$30Dec 3 · Planted 29 · Livestock Added ✏️✕BuyersClub$25 · last Dec 9Shrimp Rack 10 🧾 Purchase💵 Sale ⬇️ Export Money On The Main P
+Main page head: 🐟 Siphon1 WC Due · 1 Dose Due3 tanks. Tap one to log or see its setup. 🧾 Purchase💵 Sale🔍➕ Tank In This Year$25 Spent This Year$217.99 Net This Year−$192.99 Sold: Shrimp $25Spent: Equipment $89.99 · Fish $88 · Shrimp $40Tap For Details › Fish Planted 29 WC In 5d Last WC 2d Ago · 30% 11 Neon Tetra, 5 Otocinclus +1 🧪 Dose Due QT 10 No Water Change Logged Kuhli Loach Shrimp💧 Change Shrimp Rack 1
+
+=== 1. Edit: Search 'otocinclus' → Added entry → count 6 → 5, price $18 → $15 ===
+   [Livestock] Otocinclus | 5 · Planted 29
+   [Log] Dec 7 · Planted 29 · Loss · Otocinclus · 1 | Found behind the filter
+   [Log] Dec 3 · Planted 29 · Added · Otocinclus · 6 · $18 | From Petco, look thin
+  now: [Planted 29 · editor open · neighbourhood view]
+  editor: Date=[2026-12-03]  Tank=[Planted 29]  What Happened=[Added]  What=[Otocinclus]  How Many=[6]  Total Price $=[18]  Note=[From Petco, look thin]
+• change How Many to 5 and Total to 15, tap Save
+    toast: ✅ Saved: Thu, Dec 3 · Planted 29 · Added · Otocinclus · 5 · $15 · Otocinclus Now 4
+  now: [Planted 29 · neighbourhood view]
+  Otocinclus in store: 4 (expected 4: 5 added − 1 lost)
+  tank popup livestock: Neon Tetra11 / Otocinclus4 / Kuhli Loach5
+  Recent lines with Otocinclus: [ 'Dec 3 · Added · Otocinclus · 5 · $15From Petco, look thin ✏️✕' ]
+  back in: [Search q="otocinclus"]
+   [Livestock] Otocinclus | 4 · Planted 29
+   [Log] Dec 7 · Planted 29 · Loss · Otocinclus · 1 | Found behind the filter
+   [Log] Dec 3 · Planted 29 · Added · Otocinclus · 5 · $15 | From Petco, look thin
+  Money popup after: Money✕ ShowAll TimeThis Year (2026)All Time In$25 from 1 saleAll Time Spent$214.99Net−$189.99This Year In$25This Year Spent$214.99Every SaleDecember 2026 · $25Cherry Shrimp × 10$25Dec 9 · Shrimp Rack 10 · → Club ✏️✕By TankShrimp Rack 10$25 in (10 sold) · $40 spent · −$15Dec 9Betta Bowl$15 spentQT 10$25 spentPlanted 29$45 spentGeneral$89.99 spentSpending By CategoryEquipment$89.99Fish$85Shrimp$40Every Purchase (6)Fluval 207 Filter$89.99Dec 9 · GeneralSpare for the QT ✏️✕Betta × 1$15Dec 3 · Betta Bowl · Livestock Added ✏️✕Kuhli Loach × 5$25Dec 3 · QT 10 · Livestock AddedClub auction, Señor Díaz's tank ✏️✕Cherry Shrimp × 20$40Dec 3 · Shrimp Rack 10 · Livestock Added ✏️✕Otocinclus × 5$15Dec 3 · Planted 29 · Livestock AddedFrom Petco, look thin ✏️✕Neon Tetra × 12$30Dec 3 · Planted 29 · Livestock Added ✏️✕BuyersClub$25 · last Dec 9Shrimp Rack 10 🧾 Purchase💵 Sale ⬇️ Export Money On The Main P
+  tank opened normally, Recent lines with Otocinclus: [] | shown: Showing the newest 12 of 25
+
+=== 2. Edit the date: Search 'cloudy' → note → date one day earlier → Save ===
+• date 2026-12-05 → 2026-12-04, Save
+    toast: ✅ Saved: Fri, Dec 4 · Planted 29 · Note
+  now: [Planted 29 · neighbourhood view] | entry still in the neighbourhood list? yes
+  back in: [Search q="cloudy"]
+   [Log] Dec 4 · Planted 29 · Note | Water a bit cloudy after the rescape
+
+=== 3. Delete: Search 'behind the filter' → Loss Otocinclus → delete it ===
+  now: [Planted 29 · editor open · neighbourhood view] | ✕ for this entry while the editor is open: 0 | editor buttons: Cancel, Save
+• tap Cancel on the editor  (no toast)
+  now: [Planted 29 · neighbourhood view] | ✕ for this entry: 1 [ '"✕" aria="Delete 2026-12-07 · Planted 29 · Loss · Otocinclus · 1"' ]
+• tap ✕ on the Loss line  (no toast)
+  button now: [ 'Delete?' ]
+• tap it again
+    toast: 🗑️ Deleted: Mon, Dec 7 · Planted 29 · Loss · Otocinclus · 1 · Otocinclus Now 5
+  now: [Planted 29] | Otocinclus in store: 5 (expected 5) | livestock: Neon Tetra11 / Otocinclus5 / Kuhli Loach5
+  back in: [Search q="behind the filter"]
+   No Matches
+  an Undo button anywhere: none
+
+=== 4. Delete a General purchase: Search 'fluval' → Money editor → delete ===
+  now: [Money · editor open] | ✕ for it while editing: 1
+  after Cancel ✕ for it: 2 | Money shows: Money✕ ShowAll TimeThis Year (2026)All Time In$25 from 1 saleAll Time Spent$214.99Net−$189.99This Year In$25This Year Spent$214.99Every SaleDecember 2026 · $25Cherry Shrimp × 10$25Dec 9 · Shrimp Rack 10 · → Club ✏️✕By TankShrimp Rack 10$25 in (10 sold) · $40 spent · −$15Dec 9Betta Bowl$15 spentQT 10$25 spentPlanted 29$45 spentGeneral$89.99 spentSpending By CategoryEquipment$89.99Fish$85Shrimp$40Every Purchase (6)Fluval 207 Filter$89.99Dec 9 · GeneralSpare for the QT ✏️✕Betta × 1$15Dec 3 · Betta 
+• ✕ twice on the Fluval line
+    toast: 🗑️ Deleted: Wed, Dec 9 · General · Purchase · Fluval 207 Filter · $89.99
+  Fluval in the log: false | now: [Money]
+  back in: [Search q="fluval"]
+   No Matches
+  Money popup after: Money✕ ShowAll TimeThis Year (2026)All Time In$25 from 1 saleAll Time Spent$125Net−$100This Year In$25This Year Spent$125Every SaleDecember 2026 · $25Cherry Shrimp × 10$25Dec 9 · Shrimp Rack 10 · → Club ✏️✕By TankShrimp Rack 10$25 in (10 sold) · $40 spent · −$15Dec 9Betta Bowl$15 spentQT 10$25 spentPlanted 29$45 spentSpending By CategoryFish$85Shrimp$40Every Purchase (5)Betta × 1$15Dec 3 · Betta Bowl · Livestock Added ✏️✕Kuhli Loach × 5$25Dec 3 · QT 10 · Livestock AddedClub auction, Señor Díaz's tank ✏️✕Cherry Shrimp × 20$40Dec 3 · Shrimp Rack 10 · Livestock Added ✏️✕Otocinclus × 5$15Dec 3 · P

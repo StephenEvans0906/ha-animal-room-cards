@@ -1,0 +1,29 @@
+=== 1. Search 'kuhli' → Moved In → How Many 5 → 4 ('one died on the way') ===
+  before: Planted 29=5, Shrimp Rack 10=-, QT 10=0, Betta Bowl=- | QT 10 · Moved Out · Kuhli Loach · 5 [count 5] / Planted 29 · Moved In · Kuhli Loach · 5 [count 5]
+  editor: Editing Sun, Dec 13 · Planted 29 · Moved In · Kuhli Loach · 5 
+    Date=[2026-12-13]  Tank=[Planted 29]  What Happened=[Moved In]  What=[Kuhli Loach]  How Many=[5]  Total Price $=[]  Note=[Moved from QT 10]
+  What Happened options: Water Change, Test, Fed, Loss, Birth, Berried, Molt, Filter Clean, Dose, Treatment, Sale, Purchase, Count, Moved In, Note, Trim
+• How Many → 4, Save
+    toast: ✅ Saved: Sun, Dec 13 · Planted 29 · Moved In · Kuhli Loach · 4 · Kuhli Loach Now 4
+  after: Planted 29=4, Shrimp Rack 10=-, QT 10=0, Betta Bowl=- | QT 10 · Moved Out · Kuhli Loach · 5 [count 5] / Planted 29 · Moved In · Kuhli Loach · 4 [count 4]
+
+=== 1b. …then delete that edited Moved In (Cancel not needed: from Recent, ✕ twice) ===
+• ✕ twice on the edited Moved In
+    toast: 🗑️ Deleted: Sun, Dec 13 · Planted 29 · Moved In · Kuhli Loach · 4 · Tank Put Back · Other Half Not Found: Check QT 10
+  after: Planted 29=-, Shrimp Rack 10=-, QT 10=0, Betta Bowl=- | QT 10 · Moved Out · Kuhli Loach · 5 [count 5]
+
+=== 2. Search 'kuhli' → Moved Out → How Many 5 → 3 ===
+  editor: Date=[2026-12-13]  Tank=[QT 10]  What Happened=[Moved Out]  What=[Kuhli Loach]  How Many=[5]  Note=[Moved to Planted 29]
+• How Many → 3, Save
+    toast: ✅ Saved: Sun, Dec 13 · QT 10 · Moved Out · Kuhli Loach · 3 · Kuhli Loach Now 2
+  after: Planted 29=5, Shrimp Rack 10=-, QT 10=2, Betta Bowl=- | QT 10 · Moved Out · Kuhli Loach · 3 [count 3] / Planted 29 · Moved In · Kuhli Loach · 5 [count 5]
+
+=== 3. Search 'kuhli' → Moved In → delete it (Cancel, ✕ twice) ===
+• ✕ twice on Moved In
+    toast: 🗑️ Deleted The Move: 5 Kuhli Loach Back In QT 10
+  after: Planted 29=-, Shrimp Rack 10=-, QT 10=5, Betta Bowl=- | (no move entries left)
+
+=== 4. Search 'behind the filter' → Loss Otocinclus 1 → How Many 9 (only 6 were added) ===
+• How Many → 9, Save
+    toast: ⚠️ Only 6 Otocinclus On Mon, Dec 7: Check The Date
+  Otocinclus: 5 | editor still open? true

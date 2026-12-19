@@ -1,0 +1,55 @@
+=== 1. 📋 Paste Backup ===
+• [phone] ⚙️ Backup & Phone Data
+• [phone] 📋 Paste Backup
+• [phone] paste + Check Backup
+    preview: Backup Found 3Tanks 22Log Entries 1Supplies 3 active, 0 archived · made Dec 18, 2026, 9:00 PM CancelImport
+• [phone] Import
+    message: ✅ Imported 3 tanks, 22 log entries and 1 supply.
+    visible on the data page after a first import on an empty phone: back="🐟 Open Siphon"
+    'On This Phone' text: 3 active, 0 archived · imported Dec 19, 2026, 10:00 AM · backup made Dec 18, 2026, 9:00 PM | auto: Automatic Backup: None Yet (Made Weekly)
+    Search 'rotala' right after the import (before any review): No Matches
+
+=== 2. review up, Save without choosing; Cancel ===
+• [phone] Save (review still up, nothing chosen)
+    toast: No Changes
+    plants2 now:  | popup: Planted 40
+    review still offered? true
+• [phone] Use These, then Cancel
+    toast: 11 Plants Listed. Check Them, Then Save.
+    toast: Discarded Changes
+    after Cancel: Planted 40 | plants2: 
+
+=== 3. plant photo during the review, then Cancel ===
+• [phone] open Rotala rotundifolia
+    photo button in the plant editor during review: Add Photo: Rotala rotundifolia → plant:planted-40:pl-mxu8xb90mv98j
+• [phone] 📷 (plant, unsaved list)
+    toast: ✅ Photo Saved
+• [phone] Cancel Edit Tank
+    toast: Discarded Changes
+    photos on phone: plant:planted-40:pl-mxu8xb90mv98j | plants2 saved: 
+• [phone] ⬇️ Export (to see the orphan line)
+    Export popup: Export✕ Spreadsheet files (CSV) open in Excel, Google Sheets or Numbers. Full LogEvery entry, one row each (22)ShareCopy Sales & PurchasesOne year, for taxes2026ShareCopy Full BackupTanks, log and supplies (JSON)ShareCopy Photos Stay On This Device (Included In Exported Backups)1 Photo Not Attached To Anything🗑️ Delete
+• [phone] review again, Use These, Save
+    toast: ✅ Saved Planted 40
+    plant thumbs painted:  | photo key was plant:planted-40:pl-mxu8xb90mv98j
+
+=== 4. Shrimp 10 Tank Map after Use These (no section words in the note) ===
+    Tank Map: Tank MapOn WoodBuce sp.EmersedBuce sp.Not Placed YetJava moss on the woodSubwassertangMarimo ballshornwortneeds trimming every weekWater TestsNot Tested Yet: Temp, pH, Ammonia, Nitrite, Nitrate, GH, KHNo tests logged yet. Tap 📊 Test to log one.✏️ Edit to pick a water preset and set targets. Log SomethingWater ChangeTestFedLossBirthBerriedMoltFilter CleanDoseTreatmentSalePurchaseCountAddedNoteTrim NoteDate Log RecentDec 15 · Birth · Cherry Shrimp · 15 ✏️✕Dec 15 · Fed ✏️✕Dec 14 · Fed ✏️✕Dec 13 · Fed ✏️✕Dec 12 · Added · Nerite Snail · 2 ✏️✕Dec 12 · Added · Cherry Shrimp · 20 ✏️✕Dec 12 · Fed ✏️✕ 
+
+=== 5. the old Plants note after the review ===
+    tank popup rows: ["Plants NoteJava moss on the wood, Subwassertang Buce sp. (Kedagang) emersed Marimo balls x4 hornwort (floating, needs trimming every week"]
+    an editable Plants note box in Edit Tank? false | More Notes summary: More Notes (Stock, Equipment, Lights, Notes)
+    search 'trimming' (a word only in the note and the bogus plant): Plantsneeds trimming every week Shrimp 10
+    search 'kedagang' (only in a plant's note): No Matches
+
+=== 6. restore the build-82 file over the reviewed tanks, review again ===
+• [phone] 📷 Ludwigia (history)
+    toast: ✅ Photo Saved
+• [phone] ⚙️ Backup & Phone Data
+    preview: Backup Found 3Tanks 22Log Entries 1Supplies 3 active, 0 archived · made Dec 18, 2026, 9:00 PM · this replaces everything on the phone now CancelReplace Everything
+• [phone] Tap "Replace Everything"
+    Ludwigia's photo key before: plant:planted-40:pl-mxu8xcijhoip5 | Ludwigia's id now: pl-mxu8xg8907x4s | photo shows? false
+• [phone] ⬇️ Export
+    Export popup: Export✕ Spreadsheet files (CSV) open in Excel, Google Sheets or Numbers. Full LogEvery entry, one row each (22)ShareCopy Sales & PurchasesOne year, for taxes2026ShareCopy Full BackupTanks, log and supplies (JSON)ShareCopy Photos Stay On This Device (Included In Exported Backups)2 Photos Not Attached To Anything🗑️ Delete
+
+errors: []

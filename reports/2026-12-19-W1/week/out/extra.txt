@@ -1,0 +1,41 @@
+
+## S1: Remind Me Every 7 Days, no Started date, no WC logged
+  toasts: ✅ Reminders Every 7 Days / ✅ Added Living Room 29
+  2026-12-26: shown "(none)" · header "All Tanks Current" · Living Room 29 (st-none): No Water Change Logged | No Livestock Listed
+  2026-12-27: shown "(none)" · header "All Tanks Current" · Living Room 29 (st-none): No Water Change Logged | No Livestock Listed
+  2026-12-30: shown "(none)" · header "All Tanks Current" · Living Room 29 (st-none): No Water Change Logged | No Livestock Listed
+FAIL S1 a WC reminder by day 7 (Dec 26) for a tank set to Remind Me Every 7 Days :: (none)
+FAIL S1 the tile or header says a WC is due on Dec 30 (11 days, no WC ever) :: All Tanks Current · Living Room 29 (st-none): No Water Change Logged | No Livestock Listed
+  popup sub: "No Water Change Logged"
+
+## S2: everything logged at 7:30, then the 9:00 reminder
+  7:30 pending today: 1 Feeding Due
+PASS S2 no 'Feeding Due' reminder at 9:00 after feeding at 7:30 :: (none)
+
+## S3: Move all 6 Guppy out of a quarantine tank
+• QT 5: Move 6 Guppy to Main 40  → ✅ Moved 6 Guppy To Main 40
+  QT 5 (st-ok): Nerite Snail, Guppy
+FAIL S3 the QT tile doesn't list Guppy after all 6 left :: QT 5 (st-ok): Nerite Snail, Guppy
+  popup livestock: Livestock🩺 Quarantine Tank: 7 Days From Each Added / Move In.Nerite SnailNot Counted Guppy0 ✅ Quarantine DoneCounts come
+
+## S4: three rising nitrate readings
+  header "All Tanks Current" · Planted 20 (st-none): No Water Change Logged | No Livestock Listed | 📈 Nitrate Rising
+FAIL S4 header mentions the rising nitrate shown on the tile :: All Tanks Current
+FAIL S4 a tile with a warning badge isn't left grey (st-none) :: Planted 20 (st-none): No Water Change Logged | No Livestock Listed | 📈 Nitrate Rising
+
+## S5: 3-day course, dose skipped on day 2
+  2026-12-20: shown 2026-12-20 09:00 "1 Treatment Due" · treatment box: "Treatment💊 KanaplexDay 2 Of 3Ends Mon, Dec 21 💊 Dosed TodayEnd Course" · tile "QT 10 (st-due): No Livestock Listed | 💊 Kanaplex Day 2 Of 3"
+  2026-12-21: shown 2026-12-21 09:00 "1 Treatment Due" · treatment box: "Treatment💊 KanaplexDay 3 Of 3Ends Mon, Dec 21 💊 Dosed TodayEnd Course" · tile "QT 10 (st-due): No Livestock Listed | 💊 Kanaplex Day 3 Of 3"
+  2026-12-22: shown (none) · treatment box: "(none)" · tile "QT 10 (st-ok): No Livestock Listed"
+  popup on Dec 22 mentions the course: true · RecentDec 21 · Dose · Kanaplex ✏️✕Dec 19 · Dose · Kanaplex ✏️✕Dec 19 · Treatment · Kanaplex · 3 Days ✏️✕ Tank DetailsWater ChangesOnly As Needed (No Schedule) ✏️ Edit↪️ Move🗄️ Archive
+FAIL S5 on day 3 something says a day of the course was missed (Dec 20)
+
+## S6: two quarantine rows, badge and dates
+  2026-12-21: shown (none) · tile "QT 10 (st-ok): 8 Harlequin Rasbora, 4 Otocinclus | 🩺 Quarantine: 1 Day Left" · rows: Harlequin Rasbora8 🩺 Clear On Tue, Dec 22Otocinclus4 🩺 Clear On Fri, Dec 25
+  2026-12-22: shown (none) · tile "QT 10 (st-ok): 8 Harlequin Rasbora, 4 Otocinclus | 🩺 Quarantine: 3 Days Left" · rows: Harlequin Rasbora8 ✅ Quarantine DoneOtocinclus4 🩺 Clear On Fri, Dec 25
+  2026-12-23: shown (none) · tile "QT 10 (st-ok): 8 Harlequin Rasbora, 4 Otocinclus | 🩺 Quarantine: 2 Days Left" · rows: Harlequin Rasbora8 ✅ Quarantine DoneOtocinclus4 🩺 Clear On Fri, Dec 25
+  2026-12-25: shown (none) · tile "QT 10 (st-ok): 8 Harlequin Rasbora, 4 Otocinclus" · rows: Harlequin Rasbora8 ✅ Quarantine DoneOtocinclus4 ✅ Quarantine Done
+FAIL S6 the popup says when each fish went in (In Since / Day N)
+FAIL S6 a reminder said quarantine ended (Harlequin Dec 22, Otocinclus Dec 25) :: (none)
+
+1 pass, 8 fail

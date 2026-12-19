@@ -1,0 +1,26 @@
+=== For comparison: log a Loss of 13 Neon Tetra in Planted 29 (it has 11) today ===
+  Loss of 13: [ '⚠️ Only 11 Neon Tetra In Planted 29' ]
+
+=== Edit the Added: How Many 5 → 2, Save ===
+  before: Planted 29=5, Shrimp Rack 10=-, QT 10=0, Betta Bowl=-
+• Edit the Added: How Many 5 → 2, Save
+    toast: ✅ Saved: Thu, Dec 3 · QT 10 · Added · Kuhli Loach · 2 · $25
+  after:  Planted 29=5, Shrimp Rack 10=-, QT 10=0, Betta Bowl=-  | editor still open? false
+
+=== Edit the Added: Tank QT 10 → Shrimp Rack 10, Save ===
+  before: Planted 29=5, Shrimp Rack 10=-, QT 10=0, Betta Bowl=-
+• Edit the Added: Tank QT 10 → Shrimp Rack 10, Save
+    toast: ✅ Saved: Thu, Dec 3 · Shrimp Rack 10 · Added · Kuhli Loach · 5 · $25 · Kuhli Loach Now 5
+  after:  Planted 29=5, Shrimp Rack 10=5, QT 10=0, Betta Bowl=-  | editor still open? false
+
+=== Edit the Added: Date → Dec 18 (after the move), Save ===
+  before: Planted 29=5, Shrimp Rack 10=-, QT 10=0, Betta Bowl=-
+• Edit the Added: Date → Dec 18 (after the move), Save
+    toast: ✅ Saved: Fri, Dec 18 · QT 10 · Added · Kuhli Loach · 5 · $25 · Kuhli Loach Now 5
+  after:  Planted 29=5, Shrimp Rack 10=-, QT 10=5, Betta Bowl=-  | editor still open? false
+
+=== Cancel, then delete the Added (✕ twice) ===
+  before: Planted 29=5, Shrimp Rack 10=-, QT 10=0, Betta Bowl=-
+• Cancel, then delete the Added (✕ twice)
+    toast: 🗑️ Deleted: Thu, Dec 3 · QT 10 · Added · Kuhli Loach · 5 · $25 · Tank Not Changed
+  after:  Planted 29=5, Shrimp Rack 10=-, QT 10=0, Betta Bowl=-  | editor still open? false

@@ -1,0 +1,50 @@
+Main page text: 🐟 Siphon1 WC Due · 1 Dose Due3 tanks. Tap one to log or see its setup. 🧾 Purchase💵 Sale🔍➕ Tank In This Year$25 Spent This Year$217.99 Net This Year−$192.99 Sold: Shrimp $25Spent: Equipment $89.99 · Fish $88 · Shrimp $40Tap For Details › Fish Planted 29 WC In 5d Last WC 2d Ago · 30% 11 Neon Tetra, 5 Otocinclus +1 🧪 Dose Due QT 10 No Water Change Logged Kuhli Loach Shrimp💧 Change Shrimp Rack 10 WC Overdue 2d Last WC 9d Ago · 20% 18 shrimp 🥚 Breeding Supplies➕ SupplyNo supplies tracked yet. Add food, filter media, test kits and meds to get low-stock and expiry flags.Not Tied To A TankDec 9 · Purchase · Fluval 207 Filter · $89.99Spare for the QT ✏️✕Archived: Betta Bowl ⬇️ Export
+Archived on the main page: [ '<button> Betta Bowl' ]
+
+Planted 29 popup sections in order: Status | Livestock | Tank Map | Water Tests | 📈 Graph | Regular Doses | Log Something | Recent | Tank Details
+Recent (first view): 12 lines
+   Dec 19 · Fed
+   Dec 17 · Dose · Easy Green · 2 pumps
+   Dec 17 · Water Change · 30%
+   Dec 16 · Filter Clean
+   Dec 16 · Fed
+   Dec 15 · Dose · Easy Green · 2 pumps
+   Dec 15 · Count · Neon Tetra · 11One missing, maybe eaten
+   Dec 14 · Test · Nitrate 30 ppm
+   Dec 14 · Fed
+   Dec 13 · Moved In · Kuhli Loach · 5Moved from QT 10
+   Dec 12 · Dose · Easy Green · 2 pumps
+   Dec 10 · Dose · Easy Green · 2 pumps
+Under the list: Showing the newest 12 of 25 | button: Show More
+• Show More #1  (no toast)
+   lines now: 24 | under: Showing the newest 24 of 25
+• Show More #2  (no toast)
+   lines now: 25 | under: (no more button)
+Oldest lines: [
+  'Dec 4 · Fed',
+  'Dec 3 · Added · Otocinclus · 6 · $18From Petco, look thin',
+  'Dec 3 · Added · Neon Tetra · 12 · $30'
+]
+Livestock row: Neon Tetra11 | tappable bits: none
+Livestock row: Otocinclus5 | tappable bits: none
+Livestock row: Kuhli Loach5 | tappable bits: none
+Tap on 'Neon Tetra' name: popup changed? false
+
+Plant buttons in the Tank Map: Java Fern, Rotala 'Blood Red', Rotala 'Blood Red', Rotala 'Blood Red', Süßwassertang, Java Fern, Monte Carlo
+Tank Map text:  Seen from above, back of the tank at the top. Tap a plant for its history. | On WoodJava Fern | Removed | Removed Dec 18
+• tap plant Rotala  (no toast)
+   history: Rotala 'Blood Red' Close WhereBack Left, Back Center, Back Right AddedThu, Dec 3 Trims1 · Last Tue, Dec 8 Tue, Dec 8Rotala 'Blood Red' · 20 stems, 10 sold
+• tap plant Java Fern  (no toast)
+   history: Java Fern Close WhereBack Left · On Wood AddedThu, Dec 3 TrimsNone Logged Yet
+• tap plant Süßwassertang  (no toast)
+   history: Süßwassertang Close WhereMiddle Center AddedMon, Dec 14 TrimsNone Logged Yet
+• tap plant Monte Carlo  (no toast)
+   history: Monte Carlo Close WhereFront Left, Front Center AddedThu, Dec 3 RemovedFri, Dec 18 TrimsNone Logged Yet
+store plants2: [{"name":"Java Fern","added":"2026-12-03","cells":["bl"],"tags":["wood"]},{"name":"Rotala 'Blood Red'","added":"2026-12-03","cells":["bl","bc","br"],"tags":[]},{"name":"Monte Carlo","added":"2026-12-03","gone":"2026-12-18","cells":["fl","fc"],"tags":[]},{"name":"Süßwassertang","added":"2026-12-14","cells":["mc"],"tags":[]}]
+• Close plant history  (no toast)
+plant history open? false
+Android back with plant history open → [main page]
+
+Shrimp Rack 10 recent: Dec 17 · Fed / Dec 10 · Water Change · 20% / Dec 9 · Sale · Cherry Shrimp · 10 · $25 · → Club / Dec 6 · Birth · Cherry Shrimp · 8 / Dec 4 · Fed / Dec 3 · Added · Cherry Shrimp · 20 · $40
+
+Archived Betta Bowl popup: Betta Bowl✕ Archived 🗄️ Archived. Its history is kept.♻️ Unarchive StatusLast Water Change— Last Filter Clean— Last Tested— Last Fed— StartedNot Recorded (✏️ Edit to add) LivestockBetta0 Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.Water TestsNot Tested Yet: Temp, pH, Ammonia, Nitrite, Nitrate, GH, KHNo tests logged yet. Tap 📊 Test to log one.✏️ Edit to pick a water preset and set targets. Log SomethingWater ChangeTestFedLossBirthBerriedMoltFilter CleanDoseTreatmentSalePurchaseCountAddedNoteTrim NoteDate Lo

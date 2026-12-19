@@ -1,0 +1,233 @@
+Today: 2026-12-19
+Search button on the main page: "🔍" aria-label="Search" title=""
+Search popup: Search✕ | placeholder: Tanks, Livestock, Plants, Log | focus on box? sq
+
+🔍 "neon"
+   [Livestock] Neon Tetra | 11 · Planted 29
+   [Log] Dec 15 · Planted 29 · Count · Neon Tetra · 11 | One missing, maybe eaten
+   [Log] Dec 3 · Planted 29 · Added · Neon Tetra · 12 · $30 | 
+
+🔍 "Neon Tetra"
+   [Livestock] Neon Tetra | 11 · Planted 29
+   [Log] Dec 15 · Planted 29 · Count · Neon Tetra · 11 | One missing, maybe eaten
+   [Log] Dec 3 · Planted 29 · Added · Neon Tetra · 12 · $30 | 
+
+🔍 "neons"
+   No Matches
+
+🔍 "tetras"
+   No Matches
+
+🔍 "neon planted"
+   [Livestock] Neon Tetra | 11 · Planted 29
+   [Log] Dec 15 · Planted 29 · Count · Neon Tetra · 11 | One missing, maybe eaten
+   [Log] Dec 3 · Planted 29 · Added · Neon Tetra · 12 · $30 | 
+
+🔍 "oto"
+   [Livestock] Otocinclus | 5 · Planted 29
+   [Log] Dec 7 · Planted 29 · Loss · Otocinclus · 1 | Found behind the filter
+   [Log] Dec 3 · Planted 29 · Added · Otocinclus · 6 · $18 | From Petco, look thin
+
+🔍 "otocinclus"
+   [Livestock] Otocinclus | 5 · Planted 29
+   [Log] Dec 7 · Planted 29 · Loss · Otocinclus · 1 | Found behind the filter
+   [Log] Dec 3 · Planted 29 · Added · Otocinclus · 6 · $18 | From Petco, look thin
+
+🔍 "otocinlcus"
+   No Matches
+
+🔍 "kuhli"
+   [Livestock] Kuhli Loach | 5 · Planted 29
+   [Livestock] Kuhli Loach | 0 · QT 10
+   [Log] Dec 13 · Planted 29 · Moved In · Kuhli Loach · 5 | Moved from QT 10
+   [Log] Dec 13 · QT 10 · Moved Out · Kuhli Loach · 5 | Moved to Planted 29
+   [Log] Dec 3 · QT 10 · Added · Kuhli Loach · 5 · $25 | Club auction, Señor Díaz's tank
+
+🔍 "kuhli loaches"
+   No Matches
+
+🔍 "cherry"
+   [Livestock] Cherry Shrimp | 18 · Shrimp Rack 10
+   [Log] Dec 9 · Shrimp Rack 10 · Sale · Cherry Shrimp · 10 · $25 · → Club | 
+   [Log] Dec 6 · Shrimp Rack 10 · Birth · Cherry Shrimp · 8 | 
+   [Log] Dec 3 · Shrimp Rack 10 · Added · Cherry Shrimp · 20 · $40 | 
+
+🔍 "shrimp"
+   [Tanks] Shrimp Rack 10 | 
+   [Livestock] Cherry Shrimp | 18 · Shrimp Rack 10
+   [Log] Dec 17 · Shrimp Rack 10 · Fed | 
+   [Log] Dec 10 · Shrimp Rack 10 · Water Change · 20% | 
+   [Log] Dec 9 · Shrimp Rack 10 · Sale · Cherry Shrimp · 10 · $25 · → Club | 
+   [Log] Dec 6 · Shrimp Rack 10 · Birth · Cherry Shrimp · 8 | 
+   [Log] Dec 4 · Shrimp Rack 10 · Fed | 
+   [Log] Dec 3 · Shrimp Rack 10 · Added · Cherry Shrimp · 20 · $40 | 
+
+🔍 "rotala"
+   [Plants] Rotala 'Blood Red' | Planted 29
+   [Log] Dec 8 · Planted 29 · Trim · Rotala 'Blood Red' | 20 stems, 10 sold
+
+🔍 "blood red"
+   [Plants] Rotala 'Blood Red' | Planted 29
+   [Log] Dec 8 · Planted 29 · Trim · Rotala 'Blood Red' | 20 stems, 10 sold
+
+🔍 "rotalla"
+   No Matches
+
+🔍 "java"
+   [Plants] Java Fern | Planted 29
+
+🔍 "monte"
+   [Plants] Monte Carlo | Planted 29 · Removed
+
+🔍 "susswassertang"
+   No Matches
+
+🔍 "süßwassertang"
+   [Plants] Süßwassertang | Planted 29
+
+🔍 "suesswassertang"
+   No Matches
+
+🔍 "Sußwassertang"
+   [Plants] Süßwassertang | Planted 29
+
+🔍 "shrimp rack"
+   [Tanks] Shrimp Rack 10 | 
+   [Livestock] Cherry Shrimp | 18 · Shrimp Rack 10
+   [Log] Dec 17 · Shrimp Rack 10 · Fed | 
+   [Log] Dec 10 · Shrimp Rack 10 · Water Change · 20% | 
+   [Log] Dec 9 · Shrimp Rack 10 · Sale · Cherry Shrimp · 10 · $25 · → Club | 
+   [Log] Dec 6 · Shrimp Rack 10 · Birth · Cherry Shrimp · 8 | 
+   [Log] Dec 4 · Shrimp Rack 10 · Fed | 
+   [Log] Dec 3 · Shrimp Rack 10 · Added · Cherry Shrimp · 20 · $40 | 
+
+🔍 "betta"
+   [Tanks] Betta Bowl | Archived
+   [Livestock] Betta | 0 · Betta Bowl · Archived
+   [Log] Dec 11 · Betta Bowl · Loss · Betta · 1 | Old age, he was 3 · Archived
+   [Log] Dec 3 · Betta Bowl · Added · Betta · 1 · $15 | Archived
+
+🔍 "cloudy"
+   [Log] Dec 5 · Planted 29 · Note | Water a bit cloudy after the rescape
+
+🔍 "behind the filter"
+   [Log] Dec 7 · Planted 29 · Loss · Otocinclus · 1 | Found behind the filter
+
+🔍 "senor"
+   [Log] Dec 3 · QT 10 · Added · Kuhli Loach · 5 · $25 | Club auction, Señor Díaz's tank
+
+🔍 "señor"
+   [Log] Dec 3 · QT 10 · Added · Kuhli Loach · 5 · $25 | Club auction, Señor Díaz's tank
+
+🔍 "diaz"
+   [Log] Dec 3 · QT 10 · Added · Kuhli Loach · 5 · $25 | Club auction, Señor Díaz's tank
+
+🔍 "fluval"
+   [Log] Dec 9 · General · Purchase · Fluval 207 Filter · $89.99 | Spare for the QT
+
+🔍 "filter"
+   [Log] Dec 16 · Planted 29 · Filter Clean | 
+   [Log] Dec 9 · General · Purchase · Fluval 207 Filter · $89.99 | Spare for the QT
+   [Log] Dec 7 · Planted 29 · Loss · Otocinclus · 1 | Found behind the filter
+
+🔍 "easy green"
+   [Log] Dec 17 · Planted 29 · Dose · Easy Green · 2 pumps | 
+   [Log] Dec 15 · Planted 29 · Dose · Easy Green · 2 pumps | 
+   [Log] Dec 12 · Planted 29 · Dose · Easy Green · 2 pumps | 
+   [Log] Dec 10 · Planted 29 · Dose · Easy Green · 2 pumps | 
+   [Log] Dec 8 · Planted 29 · Dose · Easy Green · 2 pumps | 
+   [Log] Dec 6 · Planted 29 · Dose · Easy Green · 2 pumps | 
+   [Log] Dec 4 · Planted 29 · Dose · Easy Green · 2 pumps | 
+
+🔍 "nitrate"
+   [Log] Dec 14 · Planted 29 · Test · Nitrate 30 ppm | 
+   [Log] Dec 8 · Planted 29 · Test · Nitrate 20 ppm | 
+   [Log] Dec 4 · Planted 29 · Test · pH 7 · Ammonia 0 ppm · Nitrate 10 ppm | 
+
+🔍 "no3"
+   No Matches
+
+🔍 "water change"
+   [Log] Dec 17 · Planted 29 · Water Change · 30% | 
+   [Log] Dec 10 · Shrimp Rack 10 · Water Change · 20% | 
+   [Log] Dec 10 · Planted 29 · Water Change · 50% | 
+   [Log] Dec 5 · Planted 29 · Water Change · 30% | 
+
+🔍 "wc"
+   No Matches
+
+🔍 "30%"
+   [Log] Dec 17 · Planted 29 · Water Change · 30% | 
+   [Log] Dec 5 · Planted 29 · Water Change · 30% | 
+
+🔍 "trim"
+   [Log] Dec 8 · Planted 29 · Trim · Rotala 'Blood Red' | 20 stems, 10 sold
+
+🔍 "stems"
+   [Log] Dec 8 · Planted 29 · Trim · Rotala 'Blood Red' | 20 stems, 10 sold
+
+🔍 "sold"
+   [Log] Dec 8 · Planted 29 · Trim · Rotala 'Blood Red' | 20 stems, 10 sold
+
+🔍 "sale"
+   [Log] Dec 9 · Shrimp Rack 10 · Sale · Cherry Shrimp · 10 · $25 · → Club | 
+
+🔍 "club"
+   [Log] Dec 3 · QT 10 · Added · Kuhli Loach · 5 · $25 | Club auction, Señor Díaz's tank
+
+🔍 "dead"
+   No Matches
+
+🔍 "loss"
+   [Log] Dec 11 · Betta Bowl · Loss · Betta · 1 | Old age, he was 3 · Archived
+   [Log] Dec 7 · Planted 29 · Loss · Otocinclus · 1 | Found behind the filter
+
+🔍 "died"
+   No Matches
+
+🔍 "moved"
+   [Log] Dec 13 · Planted 29 · Moved In · Kuhli Loach · 5 | Moved from QT 10
+   [Log] Dec 13 · QT 10 · Moved Out · Kuhli Loach · 5 | Moved to Planted 29
+
+🔍 "move"
+   [Log] Dec 13 · Planted 29 · Moved In · Kuhli Loach · 5 | Moved from QT 10
+   [Log] Dec 13 · QT 10 · Moved Out · Kuhli Loach · 5 | Moved to Planted 29
+
+🔍 "dec 9"
+   No Matches
+
+🔍 "89.99"
+   [Log] Dec 9 · General · Purchase · Fluval 207 Filter · $89.99 | Spare for the QT
+
+🔍 "$89"
+   [Log] Dec 9 · General · Purchase · Fluval 207 Filter · $89.99 | Spare for the QT
+
+🔍 "quarantine"
+   No Matches
+
+🔍 "qt"
+   [Tanks] QT 10 | 
+   [Livestock] Kuhli Loach | 0 · QT 10
+   [Log] Dec 13 · Planted 29 · Moved In · Kuhli Loach · 5 | Moved from QT 10
+   [Log] Dec 13 · QT 10 · Moved Out · Kuhli Loach · 5 | Moved to Planted 29
+   [Log] Dec 12 · QT 10 · Fed | 
+   [Log] Dec 12 · QT 10 · Note | White spots on one loach, watching it
+   [Log] Dec 9 · General · Purchase · Fluval 207 Filter · $89.99 | Spare for the QT
+   [Log] Dec 6 · QT 10 · Fed | 
+   [Log] Dec 3 · QT 10 · Added · Kuhli Loach · 5 · $25 | Club auction, Señor Díaz's tank
+
+🔍 "fed"
+   [Log] Dec 19 · Planted 29 · Fed | 
+   [Log] Dec 17 · Shrimp Rack 10 · Fed | 
+   [Log] Dec 16 · Planted 29 · Fed | 
+   [Log] Dec 14 · Planted 29 · Fed | 
+   [Log] Dec 12 · QT 10 · Fed | 
+   [Log] Dec 6 · QT 10 · Fed | 
+   [Log] Dec 4 · Shrimp Rack 10 · Fed | 
+   [Log] Dec 4 · Planted 29 · Fed | 
+
+🔍 "white spots"
+   [Log] Dec 12 · QT 10 · Note | White spots on one loach, watching it
+
+🔍 "ich"
+   No Matches

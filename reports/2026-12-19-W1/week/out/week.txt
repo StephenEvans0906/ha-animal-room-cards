@@ -1,0 +1,381 @@
+=== Day 0: Sat, Dec 19 — setup (as in the first hour) ===
+• Add Your First Tank  (no toast)
+   Started box on a new tank: ""
+   after 🔔 7: wcDays box = "7"
+• Planted 20: name, 🔔 Remind Me Every 7 Days, Test Every 3, Planted (CO2) preset, Feed Every 1, Neon Tetra 10, Easy Green 2 mL every 2 days, 2 plants, Save  → ✅ Reminders Every 7 Days / Filled in 7 water values. Change any target, then Save. / ✅ Added Planted 20 · 1 Added Entry
+• Shrimp 10: Shrimp group, WC every 7, Neocaridina preset, Feed Every 2, Cherry Shrimp 25, Save  → Filled in 8 water values. Change any target, then Save. / ✅ Added Shrimp 10 · 1 Added Entry
+• QT 10: Quarantine Tank, Quarantine Days 10, Started 3 days ago, WC every 3, Harlequin Rasbora 8 paid $24, Save  → ✅ Added QT 10 · 1 Added Entry
+   treat form labels: Medicine | Course Length (Days) | Dose Amount (Optional) | UnitUnitmLdropspumpscapfulstspgtablets | Note (Optional) | Date
+• QT 10: 💊 Treat, Paraguard, 5 Days, 5 mL, Log  → ✅ Logged: Sat, Dec 19 · QT 10 · Treatment · Paraguard · 5 Days · 5 mL
+• Planted 20: 📊 Test, Nitrate 10, pH 6.8, Ammonia 0, Log  → ✅ Logged: Sat, Dec 19 · Planted 20 · Test · pH 6.8 · Ammonia 0 ppm · Nitrate 10 ppm
+• Settings → Turn On Phone Reminders  → ✅ Phone Reminders On: 9:00 AM On Days Something Is Due
+   remstatus: Next Reminder: Sat, Dec 19 At 9:00 AM.
+• Back to the tanks  (no toast)
+  [after setup] Header: "1 WC Due · 2 Feedings Due · 1 Dose Due · 1 Treatment Due"
+  [after setup] Tile Planted 20 (st-none): No Water Change Logged | 10 Neon Tetra | 🍽️ No Feeding Logged | 🧪 Dose Due
+  [after setup] Tile QT 10 (st-due): WC Due Today | 8 Harlequin Rasbora | 💊 Paraguard Day 1 Of 5 | 🩺 Quarantine: 7 Days Left
+  [after setup] Tile Shrimp 10 (st-none): No Water Change Logged | 25 shrimp | 🍽️ No Feeding Logged
+    Planted 20: sub "No Water Change Logged" · alerts: ⚠️ Easy Green Dose Never Logged
+      LivestockNeon Tetra10 Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsLast Tested TodaypH (6–7.2)6.8Ammonia (0 ppm)0 ppmNitrate (0–20 ppm)10 ppmNot Tested Yet: Temp, Nitrite, GH, KH
+      Regular Doses🧪 Easy GreenNever Logged 
+    Shrimp 10: sub "No Water Change Logged"
+      LivestockCherry Shrimp25 Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsNot Tested Yet: Temp, pH, Ammonia, Nitrite, Nitrate, GH, KH, TDSNo tests logged yet. Tap 📊 Test to log one. 
+    QT 10: sub "WC Due Today · Next Sat, Dec 19"
+      Treatment box: Treatment💊 Paraguard 5 mLDay 1 Of 5Ends Wed, Dec 23 💊 Dosed TodayEnd Course
+      Livestock🩺 Quarantine Tank: 10 Days From Each Added / Move In.Harlequin Rasbora8 🩺 Clear On Sat, Dec 26Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsNot Tested Yet: Temp, pH, Ammonia, Nitrite, Nitrate, GH, KHNo tests logged yet. Tap 📊 Test to log one.✏️ Edit to pick a water preset and set targets. 
+• Planted 20: 🍽️ Fed  → ✅ Logged: Sat, Dec 19 · Planted 20 · Fed · Flakes
+• Shrimp 10: 🍽️ Fed  → ✅ Logged: Sat, Dec 19 · Shrimp 10 · Fed
+• Planted 20: 🧪 Easy Green  → ✅ Logged: Sat, Dec 19 · Planted 20 · Dose · Easy Green · 2 mL
+• QT 10: 💊 Dosed Today (Treatment box)  → ✅ Logged: Sat, Dec 19 · QT 10 · Dose · Paraguard · 5 mL
+• QT 10: 💧 30% WC  → ✅ Logged: Sat, Dec 19 · QT 10 · Water Change · 30%
+  [day 0 evening] Header: "All Tanks Current"
+  [day 0 evening] Tile Planted 20 (st-none): No Water Change Logged | 10 Neon Tetra
+  [day 0 evening] Tile QT 10 (st-ok): WC In 3d | Last WC Today · 30% | 8 Harlequin Rasbora | 💊 Paraguard Day 1 Of 5 | 🩺 Quarantine: 7 Days Left
+  [day 0 evening] Tile Shrimp 10 (st-none): No Water Change Logged | 25 shrimp
+    QT 10: sub "WC In 3d · Next Tue, Dec 22"
+      Treatment box: Treatment💊 Paraguard 5 mLDay 1 Of 5Ends Wed, Dec 23 ✅ Dosed TodayEnd Course
+      Livestock🩺 Quarantine Tank: 10 Days From Each Added / Move In.Harlequin Rasbora8 🩺 Clear On Sat, Dec 26Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsNot Tested Yet: Temp, pH, Ammonia, Nitrite, Nitrate, GH, KHNo tests logged yet. Tap 📊 Test to log one.✏️ Edit to pick a water preset and set targets. 
+
+=== Day 1: Sun, Dec 20 09:00 ===
+  📱 Notifications shown since last time: 2026-12-20 09:00 "1 Feeding Due · 1 Treatment Due"
+  Pending reminders: 12-21 09:00 "2 Feedings Due · 1 Dose Due · 1 Treatment Due" ; 12-22 09:00 "1 WC Due · 2 Feedings Due · 1 Test Due · 1 Dose Due · 1 Treatment Due" ; 12-23 09:00 "1 WC Due · 2 Feedings Due · 1 Test Due · 1 Dose Due · 1 Treatment Due" (+10 more)
+  Settings line: Next Reminder: Mon, Dec 21 At 9:00 AM.
+  [opened] Header: "1 Feeding Due · 1 Treatment Due"
+  [opened] Tile Planted 20 (st-none): No Water Change Logged | 10 Neon Tetra | 🍽️ Feed Due Today
+  [opened] Tile QT 10 (st-due): WC In 2d | Last WC Yesterday · 30% | 8 Harlequin Rasbora | 💊 Paraguard Day 2 Of 5 | 🩺 Quarantine: 6 Days Left
+  [opened] Tile Shrimp 10 (st-none): No Water Change Logged | 25 shrimp
+    Planted 20: sub "No Water Change Logged"
+      LivestockNeon Tetra10 Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsLast Tested YesterdaypH (6–7.2)6.8Ammonia (0 ppm)0 ppmNitrate (0–20 ppm)10 ppmNot Tested Yet: Temp, Nitrite, GH, KH
+      Regular Doses🧪 Easy GreenLast Sat, Dec 19 (Yesterday)Due In 1 Day 
+    Shrimp 10: sub "No Water Change Logged"
+      LivestockCherry Shrimp25 Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsNot Tested Yet: Temp, pH, Ammonia, Nitrite, Nitrate, GH, KH, TDSNo tests logged yet. Tap 📊 Test to log one. 
+    QT 10: sub "WC In 2d · Next Tue, Dec 22"
+      Treatment box: Treatment💊 Paraguard 5 mLDay 2 Of 5Ends Wed, Dec 23 💊 Dosed TodayEnd Course
+      Livestock🩺 Quarantine Tank: 10 Days From Each Added / Move In.Harlequin Rasbora8 🩺 Clear On Sat, Dec 26Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsNot Tested Yet: Temp, pH, Ammonia, Nitrite, Nitrate, GH, KHNo tests logged yet. Tap 📊 Test to log one.✏️ Edit to pick a water preset and set targets. 
+  -- logging --
+• Planted 20: 🍽️ Fed  → ✅ Logged: Sun, Dec 20 · Planted 20 · Fed · Flakes
+• QT 10: 💊 Dosed Today (Treatment box)  → ✅ Logged: Sun, Dec 20 · QT 10 · Dose · Paraguard · 5 mL
+  [after logging] Header: "All Tanks Current"
+  [after logging] Tile Planted 20 (st-none): No Water Change Logged | 10 Neon Tetra
+  [after logging] Tile QT 10 (st-ok): WC In 2d | Last WC Yesterday · 30% | 8 Harlequin Rasbora | 💊 Paraguard Day 2 Of 5 | 🩺 Quarantine: 6 Days Left
+  [after logging] Tile Shrimp 10 (st-none): No Water Change Logged | 25 shrimp
+
+=== Day 2: Mon, Dec 21 09:00 ===
+  📱 Notifications shown since last time: 2026-12-21 09:00 "2 Feedings Due · 1 Dose Due · 1 Treatment Due"
+  Pending reminders: 12-22 09:00 "1 WC Due · 2 Feedings Due · 1 Test Due · 1 Dose Due · 1 Treatment Due" ; 12-23 09:00 "1 WC Due · 2 Feedings Due · 1 Test Due · 1 Dose Due · 1 Treatment Due" ; 12-24 09:00 "1 WC Due · 2 Feedings Due · 1 Test Due · 1 Dose Due" (+10 more)
+  Settings line: Next Reminder: Tue, Dec 22 At 9:00 AM.
+  [opened] Header: "2 Feedings Due · 1 Dose Due · 1 Treatment Due"
+  [opened] Tile Planted 20 (st-none): No Water Change Logged | 10 Neon Tetra | 🍽️ Feed Due Today | 🧪 Dose Due
+  [opened] Tile QT 10 (st-due): WC In 1d | Last WC 2d Ago · 30% | 8 Harlequin Rasbora | 💊 Paraguard Day 3 Of 5 | 🩺 Quarantine: 5 Days Left
+  [opened] Tile Shrimp 10 (st-none): No Water Change Logged | 25 shrimp | 🍽️ Feed Due Today
+    Planted 20: sub "No Water Change Logged" · alerts: ⚠️ Easy Green Dose Due Today
+      LivestockNeon Tetra10 Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsLast Tested 2d AgopH (6–7.2)6.8Ammonia (0 ppm)0 ppmNitrate (0–20 ppm)10 ppmNot Tested Yet: Temp, Nitrite, GH, KH
+      Regular Doses🧪 Easy GreenLast Sat, Dec 19 (2d Ago)Due Today 
+    Shrimp 10: sub "No Water Change Logged"
+      LivestockCherry Shrimp25 Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsNot Tested Yet: Temp, pH, Ammonia, Nitrite, Nitrate, GH, KH, TDSNo tests logged yet. Tap 📊 Test to log one. 
+    QT 10: sub "WC In 1d · Next Tue, Dec 22"
+      Treatment box: Treatment💊 Paraguard 5 mLDay 3 Of 5Ends Wed, Dec 23 💊 Dosed TodayEnd Course
+      Livestock🩺 Quarantine Tank: 10 Days From Each Added / Move In.Harlequin Rasbora8 🩺 Clear On Sat, Dec 26Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsNot Tested Yet: Temp, pH, Ammonia, Nitrite, Nitrate, GH, KHNo tests logged yet. Tap 📊 Test to log one.✏️ Edit to pick a water preset and set targets. 
+  -- logging --
+• Planted 20: 🍽️ Fed  → ✅ Logged: Mon, Dec 21 · Planted 20 · Fed · Flakes
+• Shrimp 10: 🍽️ Fed  → ✅ Logged: Mon, Dec 21 · Shrimp 10 · Fed
+• Planted 20: 🧪 Easy Green  → ✅ Logged: Mon, Dec 21 · Planted 20 · Dose · Easy Green · 2 mL
+  (forgot the Paraguard dose today)
+• Planted 20: 📊 Test {"no3":15}  → ✅ Logged: Mon, Dec 21 · Planted 20 · Test · Nitrate 15 ppm
+  [after logging] Header: "1 Treatment Due"
+  [after logging] Tile Planted 20 (st-none): No Water Change Logged | 10 Neon Tetra
+  [after logging] Tile QT 10 (st-due): WC In 1d | Last WC 2d Ago · 30% | 8 Harlequin Rasbora | 💊 Paraguard Day 3 Of 5 | 🩺 Quarantine: 5 Days Left
+  [after logging] Tile Shrimp 10 (st-none): No Water Change Logged | 25 shrimp
+    Planted 20: sub "No Water Change Logged"
+      LivestockNeon Tetra10 Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsLast Tested TodaypH (6–7.2)6.8 2d AgoAmmonia (0 ppm)0 ppm 2d AgoNitrate (0–20 ppm)15 ppmNot Tested Yet: Temp, Nitrite, GH, KH
+      Regular Doses🧪 Easy GreenLast Mon, Dec 21 (Today)Due In 2 Days 
+    QT 10: sub "WC In 1d · Next Tue, Dec 22"
+      Treatment box: Treatment💊 Paraguard 5 mLDay 3 Of 5Ends Wed, Dec 23 💊 Dosed TodayEnd Course
+      Livestock🩺 Quarantine Tank: 10 Days From Each Added / Move In.Harlequin Rasbora8 🩺 Clear On Sat, Dec 26Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsNot Tested Yet: Temp, pH, Ammonia, Nitrite, Nitrate, GH, KHNo tests logged yet. Tap 📊 Test to log one.✏️ Edit to pick a water preset and set targets. 
+
+=== Day 3: Tue, Dec 22 09:00 ===
+  📱 Notifications shown since last time: 2026-12-22 09:00 "1 WC Due · 1 Feeding Due · 1 Treatment Due"
+  Pending reminders: 12-23 09:00 "1 WC Due · 2 Feedings Due · 1 Dose Due · 1 Treatment Due" ; 12-24 09:00 "1 WC Due · 2 Feedings Due · 1 Test Due · 1 Dose Due" ; 12-25 09:00 "1 WC Due · 2 Feedings Due · 1 Test Due · 1 Dose Due" (+10 more)
+  Settings line: Next Reminder: Wed, Dec 23 At 9:00 AM.
+  [opened] Header: "1 WC Due · 1 Feeding Due · 1 Treatment Due"
+  [opened] Tile Planted 20 (st-none): No Water Change Logged | 10 Neon Tetra | 🍽️ Feed Due Today
+  [opened] Tile QT 10 (st-due): WC Due Today | Last WC 3d Ago · 30% | 8 Harlequin Rasbora | 💊 Paraguard Day 4 Of 5 | 🩺 Quarantine: 4 Days Left
+  [opened] Tile Shrimp 10 (st-none): No Water Change Logged | 25 shrimp
+    Planted 20: sub "No Water Change Logged"
+      LivestockNeon Tetra10 Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsLast Tested YesterdaypH (6–7.2)6.8 3d AgoAmmonia (0 ppm)0 ppm 3d AgoNitrate (0–20 ppm)15 ppmNot Tested Yet: Temp, Nitrite, GH, KH
+      Regular Doses🧪 Easy GreenLast Mon, Dec 21 (Yesterday)Due In 1 Day 
+    Shrimp 10: sub "No Water Change Logged"
+      LivestockCherry Shrimp25 Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsNot Tested Yet: Temp, pH, Ammonia, Nitrite, Nitrate, GH, KH, TDSNo tests logged yet. Tap 📊 Test to log one. 
+    QT 10: sub "WC Due Today · Next Tue, Dec 22"
+      Treatment box: Treatment💊 Paraguard 5 mLDay 4 Of 5Ends Wed, Dec 23 💊 Dosed TodayEnd Course
+      Livestock🩺 Quarantine Tank: 10 Days From Each Added / Move In.Harlequin Rasbora8 🩺 Clear On Sat, Dec 26Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsNot Tested Yet: Temp, pH, Ammonia, Nitrite, Nitrate, GH, KHNo tests logged yet. Tap 📊 Test to log one.✏️ Edit to pick a water preset and set targets. 
+  -- logging --
+• Planted 20: 🍽️ Fed  → ✅ Logged: Tue, Dec 22 · Planted 20 · Fed · Flakes
+• QT 10: 💊 Dosed Today (Treatment box)  → ✅ Logged: Tue, Dec 22 · QT 10 · Dose · Paraguard · 5 mL
+• QT 10: 💧 30% WC  → ✅ Logged: Tue, Dec 22 · QT 10 · Water Change · 30%
+• QT 10: Log Added Otocinclus 4, $12  → ✅ Logged: Tue, Dec 22 · QT 10 · Added · Otocinclus · 4 · $12 · Otocinclus added to this tank's livestock
+  [after logging] Header: "All Tanks Current"
+  [after logging] Tile Planted 20 (st-none): No Water Change Logged | 10 Neon Tetra
+  [after logging] Tile QT 10 (st-ok): WC In 3d | Last WC Today · 30% | 8 Harlequin Rasbora, 4 Otocinclus | 💊 Paraguard Day 4 Of 5 | 🩺 Quarantine: 4 Days Left
+  [after logging] Tile Shrimp 10 (st-none): No Water Change Logged | 25 shrimp
+
+=== Day 4: Wed, Dec 23 09:00 ===
+  📱 Notifications shown since last time: 2026-12-23 09:00 "2 Feedings Due · 1 Dose Due · 1 Treatment Due"
+  (cold start of the app)
+  Pending reminders: 12-24 09:00 "2 Feedings Due · 1 Test Due · 1 Dose Due" ; 12-25 09:00 "1 WC Due · 2 Feedings Due · 1 Test Due · 1 Dose Due" ; 12-26 09:00 "1 WC Due · 2 Feedings Due · 1 Test Due · 1 Dose Due" (+10 more)
+  Settings line: Next Reminder: Thu, Dec 24 At 9:00 AM.
+  [opened] Header: "2 Feedings Due · 1 Dose Due · 1 Treatment Due"
+  [opened] Tile Planted 20 (st-none): No Water Change Logged | 10 Neon Tetra | 🍽️ Feed Due Today | 🧪 Dose Due
+  [opened] Tile QT 10 (st-due): WC In 2d | Last WC Yesterday · 30% | 8 Harlequin Rasbora, 4 Otocinclus | 💊 Paraguard Day 5 Of 5 | 🩺 Quarantine: 3 Days Left
+  [opened] Tile Shrimp 10 (st-none): No Water Change Logged | 25 shrimp | 🍽️ Feed Due Today
+    Planted 20: sub "No Water Change Logged" · alerts: ⚠️ Easy Green Dose Due Today
+      LivestockNeon Tetra10 Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsLast Tested 2d AgopH (6–7.2)6.8 4d AgoAmmonia (0 ppm)0 ppm 4d AgoNitrate (0–20 ppm)15 ppmNot Tested Yet: Temp, Nitrite, GH, KH
+      Regular Doses🧪 Easy GreenLast Mon, Dec 21 (2d Ago)Due Today 
+    Shrimp 10: sub "No Water Change Logged"
+      LivestockCherry Shrimp25 Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsNot Tested Yet: Temp, pH, Ammonia, Nitrite, Nitrate, GH, KH, TDSNo tests logged yet. Tap 📊 Test to log one. 
+    QT 10: sub "WC In 2d · Next Fri, Dec 25"
+      Treatment box: Treatment💊 Paraguard 5 mLDay 5 Of 5Ends Wed, Dec 23 💊 Dosed TodayEnd Course
+      Livestock🩺 Quarantine Tank: 10 Days From Each Added / Move In.Harlequin Rasbora8 🩺 Clear On Sat, Dec 26Otocinclus4 🩺 Clear On Fri, Jan 1Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsNot Tested Yet: Temp, pH, Ammonia, Nitrite, Nitrate, GH, KHNo tests logged yet. Tap 📊 Test to log one.✏️ Edit to pick a water preset and set targets. 
+  -- logging --
+• Planted 20: 🍽️ Fed  → ✅ Logged: Wed, Dec 23 · Planted 20 · Fed · Flakes
+• Shrimp 10: 🍽️ Fed  → ✅ Logged: Wed, Dec 23 · Shrimp 10 · Fed
+• Planted 20: 🧪 Easy Green  → ✅ Logged: Wed, Dec 23 · Planted 20 · Dose · Easy Green · 2 mL
+• QT 10: 💊 Dosed Today (Treatment box)  → ✅ Logged: Wed, Dec 23 · QT 10 · Dose · Paraguard · 5 mL
+• Planted 20: 📊 Test {"no3":20}  → ✅ Logged: Wed, Dec 23 · Planted 20 · Test · Nitrate 20 ppm
+• QT 10: ↪️ Move 2 Otocinclus to Planted 20 (too early)  → ⚠️ Quarantine Isn't Finished (9 Days Left). Move Anyway?
+    move form says: 🩺 Quarantine Isn't Finished (9 Days Left). Move Anyway? · button: Move Anyway
+• Move form: Cancel  → Discarded Changes
+  [after logging] Header: "All Tanks Current"
+  [after logging] Tile Planted 20 (st-none): No Water Change Logged | 10 Neon Tetra | 📈 Nitrate Rising
+  [after logging] Tile QT 10 (st-ok): WC In 2d | Last WC Yesterday · 30% | 8 Harlequin Rasbora, 4 Otocinclus | 💊 Paraguard Day 5 Of 5 | 🩺 Quarantine: 3 Days Left
+  [after logging] Tile Shrimp 10 (st-none): No Water Change Logged | 25 shrimp
+    Planted 20: sub "No Water Change Logged"
+      LivestockNeon Tetra10 Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water Tests📈 Nitrate RisingLast Tested TodaypH (6–7.2)6.8 4d AgoAmmonia (0 ppm)0 ppm 4d AgoNitrate (0–20 ppm)20 ppmNot Tested Yet: Temp, Nitrite, GH, KH
+      Regular Doses🧪 Easy GreenLast Wed, Dec 23 (Today)Due In 2 Days 
+    QT 10: sub "WC In 2d · Next Fri, Dec 25"
+      Treatment box: Treatment💊 Paraguard 5 mLDay 5 Of 5Ends Wed, Dec 23 ✅ Dosed TodayEnd Course
+      Livestock🩺 Quarantine Tank: 10 Days From Each Added / Move In.Harlequin Rasbora8 🩺 Clear On Sat, Dec 26Otocinclus4 🩺 Clear On Fri, Jan 1Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsNot Tested Yet: Temp, pH, Ammonia, Nitrite, Nitrate, GH, KHNo tests logged yet. Tap 📊 Test to log one.✏️ Edit to pick a water preset and set targets. 
+
+=== Day 5: Thu, Dec 24 09:00 ===
+  📱 Notifications shown since last time: 2026-12-24 09:00 "1 Feeding Due"
+  Pending reminders: 12-25 09:00 "1 WC Due · 2 Feedings Due · 1 Dose Due" ; 12-26 09:00 "1 WC Due · 2 Feedings Due · 1 Test Due · 1 Dose Due" ; 12-27 09:00 "1 WC Due · 2 Feedings Due · 1 Test Due · 1 Dose Due" (+10 more)
+  Settings line: Next Reminder: Fri, Dec 25 At 9:00 AM.
+  [opened] Header: "1 Feeding Due"
+  [opened] Tile Planted 20 (st-none): No Water Change Logged | 10 Neon Tetra | 📈 Nitrate Rising | 🍽️ Feed Due Today
+  [opened] Tile QT 10 (st-ok): WC In 1d | Last WC 2d Ago · 30% | 8 Harlequin Rasbora, 4 Otocinclus | 🩺 Quarantine: 2 Days Left
+  [opened] Tile Shrimp 10 (st-none): No Water Change Logged | 25 shrimp
+    Planted 20: sub "No Water Change Logged"
+      LivestockNeon Tetra10 Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water Tests📈 Nitrate RisingLast Tested YesterdaypH (6–7.2)6.8 5d AgoAmmonia (0 ppm)0 ppm 5d AgoNitrate (0–20 ppm)20 ppmNot Tested Yet: Temp, Nitrite, GH, KH
+      Regular Doses🧪 Easy GreenLast Wed, Dec 23 (Yesterday)Due In 1 Day 
+    Shrimp 10: sub "No Water Change Logged"
+      LivestockCherry Shrimp25 Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsNot Tested Yet: Temp, pH, Ammonia, Nitrite, Nitrate, GH, KH, TDSNo tests logged yet. Tap 📊 Test to log one. 
+    QT 10: sub "WC In 1d · Next Fri, Dec 25"
+      Livestock🩺 Quarantine Tank: 10 Days From Each Added / Move In.Harlequin Rasbora8 🩺 Clear On Sat, Dec 26Otocinclus4 🩺 Clear On Fri, Jan 1Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsNot Tested Yet: Temp, pH, Ammonia, Nitrite, Nitrate, GH, KHNo tests logged yet. Tap 📊 Test to log one.✏️ Edit to pick a water preset and set targets. 
+  -- logging --
+• Planted 20: 🍽️ Fed  → ✅ Logged: Thu, Dec 24 · Planted 20 · Fed · Flakes
+• Planted 20: 💧 50% WC  → ✅ Logged: Thu, Dec 24 · Planted 20 · Water Change · 50%
+• Shrimp 10: 📊 Test {"no3":5,"gh":8,"kh":4,"tds":200}  → ✅ Logged: Thu, Dec 24 · Shrimp 10 · Test · Nitrate 5 ppm · GH 8 dGH · KH 4 dKH · TDS 200 ppm
+  [after logging] Header: "All Tanks Current"
+  [after logging] Tile Planted 20 (st-ok): WC In 7d | Last WC Today · 50% | 10 Neon Tetra
+  [after logging] Tile QT 10 (st-ok): WC In 1d | Last WC 2d Ago · 30% | 8 Harlequin Rasbora, 4 Otocinclus | 🩺 Quarantine: 2 Days Left
+  [after logging] Tile Shrimp 10 (st-none): No Water Change Logged | 25 shrimp
+    Planted 20: sub "WC In 7d · Next Thu, Dec 31"
+      LivestockNeon Tetra10 Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsLast Tested YesterdaypH (6–7.2)6.8 5d AgoAmmonia (0 ppm)0 ppm 5d AgoNitrate (0–20 ppm)20 ppmNot Tested Yet: Temp, Nitrite, GH, KH
+      Regular Doses🧪 Easy GreenLast Wed, Dec 23 (Yesterday)Due In 1 Day 
+    QT 10: sub "WC In 1d · Next Fri, Dec 25"
+      Livestock🩺 Quarantine Tank: 10 Days From Each Added / Move In.Harlequin Rasbora8 🩺 Clear On Sat, Dec 26Otocinclus4 🩺 Clear On Fri, Jan 1Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsNot Tested Yet: Temp, pH, Ammonia, Nitrite, Nitrate, GH, KHNo tests logged yet. Tap 📊 Test to log one.✏️ Edit to pick a water preset and set targets. 
+
+=== Day 6: Fri, Dec 25 21:00 ===
+  📱 Notifications shown since last time: 2026-12-25 09:00 "1 WC Due · 2 Feedings Due · 1 Dose Due"
+  Pending reminders: 12-26 09:00 "1 WC Due · 2 Feedings Due · 1 Test Due · 1 Dose Due" ; 12-27 09:00 "1 WC Due · 2 Feedings Due · 1 Test Due · 1 Dose Due" ; 12-28 09:00 "1 WC Due · 2 Feedings Due · 1 Test Due · 1 Dose Due" (+10 more)
+  Settings line: Next Reminder: Sat, Dec 26 At 9:00 AM.
+  [opened] Header: "1 WC Due · 2 Feedings Due · 1 Dose Due"
+  [opened] Tile Planted 20 (st-due): WC In 6d | Last WC Yesterday · 50% | 10 Neon Tetra | 🍽️ Feed Due Today | 🧪 Dose Due
+  [opened] Tile QT 10 (st-due): WC Due Today | Last WC 3d Ago · 30% | 8 Harlequin Rasbora, 4 Otocinclus | 🩺 Quarantine: 1 Day Left
+  [opened] Tile Shrimp 10 (st-none): No Water Change Logged | 25 shrimp | 🍽️ Feed Due Today
+    Planted 20: sub "WC In 6d · Next Thu, Dec 31" · alerts: ⚠️ Easy Green Dose Due Today
+      LivestockNeon Tetra10 Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsLast Tested 2d AgopH (6–7.2)6.8 6d AgoAmmonia (0 ppm)0 ppm 6d AgoNitrate (0–20 ppm)20 ppmNot Tested Yet: Temp, Nitrite, GH, KH
+      Regular Doses🧪 Easy GreenLast Wed, Dec 23 (2d Ago)Due Today 
+    Shrimp 10: sub "No Water Change Logged"
+      LivestockCherry Shrimp25 Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsLast Tested YesterdayNitrate (0–20 ppm)5 ppmGH (6–12 dGH)8 dGHKH (2–8 dKH)4 dKHTDS (150–300 ppm)200 ppmNot Tested Yet: Temp, pH, Ammonia, Nitrite
+    QT 10: sub "WC Due Today · Next Fri, Dec 25"
+      Livestock🩺 Quarantine Tank: 10 Days From Each Added / Move In.Harlequin Rasbora8 🩺 Clear On Sat, Dec 26Otocinclus4 🩺 Clear On Fri, Jan 1Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsNot Tested Yet: Temp, pH, Ammonia, Nitrite, Nitrate, GH, KHNo tests logged yet. Tap 📊 Test to log one.✏️ Edit to pick a water preset and set targets. 
+  -- logging --
+• Planted 20: 🍽️ Fed  → ✅ Logged: Fri, Dec 25 · Planted 20 · Fed · Flakes
+• Shrimp 10: 🍽️ Fed  → ✅ Logged: Fri, Dec 25 · Shrimp 10 · Fed
+• Planted 20: 🧪 Easy Green  → ✅ Logged: Fri, Dec 25 · Planted 20 · Dose · Easy Green · 2 mL
+• Planted 20: 📊 Test {"no3":12}  → ✅ Logged: Fri, Dec 25 · Planted 20 · Test · Nitrate 12 ppm
+• QT 10: 💧 30% WC  → ✅ Logged: Fri, Dec 25 · QT 10 · Water Change · 30%
+  [after logging] Header: "All Tanks Current"
+  [after logging] Tile Planted 20 (st-ok): WC In 6d | Last WC Yesterday · 50% | 10 Neon Tetra
+  [after logging] Tile QT 10 (st-ok): WC In 3d | Last WC Today · 30% | 8 Harlequin Rasbora, 4 Otocinclus | 🩺 Quarantine: 1 Day Left
+  [after logging] Tile Shrimp 10 (st-none): No Water Change Logged | 25 shrimp
+
+=== Day 7: Sat, Dec 26 09:00 ===
+  📱 Notifications shown since last time: 2026-12-26 09:00 "1 Feeding Due"
+  Pending reminders: 12-27 09:00 "2 Feedings Due · 1 Dose Due" ; 12-28 09:00 "1 WC Due · 2 Feedings Due · 1 Test Due · 1 Dose Due" ; 12-29 09:00 "1 WC Due · 2 Feedings Due · 1 Test Due · 1 Dose Due" (+10 more)
+  Settings line: Next Reminder: Sun, Dec 27 At 9:00 AM.
+  [opened] Header: "1 Feeding Due"
+  [opened] Tile Planted 20 (st-due): WC In 5d | Last WC 2d Ago · 50% | 10 Neon Tetra | 🍽️ Feed Due Today
+  [opened] Tile QT 10 (st-ok): WC In 2d | Last WC Yesterday · 30% | 8 Harlequin Rasbora, 4 Otocinclus | 🩺 Quarantine: 6 Days Left
+  [opened] Tile Shrimp 10 (st-none): No Water Change Logged | 25 shrimp
+    Planted 20: sub "WC In 5d · Next Thu, Dec 31"
+      LivestockNeon Tetra10 Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsLast Tested YesterdaypH (6–7.2)6.8 7d AgoAmmonia (0 ppm)0 ppm 7d AgoNitrate (0–20 ppm)12 ppmNot Tested Yet: Temp, Nitrite, GH, KH
+      Regular Doses🧪 Easy GreenLast Fri, Dec 25 (Yesterday)Due In 1 Day 
+    Shrimp 10: sub "No Water Change Logged"
+      LivestockCherry Shrimp25 Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsLast Tested 2d AgoNitrate (0–20 ppm)5 ppmGH (6–12 dGH)8 dGHKH (2–8 dKH)4 dKHTDS (150–300 ppm)200 ppmNot Tested Yet: Temp, pH, Ammonia, Nitrite
+    QT 10: sub "WC In 2d · Next Mon, Dec 28"
+      Livestock🩺 Quarantine Tank: 10 Days From Each Added / Move In.Harlequin Rasbora8 ✅ Quarantine DoneOtocinclus4 🩺 Clear On Fri, Jan 1Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsNot Tested Yet: Temp, pH, Ammonia, Nitrite, Nitrate, GH, KHNo tests logged yet. Tap 📊 Test to log one.✏️ Edit to pick a water preset and set targets. 
+  -- logging --
+• Planted 20: 🍽️ Fed  → ✅ Logged: Sat, Dec 26 · Planted 20 · Fed · Flakes
+• Shrimp 10: 💧 20% WC  → ✅ Logged: Sat, Dec 26 · Shrimp 10 · Water Change · 20%
+  [after logging] Header: "All Tanks Current"
+  [after logging] Tile Planted 20 (st-ok): WC In 5d | Last WC 2d Ago · 50% | 10 Neon Tetra
+  [after logging] Tile QT 10 (st-ok): WC In 2d | Last WC Yesterday · 30% | 8 Harlequin Rasbora, 4 Otocinclus | 🩺 Quarantine: 6 Days Left
+  [after logging] Tile Shrimp 10 (st-ok): WC In 7d | Last WC Today · 20% | 25 shrimp
+
+=== Day 8: Sun, Dec 27 09:00 ===
+  📱 Notifications shown since last time: 2026-12-27 09:00 "2 Feedings Due · 1 Dose Due"
+  (cold start of the app)
+  Pending reminders: 12-28 09:00 "1 WC Due · 2 Feedings Due · 1 Test Due · 1 Dose Due" ; 12-29 09:00 "1 WC Due · 2 Feedings Due · 1 Test Due · 1 Dose Due" ; 12-30 09:00 "1 WC Due · 2 Feedings Due · 1 Test Due · 1 Dose Due" (+10 more)
+  Settings line: Next Reminder: Mon, Dec 28 At 9:00 AM.
+  [opened] Header: "2 Feedings Due · 1 Dose Due"
+  [opened] Tile Planted 20 (st-due): WC In 4d | Last WC 3d Ago · 50% | 10 Neon Tetra | 🍽️ Feed Due Today | 🧪 Dose Due
+  [opened] Tile QT 10 (st-ok): WC In 1d | Last WC 2d Ago · 30% | 8 Harlequin Rasbora, 4 Otocinclus | 🩺 Quarantine: 5 Days Left
+  [opened] Tile Shrimp 10 (st-due): WC In 6d | Last WC Yesterday · 20% | 25 shrimp | 🍽️ Feed Due Today
+    Planted 20: sub "WC In 4d · Next Thu, Dec 31" · alerts: ⚠️ Easy Green Dose Due Today
+      LivestockNeon Tetra10 Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsLast Tested 2d AgopH (6–7.2)6.8 8d AgoAmmonia (0 ppm)0 ppm 8d AgoNitrate (0–20 ppm)12 ppmNot Tested Yet: Temp, Nitrite, GH, KH
+      Regular Doses🧪 Easy GreenLast Fri, Dec 25 (2d Ago)Due Today 
+    Shrimp 10: sub "WC In 6d · Next Sat, Jan 2, 2027"
+      LivestockCherry Shrimp25 Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsLast Tested 3d AgoNitrate (0–20 ppm)5 ppmGH (6–12 dGH)8 dGHKH (2–8 dKH)4 dKHTDS (150–300 ppm)200 ppmNot Tested Yet: Temp, pH, Ammonia, Nitrite
+    QT 10: sub "WC In 1d · Next Mon, Dec 28"
+      Livestock🩺 Quarantine Tank: 10 Days From Each Added / Move In.Harlequin Rasbora8 ✅ Quarantine DoneOtocinclus4 🩺 Clear On Fri, Jan 1Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsNot Tested Yet: Temp, pH, Ammonia, Nitrite, Nitrate, GH, KHNo tests logged yet. Tap 📊 Test to log one.✏️ Edit to pick a water preset and set targets. 
+  -- logging --
+• Planted 20: 🍽️ Fed  → ✅ Logged: Sun, Dec 27 · Planted 20 · Fed · Flakes
+• Shrimp 10: 🍽️ Fed  → ✅ Logged: Sun, Dec 27 · Shrimp 10 · Fed
+• Planted 20: 🧪 Easy Green  → ✅ Logged: Sun, Dec 27 · Planted 20 · Dose · Easy Green · 2 mL
+• Planted 20: 📊 Test {"no3":18}  → ✅ Logged: Sun, Dec 27 · Planted 20 · Test · Nitrate 18 ppm
+• QT 10: ↪️ Move 8 Harlequin Rasbora to Planted 20  → ✅ Moved 8 Harlequin Rasbora To Planted 20
+  [after logging] Header: "All Tanks Current"
+  [after logging] Tile Planted 20 (st-ok): WC In 4d | Last WC 3d Ago · 50% | 10 Neon Tetra, 8 Harlequin Rasbora
+  [after logging] Tile QT 10 (st-ok): WC In 1d | Last WC 2d Ago · 30% | 4 Otocinclus, Harlequin Rasbora | 🩺 Quarantine: 5 Days Left
+  [after logging] Tile Shrimp 10 (st-ok): WC In 6d | Last WC Yesterday · 20% | 25 shrimp
+    Planted 20: sub "WC In 4d · Next Thu, Dec 31"
+      LivestockNeon Tetra10 Harlequin Rasbora8 Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsLast Tested TodaypH (6–7.2)6.8 8d AgoAmmonia (0 ppm)0 ppm 8d AgoNitrate (0–20 ppm)18 ppmNot Tested Yet: Temp, Nitrite, GH, KH
+      Regular Doses🧪 Easy GreenLast Sun, Dec 27 (Today)Due In 2 Days 
+    QT 10: sub "WC In 1d · Next Mon, Dec 28"
+      Livestock🩺 Quarantine Tank: 10 Days From Each Added / Move In.Harlequin Rasbora0 ✅ Quarantine DoneOtocinclus4 🩺 Clear On Fri, Jan 1Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsNot Tested Yet: Temp, pH, Ammonia, Nitrite, Nitrate, GH, KHNo tests logged yet. Tap 📊 Test to log one.✏️ Edit to pick a water preset and set targets. 
+
+=== Day 9: Mon, Dec 28 09:00 ===
+  📱 Notifications shown since last time: 2026-12-28 09:00 "1 WC Due · 1 Feeding Due"
+  Pending reminders: 12-29 09:00 "1 WC Due · 2 Feedings Due · 1 Dose Due" ; 12-30 09:00 "1 WC Due · 2 Feedings Due · 1 Test Due · 1 Dose Due" ; 12-31 09:00 "2 WC Due · 2 Feedings Due · 1 Test Due · 1 Dose Due" (+10 more)
+  Settings line: Next Reminder: Tue, Dec 29 At 9:00 AM.
+  [opened] Header: "1 WC Due · 1 Feeding Due"
+  [opened] Tile Planted 20 (st-due): WC In 3d | Last WC 4d Ago · 50% | 10 Neon Tetra, 8 Harlequin Rasbora | 🍽️ Feed Due Today
+  [opened] Tile QT 10 (st-due): WC Due Today | Last WC 3d Ago · 30% | 4 Otocinclus, Harlequin Rasbora | 🩺 Quarantine: 4 Days Left
+  [opened] Tile Shrimp 10 (st-ok): WC In 5d | Last WC 2d Ago · 20% | 25 shrimp
+    Planted 20: sub "WC In 3d · Next Thu, Dec 31"
+      LivestockNeon Tetra10 Harlequin Rasbora8 Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsLast Tested YesterdaypH (6–7.2)6.8 9d AgoAmmonia (0 ppm)0 ppm 9d AgoNitrate (0–20 ppm)18 ppmNot Tested Yet: Temp, Nitrite, GH, KH
+      Regular Doses🧪 Easy GreenLast Sun, Dec 27 (Yesterday)Due In 1 Day 
+    Shrimp 10: sub "WC In 5d · Next Sat, Jan 2, 2027"
+      LivestockCherry Shrimp25 Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsLast Tested 4d AgoNitrate (0–20 ppm)5 ppmGH (6–12 dGH)8 dGHKH (2–8 dKH)4 dKHTDS (150–300 ppm)200 ppmNot Tested Yet: Temp, pH, Ammonia, Nitrite
+    QT 10: sub "WC Due Today · Next Mon, Dec 28"
+      Livestock🩺 Quarantine Tank: 10 Days From Each Added / Move In.Harlequin Rasbora0 ✅ Quarantine DoneOtocinclus4 🩺 Clear On Fri, Jan 1Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsNot Tested Yet: Temp, pH, Ammonia, Nitrite, Nitrate, GH, KHNo tests logged yet. Tap 📊 Test to log one.✏️ Edit to pick a water preset and set targets. 
+  -- logging --
+• Planted 20: 🍽️ Fed  → ✅ Logged: Mon, Dec 28 · Planted 20 · Fed · Flakes
+• QT 10: 💧 30% WC  → ✅ Logged: Mon, Dec 28 · QT 10 · Water Change · 30%
+  [after logging] Header: "All Tanks Current"
+  [after logging] Tile Planted 20 (st-ok): WC In 3d | Last WC 4d Ago · 50% | 10 Neon Tetra, 8 Harlequin Rasbora
+  [after logging] Tile QT 10 (st-ok): WC In 3d | Last WC Today · 30% | 4 Otocinclus, Harlequin Rasbora | 🩺 Quarantine: 4 Days Left
+  [after logging] Tile Shrimp 10 (st-ok): WC In 5d | Last WC 2d Ago · 20% | 25 shrimp
+
+=== Day 10: Tue, Dec 29 09:00 ===
+  📱 Notifications shown since last time: 2026-12-29 09:00 "2 Feedings Due · 1 Dose Due"
+  Pending reminders: 12-30 09:00 "2 Feedings Due · 1 Test Due · 1 Dose Due" ; 12-31 09:00 "2 WC Due · 2 Feedings Due · 1 Test Due · 1 Dose Due" ; 01-01 09:00 "2 WC Due · 2 Feedings Due · 1 Test Due · 1 Dose Due" (+10 more)
+  Settings line: Next Reminder: Wed, Dec 30 At 9:00 AM.
+  [opened] Header: "2 Feedings Due · 1 Dose Due"
+  [opened] Tile Planted 20 (st-due): WC In 2d | Last WC 5d Ago · 50% | 10 Neon Tetra, 8 Harlequin Rasbora | 🍽️ Feed Due Today | 🧪 Dose Due
+  [opened] Tile QT 10 (st-ok): WC In 2d | Last WC Yesterday · 30% | 4 Otocinclus, Harlequin Rasbora | 🩺 Quarantine: 3 Days Left
+  [opened] Tile Shrimp 10 (st-due): WC In 4d | Last WC 3d Ago · 20% | 25 shrimp | 🍽️ Feed Due Today
+    Planted 20: sub "WC In 2d · Next Thu, Dec 31" · alerts: ⚠️ Easy Green Dose Due Today
+      LivestockNeon Tetra10 Harlequin Rasbora8 Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsLast Tested 2d AgopH (6–7.2)6.8 10d AgoAmmonia (0 ppm)0 ppm 10d AgoNitrate (0–20 ppm)18 ppmNot Tested Yet: Temp, Nitrite, GH, KH
+      Regular Doses🧪 Easy GreenLast Sun, Dec 27 (2d Ago)Due Today 
+    Shrimp 10: sub "WC In 4d · Next Sat, Jan 2, 2027"
+      LivestockCherry Shrimp25 Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsLast Tested 5d AgoNitrate (0–20 ppm)5 ppmGH (6–12 dGH)8 dGHKH (2–8 dKH)4 dKHTDS (150–300 ppm)200 ppmNot Tested Yet: Temp, pH, Ammonia, Nitrite
+    QT 10: sub "WC In 2d · Next Thu, Dec 31"
+      Livestock🩺 Quarantine Tank: 10 Days From Each Added / Move In.Harlequin Rasbora0 ✅ Quarantine DoneOtocinclus4 🩺 Clear On Fri, Jan 1Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsNot Tested Yet: Temp, pH, Ammonia, Nitrite, Nitrate, GH, KHNo tests logged yet. Tap 📊 Test to log one.✏️ Edit to pick a water preset and set targets. 
+  -- logging --
+• Planted 20: 🍽️ Fed  → ✅ Logged: Tue, Dec 29 · Planted 20 · Fed · Flakes
+• Shrimp 10: 🍽️ Fed  → ✅ Logged: Tue, Dec 29 · Shrimp 10 · Fed
+• Planted 20: 🧪 Easy Green  → ✅ Logged: Tue, Dec 29 · Planted 20 · Dose · Easy Green · 2 mL
+• Planted 20: 📊 Test {"no3":25}  → ✅ Logged: Tue, Dec 29 · Planted 20 · Test · Nitrate 25 ppm
+  [after logging] Header: "1 Out Of Range"
+  [after logging] Tile Planted 20 (st-due): WC In 2d | Last WC 5d Ago · 50% | 10 Neon Tetra, 8 Harlequin Rasbora | ⚠️ Nitrate 25 ppm | 📈 Nitrate Rising
+  [after logging] Tile QT 10 (st-ok): WC In 2d | Last WC Yesterday · 30% | 4 Otocinclus, Harlequin Rasbora | 🩺 Quarantine: 3 Days Left
+  [after logging] Tile Shrimp 10 (st-ok): WC In 4d | Last WC 3d Ago · 20% | 25 shrimp
+    Planted 20: sub "WC In 2d · Next Thu, Dec 31" · alerts: ⚠️ Nitrate 25 ppm (target 0–20)
+      LivestockNeon Tetra10 Harlequin Rasbora8 Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water Tests📈 Nitrate RisingLast Tested TodaypH (6–7.2)6.8 10d AgoAmmonia (0 ppm)0 ppm 10d AgoNitrate (0–20 ppm)25 ppm ⚠️Not Tested Yet: Temp, Nitrite, GH, KH
+      Regular Doses🧪 Easy GreenLast Tue, Dec 29 (Today)Due In 2 Days 
+    QT 10: sub "WC In 2d · Next Thu, Dec 31"
+      Livestock🩺 Quarantine Tank: 10 Days From Each Added / Move In.Harlequin Rasbora0 ✅ Quarantine DoneOtocinclus4 🩺 Clear On Fri, Jan 1Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.
+      Water TestsNot Tested Yet: Temp, pH, Ammonia, Nitrite, Nitrate, GH, KHNo tests logged yet. Tap 📊 Test to log one.✏️ Edit to pick a water preset and set targets. 
+
+=== End: counts ===
+  Planted 20: Neon Tetra 10, Harlequin Rasbora 8
+  Shrimp 10: Cherry Shrimp 25
+  QT 10: Harlequin Rasbora 0, Otocinclus 4
+  All notifications shown: 
+    2026-12-19 09:00 "1 WC Due · 2 Feedings Due · 1 Dose Due · 1 Treatment Due"
+    2026-12-20 09:00 "1 Feeding Due · 1 Treatment Due"
+    2026-12-21 09:00 "2 Feedings Due · 1 Dose Due · 1 Treatment Due"
+    2026-12-22 09:00 "1 WC Due · 1 Feeding Due · 1 Treatment Due"
+    2026-12-23 09:00 "2 Feedings Due · 1 Dose Due · 1 Treatment Due"
+    2026-12-24 09:00 "1 Feeding Due"
+    2026-12-25 09:00 "1 WC Due · 2 Feedings Due · 1 Dose Due"
+    2026-12-26 09:00 "1 Feeding Due"
+    2026-12-27 09:00 "2 Feedings Due · 1 Dose Due"
+    2026-12-28 09:00 "1 WC Due · 1 Feeding Due"
+    2026-12-29 09:00 "2 Feedings Due · 1 Dose Due"

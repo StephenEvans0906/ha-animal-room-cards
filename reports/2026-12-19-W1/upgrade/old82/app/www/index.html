@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Siphon</title>
+<style>
+  :root { --bg: #0b1a1f; --card: #12262d; --line: #24414a; --ink: #e6f4f3; --muted: #9cb8b6; --accent: #3fc8c0; --warn: #f0b44a; --bad: #f07a6c; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); box-sizing: border-box; }
+  header { display: flex; align-items: center; gap: 10px; margin: 8px 0 16px; }
+  header .logo { font-size: 32px; line-height: 1; }
+  h1 { margin: 0; font-size: 24px; color: var(--accent); }
+  h2 { margin: 0 0 8px; font-size: 17px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(6.5em, 100%), 1fr)); gap: 8px; margin: 4px 0 8px; }
+  .stat { text-align: center; background: #0e2026; border-radius: 10px; padding: 8px 4px; }
+  .stat b { display: block; font-size: 24px; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 13px; color: var(--muted); }
+  .muted { color: var(--muted); font-size: 14px; }
+  button, .btn { display: flex; align-items: center; justify-content: center; text-align: center; padding: 4px 10px; width: 100%; min-height: 48px; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--line); background: #183239; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; margin-top: 10px; }
+  button.primary, .btn.primary { background: var(--accent); border-color: var(--accent); color: #062124; }
+  button.primary.danger { background: #b84a35; border-color: #b84a35; color: #fff; }
+  button:disabled { opacity: .5; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row > * { margin-top: 10px; }
+  input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  textarea { width: 100%; box-sizing: border-box; min-height: 140px; margin-top: 8px; border-radius: 10px; border: 1px solid #4f7580; background: #0e2026; color: var(--ink); font: 13px/1.4 ui-monospace, monospace; padding: 10px; }
+  ul.tanks { list-style: none; margin: 6px 0 0; padding: 0; }
+  ul.tanks li { padding: 8px 0; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 8px; }
+  ul.tanks li:first-child { border-top: 0; }
+  .msg { border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; }
+  .msg.ok { background: #123a33; border: 1px solid var(--accent); }
+  .msg.bad { background: #3a1d1a; border: 1px solid var(--bad); }
+  .msg.warn { background: #3a2e14; border: 1px solid var(--warn); }
+  .hidden { display: none !important; }
+  /* the two screen-reader live regions stay rendered (just out of sight) so the first message is announced */
+  #toast.hidden, #msg.hidden { display: block !important; position: fixed !important; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); opacity: 0; padding: 0; margin: 0; border: 0; box-shadow: none; pointer-events: none; }
+  #toast.hidden #toastact { display: none; }
+  /* the real file box is invisible: show its focus on the Import File button */
+  #importcard:has(#file:focus-visible) label[for=file] { outline: 2px solid var(--accent); outline-offset: 2px; }
+  input.text { width: 100%; box-sizing: border-box; min-height: 48px; margin-top: 10px; border-radius: 10px; border: 1px solid #4f7580; background: #0e2026; color: var(--ink); font: inherit; padding: 0 12px; }
+  .small { font-size: 13px; }
+  .good { color: var(--accent); }
+  footer { margin-top: 18px; font-size: 13px; color: var(--muted); text-align: center; }
+  footer div + div { margin-top: 2px; }
+  #cardview { padding: env(safe-area-inset-top) 0 calc(16px + env(safe-area-inset-bottom)); }
+  #cardhost { padding: 8px; max-width: 1100px; margin: 0 auto; }
+  #syncline { width: auto; margin: 6px auto 0; padding: 0 14px; min-height: 40px; background: transparent; border-color: transparent; color: var(--muted); font-weight: 500; font-size: 14px; }
+  #dataopen { width: auto; margin: 4px auto 0; padding: 0 18px; min-height: 44px; background: transparent; border-color: transparent; color: var(--muted); font-weight: 500; }
+  .toast { position: fixed; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); max-width: 520px; margin: 0 auto; z-index: 1000; display: flex; align-items: center; gap: 12px; background: #16323d; border: 1px solid #2c5866; border-radius: 12px; padding: 10px 14px; box-shadow: 0 6px 24px rgba(0,0,0,.5); font-size: 15px; }
+  .toast { flex-wrap: wrap; row-gap: 6px; }
+  /* narrow screen or large text: Undo moves under the message so the toast stays short */
+  .toast span { flex: 1 1 18ch; min-width: 0; overflow-wrap: anywhere; }
+  #update { width: auto; margin: 6px auto 0; padding: 0 14px; min-height: 40px; display: block; background: transparent; border-color: var(--accent); color: var(--accent); font-size: 14px; }
+  #restore { margin-top: 10px; }
+  .toast button { width: auto; min-height: 40px; margin: 0 0 0 auto; padding: 0 14px; background: transparent; border-color: var(--accent); color: var(--accent); }
+</style>
+</head>
+<body>
+<div id="cardview" class="hidden">
+  <div id="cardhost"></div>
+  <button id="syncline" class="hidden"></button>
+  <button id="update" class="hidden"></button>
+  <button id="dataopen">⚙️ Backup &amp; Phone Data</button>
+</div>
+<main id="dataview" class="hidden">
+  <header><div class="logo" aria-hidden="true">🐠</div><h1>Backup &amp; Phone Data</h1></header>
+
+  <div id="msg" class="msg hidden" role="status" aria-live="polite"></div>
+  <button class="primary hidden" id="back" style="margin:0 0 14px">🐟 Open Siphon</button>
+
+  <section class="card" id="onphone">
+    <h2>On This Phone</h2>
+    <div class="stats">
+      <div class="stat"><b id="c_tanks">–</b><span>Tanks</span></div>
+      <div class="stat"><b id="c_log">–</b><span>Log Entries</span></div>
+      <div class="stat"><b id="c_sup">–</b><span>Supplies</span></div>
+    </div>
+    <div class="muted" id="c_detail">Loading…</div>
+    <button id="restore" class="hidden">↩️ Undo Last Sync On This Phone</button>
+    <div class="muted hidden" id="restore_hint"></div>
+    <div class="muted" id="auto_info" style="margin-top:10px"></div>
+    <button id="autorestore" class="hidden">↩️ Restore Automatic Backup</button>
+    <button id="autoshare" class="hidden">📤 Share Automatic Backup</button>
+  </section>
+
+  <section class="card hidden" id="hacard">
+    <h2>Home Assistant</h2>
+    <div id="ha_out">
+      <div class="muted">Sign in to your own Home Assistant to keep this phone and your Fish Room page in step. The first sync shows what it will change and waits for your OK.</div>
+      <input class="text" id="ha_url" type="url" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="xxxx.ui.nabu.casa" aria-label="Home Assistant address">
+      <div class="muted small" id="ha_hint">With Home Assistant Link, it’s the Remote access address (Settings → Home Assistant Link).</div>
+      <button class="primary" id="ha_signin">🔐 Sign In</button>
+    </div>
+    <div id="ha_wait" class="hidden">
+      <div class="muted">Finish signing in on the Home Assistant page that opened, then you'll come back here.</div>
+      <button id="ha_cancel">Cancel</button>
+    </div>
+    <div id="ha_in" class="hidden">
+      <div id="ha_status">Checking…</div>
+      <div class="stats">
+        <div class="stat"><b id="h_tanks">–</b><span>Tanks</span></div>
+        <div class="stat"><b id="h_log">–</b><span>Log Entries</span></div>
+        <div class="stat"><b id="h_sup">–</b><span>Supplies</span></div>
+      </div>
+      <div class="muted" id="ha_detail"></div>
+      <div id="sync_plan" class="hidden">
+        <div class="msg warn" id="sp_text" style="margin:10px 0 0;white-space:pre-line"></div>
+        <div class="row"><button id="sp_no">Not Now</button><button class="primary" id="sp_go">Sync</button></div>
+      </div>
+      <div class="row"><button id="ha_check">🔄 Sync Now</button><button id="ha_signout">Sign Out</button></div>
+    </div>
+  </section>
+
+  <section class="card" id="importcard">
+    <h2 id="imp_title">Restore A Backup</h2>
+    <div class="muted" id="imp_text">Have a backup? Choose the file, or paste its text here. To make one, open Siphon and tap Export, then Share.</div>
+    <div class="row">
+      <label class="btn primary" for="file">📂 Import File</label>
+      <button id="pasteopen">📋 Paste Backup</button>
+    </div>
+    <input type="file" id="file" accept="application/json,.json,text/plain">
+    <div id="pastebox" class="hidden">
+      <textarea id="pastetext" placeholder="Paste the backup here" aria-label="Backup text"></textarea>
+      <div class="row"><button id="pastecancel">Cancel</button><button class="primary" id="pastego">Check Backup</button></div>
+    </div>
+  </section>
+
+  <section class="card hidden" id="preview">
+    <h2>Backup Found</h2>
+    <div class="stats">
+      <div class="stat"><b id="p_tanks"></b><span>Tanks</span></div>
+      <div class="stat"><b id="p_log"></b><span>Log Entries</span></div>
+      <div class="stat"><b id="p_sup"></b><span>Supplies</span></div>
+    </div>
+    <div class="muted" id="p_detail"></div>
+    <div class="row"><button id="pcancel">Cancel</button><button class="primary" id="pgo">Import</button></div>
+  </section>
+
+
+  <section class="card" id="procard">
+    <h2>Siphon Pro</h2>
+    <div class="muted" id="prostatus"></div>
+    <button id="propreview" class="hidden">Preview Free Version</button>
+  </section>
+
+  <section class="card hidden" id="remcard">
+    <h2>Phone Reminders</h2>
+    <div class="muted">A daily notification when a water change, feeding or gear clean is due. It never needs the internet.</div>
+    <label class="muted" for="remtime">Remind Me At</label>
+    <input class="text" type="time" id="remtime" value="09:00" aria-label="Reminder time">
+    <button id="remtoggle">Turn On Phone Reminders</button>
+    <div class="muted hidden" id="remstatus" role="status"></div>
+    <button id="remtest" class="hidden">Send A Test Reminder</button>
+    <button id="remoff" class="hidden">Turn Off Phone Reminders</button>
+  </section>
+
+  <section class="card" id="unitcard">
+    <h2>Units</h2>
+    <div class="muted">Water temperature is typed and shown in this unit. Your data is always saved in °F, so nothing changes if you switch back.</div>
+    <button id="tempunit">Temperature: °F</button>
+  </section>
+
+  <section class="card hidden" id="fbcard">
+    <h2>Feedback</h2>
+    <div class="muted">Found a problem or have an idea? It goes straight to the developer, with your build number and phone model filled in.</div>
+    <button id="feedback">✉️ Send Feedback</button>
+    <div class="muted" id="fbaddr"></div>
+  </section>
+
+  <footer><div id="storage"></div><div id="build">Build: local</div></footer>
+</main>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"><span id="toasttext"></span><button id="toastact" class="hidden"></button></div>
+<!-- card/ is copied from ../../cards by `npm run card` (and in the APK build); it's the same code the HA dashboard runs -->
+<script>window.ARC_DEVICE_DATES = true; // dates follow this phone's clock, like app/www/fishlogic.js
+window.SIPHON_FEEDBACK_EMAIL = "siphon.app.help@gmail.com"; // Send Feedback on the Phone Data page</script>
+<script src="card/shared.js"></script>
+<script src="card/animal-room-cards.js"></script>
+<script src="store.js"></script>
+<script src="fishlogic.js"></script>
+<script src="localhass.js"></script>
+<script src="haauth.js"></script>
+<script src="sync.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

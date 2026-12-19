@@ -1,0 +1,57 @@
+
+=== P1. One-tap ✂️ Trim and 🧪 Dosed on a tank with no plants / no regular doses (QT 10) ===
+• Open QT 10
+    (no toast)
+• Tap ✂️ Trim
+    toast: ✅ Logged: Sat, Dec 19 · QT 10 · Trim
+• Tap 🧪 Dosed
+    toast: ✅ Logged: Sat, Dec 19 · QT 10 · Dose
+    [new entries] [["trim","(nothing)",null],["dose","(nothing)",null]]
+    [treatment box after the blank dose] Treatment💊 Paraguard 5 mLDay 1 Of 7Ends Fri, Dec 25 ✅ Dosed TodayEnd Course
+
+=== P2. Start a course: is today already counted? ===
+• Open Shrimp 10 → 💊 Treat: Fritz Maracyn 5 days, Log
+    toast: ✅ Logged: Sat, Dec 19 · Shrimp 10 · Treatment · Fritz Maracyn · 5 Days
+    [treatment box] Treatment💊 Fritz MaracynDay 1 Of 5Ends Wed, Dec 23 💊 Dosed TodayEnd Course
+• Close
+    (no toast)
+    [main header] 🐟 Siphon1 Out Of Range · Gear Due On 1 Tank · 1 Treatment Due3 tanks. Tap one to log or see its setup. 🧾 Purchase💵 Sale🔍➕ Tank
+    [tile] Shrimp 10 No Water Change Logged 28 shrimp 💊 Fritz Maracyn Day 1 Of 5
+
+=== P3. Quarantine Days typed, box not ticked (new tank) ===
+• ➕ Tank: QT 2, Quarantine Days 30, tick nothing, Save
+    toast: ✅ Added QT 2
+    [saved] {}
+
+=== P4. Move with Count left blank ===
+    [move form] Move Livestock✕ From QT 10 Destination TankPlanted 20Shrimp 10 LivestockHarlequin RasboraAmano Shrimp Count Date CancelSave
+• QT 10 → ↪️ Move: Amano Shrimp to Shrimp 10, Count blank, Save (twice for the warning)
+    toast: ⚠️ Enter How Many To Move
+    toast: ⚠️ Enter How Many To Move
+    [counts] [["Planted 20",["Nerite Snail:null","Neon Tetra:10","Otocinclus:3","Harlequin Rasbora:8"]],["Shrimp 10",["Blue Dream Shrimp:25","Nerite Snail:3"]],["QT 10",["Harlequin Rasbora:0","Amano Shrimp:4"]]]
+    [shrimp tile] Shrimp 10 No Water Change Logged 28 shrimp
+
+=== P5. Move picker lists a 0 row ===
+• QT 10 → ↪️ Move: what does the Livestock list offer?
+    toast: ⚠️ Not Saved Yet. Tap Again To Discard
+    [Livestock options] Harlequin Rasbora | Amano Shrimp
+
+=== P6. A second Add A Tank: no 'Water Change Reminders?' choice, blank WC means no reminders ===
+• ➕ Tank: Betta 5, nothing else, Save
+    toast: ✅ Added Betta 5
+    [tile] Betta 5 No Livestock Listed
+    [saved wcDays] 0
+
+=== P7. New tank's gear / test / dose: due the moment it's made ===
+• First tank: Office 10 with a Canister, test every 14, dose Prime every 7
+    toast: ✅ Added Office 10
+    [main header] 🐟 SiphonGear Due On 1 Tank · 1 Test Due · 1 Dose Due1 tank. Tap one to log or see its setup. 🧾 Purchase💵 Sale🔍➕ Tank
+    [tile] Office 10 No Livestock Listed 🧽 Canister Never Logged 📊 Test Due 🧪 Dose Due
+
+=== P8. Livestock typed in this order: Neon 10, Oto 3, Nerite (blank) → saved order ===
+    [Planted 20 order] ["Nerite Snail","Neon Tetra","Otocinclus","Harlequin Rasbora"]
+
+=== P9. Two regular doses that start the same: buttons at 360 px ===
+• First tank with doses Flourish Excel + Flourish Iron
+    toast: ✅ Added Low Tech 29
+    [dose buttons] "🧪 Flourish Excel" (.qb: nowrap, ellipsis; ~90 px of text at 360 px) "🧪 Flourish Iron" (.qb: nowrap, ellipsis; ~90 px of text at 360 px)

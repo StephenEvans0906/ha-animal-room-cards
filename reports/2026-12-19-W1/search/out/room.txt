@@ -1,0 +1,118 @@
+
+=== Building the room through the UI (day 0 = 2026-12-03) ===
+• Add tank Planted 29
+    toast: ✅ Reminders Every 7 Days
+    toast: ✅ Added Planted 29
+• Add tank Shrimp Rack 10
+    toast: ✅ Added Shrimp Rack 10
+• Add tank QT 10
+    toast: ✅ Added QT 10
+• Add tank Betta Bowl
+    toast: ✅ Added Betta Bowl
+• Planted 29: Added Neon Tetra ×12 $30
+    toast: ✅ Logged: Thu, Dec 3 · Planted 29 · Added · Neon Tetra · 12 · $30 · Neon Tetra added to this tank's livestock
+• Planted 29: Added Otocinclus ×6 $18
+    toast: ✅ Logged: Thu, Dec 3 · Planted 29 · Added · Otocinclus · 6 · $18 · Otocinclus added to this tank's livestock
+• Shrimp Rack 10: Added Cherry Shrimp ×20 $40
+    toast: ✅ Logged: Thu, Dec 3 · Shrimp Rack 10 · Added · Cherry Shrimp · 20 · $40 · Cherry Shrimp added to this tank's livestock
+• QT 10: Added Kuhli Loach ×5 $25
+    toast: ✅ Logged: Thu, Dec 3 · QT 10 · Added · Kuhli Loach · 5 · $25 · Kuhli Loach added to this tank's livestock
+• Betta Bowl: Added Betta ×1 $15
+    toast: ✅ Logged: Thu, Dec 3 · Betta Bowl · Added · Betta · 1 · $15 · Betta added to this tank's livestock
+-- day 1 2026-12-04
+• Planted 29: 🍽️ Fed
+    toast: ✅ Logged: Fri, Dec 4 · Planted 29 · Fed
+• Planted 29: 🧪 Easy Green
+    toast: ✅ Logged: Fri, Dec 4 · Planted 29 · Dose · Easy Green · 2 pumps
+• Planted 29: Test NO3 10, NH3 0, pH 7
+    toast: ✅ Logged: Fri, Dec 4 · Planted 29 · Test · pH 7 · Ammonia 0 ppm · Nitrate 10 ppm
+• Shrimp Rack 10: 🍽️ Fed
+    toast: ✅ Logged: Fri, Dec 4 · Shrimp Rack 10 · Fed
+-- day 2 2026-12-05
+• Planted 29: Note 'Water a bit cloudy…'
+    toast: ✅ Logged: Sat, Dec 5 · Planted 29 · Note
+• Planted 29: 💧 30% WC
+    toast: ✅ Logged: Sat, Dec 5 · Planted 29 · Water Change · 30%
+-- day 3 2026-12-06
+• Shrimp Rack 10: Birth Cherry Shrimp ×8
+    toast: ✅ Logged: Sun, Dec 6 · Shrimp Rack 10 · Birth · Cherry Shrimp · 8
+• QT 10: 🍽️ Fed
+    toast: ✅ Logged: Sun, Dec 6 · QT 10 · Fed
+• Planted 29: 🧪 Easy Green
+    toast: ✅ Logged: Sun, Dec 6 · Planted 29 · Dose · Easy Green · 2 pumps
+-- day 4 2026-12-07
+• Planted 29: Loss Otocinclus ×1
+    toast: ✅ Logged: Mon, Dec 7 · Planted 29 · Loss · Otocinclus · 1
+-- day 5 2026-12-08
+• Planted 29: ✂️ Trim Rotala, note '20 stems, 10 sold'
+    toast: ✅ Logged: Tue, Dec 8 · Planted 29 · Trim · Rotala 'Blood Red'
+• Planted 29: Test NO3 20
+    toast: ✅ Logged: Tue, Dec 8 · Planted 29 · Test · Nitrate 20 ppm
+• Planted 29: 🧪 Easy Green
+    toast: ✅ Logged: Tue, Dec 8 · Planted 29 · Dose · Easy Green · 2 pumps
+-- day 6 2026-12-09
+• 💵 Sale: 10 Cherry Shrimp from Shrimp Rack 10, $25, buyer Club
+    toast: ✅ Logged: Wed, Dec 9 · Shrimp Rack 10 · Sale · Cherry Shrimp · 10 · $25
+• 🧾 Purchase: Fluval 207 Filter $89.99, General
+    toast: ✅ Logged: Wed, Dec 9 · General · Purchase · Fluval 207 Filter · $89.99
+-- day 7 2026-12-10
+• Planted 29: 💧 50% WC
+    toast: ✅ Logged: Thu, Dec 10 · Planted 29 · Water Change · 50%
+• Planted 29: 🧪 Easy Green
+    toast: ✅ Logged: Thu, Dec 10 · Planted 29 · Dose · Easy Green · 2 pumps
+• Shrimp Rack 10: 💧 20% WC
+    toast: ✅ Logged: Thu, Dec 10 · Shrimp Rack 10 · Water Change · 20%
+-- day 8 2026-12-11
+• Betta Bowl: Loss Betta ×1
+    toast: ✅ Logged: Fri, Dec 11 · Betta Bowl · Loss · Betta · 1
+• Betta Bowl: 🗄️ Archive (two taps)
+    toast: ✅ Archived Betta Bowl
+-- day 9 2026-12-12
+• QT 10: Note 'White spots…'
+    toast: ✅ Logged: Sat, Dec 12 · QT 10 · Note
+• QT 10: 🍽️ Fed
+    toast: ✅ Logged: Sat, Dec 12 · QT 10 · Fed
+• Planted 29: 🧪 Easy Green
+    toast: ✅ Logged: Sat, Dec 12 · Planted 29 · Dose · Easy Green · 2 pumps
+-- day 10 2026-12-13
+    asked: ⚠️ Quarantine Isn't Finished (18 Days Left). Move Anyway? → tap Move again
+• QT 10: ↪️ Move 5 Kuhli Loach to Planted 29
+    toast: ⚠️ Quarantine Isn't Finished (18 Days Left). Move Anyway?
+    toast: ✅ Moved 5 Kuhli Loach To Planted 29
+-- day 11 2026-12-14
+• Planted 29: 🍽️ Fed
+    toast: ✅ Logged: Mon, Dec 14 · Planted 29 · Fed
+• Planted 29: Test NO3 30
+    toast: ✅ Logged: Mon, Dec 14 · Planted 29 · Test · Nitrate 30 ppm
+• Planted 29: ✏️ Edit → + Add Plant 'Süßwassertang' (floating) → Save
+    toast: ✅ Saved Planted 29
+-- day 12 2026-12-15
+• Planted 29: Count Neon Tetra 11
+    toast: ✅ Logged: Tue, Dec 15 · Planted 29 · Count · Neon Tetra · 11
+• Planted 29: 🧪 Easy Green
+    toast: ✅ Logged: Tue, Dec 15 · Planted 29 · Dose · Easy Green · 2 pumps
+-- day 13 2026-12-16
+• Planted 29: 🍽️ Fed
+    toast: ✅ Logged: Wed, Dec 16 · Planted 29 · Fed
+• Planted 29: 🧽 Filter
+    toast: ✅ Logged: Wed, Dec 16 · Planted 29 · Filter Clean
+-- day 14 2026-12-17
+• Planted 29: 💧 30% WC
+    toast: ✅ Logged: Thu, Dec 17 · Planted 29 · Water Change · 30%
+• Shrimp Rack 10: 🍽️ Fed
+    toast: ✅ Logged: Thu, Dec 17 · Shrimp Rack 10 · Fed
+• Planted 29: 🧪 Easy Green
+    toast: ✅ Logged: Thu, Dec 17 · Planted 29 · Dose · Easy Green · 2 pumps
+-- day 15 2026-12-18
+• Planted 29: ✏️ Edit → Monte Carlo → Remove → Save (it melted)
+    toast: Removed Monte Carlo (Saved When You Tap Save)
+    toast: ✅ Saved Planted 29
+-- day 16 (today) 2026-12-19
+• Planted 29: 🍽️ Fed
+    toast: ✅ Logged: Sat, Dec 19 · Planted 29 · Fed
+
+Silent steps: none
+Logs: 39 | tanks: Planted 29: Neon Tetra=11, Otocinclus=5, Kuhli Loach=5 | plants Java Fern, Rotala 'Blood Red', Monte Carlo(gone), Süßwassertang
+   Shrimp Rack 10: Cherry Shrimp=18 | plants 
+   QT 10: Kuhli Loach=0 | plants 
+   Betta Bowl (archived): Betta=0 | plants 
