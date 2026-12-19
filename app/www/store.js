@@ -116,7 +116,9 @@
       }
       lists[name] = out;
     }
-    return { ok: true, lists, counts: countsOf(lists), skipped, skippedBy, missing, empty: LISTS.every((n) => !lists[n].length), exported: typeof doc.exported === "string" ? doc.exported : null };
+    // photos (kept on the phone, not in the lists): only well-formed ones are passed on, the app puts them back
+    const photos = Array.isArray(doc.photos) ? doc.photos.filter((x) => isObj(x) && typeof x.key === "string" && /^(tank:[^:]+|row:[^:]+:[^:]+|plant:[^:]+:[^:]+)$/.test(x.key) && typeof x.data === "string" && /^data:image\//.test(x.data) && Number.isFinite(+x.at)).map((x) => ({ key: x.key, at: +x.at, data: x.data })) : [];
+    return { ok: true, lists, counts: countsOf(lists), photos, skipped, skippedBy, missing, empty: LISTS.every((n) => !lists[n].length), exported: typeof doc.exported === "string" ? doc.exported : null };
   }
   // Make one backup record safe for the card, in place. null and "" (the card's "not set") are left as they are.
   function cleanRecord(list, d) {

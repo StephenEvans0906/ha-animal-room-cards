@@ -175,6 +175,7 @@
     $("p_tanks").textContent = c.tanks; $("p_log").textContent = c.log; $("p_sup").textContent = c.supplies;
     const bits = [`${c.activeTanks} active, ${c.archivedTanks} archived`];
     if (parsed.exported) bits.push(`made ${when(parsed.exported)}`);
+    if (parsed.photos && parsed.photos.length) bits.push(`${plural(parsed.photos.length, "photo")} (kept on this phone)`);
     if (parsed.skipped.length) bits.push(`${plural(parsed.skipped.length, "record")} skipped (damaged or duplicate)`);
     const LIST_WORDS = { tanks: "tanks", log: "log entries", supplies: "supplies" };
     const gone = (parsed.missing || []).filter((l) => LIST_WORDS[l]).map((l) => LIST_WORDS[l]);
@@ -240,13 +241,20 @@
     try {
       // waits for any save or sync to finish, and holds them off until it's done
       let saved = false;
+      const photoList = pending.photos || [];
       const c = await lockRun(async () => { const r = await replaceEverything(pending); saved = r.saved; return r.counts; });
+      // photos live on the phone only (IndexedDB), so they are put back after the lists, and say so if that fails
+      let photoNote = "";
+      if (photoList.length) {
+        try { if (!(window.ARC && window.ARC.photos && window.ARC.photos.available())) throw new Error("this phone can't keep photos"); const n = await window.ARC.photos.restore(photoList); photoNote = ` ${plural(n, "photo")} restored.`; }
+        catch (e) { photoNote = ` ⚠️ Couldn't restore the photos: ${(e && e.message) || e}.`; }
+      }
       if (local) local.notify();
       pending = null;
       $("preview").classList.add("hidden"); $("pastebox").classList.add("hidden"); $("pastetext").value = "";
       render();
       show("data");
-      say(`✅ Imported ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")} and ${plural(c.supplies, "supply", "supplies")}.${saved ? " Changed your mind? Undo Last Import is on this page." : ""}`, "ok");
+      say(`✅ Imported ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")} and ${plural(c.supplies, "supply", "supplies")}.${photoNote}${saved ? " Changed your mind? Undo Last Import is on this page." : ""}`, "ok");
       if (window.FishSync) showRestore();
     } catch (e) {
       // part of it may have been written: read back what's really saved, so the card and the phone agree

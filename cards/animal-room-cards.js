@@ -2133,6 +2133,146 @@ class FishRoomCard extends RoomCardBase {
     } catch (e) { this._toast(`⚠️ Couldn't delete: ${e.message || e}`); }
     this._render();
   }
+  // ---- photos (kept on this device, see ARC.photos in shared.js) ----
+  // Any `.phbtn[data-photo="<key>"]` button opens the picker for that key; any `[data-thumb="<key>"]` element is
+  // filled with the newest photo for that key (tap it to open the viewer).
+  // a livestock row's stable id (base.rid); rows the app hasn't counted yet get the same name-based id fishlogic would make
+  _phRid(t, x) { return (x.base && x.base.rid) || x.rid || `r-${t.id}-${String(nameKey(x.name) || x.name).replace(/[^\p{L}\p{N}]+/gu, "")}`; }
+  _phBtn(key, label, text = "📷") { return window.ARC.photos.available() ? `<button class="phbtn" data-photo="${esc(key)}" aria-label="Add Photo: ${esc(label)}">${text}</button>` : ""; }
+  _phThumb(key, cls = "") { return window.ARC.photos.available() ? `<span class="phthumb ${cls}" data-thumb="${esc(key)}"></span>` : ""; }
+  _phBind() {
+    if (this._phBound) return;
+    this._phBound = true;
+    this.shadowRoot.addEventListener("click", (e) => {
+      const b = e.target.closest && e.target.closest(".phbtn[data-photo]");
+      if (b) { e.preventDefault(); this._phPick(b.dataset.photo); return; }
+      const th = e.target.closest && e.target.closest("[data-thumb]");
+      if (th && th.querySelector("img")) { e.preventDefault(); this._phOpen(th.dataset.thumb); }
+    });
+  }
+  // fill the thumbnails in the page (called after each render)
+  _phFill() {
+    const P = window.ARC.photos;
+    if (!P.available()) return;
+    this._phNewest = this._phNewest || {};
+    const els = [...this.shadowRoot.querySelectorAll("[data-thumb]")];
+    const paint = (el, d) => {
+      if (!el.isConnected) return;
+      const banner = el.classList.contains("phbanner");
+      el.innerHTML = d ? `<img src="${d.data}" alt="${banner ? "Tank Photo" : "Photo"}" loading="lazy">` : "";
+      if (d) { el.setAttribute("role", "button"); el.setAttribute("tabindex", "0"); el.setAttribute("aria-label", "View Photos"); } else { el.removeAttribute("role"); el.removeAttribute("tabindex"); }
+      if (banner) el.hidden = !d;
+    };
+    const need = new Set();
+    els.forEach((el) => { const k = el.dataset.thumb; if (k in this._phNewest) paint(el, this._phNewest[k]); else if (el.classList.contains("phbanner")) el.hidden = true; if (!(k in this._phNewest)) need.add(k); });
+    need.forEach((k) => {
+      const L = this._phLoading = this._phLoading || new Set();
+      if (L.has(k)) return;
+      L.add(k);
+      P.list(k).then((l) => { this._phNewest[k] = l[0] || null; }, () => { this._phNewest[k] = null; })
+        .then(() => { this._phLoading.delete(k); this.shadowRoot.querySelectorAll("[data-thumb]").forEach((el) => { if (el.dataset.thumb === k) paint(el, this._phNewest[k]); }); });
+    });
+  }
+  _phPick(key) {
+    const P = window.ARC.photos;
+    if (!P.available()) { this._toast("⚠️ Couldn't Save The Photo: this browser can't keep photos"); return; }
+    const inp = document.createElement("input");
+    inp.type = "file"; inp.accept = "image/*"; inp.style.display = "none";
+    const done = () => inp.remove();
+    inp.addEventListener("change", () => { const f = inp.files && inp.files[0]; done(); if (f) this._phSave(key, f); });
+    inp.addEventListener("cancel", done);
+    document.body.appendChild(inp);
+    inp.click();
+  }
+  async _phSave(key, file) {
+    const P = window.ARC.photos;
+    try {
+      const data = await P.resize(file);
+      try { await P.add(key, data); }
+      catch (e) {
+        if (!e || e.code !== "full") throw e;
+        let ok = false; try { ok = window.confirm(`This Has ${P.MAX_PER_KEY} Photos Already. Remove The Oldest To Make Room?`); } catch (e2) { ok = false; }
+        if (!ok) { this._toast("⚠️ Photo Not Saved: Nothing Was Removed"); return; }
+        await P.add(key, data, { dropOldest: true });
+      }
+      this._toast("✅ Photo Saved");
+      await this._phRefresh(key);
+    } catch (e) { this._toast(`⚠️ Couldn't Save The Photo: ${(e && e.message) || e}`); }
+  }
+  // reload one key's newest photo and repaint (and the viewer, if it's showing this key)
+  async _phRefresh(key) {
+    this._phNewest = this._phNewest || {};
+    delete this._phNewest[key];
+    if (this._pv && this._pv.key === key) { try { this._pv.list = await window.ARC.photos.list(key); } catch (e) { this._pv.list = []; } this._pv.i = Math.min(this._pv.i, Math.max(0, this._pv.list.length - 1)); this._pv.del = false; this._phViewer(); }
+    this._phFill();
+  }
+  async _phOpen(key) {
+    try {
+      const list = await window.ARC.photos.list(key);
+      if (!list.length) return;
+      this._pv = { key, list, i: 0, del: false, focus: true };
+      this._phViewer();
+    } catch (e) { this._toast(`⚠️ Couldn't Open The Photos: ${(e && e.message) || e}`); }
+  }
+  _phClose() { this._pv = null; if (this._pvEl) { this._pvEl.remove(); this._pvEl = null; } }
+  // the full-screen viewer: lives outside the page markup so a re-render doesn't lose it
+  _phViewer() {
+    const v = this._pv;
+    if (!v) { if (this._pvEl) { this._pvEl.remove(); this._pvEl = null; } return; }
+    if (!v.list.length) { this._phClose(); return; }
+    let el = this._pvEl;
+    if (!el) {
+      el = this._pvEl = document.createElement("div");
+      el.id = "phv"; el.className = "phv"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Photo Viewer"); el.tabIndex = -1;
+      let x0 = null;
+      el.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+      el.addEventListener("touchend", (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) this._phStep(dx < 0 ? 1 : -1); });
+      el.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); this._phClose(); } else if (e.key === "ArrowRight") this._phStep(1); else if (e.key === "ArrowLeft") this._phStep(-1); });
+      el.addEventListener("click", (e) => {
+        const b = e.target.closest && e.target.closest("[data-pv]");
+        e.stopPropagation();
+        if (!b) return;
+        const a = b.dataset.pv;
+        if (a === "close") this._phClose();
+        else if (a === "prev") this._phStep(-1);
+        else if (a === "next") this._phStep(1);
+        else if (a === "del") this._phDelete();
+      });
+    }
+    const cur = v.list[v.i], n = v.list.length;
+    el.innerHTML = `<div class="pvbar"><span>${v.i + 1} / ${n} · ${esc(new Date(cur.at).toLocaleDateString())}</span><button data-pv="close" aria-label="Close">✕</button></div>
+      <div class="pvimg"><img src="${cur.data}" alt="Photo ${v.i + 1} Of ${n}"></div>
+      <div class="pvbar"><button data-pv="prev" aria-label="Previous Photo" ${n < 2 ? "disabled" : ""}>‹</button><button data-pv="del" class="${v.del ? "danger" : ""}">${v.del ? "Tap Again To Delete" : "🗑️ Delete"}</button><button data-pv="next" aria-label="Next Photo" ${n < 2 ? "disabled" : ""}>›</button></div>`;
+    if (el.parentNode !== this.shadowRoot) this.shadowRoot.appendChild(el);
+    if (v.focus) { v.focus = false; el.focus(); }
+  }
+  _phStep(d) { const v = this._pv; if (!v || v.list.length < 2) return; v.i = (v.i + d + v.list.length) % v.list.length; v.del = false; this._phViewer(); }
+  async _phDelete() {
+    const v = this._pv; if (!v) return;
+    if (!v.del) { v.del = true; this._phViewer(); clearTimeout(this._phDelT); this._phDelT = setTimeout(() => { if (this._pv === v && v.del) { v.del = false; this._phViewer(); } }, 4000); return; }
+    const cur = v.list[v.i];
+    try { await window.ARC.photos.remove(cur.id); this._toast("✅ Photo Deleted"); }
+    catch (e) { v.del = false; this._phViewer(); this._toast(`⚠️ Couldn't Delete The Photo: ${(e && e.message) || e}`); return; }
+    v.list.splice(v.i, 1); v.i = Math.min(v.i, v.list.length - 1); v.del = false;
+    await this._phRefresh(v.key);
+    this._phViewer();
+  }
+  // Full Backup: the file plus this device's photos (base64). Over 50 MB: asks first.
+  async _backupWithPhotos(file) {
+    const P = window.ARC.photos;
+    if (!P.available()) return file;
+    let all;
+    try { all = await P.all(); } catch (e) { this._toast(`⚠️ Couldn't Read The Photos, So The Backup Has None: ${(e && e.message) || e}`); return file; }
+    if (!all.length) return file;
+    const size = file.text.length + all.reduce((n, x) => n + x.data.length + 60, 0);
+    if (size > 50 * 1024 * 1024) {
+      let ok = false; try { ok = window.confirm(`Include Photos? With them this backup is about ${Math.round(size / 1048576)} MB.`); } catch (e) { ok = false; }
+      if (!ok) { this._toast("Backup Made Without Photos"); return file; }
+    }
+    const doc = JSON.parse(file.text);
+    doc.photos = all.map((x) => ({ key: x.key, at: x.at, data: x.data }));
+    return { ...file, text: JSON.stringify(doc, null, 2) };
+  }
   // ---- export: CSV spreadsheets and a full JSON backup ----
   _exportYears(logs) {
     const ys = new Set([todayStr().slice(0, 4)]);
@@ -2148,6 +2288,7 @@ class FishRoomCard extends RoomCardBase {
       ${row("Full Log", `Every entry, one row each (${logs.length})`, "ex_log")}
       ${row("Sales &amp; Purchases", "One year, for taxes", "ex_money", `<select id="ex_year" aria-label="Year">${years.map((y) => `<option ${y === yr ? "selected" : ""}>${y}</option>`).join("")}</select>`)}
       ${row("Full Backup", this._hass && this._hass.local ? "Tanks, log and supplies (JSON)" : "Tanks, log, supplies and page settings (JSON)", "ex_json")}
+      ${window.ARC.photos.available() ? `<div class="muted small" style="margin-top:10px">Photos Stay On This Phone (Included In Backups)</div>` : ""}
       ${app ? "" : `<div class="muted small" style="margin-top:10px">If a download doesn't start in the Home Assistant app, tap Copy and paste it into a note or email.</div>`}
     </div></div>`;
   }
@@ -2370,7 +2511,7 @@ class FishRoomCard extends RoomCardBase {
       const popHtml = t.group === "Shrimp" && !t.planned && t.est != null
         ? `<div class="kv"><span>Estimate</span><span>≈${Math.max(t.est, 0)} (from ${esc(t.estFrom)}, plus added/born, minus sold/lost)</span></div>`
         : "";
-      const lsHtml = t.livestock.length ? t.livestock.map((x, i) => `<div class="kv"><span>${esc(x.name)}</span><span>${x.count == null ? `<span class="muted">Not Counted</span>` : esc(x.count)}</span></div>`).join("") + `<div class="muted small">Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.</div>` : `<div class="muted small">No livestock listed. ✏️ Edit to add.</div>`;
+      const lsHtml = t.livestock.length ? t.livestock.map((x, i) => { const pk = window.ARC.photos.rowKey(t.id, this._phRid(t, x)); return `<div class="kv"><span>${this._phThumb(pk)}${esc(x.name)}</span><span>${x.count == null ? `<span class="muted">Not Counted</span>` : esc(x.count)} ${this._phBtn(pk, x.name)}</span></div>`; }).join("") + `<div class="muted small">Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.</div>` : `<div class="muted small">No livestock listed. ✏️ Edit to add.</div>`;
       const gearHtml = t.gear.map((g) => `<div class="kv gear"><span>${esc(g.name)}<br><span class="muted small">${esc(GEAR_LABEL[g.kind] || g.kind || "")}${g.every ? ` · Every ${esc(g.every)} Day${+g.every === 1 ? "" : "s"}` : g.every === 0 ? " · No Schedule" : ""}</span></span><span>${g.last ? `Cleaned ${esc(agoT(g.last))}` : g.every ? `<span class="muted">Never Logged</span>` : ""}${g.next ? `<br><span class="${g.late ? "neg" : g.due ? "warnc" : "muted"} small">${g.late ? `Overdue ${-g.left}d` : g.due ? "Due Today" : `Due In ${g.left}d`}</span>` : ""}
         ${g.every ? `<br><button class="primary small" data-gear="${esc(g.name)}" ${busy ? "disabled" : ""}>✓ Cleaned</button>` : ""}</span></div>`).join("");
       // archived: says so, with Unarchive up top instead of the log buttons; planned: a Start button
@@ -2402,7 +2543,7 @@ class FishRoomCard extends RoomCardBase {
         titleHtml: esc(t.name),
         subtitle: t.archived ? "Archived" : `${t.statusText}${t.nextWc ? ` · Next ${prettyIn(t.nextWc, true)}` : ""}`,
         alerts,
-        quickHtml,
+        quickHtml: (window.ARC.photos.available() ? `<div class="phrow">${this._phThumb(window.ARC.photos.tankKey(t.id), "phbanner")}${this._phBtn(window.ARC.photos.tankKey(t.id), t.name, "📷 Add Photo")}</div>` : "") + quickHtml,
         statusHtml,
         blocksHtml,
         logFormHtml,
@@ -2440,6 +2581,7 @@ class FishRoomCard extends RoomCardBase {
     this._restore(snap);
     this._edPut(edKeep);
     this._bind(t, buyCfg, saleCfg, tanks, live);
+    this._phBind(); this._phFill(); this._phViewer();
     // a popup just closed: the rest of a double tap on its Save must not open what was underneath
     if (hadModal && !this.shadowRoot.getElementById("ov")) this._shieldUntil = Date.now() + 450;
   }
@@ -2497,8 +2639,9 @@ class FishRoomCard extends RoomCardBase {
       const yr = () => r.getElementById("ex_year")?.value || todayStr().slice(0, 4);
       r.getElementById("ex_year")?.addEventListener("change", (e) => { s.exYear = e.target.value; });
       [["ex_log", "log"], ["ex_money", "money"], ["ex_json", "json"]].forEach(([id, kind]) => {
-        r.getElementById(id)?.addEventListener("click", () => this._download(this._exportData(kind, yr())));
-        r.getElementById(`${id}_c`)?.addEventListener("click", () => this._copy(this._exportData(kind, yr())));
+        const make = async () => { const f = this._exportData(kind, yr()); return kind === "json" ? this._backupWithPhotos(f) : f; };
+        r.getElementById(id)?.addEventListener("click", async () => this._download(await make()));
+        r.getElementById(`${id}_c`)?.addEventListener("click", async () => this._copy(await make()));
       });
     }
     r.getElementById("rackwc")?.addEventListener("click", () => { s.open = null; s.modal = "rackwc"; this._render(); });
@@ -2809,6 +2952,22 @@ button.money, .money { background: linear-gradient(135deg, rgba(63,200,192,.10),
 .quick .qb { white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
 .quick.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .tstat.quiet { font-weight: 500; opacity: .7; }
+/* photos */
+.phrow { display: flex; align-items: center; gap: 8px; margin: 6px 0; flex-wrap: wrap; }
+.phbanner { flex: 1 1 100%; max-height: 180px; overflow: hidden; border-radius: 12px; cursor: pointer; }
+.phbanner[hidden] { display: none; }
+.phbanner img { width: 100%; max-height: 180px; object-fit: cover; display: block; }
+.phbtn { min-width: 36px; min-height: 36px; border: 1px solid var(--divider-color); border-radius: 18px; background: var(--secondary-background-color); color: var(--primary-text-color); font: inherit; cursor: pointer; padding: 0 10px; }
+.phthumb:empty { display: none; }
+.phthumb:not(.phbanner) { display: inline-block; width: 28px; height: 28px; border-radius: 50%; overflow: hidden; vertical-align: middle; margin-right: 6px; cursor: pointer; }
+.phthumb:not(.phbanner) img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.phv { position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,.92); color: #fff; display: flex; flex-direction: column; outline: none; }
+.phv .pvbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; }
+.phv .pvbar button { min-width: 44px; min-height: 44px; border: 1px solid rgba(255,255,255,.4); border-radius: 22px; background: transparent; color: #fff; font: inherit; font-size: 1.1em; cursor: pointer; padding: 0 14px; }
+.phv .pvbar button.danger { background: #b3261e; border-color: #b3261e; }
+.phv .pvbar button:disabled { opacity: .3; }
+.phv .pvimg { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.phv .pvimg img { max-width: 100%; max-height: 100%; object-fit: contain; }
 details.graph { margin-top: 8px; }
 details.graph > summary { cursor: pointer; color: var(--t-mute, var(--secondary-text-color)); font-size: .9em; padding: 6px 0; }
 .kv > span:first-child { flex: 1 1 25%; white-space: normal; overflow-wrap: anywhere; }
