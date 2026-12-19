@@ -1,0 +1,20 @@
+First-tank WC button               '🔔 Remind Me Every 7 Days'         x1.0:    214px  fits 320? NO (118)  fits 412? NO (164)
+First-tank WC button               '🔔 Remind Me Every 7 Days'         x1.3:    278px  fits 320? NO (118)  fits 412? NO (164)
+First-tank WC button               '📋 Just Track (No Reminders)'      x1.0:    229px  fits 320? NO (118)  fits 412? NO (164)
+First-tank WC button               '📋 Just Track (No Reminders)'      x1.3:    297px  fits 320? NO (118)  fits 412? NO (164)
+Quick log button                   '💧 30% WC'                         x1.0:     92px  fits 320? yes  fits 412? yes
+Quick log button                   '💧 30% WC'                         x1.3:    119px  fits 320? yes  fits 412? NO (106)
+Quick log button                   '🍽️ Fed'                           x1.0:     71px  fits 320? yes  fits 412? yes
+Quick log button                   '🍽️ Fed'                           x1.3:     92px  fits 320? yes  fits 412? yes
+Quick log button                   '🧪 Dosed'                          x1.0:     73px  fits 320? yes  fits 412? yes
+Quick log button                   '🧪 Dosed'                          x1.3:     95px  fits 320? yes  fits 412? yes
+Dose button (named)                '🧪 Seachem Prime'                  x1.0:    144px  fits 320? NO (122)  fits 412? NO (106)
+Dose button (named)                '🧪 Seachem Prime'                  x1.3:    188px  fits 320? NO (122)  fits 412? NO (106)
+Tank popup label (kv, no wrap)     'Last Water Change'                x1.0:    134px  fits 320? yes  fits 412? yes
+Tank popup label (kv, no wrap)     'Last Water Change'                x1.3:    174px  fits 320? yes  fits 412? yes
+Tank popup label (kv, no wrap)     'Last Filter Clean'                x1.0:    114px  fits 320? yes  fits 412? yes
+Tank popup label (kv, no wrap)     'Last Filter Clean'                x1.3:    148px  fits 320? yes  fits 412? yes
+Tank popup label (kv, no wrap)     'Food At The Current Rate'         x1.0:    179px  fits 320? yes  fits 412? yes
+Tank popup label (kv, no wrap)     'Food At The Current Rate'         x1.3:    232px  fits 320? yes  fits 412? yes
+Tank details label (kv, no wrap)   'Equipment Notes'                  x1.0:    121px  fits 320? yes  fits 412? yes
+Tank details label (kv, no wrap)   'Equipment Notes'                  x1.3:    157px  fits 320? yes  fits 412? yes

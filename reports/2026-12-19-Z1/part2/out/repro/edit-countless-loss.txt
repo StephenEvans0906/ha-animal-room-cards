@@ -1,0 +1,16 @@
+== /root/w/zw2
+log toast: ✅ Logged: Sat, Dec 19 · Living Room 40 · Loss · Neon Tetra · Count Not Changed
+edit toast: ✅ Saved: Sat, Dec 19 · Living Room 40 · Loss · Neon Tetra · 2
+edited Loss as stored: {"id":"app-1797714796464","tankId":"living-room-40","type":"loss","date":"2026-12-19","sortKey":1797714796464,"ts":1797714796464,"source":"app","updated":1797714796946,"v":1,"what":"Neon Tetra","fx":{"tank":"living-room-40"},"count":2}
+Neon Tetra count: 12 (expected 10 = Added 12 - Loss 2)
+fish_recount: true changes: none (row stays 12)
+FAIL: the edited Loss is not counted (row count != baseline + replay)
+exit 1
+== /root/w/z1h/old/42263bf
+log toast: ✅ Logged: 2026-12-19 · Living Room 40 · Loss · Neon Tetra · Count Not Changed
+edit toast: ✅ Saved: 2026-12-19 · Living Room 40 · Loss · Neon Tetra · 2 · Neon Tetra Now 10
+edited Loss as stored: {"id":"app-1797714800224","tankId":"living-room-40","type":"loss","date":"2026-12-19","sortKey":1797714800224,"ts":1797714800224,"source":"app","updated":1797714800704,"v":1,"what":"Neon Tetra","fx":{"tank":"living-room-40"},"count":2,"row":"Neon Tetra","rid":"r-living-room-40-neontetra"}
+Neon Tetra count: 10 (expected 10 = Added 12 - Loss 2)
+fish_recount: true changes: none (row stays 10)
+PASS
+exit 0

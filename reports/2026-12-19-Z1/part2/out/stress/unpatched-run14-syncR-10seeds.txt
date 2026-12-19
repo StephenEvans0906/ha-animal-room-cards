@@ -1,0 +1,30 @@
+seeds 10 (from 3000), up to 300 steps each, 2379 steps run, 6 seeds clean
+
+[1x, seed 3003] entry-changed | count move ee-date
+  0. start: two empty tanks
+  1. B: count Neon 1
+  2. move Neon 1 B→A
+  3. Edit Entry of step 2: date → 0d back
+  => [{"kind":"entry-changed","id":"app-1793876340001"}]
+
+[1x, seed 3006] entry-changed+count | added move ee-count
+  0. start: two empty tanks
+  1. A: added Otocinclus Prime 1
+  2. move Otocinclus Prime 1 A→B
+  3. Edit Entry of step 2: count → 0
+  => [{"kind":"entry-changed","id":"app-1793946480001"},{"kind":"count","tank":"Tank B","what":"Otocinclus Prime","code":0,"oracle":1}]
+
+[1x, seed 3009] entry-changed | et-count move ee-date
+  0. start: two empty tanks
+  1. B: Edit Tank Neon = 1
+  2. move Neon 1 B→A
+  3. Edit Entry of step 2 (2nd half): date → 0d back
+  => [{"kind":"entry-changed","id":"app-1794915720000"}]
+
+[1x, seed 3008] edit-refused-but-enough | added* move birth* ee-type
+  0. start: two empty tanks
+  1. A: added Neon 4 dated 20d back
+  2. move Neon 1 A→B
+  3. A: birth Neon 4 dated 16d back
+  4. Edit Entry of step 3: type → sale
+  => [{"kind":"edit-refused-but-enough","at":4,"count":4,"err":"Only 0 Neon On 2026-11-13 For The Later Moved Out Of 1","f":"type"}]

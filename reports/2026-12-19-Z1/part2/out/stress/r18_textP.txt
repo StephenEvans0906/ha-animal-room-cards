@@ -1,0 +1,10 @@
+seeds 300 (from 1000), up to 300 steps each, 89628 steps run, 299 seeds clean
+
+[1x, seed 1230] edit-refused-text | added* et-text move loss* ee-date
+  0. start: two empty tanks
+  1. B: added Neon 1 dated tomorrow
+  2. B: Edit Tank Neon = "lots"
+  3. move Neon 1 B→A
+  4. A: loss Neon 1 dated tomorrow
+  5. Edit Entry of step 3: date → 0d back
+  => [{"kind":"edit-refused-text","count":1,"err":"Only 0 Neon On 2026-11-14 For The Later Loss Of 1","f":"date"}]

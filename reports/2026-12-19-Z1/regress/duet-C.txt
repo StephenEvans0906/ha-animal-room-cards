@@ -1,0 +1,326 @@
+PASS  seed 1 Pro today=2026-12-18 tile In This Year
+PASS  seed 1 Pro today=2026-12-18 tile Spent This Year
+PASS  seed 1 Pro today=2026-12-18 tile Net This Year (value and colour)
+PASS  seed 1 Pro today=2026-12-18 tile Spent-by-category line
+PASS  seed 1 Pro today=2026-12-18 tile Sold-by-category line
+PASS  seed 1 Pro today=2026-12-18 [All Time] In
+PASS  seed 1 Pro today=2026-12-18 [All Time] sale count
+PASS  seed 1 Pro today=2026-12-18 [All Time] Spent
+PASS  seed 1 Pro today=2026-12-18 [All Time] Net (value and colour)
+PASS  seed 1 Pro today=2026-12-18 [All Time] This Year In
+PASS  seed 1 Pro today=2026-12-18 [All Time] This Year Spent
+PASS  seed 1 Pro today=2026-12-18 [All Time] Spending by Category
+FAIL  seed 1 Pro today=2026-12-18 [All Time] By Tank  -> [["Fish (No Tank)","$0.01 in (1 sold)Jan 1"],["General","$173.39 Spent"],["Old 40B","$217.70 in (2 sold) · $575.99 Spent · −$358.29Feb 28 – Jul 4"],["Snail Tub","$92.23 in (1 sold) · $699.09 Spent · −$606.86Dec 31"],["Shrimp Rack","$258.37 in (3 sold) · $894.88 Spent · −$636.51Jun 15, 2025 – Dec 31, 2026"],["Neon Tank","$36.68 in (1 sold) · $894.72 Spent · −$858.04Jun 15"]] vs {"Neon Tank":{"in":3668,"sp":89472},"Snail Tub":{"in":9223,"sp":69909},"Old 40B":{"in":21770,"sp":57599},"Shrimp Rack":{"in":25837,"sp":89488},"General":{"in":0,"sp":17339},"Fish (No Tank)":{"in":1,"sp":0}}
+PASS  seed 1 Pro today=2026-12-18 [All Time] month headers under Every Sale
+PASS  seed 1 Pro today=2026-12-18 [All Time] Every Purchase count
+PASS  seed 1 Pro today=2026-12-18 [All Time] purchases red, sales green
+PASS  seed 1 Pro today=2026-12-18 [2027] Spent
+PASS  seed 1 Pro today=2026-12-18 [2027] Spending by Category
+PASS  seed 1 Pro today=2026-12-18 [2027] By Tank
+PASS  seed 1 Pro today=2026-12-18 [2027] month headers under Every Sale
+PASS  seed 1 Pro today=2026-12-18 [2027] Every Purchase count
+PASS  seed 1 Pro today=2026-12-18 [2027] purchases red, sales green
+PASS  seed 1 Pro today=2026-12-18 [2026] In
+PASS  seed 1 Pro today=2026-12-18 [2026] sale count
+PASS  seed 1 Pro today=2026-12-18 [2026] Spent
+PASS  seed 1 Pro today=2026-12-18 [2026] Net (value and colour)
+PASS  seed 1 Pro today=2026-12-18 [2026] Spending by Category
+FAIL  seed 1 Pro today=2026-12-18 [2026] By Tank  -> [["Old 40B","$217.70 in (2 sold) · $353.48 Spent · −$135.78Feb 28 – Jul 4"],["General","$173.39 Spent"],["Snail Tub","$92.23 in (1 sold) · $367.61 Spent · −$275.38Dec 31"],["Shrimp Rack","$258.27 in (2 sold) · $724.56 Spent · −$466.29Dec 1 – Dec 31"],["Neon Tank","$490.02 Spent"]] vs {"Neon Tank":{"in":0,"sp":49002},"Shrimp Rack":{"in":25827,"sp":72456},"Old 40B":{"in":21770,"sp":35348},"General":{"in":0,"sp":17339},"Snail Tub":{"in":9223,"sp":36761}}
+PASS  seed 1 Pro today=2026-12-18 [2026] month headers under Every Sale
+PASS  seed 1 Pro today=2026-12-18 [2026] Every Purchase count
+PASS  seed 1 Pro today=2026-12-18 [2026] purchases red, sales green
+PASS  seed 1 Pro today=2026-12-18 [2025] In
+PASS  seed 1 Pro today=2026-12-18 [2025] sale count
+PASS  seed 1 Pro today=2026-12-18 [2025] Spent
+PASS  seed 1 Pro today=2026-12-18 [2025] Net (value and colour)
+PASS  seed 1 Pro today=2026-12-18 [2025] Spending by Category
+FAIL  seed 1 Pro today=2026-12-18 [2025] By Tank  -> [["Fish (No Tank)","$0.01 in (1 sold)Jan 1"],["Snail Tub","$135.18 Spent"],["Shrimp Rack","$0.10 in (1 sold) · $170.32 Spent · −$170.22Jun 15"],["Old 40B","$222.51 Spent"],["Neon Tank","$36.68 in (1 sold) · $280 Spent · −$243.32Jun 15"]] vs {"Old 40B":{"in":0,"sp":22251},"Neon Tank":{"in":3668,"sp":28000},"Shrimp Rack":{"in":10,"sp":17032},"Snail Tub":{"in":0,"sp":13518},"Fish (No Tank)":{"in":1,"sp":0}}
+PASS  seed 1 Pro today=2026-12-18 [2025] month headers under Every Sale
+PASS  seed 1 Pro today=2026-12-18 [2025] Every Purchase count
+PASS  seed 1 Pro today=2026-12-18 [2025] purchases red, sales green
+PASS  seed 1 Free today=2026-12-18 tile In This Year
+PASS  seed 1 Free today=2026-12-18 tile Spent This Year
+PASS  seed 1 Free today=2026-12-18 tile Net This Year (value and colour)
+PASS  seed 1 Free today=2026-12-18 tile Spent-by-category line
+PASS  seed 1 Free today=2026-12-18 tile Sold-by-category line
+PASS  seed 1 Free today=2026-12-18 [2026] In
+PASS  seed 1 Free today=2026-12-18 [2026] sale count
+PASS  seed 1 Free today=2026-12-18 [2026] Spent
+PASS  seed 1 Free today=2026-12-18 [2026] Net (value and colour)
+PASS  seed 1 Free today=2026-12-18 [2026] Spending by Category
+FAIL  seed 1 Free today=2026-12-18 [2026] By Tank  -> [["Old 40B","$217.70 in (2 sold) · $353.48 Spent · −$135.78Feb 28 – Jul 4"],["General","$173.39 Spent"],["Snail Tub","$92.23 in (1 sold) · $367.61 Spent · −$275.38Dec 31"],["Shrimp Rack","$258.27 in (2 sold) · $724.56 Spent · −$466.29Dec 1 – Dec 31"],["Neon Tank","$490.02 Spent"]] vs {"Neon Tank":{"in":0,"sp":49002},"Shrimp Rack":{"in":25827,"sp":72456},"Old 40B":{"in":21770,"sp":35348},"General":{"in":0,"sp":17339},"Snail Tub":{"in":9223,"sp":36761}}
+PASS  seed 1 Free today=2026-12-18 [2026] month headers under Every Sale
+PASS  seed 1 Free today=2026-12-18 [2026] Every Purchase count
+PASS  seed 1 Free today=2026-12-18 [2026] purchases red, sales green
+PASS  seed 2 Pro today=2026-12-18 tile In This Year
+PASS  seed 2 Pro today=2026-12-18 tile Spent This Year
+PASS  seed 2 Pro today=2026-12-18 tile Net This Year (value and colour)
+PASS  seed 2 Pro today=2026-12-18 tile Spent-by-category line
+PASS  seed 2 Pro today=2026-12-18 tile Sold-by-category line
+PASS  seed 2 Pro today=2026-12-18 [All Time] In
+PASS  seed 2 Pro today=2026-12-18 [All Time] sale count
+PASS  seed 2 Pro today=2026-12-18 [All Time] Spent
+PASS  seed 2 Pro today=2026-12-18 [All Time] Net (value and colour)
+PASS  seed 2 Pro today=2026-12-18 [All Time] This Year In
+PASS  seed 2 Pro today=2026-12-18 [All Time] This Year Spent
+PASS  seed 2 Pro today=2026-12-18 [All Time] Spending by Category
+FAIL  seed 2 Pro today=2026-12-18 [All Time] By Tank  -> [["Shrimp Rack","$617.36 in (5 sold) · $202.82 Spent · +$414.54Jun 15, 2025 – Jan 1, 2027"],["Snails (No Tank)","$169.64 in (1 sold)Dec 31"],["Old 40B","$585.20 in (4 sold) · $499.93 Spent · +$85.27Jan 1 – Dec 18"],["Other (No Tank)","$0.10 in (1 sold)Dec 31"],["Snail Tub","$219.43 in (2 sold) · $645.52 Spent · −$426.09Jun 15, 2025 – Jan 1, 2027"],["General","$529.36 Spent"],["Neon Tank","$948.10 Spent"]] vs {"Snail Tub":{"in":21943,"sp":64552},"Neon Tank":{"in":0,"sp":94810},"General":{"in":0,"sp":52936},"Shrimp Rack":{"in":61736,"sp":20282},"Old 40B":{"in":58520,"sp":49993},"Snails (No Tank)":{"in":16964,"sp":0},"Other (No Tank)":{"in":10,"sp":0}}
+PASS  seed 2 Pro today=2026-12-18 [All Time] month headers under Every Sale
+PASS  seed 2 Pro today=2026-12-18 [All Time] Every Purchase count
+PASS  seed 2 Pro today=2026-12-18 [All Time] purchases red, sales green
+PASS  seed 2 Pro today=2026-12-18 [2027] In
+PASS  seed 2 Pro today=2026-12-18 [2027] sale count
+PASS  seed 2 Pro today=2026-12-18 [2027] Spent
+PASS  seed 2 Pro today=2026-12-18 [2027] Net (value and colour)
+PASS  seed 2 Pro today=2026-12-18 [2027] Spending by Category
+FAIL  seed 2 Pro today=2026-12-18 [2027] By Tank  -> [["Shrimp Rack","$236.88 in (1 sold)Jan 1"],["Snail Tub","$7.21 in (1 sold)Jan 1"],["General","$159.63 Spent"]] vs {"General":{"in":0,"sp":15963},"Snail Tub":{"in":721,"sp":0},"Shrimp Rack":{"in":23688,"sp":0}}
+PASS  seed 2 Pro today=2026-12-18 [2027] month headers under Every Sale
+PASS  seed 2 Pro today=2026-12-18 [2027] Every Purchase count
+PASS  seed 2 Pro today=2026-12-18 [2027] purchases red, sales green
+PASS  seed 2 Pro today=2026-12-18 [2026] In
+PASS  seed 2 Pro today=2026-12-18 [2026] sale count
+PASS  seed 2 Pro today=2026-12-18 [2026] Spent
+PASS  seed 2 Pro today=2026-12-18 [2026] Net (value and colour)
+PASS  seed 2 Pro today=2026-12-18 [2026] Spending by Category
+FAIL  seed 2 Pro today=2026-12-18 [2026] By Tank  -> [["Shrimp Rack","$352.57 in (3 sold)Jul 4 – Dec 18"],["Snails (No Tank)","$169.64 in (1 sold)Dec 31"],["Old 40B","$585.20 in (4 sold) · $499.93 Spent · +$85.27Jan 1 – Dec 18"],["Snail Tub","$282.54 Spent"],["General","$369.73 Spent"],["Neon Tank","$708.29 Spent"]] vs {"Neon Tank":{"in":0,"sp":70829},"General":{"in":0,"sp":36973},"Old 40B":{"in":58520,"sp":49993},"Snail Tub":{"in":0,"sp":28254},"Shrimp Rack":{"in":35257,"sp":0},"Snails (No Tank)":{"in":16964,"sp":0}}
+PASS  seed 2 Pro today=2026-12-18 [2026] month headers under Every Sale
+PASS  seed 2 Pro today=2026-12-18 [2026] Every Purchase count
+PASS  seed 2 Pro today=2026-12-18 [2026] purchases red, sales green
+PASS  seed 2 Pro today=2026-12-18 [2025] In
+PASS  seed 2 Pro today=2026-12-18 [2025] sale count
+PASS  seed 2 Pro today=2026-12-18 [2025] Spent
+PASS  seed 2 Pro today=2026-12-18 [2025] Net (value and colour)
+PASS  seed 2 Pro today=2026-12-18 [2025] Spending by Category
+FAIL  seed 2 Pro today=2026-12-18 [2025] By Tank  -> [["Other (No Tank)","$0.10 in (1 sold)Dec 31"],["Snail Tub","$212.22 in (1 sold) · $362.98 Spent · −$150.76Jun 15"],["Shrimp Rack","$27.91 in (1 sold) · $202.82 Spent · −$174.91Jun 15"],["Neon Tank","$239.81 Spent"]] vs {"Snail Tub":{"in":21222,"sp":36298},"Shrimp Rack":{"in":2791,"sp":20282},"Neon Tank":{"in":0,"sp":23981},"Other (No Tank)":{"in":10,"sp":0}}
+PASS  seed 2 Pro today=2026-12-18 [2025] month headers under Every Sale
+PASS  seed 2 Pro today=2026-12-18 [2025] Every Purchase count
+PASS  seed 2 Pro today=2026-12-18 [2025] purchases red, sales green
+PASS  seed 2 Free today=2026-12-18 tile In This Year
+PASS  seed 2 Free today=2026-12-18 tile Spent This Year
+PASS  seed 2 Free today=2026-12-18 tile Net This Year (value and colour)
+PASS  seed 2 Free today=2026-12-18 tile Spent-by-category line
+PASS  seed 2 Free today=2026-12-18 tile Sold-by-category line
+PASS  seed 2 Free today=2026-12-18 [2026] In
+PASS  seed 2 Free today=2026-12-18 [2026] sale count
+PASS  seed 2 Free today=2026-12-18 [2026] Spent
+PASS  seed 2 Free today=2026-12-18 [2026] Net (value and colour)
+PASS  seed 2 Free today=2026-12-18 [2026] Spending by Category
+FAIL  seed 2 Free today=2026-12-18 [2026] By Tank  -> [["Shrimp Rack","$352.57 in (3 sold)Jul 4 – Dec 18"],["Snails (No Tank)","$169.64 in (1 sold)Dec 31"],["Old 40B","$585.20 in (4 sold) · $499.93 Spent · +$85.27Jan 1 – Dec 18"],["Snail Tub","$282.54 Spent"],["General","$369.73 Spent"],["Neon Tank","$708.29 Spent"]] vs {"Neon Tank":{"in":0,"sp":70829},"General":{"in":0,"sp":36973},"Old 40B":{"in":58520,"sp":49993},"Snail Tub":{"in":0,"sp":28254},"Shrimp Rack":{"in":35257,"sp":0},"Snails (No Tank)":{"in":16964,"sp":0}}
+PASS  seed 2 Free today=2026-12-18 [2026] month headers under Every Sale
+PASS  seed 2 Free today=2026-12-18 [2026] Every Purchase count
+PASS  seed 2 Free today=2026-12-18 [2026] purchases red, sales green
+PASS  seed 3 Pro today=2027-01-01 tile In This Year
+PASS  seed 3 Pro today=2027-01-01 tile Spent This Year
+PASS  seed 3 Pro today=2027-01-01 tile Net This Year (value and colour)
+PASS  seed 3 Pro today=2027-01-01 tile Spent-by-category line
+PASS  seed 3 Pro today=2027-01-01 tile Sold-by-category line
+PASS  seed 3 Pro today=2027-01-01 [All Time] In
+PASS  seed 3 Pro today=2027-01-01 [All Time] sale count
+PASS  seed 3 Pro today=2027-01-01 [All Time] Spent
+PASS  seed 3 Pro today=2027-01-01 [All Time] Net (value and colour)
+PASS  seed 3 Pro today=2027-01-01 [All Time] This Year In
+PASS  seed 3 Pro today=2027-01-01 [All Time] This Year Spent
+PASS  seed 3 Pro today=2027-01-01 [All Time] Spending by Category
+FAIL  seed 3 Pro today=2027-01-01 [All Time] By Tank  -> [["Fish (No Tank)","$546.06 in (2 sold)Jan 1"],["Shrimp (No Tank)","$43.93 in (1 sold)Feb 28"],["Neon Tank","$273.97 in (2 sold) · $260.51 Spent · +$13.46Jun 15, 2025 – Jan 1, 2027"],["Old 40B","$69.06 in (1 sold) · $321.16 Spent · −$252.10Feb 28"],["Shrimp Rack","$584.95 in (4 sold) · $933.78 Spent · −$348.83Jun 15, 2025 – Dec 31, 2026"],["Snail Tub","$47.37 in (1 sold) · $853.31 Spent · −$805.94Jul 4"],["General","$890.49 Spent"]] vs {"Shrimp Rack":{"in":58495,"sp":93378},"General":{"in":0,"sp":89049},"Snail Tub":{"in":4737,"sp":85331},"Neon Tank":{"in":27397,"sp":26051},"Old 40B":{"in":6906,"sp":32116},"Shrimp (No Tank)":{"in":4393,"sp":0},"Fish (No Tank)":{"in":54606,"sp":0}}
+PASS  seed 3 Pro today=2027-01-01 [All Time] month headers under Every Sale
+PASS  seed 3 Pro today=2027-01-01 [All Time] Every Purchase count
+PASS  seed 3 Pro today=2027-01-01 [All Time] purchases red, sales green
+PASS  seed 3 Pro today=2027-01-01 [2027] In
+PASS  seed 3 Pro today=2027-01-01 [2027] sale count
+PASS  seed 3 Pro today=2027-01-01 [2027] Spent
+PASS  seed 3 Pro today=2027-01-01 [2027] Net (value and colour)
+PASS  seed 3 Pro today=2027-01-01 [2027] Spending by Category
+FAIL  seed 3 Pro today=2027-01-01 [2027] By Tank  -> [["Fish (No Tank)","$546.06 in (2 sold)Jan 1"],["Neon Tank","$0.30 in (1 sold)Jan 1"],["General","$274.04 Spent"]] vs {"General":{"in":0,"sp":27404},"Fish (No Tank)":{"in":54606,"sp":0},"Neon Tank":{"in":30,"sp":0}}
+PASS  seed 3 Pro today=2027-01-01 [2027] month headers under Every Sale
+PASS  seed 3 Pro today=2027-01-01 [2027] Every Purchase count
+PASS  seed 3 Pro today=2027-01-01 [2027] purchases red, sales green
+PASS  seed 3 Pro today=2027-01-01 [2026] In
+PASS  seed 3 Pro today=2027-01-01 [2026] sale count
+PASS  seed 3 Pro today=2027-01-01 [2026] Spent
+PASS  seed 3 Pro today=2027-01-01 [2026] Net (value and colour)
+PASS  seed 3 Pro today=2027-01-01 [2026] Spending by Category
+FAIL  seed 3 Pro today=2027-01-01 [2026] By Tank  -> [["Shrimp (No Tank)","$43.93 in (1 sold)Feb 28"],["Old 40B","$69.06 in (1 sold) · $63.23 Spent · +$5.83Feb 28"],["Snail Tub","$47.37 in (1 sold) · $236.43 Spent · −$189.06Jul 4"],["Shrimp Rack","$529.95 in (3 sold) · $778.43 Spent · −$248.48Jul 4 – Dec 31"],["Neon Tank","$260.51 Spent"],["General","$449.23 Spent"]] vs {"Shrimp Rack":{"in":52995,"sp":77843},"Snail Tub":{"in":4737,"sp":23643},"Neon Tank":{"in":0,"sp":26051},"General":{"in":0,"sp":44923},"Old 40B":{"in":6906,"sp":6323},"Shrimp (No Tank)":{"in":4393,"sp":0}}
+PASS  seed 3 Pro today=2027-01-01 [2026] month headers under Every Sale
+PASS  seed 3 Pro today=2027-01-01 [2026] Every Purchase count
+PASS  seed 3 Pro today=2027-01-01 [2026] purchases red, sales green
+PASS  seed 3 Pro today=2027-01-01 [2025] In
+PASS  seed 3 Pro today=2027-01-01 [2025] sale count
+PASS  seed 3 Pro today=2027-01-01 [2025] Spent
+PASS  seed 3 Pro today=2027-01-01 [2025] Net (value and colour)
+PASS  seed 3 Pro today=2027-01-01 [2025] Spending by Category
+FAIL  seed 3 Pro today=2027-01-01 [2025] By Tank  -> [["Neon Tank","$273.67 in (1 sold)Jun 15"],["Shrimp Rack","$55 in (1 sold) · $155.35 Spent · −$100.35Jun 15"],["General","$167.22 Spent"],["Old 40B","$257.93 Spent"],["Snail Tub","$616.88 Spent"]] vs {"Shrimp Rack":{"in":5500,"sp":15535},"Snail Tub":{"in":0,"sp":61688},"General":{"in":0,"sp":16722},"Old 40B":{"in":0,"sp":25793},"Neon Tank":{"in":27367,"sp":0}}
+PASS  seed 3 Pro today=2027-01-01 [2025] month headers under Every Sale
+PASS  seed 3 Pro today=2027-01-01 [2025] Every Purchase count
+PASS  seed 3 Pro today=2027-01-01 [2025] purchases red, sales green
+PASS  seed 3 Free today=2027-01-01 tile In This Year
+PASS  seed 3 Free today=2027-01-01 tile Spent This Year
+PASS  seed 3 Free today=2027-01-01 tile Net This Year (value and colour)
+PASS  seed 3 Free today=2027-01-01 tile Spent-by-category line
+PASS  seed 3 Free today=2027-01-01 tile Sold-by-category line
+PASS  seed 3 Free today=2027-01-01 [2027] In
+PASS  seed 3 Free today=2027-01-01 [2027] sale count
+PASS  seed 3 Free today=2027-01-01 [2027] Spent
+PASS  seed 3 Free today=2027-01-01 [2027] Net (value and colour)
+PASS  seed 3 Free today=2027-01-01 [2027] Spending by Category
+FAIL  seed 3 Free today=2027-01-01 [2027] By Tank  -> [["Fish (No Tank)","$546.06 in (2 sold)Jan 1"],["Neon Tank","$0.30 in (1 sold)Jan 1"],["General","$274.04 Spent"]] vs {"General":{"in":0,"sp":27404},"Fish (No Tank)":{"in":54606,"sp":0},"Neon Tank":{"in":30,"sp":0}}
+PASS  seed 3 Free today=2027-01-01 [2027] month headers under Every Sale
+PASS  seed 3 Free today=2027-01-01 [2027] Every Purchase count
+PASS  seed 3 Free today=2027-01-01 [2027] purchases red, sales green
+PASS  seed 4 Pro today=2026-12-31 tile In This Year
+PASS  seed 4 Pro today=2026-12-31 tile Spent This Year
+PASS  seed 4 Pro today=2026-12-31 tile Net This Year (value and colour)
+PASS  seed 4 Pro today=2026-12-31 tile Spent-by-category line
+PASS  seed 4 Pro today=2026-12-31 tile Sold-by-category line
+PASS  seed 4 Pro today=2026-12-31 [All Time] In
+PASS  seed 4 Pro today=2026-12-31 [All Time] sale count
+PASS  seed 4 Pro today=2026-12-31 [All Time] Spent
+PASS  seed 4 Pro today=2026-12-31 [All Time] Net (value and colour)
+PASS  seed 4 Pro today=2026-12-31 [All Time] This Year In
+PASS  seed 4 Pro today=2026-12-31 [All Time] This Year Spent
+PASS  seed 4 Pro today=2026-12-31 [All Time] Spending by Category
+FAIL  seed 4 Pro today=2026-12-31 [All Time] By Tank  -> [["Neon Tank","$1,000,490.36 in (5 sold) · $472.15 Spent · +$1,000,018.21Jun 15, 2025 – Jan 1, 2026"],["General","$127.95 Spent"],["Shrimp Rack","$179.17 in (1 sold) · $343.83 Spent · −$164.66Dec 1"],["Old 40B","$474.35 in (3 sold) · $1,076.11 Spent · −$601.76Jun 15, 2025 – Jan 1, 2027"],["Snail Tub","$164.51 in (2 sold) · $1,050.30 Spent · −$885.79Jan 1, 2026 – Jan 1, 2027"]] vs {"Neon Tank":{"in":100049036,"sp":47215},"Old 40B":{"in":47435,"sp":107611},"Snail Tub":{"in":16451,"sp":105030},"Shrimp Rack":{"in":17917,"sp":34383},"General":{"in":0,"sp":12795}}
+PASS  seed 4 Pro today=2026-12-31 [All Time] month headers under Every Sale
+PASS  seed 4 Pro today=2026-12-31 [All Time] Every Purchase count
+PASS  seed 4 Pro today=2026-12-31 [All Time] purchases red, sales green
+PASS  seed 4 Pro today=2026-12-31 [2027] In
+PASS  seed 4 Pro today=2026-12-31 [2027] sale count
+PASS  seed 4 Pro today=2026-12-31 [2027] Spent
+PASS  seed 4 Pro today=2026-12-31 [2027] Net (value and colour)
+PASS  seed 4 Pro today=2026-12-31 [2027] Spending by Category
+FAIL  seed 4 Pro today=2026-12-31 [2027] By Tank  -> [["Old 40B","$119.92 in (1 sold)Jan 1"],["Snail Tub","$123.77 in (1 sold) · $738.30 Spent · −$614.53Jan 1"]] vs {"Snail Tub":{"in":12377,"sp":73830},"Old 40B":{"in":11992,"sp":0}}
+PASS  seed 4 Pro today=2026-12-31 [2027] month headers under Every Sale
+PASS  seed 4 Pro today=2026-12-31 [2027] Every Purchase count
+PASS  seed 4 Pro today=2026-12-31 [2027] purchases red, sales green
+PASS  seed 4 Pro today=2026-12-31 [2026] In
+PASS  seed 4 Pro today=2026-12-31 [2026] sale count
+PASS  seed 4 Pro today=2026-12-31 [2026] Spent
+PASS  seed 4 Pro today=2026-12-31 [2026] Net (value and colour)
+PASS  seed 4 Pro today=2026-12-31 [2026] Spending by Category
+FAIL  seed 4 Pro today=2026-12-31 [2026] By Tank  -> [["Shrimp Rack","$179.17 in (1 sold)Dec 1"],["Neon Tank","$490.37 in (4 sold) · $472.15 Spent · +$18.22Jan 1"],["Snail Tub","$40.74 in (1 sold) · $103.95 Spent · −$63.21Jan 1"],["Old 40B","$79.98 in (1 sold) · $768.45 Spent · −$688.47Dec 18"]] vs {"Neon Tank":{"in":49037,"sp":47215},"Old 40B":{"in":7998,"sp":76845},"Snail Tub":{"in":4074,"sp":10395},"Shrimp Rack":{"in":17917,"sp":0}}
+PASS  seed 4 Pro today=2026-12-31 [2026] month headers under Every Sale
+PASS  seed 4 Pro today=2026-12-31 [2026] Every Purchase count
+PASS  seed 4 Pro today=2026-12-31 [2026] purchases red, sales green
+PASS  seed 4 Pro today=2026-12-31 [2025] In
+PASS  seed 4 Pro today=2026-12-31 [2025] sale count
+PASS  seed 4 Pro today=2026-12-31 [2025] Spent
+PASS  seed 4 Pro today=2026-12-31 [2025] Net (value and colour)
+PASS  seed 4 Pro today=2026-12-31 [2025] Spending by Category
+FAIL  seed 4 Pro today=2026-12-31 [2025] By Tank  -> [["Neon Tank","$999,999.99 in (1 sold)Jun 15"],["Old 40B","$274.45 in (1 sold) · $307.66 Spent · −$33.21Jun 15"],["General","$127.95 Spent"],["Snail Tub","$208.05 Spent"],["Shrimp Rack","$343.83 Spent"]] vs {"Old 40B":{"in":27445,"sp":30766},"Snail Tub":{"in":0,"sp":20805},"Shrimp Rack":{"in":0,"sp":34383},"General":{"in":0,"sp":12795},"Neon Tank":{"in":99999999,"sp":0}}
+PASS  seed 4 Pro today=2026-12-31 [2025] month headers under Every Sale
+PASS  seed 4 Pro today=2026-12-31 [2025] Every Purchase count
+PASS  seed 4 Pro today=2026-12-31 [2025] purchases red, sales green
+PASS  seed 4 Free today=2026-12-31 tile In This Year
+PASS  seed 4 Free today=2026-12-31 tile Spent This Year
+PASS  seed 4 Free today=2026-12-31 tile Net This Year (value and colour)
+PASS  seed 4 Free today=2026-12-31 tile Spent-by-category line
+PASS  seed 4 Free today=2026-12-31 tile Sold-by-category line
+PASS  seed 4 Free today=2026-12-31 [2026] In
+PASS  seed 4 Free today=2026-12-31 [2026] sale count
+PASS  seed 4 Free today=2026-12-31 [2026] Spent
+PASS  seed 4 Free today=2026-12-31 [2026] Net (value and colour)
+PASS  seed 4 Free today=2026-12-31 [2026] Spending by Category
+FAIL  seed 4 Free today=2026-12-31 [2026] By Tank  -> [["Shrimp Rack","$179.17 in (1 sold)Dec 1"],["Neon Tank","$490.37 in (4 sold) · $472.15 Spent · +$18.22Jan 1"],["Snail Tub","$40.74 in (1 sold) · $103.95 Spent · −$63.21Jan 1"],["Old 40B","$79.98 in (1 sold) · $768.45 Spent · −$688.47Dec 18"]] vs {"Neon Tank":{"in":49037,"sp":47215},"Old 40B":{"in":7998,"sp":76845},"Snail Tub":{"in":4074,"sp":10395},"Shrimp Rack":{"in":17917,"sp":0}}
+PASS  seed 4 Free today=2026-12-31 [2026] month headers under Every Sale
+PASS  seed 4 Free today=2026-12-31 [2026] Every Purchase count
+PASS  seed 4 Free today=2026-12-31 [2026] purchases red, sales green
+PASS  seed 5 Pro today=2025-12-31 tile In This Year
+PASS  seed 5 Pro today=2025-12-31 tile Spent This Year
+PASS  seed 5 Pro today=2025-12-31 tile Net This Year (value and colour)
+PASS  seed 5 Pro today=2025-12-31 tile Spent-by-category line
+PASS  seed 5 Pro today=2025-12-31 tile Sold-by-category line
+PASS  seed 5 Pro today=2025-12-31 [All Time] In
+PASS  seed 5 Pro today=2025-12-31 [All Time] sale count
+PASS  seed 5 Pro today=2025-12-31 [All Time] Spent
+PASS  seed 5 Pro today=2025-12-31 [All Time] Net (value and colour)
+PASS  seed 5 Pro today=2025-12-31 [All Time] This Year In
+PASS  seed 5 Pro today=2025-12-31 [All Time] This Year Spent
+PASS  seed 5 Pro today=2025-12-31 [All Time] Spending by Category
+FAIL  seed 5 Pro today=2025-12-31 [All Time] By Tank  -> [["Snail Tub","$1,000,915.76 in (7 sold) · $471.43 Spent · +$1,000,444.33Jan 1, 2025 – Dec 1, 2026"],["Shrimp Rack","$1,000,505.72 in (4 sold) · $92.69 Spent · +$1,000,413.03Jun 15, 2025 – Dec 31, 2026"],["Snails (No Tank)","$29.11 in (1 sold)Jan 1"],["Plants (No Tank)","$10.83 in (1 sold)Jan 1"],["Neon Tank","$270.95 in (1 sold) · $435.77 Spent · −$164.82Dec 1"],["General","$216.93 Spent"],["Old 40B","$321.78 in (2 sold) · $642.76 Spent · −$320.98Dec 31, 2025 – Jan 1, 2026"]] vs {"Snail Tub":{"in":100091576,"sp":47143},"General":{"in":0,"sp":21693},"Old 40B":{"in":32178,"sp":64276},"Neon Tank":{"in":27095,"sp":43577},"Shrimp Rack":{"in":100050572,"sp":9269},"Plants (No Tank)":{"in":1083,"sp":0},"Snails (No Tank)":{"in":2911,"sp":0}}
+PASS  seed 5 Pro today=2025-12-31 [All Time] month headers under Every Sale
+PASS  seed 5 Pro today=2025-12-31 [All Time] Every Purchase count
+PASS  seed 5 Pro today=2025-12-31 [All Time] purchases red, sales green
+PASS  seed 5 Pro today=2025-12-31 [2027] In
+PASS  seed 5 Pro today=2025-12-31 [2027] sale count
+PASS  seed 5 Pro today=2025-12-31 [2027] Spent
+PASS  seed 5 Pro today=2025-12-31 [2027] Net (value and colour)
+PASS  seed 5 Pro today=2025-12-31 [2027] Spending by Category
+PASS  seed 5 Pro today=2025-12-31 [2027] By Tank
+PASS  seed 5 Pro today=2025-12-31 [2027] month headers under Every Sale
+PASS  seed 5 Pro today=2025-12-31 [2027] Every Purchase count
+PASS  seed 5 Pro today=2025-12-31 [2027] purchases red, sales green
+PASS  seed 5 Pro today=2025-12-31 [2026] In
+PASS  seed 5 Pro today=2025-12-31 [2026] sale count
+PASS  seed 5 Pro today=2025-12-31 [2026] Spent
+PASS  seed 5 Pro today=2025-12-31 [2026] Net (value and colour)
+PASS  seed 5 Pro today=2025-12-31 [2026] Spending by Category
+FAIL  seed 5 Pro today=2025-12-31 [2026] By Tank  -> [["Shrimp Rack","$1,000,372.22 in (3 sold) · $92.69 Spent · +$1,000,279.53Jan 1 – Dec 31"],["Snail Tub","$1,000,106.74 in (3 sold) · $255.88 Spent · +$999,850.86Feb 28 – Dec 1"],["Neon Tank","$270.95 in (1 sold) · $435.77 Spent · −$164.82Dec 1"],["Old 40B","$195.70 in (1 sold) · $428.70 Spent · −$233Jan 1"]] vs {"Snail Tub":{"in":100010674,"sp":25588},"Old 40B":{"in":19570,"sp":42870},"Neon Tank":{"in":27095,"sp":43577},"Shrimp Rack":{"in":100037222,"sp":9269}}
+PASS  seed 5 Pro today=2025-12-31 [2026] month headers under Every Sale
+PASS  seed 5 Pro today=2025-12-31 [2026] Every Purchase count
+PASS  seed 5 Pro today=2025-12-31 [2026] purchases red, sales green
+PASS  seed 5 Pro today=2025-12-31 [2025] In
+PASS  seed 5 Pro today=2025-12-31 [2025] sale count
+PASS  seed 5 Pro today=2025-12-31 [2025] Spent
+PASS  seed 5 Pro today=2025-12-31 [2025] Net (value and colour)
+PASS  seed 5 Pro today=2025-12-31 [2025] Spending by Category
+FAIL  seed 5 Pro today=2025-12-31 [2025] By Tank  -> [["Snail Tub","$809.02 in (4 sold) · $215.55 Spent · +$593.47Jan 1 – Dec 31"],["Shrimp Rack","$133.50 in (1 sold)Jun 15"],["Old 40B","$126.08 in (1 sold) · $214.06 Spent · −$87.98Dec 31"],["General","$216.93 Spent"]] vs {"General":{"in":0,"sp":21693},"Old 40B":{"in":12608,"sp":21406},"Snail Tub":{"in":80902,"sp":21555},"Shrimp Rack":{"in":13350,"sp":0}}
+PASS  seed 5 Pro today=2025-12-31 [2025] month headers under Every Sale
+PASS  seed 5 Pro today=2025-12-31 [2025] Every Purchase count
+PASS  seed 5 Pro today=2025-12-31 [2025] purchases red, sales green
+PASS  seed 5 Free today=2025-12-31 tile In This Year
+PASS  seed 5 Free today=2025-12-31 tile Spent This Year
+PASS  seed 5 Free today=2025-12-31 tile Net This Year (value and colour)
+PASS  seed 5 Free today=2025-12-31 tile Spent-by-category line
+PASS  seed 5 Free today=2025-12-31 tile Sold-by-category line
+PASS  seed 5 Free today=2025-12-31 [2025] In
+PASS  seed 5 Free today=2025-12-31 [2025] sale count
+PASS  seed 5 Free today=2025-12-31 [2025] Spent
+PASS  seed 5 Free today=2025-12-31 [2025] Net (value and colour)
+PASS  seed 5 Free today=2025-12-31 [2025] Spending by Category
+FAIL  seed 5 Free today=2025-12-31 [2025] By Tank  -> [["Snail Tub","$809.02 in (4 sold) · $215.55 Spent · +$593.47Jan 1 – Dec 31"],["Shrimp Rack","$133.50 in (1 sold)Jun 15"],["Old 40B","$126.08 in (1 sold) · $214.06 Spent · −$87.98Dec 31"],["General","$216.93 Spent"]] vs {"General":{"in":0,"sp":21693},"Old 40B":{"in":12608,"sp":21406},"Snail Tub":{"in":80902,"sp":21555},"Shrimp Rack":{"in":13350,"sp":0}}
+PASS  seed 5 Free today=2025-12-31 [2025] month headers under Every Sale
+PASS  seed 5 Free today=2025-12-31 [2025] Every Purchase count
+PASS  seed 5 Free today=2025-12-31 [2025] purchases red, sales green
+PASS  break-even tile: 0.30 in, 0.10 + 0.20 spent shows Net +$0 in green
+PASS  break-even popup: All Time Net shows +$0 in green
+PASS  break-even popup: By Tank shows +$0
+INFO  break-even By Tank row: [["Neon Tank","$0.30 in (1 sold) · $0.30 Spent · +$0Mar 1"]]
+PASS  rounding tile: 3 × $0.10 + 100 × $0.07 = $7.30 spent
+PASS  rounding tile: 3 × $19.99 = $59.97 in
+PASS  rounding tile: net +$52.67
+PASS  $10.10 shows with two decimals
+PASS  thousands commas
+PASS  edit a purchase $4 -> $4.35: Spent follows
+PASS  edit a purchase: Net follows (+$5.65)
+PASS  move a sale to last year: this year's In drops to none
+PASS  …and 2025 now shows it
+PASS  delete the purchase: Spent goes to $0
+PASS  Added with a price counts as Fish spending
+PASS  archived tank: its Added purchase still counts (Shrimp $30)
+PASS  missing tank: Added purchase is still counted ($25)
+PASS  missing tank: Added purchase keeps a livestock category, not Other
+PASS  archived tank keeps its own By Tank row
+INFO  missing tank: By Tank rows ["Fish (No Tank)","Old 40B","General"]; categories [["Shrimp","$30"],["Livestock","$25"],["Food","$5"]]
+PASS  free: no year picker, Pro button shown
+PASS  free: totals are this year only
+PASS  free: Earlier Years (1) under Every Sale, (2) under Every Purchase
+PASS  free: earlier-year month headers still show their totals (June 2025 · $40)
+FAIL  free: Export > Sales & Expenses offers only this year (past years are Pro)  -> year list ["2026","2025","2024"]; 2025 CSV has 2 rows: ["2025-06-02,Sale,Neon Tank,s25,1,40,Fish,,\r","2025-06-03,Purchase,Neon Tank,p25,1,7,Food,,"]
+PASS  Pro: year picker lists 2026, 2025, 2024
+PASS  January (Pro): tile says Last Year (2026): $19.99 In · $0.10 Spent
+PASS  January (free): no Last Year line
+PASS  undefined 23:30 Dec 31: the form's date is the phone's date
+PASS  undefined 23:30 Dec 31: saved as 2026-12-31, $19.99
+PASS  undefined 23:30 Dec 31: tile Spent This Year $19.99
+PASS  undefined 00:30 Jan 1: tile rolls over to 2027 ($0 spent, $0 in)
+PASS  undefined 00:30 Jan 1 (Pro): Last Year line has the Dec 31 heater
+PASS  undefined dashboard at 23:30 Phoenix Dec 31: still 2026
+PASS  Asia/Tokyo 23:30 Dec 31: the form's date is the phone's date
+PASS  Asia/Tokyo 23:30 Dec 31: saved as 2026-12-31, $19.99
+PASS  Asia/Tokyo 23:30 Dec 31: tile Spent This Year $19.99
+PASS  Asia/Tokyo 00:30 Jan 1: tile rolls over to 2027 ($0 spent, $0 in)
+PASS  Asia/Tokyo 00:30 Jan 1 (Pro): Last Year line has the Dec 31 heater
+PASS  Asia/Tokyo dashboard at 23:30 Phoenix Dec 31: still 2026
+
+
+290 passed, 24 failed (TZ=undefined)
+EXIT 1

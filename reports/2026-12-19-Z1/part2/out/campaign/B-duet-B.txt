@@ -1,0 +1,37 @@
+## Part 1: parseBackup on damaged, old and odd files
+ok cut-off backup at all 5721 lengths: 0 accepted; messages: "That isn't a Siphon backup (not readable JSON)." x31; "This Backup Is Damaged Or Cut Off: Export It Again" x5690
+.. version 2 (newer app): refused: "This backup was made by a newer version. Update the app first."
+.. version "1" (text): refused: "That file isn't a Siphon backup (its version number is damaged)."
+.. version 0: refused: "That file isn't a Siphon backup (its version number is damaged)."
+.. no version (first backups): ok, counts {"tanks":1,"activeTanks":1,"archivedTanks":0,"log":0,"supplies":0,"deleted":0}
+.. only tanks: ok, counts {"tanks":1,"activeTanks":1,"archivedTanks":0,"log":0,"supplies":0,"deleted":0}, missing ["log","supplies","deleted"]
+.. log is an object: refused: "The backup's log list is damaged."
+.. duplicate ids: ok, counts {"tanks":1,"activeTanks":1,"archivedTanks":0,"log":0,"supplies":0,"deleted":0}, skipped ["tanks: duplicate A again"]
+.. log entry with no date: ok, counts {"tanks":1,"activeTanks":1,"archivedTanks":0,"log":0,"supplies":0,"deleted":0}, skipped ["log: no date on x"]
+.. byte-order mark in front: ok, counts {"tanks":2,"activeTanks":2,"archivedTanks":0,"log":20,"supplies":1,"deleted":0}
+.. CSV export by mistake: refused: "That isn't a Siphon backup (not readable JSON)."
+.. empty file: refused: "That isn't a Siphon backup (not readable JSON)."
+.. a dashboard backup with notes (Page Settings): ok, counts {"tanks":1,"activeTanks":1,"archivedTanks":0,"log":0,"supplies":0,"deleted":0}
+## Big backup: 5,000 log entries, 40 tanks, 200 supplies
+.. file 1.65 MB; parse 29 ms; import + read-back 10 ms; counts {"tanks":40,"activeTanks":40,"archivedTanks":0,"log":5000,"supplies":200,"deleted":0}
+## Part 2: import and Undo Last Import on a phone that syncs with Home Assistant (sync.js + the steps app.js takes)
+.. 2a restore an older backup of the same setup: right after import the phone has log ["l1","l2","l3"], l3 "Test". The next sync asked first ("First sync. This is what it will do:"), phone 1 tank changed, 1 log entry changed, 1 log entry removed, HA no changes, 2 conflicts. After OK: phone log ["l1","l3"], l3 "WRONG", tank names ["Shrimp Rack","Planted 29 (old)"].
+FINDING 2a the restored entry l3 went back to the edited version from Home Assistant: the restore was undone by the first sync
+.. 2b after importing another phone's backup, the first sync asked: phone 1 tank added, 2 log entries added; HA 2 tanks added, 6 log entries added, 1 supply added. After OK: phone tanks ["Friend's Tank","Friend's Tub","My Tank"], HA tanks ["My Tank","Friend's Tank","Friend's Tub"]. Undo button: Undo Last Import (before the sync: import)
+FINDING 2b Undo Last Import after one sync: phone right after undo ["My Tank"]; next sync asked ("First sync"), phone 2 tanks added, 6 log entries added, 1 supply added; after OK phone ["My Tank","Friend's Tank","Friend's Tub"], HA ["My Tank","Friend's Tank","Friend's Tub"]
+FINDING 2c import, then a sync that changes a phone record: the saved copy was "import" and is now "sync"; the button reads Undo Last Sync On This Phone, and it puts back the imported data, not the phone from before the import (that copy is gone)
+ok 2d (HA's lists emptied, so the sync asked first) import while a sync waits, with an OK given to the plan shown before the import: sync review (the old OK wasn't used; the new plan is shown); phone tanks ["B","C"]
+## Part 3: the app page (jsdom): failed imports must change nothing
+FINDING 3a disk full when the new log list is written: message "⚠️ Import didn't finish: No space left on device. Check the numbers above, then try again."; tanks on the phone now ["Mine"]; files changed: ["fishroom/before-import.json"]; sync memory kept; Undo copy now "sync"
+.. 3a disk full when the new log list is written, app opened again: restore button "↩️ Undo Last Sync On This Phone"; hint "Copy saved Dec 6, 2025, 5:46 AM. That's from before the last sync that changed or removed …"
+FINDING 3b disk full when meta.json is written (after the lists): message "✅ Imported 1 tank, 1 log entry and 1 supply. Changed your mind? Undo Last Import is on this page."; tanks on the phone now ["Other"]; files changed: ["fishroom/tanks.json","fishroom/log.json","fishroom/sync-state.json","fishroom/supplies.json","fishroom/before-import.json","fishroom/recount-owed.json"]; sync memory kept; Undo copy now "sync"
+.. 3b disk full when meta.json is written (after the lists), app opened again: restore button "↩️ Undo Last Import"; hint "Copy saved Dec 19, 2026, 8:12 PM, just before a backup was imported. Undoing puts the phon…"
+.. 3c 5,000-entry backup through the page: Check Backup 35 ms, Import to message 424 ms; "✅ Imported 40 tanks, 5000 log entries and 200 supplies."
+ok 3d app Full Backup: lists ["tanks","log","supplies","notes","deleted"], notes 0; parses back {"tanks":1,"activeTanks":1,"archivedTanks":0,"log":1,"supplies":0,"deleted":0}
+## Part 4: automatic backup and Share
+FINDING 4a main automatic copy cut off, .new whole: "Automatic Backup: Dec 18, 2026, 8:12 PM", restore offered; after tap twice: "Restoring puts the phone back as it was on Dec 18, 2026, 8:12 PM. Anything logged since is lost (Undo Last Import can bring it back). Tap again to restore."
+.. 4b Share Automatic Backup, share screen closed: "Not Shared"
+.. 4c Export → Full Backup → Share, share screen closed: toast "Not Shared"
+done
+
+EXIT 0 TIME 5.1s

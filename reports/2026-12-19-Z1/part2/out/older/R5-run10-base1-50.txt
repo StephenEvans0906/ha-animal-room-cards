@@ -1,0 +1,129 @@
+seeds 50 (from 1000), up to 300 steps each, 10322 steps run, 16 seeds clean
+
+[5x, seed 1003] entry-changed | count move ee-date
+  0. start: two empty tanks
+  1. B: count Neon 1
+  2. move Neon 1 B→A
+  3. Edit Entry of step 2: date → tomorrow
+  => [{"kind":"entry-changed","id":"app-1794143280001"}]
+
+[3x, seed 1004] entry-changed | et-count move ee-date
+  0. start: two empty tanks
+  1. A: Edit Tank Neon = 1
+  2. move Neon 1 A→B
+  3. Edit Entry of step 2: date → 0d back
+  => [{"kind":"entry-changed","id":"app-1793813580001"}]
+
+[1x, seed 1005] entry-changed | count move* ee-date
+  0. start: two empty tanks
+  1. A: count Otocinclus 1
+  2. move Otocinclus 1 A→B dated tomorrow
+  3. Edit Entry of step 2: date → 0d back
+  => [{"kind":"entry-changed","id":"app-1794862380001"}]
+
+[3x, seed 1008] entry-changed+count | added move ee-count
+  0. start: two empty tanks
+  1. B: added Neon 1
+  2. move Neon 1 B→A
+  3. Edit Entry of step 2 (2nd half): count → 0
+  => [{"kind":"entry-changed","id":"app-1793589180000"},{"kind":"count","tank":"Tank B","what":"Neon","code":1,"oracle":0}]
+
+[5x, seed 1010] entry-changed | added move ee-date
+  0. start: two empty tanks
+  1. B: added Otocinclus 1
+  2. move Otocinclus 1 B→A
+  3. Edit Entry of step 2: date → 0d back
+  => [{"kind":"entry-changed","id":"app-1793943660001"}]
+
+[1x, seed 1012] entry-changed+count | et-count move* ee-count
+  0. start: two empty tanks
+  1. B: Edit Tank Guppy = 1
+  2. move Guppy 1 B→A dated tomorrow
+  3. Edit Entry of step 2: count → 0
+  => [{"kind":"entry-changed","id":"app-1794110040001"},{"kind":"count","tank":"Tank A","what":"Guppy","code":0,"oracle":1}]
+
+[1x, seed 1019] entry-changed | added* move ee-date
+  0. start: two empty tanks
+  1. A: added Otocinclus 1 dated tomorrow
+  2. move Otocinclus 1 A→B
+  3. Edit Entry of step 2: date → 0d back
+  => [{"kind":"entry-changed","id":"app-1795133820001"}]
+
+[2x, seed 1022] entry-changed+count | count move ee-count
+  0. start: two empty tanks
+  1. B: count Guppy 1
+  2. move Guppy 1 B→A
+  3. Edit Entry of step 2: count → 0
+  => [{"kind":"entry-changed","id":"app-1793977800001"},{"kind":"count","tank":"Tank A","what":"Guppy","code":0,"oracle":1}]
+
+[4x, seed 1027] entry-changed+count | et-count move ee-count
+  0. start: two empty tanks
+  1. A: Edit Tank Otocinclus = 1
+  2. move Otocinclus 1 A→B
+  3. Edit Entry of step 2: count → 0
+  => [{"kind":"entry-changed","id":"app-1793653680001"},{"kind":"count","tank":"Tank B","what":"Otocinclus","code":0,"oracle":1}]
+
+[1x, seed 1000] entry-changed | added ee-tank move ee-date
+  0. start: two empty tanks
+  1. A: added Guppy 1
+  2. Edit Entry of step 1: tank → other tank
+  3. move Guppy 1 B→A
+  4. Edit Entry of step 3 (2nd half): date → 0d back
+  => [{"kind":"entry-changed","id":"app-1793742840000"}]
+
+[1x, seed 1014] entry-changed+count | et-count birth move ee-count
+  0. start: two empty tanks
+  1. B: Edit Tank Otocinclus = 0
+  2. B: birth Otocinclus 1
+  3. move Otocinclus 1 B→A
+  4. Edit Entry of step 3 (2nd half): count → 0
+  => [{"kind":"entry-changed","id":"app-1793772900000"},{"kind":"count","tank":"Tank B","what":"Otocinclus","code":1,"oracle":0}]
+
+[1x, seed 1020] entry-changed+count | count move move ee-count
+  0. start: two empty tanks
+  1. A: count Cherry Shrimp 1
+  2. move Cherry Shrimp 1 A→B
+  3. move Cherry Shrimp 1 B→A
+  4. Edit Entry of step 3: count → 0
+  => [{"kind":"entry-changed","id":"app-1793964240001"},{"kind":"count","tank":"Tank A","what":"Cherry Shrimp","code":0,"oracle":1}]
+
+[1x, seed 1021] entry-changed+count | et-count ee-what move ee-count
+  0. start: two empty tanks
+  1. A: Edit Tank Cherry Shrimp = 1
+  2. Edit Entry of step 1: what → Neon
+  3. move Neon 1 A→B
+  4. Edit Entry of step 3: count → 0
+  => [{"kind":"entry-changed","id":"app-1794591180001"},{"kind":"count","tank":"Tank B","what":"Neon","code":0,"oracle":1}]
+
+[1x, seed 1039] edit-refused-but-enough | count added sale ee-type
+  0. start: two empty tanks
+  1. B: count Cherry Shrimp 2
+  2. B: added Cherry Shrimp 2
+  3. B: sale Cherry Shrimp 1
+  4. Edit Entry of step 2: type → sale
+  => [{"kind":"edit-refused-but-enough","at":2,"count":2,"err":"Only 0 Cherry Shrimp On 2026-11-16 For The Later Sale Of 1","f":"type"}]
+
+[2x, seed 1040] entry-changed | et-count move move ee-date
+  0. start: two empty tanks
+  1. A: Edit Tank Otocinclus = 1
+  2. move Otocinclus 1 A→B
+  3. move Otocinclus 1 B→A
+  4. Edit Entry of step 3 (2nd half): date → 0d back
+  => [{"kind":"entry-changed","id":"app-1795295040000"}]
+
+[1x, seed 1049] entry-changed | added ee-what move ee-date
+  0. start: two empty tanks
+  1. B: added Cherry Shrimp 1
+  2. Edit Entry of step 1: what → Otocinclus
+  3. move Otocinclus 1 B→A
+  4. Edit Entry of step 3 (2nd half): date → 1d back
+  => [{"kind":"entry-changed","id":"app-1793715360000"}]
+
+[1x, seed 1001] entry-changed+count | count* birth* move* move ee-count
+  0. start: two empty tanks
+  1. A: count Guppy 0 dated tomorrow
+  2. A: birth Guppy 1 dated 18d back
+  3. move Guppy 1 A→B dated 15d back
+  4. move Guppy 1 B→A
+  5. Edit Entry of step 4: count → 0
+  => [{"kind":"entry-changed","id":"app-1795110240001"},{"kind":"count","tank":"Tank A","what":"Guppy","code":0,"oracle":1}]

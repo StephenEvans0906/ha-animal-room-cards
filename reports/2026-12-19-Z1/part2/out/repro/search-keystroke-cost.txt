@@ -1,0 +1,14 @@
+== /root/w/zw2
+10 tanks, 1000 log entries: "n" 119 ms, "ne" 110 ms, "neo" 109 ms, "neon" 129 ms
+20 tanks, 3000 log entries: "n" 325 ms, "ne" 378 ms, "neo" 361 ms, "neon" 358 ms
+50 tanks, 5000 log entries: "n" 755 ms, "ne" 769 ms, "neo" 754 ms, "neon" 767 ms
+50 tanks, 20000 log entries: "n" 2914 ms, "ne" 2918 ms, "neo" 3046 ms, "neon" 3104 ms
+FAIL: slowest keystroke 3104 ms (over 1 s)
+exit 1
+== /root/w/z1h/old/c16fc48
+10 tanks, 1000 log entries: "n" 11 ms, "ne" 4 ms, "neo" 4 ms, "neon" 4 ms
+20 tanks, 3000 log entries: "n" 9 ms, "ne" 9 ms, "neo" 5 ms, "neon" 5 ms
+50 tanks, 5000 log entries: "n" 10 ms, "ne" 8 ms, "neo" 7 ms, "neon" 8 ms
+50 tanks, 20000 log entries: "n" 19 ms, "ne" 20 ms, "neo" 16 ms, "neon" 15 ms
+PASS: slowest keystroke 20 ms
+exit 0

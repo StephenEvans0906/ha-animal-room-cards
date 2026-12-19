@@ -1,0 +1,20 @@
+== /root/w/zw2 app
+rows: [["Neon",10,null],["Pleco",null,"2026-12-19"],["Otto",2,null]]
+Pleco: PlecoNot Counted 🩺 Clear On Sat, Jan 16In Since Sat, Dec 19 · Day 1 Of 28O
+Otto: Otto2 🩺 Clear On Sat, Jan 16In Since Sat, Dec 19 · Day 1 Of 28Counts come 
+PASS both new rows clear 28 days from today
+== /root/w/zw2 dash
+rows: [["Neon",10,null],["Pleco",null,"2026-12-19"],["Otto",2,null]]
+Pleco: PlecoNot Counted 🩺 Clear On Sat, Jan 16In Since Sat, Dec 19 · Day 1 Of 28O
+Otto: Otto2 🩺 Clear On Sat, Jan 16In Since Sat, Dec 19 · Day 1 Of 28Counts come 
+PASS both new rows clear 28 days from today
+== /root/w/z1h/old/c16fc48 app
+rows: [["Neon",10,null],["Pleco",null,"2026-12-19"],["Otto",2,"2026-12-19"]]
+Pleco: PlecoNot Counted 🩺 Clear On Sat, Jan 16Otto2 🩺 Clear On Sat, Jan 16Counts
+Otto: Otto2 🩺 Clear On Sat, Jan 16Counts come from the log: Added, Birth, Loss, 
+PASS both new rows clear 28 days from today
+== /root/w/z1h/old/c16fc48 dash
+rows: [["Neon",10,null],["Pleco",null,"2026-12-19"],["Otto",2,"2026-12-19"]]
+Pleco: PlecoNot Counted 🩺 Clear On Sat, Jan 16Otto2 🩺 Clear On Sat, Jan 16Counts
+Otto: Otto2 🩺 Clear On Sat, Jan 16Counts come from the log: Added, Birth, Loss, 
+PASS both new rows clear 28 days from today

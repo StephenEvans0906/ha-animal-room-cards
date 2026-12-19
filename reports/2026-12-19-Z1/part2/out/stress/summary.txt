@@ -1,0 +1,15 @@
+base1: seeds 300 (from 1000), 89729 steps run, 300 seeds clean
+base2: seeds 150 (from 9000), 44852 steps run, 150 seeds clean
+full: seeds 200 (from 8000), 59830 steps run, 200 seeds clean
+leg1: seeds 300 (from 6000), 89845 steps run, 300 seeds clean
+leg2: seeds 400 (from 2000), 119409 steps run, 398 seeds clean
+rmrow: seeds 300 (from 4000), 89761 steps run, 300 seeds clean
+rmrow_dead: seeds 150 (from 8500), 44868 steps run, 150 seeds clean
+sync: seeds 400 (from 3000), 118994 steps run, 398 seeds clean
+syncL: seeds 300 (from 7000), 88506 steps run, 294 seeds clean
+syncR: seeds 300 (from 3000), 89671 steps run, 300 seeds clean
+syncRL: seeds 300 (from 7000), 88504 steps run, 294 seeds clean
+syncRLT: seeds 300 (from 7000), 88901 steps run, 295 seeds clean
+textL: seeds 300 (from 2000), 89742 steps run, 299 seeds clean
+textP: seeds 300 (from 1000), 89628 steps run, 299 seeds clean
+tokyo: seeds 300 (from 5000), 89767 steps run, 300 seeds clean
