@@ -3965,18 +3965,28 @@ class FishRoomCard extends RoomCardBase {
   // Overdue things keep counting; supplies low only on today's entry. Returns [{ date, text }], only days with something due.
   dueSchedule(days = 14) {
     const { tanks, supplies } = this._model();
-    const today = todayStr(), live = tanks.filter((t) => !t.archived && !t.planned), out = [];
+    const today = todayStr(), live = tanks.filter((t) => !t.archived && !t.planned), out = [], alertsOn = this._show("alerts");
     for (let i = 0; i < days; i++) {
       const d = addDays(today, i); if (!d) continue;
-      const wcN = live.filter((t) => t.nextWc && t.nextWc <= d).length;
-      const feedN = live.filter((t) => t.feedDays && (i === 0 ? ["due", "late"].includes(t.feedStatus) : !t.fastDays.includes(WDAYS[wday(d)]) && (!t.lastFed || (t.nextFeed && t.nextFeed <= d)))).length;
-      const gearN = live.filter((t) => t.gear.some((g) => g.never || (g.next && g.next <= d))).length;
-      const supN = i === 0 ? supplies.filter((x) => x.low || x.expired || x.expSoon).length : 0;
-      const testN = live.filter((t) => t.testInfo && (t.testInfo.never || t.testInfo.next <= d)).length;
-      const doseN = live.reduce((n, t) => n + t.doseAll.filter((x) => !x.lastD || addDays(x.lastD, x.every) <= d).length, 0);
-      const treatN = live.reduce((n, t) => n + (t.treats || []).filter((x) => !x.ended && x.start <= d && x.end > d && !x.dosedOn.has(d)).length, 0);
-      const text = [wcN ? `${wcN} WC Due` : "", feedN ? `${feedN} Feeding${feedN > 1 ? "s" : ""} Due` : "", gearN ? `Gear Due On ${gearN} Tank${gearN > 1 ? "s" : ""}` : "", supN ? `${supN} Suppl${supN > 1 ? "ies" : "y"} Low` : "", testN ? `${testN} Test${testN > 1 ? "s" : ""} Due` : "", doseN ? `${doseN} Dose${doseN > 1 ? "s" : ""} Due` : "", treatN ? `${treatN} Treatment${treatN > 1 ? "s" : ""} Due` : ""].filter(Boolean).join(" · ");
-      if (text) out.push({ date: d, text });
+      const wcT = live.filter((t) => t.nextWc && t.nextWc <= d);
+      const feedT = live.filter((t) => t.feedDays && (i === 0 ? ["due", "late"].includes(t.feedStatus) : !t.fastDays.includes(WDAYS[wday(d)]) && (!t.lastFed || (t.nextFeed && t.nextFeed <= d))));
+      const gearT = live.filter((t) => t.gear.some((g) => g.next && g.next <= d));
+      const supL = i === 0 ? supplies.filter((x) => x.low || x.expired || x.expSoon) : [];
+      const testT = live.filter((t) => t.testInfo && t.testInfo.next && t.testInfo.next <= d);
+      const doseOf = (t) => t.doseAll.filter((x) => x.next && x.next <= d).length;
+      const treatOf = (t) => (t.treats || []).filter((x) => !x.ended && x.start <= d && x.end > d && !x.dosedOn.has(d)).length;
+      // a rising trend stays until a water change, or until its last reading is over 30 days old
+      const riseT = alertsOn ? live.filter((t) => (t.rising || []).some((p) => !t.latest[p.k] || !realDate(t.latest[p.k].date) || daysBetween(t.latest[p.k].date, d) <= 30)) : [];
+      const qT = live.filter((t) => (t.quar || []).some((x) => x.since && x.count !== 0 && x.clear === d));
+      const doseN = live.reduce((n, t) => n + doseOf(t), 0), treatN = live.reduce((n, t) => n + treatOf(t), 0);
+      const wcN = wcT.length, feedN = feedT.length, gearN = gearT.length, supN = supL.length, testN = testT.length, riseN = riseT.length;
+      const text = [wcN ? `${wcN} WC Due` : "", riseN ? `${riseN} Rising` : "", feedN ? `${feedN} Feeding${feedN > 1 ? "s" : ""} Due` : "", gearN ? `Gear Due On ${gearN} Tank${gearN > 1 ? "s" : ""}` : "", supN ? `${supN} Suppl${supN > 1 ? "ies" : "y"} Low` : "", testN ? `${testN} Test${testN > 1 ? "s" : ""} Due` : "", doseN ? `${doseN} Dose${doseN > 1 ? "s" : ""} Due` : "", treatN ? `${treatN} Treatment${treatN > 1 ? "s" : ""} Due` : "", ...qT.map((t) => `Quarantine Done: ${t.name}`)].filter(Boolean).join(" · ");
+      // the same, naming up to 3 tanks (or supplies) per kind, for the phone reminder
+      const nm = (label, list) => (list.length ? `${label}: ${list.slice(0, 3).join(", ")}${list.length > 3 ? ` +${list.length - 3}` : ""}` : "");
+      const names = (ts) => ts.map((t) => t.name);
+      const named = [nm("WC Due", names(wcT)), nm("Rising", names(riseT)), nm("Feeding Due", names(feedT)), nm("Gear Due", names(gearT)), nm(supN > 1 ? "Supplies Low" : "Supply Low", supL.map((x) => x.name)), nm("Test Due", names(testT)),
+        nm(doseN > 1 ? "Doses Due" : "Dose Due", names(live.filter((t) => doseOf(t)))), nm("Treatment Due", names(live.filter((t) => treatOf(t)))), nm("Quarantine Done", names(qT))].filter(Boolean);
+      if (text) out.push({ date: d, text, named });
     }
     return out;
   }
@@ -3999,13 +4009,16 @@ class FishRoomCard extends RoomCardBase {
       const dated = mine.filter((l) => l._d.date);
       const last = (ty) => { for (let i = dated.length - 1; i >= 0; i--) if (dated[i]._d.type === ty) return dated[i]; return null; };
       const lastWc = last("wc"), lastFilter = last("filter");
+      // where every schedule counts from when nothing has been logged yet: Started, else the day the tank was added,
+      // else (older tanks with neither) its first log entry, else today
+      const from0 = realDate(t.started) && t.started <= today ? t.started : realDate(t.added) && t.added <= today ? t.added : (dated[0] && realDate(dated[0]._d.date) && dated[0]._d.date <= today ? dated[0]._d.date : today);
       const noWc = String(t.wcDays) === "0", wcDays = noWc ? 0 : (+t.wcDays || 30);
       let status = "none", statusText = "No Water Change Logged", nextWc = null;
       if (t.planned) { status = "planned"; statusText = "Planned"; }
       else if (noWc) { status = "ok"; statusText = "WC Only As Needed"; }
-      else if ((lastWc && addDays(lastWc._d.date, wcDays)) || (!lastWc && realDate(t.started) && t.started <= today && addDays(t.started, wcDays))) {
-        // no water change logged yet: count from the tank's Started date
-        nextWc = addDays(lastWc ? lastWc._d.date : t.started, wcDays);
+      else if ((lastWc && addDays(lastWc._d.date, wcDays)) || (!lastWc && addDays(from0, wcDays))) {
+        // no water change logged yet: count from the tank's start (see from0)
+        nextWc = addDays(lastWc ? lastWc._d.date : from0, wcDays);
         const left = daysBetween(today, nextWc);
         status = left < 0 ? "late" : left === 0 ? "due" : "ok";
         statusText = left < 0 ? (!lastWc && -left > wcDays ? "WC Due (None Logged Yet)" : `WC Overdue ${-left}d`) : left === 0 ? "WC Due Today" : `WC In ${left}d`;
@@ -4053,14 +4066,15 @@ class FishRoomCard extends RoomCardBase {
       }
       const gear = (Array.isArray(t.equipmentList) ? t.equipmentList : []).map((g) => {
         const every = g.every != null && g.every !== "" && !isNaN(+g.every) && +g.every > 0 ? Math.min(+g.every, MAX_DAYS) : null;
-        const next = every && g.last ? addDays(g.last, every) : null;
+        // never cleaned: due `every` days after the tank's start (not today)
+        const next = every ? addDays(realDate(g.last) ? g.last : from0, every) : null;
         const left = next ? daysBetween(today, next) : null;
         const never = !!(every && !g.last);
-        return { ...g, next, left, late: left != null && left < 0, due: left === 0 || never, never };
+        return { ...g, next, left, late: left != null && left < 0, due: left === 0, never };
       });
       const gearDue = gear.filter((g) => g.late || g.due);
-      // water tests and regular doses with an "every" value: due like gear (never logged counts as due)
-      const dueOf = (every, lastD) => { const next = lastD ? addDays(lastD, every) : null, left = next ? daysBetween(today, next) : null; return { next, left, late: left != null && left < 0, due: left === 0 || !lastD, never: !lastD }; };
+      // water tests and regular doses with an "every" value: due like gear (never logged: `every` days after the tank's start)
+      const dueOf = (every, lastD) => { const next = addDays(lastD || from0, every), left = next ? daysBetween(today, next) : null; return { next, left, late: left != null && left < 0, due: left === 0, never: !lastD }; };
       const testEvery = +t.testDays > 0 ? Math.min(+t.testDays, MAX_DAYS) : 0;
       const testInfo = testEvery ? dueOf(testEvery, (last("test") || { _d: {} })._d.date) : null;
       const doseAll = (Array.isArray(t.doses) ? t.doses : []).filter((x) => +x.every > 0).map((x) => {
@@ -4078,9 +4092,20 @@ class FishRoomCard extends RoomCardBase {
         // a dose counts on a course day when it carries the course id or is the same medicine (however it was logged)
         const endD = addDays(d.date, days), medKey = nameKey(d.what);
         const dosedOn = new Set(mine.filter((e) => e._d.type === "dose" && e._d.date && e._d.date >= d.date && e._d.date < endD && ((e._d.treat != null && String(e._d.treat) === id) || (medKey && nameKey(e._d.what) === medKey))).map((e) => e._d.date));
-        return { id, what: d.what || "Treatment", start: d.date, days, end: addDays(d.date, days), ended: treatEnded.has(id), amount: d.amount, unit: d.unit, dosedOn };
+        if (d.dosed === true) dosedOn.add(d.date); // logged with "Dosed Today" ticked: that day's dose
+        // the note that ended it (End Course): the course stops on that note's date
+        const endNote = treatEnded.has(id) ? mine.find((e) => e._d.treatEnd != null && String(e._d.treatEnd) === id && realDate(e._d.date)) : null;
+        return { id, what: d.what || "Treatment", start: d.date, days, end: addDays(d.date, days), ended: treatEnded.has(id), endedOn: endNote ? endNote._d.date : null, amount: d.amount, unit: d.unit, dosedOn };
       }).filter(Boolean);
       const treatRun = t.planned ? [] : treats.filter((x) => !x.ended && x.start <= today && x.end > today).map((x) => ({ ...x, day: daysBetween(x.start, today) + 1, dosedToday: x.dosedOn.has(today) }));
+      // courses that ended in the last 7 days: "Finished X: N Of M Doses Given" (M = the days it ran)
+      const treatDone = t.planned ? [] : treats.map((x) => {
+        const stop = x.ended ? x.endedOn : x.end <= today ? x.end : null; // the first day it no longer ran
+        if (!stop || daysBetween(stop, today) >= 7 || daysBetween(stop, today) < 0) return null;
+        const ran = x.ended ? Math.min(x.days, Math.max(1, daysBetween(x.start, stop) + 1)) : x.days;
+        const given = [...x.dosedOn].filter((dd) => dd < addDays(x.start, ran)).length;
+        return { ...x, ran, given, early: x.ended && ran < x.days };
+      }).filter(Boolean);
       // quarantine tank: each row is "in" since its latest Added / Move In entry, and clear qDays after that
       const qDays = +t.qDays > 0 ? Math.min(+t.qDays, MAX_DAYS) : 28;
       const rowHit = (d, row) => {
@@ -4093,9 +4118,12 @@ class FishRoomCard extends RoomCardBase {
         if (realDate(row.qSince) && (!since || row.qSince > since)) since = row.qSince; // a row added by hand in Edit Tank starts the day it was added
         if (!since) return { name: row.name, count: row.count, since: null };
         const clear = addDays(since, qDays), left = daysBetween(today, clear);
-        return { name: row.name, count: row.count, since, clear, left, done: left <= 0 };
+        return { name: row.name, count: row.count, since, clear, left, done: left <= 0, day: Math.min(qDays, daysBetween(since, today) + 1) };
       }) : [];
-      const quarLeft = quar.filter((x) => x.since && !x.done && x.count !== 0).reduce((m, x) => (m == null || x.left < m ? x.left : m), null);
+      // the row with the soonest clear date names the tile's countdown; rows that clear today are a due item
+      const quarNext = quar.filter((x) => x.since && !x.done && x.count !== 0).reduce((m, x) => (m == null || x.left < m.left ? x : m), null);
+      const quarLeft = quarNext ? quarNext.left : null;
+      const quarDone = quar.filter((x) => x.since && x.count !== 0 && x.left === 0);
       const livestock = t.livestock;
       // water tests: latest value of each tracked value, flagged when outside its target
       const wp = wpOf(t), tests = mine.filter((l) => l._d.type === "test");
@@ -4130,7 +4158,7 @@ class FishRoomCard extends RoomCardBase {
         }
       }
       const doses = Array.isArray(t.doses) ? t.doses : [];
-      return { ...t, logs: mine, lastWc, lastFilter, status, statusText, nextWc, moltInfo, est, estFrom, berriedLast, health, gear, gearDue, testInfo, doseAll, doseDue, treats, treatRun, qDays, quar, quarLeft, livestock, wp, tests, lastTest, latest, outRange, rising, lastFed, feedDays, fastDays, feedStatus, feedText, nextFeed, doses };
+      return { ...t, logs: mine, lastWc, lastFilter, status, statusText, nextWc, moltInfo, est, estFrom, berriedLast, health, gear, gearDue, testInfo, doseAll, doseDue, treats, treatRun, treatDone, qDays, quar, quarNext, quarLeft, quarDone, livestock, wp, tests, lastTest, latest, outRange, rising, lastFed, feedDays, fastDays, feedStatus, feedText, nextFeed, doses };
     };
     // one tank that can't be worked out is still listed (as "Can't Show This One") and the others are unaffected
     const tanks = this._items(F_TANKS).filter((it) => it && typeof it === "object").map((it) => { try { return build(it); } catch (e) { return brokenTank(it); } });
@@ -4794,13 +4822,13 @@ class FishRoomCard extends RoomCardBase {
       ${inp("name", "Name")}
       <label>Group<select id="ed_group">${F_GROUPS.map((g) => `<option ${g === (t.group || "Other") ? "selected" : ""}>${g}</option>`).join("")}</select></label>
       <label class="chk"><input type="checkbox" id="ed_planned" ${t.planned ? "checked" : ""}> Planned (Not Set Up Yet)</label>
-      ${isNew && !this._items(F_TANKS).length ? `<div class="esec" id="wcq"><div class="elabel">Water Change Reminders?</div><div class="quick"><button type="button" class="qb segb ${this._state.wcPick === 7 ? "on" : ""}" id="wcq7" aria-pressed="${this._state.wcPick === 7}">🔔 Remind Me Every 7 Days</button><button type="button" class="qb segb ${this._state.wcPick === 0 ? "on" : ""}" id="wcq0" aria-pressed="${this._state.wcPick === 0}">📋 Just Track (No Reminders)</button></div></div>` : ""}
+      ${isNew ? `<div class="esec" id="wcq"><div class="elabel">Water Change Reminders?</div><div class="quick"><button type="button" class="qb segb ${this._state.wcPick === 7 ? "on" : ""}" id="wcq7" aria-pressed="${this._state.wcPick === 7}">🔔 Remind Me Every 7 Days</button><button type="button" class="qb segb ${this._state.wcPick === 0 ? "on" : ""}" id="wcq0" aria-pressed="${this._state.wcPick === 0}">📋 Just Track (No Reminders)</button></div></div>` : ""}
       <label>Water Change Every (Days)<input id="ed_wcDays" inputmode="numeric" value="${v("wcDays")}"></label><div class="muted small">Blank or 0: no reminders; the tank still shows days since the last water change.</div>
       <label>Test Every (Days)<input id="ed_testDays" inputmode="numeric" value="${v("testDays")}"></label><div class="muted small">Optional. Blank: no water test reminders.</div>
       <label class="chk"><input type="checkbox" id="ed_quarantine" ${t.quarantine === true ? "checked" : ""}> Quarantine Tank</label>
       <label>Quarantine Days<input id="ed_qDays" inputmode="numeric" placeholder="28" value="${+t.qDays > 0 ? esc(t.qDays) : ""}"></label><div class="muted small">Each animal shows when it's clear: this many days after it was Added or Moved In. Blank = 28.</div>
       ${this._sizeHtml(t)}
-      ${inp("line", "Strain / Line")}<div class="row2">${!t.started || /^\d{4}-\d{2}-\d{2}$/.test(t.started) ? `<label>Started<input id="ed_started" type="date" value="${v("started")}"></label>` : inp("started", "Started")}${inp("startedNote", "Start Note")}</div>
+      <div id="ed_lineWrap" ${t.group === "Shrimp" || String(t.line || "").trim() ? "" : "hidden"}>${inp("line", "Strain / Line")}</div><div class="row2">${!t.started || /^\d{4}-\d{2}-\d{2}$/.test(t.started) ? `<label>Started<input id="ed_started" type="date" value="${v("started")}"></label>` : inp("started", "Started")}${inp("startedNote", "Start Note")}</div>
       ${rowsBlock("ls", "Livestock", t.livestock, isNew ? "Leave Count blank if you don't know it. Animals with a count are logged as Added on the start date, with what you paid." : "Leave Count blank if you don't know it.")}
       ${rowsBlock("gear", "Equipment To Maintain", t.gear, "Leave days blank to use the default for that kind, or 0 for no schedule.")}
       <label>Water Preset<select id="ed_waterPreset"><option value="">None (No Targets)</option>${WPRESETS.map(([k, n]) => `<option value="${k}" ${k === (t.waterPreset || "") ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
@@ -4962,6 +4990,9 @@ class FishRoomCard extends RoomCardBase {
     const qOn = !!r.getElementById("ed_quarantine")?.checked;
     const qd = qOn ? readNum(g("ed_qDays"), "days1", "Quarantine Days") : (() => { const x = readNum(g("ed_qDays"), "days1", "Quarantine Days"); return x.err ? { v: null } : x; })();
     if (qOn && bad(qd)) return;
+    // typed (or changed) without the switch: say so instead of dropping it
+    const qTyped = g("ed_qDays").trim();
+    if (!qOn && qTyped && qTyped !== (t && +t.qDays > 0 ? String(t.qDays) : "")) { this._refuse("Tick Quarantine Tank To Use Quarantine Days"); return; }
     if (qOn) { fields.quarantine = true; fields.qDays = qd.v > 0 ? qd.v : 28; }
     else if (rawT.quarantine != null) { fields.quarantine = false; if (qd.v > 0) fields.qDays = qd.v; }
     // the switch turned on: rows with no Added / Move In entry on this tank are in quarantine from today
@@ -4995,6 +5026,7 @@ class FishRoomCard extends RoomCardBase {
     if (!t) {
       const ch = this._diff({}, fields);
       if (planned) ch.planned = true;
+      ch.added = todayStr(); // schedules count from here until something is logged (or a Started date is given)
       s.busy = "tank"; this._render();
       const res = await this._script("fish_tank_update", { tank: fields.name, changes: ch, add: true });
       if (!res.ok) { s.busy = null; this._toast(`⚠️ Not Saved: ${res.error}`); this._render(); return; }
@@ -5147,7 +5179,7 @@ class FishRoomCard extends RoomCardBase {
   }
   _rackWcHtml(shrimpTanks) {
     return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Shrimp Water Change</div><button class="x" id="close" aria-label="Close">✕</button></div>
-      <div class="msub">${shrimpTanks.length} tank${shrimpTanks.length === 1 ? "" : "s"}</div>
+      <div class="msub">${shrimpTanks.length} Tank${shrimpTanks.length === 1 ? "" : "s"}: ${esc(shrimpTanks.map((x) => x.name).join(", "))}</div>
       <label>Percent Changed<input id="rwc_pct" inputmode="numeric" value="20"></label>
       <div class="row2" style="margin-top:12px"><button class="primary alt" id="rwccancel">Cancel</button><button class="primary" id="rwcsave" ${this._state.busy === "rackwc" ? "disabled" : ""}>Log</button></div>
     </div></div>`;
@@ -5680,16 +5712,17 @@ class FishRoomCard extends RoomCardBase {
   }
   _tileHtml(t) {
     const soft = t.moltInfo.filter((m) => m.soft);
-    const warnTile = !t.planned && (t.gearDue.length || t.outRange.length || (t.rising.length && this._show("alerts")) || t.treatRun.some((x) => !x.dosedToday) || (t.testInfo && (t.testInfo.due || t.testInfo.late)) || t.doseDue.length || ["due", "late"].includes(t.feedStatus));
+    const warnTile = !t.planned && (t.gearDue.length || t.outRange.length || (t.rising.length && this._show("alerts")) || t.treatRun.some((x) => !x.dosedToday) || (t.testInfo && (t.testInfo.due || t.testInfo.late)) || t.doseDue.length || ["due", "late"].includes(t.feedStatus) || (t.quarDone || []).length);
     const oor = t.outRange.slice(0, 2).map((x) => `${wpName(x.p)} ${fmtVal(x.p, x.v)}`).join(", ") + (t.outRange.length > 2 ? ` +${t.outRange.length - 2}` : "");
-    return `<button class="tile st-${t.status === "ok" && warnTile ? "due" : t.status}" data-open="${esc(t.uid)}">
+    return `<button class="tile st-${(t.status === "ok" || t.status === "none") && warnTile ? "due" : t.status}" data-open="${esc(t.uid)}">
       <div class="tname">${esc(t.name)}</div>${this._show("size") && t.size ? `<div class="tsub">${esc(t.size)}</div>` : ""}
       ${this._show("status") && (t.planned || String(t.wcDays) !== "0") ? `<div class="tstat${t.status === "none" ? " quiet" : ""}">${esc(t.statusText)}</div>` : ""}
       ${!this._show("status") && !t.planned && (t.status === "late" || t.status === "due") ? `<div class="badge warn">${t.status === "late" ? "WC Overdue" : "WC Due"}</div>` : ""}
       ${t.lastWc && !t.planned && this._show("lastwc") ? `<div class="tsub">Last WC ${esc(agoT(t.lastWc._d.date))}${t.lastWc._d.pct ? ` · ${esc(t.lastWc._d.pct)}%` : ""}</div>` : ""}
       ${!t.planned && this._show("count") ? `<div class="tsub">${esc(stockLine(t))}</div>` : ""}
-      ${t.treatRun.map((x) => `<div class="badge${x.dosedToday ? "" : " warn"}">💊 ${esc(x.what)} Day ${x.day} Of ${x.days}</div>`).join("")}
-      ${t.quarLeft != null ? `<div class="badge">🩺 Quarantine: ${t.quarLeft} Day${t.quarLeft === 1 ? "" : "s"} Left</div>` : ""}
+      ${t.treatRun.map((x) => `<div class="badge${x.dosedToday ? "" : " warn"}">💊 ${esc(x.what)} Day ${x.day} Of ${x.days}${x.dosedToday ? " ✅" : ""}</div>`).join("")}
+      ${(t.quarDone || []).map((x) => `<div class="badge warn">🩺 ${esc(x.name)}: Quarantine Done</div>`).join("")}
+      ${t.quarNext ? `<div class="badge">🩺 ${esc(t.quarNext.name)}: ${t.quarLeft} Day${t.quarLeft === 1 ? "" : "s"} Left</div>` : ""}
       ${!this._show("alerts") ? "" : `${t.gearDue.length && !t.planned ? `<div class="badge warn">🧽 ${esc(t.gearDue.slice(0, 2).map((g) => g.name).join(", ") + (t.gearDue.length > 2 ? ` +${t.gearDue.length - 2}` : ""))} ${t.gearDue.some((g) => g.late) ? "Overdue" : t.gearDue.every((g) => g.never) ? "Never Logged" : "Due"}</div>` : ""}
       ${t.health && ["gone", "stalled"].includes(t.health.k) ? `<div class="badge warn">${esc(t.health.text)}</div>` : t.health && t.health.k === "good" ? `<div class="badge">🥚 Breeding</div>` : ""}
       ${soft.map((m) => `<div class="badge warn">🦐 ${esc(m.who)} Molted ${esc(agoT(m.last))}</div>`).join("")}
@@ -5717,12 +5750,14 @@ class FishRoomCard extends RoomCardBase {
     const testN = live.filter((t) => t.testInfo && (t.testInfo.due || t.testInfo.late)).length;
     const doseN = live.reduce((n, t) => n + t.doseDue.length, 0);
     const treatN = live.reduce((n, t) => n + (t.treatRun || []).filter((x) => !x.dosedToday).length, 0);
-    const dueTxt = [wcN ? `${wcN} WC Due` : "", oorN ? `${oorN} Out Of Range` : "", feedN ? `${feedN} Feeding${feedN > 1 ? "s" : ""} Due` : "", gearN ? `Gear Due On ${gearN} Tank${gearN > 1 ? "s" : ""}` : "", supN ? `${supN} Suppl${supN > 1 ? "ies" : "y"} Low` : "", testN ? `${testN} Test${testN > 1 ? "s" : ""} Due` : "", doseN ? `${doseN} Dose${doseN > 1 ? "s" : ""} Due` : "", treatN ? `${treatN} Treatment${treatN > 1 ? "s" : ""} Due` : ""].filter(Boolean).join(" · ");
+    const riseN = this._show("alerts") ? live.filter((t) => (t.rising || []).length).length : 0;
+    const qDoneT = live.filter((t) => (t.quarDone || []).length);
+    const dueTxt = [wcN ? `${wcN} WC Due` : "", oorN ? `${oorN} Out Of Range` : "", riseN ? `${riseN} Rising` : "", feedN ? `${feedN} Feeding${feedN > 1 ? "s" : ""} Due` : "", gearN ? `Gear Due On ${gearN} Tank${gearN > 1 ? "s" : ""}` : "", supN ? `${supN} Suppl${supN > 1 ? "ies" : "y"} Low` : "", testN ? `${testN} Test${testN > 1 ? "s" : ""} Due` : "", doseN ? `${doseN} Dose${doseN > 1 ? "s" : ""} Due` : "", treatN ? `${treatN} Treatment${treatN > 1 ? "s" : ""} Due` : "", ...qDoneT.map((t) => `Quarantine Done: ${t.name}`)].filter(Boolean).join(" · ");
     const groups = F_GROUPS.concat([...new Set(live.map((t) => t.group).filter((g) => !F_GROUPS.includes(g)))]);
     const tankBody = groups.map((g) => {
       const ts = live.filter((t) => (t.group || "Other") === g).sort((a, b) => (+a.order || 99) - (+b.order || 99));
       if (!ts.length) return "";
-      const right = g === "Shrimp" ? `<button class="primary alt small" id="rackwc">${esc(this._lbl("rackwc", "💧 Change"))}</button>` : "";
+      const right = g === "Shrimp" ? `<button class="primary alt small" id="rackwc">${esc(this._lbl("rackwc", "💧 Change All Shrimp Tanks"))}</button>` : "";
       return `${this._sect(g, { major: true, right })}<div class="grid">${ts.map((t) => this._tile(t)).join("")}</div>`;
     }).join("");
     // nothing saved at all: say what to do first
@@ -5830,7 +5865,7 @@ class FishRoomCard extends RoomCardBase {
         + (ev === "test" ? `<div class="inputs">${t.wp.map((p) => { const u = p.k === "temp" && p.unit == null ? `°${this._tempUnit()}` : wpUnit(p); return `<label class="tlab"><span class="tlname">${esc(wpName(p))}${u ? ` (${esc(u)})` : ""}</span><input id="f_p_${esc(p.k)}" inputmode="decimal" aria-label="${esc(wpName(p))}" placeholder="${esc(wpName(p))}${hasRange(p) ? ` (${esc(rangeTxt(p))})` : ""}"></label>`; }).join("")}</div>` : "")
         + `<datalist id="whatlist">${(ev === "filter" ? t.gear.map((g) => g.name) : ev === "trim" ? actPl.map((p) => p.name) : ev === "dose" ? [...new Set(t.doses.map((d) => d.what).concat(FERTS))] : ev === "treat" ? [...new Set(t.logs.filter((l) => l._d.type === "treat" && l._d.what).map((l) => l._d.what))] : ev === "feed" ? [t.food].filter(Boolean) : lsNames).map((n) => `<option value="${esc(n)}">`).join("")}</datalist>`;
       const logFormHtml = `<select id="ev" aria-label="What To Log">${Object.keys(F_LABEL).map((k) => `<option value="${k}" ${k === ev ? "selected" : ""}>${F_LABEL[k]}</option>`).join("")}</select>
-        ${fieldHtml}<label class="lf">${ev === "note" ? "Note" : "Note (Optional)"}<input id="fnote"${ev === "trim" ? ' placeholder="e.g. 20 stems, 10 sold"' : ""}></label><label class="lf">Date<input id="fdate" type="date" value="${todayStr()}"></label>
+        ${fieldHtml}${ev === "treat" ? `<label class="chk"><input type="checkbox" id="f_tdosed" ${s.tDosed === false ? "" : "checked"}> ✅ Dosed Today</label>` : ""}<label class="lf">${ev === "note" ? "Note" : "Note (Optional)"}<input id="fnote"${ev === "trim" ? ' placeholder="e.g. 20 stems, 10 sold"' : ""}></label><label class="lf">Date<input id="fdate" type="date" value="${todayStr()}"></label>
         <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log</button>`;
       const presetName = (WPRESETS.find((x) => x[0] === t.waterPreset) || [])[1];
       const feedInfo = t.feedDays ? `Every ${t.feedDays} Day${t.feedDays === 1 ? "" : "s"}${t.food ? ` · ${t.food}` : ""}${t.fastDays.length ? ` · Fasting ${t.fastDays.join(", ")}` : ""}` : t.food ? `${t.food} (No Schedule)` : "";
@@ -5854,18 +5889,21 @@ class FishRoomCard extends RoomCardBase {
       const popHtml = t.group === "Shrimp" && !t.planned && t.est != null
         ? `<div class="kv"><span>Estimate</span><span>≈${Math.max(t.est, 0)} (from ${esc(t.estFrom)}, plus added/born, minus sold/lost)</span></div>`
         : "";
-      const qLine = (x) => { const q = t.quar.find((y) => y.name === x.name); return !q || !q.since || zeroRow(x) ? "" : `<br><span class="small ${q.done ? "muted" : "warnc"}">${q.done ? "✅ Quarantine Done" : `🩺 Clear On ${esc(pretty(q.clear))}`}</span>`; };
+      const qLine = (x) => { const q = t.quar.find((y) => y.name === x.name); return !q || !q.since || zeroRow(x) ? "" : `<br><span class="small ${q.done ? "muted" : "warnc"}">${q.done ? "✅ Quarantine Done" : `🩺 Clear On ${esc(pretty(q.clear))}`}</span><br><span class="muted small">In Since ${esc(pretty(q.since))}${q.done ? "" : ` · Day ${q.day} Of ${t.qDays}`}</span>`; };
       const lsHtml = (t.quarantine === true && !t.planned ? `<div class="muted small">🩺 Quarantine Tank: ${t.qDays} Days From Each Added / Move In.</div>` : "") + (t.livestock.length ? t.livestock.map((x, i) => { const pk = window.ARC.photos.rowKey(t.id, this._phRid(t, x)); const hi = s.hiLs && ((x.base && x.base.rid && s.hiLs.rid === x.base.rid) || (!s.hiLs.rid && s.hiLs.name === x.name)); return zeroRow(x) ? `<div class="kv muted${hi ? " hirow" : ""}"><span>${this._phThumb(pk, "", x.name)}${esc(x.name)}</span><span>0 · Moved / Sold Out ${this._phBtn(pk, x.name)}</span></div>` : `<div class="kv${hi ? " hirow" : ""}"${hi ? ' aria-current="true"' : ""}><span>${this._phThumb(pk, "", x.name)}${esc(x.name)}</span><span>${x.count == null ? `<span class="muted">Not Counted</span>` : esc(x.count)} ${this._phBtn(pk, x.name)}${qLine(x)}</span></div>`; }).join("") + `<div class="muted small">Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.</div>` : `<div class="muted small">No livestock listed. ✏️ Edit to add.</div>`);
       const gearHtml = t.gear.map((g) => `<div class="kv gear"><span>${esc(g.name)}<br><span class="muted small">${esc(GEAR_LABEL[g.kind] || g.kind || "")}${g.every ? ` · Every ${esc(g.every)} Day${+g.every === 1 ? "" : "s"}` : g.every === 0 ? " · No Schedule" : ""}</span></span><span>${g.last ? `Cleaned ${esc(agoT(g.last))}` : g.every ? `<span class="muted">Never Logged</span>` : ""}${g.next ? `<br><span class="${g.late ? "neg" : g.due ? "warnc" : "muted"} small">${g.late ? `Overdue ${-g.left}d` : g.due ? "Due Today" : `Due In ${g.left}d`}</span>` : ""}
         ${g.every ? `<br><button class="primary small" data-gear="${esc(g.name)}" ${busy ? "disabled" : ""}>✓ Cleaned</button>` : ""}</span></div>`).join("");
+      // a course that ended in the last 7 days: how many of its doses were given
+      const treatDoneHtml = (t.treatDone || []).map((x) => `<div class="kv"><span>💊 ${x.early ? `Ended ${esc(x.what)} Early` : `Finished ${esc(x.what)}`}</span><span>${x.given} Of ${x.ran} Dose${x.ran === 1 ? "" : "s"} Given</span></div>`).join("");
       // a treatment course running: Day N Of M, with Dosed Today and End Course
       const treatHtml = t.treatRun.length ? `<div class="treat">${this._sect("Treatment")}${t.treatRun.map((x) => `<div class="kv"><span>💊 ${esc(x.what)}${x.amount != null ? ` <span class="muted small">${esc(fmtNum(x.amount))}${x.unit ? ` ${esc(x.unit)}` : ""}</span>` : ""}</span><span>Day ${x.day} Of ${x.days}<br><span class="muted small">Ends ${esc(pretty(addDays(x.end, -1)))}</span></span></div>
-        <div class="row2">${x.dosedToday ? `<div class="pos" style="align-self:center">✅ Dosed Today</div>` : `<button class="primary small" data-tdose="${esc(x.id)}" ${busy ? "disabled" : ""}>💊 Dosed Today</button>`}<button class="primary alt small" data-tend="${esc(x.id)}" ${busy ? "disabled" : ""}>End Course</button></div>`).join("")}</div>` : "";
+        <div class="row2">${x.dosedToday ? `<div class="pos" style="align-self:center">✅ Dosed Today</div>` : `<button class="primary small" data-tdose="${esc(x.id)}" ${busy ? "disabled" : ""}>💊 Dosed Today</button>`}<button class="primary alt small" data-tend="${esc(x.id)}" ${busy ? "disabled" : ""}>End Course</button></div>`).join("")}${treatDoneHtml}</div>`
+        : treatDoneHtml ? `<div class="treat">${this._sect("Treatment")}${treatDoneHtml}</div>` : "";
       // archived: says so, with Unarchive up top instead of the log buttons; planned: a Start button
       const quickHtml = t.archived ? `<div class="banner">🗄️ Archived. Its history is kept.</div><button class="primary wide" data-unarch="1">♻️ Unarchive</button>`
         : t.planned ? `<button class="primary wide" data-start="1" ${busy ? "disabled" : ""}>▶️ Start This Tank</button>`
         : `<div class="quick three">${[20, 30, 50].map((p) => `<button class="qb" data-wc="${p}" aria-label="${p}% WC, Water Change" ${busy ? "disabled" : ""}>💧 ${p}% WC</button>`).join("")}</div>
-        <div class="quick three"><button class="qb" data-feed="1" ${busy ? "disabled" : ""}>🍽️ Fed</button><button class="qb" data-test="1">📊 Test</button><button class="qb" data-ft="filter" ${busy ? "disabled" : ""}>🧽 Filter</button>${actPl.length ? `<button class="qb" data-trimform="1">✂️ Trim</button>` : `<button class="qb" data-ft="trim" ${busy ? "disabled" : ""}>✂️ Trim</button>`}<button class="qb" data-treat="1">💊 Treat</button>${t.doses.map((d, i) => `<button class="qb" data-dose="${i}" aria-label="Dosed ${esc(d.what)}" ${busy ? "disabled" : ""}>🧪 ${esc(d.what)}</button>`).join("")}${t.doses.length ? "" : `<button class="qb" data-ft="dose" ${busy ? "disabled" : ""}>🧪 Dosed</button>`}${molters.map((w) => `<button class="qb" data-molt="${esc(w)}" aria-label="${esc(w)} Molted" ${busy ? "disabled" : ""}>🦐 ${molters.length === 1 ? "Molted" : esc(w)}</button>`).join("")}</div>${treatHtml}`;
+        <div class="quick three"><button class="qb" data-feed="1" ${busy ? "disabled" : ""}>🍽️ Fed</button><button class="qb" data-test="1">📊 Test</button><button class="qb" data-ft="filter" ${busy ? "disabled" : ""}>🧽 Filter</button>${actPl.length ? `<button class="qb" data-trimform="1">✂️ Trim</button>` : `<button class="qb" data-ft="trim" ${busy ? "disabled" : ""}>✂️ Trim</button>`}<button class="qb" data-treat="1">💊 Treat</button>${t.doses.map((d, i) => `<button class="qb" data-dose="${i}" aria-label="Dosed ${esc(d.what)}" ${busy ? "disabled" : ""}>🧪 ${esc(d.what)}</button>`).join("")}${t.doses.length ? "" : `<button class="qb" data-doseform="1">🧪 Dosed</button>`}${molters.map((w) => `<button class="qb" data-molt="${esc(w)}" aria-label="${esc(w)} Molted" ${busy ? "disabled" : ""}>🦐 ${molters.length === 1 ? "Molted" : esc(w)}</button>`).join("")}</div>${treatHtml}`;
       const statusHtml = `<div class="kv"><span>Last Water Change</span><span>${t.lastWc ? `${pretty(t.lastWc._d.date)}${t.lastWc._d.pct ? ` · ${esc(t.lastWc._d.pct)}%` : ""}` : "—"}</span></div>
         <div class="kv"><span>Last Filter Clean</span><span>${t.lastFilter ? `${pretty(t.lastFilter._d.date)}${t.lastFilter._d.what ? ` · ${esc(t.lastFilter._d.what)}` : ""}` : "—"}</span></div>
         <div class="kv"><span>Last Tested</span><span>${t.lastTest ? `${pretty(t.lastTest._d.date)} (${esc(agoT(t.lastTest._d.date))})` : "—"}</span></div>
@@ -5883,25 +5921,25 @@ class FishRoomCard extends RoomCardBase {
       }).join("") + (untested.length ? `<div class="muted small" style="margin-top:6px">Not Tested Yet: ${esc(untested.map((p) => wpName(p)).join(", "))}</div>` : "");
       const chartHtml = t.tests.length
         ? `<details class="graph" ${s.wparam ? "open" : ""}><summary>📈 Graph</summary><div class="seg wrap">${t.wp.map((p) => `<button type="button" class="segb ${sel && p.k === sel.k ? "on" : ""}" data-wp="${esc(p.k)}" aria-pressed="${sel && p.k === sel.k ? "true" : "false"}">${esc(wpName(p))}</button>`).join("")}</div>${sel ? testChartHtml(sel, pts, t.logs.filter((l) => l._d.type === "wc").map((l) => l._d.date)) : ""}</details>`
-        : `<div class="muted small">No tests logged yet. Tap 📊 Test to log one.</div>`;
+        : `<div class="muted small">No tests logged yet.${t.archived || t.planned ? "" : " Tap 📊 Test to log one."}</div>`;
       const riseHtml = t.rising.map((p) => `<div class="warnc rising">📈 ${esc(wpName(p))} Rising</div>`).join("");
       const waterHtml = t.planned ? "" : `${this._sect("Water Tests")}${riseHtml}${wrows}${chartHtml}${Array.isArray(t.waterParams) && t.waterParams.length ? "" : `<div class="muted small">✏️ Edit to pick a water preset and set targets.</div>`}`;
       // Regular Doses: when each was last dosed, and when it is due again (doses with an Every)
       const lastDose = (what) => { for (let i = t.logs.length - 1; i >= 0; i--) { const d = t.logs[i]._d; if (d.type === "dose" && d.date && nameKey(d.what) === nameKey(what)) return d.date; } return ""; };
       const doseHist = t.planned || t.archived || !t.doses.length ? "" : `${this._sect("Regular Doses")}${t.doses.map((x) => {
         const lastD = lastDose(x.what), due = t.doseAll.find((y) => y.what === x.what);
-        const dueTxt = !due ? "" : due.never ? "" : due.late ? `Overdue ${-due.left} Day${due.left === -1 ? "" : "s"}` : due.left === 0 ? "Due Today" : `Due In ${due.left} Day${due.left === 1 ? "" : "s"}`;
+        const dueTxt = !due ? "" : due.late ? `Overdue ${-due.left} Day${due.left === -1 ? "" : "s"}` : due.left === 0 ? "Due Today" : `Due In ${due.left} Day${due.left === 1 ? "" : "s"}`;
         return `<div class="kv"><span>🧪 ${esc(x.what)}</span><span>${lastD ? `Last ${esc(pretty(lastD))} (${esc(agoT(lastD))})` : `<span class="muted">Never Logged</span>`}${dueTxt ? `<br><span class="small ${due.late ? "neg" : due.left === 0 ? "warnc" : "muted"}">${dueTxt}</span>` : ""}</span></div>`;
       }).join("")}`;
       const blocksHtml = `${this._sect("Livestock")}${lsHtml}${this._tankMapHtml(t)}${waterHtml}${doseHist}${t.gear.length ? `${this._sect("Equipment")}${gearHtml}` : ""}`;
       modal = this._itemModalHtml({
         titleHtml: esc(t.name),
-        subtitle: t.archived ? "Archived" : `${t.statusText}${t.nextWc ? ` · Next ${prettyIn(t.nextWc, true)}` : ""}`,
+        subtitle: t.archived ? "Archived" : `${t.statusText}${t.nextWc && t.nextWc > todayStr() ? ` · Next ${prettyIn(t.nextWc, true)}` : ""}`,
         alerts,
         quickHtml: (window.ARC.photos.available() ? `<div class="phrow">${this._phThumb(window.ARC.photos.tankKey(t.id), "phbanner", t.name)}${this._phBtn(window.ARC.photos.tankKey(t.id), t.name, "📷 Add Photo")}</div>` : "") + quickHtml,
         statusHtml,
         blocksHtml,
-        logFormHtml,
+        logFormHtml: t.archived ? `<div class="muted small">Archived: Unarchive To Log</div>` : logFormHtml,
         recentHtml: this._logList(F_LOG, recent, { tanksById, hideTank: true }) + moreHtml,
         detailsTitle: "Tank Details",
         detailsHtml: info,
@@ -6013,6 +6051,8 @@ class FishRoomCard extends RoomCardBase {
     r.getElementById("rackwc")?.addEventListener("click", () => { s.open = null; s.modal = "rackwc"; this._render(); });
     r.getElementById("rwccancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; s.modal = null; this._render(); });
     r.getElementById("rwcsave")?.addEventListener("click", () => this._saveRackWc((live || []).filter((x) => (x.group || "Other") === "Shrimp" && !x.planned)));
+    // Strain / Line is a shrimp breeder's box: shown for Shrimp tanks (or when it already has something in it)
+    r.getElementById("ed_group")?.addEventListener("change", (e) => { const w = r.getElementById("ed_lineWrap"); if (w) w.hidden = !(e.target.value === "Shrimp" || (r.getElementById("ed_line")?.value || "").trim()); });
     [["wcq7", 7, "✅ Reminders Every 7 Days"], ["wcq0", 0, "✅ Just Tracking, No Reminders"]].forEach(([id, n, msg]) => r.getElementById(id)?.addEventListener("click", () => {
       s.wcPick = n; const box = r.getElementById("ed_wcDays"); if (box) box.value = n ? String(n) : "";
       [["wcq7", 7], ["wcq0", 0]].forEach(([i, m]) => { const b = r.getElementById(i); if (b) { b.setAttribute("aria-pressed", String(m === n)); b.classList.toggle("on", m === n); } });
@@ -6067,7 +6107,8 @@ class FishRoomCard extends RoomCardBase {
       const on = s.trimSel.includes(id); el.classList.toggle("on", on); el.setAttribute("aria-pressed", String(on));
     }));
     r.querySelector("[data-trimform]")?.addEventListener("click", () => { s.ev = "trim"; s.whatSel = null; s.trimSel = []; this._skipIds = /^f_(unit|cat)$/; this._render(); this.shadowRoot.getElementById("ev")?.scrollIntoView({ block: "center" }); });
-    r.getElementById("ev")?.addEventListener("change", (e) => { s.ev = e.target.value; s.whatSel = null; s.trimSel = []; s.fcatSet = false; s.catOpen = false; this._skipIds = /^f_(unit|cat)$/; this._render(); });
+    r.getElementById("f_tdosed")?.addEventListener("change", (e) => { s.tDosed = !!e.target.checked; });
+    r.getElementById("ev")?.addEventListener("change", (e) => { s.ev = e.target.value; s.tDosed = null; s.whatSel = null; s.trimSel = []; s.fcatSet = false; s.catOpen = false; this._skipIds = /^f_(unit|cat)$/; this._render(); });
     // the category follows the animal picked until it is set by hand
     r.getElementById("f_cat")?.addEventListener("change", () => { s.fcatSet = true; });
     r.getElementById("f_catchg")?.addEventListener("click", () => { s.catOpen = true; this._skipIds = /^f_cat$/; this._render(); });
@@ -6127,7 +6168,7 @@ class FishRoomCard extends RoomCardBase {
       return this._logVia("fish_log", d, key, F_LOG);
     });
     // treatment course: the Treat button opens the Log form on Treatment; Dosed Today / End Course log against the course's id
-    r.querySelectorAll("[data-treat]").forEach((el) => el.addEventListener("click", () => { s.ev = "treat"; s.whatSel = null; this._skipIds = /^f_(unit|cat)$/; this._render(); const f = this.shadowRoot.getElementById("f_what"); if (f) f.focus(); }));
+    r.querySelectorAll("[data-treat]").forEach((el) => el.addEventListener("click", () => { s.ev = "treat"; s.tDosed = null; s.whatSel = null; this._skipIds = /^f_(unit|cat)$/; this._render(); const f = this.shadowRoot.getElementById("f_what"); if (f) f.focus(); }));
     quick("tdose", (el) => {
       const x = t.treatRun.find((y) => y.id === el.dataset.tdose); if (!x) return false;
       const d = { ...base, type: "dose", what: x.what, extra: { treat: x.id } };
@@ -6139,6 +6180,8 @@ class FishRoomCard extends RoomCardBase {
       const last = x.day >= x.days; // on the last day it ran its course: not "early"
       return this._logVia("fish_log", { ...base, type: "note", note: last ? `Finished ${x.what}` : `Ended ${x.what} Early`, extra: { treatEnd: x.id } }, key, F_LOG, "", "✅ Course Ended");
     });
+    // no regular dose set up: 🧪 Dosed opens the Log form on Dose (a product is needed)
+    r.querySelectorAll("[data-doseform]").forEach((el) => el.addEventListener("click", () => { s.ev = "dose"; s.whatSel = null; this._skipIds = /^f_(unit|cat)$/; this._render(); this.shadowRoot.getElementById("ev")?.scrollIntoView({ block: "center" }); const f = this.shadowRoot.getElementById("f_what"); if (f) f.focus(); }));
     r.querySelectorAll("[data-test]").forEach((el) => el.addEventListener("click", () => { s.ev = "test"; s.whatSel = null; this._skipIds = /^f_(unit|cat)$/; this._render(); const f = this.shadowRoot.querySelector("[id^=f_p_]"); if (f) f.focus(); }));
     r.querySelectorAll("[data-wp]").forEach((el) => el.addEventListener("click", () => { s.wparam = el.dataset.wp; this._render(); }));
     const submitLog = async (forced) => {
@@ -6158,6 +6201,7 @@ class FishRoomCard extends RoomCardBase {
       // values the script stores as-is: test results, dose / feed amounts, a treatment's days
       const extra = {}; let detail = "";
       if (d.days != null) { extra.days = d.days; detail += ` · ${d.days} Day${d.days === 1 ? "" : "s"}`; }
+      if (ev === "treat" && r.getElementById("f_tdosed")?.checked) { extra.dosed = true; detail += " · Dosed"; } // counts as that day's dose
       delete d.days;
       if (d.amount != null) { extra.amount = d.amount; detail += ` · ${fmtNum(d.amount)}`; if (d.unit) { extra.unit = d.unit; detail += ` ${d.unit}`; } }
       delete d.amount; delete d.unit;
@@ -6177,6 +6221,7 @@ class FishRoomCard extends RoomCardBase {
         const typed = plPick(d.what, act);
         for (const p of typed.picked) if (!picked.includes(p)) picked.push(p);
         const names = [...picked.map((p) => p.name), ...typed.rest];
+        if (!names.length && act.length) { this._refuse("Pick A Plant Or Type What You Trimmed"); return; }
         if (names.length) d.what = names.join(", "); else delete d.what;
         if (picked.length) extra.plantIds = picked.map((p) => p.id);
       }
@@ -6214,7 +6259,7 @@ class FishRoomCard extends RoomCardBase {
       const suffix = !usePick || ev === "molt" ? "" : matched ? this._countNote(t, ev, d.what || only, d.count) : makesRow ? ` · ${d.what} Added To This Tank's Livestock` : " · no livestock count changed";
       if (await this._logVia("fish_log", d, key, F_LOG, suffix)) {
         // clear the log form only (an entry being edited below, or the Ask box, keeps what was typed) and put its date back on today
-        this._skipIds = /^(f_|fnote$|fdate$)/; s.whatSel = null; s.fcatSet = false; s.catOpen = false; s.trimSel = [];
+        this._skipIds = /^(f_|fnote$|fdate$)/; s.whatSel = null; s.fcatSet = false; s.catOpen = false; s.trimSel = []; s.tDosed = null;
         this._render();
         return true;
       }

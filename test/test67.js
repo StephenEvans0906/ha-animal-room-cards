@@ -74,9 +74,9 @@ async function logTest(h, v) {
     assert.ok(h.last().startsWith("✅"), "toast: " + h.last());
     h.set("ed_name", "First"); h.$("edsave").click(); await tick(80);
     assert.strictEqual(h.tankByName("First").wcDays, 7, "saved 7");
-    // a tank exists now: never shows again
+    // a tank exists now: every new tank still asks (W1 11)
     h.$("addtankbtn").click(); await tick();
-    assert.ok(h.$("ed_wcDays") && !h.$("wcq"), "panel gone once a tank exists");
+    assert.ok(h.$("ed_wcDays") && h.$("wcq"), "panel shown on later tanks too");
   }
   {
     const h = await boot({});

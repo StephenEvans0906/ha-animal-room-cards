@@ -86,10 +86,10 @@ setTimeout(async () => {
     // 6a. Money empty message when no purchases or sales in the year
     assert.ok(r.getElementById("moneyopen").classList.contains("slim") && txt(r.getElementById("moneyopen")).includes("Money"), "nothing sold: a slim Money line");
 
-    // 4. Never-logged equipment due in header count, tile badge, and tank alerts
-    assert.ok(txt(r.querySelector(".head .big")).includes("Gear Due On 1 Tank"), "never-logged equipment counts in header due count");
+    // 4. Never-logged equipment is due `every` days after the tank's start (W1 item 8; test91), not today
+    assert.ok(!txt(r.querySelector(".head .big")).includes("Gear Due"), "never-logged equipment isn't due on day 1");
     const t1Tile = txt(r.querySelector("[data-open='t1']"));
-    assert.ok(t1Tile.includes("FX4") && t1Tile.includes("Never Logged"), "tile badge shows Never Logged: " + t1Tile);
+    assert.ok(!t1Tile.includes("FX4"), "no gear badge yet: " + t1Tile);
 
     // 7. Shrimp detail screen: no "Not counted yet" or breeding lines without a Count
     r.querySelector("[data-open='t3']").click(); await tick();
@@ -109,9 +109,9 @@ setTimeout(async () => {
     assert.ok(!shrimpWithCount.includes("Unlogged breeding"), "no old unlogged breeding line");
     r.getElementById("close").click(); await tick();
 
-    // 1. Move: open t1, check alert has Never Logged, click Move, save
+    // 1. Move: open t1 (its never-cleaned FX4 says when it's due), click Move, save
     r.querySelector("[data-open='t1']").click(); await tick();
-    assert.ok(txt(r.querySelector(".modal")).includes("FX4 Never Logged"), "tank alert shows FX4 Never Logged");
+    assert.ok(/FX4.*Never Logged.*Due In 60d/.test(txt(r.querySelector(".modal"))), "FX4 Never Logged, due 60 days from the start");
     r.getElementById("movebtn").click(); await tick();
     const destOpts = [...r.getElementById("mv_dest").options].map((o) => o.value);
     assert.ok(destOpts.includes("hosp-10") && !destOpts.includes("old-tank") && !destOpts.includes("comm-40"), "dest select has other non-archived tanks only");

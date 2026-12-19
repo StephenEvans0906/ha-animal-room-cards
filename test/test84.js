@@ -73,7 +73,7 @@ const lg = (tankId, type, date, x = {}) => { n++; return rec(`${date} · ${type}
     assert.ok(h.last().startsWith("✅"), "End Course toasts: " + h.last());
     const end = logs(h).find((x) => x.treatEnd === "c1");
     assert.ok(end && end.type === "note" && end.note === "Ended Paraguard Early", J(end));
-    assert.ok(!h.R.querySelector(".treat"), "box gone after End Course");
+    assert.ok(!h.R.querySelector("[data-tdose]") && /Ended Paraguard Early.*1 Of 3 Doses Given/.test(txt(h.R.querySelector(".treat"))), "after End Course only the Ended line is left: " + txt(h.R.querySelector(".treat")));
     assert.strictEqual(J(h.card.dueSchedule(7)), "[]", "nothing due after End Course");
     assert.ok(!txt(h.tile("Alpha")).includes("💊 Paraguard"), "tile badge gone");
     assert.strictEqual(h.tank("Alpha").livestock[0].count, 10, "no livestock count change");
@@ -95,7 +95,8 @@ const lg = (tankId, type, date, x = {}) => { n++; return rec(`${date} · ${type}
     assert.strictEqual(h.tank("Alpha").livestock[0].count, 10, "Treatment changes no count");
     assert.ok(!e.fx, "no fx: not a tank-changing entry");
     assert.ok(txt(h.R.querySelector(".treat")).includes("Day 1 Of 7"), "course starts at Day 1");
-    assert.strictEqual(h.card.dueSchedule(14).length, 7, "7 days of reminders");
+    assert.strictEqual(e.dosed, true, "logged with Dosed Today ticked (the default)");
+    assert.strictEqual(h.card.dueSchedule(14).length, 6, "today counted as dosed: 6 more days of reminders");
     // the log line shows the course length
     assert.ok(txt(h.R).includes("Treatment · Ich-X · 7 Days"), "Recent line: " + txt(h.R).slice(0, 3000));
   }
@@ -126,7 +127,7 @@ const lg = (tankId, type, date, x = {}) => { n++; return rec(`${date} · ${type}
     assert.ok(m.includes(`🩺 Clear On ${pr(addD(T, 18))}`), "clear date from the latest Added: " + m);
     assert.ok(m.includes("✅ Quarantine Done"), "Otto is done");
     h.$("close").click(); await tick();
-    assert.ok(txt(h.tile("Qt")).includes("🩺 Quarantine: 18 Days Left"), "tile: " + txt(h.tile("Qt")));
+    assert.ok(txt(h.tile("Qt")).includes("🩺 Neon: 18 Days Left"), "tile names the row: " + txt(h.tile("Qt")));
     // moving out early asks once; the second Save moves
     await h.open("Qt");
     h.$("movebtn").click(); await tick();

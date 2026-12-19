@@ -88,7 +88,7 @@ const lg = (tankId, type, date, x = {}) => { n++; return rec(`${date} · ${type}
   }
   // Doses Due uses 🧪
   {
-    const h = await boot({ tanks: [tk("alpha", { doses: [{ what: "Prime", every: 3 }] })] });
+    const h = await boot({ tanks: [tk("alpha", { doses: [{ what: "Prime", every: 3 }], started: addD(T, -3) })] });
     const t = txt(h.tile("Alpha"));
     assert.ok(t.includes("🧪 Dose Due") && !t.includes("💊 Dose"), t);
   }

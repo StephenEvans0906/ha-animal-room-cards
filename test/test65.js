@@ -52,11 +52,11 @@ const now = () => new Date(), pad = (n) => String(n).padStart(2, "0");
     const wc = (id, d) => rec("wc", { id: `l${id}${d}`, tankId: id, type: "wc", date: d, sortKey: 1 });
     const c = mk([T(1), T(2), T(3, { wcDays: 0 }), T(4, { archived: true }), T(5, { planned: true })],
       [wc("t1", addDays(today, -30)), wc("t2", addDays(today, -30)), wc("t3", addDays(today, -90)), wc("t4", addDays(today, -90)), wc("t5", addDays(today, -90))]);
-    const s = c.dueSchedule(14);
+    const s = c.dueSchedule(14).map(({ named, ...x }) => x);
     assert.strictEqual(s.length, 14, J(s));
     assert.strictEqual(J(s[0]), J({ date: today, text: "2 WC Due" }), "plural; wcDays 0, archived and planned left out");
     const c1 = mk([T(1), T(2)], [wc("t1", addDays(today, -30)), wc("t2", addDays(today, -27))]);
-    const s1 = c1.dueSchedule(14);
+    const s1 = c1.dueSchedule(14).map(({ named, ...x }) => x);
     assert.strictEqual(s1[0].text, "1 WC Due"); assert.strictEqual(s1[2].text, "1 WC Due");
     assert.strictEqual(J(s1[3]), J({ date: addDays(today, 3), text: "2 WC Due" }));
     const c2 = mk([T(1, { wcDays: 0, equipmentList: [{ name: "Filter", kind: "filter", every: 30, last: addDays(today, -30) }, { name: "Pump", every: 30, last: addDays(today, -29) }], feedDays: 1 })], [], [rec("Food", { id: "s1", qty: 1, low: 2, unit: "bag" })]);
@@ -89,7 +89,9 @@ const now = () => new Date(), pad = (n) => String(n).padStart(2, "0");
     const list = h.calls.schedule[h.calls.schedule.length - 1].notifications;
     assert.strictEqual(list.length, 14);
     assert.strictEqual(list.map((n) => n.id).join(), Array.from({ length: 14 }, (_, i) => 7000 + i).join());
-    assert.strictEqual(list[0].body, "1 WC Due"); assert.strictEqual(list[3].body, "2 WC Due"); assert.strictEqual(list[0].title, "Siphon");
+    // the reminder names the tanks (W1 16), and largeBody carries it all
+    assert.strictEqual(list[0].body, "WC Due: A"); assert.strictEqual(list[3].body, "WC Due: A, B"); assert.strictEqual(list[0].title, "Siphon");
+    assert.strictEqual(list[3].largeBody, "WC Due: A, B");
     const d3 = list[3].schedule.at; assert.strictEqual(`${d3.getFullYear()}-${pad(d3.getMonth() + 1)}-${pad(d3.getDate())} ${pad(d3.getHours())}:${pad(d3.getMinutes())}`, `${addDays(today, 3)} 23:59`);
     assert.ok(h.calls.cancel.length && h.calls.cancel[0].notifications.length === 14, "cancels 7000-7013 first");
     // time change while on: reschedule + toast
@@ -167,7 +169,7 @@ const now = () => new Date(), pad = (n) => String(n).padStart(2, "0");
   {
     const h = await boot(lists, { pref: { on: true, time: "23:59" } });
     await tick(2800);
-    assert.ok(h.calls.schedule.length >= 1 && h.calls.schedule[0].notifications[0].body === "1 WC Due");
+    assert.ok(h.calls.schedule.length >= 1 && h.calls.schedule[0].notifications[0].body === "WC Due: A");
   }
   console.log("test65 ok");
   process.exit(0);

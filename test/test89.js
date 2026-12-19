@@ -285,7 +285,9 @@ const tk = (id, extra = {}) => rec(id[0].toUpperCase() + id.slice(1), { id, name
     await h.open("Qt");
     h.$("editbtn").click(); await tick();
     h.set("ed_qDays", "0"); h.$("edsave").click(); await tick(150);
-    assert.ok(!h.last().startsWith("⚠️"), "switch off: 0 doesn't block the save: " + h.last());
+    assert.strictEqual(h.last(), "⚠️ Tick Quarantine Tank To Use Quarantine Days", "switch off: a typed value is refused (W1 14)");
+    h.set("ed_qDays", ""); h.$("edsave").click(); await tick(150);
+    assert.ok(!h.last().startsWith("⚠️"), "blank: saves: " + h.last());
     assert.ok(!h.tank("Qt").quarantine);
     h.$("editbtn").click(); await tick();
     h.$("ed_quarantine").checked = true; h.$("ed_quarantine").dispatchEvent(new h.w.Event("change", { bubbles: true })); await tick();
