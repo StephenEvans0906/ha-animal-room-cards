@@ -21,7 +21,7 @@
   const LABEL = {
     wc: "Water Change", test: "Test", loss: "Loss", birth: "Birth", filter: "Filter Clean", dose: "Dose",
     sale: "Sale", count: "Count", added: "Added", note: "Note", trim: "Trim", molt: "Molt", berried: "Berried",
-    expense: "Expense", feed: "Fed",
+    expense: "Expense", feed: "Fed", treat: "Treatment",
   };
   const LIST_OF = { "todo.fish_tanks": "tanks", "todo.fish_log": "log", "todo.fish_supplies": "supplies", "todo.fish_deleted": "deleted" };
 
