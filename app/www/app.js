@@ -754,6 +754,7 @@
   // Android back button: step back inside the app (inline edit -> popup -> Phone Data -> card) before leaving it.
   function goBack() {
     if (card && !$("cardview").classList.contains("hidden")) {
+      if (card._pv) { card._phClose(); return true; } // the full-screen photo viewer first
       const R = card.shadowRoot;
       for (const id of ["lecancel", "edcancel", "mvcancel", "close"]) {
         const b = R && R.getElementById(id);

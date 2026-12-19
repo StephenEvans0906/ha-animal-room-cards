@@ -2470,6 +2470,7 @@ class FishRoomCard extends RoomCardBase {
   _phFill() {
     const P = window.ARC.photos;
     if (!P.available()) return;
+    if (this._phRev !== P.rev) { this._phNewest = {}; this._phRev = P.rev; } // a backup restore added photos
     this._phNewest = this._phNewest || {};
     const els = [...this.shadowRoot.querySelectorAll("[data-thumb]")];
     const paint = (el, d) => {
@@ -2611,7 +2612,7 @@ class FishRoomCard extends RoomCardBase {
     if (g.tanks.length) parts.push(this._sect("Tanks") + g.tanks.map((x) => row(`data-sopen="${esc(x.uid)}"`, esc(x.name), `${x.archived ? "Archived" : x.planned ? "Planned" : ""}`)).join(""));
     if (g.livestock.length) parts.push(this._sect("Livestock") + g.livestock.map((x) => row(`data-sopen="${esc(x.uid)}"`, esc(x.name), esc([x.count != null && x.count !== "" ? `${x.count}` : "", x.tank, x.gone ? "Removed" : "", x.archived ? "Archived" : ""].filter(Boolean).join(" · ")))).join(""));
     if (g.plants.length) parts.push(this._sect("Plants") + g.plants.map((x) => row(`data-sopen="${esc(x.uid)}"`, esc(x.name), esc([x.tank, x.gone ? "Removed" : "", x.archived ? "Archived" : ""].filter(Boolean).join(" · ")))).join(""));
-    if (g.log.length) parts.push(this._sect("Log") + g.log.map((x) => row(`data-sle="${esc(x.log.uid)}" data-sopen="${esc(x.tankUid || "")}"`, esc(this._formatLog(x.log, { tanksById: m.tanksById })), esc([x.log._d && x.log._d.note ? x.log._d.note : "", x.archived ? "Archived" : ""].filter(Boolean).join(" · ")))).join(""));
+    if (g.log.length) parts.push(this._sect("Log") + g.log.map((x) => row(`data-sle="${esc(x.log.uid)}" data-sopen="${esc(x.tankUid || "")}" data-smoney="${x.tankUid || ["sale", "expense"].includes(x.log._d && x.log._d.type) ? 1 : ""}"`, esc(this._formatLog(x.log, { tanksById: m.tanksById })), esc([x.log._d && x.log._d.note ? x.log._d.note : "", x.archived ? "Archived" : ""].filter(Boolean).join(" · ")))).join(""));
     return parts.join("") + (res.total > res.shown ? `<div class="muted small" style="margin-top:8px">Showing ${res.shown} Of ${res.total}</div>` : "");
   }
   _searchBindResults() {
@@ -2619,6 +2620,7 @@ class FishRoomCard extends RoomCardBase {
     r.querySelectorAll("[data-sopen]").forEach((el) => el.addEventListener("click", () => {
       const reset = { modal: null, ev: "note", confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, wparam: null, recentN: 12, fcatSet: false };
       const uid = el.dataset.sopen, le = el.dataset.sle;
+      if (le && !el.dataset.smoney) { this._toast("⚠️ That Entry's Tank Is Gone"); return; }
       if (le) {
         const t = (this._model().tanks || []).find((x) => x.uid === uid);
         Object.assign(s, reset, t ? { open: uid, recentN: Math.max(12, t.logs.length) } : { open: null, modal: "money", moneySaleN: 9999, moneyBuyN: 9999 }, { editLog: le, editLogEid: F_LOG });

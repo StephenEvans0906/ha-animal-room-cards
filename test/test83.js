@@ -227,6 +227,8 @@ async function boot(lists, over = {}) {
     const back = await fresh.all();
     assert.deepStrictEqual(back.map((x) => [x.key, x.at, x.data]).sort(), doc.photos.map((x) => [x.key, x.at, x.data]).sort(), "same photos, same keys, same order");
     assert.strictEqual(await fresh.restore(parsed.photos), 0, "importing twice doesn't double them");
+    const r0 = fresh.rev; await fresh.restore([{ key: "tank:zz", at: 5, data: "data:image/jpeg;base64,AA" }]);
+    assert.ok(fresh.rev !== r0, "a restore bumps rev so cards drop cached thumbnails");
   }
 
   // ---- app wiring: the export modal says where photos live; app.js restores them ----
@@ -236,6 +238,7 @@ async function boot(lists, over = {}) {
     assert.ok(h.R.getElementById("ov").textContent.includes("Photos Stay On This Phone (Included In Backups)"));
     const app = read("app/www/app.js");
     assert.ok(/ARC\.photos\.restore\(photoList\)/.test(app), "app.js restores photos after an import");
+    assert.ok(/card\._pv\) \{ card\._phClose\(\); return true; \}/.test(app), "Android Back closes the photo viewer first");
   }
   console.log("test83 ok");
 })().catch((e) => { console.error(e); process.exit(1); });

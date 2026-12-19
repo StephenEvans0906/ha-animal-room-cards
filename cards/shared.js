@@ -1339,6 +1339,7 @@ const PHOTOS = (() => {
       }
       const put = add.filter((x) => !x.skip).map((x) => ({ key: x.key, data: x.data, at: x.at }));
       await tx("readwrite", (st) => Promise.all(drop.map((id) => reqP(st.delete(id))).concat(put.map((x) => reqP(st.add(x))))));
+      api.rev = (api.rev || 0) + 1; // cards drop their cached thumbnails
       return put.length;
     },
     // a picked file, shrunk to MAX_SIDE and saved as a JPEG data: URL. Uses the browser's image decoder and a canvas.
