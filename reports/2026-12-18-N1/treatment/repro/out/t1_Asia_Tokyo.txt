@@ -1,0 +1,25 @@
+PASS [year end] 23:58 tile Day 2 Of 3 :: Alpha 10 Neon 💊 Paraguard Day 2 Of 3
+PASS [year end] dueSchedule today + tomorrow :: [{"date":"2026-12-31","text":"1 Treatment Due"},{"date":"2027-01-01","text":"1 Treatment Due"}]
+PASS [year end] Dosed Today at 23:58 toasts :: ✅ Logged: Thu, Dec 31 · Alpha · Dose · Paraguard · 5 mL
+PASS [year end] dose dated 2026-12-31 :: {"treat":"c1","amount":5,"unit":"mL","id":"app-1798729080238","tankId":"alpha","type":"dose","date":"2026-12-31","sortKey":1798729080238,"ts":1798729080238,"source":"app","updated":1798729080238,"v":1,"what":"Paraguard"}
+PASS [year end] box shows ✅ Dosed Today
+PASS [year end] after midnight today is 2027-01-01
+PASS [year end] 00:01 box Day 3 Of 3, not dosed :: Treatment💊 Paraguard 5 mLDay 3 Of 3Ends Fri, Jan 1 💊 Dosed TodayEnd Course
+PASS [year end] 00:01 dueSchedule only today :: [{"date":"2027-01-01","text":"1 Treatment Due"}]
+PASS [year end] second dose dated 2027-01-01 :: ["2026-12-31","2027-01-01"]
+PASS [year end] nothing due after last day dosed :: []
+PASS [year end] day after: no box, no badge
+PASS [year end] counts untouched
+PASS [Feb 28 -> Mar 1] 23:58 tile Day 2 Of 3 :: Alpha 10 Neon 💊 Paraguard Day 2 Of 3
+PASS [Feb 28 -> Mar 1] dueSchedule today + tomorrow :: [{"date":"2027-02-28","text":"1 Treatment Due"},{"date":"2027-03-01","text":"1 Treatment Due"}]
+PASS [Feb 28 -> Mar 1] Dosed Today at 23:58 toasts :: ✅ Logged: Sun, Feb 28 · Alpha · Dose · Paraguard · 5 mL
+PASS [Feb 28 -> Mar 1] dose dated 2027-02-28 :: {"treat":"c1","amount":5,"unit":"mL","id":"app-1803826680168","tankId":"alpha","type":"dose","date":"2027-02-28","sortKey":1803826680168,"ts":1803826680168,"source":"app","updated":1803826680168,"v":1,"what":"Paraguard"}
+PASS [Feb 28 -> Mar 1] box shows ✅ Dosed Today
+PASS [Feb 28 -> Mar 1] after midnight today is 2027-03-01
+PASS [Feb 28 -> Mar 1] 00:01 box Day 3 Of 3, not dosed :: Treatment💊 Paraguard 5 mLDay 3 Of 3Ends Mon, Mar 1 💊 Dosed TodayEnd Course
+PASS [Feb 28 -> Mar 1] 00:01 dueSchedule only today :: [{"date":"2027-03-01","text":"1 Treatment Due"}]
+PASS [Feb 28 -> Mar 1] second dose dated 2027-03-01 :: ["2027-02-28","2027-03-01"]
+PASS [Feb 28 -> Mar 1] nothing due after last day dosed :: []
+PASS [Feb 28 -> Mar 1] day after: no box, no badge
+PASS [Feb 28 -> Mar 1] counts untouched
+24 pass, 0 fail

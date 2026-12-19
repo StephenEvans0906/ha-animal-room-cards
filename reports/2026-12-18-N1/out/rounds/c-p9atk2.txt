@@ -1,0 +1,10 @@
+  dash after re-add Guppy:- Neon:r-a-neon-app1797300062500
+  phone Neon:r-a-neon Guppy:- Neon=14, Guppy=5
+  notes ["Kept Neon In A (Logged Since It Was Removed)"]
+ok   G2b phone's Added 4 after both removals: kept, counted alone: got "Guppy=5, Neon=4" want "Guppy=5, Neon=4"
+  notes []
+ok   G1c via entries: phone's Neon 6 stays: got "Guppy=5, Neon=6" want "Guppy=5, Neon=6"
+  notes []
+ok   G1d phone record newer: phone's Neon 6 stays: got "Guppy=5, Neon=6" want "Guppy=5, Neon=6"
+  notes []
+ok   G1e phone's Neon 6, Loss 1 after the dash removal: got "Guppy=5, Neon=5" want "Guppy=5, Neon=5"

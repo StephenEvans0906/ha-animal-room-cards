@@ -1,0 +1,19 @@
+ok  1 removal after the Loss stands: got "Guppy 5" | want "Guppy 5"
+    toast: ["Removed Neon In A"]
+    after save: Guppy 10 gone: ["r-a-guppy","ha-1797300000007"]
+ok  2 renamed row after a Loss 1: got "Guppy 9" | want "Guppy 9"
+ok  2b after sync: got "Guppy 9" | want "Guppy 9"
+    ids: r-a-neon
+ok  3 dash record newer: the phone's Neon: got "Neon 6" | want "Neon 6"
+    toast: []
+ok  3 phone record newer: the phone's Neon: got "Neon 6" | want "Neon 6"
+    toast: []
+ok  4 edit of a frozen Sale + Loss: got "Neon 5" | want "Neon 5"
+ok  4b frozen Sale -> Added + Loss: got "Neon 9" | want "Neon 9"
+BAD 5 frozen without eff: delete + Loss (round-7 build only; not changed in round 9): got "Neon 5" | want "Neon 4"
+ok  6a two new emoji kinds: got "🐡🐙 2, 🐠🐸 3" | want "🐡🐙 2, 🐠🐸 3"
+ok  6b two old emoji rows: got "🦐🦀 9, 🦑🧡 4" | want "🦐🦀 9, 🦑🧡 4"
+ok  7a step 5 changed the number: got "Neon 2 -> Neon 5" | want "Neon 2 -> Neon 5"
+ok  7a toast says it: got true | want true
+ok  7b phone's rename dropped: got "Neon 10, Tetra 4" | want "Neon 10, Tetra 4"
+ok  7b toast says it: got true | want true

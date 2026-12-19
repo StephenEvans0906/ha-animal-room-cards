@@ -1,0 +1,28 @@
+{
+  "bootIncludingStoreMs": 1634,
+  "firstRenderMs": 46,
+  "tilesRendered": 1000,
+  "fullRenderWithModelBuildMs": 331,
+  "fullRenderCachedModelMs": 234,
+  "openSearchMs": 300,
+  "keystrokes": {
+    "\"n\"": 113,
+    "\"ne\"": 97,
+    "\"neo\"": 90,
+    "\"neon\"": 93,
+    "\"neon 1\"": 90,
+    "\"neon entry\"": 222,
+    "\"zzzz\"": 11,
+    "\"a\"": 97
+  },
+  "searchModelOnlyMsAvg": 5.7,
+  "modelBuilds": 6,
+  "showing": "Showing 50 Of 13200",
+  "openLogResultInBusyTankMs": 7907,
+  "busyTankRecentRowsRendered": "1 editor, 0 list rows",
+  "popupHtmlKB": 1313,
+  "cancelEditorRerenderMs": 8053,
+  "normalOpenBusyTankMs": 353,
+  "resultsHtmlOnlyMs": 10,
+  "formatLogMsFor50Rows": 0
+}

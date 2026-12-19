@@ -1,0 +1,19 @@
+PASS 3 rising Nitrate, no WC: warns :: Rise 10 Neon 📈 Nitrate Rising
+PASS WC between: no warning :: Wcmid Last WC 3d Ago · 30% 10 Neon
+PASS WC same day as last reading, after it: warns :: Wcafter Last WC 2d Ago · 30% 10 Neon 📈 Nitrate Rising
+PASS WC same day as last reading, before it: no warning :: Wcsamebefore Last WC 2d Ago · 30% 10 Neon
+PASS tie 5,10,10: no warning :: Tie1 10 Neon
+PASS tie 10,10,20: no warning :: Tie2 10 Neon
+PASS missing value in the middle (pH-only test): last three Nitrate readings 5,10,20 warn :: Gap 10 Neon 📈 Nitrate Rising
+PASS WC between first and second Nitrate reading: no warning :: Gapwc Last WC 6d Ago · 50% 10 Neon
+PASS Temp rising: no warning :: Temp 10 Neon
+PASS pH rising: no warning :: Ph 10 Neon
+PASS Phosphate rising warns :: Po4 10 Neon 📈 Phosphate Rising
+PASS Ammonia 0, 0.25, 0.5 warns :: Nh3 10 Neon 📈 Ammonia Rising
+PASS Nitrite 0, 0, 0.25 (tie at 0): no warning :: Zero 10 Neon
+PASS values stored as text still warn :: Str 10 Neon 📈 Nitrate Rising
+PASS tank with no water values picked: does the default preset include Nitrate? (warns) :: Nokey 10 Neon 📈 Nitrate Rising
+PASS popup tests section shows it
+PASS alerts hidden: no Rising badge on the tile :: Rise 10 Neon
+FAIL alerts hidden: tile not coloured as due either (nothing on it says why) :: tile st-due · Rise 10 Neon
+17 pass, 1 fail

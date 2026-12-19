@@ -1,0 +1,6 @@
+{"name":"Neon Tetras","logged":true,"keyBefore":"row:ta:r-ta-neontetra","baseRid":"r-ta-neontetras","keyAfter":"row:ta:r-ta-neontetras","thumbBefore":true,"thumbAfter":false,"stillStoredUnderOldKey":1}
+{"name":"Cherry Shrimp","logged":true,"keyBefore":"row:ta:r-ta-cherryshrimp","baseRid":"r-ta-cherryshrimp","keyAfter":"row:ta:r-ta-cherryshrimp","thumbBefore":true,"thumbAfter":true,"stillStoredUnderOldKey":1}
+{"name":"🐟","logged":true,"keyBefore":"row:ta:r-ta-","baseRid":"r-ta-u2qsf","keyAfter":"row:ta:r-ta-u2qsf","thumbBefore":true,"thumbAfter":false,"stillStoredUnderOldKey":1}
+{"name":"Otocinclus","logged":true,"keyBefore":"row:ta:r-ta-otocinclu","baseRid":"r-ta-otocinclus","keyAfter":"row:ta:r-ta-otocinclus","thumbBefore":true,"thumbAfter":false,"stillStoredUnderOldKey":1}
+{"removedRow":"Guppy","saved":true,"thumbsOnPopup":["tank:ta","row:ta:r-ta-molly"],"photosStillStored":["row:ta:r-ta-guppy"]}
+{"readded":[["Molly","r-ta-molly"],["Guppy","r-ta-guppy-app1797661105860"]]}

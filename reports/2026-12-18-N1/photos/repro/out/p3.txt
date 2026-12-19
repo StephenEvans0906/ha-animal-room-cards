@@ -1,0 +1,9 @@
+phone photos before import: 6
+preview said: 2 active, 0 archived · made Dec 18, 2026, 10:00 AM · 13 photos (kept on this phone) · this replaces everything on the phone now
+result said: ✅ Imported 2 tanks, 0 log entries and 0 supplies. 13 photos restored. Changed your mind? Undo Last Import is on this page.
+tank:ta photos after import: 12 phone's own photos left: 0 | phone photo 0 present: false
+undo said: ✅ Phone restored to before the last import: 1 tank, 0 log entries, 0 supplies.
+after Undo Last Import: tank:ta photos 12 | phone photo 0 back: false | tank:tb photo still stored: 1 | tank tb in lists: false
+import twice: total photos 13 -> 13 | msg: ✅ Imported 2 tanks, 0 log entries and 0 supplies. 0 photos restored. Changed your mind? Undo Last Import is on this page.
+old backup (no photos): ✅ Imported 1 tank, 0 log entries and 0 supplies. Changed your mind? Undo Last Import is on this page. | photos 13 -> 13
+automatic backup file: fishroom/auto-backup.json | has photos: false

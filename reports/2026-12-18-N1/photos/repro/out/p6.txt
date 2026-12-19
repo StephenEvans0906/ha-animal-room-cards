@@ -1,0 +1,5 @@
+plant 📷 key: plant:scape:p1 | label: Photos Of Java Fern
+toast: ✅ Photo Saved | stored: 1
+{"plantThumbsInEditor":0,"plantThumbsInEditorRows":0,"plantThumbsInPopupWithHistoryOpen":0,"imagesInPopup":[],"historyOpen":true}
+RESULT: BROKEN (a plant photo is saved but never shown, viewable or deletable)
+{"newPlantKey":"plant:scape:pl-mxu115lacgtpw","plantSaved":false,"photoStillStored":1,"editorClosed":true}

@@ -1,0 +1,9 @@
+FAIL a Paraguard dose logged today another way (voice / Log form) counts as today's course dose :: [{"date":"2026-12-19","text":"2 Treatments Due"},{"date":"2026-12-20","text":"1 Treatment Due"},{"date":"2026-12-21","text":"1 Treatment Due"}]
+FAIL …and the box shows ✅ Dosed Today (no second dose offered) :: Treatment💊 ParaguardDay 2 Of 5Ends Tue, Dec 22 💊 Dosed TodayEnd Course
+PASS double tap logs one dose :: 1
+PASS Undo of Dosed Today: course due again :: ↩️ Undone: Sat, Dec 19 · Alpha · Dose · Paraguard
+PASS Beta last day: Day 3 Of 3
+FAIL End Course toast names the course :: ✅ Logged: Sat, Dec 19 · Beta · Note
+FAIL End Course on the last day of a course is not 'Early' :: Ended Metroplex Early
+PASS deleting the End Course note brings the course back :: 🗑️ Deleted: Sat, Dec 19 · Beta · Note
+4 pass, 4 fail

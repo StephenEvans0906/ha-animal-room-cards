@@ -1,0 +1,4 @@
+1 app: {"viewerOpened":true,"afterFirstBack":{"viewer":false,"popup":true},"afterSecondBack":{"viewer":false,"popup":false}}
+2 dashboard: {"historyEntryWhileOpen":{"arcPopup":"c5wn6dodi0q2"},"afterBack":{"viewer":true,"popup":false}}
+3 escape after ›: {"viewerFocusedOnOpen":true,"focusAfterTap":"document: <BODY>","afterEscape":{"viewer":true,"popup":true}}
+4 focus after ✕: document: <BODY> | the photo that opened it: still on the page

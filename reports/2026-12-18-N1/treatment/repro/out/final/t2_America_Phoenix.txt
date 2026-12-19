@@ -1,0 +1,7 @@
+PASS dose logged on the dashboard dated Dec 31 (Phoenix) :: {"treat":"c1","id":"ha-1798786680236","tankId":"alpha","type":"dose","date":"2026-12-31","sortKey":1798786680236,"ts":1798786680236,"source":"ha","updated":1798786680236,"v":1,"what":"Paraguard"} ✅ Logged: Thu, Dec 31 · Alpha · Dose · Paraguard
+PASS box: ✅ Dosed Today
+FAIL after midnight the box shows Day 3 Of 3 and a Dosed Today button :: box: Treatment💊 ParaguardDay 2 Of 3Ends Fri, Jan 1 ✅ Dosed TodayEnd Course
+FAIL main page left open: tile moves to Day 3 Of 3 after midnight :: before: Alpha 10 Neon 💊 Paraguard Day 2 Of 3 | after: Alpha 10 Neon 💊 Paraguard Day 2 Of 3
+FAIL after midnight header counts 1 Treatment Due :: All Tanks Current | Alpha 10 Neon 💊 Paraguard Day 2 Of 3
+PASS a redraw does show it (model is right; only the redraw is missing) :: Alpha 10 Neon 💊 Paraguard Day 3 Of 3
+3 pass, 3 fail

@@ -1,0 +1,13 @@
+seeds 400 (from 2000), up to 300 steps each, 119409 steps run, 398 seeds clean
+
+[1x, seed 2108] accepted-not-enough~onerow?+count~onerow? | move move*
+  0. start (older data): A Neon 20, B Guppy 4, A Cherry Shrimp 14; old entries: #1 A birth "Cherry Shrimp" 2 30d back (oldfx, fx {"row":"Cherry Shrimp","to":8,"from":6}), #2 B birth "fish" 4 28d back (voice, voice, voice-none), #3 A loss "Neon" 2 24d back (oldfx, fx {"row":"Neon","to":5,"from":7}), #4 B loss "Guppys" 3 23d back (plural, fx {"row":"Guppy","to":3,"from":6}), #5 A sale "Cherry Shrimp" 3 22d back (nofx), #6 A birth "Neon" 5 16d back (fxtank, fx {}, fxtank), #7 A sale "Neon" 1 14d back (fxtank, fx {}, fxtank), #8 B added "guppy" 1 13d back (case), #9 A loss "Cherry Shrimps" 3 9d back (plural, fx {"row":"Cherry Shrimp","to":2,"from":5}), #10 A sale "Neons" 5 5d back (plural, fx {"row":"Neon","to":1,"from":6}), #11 A loss "Cherry Shrimp" 1 5d back (oldfx, fx {"row":"Cherry Shrimp","to":14,"from":15}), #12 B sale "Guppy" 5 1d back (fxtank, fx {}, fxtank)
+  1. move Neon 1 A→B
+  2. move Guppy 3 B→A dated 30d back
+  => [{"kind":"accepted-not-enough~onerow?","what":"Guppy","at":2,"count":3},{"kind":"count~onerow?","tank":"Tank B","what":"Guppy","code":1,"oracle":2}]
+
+[1x, seed 2312] count~onerow?~start? | added count*
+  0. start (older data): A Neon 7, B Guppy 16; old entries: #1 A added "Neon" 4 44d back (fxtank, fx {}, fxtank), #2 B added "Guppys" 6 29d back (plural, fx {"row":"Guppy","to":15,"from":9}), #3 B added "guppy" 5 26d back (case), #4 A added "Neon" 1 17d back (fxtank, fx {}, fxtank), #5 B added "guppy" 6 17d back (case), #6 A loss "Neon" 6 16d back (nofx), #7 B count (no what) 12 16d back (noname, noname)
+  1. B: added Otocinclus 1
+  2. B: count Guppy 0 dated 22d back
+  => [{"kind":"count~onerow?~start?","tank":"Tank B","what":"Guppy","code":5,"oracle":16}]

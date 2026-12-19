@@ -1,0 +1,5 @@
+PASS Treatment named like a row logged :: ✅ Logged: Fri, Dec 18 · Alpha · Treatment · Neon · 4 Days
+PASS edit date saved :: ✅ Saved: Wed, Dec 16 · Alpha · Treatment · Neon · 4 Days
+PASS counts unchanged through it all :: Neon:12 -> Neon:12 · 🗑️ Deleted: Wed, Dec 16 · Alpha · Treatment · Neon · 4 Days
+PASS no entry got a row id / fx :: [{"updated":1,"v":1,"id":"l1","tankId":"alpha","type":"added","date":"2026-12-14","sortKey":1797249600001,"ts":1,"what":"Neon","count":2},{"treat":"ha-1797706800306","id":"ha-1797706800573","tankId":"alpha","type":"dose","date":"2026-12-19","sortKey":1797706800573,"ts":1797706800573,"source":"ha","updated":1797706800573,"v":1,"what":"Neon"},{"treatEnd":"ha-1797706800306","id":"ha-1797706801219","tankId":"alpha","type":"note","date":"2026-12-19","sortKey":1797706801219,"ts":1797706801219,"source":"ha","updated":1797706801219,"v":1,"note":"Ended Neon Early"}]
+4 pass, 0 fail
