@@ -46,6 +46,7 @@ Claude updates this queue after each report.
 | R3. Re-check campaign 2 fixes | docs/duet-recheck3.md | ✅ 2026-12-18, fixed |
 | R4. Re-check the R3 blockers | docs/duet-recheck4.md | ✅ 2026-12-18, fixed |
 | R5. Re-check the R4 blockers | docs/duet-recheck5.md | ✅ 2026-12-19, fixed |
-| R6. Re-check the R5 blockers | docs/duet-recheck6.md | |
+| R6. Re-check the R5 blockers | docs/duet-recheck6.md | ✅ 2026-12-19, fixed |
+| R7. Re-check the R6 blockers | docs/duet-recheck7.md | |
 
 When every item is ✅ and there's nothing new to run, say so and stop.

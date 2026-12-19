@@ -1478,7 +1478,8 @@ Object.assign(ARC, {
           }
           const tb = before ? { ...t, livestock: ls0.map((x) => (x === before ? { ...x, base } : x)) } : t; // the row with the baseline it just got (its entries by id count)
           const all = rowLog(logs, tb, rowName).concat([e]);
-          if ((ev === "loss" || ev === "sale") && given(a.count)) {
+          const showsText = before && typeof keepCount(before, 0, all.filter((o) => o !== e), base) === "string" && textFrom(base, opts.tz) <= str(e.date); // "lots" (since it was set): nothing to check against
+          if ((ev === "loss" || ev === "sale") && given(a.count) && !showsText) {
             const r0 = replayCount(base, all, e), at = r0 === null && base.made ? 0 : r0; // a row its entries made had none before them
             if (at !== null && at < toInt(a.count)) return { result: { ok: false, error: `Only ${at} ${rowName} On ${d}` }, ops: [] };
           }
@@ -1676,7 +1677,7 @@ Object.assign(ARC, {
         const rest = rowLog(others, t, rowName);
         const base = unfreeze(ensureBase(row, t, others.concat([e]), now), e, laterCountOf(rest, e));
         const live = rest.filter((o) => !(Array.isArray(base.ids) && base.ids.includes(str(o.id))));
-        if (base.made && !live.length) nt = { ...t, livestock: ls.filter((x) => x !== row) }; // a row its entries made, none left: it goes
+        if (base.made && !live.length && !base.text) nt = { ...t, livestock: ls.filter((x) => x !== row) }; // a row its entries made, none left: it goes
         else { const n = replayCount(base, rest); nt = { ...t, livestock: ls.map((x) => (x === row ? { ...x, count: keepCount(x, n, rest, base), base } : x)) }; }
       } else if (LIVE_TYPES.includes(e.type) && onTank(e, t.id) && (given(e.rid) || (Array.isArray(t.gone) && t.gone.includes(str(e.id))))) {
         nt = t; // an entry of a row since removed: the row stays gone, nothing else changes
@@ -1860,6 +1861,8 @@ Object.assign(ARC, {
   // ...and a count written as text ("lots") stays until a Count gives the row a number (Added / Loss on "lots" keep "lots")
   // (the text is kept in the row's base, so deleting that Count brings it back)
   const textOf = (x, base) => (typeof x.count === "string" && x.count.trim() !== "" && countOf(x.count) === null ? x.count : isObj(base) && typeof base.text === "string" ? base.text : null);
+  // the day a text count began (entries dated before it were against a number)
+  const textFrom = (base, tz) => (isObj(base) && Number(base.textAt) > 1 ? localDate(Number(base.textAt), tz) : "");
   const keepCount = (x, n, entries, base) => {
     const since = isObj(base) && Number(base.textAt) > 0 ? Number(base.textAt) : 0;
     const text = textOf(x, base), counted = (entries || []).some((o) => isObj(o) && o.type === "count" && (Number(o.ts) || 0) >= since);
@@ -1894,7 +1897,7 @@ Object.assign(ARC, {
   }
   // a row from before these rules: a starting number such that replaying ALL its entries gives the number it has now (so
   // its old entries stay live: deleting or editing one counts); when its history can't give that number (changed by hand
-  // before), the number as it is with those entries counted in (ids)
+  // before), still live with the difference kept (base.off). Bases with ids (entries counted in) are from earlier test builds.
   const sigOf = (o) => [o.type, o.count, o.date, o.what, isObj(o.fx) ? o.fx.tank : o.tankId].map(str).join("|");
   const effOf = (o) => (o.type === "added" || o.type === "birth" ? toInt(o.count) : o.type === "loss" || o.type === "sale" ? -toInt(o.count) : 0);
   // (also gives the row its id, claiming its entries so far that have none: own)
@@ -2100,7 +2103,7 @@ Object.assign(ARC, {
         // an entry of a row since removed (what and tank unchanged): only the entry changes, the row stays gone
         const orphan = given(e2.rid) ? !ls.some((x) => ridOf(x) === str(e2.rid)) : !retarget && Array.isArray(t.gone) && t.gone.includes(str(e2.id)) && !ls.some((x) => isObj(x) && str(x.name) === rowOf(e2, ls));
         if (onTank(e2, t.id) && LIVE_TYPES.includes(e2.type) && !orphan) {
-          let r = rowOf(retarget ? { ...e2, id: undefined, fx: undefined } : e2, ls); // a new animal / tank: by name, not by an old claim
+          let r = rowOf(retarget ? { ...e2, id: undefined, fx: undefined, source: undefined } : e2, ls); // a new animal / tank: by name, not by an old claim
           if (!r || !ls.some((x) => isObj(x) && str(x.name) === r)) {
             // now an animal this tank doesn't have: Added / Count start its row (as logging it would); a Loss, Sale or Birth can't
             // an old entry no row matches, its animal and tank unchanged: just saved (a row is only started when the edit gives
@@ -2130,11 +2133,12 @@ Object.assign(ARC, {
           const rl = rowLog(newLogs, { ...t, livestock: nls.map((x) => (x === row ? { ...x, base } : x)) }, name);
           // the edited Loss / Sale must still have had enough animals at its (new) date, as when it was logged
           if (!keepFrozen && e2.row === name && (e2.type === "loss" || e2.type === "sale") && given(e2.count) && rl.includes(e2)) {
-            const r0 = replayCount(base, rl, e2), at0 = r0 === null && base.made ? 0 : r0;
+            const txt = typeof keepCount(row, 0, rl.filter((o) => o !== e2), base) === "string" && textFrom(base, opts.tz) <= str(e2.date); // "lots": nothing to check against
+            const r0 = txt ? null : replayCount(base, rl, e2), at0 = r0 === null && base.made && !txt ? 0 : r0;
             if (at0 !== null && at0 < toInt(e2.count)) return { result: { ok: false, error: `Only ${at0} ${name} On ${str(e2.date)}` }, ops: [] };
           }
           const live = rl.filter((o) => !(Array.isArray(base.ids) && base.ids.includes(str(o.id))));
-          if (base.made && !live.length) { nls = nls.filter((x) => x !== row); continue; } // a row its entries made, none left: it goes
+          if (base.made && !live.length && !base.text) { nls = nls.filter((x) => x !== row); continue; } // a row its entries made, none left: it goes
           const n = replayCount(base, rl);
           nls = nls.map((x) => (x === row ? { ...x, count: keepCount(x, n, rl, base), base } : x));
         }
@@ -2259,7 +2263,7 @@ Object.assign(ARC, {
         if (!isObj(row) || !isObj(row.base)) continue; // never touched by these rules: as typed
         const rl = rowLog(tl, { ...t1, livestock: ls }, str(row.name)), base = row.base;
         const live = rl.filter((o) => !(Array.isArray(base.ids) && base.ids.includes(str(o.id))));
-        if (base.made && !live.length) { nls = nls.filter((x) => x !== row); continue; }
+        if (base.made && !live.length && !base.text) { nls = nls.filter((x) => x !== row); continue; }
         const n = keepCount(row, replayCount(base, rl), rl, base);
         if (n !== row.count) {
           nls = nls.map((x) => (x === row ? { ...x, count: n } : x));

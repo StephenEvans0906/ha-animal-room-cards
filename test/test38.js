@@ -80,6 +80,22 @@ const summaries = (arr) => arr.map((x) => x.summary).sort();
     assert.strictEqual(toPhone.wcDays, 3, "the newer record wins"); assert.deepStrictEqual(toPhone.gone, ["r-a-neon"]); assert.deepStrictEqual(toPhone.goneAt, { "r-a-neon": 5 });
     assert.deepStrictEqual(toHA, toPhone, "both sides get the joined record");
   }
+  // a tank changed on both sides: a row the winner has without a base gets the other side's (Duet R6: a delete made on the
+  // dashboard, the row's first touch there, then undone by the phone's newer tank record), and text typed there later stays
+  {
+    const was = { tanks: [item("A", { id: "a", name: "A", livestock: [{ name: "Neon", count: 10 }, { name: "Cherry", count: 30 }], updated: 1 })] };
+    const nb = { rid: "r-a-neon", n: 5, ids: [], own: [] }, cb = { rid: "r-a-cherry", n: 30, ids: [], own: [], text: "lots", textAt: 50 };
+    const ha = { ...empty(), tanks: [item("A", { id: "a", name: "A", livestock: [{ name: "Neon", count: 5, base: nb }, { name: "Cherry", count: "lots", base: cb }], updated: 5 })] };
+    const phone = { ...empty(), tanks: [item("A", { id: "a", name: "A", livestock: [{ name: "Neon", count: 10 }, { name: "Cherry", count: 29, base: { rid: "r-a-cherry", n: 30, ids: [], own: [] } }], wcDays: 3, updated: 9 })] };
+    const p = S.planSync({ phone, ha, base: S.baseOf(was) });
+    const toHA = JSON.parse(p.haOps[0].description);
+    assert.strictEqual(toHA.wcDays, 3, "the phone's newer record wins");
+    assert.deepStrictEqual(toHA.livestock[0].base, nb, "Neon gets the dashboard's base: the recount then gives 5");
+    assert.strictEqual(toHA.livestock[1].count, "lots", "text typed on the dashboard after the phone's touch stays");
+    const L = { tanks: [{ uid: "t", summary: "A", status: "needs_action", description: J(toHA) }], log: [], supplies: [], deleted: [] };
+    const r = FishLogic.fishRecount(L, {}, { now: 100 });
+    assert.strictEqual(JSON.parse(r.ops[0].description).livestock[0].count, 5, "recount: Neon 5");
+  }
   // later syncs: whichever side changed wins; both changed -> newer; tie -> Home Assistant
   {
     const was = { log: [item("X", { id: "x", updated: 1 }), item("Y", { id: "y", updated: 1 }), item("Z", { id: "z", updated: 1 }), item("T", { id: "t", updated: 1 })] };

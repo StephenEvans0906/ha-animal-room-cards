@@ -66,13 +66,36 @@
   // phone, ha: {tanks, log, supplies, deleted} item arrays. base: {lists: {name: {id: canon}}} from the last sync, or null.
   const PRUNE_AFTER = 180 * 864e5; // deletion records older than this, for records gone on both sides, are dropped
   // the winning tank record with the losing one's removed livestock rows added (null when there's nothing to add)
+  // A tank changed on both sides: the newer record wins, joined with what the other side knew about its livestock rows:
+  // rows removed there stay removed (gone / goneAt); a row the winner has without a base gets the other side's (it was
+  // touched there: an entry deleted or logged, so the winner's plain number is out of date; the recount after the sync
+  // counts it again); a count typed as text there after the winner's text stays. Null when there's nothing to add.
   function joinGone(win, lose) {
     const w = parse(win.description), l = parse(lose.description);
-    if (!w || !l || !Array.isArray(l.gone) || !l.gone.length) return null;
-    const wg = Array.isArray(w.gone) ? w.gone : [], add = l.gone.filter((x) => !wg.includes(x));
-    if (!add.length) return null;
-    const goneAt = { ...(l.goneAt && typeof l.goneAt === "object" ? l.goneAt : {}), ...(w.goneAt && typeof w.goneAt === "object" ? w.goneAt : {}) };
-    return { ...win, description: JSON.stringify({ ...w, gone: [...wg, ...add], goneAt }) };
+    if (!w || !l) return null;
+    const out = { ...w }; let changed = false;
+    if (Array.isArray(l.gone) && l.gone.length) {
+      const wg = Array.isArray(w.gone) ? w.gone : [], add = l.gone.filter((x) => !wg.includes(x));
+      if (add.length) {
+        out.gone = [...wg, ...add];
+        out.goneAt = { ...(l.goneAt && typeof l.goneAt === "object" ? l.goneAt : {}), ...(w.goneAt && typeof w.goneAt === "object" ? w.goneAt : {}) };
+        changed = true;
+      }
+    }
+    const obj = (x) => x && typeof x === "object" && !Array.isArray(x);
+    if (Array.isArray(w.livestock) && Array.isArray(l.livestock)) {
+      out.livestock = w.livestock.map((x) => {
+        if (!obj(x)) return x;
+        const y = l.livestock.find((z) => obj(z) && obj(z.base) && ((obj(x.base) && x.base.rid && z.base.rid === x.base.rid) || z.name === x.name));
+        if (!y) return x;
+        let r = x;
+        if (!obj(x.base)) { r = { ...x, base: y.base }; changed = true; }
+        const yt = y.base.text, yat = Number(y.base.textAt) || 0, rat = obj(r.base) ? Number(r.base.textAt) || 0 : 0;
+        if (typeof yt === "string" && yat > rat) { r = { ...r, count: yt, base: { ...r.base, text: yt, textAt: yat } }; changed = true; }
+        return r;
+      });
+    }
+    return changed ? { ...win, description: JSON.stringify(out) } : null;
   }
   // lostLists: lists whose phone files went missing: the last sync's memory of them is ignored, so their records are
   //   copied back from Home Assistant instead of being read as "deleted on the phone".
