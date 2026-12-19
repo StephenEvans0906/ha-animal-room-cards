@@ -84,16 +84,38 @@
     }
     const obj = (x) => x && typeof x === "object" && !Array.isArray(x);
     if (Array.isArray(w.livestock) && Array.isArray(l.livestock)) {
+      const ridOf = (x) => (obj(x) && obj(x.base) && x.base.rid ? String(x.base.rid) : null);
+      // the id a row without a base will get (fishlogic stableRid: tank id + the name's letters and digits, else its code points)
+      const stable = (name) => { const nk = String(name == null ? "" : name).trim().toLowerCase(), k = nk.replace(/[^\p{L}\p{N}]+/gu, ""); return `r-${w.id}-${k || `u${[...nk].filter((c) => c.trim()).map((c) => c.codePointAt(0).toString(36)).join(".")}`}`; };
+      const wRids = new Set(w.livestock.map(ridOf).filter(Boolean));
+      // the same row: by its id when the winner's row has one; a row without one by name, unless the other side's row of that
+      // name is a different row the winner has under another name (a rename or a swap there)
       out.livestock = w.livestock.map((x) => {
         if (!obj(x)) return x;
-        const y = l.livestock.find((z) => obj(z) && obj(z.base) && ((obj(x.base) && x.base.rid && z.base.rid === x.base.rid) || z.name === x.name));
+        const xr = ridOf(x);
+        // (a row without a base is also the other side's row that has the id it would get, renamed there: the name comes too)
+        const y = l.livestock.find((z) => obj(z) && obj(z.base) && (xr ? ridOf(z) === xr : z.name === x.name && !wRids.has(ridOf(z))))
+          || (!xr && l.livestock.find((z) => obj(z) && obj(z.base) && ridOf(z) === stable(x.name) && z.name !== x.name && !w.livestock.some((v) => obj(v) && v.name === z.name)));
         if (!y) return x;
         let r = x;
-        if (!obj(x.base)) { r = { ...x, base: y.base }; changed = true; }
+        if (!obj(x.base)) { r = { ...x, ...(y.name !== x.name ? { name: y.name } : {}), base: y.base }; changed = true; }
+        // the same row renamed there (and not here), the new name free: the rename stays
+        else if (y.name !== x.name && Array.isArray(y.base.names) && y.base.names.includes(x.name) && !(Array.isArray(x.base.names) && x.base.names.includes(y.name)) && !w.livestock.some((v) => obj(v) && v.name === y.name)) {
+          r = { ...x, name: y.name, base: { ...x.base, names: [...new Set([...(Array.isArray(x.base.names) ? x.base.names : []), ...y.base.names])].filter((nm) => nm !== y.name) } }; changed = true;
+        }
         const yt = y.base.text, yat = Number(y.base.textAt) || 0, rat = obj(r.base) ? Number(r.base.textAt) || 0 : 0;
         if (typeof yt === "string" && yat > rat) { r = { ...r, count: yt, base: { ...r.base, text: yt, textAt: yat } }; changed = true; }
         return r;
       });
+      // a row the other side added (it has an id the winner doesn't know, wasn't removed here, and its name is free): kept
+      // (a row added in Edit Tank with no number logs nothing, so nothing else would bring it back)
+      const gone = new Set((Array.isArray(out.gone) ? out.gone : []).map(String));
+      for (const y of l.livestock) {
+        const yr = ridOf(y);
+        // (a winner's row that is itself removed (its id in gone) doesn't hold its name: the recount takes it out)
+        if (!yr || wRids.has(yr) || gone.has(yr) || out.livestock.some((x) => obj(x) && ((x.name === y.name && !gone.has(ridOf(x) || stable(x.name))) || ridOf(x) === yr || (!ridOf(x) && stable(x.name) === yr)))) continue;
+        out.livestock = out.livestock.concat([y]); changed = true;
+      }
     }
     return changed ? { ...win, description: JSON.stringify(out) } : null;
   }

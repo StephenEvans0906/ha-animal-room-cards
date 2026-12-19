@@ -4,7 +4,7 @@
 // Loss / Sale subtract, never below 0. A row with no baseline starts at 0. A Loss / Sale dated before there were
 // enough animals at that date (by this replay) is refused. Moves are a Loss on the source tank and an Added on the
 // destination, both dated with the move. The oracle is kept from this file's own record of entries (never from fx).
-// Checks: 1 random histories (every step), 2 typing order, 3 delete then re-add, 4 baseline, 5 review item cases, 6-18 later review repros.
+// Checks: 1 random histories (every step), 2 typing order, 3 delete then re-add, 4 baseline, 5 review item cases, 6-19 later review repros.
 // Deterministic (seeded); on failure prints the check, seed and a shrunk step list, then exits 1.
 const FL = require("../app/www/fishlogic.js");
 const J = JSON.stringify;
@@ -690,6 +690,20 @@ if (failures.length) { console.log(failures.join("\n")); console.log(`test71 FAI
   // dated before the text began (it began just after the row's old history), the number then still counts
   const r = go(FL.fishLog, { tank: "a", type: "loss", what: "Cherry Shrimp", count: 60, date: "2025-01-15" });
   chk("backdated too big Loss refused", r.ok, false);
+}
+// ---- 19: Duet R7 repros ----
+{
+  const chk = (name, got, want) => { if (got !== want) failures.push(`FAIL check 19 (${name}): ${JSON.stringify(got)} != ${JSON.stringify(want)}`); };
+  const st = { n: 1 }, L = { tanks: [{ uid: "ta", summary: "A", status: "needs_action", description: JSON.stringify({ id: "a", name: "A", livestock: [{ name: "Cherry Shrimp", count: "lots" }] }) }],
+    log: [{ uid: "o1", summary: "old", status: "needs_action", description: JSON.stringify({ id: "c0", tankId: "a", type: "count", what: "Cherry Shrimp", count: 42, date: "2025-02-01", ts: Date.UTC(2025, 1, 1, 19) }) }], supplies: [], deleted: [] };
+  let now = 1797300000000;
+  const go = (f, args) => { const r = f(L, args, { now: (now += 1000), tz: -420 }); if (r.result.ok) applyOps(L, r.ops, st); return r.result; };
+  // a Sale logged while the row showed "lots" can still be edited after a Count ends the text
+  const s1 = go(FL.fishLog, { tank: "a", type: "sale", what: "Cherry Shrimp", count: 50, price: 100 });
+  go(FL.fishLog, { tank: "a", type: "count", what: "Cherry Shrimp", count: 60 });
+  chk("edit the Sale's count", go(FL.fishEdit, { id: s1.id, changes: { count: 45 } }).ok, true);
+  // a new Sale after that Count is against its number
+  chk("too big Sale after the Count refused", go(FL.fishLog, { tank: "a", type: "sale", what: "Cherry Shrimp", count: 70, price: 5 }).ok, false);
 }
 if (failures.length) { console.log(failures.join("\n")); console.log(`test71 FAILED (${failures.length} failure(s))`); process.exit(1); }
 console.log("test71 ok");

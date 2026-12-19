@@ -96,6 +96,18 @@ const summaries = (arr) => arr.map((x) => x.summary).sort();
     const r = FishLogic.fishRecount(L, {}, { now: 100 });
     assert.strictEqual(JSON.parse(r.ops[0].description).livestock[0].count, 5, "recount: Neon 5");
   }
+  // Duet R7: rows are joined by id (a rename or swap on one side doesn't give two rows one id), and a row added on the
+  // losing side without a number is kept
+  {
+    const was = { tanks: [item("A", { id: "a", name: "A", livestock: [{ name: "Neon", count: 10 }, { name: "Guppy", count: 5 }], updated: 1 })] };
+    // the phone swapped the names; the dashboard logged on Guppy later, so its record wins
+    const ha = { ...empty(), tanks: [item("A", { id: "a", name: "A", livestock: [{ name: "Neon", count: 10 }, { name: "Guppy", count: 4, base: { rid: "r-a-guppy", n: 5, ids: [], own: [] } }], updated: 9 })] };
+    const phone = { ...empty(), tanks: [item("A", { id: "a", name: "A", livestock: [{ name: "Guppy", count: 10, base: { rid: "r-a-neon", n: 10, ids: [], own: [], names: ["Neon"] } }, { name: "Neon", count: 5, base: { rid: "r-a-guppy", n: 5, ids: [], own: [], names: ["Guppy"] } }, { name: "Platy", count: "lots", base: { rid: "r-a-platy", n: null, ids: [], not: [] } }], updated: 5 })] };
+    const p = S.planSync({ phone, ha, base: S.baseOf(was) });
+    const toPh = JSON.parse(p.phoneOps[0].description), rids = toPh.livestock.map((r) => r.base && r.base.rid).filter(Boolean);
+    assert.strictEqual(new Set(rids).size, rids.length, "no two rows share an id: " + J(toPh.livestock));
+    assert.ok(toPh.livestock.some((r) => r.name === "Platy" && r.count === "lots"), "the row the phone added is kept");
+  }
   // later syncs: whichever side changed wins; both changed -> newer; tie -> Home Assistant
   {
     const was = { log: [item("X", { id: "x", updated: 1 }), item("Y", { id: "y", updated: 1 }), item("Z", { id: "z", updated: 1 }), item("T", { id: "t", updated: 1 })] };

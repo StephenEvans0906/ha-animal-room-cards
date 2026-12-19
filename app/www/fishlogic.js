@@ -205,7 +205,7 @@
           }
           const tb = before ? { ...t, livestock: ls0.map((x) => (x === before ? { ...x, base } : x)) } : t; // the row with the baseline it just got (its entries by id count)
           const all = rowLog(logs, tb, rowName).concat([e]);
-          const showsText = before && typeof keepCount(before, 0, all.filter((o) => o !== e), base) === "string" && textFrom(base, opts.tz) <= str(e.date); // "lots" (since it was set): nothing to check against
+          const showsText = before && textOn(before, base, all, e, opts.tz); // "lots" that day: nothing to check against
           if ((ev === "loss" || ev === "sale") && given(a.count) && !showsText) {
             const r0 = replayCount(base, all, e), at = r0 === null && base.made ? 0 : r0; // a row its entries made had none before them
             if (at !== null && at < toInt(a.count)) return { result: { ok: false, error: `Only ${at} ${rowName} On ${d}` }, ops: [] };
@@ -590,6 +590,13 @@
   const textOf = (x, base) => (typeof x.count === "string" && x.count.trim() !== "" && countOf(x.count) === null ? x.count : isObj(base) && typeof base.text === "string" ? base.text : null);
   // the day a text count began (entries dated before it were against a number)
   const textFrom = (base, tz) => (isObj(base) && Number(base.textAt) > 1 ? localDate(Number(base.textAt), tz) : "");
+  // did the row show text where entry e sits in its history? From the day its text began until the first Count logged
+  // after it (a Count before e in the history: e was against that number)
+  const textOn = (x, base, entries, e, tz) => {
+    const since = isObj(base) && Number(base.textAt) > 0 ? Number(base.textAt) : 0;
+    if (textOf(x, base) === null || textFrom(base, tz) > str(e.date)) return false;
+    return !(entries || []).some((o) => isObj(o) && o !== e && o.type === "count" && (Number(o.ts) || 0) >= since && byWhen(o, e) < 0);
+  };
   const keepCount = (x, n, entries, base) => {
     const since = isObj(base) && Number(base.textAt) > 0 ? Number(base.textAt) : 0;
     const text = textOf(x, base), counted = (entries || []).some((o) => isObj(o) && o.type === "count" && (Number(o.ts) || 0) >= since);
@@ -860,7 +867,7 @@
           const rl = rowLog(newLogs, { ...t, livestock: nls.map((x) => (x === row ? { ...x, base } : x)) }, name);
           // the edited Loss / Sale must still have had enough animals at its (new) date, as when it was logged
           if (!keepFrozen && e2.row === name && (e2.type === "loss" || e2.type === "sale") && given(e2.count) && rl.includes(e2)) {
-            const txt = typeof keepCount(row, 0, rl.filter((o) => o !== e2), base) === "string" && textFrom(base, opts.tz) <= str(e2.date); // "lots": nothing to check against
+            const txt = textOn(row, base, rl, e2, opts.tz); // "lots" that day: nothing to check against
             const r0 = txt ? null : replayCount(base, rl, e2), at0 = r0 === null && base.made && !txt ? 0 : r0;
             if (at0 !== null && at0 < toInt(e2.count)) return { result: { ok: false, error: `Only ${at0} ${name} On ${str(e2.date)}` }, ops: [] };
           }
