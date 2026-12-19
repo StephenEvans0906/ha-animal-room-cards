@@ -26,6 +26,14 @@ Claude updates this queue after each report.
 
 | Item | Prompt | Status |
 |---|---|---|
+| Z1. Full regression | docs/duet-final.md, section Z1 | |
+| Z2. Data-loss hunt (fuzz) | docs/duet-final.md, section Z2 | |
+| Z3. Sync chaos | docs/duet-final.md, section Z3 | |
+| Z4. Upgrade paths | docs/duet-final.md, section Z4 | |
+| Z5. Security and privacy | docs/duet-final.md, section Z5 | |
+| Z6. Pro and free limits | docs/duet-final.md, section Z6 | |
+| Z7. Robustness and performance | docs/duet-final.md, section Z7 | |
+| Z8. Fresh eyes, accessibility, store look | docs/duet-final.md, section Z8 | |
 | W1. Fresh-user walkthrough of build 83 | docs/duet-walkthrough83.md | ✅ 2026-12-19, fixed; released |
 | N1R. Re-check the N1 fixes | docs/duet-recheckN1.md | ✅ 2026-12-19, fixed; released |
 | N1. New features (plants, photos, treatment, quarantine, trend, search) | docs/duet-batch1.md | ✅ 2026-12-19, fixing |
