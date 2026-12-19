@@ -1,0 +1,9 @@
+1. made with 2: {"name":"Pleco","count":2,"base":{"rid":"r-a-pleco","n":null,"ids":[],"not":[],"made":true}}
+   toasts: ✅ Saved A
+2. count box cleared: {"name":"Pleco","count":null,"base":{"rid":"r-a-pleco","n":null,"ids":[],"not":[],"made":true}} tile:  A Pleco 
+   popup: A✕ WC Only As Needed 📷 Add Photo💧 20% WC💧 30% WC💧 50% WC 🍽️ Fed📊 Test🧽 Filter✂️ Trim💊 Treat🧪 Dosed StatusLast Water Change— Last Filter Clean— Last Tes
+   toasts: ✅ Logged: Fri, May 1 · A · Loss · Pleco · 1 · Count Not Changed (Not Counted Yet)
+3. after Loss 1: {"name":"Pleco","count":1,"base":{"rid":"r-a-pleco","n":null,"ids":[],"not":[],"made":true}}
+   toasts: ✅ Logged: Fri, May 1 · A · Added · Pleco · 3
+4. after Added 3: {"name":"Pleco","count":4,"base":{"rid":"r-a-pleco","n":null,"ids":[],"not":[],"made":true}}
+RESULT: as found — the Loss toast said the count was not changed, but the row went from blank to 1 (the log's 2 - 1)

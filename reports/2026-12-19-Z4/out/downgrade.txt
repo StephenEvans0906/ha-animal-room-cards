@@ -1,0 +1,64 @@
+• [new] Edit Tank: rename Rotala rotundifolia → Rotala H'ra, remove Salvinia
+    toast: Removed Salvinia (Saved When You Tap Save)
+    toast: ✅ Saved Planted 40
+this build's backup: 17.6 KB, photos 3, Planted 40 plants: Rotala H'ra was Rotala rotundifolia [blbc|]; Java Fern [ml|wood]; Salvinia (gone 2026-12-14) [|floating], added=2026-12-01
+  numbers: {"Planted 40 / Neon Tetra":11,"Planted 40 / Otocinclus":5,"Planted 40 / Harlequin Rasbora":4,"Shrimp 10 / Cherry Shrimp":30,"Shrimp 10 / Nerite":2,"Quarantine 5 / Harlequin Rasbora":4,"Old 20 / Zebra Danio":5}
+
+=== D1. a fresh build-83 phone imports this build's backup ===
+  preview: Backup Found 4Tanks 32Log Entries 1Supplies 3 active, 1 archived · made Dec 14, 2026, 9:00 AM · 3 photos (added to this phone's photos; none are removed) CancelImport
+  Import → ✅ Imported 4 tanks, 32 log entries and 1 supply. 3 photos restored.
+  prompts [] errors []
+  records vs the backup: identical (every field kept)
+  numbers vs this build: equal | money same
+  photos on the phone: 3 | thumbs tank:img row:img row:empty row:empty
+  Tank Map: Tank MapBack LeftRotala H'raBack CenterRotala H'raBack RightMiddle LeftJava FernMiddle CenterMiddle RightFront LeftFront CenterFront RightSeen from above, back of the tank at the top. Tap a plant for its history.On WoodJava FernRemovedSalvinia Removed Dec 14↩️ RestoreWater TestsLast Tested 8d AgopH6.8Nitrat
+  Rotala history: Rotala H'ra📷 Close WhereBack Left, Back Center AddedTue, Dec 1 Trims1 · Last Sun, Dec 6 Sun, Dec 6Rotala rotundifolia · 20 stems to the club | photo shown
+• [b83 fresh] b83: Edit Tank Otocinclus 5 → 6
+    toast: ✅ Saved Planted 40 · Count Logged
+• [b83 fresh] b83: Trim
+    toast: ✅ Logged: Mon, Dec 14 · Planted 40 · Trim · Rotala H'ra
+• [b83 fresh] b83: Loss 1 Neon Tetra
+    toast: ✅ Logged: Mon, Dec 14 · Planted 40 · Loss · Neon Tetra · 1
+  after build 83's edits: tank fields dropped: none; plants2 unchanged
+  build 83's export: 19.0 KB, photos 3
+  this build imports it: Import → ✅ Imported 4 tanks, 35 log entries and 1 supply. 3 photos restored. | prompts []
+  numbers vs expected: equal
+  Planted 40 plants now: Rotala H'ra was Rotala rotundifolia [blbc|]; Java Fern [ml|wood]; Salvinia (gone 2026-12-14) [|floating] | photos 3 | added=2026-12-01
+  treatment entry: dosed=true
+
+=== D4. a fresh build-82 phone imports this build's backup ===
+  preview: Backup Found 4Tanks 32Log Entries 1Supplies 3 active, 1 archived · made Dec 14, 2026, 9:00 AM CancelImport
+  Import → ✅ Imported 4 tanks, 32 log entries and 1 supply.
+  prompts [] errors []
+  records vs the backup: identical (every field kept)
+  numbers vs this build: equal | money same
+  photos on the phone: (build 82 has no photos) | thumbs 
+  Tank Map: (none)
+• [b82 fresh] b82: Edit Tank Otocinclus 5 → 6
+    toast: ✅ Saved Planted 40 · Count Logged
+• [b82 fresh] b82: Trim
+    toast: ✅ Logged: Mon, Dec 14 · Planted 40 · Trim
+• [b82 fresh] b82: Loss 1 Neon Tetra
+    toast: ✅ Logged: Mon, Dec 14 · Planted 40 · Loss · Neon Tetra · 1
+  after build 82's edits: tank fields dropped: none; plants2 unchanged
+  build 82's export: 18.5 KB, photos 0
+  this build imports it: Import → ✅ Imported 4 tanks, 35 log entries and 1 supply. | prompts []
+  numbers vs expected: equal
+  Planted 40 plants now: Rotala H'ra was Rotala rotundifolia [blbc|]; Java Fern [ml|wood]; Salvinia (gone 2026-12-14) [|floating] | photos 0 | added=2026-12-01
+  >>> CHECK: D b82 round trip: photos 0 of 3
+  treatment entry: dosed=true
+
+=== D2. a build-83 phone with its own data imports this build's backup, then Undo Last Import ===
+  Backup Found 4Tanks 32Log Entries 1Supplies 3 active, 1 archived · made Dec 14, 2026, 9:00 AM · 3 photos (added to this phone's photos; none are removed) · this replaces everything on the phone now CancelReplace Everything
+  Replace Everything → ✅ Imported 4 tanks, 32 log entries and 1 supply. 3 photos restored. Changed your mind? Undo Last Import is on this page.
+  photos: 3 → 6 (both sets: ["plant:planted-40:pl-mx4vuvioh0irg","plant:planted-40:pl-mx4vuvpvj5udd","row:planted-40:r-planted-40-neontetra","row:planted-40:r-planted-40-neontetra","tank:planted-40","tank:planted-40"])
+  Undo Last Import: ✅ Phone restored to before the last import: 4 tanks, 32 log entries, 1 supply. Photos aren't changed. | dialogs []
+  records vs before the import: identical
+
+=== D3. build 83 started on this build's phone files and photos ===
+  start: toasts [] errors [] prompts []
+  records changed by starting: none
+  numbers vs this build: equal | photos 3
+
+flagged (1):
+  CHECK: D b82 round trip: photos 0 of 3

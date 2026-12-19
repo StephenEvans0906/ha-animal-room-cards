@@ -1,0 +1,1 @@
+{"seed":22,"trace":[{"a":"logLivestock","s":761521134},{"a":"editTank","s":724892616}],"fail":{"step":1,"action":"editTank","fails":[{"inv":"replay","msg":"planted 20 15 / Blue Dream Neocaridina: shows null, its 1 log entries replay to 16 [2026-05-01 added 16]"}]}}

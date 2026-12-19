@@ -1,0 +1,86 @@
+UNNAMED CONTROLS (0)
+
+NAME ONLY FROM PLACEHOLDER (0)
+
+NAME IS ONLY A SYMBOL / EMOJI (0)
+
+GENERIC NAMES (count of distinct controls): {"Cancel":9,"Log":21}
+
+POPUPS
+  Purchase: dialog=true aria-modal=true labelled=true bgInert=false bgTabStopsBefore=20 | opener=card:button#buyopen | afterOpen=card:div#mtitle | Esc closes=true | after undefined focus=undefined returned=undefined
+  Sale: dialog=true aria-modal=true labelled=true bgInert=false bgTabStopsBefore=20 | opener=card:button#saleopen | afterOpen=card:div#mtitle | Esc closes=true | after undefined focus=undefined returned=undefined
+  Add A Tank: dialog=true aria-modal=true labelled=true bgInert=false bgTabStopsBefore=20 | opener=card:button#addtankbtn | afterOpen=card:div#mtitle | Esc closes=true | after undefined focus=undefined returned=undefined
+  Money: dialog=true aria-modal=true labelled=true bgInert=false bgTabStopsBefore=20 | opener=card:button#moneyopen | afterOpen=card:div#mtitle | Esc closes=true | after undefined focus=undefined returned=undefined
+  Export (from Money): dialog=true aria-modal=true labelled=true bgInert=false bgTabStopsBefore=20 | opener=card:button#moneyopen | afterOpen=card:div#mtitle | Esc closes=true | after undefined focus=undefined returned=undefined
+  Add A Supply: dialog=true aria-modal=true labelled=true bgInert=false bgTabStopsBefore=20 | opener=card:button#supadd | afterOpen=card:div#mtitle | Esc closes=true | after undefined focus=undefined returned=undefined
+  Edit Supply: dialog=true aria-modal=true labelled=true bgInert=false bgTabStopsBefore=20 | opener=card:button[data-supopen] | afterOpen=card:div#mtitle | Esc closes=true | after undefined focus=undefined returned=undefined
+  Shrimp Water Change: dialog=true aria-modal=true labelled=true bgInert=false bgTabStopsBefore=20 | opener=card:button#rackwc | afterOpen=card:div#mtitle | Esc closes=true | after undefined focus=undefined returned=undefined
+  Tank popup: dialog=true aria-modal=true labelled=true bgInert=false bgTabStopsBefore=20 | opener=card:button[data-open]=u-c40 | afterOpen=card:div#mtitle | Esc closes=true | after undefined focus=undefined returned=undefined
+  Edit Tank: dialog=true aria-modal=true labelled=true bgInert=false bgTabStopsBefore=20 | opener=card:button[data-open]=u-c40 | afterOpen=card:div#mtitle | Esc closes=false | after edcancel focus=card:div#mtitle returned=false (went back to the tank popup)
+  Move Livestock: dialog=true aria-modal=true labelled=true bgInert=false bgTabStopsBefore=20 | opener=card:button[data-open]=u-c40 | afterOpen=card:div#mtitle | Esc closes=false | after mvcancel focus=card:div#mtitle returned=false (went back to the tank popup)
+  Planned tank: dialog=true aria-modal=true labelled=true bgInert=false bgTabStopsBefore=20 | opener=card:button[data-open]=u-go | afterOpen=card:div#mtitle | Esc closes=true | after undefined focus=undefined returned=undefined
+  Archived tank: dialog=true aria-modal=true labelled=true bgInert=false bgTabStopsBefore=20 | opener=card:button[data-open]=u-og | afterOpen=card:div#mtitle | Esc closes=true | after undefined focus=undefined returned=undefined
+  Siphon Pro (tank limit): dialog=true aria-modal=true labelled=true bgInert=false bgTabStopsBefore=24 | opener=card:button#addtankbtn | afterOpen=card:div#mtitle | Esc closes=true | after undefined focus=undefined returned=undefined
+
+ANDROID BACK
+  Purchase: opened=true back closed it=true
+  Sale: opened=true back closed it=true
+  Add A Tank: opened=true back closed it=true
+  Money: opened=true back closed it=true
+  Export: opened=true back closed it=true
+  Add A Supply: opened=true back closed it=true
+  Shrimp Water Change: opened=true back closed it=true
+  Tank popup: opened=true back closed it=true
+  Move Livestock: opened=true back closed it=false
+
+LIVE REGIONS
+  30% WC in tank popup: role=status aria-live=polite text changes=[{"hiddenWhenTextChanged":false,"text":"✅ Logged: Sat, Dec 19 · Community 40g · Water Change · 30%Un"}] focusAfter=card:div#mtitle
+  Phone Data: Check Backup with bad text (#msg): role=status aria-live=polite text changes=[{"hiddenWhenTextChanged":false,"parent":"importcard"}]
+
+DID YOU MEAN: {"shown":true,"live":true,"focusAfter":"card:button#dym_yes","toast":""}
+ARMED DELETE: {"name":"Tap Again To Delete Sat, Dec 19 · Community 40g · Added · Neon Tetre · 2","live":false}
+BUILD LINE (7 taps): {"tag":"DIV","role":null,"tabindex":null}
+
+SCREENS SCANNED
+main page (card): 20 controls
+app shell (card view, outside the card): 1 controls
+popup:Purchase: 10 controls
+popup:Sale: 10 controls
+popup:Add A Tank: 37 controls
+popup:Money: 12 controls
+popup:Export (from Money): 8 controls
+popup:Add A Supply: 9 controls
+popup:Edit Supply: 10 controls
+popup:Shrimp Water Change: 4 controls
+popup:Tank popup: 28 controls
+popup:Tank popup, Log type wc: 29 controls
+popup:Tank popup, Log type test: 31 controls
+popup:Tank popup, Log type feed: 31 controls
+popup:Tank popup, Log type loss: 31 controls
+popup:Tank popup, Log type birth: 31 controls
+popup:Tank popup, Log type berried: 29 controls
+popup:Tank popup, Log type molt: 30 controls
+popup:Tank popup, Log type filter: 29 controls
+popup:Tank popup, Log type dose: 31 controls
+popup:Tank popup, Log type sale: 34 controls
+popup:Tank popup, Log type expense: 32 controls
+popup:Tank popup, Log type count: 31 controls
+popup:Tank popup, Log type added: 32 controls
+popup:Tank popup, Log type note: 28 controls
+popup:Tank popup, Log type trim: 29 controls
+popup:Tank popup, Did You Mean: 2 controls
+popup:Tank popup, graph open: 36 controls
+popup:Tank popup, log entry edit: 33 controls
+popup:Tank popup, Tank Details open: 33 controls
+popup:Edit Tank: 72 controls
+popup:Move Livestock: 7 controls
+popup:Planned tank: 10 controls
+popup:Archived tank: 5 controls
+Phone Data: 7 controls
+Phone Data, paste box: 10 controls
+Phone Data, backup preview: 10 controls
+Phone Data, Home Assistant section (all states): 7 controls
+Phone Data, reminders section (all states): 4 controls
+Phone Data, footer: 0 controls
+first run (empty phone): 10 controls
+popup:Siphon Pro (tank limit): 3 controls

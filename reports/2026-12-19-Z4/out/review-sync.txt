@@ -1,0 +1,19 @@
+build 82 synced: ✅ Synced With Home Assistant 12:00 PM | HA 4 tanks
+this build started: ✅ Synced With Home Assistant 1:00 PM | prompts []
+  phone (offline): Planted 40: 🌱 Check 6 Plants From Your Notes → ["Rotala rotundifolia#dp19s","Ludwigia sp. 'Super Red'#s9y7r","Cryptocoryne wendtii#ermdm","Java fern#htru9","Monte Carlo carpet#ti07b","salvinia#g3rj8"]
+  phone (offline): Shrimp 10: 🌱 Check 3 Plants From Your Notes → ["Java moss#t0vp2","Subwassertang#e9orn","Marimo balls#laws2"]
+• [phone (this build)] 📷 Rotala (phone)
+    toast: ✅ Photo Saved
+  dashboard: Planted 40: 🌱 Check 6 Plants From Your Notes → HA ["Rotala rotundifolia#38y24","Ludwigia sp. 'Super Red'#mwo08","Cryptocoryne wendtii#e74o3","Java fern#90c87","Monte Carlo carpet#myz14","salvinia#i90xo"] | toasts ["6 Plants Listed. Check Them, Then Save.","✅ Saved Planted 40"]
+phone back online: ✅ Synced With Home Assistant 2:00 PM | prompts [] | toasts ["✅ Saved Planted 40","3 Plants Listed. Check Them, Then Save.","✅ Saved Shrimp 10","✅ Photo Saved"]
+  Planted 40: phone 6 ["Rotala rotundifolia#dp19s+1","Ludwigia sp. 'Super Red'#s9y7r+1","Cryptocoryne wendtii#ermdm+1","Java fern#htru9+1","Monte Carlo carpet#ti07b+1","salvinia#g3rj8+1"]
+      HA 6 ["Rotala rotundifolia#dp19s+1","Ludwigia sp. 'Super Red'#s9y7r+1","Cryptocoryne wendtii#ermdm+1","Java fern#htru9+1","Monte Carlo carpet#ti07b+1","salvinia#g3rj8+1"] | dashboard 6
+  Shrimp 10: phone 3 ["Java moss#t0vp2","Subwassertang#e9orn","Marimo balls#laws2"]
+      HA 3 ["Java moss#t0vp2","Subwassertang#e9orn","Marimo balls#laws2"] | dashboard 3
+  photo plant:planted-40:pl-mxm9pv7gdp19s → Rotala rotundifolia
+  Rotala history on the phone: photo shown
+  livestock vs before: equal
+errors: []
+
+flagged (0):
+  none

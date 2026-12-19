@@ -1,0 +1,64 @@
+Upgrade from build 83 (6b811eb) to 6c8ebce
+build 83 shows: {"Planted 40 / Neon Tetra":11,"Planted 40 / Otocinclus":5,"Planted 40 / Harlequin Rasbora":4,"Shrimp 10 / Cherry Shrimp":30,"Shrimp 10 / Nerite":2,"Quarantine 5 / Harlequin Rasbora":4,"Old 20 / Zebra Danio":5}
+  money: $12.99 $2.01 $12.99 $12.99 $12.99 $12.99
+
+=== A. this build starts on build 83's phone (local data, 32 log entries, 3 photos) ===
+  start-up toasts: [] | errors: [] | prompts: []
+  records changed by starting: none
+  numbers vs build 83: all equal
+  money vs build 83: same
+  main-page tiles vs build 83: 
+    build 83: Shrimp 10 No Water Change Logged 30 Cherry Shrimp, 2 Nerite
+    now:      Shrimp 10 WC In 2d 30 Cherry Shrimp, 2 Nerite
+    build 83: Quarantine 5 No Water Change Logged 4 Harlequin Rasbora 💊 Paraguard Day 6 Of 7 🩺 Quarant
+    now:      Quarantine 5 WC Due (None Logged Yet) 4 Harlequin Rasbora 💊 Paraguard Day 6 Of 7 🩺 Harle
+  Planted 40: review="" thumbs=tank:img row:img row:empty row:empty toasts=[]
+  Shrimp 10: review="" thumbs=tank:empty row:empty row:empty toasts=[]
+  Quarantine 5: review="" thumbs=tank:empty row:empty toasts=[]
+  Old 20: review="" thumbs=tank:empty row:empty toasts=[]
+  photos: 3 (build 83: 3) same keys
+  prompts: []
+  records changed after review (other than plants2): none
+• [A new] Planted 40: Loss 1 Neon Tetra (this build)
+    toast: ✅ Logged: Sun, Dec 13 · Planted 40 · Loss · Neon Tetra · 1
+• [A new] Delete build 83's Edit Tank Count (Otocinclus 3 → 5)
+    toast: 🗑️ Deleted: Fri, Dec 11 · Planted 40 · Count · Otocinclus · 5 · Otocinclus Now 3
+  after Loss 1 Neon + delete Count: Planted 40 / Neon Tetra: 11 -> 10; Planted 40 / Otocinclus: 5 -> 3
+
+=== B. fresh phone with this build imports backup-b83.json ===
+  preview: Backup Found 4Tanks 32Log Entries 1Supplies 3 active, 1 archived · made Dec 12, 2026, 9:00 PM · 3 photos (added to this phone's photos; none are removed) CancelImport
+  button: Import
+  message: ✅ Imported 4 tanks, 32 log entries and 1 supply. 3 photos restored.
+  prompts: []
+  records vs the backup: identical
+  numbers vs build 83: all equal
+  money: same
+  photos: 3 same keys
+  Planted 40 thumbs: tank:img row:img row:empty row:empty
+  Shrimp 10 thumbs: tank:empty row:empty row:empty
+  Quarantine 5 thumbs: tank:empty row:empty
+  Old 20 thumbs: tank:empty row:empty
+  same file again: Replace Everything → ✅ Imported 4 tanks, 32 log entries and 1 supply. No New Photos (All 3 Already Here). Changed your mind? Undo Last Import is on this page.; log 32 (backup 32); photos 3
+  the upgraded phone A imports the same backup:
+    Backup Found 4Tanks 32Log Entries 1Supplies 3 active, 1 archived · made Dec 12, 2026, 9:00 PM · 3 photos (added to this phone's photos; none are removed) · this replaces everything on the phone now CancelReplace Everything
+    Replace Everything → ✅ Imported 4 tanks, 32 log entries and 1 supply. No New Photos (All 3 Already Here). Changed your mind? Undo Last Import is on this page.; log 32 → 32; photos 3; prompts []
+    numbers vs build 83: all equal
+
+=== C. build 83 signed in to Home Assistant, then this build ===
+  build 83 first sync: ⚠️ Sync Is Waiting For Your OK (Tap Here) | prompts: ["sync plan: First sync. This is what it will do: • Home Assistant: 4 tanks added, 32 log entries added, 1 supply added • This phone: no changes • 1 deletion record copied across If it changes or removes anything on this phone, a copy of the phone is saved first. [OK ok, No ok]"]
+  after OK: ✅ Synced With Home Assistant 12:00 PM | HA has 4 tanks, 32 log
+  this build's start-up sync: ✅ Synced With Home Assistant 1:00 PM | prompts: [] | toasts: [] | errors: []
+  HA writes caused by the upgrade: 0
+  phone vs build 83: equal | HA vs before: equal
+  phone vs HA records: identical
+  dashboard vs phone: equal
+  dashboard Loss 1 Neon: ✅ Logged: Sat, Dec 19 · Planted 40 · Loss · Neon Tetra · 1
+• [C new] phone: Added 2 Neon Tetra
+    toast: ✅ Logged: Sun, Dec 13 · Planted 40 · Added · Neon Tetra · 2
+  after sync: Neon phone 12, HA 12, dashboard 12 (expected 12) | ✅ Synced With Home Assistant 1:00 PM | toasts ["✅ Logged: Sun, Dec 13 · Planted 40 · Added · Neon Tetra · 2","↩️ After Sync: Recounted Neon Tetra In Planted 40: 13 → 12"]
+  log: phone 34, HA 34; photos on the phone 3; prompts []
+
+all page errors: []
+
+flagged (0):
+  none

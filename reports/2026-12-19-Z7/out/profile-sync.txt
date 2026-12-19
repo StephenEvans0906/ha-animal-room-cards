@@ -1,0 +1,17 @@
+
+== Sync Now with nothing to change: 4349 ms
+-- inclusive (app code):
+
+-- self:
+    29%  sortKeys native:26
+    23%  parse native:25
+    10%  canon native:29
+     8%  post node:inspector:118
+     7%  (garbage collector) native:0
+     6%  baseOf native:317
+     3%  isObj native:24
+     2%  (anon) native:394
+     2%  cleanItem native:164
+     2%  differences native:325
+     1%  clone lib.js:83
+     1%  planSync native:200

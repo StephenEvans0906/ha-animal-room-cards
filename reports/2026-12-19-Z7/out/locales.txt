@@ -1,0 +1,54 @@
+INFO  °C on (localStorage fishroom/pref.tempUnit = C), US English otherwise (jsdom navigator.language en-US)
+INFO  add 水草缸 60cm: ✅ Added 水草缸 60cm · 3 Added Entries
+INFO  add אקווריום הסלון: ✅ Added אקווריום הסלון · 2 Added Entries
+INFO  add 🐟🦐 Shrimp Rack: ✅ Added 🐟🦐 Shrimp Rack · 2 Added Entries
+INFO  add 200-char name: ✅ Added Very Long Planted Community Tank Name With Many Words xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx · 1 Added Entry
+PASS  4 tanks saved with their names exactly
+PASS  volume typed "75,5" L is kept as 75.5 L
+PASS  livestock names kept exactly (CJK, Cyrillic, Thai combining marks)
+INFO  row ids: ネオンテトラ → r-60cm-ネオンテトラ | Неоновая тетра → r-60cm-неоноваятетра | ปลานีออน → r-60cm-ปลานออน | דג זהב → r-tank-mxus7p4t-דגזהב | سمك الزينة → r-tank-mxus7p4t-سمكالزينة | 🦐🦐 → r-shrimp-rack-u2rv4.2rv4 | Café Pleco → r-shrimp-rack-cafépleco | Extremely Long Lives → r-very-long-planted-community-tank-name-with-many-words-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-extremelylonglivestocknamecaridinacantonensiscrystalredgradesssyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+PASS  every row has its own row id
+PASS  Added entries logged for every row (so Money and the recount see them)
+INFO  tile texts: 水草缸 60cm75.5 L 20 ネオンテトラ, 12 Неоновая тетра +1 | אקווריום הסלון75.5 L 6 سمك الزينة, 4 דג זהב | 🐟🦐 Shrimp Rack12 gal 30 🦐🦐, 3 Café Pleco | Very Long Planted Community Tank Name With Many Words xxxxxx
+INFO  RTL sale: ✅ Logged: Sat, Dec 19 · אקווריום הסלון · Sale · דג זהב · 2 · $12.50
+INFO  Cyrillic loss typed in other case: ✅ Logged: Sat, Dec 19 · 水草缸 60cm · Loss · Неоновая тетра · 1
+INFO  emoji added: ✅ Logged: Sat, Dec 19 · 🐟🦐 Shrimp Rack · Added · 🦐🦐 · 5 · $7.50
+INFO  NFD "Café" sale (decomposed é, as some keyboards type it):  [Did You Mean box: Did You Mean Café Pleco?You typed "Café Pleco". Yes, Use Café PlecoNo, It's Something Else] → tapped "Yes, Use Café Pleco": ✅ Logged: Sat, Dec 19 · 🐟🦐 Shrimp Rack · Sale · Café Pleco · 1 · $3
+INFO  200-char row loss: ✅ Logged: Sat, Dec 19 · Very Long Planted Community Tank Name With Many Words xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx · Loss · Extremely Long Livestock Name Caridina Cantonensis Crystal Red Grade SSS yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy · 1
+INFO  °C test with commas: ✅ Logged: Sat, Dec 19 · 水草缸 60cm · Test · Temp 26.7°C · pH 7.2 · Ammonia 0.25 ppm · Nitrate 12.5 ppm
+INFO  ammonia "0,250": ⚠️ Ammonia 250 Is Not Possible (0 To 20)
+INFO  dose "0,250" mL: ✅ Logged: Sat, Dec 19 · 水草缸 60cm · Dose · Ferts · 250 mL
+INFO  added "1.000" (German for one thousand): ✅ Logged: Sat, Dec 19 · 水草缸 60cm · Added · ネオンテトラ · 1
+PASS  sale price "12,50" saved as 12.5
+INFO  °C test stored: {"p_temp":80.1,"p_ph":7.2,"p_nh3":0.25,"p_no3":12.5}
+PASS  temperature "26,7" °C stored as °F (80.1) and pH "7,2" as 7.2
+PASS  ammonia typed "0,250" (comma decimal, 0.25 ppm) is not saved as 250
+FAIL  dose "0,250" mL is not saved as 250 mL  -> {"amount":250,"unit":"mL","summary":"2026-12-19 · 水草缸 60cm · Dose · Ferts · 250 mL"}
+FAIL  a count typed "1.000" is not silently saved as 1  -> {"count":1,"summary":"2026-12-19 · 水草缸 60cm · Added · ネオンテトラ · 1"}
+PASS  RTL row: 4 − 2 sold = 2
+PASS  Cyrillic row: a loss typed in other letter case counts on it (12 → 11)
+PASS  emoji-only row: 30 + 5 = 35
+PASS  decomposed "Café" sale counts on the composed "Café Pleco" row (no second row, 3 − 1 = 2)
+PASS  200-character row: 9 − 1 = 8
+PASS  tank popup shows the test in °C (26.7°C)
+INFO  popup head: 水草缸 60cm✕ WC Only As Needed 📷 Add Photo💧 20% WC💧 30% WC💧 50% WC 🍽️ Fed📊 Test🧽 Filter✂️ Trim💊 Treat🧪 Dosed StatusLast Water Change— Last Filter Clean— Last TestedSat, Dec 19 (Today) Last Fed— StartedNot Recorded (✏️ Edit To Add) Livestockネオンテトラ21 📷Нео
+PASS  search "水草" finds 水草缸 60cm
+PASS  search "ネオン" finds ネオンテトラ
+PASS  search "неон" finds Неоновая тетра
+PASS  search "זהב" finds דג זהב
+PASS  search "الزينة" finds سمك الزينة
+PASS  search "🦐" finds 🦐🦐
+PASS  search "café" finds Café
+PASS  search "cafe" finds Café
+PASS  search "Café" finds Café
+PASS  search "Extremely Long" finds Extremely Long
+PASS  search "ปลา" finds ปลานีออน
+PASS  CSV keeps every name (UTF-8 with BOM)
+INFO  CSV head: Date,Tank,Type,What,Count,Percent,Price,Buyer,Category,Amount,Unit,Temp (°F),pH,Ammonia (ppm),Nitrate (ppm),Note
+PASS  backup → import on another phone: tanks, names, volumes and counts the same
+PASS  synced to Home Assistant: names, volume units and counts intact
+PASS  HA log summaries carry the names
+INFO  longest HA log summary: 428 chars
+INFO  bidi isolation: no dir="auto" or <bdi> anywhere in the card or app shell, so an RTL name inside an LTR line ("Sale · דג זהב · 2") is ordered by the browser's bidi rules; jsdom has no layout, so how it looks on a phone isn't checked
+
+29 passed, 2 failed

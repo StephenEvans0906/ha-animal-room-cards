@@ -1,0 +1,5 @@
+1. Move 4 Neon A → B: ✅ Moved 4 Neon To B → A: Neon 6 | B: Neon 4
+2. Tap Undo on the Move toast (the app stops before the second half is removed)
+   toast: ⚠️ Couldn't undo: Couldn't save on this phone: storage full
+3. After starting the app again: A: Neon 6 | B: - · log: ["2026-05-01 · A · Added · Neon · 10","2026-05-01 · A · Moved Out · Neon · 4"]
+RESULT: half a Move is saved: 2026-05-01 · A · Moved Out · Neon · 4

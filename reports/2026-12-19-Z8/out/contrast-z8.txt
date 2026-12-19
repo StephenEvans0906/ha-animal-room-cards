@@ -1,0 +1,153 @@
+
+=== app: 164 colour pairs, 25 under the WCAG AA minimum ===
+  3.33:1 (needs 4.5)  #8db0bd on #255969  ×1  e.g. "Purchases & Sales ›"  @ app/main span.muted.small
+  3.33:1 (needs 4.5)  #8db0bd on #255969  ×1  e.g. "Purchases & Sales ›"  @ app/tank popup (graph open, a delete armed) span.muted.small
+  3.33:1 (needs 4.5)  #8db0bd on #255969  ×1  e.g. "Purchases & Sales ›"  @ app/Edit Tank span.muted.small
+  3.33:1 (needs 4.5)  #8db0bd on #255969  ×1  e.g. "Purchases & Sales ›"  @ app/Money span.muted.small
+  3.33:1 (needs 4.5)  #8db0bd on #255969  ×1  e.g. "Purchases & Sales ›"  @ app/Add A Tank (Remind Me picked) span.muted.small
+  3.94:1 (needs 4.5)  #8db0bd on #224d60  ×1  e.g. "3 tanks. Tap one to log or see its setup."  @ app/main div.muted
+  3.94:1 (needs 4.5)  #8db0bd on #224d60  ×1  e.g. "No supplies tracked yet. Add food, filter media, t"  @ app/main div.muted.small
+  3.94:1 (needs 4.5)  #8db0bd on #224d60  ×1  e.g. "3 tanks. Tap one to log or see its setup."  @ app/tank popup (graph open, a delete armed) div.muted
+  3.94:1 (needs 4.5)  #8db0bd on #224d60  ×1  e.g. "No supplies tracked yet. Add food, filter media, t"  @ app/tank popup (graph open, a delete armed) div.muted.small
+  3.94:1 (needs 4.5)  #8db0bd on #224d60  ×1  e.g. "3 tanks. Tap one to log or see its setup."  @ app/Edit Tank div.muted
+  3.94:1 (needs 4.5)  #8db0bd on #224d60  ×1  e.g. "No supplies tracked yet. Add food, filter media, t"  @ app/Edit Tank div.muted.small
+  3.94:1 (needs 4.5)  #8db0bd on #224d60  ×1  e.g. "3 tanks. Tap one to log or see its setup."  @ app/Money div.muted
+  3.94:1 (needs 4.5)  #8db0bd on #224d60  ×1  e.g. "No supplies tracked yet. Add food, filter media, t"  @ app/Money div.muted.small
+  3.94:1 (needs 4.5)  #8db0bd on #224d60  ×1  e.g. "3 tanks. Tap one to log or see its setup."  @ app/Add A Tank (Remind Me picked) div.muted
+  3.94:1 (needs 4.5)  #8db0bd on #224d60  ×1  e.g. "No supplies tracked yet. Add food, filter media, t"  @ app/Add A Tank (Remind Me picked) div.muted.small
+  4.11:1 (needs 4.5)  #9dbfcc on #29556b  ×4  e.g. "20 gal", "10 Neon Tetra, 8 Harlequin Rasbora +2", "4 Amano Shrimp"  @ app/main div.tsub
+  4.11:1 (needs 4.5)  #9dbfcc on #29556b  ×4  e.g. "20 gal", "10 Neon Tetra, 8 Harlequin Rasbora +2", "4 Amano Shrimp"  @ app/tank popup (graph open, a delete armed) div.tsub
+  4.11:1 (needs 4.5)  #9dbfcc on #29556b  ×4  e.g. "20 gal", "10 Neon Tetra, 8 Harlequin Rasbora +2", "4 Amano Shrimp"  @ app/Edit Tank div.tsub
+  4.11:1 (needs 4.5)  #9dbfcc on #29556b  ×4  e.g. "20 gal", "10 Neon Tetra, 8 Harlequin Rasbora +2", "4 Amano Shrimp"  @ app/Money div.tsub
+  4.11:1 (needs 4.5)  #9dbfcc on #29556b  ×4  e.g. "20 gal", "10 Neon Tetra, 8 Harlequin Rasbora +2", "4 Amano Shrimp"  @ app/Add A Tank (Remind Me picked) div.tsub
+  4.40:1 (needs 4.5)  #f6c86a on #3d5f68  ×1  e.g. "⚠️ Ammonia 0.25 ppm, Nitrate 40 ppm"  @ app/main div.badge.warn
+  4.40:1 (needs 4.5)  #f6c86a on #3d5f68  ×1  e.g. "⚠️ Ammonia 0.25 ppm, Nitrate 40 ppm"  @ app/tank popup (graph open, a delete armed) div.badge.warn
+  4.40:1 (needs 4.5)  #f6c86a on #3d5f68  ×1  e.g. "⚠️ Ammonia 0.25 ppm, Nitrate 40 ppm"  @ app/Edit Tank div.badge.warn
+  4.40:1 (needs 4.5)  #f6c86a on #3d5f68  ×1  e.g. "⚠️ Ammonia 0.25 ppm, Nitrate 40 ppm"  @ app/Money div.badge.warn
+  4.40:1 (needs 4.5)  #f6c86a on #3d5f68  ×1  e.g. "⚠️ Ammonia 0.25 ppm, Nitrate 40 ppm"  @ app/Add A Tank (Remind Me picked) div.badge.warn
+  -- lowest 10 --
+  3.33:1  #8db0bd on #255969 ×1 e.g. "Purchases & Sales ›" @ app/main span.muted.small
+  3.33:1  #8db0bd on #255969 ×1 e.g. "Purchases & Sales ›" @ app/tank popup (graph open, a delete armed) span.muted.small
+  3.33:1  #8db0bd on #255969 ×1 e.g. "Purchases & Sales ›" @ app/Edit Tank span.muted.small
+  3.33:1  #8db0bd on #255969 ×1 e.g. "Purchases & Sales ›" @ app/Money span.muted.small
+  3.33:1  #8db0bd on #255969 ×1 e.g. "Purchases & Sales ›" @ app/Add A Tank (Remind Me picked) span.muted.small
+  3.94:1  #8db0bd on #224d60 ×1 e.g. "3 tanks. Tap one to log or see its setup." @ app/main div.muted
+  3.94:1  #8db0bd on #224d60 ×1 e.g. "No supplies tracked yet. Add food, filter media, t" @ app/main div.muted.small
+  3.94:1  #8db0bd on #224d60 ×1 e.g. "3 tanks. Tap one to log or see its setup." @ app/tank popup (graph open, a delete armed) div.muted
+  3.94:1  #8db0bd on #224d60 ×1 e.g. "No supplies tracked yet. Add food, filter media, t" @ app/tank popup (graph open, a delete armed) div.muted.small
+  3.94:1  #8db0bd on #224d60 ×1 e.g. "3 tanks. Tap one to log or see its setup." @ app/Edit Tank div.muted
+  -- just passing (within 0.5) --
+  4.60:1  #ef6b6b on #11303f  ×1  e.g. "Tap Again To Delete"  @ app/tank popup (graph open, a delete armed) button.del.on
+  4.60:1  #ef6b6b on #11303f  ×1  e.g. "$25"  @ app/tank popup (graph open, a delete armed) span.neg.amtc
+  4.60:1  #ef6b6b on #11303f  ×1  e.g. "🗄️ Archive"  @ app/tank popup (graph open, a delete armed) button#archbtn.link.danger.footarch
+  4.60:1  #ef6b6b on #11303f  ×3  e.g. "$24", "$40", "$25"  @ app/Money span.neg.amtc
+  4.86:1  #7cc4ff on #224d60  ×1  e.g. "⬇️ Export"  @ app/main button#exportopen.link.small
+  4.86:1  #7cc4ff on #224d60  ×1  e.g. "⬇️ Export"  @ app/tank popup (graph open, a delete armed) button#exportopen.link.small
+  4.86:1  #7cc4ff on #224d60  ×1  e.g. "⬇️ Export"  @ app/Edit Tank button#exportopen.link.small
+  4.86:1  #7cc4ff on #224d60  ×1  e.g. "⬇️ Export"  @ app/Money button#exportopen.link.small
+  4.86:1  #7cc4ff on #224d60  ×1  e.g. "⬇️ Export"  @ app/Add A Tank (Remind Me picked) button#exportopen.link.small
+  4.92:1  #bfe6ee on #33637d  ×2  e.g. "💊 Paraguard Day 1 Of 7 ✅", "🩺 Amano Shrimp: 21 Days Left"  @ app/main div.badge
+  4.92:1  #bfe6ee on #33637d  ×2  e.g. "💊 Paraguard Day 1 Of 7 ✅", "🩺 Amano Shrimp: 21 Days Left"  @ app/tank popup (graph open, a delete armed) div.badge
+  4.92:1  #bfe6ee on #33637d  ×2  e.g. "💊 Paraguard Day 1 Of 7 ✅", "🩺 Amano Shrimp: 21 Days Left"  @ app/Edit Tank div.badge
+
+=== ha-dark: 154 colour pairs, 25 under the WCAG AA minimum ===
+  3.33:1 (needs 4.5)  #8db0bd on #255969  ×1  e.g. "Purchases & Sales ›"  @ HA dark/main span.muted.small
+  3.33:1 (needs 4.5)  #8db0bd on #255969  ×1  e.g. "Purchases & Sales ›"  @ HA dark/tank popup (graph open, a delete armed) span.muted.small
+  3.33:1 (needs 4.5)  #8db0bd on #255969  ×1  e.g. "Purchases & Sales ›"  @ HA dark/Edit Tank span.muted.small
+  3.33:1 (needs 4.5)  #8db0bd on #255969  ×1  e.g. "Purchases & Sales ›"  @ HA dark/Money span.muted.small
+  3.33:1 (needs 4.5)  #8db0bd on #255969  ×1  e.g. "Purchases & Sales ›"  @ HA dark/Add A Tank (Remind Me picked) span.muted.small
+  3.94:1 (needs 4.5)  #8db0bd on #224d60  ×1  e.g. "3 tanks. Tap one to log or see its setup."  @ HA dark/main div.muted
+  3.94:1 (needs 4.5)  #8db0bd on #224d60  ×1  e.g. "No supplies tracked yet. Add food, filter media, t"  @ HA dark/main div.muted.small
+  3.94:1 (needs 4.5)  #8db0bd on #224d60  ×1  e.g. "3 tanks. Tap one to log or see its setup."  @ HA dark/tank popup (graph open, a delete armed) div.muted
+  3.94:1 (needs 4.5)  #8db0bd on #224d60  ×1  e.g. "No supplies tracked yet. Add food, filter media, t"  @ HA dark/tank popup (graph open, a delete armed) div.muted.small
+  3.94:1 (needs 4.5)  #8db0bd on #224d60  ×1  e.g. "3 tanks. Tap one to log or see its setup."  @ HA dark/Edit Tank div.muted
+  3.94:1 (needs 4.5)  #8db0bd on #224d60  ×1  e.g. "No supplies tracked yet. Add food, filter media, t"  @ HA dark/Edit Tank div.muted.small
+  3.94:1 (needs 4.5)  #8db0bd on #224d60  ×1  e.g. "3 tanks. Tap one to log or see its setup."  @ HA dark/Money div.muted
+  3.94:1 (needs 4.5)  #8db0bd on #224d60  ×1  e.g. "No supplies tracked yet. Add food, filter media, t"  @ HA dark/Money div.muted.small
+  3.94:1 (needs 4.5)  #8db0bd on #224d60  ×1  e.g. "3 tanks. Tap one to log or see its setup."  @ HA dark/Add A Tank (Remind Me picked) div.muted
+  3.94:1 (needs 4.5)  #8db0bd on #224d60  ×1  e.g. "No supplies tracked yet. Add food, filter media, t"  @ HA dark/Add A Tank (Remind Me picked) div.muted.small
+  4.11:1 (needs 4.5)  #9dbfcc on #29556b  ×4  e.g. "20 gal", "10 Neon Tetra, 8 Harlequin Rasbora +2", "4 Amano Shrimp"  @ HA dark/main div.tsub
+  4.11:1 (needs 4.5)  #9dbfcc on #29556b  ×4  e.g. "20 gal", "10 Neon Tetra, 8 Harlequin Rasbora +2", "4 Amano Shrimp"  @ HA dark/tank popup (graph open, a delete armed) div.tsub
+  4.11:1 (needs 4.5)  #9dbfcc on #29556b  ×4  e.g. "20 gal", "10 Neon Tetra, 8 Harlequin Rasbora +2", "4 Amano Shrimp"  @ HA dark/Edit Tank div.tsub
+  4.11:1 (needs 4.5)  #9dbfcc on #29556b  ×4  e.g. "20 gal", "10 Neon Tetra, 8 Harlequin Rasbora +2", "4 Amano Shrimp"  @ HA dark/Money div.tsub
+  4.11:1 (needs 4.5)  #9dbfcc on #29556b  ×4  e.g. "20 gal", "10 Neon Tetra, 8 Harlequin Rasbora +2", "4 Amano Shrimp"  @ HA dark/Add A Tank (Remind Me picked) div.tsub
+  4.40:1 (needs 4.5)  #f6c86a on #3d5f68  ×1  e.g. "⚠️ Ammonia 0.25 ppm, Nitrate 40 ppm"  @ HA dark/main div.badge.warn
+  4.40:1 (needs 4.5)  #f6c86a on #3d5f68  ×1  e.g. "⚠️ Ammonia 0.25 ppm, Nitrate 40 ppm"  @ HA dark/tank popup (graph open, a delete armed) div.badge.warn
+  4.40:1 (needs 4.5)  #f6c86a on #3d5f68  ×1  e.g. "⚠️ Ammonia 0.25 ppm, Nitrate 40 ppm"  @ HA dark/Edit Tank div.badge.warn
+  4.40:1 (needs 4.5)  #f6c86a on #3d5f68  ×1  e.g. "⚠️ Ammonia 0.25 ppm, Nitrate 40 ppm"  @ HA dark/Money div.badge.warn
+  4.40:1 (needs 4.5)  #f6c86a on #3d5f68  ×1  e.g. "⚠️ Ammonia 0.25 ppm, Nitrate 40 ppm"  @ HA dark/Add A Tank (Remind Me picked) div.badge.warn
+  -- lowest 10 --
+  3.33:1  #8db0bd on #255969 ×1 e.g. "Purchases & Sales ›" @ HA dark/main span.muted.small
+  3.33:1  #8db0bd on #255969 ×1 e.g. "Purchases & Sales ›" @ HA dark/tank popup (graph open, a delete armed) span.muted.small
+  3.33:1  #8db0bd on #255969 ×1 e.g. "Purchases & Sales ›" @ HA dark/Edit Tank span.muted.small
+  3.33:1  #8db0bd on #255969 ×1 e.g. "Purchases & Sales ›" @ HA dark/Money span.muted.small
+  3.33:1  #8db0bd on #255969 ×1 e.g. "Purchases & Sales ›" @ HA dark/Add A Tank (Remind Me picked) span.muted.small
+  3.94:1  #8db0bd on #224d60 ×1 e.g. "3 tanks. Tap one to log or see its setup." @ HA dark/main div.muted
+  3.94:1  #8db0bd on #224d60 ×1 e.g. "No supplies tracked yet. Add food, filter media, t" @ HA dark/main div.muted.small
+  3.94:1  #8db0bd on #224d60 ×1 e.g. "3 tanks. Tap one to log or see its setup." @ HA dark/tank popup (graph open, a delete armed) div.muted
+  3.94:1  #8db0bd on #224d60 ×1 e.g. "No supplies tracked yet. Add food, filter media, t" @ HA dark/tank popup (graph open, a delete armed) div.muted.small
+  3.94:1  #8db0bd on #224d60 ×1 e.g. "3 tanks. Tap one to log or see its setup." @ HA dark/Edit Tank div.muted
+  -- just passing (within 0.5) --
+  4.60:1  #ef6b6b on #11303f  ×1  e.g. "Tap Again To Delete"  @ HA dark/tank popup (graph open, a delete armed) button.del.on
+  4.60:1  #ef6b6b on #11303f  ×1  e.g. "$25"  @ HA dark/tank popup (graph open, a delete armed) span.neg.amtc
+  4.60:1  #ef6b6b on #11303f  ×1  e.g. "🗄️ Archive"  @ HA dark/tank popup (graph open, a delete armed) button#archbtn.link.danger.footarch
+  4.60:1  #ef6b6b on #11303f  ×3  e.g. "$24", "$40", "$25"  @ HA dark/Money span.neg.amtc
+  4.86:1  #7cc4ff on #224d60  ×1  e.g. "⬇️ Export"  @ HA dark/main button#exportopen.link.small
+  4.86:1  #7cc4ff on #224d60  ×1  e.g. "⬇️ Export"  @ HA dark/tank popup (graph open, a delete armed) button#exportopen.link.small
+  4.86:1  #7cc4ff on #224d60  ×1  e.g. "⬇️ Export"  @ HA dark/Edit Tank button#exportopen.link.small
+  4.86:1  #7cc4ff on #224d60  ×1  e.g. "⬇️ Export"  @ HA dark/Money button#exportopen.link.small
+  4.86:1  #7cc4ff on #224d60  ×1  e.g. "⬇️ Export"  @ HA dark/Add A Tank (Remind Me picked) button#exportopen.link.small
+  4.92:1  #bfe6ee on #33637d  ×2  e.g. "💊 Paraguard Day 1 Of 7 ✅", "🩺 Amano Shrimp: 21 Days Left"  @ HA dark/main div.badge
+  4.92:1  #bfe6ee on #33637d  ×2  e.g. "💊 Paraguard Day 1 Of 7 ✅", "🩺 Amano Shrimp: 21 Days Left"  @ HA dark/tank popup (graph open, a delete armed) div.badge
+  4.92:1  #bfe6ee on #33637d  ×2  e.g. "💊 Paraguard Day 1 Of 7 ✅", "🩺 Amano Shrimp: 21 Days Left"  @ HA dark/Edit Tank div.badge
+
+=== ha-light: 154 colour pairs, 25 under the WCAG AA minimum ===
+  3.33:1 (needs 4.5)  #8db0bd on #255969  ×1  e.g. "Purchases & Sales ›"  @ HA light/main span.muted.small
+  3.33:1 (needs 4.5)  #8db0bd on #255969  ×1  e.g. "Purchases & Sales ›"  @ HA light/tank popup (graph open, a delete armed) span.muted.small
+  3.33:1 (needs 4.5)  #8db0bd on #255969  ×1  e.g. "Purchases & Sales ›"  @ HA light/Edit Tank span.muted.small
+  3.33:1 (needs 4.5)  #8db0bd on #255969  ×1  e.g. "Purchases & Sales ›"  @ HA light/Money span.muted.small
+  3.33:1 (needs 4.5)  #8db0bd on #255969  ×1  e.g. "Purchases & Sales ›"  @ HA light/Add A Tank (Remind Me picked) span.muted.small
+  3.94:1 (needs 4.5)  #8db0bd on #224d60  ×1  e.g. "3 tanks. Tap one to log or see its setup."  @ HA light/main div.muted
+  3.94:1 (needs 4.5)  #8db0bd on #224d60  ×1  e.g. "No supplies tracked yet. Add food, filter media, t"  @ HA light/main div.muted.small
+  3.94:1 (needs 4.5)  #8db0bd on #224d60  ×1  e.g. "3 tanks. Tap one to log or see its setup."  @ HA light/tank popup (graph open, a delete armed) div.muted
+  3.94:1 (needs 4.5)  #8db0bd on #224d60  ×1  e.g. "No supplies tracked yet. Add food, filter media, t"  @ HA light/tank popup (graph open, a delete armed) div.muted.small
+  3.94:1 (needs 4.5)  #8db0bd on #224d60  ×1  e.g. "3 tanks. Tap one to log or see its setup."  @ HA light/Edit Tank div.muted
+  3.94:1 (needs 4.5)  #8db0bd on #224d60  ×1  e.g. "No supplies tracked yet. Add food, filter media, t"  @ HA light/Edit Tank div.muted.small
+  3.94:1 (needs 4.5)  #8db0bd on #224d60  ×1  e.g. "3 tanks. Tap one to log or see its setup."  @ HA light/Money div.muted
+  3.94:1 (needs 4.5)  #8db0bd on #224d60  ×1  e.g. "No supplies tracked yet. Add food, filter media, t"  @ HA light/Money div.muted.small
+  3.94:1 (needs 4.5)  #8db0bd on #224d60  ×1  e.g. "3 tanks. Tap one to log or see its setup."  @ HA light/Add A Tank (Remind Me picked) div.muted
+  3.94:1 (needs 4.5)  #8db0bd on #224d60  ×1  e.g. "No supplies tracked yet. Add food, filter media, t"  @ HA light/Add A Tank (Remind Me picked) div.muted.small
+  4.11:1 (needs 4.5)  #9dbfcc on #29556b  ×4  e.g. "20 gal", "10 Neon Tetra, 8 Harlequin Rasbora +2", "4 Amano Shrimp"  @ HA light/main div.tsub
+  4.11:1 (needs 4.5)  #9dbfcc on #29556b  ×4  e.g. "20 gal", "10 Neon Tetra, 8 Harlequin Rasbora +2", "4 Amano Shrimp"  @ HA light/tank popup (graph open, a delete armed) div.tsub
+  4.11:1 (needs 4.5)  #9dbfcc on #29556b  ×4  e.g. "20 gal", "10 Neon Tetra, 8 Harlequin Rasbora +2", "4 Amano Shrimp"  @ HA light/Edit Tank div.tsub
+  4.11:1 (needs 4.5)  #9dbfcc on #29556b  ×4  e.g. "20 gal", "10 Neon Tetra, 8 Harlequin Rasbora +2", "4 Amano Shrimp"  @ HA light/Money div.tsub
+  4.11:1 (needs 4.5)  #9dbfcc on #29556b  ×4  e.g. "20 gal", "10 Neon Tetra, 8 Harlequin Rasbora +2", "4 Amano Shrimp"  @ HA light/Add A Tank (Remind Me picked) div.tsub
+  4.40:1 (needs 4.5)  #f6c86a on #3d5f68  ×1  e.g. "⚠️ Ammonia 0.25 ppm, Nitrate 40 ppm"  @ HA light/main div.badge.warn
+  4.40:1 (needs 4.5)  #f6c86a on #3d5f68  ×1  e.g. "⚠️ Ammonia 0.25 ppm, Nitrate 40 ppm"  @ HA light/tank popup (graph open, a delete armed) div.badge.warn
+  4.40:1 (needs 4.5)  #f6c86a on #3d5f68  ×1  e.g. "⚠️ Ammonia 0.25 ppm, Nitrate 40 ppm"  @ HA light/Edit Tank div.badge.warn
+  4.40:1 (needs 4.5)  #f6c86a on #3d5f68  ×1  e.g. "⚠️ Ammonia 0.25 ppm, Nitrate 40 ppm"  @ HA light/Money div.badge.warn
+  4.40:1 (needs 4.5)  #f6c86a on #3d5f68  ×1  e.g. "⚠️ Ammonia 0.25 ppm, Nitrate 40 ppm"  @ HA light/Add A Tank (Remind Me picked) div.badge.warn
+  -- lowest 10 --
+  3.33:1  #8db0bd on #255969 ×1 e.g. "Purchases & Sales ›" @ HA light/main span.muted.small
+  3.33:1  #8db0bd on #255969 ×1 e.g. "Purchases & Sales ›" @ HA light/tank popup (graph open, a delete armed) span.muted.small
+  3.33:1  #8db0bd on #255969 ×1 e.g. "Purchases & Sales ›" @ HA light/Edit Tank span.muted.small
+  3.33:1  #8db0bd on #255969 ×1 e.g. "Purchases & Sales ›" @ HA light/Money span.muted.small
+  3.33:1  #8db0bd on #255969 ×1 e.g. "Purchases & Sales ›" @ HA light/Add A Tank (Remind Me picked) span.muted.small
+  3.94:1  #8db0bd on #224d60 ×1 e.g. "3 tanks. Tap one to log or see its setup." @ HA light/main div.muted
+  3.94:1  #8db0bd on #224d60 ×1 e.g. "No supplies tracked yet. Add food, filter media, t" @ HA light/main div.muted.small
+  3.94:1  #8db0bd on #224d60 ×1 e.g. "3 tanks. Tap one to log or see its setup." @ HA light/tank popup (graph open, a delete armed) div.muted
+  3.94:1  #8db0bd on #224d60 ×1 e.g. "No supplies tracked yet. Add food, filter media, t" @ HA light/tank popup (graph open, a delete armed) div.muted.small
+  3.94:1  #8db0bd on #224d60 ×1 e.g. "3 tanks. Tap one to log or see its setup." @ HA light/Edit Tank div.muted
+  -- just passing (within 0.5) --
+  4.60:1  #ef6b6b on #11303f  ×1  e.g. "Tap Again To Delete"  @ HA light/tank popup (graph open, a delete armed) button.del.on
+  4.60:1  #ef6b6b on #11303f  ×1  e.g. "$25"  @ HA light/tank popup (graph open, a delete armed) span.neg.amtc
+  4.60:1  #ef6b6b on #11303f  ×1  e.g. "🗄️ Archive"  @ HA light/tank popup (graph open, a delete armed) button#archbtn.link.danger.footarch
+  4.60:1  #ef6b6b on #11303f  ×3  e.g. "$24", "$40", "$25"  @ HA light/Money span.neg.amtc
+  4.86:1  #7cc4ff on #224d60  ×1  e.g. "⬇️ Export"  @ HA light/main button#exportopen.link.small
+  4.86:1  #7cc4ff on #224d60  ×1  e.g. "⬇️ Export"  @ HA light/tank popup (graph open, a delete armed) button#exportopen.link.small
+  4.86:1  #7cc4ff on #224d60  ×1  e.g. "⬇️ Export"  @ HA light/Edit Tank button#exportopen.link.small
+  4.86:1  #7cc4ff on #224d60  ×1  e.g. "⬇️ Export"  @ HA light/Money button#exportopen.link.small
+  4.86:1  #7cc4ff on #224d60  ×1  e.g. "⬇️ Export"  @ HA light/Add A Tank (Remind Me picked) button#exportopen.link.small
+  4.92:1  #bfe6ee on #33637d  ×2  e.g. "💊 Paraguard Day 1 Of 7 ✅", "🩺 Amano Shrimp: 21 Days Left"  @ HA light/main div.badge
+  4.92:1  #bfe6ee on #33637d  ×2  e.g. "💊 Paraguard Day 1 Of 7 ✅", "🩺 Amano Shrimp: 21 Days Left"  @ HA light/tank popup (graph open, a delete armed) div.badge
+  4.92:1  #bfe6ee on #33637d  ×2  e.g. "💊 Paraguard Day 1 Of 7 ✅", "🩺 Amano Shrimp: 21 Days Left"  @ HA light/Edit Tank div.badge

@@ -1,0 +1,5 @@
+header: build 81 "5 WC Due · Gear Due On 1 Tank · 3 Supplies Low" | this build "5 WC Due · Gear Due On 1 Tank · 3 Supplies Low"
+  build 81: Shrimp Rack 1 WC In 7d Last WC 7d Ago · 20% ≈44 shrimp 🥚 Breeding
+  now:      Shrimp Rack 1 WC In 7d Last WC 7d Ago · 20% ≈44 Shrimp 🥚 Breeding
+  build 81: Shrimp Rack 2 WC Overdue 1d Last WC 15d Ago · 30% ≈39 shrimp 🥚 Breeding
+  now:      Shrimp Rack 2 WC Overdue 1d Last WC 15d Ago · 30% ≈39 Shrimp 🥚 Breeding

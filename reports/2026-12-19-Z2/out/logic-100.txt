@@ -1,0 +1,15 @@
+seed 113: FAIL at step 12: orphan Rack A 7: 1 entries on row r-rack-a-7-otocinclus, which is not on the tank and not recorded as removed
+    7 remove 2026-05-01 added Neon 18: ok
+    8 move skipped
+    9 edit added Otocinclus {"type":"note"}: ok
+    10 edit added Neon {"count":9}: ok
+    11 edit note Otocinclus {"what":"Neon Tetra"}: ok
+    12 edit note Neon Tetra {"type":"count"}: ok
+seed 116: FAIL at step 1701: orphan QT 2: 1 entries on row r-qt-2-0-guppy, which is not on the tank and not recorded as removed
+    1696 move skipped
+    1697 edit tank Rack A 0: remove row Amano: ok
+    1698 move skipped
+    1699 log added Guppy 1 on Rack A 0: 2026-09-07 · Rack A 0 · Added · Guppy · 1
+    1700 edit count Neon {"what":"Neon"}: ok
+    1701 edit note Guppy {"type":"count"}: ok
+TOTAL 115715 logic steps in 40 sessions, 749 s; failures: {"orphan Rack A #: # entries on row r-rack":[113],"orphan QT #: # entries on row r-qt-#-#-g":[116]}; known findings hit (session went on): {"K2":70,"K3":12}

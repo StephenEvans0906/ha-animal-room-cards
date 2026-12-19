@@ -1,0 +1,18 @@
+seed 200: 300 steps, 41 s, ok
+seed 201: 300 steps, 44 s, ok
+   notes: asked to remove app-1778117752715 but it is still there (toast: ) ;; asked to remove app-1778117752716 but it is still there (toast: )
+seed 202: 300 steps, 43 s, ok
+seed 203: 300 steps, 39 s, ok
+seed 204: 196 steps, 26 s, FAIL step 195 deleteEntry: [lost] log entry 2026-05-11 · Display 30 · Moved Out · Nerite Snail · 2 (app-1778470940771) is gone after deleteEntry
+   notes: asked to remove app-1778470923094 but it is still there (toast: 🗑️ Deleted The Move: 2 Nerite Snail Back In Display 30)
+   known: {"K1-addtank-wrong-tank":1}
+seed 205: 300 steps, 37 s, ok
+seed 206: 300 steps, 41 s, ok
+seed 207: 300 steps, 40 s, ok
+seed 208: 300 steps, 44 s, ok
+seed 209: 300 steps, 43 s, ok
+seed 210: 300 steps, 44 s, ok
+   notes: asked to remove app-1777937657383-2 but it is still there (toast: )
+seed 211: 300 steps, 42 s, ok
+TOTAL 3496 steps in 12 sessions, 485 s; failures by invariant: {"lost/deleteEntry":[204]}
+actions: {"logLivestock":{"n":685,"skip":8},"search":{"n":38,"skip":0},"editTank":{"n":289,"skip":0},"editEntry":{"n":288,"skip":28},"undo":{"n":239,"skip":167},"move":{"n":268,"skip":3},"deleteEntry":{"n":233,"skip":21},"plants":{"n":82,"skip":40},"logOther":{"n":251,"skip":6},"restart":{"n":53,"skip":0},"day":{"n":95,"skip":0},"photo":{"n":81,"skip":12},"archive":{"n":60,"skip":0},"roundTrip":{"n":50,"skip":0},"addTank":{"n":166,"skip":15},"treat":{"n":91,"skip":1},"sale":{"n":133,"skip":0},"undoImport":{"n":23,"skip":6},"purchase":{"n":108,"skip":10},"supply":{"n":140,"skip":0},"importNew":{"n":18,"skip":5},"money":{"n":44,"skip":0},"export":{"n":14,"skip":0},"rackwc":{"n":28,"skip":23},"importBack":{"n":19,"skip":2}}

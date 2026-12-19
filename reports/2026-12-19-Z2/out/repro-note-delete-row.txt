@@ -1,0 +1,8 @@
+1. ✅ Logged: Fri, May 1 · A · Added · Amano · 14 · Amano Added To This Tank's Livestock
+2. ✅ Logged: Fri, May 1 · A · Added · Amano · 2
+after two Added: rows [["Amano",16]]; log ["2026-05-01 · A · Added · Amano · 14","2026-05-01 · A · Added · Amano · 2"]
+3. Edit Entry → Note: ✅ Saved: Fri, May 1 · A · Note · Amano · 14 · Amano Now 2
+after the edit: rows [["Amano",2]]; log ["2026-05-01 · A · Note · Amano · 14","2026-05-01 · A · Added · Amano · 2"]
+4. Delete the Note: 🗑️ Deleted: Fri, May 1 · A · Note · Amano · 14 · Tank Put Back
+after deleting the Note: rows []; log ["2026-05-01 · A · Added · Amano · 2"]
+RESULT: BUG — the Amano row is gone though its Added of 2 is still in the log

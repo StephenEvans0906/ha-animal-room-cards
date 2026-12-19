@@ -1,0 +1,10 @@
+tank-same   100 opens: heap 52.2 → 50.0 MB, -21.4 KB per open
+tank-cycle  100 opens: heap 69.4 → 140.1 MB, 707.5 KB per open
+money       100 opens: heap 43.3 → 43.0 MB, -3.6 KB per open
+search      100 opens: heap 43.2 → 43.0 MB, -2.6 KB per open
+edit        100 opens: heap 72.9 → 55.9 MB, -169.7 KB per open
+export      100 opens: heap 43.8 → 43.5 MB, -2.9 KB per open
+tank-cycle  20 opens: heap 70.9 → 141.4 MB, 3526.0 KB per open
+tank-cycle  100 opens: heap 70.9 → 141.9 MB, 709.6 KB per open
+tank-cycle  300 opens: heap 70.9 → 139.5 MB, 228.7 KB per open
+tank-cycle-noselector 100 opens: heap 47.6 → 45.4 MB, -21.3 KB per open

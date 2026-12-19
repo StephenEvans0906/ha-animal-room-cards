@@ -1,0 +1,4 @@
+header: "4 tanks + 1 planned."; Pro box: "Siphon Free covers 5 tanks, and you have 5 active."
+4 good tanks + 2 unreadable records (one was archived): counted 6; page says "6 tanks."
+archive the damaged tank: toast "⚠️ Not Saved: No tank matches "; counted now 6
+free tank popup (Recent removed): Alpha✕ WC Due (None Logged Yet) 📷 Add Photo💧 20% WC💧 30% WC💧 50% WC 🍽️ Fed📊 Test🧽 Filter✂️ Trim💊 Treat🧪 Dosed StatusLast Water Change— Last Filter Clean— Last Tested— Last Fed— StartedNot Recorded (✏️ Edit To Add) LivestockNo livestock listed. ✏️ Edit to add.Water TestsNot Tested Yet: Temp,

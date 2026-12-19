@@ -1,0 +1,145 @@
+{
+  "format": "fish-room-backup",
+  "version": 1,
+  "exported": "2026-12-18T21:00:00.162Z",
+  "lists": {
+    "tanks": [
+      {
+        "summary": "Planted 40",
+        "status": "needs_action",
+        "description": "{\"group\":\"Fish\",\"wcDays\":7,\"order\":50,\"name\":\"Planted 40\",\"plants\":\"Background plants:\\n1. Rotala rotundifolia (from the club auction)\\n2. Ludwigia sp. 'Super Red'\\n3. Hygrophila polysperma, Vallisneria spiralis x3\\nMid: Cryptocoryne wendtii (brown), Anubias nana petite on the trunk; Java fern (Windelov) on the trunk\\nFront: Monte Carlo carpet. Staurogyne repens added Oct. 31\\nFloating: red root floaters, salvinia\",\"livestock\":[{\"name\":\"Neon Tetra\",\"count\":11,\"base\":{\"rid\":\"r-planted-40-neontetra\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}},{\"name\":\"Otocinclus\",\"count\":3,\"base\":{\"rid\":\"r-planted-40-otocinclus\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}},{\"name\":\"Harlequin Rasbora\",\"count\":4,\"base\":{\"rid\":\"r-planted-40-harlequinrasbora\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}}],\"equipmentList\":[],\"doses\":[{\"what\":\"Easy Green\",\"amount\":2,\"unit\":\"\"}],\"id\":\"planted-40\",\"updated\":1797447600276,\"v\":1}"
+      },
+      {
+        "summary": "Shrimp 10",
+        "status": "needs_action",
+        "description": "{\"group\":\"Fish\",\"wcDays\":14,\"order\":50,\"name\":\"Shrimp 10\",\"plants\":\"Java moss on the wood, Subwassertang\\nBuce sp. (Kedagang) emersed\\nMarimo balls x4\\nhornwort (floating, needs trimming every week\",\"livestock\":[{\"name\":\"Cherry Shrimp\",\"count\":35,\"base\":{\"rid\":\"r-shrimp-10-cherryshrimp\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}},{\"name\":\"Nerite Snail\",\"count\":2,\"base\":{\"rid\":\"r-shrimp-10-neritesnail\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}}],\"equipmentList\":[],\"id\":\"shrimp-10\",\"updated\":1797357602432,\"v\":1}"
+      },
+      {
+        "summary": "Quarantine 5",
+        "status": "needs_action",
+        "description": "{\"group\":\"Fish\",\"wcDays\":3,\"order\":50,\"name\":\"Quarantine 5\",\"livestock\":[{\"name\":\"Harlequin Rasbora\",\"count\":4,\"base\":{\"rid\":\"r-quarantine-5-harlequinrasbora\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}}],\"equipmentList\":[],\"id\":\"quarantine-5\",\"updated\":1797447600275,\"v\":1}"
+      }
+    ],
+    "log": [
+      {
+        "summary": "2026-12-12 · Planted 40 · Added · Neon Tetra · 12",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1797066000971\",\"tankId\":\"planted-40\",\"type\":\"added\",\"date\":\"2026-12-12\",\"sortKey\":1797066000971,\"ts\":1797066000971,\"source\":\"app\",\"updated\":1797066000971,\"v\":1,\"what\":\"Neon Tetra\",\"count\":12,\"fx\":{\"row\":\"Neon Tetra\",\"to\":12,\"made\":true,\"tank\":\"planted-40\"},\"row\":\"Neon Tetra\",\"rid\":\"r-planted-40-neontetra\"}"
+      },
+      {
+        "summary": "2026-12-12 · Planted 40 · Added · Otocinclus · 3",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1797066001014\",\"tankId\":\"planted-40\",\"type\":\"added\",\"date\":\"2026-12-12\",\"sortKey\":1797066001014,\"ts\":1797066001014,\"source\":\"app\",\"updated\":1797066001014,\"v\":1,\"what\":\"Otocinclus\",\"count\":3,\"fx\":{\"row\":\"Otocinclus\",\"to\":3,\"made\":true,\"tank\":\"planted-40\"},\"row\":\"Otocinclus\",\"rid\":\"r-planted-40-otocinclus\"}"
+      },
+      {
+        "summary": "2026-12-12 · Shrimp 10 · Added · Cherry Shrimp · 20",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1797066001521\",\"tankId\":\"shrimp-10\",\"type\":\"added\",\"date\":\"2026-12-12\",\"sortKey\":1797066001521,\"ts\":1797066001521,\"source\":\"app\",\"updated\":1797066001521,\"v\":1,\"what\":\"Cherry Shrimp\",\"count\":20,\"fx\":{\"row\":\"Cherry Shrimp\",\"to\":20,\"made\":true,\"tank\":\"shrimp-10\"},\"row\":\"Cherry Shrimp\",\"rid\":\"r-shrimp-10-cherryshrimp\"}"
+      },
+      {
+        "summary": "2026-12-12 · Shrimp 10 · Added · Nerite Snail · 2",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1797066001560\",\"tankId\":\"shrimp-10\",\"type\":\"added\",\"date\":\"2026-12-12\",\"sortKey\":1797066001560,\"ts\":1797066001560,\"source\":\"app\",\"updated\":1797066001560,\"v\":1,\"what\":\"Nerite Snail\",\"count\":2,\"fx\":{\"row\":\"Nerite Snail\",\"to\":2,\"made\":true,\"tank\":\"shrimp-10\"},\"row\":\"Nerite Snail\",\"rid\":\"r-shrimp-10-neritesnail\"}"
+      },
+      {
+        "summary": "2026-12-12 · Quarantine 5 · Added · Harlequin Rasbora · 8",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1797066002038\",\"tankId\":\"quarantine-5\",\"type\":\"added\",\"date\":\"2026-12-12\",\"sortKey\":1797066002038,\"ts\":1797066002038,\"source\":\"app\",\"updated\":1797066002038,\"v\":1,\"what\":\"Harlequin Rasbora\",\"count\":8,\"fx\":{\"row\":\"Harlequin Rasbora\",\"to\":8,\"made\":true,\"tank\":\"quarantine-5\"},\"row\":\"Harlequin Rasbora\",\"rid\":\"r-quarantine-5-harlequinrasbora\"}"
+      },
+      {
+        "summary": "2026-12-12 · Planted 40 · Fed",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1797064200096\",\"tankId\":\"planted-40\",\"type\":\"feed\",\"date\":\"2026-12-12\",\"sortKey\":1797064200096,\"ts\":1797064200096,\"source\":\"app\",\"updated\":1797064200096,\"v\":1}"
+      },
+      {
+        "summary": "2026-12-12 · Shrimp 10 · Fed",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1797064200559\",\"tankId\":\"shrimp-10\",\"type\":\"feed\",\"date\":\"2026-12-12\",\"sortKey\":1797064200559,\"ts\":1797064200559,\"source\":\"app\",\"updated\":1797064200559,\"v\":1}"
+      },
+      {
+        "summary": "2026-12-13 · Planted 40 · Fed",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1797150600088\",\"tankId\":\"planted-40\",\"type\":\"feed\",\"date\":\"2026-12-13\",\"sortKey\":1797150600088,\"ts\":1797150600088,\"source\":\"app\",\"updated\":1797150600088,\"v\":1}"
+      },
+      {
+        "summary": "2026-12-13 · Shrimp 10 · Fed",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1797150600544\",\"tankId\":\"shrimp-10\",\"type\":\"feed\",\"date\":\"2026-12-13\",\"sortKey\":1797150600544,\"ts\":1797150600544,\"source\":\"app\",\"updated\":1797150600544,\"v\":1}"
+      },
+      {
+        "summary": "2026-12-13 · Planted 40 · Dose · Easy Green · 2",
+        "status": "needs_action",
+        "description": "{\"amount\":2,\"id\":\"app-1797150601001\",\"tankId\":\"planted-40\",\"type\":\"dose\",\"date\":\"2026-12-13\",\"sortKey\":1797150601001,\"ts\":1797150601001,\"source\":\"app\",\"updated\":1797150601001,\"v\":1,\"what\":\"Easy Green\"}"
+      },
+      {
+        "summary": "2026-12-14 · Planted 40 · Fed",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1797237000087\",\"tankId\":\"planted-40\",\"type\":\"feed\",\"date\":\"2026-12-14\",\"sortKey\":1797237000087,\"ts\":1797237000087,\"source\":\"app\",\"updated\":1797237000087,\"v\":1}"
+      },
+      {
+        "summary": "2026-12-14 · Shrimp 10 · Fed",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1797237000546\",\"tankId\":\"shrimp-10\",\"type\":\"feed\",\"date\":\"2026-12-14\",\"sortKey\":1797237000546,\"ts\":1797237000546,\"source\":\"app\",\"updated\":1797237000546,\"v\":1}"
+      },
+      {
+        "summary": "2026-12-15 · Planted 40 · Fed",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1797323400098\",\"tankId\":\"planted-40\",\"type\":\"feed\",\"date\":\"2026-12-15\",\"sortKey\":1797323400098,\"ts\":1797323400098,\"source\":\"app\",\"updated\":1797323400098,\"v\":1}"
+      },
+      {
+        "summary": "2026-12-15 · Shrimp 10 · Fed",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1797323400557\",\"tankId\":\"shrimp-10\",\"type\":\"feed\",\"date\":\"2026-12-15\",\"sortKey\":1797323400557,\"ts\":1797323400557,\"source\":\"app\",\"updated\":1797323400557,\"v\":1}"
+      },
+      {
+        "summary": "2026-12-15 · Planted 40 · Test · pH 6.8 · Nitrate 20 ppm",
+        "status": "needs_action",
+        "description": "{\"p_ph\":6.8,\"p_no3\":20,\"id\":\"app-1797357600166\",\"tankId\":\"planted-40\",\"type\":\"test\",\"date\":\"2026-12-15\",\"sortKey\":1797357600166,\"ts\":1797357600166,\"source\":\"app\",\"updated\":1797357600166,\"v\":1}"
+      },
+      {
+        "summary": "2026-12-15 · Planted 40 · Water Change · 30%",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1797357600624\",\"tankId\":\"planted-40\",\"type\":\"wc\",\"date\":\"2026-12-15\",\"sortKey\":1797357600624,\"ts\":1797357600624,\"source\":\"app\",\"updated\":1797357600624,\"v\":1,\"pct\":30}"
+      },
+      {
+        "summary": "2026-12-15 · Planted 40 · Trim",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1797357601094\",\"tankId\":\"planted-40\",\"type\":\"trim\",\"date\":\"2026-12-15\",\"sortKey\":1797357601094,\"ts\":1797357601094,\"source\":\"app\",\"updated\":1797357601094,\"v\":1}"
+      },
+      {
+        "summary": "2026-12-15 · Planted 40 · Loss · Neon Tetra · 1",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1797357601794\",\"tankId\":\"planted-40\",\"type\":\"loss\",\"date\":\"2026-12-15\",\"sortKey\":1797357601794,\"ts\":1797357601794,\"source\":\"app\",\"updated\":1797357601794,\"v\":1,\"what\":\"Neon Tetra\",\"count\":1,\"fx\":{\"row\":\"Neon Tetra\",\"to\":11,\"from\":12,\"made\":true,\"tank\":\"planted-40\"},\"row\":\"Neon Tetra\",\"rid\":\"r-planted-40-neontetra\"}"
+      },
+      {
+        "summary": "2026-12-15 · Shrimp 10 · Birth · Cherry Shrimp · 15",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1797357602432\",\"tankId\":\"shrimp-10\",\"type\":\"birth\",\"date\":\"2026-12-15\",\"sortKey\":1797357602432,\"ts\":1797357602432,\"source\":\"app\",\"updated\":1797357602432,\"v\":1,\"what\":\"Cherry Shrimp\",\"count\":15,\"fx\":{\"row\":\"Cherry Shrimp\",\"to\":35,\"from\":20,\"made\":true,\"tank\":\"shrimp-10\"},\"row\":\"Cherry Shrimp\",\"rid\":\"r-shrimp-10-cherryshrimp\"}"
+      },
+      {
+        "summary": "2026-12-16 · Quarantine 5 · Moved Out · Harlequin Rasbora · 4",
+        "status": "needs_action",
+        "description": "{\"move\":\"out\",\"moveTank\":\"planted-40\",\"id\":\"app-1797447600275\",\"tankId\":\"quarantine-5\",\"type\":\"loss\",\"date\":\"2026-12-16\",\"sortKey\":1797447600275,\"ts\":1797447600275,\"source\":\"app\",\"updated\":1797447600275,\"v\":1,\"what\":\"Harlequin Rasbora\",\"count\":4,\"note\":\"Moved to Planted 40\",\"fx\":{\"row\":\"Harlequin Rasbora\",\"to\":4,\"from\":8,\"made\":true,\"tank\":\"quarantine-5\"},\"row\":\"Harlequin Rasbora\",\"rid\":\"r-quarantine-5-harlequinrasbora\"}"
+      },
+      {
+        "summary": "2026-12-16 · Planted 40 · Moved In · Harlequin Rasbora · 4",
+        "status": "needs_action",
+        "description": "{\"move\":\"in\",\"moveTank\":\"quarantine-5\",\"id\":\"app-1797447600276\",\"tankId\":\"planted-40\",\"type\":\"added\",\"date\":\"2026-12-16\",\"sortKey\":1797447600276,\"ts\":1797447600276,\"source\":\"app\",\"updated\":1797447600276,\"v\":1,\"what\":\"Harlequin Rasbora\",\"count\":4,\"note\":\"Moved from Quarantine 5\",\"fx\":{\"row\":\"Harlequin Rasbora\",\"to\":4,\"made\":true,\"tank\":\"planted-40\"},\"row\":\"Harlequin Rasbora\",\"rid\":\"r-planted-40-harlequinrasbora\"}"
+      },
+      {
+        "summary": "2026-12-16 · General · Expense · Seachem Flourish · $12.99",
+        "status": "needs_action",
+        "description": "{\"id\":\"app-1797447600833\",\"tankId\":null,\"type\":\"expense\",\"date\":\"2026-12-16\",\"sortKey\":1797447600833,\"ts\":1797447600833,\"source\":\"app\",\"updated\":1797447600833,\"v\":1,\"what\":\"Seachem Flourish\",\"price\":12.99,\"cat\":\"Other\"}"
+      }
+    ],
+    "supplies": [
+      {
+        "summary": "Seachem Prime",
+        "status": "needs_action",
+        "description": "{\"id\":\"sup-1797447601306\",\"qty\":1,\"low\":1,\"updated\":1797447601306,\"v\":1}"
+      }
+    ],
+    "notes": [],
+    "deleted": []
+  }
+}

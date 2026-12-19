@@ -1,0 +1,15 @@
+seed 217: FAIL at step 119: replay qt-2/neon: shows 36, 4 entries replay to 52 [2026-05-02 count 17, 2026-05-02 added 16, 2026-05-02 added 3, 2026-05-03 added 16]
+    114 rename tank planted-20 6 → qt-2 1: ok
+    115 log loss Betta 1 on qt-2 1 dated 2026-04-24: 2026-04-24 · qt-2 1 · Loss · Betta · 1
+    116 log loss Amano 10 on qt-2 1: 2026-05-06 · qt-2 1 · Loss · Amano · 10
+    117 edit added neon {"tankId":"rack-b"}: ok
+    118 log count Betta 6 on Planted 20 dated 2026-04-13: 2026-04-13 · Planted 20 · Count · Betta · 6
+    119 edit count Amano {"what":"Neon Tetra"}: ok
+seed 237: FAIL at step 2589: replay QT 6/Otocinclus: shows 9, 2 entries replay to 2 [2026-05-20 added 3, 2026-05-20 sale 1]
+    2584 addTank refused: planted-20 already exists
+    2585 remove 2026-11-01 added Otocinclus 12: ok
+    2586 addTank refused: planted-20 8 already exists
+    2587 edit count Otocinclus {"date":"2026-10-20"}: ok
+    2588 remove 2026-05-27 birth Amano 3: ok
+    2589 edit note Otocinclus {"type":"added"}: ok
+TOTAL 116710 logic steps in 40 sessions, 709 s; failures: {"replay qt-#/neon: shows #, # entries rep":[217],"replay QT #/Otocinclus: shows #, # entri":[237]}; known findings hit (session went on): {"K2":76,"K3":20,"K5":1}

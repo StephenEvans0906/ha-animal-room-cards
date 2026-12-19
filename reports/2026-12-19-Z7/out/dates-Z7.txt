@@ -1,0 +1,139 @@
+==== TZ=America/Phoenix ====
+INFO  America/Phoenix: no clocks-back night in 2026
+INFO  clock set to 2031-06-01 (phone shows today 2031-06-01); sync line "✅ Synced With Home Assistant 12:00 PM"
+INFO  count logged while ahead: ✅ Logged: Sun, Jun 1 · Clock · Count · Neon · 50
+INFO  entries dated 2031 now in Home Assistant too: 2
+INFO  clock set back to 2026-12-19: tile "Clock WC In 1632d Last WC In 1625d · 25% 50 Neon"
+FAIL  after the clock goes back, the tile does not say the last water change is in the future (In ~1625d)  -> Clock WC In 1632d Last WC In 1625d · 25% 50 Neon
+FAIL  after the clock goes back, the water-change schedule is not pushed years out  -> Clock WC In 1632d Last WC In 1625d · 25% 50 Neon
+INFO  a Loss of 5 logged after the clock went back: "✅ Logged: Sat, Dec 19 · Clock · Loss · Neon · 5 · Count Left As Is (Counted Sun, Jun 1)"; Neon now 50
+FAIL  a Loss of 5 logged after the clock went back lowers the count (50 → 45)  -> count 50; toast "✅ Logged: Sat, Dec 19 · Clock · Loss · Neon · 5 · Count Left As Is (Counted Sun, Jun 1)"
+INFO  popup after clock back: Clock✕ WC In 1632d · Next Sun, Jun 8, 2031 📷 Add Photo💧 20% WC💧 30% WC💧 50% WC 🍽️ Fed📊 Test🧽 Filter✂️ Trim💊 Treat🧪 Dosed StatusLast Water ChangeSun, Jun 1 · 25% Last Filter Clean— Last Tested— Last Fed— StartedJan 1, 2026 (12 mo) LivestockNeon50 📷Counts come from the log: Added, Birth, Loss, Sale and Count en
+INFO  words about future dates on screen: none
+FAIL  the popup or the page warns that entries are dated in the future  -> no word about it
+INFO  Edit Entry on the newest (2031) entry shows date 2031-06-01
+INFO  saving only a note on it: "✅ Saved: Sun, Jun 1 · Clock · Count · Neon · 50"
+INFO  (the phone's 2031 records stay newer than anything made on a correct clock until 2031: 'newer wins' then keeps the phone's copy in a conflict; KNOWN_ISSUES lists clocks that are minutes off)
+INFO  America/Phoenix Dec 31 23:59: Money button "In This Year$10 Spent This Year$0 Net This Year+$10 Sold: Other $10Tap For Details ›"; export year picked 2026; today 2026-12-31
+PASS  America/Phoenix Dec 31 23:59: today is 2026 and the export year offered first is 2026
+INFO  America/Phoenix Jan 1 00:01: Money button "In This Year$0 Spent This Year$0 Net This Year+$0 No Purchases Or Sales Logged YetTap For Details ›"; export year picked 2027; today 2027-01-01
+PASS  America/Phoenix Jan 1 00:01: today is 2027 and the export year offered first is 2027
+FAIL  America/Phoenix Jan 1: Money doesn't say "No Purchases Or Sales Logged Yet" when last year has a sale  -> In This Year$0 Spent This Year$0 Net This Year+$0 No Purchases Or Sales Logged YetTap For Details ›
+PASS  America/Phoenix a sale logged on Feb 29 2028 is dated 2028-02-29
+INFO  America/Phoenix typing 2027-02-29 into the Log form's date box: the box is <input type="date">, which can't hold a day that doesn't exist (jsdom empties it, a phone's picker never offers it), so the entry is dated today: "✅ Logged: Tue, Feb 29 · Money · Sale · Guppy · 1 · $5" (readDate's own refusal is covered by dates-D.js)
+PASS  America/Phoenix Feb 29 sale is in the 2028 Sales & Purchases export
+INFO  reminder time box: <input type="time"> (Android draws it in the phone's own 12/24-hour style); the app's own text always uses en-US 12-hour ("9:00 AM", app.js:294, :501) and en-US dates (shared.js:26-29), whatever the phone's language or 24-hour setting
+America/Phoenix: 4 passed, 5 failed
+
+==== TZ=America/Denver ====
+PASS  America/Denver clocks go back 2026-11-01: WC at 00:10, then one backdated to the day before at 23:30: date order kept
+PASS  America/Denver clocks go back 2026-11-01: tile still "Last WC Today", "WC In 7d"
+America/Denver: 2 passed, 0 failed
+
+==== TZ=Europe/London ====
+PASS  Europe/London clocks go back 2026-10-25: WC at 00:10, then one backdated to the day before at 23:30: date order kept
+PASS  Europe/London clocks go back 2026-10-25: tile still "Last WC Today", "WC In 7d"
+Europe/London: 2 passed, 0 failed
+
+==== TZ=Australia/Sydney ====
+PASS  Australia/Sydney clocks go back 2026-04-05: WC at 00:10, then one backdated to the day before at 23:30: date order kept
+PASS  Australia/Sydney clocks go back 2026-04-05: tile still "Last WC Today", "WC In 7d"
+INFO  clock set to 2031-06-01 (phone shows today 2031-06-02); sync line "✅ Synced With Home Assistant 5:00 AM"
+INFO  count logged while ahead: ✅ Logged: Mon, Jun 2 · Clock · Count · Neon · 50
+INFO  entries dated 2031 now in Home Assistant too: 2
+INFO  clock set back to 2026-12-20: tile "Clock WC In 1632d Last WC In 1625d · 25% 50 Neon"
+FAIL  after the clock goes back, the tile does not say the last water change is in the future (In ~1625d)  -> Clock WC In 1632d Last WC In 1625d · 25% 50 Neon
+FAIL  after the clock goes back, the water-change schedule is not pushed years out  -> Clock WC In 1632d Last WC In 1625d · 25% 50 Neon
+INFO  a Loss of 5 logged after the clock went back: "✅ Logged: Sun, Dec 20 · Clock · Loss · Neon · 5 · Count Left As Is (Counted Mon, Jun 2)"; Neon now 50
+FAIL  a Loss of 5 logged after the clock went back lowers the count (50 → 45)  -> count 50; toast "✅ Logged: Sun, Dec 20 · Clock · Loss · Neon · 5 · Count Left As Is (Counted Mon, Jun 2)"
+INFO  popup after clock back: Clock✕ WC In 1632d · Next Mon, Jun 9, 2031 📷 Add Photo💧 20% WC💧 30% WC💧 50% WC 🍽️ Fed📊 Test🧽 Filter✂️ Trim💊 Treat🧪 Dosed StatusLast Water ChangeMon, Jun 2 · 25% Last Filter Clean— Last Tested— Last Fed— StartedJan 1, 2026 (12 mo) LivestockNeon50 📷Counts come from the log: Added, Birth, Loss, Sale and Count en
+INFO  words about future dates on screen: none
+FAIL  the popup or the page warns that entries are dated in the future  -> no word about it
+INFO  Edit Entry on the newest (2031) entry shows date 2031-06-02
+INFO  saving only a note on it: "✅ Saved: Mon, Jun 2 · Clock · Count · Neon · 50"
+INFO  (the phone's 2031 records stay newer than anything made on a correct clock until 2031: 'newer wins' then keeps the phone's copy in a conflict; KNOWN_ISSUES lists clocks that are minutes off)
+INFO  Australia/Sydney Dec 31 23:59: Money button "In This Year$10 Spent This Year$0 Net This Year+$10 Sold: Other $10Tap For Details ›"; export year picked 2026; today 2026-12-31
+PASS  Australia/Sydney Dec 31 23:59: today is 2026 and the export year offered first is 2026
+INFO  Australia/Sydney Jan 1 00:01: Money button "In This Year$0 Spent This Year$0 Net This Year+$0 No Purchases Or Sales Logged YetTap For Details ›"; export year picked 2027; today 2027-01-01
+PASS  Australia/Sydney Jan 1 00:01: today is 2027 and the export year offered first is 2027
+FAIL  Australia/Sydney Jan 1: Money doesn't say "No Purchases Or Sales Logged Yet" when last year has a sale  -> In This Year$0 Spent This Year$0 Net This Year+$0 No Purchases Or Sales Logged YetTap For Details ›
+PASS  Australia/Sydney a sale logged on Feb 29 2028 is dated 2028-02-29
+INFO  Australia/Sydney typing 2027-02-29 into the Log form's date box: the box is <input type="date">, which can't hold a day that doesn't exist (jsdom empties it, a phone's picker never offers it), so the entry is dated today: "✅ Logged: Tue, Feb 29 · Money · Sale · Guppy · 1 · $5" (readDate's own refusal is covered by dates-D.js)
+PASS  Australia/Sydney Feb 29 sale is in the 2028 Sales & Purchases export
+INFO  reminder time box: <input type="time"> (Android draws it in the phone's own 12/24-hour style); the app's own text always uses en-US 12-hour ("9:00 AM", app.js:294, :501) and en-US dates (shared.js:26-29), whatever the phone's language or 24-hour setting
+Australia/Sydney: 6 passed, 5 failed
+
+==== TZ=Australia/Lord_Howe ====
+PASS  Australia/Lord_Howe clocks go back 2026-04-05: WC at 00:10, then one backdated to the day before at 23:30: date order kept
+PASS  Australia/Lord_Howe clocks go back 2026-04-05: tile still "Last WC Today", "WC In 7d"
+Australia/Lord_Howe: 2 passed, 0 failed
+
+==== TZ=Pacific/Chatham ====
+PASS  Pacific/Chatham clocks go back 2026-04-05: WC at 00:10, then one backdated to the day before at 23:30: date order kept
+PASS  Pacific/Chatham clocks go back 2026-04-05: tile still "Last WC Today", "WC In 7d"
+Pacific/Chatham: 2 passed, 0 failed
+
+==== TZ=America/St_Johns ====
+PASS  America/St_Johns clocks go back 2026-11-01: WC at 00:10, then one backdated to the day before at 23:30: date order kept
+PASS  America/St_Johns clocks go back 2026-11-01: tile still "Last WC Today", "WC In 7d"
+America/St_Johns: 2 passed, 0 failed
+
+==== TZ=America/Santiago ====
+PASS  America/Santiago clocks go back 2026-04-04: WC at 00:10, then one backdated to the day before at 23:30: date order kept
+PASS  America/Santiago clocks go back 2026-04-04: tile still "Last WC Today", "WC In 7d"
+America/Santiago: 2 passed, 0 failed
+
+==== TZ=Pacific/Kiritimati ====
+INFO  Pacific/Kiritimati: no clocks-back night in 2026
+INFO  clock set to 2031-06-01 (phone shows today 2031-06-02); sync line "✅ Synced With Home Assistant 9:00 AM"
+INFO  count logged while ahead: ✅ Logged: Mon, Jun 2 · Clock · Count · Neon · 50
+INFO  entries dated 2031 now in Home Assistant too: 2
+INFO  clock set back to 2026-12-20: tile "Clock WC In 1632d Last WC In 1625d · 25% 50 Neon"
+FAIL  after the clock goes back, the tile does not say the last water change is in the future (In ~1625d)  -> Clock WC In 1632d Last WC In 1625d · 25% 50 Neon
+FAIL  after the clock goes back, the water-change schedule is not pushed years out  -> Clock WC In 1632d Last WC In 1625d · 25% 50 Neon
+INFO  a Loss of 5 logged after the clock went back: "✅ Logged: Sun, Dec 20 · Clock · Loss · Neon · 5 · Count Left As Is (Counted Mon, Jun 2)"; Neon now 50
+FAIL  a Loss of 5 logged after the clock went back lowers the count (50 → 45)  -> count 50; toast "✅ Logged: Sun, Dec 20 · Clock · Loss · Neon · 5 · Count Left As Is (Counted Mon, Jun 2)"
+INFO  popup after clock back: Clock✕ WC In 1632d · Next Mon, Jun 9, 2031 📷 Add Photo💧 20% WC💧 30% WC💧 50% WC 🍽️ Fed📊 Test🧽 Filter✂️ Trim💊 Treat🧪 Dosed StatusLast Water ChangeMon, Jun 2 · 25% Last Filter Clean— Last Tested— Last Fed— StartedJan 1, 2026 (12 mo) LivestockNeon50 📷Counts come from the log: Added, Birth, Loss, Sale and Count en
+INFO  words about future dates on screen: none
+FAIL  the popup or the page warns that entries are dated in the future  -> no word about it
+INFO  Edit Entry on the newest (2031) entry shows date 2031-06-02
+INFO  saving only a note on it: "✅ Saved: Mon, Jun 2 · Clock · Count · Neon · 50"
+INFO  (the phone's 2031 records stay newer than anything made on a correct clock until 2031: 'newer wins' then keeps the phone's copy in a conflict; KNOWN_ISSUES lists clocks that are minutes off)
+INFO  Pacific/Kiritimati Dec 31 23:59: Money button "In This Year$10 Spent This Year$0 Net This Year+$10 Sold: Other $10Tap For Details ›"; export year picked 2026; today 2026-12-31
+PASS  Pacific/Kiritimati Dec 31 23:59: today is 2026 and the export year offered first is 2026
+INFO  Pacific/Kiritimati Jan 1 00:01: Money button "In This Year$0 Spent This Year$0 Net This Year+$0 No Purchases Or Sales Logged YetTap For Details ›"; export year picked 2027; today 2027-01-01
+PASS  Pacific/Kiritimati Jan 1 00:01: today is 2027 and the export year offered first is 2027
+FAIL  Pacific/Kiritimati Jan 1: Money doesn't say "No Purchases Or Sales Logged Yet" when last year has a sale  -> In This Year$0 Spent This Year$0 Net This Year+$0 No Purchases Or Sales Logged YetTap For Details ›
+PASS  Pacific/Kiritimati a sale logged on Feb 29 2028 is dated 2028-02-29
+INFO  Pacific/Kiritimati typing 2027-02-29 into the Log form's date box: the box is <input type="date">, which can't hold a day that doesn't exist (jsdom empties it, a phone's picker never offers it), so the entry is dated today: "✅ Logged: Tue, Feb 29 · Money · Sale · Guppy · 1 · $5" (readDate's own refusal is covered by dates-D.js)
+PASS  Pacific/Kiritimati Feb 29 sale is in the 2028 Sales & Purchases export
+INFO  reminder time box: <input type="time"> (Android draws it in the phone's own 12/24-hour style); the app's own text always uses en-US 12-hour ("9:00 AM", app.js:294, :501) and en-US dates (shared.js:26-29), whatever the phone's language or 24-hour setting
+Pacific/Kiritimati: 4 passed, 5 failed
+
+==== TZ=Etc/GMT+12 ====
+INFO  Etc/GMT+12: no clocks-back night in 2026
+INFO  clock set to 2031-06-01 (phone shows today 2031-06-01); sync line "✅ Synced With Home Assistant 7:00 AM"
+INFO  count logged while ahead: ✅ Logged: Sun, Jun 1 · Clock · Count · Neon · 50
+INFO  entries dated 2031 now in Home Assistant too: 2
+INFO  clock set back to 2026-12-19: tile "Clock WC In 1632d Last WC In 1625d · 25% 50 Neon"
+FAIL  after the clock goes back, the tile does not say the last water change is in the future (In ~1625d)  -> Clock WC In 1632d Last WC In 1625d · 25% 50 Neon
+FAIL  after the clock goes back, the water-change schedule is not pushed years out  -> Clock WC In 1632d Last WC In 1625d · 25% 50 Neon
+INFO  a Loss of 5 logged after the clock went back: "✅ Logged: Sat, Dec 19 · Clock · Loss · Neon · 5 · Count Left As Is (Counted Sun, Jun 1)"; Neon now 50
+FAIL  a Loss of 5 logged after the clock went back lowers the count (50 → 45)  -> count 50; toast "✅ Logged: Sat, Dec 19 · Clock · Loss · Neon · 5 · Count Left As Is (Counted Sun, Jun 1)"
+INFO  popup after clock back: Clock✕ WC In 1632d · Next Sun, Jun 8, 2031 📷 Add Photo💧 20% WC💧 30% WC💧 50% WC 🍽️ Fed📊 Test🧽 Filter✂️ Trim💊 Treat🧪 Dosed StatusLast Water ChangeSun, Jun 1 · 25% Last Filter Clean— Last Tested— Last Fed— StartedJan 1, 2026 (12 mo) LivestockNeon50 📷Counts come from the log: Added, Birth, Loss, Sale and Count en
+INFO  words about future dates on screen: none
+FAIL  the popup or the page warns that entries are dated in the future  -> no word about it
+INFO  Edit Entry on the newest (2031) entry shows date 2031-06-01
+INFO  saving only a note on it: "✅ Saved: Sun, Jun 1 · Clock · Count · Neon · 50"
+INFO  (the phone's 2031 records stay newer than anything made on a correct clock until 2031: 'newer wins' then keeps the phone's copy in a conflict; KNOWN_ISSUES lists clocks that are minutes off)
+INFO  Etc/GMT+12 Dec 31 23:59: Money button "In This Year$10 Spent This Year$0 Net This Year+$10 Sold: Other $10Tap For Details ›"; export year picked 2026; today 2026-12-31
+PASS  Etc/GMT+12 Dec 31 23:59: today is 2026 and the export year offered first is 2026
+INFO  Etc/GMT+12 Jan 1 00:01: Money button "In This Year$0 Spent This Year$0 Net This Year+$0 No Purchases Or Sales Logged YetTap For Details ›"; export year picked 2027; today 2027-01-01
+PASS  Etc/GMT+12 Jan 1 00:01: today is 2027 and the export year offered first is 2027
+FAIL  Etc/GMT+12 Jan 1: Money doesn't say "No Purchases Or Sales Logged Yet" when last year has a sale  -> In This Year$0 Spent This Year$0 Net This Year+$0 No Purchases Or Sales Logged YetTap For Details ›
+PASS  Etc/GMT+12 a sale logged on Feb 29 2028 is dated 2028-02-29
+INFO  Etc/GMT+12 typing 2027-02-29 into the Log form's date box: the box is <input type="date">, which can't hold a day that doesn't exist (jsdom empties it, a phone's picker never offers it), so the entry is dated today: "✅ Logged: Tue, Feb 29 · Money · Sale · Guppy · 1 · $5" (readDate's own refusal is covered by dates-D.js)
+PASS  Etc/GMT+12 Feb 29 sale is in the 2028 Sales & Purchases export
+INFO  reminder time box: <input type="time"> (Android draws it in the phone's own 12/24-hour style); the app's own text always uses en-US 12-hour ("9:00 AM", app.js:294, :501) and en-US dates (shared.js:26-29), whatever the phone's language or 24-hour setting
+Etc/GMT+12: 4 passed, 5 failed
+

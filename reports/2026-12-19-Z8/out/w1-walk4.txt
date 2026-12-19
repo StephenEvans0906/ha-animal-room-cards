@@ -1,0 +1,11 @@
+• Add A Tank: name, + Add Plant 'Anubias', tap a grid cell, tap Save (no Done)
+    toast: ✅ Added Nano 5
+    [plants saved] [{"id":"pl-mxusiyledyddc","name":"Anubias","cells":["mc"],"tags":[],"added":"2026-12-19","upd":1797707326442}]
+• Add A Tank: name, tap + Add Plant by mistake, tap Save
+    toast: ⚠️ A Plant Has No Name
+    [saved?] false
+    [Remove button visible in the open row?] true
+• Tap Remove on the empty row, then Save
+    toast: Removed The Plant (Saved When You Tap Save)
+    toast: ✅ Added Nano 6
+    [saved?] true

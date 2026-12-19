@@ -1,0 +1,248 @@
+== pair: 187/300 clean (42s) {"owedUsed":5176,"sessions":300,"clean":187,"viol":{"tank-edit-lost":135},"known":{},"design":{},"syncs":7589,"reviews":300,"lostReviews":0,"kills":0,"races":0,"lateApplied":0,"wipes":0,"listDeletes":0,"fileLoss":0,"followUps":835,"recountFails":0,"actions":21308,"actionsOk":20817,"imports":0,"haCopyChecks":836,"snapChecks":2410,"maxSync":10,"maxAct":5,"rounds":908}
+   sync errors seen (expected under faults): {}
+   tank-edit-lost:
+== two: 111/300 clean (53s) {"owedUsed":7803,"sessions":300,"clean":111,"viol":{"tank-edit-lost":231,"edit-after-delete-lost":35,"no-settle":2,"devices-differ":4,"counts-off":2},"known":{},"design":{},"syncs":11247,"reviews":606,"lostReviews":0,"kills":0,"races":0,"lateApplied":0,"wipes":0,"listDeletes":0,"fileLoss":0,"followUps":1499,"recountFails":0,"actions":21363,"actionsOk":20927,"imports":0,"haCopyChecks":1498,"snapChecks":2724,"maxSync":14,"maxAct":3,"rounds":1393}
+   sync errors seen (expected under faults): {}
+   tank-edit-lost:
+   edit-after-delete-lost:
+     seed 17: supplies sup-1796144417000-1 lost: last put by phone at 65320s, kept del by phone2 at 26977s
+     seed 30: log app-1796144430000-6 lost: last put by phone2 at 35856s, kept del by phone at 11343s
+     seed 37: supplies sup-1796159400040-4 lost: last put by phone at 80982s, kept del by phone2 at 40438s
+     seed 49: supplies sup-1796144449000-2 lost: last put by phone2 at 31761s, kept del by phone at 4123s
+   no-settle:
+     seed 39: still changing after 12 rounds of syncs
+     seed 152: still changing after 12 rounds of syncs
+   devices-differ:
+     seed 39: phone differs from HA after settle: 1 tanks
+     seed 39: phone2 differs from HA after settle: 1 tanks
+     seed 152: phone differs from HA after settle: 1 tanks
+     seed 152: phone2 differs from HA after settle: 1 tanks
+   counts-off:
+     seed 39: after settle a recount still changes P2 Tank ~8: Kept Guppy In P2 Tank ~8 (Logged Since It Was Removed)
+     seed 152: after settle a recount still changes P1 Tank: Kept Otocinclus In P1 Tank (Logged Since It Was Removed)
+== three: 107/300 clean (51s) {"owedUsed":7614,"sessions":300,"clean":107,"viol":{"tank-edit-lost":252,"edit-after-delete-lost":35,"no-settle":4,"devices-differ":8,"counts-off":4},"known":{},"design":{},"syncs":10655,"reviews":604,"lostReviews":0,"kills":0,"races":0,"lateApplied":0,"wipes":0,"listDeletes":0,"fileLoss":0,"followUps":1874,"recountFails":0,"actions":21451,"actionsOk":20991,"imports":0,"haCopyChecks":1072,"snapChecks":4215,"maxSync":13,"maxAct":6,"rounds":1381}
+   sync errors seen (expected under faults): {}
+   tank-edit-lost:
+   edit-after-delete-lost:
+     seed 24: supplies sup-1796159400600-1 lost: last put by dash at 55683s, kept del by phone at 55581s
+     seed 34: supplies sup-1796144434000-2 lost: last put by dash at 55181s, kept del by phone2 at 37049s
+     seed 39: supplies sup-1796163387440-4 lost: last put by phone at 66488s, kept del by phone2 at 58585s
+     seed 45: log app-1796144445000 lost: last put by dash at 46194s, kept del by phone2 at 30325s
+   no-settle:
+     seed 81: still changing after 12 rounds of syncs
+     seed 173: still changing after 12 rounds of syncs
+     seed 248: still changing after 12 rounds of syncs
+     seed 261: still changing after 12 rounds of syncs
+   devices-differ:
+     seed 81: phone differs from HA after settle: 1 tanks
+     seed 81: phone2 differs from HA after settle: 1 tanks
+     seed 173: phone differs from HA after settle: 1 tanks
+     seed 173: phone2 differs from HA after settle: 1 tanks
+   counts-off:
+     seed 81: after settle a recount still changes P1 Tank ~7: Kept Neon In P1 Tank ~7 (Logged Since It Was Removed)
+     seed 173: after settle a recount still changes P2 Tank: Kept Neon In P2 Tank (Logged Since It Was Removed)
+     seed 248: after settle a recount still changes P1 Tank: Kept Neon In P1 Tank (Logged Since It Was Removed)
+     seed 261: after settle a recount still changes P2 Tank: Kept Guppy In P2 Tank (Logged Since It Was Removed)
+== skew: 122/300 clean (49s) {"owedUsed":7352,"sessions":300,"clean":122,"viol":{"tank-edit-lost":221,"edit-after-delete-lost":32},"known":{"known: clocks disagree (KNOWN_ISSUES)":14},"design":{},"syncs":10439,"reviews":600,"lostReviews":0,"kills":0,"races":0,"lateApplied":0,"wipes":0,"listDeletes":0,"fileLoss":0,"followUps":1816,"recountFails":0,"actions":21342,"actionsOk":20898,"imports":0,"haCopyChecks":1123,"snapChecks":4103,"maxSync":11,"maxAct":3,"rounds":1325}
+   sync errors seen (expected under faults): {}
+   tank-edit-lost:
+   edit-after-delete-lost:
+     seed 21: log app-1796144339749-3 lost: last put by phone2 at 32741s, kept del by phone at 26661s
+     seed 34: supplies sup-1796144562212-1 lost: last put by dash at 55180s, kept del by phone2 at 37049s
+     seed 45: log app-1796143889635 lost: last put by dash at 46194s, kept del by phone2 at 30325s
+     seed 45: supplies sup-1796143889635-2 lost: last put by dash at 25795s, kept del by phone2 at 23312s
+== cut: 97/300 clean (46s) {"owedUsed":6534,"sessions":300,"clean":97,"viol":{"tank-edit-lost":252,"edit-after-delete-lost":25,"dup-id":1,"said-not-saved-but-saved":7,"no-settle":7,"devices-differ":14,"counts-off":7},"known":{},"design":{},"syncs":11382,"reviews":602,"lostReviews":0,"kills":0,"races":0,"lateApplied":0,"wipes":0,"listDeletes":0,"fileLoss":0,"followUps":1857,"recountFails":0,"actions":21255,"actionsOk":20507,"imports":0,"haCopyChecks":1037,"snapChecks":3392,"maxSync":10,"maxAct":3,"rounds":1442}
+   sync errors seen (expected under faults): {"Couldn't read todo.X in Home Assistant: Connection lost":722,"Connection lost":383,"Couldn't read todo.X in Home Assistant: Home Assistant stopped answering.":345,"Home Assistant stopped answering.":191,"Couldn't read todo.X in Home Assistant: Failed to call service: Home Assistant returned an error":336,"Failed to call service: Home Assistant returned an error":198}
+   notes: {"dash said part saved/may not have saved":78}
+   tank-edit-lost:
+   edit-after-delete-lost:
+     seed 14: log app-1796144452600 lost: last put by phone at 32524s, kept del by phone2 at 5138s
+     seed 18: supplies sup-1796144418000-2 lost: last put by dash at 71821s, kept del by phone at 12041s
+     seed 19: supplies sup-1796144419000-2 lost: last put by phone at 54921s, kept del by phone2 at 54875s
+     seed 25: supplies sup-1796174916440-6 lost: last put by dash at 63201s, kept del by phone2 at 46997s
+   dup-id:
+     seed 27: HA has supplies sup-1796180978360-4 twice
+   said-not-saved-but-saved:
+     seed 39: dash todo said "Connection lost" but changed 1 records
+     seed 76: dash todo said "Connection lost" but changed 1 records
+     seed 107: dash todo said "Connection lost" but changed 1 records
+     seed 113: dash todo said "Connection lost" but changed 1 records
+   no-settle:
+     seed 74: still changing after 12 rounds of syncs
+     seed 91: still changing after 12 rounds of syncs
+     seed 150: still changing after 12 rounds of syncs
+     seed 185: still changing after 12 rounds of syncs
+   devices-differ:
+     seed 74: phone differs from HA after settle: 1 tanks
+     seed 74: phone2 differs from HA after settle: 1 tanks
+     seed 91: phone differs from HA after settle: 1 tanks
+     seed 91: phone2 differs from HA after settle: 1 tanks
+   counts-off:
+     seed 74: after settle a recount still changes P1 Tank ~2: Kept Guppy In P1 Tank ~2 (Logged Since It Was Removed)
+     seed 91: after settle a recount still changes P1 Tank: Kept Guppy In P1 Tank (Logged Since It Was Removed)
+     seed 150: after settle a recount still changes P2 Tank: 
+     seed 185: after settle a recount still changes P1 Tank ~9: Kept Guppy In P1 Tank ~9 (Logged Since It Was Removed)
+== kill: 119/300 clean (44s) {"owedUsed":7442,"sessions":300,"clean":119,"viol":{"edit-after-delete-lost":30,"tank-edit-lost":197,"no-settle":7,"devices-differ":13,"counts-off":6,"marker-lost-on-kill":2},"known":{"known-told: delete's marker didn't save (toast said so)":1},"design":{},"syncs":11578,"reviews":622,"lostReviews":21,"kills":822,"races":0,"lateApplied":0,"wipes":0,"listDeletes":0,"fileLoss":0,"followUps":1643,"recountFails":6,"actions":21266,"actionsOk":18264,"imports":0,"haCopyChecks":866,"snapChecks":3467,"maxSync":8,"maxAct":2,"rounds":1387}
+   sync errors seen (expected under faults): {}
+   edit-after-delete-lost:
+     seed 1: supplies sup-1796184279360-5 lost: last put by dash at 68664s, kept del by phone at 68585s
+     seed 12: supplies sup-1796144412000-1 lost: last put by phone2 at 70144s, kept del by phone at 56949s
+     seed 17: log app-1796148340400 lost: last put by phone2 at 60481s, kept del by phone at 60395s
+     seed 52: log app-1796144452000-2 lost: last put by dash at 12774s, kept del by phone at 12686s
+   tank-edit-lost:
+   no-settle:
+     seed 18: still changing after 12 rounds of syncs
+     seed 30: still changing after 12 rounds of syncs
+     seed 65: still changing after 12 rounds of syncs
+     seed 89: still changing after 12 rounds of syncs
+   devices-differ:
+     seed 18: phone differs from HA after settle: 1 tanks
+     seed 18: phone2 differs from HA after settle: 1 tanks
+     seed 30: phone differs from HA after settle: 1 tanks
+     seed 30: phone2 differs from HA after settle: 1 tanks
+   counts-off:
+     seed 18: after settle a recount still changes D3 Tank: Kept Guppy In D3 Tank (Logged Since It Was Removed)
+     seed 30: after settle a recount still changes Q3 Tank: 
+     seed 65: after settle a recount still changes P1 Tank: Kept Guppy 2 In P1 Tank (Logged Since It Was Removed)
+     seed 89: after settle a recount still changes P2 Tank: Kept Neon In P2 Tank (Logged Since It Was Removed)
+   marker-lost-on-kill:
+     seed 53: supplies sup-1796144453000-2 came-back: last del by phone at 24174s, kept put by dash at 23297s
+     seed 161: supplies sup-1796201415880-3 came-back: last del by phone2 at 80560s, kept put by phone2 at 72535s
+== lists: 115/300 clean (39s) {"owedUsed":6577,"sessions":300,"clean":115,"viol":{"tank-edit-lost":192,"edit-after-delete-lost":38,"no-settle":42,"devices-differ":84,"counts-off":42},"known":{},"design":{"design: list emptied in HA, a device had edited it since its last sync (drop wins unless edited since)":165,"design: phone files lost (copied back from HA)":444},"syncs":10799,"reviews":2203,"lostReviews":567,"kills":0,"races":0,"lateApplied":0,"wipes":372,"listDeletes":166,"fileLoss":231,"followUps":1856,"recountFails":0,"actions":21498,"actionsOk":20769,"imports":0,"haCopyChecks":681,"snapChecks":4008,"maxSync":10,"maxAct":1,"rounds":1761}
+   sync errors seen (expected under faults): {"Couldn't read todo.X in Home Assistant: Entity todo.fish_log not found":67,"Couldn't read todo.X in Home Assistant: Entity todo.fish_supplies not found":22,"Couldn't read todo.X in Home Assistant: Entity todo.fish_tanks not found":25}
+   tank-edit-lost:
+   edit-after-delete-lost:
+     seed 8: log app-1796146744040 lost: last put by phone at 72161s, kept del by phone2 at 33773s
+     seed 25: supplies sup-1796144425000-1 lost: last put by phone2 at 81096s, kept del by phone at 50259s
+     seed 38: supplies sup-1796144438000-1 lost: last put by dash at 69926s, kept del by phone at 38316s
+     seed 40: supplies sup-1796147183160-3 lost: last put by phone2 at 28882s, kept del by phone at 23162s
+   no-settle:
+     seed 12: still changing after 12 rounds of syncs
+     seed 15: still changing after 12 rounds of syncs
+     seed 16: still changing after 12 rounds of syncs
+     seed 17: still changing after 12 rounds of syncs
+   devices-differ:
+     seed 12: phone differs from HA after settle: 1 tanks
+     seed 12: phone2 differs from HA after settle: 1 tanks
+     seed 15: phone differs from HA after settle: 1 tanks
+     seed 15: phone2 differs from HA after settle: 1 tanks
+   counts-off:
+     seed 12: after settle a recount still changes P2 Tank: Kept Guppy In P2 Tank (Logged Since It Was Removed)
+     seed 15: after settle a recount still changes P1 Tank: 
+     seed 16: after settle a recount still changes P1 Tank: 
+     seed 17: after settle a recount still changes P2 Tank: Kept Neon In P2 Tank (Logged Since It Was Removed)
+== race: 87/300 clean (82s) {"owedUsed":11392,"sessions":300,"clean":87,"viol":{"tank-edit-lost":247,"edit-after-delete-lost":45,"race-overwrite":1,"no-settle":9,"devices-differ":16,"no-ha-copy":7,"data-came-back":2,"data-lost":1,"counts-off":7,"data-stale":1},"known":{},"design":{},"syncs":14752,"reviews":605,"lostReviews":1,"kills":0,"races":9558,"lateApplied":0,"wipes":0,"listDeletes":0,"fileLoss":0,"followUps":3070,"recountFails":0,"actions":28864,"actionsOk":28198,"imports":0,"haCopyChecks":1588,"snapChecks":7189,"maxSync":26,"maxAct":15,"rounds":1419}
+   sync errors seen (expected under faults): {"Unable to find to-do item: h7-538453d7":5,"Unable to find to-do item: hv-28b7bc6f":3,"Unable to find to-do item: hk-5c5581d4":6,"Unable to find to-do item: hg-e3779b10":7,"Unable to find to-do item: hp-736ae249":2,"Unable to find to-do item: hj-be1e0823":3,"Unable to find to-do item: hf-4540215f":4,"Unable to find to-do item: h1h-c17c31a5":1,"Unable to find to-do item: hn-36fbeee7":3,"Unable to find to-do item: hm-98c47536":2,"Unable to find to-do item: h6-b54cda26":7,"Unable to find to-do item: h8-f1bbcd88":7,"Unable to find to-do item: hs-4e114f5c":2,"Unable to find to-do item: hc-6a99b44c":5,"Unable to find to-do item: h1c-aa66d130":2,"Unable to find to-do item: hd-8d12dfd":6,"Unable to find to-do item: h18-3188ea6c":3,"Unable to find to-do item: hl-fa8cfb85":7,"Unable to find to-do item: ht-ec48c90d":1,"Unable to find to-do item: hb-cc623a9b":5,"Unable to find to-do item: hq-11a25bfa":3,"Unable to find to-do item: hr-afd9d5ab":1,"Unable to find to-do item: h4-78dde6c4":5,"Unable to find to-do item: h1p-b337ff2d":1,"Unable to find to-do item: ha-2e2ac0ea":4,"Unable to find to-do item: h9-8ff34739":7,"Unable to find to-do item: hi-1fe68e72":2,"Unable to find to-do item: h5-17156075":6,"Unable to find to-do item: hx-6526afd1":3,"Unable to find to-do item: h1g-2344b7f4":2,"Unable to find to-do item: h11-de049695":2,"Unable to find to-do item: h1v-6884d953":1,"Unable to find to-do item: hh-81af14c1":2,"Unable to find to-do item: h1r-efa6f28f":1,"Unable to find to-do item: hw-c6ef3620":4,"Unable to find to-do item: he-a708a7ae":2,"Unable to find to-do item: h3-daa66d13":3,"Unable to find to-do item: h1s-8dde6c40":1,"Unable to find to-do item: h1d-489e4ae1":1,"Unable to find to-do item: h10-3fcd1ce4":3,"Unable to find to-do item: h19-cfc0641d":1,"Unable to find to-do item: hu-8a8042be":3,"Unable to find to-do item: h1l-3a5a1869":2,"Unable to find to-do item: hz-a195a333":1,"Unable to find to-do item: h1u-ca4d5fa2":1,"Unable to find to-do item: h1a-6df7ddce":1,"Unable to find to-do item: hy-35e2982":2,"Unable to find to-do item: h16-f519f70a":1}
+   tank-edit-lost:
+   edit-after-delete-lost:
+     seed 2: supplies sup-1796144402000-3 lost: last put by dash at 75845s, kept del by phone at 16108s
+     seed 2: log ha-1796146635960 lost: last put by phone2 at 12583s, kept del by phone at 9120s
+     seed 6: supplies sup-1796145982960-4 lost: last put by phone at 47692s, kept del by phone2 at 19067s
+     seed 6: supplies sup-1796159855760-5 lost: last put by phone at 37564s, kept del by phone2 at 26989s
+   race-overwrite:
+     seed 44: supplies sup-1796169069040-3 stale: last put by dash at 44541s, kept put by phone2 at 40884s
+   no-settle:
+     seed 52: still changing after 12 rounds of syncs
+     seed 129: still changing after 12 rounds of syncs
+     seed 138: still changing after 12 rounds of syncs
+     seed 162: still changing after 12 rounds of syncs
+   devices-differ:
+     seed 52: phone differs from HA after settle: 1 tanks
+     seed 129: phone differs from HA after settle: 1 tanks
+     seed 129: phone2 differs from HA after settle: 1 tanks
+     seed 138: phone differs from HA after settle: 1 tanks
+   no-ha-copy:
+     seed 57: phone removed supplies sup-1796144457000-3 from HA without it in before-ha-change.json
+     seed 155: phone2 removed supplies sup-1796144665520-2 from HA without it in before-ha-change.json
+     seed 173: phone2 removed supplies sup-1796172257320-4 from HA without it in before-ha-change.json
+     seed 188: phone2 removed log app-1796144654600 from HA without it in before-ha-change.json
+   data-came-back:
+     seed 109: log app-1796144509000-3 came-back: last del by dash at 61263s, kept put by phone2 at 61263s
+     seed 244: supplies sup-1796184800120-4 came-back: last del by dash at 90500s, kept put by phone2 at 90500s
+   data-lost:
+     seed 110: supplies sup-1796144510000-2 lost: last put by dash at 18646s, kept del by phone at 18646s
+   counts-off:
+     seed 129: after settle a recount still changes P2 Tank: 
+     seed 138: after settle a recount still changes P3 Tank: Kept Otocinclus In P3 Tank (Logged Since It Was Removed)
+     seed 162: after settle a recount still changes P1 Tank ~5: Kept Neon In P1 Tank ~5 (Logged Since It Was Removed)
+     seed 185: after settle a recount still changes P2 Tank ~9: Kept Guppy In P2 Tank ~9 (Logged Since It Was Removed)
+   data-stale:
+     seed 139: supplies sup-1796144539000-1 stale: last put by dash at 62718s, kept put by phone at 62718s
+== late: 110/300 clean (45s) {"owedUsed":6790,"sessions":300,"clean":110,"viol":{"tank-edit-lost":228,"edit-after-delete-lost":27,"said-not-saved-but-saved":4,"no-settle":5,"devices-differ":10,"counts-off":6,"dup-id":1},"known":{},"design":{},"syncs":11347,"reviews":604,"lostReviews":0,"kills":0,"races":0,"lateApplied":40,"wipes":0,"listDeletes":0,"fileLoss":0,"followUps":1767,"recountFails":0,"actions":21268,"actionsOk":20566,"imports":0,"haCopyChecks":1036,"snapChecks":3563,"maxSync":12,"maxAct":3,"rounds":1409}
+   sync errors seen (expected under faults): {"Couldn't read todo.X in Home Assistant: Connection lost":599,"Couldn't read todo.X in Home Assistant: Home Assistant stopped answering.":269,"Connection lost":317,"Couldn't read todo.X in Home Assistant: Failed to call service: Home Assistant returned an error":290,"Failed to call service: Home Assistant returned an error":142,"Home Assistant stopped answering.":134}
+   notes: {"dash said part saved/may not have saved":55}
+   tank-edit-lost:
+   edit-after-delete-lost:
+     seed 14: log app-1796144452600 lost: last put by phone at 32509s, kept del by phone2 at 5138s
+     seed 35: supplies sup-1796167739040-6 lost: last put by dash at 79795s, kept del by phone2 at 65360s
+     seed 42: supplies sup-1796144442000-1 lost: last put by dash at 46041s, kept del by phone at 6361s
+     seed 78: supplies sup-1796144478000-2 lost: last put by dash at 7683s, kept del by phone2 at 723s
+   said-not-saved-but-saved:
+     seed 39: dash todo said "Connection lost" but changed 1 records
+     seed 76: dash todo said "Connection lost" but changed 1 records
+     seed 113: dash todo said "Connection lost" but changed 1 records
+     seed 238: dash todo said "Connection lost" but changed 1 records
+   no-settle:
+     seed 62: still changing after 12 rounds of syncs
+     seed 69: still changing after 12 rounds of syncs
+     seed 192: still changing after 12 rounds of syncs
+     seed 226: still changing after 12 rounds of syncs
+   devices-differ:
+     seed 62: phone differs from HA after settle: 1 tanks
+     seed 62: phone2 differs from HA after settle: 1 tanks
+     seed 69: phone differs from HA after settle: 1 tanks
+     seed 69: phone2 differs from HA after settle: 1 tanks
+   counts-off:
+     seed 62: after settle a recount still changes P1 Tank: Kept Guppy In P1 Tank (Logged Since It Was Removed)
+     seed 69: after settle a recount still changes P2 Tank: Kept Neon In P2 Tank (Logged Since It Was Removed)
+     seed 99: after settle a recount still changes P1 Tank: Recounted Neon In P1 Tank: 18 → 22
+     seed 192: after settle a recount still changes P2 Tank: 
+   dup-id:
+     seed 99: HA has log app-1796189009160 twice
+== chaos: 117/300 clean (44s) {"owedUsed":6501,"sessions":300,"clean":117,"viol":{"edit-after-delete-lost":36,"tank-edit-lost":221,"no-ha-copy":2,"dup-id":1,"dup-tank-name":1,"said-not-saved-but-saved":5,"marker-lost-on-kill":1},"known":{"known: clocks disagree (KNOWN_ISSUES)":19},"design":{"design: list emptied in HA, a device had edited it since its last sync (drop wins unless edited since)":191,"design: phone files lost (copied back from HA)":395},"syncs":11939,"reviews":1646,"lostReviews":346,"kills":309,"races":3457,"lateApplied":0,"wipes":200,"listDeletes":87,"fileLoss":126,"followUps":1773,"recountFails":3,"actions":24188,"actionsOk":21819,"imports":0,"haCopyChecks":867,"snapChecks":3502,"maxSync":14,"maxAct":11,"rounds":1409}
+   sync errors seen (expected under faults): {"Couldn't read todo.X in Home Assistant: Connection lost":419,"Failed to call service: Home Assistant returned an error":111,"Couldn't read todo.X in Home Assistant: Failed to call service: Home Assistant returned an error":204,"Connection lost":209,"Unable to find to-do item: h7-538453d7":4,"Couldn't read todo.X in Home Assistant: Home Assistant stopped answering.":210,"Home Assistant stopped answering.":116,"Unable to find to-do item: hb-cc623a9b":2,"Unable to find to-do item: hk-5c5581d4":2,"Couldn't read todo.X in Home Assistant: Entity todo.fish_tanks not found":18,"Unable to find to-do item: he-a708a7ae":3,"Couldn't read todo.X in Home Assistant: Entity todo.fish_supplies not found":19,"Unable to find to-do item: h6-b54cda26":2,"Couldn't read todo.X in Home Assistant: Entity todo.fish_log not found":30,"Unable to find to-do item: h11-de049695":1,"Unable to find to-do item: hl-fa8cfb85":1,"Unable to find to-do item: ht-ec48c90d":1,"Unable to find to-do item: hw-c6ef3620":2,"Unable to find to-do item: h5-17156075":3,"Unable to find to-do item: ha-2e2ac0ea":3,"Unable to find to-do item: hz-a195a333":1,"Unable to find to-do item: h3-daa66d13":2,"Unable to find to-do item: hc-6a99b44c":1,"Unable to find to-do item: hf-4540215f":1,"Unable to find to-do item: hi-1fe68e72":1,"Unable to find to-do item: hh-81af14c1":1,"Unable to find to-do item: h12-7c3c1046":1,"Unable to find to-do item: hr-afd9d5ab":1,"Unable to find to-do item: hm-98c47536":1,"Unable to find to-do item: h18-3188ea6c":1}
+   notes: {"dash said part saved/may not have saved":44}
+   edit-after-delete-lost:
+     seed 3: log ha-1796172418551 lost: last put by phone at 64646s, kept del by ha-admin at 57128s
+     seed 17: supplies sup-1796144629580-2 lost: last put by dash at 71970s, kept del by phone at 42712s
+     seed 18: supplies sup-1796144295794-1 lost: last put by dash at 38812s, kept del by phone at 25158s
+     seed 21: supplies sup-1796157335355-3 lost: last put by phone at 63380s, kept del by phone2 at 61129s
+   tank-edit-lost:
+   no-ha-copy:
+     seed 17: phone removed supplies sup-1796144629580-2 from HA without it in before-ha-change.json
+     seed 278: phone removed supplies sup-1796144646637-3 from HA without it in before-ha-change.json
+   dup-id:
+     seed 41: HA has tanks p1-tank twice
+   dup-tank-name:
+     seed 41: HA has two tanks named p1 tank
+   said-not-saved-but-saved:
+     seed 80: dash todo said "Connection lost" but changed 1 records
+     seed 185: dash todo said "Connection lost" but changed 1 records
+     seed 236: dash todo said "Connection lost" but changed 1 records
+     seed 239: dash todo said "Connection lost" but changed 1 records
+   marker-lost-on-kill:
+     seed 174: supplies sup-1796159173847-2 came-back: last del by phone at 58307s, kept put by phone2 at 52449s
+== imports: 263/300 clean (35s) {"owedUsed":6051,"sessions":300,"clean":263,"viol":{"tank-edit-lost":2,"edit-after-delete-lost":2,"no-settle":33,"devices-differ":60,"counts-off":11,"data-lost":1},"known":{},"design":{"design: Replace Everything with an older backup replaces what other devices had (the review says so)":5862},"syncs":11810,"reviews":3172,"lostReviews":0,"kills":122,"races":0,"lateApplied":0,"wipes":0,"listDeletes":0,"fileLoss":0,"followUps":1258,"recountFails":0,"actions":21144,"actionsOk":20097,"imports":831,"haCopyChecks":2499,"snapChecks":2615,"maxSync":12,"maxAct":5,"rounds":1828}
+   sync errors seen (expected under faults): {"Connection lost":82,"Couldn't read todo.X in Home Assistant: Home Assistant stopped answering.":64,"Couldn't read todo.X in Home Assistant: Failed to call service: Home Assistant returned an error":82,"Couldn't read todo.X in Home Assistant: Connection lost":171,"Home Assistant stopped answering.":35,"Failed to call service: Home Assistant returned an error":38}
+   notes: {"dash said part saved/may not have saved":17}
+   tank-edit-lost:
+   edit-after-delete-lost:
+     seed 32: supplies sup-1796167889774-4 lost: last put by phone at 78646s, kept del by phone2 at 75927s
+     seed 81: log app-1796144481000-2 lost: last put by phone at 49386s, kept del by dash at 13186s
+   no-settle:
+     seed 34: still changing after 12 rounds of syncs
+     seed 48: still changing after 12 rounds of syncs
+     seed 54: still changing after 12 rounds of syncs
+     seed 64: still changing after 12 rounds of syncs
+   devices-differ:
+     seed 34: phone differs from HA after settle: 1 log
+     seed 34: phone2 differs from HA after settle: 1 deleted
+     seed 48: phone differs from HA after settle: 1 tanks, 1 log, 2 supplies, 1 deleted
+     seed 48: phone2 differs from HA after settle: 2 deleted
+   counts-off:
+     seed 77: after settle a recount still changes P1 Tank: Recounted Guppy In P1 Tank: 6 → 5
+     seed 81: after settle a recount still changes P1 Tank ~2: 
+     seed 102: after settle a recount still changes P1 Tank, P2 Tank ~5: Recounted Guppy In P1 Tank: 13 → 9 · Recounted Guppy In P2 Tank ~5: 24 → 15
+     seed 126: after settle a recount still changes P1 Tank, P2 Tank: Kept Guppy In P1 Tank (Logged Since It Was Removed)
+   data-lost:
+     seed 250: log ha-1796223013840 lost: last put by dash at 78363s, no matching change

@@ -1,0 +1,7 @@
+Supplies: + on Flakes (stays on main page): focused before = button{"supinc":"u-s1"} → after = button{"supinc":"u-s1"}
+Supplies: − on Flakes: focused before = button{"supdec":"u-s1"} → after = button{"supdec":"u-s1"}
+Open tank popup: focused before = button{"open":"u-c40"} → after = div#mtitle
+Tank popup: 🍽️ Fed: focused before = button{"feed":"1"} → after = div#mtitle
+Tank popup: graph parameter pH (aria-pressed): focused before = button{"wp":"ph"} → after = button{"wp":"ph"}
+Tank popup: ✕ on a log line (arms 'Tap Again'): focused before = button{"del":"local-mxut8orw-1-32btg2","eid":"todo.fish_log","label":"2026-12-19 · Community 40g · Fed · Flakes","said":"Sat, Dec 19 · Community 40g · Fed · Flakes"} → after = button{"del":"local-mxut8orw-1-32btg2","eid":"todo.fish_log","label":"2026-12-19 · Community 40g · Fed · Flakes","said":"Sat, Dec 19 · Community 40g · Fed · Flakes"}
+Tank popup: Archive (arms 'Tap Again To Archive'): focused before = button#archbtn → after = button#archbtn

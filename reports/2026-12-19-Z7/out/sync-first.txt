@@ -1,0 +1,12 @@
+plan shown after 285 ms: "First sync. This is what it will do: • Home Assistant: 200 tanks added, 50000 log entries added, 100 supplies added • This phone: no changes If it changes or removes anything on this phone, a copy of "
+  7 s: 6149 messages, HA log 5944
+  17 s: 15154 messages, HA log 14949
+  27 s: 24158 messages, HA log 23953
+  37 s: 33035 messages, HA log 32830
+  47 s: 41948 messages, HA log 41743
+  60 s: 50309 messages, HA log 50000
+OK → "✅ Synced With Home Assistant 7:01 PM" in 60.2 s here, 50309 messages one after another, 22.7 MB sent
+  at a 30 ms round trip (home Wi-Fi to Nabu Casa or a remote URL), the waiting alone is 25 min, before Home Assistant's own time to save each item
+  at a 80 ms round trip (home Wi-Fi to Nabu Casa or a remote URL), the waiting alone is 67 min, before Home Assistant's own time to save each item
+  at a 150 ms round trip (home Wi-Fi to Nabu Casa or a remote URL), the waiting alone is 126 min, before Home Assistant's own time to save each item
+HA now: 200 tanks, 50000 log entries

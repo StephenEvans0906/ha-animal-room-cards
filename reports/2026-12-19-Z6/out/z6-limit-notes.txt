@@ -1,0 +1,10 @@
+paste import into an empty free phone: 8 active tanks; msg: ✅ Imported 8 tanks, 0 log entries and 0 supplies.
+file import (Replace Everything over 3) in a free build: button "Replace Everything", now 9 active; msg: ✅ Imported 9 tanks, 0 log entries and 0 supplies. Changed your mind? Undo Last Import is on this page.
+Undo Last Import: 1 → 9 active; msg: ✅ Phone restored to before the last import: 9 tanks, 0 log entries, 0 supplies. Photos aren't changed.
+Restore Automatic Backup (7 tanks) in a free build: now 7 active; msg: ✅ Restored the automatic backup from Dec 18, 2026, 5:06 PM: 7 tanks, 0 log entries, 0 supplies.
+sync with an HA that has 8 tanks (phone had 1), free build: syncline "⚠️ Sync Is Waiting For Your OK (Tap Here)" → now 9 active; msg: ✅ Synced. Home Assistant 1 tank added; this phone 8 tanks added.
+renamed 3 of 3 sample tanks; they still say sample:true,true,true; counted 0
+after adding 5 real tanks and Clear Samples: 8 active (toast "✅ Samples Cleared · Kept Mine 1 And Mine 2 And Mine 3 (Only Your Own Entries Kept)")
+backup with 12 tanks marked "sample": counted 0; then 5 more added; usable tanks: 17
+log on an imported "sample" tank: works
+script fish_tank_update add on the phone at 5 tanks: {"ok":true,"summary":"Added Direct"} (the limit lives in the card only)

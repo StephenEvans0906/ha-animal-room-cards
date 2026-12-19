@@ -1,0 +1,54 @@
+what | text | width px | scale | text px | room px | fits
+---|---|---|---|---|---|---
+Armed delete on a log line (nowrap) + ✏️ 40px | Tap Again To Delete | 320 | 1 | 139 | 212 | ok | 
+Armed delete on a log line (nowrap) + ✏️ 40px | Tap Again To Delete | 320 | 2 | 277 | 212 | OVER | 
+Armed delete on a log line (nowrap) + ✏️ 40px | Tap Again To Delete | 412 | 1 | 139 | 304 | ok | 
+Armed delete on a log line (nowrap) + ✏️ 40px | Tap Again To Delete | 412 | 2 | 277 | 304 | ok | 
+'💧 Change All Shrimp Tanks' (.sect2 > button nowrap, .85em) | 💧 Change All Shrimp Tanks | 320 | 1 | 184 | 242 | ok | 
+'💧 Change All Shrimp Tanks' (.sect2 > button nowrap, .85em) | 💧 Change All Shrimp Tanks | 320 | 2 | 369 | 242 | OVER | 
+'💧 Change All Shrimp Tanks' (.sect2 > button nowrap, .85em) | 💧 Change All Shrimp Tanks | 412 | 1 | 184 | 334 | ok | 
+'💧 Change All Shrimp Tanks' (.sect2 > button nowrap, .85em) | 💧 Change All Shrimp Tanks | 412 | 2 | 369 | 334 | OVER | 
+Quick button word 'Easy Green' (one of three columns) | Easy Green | 320 | 1 | 88 | 77 | OVER | breaks mid-word when OVER
+Quick button word 'Easy Green' (one of three columns) | Easy Green | 320 | 2 | 176 | 77 | OVER | breaks mid-word when OVER
+Quick button word 'Easy Green' (one of three columns) | Easy Green | 412 | 1 | 88 | 107 | ok | breaks mid-word when OVER
+Quick button word 'Easy Green' (one of three columns) | Easy Green | 412 | 2 | 176 | 107 | OVER | breaks mid-word when OVER
+Quick button word 'Paraguard' (one of three columns) | Paraguard | 320 | 1 | 80 | 77 | OVER | breaks mid-word when OVER
+Quick button word 'Paraguard' (one of three columns) | Paraguard | 320 | 2 | 159 | 77 | OVER | breaks mid-word when OVER
+Quick button word 'Paraguard' (one of three columns) | Paraguard | 412 | 1 | 80 | 107 | ok | breaks mid-word when OVER
+Quick button word 'Paraguard' (one of three columns) | Paraguard | 412 | 2 | 159 | 107 | OVER | breaks mid-word when OVER
+Quick button word 'Excel' (one of three columns) | Excel | 320 | 1 | 41 | 77 | ok | breaks mid-word when OVER
+Quick button word 'Excel' (one of three columns) | Excel | 320 | 2 | 83 | 77 | OVER | breaks mid-word when OVER
+Quick button word 'Excel' (one of three columns) | Excel | 412 | 1 | 41 | 107 | ok | breaks mid-word when OVER
+Quick button word 'Excel' (one of three columns) | Excel | 412 | 2 | 83 | 107 | ok | breaks mid-word when OVER
+Quick button word 'Filter' (one of three columns) | Filter | 320 | 1 | 39 | 77 | ok | breaks mid-word when OVER
+Quick button word 'Filter' (one of three columns) | Filter | 320 | 2 | 79 | 77 | OVER | breaks mid-word when OVER
+Quick button word 'Filter' (one of three columns) | Filter | 412 | 1 | 39 | 107 | ok | breaks mid-word when OVER
+Quick button word 'Filter' (one of three columns) | Filter | 412 | 2 | 79 | 107 | ok | breaks mid-word when OVER
+Quick button word 'Dosed' (one of three columns) | Dosed | 320 | 1 | 50 | 77 | ok | breaks mid-word when OVER
+Quick button word 'Dosed' (one of three columns) | Dosed | 320 | 2 | 99 | 77 | OVER | breaks mid-word when OVER
+Quick button word 'Dosed' (one of three columns) | Dosed | 412 | 1 | 50 | 107 | ok | breaks mid-word when OVER
+Quick button word 'Dosed' (one of three columns) | Dosed | 412 | 2 | 99 | 107 | ok | breaks mid-word when OVER
+Money '−$1,234.56' (.neg nowrap) | −$1,234.56 | 320 | 1 | 82 | 202 | ok | 
+Money '−$1,234.56' (.neg nowrap) | −$1,234.56 | 320 | 2 | 165 | 202 | ok | 
+Money '−$1,234.56' (.neg nowrap) | −$1,234.56 | 412 | 1 | 82 | 272 | ok | 
+Money '−$1,234.56' (.neg nowrap) | −$1,234.56 | 412 | 2 | 165 | 272 | ok | 
+Edit Tank title next to Save + ✕ (title gets the rest) | Edit Community 40 Breeder | 320 | 1 | 288 | 144 | OVER | title wraps (flex-wrap on .mhead)
+Edit Tank title next to Save + ✕ (title gets the rest) | Edit Community 40 Breeder | 320 | 2 | 577 | 144 | OVER | title wraps (flex-wrap on .mhead)
+Edit Tank title next to Save + ✕ (title gets the rest) | Edit Community 40 Breeder | 412 | 1 | 288 | 236 | OVER | title wraps (flex-wrap on .mhead)
+Edit Tank title next to Save + ✕ (title gets the rest) | Edit Community 40 Breeder | 412 | 2 | 577 | 236 | OVER | title wraps (flex-wrap on .mhead)
+Tile status 'WC Overdue 12d · Next Feed Due Today' | WC Overdue 12d | 320 | 1 | 129 | 232 | ok | 
+Tile status 'WC Overdue 12d · Next Feed Due Today' | WC Overdue 12d | 320 | 2 | 257 | 232 | OVER | 
+Tile status 'WC Overdue 12d · Next Feed Due Today' | WC Overdue 12d | 412 | 1 | 129 | 324 | ok | 
+Tile status 'WC Overdue 12d · Next Feed Due Today' | WC Overdue 12d | 412 | 2 | 257 | 324 | ok | 
+Header button '🧾 Purchase' | 🧾 Purchase | 320 | 1 | 83 | 262 | ok | 
+Header button '🧾 Purchase' | 🧾 Purchase | 320 | 2 | 165 | 262 | ok | 
+Header button '🧾 Purchase' | 🧾 Purchase | 412 | 1 | 83 | 354 | ok | 
+Header button '🧾 Purchase' | 🧾 Purchase | 412 | 2 | 165 | 354 | ok | 
+Header button '💵 Sale' | 💵 Sale | 320 | 1 | 49 | 262 | ok | 
+Header button '💵 Sale' | 💵 Sale | 320 | 2 | 97 | 262 | ok | 
+Header button '💵 Sale' | 💵 Sale | 412 | 1 | 49 | 354 | ok | 
+Header button '💵 Sale' | 💵 Sale | 412 | 2 | 97 | 354 | ok | 
+Header button '➕ Tank' | ➕ Tank | 320 | 1 | 52 | 262 | ok | 
+Header button '➕ Tank' | ➕ Tank | 320 | 2 | 105 | 262 | ok | 
+Header button '➕ Tank' | ➕ Tank | 412 | 1 | 52 | 354 | ok | 
+Header button '➕ Tank' | ➕ Tank | 412 | 2 | 105 | 354 | ok | 

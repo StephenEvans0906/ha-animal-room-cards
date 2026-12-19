@@ -1,0 +1,8 @@
+seed 20: FAIL at step 820: replay qt-2 7/Neon Tetra: shows 10, 2 entries replay to 0 [2026-07-09 added 7, 2026-07-10 loss 7]
+    815 move 7 Neon Tetra planted-20 0 → qt-2 7: ok
+    816 remove 2026-06-27 sale Otocinclus 9: ok
+    817 archive Rack A 7: true
+    818 move 5 Cherry Shrimp qt-2 7 → Display 2: ok
+    819 edit refused by the editor (move)
+    820 move 7 Neon Tetra qt-2 7 → Rack A 5: ok
+TOTAL 117821 logic steps in 40 sessions, 704 s; failures: {"replay qt-# #/Neon Tetra: shows #, # ent":[20]}; known findings hit (session went on): {"K2":90,"K3":14}

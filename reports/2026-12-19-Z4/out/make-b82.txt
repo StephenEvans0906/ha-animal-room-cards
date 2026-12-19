@@ -1,0 +1,83 @@
+build 82 (6ca9a80) photos=false plants2=false
+• [build 82] Add tank Planted 40
+    toast: ✅ Reminders Every 7 Days
+    toast: ✅ Added Planted 40 · 2 Added Entries
+• [build 82] Add tank Shrimp 10
+    toast: ✅ Added Shrimp 10 · 2 Added Entries
+• [build 82] Add tank Quarantine 5
+    toast: ✅ Added Quarantine 5 · 1 Added Entry
+• [build 82] Add tank Old 20
+    toast: ✅ Added Old 20 · 1 Added Entry
+• [build 82] Planted 40: 🍽️ Fed
+    toast: ✅ Logged: Wed, Dec 2 · Planted 40 · Fed
+• [build 82] Shrimp 10: 🍽️ Fed
+    toast: ✅ Logged: Wed, Dec 2 · Shrimp 10 · Fed
+• [build 82] Planted 40: 🍽️ Fed
+    toast: ✅ Logged: Fri, Dec 4 · Planted 40 · Fed
+• [build 82] Shrimp 10: 🍽️ Fed
+    toast: ✅ Logged: Fri, Dec 4 · Shrimp 10 · Fed
+• [build 82] Planted 40: 🧪 Easy Green
+    toast: ✅ Logged: Fri, Dec 4 · Planted 40 · Dose · Easy Green · 2
+• [build 82] Planted 40: 🍽️ Fed
+    toast: ✅ Logged: Sun, Dec 6 · Planted 40 · Fed
+• [build 82] Shrimp 10: 🍽️ Fed
+    toast: ✅ Logged: Sun, Dec 6 · Shrimp 10 · Fed
+• [build 82] Planted 40: 🍽️ Fed
+    toast: ✅ Logged: Tue, Dec 8 · Planted 40 · Fed
+• [build 82] Shrimp 10: 🍽️ Fed
+    toast: ✅ Logged: Tue, Dec 8 · Shrimp 10 · Fed
+• [build 82] Planted 40: 🧪 Easy Green
+    toast: ✅ Logged: Tue, Dec 8 · Planted 40 · Dose · Easy Green · 2
+• [build 82] Planted 40: 🍽️ Fed
+    toast: ✅ Logged: Thu, Dec 10 · Planted 40 · Fed
+• [build 82] Shrimp 10: 🍽️ Fed
+    toast: ✅ Logged: Thu, Dec 10 · Shrimp 10 · Fed
+• [build 82] Planted 40: 🍽️ Fed
+    toast: ✅ Logged: Sat, Dec 12 · Planted 40 · Fed
+• [build 82] Shrimp 10: 🍽️ Fed
+    toast: ✅ Logged: Sat, Dec 12 · Shrimp 10 · Fed
+• [build 82] Planted 40: 🧪 Easy Green
+    toast: ✅ Logged: Sat, Dec 12 · Planted 40 · Dose · Easy Green · 2
+• [build 82] Planted 40: 📊 Test (nitrate 20, pH 6.8)
+    toast: ✅ Logged: Sun, Dec 6 · Planted 40 · Test · pH 6.8 · Nitrate 20 ppm
+• [build 82] Planted 40: 💧 30% WC
+    toast: ✅ Logged: Sun, Dec 6 · Planted 40 · Water Change · 30%
+• [build 82] Planted 40: 🧽 Filter (all)
+    toast: ✅ Logged: Sun, Dec 6 · Planted 40 · Filter Clean
+• [build 82] Planted 40: ✂️ Trim Rotala
+    toast: ✅ Logged: Sun, Dec 6 · Planted 40 · Trim
+• [build 82] Planted 40: Loss: 1 Neon Tetra
+    toast: ✅ Logged: Sun, Dec 6 · Planted 40 · Loss · Neon Tetra · 1
+• [build 82] Shrimp 10: Birth: 15 Cherry Shrimp
+    toast: ✅ Logged: Tue, Dec 8 · Shrimp 10 · Birth · Cherry Shrimp · 15
+• [build 82] Shrimp 10: Sale: 5 Cherry Shrimp to Club, $15
+    toast: ✅ Logged: Tue, Dec 8 · Shrimp 10 · Sale · Cherry Shrimp · 5 · $15
+• [build 82] Quarantine 5: ↪️ Move 4 Harlequin Rasbora → Planted 40
+    toast: ✅ Moved 4 Harlequin Rasbora To Planted 40
+• [build 82] Purchase: Seachem Flourish $12.99
+    toast: ✅ Logged: Thu, Dec 10 · General · Purchase · Seachem Flourish · $12.99
+• [build 82] Supply: Seachem Prime, 1, low at 1
+    toast: ✅ Added Seachem Prime
+• [build 82] Planted 40: ✏️ Edit Tank
+    toast: ✅ Saved Planted 40 · Count Logged
+• [build 82] Shrimp 10: ✏️ Edit Tank
+    toast: ✅ Saved Shrimp 10
+• [build 82] Shrimp 10: ✏️ Edit Tank
+    toast: ⚠️ Count For Cherry Shrimp Must Be A Whole Number
+• [build 82] Planted 40: Edit Entry: Loss → 2026-12-05
+    toast: ✅ Saved: Sat, Dec 5 · Planted 40 · Loss · Neon Tetra · 1
+• [build 82] Planted 40: delete a Fed entry
+    toast: 🗑️ Deleted: Sat, Dec 12 · Planted 40 · Fed
+• [build 82] Old 20: 🗄️ Archive (twice)
+    toast: ✅ Archived Old 20
+• [build 82] ⬇️ Export
+• [build 82] Full Backup → Share
+    toast: ✅ Shared siphon-backup-2026-12-12.json
+
+backup exports/siphon-backup-2026-12-12.json: 16.1 KB, version=1, 4 tanks, 31 log, 1 supplies, 1 deleted, photos=0
+  Planted 40: [["Neon Tetra",11],["Otocinclus",5],["Harlequin Rasbora",4]] plants2=- note=yes quar=false
+  Shrimp 10: [["Cherry Shrimp",30],["Nerite",2]] plants2=- note=yes quar=false
+  Quarantine 5: [["Harlequin Rasbora",4]] plants2=- note=no quar=false
+  Old 20 (archived): [["Zebra Danio",5]] plants2=- note=no quar=false
+  log types: {"added":7,"feed":11,"dose":3,"test":1,"wc":1,"filter":1,"trim":1,"loss":2,"birth":1,"sale":1,"expense":1,"count":1}
+  steps that didn't run: none

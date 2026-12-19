@@ -1,0 +1,25 @@
+FAILS 1 edit after delete (edit on phone2): kept
+      after the offline phone's sync Prime came back on it (edit is newer: right); after everyone synced: {"HA":false,"phone":false,"phone2":false} (expected all true: the edit is 30 min newer than the delete, clocks agree)
+FAILS 1 edit after delete (edit on dash): kept
+      after the offline phone's sync Prime came back on it (edit is newer: right); after everyone synced: {"HA":false,"phone":false,"phone2":false} (expected all true: the edit is 30 min newer than the delete, clocks agree)
+FAILS 2a Edit Tank change kept when the other device logs on the tank
+      dashboard logged: true; after sync HA wcDays=7 food=flakes, phone wcDays=7 food=flakes (expected 3 / repashy); Cherry Shrimp 26 (expected 26)
+FAILS 2b deleted filter clean: last-cleaned stays put back
+      filter logged true; after the delete the phone showed last cleaned 2026-11-01; after sync the tank says 2026-12-09 with no filter entry left in the log (expected 2026-11-01)
+FAILS 3 two phones settle (no endless sync/recount loop)
+      12 syncs alternating (as the 4-second timers after each recount do): 32 HA writes, 6 follow-up syncs asked; the last two:
+      phone: toHA=1 toPhone=1 toast "↩️ After Sync: Kept Guppy In P1 Tank (Logged Since It Was Removed)"
+      phone2: toHA=1 toPhone=1 toast "↩️ After Sync: Kept Guppy In P1 Tank (Logged Since It Was Removed)"
+FAILS 4 a dashboard edit made during a phone sync is kept (it is newer)
+      dashboard saved while the phone read its last list; after the sync HA note = "phone wording", phone = "phone wording" (expected the dashboard's newer wording)
+FAILS 5 dashboard supply save with a lost reply
+      card says "⚠️ Not Saved: Connection lost"; Home Assistant holds 1 supply
+FAILS 5b dashboard supply delete with a lost reply
+      card says "⚠️ Couldn't delete: Connection lost"; HA: supply gone, 0 deletion records
+FAILS 7 Replace Everything finishes in one approved sync
+      HA held 2 deletion records for the water change; first sync: review (match this phone), OK: done left=["1 deleted"]; sync-state after it: {"phoneWins":true,"base":false}; next automatic sync: review (match this phone again); after OK the dashboard's later feed entry is removed from Home Assistant
+FAILS 6 a timed-out add that HA finishes late is not doubled
+      first sync: error Home Assistant stopped answering.; retry done; HA now holds the Added entry 2 times (same id); notes on the next sync: ["1 duplicate log item in Home Assistant"]; after a dashboard Loss of 1 the dashboard says Neon 9 (expected 4); after the phone syncs: phone 4, HA 9
+FAILS 6b a sync cut off between its adds and removes leaves no duplicate
+      phone2's sync: error Connection lost; phone's: error Connection lost; its retry: done, notes ["1 duplicate supply in Home Assistant"]; Home Assistant now holds Prime 2 times under one id (left alone by every later sync)
+11 case(s) FAIL

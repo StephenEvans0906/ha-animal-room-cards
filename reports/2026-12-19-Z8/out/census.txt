@@ -1,0 +1,87 @@
+Distinct strings: 1246
+
+--- Label-like text not in Title Case (≤ 6 words, not a sentence) ---
+  [text div.muted] "No tanks yet." → tanks, yet   @ extra-screens: welcome (empty phone); extra-screens: after clear samples; ha-user: phone: first open (owner, empty phone) (+4)
+  [text span] "$25 from 1 sale" → sale   @ extra-screens: sample money
+  [text span] "$25 in (10 sold) · $30 Spent ·" → sold   @ extra-screens: sample money
+  [text span] "$25 · last Dec 19" → last   @ extra-screens: sample money
+  [text span] "$26 from 2 sales" → sales   @ extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026) (+1)
+  [text span] "$6 in (2 sold) · $25 Spent ·" → sold   @ extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026) (+1)
+  [text span] "$20 in (5 sold) · $40 Spent ·" → sold   @ extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026) (+1)
+  [text span] "$20 · last Dec 19" → last   @ extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026) (+1)
+  [text span] "$6 · last Dec 19" → last   @ extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026) (+1)
+  [text span] "20 stems" → stems   @ extra-screens: search "dec 19"; extra-screens: search "java"; extra-screens: graph open (+24)
+  [text span] "Rotala Rotundifolia, Java Fern · 20 stems" → stems   @ extra-screens: plant history
+  [text div.muted] "Nothing logged yet." → logged, yet   @ extra-screens: planned tank popup; extra-screens: next morning: tank popup; walk1: QT popup, empty (+1)
+  [text div.muted] "5 active, 0 archived" → active, archived   @ extra-screens: data page; extra-screens: reminders on; extra-screens: pro preview free (+2)
+  [text div.muted] "No Email App? Write To test@example.invalid" → test@example.invalid   @ extra-screens: data page; extra-screens: reminders on; extra-screens: pro preview free (+3)
+  [text div.muted] "Showing the newest 12 of 114" → newest   @ ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+11)
+  [option option] "pinches" → pinches   @ ha-user: dashboard: Planted 40 log form feed; ha-user: dashboard: Shrimp 10 log form feed; ha-user: dashboard: Quarantine 5 log form feed (+3)
+  [option option] "pellets" → pellets   @ ha-user: dashboard: Planted 40 log form feed; ha-user: dashboard: Shrimp 10 log form feed; ha-user: dashboard: Quarantine 5 log form feed (+3)
+  [option option] "cubes" → cubes   @ ha-user: dashboard: Planted 40 log form feed; ha-user: dashboard: Shrimp 10 log form feed; ha-user: dashboard: Quarantine 5 log form feed (+3)
+  [option option] "wafers" → wafers   @ ha-user: dashboard: Planted 40 log form feed; ha-user: dashboard: Shrimp 10 log form feed; ha-user: dashboard: Quarantine 5 log form feed (+3)
+  [option option] "scoops" → scoops   @ ha-user: dashboard: Planted 40 log form feed; ha-user: dashboard: Shrimp 10 log form feed; ha-user: dashboard: Quarantine 5 log form feed (+3)
+  [option option] "tablets" → tablets   @ ha-user: dashboard: Planted 40 log form feed; ha-user: dashboard: Planted 40 log form treat; ha-user: dashboard: Planted 40 log form dose (+24)
+  [option option] "drops" → drops   @ ha-user: dashboard: Planted 40 log form treat; ha-user: dashboard: Planted 40 log form dose; ha-user: dashboard: Planted 40 plant review (+18)
+  [option option] "pumps" → pumps   @ ha-user: dashboard: Planted 40 log form treat; ha-user: dashboard: Planted 40 log form dose; ha-user: dashboard: Planted 40 plant review (+18)
+  [option option] "capfuls" → capfuls   @ ha-user: dashboard: Planted 40 log form treat; ha-user: dashboard: Planted 40 log form dose; ha-user: dashboard: Planted 40 plant review (+18)
+  [text span] "Rotala rotundifolia" → rotundifolia   @ ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+  [text span.muted] "from the club auction" → from, club, auction   @ ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+  [text span] "Ludwigia sp. 'Super Red'" → sp   @ ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+  [text span] "Hygrophila polysperma" → polysperma   @ ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+  [text span] "Vallisneria spiralis" → spiralis   @ ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+  [text span.muted] "x3" → x3   @ ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+  [text span] "Cryptocoryne wendtii" → wendtii   @ ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+  [text span.muted] "brown" → brown   @ ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+  [text span] "Anubias nana petite" → nana, petite   @ ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+  [text span] "Java fern" → fern   @ ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+  [text span] "Monte Carlo carpet" → carpet   @ ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+  [text span] "Staurogyne repens" → repens   @ ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+  [text span.muted] "added Oct. 31" → added   @ ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+  [text span] "red root floaters" → red, root, floaters   @ ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+  [text span] "salvinia" → salvinia   @ ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+  [text div.muted] "Showing the newest 12 of 115" → newest   @ ha-user: dashboard: Shrimp 10 popup; ha-user: dashboard: Shrimp 10 log form wc; ha-user: dashboard: Shrimp 10 log form test (+13)
+  [text span] "Java moss" → moss   @ ha-user: dashboard: Shrimp 10 plant review; ha-user: dashboard: Shrimp 10 Edit Tank; ha-user: phone: phone plant review
+  [text span] "Buce sp." → sp   @ ha-user: dashboard: Shrimp 10 plant review; ha-user: dashboard: Shrimp 10 Edit Tank; ha-user: phone: phone plant review
+  [text span] "Marimo balls" → balls   @ ha-user: dashboard: Shrimp 10 plant review; ha-user: dashboard: Shrimp 10 Edit Tank; ha-user: phone: phone plant review
+  [text span.muted] "x4" → x4   @ ha-user: dashboard: Shrimp 10 plant review; ha-user: dashboard: Shrimp 10 Edit Tank; ha-user: phone: phone plant review
+  [text span] "hornwort" → hornwort   @ ha-user: dashboard: Shrimp 10 plant review; ha-user: dashboard: Shrimp 10 Edit Tank; ha-user: phone: phone plant review
+  [text span.muted] "floating, needs trimming every week" → floating, needs, trimming, every, week   @ ha-user: dashboard: Shrimp 10 plant review; ha-user: dashboard: Shrimp 10 Edit Tank; ha-user: phone: phone plant review
+  [text div.muted] "Showing the newest 12 of 104" → newest   @ ha-user: dashboard: Quarantine 5 popup; ha-user: dashboard: Quarantine 5 log form wc; ha-user: dashboard: Quarantine 5 log form test (+11)
+  [text span] "$90 from 6 sales" → sales   @ ha-user: dashboard: moneyopen
+  [text span] "$90 in (30 sold)" → sold   @ ha-user: dashboard: moneyopen
+  [text span.badge] "repeat ×3" → repeat   @ ha-user: dashboard: moneyopen
+  [text span] "$45 · last Oct 18" → last   @ ha-user: dashboard: moneyopen
+  [text span] "$45 · last Nov 17" → last   @ ha-user: dashboard: moneyopen
+  [text span.muted] "Every entry, one row each (340)" → entry, one, row, each   @ ha-user: dashboard: exportopen
+  [text span.muted] "Every entry, one row each (12)" → entry, one, row, each   @ walk2: ⬇️ Export
+  [text div.muted] "3 active, 0 archived" → active, archived   @ walk2: data page
+
+--- Spoken names (aria-label) and placeholders not in Title Case ---
+  [aria] "Livestock name" → name   @ extra-screens: after archive; ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank (+12)
+  [aria] "Count (blank if unknown)" → blank, unknown   @ extra-screens: after archive; ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank (+12)
+  [aria] "Remove row" → row   @ extra-screens: after archive; ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank (+12)
+  [aria] "Paid for these (optional)" → these, optional   @ extra-screens: after archive; ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank (+12)
+  [placeholder] "e.g. Cherry shrimp" → shrimp   @ extra-screens: after archive; ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank (+12)
+  [aria] "Reminder time" → time   @ extra-screens: data page; extra-screens: reminders on; walk2: data page
+  [aria] "Backup text" → text   @ extra-screens: paste box; extra-screens: paste junk
+  [placeholder] "Paste the backup here" → backup, here   @ extra-screens: paste box; extra-screens: paste junk
+  [aria] "One less Seachem Prime" → less   @ ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc (+57)
+  [aria] "One more Seachem Prime" → more   @ ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc (+57)
+  [placeholder] "Log or ask anything…" → ask, anything   @ ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc (+50)
+  [placeholder] "e.g. 20 stems, 10 sold" → stems, sold   @ ha-user: dashboard: Planted 40 log form trim; ha-user: dashboard: Shrimp 10 log form trim; ha-user: dashboard: Quarantine 5 log form trim (+7)
+  [placeholder] "e.g. Blue Dreams, API kit" → kit   @ ha-user: dashboard: saleopen; walk2: 💵 Sale
+  [placeholder] "optional" → optional   @ ha-user: dashboard: supadd; walk2: ➕ Supply; walk2: supply form
+  [aria] "Home Assistant address" → address   @ ha-user: phone: Phone Data, signed out
+  [aria] "Equipment name" → name   @ walk1: plant editor; walk1: add tank form filled; walk2: edit Planted 20 (+1)
+  [aria] "Clean every how many days" → every, how, many, days   @ walk1: plant editor; walk1: add tank form filled; walk2: edit Planted 20 (+1)
+  [aria] "Water value" → value   @ walk1: plant editor; walk1: add tank form filled; walk1: edit tank (existing) (+4)
+  [placeholder] "Something else (optional)" → else, optional   @ walk1: trim form; walk2: Planted 20 log form: trim; walk2: edit entry (Planted 20) (+2)
+  [placeholder] "How many" → many   @ walk1: move form; walk1: move quarantine warning; walk2: move from Planted 20 (+2)
+
+--- Jargon, ids, ISO dates, old names ---
+  [text] "⚠️ That isn't a Siphon backup (not readable JSON)." → file-format jargon: JSON   @ extra-screens: paste junk
+  [text] "🐟 Fish Room" → old name: Fish Room   @ ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc (+50)
+  [text] "Spreadsheet files (CSV) open in Excel, Google Sheets or Numbers." → file-format jargon: CSV   @ ha-user: dashboard: exportopen; walk2: ⬇️ Export
+  [text] "Tanks, Log, Supplies And Page Settings (JSON)" → file-format jargon: JSON   @ ha-user: dashboard: exportopen
+  [text] "Tanks, Log, Supplies And Photos (JSON)" → file-format jargon: JSON   @ walk2: ⬇️ Export

@@ -1,0 +1,34 @@
+
+=== Play build (Pro off), fresh phone, imports the build 85 backup (4 tanks) ===
+  Pro: false | data page says: Siphon Free: up to 5 tanks and this year in Money.
+  Backup Found 4Tanks 32Log Entries 1Supplies 3 active, 1 archived · made Dec 12, 2026, 9:00 PM · 3 photos (added to this phone's photos; none are removed) CancelImport
+  Import → ✅ Imported 4 tanks, 32 log entries and 1 supply. 3 photos restored.
+  prompts []
+  tanks on the phone: 4
+  main page: 🐟 Siphon3 WC Due · 1 Supply Low3 tanks. Tap one to log or see its setup. 🧾 Purchase💵 Sale🔍➕ Tank
+  Pro / Free wording on the main page: []
+  tanks that open: 4 | toasts while opening: []
+  Fed logged on 3 tanks; not: []
+  Money: Money✕ This Year (2026)In (2026)$15 from 1 saleSpent (2026)$12.99Net (2026)+$2.01Every SaleDecember 2026 · $15Cherry Shrimp × 5$15Dec 8 · Shrimp 10 · → Club ✏️✕By TankShrimp 10$15 in (5 sold)Dec 8General$12.99 SpentSpending By CategoryOther$12.99Every Purchase (1)Seachem Flourish$12.99Dec 10 · Gener
+  Export popup: Export✕ Spreadsheet files (CSV) open in Excel, Google Sheets or Numbers. Full LogEvery entry, one row each (35)ShareCopy Sales & PurchasesOne Year, For Taxes2026ShareCopy Full BackupTanks, Log, Supplies And Photos (JSON)ShareCopy Photos Stay On This Device (Included In Exported Backups)
+  Full Backup: ["✅ Shared siphon-backup-2026-12-19.json"]
+  ➕ Tank: [] | Add A TankSave✕ Name GroupFishAmphibianInvertShrimpOther Planned (Not Set Up Yet) Water Change Reminders?🔔 Remind Me Every 7 Days📋 Just Track (No Reminders) Water Change Every (Days)Blank or 0: no r
+
+=== Play build (Pro off), fresh phone, imports the build 81 backup (12 tanks) ===
+  Pro: false | data page says: Siphon Free: up to 5 tanks and this year in Money.
+  Backup Found 12Tanks 1917Log Entries 5Supplies 11 active, 1 archived · made Dec 19, 2026, 7:53 PM CancelImport
+  Import → ✅ Imported 12 tanks, 1917 log entries and 5 supplies.
+  prompts []
+  tanks on the phone: 12
+  main page: 🐟 Siphon5 WC Due · Gear Due On 1 Tank · 3 Supplies Low10 tanks + 1 planned. Tap one to log or see its setup. 🧾 Purchase💵 Sale🔍➕ Tank
+  Pro / Free wording on the main page: []
+  tanks that open: 12 | toasts while opening: []
+  Fed logged on 10 tanks; not: ["Planned 125: no Fed button (Planned 125✕ Planned 📷 Add Photo▶️ Start This Tank StatusLast Water Change— Last Filter Clean— Last Tested— Last Fed— S)"]
+  >>> CHECK: build 81 backup (12 tanks): logging refused on 1 tanks
+  Money: Money✕ This Year (2026) · ⭐ Past Years With Siphon ProIn (2026)$873 from 24 salesSpent (2026)$1,655Net (2026)−$782Every SaleDecember 2026 · $44Ricefish × 5$20Dec 9 · Pond Tub · → Marketplace ✏️✕Cherry Shrimp × 3$24Dec 3 · Shrimp Rack 1 · → LFS trade ✏️✕November 2026 · $11Guppy × 6$11Nov 15 · Guppy G
+  Export popup: Export✕ Spreadsheet files (CSV) open in Excel, Google Sheets or Numbers. Full LogEvery entry, one row each (1927)ShareCopy Sales & PurchasesOne Year, For Taxes202620252024ShareCopy Full BackupTanks, Log, Supplies And Photos (JSON)ShareCopy Photos Stay On This Device (Included In Exported Backups)
+  Full Backup: ["✅ Shared siphon-backup-2026-12-19.json"]
+  ➕ Tank: [] | ⭐ Siphon Pro✕ Siphon Free covers 5 tanks, and you have 11 active. Siphon Pro unlocks unlimited tanks, past years in Money and phone reminders, for one payment. Or archive a tank you no longer use to f
+
+flagged (1):
+  CHECK: build 81 backup (12 tanks): logging refused on 1 tanks

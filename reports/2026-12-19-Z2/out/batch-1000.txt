@@ -1,0 +1,18 @@
+seed 1000: 300 steps, 45 s, ok
+   known: {"K1-addtank-wrong-tank":1}
+seed 1001: 300 steps, 44 s, ok
+seed 1002: 300 steps, 46 s, ok
+seed 1003: 300 steps, 47 s, ok
+seed 1004: 300 steps, 45 s, ok
+seed 1005: 300 steps, 46 s, ok
+seed 1006: 300 steps, 44 s, ok
+   known: {"K2-trigger (deleted ex-livestock entry)":2}
+seed 1007: 300 steps, 41 s, ok
+   notes: asked to remove app-1777651786807 but it is still there (toast: ) ;; asked to remove app-1777651820494 but it is still there (toast: ) ;; asked to remove app-1777921893893 but it is still there (toast: )
+seed 1008: 300 steps, 41 s, ok
+seed 1009: 300 steps, 41 s, ok
+seed 1010: 300 steps, 42 s, ok
+seed 1011: 300 steps, 46 s, ok
+   known: {"K2-trigger (deleted ex-livestock entry)":1}
+TOTAL 3600 steps in 12 sessions, 528 s; failures by invariant: {}
+actions: {"plants":{"n":76,"skip":38},"undo":{"n":278,"skip":192},"logLivestock":{"n":723,"skip":8},"editTank":{"n":297,"skip":2},"editEntry":{"n":293,"skip":21},"deleteEntry":{"n":209,"skip":19},"search":{"n":44,"skip":0},"logOther":{"n":282,"skip":5},"photo":{"n":73,"skip":13},"purchase":{"n":96,"skip":0},"move":{"n":278,"skip":5},"money":{"n":41,"skip":0},"sale":{"n":125,"skip":0},"addTank":{"n":213,"skip":37},"supply":{"n":107,"skip":0},"restart":{"n":61,"skip":0},"day":{"n":83,"skip":0},"importNew":{"n":22,"skip":3},"archive":{"n":66,"skip":1},"importBack":{"n":20,"skip":6},"treat":{"n":87,"skip":1},"roundTrip":{"n":60,"skip":0},"undoImport":{"n":25,"skip":9},"export":{"n":20,"skip":0},"rackwc":{"n":21,"skip":18}}

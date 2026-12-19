@@ -1,0 +1,6 @@
+== big: 12/25 clean (396s) {"owedUsed":437,"sessions":25,"clean":12,"viol":{"tank-edit-lost":15,"said-not-saved-but-saved":1},"known":{"known: clocks disagree (KNOWN_ISSUES)":1},"design":{"design: phone files lost (copied back from HA)":5160,"design: list emptied in HA, a device had edited it since its last sync (drop wins unless edited since)":2},"syncs":746,"reviews":67,"lostReviews":11,"kills":20,"races":96,"lateApplied":0,"wipes":3,"listDeletes":1,"fileLoss":3,"followUps":94,"recountFails":0,"actions":1106,"actionsOk":1039,"imports":0,"haCopyChecks":53,"snapChecks":235,"maxSync":936,"maxAct":403,"rounds":105}
+   sync errors seen (expected under faults): {"Connection lost":6,"Couldn't read todo.X in Home Assistant: Connection lost":17,"Unable to find to-do item: h2as-bdc49064":1,"Couldn't read todo.X in Home Assistant: Home Assistant stopped answering.":9,"Failed to call service: Home Assistant returned an error":2,"Couldn't read todo.X in Home Assistant: Entity todo.fish_supplies not found":1,"Couldn't read todo.X in Home Assistant: Failed to call service: Home Assistant returned an error":5,"Home Assistant stopped answering.":4,"Unable to find to-do item: h3zn-da8f1243":1}
+   notes: {"dash said part saved/may not have saved":1}
+   tank-edit-lost:
+   said-not-saved-but-saved:
+     seed 2: dash todo said "Connection lost" but changed 1 records

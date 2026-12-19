@@ -1,0 +1,5 @@
+1. D: Birth Guppies 13 (D has no Guppies): ✅ Logged: Fri, May 1 · D · Birth · Guppies · 13 · no livestock count changed → D: [["Amano",5]]
+2. Edit Entry: that Birth → Count: ✅ Saved: Fri, May 1 · D · Count · Guppies · 13 → D: [["Amano",5]]
+3. D: Added Guppy 5 (new kind): ✅ Logged: Fri, May 1 · D · Added · Guppy · 5 · Guppy Added To This Tank's Livestock → D: [["Amano",5],["Guppy",5]]
+4. Delete that Added: 🗑️ Deleted: Fri, May 1 · D · Added · Guppy · 5 · Guppy Now 13 → D: [["Amano",5],["Guppy",13]]
+RESULT: BUG — D shows Guppy 13 after its only Guppy entry was deleted (expected the row gone, or 0)

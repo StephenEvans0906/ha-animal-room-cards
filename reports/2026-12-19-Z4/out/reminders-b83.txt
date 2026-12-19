@@ -1,0 +1,9 @@
+build 83: Turn Off Phone Reminders | Next Reminder: Sun, Dec 13 At 9:00 AM. | scheduled 42: ["7000@12-13T16:00 1 WC Due · 1 Supply Low · 1 Treatment Due","7001@12-14T16:00 1 WC Due · 1 Treatment Due","7002@12-15T16:00 1 WC Due","7003@12-16T16:00 1 WC Due"]
+  build 83 leaves 14 pending (Android keeps them across an app update)
+this build: Turn Off Phone Reminders | Next Reminder: Sun, Dec 13 At 9:00 AM.
+  pending now 14: ["7000@12-13T16:00 WC Due: Planted 40, Quarantine 5 · Supply Low: Seachem Prime · Treatment Due: Quarantine 5","7001@12-14T16:00 WC Due: Planted 40, Quarantine 5 · Treatment Due: Quarantine 5","7002@12-15T16:00 WC Due: Planted 40, Shrimp 10, Quarantine 5","7003@12-16T16:00 WC Due: Planted 40, Shrimp 10, Quarantine 5"]
+  build 83's own notifications still pending: 0; ids doubled: 0
+  prompts [] errors []
+
+flagged (0):
+  none

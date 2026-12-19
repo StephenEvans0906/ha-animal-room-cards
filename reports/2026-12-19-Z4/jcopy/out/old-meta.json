@@ -1,0 +1,19 @@
+{
+ "tankId": {
+  "Community 75g": "community-75g",
+  "Old 29g": "old-29g",
+  "Shrimp Rack 1": "shrimp-rack-1",
+  "Shrimp Rack 2": "shrimp-rack-2",
+  "Guppy Grow-out": "guppy-grow-out",
+  "Betta 5g": "betta-5g",
+  "Planted 40B": "planted-40b",
+  "Quarantine 10g": "quarantine-10g",
+  "Pond Tub": "pond-tub",
+  "Axolotl 40": "axolotl-40",
+  "Cichlid 55": "cichlid-55",
+  "Planned 125": "planned-125"
+ },
+ "deletedEntry": "app-1785200984000",
+ "editedEntry": "app-1794792162000",
+ "removedWc": "app-1797383640000"
+}

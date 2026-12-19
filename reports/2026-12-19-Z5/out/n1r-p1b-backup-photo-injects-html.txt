@@ -1,0 +1,7 @@
+parseBackup ok: true photos passed on: 0
+restored: 0
+banner HTML: 
+injected <b id=pwn> in banner: false
+viewer has injected element: false
+viewer <img> onerror attribute: null
+RESULT: ok

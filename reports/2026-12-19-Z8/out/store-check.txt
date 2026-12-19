@@ -1,0 +1,118 @@
+
+=== 1-tanks (main page) ===
+  same  "Net This Year"
+  same  "Sold: Shrimp"
+  GONE  "Spent: Equipment"
+  GONE  "Animal"
+  same  "Tap For Details ›"
+  same  "Fish"
+  same  "Planted 40 Breeder"
+  same  "WC In 5d"
+  GONE  "Last WC 2d ago · 25%"
+  GONE  "Since Feb 19, 2026"
+  same  "Harlequin Rasbora"
+  same  "Corydoras +2"
+  GONE  "WC Only As Needed"
+
+=== 2-quick-actions (tank popup top) ===
+  CASE  "WC In 5d · next Mon, Dec 21"
+  same  "💧 20% WC"
+  same  "🍽️ Fed"
+  same  "📊 Test"
+  same  "🧽 Filter"
+  same  "✂️ Trim"
+  same  "🧪 Dosed"
+  same  "Status"
+  same  "Last Water Change"
+  GONE  "Mon, Dec 14 · 25%"
+  same  "Last Filter Clean"
+  same  "Fri, Dec 4"
+  same  "Last Tested"
+  CASE  "Mon, Dec 14 (2d ago)"
+  same  "Last Fed"
+  same  "Wed, Dec 16"
+  GONE  "Next Feed in 1d · Thu, Dec 17"
+  same  "Started"
+  same  "Feb 19, 2026 (10 mo)"
+  same  "Livestock"
+  same  "Zebra Nerite"
+
+=== 3-livestock-tests (tank popup middle) ===
+  same  "Amano Shrimp"
+  GONE  "Sales, losses, additions and counts logged with a matching name update these. ✏️ Edit to fix one."
+  same  "Water Tests"
+  CASE  "Last Tested 2d ago"
+  same  "Temp"
+  same  "77°F"
+  same  "Not Tested Yet: GH, KH"
+  same  "📈 Graph"
+  same  "✏️ Edit to pick a water preset and set targets."
+  same  "Equipment"
+  same  "Canister Filter"
+  CASE  "Cleaned 12d ago"
+  GONE  "canister · every 30d"
+  same  "Due In 18d"
+  same  "✓ Cleaned"
+  same  "Heater"
+  GONE  "Never Logged"
+  CASE  "heater · no schedule"
+
+=== 5-money (Money popup) ===
+  same  "Money"
+  same  "Show"
+  same  "This Year (2026)"
+  same  "In (2026)"
+  GONE  "$640 from 7 sales"
+  same  "Spent (2026)"
+  same  "Net (2026)"
+  same  "Every Sale"
+  GONE  "December 2026 · $144"
+  same  "Blue Dream Shrimp × 12"
+  same  "Dec 8 · Blue Dream Rack A"
+
+=== 6-dimensions (Add a Tank) ===
+  CASE  "Add a Tank"
+  same  "Save"
+  same  "Name"
+  same  "Group"
+  same  "Planned (Not Set Up Yet)"
+  same  "Water Change Every (Days)"
+  same  "Blank or 0: no reminders; the tank still shows days since the last water change."
+  same  "Size (Optional)"
+  same  "Volume"
+  same  "Dimensions (L × W × H)"
+  same  "≈ 10.4 gal From Dimensions"
+  same  "Use"
+
+=== 7-log-sale (Log Something: Sale) ===
+  GONE  "sponge · every 14d"
+  GONE  "Due In 9d"
+  same  "Log Something"
+  same  "Sale"
+  same  "What"
+  same  "How Many"
+  same  "Total Price $"
+  same  "Buyer"
+  same  "Category"
+  same  "Note (Optional)"
+  same  "Date"
+
+=== (screen order) Add a Tank fields between Planned and Size ===
+  screenshot: Water Change Every (Days)
+  app now:    Name | Group | Water Change Reminders? | Water Change Every (Days) | Test Every (Days) | Quarantine Days
+
+=== app text per screen (for reading) ===
+--- 1-tanks (main page)
+🐟 Siphon2 WC Due · Gear Due On 1 Tank4 tanks. Tap one to log or see its setup. 🧾 Purchase💵 Sale🔍➕ Tank In This Year$84 Spent This Year$0 Net This Year+$84 Sold: Shrimp $84Tap For Details › Fish Planted 40 Breeder WC In 5d Last WC 2d Ago · 20% 14 Harlequin Rasbora, 6 Corydoras +2 Community 29 WC Due (None Logged Yet) 12 Neon Tetra, 4 Otocinclus +1 Betta Cube 2 Nerite Snail, 1 Betta Shrimp💧 Change All Shrimp Tanks Blue Dream Rack A WC Due (None Logged Yet) 73 Shrimp 🧽 Sponge Filter Overdue Supplies➕ SupplyNo supplies tracked yet. Add food, filter media, test kits and meds to get low-stock and expiry flags. ⬇️ Export
+--- 2-quick-actions (tank popup top)
+Planted 40 Breeder✕ WC In 5d · Next Mon, Dec 21 📷 Add Photo💧 20% WC💧 30% WC💧 50% WC 🍽️ Fed📊 Test🧽 Filter✂️ Trim💊 Treat🧪 Dosed StatusLast Water ChangeMon, Dec 14 · 20% Last Filter CleanFri, Dec 4 · Canister Filter Last TestedMon, Dec 14 (2d Ago) Last FedWed, Dec 16 StartedFeb 19, 2026 (10 mo) LivestockHarlequin Rasbora14 📷Corydoras6 📷Zebra Nerite4 📷Amano Shrimp5 📷Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.Water TestsLast Tested 2d AgoTemp77°FpH7.1Ammonia0 ppmNitrite0 ppmNitrate15 ppmNot Tested Yet: GH, KH📈 GraphTemppHAmmoniaNitriteNitrateGHKHLog at least 2 tests with Temp to see a graph.✏️ Edit to pick a water preset and set targets.EquipmentCanister FilterCanister · Every 30 DaysCleaned 12d AgoDue In 18d ✓ CleanedHeaterHeater · No Schedule LED LightLight · No Schedule Log SomethingWater ChangeTestFedLossBirthBerriedMoltFilter CleanDoseTreatmentSalePurchaseCountAddedNoteTrim NoteDate Log RecentDec 16 · Fed ✏️✕Dec 14 · Test · Temp 77°F · pH 7.1 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 15 ppm ✏️✕Dec 14 · Water Change · 20% ✏️✕Dec 4 · Filter Clean · Canister Filter ✏️✕Feb 19 · Added · Amano Shrimp · 5 ✏️✕Feb 19 · Added · Zebra Nerite · 4 ✏️✕Feb 19 · Added · Corydoras · 6 ✏️✕Feb 19 · Added · Harlequin Rasbora · 14 ✏️✕ Tank DetailsWater ChangesEvery 7 Days ✏️ Edit↪️ Move🗄️ Archive
+--- 3-livestock-tests (tank popup middle)
+Planted 40 Breeder✕ WC In 5d · Next Mon, Dec 21 📷 Add Photo💧 20% WC💧 30% WC💧 50% WC 🍽️ Fed📊 Test🧽 Filter✂️ Trim💊 Treat🧪 Dosed StatusLast Water ChangeMon, Dec 14 · 20% Last Filter CleanFri, Dec 4 · Canister Filter Last TestedMon, Dec 14 (2d Ago) Last FedWed, Dec 16 StartedFeb 19, 2026 (10 mo) LivestockHarlequin Rasbora14 📷Corydoras6 📷Zebra Nerite4 📷Amano Shrimp5 📷Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.Water TestsLast Tested 2d AgoTemp77°FpH7.1Ammonia0 ppmNitrite0 ppmNitrate15 ppmNot Tested Yet: GH, KH📈 GraphTemppHAmmoniaNitriteNitrateGHKHLog at least 2 tests with Temp to see a graph.✏️ Edit to pick a water preset and set targets.EquipmentCanister FilterCanister · Every 30 DaysCleaned 12d AgoDue In 18d ✓ CleanedHeaterHeater · No Schedule LED LightLight · No Schedule Log SomethingWater ChangeTestFedLossBirthBerriedMoltFilter CleanDoseTreatmentSalePurchaseCountAddedNoteTrim NoteDate Log RecentDec 16 · Fed ✏️✕Dec 14 · Test · Temp 77°F · pH 7.1 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 15 ppm ✏️✕Dec 14 · Water Change · 20% ✏️✕Dec 4 · Filter Clean · Canister Filter ✏️✕Feb 19 · Added · Amano Shrimp · 5 ✏️✕Feb 19 · Added · Zebra Nerite · 4 ✏️✕Feb 19 · Added · Corydoras · 6 ✏️✕Feb 19 · Added · Harlequin Rasbora · 14 ✏️✕ Tank DetailsWater ChangesEvery 7 Days ✏️ Edit↪️ Move🗄️ Archive
+--- 7-log-sale (Log Something: Sale)
+Planted 40 Breeder✕ WC In 5d · Next Mon, Dec 21 📷 Add Photo💧 20% WC💧 30% WC💧 50% WC 🍽️ Fed📊 Test🧽 Filter✂️ Trim💊 Treat🧪 Dosed StatusLast Water ChangeMon, Dec 14 · 20% Last Filter CleanFri, Dec 4 · Canister Filter Last TestedMon, Dec 14 (2d Ago) Last FedWed, Dec 16 StartedFeb 19, 2026 (10 mo) LivestockHarlequin Rasbora14 📷Corydoras6 📷Zebra Nerite4 📷Amano Shrimp5 📷Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.Water TestsLast Tested 2d AgoTemp77°FpH7.1Ammonia0 ppmNitrite0 ppmNitrate15 ppmNot Tested Yet: GH, KH📈 GraphTemppHAmmoniaNitriteNitrateGHKHLog at least 2 tests with Temp to see a graph.✏️ Edit to pick a water preset and set targets.EquipmentCanister FilterCanister · Every 30 DaysCleaned 12d AgoDue In 18d ✓ CleanedHeaterHeater · No Schedule LED LightLight · No Schedule Log SomethingWater ChangeTestFedLossBirthBerriedMoltFilter CleanDoseTreatmentSalePurchaseCountAddedNoteTrim WhatHarlequin RasboraCorydorasZebra NeriteAmano ShrimpSomething ElseHow ManyTotal Price $BuyerCategory: Fish ChangeNote (Optional)Date Log RecentDec 16 · Fed ✏️✕Dec 14 · Test · Temp 77°F · pH 7.1 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 15 ppm ✏️✕Dec 14 · Water Change · 20% ✏️✕Dec 4 · Filter Clean · Canister Filter ✏️✕Feb 19 · Added · Amano Shrimp · 5 ✏️✕Feb 19 · Added · Zebra Nerite · 4 ✏️✕Feb 19 · Added · Corydoras · 6 ✏️✕Feb 19 · Added · Harlequin Rasbora · 14 ✏️✕ Tank DetailsWater ChangesEvery 7 Days 
+--- 5-money (Money popup)
+Money✕ ShowAll TimeThis Year (2026)In (2026)$84 from 1 saleSpent (2026)$0Net (2026)+$84Every SaleDecember 2026 · $84Blue Dream Shrimp × 12$84Dec 8 · Blue Dream Rack A ✏️✕By TankBlue Dream Rack A$84 in (12 sold)Dec 8 🧾 Purchase💵 Sale ⬇️ Export Money On The Main PageAuto (Big Once Something Is Sold)Always BigAlways Small
+--- 6-dimensions (Add a Tank)
+Add A TankSave✕ Name GroupFishAmphibianInvertShrimpOther Planned (Not Set Up Yet) Water Change Reminders?🔔 Remind Me Every 7 Days📋 Just Track (No Reminders) Water Change Every (Days)Blank or 0: no reminders; the tank still shows days since the last water change. Test Every (Days)Optional. Blank: no water test reminders. Quarantine Tank Quarantine DaysEach animal shows when it's clear: this many days after it was Added or Moved In. Blank = 28. Size (Optional)VolumegalL Dimensions (L × W × H)incm ≈ 10.4 gal From Dimensions Use Strain / LineStartedStart Note LivestockNameCountLeave Count blank if you don't know it. Animals with a count are logged as Added on the start date, with what you paid.+ Add Livestock Equipment To MaintainLeave days blank to use the default for that kind, or 0 for no schedule.+ Add Equipment Water PresetNone (No Targets)Tropical CommunityPlanted (CO2)Neocaridina ShrimpCaridina ShrimpLivebearersAfrican Cichlid (Rift Lake)Soft / Acidic (Discus, Tetras)Goldfish / ColdwaterAxolotlBrackishSaltwater (Fish Only / Reef)Custom Water Values To TrackPicking a preset fills these in; change any target. Leave Min or Max blank for no limit. With none, the tank tracks Temp, pH, Ammonia, Nitrite, Nitrate, GH, KH with no targets.+ Add Water Value Feed Every (Days, Blank = No Schedule)Usual Food Fasting DaysSunMonTueWedThuFriSat Regular DosesEach regular dose gets a one-tap button on the tank.+ Add Dose PlantsNo plants listed yet. + Add Plant More Notes (Stock, Equipment,
+--- (screen order) Add a Tank fields between Planned and Size
+Name | Group | Water Change Reminders? | Water Change Every (Days) | Test Every (Days) | Quarantine Days

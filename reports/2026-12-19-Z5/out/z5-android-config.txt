@@ -1,0 +1,43 @@
+Commit: 6c8ebce
+
+-- Permissions (app manifest) --
+   android.permission.INTERNET
+   android.permission.POST_NOTIFICATIONS
+   plugins in app/package.json (their own manifests merge in; their sources aren't in this checkout): @capacitor/app, @capacitor/browser, @capacitor/clipboard, @capacitor/filesystem, @capacitor/local-notifications, @capacitor/share, capacitor-secure-storage-plugin
+
+-- Backup --
+   allowBackup: true · fullBackupContent: @xml/backup_rules · dataExtractionRules: @xml/data_extraction_rules
+   backup_rules.xml: exclude file:fishroom/ha-auth.json, exclude file:fishroom/ha-auth-pending.json, exclude file:fishroom/sync-state.json, exclude file:fishroom/recount-owed.json
+   data_extraction_rules.xml: exclude file:fishroom/ha-auth.json, exclude file:fishroom/ha-auth-pending.json, exclude file:fishroom/sync-state.json, exclude file:fishroom/recount-owed.json, exclude file:fishroom/ha-auth.json, exclude file:fishroom/ha-auth-pending.json, exclude file:fishroom/sync-state.json, exclude file:fishroom/recount-owed.json
+   excluded domains: file (sharedpref, where the secure-storage plugin keeps its encrypted copy, is not excluded; database/root, where the WebView keeps IndexedDB photos and localStorage, are backed up)
+
+-- Components --
+   activity .MainActivity exported=true launchMode=singleTask
+   provider androidx.core.content.FileProvider exported=false grantUriPermissions=true
+   deep link: android:scheme="app.siphon.tanks" android:host="auth-callback" 
+   FileProvider paths: <cache-path name="my_cache_images" path="." />
+
+-- Network --
+   usesCleartextTraffic:  · networkSecurityConfig:  · capacitor.config android.allowMixedContent: false · server: null · loggingBehavior: (not set: Capacitor's default)
+
+-- SDK levels --
+   variables.gradle: minSdkVersion = 26, compileSdkVersion = 37, targetSdkVersion = 37
+   app/build.gradle sets: minSdkVersion yes, compileSdk yes, targetSdkVersion NO, targetSdk NO
+   Android Gradle Plugin: 9.4.1
+   manifest <uses-sdk>: none (comes from Gradle)
+
+-- Release build --
+   release minifyEnabled: false · signed only with the upload key from CI: true
+   debug key in the repo (test builds only): true · google-services.json: false
+
+-- Generated Capacitor files in the repo (CI regenerates them with `npx cap sync android`) --
+   @capacitor/app: capacitor.build.gradle yes · capacitor.settings.gradle yes
+   @capacitor/browser: capacitor.build.gradle yes · capacitor.settings.gradle yes
+   @capacitor/clipboard: capacitor.build.gradle yes · capacitor.settings.gradle yes
+   @capacitor/filesystem: capacitor.build.gradle yes · capacitor.settings.gradle yes
+   @capacitor/local-notifications: capacitor.build.gradle NO · capacitor.settings.gradle NO
+   @capacitor/share: capacitor.build.gradle yes · capacitor.settings.gradle yes
+   capacitor-secure-storage-plugin: capacitor.build.gradle yes · capacitor.settings.gradle yes
+
+-- Web page --
+   Content-Security-Policy: none · external scripts/styles: none · inline <script> blocks: 1

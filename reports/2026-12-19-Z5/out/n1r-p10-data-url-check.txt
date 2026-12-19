@@ -1,0 +1,43 @@
+{"name":"jpeg","validData":true,"parseBackupKeeps":1,"restore":1,"add":true}
+{"name":"png","validData":true,"parseBackupKeeps":1,"restore":1,"add":true}
+{"name":"webp","validData":true,"parseBackupKeeps":1,"restore":1,"add":true}
+{"name":"gif","validData":true,"parseBackupKeeps":1,"restore":1,"add":true}
+{"name":"padded1","validData":true,"parseBackupKeeps":1,"restore":1,"add":true}
+{"name":"padded2","validData":true,"parseBackupKeeps":1,"restore":1,"add":true}
+{"name":"padded3","validData":false,"parseBackupKeeps":0,"restore":0,"add":"that isn't a photo"}
+{"name":"svg","validData":false,"parseBackupKeeps":0,"restore":0,"add":"that isn't a photo"}
+{"name":"svgPlain","validData":false,"parseBackupKeeps":0,"restore":0,"add":"that isn't a photo"}
+{"name":"bmp","validData":false,"parseBackupKeeps":0,"restore":0,"add":"that isn't a photo"}
+{"name":"avif","validData":false,"parseBackupKeeps":0,"restore":0,"add":"that isn't a photo"}
+{"name":"heic","validData":false,"parseBackupKeeps":0,"restore":0,"add":"that isn't a photo"}
+{"name":"jpg","validData":false,"parseBackupKeeps":0,"restore":0,"add":"that isn't a photo"}
+{"name":"upper","validData":false,"parseBackupKeeps":0,"restore":0,"add":"that isn't a photo"}
+{"name":"mixedType","validData":false,"parseBackupKeeps":0,"restore":0,"add":"that isn't a photo"}
+{"name":"upperB64Word","validData":false,"parseBackupKeeps":0,"restore":0,"add":"that isn't a photo"}
+{"name":"spaceInside","validData":false,"parseBackupKeeps":0,"restore":0,"add":"that isn't a photo"}
+{"name":"newlineInside","validData":false,"parseBackupKeeps":0,"restore":0,"add":"that isn't a photo"}
+{"name":"trailingNewline","validData":false,"parseBackupKeeps":0,"restore":0,"add":"that isn't a photo"}
+{"name":"leadingSpace","validData":false,"parseBackupKeeps":0,"restore":0,"add":"that isn't a photo"}
+{"name":"crlfEnd","validData":false,"parseBackupKeeps":0,"restore":0,"add":"that isn't a photo"}
+{"name":"quote","validData":false,"parseBackupKeeps":0,"restore":0,"add":"that isn't a photo"}
+{"name":"angle","validData":false,"parseBackupKeeps":0,"restore":0,"add":"that isn't a photo"}
+{"name":"js","validData":false,"parseBackupKeeps":0,"restore":0,"add":"that isn't a photo"}
+{"name":"jsAfter","validData":false,"parseBackupKeeps":0,"restore":0,"add":"that isn't a photo"}
+{"name":"hash","validData":false,"parseBackupKeeps":0,"restore":0,"add":"that isn't a photo"}
+{"name":"pct22","validData":false,"parseBackupKeeps":0,"restore":0,"add":"that isn't a photo"}
+{"name":"charset","validData":false,"parseBackupKeeps":0,"restore":0,"add":"that isn't a photo"}
+{"name":"nameParam","validData":false,"parseBackupKeeps":0,"restore":0,"add":"that isn't a photo"}
+{"name":"noBase64","validData":false,"parseBackupKeeps":0,"restore":0,"add":"that isn't a photo"}
+{"name":"emptyPayload","validData":false,"parseBackupKeeps":0,"restore":0,"add":"that isn't a photo"}
+{"name":"onlyPad","validData":false,"parseBackupKeeps":0,"restore":0,"add":"that isn't a photo"}
+{"name":"urlSafe","validData":false,"parseBackupKeeps":0,"restore":0,"add":"that isn't a photo"}
+{"name":"unicodeLookalike","validData":false,"parseBackupKeeps":0,"restore":0,"add":"that isn't a photo"}
+{"name":"nullByte","validData":false,"parseBackupKeeps":0,"restore":0,"add":"that isn't a photo"}
+{"name":"lineSep","validData":false,"parseBackupKeeps":0,"restore":0,"add":"that isn't a photo"}
+{"name":"nonString","validData":false,"parseBackupKeeps":0,"restore":0,"add":"that isn't a photo"}
+store.js and shared.js agree on every case: true
+old bad row in storage: {"list":[901],"all":[901],"count":2}
+banner: {"html":"<img src=\"data:image/png;base64,aGVsbG8gcGhvdG8gYnl0ZXM\" alt=\"Tank Photo\" loadin","injected":false}
+{"mb":1,"valid":true,"ms":1,"invalidEndMs":2,"invalidValid":false}
+{"mb":20,"valid":true,"ms":31,"invalidEndMs":43,"invalidValid":false}
+{"mb":60,"valid":true,"ms":89,"invalidEndMs":134,"invalidValid":false}

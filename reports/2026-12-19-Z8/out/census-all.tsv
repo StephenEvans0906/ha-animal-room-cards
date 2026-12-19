@@ -1,0 +1,1246 @@
+text	🐟 Siphon	extra-screens: welcome (empty phone); extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money (+132)
+text	Welcome	extra-screens: welcome (empty phone); extra-screens: after clear samples; ha-user: phone: first open (owner, empty phone); walk1: welcome (+3)
+text	No tanks yet.	extra-screens: welcome (empty phone); extra-screens: after clear samples; ha-user: phone: first open (owner, empty phone); walk1: welcome (+3)
+text	🧾 Purchase	extra-screens: welcome (empty phone); extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money (+185)
+text	💵 Sale	extra-screens: welcome (empty phone); extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money (+185)
+text	🔍	extra-screens: welcome (empty phone); extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money (+185)
+text	➕ Tank	extra-screens: welcome (empty phone); extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money (+185)
+text	💰 Money	extra-screens: welcome (empty phone); extra-screens: after clear samples; extra-screens: log form: sale; ha-user: phone: first open (owner, empty phone) (+96)
+text	Purchases & Sales ›	extra-screens: welcome (empty phone); extra-screens: after clear samples; extra-screens: log form: sale; ha-user: phone: first open (owner, empty phone) (+96)
+text	Welcome To Siphon	extra-screens: welcome (empty phone); extra-screens: after clear samples; ha-user: phone: first open (owner, empty phone); walk1: welcome (+3)
+text	Add a tank to start logging water changes, tests, feeding, livestock and spending. Everything is saved on this phone.	extra-screens: welcome (empty phone); extra-screens: after clear samples; ha-user: phone: first open (owner, empty phone); walk1: welcome (+3)
+text	➕ Add Your First Tank	extra-screens: welcome (empty phone); extra-screens: after clear samples; ha-user: phone: first open (owner, empty phone); walk1: welcome (+3)
+text	🐟 Try Sample Tanks	extra-screens: welcome (empty phone); extra-screens: after clear samples; ha-user: phone: first open (owner, empty phone); walk1: welcome (+3)
+text	Moving From Another Phone? Restore A Backup	extra-screens: welcome (empty phone); extra-screens: after clear samples; ha-user: phone: first open (owner, empty phone); walk1: welcome (+3)
+text	Supplies	extra-screens: welcome (empty phone); extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money (+198)
+text	➕ Supply	extra-screens: welcome (empty phone); extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money (+185)
+text	No supplies tracked yet. Add food, filter media, test kits and meds to get low-stock and expiry flags.	extra-screens: welcome (empty phone); extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money (+125)
+text	⬇️ Export	extra-screens: welcome (empty phone); extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money (+185)
+aria	Search	extra-screens: welcome (empty phone); extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money (+185)
+text	⚙️ Backup & Phone Data	extra-screens: welcome (empty phone); extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money (+132)
+text	2 WC Due · 1 Feeding Due	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money
+text	3 tanks. Tap one to log or see its setup.	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money; extra-screens: log form: sale (+166)
+text	You're looking at sample tanks.	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money
+text	Clear Samples	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money
+text	In This Year	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money; extra-screens: after tank sale (+85)
+text	$25	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money; extra-screens: Money with sales (+34)
+text	Spent This Year	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money; extra-screens: after tank sale (+85)
+text	$30	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money
+text	Net This Year	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money; extra-screens: after tank sale (+85)
+text	−$5	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money
+text	Sold: Shrimp $25	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money
+text	Spent: Shrimp $30	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money
+text	Tap For Details ›	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money; extra-screens: after tank sale (+85)
+text	Fish	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money; extra-screens: log form: sale (+178)
+text	Sample: Planted 29	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money
+text	29 gal	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money
+text	WC Due Today	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money; ha-user: dashboard: main (+57)
+text	Last WC 7d Ago · 30%	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money
+text	8 Neon Tetras, 4 Panda Corydoras	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money
+text	Sample: Betta 5	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money
+text	5 gal	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money
+text	WC Overdue 2d	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money
+text	Last WC 9d Ago · 50%	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money
+text	1 Betta	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money
+text	🍽️ Feed Due Today	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money
+text	Shrimp	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money; extra-screens: log form: sale (+119)
+text	💧 Change All Shrimp Tanks	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money; extra-screens: log form: sale (+119)
+text	Sample: Shrimp Rack	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money
+text	10 gal	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money
+text	WC In 10d	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money
+text	Last WC 4d Ago · 20%	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money
+text	≈35 Shrimp	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money
+text	🥚 Breeding	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money
+text	✅ Sample Tanks Added. Clear Them Any Time From The Banner.	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money
+toast	✅ Sample Tanks Added. Clear Them Any Time From The Banner.	extra-screens: sample tanks main; extra-screens: sample tank popup; extra-screens: sample money; extra-screens: after clear samples
+text	✕	extra-screens: sample tank popup; extra-screens: sample money; extra-screens: log form: sale; extra-screens: after tank sale (+171)
+text	📷 Add Photo	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+73)
+text	💧 20% WC	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+114)
+text	💧 30% WC	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+114)
+text	💧 50% WC	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+114)
+text	🍽️ Fed	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+114)
+text	📊 Test	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+114)
+text	🧽 Filter	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+114)
+text	✂️ Trim	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+114)
+text	💊 Treat	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+114)
+text	🧪 Dosed	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: archived tank popup (+70)
+text	Status	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+115)
+text	Last Water Change	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+115)
+text	Sat, Dec 12 · 30%	extra-screens: sample tank popup
+text	Last Filter Clean	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+115)
+text	Mon, Dec 7 · Canister Filter	extra-screens: sample tank popup
+text	Last Tested	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+115)
+text	Fri, Dec 18 (Yesterday)	extra-screens: sample tank popup
+text	Last Fed	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+115)
+text	Sat, Dec 19	extra-screens: sample tank popup; extra-screens: plant history; walk1: plant history; walk1: test form (+1)
+text	Next Feed In 1d · Sun, Dec 20	extra-screens: sample tank popup
+text	Started	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+135)
+text	Not Recorded (✏️ Edit To Add)	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+115)
+text	Livestock	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: search "neon" (+143)
+text	Neon Tetras	extra-screens: sample tank popup
+text	8	extra-screens: sample tank popup; extra-screens: graph open; extra-screens: details open; extra-screens: plant history (+26)
+text	📷	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+72)
+text	Panda Corydoras	extra-screens: sample tank popup
+text	4	extra-screens: sample tank popup; extra-screens: archived tank popup; extra-screens: next morning: tank popup; ha-user: dashboard: Planted 40 popup (+50)
+text	Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+112)
+text	Water Tests	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+114)
+text	Last Tested Yesterday	extra-screens: sample tank popup; extra-screens: next morning: tank popup
+text	Temp	extra-screens: sample tank popup; extra-screens: graph open; extra-screens: details open; extra-screens: plant history (+66)
+text	78°F	extra-screens: sample tank popup; extra-screens: graph open; extra-screens: details open; extra-screens: plant history (+23)
+text	pH	extra-screens: sample tank popup; extra-screens: graph open; extra-screens: details open; extra-screens: plant history (+69)
+text	7.2	extra-screens: sample tank popup
+text	Ammonia	extra-screens: sample tank popup; extra-screens: graph open; extra-screens: details open; extra-screens: plant history (+66)
+text	0 ppm	extra-screens: sample tank popup; extra-screens: graph open; extra-screens: details open; extra-screens: plant history (+66)
+text	Nitrite	extra-screens: sample tank popup; extra-screens: graph open; extra-screens: details open; extra-screens: plant history (+66)
+text	Nitrate	extra-screens: sample tank popup; extra-screens: graph open; extra-screens: details open; extra-screens: plant history (+66)
+text	20 ppm	extra-screens: sample tank popup
+text	Not Tested Yet: GH, KH	extra-screens: sample tank popup; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+39)
+text	📈 Graph	extra-screens: sample tank popup; extra-screens: graph open; extra-screens: details open; extra-screens: plant history (+66)
+text	✏️ Edit to pick a water preset and set targets.	extra-screens: sample tank popup; extra-screens: archived tank popup; extra-screens: next morning: tank popup; ha-user: dashboard: Planted 40 popup (+65)
+text	Equipment	extra-screens: sample tank popup; extra-screens: graph open; extra-screens: details open; extra-screens: plant history (+27)
+text	Canister Filter	extra-screens: sample tank popup
+text	Canister · Every 30 Days	extra-screens: sample tank popup
+text	Cleaned 12d Ago	extra-screens: sample tank popup
+text	Due In 18d	extra-screens: sample tank popup
+text	✓ Cleaned	extra-screens: sample tank popup; extra-screens: graph open; extra-screens: details open; extra-screens: plant history (+27)
+text	Log Something	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+115)
+text	Note	extra-screens: sample tank popup; extra-screens: graph open; extra-screens: details open; extra-screens: plant history (+27)
+text	Date	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: 💵 Sale filled (+126)
+text	Log	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: search "neon" (+121)
+text	Recent	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+115)
+text	Dec 19 · Fed	extra-screens: sample tank popup
+text	✏️	extra-screens: sample tank popup; extra-screens: sample money; extra-screens: log form: sale; extra-screens: after tank sale (+134)
+text	Dec 18 · Test · Temp 78°F · pH 7.2 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 20 ppm	extra-screens: sample tank popup
+text	Dec 12 · Water Change · 30%	extra-screens: sample tank popup
+text	Dec 9 · Test · Temp 78°F · pH 7.2 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 15 ppm	extra-screens: sample tank popup
+text	Dec 7 · Filter Clean · Canister Filter	extra-screens: sample tank popup
+text	Dec 5 · Water Change · 30%	extra-screens: sample tank popup; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+39)
+text	Nov 29 · Test · Temp 77°F · pH 7 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 10 ppm	extra-screens: sample tank popup
+text	Nov 28 · Water Change · 30%	extra-screens: sample tank popup
+text	Nov 28 · Added · Panda Corydoras · 4	extra-screens: sample tank popup
+text	Nov 28 · Added · Neon Tetras · 8	extra-screens: sample tank popup
+text	Tank Details	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+115)
+text	✏️ Edit	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+115)
+text	↪️ Move	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+115)
+text	🗄️ Archive	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+115)
+option	Water Change	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+115)
+option	Test	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+115)
+option	Fed	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+115)
+option	Loss	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+115)
+option	Birth	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+115)
+option	Berried	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+115)
+option	Molt	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+115)
+option	Filter Clean	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+115)
+option	Dose	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+115)
+option	Treatment	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+115)
+option	Sale	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+115)
+option	Purchase	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+115)
+option	Count	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+115)
+option	Added	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+115)
+option	Note	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+115)
+option	Trim	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+115)
+aria	Close	extra-screens: sample tank popup; extra-screens: sample money; extra-screens: log form: sale; extra-screens: after tank sale (+168)
+aria	Add Photo: Sample: Planted 29	extra-screens: sample tank popup
+aria	20% WC, Water Change	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+114)
+aria	30% WC, Water Change	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+114)
+aria	50% WC, Water Change	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+114)
+aria	Add Photo: Neon Tetras	extra-screens: sample tank popup
+aria	Add Photo: Panda Corydoras	extra-screens: sample tank popup
+aria	What To Log	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+115)
+aria	Edit Sat, Dec 19 · Sample: Planted 29 · Fed	extra-screens: sample tank popup
+aria	Delete Sat, Dec 19 · Sample: Planted 29 · Fed	extra-screens: sample tank popup
+aria	Edit Fri, Dec 18 · Sample: Planted 29 · Test	extra-screens: sample tank popup
+aria	Delete Fri, Dec 18 · Sample: Planted 29 · Test	extra-screens: sample tank popup
+aria	Edit Sat, Dec 12 · Sample: Planted 29 · Water Change · 30%	extra-screens: sample tank popup
+aria	Delete Sat, Dec 12 · Sample: Planted 29 · Water Change · 30%	extra-screens: sample tank popup
+aria	Edit Wed, Dec 9 · Sample: Planted 29 · Test	extra-screens: sample tank popup
+aria	Delete Wed, Dec 9 · Sample: Planted 29 · Test	extra-screens: sample tank popup
+aria	Edit Mon, Dec 7 · Sample: Planted 29 · Filter Clean · Canister Filter	extra-screens: sample tank popup
+aria	Delete Mon, Dec 7 · Sample: Planted 29 · Filter Clean · Canister Filter	extra-screens: sample tank popup
+aria	Edit Sat, Dec 5 · Sample: Planted 29 · Water Change · 30%	extra-screens: sample tank popup
+aria	Delete Sat, Dec 5 · Sample: Planted 29 · Water Change · 30%	extra-screens: sample tank popup
+aria	Edit Sun, Nov 29 · Sample: Planted 29 · Test	extra-screens: sample tank popup
+aria	Delete Sun, Nov 29 · Sample: Planted 29 · Test	extra-screens: sample tank popup
+aria	Edit Sat, Nov 28 · Sample: Planted 29 · Water Change · 30%	extra-screens: sample tank popup
+aria	Delete Sat, Nov 28 · Sample: Planted 29 · Water Change · 30%	extra-screens: sample tank popup
+aria	Edit Sat, Nov 28 · Sample: Planted 29 · Added · Panda Corydoras · 4	extra-screens: sample tank popup
+aria	Delete Sat, Nov 28 · Sample: Planted 29 · Added · Panda Corydoras · 4	extra-screens: sample tank popup
+aria	Edit Sat, Nov 28 · Sample: Planted 29 · Added · Neon Tetras · 8	extra-screens: sample tank popup
+aria	Delete Sat, Nov 28 · Sample: Planted 29 · Added · Neon Tetras · 8	extra-screens: sample tank popup
+text	Thu, Dec 10 · 50%	extra-screens: sample tank popup
+text	—	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open (+115)
+text	Fri, Dec 18	extra-screens: sample tank popup
+text	Feed Due Today	extra-screens: sample tank popup
+text	Betta	extra-screens: sample tank popup
+text	1	extra-screens: sample tank popup; ha-user: phone: after sign-in; ha-user: phone: after the first Sync; ha-user: phone: sync failed (+5)
+text	Not Tested Yet: Temp, pH, Ammonia, Nitrite, Nitrate, GH, KH	extra-screens: sample tank popup; extra-screens: archived tank popup; extra-screens: next morning: tank popup; walk1: QT popup, empty (+26)
+text	No tests logged yet. Tap 📊 Test to log one.	extra-screens: sample tank popup; extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: archived tank popup (+46)
+text	Dec 18 · Fed	extra-screens: sample tank popup
+text	Dec 10 · Water Change · 50%	extra-screens: sample tank popup
+text	Oct 20 · Added · Betta · 1	extra-screens: sample tank popup
+aria	Add Photo: Sample: Betta 5	extra-screens: sample tank popup
+aria	Add Photo: Betta	extra-screens: sample tank popup
+aria	Edit Fri, Dec 18 · Sample: Betta 5 · Fed	extra-screens: sample tank popup
+aria	Delete Fri, Dec 18 · Sample: Betta 5 · Fed	extra-screens: sample tank popup
+aria	Edit Thu, Dec 10 · Sample: Betta 5 · Water Change · 50%	extra-screens: sample tank popup
+aria	Delete Thu, Dec 10 · Sample: Betta 5 · Water Change · 50%	extra-screens: sample tank popup
+aria	Edit Tue, Oct 20 · Sample: Betta 5 · Added · Betta · 1	extra-screens: sample tank popup
+aria	Delete Tue, Oct 20 · Sample: Betta 5 · Added · Betta · 1	extra-screens: sample tank popup
+text	WC In 10d · Next Tue, Dec 29	extra-screens: sample tank popup
+text	Tue, Dec 15 · 20%	extra-screens: sample tank popup
+text	Wed, Dec 9 · Sponge Filter	extra-screens: sample tank popup
+text	Estimate	extra-screens: sample tank popup
+text	≈35 (from recount Mon, Dec 14, plus added/born, minus sold/lost)	extra-screens: sample tank popup
+text	Blue Dream Neocaridina	extra-screens: sample tank popup
+text	35	extra-screens: sample tank popup
+text	Sponge Filter	extra-screens: sample tank popup; extra-screens: graph open; extra-screens: details open; extra-screens: plant history (+27)
+text	Sponge · Every 30 Days	extra-screens: sample tank popup
+text	Cleaned 10d Ago	extra-screens: sample tank popup
+text	Due In 20d	extra-screens: sample tank popup
+text	Dec 19 · Sale · Blue Dream Neocaridina · 10 ·	extra-screens: sample tank popup
+text	· → Local Fish Club	extra-screens: sample tank popup
+text	Dec 19 · Purchase · Starter Colony ·	extra-screens: sample tank popup
+text	Dec 16 · Berried · Blue Dream Neocaridina	extra-screens: sample tank popup
+text	Dec 15 · Water Change · 20%	extra-screens: sample tank popup
+text	Dec 14 · Count · Blue Dream Neocaridina · 45	extra-screens: sample tank popup
+text	Dec 9 · Filter Clean · Sponge Filter	extra-screens: sample tank popup
+text	Nov 9 · Added · Blue Dream Neocaridina · 20	extra-screens: sample tank popup
+aria	Add Photo: Sample: Shrimp Rack	extra-screens: sample tank popup
+aria	Add Photo: Blue Dream Neocaridina	extra-screens: sample tank popup
+aria	Edit Sat, Dec 19 · Sample: Shrimp Rack · Sale · Blue Dream Neocaridina · 10 · $25	extra-screens: sample tank popup; extra-screens: sample money
+aria	Delete Sat, Dec 19 · Sample: Shrimp Rack · Sale · Blue Dream Neocaridina · 10 · $25	extra-screens: sample tank popup; extra-screens: sample money
+aria	Edit Sat, Dec 19 · Sample: Shrimp Rack · Purchase · Starter Colony · $30	extra-screens: sample tank popup; extra-screens: sample money
+aria	Delete Sat, Dec 19 · Sample: Shrimp Rack · Purchase · Starter Colony · $30	extra-screens: sample tank popup; extra-screens: sample money
+aria	Edit Wed, Dec 16 · Sample: Shrimp Rack · Berried · Blue Dream Neocaridina	extra-screens: sample tank popup
+aria	Delete Wed, Dec 16 · Sample: Shrimp Rack · Berried · Blue Dream Neocaridina	extra-screens: sample tank popup
+aria	Edit Tue, Dec 15 · Sample: Shrimp Rack · Water Change · 20%	extra-screens: sample tank popup
+aria	Delete Tue, Dec 15 · Sample: Shrimp Rack · Water Change · 20%	extra-screens: sample tank popup
+aria	Edit Mon, Dec 14 · Sample: Shrimp Rack · Count · Blue Dream Neocaridina · 45	extra-screens: sample tank popup
+aria	Delete Mon, Dec 14 · Sample: Shrimp Rack · Count · Blue Dream Neocaridina · 45	extra-screens: sample tank popup
+aria	Edit Wed, Dec 9 · Sample: Shrimp Rack · Filter Clean · Sponge Filter	extra-screens: sample tank popup
+aria	Delete Wed, Dec 9 · Sample: Shrimp Rack · Filter Clean · Sponge Filter	extra-screens: sample tank popup
+aria	Edit Mon, Nov 9 · Sample: Shrimp Rack · Added · Blue Dream Neocaridina · 20	extra-screens: sample tank popup
+aria	Delete Mon, Nov 9 · Sample: Shrimp Rack · Added · Blue Dream Neocaridina · 20	extra-screens: sample tank popup
+text	Money	extra-screens: sample money; extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026) (+3)
+text	Show	extra-screens: sample money; extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026) (+2)
+text	All Time In	extra-screens: sample money; extra-screens: Money with sales; extra-screens: Money: All Time; ha-user: dashboard: moneyopen
+text	$25 from 1 sale	extra-screens: sample money
+text	All Time Spent	extra-screens: sample money; extra-screens: Money with sales; extra-screens: Money: All Time; ha-user: dashboard: moneyopen (+1)
+text	Net	extra-screens: sample money; extra-screens: Money with sales; extra-screens: Money: All Time; ha-user: dashboard: moneyopen
+text	This Year In	extra-screens: sample money; extra-screens: Money with sales; extra-screens: Money: All Time; ha-user: dashboard: moneyopen
+text	This Year Spent	extra-screens: sample money; extra-screens: Money with sales; extra-screens: Money: All Time; ha-user: dashboard: moneyopen (+1)
+text	Every Sale	extra-screens: sample money; extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026) (+2)
+text	December 2026 · $25	extra-screens: sample money
+text	Blue Dream Neocaridina × 10	extra-screens: sample money
+text	Dec 19 · Sample: Shrimp Rack · → Local Fish Club	extra-screens: sample money
+text	By Tank	extra-screens: sample money; extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026) (+3)
+text	$25 in (10 sold) · $30 Spent ·	extra-screens: sample money
+text	Dec 19	extra-screens: sample money; extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026) (+1)
+text	Spending By Category	extra-screens: sample money; extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026) (+3)
+text	Every Purchase (1)	extra-screens: sample money
+text	Starter Colony	extra-screens: sample money
+text	Dec 19 · Sample: Shrimp Rack	extra-screens: sample money
+text	Buyers	extra-screens: sample money; extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026) (+2)
+text	Local Fish Club	extra-screens: sample money
+text	$25 · last Dec 19	extra-screens: sample money
+text	Money On The Main Page	extra-screens: sample money; extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026) (+3)
+option	All Time	extra-screens: sample money; extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026) (+2)
+option	This Year (2026)	extra-screens: sample money; extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026) (+2)
+option	Auto (Big Once Something Is Sold)	extra-screens: sample money; extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026) (+3)
+option	Always Big	extra-screens: sample money; extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026) (+3)
+option	Always Small	extra-screens: sample money; extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026) (+3)
+text	✅ Samples Cleared	extra-screens: after clear samples
+toast	✅ Samples Cleared	extra-screens: after clear samples
+text	1 Out Of Range	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: 💵 Sale filled; extra-screens: main after sales (+104)
+text	Planted 20	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: 💵 Sale filled; extra-screens: main after sales (+117)
+text	20 gal	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: 💵 Sale filled; extra-screens: main after sales (+117)
+text	WC In 7d	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: 💵 Sale filled; extra-screens: main after sales (+117)
+text	10 Neon Tetra, 8 Harlequin Rasbora +2	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: 💵 Sale filled; walk1: edit tank (existing) (+72)
+text	⚠️ Ammonia 0.25 ppm, Nitrate 40 ppm	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: 💵 Sale filled; extra-screens: main after sales (+107)
+text	QT 10	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: 💵 Sale filled; extra-screens: main after sales (+115)
+text	4 Amano Shrimp	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: 💵 Sale filled; extra-screens: main after sales (+101)
+text	💊 Paraguard Day 1 Of 7 ✅	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: 💵 Sale filled; extra-screens: main after sales (+101)
+text	🩺 Amano Shrimp: 21 Days Left	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: 💵 Sale filled; extra-screens: main after sales (+98)
+text	Shrimp 10	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: 💵 Sale filled; extra-screens: main after sales (+174)
+text	25 Shrimp · 3 Nerite Snail	extra-screens: log form: sale; walk1: purchase form; walk2: main; walk2: Planted 20 popup (+72)
+text	WC In 7d · Next Sat, Dec 26	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open; extra-screens: details open (+45)
+text	Blue Dream Shrimp	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: next morning: tank popup; walk2: Shrimp 10 popup (+17)
+text	25	extra-screens: log form: sale; walk2: Shrimp 10 popup; walk2: Shrimp 10 log form: wc; walk2: Shrimp 10 log form: test (+15)
+text	Nerite Snail	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open; extra-screens: details open (+60)
+text	3	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open; extra-screens: details open (+68)
+text	Tank Map	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open; extra-screens: details open (+75)
+text	On Rock	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: next morning: tank popup; walk1: edit tank (existing) (+21)
+text	Java Moss	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: search "java"; extra-screens: next morning: tank popup (+20)
+text	Not Tested Yet: Temp, pH, Ammonia, Nitrite, Nitrate, GH, KH, TDS	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: next morning: tank popup; walk2: Shrimp 10 popup (+17)
+text	What	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: 💵 Sale filled; extra-screens: Did You Mean (+44)
+text	How Many	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: 💵 Sale filled; extra-screens: Did You Mean (+35)
+text	Total Price $	extra-screens: log form: sale; extra-screens: after tank sale; ha-user: dashboard: Planted 40 log form sale; ha-user: dashboard: Planted 40 log form added (+15)
+text	Buyer	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: 💵 Sale filled; ha-user: dashboard: Planted 40 log form sale (+7)
+text	Category: Shrimp	extra-screens: log form: sale; extra-screens: after tank sale; ha-user: dashboard: Shrimp 10 log form sale; walk2: Shrimp 10 log form: sale
+text	Change	extra-screens: log form: sale; extra-screens: after tank sale; ha-user: dashboard: Planted 40 log form sale; ha-user: dashboard: Shrimp 10 log form sale (+4)
+text	Note (Optional)	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: 💵 Sale filled; extra-screens: Did You Mean (+98)
+text	Dec 19 · Added · Nerite Snail · 3	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: next morning: tank popup; walk2: Shrimp 10 popup (+16)
+text	Dec 19 · Added · Blue Dream Shrimp · 25 ·	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: next morning: tank popup; walk2: Shrimp 10 popup (+17)
+text	$40	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: Money with sales; extra-screens: Money: All Time (+22)
+option	Blue Dream Shrimp	extra-screens: log form: sale; extra-screens: after tank sale; walk2: Shrimp 10 log form: loss; walk2: Shrimp 10 log form: birth (+5)
+option	Nerite Snail	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: 💵 Sale filled; extra-screens: Did You Mean (+18)
+option	Something Else	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: Did You Mean; ha-user: dashboard: Planted 40 log form loss (+17)
+aria	Add Photo: Shrimp 10	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: next morning: tank popup; walk2: Shrimp 10 popup (+17)
+aria	Add Photo: Blue Dream Shrimp	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: next morning: tank popup; walk2: Shrimp 10 popup (+17)
+aria	Add Photo: Nerite Snail	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: graph open; extra-screens: details open (+46)
+aria	Edit Sat, Dec 19 · Shrimp 10 · Added · Nerite Snail · 3	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: next morning: tank popup; walk2: Shrimp 10 popup (+16)
+aria	Delete Sat, Dec 19 · Shrimp 10 · Added · Nerite Snail · 3	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: next morning: tank popup; walk2: Shrimp 10 popup (+16)
+aria	Edit Sat, Dec 19 · Shrimp 10 · Added · Blue Dream Shrimp · 25 · $40	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: Money with sales; extra-screens: Money: All Time (+22)
+aria	Delete Sat, Dec 19 · Shrimp 10 · Added · Blue Dream Shrimp · 25 · $40	extra-screens: log form: sale; extra-screens: after tank sale; extra-screens: Money with sales; extra-screens: Money: All Time (+22)
+text	$20	extra-screens: after tank sale; extra-screens: 💵 Sale filled; extra-screens: Money with sales; extra-screens: Money: All Time (+3)
+text	$89	extra-screens: after tank sale; extra-screens: 💵 Sale filled; extra-screens: main after sales; extra-screens: Money with sales (+25)
+text	−$69	extra-screens: after tank sale; extra-screens: 💵 Sale filled
+text	Sold: Shrimp $20	extra-screens: after tank sale; extra-screens: 💵 Sale filled
+text	Spent: Fish $49 · Shrimp $40	extra-screens: after tank sale; extra-screens: 💵 Sale filled; extra-screens: main after sales; extra-screens: Money with sales (+24)
+text	20 Shrimp · 3 Nerite Snail	extra-screens: after tank sale; extra-screens: 💵 Sale filled; extra-screens: main after sales; extra-screens: Money with sales (+24)
+text	20	extra-screens: after tank sale; extra-screens: next morning: tank popup
+text	Dec 19 · Sale · Blue Dream Shrimp · 5 ·	extra-screens: after tank sale; extra-screens: next morning: tank popup
+text	· → Club Auction	extra-screens: after tank sale; extra-screens: next morning: tank popup
+aria	Edit Sat, Dec 19 · Shrimp 10 · Sale · Blue Dream Shrimp · 5 · $20	extra-screens: after tank sale; extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026) (+2)
+aria	Delete Sat, Dec 19 · Shrimp 10 · Sale · Blue Dream Shrimp · 5 · $20	extra-screens: after tank sale; extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026) (+2)
+text	✅ Logged: Sat, Dec 19 · Shrimp 10 · Sale · Blue Dream Shrimp · 5 · $20	extra-screens: after tank sale; extra-screens: 💵 Sale filled
+text	Undo	extra-screens: after tank sale; extra-screens: 💵 Sale filled; extra-screens: main after sales; extra-screens: Money with sales (+27)
+toast	✅ Logged: Sat, Dec 19 · Shrimp 10 · Sale · Blue Dream Shrimp · 5 · $20	extra-screens: after tank sale; extra-screens: 💵 Sale filled; extra-screens: main after sales; extra-screens: Money with sales (+30)
+text	Sale	extra-screens: 💵 Sale filled; ha-user: dashboard: saleopen; walk2: 💵 Sale
+text	For Which Tank	extra-screens: 💵 Sale filled; ha-user: dashboard: buyopen; ha-user: dashboard: saleopen; walk1: purchase form (+2)
+text	Total Received $	extra-screens: 💵 Sale filled; ha-user: dashboard: saleopen; walk2: 💵 Sale
+text	Category	extra-screens: 💵 Sale filled; ha-user: dashboard: Planted 40 log form expense; ha-user: dashboard: Shrimp 10 log form expense; ha-user: dashboard: Quarantine 5 log form expense (+8)
+text	Save	extra-screens: 💵 Sale filled; extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank (+32)
+option	General (No Tank)	extra-screens: 💵 Sale filled; ha-user: dashboard: buyopen; ha-user: dashboard: saleopen; walk1: purchase form (+5)
+option	Planted 20	extra-screens: 💵 Sale filled; walk1: move form; walk1: move quarantine warning; walk1: purchase form (+7)
+option	QT 10	extra-screens: 💵 Sale filled; walk1: purchase form; walk2: move from Planted 20; walk2: edit entry (Planted 20) (+5)
+option	Shrimp 10	extra-screens: 💵 Sale filled; ha-user: dashboard: buyopen; ha-user: dashboard: saleopen; walk1: move form (+9)
+option	Choose…	extra-screens: 💵 Sale filled
+option	Neon Tetra	extra-screens: 💵 Sale filled; extra-screens: Did You Mean; ha-user: dashboard: Planted 40 log form loss; ha-user: dashboard: Planted 40 log form sale (+9)
+option	Otocinclus	extra-screens: 💵 Sale filled; extra-screens: Did You Mean; ha-user: dashboard: Planted 40 log form loss; ha-user: dashboard: Planted 40 log form sale (+9)
+option	Harlequin Rasbora	extra-screens: 💵 Sale filled; extra-screens: Did You Mean; ha-user: dashboard: Planted 40 log form loss; ha-user: dashboard: Planted 40 log form sale (+23)
+option	➕ New Kind	extra-screens: 💵 Sale filled; ha-user: dashboard: Planted 40 log form count; ha-user: dashboard: Planted 40 log form added; ha-user: dashboard: Shrimp 10 log form count (+12)
+option	Shrimp	extra-screens: 💵 Sale filled; extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank (+28)
+option	Fish	extra-screens: 💵 Sale filled; extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank (+28)
+option	Snails	extra-screens: 💵 Sale filled; ha-user: dashboard: Planted 40 log form expense; ha-user: dashboard: Shrimp 10 log form expense; ha-user: dashboard: Quarantine 5 log form expense (+8)
+option	Inverts	extra-screens: 💵 Sale filled; ha-user: dashboard: Planted 40 log form expense; ha-user: dashboard: Shrimp 10 log form expense; ha-user: dashboard: Quarantine 5 log form expense (+8)
+option	Plants	extra-screens: 💵 Sale filled; ha-user: dashboard: Planted 40 log form expense; ha-user: dashboard: Shrimp 10 log form expense; ha-user: dashboard: Quarantine 5 log form expense (+8)
+option	Equipment	extra-screens: 💵 Sale filled; ha-user: dashboard: Planted 40 log form expense; ha-user: dashboard: Shrimp 10 log form expense; ha-user: dashboard: Quarantine 5 log form expense (+8)
+option	Other	extra-screens: 💵 Sale filled; extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank (+28)
+placeholder	Buyer (Optional)	extra-screens: 💵 Sale filled; ha-user: dashboard: saleopen; walk2: 💵 Sale
+text	$26	extra-screens: main after sales; extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026) (+22)
+text	−$63	extra-screens: main after sales; extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026) (+22)
+text	Sold: Shrimp $20 · Fish $6	extra-screens: main after sales; extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026) (+22)
+text	8 Neon Tetra, 8 Harlequin Rasbora +2	extra-screens: main after sales; extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026) (+22)
+text	✅ Logged: Sat, Dec 19 · Planted 20 · Sale · Neon Tetra · 2 · $6	extra-screens: main after sales; extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026) (+11)
+toast	✅ Logged: Sat, Dec 19 · Planted 20 · Sale · Neon Tetra · 2 · $6	extra-screens: main after sales; extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026) (+28)
+text	$26 from 2 sales	extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026); extra-screens: Money (free)
+text	December 2026 · $26	extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026); extra-screens: Money (free)
+text	Neon Tetra × 2	extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026); extra-screens: Money (free)
+text	$6	extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026); extra-screens: graph open (+6)
+text	Dec 19 · Planted 20 · → Sam	extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026); extra-screens: Money (free)
+text	Blue Dream Shrimp × 5	extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026); extra-screens: Money (free)
+text	Dec 19 · Shrimp 10 · → Club Auction	extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026); extra-screens: Money (free)
+text	$6 in (2 sold) · $25 Spent ·	extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026); extra-screens: Money (free)
+text	−$19	extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026); extra-screens: Money (free)
+text	$20 in (5 sold) · $40 Spent ·	extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026); extra-screens: Money (free)
+text	−$20	extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026); extra-screens: Money (free)
+text	$24 Spent	extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026); extra-screens: Money (free) (+1)
+text	$49	extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026); extra-screens: Money (free) (+1)
+text	Every Purchase (3)	extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026); extra-screens: Money (free) (+1)
+text	Harlequin Rasbora × 8	extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026); extra-screens: Money (free) (+1)
+text	$24	extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026); extra-screens: archived tank popup (+25)
+text	Dec 19 · QT 10 · Livestock Added	extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026); extra-screens: Money (free) (+1)
+text	Blue Dream Shrimp × 25	extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026); extra-screens: Money (free) (+1)
+text	Dec 19 · Shrimp 10 · Livestock Added	extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026); extra-screens: Money (free) (+1)
+text	Neon Tetra × 10	extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026); extra-screens: Money (free) (+1)
+text	Dec 19 · Planted 20 · Livestock Added	extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026); extra-screens: Money (free) (+1)
+text	Club Auction	extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026); extra-screens: Money (free) (+1)
+text	$20 · last Dec 19	extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026); extra-screens: Money (free)
+text	Sam	extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026); extra-screens: Money (free)
+text	$6 · last Dec 19	extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026); extra-screens: Money (free)
+aria	Edit Sat, Dec 19 · Planted 20 · Sale · Neon Tetra · 2 · $6	extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026); extra-screens: graph open (+6)
+aria	Delete Sat, Dec 19 · Planted 20 · Sale · Neon Tetra · 2 · $6	extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026); extra-screens: graph open (+5)
+aria	Edit Sat, Dec 19 · QT 10 · Added · Harlequin Rasbora · 8 · $24	extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026); extra-screens: archived tank popup (+25)
+aria	Delete Sat, Dec 19 · QT 10 · Added · Harlequin Rasbora · 8 · $24	extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026); extra-screens: archived tank popup (+25)
+aria	Edit Sat, Dec 19 · Planted 20 · Added · Neon Tetra · 10 · $25	extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026); extra-screens: graph open (+31)
+aria	Delete Sat, Dec 19 · Planted 20 · Added · Neon Tetra · 10 · $25	extra-screens: Money with sales; extra-screens: Money: All Time; extra-screens: Money: This Year (2026); extra-screens: graph open (+31)
+text	In (2026)	extra-screens: Money: This Year (2026); extra-screens: Money (free)
+text	Spent (2026)	extra-screens: Money: This Year (2026); extra-screens: Money (free)
+text	Net (2026)	extra-screens: Money: This Year (2026); extra-screens: Money (free)
+text	Search	extra-screens: search "neon"; extra-screens: search "wc"; extra-screens: search "sale"; extra-screens: search "dec 19" (+5)
+text	Neon Tetra	extra-screens: search "neon"; extra-screens: graph open; extra-screens: details open; extra-screens: plant history (+43)
+text	8 · Planted 20	extra-screens: search "neon"; walk2: search results
+text	Dec 19 · Planted 20 · Sale · Neon Tetra · 2 · $6 · → Sam	extra-screens: search "neon"; extra-screens: search "sale"; extra-screens: search "dec 19"
+text	Dec 19 · Planted 20 · Added · Neon Tetra · 10 · $25	extra-screens: search "neon"; extra-screens: search "dec 19"
+placeholder	Tanks, Livestock, Plants, Log	extra-screens: search "neon"; extra-screens: search "wc"; extra-screens: search "sale"; extra-screens: search "dec 19" (+5)
+text	No Matches	extra-screens: search "wc"; extra-screens: search "zzz"
+text	Try Fewer Words	extra-screens: search "wc"; extra-screens: search "zzz"
+text	Dec 19 · Shrimp 10 · Sale · Blue Dream Shrimp · 5 · $20 · → Club Auction	extra-screens: search "sale"; extra-screens: search "dec 19"
+text	Dec 19 · Shrimp 10 · Added · Nerite Snail · 3	extra-screens: search "dec 19"
+text	Dec 19 · Planted 20 · Moved In · Harlequin Rasbora · 8	extra-screens: search "dec 19"; walk2: search results
+text	Moved From QT 10	extra-screens: search "dec 19"; extra-screens: graph open; extra-screens: details open; extra-screens: plant history (+22)
+text	Dec 19 · QT 10 · Moved Out · Harlequin Rasbora · 8	extra-screens: search "dec 19"; walk2: search results
+text	Moved To Planted 20	extra-screens: search "dec 19"; extra-screens: archived tank popup; extra-screens: next morning: tank popup; walk2: QT 10 popup (+17)
+text	Dec 19 · QT 10 · Treatment · Paraguard · 7 Days · 5 mL	extra-screens: search "dec 19"
+text	Dec 19 · Planted 20 · Trim · Rotala Rotundifolia, Java Fern	extra-screens: search "dec 19"; extra-screens: search "java"
+text	20 stems	extra-screens: search "dec 19"; extra-screens: search "java"; extra-screens: graph open; extra-screens: details open (+23)
+text	Dec 19 · Planted 20 · Dose · Easy Green · 2 mL	extra-screens: search "dec 19"
+text	Dec 19 · Planted 20 · Test · Temp 78°F · pH 6.8 · Ammonia 0.25 ppm · Nitrite 0 ppm · Nitrate 40 ppm · GH 6 dGH · KH 3 dKH	extra-screens: search "dec 19"
+text	Dec 19 · QT 10 · Added · Amano Shrimp · 4	extra-screens: search "dec 19"
+text	Dec 19 · QT 10 · Added · Harlequin Rasbora · 8 · $24	extra-screens: search "dec 19"; walk2: search results
+text	Dec 19 · Shrimp 10 · Added · Blue Dream Shrimp · 25 · $40	extra-screens: search "dec 19"
+text	Dec 19 · Planted 20 · Added · Otocinclus · 3	extra-screens: search "dec 19"
+text	Plants	extra-screens: search "java"; extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank (+17)
+text	Java Fern	extra-screens: search "java"; extra-screens: graph open; extra-screens: details open; extra-screens: plant history (+30)
+text	⚠️ Ammonia 0.25 ppm (Target 0)	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+23)
+text	⚠️ Nitrate 40 ppm (Target 0–20)	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+23)
+text	🧪 Easy Green	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+42)
+text	Sat, Dec 19 (Today)	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+22)
+text	Otocinclus	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+42)
+text	Not Counted	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+26)
+text	Harlequin Rasbora	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+74)
+text	Back Left	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+26)
+text	Rotala Rotundifolia	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+29)
+text	Back Center	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+26)
+text	Back Right	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+26)
+text	Middle Left	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+26)
+text	Middle Center	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+26)
+text	Middle Right	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+26)
+text	Front Left	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+26)
+text	Monte Carlo	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+29)
+text	Front Center	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+26)
+text	Front Right	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+26)
+text	Seen from above, back of the tank at the top. Tap a plant for its history.	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+26)
+text	Floating	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+33)
+text	Salvinia	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+29)
+text	On Wood	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+33)
+text	Last Tested Today	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+22)
+text	(72–80°F)	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+22)
+text	(6–7.2)	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+23)
+text	6.8	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+23)
+text	(0 ppm)	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+23)
+text	0.25 ppm ⚠️	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+23)
+text	(0–20 ppm)	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+23)
+text	40 ppm ⚠️	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+23)
+text	GH	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+23)
+text	(3–10 dGH)	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+23)
+text	6 dGH	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+23)
+text	KH	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+23)
+text	(2–6 dKH)	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+23)
+text	3 dKH	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+23)
+text	Log at least 2 tests with Ammonia to see a graph.	extra-screens: graph open; extra-screens: details open
+text	Regular Doses	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+62)
+text	Last Sat, Dec 19 (Today)	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+21)
+text	Due In 7 Days	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+25)
+text	Sponge · Every 90 Days	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+26)
+text	Never Logged	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+26)
+text	Due In 90d	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+25)
+text	Dec 19 · Sale · Neon Tetra · 2 ·	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+2)
+text	· → Sam	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+2)
+text	Dec 19 · Moved In · Harlequin Rasbora · 8	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+20)
+text	Dec 19 · Trim · Rotala Rotundifolia, Java Fern	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+21)
+text	Dec 19 · Dose · Easy Green · 2 mL	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+22)
+text	Dec 19 · Test · Temp 78°F · pH 6.8 · Ammonia 0.25 ppm · Nitrite 0 ppm · Nitrate 40 ppm · GH 6 dGH · KH 3 dKH	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+22)
+text	Dec 19 · Added · Otocinclus · 3	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+26)
+text	Dec 19 · Added · Neon Tetra · 10 ·	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+26)
+aria	Add Photo: Planted 20	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+26)
+aria	Dosed Easy Green	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+42)
+aria	Add Photo: Neon Tetra	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+26)
+aria	Add Photo: Otocinclus	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+26)
+aria	Add Photo: Harlequin Rasbora	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+44)
+aria	Tank Map, Seen From Above	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+26)
+aria	Edit Sat, Dec 19 · Planted 20 · Moved In · Harlequin Rasbora · 8	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+20)
+aria	Delete Sat, Dec 19 · Planted 20 · Moved In · Harlequin Rasbora · 8	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+20)
+aria	Edit Sat, Dec 19 · Planted 20 · Trim · Rotala Rotundifolia, Java Fern	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+21)
+aria	Delete Sat, Dec 19 · Planted 20 · Trim · Rotala Rotundifolia, Java Fern	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+21)
+aria	Edit Sat, Dec 19 · Planted 20 · Dose · Easy Green · 2 mL	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+22)
+aria	Delete Sat, Dec 19 · Planted 20 · Dose · Easy Green · 2 mL	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+22)
+aria	Edit Sat, Dec 19 · Planted 20 · Test · Temp 78°F · pH 6.8 · Ammonia 0.25 ppm · Nitrite 0 ppm · Nitrate 40 ppm · GH 6 dGH · KH 3 dKH	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+23)
+aria	Delete Sat, Dec 19 · Planted 20 · Test · Temp 78°F · pH 6.8 · Ammonia 0.25 ppm · Nitrite 0 ppm · Nitrate 40 ppm · GH 6 dGH · KH 3 dKH	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+23)
+aria	Edit Sat, Dec 19 · Planted 20 · Added · Otocinclus · 3	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+26)
+aria	Delete Sat, Dec 19 · Planted 20 · Added · Otocinclus · 3	extra-screens: graph open; extra-screens: details open; extra-screens: plant history; extra-screens: armed delete (+26)
+text	Water Preset	extra-screens: details open; extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank (+17)
+text	Planted (CO2)	extra-screens: details open
+text	Easy Green 2 mL	extra-screens: details open
+text	Water Changes	extra-screens: details open
+text	Every 7 Days	extra-screens: details open
+text	Close	extra-screens: plant history; walk1: plant history; walk1: test form; walk1: planted popup after test
+text	Where	extra-screens: plant history; walk1: plant history; walk1: test form; walk1: planted popup after test
+text	Back Left, Back Center	extra-screens: plant history
+text	Added	extra-screens: plant history; walk1: plant history; walk1: test form; walk1: planted popup after test
+text	Trims	extra-screens: plant history; walk1: plant history; walk1: test form; walk1: planted popup after test
+text	1 · Last Sat, Dec 19	extra-screens: plant history
+text	Rotala Rotundifolia, Java Fern · 20 stems	extra-screens: plant history
+aria	History Of Rotala Rotundifolia	extra-screens: plant history
+aria	Add Photo: Rotala Rotundifolia	extra-screens: plant history; walk2: edit Planted 20: plant row open
+text	Tap Again To Delete	extra-screens: armed delete
+aria	Tap Again To Delete Sat, Dec 19 · Planted 20 · Sale · Neon Tetra · 2 · $6	extra-screens: armed delete
+text	Did You Mean Neon Tetra?	extra-screens: Did You Mean
+text	You typed "Neon Tetre".	extra-screens: Did You Mean
+text	Yes, Use Neon Tetra	extra-screens: Did You Mean
+text	No, It's Something Else	extra-screens: Did You Mean
+aria	What (New Name)	extra-screens: Did You Mean; walk1: log form: added
+placeholder	What	extra-screens: Did You Mean; walk1: log form: added
+text	Add A Tank	extra-screens: add planned tank; extra-screens: free: add tank; ha-user: dashboard: addtankbtn; walk1: add tank form (+3)
+text	Name	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+19)
+text	Group	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	Planned (Not Set Up Yet)	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	Water Change Reminders?	extra-screens: add planned tank; extra-screens: free: add tank; ha-user: dashboard: addtankbtn; walk1: add tank form (+3)
+text	🔔 Remind Me Every 7 Days	extra-screens: add planned tank; extra-screens: free: add tank; ha-user: dashboard: addtankbtn; walk1: add tank form (+3)
+text	📋 Just Track (No Reminders)	extra-screens: add planned tank; extra-screens: free: add tank; ha-user: dashboard: addtankbtn; walk1: add tank form (+3)
+text	Water Change Every (Days)	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	Blank or 0: no reminders; the tank still shows days since the last water change.	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	Test Every (Days)	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	Optional. Blank: no water test reminders.	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	Quarantine Tank	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	Quarantine Days	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	Each animal shows when it's clear: this many days after it was Added or Moved In. Blank = 28.	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	Size (Optional)	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	Volume	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	Dimensions (L × W × H)	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	Start Note	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	Count	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+21)
+text	Leave Count blank if you don't know it. Animals with a count are logged as Added on the start date, with what you paid.	extra-screens: add planned tank; extra-screens: free: add tank; ha-user: dashboard: addtankbtn; walk1: add tank form (+3)
+text	+ Add Livestock	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	Equipment To Maintain	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	Leave days blank to use the default for that kind, or 0 for no schedule.	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	+ Add Equipment	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	Water Values To Track	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	Picking a preset fills these in; change any target. Leave Min or Max blank for no limit. With none, the tank tracks Temp, pH, Ammonia, Nitrite, Nitrate, GH, KH with no targets.	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	+ Add Water Value	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	Feed Every (Days, Blank = No Schedule)	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	Usual Food	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	Fasting Days	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	Sun	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	Mon	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	Tue	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	Wed	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	Thu	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	Fri	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	Sat	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	Each regular dose gets a one-tap button on the tank.	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	+ Add Dose	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	No plants listed yet.	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Quarantine 5 Edit Tank (+4)
+text	+ Add Plant	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Quarantine 5 Edit Tank (+11)
+text	More Notes (Stock, Equipment, Lights, Notes)	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	Cancel	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; extra-screens: paste box (+30)
+option	Amphibian	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+option	Invert	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+option	gal	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+option	L	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+option	in	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+option	cm	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+option	None (No Targets)	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+option	Tropical Community	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+option	Planted (CO2)	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+option	Neocaridina Shrimp	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+option	Caridina Shrimp	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+option	Livebearers	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+option	African Cichlid (Rift Lake)	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+option	Soft / Acidic (Discus, Tetras)	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+option	Goldfish / Coldwater	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+option	Axolotl	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+option	Brackish	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+option	Saltwater (Fish Only / Reef)	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+option	Custom	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+aria	Volume Unit	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+aria	Length	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+aria	Width	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+aria	Height	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+aria	Dimension Unit	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+placeholder	28	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+placeholder	L	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+placeholder	W	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+placeholder	H	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+placeholder	e.g. pellets	extra-screens: add planned tank; extra-screens: after archive; extra-screens: free: add tank; ha-user: dashboard: Planted 40 plant review (+16)
+text	✅ Logged: Sat, Dec 19 · Planted 20 · Loss · Neon Tetre · 1 · no livestock count changed	extra-screens: add planned tank
+toast	✅ Logged: Sat, Dec 19 · Planted 20 · Loss · Neon Tetre · 1 · no livestock count changed	extra-screens: add planned tank; extra-screens: planned tank popup; extra-screens: after archive; extra-screens: archived tank popup (+13)
+text	3 tanks + 1 planned. Tap one to log or see its setup.	extra-screens: planned tank popup; extra-screens: after archive; extra-screens: archived tank popup; extra-screens: free: add tank
+text	Planned	extra-screens: planned tank popup; extra-screens: after archive; extra-screens: archived tank popup; extra-screens: free: add tank (+6)
+text	Future 75	extra-screens: planned tank popup; extra-screens: after archive; extra-screens: archived tank popup; extra-screens: free: add tank (+6)
+text	▶️ Start This Tank	extra-screens: planned tank popup; extra-screens: next morning: tank popup
+text	No livestock listed. ✏️ Edit to add.	extra-screens: planned tank popup; extra-screens: next morning: tank popup; walk1: QT popup, empty; walk1: log form: added
+text	Nothing logged yet.	extra-screens: planned tank popup; extra-screens: next morning: tank popup; walk1: QT popup, empty; walk1: log form: added
+aria	Add Photo: Future 75	extra-screens: planned tank popup; extra-screens: next morning: tank popup
+text	✅ Added Future 75	extra-screens: planned tank popup; extra-screens: after archive; extra-screens: archived tank popup; extra-screens: free: add tank
+toast	✅ Just Tracking, No Reminders	extra-screens: planned tank popup; extra-screens: after archive; extra-screens: archived tank popup; extra-screens: free: add tank (+12)
+toast	✅ Added Future 75	extra-screens: planned tank popup; extra-screens: after archive; extra-screens: archived tank popup; extra-screens: free: add tank (+12)
+text	Edit QT 10	extra-screens: after archive; walk2: edit QT 10
+text	Paid $ For These (Optional)	extra-screens: after archive; ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: dashboard: Shrimp 10 plant review (+11)
+text	Leave Count blank if you don't know it.	extra-screens: after archive; ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: dashboard: Shrimp 10 plant review (+9)
+aria	Livestock name	extra-screens: after archive; ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: dashboard: Shrimp 10 plant review (+11)
+aria	Count (blank if unknown)	extra-screens: after archive; ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: dashboard: Shrimp 10 plant review (+11)
+aria	Remove row	extra-screens: after archive; ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: dashboard: Shrimp 10 plant review (+11)
+aria	Paid for these (optional)	extra-screens: after archive; ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: dashboard: Shrimp 10 plant review (+11)
+placeholder	e.g. Cherry shrimp	extra-screens: after archive; ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: dashboard: Shrimp 10 plant review (+11)
+placeholder	?	extra-screens: after archive; ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: dashboard: Shrimp 10 plant review (+11)
+text	WC Only As Needed	extra-screens: archived tank popup; extra-screens: next morning: tank popup; walk1: QT popup, empty; walk1: log form: added (+22)
+text	Treatment	extra-screens: archived tank popup; extra-screens: next morning: tank popup; walk1: QT with treatment; walk2: QT 10 popup (+17)
+text	💊 Paraguard	extra-screens: archived tank popup; extra-screens: next morning: tank popup; walk1: QT with treatment; walk2: QT 10 popup (+17)
+text	5 mL	extra-screens: archived tank popup; extra-screens: next morning: tank popup; walk1: QT with treatment; walk2: QT 10 popup (+17)
+text	Day 1 Of 7	extra-screens: archived tank popup; walk1: QT with treatment; walk2: QT 10 popup; walk2: QT 10 log form: wc (+16)
+text	Ends Fri, Dec 25	extra-screens: archived tank popup; extra-screens: next morning: tank popup; walk1: QT with treatment; walk2: QT 10 popup (+17)
+text	✅ Dosed Today	extra-screens: archived tank popup; ha-user: dashboard: Planted 40 log form treat; ha-user: dashboard: Shrimp 10 log form treat; ha-user: dashboard: Quarantine 5 log form treat (+22)
+text	End Course	extra-screens: archived tank popup; extra-screens: next morning: tank popup; walk1: QT with treatment; walk2: QT 10 popup (+17)
+text	🩺 Quarantine Tank: 21 Days From Each Added / Move In.	extra-screens: archived tank popup; extra-screens: next morning: tank popup; walk1: QT popup, empty; walk1: log form: added (+22)
+text	0 · Moved / Sold Out	extra-screens: archived tank popup; extra-screens: next morning: tank popup; walk2: QT 10 popup; walk2: QT 10 log form: wc (+16)
+text	Amano Shrimp	extra-screens: archived tank popup; extra-screens: next morning: tank popup; walk1: QT popup with livestock; walk1: photo viewer (+20)
+text	🩺 Clear On Sat, Jan 9	extra-screens: archived tank popup; extra-screens: next morning: tank popup; walk1: QT popup with livestock; walk1: photo viewer (+20)
+text	In Since Sat, Dec 19 · Day 1 Of 21	extra-screens: archived tank popup; walk1: QT popup with livestock; walk1: photo viewer; walk1: treat form (+19)
+text	Dec 19 · Moved Out · Harlequin Rasbora · 8	extra-screens: archived tank popup; extra-screens: next morning: tank popup; walk2: QT 10 popup; walk2: QT 10 log form: wc (+15)
+text	Dec 19 · Treatment · Paraguard · 7 Days · 5 mL	extra-screens: archived tank popup; extra-screens: next morning: tank popup; walk1: QT with treatment; walk2: QT 10 popup (+17)
+text	Dec 19 · Added · Amano Shrimp · 4	extra-screens: archived tank popup; extra-screens: next morning: tank popup; walk1: QT popup with livestock; walk1: photo viewer (+20)
+text	Dec 19 · Added · Harlequin Rasbora · 8 ·	extra-screens: archived tank popup; extra-screens: next morning: tank popup; walk1: QT popup with livestock; walk1: photo viewer (+20)
+aria	Add Photo: QT 10	extra-screens: archived tank popup; extra-screens: next morning: tank popup; walk1: QT popup, empty; walk1: log form: added (+22)
+aria	Add Photo: Amano Shrimp	extra-screens: archived tank popup; extra-screens: next morning: tank popup; walk1: QT popup with livestock; walk1: photo viewer (+20)
+aria	Edit Sat, Dec 19 · QT 10 · Moved Out · Harlequin Rasbora · 8	extra-screens: archived tank popup; extra-screens: next morning: tank popup; walk2: QT 10 popup; walk2: QT 10 log form: wc (+15)
+aria	Delete Sat, Dec 19 · QT 10 · Moved Out · Harlequin Rasbora · 8	extra-screens: archived tank popup; extra-screens: next morning: tank popup; walk2: QT 10 popup; walk2: QT 10 log form: wc (+15)
+aria	Edit Sat, Dec 19 · QT 10 · Treatment · Paraguard · 7 Days · Dosed · 5 mL	extra-screens: archived tank popup; extra-screens: next morning: tank popup; walk1: QT with treatment; walk2: QT 10 popup (+17)
+aria	Delete Sat, Dec 19 · QT 10 · Treatment · Paraguard · 7 Days · Dosed · 5 mL	extra-screens: archived tank popup; extra-screens: next morning: tank popup; walk1: QT with treatment; walk2: QT 10 popup (+17)
+aria	Edit Sat, Dec 19 · QT 10 · Added · Amano Shrimp · 4	extra-screens: archived tank popup; extra-screens: next morning: tank popup; walk1: QT popup with livestock; walk1: photo viewer (+20)
+aria	Delete Sat, Dec 19 · QT 10 · Added · Amano Shrimp · 4	extra-screens: archived tank popup; extra-screens: next morning: tank popup; walk1: QT popup with livestock; walk1: photo viewer (+20)
+text	4 tanks + 1 planned. Tap one to log or see its setup.	extra-screens: free: add tank; extra-screens: free limit popup; extra-screens: Money (free); extra-screens: 9 PM (+3)
+text	Extra 1	extra-screens: free: add tank; extra-screens: free limit popup; extra-screens: Money (free); extra-screens: 9 PM (+3)
+text	No Livestock Listed	extra-screens: free: add tank; extra-screens: free limit popup; extra-screens: Money (free); extra-screens: 9 PM (+6)
+text	⭐ Siphon Pro	extra-screens: free: add tank; extra-screens: free limit popup
+text	Siphon Free covers 5 tanks, and you have 5 active. Siphon Pro unlocks unlimited tanks, past years in Money and phone reminders, for one payment.	extra-screens: free: add tank; extra-screens: free limit popup
+text	Or archive a tank you no longer use to free a slot: open the tank and tap Archive at the bottom. Archived tanks keep all their history.	extra-screens: free: add tank; extra-screens: free limit popup
+text	⭐ Get Siphon Pro	extra-screens: free: add tank; extra-screens: free limit popup
+text	🗄️ Go To My Tanks	extra-screens: free: add tank; extra-screens: free limit popup
+text	✅ Added Extra 1	extra-screens: free: add tank; extra-screens: free limit popup; extra-screens: Money (free); extra-screens: data page
+toast	✅ Added Extra 1	extra-screens: free: add tank; extra-screens: free limit popup; extra-screens: Money (free); extra-screens: data page (+9)
+text	This Year (2026)	extra-screens: Money (free)
+text	🐠	extra-screens: data page; extra-screens: reminders on; extra-screens: pro preview free; extra-screens: paste box (+9)
+text	Backup & Phone Data	extra-screens: data page; extra-screens: reminders on; extra-screens: pro preview free; extra-screens: paste box (+9)
+text	🐟 Open Siphon	extra-screens: data page; extra-screens: reminders on; extra-screens: pro preview free; extra-screens: paste box (+9)
+text	On This Phone	extra-screens: data page; extra-screens: reminders on; extra-screens: pro preview free; extra-screens: paste box (+9)
+text	5	extra-screens: data page; extra-screens: reminders on; extra-screens: pro preview free; extra-screens: paste box (+15)
+text	Tanks	extra-screens: data page; extra-screens: reminders on; extra-screens: pro preview free; extra-screens: paste box (+9)
+text	15	extra-screens: data page; extra-screens: reminders on; extra-screens: pro preview free; extra-screens: paste box (+1)
+text	Log Entries	extra-screens: data page; extra-screens: reminders on; extra-screens: pro preview free; extra-screens: paste box (+9)
+text	0	extra-screens: data page; extra-screens: reminders on; extra-screens: pro preview free; extra-screens: paste box (+4)
+text	5 active, 0 archived	extra-screens: data page; extra-screens: reminders on; extra-screens: pro preview free; extra-screens: paste box (+1)
+text	Automatic Backup: Dec 19, 2026, 7:27 PM	extra-screens: data page; extra-screens: reminders on; extra-screens: pro preview free; extra-screens: paste box (+2)
+text	↩️ Restore Automatic Backup	extra-screens: data page; extra-screens: reminders on; extra-screens: pro preview free; extra-screens: paste box (+2)
+text	📤 Share Automatic Backup	extra-screens: data page; extra-screens: reminders on; extra-screens: pro preview free; extra-screens: paste box (+2)
+text	Restore A Backup	extra-screens: data page; extra-screens: reminders on; extra-screens: pro preview free; extra-screens: paste box (+2)
+text	Have a backup? Choose the file, or paste its text here. To make one, open Siphon and tap Export, then Share.	extra-screens: data page; extra-screens: reminders on; extra-screens: pro preview free; extra-screens: paste box (+2)
+text	📂 Import File	extra-screens: data page; extra-screens: reminders on; extra-screens: pro preview free; extra-screens: paste box (+9)
+text	📋 Paste Backup	extra-screens: data page; extra-screens: reminders on; extra-screens: pro preview free; extra-screens: paste box (+9)
+text	Siphon Pro	extra-screens: data page; extra-screens: reminders on; extra-screens: pro preview free; extra-screens: paste box (+9)
+text	Siphon Free: up to 5 tanks and this year in Money.	extra-screens: data page; extra-screens: reminders on; extra-screens: pro preview free; extra-screens: paste box (+9)
+text	Phone Reminders	extra-screens: data page; extra-screens: reminders on; extra-screens: pro preview free; extra-screens: paste box (+2)
+text	A daily notification when a water change, feeding or gear clean is due. It never needs the internet.	extra-screens: data page; extra-screens: reminders on; extra-screens: pro preview free; extra-screens: paste box (+2)
+text	Remind Me At	extra-screens: data page; extra-screens: reminders on; extra-screens: pro preview free; extra-screens: paste box (+2)
+text	Turn On Phone Reminders	extra-screens: data page; walk2: data page
+text	Units	extra-screens: data page; extra-screens: reminders on; extra-screens: pro preview free; extra-screens: paste box (+9)
+text	Water temperature is typed and shown in this unit. Your data is always saved in °F, so nothing changes if you switch back.	extra-screens: data page; extra-screens: reminders on; extra-screens: pro preview free; extra-screens: paste box (+9)
+text	Temperature: °F	extra-screens: data page; extra-screens: reminders on; extra-screens: pro preview free; extra-screens: paste box (+9)
+text	Feedback	extra-screens: data page; extra-screens: reminders on; extra-screens: pro preview free; extra-screens: paste box (+9)
+text	Found a problem or have an idea? It goes straight to the developer, with your build number and phone model filled in.	extra-screens: data page; extra-screens: reminders on; extra-screens: pro preview free; extra-screens: paste box (+9)
+text	✉️ Send Feedback	extra-screens: data page; extra-screens: reminders on; extra-screens: pro preview free; extra-screens: paste box (+9)
+text	No Email App? Write To test@example.invalid	extra-screens: data page; extra-screens: reminders on; extra-screens: pro preview free; extra-screens: paste box (+2)
+text	Saved in the app's private storage on this phone	extra-screens: data page; extra-screens: reminders on; extra-screens: pro preview free; extra-screens: paste box (+9)
+text	Build: local	extra-screens: data page; extra-screens: reminders on; extra-screens: pro preview free; extra-screens: paste box (+9)
+aria	Reminder time	extra-screens: data page; extra-screens: reminders on; walk2: data page
+text	Turn Off Phone Reminders	extra-screens: reminders on
+text	Next Reminder: Sun, Dec 20 At 9:00 AM.	extra-screens: reminders on; extra-screens: pro preview free; extra-screens: paste box; extra-screens: paste junk
+text	Send A Test Reminder	extra-screens: reminders on
+text	✅ Phone Reminders On: 9:00 AM On Days Something Is Due	extra-screens: reminders on
+toast	✅ Phone Reminders On: 9:00 AM On Days Something Is Due	extra-screens: reminders on; extra-screens: pro preview free; extra-screens: paste box; extra-screens: paste junk (+5)
+toast	Siphon: Treatment Due: QT 10	extra-screens: phone notification
+toast	Siphon: WC Due: Planted 20, Shrimp 10 · Test Due: Planted 20 · Dose Due: Planted 20	extra-screens: phone notification
+toast	Siphon: Test Reminder: Phone Reminders Work On This Phone.	extra-screens: phone notification
+text	⭐ Phone Reminders Are Siphon Pro	extra-screens: pro preview free; extra-screens: paste box; extra-screens: paste junk
+text	✅ Showing The Free Version	extra-screens: pro preview free; extra-screens: paste box; extra-screens: paste junk; extra-screens: 9 PM (+3)
+toast	✅ Test Reminder Coming In 5 Seconds	extra-screens: pro preview free; extra-screens: paste box; extra-screens: paste junk; extra-screens: 9 PM (+4)
+toast	✅ Showing The Free Version	extra-screens: pro preview free; extra-screens: paste box; extra-screens: paste junk; extra-screens: 9 PM (+4)
+text	Check Backup	extra-screens: paste box; extra-screens: paste junk
+aria	Backup text	extra-screens: paste box; extra-screens: paste junk
+placeholder	Paste the backup here	extra-screens: paste box; extra-screens: paste junk
+text	⚠️ That isn't a Siphon backup (not readable JSON).	extra-screens: paste junk
+text	1 Out Of Range · 1 Treatment Due	extra-screens: next morning; extra-screens: next morning: tank popup
+text	WC In 6d	extra-screens: next morning; extra-screens: next morning: tank popup
+text	💊 Paraguard Day 2 Of 7	extra-screens: next morning; extra-screens: next morning: tank popup
+text	🩺 Amano Shrimp: 20 Days Left	extra-screens: next morning; extra-screens: next morning: tank popup
+text	WC In 6d · Next Sat, Dec 26	extra-screens: next morning: tank popup
+text	Sat, Dec 19 (Yesterday)	extra-screens: next morning: tank popup
+text	Last Sat, Dec 19 (Yesterday)	extra-screens: next morning: tank popup
+text	Due In 6 Days	extra-screens: next morning: tank popup
+text	Due In 89d	extra-screens: next morning: tank popup
+text	Dec 19 · Loss · Neon Tetre · 1	extra-screens: next morning: tank popup
+aria	Edit Sat, Dec 19 · Planted 20 · Loss · Neon Tetre · 1	extra-screens: next morning: tank popup
+aria	Delete Sat, Dec 19 · Planted 20 · Loss · Neon Tetre · 1	extra-screens: next morning: tank popup
+text	Day 2 Of 7	extra-screens: next morning: tank popup
+text	💊 Dosed Today	extra-screens: next morning: tank popup
+text	In Since Sat, Dec 19 · Day 2 Of 21	extra-screens: next morning: tank popup
+aria	Add Photo: Extra 1	extra-screens: next morning: tank popup
+text	2 WC Due · 1 Out Of Range · 1 Test Due · 1 Dose Due	extra-screens: 8 days later
+text	WC Overdue 1d	extra-screens: 8 days later
+text	📊 Test Due	extra-screens: 8 days later
+text	🧪 Dose Due	extra-screens: 8 days later
+text	🩺 Amano Shrimp: 13 Days Left	extra-screens: 8 days later
+text	🐟 Fish Room	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+49)
+text	1 WC Due · 1 Supply Low	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+text	Send	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+49)
+text	$90	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+text	$84.99	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+text	+$5.01	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+text	Sold: Shrimp $90	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+text	Spent: Food $72 · Other $12.99	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+text	Planted 40	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+text	WC In 4d	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+51)
+text	Last WC 3d Ago · 30%	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+text	11 Neon Tetra, 4 Harlequin Rasbora +1	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+text	WC In 11d	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+text	5 Cherry Shrimp, 2 Nerite Snail	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+text	Quarantine 5	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+text	4 Harlequin Rasbora	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+text	Seachem Prime	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+56)
+text	1 · Low	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+text	−	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+56)
+text	+	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+56)
+text	Not Tied To A Tank	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+text	Nov 17 · Purchase · Repashy Soilent Green ·	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+text	$12	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+text	Oct 18 · Purchase · Repashy Soilent Green ·	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+text	Sep 18 · Purchase · Repashy Soilent Green ·	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+text	Aug 19 · Purchase · Repashy Soilent Green ·	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+text	Jul 20 · Purchase · Repashy Soilent Green ·	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+text	Jun 20 · Purchase · Repashy Soilent Green ·	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+aria	One less Seachem Prime	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+56)
+aria	One more Seachem Prime	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+56)
+aria	Edit Tue, Nov 17 · General · Purchase · Repashy Soilent Green · $12	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+aria	Delete Tue, Nov 17 · General · Purchase · Repashy Soilent Green · $12	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+aria	Edit Sun, Oct 18 · General · Purchase · Repashy Soilent Green · $12	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+aria	Delete Sun, Oct 18 · General · Purchase · Repashy Soilent Green · $12	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+aria	Edit Fri, Sep 18 · General · Purchase · Repashy Soilent Green · $12	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+aria	Delete Fri, Sep 18 · General · Purchase · Repashy Soilent Green · $12	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+aria	Edit Wed, Aug 19 · General · Purchase · Repashy Soilent Green · $12	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+aria	Delete Wed, Aug 19 · General · Purchase · Repashy Soilent Green · $12	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+aria	Edit Mon, Jul 20 · General · Purchase · Repashy Soilent Green · $12	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+aria	Delete Mon, Jul 20 · General · Purchase · Repashy Soilent Green · $12	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+aria	Edit Sat, Jun 20 · General · Purchase · Repashy Soilent Green · $12	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+aria	Delete Sat, Jun 20 · General · Purchase · Repashy Soilent Green · $12	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+54)
+placeholder	Log or ask anything…	ha-user: dashboard: main; ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test (+49)
+text	WC In 4d · Next Fri, Dec 18	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+10)
+text	Fri, Dec 11 · 30%	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+36)
+text	Wed, Dec 2 (12d Ago)	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+38)
+text	Mon, Dec 14	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+38)
+text	11	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+12)
+text	Your Plants note lists 11 plants. Check them once to see them on a map of the tank.	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+12)
+text	🌱 Check 11 Plants From Your Notes	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+12)
+text	Last Tested 12d Ago	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+38)
+text	77°F	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+38)
+text	7	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+38)
+text	25 ppm	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+38)
+text	Last Tue, Jun 16 (181d Ago)	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+12)
+text	Dec 14 · Fed	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+38)
+text	Dec 11 · Fed	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+38)
+text	Dec 11 · Water Change · 30%	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+38)
+text	Dec 8 · Fed	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+38)
+text	Dec 5 · Fed	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+38)
+text	Dec 2 · Test · Temp 77°F · pH 7 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 25 ppm	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+38)
+text	Dec 2 · Fed	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+38)
+text	Nov 29 · Fed	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+38)
+text	Nov 29 · Water Change · 30%	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+38)
+text	Nov 26 · Fed	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+38)
+text	Nov 23 · Fed	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+36)
+text	Showing the newest 12 of 114	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+10)
+text	Show More	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+38)
+aria	Edit Mon, Dec 14 · Planted 40 · Fed	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+12)
+aria	Delete Mon, Dec 14 · Planted 40 · Fed	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+12)
+aria	Edit Fri, Dec 11 · Planted 40 · Fed	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+12)
+aria	Delete Fri, Dec 11 · Planted 40 · Fed	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+12)
+aria	Edit Fri, Dec 11 · Planted 40 · Water Change · 30%	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+12)
+aria	Delete Fri, Dec 11 · Planted 40 · Water Change · 30%	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+12)
+aria	Edit Tue, Dec 8 · Planted 40 · Fed	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+12)
+aria	Delete Tue, Dec 8 · Planted 40 · Fed	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+12)
+aria	Edit Sat, Dec 5 · Planted 40 · Fed	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+12)
+aria	Delete Sat, Dec 5 · Planted 40 · Fed	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+12)
+aria	Edit Sat, Dec 5 · Planted 40 · Water Change · 30%	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+12)
+aria	Delete Sat, Dec 5 · Planted 40 · Water Change · 30%	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+12)
+aria	Edit Wed, Dec 2 · Planted 40 · Test · Temp 77°F · pH 7 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 25 ppm	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+12)
+aria	Delete Wed, Dec 2 · Planted 40 · Test · Temp 77°F · pH 7 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 25 ppm	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+12)
+aria	Edit Wed, Dec 2 · Planted 40 · Fed	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+12)
+aria	Delete Wed, Dec 2 · Planted 40 · Fed	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+12)
+aria	Edit Sun, Nov 29 · Planted 40 · Fed	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+12)
+aria	Delete Sun, Nov 29 · Planted 40 · Fed	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+12)
+aria	Edit Sun, Nov 29 · Planted 40 · Water Change · 30%	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+12)
+aria	Delete Sun, Nov 29 · Planted 40 · Water Change · 30%	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+12)
+aria	Edit Thu, Nov 26 · Planted 40 · Fed	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+12)
+aria	Delete Thu, Nov 26 · Planted 40 · Fed	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+12)
+aria	Edit Mon, Nov 23 · Planted 40 · Fed	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+10)
+aria	Delete Mon, Nov 23 · Planted 40 · Fed	ha-user: dashboard: Planted 40 popup; ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Planted 40 log form feed (+10)
+text	Percent Changed	ha-user: dashboard: Planted 40 log form wc; ha-user: dashboard: Shrimp 10 log form wc; ha-user: dashboard: Quarantine 5 log form wc; walk2: Planted 20 log form: wc (+2)
+text	Temp (°F)	ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Quarantine 5 log form test; walk1: test form (+4)
+text	Ammonia (ppm)	ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Quarantine 5 log form test; walk1: test form (+5)
+text	Nitrite (ppm)	ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Quarantine 5 log form test; walk1: test form (+5)
+text	Nitrate (ppm)	ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Quarantine 5 log form test; walk1: test form (+5)
+text	GH (dGH)	ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Quarantine 5 log form test; walk1: test form (+5)
+text	KH (dKH)	ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Quarantine 5 log form test; walk1: test form (+5)
+aria	Temp	ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Quarantine 5 log form test; walk1: test form (+5)
+aria	pH	ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Quarantine 5 log form test; walk1: test form (+5)
+aria	Ammonia	ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Quarantine 5 log form test; walk1: test form (+5)
+aria	Nitrite	ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Quarantine 5 log form test; walk1: test form (+5)
+aria	Nitrate	ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Quarantine 5 log form test; walk1: test form (+5)
+aria	GH	ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Quarantine 5 log form test; walk1: test form (+5)
+aria	KH	ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Quarantine 5 log form test; walk1: test form (+5)
+placeholder	Temp	ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Quarantine 5 log form test; walk2: QT 10 log form: test
+placeholder	pH	ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Quarantine 5 log form test; walk2: QT 10 log form: test
+placeholder	Ammonia	ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Quarantine 5 log form test; walk2: QT 10 log form: test
+placeholder	Nitrite	ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Quarantine 5 log form test; walk2: QT 10 log form: test
+placeholder	Nitrate	ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Quarantine 5 log form test; walk2: QT 10 log form: test
+placeholder	GH	ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Quarantine 5 log form test; walk2: QT 10 log form: test
+placeholder	KH	ha-user: dashboard: Planted 40 log form test; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Quarantine 5 log form test; walk2: QT 10 log form: test
+text	Food	ha-user: dashboard: Planted 40 log form feed; ha-user: dashboard: Shrimp 10 log form feed; ha-user: dashboard: Quarantine 5 log form feed; ha-user: dashboard: moneyopen (+3)
+text	Amount	ha-user: dashboard: Planted 40 log form feed; ha-user: dashboard: Planted 40 log form dose; ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank (+15)
+text	Unit	ha-user: dashboard: Planted 40 log form feed; ha-user: dashboard: Planted 40 log form treat; ha-user: dashboard: Planted 40 log form dose; ha-user: dashboard: Planted 40 plant review (+26)
+option	Unit	ha-user: dashboard: Planted 40 log form feed; ha-user: dashboard: Planted 40 log form treat; ha-user: dashboard: Planted 40 log form dose; ha-user: dashboard: Shrimp 10 log form feed (+16)
+option	pinches	ha-user: dashboard: Planted 40 log form feed; ha-user: dashboard: Shrimp 10 log form feed; ha-user: dashboard: Quarantine 5 log form feed; walk2: Planted 20 log form: feed (+2)
+option	pellets	ha-user: dashboard: Planted 40 log form feed; ha-user: dashboard: Shrimp 10 log form feed; ha-user: dashboard: Quarantine 5 log form feed; walk2: Planted 20 log form: feed (+2)
+option	cubes	ha-user: dashboard: Planted 40 log form feed; ha-user: dashboard: Shrimp 10 log form feed; ha-user: dashboard: Quarantine 5 log form feed; walk2: Planted 20 log form: feed (+2)
+option	wafers	ha-user: dashboard: Planted 40 log form feed; ha-user: dashboard: Shrimp 10 log form feed; ha-user: dashboard: Quarantine 5 log form feed; walk2: Planted 20 log form: feed (+2)
+option	scoops	ha-user: dashboard: Planted 40 log form feed; ha-user: dashboard: Shrimp 10 log form feed; ha-user: dashboard: Quarantine 5 log form feed; walk2: Planted 20 log form: feed (+2)
+option	g	ha-user: dashboard: Planted 40 log form feed; ha-user: dashboard: Planted 40 log form treat; ha-user: dashboard: Planted 40 log form dose; ha-user: dashboard: Planted 40 plant review (+23)
+option	tsp	ha-user: dashboard: Planted 40 log form feed; ha-user: dashboard: Planted 40 log form treat; ha-user: dashboard: Planted 40 log form dose; ha-user: dashboard: Planted 40 plant review (+23)
+option	tablets	ha-user: dashboard: Planted 40 log form feed; ha-user: dashboard: Planted 40 log form treat; ha-user: dashboard: Planted 40 log form dose; ha-user: dashboard: Planted 40 plant review (+23)
+aria	Unit	ha-user: dashboard: Planted 40 log form feed; ha-user: dashboard: Planted 40 log form treat; ha-user: dashboard: Planted 40 log form dose; ha-user: dashboard: Planted 40 plant review (+23)
+placeholder	e.g. Pellets	ha-user: dashboard: Planted 40 log form feed; ha-user: dashboard: Shrimp 10 log form feed; ha-user: dashboard: Quarantine 5 log form feed; walk2: Planted 20 log form: feed (+2)
+text	Category: Fish	ha-user: dashboard: Planted 40 log form sale; ha-user: dashboard: Quarantine 5 log form sale; walk2: Planted 20 log form: sale; walk2: QT 10 log form: sale
+text	Total $ (Incl. Ship / Tax)	ha-user: dashboard: Planted 40 log form expense; ha-user: dashboard: Shrimp 10 log form expense; ha-user: dashboard: Quarantine 5 log form expense; walk2: Planted 20 log form: expense (+2)
+option	Food	ha-user: dashboard: Planted 40 log form expense; ha-user: dashboard: Shrimp 10 log form expense; ha-user: dashboard: Quarantine 5 log form expense; ha-user: dashboard: buyopen (+5)
+option	Supplies	ha-user: dashboard: Planted 40 log form expense; ha-user: dashboard: Shrimp 10 log form expense; ha-user: dashboard: Quarantine 5 log form expense; ha-user: dashboard: buyopen (+5)
+option	Meds / Water	ha-user: dashboard: Planted 40 log form expense; ha-user: dashboard: Shrimp 10 log form expense; ha-user: dashboard: Quarantine 5 log form expense; ha-user: dashboard: buyopen (+5)
+placeholder	e.g. FX4 Impeller	ha-user: dashboard: Planted 40 log form expense; ha-user: dashboard: Shrimp 10 log form expense; ha-user: dashboard: Quarantine 5 log form expense; walk2: Planted 20 log form: expense (+2)
+text	How Many Now	ha-user: dashboard: Planted 40 log form count; ha-user: dashboard: Shrimp 10 log form count; ha-user: dashboard: Quarantine 5 log form count; walk2: Planted 20 log form: count (+2)
+text	What Was Trimmed	ha-user: dashboard: Planted 40 log form trim; ha-user: dashboard: Shrimp 10 log form trim; ha-user: dashboard: Quarantine 5 log form trim; walk1: trim form (+6)
+aria	What Was Trimmed	ha-user: dashboard: Planted 40 log form trim; ha-user: dashboard: Shrimp 10 log form trim; ha-user: dashboard: Quarantine 5 log form trim; walk2: QT 10 log form: trim (+1)
+placeholder	e.g. Rotala	ha-user: dashboard: Planted 40 log form trim; ha-user: dashboard: Shrimp 10 log form trim; ha-user: dashboard: Quarantine 5 log form trim; walk2: QT 10 log form: trim (+1)
+placeholder	e.g. 20 stems, 10 sold	ha-user: dashboard: Planted 40 log form trim; ha-user: dashboard: Shrimp 10 log form trim; ha-user: dashboard: Quarantine 5 log form trim; walk1: trim form (+6)
+text	Medicine	ha-user: dashboard: Planted 40 log form treat; ha-user: dashboard: Shrimp 10 log form treat; ha-user: dashboard: Quarantine 5 log form treat; walk1: treat form (+4)
+text	Course Length (Days)	ha-user: dashboard: Planted 40 log form treat; ha-user: dashboard: Shrimp 10 log form treat; ha-user: dashboard: Quarantine 5 log form treat; walk1: treat form (+4)
+text	Dose Amount (Optional)	ha-user: dashboard: Planted 40 log form treat; ha-user: dashboard: Shrimp 10 log form treat; ha-user: dashboard: Quarantine 5 log form treat; walk1: treat form (+4)
+option	mL	ha-user: dashboard: Planted 40 log form treat; ha-user: dashboard: Planted 40 log form dose; ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank (+17)
+option	drops	ha-user: dashboard: Planted 40 log form treat; ha-user: dashboard: Planted 40 log form dose; ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank (+17)
+option	pumps	ha-user: dashboard: Planted 40 log form treat; ha-user: dashboard: Planted 40 log form dose; ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank (+17)
+option	capfuls	ha-user: dashboard: Planted 40 log form treat; ha-user: dashboard: Planted 40 log form dose; ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank (+17)
+placeholder	e.g. Paraguard	ha-user: dashboard: Planted 40 log form treat; ha-user: dashboard: Shrimp 10 log form treat; ha-user: dashboard: Quarantine 5 log form treat; walk1: treat form (+4)
+placeholder	e.g. 7	ha-user: dashboard: Planted 40 log form treat; ha-user: dashboard: Shrimp 10 log form treat; ha-user: dashboard: Quarantine 5 log form treat; walk1: treat form (+4)
+text	Product	ha-user: dashboard: Planted 40 log form dose; ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: dashboard: Shrimp 10 log form dose (+9)
+placeholder	e.g. Prime	ha-user: dashboard: Planted 40 log form dose; ha-user: dashboard: Shrimp 10 log form dose; ha-user: dashboard: Quarantine 5 log form dose; walk2: Planted 20 log form: dose (+2)
+text	Edit Planted 40	ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+text	Every (Days)	ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review; walk1: plant editor (+3)
+text	Found 11 Plants In Your Notes: Check Them	ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+text	Read from your Plants note (the note is kept). Tap Use These, Then Change Any Of Them. Nothing is saved until you tap Save.	ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: dashboard: Shrimp 10 plant review; ha-user: dashboard: Shrimp 10 Edit Tank (+1)
+text	Rotala rotundifolia	ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+text	from the club auction	ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+text	Back Left, Back Center, Back Right	ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+text	Ludwigia sp. 'Super Red'	ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+text	Hygrophila polysperma	ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+text	Vallisneria spiralis	ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+text	x3	ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+text	Cryptocoryne wendtii	ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+text	brown	ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+text	Middle Left, Middle Center, Middle Right	ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+text	Anubias nana petite	ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+text	Middle Left, Middle Center, Middle Right · On Wood	ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+text	Java fern	ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+text	Windelov	ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+text	Monte Carlo carpet	ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+text	Front Left, Front Center, Front Right	ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+text	Staurogyne repens	ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+text	added Oct. 31	ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+text	red root floaters	ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+text	salvinia	ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+text	Start Empty	ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: dashboard: Shrimp 10 plant review; ha-user: dashboard: Shrimp 10 Edit Tank (+1)
+text	Use These 11	ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review
+option	—	ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review; walk1: plant editor (+3)
+aria	Product	ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review; walk1: plant editor (+3)
+aria	Amount	ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review; walk1: plant editor (+3)
+aria	Every (Days)	ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review; walk1: plant editor (+3)
+placeholder	e.g. Easy Green	ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review; walk1: plant editor (+3)
+placeholder	—	ha-user: dashboard: Planted 40 plant review; ha-user: dashboard: Planted 40 Edit Tank; ha-user: phone: phone plant review; walk1: plant editor (+6)
+text	WC In 11d · Next Fri, Dec 25	ha-user: dashboard: Shrimp 10 popup; ha-user: dashboard: Shrimp 10 log form wc; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Shrimp 10 log form feed (+10)
+text	Cherry Shrimp	ha-user: dashboard: Shrimp 10 popup; ha-user: dashboard: Shrimp 10 log form wc; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Shrimp 10 log form feed (+11)
+text	2	ha-user: dashboard: Shrimp 10 popup; ha-user: dashboard: Shrimp 10 log form wc; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Shrimp 10 log form feed (+10)
+text	Your Plants note lists 5 plants. Check them once to see them on a map of the tank.	ha-user: dashboard: Shrimp 10 popup; ha-user: dashboard: Shrimp 10 log form wc; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Shrimp 10 log form feed (+10)
+text	🌱 Check 5 Plants From Your Notes	ha-user: dashboard: Shrimp 10 popup; ha-user: dashboard: Shrimp 10 log form wc; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Shrimp 10 log form feed (+10)
+text	Showing the newest 12 of 115	ha-user: dashboard: Shrimp 10 popup; ha-user: dashboard: Shrimp 10 log form wc; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Shrimp 10 log form feed (+12)
+aria	Edit Mon, Dec 14 · Shrimp 10 · Fed	ha-user: dashboard: Shrimp 10 popup; ha-user: dashboard: Shrimp 10 log form wc; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Shrimp 10 log form feed (+10)
+aria	Delete Mon, Dec 14 · Shrimp 10 · Fed	ha-user: dashboard: Shrimp 10 popup; ha-user: dashboard: Shrimp 10 log form wc; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Shrimp 10 log form feed (+10)
+aria	Edit Fri, Dec 11 · Shrimp 10 · Fed	ha-user: dashboard: Shrimp 10 popup; ha-user: dashboard: Shrimp 10 log form wc; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Shrimp 10 log form feed (+10)
+aria	Delete Fri, Dec 11 · Shrimp 10 · Fed	ha-user: dashboard: Shrimp 10 popup; ha-user: dashboard: Shrimp 10 log form wc; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Shrimp 10 log form feed (+10)
+aria	Edit Fri, Dec 11 · Shrimp 10 · Water Change · 30%	ha-user: dashboard: Shrimp 10 popup; ha-user: dashboard: Shrimp 10 log form wc; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Shrimp 10 log form feed (+10)
+aria	Delete Fri, Dec 11 · Shrimp 10 · Water Change · 30%	ha-user: dashboard: Shrimp 10 popup; ha-user: dashboard: Shrimp 10 log form wc; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Shrimp 10 log form feed (+10)
+aria	Edit Tue, Dec 8 · Shrimp 10 · Fed	ha-user: dashboard: Shrimp 10 popup; ha-user: dashboard: Shrimp 10 log form wc; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Shrimp 10 log form feed (+10)
+aria	Delete Tue, Dec 8 · Shrimp 10 · Fed	ha-user: dashboard: Shrimp 10 popup; ha-user: dashboard: Shrimp 10 log form wc; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Shrimp 10 log form feed (+10)
+aria	Edit Sat, Dec 5 · Shrimp 10 · Fed	ha-user: dashboard: Shrimp 10 popup; ha-user: dashboard: Shrimp 10 log form wc; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Shrimp 10 log form feed (+10)
+aria	Delete Sat, Dec 5 · Shrimp 10 · Fed	ha-user: dashboard: Shrimp 10 popup; ha-user: dashboard: Shrimp 10 log form wc; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Shrimp 10 log form feed (+10)
+aria	Edit Sat, Dec 5 · Shrimp 10 · Water Change · 30%	ha-user: dashboard: Shrimp 10 popup; ha-user: dashboard: Shrimp 10 log form wc; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Shrimp 10 log form feed (+10)
+aria	Delete Sat, Dec 5 · Shrimp 10 · Water Change · 30%	ha-user: dashboard: Shrimp 10 popup; ha-user: dashboard: Shrimp 10 log form wc; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Shrimp 10 log form feed (+10)
+aria	Edit Wed, Dec 2 · Shrimp 10 · Test · Temp 77°F · pH 7 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 25 ppm	ha-user: dashboard: Shrimp 10 popup; ha-user: dashboard: Shrimp 10 log form wc; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Shrimp 10 log form feed (+10)
+aria	Delete Wed, Dec 2 · Shrimp 10 · Test · Temp 77°F · pH 7 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 25 ppm	ha-user: dashboard: Shrimp 10 popup; ha-user: dashboard: Shrimp 10 log form wc; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Shrimp 10 log form feed (+10)
+aria	Edit Wed, Dec 2 · Shrimp 10 · Fed	ha-user: dashboard: Shrimp 10 popup; ha-user: dashboard: Shrimp 10 log form wc; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Shrimp 10 log form feed (+10)
+aria	Delete Wed, Dec 2 · Shrimp 10 · Fed	ha-user: dashboard: Shrimp 10 popup; ha-user: dashboard: Shrimp 10 log form wc; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Shrimp 10 log form feed (+10)
+aria	Edit Sun, Nov 29 · Shrimp 10 · Fed	ha-user: dashboard: Shrimp 10 popup; ha-user: dashboard: Shrimp 10 log form wc; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Shrimp 10 log form feed (+10)
+aria	Delete Sun, Nov 29 · Shrimp 10 · Fed	ha-user: dashboard: Shrimp 10 popup; ha-user: dashboard: Shrimp 10 log form wc; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Shrimp 10 log form feed (+10)
+aria	Edit Sun, Nov 29 · Shrimp 10 · Water Change · 30%	ha-user: dashboard: Shrimp 10 popup; ha-user: dashboard: Shrimp 10 log form wc; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Shrimp 10 log form feed (+10)
+aria	Delete Sun, Nov 29 · Shrimp 10 · Water Change · 30%	ha-user: dashboard: Shrimp 10 popup; ha-user: dashboard: Shrimp 10 log form wc; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Shrimp 10 log form feed (+10)
+aria	Edit Thu, Nov 26 · Shrimp 10 · Fed	ha-user: dashboard: Shrimp 10 popup; ha-user: dashboard: Shrimp 10 log form wc; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Shrimp 10 log form feed (+10)
+aria	Delete Thu, Nov 26 · Shrimp 10 · Fed	ha-user: dashboard: Shrimp 10 popup; ha-user: dashboard: Shrimp 10 log form wc; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Shrimp 10 log form feed (+10)
+aria	Edit Mon, Nov 23 · Shrimp 10 · Fed	ha-user: dashboard: Shrimp 10 popup; ha-user: dashboard: Shrimp 10 log form wc; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Shrimp 10 log form feed (+10)
+aria	Delete Mon, Nov 23 · Shrimp 10 · Fed	ha-user: dashboard: Shrimp 10 popup; ha-user: dashboard: Shrimp 10 log form wc; ha-user: dashboard: Shrimp 10 log form test; ha-user: dashboard: Shrimp 10 log form feed (+10)
+option	Cherry Shrimp	ha-user: dashboard: Shrimp 10 log form loss; ha-user: dashboard: Shrimp 10 log form sale; ha-user: dashboard: Shrimp 10 log form count; ha-user: dashboard: Shrimp 10 log form added
+text	Edit Shrimp 10	ha-user: dashboard: Shrimp 10 plant review; ha-user: dashboard: Shrimp 10 Edit Tank; ha-user: phone: phone plant review; walk1: edit tank (existing) (+2)
+text	Found 5 Plants In Your Notes: Check Them	ha-user: dashboard: Shrimp 10 plant review; ha-user: dashboard: Shrimp 10 Edit Tank; ha-user: phone: phone plant review
+text	Java moss	ha-user: dashboard: Shrimp 10 plant review; ha-user: dashboard: Shrimp 10 Edit Tank; ha-user: phone: phone plant review
+text	Subwassertang	ha-user: dashboard: Shrimp 10 plant review; ha-user: dashboard: Shrimp 10 Edit Tank; ha-user: phone: phone plant review
+text	Buce sp.	ha-user: dashboard: Shrimp 10 plant review; ha-user: dashboard: Shrimp 10 Edit Tank; ha-user: phone: phone plant review
+text	Kedagang	ha-user: dashboard: Shrimp 10 plant review; ha-user: dashboard: Shrimp 10 Edit Tank; ha-user: phone: phone plant review
+text	Emersed	ha-user: dashboard: Shrimp 10 plant review; ha-user: dashboard: Shrimp 10 Edit Tank; ha-user: phone: phone plant review; walk2: edit Planted 20: plant row open (+1)
+text	Marimo balls	ha-user: dashboard: Shrimp 10 plant review; ha-user: dashboard: Shrimp 10 Edit Tank; ha-user: phone: phone plant review
+text	x4	ha-user: dashboard: Shrimp 10 plant review; ha-user: dashboard: Shrimp 10 Edit Tank; ha-user: phone: phone plant review
+text	hornwort	ha-user: dashboard: Shrimp 10 plant review; ha-user: dashboard: Shrimp 10 Edit Tank; ha-user: phone: phone plant review
+text	floating, needs trimming every week	ha-user: dashboard: Shrimp 10 plant review; ha-user: dashboard: Shrimp 10 Edit Tank; ha-user: phone: phone plant review
+text	Use These 5	ha-user: dashboard: Shrimp 10 plant review; ha-user: dashboard: Shrimp 10 Edit Tank; ha-user: phone: phone plant review
+text	Showing the newest 12 of 104	ha-user: dashboard: Quarantine 5 popup; ha-user: dashboard: Quarantine 5 log form wc; ha-user: dashboard: Quarantine 5 log form test; ha-user: dashboard: Quarantine 5 log form feed (+10)
+aria	Edit Mon, Dec 14 · Quarantine 5 · Fed	ha-user: dashboard: Quarantine 5 popup; ha-user: dashboard: Quarantine 5 log form wc; ha-user: dashboard: Quarantine 5 log form test; ha-user: dashboard: Quarantine 5 log form feed (+10)
+aria	Delete Mon, Dec 14 · Quarantine 5 · Fed	ha-user: dashboard: Quarantine 5 popup; ha-user: dashboard: Quarantine 5 log form wc; ha-user: dashboard: Quarantine 5 log form test; ha-user: dashboard: Quarantine 5 log form feed (+10)
+aria	Edit Fri, Dec 11 · Quarantine 5 · Fed	ha-user: dashboard: Quarantine 5 popup; ha-user: dashboard: Quarantine 5 log form wc; ha-user: dashboard: Quarantine 5 log form test; ha-user: dashboard: Quarantine 5 log form feed (+10)
+aria	Delete Fri, Dec 11 · Quarantine 5 · Fed	ha-user: dashboard: Quarantine 5 popup; ha-user: dashboard: Quarantine 5 log form wc; ha-user: dashboard: Quarantine 5 log form test; ha-user: dashboard: Quarantine 5 log form feed (+10)
+aria	Edit Fri, Dec 11 · Quarantine 5 · Water Change · 30%	ha-user: dashboard: Quarantine 5 popup; ha-user: dashboard: Quarantine 5 log form wc; ha-user: dashboard: Quarantine 5 log form test; ha-user: dashboard: Quarantine 5 log form feed (+10)
+aria	Delete Fri, Dec 11 · Quarantine 5 · Water Change · 30%	ha-user: dashboard: Quarantine 5 popup; ha-user: dashboard: Quarantine 5 log form wc; ha-user: dashboard: Quarantine 5 log form test; ha-user: dashboard: Quarantine 5 log form feed (+10)
+aria	Edit Tue, Dec 8 · Quarantine 5 · Fed	ha-user: dashboard: Quarantine 5 popup; ha-user: dashboard: Quarantine 5 log form wc; ha-user: dashboard: Quarantine 5 log form test; ha-user: dashboard: Quarantine 5 log form feed (+10)
+aria	Delete Tue, Dec 8 · Quarantine 5 · Fed	ha-user: dashboard: Quarantine 5 popup; ha-user: dashboard: Quarantine 5 log form wc; ha-user: dashboard: Quarantine 5 log form test; ha-user: dashboard: Quarantine 5 log form feed (+10)
+aria	Edit Sat, Dec 5 · Quarantine 5 · Fed	ha-user: dashboard: Quarantine 5 popup; ha-user: dashboard: Quarantine 5 log form wc; ha-user: dashboard: Quarantine 5 log form test; ha-user: dashboard: Quarantine 5 log form feed (+10)
+aria	Delete Sat, Dec 5 · Quarantine 5 · Fed	ha-user: dashboard: Quarantine 5 popup; ha-user: dashboard: Quarantine 5 log form wc; ha-user: dashboard: Quarantine 5 log form test; ha-user: dashboard: Quarantine 5 log form feed (+10)
+aria	Edit Sat, Dec 5 · Quarantine 5 · Water Change · 30%	ha-user: dashboard: Quarantine 5 popup; ha-user: dashboard: Quarantine 5 log form wc; ha-user: dashboard: Quarantine 5 log form test; ha-user: dashboard: Quarantine 5 log form feed (+10)
+aria	Delete Sat, Dec 5 · Quarantine 5 · Water Change · 30%	ha-user: dashboard: Quarantine 5 popup; ha-user: dashboard: Quarantine 5 log form wc; ha-user: dashboard: Quarantine 5 log form test; ha-user: dashboard: Quarantine 5 log form feed (+10)
+aria	Edit Wed, Dec 2 · Quarantine 5 · Test · Temp 77°F · pH 7 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 25 ppm	ha-user: dashboard: Quarantine 5 popup; ha-user: dashboard: Quarantine 5 log form wc; ha-user: dashboard: Quarantine 5 log form test; ha-user: dashboard: Quarantine 5 log form feed (+10)
+aria	Delete Wed, Dec 2 · Quarantine 5 · Test · Temp 77°F · pH 7 · Ammonia 0 ppm · Nitrite 0 ppm · Nitrate 25 ppm	ha-user: dashboard: Quarantine 5 popup; ha-user: dashboard: Quarantine 5 log form wc; ha-user: dashboard: Quarantine 5 log form test; ha-user: dashboard: Quarantine 5 log form feed (+10)
+aria	Edit Wed, Dec 2 · Quarantine 5 · Fed	ha-user: dashboard: Quarantine 5 popup; ha-user: dashboard: Quarantine 5 log form wc; ha-user: dashboard: Quarantine 5 log form test; ha-user: dashboard: Quarantine 5 log form feed (+10)
+aria	Delete Wed, Dec 2 · Quarantine 5 · Fed	ha-user: dashboard: Quarantine 5 popup; ha-user: dashboard: Quarantine 5 log form wc; ha-user: dashboard: Quarantine 5 log form test; ha-user: dashboard: Quarantine 5 log form feed (+10)
+aria	Edit Sun, Nov 29 · Quarantine 5 · Fed	ha-user: dashboard: Quarantine 5 popup; ha-user: dashboard: Quarantine 5 log form wc; ha-user: dashboard: Quarantine 5 log form test; ha-user: dashboard: Quarantine 5 log form feed (+10)
+aria	Delete Sun, Nov 29 · Quarantine 5 · Fed	ha-user: dashboard: Quarantine 5 popup; ha-user: dashboard: Quarantine 5 log form wc; ha-user: dashboard: Quarantine 5 log form test; ha-user: dashboard: Quarantine 5 log form feed (+10)
+aria	Edit Sun, Nov 29 · Quarantine 5 · Water Change · 30%	ha-user: dashboard: Quarantine 5 popup; ha-user: dashboard: Quarantine 5 log form wc; ha-user: dashboard: Quarantine 5 log form test; ha-user: dashboard: Quarantine 5 log form feed (+10)
+aria	Delete Sun, Nov 29 · Quarantine 5 · Water Change · 30%	ha-user: dashboard: Quarantine 5 popup; ha-user: dashboard: Quarantine 5 log form wc; ha-user: dashboard: Quarantine 5 log form test; ha-user: dashboard: Quarantine 5 log form feed (+10)
+aria	Edit Thu, Nov 26 · Quarantine 5 · Fed	ha-user: dashboard: Quarantine 5 popup; ha-user: dashboard: Quarantine 5 log form wc; ha-user: dashboard: Quarantine 5 log form test; ha-user: dashboard: Quarantine 5 log form feed (+10)
+aria	Delete Thu, Nov 26 · Quarantine 5 · Fed	ha-user: dashboard: Quarantine 5 popup; ha-user: dashboard: Quarantine 5 log form wc; ha-user: dashboard: Quarantine 5 log form test; ha-user: dashboard: Quarantine 5 log form feed (+10)
+aria	Edit Mon, Nov 23 · Quarantine 5 · Fed	ha-user: dashboard: Quarantine 5 popup; ha-user: dashboard: Quarantine 5 log form wc; ha-user: dashboard: Quarantine 5 log form test; ha-user: dashboard: Quarantine 5 log form feed (+10)
+aria	Delete Mon, Nov 23 · Quarantine 5 · Fed	ha-user: dashboard: Quarantine 5 popup; ha-user: dashboard: Quarantine 5 log form wc; ha-user: dashboard: Quarantine 5 log form test; ha-user: dashboard: Quarantine 5 log form feed (+10)
+text	Edit Quarantine 5	ha-user: dashboard: Quarantine 5 Edit Tank
+text	$90 from 6 sales	ha-user: dashboard: moneyopen
+text	November 2026 · $15	ha-user: dashboard: moneyopen
+text	Cherry Shrimp × 5	ha-user: dashboard: moneyopen
+text	$15	ha-user: dashboard: moneyopen
+text	Nov 17 · Shrimp 10 · → Club Auction	ha-user: dashboard: moneyopen
+text	October 2026 · $15	ha-user: dashboard: moneyopen
+text	Oct 18 · Shrimp 10 · → Facebook Group	ha-user: dashboard: moneyopen
+text	September 2026 · $15	ha-user: dashboard: moneyopen
+text	Sep 18 · Shrimp 10 · → Club Auction	ha-user: dashboard: moneyopen
+text	August 2026 · $15	ha-user: dashboard: moneyopen
+text	Aug 19 · Shrimp 10 · → Facebook Group	ha-user: dashboard: moneyopen
+text	July 2026 · $15	ha-user: dashboard: moneyopen
+text	Jul 20 · Shrimp 10 · → Club Auction	ha-user: dashboard: moneyopen
+text	June 2026 · $15	ha-user: dashboard: moneyopen
+text	Jun 20 · Shrimp 10 · → Facebook Group	ha-user: dashboard: moneyopen
+text	$90 in (30 sold)	ha-user: dashboard: moneyopen
+text	Jun 20 – Nov 17	ha-user: dashboard: moneyopen
+text	General	ha-user: dashboard: moneyopen
+text	$84.99 Spent	ha-user: dashboard: moneyopen
+text	$72	ha-user: dashboard: moneyopen
+text	Other	ha-user: dashboard: moneyopen
+text	$12.99	ha-user: dashboard: moneyopen
+text	Every Purchase (7)	ha-user: dashboard: moneyopen
+text	Repashy Soilent Green	ha-user: dashboard: moneyopen
+text	Nov 17 · General	ha-user: dashboard: moneyopen
+text	Oct 18 · General	ha-user: dashboard: moneyopen
+text	Sep 18 · General	ha-user: dashboard: moneyopen
+text	Aug 19 · General	ha-user: dashboard: moneyopen
+text	Jul 20 · General	ha-user: dashboard: moneyopen
+text	Jun 20 · General	ha-user: dashboard: moneyopen
+text	Seachem Flourish	ha-user: dashboard: moneyopen
+text	Jun 19 · General	ha-user: dashboard: moneyopen
+text	Facebook Group	ha-user: dashboard: moneyopen
+text	repeat ×3	ha-user: dashboard: moneyopen
+text	$45 · last Oct 18	ha-user: dashboard: moneyopen
+text	$45 · last Nov 17	ha-user: dashboard: moneyopen
+aria	Edit Tue, Nov 17 · Shrimp 10 · Sale · Cherry Shrimp · 5 · $15	ha-user: dashboard: moneyopen
+aria	Delete Tue, Nov 17 · Shrimp 10 · Sale · Cherry Shrimp · 5 · $15	ha-user: dashboard: moneyopen
+aria	Edit Sun, Oct 18 · Shrimp 10 · Sale · Cherry Shrimp · 5 · $15	ha-user: dashboard: moneyopen
+aria	Delete Sun, Oct 18 · Shrimp 10 · Sale · Cherry Shrimp · 5 · $15	ha-user: dashboard: moneyopen
+aria	Edit Fri, Sep 18 · Shrimp 10 · Sale · Cherry Shrimp · 5 · $15	ha-user: dashboard: moneyopen
+aria	Delete Fri, Sep 18 · Shrimp 10 · Sale · Cherry Shrimp · 5 · $15	ha-user: dashboard: moneyopen
+aria	Edit Wed, Aug 19 · Shrimp 10 · Sale · Cherry Shrimp · 5 · $15	ha-user: dashboard: moneyopen
+aria	Delete Wed, Aug 19 · Shrimp 10 · Sale · Cherry Shrimp · 5 · $15	ha-user: dashboard: moneyopen
+aria	Edit Mon, Jul 20 · Shrimp 10 · Sale · Cherry Shrimp · 5 · $15	ha-user: dashboard: moneyopen
+aria	Delete Mon, Jul 20 · Shrimp 10 · Sale · Cherry Shrimp · 5 · $15	ha-user: dashboard: moneyopen
+aria	Edit Sat, Jun 20 · Shrimp 10 · Sale · Cherry Shrimp · 5 · $15	ha-user: dashboard: moneyopen
+aria	Delete Sat, Jun 20 · Shrimp 10 · Sale · Cherry Shrimp · 5 · $15	ha-user: dashboard: moneyopen
+aria	Edit Wed, Dec 16 · General · Purchase · Seachem Flourish · $12.99	ha-user: dashboard: moneyopen
+aria	Delete Wed, Dec 16 · General · Purchase · Seachem Flourish · $12.99	ha-user: dashboard: moneyopen
+text	Purchase	ha-user: dashboard: buyopen; walk1: purchase form; walk2: 🧾 Purchase
+text	Livestock, plants, food, filters, meds: anything you paid for. For animals, choose the tank they went into and its livestock count updates.	ha-user: dashboard: buyopen; walk1: purchase form; walk2: 🧾 Purchase
+text	How Many (Optional)	ha-user: dashboard: buyopen; walk1: purchase form; walk2: 🧾 Purchase
+text	Total Paid $	ha-user: dashboard: buyopen; walk1: purchase form; walk2: 🧾 Purchase
+text	Add To Supplies	ha-user: dashboard: buyopen
+option	Planted 40	ha-user: dashboard: buyopen; ha-user: dashboard: saleopen
+option	Quarantine 5	ha-user: dashboard: buyopen; ha-user: dashboard: saleopen
+placeholder	e.g. FX4 Impeller, Food	ha-user: dashboard: buyopen; walk1: purchase form; walk2: 🧾 Purchase
+placeholder	incl. shipping/tax	ha-user: dashboard: buyopen; walk1: purchase form; walk2: 🧾 Purchase
+placeholder	e.g. Blue Dreams, API kit	ha-user: dashboard: saleopen; walk2: 💵 Sale
+text	5 · Shrimp 10	ha-user: dashboard: searchbtn
+text	Nov 17 · Shrimp 10 · Sale · Cherry Shrimp · 5 · $15 · → Club Auction	ha-user: dashboard: searchbtn
+text	Oct 18 · Shrimp 10 · Sale · Cherry Shrimp · 5 · $15 · → Facebook Group	ha-user: dashboard: searchbtn
+text	Sep 18 · Shrimp 10 · Sale · Cherry Shrimp · 5 · $15 · → Club Auction	ha-user: dashboard: searchbtn
+text	Aug 19 · Shrimp 10 · Sale · Cherry Shrimp · 5 · $15 · → Facebook Group	ha-user: dashboard: searchbtn
+text	Jul 20 · Shrimp 10 · Sale · Cherry Shrimp · 5 · $15 · → Club Auction	ha-user: dashboard: searchbtn
+text	Jun 20 · Shrimp 10 · Sale · Cherry Shrimp · 5 · $15 · → Facebook Group	ha-user: dashboard: searchbtn
+text	Jun 18 · Shrimp 10 · Birth · Cherry Shrimp · 15	ha-user: dashboard: searchbtn
+text	Jun 15 · Shrimp 10 · Added · Cherry Shrimp · 20	ha-user: dashboard: searchbtn
+text	Add A Supply	ha-user: dashboard: supadd; walk2: ➕ Supply; walk2: supply form
+text	On Hand	ha-user: dashboard: supadd; walk2: ➕ Supply; walk2: supply form
+text	Low When At Or Below	ha-user: dashboard: supadd; walk2: ➕ Supply; walk2: supply form
+text	Expires	ha-user: dashboard: supadd; walk2: ➕ Supply; walk2: supply form
+text	Purchases whose name matches a supply can add to its count (tick Add To Supplies on the Purchase form).	ha-user: dashboard: supadd; walk2: ➕ Supply; walk2: supply form
+placeholder	e.g. Prime, API Master Kit	ha-user: dashboard: supadd; walk2: ➕ Supply; walk2: supply form
+placeholder	e.g. 2	ha-user: dashboard: supadd; walk2: ➕ Supply; walk2: supply form
+placeholder	e.g. bottles	ha-user: dashboard: supadd; walk2: ➕ Supply; walk2: supply form
+placeholder	optional	ha-user: dashboard: supadd; walk2: ➕ Supply; walk2: supply form
+placeholder	Note (Optional)	ha-user: dashboard: supadd; walk2: ➕ Supply; walk2: supply form
+text	Export	ha-user: dashboard: exportopen; walk2: ⬇️ Export
+text	Spreadsheet files (CSV) open in Excel, Google Sheets or Numbers.	ha-user: dashboard: exportopen; walk2: ⬇️ Export
+text	Full Log	ha-user: dashboard: exportopen; walk2: ⬇️ Export
+text	Every entry, one row each (340)	ha-user: dashboard: exportopen
+text	Download	ha-user: dashboard: exportopen
+text	Copy	ha-user: dashboard: exportopen; walk2: ⬇️ Export
+text	Sales & Purchases	ha-user: dashboard: exportopen; walk2: ⬇️ Export
+text	One Year, For Taxes	ha-user: dashboard: exportopen; walk2: ⬇️ Export
+text	Full Backup	ha-user: dashboard: exportopen; walk2: ⬇️ Export
+text	Tanks, Log, Supplies And Page Settings (JSON)	ha-user: dashboard: exportopen
+text	If a download doesn't start in the Home Assistant app, tap Copy and paste it into a note or email.	ha-user: dashboard: exportopen
+option	2026	ha-user: dashboard: exportopen; walk2: ⬇️ Export
+aria	Year	ha-user: dashboard: exportopen; walk2: ⬇️ Export
+text	Last WC Today · 30%	ha-user: dashboard: after a WC tap; ha-user: phone: phone after WC; ha-user: phone: card after failed sync
+text	WC In 7d · Next Mon, Dec 21	ha-user: dashboard: after a WC tap; ha-user: phone: phone after WC
+text	Mon, Dec 14 · 30%	ha-user: dashboard: after a WC tap; ha-user: phone: phone after WC
+text	Dec 14 · Water Change · 30%	ha-user: dashboard: after a WC tap; ha-user: phone: phone after WC
+aria	Edit Mon, Dec 14 · Planted 40 · Water Change · 30%	ha-user: dashboard: after a WC tap; ha-user: phone: phone after WC
+aria	Delete Mon, Dec 14 · Planted 40 · Water Change · 30%	ha-user: dashboard: after a WC tap; ha-user: phone: phone after WC
+toast	✅ Logged: Mon, Dec 14 · Planted 40 · Water Change · 30%	ha-user: dashboard: after a WC tap
+text	Nothing here yet. Open Siphon to add your first tank, or restore a backup below.	ha-user: phone: Phone Data, signed out; ha-user: phone: signing in (browser opened); ha-user: phone: after sign-in
+text	Automatic Backup: None Yet (Made Weekly)	ha-user: phone: Phone Data, signed out; ha-user: phone: signing in (browser opened); ha-user: phone: after sign-in; ha-user: phone: after the first Sync (+3)
+text	Home Assistant	ha-user: phone: Phone Data, signed out; ha-user: phone: signing in (browser opened); ha-user: phone: after sign-in; ha-user: phone: after the first Sync (+3)
+text	Sign in to your own Home Assistant to keep this phone and your Siphon page in step. The first sync shows what it will change and waits for your OK.	ha-user: phone: Phone Data, signed out
+text	With Home Assistant Link, it’s the Remote access address (Settings → Home Assistant Link).	ha-user: phone: Phone Data, signed out
+text	🔐 Sign In	ha-user: phone: Phone Data, signed out
+text	Import From Home Assistant	ha-user: phone: Phone Data, signed out; ha-user: phone: signing in (browser opened); ha-user: phone: after sign-in; ha-user: phone: after the first Sync (+3)
+text	On the Siphon page in Home Assistant, tap Export, then Full Backup. Download it, or tap Copy and paste it here.	ha-user: phone: Phone Data, signed out; ha-user: phone: signing in (browser opened); ha-user: phone: after sign-in; ha-user: phone: after the first Sync (+3)
+text	No Email App? Write To siphon.app.help@gmail.com	ha-user: phone: Phone Data, signed out; ha-user: phone: signing in (browser opened); ha-user: phone: after sign-in; ha-user: phone: after the first Sync (+3)
+aria	Home Assistant address	ha-user: phone: Phone Data, signed out
+placeholder	xxxx.ui.nabu.casa	ha-user: phone: Phone Data, signed out
+text	Finish signing in on the Home Assistant page that opened, then you'll come back here.	ha-user: phone: signing in (browser opened)
+text	✅ Signed in to Home Assistant.	ha-user: phone: after sign-in
+text	✅ Connected	ha-user: phone: after sign-in; ha-user: phone: after the first Sync
+text	to abcd1234.ui.nabu.casa as Stephen · Home Assistant 2026.12.1	ha-user: phone: after sign-in; ha-user: phone: after the first Sync
+text	340	ha-user: phone: after sign-in; ha-user: phone: after the first Sync; ha-user: phone: sync failed; ha-user: phone: sign out armed (+1)
+text	In Home Assistant: 3 active, 0 archived · 0 deletion records. Nothing has changed yet.	ha-user: phone: after sign-in
+text	First sync. This is what it will do: • Home Assistant: no changes • This phone: 3 tanks added, 340 log entries added, 1 supply added If it changes or removes anything on this phone, a copy of the phone is saved first.	ha-user: phone: after sign-in
+text	Not Now	ha-user: phone: after sign-in
+text	Sync	ha-user: phone: after sign-in
+text	🔄 Sync Now	ha-user: phone: after sign-in; ha-user: phone: after the first Sync; ha-user: phone: sync failed; ha-user: phone: sign out armed (+1)
+text	Sign Out	ha-user: phone: after sign-in; ha-user: phone: after the first Sync; ha-user: phone: sync failed
+text	✅ Synced. Home Assistant no changes; this phone 3 tanks added, 340 log entries added, 1 supply added.	ha-user: phone: after the first Sync
+text	3 active, 0 archived · 0 deletion records	ha-user: phone: after the first Sync; ha-user: phone: sync failed; ha-user: phone: sign out armed; ha-user: phone: signed out
+text	Last sync: Home Assistant no changes; this phone 3 tanks added, 340 log entries added, 1 supply added. Synced 6:00 PM. In Home Assistant: 3 active, 0 archived · 0 deletion records.	ha-user: phone: after the first Sync; ha-user: phone: sync failed; ha-user: phone: sign out armed; ha-user: phone: signed out
+text	✅ Synced With Home Assistant 6:00 PM	ha-user: phone: card after sync; ha-user: phone: phone tank popup; ha-user: phone: phone plant review; ha-user: phone: phone after WC
+text	✅ Logged: Mon, Dec 14 · Planted 40 · Water Change · 30%	ha-user: phone: phone after WC; ha-user: phone: sync failed; ha-user: phone: card after failed sync; ha-user: phone: sign out armed (+1)
+text	⚠️ Couldn't sync: Couldn't reach Home Assistant at https://abcd1234.ui.nabu.casa.	ha-user: phone: sync failed
+text	341	ha-user: phone: sync failed; ha-user: phone: sign out armed; ha-user: phone: signed out
+text	⚠️ Couldn't reach Home Assistant at https://abcd1234.ui.nabu.casa. Your phone data still works, and syncs when Home Assistant is back.	ha-user: phone: sync failed; ha-user: phone: sign out armed; ha-user: phone: signed out
+text	⚠️ Not Synced Since 6:00 PM: Can't Reach Home Assistant (Tap Here)	ha-user: phone: card after failed sync
+text	Tap Again To Sign Out	ha-user: phone: sign out armed; ha-user: phone: signed out
+text	Kind	walk1: plant editor; walk1: add tank form filled; walk2: edit Planted 20; walk2: edit Planted 20: plant row open
+text	Value	walk1: plant editor; walk1: add tank form filled; walk1: edit tank (existing); walk2: edit Planted 20 (+3)
+text	Min	walk1: plant editor; walk1: add tank form filled; walk1: edit tank (existing); walk2: edit Planted 20 (+3)
+text	Max	walk1: plant editor; walk1: add tank form filled; walk1: edit tank (existing); walk2: edit Planted 20 (+3)
+option	Canister	walk1: plant editor; walk1: add tank form filled; walk2: edit Planted 20; walk2: edit Planted 20: plant row open
+option	HOB	walk1: plant editor; walk1: add tank form filled; walk2: edit Planted 20; walk2: edit Planted 20: plant row open
+option	Sponge	walk1: plant editor; walk1: add tank form filled; walk2: edit Planted 20; walk2: edit Planted 20: plant row open
+option	CO2	walk1: plant editor; walk1: add tank form filled; walk2: edit Planted 20; walk2: edit Planted 20: plant row open
+option	Chiller	walk1: plant editor; walk1: add tank form filled; walk2: edit Planted 20; walk2: edit Planted 20: plant row open
+option	Wavemaker	walk1: plant editor; walk1: add tank form filled; walk2: edit Planted 20; walk2: edit Planted 20: plant row open
+option	Air Pump	walk1: plant editor; walk1: add tank form filled; walk2: edit Planted 20; walk2: edit Planted 20: plant row open
+option	Heater	walk1: plant editor; walk1: add tank form filled; walk2: edit Planted 20; walk2: edit Planted 20: plant row open
+option	Light	walk1: plant editor; walk1: add tank form filled; walk2: edit Planted 20; walk2: edit Planted 20: plant row open
+option	Pick A Value	walk1: plant editor; walk1: add tank form filled; walk1: edit tank (existing); walk2: edit Planted 20 (+3)
+option	Temp (°F)	walk1: plant editor; walk1: add tank form filled; walk1: edit tank (existing); walk2: edit Planted 20 (+3)
+option	pH	walk1: plant editor; walk1: add tank form filled; walk1: edit tank (existing); walk2: edit Planted 20 (+3)
+option	Ammonia (ppm)	walk1: plant editor; walk1: add tank form filled; walk1: edit tank (existing); walk2: edit Planted 20 (+3)
+option	Nitrite (ppm)	walk1: plant editor; walk1: add tank form filled; walk1: edit tank (existing); walk2: edit Planted 20 (+3)
+option	Nitrate (ppm)	walk1: plant editor; walk1: add tank form filled; walk1: edit tank (existing); walk2: edit Planted 20 (+3)
+option	GH (dGH)	walk1: plant editor; walk1: add tank form filled; walk1: edit tank (existing); walk2: edit Planted 20 (+3)
+option	KH (dKH)	walk1: plant editor; walk1: add tank form filled; walk1: edit tank (existing); walk2: edit Planted 20 (+3)
+option	TDS (ppm)	walk1: plant editor; walk1: add tank form filled; walk1: edit tank (existing); walk2: edit Planted 20 (+3)
+option	Phosphate (ppm)	walk1: plant editor; walk1: add tank form filled; walk1: edit tank (existing); walk2: edit Planted 20 (+3)
+option	Salinity (SG)	walk1: plant editor; walk1: add tank form filled; walk1: edit tank (existing); walk2: edit Planted 20 (+3)
+option	Alkalinity (dKH)	walk1: plant editor; walk1: add tank form filled; walk1: edit tank (existing); walk2: edit Planted 20 (+3)
+option	Calcium (ppm)	walk1: plant editor; walk1: add tank form filled; walk1: edit tank (existing); walk2: edit Planted 20 (+3)
+option	Magnesium (ppm)	walk1: plant editor; walk1: add tank form filled; walk1: edit tank (existing); walk2: edit Planted 20 (+3)
+option	Custom…	walk1: plant editor; walk1: add tank form filled; walk1: edit tank (existing); walk2: edit Planted 20 (+3)
+aria	Equipment name	walk1: plant editor; walk1: add tank form filled; walk2: edit Planted 20; walk2: edit Planted 20: plant row open
+aria	Kind	walk1: plant editor; walk1: add tank form filled; walk2: edit Planted 20; walk2: edit Planted 20: plant row open
+aria	Clean every how many days	walk1: plant editor; walk1: add tank form filled; walk2: edit Planted 20; walk2: edit Planted 20: plant row open
+aria	Water value	walk1: plant editor; walk1: add tank form filled; walk1: edit tank (existing); walk2: edit Planted 20 (+3)
+aria	Minimum	walk1: plant editor; walk1: add tank form filled; walk1: edit tank (existing); walk2: edit Planted 20 (+3)
+aria	Maximum	walk1: plant editor; walk1: add tank form filled; walk1: edit tank (existing); walk2: edit Planted 20 (+3)
+aria	Edit Rotala Rotundifolia	walk1: plant editor; walk1: add tank form filled; walk2: edit Planted 20
+placeholder	e.g. FX6	walk1: plant editor; walk1: add tank form filled; walk2: edit Planted 20; walk2: edit Planted 20: plant row open
+placeholder	90	walk1: plant editor; walk1: add tank form filled; walk2: edit Planted 20; walk2: edit Planted 20: plant row open
+text	Filled In 7 Water Values. Change Any Target, Then Save.	walk1: plant editor; walk1: add tank form filled
+toast	✅ Reminders Every 7 Days	walk1: plant editor; walk1: add tank form filled; walk1: main, one tank; walk1: main, two tanks (+16)
+toast	Filled In 7 Water Values. Change Any Target, Then Save.	walk1: plant editor; walk1: add tank form filled; walk1: main, one tank; walk1: main, two tanks (+16)
+aria	Edit Java Fern	walk1: add tank form filled; walk2: edit Planted 20; walk2: edit Planted 20: plant row open
+aria	Edit Monte Carlo	walk1: add tank form filled; walk2: edit Planted 20; walk2: edit Planted 20: plant row open
+aria	Edit Salvinia	walk1: add tank form filled; walk2: edit Planted 20; walk2: edit Planted 20: plant row open
+text	All Tanks Current	walk1: main, one tank; walk1: main, two tanks; walk1: main, three tanks; walk1: QT popup, empty (+6)
+text	1 tank. Tap one to log or see its setup.	walk1: main, one tank
+text	10 Neon Tetra, 3 Otocinclus +1	walk1: main, one tank; walk1: main, two tanks; walk1: main, three tanks; walk1: QT popup, empty (+12)
+text	✅ Added Planted 20 · 2 Added Entries	walk1: main, one tank
+toast	✅ Added Planted 20 · 2 Added Entries	walk1: main, one tank; walk1: main, two tanks; walk1: main, three tanks; walk1: QT popup, empty (+14)
+text	2 tanks. Tap one to log or see its setup.	walk1: main, two tanks
+text	25 Shrimp	walk1: main, two tanks; walk1: main, three tanks; walk1: QT popup, empty; walk1: log form: added (+12)
+text	✅ Added Shrimp 10 · 1 Added Entry	walk1: main, two tanks
+toast	Filled In 8 Water Values. Change Any Target, Then Save.	walk1: main, two tanks; walk1: main, three tanks; walk1: QT popup, empty; walk1: log form: added (+13)
+toast	✅ Added Shrimp 10 · 1 Added Entry	walk1: main, two tanks; walk1: main, three tanks; walk1: QT popup, empty; walk1: log form: added (+13)
+text	✅ Added QT 10	walk1: main, three tanks; walk1: QT popup, empty; walk1: log form: added
+toast	⚠️ Quarantine Days Must Be 1 To 3,650	walk1: main, three tanks; walk1: QT popup, empty; walk1: log form: added; walk1: QT popup with livestock (+12)
+toast	✅ Added QT 10	walk1: main, three tanks; walk1: QT popup, empty; walk1: log form: added; walk1: QT popup with livestock (+12)
+text	8 Harlequin Rasbora, 4 Amano Shrimp	walk1: QT popup with livestock; walk1: photo viewer; walk1: planted popup; walk1: plant history (+7)
+text	🩺 Harlequin Rasbora: 21 Days Left	walk1: QT popup with livestock; walk1: photo viewer; walk1: planted popup; walk1: plant history (+7)
+option	Amano Shrimp	walk1: QT popup with livestock; walk1: photo viewer; walk1: move form; walk1: move quarantine warning (+7)
+text	✅ Logged: Sat, Dec 19 · QT 10 · Added · Amano Shrimp · 4 · Amano Shrimp Added To This Tank's Livestock	walk1: QT popup with livestock
+toast	✅ Logged: Sat, Dec 19 · QT 10 · Added · Harlequin Rasbora · 8 · $24 · Harlequin Rasbora Added To This Tank's Livestock	walk1: QT popup with livestock; walk1: photo viewer; walk1: planted popup; walk1: plant history (+9)
+toast	✅ Logged: Sat, Dec 19 · QT 10 · Added · Amano Shrimp · 4 · Amano Shrimp Added To This Tank's Livestock	walk1: QT popup with livestock; walk1: photo viewer; walk1: planted popup; walk1: plant history (+9)
+text	1 / 1 · Dec 19, 2026	walk1: photo viewer
+text	‹	walk1: photo viewer
+text	🗑️ Delete	walk1: photo viewer
+text	›	walk1: photo viewer
+aria	View Photos: QT 10	walk1: photo viewer; walk1: treat form; walk1: QT with treatment
+aria	View Photos: Harlequin Rasbora	walk1: photo viewer; walk1: treat form; walk1: QT with treatment
+aria	Photo Viewer	walk1: photo viewer
+aria	Previous Photo	walk1: photo viewer
+aria	Next Photo	walk1: photo viewer
+text	✅ Photo Saved	walk1: photo viewer; walk1: planted popup; walk1: plant history; walk1: test form
+toast	✅ Photo Saved	walk1: photo viewer; walk1: planted popup; walk1: plant history; walk1: test form (+8)
+text	10	walk1: planted popup; walk1: plant history; walk1: test form; walk1: planted popup after test (+20)
+text	Middle Right · On Wood	walk1: plant history; walk1: test form; walk1: planted popup after test
+text	None Logged Yet	walk1: plant history; walk1: test form; walk1: planted popup after test
+aria	History Of Java Fern	walk1: plant history; walk1: test form; walk1: planted popup after test
+aria	View Photos: Java Fern	walk1: plant history; walk1: test form; walk1: planted popup after test
+aria	Add Photo: Java Fern	walk1: plant history; walk1: test form; walk1: planted popup after test
+placeholder	Temp (72–80)	walk1: test form; walk1: planted popup after test; walk2: Planted 20 log form: test
+placeholder	pH (6–7.2)	walk1: test form; walk1: planted popup after test; walk2: Planted 20 log form: test; walk2: planted in °C
+placeholder	Ammonia (0)	walk1: test form; walk1: planted popup after test; walk2: Planted 20 log form: test; walk2: Shrimp 10 log form: test (+1)
+placeholder	Nitrite (0)	walk1: test form; walk1: planted popup after test; walk2: Planted 20 log form: test; walk2: Shrimp 10 log form: test (+1)
+placeholder	Nitrate (0–20)	walk1: test form; walk1: planted popup after test; walk2: Planted 20 log form: test; walk2: Shrimp 10 log form: test (+1)
+placeholder	GH (3–10)	walk1: test form; walk1: planted popup after test; walk2: Planted 20 log form: test; walk2: planted in °C
+placeholder	KH (2–6)	walk1: test form; walk1: planted popup after test; walk2: Planted 20 log form: test; walk2: planted in °C
+text	✅ Logged: Sat, Dec 19 · Planted 20 · Test · Temp 78°F · pH 6.8 · Ammonia 0.25 ppm · Nitrite 0 ppm · Nitrate 40 ppm · GH 6 dGH · KH 3 dKH	walk1: planted popup after test
+toast	✅ Logged: Sat, Dec 19 · Planted 20 · Test · Temp 78°F · pH 6.8 · Ammonia 0.25 ppm · Nitrite 0 ppm · Nitrate 40 ppm · GH 6 dGH · KH 3 dKH	walk1: planted popup after test; walk1: trim form; walk1: treat form; walk1: QT with treatment (+4)
+aria	Something Else (Optional)	walk1: trim form; walk2: Planted 20 log form: trim; walk2: edit entry (Planted 20); walk2: Shrimp 10 log form: trim (+1)
+placeholder	Something else (optional)	walk1: trim form; walk2: Planted 20 log form: trim; walk2: edit entry (Planted 20); walk2: Shrimp 10 log form: trim (+1)
+text	Already Saved: Logged: Sat, Dec 19 · Planted 20 · Dose · Easy Green · 2 mL. Tap Again To Save Another	walk1: trim form
+toast	✅ Logged: Sat, Dec 19 · Planted 20 · Dose · Easy Green · 2 mL	walk1: trim form; walk1: treat form; walk1: QT with treatment; walk1: move form (+3)
+toast	Already Saved: Logged: Sat, Dec 19 · Planted 20 · Dose · Easy Green · 2 mL. Tap Again To Save Another	walk1: trim form; walk1: treat form; walk1: QT with treatment; walk1: move form (+3)
+text	✅ Logged: Sat, Dec 19 · Planted 20 · Trim · Rotala Rotundifolia, Java Fern	walk1: treat form
+toast	⚠️ Pick A Plant Or Type What You Trimmed	walk1: treat form; walk1: QT with treatment; walk1: move form; walk1: move quarantine warning (+2)
+toast	✅ Logged: Sat, Dec 19 · Planted 20 · Trim · Rotala Rotundifolia, Java Fern	walk1: treat form; walk1: QT with treatment; walk1: move form; walk1: move quarantine warning (+2)
+text	✅ Logged: Sat, Dec 19 · QT 10 · Treatment · Paraguard · 7 Days · Dosed · 5 mL	walk1: QT with treatment; walk1: move form
+toast	⚠️ Enter The Course Length In Days	walk1: QT with treatment; walk1: move form; walk1: move quarantine warning; walk1: edit tank (existing) (+1)
+toast	✅ Logged: Sat, Dec 19 · QT 10 · Treatment · Paraguard · 7 Days · Dosed · 5 mL	walk1: QT with treatment; walk1: move form; walk1: move quarantine warning; walk1: edit tank (existing) (+1)
+text	Move Livestock	walk1: move form; walk1: move quarantine warning; walk2: move from Planted 20; walk2: move from Shrimp 10 (+1)
+text	From QT 10	walk1: move form; walk1: move quarantine warning; walk2: move from QT 10
+text	Destination Tank	walk1: move form; walk1: move quarantine warning; walk2: move from Planted 20; walk2: move from Shrimp 10 (+1)
+placeholder	How many	walk1: move form; walk1: move quarantine warning; walk2: move from Planted 20; walk2: move from Shrimp 10 (+1)
+text	🩺 Quarantine Isn't Finished (21 Days Left). Move Anyway?	walk1: move quarantine warning
+text	Move Anyway	walk1: move quarantine warning
+text	⚠️ Quarantine Isn't Finished (21 Days Left). Move Anyway?	walk1: move quarantine warning
+toast	⚠️ Quarantine Isn't Finished (21 Days Left). Move Anyway?	walk1: move quarantine warning; walk1: edit tank (existing); walk1: purchase form
+text	Strain / Line	walk1: edit tank (existing); walk2: edit Shrimp 10; walk2: edit Shrimp 10: plant row open
+aria	Edit Java Moss	walk1: edit tank (existing); walk2: edit Shrimp 10
+text	✅ Moved 8 Harlequin Rasbora To Planted 20 · Its Photo Moved Too	walk1: edit tank (existing)
+toast	✅ Moved 8 Harlequin Rasbora To Planted 20 · Its Photo Moved Too	walk1: edit tank (existing); walk1: purchase form
+text	✅ Saved Shrimp 10 · 1 Added Entry	walk1: purchase form
+toast	✅ Saved Shrimp 10 · 1 Added Entry	walk1: purchase form
+text	Berried Females Seen	walk2: Planted 20 log form: berried; walk2: Shrimp 10 log form: berried; walk2: QT 10 log form: berried
+text	Who Molted	walk2: Planted 20 log form: molt; walk2: Shrimp 10 log form: molt; walk2: QT 10 log form: molt
+text	Which Filter (Blank = All)	walk2: Planted 20 log form: filter; walk2: Shrimp 10 log form: filter; walk2: QT 10 log form: filter
+text	Edit Planted 20	walk2: edit Planted 20; walk2: edit Planted 20: plant row open
+text	Where It Grows	walk2: edit Planted 20: plant row open; walk2: edit Shrimp 10: plant row open
+text	✓	walk2: edit Planted 20: plant row open
+text	Seen from above, back of the tank at the top. Tap every spot it grows.	walk2: edit Planted 20: plant row open; walk2: edit Shrimp 10: plant row open
+text	Remove	walk2: edit Planted 20: plant row open; walk2: edit Shrimp 10: plant row open
+text	Done	walk2: edit Planted 20: plant row open; walk2: edit Shrimp 10: plant row open
+aria	Where It Grows, Back Of The Tank At The Top	walk2: edit Planted 20: plant row open; walk2: edit Shrimp 10: plant row open
+aria	Back Left	walk2: edit Planted 20: plant row open; walk2: edit Shrimp 10: plant row open
+aria	Back Center	walk2: edit Planted 20: plant row open; walk2: edit Shrimp 10: plant row open
+aria	Back Right	walk2: edit Planted 20: plant row open; walk2: edit Shrimp 10: plant row open
+aria	Middle Left	walk2: edit Planted 20: plant row open; walk2: edit Shrimp 10: plant row open
+aria	Middle Center	walk2: edit Planted 20: plant row open; walk2: edit Shrimp 10: plant row open
+aria	Middle Right	walk2: edit Planted 20: plant row open; walk2: edit Shrimp 10: plant row open
+aria	Front Left	walk2: edit Planted 20: plant row open; walk2: edit Shrimp 10: plant row open
+aria	Front Center	walk2: edit Planted 20: plant row open; walk2: edit Shrimp 10: plant row open
+aria	Front Right	walk2: edit Planted 20: plant row open; walk2: edit Shrimp 10: plant row open
+aria	Tags	walk2: edit Planted 20: plant row open; walk2: edit Shrimp 10: plant row open
+placeholder	e.g. Rotala 'Blood Red', or Unknown: red stem	walk2: edit Planted 20: plant row open; walk2: edit Shrimp 10: plant row open
+placeholder	e.g. from the club auction	walk2: edit Planted 20: plant row open; walk2: edit Shrimp 10: plant row open
+text	From Planted 20	walk2: move from Planted 20
+text	No Changes	walk2: move from Planted 20; walk2: edit entry (Planted 20); walk2: Shrimp 10 popup; walk2: Shrimp 10 log form: wc (+47)
+toast	No Changes	walk2: move from Planted 20; walk2: edit entry (Planted 20); walk2: Shrimp 10 popup; walk2: Shrimp 10 log form: wc (+51)
+text	Editing Sat, Dec 19 · Planted 20 · Moved In · Harlequin Rasbora · 8	walk2: edit entry (Planted 20)
+text	Tank	walk2: edit entry (Planted 20); walk2: edit entry (Shrimp 10); walk2: edit entry (QT 10)
+text	What Happened	walk2: edit entry (Planted 20); walk2: edit entry (Shrimp 10); walk2: edit entry (QT 10)
+option	Moved In	walk2: edit entry (Planted 20)
+text	TDS (ppm)	walk2: Shrimp 10 log form: test
+aria	TDS	walk2: Shrimp 10 log form: test
+placeholder	Temp (68–78)	walk2: Shrimp 10 log form: test
+placeholder	pH (6.5–8)	walk2: Shrimp 10 log form: test
+placeholder	GH (6–12)	walk2: Shrimp 10 log form: test
+placeholder	KH (2–8)	walk2: Shrimp 10 log form: test
+placeholder	TDS (150–300)	walk2: Shrimp 10 log form: test
+aria	Add Photo: Java Moss	walk2: edit Shrimp 10: plant row open
+text	From Shrimp 10	walk2: move from Shrimp 10
+text	Editing Sat, Dec 19 · Shrimp 10 · Added · Nerite Snail · 3	walk2: edit entry (Shrimp 10)
+text	Editing Sat, Dec 19 · QT 10 · Moved Out · Harlequin Rasbora · 8	walk2: edit entry (QT 10)
+option	Moved Out	walk2: edit entry (QT 10)
+text	$40 Spent	walk2: 💰 Money
+text	$25 Spent	walk2: 💰 Money
+text	(0) · QT 10	walk2: search results
+text	Every entry, one row each (12)	walk2: ⬇️ Export
+text	Share	walk2: ⬇️ Export
+text	Tanks, Log, Supplies And Photos (JSON)	walk2: ⬇️ Export
+text	Photos Stay On This Device (Included In Exported Backups)	walk2: ⬇️ Export
+text	10 Neon Tetra, 8 Harlequin Rasbora +3	walk2: supply form; walk2: main with supply; walk2: planted in °C
+text	✅ Logged: Sat, Dec 19 · Planted 20 · Added · Ember Tetra · 6 · $18 · Ember Tetra Added To This Tank's Livestock	walk2: supply form
+toast	✅ Logged: Sat, Dec 19 · Planted 20 · Added · Ember Tetra · 6 · $18 · Ember Tetra Added To This Tank's Livestock	walk2: supply form; walk2: main with supply; walk2: data page; walk2: planted in °C
+text	✅ Added Seachem Prime	walk2: main with supply; walk2: data page
+toast	✅ Added Seachem Prime	walk2: main with supply; walk2: data page; walk2: planted in °C
+text	13	walk2: data page
+text	3 active, 0 archived	walk2: data page
+text	Ember Tetra	walk2: planted in °C
+text	6	walk2: planted in °C
+text	(22.2–26.7°C)	walk2: planted in °C
+text	25.6°C	walk2: planted in °C
+text	Temp (°C)	walk2: planted in °C
+text	Dec 19 · Added · Ember Tetra · 6 ·	walk2: planted in °C
+text	$18	walk2: planted in °C
+text	Dec 19 · Test · Temp 25.6°C · pH 6.8 · Ammonia 0.25 ppm · Nitrite 0 ppm · Nitrate 40 ppm · GH 6 dGH · KH 3 dKH	walk2: planted in °C
+aria	Add Photo: Ember Tetra	walk2: planted in °C
+aria	Edit Sat, Dec 19 · Planted 20 · Added · Ember Tetra · 6 · $18	walk2: planted in °C
+aria	Delete Sat, Dec 19 · Planted 20 · Added · Ember Tetra · 6 · $18	walk2: planted in °C
+placeholder	Temp (22.2–26.7)	walk2: planted in °C
+text	✅ Temperature In °C	walk2: planted in °C
+toast	✅ Temperature In °C	walk2: planted in °C

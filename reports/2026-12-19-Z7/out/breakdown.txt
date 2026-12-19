@@ -1,0 +1,11 @@
+step | total ms | app JS ms | jsdom DOM ms | GC ms | other | renders, model builds, file writes (MB) | top app functions
+Open a tank popup | 226 | 20 | 97 | 7 | 103 | 1 renders, 0 model builds, 0 writes 0.0 MB | _paramsTxt:1940 9ms, _render:3176 3ms, pretty:26 2ms, _tileHtml:3153 1ms, prettyShort:27 1ms
+Close it | 135 | 5 | 42 | 4 | 85 | 1 renders, 0 model builds, 0 writes 0.0 MB | _render:3176 2ms, Resolver:3 1ms, prettyShort:27 0ms, soldIn:3215 0ms, _sections:302 0ms
+Open Money | 206 | 16 | 59 | 8 | 123 | 1 renders, 0 model builds, 0 writes 0.0 MB | prettyShort:27 8ms, _render:3176 3ms, _moneyModalHtml:539 2ms, Resolver:3 1ms, pretty:26 1ms
+Close Money | 127 | 3 | 25 | 3 | 95 | 1 renders, 0 model builds, 0 writes 0.0 MB | _render:3176 2ms, prettyShort:27 0ms, soldIn:3215 0ms, _tileHtml:3153 0ms, Resolver:3 0ms
+Quick 💧 water change → toast | 3184 | 2165 | 505 | 105 | 409 | 2 renders, 1 model builds, 4 writes 36.7 MB | hashText:29 1649ms, _dh:232 72ms, _saveAll:379 64ms, _paramsTxt:1940 51ms, parse:8 48ms
+Quick 💧 water change → toast | 2391 | 1237 | 508 | 184 | 462 | 2 renders, 1 model builds, 4 writes 36.7 MB | _saveAll:379 863ms, parse:8 59ms, parse:29 38ms, dstr:22 31ms, _paramsTxt:1940 30ms
+Quick 💧 water change → toast | 2111 | 1260 | 473 | 112 | 266 | 2 renders, 1 model builds, 4 writes 36.7 MB | hashText:29 836ms, _saveAll:379 66ms, _paramsTxt:1940 48ms, build:1445 46ms, parse:8 44ms
+Edit Tank save (notes only) → toast | 2189 | 408 | 1257 | 162 | 362 | 4 renders, 1 model builds, 4 writes 0.8 MB | parse:8 57ms, _render:3176 41ms, _buildModel:1441 39ms, dstr:22 33ms, build:1445 28ms
+Edit Tank save (notes only) → toast | 2079 | 359 | 1139 | 166 | 415 | 4 renders, 1 model builds, 4 writes 0.8 MB | parse:8 42ms, _render:3176 41ms, dstr:22 35ms, _buildModel:1441 31ms, build:1445 31ms
+Edit Tank save (notes only) → toast | 2204 | 323 | 1138 | 187 | 556 | 4 renders, 1 model builds, 4 writes 0.8 MB | _render:3176 38ms, parse:8 34ms, dstr:22 32ms, _paramsTxt:1940 30ms, _buildModel:1441 29ms

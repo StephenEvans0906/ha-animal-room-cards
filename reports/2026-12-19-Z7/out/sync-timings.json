@@ -1,0 +1,44 @@
+[
+ {
+  "name": "First sync, same data both sides: app start → \"Synced\"",
+  "ms": 6167,
+  "est": 24668,
+  "label": "BROKEN",
+  "note": "(includes the app start; 5 messages; HA lists 18.9 MB read)"
+ },
+ {
+  "name": "First sync, 300 entries differ each way: tiles shown → plan waiting for OK",
+  "ms": 1297.1,
+  "est": 5189,
+  "label": "BROKEN",
+  "note": "(plan: \"First sync. This is what it will do: • Home Assistant: 300 log entries added • This phone: 300 log entries added If it changes or removes an\")"
+ },
+ {
+  "name": "  OK → \"Synced\" (300 written to HA, 300 to the phone, recount)",
+  "ms": 8985.1,
+  "est": 35940,
+  "label": "BROKEN",
+  "note": "(309 messages)"
+ },
+ {
+  "name": "Sync Now: 200 entries edited + 20 added in HA → phone",
+  "ms": 7848.1,
+  "est": 31392,
+  "label": "BROKEN",
+  "note": "(9 messages; \"Last sync: Home Assistant no changes; this phone 20 log entries added, 198 log entries changed. Synced 7:00 PM. In Home \")"
+ },
+ {
+  "name": "Sync Now with nothing to change",
+  "ms": 4063.3,
+  "est": 16253,
+  "label": "BROKEN",
+  "note": ""
+ },
+ {
+  "name": "Automatic sync after one quick log (sync itself)",
+  "ms": 5043.6,
+  "est": 20174,
+  "label": "BROKEN",
+  "note": "(HA writes so far 303)"
+ }
+]

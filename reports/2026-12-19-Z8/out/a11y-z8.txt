@@ -1,0 +1,81 @@
+=== POPUPS FROM THE PAGE: open with focus on the opener, then close three ways ===
+Purchase: dialog=true modal=true name="Purchase" titleTag=div focusOnOpen=div#mtitle "Purchase" reachableBehind=1 [button#dataopen "⚙️ Backup & Phone Data"]
+    close by ✕: closed=true focus→ button#buyopen "🧾 Purchase" (back on opener ✓)
+    close by Escape: closed=true focus→ button#buyopen "🧾 Purchase" (back on opener ✓)
+    close by Back: closed=true focus→ button#buyopen "🧾 Purchase" (back on opener ✓)
+Sale: dialog=true modal=true name="Sale" titleTag=div focusOnOpen=div#mtitle "Sale" reachableBehind=1 [button#dataopen "⚙️ Backup & Phone Data"]
+    close by ✕: closed=true focus→ button#saleopen "💵 Sale" (back on opener ✓)
+    close by Escape: closed=true focus→ button#saleopen "💵 Sale" (back on opener ✓)
+    close by Back: closed=true focus→ button#saleopen "💵 Sale" (back on opener ✓)
+Money: dialog=true modal=true name="Money" titleTag=div focusOnOpen=div#mtitle "Money" reachableBehind=1 [button#dataopen "⚙️ Backup & Phone Data"]
+    close by ✕: closed=true focus→ button#moneyopen "💰 MoneyPurchases & Sales ›" (back on opener ✓)
+    close by Escape: closed=true focus→ button#moneyopen "💰 MoneyPurchases & Sales ›" (back on opener ✓)
+    close by Back: closed=true focus→ button#moneyopen "💰 MoneyPurchases & Sales ›" (back on opener ✓)
+Search: dialog=true modal=true name="Search" titleTag=div focusOnOpen=input#sq "Search" reachableBehind=1 [button#dataopen "⚙️ Backup & Phone Data"]
+    close by ✕: closed=true focus→ button#searchbtn "Search" (back on opener ✓)
+    close by Escape: closed=true focus→ button#searchbtn "Search" (back on opener ✓)
+    close by Back: closed=true focus→ button#searchbtn "Search" (back on opener ✓)
+Add A Supply: dialog=true modal=true name="Add A Supply" titleTag=div focusOnOpen=div#mtitle "Add A Supply" reachableBehind=1 [button#dataopen "⚙️ Backup & Phone Data"]
+    close by ✕: closed=true focus→ button#supadd "➕ Supply" (back on opener ✓)
+    close by Escape: closed=true focus→ button#supadd "➕ Supply" (back on opener ✓)
+    close by Back: closed=true focus→ button#supadd "➕ Supply" (back on opener ✓)
+Export: dialog=true modal=true name="Export" titleTag=div focusOnOpen=div#mtitle "Export" reachableBehind=1 [button#dataopen "⚙️ Backup & Phone Data"]
+    close by ✕: closed=true focus→ button#exportopen "⬇️ Export" (back on opener ✓)
+    close by Escape: closed=true focus→ button#exportopen "⬇️ Export" (back on opener ✓)
+    close by Back: closed=true focus→ button#exportopen "⬇️ Export" (back on opener ✓)
+Add A Tank: dialog=true modal=true name="Add A Tank" titleTag=div focusOnOpen=div#mtitle "Add A Tank" reachableBehind=1 [button#dataopen "⚙️ Backup & Phone Data"]
+    close by ✕: closed=true focus→ button#addtankbtn "➕ Tank" (back on opener ✓)
+    close by Escape: closed=true focus→ button#addtankbtn "➕ Tank" (back on opener ✓)
+    close by Back: closed=true focus→ button#addtankbtn "➕ Tank" (back on opener ✓)
+Shrimp Change All: dialog=true modal=true name="Shrimp Water Change" titleTag=div focusOnOpen=div#mtitle "Shrimp Water Change" reachableBehind=1 [button#dataopen "⚙️ Backup & Phone Data"]
+    close by ✕: closed=true focus→ button#rackwc "💧 Change All Shrimp Tanks" (back on opener ✓)
+    close by Escape: closed=true focus→ button#rackwc "💧 Change All Shrimp Tanks" (back on opener ✓)
+    close by Back: closed=true focus→ button#rackwc "💧 Change All Shrimp Tanks" (back on opener ✓)
+Tank popup (Planted 20): dialog=true modal=true name="Planted 20" titleTag=div focusOnOpen=div#mtitle "Planted 20" reachableBehind=1 [button#dataopen "⚙️ Backup & Phone Data"]
+    close by ✕: closed=true focus→ button[data-open] "Planted 2020 gal WC In 7d 10 Neon Tetra," (back on opener ✓)
+    close by Escape: closed=true focus→ button[data-open] "Planted 2020 gal WC In 7d 10 Neon Tetra," (back on opener ✓)
+    close by Back: closed=true focus→ button[data-open] "Planted 2020 gal WC In 7d 10 Neon Tetra," (back on opener ✓)
+
+=== POPUPS FROM INSIDE THE TANK POPUP ===
+Edit Tank: focusOnOpen=div#mtitle "Edit Planted 20" title="Edit Planted 20" reachableBehind=1
+    close by Cancel/✕: popup still open=true focus→ div#mtitle "Planted 20" (opener was button#editbtn "✏️ Edit")
+    close by Escape: popup still open=true focus→ div#mtitle "Planted 20" (opener was button#editbtn "✏️ Edit")
+    close by Back: popup still open=true focus→ div#mtitle "Planted 20" (opener was button#editbtn "✏️ Edit")
+Move: focusOnOpen=div#mtitle "Move Livestock" title="Move Livestock" reachableBehind=1
+    close by Cancel/✕: popup still open=true focus→ div#mtitle "Planted 20" (opener was button#movebtn "↪️ Move")
+    close by Escape: popup still open=true focus→ div#mtitle "Planted 20" (opener was button#movebtn "↪️ Move")
+    close by Back: popup still open=true focus→ div#mtitle "Planted 20" (opener was button#movebtn "↪️ Move")
+Edit Entry: focusOnOpen=div#mtitle "Planted 20" title="Planted 20" reachableBehind=1
+    close by Cancel/✕: popup still open=true focus→ div#mtitle "Planted 20" (opener was button[data-editlog] "Edit Sat, Dec 19 · Planted 20 · Moved In")
+    close by Escape: popup still open=true focus→ div#mtitle "Planted 20" (opener was button[data-editlog] "Edit Sat, Dec 19 · Planted 20 · Moved In")
+    close by Back: popup still open=true focus→ div#mtitle "Planted 20" (opener was button[data-editlog] "Edit Sat, Dec 19 · Planted 20 · Moved In")
+Plant history: focusOnOpen=button[data-plhist] "Rotala Rotundifolia" title="Planted 20" reachableBehind=1
+    close by Cancel/✕: popup still open=true focus→ button[data-plhist] "Rotala Rotundifolia" (opener was button[data-plhist] "Rotala Rotundifolia")
+    close by Escape: popup still open=false focus→ button[data-open] "Planted 2020 gal WC In 7d 10 Neon Tetra," (opener was button[data-plhist] "Rotala Rotundifolia")
+    close by Back: popup still open=true focus→ button[data-plhist] "Rotala Rotundifolia" (opener was button[data-plhist] "Rotala Rotundifolia")
+
+=== PHOTO VIEWER ===
+viewer: role=dialog modal=true name="Photo Viewer" focus=div#phv "Photo Viewer" buttons=[button[data-pv] "Close", button[data-pv] "Previous Photo", button[data-pv] "🗑️ Delete", button[data-pv] "Next Photo"] reachableBehind=1
+    Escape: viewer closed=true focus→ span[data-thumb] "View Photos: Planted 20"
+
+=== HEADINGS ===
+main page (card): div/2 "🐟 Siphon" · div/3 "Fish" · div/3 "Shrimp💧 Change All Shrimp Tanks" · div/3 "Supplies➕ Supply"
+tank popup: div/2 "Planted 20" · div/4 "Status" · div/4 "Livestock" · div/4 "Tank Map" · div/4 "Water Tests" · div/4 "Regular Doses" · div/4 "Equipment" · div/4 "Log Something" · div/4 "Recent"
+  section titles drawn as: div.sect2, div.sect, summary.sect
+
+=== TOGGLES ===
+tank popup with graph open: {"summary":{"n":2,"pressed":2,"named":2,"ex":["\"📈 Graph\"","\"Tank Details\""]},"button.segb":{"n":7,"pressed":7,"named":7,"ex":["\"Temp\" pressed=false","\"pH\" pressed=false","\"Ammonia\" pressed=true"]}}
+Add A Tank: 11 toggles; without aria-pressed/checkbox: none
+plant editor: 13 grid cells/tags; with aria-pressed 13; names e.g. "Back Left", "Back Center", "Back Right", "Middle Left"
+
+=== NAMES IN EVERY VIEW (no name / placeholder only / symbol only / same name many times) ===
+main: 11 controls · no name/placeholder only: none · symbol only: none · repeated: none
+tank popup: 52 controls · no name/placeholder only: none · symbol only: none · repeated: "Monte Carlo"×3
+Edit Tank: 96 controls · no name/placeholder only: none · symbol only: none · repeated: "Livestock name"×4, "Count (blank if unknown)"×4, "Remove row"×13, "Paid for these (optional)"×4, "Water value"×7, "Minimum"×7, "Maximum"×7
+Money: 12 controls · no name/placeholder only: none · symbol only: none · repeated: none
+
+=== READING ORDER: main page, as a screen reader walks it (text and controls, first 60) ===
+[button: ⚙️ Backup & Phone Data] ¦ 🐟 Siphon ¦ 1 Out Of Range ¦ 3 tanks. Tap one to log or see its setup. ¦ [button: 🧾 Purchase] ¦ [button: 💵 Sale] ¦ [button: Search] ¦ [button: ➕ Tank] ¦ [button: 💰 MoneyPurchases & Sales ›] ¦ Fish ¦ [button: Planted 2020 gal WC In 7d 10 Neon Tetra, 8 Harlequ] ¦ [button: QT 10 4 Amano Shrimp 💊 Paraguard Day 1 Of 7 ✅ 🩺 ] ¦ Shrimp ¦ [button: 💧 Change All Shrimp Tanks] ¦ [button: Shrimp 10 WC In 7d 25 Shrimp · 3 Nerite Snail] ¦ Supplies ¦ [button: ➕ Supply] ¦ No supplies tracked yet. Add food, filter media, test kits and meds to get low-stock and expiry flags. ¦ [button: ⬇️ Export]
+
+=== TOAST ===
+#toast role=status aria-live=polite · when hidden it stays rendered (visually hidden class): true · Undo toast lasts 20 s, others 4.5 s; no pause while focused (app.js:107-117)

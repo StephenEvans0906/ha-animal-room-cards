@@ -1,0 +1,14 @@
+seed 300: 300 steps, 42 s, ok
+seed 301: 300 steps, 40 s, ok
+seed 302: 300 steps, 38 s, ok
+seed 303: 300 steps, 44 s, ok
+seed 304: 300 steps, 39 s, ok
+seed 305: 300 steps, 40 s, ok
+seed 306: 300 steps, 39 s, ok
+seed 307: 234 steps, 32 s, FAIL step 233 undoImport: [replay] Betta 5 / Corydoras: shows null, its 2 log entries replay to 13 [2026-05-03 added 6, 2026-05-03 birth 7]
+seed 308: 300 steps, 38 s, ok
+seed 309: 300 steps, 44 s, ok
+seed 310: 300 steps, 42 s, ok
+seed 311: 300 steps, 40 s, ok
+TOTAL 3534 steps in 12 sessions, 477 s; failures by invariant: {"replay/undoImport":[307]}
+actions: {"logLivestock":{"n":714,"skip":6},"undo":{"n":264,"skip":179},"editEntry":{"n":307,"skip":32},"plants":{"n":72,"skip":31},"move":{"n":292,"skip":9},"sale":{"n":118,"skip":0},"day":{"n":89,"skip":0},"restart":{"n":59,"skip":0},"addTank":{"n":160,"skip":18},"deleteEntry":{"n":220,"skip":17},"rackwc":{"n":23,"skip":19},"treat":{"n":88,"skip":1},"purchase":{"n":97,"skip":7},"logOther":{"n":270,"skip":2},"editTank":{"n":278,"skip":2},"archive":{"n":41,"skip":1},"photo":{"n":77,"skip":16},"supply":{"n":127,"skip":0},"importNew":{"n":19,"skip":5},"money":{"n":42,"skip":0},"roundTrip":{"n":57,"skip":0},"search":{"n":46,"skip":0},"importBack":{"n":23,"skip":5},"undoImport":{"n":30,"skip":18},"export":{"n":21,"skip":0}}

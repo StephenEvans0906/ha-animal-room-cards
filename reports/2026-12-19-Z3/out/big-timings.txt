@@ -1,0 +1,12 @@
+one save of 5000 entries: 40 ms; log.json 1.56 MB
+200 livestock entries on top: 3090 ms in all, each 14-40 ms (median 15)
+first sync of 5200 entries, phone → HA: done, 319 ms (to HA 5203, to phone 0)
+second phone's first sync (all of it comes down): done, 352 ms (to HA 0, to phone 5203)
+phone: one water change on a 5201-entry log: 11 ms (true)
+phone: Edit Entry on an old Added (recount): 27 ms (true)
+dashboard: one Loss (reads all four lists, works it out, saves): 20 ms (ok)
+phone sync after a few changes: done, 356 ms (to HA 2, to phone 2)
+phone2 sync after a few changes: done, 348 ms (to HA 0, to phone 4)
+fish_recount over the whole log: 5 ms (0 changes)
+a sync with nothing to do: done, 308 ms (to HA 0, to phone 0)
+after: phone, phone2 and HA match; journal empty: yes; before-last-sync.json 3.26 MB, before-ha-change.json 0.00 MB

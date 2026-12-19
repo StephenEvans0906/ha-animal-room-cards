@@ -1,0 +1,15 @@
+seed 100: 300 steps, 46 s, ok
+seed 101: 300 steps, 49 s, ok
+seed 102: 300 steps, 47 s, ok
+seed 103: 129 steps, 19 s, FAIL step 128 move: [lost] 1 photo(s) gone after move: row:rack-b:r-rack-b-neon|1777841740885
+seed 104: 300 steps, 44 s, ok
+seed 105: 300 steps, 44 s, ok
+seed 106: 300 steps, 40 s, ok
+   notes: asked to remove app-1777942836082 but it is still there (toast: ) ;; asked to remove app-1778306854453 but it is still there (toast: ) ;; asked to remove app-1778306873976 but it is still there (toast: ) ;; asked to remove app-1778306879828 but it is still there (toast: ) ;; asked to remove app-1778306894776 but it is still there (toast: )
+seed 107: 300 steps, 45 s, ok
+seed 108: 300 steps, 39 s, ok
+seed 109: 300 steps, 39 s, ok
+seed 110: 300 steps, 44 s, ok
+seed 111: 300 steps, 39 s, ok
+TOTAL 3429 steps in 12 sessions, 496 s; failures by invariant: {"lost/move":[103]}
+actions: {"editTank":{"n":247,"skip":1},"logLivestock":{"n":675,"skip":14},"editEntry":{"n":304,"skip":17},"sale":{"n":129,"skip":0},"plants":{"n":50,"skip":23},"supply":{"n":144,"skip":0},"logOther":{"n":262,"skip":6},"purchase":{"n":80,"skip":16},"restart":{"n":49,"skip":0},"treat":{"n":87,"skip":0},"deleteEntry":{"n":247,"skip":19},"addTank":{"n":175,"skip":20},"rackwc":{"n":28,"skip":24},"archive":{"n":68,"skip":0},"move":{"n":251,"skip":7},"photo":{"n":75,"skip":18},"undo":{"n":258,"skip":179},"roundTrip":{"n":62,"skip":0},"search":{"n":39,"skip":0},"money":{"n":40,"skip":0},"day":{"n":80,"skip":0},"export":{"n":26,"skip":0},"undoImport":{"n":13,"skip":3},"importNew":{"n":14,"skip":3},"importBack":{"n":26,"skip":8}}

@@ -1,0 +1,209 @@
+Commit: 6c8ebce · hang limit 5000 ms (jsdom on this machine; a mid phone is slower, see the report)
+
+=== A. Backup files (Paste → Import, then main page + first tank) ===
+• [ok] empty text (0.000 MB)
+    parseBackup 0 ms → refused: That isn't a Siphon backup (not readable JSON).
+    app: check 106 ms · total 107 ms
+    message: ⚠️ Paste the backup first.
+• [ok] whitespace and BOM (0.000 MB)
+    parseBackup 0 ms → refused: That isn't a Siphon backup (not readable JSON).
+    app: check 103 ms · total 104 ms
+    message: ⚠️ Paste the backup first.
+• [ok] not JSON (0.000 MB)
+    parseBackup 1 ms → refused: That isn't a Siphon backup (not readable JSON).
+    app: check 103 ms · total 103 ms
+    message: ⚠️ That isn't a Siphon backup (not readable JSON).
+• [ok] truncated Siphon backup (0.000 MB)
+    parseBackup 0 ms → refused: This Backup Is Damaged Or Cut Off: Export It Again
+    app: check 103 ms · total 103 ms
+    message: ⚠️ This Backup Is Damaged Or Cut Off: Export It Again
+• [ok] JSON null (0.000 MB)
+    parseBackup 0 ms → refused: That isn't a Siphon backup (not readable JSON).
+    app: check 102 ms · total 102 ms
+    message: ⚠️ That isn't a Siphon backup (not readable JSON).
+• [ok] JSON number (0.000 MB)
+    parseBackup 0 ms → refused: That isn't a Siphon backup (not readable JSON).
+    app: check 101 ms · total 102 ms
+    message: ⚠️ That isn't a Siphon backup (not readable JSON).
+• [ok] JSON string (0.000 MB)
+    parseBackup 0 ms → refused: That isn't a Siphon backup (not readable JSON).
+    app: check 102 ms · total 102 ms
+    message: ⚠️ That isn't a Siphon backup (not readable JSON).
+• [ok] JSON array (0.000 MB)
+    parseBackup 0 ms → refused: That isn't a Siphon backup (not readable JSON).
+    app: check 103 ms · total 103 ms
+    message: ⚠️ That isn't a Siphon backup (not readable JSON).
+• [ok] format wrong type (0.000 MB)
+    parseBackup 0 ms → refused: That file isn't a Siphon backup. Use Export → Full Backup.
+    app: check 103 ms · total 103 ms
+    message: ⚠️ That file isn't a Siphon backup. Use Export → Full Backup.
+• [ok] version a string (0.000 MB)
+    parseBackup 0 ms → refused: That file isn't a Siphon backup (its version number is damaged).
+    app: check 102 ms · total 102 ms
+    message: ⚠️ That file isn't a Siphon backup (its version number is damaged).
+• [ok] version 1e308 (0.000 MB)
+    parseBackup 0 ms → refused: This backup was made by a newer version. Update the app first.
+    app: check 103 ms · total 104 ms
+    message: ⚠️ This backup was made by a newer version. Update the app first.
+• [ok] lists is a string (0.000 MB)
+    parseBackup 0 ms → refused: The backup has no data in it.
+    app: check 104 ms · total 104 ms
+    message: ⚠️ The backup has no data in it.
+• [ok] tanks is an object (0.000 MB)
+    parseBackup 0 ms → refused: The backup's tanks list is damaged.
+    app: check 103 ms · total 103 ms
+    message: ⚠️ The backup's tanks list is damaged.
+• [ok] items of every wrong kind (0.001 MB)
+    parseBackup 2 ms → ok, {"tanks":1,"activeTanks":1,"archivedTanks":0,"log":1,"supplies":0,"deleted":0}, 13 skipped
+    app: check 113 ms · import 151 ms · main page + tank 123 ms (1 tiles) · total 387 ms
+    preview: 1 active, 0 archived · made Dec 19, 2026, 12:00 AM · 13 records skipped (damaged or duplicate)
+    after import: ✅ Imported 1 tank, 1 log entry and 0 supplies.
+    tank popup: Good Tank✕ WC Due (None Logged Yet) 💧 20% WC💧 30% WC💧 50% WC 🍽️ Fed📊 Test🧽 Filter✂️ Trim💊 Treat🧪 Dosed StatusLas
+• [ok] wrong-typed fields (0.001 MB)
+    parseBackup 1 ms → ok, {"tanks":1,"activeTanks":0,"archivedTanks":1,"log":1,"supplies":1,"deleted":0}
+    app: check 103 ms · import 151 ms · main page + tank 125 ms (1 tiles) · total 379 ms
+    preview: 0 active, 1 archived · made Dec 19, 2026, 12:00 AM
+    after import: ✅ Imported 1 tank, 1 log entry and 1 supply.
+    tank popup: Wrong Types✕ Archived 🗄️ Archived. Its history is kept.♻️ Unarchive StatusLast Water Change— Last Filter Clean— Last Te
+• [ok] prototype keys everywhere (0.001 MB)
+    parseBackup 0 ms → ok, {"tanks":1,"activeTanks":1,"archivedTanks":0,"log":0,"supplies":0,"deleted":0}
+    app: check 102 ms · import 152 ms · main page + tank 120 ms (1 tiles) · total 374 ms
+    preview: 1 active, 0 archived
+    after import: ✅ Imported 1 tank, 0 log entries and 0 supplies.
+    tank popup: Proto Tank✕ WC In 30d · Next Mon, Jan 18, 2027 💧 20% WC💧 30% WC💧 50% WC 🍽️ Fed📊 Test🧽 Filter✂️ Trim💊 Treat🧪 Dose
+• [ok] HTML and script in every text (0.003 MB)
+    parseBackup 0 ms → ok, {"tanks":1,"activeTanks":1,"archivedTanks":0,"log":1,"supplies":1,"deleted":0}
+    app: check 104 ms · import 176 ms · main page + tank 127 ms (1 tiles) · total 409 ms
+    preview: 1 active, 0 archived · made Dec 19, 2026, 12:00 AM
+    after import: ✅ Imported 1 tank, 1 log entry and 1 supply.
+    tank popup: Tank <img src=x data-z5="tankname" onerror="window.__z5hit='tankname'"><script>window.__z5hit='tanknames'</script>✕ WC D
+• [ok] odd unicode (lone surrogates, RTL override, NUL, zero-width) (0.001 MB)
+    parseBackup 0 ms → ok, {"tanks":1,"activeTanks":1,"archivedTanks":0,"log":1,"supplies":0,"deleted":0}
+    app: check 103 ms · import 151 ms · main page + tank 120 ms (1 tiles) · total 374 ms
+    preview: 1 active, 0 archived · made Dec 19, 2026, 12:00 AM
+    after import: ✅ Imported 1 tank, 1 log entry and 0 supplies.
+    tank popup: � Tank ‮gninrac‬ ​​✕ WC Due (None Logged Yet) 💧 20% WC💧 30% WC💧 50% WC 🍽️ Fed📊 Test🧽 Filter✂️ Trim💊 Treat🧪 Dosed
+• [ok] blank-looking names (zero-width only) (0.000 MB)
+    parseBackup 0 ms → ok, {"tanks":0,"activeTanks":0,"archivedTanks":0,"log":0,"supplies":0,"deleted":0}, 1 skipped
+    app: check 103 ms · total 103 ms
+    message: ⚠️ That backup has nothing in it, so there's nothing to restore. Nothing changed.
+• [ok] deep nesting in a field (100,000 levels) (0.2 MB)
+    parseBackup 18 ms → ok, {"tanks":1,"activeTanks":1,"archivedTanks":0,"log":0,"supplies":0,"deleted":0}
+    app: check 109 ms · import 151 ms · main page + tank 125 ms (1 tiles) · total 386 ms
+    preview: 1 active, 0 archived · made Dec 19, 2026, 12:00 AM
+    after import: ✅ Imported 1 tank, 0 log entries and 0 supplies.
+    tank popup: Deep Field✕ WC In 7d · Next Sat, Dec 26 💧 20% WC💧 30% WC💧 50% WC 🍽️ Fed📊 Test🧽 Filter✂️ Trim💊 Treat🧪 Dosed Statu
+• [ERROR] deep nesting inside a record (10,000 levels) (0.020 MB)
+    parseBackup 7 ms THREW: Maximum call stack size exceeded
+    app: check 113 ms · total 113 ms
+    page errors: error: Maximum call stack size exceeded
+• [ERROR] deep nesting inside a record (100,000 levels) (0.8 MB)
+    parseBackup 32 ms THREW: Maximum call stack size exceeded
+    app: check 118 ms · total 118 ms
+    page errors: error: Maximum call stack size exceeded
+• [ok] whole file is 1,000,000 nested arrays (2.0 MB)
+    parseBackup 203 ms → refused: That isn't a Siphon backup (not readable JSON).
+    app: check 293 ms · total 293 ms
+    message: ⚠️ That isn't a Siphon backup (not readable JSON).
+• [ok] one 10 MB tank name (20.0 MB)
+    parseBackup 87 ms → ok, {"tanks":1,"activeTanks":1,"archivedTanks":0,"log":0,"supplies":0,"deleted":0}
+    app: check 203 ms · import 152 ms · main page + tank 126 ms (1 tiles) · total 483 ms
+    preview: 1 active, 0 archived · made Dec 19, 2026, 12:00 AM
+    after import: ✅ Imported 1 tank, 0 log entries and 0 supplies.
+    tank popup: NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+• [HANG] one 30 MB notes field (30.0 MB)
+    parseBackup 301 ms → ok, {"tanks":1,"activeTanks":1,"archivedTanks":0,"log":0,"supplies":0,"deleted":0}
+    app: check 415 ms · import 2191 ms · main page + tank 7221 ms (1 tiles) · total 11071 ms
+    preview: 1 active, 0 archived · made Dec 19, 2026, 12:00 AM
+    after import: ✅ Imported 1 tank, 0 log entries and 0 supplies.
+    tank popup: Big Notes✕ WC In 7d · Next Sat, Dec 26 💧 20% WC💧 30% WC💧 50% WC 🍽️ Fed📊 Test🧽 Filter✂️ Trim💊 Treat🧪 Dosed Status
+• [HANG] 10,000 livestock rows in one tank (0.4 MB)
+    parseBackup 8 ms → ok, {"tanks":1,"activeTanks":1,"archivedTanks":0,"log":0,"supplies":0,"deleted":0}
+    app: check 114 ms · import 208 ms · main page + tank 11354 ms (1 tiles) · total 11773 ms
+    preview: 1 active, 0 archived · made Dec 19, 2026, 12:00 AM
+    after import: ✅ Imported 1 tank, 0 log entries and 0 supplies.
+    tank popup: Many Rows✕ WC In 7d · Next Sat, Dec 26 💧 20% WC💧 30% WC💧 50% WC 🍽️ Fed📊 Test🧽 Filter✂️ Trim💊 Treat🧪 Dosed Status
+• [HANG] 20,000 tanks (4.8 MB)
+    parseBackup 247 ms → ok, {"tanks":20000,"activeTanks":20000,"archivedTanks":0,"log":0,"supplies":0,"deleted":0}
+    app: check 272 ms · import 50089 ms · main page + tank 15965 ms (20000 tiles) · total 66619 ms
+    preview: 20000 active, 0 archived · made Dec 19, 2026, 12:00 AM
+    after import: ✅ Imported 20000 tanks, 0 log entries and 0 supplies.
+    tank popup: Tank 0✕ WC In 7d · Next Sat, Dec 26 💧 20% WC💧 30% WC💧 50% WC 🍽️ Fed📊 Test🧽 Filter✂️ Trim💊 Treat🧪 Dosed StatusLas
+• [ok] 100,000 log entries on one tank (25.2 MB)
+    parseBackup 847 ms → ok, {"tanks":1,"activeTanks":1,"archivedTanks":0,"log":100000,"supplies":0,"deleted":0}
+    app: check 760 ms · import 2588 ms · main page + tank 133 ms (1 tiles) · total 3482 ms
+    preview: 1 active, 0 archived · made Dec 19, 2026, 12:00 AM
+    after import: ✅ Imported 1 tank, 100000 log entries and 0 supplies.
+    tank popup: One Tank✕ WC Due (None Logged Yet) 💧 20% WC💧 30% WC💧 50% WC 🍽️ Fed📊 Test🧽 Filter✂️ Trim💊 Treat🧪 Dosed StatusLast
+• [ok] 100,000 duplicate ids (24.8 MB)
+    parseBackup 383 ms → ok, {"tanks":1,"activeTanks":1,"archivedTanks":0,"log":1,"supplies":0,"deleted":0}, 99999 skipped
+    app: check 295 ms · import 152 ms · main page + tank 117 ms (1 tiles) · total 565 ms
+    preview: 1 active, 0 archived · made Dec 19, 2026, 12:00 AM · 99999 records skipped (damaged or duplicate)
+    after import: ✅ Imported 1 tank, 1 log entry and 0 supplies.
+    tank popup: Dup Tank✕ WC Due (None Logged Yet) 💧 20% WC💧 30% WC💧 50% WC 🍽️ Fed📊 Test🧽 Filter✂️ Trim💊 Treat🧪 Dosed StatusLast
+• [ok] odd photos (30.0 MB)
+    parseBackup 119 ms → ok, {"tanks":1,"activeTanks":1,"archivedTanks":0,"log":0,"supplies":0,"deleted":0}, 303 photos
+    app: check 169 ms · import 150 ms · main page + tank 122 ms (1 tiles) · total 442 ms
+    preview: 1 active, 0 archived · made Dec 19, 2026, 12:00 AM · 303 photos (added to this phone's photos; none are removed)
+    after import: ✅ Imported 1 tank, 0 log entries and 0 supplies. ⚠️ Couldn't restore the photos: this phone can't keep photos.
+    tank popup: Photo Tank✕ WC In 7d · Next Sat, Dec 26 💧 20% WC💧 30% WC💧 50% WC 🍽️ Fed📊 Test🧽 Filter✂️ Trim💊 Treat🧪 Dosed Statu
+  Node's own Object.prototype after all parses: []
+
+=== B. Home Assistant list contents (real sync into the phone, then the app opened on it) ===
+• [ok] prototype keys in a tank's description
+    sync 1: 10 ms done
+    sync 2: 1 ms done, left []
+    phone: 2 tanks, 0 log · app boot 363 ms · every tank + Money 279 ms · WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+• [ok] a tank whose id is "constructor", a log entry whose id is "__proto__"
+    sync 1: 1 ms done
+    sync 2: 0 ms done, left []
+    phone: 2 tanks, 1 log · app boot 315 ms · every tank + Money 263 ms · WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+• [ok] a deletion record for "constructor" / "toString"
+    sync 1: 1 ms done
+    sync 2: 0 ms done, left []
+    phone: 1 tanks, 0 log · app boot 313 ms · every tank + Money 146 ms · WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+• [ok] HTML and script in every text
+    sync 1: 1 ms done
+    sync 2: 1 ms done, left []
+    phone: 2 tanks, 1 log · app boot 312 ms · every tank + Money 278 ms · WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+• [SYNC FAILS] deep nesting in a tank (10,000 levels)
+    sync 1: 7 ms THREW "Maximum call stack size exceeded" (code -)
+    sync 2: 7 ms THREW "Maximum call stack size exceeded"
+    phone: 0 tanks, 0 log · app boot 315 ms · every tank + Money 40 ms · WC on Good Tank: FAILED tank Good Tank not on screen
+• [SYNC FAILS] deep nesting in a tank (100,000 levels)
+    sync 1: 39 ms THREW "Maximum call stack size exceeded" (code -)
+    sync 2: 25 ms THREW "Maximum call stack size exceeded"
+    phone: 0 tanks, 0 log · app boot 324 ms · every tank + Money 38 ms · WC on Good Tank: FAILED tank Good Tank not on screen
+• [ok] a 5 MB description
+    sync 1: 343 ms done
+    sync 2: 280 ms done, left []
+    phone: 2 tanks, 0 log · app boot 313 ms · every tank + Money 762 ms · WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+• [ok] 5,000 voice entries (source ha) with long and odd names
+    sync 1: 435 ms done
+    sync 2: 428 ms done, left []
+    phone: 1 tanks, 5000 log · app boot 324 ms · every tank + Money 157 ms · WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+• [ok] 20,000 junk items in the log
+    sync 1: 1289 ms done · left alone: 10000 log items in Home Assistant without an id
+    sync 2: 1048 ms done, left []
+    phone: 1 tanks, 10000 log · app boot 321 ms · every tank + Money 162 ms · WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+
+=== C. Text pasted or typed (Plants note reader, Search, Did You Mean) ===
+  [HANG] Plants note reader, dots after capitals 'A.A.A.' (400k chars): 21495 ms → 1 plants
+  [ok] Plants note reader, 'Rotala sp.' repeated (400k chars): 4109 ms → 1 plants
+  [ok] Plants note reader, open parens (400k chars): 41 ms → 0 plants
+  [ok] Plants note reader, '(a ' on one line (400k chars): 43 ms → 0 plants
+  [ok] Plants note reader, slashes 'a/a/' (400k chars): 438 ms → 2 plants
+  [ok] Plants note reader, 'x and x and' (400k chars): 254 ms → 2 plants
+  [ok] Plants note reader, unclosed ( then remarks (400k chars): 40 ms → 0 plants
+  [ok] Plants note reader, numbered list 1. 2. 3. (394k chars): 228 ms → 100 plants
+  [ok] Plants note reader, one long word (400k chars): 83 ms → 1 plants
+  [ok] Plants note reader, emoji and marks (400k chars): 93 ms → 0 plants
+  [HANG] Did You Mean: a 100,000-character typed name vs 50 rows of 200 characters: 69345 ms → {}
+  [ok] Did You Mean: a 5,000-character typed name vs a 5,000-character row (rows from Edit Tank have no length limit): 1900 ms → {}
+  [HANG] Did You Mean: 20,000 vs 20,000 characters: 31002 ms → {}
+  Edit Tank, a 50,000-character livestock name: saved in 469 ms: ✅ Saved Long Rows · 1 Added Entry · stored name length: 50000
+  [HANG] Log Added with a 50,000-character What on that tank (Did You Mean runs): 195340 ms · ✅ Logged: Sat, Dec 19 · Long Rows · Added · MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+  [HANG] Search "rot" with one tank's 400k-character Plants note: 104270 ms
+  [HANG] Search with a 100,000-character query: 126482 ms
+  [HANG] Open the tank and Edit Tank (the note's plant review): 163646 ms · Found 2 Plants In Your Notes: Check ThemRead from your Plants note (the note is kept)
+  page errors: []

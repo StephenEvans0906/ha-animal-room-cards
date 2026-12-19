@@ -1,0 +1,9 @@
+Commit: 6c8ebce · nesting depth 6000
+1. Home Assistant has one tank whose notes are nested 6000 levels deep, and one ordinary tank (Main 40).
+   Sync Now → message: ⚠️ Couldn't sync: Maximum call stack size exceeded
+   status line: ⚠️ Maximum call stack size exceeded. Your phone data still works, and syncs when Home Assistant is back.
+   sync line on the main page: ⚠️ Not Synced: Can't Reach Home Assistant (Tap Here)
+   tanks on the phone after the sync: [] (Main 40 never arrives)
+2. The same two tanks in a backup, pasted → Check:
+   message shown: (none) · preview shown: false
+   page error: ["error: Maximum call stack size exceeded"] · problems log: [{"t":"2026-12-19 17:28","m":"Error: Maximum call stack size exceeded (:0)"}]

@@ -1,0 +1,1 @@
+{"seed":2,"trace":[{"a":"addTank","s":1667627567},{"a":"logLivestock","s":1918199343},{"a":"logLivestock","s":1751666035},{"a":"editTank","s":408509897}],"fail":{"step":3,"action":"editTank","fails":[{"inv":"replay","msg":"planted 20 / Pleco: shows null, its 1 log entries replay to 2 [2026-04-17 added 2]"}]}}

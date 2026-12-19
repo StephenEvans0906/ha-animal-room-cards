@@ -1,0 +1,13 @@
+   header: "4 tanks + 1 planned."; Pro box: "Siphon Free covers 5 tanks, and you have 5 active."
+FAIL  planned tank: Pro box and header agree on what counts  — header counts the planned tank apart, the Pro box calls it active
+PASS  Pro box: Go To My Tanks closes it
+   4 good tanks + 2 unreadable records (one was archived): counted 6; page says "6 tanks."
+FAIL  damaged records don't use up free slots (4 good tanks: a 5th can be added)  — counted=6 screen=prolimit box="⭐ Siphon Pro✕ Siphon Free covers 5 tanks, and you have 6 active. Siphon Pro unlocks unlimited tanks, past years in Money"
+   archive the damaged tank: toast "⚠️ Not Saved: No tank matches "; counted now 6
+PASS  double tap Save at 4 tanks: one tank added  — active=5
+PASS  then a 6th: Pro box  — prolimit
+   free tank popup (Recent removed): Alpha✕ WC Due (None Logged Yet) 📷 Add Photo💧 20% WC💧 30% WC💧 50% WC 🍽️ Fed📊 Test🧽 Filter✂️ Trim💊 Treat🧪 Dosed StatusLast Water Change— Last Filter Clean— Last Tested— Last Fed— StartedNot Recorded (✏️ Edit To Add) LivestockNo livestock listed. ✏️ Edit to add.Water TestsNot Tested Yet: Temp,
+PASS  free tank popup: no all-time or past-year money total  — []
+PASS  dashboard card: never limited (no pro_gate)
+
+5/7 passed

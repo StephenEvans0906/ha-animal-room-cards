@@ -1,0 +1,14 @@
+    0 opens: heap 149.5 MB (+0.0), rss 453 MB, DOM nodes 2372, photo cache 0.0 MB in 0 keys 
+  100 opens: heap 188.9 MB (+39.4), rss 984 MB, DOM nodes 2372, photo cache 19.8 MB in 416 keys (54 s)
+  200 opens: heap 209.3 MB (+59.9), rss 1079 MB, DOM nodes 2372, photo cache 39.9 MB in 843 keys (95 s)
+  300 opens: heap 219.4 MB (+69.9), rss 1187 MB, DOM nodes 2372, photo cache 39.9 MB in 843 keys (143 s)
+  400 opens: heap 219.7 MB (+70.2), rss 1192 MB, DOM nodes 2372, photo cache 39.9 MB in 843 keys (187 s)
+  500 opens: heap 219.8 MB (+70.3), rss 1192 MB, DOM nodes 2372, photo cache 39.9 MB in 843 keys (230 s)
+  600 opens: heap 220.0 MB (+70.5), rss 1192 MB, DOM nodes 2372, photo cache 39.9 MB in 843 keys (276 s)
+  700 opens: heap 220.1 MB (+70.6), rss 1193 MB, DOM nodes 2372, photo cache 39.9 MB in 843 keys (322 s)
+  800 opens: heap 220.1 MB (+70.7), rss 1192 MB, DOM nodes 2372, photo cache 39.9 MB in 843 keys (367 s)
+  900 opens: heap 220.3 MB (+70.8), rss 1192 MB, DOM nodes 2372, photo cache 39.9 MB in 843 keys (419 s)
+ 1000 opens: heap 220.3 MB (+70.8), rss 1193 MB, DOM nodes 2372, photo cache 39.9 MB in 843 keys (466 s)
+
+heap after 100 opens 188.9 MB, after 1000 220.3 MB: 31.4 MB over the last 900 opens (34.9 KB per open)
+photo thumbnails kept in memory (card._phNewest): 39.9 MB of data: URLs for 843 keys. Here they are the same strings the fake IndexedDB holds, so the heap doesn't show them; a real WebView's IndexedDB hands back new copies, so this much stays held while the app is open.

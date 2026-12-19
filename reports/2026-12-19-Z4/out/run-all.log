@@ -1,0 +1,24 @@
+/root/w/z4/repro/../out/cutoff.txt:flagged (0):
+/root/w/z4/repro/../out/cutoff.txt-  none
+/root/w/z4/repro/../out/downgrade.txt:flagged (1):
+/root/w/z4/repro/../out/downgrade.txt-  CHECK: D b82 round trip: photos 0 of 3
+/root/w/z4/repro/../out/free-import.txt:flagged (1):
+/root/w/z4/repro/../out/free-import.txt-  CHECK: build 81 backup (12 tanks): logging refused on 1 tanks
+/root/w/z4/repro/../out/mixed.txt:flagged (0):
+/root/w/z4/repro/../out/mixed.txt-  none
+/root/w/z4/repro/../out/reminders-b82.txt:flagged (0):
+/root/w/z4/repro/../out/reminders-b82.txt-  none
+/root/w/z4/repro/../out/reminders-b83.txt:flagged (0):
+/root/w/z4/repro/../out/reminders-b83.txt-  none
+/root/w/z4/repro/../out/review-sync.txt:flagged (0):
+/root/w/z4/repro/../out/review-sync.txt-  none
+/root/w/z4/repro/../out/upgrade-b82.txt:flagged (0):
+/root/w/z4/repro/../out/upgrade-b82.txt-  none
+/root/w/z4/repro/../out/upgrade-b83.txt:flagged (0):
+/root/w/z4/repro/../out/upgrade-b83.txt-  none
+/root/w/z4/repro/../out/upgrade-b84.txt:flagged (0):
+/root/w/z4/repro/../out/upgrade-b84.txt-  none
+/root/w/z4/repro/../out/upgrade-b85.txt:flagged (0):
+/root/w/z4/repro/../out/upgrade-b85.txt-  none
+/root/w/z4/repro/../out/upgrade-old.txt:flagged (0):
+/root/w/z4/repro/../out/upgrade-old.txt-  none

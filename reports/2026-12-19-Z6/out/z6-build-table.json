@@ -1,0 +1,170 @@
+[
+ {
+  "name": "no build.json (read fails)",
+  "active": false,
+  "reason": "",
+  "status": "Siphon Free: up to 5 tanks and this year in Money.",
+  "preview": false,
+  "updateCheck": false
+ },
+ {
+  "name": "build.json not JSON (truncated)",
+  "active": false,
+  "reason": "",
+  "status": "Siphon Free: up to 5 tanks and this year in Money.",
+  "preview": false,
+  "updateCheck": false
+ },
+ {
+  "name": "build.json empty file",
+  "active": false,
+  "reason": "",
+  "status": "Siphon Free: up to 5 tanks and this year in Money.",
+  "preview": false,
+  "updateCheck": false
+ },
+ {
+  "name": "build.json is null",
+  "active": false,
+  "reason": "",
+  "status": "Siphon Free: up to 5 tanks and this year in Money.",
+  "preview": false,
+  "updateCheck": false
+ },
+ {
+  "name": "store \"unknown\"",
+  "active": false,
+  "reason": "",
+  "status": "Siphon Free: up to 5 tanks and this year in Money.",
+  "preview": false,
+  "updateCheck": false
+ },
+ {
+  "name": "test build (GitHub apk.yml shape)",
+  "active": true,
+  "reason": "test",
+  "status": "⭐ Pro: unlocked on this test build.",
+  "preview": true,
+  "updateCheck": false
+ },
+ {
+  "name": "Play, proForAll false",
+  "active": false,
+  "reason": "",
+  "status": "Siphon Free: up to 5 tanks and this year in Money.",
+  "preview": false,
+  "updateCheck": false
+ },
+ {
+  "name": "Play, proForAll true",
+  "active": true,
+  "reason": "beta",
+  "status": "⭐ Pro: unlocked for beta testers. Thank you for testing!",
+  "preview": false,
+  "updateCheck": false
+ },
+ {
+  "name": "Play, proForAll missing",
+  "active": false,
+  "reason": "",
+  "status": "Siphon Free: up to 5 tanks and this year in Money.",
+  "preview": false,
+  "updateCheck": false
+ },
+ {
+  "name": "Play, proForAll null",
+  "active": false,
+  "reason": "",
+  "status": "Siphon Free: up to 5 tanks and this year in Money.",
+  "preview": false,
+  "updateCheck": false
+ },
+ {
+  "name": "Play, proForAll 0",
+  "active": false,
+  "reason": "",
+  "status": "Siphon Free: up to 5 tanks and this year in Money.",
+  "preview": false,
+  "updateCheck": false
+ },
+ {
+  "name": "Play, proForAll \"\" (empty string)",
+  "active": false,
+  "reason": "",
+  "status": "Siphon Free: up to 5 tanks and this year in Money.",
+  "preview": false,
+  "updateCheck": false
+ },
+ {
+  "name": "Play, proForAll \"false\" (string)",
+  "active": true,
+  "reason": "beta",
+  "status": "⭐ Pro: unlocked for beta testers. Thank you for testing!",
+  "preview": false,
+  "updateCheck": false
+ },
+ {
+  "name": "Play, proForAll \"no\"",
+  "active": true,
+  "reason": "beta",
+  "status": "⭐ Pro: unlocked for beta testers. Thank you for testing!",
+  "preview": false,
+  "updateCheck": false
+ },
+ {
+  "name": "Play, proForAll 1",
+  "active": true,
+  "reason": "beta",
+  "status": "⭐ Pro: unlocked for beta testers. Thank you for testing!",
+  "preview": false,
+  "updateCheck": false
+ },
+ {
+  "name": "Play, proForAll {} (object)",
+  "active": true,
+  "reason": "beta",
+  "status": "⭐ Pro: unlocked for beta testers. Thank you for testing!",
+  "preview": false,
+  "updateCheck": false
+ },
+ {
+  "name": "Play, proForAll \"true\" (string)",
+  "active": true,
+  "reason": "beta",
+  "status": "⭐ Pro: unlocked for beta testers. Thank you for testing!",
+  "preview": false,
+  "updateCheck": false
+ },
+ {
+  "name": "store \"Play\" (capital P), proForAll false",
+  "active": true,
+  "reason": "test",
+  "status": "⭐ Pro: unlocked on this test build.",
+  "preview": true,
+  "updateCheck": false
+ },
+ {
+  "name": "store \" play\" (space), proForAll false",
+  "active": true,
+  "reason": "test",
+  "status": "⭐ Pro: unlocked on this test build.",
+  "preview": true,
+  "updateCheck": false
+ },
+ {
+  "name": "build.json is [] (array)",
+  "active": true,
+  "reason": "test",
+  "status": "⭐ Pro: unlocked on this test build.",
+  "preview": true,
+  "updateCheck": false
+ },
+ {
+  "name": "build.json is {} (no fields)",
+  "active": true,
+  "reason": "test",
+  "status": "⭐ Pro: unlocked on this test build.",
+  "preview": true,
+  "updateCheck": false
+ }
+]

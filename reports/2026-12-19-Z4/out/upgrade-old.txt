@@ -1,0 +1,93 @@
+J data (build 81): 12 tanks, 1917 log, HA 1917 log
+build 81's own card shows (vs J's stored numbers): Shrimp Rack 1 / Cherry Shrimp: "lots" -> null
+build 81 Full Backup: 700 KB, version 1, keys tanks,log,supplies,notes,deleted
+
+=== J-A: this build on build 81's phone (sync memory kept), HA holding the same data ===
+  sync: ✅ Synced With Home Assistant 7:49 PM | toasts [] | errors []
+  phone vs build 81: equal
+  stored: phone vs build 81 equal | HA vs build 81 equal
+  money: same as build 81
+  phone records changed: 0 {}
+  HA writes: 0
+  log: phone 1917, HA 1917 (build 81: 1917)
+  dashboard (this build) on HA vs build 81's card: equal
+  Added 1 on every row:
+    Community 75g/Neon Tetra: ✅ Logged: Sat, Dec 19 · Community 75g · Added · Neon Tetra · 1
+    Community 75g/Cardinal Tetra: ✅ Logged: Sat, Dec 19 · Community 75g · Added · Cardinal Tetra · 1
+    Community 75g/Corydoras: ✅ Logged: Sat, Dec 19 · Community 75g · Added · Corydoras · 1
+    Community 75g/Otocinclus: ✅ Logged: Sat, Dec 19 · Community 75g · Added · Otocinclus · 1
+    Community 75g/Platy: ✅ Logged: Sat, Dec 19 · Community 75g · Added · Platy · 1
+    Shrimp Rack 1/Cherry Shrimp: ✅ Logged: Sat, Dec 19 · Shrimp Rack 1 · Added · Cherry Shrimp · 1
+    Shrimp Rack 2/Blue Dream Shrimp: ✅ Logged: Sat, Dec 19 · Shrimp Rack 2 · Added · Blue Dream Shrimp · 1
+    Shrimp Rack 2/Amano Shrimp: ✅ Logged: Sat, Dec 19 · Shrimp Rack 2 · Added · Amano Shrimp · 1
+    Guppy Grow-out/Guppy: ✅ Logged: Sat, Dec 19 · Guppy Grow-out · Added · Guppy · 1
+    Betta 5g/Betta: ✅ Logged: Sat, Dec 19 · Betta 5g · Added · Betta · 1
+    Betta 5g/Nerite Snail: ✅ Logged: Sat, Dec 19 · Betta 5g · Added · Nerite Snail · 1
+    Planted 40B/Harlequin Rasbora: ✅ Logged: Sat, Dec 19 · Planted 40B · Added · Harlequin Rasbora · 1
+    Planted 40B/Nerites: ✅ Logged: Sat, Dec 19 · Planted 40B · Added · Nerites · 1
+    Quarantine 10g/Neon Tetra: ✅ Logged: Sat, Dec 19 · Quarantine 10g · Added · Neon Tetra · 1
+    Pond Tub/Ricefish: ✅ Logged: Sat, Dec 19 · Pond Tub · Added · Ricefish · 1
+    Axolotl 40/Axolotl: ✅ Logged: Sat, Dec 19 · Axolotl 40 · Added · Axolotl · 1
+    Cichlid 55/Apistogramma: ✅ Logged: Sat, Dec 19 · Cichlid 55 · Added · Apistogramma · 1
+  after: phone vs expected equal | HA vs phone equal | ✅ Synced With Home Assistant 7:49 PM | toasts ["✅ Logged: Sat, Dec 19 · Pond Tub · Added · Ricefish · 1","✅ Logged: Sat, Dec 19 · Axolotl 40 · Added · Axolotl · 1","✅ Logged: Sat, Dec 19 · Cichlid 55 · Added · Apistogramma · 1"]
+
+=== J-B: this build on build 81's phone (no sync memory), HA holding the same data ===
+  sync: ✅ Synced With Home Assistant 7:49 PM | toasts [] | errors []
+  phone vs build 81: equal
+  stored: phone vs build 81 equal | HA vs build 81 equal
+  money: same as build 81
+  phone records changed: 0 {}
+  HA writes: 0
+  log: phone 1917, HA 1917 (build 81: 1917)
+  dashboard (this build) on HA vs build 81's card: equal
+
+=== J-C: a new phone with this build signs in to build 81's Home Assistant ===
+  J-C prompts: ["sync plan: First sync. This is what it will do: • Home Assistant: no changes • This phone: 12 tanks added, 1917 log entries added, 5 supplies added • 6 deletion records copied across If it changes or removes anything on this phone, a copy of the phone is saved first. [OK ok, No ok]"]
+  OK tapped: ✅ Synced With Home Assistant 7:49 PM
+  phone vs build 81: shown equal, stored equal | log 1917 | HA writes 0
+  money: same as build 81
+
+=== J-D: build 81's Full Backup on a fresh phone with this build ===
+  Backup Found 12Tanks 1917Log Entries 5Supplies 11 active, 1 archived · made Dec 19, 2026, 7:49 PM CancelImport
+  Import → ✅ Imported 12 tanks, 1917 log entries and 5 supplies.
+  prompts []
+  records vs the backup: identical
+  numbers vs build 81: shown equal, stored equal
+  money: same as build 81
+
+=== W: W1's build-82 and build-83 backups on a fresh phone ===
+  backup82.json: Import → ✅ Imported 3 tanks, 22 log entries and 1 supply. | prompts []
+    numbers vs W1's report: equal | photos 0 (backup 0)
+    Planted 40: 🌱 Check 11 Plants From Your Notes → saved 11: Rotala rotundifolia, Ludwigia sp. 'Super Red', Hygrophila polysperma, Vallisneria spiralis, Cryptocoryne wendtii, Anubias nana petite, Java fern, Monte Carlo carpet, Staurogyne repens, red root floaters, salvinia
+    Shrimp 10: 🌱 Check 5 Plants From Your Notes → saved 5: Java moss, Subwassertang, Buce sp., Marimo balls, hornwort
+  backup83-photos.json: Import → ✅ Imported 3 tanks, 22 log entries and 1 supply. 3 photos restored. | prompts []
+    numbers vs W1's report: equal | photos 3 (backup 3)
+    Planted 40 thumbs: tank:img row:img row:empty row:empty
+    plant photo plant:planted-40:pl-mxu8xadb8mee1 → plant Rotala rotundifolia
+
+=== W week phone (W1, build 83 code) booted in place ===
+  start: toasts [] errors [] prompts []
+  records changed by starting: none
+  numbers vs build 83: equal (5 rows) | money same
+  data page: Restore Automatic Backup offered | On This Phone 3Tanks 47Log Entries 0Supplies 3 active, 0 archived ↩️ Undo Last Sync On This Phone Automatic Backup: Dec 19, 2026, 9:00 AM ↩️ Restore Automatic Backup 📤 Share Automatic Backup
+    restored: ✅ Restored the automatic backup from Dec 19, 2026, 9:00 AM: 3 tanks, 47 log entries, 0 supplies. | log 47 → 47 | dialogs []
+    numbers vs build 83 after the automatic restore: equal
+
+=== W search phone (W1, build 83 code) booted in place ===
+  start: toasts [] errors [] prompts []
+  records changed by starting: none
+  numbers vs build 83: equal (6 rows) | money same
+  data page: Restore Automatic Backup offered | On This Phone 4Tanks 39Log Entries 0Supplies 3 active, 1 archived ↩️ Undo Last Sync On This Phone Automatic Backup: Dec 19, 2026, 9:00 AM ↩️ Restore Automatic Backup 📤 Share Automatic Backup
+    restored: ✅ Restored the automatic backup from Dec 19, 2026, 9:00 AM: 4 tanks, 39 log entries, 0 supplies. | log 39 → 39 | dialogs []
+    numbers vs build 83 after the automatic restore: equal
+
+=== W first-hour phone (W1, build 83 code) booted in place ===
+  start: toasts [] errors [] prompts []
+  records changed by starting: none
+  numbers vs build 83: equal (8 rows) | money same
+  data page: Restore Automatic Backup offered | On This Phone 3Tanks 14Log Entries 0Supplies 3 active, 0 archived ↩️ Undo Last Sync On This Phone Automatic Backup: Dec 19, 2026, 9:00 AM ↩️ Restore Automatic Backup 📤 Share Automatic Backup
+    restored: ✅ Restored the automatic backup from Dec 19, 2026, 9:00 AM: 3 tanks, 14 log entries, 0 supplies. | log 14 → 14 | dialogs []
+    numbers vs build 83 after the automatic restore: equal
+
+flagged (0):
+  none

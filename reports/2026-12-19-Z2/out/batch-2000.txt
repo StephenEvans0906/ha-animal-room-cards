@@ -1,0 +1,17 @@
+seed 2000: 300 steps, 49 s, ok
+seed 2001: 300 steps, 40 s, ok
+   known: {"K2-trigger (deleted ex-livestock entry)":1}
+seed 2002: 300 steps, 44 s, ok
+seed 2003: 300 steps, 41 s, ok
+seed 2004: 300 steps, 40 s, ok
+seed 2005: 300 steps, 43 s, ok
+   known: {"K2-trigger (deleted ex-livestock entry)":1}
+seed 2006: 300 steps, 42 s, ok
+   known: {"K2-trigger (deleted ex-livestock entry)":1}
+seed 2007: 300 steps, 38 s, ok
+seed 2008: 300 steps, 38 s, ok
+seed 2009: 300 steps, 36 s, ok
+seed 2010: 300 steps, 42 s, ok
+seed 2011: 300 steps, 39 s, ok
+TOTAL 3600 steps in 12 sessions, 491 s; failures by invariant: {}
+actions: {"logLivestock":{"n":701,"skip":10},"restart":{"n":71,"skip":0},"undo":{"n":249,"skip":195},"editEntry":{"n":294,"skip":15},"archive":{"n":57,"skip":0},"supply":{"n":129,"skip":0},"treat":{"n":87,"skip":2},"addTank":{"n":191,"skip":12},"day":{"n":99,"skip":0},"sale":{"n":139,"skip":0},"move":{"n":276,"skip":11},"deleteEntry":{"n":228,"skip":19},"logOther":{"n":306,"skip":4},"editTank":{"n":284,"skip":1},"importBack":{"n":25,"skip":4},"export":{"n":28,"skip":0},"money":{"n":52,"skip":0},"search":{"n":46,"skip":0},"purchase":{"n":77,"skip":0},"rackwc":{"n":21,"skip":15},"photo":{"n":78,"skip":16},"roundTrip":{"n":51,"skip":0},"undoImport":{"n":28,"skip":12},"plants":{"n":64,"skip":25},"importNew":{"n":19,"skip":2}}

@@ -1,0 +1,9 @@
+1. ✅ Logged: Fri, May 1 · P · Birth · Neon · 10
+  : rows [["Neon",19]] · log ["added Neon 9 rid=r-p-neon","birth Neon 10 rid=r-p-neon"]
+2. Edit Tank: remove the Neon row: ✅ Saved P
+  : rows [] · log ["added Neon 9 rid=r-p-neon","birth Neon 10 rid=r-p-neon"]
+3. ✅ Logged: Fri, May 1 · P · Added · neon · 8 · neon Added To This Tank's Livestock
+  : rows [["neon",8]] · log ["added Neon 9 rid=r-p-neon","birth Neon 10 rid=r-p-neon","added neon 8 rid=r-p-neon-app1777651389100"]
+4. Edit Entry: the old Birth's What → Neon Tetra: ✅ Saved: Fri, May 1 · P · Birth · Neon Tetra · 10
+  : rows [["neon",8]] · log ["added Neon 9 rid=r-p-neon","birth Neon Tetra 10 rid=r-p-neon-app1777651389100","added neon 8 rid=r-p-neon-app1777651389100"]
+RESULT: BUG — the Birth of 10 is on the neon row (row id r-p-neon-app1777651389100) but neon shows 8; the row's base.not still lists the entry: ["app-1777651262100","app-1777651323500"]

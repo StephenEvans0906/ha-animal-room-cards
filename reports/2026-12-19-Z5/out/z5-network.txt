@@ -1,0 +1,141 @@
+Commit: 6c8ebce
+
+=== test build — build.json {"number":85,"commit":"8cd7721","date":"2026-12-19"} ===
+Every request, by step:
+  app start:
+    fetch GET build.json → local file (build.json, inside the app)
+    CapacitorHttp GET https://api.github.com/repos/StephenEvans0906/ha-animal-room-cards/releases/tags/app-latest → update check (test builds only)
+  Send Feedback:
+    location/__openUrl  mailto:feedback@example.invalid → Send Feedback (opens the user's email app)
+  tapped Update Available:
+    Browser.open  https://github.com/StephenEvans0906/ha-animal-room-cards/releases/download/app-latest/fish-room.apk → update download (test build, after the user taps it)
+  Sign In tapped (browser opens Home Assistant):
+    CapacitorHttp GET https://stephenevans0906.github.io/ha-animal-room-cards/app/ → sign-in: GitHub Pages client page (checks it's up; carries no user data)
+    Browser.open  https://ha.example.invalid/auth/authorize → the user's own Home Assistant
+  sign-in link back, token exchange, first sync plan:
+    CapacitorHttp POST https://ha.example.invalid/auth/token → the user's own Home Assistant
+    WebSocket  wss://ha.example.invalid/api/websocket → the user's own Home Assistant (websocket)
+  first sync approved:
+    WebSocket  wss://ha.example.invalid/api/websocket → the user's own Home Assistant (websocket)
+  Sync Now:
+    WebSocket  wss://ha.example.invalid/api/websocket → the user's own Home Assistant (websocket)
+  Send Feedback while signed in:
+    location/__openUrl  mailto:feedback@example.invalid → Send Feedback (opens the user's email app)
+  Sign Out (revoke):
+    CapacitorHttp POST https://ha.example.invalid/auth/revoke → the user's own Home Assistant
+  Elements or CSS that load from outside: []
+  unexpected destinations: 0
+Sign-in: pending sign-in written, link accepted · synced: true · status: ✅ Connected to ha.example.invalid as Owner · Home Assistant 2026.12.1
+  while signed in: fishroom/ha-auth.json is empty · secure storage holds the sign-in
+  after Sign Out: ha-auth.json empty · secure storage empty · revoke sent: true
+  tokens found outside the sign-in store: none
+  feedback email mentions the Home Assistant address: no
+  toasts/messages that said the Keystore failed: []
+  page errors: []
+
+=== play build — build.json {"number":86,"commit":"6c8ebce","date":"2026-12-19","store":"play","proForAll":true} ===
+Every request, by step:
+  app start:
+    fetch GET build.json → local file (build.json, inside the app)
+  Send Feedback:
+    location/__openUrl  mailto:feedback@example.invalid → Send Feedback (opens the user's email app)
+  Sign In tapped (browser opens Home Assistant):
+    CapacitorHttp GET https://stephenevans0906.github.io/ha-animal-room-cards/app/ → sign-in: GitHub Pages client page (checks it's up; carries no user data)
+    Browser.open  https://ha.example.invalid/auth/authorize → the user's own Home Assistant
+  sign-in link back, token exchange, first sync plan:
+    CapacitorHttp POST https://ha.example.invalid/auth/token → the user's own Home Assistant
+    WebSocket  wss://ha.example.invalid/api/websocket → the user's own Home Assistant (websocket)
+  first sync approved:
+    WebSocket  wss://ha.example.invalid/api/websocket → the user's own Home Assistant (websocket)
+  Sync Now:
+    WebSocket  wss://ha.example.invalid/api/websocket → the user's own Home Assistant (websocket)
+  Send Feedback while signed in:
+    location/__openUrl  mailto:feedback@example.invalid → Send Feedback (opens the user's email app)
+  Sign Out (revoke):
+    CapacitorHttp POST https://ha.example.invalid/auth/revoke → the user's own Home Assistant
+  Elements or CSS that load from outside: []
+  unexpected destinations: 0
+Sign-in: pending sign-in written, link accepted · synced: true · status: ✅ Connected to ha.example.invalid as Owner · Home Assistant 2026.12.1
+  while signed in: fishroom/ha-auth.json is empty · secure storage holds the sign-in
+  after Sign Out: ha-auth.json empty · secure storage empty · revoke sent: true
+  tokens found outside the sign-in store: none
+  feedback email mentions the Home Assistant address: no
+  toasts/messages that said the Keystore failed: []
+  page errors: []
+
+=== unreadable build — build.json unreadable ===
+Every request, by step:
+  app start:
+    fetch GET build.json → local file (build.json, inside the app)
+  Send Feedback:
+    location/__openUrl  mailto:feedback@example.invalid → Send Feedback (opens the user's email app)
+  Sign In tapped (browser opens Home Assistant):
+    CapacitorHttp GET https://stephenevans0906.github.io/ha-animal-room-cards/app/ → sign-in: GitHub Pages client page (checks it's up; carries no user data)
+    Browser.open  https://ha.example.invalid/auth/authorize → the user's own Home Assistant
+  sign-in link back, token exchange, first sync plan:
+    CapacitorHttp POST https://ha.example.invalid/auth/token → the user's own Home Assistant
+    WebSocket  wss://ha.example.invalid/api/websocket → the user's own Home Assistant (websocket)
+  first sync approved:
+    WebSocket  wss://ha.example.invalid/api/websocket → the user's own Home Assistant (websocket)
+  Sync Now:
+    WebSocket  wss://ha.example.invalid/api/websocket → the user's own Home Assistant (websocket)
+  Send Feedback while signed in:
+    location/__openUrl  mailto:feedback@example.invalid → Send Feedback (opens the user's email app)
+  Sign Out (revoke):
+    CapacitorHttp POST https://ha.example.invalid/auth/revoke → the user's own Home Assistant
+  Elements or CSS that load from outside: []
+  unexpected destinations: 0
+Sign-in: pending sign-in written, link accepted · synced: true · status: ✅ Connected to ha.example.invalid as Owner · Home Assistant 2026.12.1
+  while signed in: fishroom/ha-auth.json is empty · secure storage holds the sign-in
+  after Sign Out: ha-auth.json empty · secure storage empty · revoke sent: true
+  tokens found outside the sign-in store: none
+  feedback email mentions the Home Assistant address: no
+  toasts/messages that said the Keystore failed: []
+  page errors: []
+
+=== test build (Keystore fails) — build.json {"number":85,"commit":"8cd7721","date":"2026-12-19"} ===
+Every request, by step:
+  app start:
+    fetch GET build.json → local file (build.json, inside the app)
+    CapacitorHttp GET https://api.github.com/repos/StephenEvans0906/ha-animal-room-cards/releases/tags/app-latest → update check (test builds only)
+  Send Feedback:
+    location/__openUrl  mailto:feedback@example.invalid → Send Feedback (opens the user's email app)
+  tapped Update Available:
+    Browser.open  https://github.com/StephenEvans0906/ha-animal-room-cards/releases/download/app-latest/fish-room.apk → update download (test build, after the user taps it)
+  Sign In tapped (browser opens Home Assistant):
+    CapacitorHttp GET https://stephenevans0906.github.io/ha-animal-room-cards/app/ → sign-in: GitHub Pages client page (checks it's up; carries no user data)
+    Browser.open  https://ha.example.invalid/auth/authorize → the user's own Home Assistant
+  sign-in link back, token exchange, first sync plan:
+    CapacitorHttp POST https://ha.example.invalid/auth/token → the user's own Home Assistant
+    WebSocket  wss://ha.example.invalid/api/websocket → the user's own Home Assistant (websocket)
+  first sync approved:
+    WebSocket  wss://ha.example.invalid/api/websocket → the user's own Home Assistant (websocket)
+  Sync Now:
+    WebSocket  wss://ha.example.invalid/api/websocket → the user's own Home Assistant (websocket)
+  Send Feedback while signed in:
+    location/__openUrl  mailto:feedback@example.invalid → Send Feedback (opens the user's email app)
+  Sign Out (revoke):
+    CapacitorHttp POST https://ha.example.invalid/auth/revoke → the user's own Home Assistant
+  Elements or CSS that load from outside: []
+  unexpected destinations: 0
+Sign-in: pending sign-in written, link accepted · synced: true · status: ✅ Connected to ha.example.invalid as Owner · Home Assistant 2026.12.1
+  while signed in: fishroom/ha-auth.json HOLDS THE TOKENS (plain text) · secure storage has no sign-in
+  after Sign Out: ha-auth.json empty · secure storage empty · revoke sent: true
+  tokens found outside the sign-in store: none
+  feedback email mentions the Home Assistant address: no
+  toasts/messages that said the Keystore failed: []
+  page errors: []
+
+=== Sign-in links from outside the app ===
+  ordinary user (link hidden) · error, no state: requests 0 · message (nothing shown)
+  ordinary user (link hidden) · error, wrong state: requests 0 · message (nothing shown)
+  ordinary user (link hidden) · code, wrong state: requests 0 · message (nothing shown)
+  ordinary user (link hidden) · code, no state: requests 0 · message (nothing shown)
+  owner link shown, sign-in in progress · error, no state: requests 0 · message (nothing shown) · sign-in in progress kept: true
+  owner link shown, sign-in in progress · error, wrong state: requests 0 · message (nothing shown) · sign-in in progress kept: true
+  owner link shown, sign-in in progress · code, wrong state: requests 0 · message (nothing shown) · sign-in in progress kept: true
+  owner link shown, sign-in in progress · code, no state: requests 0 · message (nothing shown) · sign-in in progress kept: true
+  owner · error with the right state: message ⚠️ Home Assistant said: Denied · sign-in in progress cleared: true
+backup rules exclude fishroom/ha-auth.json: full-backup-content true · cloud-backup true · device-transfer true
+backup rules exclude fishroom/ha-auth-pending.json: full-backup-content true · cloud-backup true · device-transfer true
+backup rules mention the secure-storage SharedPreferences (domain="sharedpref"): false

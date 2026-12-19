@@ -1,0 +1,78 @@
+Upgrade from build 82 (6ca9a80) to 6c8ebce
+build 82 shows: {"Planted 40 / Neon Tetra":11,"Planted 40 / Otocinclus":5,"Planted 40 / Harlequin Rasbora":4,"Shrimp 10 / Cherry Shrimp":30,"Shrimp 10 / Nerite":2,"Quarantine 5 / Harlequin Rasbora":4,"Old 20 / Zebra Danio":5}
+  money: $12.99 $2.01 $12.99 $12.99 $12.99 $12.99
+
+=== A. this build starts on build 82's phone (local data, 31 log entries, 0 photos) ===
+  start-up toasts: [] | errors: [] | prompts: []
+  records changed by starting: none
+  numbers vs build 82: all equal
+  money vs build 82: same
+  main-page tiles vs build 82: 
+    build 82: Shrimp 10 No Water Change Logged 30 Cherry Shrimp, 2 Nerite
+    now:      Shrimp 10 WC In 2d 30 Cherry Shrimp, 2 Nerite
+    build 82: Quarantine 5 No Water Change Logged 4 Harlequin Rasbora
+    now:      Quarantine 5 WC Due (None Logged Yet) 4 Harlequin Rasbora
+  Planted 40: review="🌱 Check 6 Plants From Your Notes" thumbs=tank:empty row:empty row:empty row:empty toasts=[]
+  Shrimp 10: review="🌱 Check 3 Plants From Your Notes" thumbs=tank:empty row:empty row:empty toasts=[]
+  Quarantine 5: review="" thumbs=tank:empty row:empty toasts=[]
+  Old 20: review="" thumbs=tank:empty row:empty toasts=[]
+  photos: 0 (build 82: 0) same keys
+  prompts: []
+• [A new] Planted 40: 🌱 Check 6 Plants From Your Notes
+    review shows 6 rows: Rotala rotundifoliafrom the club auctionBack Left, Back Center, Back Right | Ludwigia sp. 'Super Red'Back Left, Back Center, Back Right | Cryptocoryne wendtiibrownMiddle Left, Middle Center, Middle Right | Java fernWindelovMiddle Left, Middle Center, Middle Right · On Wood | Monte Carlo carpetFront Left, Front Center, Front Right | salviniaFloating
+• [A new] Tap "Use These 6"
+    toast: 6 Plants Listed. Check Them, Then Save.
+• [A new] Save
+    toast: ✅ Saved Planted 40
+    saved plants2: 6 (review said 6); note kept: true
+• [A new] Shrimp 10: 🌱 Check 3 Plants From Your Notes
+    review shows 3 rows: Java moss | Subwassertang | Marimo ballsx4
+• [A new] Tap "Use These 3"
+    toast: 3 Plants Listed. Check Them, Then Save.
+• [A new] Save
+    toast: ✅ Saved Shrimp 10
+    saved plants2: 3 (review said 3); note kept: true
+  records changed after review (other than plants2): none
+• [A new] Planted 40: Loss 1 Neon Tetra (this build)
+    toast: ✅ Logged: Sun, Dec 13 · Planted 40 · Loss · Neon Tetra · 1
+• [A new] Delete build 82's Edit Tank Count (Otocinclus 3 → 5)
+    toast: 🗑️ Deleted: Fri, Dec 11 · Planted 40 · Count · Otocinclus · 5 · Otocinclus Now 3
+  after Loss 1 Neon + delete Count: Planted 40 / Neon Tetra: 11 -> 10; Planted 40 / Otocinclus: 5 -> 3
+
+=== B. fresh phone with this build imports backup-b82.json ===
+  preview: Backup Found 4Tanks 31Log Entries 1Supplies 3 active, 1 archived · made Dec 12, 2026, 9:00 PM CancelImport
+  button: Import
+  message: ✅ Imported 4 tanks, 31 log entries and 1 supply.
+  prompts: []
+  records vs the backup: identical
+  numbers vs build 82: all equal
+  money: same
+  photos: 0 same keys
+  Planted 40 thumbs: tank:empty row:empty row:empty row:empty
+  Shrimp 10 thumbs: tank:empty row:empty row:empty
+  Quarantine 5 thumbs: tank:empty row:empty
+  Old 20 thumbs: tank:empty row:empty
+  same file again: Replace Everything → ✅ Imported 4 tanks, 31 log entries and 1 supply. Changed your mind? Undo Last Import is on this page.; log 31 (backup 31); photos 0
+  the upgraded phone A imports the same backup:
+    Backup Found 4Tanks 31Log Entries 1Supplies 3 active, 1 archived · made Dec 12, 2026, 9:00 PM · this replaces everything on the phone now CancelReplace Everything
+    Replace Everything → ✅ Imported 4 tanks, 31 log entries and 1 supply. Changed your mind? Undo Last Import is on this page.; log 31 → 31; photos 0; prompts []
+    numbers vs build 82: all equal
+
+=== C. build 82 signed in to Home Assistant, then this build ===
+  build 82 first sync: ⚠️ Sync Is Waiting For Your OK (Tap Here) | prompts: ["sync plan: First sync. This is what it will do: • Home Assistant: 4 tanks added, 31 log entries added, 1 supply added • This phone: no changes • 1 deletion record copied across If it changes or removes anything on this phone, a copy of the phone is saved first. [OK ok, No ok]"]
+  after OK: ✅ Synced With Home Assistant 12:00 PM | HA has 4 tanks, 31 log
+  this build's start-up sync: ✅ Synced With Home Assistant 1:00 PM | prompts: [] | toasts: [] | errors: []
+  HA writes caused by the upgrade: 0
+  phone vs build 82: equal | HA vs before: equal
+  phone vs HA records: identical
+  dashboard vs phone: equal
+  dashboard Loss 1 Neon: ✅ Logged: Sat, Dec 19 · Planted 40 · Loss · Neon Tetra · 1
+• [C new] phone: Added 2 Neon Tetra
+    toast: ✅ Logged: Sun, Dec 13 · Planted 40 · Added · Neon Tetra · 2
+  after sync: Neon phone 12, HA 12, dashboard 12 (expected 12) | ✅ Synced With Home Assistant 1:00 PM | toasts ["✅ Logged: Sun, Dec 13 · Planted 40 · Added · Neon Tetra · 2","↩️ After Sync: Recounted Neon Tetra In Planted 40: 13 → 12"]
+  log: phone 33, HA 33; photos on the phone 0; prompts []
+
+all page errors: []
+
+flagged (0):
+  none

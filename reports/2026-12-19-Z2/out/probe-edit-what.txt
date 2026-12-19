@@ -1,0 +1,4 @@
+1. ✅ Logged: Fri, May 1 · A · Count · Neon · 6
+after Count 6: rows [["Neon",6]]; log ["2026-05-01 · A · Added · Neon · 10 rid=r-a-neon","2026-05-01 · A · Count · Neon · 6 rid=r-a-neon"]
+2. Edit What → Neon Tetra : ✅ Saved: Fri, May 1 · A · Count · Neon Tetra · 6
+after the edit: rows [["Neon",6]]; log ["2026-05-01 · A · Added · Neon · 10 rid=r-a-neon","2026-05-01 · A · Count · Neon Tetra · 6 rid=r-a-neon"]

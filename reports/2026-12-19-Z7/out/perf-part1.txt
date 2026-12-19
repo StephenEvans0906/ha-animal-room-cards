@@ -1,0 +1,27 @@
+Machine: Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, Node v22.23.5, TZ (default); load 0.31 0.42 0.78; factor ×4
+Data: 200 tanks, 50000 entries, 2000 plants, 100 supplies, 500 photos (77 MB); log.json 18.3 MB
+
+BROKEN App start: scripts run → 200 tank tiles                            2127.2 ms  ×4 ≈   8509 ms (runs 2127, 2051, 2273; load 0.36 0.43 0.79)
+slow   Main page render (cached model)                                     183.9 ms  ×4 ≈    736 ms 
+BROKEN Model build from scratch (_model, cold)                             304.4 ms  ×4 ≈   1217 ms 
+ok     Reminder schedule (dueSchedule(14))                                   2.7 ms  ×4 ≈     11 ms 
+BROKEN Open a tank popup (Tank 100, 250 entries, 10 plants)                266.1 ms  ×4 ≈   1064 ms 
+slow   Close a tank popup (✕)                                              189.6 ms  ×4 ≈    758 ms 
+ok       its photo thumbnail shows (fake IndexedDB, 500 photos)             41.4 ms  ×4 ≈    166 ms (real IndexedDB not measured)
+BROKEN   Show More (whole history of the tank)                             314.5 ms  ×4 ≈   1258 ms 
+BROKEN   a plant's history (Tank Map)                                      256.0 ms  ×4 ≈   1024 ms 
+BROKEN   Trim form (picks plants)                                          272.2 ms  ×4 ≈   1089 ms 
+BROKEN   Log form: pick Loss (form redraws)                                332.7 ms  ×4 ≈   1331 ms 
+BROKEN Open Edit Tank (10 plants, 3 livestock rows)                        272.1 ms  ×4 ≈   1088 ms 
+BROKEN Save: quick 💧 water change (tap → toast)                          2375.9 ms  ×4 ≈   9504 ms (✅ Logged: Sat, Dec 19 · Tank 100 · Water Change · 20%)
+BROKEN Save: a Loss backdated 8 years (recount of the row)                3323.4 ms  ×4 ≈  13294 ms (✅ Logged: Thu, Mar 1 · Tank 100 · Loss · Cherry Shrimp · 1 · Count Left As Is (Counted Fri, Feb 14))
+BROKEN Save: Edit Entry (note) on the newest entry                        2328.9 ms  ×4 ≈   9316 ms (✅ Saved: Sat, Dec 19 · Tank 100 · Water Change · 20%)
+BROKEN Save: delete an entry (tap twice; includes the 0.7 s wait between taps)   3304.8 ms  ×4 ≈  13219 ms (🗑️ Deleted: Sat, Dec 19 · Tank 100 · Water Change · 20%)
+BROKEN Save: Edit Tank (notes only)                                       1505.2 ms  ×4 ≈   6021 ms (✅ Saved Tank 100)
+BROKEN Save: Edit Tank (a livestock count changed)                        3661.6 ms  ×4 ≈  14646 ms (✅ Saved Tank 100 · Count Logged)
+BROKEN Open Money (10 years of sales and purchases)                        295.4 ms  ×4 ≈   1182 ms 
+slow   Open Purchase form                                                  193.0 ms  ×4 ≈    772 ms 
+slow   Open Sale form                                                      194.7 ms  ×4 ≈    779 ms 
+slow   Open Add Tank form                                                  168.2 ms  ×4 ≈    673 ms 
+slow   Open Search                                                         152.9 ms  ×4 ≈    612 ms 
+BROKEN Search keystroke: "n"                                             87549.2 ms  ×4 ≈ 350197 ms (200 results shown)

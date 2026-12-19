@@ -1,0 +1,29 @@
+
+===== dashboard still on build 82, phone on this build =====
+• [phone new] phone: Loss 1 Neon Tetra
+    toast: ✅ Logged: Sun, Dec 13 · Planted 40 · Loss · Neon Tetra · 1
+phone after its work: ✅ Synced With Home Assistant 1:00 PM | plants ["Cryptocoryne wendtii","Java fern","Ludwigia sp. 'Super Red'","Monte Carlo carpet","Rotala rotundifolia","salvinia"] | {"Planted 40 / Neon Tetra":10,"Planted 40 / Otocinclus":5,"Planted 40 / Harlequin Rasbora":4,"Shrimp 10 / Cherry Shrimp":30,"Shrimp 10 / Nerite":2,"Quarantine 5 / Harlequin Rasbora":4,"Old 20 / Zebra Danio":5}
+build 82 dashboard shows: same numbers as the phone | errors []
+build 82 dashboard Edit Tank: ["✅ Saved Planted 40 · Count Logged"]
+build 82 dashboard Loss 1 Neon: ["✅ Logged: Sat, Dec 19 · Planted 40 · Loss · Neon Tetra · 1"]
+build 82 dashboard Edit Entry (phone's Loss 1 → 2): ["✅ Saved: Sun, Dec 13 · Planted 40 · Loss · Neon Tetra · 2 · Neon Tetra Now 8"]
+HA after build 82's dashboard: plants ["Cryptocoryne wendtii","Java fern","Ludwigia sp. 'Super Red'","Monte Carlo carpet","Rotala rotundifolia","salvinia"] | keys kept: plants2=true added=false | rows [["Neon Tetra",8,"base"],["Otocinclus",7,"base"],["Harlequin Rasbora",4,"base"],["Amano Shrimp",2,"base"]]
+phone synced: ✅ Synced With Home Assistant 3:00 PM | prompts [] | toasts ["6 Plants Listed. Check Them, Then Save.","✅ Saved Planted 40","✅ Logged: Sun, Dec 13 · Planted 40 · Loss · Neon Tetra · 1"]
+  phone as expected | HA as expected | dashboard (this build) as expected
+  expected: Neon 8, Otocinclus 7, Amano 2 | phone plants ["Cryptocoryne wendtii","Java fern","Ludwigia sp. 'Super Red'","Monte Carlo carpet","Rotala rotundifolia","salvinia"] | photos 0
+
+===== dashboard still on build 83, phone on this build =====
+• [phone new] phone: Loss 1 Neon Tetra
+    toast: ✅ Logged: Sun, Dec 13 · Planted 40 · Loss · Neon Tetra · 1
+phone after its work: ✅ Synced With Home Assistant 1:00 PM | plants ["Java Fern Windelov","Rotala rotundifolia","Salvinia"] | {"Planted 40 / Neon Tetra":10,"Planted 40 / Otocinclus":5,"Planted 40 / Harlequin Rasbora":4,"Shrimp 10 / Cherry Shrimp":30,"Shrimp 10 / Nerite":2,"Quarantine 5 / Harlequin Rasbora":4,"Old 20 / Zebra Danio":5}
+build 83 dashboard shows: same numbers as the phone | errors []
+build 83 dashboard Edit Tank: ["✅ Saved Planted 40 · Count Logged"]
+build 83 dashboard Loss 1 Neon: ["✅ Logged: Sat, Dec 19 · Planted 40 · Loss · Neon Tetra · 1"]
+build 83 dashboard Edit Entry (phone's Loss 1 → 2): ["✅ Saved: Sun, Dec 13 · Planted 40 · Loss · Neon Tetra · 2 · Neon Tetra Now 8"]
+HA after build 83's dashboard: plants ["Java Fern Windelov","Rotala rotundifolia","Salvinia"] | keys kept: plants2=true added=false | rows [["Neon Tetra",8,"base"],["Otocinclus",7,"base"],["Harlequin Rasbora",4,"base"],["Amano Shrimp",2,"base"]]
+phone synced: ✅ Synced With Home Assistant 3:00 PM | prompts [] | toasts ["✅ Saved Planted 40","✅ Logged: Sun, Dec 13 · Planted 40 · Loss · Neon Tetra · 1"]
+  phone as expected | HA as expected | dashboard (this build) as expected
+  expected: Neon 8, Otocinclus 7, Amano 2 | phone plants ["Java Fern Windelov","Rotala rotundifolia","Salvinia"] | photos 3
+
+flagged (0):
+  none

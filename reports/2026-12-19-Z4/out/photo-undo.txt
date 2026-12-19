@@ -1,0 +1,7 @@
+phone's own: tank=bnew-planted40.jpg, row=bnew-neon.jpg | photos 3 {"plant":1,"row":1,"tank":1}
+import (Replace Everything): ✅ Imported 4 tanks, 32 log entries and 1 supply. 3 photos restored. Changed your mind? Undo Last Import is on this page.
+  now shows: tank=b83-planted40.jpg, row=b83-neon.jpg | photos 6 {"plant":2,"row":2,"tank":2}
+Undo Last Import: ✅ Phone restored to before the last import: 4 tanks, 32 log entries, 1 supply. Photos aren't changed.
+  records vs before: identical
+  now shows: tank=b83-planted40.jpg, row=b83-neon.jpg | photos 6 {"plant":2,"row":2,"tank":2}
+  data page: On This Phone 4Tanks 32Log Entries 1Supplies 3 active, 1 archived · imported Dec 14, 2026, 9:00 AM · backup made Dec 12, 2026, 9:00 PM ↩️ Undo Last Sync On This Phone Copy saved Dec 14, 2026, 9:00 AM, just before a backup was imported. Undoing puts the phone back as it was then (anything logged here

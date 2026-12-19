@@ -1,0 +1,200 @@
+=== Part 1: HTML in every user text field ===
+  36 distinct texts tagged: f1=tanks.group, f2=tanks.size, f3=tanks.food, f4=tanks.livestock[].name, f5=tanks.livestock[].name, f6=tanks.equipmentList[].name, f7=tanks.name, f8=tanks.line, f9=tanks.startedNote, f10=tanks.stock, f11=tanks.equipment, f12=tanks.lights, f13=tanks.notes, f14=tanks.waterParams[].name, f15=tanks.waterParams[].unit, f16=tanks.doses[].what, f17=tanks.group, f18=tanks.size, f19=tanks.livestock[].name, f20=tanks.equipmentList[].name, f21=tanks.name, f22=tanks.size, f23=tanks.food, f24=tanks.livestock[].name, f25=tanks.name, f26=log.what, f27=log.buyer, f28=log.buyer, f29=log.note, f30=log.what, f31=log.cat, f32=log.note, f33=log.note, f34=supplies.unit, f35=supplies.note, f36=supplies.summary
+  tagged data: 3 tank tiles
+• Log a WC on a tagged tank
+    toast: ✅ Logged: Sat, Dec 19 · Planted 29<i data-xss="f7">X</i>"'><b data-xss="f7-b"> · Water Change · 30%
+• Add a tank named with a tag
+    toast: ✅ Added Typed <i data-xss="typed-tank">X</i>"'><b data-xss="typed-tank-b">
+
+--- CSV export of a name that starts with = ---
+• Add a tank named =HYPERLINK(...)
+    toast: ✅ Added =HYPERLINK("http://example.invalid","Click")
+  exports/siphon-log-2026-12-19.csv: 0 line(s) with a cell starting = + - @
+  exports/siphon-money-2026.csv: 0 line(s) with a cell starting = + - @
+
+--- Paste Backup with tags ---
+  message: 
+  after import: ✅ Imported 3 tanks, 23 log entries and 1 supply. Changed your mind? Undo Last Import is on this page.
+
+Part 1 result: 0 leak(s). 
+
+=== Part 2: malformed todo items from Home Assistant ===
+• tank: livestock is a string
+    sync: done | copied to phone: true
+    screen errors: none
+    WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+    !! the odd record's text changed after the save
+• tank: livestock rows of wrong kinds
+    sync: done | copied to phone: true
+    screen errors: none
+    WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+    !! the odd record's text changed after the save
+• tank: equipmentList is an object
+    sync: done | copied to phone: true
+    screen errors: none
+    WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+    !! the odd record's text changed after the save
+• tank: gear rows bad
+    sync: done | copied to phone: true
+    screen errors: none
+    WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+    !! the odd record's text changed after the save
+• tank: wcDays text / negative / huge
+    sync: done | copied to phone: true
+    screen errors: none
+    WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+    !! the odd record's text changed after the save
+• tank: waterParams and doses wrong
+    sync: done | copied to phone: true
+    screen errors: none
+    WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+    !! the odd record's text changed after the save
+  !! tank: name a number, archived text: "tank 2 log form added" failed: #ev not on screen
+  !! tank: name a number, archived text: "tank 2 log form loss" failed: #ev not on screen
+  !! tank: name a number, archived text: "tank 2 log form test" failed: #ev not on screen
+  !! tank: name a number, archived text: "tank 2 log form dose" failed: #ev not on screen
+  !! tank: name a number, archived text: "tank 2 log form filter" failed: #ev not on screen
+  !! tank: name a number, archived text: "tank 2 log form sale" failed: #ev not on screen
+  !! tank: name a number, archived text: "tank 2 log form expense" failed: #ev not on screen
+  !! tank: name a number, archived text: "tank 2 log form count" failed: #ev not on screen
+  !! tank: name a number, archived text: "tank 2 log form note" failed: #ev not on screen
+• tank: name a number, archived text
+    sync: done | copied to phone: true
+    screen errors: tank: name a number, archived text: tank 2 log form added: #ev not on screen || tank: name a number, archived text: tank 2 log form loss: #ev not on screen || tank: name a number, archived text: tank 2 log form test: #ev not on screen || tank: name a number, archived text: tank 2 log form dose: #ev not on screen || tank: name a number, archived text: tank 2 log form filter: #ev not on screen || tank: name a number, archived text: tank 2 log form sale: #ev not on screen || tank: name a number, archived text: tank 2 log form expense: #ev not on screen || tank: name a number, archived text: tank 2 log form count: #ev not on screen || tank: name a number, archived text: tank 2 log form note: #ev not on screen
+    WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+• tank: id is an object
+    sync: done | copied to phone: true
+    screen errors: none
+    WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+• tank: id is a number
+    sync: done | copied to phone: true
+    screen errors: none
+    WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+    !! the odd record's text changed after the save
+• tank: huge name (200,000 chars)
+    sync: done | copied to phone: false
+    screen errors: none
+    WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+• tank: description not JSON
+    sync: done (1 tank in Home Assistant without an id) | copied to phone: false
+    screen errors: none
+    WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+• tank: description null
+    sync: done (1 tank in Home Assistant without an id) | copied to phone: false
+    screen errors: none
+    WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+• tank: description JSON array
+    sync: done (1 tank in Home Assistant without an id) | copied to phone: false
+    screen errors: none
+    WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+• tank: no summary
+    sync: done (1 tank in Home Assistant with no name) | copied to phone: false
+    screen errors: none
+    WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+• tank: no uid
+    sync: done | copied to phone: true
+    screen errors: none
+    WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+• tank: status weird
+    sync: done | copied to phone: true
+    screen errors: none
+    WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+• tank: duplicate id
+    sync: done (1 duplicate tank in Home Assistant) | copied to phone: false
+    screen errors: none
+    WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+• log: unknown tank
+    sync: done | copied to phone: true
+    screen errors: none
+    WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+• log: bad date
+    sync: done (1 log item in Home Assistant skipped (not a real date)) | copied to phone: false
+    screen errors: none
+    WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+• log: date a number
+    sync: done (1 log item in Home Assistant skipped (not a real date)) | copied to phone: false
+    screen errors: none
+    WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+• log: count/price text
+    sync: done | copied to phone: true
+    screen errors: none
+    WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+    !! the odd record's text changed after the save
+• log: what/note/buyer wrong types
+    sync: done | copied to phone: true
+    screen errors: none
+    WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+    !! the odd record's text changed after the save
+• log: unknown type
+    sync: done | copied to phone: true
+    screen errors: none
+    WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+• log: pct huge
+    sync: done | copied to phone: true
+    screen errors: none
+    WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+    !! the odd record's text changed after the save
+• log: fx damaged
+    sync: done | copied to phone: true
+    screen errors: none
+    WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+• log: ts/sortKey text
+    sync: done | copied to phone: true
+    screen errors: none
+    WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+• supply: qty text, low object
+    sync: done | copied to phone: true
+    screen errors: none
+    WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+• deleted: list unknown / deleted text
+    sync: done | copied to phone: false
+    screen errors: none
+    WC on Good Tank: ✅ Logged: Sat, Dec 19 · Good Tank · Water Change · 30%
+
+--- todo/item/list answers that aren't a list ---
+  items is an object: sync threw "Home Assistant sent lists Siphon can't read" (the app shows: "⚠️ Home Assistant sent lists Siphon can't read Your phone data still works, and syncs when Home Assistant is back." and the line "can't reach Home Assistant")
+  items is a string: sync threw "Home Assistant sent lists Siphon can't read" (the app shows: "⚠️ Home Assistant sent lists Siphon can't read Your phone data still works, and syncs when Home Assistant is back." and the line "can't reach Home Assistant")
+  no items key: sync threw "Home Assistant sent lists Siphon can't read" (the app shows: "⚠️ Home Assistant sent lists Siphon can't read Your phone data still works, and syncs when Home Assistant is back." and the line "can't reach Home Assistant")
+  answer is null: sync threw "Home Assistant sent lists Siphon can't read" (the app shows: "⚠️ Home Assistant sent lists Siphon can't read Your phone data still works, and syncs when Home Assistant is back." and the line "can't reach Home Assistant")
+  items has a null: sync threw "Home Assistant sent lists Siphon can't read" (the app shows: "⚠️ Home Assistant sent lists Siphon can't read Your phone data still works, and syncs when Home Assistant is back." and the line "can't reach Home Assistant")
+  item is a string: sync threw "Home Assistant sent lists Siphon can't read" (the app shows: "⚠️ Home Assistant sent lists Siphon can't read Your phone data still works, and syncs when Home Assistant is back." and the line "can't reach Home Assistant")
+
+=== Part 3: where the Home Assistant sign-in goes ===
+  (harness has no SecureStoragePlugin, so this is the fallback path)
+  ha-auth.json on disk after start: PLAIN TEXT TOKENS
+Error: Not implemented: navigation (except hash changes)
+    at module.exports (/root/w/repo/node_modules/jsdom/lib/jsdom/browser/not-implemented.js:9:17)
+    at navigateFetch (/root/w/repo/node_modules/jsdom/lib/jsdom/living/window/navigation.js:77:3)
+    at exports.navigate (/root/w/repo/node_modules/jsdom/lib/jsdom/living/window/navigation.js:55:3)
+    at LocationImpl._locationObjectNavigate (/root/w/repo/node_modules/jsdom/lib/jsdom/living/window/Location-impl.js:31:5)
+    at LocationImpl._locationObjectSetterNavigate (/root/w/repo/node_modules/jsdom/lib/jsdom/living/window/Location-impl.js:25:17)
+    at set href (/root/w/repo/node_modules/jsdom/lib/jsdom/living/window/Location-impl.js:47:10)
+    at set href (/root/w/repo/node_modules/jsdom/lib/jsdom/living/generated/Location.js:125:37)
+    at eval (eval at boot (/root/w/z5/repro/duet-E.js:30:198), <anonymous>:419:63)
+    at HTMLButtonElement.eval (eval at boot (/root/w/z5/repro/duet-E.js:30:198), <anonymous>:419:71)
+    at HTMLButtonElement.callTheUserObjectsOperation (/root/w/repo/node_modules/jsdom/lib/jsdom/living/generated/EventListener.js:26:30) undefined
+  feedback email has the token: YES (only because an error message held it)
+  feedback email body:
+    | What happened, or what would you like?
+    | 
+    | 
+    | ---
+    | Siphon Build: unknown
+    | Android ? · ?
+    | 0 tanks · 0 log entries
+    | 
+    | Recent problems on this phone (delete these lines if you'd rather not send them):
+    | 2026-12-19 17:00 · Error: boom with token REFRESH-TOKEN-SECRET
+  feedback email has the Home Assistant address: yes
+  exports written: exports/siphon-backup-2026-12-19.json | any with a token: no
+
+All screen errors: 
+  tank: name a number, archived text: tank 2 log form added: #ev not on screen
+  tank: name a number, archived text: tank 2 log form loss: #ev not on screen
+  tank: name a number, archived text: tank 2 log form test: #ev not on screen
+  tank: name a number, archived text: tank 2 log form dose: #ev not on screen
+  tank: name a number, archived text: tank 2 log form filter: #ev not on screen
+  tank: name a number, archived text: tank 2 log form sale: #ev not on screen
+  tank: name a number, archived text: tank 2 log form expense: #ev not on screen
+  tank: name a number, archived text: tank 2 log form count: #ev not on screen
+  tank: name a number, archived text: tank 2 log form note: #ev not on screen

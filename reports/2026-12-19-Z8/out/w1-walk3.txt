@@ -1,0 +1,26 @@
+
+=== P1. One-tap ✂️ Trim and 🧪 Dosed on a tank with no plants / no regular doses (QT 10) ===
+• Open QT 10
+    (no toast)
+• Tap ✂️ Trim
+    toast: ✅ Logged: Sat, Dec 19 · QT 10 · Trim
+• Tap 🧪 Dosed  !! ERROR [data-ft="dose"] not on screen
+    (no toast)
+    [new entries] [["trim","(nothing)",null]]
+    [treatment box after the blank dose] Treatment💊 Paraguard 5 mLDay 1 Of 7Ends Fri, Dec 25 ✅ Dosed TodayEnd Course
+
+=== P2. Start a course: is today already counted? ===
+• Open Shrimp 10 → 💊 Treat: Fritz Maracyn 5 days, Log
+    toast: ✅ Logged: Sat, Dec 19 · Shrimp 10 · Treatment · Fritz Maracyn · 5 Days · Dosed
+    [treatment box] Treatment💊 Fritz MaracynDay 1 Of 5Ends Wed, Dec 23 ✅ Dosed TodayEnd Course
+• Close
+    (no toast)
+    [main header] 🐟 Siphon1 Out Of Range3 tanks. Tap one to log or see its setup. 🧾 Purchase💵 Sale🔍➕ Tank
+    [tile] Shrimp 10 WC In 7d 25 Shrimp · 3 Nerite Snail 💊 Fritz Maracyn Day 1 Of 5 ✅
+
+=== P3. Quarantine Days typed, box not ticked (new tank) ===
+• ➕ Tank: QT 2, Quarantine Days 30, tick nothing, Save
+    toast: ⚠️ Tick Quarantine Tank To Use Quarantine Days
+FAILED TypeError: Cannot destructure property 'quarantine' of 'undefined' as it is undefined.
+    at /root/w/z8/repro/walk3.js:30:25
+    at /root/w/z8/repro/walk3.js:30:73

@@ -1,0 +1,19 @@
+
+=== build 81: one Loss makes 6 writes ===
+  stopped at write 1: old (not saved); app shows Neon 11 []
+  stopped at write 2: old (not saved); app shows Neon 11; says: ↩️ A change that didn't finish saving last time was undone (Tanks, Log Entries). Check your latest entries. / ↩️ A change that didn't finish saving last time was undone (Tanks, Log Entries). Check you [undone tanks,log] []
+  stopped at write 3: old (not saved); app shows Neon 11; says: ↩️ A change that didn't finish saving last time was undone (Tanks, Log Entries). Check your latest entries. / ↩️ A change that didn't finish saving last time was undone (Tanks, Log Entries). Check you [undone tanks,log] []
+  stopped at write 4: old (not saved); app shows Neon 11; says: ↩️ A change that didn't finish saving last time was undone (Tanks, Log Entries). Check your latest entries. / ↩️ A change that didn't finish saving last time was undone (Tanks, Log Entries). Check you [undone tanks,log] []
+  stopped at write 5: old (not saved); app shows Neon 11; says: ↩️ A change that didn't finish saving last time was undone (Tanks, Log Entries). Check your latest entries. / ↩️ A change that didn't finish saving last time was undone (Tanks, Log Entries). Check you [undone tanks,log] []
+  stopped at write 6: new (finished); app shows Neon 10 []
+
+=== build 82: one Loss makes 6 writes ===
+  stopped at write 1: old (not saved); app shows Neon 11 []
+  stopped at write 2: old (not saved); app shows Neon 11; says: ↩️ A change that didn't finish saving last time was undone (Tanks, Log Entries). Check your latest entries. / ↩️ A change that didn't finish saving last time was undone (Tanks, Log Entries). Check you [undone tanks,log] []
+  stopped at write 3: old (not saved); app shows Neon 11; says: ↩️ A change that didn't finish saving last time was undone (Tanks, Log Entries). Check your latest entries. / ↩️ A change that didn't finish saving last time was undone (Tanks, Log Entries). Check you [undone tanks,log] []
+  stopped at write 4: old (not saved); app shows Neon 11; says: ↩️ A change that didn't finish saving last time was undone (Tanks, Log Entries). Check your latest entries. / ↩️ A change that didn't finish saving last time was undone (Tanks, Log Entries). Check you [undone tanks,log] []
+  stopped at write 5: old (not saved); app shows Neon 11; says: ↩️ A change that didn't finish saving last time was undone (Tanks, Log Entries). Check your latest entries. / ↩️ A change that didn't finish saving last time was undone (Tanks, Log Entries). Check you [undone tanks,log] []
+  stopped at write 6: new (finished); app shows Neon 10 []
+
+flagged (0):
+  none

@@ -1,0 +1,51 @@
+
+== one Search keystroke "linux": 88390 ms
+-- inclusive (app code):
+
+-- self:
+    84%  parse native:8
+     9%  pretty native:26
+     4%  (garbage collector) native:0
+     1%  _formatLog native:1966
+     0%  searchFold native:1250
+     0%  hit native:1261
+     0%  post node:inspector:118
+     0%  searchModel native:1256
+     0%  dnum native:20
+     0%  (anon) native:1941
+     0%  (anon) native:3051
+     0%  _searchResultsHtml native:3050
+
+== open + close a tank popup: 450 ms
+-- inclusive (app code):
+
+-- self:
+    29%  post node:inspector:118
+    12%  getElementById DocumentFragment-impl.js:24
+     8%  (garbage collector) native:0
+     6%  _node SymbolTree.js:49
+     3%  _paramsTxt native:1940
+     2%  _render native:3176
+     2%  namedItem HTMLCollection-impl.js:25
+     2%  _insert Node-impl.js:764
+     1%  concatList nwsapi.js:229
+     1%  exports.asciiLowercase strings.js:8
+     1%  exports.hasAttributeByName attributes.js:18
+     1%  hasAttribute Element.js:381
+
+== quick 💧 water change, tap → toast: 2967 ms
+-- inclusive (app code):
+
+-- self:
+    60%  hashText native:29
+     7%  post node:inspector:118
+     3%  (garbage collector) native:0
+     3%  getElementById DocumentFragment-impl.js:24
+     3%  _saveAll native:379
+     2%  _dh native:232
+     1%  parse native:29
+     1%  _node SymbolTree.js:49
+     1%  parse native:8
+     1%  _buildModel native:1441
+     1%  dstr native:22
+     1%  _paramsTxt native:1940
