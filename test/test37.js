@@ -190,7 +190,7 @@ const fishItems = () => ({
   // reopen the app: signed in, checks again; an expired access token is renewed first
   saved.expiresAt = Date.now() - 1; files["fishroom/ha-auth.json"] = J(saved);
   p = boot(H, { files });
-  await tick(80);
+  for (let i = 0; i < 60 && !p.t("ha_status").startsWith("✅ Connected"); i++) await tick(50); // (waits for the sync, however busy the machine)
   assert.ok(p.t("ha_status").startsWith("✅ Connected"), "reconnects on start: " + p.t("ha_status"));
   assert.ok(H.calls.some((c) => c.form && c.form.grant_type === "refresh_token"), "renewed");
   assert.notStrictEqual(JSON.parse(files["fishroom/ha-auth.json"]).access, saved.access, "new access token saved");
