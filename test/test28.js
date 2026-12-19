@@ -277,7 +277,7 @@ async function run() {
 
     // Queued timing note shown under Listed Total because row 2 is queued
     assert.ok(
-      txt(sr.querySelector(".m-foot")).includes("Changes Apply At 11:40 AM Or The Next Morning. Bars Update The Next Morning."),
+      txt(sr.querySelector(".m-foot")).includes("Changes Apply At Noon, 8 PM Or The Next Morning. Bars Update The Next Morning."),
       "muted apply timing line shown when at least one row is queued"
     );
 
@@ -405,7 +405,7 @@ async function run() {
     const rows = [...sr.querySelectorAll(".tx-row")];
     assert.strictEqual(rows.length, 1, "transaction list loads despite extra fetch errors");
     assert.ok(
-      !txt(sr.querySelector(".m-foot")).includes("Changes Apply At 11:40 AM"),
+      !txt(sr.querySelector(".m-foot")).includes("Changes Apply At Noon"),
       "queued timing line hidden when no row is queued"
     );
     rows[0].querySelector("button.tx-edit").click();

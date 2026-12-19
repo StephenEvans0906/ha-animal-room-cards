@@ -13345,7 +13345,7 @@ class BudgetCard extends HTMLElement {
         `<div class="m-foot">` +
         `<div class="m-foot-row num"><span>Listed Total</span> <b>${esc(fmtCents(sum))}</b></div>` +
         (hasQueued
-          ? `<div class="m-queued-note">Changes Apply At 11:40 AM Or The Next Morning. Bars Update The Next Morning.</div>`
+          ? `<div class="m-queued-note">Changes Apply At Noon, 8 PM Or The Next Morning. Bars Update The Next Morning.</div>`
           : "") +
         (staleNote ? `<div class="m-note">${esc(staleNote)}</div>` : "") +
         `</div>`;
