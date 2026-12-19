@@ -106,7 +106,8 @@ const lg = (tankId, type, date, x = {}) => { n++; return rec(`${date} · ${type}
     row.querySelector(".r-name").value = "Pleco"; row.querySelector(".r-count").value = "2";
     h.$("edsave").click(); await tick(150);
     const row2 = h.tank("Qt").livestock.find((x) => x.name === "Pleco");
-    assert.ok(row2 && row2.qSince === T, "qSince stored: " + J(row2));
+    // with a count it is logged as Added (W1 12), which starts its quarantine; without one it gets qSince
+    assert.ok(row2 && row2.count === 2 && h.st.lists.log.map((x) => P(x.description)).some((d) => d.type === "added" && d.what === "Pleco" && d.date === T), "Added logged: " + J(row2));
     assert.ok(txt(h.R).includes("28 Days Left") || txt(h.R).includes("Clear On"), "quarantine line for the new row");
   }
   // dashboard left open past midnight redraws

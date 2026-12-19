@@ -797,13 +797,20 @@ const F_LBL_BY = { molt: { what: "Who Molted" }, berried: { count: "Berried Fema
 // the livestock line on a tile: a shrimp tank's estimate or total; otherwise the two biggest groups and how many more
 // "today", "3d ago" as a label: "Today", "3d Ago"
 const agoT = (s) => ago(s).replace(/(^|\s)([a-z])/g, (m, sp, c) => sp + c.toUpperCase());
+// (a row at 0, every one moved or sold, isn't listed)
+const zeroRow = (x) => x && (x.count === 0 || x.count === "0");
 const stockLine = (t) => {
-  const ls = (t.livestock || []).filter((x) => x && x.name);
-  const counted = ls.filter((x) => typeof x.count === "number" && x.count > 0), total = counted.reduce((a, x) => a + x.count, 0);
-  if (t.group === "Shrimp") return t.est != null ? `≈${Math.max(t.est, 0)} shrimp` : total ? `${total} shrimp` : ls.length ? "Not Counted Yet" : "No Livestock Listed";
+  const ls = (t.livestock || []).filter((x) => x && x.name && !zeroRow(x));
+  const topOf = (rows) => rows.slice().sort((a, b) => (b.count || 0) - (a.count || 0)).slice(0, 2).map((x) => (x.count ? `${x.count} ${x.name}` : x.name)).join(", ") + (rows.length > 2 ? ` +${rows.length - 2}` : "");
+  if (t.group === "Shrimp") {
+    // the shrimp number counts only shrimp rows (as the estimate does); snails and other animals are listed after it
+    const shrimp = ls.filter((x) => !NOT_SHRIMP.test(x.name)), others = ls.filter((x) => NOT_SHRIMP.test(x.name));
+    const total = shrimp.filter((x) => typeof x.count === "number" && x.count > 0).reduce((a, x) => a + x.count, 0);
+    const head = t.est != null ? `≈${Math.max(t.est, 0)} Shrimp` : total ? `${total} Shrimp` : shrimp.length ? "Not Counted Yet" : "";
+    return [head, others.length ? topOf(others) : ""].filter(Boolean).join(" · ") || "No Livestock Listed";
+  }
   if (!ls.length) return "No Livestock Listed";
-  const top = ls.slice().sort((a, b) => (b.count || 0) - (a.count || 0)).slice(0, 2).map((x) => (x.count ? `${x.count} ${x.name}` : x.name));
-  return top.join(", ") + (ls.length > 2 ? ` +${ls.length - 2}` : "");
+  return topOf(ls);
 };
 const DOSE_UNITS = ["mL", "drops", "pumps", "capfuls", "tsp", "g", "tablets"];
 // common fertilisers, offered in the dose Product list after the tank's own doses
@@ -1630,15 +1637,16 @@ class FishRoomCard extends RoomCardBase {
   // Deleting one half of a Move ("Moved to X" / "Moved from Y") deletes the other half too, so both tanks are put back
   async _removePartner(eid, it, d, out) {
     if (!(d.move === "out" || d.move === "in") || d.moveTank == null || d.moveTank === "") return out;
-    const want = d.move === "out" ? "in" : "out";
-    const cand = this._items(F_LOG).filter((x) => {
+    const want = d.move === "out" ? "in" : "out", FL = typeof window !== "undefined" && window.FishLogic;
+    // (the same pairing Edit Entry uses: FishLogic.movePartner; the copy below only for pages without it)
+    const cand = FL && typeof FL.movePartner === "function" ? [FL.movePartner(this._items(F_LOG), d, it.uid)].filter(Boolean) : this._items(F_LOG).filter((x) => {
       if (x.uid === it.uid) return false;
       const o = parse(x.description);
       return o && o.move === want && String(o.moveTank) === String(d.tankId) && String(o.tankId) === String(d.moveTank)
         && String(o.what || "").trim().toLowerCase() === String(d.what || "").trim().toLowerCase() && String(o.count) === String(d.count) && String(o.date || "") === String(d.date || "");
     }).sort((x, y) => Math.abs((Number(parse(x.description).ts) || 0) - (Number(d.ts) || 0)) - Math.abs((Number(parse(y.description).ts) || 0) - (Number(d.ts) || 0)));
     const other = cand[0], otherTank = this._tankNameOf(d.moveTank) || "The Other Tank";
-    if (!other) return { ...out, note: ` · Other Half Not Found: Check ${otherTank}` };
+    if (!other) return { ...out, note: ` · Only This Half Deleted: Its Other Half Isn't In ${otherTank}` };
     const od = parse(other.description), srcId = d.move === "out" ? d.tankId : d.moveTank;
     const res2 = await this._script("fish_log_remove", { id: od.id }).catch((e) => ({ ok: false, error: (e && e.message) || String(e) }));
     if (!res2.ok) return { ...out, note: ` · ⚠️ Other Half Not Deleted (${this._failTxt(res2.error).replace(/^⚠️ /, "")}): Delete It From Recent, Then Check ${otherTank}` };
@@ -1667,21 +1675,25 @@ class FishRoomCard extends RoomCardBase {
       if (JSON.stringify(old[k] ?? null) !== JSON.stringify(d[k] ?? null)) changes[k] = d[k] ?? null;
     }
     const fxTank = (e) => (e && e.fx && typeof e.fx === "object" && e.fx.tank != null && e.fx.tank !== "" ? e.fx.tank : e && e.tankId); // the tank the entry was recounted on
-    const tids = [...new Set([fxTank(old), d.tankId].filter((x) => x != null && x !== ""))];
+    // one half of a Move: a new count or date goes to the other half too, so its tank is recounted as well
+    const tids = [...new Set([fxTank(old), d.tankId, old.move ? old.moveTank : null].filter((x) => x != null && x !== ""))];
     const before = tids.map((t) => [t, this._rowNums(t)]);
     const res = await this._script("fish_edit", { id: old.id, changes, summary });
     if (!res.ok) return { error: this._failTxt(res.error) };
-    const notes = [];
+    const notes = res.lone ? [`Other Half Not Found In ${this._tankNameOf(old.moveTank) || "The Other Tank"}: Only This Half Changed`] : [];
     const myRaw = () => { const x = this._items(F_LOG).find((y) => y.uid === it.uid); return x ? x.description : null; };
     const pushed = () => myRaw() !== it.description;
-    for (const [t, b] of before) { const n = await this._rowsNow(t, b, { pushed, rows: [old.what, d.what] }); if (n) notes.push(n); }
+    // (with both halves of a Move changed, each number says its tank: "Kuhli Loach Now 4 In Planted 29 · Kuhli Loach Now 1 In QT 10")
+    const inTank = old.move && res.partner != null && tids.length > 1;
+    for (const [t, b] of before) { const n = await this._rowsNow(t, b, { pushed, rows: [old.what, d.what] }); if (n) notes.push(inTank ? n.split(" · ").map((x) => `${x} In ${this._tankNameOf(t)}`).join(" · ") : n); }
     return { note: notes.length ? ` · ${notes.join(" · ")}` : "" };
   }
   // a refusal from the log rules ("Only 0 Neon On 2026-12-08") reads with the date as shown on screen
   _failTxt(err) {
     if (/^⚠️ /.test(String(err || ""))) return String(err);
-    const m = /^Only (\d+) (.+) On (\d{4}-\d{2}-\d{2})$/.exec(String(err || ""));
-    return m ? `⚠️ Only ${m[1]} ${m[2]} On ${pretty(m[3])}: Check The Date` : `⚠️ Not Saved: ${err || "unknown error"}`;
+    // (an edited Added a later Loss, Sale or Move Out needed: "... For The Later Moved Out Of 5")
+    const m = /^Only (\d+) (.+?) On (\d{4}-\d{2}-\d{2})( For The Later .+)?$/.exec(String(err || ""));
+    return m ? `⚠️ Only ${m[1]} ${m[2]} On ${pretty(m[3])}${m[4] || ""}: Check The Date` : `⚠️ Not Saved: ${err || "unknown error"}`;
   }
   // what deleting an entry from Recent does not do
   _delNote(eid, it) {
@@ -1802,7 +1814,8 @@ class FishRoomCard extends RoomCardBase {
   // refusals in Title Case. A value already missing in an older entry (a whole-tank Count) still lets its note be edited.
   _editLogHeader(l) { const d = l._d || parse(l.description); return this._readable(d && d.move ? String(l.summary).replace(/ · (Loss|Added) · /, ` · ${fLabel(d)} · `) : l.summary); }
   _editCheck(d, old) {
-    if (old.move && d.type !== old.type) { delete d.move; delete d.moveTank; } // changed to another kind: an ordinary entry
+    // one half of a Move keeps its tank, kind and animal (its count and date go to both halves)
+    if (old.move && (d.type !== old.type || String(d.tankId ?? "") !== String(old.tankId ?? "") || String(d.what || "").trim().toLowerCase() !== String(old.what || "").trim().toLowerCase())) return "⚠️ A Move's Tank, Type Or Animal Can't Be Changed: Delete The Move And Move Again";
     const has = (o, k) => o[k] != null && o[k] !== "", newType = d.type !== old.type;
     const L = { what: d.type === "molt" ? "Who Molted" : d.type === "dose" ? "Product" : d.type === "treat" ? "Medicine" : "What", count: "Count", pct: "Percent", price: "Price", note: "Note", amount: "Amount", days: "Days" };
     const lost = [...new Set(this._editRequired(d))].find((k) => !has(d, k) && (has(old, k) || (newType && k === "what")));
@@ -2213,15 +2226,18 @@ class FishRoomCard extends RoomCardBase {
     // Undo or a delete changed this tank after the form opened: saving now would put the old values back
     if (t && String(rawT.updated ?? "") !== String(this._edBase ?? "")) { this._refuse("This Tank Changed While You Were Editing. Close And Reopen Edit."); return; }
     const ls = [];
-    const startAdds = [];
+    const startAdds = [], order = []; // order: every row's name as the form lists them (kept on save)
     for (const row of rows("ls")) {
       const name = rv(row, "r-name"), cnt = rv(row, "r-count");
       if (!name) { if (cnt) { this._refuse("A Livestock Row Has A Count But No Name"); return; } continue; }
+      order.push(name);
+      const isNew = !t || !row.dataset.orig; // a row added in this form (a new tank's rows are all new)
       if (ls.some((x) => nameKey(x.name) === nameKey(name) || x.name.toLowerCase() === name.toLowerCase())) { this._refuse(`"${name}" is in the livestock list twice. Put them on one row.`); return; }
       const c = readNum(cnt, "count", `Count For ${name}`); if (bad(c)) return;
-      if (!t && rv(row, "r-paid") && !(c.v > 0)) { this._refuse(`Paid For ${name} Needs A Count`); return; }
-      // a new tank: animals with a count are logged as Added (with what was paid), the same as a Purchase into the tank
-      if (!t && c.v != null && c.v > 0) {
+      if (isNew && rv(row, "r-paid") && !(c.v > 0)) { this._refuse(`Paid For ${name} Needs A Count`); return; }
+      // a new row with a count (a new tank, or a row added in Edit Tank): logged as Added (with what was paid), the same as
+      // a Purchase into the tank, so the price goes to Money. A number changed on a row the tank had stays a Count.
+      if (isNew && c.v != null && c.v > 0) {
         const pd = readNum(rv(row, "r-paid"), "money", `Paid For ${name}`); if (bad(pd)) return;
         if (ls.some((x) => x.name === name) || startAdds.some((x) => nameKey(x.name) === nameKey(name))) { this._refuse(`"${name}" is in the livestock list twice. Put them on one row.`); return; }
         startAdds.push({ name, count: c.v, price: pd.v }); continue;
@@ -2388,6 +2404,7 @@ class FishRoomCard extends RoomCardBase {
       }
       // an Added entry that failed: the animals still go on the tank (without a log entry), so nothing typed is lost
       let kept = !failed.length;
+      if (!failed.length && startAdds.length) await this._lsOrder(res.id || fields.name, order);
       if (failed.length) {
         // the rows the logged entries made are kept (from the saved tank, or as typed if it isn't shown yet)
         const now = cleanTank(parse((this._items(F_TANKS).find((x) => res.id && parse(x.description).id === res.id) || {}).description), fields.name).livestock || [];
@@ -2408,7 +2425,7 @@ class FishRoomCard extends RoomCardBase {
     // a row list that differs only by empty values or field order is not a change
     const rowsKey = (a) => JSON.stringify((Array.isArray(a) ? a : []).map((x) => Object.entries(x || {}).filter(([, v]) => v != null).sort((p, q) => (p[0] < q[0] ? -1 : 1))));
     ["livestock", "equipmentList", "doses", "waterParams", "plants2"].forEach((k) => { if (ch[k] && rowsKey(ch[k]) === rowsKey(raw[k]) && (k !== "plants2" || Array.isArray(raw[k]))) delete ch[k]; }); // (an empty plant list made on purpose is a change)
-    if (!Object.keys(ch).length) { this._toast("No Changes"); s.editing = null; this._render(); return; }
+    if (!Object.keys(ch).length && !startAdds.length) { this._toast("No Changes"); s.editing = null; this._render(); return; }
     s.busy = "tank"; this._render();
     // a count changed by hand is also logged as a Count entry, so the history explains every number (a renamed row is not a count change)
     const counted = [];
@@ -2423,7 +2440,7 @@ class FishRoomCard extends RoomCardBase {
       }
     }
     s.busy = "tank"; this._render();
-    const res = await this._script("fish_tank_update", { tank: t.id, changes: ch });
+    const res = Object.keys(ch).length ? await this._script("fish_tank_update", { tank: t.id, changes: ch }) : { ok: true };
     let extra = "";
     if (res.ok && counted.length) {
       const bad = [];
@@ -2433,9 +2450,26 @@ class FishRoomCard extends RoomCardBase {
       }
       extra = bad.length ? ` · ⚠️ Count Not Logged: ${bad.join(", ")}` : ` · Count Logged`;
     }
+    if (res.ok && startAdds.length) {
+      const bad = [];
+      for (const a of startAdds) {
+        const r2 = await this._script("fish_log", { tank: t.id, type: "added", what: a.name, count: a.count, ...(a.price != null ? { price: a.price } : {}), as_new: true });
+        if (!r2.ok) bad.push(`${a.name} × ${a.count}`);
+      }
+      const ok = startAdds.length - bad.length;
+      if (ok) extra += ` · ${ok} Added ${ok === 1 ? "Entry" : "Entries"}`;
+      if (bad.length) extra += ` · ⚠️ Not Added: ${bad.join(", ")}. Add Them Again In Edit Tank.`;
+      if (!bad.length) await this._lsOrder(t.id, order);
+    }
     s.busy = null;
     if (res.ok) { this._toast(`✅ Saved ${fields.name}${extra}${plMerged ? ` · ${plMerged}` : ""}`); s.editing = null; } else this._toast(`⚠️ Not Saved: ${res.error}`);
     this._render();
+  }
+  // the livestock rows in the order the form listed them (rows an Added entry made are put last by the log rules).
+  // Only where the fish rules run here (the app, the dashboard): the Home Assistant script has no order.
+  async _lsOrder(tank, order) {
+    if (!(this._hass && (this._hass.local || this._fishLocal("fish_tank_update"))) || order.length < 2) return;
+    await this._script("fish_tank_update", { tank, changes: {}, order }).catch(() => null); // only the order: the rows are saved either way
   }
   _moveHtml(t, tanks) {
     const dests = tanks.filter((x) => !x.archived && x.uid !== t.uid).sort((a, b) => a.name.localeCompare(b.name));
@@ -2443,7 +2477,7 @@ class FishRoomCard extends RoomCardBase {
     return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Move Livestock</div><button class="x" id="close" aria-label="Close">✕</button></div>
       <div class="msub">From ${esc(t.name)}</div>
       <label>Destination Tank<select id="mv_dest">${dests.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select></label>
-      <label>Livestock<select id="mv_what">${t.livestock.map((x) => `<option value="${esc(x.name)}">${esc(x.name)}</option>`).join("")}</select></label>
+      <label>Livestock<select id="mv_what">${t.livestock.filter((x) => !zeroRow(x)).map((x) => `<option value="${esc(x.name)}">${esc(x.name)}</option>`).join("")}</select></label>
       <label>Count<input id="mv_count" inputmode="numeric" placeholder="How many"></label>
       <label>Date<input id="mv_date" type="date" value="${todayStr()}"></label>
       <div class="banner" id="mvqwarn" ${qAsk ? "" : "hidden"}>${qAsk ? `🩺 ${esc(this._state.mvQMsg || "")}` : ""}</div>
@@ -2502,7 +2536,8 @@ class FishRoomCard extends RoomCardBase {
     s.busy = null;
     if (err) { this._toast(err); this._render(); return; }
     s.moving = null;
-    const msg = `✅ Moved ${count} ${what} To ${dest.name}${mvNote ? ` · ${mvNote}` : ""}`;
+    const ph = await this._phFollowMove(t, row, dest, what, ids[ids.length - 1], have != null && count >= have && !date.date);
+    const msg = `✅ Moved ${count} ${what} To ${dest.name}${mvNote ? ` · ${mvNote}` : ""}${ph}`;
     if (ids.length) this._toastUndo(msg, F_LOG, ids);
     else this._toast(msg);
     this._render();
@@ -2662,6 +2697,24 @@ class FishRoomCard extends RoomCardBase {
     const FL = typeof window !== "undefined" && window.FishLogic;
     if (FL && typeof FL.ridFor === "function") return FL.ridFor({ id: t.id, gone: t.gone, livestock: t.livestock }, x.name, 0);
     return `r-${t.id}-${String(x.name || "").trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "")}`;
+  }
+  // a Move that took every animal of a row (it is at 0 now): the row's photos go with them, to the row they're in now on
+  // the other tank (its id from the Moved In entry, else the id that row has or will get). Returns the toast's note.
+  async _phFollowMove(t, row, dest, what, inId, full) {
+    const P = window.ARC.photos;
+    if (!row || !P.available() || typeof P.rekey !== "function") return "";
+    try {
+      const src = this._items(F_TANKS).map((x) => parse(x.description)).find((x) => x && x.id === t.id);
+      const now = src && (src.livestock || []).find((x) => x && ((row.base && x.base && x.base.rid === row.base.rid) || x.name === row.name));
+      if (!(now ? zeroRow(now) : full)) return "";
+      const inn = inId ? this._items(F_LOG).map((x) => parse(x.description)).find((x) => x && String(x.id) === String(inId)) : null;
+      const d2 = this._items(F_TANKS).map((x) => parse(x.description)).find((x) => x && x.id === dest.id) || dest;
+      const drow = (d2.livestock || []).find((x) => x && ((inn && inn.rid && x.base && x.base.rid === inn.rid) || x.name === what));
+      const rid = inn && inn.rid ? String(inn.rid) : this._phRid(d2, drow || { name: what });
+      const n = await P.rekey(P.rowKey(t.id, this._phRid(t, row)), P.rowKey(dest.id, rid));
+      if (n) { this._phNewest = {}; this._phFill && this._phFill(); }
+      return n ? ` · ${n === 1 ? "Its Photo Moved" : "Its Photos Moved"} Too` : "";
+    } catch (e) { return " · ⚠️ Photos Stayed On The Old Row"; }
   }
   _phBtn(key, label, text = "📷") { return window.ARC.photos.available() ? `<button class="phbtn" data-photo="${esc(key)}" aria-label="Add Photo: ${esc(label)}">${text}</button>` : ""; }
   // label: what the photo is of (for "View Photos: <label>")
@@ -2923,7 +2976,7 @@ class FishRoomCard extends RoomCardBase {
     const row = (attrs, main, sub) => `<button class="offrow" ${attrs}><b>${main}</b> <span>${sub}</span></button>`;
     const parts = [];
     if (g.tanks.length) parts.push(this._sect("Tanks") + g.tanks.map((x) => row(`data-sopen="${esc(x.uid)}"`, esc(x.name), `${x.archived ? "Archived" : x.planned ? "Planned" : ""}`)).join(""));
-    if (g.livestock.length) parts.push(this._sect("Livestock") + g.livestock.map((x) => row(`data-sopen="${esc(x.uid)}"`, esc(x.name), esc([x.count != null && x.count !== "" ? `${x.count}` : "", x.tank, x.gone ? "Removed" : "", x.archived ? "Archived" : ""].filter(Boolean).join(" · ")))).join(""));
+    if (g.livestock.length) parts.push(this._sect("Livestock") + g.livestock.map((x) => row(`data-sopen="${esc(x.uid)}"`, esc(x.name), esc([zeroRow(x) ? "(0)" : x.count != null && x.count !== "" ? `${x.count}` : "", x.tank, x.gone ? "Removed" : "", x.archived ? "Archived" : ""].filter(Boolean).join(" · ")))).join(""));
     if (g.plants.length) parts.push(this._sect("Plants") + g.plants.map((x) => row(`data-sopen="${esc(x.uid)}" data-splant="${esc(x.id || "")}"`, esc(x.name), esc([x.tank, x.gone ? "Removed" : "", x.archived ? "Archived" : ""].filter(Boolean).join(" · ")))).join(""));
     if (g.log.length) parts.push(this._sect("Log") + g.log.map((x) => row(`data-sle="${esc(x.log.uid)}" data-sopen="${esc(x.tankUid || "")}" data-sgone="${x.log._d && x.log._d.tankId && !x.tankUid ? 1 : ""}" data-smoney="${!x.tankUid && ["sale", "expense"].includes(x.log._d && x.log._d.type) ? 1 : ""}"`, esc(this._formatLog(x.log, { tanksById: m.tanksById })), esc([x.log._d && x.log._d.note ? x.log._d.note : "", x.archived ? "Archived" : ""].filter(Boolean).join(" · ")))).join(""));
     return parts.join("") + (res.total > res.shown ? `<div class="muted small" style="margin-top:8px">Showing ${res.shown} Of ${res.total}</div>` : "");
@@ -3194,8 +3247,8 @@ class FishRoomCard extends RoomCardBase {
       const popHtml = t.group === "Shrimp" && !t.planned && t.est != null
         ? `<div class="kv"><span>Estimate</span><span>≈${Math.max(t.est, 0)} (from ${esc(t.estFrom)}, plus added/born, minus sold/lost)</span></div>`
         : "";
-      const qLine = (x) => { const q = t.quar.find((y) => y.name === x.name); return !q || !q.since ? "" : `<br><span class="small ${q.done ? "muted" : "warnc"}">${q.done ? "✅ Quarantine Done" : `🩺 Clear On ${esc(pretty(q.clear))}`}</span>`; };
-      const lsHtml = (t.quarantine === true && !t.planned ? `<div class="muted small">🩺 Quarantine Tank: ${t.qDays} Days From Each Added / Move In.</div>` : "") + (t.livestock.length ? t.livestock.map((x, i) => { const pk = window.ARC.photos.rowKey(t.id, this._phRid(t, x)); return `<div class="kv"><span>${this._phThumb(pk, "", x.name)}${esc(x.name)}</span><span>${x.count == null ? `<span class="muted">Not Counted</span>` : esc(x.count)} ${this._phBtn(pk, x.name)}${qLine(x)}</span></div>`; }).join("") + `<div class="muted small">Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.</div>` : `<div class="muted small">No livestock listed. ✏️ Edit to add.</div>`);
+      const qLine = (x) => { const q = t.quar.find((y) => y.name === x.name); return !q || !q.since || zeroRow(x) ? "" : `<br><span class="small ${q.done ? "muted" : "warnc"}">${q.done ? "✅ Quarantine Done" : `🩺 Clear On ${esc(pretty(q.clear))}`}</span>`; };
+      const lsHtml = (t.quarantine === true && !t.planned ? `<div class="muted small">🩺 Quarantine Tank: ${t.qDays} Days From Each Added / Move In.</div>` : "") + (t.livestock.length ? t.livestock.map((x, i) => { const pk = window.ARC.photos.rowKey(t.id, this._phRid(t, x)); return zeroRow(x) ? `<div class="kv muted"><span>${this._phThumb(pk, "", x.name)}${esc(x.name)}</span><span>0 · Moved / Sold Out ${this._phBtn(pk, x.name)}</span></div>` : `<div class="kv"><span>${this._phThumb(pk, "", x.name)}${esc(x.name)}</span><span>${x.count == null ? `<span class="muted">Not Counted</span>` : esc(x.count)} ${this._phBtn(pk, x.name)}${qLine(x)}</span></div>`; }).join("") + `<div class="muted small">Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.</div>` : `<div class="muted small">No livestock listed. ✏️ Edit to add.</div>`);
       const gearHtml = t.gear.map((g) => `<div class="kv gear"><span>${esc(g.name)}<br><span class="muted small">${esc(GEAR_LABEL[g.kind] || g.kind || "")}${g.every ? ` · Every ${esc(g.every)} Day${+g.every === 1 ? "" : "s"}` : g.every === 0 ? " · No Schedule" : ""}</span></span><span>${g.last ? `Cleaned ${esc(agoT(g.last))}` : g.every ? `<span class="muted">Never Logged</span>` : ""}${g.next ? `<br><span class="${g.late ? "neg" : g.due ? "warnc" : "muted"} small">${g.late ? `Overdue ${-g.left}d` : g.due ? "Due Today" : `Due In ${g.left}d`}</span>` : ""}
         ${g.every ? `<br><button class="primary small" data-gear="${esc(g.name)}" ${busy ? "disabled" : ""}>✓ Cleaned</button>` : ""}</span></div>`).join("");
       // a treatment course running: Day N Of M, with Dosed Today and End Course
@@ -3656,7 +3709,7 @@ details.morenotes { margin: 12px 0 4px; }
 details.morenotes > summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 .savebar { margin-top: 12px; }
 .erow .rpaid { grid-column: 1 / 3; }
-.modal:not(.newtank) .erow .rpaid { display: none; }
+.modal:not(.newtank) .erow:not([data-orig=""]) .rpaid { display: none; }
 .mhead { flex-wrap: wrap; }
 .mhead .mtitle { flex: 1 1 12ch; }
 .mhead .edtop { margin-left: auto; margin-right: 8px; min-height: 40px; padding: 6px 16px; }

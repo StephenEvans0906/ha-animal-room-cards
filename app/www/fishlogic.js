@@ -372,6 +372,14 @@
         for (const y of prev) if (isObj(y) && gone.includes(ridOf(y) || stableRid(old, y.name))) merged.goneAt[ridOf(y) || stableRid(old, y.name)] = now;
       }
     }
+    // order (app and dashboard only, after Edit Tank's Added entries made their rows): the livestock in the order of these
+    // names, as the form listed them (rows not named keep their place after them); nothing else changes
+    if (Array.isArray(a.order) && Array.isArray(merged.livestock)) {
+      const pos = (x) => { const k = isObj(x) ? a.order.map(str).indexOf(str(x.name)) : -1; return k < 0 ? a.order.length : k; };
+      const sorted = merged.livestock.map((x, k) => [x, k]).sort((p, q) => pos(p[0]) - pos(q[0]) || p[1] - q[1]).map(([x]) => x);
+      if (!Object.keys(ch).length && same(sorted, merged.livestock)) return { result: { ok: true, summary: `Nothing To Change In ${newname}` }, ops: [] };
+      merged.livestock = sorted;
+    }
     return {
       result: { ok: true, summary: `Updated ${newname}: ${Object.keys(ch).join(", ")}` },
       ops: [{ op: "update", list: "tanks", uid: it.uid, rename: newname, description: JSON.stringify(merged) }],
@@ -804,9 +812,65 @@
     return { result: { ok: true, summary: `Deleted ${it.summary}` }, ops };
   }
 
+  // the other half of a Move (fish_move writes a Loss marked move "out" and an Added marked move "in", 1 ms apart): the
+  // opposite half between the same two tanks, same animal, count and date (nearest in time); else, for halves an older build
+  // let one edit split, the one logged with it (1 ms apart). logItems: todo items; selfUid: the entry's own item.
+  function movePartner(logItems, d, selfUid) {
+    if (!isObj(d) || !(d.move === "out" || d.move === "in") || !given(d.moveTank)) return null;
+    const want = d.move === "out" ? "in" : "out", ts = Number(d.ts) || 0;
+    const c = (Array.isArray(logItems) ? logItems : []).filter((x) => x && x.uid !== selfUid).map((x) => ({ x, o: parse(x.description) }))
+      .filter(({ o }) => o && o.move === want && str(o.moveTank) === str(d.tankId) && str(o.tankId) === str(d.moveTank) && nameKey(o.what) === nameKey(d.what) && str(o.id) !== str(d.id));
+    const dist = (p) => Math.abs((Number(p.o.ts) || 0) - ts);
+    const strict = c.filter(({ o }) => str(o.count) === str(d.count) && str(o.date) === str(d.date)).sort((p, q) => dist(p) - dist(q));
+    if (strict.length) return strict[0].x;
+    const near = ts > 0 ? c.filter((p) => dist(p) <= 1) : [];
+    return near.length === 1 ? near[0].x : null;
+  }
+  // ops applied to a copy of the lists (to work out a second change on top of a first, for one save)
+  const withOps = (lists, ops) => {
+    const out = { ...lists };
+    for (const op of ops) {
+      const l = items(out, op.list).slice();
+      if (op.op === "update") { const k = l.findIndex((x) => x.uid === op.uid); if (k >= 0) l[k] = { ...l[k], description: op.description, ...(given(op.rename) ? { summary: op.rename } : {}) }; }
+      else if (op.op === "remove") { const k = l.findIndex((x) => x.uid === op.uid); if (k >= 0) l.splice(k, 1); }
+      else if (op.op === "add") l.push({ uid: "", summary: op.summary, description: op.description });
+      out[op.list] = l;
+    }
+    return out;
+  };
+
   // ---------- Edit Entry (app + dashboard): change a log entry, then recount the livestock rows it was and now is on ----------
   // args: {id, changes: {field: value, null = remove}, summary?}
+  // One half of a Move: a new count or date goes to both halves in one save (both tanks recounted); its tank, type or animal
+  // can't be changed (delete the move and move again). A half whose other half is missing is edited alone (result.lone).
   function fishEdit(lists, args = {}, opts = {}) {
+    const a = args || {};
+    const it = items(lists, "log").find((x) => given(a.id) && str((parse(x.description) || {}).id) === str(a.id));
+    const e = it ? parse(it.description) || {} : null;
+    if (!e || !(e.move === "out" || e.move === "in")) return editOne(lists, args, opts);
+    const ch = isObj(a.changes) ? a.changes : {};
+    const has = (k) => Object.prototype.hasOwnProperty.call(ch, k);
+    const diff = (k) => has(k) && str(ch[k]) !== str(e[k]);
+    if (diff("tankId") || diff("type") || diff("move") || diff("moveTank") || (has("what") && nameKey(ch.what) !== nameKey(e.what)))
+      return { result: { ok: false, error: "⚠️ A Move's Tank, Type Or Animal Can't Be Changed: Delete The Move And Move Again" }, ops: [] };
+    if (!diff("count") && !diff("date")) return editOne(lists, args, opts);
+    const p = movePartner(items(lists, "log"), e, it.uid);
+    if (!p) { const r = editOne(lists, args, opts); return r.result.ok ? { ...r, result: { ...r.result, lone: true } } : r; }
+    const r1 = editOne(lists, args, opts);
+    if (!r1.result.ok) return r1;
+    const pd = parse(p.description) || {}, pch = {};
+    for (const k of ["count", "date"]) if (diff(k)) pch[k] = ch[k];
+    // its summary as written, with the new date and count
+    const parts = str(p.summary).split(" · ");
+    if (diff("date") && parts[0] === str(pd.date)) parts[0] = str(ch.date);
+    if (diff("count")) { for (let k = parts.length - 1; k >= 3; k--) if (parts[k] === str(pd.count)) { parts[k] = str(toInt(ch.count)); break; } }
+    const r2 = editOne(withOps(lists, r1.ops), { id: pd.id, changes: pch, summary: parts.join(" · ") }, opts);
+    if (!r2.result.ok) return r2;
+    // one save: a later update of the same record replaces an earlier one
+    const all = r1.ops.concat(r2.ops), ops = all.filter((op, k) => !(op.op === "update" && all.slice(k + 1).some((q) => q.op === "update" && q.list === op.list && q.uid === op.uid)));
+    return { result: { ...r1.result, partner: pd.id, partnerTank: pd.tankId }, ops };
+  }
+  function editOne(lists, args = {}, opts = {}) {
     const now = opts.now != null ? opts.now : Date.now();
     const a = args || {};
     const it = items(lists, "log").find((x) => given(a.id) && str((parse(x.description) || {}).id) === str(a.id));
@@ -876,6 +940,20 @@
             const txt = textOn(row, base, rl, e2, opts.tz); // "lots" that day: nothing to check against
             const r0 = txt ? null : replayCount(base, rl, e2), at0 = r0 === null && base.made && !txt ? 0 : r0;
             if (at0 !== null && at0 < toInt(e2.count)) return { result: { ok: false, error: `Only ${at0} ${name} On ${str(e2.date)}` }, ops: [] };
+          }
+          // an edited Added / Birth (fewer, another tank or date, another type): the Losses, Sales and Move Outs after it must
+          // still have had enough animals, as when they were logged (one already short before this edit isn't held against it)
+          if (!keepFrozen && (e.type === "added" || e.type === "birth")) {
+            const shortOf = (b, list) => list.filter((o) => o !== e2 && (o.type === "loss" || o.type === "sale") && given(o.count) && !textOn(row, b, list, o, opts.tz)).sort(byWhen)
+              .map((o) => { const r0 = replayCount(b, list, o), at = r0 === null && b.made ? 0 : r0; return at !== null && at < toInt(o.count) ? { o, at } : null; }).filter(Boolean);
+            const row0 = ls.find((x) => isObj(x) && str(x.name) === name);
+            const was0 = new Set();
+            if (row0) {
+              const logs0 = others.concat([e]), b0 = ensureBase(row0, t, logs0, now);
+              for (const { o } of shortOf(b0, rowLog(logs0, { ...t, livestock: ls.map((x) => (x === row0 ? { ...x, base: b0 } : x)) }, name))) was0.add(str(o.id));
+            }
+            const hit = shortOf(base, rl).find(({ o }) => !was0.has(str(o.id)));
+            if (hit) return { result: { ok: false, error: `Only ${hit.at} ${name} On ${str(hit.o.date)} For The Later ${hit.o.move === "out" ? "Moved Out" : LABEL[hit.o.type]} Of ${toInt(hit.o.count)}` }, ops: [] };
           }
           const live = rl.filter((o) => !(Array.isArray(base.ids) && base.ids.includes(str(o.id))));
           if (base.made && !live.length && !base.text) { nls = nls.filter((x) => x !== row); continue; } // a row its entries made, none left: it goes
@@ -1046,5 +1124,5 @@
     return result;
   }
 
-  return { stableRid, ridFor, fishRecount, fishEdit, fishLog, fishTankUpdate, fishLogRemove, fishMove, removeRecord, runScript, applyToTank, tankEffect, revertOnTank, revertInfo, pickTank, rowIndex, validDate, cleanName, countOf, sortKeyFor, localDate, fmtG, fmtMoney, stamp, SCRIPTS, LIST_OF, LABEL, DATA_VERSION };
+  return { stableRid, ridFor, movePartner, fishRecount, fishEdit, fishLog, fishTankUpdate, fishLogRemove, fishMove, removeRecord, runScript, applyToTank, tankEffect, revertOnTank, revertInfo, pickTank, rowIndex, validDate, cleanName, countOf, sortKeyFor, localDate, fmtG, fmtMoney, stamp, SCRIPTS, LIST_OF, LABEL, DATA_VERSION };
 });

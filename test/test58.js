@@ -125,7 +125,7 @@ async function boot(lists, { without = [] } = {}) {
     h.$("edsave").click(); await tick(150);
     assert.ok(/✅ .*· 1 Added Entry$/.test(h.last()), h.last());
     const t = h.tankByName("Crays 10");
-    assert.deepStrictEqual(t.livestock.map(({ base, ...x }) => x), [{ name: "Feeder guppies", count: null }, { name: "Dwarf crayfish", count: 11 }]);
+    assert.deepStrictEqual(t.livestock.map(({ base, ...x }) => x), [{ name: "Dwarf crayfish", count: 11 }, { name: "Feeder guppies", count: null }], "the form's order (W1 29)");
     const e = h.st.lists.log.map((x) => P(x.description)).find((d) => d.type === "added");
     assert.deepStrictEqual([e.what, e.count, e.price, e.date, e.tankId, !!(e.fx && e.fx.made)], ["Dwarf crayfish", 11, 40, "2026-12-13", t.id, true]);
     // Paid is only offered for a new tank
@@ -208,9 +208,11 @@ async function boot(lists, { without = [] } = {}) {
     h.R.querySelector("[data-addrow=ls]").click(); await tick();
     const nr = [...h.R.querySelectorAll("#rows_ls .erow")].at(-1); nr.querySelector(".r-name").value = "Otocinclus"; nr.querySelector(".r-count").value = "3";
     h.$("edsave").click(); await tick(200);
-    assert.strictEqual(h.last(), "✅ Saved Ec · Count Logged", h.last());
+    assert.strictEqual(h.last(), "✅ Saved Ec · Count Logged · 1 Added Entry", h.last());
     const counts = h.st.lists.log.map((x) => P(x.description)).filter((d) => d.type === "count").map((d) => [d.what, d.count, d.note]).sort();
-    assert.deepStrictEqual(counts, [["Neon", 8, "Changed in Edit Tank (was 10)"], ["Otocinclus", 3, "Set in Edit Tank"]]);
+    assert.deepStrictEqual(counts, [["Neon", 8, "Changed in Edit Tank (was 10)"]]);
+    // a new row with a count is logged as Added (W1 12)
+    assert.deepStrictEqual(h.st.lists.log.map((x) => P(x.description)).filter((d) => d.type === "added").map((d) => [d.what, d.count]), [["Otocinclus", 3]]);
     const t = h.tankByName("Ec"); assert.deepStrictEqual(t.livestock.map((x) => [x.name, x.count]), [["Neon", 8], ["Corydoras", 4], ["Pleco", 1], ["Snail", null], ["Otocinclus", 3]]);
   }
   console.log("test58 ok");
