@@ -49,7 +49,7 @@
     if (card) return true;
     if (!local || !window.customElements || !customElements.get("fish-room-card")) return false;
     card = document.createElement("fish-room-card");
-    card.setConfig({ type: "custom:fish-room-card", ask: false, title: "Siphon", pro_gate: true, free_tanks: 5, samples: true, units_pref: true });
+    card.setConfig({ type: "custom:fish-room-card", ask: false, title: "Siphon", pro_gate: true, free_tanks: 5, samples: true, restore: true, units_pref: true });
     fitToast();
     $("cardhost").appendChild(card);
     card.hass = local.hass;
@@ -80,6 +80,8 @@
   });
   $("dataopen").addEventListener("click", () => { if (!keepMsg) $("msg").className = "msg hidden"; keepMsg = false; show("data"); });
   $("back").addEventListener("click", () => show("card"));
+  // the welcome screen's "Moving From Another Phone?" opens Backup & Phone Data, where a backup is restored
+  document.addEventListener("siphon-restore", () => $("dataopen").click());
 
   // the card's messages ("hass-notification" events), with its Undo button
   let toastTimer = null;
@@ -246,7 +248,7 @@
       // photos live on the phone only (IndexedDB), so they are put back after the lists, and say so if that fails
       let photoNote = "";
       if (photoList.length) {
-        try { if (!(window.ARC && window.ARC.photos && window.ARC.photos.available())) throw new Error("this phone can't keep photos"); const n = await window.ARC.photos.restore(photoList); const big = (window.ARC.photos.lastRestore || {}).tooBig || 0; photoNote = ` ${plural(n, "photo")} restored.${big ? ` ⚠️ ${big} Photo${big === 1 ? "" : "s"} Too Big To Restore.` : ""}`; }
+        try { if (!(window.ARC && window.ARC.photos && window.ARC.photos.available())) throw new Error("this phone can't keep photos"); const n = await window.ARC.photos.restore(photoList); const big = (window.ARC.photos.lastRestore || {}).tooBig || 0; photoNote = n === 0 && !big ? ` No New Photos (All ${photoList.length} Already Here).` : ` ${plural(n, "photo")} restored.${big ? ` ⚠️ ${big} Photo${big === 1 ? "" : "s"} Too Big To Restore.` : ""}`; }
         catch (e) { photoNote = ` ⚠️ Couldn't restore the photos: ${(e && e.message) || e}.`; }
       }
       if (local) local.notify();
@@ -756,7 +758,7 @@
     if (card && !$("cardview").classList.contains("hidden")) {
       if (card._pv) { card._phClose(); return true; } // the full-screen photo viewer first
       const R = card.shadowRoot;
-      for (const id of ["lecancel", "edcancel", "mvcancel", "close"]) {
+      for (const id of ["lecancel", "edcancel", "mvcancel", "plhistclose", "close"]) {
         const b = R && R.getElementById(id);
         if (b) { card._viaBack = true; try { b.click(); } finally { card._viaBack = false; } return true; }
       }
@@ -778,7 +780,7 @@
   function showOwner() {
     $("hacard").classList.toggle("hidden", !owner);
     $("imp_title").textContent = owner ? "Import From Home Assistant" : "Restore A Backup";
-    $("imp_text").textContent = owner ? "On the Fish Room page in Home Assistant, tap Export, then Full Backup. Download it, or tap Copy and paste it here."
+    $("imp_text").textContent = owner ? "On the Siphon page in Home Assistant, tap Export, then Full Backup. Download it, or tap Copy and paste it here."
       : "Have a backup? Choose the file, or paste its text here. To make one, open Siphon and tap Export, then Share.";
     if (!owner) $("syncline").classList.add("hidden");
   }

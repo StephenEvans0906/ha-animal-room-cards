@@ -106,7 +106,7 @@ const lg = (id, d, i = 1) => rec(`${d.date || "2026-12-01"} · ${id}`, { id, dat
     h.$("archbtn").click(); await tick(); assert.ok(!h.tank("a").archived, "a tap after the timeout only arms it again"); h.card._state.confirmArch = null;
     // log row Delete?
     const del = () => h.R.querySelector("#ov [data-del]");
-    del().click(); await tick(); assert.strictEqual(del().textContent, "Delete?"); assert.ok(del().classList.contains("on"));
+    del().click(); await tick(); assert.strictEqual(del().textContent, "Tap Again To Delete"); assert.ok(del().classList.contains("on"));
     h.set("fnote", "still here"); const note3 = h.$("fnote");
     T[T.length - 1](); await tick();
     assert.strictEqual(del().textContent, "✕"); assert.ok(!del().classList.contains("on")); assert.strictEqual(h.card._state.confirmDel, null);

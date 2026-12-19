@@ -99,7 +99,7 @@ setTimeout(async () => {
     // ---- tank page: water tests ----
     t1.click(); await tick();
     let m = txt(r.querySelector(".modal"));
-    assert.ok(m.includes("Nitrate 40 ppm (target 0–20)"), "alert banner names value and target: " + m);
+    assert.ok(m.includes("Nitrate 40 ppm (Target 0–20)"), "alert banner names value and target: " + m);
     assert.ok(m.includes("Water Tests") && m.includes("Last Tested"), "water tests block and Last Tested shown");
     assert.ok(m.includes("TDS") && m.includes("240 ppm"), "latest TDS shown");
     assert.ok(m.includes("Copper") && m.includes("—"), "custom value with no result yet shows a dash");

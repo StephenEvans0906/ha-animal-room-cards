@@ -309,7 +309,7 @@ const NOISE = /NaN|undefined|\[object Object\]|Infinity|Invalid Date/;
     // the shrimp estimate starts from the shrimp's own Count, not the snail Count that came after it
     const reds = h.card._model().tanks.find((t) => t.id === "r");
     assert.strictEqual(reds.est, 55, "60 counted − 10 sold + 5 added; the snail count and loss are left out"); assert.strictEqual(reds.health && reds.health.k !== "gone", true);
-    const tileTxt = [...h.R.querySelectorAll(".tile")].find((x) => x.textContent.includes("Reds")).textContent; assert.ok(tileTxt.includes("≈55 shrimp") && !tileTxt.includes("Basically gone"), tileTxt);
+    const tileTxt = [...h.R.querySelectorAll(".tile")].find((x) => x.textContent.includes("Reds")).textContent; assert.ok(tileTxt.includes("≈55 Shrimp") && !tileTxt.includes("Basically gone"), tileTxt);
     // round 4: a Count logged later (ts) replaces the number whatever its date, as on the tank: Added +5 dated Dec 1,
     // then a Count of 18 dated Nov 20 logged after it is ≈18, not 23
     const hts = await boot({ tanks: TANKS(), log: [

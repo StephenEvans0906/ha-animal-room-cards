@@ -69,7 +69,7 @@ const NOTE = "Back: Rotala 'Blood Red', Ludwigia repens (added Oct 31). Mid: Cry
     assert.deepStrictEqual(by["Rotala 'Blood Red'"].cells, ["bl", "bc", "br"], "a plant under Back gets the whole back row");
     assert.deepStrictEqual(by["Monte Carlo"].cells, ["fl", "fc", "fr"]);
     assert.deepStrictEqual(by["Crypts wendtii"].cells, ["ml", "mc", "mr"]);
-    assert.deepStrictEqual(by["Java fern"].tags.sort(), ["emersed", "wood"], "on the trunk: wood + emersed");
+    assert.deepStrictEqual(by["Java fern"].tags.sort(), ["wood"], "on the trunk: wood only (Emersed needs the word)");
     assert.strictEqual(by["Ludwigia repens"].note, "added Oct 31");
     assert.ok(t.plants2.every((p) => p.id && Array.isArray(p.cells) && Array.isArray(p.tags)), "every plant has an id");
     // the Tank Map shows them
@@ -109,8 +109,7 @@ const NOTE = "Back: Rotala 'Blood Red', Ludwigia repens (added Oct 31). Mid: Cry
     await h.open("Scape"); await h.click(h.$("editbtn"));
     await h.click(h.$("pl_add"));
     assert.ok(h.q(".pled"), "a new plant opens its editor");
-    const ph = h.q(".pled .phbtn");
-    assert.ok(ph && /^plant:scape:pl-/.test(ph.dataset.photo), "photo hook with the plant key");
+    assert.ok(!h.q(".pled .phbtn") && h.q(".pled").textContent.includes("Save To Add Photos"), "no photo button until the plant is saved");
     // a name is needed before Done
     await h.click(h.$("pl_done")); assert.strictEqual(h.last(), "⚠️ Give The Plant A Name");
     h.set("pl_name", "Rotala <b>x</b>");

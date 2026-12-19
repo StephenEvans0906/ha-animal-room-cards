@@ -168,7 +168,9 @@ const PL = () => [{ id: "p1", name: "Rotala", cells: ["bl"], tags: [] }, { id: "
   {
     const dv = await devices(base(null, { plants: "Back: Rotala, Ludwigia" }));
     await editTank(dv.hp, () => dv.hp.click(dv.hp.$("pl_skip")));
-    await editTank(dv.hd, () => dv.hd.set("ed_wcDays", "5"));
+    // (the other side's change is made by the script: Save in Edit Tank there would now keep the reviewed list)
+    await tick(5); await FishLogic.runScript(dv.D0, "fish_tank_update", { tank: "a", changes: { wcDays: 5 } }, { now: Date.now() });
+    dv.hd.local.notify(); await tick();
     const tp = await both(dv);
     assert.deepStrictEqual(tp.plants2, [], J(tp.plants2));
   }

@@ -90,7 +90,7 @@ const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
     assert.ok(R.getElementById("dym").textContent.includes("Zebra Nerite"));
     R.getElementById("dym_no").click(); await tick(80);
     assert.strictEqual(count("c", "Zebra Nerite"), 3, "the existing one is untouched"); assert.strictEqual(count("c", "Nerite"), 2, "the new kind has its own row");
-    assert.ok(toast.includes("added to this tank's livestock"), toast);
+    assert.ok(toast.includes("Added To This Tank's Livestock"), toast);
     // and from then on the exact name wins over the longer one that contains it
     set("ev", "loss", "change"); await tick();
     assert.ok([...R.getElementById("f_what_sel").options].some((o) => o.textContent === "Something Else"));
@@ -141,7 +141,7 @@ const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
     // a brand new kind makes its own row
     R.getElementById("buyopen").click(); await tick(); set("bcat", "Fish", "change"); await tick(); set("bfor", "c", "change"); await tick();
     set("bwhat_sel", "__other__", "change"); await tick(); set("bwhat", "Otocinclus"); set("bqty", "3"); set("bprice", "9"); R.getElementById("bsave").click(); await tick(80);
-    assert.strictEqual(count("c", "Otocinclus"), 3); assert.ok(toast.includes("added to this tank's livestock"), toast);
+    assert.strictEqual(count("c", "Otocinclus"), 3); assert.ok(toast.includes("Added To This Tank's Livestock"), toast);
     // things that aren't animals stay a plain purchase
     R.getElementById("buyopen").click(); await tick(); set("bcat", "Equipment", "change"); await tick(); set("bfor", "c", "change"); await tick();
     assert.strictEqual(R.getElementById("bwhat_sel"), null); set("bwhat", "Heater"); set("bprice", "20"); R.getElementById("bsave").click(); await tick(80);

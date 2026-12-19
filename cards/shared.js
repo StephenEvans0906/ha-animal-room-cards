@@ -617,10 +617,10 @@ class RoomCardBase extends HTMLElement {
       if (byKeys.length) {
         byKeys.sort((a, b) => hasSales ? (b[1].rev - b[1].spent) - (a[1].rev - a[1].spent) : b[1].spent - a[1].spent);
         const rows = byKeys.map(([k, v]) => {
-          if (!hasSales) return `<div class="kv"><span>${esc(k)}</span><span>${fmtMoney(v.spent)} spent</span></div>`;
+          if (!hasSales) return `<div class="kv"><span>${esc(k)}</span><span>${fmtMoney(v.spent)} Spent</span></div>`;
           const n = Math.round((v.rev - v.spent) * 100) / 100;
           const range = v.last ? prettyRange(v.first, v.last) : "";
-          return `<div class="kv kv-stack"><span>${esc(k)}</span><span>${[v.n ? `${fmtMoney(v.rev)} in${v.cnt ? ` (${v.cnt} sold)` : ""}` : "", v.spent ? `${fmtMoney(v.spent)} spent` : "", v.n && v.spent ? `<b class="${n >= 0 ? "pos" : "neg"}">${n >= 0 ? "+" : "−"}${fmtMoney(Math.abs(n))}</b>` : ""].filter(Boolean).join(" · ")}${range ? `<br><span class="muted small">${esc(range)}</span>` : ""}</span></div>`;
+          return `<div class="kv kv-stack"><span>${esc(k)}</span><span>${[v.n ? `${fmtMoney(v.rev)} in${v.cnt ? ` (${v.cnt} sold)` : ""}` : "", v.spent ? `${fmtMoney(v.spent)} Spent` : "", v.n && v.spent ? `<b class="${n >= 0 ? "pos" : "neg"}">${n >= 0 ? "+" : "−"}${fmtMoney(Math.abs(n))}</b>` : ""].filter(Boolean).join(" · ")}${range ? `<br><span class="muted small">${esc(range)}</span>` : ""}</span></div>`;
         }).join("");
         byHtml = `${this._sect(`By ${entityLabel}`)}${rows}`;
       }
@@ -872,6 +872,8 @@ class RoomCardBase extends HTMLElement {
 
   // ---- shared log list with edit/delete ----
   _canEditLog() { return true; }
+  // a log note as shown (a card can tidy its wording; the stored note is never changed)
+  _noteShown(n) { return n; }
   // opened from the top of the page: a card with exactly one choice pre-selects it (id), else ""
   _soleFor() { return ""; }
   _formatLog(l, opts) {
@@ -895,25 +897,27 @@ class RoomCardBase extends HTMLElement {
         if (this._state.editLog === l.uid && !(opts && opts.noEdit)) return this._editLogHtml(l);
         if (opts && opts.twoLine) {
           const [top, amt, sub] = opts.twoLine(d);
-          return `<div class="logline two"><div><div class="l1"><b>${esc(top)}</b><span class="amt">${money(esc(amt), d)}</span></div><div class="muted small">${esc(sub)}</div>${d.note ? `<div class="muted small">${esc(d.note)}</div>` : ""}</div>
+          return `<div class="logline two"><div><div class="l1"><b>${esc(top)}</b><span class="amt">${money(esc(amt), d)}</span></div><div class="muted small">${esc(sub)}</div>${d.note ? `<div class="muted small">${esc(this._noteShown(d.note))}</div>` : ""}</div>
           ${this._lineBtns(eid, l, conf)}</div>`;
         }
         const text = this._formatLog(l, opts);
         const showNote = d.note && !String(text).includes(d.note);
-        return `<div class="logline"><div><div>${money(esc(text), d)}</div>${showNote ? `<div class="muted small">${esc(d.note)}</div>` : ""}</div>
+        return `<div class="logline"><div><div>${money(esc(text), d)}</div>${showNote ? `<div class="muted small">${esc(this._noteShown(d.note))}</div>` : ""}</div>
           ${this._lineBtns(eid, l, conf)}</div>`;
       } catch (e) {
-        let btn = ""; try { btn = `<span class="lbtns"><button class="del ${this._state.confirmDel === l.uid ? "on" : ""}" data-del="${esc(l.uid)}" data-eid="${eid}" data-label="${esc(l.summary)}">${this._state.confirmDel === l.uid ? "Delete?" : "✕"}</button></span>`; } catch (e2) { /* no button */ }
+        let btn = ""; try { btn = `<span class="lbtns"><button class="del ${this._state.confirmDel === l.uid ? "on" : ""}" data-del="${esc(l.uid)}" data-eid="${eid}" data-label="${esc(l.summary)}">${this._state.confirmDel === l.uid ? "Tap Again To Delete" : "✕"}</button></span>`; } catch (e2) { /* no button */ }
         return `<div class="logline"><div class="bad">⚠️ Can't Show This One</div>${btn}</div>`;
       }
     }).join("");
   }
   _lineBtns(eid, l, conf) {
-    const editBtn = this._canEditLog(l) ? `<button class="del" data-editlog="${esc(l.uid)}" data-eid="${eid}" aria-label="Edit ${esc(l.summary)}">✏️</button>` : "";
-    return `<span class="lbtns">${editBtn}<button class="del ${conf ? "on" : ""}" data-del="${esc(l.uid)}" data-eid="${eid}" data-label="${esc(l.summary)}" aria-label="${conf ? "Tap Again To Delete" : "Delete"} ${esc(l.summary)}">${conf ? "Tap Again" : "✕"}</button></span>`;
+    const said = this._editLogHeader(l); // spoken label: the pretty date and the type name as shown
+    const editBtn = this._canEditLog(l) ? `<button class="del" data-editlog="${esc(l.uid)}" data-eid="${eid}" aria-label="Edit ${esc(said)}">✏️</button>` : "";
+    return `<span class="lbtns">${editBtn}<button class="del ${conf ? "on" : ""}" data-del="${esc(l.uid)}" data-eid="${eid}" data-label="${esc(l.summary)}" data-said="${esc(said)}" aria-label="${conf ? "Tap Again To Delete" : "Delete"} ${esc(said)}">${conf ? "Tap Again To Delete" : "✕"}</button></span>`;
   }
   // ---- edit a log entry in place: fields come from the subclass ----
   _editLogHeader(l) { return l.summary; }
+  _editDelHtml(l) { return ""; } // a card can add a Delete row under the editor
   _editLogHtml(l) {
     const d = l._d || parse(l.description);
     const f = this._editFields(d);
@@ -921,7 +925,7 @@ class RoomCardBase extends HTMLElement {
     return `<div class="logedit"><div class="muted small">Editing ${esc(this._editLogHeader(l))}</div>
       ${f.map(([k, label, kind]) => kind === "select" ? `<label>${esc(label)}<select id="le_${esc(k)}">${(this._editOptions(k, d) || []).map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(this._editShown(k, d)) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>`
         : `<label>${esc(label)}<input id="le_${esc(k)}" ${kind === "num" ? 'inputmode="decimal"' : ""} ${k === "date" ? 'type="date"' : ""} value="${esc(val(k))}"></label>`).join("")}
-      <div class="row2" style="margin-top:10px"><button class="primary alt" id="lecancel">Cancel</button><button class="primary" id="lesave">Save</button></div></div>`;
+      <div class="row2" style="margin-top:10px"><button class="primary alt" id="lecancel">Cancel</button><button class="primary" id="lesave">Save</button></div>${this._editDelHtml(l)}</div>`;
   }
   _editOptions() { return []; }
   // the value a select shows for an entry (a card can show a default for a value that was never saved)
@@ -1122,13 +1126,13 @@ class RoomCardBase extends HTMLElement {
     r.querySelectorAll("[data-del]").forEach((el) => el.addEventListener("click", () => {
       if (s.confirmDel === el.dataset.del) { if (!this._armFresh("del")) this._removeLog(el.dataset.eid, el.dataset.del, el.dataset.label); }
       else {
-        // "Delete?" only stays armed for 5 seconds; only the buttons change, both ways (typing elsewhere is left alone)
+        // "Tap Again To Delete" only stays armed for 5 seconds; only the buttons change, both ways (typing elsewhere is left alone)
         // every copy of that row's button (the Money popup and the page behind it can both show one)
         const btns = (id) => [...this.shadowRoot.querySelectorAll("[data-del]")].filter((x) => x.dataset.del === id);
-        const off = (id) => btns(id).forEach((b) => { b.textContent = "✕"; b.classList.remove("on"); });
+        const off = (id) => btns(id).forEach((b) => { b.textContent = "✕"; b.classList.remove("on"); if (b.dataset.said != null) b.setAttribute("aria-label", `Delete ${b.dataset.said}`); });
         const was = s.confirmDel, uid = el.dataset.del; s.confirmDel = uid;
         if (was) off(was);
-        btns(uid).forEach((b) => { b.textContent = "Delete?"; b.classList.add("on"); });
+        btns(uid).forEach((b) => { b.textContent = "Tap Again To Delete"; b.classList.add("on"); if (b.dataset.said != null) b.setAttribute("aria-label", `Tap Again To Delete ${b.dataset.said}`); });
         this._armFor("del", () => s.confirmDel === uid, () => {
           s.confirmDel = null; off(uid);
         });

@@ -306,7 +306,7 @@ async function run() {
   assert.ok(lastToast().startsWith("✅ Saved:"));
   const delBtnR = r.querySelector("[data-del='rl1']");
   delBtnR.click(); await tick();
-  assert.strictEqual(txt(r.querySelector("[data-del='rl1']")), "Delete?");
+  assert.strictEqual(txt(r.querySelector("[data-del='rl1']")), "Tap Again To Delete");
   r.querySelector("[data-del='rl1']").click(); await tick();
   assert.deepStrictEqual(lastSvc(), { domain: "todo", service: "remove_item", data: { entity_id: "todo.reptile_log", item: "rl1" } });
   assert.ok(lastToast().startsWith("🗑️ Deleted:"));
@@ -352,7 +352,7 @@ async function run() {
   assert.strictEqual(lastSvc().data.item, "il_new");
   assert.strictEqual(lastSvc().data.rename, "Dec 5 · Rubber Ducky · Sold 12 · $42 · 10ct · → Sammy · local");
   iso.querySelector("[data-del='il_old']").click(); await tick();
-  assert.strictEqual(txt(iso.querySelector("[data-del='il_old']")), "Delete?");
+  assert.strictEqual(txt(iso.querySelector("[data-del='il_old']")), "Tap Again To Delete");
   iso.querySelector("[data-del='il_old']").click(); await tick();
   assert.deepStrictEqual(lastSvc(), { domain: "todo", service: "remove_item", data: { entity_id: "todo.isopod_log", item: "il_old" } });
   iso.getElementById("close").click(); await tick();
