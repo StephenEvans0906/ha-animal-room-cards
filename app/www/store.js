@@ -84,7 +84,7 @@
     if (!isObj(doc)) {
       // a Siphon backup that stops part-way: say so, so nobody thinks they picked the wrong file
       if (/^\uFEFF?\s*\{\s*"format"\s*:\s*"fish-room-backup"/.test(String(text || ""))) return { ok: false, damaged: true, error: "This Backup Is Damaged Or Cut Off: Export It Again" };
-      return { ok: false, error: "That isn't a Siphon backup (not readable JSON)." };
+      return { ok: false, error: "That isn't a Siphon backup file." };
     }
     if (doc.format !== BACKUP_FORMAT) return { ok: false, error: "That file isn't a Siphon backup. Use Export → Full Backup." };
     const version = doc.version == null ? 1 : doc.version; // the first backups had no version number

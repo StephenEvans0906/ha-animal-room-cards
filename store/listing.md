@@ -27,6 +27,11 @@ Livestock That Stays Right
 • Molts, berried females and breeding notes
 • Undo or delete entries: the counts follow, and when a later count sets the number, it says so
 
+Photos, Plants And Care
+• Add photos to a tank, a livestock row or a plant, and see them in a viewer
+• A plant list and tank map, quarantine countdowns and treatment courses
+• Supplies with low-stock flags, and Search across tanks, livestock, plants and notes
+
 Sales And Spending (Optional)
 • Purchases and sales by tank and category for this year (past years with Siphon Pro)
 • Buyers, net, and what each tank has cost and earned

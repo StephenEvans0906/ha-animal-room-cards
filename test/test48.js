@@ -112,10 +112,10 @@ const SUPS = () => [rec("Prime", { id: "prime", qty: 1, unit: "bottles" }), rec(
     h.R.querySelector("[data-wc='30']").click(); await tick(80);
     h.failSvc = (s, x) => s === "add_item" && x.entity_id === "todo.fish_deleted";
     h.R.querySelector("#ov [data-del]").click(); await tick(); h.R.querySelector("#ov [data-del]").click(); await tick(80);
-    assert.ok(/^⚠️ Deleted, but the sync marker didn't save/.test(h.last()), h.last());
+    assert.ok(/^⚠️ Deleted, But The Change Didn't Save For Syncing/.test(h.last()), h.last());
     h.R.querySelector("[data-wc='50']").click(); await tick(80);
     await h.lastToast().action.action(); await tick();
-    assert.ok(/^⚠️ Deleted, but the sync marker didn't save/.test(h.last()), `Undo keeps the warning too: ${h.last()}`);
+    assert.ok(/^⚠️ Deleted, But The Change Didn't Save For Syncing/.test(h.last()), `Undo keeps the warning too: ${h.last()}`);
     h.failSvc = null;
   }
 

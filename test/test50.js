@@ -327,7 +327,7 @@ const NOISE = /NaN|undefined|\[object Object\]|Infinity|Invalid Date/;
     const m = h.card._model().money; assert.deepStrictEqual(P(J(m.soldByCat)), { Shrimp: 100 }); assert.deepStrictEqual(P(J(m.byCat)), { Shrimp: 30, Supplies: 8 });
     // the heading says what the list is: every entry with no tank
     const heads = [...h.R.querySelectorAll("ha-card .sect2")].map((x) => x.textContent.trim());
-    assert.ok(heads.includes("Not Tied To A Tank") && !heads.some((x) => x.includes("Sales Not Tied")), J(heads));
+    assert.ok(heads.includes("General Purchases & Sales") && !heads.some((x) => x.includes("Sales Not Tied")), J(heads));
     // default Sale category: the tank's section, or the animal picked
     h.$("saleopen").click(); await tick(); assert.strictEqual(h.$("scat").value, "Other", "no tank: Other, not Shrimp");
     h.set("sfor", "a", "change"); await tick(); assert.strictEqual(h.$("scat").value, "Fish");

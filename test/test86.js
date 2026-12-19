@@ -246,7 +246,7 @@ async function boot(lists, o = {}) {
     // the app: the preview says photos are added, and Undo Last Import says photos aren't changed
     const app = read("app/www/app.js");
     assert.ok(app.includes(`(added to this phone's photos; none are removed)`) && !app.includes("(kept on this phone)"));
-    assert.ok(app.includes(`" Photos aren't changed."`));
+    assert.ok(app.includes(`" The Import's Photos Stay On This Phone."`));
   }
 
   // ---- polish: a canvas that can't draw says so in words ----

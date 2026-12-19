@@ -32,16 +32,22 @@
   const previewFree = () => { try { return window.localStorage.getItem(PREVIEW_FREE) === "1"; } catch (e) { return false; } };
   function setPro(b) {
     // a test build (GitHub: build.json without store) is Pro; a Play build only when stamped proForAll; unreadable: not Pro
-    const byBuild = !b || b.store === "unknown" ? "" : b.store !== "play" ? "test" : b.proForAll ? "beta" : "";
+    // fails closed: only a build.json with no store (or "test") is a test build, only a play one stamped exactly `true` is beta
+    const byBuild = !b || typeof b !== "object" ? "" : b.store === undefined || b.store === "test" ? "test" : b.store === "play" && b.proForAll === true ? "beta" : "";
     window.SiphonPro.active = !!byBuild && !(byBuild === "test" && previewFree());
     window.SiphonPro.reason = byBuild;
     showPro();
     if (card && card._render) card._render();
     try { remShow(); remLater(); } catch (e) {}
   }
+  // while one of the card's popups is open, the app's own buttons outside the card can't be reached with Tab or a screen reader
+  document.addEventListener("siphon-popup", (e) => {
+    const open = !!(e.detail && e.detail.open);
+    for (const id of ["dataopen", "syncline", "update"]) { const el = $(id); if (el) { if (open) el.setAttribute("inert", ""); else el.removeAttribute("inert"); } }
+  });
   function showPro() {
     const P = window.SiphonPro, test = P.reason === "test";
-    $("prostatus").textContent = P.active ? (P.reason === "beta" ? "⭐ Pro: unlocked for beta testers. Thank you for testing!" : "⭐ Pro: unlocked on this test build.") : test ? "Showing the free version (5 tanks, this year in Money) as a preview." : "Siphon Free: up to 5 tanks and this year in Money.";
+    $("prostatus").textContent = P.active ? (P.reason === "beta" ? "⭐ Pro: unlocked for beta testers. Thank you for testing!" : "⭐ Pro: unlocked on this test build.") : test ? "Showing the free version (5 tanks, this year in Money, no phone reminders) as a preview." : "Siphon Free: up to 5 tanks and this year in Money. Phone reminders come with Siphon Pro.";
     $("propreview").classList.toggle("hidden", !test);
     $("propreview").textContent = previewFree() ? "Show Pro Again" : "Preview Free Version";
   }
@@ -149,7 +155,7 @@
     if (store.isEmpty()) $("c_detail").textContent = "Nothing here yet. Open Siphon to add your first tank, or restore a backup below.";
     else {
       const bits = [`${c.activeTanks} active, ${c.archivedTanks} archived`];
-      if (owner) bits.push(plural(c.deleted, "deletion record"));
+      if (owner) bits.push(plural(c.deleted, "removed item"));
       if (store.meta.importedAt) bits.push(`imported ${when(store.meta.importedAt)}`);
       if (store.meta.backupExported) bits.push(`backup made ${when(store.meta.backupExported)}`);
       $("c_detail").textContent = bits.join(" · ");
@@ -214,6 +220,25 @@
     if (!t) { say("⚠️ Paste the backup first.", "bad"); return; }
     check(t);
   });
+  // Siphon Free keeps 5 active tanks. A backup, a restore or an undo can bring in more: nothing is deleted, but the tanks
+  // past the limit are archived (their history stays; Unarchive brings them back with Siphon Pro). Runs inside lockRun.
+  async function enforceFreeLimit() {
+    if (window.SiphonPro.active) return 0;
+    const rec = (it) => { try { return JSON.parse(it.description) || null; } catch (e) { return null; } };
+    const logs = store.lists.log.map((l) => rec(l) || {});
+    const counted = store.lists.tanks.filter((it) => {
+      const d = rec(it);
+      if (!d || !d.id || d.archived) return false;
+      if (d.sample !== true) return true;
+      return !/^Sample: /.test(String(it.summary || "")) || logs.some((x) => x.tankId === d.id && x.sample !== true);
+    });
+    const over = counted.slice(5);
+    if (!over.length) return 0;
+    const now = Date.now();
+    await store.applyOps(over.map((it) => ({ op: "update", list: "tanks", uid: it.uid, description: JSON.stringify({ ...rec(it), archived: true, updated: now }) })));
+    return over.length;
+  }
+  const limitNote = (n) => (n ? ` ⚠️ ${plural(n, "tank")} Past The Free Limit Of 5 ${n === 1 ? "Was" : "Were"} Archived (Nothing Deleted): Unarchive ${n === 1 ? "It" : "Them"} With Siphon Pro.` : "");
   // Replace everything on the phone with a parsed backup (Replace Everything, and restoring the automatic backup).
   // Runs inside lockRun. Nothing but the phone's lists changes unless the import succeeds: the copy for Undo Last
   // Import is put back as it was if it fails, and the sync memory is only changed once the import has worked.
@@ -232,7 +257,8 @@
     if (window.FishSync) await store.backend.write(FishSync.STATE_FILE, JSON.stringify({ phoneWins: true, at: Date.now() })).catch(() => store.backend.write(FishSync.STATE_FILE, "").catch(() => {}));
     await store.backend.write("recount-owed.json", "").catch(() => {}); // a recount owed for the old data means nothing for the new
     await store.load();
-    return { counts, saved };
+    const limited = await enforceFreeLimit().catch(() => 0);
+    return { counts, saved, limited };
   }
   $("pcancel").addEventListener("click", () => { pending = null; $("preview").classList.add("hidden"); say("Import cancelled. Nothing changed.", "ok"); });
   $("pgo").addEventListener("click", async () => {
@@ -242,9 +268,9 @@
     $("pgo").disabled = true;
     try {
       // waits for any save or sync to finish, and holds them off until it's done
-      let saved = false;
+      let saved = false, limited = 0;
       const photoList = pending.photos || [];
-      const c = await lockRun(async () => { const r = await replaceEverything(pending); saved = r.saved; return r.counts; });
+      const c = await lockRun(async () => { const r = await replaceEverything(pending); saved = r.saved; limited = r.limited; return r.counts; });
       // photos live on the phone only (IndexedDB), so they are put back after the lists, and say so if that fails
       let photoNote = "";
       if (photoList.length) {
@@ -256,7 +282,7 @@
       $("preview").classList.add("hidden"); $("pastebox").classList.add("hidden"); $("pastetext").value = "";
       render();
       show("data");
-      say(`✅ Imported ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")} and ${plural(c.supplies, "supply", "supplies")}.${photoNote}${saved ? " Changed your mind? Undo Last Import is on this page." : ""}`, "ok");
+      say(`✅ Imported ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")} and ${plural(c.supplies, "supply", "supplies")}.${limitNote(limited)}${photoNote}${saved ? " Changed your mind? Undo Last Import is on this page." : ""}`, "ok");
       if (window.FishSync) showRestore();
     } catch (e) {
       // part of it may have been written: read back what's really saved, so the card and the phone agree
@@ -279,7 +305,7 @@
   showPro();
   $("propreview").addEventListener("click", () => {
     if (tooSoon("propreview")) return;
-    try { window.localStorage.setItem(PREVIEW_FREE, previewFree() ? "0" : "1"); } catch (e) { toast({ message: "⚠️ Couldn't change that on this phone" }); return; }
+    try { window.localStorage.setItem(PREVIEW_FREE, previewFree() ? "0" : "1"); } catch (e) { toast({ message: "⚠️ Couldn't Change That On This Phone" }); return; }
     setPro(buildInfo); toast({ message: previewFree() ? "✅ Showing The Free Version" : "✅ Pro Shown Again" });
   });
   // the card asks for Pro (Add Tank past the limit, past years in Money)
@@ -293,7 +319,7 @@
   const remSave = (p) => { try { window.localStorage.setItem(REM, JSON.stringify(p)); return true; } catch (e) { return false; } };
   const remClock = (t) => { const [h, m] = t.split(":").map(Number); return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
   const remMsg = (e) => String((e && e.message) || e || "unknown error");
-  let remChain = Promise.resolve(), remTimer = null, remBlocked = false, remWarned = false;
+  let remChain = Promise.resolve(), remTimer = null, remBlocked = false, remWarned = false, remProWarned = false;
   function remShow() {
     if (!LN) return;
     const p = remPref(), pro = window.SiphonPro.active;
@@ -335,6 +361,11 @@
         const want = p.on && window.SiphonPro.active;
         // nothing is cancelled until the new ones can be worked out (the card may still be starting)
         if (want && (!startCard() || !card.dueSchedule)) { if (loud) toast({ message: "⚠️ Couldn't Set Phone Reminders: Siphon Is Still Starting. Try Again." }); return; }
+        // reminders that were set and are now cancelled because Pro went away: say so once
+        if (!want && p.on && !window.SiphonPro.active && !remProWarned) {
+          const had = ((await LN.getPending().catch(() => null)) || {}).notifications || [];
+          if (had.some((n) => n.id >= 7000 && n.id < 7014)) { remProWarned = true; toast({ message: "⚠️ Phone Reminders Are Off: They Come With Siphon Pro" }); }
+        }
         await LN.cancel({ notifications: REM_IDS });
         if (!want) return true;
         const [hh, mm] = p.time.split(":").map(Number), now = Date.now(), list = [];
@@ -441,7 +472,7 @@
   }
   $("update").addEventListener("click", () => {
     if (P.Browser) P.Browser.open({ url: APK_URL }).catch((e) => toast({ message: `⚠️ Couldn't open the download: ${(e && e.message) || e}` }));
-    toast({ message: "Downloading the update. Open it from the notification to install." });
+    toast({ message: "Downloading The Update. Open It From The Notification To Install." });
   });
   const canSignIn = !!(native && window.HAAuth && P.Browser && P.App && P.CapacitorHttp);
   // Native requests have a timeout of their own (connect and read), and this one backs it up: a request that never
@@ -513,7 +544,7 @@
     const lines = [r.phoneWins ? "Home Assistant Will Be Changed To Match This Phone. This is what it will do:" : r.first ? "First sync. This is what it will do:" : "This sync would remove more than usual. Check it's what you expect:"];
     lines.push(`• Home Assistant: ${toHA || "no changes"}`);
     lines.push(`• This phone: ${toPh || "no changes"}`);
-    if (c.markers) lines.push(`• ${plural(c.markers, "deletion record")} copied across`);
+    if (c.markers) lines.push(`• ${plural(c.markers, "removed item")} copied across`);
     if (c.conflicts) lines.push(`• ${plural(c.conflicts, "record")} changed on both sides: the newer edit wins`);
     if (r.plan.notes.length) lines.push(`• Left alone: ${r.plan.notes.join("; ")}`);
     if (r.plan.cleaned && r.plan.cleaned.length) lines.push(`• Cleaned: ${r.plan.cleaned.join("; ")}`);
@@ -619,7 +650,7 @@
           shownSig = r.sig;
           $("sp_text").textContent = (approve ? "Things changed since you looked. Here's the new plan:\n" : "") + planText(r);
           $("sync_plan").classList.remove("hidden");
-          $("ha_detail").textContent = `In Home Assistant: ${h.activeTanks} active, ${h.archivedTanks} archived · ${plural(h.deleted, "deletion record")}. Nothing has changed yet.`;
+          $("ha_detail").textContent = `In Home Assistant: ${h.activeTanks} active, ${h.archivedTanks} archived · ${plural(h.deleted, "removed item")}. Nothing has changed yet.`;
           syncLine("⚠️ Sync Is Waiting For Your OK (Tap Here)");
           if (manual) say("Sync is waiting for your OK below. Nothing has changed yet.", "warn");
           return;
@@ -636,7 +667,7 @@
           if (manual) say(`⚠️ Sync didn't finish: ${r.left.join(", ")} still differ. Tap Sync Now to try again.`, "bad");
         } else {
           lastOk = Date.now();
-          $("ha_detail").textContent = `${did} Synced ${clock(lastOk)}. In Home Assistant: ${h.activeTanks} active, ${h.archivedTanks} archived · ${plural(h.deleted, "deletion record")}.`;
+          $("ha_detail").textContent = `${did} Synced ${clock(lastOk)}. In Home Assistant: ${h.activeTanks} active, ${h.archivedTanks} archived · ${plural(h.deleted, "removed item")}.`;
           syncLine(`✅ Synced With Home Assistant ${clock(lastOk)}`);
           if (manual) say(`✅ Synced. ${did.replace("Last sync: ", "")}`, "ok");
         }
@@ -705,7 +736,7 @@
       });
       syncLine(""); $("sync_plan").classList.add("hidden");
       haView("out");
-      say(revoked ? "Signed out of Home Assistant. Phone data is unchanged." : "Signed out on this phone, but Home Assistant couldn't be reached to cancel the sign-in. Remove “Fish Room” under your profile → Refresh Tokens in Home Assistant.", revoked ? "ok" : "warn");
+      say(revoked ? "Signed out of Home Assistant. Phone data is unchanged." : "Signed out on this phone, but Home Assistant couldn't be reached to cancel the sign-in. Remove the Siphon (github.io) sign-in under your profile → Refresh Tokens in Home Assistant.", revoked ? "ok" : "warn");
     } catch (e) {
       auth = was;
       say(`⚠️ Couldn't sign out: ${(e && e.message) || e}. Try again.`, "bad");
@@ -845,8 +876,10 @@
     try {
       const snap = await showRestore();
       if (!snap) throw new Error("there's no saved copy");
+      let limited = 0;
       const c = await lockRun(async () => {
         const n = await store.restoreLists(snap.phone);
+        if (restoreWhy === "import") limited = await enforceFreeLimit().catch(() => 0);
         // Undo Last Import: the restored phone is what's right, so the next sync (which asks first) makes Home Assistant match it.
         // Undo Last Sync: forget the last sync, so the next one shows its plan first. Written only after the restore worked.
         const state = restoreWhy === "import" ? JSON.stringify({ phoneWins: true, at: Date.now() }) : "";
@@ -856,7 +889,7 @@
       });
       if (local) local.notify();
       render();
-      say(`✅ Phone restored to before the last ${restoreWhy === "import" ? "import" : "sync"}: ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")}, ${plural(c.supplies, "supply", "supplies")}.${restoreWhy === "import" ? " Photos aren't changed." : ""}${auth ? " The next sync will ask first." : ""}`, "ok");
+      say(`✅ Phone restored to before the last ${restoreWhy === "import" ? "import" : "sync"}: ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")}, ${plural(c.supplies, "supply", "supplies")}.${limitNote(limited)}${restoreWhy === "import" ? " The Import's Photos Stay On This Phone." : ""}${auth ? " The next sync will ask first." : ""}`, "ok");
       await showRestore().catch(() => {});
     } catch (e) { say(`⚠️ Couldn't restore: ${(e && e.message) || e}. Try again.`, "bad"); }
     $("restore").disabled = false;
@@ -1043,10 +1076,11 @@
       if (!a) throw new Error("there's no automatic backup");
       const parsed = FishStore.parseBackup(a.text);
       if (!parsed.ok) throw new Error(parsed.error);
-      const c = await lockRun(async () => (await replaceEverything(parsed)).counts);
+      let limited = 0;
+      const c = await lockRun(async () => { const r = await replaceEverything(parsed); limited = r.limited; return r.counts; });
       if (local) local.notify();
       render();
-      say(`✅ Restored the automatic backup from ${when(a.iso)}: ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")}, ${plural(c.supplies, "supply", "supplies")}.`, "ok");
+      say(`✅ Restored the automatic backup from ${when(a.iso)}: ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")}, ${plural(c.supplies, "supply", "supplies")}.${limitNote(limited)}`, "ok");
       if (window.FishSync) showRestore();
     } catch (e) {
       try { await lockRun(() => store.load()); if (local) local.notify(); render(); } catch (e2) {}

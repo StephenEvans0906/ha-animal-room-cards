@@ -100,7 +100,7 @@ const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
     R.getElementById("close").click(); await tick(); await openTank("Blue Dreams");
     set("ev", "loss", "change"); await tick(); set("f_what_sel", "__other__", "change"); await tick();
     set("f_what", "Pest Snail"); set("f_count", "3"); R.getElementById("logbtn").click(); await tick(80);
-    assert.strictEqual(count("bd", "Blue Dream Neocaridina"), 20); assert.ok(toast.includes("no livestock count changed"), toast);
+    assert.strictEqual(count("bd", "Blue Dream Neocaridina"), 20); assert.ok(toast.includes("No Livestock Count Changed"), toast);
     // Added with a price lands under the tank's section, not "Livestock"
     set("ev", "added", "change"); await tick(); set("f_count", "10"); set("f_price", "30"); R.getElementById("logbtn").click(); await tick(80);
     assert.strictEqual(count("bd", "Blue Dream Neocaridina"), 30);

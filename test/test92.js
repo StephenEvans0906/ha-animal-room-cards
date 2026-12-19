@@ -191,7 +191,7 @@ const txt = (el) => el.textContent.replace(/\s+/g, " ").trim();
     const h = await boot({ tanks: tanks(), log: [] });
     h.$("exportopen") && h.$("exportopen").click(); await tick();
     const ex = txt(h.$("ov"));
-    assert.ok(ex.includes("One Year, For Taxes") && ex.includes("Tanks, Log, Supplies And Photos (JSON)"), ex);
+    assert.ok(ex.includes("One Year, For Taxes") && ex.includes("Tanks, Log, Supplies And Photos (Backup File)"), ex);
     h.card.remove();
   }
 

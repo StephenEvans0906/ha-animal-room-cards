@@ -337,7 +337,7 @@ setTimeout(async () => {
     assert.ok(copied.startsWith("Date,Tank,Type") && last().includes("✅ Copied siphon-log-"), "copy works");
     Object.defineProperty(w.navigator, "clipboard", { value: { writeText: async () => { throw new Error("denied"); } }, configurable: true });
     r.getElementById("ex_money_c").click(); await tick();
-    assert.ok(last().includes("⚠️ Couldn't copy: denied"), "copy failure toast");
+    assert.ok(last().includes("⚠️ Couldn't Copy: denied"), "copy failure toast");
     r.getElementById("close").click(); await tick();
     r.getElementById("moneyopen").click(); await tick();
     r.getElementById("moneyexport").click(); await tick();

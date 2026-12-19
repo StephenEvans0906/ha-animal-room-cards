@@ -257,7 +257,7 @@ class RoomCardBase extends HTMLElement {
     // Escape closes the top layer, in the same order as Android Back (the app's goBack)
     this.shadowRoot.addEventListener("keydown", (e) => {
       if (e.key !== "Escape" || e.defaultPrevented) return;
-      const b = ["lecancel", "edcancel", "spcancel", "mvcancel", "close"].map((id) => this.shadowRoot.getElementById(id)).find(Boolean);
+      const b = ["lecancel", "edcancel", "spcancel", "mvcancel", "plhistclose", "close"].map((id) => this.shadowRoot.getElementById(id)).find(Boolean);
       if (!b) return;
       e.preventDefault(); e.stopPropagation();
       this._viaBack = true; try { b.click(); } finally { this._viaBack = false; }
@@ -325,7 +325,7 @@ class RoomCardBase extends HTMLElement {
   async _layoutUndo() {
     const r = await this._script("page_settings_update", { page: this.PAGE, undo: true });
     if (r.ok) { this._state.layoutSaved = false; this._render(); }
-    this._toast(r.ok ? `✅ ${r.summary}` : `⚠️ Couldn't undo: ${r.error}`);
+    this._toast(r.ok ? `✅ ${r.summary}` : `⚠️ Couldn't Undo: ${r.error}`);
   }
 
   // ---- notifications, script calls, undo ----
@@ -381,7 +381,7 @@ class RoomCardBase extends HTMLElement {
   }
   async _undo(eid, idOrIds, more) {
     const u = await this._undoQuiet(eid, idOrIds);
-    if (u.error) { this._toast(`⚠️ Couldn't undo: ${u.error}`); return false; }
+    if (u.error) { this._toast(`⚠️ Couldn't Undo: ${u.error}`); return false; }
     // one toast: a second one would replace the first
     let msg = "";
     if (u.undone.length) {
@@ -424,7 +424,7 @@ class RoomCardBase extends HTMLElement {
     try {
       await this._hass.callService("todo", "add_item", { entity_id: this.DELETED_LIST, item: String(id), description: JSON.stringify({ id, list: kind, deleted: Date.now(), summary: it.summary, v: 1 }) });
       return true;
-    } catch (e) { this._toast(`⚠️ Deleted, but the sync marker didn't save: ${e.message || e}`); return false; }
+    } catch (e) { this._toast(`⚠️ Deleted, But The Change Didn't Save For Syncing: ${e.message || e}`); return false; }
   }
   // a card's extra words for the Deleted toast (what deleting this entry did not do)
   _delNote() { return ""; }
@@ -438,7 +438,7 @@ class RoomCardBase extends HTMLElement {
       // an entry that had changed the tank but could not be put back (its row was renamed or removed since) says so
       const fx = it ? (parse(it.description) || {}).fx : null, changed = !!(fx && typeof fx === "object" && (typeof fx.row === "string" || fx.gear));
       if (!res.warned) this._toast(`🗑️ ${res.head || `Deleted: ${label}`}${res.kept ? ` · ${res.kept}` : res.now ? ` · ${res.now}` : res.reverted ? " · Tank Put Back" : changed && res.reverted === false ? " · Tank Not Changed" : ""}${res.note || ""}${it && !res.head ? this._delNote(eid, it) : ""}`);
-    } catch (e) { this._toast(`⚠️ Couldn't delete: ${e.message || e}`); }
+    } catch (e) { this._toast(`⚠️ Couldn't Delete: ${e.message || e}`); }
     this._delBusy = null;
     this._state.confirmDel = null; this._render();
   }
@@ -1020,9 +1020,14 @@ class RoomCardBase extends HTMLElement {
     const r = this.shadowRoot, ov = r.getElementById("ov");
     // the page behind a popup can't be reached with Tab or a screen reader
     r.querySelectorAll("ha-card").forEach((c) => { if (ov) c.setAttribute("inert", ""); else c.removeAttribute("inert"); });
+    if (!!ov !== !!this._popupOpen) { this._popupOpen = !!ov; try { this.dispatchEvent(new CustomEvent("siphon-popup", { bubbles: true, composed: true, detail: { open: !!ov } })); } catch (e) { /* no events here */ } }
     const go = (sel) => { if (!sel) return false; let el = null; try { el = r.querySelector(sel); } catch (e) { return false; } if (!el || el.disabled) return false; try { el.focus({ preventScroll: true }); } catch (e) { return false; } return true; };
     // a popup just opened: focus goes into it, not back to the page behind
     const intoPopup = ov && (!snap.hadOv || !(snap.focus && snap.focus.inOv));
+    // focus a control asked for by a tap (an edit form opening or closing), or one that was disabled while saving, as soon as it can take it
+    const want = this._wantFocus; if (want && (intoPopup || Date.now() - want.at > 6000)) this._wantFocus = null;
+    if (!intoPopup && this._wantFocus && go(this._wantFocus.sel)) { this._wantFocus = null; return; }
+    if (!intoPopup && snap.focus && !go(snap.focus.sel)) { let gone = null; try { gone = r.querySelector(snap.focus.sel); } catch (e) { /* bad selector */ } if (gone && gone.disabled && snap.focus.inOv) this._wantFocus = { sel: snap.focus.sel, at: Date.now() }; }
     if (!intoPopup && snap.focus && go(snap.focus.sel)) {
       const el = r.activeElement; if (el && snap.focus.from != null) { try { el.setSelectionRange(snap.focus.from, snap.focus.to); } catch (e) { /* not a text box */ } }
       return;
@@ -1138,8 +1143,8 @@ class RoomCardBase extends HTMLElement {
         });
       }
     }));
-    r.querySelectorAll("[data-editlog]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { editLog: el.dataset.editlog, editLogEid: el.dataset.eid, confirmDel: null }); this._skipLe = true; this._render(); }));
-    r.getElementById("lecancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; s.editLog = null; this._render(); });
+    r.querySelectorAll("[data-editlog]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { editLog: el.dataset.editlog, editLogEid: el.dataset.eid, confirmDel: null }); this._skipLe = true; this._wantFocus = { sel: ".logedit input, .logedit select", at: Date.now() }; this._render(); }));
+    r.getElementById("lecancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; const id = s.editLog; s.editLog = null; this._wantFocus = { sel: `[data-editlog="${String(id).replace(/["\\]/g, "\\$&")}"]`, at: Date.now() }; this._render(); });
     r.getElementById("lesave")?.addEventListener("click", () => this._saveLogEdit());
     r.getElementById("layoutundo")?.addEventListener("click", () => this._layoutUndo());
     r.querySelectorAll("[data-nav]").forEach((el) => el.addEventListener("click", () => {
@@ -1182,7 +1187,7 @@ button.wide { width: 100%; margin-top: 10px; }
 .sect.sect-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 details summary.sect { cursor: pointer; }
 .sect2 { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 8px; font-weight: 700; font-size: 1.05em; }
-.sect2 { flex-wrap: wrap; column-gap: 8px; } .sect2 > button { white-space: nowrap; margin-left: auto; }
+.sect2 { flex-wrap: wrap; column-gap: 8px; } .sect2 > button { white-space: normal; margin-left: auto; max-width: 100%; }
 .kv { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--divider-color); font-size: .93em; }
 .kv > span:first-child { color: var(--secondary-text-color); white-space: nowrap; }
 /* Money "By …" rows: on a phone the name always sits on its own line with the figures under it */
@@ -1211,7 +1216,7 @@ label.chk { display: flex; align-items: center; }
 .row2 > label { display: flex; flex-direction: column; justify-content: space-between; min-width: min(100%, calc(8ch + 22px)); }
 .logline { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; padding: 6px 0; border-bottom: 1px solid var(--divider-color); font-size: .9em; }
 .del { background: none; border: 1px solid transparent; color: var(--secondary-text-color); border-radius: 8px; cursor: pointer; padding: 2px 8px; font: inherit; white-space: nowrap; }
-.del.on { color: var(--error-color, #db4437); border-color: var(--error-color, #db4437); font-weight: 600; }
+.del.on { color: var(--error-color, #db4437); border-color: var(--error-color, #db4437); font-weight: 600; white-space: normal; text-align: right; }
 .ask { display: flex; gap: 8px; align-items: stretch; margin-bottom: 10px; }
 .ask textarea { flex: 1; margin-top: 0; resize: vertical; }
 .answer { padding: 12px; border-radius: 12px; background: var(--secondary-background-color); margin-bottom: 12px; line-height: 1.4; }

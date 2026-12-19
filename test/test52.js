@@ -40,7 +40,7 @@ const DATA = { "todo.fish_tanks": tanks, "todo.fish_log": log, "todo.fish_notes"
     assert.ok(/\.row2 > label \{ display: flex; flex-direction: column; justify-content: space-between; min-width: min\(100%, calc\(8ch \+ 22px\)\); \}/.test(style), "R1 10b: side-by-side inputs line up when a label wraps");
     assert.ok(/\.kv > span:first-child \{[^}]*nowrap/.test(style) && !/\.kv span:first-child \{[^}]*nowrap/.test(style), "N4: only the kv key is nowrap, not nested value spans");
     assert.ok(/@media \(max-width: 480px\) \{ \.kv\.kv-stack \{ flex-direction: column;/.test(style) && SHARED.includes('<div class="kv kv-stack">'), "R1: Money By Tank rows all stack the same way on a phone");
-    assert.ok(/\.sect2 > button \{ white-space: nowrap; margin-left: auto; \}/.test(style), "section heading buttons drop under the heading instead of squeezing");
+    assert.ok(/\.sect2 > button \{ white-space: normal; margin-left: auto; max-width: 100%; \}/.test(style), "section heading buttons drop under the heading instead of squeezing");
     const theme = ARC.slice(ARC.indexOf("const F_THEME = `"));
     assert.ok(/\.modal \{ container-type: inline-size; \}/.test(theme), "fish popups are size containers");
     assert.ok(/@container \(max-width: 40ch\)/.test(theme) && !/@media \(max-width: 400px\)/.test(theme), "N3/N4: Edit Tank rows switch to two lines by popup width in ch (follows text size, also Android font scale)");

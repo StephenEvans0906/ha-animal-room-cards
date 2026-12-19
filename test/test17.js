@@ -142,7 +142,7 @@ setTimeout(async () => {
     failSecondLog = false;
     r.getElementById("close")?.click(); await tick();
 
-    // 3. Name picker in log form (loss/sale/count) + " · no livestock count changed"
+    // 3. Name picker in log form (loss/sale/count) + " · No Livestock Count Changed"
     r.querySelector("[data-open='t1']").click(); await tick();
     r.getElementById("ev").value = "loss"; r.getElementById("ev").dispatchEvent(new w.Event("change")); await tick();
     const sel = r.getElementById("f_what_sel");
@@ -151,7 +151,7 @@ setTimeout(async () => {
     toasts.length = 0;
     r.getElementById("f_count").value = "1";
     r.getElementById("logbtn").click(); await tick();
-    assert.ok(toasts[0] && !toasts[0].message.includes("no livestock count changed"), "matched livestock name has no suffix");
+    assert.ok(toasts[0] && !toasts[0].message.includes("No Livestock Count Changed"), "matched livestock name has no suffix");
 
     sel.value = "__other__"; sel.dispatchEvent(new w.Event("change")); await tick();
     assert.ok(r.getElementById("f_what"), "Other reveals free-text f_what");
@@ -159,7 +159,7 @@ setTimeout(async () => {
     r.getElementById("f_count").value = "1";
     toasts.length = 0;
     r.getElementById("logbtn").click(); await tick();
-    assert.ok(toasts[0] && toasts[0].message.includes(" · no livestock count changed"), "unmatched Other name appends suffix: " + (toasts[0] && toasts[0].message));
+    assert.ok(toasts[0] && toasts[0].message.includes(" · No Livestock Count Changed"), "unmatched Other name appends suffix: " + (toasts[0] && toasts[0].message));
     r.getElementById("close").click(); await tick();
 
     // 2. Rack water change on Shrimp group

@@ -258,7 +258,7 @@ class RoomCardBase extends HTMLElement {
     // Escape closes the top layer, in the same order as Android Back (the app's goBack)
     this.shadowRoot.addEventListener("keydown", (e) => {
       if (e.key !== "Escape" || e.defaultPrevented) return;
-      const b = ["lecancel", "edcancel", "spcancel", "mvcancel", "close"].map((id) => this.shadowRoot.getElementById(id)).find(Boolean);
+      const b = ["lecancel", "edcancel", "spcancel", "mvcancel", "plhistclose", "close"].map((id) => this.shadowRoot.getElementById(id)).find(Boolean);
       if (!b) return;
       e.preventDefault(); e.stopPropagation();
       this._viaBack = true; try { b.click(); } finally { this._viaBack = false; }
@@ -326,7 +326,7 @@ class RoomCardBase extends HTMLElement {
   async _layoutUndo() {
     const r = await this._script("page_settings_update", { page: this.PAGE, undo: true });
     if (r.ok) { this._state.layoutSaved = false; this._render(); }
-    this._toast(r.ok ? `✅ ${r.summary}` : `⚠️ Couldn't undo: ${r.error}`);
+    this._toast(r.ok ? `✅ ${r.summary}` : `⚠️ Couldn't Undo: ${r.error}`);
   }
 
   // ---- notifications, script calls, undo ----
@@ -382,7 +382,7 @@ class RoomCardBase extends HTMLElement {
   }
   async _undo(eid, idOrIds, more) {
     const u = await this._undoQuiet(eid, idOrIds);
-    if (u.error) { this._toast(`⚠️ Couldn't undo: ${u.error}`); return false; }
+    if (u.error) { this._toast(`⚠️ Couldn't Undo: ${u.error}`); return false; }
     // one toast: a second one would replace the first
     let msg = "";
     if (u.undone.length) {
@@ -425,7 +425,7 @@ class RoomCardBase extends HTMLElement {
     try {
       await this._hass.callService("todo", "add_item", { entity_id: this.DELETED_LIST, item: String(id), description: JSON.stringify({ id, list: kind, deleted: Date.now(), summary: it.summary, v: 1 }) });
       return true;
-    } catch (e) { this._toast(`⚠️ Deleted, but the sync marker didn't save: ${e.message || e}`); return false; }
+    } catch (e) { this._toast(`⚠️ Deleted, But The Change Didn't Save For Syncing: ${e.message || e}`); return false; }
   }
   // a card's extra words for the Deleted toast (what deleting this entry did not do)
   _delNote() { return ""; }
@@ -439,7 +439,7 @@ class RoomCardBase extends HTMLElement {
       // an entry that had changed the tank but could not be put back (its row was renamed or removed since) says so
       const fx = it ? (parse(it.description) || {}).fx : null, changed = !!(fx && typeof fx === "object" && (typeof fx.row === "string" || fx.gear));
       if (!res.warned) this._toast(`🗑️ ${res.head || `Deleted: ${label}`}${res.kept ? ` · ${res.kept}` : res.now ? ` · ${res.now}` : res.reverted ? " · Tank Put Back" : changed && res.reverted === false ? " · Tank Not Changed" : ""}${res.note || ""}${it && !res.head ? this._delNote(eid, it) : ""}`);
-    } catch (e) { this._toast(`⚠️ Couldn't delete: ${e.message || e}`); }
+    } catch (e) { this._toast(`⚠️ Couldn't Delete: ${e.message || e}`); }
     this._delBusy = null;
     this._state.confirmDel = null; this._render();
   }
@@ -1021,9 +1021,14 @@ class RoomCardBase extends HTMLElement {
     const r = this.shadowRoot, ov = r.getElementById("ov");
     // the page behind a popup can't be reached with Tab or a screen reader
     r.querySelectorAll("ha-card").forEach((c) => { if (ov) c.setAttribute("inert", ""); else c.removeAttribute("inert"); });
+    if (!!ov !== !!this._popupOpen) { this._popupOpen = !!ov; try { this.dispatchEvent(new CustomEvent("siphon-popup", { bubbles: true, composed: true, detail: { open: !!ov } })); } catch (e) { /* no events here */ } }
     const go = (sel) => { if (!sel) return false; let el = null; try { el = r.querySelector(sel); } catch (e) { return false; } if (!el || el.disabled) return false; try { el.focus({ preventScroll: true }); } catch (e) { return false; } return true; };
     // a popup just opened: focus goes into it, not back to the page behind
     const intoPopup = ov && (!snap.hadOv || !(snap.focus && snap.focus.inOv));
+    // focus a control asked for by a tap (an edit form opening or closing), or one that was disabled while saving, as soon as it can take it
+    const want = this._wantFocus; if (want && (intoPopup || Date.now() - want.at > 6000)) this._wantFocus = null;
+    if (!intoPopup && this._wantFocus && go(this._wantFocus.sel)) { this._wantFocus = null; return; }
+    if (!intoPopup && snap.focus && !go(snap.focus.sel)) { let gone = null; try { gone = r.querySelector(snap.focus.sel); } catch (e) { /* bad selector */ } if (gone && gone.disabled && snap.focus.inOv) this._wantFocus = { sel: snap.focus.sel, at: Date.now() }; }
     if (!intoPopup && snap.focus && go(snap.focus.sel)) {
       const el = r.activeElement; if (el && snap.focus.from != null) { try { el.setSelectionRange(snap.focus.from, snap.focus.to); } catch (e) { /* not a text box */ } }
       return;
@@ -1139,8 +1144,8 @@ class RoomCardBase extends HTMLElement {
         });
       }
     }));
-    r.querySelectorAll("[data-editlog]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { editLog: el.dataset.editlog, editLogEid: el.dataset.eid, confirmDel: null }); this._skipLe = true; this._render(); }));
-    r.getElementById("lecancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; s.editLog = null; this._render(); });
+    r.querySelectorAll("[data-editlog]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { editLog: el.dataset.editlog, editLogEid: el.dataset.eid, confirmDel: null }); this._skipLe = true; this._wantFocus = { sel: ".logedit input, .logedit select", at: Date.now() }; this._render(); }));
+    r.getElementById("lecancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; const id = s.editLog; s.editLog = null; this._wantFocus = { sel: `[data-editlog="${String(id).replace(/["\\]/g, "\\$&")}"]`, at: Date.now() }; this._render(); });
     r.getElementById("lesave")?.addEventListener("click", () => this._saveLogEdit());
     r.getElementById("layoutundo")?.addEventListener("click", () => this._layoutUndo());
     r.querySelectorAll("[data-nav]").forEach((el) => el.addEventListener("click", () => {
@@ -1183,7 +1188,7 @@ button.wide { width: 100%; margin-top: 10px; }
 .sect.sect-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 details summary.sect { cursor: pointer; }
 .sect2 { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 8px; font-weight: 700; font-size: 1.05em; }
-.sect2 { flex-wrap: wrap; column-gap: 8px; } .sect2 > button { white-space: nowrap; margin-left: auto; }
+.sect2 { flex-wrap: wrap; column-gap: 8px; } .sect2 > button { white-space: normal; margin-left: auto; max-width: 100%; }
 .kv { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--divider-color); font-size: .93em; }
 .kv > span:first-child { color: var(--secondary-text-color); white-space: nowrap; }
 /* Money "By …" rows: on a phone the name always sits on its own line with the figures under it */
@@ -1212,7 +1217,7 @@ label.chk { display: flex; align-items: center; }
 .row2 > label { display: flex; flex-direction: column; justify-content: space-between; min-width: min(100%, calc(8ch + 22px)); }
 .logline { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; padding: 6px 0; border-bottom: 1px solid var(--divider-color); font-size: .9em; }
 .del { background: none; border: 1px solid transparent; color: var(--secondary-text-color); border-radius: 8px; cursor: pointer; padding: 2px 8px; font: inherit; white-space: nowrap; }
-.del.on { color: var(--error-color, #db4437); border-color: var(--error-color, #db4437); font-weight: 600; }
+.del.on { color: var(--error-color, #db4437); border-color: var(--error-color, #db4437); font-weight: 600; white-space: normal; text-align: right; }
 .ask { display: flex; gap: 8px; align-items: stretch; margin-bottom: 10px; }
 .ask textarea { flex: 1; margin-top: 0; resize: vertical; }
 .answer { padding: 12px; border-radius: 12px; background: var(--secondary-background-color); margin-bottom: 12px; line-height: 1.4; }
@@ -2922,7 +2927,7 @@ class ReptileRoomCard extends RoomCardBase {
         s.busy = "buy"; this._render();
         const res = await this._script("reptile_update", { animal: what, changes: ch, add: true });
         s.busy = null;
-        if (!res.ok) { this._toast(`⚠️ Not added: ${res.error}`); this._render(); return; }
+        if (!res.ok) { this._toast(`⚠️ Not Added: ${res.error}`); this._render(); return; }
         if (price > 0) {
           const e = { type: "expense", what: `Bought ${what}${ch.species ? ` (${ch.species.split("(")[0].trim()})` : ""}`, price, cat: "Animal", animal: what };
           if (note) e.note = note; if (date && date !== todayStr()) e.date = date;
@@ -3873,12 +3878,23 @@ class FishRoomCard extends RoomCardBase {
   _pro() { const c = this._config || {}; return !c.pro_gate || !!(window.SiphonPro && window.SiphonPro.active); }
   _proYears() { return this._pro(); }
   _freeTanks() { const n = +((this._config || {}).free_tanks); return Number.isInteger(n) && n > 0 ? n : 5; }
-  _activeTankCount() { return this._items(F_TANKS).filter((it) => { const d = parse(it.description); return !(d && (d.archived || d.sample === true)); }).length; } // sample tanks never count toward the free limit
+  // sample tanks never count while they are still the untouched samples; a renamed one, or one with a real entry, counts
+  // like any tank. An unreadable record is not a tank: it can't be archived, so it must not use up a slot.
+  _activeTankCount() { return this._tanksForLimit().length; }
+  _tanksForLimit() {
+    const logs = this._items(F_LOG).map((l) => parse(l.description) || {});
+    return this._items(F_TANKS).filter((it) => {
+      const d = parse(it.description);
+      if (!d || !d.id || d.archived) return false; // (no id: unreadable, and Archive can't find it)
+      if (d.sample !== true) return true;
+      return !/^Sample: /.test(String(it.summary || "")) || logs.some((x) => x.tankId === d.id && x.sample !== true);
+    });
+  }
   _atTankLimit() { return !this._pro() && this._activeTankCount() >= this._freeTanks(); }
   _proLimitHtml() {
-    const n = this._freeTanks(), have = this._activeTankCount();
+    const n = this._freeTanks(), have = this._activeTankCount(), planned = this._tanksForLimit().filter((it) => (parse(it.description) || {}).planned).length;
     return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">⭐ Siphon Pro</div><button class="x" id="close" aria-label="Close">✕</button></div>
-      <div>Siphon Free covers ${n} tanks, and you have ${have} active. Siphon Pro unlocks unlimited tanks, past years in Money and phone reminders, for one payment.</div>
+      <div>Siphon Free covers ${n} tanks, and you have ${have} active${planned ? ` (${planned} planned)` : ""}. Siphon Pro unlocks unlimited tanks, past years in Money and phone reminders, for one payment.</div>
       <div class="muted small" style="margin-top:8px">Or archive a tank you no longer use to free a slot: open the tank and tap Archive at the bottom. Archived tanks keep all their history.</div>
       <button class="primary wide" id="getpro" style="margin-top:12px">⭐ Get Siphon Pro</button>
       <button class="link wide" id="gotanks" style="margin-top:6px">🗄️ Go To My Tanks</button></div></div>`;
@@ -5317,7 +5333,7 @@ class FishRoomCard extends RoomCardBase {
       await this._tombstone(F_SUP, it);
       this._toast(`🗑️ Deleted: ${sup.name}`);
       Object.assign(s, { modal: null, supEdit: null, confirmSupDel: null });
-    } catch (e) { this._toast(`⚠️ Couldn't delete: ${e.message || e}`); }
+    } catch (e) { this._toast(`⚠️ Couldn't Delete: ${e.message || e}`); }
     this._render();
   }
   // ---- photos (kept on this device, see ARC.photos in shared.js) ----
@@ -5647,9 +5663,9 @@ class FishRoomCard extends RoomCardBase {
     const row = (title, sub, id, extra = "") => `<div class="kv"><span>${title}<br><span class="muted small">${sub}</span>${extra}</span><span><button class="primary small" id="${id}">${app ? "Share" : "Download"}</button><br><button class="link small" id="${id}_c">Copy</button></span></div>`;
     return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Export</div><button class="x" id="close" aria-label="Close">✕</button></div>
       <div class="msub">Spreadsheet files (CSV) open in Excel, Google Sheets or Numbers.</div>
-      ${row("Full Log", `Every entry, one row each (${logs.length})`, "ex_log")}
+      ${row("Full Log", `Every Entry, One Row Each (${logs.length})`, "ex_log")}
       ${row("Sales &amp; Purchases", "One Year, For Taxes", "ex_money", `<select id="ex_year" aria-label="Year">${years.map((y) => `<option ${y === yr ? "selected" : ""}>${y}</option>`).join("")}</select>`)}
-      ${row("Full Backup", this._hass && this._hass.local ? "Tanks, Log, Supplies And Photos (JSON)" : "Tanks, Log, Supplies And Page Settings (JSON)", "ex_json")}
+      ${row("Full Backup", this._hass && this._hass.local ? "Tanks, Log, Supplies And Photos (Backup File)" : "Tanks, Log, Supplies And Page Settings (Backup File)", "ex_json")}
       ${window.ARC.photos.available() ? `<div class="muted small" style="margin-top:10px">Photos Stay On This Device (Included In Exported Backups)</div><div id="phorph" aria-live="polite"></div>` : ""}
       ${app ? "" : `<div class="muted small" style="margin-top:10px">If a download doesn't start in the Home Assistant app, tap Copy and paste it into a note or email.</div>`}
     </div></div>`;
@@ -5685,7 +5701,7 @@ class FishRoomCard extends RoomCardBase {
     const save = window.ARC && window.ARC.saveFile;
     if (save) {
       try { const msg = await save({ name, text, mime }); this._toast(`✅ ${msg || `Saved ${name}`}`); }
-      catch (e) { this._toast(`⚠️ Couldn't share ${name}: ${e.message || e}. Try Copy.`); }
+      catch (e) { this._toast(`⚠️ Couldn't Share ${name}: ${e.message || e}. Try Copy.`); }
       return;
     }
     try {
@@ -5695,14 +5711,14 @@ class FishRoomCard extends RoomCardBase {
       this.shadowRoot.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 10000);
       this._toast(`✅ Downloaded ${name}`);
-    } catch (e) { this._toast(`⚠️ Couldn't download: ${e.message || e}. Try Copy.`); }
+    } catch (e) { this._toast(`⚠️ Couldn't Download: ${e.message || e}. Try Copy.`); }
   }
   async _copy({ name, text }) {
     // the phone app sets window.ARC.copyText (Android's own clipboard); browsers use navigator.clipboard
     const copy = window.ARC && window.ARC.copyText;
     if (text.startsWith(BOM)) text = text.slice(1);
     try { await (copy ? copy(text) : navigator.clipboard.writeText(text)); this._toast(`✅ Copied ${name}`); }
-    catch (e) { this._toast(`⚠️ Couldn't copy: ${e.message || e}`); }
+    catch (e) { this._toast(`⚠️ Couldn't Copy: ${e.message || e}`); }
   }
   // one tank that can't be drawn must not stop the page
   _tile(t) {
@@ -5889,7 +5905,7 @@ class FishRoomCard extends RoomCardBase {
       const popHtml = t.group === "Shrimp" && !t.planned && t.est != null
         ? `<div class="kv"><span>Estimate</span><span>≈${Math.max(t.est, 0)} (from ${esc(t.estFrom)}, plus added/born, minus sold/lost)</span></div>`
         : "";
-      const qLine = (x) => { const q = t.quar.find((y) => y.name === x.name); return !q || !q.since || zeroRow(x) ? "" : `<br><span class="small ${q.done ? "muted" : "warnc"}">${q.done ? "✅ Quarantine Done" : `🩺 Clear On ${esc(pretty(q.clear))}`}</span><br><span class="muted small">In Since ${esc(pretty(q.since))}${q.done ? "" : ` · Day ${q.day} Of ${t.qDays}`}</span>`; };
+      const qLine = (x) => { const q = t.quar.find((y) => y.name === x.name); return !q || !q.since || zeroRow(x) || t.archived ? "" : `<br><span class="small ${q.done ? "muted" : "warnc"}">${q.done ? "✅ Quarantine Done" : `🩺 Clear On ${esc(pretty(q.clear))}`}</span><br><span class="muted small">In Since ${esc(pretty(q.since))}${q.done ? "" : ` · Day ${q.day} Of ${t.qDays}`}</span>`; };
       const lsHtml = (t.quarantine === true && !t.planned ? `<div class="muted small">🩺 Quarantine Tank: ${t.qDays} Days From Each Added / Move In.</div>` : "") + (t.livestock.length ? t.livestock.map((x, i) => { const pk = window.ARC.photos.rowKey(t.id, this._phRid(t, x)); const hi = s.hiLs && ((x.base && x.base.rid && s.hiLs.rid === x.base.rid) || (!s.hiLs.rid && s.hiLs.name === x.name)); return zeroRow(x) ? `<div class="kv muted${hi ? " hirow" : ""}"><span>${this._phThumb(pk, "", x.name)}${esc(x.name)}</span><span>0 · Moved / Sold Out ${this._phBtn(pk, x.name)}</span></div>` : `<div class="kv${hi ? " hirow" : ""}"${hi ? ' aria-current="true"' : ""}><span>${this._phThumb(pk, "", x.name)}${esc(x.name)}</span><span>${x.count == null ? `<span class="muted">Not Counted</span>` : esc(x.count)} ${this._phBtn(pk, x.name)}${qLine(x)}</span></div>`; }).join("") + `<div class="muted small">Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.</div>` : `<div class="muted small">No livestock listed. ✏️ Edit to add.</div>`);
       const gearHtml = t.gear.map((g) => `<div class="kv gear"><span>${esc(g.name)}<br><span class="muted small">${esc(GEAR_LABEL[g.kind] || g.kind || "")}${g.every ? ` · Every ${esc(g.every)} Day${+g.every === 1 ? "" : "s"}` : g.every === 0 ? " · No Schedule" : ""}</span></span><span>${g.last ? `Cleaned ${esc(agoT(g.last))}` : g.every ? `<span class="muted">Never Logged</span>` : ""}${g.next ? `<br><span class="${g.late ? "neg" : g.due ? "warnc" : "muted"} small">${g.late ? `Overdue ${-g.left}d` : g.due ? "Due Today" : `Due In ${g.left}d`}</span>` : ""}
         ${g.every ? `<br><button class="primary small" data-gear="${esc(g.name)}" ${busy ? "disabled" : ""}>✓ Cleaned</button>` : ""}</span></div>`).join("");
@@ -5955,7 +5971,7 @@ class FishRoomCard extends RoomCardBase {
       ${this._headHtml({
         titleHtml: `🐟 ${esc(this._lbl("title", (this._config && this._config.title) || "Fish Room"))}`,
         summary: dueTxt || (tanks.length ? "All Tanks Current" : "Welcome"),
-        subDef: tanks.length ? `${live.length} tank${live.length === 1 ? "" : "s"}${planned.length ? ` + ${planned.length} planned` : ""}. Tap one to log or see its setup.` : "No tanks yet.",
+        subDef: tanks.length ? `${live.length} tank${live.length === 1 ? "" : "s"}${planned.length ? ` + ${planned.length} planned` : ""}. Tap one to log or see its setup.` : "No Tanks Yet.",
         extraBtn: `<button class="primary alt" id="searchbtn" aria-label="Search">🔍</button><button class="primary alt" id="addtankbtn">${esc(this._lbl("addtank", "➕ Tank"))}</button>`,
       })}
       ${sampleBanner}
@@ -5965,7 +5981,7 @@ class FishRoomCard extends RoomCardBase {
         ["groups", body],
         ["planned", plannedHtml],
         ["supplies", suppliesHtml],
-        ["general", generalSales.length ? `${this._sect("Not Tied To A Tank", { major: true })}${this._logList(F_LOG, generalSales, { tanksById, hideTank: true, noEdit: s.modal === "money" || s.modal === "search" })}` : ""],
+        ["general", generalSales.length ? `${this._sect("General Purchases & Sales", { major: true })}${this._logList(F_LOG, generalSales, { tanksById, hideTank: true, noEdit: s.modal === "money" || s.modal === "search" })}` : ""],
         ["archived", this._archivedHtml(archived.map((x) => ({ key: x.uid, name: x.name })))],
       ])}
       <div style="text-align:right;margin-top:12px"><button class="link small" id="exportopen">⬇️ Export</button></div>
@@ -6256,7 +6272,7 @@ class FishRoomCard extends RoomCardBase {
       const matched = usePick && ((d.what && names.includes(d.what)) || only);
       const over = matched && (ev === "loss" || ev === "sale") && (!d.date || d.date === todayStr()) ? this._overCount(t, d.what || only, d.count) : ""; if (over) { this._toast(over); return; }
       const makesRow = !matched && F_PICK_NEW.includes(ev) && d.what && d.count;
-      const suffix = !usePick || ev === "molt" ? "" : matched ? this._countNote(t, ev, d.what || only, d.count) : makesRow ? ` · ${d.what} Added To This Tank's Livestock` : " · no livestock count changed";
+      const suffix = !usePick || ev === "molt" ? "" : matched ? this._countNote(t, ev, d.what || only, d.count) : makesRow ? ` · ${d.what} Added To This Tank's Livestock` : " · No Livestock Count Changed";
       if (await this._logVia("fish_log", d, key, F_LOG, suffix)) {
         // clear the log form only (an entry being edited below, or the Ask box, keeps what was typed) and put its date back on today
         this._skipIds = /^(f_|fnote$|fdate$)/; s.whatSel = null; s.fcatSet = false; s.catOpen = false; s.trimSel = []; s.tDosed = null;
@@ -6416,6 +6432,7 @@ select:focus, input:focus, textarea:focus { outline: none; border-color: var(--t
 .kv, .logline { border-bottom-color: rgba(124,196,255,.10); }
 button.money, .money { background: linear-gradient(135deg, rgba(63,200,192,.10), rgba(124,196,255,.05)); border: 1px solid var(--t-line); color: var(--t-ink); }
 .money .big { color: #e9fbff; }
+.money .muted { color: #a9c8d3; }
 .pos { color: var(--t-ok); } .neg { color: var(--t-late); } .warnc { color: var(--t-warn); }
 .answer, .notes { background: rgba(124,196,255,.06); border: 1px solid var(--t-line); }
 .link { color: var(--t-sky); }
@@ -6440,7 +6457,7 @@ button.money, .money { background: linear-gradient(135deg, rgba(63,200,192,.10),
 /* phone layout: nothing spills out of a popup, small popups use the same text sizes as the tank popup */
 .modal.small { font-size: 1em; }
 .modal.small .kv .small { font-size: .86em; }
-.quick .qb { white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
+.quick .qb { white-space: normal; overflow-wrap: anywhere; hyphens: auto; line-height: 1.25; }
 .quick.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .tstat.quiet { font-weight: 500; opacity: .7; }
 /* photos */
