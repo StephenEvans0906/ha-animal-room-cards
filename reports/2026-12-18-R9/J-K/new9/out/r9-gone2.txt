@@ -1,0 +1,48 @@
+OK    M1 phone removes Otocinclus; ha Added 1 then removes it too [phone record wins]: Guppy 7
+      toast [] · ids ["r-t-guppy"] · gone r-ids [r-t-otocinclus]
+OK    M1 phone removes Otocinclus; ha Added 1 then removes it too [ha record wins]: Guppy 7
+      toast [] · ids ["r-t-guppy"] · gone r-ids [r-t-otocinclus]
+OK    M2 ha removes Otocinclus; phone Added 1 then removes it too [phone record wins]: Guppy 7
+      toast [] · ids ["r-t-guppy"] · gone r-ids [r-t-otocinclus]
+OK    M2 ha removes Otocinclus; phone Added 1 then removes it too [ha record wins]: Guppy 7
+      toast [] · ids ["r-t-guppy"] · gone r-ids [r-t-otocinclus]
+OK    M3 both remove Otocinclus, no logs [phone record wins]: Guppy 7
+      toast [] · ids ["r-t-guppy"] · gone r-ids [r-t-otocinclus]
+OK    M3 both remove Otocinclus, no logs [ha record wins]: Guppy 7
+      toast [] · ids ["r-t-guppy"] · gone r-ids [r-t-otocinclus]
+OK    M4 phone removes Otocinclus, re-adds Otocinclus 4 in Edit Tank; ha Added 1 on the old row after [phone record wins]: Guppy 7, Otocinclus 4, Otocinclus 2 1
+      toast ["Kept Otocinclus 2 In T (Logged Since It Was Removed)"] · ids ["r-t-guppy","r-t-otocinclus-tmxt6djnk1","r-t-otocinclus"] · gone r-ids []
+WRONG M4 phone removes Otocinclus, re-adds Otocinclus 4 in Edit Tank; ha Added 1 on the old row after [ha record wins]: Guppy 7, Otocinclus 5, Otocinclus 5   (want Guppy 7, Otocinclus 4, Otocinclus 2 1)
+      toast ["Kept Otocinclus In T (Logged Since It Was Removed)"] · ids ["r-t-guppy","r-t-otocinclus","r-t-otocinclus-tmxt6drdc1"] · gone r-ids []
+OK    M5 phone removes, re-adds, removes Otocinclus again; ha Added 1 on the old row after [phone record wins]: Guppy 7, Otocinclus 1
+      toast ["Kept Otocinclus In T (Logged Since It Was Removed)"] · ids ["r-t-guppy","r-t-otocinclus"] · gone r-ids [r-t-otocinclus-tmxt6dz341]
+OK    M5 phone removes, re-adds, removes Otocinclus again; ha Added 1 on the old row after [ha record wins]: Guppy 7, Otocinclus 1
+      toast ["Kept Otocinclus In T (Logged Since It Was Removed)"] · ids ["r-t-guppy","r-t-otocinclus"] · gone r-ids [r-t-otocinclus-tmxt6e7ko1]
+OK    M6 phone removes Otocinclus + renames Guppy → Otocinclus (one save); ha Added 1 Otocinclus after [phone record wins]: Otocinclus 7, Otocinclus 2 1
+      toast ["Kept Otocinclus 2 In T (Logged Since It Was Removed)"] · ids ["r-t-guppy","r-t-otocinclus"] · gone r-ids []
+WRONG M6 phone removes Otocinclus + renames Guppy → Otocinclus (one save); ha Added 1 Otocinclus after [ha record wins]: Guppy 7, Otocinclus 1   (want Otocinclus 7, Otocinclus 2 1)
+      toast ["Kept Otocinclus In T (Logged Since It Was Removed)","Kept The Name Guppy In T: Otocinclus Is Taken"] · ids ["r-t-guppy","r-t-otocinclus"] · gone r-ids []
+OK    M7 phone removes Otocinclus; ha renames it Oto Cat and logs Added 1 Oto Cat after [phone record wins]: Guppy 7, Oto Cat 1
+      toast ["Kept Oto Cat In T (Logged Since It Was Removed)"] · ids ["r-t-guppy","r-t-otocinclus"] · gone r-ids []
+OK    M7 phone removes Otocinclus; ha renames it Oto Cat and logs Added 1 Oto Cat after [ha record wins]: Guppy 7, Oto Cat 1
+      toast ["Kept Oto Cat In T (Logged Since It Was Removed)"] · ids ["r-t-guppy","r-t-otocinclus"] · gone r-ids []
+OK    M8 phone removes Otocinclus and Guppy; ha Added 1 on each after [phone record wins]: Guppy 7, Otocinclus 1, Guppy 2 1
+      toast ["Kept Otocinclus In T (Logged Since It Was Removed)","Kept Guppy 2 In T (Logged Since It Was Removed)"] · ids ["r-t-guppy-app1797609735000","r-t-otocinclus","r-t-guppy"] · gone r-ids []
+OK    M8 phone removes Otocinclus and Guppy; ha Added 1 on each after [ha record wins]: Guppy 7, Otocinclus 1
+      toast ["Kept Guppy In T (Logged Since It Was Removed)","Kept Otocinclus In T (Logged Since It Was Removed)"] · ids ["r-t-guppy","r-t-otocinclus"] · gone r-ids []
+OK    M9 phone removes Otocinclus; ha Added 1; phone then adds a new Otocinclus 5 in Edit Tank [phone record wins]: Guppy 7, Otocinclus 5, Otocinclus 2 1
+      toast ["Kept Otocinclus 2 In T (Logged Since It Was Removed)"] · ids ["r-t-guppy","r-t-otocinclus-tmxt6fkyg1","r-t-otocinclus"] · gone r-ids []
+WRONG M9 phone removes Otocinclus; ha Added 1; phone then adds a new Otocinclus 5 in Edit Tank [ha record wins]: Guppy 7, Otocinclus 5, Otocinclus 5   (want Guppy 7, Otocinclus 5, Otocinclus 2 1)
+      toast ["Kept Otocinclus In T (Logged Since It Was Removed)"] · ids ["r-t-guppy","r-t-otocinclus","r-t-otocinclus-tmxt6fso81"] · gone r-ids []
+WRONG M10 ha removes Otocinclus + renames Guppy → Otocinclus; phone Added 1 Otocinclus after [phone record wins]: Guppy 7, Otocinclus 1   (want Otocinclus 7, Otocinclus 2 1)
+      toast ["Kept Otocinclus In T (Logged Since It Was Removed)"] · ids ["r-t-guppy","r-t-otocinclus"] · gone r-ids []
+OK    M10 ha removes Otocinclus + renames Guppy → Otocinclus; phone Added 1 Otocinclus after [ha record wins]: Otocinclus 7, Otocinclus 2 1
+      toast ["Kept Otocinclus 2 In T (Logged Since It Was Removed)"] · ids ["r-t-guppy","r-t-otocinclus"] · gone r-ids []
+OK    M11 phone removes Otocinclus; ha removes it too, then logs Added 1 Otocinclus (a new row there) [phone record wins]: Guppy 7, Otocinclus 1
+      toast [] · ids ["r-t-guppy","r-t-otocinclus-app1797609787000"] · gone r-ids [r-t-otocinclus]
+OK    M11 phone removes Otocinclus; ha removes it too, then logs Added 1 Otocinclus (a new row there) [ha record wins]: Guppy 7, Otocinclus 1
+      toast [] · ids ["r-t-guppy","r-t-otocinclus-app1797609796000"] · gone r-ids [r-t-otocinclus]
+OK    M12 phone removes Otocinclus; ha Added 1, Loss 1 after it (row back at 0) [phone record wins]: Guppy 7, Otocinclus 0
+      toast ["Kept Otocinclus In T (Logged Since It Was Removed)"] · ids ["r-t-guppy","r-t-otocinclus"] · gone r-ids []
+OK    M12 phone removes Otocinclus; ha Added 1, Loss 1 after it (row back at 0) [ha record wins]: Guppy 7, Otocinclus 0
+      toast ["Kept Otocinclus In T (Logged Since It Was Removed)"] · ids ["r-t-guppy","r-t-otocinclus"] · gone r-ids []

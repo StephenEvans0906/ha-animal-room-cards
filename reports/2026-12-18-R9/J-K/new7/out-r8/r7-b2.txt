@@ -1,0 +1,20 @@
+OK    A dashboard deletes old Added 5 on Neon (first touch), phone Added 2 Otto later; sync: "5 | 5 · Otto 5 | 5"
+      delete: 2026-02-01 · added · Neon · 5 · notes ["Recounted Neon In T: 10 → 5"] · HA Neon base {"rid":"r-t-neon","n":0,"ids":[],"own":["e1","e2"]}
+OK    A  second sync, nothing new: "5 | 5"
+      notes []
+OK    B phone deletes old Added 5 on Neon, dashboard Added 2 Otto later; sync: "5 | 5 · Otto 5 | 5"
+      notes ["Recounted Neon In T: 10 → 5"]
+OK    C dashboard deletes old Added 5 on Neon, phone Edit Tank (water change days) later; sync: "5 | 5"
+      wcDays 3 · notes ["Recounted Neon In T: 10 → 5"]
+OK    D dashboard edits old Added 5 → 1 on Neon (first touch), phone Added 2 Otto later; sync: "6 | 6"
+      notes ["Recounted Neon In T: 10 → 6"]
+OK    E dashboard Sale 3 Neon (first touch), phone Loss 1 Otto later; sync: "7 | 7 · Otto 2 | 2"
+      notes ["Recounted Neon In T: 10 → 7"]
+OK    F dashboard deletes old Added 5, phone Sale 1 Neon later (both touch); sync: "4 | 4"
+      notes ["Recounted Neon In T: 9 → 4"]
+OK    G dashboard deletes Neon's old Added 5, phone deletes Otto's old Added 3 later; sync: "5 | 5 · Otto 0 | 0"
+      notes ["Recounted Neon In T: 10 → 5"]
+OK    H two rounds of A (second: the other old Added 5 deleted on the dashboard): "0 | 0 · Otto 6 | 6"
+      notes ["Recounted Neon In T: 5 → 0"]
+OK    I phone deletes old Added 5 on Neon, dashboard Sale 1 Otto later; sync: "5 | 5 · Otto 2 | 2"
+      notes ["Recounted Neon In T: 10 → 5"]

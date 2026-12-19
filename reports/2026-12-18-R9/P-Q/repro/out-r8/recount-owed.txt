@@ -1,0 +1,6 @@
+A. cut off: phone Neon 8 · recount-owed.json written · recounts so far 0
+   network back, Sync Now, wait 6 s, Sync Now x2: recounts 2 then 0 more · phone Neon 7 · HA Neon 7 · owed file now ""
+control (no drop): one Sync Now, wait 6 s: recounts 2 · phone Neon 7 · HA Neon 7
+B. killed after the cut-off, opened again signed in: recounts at start 2 · phone Neon 7 · HA Neon 7 · owed file "" · toast "↩️ After Sync: Recounted Neon In Planted 29: 9 → 7"
+   then Sync Now: recounts 0 · phone Neon 7 · HA Neon 7
+C. killed after the cut-off, opened again signed out: recounts at start 1 · phone Neon 7 · HA Neon 8 · owed file "" · toast "↩️ After Sync: Recounted Neon In Planted 29: 9 → 7"

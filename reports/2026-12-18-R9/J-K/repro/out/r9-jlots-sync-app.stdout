@@ -1,0 +1,15 @@
+== A: dashboard logs Loss 1 after the phone's text (dashboard record wins)
+phone Sale 50 dated Dec 11, Count 60; sync: ✅ Synced With Home Assistant 8:56 PM · phone 60 · dashboard 60
+phone Edit Tank "lots" again: shows "lots" · textHist [1793583189001]
+dashboard Loss 1 Cherry Shrimp: ok true
+sync: ✅ Synced With Home Assistant 8:56 PM · phone "lots" · dashboard "lots" · textHist phone undefined dashboard undefined · toasts []
+  phone Edit Entry on the Dec 11 Sale 50 → 46: REFUSED ⚠️ Only 42 Cherry Shrimp On Fri, Dec 11: Check The Date
+  dashboard Edit Entry on the Dec 11 Sale 50 → 46: REFUSED ⚠️ Only 42 Cherry Shrimp On Fri, Dec 11: Check The Date
+  phone new Sale 50 dated Dec 12 (the row showed "lots" then): REFUSED Only 0 Cherry Shrimp On 2026-12-12
+== B: control, no dashboard write (phone record wins)
+phone Sale 50 dated Dec 11, Count 60; sync: ✅ Synced With Home Assistant 8:56 PM · phone 60 · dashboard 60
+phone Edit Tank "lots" again: shows "lots" · textHist [1793583189001]
+sync: ✅ Synced With Home Assistant 8:56 PM · phone "lots" · dashboard "lots" · textHist phone [1793583189001] dashboard [1793583189001] · toasts []
+  phone Edit Entry on the Dec 11 Sale 50 → 46: saved
+  dashboard Edit Entry on the Dec 11 Sale 50 → 46: saved
+  phone new Sale 50 dated Dec 12 (the row showed "lots" then): saved

@@ -1,0 +1,58 @@
+A setup: Sale 30 (2026-03-01) in P1, Count 40 (06-01): 40
+A lots Dec 3, Sale 50 (Dec 4), Count 10 (Dec 6, logged Dec 7): 10
+A lots Dec 9, Sale 60 (Dec 10): saved · "lots" · base {"rid":"r-t-cherryshrimp","n":0,"ids":[],"own":["e1","e2"],"text":"lots","textAt":1796832000000,"textHist":[1738436400003,1796313600000]}
+OK    A1 edit P1 Sale 30 → 31: "lots"
+OK    A2 edit P2 Sale 50 → 51: "lots"
+OK    A3 edit P3 Sale 60 → 61: "lots"
+OK    A4 new Sale 80 dated 2026-04-01 (P1): "lots"
+OK    A5 new Sale 80 dated Dec 5 (P2): "lots"
+OK    A6 new Sale 80 dated Dec 11 (P3): "lots"
+OK    A7 new Sale 41 dated 2026-07-01 (between P1 and P2: 40 then): "Only 40 Cherry Shrimp On 2026-07-01"
+OK    A8 new Sale 40 dated 2026-07-01 (between, enough): "lots"
+OK    A9 new Sale 11 dated Dec 7 (between P2 and P3: Count 10 then): "Only 10 Cherry Shrimp On 2026-12-07"
+OK    A10 new Sale 11 dated Dec 6 logged after the Count (Count's day, after it): "Only 10 Cherry Shrimp On 2026-12-06"
+OK    A11 move P1 Sale 30 to 2026-07-01 (between: 40 then): "lots"
+OK    A12 P2 Sale 50 backdated to 2026-07-01 (between: 40 then): "Only 40 Cherry Shrimp On 2026-07-01"
+OK    A13 P2 Sale 50 moved to Dec 10 (P3): "lots"
+OK    A14 P3 Sale 60 backdated to 2026-04-01 (P1): "lots"
+OK    A15 P3 Sale 60 backdated to Dec 7 (between: 10): "Only 10 Cherry Shrimp On 2026-12-07"
+OK    A16 P1 Sale 30 → Dec 4 (P2): "lots"
+OK    A17 new Sale 18 dated 2025-01-31 (before P1: 20): "Only 20 Cherry Shrimp On 2025-01-31"
+OK    A18 delete Count 10 (P2 runs on into P3), then Sale 80 dated Dec 7: "lots"
+OK    A19 Move 70 dated Dec 5 (P2): "\"lots\" / U 70"
+OK    A20 Count 5 + lots a 4th time, then edit P1 Sale 30 → 31: "lots"
+OK    A21   and the base keeps 3 earlier starts: 3
+OK    A22 rename Cherry Shrimp → Red Cherry: textHist kept: "[1738436400003,1796313600000]"
+OK    A23   then edit P1 Sale 30 → 31: "lots"
+OK    A24   then edit P2 Sale 50 → 51: "lots"
+OK    A25 Count 5, then rename + lots in one save: edit P1 Sale 30 → 31: "lots"
+OK    B1 phone types lots again (Dec 3), phone record wins: shows: "\"lots\" | \"lots\""
+      textHist after the sync: [1738436400006] | [1738436400006] · textAt 1796313600000 | 1796313600000
+OK    B1   then phone edits P1 Sale 30 → 31: "lots"
+OK    B1   then ha edits P1 Sale 30 → 31: "lots"
+OK    B1 phone types lots again (Dec 3), ha record wins: shows: "\"lots\" | \"lots\""
+      textHist after the sync: null | null · textAt 1796313600000 | 1796313600000
+WRONG B1   then phone edits P1 Sale 30 → 31: "Only 17 Cherry Shrimp On 2026-03-01"   (want "lots")
+WRONG B1   then ha edits P1 Sale 30 → 31: "Only 17 Cherry Shrimp On 2026-03-01"   (want "lots")
+OK    B1 ha types lots again (Dec 3), ha record wins: shows: "\"lots\" | \"lots\""
+      textHist after the sync: [1738436400012] | [1738436400012] · textAt 1796313600000 | 1796313600000
+OK    B1   then phone edits P1 Sale 30 → 31: "lots"
+OK    B1   then ha edits P1 Sale 30 → 31: "lots"
+OK    B1 ha types lots again (Dec 3), phone record wins: shows: "\"lots\" | \"lots\""
+      textHist after the sync: null | null · textAt 1796313600000 | 1796313600000
+WRONG B1   then phone edits P1 Sale 30 → 31: "Only 17 Cherry Shrimp On 2026-03-01"   (want "lots")
+WRONG B1   then ha edits P1 Sale 30 → 31: "Only 17 Cherry Shrimp On 2026-03-01"   (want "lots")
+B2 phone lots Dec 3 + Sale 45 (Dec 4, saved); ha Count 12 (Dec 6), lots Dec 8, Sale 70 (Dec 9, saved); phone record wins: shows "lots" | "lots" · textAt/textHist [1796745600000,[1738436400018]] | [1796745600000,[1738436400018]]
+OK    B2   phone wins; phone edits P1 Sale 30 → 31: "lots"
+WRONG B2   phone wins; phone edits phone's Sale 45 (Dec 4, phone's period) → 46: "Only 40 Cherry Shrimp On 2026-12-04"   (want "lots")
+OK    B2   phone wins; phone edits ha's Sale 70 (Dec 9, ha's period) → 71: "lots"
+OK    B2   phone wins; ha edits P1 Sale 30 → 31: "lots"
+WRONG B2   phone wins; ha edits phone's Sale 45 (Dec 4, phone's period) → 46: "Only 40 Cherry Shrimp On 2026-12-04"   (want "lots")
+OK    B2   phone wins; ha edits ha's Sale 70 (Dec 9, ha's period) → 71: "lots"
+B2 phone lots Dec 3 + Sale 45 (Dec 4, saved); ha Count 12 (Dec 6), lots Dec 8, Sale 70 (Dec 9, saved); ha record wins: shows "lots" | "lots" · textAt/textHist [1796745600000,[1738436400021]] | [1796745600000,[1738436400021]]
+OK    B2   ha wins; phone edits P1 Sale 30 → 31: "lots"
+WRONG B2   ha wins; phone edits phone's Sale 45 (Dec 4, phone's period) → 46: "Only 40 Cherry Shrimp On 2026-12-04"   (want "lots")
+OK    B2   ha wins; phone edits ha's Sale 70 (Dec 9, ha's period) → 71: "lots"
+OK    B2   ha wins; ha edits P1 Sale 30 → 31: "lots"
+WRONG B2   ha wins; ha edits phone's Sale 45 (Dec 4, phone's period) → 46: "Only 40 Cherry Shrimp On 2026-12-04"   (want "lots")
+OK    B2   ha wins; ha edits ha's Sale 70 (Dec 9, ha's period) → 71: "lots"

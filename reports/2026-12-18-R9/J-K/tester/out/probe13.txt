@@ -1,0 +1,51 @@
+case A:
+  0. start: two empty tanks
+  1. B: added Guppy 3
+  2. B: added Otocinclus 2
+  3. -- phone and Home Assistant start apart (no sync) --
+  4. [HA] B: Edit Tank remove row Otocinclus
+  5. [phone] B: added Otocinclus 1
+  6. -- sync (sync.js planSync, then the app's fish_recount and follow-up sync) --
+  => clean
+  rows: [["Guppy",3],["Otocinclus",1]]
+case B:
+  0. start: two empty tanks
+  1. B: added Guppy 3
+  2. B: added Otocinclus 2
+  3. -- phone and Home Assistant start apart (no sync) --
+  4. [HA] B: Edit Tank remove row Otocinclus
+  5. [phone] B: added Otocinclus 1
+  6. [HA] B: Edit Tank Guppy = 7
+  7. -- sync (sync.js planSync, then the app's fish_recount and follow-up sync) --
+  => clean
+  rows: [["Guppy",7],["Otocinclus",1]]
+case C:
+  0. start: two empty tanks
+  1. B: added Otocinclus 2
+  2. -- phone and Home Assistant start apart (no sync) --
+  3. [phone] B: count Otocinclus 9
+  4. [HA] B: Edit Tank remove row Otocinclus
+  5. [phone] B: added Otocinclus 1
+  6. -- sync (sync.js planSync, then the app's fish_recount and follow-up sync) --
+  => clean
+  rows: [["Otocinclus",1]]
+case D:
+  0. start: two empty tanks
+  1. B: added Guppy 3
+  2. B: added Otocinclus 2
+  3. -- phone and Home Assistant start apart (no sync) --
+  4. [phone] B: Edit Tank remove row Otocinclus
+  5. [HA] B: added Otocinclus 1
+  6. [phone] B: Edit Tank Guppy = 7
+  7. -- sync (sync.js planSync, then the app's fish_recount and follow-up sync) --
+  => clean
+  rows: [["Guppy",7],["Otocinclus",1]]
+case E:
+  0. start: two empty tanks
+  1. B: added Guppy 3
+  2. -- phone and Home Assistant start apart (no sync) --
+  3. [HA] B: Edit Tank rename Guppy → Guppy Prime
+  4. [phone] B: loss Guppy 1
+  5. -- sync (sync.js planSync, then the app's fish_recount and follow-up sync) --
+  => clean
+  rows: [["Guppy Prime",2]]

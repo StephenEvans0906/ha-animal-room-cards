@@ -1,0 +1,6 @@
+phone Sale 50 ($100): {"ok":true,"summary":"2026-12-18 · Shrimp Rack 1 · Sale · Cherry Shrimp · 50 · $100","tank":"Shrimp Rack 1","id":"app-1797652013475"} · shows "lots"
+phone Count 60: ok true · shows 60
+phone Edit Entry, price $100 → $120 only: saved {}
+the entry's price now: 120
+phone Edit Entry {"count":45}: saved {"note":""} · entry now {"count":45,"date":"2026-12-18"}
+phone Edit Entry {"date":"2026-12-17"}: saved {"note":""} · entry now {"count":45,"date":"2026-12-17"}

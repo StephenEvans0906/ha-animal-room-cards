@@ -1,0 +1,9 @@
+1 Sale 30 dated 2026-03-01 on the history-text row: "lots" · textAt 1738436400003
+2 Edit Tank renames Neon only: Cherry Shrimp "lots" · textAt 1738436400003
+3   then Edit Sale 30 → 31: "lots"
+4 Edit Tank save, Cherry Shrimp "lots" unchanged: textAt 1738436400003; Edit Sale 30 → 31: "lots"
+5 then Count 40 (2026-06-01), Edit Tank 'lots' again today: "lots"
+6   Edit Sale 30 (2026-03-01) → 31: "lots"
+7   delete that Sale: "lots"; then log Sale 31 dated 2026-03-01 again: "lots"
+8   delete the Count 40 instead: "lots"; then Edit Sale 30 → 31: "lots"
+9 old build (main): Sale 30, Count 40, Edit Tank 'lots': "lots"; Edit Sale 30 → 31: (no fishEdit on main)

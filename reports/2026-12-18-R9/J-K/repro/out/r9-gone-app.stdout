@@ -1,0 +1,12 @@
+OK    phone removes Otocinclus; dashboard logs added on it; phone Guppy = 7 (its record wins); sync: Guppy 7, Otocinclus 1 | Guppy 7, Otocinclus 1
+      ok true,true,true,true · ✅ Synced With Home Assistant 8:57 PM · toasts ["↩️ After Sync: Kept Otocinclus In T (Logged Since It Was Removed)"]
+OK    phone removes Otocinclus; dashboard logs count on it; phone Guppy = 7 (its record wins); sync: Guppy 7, Otocinclus 5 | Guppy 7, Otocinclus 5
+      ok true,true,true,true · ✅ Synced With Home Assistant 8:57 PM · toasts ["↩️ After Sync: Kept Otocinclus In T (Logged Since It Was Removed)"]
+OK    phone removes Otocinclus; dashboard logs loss on it; phone Guppy = 7 (its record wins); sync: Guppy 7 | Guppy 7
+      ok true,true,true,true · ✅ Synced With Home Assistant 8:57 PM · toasts []
+OK    dashboard removes Otocinclus; phone logs added on it; dashboard Guppy = 7 (its record wins); sync: Guppy 7, Otocinclus 1 | Guppy 7, Otocinclus 1
+      ok true,true,true,true · ✅ Synced With Home Assistant 8:57 PM · toasts ["↩️ After Sync: Kept Otocinclus In T (Logged Since It Was Removed)"]
+OK    dashboard removes Otocinclus; phone logs count on it; dashboard Guppy = 7 (its record wins); sync: Guppy 7, Otocinclus 5 | Guppy 7, Otocinclus 5
+      ok true,true,true,true · ✅ Synced With Home Assistant 8:57 PM · toasts ["↩️ After Sync: Kept Otocinclus In T (Logged Since It Was Removed)"]
+OK    dashboard removes Otocinclus; phone logs loss on it; dashboard Guppy = 7 (its record wins); sync: Guppy 7 | Guppy 7
+      ok true,true,true,true · ✅ Synced With Home Assistant 8:57 PM · toasts []

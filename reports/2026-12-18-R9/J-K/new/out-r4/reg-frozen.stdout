@@ -1,0 +1,37 @@
+OK    delete Added 10 (before both Counts): Neon 15, Otto 3
+      2026-10-01 · added · Neon · 10
+OK    delete Loss 1 Oct 20 (between the Counts): Neon 15, Otto 3
+      2026-10-20 · loss · Neon · 1
+OK    delete Added 2 Nov 10 (after the last Count): Neon 13, Otto 3
+      2026-11-10 · added · Neon · 2
+OK    delete the last Count (14, Nov 1): Count 12 then -1 +2 -1: Neon 12, Otto 3
+      2026-11-01 · count · Neon · 14
+OK    delete the first Count (12, Oct 10): the Nov 1 Count still sets it: Neon 15, Otto 3
+      2026-10-10 · count · Neon · 12
+OK    edit Loss Oct 20 date -> Nov 5 (now after the last Count): Neon 14, Otto 3
+      2026-10-20 · loss · Neon · 1
+OK    edit Added Nov 10 count 2 -> 5: Neon 18, Otto 3
+      2026-11-10 · added · Neon · 2
+OK    edit Added Oct 1 count 10 -> 11 (before the Counts): Neon 15, Otto 3
+      2026-10-01 · added · Neon · 10
+OK    edit Loss Nov 20 date -> Oct 25 (now before the last Count): Neon 16, Otto 3
+      2026-11-20 · loss · Neon · 1
+OK    edit Count Nov 1 14 -> 20: Neon 21, Otto 3
+      2026-11-01 · count · Neon · 14
+OK    edit Loss Oct 20 type -> added (before the last Count): Neon 15, Otto 3
+      2026-10-20 · loss · Neon · 1
+OK    new app Loss 1 dated Oct 5 (before the Counts): Neon 15, Otto 3
+      2026-10-05 · T · Loss · Neon · 1 | note: Count Left As Is (Counted 2026-11-01)
+OK    new app Count 30 dated Oct 15 (between the Counts): Neon 15, Otto 3
+      2026-10-15 · T · Count · Neon · 30 | note: Count Of 30 On 2026-10-15, Plus 4 Later Entries: 15
+OK    delete the last Count, then the Added 2 after it: Neon 12, Otto 3 then Neon 10, Otto 3
+OK    sync: dashboard deletes Loss Oct 20 (before a later Count): dashboard Neon 14, Otto 3 | after sync phone Neon 14, Otto 3, HA Neon 14, Otto 3
+      2026-10-20 · loss · Neon · 1 · recount notes: []
+OK    sync: dashboard deletes Added Nov 10 (after the last Count): dashboard Neon 12, Otto 3 | after sync phone Neon 12, Otto 3, HA Neon 12, Otto 3
+      2026-11-10 · added · Neon · 2 · recount notes: []
+OK    sync: dashboard deletes the last Count: dashboard Neon 11, Otto 3 | after sync phone Neon 11, Otto 3, HA Neon 11, Otto 3
+      2026-11-01 · count · Neon · 14 · recount notes: []
+OK    sync: dashboard moves Loss Oct 20 to Nov 5: dashboard Neon 13, Otto 3 | after sync phone Neon 13, Otto 3, HA Neon 13, Otto 3
+      2026-10-20 · loss · Neon · 1 · recount notes: []
+OK    sync: dashboard edits Added Oct 1 count 10 -> 11: dashboard Neon 14, Otto 3 | after sync phone Neon 14, Otto 3, HA Neon 14, Otto 3
+      2026-10-01 · added · Neon · 10 · recount notes: []

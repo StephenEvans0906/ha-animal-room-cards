@@ -1,0 +1,126 @@
+{
+ "log": [
+  {
+   "step": "new dashboard: Loss 1 Neon Tetra (Community 75g)",
+   "r": "{\"ok\":true,\"summary\":\"2026-12-18 · Community 75g · Loss · Neon Tetra · 1\",\"tank\":\"Community 75g\",\"id\":\"ha-1797652026429\"}",
+   "phone": [],
+   "ha": [
+    "Community 75g / Neon Tetra: 28 -> 27"
+   ]
+  },
+  {
+   "step": "new dashboard: Birth 6 Blue Dream Shrimp (Shrimp Rack 2)",
+   "r": "{\"ok\":true,\"summary\":\"2026-12-18 · Shrimp Rack 2 · Birth · Blue Dream Shrimp · 6\",\"tank\":\"Shrimp Rack 2\",\"id\":\"ha-1797652026911\"}",
+   "phone": [],
+   "ha": [
+    "Shrimp Rack 2 / Blue Dream Shrimp: 31 -> 37"
+   ]
+  },
+  {
+   "step": "old phone sync",
+   "r": "{\"status\":\"done\",\"left\":[]}",
+   "phone": [
+    "Community 75g / Neon Tetra: 28 -> 27",
+    "Shrimp Rack 2 / Blue Dream Shrimp: 31 -> 37"
+   ],
+   "ha": []
+  },
+  {
+   "step": "old phone: Added 5 Neon Tetra",
+   "r": "{\"ok\":true,\"summary\":\"2026-12-18 · Community 75g · Added · Neon Tetra · 5\",\"tank\":\"Community 75g\",\"id\":\"app-1797652027728\"}",
+   "phone": [
+    "Community 75g / Neon Tetra: 27 -> 32"
+   ],
+   "ha": []
+  },
+  {
+   "step": "old phone: Sale 4 Blue Dream Shrimp",
+   "r": "{\"ok\":true,\"summary\":\"2026-12-18 · Shrimp Rack 2 · Sale · Blue Dream Shrimp · 4 · $20\",\"tank\":\"Shrimp Rack 2\",\"id\":\"app-1797652028030\"}",
+   "phone": [
+    "Shrimp Rack 2 / Blue Dream Shrimp: 37 -> 33"
+   ],
+   "ha": []
+  },
+  {
+   "step": "old phone Edit Tank (Community 75g): Otocinclus 3 -> 4 (UI)",
+   "r": "✅ Saved Community 75g · Count Logged",
+   "phone": [
+    "Community 75g / Otocinclus: 3 -> 4"
+   ],
+   "ha": []
+  },
+  {
+   "step": "old phone sync",
+   "r": "{\"status\":\"done\",\"left\":[]}",
+   "phone": [],
+   "ha": [
+    "Community 75g / Neon Tetra: 27 -> 32",
+    "Community 75g / Otocinclus: 3 -> 4",
+    "Shrimp Rack 2 / Blue Dream Shrimp: 37 -> 33"
+   ]
+  },
+  {
+   "step": "new dashboard: Added 1 Neon Tetra",
+   "r": "{\"ok\":true,\"summary\":\"2026-12-18 · Community 75g · Added · Neon Tetra · 1\",\"tank\":\"Community 75g\",\"id\":\"ha-1797652030343\"}",
+   "phone": [],
+   "ha": [
+    "Community 75g / Neon Tetra: 32 -> 33"
+   ]
+  },
+  {
+   "step": "new dashboard: Loss 1 Blue Dream Shrimp",
+   "r": "{\"ok\":true,\"summary\":\"2026-12-18 · Shrimp Rack 2 · Loss · Blue Dream Shrimp · 1\",\"tank\":\"Shrimp Rack 2\",\"id\":\"ha-1797652030773\"}",
+   "phone": [],
+   "ha": [
+    "Shrimp Rack 2 / Blue Dream Shrimp: 33 -> 32"
+   ]
+  },
+  {
+   "step": "phone updates to the new app, syncs (+ recount)",
+   "toasts": [],
+   "syncline": "✅ Synced With Home Assistant 8:47 PM",
+   "phone": [
+    "Community 75g / Neon Tetra: 32 -> 33",
+    "Shrimp Rack 2 / Blue Dream Shrimp: 33 -> 32"
+   ],
+   "ha": []
+  }
+ ],
+ "rowsAfterOldPhoneEditTank": [
+  {
+   "name": "Neon Tetra",
+   "count": 32,
+   "hasBase": false
+  },
+  {
+   "name": "Cardinal Tetra",
+   "count": 6,
+   "hasBase": false
+  },
+  {
+   "name": "Corydoras",
+   "count": 4,
+   "hasBase": false
+  },
+  {
+   "name": "Otocinclus",
+   "count": 4,
+   "hasBase": false
+  },
+  {
+   "name": "Platy",
+   "count": 4,
+   "hasBase": false
+  }
+ ],
+ "expect": {
+  "Community 75g / Neon Tetra": 33,
+  "Shrimp Rack 2 / Blue Dream Shrimp": 32,
+  "Community 75g / Otocinclus": 4
+ },
+ "wrong": [],
+ "phoneVsHA": [],
+ "dashboardShows": [
+  "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+ ]
+}

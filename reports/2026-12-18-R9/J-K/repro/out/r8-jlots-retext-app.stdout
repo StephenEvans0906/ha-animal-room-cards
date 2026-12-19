@@ -1,0 +1,8 @@
+phone Sale 50 ($100) dated Dec 11: ok true · shows "lots"
+phone Count 60 today: ok true · shows 60
+  Edit Entry (after the Count) {"count":45}: saved · shows 60
+phone Edit Tank: Cherry Shrimp "lots" again: ok true · shows "lots"
+  Edit Entry {"count":46}: saved · shows "lots"
+  Edit Entry {"count":40}: saved · shows "lots"
+  Edit Entry {"date":"2026-12-12"}: saved · shows "lots"
+phone new Sale 50 dated Dec 12 (the row showed "lots" then): saved

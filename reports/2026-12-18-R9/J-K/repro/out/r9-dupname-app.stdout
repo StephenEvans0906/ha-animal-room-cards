@@ -1,0 +1,10 @@
+phone removes Otocinclus, adds a new Otocinclus 4; dashboard logs Added 1 Otocinclus; sync
+  phone: Guppy 3, Otocinclus (2) 5, Otocinclus 5 | dashboard: Guppy 3, Otocinclus (2) 5, Otocinclus 5   (want Guppy 3, Otocinclus 4, Otocinclus 2 1 or similar: 5 Otocinclus in all)
+  saved rows: Guppy 3, Otocinclus 5, Otocinclus 5
+  ok true,true,true,true · ✅ Synced With Home Assistant 8:54 PM · toasts ["↩️ After Sync: Kept Otocinclus In T (Logged Since It Was Removed)"]
+  then dashboard Sale 1 Otocinclus (ok true), sync: phone: Guppy 3, Otocinclus (2) 4, Otocinclus 4 | dashboard: Guppy 3, Otocinclus (2) 4, Otocinclus 4 · saved rows Guppy 3, Otocinclus 4, Otocinclus 4
+dashboard removes Otocinclus, adds a new Otocinclus 4; phone logs Added 1 Otocinclus; sync
+  phone: Guppy 3, Otocinclus (2) 5, Otocinclus 5 | dashboard: Guppy 3, Otocinclus (2) 5, Otocinclus 5   (want Guppy 3, Otocinclus 4, Otocinclus 2 1 or similar: 5 Otocinclus in all)
+  saved rows: Guppy 3, Otocinclus 5, Otocinclus 5
+  ok true,true,true,true · ✅ Synced With Home Assistant 8:54 PM · toasts ["↩️ After Sync: Kept Otocinclus In T (Logged Since It Was Removed)"]
+  then dashboard Sale 1 Otocinclus (ok true), sync: phone: Guppy 3, Otocinclus (2) 4, Otocinclus 4 | dashboard: Guppy 3, Otocinclus (2) 4, Otocinclus 4 · saved rows Guppy 3, Otocinclus 4, Otocinclus 4

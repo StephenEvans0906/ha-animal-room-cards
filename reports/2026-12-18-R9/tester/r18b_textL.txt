@@ -1,0 +1,6 @@
+seeds 300 (from 2000), up to 300 steps each, 89700 steps run, 299 seeds clean
+
+[1x, seed 2261] edit-refused-norow | ee-type
+  0. start (older data): A Neon "lots", B Guppy 0, A Cherry Shrimp 12; old entries: #1 B count "Guppy" 0 41d back (match, fx {}, fxtank), #2 B loss "Guppy" 4 8d back (fxtank, fx {}, fxtank), #3 B count "Guppy" 0 8d back (match, fx {}, fxtank), #4 A loss "neon" 6 8d back (case, logged late), #5 A added "Cherry Shrimps" 6 27d back (plural, fx {"row":"Cherry Shrimp","to":15,"from":9}, logged late), #6 A loss "Cherry Shrimp" 1 27d back (oldfx, fx {"row":"Cherry Shrimp","to":14,"from":15}, logged late), #7 A added "Cherry Shrimp" 5 42d back (nofx, logged late), #8 A count "cherry shrimp" 12 21d back (case, logged late)
+  1. Edit Entry of old entry #3: type → sale
+  => [{"kind":"edit-refused-norow","f":"type","v":"sale","type":"count","what":"Guppy","err":"No Guppy In Tank B"}]

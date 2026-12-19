@@ -1,0 +1,12 @@
+OK    old voice Loss 'neon' 2 (matched nothing then); Edit Tank adds Neon Tetra 10, then Loss 1: "10 -> 9"
+      2026-12-18 · T · Loss · Neon Tetra · 1
+OK      then delete the old entry: 9
+      2026-10-01 · loss · neon · 2
+OK    old voice Loss 'neon' 2 with fx {tank}; Edit Tank adds Neon Tetra 10, then Loss 1: "10 -> 9"
+      2026-12-18 · T · Loss · Neon Tetra · 1
+OK      then delete the old entry: 9
+      2026-10-01 · loss · neon · 2
+OK    old app Loss 'Neons' 2 (no row then); Edit Tank adds Neon Tetra 10, then Loss 1: "10 -> 9"
+      2026-12-18 · T · Loss · Neon Tetra · 1
+OK      then delete the old entry: 9
+      2026-10-01 · loss · Neons · 2

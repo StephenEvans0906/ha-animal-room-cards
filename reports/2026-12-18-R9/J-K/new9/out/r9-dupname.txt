@@ -1,0 +1,12 @@
+WRONG phone removes Otocinclus 2 and re-adds Otocinclus 4 (Edit Tank); ha logs Added 1 on the old row (after the re-add); sync: Guppy 3, Otocinclus 5, Otocinclus 5   (want Guppy 3, Otocinclus 4, Otocinclus 2 1)
+      toast ["Kept Otocinclus In T (Logged Since It Was Removed)"] · rows [["Guppy",3,"r-t-guppy"],["Otocinclus",5,"r-t-otocinclus"],["Otocinclus",5,"r-t-otocinclus-tmxt6cfj41"]]
+WRONG   then ha Sale 1 Otocinclus, sync: Guppy 3, Otocinclus 4, Otocinclus 4   (want Guppy 3, Otocinclus 3, Otocinclus 2 1)
+OK    phone removes Otocinclus 2 and re-adds Otocinclus 4 (Edit Tank); ha logs Added 1 on the old row (before the re-add); sync: Guppy 3, Otocinclus 4, Otocinclus 2 1
+      toast ["Kept Otocinclus 2 In T (Logged Since It Was Removed)"] · rows [["Guppy",3,"r-t-guppy"],["Otocinclus",4,"r-t-otocinclus-tmxt6cn8w1"],["Otocinclus 2",1,"r-t-otocinclus"]]
+OK      then ha Sale 1 Otocinclus, sync: Guppy 3, Otocinclus 3, Otocinclus 2 1
+WRONG ha removes Otocinclus 2 and re-adds Otocinclus 4 (Edit Tank); phone logs Added 1 on the old row (after the re-add); sync: Guppy 3, Otocinclus 5, Otocinclus 5   (want Guppy 3, Otocinclus 4, Otocinclus 2 1)
+      toast ["Kept Otocinclus In T (Logged Since It Was Removed)"] · rows [["Guppy",3,"r-t-guppy"],["Otocinclus",5,"r-t-otocinclus"],["Otocinclus",5,"r-t-otocinclus-tmxt6ctf41"]]
+WRONG   then ha Sale 1 Otocinclus, sync: Guppy 3, Otocinclus 4, Otocinclus 4   (want Guppy 3, Otocinclus 3, Otocinclus 2 1)
+OK    ha removes Otocinclus 2 and re-adds Otocinclus 4 (Edit Tank); phone logs Added 1 on the old row (before the re-add); sync: Guppy 3, Otocinclus 4, Otocinclus 2 1
+      toast ["Kept Otocinclus 2 In T (Logged Since It Was Removed)"] · rows [["Guppy",3,"r-t-guppy"],["Otocinclus",4,"r-t-otocinclus-tmxt6d14w1"],["Otocinclus 2",1,"r-t-otocinclus"]]
+OK      then ha Sale 1 Otocinclus, sync: Guppy 3, Otocinclus 3, Otocinclus 2 1

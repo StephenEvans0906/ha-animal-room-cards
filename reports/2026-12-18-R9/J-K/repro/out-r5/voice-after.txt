@@ -1,0 +1,4 @@
+A: voice entry with fx, spoken "neon": start 28 · app Added 2 -> 30 · voice Loss 1 "neon" -> 29 · dashboard Added 1 -> 30 · recount -> 30 OK
+A: voice entry with fx, spoken "Neon Tetra": start 28 · app Added 2 -> 30 · voice Loss 1 "Neon Tetra" -> 29 · dashboard Added 1 -> 30 · recount -> 30 OK
+B: voice entry without fx, spoken "neon": start 28 · app Added 2 -> 30 · voice Loss 1 "neon" -> 29 · dashboard Added 1 -> 30 · recount -> 30 OK
+B: voice entry without fx, spoken "Neon Tetra": start 28 · app Added 2 -> 30 · voice Loss 1 "Neon Tetra" -> 29 · dashboard Added 1 -> 30 · recount -> 30 OK

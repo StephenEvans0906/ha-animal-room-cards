@@ -1,0 +1,45 @@
+[
+ {
+  "label": "backdated voice Count",
+  "before": 23,
+  "voice": {
+   "tank": "t",
+   "type": "count",
+   "what": "Neon",
+   "count": 20,
+   "date": "2026-12-10"
+  },
+  "afterVoice": 20,
+  "card": {
+   "tank": "t",
+   "type": "added",
+   "what": "Neon",
+   "count": 1
+  },
+  "cardSays": "2026-12-15 · Tank · Added · Neon · 1",
+  "afterCard": 19,
+  "plainSum": 21
+ },
+ {
+  "label": "voice Sale dated before the fish",
+  "before": 10,
+  "voice": {
+   "tank": "t",
+   "type": "sale",
+   "what": "Neon",
+   "count": 3,
+   "price": 15,
+   "date": "2026-12-01"
+  },
+  "afterVoice": 7,
+  "card": {
+   "tank": "t",
+   "type": "loss",
+   "what": "Neon",
+   "count": 1
+  },
+  "cardSays": "2026-12-15 · Tank · Loss · Neon · 1",
+  "afterCard": 9,
+  "plainSum": 6
+ }
+]

@@ -1,0 +1,41 @@
+seeds 300 (from 7000), up to 300 steps each, 88901 steps run, 295 seeds clean
+
+[1x, seed 7193] count~onerow? | move sale*
+  0. start (older data): A Neon 12, B Guppy 4; old entries: #1 A loss "Neon" 3 38d back (fxtank, fx {}, fxtank), #2 A added "neon" 3 35d back (case), #3 B added "Guppy" 3 33d back (fxtank, fx {}, fxtank), #4 B birth (no what) 3 32d back (noname, voice, noname), #5 B sale "Guppy" 4 15d back (nofx), #6 A birth "Neon" 3 13d back (oldfx, fx {"row":"Neon","to":11,"from":8}), #7 A added "neon" 1 4d back (case), #8 B birth (no what) 4 4d back (noname, noname)
+  1. move Neon 1 A→B
+  2. B: sale Guppy 1 dated 17d back
+  => [{"kind":"count~onerow?","tank":"Tank B","what":"Guppy","code":3,"oracle":4}]
+
+[1x, seed 7090] refused-but-enough~onerow? | move* et-remove sale
+  0. start (older data): A Neon 10, B Guppy 0, A Cherry Shrimp 11; old entries: #1 B sale "guppy" 1 43d back (case), #2 B added "Guppy" 4 14d back (fxtank, fx {}, fxtank), #3 B sale "" 4 6d back (noname, noname), #4 A added "cherry shrimp" 5 29d back (case, logged late)
+  1. move Cherry Shrimp 1 A→B dated 23d back
+  2. B: Edit Tank remove row Guppy
+  3. B: sale Cherry Shrimp 1
+  => [{"kind":"refused-but-enough~onerow?","what":"Cherry Shrimp","at":1,"count":1,"err":"Only 0 Cherry Shrimp On 2026-11-01"}]
+
+[1x, seed 7270] count | et-rename ee-type et-rename count*
+  0. start (older data): A Neon 0, B Guppy "lots"; old entries: #1 B loss "Guppy" 6 38d back (fxtank, fx {}, fxtank), #2 A birth "Neon" 3 24d back (fxtank, fx {}, fxtank), #3 B added "guppy" 2 17d back (case), #4 B count "Guppy" 12 4d back (hand, fx {}, note "Changed in Edit Tank (was 4)", fxtank)
+  1. B: Edit Tank rename Guppy → Guppy Prime
+  2. Edit Entry of old entry #4: type → sale
+  3. B: Edit Tank rename Guppy Prime → Guppy Prime Prime
+  4. B: count Guppy Prime Prime 0 dated 24d back
+  => [{"kind":"count","tank":"Tank B","what":"Guppy Prime Prime","code":0,"oracle":2}]
+
+[1x, seed 7114] entry-changed+count | count fork ee-count ee-date merge
+  0. start (older data): A Neon 9, B Guppy 0, A Cherry Shrimp 8; old entries: #1 A added "shrimp" 3 41d back (voice, voice), #2 A count "Cherry Shrimp" 9 33d back (oldfx, fx {"row":"Cherry Shrimp","to":9,"from":12}), #3 B birth "Guppy" 4 30d back (fxtank, fx {}, fxtank), #4 A count "Cherry Shrimp" 8 27d back (oldfx, fx {"row":"Cherry Shrimp","to":8,"from":14}), #5 B sale "Guppy" 3 3d back (fxtank, fx {}, fxtank), #6 A added "Neon" 1 38d back (nofx, logged late), #7 A birth "Neons" 5 42d back (plural, fx {"row":"Neon","to":11,"from":6}, logged late)
+  1. A: count Otocinclus Prime 0
+  2. -- phone and Home Assistant start apart (no sync) --
+  3. [phone] Edit Entry of step 1: count → 1
+  4. [HA] Edit Entry of step 1: date → 0d back
+  5. -- sync (sync.js planSync, then the app's fish_recount and follow-up sync) --
+  => [{"kind":"entry-changed","id":"app-1794733860000"},{"kind":"count","tank":"Tank A","what":"Otocinclus Prime","code":0,"oracle":1}]
+
+[1x, seed 7288] accepted-not-enough~onerow? | et-count fork et-remove added merge loss*
+  0. start (older data): A Neon 0, B Guppy 17; old entries: #1 A sale "Neon" 2 32d back (oldfx, fx {"row":"Neon","to":7,"from":9}), #2 B sale "Guppys" 4 27d back (plural, fx {"row":"Guppy","to":3,"from":7}), #3 B loss "Guppy" 5 24d back (nofx), #4 A birth "" 1 21d back (noname, noname), #5 A loss "Neon" 3 14d back (fxtank, fx {}, fxtank), #6 A count "Neon" 11 2d back (hand, fx {}, note "Changed in Edit Tank (was 14)", fxtank)
+  1. A: Edit Tank Otocinclus = 0
+  2. -- phone and Home Assistant start apart (no sync) --
+  3. [phone] A: Edit Tank remove row Otocinclus
+  4. [HA] A: added Neon 1
+  5. -- sync (sync.js planSync, then the app's fish_recount and follow-up sync) --
+  6. A: loss Neon 15 dated 21d back
+  => [{"kind":"accepted-not-enough~onerow?","what":"Neon","at":14,"count":15}]

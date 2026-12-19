@@ -1,0 +1,40 @@
+A: Neon 30, Edit Tank 'lots' today · base {"rid":"r-t-neon","n":0,"ids":[],"own":["e1"],"text":"lots","textAt":1797609601000}
+OK    A1 Sale 50 dated today: "lots"
+OK    A2 Loss 50 dated today: "lots"
+OK    A3 Move 50 to U today: "\"lots\" / U Neon 50"
+OK    A4 Sale 50 dated yesterday (before the text day: 30 then): "Only 30 Neon On 2026-12-17"
+OK    A5 Sale 20 dated yesterday (enough then): text stays: "lots"
+OK    A6 Move 50 dated yesterday: "Only 30 Neon On 2026-12-17"
+OK    A7 Sale 50 today, then Count 40 today: 40
+OK    A8   then Sale 50 today (text ended: 40): "Only 40 Neon On 2026-12-18"
+OK    A9   then Sale 10 today: 30
+OK    A10  then Edit Entry: the Sale 50 (before the Count) → 80: 40
+OK    A11  then delete the Count: text back: "lots"
+OK    A12 Edit Entry: today's Sale 50 → 90: "lots"
+OK    A13 Edit Entry: today's Sale 50 dated yesterday (30 then): "Only 30 Neon On 2026-12-17"
+OK    A14 Edit Entry: today's Sale 50 → type Loss: "lots"
+B: Cherry Shrimp "lots", old Added 20 (2025-01-01), Loss 3 (2025-02-01) · base after a touch {"rid":"r-t-cherryshrimp","n":0,"ids":[],"own":["e2","e3"],"text":"lots","textAt":1738436400004}
+OK    B1 Sale 30 dated 2025-02-01 (the text day): "lots"
+OK    B2 Sale 30 dated 2025-01-15 (before: 20 then): "Only 20 Cherry Shrimp On 2025-01-15"
+OK    B3 Sale 30 dated 2026-03-01: "lots"
+OK    B4 Count 40 dated 2026-06-01: 40
+OK    B5   then Sale 30 dated 2026-03-01 (row showed 'lots' then; the Count sets 40 after): 40
+OK    B6   then Sale 10 dated 2026-03-01: 40
+OK    B7 Sale 30 dated 2026-03-01 first, then Count 40 dated 2026-06-01: 40
+OK    B8   then Edit Entry: that Sale 30 → 31: 40
+OK    B9 after the Count, Edit Tank 'lots' again, Sale 100 today: "lots"
+OK    B10  …and Sale 100 dated 2026-07-01 (after the Count, before the new text day): "Only 40 Cherry Shrimp On 2026-07-01"
+INFO C text typed 22:30 Phoenix, Sale 50 dated 2026-12-18: dashboard (Phoenix) saved · phone on UTC Only 30 Neon On 2026-12-18
+OK    D1 made row (Added 5 on 12-01), 'lots' today: Sale 9 dated 12-10 (5 then): "Only 5 Guppy On 2026-12-10"
+OK    D2 Sale 9 today: "lots"
+OK    D3 Count 10, delete it, delete the Added 5: "lots"
+OK    D4 Edit Entry: the Added 5 → 2: "lots"
+OK    D5 Edit Entry: the Added 5 to tank U? (no U) → date 2026-11-01: "lots"
+OK    D6 delete the Added 5 (row stays 'lots'), then Count 4: 4
+OK    D7 delete the Added 5, then Edit Tank removes Guppy: "[\"Otto\"]"
+OK    D8 two devices: phone 'lots' on made Guppy, dashboard deletes its Added 5 later: "\"lots\" | \"lots\""
+      notes []
+OK    D9 two devices: dashboard 'lots' on made Guppy, phone deletes its Added 5 later: "\"lots\" | \"lots\""
+      notes []
+OK    D10 two devices: phone 'lots' and deletes the Added 5 (row stays), dashboard Loss 1 Otto later: "\"lots\" | \"lots\""
+      notes []

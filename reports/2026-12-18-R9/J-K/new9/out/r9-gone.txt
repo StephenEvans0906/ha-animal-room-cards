@@ -1,0 +1,116 @@
+OK    G1 Added 1 after the removal [phone removes, ha logs, phone record wins]: Guppy 7, Otocinclus 1
+      post ["ok"] · toast ["Kept Otocinclus In T (Logged Since It Was Removed)"] · gone rid on phone [] ha []
+OK    G1 Added 1 after the removal   second sync changes nothing: 0
+OK    G1 Added 1 after the removal   then ha Loss 1, phone Added 2 on it (and a Guppy Loss), synced each time: Guppy 6, Otocinclus 2
+OK    G2 Count 5 after the removal [phone removes, ha logs, phone record wins]: Guppy 7, Otocinclus 5
+      post ["ok"] · toast ["Kept Otocinclus In T (Logged Since It Was Removed)"] · gone rid on phone [] ha []
+OK    G2 Count 5 after the removal   second sync changes nothing: 0
+OK    G2 Count 5 after the removal   then ha Loss 1, phone Added 2 on it (and a Guppy Loss), synced each time: Guppy 6, Otocinclus 6
+OK    G3 Loss 1 only after the removal (stays removed) [phone removes, ha logs, phone record wins]: Guppy 7
+      post ["ok"] · toast [] · gone rid on phone [r-t-otocinclus] ha [r-t-otocinclus]
+OK    G3 Loss 1 only after the removal (stays removed)   second sync changes nothing: 0
+OK    G4 Sale 1 only after the removal (stays removed) [phone removes, ha logs, phone record wins]: Guppy 7
+      post ["ok"] · toast [] · gone rid on phone [r-t-otocinclus] ha [r-t-otocinclus]
+OK    G4 Sale 1 only after the removal (stays removed)   second sync changes nothing: 0
+OK    G5 Added 1 dated 2026-11-15 (before the removal), logged after it [phone removes, ha logs, phone record wins]: Guppy 7, Otocinclus 1
+      post ["ok"] · toast ["Kept Otocinclus In T (Logged Since It Was Removed)"] · gone rid on phone [] ha []
+OK    G5 Added 1 dated 2026-11-15 (before the removal), logged after it   second sync changes nothing: 0
+OK    G6 Added 4 logged before the removal (stays removed) [phone removes, ha logs, phone record wins]: Guppy 7
+      post [] · toast [] · gone rid on phone [r-t-otocinclus] ha [r-t-otocinclus]
+OK    G6 Added 4 logged before the removal (stays removed)   second sync changes nothing: 0
+OK    G7 (item 2) logger Count 9 before the removal, Added 1 after [phone removes, ha logs, phone record wins]: Guppy 7, Otocinclus 1
+      post ["ok"] · toast ["Kept Otocinclus In T (Logged Since It Was Removed)"] · gone rid on phone [] ha []
+OK    G7 (item 2) logger Count 9 before the removal, Added 1 after   second sync changes nothing: 0
+OK    G8 (item 2) remover Added 4 before removing, logger Added 1 after [phone removes, ha logs, phone record wins]: Guppy 7, Otocinclus 1
+      post ["ok"] · toast ["Kept Otocinclus In T (Logged Since It Was Removed)"] · gone rid on phone [] ha []
+OK    G8 (item 2) remover Added 4 before removing, logger Added 1 after   second sync changes nothing: 0
+OK    G9 Loss 1 then Added 3 after the removal [phone removes, ha logs, phone record wins]: Guppy 7, Otocinclus 3
+      post ["ok","ok"] · toast ["Kept Otocinclus In T (Logged Since It Was Removed)"] · gone rid on phone [] ha []
+OK    G9 Loss 1 then Added 3 after the removal   second sync changes nothing: 0
+OK    G1 Added 1 after the removal [phone removes, ha logs, ha record wins]: Guppy 7, Otocinclus 1
+      post ["ok"] · toast ["Kept Otocinclus In T (Logged Since It Was Removed)"] · gone rid on phone [] ha []
+OK    G1 Added 1 after the removal   second sync changes nothing: 0
+OK    G1 Added 1 after the removal   then ha Loss 1, phone Added 2 on it (and a Guppy Loss), synced each time: Guppy 6, Otocinclus 2
+OK    G2 Count 5 after the removal [phone removes, ha logs, ha record wins]: Guppy 7, Otocinclus 5
+      post ["ok"] · toast ["Kept Otocinclus In T (Logged Since It Was Removed)"] · gone rid on phone [] ha []
+OK    G2 Count 5 after the removal   second sync changes nothing: 0
+OK    G2 Count 5 after the removal   then ha Loss 1, phone Added 2 on it (and a Guppy Loss), synced each time: Guppy 6, Otocinclus 6
+OK    G3 Loss 1 only after the removal (stays removed) [phone removes, ha logs, ha record wins]: Guppy 7
+      post ["ok"] · toast ["Removed Otocinclus In T"] · gone rid on phone [r-t-otocinclus] ha [r-t-otocinclus]
+OK    G3 Loss 1 only after the removal (stays removed)   second sync changes nothing: 0
+OK    G4 Sale 1 only after the removal (stays removed) [phone removes, ha logs, ha record wins]: Guppy 7
+      post ["ok"] · toast ["Removed Otocinclus In T"] · gone rid on phone [r-t-otocinclus] ha [r-t-otocinclus]
+OK    G4 Sale 1 only after the removal (stays removed)   second sync changes nothing: 0
+OK    G5 Added 1 dated 2026-11-15 (before the removal), logged after it [phone removes, ha logs, ha record wins]: Guppy 7, Otocinclus 1
+      post ["ok"] · toast ["Kept Otocinclus In T (Logged Since It Was Removed)"] · gone rid on phone [] ha []
+OK    G5 Added 1 dated 2026-11-15 (before the removal), logged after it   second sync changes nothing: 0
+OK    G6 Added 4 logged before the removal (stays removed) [phone removes, ha logs, ha record wins]: Guppy 7
+      post [] · toast ["Removed Otocinclus In T"] · gone rid on phone [r-t-otocinclus] ha [r-t-otocinclus]
+OK    G6 Added 4 logged before the removal (stays removed)   second sync changes nothing: 0
+OK    G7 (item 2) logger Count 9 before the removal, Added 1 after [phone removes, ha logs, ha record wins]: Guppy 7, Otocinclus 1
+      post ["ok"] · toast ["Kept Otocinclus In T (Logged Since It Was Removed)"] · gone rid on phone [] ha []
+OK    G7 (item 2) logger Count 9 before the removal, Added 1 after   second sync changes nothing: 0
+OK    G8 (item 2) remover Added 4 before removing, logger Added 1 after [phone removes, ha logs, ha record wins]: Guppy 7, Otocinclus 1
+      post ["ok"] · toast ["Kept Otocinclus In T (Logged Since It Was Removed)"] · gone rid on phone [] ha []
+OK    G8 (item 2) remover Added 4 before removing, logger Added 1 after   second sync changes nothing: 0
+OK    G9 Loss 1 then Added 3 after the removal [phone removes, ha logs, ha record wins]: Guppy 7, Otocinclus 3
+      post ["ok","ok"] · toast ["Kept Otocinclus In T (Logged Since It Was Removed)"] · gone rid on phone [] ha []
+OK    G9 Loss 1 then Added 3 after the removal   second sync changes nothing: 0
+OK    G1 Added 1 after the removal [ha removes, phone logs, ha record wins]: Guppy 7, Otocinclus 1
+      post ["ok"] · toast ["Kept Otocinclus In T (Logged Since It Was Removed)"] · gone rid on phone [] ha []
+OK    G1 Added 1 after the removal   second sync changes nothing: 0
+OK    G1 Added 1 after the removal   then ha Loss 1, phone Added 2 on it (and a Guppy Loss), synced each time: Guppy 6, Otocinclus 2
+OK    G2 Count 5 after the removal [ha removes, phone logs, ha record wins]: Guppy 7, Otocinclus 5
+      post ["ok"] · toast ["Kept Otocinclus In T (Logged Since It Was Removed)"] · gone rid on phone [] ha []
+OK    G2 Count 5 after the removal   second sync changes nothing: 0
+OK    G2 Count 5 after the removal   then ha Loss 1, phone Added 2 on it (and a Guppy Loss), synced each time: Guppy 6, Otocinclus 6
+OK    G3 Loss 1 only after the removal (stays removed) [ha removes, phone logs, ha record wins]: Guppy 7
+      post ["ok"] · toast [] · gone rid on phone [r-t-otocinclus] ha [r-t-otocinclus]
+OK    G3 Loss 1 only after the removal (stays removed)   second sync changes nothing: 0
+OK    G4 Sale 1 only after the removal (stays removed) [ha removes, phone logs, ha record wins]: Guppy 7
+      post ["ok"] · toast [] · gone rid on phone [r-t-otocinclus] ha [r-t-otocinclus]
+OK    G4 Sale 1 only after the removal (stays removed)   second sync changes nothing: 0
+OK    G5 Added 1 dated 2026-11-15 (before the removal), logged after it [ha removes, phone logs, ha record wins]: Guppy 7, Otocinclus 1
+      post ["ok"] · toast ["Kept Otocinclus In T (Logged Since It Was Removed)"] · gone rid on phone [] ha []
+OK    G5 Added 1 dated 2026-11-15 (before the removal), logged after it   second sync changes nothing: 0
+OK    G6 Added 4 logged before the removal (stays removed) [ha removes, phone logs, ha record wins]: Guppy 7
+      post [] · toast [] · gone rid on phone [r-t-otocinclus] ha [r-t-otocinclus]
+OK    G6 Added 4 logged before the removal (stays removed)   second sync changes nothing: 0
+OK    G7 (item 2) logger Count 9 before the removal, Added 1 after [ha removes, phone logs, ha record wins]: Guppy 7, Otocinclus 1
+      post ["ok"] · toast ["Kept Otocinclus In T (Logged Since It Was Removed)"] · gone rid on phone [] ha []
+OK    G7 (item 2) logger Count 9 before the removal, Added 1 after   second sync changes nothing: 0
+OK    G8 (item 2) remover Added 4 before removing, logger Added 1 after [ha removes, phone logs, ha record wins]: Guppy 7, Otocinclus 1
+      post ["ok"] · toast ["Kept Otocinclus In T (Logged Since It Was Removed)"] · gone rid on phone [] ha []
+OK    G8 (item 2) remover Added 4 before removing, logger Added 1 after   second sync changes nothing: 0
+OK    G9 Loss 1 then Added 3 after the removal [ha removes, phone logs, ha record wins]: Guppy 7, Otocinclus 3
+      post ["ok","ok"] · toast ["Kept Otocinclus In T (Logged Since It Was Removed)"] · gone rid on phone [] ha []
+OK    G9 Loss 1 then Added 3 after the removal   second sync changes nothing: 0
+OK    G1 Added 1 after the removal [ha removes, phone logs, phone record wins]: Guppy 7, Otocinclus 1
+      post ["ok"] · toast ["Kept Otocinclus In T (Logged Since It Was Removed)"] · gone rid on phone [] ha []
+OK    G1 Added 1 after the removal   second sync changes nothing: 0
+OK    G1 Added 1 after the removal   then ha Loss 1, phone Added 2 on it (and a Guppy Loss), synced each time: Guppy 6, Otocinclus 2
+OK    G2 Count 5 after the removal [ha removes, phone logs, phone record wins]: Guppy 7, Otocinclus 5
+      post ["ok"] · toast ["Kept Otocinclus In T (Logged Since It Was Removed)"] · gone rid on phone [] ha []
+OK    G2 Count 5 after the removal   second sync changes nothing: 0
+OK    G2 Count 5 after the removal   then ha Loss 1, phone Added 2 on it (and a Guppy Loss), synced each time: Guppy 6, Otocinclus 6
+OK    G3 Loss 1 only after the removal (stays removed) [ha removes, phone logs, phone record wins]: Guppy 7
+      post ["ok"] · toast ["Removed Otocinclus In T"] · gone rid on phone [r-t-otocinclus] ha [r-t-otocinclus]
+OK    G3 Loss 1 only after the removal (stays removed)   second sync changes nothing: 0
+OK    G4 Sale 1 only after the removal (stays removed) [ha removes, phone logs, phone record wins]: Guppy 7
+      post ["ok"] · toast ["Removed Otocinclus In T"] · gone rid on phone [r-t-otocinclus] ha [r-t-otocinclus]
+OK    G4 Sale 1 only after the removal (stays removed)   second sync changes nothing: 0
+OK    G5 Added 1 dated 2026-11-15 (before the removal), logged after it [ha removes, phone logs, phone record wins]: Guppy 7, Otocinclus 1
+      post ["ok"] · toast ["Kept Otocinclus In T (Logged Since It Was Removed)"] · gone rid on phone [] ha []
+OK    G5 Added 1 dated 2026-11-15 (before the removal), logged after it   second sync changes nothing: 0
+OK    G6 Added 4 logged before the removal (stays removed) [ha removes, phone logs, phone record wins]: Guppy 7
+      post [] · toast ["Removed Otocinclus In T"] · gone rid on phone [r-t-otocinclus] ha [r-t-otocinclus]
+OK    G6 Added 4 logged before the removal (stays removed)   second sync changes nothing: 0
+OK    G7 (item 2) logger Count 9 before the removal, Added 1 after [ha removes, phone logs, phone record wins]: Guppy 7, Otocinclus 1
+      post ["ok"] · toast ["Kept Otocinclus In T (Logged Since It Was Removed)"] · gone rid on phone [] ha []
+OK    G7 (item 2) logger Count 9 before the removal, Added 1 after   second sync changes nothing: 0
+OK    G8 (item 2) remover Added 4 before removing, logger Added 1 after [ha removes, phone logs, phone record wins]: Guppy 7, Otocinclus 1
+      post ["ok"] · toast ["Kept Otocinclus In T (Logged Since It Was Removed)"] · gone rid on phone [] ha []
+OK    G8 (item 2) remover Added 4 before removing, logger Added 1 after   second sync changes nothing: 0
+OK    G9 Loss 1 then Added 3 after the removal [ha removes, phone logs, phone record wins]: Guppy 7, Otocinclus 3
+      post ["ok","ok"] · toast ["Kept Otocinclus In T (Logged Since It Was Removed)"] · gone rid on phone [] ha []
+OK    G9 Loss 1 then Added 3 after the removal   second sync changes nothing: 0

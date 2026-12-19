@@ -1,0 +1,11 @@
+OK    old row with an older Count, app Sale 5: "lots" · 2026-12-18 · T · Sale · Cherry Shrimp · 5 · $10
+OK    old row with an older Count, app Added 5: "lots" · 2026-12-18 · T · Added · Cherry Shrimp · 5
+OK    old row with an older Count, app Loss 1: "lots" · 2026-12-18 · T · Loss · Cherry Shrimp · 1
+OK    old row with an older Count, delete the old Birth 7: "lots" · 2025-06-01 · birth · Cherry Shrimp · 7
+OK    old row with an older Count, delete the old Added 20: "lots" · 2025-01-01 · added · Cherry Shrimp · 20
+OK    old row with an older Count, Edit Entry: old Birth 7 -> 8: "lots" · 2025-06-01 · birth · Cherry Shrimp · 7
+OK    old row with an older Count, Edit Entry: old Birth date -1 day: "lots" · 2025-06-01 · birth · Cherry Shrimp · 7
+OK    old row with an older Count, recount (after a sync): "lots" · Nothing To Recount
+OK    old row, phone Sale 5, sync: phone "lots" | HA "lots" · notes []
+OK    Count 40, then Edit Tank 'lots', then app Sale 5: after Edit Tank "lots" · after Sale "lots" · 2026-12-18 · T · Sale · Cherry Shrimp · 5 · $10
+OK    old row: Count 40, then delete that Count: 40 then "lots" · 2026-12-18 · T · Count · Cherry Shrimp · 40

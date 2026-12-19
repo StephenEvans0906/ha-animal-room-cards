@@ -1,0 +1,20 @@
+OK    plural 'neons', two rows (old voice, no fx): voice "loss neons 2" -> Neon Tetra 20, Otto 3 · fx null
+      delete: 2026-11-01 · T · Loss · neons · 2 -> Neon Tetra 20, Otto 3
+OK    plural 'neons', two rows (old voice, no fx): voice "loss neons 2" -> Neon Tetra 20, Otto 3 · fx null
+      edit {"count":3}: 2026-11-01 · T · Loss · neons · 2 -> Neon Tetra 20, Otto 3
+OK    plural 'guppies', two rows (old voice, no fx): voice "sale guppies 3" -> Guppy 10, Otto 3 · fx null
+      delete: 2026-11-01 · T · Sale · guppies · 3 · $9 -> Guppy 10, Otto 3
+OK    misheard 'nylon tetra', two rows (old voice, no fx): voice "loss nylon tetra 1" -> Neon Tetra 20, Otto 3 · fx null
+      delete: 2026-11-01 · T · Loss · nylon tetra · 1 -> Neon Tetra 20, Otto 3
+OK    one-row tank, 'guppies' (voice uses the only row) (old voice, no fx): voice "loss guppies 2" -> Blue Dream Shrimp 28 · fx null
+      delete: 2026-11-01 · T · Loss · guppies · 2 -> Blue Dream Shrimp 30
+OK    plural 'neons', two rows (voice with fx): voice "loss neons 2" -> Neon Tetra 20, Otto 3 · fx {"tank":"t"}
+      delete: 2026-11-01 · T · Loss · neons · 2 -> Neon Tetra 20, Otto 3
+OK    plural 'neons', two rows (voice with fx): voice "loss neons 2" -> Neon Tetra 20, Otto 3 · fx {"tank":"t"}
+      edit {"count":3}: 2026-11-01 · T · Loss · neons · 2 -> Neon Tetra 20, Otto 3
+OK    plural 'guppies', two rows (voice with fx): voice "sale guppies 3" -> Guppy 10, Otto 3 · fx {"tank":"t"}
+      delete: 2026-11-01 · T · Sale · guppies · 3 · $9 -> Guppy 10, Otto 3
+OK    misheard 'nylon tetra', two rows (voice with fx): voice "loss nylon tetra 1" -> Neon Tetra 20, Otto 3 · fx {"tank":"t"}
+      delete: 2026-11-01 · T · Loss · nylon tetra · 1 -> Neon Tetra 20, Otto 3
+OK    one-row tank, 'guppies' (voice uses the only row) (voice with fx): voice "loss guppies 2" -> Blue Dream Shrimp 28 · fx {"row":"Blue Dream Shrimp","to":28,"from":30,"tank":"t"}
+      delete: 2026-11-01 · T · Loss · guppies · 2 -> Blue Dream Shrimp 30

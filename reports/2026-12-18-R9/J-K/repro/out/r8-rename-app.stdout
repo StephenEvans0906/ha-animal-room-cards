@@ -1,0 +1,8 @@
+WRONG dashboard swaps Neon ↔ Guppy, phone Loss 1 Guppy later (phone record wins): Guppy 4, Neon 10, Otto 3 | Guppy 4, Neon 10, Otto 3   (want Guppy 10, Neon 4, Otto 3)
+      edit ok true · log ok true · ✅ Synced With Home Assistant 8:47 PM · toasts []
+OK    phone swaps Neon ↔ Guppy, dashboard Loss 1 Guppy later (dashboard record wins): Guppy 10, Neon 4, Otto 3 | Guppy 10, Neon 4, Otto 3
+      edit ok true · log ok true · ✅ Synced With Home Assistant 8:47 PM · toasts ["↩️ After Sync: Renamed Neon To Guppy In T · Renamed Guppy To Neon In T"]
+WRONG dashboard removes Guppy + renames Neon → Guppy, phone Loss 1 Neon later (phone record wins): Neon 9, Otto 3 | Neon 9, Otto 3   (want Guppy 9, Otto 3)
+      edit ok true · log ok true · ✅ Synced With Home Assistant 8:47 PM · toasts ["↩️ After Sync: Removed Guppy In T"]
+OK    phone removes Guppy + renames Neon → Guppy, dashboard Loss 1 Neon later (dashboard record wins): Guppy 9, Otto 3 | Guppy 9, Otto 3
+      edit ok true · log ok true · ✅ Synced With Home Assistant 8:47 PM · toasts ["↩️ After Sync: Removed Guppy In T · Renamed Neon To Guppy In T"]

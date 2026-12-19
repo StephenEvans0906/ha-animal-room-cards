@@ -1,0 +1,215 @@
+OK    S1 rename Neon → Neon Tetra; other side Loss 1 Neon [plain; phone edits, dashboard record wins]: Guppy 5, Neon Tetra 9, Otto 3
+OK    S1 rename Neon → Neon Tetra; other side Loss 1 Neon [plain; phone edits, phone record wins]: Guppy 5, Neon Tetra 9, Otto 3
+OK    S1 rename Neon → Neon Tetra; other side Loss 1 Neon [plain; dashboard edits, phone record wins]: Guppy 5, Neon Tetra 9, Otto 3
+OK    S1 rename Neon → Neon Tetra; other side Loss 1 Neon [plain; dashboard edits, dashboard record wins]: Guppy 5, Neon Tetra 9, Otto 3
+OK    S1 rename Neon → Neon Tetra; other side Loss 1 Neon [based; phone edits, dashboard record wins]: Guppy 5, Neon Tetra 9, Otto 3
+OK    S1 rename Neon → Neon Tetra; other side Loss 1 Neon [based; phone edits, phone record wins]: Guppy 5, Neon Tetra 9, Otto 3
+OK    S1 rename Neon → Neon Tetra; other side Loss 1 Neon [based; dashboard edits, phone record wins]: Guppy 5, Neon Tetra 9, Otto 3
+OK    S1 rename Neon → Neon Tetra; other side Loss 1 Neon [based; dashboard edits, dashboard record wins]: Guppy 5, Neon Tetra 9, Otto 3
+OK    S2 swap Neon ↔ Guppy; other side Loss 1 Guppy [plain; phone edits, dashboard record wins]: Guppy 10, Neon 4, Otto 3
+OK    S2 swap Neon ↔ Guppy; other side Loss 1 Guppy [plain; phone edits, phone record wins]: Guppy 10, Neon 4, Otto 3
+WRONG S2 swap Neon ↔ Guppy; other side Loss 1 Guppy [plain; dashboard edits, phone record wins]: Guppy 4, Neon 10, Otto 3   (want "Guppy 10, Neon 4, Otto 3")
+      rids ["-","r-t-guppy","-"] | ["-","r-t-guppy","-"] · notes []
+OK    S2 swap Neon ↔ Guppy; other side Loss 1 Guppy [plain; dashboard edits, dashboard record wins]: Guppy 10, Neon 4, Otto 3
+OK    S2 swap Neon ↔ Guppy; other side Loss 1 Guppy [based; phone edits, dashboard record wins]: Guppy 10, Neon 4, Otto 3
+OK    S2 swap Neon ↔ Guppy; other side Loss 1 Guppy [based; phone edits, phone record wins]: Guppy 10, Neon 4, Otto 3
+WRONG S2 swap Neon ↔ Guppy; other side Loss 1 Guppy [based; dashboard edits, phone record wins]: Guppy 4, Neon 10, Otto 3   (want "Guppy 10, Neon 4, Otto 3")
+      rids ["r-t-neon","r-t-guppy","r-t-otto"] | ["r-t-neon","r-t-guppy","r-t-otto"] · notes []
+OK    S2 swap Neon ↔ Guppy; other side Loss 1 Guppy [based; dashboard edits, dashboard record wins]: Guppy 10, Neon 4, Otto 3
+OK    S2b swap Neon ↔ Guppy; other side Loss 1 Neon [plain; phone edits, dashboard record wins]: Guppy 9, Neon 5, Otto 3
+OK    S2b swap Neon ↔ Guppy; other side Loss 1 Neon [plain; phone edits, phone record wins]: Guppy 9, Neon 5, Otto 3
+WRONG S2b swap Neon ↔ Guppy; other side Loss 1 Neon [plain; dashboard edits, phone record wins]: Guppy 5, Neon 9, Otto 3   (want "Guppy 9, Neon 5, Otto 3")
+      rids ["r-t-neon","-","-"] | ["r-t-neon","-","-"] · notes []
+OK    S2b swap Neon ↔ Guppy; other side Loss 1 Neon [plain; dashboard edits, dashboard record wins]: Guppy 9, Neon 5, Otto 3
+OK    S2b swap Neon ↔ Guppy; other side Loss 1 Neon [based; phone edits, dashboard record wins]: Guppy 9, Neon 5, Otto 3
+OK    S2b swap Neon ↔ Guppy; other side Loss 1 Neon [based; phone edits, phone record wins]: Guppy 9, Neon 5, Otto 3
+WRONG S2b swap Neon ↔ Guppy; other side Loss 1 Neon [based; dashboard edits, phone record wins]: Guppy 5, Neon 9, Otto 3   (want "Guppy 9, Neon 5, Otto 3")
+      rids ["r-t-neon","r-t-guppy","r-t-otto"] | ["r-t-neon","r-t-guppy","r-t-otto"] · notes []
+OK    S2b swap Neon ↔ Guppy; other side Loss 1 Neon [based; dashboard edits, dashboard record wins]: Guppy 9, Neon 5, Otto 3
+OK    S3 remove Guppy + rename Neon → Guppy in one save; other side Loss 1 Neon [plain; phone edits, dashboard record wins]: Guppy 9, Otto 3
+OK    S3 remove Guppy + rename Neon → Guppy in one save; other side Loss 1 Neon [plain; phone edits, phone record wins]: Guppy 9, Otto 3
+WRONG S3 remove Guppy + rename Neon → Guppy in one save; other side Loss 1 Neon [plain; dashboard edits, phone record wins]: Neon 9, Otto 3   (want "Guppy 9, Otto 3")
+      rids ["r-t-neon","-"] | ["r-t-neon","-"] · notes ["Removed Guppy In T"]
+OK    S3 remove Guppy + rename Neon → Guppy in one save; other side Loss 1 Neon [plain; dashboard edits, dashboard record wins]: Guppy 9, Otto 3
+OK    S3 remove Guppy + rename Neon → Guppy in one save; other side Loss 1 Neon [based; phone edits, dashboard record wins]: Guppy 9, Otto 3
+OK    S3 remove Guppy + rename Neon → Guppy in one save; other side Loss 1 Neon [based; phone edits, phone record wins]: Guppy 9, Otto 3
+WRONG S3 remove Guppy + rename Neon → Guppy in one save; other side Loss 1 Neon [based; dashboard edits, phone record wins]: Neon 9, Otto 3   (want "Guppy 9, Otto 3")
+      rids ["r-t-neon","r-t-otto"] | ["r-t-neon","r-t-otto"] · notes ["Removed Guppy In T"]
+OK    S3 remove Guppy + rename Neon → Guppy in one save; other side Loss 1 Neon [based; dashboard edits, dashboard record wins]: Guppy 9, Otto 3
+OK    S3b remove Guppy + rename Neon → Guppy; other side Loss 1 Guppy (the removed row) [plain; phone edits, dashboard record wins]: Guppy 10, Otto 3
+OK    S3b remove Guppy + rename Neon → Guppy; other side Loss 1 Guppy (the removed row) [plain; phone edits, phone record wins]: Guppy 10, Otto 3
+WRONG S3b remove Guppy + rename Neon → Guppy; other side Loss 1 Guppy (the removed row) [plain; dashboard edits, phone record wins]: Neon 10, Otto 3   (want "Guppy 10, Otto 3")
+      rids ["-","-"] | ["-","-"] · notes ["Removed Guppy In T"]
+OK    S3b remove Guppy + rename Neon → Guppy; other side Loss 1 Guppy (the removed row) [plain; dashboard edits, dashboard record wins]: Guppy 10, Otto 3
+OK    S3b remove Guppy + rename Neon → Guppy; other side Loss 1 Guppy (the removed row) [based; phone edits, dashboard record wins]: Guppy 10, Otto 3
+OK    S3b remove Guppy + rename Neon → Guppy; other side Loss 1 Guppy (the removed row) [based; phone edits, phone record wins]: Guppy 10, Otto 3
+WRONG S3b remove Guppy + rename Neon → Guppy; other side Loss 1 Guppy (the removed row) [based; dashboard edits, phone record wins]: Neon 10, Otto 3   (want "Guppy 10, Otto 3")
+      rids ["r-t-neon","r-t-otto"] | ["r-t-neon","r-t-otto"] · notes ["Removed Guppy In T"]
+OK    S3b remove Guppy + rename Neon → Guppy; other side Loss 1 Guppy (the removed row) [based; dashboard edits, dashboard record wins]: Guppy 10, Otto 3
+OK    S3c remove Guppy + rename Neon → Guppy; other side Added 2 Guppy (the removed row) [plain; phone edits, dashboard record wins]: Guppy 2, Neon 10, Otto 3
+OK    S3c remove Guppy + rename Neon → Guppy; other side Added 2 Guppy (the removed row) [plain; phone edits, phone record wins]: Guppy 10, Otto 3
+OK    S3c remove Guppy + rename Neon → Guppy; other side Added 2 Guppy (the removed row) [plain; dashboard edits, phone record wins]: Guppy 2, Neon 10, Otto 3
+OK    S3c remove Guppy + rename Neon → Guppy; other side Added 2 Guppy (the removed row) [plain; dashboard edits, dashboard record wins]: Guppy 10, Otto 3
+OK    S3c remove Guppy + rename Neon → Guppy; other side Added 2 Guppy (the removed row) [based; phone edits, dashboard record wins]: Guppy 2, Neon 10, Otto 3
+OK    S3c remove Guppy + rename Neon → Guppy; other side Added 2 Guppy (the removed row) [based; phone edits, phone record wins]: Guppy 10, Otto 3
+OK    S3c remove Guppy + rename Neon → Guppy; other side Added 2 Guppy (the removed row) [based; dashboard edits, phone record wins]: Guppy 2, Neon 10, Otto 3
+OK    S3c remove Guppy + rename Neon → Guppy; other side Added 2 Guppy (the removed row) [based; dashboard edits, dashboard record wins]: Guppy 10, Otto 3
+OK    S4 rename on both sides: Neon → Neon A here, Neon → Neon B there [plain; phone edits, dashboard record wins]: Guppy 5, Neon B 10, Otto 3
+OK    S4 rename on both sides: Neon → Neon A here, Neon → Neon B there [plain; phone edits, phone record wins]: Guppy 5, Neon A 10, Otto 3
+OK    S4 rename on both sides: Neon → Neon A here, Neon → Neon B there [plain; dashboard edits, phone record wins]: Guppy 5, Neon B 10, Otto 3
+OK    S4 rename on both sides: Neon → Neon A here, Neon → Neon B there [plain; dashboard edits, dashboard record wins]: Guppy 5, Neon A 10, Otto 3
+OK    S4 rename on both sides: Neon → Neon A here, Neon → Neon B there [based; phone edits, dashboard record wins]: Guppy 5, Neon B 10, Otto 3
+OK    S4 rename on both sides: Neon → Neon A here, Neon → Neon B there [based; phone edits, phone record wins]: Guppy 5, Neon A 10, Otto 3
+OK    S4 rename on both sides: Neon → Neon A here, Neon → Neon B there [based; dashboard edits, phone record wins]: Guppy 5, Neon B 10, Otto 3
+OK    S4 rename on both sides: Neon → Neon A here, Neon → Neon B there [based; dashboard edits, dashboard record wins]: Guppy 5, Neon A 10, Otto 3
+OK    S4b rename on both sides + logs: Neon → Neon A & Loss 1 Neon A; Neon → Neon B & Loss 2 Neon B [plain; phone edits, dashboard record wins]: Guppy 5, Neon B 7, Otto 3
+OK    S4b rename on both sides + logs: Neon → Neon A & Loss 1 Neon A; Neon → Neon B & Loss 2 Neon B [plain; phone edits, phone record wins]: Guppy 5, Neon A 7, Otto 3
+OK    S4b rename on both sides + logs: Neon → Neon A & Loss 1 Neon A; Neon → Neon B & Loss 2 Neon B [plain; dashboard edits, phone record wins]: Guppy 5, Neon B 7, Otto 3
+OK    S4b rename on both sides + logs: Neon → Neon A & Loss 1 Neon A; Neon → Neon B & Loss 2 Neon B [plain; dashboard edits, dashboard record wins]: Guppy 5, Neon A 7, Otto 3
+OK    S4b rename on both sides + logs: Neon → Neon A & Loss 1 Neon A; Neon → Neon B & Loss 2 Neon B [based; phone edits, dashboard record wins]: Guppy 5, Neon B 7, Otto 3
+OK    S4b rename on both sides + logs: Neon → Neon A & Loss 1 Neon A; Neon → Neon B & Loss 2 Neon B [based; phone edits, phone record wins]: Guppy 5, Neon A 7, Otto 3
+OK    S4b rename on both sides + logs: Neon → Neon A & Loss 1 Neon A; Neon → Neon B & Loss 2 Neon B [based; dashboard edits, phone record wins]: Guppy 5, Neon B 7, Otto 3
+OK    S4b rename on both sides + logs: Neon → Neon A & Loss 1 Neon A; Neon → Neon B & Loss 2 Neon B [based; dashboard edits, dashboard record wins]: Guppy 5, Neon A 7, Otto 3
+OK    S5 rename Otto → Platy here; new row Platy 4 added there [plain; phone edits, dashboard record wins]: Guppy 5, Neon 10, Otto 3, Platy 4
+OK    S5 rename Otto → Platy here; new row Platy 4 added there [plain; phone edits, phone record wins]: Guppy 5, Neon 10, Platy 2 4, Platy 3
+OK    S5 rename Otto → Platy here; new row Platy 4 added there [plain; dashboard edits, phone record wins]: Guppy 5, Neon 10, Otto 3, Platy 4
+OK    S5 rename Otto → Platy here; new row Platy 4 added there [plain; dashboard edits, dashboard record wins]: Guppy 5, Neon 10, Platy 2 4, Platy 3
+OK    S5 rename Otto → Platy here; new row Platy 4 added there [based; phone edits, dashboard record wins]: Guppy 5, Neon 10, Otto 3, Platy 4
+OK    S5 rename Otto → Platy here; new row Platy 4 added there [based; phone edits, phone record wins]: Guppy 5, Neon 10, Platy 2 4, Platy 3
+OK    S5 rename Otto → Platy here; new row Platy 4 added there [based; dashboard edits, phone record wins]: Guppy 5, Neon 10, Otto 3, Platy 4
+OK    S5 rename Otto → Platy here; new row Platy 4 added there [based; dashboard edits, dashboard record wins]: Guppy 5, Neon 10, Platy 2 4, Platy 3
+OK    S5b rename Otto → Platy here; new row Platy 'lots' added there [plain; phone edits, dashboard record wins]: Guppy 5, Neon 10, Otto 3, Platy "lots"
+OK    S5b rename Otto → Platy here; new row Platy 'lots' added there [plain; phone edits, phone record wins]: Guppy 5, Neon 10, Platy 3
+OK    S5b rename Otto → Platy here; new row Platy 'lots' added there [plain; dashboard edits, phone record wins]: Guppy 5, Neon 10, Otto 3, Platy "lots"
+OK    S5b rename Otto → Platy here; new row Platy 'lots' added there [plain; dashboard edits, dashboard record wins]: Guppy 5, Neon 10, Platy 3
+OK    S5b rename Otto → Platy here; new row Platy 'lots' added there [based; phone edits, dashboard record wins]: Guppy 5, Neon 10, Otto 3, Platy "lots"
+OK    S5b rename Otto → Platy here; new row Platy 'lots' added there [based; phone edits, phone record wins]: Guppy 5, Neon 10, Platy 3
+OK    S5b rename Otto → Platy here; new row Platy 'lots' added there [based; dashboard edits, phone record wins]: Guppy 5, Neon 10, Otto 3, Platy "lots"
+OK    S5b rename Otto → Platy here; new row Platy 'lots' added there [based; dashboard edits, dashboard record wins]: Guppy 5, Neon 10, Platy 3
+OK    S6 same new kind in Edit Tank: Platy 4 here, Platy 'lots' there [plain; phone edits, dashboard record wins]: Guppy 5, Neon 10, Otto 3, Platy "lots"
+OK    S6 same new kind in Edit Tank: Platy 4 here, Platy 'lots' there [plain; phone edits, phone record wins]: Guppy 5, Neon 10, Otto 3, Platy 4
+OK    S6 same new kind in Edit Tank: Platy 4 here, Platy 'lots' there [plain; dashboard edits, phone record wins]: Guppy 5, Neon 10, Otto 3, Platy "lots"
+OK    S6 same new kind in Edit Tank: Platy 4 here, Platy 'lots' there [plain; dashboard edits, dashboard record wins]: Guppy 5, Neon 10, Otto 3, Platy 4
+OK    S6 same new kind in Edit Tank: Platy 4 here, Platy 'lots' there [based; phone edits, dashboard record wins]: Guppy 5, Neon 10, Otto 3, Platy "lots"
+OK    S6 same new kind in Edit Tank: Platy 4 here, Platy 'lots' there [based; phone edits, phone record wins]: Guppy 5, Neon 10, Otto 3, Platy 4
+OK    S6 same new kind in Edit Tank: Platy 4 here, Platy 'lots' there [based; dashboard edits, phone record wins]: Guppy 5, Neon 10, Otto 3, Platy "lots"
+OK    S6 same new kind in Edit Tank: Platy 4 here, Platy 'lots' there [based; dashboard edits, dashboard record wins]: Guppy 5, Neon 10, Otto 3, Platy 4
+OK    S6b same new kind in Edit Tank, no count on either side [plain; phone edits, dashboard record wins]: Guppy 5, Neon 10, Otto 3, Platy ""
+OK    S6b same new kind in Edit Tank, no count on either side [plain; phone edits, phone record wins]: Guppy 5, Neon 10, Otto 3, Platy ""
+OK    S6b same new kind in Edit Tank, no count on either side [plain; dashboard edits, phone record wins]: Guppy 5, Neon 10, Otto 3, Platy ""
+OK    S6b same new kind in Edit Tank, no count on either side [plain; dashboard edits, dashboard record wins]: Guppy 5, Neon 10, Otto 3, Platy ""
+OK    S6b same new kind in Edit Tank, no count on either side [based; phone edits, dashboard record wins]: Guppy 5, Neon 10, Otto 3, Platy ""
+OK    S6b same new kind in Edit Tank, no count on either side [based; phone edits, phone record wins]: Guppy 5, Neon 10, Otto 3, Platy ""
+OK    S6b same new kind in Edit Tank, no count on either side [based; dashboard edits, phone record wins]: Guppy 5, Neon 10, Otto 3, Platy ""
+OK    S6b same new kind in Edit Tank, no count on either side [based; dashboard edits, dashboard record wins]: Guppy 5, Neon 10, Otto 3, Platy ""
+OK    S7 same new kind by Added: Added 4 Platy here, Added 6 Platy there [plain; phone edits, dashboard record wins]: Guppy 5, Neon 10, Otto 3, Platy 10
+OK    S7 same new kind by Added: Added 4 Platy here, Added 6 Platy there [plain; phone edits, phone record wins]: Guppy 5, Neon 10, Otto 3, Platy 10
+OK    S7 same new kind by Added: Added 4 Platy here, Added 6 Platy there [plain; dashboard edits, phone record wins]: Guppy 5, Neon 10, Otto 3, Platy 10
+OK    S7 same new kind by Added: Added 4 Platy here, Added 6 Platy there [plain; dashboard edits, dashboard record wins]: Guppy 5, Neon 10, Otto 3, Platy 10
+OK    S7 same new kind by Added: Added 4 Platy here, Added 6 Platy there [based; phone edits, dashboard record wins]: Guppy 5, Neon 10, Otto 3, Platy 10
+OK    S7 same new kind by Added: Added 4 Platy here, Added 6 Platy there [based; phone edits, phone record wins]: Guppy 5, Neon 10, Otto 3, Platy 10
+OK    S7 same new kind by Added: Added 4 Platy here, Added 6 Platy there [based; dashboard edits, phone record wins]: Guppy 5, Neon 10, Otto 3, Platy 10
+OK    S7 same new kind by Added: Added 4 Platy here, Added 6 Platy there [based; dashboard edits, dashboard record wins]: Guppy 5, Neon 10, Otto 3, Platy 10
+OK    S8 remove Otto + add a new Otto 7 here; remove Otto + add a new Otto 2 there [plain; phone edits, dashboard record wins]: Guppy 5, Neon 10, Otto 2, Otto 2 7
+OK    S8 remove Otto + add a new Otto 7 here; remove Otto + add a new Otto 2 there [plain; phone edits, phone record wins]: Guppy 5, Neon 10, Otto 2 2, Otto 7
+OK    S8 remove Otto + add a new Otto 7 here; remove Otto + add a new Otto 2 there [plain; dashboard edits, phone record wins]: Guppy 5, Neon 10, Otto 2, Otto 2 7
+OK    S8 remove Otto + add a new Otto 7 here; remove Otto + add a new Otto 2 there [plain; dashboard edits, dashboard record wins]: Guppy 5, Neon 10, Otto 2 2, Otto 7
+OK    S8 remove Otto + add a new Otto 7 here; remove Otto + add a new Otto 2 there [based; phone edits, dashboard record wins]: Guppy 5, Neon 10, Otto 2, Otto 2 7
+OK    S8 remove Otto + add a new Otto 7 here; remove Otto + add a new Otto 2 there [based; phone edits, phone record wins]: Guppy 5, Neon 10, Otto 2 2, Otto 7
+OK    S8 remove Otto + add a new Otto 7 here; remove Otto + add a new Otto 2 there [based; dashboard edits, phone record wins]: Guppy 5, Neon 10, Otto 2, Otto 2 7
+OK    S8 remove Otto + add a new Otto 7 here; remove Otto + add a new Otto 2 there [based; dashboard edits, dashboard record wins]: Guppy 5, Neon 10, Otto 2 2, Otto 7
+OK    S8b remove Otto + add a new Otto 'lots' here; Loss 1 Otto there [plain; phone edits, dashboard record wins]: Guppy 5, Neon 10, Otto "lots"
+OK    S8b remove Otto + add a new Otto 'lots' here; Loss 1 Otto there [plain; phone edits, phone record wins]: Guppy 5, Neon 10, Otto "lots"
+OK    S8b remove Otto + add a new Otto 'lots' here; Loss 1 Otto there [plain; dashboard edits, phone record wins]: Guppy 5, Neon 10, Otto "lots"
+OK    S8b remove Otto + add a new Otto 'lots' here; Loss 1 Otto there [plain; dashboard edits, dashboard record wins]: Guppy 5, Neon 10, Otto "lots"
+OK    S8b remove Otto + add a new Otto 'lots' here; Loss 1 Otto there [based; phone edits, dashboard record wins]: Guppy 5, Neon 10, Otto "lots"
+OK    S8b remove Otto + add a new Otto 'lots' here; Loss 1 Otto there [based; phone edits, phone record wins]: Guppy 5, Neon 10, Otto "lots"
+OK    S8b remove Otto + add a new Otto 'lots' here; Loss 1 Otto there [based; dashboard edits, phone record wins]: Guppy 5, Neon 10, Otto "lots"
+OK    S8b remove Otto + add a new Otto 'lots' here; Loss 1 Otto there [based; dashboard edits, dashboard record wins]: Guppy 5, Neon 10, Otto "lots"
+OK    S9 renames Неон → Неон Тетра, 🦐 → 🦐🦐; other side Loss 1 Неон, Loss 1 🦐 [plain; phone edits, dashboard record wins]: Ελληνικός Σ 4, Неон Тетра 9, ネオン 3, 🦐🦐 4
+OK    S9 renames Неон → Неон Тетра, 🦐 → 🦐🦐; other side Loss 1 Неон, Loss 1 🦐 [plain; phone edits, phone record wins]: Ελληνικός Σ 4, Неон Тетра 9, ネオン 3, 🦐🦐 4
+OK    S9 renames Неон → Неон Тетра, 🦐 → 🦐🦐; other side Loss 1 Неон, Loss 1 🦐 [plain; dashboard edits, phone record wins]: Ελληνικός Σ 4, Неон Тетра 9, ネオン 3, 🦐🦐 4
+OK    S9 renames Неон → Неон Тетра, 🦐 → 🦐🦐; other side Loss 1 Неон, Loss 1 🦐 [plain; dashboard edits, dashboard record wins]: Ελληνικός Σ 4, Неон Тетра 9, ネオン 3, 🦐🦐 4
+OK    S9 renames Неон → Неон Тетра, 🦐 → 🦐🦐; other side Loss 1 Неон, Loss 1 🦐 [based; phone edits, dashboard record wins]: Ελληνικός Σ 4, Неон Тетра 9, ネオン 3, 🦐🦐 4
+OK    S9 renames Неон → Неон Тетра, 🦐 → 🦐🦐; other side Loss 1 Неон, Loss 1 🦐 [based; phone edits, phone record wins]: Ελληνικός Σ 4, Неон Тетра 9, ネオン 3, 🦐🦐 4
+OK    S9 renames Неон → Неон Тетра, 🦐 → 🦐🦐; other side Loss 1 Неон, Loss 1 🦐 [based; dashboard edits, phone record wins]: Ελληνικός Σ 4, Неон Тетра 9, ネオン 3, 🦐🦐 4
+OK    S9 renames Неон → Неон Тетра, 🦐 → 🦐🦐; other side Loss 1 Неон, Loss 1 🦐 [based; dashboard edits, dashboard record wins]: Ελληνικός Σ 4, Неон Тетра 9, ネオン 3, 🦐🦐 4
+OK    S9b swap ネオン ↔ Ελληνικός Σ; other side Loss 1 ネオン [plain; phone edits, dashboard record wins]: Ελληνικός Σ 2, Неон 10, ネオン 4, 🦐 5
+OK    S9b swap ネオン ↔ Ελληνικός Σ; other side Loss 1 ネオン [plain; phone edits, phone record wins]: Ελληνικός Σ 2, Неон 10, ネオン 4, 🦐 5
+WRONG S9b swap ネオン ↔ Ελληνικός Σ; other side Loss 1 ネオン [plain; dashboard edits, phone record wins]: Ελληνικός Σ 4, Неон 10, ネオン 2, 🦐 5   (want "Ελληνικός Σ 2, Неон 10, ネオン 4, 🦐 5")
+      rids ["-","-","r-t-ネオン","-"] | ["-","-","r-t-ネオン","-"] · notes []
+OK    S9b swap ネオン ↔ Ελληνικός Σ; other side Loss 1 ネオン [plain; dashboard edits, dashboard record wins]: Ελληνικός Σ 2, Неон 10, ネオン 4, 🦐 5
+OK    S9b swap ネオン ↔ Ελληνικός Σ; other side Loss 1 ネオン [based; phone edits, dashboard record wins]: Ελληνικός Σ 2, Неон 10, ネオン 4, 🦐 5
+OK    S9b swap ネオン ↔ Ελληνικός Σ; other side Loss 1 ネオン [based; phone edits, phone record wins]: Ελληνικός Σ 2, Неон 10, ネオン 4, 🦐 5
+WRONG S9b swap ネオン ↔ Ελληνικός Σ; other side Loss 1 ネオン [based; dashboard edits, phone record wins]: Ελληνικός Σ 4, Неон 10, ネオン 2, 🦐 5   (want "Ελληνικός Σ 2, Неон 10, ネオン 4, 🦐 5")
+      rids ["r-t-неон","r-t-u2rv4","r-t-ネオン","r-t-ελληνικόςσ"] | ["r-t-неон","r-t-u2rv4","r-t-ネオン","r-t-ελληνικόςσ"] · notes []
+OK    S9b swap ネオン ↔ Ελληνικός Σ; other side Loss 1 ネオン [based; dashboard edits, dashboard record wins]: Ελληνικός Σ 2, Неон 10, ネオン 4, 🦐 5
+OK    S9c remove 🦐 + rename Неон → 🦐; other side Loss 1 Неон [plain; phone edits, dashboard record wins]: Ελληνικός Σ 4, ネオン 3, 🦐 9
+OK    S9c remove 🦐 + rename Неон → 🦐; other side Loss 1 Неон [plain; phone edits, phone record wins]: Ελληνικός Σ 4, ネオン 3, 🦐 9
+WRONG S9c remove 🦐 + rename Неон → 🦐; other side Loss 1 Неон [plain; dashboard edits, phone record wins]: Ελληνικός Σ 4, Неон 9, ネオン 3   (want "Ελληνικός Σ 4, ネオン 3, 🦐 9")
+      rids ["r-t-неон","-","-"] | ["r-t-неон","-","-"] · notes ["Removed 🦐 In T"]
+OK    S9c remove 🦐 + rename Неон → 🦐; other side Loss 1 Неон [plain; dashboard edits, dashboard record wins]: Ελληνικός Σ 4, ネオン 3, 🦐 9
+OK    S9c remove 🦐 + rename Неон → 🦐; other side Loss 1 Неон [based; phone edits, dashboard record wins]: Ελληνικός Σ 4, ネオン 3, 🦐 9
+OK    S9c remove 🦐 + rename Неон → 🦐; other side Loss 1 Неон [based; phone edits, phone record wins]: Ελληνικός Σ 4, ネオン 3, 🦐 9
+WRONG S9c remove 🦐 + rename Неон → 🦐; other side Loss 1 Неон [based; dashboard edits, phone record wins]: Ελληνικός Σ 4, Неон 9, ネオン 3   (want "Ελληνικός Σ 4, ネオン 3, 🦐 9")
+      rids ["r-t-неон","r-t-ネオン","r-t-ελληνικόςσ"] | ["r-t-неон","r-t-ネオン","r-t-ελληνικόςσ"] · notes ["Removed 🦐 In T"]
+OK    S9c remove 🦐 + rename Неон → 🦐; other side Loss 1 Неон [based; dashboard edits, dashboard record wins]: Ελληνικός Σ 4, ネオン 3, 🦐 9
+OK    S10 rename Neon → Neon Tetra + add a new Neon 'lots' here; Loss 1 Otto there [plain; phone edits, dashboard record wins]: Guppy 5, Neon "lots", Neon Tetra 10, Otto 2
+OK    S10 rename Neon → Neon Tetra + add a new Neon 'lots' here; Loss 1 Otto there [plain; phone edits, phone record wins]: Guppy 5, Neon "lots", Neon Tetra 10, Otto 2
+OK    S10 rename Neon → Neon Tetra + add a new Neon 'lots' here; Loss 1 Otto there [plain; dashboard edits, phone record wins]: Guppy 5, Neon "lots", Neon Tetra 10, Otto 2
+OK    S10 rename Neon → Neon Tetra + add a new Neon 'lots' here; Loss 1 Otto there [plain; dashboard edits, dashboard record wins]: Guppy 5, Neon "lots", Neon Tetra 10, Otto 2
+OK    S10 rename Neon → Neon Tetra + add a new Neon 'lots' here; Loss 1 Otto there [based; phone edits, dashboard record wins]: Guppy 5, Neon "lots", Neon Tetra 10, Otto 2
+OK    S10 rename Neon → Neon Tetra + add a new Neon 'lots' here; Loss 1 Otto there [based; phone edits, phone record wins]: Guppy 5, Neon "lots", Neon Tetra 10, Otto 2
+OK    S10 rename Neon → Neon Tetra + add a new Neon 'lots' here; Loss 1 Otto there [based; dashboard edits, phone record wins]: Guppy 5, Neon "lots", Neon Tetra 10, Otto 2
+OK    S10 rename Neon → Neon Tetra + add a new Neon 'lots' here; Loss 1 Otto there [based; dashboard edits, dashboard record wins]: Guppy 5, Neon "lots", Neon Tetra 10, Otto 2
+OK    S11 remove Neon + add a new Neon 'lots' here; Loss 1 Otto there [plain; phone edits, dashboard record wins]: Guppy 5, Neon "lots", Otto 2
+OK    S11 remove Neon + add a new Neon 'lots' here; Loss 1 Otto there [plain; phone edits, phone record wins]: Guppy 5, Neon "lots", Otto 2
+OK    S11 remove Neon + add a new Neon 'lots' here; Loss 1 Otto there [plain; dashboard edits, phone record wins]: Guppy 5, Neon "lots", Otto 2
+OK    S11 remove Neon + add a new Neon 'lots' here; Loss 1 Otto there [plain; dashboard edits, dashboard record wins]: Guppy 5, Neon "lots", Otto 2
+OK    S11 remove Neon + add a new Neon 'lots' here; Loss 1 Otto there [based; phone edits, dashboard record wins]: Guppy 5, Neon "lots", Otto 2
+OK    S11 remove Neon + add a new Neon 'lots' here; Loss 1 Otto there [based; phone edits, phone record wins]: Guppy 5, Neon "lots", Otto 2
+OK    S11 remove Neon + add a new Neon 'lots' here; Loss 1 Otto there [based; dashboard edits, phone record wins]: Guppy 5, Neon "lots", Otto 2
+OK    S11 remove Neon + add a new Neon 'lots' here; Loss 1 Otto there [based; dashboard edits, dashboard record wins]: Guppy 5, Neon "lots", Otto 2
+OK    S12 remove Neon here; rename Neon → Neon Tetra there [plain; phone edits, dashboard record wins]: Guppy 5, Otto 3
+OK    S12 remove Neon here; rename Neon → Neon Tetra there [plain; phone edits, phone record wins]: Guppy 5, Otto 3
+OK    S12 remove Neon here; rename Neon → Neon Tetra there [plain; dashboard edits, phone record wins]: Guppy 5, Otto 3
+OK    S12 remove Neon here; rename Neon → Neon Tetra there [plain; dashboard edits, dashboard record wins]: Guppy 5, Otto 3
+OK    S12 remove Neon here; rename Neon → Neon Tetra there [based; phone edits, dashboard record wins]: Guppy 5, Otto 3
+OK    S12 remove Neon here; rename Neon → Neon Tetra there [based; phone edits, phone record wins]: Guppy 5, Otto 3
+OK    S12 remove Neon here; rename Neon → Neon Tetra there [based; dashboard edits, phone record wins]: Guppy 5, Otto 3
+OK    S12 remove Neon here; rename Neon → Neon Tetra there [based; dashboard edits, dashboard record wins]: Guppy 5, Otto 3
+OK    S12b remove Neon here; rename Neon → Neon Tetra and Loss 1 Neon Tetra there [plain; phone edits, dashboard record wins]: Guppy 5, Otto 3
+OK    S12b remove Neon here; rename Neon → Neon Tetra and Loss 1 Neon Tetra there [plain; phone edits, phone record wins]: Guppy 5, Otto 3
+OK    S12b remove Neon here; rename Neon → Neon Tetra and Loss 1 Neon Tetra there [plain; dashboard edits, phone record wins]: Guppy 5, Otto 3
+OK    S12b remove Neon here; rename Neon → Neon Tetra and Loss 1 Neon Tetra there [plain; dashboard edits, dashboard record wins]: Guppy 5, Otto 3
+OK    S12b remove Neon here; rename Neon → Neon Tetra and Loss 1 Neon Tetra there [based; phone edits, dashboard record wins]: Guppy 5, Otto 3
+OK    S12b remove Neon here; rename Neon → Neon Tetra and Loss 1 Neon Tetra there [based; phone edits, phone record wins]: Guppy 5, Otto 3
+OK    S12b remove Neon here; rename Neon → Neon Tetra and Loss 1 Neon Tetra there [based; dashboard edits, phone record wins]: Guppy 5, Otto 3
+OK    S12b remove Neon here; rename Neon → Neon Tetra and Loss 1 Neon Tetra there [based; dashboard edits, dashboard record wins]: Guppy 5, Otto 3
+OK    S13 rename Guppy → Neon Tetra here; rename Neon → Neon Tetra there [plain; phone edits, dashboard record wins]: Guppy 5, Neon Tetra 10, Otto 3
+OK    S13 rename Guppy → Neon Tetra here; rename Neon → Neon Tetra there [plain; phone edits, phone record wins]: Neon 10, Neon Tetra 5, Otto 3
+OK    S13 rename Guppy → Neon Tetra here; rename Neon → Neon Tetra there [plain; dashboard edits, phone record wins]: Guppy 5, Neon Tetra 10, Otto 3
+OK    S13 rename Guppy → Neon Tetra here; rename Neon → Neon Tetra there [plain; dashboard edits, dashboard record wins]: Neon 10, Neon Tetra 5, Otto 3
+OK    S13 rename Guppy → Neon Tetra here; rename Neon → Neon Tetra there [based; phone edits, dashboard record wins]: Guppy 5, Neon Tetra 10, Otto 3
+OK    S13 rename Guppy → Neon Tetra here; rename Neon → Neon Tetra there [based; phone edits, phone record wins]: Neon 10, Neon Tetra 5, Otto 3
+OK    S13 rename Guppy → Neon Tetra here; rename Neon → Neon Tetra there [based; dashboard edits, phone record wins]: Guppy 5, Neon Tetra 10, Otto 3
+OK    S13 rename Guppy → Neon Tetra here; rename Neon → Neon Tetra there [based; dashboard edits, dashboard record wins]: Neon 10, Neon Tetra 5, Otto 3
+OK    S14 rename Neon → Platy here; new row Neon 'lots' there (the name the rename left) [plain; phone edits, dashboard record wins]: Guppy 5, Neon 2 "lots", Otto 3, Platy 10
+OK    S14 rename Neon → Platy here; new row Neon 'lots' there (the name the rename left) [plain; phone edits, phone record wins]: Guppy 5, Neon 2 "lots", Otto 3, Platy 10
+OK    S14 rename Neon → Platy here; new row Neon 'lots' there (the name the rename left) [plain; dashboard edits, phone record wins]: Guppy 5, Neon 2 "lots", Otto 3, Platy 10
+OK    S14 rename Neon → Platy here; new row Neon 'lots' there (the name the rename left) [plain; dashboard edits, dashboard record wins]: Guppy 5, Neon 2 "lots", Otto 3, Platy 10
+OK    S14 rename Neon → Platy here; new row Neon 'lots' there (the name the rename left) [based; phone edits, dashboard record wins]: Guppy 5, Neon 2 "lots", Otto 3, Platy 10
+OK    S14 rename Neon → Platy here; new row Neon 'lots' there (the name the rename left) [based; phone edits, phone record wins]: Guppy 5, Neon 2 "lots", Otto 3, Platy 10
+OK    S14 rename Neon → Platy here; new row Neon 'lots' there (the name the rename left) [based; dashboard edits, phone record wins]: Guppy 5, Neon 2 "lots", Otto 3, Platy 10
+OK    S14 rename Neon → Platy here; new row Neon 'lots' there (the name the rename left) [based; dashboard edits, dashboard record wins]: Guppy 5, Neon 2 "lots", Otto 3, Platy 10
+OK    S15 chain rename Neon → Guppy2 then Guppy → Neon (two saves) here; Loss 1 Guppy there [plain; phone edits, dashboard record wins]: Guppy2 10, Neon 4, Otto 3
+OK    S15 chain rename Neon → Guppy2 then Guppy → Neon (two saves) here; Loss 1 Guppy there [plain; phone edits, phone record wins]: Guppy2 10, Neon 4, Otto 3
+WRONG S15 chain rename Neon → Guppy2 then Guppy → Neon (two saves) here; Loss 1 Guppy there [plain; dashboard edits, phone record wins]: Guppy 4, Guppy2 10, Otto 3   (want "Guppy2 10, Neon 4, Otto 3")
+      rids ["r-t-neon","r-t-guppy","-"] | ["r-t-neon","r-t-guppy","-"] · notes []
+OK    S15 chain rename Neon → Guppy2 then Guppy → Neon (two saves) here; Loss 1 Guppy there [plain; dashboard edits, dashboard record wins]: Guppy2 10, Neon 4, Otto 3
+OK    S15 chain rename Neon → Guppy2 then Guppy → Neon (two saves) here; Loss 1 Guppy there [based; phone edits, dashboard record wins]: Guppy2 10, Neon 4, Otto 3
+OK    S15 chain rename Neon → Guppy2 then Guppy → Neon (two saves) here; Loss 1 Guppy there [based; phone edits, phone record wins]: Guppy2 10, Neon 4, Otto 3
+WRONG S15 chain rename Neon → Guppy2 then Guppy → Neon (two saves) here; Loss 1 Guppy there [based; dashboard edits, phone record wins]: Guppy 4, Guppy2 10, Otto 3   (want "Guppy2 10, Neon 4, Otto 3")
+      rids ["r-t-neon","r-t-guppy","r-t-otto"] | ["r-t-neon","r-t-guppy","r-t-otto"] · notes []
+OK    S15 chain rename Neon → Guppy2 then Guppy → Neon (two saves) here; Loss 1 Guppy there [based; dashboard edits, dashboard record wins]: Guppy2 10, Neon 4, Otto 3
+14 problem(s)

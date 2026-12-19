@@ -1,0 +1,29 @@
+OK    one row: delete the no-name Sale 2: 30
+      2026-02-01 · sale · undefined · 2
+OK    one row: edit it 2 -> 5: 25
+      2026-02-01 · sale · undefined · 2
+OK    one row: Count 40 dated before it: 38
+      2026-01-15 · T · Count · Blue Dream Shrimp · 40 | note: Count Of 40 On 2026-01-15, Plus 1 Later Entry: 38
+OK    one row: Sale 29 dated after it (28 there): "Only 28 Blue Dream Shrimp On 2026-02-15"
+OK    one row: app Loss 1, then delete it: 29
+      2026-02-01 · sale · undefined · 2
+OK    one row: delete a no-name Added 3 (changed no row): 28
+      2026-02-01 · added · undefined · 3
+OK    one row: no-name Count 30, Loss 2; app Loss 1: 27
+      base {"rid":"r-t-bluedreamshrimp","n":30,"ids":[],"own":["e5","e6"]}
+OK      Added 5 dated before the no-name Count: 28
+      2025-12-01 · T · Added · Blue Dream Shrimp · 5 | note: Count Left As Is (Counted 2026-01-01)
+OK    two rows: delete a no-name Loss 2: "Neon 10, Otto 3"
+      2026-02-01 · loss · undefined · 2
+OK    one row -> two rows (touched first): numbers before the delete: "Blue Dream Shrimp 27, Otto 3"
+OK      then delete the no-name Sale 2: "Blue Dream Shrimp 29, Otto 3"
+      2026-02-01 · sale · undefined · 2
+OK    one row -> two rows (row added first): numbers before the delete: "Blue Dream Shrimp 27, Otto 3"
+OK      then delete the no-name Sale 2: "Blue Dream Shrimp 27, Otto 3"
+      2026-02-01 · sale · undefined · 2
+OK    two devices: phone deletes the no-name Sale 2, dashboard Loss 1, sync: "29 | 29"
+      notes ["Recounted Blue Dream Shrimp In T: 30 → 29"]
+OK    one row: Edit Entry gives the no-name Sale the row's animal: 28
+      2026-02-01 · sale · undefined · 2
+WRONG one row: Edit Entry gives it another animal (Otto): "Blue Dream Shrimp 28"   (want "Blue Dream Shrimp 30")
+      2026-02-01 · sale · undefined · 2

@@ -1,0 +1,10 @@
+J Shrimp Rack 1 / Cherry Shrimp shows "lots"
+  Sale 5 today: saved, shows "lots"
+  Sale 10 today: saved, shows "lots"
+  Sale 20 today: saved, shows "lots"
+  Sale 30 today: saved, shows "lots"
+  Sale 50 today: saved, shows "lots"
+  Sale 100 today: saved, shows "lots"
+  base after a first touch: n 0, ids [], textAt 1793583189001, off undefined
+  Loss 1 today: saved, shows "lots"
+  Move 50 to Shrimp Rack 2: saved, shows "lots"

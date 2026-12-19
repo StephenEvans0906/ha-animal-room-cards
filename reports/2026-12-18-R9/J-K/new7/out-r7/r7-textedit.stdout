@@ -1,0 +1,19 @@
+1 Sale 30 ($60) dated 2026-03-01 on the "lots" row: saved, shows "lots"
+2 Move 25 to U dated 2026-04-01: saved, shows "lots"
+3 Count 40 today (ends the text): saved, shows 40
+4 then Edit Entry Sale 30 → 31: REFUSED Only 17 Cherry Shrimp On 2026-03-01
+4 then Edit Entry Sale 30 → 29 (fewer): REFUSED Only 17 Cherry Shrimp On 2026-03-01
+4 then Edit Entry Sale price $60 → $75: REFUSED Only 17 Cherry Shrimp On 2026-03-01
+4 then Edit Entry Sale note: REFUSED Only 17 Cherry Shrimp On 2026-03-01
+4 then Edit Entry Sale date 2026-03-01 → 2026-03-02: REFUSED Only 17 Cherry Shrimp On 2026-03-02
+4 then Edit Entry Sale type → Loss: REFUSED Only 17 Cherry Shrimp On 2026-03-01
+4 then Edit Entry Move-out Loss 25 → 24: REFUSED Only 0 Cherry Shrimp On 2026-04-01
+5 then Sale 5 dated 2026-03-15 (the row showed "lots" that day): REFUSED Only 0 Cherry Shrimp On 2026-03-15
+6 then delete the Count, Edit Entry Sale 30 → 31: saved, shows "lots"
+7 Neon 30, 'lots' typed today, Sale 50 ($100) today, Count 40 today: Neon 40
+8 then Edit Entry Sale 50 → 49: REFUSED Only 30 Neon On 2026-12-18
+9 then Edit Entry Sale price $100 → $90: REFUSED Only 30 Neon On 2026-12-18
+10 new row Cherry Shrimp 'lots' (Edit Tank, no history), Sale 5 ($10) today: saved, shows "lots"
+11 then Count 100: saved, shows 100
+12 then Edit Entry the Sale price $10 → $12: saved, shows 100
+13 made Guppy 5, 'lots', Sale 9 today, Count 20; Edit Entry the Sale price: REFUSED Only 5 Guppy On 2026-12-18

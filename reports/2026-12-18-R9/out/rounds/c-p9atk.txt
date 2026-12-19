@@ -1,0 +1,37 @@
+     G1 phone first dash rids after its add: Guppy:- Neon:r-a-neon-tmxo20oyg1
+     G1 phone first phone rids before sync: Guppy:- Neon:r-a-neon-tmxo20mn41  dash gone: ["r-a-neon","r-a-neon-tmxo20oyg1","app-1797300008000"]
+     G1 phone first notes []
+ok   G1 phone first: the phone's own new Neon 6 stays: got "Guppy=5, Neon=6" want "Guppy=5, Neon=6"
+     after phone: Guppy=5, Neon=6 | Guppy:- Neon:r-a-neon-tmxo20mn41  dash: Guppy=5, Neon=6
+     G1 dash first dash rids after its add: Guppy:- Neon:r-a-neon-tmxo20mn41
+     G1 dash first phone rids before sync: Guppy:- Neon:r-a-neon-tmxo2200w1  dash gone: ["r-a-neon","r-a-neon-tmxo20mn41","app-1797300005000"]
+     G1 dash first notes []
+ok   G1 dash first: the phone's own new Neon 6 stays: got "Guppy=5, Neon=6" want "Guppy=5, Neon=6"
+     after phone: Guppy=5, Neon=6 | Guppy:- Neon:r-a-neon-tmxo2200w1  dash: Guppy=5, Neon=6
+     G2 dash gone ["r-a-neon","r-a-neon-tmxo21vs41","app-1797300063500"] {"r-a-neon":1797300001500,"r-a-neon-tmxo21vs41":1797300124500}
+     G2 notes []
+ok   G2 Neon stays removed: got "Guppy=5" want "Guppy=5"
+     G2b dash after re-add Guppy:- Neon:r-a-neon-app1797300062500
+     G2b phone Neon:- Guppy:- Neon:r-a-neon
+     G2b notes ["Kept Neon In A (Logged Since It Was Removed)"]
+BAD  G2b the phone's later Neon 4 (logged after both removals): got "Neon=4, Guppy=5, Neon=4" want "Guppy=5, Neon=4"
+     G3 skew 600s notes []
+BAD  G3 phone clock 600s off, voice Added 3 two minutes after the removal: got "Guppy=5" want "Guppy=5, Neon=3"
+        voice entry still in log: 1 rows: Guppy:-
+     G3 skew 2s notes ["Kept Neon In A (Logged Since It Was Removed)"]
+BAD  G3 phone clock 2s off, voice Added 3 two minutes after the removal: got "Neon=3, Guppy=5" want "Guppy=5, Neon=3"
+        voice entry still in log: 1 rows: Neon:r-a-neon Guppy:-
+     G3 skew -600s notes ["Kept Neon In A (Logged Since It Was Removed)"]
+BAD  G3 phone clock -600s off, voice Added 3 two minutes after the removal: got "Neon=3, Guppy=5" want "Guppy=5, Neon=3"
+        voice entry still in log: 1 rows: Neon:r-a-neon Guppy:-
+     G4 voice added 1 s before the removal: Guppy=5 ["Removed Neon In A"]
+     G4 voice loss 1 s before the removal: Guppy=5 ["Removed Neon In A"]
+     G4 voice added 1 s after the removal: Neon=2, Guppy=5 ["Kept Neon In A (Logged Since It Was Removed)"]
+     G4 voice loss 1 s after the removal: Guppy=5 ["Removed Neon In A"]
+     G5 phone Loss 1 s before the dash removal: Guppy=5 []
+     G5 phone Loss 1 s after the dash removal: Guppy=5 ["Removed Neon In A"]
+     G6 notes [] goneAt {"r-a-neon":1797300123007}
+ok   G6 removed on both sides: got "Guppy=5" want "Guppy=5"
+ok   G7 first sync, removal stands: got "Guppy=5" want "Guppy=5"
+ok   G8 Guppy stays removed: got "Neon=10" want "Neon=10"
+     G8 notes ["Removed Guppy In A"]

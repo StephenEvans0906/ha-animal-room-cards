@@ -1,0 +1,39 @@
+OK    adds up, no Count (row 8)
+      first app Loss 1: 7 (start 0)
+      ok  delete the Loss 2: 9
+      ok  delete the Added 10: 0
+      ok  Loss 1 dated 2026-01-15: 6
+OK    doesn't add up (row higher) (row 12)
+      first app Loss 1: 11 (start 4)
+      ok  delete the Loss 2: 13
+      ok  delete the Added 10: 1
+OK    doesn't add up (row lower) (row 5)
+      first app Loss 1: 4 (start 0)
+      ok  delete the Loss 2: 6
+OK    ends in a Count, no from / was (row 12)
+      first app Loss 1: 11 (start 3)
+      ok  delete the Count: 11
+      ok  delete the Added 10: 11
+      ok  Loss 2 dated 2026-02-15 (before the Count): 11 · note Count Left As Is (Counted 2026-03-01)
+      ok  Count 20 dated 2026-02-15 (before the Count): 11 · note Count Of 20 On 2026-02-15, Plus 2 Later Entries: 11
+      ok  edit the Count 12 -> 15: 14
+OK    ends in a Count with (was 9) (row 12)
+      first app Loss 1: 11 (start 0)
+      ok  delete the Count: 8
+OK    ends in a Count with fx.from 11 (row 12)
+      first app Loss 1: 11 (start 2)
+      ok  delete the Count: 10
+OK    Count in the middle (row 13)
+      first app Loss 1: 12 (start 0)
+      ok  delete the Count: 14
+      ok  delete the Added 5 (after the Count): 7
+      ok  Loss 3 dated 2026-01-15: 12 · note Count Left As Is (Counted 2026-02-01)
+OK    Count in the middle, after it doesn't add up (frozen) (row 20)
+      first app Loss 1: 19 (start 5)
+      ok  delete the Added 10 (before the Count): 19
+      ok  Loss 3 dated 2026-01-15 (before the Count): 19 · note Count Left As Is (Counted 2026-02-01)
+      ok  Count 30 dated 2026-01-15 (before the Count): 19 · note Count Of 30 On 2026-01-15, Plus 3 Later Entries: 19
+      ok  move the Added 5 to 2026-01-20 (before the Count): 14
+OK    (was 3) less than the Added before it (row 12)
+      first app Loss 1: 11 (start 2)
+      ok  delete the Count: 11

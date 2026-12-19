@@ -1,0 +1,26 @@
+OK    'lots' row: Sale 5 today (fx {"tank":"t"}), then Count 40 dated yesterday: 35
+      2026-12-17 · T · Count · Cherry Shrimp · 40 | note: Count Of 40 On 2026-12-17, Plus 1 Later Entry: 35
+OK    no-number row: Birth 4 today (fx {"tank":"t"}), then Count 10 dated yesterday: 14
+      2026-12-17 · T · Count · Moss Shrimp · 10 | note: Count Of 10 On 2026-12-17, Plus 1 Later Entry: 14
+OK    Count 3 that matched (fx {"tank":"t"}), Loss 1, edit the Count to 5: 4
+      2026-12-18 · T · Count · Otto · 3
+OK      or Added 2 dated before that Count: 2
+      2026-11-01 · T · Added · Otto · 2 | note: Count Left As Is (Counted 2026-12-18)
+OK    old app Loss 2 with fx {tank}: delete: 10
+      2026-11-01 · loss · Neon · 2
+OK      edit its count 2 -> 3: 10
+      2026-11-01 · loss · Neon · 2
+OK      edit its animal to Otto (a new animal: counts there): "10 / 1"
+      2026-11-01 · loss · Neon · 2
+OK    old voice Sale 2 (word 'guppies') on a one-row tank, voice took it from the row: delete: 30
+      2026-11-01 · sale · guppies · 2
+OK      app Loss 1 first, then delete: 29
+      2026-11-01 · sale · guppies · 2
+WRONG old voice Sale 2 (no word) on a one-row tank, voice took it from the row: delete: 28   (want 30)
+      2026-11-01 · sale · undefined · 2
+WRONG   app Loss 1 first, then delete: 27   (want 29)
+      2026-11-01 · sale · undefined · 2
+OK    old voice 'neons' (matched nothing), app Loss 1 dated 2026-10-15: 19
+      2026-10-15 · T · Loss · Neon Tetra · 1
+OK      Edit Entry: its animal 'neons' -> 'Neon Tetra' (now counts there): 18
+      2026-11-01 · loss · neons · 2

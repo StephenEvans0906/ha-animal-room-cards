@@ -1,0 +1,5 @@
+Sale 50 ($100) today: saved, shows "lots"
+then Count 60 today: saved, shows 60
+then Edit Entry: the Sale's price $100 → $120: saved, shows 60
+then Edit Entry: the Sale 50 → 45: saved, shows 60
+then Sale 50 dated 2026-12-11 (the row showed "lots" then): saved, shows 60

@@ -1,0 +1,62 @@
+OK    1a different bases (HA voice +3, both Sale 1 on Neon; phone newer): "Neon 11, Otto 3 | Neon 11, Otto 3"
+      HA base {"rid":"r-t-neon","n":0,"ids":[],"own":["e1","e2","ha-v1797609602000"]} · phone base {"rid":"r-t-neon","n":0,"ids":[],"own":["e1","e2"]} · notes ["Recounted Neon In T: 9 → 11"]
+OK    1b the same, HA newer: "Neon 11, Otto 3 | Neon 11, Otto 3"
+      notes ["Recounted Neon In T: 9 → 11"]
+OK    1c kept difference +2, HA voice +3, both Sale 1; phone newer: "Neon 13, Otto 3 | Neon 13, Otto 3"
+      HA base {"rid":"r-t-neon","n":2,"ids":[],"own":["e7","e8","ha-v1797609612000"]} · phone base {"rid":"r-t-neon","n":2,"ids":[],"own":["e7","e8"]} · notes ["Recounted Neon In T: 11 → 13"]
+OK    1d HA voice +3 and dashboard delete of old Added 5 (Neon 8), phone Added 1 Otto later: "Neon 8, Otto 4 | Neon 8, Otto 4"
+      notes ["Recounted Neon In T: 10 → 8"]
+OK    2a phone Edit Tank adds Platy 4, dashboard Loss 1 Otto later: "Neon 10, Otto 2, Platy 4 | Neon 10, Otto 2, Platy 4"
+      notes []
+OK    2b phone Edit Tank adds Platy 'lots', dashboard Loss 1 Otto later: "Neon 10, Otto 2, Platy \"lots\" | Neon 10, Otto 2, Platy \"lots\""
+      notes []
+OK    2c dashboard Edit Tank adds Platy 4, phone Loss 1 Otto later: "Neon 10, Otto 2, Platy 4 | Neon 10, Otto 2, Platy 4"
+      notes []
+OK    2d dashboard Edit Tank adds Platy 'lots', phone Loss 1 Otto later: "Neon 10, Otto 2, Platy \"lots\" | Neon 10, Otto 2, Platy \"lots\""
+      notes []
+OK    2e dashboard Added 6 Guppy (makes the row), phone Loss 1 Otto later: "Neon 10, Otto 2, Guppy 6 | Neon 10, Otto 2, Guppy 6"
+      notes []
+OK    3a phone renames Otto → Oto Cats, dashboard Loss 1 Neon later: "Neon 9, Oto Cats 3 | Neon 9, Oto Cats 3"
+      notes []
+OK    3b dashboard renames Otto → Oto Cats, phone Loss 1 Neon later: "Neon 9, Oto Cats 3 | Neon 9, Oto Cats 3"
+      notes []
+OK    3c dashboard renames Otto → Oto Cats and Loss 1 Oto Cats, phone Loss 1 Neon later: "Neon 9, Oto Cats 2 | Neon 9, Oto Cats 2"
+      notes ["Recounted Oto Cats In T: 3 → 2"]
+OK    3d phone Loss 1 Otto, dashboard renames Otto → Oto Cats, phone Loss 1 Neon later: "Neon 9, Oto Cats 2 | Neon 9, Oto Cats 2"
+      notes []
+OK    4a phone removes Otto, dashboard Loss 1 Neon later: "Neon 9 | Neon 9"
+      notes ["Removed Otto In T"]
+OK    4b dashboard removes Otto, phone Loss 1 Neon later: "Neon 9 | Neon 9"
+      notes ["Removed Otto In T"]
+OK    4c phone Loss 1 Otto, dashboard removes Otto later: "Neon 10 | Neon 10"
+      notes []
+WRONG 4d dashboard removes Otto, phone Loss 1 Otto later (logged after the removal): "Neon 10 | Neon 10"   (want "Neon 10, Otto 2 | Neon 10, Otto 2")
+      notes ["Removed Otto In T"] (AGENTS: stays, counted from those entries alone; accepted)
+OK    4e phone Sale 1 old Neon, dashboard removes Neon and adds a new Neon 4 later: "Otto 3, Neon 4 | Otto 3, Neon 4"
+      notes [] · HA new Neon base {"rid":"r-t-neon-tmxt6dqlk1","n":4,"ids":[],"not":["e52","e53"]}
+OK    4f phone Sale 1 old Neon, dashboard removes Neon and adds a new Neon 'lots' later: "Otto 3, Neon \"lots\" | Otto 3, Neon \"lots\""
+      notes []
+OK    4g phone Sale 1 old Neon, dashboard removes Neon and adds a new Neon (no count) later: "Otto 3, Neon undefined | Otto 3, Neon undefined"
+      notes []
+OK    4h dashboard Sale 1 old Neon; phone removes Neon, adds a new Neon (no count), Loss 1 Otto; dashboard Added 1 Otto later: "Otto 3, Neon undefined | Otto 3, Neon undefined"
+      notes ["Removed Neon In T","Recounted Otto In T: 2 → 3"]
+OK    5a phone types 'lots' on Neon, dashboard types 25 later: "Neon 25, Otto 3 | Neon 25, Otto 3"
+      notes ["Recounted Neon In T: lots → 25"]
+OK    5b dashboard types 25, phone types 'lots' later: "Neon \"lots\", Otto 3 | Neon \"lots\", Otto 3"
+      notes []
+OK    5c dashboard types 25, phone types 'lots' later, dashboard Loss 1 Otto last (HA record newer): "Neon \"lots\", Otto 2 | Neon \"lots\", Otto 2"
+      notes []
+OK    5d phone types 'lots', dashboard types 'many' later: "Neon \"many\", Otto 3 | Neon \"many\", Otto 3"
+      notes []
+OK    5e dashboard 'many', phone 'lots' later, dashboard Loss 1 Otto last: "Neon \"lots\", Otto 2 | Neon \"lots\", Otto 2"
+      notes []
+OK    5f phone 'lots', dashboard logs Count 40 later: "Neon 40, Otto 3 | Neon 40, Otto 3"
+      notes ["Recounted Neon In T: lots → 40"]
+OK    5g dashboard Count 40, phone 'lots' later, dashboard Loss 1 Otto last: "Neon \"lots\", Otto 2 | Neon \"lots\", Otto 2"
+      notes []
+OK    5h phone 'lots' then Count 12 (text ended), dashboard Loss 1 Otto later: "Neon 12, Otto 2 | Neon 12, Otto 2"
+      notes ["Recounted Neon In T: 10 → 12"]
+OK    5i (two rounds) phone 'lots' + Count 12, sync; dashboard deletes the Count, phone Loss 1 Otto later: "Neon \"lots\", Otto 2 | Neon \"lots\", Otto 2"
+      notes ["Recounted Neon In T: 12 → lots"]
+OK    6 three rounds: A; dashboard 'lots' on Neon + phone Loss Otto; dashboard Sale 100 Neon + phone Loss Otto: "Neon \"lots\", Otto 3 | Neon \"lots\", Otto 3"
+      after round 2: Neon "lots", Otto 4 | Neon "lots", Otto 4 · notes []

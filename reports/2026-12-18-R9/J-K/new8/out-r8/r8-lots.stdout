@@ -1,0 +1,45 @@
+setup: base after first touch {"rid":"r-t-cherryshrimp","n":0,"ids":[],"own":["e1","e2"],"text":"lots","textAt":1738436400003} · text day 2025-02-01
+OK    1a Sale 30 dated 2025-01-31 (20 then): "Only 20 Cherry Shrimp On 2025-01-31"
+OK    1b Sale 20 dated 2025-01-31 (enough then): "lots"
+OK    1c Sale 30 dated 2025-02-01 (text day): "lots"
+OK    1d Loss 30 dated 2025-02-02: "lots"
+OK    1e Move 30 dated 2025-01-31: "Only 20 Cherry Shrimp On 2025-01-31"
+OK    1f Move 30 dated 2025-02-01: "\"lots\" / U 30"
+period: Sale 30 (03-01), Move 25 (04-01), Sale 5 (06-01, logged before the Count), Count 40 (06-01), Sale 2 (07-01): shows 38
+OK    2a new Sale 50 dated 2026-05-31 (before the Count: no number): 38
+OK    2b new Sale 50 dated 2026-06-01 (logged after the Count, same day: after it): "Only 40 Cherry Shrimp On 2026-06-01"
+OK    2c new Sale 40 dated 2026-06-01 (enough): 0
+OK    2d new Sale 50 dated 2026-06-02: "Only 40 Cherry Shrimp On 2026-06-02"
+OK    2e new Loss 50 dated 2025-02-01 (text day): 38
+OK    2f new Loss 50 dated 2025-01-31 (before: 20): "Only 20 Cherry Shrimp On 2025-01-31"
+OK    2g new Move 50 dated 2026-05-31: "38 / U 75"
+OK    2h new Move 50 dated 2026-06-02: "Only 40 Cherry Shrimp On 2026-06-02"
+OK    3a Edit Sale 30 (03-01) → 80: 38
+OK    3b Edit Sale 30 (03-01) date → 2026-05-31: 38
+OK    3c Edit Sale 30 (03-01) date → 2025-02-01 (text day): 38
+OK    3d Edit Sale 30 (03-01) date → 2025-01-31 (20 then): "Only 20 Cherry Shrimp On 2025-01-31"
+OK    3e Edit Sale 30 (03-01) date → 2026-06-01 (keeps its logging time: before the Count): 38
+OK    3f Edit Sale 30 (03-01) date → 2026-06-02 (after the Count: 40): 8
+OK    3g Edit Sale 30 (03-01) → 45, date 2026-06-02: "Only 40 Cherry Shrimp On 2026-06-02"
+OK    3h Edit Sale 30 (03-01) type → Loss, count 99: 38
+OK    3i Edit Sale 5 (06-01, before the Count) → 90: 38
+OK    3j Edit Move-out Loss 25 (04-01) → 70: 38
+OK    4a Edit Sale 2 (07-01) → 41: "Only 40 Cherry Shrimp On 2026-07-01"
+OK    4b Edit Sale 2 (07-01) → 40: 0
+OK    4c Edit Sale 2 (07-01) → 41, date → 2026-05-31 (into the text period): 40
+OK    4d Edit Sale 2 (07-01) date → 2026-06-01 (logged after the Count: after it), count 41: "Only 40 Cherry Shrimp On 2026-06-01"
+OK    5a Neon Sale 3 (03-05) edited to Cherry Shrimp, count 60: 38
+OK    5b Neon Sale 3 (08-05) edited to Cherry Shrimp, count 60: "Only 38 Cherry Shrimp On 2026-08-05"
+OK    6a delete the Count: shows: "lots"
+OK    6b   then Sale 99 dated 2026-07-02: "lots"
+7  a second Count 12 dated 2026-03-15 (logged after the first): shows 38
+OK    7a   new Sale 13 dated 2026-04-02 (after Count 12 by date; the Move 25 on 04-01 then takes it to 0): "Only 0 Cherry Shrimp On 2026-04-02"
+OK    7b   new Sale 50 dated 2026-03-14 (before both): 38
+8  Count 9 dated 2025-01-15 (logged now): shows 6
+OK    8a   new Sale 30 dated 2025-03-01: "Only 6 Cherry Shrimp On 2025-03-01"
+9  then Edit Tank 'lots' again today: shows "lots" · base {"rid":"r-t-cherryshrimp","n":0,"ids":[],"own":["e1","e2"],"text":"lots","textAt":1797609646000}
+WRONG 9a   Edit Sale 30 (03-01, first text period) → 31: "Only 17 Cherry Shrimp On 2026-03-01"   (want "lots")
+WRONG 9b   Edit Sale 30 (03-01) date → 2026-03-02: "Only 17 Cherry Shrimp On 2026-03-02"   (want "lots")
+WRONG 9c   new Sale 30 dated 2026-03-10 (first text period): "Only 0 Cherry Shrimp On 2026-03-10"   (want "lots")
+OK    9d   new Sale 50 dated 2026-08-01 (between the Count and the new text: 38): "Only 38 Cherry Shrimp On 2026-08-01"
+OK    9e   Edit Sale 2 (07-01, between) → 41: "Only 40 Cherry Shrimp On 2026-07-01"

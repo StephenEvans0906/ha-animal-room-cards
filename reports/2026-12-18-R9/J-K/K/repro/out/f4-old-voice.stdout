@@ -1,0 +1,26 @@
+[
+ {
+  "label": "exact name (control)",
+  "startCount": 10,
+  "afterAppLoss1": 9,
+  "deleteResult": "entry",
+  "afterDeleteOldVoice": 11,
+  "afterRecount": 11
+ },
+ {
+  "label": "loose name",
+  "startCount": 10,
+  "afterAppLoss1": 9,
+  "deleteResult": "entry",
+  "afterDeleteOldVoice": 11,
+  "afterRecount": 11
+ },
+ {
+  "label": "no name, one-row tank",
+  "startCount": 28,
+  "afterAppLoss1": 27,
+  "deleteResult": "entry",
+  "afterDeleteOldVoice": 29,
+  "afterRecount": 29
+ }
+]

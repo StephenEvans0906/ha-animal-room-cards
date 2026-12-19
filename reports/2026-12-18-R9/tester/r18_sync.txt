@@ -1,0 +1,19 @@
+seeds 400 (from 3000), up to 300 steps each, 118994 steps run, 398 seeds clean
+
+[1x, seed 3177] entry-changed | added fork ee-date ee-count merge
+  0. start: two empty tanks
+  1. A: added Cherry Shrimp 1
+  2. -- phone and Home Assistant start apart (no sync) --
+  3. [HA] Edit Entry of step 1: date → 0d back
+  4. [phone] Edit Entry of step 1: count → 0
+  5. -- sync (sync.js planSync, then the app's fish_recount and follow-up sync) --
+  => [{"kind":"entry-changed","id":"app-1794003120000"}]
+
+[1x, seed 3390] entry-changed | et-count fork ee-count ee-type merge
+  0. start: two empty tanks
+  1. A: Edit Tank Otocinclus = 0
+  2. -- phone and Home Assistant start apart (no sync) --
+  3. [phone] Edit Entry of step 1: count → 1
+  4. [HA] Edit Entry of step 1: type → sale
+  5. -- sync (sync.js planSync, then the app's fish_recount and follow-up sync) --
+  => [{"kind":"entry-changed","id":"app-1793550480000"}]
