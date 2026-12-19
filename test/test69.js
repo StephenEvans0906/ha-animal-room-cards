@@ -123,12 +123,17 @@ async function boot(lists, files = {}) {
     assert.strictEqual(s[0].text, "1 Test Due · 1 Dose Due", J(s[0]));
     // t2's test is next due in 4 days, so the count goes to 2 on day 4; archived/planned never count
     const d4 = s.find((x) => x.date === addDays(today, 4)); assert.ok(/^2 Tests Due · 1 Dose Due/.test(d4.text), J(d4));
-    // never-logged counts as due; tanks without testDays / doses without every do not
-    const c2 = mk([T(1, { testDays: 5 }), T(2, { doses: [{ what: "Seachem Prime", every: 3 }] }), T(3, { testDays: "" })]);
-    assert.strictEqual(c2.dueSchedule(1)[0].text, "1 Test Due · 1 Dose Due");
+    // never-logged is due `every` days after the tank's start (W1 8: here today, no start); tanks without testDays / doses without every never are
+    let c2 = mk([T(1, { testDays: 5 }), T(2, { doses: [{ what: "Seachem Prime", every: 3 }] }), T(3, { testDays: "" })]);
+    const s2 = c2.dueSchedule(6);
+    assert.strictEqual(s2[0].date, addDays(today, 3)); assert.strictEqual(s2[0].text, "1 Dose Due");
+    assert.strictEqual(s2.find((x) => x.date === addDays(today, 5)).text, "1 Test Due · 1 Dose Due");
     const c3 = mk([T(1), T(2, { doses: [{ what: "X" }] })]);
     assert.strictEqual(c3.dueSchedule(3).length, 0);
-    // badges and header
+    // badges and header (started 5 / 3 days ago: due today)
+    const c2s = mk([T(1, { testDays: 5, started: addDays(today, -5) }), T(2, { doses: [{ what: "Seachem Prime", every: 3 }], started: addDays(today, -3) }), T(3, { testDays: "" })]);
+    assert.strictEqual(c2s.dueSchedule(1)[0].text, "1 Test Due · 1 Dose Due");
+    c2 = c2s;
     c2.setConfig({ type: "custom:fish-room-card", ask: false }); c2._render();
     const html = c2.shadowRoot.innerHTML;
     assert.ok(html.includes("📊 Test Due") && html.includes("🧪 Dose Due"), "badges");

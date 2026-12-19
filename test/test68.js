@@ -153,7 +153,8 @@ const sale = (id, date, price, tankId = "alpha") => rec(`${date} · Alpha · Sal
     const tile = (n) => txt([...h.R.querySelectorAll("[data-open]")].find((b) => b.textContent.includes(n)));
     assert.ok(tile("Old").includes("WC Overdue 3d"), tile("Old"));
     assert.ok(tile("Fresh").includes("WC In 4d"), tile("Fresh"));
-    for (const n of ["Fut", "None", "Junk"]) assert.ok(tile(n).includes("No Water Change Logged"), tile(n));
+    // no usable Started date (and nothing logged): counts from today (W1 4)
+    for (const n of ["Fut", "None", "Junk"]) assert.ok(tile(n).includes("WC In 7d"), tile(n));
   }
   console.log("test68 ok");
   process.exit(0);

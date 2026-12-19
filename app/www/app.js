@@ -338,7 +338,9 @@
         const [hh, mm] = p.time.split(":").map(Number), now = Date.now(), list = [];
         card.dueSchedule(14).slice(0, 14).forEach((d, i) => {
           const [y, mo, da] = d.date.split("-").map(Number), at = new Date(y, mo - 1, da, hh, mm, 0, 0);
-          if (at.getTime() > now) list.push({ id: 7000 + i, title: "Siphon", body: d.text, schedule: { at, allowWhileIdle: true } });
+          // names up to 3 tanks per kind; largeBody shows it all when Android folds a long line
+          const named = Array.isArray(d.named) && d.named.length ? d.named : [d.text];
+          if (at.getTime() > now) list.push({ id: 7000 + i, title: "Siphon", body: named.join(" · "), largeBody: named.join("\n"), schedule: { at, allowWhileIdle: true } });
         });
         if (list.length) await LN.schedule({ notifications: list });
         if (loud) toast({ message: `✅ Phone Reminders On: ${remClock(p.time)} On Days Something Is Due` });
