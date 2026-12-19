@@ -1,0 +1,21 @@
+20 backdated Losses tried, 0 refused (Only N), 20 moved a number a later Count sets:
+Community 75g / Neon Tetra: Loss 1 dated 2026-03-29 (Count 31 on 2026-03-30 later): 28 -> 27
+Community 75g / Cardinal Tetra: Loss 1 dated 2025-03-04 (Count 9 on 2025-03-05 later): 6 -> 5
+Community 75g / Cardinal Tetra: Loss 1 dated 2025-07-03 (Count 8 on 2025-07-04 later): 6 -> 5
+Community 75g / Corydoras: Loss 1 dated 2025-01-04 (Count 6 on 2025-01-05 later): 4 -> 3
+Community 75g / Otocinclus: Loss 1 dated 2025-08-06 (Count 9 on 2025-08-07 later): 3 -> 2
+Community 75g / Platy: Loss 1 dated 2026-08-13 (Count 5 on 2026-08-14 later): 4 -> 3
+Shrimp Rack 2 / Blue Dream Shrimp: Loss 1 dated 2026-01-18 (Count 25 on 2026-01-19 later): 31 -> 30
+Shrimp Rack 2 / Blue Dream Shrimp: Loss 1 dated 2026-04-18 (Count 47 on 2026-04-19 later): 31 -> 30
+Guppy Grow-out / Guppy: Loss 1 dated 2025-06-16 (Count 19 on 2025-06-17 later): 30 -> 29
+Guppy Grow-out / Guppy: Loss 1 dated 2026-10-06 (Count 34 on 2026-10-07 later): 30 -> 29
+Guppy Grow-out / Guppy: Loss 1 dated 2026-12-17 (Count 30 on 2026-12-18 later): 30 -> 29
+Betta 5g / Betta: Loss 1 dated 2025-09-14 (Count 2 on 2025-09-15 later): 6 -> 5
+Planted 40B / Harlequin Rasbora: Loss 1 dated 2026-08-24 (Count 6 on 2026-08-25 later): 6 -> 5
+Planted 40B / Nerites: Loss 1 dated 2026-05-15 (Count 7 on 2026-05-16 later): 4 -> 3
+Pond Tub / Ricefish: Loss 1 dated 2026-04-03 (Count 21 on 2026-04-04 later): 50 -> 49
+Pond Tub / Ricefish: Loss 1 dated 2026-05-06 (Count 15 on 2026-05-07 later): 50 -> 49
+Pond Tub / Ricefish: Loss 1 dated 2026-10-11 (Count 46 on 2026-10-12 later): 50 -> 49
+Axolotl 40 / Axolotl: Loss 1 dated 2026-11-22 (Count 2 on 2026-11-23 later): 1 -> 0
+Cichlid 55 / Apistogramma: Loss 1 dated 2025-09-20 (Count 9 on 2025-09-21 later): 43 -> 42
+Cichlid 55 / Apistogramma: Loss 1 dated 2026-07-25 (Count 9 on 2026-07-26 later): 43 -> 42

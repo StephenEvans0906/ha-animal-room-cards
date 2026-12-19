@@ -1,0 +1,7 @@
+WRONG old Added Platy (row removed by an old build): date +1 day: 2025-03-01 · added · Platy · 5 -> Neon 10, Platy 5   (want Neon 10) | old code: (no fishEdit in old code)
+WRONG old Added Platy: price only: 2025-03-01 · added · Platy · 5 -> Neon 10, Platy 5   (want Neon 10) | old code: (no fishEdit in old code)
+WRONG old Added Platy: count 5 -> 6: 2025-03-01 · added · Platy · 5 -> Neon 10, Platy 6   (want Neon 10) | old code: (no fishEdit in old code)
+OK    old Sale Platy: date +1 day: REFUSED No Platy In T -> Neon 10   (want Neon 10) | old code: (no fishEdit in old code)
+OK    old Loss Zebra Danio (never a row): count 1 -> 2: REFUSED No Zebra Danio In T -> Neon 10   (want Neon 10) | old code: (no fishEdit in old code)
+OK    delete old Added Platy: 2025-03-01 · added · Platy · 5 -> Neon 10
+OK    delete old Sale Platy: 2025-06-01 · sale · Platy · 5 -> Neon 10

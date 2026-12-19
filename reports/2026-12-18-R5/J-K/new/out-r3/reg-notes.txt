@@ -1,0 +1,20 @@
+1 both sides log on Neon (phone +3, dashboard -1)
+      phone showed Neon 14, Cherry Shrimp "lots", Otto 3 | dashboard showed Neon 10, Cherry Shrimp "lots", Otto 3
+      after sync: phone Neon 13, Cherry Shrimp "lots", Otto 3 | HA Neon 13, Cherry Shrimp "lots", Otto 3
+      toast: ↩️ After Sync: Recounted Neon In A: 14 → 13
+      OK
+2 dashboard Count 40 on 'lots'; phone renames Otto later (phone's tank newer)
+      phone showed Neon 11, Cherry Shrimp "lots", Oto Cats 3 | dashboard showed Neon 11, Cherry Shrimp 40, Otto 3
+      after sync: phone Neon 11, Cherry Shrimp 40, Oto Cats 3 | HA Neon 11, Cherry Shrimp 40, Oto Cats 3
+      toast: ↩️ After Sync: Recounted Cherry Shrimp In A: lots → 40
+      OK
+3 dashboard logs Loss 2 on Neon; phone renames Neon -> Neon Tetra (one row, two changes)
+      phone showed Neon Tetra 11, Cherry Shrimp "lots", Otto 3 | dashboard showed Neon 9, Cherry Shrimp "lots", Otto 3
+      after sync: phone Neon Tetra 9, Cherry Shrimp "lots", Otto 3 | HA Neon Tetra 9, Cherry Shrimp "lots", Otto 3
+      toast: ↩️ After Sync: Recounted Neon Tetra In A: 11 → 9
+      OK
+4 as 1, but the dashboard logs last (Home Assistant's tank record is newer)
+      phone showed Neon 14, Cherry Shrimp "lots", Otto 3 | dashboard showed Neon 10, Cherry Shrimp "lots", Otto 3
+      after sync: phone Neon 13, Cherry Shrimp "lots", Otto 3 | HA Neon 13, Cherry Shrimp "lots", Otto 3
+      toast: ↩️ After Sync: Recounted Neon In A: 10 → 13
+      WRONG

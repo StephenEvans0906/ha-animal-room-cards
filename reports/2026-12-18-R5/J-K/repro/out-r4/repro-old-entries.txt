@@ -1,0 +1,60 @@
+{
+ "frozenRows": [
+  "Community 75g / Neon Tetra: 10 old entries frozen into a baseline of 28",
+  "Community 75g / Corydoras: 6 old entries frozen into a baseline of 4",
+  "Shrimp Rack 1 / Cherry Shrimp: 30 old entries frozen into a baseline of null",
+  "Shrimp Rack 2 / Blue Dream Shrimp: 33 old entries frozen into a baseline of 31"
+ ],
+ "steps": [
+  {
+   "step": "Delete the Jan 2025 Added 15 Blue Dream Shrimp (Shrimp Rack 2)",
+   "entry": "2025-01-07 · Shrimp Rack 2 · Added · Blue Dream Shrimp · 15 · $45; later: 2026-01-19 Count 25, 2026-04-19 Count 47",
+   "moved": [],
+   "toasts": [
+    "🗑️ Deleted: Added · Blue Dream Shrimp Count Kept: A Later Count Sets It"
+   ]
+  },
+  {
+   "step": "Delete the old build's Edit Tank Count (Guppy Grow-out)",
+   "entry": "2026-12-18 · Guppy Grow-out · Count · Guppy · 30 · note: Changed in Edit Tank (was 27)",
+   "moved": [
+    "Guppy Grow-out / Guppy: 30 -> 27"
+   ],
+   "toasts": [
+    "🗑️ Deleted: Count · Guppy Now 27"
+   ]
+  },
+  {
+   "step": "Edit Entry: a 'Cardinals' Loss (row renamed to Cardinal Tetra in the old build), count +1",
+   "entry": "2025-05-01 · Community 75g · Loss · Cardinals · 1",
+   "moved": [],
+   "toasts": [
+    "✅ Saved: Thu, May 1 · Community 75g · Loss · Cardinals · 2"
+   ]
+  },
+  {
+   "step": "Edit Entry: the same 'Cardinals' Loss, date one day earlier only",
+   "entry": "2025-05-01 · Community 75g · Loss · Cardinals · 1",
+   "moved": [],
+   "toasts": [
+    "✅ Saved: Wed, Apr 30 · Community 75g · Loss · Cardinals · 1"
+   ]
+  },
+  {
+   "step": "Edit Entry: a voice Sale 'guppies' (Guppy Grow-out), price only",
+   "entry": "2026-05-19 · Guppy Grow-out · Sale · guppies · 10 · $40",
+   "moved": [],
+   "toasts": [
+    "✅ Saved: Tue, May 19 · Guppy Grow-out · Sale · guppies · 10 · $41"
+   ]
+  },
+  {
+   "step": "Edit Entry: the same voice Sale 'guppies', date one day earlier only",
+   "entry": "2026-05-19 · Guppy Grow-out · Sale · guppies · 10 · $40",
+   "moved": [],
+   "toasts": [
+    "✅ Saved: Mon, May 18 · Guppy Grow-out · Sale · guppies · 10 · $40"
+   ]
+  }
+ ]
+}

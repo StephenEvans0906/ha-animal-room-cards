@@ -1,0 +1,776 @@
+seeds 200 (from 8000), up to 300 steps each, 45173 steps run, 95 seeds clean
+
+[1x, seed 8044] count+row-missing | added ee-what
+  0. start: two empty tanks
+  1. B: added Cherry Shrimp Prime Prime 1
+  2. Edit Entry of step 1: what → Cherry Shrimp Prime
+  => [{"kind":"count","tank":"Tank B","what":"Cherry Shrimp Prime Prime","code":1,"oracle":0},{"kind":"row-missing","tank":"Tank B","what":"Cherry Shrimp Prime","oracle":1}]
+
+[1x, seed 8097] row-missing | et-count ee-what
+  0. start: two empty tanks
+  1. A: Edit Tank Neon = 0
+  2. Edit Entry of step 1: what → Neon Prime
+  => [{"kind":"row-missing","tank":"Tank A","what":"Neon Prime","oracle":0}]
+
+[1x, seed 8135] row-missing | count ee-what
+  0. start: two empty tanks
+  1. A: count Guppy Prime 0
+  2. Edit Entry of step 1: what → Guppy
+  => [{"kind":"row-missing","tank":"Tank A","what":"Guppy","oracle":0}]
+
+[1x, seed 8004] edit-to-missing-row-accepted | et-count birth ee-what
+  0. start: two empty tanks
+  1. B: Edit Tank Guppy = 0
+  2. B: birth Guppy 1
+  3. Edit Entry of step 2: what → Guppy Prime Prime
+  => [{"kind":"edit-to-missing-row-accepted","type":"birth","f":"what"}]
+
+[1x, seed 8011] row-missing | count added ee-tank
+  0. start: two empty tanks
+  1. A: count Guppy Prime 0
+  2. B: added Guppy 1
+  3. Edit Entry of step 1: tank → other tank
+  => [{"kind":"row-missing","tank":"Tank B","what":"Guppy Prime","oracle":0}]
+
+[6x, seed 8016] count+row-missing | added added ee-tank
+  0. start: two empty tanks
+  1. A: added Cherry Shrimp Prime Prime 1
+  2. B: added Cherry Shrimp 1
+  3. Edit Entry of step 1: tank → other tank
+  => [{"kind":"count","tank":"Tank B","what":"Cherry Shrimp","code":2,"oracle":1},{"kind":"row-missing","tank":"Tank B","what":"Cherry Shrimp Prime Prime","oracle":1}]
+
+[2x, seed 8018] count+row-missing | added added ee-what
+  0. start: two empty tanks
+  1. A: added Guppy 1
+  2. A: added Otocinclus 1
+  3. Edit Entry of step 2: what → Guppy Prime
+  => [{"kind":"count","tank":"Tank A","what":"Guppy","code":2,"oracle":1},{"kind":"row-missing","tank":"Tank A","what":"Guppy Prime","oracle":1}]
+
+[1x, seed 8046] row-missing | added count ee-tank
+  0. start: two empty tanks
+  1. B: added Neon Prime 1
+  2. A: count Neon 0
+  3. Edit Entry of step 1: tank → other tank
+  => [{"kind":"row-missing","tank":"Tank A","what":"Neon Prime","oracle":1}]
+
+[1x, seed 8048] row-missing | added count ee-what
+  0. start: two empty tanks
+  1. B: added Cherry Shrimp 1
+  2. B: count Otocinclus 0
+  3. Edit Entry of step 1: what → Otocinclus Prime
+  => [{"kind":"row-missing","tank":"Tank B","what":"Otocinclus Prime","oracle":1}]
+
+[1x, seed 8050] count+row-missing | count added ee-tank
+  0. start: two empty tanks
+  1. A: count Guppy 0
+  2. B: added Guppy Prime 1
+  3. Edit Entry of step 2: tank → other tank
+  => [{"kind":"count","tank":"Tank A","what":"Guppy","code":1,"oracle":0},{"kind":"row-missing","tank":"Tank A","what":"Guppy Prime","oracle":1}]
+
+[1x, seed 8063] count+row-missing | added* added ee-tank
+  0. start: two empty tanks
+  1. B: added Guppy Prime 1 dated tomorrow
+  2. A: added Guppy 1
+  3. Edit Entry of step 1: tank → other tank
+  => [{"kind":"count","tank":"Tank A","what":"Guppy","code":2,"oracle":1},{"kind":"row-missing","tank":"Tank A","what":"Guppy Prime","oracle":1}]
+
+[1x, seed 8072] count+row-missing | et-count added ee-tank
+  0. start: two empty tanks
+  1. B: Edit Tank Guppy = 0
+  2. A: added Guppy Prime 1
+  3. Edit Entry of step 2: tank → other tank
+  => [{"kind":"count","tank":"Tank B","what":"Guppy","code":1,"oracle":0},{"kind":"row-missing","tank":"Tank B","what":"Guppy Prime","oracle":1}]
+
+[2x, seed 8093] count+row-missing | added count ee-tank
+  0. start: two empty tanks
+  1. B: added Otocinclus 1
+  2. A: count Otocinclus Prime 0
+  3. Edit Entry of step 2: tank → other tank
+  => [{"kind":"count","tank":"Tank B","what":"Otocinclus","code":0,"oracle":1},{"kind":"row-missing","tank":"Tank B","what":"Otocinclus Prime","oracle":0}]
+
+[2x, seed 8140] row-missing | et-count et-count ee-tank
+  0. start: two empty tanks
+  1. A: Edit Tank Cherry Shrimp = 0
+  2. B: Edit Tank Cherry Shrimp Prime = 0
+  3. Edit Entry of step 2: tank → other tank
+  => [{"kind":"row-missing","tank":"Tank A","what":"Cherry Shrimp Prime","oracle":0}]
+
+[1x, seed 8151] row-missing | count count ee-tank
+  0. start: two empty tanks
+  1. A: count Guppy Prime Prime 0
+  2. B: count Guppy 0
+  3. Edit Entry of step 1: tank → other tank
+  => [{"kind":"row-missing","tank":"Tank B","what":"Guppy Prime Prime","oracle":0}]
+
+[1x, seed 8195] row-missing | count et-count ee-tank
+  0. start: two empty tanks
+  1. A: count Otocinclus 0
+  2. B: Edit Tank Otocinclus Prime = 0
+  3. Edit Entry of step 2: tank → other tank
+  => [{"kind":"row-missing","tank":"Tank A","what":"Otocinclus Prime","oracle":0}]
+
+[1x, seed 8002] count+row-missing | count move et-rename ee-tank
+  0. start: two empty tanks
+  1. A: count Cherry Shrimp 1
+  2. move Cherry Shrimp 1 A→B
+  3. A: Edit Tank rename Cherry Shrimp → Cherry Shrimp Prime
+  4. Edit Entry of step 2 (2nd half): tank → other tank
+  => [{"kind":"count","tank":"Tank A","what":"Cherry Shrimp Prime","code":1,"oracle":0},{"kind":"row-missing","tank":"Tank A","what":"Cherry Shrimp","oracle":1}]
+
+[1x, seed 8010] count+row-missing | added added et-rename ee-what
+  0. start: two empty tanks
+  1. B: added Guppy 1
+  2. B: added Cherry Shrimp 1
+  3. B: Edit Tank rename Cherry Shrimp → Cherry Shrimp Prime
+  4. Edit Entry of step 1: what → Cherry Shrimp
+  => [{"kind":"count","tank":"Tank B","what":"Cherry Shrimp Prime","code":2,"oracle":1},{"kind":"row-missing","tank":"Tank B","what":"Cherry Shrimp","oracle":1}]
+
+[1x, seed 8026] row-missing | et-count et-rename et-count ee-what
+  0. start: two empty tanks
+  1. B: Edit Tank Neon = 0
+  2. B: Edit Tank rename Neon → Neon Prime
+  3. B: Edit Tank Otocinclus = 0
+  4. Edit Entry of step 3: what → Neon
+  => [{"kind":"row-missing","tank":"Tank B","what":"Neon","oracle":0}]
+
+[2x, seed 8029] count+row-missing | count et-rename move ee-tank
+  0. start: two empty tanks
+  1. B: count Cherry Shrimp 1
+  2. B: Edit Tank rename Cherry Shrimp → Cherry Shrimp Prime
+  3. move Cherry Shrimp Prime 1 B→A
+  4. Edit Entry of step 1: tank → other tank
+  => [{"kind":"count","tank":"Tank A","what":"Cherry Shrimp Prime","code":2,"oracle":1},{"kind":"row-missing","tank":"Tank A","what":"Cherry Shrimp","oracle":1}]
+
+[3x, seed 8030] count+row-missing | added move et-rename ee-tank
+  0. start: two empty tanks
+  1. B: added Neon Prime 1
+  2. move Neon Prime 1 B→A
+  3. B: Edit Tank rename Neon Prime → Neon Prime Prime
+  4. Edit Entry of step 2 (2nd half): tank → other tank
+  => [{"kind":"count","tank":"Tank B","what":"Neon Prime Prime","code":1,"oracle":0},{"kind":"row-missing","tank":"Tank B","what":"Neon Prime","oracle":1}]
+
+[1x, seed 8042] count+row-missing | et-count et-rename added ee-tank
+  0. start: two empty tanks
+  1. A: Edit Tank Neon = 0
+  2. A: Edit Tank rename Neon → Neon Prime
+  3. B: added Neon 1
+  4. Edit Entry of step 3: tank → other tank
+  => [{"kind":"count","tank":"Tank A","what":"Neon Prime","code":1,"oracle":0},{"kind":"row-missing","tank":"Tank A","what":"Neon","oracle":1}]
+
+[1x, seed 8051] row-missing | et-count count et-rename ee-what
+  0. start: two empty tanks
+  1. B: Edit Tank Neon = 0
+  2. B: count Cherry Shrimp 0
+  3. B: Edit Tank rename Neon → Neon Prime
+  4. Edit Entry of step 2: what → Neon
+  => [{"kind":"row-missing","tank":"Tank B","what":"Neon","oracle":0}]
+
+[1x, seed 8054] row-missing | added et-count et-rename ee-tank
+  0. start: two empty tanks
+  1. A: added Otocinclus 1
+  2. B: Edit Tank Otocinclus = 0
+  3. B: Edit Tank rename Otocinclus → Otocinclus Prime
+  4. Edit Entry of step 1: tank → other tank
+  => [{"kind":"row-missing","tank":"Tank B","what":"Otocinclus","oracle":1}]
+
+[2x, seed 8060] count+row-missing | et-count move et-count ee-tank
+  0. start: two empty tanks
+  1. B: Edit Tank Neon = 1
+  2. move Neon 1 B→A
+  3. B: Edit Tank Neon Prime Prime = 0
+  4. Edit Entry of step 3: tank → other tank
+  => [{"kind":"count","tank":"Tank A","what":"Neon","code":0,"oracle":1},{"kind":"row-missing","tank":"Tank A","what":"Neon Prime Prime","oracle":0}]
+
+[1x, seed 8061] count+row-missing | added et-rename added ee-what
+  0. start: two empty tanks
+  1. A: added Otocinclus 1
+  2. A: Edit Tank rename Otocinclus → Otocinclus Prime
+  3. A: added Guppy Prime 1
+  4. Edit Entry of step 3: what → Otocinclus
+  => [{"kind":"count","tank":"Tank A","what":"Otocinclus Prime","code":2,"oracle":1},{"kind":"row-missing","tank":"Tank A","what":"Otocinclus","oracle":1}]
+
+[1x, seed 8068] edit-to-missing-row-accepted | et-count et-rename loss ee-what
+  0. start: two empty tanks
+  1. A: Edit Tank Otocinclus = 1
+  2. A: Edit Tank rename Otocinclus → Otocinclus Prime
+  3. A: loss Otocinclus Prime 1
+  4. Edit Entry of step 3: what → Otocinclus
+  => [{"kind":"edit-to-missing-row-accepted","type":"loss","f":"what"}]
+
+[1x, seed 8071] row-missing | count et-count et-rename ee-what
+  0. start: two empty tanks
+  1. A: count Guppy 0
+  2. A: Edit Tank Otocinclus = 0
+  3. A: Edit Tank rename Otocinclus → Otocinclus Prime
+  4. Edit Entry of step 1: what → Otocinclus
+  => [{"kind":"row-missing","tank":"Tank A","what":"Otocinclus","oracle":0}]
+
+[1x, seed 8076] count+row-missing | et-count move added ee-tank
+  0. start: two empty tanks
+  1. A: Edit Tank Guppy = 1
+  2. move Guppy 1 A→B
+  3. A: added Guppy Prime 1
+  4. Edit Entry of step 3: tank → other tank
+  => [{"kind":"count","tank":"Tank B","what":"Guppy","code":2,"oracle":1},{"kind":"row-missing","tank":"Tank B","what":"Guppy Prime","oracle":1}]
+
+[1x, seed 8092] row-missing | et-count et-rename count ee-what
+  0. start: two empty tanks
+  1. B: Edit Tank Guppy = 0
+  2. B: Edit Tank rename Guppy → Guppy Prime
+  3. B: count Otocinclus Prime 0
+  4. Edit Entry of step 3: what → Guppy
+  => [{"kind":"row-missing","tank":"Tank B","what":"Guppy","oracle":0}]
+
+[1x, seed 8101] count+row-missing | added et-rename count ee-tank
+  0. start: two empty tanks
+  1. B: added Otocinclus 1
+  2. B: Edit Tank rename Otocinclus → Otocinclus Prime
+  3. A: count Otocinclus 0
+  4. Edit Entry of step 3: tank → other tank
+  => [{"kind":"count","tank":"Tank B","what":"Otocinclus Prime","code":0,"oracle":1},{"kind":"row-missing","tank":"Tank B","what":"Otocinclus","oracle":0}]
+
+[1x, seed 8102] row-missing | count count et-rename ee-what
+  0. start: two empty tanks
+  1. A: count Guppy 0
+  2. A: count Cherry Shrimp 0
+  3. A: Edit Tank rename Cherry Shrimp → Cherry Shrimp Prime
+  4. Edit Entry of step 1: what → Cherry Shrimp
+  => [{"kind":"row-missing","tank":"Tank A","what":"Cherry Shrimp","oracle":0}]
+
+[1x, seed 8104] count+row-missing | count move et-count ee-what
+  0. start: two empty tanks
+  1. B: count Cherry Shrimp 1
+  2. move Cherry Shrimp 1 B→A
+  3. A: Edit Tank Otocinclus = 0
+  4. Edit Entry of step 3: what → Cherry Shrimp Prime
+  => [{"kind":"count","tank":"Tank A","what":"Cherry Shrimp","code":0,"oracle":1},{"kind":"row-missing","tank":"Tank A","what":"Cherry Shrimp Prime","oracle":0}]
+
+[1x, seed 8106] count+row-missing | count added et-rename ee-tank
+  0. start: two empty tanks
+  1. A: count Cherry Shrimp 0
+  2. B: added Cherry Shrimp 1
+  3. A: Edit Tank rename Cherry Shrimp → Cherry Shrimp Prime
+  4. Edit Entry of step 2: tank → other tank
+  => [{"kind":"count","tank":"Tank A","what":"Cherry Shrimp Prime","code":1,"oracle":0},{"kind":"row-missing","tank":"Tank A","what":"Cherry Shrimp","oracle":1}]
+
+[1x, seed 8115] count+row-missing | added count et-rename ee-tank
+  0. start: two empty tanks
+  1. B: added Otocinclus 1
+  2. A: count Otocinclus 0
+  3. B: Edit Tank rename Otocinclus → Otocinclus Prime
+  4. Edit Entry of step 2: tank → other tank
+  => [{"kind":"count","tank":"Tank B","what":"Otocinclus Prime","code":0,"oracle":1},{"kind":"row-missing","tank":"Tank B","what":"Otocinclus","oracle":0}]
+
+[1x, seed 8119] row-missing | et-count et-count et-rename ee-what
+  0. start: two empty tanks
+  1. B: Edit Tank Neon = 0
+  2. B: Edit Tank Otocinclus = 0
+  3. B: Edit Tank rename Neon → Neon Prime
+  4. Edit Entry of step 2: what → Neon
+  => [{"kind":"row-missing","tank":"Tank B","what":"Neon","oracle":0}]
+
+[1x, seed 8122] row-missing | et-count et-rename count ee-tank
+  0. start: two empty tanks
+  1. B: Edit Tank Guppy = 0
+  2. B: Edit Tank rename Guppy → Guppy Prime
+  3. A: count Guppy 0
+  4. Edit Entry of step 3: tank → other tank
+  => [{"kind":"row-missing","tank":"Tank B","what":"Guppy","oracle":0}]
+
+[1x, seed 8126] edit-to-missing-row-accepted | added et-rename loss ee-what
+  0. start: two empty tanks
+  1. B: added Cherry Shrimp 1
+  2. B: Edit Tank rename Cherry Shrimp → Cherry Shrimp Prime
+  3. B: loss Cherry Shrimp Prime 1
+  4. Edit Entry of step 3: what → Cherry Shrimp
+  => [{"kind":"edit-to-missing-row-accepted","type":"loss","f":"what"}]
+
+[2x, seed 8133] count+row-missing | added et-rename added ee-tank
+  0. start: two empty tanks
+  1. B: added Guppy 1
+  2. B: Edit Tank rename Guppy → Guppy Prime
+  3. A: added Guppy 1
+  4. Edit Entry of step 3: tank → other tank
+  => [{"kind":"count","tank":"Tank B","what":"Guppy Prime","code":2,"oracle":1},{"kind":"row-missing","tank":"Tank B","what":"Guppy","oracle":1}]
+
+[1x, seed 8136] count+row-missing | added et-count et-rename ee-what
+  0. start: two empty tanks
+  1. A: added Guppy 1
+  2. A: Edit Tank Neon = 0
+  3. A: Edit Tank rename Guppy → Guppy Prime
+  4. Edit Entry of step 2: what → Guppy
+  => [{"kind":"count","tank":"Tank A","what":"Guppy Prime","code":0,"oracle":1},{"kind":"row-missing","tank":"Tank A","what":"Guppy","oracle":0}]
+
+[2x, seed 8138] count+row-missing | added et-rename move ee-tank
+  0. start: two empty tanks
+  1. B: added Neon 1
+  2. B: Edit Tank rename Neon → Neon Prime
+  3. move Neon Prime 1 B→A
+  4. Edit Entry of step 1: tank → other tank
+  => [{"kind":"count","tank":"Tank A","what":"Neon Prime","code":2,"oracle":1},{"kind":"row-missing","tank":"Tank A","what":"Neon","oracle":1}]
+
+[1x, seed 8159] row-missing | et-count move count ee-what
+  0. start: two empty tanks
+  1. A: Edit Tank Cherry Shrimp = 1
+  2. move Cherry Shrimp 1 A→B
+  3. B: count Guppy 0
+  4. Edit Entry of step 2 (2nd half): what → Guppy Prime
+  => [{"kind":"row-missing","tank":"Tank B","what":"Guppy Prime","oracle":1}]
+
+[1x, seed 8166] count+row-missing | count move count ee-tank
+  0. start: two empty tanks
+  1. B: count Guppy 1
+  2. move Guppy 1 B→A
+  3. B: count Guppy Prime Prime Prime 0
+  4. Edit Entry of step 3: tank → other tank
+  => [{"kind":"count","tank":"Tank A","what":"Guppy","code":0,"oracle":1},{"kind":"row-missing","tank":"Tank A","what":"Guppy Prime Prime Prime","oracle":0}]
+
+[1x, seed 8172] row-missing | count et-count et-rename ee-tank
+  0. start: two empty tanks
+  1. A: count Cherry Shrimp 0
+  2. B: Edit Tank Cherry Shrimp = 0
+  3. A: Edit Tank rename Cherry Shrimp → Cherry Shrimp Prime
+  4. Edit Entry of step 2: tank → other tank
+  => [{"kind":"row-missing","tank":"Tank A","what":"Cherry Shrimp","oracle":0}]
+
+[1x, seed 8181] count+row-missing | added et-count et-rename ee-tank
+  0. start: two empty tanks
+  1. B: added Cherry Shrimp 1
+  2. A: Edit Tank Cherry Shrimp = 0
+  3. B: Edit Tank rename Cherry Shrimp → Cherry Shrimp Prime
+  4. Edit Entry of step 2: tank → other tank
+  => [{"kind":"count","tank":"Tank B","what":"Cherry Shrimp Prime","code":0,"oracle":1},{"kind":"row-missing","tank":"Tank B","what":"Cherry Shrimp","oracle":0}]
+
+[1x, seed 8182] count+row-missing | added count et-rename ee-what
+  0. start: two empty tanks
+  1. A: added Otocinclus 1
+  2. A: count Neon 0
+  3. A: Edit Tank rename Otocinclus → Otocinclus Prime
+  4. Edit Entry of step 2: what → Otocinclus
+  => [{"kind":"count","tank":"Tank A","what":"Otocinclus Prime","code":0,"oracle":1},{"kind":"row-missing","tank":"Tank A","what":"Otocinclus","oracle":0}]
+
+[1x, seed 8190] count+row-missing | et-count et-rename added ee-what
+  0. start: two empty tanks
+  1. B: Edit Tank Guppy = 0
+  2. B: Edit Tank rename Guppy → Guppy Prime
+  3. B: added Neon 1
+  4. Edit Entry of step 3: what → Guppy
+  => [{"kind":"count","tank":"Tank B","what":"Guppy Prime","code":1,"oracle":0},{"kind":"row-missing","tank":"Tank B","what":"Guppy","oracle":1}]
+
+[1x, seed 8001] edit-to-missing-row-accepted+count+count | count added et-rename birth ee-tank
+  0. start: two empty tanks
+  1. A: count Guppy 0
+  2. B: added Guppy 1
+  3. B: Edit Tank rename Guppy → Guppy Prime
+  4. B: birth Guppy Prime 1
+  5. Edit Entry of step 4: tank → other tank
+  => [{"kind":"edit-to-missing-row-accepted","type":"birth","f":"tank"},{"kind":"count","tank":"Tank A","what":"Guppy","code":1,"oracle":0},{"kind":"count","tank":"Tank B","what":"Guppy Prime","code":1,"oracle":2}]
+
+[1x, seed 8003] count+row-missing | et-count move added et-rename ee-tank
+  0. start: two empty tanks
+  1. A: Edit Tank Guppy = 1
+  2. move Guppy 1 A→B
+  3. A: added Guppy 1
+  4. B: Edit Tank rename Guppy → Guppy Prime
+  5. Edit Entry of step 3: tank → other tank
+  => [{"kind":"count","tank":"Tank B","what":"Guppy Prime","code":2,"oracle":1},{"kind":"row-missing","tank":"Tank B","what":"Guppy","oracle":1}]
+
+[1x, seed 8006] count+row-missing | et-count move et-rename et-count ee-tank
+  0. start: two empty tanks
+  1. A: Edit Tank Otocinclus = 2
+  2. move Otocinclus 1 A→B
+  3. B: Edit Tank rename Otocinclus → Otocinclus Prime
+  4. A: Edit Tank Otocinclus = 0
+  5. Edit Entry of step 4: tank → other tank
+  => [{"kind":"count","tank":"Tank B","what":"Otocinclus Prime","code":0,"oracle":1},{"kind":"row-missing","tank":"Tank B","what":"Otocinclus","oracle":0}]
+
+[1x, seed 8007] edit-to-missing-row-accepted+count+count | et-count added et-rename sale ee-tank
+  0. start: two empty tanks
+  1. A: Edit Tank Guppy = 1
+  2. B: added Guppy 1
+  3. B: Edit Tank rename Guppy → Guppy Prime
+  4. A: sale Guppy 1
+  5. Edit Entry of step 4: tank → other tank
+  => [{"kind":"edit-to-missing-row-accepted","type":"sale","f":"tank"},{"kind":"count","tank":"Tank A","what":"Guppy","code":1,"oracle":0},{"kind":"count","tank":"Tank B","what":"Guppy Prime","code":0,"oracle":1}]
+
+[1x, seed 8013] edit-to-missing-row-accepted+count+count | et-count et-rename added loss ee-what
+  0. start: two empty tanks
+  1. A: Edit Tank Cherry Shrimp = 1
+  2. A: Edit Tank rename Cherry Shrimp → Cherry Shrimp Prime
+  3. A: added Guppy 1
+  4. A: loss Guppy 1
+  5. Edit Entry of step 4: what → Cherry Shrimp
+  => [{"kind":"edit-to-missing-row-accepted","type":"loss","f":"what"},{"kind":"count","tank":"Tank A","what":"Cherry Shrimp Prime","code":0,"oracle":1},{"kind":"count","tank":"Tank A","what":"Guppy","code":1,"oracle":0}]
+
+[1x, seed 8034] edit-to-missing-row-accepted+count+count | added move birth et-rename ee-tank
+  0. start: two empty tanks
+  1. B: added Neon 1
+  2. move Neon 1 B→A
+  3. A: birth Neon 1
+  4. B: Edit Tank rename Neon → Neon Prime
+  5. Edit Entry of step 3: tank → other tank
+  => [{"kind":"edit-to-missing-row-accepted","type":"birth","f":"tank"},{"kind":"count","tank":"Tank A","what":"Neon","code":1,"oracle":2},{"kind":"count","tank":"Tank B","what":"Neon Prime","code":1,"oracle":0}]
+
+[1x, seed 8038] edit-to-missing-row-accepted+count+count | added birth added et-rename ee-tank
+  0. start: two empty tanks
+  1. A: added Guppy 1
+  2. A: birth Guppy 1
+  3. B: added Guppy 1
+  4. B: Edit Tank rename Guppy → Guppy Prime
+  5. Edit Entry of step 2: tank → other tank
+  => [{"kind":"edit-to-missing-row-accepted","type":"birth","f":"tank"},{"kind":"count","tank":"Tank A","what":"Guppy","code":1,"oracle":2},{"kind":"count","tank":"Tank B","what":"Guppy Prime","code":2,"oracle":1}]
+
+[1x, seed 8047] count+row-missing | added added ee-tank et-rename ee-tank
+  0. start: two empty tanks
+  1. B: added Neon 1
+  2. B: added Neon 1
+  3. Edit Entry of step 2: tank → other tank
+  4. A: Edit Tank rename Neon → Neon Prime
+  5. Edit Entry of step 1: tank → other tank
+  => [{"kind":"count","tank":"Tank A","what":"Neon Prime","code":2,"oracle":1},{"kind":"row-missing","tank":"Tank A","what":"Neon","oracle":1}]
+
+[1x, seed 8056] count+row-missing | added ee-what move et-rename ee-tank
+  0. start: two empty tanks
+  1. B: added Cherry Shrimp 1
+  2. Edit Entry of step 1: what → Guppy
+  3. move Guppy 1 B→A
+  4. B: Edit Tank rename Guppy → Guppy Prime
+  5. Edit Entry of step 3 (2nd half): tank → other tank
+  => [{"kind":"count","tank":"Tank B","what":"Guppy Prime","code":1,"oracle":0},{"kind":"row-missing","tank":"Tank B","what":"Guppy","oracle":1}]
+
+[1x, seed 8067] edit-to-missing-row-accepted+count+count | added move count birth ee-tank
+  0. start: two empty tanks
+  1. A: added Cherry Shrimp Prime 1
+  2. move Cherry Shrimp Prime 1 A→B
+  3. A: count Cherry Shrimp 0
+  4. A: birth Cherry Shrimp 1
+  5. Edit Entry of step 4: tank → other tank
+  => [{"kind":"edit-to-missing-row-accepted","type":"birth","f":"tank"},{"kind":"count","tank":"Tank A","what":"Cherry Shrimp","code":0,"oracle":1},{"kind":"count","tank":"Tank B","what":"Cherry Shrimp Prime","code":2,"oracle":1}]
+
+[1x, seed 8069] row-missing | et-count count* move et-rename ee-tank
+  0. start: two empty tanks
+  1. A: Edit Tank Guppy = 1
+  2. A: count Guppy 0 dated 18d back
+  3. move Guppy 1 A→B
+  4. B: Edit Tank rename Guppy → Guppy Prime
+  5. Edit Entry of step 2: tank → other tank
+  => [{"kind":"row-missing","tank":"Tank B","what":"Guppy","oracle":0}]
+
+[1x, seed 8074] count+row-missing | count move added et-rename ee-what
+  0. start: two empty tanks
+  1. B: count Neon 1
+  2. move Neon 1 B→A
+  3. A: added Cherry Shrimp Prime 1
+  4. A: Edit Tank rename Neon → Neon Prime
+  5. Edit Entry of step 3: what → Neon
+  => [{"kind":"count","tank":"Tank A","what":"Neon Prime","code":2,"oracle":1},{"kind":"row-missing","tank":"Tank A","what":"Neon","oracle":1}]
+
+[1x, seed 8075] edit-to-missing-row-accepted+count+count | added et-count birth et-rename ee-tank
+  0. start: two empty tanks
+  1. A: added Neon 1
+  2. B: Edit Tank Neon = 0
+  3. B: birth Neon 1
+  4. A: Edit Tank rename Neon → Neon Prime
+  5. Edit Entry of step 3: tank → other tank
+  => [{"kind":"edit-to-missing-row-accepted","type":"birth","f":"tank"},{"kind":"count","tank":"Tank A","what":"Neon Prime","code":2,"oracle":1},{"kind":"count","tank":"Tank B","what":"Neon","code":0,"oracle":1}]
+
+[1x, seed 8078] count+row-missing | count move et-rename added ee-tank
+  0. start: two empty tanks
+  1. B: count Cherry Shrimp 1
+  2. move Cherry Shrimp 1 B→A
+  3. A: Edit Tank rename Cherry Shrimp → Cherry Shrimp Prime
+  4. B: added Cherry Shrimp 1
+  5. Edit Entry of step 4: tank → other tank
+  => [{"kind":"count","tank":"Tank A","what":"Cherry Shrimp Prime","code":2,"oracle":1},{"kind":"row-missing","tank":"Tank A","what":"Cherry Shrimp","oracle":1}]
+
+[1x, seed 8080] edit-to-missing-row-accepted+count+count | added move et-rename birth ee-tank
+  0. start: two empty tanks
+  1. A: added Cherry Shrimp 1
+  2. move Cherry Shrimp 1 A→B
+  3. B: Edit Tank rename Cherry Shrimp → Cherry Shrimp Prime
+  4. A: birth Cherry Shrimp 1
+  5. Edit Entry of step 4: tank → other tank
+  => [{"kind":"edit-to-missing-row-accepted","type":"birth","f":"tank"},{"kind":"count","tank":"Tank A","what":"Cherry Shrimp","code":0,"oracle":1},{"kind":"count","tank":"Tank B","what":"Cherry Shrimp Prime","code":2,"oracle":1}]
+
+[1x, seed 8105] edit-to-missing-row-accepted+count+count | added count birth et-rename ee-tank
+  0. start: two empty tanks
+  1. A: added Otocinclus 1
+  2. B: count Otocinclus 0
+  3. B: birth Otocinclus 1
+  4. A: Edit Tank rename Otocinclus → Otocinclus Prime
+  5. Edit Entry of step 3: tank → other tank
+  => [{"kind":"edit-to-missing-row-accepted","type":"birth","f":"tank"},{"kind":"count","tank":"Tank A","what":"Otocinclus Prime","code":2,"oracle":1},{"kind":"count","tank":"Tank B","what":"Otocinclus","code":0,"oracle":1}]
+
+[1x, seed 8110] edit-to-missing-row-accepted+count+count | added added loss et-rename ee-tank
+  0. start: two empty tanks
+  1. A: added Guppy 1
+  2. B: added Guppy 1
+  3. A: loss Guppy 1
+  4. B: Edit Tank rename Guppy → Guppy Prime
+  5. Edit Entry of step 3: tank → other tank
+  => [{"kind":"edit-to-missing-row-accepted","type":"loss","f":"tank"},{"kind":"count","tank":"Tank A","what":"Guppy","code":1,"oracle":0},{"kind":"count","tank":"Tank B","what":"Guppy Prime","code":0,"oracle":1}]
+
+[1x, seed 8117] edit-to-missing-row-accepted+count+count | et-count count sale et-rename ee-tank
+  0. start: two empty tanks
+  1. A: Edit Tank Cherry Shrimp = 1
+  2. B: count Cherry Shrimp 1
+  3. A: sale Cherry Shrimp 1
+  4. B: Edit Tank rename Cherry Shrimp → Cherry Shrimp Prime
+  5. Edit Entry of step 3: tank → other tank
+  => [{"kind":"edit-to-missing-row-accepted","type":"sale","f":"tank"},{"kind":"count","tank":"Tank A","what":"Cherry Shrimp","code":1,"oracle":0},{"kind":"count","tank":"Tank B","what":"Cherry Shrimp Prime","code":0,"oracle":1}]
+
+[1x, seed 8123] edit-to-missing-row-accepted+count+count | added move added* et-rename ee-tank
+  0. start: two empty tanks
+  1. B: added Guppy 1
+  2. move Guppy 1 B→A
+  3. A: added Guppy 1 dated 28d back
+  4. A: Edit Tank rename Guppy → Guppy Prime
+  5. Edit Entry of step 2: tank → other tank
+  => [{"kind":"edit-to-missing-row-accepted","type":"loss","f":"tank"},{"kind":"count","tank":"Tank A","what":"Guppy Prime","code":1,"oracle":2},{"kind":"count","tank":"Tank B","what":"Guppy","code":1,"oracle":0}]
+
+[1x, seed 8125] row-missing | count birth et-rename move* ee-tank
+  0. start: two empty tanks
+  1. A: count Otocinclus 0
+  2. A: birth Otocinclus 1
+  3. A: Edit Tank rename Otocinclus → Otocinclus Prime
+  4. move Otocinclus Prime 1 A→B dated tomorrow
+  5. Edit Entry of step 1: tank → other tank
+  => [{"kind":"row-missing","tank":"Tank B","what":"Otocinclus","oracle":0}]
+
+[1x, seed 8147] count+row-missing | et-count move et-rename added ee-tank
+  0. start: two empty tanks
+  1. B: Edit Tank Neon = 1
+  2. move Neon 1 B→A
+  3. A: Edit Tank rename Neon → Neon Prime
+  4. B: added Neon 1
+  5. Edit Entry of step 4: tank → other tank
+  => [{"kind":"count","tank":"Tank A","what":"Neon Prime","code":2,"oracle":1},{"kind":"row-missing","tank":"Tank A","what":"Neon","oracle":1}]
+
+[1x, seed 8153] edit-to-missing-row-accepted+count+count | added sale added* et-rename ee-tank
+  0. start: two empty tanks
+  1. B: added Neon 1
+  2. B: sale Neon 1
+  3. A: added Neon 1 dated 18d back
+  4. A: Edit Tank rename Neon → Neon Prime
+  5. Edit Entry of step 2: tank → other tank
+  => [{"kind":"edit-to-missing-row-accepted","type":"sale","f":"tank"},{"kind":"count","tank":"Tank A","what":"Neon Prime","code":0,"oracle":1},{"kind":"count","tank":"Tank B","what":"Neon","code":1,"oracle":0}]
+
+[1x, seed 8156] count+row-missing | added move et-rename count ee-tank
+  0. start: two empty tanks
+  1. B: added Otocinclus 1
+  2. move Otocinclus 1 B→A
+  3. A: Edit Tank rename Otocinclus → Otocinclus Prime
+  4. B: count Otocinclus 0
+  5. Edit Entry of step 4: tank → other tank
+  => [{"kind":"count","tank":"Tank A","what":"Otocinclus Prime","code":0,"oracle":1},{"kind":"row-missing","tank":"Tank A","what":"Otocinclus","oracle":0}]
+
+[1x, seed 8158] count+row-missing | added et-rename move et-count ee-tank
+  0. start: two empty tanks
+  1. B: added Neon Prime 1
+  2. B: Edit Tank rename Neon Prime → Neon Prime Prime
+  3. move Neon Prime Prime 1 B→A
+  4. B: Edit Tank Neon = 0
+  5. Edit Entry of step 4: tank → other tank
+  => [{"kind":"count","tank":"Tank A","what":"Neon Prime Prime","code":0,"oracle":1},{"kind":"row-missing","tank":"Tank A","what":"Neon","oracle":0}]
+
+[1x, seed 8163] edit-to-missing-row-accepted+count+count | et-count move et-rename birth ee-tank
+  0. start: two empty tanks
+  1. A: Edit Tank Guppy = 1
+  2. move Guppy 1 A→B
+  3. A: Edit Tank rename Guppy → Guppy Prime
+  4. B: birth Guppy 1
+  5. Edit Entry of step 4: tank → other tank
+  => [{"kind":"edit-to-missing-row-accepted","type":"birth","f":"tank"},{"kind":"count","tank":"Tank A","what":"Guppy Prime","code":1,"oracle":0},{"kind":"count","tank":"Tank B","what":"Guppy","code":1,"oracle":2}]
+
+[1x, seed 8196] edit-to-missing-row-accepted+count+count | et-count move birth et-rename ee-tank
+  0. start: two empty tanks
+  1. B: Edit Tank Guppy = 1
+  2. move Guppy 1 B→A
+  3. B: birth Guppy 1
+  4. A: Edit Tank rename Guppy → Guppy Prime
+  5. Edit Entry of step 3: tank → other tank
+  => [{"kind":"edit-to-missing-row-accepted","type":"birth","f":"tank"},{"kind":"count","tank":"Tank A","what":"Guppy Prime","code":2,"oracle":1},{"kind":"count","tank":"Tank B","what":"Guppy","code":0,"oracle":1}]
+
+[1x, seed 8197] edit-to-missing-row-accepted+count+count | count et-count loss* et-rename ee-tank
+  0. start: two empty tanks
+  1. B: count Neon 1
+  2. A: Edit Tank Neon = 1
+  3. B: loss Neon 1 dated tomorrow
+  4. A: Edit Tank rename Neon → Neon Prime
+  5. Edit Entry of step 3: tank → other tank
+  => [{"kind":"edit-to-missing-row-accepted","type":"loss","f":"tank"},{"kind":"count","tank":"Tank A","what":"Neon Prime","code":0,"oracle":1},{"kind":"count","tank":"Tank B","what":"Neon","code":1,"oracle":0}]
+
+[1x, seed 8199] edit-to-missing-row-accepted+count+count | added count move et-rename ee-tank
+  0. start: two empty tanks
+  1. A: added Neon 1
+  2. B: count Neon 1
+  3. move Neon 1 B→A
+  4. A: Edit Tank rename Neon → Neon Prime
+  5. Edit Entry of step 3: tank → other tank
+  => [{"kind":"edit-to-missing-row-accepted","type":"loss","f":"tank"},{"kind":"count","tank":"Tank A","what":"Neon Prime","code":1,"oracle":2},{"kind":"count","tank":"Tank B","what":"Neon","code":1,"oracle":0}]
+
+[1x, seed 8025] edit-to-missing-row-accepted+count+count | et-count ee-count move loss et-rename ee-tank
+  0. start: two empty tanks
+  1. A: Edit Tank Guppy = 0
+  2. Edit Entry of step 1: count → 13
+  3. move Guppy 1 A→B
+  4. A: loss Guppy 1
+  5. B: Edit Tank rename Guppy → Guppy Prime
+  6. Edit Entry of step 4: tank → other tank
+  => [{"kind":"edit-to-missing-row-accepted","type":"loss","f":"tank"},{"kind":"count","tank":"Tank A","what":"Guppy","code":12,"oracle":11},{"kind":"count","tank":"Tank B","what":"Guppy Prime","code":0,"oracle":1}]
+
+[1x, seed 8043] edit-to-missing-row-accepted+count+count | et-count move sale added* et-rename ee-what
+  0. start: two empty tanks
+  1. A: Edit Tank Neon = 1
+  2. move Neon 1 A→B
+  3. B: sale Neon 1
+  4. B: added Cherry Shrimp 1 dated 24d back
+  5. B: Edit Tank rename Cherry Shrimp → Cherry Shrimp Prime
+  6. Edit Entry of step 3: what → Cherry Shrimp
+  => [{"kind":"edit-to-missing-row-accepted","type":"sale","f":"what"},{"kind":"count","tank":"Tank B","what":"Neon","code":1,"oracle":0},{"kind":"count","tank":"Tank B","what":"Cherry Shrimp Prime","code":0,"oracle":1}]
+
+[1x, seed 8062] count+row-missing | added move et-count et-rename move* ee-what
+  0. start: two empty tanks
+  1. B: added Guppy 1
+  2. move Guppy 1 B→A
+  3. B: Edit Tank Neon = 1
+  4. B: Edit Tank rename Neon → Neon Prime
+  5. move Neon Prime 1 B→A dated tomorrow
+  6. Edit Entry of step 2 (2nd half): what → Neon Prime Prime
+  => [{"kind":"count","tank":"Tank A","what":"Neon Prime","code":2,"oracle":1},{"kind":"row-missing","tank":"Tank A","what":"Neon Prime Prime","oracle":1}]
+
+[1x, seed 8085] count+row-missing | et-count et-count et-rename et-rename move ee-what
+  0. start: two empty tanks
+  1. A: Edit Tank Neon = 0
+  2. B: Edit Tank Cherry Shrimp = 1
+  3. B: Edit Tank rename Cherry Shrimp → Cherry Shrimp Prime
+  4. A: Edit Tank rename Neon → Neon Prime
+  5. move Cherry Shrimp Prime 1 B→A
+  6. Edit Entry of step 5 (2nd half): what → Neon
+  => [{"kind":"count","tank":"Tank A","what":"Neon Prime","code":1,"oracle":0},{"kind":"row-missing","tank":"Tank A","what":"Neon","oracle":1}]
+
+[1x, seed 8130] edit-to-missing-row-accepted+count+count | added move et-rename added birth ee-what
+  0. start: two empty tanks
+  1. A: added Cherry Shrimp 1
+  2. move Cherry Shrimp 1 A→B
+  3. B: Edit Tank rename Cherry Shrimp → Cherry Shrimp Prime
+  4. B: added Otocinclus 1
+  5. B: birth Otocinclus 1
+  6. Edit Entry of step 5: what → Cherry Shrimp
+  => [{"kind":"edit-to-missing-row-accepted","type":"birth","f":"what"},{"kind":"count","tank":"Tank B","what":"Cherry Shrimp Prime","code":2,"oracle":1},{"kind":"count","tank":"Tank B","what":"Otocinclus","code":1,"oracle":2}]
+
+[1x, seed 8131] edit-to-missing-row-accepted+count+count | added et-rename move* et-rename birth ee-tank
+  0. start: two empty tanks
+  1. A: added Otocinclus 1
+  2. A: Edit Tank rename Otocinclus → Otocinclus Prime
+  3. move Otocinclus Prime 1 A→B dated tomorrow
+  4. B: Edit Tank rename Otocinclus Prime → Otocinclus Prime Prime
+  5. B: birth Otocinclus Prime Prime 1
+  6. Edit Entry of step 5: tank → other tank
+  => [{"kind":"edit-to-missing-row-accepted","type":"birth","f":"tank"},{"kind":"count","tank":"Tank A","what":"Otocinclus Prime","code":1,"oracle":0},{"kind":"count","tank":"Tank B","what":"Otocinclus Prime Prime","code":1,"oracle":2}]
+
+[1x, seed 8139] edit-to-missing-row-accepted | added et-rename et-rename et-rename sale ee-what
+  0. start: two empty tanks
+  1. A: added Neon 1
+  2. A: Edit Tank rename Neon → Neon Prime
+  3. A: Edit Tank rename Neon Prime → Neon Prime Prime
+  4. A: Edit Tank rename Neon Prime Prime → Neon Prime Prime Prime
+  5. A: sale Neon Prime Prime Prime 1
+  6. Edit Entry of step 5: what → Neon
+  => [{"kind":"edit-to-missing-row-accepted","type":"sale","f":"what"}]
+
+[1x, seed 8143] edit-to-missing-row-accepted+count | added et-rename birth count et-rename ee-what
+  0. start: two empty tanks
+  1. A: added Guppy 1
+  2. A: Edit Tank rename Guppy → Guppy Prime
+  3. A: birth Guppy Prime 1
+  4. A: count Otocinclus 0
+  5. A: Edit Tank rename Otocinclus → Otocinclus Prime
+  6. Edit Entry of step 3: what → Otocinclus
+  => [{"kind":"edit-to-missing-row-accepted","type":"birth","f":"what"},{"kind":"count","tank":"Tank A","what":"Guppy Prime","code":1,"oracle":2}]
+
+[1x, seed 8152] edit-to-missing-row-accepted+count+count | added* birth move sale et-rename ee-tank
+  0. start: two empty tanks
+  1. A: added Cherry Shrimp 1 dated tomorrow
+  2. A: birth Cherry Shrimp 1
+  3. move Cherry Shrimp 1 A→B
+  4. B: sale Cherry Shrimp 1
+  5. A: Edit Tank rename Cherry Shrimp → Cherry Shrimp Prime
+  6. Edit Entry of step 4: tank → other tank
+  => [{"kind":"edit-to-missing-row-accepted","type":"sale","f":"tank"},{"kind":"count","tank":"Tank A","what":"Cherry Shrimp Prime","code":0,"oracle":1},{"kind":"count","tank":"Tank B","what":"Cherry Shrimp","code":1,"oracle":0}]
+
+[1x, seed 8169] edit-to-missing-row-accepted+count+count | count* sale move et-rename birth* ee-tank
+  0. start: two empty tanks
+  1. A: count Neon 2 dated tomorrow
+  2. A: sale Neon 1
+  3. move Neon 1 A→B
+  4. B: Edit Tank rename Neon → Neon Prime
+  5. B: birth Neon Prime 1 dated 28d back
+  6. Edit Entry of step 2: tank → other tank
+  => [{"kind":"edit-to-missing-row-accepted","type":"sale","f":"tank"},{"kind":"count","tank":"Tank A","what":"Neon","code":1,"oracle":0},{"kind":"count","tank":"Tank B","what":"Neon Prime","code":1,"oracle":2}]
+
+[1x, seed 8174] count+row-missing | count move et-rename et-remove move ee-tank
+  0. start: two empty tanks
+  1. A: count Otocinclus 1
+  2. move Otocinclus 1 A→B
+  3. B: Edit Tank rename Otocinclus → Otocinclus Prime
+  4. A: Edit Tank remove row Otocinclus
+  5. move Otocinclus Prime 1 B→A
+  6. Edit Entry of step 2 (2nd half): tank → other tank
+  => [{"kind":"count","tank":"Tank A","what":"Otocinclus Prime","code":2,"oracle":1},{"kind":"row-missing","tank":"Tank A","what":"Otocinclus","oracle":1}]
+
+[1x, seed 8175] edit-to-missing-row-accepted+count+count | count et-rename birth et-count move ee-tank
+  0. start: two empty tanks
+  1. B: count Otocinclus 0
+  2. B: Edit Tank rename Otocinclus → Otocinclus Prime
+  3. B: birth Otocinclus Prime 1
+  4. B: Edit Tank Otocinclus = 1
+  5. move Otocinclus 1 B→A
+  6. Edit Entry of step 3: tank → other tank
+  => [{"kind":"edit-to-missing-row-accepted","type":"birth","f":"tank"},{"kind":"count","tank":"Tank A","what":"Otocinclus","code":2,"oracle":1},{"kind":"count","tank":"Tank B","what":"Otocinclus Prime","code":0,"oracle":1}]
+
+[1x, seed 8089] edit-to-missing-row-accepted+count+count | added count move et-rename ee-tank birth ee-what
+  0. start: two empty tanks
+  1. B: added Cherry Shrimp 1
+  2. B: count Otocinclus 1
+  3. move Otocinclus 1 B→A
+  4. A: Edit Tank rename Otocinclus → Otocinclus Prime
+  5. Edit Entry of step 1: tank → other tank
+  6. A: birth Cherry Shrimp 1
+  7. Edit Entry of step 6: what → Otocinclus
+  => [{"kind":"edit-to-missing-row-accepted","type":"birth","f":"what"},{"kind":"count","tank":"Tank A","what":"Otocinclus Prime","code":2,"oracle":1},{"kind":"count","tank":"Tank A","what":"Cherry Shrimp","code":1,"oracle":2}]
+
+[1x, seed 8094] count+row-missing | et-count et-rename et-rename move count et-rename ee-tank
+  0. start: two empty tanks
+  1. B: Edit Tank Cherry Shrimp = 1
+  2. B: Edit Tank rename Cherry Shrimp → Cherry Shrimp Prime
+  3. B: Edit Tank rename Cherry Shrimp Prime → Cherry Shrimp Prime Prime
+  4. move Cherry Shrimp Prime Prime 1 B→A
+  5. B: count Cherry Shrimp Prime Prime 0
+  6. A: Edit Tank rename Cherry Shrimp Prime Prime → Cherry Shrimp Prime Prime Prime
+  7. Edit Entry of step 5: tank → other tank
+  => [{"kind":"count","tank":"Tank A","what":"Cherry Shrimp Prime Prime Prime","code":0,"oracle":1},{"kind":"row-missing","tank":"Tank A","what":"Cherry Shrimp Prime Prime","oracle":0}]
+
+[1x, seed 8055] edit-to-missing-row-accepted+count+count | et-count move et-rename move* move move* et-remove ee-tank
+  0. start: two empty tanks
+  1. B: Edit Tank Neon = 1
+  2. move Neon 1 B→A
+  3. B: Edit Tank rename Neon → Neon Prime
+  4. move Neon Prime 1 B→A dated 2d back
+  5. move Neon 1 A→B
+  6. move Neon 1 B→A dated tomorrow
+  7. A: Edit Tank remove row Neon
+  8. Edit Entry of step 6: tank → other tank
+  => [{"kind":"edit-to-missing-row-accepted","type":"loss","f":"tank"},{"kind":"count","tank":"Tank A","what":"Neon Prime","code":0,"oracle":1},{"kind":"count","tank":"Tank B","what":"Neon","code":1,"oracle":0}]
+
+[1x, seed 8177] edit-to-missing-row-accepted+count+count | count et-rename et-rename move et-rename et-rename loss ee-tank
+  0. start: two empty tanks
+  1. B: count Otocinclus 2
+  2. B: Edit Tank rename Otocinclus → Otocinclus Prime
+  3. B: Edit Tank rename Otocinclus Prime → Otocinclus Prime Prime
+  4. move Otocinclus Prime Prime 1 B→A
+  5. A: Edit Tank rename Otocinclus Prime Prime → Otocinclus Prime Prime Prime
+  6. A: Edit Tank rename Otocinclus Prime Prime Prime → Otocinclus Prime Prime Prime Prime
+  7. A: loss Otocinclus Prime Prime Prime Prime 1
+  8. Edit Entry of step 7: tank → other tank
+  => [{"kind":"edit-to-missing-row-accepted","type":"loss","f":"tank"},{"kind":"count","tank":"Tank A","what":"Otocinclus Prime Prime Prime Prime","code":1,"oracle":0},{"kind":"count","tank":"Tank B","what":"Otocinclus Prime Prime","code":0,"oracle":1}]

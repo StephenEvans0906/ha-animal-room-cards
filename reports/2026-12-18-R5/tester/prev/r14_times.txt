@@ -1,0 +1,10 @@
+base1 78s: seeds 300 (from 1000), up to 300 steps each, 89729 steps run, 300 seeds clean
+leg1 79s: seeds 300 (from 6000), up to 300 steps each, 89845 steps run, 300 seeds clean
+rmrow 67s: seeds 300 (from 4000), up to 300 steps each, 89761 steps run, 300 seeds clean
+tokyo 77s: seeds 300 (from 5000), up to 300 steps each, 89767 steps run, 300 seeds clean
+base2 39s: seeds 150 (from 9000), up to 300 steps each, 44852 steps run, 150 seeds clean
+sync 89s: seeds 400 (from 3000), up to 300 steps each, 118994 steps run, 398 seeds clean
+syncL 98s: seeds 300 (from 7000), up to 300 steps each, 86533 steps run, 284 seeds clean
+leg2 131s: seeds 400 (from 2000), up to 300 steps each, 115481 steps run, 382 seeds clean
+rmrow_dead 33s: seeds 150 (from 8500), up to 300 steps each, 44868 steps run, 150 seeds clean
+full 47s: seeds 200 (from 8000), up to 300 steps each, 59830 steps run, 200 seeds clean

@@ -1,0 +1,5 @@
+after Loss 1: 9 (rid r-ta-neon)
+after the old Edit Tank: 9 (base gone)
+after Added 1: 10 (base {"rid":"r-ta-neon","n":10,"ids":[],"own":[]})
+after the recount: 10 · recount says {"ok":true,"changed":[],"notes":[],"summary":"Nothing To Recount"}
+OK

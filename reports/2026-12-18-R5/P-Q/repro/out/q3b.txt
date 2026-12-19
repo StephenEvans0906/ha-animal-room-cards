@@ -1,0 +1,2 @@
+Sync Now 1: phone log 1 · HA log 1 · line "✅ Synced With Home Assistant 12:39 AM" · plan shown false · detail "Last sync: nothing to change. ⚠️ Left alone: 1 log item in Home Assistant with no name. Synced 12:39 AM. In Home Assistant: 1 active, 0 archived · 0 deletion records."
+Sync Now 2: phone log 1 · HA log 1 · line "✅ Synced With Home Assistant 12:39 AM" · plan shown false · detail "Last sync: nothing to change. ⚠️ Left alone: 1 log item in Home Assistant with no name. Synced 12:39 AM. In Home Assistant: 1 active, 0 archived · 0 deletion records."
