@@ -6,7 +6,7 @@ the app opens, the tank is still there, a tank opens, and the back button closes
 import json, os, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 
-PKG = "io.github.stephenevans0906.fishroom"
+PKG = "app.siphon.tanks.test"  # the test build (applicationIdSuffix .test)
 SHOTS = "emulator-shots"
 os.makedirs(SHOTS, exist_ok=True)
 problems = []
