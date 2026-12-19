@@ -1,0 +1,80 @@
+{
+ "label": "A: upgrade with the old sync memory",
+ "afterStart": {
+  "syncline": "✅ Synced With Home Assistant 3:44 PM",
+  "ha_detail": "Last sync: nothing to change. Synced 3:44 PM. In Home Assistant: 11 active, 1 archived · 6 deletion records.",
+  "msg": "",
+  "plan": null
+ },
+ "haWritesBeforeOk": [],
+ "after": {
+  "syncline": "✅ Synced With Home Assistant 3:44 PM",
+  "ha_detail": "Last sync: nothing to change. Synced 3:44 PM. In Home Assistant: 11 active, 1 archived · 6 deletion records.",
+  "msg": ""
+ },
+ "toasts": [],
+ "scripts": [],
+ "haWrites": [],
+ "phoneMoved": [],
+ "haMoved": [],
+ "phoneCardShows": [
+  "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+ ],
+ "phoneFilesWritten": [
+  "fishroom/auto-backup.json.new",
+  "fishroom/owner.json",
+  "fishroom/auto-backup.json",
+  "fishroom/sync-state.json"
+ ],
+ "phoneRecordsChanged": []
+}
+{
+ "dashboard": {
+  "writesOnOpen": 0,
+  "scriptsCalled": [],
+  "toasts": [],
+  "showsVsOld": [
+   "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+  ]
+ }
+}
+{
+ "dashboardOnOldLists": {
+  "writesOnOpen": 0,
+  "scriptsCalled": [],
+  "toasts": [],
+  "showsVsOld": [
+   "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+  ]
+ }
+}
+{
+ "label": "B: first sync (no sync memory), Home Assistant holding the same data",
+ "afterStart": {
+  "syncline": "✅ Synced With Home Assistant 3:45 PM",
+  "ha_detail": "Last sync: nothing to change. Synced 3:45 PM. In Home Assistant: 11 active, 1 archived · 6 deletion records.",
+  "msg": "",
+  "plan": null
+ },
+ "haWritesBeforeOk": [],
+ "after": {
+  "syncline": "✅ Synced With Home Assistant 3:45 PM",
+  "ha_detail": "Last sync: nothing to change. Synced 3:45 PM. In Home Assistant: 11 active, 1 archived · 6 deletion records.",
+  "msg": ""
+ },
+ "toasts": [],
+ "scripts": [],
+ "haWrites": [],
+ "phoneMoved": [],
+ "haMoved": [],
+ "phoneCardShows": [
+  "Shrimp Rack 1 / Cherry Shrimp: \"lots\" -> null"
+ ],
+ "phoneFilesWritten": [
+  "fishroom/auto-backup.json.new",
+  "fishroom/owner.json",
+  "fishroom/auto-backup.json",
+  "fishroom/sync-state.json"
+ ],
+ "phoneRecordsChanged": []
+}

@@ -1,0 +1,290 @@
+{
+ "writes": {
+  "old": 0,
+  "new": 0
+ },
+ "main": {
+  "onlyOld": [
+   "none; } .mhead .edtop { margin-left:",
+   "16px; white-space:",
+   "nowrap; flex:",
+   "0 auto; } .savebar button { flex:",
+   "rgba(242,184,75,.15); color:",
+   "var(--t-warn); } .banner { background:",
+   "1px solid #1f3d4d; } select:focus, input:focus, textarea:focus { outline:",
+   "11px; opacity:",
+   "6px; } button[data-recalc] { min-height:",
+   "36px; margin:",
+   "10px; } button[data-gear], #moneypro, #f_catchg { min-height:",
+   "Expense ·"
+  ],
+  "onlyNew": [
+   "none; } .mhead { flex-wrap:",
+   "wrap; } .mhead .mtitle { flex:",
+   "12ch; } .mhead .edtop { margin-left:",
+   "16px; } .savebar button { flex:",
+   "rgba(242,184,75,.10); color:",
+   "#f6c86a; } .banner { background:",
+   "1px solid #4d7a8c; } :host { --t-mute:",
+   "var(--t-soft); } .tile .tsub { color:",
+   "#9dbfcc; } .link.danger, .del.on { color:",
+   "var(--t-late); border-color:",
+   "var(--t-late); } .del { color:",
+   "var(--t-soft); } .segb.on { background:",
+   "var(--t-accent); } button:focus-visible, summary:focus-visible, .mtitle:focus-visible { outline:",
+   "2px; } .mtitle:focus { outline:",
+   "none; } select:focus, input:focus, textarea:focus { outline:",
+   ".8em; opacity:",
+   "6px; } button[data-gear], #moneypro, #f_catchg { min-height:",
+   "Purchase ·"
+  ]
+ },
+ "tank: Community 75g75g WC In 1d Last WC 6d Ago": {
+  "onlyOld": [
+   "Tetra28🔢",
+   "RecalculateCardinal",
+   "Tetra6🔢",
+   "RecalculateCorydoras4🔢",
+   "RecalculateOtocinclus3🔢",
+   "RecalculatePlaty4🔢",
+   "RecalculateSales, losses, additions and counts logged with a matching name update these.",
+   "Edit to fix one.Water",
+   "CleanDoseSaleExpenseCountAddedNoteTrim"
+  ],
+  "onlyNew": [
+   "Tetra28Cardinal",
+   "Tetra6Corydoras4Otocinclus3Platy4Counts come from the log:",
+   "Added,",
+   "Birth,",
+   "Loss,",
+   "Sale and",
+   "Count entries with a matching name update these.",
+   "Edit to set one by hand.Water",
+   "CleanDoseSalePurchaseCountAddedNoteTrim"
+  ]
+ },
+ "tank: Guppy Grow-out WC In 3d Last WC 4d Ago ·": {
+  "onlyOld": [
+   "LivestockGuppy30🔢",
+   "RecalculateSales, losses, additions and counts logged with a matching name update these.",
+   "Edit to fix one.Water",
+   "CleanDoseSaleExpenseCountAddedNoteTrim"
+  ],
+  "onlyNew": [
+   "LivestockGuppy30Counts come from the log:",
+   "Added,",
+   "Birth,",
+   "Loss,",
+   "Sale and",
+   "Count entries with a matching name update these.",
+   "Edit to set one by hand.Water",
+   "CleanDoseSalePurchaseCountAddedNoteTrim"
+  ]
+ },
+ "tank: Betta 5g5g WC In 3d Last WC 4d Ago · 20%": {
+  "onlyOld": [
+   "LivestockBetta6🔢",
+   "RecalculateNerite",
+   "Snail5🔢",
+   "RecalculateSales, losses, additions and counts logged with a matching name update these.",
+   "Edit to fix one.Water",
+   "CleanDoseSaleExpenseCountAddedNoteTrim"
+  ],
+  "onlyNew": [
+   "LivestockBetta6Nerite",
+   "Snail5Counts come from the log:",
+   "Added,",
+   "Birth,",
+   "Loss,",
+   "Sale and",
+   "Count entries with a matching name update these.",
+   "Edit to set one by hand.Water",
+   "CleanDoseSalePurchaseCountAddedNoteTrim"
+  ]
+ },
+ "tank: Planted 40B40B WC Overdue 4d Last WC 11d": {
+  "onlyOld": [
+   "Rasbora6🔢",
+   "RecalculateNerites4🔢",
+   "RecalculateSales, losses, additions and counts logged with a matching name update these.",
+   "Edit to fix one.Water",
+   "CleanDoseSaleExpenseCountAddedNoteTrim"
+  ],
+  "onlyNew": [
+   "Rasbora6Nerites4Counts come from the log:",
+   "Added,",
+   "Birth,",
+   "Loss,",
+   "Sale and",
+   "Count entries with a matching name update these.",
+   "Edit to set one by hand.Water",
+   "CleanDoseSalePurchaseCountAddedNoteTrim"
+  ]
+ },
+ "tank: Quarantine 10g10g WC Overdue 1d Last WC ": {
+  "onlyOld": [
+   "Tetra7🔢",
+   "RecalculateSales, losses, additions and counts logged with a matching name update these.",
+   "Edit to fix one.Water",
+   "CleanDoseSaleExpenseCountAddedNoteTrim",
+   "Expense ·"
+  ],
+  "onlyNew": [
+   "Tetra7Counts come from the log:",
+   "Added,",
+   "Birth,",
+   "Loss,",
+   "Sale and",
+   "Count entries with a matching name update these.",
+   "Edit to set one by hand.Water",
+   "CleanDoseSalePurchaseCountAddedNoteTrim",
+   "Purchase ·"
+  ]
+ },
+ "tank: Pond Tub 50 Ricefish": {
+  "onlyOld": [
+   "LivestockRicefish50🔢",
+   "RecalculateSales, losses, additions and counts logged with a matching name update these.",
+   "Edit to fix one.Water",
+   "CleanDoseSaleExpenseCountAddedNoteTrim",
+   "Expense ·"
+  ],
+  "onlyNew": [
+   "LivestockRicefish50Counts come from the log:",
+   "Added,",
+   "Birth,",
+   "Loss,",
+   "Sale and",
+   "Count entries with a matching name update these.",
+   "Edit to set one by hand.Water",
+   "CleanDoseSalePurchaseCountAddedNoteTrim",
+   "Purchase ·"
+  ]
+ },
+ "tank: Axolotl 40 WC Overdue 1d Last WC 8d Ago ": {
+  "onlyOld": [
+   "LivestockAxolotl1🔢",
+   "RecalculateSales, losses, additions and counts logged with a matching name update these.",
+   "Edit to fix one.Water",
+   "CleanDoseSaleExpenseCountAddedNoteTrim"
+  ],
+  "onlyNew": [
+   "LivestockAxolotl1Counts come from the log:",
+   "Added,",
+   "Birth,",
+   "Loss,",
+   "Sale and",
+   "Count entries with a matching name update these.",
+   "Edit to set one by hand.Water",
+   "CleanDoseSalePurchaseCountAddedNoteTrim"
+  ]
+ },
+ "tank: Cichlid 55 WC Overdue 1d Last WC 8d Ago ": {
+  "onlyOld": [
+   "LivestockApistogramma43🔢",
+   "RecalculateSales, losses, additions and counts logged with a matching name update these.",
+   "Edit to fix one.Water",
+   "CleanDoseSaleExpenseCountAddedNoteTrim"
+  ],
+  "onlyNew": [
+   "LivestockApistogramma43Counts come from the log:",
+   "Added,",
+   "Birth,",
+   "Loss,",
+   "Sale and",
+   "Count entries with a matching name update these.",
+   "Edit to set one by hand.Water",
+   "CleanDoseSalePurchaseCountAddedNoteTrim"
+  ]
+ },
+ "tank: Shrimp Rack 1 WC In 7d Last WC 7d Ago · ": {
+  "onlyOld": [
+   "Counted🔢",
+   "RecalculateSales, losses, additions and counts logged with a matching name update these.",
+   "Edit to fix one.Water",
+   "CleanDoseSaleExpenseCountAddedNoteTrim",
+   "Expense ·"
+  ],
+  "onlyNew": [
+   "CountedCounts come from the log:",
+   "Added,",
+   "Birth,",
+   "Loss,",
+   "Sale and",
+   "Count entries with a matching name update these.",
+   "Edit to set one by hand.Water",
+   "CleanDoseSalePurchaseCountAddedNoteTrim",
+   "Purchase ·"
+  ]
+ },
+ "tank: Shrimp Rack 2 WC Overdue 1d Last WC 15d ": {
+  "onlyOld": [
+   "Shrimp31🔢",
+   "RecalculateAmano",
+   "Shrimp9🔢",
+   "RecalculateSales, losses, additions and counts logged with a matching name update these.",
+   "Edit to fix one.Water",
+   "CleanDoseSaleExpenseCountAddedNoteTrim"
+  ],
+  "onlyNew": [
+   "Shrimp31Amano",
+   "Shrimp9Counts come from the log:",
+   "Added,",
+   "Birth,",
+   "Loss,",
+   "Sale and",
+   "Count entries with a matching name update these.",
+   "Edit to set one by hand.Water",
+   "CleanDoseSalePurchaseCountAddedNoteTrim"
+  ]
+ },
+ "tank: Planned 125 Planned": {
+  "onlyOld": [
+   "Tetra0🔢",
+   "RecalculateBristlenose",
+   "Counted🔢",
+   "RecalculateSales, losses, additions and counts logged with a matching name update these.",
+   "Edit to fix one.",
+   "CleanDoseSaleExpenseCountAddedNoteTrim"
+  ],
+  "onlyNew": [
+   "Tetra0Bristlenose",
+   "CountedCounts come from the log:",
+   "Added,",
+   "Birth,",
+   "Loss,",
+   "Sale and",
+   "Count entries with a matching name update these.",
+   "Edit to set one by hand.",
+   "CleanDoseSalePurchaseCountAddedNoteTrim"
+  ]
+ },
+ "tank: Old 29g": {
+  "onlyOld": [
+   "Danio3Sales, losses, additions and counts logged with a matching name update these.",
+   "Edit to fix one.Water",
+   "CleanDoseSaleExpenseCountAddedNoteTrim",
+   "Expense ·"
+  ],
+  "onlyNew": [
+   "Danio3Counts come from the log:",
+   "Added,",
+   "Birth,",
+   "Loss,",
+   "Sale and",
+   "Count entries with a matching name update these.",
+   "Edit to set one by hand.Water",
+   "CleanDoseSalePurchaseCountAddedNoteTrim",
+   "Purchase ·"
+  ]
+ },
+ "money": {
+  "onlyOld": [
+   "75g$308 spentGeneral$1,773 spentSpending by"
+  ],
+  "onlyNew": [
+   "75g$308 spentGeneral$1,773 spentSpending",
+   "By"
+  ]
+ }
+}

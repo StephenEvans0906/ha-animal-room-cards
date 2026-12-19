@@ -1,0 +1,1 @@
+{"seeds":300,"syncs":3375,"third":0,"conflicts":983,"left":0,"textJudged":0,"textOver":0,"textBefore":0,"textPast":0,"recounted":638,"renamedApart":481,"removedApart":491,"keptApart":44}

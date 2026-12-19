@@ -1,0 +1,8 @@
+OK    orphan Added Platy: count 5 -> 6: T: Neon 10 | U: Otto 3 · 2026-01-02 · added · Platy · 5
+OK    orphan Added Platy: note only: T: Neon 10 | U: Otto 3 · 2026-01-02 · added · Platy · 5
+OK    orphan Count 'cory': date +1: T: Neon 10 | U: Otto 3 · 2026-03-01 · count · cory · 6
+OK    orphan Added Platy -> what Guppy (a new animal: starts a row): T: Neon 10, Guppy 5 | U: Otto 3 · 2026-01-02 · added · Platy · 5
+OK    orphan Added Platy -> tank U (new tank: starts a row there): T: Neon 10 | U: Otto 3, Platy 5 · 2026-01-02 · added · Platy · 5
+OK    orphan Added Platy -> what Neon (an existing row: counts there): T: Neon 15 | U: Otto 3 · 2026-01-02 · added · Platy · 5
+OK    matching Added Neon 10 -> 12: T: Neon 12 | U: Otto 3 · 2026-01-01 · added · Neon · 10
+OK    matching Added Neon -> tank U: T: Neon 0 | U: Otto 3, Neon 10 · 2026-01-01 · added · Neon · 10

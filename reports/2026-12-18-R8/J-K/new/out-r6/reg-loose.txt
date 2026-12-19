@@ -1,0 +1,61 @@
+      (old voice "sale guppies 3" on Guppy 10, Otto 3 -> Guppy 10, Otto 3)
+OK    plural 'guppies' (voice changed nothing): delete
+      delete the loose entry: 2026-11-01 · sale · guppies · 3 -> Guppy 10, Otto 3
+OK    plural: edit count 3->4
+      edit {"count":4} the loose entry: 2026-11-01 · sale · guppies · 3 -> Guppy 10, Otto 3
+OK    plural: app Loss 1 first, then delete
+      app loss Guppy 1: 2026-12-18 · T · Loss · Guppy · 1 -> Guppy 9, Otto 3
+      delete the loose entry: 2026-11-01 · sale · guppies · 3 -> Guppy 9, Otto 3
+OK    renamed 'Cardinals' -> Cardinal Tetra: delete
+      delete the loose entry: 2026-11-01 · loss · Cardinals · 1 -> Cardinal Tetra 10, Otto 3
+OK    renamed: app Added 1 first, then delete
+      app added Cardinal Tetra 1: 2026-12-18 · T · Added · Cardinal Tetra · 1 -> Cardinal Tetra 10, Otto 3
+      delete the loose entry: 2026-11-01 · loss · Cardinals · 1 -> Cardinal Tetra 11, Otto 3
+OK    'neon', Black Neon Tetra listed first (old voice took it from Black Neon): delete
+      delete the loose entry: 2026-11-01 · loss · neon · 2 -> Black Neon Tetra 12, Neon Tetra 20
+OK    same, app Loss 1 Neon Tetra first, then delete
+      app loss Neon Tetra 1: 2026-12-18 · T · Loss · Neon Tetra · 1 -> Black Neon Tetra 10, Neon Tetra 19
+      delete the loose entry: 2026-11-01 · loss · neon · 2 -> Black Neon Tetra 12, Neon Tetra 19
+OK    'neon', Neon Tetra listed first (old voice took it from Neon Tetra): delete
+      delete the loose entry: 2026-11-01 · loss · neon · 2 -> Neon Tetra 20, Black Neon Tetra 12
+OK    'tetra' (old voice: first row, Neon Tetra): delete
+      delete the loose entry: 2026-11-01 · loss · tetra · 2 -> Neon Tetra 20, Black Neon Tetra 12
+OK    'cherry' (old voice took it from Cherry Shrimp, listed first): delete
+      delete the loose entry: 2026-11-01 · loss · cherry · 2 -> Cherry Shrimp 32, Cherry Barb 6
+OK    'неон' on [Неон Тетра, Otto] (old voice: Неон Тетра 8, Otto 3): delete
+      delete the loose entry: 2026-11-01 · loss · неон · 2 -> Неон Тетра 10, Otto 3
+OK    'неон' -> Неон Тетра: app Loss 1 first, then delete
+      app loss Неон Тетра 1: 2026-12-18 · T · Loss · Неон Тетра · 1 -> Неон Тетра 7, Otto 3
+      delete the loose entry: 2026-11-01 · loss · неон · 2 -> Неон Тетра 9, Otto 3
+OK    'ネオン' on [ネオンテトラ, Otto] (old voice: ネオンテトラ 8, Otto 3): delete
+      delete the loose entry: 2026-11-01 · loss · ネオン · 2 -> ネオンテトラ 10, Otto 3
+OK    'ネオン' -> ネオンテトラ: app Loss 1 first, then delete
+      app loss ネオンテトラ 1: 2026-12-18 · T · Loss · ネオンテトラ · 1 -> ネオンテトラ 7, Otto 3
+      delete the loose entry: 2026-11-01 · loss · ネオン · 2 -> ネオンテトラ 9, Otto 3
+OK    'cherry' on [🦐 Cherry, Otto] (old voice: 🦐 Cherry 8, Otto 3): delete
+      delete the loose entry: 2026-11-01 · loss · cherry · 2 -> 🦐 Cherry 10, Otto 3
+OK    'cherry' -> 🦐 Cherry: app Loss 1 first, then delete
+      app loss 🦐 Cherry 1: 2026-12-18 · T · Loss · 🦐 Cherry · 1 -> 🦐 Cherry 7, Otto 3
+      delete the loose entry: 2026-11-01 · loss · cherry · 2 -> 🦐 Cherry 9, Otto 3
+OK    'cherry shrimp' on [Cherry 🦐, Otto] (old voice: Cherry 🦐 10, Otto 3): delete
+      delete the loose entry: 2026-11-01 · loss · cherry shrimp · 2 -> Cherry 🦐 10, Otto 3
+OK    'cherry shrimp' -> Cherry 🦐: app Loss 1 first, then delete
+      app loss Cherry 🦐 1: 2026-12-18 · T · Loss · Cherry 🦐 · 1 -> Cherry 🦐 9, Otto 3
+      delete the loose entry: 2026-11-01 · loss · cherry shrimp · 2 -> Cherry 🦐 9, Otto 3
+OK    '🐟' on [🐟, Otto] (old voice: 🐟 8, Otto 3): delete
+      delete the loose entry: 2026-11-01 · loss · 🐟 · 2 -> 🐟 10, Otto 3
+OK    '🐟' -> 🐟: app Loss 1 first, then delete
+      app loss 🐟 1: 2026-12-18 · T · Loss · 🐟 · 1 -> 🐟 7, Otto 3
+      delete the loose entry: 2026-11-01 · loss · 🐟 · 2 -> 🐟 9, Otto 3
+OK    'néons' on [Néon Tétra, Otto] (old voice: Néon Tétra 10, Otto 3): delete
+      delete the loose entry: 2026-11-01 · loss · néons · 2 -> Néon Tétra 10, Otto 3
+OK    'néons' -> Néon Tétra: app Loss 1 first, then delete
+      app loss Néon Tétra 1: 2026-12-18 · T · Loss · Néon Tétra · 1 -> Néon Tétra 9, Otto 3
+      delete the loose entry: 2026-11-01 · loss · néons · 2 -> Néon Tétra 9, Otto 3
+OK    'neons' on [Neon Tetra, Otto] (old voice: Neon Tetra 10, Otto 3): delete
+      delete the loose entry: 2026-11-01 · loss · neons · 2 -> Neon Tetra 10, Otto 3
+OK    'neons' -> Neon Tetra: app Loss 1 first, then delete
+      app loss Neon Tetra 1: 2026-12-18 · T · Loss · Neon Tetra · 1 -> Neon Tetra 9, Otto 3
+      delete the loose entry: 2026-11-01 · loss · neons · 2 -> Neon Tetra 9, Otto 3
+SAME  Loss 'neon' 1 on [Black Neon Tetra, Neon Tetra]: new port Black Neon Tetra 9, Neon Tetra 10 | old port (voice script as recorded) Black Neon Tetra 9, Neon Tetra 10
+SAME  Loss 'neon' 1 on [Neon Tetra, Black Neon Tetra]: new port Neon Tetra 9, Black Neon Tetra 10 | old port (voice script as recorded) Neon Tetra 9, Black Neon Tetra 10

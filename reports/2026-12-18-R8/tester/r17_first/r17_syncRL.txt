@@ -1,0 +1,186 @@
+seeds 300 (from 7000), up to 300 steps each, 85829 steps run, 278 seeds clean
+
+[1x, seed 7193] count~onerow? | move sale*
+  0. start (older data): A Neon 12, B Guppy 4; old entries: #1 A loss "Neon" 3 38d back (fxtank, fx {}, fxtank), #2 A added "neon" 3 35d back (case), #3 B added "Guppy" 3 33d back (fxtank, fx {}, fxtank), #4 B birth (no what) 3 32d back (noname, voice, noname), #5 B sale "Guppy" 4 15d back (nofx), #6 A birth "Neon" 3 13d back (oldfx, fx {"row":"Neon","to":11,"from":8}), #7 A added "neon" 1 4d back (case), #8 B birth (no what) 4 4d back (noname, noname)
+  1. move Neon 1 A→B
+  2. B: sale Guppy 1 dated 17d back
+  => [{"kind":"count~onerow?","tank":"Tank B","what":"Guppy","code":3,"oracle":4}]
+
+[1x, seed 7194] refused-but-enough~onerow? | move loss*
+  0. start (older data): A Neon 19, B Guppy 0, A Cherry Shrimp 0; old entries: #1 B loss "fish" 2 44d back (voice, voice, voice-none), #2 A birth "Cherry Shrimp" 5 41d back (oldfx, fx {"row":"Cherry Shrimp","to":6,"from":1}), #3 A sale "Neon" 5 37d back (nofx), #4 A count "Cherry Shrimp" 5 35d back (hand, fx {}, note "Changed in Edit Tank (was 6)", fxtank), #5 B sale "Guppy" 6 27d back (fxtank, fx {}, fxtank), #6 B loss "Guppy" 3 24d back (oldfx, fx {"row":"Guppy","to":0,"from":2}), #7 A sale "Cherry Shrimp" 4 16d back (oldfx, fx {"row":"Cherry Shrimp","to":1,"from":5}), #8 A loss "Cherry Shrimps" 4 10d back (plural, fx {"row":"Cherry Shrimp","to":0,"from":1}), #9 B loss "" 5 1d back (noname, noname)
+  1. move Neon 1 A→B
+  2. B: loss Guppy 1 dated 23d back
+  => [{"kind":"refused-but-enough~onerow?","what":"Guppy","at":5,"count":1,"err":"Only 0 Guppy On 2026-10-10"}]
+
+[1x, seed 7068] count | ee-date et-remove sale
+  0. start (older data): A Neon "lots", B Guppy 6, A Cherry Shrimp 13; old entries: #1 A loss "Neon" 2 40d back (oldfx, fx {}, fxtank), #2 A loss "Neons" 1 36d back (plural, fx {"row":"Neon","to":10,"from":11}), #3 A count "Cherry Shrimp" 9 26d back (oldfx, fx {"row":"Cherry Shrimp","to":9,"from":0}), #4 A added "Neons" 3 13d back (plural, fx {"row":"Neon","to":13,"from":10}), #5 A added "shrimp" 1 13d back (voice, voice), #6 A added "Cherry Shrimps" 4 10d back (plural, fx {"row":"Cherry Shrimp","to":13,"from":9}), #7 B sale "Guppys" 4 3d back (plural, fx {"row":"Guppy","to":6,"from":10}), #8 A sale "" 5 1d back (noname, noname)
+  1. Edit Entry of old entry #3: date → 7d back
+  2. A: Edit Tank remove row Neon
+  3. A: sale Cherry Shrimp 1
+  => [{"kind":"count","tank":"Tank A","what":"Cherry Shrimp","code":3,"oracle":8}]
+
+[1x, seed 7137] count | et-rename count ee-what
+  0. start (older data): A Neon 5, B Guppy "lots", A Cherry Shrimp 8; old entries: #1 A sale "Cherry Shrimp" 6 41d back (oldfx, fx {}, fxtank), #2 A added "Neons" 3 26d back (plural, fx {"row":"Neon","to":6,"from":3}), #3 A added "Cherry Shrimps" 4 23d back (plural, fx {"row":"Cherry Shrimp","to":4,"from":0}), #4 A added "Neon" 5 11d back (fxtank, fx {}, fxtank), #5 A added "Cherry Shrimp" 4 10d back (oldfx, fx {"row":"Cherry Shrimp","to":8,"from":4}), #6 A loss "Neons" 1 1d back (plural, fx {"row":"Neon","to":5,"from":6}), #7 B added "Guppy" 4 30d back (oldfx, fx {"row":"Guppy","to":4,"from":0}, logged late), #8 B added "Guppy" 1 3d back (fxtank, fx {}, logged late, fxtank)
+  1. A: Edit Tank rename Cherry Shrimp → Cherry Shrimp Prime
+  2. A: count Cherry Shrimp 0
+  3. Edit Entry of old entry #3: what → Cherry Shrimp
+  => [{"kind":"count","tank":"Tank A","what":"Cherry Shrimp Prime","code":8,"oracle":4}]
+
+[1x, seed 7183] count | move et-remove added
+  0. start (older data): A Neon 0, B Guppy 5; old entries: #1 A added "Neon" 6 44d back (fxtank, fx {}, fxtank), #2 B sale "Guppy" 2 30d back (oldfx, fx {"row":"Guppy","to":4,"from":6}), #3 B added (no what) 2 29d back (noname, noname), #4 A birth "Neon" 3 28d back (oldfx, fx {"row":"Neon","to":10,"from":7}), #5 B count "Guppy" 4 23d back (match, fx {}, fxtank), #6 A count "fish" 1 9d back (voice, voice, voice-none), #7 A sale "Neons" 5 6d back (plural, fx {"row":"Neon","to":0,"from":1}), #8 B birth "guppy" 1 6d back (case)
+  1. move Guppy 1 B→A
+  2. A: Edit Tank remove row Neon
+  3. A: added Guppy 1
+  => [{"kind":"count","tank":"Tank A","what":"Guppy","code":3,"oracle":2}]
+
+[1x, seed 7274] refused-text | et-rename added* sale*
+  0. start (older data): A Neon "lots", B Guppy "lots", A Cherry Shrimp "lots"; old entries: #1 B added "" 2 32d back (noname, noname), #2 B added "guppy" 6 17d back (case), #3 A sale "Neon" 5 5d back (fxtank, fx {}, fxtank), #4 A added "Cherry Shrimp" 1 4d back (fxtank, fx {}, logged late, fxtank), #5 A birth "Cherry Shrimp" 3 18d back (fxtank, fx {}, logged late, fxtank)
+  1. A: Edit Tank rename Neon → Neon Prime
+  2. A: added Neon Prime 1 dated 15d back
+  3. A: sale Neon Prime 2 dated 10d back
+  => [{"kind":"refused-text","what":"Neon Prime","count":2,"date":"2026-10-28","err":"Only 1 Neon Prime On 2026-10-28"}]
+
+[2x, seed 7005] row-missing~rmapart | et-count fork et-remove count merge
+  0. start (older data): A Neon 16, B Guppy 14; old entries: #1 B added "" 6 39d back (noname, noname), #2 B added "guppy" 2 27d back (case), #3 B added "Guppy" 3 14d back (oldfx, fx {"row":"Guppy","to":12,"from":9}), #4 B added "Guppys" 2 13d back (plural, fx {"row":"Guppy","to":14,"from":12})
+  1. [HA] B: Edit Tank Neon Prime = 0
+  2. -- phone and Home Assistant start apart (no sync) --
+  3. [phone] B: Edit Tank remove row Neon Prime
+  4. [HA] B: count Neon Prime 0
+  5. -- sync (sync.js planSync, then the app's fish_recount and follow-up sync) --
+  => [{"kind":"row-missing~rmapart","tank":"Tank B","what":"Neon Prime","oracle":0}]
+
+[1x, seed 7106] count~rmapart | fork added et-remove added merge
+  0. start (older data): A Neon "lots", B Guppy 3; old entries: 
+  1. -- phone and Home Assistant start apart (no sync) --
+  2. [HA] B: added Guppy 1
+  3. [phone] B: Edit Tank remove row Guppy
+  4. [HA] B: added Guppy 1
+  5. -- sync (sync.js planSync, then the app's fish_recount and follow-up sync) --
+  => [{"kind":"count~rmapart","tank":"Tank B","what":"Guppy","code":2,"oracle":1}]
+
+[1x, seed 7143] row-missing~rmapart | sale fork et-remove added merge
+  0. start (older data): A Neon "lots", B Guppy 5, A Cherry Shrimp "lots"; old entries: #1 B added "Guppy" 5 25d back (fxtank, fx {}, fxtank), #2 B sale "" 4 4d back (noname, noname), #3 A added "Neon" 2 2d back (oldfx, fx {"row":"Neon","to":6,"from":4}, logged late), #4 A added "neon" 6 13d back (case, logged late)
+  1. A: sale Cherry Shrimp 1
+  2. -- phone and Home Assistant start apart (no sync) --
+  3. [phone] A: Edit Tank remove row Cherry Shrimp
+  4. [HA] A: added Cherry Shrimp 1
+  5. -- sync (sync.js planSync, then the app's fish_recount and follow-up sync) --
+  => [{"kind":"row-missing~rmapart","tank":"Tank A","what":"Cherry Shrimp","oracle":1}]
+
+[1x, seed 7182] row-missing~rmapart | count fork et-remove added* merge
+  0. start (older data): A Neon 0, B Guppy 6; old entries: #1 B loss "Guppys" 5 44d back (plural, fx {}, fxtank), #2 A added "neon" 2 37d back (case), #3 A count "Neons" 4 24d back (plural, fx {"row":"Neon","to":4,"from":11}), #4 A sale "Neons" 3 21d back (plural, fx {"row":"Neon","to":1,"from":4}), #5 B loss "guppy" 6 17d back (case), #6 B added "Guppys" 2 17d back (plural, fx {"row":"Guppy","to":2,"from":0}), #7 A sale "Neons" 6 16d back (plural, fx {"row":"Neon","to":0,"from":1}), #8 B loss "Guppy" 3 8d back (oldfx, fx {"row":"Guppy","to":0,"from":2})
+  1. A: count Otocinclus 0
+  2. -- phone and Home Assistant start apart (no sync) --
+  3. [HA] A: Edit Tank remove row Otocinclus
+  4. [phone] A: added Otocinclus 1 dated 26d back
+  5. -- sync (sync.js planSync, then the app's fish_recount and follow-up sync) --
+  => [{"kind":"row-missing~rmapart","tank":"Tank A","what":"Otocinclus","oracle":1}]
+
+[2x, seed 7195] row-missing~rmapart | et-count fork et-remove added* merge
+  0. start (older data): A Neon 9, B Guppy 5, A Cherry Shrimp 18; old entries: #1 B loss "Guppy" 4 37d back (oldfx, fx {"row":"Guppy","to":0,"from":3}), #2 B count "Guppys" 5 34d back (plural, fx {"row":"Guppy","to":5,"from":0}), #3 A sale "Cherry Shrimps" 1 20d back (plural, fx {"row":"Cherry Shrimp","to":5,"from":6}), #4 A count "Cherry Shrimp" 14 12d back (oldfx, fx {"row":"Cherry Shrimp","to":14,"from":5}), #5 A birth "Cherry Shrimp" 2 3d back (oldfx, fx {"row":"Cherry Shrimp","to":16,"from":14})
+  1. [phone] A: Edit Tank Neon = 0
+  2. -- phone and Home Assistant start apart (no sync) --
+  3. [phone] A: Edit Tank remove row Neon
+  4. [HA] A: added Neon 1 dated 23d back
+  5. -- sync (sync.js planSync, then the app's fish_recount and follow-up sync) --
+  => [{"kind":"row-missing~rmapart","tank":"Tank A","what":"Neon","oracle":1}]
+
+[1x, seed 7010] row-missing~rmapart | move fork et-remove added et-count merge
+  0. start (older data): A Neon 5, B Guppy 8, A Cherry Shrimp 10; old entries: #1 B loss "Guppy" 3 32d back (nofx), #2 B added "Guppy" 1 26d back (fxtank, fx {}, fxtank), #3 B birth "Guppy" 5 25d back (fxtank, fx {}, fxtank), #4 B added "Guppy" 5 1d back (oldfx, fx {"row":"Guppy","to":8,"from":3})
+  1. move Guppy 1 B→A
+  2. -- phone and Home Assistant start apart (no sync) --
+  3. [phone] A: Edit Tank remove row Guppy
+  4. [HA] A: added Guppy 1
+  5. [phone] A: Edit Tank Cherry Shrimp = 0
+  6. -- sync (sync.js planSync, then the app's fish_recount and follow-up sync) --
+  => [{"kind":"row-missing~rmapart","tank":"Tank A","what":"Guppy","oracle":1}]
+
+[1x, seed 7152] row-missing~rmapart | count et-rename fork et-remove added* merge
+  0. start (older data): A Neon 1, B Guppy 10, A Cherry Shrimp 18; old entries: #1 A loss "" 2 37d back (noname, noname), #2 A sale "Neons" 4 17d back (plural, fx {}, fxtank), #3 A added "Neon" 1 11d back (oldfx, fx {"row":"Neon","to":1,"from":0}), #4 A sale "Cherry Shrimps" 5 38d back (plural, fx {"row":"Cherry Shrimp","to":0,"from":2}, logged late), #5 A birth "Cherry Shrimp" 1 40d back (oldfx, fx {"row":"Cherry Shrimp","to":16,"from":15}, logged late), #6 A birth "Cherry Shrimp" 6 28d back (oldfx, fx {"row":"Cherry Shrimp","to":10,"from":4}, logged late), #7 A loss "Cherry Shrimp" 6 25d back (oldfx, fx {"row":"Cherry Shrimp","to":4,"from":10}, logged late)
+  1. B: count Guppy 0
+  2. B: Edit Tank rename Guppy → Guppy Prime
+  3. -- phone and Home Assistant start apart (no sync) --
+  4. [HA] B: Edit Tank remove row Guppy Prime
+  5. [phone] B: added Guppy Prime 1 dated 28d back
+  6. -- sync (sync.js planSync, then the app's fish_recount and follow-up sync) --
+  => [{"kind":"row-missing~rmapart","tank":"Tank B","what":"Guppy Prime","oracle":1}]
+
+[1x, seed 7221] entry-changed+count | added move fork ee-type ee-count merge
+  0. start (older data): A Neon 15, B Guppy 7, A Cherry Shrimp 12; old entries: #1 B sale "Guppys" 1 45d back (plural, fx {"row":"Guppy","to":3,"from":4}), #2 A added "neon" 6 42d back (case), #3 B added "Guppys" 4 35d back (plural, fx {"row":"Guppy","to":7,"from":3}), #4 A birth "Neons" 4 27d back (plural, fx {"row":"Neon","to":16,"from":12}), #5 A birth "Neons" 5 2d back (plural, fx {"row":"Neon","to":21,"from":16}), #6 A sale "cherry shrimp" 4 36d back (case, logged late), #7 A count "Cherry Shrimp" 12 35d back (oldfx, fx {}, logged late, fxtank)
+  1. A: added Otocinclus 1
+  2. move Otocinclus 1 A→B
+  3. -- phone and Home Assistant start apart (no sync) --
+  4. [phone] Edit Entry of step 2: type → count
+  5. [HA] Edit Entry of step 2: count → 0
+  6. -- sync (sync.js planSync, then the app's fish_recount and follow-up sync) --
+  => [{"kind":"entry-changed","id":"app-1793731920000"},{"kind":"count","tank":"Tank A","what":"Otocinclus","code":1,"oracle":0}]
+
+[1x, seed 7267] count~rmapart | move fork birth et-remove added merge
+  0. start (older data): A Neon 0, B Guppy 3; old entries: #1 A loss (no what) 3 25d back (noname, noname), #2 B count "Guppy" 4 24d back (nofx), #3 A loss "Neon" 6 15d back (oldfx, fx {}, fxtank), #4 B added "Guppy" 2 13d back (oldfx, fx {"row":"Guppy","to":6,"from":4}), #5 A sale "" 5 12d back (noname, noname)
+  1. move Guppy 1 B→A
+  2. -- phone and Home Assistant start apart (no sync) --
+  3. [phone] A: birth Guppy 1
+  4. [HA] A: Edit Tank remove row Guppy
+  5. [phone] A: added Guppy 1
+  6. -- sync (sync.js planSync, then the app's fish_recount and follow-up sync) --
+  => [{"kind":"count~rmapart","tank":"Tank A","what":"Guppy","code":2,"oracle":1}]
+
+[1x, seed 7186] count~rmapart | added et-rename fork added et-remove added merge
+  0. start (older data): A Neon "lots", B Guppy 1; old entries: #1 B birth "Guppys" 1 39d back (plural, fx {"row":"Guppy","to":3,"from":2}), #2 B sale "guppy" 6 36d back (case), #3 B count "Guppy" 1 24d back (nofx), #4 A added "Neon" 3 20d back (oldfx, fx {"row":"Neon","to":6,"from":3})
+  1. A: added Guppy 1
+  2. A: Edit Tank rename Guppy → Guppy Prime
+  3. -- phone and Home Assistant start apart (no sync) --
+  4. [HA] A: added Guppy Prime 1
+  5. [phone] A: Edit Tank remove row Guppy Prime
+  6. [HA] A: added Guppy Prime 1
+  7. -- sync (sync.js planSync, then the app's fish_recount and follow-up sync) --
+  => [{"kind":"count~rmapart","tank":"Tank A","what":"Guppy Prime","code":2,"oracle":1}]
+
+[1x, seed 7222] row-missing~rmapart | added added fork et-remove et-count count merge
+  0. start (older data): A Neon "lots", B Guppy "lots"; old entries: #1 A added "neon" 6 42d back (case), #2 B count "Guppy" 1 38d back (nofx), #3 A birth "Neon" 3 18d back (oldfx, fx {"row":"Neon","to":17,"from":14}), #4 A sale "Neons" 4 16d back (plural, fx {"row":"Neon","to":13,"from":17}), #5 A birth "neon" 3 11d back (case)
+  1. B: added Neon 1
+  2. B: added Cherry Shrimp 1
+  3. -- phone and Home Assistant start apart (no sync) --
+  4. [HA] B: Edit Tank remove row Cherry Shrimp
+  5. [phone] B: Edit Tank Cherry Shrimp = 0
+  6. [HA] B: count Neon 0
+  7. -- sync (sync.js planSync, then the app's fish_recount and follow-up sync) --
+  => [{"kind":"row-missing~rmapart","tank":"Tank B","what":"Cherry Shrimp","oracle":0}]
+
+[1x, seed 7019] row-missing~rmapart | birth et-rename added fork et-remove added count merge
+  0. start (older data): A Neon 12, B Guppy 2, A Cherry Shrimp 0; old entries: #1 A loss "Cherry Shrimps" 1 45d back (plural, fx {}, fxtank), #2 A added "Cherry Shrimps" 3 36d back (plural, fx {"row":"Cherry Shrimp","to":3,"from":0}), #3 A sale "Cherry Shrimp" 3 23d back (nofx), #4 A sale "Neon" 4 19d back (oldfx, fx {"row":"Neon","to":3,"from":7}), #5 A count "Neon" 8 15d back (nofx), #6 A added "Neon" 1 13d back (nofx), #7 A sale "Neon" 3 13d back (nofx)
+  1. A: birth Cherry Shrimp 1
+  2. [phone] A: Edit Tank rename Cherry Shrimp → Cherry Shrimp Prime
+  3. A: added Cherry Shrimp 1
+  4. -- phone and Home Assistant start apart (no sync) --
+  5. [HA] A: Edit Tank remove row Cherry Shrimp
+  6. [phone] A: added Cherry Shrimp 1
+  7. [HA] A: count Cherry Shrimp Prime 0
+  8. -- sync (sync.js planSync, then the app's fish_recount and follow-up sync) --
+  => [{"kind":"row-missing~rmapart","tank":"Tank A","what":"Cherry Shrimp","oracle":1}]
+
+[1x, seed 7128] row-missing~rmapart | et-rename move et-rename fork et-remove added* count merge
+  0. start (older data): A Neon 5, B Guppy 2, A Cherry Shrimp 6; old entries: #1 B count "Guppy" 2 32d back (match, fx {}, fxtank), #2 A added "neon" 2 31d back (case), #3 A added "neon" 1 21d back (case)
+  1. [phone] B: Edit Tank rename Guppy → Guppy Prime
+  2. move Cherry Shrimp 1 A→B
+  3. B: Edit Tank rename Guppy Prime → Guppy Prime Prime
+  4. -- phone and Home Assistant start apart (no sync) --
+  5. [phone] B: Edit Tank remove row Cherry Shrimp
+  6. [HA] B: added Cherry Shrimp 1 dated tomorrow
+  7. [phone] B: count Guppy Prime Prime 0
+  8. -- sync (sync.js planSync, then the app's fish_recount and follow-up sync) --
+  => [{"kind":"row-missing~rmapart","tank":"Tank B","what":"Cherry Shrimp","oracle":1}]
+
+[1x, seed 7208] row-missing+extra-row | move et-rename move ee-what move fork et-remove et-rename et-count merge
+  0. start (older data): A Neon 0, B Guppy 16; old entries: 
+  1. move Guppy 1 B→A
+  2. B: Edit Tank rename Guppy → Guppy Prime
+  3. move Guppy Prime 1 B→A
+  4. Edit Entry of step 3 (2nd half): what → Cherry Shrimp
+  5. move Guppy Prime 1 B→A
+  6. -- phone and Home Assistant start apart (no sync) --
+  7. [HA] A: Edit Tank remove row Guppy Prime
+  8. [HA] A: Edit Tank rename Guppy → Guppy Prime
+  9. [phone] A: Edit Tank Cherry Shrimp = 0
+  10. -- sync (sync.js planSync, then the app's fish_recount and follow-up sync) --
+  => [{"kind":"row-missing","tank":"Tank A","what":"Guppy Prime","oracle":1},{"kind":"extra-row","tank":"Tank A","what":"Guppy","code":1}]

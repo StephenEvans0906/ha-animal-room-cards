@@ -1,0 +1,16 @@
+ok 1 same new kind, ha newer: phone: "Neon 10, Molly 10" want "Neon 10, Molly 10"
+ok 1 same new kind, ha newer: HA: "Neon 10, Molly 10" want "Neon 10, Molly 10"
+ok 1 same new kind, phone newer: phone: "Neon 10, Molly 10" want "Neon 10, Molly 10"
+ok 1 same new kind, phone newer: HA: "Neon 10, Molly 10" want "Neon 10, Molly 10"
+ok 2 rename + voice old name: phone: "Neon Tetra 7" want "Neon Tetra 7"
+ok 2 notes: "" want ""
+ok 3 both sides, ha newer: phone: "Neon 7, Guppy 7" want "Neon 7, Guppy 7"
+ok 3 both sides, ha newer: HA: "Neon 7, Guppy 7" want "Neon 7, Guppy 7"
+ok 3 both sides, phone newer: phone: "Neon 7, Guppy 7" want "Neon 7, Guppy 7"
+ok 3 both sides, phone newer: HA: "Neon 7, Guppy 7" want "Neon 7, Guppy 7"
+ok 4 Неон Тетра / said "неон": voice 7, phone: 7 want 7
+ok 4 ネオンテトラ / said "ネオン": voice 7, phone: 7 want 7
+ok 4 Néon Tétra / said "néon": voice 7, phone: 7 want 7
+ok 4 🦐 Cherry / said "cherry": voice 7, phone: 7 want 7
+ok 4 Cherry 🦐 / said "cherry shrimp 🦐": voice 7, phone: 7 want 7
+ok 4 Ελληνικός Σ / said "ελληνικός σ": voice 7, phone: 7 want 7

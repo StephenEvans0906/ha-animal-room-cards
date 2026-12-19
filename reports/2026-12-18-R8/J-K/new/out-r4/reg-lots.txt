@@ -1,0 +1,28 @@
+OK    sync cleaning keeps/fixes count "lots": "lots" (changed: false)
+OK    import keeps/fixes count "lots": "lots"
+OK    sync cleaning keeps/fixes count "50+": "50+" (changed: false)
+OK    import keeps/fixes count "50+": "50+"
+OK    sync cleaning keeps/fixes count "-3": 0 (changed: true)
+OK    import keeps/fixes count "-3": 0
+OK    sync cleaning keeps/fixes count "1e9": 0 (changed: true)
+OK    import keeps/fixes count "1e9": 0
+OK    sync cleaning keeps/fixes count "12": "12" (changed: false)
+OK    import keeps/fixes count "12": "12"
+OK    sync cleaning keeps/fixes count -2: 0 (changed: true)
+OK    import keeps/fixes count -2: 0
+OK    sync cleaning keeps/fixes count 12.5: 12.5 (changed: false)
+OK    import keeps/fixes count 12.5: 12.5
+OK    sync cleaning keeps/fixes count "": "" (changed: false)
+OK    import keeps/fixes count "": ""
+OK    sync cleaning keeps/fixes count null: null (changed: false)
+OK    import keeps/fixes count null: null
+OK    sync: 'lots' set in HA reaches the phone: Cherry Shrimp "lots", Otto 3
+OK    Sale 5 on 'lots': "lots" · 2026-12-18 · T · Sale · Cherry Shrimp · 5 · $10
+OK    Added 5 on 'lots': "lots" · 2026-12-18 · T · Added · Cherry Shrimp · 5
+OK    Count 40 on 'lots': 40 · 2026-12-18 · T · Count · Cherry Shrimp · 40
+OK    voice-style Loss 'cherry' on 'lots': "lots" · 2026-12-18 · T · Loss · cherry · 2
+OK    recount (after a sync): "lots" · Nothing To Recount
+OK    Count 40, then delete that Count: "lots" · 2026-12-18 · T · Count · Cherry Shrimp · 40
+OK    Edit Tank with no change keeps 'lots': "lots" · Updated T: livestock · log entries added: 0
+OK    both sides Sale 5 on 'lots', sync: phone Cherry Shrimp "lots", Otto 3 | HA Cherry Shrimp "lots", Otto 3 · notes []
+INFO  old code (main): Added 5 on 'lots' -> 5

@@ -1,0 +1,6 @@
+ok   Edit Entry of the removed Neon's Added 3, What -> Tetra: got "Guppy=5, Tetra=3" want "Guppy=5, Tetra=3"
+     result {"ok":true,"summary":"2026-12-14 · A · Added · Neon · 3"} | A gone ["r-a-neon"]
+ok   Edit Entry of the removed Neon's Added 3, Tank -> B: got "Neon=3" want "Neon=3"
+     result {"ok":true,"summary":"2026-12-14 · A · Added · Neon · 3"} | A gone ["r-a-neon"]
+ok   Edit Entry of the removed Neon's Added 3, What -> Guppy (a live row): got "Guppy=8" want "Guppy=8"
+     result {"ok":true,"summary":"2026-12-14 · A · Added · Neon · 3"} | A gone ["r-a-neon"]

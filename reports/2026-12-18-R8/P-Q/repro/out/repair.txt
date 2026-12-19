@@ -1,0 +1,10 @@
+1 main torn: start 1 shows 40 (problems ["log.json was damaged"]) · files after: main whole, .new whole · start 2 shows 40 lost {} problems []
+2 main torn, repair write torn: start 1 shows 40 (problems ["log.json was damaged"]) · files after: main TORN, .new whole · start 2 shows 40 lost {} problems ["log.json was damaged"]
+3 main torn, storage full: start 1 shows 40 (problems ["log.json was damaged"]) · files after: main TORN, .new whole · start 2 shows 40 lost {} problems ["log.json was damaged"]
+4 .new torn: start 1 shows 40 (problems []) · files after: main whole, .new TORN · start 2 shows 40 lost {} problems []
+5 both torn: start 1 shows 0 (problems ["log.json was damaged","log.json.new was damaged","no good copy of log was left, so it starts empty (the damaged text was kept as log.damaged.json)"]) · files after: main whole, .new whole · start 2 shows 0 lost {} problems []
+   5: log.damaged.json keeps 120 chars (the torn .new had 5000)
+6s small list (journal back): killed mid-save, then storage full at start: start 1 shows 40 (problems []) · files after: main whole, .new TORN · start 2 shows 40 lost {} problems []
+   journal kind: whole old list
+6b big list (journal patch): killed mid-save, then storage full at start: start 1 shows 40 (problems []) · files after: main whole, .new TORN · start 2 shows 40 lost {} problems []
+   journal kind: patch

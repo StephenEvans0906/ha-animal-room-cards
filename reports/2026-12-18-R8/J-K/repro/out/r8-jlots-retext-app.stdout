@@ -1,0 +1,8 @@
+phone Sale 50 ($100) dated Dec 11: ok true · shows "lots"
+phone Count 60 today: ok true · shows 60
+  Edit Entry (after the Count) {"count":45}: saved · shows 60
+phone Edit Tank: Cherry Shrimp "lots" again: ok true · shows "lots"
+  Edit Entry {"count":46}: REFUSED ⚠️ Only 42 Cherry Shrimp On Fri, Dec 11: Check The Date · shows "lots"
+  Edit Entry {"count":40}: saved · shows "lots"
+  Edit Entry {"date":"2026-12-12"}: saved · shows "lots"
+phone new Sale 50 dated Dec 12 (the row showed "lots" then): REFUSED Only 2 Cherry Shrimp On 2026-12-12

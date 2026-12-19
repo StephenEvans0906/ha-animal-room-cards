@@ -1,0 +1,60 @@
+OK    Loss 15 of 20: 5
+      base {"rid":"r-t-neon","n":5,"ids":[],"off":7,"at":{"date":"2026-03-01","ts":1772391600003},"own":["e1","e2","e3"]}
+OK      then Sale 5 (sold out): 0
+      2026-12-18 · T · Sale · Neon · 5 · $1
+OK      then Sale 1 more: "Only 0 Neon On 2026-12-18"
+OK    Count 30 today: 30
+OK      then Sale 30: 0
+OK    Added 3 dated 2026-06-01 (after base.at): 23
+      2026-06-01 · T · Added · Neon · 3
+OK    Count 4 dated 2026-02-15 (before base.at): 16
+      2026-02-15 · T · Count · Neon · 4 | note: Count Of 4 On 2026-02-15, Plus 1 Later Entry: 16
+OK    Count 4 dated 2026-03-01 (same day as base.at, logged now): 4
+      2026-03-01 · T · Count · Neon · 4
+OK    Sale 8 dated 2026-02-15 (8 there): 12
+      2026-02-15 · T · Sale · Neon · 8 · $1
+OK    Sale 9 dated 2026-02-15 (refused, 8 there): "Only 8 Neon On 2026-02-15"
+OK    Sale 20 dated 2026-03-01 (base.at day, 20 there): 0
+      2026-03-01 · T · Sale · Neon · 20 · $1
+OK    Sale 21 dated 2026-03-01 (refused): "Only 20 Neon On 2026-03-01"
+OK    Sale 20 dated 2026-06-01 (after base.at): 0
+      2026-06-01 · T · Sale · Neon · 20 · $1
+OK    delete the last old entry (Added 5, = base.at): 14
+      2026-03-01 · added · Neon · 5
+OK    edit its count 5 -> 3: 17
+      2026-03-01 · added · Neon · 5
+OK    edit its type Added -> Loss: 9
+      2026-03-01 · added · Neon · 5
+OK    edit its date to 2026-12-01 (after base.at, before today's Loss): 19
+      2026-03-01 · added · Neon · 5
+OK    edit its date to 2026-01-15 (before the old Count): 14
+      2026-03-01 · added · Neon · 5
+OK    edit its tank to U: 14
+      2026-03-01 · added · Neon · 5 · U Neon 7
+OK    delete the old Added 10: 19
+      2026-01-01 · added · Neon · 10
+OK      deleted it, then Loss 2 dated 2026-02-20: 12
+      2026-02-20 · T · Loss · Neon · 2
+OK      deleted it, then Sale 14 (all): 0
+      2026-12-18 · T · Sale · Neon · 14 · $1
+OK      moved it to today, then Sale 19 (all): 0
+      2026-12-18 · T · Sale · Neon · 19 · $1
+OK    phone deletes the last old entry, dashboard Sale 3, sync: "11 | 11"
+      notes ["Recounted Neon In T: 14 → 11"]
+OK      then dashboard sells the rest (11), sync: "0 | 0"
+      notes []
+OK    dashboard Count 10 dated 2026-02-20, phone Sale 17, sync: "5 | 5"
+      notes ["Recounted Neon In T: 3 → 5"]
+OK    phone Sale 20 (all), dashboard Loss 1, sync: "0 | 0"
+      notes ["Recounted Neon In T: 19 → 0"]
+OK    phone Loss 1, dashboard moves the last old entry to 2026-01-15 (first touch on both), sync: "14 | 14"
+      notes ["Recounted Neon In T: 19 → 14"] · same base: true
+      phone base {"rid":"r-t-neon","n":5,"ids":[],"off":7,"at":{"date":"2026-03-01","ts":1772391600018},"own":["e16","e17","e18"]}
+OK    negative off: Loss 3 of 3: 0
+      base {"rid":"r-t-neon","n":0,"ids":[],"off":-5,"at":{"date":"2026-02-01","ts":1769972400020},"own":["e19","e20"]}
+OK      then Added 4: 4
+OK    negative off: Added 2 dated 2026-01-15: 5
+      2026-01-15 · T · Added · Neon · 2
+OK    negative off: Loss 6 dated 2026-01-20 (10 there; 2 - 5 clamps): 0
+      2026-01-20 · T · Loss · Neon · 6
+OK    negative off: Sale 4 today (refused, 3 there): "Only 3 Neon On 2026-12-18"

@@ -1,0 +1,20 @@
+OK    L1 phone Sale 30 (2026-03-01) on history "lots"; ha Count 40 (2026-06-01) later; sync: "40 | 40"
+OK    L1   then phone Edit Entry that Sale 30 → 31: 40
+OK    L1   then phone new Sale 50 dated 2026-05-01: 40
+OK    L1   then phone new Sale 50 dated 2026-06-02: "Only 40 Cherry Shrimp On 2026-06-02"
+OK    L1   then ha Edit Entry that Sale 30 → 31: 40
+OK    L1   then ha new Sale 50 dated 2026-05-01: 40
+OK    L1   then ha new Sale 50 dated 2026-06-02: "Only 40 Cherry Shrimp On 2026-06-02"
+OK    L1 ha Sale 30 (2026-03-01) on history "lots"; phone Count 40 (2026-06-01) later; sync: "40 | 40"
+OK    L1   then phone Edit Entry that Sale 30 → 31: 40
+OK    L1   then phone new Sale 50 dated 2026-05-01: 40
+OK    L1   then phone new Sale 50 dated 2026-06-02: "Only 40 Cherry Shrimp On 2026-06-02"
+OK    L1   then ha Edit Entry that Sale 30 → 31: 40
+OK    L1   then ha new Sale 50 dated 2026-05-01: 40
+OK    L1   then ha new Sale 50 dated 2026-06-02: "Only 40 Cherry Shrimp On 2026-06-02"
+OK    L2 phone 'lots' on Neon 30 + Sale 50 today, sync; ha Count 20; sync: "20 | 20"
+OK    L2   then phone Edit Entry that Sale 50 → 60: 20
+OK    L2   then ha Edit Entry that Sale 50 → 60: 20
+OK    L2 ha 'lots' on Neon 30 + Sale 50 today, sync; phone Count 20; sync: "20 | 20"
+OK    L2   then phone Edit Entry that Sale 50 → 60: 20
+OK    L2   then ha Edit Entry that Sale 50 → 60: 20

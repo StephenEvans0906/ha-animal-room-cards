@@ -1,0 +1,96 @@
+[
+ {
+  "label": "a sale dated before the fish were added",
+  "withFx": true,
+  "input": {
+   "tank": "t",
+   "type": "sale",
+   "what": "Neon",
+   "count": 3,
+   "price": 15,
+   "date": "2026-12-01"
+  },
+  "appWouldSay": "Only 0 Neon On 2026-12-01",
+  "before": 10,
+  "voiceSays": "2026-12-01 · Tank · Sale · Neon · 3 · $15",
+  "voiceCount": 7,
+  "phoneAfterSync": 10,
+  "haAfterSync": 10,
+  "recountNotes": [
+   "Recounted Neon In Tank: 7 → 10"
+  ],
+  "recountChanged": [
+   "Tank"
+  ]
+ },
+ {
+  "label": "a sale of more than were there on that date",
+  "withFx": true,
+  "input": {
+   "tank": "t",
+   "type": "sale",
+   "what": "Neon",
+   "count": 5,
+   "price": 25,
+   "date": "2026-12-05"
+  },
+  "appWouldSay": "Only 2 Neon On 2026-12-05",
+  "before": 10,
+  "voiceSays": "2026-12-05 · Tank · Sale · Neon · 5 · $25",
+  "voiceCount": 5,
+  "phoneAfterSync": 8,
+  "haAfterSync": 8,
+  "recountNotes": [
+   "Recounted Neon In Tank: 10 → 8"
+  ],
+  "recountChanged": [
+   "Tank"
+  ]
+ },
+ {
+  "label": "b loss dated before a later count",
+  "withFx": true,
+  "input": {
+   "tank": "t",
+   "type": "loss",
+   "what": "Neon",
+   "count": 2,
+   "date": "2026-12-10"
+  },
+  "appWouldSay": "2026-12-10 · Tank · Loss · Neon · 2 | note: Count Left As Is (Counted 2026-12-12)",
+  "before": 20,
+  "voiceSays": "2026-12-10 · Tank · Loss · Neon · 2",
+  "voiceCount": 18,
+  "phoneAfterSync": 20,
+  "haAfterSync": 20,
+  "recountNotes": [
+   "Recounted Neon In Tank: 18 → 20"
+  ],
+  "recountChanged": [
+   "Tank"
+  ]
+ },
+ {
+  "label": "c count dated before later entries",
+  "withFx": true,
+  "input": {
+   "tank": "t",
+   "type": "count",
+   "what": "Neon",
+   "count": 20,
+   "date": "2026-12-10"
+  },
+  "appWouldSay": "2026-12-10 · Tank · Count · Neon · 20 | note: Count Of 20 On 2026-12-10, Plus 1 Later Entry: 18",
+  "before": 23,
+  "voiceSays": "2026-12-10 · Tank · Count · Neon · 20",
+  "voiceCount": 20,
+  "phoneAfterSync": 18,
+  "haAfterSync": 18,
+  "recountNotes": [
+   "Recounted Neon In Tank: 23 → 18"
+  ],
+  "recountChanged": [
+   "Tank"
+  ]
+ }
+]
