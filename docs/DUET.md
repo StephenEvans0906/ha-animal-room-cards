@@ -26,6 +26,7 @@ Claude updates this queue after each report.
 
 | Item | Prompt | Status |
 |---|---|---|
+| W1. Fresh-user walkthrough of build 83 | docs/duet-walkthrough83.md | |
 | N1R. Re-check the N1 fixes | docs/duet-recheckN1.md | ✅ 2026-12-19, fixed; released |
 | N1. New features (plants, photos, treatment, quarantine, trend, search) | docs/duet-batch1.md | ✅ 2026-12-19, fixing |
 | Round 9 (counts confirmation) | docs/duet-round9.md | ✅ 2026-12-18, fixed |
