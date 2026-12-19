@@ -86,7 +86,7 @@ const realDate = (x) => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x) &
 //   amount: 0..1000000, up to 3 decimals · value: 0..1000000
 // Money takes a leading "$", percent a trailing "%"; "5." and ".5" are read as 5 and 0.5 wherever decimals are allowed.
 // Thousands commas in the right places are fine ("1,250", "$1,250.50"); "7,2" is not. Whole-number kinds take digits (and "12.0").
-const NUM_RULES = { count: { whole: true, min: 0, max: 100000 }, pct: { whole: true, min: 1, max: 100 }, days: { whole: true, min: 0, max: 3650 }, money: { min: 0, max: 1000000, dec: 2 }, amount: { min: 0, max: 1000000, dec: 3 }, value: { min: 0, max: 1000000 } };
+const NUM_RULES = { count: { whole: true, min: 0, max: 100000 }, pct: { whole: true, min: 1, max: 100 }, days: { whole: true, min: 0, max: 3650 }, days1: { whole: true, min: 1, max: 3650 }, money: { min: 0, max: 1000000, dec: 2 }, amount: { min: 0, max: 1000000, dec: 3 }, value: { min: 0, max: 1000000 } };
 const readNum = (text, kind, label) => {
   const R = NUM_RULES[kind] || NUM_RULES.value;
   let s = String(text == null ? "" : text).trim();
@@ -1326,7 +1326,9 @@ const PHOTOS = (() => {
       const rows = await tx("readonly", (st) => reqP(st.index("key").getAll(key)));
       return rows.filter((x) => x && validData(x.data)).sort(newestFirst);
     },
-    // adds a photo. At 12 for the key it rejects with code "full" unless dropOldest is true (then the oldest goes).
+    // adds a photo. At 12 or more for the key it rejects with code "full" (and `have`, how many there are) unless
+    // dropOldest is true: then exactly one photo, the oldest, goes (a restore can leave more than 12; one new photo never
+    // removes more than one).
     // The count, the removal of the oldest and the add are one transaction: all happen or none (a full disk keeps the
     // oldest), and two saves close together can't both see 11 and pass the limit.
     async add(key, data, opts = {}) {
@@ -1337,15 +1339,23 @@ const PHOTOS = (() => {
         q.onerror = () => rej(q.error || new Error("storage error"));
         q.onsuccess = () => {
           const have = (q.result || []).slice().sort(newestFirst);
-          if (have.length >= MAX_PER_KEY && !opts.dropOldest) { res({ full: true }); return; }
+          if (have.length >= MAX_PER_KEY && !opts.dropOldest) { res({ full: true, have: have.length }); return; }
           const at = Math.max(Date.now(), have.length ? have[0].at + 1 : 0);
-          if (have.length >= MAX_PER_KEY) have.slice(MAX_PER_KEY - 1).forEach((x) => { const d = st.delete(x.id); d.onerror = () => rej(d.error || new Error("storage error")); });
+          if (have.length >= MAX_PER_KEY) { const d = st.delete(have[have.length - 1].id); d.onerror = () => rej(d.error || new Error("storage error")); }
           const a = st.add({ key, data, at });
           a.onsuccess = () => res({ at }); a.onerror = () => rej(a.error || new Error("storage error"));
         };
       }));
-      if (r.full) { const e = new Error(`there are already ${MAX_PER_KEY} photos here`); e.code = "full"; throw e; }
+      if (r.full) { const e = new Error(`there are already ${r.have} photos here`); e.code = "full"; e.have = r.have; throw e; }
       return r.at;
+    },
+    // moves every photo of one key to another (a plant merged into another keeps its photos), in one transaction.
+    // It never deletes anything (the 12-per-key limit is for new photos taken). Returns how many moved.
+    async rekey(fromKey, toKey) {
+      if (!validKey(fromKey) || !validKey(toKey) || fromKey === toKey) return 0;
+      const n = await tx("readwrite", (st) => reqP(st.index("key").getAll(fromKey)).then((rows) => Promise.all(rows.map((x) => reqP(st.put({ ...x, key: toKey })))).then(() => rows.length)));
+      if (n) api.rev = (api.rev || 0) + 1;
+      return n;
     },
     async remove(id) { await tx("readwrite", (st) => reqP(st.delete(id))); },
     // removes several photos (by id) in one transaction: all or none
@@ -1355,9 +1365,11 @@ const PHOTOS = (() => {
     async count() { return (await tx("readonly", (st) => reqP(st.count()))); },
     // puts photos from a backup back. It only adds: ones already here (same key and time) are skipped, and nothing on
     // this device is ever removed (the 12-per-key limit is for new photos taken, not restores). Only base64 image data is
-    // accepted; a photo bigger than MAX_DATA is shrunk first (left out if this device can't). Returns how many were added.
+    // accepted; a photo bigger than MAX_DATA is shrunk first (left out if this device can't). Returns how many were added;
+    // api.lastRestore then holds { added, tooBig } (tooBig: left out because they couldn't be shrunk).
     async restore(list) {
       const clean = (Array.isArray(list) ? list : []).filter((x) => x && validKey(x.key) && validData(x.data) && Number.isFinite(+x.at));
+      api.lastRestore = { added: 0, tooBig: 0 };
       if (!clean.length) return 0;
       const have = await api.all();
       const seen = new Set(have.map((x) => `${x.key}|${x.at}`));
@@ -1365,12 +1377,13 @@ const PHOTOS = (() => {
       for (const x of clean) {
         const k = `${x.key}|${+x.at}`; if (seen.has(k)) continue; seen.add(k);
         let data = x.data;
-        if (data.length > MAX_DATA) { try { data = await api.shrink(data); } catch (e) { continue; } if (!validData(data) || data.length > MAX_DATA) continue; }
+        if (data.length > MAX_DATA) { try { data = await api.shrink(data); } catch (e) { api.lastRestore.tooBig++; continue; } if (!validData(data) || data.length > MAX_DATA) { api.lastRestore.tooBig++; continue; } }
         put.push({ key: x.key, data, at: +x.at });
       }
       if (!put.length) return 0;
       await tx("readwrite", (st) => Promise.all(put.map((x) => reqP(st.add(x)))));
       api.rev = (api.rev || 0) + 1; // cards drop their cached thumbnails
+      api.lastRestore.added = put.length;
       return put.length;
     },
     // draws an image (a URL it can load) at most MAX_SIDE on its long side and returns a JPEG data: URL

@@ -87,7 +87,7 @@ const realDate = (x) => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x) &
 //   amount: 0..1000000, up to 3 decimals · value: 0..1000000
 // Money takes a leading "$", percent a trailing "%"; "5." and ".5" are read as 5 and 0.5 wherever decimals are allowed.
 // Thousands commas in the right places are fine ("1,250", "$1,250.50"); "7,2" is not. Whole-number kinds take digits (and "12.0").
-const NUM_RULES = { count: { whole: true, min: 0, max: 100000 }, pct: { whole: true, min: 1, max: 100 }, days: { whole: true, min: 0, max: 3650 }, money: { min: 0, max: 1000000, dec: 2 }, amount: { min: 0, max: 1000000, dec: 3 }, value: { min: 0, max: 1000000 } };
+const NUM_RULES = { count: { whole: true, min: 0, max: 100000 }, pct: { whole: true, min: 1, max: 100 }, days: { whole: true, min: 0, max: 3650 }, days1: { whole: true, min: 1, max: 3650 }, money: { min: 0, max: 1000000, dec: 2 }, amount: { min: 0, max: 1000000, dec: 3 }, value: { min: 0, max: 1000000 } };
 const readNum = (text, kind, label) => {
   const R = NUM_RULES[kind] || NUM_RULES.value;
   let s = String(text == null ? "" : text).trim();
@@ -1327,7 +1327,9 @@ const PHOTOS = (() => {
       const rows = await tx("readonly", (st) => reqP(st.index("key").getAll(key)));
       return rows.filter((x) => x && validData(x.data)).sort(newestFirst);
     },
-    // adds a photo. At 12 for the key it rejects with code "full" unless dropOldest is true (then the oldest goes).
+    // adds a photo. At 12 or more for the key it rejects with code "full" (and `have`, how many there are) unless
+    // dropOldest is true: then exactly one photo, the oldest, goes (a restore can leave more than 12; one new photo never
+    // removes more than one).
     // The count, the removal of the oldest and the add are one transaction: all happen or none (a full disk keeps the
     // oldest), and two saves close together can't both see 11 and pass the limit.
     async add(key, data, opts = {}) {
@@ -1338,15 +1340,23 @@ const PHOTOS = (() => {
         q.onerror = () => rej(q.error || new Error("storage error"));
         q.onsuccess = () => {
           const have = (q.result || []).slice().sort(newestFirst);
-          if (have.length >= MAX_PER_KEY && !opts.dropOldest) { res({ full: true }); return; }
+          if (have.length >= MAX_PER_KEY && !opts.dropOldest) { res({ full: true, have: have.length }); return; }
           const at = Math.max(Date.now(), have.length ? have[0].at + 1 : 0);
-          if (have.length >= MAX_PER_KEY) have.slice(MAX_PER_KEY - 1).forEach((x) => { const d = st.delete(x.id); d.onerror = () => rej(d.error || new Error("storage error")); });
+          if (have.length >= MAX_PER_KEY) { const d = st.delete(have[have.length - 1].id); d.onerror = () => rej(d.error || new Error("storage error")); }
           const a = st.add({ key, data, at });
           a.onsuccess = () => res({ at }); a.onerror = () => rej(a.error || new Error("storage error"));
         };
       }));
-      if (r.full) { const e = new Error(`there are already ${MAX_PER_KEY} photos here`); e.code = "full"; throw e; }
+      if (r.full) { const e = new Error(`there are already ${r.have} photos here`); e.code = "full"; e.have = r.have; throw e; }
       return r.at;
+    },
+    // moves every photo of one key to another (a plant merged into another keeps its photos), in one transaction.
+    // It never deletes anything (the 12-per-key limit is for new photos taken). Returns how many moved.
+    async rekey(fromKey, toKey) {
+      if (!validKey(fromKey) || !validKey(toKey) || fromKey === toKey) return 0;
+      const n = await tx("readwrite", (st) => reqP(st.index("key").getAll(fromKey)).then((rows) => Promise.all(rows.map((x) => reqP(st.put({ ...x, key: toKey })))).then(() => rows.length)));
+      if (n) api.rev = (api.rev || 0) + 1;
+      return n;
     },
     async remove(id) { await tx("readwrite", (st) => reqP(st.delete(id))); },
     // removes several photos (by id) in one transaction: all or none
@@ -1356,9 +1366,11 @@ const PHOTOS = (() => {
     async count() { return (await tx("readonly", (st) => reqP(st.count()))); },
     // puts photos from a backup back. It only adds: ones already here (same key and time) are skipped, and nothing on
     // this device is ever removed (the 12-per-key limit is for new photos taken, not restores). Only base64 image data is
-    // accepted; a photo bigger than MAX_DATA is shrunk first (left out if this device can't). Returns how many were added.
+    // accepted; a photo bigger than MAX_DATA is shrunk first (left out if this device can't). Returns how many were added;
+    // api.lastRestore then holds { added, tooBig } (tooBig: left out because they couldn't be shrunk).
     async restore(list) {
       const clean = (Array.isArray(list) ? list : []).filter((x) => x && validKey(x.key) && validData(x.data) && Number.isFinite(+x.at));
+      api.lastRestore = { added: 0, tooBig: 0 };
       if (!clean.length) return 0;
       const have = await api.all();
       const seen = new Set(have.map((x) => `${x.key}|${x.at}`));
@@ -1366,12 +1378,13 @@ const PHOTOS = (() => {
       for (const x of clean) {
         const k = `${x.key}|${+x.at}`; if (seen.has(k)) continue; seen.add(k);
         let data = x.data;
-        if (data.length > MAX_DATA) { try { data = await api.shrink(data); } catch (e) { continue; } if (!validData(data) || data.length > MAX_DATA) continue; }
+        if (data.length > MAX_DATA) { try { data = await api.shrink(data); } catch (e) { api.lastRestore.tooBig++; continue; } if (!validData(data) || data.length > MAX_DATA) { api.lastRestore.tooBig++; continue; } }
         put.push({ key: x.key, data, at: +x.at });
       }
       if (!put.length) return 0;
       await tx("readwrite", (st) => Promise.all(put.map((x) => reqP(st.add(x)))));
       api.rev = (api.rev || 0) + 1; // cards drop their cached thumbnails
+      api.lastRestore.added = put.length;
       return put.length;
     },
     // draws an image (a URL it can load) at most MAX_SIDE on its long side and returns a JPEG data: URL
@@ -3493,6 +3506,8 @@ const PL_CELLS = PL_ROWS.flatMap(([r]) => PL_COLS.map(([c]) => r + c));
 const PL_CELL_NAME = Object.fromEntries(PL_ROWS.flatMap(([r, rn]) => PL_COLS.map(([c, cn]) => [r + c, `${rn} ${cn}`])));
 const PL_TAGS = [["floating", "Floating"], ["wood", "On Wood"], ["rock", "On Rock"], ["emersed", "Emersed"]];
 const PL_TAG_NAME = Object.fromEntries(PL_TAGS);
+// photo keys already moved from a merged-away plant id to the kept one in this session ("from>to")
+const PH_REKEYED = new Set();
 const plantId = () => `pl-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 // plants as the card shows them: odd shapes are read as empty (other fields on a plant are kept)
 const cleanPlants = (a) => (Array.isArray(a) ? a : []).filter((x) => x && typeof x === "object" && x.id != null && x.id !== "" && txt(x.name).trim()).map((x) => {
@@ -3560,14 +3575,42 @@ const plNoteDate = (text) => {
   return realDate(out) && out <= today ? out : null;
 };
 // The old free-text Plants note read as a plant list, for review before anything is saved. Split on commas, semicolons,
-// periods and new lines (not inside parentheses, a decimal, or after "sp." "spp." "var." "cf." or a month such as "Oct.");
+// periods and new lines (not inside parentheses, a decimal, after "sp." "spp." "var." "cf.", after a month such as
+// "Oct." when a day number follows ("Oct. 31"), or after a single capital letter before a word ("R. rotundifolia"));
 // a "(" with no ")" ends at the item's end; list numbers ("1." "2)") start an item and are dropped. Leading bullets and
 // emoji are skipped. A section word sets the row for the plants after it: Back / Background, Mid / Middle, Front /
 // Foreground / Carpet, Stems / Crypts (middle), also followed by "plants" or a side ("Background plants:", "Front left:",
-// a side gives that one cell); "on the trunk" / "emersed" tag them On Wood + Emersed. A plant under a row gets all three
-// cells of it; what's in parentheses and remarks such as "added Oct 31" go into its note (and a date there into `added`).
-// The same name twice is one plant.
-const PL_ABBR = /(?:^|[^\p{L}])(?:sp|spp|ssp|subsp|var|cv|cf|aff|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)$/iu;
+// a side gives that one cell); "on the trunk" / "emersed" tag them On Wood + Emersed; "Floating" tags them Floating.
+// A plant under a row gets all three cells of it; what's in parentheses (nested ones too, whole) and remarks such as
+// "added Oct 31" go into its note (and a date there into `added`), and so does a count ("x3", "×3"). "A and B" and "A/B"
+// are two plants. The same name twice is one plant.
+const PL_ABBR = /(?:^|[^\p{L}])(?:sp|spp|ssp|subsp|var|cv|cf|aff)$/iu;
+const PL_MON_ABBR = /(?:^|[^\p{L}])(?:jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)$/iu;
+// the end of a "(" that started at i: its matching ")" (nesting counted) before the next new line, or -1
+const plParenEnd = (s, i) => {
+  let d = 0;
+  for (let k = i; k < s.length && !/[\n\r]/.test(s[k]); k++) { if (s[k] === "(") d++; else if (s[k] === ")" && --d === 0) return k; }
+  return -1;
+};
+// one item split into its plants: "Rotala and Ludwigia", "Rotala/Ludwigia" (outside parentheses, before a remark such as
+// "added …", a slash only between letters). "and" in a sentence ("… which I got and which …") isn't a list: when a part
+// split at "and" would be longer than 4 words, that item isn't split at "and".
+const plSplitAnd = (seg, and = true) => {
+  const rm = /\b(?:added|planted|bought)\b/i.exec(seg), stop = rm ? rm.index : seg.length, parts = [];
+  let d = 0, last = 0;
+  for (let i = 0; i < stop; i++) {
+    const ch = seg[i];
+    if (ch === "(") d++; else if (ch === ")") d = Math.max(0, d - 1);
+    if (d) continue;
+    if (ch === "/" && /\p{L}\s*$/u.test(seg.slice(last, i)) && /^\s*\p{L}/u.test(seg.slice(i + 1))) { parts.push(seg.slice(last, i)); last = i + 1; continue; }
+    const am = and && /\s/.test(ch) && /^\s+and\s+/i.exec(seg.slice(i));
+    if (am && seg.slice(last, i).trim() && i + am[0].length < stop) { parts.push(seg.slice(last, i)); last = i + am[0].length; i = last - 1; }
+  }
+  parts.push(seg.slice(last));
+  const out = parts.map((x) => x.trim()).filter(Boolean);
+  if (and && out.length > 1 && out.some((x) => x.slice(0, rm && x.includes(rm[0]) ? x.indexOf(rm[0]) : x.length).replace(/\([^)]*\)?/g, " ").trim().split(/\s+/).length > 4)) return plSplitAnd(seg, false);
+  return out;
+};
 const parsePlantNote = (text) => {
   const s = String(text || ""), segs = [];
   let cur = "", depth = 0, num = 0;
@@ -3582,18 +3625,18 @@ const parsePlantNote = (text) => {
       }
     }
     if (ch === "(") {
-      // counts only when its ")" comes before the next "(" or new line; else it ends at the item's end
-      const rest = s.slice(i + 1), c = rest.search(/[)]/), o = rest.search(/[(\n\r]/);
-      if (c >= 0 && (o < 0 || c < o)) depth++;
+      // counts only when it's closed (nested ones counted) before the next new line; else it ends at the item's end
+      if (depth || plParenEnd(s, i) >= 0) depth++;
     } else if (ch === ")") depth = Math.max(0, depth - 1);
     const dec = ch === "." && /\d/.test(s[i - 1] || "") && /\d/.test(s[i + 1] || "");
-    const abbr = ch === "." && PL_ABBR.test(cur);
+    const nxt = s.slice(i + 1, i + 4);
+    const abbr = ch === "." && (PL_ABBR.test(cur) || (PL_MON_ABBR.test(cur) && /^\s?\d/.test(nxt)) || (/(?:^|[^\p{L}])\p{Lu}$/u.test(cur) && /^ ?\p{L}/u.test(nxt)));
     if (!depth && (/[,;\n\r]/.test(ch) || (ch === "." && !dec && !abbr))) { segs.push(cur); cur = ""; } else cur += ch;
   }
   segs.push(cur);
   const out = [], byKey = new Map();
   let row = null, col = null, tags = [];
-  const W = "back(?:\\s?ground)?|mid(?:dle|\\s?ground)?|front|fore\\s?ground|carpet|stems|crypts|on the trunk|emersed";
+  const W = "back(?:\\s?ground)?|mid(?:dle|\\s?ground)?|front|fore\\s?ground|carpet|stems|crypts|on the trunk|emersed|floating";
   const SECT = new RegExp(`^(${W})\\b\\s*([:\\-–—])?\\s*(.*)$`, "i");
   const SECT2 = new RegExp(`^(${W})\\s+(?:plants?|(left|right|cent(?:er|re))|wall|side)\\s*([:\\-–—])\\s*(.*)$`, "i");
   for (const seg0 of segs) {
@@ -3603,22 +3646,33 @@ const parsePlantNote = (text) => {
     if (!seg) continue;
     const m2 = SECT2.exec(seg), m = m2 ? [m2[0], m2[1], m2[3], m2[4]] : SECT.exec(seg);
     if (m) {
-      const w = m[1].toLowerCase().replace(/\s+/g, ""), isTag = w === "onthetrunk" || w === "emersed";
+      const w = m[1].toLowerCase().replace(/\s+/g, ""), isTag = w === "onthetrunk" || w === "emersed" || w === "floating";
       row = isTag ? null : /^back/.test(w) ? "b" : /^mid/.test(w) || w === "stems" || w === "crypts" ? "m" : "f";
       const side = m2 && m2[2] ? m2[2].toLowerCase() : "";
       col = side ? side[0] : null;
-      tags = isTag ? ["wood", "emersed"] : [];
+      tags = w === "floating" ? ["floating"] : isTag ? ["wood", "emersed"] : [];
       // "Crypts wendtii": the word is part of the plant's name
       seg = !m2 && !m[2] && (w === "stems" || w === "crypts") && m[3] ? seg : m[3];
     }
+    plSplitAnd(seg).forEach((one) => addOne(one));
+  }
+  function addOne(seg) {
     const notes = [];
-    let name = seg.replace(/\(([^)]*)\)?/g, (_, x) => { if (x.trim()) notes.push(x.trim()); return " "; });
+    // what's in parentheses (a nested pair whole; an unclosed "(" runs to the end) goes into the note
+    let name = "";
+    for (let i = 0; i < seg.length; i++) {
+      if (seg[i] !== "(") { name += seg[i]; continue; }
+      const e = plParenEnd(seg, i), end = e < 0 ? seg.length : e, x = seg.slice(i + 1, end).trim();
+      if (x) notes.push(x);
+      name += " "; i = end;
+    }
     name = name.replace(/\s*\b((?:added|planted|bought)\b.*)$/i, (_, x) => { notes.push(x.trim()); return ""; });
+    name = name.replace(/(^|\s)([x×]\s?\d+)(?=\s|$)/gi, (_, sp, x) => { notes.push(x.replace(/\s+/g, "")); return " "; });
     const ptags = [...tags];
     if (/\bon the trunk\b|\bemersed\b/i.test(name) || notes.some((n) => /\bon the trunk\b|\bemersed\b/i.test(n))) ptags.push("wood", "emersed");
     const bare = name.replace(/\bon the trunk\b/gi, " ").replace(/\s+/g, " ").trim();
     name = (bare.replace(/\bemersed\b/gi, " ").replace(/\s+/g, " ").trim() || bare).replace(/^[:\-–—\s]+|[:\-–—\s]+$/g, "");
-    if (!name) continue;
+    if (!name) return;
     const cells = row ? (col ? [row + col] : PL_COLS.map(([c]) => row + c)) : [];
     let added = null;
     for (const n of notes) { const dm = /^(?:added|planted|bought)\b\s*(.*)$/i.exec(n); if (dm && (added = plNoteDate(dm[1]))) break; }
@@ -3627,7 +3681,7 @@ const parsePlantNote = (text) => {
       had.cells = [...new Set([...had.cells, ...cells])]; had.tags = [...new Set([...had.tags, ...ptags])];
       if (notes.length) had.note = [had.note, ...notes].filter(Boolean).join("; ");
       if (added && !had.added) had.added = added;
-      continue;
+      return;
     }
     const np = { id: plantId(), name, cells, tags: [...new Set(ptags)], ...(notes.length ? { note: notes.join("; ") } : {}), ...(added ? { added } : {}) };
     out.push(np); byKey.set(plKey(name), np);
@@ -4143,7 +4197,8 @@ class FishRoomCard extends RoomCardBase {
   // typed numbers and dates follow ARC.readNum / ARC.readDate in every form; a refusal always starts with ⚠️
   _rules() { return true; }
   _refuse(message) { this._toast(String(message).startsWith("⚠️") ? message : `⚠️ ${message}`); }
-  _numKind(k) { return { count: "count", pct: "pct", price: "money", amount: "amount", days: "days" }[k] || "value"; }
+  // a Treatment's Days refuse 0 ("Must Be 1 To 3,650")
+  _numKind(k, type) { return k === "days" && type === "treat" ? "days1" : { count: "count", pct: "pct", price: "money", amount: "amount", days: "days" }[k] || "value"; }
   _numLabel(k, label) { return { count: "Count", pct: "Percent", price: "Price", amount: "Amount", days: "Days" }[k] || label; }
   // what a livestock entry did to the tank's count, for the toast (the script lowers a count to 0 at most, and leaves an uncounted row alone)
   _countNote(t, type, what, count) {
@@ -4179,7 +4234,8 @@ class FishRoomCard extends RoomCardBase {
     const r = this.shadowRoot, m = r.querySelector(".modal"); if (!m) return "";
     // the tank popup: the note and whatever is typed in the Log form (empty when nothing is)
     if (String(this._edKey || "").startsWith("tank:")) return [...m.querySelectorAll("input, textarea")].filter((el) => !["date", "hidden", "checkbox", "radio", "button"].includes(el.type)).map((el) => el.value.trim()).filter(Boolean).join("\u0001");
-    return JSON.stringify([...m.querySelectorAll("input, textarea, select")].map((el) => (el.type === "checkbox" ? el.checked : el.value)));
+    // (the Search box isn't an edit: typing a new search with an entry's editor open is nothing to lose)
+    return JSON.stringify([...m.querySelectorAll("input, textarea, select")].filter((el) => el.id !== "sq").map((el) => (el.type === "checkbox" ? el.checked : el.value)));
   }
   // the saved record's `updated` when its editor opened: a save refuses if Undo or a delete changed it since
   _formBase() {
@@ -4229,7 +4285,7 @@ class FishRoomCard extends RoomCardBase {
     const L = { what: d.type === "molt" ? "Who Molted" : d.type === "dose" ? "Product" : d.type === "treat" ? "Medicine" : "What", count: "Count", pct: "Percent", price: "Price", note: "Note", amount: "Amount", days: "Days" };
     const lost = [...new Set(this._editRequired(d))].find((k) => !has(d, k) && (has(old, k) || (newType && k === "what")));
     if (lost) return `⚠️ ${L[lost] || lost} Can't Be Empty`;
-    if (d.type === "treat" && has(d, "days") && !(+d.days >= 1)) return "⚠️ Course Length Must Be At Least 1 Day";
+    if (d.type === "treat" && !(+d.days >= 1)) return "⚠️ Course Length Must Be At Least 1 Day"; // also a Dose changed into a Treatment
     const anyP = (o) => Object.keys(o).some((k) => k.startsWith("p_") && has(o, k));
     if (d.type === "test" && !anyP(d) && (newType || anyP(old))) return "⚠️ Enter At Least One Test Result";
     if (["loss", "sale", "added", "birth"].includes(d.type) && d.count === 0 && (old.count !== 0 || newType)) return "⚠️ Count Must Be At Least 1";
@@ -4244,7 +4300,9 @@ class FishRoomCard extends RoomCardBase {
   }
   // Edit Entry shows a stored °F temperature in the chosen unit (text left alone is kept as saved)
   _editInput(k, d) { return k === "p_temp" && TU === "C" && d[k] != null && d[k] !== "" && isFinite(+d[k]) ? fmtNum(f2c(d[k])) : null; }
-  _editNum(v, k, label) { return k.startsWith("p_") ? readWp(v, k.slice(2), String(label).replace(/ \(.*\)$/, "")) : super._editNum(v, k, label); }
+  _editNum(v, k, label) { return k.startsWith("p_") ? readWp(v, k.slice(2), String(label).replace(/ \(.*\)$/, "")) : k === "days" ? readNum(v, this._numKind(k, this._editType()), this._numLabel(k, label)) : super._editNum(v, k, label); }
+  // the type the open Edit Entry shows now (its What Happened box), or null
+  _editType() { const lt = this._state.leType, el = this.shadowRoot && this.shadowRoot.getElementById("le_type"); return lt && el && lt.uid === this._state.editLog && el.value === lt.v && F_FIELDS[lt.v] ? lt.v : null; }
   // the tank editor's row lists and tick boxes are kept as typed across a redraw (they have no ids for _restore)
   _edKeep() {
     const r = this.shadowRoot;
@@ -4265,7 +4323,10 @@ class FishRoomCard extends RoomCardBase {
   }
   _editFields(d) {
     const f = [["date", "Date"], ["tankId", "Tank", "select"], ["type", "What Happened", "select"]];
-    (F_FIELDS[d.type] || []).forEach((k) => f.push([k, (F_LBL_BY[d.type] && F_LBL_BY[d.type][k]) || (k === "cat" ? "Category" : F_LBL[k] || F_PH[k]), k === "cat" ? "select" : F_NUM.includes(k) ? "num" : ""]));
+    // What Happened changed in the open editor (a Dose into a Treatment): the new kind's boxes (Days) are added
+    const nt = this._editType(), keys = [...new Set([...(F_FIELDS[d.type] || []), ...(nt && nt !== d.type ? F_FIELDS[nt] || [] : [])])];
+    const ty = nt || d.type;
+    keys.forEach((k) => f.push([k, (F_LBL_BY[ty] && F_LBL_BY[ty][k]) || (F_LBL_BY[d.type] && F_LBL_BY[d.type][k]) || (k === "cat" ? "Category" : F_LBL[k] || F_PH[k]), k === "cat" ? "select" : F_NUM.includes(k) ? "num" : ""]));
     if (d.type === "test") {
       const tk = this._items(F_TANKS).map((x) => parse(x.description)).find((x) => x.id === d.tankId) || {};
       const keys = [...new Set(wpOf(tk).map((p) => p.k).concat(Object.keys(d).filter((k) => k.startsWith("p_")).map((k) => k.slice(2))))];
@@ -4756,11 +4817,18 @@ class FishRoomCard extends RoomCardBase {
     const td = readNum(g("ed_testDays"), "days", "Test Every (Days)"); if (bad(td)) return;
     fields.testDays = td.v ? td.v : ""; // blank or 0 = no water test reminders
     // quarantine tank: stored only once it has been switched on (quarantine true, qDays, blank = 28)
+    // Quarantine Days is only checked while the switch is on (1 to 3,650; blank = 28)
     const qOn = !!r.getElementById("ed_quarantine")?.checked;
-    const qd = readNum(g("ed_qDays"), "days", "Quarantine Days"); if (bad(qd)) return;
-    if (qd.v === 0) { this._refuse("Quarantine Days Must Be At Least 1"); return; }
+    const qd = qOn ? readNum(g("ed_qDays"), "days1", "Quarantine Days") : (() => { const x = readNum(g("ed_qDays"), "days1", "Quarantine Days"); return x.err ? { v: null } : x; })();
+    if (qOn && bad(qd)) return;
     if (qOn) { fields.quarantine = true; fields.qDays = qd.v > 0 ? qd.v : 28; }
     else if (rawT.quarantine != null) { fields.quarantine = false; if (qd.v > 0) fields.qDays = qd.v; }
+    // the switch turned on: rows with no Added / Move In entry on this tank are in quarantine from today
+    if (qOn && t && rawT.quarantine !== true) {
+      const adds = this._items(F_LOG).map((x) => parse(x.description)).filter((d) => d && d.type === "added" && d.tankId === rawT.id);
+      const hit = (d, x) => (d.rid && x.base && x.base.rid ? d.rid === x.base.rid : d.row ? d.row === x.name || nameKey(d.row) === nameKey(x.name) : nameKey(d.what) === nameKey(x.name));
+      fields.livestock = fields.livestock.map((x) => (realDate(x.qSince) || adds.some((d) => hit(d, x)) ? x : { ...x, qSince: todayStr() }));
+    }
     // size: Volume and Dimensions (each optional); "size" keeps a readable copy for the tile, exports and older versions
     for (const [k, label] of [["volume", "Volume"], ["dimL", "Length"], ["dimW", "Width"], ["dimH", "Height"]]) {
       const x = readNum(g(`ed_${k}`), "value", label); if (bad(x)) return;
@@ -5119,7 +5187,7 @@ class FishRoomCard extends RoomCardBase {
   }
   _phPick(key) {
     const P = window.ARC.photos;
-    if (!P.available()) { this._toast("⚠️ Couldn't Save The Photo: this browser can't keep photos"); return; }
+    if (!P.available()) { this._toast("⚠️ Couldn't Save The Photo: This Browser Can't Keep Photos"); return; }
     const inp = document.createElement("input");
     inp.type = "file"; inp.accept = "image/*"; inp.style.display = "none";
     const done = () => inp.remove();
@@ -5135,7 +5203,7 @@ class FishRoomCard extends RoomCardBase {
       try { await P.add(key, data); }
       catch (e) {
         if (!e || e.code !== "full") throw e;
-        let ok = false; try { ok = window.confirm(`This has ${P.MAX_PER_KEY} photos already. Remove the oldest to make room?`); } catch (e2) { ok = false; }
+        let ok = false; try { ok = window.confirm(`This has ${e.have || P.MAX_PER_KEY} photos already. Remove the oldest to make room?`); } catch (e2) { ok = false; }
         if (!ok) { this._toast("⚠️ Photo Not Saved: Nothing Was Removed"); return; }
         await P.add(key, data, { dropOldest: true });
       }
@@ -5215,9 +5283,12 @@ class FishRoomCard extends RoomCardBase {
   async _phDelete() {
     const v = this._pv; if (!v) return;
     if (!v.del) { v.del = true; this._phViewer(); clearTimeout(this._phDelT); this._phDelT = setTimeout(() => { if (this._pv === v && v.del) { v.del = false; this._phViewer(); } }, 4000); return; }
+    if (v.busy) return; // a quick second tap while the first is deleting
+    v.busy = true;
     const cur = v.list[v.i];
     try { await window.ARC.photos.remove(cur.id); this._toast("✅ Photo Deleted"); }
-    catch (e) { v.del = false; this._phViewer(); this._toast(`⚠️ Couldn't Delete The Photo: ${(e && e.message) || e}`); return; }
+    catch (e) { v.busy = false; v.del = false; this._phViewer(); this._toast(`⚠️ Couldn't Delete The Photo: ${(e && e.message) || e}`); return; }
+    v.busy = false;
     v.list.splice(v.i, 1); v.i = Math.min(v.i, v.list.length - 1); v.del = false;
     await this._phRefresh(v.key);
     this._phViewer();
@@ -5231,7 +5302,8 @@ class FishRoomCard extends RoomCardBase {
       keys.add(P.tankKey(t.id));
       if (t.broken) { loose.add(String(t.id).replace(/:/g, "_")); return; } // can't be read now: keep all its photos
       (t.livestock || []).forEach((x) => { if (x && x.name != null) keys.add(P.rowKey(t.id, this._phRid(t, x))); });
-      (Array.isArray(t.plants2) ? t.plants2 : []).forEach((p) => { if (p && p.id != null) keys.add(P.plantKey(t.id, p.id)); });
+      // a merged plant's photos may still be under an id merged into it (until they are moved): attached too
+      (Array.isArray(t.plants2) ? t.plants2 : []).forEach((p) => { if (p && p.id != null) [p.id, ...(Array.isArray(p.ids) ? p.ids : [])].forEach((id) => keys.add(P.plantKey(t.id, id))); });
     });
     return (k) => keys.has(k) || loose.has(String(k).split(":")[1]);
   }
@@ -5250,12 +5322,38 @@ class FishRoomCard extends RoomCardBase {
     const n = list.length;
     box.innerHTML = n ? `<div class="kv small" style="margin-top:6px"><span class="muted">${n} Photo${n === 1 ? "" : "s"} Not Attached To Anything</span><span><button class="link small danger" id="phorphdel">🗑️ Delete</button></span></div>` : "";
     box.querySelector("#phorphdel")?.addEventListener("click", async () => {
+      if (this._phOrphBusy) return; // a quick second tap: it runs once
+      this._phOrphBusy = true;
+      try { await doDel(); } finally { this._phOrphBusy = false; }
+    });
+    const doDel = async () => {
       let ok = false; try { ok = window.confirm(`Delete ${n} photo${n === 1 ? "" : "s"} that ${n === 1 ? "isn't" : "aren't"} attached to any tank, livestock or plant? This can't be undone.`); } catch (e) { ok = false; }
       if (!ok) { this._toast("Nothing Deleted"); return; }
       try { const k = await window.ARC.photos.removeMany(list.map((x) => x.id)); this._toast(`✅ Deleted ${k} Photo${k === 1 ? "" : "s"}`); }
       catch (e) { this._toast(`⚠️ Couldn't Delete The Photos: ${(e && e.message) || e}`); }
       this._phNewest = {};
       this._phOrphanShow();
+    };
+  }
+  // a plant merged into another (its id in the kept plant's `ids`): its photos move to the kept plant's key, once per
+  // id per session (rekey never deletes; a failed move is tried again on a later render; a restore, which can bring
+  // back photos under the old id, lets it look again)
+  _phRekeyMerged() {
+    const P = window.ARC.photos;
+    if (!P.available() || typeof P.rekey !== "function") return;
+    const done = PH_REKEYED;
+    if (done.rev !== P.rev) { done.clear(); done.rev = P.rev; }
+    (this._model().tanks || []).forEach((t) => {
+      if (t.id == null || t.id === "" || t.broken) return;
+      (Array.isArray(t.plants2) ? t.plants2 : []).forEach((p) => {
+        if (!p || p.id == null || !Array.isArray(p.ids)) return;
+        p.ids.forEach((id) => {
+          const from = P.plantKey(t.id, id), to = P.plantKey(t.id, p.id), k = `${from}>${to}`;
+          if (String(id) === String(p.id) || done.has(k)) return;
+          done.add(k);
+          P.rekey(from, to).then((n) => { if (n) { done.rev = P.rev; this._phNewest = {}; this._phFill(); } }, () => done.delete(k)); // (its own move isn't a restore)
+        });
+      });
     });
   }
   // Full Backup: the file plus this device's photos (base64). Over 50 MB: asks first.
@@ -5290,7 +5388,10 @@ class FishRoomCard extends RoomCardBase {
   _searchEditHtml() {
     const s = this._state; if (!s.editLog) return "";
     const m = this._model(), l = (m.logs || []).find((x) => x.uid === s.editLog); if (!l) return "";
-    return `<div id="sedit" style="margin-top:10px">${this._logList(F_LOG, [l], { tanksById: m.tanksById, hideTank: true })}</div>`;
+    // it can be deleted here too, however old it is (tap ✕ twice; the delete toasts)
+    const conf = s.confirmDel === l.uid;
+    const del = `<div class="logline"><div class="muted small">Delete This Entry</div><span class="lbtns"><button class="del ${conf ? "on" : ""}" data-del="${esc(l.uid)}" data-eid="${F_LOG}" data-label="${esc(l.summary)}" aria-label="${conf ? "Tap Again To Delete" : "Delete"} ${esc(l.summary)}">${conf ? "Tap Again" : "✕"}</button></span></div>`;
+    return `<div id="sedit" style="margin-top:10px">${this._logList(F_LOG, [l], { tanksById: m.tanksById, hideTank: true })}${del}</div>`;
   }
   _searchResultsHtml(q) {
     const m = this._model(), res = searchModel(m, q);
@@ -5653,7 +5754,9 @@ class FishRoomCard extends RoomCardBase {
     this._restore(snap);
     this._edPut(edKeep);
     this._bind(t, buyCfg, saleCfg, tanks, live);
-    this._phBind(); this._phFill(); this._phViewer();
+    // Edit Entry: a new What Happened redraws the editor with that kind's boxes (a Treatment's Days)
+    this.shadowRoot.getElementById("le_type")?.addEventListener("change", (e) => { this._state.leType = { uid: this._state.editLog, v: e.target.value }; this._render(); });
+    this._phBind(); this._phRekeyMerged(); this._phFill(); this._phViewer();
     // a popup just closed: the rest of a double tap on its Save must not open what was underneath
     if (hadModal && !this.shadowRoot.getElementById("ov")) this._shieldUntil = Date.now() + 450;
   }
@@ -5862,7 +5965,7 @@ class FishRoomCard extends RoomCardBase {
       for (const f of F_FIELDS[ev] || []) {
         const val = f === "what" && usePick ? (v("f_what_sel") === "__other__" ? v("f_what") : v("f_what_sel")) : v(`f_${f}`);
         if (!val) continue;
-        if (F_NUM.includes(f)) { const x = readNum(val, this._numKind(f), this._numLabel(f)); if (x.err) { this._toast(x.err); return; } d[f] = x.v; }
+        if (F_NUM.includes(f)) { const x = readNum(val, this._numKind(f, ev), this._numLabel(f)); if (x.err) { this._toast(x.err); return; } d[f] = x.v; }
         else d[f] = val;
       }
       if (ev === "dose" && !d.what) { this._refuse("Type The Product"); return; }

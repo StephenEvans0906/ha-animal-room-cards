@@ -246,7 +246,7 @@
       // photos live on the phone only (IndexedDB), so they are put back after the lists, and say so if that fails
       let photoNote = "";
       if (photoList.length) {
-        try { if (!(window.ARC && window.ARC.photos && window.ARC.photos.available())) throw new Error("this phone can't keep photos"); const n = await window.ARC.photos.restore(photoList); photoNote = ` ${plural(n, "photo")} restored.`; }
+        try { if (!(window.ARC && window.ARC.photos && window.ARC.photos.available())) throw new Error("this phone can't keep photos"); const n = await window.ARC.photos.restore(photoList); const big = (window.ARC.photos.lastRestore || {}).tooBig || 0; photoNote = ` ${plural(n, "photo")} restored.${big ? ` ⚠️ ${big} Photo${big === 1 ? "" : "s"} Too Big To Restore.` : ""}`; }
         catch (e) { photoNote = ` ⚠️ Couldn't restore the photos: ${(e && e.message) || e}.`; }
       }
       if (local) local.notify();

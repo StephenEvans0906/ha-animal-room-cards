@@ -157,16 +157,33 @@
     else if (lp && lp.length) {
       const wp = wpl || [], updOf = (x) => (Number.isFinite(+x.upd) ? +x.upd : 0);
       const theirs = new Map(lp.filter((y) => obj(y) && y.id != null).map((y) => [String(y.id), y]));
-      const seen = new Set();
+      const seen = new Set(), arr = (v) => (Array.isArray(v) ? v : []), uniq = (l) => [...new Set(l.map(String))];
+      // two versions of one plant (k gives the id): the newer `upd` wins (a tie keeps k), with both versions' merged
+      // `ids` and past `names` kept (a stale copy from before a merge can't undo it). When the older one holds a merge
+      // the newer doesn't know (ids it lacks), the merged-in cells are kept too.
+      const fold = (k, o) => {
+        const nw = updOf(o) > updOf(k) ? o : k, ol = nw === k ? o : k, r = { ...nw, id: k.id };
+        const ids = uniq([...arr(k.ids), ...arr(o.ids), o.id]).filter((i) => i !== String(k.id));
+        if (ids.length) r.ids = ids; else delete r.ids;
+        const names = uniq([...arr(k.names), ...arr(o.names), k.name, o.name].filter((n) => n != null && n !== "")).filter((n) => n !== String(r.name));
+        if (names.length) r.names = names; else delete r.names;
+        const nIds = new Set(arr(nw.ids).map(String));
+        if (arr(ol.ids).some((i) => !nIds.has(String(i)))) r.cells = uniq([...arr(nw.cells), ...arr(ol.cells)]);
+        return r;
+      };
       let next = wp.map((x) => {
         if (!obj(x) || x.id == null) return x;
         const id = String(x.id), y = theirs.get(id); seen.add(id);
-        return y && updOf(y) > updOf(x) ? y : x;
+        return y && obj(y) ? fold(x, y) : x;
       });
       for (const y of lp) if (obj(y) && y.id != null && !seen.has(String(y.id))) { seen.add(String(y.id)); next.push(y); }
-      // a plant merged into another (its id in that one's `ids`) stays merged
-      const alias = new Set(next.flatMap((x) => (obj(x) && Array.isArray(x.ids) ? x.ids.map(String) : [])));
-      next = mergePlants(next.filter((x) => !(obj(x) && x.id != null && alias.has(String(x.id))))).list;
+      // a plant merged into another (its id in that one's `ids`) stays merged: it is the same plant, so an edit made on
+      // that copy since (newer `upd`: a rename, a removal, a new cell) goes onto the kept plant instead of being dropped
+      const keptOf = new Map();
+      next.forEach((x, i) => { if (obj(x) && x.id != null) for (const a of arr(x.ids).map(String)) if (a !== String(x.id) && !keptOf.has(a)) keptOf.set(a, i); });
+      const dropAt = new Set();
+      next.forEach((x, i) => { if (!obj(x) || x.id == null || !keptOf.has(String(x.id))) return; const j = keptOf.get(String(x.id)); if (j === i || dropAt.has(j)) return; next[j] = fold(next[j], x); dropAt.add(i); });
+      next = mergePlants(next.filter((x, i) => !dropAt.has(i))).list;
       if (JSON.stringify(next) !== JSON.stringify(wp) || !wpl) { out.plants2 = next; changed = true; }
     }
     return changed ? { ...win, description: JSON.stringify(out) } : null;
