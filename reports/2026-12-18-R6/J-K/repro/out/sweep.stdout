@@ -1,0 +1,182 @@
+{
+ "rows": 21,
+ "firstTouch": [],
+ "editTankNoop": null,
+ "deletes": {
+  "total": 239,
+  "sameAsOld": 221,
+  "refused": [],
+  "differCount": 18,
+  "differ": [
+   {
+    "entry": "2024-12-18 · Community 75g · Added · Corydoras · 6 · $30 (no fx)",
+    "newRules": [],
+    "oldRules": [
+     "Community 75g / Corydoras: 4 -> 0"
+    ],
+    "oldKept": null
+   },
+   {
+    "entry": "2025-02-16 · Betta 5g · Added · Nerite Snail · 2 · $6 (no fx)",
+    "newRules": [],
+    "oldRules": [
+     "Betta 5g / Nerite Snail: 5 -> 3"
+    ],
+    "oldKept": null
+   },
+   {
+    "entry": "2025-03-05 · Community 75g · Count · Cardinals · 9 (no fx)",
+    "newRules": [
+     "Community 75g / Cardinal Tetra: 6 -> 8"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2025-03-15 · Community 75g · Loss · Cardinals · 1 (no fx)",
+    "newRules": [
+     "Community 75g / Cardinal Tetra: 6 -> 7"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2025-04-17 · Quarantine 10g · Added · Neon Tetra · 10 · $20 (no fx)",
+    "newRules": [],
+    "oldRules": [
+     "Quarantine 10g / Neon Tetra: 7 -> 0"
+    ],
+    "oldKept": null
+   },
+   {
+    "entry": "2025-05-01 · Community 75g · Loss · Cardinals · 1 (no fx)",
+    "newRules": [
+     "Community 75g / Cardinal Tetra: 6 -> 7"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2025-12-08 · Quarantine 10g · Added · Neon Tetra · 6 · $16 (no fx)",
+    "newRules": [
+     "Quarantine 10g / Neon Tetra: 7 -> 5"
+    ],
+    "oldRules": [
+     "Quarantine 10g / Neon Tetra: 7 -> 1"
+    ],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-03-30 · Community 75g · Count · Neon tetra · 31 (no fx) (voice)",
+    "newRules": [
+     "Community 75g / Neon Tetra: 28 -> 29"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-04-19 · Shrimp Rack 2 · Count · Blue Dream Shrimp · 47 (no fx)",
+    "newRules": [
+     "Shrimp Rack 2 / Blue Dream Shrimp: 31 -> 30"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-05-08 · Betta 5g · Added · Nerite Snail · 3 · $29 (no fx)",
+    "newRules": [
+     "Betta 5g / Nerite Snail: 5 -> 3"
+    ],
+    "oldRules": [
+     "Betta 5g / Nerite Snail: 5 -> 2"
+    ],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-05-16 · Planted 40B · Count · Nerites · 7 (no fx)",
+    "newRules": [
+     "Planted 40B / Nerites: 4 -> 6"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-08-13 · Shrimp Rack 2 · Sale · blue dream · 7 · $50 (no fx) (voice)",
+    "newRules": [
+     "Shrimp Rack 2 / Blue Dream Shrimp: 31 -> 38"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-08-14 · Community 75g · Count · Platy · 5 (no fx)",
+    "newRules": [
+     "Community 75g / Platy: 4 -> 5"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-08-18 · Cichlid 55 · Loss · apisto · 1 (no fx) (voice)",
+    "newRules": [
+     "Cichlid 55 / Apistogramma: 43 -> 44"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-08-25 · Planted 40B · Count · Harlequin Rasbora · 6 (no fx)",
+    "newRules": [
+     "Planted 40B / Harlequin Rasbora: 6 -> 7"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-10-05 · Cichlid 55 · Birth · apisto · 7 (no fx) (voice)",
+    "newRules": [
+     "Cichlid 55 / Apistogramma: 43 -> 36"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-10-12 · Pond Tub · Count · Ricefish · 46 (no fx)",
+    "newRules": [
+     "Pond Tub / Ricefish: 50 -> 42"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   },
+   {
+    "entry": "2026-12-18 · Guppy Grow-out · Count · Guppy · 30",
+    "newRules": [
+     "Guppy Grow-out / Guppy: 30 -> 27"
+    ],
+    "oldRules": [],
+    "oldKept": null
+   }
+  ]
+ },
+ "editCount": {
+  "total": 239,
+  "ok": 235,
+  "refused": {
+   "Only N <row> On <date>": {
+    "n": 4,
+    "examples": [
+     "2025-05-18 · Quarantine 10g · Loss · Neon Tetra · 1",
+     "2025-12-13 · Old 29g · Moved Out · Platy · 8",
+     "2026-04-12 · Betta 5g · Loss · Betta · 1",
+     "2026-04-12 · Betta 5g · Loss · Nerite Snail · 5"
+    ]
+   }
+  },
+  "movedOtherRows": []
+ },
+ "editDate": {
+  "total": 239,
+  "ok": 239,
+  "refused": {}
+ }
+}

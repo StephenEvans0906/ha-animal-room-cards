@@ -1,0 +1,18 @@
+seeds 200 (from 1000), up to 300 steps each, 59426 steps run, 198 seeds clean
+
+[1x, seed 1062] row-missing | count move et-text del
+  0. start: two empty tanks
+  1. A: count Guppy 1
+  2. move Guppy 1 A→B
+  3. B: Edit Tank Guppy = "lots"
+  4. delete entry of step 2 (2nd half)
+  => [{"kind":"row-missing","tank":"Tank B","what":"Guppy","oracle":"lots"}]
+
+[1x, seed 1155] row-missing | added et-rename move* et-text del
+  0. start: two empty tanks
+  1. B: added Guppy 1
+  2. B: Edit Tank rename Guppy → Guppy Prime
+  3. move Guppy Prime 1 B→A dated tomorrow
+  4. A: Edit Tank Guppy Prime = "lots"
+  5. delete entry of step 3 (2nd half)
+  => [{"kind":"row-missing","tank":"Tank A","what":"Guppy Prime","oracle":"lots"}]

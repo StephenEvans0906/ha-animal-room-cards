@@ -1,0 +1,11 @@
+WRONG old row with an older Count, app Sale 5: null · 2026-12-18 · T · Sale · Cherry Shrimp · 5 · $10   (want "lots")
+WRONG old row with an older Count, app Added 5: 5 · 2026-12-18 · T · Added · Cherry Shrimp · 5   (want "lots")
+WRONG old row with an older Count, app Loss 1: null · 2026-12-18 · T · Loss · Cherry Shrimp · 1   (want "lots")
+WRONG old row with an older Count, delete the old Birth 7: null · 2025-06-01 · birth · Cherry Shrimp · 7   (want "lots")
+WRONG old row with an older Count, delete the old Added 20: null · 2025-01-01 · added · Cherry Shrimp · 20   (want "lots")
+WRONG old row with an older Count, Edit Entry: old Birth 7 -> 8: null · 2025-06-01 · birth · Cherry Shrimp · 7   (want "lots")
+WRONG old row with an older Count, Edit Entry: old Birth date -1 day: null · 2025-06-01 · birth · Cherry Shrimp · 7   (want "lots")
+OK    old row with an older Count, recount (after a sync): "lots" · Nothing To Recount
+WRONG old row, phone Sale 5, sync: phone null | HA null · notes []   (want "lots" on both)
+WRONG Count 40, then Edit Tank 'lots', then app Sale 5: after Edit Tank "lots" · after Sale 35 · 2026-12-18 · T · Sale · Cherry Shrimp · 5 · $10   (want "lots" after both)
+WRONG old row: Count 40, then delete that Count: 40 then null · 2026-12-18 · T · Count · Cherry Shrimp · 40   (want 40 then "lots")

@@ -1,0 +1,48 @@
+WRONG phone Sale and dashboard Added at different times: same textAt: false   (want true)
+      phone 1797609601000 · dashboard 1797609604000 · last old ts 1780340400004
+WRONG   textAt is just after the old history: 1797609601000   (want 1780340400005)
+WRONG   whole base the same on both: false   (want true)
+      phone {"rid":"r-t-cherryshrimp","n":null,"ids":["e1","e2","e3","e4"],"eff":{"e1":20,"e2":null,"e3":7,"e4":-5},"sig":{"e1":"added|20|2025-01-01|Cherry Shrimp|t","e2":"count|21|2025-02-01|Cherry Shrimp|t","e3":"birth|7|2025-06-01|Cherry Shrimp|t","e4":"sale|5|2026-06-01|Cherry Shrimp|t"},"own":["e1","e2","e3","e4"],"text":"lots","textAt":1797609601000}
+OK    phone Edit Tank (other field; makes no base), dashboard Sale: phone has no base: "phone base null"
+      phone null · dashboard 1797609606000
+OK    Count 40: 40
+OK      delete it: "lots"
+      2026-12-18 · T · Count · Cherry Shrimp · 40
+OK      Edit Tank 'heaps': "heaps"
+      textAt 1797609609000
+OK      then Count 12 dated 2025-01-01 (logged after the text): 40
+      2025-01-01 · T · Count · Cherry Shrimp · 12 | note: Count Of 12 On 2025-01-01, Plus 4 Later Entries: 40
+OK      then delete the Count 40 (text typed after it stays): "heaps"
+      2026-12-18 · T · Count · Cherry Shrimp · 40
+WRONG two devices: phone Count 40, dashboard Sale 5, sync: "lots | lots"   (want "35 | 35")
+      notes []
+OK      then dashboard deletes the Count 40, sync: "\"lots\" | \"lots\""
+      notes []
+WRONG two devices: dashboard Added 2, phone Count 40 dated 2025-03-01, sync: "42 | 42"   (want "44 | 44")
+      notes ["Recounted Cherry Shrimp In T: 40 → 42"]
+OK    phone Count 40, sync, dashboard Loss 2, sync: "38 | 38"
+      notes []
+OK    phone Count 40, dashboard Edit Tank notes (newer tank record), sync: "40 | 40"
+      notes ["Recounted Cherry Shrimp In T: lots → 40"] · phone textAt 1797609624000 · dashboard 1797609624000
+OK      then dashboard Sale 5, sync: "35 | 35"
+      notes []
+WRONG old 'lots' row: live start, nothing frozen: "n null, ids [\"e29\",\"e30\",\"e31\",\"e32\"]"   (want "n 1, ids []")
+      base {"rid":"r-t-cherryshrimp","n":null,"ids":["e29","e30","e31","e32"],"eff":{"e29":20,"e30":null,"e31":7,"e32":-5},"sig":{"e29":"added|20|2025-01-01|Cherry Shrimp|t","e30":"count|21|2025-02-01|Cherry Shrimp|t","e31":"birth|7|2025-06-01|Cherry Shrimp|t","e32":"sale|5|2026-06-01|Cherry Shrimp|t"},"own":["e29","e30","e31","e32"],"text":"lots","textAt":1797609630000}
+OK    old 'lots' row showing 'lots': Sale 50: "lots"
+      2026-12-18 · T · Sale · Cherry Shrimp · 50 · $1
+WRONG old 'lots' row: Loss 30 dated 2025-03-01 (its old Count 21 is on 2025-02-01): "lots"   (want "Only 21 Cherry Shrimp On 2025-03-01")
+      2025-03-01 · T · Loss · Cherry Shrimp · 30
+WRONG old 'lots' row: Count 30 dated 2026-01-01: 30   (want 25)
+      2026-01-01 · T · Count · Cherry Shrimp · 30
+WRONG   then Loss 5 dated 2026-03-01 (30 there): 25   (want 20)
+      2026-03-01 · T · Loss · Cherry Shrimp · 5
+WRONG   then Loss 25 today (25 there): 5   (want 0)
+      2026-12-18 · T · Loss · Cherry Shrimp · 25
+OK      then delete it: "lots"
+      2026-01-01 · T · Count · Cherry Shrimp · 30
+OK    'lots' row, no old Count (hidden 17): Sale 20: "lots"
+      2026-12-18 · T · Sale · Cherry Shrimp · 20 · $1
+WRONG   Count 50 dated 2025-02-01 (before the old Loss 3): 50   (want 47)
+      2025-02-01 · T · Count · Cherry Shrimp · 50
+OK    '(was 4)' start negative: lots row vs number row, Loss 11 dated 2025-01-15: "lots: saved · number: saved"
+      lots base n null · number base n 2

@@ -1,0 +1,20 @@
+[
+ {
+  "scenario": "A normal upgrade",
+  "plan": null,
+  "msg": "",
+  "ha_detail": "Last sync: nothing to change. Cleaned: 1 tank from Home Assistant (Betta 5g) had values Siphon can't use (negative or odd numbers, long names); they were fixed on this phone. Synced 3:04 PM. In Home Assistant: 11 active, 1 archived · 6 deletion records.",
+  "toasts": [],
+  "bettaPhone": 0,
+  "bettaHA": -3
+ },
+ {
+  "scenario": "B first sync",
+  "plan": "First sync. This is what it will do:\n• Home Assistant: no changes\n• This phone: 1 tank changed\n• 1 record changed on both sides: the newer edit wins\n• Cleaned: 1 tank from Home Assistant (Betta 5g) had values Siphon can't use (negative or odd numbers, long names); they were fixed on this phone\nIf it changes or removes anything on this phone, a copy of the phone is saved first.",
+  "msg": "✅ Synced. Home Assistant no changes; this phone 1 tank changed. Cleaned: 1 tank from Home Assistant (Betta 5g) had values Siphon can't use (negative or odd numbers, long names); they were fixed on this phone.",
+  "ha_detail": "Last sync: nothing to change. Cleaned: 1 tank from Home Assistant (Betta 5g) had values Siphon can't use (negative or odd numbers, long names); they were fixed on this phone. Synced 3:04 PM. In Home Assistant: 11 active, 1 archived · 6 deletion records.",
+  "toasts": [],
+  "bettaPhone": 0,
+  "bettaHA": -3
+ }
+]

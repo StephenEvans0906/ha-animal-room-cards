@@ -1,0 +1,10 @@
+OK    fish_log Loss dated 2026-02-30: REFUSED ⚠️ Not A Real Date: 2026-02-30 -> Neon 9
+OK    fish_log Loss dated 2026-02-29 (not a leap year): REFUSED ⚠️ Not A Real Date: 2026-02-29 -> Neon 9
+OK    fish_log Note dated 2026-04-31: REFUSED ⚠️ Not A Real Date: 2026-04-31 -> Neon 9
+OK    fish_log Water change dated 2026-13-01: REFUSED ⚠️ Not A Real Date: 2026-13-01 -> Neon 9
+OK    fish_log Loss dated 2028-02-29 (leap year): 2028-02-29 · T · Loss · Neon · 1 -> Neon 8
+OK    fish_edit date -> 2026-02-30: REFUSED ⚠️ Not A Real Date: 2026-02-30 -> Neon 9
+OK    fish_move dated 2026-02-30: REFUSED ⚠️ Not A Real Date: 2026-02-30 -> Neon 9
+OK    fish_edit the voice entry dated 2026-02-30: date -> 2026-02-28: 2026-02-30 · loss · Neon · 1 -> Neon 9
+OK    fish_edit the voice entry dated 2026-02-30: count only: 2026-02-30 · loss · Neon · 1 -> Neon 8
+OK    fish_log_remove the voice entry dated 2026-02-30: 2026-02-30 · loss · Neon · 1 -> Neon 10

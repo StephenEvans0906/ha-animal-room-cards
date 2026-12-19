@@ -1,0 +1,15 @@
+D1 delete frozen Count: phone base {"rid":"r-a-neon","n":10,"ids":[],"off":-3,"at":{"date":"2026-12-09","ts":1796868000000},"own":["oC","oS"]}
+ok   D1 delete frozen Count (same as on one device): got "Neon=3" want "Neon=3"
+D2 edit frozen Sale 3->1: phone base {"rid":"r-a-neon","n":10,"ids":[],"off":-3,"at":{"date":"2026-12-09","ts":1796868000000},"own":["oC","oS"]}
+ok   D2 edit frozen Sale 3->1 (same as on one device): got "Neon=5" want "Neon=5"
+D3 move frozen Sale to B: phone base {"rid":"r-a-neon","n":10,"ids":[],"off":-3,"at":{"date":"2026-12-09","ts":1796868000000},"own":["oC","oS"]}
+ok   D3 move frozen Sale to B (same as on one device): got "Neon=3" want "Neon=3"
+D4 frozen Sale -> Added: phone base {"rid":"r-a-neon","n":10,"ids":[],"off":-3,"at":{"date":"2026-12-09","ts":1796868000000},"own":["oC","oS"]}
+ok   D4 frozen Sale -> Added (same as on one device): got "Neon=9" want "Neon=9"
+BAD  D5 frozen before this build (no eff): delete + Loss: got "Neon=5" want "Neon=4"
+H1 rids: 🐠🐸:r-a-u2qsg.2qt4 | 🐡🐙:r-a-u2qsh.2qs9
+H1 notes ["Brought Back 🐠🐸 In A"]
+ok   H1 both kinds: got "🐡🐙=2, 🐠🐸=3" want "🐡🐙=2, 🐠🐸=3"
+H2 one device: 🐠🐸=3, 🐡🐙=2 🐠🐸:r-a-u2qsg.2qt4 🐡🐙:r-a-u2qsh.2qs9
+H3 rids: 🦐🦀:r-a-u2rv4.2ruo 🦑🧡:- | 🦐🦀:- 🦑🧡:r-a-u2rv5.2rxd
+ok   H3: got "🦐🦀=9, 🦑🧡=4" want "🦐🦀=9, 🦑🧡=4"

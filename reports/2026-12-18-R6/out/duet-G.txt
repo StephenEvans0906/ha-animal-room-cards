@@ -1,0 +1,220 @@
+TZ=America/Phoenix, clock 2026-12-18T19:00:00.000Z
+PASS  start: both cards show the same tanks
+INFO  Quick 💧 30% WC
+        app toast:  ["✅ Logged: Fri, Dec 18 · Main 40 · Water Change · 30%"]
+        dash toast: ["✅ Logged: Fri, Dec 18 · Main 40 · Water Change · 30%"]
+PASS  Quick 💧 30% WC: same toast
+PASS  Quick 💧 30% WC: same lists written
+PASS  Quick 💧 30% WC: same tiles
+PASS  Quick 💧 30% WC: same popup
+INFO  Log Loss: Neon Tetra ×1
+        app toast:  ["✅ Logged: Fri, Dec 18 · Main 40 · Loss · Neon Tetra · 1"]
+        dash toast: ["✅ Logged: Fri, Dec 18 · Main 40 · Loss · Neon Tetra · 1"]
+PASS  Log Loss: Neon Tetra ×1: same toast
+PASS  Log Loss: Neon Tetra ×1: same lists written
+PASS  Log Loss: Neon Tetra ×1: same tiles
+PASS  Log Loss: Neon Tetra ×1: same popup
+INFO  Log Loss with no count (refusal)
+        app toast:  ["✅ Logged: Fri, Dec 18 · Main 40 · Loss · Neon Tetra · Count Not Changed"]
+        dash toast: ["✅ Logged: Fri, Dec 18 · Main 40 · Loss · Neon Tetra · Count Not Changed"]
+PASS  Log Loss with no count (refusal): same toast
+PASS  Log Loss with no count (refusal): same lists written
+PASS  Log Loss with no count (refusal): same tiles
+PASS  Log Loss with no count (refusal): same popup
+INFO  Log Loss of 50 Corydoras (more than there are)
+        app toast:  ["⚠️ Only 6 Corydoras In Main 40"]
+        dash toast: ["⚠️ Only 6 Corydoras In Main 40"]
+PASS  Log Loss of 50 Corydoras (more than there are): same toast
+PASS  Log Loss of 50 Corydoras (more than there are): same lists written
+PASS  Log Loss of 50 Corydoras (more than there are): same tiles
+PASS  Log Loss of 50 Corydoras (more than there are): same popup
+INFO  Log Added: Cherry Shrimp ×5, $20
+        app toast:  ["✅ Logged: Fri, Dec 18 · Main 40 · Added · Cherry Shrimp · 5 · $20 · Cherry Shrimp added to this tank's livestock"]
+        dash toast: ["✅ Logged: Fri, Dec 18 · Main 40 · Added · Cherry Shrimp · 5 · $20 · Cherry Shrimp added to this tank's livestock"]
+PASS  Log Added: Cherry Shrimp ×5, $20: same toast
+PASS  Log Added: Cherry Shrimp ×5, $20: same lists written
+PASS  Log Added: Cherry Shrimp ×5, $20: same tiles
+PASS  Log Added: Cherry Shrimp ×5, $20: same popup
+INFO  Log Test: pH 7.2
+        app toast:  ["✅ Logged: Fri, Dec 18 · Main 40 · Test · pH 7.2"]
+        dash toast: ["✅ Logged: Fri, Dec 18 · Main 40 · Test · pH 7.2"]
+PASS  Log Test: pH 7.2: same toast
+PASS  Log Test: pH 7.2: same lists written
+PASS  Log Test: pH 7.2: same tiles
+PASS  Log Test: pH 7.2: same popup
+INFO  Log Birth backdated 3 days: Corydoras ×4
+        app toast:  ["✅ Logged: Tue, Dec 15 · Main 40 · Birth · Corydoras · 4"]
+        dash toast: ["✅ Logged: Tue, Dec 15 · Main 40 · Birth · Corydoras · 4"]
+PASS  Log Birth backdated 3 days: Corydoras ×4: same toast
+PASS  Log Birth backdated 3 days: Corydoras ×4: same lists written
+PASS  Log Birth backdated 3 days: Corydoras ×4: same tiles
+PASS  Log Birth backdated 3 days: Corydoras ×4: same popup
+INFO  Log Count: Neon Tetra = 7
+        app toast:  ["✅ Logged: Fri, Dec 18 · Main 40 · Count · Neon Tetra · 7"]
+        dash toast: ["✅ Logged: Fri, Dec 18 · Main 40 · Count · Neon Tetra · 7"]
+PASS  Log Count: Neon Tetra = 7: same toast
+PASS  Log Count: Neon Tetra = 7: same lists written
+PASS  Log Count: Neon Tetra = 7: same tiles
+PASS  Log Count: Neon Tetra = 7: same popup
+INFO  Sale from the header: 2 Neon Tetra for $6
+        app toast:  ["✅ Logged: Fri, Dec 18 · Main 40 · Sale · Neon Tetra · 2 · $6"]
+        dash toast: ["✅ Logged: Fri, Dec 18 · Main 40 · Sale · Neon Tetra · 2 · $6"]
+PASS  Sale from the header: 2 Neon Tetra for $6: same toast
+PASS  Sale from the header: 2 Neon Tetra for $6: same lists written
+PASS  Sale from the header: 2 Neon Tetra for $6: same tiles
+PASS  Sale from the header: 2 Neon Tetra for $6: same popup
+INFO  Purchase from the header: Filter Media $15.50
+        app toast:  ["✅ Logged: Fri, Dec 18 · General · Purchase · Filter Media · $15.50"]
+        dash toast: ["✅ Logged: Fri, Dec 18 · General · Purchase · Filter Media · $15.50"]
+PASS  Purchase from the header: Filter Media $15.50: same toast
+PASS  Purchase from the header: Filter Media $15.50: same lists written
+PASS  Purchase from the header: Filter Media $15.50: same tiles
+PASS  Purchase from the header: Filter Media $15.50: same popup
+INFO  Move 2 Corydoras to QT 10
+        app toast:  ["✅ Moved 2 Corydoras To QT 10"]
+        dash toast: ["✅ Moved 2 Corydoras To QT 10"]
+PASS  Move 2 Corydoras to QT 10: same toast
+PASS  Move 2 Corydoras to QT 10: same lists written
+PASS  Move 2 Corydoras to QT 10: same tiles
+PASS  Move 2 Corydoras to QT 10: same popup
+INFO  Edit Entry: the Loss count 1 → 2
+        app toast:  ["✅ Saved: Fri, Dec 18 · Main 40 · Loss · Neon Tetra · 2"]
+        dash toast: ["✅ Saved: Fri, Dec 18 · Main 40 · Loss · Neon Tetra · 2"]
+PASS  Edit Entry: the Loss count 1 → 2: same toast
+PASS  Edit Entry: the Loss count 1 → 2: same lists written
+PASS  Edit Entry: the Loss count 1 → 2: same tiles
+PASS  Edit Entry: the Loss count 1 → 2: same popup
+INFO  Edit Tank: WC every 10 days, Corydoras count by hand 8 → 9
+        app toast:  ["✅ Saved Main 40 · Count Logged"]
+        dash toast: ["✅ Saved Main 40 · Count Logged"]
+PASS  Edit Tank: WC every 10 days, Corydoras count by hand 8 → 9: same toast
+PASS  Edit Tank: WC every 10 days, Corydoras count by hand 8 → 9: same lists written
+PASS  Edit Tank: WC every 10 days, Corydoras count by hand 8 → 9: same tiles
+PASS  Edit Tank: WC every 10 days, Corydoras count by hand 8 → 9: same popup
+INFO  Delete the Birth entry (two taps)
+        app toast:  ["🗑️ Deleted: Tue, Dec 15 · Main 40 · Birth · Corydoras · 4 · Corydoras Count Kept: A Later Count Sets It"]
+        dash toast: ["🗑️ Deleted: Tue, Dec 15 · Main 40 · Birth · Corydoras · 4 · Corydoras Count Kept: A Later Count Sets It"]
+PASS  Delete the Birth entry (two taps): same toast
+PASS  Delete the Birth entry (two taps): same lists written
+PASS  Delete the Birth entry (two taps): same tiles
+PASS  Delete the Birth entry (two taps): same popup
+INFO  Edit Tank: rename Main 40 → Main 40 Gal
+        app toast:  ["✅ Saved Main 40 Gal"]
+        dash toast: ["✅ Saved Main 40 Gal"]
+PASS  Edit Tank: rename Main 40 → Main 40 Gal: same toast
+PASS  Edit Tank: rename Main 40 → Main 40 Gal: same lists written
+PASS  Edit Tank: rename Main 40 → Main 40 Gal: same tiles
+PASS  Edit Tank: rename Main 40 → Main 40 Gal: same popup
+INFO  Log WC on the renamed tank
+        app toast:  ["✅ Logged: Fri, Dec 18 · Main 40 Gal · Water Change · 20%"]
+        dash toast: ["✅ Logged: Fri, Dec 18 · Main 40 Gal · Water Change · 20%"]
+PASS  Log WC on the renamed tank: same toast
+PASS  Log WC on the renamed tank: same lists written
+PASS  Log WC on the renamed tank: same tiles
+PASS  Log WC on the renamed tank: same popup
+INFO  Edit Tank: rename to QT 10 (taken, refusal)
+        app toast:  ["⚠️ Not Saved: QT 10 already exists"]
+        dash toast: ["⚠️ Not Saved: QT 10 already exists"]
+PASS  Edit Tank: rename to QT 10 (taken, refusal): same toast
+PASS  Edit Tank: rename to QT 10 (taken, refusal): same lists written
+PASS  Edit Tank: rename to QT 10 (taken, refusal): same tiles
+PASS  Edit Tank: rename to QT 10 (taken, refusal): same popup
+INFO  Delete the Move-out entry (two taps)
+        app toast:  ["🗑️ Deleted The Move: 2 Corydoras Back In Main 40 Gal"]
+        dash toast: ["🗑️ Deleted The Move: 2 Corydoras Back In Main 40 Gal"]
+PASS  Delete the Move-out entry (two taps): same toast
+PASS  Delete the Move-out entry (two taps): same lists written
+PASS  Delete the Move-out entry (two taps): same tiles
+PASS  Delete the Move-out entry (two taps): same popup
+INFO  Archive QT 10 (two taps)
+        app toast:  ["✅ Archived QT 10"]
+        dash toast: ["✅ Archived QT 10"]
+PASS  Archive QT 10 (two taps): same toast
+PASS  Archive QT 10 (two taps): same lists written
+PASS  Archive QT 10 (two taps): same tiles
+PASS  Archive QT 10 (two taps): same popup
+INFO  end state: Main 40 Gal [["Neon Tetra",5],["Corydoras",9],["Cherry Shrimp",5]]; QT 10 [] archived; 11 log entries, 3 deletion markers
+INFO  fish_log {"tank":"t1","type":"loss","what":"Neon Tetra","count":1}: 2 writes (update tanks, add log)
+PASS  cut fish_log at write 1/2 (refused): lists as before
+PASS  cut fish_log at write 1/2 (refused): says "Nothing changed."
+PASS  cut fish_log at write 2/2 (refused): lists as before
+PASS  cut fish_log at write 2/2 (refused): says "Nothing changed."
+PASS  cut fish_log at write 1/2 (done, reply lost): lists as before
+PASS  cut fish_log at write 1/2 (done, reply lost): says "Nothing changed."
+PASS  cut fish_log at write 2/2 (done, reply lost): lists as before
+PASS  cut fish_log at write 2/2 (done, reply lost): says "Nothing changed."
+PASS  fish_log: lists can't be read → no writes, "Nothing changed."
+INFO  fish_log {"tank":"t1","type":"sale","what":"Neon Tetra","count":2,"price":6}: 2 writes (update tanks, add log)
+PASS  cut fish_log at write 1/2 (refused): lists as before
+PASS  cut fish_log at write 1/2 (refused): says "Nothing changed."
+PASS  cut fish_log at write 2/2 (refused): lists as before
+PASS  cut fish_log at write 2/2 (refused): says "Nothing changed."
+PASS  cut fish_log at write 1/2 (done, reply lost): lists as before
+PASS  cut fish_log at write 1/2 (done, reply lost): says "Nothing changed."
+PASS  cut fish_log at write 2/2 (done, reply lost): lists as before
+PASS  cut fish_log at write 2/2 (done, reply lost): says "Nothing changed."
+PASS  fish_log: lists can't be read → no writes, "Nothing changed."
+INFO  fish_move {"from":"t1","to":"t2","what":"Corydoras","count":2}: 4 writes (update tanks, add log, update tanks, add log)
+PASS  cut fish_move at write 1/4 (refused): lists as before
+PASS  cut fish_move at write 1/4 (refused): says "Nothing changed."
+PASS  cut fish_move at write 2/4 (refused): lists as before
+PASS  cut fish_move at write 2/4 (refused): says "Nothing changed."
+PASS  cut fish_move at write 3/4 (refused): lists as before
+PASS  cut fish_move at write 3/4 (refused): says "Nothing changed."
+PASS  cut fish_move at write 4/4 (refused): lists as before
+PASS  cut fish_move at write 4/4 (refused): says "Nothing changed."
+PASS  cut fish_move at write 1/4 (done, reply lost): lists as before
+PASS  cut fish_move at write 1/4 (done, reply lost): says "Nothing changed."
+PASS  cut fish_move at write 2/4 (done, reply lost): lists as before
+PASS  cut fish_move at write 2/4 (done, reply lost): says "Nothing changed."
+PASS  cut fish_move at write 3/4 (done, reply lost): lists as before
+PASS  cut fish_move at write 3/4 (done, reply lost): says "Nothing changed."
+PASS  cut fish_move at write 4/4 (done, reply lost): lists as before
+PASS  cut fish_move at write 4/4 (done, reply lost): says "Nothing changed."
+PASS  fish_move: lists can't be read → no writes, "Nothing changed."
+INFO  fish_tank_update {"tank":"t1","changes":{"name":"Main 50","wcDays":5}}: 1 writes (update tanks)
+PASS  cut fish_tank_update at write 1/1 (refused): lists as before
+PASS  cut fish_tank_update at write 1/1 (refused): says "Nothing changed."
+PASS  cut fish_tank_update at write 1/1 (done, reply lost): lists as before
+PASS  cut fish_tank_update at write 1/1 (done, reply lost): says "Nothing changed."
+PASS  fish_tank_update: lists can't be read → no writes, "Nothing changed."
+INFO  fish_log_remove {"id":"l0"}: 3 writes (remove log, add deleted, update tanks)
+PASS  cut fish_log_remove at write 1/3 (refused): lists as before
+PASS  cut fish_log_remove at write 1/3 (refused): says "Nothing changed."
+PASS  cut fish_log_remove at write 2/3 (refused): lists as before
+PASS  cut fish_log_remove at write 2/3 (refused): says "Nothing changed."
+PASS  cut fish_log_remove at write 3/3 (refused): lists as before
+PASS  cut fish_log_remove at write 3/3 (refused): says "Nothing changed."
+PASS  cut fish_log_remove at write 1/3 (done, reply lost): lists as before
+PASS  cut fish_log_remove at write 1/3 (done, reply lost): says "Nothing changed."
+PASS  cut fish_log_remove at write 2/3 (done, reply lost): lists as before
+PASS  cut fish_log_remove at write 2/3 (done, reply lost): says "Nothing changed."
+PASS  cut fish_log_remove at write 3/3 (done, reply lost): lists as before
+PASS  cut fish_log_remove at write 3/3 (done, reply lost): says "Nothing changed."
+PASS  fish_log_remove: lists can't be read → no writes, "Nothing changed."
+INFO  connection gone from write 1/2 of fish_log: nothing saved; says "⚠️ Connection Lost: It May Not Have Saved. Check This Tank And The Log"
+FAIL  connection gone from write 1/2 of fish_log: the message matches what happened
+        nothing saved, says "⚠️ Connection Lost: It May Not Have Saved. Check This Tank And The Log"
+INFO  connection gone from write 2/2 of fish_log: part saved; says "Connection lost. Part of it was saved: check this tank and the log."
+PASS  connection gone from write 2/2 of fish_log: the message matches what happened
+INFO  connection gone from write 1/4 of fish_move: nothing saved; says "⚠️ Connection Lost: It May Not Have Saved. Check This Tank And The Log"
+FAIL  connection gone from write 1/4 of fish_move: the message matches what happened
+        nothing saved, says "⚠️ Connection Lost: It May Not Have Saved. Check This Tank And The Log"
+INFO  connection gone from write 2/4 of fish_move: part saved; says "Connection lost. Part of it was saved: check this tank and the log."
+PASS  connection gone from write 2/4 of fish_move: the message matches what happened
+INFO  connection gone from write 3/4 of fish_move: part saved; says "Connection lost. Part of it was saved: check this tank and the log."
+PASS  connection gone from write 3/4 of fish_move: the message matches what happened
+INFO  connection gone from write 4/4 of fish_move: part saved; says "Connection lost. Part of it was saved: check this tank and the log."
+PASS  connection gone from write 4/4 of fish_move: the message matches what happened
+INFO  first write lands, then the connection is gone (reply lost): part saved; says "⚠️ Connection Lost: It May Not Have Saved. Check This Tank And The Log"
+INFO  app: Edit Entry (Loss 1 → 2, a later Count keeps the number): toast after 128 ms: ["✅ Saved: Fri, Dec 18 · Main 40 · Loss · Neon Tetra · 2"]
+INFO  dash: Edit Entry (Loss 1 → 2, a later Count keeps the number): toast after 378 ms: ["✅ Saved: Fri, Dec 18 · Main 40 · Loss · Neon Tetra · 2"]
+INFO  Log form, dashboard write cut (reply lost): toast ["⚠️ Not Saved: Connection lost. Nothing changed."]; Log form still open: true
+PASS  Log form, cut save: a toast says it failed and that nothing changed
+INFO  R1: Log form (loss), connection gone from write 1: toast ["⚠️ Connection Lost: It May Not Have Saved. Check This Tank And The Log"]
+PASS  R1: Log form, connection gone from write 1: the toast says "Not Saved" once
+INFO  R1: Log form (birth), connection gone from write 1: toast ["⚠️ Connection Lost: It May Not Have Saved. Check This Tank And The Log"]
+PASS  R1: Log form, connection gone from write 1: the toast says "Not Saved" once
+
+137 passed, 2 failed
+EXIT 1

@@ -1,0 +1,9 @@
+seeds 200 (from 2000), up to 300 steps each, 59750 steps run, 199 seeds clean
+
+[1x, seed 2155] row-missing | added ee-tank et-text del
+  0. start (older data): A Neon 0, B Guppy 16, A Cherry Shrimp 5; old entries: #1 B loss "guppy" 2 41d back (case), #2 A loss "Neon" 2 27d back (oldfx, fx {}, fxtank), #3 B sale "guppy" 1 25d back (case), #4 B sale "Guppy" 2 17d back (oldfx, fx {"row":"Guppy","to":5,"from":7})
+  1. A: added Cherry Shrimp 1
+  2. Edit Entry of step 1: tank → other tank
+  3. B: Edit Tank Cherry Shrimp = "lots"
+  4. delete entry of step 1
+  => [{"kind":"row-missing","tank":"Tank B","what":"Cherry Shrimp","oracle":"lots"}]

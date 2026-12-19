@@ -1,0 +1,217 @@
+seeds 400 (from 2000), up to 300 steps each, 107676 steps run, 354 seeds clean
+
+[6x, seed 2002] count | loss
+  0. start (older data): A Neon 10, B Guppy 8; old entries: #1 A count "neon" 0 32d back (case), #2 B added "Guppy" 3 33d back (oldfx, fx {"row":"Guppy","to":3,"from":0}, logged late), #3 B birth "Guppy" 5 39d back (oldfx, fx {"row":"Guppy","to":8,"from":3}, logged late)
+  1. A: loss Neon 1
+  => [{"kind":"count","tank":"Tank A","what":"Neon","code":9,"oracle":10}]
+
+[5x, seed 2016] count | sale
+  0. start (older data): A Neon 0, B Guppy 14, A Cherry Shrimp 11; old entries: #1 A count "Cherry Shrimp" 10 35d back (hand, fx {}, note "Changed in Edit Tank (was 3)", fxtank), #2 B added "guppy" 6 27d back (case), #3 B birth "Guppys" 4 15d back (plural, fx {"row":"Guppy","to":12,"from":8})
+  1. A: sale Cherry Shrimp 11
+  => [{"kind":"count","tank":"Tank A","what":"Cherry Shrimp","code":0,"oracle":1}]
+
+[1x, seed 2046] count | sale*
+  0. start (older data): A Neon 19, B Guppy 14; old entries: #1 A birth "Neons" 4 39d back (plural, fx {"row":"Neon","to":4,"from":0}), #2 A birth "Neon" 4 22d back (oldfx, fx {"row":"Neon","to":8,"from":4}), #3 A count "neon" 9 18d back (case), #4 A count "neon" 8 9d back (case), #5 B count "Guppys" 12 9d back (plural, fx {"row":"Guppy","to":12,"from":8}), #6 B count "Guppy" 12 6d back (match, fx {}, fxtank)
+  1. A: sale Neon 15 dated tomorrow
+  => [{"kind":"count","tank":"Tank A","what":"Neon","code":4,"oracle":11}]
+
+[1x, seed 2081] count | move
+  0. start (older data): A Neon 7, B Guppy 13; old entries: #1 A added "Neon" 3 42d back (oldfx, fx {"row":"Neon","to":5,"from":2}), #2 B count "guppy" 2 29d back (case), #3 B count "Guppy" 2 10d back (oldfx, fx {"row":"Guppy","to":2,"from":5}), #4 A added "Neon" 2 6d back (oldfx, fx {"row":"Neon","to":7,"from":5})
+  1. move Guppy 5 B→A
+  => [{"kind":"count","tank":"Tank B","what":"Guppy","code":8,"oracle":11}]
+
+[2x, seed 2098] count~start? | del
+  0. start (older data): A Neon 16, B Guppy 2; old entries: #1 A birth "Neon" 4 44d back (fxtank, fx {}, fxtank), #2 B count "guppy" 4 7d back (case, logged late), #3 B added "Guppy" 5 8d back (oldfx, fx {"row":"Guppy","to":14,"from":9}, logged late), #4 B loss "Guppy" 6 5d back (oldfx, fx {"row":"Guppy","to":2,"from":8}, logged late)
+  1. delete old entry #2
+  => [{"kind":"count~start?","tank":"Tank B","what":"Guppy","code":4,"oracle":2}]
+
+[1x, seed 2109] count~start? | loss
+  0. start (older data): A Neon "lots", B Guppy 5, A Cherry Shrimp 2; old entries: #1 B added "Guppy" 1 36d back (oldfx, fx {"row":"Guppy","to":1,"from":0}), #2 B count "fish" 0 17d back (voice, voice, voice-none), #3 B loss "Guppy" 3 7d back (oldfx, fx {"row":"Guppy","to":5,"from":8})
+  1. B: loss Guppy 1
+  => [{"kind":"count~start?","tank":"Tank B","what":"Guppy","code":4,"oracle":5}]
+
+[2x, seed 2128] count~start? | move
+  0. start (older data): A Neon 12, B Guppy 3; old entries: #1 A count "Neon" 0 9d back (match, fx {}, logged late, fxtank), #2 A added "neon" 6 16d back (case, logged late), #3 A loss "Neon" 6 23d back (fxtank, fx {}, logged late, fxtank), #4 A added "Neon" 6 17d back (oldfx, fx {"row":"Neon","to":12,"from":6}, logged late)
+  1. move Neon 1 A→B
+  => [{"kind":"count~start?","tank":"Tank A","what":"Neon","code":11,"oracle":12}]
+
+[1x, seed 2380] count | loss*
+  0. start (older data): A Neon 0, B Guppy 14, A Cherry Shrimp "lots"; old entries: #1 B birth "Guppy" 2 20d back (oldfx, fx {"row":"Guppy","to":17,"from":15}), #2 B count "Guppy" 6 10d back (oldfx, fx {"row":"Guppy","to":6,"from":17})
+  1. B: loss Guppy 11 dated tomorrow
+  => [{"kind":"count","tank":"Tank B","what":"Guppy","code":3,"oracle":8}]
+
+[1x, seed 2029] count | move* added
+  0. start (older data): A Neon "lots", B Guppy 4, A Cherry Shrimp 0; old entries: #1 A birth "fish" 1 45d back (voice, voice, voice-none), #2 A count "Cherry Shrimp" 12 42d back (oldfx, fx {"row":"Cherry Shrimp","to":12,"from":0}), #3 A birth "Cherry Shrimps" 5 38d back (plural, fx {"row":"Cherry Shrimp","to":17,"from":12}), #4 A added "neon" 5 36d back (case), #5 A sale "Cherry Shrimp" 5 26d back (fxtank, fx {}, fxtank), #6 A added "Cherry Shrimps" 6 12d back (plural, fx {"row":"Cherry Shrimp","to":23,"from":17}), #7 B sale "guppy" 2 13d back (case, logged late), #8 B loss "Guppy" 1 35d back (oldfx, fx {}, logged late, fxtank), #9 B added "guppy" 6 42d back (case, logged late), #10 B loss "guppy" 2 28d back (case, logged late)
+  1. move Cherry Shrimp 1 A→B dated 16d back
+  2. A: added Cherry Shrimp 1
+  => [{"kind":"count","tank":"Tank A","what":"Cherry Shrimp","code":1,"oracle":0}]
+
+[2x, seed 2038] count | added loss*
+  0. start (older data): A Neon 11, B Guppy "lots"; old entries: #1 A count "Neon" 14 44d back (nofx), #2 A added "Neon" 4 25d back (oldfx, fx {"row":"Neon","to":13,"from":9}), #3 A sale "neon" 3 20d back (case), #4 A added "Neon" 1 15d back (oldfx, fx {"row":"Neon","to":11,"from":10})
+  1. A: added Neon 1
+  2. A: loss Neon 13 dated 26d back
+  => [{"kind":"count","tank":"Tank A","what":"Neon","code":1,"oracle":0}]
+
+[1x, seed 2061] count | move move
+  0. start (older data): A Neon 0, B Guppy 7; old entries: #1 A loss "Neon" 5 35d back (nofx), #2 A loss "Neon" 5 34d back (oldfx, fx {"row":"Neon","to":0,"from":4}), #3 B count "guppy" 6 32d back (case)
+  1. move Guppy 6 B→A
+  2. move Guppy 1 B→A
+  => [{"kind":"count","tank":"Tank B","what":"Guppy","code":0,"oracle":1}]
+
+[1x, seed 2104] count~start? | del birth
+  0. start (older data): A Neon "lots", B Guppy 3; old entries: #1 A added "neon" 6 17d back (voice, voice), #2 B added "Guppy" 5 28d back (oldfx, fx {"row":"Guppy","to":8,"from":3}, logged late), #3 B loss "Guppy" 3 38d back (oldfx, fx {"row":"Guppy","to":5,"from":8}, logged late), #4 B loss "guppy" 3 35d back (case, logged late)
+  1. delete old entry #2
+  2. B: birth Guppy 1
+  => [{"kind":"count~start?","tank":"Tank B","what":"Guppy","code":1,"oracle":0}]
+
+[1x, seed 2108] accepted-not-enough~onerow?+count~onerow? | move move*
+  0. start (older data): A Neon 20, B Guppy 4, A Cherry Shrimp 14; old entries: #1 A birth "Cherry Shrimp" 2 30d back (oldfx, fx {"row":"Cherry Shrimp","to":8,"from":6}), #2 B birth "fish" 4 28d back (voice, voice, voice-none), #3 A loss "Neon" 2 24d back (oldfx, fx {"row":"Neon","to":5,"from":7}), #4 B loss "Guppys" 3 23d back (plural, fx {"row":"Guppy","to":3,"from":6}), #5 A sale "Cherry Shrimp" 3 22d back (nofx), #6 A birth "Neon" 5 16d back (fxtank, fx {}, fxtank), #7 A sale "Neon" 1 14d back (fxtank, fx {}, fxtank), #8 B added "guppy" 1 13d back (case), #9 A loss "Cherry Shrimps" 3 9d back (plural, fx {"row":"Cherry Shrimp","to":2,"from":5}), #10 A sale "Neons" 5 5d back (plural, fx {"row":"Neon","to":1,"from":6}), #11 A loss "Cherry Shrimp" 1 5d back (oldfx, fx {"row":"Cherry Shrimp","to":14,"from":15}), #12 B sale "Guppy" 5 1d back (fxtank, fx {}, fxtank)
+  1. move Neon 1 A→B
+  2. move Guppy 3 B→A dated 30d back
+  => [{"kind":"accepted-not-enough~onerow?","what":"Guppy","at":2,"count":3},{"kind":"count~onerow?","tank":"Tank B","what":"Guppy","code":1,"oracle":2}]
+
+[1x, seed 2173] count | move sale*
+  0. start (older data): A Neon 13, B Guppy 6, A Cherry Shrimp 10; old entries: #1 A loss "Neon" 1 42d back (nofx), #2 B birth "guppy" 3 36d back (case), #3 A added "neon" 4 35d back (case), #4 B added "Guppys" 6 32d back (plural, fx {"row":"Guppy","to":10,"from":4}), #5 B added "Guppy" 2 25d back (oldfx, fx {"row":"Guppy","to":12,"from":10}), #6 A count "Neon" 6 4d back (oldfx, fx {"row":"Neon","to":6,"from":12}), #7 B sale "Guppys" 6 1d back (plural, fx {"row":"Guppy","to":6,"from":12})
+  1. move Neon 2 A→B
+  2. A: sale Neon 5 dated tomorrow
+  => [{"kind":"count","tank":"Tank A","what":"Neon","code":6,"oracle":7}]
+
+[1x, seed 2174] count | added count*
+  0. start (older data): A Neon 17, B Guppy 5, A Cherry Shrimp 10; old entries: #1 B added "Guppy" 6 26d back (fxtank, fx {}, fxtank), #2 B loss "Guppys" 4 25d back (plural, fx {"row":"Guppy","to":0,"from":2}), #3 B added "Guppy" 1 25d back (fxtank, fx {}, fxtank), #4 B sale "Guppys" 4 11d back (plural, fx {"row":"Guppy","to":5,"from":9}), #5 A added "Neon" 6 19d back (nofx, logged late), #6 A birth "Neons" 4 43d back (plural, fx {"row":"Neon","to":11,"from":7}, logged late), #7 A birth "Neon" 1 28d back (oldfx, fx {"row":"Neon","to":12,"from":11}, logged late), #8 A birth "Neon" 2 13d back (oldfx, fx {"row":"Neon","to":14,"from":12}, logged late), #9 A loss "Cherry Shrimp" 1 5d back (oldfx, fx {"row":"Cherry Shrimp","to":9,"from":10}, logged late), #10 A count "Cherry Shrimp" 12 38d back (hand, fx {}, note "Changed in Edit Tank (was 9)", logged late, fxtank), #11 A sale "Cherry Shrimp" 2 28d back (fxtank, fx {}, logged late, fxtank)
+  1. A: added Cherry Shrimp 1
+  2. A: count Cherry Shrimp 0 dated 8d back
+  => [{"kind":"count","tank":"Tank A","what":"Cherry Shrimp","code":1,"oracle":0}]
+
+[1x, seed 2175] count | sale move
+  0. start (older data): A Neon 17, B Guppy 6; old entries: #1 B loss "Guppy" 4 13d back (oldfx, fx {"row":"Guppy","to":2,"from":6}), #2 A count "tetra" 13 26d back (voice, voice, logged late, voice-none), #3 A sale "Neon" 2 20d back (oldfx, fx {"row":"Neon","to":11,"from":13}, logged late), #4 A added "neon" 6 37d back (voice, voice, logged late)
+  1. A: sale Neon 11
+  2. move Neon 1 A→B
+  => [{"kind":"count","tank":"Tank A","what":"Neon","code":5,"oracle":6}]
+
+[1x, seed 2190] count | sale sale
+  0. start (older data): A Neon 16, B Guppy 10, A Cherry Shrimp 5; old entries: #1 A count "Neon" 12 43d back (oldfx, fx {"row":"Neon","to":12,"from":11}), #2 B count "Guppy" 9 39d back (nofx), #3 A added "Neon" 3 38d back (oldfx, fx {"row":"Neon","to":15,"from":12}), #4 B birth "Guppys" 1 27d back (plural, fx {"row":"Guppy","to":10,"from":9}), #5 A added "Cherry Shrimps" 1 26d back (plural, fx {"row":"Cherry Shrimp","to":5,"from":4}), #6 A added "Neon" 5 16d back (oldfx, fx {"row":"Neon","to":20,"from":15}), #7 A loss "Neons" 5 8d back (plural, fx {"row":"Neon","to":15,"from":20})
+  1. A: sale Neon 15
+  2. A: sale Neon 1
+  => [{"kind":"count","tank":"Tank A","what":"Neon","code":0,"oracle":1}]
+
+[1x, seed 2209] count | added move
+  0. start (older data): A Neon 15, B Guppy "lots"; old entries: #1 A loss "Neons" 4 38d back (plural, fx {"row":"Neon","to":4,"from":8}), #2 B count "Guppy" 14 37d back (hand, fx {}, note "Changed in Edit Tank (was 6)", fxtank), #3 B count "Guppys" 2 35d back (plural, fx {"row":"Guppy","to":2,"from":14}), #4 A count "neons" 15 34d back (voice, voice), #5 A count "Neon" 5 30d back (nofx), #6 A count "Neon" 4 12d back (oldfx, fx {"row":"Neon","to":4,"from":5})
+  1. A: added Neon 5
+  2. move Neon 19 A→B
+  => [{"kind":"count","tank":"Tank A","what":"Neon","code":1,"oracle":11}]
+
+[1x, seed 2263] count | ee-type birth
+  0. start (older data): A Neon 9, B Guppy 0, A Cherry Shrimp 5; old entries: #1 A count "cherry shrimps" 6 36d back (voice, voice), #2 A added "Cherry Shrimp" 5 23d back (oldfx, fx {"row":"Cherry Shrimp","to":11,"from":6}), #3 A loss "cherry shrimp" 1 19d back (case), #4 A count "Neon" 9 8d back (oldfx, fx {"row":"Neon","to":9,"from":8})
+  1. Edit Entry of old entry #1: type → loss
+  2. A: birth Cherry Shrimp 1
+  => [{"kind":"count","tank":"Tank A","what":"Cherry Shrimp","code":1,"oracle":0}]
+
+[1x, seed 2292] count | et-count ee-type
+  0. start (older data): A Neon 17, B Guppy 0, A Cherry Shrimp 4; old entries: #1 A count "Cherry Shrimp" 2 43d back (hand, note "Changed in Edit Tank (was 7)"), #2 B loss "Guppy" 2 41d back (oldfx, fx {"row":"Guppy","to":2,"from":4}), #3 B loss "Guppy" 6 5d back (oldfx, fx {"row":"Guppy","to":0,"from":2}), #4 B sale "Guppy" 2 4d back (oldfx, fx {}, fxtank), #5 A loss "Neon" 2 45d back (oldfx, fx {"row":"Neon","to":9,"from":11}, logged late), #6 A count "Neon" 0 24d back (oldfx, fx {"row":"Neon","to":0,"from":9}, logged late), #7 A loss "neon" 3 7d back (case, logged late), #8 A added "Neon" 1 18d back (oldfx, fx {"row":"Neon","to":8,"from":7}, logged late)
+  1. A: Edit Tank Neon = 1
+  2. Edit Entry of step 1: type → sale
+  => [{"kind":"count","tank":"Tank A","what":"Neon","code":16,"oracle":17}]
+
+[1x, seed 2310] count | move move*
+  0. start (older data): A Neon 20, B Guppy 3; old entries: #1 A count "Neon" 14 36d back (oldfx, fx {"row":"Neon","to":14,"from":2}), #2 A added "neon" 4 29d back (case), #3 A birth "Neon" 3 25d back (fxtank, fx {}, fxtank), #4 B count "Guppy" 11 21d back (oldfx, fx {"row":"Guppy","to":11,"from":0}, logged late), #5 B sale "guppy" 6 15d back (case, logged late), #6 B sale "Guppy" 2 30d back (fxtank, fx {}, logged late, fxtank)
+  1. move Neon 16 A→B
+  2. move Neon 7 A→B dated 12d back
+  => [{"kind":"count","tank":"Tank A","what":"Neon","code":0,"oracle":2}]
+
+[1x, seed 2362] count | added del
+  0. start (older data): A Neon 4, B Guppy 0, A Cherry Shrimp 2; old entries: #1 A added "neon" 2 42d back (voice, voice), #2 A sale "neon" 3 42d back (case), #3 A loss "Cherry Shrimps" 2 33d back (plural, fx {}, fxtank), #4 A count "Neons" 9 30d back (plural, fx {"row":"Neon","to":9,"from":0}), #5 A birth "Cherry Shrimps" 2 19d back (plural, fx {"row":"Cherry Shrimp","to":2,"from":0}), #6 A added "Neon" 1 11d back (oldfx, fx {"row":"Neon","to":10,"from":9}), #7 B sale "Guppys" 2 6d back (plural, fx {}, logged late, fxtank)
+  1. A: added Neon 1
+  2. delete old entry #4
+  => [{"kind":"count","tank":"Tank A","what":"Neon","code":1,"oracle":0}]
+
+[1x, seed 2395] count | added loss
+  0. start (older data): A Neon 16, B Guppy 12; old entries: #1 B added "Guppy" 6 44d back (oldfx, fx {"row":"Guppy","to":6,"from":0}), #2 B count "Guppys" 6 30d back (plural, fx {}, fxtank), #3 B loss "guppy" 3 21d back (case), #4 B loss "Guppys" 1 21d back (plural, fx {"row":"Guppy","to":2,"from":3}), #5 A added "Neon" 1 42d back (fxtank, fx {}, logged late, fxtank), #6 A birth "Neon" 3 27d back (fxtank, fx {}, logged late, fxtank), #7 A added "Neons" 5 42d back (plural, fx {"row":"Neon","to":15,"from":10}, logged late)
+  1. B: added Guppy 9
+  2. B: loss Guppy 19
+  => [{"kind":"count","tank":"Tank B","what":"Guppy","code":2,"oracle":10}]
+
+[1x, seed 2399] count | birth loss
+  0. start (older data): A Neon 0, B Guppy 0, A Cherry Shrimp 5; old entries: #1 A count "Cherry Shrimp" 4 41d back (oldfx, fx {"row":"Cherry Shrimp","to":4,"from":5}), #2 A count "cherry shrimp" 4 29d back (case)
+  1. A: birth Cherry Shrimp 2
+  2. A: loss Cherry Shrimp 7
+  => [{"kind":"count","tank":"Tank A","what":"Cherry Shrimp","code":0,"oracle":1}]
+
+[1x, seed 2041] count | del count* sale
+  0. start (older data): A Neon 10, B Guppy 0, A Cherry Shrimp 8; old entries: #1 A sale "Cherry Shrimps" 3 32d back (plural, fx {"row":"Cherry Shrimp","to":7,"from":10}), #2 A added "Cherry Shrimp" 5 16d back (oldfx, fx {"row":"Cherry Shrimp","to":12,"from":7}), #3 B birth "Guppy" 2 13d back (fxtank, fx {}, fxtank), #4 A added "Cherry Shrimp" 5 7d back (fxtank, fx {}, fxtank), #5 A sale "Cherry Shrimp" 4 5d back (oldfx, fx {"row":"Cherry Shrimp","to":8,"from":12}), #6 A sale "Neon" 4 6d back (oldfx, fx {"row":"Neon","to":4,"from":8}, logged late), #7 A count "Neon" 3 27d back (nofx, logged late), #8 A loss "Neon" 4 43d back (fxtank, fx {}, logged late, fxtank)
+  1. delete old entry #6
+  2. A: count Neon 10 dated 14d back
+  3. A: sale Neon 19
+  => [{"kind":"count","tank":"Tank A","what":"Neon","code":1,"oracle":10}]
+
+[1x, seed 2171] count | birth ee-count loss
+  0. start (older data): A Neon 13, B Guppy 16; old entries: #1 B birth "guppy" 1 39d back (case), #2 B count "Guppy" 7 38d back (match, fx {}, fxtank), #3 B sale "Guppys" 4 33d back (plural, fx {"row":"Guppy","to":0,"from":2}), #4 A count "Neons" 3 11d back (plural, fx {}, fxtank)
+  1. A: birth Neon 1
+  2. Edit Entry of step 1: count → 20
+  3. A: loss Neon 28
+  => [{"kind":"count","tank":"Tank A","what":"Neon","code":5,"oracle":10}]
+
+[1x, seed 2230] count~start? | ee-type del added
+  0. start (older data): A Neon 0, B Guppy 1, A Cherry Shrimp 7; old entries: #1 B sale "Guppy" 4 39d back (fxtank, fx {}, fxtank), #2 B birth "Guppy" 5 23d back (fxtank, fx {}, fxtank), #3 A loss "Neon" 1 1d back (fxtank, fx {}, fxtank), #4 A birth "Cherry Shrimps" 3 32d back (plural, fx {"row":"Cherry Shrimp","to":3,"from":0}, logged late), #5 A birth "Cherry Shrimp" 2 39d back (oldfx, fx {"row":"Cherry Shrimp","to":14,"from":12}, logged late), #6 A added "Cherry Shrimp" 3 41d back (oldfx, fx {"row":"Cherry Shrimp","to":5,"from":2}, logged late)
+  1. Edit Entry of old entry #4: type → sale
+  2. delete old entry #6
+  3. A: added Cherry Shrimp 1
+  => [{"kind":"count~start?","tank":"Tank A","what":"Cherry Shrimp","code":1,"oracle":0}]
+
+[1x, seed 2238] count | added move ee-date
+  0. start (older data): A Neon 16, B Guppy "lots", A Cherry Shrimp 0; old entries: #1 A count "Neon" 11 30d back (oldfx, fx {"row":"Neon","to":11,"from":2}), #2 A added "Neons" 1 23d back (plural, fx {"row":"Neon","to":12,"from":11}), #3 A birth "Neon" 4 3d back (oldfx, fx {"row":"Neon","to":16,"from":12}), #4 A count "cherry shrimp" 15 6d back (case, logged late), #5 A sale "Cherry Shrimp" 1 22d back (fxtank, fx {}, logged late, fxtank), #6 A birth "Cherry Shrimp" 2 41d back (fxtank, fx {}, logged late, fxtank)
+  1. A: added Cherry Shrimp 1
+  2. move Cherry Shrimp 1 A→B
+  3. Edit Entry of step 1: date → 0d back
+  => [{"kind":"count","tank":"Tank A","what":"Cherry Shrimp","code":1,"oracle":0}]
+
+[1x, seed 2276] count | move loss* move
+  0. start (older data): A Neon 1, B Guppy 14; old entries: #1 B count "Guppy" 11 40d back (hand, fx {}, note "Changed in Edit Tank (was 0)", fxtank), #2 B count "Guppy" 9 40d back (oldfx, fx {"row":"Guppy","to":9,"from":11}), #3 B loss "Guppy" 3 28d back (fxtank, fx {}, fxtank), #4 A count "neon" 9 21d back (case, logged late), #5 A birth "Neon" 1 5d back (oldfx, fx {"row":"Neon","to":10,"from":9}, logged late), #6 A birth "Neon" 1 23d back (nofx, logged late), #7 A count "Neon" 1 9d back (oldfx, fx {"row":"Neon","to":1,"from":11}, logged late)
+  1. move Neon 1 A→B
+  2. A: loss Neon 1 dated 5d back
+  3. move Neon 1 B→A
+  => [{"kind":"count","tank":"Tank A","what":"Neon","code":1,"oracle":0}]
+
+[1x, seed 2297] count | added birth loss ee-date
+  0. start (older data): A Neon 6, B Guppy 10, A Cherry Shrimp 19; old entries: #1 A added "Neons" 6 45d back (plural, fx {"row":"Neon","to":12,"from":6}), #2 A added "cherry shrimp" 5 33d back (case), #3 A birth "Cherry Shrimp" 4 26d back (oldfx, fx {"row":"Cherry Shrimp","to":14,"from":10}), #4 A loss "Neon" 3 24d back (oldfx, fx {"row":"Neon","to":9,"from":12}), #5 A added "Neon" 2 22d back (oldfx, fx {"row":"Neon","to":11,"from":9}), #6 A added "Cherry Shrimps" 5 18d back (plural, fx {"row":"Cherry Shrimp","to":19,"from":14}), #7 A count "Neons" 9 9d back (plural, fx {"row":"Neon","to":9,"from":11}), #8 A count "Cherry Shrimp" 19 8d back (match, fx {}, fxtank), #9 B added "Guppy" 4 31d back (fxtank, fx {}, logged late, fxtank), #10 B loss "Guppy" 2 31d back (fxtank, fx {}, logged late, fxtank)
+  1. A: added Neon 9
+  2. A: birth Neon 8
+  3. A: loss Neon 19
+  4. Edit Entry of step 2: date → 0d back
+  => [{"kind":"count","tank":"Tank A","what":"Neon","code":8,"oracle":5}]
+
+[1x, seed 2372] count | move ee-count added move
+  0. start (older data): A Neon 4, B Guppy 15, A Cherry Shrimp 9; old entries: #1 B sale "guppy" 2 39d back (case), #2 B loss "guppies" 2 28d back (voice, voice, voice-none), #3 B count "Guppy" 15 10d back (nofx), #4 A loss "neon" 3 5d back (case), #5 A sale "Cherry Shrimp" 4 32d back (fxtank, fx {}, logged late, fxtank), #6 A count "Cherry Shrimp" 0 26d back (match, fx {}, logged late, fxtank), #7 A added "cherry shrimp" 5 22d back (case, logged late), #8 A count "Cherry Shrimp" 9 27d back (oldfx, fx {"row":"Cherry Shrimp","to":9,"from":13}, logged late)
+  1. move Cherry Shrimp 1 A→B
+  2. Edit Entry of old entry #6: count → 20
+  3. A: added Cherry Shrimp 6
+  4. move Cherry Shrimp 31 A→B
+  => [{"kind":"count","tank":"Tank A","what":"Cherry Shrimp","code":3,"oracle":4}]
+
+[1x, seed 2113] count | birth* birth move* del added
+  0. start (older data): A Neon 6, B Guppy 19; old entries: #1 B added "guppy" 5 42d back (voice, voice), #2 B sale "Guppy" 5 10d back (oldfx, fx {"row":"Guppy","to":4,"from":9}), #3 A count "Neon" 11 4d back (oldfx, fx {"row":"Neon","to":11,"from":0})
+  1. A: birth Neon 9 dated tomorrow
+  2. A: birth Neon 9
+  3. move Neon 19 A→B dated tomorrow
+  4. delete entry of step 2
+  5. A: added Neon 1
+  => [{"kind":"count","tank":"Tank A","what":"Neon","code":1,"oracle":0}]
+
+[1x, seed 2117] count | del del move sale sale* birth
+  0. start (older data): A Neon 5, B Guppy 11; old entries: #1 A birth "Neon" 1 35d back (nofx), #2 B count "Guppy" 3 18d back (oldfx, fx {"row":"Guppy","to":3,"from":0}), #3 B added "Guppy" 2 16d back (oldfx, fx {"row":"Guppy","to":5,"from":3}), #4 B added "guppy" 6 9d back (case), #5 B added "Guppy" 6 6d back (oldfx, fx {"row":"Guppy","to":11,"from":5})
+  1. delete old entry #2
+  2. delete old entry #3
+  3. move Guppy 3 B→A
+  4. B: sale Guppy 3
+  5. B: sale Guppy 1 dated 10d back
+  6. B: birth Guppy 1
+  => [{"kind":"count","tank":"Tank B","what":"Guppy","code":1,"oracle":0}]
+
+[1x, seed 2293] count | del birth added del move move
+  0. start (older data): A Neon 19, B Guppy 9, A Cherry Shrimp 9; old entries: #1 A added "Cherry Shrimp" 1 43d back (oldfx, fx {"row":"Cherry Shrimp","to":6,"from":5}), #2 B count "Guppy" 9 37d back (oldfx, fx {"row":"Guppy","to":9,"from":5}), #3 A count "Neon" 13 30d back (hand, fx {}, note "Changed in Edit Tank (was 6)", fxtank), #4 A added "Cherry Shrimp" 2 28d back (oldfx, fx {"row":"Cherry Shrimp","to":8,"from":6}), #5 A sale "Neon" 5 22d back (oldfx, fx {"row":"Neon","to":8,"from":13}), #6 A added "Neons" 6 4d back (plural, fx {"row":"Neon","to":19,"from":13})
+  1. delete old entry #5
+  2. A: birth Neon 7
+  3. A: added Neon 9
+  4. delete old entry #3
+  5. move Neon 17 A→B
+  6. move Neon 14 A→B
+  => [{"kind":"count","tank":"Tank A","what":"Neon","code":2,"oracle":5}]

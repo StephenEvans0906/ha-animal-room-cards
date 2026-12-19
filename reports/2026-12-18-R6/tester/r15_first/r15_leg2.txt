@@ -1,0 +1,74 @@
+seeds 400 (from 2000), up to 300 steps each, 115970 steps run, 385 seeds clean
+
+[2x, seed 2023] count~nonameadded? | del
+  0. start (older data): A Neon 13, B Guppy 5; old entries: #1 A added "Neons" 2 42d back (plural, fx {"row":"Neon","to":2,"from":0}), #2 A added "" 1 35d back (noname, noname), #3 B added "" 5 34d back (noname, noname), #4 A added "Neon" 2 25d back (fxtank, fx {}, fxtank), #5 A loss "Neon" 3 17d back (fxtank, fx {}, fxtank)
+  1. delete old entry #3
+  => [{"kind":"count~nonameadded?","tank":"Tank B","what":"Guppy","code":5,"oracle":0}]
+
+[1x, seed 2030] count~nonameadded? | ee-count
+  0. start (older data): A Neon 0, B Guppy 8; old entries: #1 B added "Guppy" 3 31d back (fxtank, fx {}, fxtank), #2 B added "" 4 24d back (noname, noname), #3 B birth "fish" 1 2d back (voice, voice, voice-none)
+  1. Edit Entry of old entry #2: count → 0
+  => [{"kind":"count~nonameadded?","tank":"Tank B","what":"Guppy","code":8,"oracle":4}]
+
+[2x, seed 2098] count~start? | del
+  0. start (older data): A Neon 16, B Guppy 2; old entries: #1 A birth "Neon" 4 44d back (fxtank, fx {}, fxtank), #2 B count "guppy" 4 7d back (case, logged late), #3 B added "Guppy" 5 8d back (oldfx, fx {"row":"Guppy","to":14,"from":9}, logged late), #4 B loss "Guppy" 6 5d back (oldfx, fx {"row":"Guppy","to":2,"from":8}, logged late)
+  1. delete old entry #2
+  => [{"kind":"count~start?","tank":"Tank B","what":"Guppy","code":4,"oracle":2}]
+
+[1x, seed 2109] accepted-not-enough~start? | loss*
+  0. start (older data): A Neon "lots", B Guppy 5, A Cherry Shrimp 2; old entries: #1 B added "Guppy" 1 36d back (oldfx, fx {"row":"Guppy","to":1,"from":0}), #2 B count "fish" 0 17d back (voice, voice, voice-none), #3 B loss "Guppy" 3 7d back (oldfx, fx {"row":"Guppy","to":5,"from":8})
+  1. B: loss Guppy 2 dated 30d back
+  => [{"kind":"accepted-not-enough~start?","what":"Guppy","at":1,"count":2}]
+
+[1x, seed 2223] count~nonameadded? | sale*
+  0. start (older data): A Neon 1, B Guppy 9; old entries: #1 B sale "Guppy" 5 25d back (oldfx, fx {}, fxtank), #2 B sale "" 2 11d back (noname, noname), #3 B added "undefined" 6 10d back (noname, noname), #4 B birth "undefined" 3 8d back (noname, noname), #5 A count "Neons" 15 45d back (plural, fx {"row":"Neon","to":15,"from":4}, logged late), #6 A birth "Neon" 4 35d back (oldfx, fx {"row":"Neon","to":19,"from":15}, logged late), #7 A sale "Neons" 5 21d back (plural, fx {"row":"Neon","to":14,"from":19}, logged late)
+  1. B: sale Guppy 1 dated 17d back
+  => [{"kind":"count~nonameadded?","tank":"Tank B","what":"Guppy","code":8,"oracle":9}]
+
+[1x, seed 2266] count~nonameadded? | ee-what
+  0. start (older data): A Neon 18, B Guppy 8; old entries: #1 A loss "Neon" 1 44d back (fxtank, fx {}, fxtank), #2 B added "" 4 23d back (noname, voice, noname)
+  1. Edit Entry of old entry #2: what → Guppy
+  => [{"kind":"count~nonameadded?","tank":"Tank B","what":"Guppy","code":12,"oracle":8}]
+
+[1x, seed 2273] refused-but-enough~nonameadded?~start? | sale*
+  0. start (older data): A Neon 12, B Guppy 0; old entries: #1 A added "undefined" 2 37d back (noname, noname), #2 A count "Neon" 12 35d back (oldfx, fx {"row":"Neon","to":12,"from":6}), #3 B added "undefined" 4 22d back (noname, noname), #4 A added "Neon" 2 10d back (fxtank, fx {}, fxtank), #5 B count "Guppy" 0 10d back (nofx)
+  1. B: sale Guppy 1 dated 23d back
+  => [{"kind":"refused-but-enough~nonameadded?~start?","what":"Guppy","at":4,"count":1,"err":"Only 0 Guppy On 2026-10-11"}]
+
+[1x, seed 2004] accepted-not-enough~nonameadded?+count~nonameadded? | ee-tank sale*
+  0. start (older data): A Neon 7, B Guppy 15; old entries: #1 B birth "Guppy" 2 45d back (oldfx, fx {"row":"Guppy","to":2,"from":0}), #2 B count "Guppys" 8 43d back (plural, fx {"row":"Guppy","to":8,"from":2}), #3 A added "Neons" 2 30d back (plural, fx {"row":"Neon","to":2,"from":0}), #4 A birth "Neon" 1 24d back (fxtank, fx {}, fxtank), #5 B count "Guppy" 11 16d back (oldfx, fx {"row":"Guppy","to":11,"from":8}), #6 B added "Guppys" 4 12d back (plural, fx {"row":"Guppy","to":15,"from":11}), #7 A added "undefined" 5 9d back (noname, noname)
+  1. Edit Entry of old entry #3: tank → other tank
+  2. A: sale Neon 1 dated 24d back
+  => [{"kind":"accepted-not-enough~nonameadded?","what":"Neon","at":0,"count":1},{"kind":"count~nonameadded?","tank":"Tank A","what":"Neon","code":4,"oracle":5}]
+
+[1x, seed 2054] edit-accepted-not-enough~nonameadded? | sale* ee-count
+  0. start (older data): A Neon 22, B Guppy 6; old entries: #1 A birth "Neon" 4 42d back (fxtank, fx {}, fxtank), #2 B loss "Guppys" 5 36d back (plural, fx {"row":"Guppy","to":0,"from":3}), #3 A added "Neons" 1 30d back (plural, fx {"row":"Neon","to":13,"from":12}), #4 B added "Guppy" 2 26d back (nofx), #5 B added "" 5 12d back (noname, noname), #6 A added "Neon" 6 11d back (oldfx, fx {"row":"Neon","to":19,"from":13}), #7 B loss "undefined" 5 4d back (noname, noname), #8 A birth "Neon" 3 2d back (oldfx, fx {"row":"Neon","to":22,"from":19})
+  1. B: sale Guppy 1 dated 15d back
+  2. Edit Entry of step 1: count → 11
+  => [{"kind":"edit-accepted-not-enough~nonameadded?","at":6,"count":11,"f":"count"}]
+
+[1x, seed 2108] accepted-not-enough~onerow?+count~onerow? | move move*
+  0. start (older data): A Neon 20, B Guppy 4, A Cherry Shrimp 14; old entries: #1 A birth "Cherry Shrimp" 2 30d back (oldfx, fx {"row":"Cherry Shrimp","to":8,"from":6}), #2 B birth "fish" 4 28d back (voice, voice, voice-none), #3 A loss "Neon" 2 24d back (oldfx, fx {"row":"Neon","to":5,"from":7}), #4 B loss "Guppys" 3 23d back (plural, fx {"row":"Guppy","to":3,"from":6}), #5 A sale "Cherry Shrimp" 3 22d back (nofx), #6 A birth "Neon" 5 16d back (fxtank, fx {}, fxtank), #7 A sale "Neon" 1 14d back (fxtank, fx {}, fxtank), #8 B added "guppy" 1 13d back (case), #9 A loss "Cherry Shrimps" 3 9d back (plural, fx {"row":"Cherry Shrimp","to":2,"from":5}), #10 A sale "Neons" 5 5d back (plural, fx {"row":"Neon","to":1,"from":6}), #11 A loss "Cherry Shrimp" 1 5d back (oldfx, fx {"row":"Cherry Shrimp","to":14,"from":15}), #12 B sale "Guppy" 5 1d back (fxtank, fx {}, fxtank)
+  1. move Neon 1 A→B
+  2. move Guppy 3 B→A dated 30d back
+  => [{"kind":"accepted-not-enough~onerow?","what":"Guppy","at":2,"count":3},{"kind":"count~onerow?","tank":"Tank B","what":"Guppy","code":1,"oracle":2}]
+
+[1x, seed 2312] count~onerow?~start? | added count*
+  0. start (older data): A Neon 7, B Guppy 16; old entries: #1 A added "Neon" 4 44d back (fxtank, fx {}, fxtank), #2 B added "Guppys" 6 29d back (plural, fx {"row":"Guppy","to":15,"from":9}), #3 B added "guppy" 5 26d back (case), #4 A added "Neon" 1 17d back (fxtank, fx {}, fxtank), #5 B added "guppy" 6 17d back (case), #6 A loss "Neon" 6 16d back (nofx), #7 B count "undefined" 12 16d back (noname, noname)
+  1. B: added Otocinclus 1
+  2. B: count Guppy 0 dated 22d back
+  => [{"kind":"count~onerow?~start?","tank":"Tank B","what":"Guppy","code":5,"oracle":16}]
+
+[1x, seed 2117] refused-but-enough~nonameadded? | del del sale*
+  0. start (older data): A Neon 5, B Guppy 11; old entries: #1 A birth "Neon" 1 35d back (nofx), #2 B count "Guppy" 3 18d back (oldfx, fx {"row":"Guppy","to":3,"from":0}), #3 B added "Guppy" 2 16d back (oldfx, fx {"row":"Guppy","to":5,"from":3}), #4 B added "undefined" 6 9d back (noname, noname), #5 B added "Guppy" 6 6d back (oldfx, fx {"row":"Guppy","to":11,"from":5})
+  1. delete old entry #2
+  2. delete old entry #3
+  3. B: sale Guppy 1 dated 10d back
+  => [{"kind":"refused-but-enough~nonameadded?","what":"Guppy","at":6,"count":1,"err":"Only 0 Guppy On 2026-10-24"}]
+
+[1x, seed 2330] edit-accepted-not-enough~lots0?~nonameadded? | et-count move* ee-count
+  0. start (older data): A Neon "lots", B Guppy 0; old entries: #1 A added "undefined" 2 41d back (noname, voice, noname), #2 B loss "Guppy" 6 38d back (voice, voice), #3 B added "Guppys" 1 28d back (plural, fx {"row":"Guppy","to":1,"from":0}), #4 B loss "guppy" 6 25d back (case)
+  1. A: Edit Tank Neon = 0
+  2. move Neon 1 A→B dated 4d back
+  3. Edit Entry of step 2: count → 14
+  => [{"kind":"edit-accepted-not-enough~lots0?~nonameadded?","at":2,"count":14,"f":"count"}]

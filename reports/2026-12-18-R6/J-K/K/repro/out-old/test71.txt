@@ -1,0 +1,5 @@
+test71 ok
+
+real	0m1.464s
+user	0m1.789s
+sys	0m0.049s

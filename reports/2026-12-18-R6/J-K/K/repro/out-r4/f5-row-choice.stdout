@@ -1,0 +1,71 @@
+[
+ {
+  "label": "a Count names an animal the one-row tank doesn't have",
+  "input": {
+   "tank": "t",
+   "type": "count",
+   "what": "guppies",
+   "count": 5
+  },
+  "voice": {
+   "said": "2026-12-15 · Tank · Count · guppies · 5",
+   "rows": "Blue Dream Shrimp 5"
+  },
+  "app": {
+   "said": "2026-12-15 · Tank · Count · guppies · 5",
+   "rows": "Blue Dream Shrimp 5"
+  }
+ },
+ {
+  "label": "a Count names an animal, two-row tank (control)",
+  "input": {
+   "tank": "t",
+   "type": "count",
+   "what": "guppies",
+   "count": 5
+  },
+  "voice": {
+   "said": "2026-12-15 · Tank · Count · guppies · 5",
+   "rows": "Blue Dream Shrimp 30, Nerite 2, guppies 5"
+  },
+  "app": {
+   "said": "2026-12-15 · Tank · Count · guppies · 5",
+   "rows": "Blue Dream Shrimp 30, Nerite 2, guppies 5"
+  }
+ },
+ {
+  "label": "b loose name picks the first row that contains it",
+  "input": {
+   "tank": "t",
+   "type": "loss",
+   "what": "neon",
+   "count": 1
+  },
+  "voice": {
+   "said": "2026-12-15 · Tank · Loss · neon · 1",
+   "rows": "Black Neon Tetra 5, Neon Tetra 12"
+  },
+  "app": {
+   "said": "2026-12-15 · Tank · Loss · neon · 1",
+   "rows": "Black Neon Tetra 5, Neon Tetra 12"
+  }
+ },
+ {
+  "label": "c sale of more than there are today",
+  "input": {
+   "tank": "t",
+   "type": "sale",
+   "what": "Neon",
+   "count": 15,
+   "price": 30
+  },
+  "voice": {
+   "said": "2026-12-15 · Tank · Sale · Neon · 15 · $30",
+   "rows": "Neon 0"
+  },
+  "app": {
+   "said": "Only 12 Neon On 2026-12-15",
+   "rows": "Neon 12"
+  }
+ }
+]

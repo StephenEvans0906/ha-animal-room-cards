@@ -1,0 +1,86 @@
+[
+ {
+  "label": "A loose name",
+  "withFx": true,
+  "voice": "2026-12-15 · Tank · Loss · neon tetra · 2",
+  "haBeforeVoice": 11,
+  "voiceSays": 9,
+  "phoneAfterSync": 9,
+  "haAfterSync": 9,
+  "recountNotes": [],
+  "thenAppLoss1": {
+   "result": "2026-12-14 · Tank · Loss · Neon Tetra (Paracheirodon) · 1",
+   "phone": 8
+  }
+ },
+ {
+  "label": "B no animal named, one-row tank",
+  "withFx": true,
+  "voice": "2026-12-15 · Tank · Count · 25",
+  "haBeforeVoice": 29,
+  "voiceSays": 25,
+  "phoneAfterSync": 25,
+  "haAfterSync": 25,
+  "recountNotes": [],
+  "thenAppLoss1": {
+   "result": "2026-12-14 · Tank · Loss · Blue Dream Shrimp · 1",
+   "phone": 25
+  }
+ },
+ {
+  "label": "C singular/plural",
+  "withFx": true,
+  "voice": "2026-12-15 · Tank · Loss · cherry shrimps · 5",
+  "haBeforeVoice": 39,
+  "voiceSays": 34,
+  "phoneAfterSync": 34,
+  "haAfterSync": 34,
+  "recountNotes": [],
+  "thenAppLoss1": {
+   "result": "2026-12-14 · Tank · Loss · Cherry Shrimp · 1",
+   "phone": 33
+  }
+ },
+ {
+  "label": "A loose name",
+  "withFx": false,
+  "voice": "2026-12-15 · Tank · Loss · neon tetra · 2",
+  "haBeforeVoice": 11,
+  "voiceSays": 9,
+  "phoneAfterSync": 9,
+  "haAfterSync": 9,
+  "recountNotes": [],
+  "thenAppLoss1": {
+   "result": "2026-12-14 · Tank · Loss · Neon Tetra (Paracheirodon) · 1",
+   "phone": 8
+  }
+ },
+ {
+  "label": "B no animal named, one-row tank",
+  "withFx": false,
+  "voice": "2026-12-15 · Tank · Count · 25",
+  "haBeforeVoice": 29,
+  "voiceSays": 25,
+  "phoneAfterSync": 29,
+  "haAfterSync": 29,
+  "recountNotes": [],
+  "thenAppLoss1": {
+   "result": "2026-12-14 · Tank · Loss · Blue Dream Shrimp · 1",
+   "phone": 28
+  }
+ },
+ {
+  "label": "C singular/plural",
+  "withFx": false,
+  "voice": "2026-12-15 · Tank · Loss · cherry shrimps · 5",
+  "haBeforeVoice": 39,
+  "voiceSays": 34,
+  "phoneAfterSync": 34,
+  "haAfterSync": 34,
+  "recountNotes": [],
+  "thenAppLoss1": {
+   "result": "2026-12-14 · Tank · Loss · Cherry Shrimp · 1",
+   "phone": 33
+  }
+ }
+]
