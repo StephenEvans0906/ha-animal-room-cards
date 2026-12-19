@@ -118,15 +118,15 @@ async function boot(lists, over = {}) {
     await PH.remove(l[0].id);
     assert.strictEqual((await PH.list("tank:t1")).length, 11);
     assert.strictEqual(await PH.count(), 12);
-    // restore: dedupes by key+time, keeps 12 newest per key
+    // restore: dedupes by key+time, only adds (the 12 limit is for new photos, test86)
     const all = await PH.all();
     assert.strictEqual(await PH.restore(all), 0, "restoring what's here adds nothing");
     const extra = [{ key: "plant:t1:p1", at: 1000, data: IMG(70) }, { key: "plant:t1:p1", at: 1000, data: IMG(70) }, { key: "bad", at: 1, data: IMG(1) }, { key: "plant:t1:p1", at: "x", data: IMG(1) }, { key: "plant:t1:p1", at: 5, data: "nope" }];
     assert.strictEqual(await PH.restore(extra), 1);
     const many = Array.from({ length: 15 }, (_, i) => ({ key: "tank:t2", at: 100 + i, data: IMG(i) }));
-    assert.strictEqual(await PH.restore(many), 12);
+    assert.strictEqual(await PH.restore(many), 15);
     const t2 = await PH.list("tank:t2");
-    assert.strictEqual(t2.length, 12); assert.strictEqual(t2[0].at, 114); assert.strictEqual(t2[11].at, 103);
+    assert.strictEqual(t2.length, 15); assert.strictEqual(t2[0].at, 114); assert.strictEqual(t2[14].at, 100);
     // no IndexedDB: says so
     const w2 = new JSDOM("<!doctype html><body></body>", { runScripts: "outside-only" }).window; w2.eval(read("cards/shared.js"));
     assert.ok(!w2.ARC.photos.available());
@@ -235,7 +235,7 @@ async function boot(lists, over = {}) {
   {
     const h = await boot({ tanks: [rec("Main 40", { id: "ta", name: "Main 40", group: "Fish", wcDays: 7, livestock: [] })] });
     h.R.getElementById("exportopen").click(); await tick();
-    assert.ok(h.R.getElementById("ov").textContent.includes("Photos Stay On This Phone (Included In Backups)"));
+    assert.ok(h.R.getElementById("ov").textContent.includes("Photos Stay On This Device (Included In Exported Backups)"));
     const app = read("app/www/app.js");
     assert.ok(/ARC\.photos\.restore\(photoList\)/.test(app), "app.js restores photos after an import");
     assert.ok(/card\._pv\) \{ card\._phClose\(\); return true; \}/.test(app), "Android Back closes the photo viewer first");

@@ -1074,6 +1074,8 @@ class RoomCardBase extends HTMLElement {
     if (!this._arcPushed) return;
     if (history.state && history.state.arcPopup === this._arcId) return; // our entry is still current
     this._arcPushed = false; // Back already used it up
+    // the full-screen photo viewer sits on top of the popup: Back closes it first (the popup's entry is put back below)
+    if (this._pv && typeof this._phClose === "function") { this._phClose(); this._historySync(); return; }
     // one layer, like ✕; if the card refuses (unsaved edits, it toasts) the popup stays and the sync below puts the entry back
     if (this._backdropClose("x") && !this._closeTo()) this._closeAll();
     this._historySync();
@@ -1269,6 +1271,12 @@ const PHOTOS = (() => {
   const seg = (v) => String(v == null ? "" : v).replace(/:/g, "_");
   const tankKey = (t) => `tank:${seg(t)}`, rowKey = (t, r) => `row:${seg(t)}:${seg(r)}`, plantKey = (t, p) => `plant:${seg(t)}:${seg(p)}`;
   const validKey = (k) => typeof k === "string" && /^(tank:[^:]+|row:[^:]+:[^:]+|plant:[^:]+:[^:]+)$/.test(k);
+  // the only photo data accepted anywhere (taken here, from a backup, or read back from storage): a base64 image data: URL.
+  // Anything else (a backup can carry any text) is refused, so nothing but an image can reach a src attribute.
+  const DATA_RE = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
+  const validData = (d) => typeof d === "string" && DATA_RE.test(d);
+  // a restored photo longer than this (characters of its data: URL) is shrunk like a new one; one that can't be is left out
+  const MAX_DATA = 1500000;
   // the size a photo is shrunk to: the long side is at most MAX_SIDE, never enlarged
   const fitSize = (w, h) => {
     w = +w; h = +h;
@@ -1291,72 +1299,100 @@ const PHOTOS = (() => {
     }).catch((e) => { dbP = null; throw e; });
     return dbP;
   };
-  const tx = async (mode, fn) => { const db = await open(); const t = db.transaction(STORE, mode); const out = fn(t.objectStore(STORE)); const done = new Promise((res, rej) => { t.oncomplete = () => res(); t.onerror = () => rej(t.error || new Error("storage error")); t.onabort = () => rej(t.error || new Error("storage error")); }); const v = await out; await done; return v; };
+  // a storage error in words (a full disk says so, not "The quota has been exceeded.")
+  const nice = (e) => {
+    if (e && (e.name === "QuotaExceededError" || /quota/i.test(String(e.message || "")))) { const x = new Error("the storage on this device is full"); x.name = "QuotaExceededError"; return x; }
+    return e || new Error("storage error");
+  };
+  // one transaction: fn(store) returns a promise for its result; resolves once the transaction has committed. A failed
+  // request aborts the transaction (every change in it is undone). Both promises are always awaited (no unhandled rejection).
+  const tx = async (mode, fn) => {
+    const db = await open(); const t = db.transaction(STORE, mode);
+    const done = new Promise((res, rej) => { t.oncomplete = () => res(); t.onerror = () => rej(t.error || new Error("storage error")); t.onabort = () => rej(t.error || new Error("storage error")); });
+    let out;
+    try { out = Promise.resolve(fn(t.objectStore(STORE))); } catch (e) { out = Promise.reject(e); try { t.abort(); } catch (e2) { /* already over */ } }
+    try { const [v] = await Promise.all([out, done]); return v; } catch (e) { throw nice(e); }
+  };
   const newestFirst = (a, b) => (b.at - a.at) || (b.id - a.id);
   const api = {
-    MAX_PER_KEY, MAX_SIDE, QUALITY, tankKey, rowKey, plantKey, validKey, fitSize,
+    MAX_PER_KEY, MAX_SIDE, QUALITY, MAX_DATA, tankKey, rowKey, plantKey, validKey, validData, fitSize,
     // true where the browser has IndexedDB
     available: () => typeof indexedDB !== "undefined" && !!indexedDB,
     // the photos of one key, newest first: [{id, key, data (a data: URL), at}]
     async list(key) {
       if (!validKey(key)) return [];
       const rows = await tx("readonly", (st) => reqP(st.index("key").getAll(key)));
-      return rows.slice().sort(newestFirst);
+      return rows.filter((x) => x && validData(x.data)).sort(newestFirst);
     },
-    // adds a photo. At 12 for the key it rejects with code "full" unless dropOldest is true (then the oldest goes)
+    // adds a photo. At 12 for the key it rejects with code "full" unless dropOldest is true (then the oldest goes).
+    // The count, the removal of the oldest and the add are one transaction: all happen or none (a full disk keeps the
+    // oldest), and two saves close together can't both see 11 and pass the limit.
     async add(key, data, opts = {}) {
       if (!validKey(key)) throw new Error("that photo has nowhere to go");
-      if (typeof data !== "string" || !/^data:image\//.test(data)) throw new Error("that isn't a photo");
-      const have = await api.list(key);
-      if (have.length >= MAX_PER_KEY) {
-        if (!opts.dropOldest) { const e = new Error(`there are already ${MAX_PER_KEY} photos here`); e.code = "full"; throw e; }
-        const drop = have.slice(MAX_PER_KEY - 1);
-        await tx("readwrite", (st) => Promise.all(drop.map((x) => reqP(st.delete(x.id)))));
-      }
-      const at = Math.max(Date.now(), have.length ? have[0].at + 1 : 0);
-      await tx("readwrite", (st) => reqP(st.add({ key, data, at })));
-      return at;
+      if (!validData(data)) throw new Error("that isn't a photo");
+      const r = await tx("readwrite", (st) => new Promise((res, rej) => {
+        const q = st.index("key").getAll(key);
+        q.onerror = () => rej(q.error || new Error("storage error"));
+        q.onsuccess = () => {
+          const have = (q.result || []).slice().sort(newestFirst);
+          if (have.length >= MAX_PER_KEY && !opts.dropOldest) { res({ full: true }); return; }
+          const at = Math.max(Date.now(), have.length ? have[0].at + 1 : 0);
+          if (have.length >= MAX_PER_KEY) have.slice(MAX_PER_KEY - 1).forEach((x) => { const d = st.delete(x.id); d.onerror = () => rej(d.error || new Error("storage error")); });
+          const a = st.add({ key, data, at });
+          a.onsuccess = () => res({ at }); a.onerror = () => rej(a.error || new Error("storage error"));
+        };
+      }));
+      if (r.full) { const e = new Error(`there are already ${MAX_PER_KEY} photos here`); e.code = "full"; throw e; }
+      return r.at;
     },
     async remove(id) { await tx("readwrite", (st) => reqP(st.delete(id))); },
+    // removes several photos (by id) in one transaction: all or none
+    async removeMany(ids) { const l = (Array.isArray(ids) ? ids : []).filter((x) => x != null); if (l.length) await tx("readwrite", (st) => Promise.all(l.map((id) => reqP(st.delete(id))))); api.rev = (api.rev || 0) + 1; return l.length; },
     // every photo on this device (for a backup)
-    async all() { return (await tx("readonly", (st) => reqP(st.getAll()))).sort(newestFirst); },
+    async all() { return (await tx("readonly", (st) => reqP(st.getAll()))).filter((x) => x && validData(x.data)).sort(newestFirst); },
     async count() { return (await tx("readonly", (st) => reqP(st.count()))); },
-    // puts photos from a backup back: ones already here (same key and time) are skipped, 12 per key at most (newest kept).
-    // Returns how many were added.
+    // puts photos from a backup back. It only adds: ones already here (same key and time) are skipped, and nothing on
+    // this device is ever removed (the 12-per-key limit is for new photos taken, not restores). Only base64 image data is
+    // accepted; a photo bigger than MAX_DATA is shrunk first (left out if this device can't). Returns how many were added.
     async restore(list) {
-      const clean = (Array.isArray(list) ? list : []).filter((x) => x && validKey(x.key) && typeof x.data === "string" && /^data:image\//.test(x.data) && Number.isFinite(+x.at));
+      const clean = (Array.isArray(list) ? list : []).filter((x) => x && validKey(x.key) && validData(x.data) && Number.isFinite(+x.at));
       if (!clean.length) return 0;
       const have = await api.all();
       const seen = new Set(have.map((x) => `${x.key}|${x.at}`));
-      const byKey = {};
-      have.forEach((x) => { (byKey[x.key] = byKey[x.key] || []).push({ at: x.at, id: x.id }); });
-      const add = [];
-      for (const x of clean) { const k = `${x.key}|${+x.at}`; if (seen.has(k)) continue; seen.add(k); add.push({ key: x.key, data: x.data, at: +x.at }); }
-      const drop = [];
-      const keys = new Set(add.map((x) => x.key));
-      for (const k of keys) {
-        const all = (byKey[k] || []).concat(add.filter((x) => x.key === k).map((x) => ({ at: x.at, id: 0, add: x }))).sort((a, b) => b.at - a.at);
-        all.slice(MAX_PER_KEY).forEach((x) => { if (x.add) x.add.skip = true; else drop.push(x.id); });
+      const put = [];
+      for (const x of clean) {
+        const k = `${x.key}|${+x.at}`; if (seen.has(k)) continue; seen.add(k);
+        let data = x.data;
+        if (data.length > MAX_DATA) { try { data = await api.shrink(data); } catch (e) { continue; } if (!validData(data) || data.length > MAX_DATA) continue; }
+        put.push({ key: x.key, data, at: +x.at });
       }
-      const put = add.filter((x) => !x.skip).map((x) => ({ key: x.key, data: x.data, at: x.at }));
-      await tx("readwrite", (st) => Promise.all(drop.map((id) => reqP(st.delete(id))).concat(put.map((x) => reqP(st.add(x))))));
+      if (!put.length) return 0;
+      await tx("readwrite", (st) => Promise.all(put.map((x) => reqP(st.add(x)))));
       api.rev = (api.rev || 0) + 1; // cards drop their cached thumbnails
       return put.length;
     },
+    // draws an image (a URL it can load) at most MAX_SIDE on its long side and returns a JPEG data: URL
+    async _draw(url) {
+      const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error("can't read that photo")); im.src = url; });
+      const { w, h } = fitSize(img.naturalWidth || img.width, img.naturalHeight || img.height);
+      if (!w) throw new Error("can't read that photo");
+      let out = "";
+      try {
+        const c = document.createElement("canvas"); c.width = w; c.height = h;
+        const g = c.getContext("2d");
+        g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
+        out = c.toDataURL("image/jpeg", QUALITY);
+      } catch (e) { out = ""; }
+      if (!validData(out) || !/^data:image\/jpeg/.test(out)) throw new Error("this device couldn't shrink that photo");
+      return out;
+    },
+    // a photo's data: URL shrunk like a new one
+    async shrink(data) { if (!validData(data)) throw new Error("that isn't a photo"); return api._draw(data); },
     // a picked file, shrunk to MAX_SIDE and saved as a JPEG data: URL. Uses the browser's image decoder and a canvas.
     async resize(file) {
       if (!file || !/^image\//.test(file.type || "image/")) throw new Error("that isn't a photo");
       const url = URL.createObjectURL(file);
-      try {
-        const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error("can't read that photo")); im.src = url; });
-        const { w, h } = fitSize(img.naturalWidth || img.width, img.naturalHeight || img.height);
-        if (!w) throw new Error("can't read that photo");
-        const c = document.createElement("canvas"); c.width = w; c.height = h;
-        const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
-        const out = c.toDataURL("image/jpeg", QUALITY);
-        if (!/^data:image\/jpeg/.test(out)) throw new Error("this browser can't shrink photos");
-        return out;
-      } finally { URL.revokeObjectURL(url); }
+      try { return await api._draw(url); } finally { URL.revokeObjectURL(url); }
     },
     _reset() { dbP = null; },
   };
@@ -2421,7 +2457,7 @@ Object.assign(ARC, {
     return result;
   }
 
-  return { fishRecount, fishEdit, fishLog, fishTankUpdate, fishLogRemove, fishMove, removeRecord, runScript, applyToTank, tankEffect, revertOnTank, revertInfo, pickTank, rowIndex, validDate, cleanName, countOf, sortKeyFor, localDate, fmtG, fmtMoney, stamp, SCRIPTS, LIST_OF, LABEL, DATA_VERSION };
+  return { stableRid, ridFor, fishRecount, fishEdit, fishLog, fishTankUpdate, fishLogRemove, fishMove, removeRecord, runScript, applyToTank, tankEffect, revertOnTank, revertInfo, pickTank, rowIndex, validDate, cleanName, countOf, sortKeyFor, localDate, fmtG, fmtMoney, stamp, SCRIPTS, LIST_OF, LABEL, DATA_VERSION };
 });
 
 // Reptile Room + Fish Room cards for Home Assistant.
@@ -4311,6 +4347,7 @@ class FishRoomCard extends RoomCardBase {
     const hid = this.shadowRoot.getElementById("ed_plants2"); if (hid) hid.value = JSON.stringify(list);
     st.list = list;
     const body = this.shadowRoot.getElementById("pl_body"); if (body) body.innerHTML = this._plBodyHtml(list, st);
+    this._phFill();
   }
   _plBodyHtml(list, st) {
     // first time: the old Plants note read as a list, shown for review (nothing is saved until Save)
@@ -4322,8 +4359,9 @@ class FishRoomCard extends RoomCardBase {
         <div class="row2"><button type="button" class="primary alt" id="pl_skip">Start Empty</button><button type="button" class="primary" id="pl_use">Use These ${n}</button></div></div>`;
     }
     const all = list || [], act = all.filter((p) => !p.gone), gone = all.filter((p) => p.gone);
+    const th = (p) => (st.tank ? this._phThumb(window.ARC.photos.plantKey(st.tank, p.id), "", p.name || "Plant") : "");
     const rowHtml = (p) => (st.open === p.id ? this._plEditorHtml(p, st)
-      : `<button type="button" class="plrow" data-plopen="${esc(p.id)}" aria-label="Edit ${esc(p.name || "Plant")}"><span class="pln">${p.name ? esc(p.name) : `<span class="muted">No Name Yet</span>`}</span>${plMini(p.cells)}<span class="muted small plt">${esc(plTagsTxt(p))}</span></button>`);
+      : `<div class="plrw">${th(p)}<button type="button" class="plrow" data-plopen="${esc(p.id)}" aria-label="Edit ${esc(p.name || "Plant")}"><span class="pln">${p.name ? esc(p.name) : `<span class="muted">No Name Yet</span>`}</span>${plMini(p.cells)}<span class="muted small plt">${esc(plTagsTxt(p))}</span></button></div>`);
     return `${act.length ? act.map(rowHtml).join("") : `<div class="muted small">No plants listed yet.</div>`}
       <button type="button" class="qb addrow" id="pl_add">+ Add Plant</button>
       ${gone.length ? `<div class="muted small" style="margin-top:8px">Removed</div>${gone.map((p) => `<div class="kv"><span>${esc(p.name)}</span><span><button type="button" class="link" data-plundo="${esc(p.id)}">↩️ Restore</button></span></div>`).join("")}` : ""}`;
@@ -4337,7 +4375,7 @@ class FishRoomCard extends RoomCardBase {
       <div class="muted small">Seen from above, back of the tank at the top. Tap every spot it grows.</div>
       <div class="seg wrap" role="group" aria-label="Tags">${PL_TAGS.map(([k, n]) => `<button type="button" class="segb${tags.includes(k) ? " on" : ""}" data-pltag="${k}" aria-pressed="${tags.includes(k)}">${n}</button>`).join("")}</div>
       <label>Note<input id="pl_note" value="${esc(p.note || "")}" placeholder="e.g. from the club auction"></label>
-      <div class="plbar">${st.tank ? `<button type="button" class="phbtn" data-photo="plant:${esc(st.tank)}:${esc(p.id)}" aria-label="Photos Of ${esc(p.name || "This Plant")}">📷</button>` : ""}<button type="button" class="link danger" id="pl_rm">Remove</button><button type="button" class="primary" id="pl_done">Done</button></div>
+      <div class="plbar">${st.tank ? `${this._phThumb(window.ARC.photos.plantKey(st.tank, p.id), "", p.name || "Plant")}<button type="button" class="phbtn" data-photo="${esc(window.ARC.photos.plantKey(st.tank, p.id))}" aria-label="Add Photo: ${esc(p.name || "This Plant")}">📷</button>` : ""}<button type="button" class="link danger" id="pl_rm">Remove</button><button type="button" class="primary" id="pl_done">Done</button></div>
     </div>`;
   }
   // taps in the Plants section: they change the list being edited (saved with Edit Tank's Save)
@@ -4404,7 +4442,8 @@ class FishRoomCard extends RoomCardBase {
   _plHistHtml(t, p) {
     const nk = p.name.trim().toLowerCase();
     const trims = t.logs.filter((l) => l._d.type === "trim" && (Array.isArray(l._d.plantIds) ? l._d.plantIds.map(String).includes(p.id) : String(l._d.what || "").split(",").map((x) => x.trim().toLowerCase()).includes(nk))).slice().reverse();
-    return `<div class="plhist" role="region" aria-label="History Of ${esc(p.name)}"><div class="plhh"><b>${esc(p.name)}</b><button type="button" class="link" id="plhistclose">Close</button></div>
+    const pk = window.ARC.photos.plantKey(t.id, p.id);
+    return `<div class="plhist" role="region" aria-label="History Of ${esc(p.name)}"><div class="plhh"><span>${this._phThumb(pk, "", p.name)}<b>${esc(p.name)}</b></span><span>${p.gone ? "" : this._phBtn(pk, p.name)} <button type="button" class="link" id="plhistclose">Close</button></span></div>
       <div class="kv"><span>Where</span><span>${esc(plWhere(p)) || `<span class="muted">Not Placed Yet</span>`}</span></div>
       <div class="kv"><span>Added</span><span>${p.added ? esc(pretty(p.added)) : `<span class="muted">Not Recorded</span>`}</span></div>
       ${p.gone ? `<div class="kv"><span>Removed</span><span>${realDate(p.gone) ? esc(pretty(p.gone)) : "Yes"}</span></div>` : ""}
@@ -4878,10 +4917,19 @@ class FishRoomCard extends RoomCardBase {
   // ---- photos (kept on this device, see ARC.photos in shared.js) ----
   // Any `.phbtn[data-photo="<key>"]` button opens the picker for that key; any `[data-thumb="<key>"]` element is
   // filled with the newest photo for that key (tap it to open the viewer).
-  // a livestock row's stable id (base.rid); rows the app hasn't counted yet get the same name-based id fishlogic would make
-  _phRid(t, x) { return (x.base && x.base.rid) || x.rid || `r-${t.id}-${String(nameKey(x.name) || x.name).replace(/[^\p{L}\p{N}]+/gu, "")}`; }
+  // a livestock row's stable id (base.rid); a row the app hasn't touched yet gets exactly the id fishlogic will give it on
+  // its first touch (FishLogic.ridFor: the tank-and-name id, next free -2… when taken), so its photo key never drifts.
+  // (FishLogic is in the dashboard bundle and the app; the name-based fallback is only for pages without it.)
+  _phRid(t, x) {
+    if (x.base && x.base.rid) return String(x.base.rid);
+    if (x.rid) return String(x.rid);
+    const FL = typeof window !== "undefined" && window.FishLogic;
+    if (FL && typeof FL.ridFor === "function") return FL.ridFor({ id: t.id, gone: t.gone, livestock: t.livestock }, x.name, 0);
+    return `r-${t.id}-${String(x.name || "").trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "")}`;
+  }
   _phBtn(key, label, text = "📷") { return window.ARC.photos.available() ? `<button class="phbtn" data-photo="${esc(key)}" aria-label="Add Photo: ${esc(label)}">${text}</button>` : ""; }
-  _phThumb(key, cls = "") { return window.ARC.photos.available() ? `<span class="phthumb ${cls}" data-thumb="${esc(key)}"></span>` : ""; }
+  // label: what the photo is of (for "View Photos: <label>")
+  _phThumb(key, cls = "", label = "") { return window.ARC.photos.available() ? `<span class="phthumb ${cls}" data-thumb="${esc(key)}" data-label="${esc(label)}"></span>` : ""; }
   _phBind() {
     if (this._phBound) return;
     this._phBound = true;
@@ -4889,7 +4937,12 @@ class FishRoomCard extends RoomCardBase {
       const b = e.target.closest && e.target.closest(".phbtn[data-photo]");
       if (b) { e.preventDefault(); this._phPick(b.dataset.photo); return; }
       const th = e.target.closest && e.target.closest("[data-thumb]");
-      if (th && th.querySelector("img")) { e.preventDefault(); this._phOpen(th.dataset.thumb); }
+      if (th && th.querySelector("img")) { e.preventDefault(); this._phOpen(th.dataset.thumb, th); }
+    });
+    this.shadowRoot.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const th = e.target.closest && e.target.closest("[data-thumb]");
+      if (th && th.querySelector("img")) { e.preventDefault(); this._phOpen(th.dataset.thumb, th); }
     });
   }
   // fill the thumbnails in the page (called after each render)
@@ -4902,8 +4955,10 @@ class FishRoomCard extends RoomCardBase {
     const paint = (el, d) => {
       if (!el.isConnected) return;
       const banner = el.classList.contains("phbanner");
-      el.innerHTML = d ? `<img src="${d.data}" alt="${banner ? "Tank Photo" : "Photo"}" loading="lazy">` : "";
-      if (d) { el.setAttribute("role", "button"); el.setAttribute("tabindex", "0"); el.setAttribute("aria-label", "View Photos"); } else { el.removeAttribute("role"); el.removeAttribute("tabindex"); }
+      const ok = d && P.validData(d.data);
+      el.innerHTML = ok ? `<img src="${esc(d.data)}" alt="${banner ? "Tank Photo" : "Photo"}" loading="lazy">` : "";
+      if (ok) { el.setAttribute("role", "button"); el.setAttribute("tabindex", "0"); el.setAttribute("aria-label", el.dataset.label ? `View Photos: ${el.dataset.label}` : "View Photos"); } else { el.removeAttribute("role"); el.removeAttribute("tabindex"); el.removeAttribute("aria-label"); }
+      d = ok ? d : null;
       if (banner) el.hidden = !d;
     };
     const need = new Set();
@@ -4934,7 +4989,7 @@ class FishRoomCard extends RoomCardBase {
       try { await P.add(key, data); }
       catch (e) {
         if (!e || e.code !== "full") throw e;
-        let ok = false; try { ok = window.confirm(`This Has ${P.MAX_PER_KEY} Photos Already. Remove The Oldest To Make Room?`); } catch (e2) { ok = false; }
+        let ok = false; try { ok = window.confirm(`This has ${P.MAX_PER_KEY} photos already. Remove the oldest to make room?`); } catch (e2) { ok = false; }
         if (!ok) { this._toast("⚠️ Photo Not Saved: Nothing Was Removed"); return; }
         await P.add(key, data, { dropOldest: true });
       }
@@ -4949,15 +5004,23 @@ class FishRoomCard extends RoomCardBase {
     if (this._pv && this._pv.key === key) { try { this._pv.list = await window.ARC.photos.list(key); } catch (e) { this._pv.list = []; } this._pv.i = Math.min(this._pv.i, Math.max(0, this._pv.list.length - 1)); this._pv.del = false; this._phViewer(); }
     this._phFill();
   }
-  async _phOpen(key) {
+  async _phOpen(key, from) {
     try {
       const list = await window.ARC.photos.list(key);
       if (!list.length) return;
-      this._pv = { key, list, i: 0, del: false, focus: true };
+      this._pv = { key, list, i: 0, del: false, focus: true, from: from || null };
       this._phViewer();
     } catch (e) { this._toast(`⚠️ Couldn't Open The Photos: ${(e && e.message) || e}`); }
   }
-  _phClose() { this._pv = null; if (this._pvEl) { this._pvEl.remove(); this._pvEl = null; } }
+  // closes the viewer; focus goes back to the photo that opened it (or another thumbnail of that key, after a redraw)
+  _phClose() {
+    const v = this._pv;
+    this._pv = null; if (this._pvEl) { this._pvEl.remove(); this._pvEl = null; }
+    if (!v) return;
+    const back = (v.from && v.from.isConnected && v.from.querySelector("img")) ? v.from
+      : [...this.shadowRoot.querySelectorAll("[data-thumb]")].find((x) => x.dataset.thumb === v.key && x.querySelector("img"));
+    try { if (back) back.focus(); } catch (e) { /* not focusable */ }
+  }
   // the full-screen viewer: lives outside the page markup so a re-render doesn't lose it
   _phViewer() {
     const v = this._pv;
@@ -4970,7 +5033,16 @@ class FishRoomCard extends RoomCardBase {
       let x0 = null;
       el.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
       el.addEventListener("touchend", (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) this._phStep(dx < 0 ? 1 : -1); });
-      el.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); this._phClose(); } else if (e.key === "ArrowRight") this._phStep(1); else if (e.key === "ArrowLeft") this._phStep(-1); });
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); this._phClose(); }
+        else if (e.key === "ArrowRight") this._phStep(1);
+        else if (e.key === "ArrowLeft") this._phStep(-1);
+        else if (e.key === "Tab") { // focus stays in the viewer
+          const bs = [...el.querySelectorAll("button:not([disabled])")]; if (!bs.length) return;
+          const i = bs.indexOf(this.shadowRoot.activeElement);
+          e.preventDefault(); bs[(i < 0 ? (e.shiftKey ? bs.length - 1 : 0) : (i + (e.shiftKey ? -1 : 1) + bs.length) % bs.length)].focus();
+        }
+      });
       el.addEventListener("click", (e) => {
         const b = e.target.closest && e.target.closest("[data-pv]");
         e.stopPropagation();
@@ -4983,11 +5055,15 @@ class FishRoomCard extends RoomCardBase {
       });
     }
     const cur = v.list[v.i], n = v.list.length;
-    el.innerHTML = `<div class="pvbar"><span>${v.i + 1} / ${n} · ${esc(new Date(cur.at).toLocaleDateString())}</span><button data-pv="close" aria-label="Close">✕</button></div>
-      <div class="pvimg"><img src="${cur.data}" alt="Photo ${v.i + 1} Of ${n}"></div>
+    // the button that had focus (redrawing replaces it): focus goes back to the same one, so Escape and the keys keep working
+    const act = this.shadowRoot.activeElement, had = act && el.contains(act) ? (act.dataset && act.dataset.pv) || "box" : null;
+    const d = new Date(+cur.at), when = isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    el.innerHTML = `<div class="pvbar"><span>${v.i + 1} / ${n}${when ? ` · ${esc(when)}` : ""}</span><button data-pv="close" aria-label="Close">✕</button></div>
+      <div class="pvimg">${window.ARC.photos.validData(cur.data) ? `<img src="${esc(cur.data)}" alt="Photo ${v.i + 1} Of ${n}">` : ""}</div>
       <div class="pvbar"><button data-pv="prev" aria-label="Previous Photo" ${n < 2 ? "disabled" : ""}>‹</button><button data-pv="del" class="${v.del ? "danger" : ""}">${v.del ? "Tap Again To Delete" : "🗑️ Delete"}</button><button data-pv="next" aria-label="Next Photo" ${n < 2 ? "disabled" : ""}>›</button></div>`;
     if (el.parentNode !== this.shadowRoot) this.shadowRoot.appendChild(el);
     if (v.focus) { v.focus = false; el.focus(); }
+    else if (had) { const b = had === "box" ? null : el.querySelector(`[data-pv="${had}"]:not([disabled])`); (b || el).focus(); }
   }
   _phStep(d) { const v = this._pv; if (!v || v.list.length < 2) return; v.i = (v.i + d + v.list.length) % v.list.length; v.del = false; this._phViewer(); }
   async _phDelete() {
@@ -4999,6 +5075,42 @@ class FishRoomCard extends RoomCardBase {
     v.list.splice(v.i, 1); v.i = Math.min(v.i, v.list.length - 1); v.del = false;
     await this._phRefresh(v.key);
     this._phViewer();
+  }
+  // the photo keys something on screen can show: every tank (archived too), its livestock rows and its plants (removed
+  // plants too: they can be restored). Photos of removed rows, deleted tanks and never-saved plants are "not attached".
+  _phAttached() {
+    const P = window.ARC.photos, keys = new Set(), loose = new Set();
+    (this._model().tanks || []).forEach((t) => {
+      if (t.id == null || t.id === "") return;
+      keys.add(P.tankKey(t.id));
+      if (t.broken) { loose.add(String(t.id).replace(/:/g, "_")); return; } // can't be read now: keep all its photos
+      (t.livestock || []).forEach((x) => { if (x && x.name != null) keys.add(P.rowKey(t.id, this._phRid(t, x))); });
+      (Array.isArray(t.plants2) ? t.plants2 : []).forEach((p) => { if (p && p.id != null) keys.add(P.plantKey(t.id, p.id)); });
+    });
+    return (k) => keys.has(k) || loose.has(String(k).split(":")[1]);
+  }
+  async _phOrphans() {
+    const P = window.ARC.photos;
+    if (!P.available() || !(this._model().tanks || []).length) return []; // nothing loaded yet: say nothing
+    const on = this._phAttached();
+    return (await P.all()).filter((x) => !on(x.key));
+  }
+  // Export popup: "N Photos Not Attached To Anything" with Delete (asks first, toasts)
+  async _phOrphanShow() {
+    const box = this.shadowRoot.getElementById("phorph"); if (!box) return;
+    let list = [];
+    try { list = await this._phOrphans(); } catch (e) { list = []; }
+    if (!box.isConnected) return;
+    const n = list.length;
+    box.innerHTML = n ? `<div class="kv small" style="margin-top:6px"><span class="muted">${n} Photo${n === 1 ? "" : "s"} Not Attached To Anything</span><span><button class="link small danger" id="phorphdel">🗑️ Delete</button></span></div>` : "";
+    box.querySelector("#phorphdel")?.addEventListener("click", async () => {
+      let ok = false; try { ok = window.confirm(`Delete ${n} photo${n === 1 ? "" : "s"} that ${n === 1 ? "isn't" : "aren't"} attached to any tank, livestock or plant? This can't be undone.`); } catch (e) { ok = false; }
+      if (!ok) { this._toast("Nothing Deleted"); return; }
+      try { const k = await window.ARC.photos.removeMany(list.map((x) => x.id)); this._toast(`✅ Deleted ${k} Photo${k === 1 ? "" : "s"}`); }
+      catch (e) { this._toast(`⚠️ Couldn't Delete The Photos: ${(e && e.message) || e}`); }
+      this._phNewest = {};
+      this._phOrphanShow();
+    });
   }
   // Full Backup: the file plus this device's photos (base64). Over 50 MB: asks first.
   async _backupWithPhotos(file) {
@@ -5064,7 +5176,7 @@ class FishRoomCard extends RoomCardBase {
       ${row("Full Log", `Every entry, one row each (${logs.length})`, "ex_log")}
       ${row("Sales &amp; Purchases", "One year, for taxes", "ex_money", `<select id="ex_year" aria-label="Year">${years.map((y) => `<option ${y === yr ? "selected" : ""}>${y}</option>`).join("")}</select>`)}
       ${row("Full Backup", this._hass && this._hass.local ? "Tanks, log and supplies (JSON)" : "Tanks, log, supplies and page settings (JSON)", "ex_json")}
-      ${window.ARC.photos.available() ? `<div class="muted small" style="margin-top:10px">Photos Stay On This Phone (Included In Backups)</div>` : ""}
+      ${window.ARC.photos.available() ? `<div class="muted small" style="margin-top:10px">Photos Stay On This Device (Included In Exported Backups)</div><div id="phorph" aria-live="polite"></div>` : ""}
       ${app ? "" : `<div class="muted small" style="margin-top:10px">If a download doesn't start in the Home Assistant app, tap Copy and paste it into a note or email.</div>`}
     </div></div>`;
   }
@@ -5298,7 +5410,7 @@ class FishRoomCard extends RoomCardBase {
         ? `<div class="kv"><span>Estimate</span><span>≈${Math.max(t.est, 0)} (from ${esc(t.estFrom)}, plus added/born, minus sold/lost)</span></div>`
         : "";
       const qLine = (x) => { const q = t.quar.find((y) => y.name === x.name); return !q || !q.since ? "" : `<br><span class="small ${q.done ? "muted" : "warnc"}">${q.done ? "✅ Quarantine Done" : `🩺 Clear On ${esc(pretty(q.clear))}`}</span>`; };
-      const lsHtml = (t.quarantine === true && !t.planned ? `<div class="muted small">🩺 Quarantine Tank: ${t.qDays} Days From Each Added / Move In.</div>` : "") + (t.livestock.length ? t.livestock.map((x, i) => { const pk = window.ARC.photos.rowKey(t.id, this._phRid(t, x)); return `<div class="kv"><span>${this._phThumb(pk)}${esc(x.name)}</span><span>${x.count == null ? `<span class="muted">Not Counted</span>` : esc(x.count)} ${this._phBtn(pk, x.name)}${qLine(x)}</span></div>`; }).join("") + `<div class="muted small">Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.</div>` : `<div class="muted small">No livestock listed. ✏️ Edit to add.</div>`);
+      const lsHtml = (t.quarantine === true && !t.planned ? `<div class="muted small">🩺 Quarantine Tank: ${t.qDays} Days From Each Added / Move In.</div>` : "") + (t.livestock.length ? t.livestock.map((x, i) => { const pk = window.ARC.photos.rowKey(t.id, this._phRid(t, x)); return `<div class="kv"><span>${this._phThumb(pk, "", x.name)}${esc(x.name)}</span><span>${x.count == null ? `<span class="muted">Not Counted</span>` : esc(x.count)} ${this._phBtn(pk, x.name)}${qLine(x)}</span></div>`; }).join("") + `<div class="muted small">Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.</div>` : `<div class="muted small">No livestock listed. ✏️ Edit to add.</div>`);
       const gearHtml = t.gear.map((g) => `<div class="kv gear"><span>${esc(g.name)}<br><span class="muted small">${esc(GEAR_LABEL[g.kind] || g.kind || "")}${g.every ? ` · Every ${esc(g.every)} Day${+g.every === 1 ? "" : "s"}` : g.every === 0 ? " · No Schedule" : ""}</span></span><span>${g.last ? `Cleaned ${esc(agoT(g.last))}` : g.every ? `<span class="muted">Never Logged</span>` : ""}${g.next ? `<br><span class="${g.late ? "neg" : g.due ? "warnc" : "muted"} small">${g.late ? `Overdue ${-g.left}d` : g.due ? "Due Today" : `Due In ${g.left}d`}</span>` : ""}
         ${g.every ? `<br><button class="primary small" data-gear="${esc(g.name)}" ${busy ? "disabled" : ""}>✓ Cleaned</button>` : ""}</span></div>`).join("");
       // a treatment course running: Day N Of M, with Dosed Today and End Course
@@ -5341,7 +5453,7 @@ class FishRoomCard extends RoomCardBase {
         titleHtml: esc(t.name),
         subtitle: t.archived ? "Archived" : `${t.statusText}${t.nextWc ? ` · Next ${prettyIn(t.nextWc, true)}` : ""}`,
         alerts,
-        quickHtml: (window.ARC.photos.available() ? `<div class="phrow">${this._phThumb(window.ARC.photos.tankKey(t.id), "phbanner")}${this._phBtn(window.ARC.photos.tankKey(t.id), t.name, "📷 Add Photo")}</div>` : "") + quickHtml,
+        quickHtml: (window.ARC.photos.available() ? `<div class="phrow">${this._phThumb(window.ARC.photos.tankKey(t.id), "phbanner", t.name)}${this._phBtn(window.ARC.photos.tankKey(t.id), t.name, "📷 Add Photo")}</div>` : "") + quickHtml,
         statusHtml,
         blocksHtml,
         logFormHtml,
@@ -5448,6 +5560,7 @@ class FishRoomCard extends RoomCardBase {
         r.getElementById(id)?.addEventListener("click", async () => this._download(await make()));
         r.getElementById(`${id}_c`)?.addEventListener("click", async () => this._copy(await make()));
       });
+      this._phOrphanShow();
     }
     r.getElementById("rackwc")?.addEventListener("click", () => { s.open = null; s.modal = "rackwc"; this._render(); });
     r.getElementById("rwccancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; s.modal = null; this._render(); });
@@ -5837,6 +5950,9 @@ button.money, .money { background: linear-gradient(135deg, rgba(63,200,192,.10),
 .phbanner img { width: 100%; max-height: 180px; object-fit: cover; display: block; }
 .phbtn { min-width: 36px; min-height: 36px; border: 1px solid var(--divider-color); border-radius: 18px; background: var(--secondary-background-color); color: var(--primary-text-color); font: inherit; cursor: pointer; padding: 0 10px; }
 .phthumb:empty { display: none; }
+.plrw { display: flex; align-items: center; gap: 6px; }
+.plrw > .plrow { flex: 1 1 auto; min-width: 0; }
+.plrw > .phthumb:not(:empty) { margin: 0 0 6px 0; width: 36px; height: 36px; flex: 0 0 auto; }
 .phthumb:not(.phbanner) { display: inline-block; width: 28px; height: 28px; border-radius: 50%; overflow: hidden; vertical-align: middle; margin-right: 6px; cursor: pointer; }
 .phthumb:not(.phbanner) img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .phv { position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,.92); color: #fff; display: flex; flex-direction: column; outline: none; }

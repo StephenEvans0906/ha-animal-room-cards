@@ -1073,6 +1073,8 @@ class RoomCardBase extends HTMLElement {
     if (!this._arcPushed) return;
     if (history.state && history.state.arcPopup === this._arcId) return; // our entry is still current
     this._arcPushed = false; // Back already used it up
+    // the full-screen photo viewer sits on top of the popup: Back closes it first (the popup's entry is put back below)
+    if (this._pv && typeof this._phClose === "function") { this._phClose(); this._historySync(); return; }
     // one layer, like ✕; if the card refuses (unsaved edits, it toasts) the popup stays and the sync below puts the entry back
     if (this._backdropClose("x") && !this._closeTo()) this._closeAll();
     this._historySync();
@@ -1268,6 +1270,12 @@ const PHOTOS = (() => {
   const seg = (v) => String(v == null ? "" : v).replace(/:/g, "_");
   const tankKey = (t) => `tank:${seg(t)}`, rowKey = (t, r) => `row:${seg(t)}:${seg(r)}`, plantKey = (t, p) => `plant:${seg(t)}:${seg(p)}`;
   const validKey = (k) => typeof k === "string" && /^(tank:[^:]+|row:[^:]+:[^:]+|plant:[^:]+:[^:]+)$/.test(k);
+  // the only photo data accepted anywhere (taken here, from a backup, or read back from storage): a base64 image data: URL.
+  // Anything else (a backup can carry any text) is refused, so nothing but an image can reach a src attribute.
+  const DATA_RE = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
+  const validData = (d) => typeof d === "string" && DATA_RE.test(d);
+  // a restored photo longer than this (characters of its data: URL) is shrunk like a new one; one that can't be is left out
+  const MAX_DATA = 1500000;
   // the size a photo is shrunk to: the long side is at most MAX_SIDE, never enlarged
   const fitSize = (w, h) => {
     w = +w; h = +h;
@@ -1290,72 +1298,100 @@ const PHOTOS = (() => {
     }).catch((e) => { dbP = null; throw e; });
     return dbP;
   };
-  const tx = async (mode, fn) => { const db = await open(); const t = db.transaction(STORE, mode); const out = fn(t.objectStore(STORE)); const done = new Promise((res, rej) => { t.oncomplete = () => res(); t.onerror = () => rej(t.error || new Error("storage error")); t.onabort = () => rej(t.error || new Error("storage error")); }); const v = await out; await done; return v; };
+  // a storage error in words (a full disk says so, not "The quota has been exceeded.")
+  const nice = (e) => {
+    if (e && (e.name === "QuotaExceededError" || /quota/i.test(String(e.message || "")))) { const x = new Error("the storage on this device is full"); x.name = "QuotaExceededError"; return x; }
+    return e || new Error("storage error");
+  };
+  // one transaction: fn(store) returns a promise for its result; resolves once the transaction has committed. A failed
+  // request aborts the transaction (every change in it is undone). Both promises are always awaited (no unhandled rejection).
+  const tx = async (mode, fn) => {
+    const db = await open(); const t = db.transaction(STORE, mode);
+    const done = new Promise((res, rej) => { t.oncomplete = () => res(); t.onerror = () => rej(t.error || new Error("storage error")); t.onabort = () => rej(t.error || new Error("storage error")); });
+    let out;
+    try { out = Promise.resolve(fn(t.objectStore(STORE))); } catch (e) { out = Promise.reject(e); try { t.abort(); } catch (e2) { /* already over */ } }
+    try { const [v] = await Promise.all([out, done]); return v; } catch (e) { throw nice(e); }
+  };
   const newestFirst = (a, b) => (b.at - a.at) || (b.id - a.id);
   const api = {
-    MAX_PER_KEY, MAX_SIDE, QUALITY, tankKey, rowKey, plantKey, validKey, fitSize,
+    MAX_PER_KEY, MAX_SIDE, QUALITY, MAX_DATA, tankKey, rowKey, plantKey, validKey, validData, fitSize,
     // true where the browser has IndexedDB
     available: () => typeof indexedDB !== "undefined" && !!indexedDB,
     // the photos of one key, newest first: [{id, key, data (a data: URL), at}]
     async list(key) {
       if (!validKey(key)) return [];
       const rows = await tx("readonly", (st) => reqP(st.index("key").getAll(key)));
-      return rows.slice().sort(newestFirst);
+      return rows.filter((x) => x && validData(x.data)).sort(newestFirst);
     },
-    // adds a photo. At 12 for the key it rejects with code "full" unless dropOldest is true (then the oldest goes)
+    // adds a photo. At 12 for the key it rejects with code "full" unless dropOldest is true (then the oldest goes).
+    // The count, the removal of the oldest and the add are one transaction: all happen or none (a full disk keeps the
+    // oldest), and two saves close together can't both see 11 and pass the limit.
     async add(key, data, opts = {}) {
       if (!validKey(key)) throw new Error("that photo has nowhere to go");
-      if (typeof data !== "string" || !/^data:image\//.test(data)) throw new Error("that isn't a photo");
-      const have = await api.list(key);
-      if (have.length >= MAX_PER_KEY) {
-        if (!opts.dropOldest) { const e = new Error(`there are already ${MAX_PER_KEY} photos here`); e.code = "full"; throw e; }
-        const drop = have.slice(MAX_PER_KEY - 1);
-        await tx("readwrite", (st) => Promise.all(drop.map((x) => reqP(st.delete(x.id)))));
-      }
-      const at = Math.max(Date.now(), have.length ? have[0].at + 1 : 0);
-      await tx("readwrite", (st) => reqP(st.add({ key, data, at })));
-      return at;
+      if (!validData(data)) throw new Error("that isn't a photo");
+      const r = await tx("readwrite", (st) => new Promise((res, rej) => {
+        const q = st.index("key").getAll(key);
+        q.onerror = () => rej(q.error || new Error("storage error"));
+        q.onsuccess = () => {
+          const have = (q.result || []).slice().sort(newestFirst);
+          if (have.length >= MAX_PER_KEY && !opts.dropOldest) { res({ full: true }); return; }
+          const at = Math.max(Date.now(), have.length ? have[0].at + 1 : 0);
+          if (have.length >= MAX_PER_KEY) have.slice(MAX_PER_KEY - 1).forEach((x) => { const d = st.delete(x.id); d.onerror = () => rej(d.error || new Error("storage error")); });
+          const a = st.add({ key, data, at });
+          a.onsuccess = () => res({ at }); a.onerror = () => rej(a.error || new Error("storage error"));
+        };
+      }));
+      if (r.full) { const e = new Error(`there are already ${MAX_PER_KEY} photos here`); e.code = "full"; throw e; }
+      return r.at;
     },
     async remove(id) { await tx("readwrite", (st) => reqP(st.delete(id))); },
+    // removes several photos (by id) in one transaction: all or none
+    async removeMany(ids) { const l = (Array.isArray(ids) ? ids : []).filter((x) => x != null); if (l.length) await tx("readwrite", (st) => Promise.all(l.map((id) => reqP(st.delete(id))))); api.rev = (api.rev || 0) + 1; return l.length; },
     // every photo on this device (for a backup)
-    async all() { return (await tx("readonly", (st) => reqP(st.getAll()))).sort(newestFirst); },
+    async all() { return (await tx("readonly", (st) => reqP(st.getAll()))).filter((x) => x && validData(x.data)).sort(newestFirst); },
     async count() { return (await tx("readonly", (st) => reqP(st.count()))); },
-    // puts photos from a backup back: ones already here (same key and time) are skipped, 12 per key at most (newest kept).
-    // Returns how many were added.
+    // puts photos from a backup back. It only adds: ones already here (same key and time) are skipped, and nothing on
+    // this device is ever removed (the 12-per-key limit is for new photos taken, not restores). Only base64 image data is
+    // accepted; a photo bigger than MAX_DATA is shrunk first (left out if this device can't). Returns how many were added.
     async restore(list) {
-      const clean = (Array.isArray(list) ? list : []).filter((x) => x && validKey(x.key) && typeof x.data === "string" && /^data:image\//.test(x.data) && Number.isFinite(+x.at));
+      const clean = (Array.isArray(list) ? list : []).filter((x) => x && validKey(x.key) && validData(x.data) && Number.isFinite(+x.at));
       if (!clean.length) return 0;
       const have = await api.all();
       const seen = new Set(have.map((x) => `${x.key}|${x.at}`));
-      const byKey = {};
-      have.forEach((x) => { (byKey[x.key] = byKey[x.key] || []).push({ at: x.at, id: x.id }); });
-      const add = [];
-      for (const x of clean) { const k = `${x.key}|${+x.at}`; if (seen.has(k)) continue; seen.add(k); add.push({ key: x.key, data: x.data, at: +x.at }); }
-      const drop = [];
-      const keys = new Set(add.map((x) => x.key));
-      for (const k of keys) {
-        const all = (byKey[k] || []).concat(add.filter((x) => x.key === k).map((x) => ({ at: x.at, id: 0, add: x }))).sort((a, b) => b.at - a.at);
-        all.slice(MAX_PER_KEY).forEach((x) => { if (x.add) x.add.skip = true; else drop.push(x.id); });
+      const put = [];
+      for (const x of clean) {
+        const k = `${x.key}|${+x.at}`; if (seen.has(k)) continue; seen.add(k);
+        let data = x.data;
+        if (data.length > MAX_DATA) { try { data = await api.shrink(data); } catch (e) { continue; } if (!validData(data) || data.length > MAX_DATA) continue; }
+        put.push({ key: x.key, data, at: +x.at });
       }
-      const put = add.filter((x) => !x.skip).map((x) => ({ key: x.key, data: x.data, at: x.at }));
-      await tx("readwrite", (st) => Promise.all(drop.map((id) => reqP(st.delete(id))).concat(put.map((x) => reqP(st.add(x))))));
+      if (!put.length) return 0;
+      await tx("readwrite", (st) => Promise.all(put.map((x) => reqP(st.add(x)))));
       api.rev = (api.rev || 0) + 1; // cards drop their cached thumbnails
       return put.length;
     },
+    // draws an image (a URL it can load) at most MAX_SIDE on its long side and returns a JPEG data: URL
+    async _draw(url) {
+      const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error("can't read that photo")); im.src = url; });
+      const { w, h } = fitSize(img.naturalWidth || img.width, img.naturalHeight || img.height);
+      if (!w) throw new Error("can't read that photo");
+      let out = "";
+      try {
+        const c = document.createElement("canvas"); c.width = w; c.height = h;
+        const g = c.getContext("2d");
+        g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
+        out = c.toDataURL("image/jpeg", QUALITY);
+      } catch (e) { out = ""; }
+      if (!validData(out) || !/^data:image\/jpeg/.test(out)) throw new Error("this device couldn't shrink that photo");
+      return out;
+    },
+    // a photo's data: URL shrunk like a new one
+    async shrink(data) { if (!validData(data)) throw new Error("that isn't a photo"); return api._draw(data); },
     // a picked file, shrunk to MAX_SIDE and saved as a JPEG data: URL. Uses the browser's image decoder and a canvas.
     async resize(file) {
       if (!file || !/^image\//.test(file.type || "image/")) throw new Error("that isn't a photo");
       const url = URL.createObjectURL(file);
-      try {
-        const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error("can't read that photo")); im.src = url; });
-        const { w, h } = fitSize(img.naturalWidth || img.width, img.naturalHeight || img.height);
-        if (!w) throw new Error("can't read that photo");
-        const c = document.createElement("canvas"); c.width = w; c.height = h;
-        const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
-        const out = c.toDataURL("image/jpeg", QUALITY);
-        if (!/^data:image\/jpeg/.test(out)) throw new Error("this browser can't shrink photos");
-        return out;
-      } finally { URL.revokeObjectURL(url); }
+      try { return await api._draw(url); } finally { URL.revokeObjectURL(url); }
     },
     _reset() { dbP = null; },
   };
