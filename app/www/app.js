@@ -175,7 +175,7 @@
     $("p_tanks").textContent = c.tanks; $("p_log").textContent = c.log; $("p_sup").textContent = c.supplies;
     const bits = [`${c.activeTanks} active, ${c.archivedTanks} archived`];
     if (parsed.exported) bits.push(`made ${when(parsed.exported)}`);
-    if (parsed.photos && parsed.photos.length) bits.push(`${plural(parsed.photos.length, "photo")} (kept on this phone)`);
+    if (parsed.photos && parsed.photos.length) bits.push(`${plural(parsed.photos.length, "photo")} (added to this phone's photos; none are removed)`);
     if (parsed.skipped.length) bits.push(`${plural(parsed.skipped.length, "record")} skipped (damaged or duplicate)`);
     const LIST_WORDS = { tanks: "tanks", log: "log entries", supplies: "supplies" };
     const gone = (parsed.missing || []).filter((l) => LIST_WORDS[l]).map((l) => LIST_WORDS[l]);
@@ -852,7 +852,7 @@
       });
       if (local) local.notify();
       render();
-      say(`✅ Phone restored to before the last ${restoreWhy === "import" ? "import" : "sync"}: ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")}, ${plural(c.supplies, "supply", "supplies")}.${auth ? " The next sync will ask first." : ""}`, "ok");
+      say(`✅ Phone restored to before the last ${restoreWhy === "import" ? "import" : "sync"}: ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")}, ${plural(c.supplies, "supply", "supplies")}.${restoreWhy === "import" ? " Photos aren't changed." : ""}${auth ? " The next sync will ask first." : ""}`, "ok");
       await showRestore().catch(() => {});
     } catch (e) { say(`⚠️ Couldn't restore: ${(e && e.message) || e}. Try again.`, "bad"); }
     $("restore").disabled = false;
