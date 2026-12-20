@@ -68,7 +68,8 @@ function fakeHA() {
           const prev = acts[key] && acts[key][side];
           if (prev && prev.k !== "edit") continue;
           if (r < 0.65) {
-            const d = { ...d0, n: d0.n + 1, updated: t, [side]: t }; const s = `S ${d0.id} ${side}${t}`; const status = rnd() < 0.2 ? "completed" : it.status;
+            // (a tank's changed settings are stamped in `fat`, as fishlogic does: the sync joins tanks by these stamps)
+            const d = { ...d0, n: d0.n + 1, updated: t, [side]: t, ...(list === "tanks" ? { fat: { ...(d0.fat || {}), n: t, [side]: t } } : {}) }; const s = `S ${d0.id} ${side}${t}`; const status = rnd() < 0.2 ? "completed" : it.status;
             await X.upd(list, it, s, d, status); act(side, key, { k: "edit", t, s, d, status });
           } else if (r < 0.75) { // status only (no updated bump)
             const status = it.status === "completed" ? "needs_action" : "completed";
@@ -97,14 +98,19 @@ function fakeHA() {
         else {
           if (p.k === "edit" && h.k === "edit") {
             out = J([p.s, p.status, p.d]) === J([h.s, h.status, h.d]) ? val(p) : (p.s === h.s && J(p.d) === J(h.d)) ? { ...val(p), status: "completed" } : (p.t > h.t ? val(p) : val(h));
-            // a tank changed on both sides: what only the losing side changed since the last sync is kept (sync.js mergeTankFields)
+            // a tank changed on both sides: each setting from the side whose stamp (`fat`) changed it since the last sync, the
+            // newer stamp when both did (a change back to the old value is still a change); stamps joined (sync.js mergeTankFields)
             if (key.startsWith("tanks:") && cur && !(J([p.s, p.status, p.d]) === J([h.s, h.status, h.d]) || (p.s === h.s && J(p.d) === J(h.d)))) {
               const lose = out.d === p.d && out.s === p.s ? h : p, d = { ...out.d };
+              const wf = out.d.fat || {}, lf = lose.d.fat || {}, bf = cur.d.fat || {};
               for (const k of new Set([...Object.keys(out.d), ...Object.keys(lose.d)])) {
-                if (["updated", "id", "v"].includes(k)) continue;
-                if (J(out.d[k]) === J(cur.d[k]) && J(lose.d[k]) !== J(cur.d[k])) { if (lose.d[k] === undefined) delete d[k]; else d[k] = lose.d[k]; }
+                if (["updated", "id", "v", "fat"].includes(k)) continue;
+                const wc = wf[k] !== bf[k], lc = lf[k] !== bf[k];
+                if (lc && (!wc || (lf[k] !== undefined && (wf[k] === undefined || lf[k] > wf[k])))) { if (lose.d[k] === undefined) delete d[k]; else d[k] = lose.d[k]; }
               }
-              out = { ...out, d, s: out.s === cur.s && lose.s !== cur.s ? lose.s : out.s };
+              const fk = [...new Set([...Object.keys(wf), ...Object.keys(lf)])];
+              if (fk.length) d.fat = Object.fromEntries(fk.map((k) => [k, Math.max(wf[k] || 0, lf[k] || 0)]));
+              out = { ...out, d };
             }
           }
           else if (p.k === "edit") out = h.k === "gone" ? val(p) : (p.t > h.t ? val(p) : null);

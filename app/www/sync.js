@@ -22,6 +22,9 @@
   const HA_COPY_FILE = "before-ha-change.json"; // Home Assistant's lists as they were before a sync that removed records there
 
   const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
+  // records are keyed by their id, which can be any text ("constructor", "__proto__"): only own keys count
+  const has = (o, k) => o != null && Object.prototype.hasOwnProperty.call(o, k);
+  const getOwn = (o, k) => (has(o, k) ? o[k] : undefined);
   const parse = (s) => { try { const v = JSON.parse(s); return isObj(v) ? v : null; } catch (e) { return null; } };
   const sortKeys = (x) => (Array.isArray(x) ? x.map(sortKeys) : isObj(x) ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, sortKeys(x[k])])) : x);
   const status = (it) => (it.status === "completed" ? "completed" : "needs_action");
@@ -133,25 +136,70 @@
   // the record as it was at the last sync, from its canon: {summary, status, d} (null when it can't be read)
   const baseRec = (was) => { try { const c = JSON.parse(was); return Array.isArray(c) && isObj(c[2]) ? { summary: c[0], status: c[1], d: c[2] } : null; } catch (e) { return null; } };
   // A tank changed on both sides: every setting (name, schedule, food, doses, water values, gear and its cleaned dates,
-  // notes, archived) is joined three-way against the last sync, so a change made on one side isn't lost because the other
-  // side logged on the tank later (which rewrites and stamps the whole record). A setting changed on both sides: the newer
-  // change of it (`fat`, when each field last changed, stamped by fishlogic), else the newer record's. Livestock, gone and
-  // plants are joinGone's.
+  // notes, archived) is joined field by field, so a change made on one side isn't lost because the other side logged on
+  // the tank later (which rewrites and stamps the whole record). A side changed a setting since the last sync when its
+  // stamp differs from the last sync's (`fat`: when each field last changed, stamped by fishlogic; gear per piece:
+  // `fat["equipmentList:<name>"]`), so a change back to the old value still counts, or when its value differs from the
+  // last sync's (Home Assistant's own scripts save without stamping; such a change is timed by that record's `updated`).
+  // Changed on one side: that side's value; on both: the later change's (objects changed on both joined key by key).
+  // Values are only compared for a tank that has stamps somewhere (on either side or at the last sync); a tank no one has
+  // stamped keeps the newer record's settings, as before field joins. With no copy of the last sync: the newer stamp.
+  // Livestock, gone and plants are joinGone's.
   const JOINED = new Set(["livestock", "gone", "goneAt", "plants2", "updated", "id", "v", "fat"]);
+  const GEAR = "equipmentList";
+  const num = (x) => (Number.isFinite(x) ? x : undefined);
   function mergeTankFields(win, lose, br) {
     const w = parse(win.description), l = parse(lose.description);
-    if (!w || !l || !br) return win;
-    const wf = isObj(w.fat) ? w.fat : {}, lf = isObj(l.fat) ? l.fat : {};
-    const theirs = (k) => Number.isFinite(lf[k]) && Number.isFinite(wf[k]) && lf[k] > wf[k]; // the losing side changed k later
+    if (!w || !l) return win;
+    const known = !!br, bd = br && isObj(br.d) ? br.d : {};
+    const own = (o, k) => (isObj(o) && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined);
+    const wf = isObj(w.fat) ? w.fat : {}, lf = isObj(l.fat) ? l.fat : {}, bf = isObj(bd.fat) ? bd.fat : {};
+    const byValue = known && (isObj(w.fat) || isObj(l.fat) || isObj(bd.fat));
+    const wUpd = num(w.updated) || 0, lUpd = num(l.updated) || 0;
+    // which side's value of one field to take, from the stamps (ws / ls / bs, undefined when none) and the values:
+    // {side: "w" | "l", both: true when both sides changed it}
+    const pickSide = (ws, ls, bs, wv, lv, bv) => {
+      ws = num(ws); ls = num(ls); bs = num(bs);
+      if (!known) return { side: ls !== undefined && (ws === undefined || ls > ws) ? "l" : "w", both: ws !== undefined && ls !== undefined };
+      const when = (s, v, upd) => (s !== bs ? (s !== undefined ? s : upd) : byValue && !same(v, bv) ? upd : undefined); // undefined: not changed
+      const wt = when(ws, wv, wUpd), lt = when(ls, lv, lUpd);
+      if (lt === undefined) return { side: "w", both: false };
+      if (wt === undefined) return { side: "l", both: false };
+      return { side: lt > wt ? "l" : "w", both: true };
+    };
+    // one value: the side that changed it; changed on both, the later change's joined with the other's against the last sync
+    // (only objects are joined: a plain value the later side set back to the last sync's is still its newest change)
+    const one = (wv, lv, bv, p) => {
+      const [a, b] = p.side === "l" ? [lv, wv] : [wv, lv];
+      return p.both && known && isObj(a) && isObj(b) && isObj(bv) ? merge3(a, b, bv) : a;
+    };
+    const gk = (n) => `${GEAR}:${n}`;
     const out = { ...w };
     for (const k of new Set([...Object.keys(w), ...Object.keys(l)])) {
       if (JOINED.has(k)) continue;
-      const v = theirs(k) ? merge3(l[k], w[k], br.d[k]) : merge3(w[k], l[k], br.d[k]);
+      const wv = own(w, k), lv = own(l, k), bv = own(bd, k), fs = [own(wf, k), own(lf, k), own(bf, k)], pk = pickSide(...fs, wv, lv, bv);
+      let v;
+      const Wm = k === GEAR ? byName(wv === undefined ? [] : wv) : null, Lm = Wm && byName(lv === undefined ? [] : lv), Bm = Lm && byName(bv === undefined ? [] : bv);
+      const names = Bm ? [...new Set([...Wm.keys(), ...Lm.keys()])] : [];
+      if (Bm && (byValue || [...names, ...Bm.keys()].some((n) => [own(wf, gk(n)), own(lf, gk(n)), own(bf, gk(n))].some((x) => num(x) !== undefined)))) {
+        // gear: each piece on its own, so a newer clean of one filter isn't lost to a later change of another
+        // (a piece no one has stamped yet goes by the whole list's stamps)
+        const res = new Map();
+        for (const n of names) {
+          const s = [own(wf, gk(n)), own(lf, gk(n)), own(bf, gk(n))], x = Wm.get(n), y = Lm.get(n), bx = Bm.get(n);
+          const piece = one(x, y, bx, pickSide(...(s.some((t) => num(t) !== undefined) ? s : fs), x, y, bx));
+          if (piece !== undefined) res.set(n, piece);
+        }
+        v = names.filter((n) => res.has(n)).map((n) => res.get(n));
+        if (wv === undefined && lv === undefined) v = undefined;
+      } else if (k === GEAR && pk.both && known && Array.isArray(wv) && Array.isArray(lv) && Array.isArray(bv)) {
+        v = pk.side === "l" ? merge3(lv, wv, bv) : merge3(wv, lv, bv); // gear lists that can't be read by name: joined
+      } else v = one(wv, lv, bv, pk);
       if (v === undefined) delete out[k]; else out[k] = v;
     }
     const fk = [...new Set([...Object.keys(wf), ...Object.keys(lf)])].filter((k) => Number.isFinite(wf[k]) || Number.isFinite(lf[k]));
     if (fk.length) out.fat = Object.fromEntries(fk.map((k) => [k, Math.max(Number.isFinite(wf[k]) ? wf[k] : 0, Number.isFinite(lf[k]) ? lf[k] : 0)]));
-    const summary = theirs("name") ? merge3(lose.summary, win.summary, br.summary) : merge3(win.summary, lose.summary, br.summary);
+    const summary = one(win.summary, lose.summary, br ? br.summary : undefined, pickSide(own(wf, "name"), own(lf, "name"), own(bf, "name"), win.summary, lose.summary, br ? br.summary : undefined));
     if (same(out, w) && summary === win.summary) return win;
     return { ...win, summary, description: JSON.stringify(out) };
   }
@@ -168,7 +216,11 @@
       const wg = Array.isArray(w.gone) ? w.gone : [], add = l.gone.filter((x) => !wg.includes(x) && !(bGone && bGone.has(String(x))));
       if (add.length) {
         out.gone = [...wg, ...add];
-        out.goneAt = { ...(l.goneAt && typeof l.goneAt === "object" ? l.goneAt : {}), ...(w.goneAt && typeof w.goneAt === "object" ? w.goneAt : {}) };
+        // (a removal brought over keeps its own time: the winner may still hold the time of an earlier removal of that row,
+        // one that was undone since, and its recount would judge this removal by it and undo it again)
+        const lAt = isObj(l.goneAt) ? l.goneAt : {};
+        out.goneAt = { ...lAt, ...(isObj(w.goneAt) ? w.goneAt : {}) };
+        for (const x of add) if (has(lAt, x)) out.goneAt[x] = lAt[x];
         changed = true;
       }
     }
@@ -316,7 +368,7 @@
     };
 
     for (const list of LISTS) {
-      const hDups = {};
+      const hDups = Object.create(null);
       const P = index(phone[list], "the phone", list, notes, skip), H = index(ha[list], "Home Assistant", list, notes, skip, hDups);
       // a record Home Assistant holds twice under one id (an add whose reply was lost and was made again, or a sync cut off
       // between its adds and its removes): the copy the phone holds is kept (else the newest), the others are removed
@@ -331,11 +383,11 @@
       for (const id of new Set([...P.keys(), ...H.keys()])) {
         if (skip[list].has(id)) continue;
         let p = P.get(id) || null, h = H.get(id) || null;
-        const was = b ? b[id] : undefined;
+        const was = b ? getOwn(b, id) : undefined;
         const mk = all.get(`${list}:${id}`);
         // A marker deletes a record unless the record was edited after the delete. Clocks on the two sides can
         // disagree, so a marker made since the last sync also deletes a record that hasn't changed since then.
-        const mkNew = mk && BM && !(BM[`${list}:${id}`] >= mk.deleted);
+        const mkNew = mk && BM && !(getOwn(BM, `${list}:${id}`) >= mk.deleted);
         const dead = (it) => mk && (updatedOf(it) <= mk.deleted || (mkNew && was !== undefined && canon(it) === was));
         if (p && dead(p)) { drop(phoneOps, counts.toPhone, list, p, true); p = null; }
         if (h && dead(h)) { drop(haOps, counts.toHA, list, h, true); h = null; }
@@ -362,7 +414,7 @@
         else if (p.summary === h.summary && p.description === h.description) phoneWins = status(p) === "completed";
         else {
           // a record Home Assistant holds exactly as the phone does, differing only by what cleaning changed, is no conflict
-          if (!(uncleaned && uncleaned[list] && uncleaned[list][id] === cp)) counts.conflicts++;
+          if (!(uncleaned && uncleaned[list] && getOwn(uncleaned[list], id) === cp)) counts.conflicts++;
           phoneWins = updatedOf(p) > updatedOf(h);
         }
         // a tank changed on both sides: the newer record wins, but livestock rows removed on either side stay removed
@@ -412,10 +464,38 @@
 
   const baseOf = (lists) => {
     const out = {};
-    for (const list of LISTS) { out[list] = {}; for (const it of lists[list] || []) { const id = idOf(it); if (id && named(it) && !(id in out[list])) out[list][id] = canon(it); } }
+    for (const list of LISTS) { out[list] = Object.create(null); for (const it of lists[list] || []) { const id = idOf(it); if (id && named(it) && !has(out[list], id)) out[list][id] = canon(it); } }
     const mk = {}; for (const [k, v] of markers(lists.deleted)) mk[k] = v.deleted;
     return { lists: out, markers: mk };
   };
+  // Home Assistant's lists (as planned from) with the planned writes made: what it holds after them, unless another device
+  // saved meanwhile. An add can't set "done" in Home Assistant, so it is taken as not done (the next sync sets it).
+  function afterOps(ha, ops) {
+    const out = {};
+    for (const n of [...LISTS, "deleted"]) out[n] = (ha[n] || []).slice();
+    for (const o of ops) {
+      const l = out[o.list]; if (!l) continue;
+      if (o.op === "add") l.push({ uid: null, summary: o.summary, status: "needs_action", description: o.description });
+      else if (o.op === "update") { const i = l.findIndex((x) => x.uid === o.uid); if (i >= 0) l[i] = { ...l[i], ...(o.rename != null ? { summary: o.rename } : {}), ...(o.description != null ? { description: o.description } : {}), ...(o.status ? { status: o.status } : {}) }; }
+      else if (o.op === "remove") out[o.list] = l.filter((x) => x.uid !== o.uid);
+    }
+    return out;
+  }
+  // The copy of the last sync after a sync that wrote but may not have finished: each record the two sides agree on as
+  // they agree now; a record they still differ on keeps its copy from before (prev), so the next sync sees what changed.
+  function agreedBase(phone, ha, prev) {
+    const p = baseOf(phone), h = baseOf(ha), pl = prev && isObj(prev.lists) ? prev.lists : {}, lists = {};
+    for (const list of LISTS) {
+      const o = (lists[list] = Object.create(null)), was = isObj(pl[list]) ? pl[list] : {};
+      for (const id of new Set([...Object.keys(p.lists[list]), ...Object.keys(h.lists[list])])) {
+        if (has(p.lists[list], id) && p.lists[list][id] === getOwn(h.lists[list], id)) o[id] = p.lists[list][id];
+        else if (has(was, id)) o[id] = was[id];
+      }
+    }
+    const markers_ = { ...(prev && isObj(prev.markers) ? prev.markers : {}) };
+    for (const [k, v] of Object.entries(p.markers)) if (has(h.markers, k)) markers_[k] = Math.max(v, h.markers[k]);
+    return { lists, markers: markers_ };
+  }
   // Lists that still differ after a sync (should be none): ["2 log", ...]
   const keysOfMarkers = (items) => { const o = {}; for (const k of markers(items).keys()) o[k] = "1"; return o; };
   function differences(phone, ha, skipIds = null) {
@@ -424,7 +504,7 @@
       const pa = list === "deleted" ? keysOfMarkers(phone.deleted) : baseOf(phone).lists[list];
       const hb = list === "deleted" ? keysOfMarkers(ha.deleted) : baseOf(ha).lists[list];
       let n = 0;
-      for (const id of new Set([...Object.keys(pa), ...Object.keys(hb)])) if (pa[id] !== hb[id] && !(skipIds && skipIds[list] && skipIds[list].has(id))) n++;
+      for (const id of new Set([...Object.keys(pa), ...Object.keys(hb)])) if (getOwn(pa, id) !== getOwn(hb, id) && !(skipIds && skipIds[list] && skipIds[list].has(id))) n++;
       if (n) out.push(`${n} ${list}`);
     }
     return out;
@@ -449,7 +529,7 @@
     const lists = { ...ha }, skipIds = {}, notes = [], cleaned = [], uncleaned = {};
     const store = FS();
     for (const list of LISTS) {
-      let bad = 0; const why = new Set(), fixedNames = []; skipIds[list] = new Set(); uncleaned[list] = {};
+      let bad = 0; const why = new Set(), fixedNames = []; skipIds[list] = new Set(); uncleaned[list] = Object.create(null);
       lists[list] = (ha[list] || []).filter(Boolean).map((it) => {
         const id = idOf(it);
         const c = store.cleanItem(list, it);
@@ -533,7 +613,7 @@
         if (rawKey(again) === rawKey(haRaw)) break;
         haRaw = again; P = planFrom(haRaw);
       }
-      let { clean, ha } = P;
+      let { clean, ha } = P, agreed = null;
       const { phoneWins, lost, plan, first, nothing, sig } = P;
       if (mustAsk(P)) return { status: "review", first, lost, phoneWins, plan, counts: plan.counts, ha, sig };
       if (!nothing) {
@@ -545,6 +625,10 @@
         if (plan.haOps.some((o) => o.op === "remove" && o.list !== "deleted")) await store.backend.write(HA_COPY_FILE, JSON.stringify({ at: now, ha: haRaw }));
         await applyHA(conn, plan.haOps);
         if (plan.phoneOps.length) await store.applyOps(plan.phoneOps);
+        // both sides are written: remember what they now agree on before reading Home Assistant back, so a sync cut off
+        // here (or one another device saved during) still leaves the right copy of the last sync for those records
+        agreed = agreedBase(store.lists, afterOps(ha, plan.haOps), st.base);
+        await store.backend.write(STATE_FILE, JSON.stringify({ ...st, base: agreed, lastTry: now, left: ["unfinished"] }));
         haRaw = await fetchHA(conn);
         clean = cleanHA(haRaw); ha = clean.lists;
         // HA's add_item can't set "completed": fix status (only) on anything just added
@@ -560,7 +644,7 @@
       if (!left.length) {
         await store.backend.write(STATE_FILE, JSON.stringify(newState));
         if (store.lost && Object.keys(store.lost).length && typeof store.clearLost === "function") await store.clearLost();
-      } else await store.backend.write(STATE_FILE, JSON.stringify({ ...st, lastTry: now, left }));
+      } else await store.backend.write(STATE_FILE, JSON.stringify({ ...st, ...(agreed ? { base: agreedBase(store.lists, ha, agreed) } : {}), lastTry: now, left }));
       return { status: "done", plan, counts: plan.counts, left, ha, changedPhone: plan.phoneOps.length > 0 };
     });
   }

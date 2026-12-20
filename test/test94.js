@@ -61,12 +61,13 @@ const find = (lists, list, id) => (lists[list] || []).find((x) => { try { return
   }
 
   // 2. Z3 #2a: the phone changes a tank's settings; the dashboard then logs on the tank (rewriting and stamping it):
-  //    each side's own change is kept
+  //    each side's own change is kept (each side stamps the settings it changed in `fat`, as fishlogic does; ZR: the
+  //    stamps, not the values, say who changed a setting, so a change back to the old value counts too)
   {
     const t0 = { id: "t", name: "Shrimp Rack", wcDays: 7, food: "flakes", notes: "a", equipmentList: [{ name: "Sponge", kind: "filter", last: "2026-11-01" }, { name: "Heater", kind: "heater" }], livestock: [{ name: "Cherry", count: 20 }], updated: 100, v: 1 };
     const was = item("Shrimp Rack", t0), base = S.baseOf({ ...empty(), tanks: [was] });
-    const ph = { ...t0, wcDays: 3, food: "repashy", equipmentList: [{ name: "Sponge", kind: "filter", last: "2026-11-01" }, { name: "Heater", kind: "heater", watts: 50 }], updated: 200 };
-    const hs = { ...t0, notes: "b", equipmentList: [{ name: "Sponge", kind: "filter", last: "2026-12-09" }, { name: "Heater", kind: "heater" }, { name: "Light", kind: "light" }], livestock: [{ name: "Cherry", count: 26 }], updated: 300 };
+    const ph = { ...t0, wcDays: 3, food: "repashy", equipmentList: [{ name: "Sponge", kind: "filter", last: "2026-11-01" }, { name: "Heater", kind: "heater", watts: 50 }], fat: { wcDays: 200, food: 200, equipmentList: 200, "equipmentList:Heater": 200 }, updated: 200 };
+    const hs = { ...t0, notes: "b", equipmentList: [{ name: "Sponge", kind: "filter", last: "2026-12-09" }, { name: "Heater", kind: "heater" }, { name: "Light", kind: "light" }], livestock: [{ name: "Cherry", count: 26 }], fat: { notes: 300, equipmentList: 300, "equipmentList:Sponge": 300, "equipmentList:Light": 300 }, updated: 300 };
     const p = S.planSync({ phone: { ...empty(), tanks: [{ ...was, description: J(ph) }] }, ha: { ...empty(), tanks: [{ ...was, uid: "h1", description: J(hs) }] }, base });
     const toHA = p.haOps.find((o) => o.list === "tanks"), toPh = p.phoneOps.find((o) => o.list === "tanks");
     assert.ok(toHA && toPh, "both sides get the joined tank");
@@ -76,7 +77,7 @@ const find = (lists, list, id) => (lists[list] || []).find((x) => { try { return
     assert.strictEqual(m.livestock[0].count, 26); assert.strictEqual(m.updated, 300);
     assert.deepStrictEqual(m.equipmentList, [{ name: "Sponge", kind: "filter", last: "2026-12-09" }, { name: "Heater", kind: "heater", watts: 50 }, { name: "Light", kind: "light" }], "gear joined per name and per field");
     // 2b: a filter clean deleted on the phone (last-cleaned put back); the other side logs a Loss: the put-back date stays
-    const ph2 = { ...t0, equipmentList: [{ name: "Sponge", kind: "filter", last: "2026-10-01" }, { name: "Heater", kind: "heater" }], updated: 200 };
+    const ph2 = { ...t0, equipmentList: [{ name: "Sponge", kind: "filter", last: "2026-10-01" }, { name: "Heater", kind: "heater" }], fat: { equipmentList: 200, "equipmentList:Sponge": 200 }, updated: 200 };
     const hs2 = { ...t0, livestock: [{ name: "Cherry", count: 19 }], updated: 300 };
     const p2 = S.planSync({ phone: { ...empty(), tanks: [{ ...was, description: J(ph2) }] }, ha: { ...empty(), tanks: [{ ...was, uid: "h1", description: J(hs2) }] }, base });
     const m2 = JSON.parse(p2.haOps.find((o) => o.list === "tanks").description);
@@ -97,7 +98,7 @@ const find = (lists, list, id) => (lists[list] || []).find((x) => { try { return
       assert.deepStrictEqual(JSON.parse(r.ops[0].description).fat, { wcDays: 777 });
     }
     // a rename on the older side survives the other side's later log
-    const p4 = S.planSync({ phone: { ...empty(), tanks: [{ ...was, summary: "Rack 2", description: J({ ...t0, name: "Rack 2", updated: 200 }) }] }, ha: { ...empty(), tanks: [{ ...was, uid: "h1", description: J({ ...t0, livestock: [{ name: "Cherry", count: 21 }], updated: 300 }) }] }, base });
+    const p4 = S.planSync({ phone: { ...empty(), tanks: [{ ...was, summary: "Rack 2", description: J({ ...t0, name: "Rack 2", fat: { name: 200 }, updated: 200 }) }] }, ha: { ...empty(), tanks: [{ ...was, uid: "h1", description: J({ ...t0, livestock: [{ name: "Cherry", count: 21 }], updated: 300 }) }] }, base });
     const r4 = p4.haOps.find((o) => o.list === "tanks");
     assert.strictEqual(r4.rename, "Rack 2"); assert.strictEqual(JSON.parse(r4.description).name, "Rack 2"); assert.strictEqual(JSON.parse(r4.description).livestock[0].count, 21);
   }

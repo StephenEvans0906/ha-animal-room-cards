@@ -1584,11 +1584,20 @@ Object.assign(ARC, {
   const tankError = (arg, names) => (names.length === 0 ? `No tank matches ${arg}` : `More than one tank matches ${arg}: ${names.join(", ")}`);
   const stamp = (rec, ms) => ({ ...rec, updated: ms, v: rec.v || DATA_VERSION });
   // a tank's settings (every field but its livestock, plants and stamps) remember when each last changed (`fat`: field ->
-  // ms), so a sync joining two changed copies keeps the newer change of each field (sync.js mergeTankFields)
+  // ms), so a sync joining two changed copies keeps the newer change of each field (sync.js mergeTankFields). Gear also
+  // has a stamp per piece (`fat["equipmentList:<name>"]`), so a newer clean of one filter isn't lost to a change of another.
   const NOT_SETTINGS = new Set(["livestock", "gone", "goneAt", "plants2", "updated", "id", "v", "fat"]);
+  const gearMap = (a) => new Map((Array.isArray(a) ? a : []).filter((x) => isObj(x) && typeof x.name === "string").map((x) => [x.name, x]));
   const fieldStamp = (old, nt, ms) => {
     const fat = { ...(isObj(old) && isObj(old.fat) ? old.fat : {}) }; let ch = false;
-    for (const k of new Set([...Object.keys(isObj(old) ? old : {}), ...Object.keys(nt)])) if (!NOT_SETTINGS.has(k) && JSON.stringify(isObj(old) ? old[k] : undefined) !== JSON.stringify(nt[k])) { fat[k] = ms; ch = true; }
+    for (const k of new Set([...Object.keys(isObj(old) ? old : {}), ...Object.keys(nt)])) {
+      if (NOT_SETTINGS.has(k) || JSON.stringify(isObj(old) ? old[k] : undefined) === JSON.stringify(nt[k])) continue;
+      fat[k] = ms; ch = true;
+      if (k === "equipmentList") {
+        const a = gearMap(isObj(old) ? old[k] : null), b = gearMap(nt[k]);
+        for (const n of new Set([...a.keys(), ...b.keys()])) if (JSON.stringify(a.get(n)) !== JSON.stringify(b.get(n))) fat[`equipmentList:${n}`] = ms;
+      }
+    }
     return ch ? { ...nt, fat } : nt;
   };
 
@@ -2113,7 +2122,9 @@ Object.assign(ARC, {
     if (countOf(x.count) !== null || text !== null) return n;
     return n === null ? x.count : n;
   };
-  const byWhen = (a, b) => { const da = str(a.date), db = str(b.date); return da < db ? -1 : da > db ? 1 : (Number(a.ts) || 0) - (Number(b.ts) || 0); };
+  // (same date and same ts, logged in the same millisecond on two devices: by id, so every device counts them in one order;
+  // a position with no id, such as base.at, is level with the entry at it)
+  const byWhen = (a, b) => { const da = str(a.date), db = str(b.date); if (da !== db) return da < db ? -1 : 1; const t = (Number(a.ts) || 0) - (Number(b.ts) || 0); if (t || !given(a.id) || !given(b.id)) return t; const ia = str(a.id), ib = str(b.id); return ia < ib ? -1 : ia > ib ? 1 : 0; };
   // upto: stop just before that entry (what the row had then)
   function replayCount(base, entries, upto) {
     const skip = new Set(isObj(base) ? [].concat(Array.isArray(base.ids) ? base.ids : [], Array.isArray(base.not) ? base.not : []).map(String) : []);
@@ -2511,7 +2522,10 @@ Object.assign(ARC, {
       // rows removed on the phone (args.gone: {tank: [...]}) whose removal the sync lost (the other side's tank record won)
       const phoneGone = isObj(a.gone) && Array.isArray(a.gone[t.id]) ? a.gone[t.id].map(String) : [];
       const gone = new Set([...(Array.isArray(t.gone) ? t.gone.map(String) : []), ...phoneGone]);
-      const goneAt = { ...(isObj(t.goneAt) ? t.goneAt : {}), ...(isObj(a.goneAt) && isObj(a.goneAt[t.id]) ? a.goneAt[t.id] : {}) };
+      // (the phone's removal times only for rows it had removed, and the later time when both have one: a time left over
+      // from an earlier removal that was undone would judge a newer removal by it, and two phones would undo each other)
+      const goneAt = { ...(isObj(t.goneAt) ? t.goneAt : {}) }, pAt = isObj(a.goneAt) && isObj(a.goneAt[t.id]) ? a.goneAt[t.id] : {};
+      for (const r of phoneGone) if (Object.prototype.hasOwnProperty.call(pAt, r) && !(Number(goneAt[r]) >= Number(pAt[r]))) goneAt[r] = pAt[r];
       const rid0 = (x) => ridOf(x) || stableRid(t, x.name); // a row without a base: the id it will get
       const live = (o) => LIVE_TYPES.includes(o.type) && onTank(o, t.id);
       const tl = byTank.get(t.id) || []; // this tank's live entries (grouped once for all tanks; every use below only looks at those)
