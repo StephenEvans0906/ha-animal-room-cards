@@ -2660,6 +2660,9 @@ const { esc, parse, todayStr, dnum, DAY, addDays, daysBetween, nextSat, pretty, 
 
 // ======================= REPTILES =======================
 const R_ANIMALS = "todo.reptiles", R_LOG = "todo.reptile_log", R_FREEZER = "todo.reptile_freezer";
+// Home Assistant's feeding schedule (script.reptile_feeding_due, kept in this sensor): the one place the Saturday rules live.
+// The card uses its due dates when the sensor is there and current; the phone app (no sensor) works them out below.
+const R_SCHEDULE = "sensor.reptile_feeding_schedule";
 const R_LABEL = { feed: "Fed", refuse: "Refused", blue: "In Blue", shed: "Shed", weight: "Weighed", waste: "Waste", handle: "Handled", clean: "Cleaned", vet: "Vet", note: "Note", reading: "Temp / RH", freezer: "Freezer", expense: "Expense", sale: "Sale" };
 const R_FORM = ["note", "feed", "refuse", "blue", "shed", "weight", "waste", "handle", "clean", "vet"];
 const R_CATS = ["Supplies", "Food", "Enclosure", "Heat / Light", "Vet", "Animal", "Other"];
@@ -2688,6 +2691,9 @@ class ReptileRoomCard extends RoomCardBase {
     const logs = this._items(R_LOG).map((l) => ({ ...l, _d: parse(l.description) })).sort((a, b) => (a._d.sortKey || 0) - (b._d.sortKey || 0));
     const freezer = this._items(R_FREEZER).map((f) => ({ ...parse(f.description), uid: f.uid }));
     const today = todayStr();
+    const fsSt = this._hass && !this._hass.local && this._hass.states ? this._hass.states[R_SCHEDULE] : null;
+    const fsDue = fsSt && fsSt.attributes && fsSt.attributes.today === today && Array.isArray(fsSt.attributes.animals)
+      ? Object.fromEntries(fsSt.attributes.animals.filter((x) => x && x.id && x.due).map((x) => [x.id, x.due])) : null;
     const animals = this._items(R_ANIMALS).map((it) => {
       const a = parse(it.description); a.realName = it.summary; a.name = R_DISPLAY[a.id] || it.summary; a.uid = it.uid;
       const mine = logs.filter((l) => l._d.animalId === a.id);
@@ -2700,6 +2706,7 @@ class ReptileRoomCard extends RoomCardBase {
       else {
         if (lastBlue && lastShed && lastShed._d.sortKey > lastBlue._d.sortKey && (!lastOffer || lastBlue._d.sortKey > lastOffer._d.sortKey)) due = nextSat(addDays(lastShed._d.date, 1));
         else if (lastOffer) due = lastOffer._d.type === "feed" ? nextSat(addDays(lastOffer._d.date, (a.feedDays || 7) - 3)) : nextSat(addDays(lastOffer._d.date, 4));
+        if (fsDue && fsDue[a.id]) due = fsDue[a.id];
         if (!due) { status = "none"; statusText = "No feeds logged"; }
         else if (due > today) { status = "ok"; statusText = `Next feed ${pretty(due)}`; }
         else if (due === today) { status = "due"; statusText = "Feed due today"; }

@@ -7,6 +7,8 @@ const A = require("../app/www/haauth.js");
 const J = JSON.stringify;
 const read = (p) => fs.readFileSync(path.join(__dirname, "..", p), "utf8");
 const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
+// wait until ok() is true (slow machines need more than a fixed tick), up to ms
+const until = async (ok, ms = 5000) => { const end = Date.now() + ms; while (!ok() && Date.now() < end) await tick(25); };
 
 // ---- a pretend Home Assistant: token endpoint + websocket ----
 function fakeHA({ items = {}, user = "Stephen" } = {}) {
@@ -221,7 +223,7 @@ const fishItems = () => ({
   const H3 = fakeHA({ items: fishItems() });
   const f3 = { "fishroom/owner.json": J({ unlocked: true }), "fishroom/ha-auth-pending.json": J({ state: "s9", base, at: Date.now() }) };
   p = boot(H3, { files: f3, launchUrl: `${A.REDIRECT_URI}?code=good-code&state=s9` });
-  await tick(100);
+  await until(() => p.t("ha_status").startsWith("✅ Connected"));
   assert.ok(p.t("ha_status").startsWith("✅ Connected"), "cold start sign-in: " + p.t("ha_status") + " / " + p.t("msg"));
   // cancel while waiting
   const f4 = {};
