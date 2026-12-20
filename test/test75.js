@@ -74,7 +74,7 @@ const S = require("../app/www/sync.js");
     assert.strictEqual(h.tankByName("Main 40").livestock.find((x) => x.name === "Guppy").count, 4, "source tank put back");
     const dest = h.tankByName("Quarantine").livestock.find((x) => x.name === "Guppy");
     assert.ok(!dest || !dest.count, "destination tank put back");
-    assert.strictEqual(h.calls.filter((c) => c.service === "fish_log_remove").length, 2, "two fish_log_remove calls, in sequence");
+    assert.strictEqual(h.calls.filter((c) => c.service === "fish_log_remove").length, 1, "one fish_log_remove call: both halves in one save (Z2 K6)");
   }
   // the partner can't be found: delete the one, name the other tank
   {
@@ -85,14 +85,15 @@ const S = require("../app/www/sync.js");
     h.toasts.length = 0; await delVia(h, out.uid);
     assert.ok(/Only This Half Deleted: Its Other Half Isn't In Quarantine$/.test(h.last()) && !/Still In Recent/.test(h.last()), h.last());
   }
-  // the second delete fails: a clear partial-failure toast
+  // the delete fails: both halves are one save (Z2 K6), so neither goes and the toast says nothing was deleted
   {
     const h = await boot({ tanks: tanks() });
     await h.card._script("fish_move", { from: "ta", to: "tb", what: "Guppy", count: 4 }); await tick(80);
-    const real = h.card._script.bind(h.card); let n = 0;
-    h.card._script = async (svc, d) => (svc === "fish_log_remove" && ++n === 2 ? { ok: false, error: "boom" } : real(svc, d));
+    const real = h.card._script.bind(h.card);
+    h.card._script = async (svc, d) => (svc === "fish_log_remove" ? { ok: false, error: "boom" } : real(svc, d));
     h.toasts.length = 0; await delVia(h, h.st.lists.log.find((x) => P(x.description).move === "out").uid);
-    assert.ok(/Other Half Not Deleted .*Check Quarantine/.test(h.last()), h.last());
+    assert.ok(/^⚠️/.test(h.last()), h.last());
+    assert.strictEqual(h.st.lists.log.length, 2, "both halves kept");
   }
 
   // I4: the delete leaves the number because a later Count sets it

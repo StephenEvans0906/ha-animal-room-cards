@@ -1700,7 +1700,9 @@ class FishRoomCard extends RoomCardBase {
     const tid = d.fx && typeof d.fx === "object" && d.fx.tank != null ? d.fx.tank : d.tankId;
     const before = F_LIVE.includes(d.type) ? this._rowNums(tid) : null;
     const logRaw = () => { const x = this._items(F_LOG).find((y) => y.uid === it.uid); return x ? x.description : null; };
-    const res = await this._script("fish_log_remove", { id });
+    // a Move half: where the app's fish rules run it (phone, dashboard), its other half goes in the same save (never half a Move)
+    const half = (d.move === "out" || d.move === "in") && (this._fishLocal("fish_log_remove") || !!(this._hass && this._hass.local));
+    const res = await this._script("fish_log_remove", { id, ...(half ? { pair: true } : {}) });
     if (!res.ok) throw new Error(res.error || "unknown error");
     // a livestock row the script left alone (reverted false) changes no number: nothing to wait for
     let now = "";
@@ -1708,6 +1710,12 @@ class FishRoomCard extends RoomCardBase {
     let kept = res.kept ? String(res.kept) : "";
     if (!kept && before && res.reverted === false && !now && this._laterCount(d, tid)) { const rn = this._rowNameOf(d, tid); kept = `${rn ? `${rn} ` : ""}Count Kept: A Later Count Sets It`; }
     const out = { summary: res.summary || it.summary, reverted: !!res.reverted, kept, now };
+    if (res.partner != null && res.partner !== "") {
+      // both halves went in one save (an Undo of the Move finds the other id already gone: also)
+      const src = this._tankNameOf(d.move === "out" ? d.tankId : d.moveTank);
+      return { ...out, also: [res.partner], alsoSummary: res.partnerSummary || "", ...(this._pairDelete ? { head: `Deleted The Move: ${d.count != null && d.count !== "" ? `${d.count} ` : ""}${d.what || "Livestock"}${src ? ` Back In ${src}` : ""}`, kept: "", now: "", reverted: undefined } : {}) };
+    }
+    if (half && this._pairDelete) return { ...out, note: ` · Only This Half Deleted: Its Other Half Isn't In ${this._tankNameOf(d.moveTank) || "The Other Tank"}` };
     return this._pairDelete ? this._removePartner(eid, it, d, out) : out;
   }
   // the name the entry's row has now (it may have been renamed since the entry was written); "" when no row can be found
@@ -2517,20 +2525,23 @@ class FishRoomCard extends RoomCardBase {
       if (!res.ok) { s.busy = null; this._toast(`⚠️ Not Saved: ${res.error}`); this._render(); return; }
       // then each starting animal as an Added entry, dated the start date (today if none or still ahead)
       const day = realDate(fields.started) && fields.started <= todayStr() ? fields.started : todayStr();
+      // the new tank by its id (the name could be another tank's id, such as a renamed "QT"); a script that gives no id: the
+      // tank saved with exactly this name
+      const newId = res.id || (parse((this._items(F_TANKS).find((x) => (parse(x.description) || {}).name === fields.name) || {}).description) || {}).id || fields.name;
       const failed = [];
       for (const a of startAdds) {
-        const r2 = await this._script("fish_log", { tank: res.id || fields.name, type: "added", what: a.name, count: a.count, ...(a.price != null ? { price: a.price } : {}), date: day, as_new: true });
+        const r2 = await this._script("fish_log", { tank: newId, type: "added", what: a.name, count: a.count, ...(a.price != null ? { price: a.price } : {}), date: day, as_new: true });
         if (!r2.ok) failed.push(a);
       }
       // an Added entry that failed: the animals still go on the tank (without a log entry), so nothing typed is lost
       let kept = !failed.length;
-      if (!failed.length && startAdds.length) await this._lsOrder(res.id || fields.name, order);
+      if (!failed.length && startAdds.length) await this._lsOrder(newId, order);
       if (failed.length) {
         // the rows the logged entries made are kept (from the saved tank, or as typed if it isn't shown yet)
-        const now = cleanTank(parse((this._items(F_TANKS).find((x) => res.id && parse(x.description).id === res.id) || {}).description), fields.name).livestock || [];
+        const now = cleanTank(parse((this._items(F_TANKS).find((x) => parse(x.description).id === newId) || {}).description), fields.name).livestock || [];
         const ok = startAdds.filter((a) => !failed.includes(a));
         const keep = [...now]; for (const x of [...ls, ...ok]) if (!keep.some((y) => y.name === x.name)) keep.push({ name: x.name, count: x.count });
-        const r3 = await this._script("fish_tank_update", { tank: res.id || fields.name, changes: { livestock: [...keep, ...failed.map((a) => ({ name: a.name, count: a.count }))] } });
+        const r3 = await this._script("fish_tank_update", { tank: newId, changes: { livestock: [...keep, ...failed.map((a) => ({ name: a.name, count: a.count }))] } });
         kept = r3.ok;
       }
       s.busy = null; s.modal = null;

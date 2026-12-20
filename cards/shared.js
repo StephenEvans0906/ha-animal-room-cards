@@ -386,6 +386,8 @@ class RoomCardBase extends HTMLElement {
             const res = await this._removeItem(eid, it);
             out.undone.push(res.summary); if (res.kept) out.kept.push(res.kept); else if (res.reverted) out.reverted++; if (res.warned) out.warned = true;
             pending.splice(j, 1);
+            // ids the same save removed too (the other half of a Move): done, not missing
+            for (const x of Array.isArray(res.also) ? res.also : []) { const k = pending.indexOf(x); if (k >= 0) { pending.splice(k, 1); if (k < j) j--; out.undone.push(res.alsoSummary || String(x)); if (res.reverted) out.reverted++; } }
           } catch (e) { out.error = e.message || String(e); out.pending = pending.length; return out; }
         }
       }

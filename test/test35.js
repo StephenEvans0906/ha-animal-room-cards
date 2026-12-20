@@ -71,7 +71,7 @@ assert.strictEqual(L.localDate(fx.ts), "2026-12-15");
 {
   const ls = lists();
   const add = L.fishTankUpdate(ls, { tank: " Shrimp Rack 1 ", add: true, changes: { size: "10g", wcDays: 7 } }, { now: fx.ts });
-  assert.deepStrictEqual(add.result, { ok: true, summary: "Added Shrimp Rack 1" });
+  assert.deepStrictEqual(add.result, { ok: true, summary: "Added Shrimp Rack 1", id: "shrimp-rack-1" }); // the app copy also gives the new id (Z2 K1); the card finds it by exact name when a script gives none
   eq(JSON.parse(add.ops[0].description), { group: "Fish", wcDays: 7, order: 50, size: "10g", id: "shrimp-rack-1", name: "Shrimp Rack 1", updated: fx.ts, v: 1 });
   assert.strictEqual(add.ops[0].summary, "Shrimp Rack 1");
   // id already used by a tank with another name -> id gets the time (seconds) added

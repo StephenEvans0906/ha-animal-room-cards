@@ -154,12 +154,18 @@
     if (tq && match.length !== 1) return { result: { ok: false, error: tankError(a.tank, match.map((t) => t.name)) }, ops: [] };
     const t = match[0] || null;
 
-    const logIds = new Set(items(lists, "log").map((it) => (parse(it.description) || {}).id));
+    const logDs = items(lists, "log").map((it) => parse(it.description) || {});
+    const logIds = new Set(logDs.map((o) => o.id));
     const pre = opts.source === "ha" ? "ha" : "app"; // as the Home Assistant script names its entries
     let id = `${pre}-${now}`;
     for (let i = 2; logIds.has(id); i++) id = `${pre}-${now}-${i}`;
+    // entries logged in the same millisecond (a new tank's rows) get 1 ms each, in the order logged, so "same date: order
+    // logged" always has one answer, whatever is edited later
+    const tsTaken = new Set(logDs.map((o) => Number(o.ts)).filter((v) => v > 0));
+    let ts = now;
+    while (tsTaken.has(ts)) ts++;
 
-    let e = { id, tankId: t ? t.id : null, type: ev, date: d, sortKey: sortKeyFor(d, now, opts.tz), ts: now, source: opts.source || "app", updated: now, v: DATA_VERSION };
+    let e = { id, tankId: t ? t.id : null, type: ev, date: d, sortKey: sortKeyFor(d, ts, opts.tz), ts, source: opts.source || "app", updated: now, v: DATA_VERSION };
     if (a.what) e.what = a.what;
     if (given(a.count)) e.count = toInt(a.count);
     if (given(a.pct)) e.pct = toInt(a.pct);
@@ -204,7 +210,7 @@
           const logs = items(lists, "log").map((x) => parse(x.description)).filter(isObj);
           const made = !!(fx && fx.made); // this entry made the row (a new kind, even with a name the tank already has)
           const before = made ? null : ls0.find((x) => isObj(x) && str(x.name) === rowName);
-          const base = before ? ensureBase(before, t, logs, now) : { rid: madeRid(t, rowName, e.id), n: null, ids: [], not: sameNameIds(logs, t, rowName, null), made: true };
+          const base = before ? ensureBase(before, t, logs, now) : newNot(logs, t, rowName, { rid: madeRid(t, rowName, e.id), n: null, ids: [], not: sameNameIds(logs, t, rowName, null), made: true });
           e.row = rowName; e.rid = base.rid;
           // a number typed in Edit Tank is what's there now: dated after any entry of that row dated ahead (tomorrow)
           if (ev === "count" && isObj(a.extra) && a.extra.hand === true && !a.date) {
@@ -321,7 +327,7 @@
       let newId = base;
       for (let k = 2; ids.has(newId); k++) newId = `${base}-${k}`;
       const rec = { group: "Fish", wcDays: 30, order: 50, ...ch, id: newId, name: nm, updated: now, v: DATA_VERSION };
-      return { result: { ok: true, summary: `Added ${nm}` }, ops: [{ op: "add", list: "tanks", summary: nm, description: JSON.stringify(rec) }] };
+      return { result: { ok: true, summary: `Added ${nm}`, id: newId }, ops: [{ op: "add", list: "tanks", summary: nm, description: JSON.stringify(rec) }] };
     }
 
     const match = pickTank(tankItems.map((i) => ({ id: (parse(i.description) || {}).id, name: i.summary, ref: i })), nm, false);
@@ -357,7 +363,7 @@
         if (o) return countOf(x.count) !== countOf(o.count) ? { ...x, base: ensureBase(o, old, logs, now) } : x;
         // a new row: starts from what was typed, without the history of any removed row that had its name
         const r0 = ridFor(old, x.name, now, prev.filter(isObj).map((y) => ridOf(y) || stableRid(old, y.name))), s0 = stableRid(old, x.name);
-        return { ...x, base: { rid: r0 === s0 ? s0 : `${s0}-t${Number(now).toString(36)}${k}`, n: countOf(x.count), ids: [], not: sameNameIds(logs, old, str(x.name), null) } };
+        return { ...x, base: newNot(logs, old, str(x.name), { rid: r0 === s0 ? s0 : `${s0}-t${Number(now).toString(36)}${k}`, n: countOf(x.count), ids: [], not: sameNameIds(logs, old, str(x.name), null) }) };
       });
       // a count typed as text here ("lots") is the number now: kept until a Count logged after this (base.text / textAt)
       merged.livestock = merged.livestock.map((x) => {
@@ -397,12 +403,29 @@
   // ---------- script.fish_log_remove ----------
   // Delete (or undo) a log entry: the entry goes, its deletion record is written, and the tank is put back
   // the way the entry found it, all in one save. args: {id} (the entry's id; {uid} also works).
+  // pair: true (app and dashboard): one half of a Move takes its other half (FishLogic.movePartner) with it in the same save,
+  // so a Move is never left half deleted (result.partner: its id; partnerSummary). Without it, or with no other half, one entry.
   function fishLogRemove(lists, args = {}, opts = {}) {
-    const now = opts.now != null ? opts.now : Date.now();
     const a = args || {};
+    const r1 = removeOne(lists, a, opts);
+    if (a.pair !== true || !r1.result.ok) return r1;
+    const it = items(lists, "log").find((x) => (given(a.id) && str((parse(x.description) || {}).id) === str(a.id)) || (given(a.uid) && x.uid === a.uid));
+    const e = parse(it.description) || {}, p = movePartner(items(lists, "log"), e, it.uid);
+    if (!p) return r1;
+    const pd = parse(p.description) || {};
+    const r2 = removeOne(withOps(lists, r1.ops), { uid: p.uid }, opts);
+    if (!r2.result.ok) return r2;
+    // one save: a later update of the same record replaces an earlier one
+    const all = r1.ops.concat(r2.ops), ops = all.filter((op, k) => !(op.op === "update" && all.slice(k + 1).some((q) => q.op === "update" && q.list === op.list && q.uid === op.uid)));
+    return { result: { ...r1.result, reverted: r1.result.reverted || r2.result.reverted, partner: pd.id, partnerSummary: r2.result.summary, partnerTank: r2.result.tank }, ops };
+  }
+  function removeOne(lists, a, opts) {
+    const now = opts.now != null ? opts.now : Date.now();
     const it = items(lists, "log").find((x) => (given(a.id) && str((parse(x.description) || {}).id) === str(a.id)) || (given(a.uid) && x.uid === a.uid));
     if (!it) return { result: { ok: false, error: "That entry is already gone" }, ops: [] };
-    const e = parse(it.description) || {};
+    const e0 = parse(it.description) || {};
+    // an entry made another type in Edit Entry by an older build kept its livestock undo data: that is no longer its own
+    const e = !LIVE_TYPES.includes(e0.type) && isObj(e0.fx) && (given(e0.fx.row) || given(e0.fx.to)) ? { ...e0, fx: { tank: e0.fx.tank } } : e0;
     const ops = [{ op: "remove", list: "log", uid: it.uid }];
     if (given(e.id)) ops.push({ op: "add", list: "deleted", summary: String(e.id), description: JSON.stringify({ id: e.id, list: "log", deleted: now, summary: it.summary, v: DATA_VERSION }) });
     // the tank the entry was logged on (fx.tank): Edit Entry may have pointed the entry at another tank since
@@ -545,6 +568,9 @@
   // (counting from 0). The baseline {n, ids, made?} is the number the row had when these rules first touched it, with the
   // entries already in it (ids, skipped in the replay); a row an entry made starts at {n: null, ids: [], made: true}.
   const LIVE_TYPES = ["added", "birth", "loss", "sale", "count"];
+  const FX_TYPES = ["sale", "loss", "added", "count", "birth", "filter"]; // the kinds of entry that carry fx
+  // does this livestock entry change a number when logged (a Count of 0 does; a Loss of 0 or no count doesn't)
+  const counts = (o) => LIVE_TYPES.includes(o.type) && given(o.count) && (toInt(o.count) !== 0 || o.type === "count");
   // the row (by its current name) a log entry belongs to on a tank with livestock ls: the row it recorded, else the row its
   // name matches; a row renamed in Edit Tank keeps its old names (base.names), so its entries stay with it
   // Rows have a permanent id (base.rid) their entries carry (rid): a renamed row keeps it, a new row with an old name gets
@@ -566,7 +592,15 @@
   };
   // a row an entry makes: the tank-and-name id the first time (so both devices making it agree); made again after that id
   // was removed, an id of its own (from the entry), so two devices re-making it never share one id for different rows
-  const madeRid = (t, name, eid) => { const s = stableRid(t, name), r = ridFor(t, name, 0); return r === s ? s : `${s}-${str(eid).replace(/[^a-z0-9]+/gi, "")}`; };
+  // (never an id the tank's rows or removed rows already have: the same entry re-making a row it made before gets -2…)
+  const madeRid = (t, name, eid) => {
+    const s = stableRid(t, name), r = ridFor(t, name, 0);
+    if (r === s) return s;
+    const used = new Set([...(Array.isArray(t.gone) ? t.gone : []), ...(Array.isArray(t.livestock) ? t.livestock : []).map(ridOf).filter(Boolean)].map(String));
+    const m = `${s}-${str(eid).replace(/[^a-z0-9]+/gi, "")}`;
+    let x = m; for (let k = 2; used.has(x); k++) x = `${m}-${k}`;
+    return x;
+  };
   const rowOf = (o, ls) => {
     const all = ls.filter(isObj);
     if (given(o.rid)) { const r = all.find((x) => ridOf(x) === str(o.rid)); return r ? str(r.name) : null; }
@@ -714,6 +748,15 @@
   // entries on tank t already named like a row (a removed row's history): a new row with that name starts without them
   const sameNameIds = (logs, t, name, except) => logs.filter((o) => isObj(o) && LIVE_TYPES.includes(o.type) && onTank(o, t.id) && o !== except && given(o.id)
     && (str(o.row) === name || (isObj(o.fx) && str(o.fx.row) === name) || nameKey(o.what) === nameKey(name))).map((o) => str(o.id));
+  // a new row (made by an entry, or typed new in Edit Tank) starts without the earlier entries that carry no row id but its
+  // name would match loosely (a Count logged on no row, an old spoken name): they changed no row when they were logged, so
+  // they never count on it later either (the same number whichever save recounts it first)
+  const newNot = (logs, t, name, base) => {
+    const tb = { ...t, livestock: (Array.isArray(t.livestock) ? t.livestock : []).concat([{ name, base }]) };
+    const more = rowLog(logs, tb, name).filter((o) => !given(o.rid) && given(o.id)).map((o) => str(o.id));
+    const not = [...new Set([...(Array.isArray(base.not) ? base.not : []), ...more])];
+    return not.length ? { ...base, not } : base;
+  };
   // The tank as it would be without log entry e. others: the tank's other log entries (to see what came after).
   const revertOnTank = (t, e, others) => revertInfo(t, e, others).tank;
   // {tank, kept}: kept says why the tank was deliberately left as it is ("Count Kept: Recounted Since").
@@ -890,12 +933,22 @@
     if (Object.prototype.hasOwnProperty.call(ch, "date") && !validDate(str(e2.date))) return { result: { ok: false, error: `⚠️ Not A Real Date: ${str(e2.date)}` }, ops: [] };
     const live = LIVE_TYPES.includes(e.type) || LIVE_TYPES.includes(e2.type);
     const oldTid = isObj(e.fx) && given(e.fx.tank) ? e.fx.tank : e.tankId;
-    let retarget = false;
+    let retarget = false, wake = false;
     if (live) {
       const moved = Object.prototype.hasOwnProperty.call(ch, "tankId") && str(ch.tankId) !== str(e.tankId);
       retarget = moved || (Object.prototype.hasOwnProperty.call(ch, "what") && str(ch.what) !== str(e.what));
+      // an entry that counted on no row because it changed no number (no count, a Loss of 0, or another type such as a Note)
+      // and now does: it counts as if it were logged now with these values (by name; an Added / Count with no row starts one)
+      wake = !retarget && counts(e2) && !counts(e);
       if (moved) e2.fx = given(e2.tankId) ? { tank: e2.tankId } : {};
-      if (moved || (Object.prototype.hasOwnProperty.call(ch, "what") && str(ch.what) !== str(e.what))) { delete e2.row; delete e2.rid; if (isObj(e2.fx)) { e2.fx = { ...e2.fx }; delete e2.fx.row; delete e2.fx.made; } }
+      else if (wake) e2.fx = given(e2.tankId) ? { tank: e2.tankId } : {};
+      if (retarget || wake) { delete e2.row; delete e2.rid; if (isObj(e2.fx)) { e2.fx = { ...e2.fx }; delete e2.fx.row; delete e2.fx.made; delete e2.fx.to; delete e2.fx.from; } }
+      // a livestock entry made another type (a Note): it no longer belongs to any row, and its old undo data goes with it,
+      // so deleting it later changes no row
+      if (!LIVE_TYPES.includes(e2.type)) {
+        delete e2.row; delete e2.rid;
+        if (FX_TYPES.includes(e2.type)) e2.fx = given(oldTid) ? { tank: oldTid } : {}; else delete e2.fx;
+      }
     }
     const ops = [{ op: "update", list: "log", uid: it.uid, ...(given(a.summary) ? { rename: str(a.summary) } : {}), description: "" }];
     if (live) {
@@ -912,18 +965,23 @@
         if (onTank(e, t.id)) { const r = rowOf(e, ls); if (r && ls.some((x) => isObj(x) && str(x.name) === r)) names.add(r); }
         let nls = ls;
         // an entry of a row since removed (what and tank unchanged): only the entry changes, the row stays gone
-        const orphan = given(e2.rid) ? !ls.some((x) => ridOf(x) === str(e2.rid)) : !retarget && Array.isArray(t.gone) && t.gone.includes(str(e2.id)) && !ls.some((x) => isObj(x) && str(x.name) === rowOf(e2, ls));
+        // (an entry of a removed row stays on none even when edited into one that counts: only a new animal or tank moves it)
+        const inGone = !retarget && Array.isArray(t.gone) && t.gone.includes(str(e2.id)), wk = wake && !inGone;
+        const orphan = given(e2.rid) ? !ls.some((x) => ridOf(x) === str(e2.rid)) : inGone && (wake || !ls.some((x) => isObj(x) && str(x.name) === rowOf(e2, ls)));
         if (onTank(e2, t.id) && LIVE_TYPES.includes(e2.type) && !orphan) {
           // a new animal / tank: by name, not by an old claim; otherwise the row the entry was on (a type-only edit keeps it there)
-          let r = retarget ? rowOf({ ...e2, id: undefined, fx: undefined, source: undefined }, ls) : names.size ? [...names][0] : rowOf(e2, ls);
+          let r = retarget || wk ? rowOf({ ...e2, id: undefined, fx: undefined, source: undefined, rid: undefined, row: undefined }, ls) : names.size ? [...names][0] : rowOf(e2, ls);
           if (!r || !ls.some((x) => isObj(x) && str(x.name) === r)) {
+            // woken (now counted) with no row of its name: as logging it would, an Added / Count starts its row, anything else
+            // is just saved
+            if (wk && !(e2.type === "added" || e2.type === "count")) continue;
             // now an animal this tank doesn't have: Added / Count start its row (as logging it would); a Loss, Sale or Birth can't
             // an old entry no row matches, its animal and tank unchanged: just saved (a row is only started when the edit gives
             // it a new animal or tank, never brought back or made up from an old entry)
-            if (!retarget && names.size === 0) continue;
+            if (!retarget && !wk && names.size === 0) continue;
             if (!(e2.type === "added" || e2.type === "count") || !given(e2.what)) return { result: { ok: false, error: `No ${str(e2.what) || "Such Animals"} In ${str(t.name)}` }, ops: [] };
             r = str(e2.what);
-            nls = nls.concat([{ name: r, count: null, base: { rid: madeRid(t, r, e2.id), n: null, ids: [], not: sameNameIds(others, t, r, null), made: true } }]);
+            nls = nls.concat([{ name: r, count: null, base: newNot(others, t, r, { rid: madeRid(t, r, e2.id), n: null, ids: [], not: sameNameIds(others, t, r, null), made: true }) }]);
           }
           names.add(r); e2.row = r;
         }
@@ -942,6 +1000,8 @@
           // the row the entry left lets go of it
           if (retarget && e2.row !== name && Array.isArray(base.own) && base.own.includes(str(e.id))) base = { ...base, own: base.own.filter((x) => x !== str(e.id)) };
           if (e2.row === name && base.rid) e2.rid = base.rid;
+          // the row it now belongs to counts it (a new row of that name had skipped it as the removed row's history)
+          if ((retarget || wk) && e2.row === name && Array.isArray(base.not) && base.not.includes(str(e.id))) base = { ...base, not: base.not.filter((x) => x !== str(e.id)) };
           const rl = rowLog(newLogs, { ...t, livestock: nls.map((x) => (x === row ? { ...x, base } : x)) }, name);
           // the edited Loss / Sale must still have had enough animals at its (new) date, as when it was logged
           if (!keepFrozen && e2.row === name && (e2.type === "loss" || e2.type === "sale") && given(e2.count) && rl.includes(e2)) {
