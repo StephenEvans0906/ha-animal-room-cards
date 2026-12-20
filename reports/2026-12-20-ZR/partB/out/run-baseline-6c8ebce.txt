@@ -1,0 +1,306 @@
+== pair: 187/300 clean (40s) {"fieldJoined":0,"owedUsed":5176,"sessions":300,"clean":187,"viol":{"tank-edit-lost":135},"known":{},"design":{},"syncs":7589,"reviews":300,"lostReviews":0,"kills":0,"races":0,"lateApplied":0,"wipes":0,"listDeletes":0,"fileLoss":0,"followUps":835,"recountFails":0,"actions":21308,"actionsOk":20817,"imports":0,"haCopyChecks":836,"snapChecks":2410,"maxSync":13,"maxAct":2,"rounds":908,"hist":{"2":65,"3":162,"4":73},"slowSeeds":[10,17,20,29,31,38,44,50,55,60,64,67,68,70,77,78,81,89,92,95,97,100,102,106,113,115,116,123,125,128,130,138,143,145,148,158,162,163,168,169,173,179,181,182,186,190,194,202,206,210,213,218,220,225,228,231,241,242,247,256,257,261,263,265,269,270,273,276,278,285,294,299,300]}
+   sync errors seen (expected under faults): {}
+   tank-edit-lost:
+     seed 7: tanks p2-tank setting lost: food = ∅ (expected "pellets"); archived = ∅ (expected true); last change by dash at 42327s
+     seed 8: tanks p1-tank setting lost: wcDays = 11 (expected 14); last change by phone at 57510s, kept phone at 19847s
+     seed 9: tanks p1-tank setting lost: food = ∅ (expected "frozen"); last change by phone at 86560s
+     seed 17: tanks p3-tank setting lost: archived = ∅ (expected true); last change by dash at 70137s
+== two: 111/300 clean (47s) {"fieldJoined":0,"owedUsed":7803,"sessions":300,"clean":111,"viol":{"tank-edit-lost":231,"edit-after-delete-lost":35,"no-settle":2,"devices-differ":4,"counts-off":2},"known":{},"design":{},"syncs":11247,"reviews":606,"lostReviews":0,"kills":0,"races":0,"lateApplied":0,"wipes":0,"listDeletes":0,"fileLoss":0,"followUps":1499,"recountFails":0,"actions":21363,"actionsOk":20927,"imports":0,"haCopyChecks":1498,"snapChecks":2724,"maxSync":8,"maxAct":1,"rounds":1393,"hist":{"2":1,"3":32,"4":64,"5":191,"6":10,"12":2},"slowSeeds":[1,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,42,43,44,45,46,47,50,51,52,53,54,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,88,89,90,91,92,93,94,95,97,98,99,100,101,102,105,106,107,108,109,110,112,114,115,116,117,118,119,120,121,122,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,167,168,169,170,171,173,176,177,178,179,180,181,182,183,184,185,186,187,189,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,209,210,211,212,213,214,215,216,217,218,219,220,222,223,224,226,229,230,231,232,233,234,235,236,237,238,240,241,242,243,244,245,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,267,268,269,270,271,272,273,274,275,276,277,278,279,280,281,282,284,285,286,287,288,289,290,291,292,293,295,296,297,298,299,300],"tieSessions":7,"tieSlow":[17,135,157,232,277]}
+   sync errors seen (expected under faults): {}
+   tank-edit-lost:
+     seed 2: tanks p2-tank setting lost: archived = ∅ (expected true); last change by phone at 63224s
+     seed 3: tanks p1-tank setting lost: archived = ∅ (expected true); last change by phone at 50706s
+     seed 5: tanks p2-tank setting lost: food = "pellets" (expected "repashy"); last change by phone2 at 16143s, kept phone at 16120s
+     seed 5: tanks p3-tank setting lost: wcDays = 7 (expected 13); last change by phone2 at 56838s, kept phone at 7020s
+   edit-after-delete-lost:
+     seed 17: supplies sup-1796144417000-1 lost: last put by phone at 65320s, kept del by phone2 at 26977s
+     seed 30: log app-1796144430000-6 lost: last put by phone2 at 35856s, kept del by phone at 11343s
+     seed 37: supplies sup-1796159400040-4 lost: last put by phone at 80982s, kept del by phone2 at 40438s
+     seed 49: supplies sup-1796144449000-2 lost: last put by phone2 at 31761s, kept del by phone at 4123s
+   no-settle:
+     seed 39: still changing after 12 rounds of syncs
+     seed 152: still changing after 12 rounds of syncs
+   devices-differ:
+     seed 39: phone differs from HA after settle: 1 tanks
+     seed 39: phone2 differs from HA after settle: 1 tanks
+     seed 152: phone differs from HA after settle: 1 tanks
+     seed 152: phone2 differs from HA after settle: 1 tanks
+   counts-off:
+     seed 39: after settle a recount still changes P2 Tank ~8: Kept Guppy In P2 Tank ~8 (Logged Since It Was Removed)
+     seed 152: after settle a recount still changes P1 Tank: Kept Otocinclus In P1 Tank (Logged Since It Was Removed)
+== three: 107/300 clean (49s) {"fieldJoined":2,"owedUsed":7614,"sessions":300,"clean":107,"viol":{"tank-edit-lost":250,"edit-after-delete-lost":35,"no-settle":4,"devices-differ":8,"counts-off":4},"known":{},"design":{},"syncs":10655,"reviews":604,"lostReviews":0,"kills":0,"races":0,"lateApplied":0,"wipes":0,"listDeletes":0,"fileLoss":0,"followUps":1874,"recountFails":0,"actions":21451,"actionsOk":20991,"imports":0,"haCopyChecks":1072,"snapChecks":4215,"maxSync":8,"maxAct":2,"rounds":1381,"hist":{"2":3,"3":42,"4":60,"5":185,"6":6,"12":4},"slowSeeds":[2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,24,25,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,45,46,47,48,50,52,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,79,80,81,82,83,84,85,86,87,88,89,90,92,94,95,96,97,98,99,101,102,105,106,108,109,110,112,113,114,115,116,117,118,119,120,121,123,124,125,126,127,128,129,130,131,133,134,137,138,139,140,141,142,143,144,145,146,147,148,150,151,152,154,155,156,157,158,159,160,161,162,165,166,167,168,169,170,171,173,174,175,176,177,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,205,206,207,208,209,211,212,213,214,215,217,218,219,220,222,223,224,225,226,228,229,230,231,232,233,234,235,236,237,240,241,242,243,244,245,246,247,248,250,251,252,253,255,257,258,259,260,261,262,263,264,265,267,268,269,271,272,273,274,275,276,277,278,279,280,281,282,283,285,286,287,288,289,290,293,296,297,299,300],"tieSessions":2,"tieSlow":[168]}
+   sync errors seen (expected under faults): {}
+   tank-edit-lost:
+     seed 2: tanks p1-tank setting lost: wcDays = 7 (expected 16); archived = ∅ (expected true); food = ∅ (expected "frozen"); last change by phone at 65473s
+     seed 2: tanks p2-tank setting lost: @name = "P2 Tank" (expected "P2 Tank ~5"); wcDays = 21 (expected 4); name = "P2 Tank" (expected "P2 Tank ~5"); food = ∅ (expected "flakes"); last change by phone2 at 63268s
+     seed 3: tanks p3-tank setting lost: wcDays = 7 (expected 14); last change by phone2 at 41821s, kept phone at 35212s
+     seed 4: tanks p1-tank setting lost: wcDays = 7 (expected 10); food = ∅ (expected "pellets"); last change by phone2 at 54778s
+   edit-after-delete-lost:
+     seed 24: supplies sup-1796159400600-1 lost: last put by dash at 55683s, kept del by phone at 55581s
+     seed 34: supplies sup-1796144434000-2 lost: last put by dash at 55181s, kept del by phone2 at 37049s
+     seed 39: supplies sup-1796163387440-4 lost: last put by phone at 66488s, kept del by phone2 at 58585s
+     seed 45: log app-1796144445000 lost: last put by dash at 46194s, kept del by phone2 at 30325s
+   no-settle:
+     seed 81: still changing after 12 rounds of syncs
+     seed 173: still changing after 12 rounds of syncs
+     seed 248: still changing after 12 rounds of syncs
+     seed 261: still changing after 12 rounds of syncs
+   devices-differ:
+     seed 81: phone differs from HA after settle: 1 tanks
+     seed 81: phone2 differs from HA after settle: 1 tanks
+     seed 173: phone differs from HA after settle: 1 tanks
+     seed 173: phone2 differs from HA after settle: 1 tanks
+   counts-off:
+     seed 81: after settle a recount still changes P1 Tank ~7: Kept Neon In P1 Tank ~7 (Logged Since It Was Removed)
+     seed 173: after settle a recount still changes P2 Tank: Kept Neon In P2 Tank (Logged Since It Was Removed)
+     seed 248: after settle a recount still changes P1 Tank: Kept Neon In P1 Tank (Logged Since It Was Removed)
+     seed 261: after settle a recount still changes P2 Tank: Kept Guppy In P2 Tank (Logged Since It Was Removed)
+== skew: 120/300 clean (48s) {"fieldJoined":1,"owedUsed":7352,"sessions":300,"clean":120,"viol":{"tank-edit-lost":223,"edit-after-delete-lost":32},"known":{"known: clocks disagree (KNOWN_ISSUES)":11},"design":{},"syncs":10439,"reviews":600,"lostReviews":0,"kills":0,"races":0,"lateApplied":0,"wipes":0,"listDeletes":0,"fileLoss":0,"followUps":1816,"recountFails":0,"actions":21342,"actionsOk":20898,"imports":0,"haCopyChecks":1123,"snapChecks":4103,"maxSync":10,"maxAct":6,"rounds":1325,"hist":{"3":41,"4":97,"5":158,"6":4},"slowSeeds":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,24,25,26,27,28,29,30,31,32,33,34,37,38,39,41,42,43,45,46,47,48,49,50,51,52,54,55,56,57,58,59,60,61,63,64,65,66,67,68,69,70,71,73,75,76,77,79,80,81,82,83,84,85,86,87,88,89,90,91,92,94,95,97,98,99,100,101,102,103,105,106,107,108,109,110,112,113,114,115,116,117,118,119,120,121,124,126,127,128,129,130,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,154,155,156,157,158,159,160,161,162,163,165,166,167,168,169,170,171,172,173,174,175,176,177,180,181,182,183,184,186,187,188,189,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,210,211,212,213,214,215,216,217,219,220,222,223,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,255,256,257,258,259,260,261,263,264,265,267,268,269,271,272,273,274,275,276,277,278,279,281,283,284,285,286,287,288,290,293,296,297,299,300],"tieSessions":2,"tieSlow":[168]}
+   sync errors seen (expected under faults): {}
+   tank-edit-lost:
+     seed 1: tanks p2-tank setting lost: gear:Sponge:last = "2026-12-01" (expected "2026-11-10"); food = ∅ (expected "frozen"); last change by phone2 at 51896s
+     seed 2: tanks p1-tank setting lost: wcDays = 7 (expected 16); archived = ∅ (expected true); food = ∅ (expected "frozen"); last change by phone at 63433s
+     seed 2: tanks p2-tank setting lost: @name = "P2 Tank" (expected "P2 Tank ~5"); wcDays = 21 (expected 4); name = "P2 Tank" (expected "P2 Tank ~5"); food = ∅ (expected "flakes"); last change by phone2 at 61227s
+     seed 3: tanks p1-tank setting lost: @name = "P1 Tank" (expected "P1 Tank ~3"); name = "P1 Tank" (expected "P1 Tank ~3"); last change by phone2 at 55430s, kept start at 0s
+   edit-after-delete-lost:
+     seed 21: log app-1796144339749-3 lost: last put by phone2 at 32741s, kept del by phone at 26661s
+     seed 34: supplies sup-1796144562212-1 lost: last put by dash at 55180s, kept del by phone2 at 37049s
+     seed 45: log app-1796143889635 lost: last put by dash at 46194s, kept del by phone2 at 30325s
+     seed 45: supplies sup-1796143889635-2 lost: last put by dash at 25795s, kept del by phone2 at 23312s
+== cut: 97/300 clean (43s) {"fieldJoined":0,"owedUsed":6534,"sessions":300,"clean":97,"viol":{"tank-edit-lost":252,"edit-after-delete-lost":25,"dup-id":1,"said-not-saved-but-saved":7,"no-settle":7,"devices-differ":14,"counts-off":7},"known":{},"design":{},"syncs":11382,"reviews":602,"lostReviews":0,"kills":0,"races":0,"lateApplied":0,"wipes":0,"listDeletes":0,"fileLoss":0,"followUps":1857,"recountFails":0,"actions":21255,"actionsOk":20507,"imports":0,"haCopyChecks":1037,"snapChecks":3392,"maxSync":10,"maxAct":2,"rounds":1442,"hist":{"3":36,"4":43,"5":206,"6":8,"12":7},"slowSeeds":[2,3,5,6,7,9,10,13,14,15,16,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,78,79,80,81,82,83,84,85,86,88,89,90,91,92,93,94,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,120,121,122,123,124,125,126,127,128,129,131,134,135,136,137,138,139,140,141,142,145,146,149,150,151,152,153,154,155,156,157,158,159,160,162,163,164,165,166,167,168,169,170,171,172,173,174,176,177,178,179,180,181,182,183,184,185,186,187,188,190,192,193,194,195,196,197,198,200,201,202,203,204,205,206,208,209,210,211,212,213,214,215,217,218,219,220,221,222,223,224,225,226,227,228,230,231,232,233,234,235,237,239,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,258,259,260,261,262,263,264,265,266,268,269,270,271,272,273,274,275,277,278,279,280,281,282,284,285,286,287,288,289,291,292,293,294,295,296,298,299],"tieSessions":5,"tieSlow":[140,174,188,200,241]}
+   sync errors seen (expected under faults): {"Couldn't read todo.X in Home Assistant: Connection lost":722,"Connection lost":383,"Couldn't read todo.X in Home Assistant: Home Assistant stopped answering.":345,"Home Assistant stopped answering.":191,"Couldn't read todo.X in Home Assistant: Failed to call service: Home Assistant returned an error":336,"Failed to call service: Home Assistant returned an error":198}
+   notes: {"dash said part saved/may not have saved":78}
+   tank-edit-lost:
+     seed 1: tanks p1-tank setting lost: food = ∅ (expected "pellets"); archived = ∅ (expected true); last change by dash at 57414s
+     seed 1: tanks p2-tank setting lost: gear:Canister:last = "2026-11-01" (expected "2026-12-01"); gear:Sponge:last = "2026-12-01" (expected "2026-12-02"); last change by dash at 62275s, kept start at 0s
+     seed 2: tanks p1-tank setting lost: gear:Sponge:last = "2026-11-10" (expected "2026-11-30"); archived = ∅ (expected true); last change by dash at 42642s
+     seed 3: tanks p2-tank setting lost: wcDays = 13 (expected 14); last change by dash at 59770s, kept phone at 28132s
+   edit-after-delete-lost:
+     seed 14: log app-1796144452600 lost: last put by phone at 32524s, kept del by phone2 at 5138s
+     seed 18: supplies sup-1796144418000-2 lost: last put by dash at 71821s, kept del by phone at 12041s
+     seed 19: supplies sup-1796144419000-2 lost: last put by phone at 54921s, kept del by phone2 at 54875s
+     seed 25: supplies sup-1796174916440-6 lost: last put by dash at 63201s, kept del by phone2 at 46997s
+   dup-id:
+     seed 27: HA has supplies sup-1796180978360-4 twice
+   said-not-saved-but-saved:
+     seed 39: dash todo said "Connection lost" but changed 1 records
+     seed 76: dash todo said "Connection lost" but changed 1 records
+     seed 107: dash todo said "Connection lost" but changed 1 records
+     seed 113: dash todo said "Connection lost" but changed 1 records
+   no-settle:
+     seed 74: still changing after 12 rounds of syncs
+     seed 91: still changing after 12 rounds of syncs
+     seed 150: still changing after 12 rounds of syncs
+     seed 185: still changing after 12 rounds of syncs
+   devices-differ:
+     seed 74: phone differs from HA after settle: 1 tanks
+     seed 74: phone2 differs from HA after settle: 1 tanks
+     seed 91: phone differs from HA after settle: 1 tanks
+     seed 91: phone2 differs from HA after settle: 1 tanks
+   counts-off:
+     seed 74: after settle a recount still changes P1 Tank ~2: Kept Guppy In P1 Tank ~2 (Logged Since It Was Removed)
+     seed 91: after settle a recount still changes P1 Tank: Kept Guppy In P1 Tank (Logged Since It Was Removed)
+     seed 150: after settle a recount still changes P2 Tank: 
+     seed 185: after settle a recount still changes P1 Tank ~9: Kept Guppy In P1 Tank ~9 (Logged Since It Was Removed)
+== kill: 120/300 clean (42s) {"fieldJoined":2,"owedUsed":7442,"sessions":300,"clean":120,"viol":{"edit-after-delete-lost":30,"tank-edit-lost":195,"no-settle":7,"devices-differ":13,"counts-off":6,"marker-lost-on-kill":2},"known":{"known-told: delete's marker didn't save (toast said so)":1},"design":{},"syncs":11578,"reviews":622,"lostReviews":21,"kills":822,"races":0,"lateApplied":0,"wipes":0,"listDeletes":0,"fileLoss":0,"followUps":1643,"recountFails":6,"actions":21266,"actionsOk":18264,"imports":0,"haCopyChecks":866,"snapChecks":3467,"maxSync":8,"maxAct":2,"rounds":1387,"hist":{"2":2,"3":49,"4":66,"5":169,"6":6,"7":1,"12":7},"slowSeeds":[1,2,3,4,6,7,10,11,12,13,15,16,17,18,19,20,22,23,24,25,26,28,29,30,31,33,34,35,36,37,38,39,40,42,43,44,45,46,47,48,49,50,51,52,53,54,56,57,58,59,60,61,62,64,65,66,67,68,69,70,71,72,73,74,75,76,77,79,81,83,84,85,87,88,89,91,92,93,97,98,99,100,101,102,103,104,105,106,107,108,109,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,127,128,129,130,131,132,134,136,137,138,141,142,143,144,145,146,147,148,149,150,151,152,153,155,156,157,158,159,160,161,162,163,164,165,167,168,169,170,171,172,173,174,175,176,177,178,180,181,182,183,184,185,186,187,188,189,192,193,194,195,196,197,198,199,200,201,203,205,206,208,209,210,211,212,213,214,215,216,217,218,219,221,222,223,224,226,227,228,229,230,232,233,234,236,237,238,239,241,243,244,245,247,249,251,252,253,256,257,258,259,261,263,264,265,266,267,268,269,271,272,273,274,275,276,277,278,281,282,283,284,285,286,287,288,290,292,294,295,296,297,298,299,300]}
+   sync errors seen (expected under faults): {}
+   edit-after-delete-lost:
+     seed 1: supplies sup-1796184279360-5 lost: last put by dash at 68664s, kept del by phone at 68585s
+     seed 12: supplies sup-1796144412000-1 lost: last put by phone2 at 70144s, kept del by phone at 56949s
+     seed 17: log app-1796148340400 lost: last put by phone2 at 60481s, kept del by phone at 60395s
+     seed 52: log app-1796144452000-2 lost: last put by dash at 12774s, kept del by phone at 12686s
+   tank-edit-lost:
+     seed 2: tanks p2-tank setting lost: @name = "P2 Tank" (expected "P2 Tank ~5"); name = "P2 Tank" (expected "P2 Tank ~5"); last change by phone2 at 48354s, kept start at 0s
+     seed 3: tanks p2-tank setting lost: wcDays = 7 (expected 13); food = ∅ (expected "repashy"); last change by dash at 34304s
+     seed 4: tanks p2-tank setting lost: gear:Canister:last = "2026-11-01" (expected "2026-12-01"); archived = ∅ (expected true); last change by phone at 49527s
+     seed 6: tanks p2-tank setting lost: wcDays = 7 (expected 13); last change by phone2 at 57072s, kept start at 0s
+   no-settle:
+     seed 18: still changing after 12 rounds of syncs
+     seed 30: still changing after 12 rounds of syncs
+     seed 65: still changing after 12 rounds of syncs
+     seed 89: still changing after 12 rounds of syncs
+   devices-differ:
+     seed 18: phone differs from HA after settle: 1 tanks
+     seed 18: phone2 differs from HA after settle: 1 tanks
+     seed 30: phone differs from HA after settle: 1 tanks
+     seed 30: phone2 differs from HA after settle: 1 tanks
+   counts-off:
+     seed 18: after settle a recount still changes D3 Tank: Kept Guppy In D3 Tank (Logged Since It Was Removed)
+     seed 30: after settle a recount still changes Q3 Tank: 
+     seed 65: after settle a recount still changes P1 Tank: Kept Guppy 2 In P1 Tank (Logged Since It Was Removed)
+     seed 89: after settle a recount still changes P2 Tank: Kept Neon In P2 Tank (Logged Since It Was Removed)
+   marker-lost-on-kill:
+     seed 53: supplies sup-1796144453000-2 came-back: last del by phone at 24174s, kept put by dash at 23297s
+     seed 161: supplies sup-1796201415880-3 came-back: last del by phone2 at 80560s, kept put by phone2 at 72535s
+== lists: 116/300 clean (37s) {"fieldJoined":1,"owedUsed":6577,"sessions":300,"clean":116,"viol":{"tank-edit-lost":191,"edit-after-delete-lost":38,"no-settle":42,"devices-differ":84,"counts-off":42},"known":{},"design":{"design: list emptied in HA, a device had edited it since its last sync (drop wins unless edited since)":165,"design: phone files lost (copied back from HA)":444},"syncs":10799,"reviews":2203,"lostReviews":567,"kills":0,"races":0,"lateApplied":0,"wipes":372,"listDeletes":166,"fileLoss":231,"followUps":1856,"recountFails":0,"actions":21498,"actionsOk":20769,"imports":0,"haCopyChecks":681,"snapChecks":4008,"maxSync":7,"maxAct":3,"rounds":1761,"hist":{"3":11,"4":21,"5":216,"6":10,"12":42},"slowSeeds":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,24,25,26,27,28,29,30,31,32,33,34,35,36,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,118,119,120,121,123,124,125,126,127,128,129,130,131,132,133,134,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,198,199,200,201,202,203,204,205,206,207,208,209,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,263,264,265,266,267,268,269,270,271,272,273,274,275,276,277,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,297,298,299,300],"tieSessions":1,"tieSlow":[275]}
+   sync errors seen (expected under faults): {"Couldn't read todo.X in Home Assistant: Entity todo.fish_log not found":67,"Couldn't read todo.X in Home Assistant: Entity todo.fish_supplies not found":22,"Couldn't read todo.X in Home Assistant: Entity todo.fish_tanks not found":25}
+   tank-edit-lost:
+     seed 1: tanks p1-tank setting lost: @name = "P1 Tank" (expected "P1 Tank ~2"); name = "P1 Tank" (expected "P1 Tank ~2"); last change by phone at 28030s, kept start at 0s
+     seed 2: tanks p1-tank setting lost: wcDays = 7 (expected 16); archived = ∅ (expected true); last change by phone at 45899s
+     seed 3: tanks p1-tank setting lost: @name = "P1 Tank" (expected "P1 Tank ~8"); name = "P1 Tank" (expected "P1 Tank ~8"); last change by dash at 1621s, kept start at 0s
+     seed 3: tanks p3-tank setting lost: gear:Canister:last = "2026-11-01" (expected "2026-12-02"); last change by dash at 68840s, kept phone at 33152s
+   edit-after-delete-lost:
+     seed 8: log app-1796146744040 lost: last put by phone at 72161s, kept del by phone2 at 33773s
+     seed 25: supplies sup-1796144425000-1 lost: last put by phone2 at 81096s, kept del by phone at 50259s
+     seed 38: supplies sup-1796144438000-1 lost: last put by dash at 69926s, kept del by phone at 38316s
+     seed 40: supplies sup-1796147183160-3 lost: last put by phone2 at 28882s, kept del by phone at 23162s
+   no-settle:
+     seed 12: still changing after 12 rounds of syncs
+     seed 15: still changing after 12 rounds of syncs
+     seed 16: still changing after 12 rounds of syncs
+     seed 17: still changing after 12 rounds of syncs
+   devices-differ:
+     seed 12: phone differs from HA after settle: 1 tanks
+     seed 12: phone2 differs from HA after settle: 1 tanks
+     seed 15: phone differs from HA after settle: 1 tanks
+     seed 15: phone2 differs from HA after settle: 1 tanks
+   counts-off:
+     seed 12: after settle a recount still changes P2 Tank: Kept Guppy In P2 Tank (Logged Since It Was Removed)
+     seed 15: after settle a recount still changes P1 Tank: 
+     seed 16: after settle a recount still changes P1 Tank: 
+     seed 17: after settle a recount still changes P2 Tank: Kept Neon In P2 Tank (Logged Since It Was Removed)
+== race: 87/300 clean (77s) {"fieldJoined":0,"owedUsed":11392,"sessions":300,"clean":87,"viol":{"tank-edit-lost":153,"edit-after-delete-lost":22,"race-overwrite":95,"race-lost":24,"no-settle":9,"devices-differ":16,"no-ha-copy":7,"data-came-back":2,"counts-off":7,"data-stale":1},"known":{},"design":{},"syncs":14752,"reviews":605,"lostReviews":1,"kills":0,"races":9558,"lateApplied":0,"wipes":0,"listDeletes":0,"fileLoss":0,"followUps":3070,"recountFails":0,"actions":28864,"actionsOk":28198,"imports":0,"haCopyChecks":1588,"snapChecks":7189,"maxSync":23,"maxAct":13,"rounds":1419,"hist":{"2":1,"3":44,"4":57,"5":185,"6":4,"12":9},"slowSeeds":[1,2,3,4,5,6,7,8,9,10,11,12,13,15,16,17,18,19,20,21,22,23,24,25,26,27,29,30,32,33,34,35,37,38,39,40,41,42,43,45,47,48,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,67,68,69,70,72,74,76,77,79,80,81,82,85,86,87,88,89,90,91,92,93,94,95,96,98,99,100,101,102,103,104,105,106,107,108,109,111,112,113,114,115,116,117,118,119,120,122,123,124,125,126,127,128,129,130,131,132,135,136,137,138,139,140,141,142,143,144,145,146,148,150,151,152,153,154,155,156,157,158,159,161,162,163,164,165,166,167,168,169,170,171,172,173,175,176,177,178,179,180,181,182,183,185,186,187,188,189,190,191,192,193,194,196,197,198,199,201,202,203,204,205,208,210,211,213,214,215,216,217,218,219,220,221,222,223,225,226,227,229,230,231,232,233,234,235,236,237,239,240,241,242,243,244,245,246,247,248,249,250,251,253,254,256,257,258,260,261,262,263,264,265,267,268,269,270,271,273,274,276,278,279,280,282,283,284,286,287,288,290,291,292,295,296,297,298,299,300],"tieSessions":13,"tieSlow":[1,3,25,26,63,117,120,136,144,183,263,287]}
+   sync errors seen (expected under faults): {"Unable to find to-do item: h7-538453d7":5,"Unable to find to-do item: hv-28b7bc6f":3,"Unable to find to-do item: hk-5c5581d4":6,"Unable to find to-do item: hg-e3779b10":7,"Unable to find to-do item: hp-736ae249":2,"Unable to find to-do item: hj-be1e0823":3,"Unable to find to-do item: hf-4540215f":4,"Unable to find to-do item: h1h-c17c31a5":1,"Unable to find to-do item: hn-36fbeee7":3,"Unable to find to-do item: hm-98c47536":2,"Unable to find to-do item: h6-b54cda26":7,"Unable to find to-do item: h8-f1bbcd88":7,"Unable to find to-do item: hs-4e114f5c":2,"Unable to find to-do item: hc-6a99b44c":5,"Unable to find to-do item: h1c-aa66d130":2,"Unable to find to-do item: hd-8d12dfd":6,"Unable to find to-do item: h18-3188ea6c":3,"Unable to find to-do item: hl-fa8cfb85":7,"Unable to find to-do item: ht-ec48c90d":1,"Unable to find to-do item: hb-cc623a9b":5,"Unable to find to-do item: hq-11a25bfa":3,"Unable to find to-do item: hr-afd9d5ab":1,"Unable to find to-do item: h4-78dde6c4":5,"Unable to find to-do item: h1p-b337ff2d":1,"Unable to find to-do item: ha-2e2ac0ea":4,"Unable to find to-do item: h9-8ff34739":7,"Unable to find to-do item: hi-1fe68e72":2,"Unable to find to-do item: h5-17156075":6,"Unable to find to-do item: hx-6526afd1":3,"Unable to find to-do item: h1g-2344b7f4":2,"Unable to find to-do item: h11-de049695":2,"Unable to find to-do item: h1v-6884d953":1,"Unable to find to-do item: hh-81af14c1":2,"Unable to find to-do item: h1r-efa6f28f":1,"Unable to find to-do item: hw-c6ef3620":4,"Unable to find to-do item: he-a708a7ae":2,"Unable to find to-do item: h3-daa66d13":3,"Unable to find to-do item: h1s-8dde6c40":1,"Unable to find to-do item: h1d-489e4ae1":1,"Unable to find to-do item: h10-3fcd1ce4":3,"Unable to find to-do item: h19-cfc0641d":1,"Unable to find to-do item: hu-8a8042be":3,"Unable to find to-do item: h1l-3a5a1869":2,"Unable to find to-do item: hz-a195a333":1,"Unable to find to-do item: h1u-ca4d5fa2":1,"Unable to find to-do item: h1a-6df7ddce":1,"Unable to find to-do item: hy-35e2982":2,"Unable to find to-do item: h16-f519f70a":1}
+   tank-edit-lost:
+     seed 1: tanks p2-tank setting lost: gear:Sponge:last = "2026-11-10" (expected "2026-11-28"); last change by phone2 at 49407s, kept dash at 29966s
+     seed 4: tanks p2-tank setting lost: archived = ∅ (expected true); last change by dash at 19208s
+     seed 8: tanks p1-tank setting lost: gear:Canister:last = "2026-11-01" (expected "2026-11-29"); gear:Sponge:last = "2026-11-10" (expected "2026-11-27"); last change by dash at 54648s, kept start at 0s
+     seed 14: tanks p1-tank setting lost: archived = ∅ (expected true); last change by phone2 at 44653s
+   edit-after-delete-lost:
+     seed 2: supplies sup-1796144402000-3 lost: last put by dash at 75845s, kept del by phone at 16108s
+     seed 2: log ha-1796146635960 lost: last put by phone2 at 12583s, kept del by phone at 9120s
+     seed 6: supplies sup-1796145982960-4 lost: last put by phone at 47692s, kept del by phone2 at 19067s
+     seed 6: supplies sup-1796159855760-5 lost: last put by phone at 37564s, kept del by phone2 at 26989s
+   race-overwrite:
+     seed 3: tanks p2-tank setting lost: food = ∅ (expected "frozen"); last change by dash at 39258s
+     seed 5: tanks p1-tank setting lost: wcDays = 10 (expected 21); food = ∅ (expected "repashy"); archived = ∅ (expected true); last change by phone2 at 55039s
+     seed 10: tanks p2-tank setting lost: @name = "P2 Tank" (expected "P2 Tank ~5"); wcDays = 7 (expected 6); gear:Canister:last = "2026-11-01" (expected "2026-12-01"); name = "P2 Tank" (expected "P2 Tank ~5"); archived = ∅ (expected true); last change by phone at 76416s
+     seed 10: tanks q3-tank setting lost: gear:Canister:last = "2026-11-01" (expected "2026-12-02"); last change by phone2 at 70754s, kept phone2 at 25461s
+   race-lost:
+     seed 13: log ha-1796144548720 lost: last put by phone2 at 23113s, kept del by phone at 22513s
+     seed 16: supplies sup-1796151090280-4 lost: last put by dash at 48791s, kept del by phone2 at 37654s
+     seed 22: supplies sup-1796144422000-2 lost: last put by phone at 27829s, kept del by phone2 at 25891s
+     seed 53: log app-1796144453000-4 lost: last put by dash at 4466s, kept del by phone at 4466s
+   no-settle:
+     seed 52: still changing after 12 rounds of syncs
+     seed 129: still changing after 12 rounds of syncs
+     seed 138: still changing after 12 rounds of syncs
+     seed 162: still changing after 12 rounds of syncs
+   devices-differ:
+     seed 52: phone differs from HA after settle: 1 tanks
+     seed 129: phone differs from HA after settle: 1 tanks
+     seed 129: phone2 differs from HA after settle: 1 tanks
+     seed 138: phone differs from HA after settle: 1 tanks
+   no-ha-copy:
+     seed 57: phone removed supplies sup-1796144457000-3 from HA without it in before-ha-change.json
+     seed 155: phone2 removed supplies sup-1796144665520-2 from HA without it in before-ha-change.json
+     seed 173: phone2 removed supplies sup-1796172257320-4 from HA without it in before-ha-change.json
+     seed 188: phone2 removed log app-1796144654600 from HA without it in before-ha-change.json
+   data-came-back:
+     seed 109: log app-1796144509000-3 came-back: last del by dash at 61263s, kept put by phone2 at 61263s
+     seed 244: supplies sup-1796184800120-4 came-back: last del by dash at 90500s, kept put by phone2 at 90500s
+   counts-off:
+     seed 129: after settle a recount still changes P2 Tank: 
+     seed 138: after settle a recount still changes P3 Tank: Kept Otocinclus In P3 Tank (Logged Since It Was Removed)
+     seed 162: after settle a recount still changes P1 Tank ~5: Kept Neon In P1 Tank ~5 (Logged Since It Was Removed)
+     seed 185: after settle a recount still changes P2 Tank ~9: Kept Guppy In P2 Tank ~9 (Logged Since It Was Removed)
+   data-stale:
+     seed 139: supplies sup-1796144539000-1 stale: last put by dash at 62718s, kept put by phone at 62718s
+== late: 113/300 clean (44s) {"fieldJoined":4,"owedUsed":6790,"sessions":300,"clean":113,"viol":{"tank-edit-lost":224,"edit-after-delete-lost":27,"said-not-saved-but-saved":4,"no-settle":5,"devices-differ":10,"counts-off":6,"dup-id":1},"known":{},"design":{},"syncs":11347,"reviews":604,"lostReviews":0,"kills":0,"races":0,"lateApplied":40,"wipes":0,"listDeletes":0,"fileLoss":0,"followUps":1767,"recountFails":0,"actions":21268,"actionsOk":20566,"imports":0,"haCopyChecks":1036,"snapChecks":3563,"maxSync":9,"maxAct":1,"rounds":1409,"hist":{"2":2,"3":33,"4":57,"5":200,"6":3,"12":5},"slowSeeds":[1,3,4,5,6,7,8,9,10,12,13,14,15,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,94,95,96,97,98,99,100,101,102,103,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,125,126,127,128,129,130,131,133,134,136,137,138,139,140,141,142,143,144,145,149,150,151,152,153,154,155,156,157,159,160,161,162,163,164,165,166,167,168,170,171,173,174,176,177,178,180,181,182,183,184,185,186,187,188,189,191,192,193,194,195,196,197,198,199,200,201,206,208,209,211,212,213,214,215,216,217,218,219,220,221,222,223,225,226,227,228,229,230,232,233,234,235,236,237,238,239,240,241,242,243,244,245,247,248,249,250,251,252,253,255,257,258,259,260,261,262,263,264,265,266,267,268,269,270,271,272,273,275,276,277,279,280,281,282,283,284,286,287,288,289,290,291,292,293,294,295,296,298,299,300],"tieSessions":2,"tieSlow":[78,134]}
+   sync errors seen (expected under faults): {"Couldn't read todo.X in Home Assistant: Connection lost":599,"Couldn't read todo.X in Home Assistant: Home Assistant stopped answering.":269,"Connection lost":317,"Couldn't read todo.X in Home Assistant: Failed to call service: Home Assistant returned an error":290,"Failed to call service: Home Assistant returned an error":142,"Home Assistant stopped answering.":134}
+   notes: {"dash said part saved/may not have saved":55}
+   tank-edit-lost:
+     seed 1: tanks p1-tank setting lost: wcDays = 7 (expected 18); archived = ∅ (expected true); last change by dash at 53597s
+     seed 1: tanks p2-tank setting lost: wcDays = 7 (expected 17); gear:Sponge:last = "2026-12-01" (expected "2026-12-02"); last change by dash at 58458s, kept start at 0s
+     seed 2: tanks p2-tank setting lost: wcDays = 7 (expected 9); archived = ∅ (expected true); last change by dash at 40230s
+     seed 3: tanks p2-tank setting lost: wcDays = 13 (expected 14); last change by dash at 60068s, kept phone at 28132s
+   edit-after-delete-lost:
+     seed 14: log app-1796144452600 lost: last put by phone at 32509s, kept del by phone2 at 5138s
+     seed 35: supplies sup-1796167739040-6 lost: last put by dash at 79795s, kept del by phone2 at 65360s
+     seed 42: supplies sup-1796144442000-1 lost: last put by dash at 46041s, kept del by phone at 6361s
+     seed 78: supplies sup-1796144478000-2 lost: last put by dash at 7683s, kept del by phone2 at 723s
+   said-not-saved-but-saved:
+     seed 39: dash todo said "Connection lost" but changed 1 records
+     seed 76: dash todo said "Connection lost" but changed 1 records
+     seed 113: dash todo said "Connection lost" but changed 1 records
+     seed 238: dash todo said "Connection lost" but changed 1 records
+   no-settle:
+     seed 62: still changing after 12 rounds of syncs
+     seed 69: still changing after 12 rounds of syncs
+     seed 192: still changing after 12 rounds of syncs
+     seed 226: still changing after 12 rounds of syncs
+   devices-differ:
+     seed 62: phone differs from HA after settle: 1 tanks
+     seed 62: phone2 differs from HA after settle: 1 tanks
+     seed 69: phone differs from HA after settle: 1 tanks
+     seed 69: phone2 differs from HA after settle: 1 tanks
+   counts-off:
+     seed 62: after settle a recount still changes P1 Tank: Kept Guppy In P1 Tank (Logged Since It Was Removed)
+     seed 69: after settle a recount still changes P2 Tank: Kept Neon In P2 Tank (Logged Since It Was Removed)
+     seed 99: after settle a recount still changes P1 Tank: Recounted Neon In P1 Tank: 18 → 22
+     seed 192: after settle a recount still changes P2 Tank: 
+   dup-id:
+     seed 99: HA has log app-1796189009160 twice
+== chaos: 116/300 clean (41s) {"fieldJoined":4,"owedUsed":6501,"sessions":300,"clean":116,"viol":{"edit-after-delete-lost":30,"tank-edit-lost":181,"race-overwrite":39,"no-ha-copy":2,"race-lost":6,"dup-id":1,"dup-tank-name":1,"said-not-saved-but-saved":5,"marker-lost-on-kill":1},"known":{"known: clocks disagree (KNOWN_ISSUES)":15},"design":{"design: list emptied in HA, a device had edited it since its last sync (drop wins unless edited since)":191,"design: phone files lost (copied back from HA)":395,"design: list emptied in HA after the change (tanks)":1},"syncs":11939,"reviews":1646,"lostReviews":346,"kills":309,"races":3457,"lateApplied":0,"wipes":200,"listDeletes":87,"fileLoss":126,"followUps":1773,"recountFails":3,"actions":24188,"actionsOk":21819,"imports":0,"haCopyChecks":867,"snapChecks":3502,"maxSync":12,"maxAct":6,"rounds":1409,"hist":{"3":25,"4":58,"5":200,"6":17},"slowSeeds":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,27,28,29,30,31,33,34,35,36,37,38,39,40,41,42,43,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,85,86,87,88,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,124,125,126,127,130,131,132,133,134,135,136,137,138,139,140,142,143,144,146,147,149,150,151,152,153,154,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,217,218,220,222,223,224,225,226,227,228,229,230,231,233,234,235,236,238,239,242,245,246,247,248,249,250,251,252,253,254,256,257,258,259,260,261,262,263,264,265,266,267,268,269,270,272,273,274,275,276,277,278,279,280,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300]}
+   sync errors seen (expected under faults): {"Couldn't read todo.X in Home Assistant: Connection lost":419,"Failed to call service: Home Assistant returned an error":111,"Couldn't read todo.X in Home Assistant: Failed to call service: Home Assistant returned an error":204,"Connection lost":209,"Unable to find to-do item: h7-538453d7":4,"Couldn't read todo.X in Home Assistant: Home Assistant stopped answering.":210,"Home Assistant stopped answering.":116,"Unable to find to-do item: hb-cc623a9b":2,"Unable to find to-do item: hk-5c5581d4":2,"Couldn't read todo.X in Home Assistant: Entity todo.fish_tanks not found":18,"Unable to find to-do item: he-a708a7ae":3,"Couldn't read todo.X in Home Assistant: Entity todo.fish_supplies not found":19,"Unable to find to-do item: h6-b54cda26":2,"Couldn't read todo.X in Home Assistant: Entity todo.fish_log not found":30,"Unable to find to-do item: h11-de049695":1,"Unable to find to-do item: hl-fa8cfb85":1,"Unable to find to-do item: ht-ec48c90d":1,"Unable to find to-do item: hw-c6ef3620":2,"Unable to find to-do item: h5-17156075":3,"Unable to find to-do item: ha-2e2ac0ea":3,"Unable to find to-do item: hz-a195a333":1,"Unable to find to-do item: h3-daa66d13":2,"Unable to find to-do item: hc-6a99b44c":1,"Unable to find to-do item: hf-4540215f":1,"Unable to find to-do item: hi-1fe68e72":1,"Unable to find to-do item: hh-81af14c1":1,"Unable to find to-do item: h12-7c3c1046":1,"Unable to find to-do item: hr-afd9d5ab":1,"Unable to find to-do item: hm-98c47536":1,"Unable to find to-do item: h18-3188ea6c":1}
+   notes: {"dash said part saved/may not have saved":44}
+   edit-after-delete-lost:
+     seed 3: log ha-1796172418551 lost: last put by phone at 64646s, kept del by ha-admin at 57128s
+     seed 18: supplies sup-1796144295794-1 lost: last put by dash at 38812s, kept del by phone at 25158s
+     seed 21: supplies sup-1796157335355-3 lost: last put by phone at 63380s, kept del by phone2 at 61129s
+     seed 23: log app-1796143934267-4 lost: last put by phone at 54236s, kept del by phone2 at 22000s
+   tank-edit-lost:
+     seed 4: tanks p1-tank setting lost: @name = "P1 Tank" (expected "P1 Tank ~7"); wcDays = 7 (expected 10); name = "P1 Tank" (expected "P1 Tank ~7"); last change by phone2 at 30098s, kept start at 0s
+     seed 5: tanks q3-tank setting lost: @name = "Q3 Tank" (expected "Q3 Tank ~3"); wcDays = 7 (expected 5); name = "Q3 Tank" (expected "Q3 Tank ~3"); last change by phone at 75519s, kept phone2 at 7482s
+     seed 7: tanks p2-tank setting lost: archived = ∅ (expected true); last change by dash at 40233s
+     seed 11: tanks p1-tank setting lost: archived = ∅ (expected true); last change by phone at 44s
+   race-overwrite:
+     seed 7: tanks p1-tank setting lost: wcDays = 21 (expected 7); last change by dash at 81915s, kept dash at 54954s
+     seed 22: tanks p2-tank setting lost: food = "pellets" (expected "repashy"); last change by dash at 59709s, kept phone2 at 14354s
+     seed 24: tanks p2-tank setting lost: food = "flakes" (expected "frozen"); last change by phone at 80526s, kept dash at 39326s
+     seed 26: tanks p1-tank setting lost: wcDays = 9 (expected 16); gear:Canister:last = "2026-11-01" (expected "2026-12-02"); gear:Sponge:last = "2026-11-10" (expected "2026-12-01"); last change by phone2 at 62881s
+   no-ha-copy:
+     seed 17: phone removed supplies sup-1796144629580-2 from HA without it in before-ha-change.json
+     seed 278: phone removed supplies sup-1796144646637-3 from HA without it in before-ha-change.json
+   race-lost:
+     seed 17: supplies sup-1796144629580-2 lost: last put by dash at 71970s, kept del by phone at 42712s
+     seed 25: supplies sup-1796187006507-4 lost: last put by phone2 at 66606s, kept del by phone at 46359s
+     seed 151: supplies sup-1796144670405-1 lost: last put by phone at 32641s, kept del by phone2 at 14680s
+     seed 178: log app-1796148119740 lost: last put by phone at 41987s, kept del by phone2 at 33406s
+   dup-id:
+     seed 41: HA has tanks p1-tank twice
+   dup-tank-name:
+     seed 41: HA has two tanks named p1 tank
+   said-not-saved-but-saved:
+     seed 80: dash todo said "Connection lost" but changed 1 records
+     seed 185: dash todo said "Connection lost" but changed 1 records
+     seed 236: dash todo said "Connection lost" but changed 1 records
+     seed 239: dash todo said "Connection lost" but changed 1 records
+   marker-lost-on-kill:
+     seed 174: supplies sup-1796159173847-2 came-back: last del by phone at 58307s, kept put by phone2 at 52449s
+== imports: 263/300 clean (34s) {"fieldJoined":22,"owedUsed":6051,"sessions":300,"clean":263,"viol":{"tank-edit-lost":2,"edit-after-delete-lost":2,"no-settle":33,"devices-differ":60,"counts-off":11,"data-lost":1},"known":{},"design":{"design: Replace Everything with an older backup replaces what other devices had (the review says so)":5840},"syncs":11810,"reviews":3172,"lostReviews":0,"kills":122,"races":0,"lateApplied":0,"wipes":0,"listDeletes":0,"fileLoss":0,"followUps":1258,"recountFails":0,"actions":21144,"actionsOk":20097,"imports":831,"haCopyChecks":2499,"snapChecks":2615,"maxSync":6,"maxAct":1,"rounds":1828,"hist":{"3":5,"4":41,"5":83,"6":128,"7":10,"12":33},"slowSeeds":[1,2,3,4,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,33,34,35,36,37,38,39,40,41,42,43,44,45,46,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,267,268,269,270,271,272,273,274,275,276,277,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300]}
+   sync errors seen (expected under faults): {"Connection lost":82,"Couldn't read todo.X in Home Assistant: Home Assistant stopped answering.":64,"Couldn't read todo.X in Home Assistant: Failed to call service: Home Assistant returned an error":82,"Couldn't read todo.X in Home Assistant: Connection lost":171,"Home Assistant stopped answering.":35,"Failed to call service: Home Assistant returned an error":38}
+   notes: {"dash said part saved/may not have saved":17}
+   tank-edit-lost:
+     seed 6: tanks p1-tank setting lost: wcDays = 21 (expected 4); gear:Canister:last = "2026-11-01" (expected "2026-12-01"); gear:Sponge:last = "2026-11-10" (expected "2026-12-02"); last change by phone at 62274s
+     seed 240: tanks p2-tank setting lost: archived = ∅ (expected true); last change by phone2 at 70035s
+   edit-after-delete-lost:
+     seed 32: supplies sup-1796167889774-4 lost: last put by phone at 78646s, kept del by phone2 at 75927s
+     seed 81: log app-1796144481000-2 lost: last put by phone at 49386s, kept del by dash at 13186s
+   no-settle:
+     seed 34: still changing after 12 rounds of syncs
+     seed 48: still changing after 12 rounds of syncs
+     seed 54: still changing after 12 rounds of syncs
+     seed 64: still changing after 12 rounds of syncs
+   devices-differ:
+     seed 34: phone differs from HA after settle: 1 log
+     seed 34: phone2 differs from HA after settle: 1 deleted
+     seed 48: phone differs from HA after settle: 1 tanks, 1 log, 2 supplies, 1 deleted
+     seed 48: phone2 differs from HA after settle: 2 deleted
+   counts-off:
+     seed 77: after settle a recount still changes P1 Tank: Recounted Guppy In P1 Tank: 6 → 5
+     seed 81: after settle a recount still changes P1 Tank ~2: 
+     seed 102: after settle a recount still changes P1 Tank, P2 Tank ~5: Recounted Guppy In P1 Tank: 13 → 9 · Recounted Guppy In P2 Tank ~5: 24 → 15
+     seed 126: after settle a recount still changes P1 Tank, P2 Tank: Kept Guppy In P1 Tank (Logged Since It Was Removed)
+   data-lost:
+     seed 250: log ha-1796223013840 lost: last put by dash at 78363s, no matching change

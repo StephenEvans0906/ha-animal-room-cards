@@ -1,0 +1,5 @@
+10 tanks, 1000 log entries: "n" 46 ms, "ne" 1 ms, "neo" 1 ms, "neon" 0 ms
+20 tanks, 3000 log entries: "n" 49 ms, "ne" 2 ms, "neo" 1 ms, "neon" 1 ms
+50 tanks, 5000 log entries: "n" 52 ms, "ne" 2 ms, "neo" 2 ms, "neon" 2 ms
+50 tanks, 20000 log entries: "n" 125 ms, "ne" 6 ms, "neo" 7 ms, "neon" 4 ms
+PASS: slowest keystroke 125 ms

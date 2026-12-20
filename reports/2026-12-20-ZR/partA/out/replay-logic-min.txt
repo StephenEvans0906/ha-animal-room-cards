@@ -1,0 +1,64 @@
+logic-113-min.json: 3 steps: ok
+  0 addTank Rack A 7
+  1 edit added Otocinclus {"type":"note"}: ok
+  2 edit note Otocinclus {"type":"count"}: ok
+logic-20-min.json: 16 steps: ok
+  0 addTank Display
+  1 log birth Guppies 13 on Display: 2026-05-01 · Display · Birth · Guppies · 13
+  2 addTank QT 1
+  3 log loss Amano 6 on Display: refused: Only 5 Amano On 2026-05-01
+  4 log loss Amano 10 on QT 1: refused: Only 6 Amano On 2026-05-01
+  5 edit birth Guppies {"type":"count"}: ok
+  6 rename skipped
+  7 log added Amano 2 on QT 1: 2026-05-02 · QT 1 · Added · Amano · 2
+  8 log birth Amano 12 on Display: 2026-05-02 · Display · Birth · Amano · 12
+  9 log loss Otocinclus 14 on QT 1: 2026-05-02 · QT 1 · Loss · Otocinclus · 14
+  10 log count Amano 14 on Display: 2026-05-02 · Display · Count · Amano · 14
+  11 log count neon 10 on Display: 2026-05-02 · Display · Count · neon · 10
+  12 move 5 Guppy QT 1 → Display: ok
+  13 log added neon 1 on Display: 2026-05-03 · Display · Added · neon · 1
+  14 remove 2026-05-01 added neon 12: ok
+  15 remove 2026-05-01 loss Guppy 5 (move out, pair): ok
+logic-217-min.json: 9 steps: ok
+  0 addTank Rack B 7
+  1 archive Rack B 7: true
+  2 addTank qt-2
+  3 remove 2026-05-01 added neon 14: ok
+  4 edit tank qt-2: rename Guppy → neon: ok
+  5 addTank Rack B
+  6 edit added Amano {"type":"count"}: ok
+  7 log count Cherry Shrimp 6 on Rack B dated 2026-04-09: 2026-04-09 · Rack B · Count · Cherry Shrimp · 6
+  8 edit count Amano {"what":"Neon Tetra"}: ok
+logic-3-min.json: 30 steps: ok
+  0 addTank Planted 20
+  1 addTank Rack A 4
+  2 addTank Rack A 3
+  3 addTank QT 1
+  4 log added Neon Tetra 3 on Rack A 3 dated 2026-04-12: 2026-04-12 · Rack A 3 · Added · Neon Tetra · 3
+  5 addTank qt-2 8
+  6 addTank Rack B 8
+  7 move 7 Cherry Shrimp qt-2 8 → QT 1: ok
+  8 archive Rack B 8: true
+  9 log count Guppies 5 on Rack A 3 dated 2026-04-12: 2026-04-12 · Rack A 3 · Count · Guppies · 5
+  10 addTank Planted 20 7
+  11 addTank Planted 20 4
+  12 log sale Amano 9 on Planted 20 4 dated 2026-04-25: 2026-04-25 · Planted 20 4 · Sale · Amano · 9
+  13 log count Cherry Shrimp 10 on QT 1: 2026-05-01 · QT 1 · Count · Cherry Shrimp · 10
+  14 log sale Guppy 13 on Planted 20 4 dated 2026-04-11: 2026-04-11 · Planted 20 4 · Sale · Guppy · 13
+  15 log added Otocinclus 4 on Rack A 4: 2026-05-01 · Rack A 4 · Added · Otocinclus · 4
+  16 log added Otocinclus 6 on Rack A 4: 2026-05-02 · Rack A 4 · Added · Otocinclus · 6
+  17 move 7 Cherry Shrimp QT 1 → Planted 20: ok
+  18 edit count Guppies {"type":"note"}: ok
+  19 log birth Neon Tetra 7 on Rack A 3: 2026-05-02 · Rack A 3 · Birth · Neon Tetra · 7
+  20 edit tank Rack A 3: rename Neon Tetra → Guppies: ok
+  21 log count Otocinclus 3 on Rack A 4: 2026-05-02 · Rack A 4 · Count · Otocinclus · 3
+  22 log birth Otocinclus 6 on Rack A 4: 2026-05-02 · Rack A 4 · Birth · Otocinclus · 6
+  23 log added Betta 12 on Planted 20 7: 2026-05-03 · Planted 20 7 · Added · Betta · 12
+  24 log sale Guppies 2 on Planted 20 4: 2026-05-03 · Planted 20 4 · Sale · Guppies · 2
+  25 log sale Cherry Shrimp 2 on QT 1: 2026-05-03 · QT 1 · Sale · Cherry Shrimp · 2
+  26 log birth Betta 8 on Planted 20 7: 2026-05-03 · Planted 20 7 · Birth · Betta · 8
+  27 log count Cherry Shrimp 11 on Planted 20: 2026-05-03 · Planted 20 · Count · Cherry Shrimp · 11
+  28 log count Cherry Shrimp 0 on qt-2 8 dated 2026-04-19: 2026-04-19 · qt-2 8 · Count · Cherry Shrimp · 0
+  29 remove 2026-04-12 note Guppies 5: ok
+K9: fish_tank_update add returned id "qt"; three starting Added entries logged in the same ms have ts [1777651200000,1777651200001,1777651200002]: distinct
+RESULT: ok

@@ -1,0 +1,4 @@
+run 1: sync running when tapped: true; tap → toast 3261 ms ("✅ Logged: Sat, Dec 19 · Tank 080 · Water Change · 20%"); the sync went on 5700 ms after the toast
+run 2: sync running when tapped: true; tap → toast 2331 ms ("✅ Logged: Sat, Dec 19 · Tank 080 · Water Change · 20%"); the sync went on 6167 ms after the toast
+run 3: sync running when tapped: true; tap → toast 2039 ms ("✅ Logged: Sat, Dec 19 · Tank 080 · Water Change · 20%"); the sync went on 5257 ms after the toast
+median tap → toast during a sync: 2331 ms here, ≈ 9.3 s at ×4

@@ -1,0 +1,69 @@
+--- after step 825: tank QT 8 (qt) rows [["Amano",19],["Neon Tetra",24]]
+  row Amano: {"name":"Amano","count":19,"base":{"rid":"r-qt-neontetra-app1781125755506","n":null,"ids":[],"not":["app-1780392196011","app-1780751299397"],"made":true,"names":["Neon Tetra"]}}
+  row Neon Tetra: {"name":"Neon Tetra","count":24,"base":{"rid":"r-qt-neontetra-app1782110524120","n":null,"ids":[],"not":["app-1780392196011","app-1780751299397","app-1781125755506","app-1781126941901","app-1781558509854","app-1781752579481","app-1781842448941","app-1781957101999"],"made":true}}
+  gone ["r-qt-neontetra","app-1780392196011","app-1780754220393","app-1780763226360","app-1780890192813","app-1781191438884","app-1781204235145","app-1781423978349","app-1781552941373","r-qt-neon","app-1781549550190","app-1781966843606","app-1781983312107"]
+  log app-1780074800141 2026-05-29 ts=1780074800141 added Amano 3 rid=r-qt-neontetra-app1781125755506 row=Amano fx={"tank":"qt"}
+  log app-1780085715638 2026-05-29 ts=1780085715638 added Neon Tetra 1 rid=r-qt-neontetra-app1782110524120 row=Neon Tetra fx={"tank":"qt"}
+  log app-1780392196011 2026-06-02 ts=1780392196011 added Neon Tetra 9 rid=r-qt-neontetra row=Neon Tetra fx={"row":"Neon Tetra","to":9,"made":true,"tank":"qt"}
+  log app-1780751299397 2026-06-06 ts=1780751299397 loss Neon Tetra 10 rid=- row=- fx={"tank":"qt"}
+  log app-1780754220393 2026-06-06 ts=1780754220393 loss Otocinclus 1 rid=r-qt-neontetra row=Otocinclus fx={"row":"Otocinclus","to":8,"from":9,"made":true,"tank":"qt"} move=out
+  log app-1780763226360 2026-06-02 ts=1780763226360 loss Otocinclus 7 rid=r-qt-neontetra row=Betta fx={"row":"Otocinclus","to":1,"from":8,"made":true,"tank":"qt"} move=out
+  log app-1780890192813 2026-06-08 ts=1780890192813 added Betta 8 rid=r-qt-neontetra row=Betta fx={"row":"Betta","to":9,"from":1,"made":true,"tank":"qt"}
+  log app-1781125755506 2026-06-10 ts=1781125755506 added Neon Tetra 1 rid=r-qt-neontetra-app1781125755506 row=Neon Tetra fx={"row":"Neon Tetra","to":1,"made":true,"tank":"qt"} move=in
+  log app-1781126941901 2026-06-10 ts=1781126941901 count Neon Tetra 8 rid=r-qt-neontetra-app1781125755506 row=Neon Tetra fx={"row":"Neon Tetra","to":8,"from":1,"made":true,"tank":"qt"}
+  log app-1781191438884 2026-06-11 ts=1781191438884 loss Betta 6 rid=r-qt-neontetra row=Betta fx={"row":"Betta","to":3,"from":9,"made":true,"tank":"qt"} move=out
+  log app-1781204235145 2026-06-11 ts=1781204235145 added Amano 3 rid=r-qt-neontetra row=Amano fx={"row":"Amano","to":6,"from":3,"made":true,"tank":"qt"} move=in
+  log app-1781299597317 2026-06-12 ts=1781299597317 sale Otocinclus 9 rid=- row=- fx={"tank":"qt"}
+  log app-1781314823768 2026-06-13 ts=1781314823768 birth Guppy 7 rid=- row=- fx={"tank":"qt"}
+  log app-1781423978349 2026-06-14 ts=1781423978349 birth Amano 10 rid=r-qt-neontetra row=Amano fx={"row":"Amano","to":16,"from":6,"made":true,"tank":"qt"}
+  log app-1781549550190 2026-06-15 ts=1781549550190 added Neon 7 rid=r-qt-neon row=Neon fx={"row":"Neon","to":7,"made":true,"tank":"qt"} move=in
+  log app-1781552941373 2026-06-15 ts=1781552941373 loss Amano 4 rid=r-qt-neontetra row=Amano fx={"row":"Amano","to":12,"from":16,"made":true,"tank":"qt"} move=out
+  log app-1781558509854 2026-06-15 ts=1781558509854 loss Neon Tetra 7 rid=r-qt-neontetra-app1781125755506 row=Neon Tetra fx={"row":"Neon Tetra","to":1,"from":8,"made":true,"tank":"qt"} move=out
+  log app-1781752579481 2026-06-18 ts=1781752579481 loss Neon Tetra 1 rid=r-qt-neontetra-app1781125755506 row=Neon Tetra fx={"row":"Neon Tetra","to":0,"from":1,"made":true,"tank":"qt"} move=out
+  log app-1781842448941 2026-06-19 ts=1781842448941 count Neon Tetra 4 rid=r-qt-neontetra-app1781125755506 row=Neon Tetra fx={"row":"Neon Tetra","to":4,"from":0,"made":true,"tank":"qt"}
+  log app-1781957101999 2026-06-20 ts=1781957101999 count Neon Tetra 8 rid=r-qt-neontetra-app1781125755506 row=Neon Tetra fx={"row":"Neon Tetra","to":8,"from":4,"made":true,"tank":"qt"}
+  log app-1781966843606 2026-06-20 ts=1781966843606 added Neon 5 rid=r-qt-neon row=Neon fx={"row":"Neon","to":12,"from":7,"made":true,"tank":"qt"}
+  log app-1781983312107 2026-06-09 ts=1781983312107 count Neon 1 rid=r-qt-neon row=Neon fx={"row":"Neon","to":13,"from":12,"made":true,"tank":"qt"}
+  log app-1782102474827 2026-06-04 ts=1782102474827 added Amano 7 rid=r-qt-neontetra-app1781125755506 row=Amano fx={"tank":"qt"}
+  log app-1782110524120 2026-06-22 ts=1782110524120 added Neon Tetra 1 rid=r-qt-neontetra-app1782110524120 row=Neon Tetra fx={"row":"Neon Tetra","to":1,"made":true,"tank":"qt"} move=in
+  log app-1782112788354 2026-06-22 ts=1782112788354 added Amano 1 rid=r-qt-neontetra-app1781125755506 row=Amano fx={"row":"Amano","to":9,"from":8,"made":true,"tank":"qt"}
+  log app-1782402376519 2026-06-25 ts=1782402376519 birth Neon Tetra 11 rid=r-qt-neontetra-app1782110524120 row=Neon Tetra fx={"row":"Neon Tetra","to":12,"from":1,"made":true,"tank":"qt"}
+  log app-1782431530160 2026-06-25 ts=1782431530160 loss Cherry Shrimp 13 rid=- row=- fx={"tank":"qt"}
+  log app-1782632077198 2026-06-28 ts=1782632077198 added Amano 10 rid=r-qt-neontetra-app1781125755506 row=Amano fx={"row":"Amano","to":19,"from":9,"made":true,"tank":"qt"}
+  log app-1782635292817 2026-06-17 ts=1782635292817 loss Amano 1 rid=r-qt-neontetra-app1781125755506 row=Amano fx={"tank":"qt"} move=out
+  log app-1782671461220 2026-06-28 ts=1782671461220 added Neon Tetra 11 rid=r-qt-neontetra-app1782110524120 row=Neon Tetra fx={"row":"Neon Tetra","to":24,"from":13,"made":true,"tank":"qt"}
+step: 826 edit count Neon Tetra {"what":"neon"}: ok
+--- after step 826 (FAIL replay QT 8/Amano: shows 19, 10 entries replay to 15 [2026-05-29 added 3, 2026-06-04 added 7, 2026-06-10 added 1, 2026-06-10 count 8, 2026-06-15 loss 7, 2026-06-17 loss 1, 2026-06-18 loss 1, 2026-06-19 count 4, 2026-06-22 added 1, 2026-06-28 added 10]): tank QT 8 (qt) rows [["Amano",19],["Neon Tetra",31]]
+  row Amano: {"name":"Amano","count":19,"base":{"rid":"r-qt-neontetra-app1781125755506","n":null,"ids":[],"not":["app-1780392196011","app-1780751299397"],"made":true,"names":["Neon Tetra"]}}
+  row Neon Tetra: {"name":"Neon Tetra","count":31,"base":{"rid":"r-qt-neontetra-app1782110524120","n":null,"ids":[],"not":["app-1780392196011","app-1780751299397","app-1781125755506","app-1781126941901","app-1781558509854","app-1781752579481","app-1781842448941"],"made":true}}
+  gone ["r-qt-neontetra","app-1780392196011","app-1780754220393","app-1780763226360","app-1780890192813","app-1781191438884","app-1781204235145","app-1781423978349","app-1781552941373","r-qt-neon","app-1781549550190","app-1781966843606","app-1781983312107"]
+  log app-1780074800141 2026-05-29 ts=1780074800141 added Amano 3 rid=r-qt-neontetra-app1781125755506 row=Amano fx={"tank":"qt"}
+  log app-1780085715638 2026-05-29 ts=1780085715638 added Neon Tetra 1 rid=r-qt-neontetra-app1782110524120 row=Neon Tetra fx={"tank":"qt"}
+  log app-1780392196011 2026-06-02 ts=1780392196011 added Neon Tetra 9 rid=r-qt-neontetra row=Neon Tetra fx={"row":"Neon Tetra","to":9,"made":true,"tank":"qt"}
+  log app-1780751299397 2026-06-06 ts=1780751299397 loss Neon Tetra 10 rid=- row=- fx={"tank":"qt"}
+  log app-1780754220393 2026-06-06 ts=1780754220393 loss Otocinclus 1 rid=r-qt-neontetra row=Otocinclus fx={"row":"Otocinclus","to":8,"from":9,"made":true,"tank":"qt"} move=out
+  log app-1780763226360 2026-06-02 ts=1780763226360 loss Otocinclus 7 rid=r-qt-neontetra row=Betta fx={"row":"Otocinclus","to":1,"from":8,"made":true,"tank":"qt"} move=out
+  log app-1780890192813 2026-06-08 ts=1780890192813 added Betta 8 rid=r-qt-neontetra row=Betta fx={"row":"Betta","to":9,"from":1,"made":true,"tank":"qt"}
+  log app-1781125755506 2026-06-10 ts=1781125755506 added Neon Tetra 1 rid=r-qt-neontetra-app1781125755506 row=Neon Tetra fx={"row":"Neon Tetra","to":1,"made":true,"tank":"qt"} move=in
+  log app-1781126941901 2026-06-10 ts=1781126941901 count Neon Tetra 8 rid=r-qt-neontetra-app1781125755506 row=Neon Tetra fx={"row":"Neon Tetra","to":8,"from":1,"made":true,"tank":"qt"}
+  log app-1781191438884 2026-06-11 ts=1781191438884 loss Betta 6 rid=r-qt-neontetra row=Betta fx={"row":"Betta","to":3,"from":9,"made":true,"tank":"qt"} move=out
+  log app-1781204235145 2026-06-11 ts=1781204235145 added Amano 3 rid=r-qt-neontetra row=Amano fx={"row":"Amano","to":6,"from":3,"made":true,"tank":"qt"} move=in
+  log app-1781299597317 2026-06-12 ts=1781299597317 sale Otocinclus 9 rid=- row=- fx={"tank":"qt"}
+  log app-1781314823768 2026-06-13 ts=1781314823768 birth Guppy 7 rid=- row=- fx={"tank":"qt"}
+  log app-1781423978349 2026-06-14 ts=1781423978349 birth Amano 10 rid=r-qt-neontetra row=Amano fx={"row":"Amano","to":16,"from":6,"made":true,"tank":"qt"}
+  log app-1781549550190 2026-06-15 ts=1781549550190 added Neon 7 rid=r-qt-neon row=Neon fx={"row":"Neon","to":7,"made":true,"tank":"qt"} move=in
+  log app-1781552941373 2026-06-15 ts=1781552941373 loss Amano 4 rid=r-qt-neontetra row=Amano fx={"row":"Amano","to":12,"from":16,"made":true,"tank":"qt"} move=out
+  log app-1781558509854 2026-06-15 ts=1781558509854 loss Neon Tetra 7 rid=r-qt-neontetra-app1781125755506 row=Neon Tetra fx={"row":"Neon Tetra","to":1,"from":8,"made":true,"tank":"qt"} move=out
+  log app-1781752579481 2026-06-18 ts=1781752579481 loss Neon Tetra 1 rid=r-qt-neontetra-app1781125755506 row=Neon Tetra fx={"row":"Neon Tetra","to":0,"from":1,"made":true,"tank":"qt"} move=out
+  log app-1781842448941 2026-06-19 ts=1781842448941 count Neon Tetra 4 rid=r-qt-neontetra-app1781125755506 row=Neon Tetra fx={"row":"Neon Tetra","to":4,"from":0,"made":true,"tank":"qt"}
+  log app-1781957101999 2026-06-20 ts=1781957101999 count neon 8 rid=r-qt-neontetra-app1782110524120 row=Neon Tetra fx={"tank":"qt"}
+  log app-1781966843606 2026-06-20 ts=1781966843606 added Neon 5 rid=r-qt-neon row=Neon fx={"row":"Neon","to":12,"from":7,"made":true,"tank":"qt"}
+  log app-1781983312107 2026-06-09 ts=1781983312107 count Neon 1 rid=r-qt-neon row=Neon fx={"row":"Neon","to":13,"from":12,"made":true,"tank":"qt"}
+  log app-1782102474827 2026-06-04 ts=1782102474827 added Amano 7 rid=r-qt-neontetra-app1781125755506 row=Amano fx={"tank":"qt"}
+  log app-1782110524120 2026-06-22 ts=1782110524120 added Neon Tetra 1 rid=r-qt-neontetra-app1782110524120 row=Neon Tetra fx={"row":"Neon Tetra","to":1,"made":true,"tank":"qt"} move=in
+  log app-1782112788354 2026-06-22 ts=1782112788354 added Amano 1 rid=r-qt-neontetra-app1781125755506 row=Amano fx={"row":"Amano","to":9,"from":8,"made":true,"tank":"qt"}
+  log app-1782402376519 2026-06-25 ts=1782402376519 birth Neon Tetra 11 rid=r-qt-neontetra-app1782110524120 row=Neon Tetra fx={"row":"Neon Tetra","to":12,"from":1,"made":true,"tank":"qt"}
+  log app-1782431530160 2026-06-25 ts=1782431530160 loss Cherry Shrimp 13 rid=- row=- fx={"tank":"qt"}
+  log app-1782632077198 2026-06-28 ts=1782632077198 added Amano 10 rid=r-qt-neontetra-app1781125755506 row=Amano fx={"row":"Amano","to":19,"from":9,"made":true,"tank":"qt"}
+  log app-1782635292817 2026-06-17 ts=1782635292817 loss Amano 1 rid=r-qt-neontetra-app1781125755506 row=Amano fx={"tank":"qt"} move=out
+  log app-1782671461220 2026-06-28 ts=1782671461220 added Neon Tetra 11 rid=r-qt-neontetra-app1782110524120 row=Neon Tetra fx={"row":"Neon Tetra","to":24,"from":13,"made":true,"tank":"qt"}

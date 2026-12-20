@@ -1,0 +1,5 @@
+1. D: Birth Guppies 13 (D has no Guppies): ✅ Logged: Fri, May 1 · D · Birth · Guppies · 13 · No Livestock Count Changed → D: [["Amano",5]] | Q: [["Guppy",6]]
+2. Edit Entry: that Birth → Count: ✅ Saved: Fri, May 1 · D · Count · Guppies · 13 → D: [["Amano",5]] | Q: [["Guppy",6]]
+3. Move 5 Guppy Q → D: ✅ Moved 5 Guppy To D → D: [["Amano",5],["Guppy",5]] | Q: [["Guppy",1]]
+4. Delete the Move: 🗑️ Deleted The Move: 5 Guppy Back In Q → D: [["Amano",5]] | Q: [["Guppy",6]]
+RESULT: Guppy on D: undefined

@@ -1,0 +1,10 @@
+const L = require("./lib.js");
+const t = performance.now();
+const d = L.bigData();
+const ps = L.photoRows(d);
+const plants = d.tanks.reduce((n, x) => n + (JSON.parse(x.description).plants2 || []).length, 0);
+const dates = d.log.map((x) => JSON.parse(x.description).date).sort();
+const types = {}; d.log.forEach((x) => { const t = JSON.parse(x.description).type; types[t] = (types[t] || 0) + 1; });
+console.log(`tanks ${d.tanks.length}, log ${d.log.length}, plants ${plants}, supplies ${d.supplies.length}, photos ${ps.length} (${(ps.reduce((n, x) => n + x.data.length, 0) / 1e6).toFixed(1)} MB), dates ${dates[0]}..${dates[dates.length - 1]}, built/loaded in ${((performance.now() - t) / 1000).toFixed(1)} s`);
+console.log("types", JSON.stringify(types));
+console.log("sizes MB", Object.entries(d).map(([k, v]) => `${k} ${(JSON.stringify(v).length / 1e6).toFixed(2)}`).join(", "));

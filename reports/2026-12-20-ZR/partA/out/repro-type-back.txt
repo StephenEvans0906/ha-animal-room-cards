@@ -1,0 +1,4 @@
+1. Add tank A with Otocinclus 5: ✅ Added A · 1 Added Entry [["Otocinclus",5]]
+2. Edit Entry: Added → Note: ✅ Saved: Fri, May 1 · A · Note · Otocinclus · 5 []
+3. Edit Entry: Note → added again: ✅ Saved: Fri, May 1 · A · Added · Otocinclus · 5 · Otocinclus Now 5 [["Otocinclus",5]] ["2026-05-01 · A · Added · Otocinclus · 5"]
+RESULT: ok, the row is back

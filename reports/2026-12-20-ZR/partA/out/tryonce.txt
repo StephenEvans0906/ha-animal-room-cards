@@ -1,0 +1,37 @@
+(a) Loss / Sale with no count, edited to give it a count
+1. Add tank L with Neon 12: ✅ Added L · 1 Added Entry
+   now: L rows [["Neon",12]] · log ["2026-05-01 · L · Added · Neon · 12"]
+2. Log Loss Neon, How Many blank: ✅ Logged: Fri, May 1 · L · Loss · Neon · Count Not Changed
+   now: L rows [["Neon",12]] · log ["2026-05-01 · L · Added · Neon · 12","2026-05-01 · L · Loss · Neon"]
+3. Edit Entry on that Loss, How Many 2: ✅ Saved: Fri, May 1 · L · Loss · Neon · 2 · Neon Now 10
+   now: L rows [["Neon",10]] · log ["2026-05-01 · L · Added · Neon · 12","2026-05-01 · L · Loss · Neon · 2"]
+4. Log Sale Neon, How Many blank: ✅ Logged: Fri, May 1 · L · Sale · Neon · $6 · Count Not Changed
+   now: L rows [["Neon",10]] · log ["2026-05-01 · L · Added · Neon · 12","2026-05-01 · L · Loss · Neon · 2","2026-05-01 · L · Sale · Neon · $6"]
+5. Edit Entry on that Sale, How Many 3: ✅ Saved: Fri, May 1 · L · Sale · Neon · 3 · $6 · Neon Now 7
+   now: L rows [["Neon",7]] · log ["2026-05-01 · L · Added · Neon · 12","2026-05-01 · L · Loss · Neon · 2","2026-05-01 · L · Sale · Neon · 3 · $6"]
+6. Edit Entry on the Loss, How Many 20 (more than there were): ⚠️ Only 12 Neon On Fri, May 1: Check The Date
+   now: L rows [["Neon",7]] · log ["2026-05-01 · L · Added · Neon · 12","2026-05-01 · L · Loss · Neon · 2","2026-05-01 · L · Sale · Neon · 3 · $6"]
+7. Delete the Loss: 🗑️ Deleted: Fri, May 1 · L · Loss · Neon · 2 · Neon Now 9
+   now: L rows [["Neon",9]] · log ["2026-05-01 · L · Added · Neon · 12","2026-05-01 · L · Sale · Neon · 3 · $6"]
+8. Undo? (the delete toast has no Undo button: deletes aren't undoable)
+(b) Added edited into a Note, then deleted
+1. Add tank N with Otocinclus 5: ✅ Added N · 1 Added Entry
+   now: N rows [["Otocinclus",5]] · log ["2026-05-01 · N · Added · Otocinclus · 5"]
+2. Edit Entry: that Added → Note: ✅ Saved: Fri, May 1 · N · Note · Otocinclus · 5
+   now: N rows [] · log ["2026-05-01 · N · Note · Otocinclus · 5"]
+3. Delete the Note: 🗑️ Deleted: Fri, May 1 · N · Note · Otocinclus · 5
+   now: N rows [] · log []
+4. Undo? (the delete toast has no Undo button: deletes aren't undoable)
+5. Log Added Neon 10, then Added Neon 4: ✅ Logged: Fri, May 1 · N · Added · Neon · 10 · Neon Added To This Tank's Livestock | ✅ Logged: Fri, May 1 · N · Added · Neon · 4
+   now: N rows [["Neon",14]] · log ["2026-05-01 · N · Added · Neon · 10","2026-05-01 · N · Added · Neon · 4"]
+6. Edit Entry: the Added 4 → Note: ✅ Saved: Fri, May 1 · N · Note · Neon · 4 · Neon Now 10
+   now: N rows [["Neon",10]] · log ["2026-05-01 · N · Added · Neon · 10","2026-05-01 · N · Note · Neon · 4"]
+7. Log Loss Neon 3: ✅ Logged: Fri, May 1 · N · Loss · Neon · 3
+   now: N rows [["Neon",7]] · log ["2026-05-01 · N · Added · Neon · 10","2026-05-01 · N · Note · Neon · 4","2026-05-01 · N · Loss · Neon · 3"]
+8. Delete the Note: 🗑️ Deleted: Fri, May 1 · N · Note · Neon · 4
+   now: N rows [["Neon",7]] · log ["2026-05-01 · N · Added · Neon · 10","2026-05-01 · N · Loss · Neon · 3"]
+9. Edit Entry: the Added 10 → Note (a later Loss of 3 needs it): ⚠️ Only 0 Neon On Fri, May 1 For The Later Loss Of 3: Check The Date
+   now: N rows [["Neon",7]] · log ["2026-05-01 · N · Added · Neon · 10","2026-05-01 · N · Loss · Neon · 3"]
+   after restart: L rows [["Neon",9]] · log ["2026-05-01 · L · Added · Neon · 12","2026-05-01 · L · Sale · Neon · 3 · $6"]
+   after restart: N rows [["Neon",7]] · log ["2026-05-01 · N · Added · Neon · 10","2026-05-01 · N · Loss · Neon · 3"]
+RESULT: ok

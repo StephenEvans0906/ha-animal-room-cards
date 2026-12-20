@@ -1,0 +1,22 @@
+Commit: 3d9f91f · hang limit 5000 ms (jsdom on this machine; a mid phone is slower, see the report)
+
+=== C. Text pasted or typed (Plants note reader, Search, Did You Mean) ===
+  [ok] Plants note reader, dots after capitals 'A.A.A.' (400k chars): 13 ms → 1 plants
+  [ok] Plants note reader, 'Rotala sp.' repeated (400k chars): 4 ms → 1 plants
+  [ok] Plants note reader, open parens (400k chars): 4 ms → 0 plants
+  [ok] Plants note reader, '(a ' on one line (400k chars): 2 ms → 0 plants
+  [ok] Plants note reader, slashes 'a/a/' (400k chars): 10 ms → 2 plants
+  [ok] Plants note reader, 'x and x and' (400k chars): 4 ms → 1 plants
+  [ok] Plants note reader, unclosed ( then remarks (400k chars): 1 ms → 0 plants
+  [ok] Plants note reader, numbered list 1. 2. 3. (394k chars): 8 ms → 100 plants
+  [ok] Plants note reader, one long word (400k chars): 2 ms → 1 plants
+  [ok] Plants note reader, emoji and marks (400k chars): 2 ms → 0 plants
+  [ok] Did You Mean: a 100,000-character typed name vs 50 rows of 200 characters: 2 ms → {}
+  [ok] Did You Mean: a 5,000-character typed name vs a 5,000-character row (rows from Edit Tank have no length limit): 0 ms → {}
+  [ok] Did You Mean: 20,000 vs 20,000 characters: 0 ms → {}
+  Edit Tank, a 50,000-character livestock name: saved in 454 ms: ✅ Saved Long Rows · 1 Added Entry · stored name length: 50000
+  [ok] Log Added with a 50,000-character What on that tank (Did You Mean runs): 347 ms · ✅ Logged: Sun, Dec 20 · Long Rows · Added · MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+  [ok] Search "rot" with one tank's 400k-character Plants note: 130 ms
+  [ok] Search with a 100,000-character query: 52 ms
+  [ok] Open the tank and Edit Tank (the note's plant review): 307 ms · Found 2 Plants In Your Notes: Check ThemRead from your Plants note (the note is kept)
+  page errors: []

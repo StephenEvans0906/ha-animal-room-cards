@@ -1,0 +1,14 @@
+seed 11000: 300 steps, 43 s, ok
+seed 11001: 300 steps, 57 s, ok
+seed 11002: 300 steps, 58 s, ok
+seed 11003: 300 steps, 56 s, ok
+seed 11004: 300 steps, 45 s, ok
+seed 11005: 300 steps, 56 s, ok
+seed 11006: 5 steps, 1 s, FAIL step 4 roundTrip: [import] backup not accepted: ⚠️ That backup has nothing in it, so there's nothing to restore. Nothing changed.
+seed 11007: 300 steps, 53 s, ok
+seed 11008: 300 steps, 64 s, ok
+seed 11009: 300 steps, 61 s, ok
+seed 11010: 300 steps, 72 s, ok
+seed 11011: 300 steps, 57 s, ok
+TOTAL 3305 steps in 12 sessions, 622 s; failures by invariant: {"import/roundTrip":[11006]}
+actions: {"logLivestock":{"n":633,"skip":12},"treat":{"n":72,"skip":0},"addTank":{"n":172,"skip":8},"photo":{"n":64,"skip":18},"editTank":{"n":286,"skip":5},"move":{"n":232,"skip":11},"restart":{"n":64,"skip":0},"archive":{"n":72,"skip":0},"undo":{"n":256,"skip":200},"deleteEntry":{"n":205,"skip":22},"search":{"n":37,"skip":0},"logOther":{"n":251,"skip":4},"supply":{"n":128,"skip":0},"editEntry":{"n":293,"skip":25},"rackwc":{"n":25,"skip":19},"purchase":{"n":70,"skip":0},"day":{"n":71,"skip":0},"sale":{"n":140,"skip":0},"money":{"n":50,"skip":0},"importNew":{"n":11,"skip":4},"roundTrip":{"n":51,"skip":0},"undoImport":{"n":30,"skip":9},"plants":{"n":61,"skip":27},"export":{"n":14,"skip":0},"importBack":{"n":17,"skip":3}}

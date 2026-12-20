@@ -1,0 +1,2 @@
+FINAL ["Tank 1 #2","completed",{"archived":true,"by":"phone","gallons":11,"id":"p1","name":"Tank 1","rev":3,"updated":1765003942836,"v":1}] 
+WANT  ["Tank 1 #2","completed",{"archived":true,"by":"ha","gallons":11,"id":"p1","name":"Tank 1","rev":3,"updated":1765003942836,"v":1}]

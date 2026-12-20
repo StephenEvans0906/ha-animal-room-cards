@@ -1,0 +1,17 @@
+Machine: Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, Node v22.23.5, TZ (default); load 3.16 4.38 2.99; factor ×4
+Data: 200 tanks, 50000 entries, 2000 plants, 100 supplies, 500 photos (77 MB); log.json 18.3 MB
+
+BROKEN App start: scripts run → 200 tank tiles                            2669.0 ms  ×4 ≈  10676 ms (runs 2868, 2669, 2356; load 3.21 4.35 2.99)
+slow   Main page render (cached model)                                     148.9 ms  ×4 ≈    596 ms 
+BROKEN Model build from scratch (_model, cold)                             270.9 ms  ×4 ≈   1084 ms 
+ok     Reminder schedule (dueSchedule(14))                                   1.3 ms  ×4 ≈      5 ms 
+slow   Open Export (counts photos not attached)                            156.1 ms  ×4 ≈    624 ms 
+slow   Export: Full Log CSV (50,000 rows)                                  174.1 ms  ×4 ≈    696 ms (✅ Shared siphon-log-2026-12-19.csv; 2.2 MB)
+ok     Export: Sales & Purchases CSV (one year)                             13.3 ms  ×4 ≈     53 ms (✅ Shared siphon-money-2026.csv; 0.0 MB)
+BROKEN Export: Full Backup JSON with 500 photos                            778.8 ms  ×4 ≈   3115 ms (✅ Shared siphon-backup-2026-12-19.json; 96.9 MB)
+ok     Open Backup & Phone Data page                                         0.5 ms  ×4 ≈      2 ms 
+BROKEN Import: pick the 100 MB backup → preview shown (read + check)      1105.2 ms  ×4 ≈   4421 ms 
+BROKEN Import: Replace Everything → done (lists + photos)                 5140.2 ms  ×4 ≈  20561 ms (✅ Imported 200 tanks, 50000 log entries and 100 supplies. No New Photos (All 500 Already Here). Changed your mind? Undo )
+
+load at the end: 3.82 4.28 3.06
+Over 1 s at ×4: App start: scripts run → 200 tank tiles; Model build from scratch (_model, cold); Export: Full Backup JSON with 500 photos; Import: pick the 100 MB backup → preview shown (read + check); Import: Replace Everything → done (lists + photos)

@@ -1,0 +1,7 @@
+load 4.12 4.21 3.14, factor ×4
+tanks × entries | entries | start | popup open | quick WC save | Search keystroke | (×4 est. in brackets)
+  5 × 200 |   1000 | 270 ms (1.1 s) | 83 ms (0.3 s) | 177 ms (0.7 s) | 9 ms (0.0 s)
+ 20 × 250 |   5000 | 351 ms (1.4 s) | 90 ms (0.4 s) | 346 ms (1.4 s) | 13 ms (0.1 s)
+ 50 × 400 |  20000 | 883 ms (3.5 s) | 93 ms (0.4 s) | 749 ms (3.0 s) | 18 ms (0.1 s)
+100 × 250 |  25000 | 1246 ms (5.0 s) | 165 ms (0.7 s) | 1048 ms (4.2 s) | 37 ms (0.1 s)
+load 3.50 4.04 3.13

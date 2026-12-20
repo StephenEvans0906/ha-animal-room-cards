@@ -1,0 +1,23 @@
+"7,5"        as value   → {"v":7.5}
+"0,25"       as amount  → {"v":0.25}
+"0,250"      as amount  → {"v":0.25}
+"1,250"      as amount  → {"err":"⚠️ X 1,250: Write 1250 Or 1.25"}
+"2,500"      as amount  → {"err":"⚠️ X 2,500: Write 2500 Or 2.5"}
+"12,500"     as money   → {"v":12500}
+"1.250,50"   as money   → {"err":"⚠️ X Must Be A Number"}
+"1 250"      as money   → {"err":"⚠️ X Must Be A Number"}
+"1 250,50"   as money   → {"err":"⚠️ X Must Be A Number"}
+"26,7"       as value   → {"v":26.7}
+"7٫5"        as value   → {"err":"⚠️ X Must Be A Number"}
+"٧"          as count   → {"err":"⚠️ X Must Be A Whole Number"}
+"７"          as count   → {"err":"⚠️ X Must Be A Whole Number"}
+"1,5"        as money   → {"v":1.5}
+"0,5"        as amount  → {"v":0.5}
+"3,000"      as amount  → {"err":"⚠️ X 3,000: Write 3000 Or 3"}
+"1.000"      as count   → {"err":"⚠️ X 1.000: Write 1000 Or 1"}
+"5,"         as value   → {"err":"⚠️ X Must Be A Number"}
+",5"         as value   → {"err":"⚠️ X Must Be A Number"}
+"1e3"        as value   → {"err":"⚠️ X Must Be A Number"}
+"Infinity"   as value   → {"err":"⚠️ X Must Be A Number"}
+"0x10"       as count   → {"err":"⚠️ X Must Be A Whole Number"}
+"1_000"      as count   → {"err":"⚠️ X Must Be A Whole Number"}

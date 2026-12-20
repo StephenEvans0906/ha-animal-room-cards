@@ -1,0 +1,9 @@
+1. Add tank QT with Guppy 3: ✅ Added QT · 1 Added Entry
+2. Rename it to Old QT: ✅ Saved Old QT
+3. Add a new tank QT with Neon 5 and Amano 10: ✅ Added QT · 2 Added Entries
+   tank "Old QT" (id qt): Guppy 3
+   tank "QT" (id qt-2): Neon 5, Amano 10
+   log: 2026-05-01 · QT · Added · Guppy · 3 (tankId qt)
+   log: 2026-05-01 · QT · Added · Neon · 5 (tankId qt-2)
+   log: 2026-05-01 · QT · Added · Amano · 10 (tankId qt-2)
+RESULT: ok

@@ -1,0 +1,75 @@
+Commit: 3d9f91f
+
+=== Part 1: names typed into the app ===
+Add Tank "__proto__": ✅ Added __proto__
+Add Tank "constructor": ✅ Added constructor
+Add Tank "toString": ✅ Added toString
+Add Tank "hasOwnProperty": ✅ Added hasOwnProperty
+Add Tank "valueOf": ✅ Added valueOf
+Add Tank "Constructor": ⚠️ Not Saved: Constructor already exists | Discarded Changes
+tanks saved: [{"summary":"__proto__","id":"proto"},{"summary":"constructor","id":"constructor"},{"summary":"toString","id":"tostring"},{"summary":"hasOwnProperty","id":"hasownproperty"},{"summary":"valueOf","id":"valueof"}]
+  Added "__proto__" x4 on tank "__proto__": ✅ Logged: Sun, Dec 20 · __proto__ · Added · __proto__ · 4 · __proto__ Added To This Tank's Livestock
+  Sale on "__proto__", buyer "__proto__": ✅ Logged: Sun, Dec 20 · __proto__ · Sale · Shrimp · 1 · $5
+  Purchase "__proto__" for "__proto__": ✅ Logged: Sun, Dec 20 · __proto__ · Added · __proto__ · 1 · $7
+  Supply "__proto__": ✅ Added __proto__
+  Added "constructor" x4 on tank "constructor": ✅ Logged: Sun, Dec 20 · constructor · Added · constructor · 4 · constructor Added To This Tank's Livestock
+  Sale on "constructor", buyer "constructor": ✅ Logged: Sun, Dec 20 · constructor · Sale · Shrimp · 1 · $5
+  Purchase "constructor" for "constructor": ✅ Logged: Sun, Dec 20 · constructor · Added · constructor · 1 · $7
+  Supply "constructor": ✅ Added constructor
+  Added "toString" x4 on tank "toString": ✅ Logged: Sun, Dec 20 · toString · Added · toString · 4 · toString Added To This Tank's Livestock
+  Sale on "toString", buyer "toString": ✅ Logged: Sun, Dec 20 · toString · Sale · Shrimp · 1 · $5
+  Purchase "toString" for "toString": ✅ Logged: Sun, Dec 20 · toString · Added · toString · 1 · $7
+  Supply "toString": ✅ Added toString
+  Added "hasOwnProperty" x4 on tank "hasOwnProperty": ✅ Logged: Sun, Dec 20 · hasOwnProperty · Added · hasOwnProperty · 4 · hasOwnProperty Added To This Tank's Livestock
+  Sale on "hasOwnProperty", buyer "hasOwnProperty": ✅ Logged: Sun, Dec 20 · hasOwnProperty · Sale · Shrimp · 1 · $5
+  Purchase "hasOwnProperty" for "hasOwnProperty": ✅ Logged: Sun, Dec 20 · hasOwnProperty · Added · hasOwnProperty · 1 · $7
+  Supply "hasOwnProperty": ✅ Added hasOwnProperty
+  Added "valueOf" x4 on tank "valueOf": ✅ Logged: Sun, Dec 20 · valueOf · Added · valueOf · 4 · valueOf Added To This Tank's Livestock
+  Sale on "valueOf", buyer "valueOf": ✅ Logged: Sun, Dec 20 · valueOf · Sale · Shrimp · 1 · $5
+  Purchase "valueOf" for "valueOf": ✅ Logged: Sun, Dec 20 · valueOf · Added · valueOf · 1 · $7
+  Supply "valueOf": ✅ Added valueOf
+Object.prototype in the app window gained: [] | enumerable on {}: []
+thrown errors: [] | screen errors: []
+  Money popup text: Money✕ ShowAll TimeThis Year (2026)All Time In$25 from 5 salesAll Time Spent$35Net−$10This Year In$25This Year Spent$35Every SaleDecember 2026 · $25Shrimp × 1$5Dec 20 · valueOf · → valueOf ✏️✕Shrimp × 1$5Dec 20 · hasOwnProperty · → hasOwnProperty ✏️✕Shrimp × 1$5Dec 20 · toString · → toString ✏️✕Shrimp × 1$5Dec 20 · constructor · → constructor ✏️✕Shrimp × 1$5Dec 20 · __proto__ · → __proto__ ✏️✕By Tank__proto__$5 in (1 sold) · $7 Spent · −$2Dec 20constructor$5 in (1 sold) · $7 Spent · −$2Dec 20toString$5 in (1 sold) · $7 Spent · −$2Dec 20hasOwnProperty$5 in (1 sold) · $7 Spent · −$2Dec 20valueOf$5 in (1 sold) · $7 Spent · −$2Dec 20Spending By CategoryFish$35Every Purchase (5)valueOf × 1$7Dec 20 · valueOf · Livestock Added ✏️✕hasOwnProperty × 1$7Dec 20 · hasOwnProperty · Livestock Added ✏️✕toString × 1$7Dec 20 · toString · Livestock Added ✏️✕constructor × 1$7Dec 20 · constructor · Livestock
+  Money popup mentions "__proto__": yes
+  Money popup mentions "constructor": yes
+  Money popup mentions "toString": yes
+  Money popup mentions "hasOwnProperty": yes
+  Money popup mentions "valueOf": yes
+  Money popup mentions "Constructor": NO
+  Money popup has NaN/undefined/function text: no
+  tank "__proto__" popup: ok | livestock line: proto__✕ WC Only As Needed 💧 20% WC💧 30% WC💧 50% WC 🍽️ Fed📊 
+  tank "constructor" popup: ok | livestock line: constructor✕ WC Only As Needed 💧 20% WC💧 30% WC💧 50% WC 🍽️ Fed📊 Te
+  tank "toString" popup: ok | livestock line: toString✕ WC Only As Needed 💧 20% WC💧 30% WC💧 50% WC 🍽️ Fed📊 Te
+  tank "hasOwnProperty" popup: ok | livestock line: hasOwnProperty✕ WC Only As Needed 💧 20% WC💧 30% WC💧 50% WC 🍽️ Fed📊 Te
+  tank "valueOf" popup: ok | livestock line: valueOf✕ WC Only As Needed 💧 20% WC💧 30% WC💧 50% WC 🍽️ Fed📊 Te
+  tank "Constructor" popup: tank Constructor not on screen
+backup exported: CACHE/exports/siphon-backup-2026-12-20.json (10958 chars)
+
+=== Part 2: the same names in backup / Home Assistant fields (category, gear, plants, water value, food) ===
+Object.prototype gained: [] | enumerable on {}: []
+thrown errors: [] | screen errors: []
+  Money 'Spending By Category' section: __proto__$3constructor$3toString$3hasOwnProperty$3valueOf$3Constructor$3
+  Money 'Buyers' section: __proto__$5 · last Dec 2Main 40constructor$5 · last Dec 2Main 40toString$5 · last Dec 2Main 40hasOwnProperty$5 · last Dec 2Main 40valueOf$5 · last Dec 2Main 40Constructor$5 · last Dec 2Main 40 🧾 Purchase💵 Sale ⬇️ Export Money On The Main PageAuto (Big Once Something Is Sold)Always BigAlways Small 
+  category "__proto__" listed: yes | buyer "__proto__" listed: yes
+  category "constructor" listed: yes | buyer "constructor" listed: yes
+  category "toString" listed: yes | buyer "toString" listed: yes
+  category "hasOwnProperty" listed: yes | buyer "hasOwnProperty" listed: yes
+  category "valueOf" listed: yes | buyer "valueOf" listed: yes
+  category "Constructor" listed: yes | buyer "Constructor" listed: yes
+  tank popup odd text: none
+  tank popup mentions livestock/gear/plant "__proto__": 11 times
+  tank popup mentions livestock/gear/plant "constructor": 11 times
+  tank popup mentions livestock/gear/plant "toString": 8 times
+  tank popup mentions livestock/gear/plant "hasOwnProperty": 8 times
+  tank popup mentions livestock/gear/plant "valueOf": 8 times
+  tank popup mentions livestock/gear/plant "Constructor": 9 times
+  CACHE/exports/siphon-log-2026-12-20.csv: 38 lines; odd cells: none
+  CACHE/exports/siphon-money-2026.csv: 14 lines; odd cells: none
+
+=== Part 3: sync with a tank whose id is "constructor" ===
+sync 1: done | HA tanks: Constructor, Plain | left: []
+ids kept in the sync memory (base): ["plain"] 
+sync 2 (both sides edited, phone newer): done | conflicts: 2 | left: []
+  Plain:       phone wcDays 3 notes "edited in HA" | HA wcDays 3 notes "edited in HA"
+  Constructor: phone wcDays 3 notes undefined | HA wcDays 3 notes undefined

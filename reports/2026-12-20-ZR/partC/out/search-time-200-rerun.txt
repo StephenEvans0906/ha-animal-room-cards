@@ -1,0 +1,11 @@
+Machine: Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, Node v22.23.5; load 3.09 3.50 3.08; factor ×4
+
+200 tanks, 50000 entries (3 runs, median; loads 3.38 3.55 3.10 | 4.10 3.71 3.15 | 4.01 3.70 3.16)
+  keystroke "n" (first: builds the index): 572 ms (≈2.29 s ×4)   runs 620, 568, 572
+  keystroke "ne": 160 ms (≈0.64 s ×4)   runs 160, 176, 112
+  keystroke "neo": 97 ms (≈0.39 s ×4)   runs 106, 97, 73
+  keystroke "neon": 120 ms (≈0.48 s ×4)   runs 120, 133, 77
+  reopen Search, "neon" (index kept): 155 ms (≈0.62 s ×4)
+  after a quick water change, "neon" (index rebuilt): 404 ms (≈1.61 s ×4)   (water change tapped: true)
+  app JS only: searchModel cold (index build + filter) 359 ms (≈1.44 s ×4); warm (filter only) 15 ms (≈0.06 s ×4)
+  "neon" matches 975; results start: "LivestockNeon Tetra 18 · Tank 001Neon Tetra 37 · Tank 003Neon Tetra 37 · Tank 00"

@@ -1,0 +1,9 @@
+clean run: ok
+wrong count: [shown-vs-saved] tanks: the card shows 3 records, the phone saved 3 (first difference: .0: "{\"group\":\"Fish\",\"wcDays\":0,\"order\":50,\"name\":\"QT\",\"livestock\" ;; [replay] QT / neon: shows 13, its 1 log entries replay to 10 [2026-05-01 added 10] ;; [side-effect] tank QT changed though the step was about no tank: .livestock.0.count: 10 → 13
+lost entry: [shown-vs-saved] log: the card shows 20 records, the phone saved 19 (first difference: .1: "{\"id\":\"app-1777651543497\",\"tankId\":null,\"type\":\"added\",\"date\":\ ;; [lost] log entry 2026-05-01 · General · Added · Neon Tetra · 31 (app-1777651543497) is gone after day
+  (nothing to damage)
+half move: NOT CAUGHT
+network: [network] fetch https://example.invalid/api/services/todo/add_item
+errors: [error] window error: planted error ;; [error] jsdomError: Error: Uncaught [Error: planted error]
+    at reportException (/root ;; [error] unhandled rejection: Error: planted rejection
+    at eval (eval at F.A.day (/roo

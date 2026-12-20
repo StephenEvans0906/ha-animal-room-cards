@@ -1,0 +1,5 @@
+Add tank QT with 3 rows: ✅ Added QT · 3 Added Entries
+  added Neon 5 ts=1777651443500 tankId=qt
+  added Amano 10 ts=1777651443501 tankId=qt
+  added Guppy 3 ts=1777651443502 tankId=qt
+RESULT: ok, distinct ts

@@ -1,0 +1,180 @@
+--- after step 1635: tank planted-20 7 (planted-20-5) rows [["neon",16],["Amano",7],["Guppies",4]]
+  row Amano: {"name":"Amano","count":7,"base":{"rid":"r-planted-20-5-betta-app1784282787917","n":null,"ids":[],"not":["app-1781844906170","app-1781850914213","app-1781855567344","app-1781953570184","app-1781969308678","app-1781971911956","app-1782273868204","app-1782296470079","app-1782318047741","app-1782321429840","app-1782388144143","app-1782389283971","app-1783662918247"],"made":true,"names":["Betta"]}}
+  gone ["r-planted-20-5-amano","app-1781963726143","r-planted-20-5-cherryshrimp","app-1782289575173","app-1782290032672","r-planted-20-5-betta","app-1781844906170","app-1781850914213","app-1781855567344","app-1781953570184","app-1781969308678","app-1781971911956","app-1782296470079","app-1782308512122","app-1782318047741","app-1782321429840","r-planted-20-5-betta-app1782388144143","app-1782388144143","app-1782389283971","app-1782427101699","r-planted-20-5-guppy","app-1781974520519","app-1782286165698","app-1782299949885","app-1782304808621","app-1782313457497","app-1782315106105","app-1782334221524","app-1782337287341","app-1782345587715","app-1782375222213","app-1782536012357","app-1782573909387","r-planted-20-5-guppy-app1782397692594","app-1782397692594","app-1782735878873","app-1782835622284","r-planted-20-5-otocinclus","app-1782551421108","app-1784730175002","r-planted-20-5-cherryshrimp-app1783742919553","app-1783742919553","app-1783878261067","app-1784110331680","app-1784111242254","app-1784880387173","app-1784886918246","app-1785090246268","app-1785859203478"]
+  log app-1780177459706 2026-05-02 ts=1780177459706 added Neon Tetra 6 rid=r-planted-20-5-neontetra row=neon fx={"tank":"planted-20-5"}
+  log app-1781844906170 2026-06-19 ts=1781844906170 added Betta 17 rid=r-planted-20-5-betta row=Betta fx={"row":"Betta","to":17,"made":true,"tank":"planted-20-5"}
+  log app-1781850914213 2026-06-19 ts=1781850914213 sale Betta 11 rid=r-planted-20-5-betta row=Betta fx={"row":"Betta","to":6,"from":17,"made":true,"tank":"planted-20-5"}
+  log app-1781855567344 2026-05-29 ts=1781855567344 count Betta 7 rid=r-planted-20-5-betta row=Betta fx={"row":"Betta","to":13,"from":6,"made":true,"tank":"planted-20-5"}
+  log app-1781953570184 2026-05-29 ts=1781953570184 count Betta 13 rid=r-planted-20-5-betta row=Betta fx={"row":"Betta","to":19,"from":13,"made":true,"tank":"planted-20-5"}
+  log app-1781960205001 2026-06-14 ts=1781960205001 sale Neon Tetra 11 rid=r-planted-20-5-neontetra row=Neon Tetra fx={"row":"Neon Tetra","to":0,"from":11,"made":true,"tank":"planted-20-5"}
+  log app-1781963726143 2026-06-09 ts=1781963726143 birth Amano 7 rid=r-planted-20-5-amano row=Amano fx={"row":"Amano","to":7,"made":true,"tank":"planted-20-5"}
+  log app-1781974520519 2026-06-20 ts=1781974520519 count Guppy 8 rid=r-planted-20-5-guppy row=Guppy fx={"row":"Guppy","to":8,"made":true,"tank":"planted-20-5"}
+  log app-1782062296759 2026-06-21 ts=1782062296759 count Neon Tetra 7 rid=r-planted-20-5-neontetra row=Neon Tetra fx={"row":"Neon Tetra","to":7,"from":3,"made":true,"tank":"planted-20-5"}
+  log app-1782159219936 2026-06-22 ts=1782159219936 loss Neon Tetra 1 rid=r-planted-20-5-neontetra row=Neon Tetra fx={"row":"Neon Tetra","to":6,"from":7,"made":true,"tank":"planted-20-5"}
+  log app-1782273868204 2026-06-05 ts=1782273868204 birth Guppy 1 rid=r-planted-20-5-guppies row=Guppies fx={"tank":"planted-20-5"}
+  log app-1782289575173 2026-06-24 ts=1782289575173 count Cherry Shrimp 14 rid=r-planted-20-5-cherryshrimp row=Cherry Shrimp fx={"row":"Cherry Shrimp","to":14,"made":true,"tank":"planted-20-5"}
+  log app-1782290032672 2026-06-24 ts=1782290032672 count Cherry Shrimp 4 rid=r-planted-20-5-cherryshrimp row=Cherry Shrimp fx={"row":"Cherry Shrimp","to":4,"from":14,"made":true,"tank":"planted-20-5"}
+  log app-1782296470079 2026-06-24 ts=1782296470079 birth Betta 3 rid=r-planted-20-5-betta row=Betta fx={"row":"Betta","to":3,"made":true,"tank":"planted-20-5"}
+  log app-1782299949885 2026-06-11 ts=1782299949885 added Guppy 6 rid=r-planted-20-5-guppy row=Guppy fx={"tank":"planted-20-5"}
+  log app-1782304627532 2026-06-05 ts=1782304627532 added Neon Tetra 9 rid=r-planted-20-5-neontetra row=neon fx={"row":"Neon Tetra","to":15,"from":6,"made":true,"tank":"planted-20-5"}
+  log app-1782304808621 2026-06-24 ts=1782304808621 count Guppy 2 rid=r-planted-20-5-guppy row=Guppy fx={"row":"Guppy","to":2,"from":13,"made":true,"tank":"planted-20-5"}
+  log app-1782313457497 2026-06-24 ts=1782313457497 count Guppy 6 rid=r-planted-20-5-guppy row=Guppy fx={"row":"Guppy","to":10,"from":2,"made":true,"tank":"planted-20-5"}
+  log app-1782318047741 2026-06-24 ts=1782318047741 added Betta 3 rid=r-planted-20-5-betta row=Betta fx={"row":"Betta","to":6,"from":3,"made":true,"tank":"planted-20-5"}
+  log app-1782321429840 2026-05-22 ts=1782321429840 added Betta 4 rid=r-planted-20-5-betta row=Betta fx={"tank":"planted-20-5"}
+  log app-1782334221524 2026-06-24 ts=1782334221524 count Guppy 9 rid=r-planted-20-5-guppy row=Guppy fx={"row":"Guppy","to":9,"from":20,"made":true,"tank":"planted-20-5"}
+  log app-1782337287341 2026-06-15 ts=1782337287341 sale Guppy 6 rid=r-planted-20-5-guppy row=Guppy fx={"tank":"planted-20-5"}
+  log app-1782337363187 2026-06-24 ts=1782337363187 birth Neon Tetra 9 rid=r-planted-20-5-neontetra row=Neon Tetra fx={"row":"Neon Tetra","to":24,"from":15,"made":true,"tank":"planted-20-5"}
+  log app-1782342553542 2026-06-01 ts=1782342553542 sale Neon Tetra 6 rid=r-planted-20-5-neontetra row=Neon Tetra fx={"tank":"planted-20-5"}
+  log app-1782345587715 2026-06-24 ts=1782345587715 count Guppy 6 rid=r-planted-20-5-guppy row=Guppy fx={"row":"Guppy","to":6,"from":9,"made":true,"tank":"planted-20-5"}
+  log app-1782348142569 2026-06-08 ts=1782348142569 count Neon Tetra 2 rid=r-planted-20-5-neontetra row=neon fx={"tank":"planted-20-5"}
+  log app-1782375222213 2026-06-25 ts=1782375222213 count Guppy 13 rid=r-planted-20-5-guppy row=Guppy fx={"row":"Guppy","to":13,"from":6,"made":true,"tank":"planted-20-5"}
+  log app-1782381323848 2026-08-08 ts=1782381323848 added neon 11 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":40,"from":29,"made":true,"tank":"planted-20-5"}
+  log app-1782388144143 2026-05-27 ts=1782388144143 added Betta 1 rid=r-planted-20-5-betta-app1782388144143 row=Betta fx={"row":"Betta","to":9,"made":true,"tank":"planted-20-5"}
+  log app-1782389283971 2026-06-14 ts=1782389283971 count Betta 7 rid=r-planted-20-5-betta-app1782388144143 row=Betta fx={"row":"Betta","to":7,"from":9,"made":true,"tank":"planted-20-5"}
+  log app-1782397692594 2026-06-25 ts=1782397692594 added Guppy 12 rid=r-planted-20-5-guppy-app1782397692594 row=Guppy fx={"tank":"planted-20-5"}
+  log app-1782522207723 2026-06-27 ts=1782522207723 count neon 2 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":2,"from":44,"made":true,"tank":"planted-20-5"}
+  log app-1782535130305 2026-06-27 ts=1782535130305 added neon 1 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":3,"from":2,"made":true,"tank":"planted-20-5"}
+  log app-1782536012357 2026-06-06 ts=1782536012357 count Guppy 7 rid=r-planted-20-5-guppy row=Guppy fx={"tank":"planted-20-5"}
+  log app-1782551421108 2026-06-19 ts=1782551421108 added Otocinclus 5 rid=r-planted-20-5-otocinclus row=Otocinclus fx={"tank":"planted-20-5"}
+  log app-1782567139678 2026-06-27 ts=1782567139678 added neon 11 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":7,"from":3,"made":true,"tank":"planted-20-5"}
+  log app-1782685037935 2026-06-28 ts=1782685037935 added neon 2 rid=r-planted-20-5-neontetra row=neon fx={"tank":"planted-20-5"}
+  log app-1782691345927 2026-06-21 ts=1782691345927 birth neon 1 rid=r-planted-20-5-neontetra row=neon fx={"tank":"planted-20-5"}
+  log app-1782706014544 2026-06-14 ts=1782706014544 added neon 4 rid=r-planted-20-5-neontetra row=neon fx={"tank":"planted-20-5"}
+  log app-1782710537459 2026-06-29 ts=1782710537459 sale neon 13 rid=r-planted-20-5-neontetra row=neon fx={"tank":"planted-20-5"}
+  log app-1782732950983 2026-06-29 ts=1782732950983 count Amano 9 rid=- row=- fx={"tank":"planted-20-5"}
+  log app-1782735878873 2026-06-26 ts=1782735878873 loss Guppy 2 rid=r-planted-20-5-guppy-app1782397692594 row=Guppy fx={"row":"Guppy","to":10,"from":12,"made":true,"tank":"planted-20-5"} move=out
+  log app-1782736392797 2026-06-29 ts=1782736392797 loss neon 6 rid=r-planted-20-5-neontetra row=neon fx={"tank":"planted-20-5"} move=out
+  log app-1782835622284 2026-06-30 ts=1782835622284 loss Guppy 2 rid=r-planted-20-5-guppy-app1782397692594 row=Guppy fx={"row":"Guppy","to":4,"from":10,"made":true,"tank":"planted-20-5"} move=out
+  log app-1782850211757 2026-06-30 ts=1782850211757 added neon 12 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":20,"from":8,"made":true,"tank":"planted-20-5"}
+  log app-1782899702174 2026-07-01 ts=1782899702174 added neon 8 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":28,"from":20,"made":true,"tank":"planted-20-5"}
+  log app-1782996917164 2026-07-02 ts=1782996917164 added neon 1 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":29,"from":28,"made":true,"tank":"planted-20-5"}
+  log app-1783120367451 2026-07-03 ts=1783120367451 loss neon 9 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":17,"from":26,"made":true,"tank":"planted-20-5"}
+  log app-1783138178474 2026-07-04 ts=1783138178474 loss neon 5 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":12,"from":17,"made":true,"tank":"planted-20-5"} move=out
+  log app-1783515402040 2026-07-08 ts=1783515402040 birth neon 6 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":17,"from":11,"made":true,"tank":"planted-20-5"}
+  log app-1783531810855 2026-07-08 ts=1783531810855 count neon 8 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":8,"from":17,"made":true,"tank":"planted-20-5"}
+  log app-1783662918247 2026-07-10 ts=1783662918247 birth Betta 13 rid=- row=- fx={"tank":"planted-20-5"}
+  log app-1783688678284 2026-07-10 ts=1783688678284 loss neon 4 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":4,"from":8,"made":true,"tank":"planted-20-5"} move=out
+  log app-1783692062469 2026-07-10 ts=1783692062469 loss neon 3 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":1,"from":4,"made":true,"tank":"planted-20-5"} move=out
+  log app-1783742919553 2026-07-11 ts=1783742919553 added Cherry Shrimp 14 rid=r-planted-20-5-cherryshrimp-app1783742919553 row=Cherry Shrimp fx={"row":"Cherry Shrimp","to":5,"made":true,"tank":"planted-20-5"} move=in
+  log app-1783857515507 2026-07-12 ts=1783857515507 count Neon 12 rid=r-planted-20-5-neontetra row=neon fx={"tank":"planted-20-5"}
+  log app-1783878261067 2026-07-12 ts=1783878261067 added Cherry Shrimp 8 rid=r-planted-20-5-cherryshrimp-app1783742919553 row=Cherry Shrimp fx={"row":"Cherry Shrimp","to":13,"from":5,"made":true,"tank":"planted-20-5"} move=in
+  log app-1784074876115 2026-07-15 ts=1784074876115 count neon 1 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":1,"made":true,"tank":"planted-20-5"}
+  log app-1784110331680 2026-07-15 ts=1784110331680 loss Cherry Shrimp 8 rid=r-planted-20-5-cherryshrimp-app1783742919553 row=Cherry Shrimp fx={"row":"Cherry Shrimp","to":5,"from":13,"made":true,"tank":"planted-20-5"} move=out
+  log app-1784111242254 2026-07-15 ts=1784111242254 added Cherry Shrimp 2 rid=r-planted-20-5-cherryshrimp-app1783742919553 row=Cherry Shrimp fx={"row":"Cherry Shrimp","to":7,"from":5,"made":true,"tank":"planted-20-5"} move=in
+  log app-1784292875460 2026-07-17 ts=1784292875460 added Betta 1 rid=r-planted-20-5-betta-app1784282787917 row=Betta fx={"row":"Betta","to":6,"from":5,"made":true,"tank":"planted-20-5"}
+  log app-1784560987621 2026-07-20 ts=1784560987621 loss Betta 3 rid=r-planted-20-5-betta-app1784282787917 row=Betta fx={"row":"Betta","to":11,"from":14,"made":true,"tank":"planted-20-5"} move=out
+  log app-1784600798247 2026-06-28 ts=1784600798247 loss neon 3 rid=r-planted-20-5-neontetra row=neon fx={"tank":"planted-20-5"}
+  log app-1784614545760 2026-07-21 ts=1784614545760 loss Betta 5 rid=r-planted-20-5-betta-app1784282787917 row=Betta fx={"row":"Betta","to":6,"from":11,"made":true,"tank":"planted-20-5"} move=out
+  log app-1784657191198 2026-07-21 ts=1784657191198 birth neon 6 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":8,"from":2,"made":true,"tank":"planted-20-5"}
+  log app-1784675659874 2026-07-21 ts=1784675659874 count Guppies 7 rid=r-planted-20-5-guppies row=Guppies fx={"row":"Guppies","to":7,"from":0,"made":true,"tank":"planted-20-5"}
+  log app-1784683889957 2026-07-18 ts=1784683889957 added Guppies 5 rid=r-planted-20-5-guppies row=Guppies fx={"row":"Guppies","to":12,"from":7,"made":true,"tank":"planted-20-5"} move=in
+  log app-1784687084419 2026-07-22 ts=1784687084419 loss Betta 2 rid=r-planted-20-5-betta-app1784282787917 row=Betta fx={"row":"Betta","to":4,"from":6,"made":true,"tank":"planted-20-5"} move=out
+  log app-1784730175002 2026-07-22 ts=1784730175002 birth Otocinclus 10 rid=r-planted-20-5-otocinclus row=Otocinclus fx={"row":"Otocinclus","to":15,"from":5,"made":true,"tank":"planted-20-5"}
+  log app-1784834252690 2026-07-23 ts=1784834252690 sale neon 8 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":0,"from":8,"made":true,"tank":"planted-20-5"}
+  log app-1784854299803 2026-07-24 ts=1784854299803 sale Guppies 2 rid=r-planted-20-5-guppies row=Guppies fx={"row":"Guppies","to":5,"from":7,"made":true,"tank":"planted-20-5"}
+  log app-1784880387173 2026-07-24 ts=1784880387173 added Cherry Shrimp 2 rid=r-planted-20-5-cherryshrimp-app1783742919553 row=Cherry Shrimp fx={"row":"Cherry Shrimp","to":18,"from":16,"made":true,"tank":"planted-20-5"} move=in
+  log app-1784886918246 2026-07-24 ts=1784886918246 loss Cherry Shrimp 1 rid=r-planted-20-5-cherryshrimp-app1783742919553 row=Cherry Shrimp fx={"row":"Cherry Shrimp","to":17,"from":18,"made":true,"tank":"planted-20-5"} move=out
+  log app-1785090246268 2026-07-19 ts=1785090246268 added Cherry Shrimp 11 rid=r-planted-20-5-cherryshrimp-app1783742919553 row=Cherry Shrimp fx={"row":"Cherry Shrimp","to":28,"from":17,"made":true,"tank":"planted-20-5"}
+  log app-1785235624428 2026-07-28 ts=1785235624428 birth neon 6 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":6,"from":0,"made":true,"tank":"planted-20-5"}
+  log app-1785830428927 2026-08-04 ts=1785830428927 count neon 0 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":0,"from":6,"made":true,"tank":"planted-20-5"}
+  log app-1785859203478 2026-07-11 ts=1785859203478 sale Cherry Shrimp 8 rid=r-planted-20-5-cherryshrimp-app1783742919553 row=Cherry Shrimp fx={"row":"Cherry Shrimp","to":20,"from":28,"made":true,"tank":"planted-20-5"}
+  log app-1785859389132 2026-07-12 ts=1785859389132 birth neon 12 rid=r-planted-20-5-neontetra row=neon fx={"tank":"planted-20-5"}
+  log app-1785882739957 2026-08-04 ts=1785882739957 added Guppies 11 rid=r-planted-20-5-guppies row=Guppies fx={"row":"Guppies","to":29,"from":18,"made":true,"tank":"planted-20-5"}
+  log app-1785909974430 2026-08-05 ts=1785909974430 birth Betta 14 rid=r-planted-20-5-betta-app1784282787917 row=Betta fx={"row":"Betta","to":14,"from":0,"made":true,"tank":"planted-20-5"}
+  log app-1786054618347 2026-08-06 ts=1786054618347 count Guppies 4 rid=r-planted-20-5-guppies row=Guppies fx={"row":"Guppies","to":4,"from":16,"made":true,"tank":"planted-20-5"}
+  log app-1786152963801 2026-08-08 ts=1786152963801 added Guppies 1 rid=r-planted-20-5-guppies row=Guppies fx={"row":"Guppies","to":5,"from":4,"made":true,"tank":"planted-20-5"} move=in
+  log app-1786213327820 2026-08-07 ts=1786213327820 sale Guppies 1 rid=r-planted-20-5-guppies row=Guppies fx={"row":"Guppies","to":4,"from":5,"made":true,"tank":"planted-20-5"}
+  log app-1786220247434 2026-08-08 ts=1786220247434 birth neon 9 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":20,"from":11,"made":true,"tank":"planted-20-5"}
+  log app-1786330613733 2026-08-10 ts=1786330613733 birth Amano 4 rid=- row=- fx={"tank":"planted-20-5"}
+  log app-1786436950034 2026-08-11 ts=1786436950034 loss Betta 7 rid=r-planted-20-5-betta-app1784282787917 row=Betta fx={"row":"Betta","to":7,"from":14,"made":true,"tank":"planted-20-5"} move=out
+  log app-1786467265445 2026-08-11 ts=1786467265445 loss neon 4 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":16,"from":20,"made":true,"tank":"planted-20-5"} move=out
+step: 1636 remove 2026-07-20 added Betta 3 (move in, pair): ok
+--- after step 1636 (FAIL replay planted-20 7/Amano: shows 10, 5 entries replay to 7 [2026-07-17 added 1, 2026-07-21 loss 5, 2026-07-22 loss 2, 2026-08-05 birth 14, 2026-08-11 loss 7]): tank planted-20 7 (planted-20-5) rows [["neon",16],["Amano",10],["Guppies",4]]
+  row Amano: {"name":"Amano","count":10,"base":{"rid":"r-planted-20-5-betta-app1784282787917","n":null,"ids":[],"not":["app-1781844906170","app-1781850914213","app-1781855567344","app-1781953570184","app-1781969308678","app-1781971911956","app-1782273868204","app-1782296470079","app-1782318047741","app-1782321429840","app-1782388144143","app-1782389283971","app-1783662918247"],"made":true,"names":["Betta"],"own":["app-1782732950983"]}}
+  gone ["r-planted-20-5-amano","app-1781963726143","r-planted-20-5-cherryshrimp","app-1782289575173","app-1782290032672","r-planted-20-5-betta","app-1781844906170","app-1781850914213","app-1781855567344","app-1781953570184","app-1781969308678","app-1781971911956","app-1782296470079","app-1782308512122","app-1782318047741","app-1782321429840","r-planted-20-5-betta-app1782388144143","app-1782388144143","app-1782389283971","app-1782427101699","r-planted-20-5-guppy","app-1781974520519","app-1782286165698","app-1782299949885","app-1782304808621","app-1782313457497","app-1782315106105","app-1782334221524","app-1782337287341","app-1782345587715","app-1782375222213","app-1782536012357","app-1782573909387","r-planted-20-5-guppy-app1782397692594","app-1782397692594","app-1782735878873","app-1782835622284","r-planted-20-5-otocinclus","app-1782551421108","app-1784730175002","r-planted-20-5-cherryshrimp-app1783742919553","app-1783742919553","app-1783878261067","app-1784110331680","app-1784111242254","app-1784880387173","app-1784886918246","app-1785090246268","app-1785859203478"]
+  log app-1780177459706 2026-05-02 ts=1780177459706 added Neon Tetra 6 rid=r-planted-20-5-neontetra row=neon fx={"tank":"planted-20-5"}
+  log app-1781844906170 2026-06-19 ts=1781844906170 added Betta 17 rid=r-planted-20-5-betta row=Betta fx={"row":"Betta","to":17,"made":true,"tank":"planted-20-5"}
+  log app-1781850914213 2026-06-19 ts=1781850914213 sale Betta 11 rid=r-planted-20-5-betta row=Betta fx={"row":"Betta","to":6,"from":17,"made":true,"tank":"planted-20-5"}
+  log app-1781855567344 2026-05-29 ts=1781855567344 count Betta 7 rid=r-planted-20-5-betta row=Betta fx={"row":"Betta","to":13,"from":6,"made":true,"tank":"planted-20-5"}
+  log app-1781953570184 2026-05-29 ts=1781953570184 count Betta 13 rid=r-planted-20-5-betta row=Betta fx={"row":"Betta","to":19,"from":13,"made":true,"tank":"planted-20-5"}
+  log app-1781960205001 2026-06-14 ts=1781960205001 sale Neon Tetra 11 rid=r-planted-20-5-neontetra row=Neon Tetra fx={"row":"Neon Tetra","to":0,"from":11,"made":true,"tank":"planted-20-5"}
+  log app-1781963726143 2026-06-09 ts=1781963726143 birth Amano 7 rid=r-planted-20-5-amano row=Amano fx={"row":"Amano","to":7,"made":true,"tank":"planted-20-5"}
+  log app-1781974520519 2026-06-20 ts=1781974520519 count Guppy 8 rid=r-planted-20-5-guppy row=Guppy fx={"row":"Guppy","to":8,"made":true,"tank":"planted-20-5"}
+  log app-1782062296759 2026-06-21 ts=1782062296759 count Neon Tetra 7 rid=r-planted-20-5-neontetra row=Neon Tetra fx={"row":"Neon Tetra","to":7,"from":3,"made":true,"tank":"planted-20-5"}
+  log app-1782159219936 2026-06-22 ts=1782159219936 loss Neon Tetra 1 rid=r-planted-20-5-neontetra row=Neon Tetra fx={"row":"Neon Tetra","to":6,"from":7,"made":true,"tank":"planted-20-5"}
+  log app-1782273868204 2026-06-05 ts=1782273868204 birth Guppy 1 rid=r-planted-20-5-guppies row=Guppies fx={"tank":"planted-20-5"}
+  log app-1782289575173 2026-06-24 ts=1782289575173 count Cherry Shrimp 14 rid=r-planted-20-5-cherryshrimp row=Cherry Shrimp fx={"row":"Cherry Shrimp","to":14,"made":true,"tank":"planted-20-5"}
+  log app-1782290032672 2026-06-24 ts=1782290032672 count Cherry Shrimp 4 rid=r-planted-20-5-cherryshrimp row=Cherry Shrimp fx={"row":"Cherry Shrimp","to":4,"from":14,"made":true,"tank":"planted-20-5"}
+  log app-1782296470079 2026-06-24 ts=1782296470079 birth Betta 3 rid=r-planted-20-5-betta row=Betta fx={"row":"Betta","to":3,"made":true,"tank":"planted-20-5"}
+  log app-1782299949885 2026-06-11 ts=1782299949885 added Guppy 6 rid=r-planted-20-5-guppy row=Guppy fx={"tank":"planted-20-5"}
+  log app-1782304627532 2026-06-05 ts=1782304627532 added Neon Tetra 9 rid=r-planted-20-5-neontetra row=neon fx={"row":"Neon Tetra","to":15,"from":6,"made":true,"tank":"planted-20-5"}
+  log app-1782304808621 2026-06-24 ts=1782304808621 count Guppy 2 rid=r-planted-20-5-guppy row=Guppy fx={"row":"Guppy","to":2,"from":13,"made":true,"tank":"planted-20-5"}
+  log app-1782313457497 2026-06-24 ts=1782313457497 count Guppy 6 rid=r-planted-20-5-guppy row=Guppy fx={"row":"Guppy","to":10,"from":2,"made":true,"tank":"planted-20-5"}
+  log app-1782318047741 2026-06-24 ts=1782318047741 added Betta 3 rid=r-planted-20-5-betta row=Betta fx={"row":"Betta","to":6,"from":3,"made":true,"tank":"planted-20-5"}
+  log app-1782321429840 2026-05-22 ts=1782321429840 added Betta 4 rid=r-planted-20-5-betta row=Betta fx={"tank":"planted-20-5"}
+  log app-1782334221524 2026-06-24 ts=1782334221524 count Guppy 9 rid=r-planted-20-5-guppy row=Guppy fx={"row":"Guppy","to":9,"from":20,"made":true,"tank":"planted-20-5"}
+  log app-1782337287341 2026-06-15 ts=1782337287341 sale Guppy 6 rid=r-planted-20-5-guppy row=Guppy fx={"tank":"planted-20-5"}
+  log app-1782337363187 2026-06-24 ts=1782337363187 birth Neon Tetra 9 rid=r-planted-20-5-neontetra row=Neon Tetra fx={"row":"Neon Tetra","to":24,"from":15,"made":true,"tank":"planted-20-5"}
+  log app-1782342553542 2026-06-01 ts=1782342553542 sale Neon Tetra 6 rid=r-planted-20-5-neontetra row=Neon Tetra fx={"tank":"planted-20-5"}
+  log app-1782345587715 2026-06-24 ts=1782345587715 count Guppy 6 rid=r-planted-20-5-guppy row=Guppy fx={"row":"Guppy","to":6,"from":9,"made":true,"tank":"planted-20-5"}
+  log app-1782348142569 2026-06-08 ts=1782348142569 count Neon Tetra 2 rid=r-planted-20-5-neontetra row=neon fx={"tank":"planted-20-5"}
+  log app-1782375222213 2026-06-25 ts=1782375222213 count Guppy 13 rid=r-planted-20-5-guppy row=Guppy fx={"row":"Guppy","to":13,"from":6,"made":true,"tank":"planted-20-5"}
+  log app-1782381323848 2026-08-08 ts=1782381323848 added neon 11 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":40,"from":29,"made":true,"tank":"planted-20-5"}
+  log app-1782388144143 2026-05-27 ts=1782388144143 added Betta 1 rid=r-planted-20-5-betta-app1782388144143 row=Betta fx={"row":"Betta","to":9,"made":true,"tank":"planted-20-5"}
+  log app-1782389283971 2026-06-14 ts=1782389283971 count Betta 7 rid=r-planted-20-5-betta-app1782388144143 row=Betta fx={"row":"Betta","to":7,"from":9,"made":true,"tank":"planted-20-5"}
+  log app-1782397692594 2026-06-25 ts=1782397692594 added Guppy 12 rid=r-planted-20-5-guppy-app1782397692594 row=Guppy fx={"tank":"planted-20-5"}
+  log app-1782522207723 2026-06-27 ts=1782522207723 count neon 2 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":2,"from":44,"made":true,"tank":"planted-20-5"}
+  log app-1782535130305 2026-06-27 ts=1782535130305 added neon 1 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":3,"from":2,"made":true,"tank":"planted-20-5"}
+  log app-1782536012357 2026-06-06 ts=1782536012357 count Guppy 7 rid=r-planted-20-5-guppy row=Guppy fx={"tank":"planted-20-5"}
+  log app-1782551421108 2026-06-19 ts=1782551421108 added Otocinclus 5 rid=r-planted-20-5-otocinclus row=Otocinclus fx={"tank":"planted-20-5"}
+  log app-1782567139678 2026-06-27 ts=1782567139678 added neon 11 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":7,"from":3,"made":true,"tank":"planted-20-5"}
+  log app-1782685037935 2026-06-28 ts=1782685037935 added neon 2 rid=r-planted-20-5-neontetra row=neon fx={"tank":"planted-20-5"}
+  log app-1782691345927 2026-06-21 ts=1782691345927 birth neon 1 rid=r-planted-20-5-neontetra row=neon fx={"tank":"planted-20-5"}
+  log app-1782706014544 2026-06-14 ts=1782706014544 added neon 4 rid=r-planted-20-5-neontetra row=neon fx={"tank":"planted-20-5"}
+  log app-1782710537459 2026-06-29 ts=1782710537459 sale neon 13 rid=r-planted-20-5-neontetra row=neon fx={"tank":"planted-20-5"}
+  log app-1782732950983 2026-06-29 ts=1782732950983 count Amano 9 rid=- row=- fx={"tank":"planted-20-5"}
+  log app-1782735878873 2026-06-26 ts=1782735878873 loss Guppy 2 rid=r-planted-20-5-guppy-app1782397692594 row=Guppy fx={"row":"Guppy","to":10,"from":12,"made":true,"tank":"planted-20-5"} move=out
+  log app-1782736392797 2026-06-29 ts=1782736392797 loss neon 6 rid=r-planted-20-5-neontetra row=neon fx={"tank":"planted-20-5"} move=out
+  log app-1782835622284 2026-06-30 ts=1782835622284 loss Guppy 2 rid=r-planted-20-5-guppy-app1782397692594 row=Guppy fx={"row":"Guppy","to":4,"from":10,"made":true,"tank":"planted-20-5"} move=out
+  log app-1782850211757 2026-06-30 ts=1782850211757 added neon 12 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":20,"from":8,"made":true,"tank":"planted-20-5"}
+  log app-1782899702174 2026-07-01 ts=1782899702174 added neon 8 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":28,"from":20,"made":true,"tank":"planted-20-5"}
+  log app-1782996917164 2026-07-02 ts=1782996917164 added neon 1 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":29,"from":28,"made":true,"tank":"planted-20-5"}
+  log app-1783120367451 2026-07-03 ts=1783120367451 loss neon 9 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":17,"from":26,"made":true,"tank":"planted-20-5"}
+  log app-1783138178474 2026-07-04 ts=1783138178474 loss neon 5 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":12,"from":17,"made":true,"tank":"planted-20-5"} move=out
+  log app-1783515402040 2026-07-08 ts=1783515402040 birth neon 6 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":17,"from":11,"made":true,"tank":"planted-20-5"}
+  log app-1783531810855 2026-07-08 ts=1783531810855 count neon 8 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":8,"from":17,"made":true,"tank":"planted-20-5"}
+  log app-1783662918247 2026-07-10 ts=1783662918247 birth Betta 13 rid=- row=- fx={"tank":"planted-20-5"}
+  log app-1783688678284 2026-07-10 ts=1783688678284 loss neon 4 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":4,"from":8,"made":true,"tank":"planted-20-5"} move=out
+  log app-1783692062469 2026-07-10 ts=1783692062469 loss neon 3 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":1,"from":4,"made":true,"tank":"planted-20-5"} move=out
+  log app-1783742919553 2026-07-11 ts=1783742919553 added Cherry Shrimp 14 rid=r-planted-20-5-cherryshrimp-app1783742919553 row=Cherry Shrimp fx={"row":"Cherry Shrimp","to":5,"made":true,"tank":"planted-20-5"} move=in
+  log app-1783857515507 2026-07-12 ts=1783857515507 count Neon 12 rid=r-planted-20-5-neontetra row=neon fx={"tank":"planted-20-5"}
+  log app-1783878261067 2026-07-12 ts=1783878261067 added Cherry Shrimp 8 rid=r-planted-20-5-cherryshrimp-app1783742919553 row=Cherry Shrimp fx={"row":"Cherry Shrimp","to":13,"from":5,"made":true,"tank":"planted-20-5"} move=in
+  log app-1784074876115 2026-07-15 ts=1784074876115 count neon 1 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":1,"made":true,"tank":"planted-20-5"}
+  log app-1784110331680 2026-07-15 ts=1784110331680 loss Cherry Shrimp 8 rid=r-planted-20-5-cherryshrimp-app1783742919553 row=Cherry Shrimp fx={"row":"Cherry Shrimp","to":5,"from":13,"made":true,"tank":"planted-20-5"} move=out
+  log app-1784111242254 2026-07-15 ts=1784111242254 added Cherry Shrimp 2 rid=r-planted-20-5-cherryshrimp-app1783742919553 row=Cherry Shrimp fx={"row":"Cherry Shrimp","to":7,"from":5,"made":true,"tank":"planted-20-5"} move=in
+  log app-1784292875460 2026-07-17 ts=1784292875460 added Betta 1 rid=r-planted-20-5-betta-app1784282787917 row=Betta fx={"row":"Betta","to":6,"from":5,"made":true,"tank":"planted-20-5"}
+  log app-1784600798247 2026-06-28 ts=1784600798247 loss neon 3 rid=r-planted-20-5-neontetra row=neon fx={"tank":"planted-20-5"}
+  log app-1784614545760 2026-07-21 ts=1784614545760 loss Betta 5 rid=r-planted-20-5-betta-app1784282787917 row=Betta fx={"row":"Betta","to":6,"from":11,"made":true,"tank":"planted-20-5"} move=out
+  log app-1784657191198 2026-07-21 ts=1784657191198 birth neon 6 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":8,"from":2,"made":true,"tank":"planted-20-5"}
+  log app-1784675659874 2026-07-21 ts=1784675659874 count Guppies 7 rid=r-planted-20-5-guppies row=Guppies fx={"row":"Guppies","to":7,"from":0,"made":true,"tank":"planted-20-5"}
+  log app-1784683889957 2026-07-18 ts=1784683889957 added Guppies 5 rid=r-planted-20-5-guppies row=Guppies fx={"row":"Guppies","to":12,"from":7,"made":true,"tank":"planted-20-5"} move=in
+  log app-1784687084419 2026-07-22 ts=1784687084419 loss Betta 2 rid=r-planted-20-5-betta-app1784282787917 row=Betta fx={"row":"Betta","to":4,"from":6,"made":true,"tank":"planted-20-5"} move=out
+  log app-1784730175002 2026-07-22 ts=1784730175002 birth Otocinclus 10 rid=r-planted-20-5-otocinclus row=Otocinclus fx={"row":"Otocinclus","to":15,"from":5,"made":true,"tank":"planted-20-5"}
+  log app-1784834252690 2026-07-23 ts=1784834252690 sale neon 8 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":0,"from":8,"made":true,"tank":"planted-20-5"}
+  log app-1784854299803 2026-07-24 ts=1784854299803 sale Guppies 2 rid=r-planted-20-5-guppies row=Guppies fx={"row":"Guppies","to":5,"from":7,"made":true,"tank":"planted-20-5"}
+  log app-1784880387173 2026-07-24 ts=1784880387173 added Cherry Shrimp 2 rid=r-planted-20-5-cherryshrimp-app1783742919553 row=Cherry Shrimp fx={"row":"Cherry Shrimp","to":18,"from":16,"made":true,"tank":"planted-20-5"} move=in
+  log app-1784886918246 2026-07-24 ts=1784886918246 loss Cherry Shrimp 1 rid=r-planted-20-5-cherryshrimp-app1783742919553 row=Cherry Shrimp fx={"row":"Cherry Shrimp","to":17,"from":18,"made":true,"tank":"planted-20-5"} move=out
+  log app-1785090246268 2026-07-19 ts=1785090246268 added Cherry Shrimp 11 rid=r-planted-20-5-cherryshrimp-app1783742919553 row=Cherry Shrimp fx={"row":"Cherry Shrimp","to":28,"from":17,"made":true,"tank":"planted-20-5"}
+  log app-1785235624428 2026-07-28 ts=1785235624428 birth neon 6 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":6,"from":0,"made":true,"tank":"planted-20-5"}
+  log app-1785830428927 2026-08-04 ts=1785830428927 count neon 0 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":0,"from":6,"made":true,"tank":"planted-20-5"}
+  log app-1785859203478 2026-07-11 ts=1785859203478 sale Cherry Shrimp 8 rid=r-planted-20-5-cherryshrimp-app1783742919553 row=Cherry Shrimp fx={"row":"Cherry Shrimp","to":20,"from":28,"made":true,"tank":"planted-20-5"}
+  log app-1785859389132 2026-07-12 ts=1785859389132 birth neon 12 rid=r-planted-20-5-neontetra row=neon fx={"tank":"planted-20-5"}
+  log app-1785882739957 2026-08-04 ts=1785882739957 added Guppies 11 rid=r-planted-20-5-guppies row=Guppies fx={"row":"Guppies","to":29,"from":18,"made":true,"tank":"planted-20-5"}
+  log app-1785909974430 2026-08-05 ts=1785909974430 birth Betta 14 rid=r-planted-20-5-betta-app1784282787917 row=Betta fx={"row":"Betta","to":14,"from":0,"made":true,"tank":"planted-20-5"}
+  log app-1786054618347 2026-08-06 ts=1786054618347 count Guppies 4 rid=r-planted-20-5-guppies row=Guppies fx={"row":"Guppies","to":4,"from":16,"made":true,"tank":"planted-20-5"}
+  log app-1786152963801 2026-08-08 ts=1786152963801 added Guppies 1 rid=r-planted-20-5-guppies row=Guppies fx={"row":"Guppies","to":5,"from":4,"made":true,"tank":"planted-20-5"} move=in
+  log app-1786213327820 2026-08-07 ts=1786213327820 sale Guppies 1 rid=r-planted-20-5-guppies row=Guppies fx={"row":"Guppies","to":4,"from":5,"made":true,"tank":"planted-20-5"}
+  log app-1786220247434 2026-08-08 ts=1786220247434 birth neon 9 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":20,"from":11,"made":true,"tank":"planted-20-5"}
+  log app-1786330613733 2026-08-10 ts=1786330613733 birth Amano 4 rid=- row=- fx={"tank":"planted-20-5"}
+  log app-1786436950034 2026-08-11 ts=1786436950034 loss Betta 7 rid=r-planted-20-5-betta-app1784282787917 row=Betta fx={"row":"Betta","to":7,"from":14,"made":true,"tank":"planted-20-5"} move=out
+  log app-1786467265445 2026-08-11 ts=1786467265445 loss neon 4 rid=r-planted-20-5-neontetra row=neon fx={"row":"neon","to":16,"from":20,"made":true,"tank":"planted-20-5"} move=out

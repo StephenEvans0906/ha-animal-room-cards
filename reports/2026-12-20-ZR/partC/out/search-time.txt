@@ -1,0 +1,41 @@
+Machine: Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, Node v22.23.5; load 1.03 0.49 0.19; factor ×4
+
+5 tanks, 1000 entries (3 runs, median; loads 1.03 0.49 0.20 | 1.11 0.52 0.20 | 1.11 0.52 0.20)
+  keystroke "n" (first: builds the index): 44 ms (≈0.17 s ×4)   runs 50, 44, 38
+  keystroke "ne": 15 ms (≈0.06 s ×4)   runs 16, 12, 15
+  keystroke "neo": 9 ms (≈0.04 s ×4)   runs 9, 11, 9
+  keystroke "neon": 10 ms (≈0.04 s ×4)   runs 10, 8, 10
+  reopen Search, "neon" (index kept): 11 ms (≈0.04 s ×4)
+  after a quick water change, "neon" (index rebuilt): 19 ms (≈0.07 s ×4)   (water change tapped: true)
+  app JS only: searchModel cold (index build + filter) 7 ms (≈0.03 s ×4); warm (filter only) 0 ms (≈0.00 s ×4)
+  "neon" matches 46; results start: "LivestockNeon Tetra 33 · Tank 001Neon Tetra 33 · Tank 003LogOct 25 · Tank 003 · "
+
+20 tanks, 5000 entries (3 runs, median; loads 1.50 0.61 0.24 | 1.54 0.63 0.25 | 1.66 0.67 0.26)
+  keystroke "n" (first: builds the index): 97 ms (≈0.39 s ×4)   runs 94, 117, 97
+  keystroke "ne": 23 ms (≈0.09 s ×4)   runs 24, 23, 19
+  keystroke "neo": 15 ms (≈0.06 s ×4)   runs 15, 15, 14
+  keystroke "neon": 14 ms (≈0.05 s ×4)   runs 16, 14, 13
+  reopen Search, "neon" (index kept): 12 ms (≈0.05 s ×4)
+  after a quick water change, "neon" (index rebuilt): 49 ms (≈0.19 s ×4)   (water change tapped: true)
+  app JS only: searchModel cold (index build + filter) 31 ms (≈0.12 s ×4); warm (filter only) 3 ms (≈0.01 s ×4)
+  "neon" matches 126; results start: "LivestockNeon Tetra 18 · Tank 001Neon Tetra 37 · Tank 003Neon Tetra 37 · Tank 00"
+
+50 tanks, 20000 entries (3 runs, median; loads 1.70 0.72 0.28 | 1.89 0.77 0.30 | 1.98 0.81 0.31)
+  keystroke "n" (first: builds the index): 201 ms (≈0.80 s ×4)   runs 177, 201, 205
+  keystroke "ne": 34 ms (≈0.14 s ×4)   runs 33, 35, 34
+  keystroke "neo": 19 ms (≈0.08 s ×4)   runs 18, 20, 19
+  keystroke "neon": 18 ms (≈0.07 s ×4)   runs 17, 18, 18
+  reopen Search, "neon" (index kept): 22 ms (≈0.09 s ×4)
+  after a quick water change, "neon" (index rebuilt): 129 ms (≈0.51 s ×4)   (water change tapped: true)
+  app JS only: searchModel cold (index build + filter) 127 ms (≈0.51 s ×4); warm (filter only) 3 ms (≈0.01 s ×4)
+  "neon" matches 178; results start: "LivestockNeon Tetra 33 · Tank 001Neon Tetra 39 · Tank 002Neon Tetra 28 · Tank 00"
+
+200 tanks, 50000 entries (3 runs, median; loads 3.33 1.21 0.46 | 3.20 1.26 0.48 | 3.01 1.28 0.50)
+  keystroke "n" (first: builds the index): 631 ms (≈2.52 s ×4)   runs 675, 441, 631
+  keystroke "ne": 200 ms (≈0.80 s ×4)   runs 291, 111, 200
+  keystroke "neo": 74 ms (≈0.30 s ×4)   runs 74, 71, 130
+  keystroke "neon": 136 ms (≈0.55 s ×4)   runs 147, 72, 136
+  reopen Search, "neon" (index kept): 81 ms (≈0.33 s ×4)
+  after a quick water change, "neon" (index rebuilt): 459 ms (≈1.84 s ×4)   (water change tapped: true)
+  app JS only: searchModel cold (index build + filter) 320 ms (≈1.28 s ×4); warm (filter only) 7 ms (≈0.03 s ×4)
+  "neon" matches 975; results start: "LivestockNeon Tetra 18 · Tank 001Neon Tetra 37 · Tank 003Neon Tetra 37 · Tank 00"

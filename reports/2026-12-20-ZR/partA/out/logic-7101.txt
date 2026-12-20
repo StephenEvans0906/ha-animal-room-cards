@@ -1,0 +1,8 @@
+seed 7122: FAIL at step 1636: replay planted-20 7/Amano: shows 10, 5 entries replay to 7 [2026-07-17 added 1, 2026-07-21 loss 5, 2026-07-22 loss 2, 2026-08-05 birth 14, 2026-08-11 loss 7]
+    1631 edit loss Betta {"date":"2026-08-01"}: Only 0 Betta On 2026-08-01
+    1632 log added Otocinclus 2 on Display 2: 2026-08-13 · Display 2 · Added · Otocinclus · 2
+    1633 log added Guppies 13 on qt-2 5 dated 2026-07-15: 2026-07-15 · qt-2 5 · Added · Guppies · 13
+    1634 log added neon 1 on planted-20 2 dated 2026-08-01: 2026-08-01 · planted-20 2 · Added · neon · 1
+    1635 edit added Betta {"tankId":"planted-20-5-2"}: ok
+    1636 remove 2026-07-20 added Betta 3 (move in, pair): ok
+TOTAL 88637 logic steps in 30 sessions, 477 s; failures: {"replay planted-# #/Amano: shows #, # ent":[7122]}; known findings hit (session went on): {}

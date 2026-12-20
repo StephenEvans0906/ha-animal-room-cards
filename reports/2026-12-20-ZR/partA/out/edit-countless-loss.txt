@@ -1,0 +1,6 @@
+log toast: ✅ Logged: Sat, Dec 19 · Living Room 40 · Loss · Neon Tetra · Count Not Changed
+edit toast: ✅ Saved: Sat, Dec 19 · Living Room 40 · Loss · Neon Tetra · 2 · Neon Tetra Now 10
+edited Loss as stored: {"id":"app-1797730001207","tankId":"living-room-40","type":"loss","date":"2026-12-19","sortKey":1797730001207,"ts":1797730001207,"source":"app","updated":1797730001690,"v":1,"what":"Neon Tetra","fx":{"tank":"living-room-40"},"count":2,"row":"Neon Tetra","rid":"r-living-room-40-neontetra"}
+Neon Tetra count: 10 (expected 10 = Added 12 - Loss 2)
+fish_recount: true changes: none (row stays 10)
+PASS

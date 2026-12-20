@@ -1,0 +1,29 @@
+ 1 phone  done toHA=1 toPhone=2  toast ""
+      HA p1-tank: Neon 15, Guppy 11 | gone [] goneAt {}
+ 2 phone2 done toHA=1 toPhone=0  toast ""
+      HA p1-tank: Neon 15, Guppy 6 | gone [] goneAt {}
+ 3 phone  done toHA=0 toPhone=1  toast "Recounted Guppy In P1 Tank ~1: 6 → 11"
+      HA p1-tank: Neon 15, Guppy 6 | gone [] goneAt {}
+ 4 phone2 done toHA=0 toPhone=0  toast ""
+      HA p1-tank: Neon 15, Guppy 6 | gone [] goneAt {}
+ 5 phone  done toHA=1 toPhone=0  toast ""
+      HA p1-tank: Neon 15, Guppy 11 | gone [] goneAt {}
+ 6 phone2 done toHA=0 toPhone=1  toast "Recounted Guppy In P1 Tank ~1: 11 → 6"
+      HA p1-tank: Neon 15, Guppy 11 | gone [] goneAt {}
+ 7 phone  done toHA=0 toPhone=0  toast ""
+      HA p1-tank: Neon 15, Guppy 11 | gone [] goneAt {}
+ 8 phone2 done toHA=1 toPhone=0  toast ""
+      HA p1-tank: Neon 15, Guppy 6 | gone [] goneAt {}
+ 9 phone  done toHA=0 toPhone=1  toast "Recounted Guppy In P1 Tank ~1: 6 → 11"
+      HA p1-tank: Neon 15, Guppy 6 | gone [] goneAt {}
+10 phone2 done toHA=0 toPhone=0  toast ""
+      HA p1-tank: Neon 15, Guppy 6 | gone [] goneAt {}
+11 phone  done toHA=1 toPhone=0  toast ""
+      HA p1-tank: Neon 15, Guppy 11 | gone [] goneAt {}
+12 phone2 done toHA=0 toPhone=1  toast "Recounted Guppy In P1 Tank ~1: 11 → 6"
+      HA p1-tank: Neon 15, Guppy 11 | gone [] goneAt {}
+13 phone  done toHA=0 toPhone=0  toast ""
+      HA p1-tank: Neon 15, Guppy 11 | gone [] goneAt {}
+14 phone2 done toHA=1 toPhone=0  toast ""
+      HA p1-tank: Neon 15, Guppy 6 | gone [] goneAt {}
+6 HA writes in 14 syncs; STILL LOOPS

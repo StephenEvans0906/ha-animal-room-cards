@@ -1,0 +1,21 @@
+Q5b before: Neon=8, Guppy=8
+Q5b after swap: Guppy=8, Neon=8
+Q5b recount: Guppy=8, Neon=8
+ok   Q5b Guppy(old Neon): got 8 want 8
+ok   Q5b Neon(old Guppy): got 8 want 8
+Q5c: Cardinal=8 ["Neon","Tetra"]
+ok   Q5c Cardinal: got 8 want 8
+BAD  Q5c delete Added 10: got 0 want "none"
+   -> Cardinal=0
+Q4c one save, delete the Count: Neon=4
+Q4c two saves, delete the Count: Neon=4
+Q6 rows: Neon Prime=7
+ok   Q6 total: got 7 want 7
+Q7 rows:  gone: ["r-a-neon","app-1797300001000"]
+Q8 to B: false Only 0 Neon On 2026-12-14 A: Neon=7 B: Neon=5 rid r-a-neon
+Q8 back: true  A: Neon=7 B: Neon=5
+Q8 what Guppy (Loss, no Guppy row): false No Guppy In A Neon=7
+Q8 recount: A: Neon=7 B: Neon=5
+Q9 edit removed row's Added: true Neon=10
+Q9 what->Neon: true Neon=16
+Q9 what->Guppy again: true Neon=10, Guppy=6 gone ["r-a-guppy"]

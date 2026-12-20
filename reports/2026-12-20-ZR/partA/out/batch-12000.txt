@@ -1,0 +1,14 @@
+seed 12000: 300 steps, 53 s, ok
+seed 12001: 300 steps, 48 s, ok
+seed 12002: 300 steps, 46 s, ok
+seed 12003: 300 steps, 42 s, ok
+seed 12004: 300 steps, 43 s, ok
+seed 12005: 300 steps, 43 s, ok
+seed 12006: 300 steps, 42 s, ok
+seed 12007: 300 steps, 43 s, ok
+seed 12008: 300 steps, 38 s, ok
+seed 12009: 300 steps, 40 s, ok
+seed 12010: 300 steps, 44 s, ok
+seed 12011: 180 steps, 24 s, FAIL step 179 editTank: [rid,replay,orphan] planted 20 / Guppy: two rows share row id r-qt-45-guppies
+TOTAL 3480 steps in 12 sessions, 506 s; failures by invariant: {"rid/editTank":[12011]}
+actions: {"editEntry":{"n":305,"skip":39},"money":{"n":46,"skip":0},"logLivestock":{"n":722,"skip":12},"purchase":{"n":95,"skip":0},"importBack":{"n":16,"skip":4},"undo":{"n":253,"skip":177},"editTank":{"n":259,"skip":3},"day":{"n":95,"skip":0},"sale":{"n":132,"skip":0},"deleteEntry":{"n":217,"skip":29},"move":{"n":261,"skip":8},"treat":{"n":75,"skip":0},"addTank":{"n":181,"skip":15},"logOther":{"n":258,"skip":2},"archive":{"n":72,"skip":0},"importNew":{"n":19,"skip":3},"restart":{"n":63,"skip":0},"plants":{"n":55,"skip":18},"supply":{"n":122,"skip":0},"roundTrip":{"n":51,"skip":0},"export":{"n":27,"skip":0},"rackwc":{"n":24,"skip":14},"search":{"n":44,"skip":0},"photo":{"n":61,"skip":20},"undoImport":{"n":27,"skip":8}}

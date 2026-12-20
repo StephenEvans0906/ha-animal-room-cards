@@ -1,0 +1,9 @@
+seed 26: 6 steps: ok
+  skips: {"editEntry: no tank (added one)":1}
+  actions: editEntry 1/2, addTank 1/1, archive 2/2, move 1/1
+    0 editEntry (skipped: no tank (added one)) → ✅ Added Betta 5
+    1 addTank → ✅ Added Display 0 · 3 Added Entries
+    2 archive → ✅ Archived Betta 5
+    3 archive → ✅ Unarchived Betta 5
+    4 move → ✅ Moved 1 Neon Tetra To Betta 5
+    5 editEntry → ✅ Saved: Fri, May 1 · Betta 5 · Moved In · Neon Tetra · 5 · Neon Tetra Now 5 In Betta 5 · Neon Tetra Now 5 In 

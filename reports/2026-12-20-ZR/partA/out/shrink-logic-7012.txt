@@ -1,0 +1,28 @@
+seed 7012: shrunk to 26 steps:
+  0 addTank qt-2
+  1 log count Otocinclus 5 on qt-2: 2026-05-01 · qt-2 · Count · Otocinclus · 5
+  2 addTank Planted 20 4
+  3 log added Neon Tetra 1 on Planted 20 4: 2026-05-01 · Planted 20 4 · Added · Neon Tetra · 1
+  4 log added Guppies 14 on Planted 20 4: 2026-05-01 · Planted 20 4 · Added · Guppies · 14
+  5 log added Otocinclus 8 on qt-2: 2026-05-01 · qt-2 · Added · Otocinclus · 8
+  6 log count Cherry Shrimp 0 on Planted 20 4: 2026-05-01 · Planted 20 4 · Count · Cherry Shrimp · 0
+  7 log birth Guppies 4 on Planted 20 4: 2026-05-01 · Planted 20 4 · Birth · Guppies · 4
+  8 edit tank Planted 20 4: rename Guppies → Otocinclus: ok
+  9 addTank Planted 20 1
+  10 addTank QT 7
+  11 addTank Planted 20 3
+  12 move 2 neon QT 7 → Planted 20 4: ok
+  13 log added Guppies 2 on Planted 20 4: 2026-05-02 · Planted 20 4 · Added · Guppies · 2
+  14 log count Betta 9 on Planted 20 4: 2026-05-02 · Planted 20 4 · Count · Betta · 9
+  15 move 2 Neon Planted 20 3 → QT 7: ok
+  16 log added Cherry Shrimp 14 on Planted 20 4 dated 2026-04-27: 2026-04-27 · Planted 20 4 · Added · Cherry Shrimp · 14
+  17 log count Amano 0 on Planted 20 1: 2026-05-02 · Planted 20 1 · Count · Amano · 0
+  18 remove 2026-05-01 added Guppies 14: ok
+  19 addTank QT
+  20 log count neon 5 on QT 7 dated 2026-04-09: 2026-04-09 · QT 7 · Count · neon · 5
+  21 log count Betta 14 on Planted 20 4: 2026-05-02 · Planted 20 4 · Count · Betta · 14
+  22 log added Amano 1 on Planted 20 1: 2026-05-02 · Planted 20 1 · Added · Amano · 1
+  23 remove 2026-05-01 count Otocinclus 5: ok
+  24 log count Neon 12 on Planted 20 3: 2026-05-02 · Planted 20 3 · Count · Neon · 12
+  25 edit birth Guppies {"what":"Guppy"}: ok
+  FAIL: replay Planted 20 4/Otocinclus: shows 4, 0 entries replay to 0 []

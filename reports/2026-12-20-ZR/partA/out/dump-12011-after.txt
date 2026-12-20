@@ -1,0 +1,218 @@
+0 editEntry (skipped: no tank (added one)) → ⚠️ Water Change Every (Days) Must Be A Whole Number
+1 logLivestock (skipped: no tank (added one)) → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Added Betta 5
+2 supply → ✅ Added Filter Floss
+3 editTank → ✅ Saved Betta 5 · 1 Added Entry
+4 deleteEntry → 🗑️ Deleted: Fri, May 1 · Betta 5 · Added · Amano · 21 · Tank Put Back
+5 move (skipped: no tank (added one)) → ✅ Added QT 45 · 1 Added Entry
+6 editEntry (skipped: nothing to edit)
+7 importBack (skipped: no backup yet)
+8 logOther → ✅ Logged: Fri, May 1 · Betta 5 · Water Change · 20%
+9 purchase → ✅ Logged: Fri, May 1 · QT 45 · Added · Guppies · 1 · $5
+10 undo → ↩️ Undone: Fri, May 1 · QT 45 · Added · Guppies · 1 · $5 · Tank Put Back
+11 export → ✅ Shared siphon-backup-2026-05-01.json
+12 undo (skipped: no undo)
+13 editTank → No Changes
+14 logLivestock → ✅ Logged: Fri, May 1 · QT 45 · Loss · Betta · 1 · No Livestock Count Changed
+15 photo (skipped: no photo)
+16 sale → ✅ Logged: Fri, May 1 · Betta 5 · Sale · Betta · 8 · $0
+17 editTank → No Changes
+18 addTank → ⚠️ Paid For Blue Dream Neocaridina Needs A Count
+19 move → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ⚠️ Only 2 Guppies In QT 45
+20 photo (skipped: no photo) → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes
+21 editEntry → ⚠️ Percent Can't Be Empty
+22 undo (skipped: no undo)
+23 logLivestock → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Logged: Fri, May 1 · QT 45 · Count · Guppies · 8
+24 logOther → ✅ Logged: Fri, May 1 · Betta 5 · Water Change · 20%
+25 editEntry → ✅ Saved: Fri, Apr 17 · Betta 5 · Sale · Betta · 8 · $0
+26 sale → ⚠️ Total Received Must Be A Number
+27 deleteEntry → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | 🗑️ Deleted: Fri, May 1 · QT 45 · Added · Guppies · 2 · Guppies Count Kept: A Later Count Sets It
+28 logLivestock → ✅ Logged: Fri, May 1 · QT 45 · Added · Blue Dream Neocaridina · 11 · Blue Dream Neocaridina Added To This Tank
+29 logLivestock → ✅ Logged: Mon, Apr 6 · Betta 5 · Loss · Neon · 5 · No Livestock Count Changed
+30 move → ⚠️ Quarantine Isn't Finished (3 Days Left). Move Anyway? | ✅ Moved 1 Blue Dream Neocaridina To Betta 5
+31 logLivestock → ✅ Logged: Fri, Apr 24 · QT 45 · Added · Guppies · 7 · Count Left As Is (Counted Fri, May 1)
+32 purchase → ✅ Logged: Fri, May 1 · QT 45 · Added · Guppies · 2 · $5
+33 sale → ⚠️ Total Received Must Be A Number
+34 logLivestock → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ⚠️ Enter The Price
+35 editTank → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Saved Betta 5
+36 move → ⚠️ Quarantine Isn't Finished (3 Days Left). Move Anyway?
+37 logLivestock → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Logged: Fri, May 1 · Betta 5 · Added · neon · 21 · neon Added To This Tank's Livestock
+38 day
+39 move → ⚠️ Only 10 Blue Dream Neocaridina In QT 45
+40 archive → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Archived Betta 5
+41 logOther → ✅ Logged: Mon, May 4 · QT 45 · Trim
+42 deleteEntry → 🗑️ Deleted: Fri, May 1 · QT 45 · Added · Guppies · 2 · $5 · Guppies Now 8
+43 logLivestock → ✅ Logged: Fri, Apr 10 · QT 45 · Added · Guppies · 26 · Count Left As Is (Counted Fri, May 1)
+44 addTank → ✅ Added Rack B
+45 logLivestock → ⚠️ How Many Must Be At Least 1
+46 logOther → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ⚠️ Type The Note First
+47 logLivestock → ✅ Logged: Mon, May 4 · QT 45 · Added · Blue Dream Neocaridina · 9
+48 logLivestock → ✅ Logged: Mon, May 4 · Rack B · Birth · Guppy · 3 · No Livestock Count Changed
+49 restart
+50 logLivestock → ✅ Logged: Mon, May 4 · QT 45 · Count · Guppies · 6
+51 supply → ⚠️ Filter Floss is already in Supplies
+52 logLivestock → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Logged: Mon, May 4 · Rack B · Added · Corydoras · 9 · Corydoras Added To This Tank's Livestock
+53 logLivestock → ✅ Logged: Mon, May 4 · Rack B · Sale · Corydoras · 2 · $12.50
+54 logLivestock → ✅ Logged: Mon, May 4 · Rack B · Count · Corydoras · 3
+55 logLivestock → ✅ Logged: Mon, May 4 · QT 45 · Count · Blue Dream Neocaridina · 11
+56 treat → ⚠️ Days Must Be A Whole Number
+57 logLivestock → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Logged: Thu, Apr 9 · Rack B · Count · Betta · 3 · Betta Added To This Tank's Livestock
+58 logLivestock → ✅ Logged: Mon, May 4 · Rack B · Count · Corydoras · 8
+59 logLivestock → ✅ Logged: Mon, May 4 · QT 45 · Added · Blue Dream Neocaridina · 5
+60 deleteEntry → 🗑️ Deleted: Fri, May 1 · Betta 5 · Water Change · 20%
+61 logOther → ✅ Logged: Mon, May 4 · QT 45 · Fed
+62 deleteEntry → 🗑️ Deleted: Fri, May 1 · Betta 5 · Water Change · 20%
+63 editEntry → ✅ Saved: Fri, Apr 17 · Rack B · Count · Corydoras · 3
+64 editEntry → ✅ Saved: Mon, May 4 · Rack B · Sale · Corydoras · 1 · $12.50
+65 move → ⚠️ Only 8 Corydoras In Rack B
+66 move → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Moved 1 Guppies To Rack B
+67 move → ⚠️ Enter How Many To Move
+68 logLivestock → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Logged: Mon, May 4 · Rack B · Added · Corydoras · 27
+69 treat → ⚠️ Days Must Be A Whole Number
+70 addTank → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Added QT 64 · 3 Added Entries
+71 logOther → ✅ Logged: Mon, May 4 · Rack B · Water Change · 50%
+72 sale → ⚠️ Total Received Must Be A Number
+73 move → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ⚠️ Only 5 Guppies In QT 45
+74 deleteEntry → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | 🗑️ Deleted: Mon, May 4 · QT 64 · Added · Otocinclus · 11 · Tank Put Back
+75 day
+76 editTank → No Changes
+77 rackwc (skipped: no rack)
+78 undo (skipped: no undo)
+79 sale → ⚠️ Total Received Must Be A Number
+80 editTank → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ⚠️ "Guppy" is in the livestock list twice. Put them on one row.
+81 editTank → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Saved Betta 5
+82 editTank → ⚠️ "Guppy" is in the livestock list twice. Put them on one row.
+83 logLivestock → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Logged: Mon, Apr 27 · QT 45 · Birth · Guppies · 7 · Count Left As Is (Counted Mon, May 4)
+84 sale → ⚠️ Choose What You Sold
+85 move → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ⚠️ Quarantine Isn't Finished (25 Days Left). Move Anyway?
+86 editTank → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | Removed Salvinia (Saved When You Tap Save) | ⚠️ Count For Betta Can't Be Negative
+87 editEntry → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ⚠️ A Move's Tank, Type Or Animal Can't Be Changed: Delete The Move And Move Again
+88 editEntry → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | No Changes
+89 addTank → ⚠️ "Otocinclus" is in the livestock list twice. Put them on one row.
+90 logLivestock → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Logged: Thu, May 7 · QT 64 · Loss · Neon Tetra · 1
+91 deleteEntry → 🗑️ Deleted: Mon, May 4 · Rack B · Birth · Guppy · 3
+92 logLivestock → ⚠️ Only 0 Blue Dream Neocaridina On Mon, Apr 13: Check The Date
+93 treat → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Logged: Thu, May 7 · QT 45 · Treatment · Ich-X · 7 Days · Dosed · 5
+94 editTank → Removed Java Fern (Saved When You Tap Save) | ✅ Saved Rack B
+95 photo (skipped: no photo)
+96 sale → ✅ Logged: Thu, May 7 · General · Sale · Otocinclus · 28 · $20
+97 editEntry → ✅ Saved: Fri, May 1 · QT 45 · Added · Blue Dream Neocaridina · 16 · $3
+98 editTank → ✅ Saved QT 64 · 1 Added Entry
+99 roundTrip → ✅ Shared siphon-backup-2026-05-07.json
+100 logLivestock → ⚠️ Count Must Be 0 To 100,000
+101 logLivestock → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Logged: Thu, May 7 · Rack B · Added · Otocinclus · 9
+102 logOther → ✅ Logged: Thu, May 7 · QT 45 · Berried · 7
+103 logLivestock → ✅ Logged: Thu, May 7 · QT 64 · Count · Corydoras · 4 · Corydoras Added To This Tank's Livestock
+104 logLivestock → ✅ Logged: Thu, May 7 · QT 64 · Birth · Corydoras · 19
+105 editTank → ✅ Saved Betta 5 · Count Logged
+106 logOther → ⚠️ pH 78 Is Not Possible (0 To 14)
+107 logLivestock → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Logged: Thu, May 7 · QT 64 · Count · Blue Dream Neocaridina · 12
+108 treat → ⚠️ Days Must Be A Whole Number
+109 importBack → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes
+110 move → ⚠️ Only 2 Guppies In QT 45
+111 logLivestock → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Logged: Thu, May 7 · Betta 5 · Added · Guppy · 6 · Guppy Added To This Tank's Livestock
+112 logLivestock → ⚠️ Count Must Be A Whole Number
+113 editTank → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | No Changes
+114 purchase → ✅ Logged: Thu, May 7 · General · Purchase · Easy Green · 2 · $5 · ⚠️ Not added to Supplies: no supply matches 
+115 editTank → ✅ Saved Betta 5 · Count Logged · 1 Added Entry
+116 sale → ⚠️ Total Received Must Be A Number
+117 logLivestock → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Logged: Sat, Apr 18 · QT 45 · Birth · Guppies · 10
+118 editTank → ✅ Saved QT 45 · Count Logged
+119 logLivestock → ✅ Logged: Thu, May 7 · QT 45 · Count · Guppies · 2
+120 undo → ↩️ Undone: Thu, May 7 · QT 45 · Count · Guppies · 2 · Tank Put Back
+121 treat → ✅ Logged: Thu, May 7 · Betta 5 · Treatment · Ich-X · 3 Days · Dosed · 5
+122 editTank → ✅ Saved planted 20 · Count Logged
+123 logLivestock → ✅ Logged: Thu, May 7 · Betta 5 · Added · Guppy · 8
+124 photo (skipped: no photo)
+125 roundTrip → ✅ Shared siphon-backup-2026-05-07.json
+126 move → ⚠️ Only 10 Guppies On Fri, Apr 24: Check The Date
+127 day → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes
+128 sale → ✅ Logged: Wed, Apr 15 · Betta 5 · Sale · Ramshorn · 7 · $0
+129 addTank → ⚠️ Paid For Cherry Shrimp Must Be A Number
+130 addTank → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ⚠️ "Pleco" is in the livestock list twice. Put them on one row.
+131 undo (skipped: no undo)
+132 sale → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ⚠️ Enter The Total Received
+133 restart
+134 deleteEntry → 🗑️ Deleted: Thu, May 7 · Betta 5 · Added · Guppy · 6 · Guppy Count Kept: A Later Count Sets It
+135 editEntry → ⚠️ That Date Is In The Future
+136 logLivestock → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Logged: Wed, May 6 · planted 20 · Sale · Guppies · 11 · $12.50 · Count Left As Is (Counted Thu, May 7) · Cou
+137 supply → ✅ Filter Floss: 1.5 | ✅ Filter Floss: 0.5 | ✅ Filter Floss: 0
+138 plants → ✅ Logged: Fri, May 8 · Betta 5 · Trim · Java Fern
+139 deleteEntry → 🗑️ Deleted: Fri, May 1 · QT 45 · Added · Guppies · 2 · Guppies Count Kept: A Later Count Sets It
+140 sale → ✅ Logged: Fri, May 8 · planted 20 · Sale · Guppies · 5 · $5.50
+141 logLivestock → ✅ Logged: Fri, May 8 · Betta 5 · Sale · Ramshorn · 6 · $0 · No Livestock Count Changed
+142 deleteEntry → 🗑️ Deleted: Thu, May 7 · Betta 5 · Count · Guppy · 13 · Guppy Now 8
+143 supply → ✅ Filter Floss: 1 | ✅ Filter Floss: 2
+144 move → ⚠️ Quarantine Isn't Finished (27 Days Left). Move Anyway? | ✅ Moved 1 Guppy To planted 20
+145 plants → ✅ Logged: Fri, May 8 · Betta 5 · Trim · Anubias, Rotala
+146 editTank → ⚠️ "Guppy" is in the livestock list twice. Put them on one row.
+147 logLivestock → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Logged: Fri, May 8 · planted 20 · Added · Guppies · 5
+148 deleteEntry → 🗑️ Deleted: Thu, May 7 · planted 20 · Count · Guppies · 5
+149 restart
+150 move → ⚠️ Enter How Many To Move
+151 logOther → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ⚠️ Percent Must Be A Whole Number
+152 plants (skipped: no plants) → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes
+153 editEntry → ✅ Saved: Sat, Apr 18 · planted 20 · Count · Guppies · 10
+154 undo (skipped: no undo)
+155 editTank → ⚠️ "Guppy" is in the livestock list twice. Put them on one row.
+156 treat → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Logged: Fri, May 8 · Betta 5 · Dose · Ich-X · 5
+157 logLivestock → ⚠️ Enter The Price
+158 purchase → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Logged: Fri, May 8 · Betta 5 · Purchase · Filter Floss · 1 · $12.99 · Supplies +1 (Filter Floss)
+159 logOther → ⚠️ Temp Must Be A Number
+160 undo (skipped: no undo)
+161 logOther → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Logged: Fri, May 8 · planted 20 · Trim · Rotala
+162 treat → ✅ Course Ended
+163 addTank → ✅ Added Shrimp 10 · 3 Added Entries
+164 treat → ⚠️ Days Must Be 1 To 3,650
+165 logOther → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Logged: Fri, May 8 · planted 20 · Filter Clean
+166 day
+167 money
+168 day
+169 editEntry → No Changes
+170 logLivestock → ✅ Logged: Tue, May 12 · Shrimp 10 · Loss · Betta · 5
+171 undo → ↩️ Undone: Tue, May 12 · Shrimp 10 · Loss · Betta · 5 · Tank Put Back
+172 supply → No Changes
+173 sale → ⚠️ Only 5 Guppies In planted 20
+174 purchase → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ⚠️ Enter The Total Paid
+175 deleteEntry → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | 🗑️ Deleted: Fri, May 8 · Betta 5 · Trim · Anubias, Rotala
+176 move → ⚠️ Only 8 Corydoras In Betta 5
+177 logOther → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Logged: Tue, May 12 · planted 20 · Filter Clean · FX4
+178 undo → ↩️ Undone: Tue, May 12 · planted 20 · Filter Clean · FX4 · Tank Put Back
+179 editTank → ✅ Saved planted 20 · 1 Added Entry
+[rid] planted 20 / Guppy: two rows share row id r-qt-45-guppies
+[replay] planted 20 / Guppy: shows 1, its 5 log entries replay to 5 [2026-04-18 count 10, 2026-05-06 sale 11, 2026-05-07 count 1, 2026-05-08 sale 5, 2026-05-08 added 5]
+[orphan] planted 20: 1 entries (2026-05-08 added Guppy 1) belong to row r-qt-45-guppy, which is not on the tank and not recorded as removed
+TANK Betta 5 betta-5 gone=[]
+   Guppy: 7 base={"rid":"r-betta-5-guppy","n":null,"ids":[],"not":[],"made":true}
+   Corydoras: 8 base={"rid":"r-betta-5-corydoras","n":null,"ids":[],"not":[],"made":true}
+TANK planted 20 qt-45 gone=[]
+   Otocinclus: 5 base={"rid":"r-qt-45-guppies","n":null,"ids":[],"not":[],"made":true,"names":["Guppies"]}
+   Guppy: 1 base={"rid":"r-qt-45-guppies","n":null,"ids":[],"not":[],"made":true}
+   Neon Tetra: 5 base={"rid":"r-qt-45-neontetra","n":null,"ids":[],"not":[],"made":true}
+TANK Shrimp 10 shrimp-10 gone=[]
+   Nerite Snail: 5 base={"rid":"r-shrimp-10-neritesnail","n":null,"ids":[],"not":[],"made":true}
+   Betta: 24 base={"rid":"r-shrimp-10-betta","n":null,"ids":[],"not":[],"made":true}
+   Neon Tetra: 11 base={"rid":"r-shrimp-10-neontetra","n":null,"ids":[],"not":[],"made":true}
+LOG 2026-05-01 wc undefined undefined rid=undefined tank=betta-5 ts=1777651915775 note= fx=undefined
+LOG 2026-05-07 expense Easy Green 2 rid=undefined tank=null ts=1778185388493 note= fx=undefined
+LOG 2026-05-07 added Corydoras 8 rid=r-betta-5-corydoras tank=betta-5 ts=1778185396404 note= fx={"row":"Corydoras","to":8,"made":true,"tank":"betta-5"}
+LOG 2026-04-18 count Guppies 10 rid=r-qt-45-guppies tank=qt-45 ts=1778185409537 note= fx={"row":"Guppies","to":12,"from":2,"made":true,"tank":"qt-45"}
+LOG 2026-05-07 count Guppies 1 rid=r-qt-45-guppies tank=qt-45 ts=1778185415412 note=Changed in Edit Tank (was 12) fx={"tank":"qt-45"}
+LOG 2026-05-07 treat Ich-X undefined rid=undefined tank=betta-5 ts=1778185430933 note= fx=undefined
+LOG 2026-05-07 added Guppy 8 rid=r-betta-5-guppy tank=betta-5 ts=1778185444013 note= fx={"row":"Guppy","to":21,"from":13,"made":true,"tank":"betta-5"}
+LOG 2026-04-15 sale Ramshorn 7 rid=undefined tank=betta-5 ts=1778282673486 note= fx={"tank":"betta-5"}
+LOG 2026-05-06 sale Guppies 11 rid=r-qt-45-guppies tank=qt-45 ts=1778282742194 note= fx={"tank":"qt-45"}
+LOG 2026-05-08 trim Java Fern undefined rid=undefined tank=betta-5 ts=1778282754195 note= fx=undefined
+LOG 2026-05-08 sale Guppies 5 rid=r-qt-45-guppies tank=qt-45 ts=1778282766867 note= fx={"row":"Guppies","to":0,"from":5,"made":true,"tank":"qt-45"}
+LOG 2026-05-08 sale Ramshorn 6 rid=undefined tank=betta-5 ts=1778282770302 note= fx={"tank":"betta-5"}
+LOG 2026-05-08 loss Guppy 1 rid=r-betta-5-guppy tank=betta-5 ts=1778282790180 note=Moved to planted 20 fx={"row":"Guppy","to":7,"from":8,"made":true,"tank":"betta-5"}
+LOG 2026-05-08 added Guppy 1 rid=r-qt-45-guppy tank=qt-45 ts=1778282790181 note=Moved from Betta 5 fx={"row":"Guppy","to":1,"made":true,"tank":"qt-45"}
+LOG 2026-05-08 added Guppies 5 rid=r-qt-45-guppies tank=qt-45 ts=1778282815002 note= fx={"row":"Guppies","to":5,"from":0,"made":true,"tank":"qt-45"}
+LOG 2026-05-08 dose Ich-X undefined rid=undefined tank=betta-5 ts=1778282867491 note= fx=undefined
+LOG 2026-05-08 expense Filter Floss 1 rid=undefined tank=betta-5 ts=1778282879694 note= fx=undefined
+LOG 2026-05-08 trim Rotala undefined rid=undefined tank=qt-45 ts=1778282896463 note= fx=undefined
+LOG 2026-05-08 note undefined undefined rid=undefined tank=betta-5 ts=1778282902329 note=Ended Ich-X Early fx=undefined
+LOG 2026-05-08 added Nerite Snail 5 rid=r-shrimp-10-neritesnail tank=shrimp-10 ts=1778282909289 note= fx={"row":"Nerite Snail","to":5,"made":true,"tank":"shrimp-10"}
+LOG 2026-05-08 added Betta 24 rid=r-shrimp-10-betta tank=shrimp-10 ts=1778282909290 note= fx={"row":"Betta","to":24,"made":true,"tank":"shrimp-10"}
+LOG 2026-05-08 added Neon Tetra 11 rid=r-shrimp-10-neontetra tank=shrimp-10 ts=1778282909291 note= fx={"row":"Neon Tetra","to":11,"made":true,"tank":"shrimp-10"}
+LOG 2026-05-08 filter undefined undefined rid=undefined tank=qt-45 ts=1778282921485 note= fx={"gear":{"FX4":""},"on":"2026-05-08","tank":"qt-45"}
+LOG 2026-05-12 added Neon Tetra 5 rid=r-qt-45-neontetra tank=qt-45 ts=1778642999600 note= fx={"row":"Neon Tetra","to":5,"made":true,"tank":"qt-45"}

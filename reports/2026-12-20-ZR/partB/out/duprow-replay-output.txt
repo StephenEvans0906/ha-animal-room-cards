@@ -1,0 +1,10 @@
+before: HA Guppy 5 [r-p2-tank-neon], Platy 9 [r-p2-tank-guppy]
+        phone Guppy 5 [r-p2-tank-neon], Platy 9 [r-p2-tank-guppy]
+        phone2 Neon 7 [r-p2-tank-neon], Guppy 2 [r-p2-tank-guppy], Platy 2 [r-p2-tank-platy]
+  phone2 sync: toast "↩️ After Sync: Recounted Guppy In P1 Tank: 2 → 10 · Recounted Neon In P2 Tank ~9: 7 → 6 · Recounted Guppy In P2 Tank ~9: 2 → 7"
+  phone sync: toast "↩️ After Sync: Recounted Guppy In P1 Tank: 13 → 10 · Renamed Neon To Guppy In P2 Tank ~9 · Kept The Name Guppy In P2 Tank ~9: Platy Is Taken"
+after:  HA Guppy 7 [r-p2-tank-neon], Guppy 7 [r-p2-tank-guppy], Platy 2 [r-p2-tank-platy]
+        phone Guppy 7 [r-p2-tank-neon], Guppy 7 [r-p2-tank-guppy], Platy 2 [r-p2-tank-platy]
+        phone2 Guppy 7 [r-p2-tank-neon], Guppy 7 [r-p2-tank-guppy], Platy 2 [r-p2-tank-platy]
+        livestock entries on the tank by row id: {"r-p2-tank-neon":6,"r-p2-tank-guppy":7,"r-p2-tank-platy":2}
+FAILS two rows named guppy after the sync

@@ -1,0 +1,5 @@
+seed 22: 2 steps: ok
+  skips: {"logLivestock: no tank (added one)":1,"editTank: no tank (added one)":1}
+  actions: logLivestock 0/1, editTank 0/1
+    0 logLivestock (skipped: no tank (added one)) → ⚠️ Java Moss Is In The Plant List Twice: Give Each A Different Name
+    1 editTank (skipped: no tank (added one)) → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Added Tank 90g 1

@@ -1,0 +1,19 @@
+FAILS {"archived":true} kept, first sync with another device saving during it
+      first sync: done; Shelf in the phone's last-sync copy: false; change saved: true; last sync: done
+      after: HA archived=undefined, phone archived=undefined; Neon 6 (expected 6)
+FAILS {"archived":true} kept, first sync cut off after its writes (connection lost)
+      first sync: error (Couldn't read todo.fish_tanks in Home Assistant: Connection lost); Shelf in the phone's last-sync copy: false; change saved: true; last sync: done
+      after: HA archived=undefined, phone archived=undefined; Neon 6 (expected 6)
+ok    {"archived":true} kept, first sync plain
+      first sync: done; Shelf in the phone's last-sync copy: true; change saved: true; last sync: done
+      after: HA archived=true, phone archived=true; Neon 6 (expected 6)
+FAILS {"wcDays":3,"food":"repashy"} kept, first sync with another device saving during it
+      first sync: done; Shelf in the phone's last-sync copy: false; change saved: true; last sync: done
+      after: HA wcDays=7 food=flakes, phone wcDays=7 food=flakes; Neon 6 (expected 6)
+FAILS {"wcDays":3,"food":"repashy"} kept, first sync cut off after its writes (connection lost)
+      first sync: error (Couldn't read todo.fish_tanks in Home Assistant: Connection lost); Shelf in the phone's last-sync copy: false; change saved: true; last sync: done
+      after: HA wcDays=7 food=flakes, phone wcDays=7 food=flakes; Neon 6 (expected 6)
+ok    {"wcDays":3,"food":"repashy"} kept, first sync plain
+      first sync: done; Shelf in the phone's last-sync copy: true; change saved: true; last sync: done
+      after: HA wcDays=3 food=repashy, phone wcDays=3 food=repashy; Neon 6 (expected 6)
+4 case(s) FAIL

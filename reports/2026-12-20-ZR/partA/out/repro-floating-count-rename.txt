@@ -1,0 +1,7 @@
+1. Add tank D with Betta 5: ✅ Added D · 1 Added Entry [["Betta",5]]
+2. Log Birth Guppies 13: ✅ Logged: Fri, May 1 · D · Birth · Guppies · 13 · No Livestock Count Changed [["Betta",5]]
+3. Edit Entry: that Birth → Count: ✅ Saved: Fri, May 1 · D · Count · Guppies · 13 [["Betta",5]]
+4. Edit Tank: rename Betta → Guppies: ✅ Saved D [["Guppies",5]]
+5. Log Loss Guppies 1: ✅ Logged: Fri, May 1 · D · Loss · Guppies · 1 [["Guppies",12]]
+   log: ["2026-05-01 · D · Added · Betta · 5","2026-05-01 · D · Count · Guppies · 13","2026-05-01 · D · Loss · Guppies · 1"]
+RESULT: FAIL: Guppies 12 (expected 4): the Count 13 that changed no row was claimed by the renamed row

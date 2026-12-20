@@ -1,0 +1,3 @@
+App start → 200 tiles | 3926 | 1968 | 1127 | 647 | 184 | | parse:8 331ms, dstr:22 243ms, _buildModel:1481 219ms, nameKey:48 130ms, autoStamp:1029 97ms
+App start → 200 tiles | 3168 | 1725 | 753 | 474 | 216 | | parse:8 259ms, _buildModel:1481 235ms, dstr:22 223ms, nameKey:48 120ms, build:1485 93ms
+App start → 200 tiles | 3074 | 1671 | 699 | 461 | 243 | | parse:8 296ms, dstr:22 239ms, _buildModel:1481 217ms, nameKey:48 114ms, build:1485 92ms

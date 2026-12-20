@@ -1,0 +1,6 @@
+1. Add tank A with Neon 10: ✅ Added A · 1 Added Entry [["Neon",10]]
+2. Log Count Neon 6: ✅ Logged: Fri, May 1 · A · Count · Neon · 6 [["Neon",6]]
+3. Edit Entry: that Count → Note: ✅ Saved: Fri, May 1 · A · Note · Neon · 6 · Neon Now 10 [["Neon",10]]
+4. Log Added Neon 2: ✅ Logged: Fri, May 1 · A · Added · Neon · 2 [["Neon",12]]
+5. Delete the Note: 🗑️ Deleted: Fri, May 1 · A · Note · Neon · 6 [["Neon",12]]
+RESULT: ok (Neon 12)

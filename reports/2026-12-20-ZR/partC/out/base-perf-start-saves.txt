@@ -1,0 +1,17 @@
+Machine: Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, Node v22.23.5, TZ (default); load 5.33 4.20 2.10; factor ×4
+Data: 200 tanks, 50000 entries, 2000 plants, 100 supplies, 500 photos (77 MB); log.json 18.3 MB
+
+BROKEN App start: scripts run → 200 tank tiles                            2862.7 ms  ×4 ≈  11451 ms (runs 3661, 2788, 2863; load 5.76 4.33 2.17)
+BROKEN Main page render (cached model)                                     271.7 ms  ×4 ≈   1087 ms 
+BROKEN Model build from scratch (_model, cold)                             402.1 ms  ×4 ≈   1608 ms 
+ok     Reminder schedule (dueSchedule(14))                                   5.6 ms  ×4 ≈     22 ms 
+BROKEN Save: quick 💧 water change (tap → toast)                          2267.0 ms  ×4 ≈   9068 ms (✅ Logged: Sat, Dec 19 · Tank 100 · Water Change · 20%)
+BROKEN Save: a Loss backdated 8 years (recount of the row)                3776.7 ms  ×4 ≈  15107 ms (✅ Logged: Thu, Mar 1 · Tank 100 · Loss · Cherry Shrimp · 1 · Count Left As Is (Counted Fri, Feb 14))
+BROKEN Save: Edit Entry (note) on the newest entry                        2754.5 ms  ×4 ≈  11018 ms (✅ Saved: Sat, Dec 19 · Tank 100 · Water Change · 20%)
+BROKEN Save: delete an entry (tap twice; includes the 0.7 s wait between taps)   3796.7 ms  ×4 ≈  15187 ms (🗑️ Deleted: Sat, Dec 19 · Tank 100 · Water Change · 20%)
+BROKEN Save: Edit Tank (notes only)                                       2057.7 ms  ×4 ≈   8231 ms (✅ Saved Tank 100)
+BROKEN Save: Edit Tank (a livestock count changed)                        5106.8 ms  ×4 ≈  20427 ms (✅ Saved Tank 100 · Count Logged)
+ok     Open Backup & Phone Data page                                         0.3 ms  ×4 ≈      1 ms 
+
+load at the end: 5.45 4.62 2.45
+Over 1 s at ×4: App start: scripts run → 200 tank tiles; Main page render (cached model); Model build from scratch (_model, cold); Save: quick 💧 water change (tap → toast); Save: a Loss backdated 8 years (recount of the row); Save: Edit Entry (note) on the newest entry; Save: delete an entry (tap twice; includes the 0.7 s wait between taps); Save: Edit Tank (notes only); Save: Edit Tank (a livestock count changed)

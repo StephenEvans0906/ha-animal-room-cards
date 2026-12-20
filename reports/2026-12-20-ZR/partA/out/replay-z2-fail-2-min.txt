@@ -1,0 +1,6 @@
+seed 2: 4 steps: ok
+  actions: addTank 1/1, logLivestock 2/2, editTank 1/1
+    0 addTank → ✅ Added planted 20
+    1 logLivestock → ✅ Logged: Thu, Apr 9 · planted 20 · Added · Corydoras · 6 · Corydoras Added To This Tank's Livestock
+    2 logLivestock → ✅ Logged: Fri, Apr 17 · planted 20 · Added · Pleco · 2 · Pleco Added To This Tank's Livestock
+    3 editTank → Removed Rotala (Saved When You Tap Save) | ✅ Saved planted 20

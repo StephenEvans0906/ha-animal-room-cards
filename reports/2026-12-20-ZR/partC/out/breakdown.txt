@@ -1,0 +1,11 @@
+step | total ms | app JS ms | jsdom DOM ms | GC ms | other | renders, model builds, file writes (MB) | top app functions
+Open a tank popup | 328 | 14 | 158 | 26 | 130 | 1 renders, 0 model builds, 0 writes 0.0 MB | _render:3239 7ms, _tileHtml:3216 1ms, soldIn:3278 1ms, stockLine:809 1ms, topOf:811 1ms
+Close it | 250 | 17 | 72 | 15 | 146 | 1 renders, 0 model builds, 0 writes 0.0 MB | _render:3239 9ms, soldIn:3278 4ms, Resolver:3 2ms, esc:7 0ms, (anon):3061 0ms
+Open Money | 378 | 19 | 112 | 56 | 190 | 1 renders, 0 model builds, 0 writes 0.0 MB | _render:3239 6ms, soldIn:3278 3ms, blockOf:608 3ms, _moneyModalHtml:556 3ms, Resolver:3 1ms
+Close Money | 296 | 8 | 84 | 17 | 187 | 1 renders, 0 model builds, 0 writes 0.0 MB | _render:3239 4ms, Resolver:3 2ms, soldIn:3278 1ms, (anon):3260 0ms, agoT:806 0ms
+Quick 💧 water change → toast | 4799 | 3275 | 712 | 295 | 518 | 2 renders, 1 model builds, 4 writes 36.7 MB | hashText:29 2529ms, parse:29 106ms, _dh:252 97ms, _saveAll:399 77ms, _buildModel:1481 76ms
+Quick 💧 water change → toast | 3050 | 1506 | 636 | 345 | 563 | 2 renders, 1 model builds, 4 writes 36.7 MB | _saveAll:399 1036ms, parse:8 77ms, dstr:22 62ms, _buildModel:1481 43ms, parse:29 43ms
+Quick 💧 water change → toast | 2974 | 1636 | 752 | 255 | 330 | 2 renders, 1 model builds, 4 writes 36.7 MB | hashText:29 1153ms, _saveAll:399 73ms, parse:8 55ms, parse:29 50ms, _buildModel:1481 47ms
+Edit Tank save (notes only) → toast | 3639 | 661 | 2068 | 427 | 484 | 4 renders, 1 model builds, 4 writes 0.8 MB | hashText:29 96ms, _buildModel:1481 71ms, parse:8 64ms, dstr:22 59ms, _render:3239 59ms
+Edit Tank save (notes only) → toast | 3060 | 412 | 1782 | 437 | 429 | 4 renders, 1 model builds, 4 writes 0.8 MB | _render:3239 62ms, parse:8 54ms, _buildModel:1481 50ms, build:1485 49ms, dstr:22 38ms
+Edit Tank save (notes only) → toast | 2835 | 485 | 1629 | 367 | 354 | 4 renders, 1 model builds, 4 writes 0.8 MB | dstr:22 51ms, _render:3239 51ms, _buildModel:1481 49ms, parse:8 47ms, nameKey:48 33ms

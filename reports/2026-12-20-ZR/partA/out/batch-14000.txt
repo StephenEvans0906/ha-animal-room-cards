@@ -1,0 +1,7 @@
+seed 14000: 173 steps, 24 s, FAIL step 172 addTank: [side-effect,side-effect,lost,lost] tank Rack A 95 changed though the step was about no tank: .livestock.2.count: 1 → 2
+   notes: asked to remove app-1778011767013 but it is still there (toast: ) ;; asked to remove app-1778012088690-2 but it is still there (toast: )
+seed 14001: 300 steps, 41 s, ok
+seed 14002: 300 steps, 42 s, ok
+seed 14003: 300 steps, 42 s, ok
+TOTAL 1073 steps in 4 sessions, 149 s; failures by invariant: {"side-effect/addTank":[14000]}
+actions: {"sale":{"n":36,"skip":0},"photo":{"n":19,"skip":4},"purchase":{"n":26,"skip":0},"logLivestock":{"n":228,"skip":7},"logOther":{"n":78,"skip":0},"undo":{"n":80,"skip":49},"addTank":{"n":50,"skip":0},"move":{"n":90,"skip":0},"editTank":{"n":81,"skip":0},"archive":{"n":34,"skip":0},"supply":{"n":29,"skip":0},"deleteEntry":{"n":67,"skip":5},"roundTrip":{"n":14,"skip":0},"editEntry":{"n":89,"skip":7},"money":{"n":8,"skip":0},"day":{"n":26,"skip":0},"plants":{"n":21,"skip":4},"restart":{"n":19,"skip":0},"undoImport":{"n":6,"skip":1},"export":{"n":9,"skip":0},"treat":{"n":26,"skip":0},"importNew":{"n":5,"skip":1},"importBack":{"n":9,"skip":1},"search":{"n":17,"skip":0},"rackwc":{"n":6,"skip":5}}

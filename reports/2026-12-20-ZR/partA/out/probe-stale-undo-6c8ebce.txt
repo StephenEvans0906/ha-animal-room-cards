@@ -1,0 +1,5 @@
+1. Backup exported: ✅ Shared siphon-backup-2026-05-01.json → A: Neon 10 | B: -
+2. Move 4 Neon A → B: ✅ Moved 4 Neon To B → A: Neon 6 | B: Neon 4
+3. Phone Data → Replace Everything with that backup →  A: Neon 10 | B: - · toast: "✅ Moved 4 Neon To B" (showing), Undo button SHOWN
+4. Tap that Undo: (nothing yet)
+   5 s later: ⚠️ Couldn't find that entry to undo. Delete it from Recent instead. → A: Neon 10 | B: - · log: ["2026-05-01 · A · Added · Neon · 10"]

@@ -1,0 +1,10 @@
+clean run: ok
+wrong count: [shown-vs-saved] tanks: the card shows 2 records, the phone saved 2 (first difference: .1: "{\"group\":\"Invert\",\"wcDays\":0,\"order\":50,\"name\":\"Rack A 71\",\"li ;; [replay] Rack A 71 / Otocinclus: shows 22, its 1 log entries replay to 19 [2026-04-09 count 19] ;; [side-effect] tank Rack A 71 changed though the step was about no tank: .livestock.0.count: 19 → 22
+lost entry: [shown-vs-saved] log: the card shows 7 records, the phone saved 6 (first difference: .0: "{\"id\":\"app-1777651612457\",\"tankId\":\"rack-b\",\"type\":\"wc\",\"date\": ;; [lost] log entry 2026-05-01 · Rack B · Water Change · 30% (app-1777651612457) is gone after day
+  (nothing to damage)
+  (removed one half of a move)
+half move: [shown-vs-saved] log: the card shows 22 records, the phone saved 21 (first difference: .19: "{\"move\":\"in\",\"moveTank\":\"rack-a-71\",\"id\":\"app-1777651845636\",\ ;; [replay] Rack B / Otocinclus: shows 6, its 0 log entries replay to 0 [] ;; [move] move out 2026-05-01 Otocinclus ×6 (app-1777651845635) has no other half ;; [lost] log entry 2026-05-01 · Rack B · Moved In · Otocinclus · 6 (app-1777651845636) is gone after day
+network: [network] fetch https://example.invalid/api/services/todo/add_item
+errors: [error] window error: planted error ;; [error] jsdomError: Error: Uncaught [Error: planted error]
+    at reportException (/root ;; [error] unhandled rejection: Error: planted rejection
+    at eval (eval at F.A.day (/roo

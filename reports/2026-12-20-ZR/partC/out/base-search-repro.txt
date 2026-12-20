@@ -1,0 +1,6 @@
+typed "n": 1401 ms here (≈ 5.6 s at ×4), JSON.parse called 101000 times
+typed "ne": 1324 ms here (≈ 5.3 s at ×4), JSON.parse called 101000 times
+typed "neo": 1304 ms here (≈ 5.2 s at ×4), JSON.parse called 101000 times
+typed "neon": 1291 ms here (≈ 5.2 s at ×4), JSON.parse called 101000 times
+20 tanks, 5000 entries: 5000 entries × 20 tanks = 100000 tank records parsed per keystroke. _paramsTxt (cards/animal-room-cards.js:1940-1941) parses every tank's record before it looks at the entry, and _formatLog (:1977) calls it for every entry, which searchModel (:1284) does for the whole log on each keystroke
+typing "neon" (4 keystrokes) blocks the page for 5.3 s here, ≈ 21 s at ×4

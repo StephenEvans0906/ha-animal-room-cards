@@ -1,0 +1,18 @@
+parsePlantNote, note "Rotala sp., Ludwigia (needs trim, " repeated to 2000 chars: 7 ms
+parsePlantNote, note "Rotala sp., Ludwigia (needs trim, " repeated to 10000 chars: 25 ms
+parsePlantNote, note "Rotala sp., Ludwigia (needs trim, " repeated to 20000 chars: 25 ms
+parsePlantNote, note "Rotala sp., Ludwigia (needs trim, " repeated to 50000 chars: 27 ms
+parsePlantNote, note "Rotala sp., Ludwigia (needs trim, " repeated to 100000 chars: 27 ms
+parsePlantNote, ordinary prose note repeated to 2000 chars: 3 ms
+parsePlantNote, ordinary prose note repeated to 10000 chars: 4 ms
+parsePlantNote, ordinary prose note repeated to 50000 chars: 3 ms
+Did You Mean, typed What of 1000 chars vs 20 ordinary rows: 1 ms
+Did You Mean, typed What of 5000 chars vs 20 ordinary rows: 0 ms
+Did You Mean, typed What of 10000 chars vs 20 ordinary rows: 0 ms
+Did You Mean, typed What of 20000 chars vs 20 ordinary rows: 0 ms
+Did You Mean, typed What of 1000 chars vs 20 rows of 200 chars (the import limit): 1 ms
+Did You Mean, typed What of 5000 chars vs 20 rows of 200 chars (the import limit): 0 ms
+Did You Mean, typed What of 10000 chars vs 20 rows of 200 chars (the import limit): 0 ms
+Search on the sample tanks, a 1000-char query: 18 ms
+Search on the sample tanks, a 10000-char query: 11 ms
+Search on the sample tanks, a 100000-char query: 11 ms

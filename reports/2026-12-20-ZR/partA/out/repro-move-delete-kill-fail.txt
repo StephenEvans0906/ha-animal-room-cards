@@ -1,0 +1,5 @@
+1. Move 4 Neon A → B: ✅ Moved 4 Neon To B → A: Neon 6 | B: Neon 4
+2. Delete the Moved Out entry (the app stops before the other half is removed)
+   toast: 🗑️ Deleted The Move: 4 Neon Back In A
+3. After starting the app again: A: Neon 10 | B: - · log: ["2026-05-01 · A · Added · Neon · 10"]
+RESULT: ok

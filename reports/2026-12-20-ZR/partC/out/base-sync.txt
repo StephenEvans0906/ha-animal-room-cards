@@ -1,0 +1,8 @@
+load 5.49 4.64 2.47, factor ×4
+BROKEN First sync, same data both sides: app start → "Synced"             9444.2 ms  ×4 ≈  37777 ms (includes the app start; 5 messages; HA lists 18.9 MB read)
+BROKEN First sync, 300 entries differ each way: tiles shown → plan waiting for OK   1761.2 ms  ×4 ≈   7045 ms (plan: "First sync. This is what it will do: • Home Assistant: 300 log entries added • This phone: 300 log entries added If it changes or removes an")
+BROKEN   OK → "Synced" (300 written to HA, 300 to the phone, recount)    10580.3 ms  ×4 ≈  42321 ms (309 messages)
+BROKEN Sync Now: 200 entries edited + 20 added in HA → phone             10658.4 ms  ×4 ≈  42634 ms (9 messages; "Last sync: Home Assistant no changes; this phone 20 log entries added, 198 log entries changed. Synced 7:01 PM. In Home ")
+BROKEN Sync Now with nothing to change                                    6244.5 ms  ×4 ≈  24978 ms 
+BROKEN Automatic sync after one quick log (sync itself)                   6758.7 ms  ×4 ≈  27035 ms (HA writes so far 303)
+load 4.78 4.92 3.02

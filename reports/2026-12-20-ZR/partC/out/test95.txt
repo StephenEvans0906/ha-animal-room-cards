@@ -1,0 +1,2 @@
+  Search 20×250: "n" 314 ms, "ne" 33 ms, "neo" 29 ms, "neon" 11 ms
+test95 ok

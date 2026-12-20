@@ -1,0 +1,33 @@
+- 1. Rack has Neon 5 and Guppy 4; both phones synced
+- 2. phone 2 removes Neon in Edit Tank (not synced yet)
+- 3. 10 min later phone 1 logs Added Neon 2 (it hasn't heard of the removal)
+- 4. both sync: Neon is kept (logged since it was removed)
+     HA: Neon 2, Guppy 4 gone [] goneAt {"r-rack-neon":1796922611560}
+     phone2: Neon 2, Guppy 4 gone [] goneAt {"r-rack-neon":1796922611560}
+- 5. phone 1 removes Neon again in Edit Tank
+- 6. phone 2 (still showing Neon) removes Neon and renames Guppy to Neon in Edit Tank
+  sync  1 phone  toHA=1 toPhone=0 
+     HA: Guppy 4 gone ["r-rack-neon"] goneAt {"r-rack-neon":1796923833800}
+  sync  2 phone2 toHA=1 toPhone=0 
+     HA: Neon 4 gone ["r-rack-neon"] goneAt {"r-rack-neon":1796923893800}
+  sync  3 phone  toHA=0 toPhone=1 
+     HA: Neon 4 gone ["r-rack-neon"] goneAt {"r-rack-neon":1796923893800}
+  sync  4 phone2 toHA=0 toPhone=0 
+     HA: Neon 4 gone ["r-rack-neon"] goneAt {"r-rack-neon":1796923893800}
+  sync  5 phone  toHA=0 toPhone=0 
+     HA: Neon 4 gone ["r-rack-neon"] goneAt {"r-rack-neon":1796923893800}
+  sync  6 phone2 toHA=0 toPhone=0 
+     HA: Neon 4 gone ["r-rack-neon"] goneAt {"r-rack-neon":1796923893800}
+  sync  7 phone  toHA=0 toPhone=0 
+     HA: Neon 4 gone ["r-rack-neon"] goneAt {"r-rack-neon":1796923893800}
+  sync  8 phone2 toHA=0 toPhone=0 
+     HA: Neon 4 gone ["r-rack-neon"] goneAt {"r-rack-neon":1796923893800}
+  sync  9 phone  toHA=0 toPhone=0 
+     HA: Neon 4 gone ["r-rack-neon"] goneAt {"r-rack-neon":1796923893800}
+  sync 10 phone2 toHA=0 toPhone=0 
+     HA: Neon 4 gone ["r-rack-neon"] goneAt {"r-rack-neon":1796923893800}
+  sync 11 phone  toHA=0 toPhone=0 
+     HA: Neon 4 gone ["r-rack-neon"] goneAt {"r-rack-neon":1796923893800}
+  sync 12 phone2 toHA=0 toPhone=0 
+     HA: Neon 4 gone ["r-rack-neon"] goneAt {"r-rack-neon":1796923893800}
+ok    two phones settle after a row is removed twice: 2 HA writes in 12 syncs, 0 changes in the last 4

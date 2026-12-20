@@ -1,0 +1,5 @@
+1. Move 4 Neon A → B: ✅ Moved 4 Neon To B → A: Neon 6 | B: Neon 4
+2. Tap Undo on the Move toast (the app stops before the second half is removed)
+   toast: ↩️ Undone: 2 entries · Tanks Put Back
+3. After starting the app again: A: Neon 10 | B: - · log: ["2026-05-01 · A · Added · Neon · 10"]
+RESULT: ok

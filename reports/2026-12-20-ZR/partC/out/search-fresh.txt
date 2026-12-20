@@ -1,0 +1,5 @@
+PASS  before: "Tank 001" found  — 
+PASS  after renaming to Reef Alpha: the tank and its log lines are found by the new name  — TanksReef Alpha LivestockNeon Tetra 33 · Reef AlphaKuhli Loach 42 · Reef AlphaPlantsJava Fern Reef AlphaAnubias Nana Reef AlphaRotala Rotundifolia Reef AlphaCry
+PASS  a note logged after the index was built is found  — LogDec 19 · Reef Alpha · Note zanzibar snail spotted
+PASS  after deleting it, Search no longer lists it  — No MatchesTry Fewer Words
+4/4 passed

@@ -1,0 +1,8 @@
+seed 7012: FAIL at step 826: replay QT 8/Amano: shows 19, 10 entries replay to 15 [2026-05-29 added 3, 2026-06-04 added 7, 2026-06-10 added 1, 2026-06-10 count 8, 2026-06-15 loss 7, 2026-06-17 loss 1, 2026-06-18 loss 1, 2026-06-19 count 4, 2026-06-22 added 1, 2026-06-28 added 10]
+    821 edit tank QT: remove row Cherry Shrimp: ok
+    822 log count Guppy 12 on QT dated 2026-06-15: 2026-06-15 · QT · Count · Guppy · 12
+    823 log sale Neon Tetra 7 on QT 0: 2026-06-28 · QT 0 · Sale · Neon Tetra · 7
+    824 edit tank Display 0: text count on Guppies: ok
+    825 log count Cherry Shrimp 14 on QT 0 dated 2026-06-06: 2026-06-06 · QT 0 · Count · Cherry Shrimp · 14
+    826 edit count Neon Tetra {"what":"neon"}: ok
+TOTAL 117827 logic steps in 40 sessions, 661 s; failures: {"replay QT #/Amano: shows #, # entries re":[7012]}; known findings hit (session went on): {}

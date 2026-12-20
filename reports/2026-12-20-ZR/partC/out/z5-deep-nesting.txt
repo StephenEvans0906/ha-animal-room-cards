@@ -1,0 +1,9 @@
+Commit: 3d9f91f · nesting depth 6000
+1. Home Assistant has one tank whose notes are nested 6000 levels deep, and one ordinary tank (Main 40).
+   Sync Now → message: ✅ Synced. nothing to change. ⚠️ Left alone: 1 tank in Home Assistant skipped (nested too deeply to read).
+   status line: ✅ Connected to ha.example.invalid as Owner · Home Assistant 2026.12.1
+   sync line on the main page: ✅ Synced With Home Assistant 1:28 AM
+   tanks on the phone after the sync: ["Main 40"] (Main 40 never arrives)
+2. The same two tanks in a backup, pasted → Check:
+   message shown: (none) · preview shown: true
+   page error: [] · problems log: 
