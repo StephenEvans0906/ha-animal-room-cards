@@ -98,6 +98,14 @@
     card.style.setProperty("--arc-overlay-bottom", `${Math.max(96, h)}px`);
   }
   const hideToast = () => { clearTimeout(toastTimer); $("toast").classList.add("hidden"); fitToast(); };
+  // the phone's data is about to be replaced (import, Replace Everything, a restore): an Undo offered before can't apply
+  // any more (it could remove an entry the restore brings back), so its toast goes and the card ignores it
+  function dropUndo() {
+    if (card && card._dropUndos) card._dropUndos();
+    const b = $("toastact");
+    if (!b.classList.contains("hidden")) hideToast();
+    b.classList.add("hidden"); b.textContent = ""; b.onclick = null;
+  }
   // ---- problems log: the last 20 errors and ⚠️ messages, kept on this phone only; Send Feedback adds them to the email ----
   const ERRS = "fishroom/problems";
   function noteProblem(msg) {
@@ -189,6 +197,9 @@
     const gone = (parsed.missing || []).filter((l) => LIST_WORDS[l]).map((l) => LIST_WORDS[l]);
     if (gone.length) bits.push(`⚠️ this file has no ${gone.join(" or ")}${store.isEmpty() ? "" : ": those would be emptied on the phone"}`);
     if (!store.isEmpty()) bits.push("this replaces everything on the phone now");
+    // Siphon Free: say before Import which tanks won't stay active (the most used 5 do)
+    const over = overLimitIn(parsed);
+    if (over) bits.push(`⚠️ ${tanksWord(over)} Past The Free Limit Of 5 Will Be Archived (The 5 Most Used Stay Active; Nothing Deleted)`);
     $("p_detail").textContent = bits.join(" · ");
     $("pgo").textContent = store.isEmpty() ? "Import" : "Replace Everything";
     $("pgo").classList.toggle("danger", !store.isEmpty());
@@ -234,13 +245,47 @@
       if (d.sample !== true) return true;
       return !/^Sample: /.test(String(it.summary || "")) || logs.some((x) => x.tankId === d.id && x.sample !== true);
     });
-    const over = counted.slice(5);
+    const over = pastLimit(counted, logs);
     if (!over.length) return 0;
     const now = Date.now();
-    await store.applyOps(over.map((it) => ({ op: "update", list: "tanks", uid: it.uid, description: JSON.stringify({ ...rec(it), archived: true, updated: now }) })));
+    // archivedWhy: the tank's page says why it was archived (the card clears it on Unarchive)
+    await store.applyOps(over.map((it) => ({ op: "update", list: "tanks", uid: it.uid, description: JSON.stringify({ ...rec(it), archived: true, archivedWhy: "limit", updated: now }) })));
     return over.length;
   }
-  const limitNote = (n) => (n ? ` ⚠️ ${plural(n, "tank")} Past The Free Limit Of 5 ${n === 1 ? "Was" : "Were"} Archived (Nothing Deleted): Unarchive ${n === 1 ? "It" : "Them"} With Siphon Pro.` : "");
+  // which of the counted tanks go past the free limit: the 5 most used stay active (most log entries, then the most
+  // recent entry, then the file's order); the rest are returned
+  function pastLimit(counted, logs, keep = 5) {
+    const use = new Map();
+    for (const l of logs) {
+      if (!l || !l.tankId) continue;
+      const u = use.get(l.tankId) || { n: 0, last: "" };
+      u.n++; const d = String(l.date || ""); if (d > u.last) u.last = d;
+      use.set(l.tankId, u);
+    }
+    const id = (it) => { try { return (JSON.parse(it.description) || {}).id; } catch (e) { return null; } };
+    const ranked = counted.map((it, i) => ({ it, i, u: use.get(id(it)) || { n: 0, last: "" } }))
+      .sort((a, b) => b.u.n - a.u.n || (a.u.last < b.u.last ? 1 : a.u.last > b.u.last ? -1 : 0) || a.i - b.i);
+    const stay = new Set(ranked.slice(0, keep).map((x) => x.it));
+    return counted.filter((it) => !stay.has(it));
+  }
+  // how many tanks in a parsed backup would go past the free limit on import (counted as enforceFreeLimit counts them)
+  function overLimitIn(parsed) {
+    if (window.SiphonPro.active || !parsed || !parsed.lists) return 0;
+    const rec = (it) => { try { return JSON.parse(it.description) || null; } catch (e) { return null; } };
+    const logs = (parsed.lists.log || []).map((l) => rec(l) || {});
+    const counted = (parsed.lists.tanks || []).filter((it) => {
+      const d = rec(it);
+      if (!d || !d.id || d.archived) return false;
+      if (d.sample !== true) return true;
+      return !/^Sample: /.test(String(it.summary || "")) || logs.some((x) => x.tankId === d.id && x.sample !== true);
+    });
+    return Math.max(0, counted.length - 5);
+  }
+  const tanksWord = (n) => `${n} Tank${n === 1 ? "" : "s"}`;
+  const limitText = (n) => `${tanksWord(n)} Past The Free Limit Of 5 ${n === 1 ? "Was" : "Were"} Archived (Nothing Deleted): Unarchive ${n === 1 ? "It" : "Them"} With Siphon Pro`;
+  const limitNote = (n) => (n ? ` ⚠️ ${limitText(n)}.` : "");
+  // a toast too, so the reason is seen outside Phone Data
+  const limitToast = (n) => { if (n) toast({ message: `🗄️ ${limitText(n)}.`, duration: 10000 }); };
   // Replace everything on the phone with a parsed backup (Replace Everything, and restoring the automatic backup).
   // Runs inside lockRun. Nothing but the phone's lists changes unless the import succeeds: the copy for Undo Last
   // Import is put back as it was if it fails, and the sync memory is only changed once the import has worked.
@@ -268,6 +313,7 @@
     // data was added since the backup was looked at: say so before replacing it
     if (!store.isEmpty() && $("pgo").textContent === "Import") { showPreview(pending); say("⚠️ There's data on this phone now. Check the summary, then tap Replace Everything.", "warn"); return; }
     $("pgo").disabled = true;
+    dropUndo();
     try {
       // waits for any save or sync to finish, and holds them off until it's done
       let saved = false, limited = 0;
@@ -285,6 +331,7 @@
       render();
       show("data");
       say(`✅ Imported ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")} and ${plural(c.supplies, "supply", "supplies")}.${limitNote(limited)}${photoNote}${saved ? " Changed your mind? Undo Last Import is on this page." : ""}`, "ok");
+      limitToast(limited);
       if (window.FishSync) showRestore();
     } catch (e) {
       // part of it may have been written: read back what's really saved, so the card and the phone agree
@@ -875,6 +922,7 @@
     confirmRestore = false; clearTimeout(restoreTimer);
     $("restore").textContent = restoreLabel();
     $("restore").disabled = true;
+    dropUndo();
     try {
       const snap = await showRestore();
       if (!snap) throw new Error("there's no saved copy");
@@ -892,6 +940,7 @@
       if (local) local.notify();
       render();
       say(`✅ Phone restored to before the last ${restoreWhy === "import" ? "import" : "sync"}: ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")}, ${plural(c.supplies, "supply", "supplies")}.${limitNote(limited)}${restoreWhy === "import" ? " The Import's Photos Stay On This Phone." : ""}${auth ? " The next sync will ask first." : ""}`, "ok");
+      limitToast(limited);
       await showRestore().catch(() => {});
     } catch (e) { say(`⚠️ Couldn't restore: ${(e && e.message) || e}. Try again.`, "bad"); }
     $("restore").disabled = false;
@@ -1073,6 +1122,7 @@
     if (Date.now() - autoArmed < 500) return; // a double tap is not the confirmation
     confirmAuto = false; clearTimeout(autoTimer);
     $("autorestore").textContent = "↩️ Restore Automatic Backup"; $("autorestore").disabled = true;
+    dropUndo();
     try {
       const a = await autoStamp();
       if (!a) throw new Error("there's no automatic backup");
@@ -1083,6 +1133,7 @@
       if (local) local.notify();
       render();
       say(`✅ Restored the automatic backup from ${when(a.iso)}: ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")}, ${plural(c.supplies, "supply", "supplies")}.${limitNote(limited)}`, "ok");
+      limitToast(limited);
       if (window.FishSync) showRestore();
     } catch (e) {
       try { await lockRun(() => store.load()); if (local) local.notify(); render(); } catch (e2) {}

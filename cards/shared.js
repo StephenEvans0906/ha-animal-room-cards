@@ -361,9 +361,14 @@ class RoomCardBase extends HTMLElement {
     } catch (e) { return { ok: false, error: e.message || String(e) }; }
   }
   // more: optional async () => text, run after a successful Undo; its text is added to the "Undone" toast
+  // An Undo belongs to the data it was offered on: once that data is replaced (an import, Replace Everything, a restore;
+  // the app calls _dropUndos), an older Undo does nothing, so it can't remove an entry the restore brought back.
   _toastUndo(message, eid, id, more) {
-    this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message, duration: 20000, action: { text: "Undo", action: () => this._undo(eid, id, more) } }, bubbles: true, composed: true }));
+    const gen = this._undoGen || 0;
+    const act = () => (gen === (this._undoGen || 0) ? this._undo(eid, id, more) : this._toast("⚠️ That Undo Is Out Of Date: The Data Was Replaced. Nothing Changed."));
+    this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message, duration: 20000, action: { text: "Undo", action: act } }, bubbles: true, composed: true }));
   }
+  _dropUndos() { this._undoGen = (this._undoGen || 0) + 1; this._lastUndo = null; }
   // true when Home Assistant (or the app's stand-in) has this script; older setups may lack the newer ones
   _hasScript(name) { const sv = this._hass && this._hass.services; return !!(sv && sv.script && sv.script[name]); }
   // Remove one log entry and leave its sync marker. Cards whose data has a script for this override it.
@@ -377,10 +382,13 @@ class RoomCardBase extends HTMLElement {
   async _undoQuiet(eid, idOrIds) {
     const pending = Array.isArray(idOrIds) ? idOrIds.filter(Boolean) : [idOrIds].filter(Boolean);
     const out = { undone: [], reverted: 0, kept: [], warned: false, pending: 0, error: "" };
+    const gen = this._undoGen || 0, stale = () => gen !== (this._undoGen || 0);
     for (let i = 0; i < 6 && pending.length; i++) {
       const items = this._data[eid] || [];
       for (let j = pending.length - 1; j >= 0; j--) {
         const it = items.find((x) => parse(x.description).id === pending[j]);
+        // the data was replaced while this waited: stop, so nothing the replacement brought in is removed
+        if (it && stale()) { out.error = "The Data Was Replaced, So Nothing More Was Undone"; out.pending = pending.length; return out; }
         if (it) {
           try {
             const res = await this._removeItem(eid, it);
@@ -392,6 +400,7 @@ class RoomCardBase extends HTMLElement {
         }
       }
       if (pending.length) await new Promise((res) => setTimeout(res, 700));
+      if (pending.length && stale()) { out.error = "The Data Was Replaced, So Nothing More Was Undone"; out.pending = pending.length; return out; }
     }
     out.pending = pending.length;
     return out;

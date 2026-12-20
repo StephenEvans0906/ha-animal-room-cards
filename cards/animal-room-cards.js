@@ -3245,6 +3245,7 @@ class FishRoomCard extends RoomCardBase {
     const { tanks, tanksById, logs, sales, money, supplies } = this._model();
     const active = tanks.filter((t) => !t.archived);
     const live = active.filter((t) => !t.planned), planned = active.filter((t) => t.planned), archived = tanks.filter((t) => t.archived);
+    const liveN = live.filter((t) => t.id).length; // a record with no readable id (unreadable) isn't counted as a tank in the header, as for the free limit
     const wcN = live.filter((t) => t.status === "late" || t.status === "due").length;
     const gearN = live.filter((t) => t.gearDue.length).length;
     const oorN = live.filter((t) => t.outRange.length).length;
@@ -3403,7 +3404,7 @@ class FishRoomCard extends RoomCardBase {
         <div class="row2">${x.dosedToday ? `<div class="pos" style="align-self:center">✅ Dosed Today</div>` : `<button class="primary small" data-tdose="${esc(x.id)}" ${busy ? "disabled" : ""}>💊 Dosed Today</button>`}<button class="primary alt small" data-tend="${esc(x.id)}" ${busy ? "disabled" : ""}>End Course</button></div>`).join("")}${treatDoneHtml}</div>`
         : treatDoneHtml ? `<div class="treat">${this._sect("Treatment")}${treatDoneHtml}</div>` : "";
       // archived: says so, with Unarchive up top instead of the log buttons; planned: a Start button
-      const quickHtml = t.archived ? `<div class="banner">🗄️ Archived. Its history is kept.</div><button class="primary wide" data-unarch="1">♻️ Unarchive</button>`
+      const quickHtml = t.archived ? `<div class="banner">🗄️ Archived. Its history is kept.</div>${t.archivedWhy === "limit" ? `<div class="muted small">Archived: Past The Free Limit Of 5 Tanks (Siphon Free)</div>` : ""}<button class="primary wide" data-unarch="1">♻️ Unarchive</button>`
         : t.planned ? `<button class="primary wide" data-start="1" ${busy ? "disabled" : ""}>▶️ Start This Tank</button>`
         : `<div class="quick three">${[20, 30, 50].map((p) => `<button class="qb" data-wc="${p}" aria-label="${p}% WC, Water Change" ${busy ? "disabled" : ""}>💧 ${p}% WC</button>`).join("")}</div>
         <div class="quick three"><button class="qb" data-feed="1" ${busy ? "disabled" : ""}>🍽️ Fed</button><button class="qb" data-test="1">📊 Test</button><button class="qb" data-ft="filter" ${busy ? "disabled" : ""}>🧽 Filter</button>${actPl.length ? `<button class="qb" data-trimform="1">✂️ Trim</button>` : `<button class="qb" data-ft="trim" ${busy ? "disabled" : ""}>✂️ Trim</button>`}<button class="qb" data-treat="1">💊 Treat</button>${t.doses.map((d, i) => `<button class="qb" data-dose="${i}" aria-label="Dosed ${esc(d.what)}" ${busy ? "disabled" : ""}>🧪 ${esc(d.what)}</button>`).join("")}${t.doses.length ? "" : `<button class="qb" data-doseform="1">🧪 Dosed</button>`}${molters.map((w) => `<button class="qb" data-molt="${esc(w)}" aria-label="${esc(w)} Molted" ${busy ? "disabled" : ""}>🦐 ${molters.length === 1 ? "Molted" : esc(w)}</button>`).join("")}</div>${treatHtml}`;
@@ -3458,7 +3459,7 @@ class FishRoomCard extends RoomCardBase {
       ${this._headHtml({
         titleHtml: `🐟 ${esc(this._lbl("title", (this._config && this._config.title) || "Fish Room"))}`,
         summary: dueTxt || (tanks.length ? "All Tanks Current" : "Welcome"),
-        subDef: tanks.length ? `${live.length} tank${live.length === 1 ? "" : "s"}${planned.length ? ` + ${planned.length} planned` : ""}. Tap one to log or see its setup.` : "No Tanks Yet.",
+        subDef: tanks.length ? `${liveN} tank${liveN === 1 ? "" : "s"}${planned.length ? ` + ${planned.length} planned` : ""}. Tap one to log or see its setup.` : "No Tanks Yet.",
         extraBtn: `<button class="primary alt" id="searchbtn" aria-label="Search">🔍</button><button class="primary alt" id="addtankbtn">${esc(this._lbl("addtank", "➕ Tank"))}</button>`,
       })}
       ${sampleBanner}
@@ -3643,6 +3644,8 @@ class FishRoomCard extends RoomCardBase {
     r.getElementById("edsave")?.addEventListener("click", () => this._saveTank(t));
     r.getElementById("edsave2")?.addEventListener("click", () => this._saveTank(t));
     r.getElementById("archbtn")?.addEventListener("click", async () => {
+      // a record with no readable id can't be found to archive: say so plainly (not "No tank matches ")
+      if (!t.id) { this._refuse(`Can't Archive ${t.name || "This Tank"}: Its Saved Record Can't Be Read. Nothing Changed.`); return; }
       if (!t.archived && s.confirmArch !== t.uid) {
         // "tap again" only stays armed for 5 seconds; only the button changes, both ways (typing and a Did You Mean are left alone)
         s.confirmArch = t.uid; const ab = this.shadowRoot.getElementById("archbtn"); if (ab) ab.textContent = "Tap Again To Archive";
@@ -3652,7 +3655,7 @@ class FishRoomCard extends RoomCardBase {
       if (!t.archived && this._armFresh("arch")) return; // the second half of a double tap is not the confirm
       if (t.archived && this._atTankLimit()) { s.open = null; s.modal = "prolimit"; this._render(); return; }
       s.confirmArch = null;
-      const res = await this._script("fish_tank_update", { tank: t.id, changes: { archived: !t.archived } });
+      const res = await this._script("fish_tank_update", { tank: t.id, changes: { archived: !t.archived, ...(t.archived && t.archivedWhy ? { archivedWhy: null } : {}) } });
       if (res.ok) { this._toast(`✅ ${t.archived ? "Unarchived" : "Archived"} ${t.name}`); s.open = null; } else this._toast(`⚠️ Not Saved: ${res.error}`);
       this._render();
     });
