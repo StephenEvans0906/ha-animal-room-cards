@@ -1657,7 +1657,7 @@ Object.assign(ARC, {
         const ls0 = Array.isArray(t.livestock) ? t.livestock : [];
         let rowName = fx && typeof fx.row === "string" ? fx.row : null;
         if (!rowName && a.as_new !== true && given(a.what)) {
-          const k = opts.exactRow === true ? ls0.findIndex((x) => isObj(x) && str(x.name) === str(a.what)) : rowIndex(ls0, a.what);
+          const k = opts.exactRow === true ? moveIndex(ls0, a.what) : rowIndex(ls0, a.what);
           if (k >= 0) rowName = str(ls0[k].name);
         }
         if (rowName) {
@@ -1704,7 +1704,7 @@ Object.assign(ARC, {
 
   // The tank side effects of a log entry: livestock counts, or filter "last cleaned" dates.
   // asNew: "what" is not one of the tank's animals, so no existing row is touched.
-  // exactRow (fish_move): only a row with exactly this name is touched; anything else is a new row.
+  // exactRow (fish_move): only a row with this name (ignoring case and plurals: moveIndex) is touched; anything else is a new row.
   // Returns {tank, fx}. fx says what changed so fish_log_remove can undo it:
   //   livestock {row, to, from?, made?} (from left out when the row had no count; made = this entry created the row)
   //   filter    {gear: {"<gear name>": "<last before, or empty>"}, on: "<date it set>"} (every gear the clean
@@ -1732,7 +1732,7 @@ Object.assign(ARC, {
       return { tank: { ...t, equipmentList: out }, fx: Object.keys(gear).length ? { gear, on: d } : null };
     }
     let i = -1;
-    if (exactRow) i = rowIndex(ls, what);
+    if (exactRow) i = moveIndex(ls, what);
     else if (!asNew) {
       // the exact name first, then the looser match that spoken / typed-by-hand names need
       ls.forEach((x, k) => { if (i < 0 && wq && str(x.name).toLowerCase().trim() === wq) i = k; });
@@ -1760,6 +1760,16 @@ Object.assign(ARC, {
     let i = ls.findIndex((x) => isObj(x) && x.name === name);
     if (i < 0 && nameKey(name)) i = ls.findIndex((x) => isObj(x) && nameKey(x.name) === nameKey(name));
     return i;
+  }
+  // the row a Move's animals join on the other tank: rowIndex, then the one row with the same name ignoring plurals and
+  // punctuation ("Guppy" joins Guppies, as Edit Tank and the Log form treat them as one); never a merely similar name
+  // ("Neon" doesn't join Neon Tetra). Two such rows: none (-1).
+  function moveIndex(ls, name) {
+    const i = rowIndex(ls, name);
+    if (i >= 0) return i;
+    const k = lkey(name); if (!k) return -1;
+    const c = ls.map((x, j) => (isObj(x) && lkey(x.name) === k ? j : -1)).filter((j) => j >= 0);
+    return c.length === 1 ? c[0] : -1;
   }
 
   // ---------- script.fish_tank_update ----------
@@ -1805,7 +1815,13 @@ Object.assign(ARC, {
           if (o) {
             const b = ensureBase(o, old, logs, now);
             const names = [...new Set([...(Array.isArray(b.names) ? b.names : []), str(renamedFrom)])].filter((nm) => nm !== str(x.name));
-            const base = { ...b, names }, n = countOf(x.count);
+            // entries with no row id that the new name would now match but that weren't this row's (a Count that changed no
+            // row, another row's spoken name): the renamed row skips them (base.not), as a new row of that name would
+            const own = new Set(Array.isArray(b.own) ? b.own.map(String) : []), b1 = { ...b, names };
+            const tb = { ...old, livestock: prev.map((y) => (y === o ? { ...y, name: str(x.name), base: b1 } : y)) };
+            const skip = rowLog(logs, tb, str(x.name)).filter((y) => !given(y.rid) && given(y.id) && !own.has(str(y.id)) && rowOf(y, prev) !== str(renamedFrom)).map((y) => str(y.id));
+            const not = [...new Set([...(Array.isArray(b.not) ? b.not.map(String) : []), ...skip])];
+            const base = not.length ? { ...b1, not } : b1, n = countOf(x.count);
             return n !== countOf(o.count) ? { ...x, base } : { ...x, count: o.count, base };
           }
         }
@@ -2324,7 +2340,7 @@ Object.assign(ARC, {
     if (!isObj(d) || !(d.move === "out" || d.move === "in") || !given(d.moveTank)) return null;
     const want = d.move === "out" ? "in" : "out", ts = Number(d.ts) || 0;
     const c = (Array.isArray(logItems) ? logItems : []).filter((x) => x && x.uid !== selfUid).map((x) => ({ x, o: parse(x.description) }))
-      .filter(({ o }) => o && o.move === want && str(o.moveTank) === str(d.tankId) && str(o.tankId) === str(d.moveTank) && nameKey(o.what) === nameKey(d.what) && str(o.id) !== str(d.id));
+      .filter(({ o }) => o && o.move === want && str(o.moveTank) === str(d.tankId) && str(o.tankId) === str(d.moveTank) && (nameKey(o.what) === nameKey(d.what) || lkey(o.what) === lkey(d.what)) && str(o.id) !== str(d.id));
     const dist = (p) => Math.abs((Number(p.o.ts) || 0) - ts);
     const strict = c.filter(({ o }) => str(o.count) === str(d.count) && str(o.date) === str(d.date)).sort((p, q) => dist(p) - dist(q));
     if (strict.length) return strict[0].x;
@@ -2438,6 +2454,10 @@ Object.assign(ARC, {
             nls = nls.concat([{ name: r, count: null, base: newNot(others, t, r, { rid: madeRid(t, r, e2.id), n: null, ids: [], not: sameNameIds(others, t, r, null), made: true }) }]);
           }
           names.add(r); e2.row = r;
+          // it carries its new row's id from the start, so the row it left (recounted first) can't take it back by an old name
+          // (a renamed row keeps its old names: the entry is still "Guppies" while the new Guppies row skips it until its pass)
+          const tr = nls.find((x) => isObj(x) && str(x.name) === r);
+          if (!given(e2.rid) && ridOf(tr)) e2.rid = ridOf(tr);
         }
         for (const name of names) {
           const row = nls.find((x) => isObj(x) && str(x.name) === name); if (!row) continue;
@@ -2544,13 +2564,18 @@ Object.assign(ARC, {
         const base = isObj(x.base) ? (renamed ? { ...x.base, names: [...new Set([...(Array.isArray(x.base.names) ? x.base.names : []), ...m.base.names])].filter((nm) => nm !== str(m.name)) } : x.base) : m.base;
         return renamed ? { ...x, name: str(m.name), base, from: str(x.name) } : { ...x, base };
       });
-      ls = ls.map((x) => {
-        if (!given(x.from)) return x;
+      // (names compared as Edit Tank does, ignoring case and plurals; a name kept that is itself taken by then gets the next
+      // free "Name 2", so no two rows ever share a name)
+      ls = ls.reduce((done, x, k) => {
+        if (!given(x.from)) return done.concat([x]);
         const { from, ...y } = x;
-        if (ls.filter((z) => str(z.name) === str(x.name)).length > 1) { notes.push(`Kept The Name ${from} In ${tname}: ${str(x.name)} Is Taken`); said.add(from); said.add(str(x.name)); return { ...y, name: from }; }
-        notes.push(`Renamed ${from} To ${str(x.name)} In ${tname}`); said.add(str(x.name));
-        return y;
-      });
+        const others = done.concat(ls.slice(k + 1)).filter(isObj).map((z) => lkey(z.name)), taken = (nm) => others.includes(lkey(nm));
+        if (!taken(x.name)) { notes.push(`Renamed ${from} To ${str(x.name)} In ${tname}`); said.add(str(x.name)); return done.concat([y]); }
+        let nm = from;
+        for (let n = 2; taken(nm); n++) nm = `${from} ${n}`;
+        notes.push(`Kept The Name ${nm} In ${tname}: ${str(x.name)} Is Taken`); said.add(nm); said.add(str(x.name));
+        return done.concat([{ ...y, name: nm }]);
+      }, []);
       // 3. a row without a base whose id other entries already carry (touched on the other side, whose tank record lost):
       //    its baseline now, from the number it has without those entries
       ls = ls.map((x) => {
@@ -2649,7 +2674,7 @@ Object.assign(ARC, {
     return result;
   }
 
-  return { stableRid, ridFor, movePartner, fishRecount, fishEdit, fishLog, fishTankUpdate, fishLogRemove, fishMove, removeRecord, runScript, applyToTank, tankEffect, revertOnTank, revertInfo, pickTank, rowIndex, validDate, cleanName, countOf, sortKeyFor, localDate, fmtG, fmtMoney, stamp, SCRIPTS, LIST_OF, LABEL, DATA_VERSION };
+  return { stableRid, ridFor, movePartner, fishRecount, fishEdit, fishLog, fishTankUpdate, fishLogRemove, fishMove, removeRecord, runScript, applyToTank, tankEffect, revertOnTank, revertInfo, pickTank, rowIndex, moveIndex, validDate, cleanName, countOf, sortKeyFor, localDate, fmtG, fmtMoney, stamp, SCRIPTS, LIST_OF, LABEL, DATA_VERSION };
 });
 
 // Reptile Room + Fish Room cards for Home Assistant.
@@ -3683,7 +3708,7 @@ const numV = (v) => (v == null || v === "" ? "" : esc(fmtNum(v)));
 // a box in an Edit Tank row with its own small label above it
 const rf = (label, inner) => `<label class="rf"><span class="rfl">${label}</span>${inner}</label>`;
 const ROWS = {
-  ls: { add: "+ Add Livestock", head: ["Name", "Count"], html: (x = {}) => `<div class="erow" data-row="ls" data-orig="${esc(x.name || "")}"><input class="r-name" maxlength="200" placeholder="e.g. Cherry shrimp" value="${esc(x.name || "")}" aria-label="Livestock name"><input class="r-count" inputmode="numeric" placeholder="?" value="${x.count == null ? "" : esc(x.count)}" aria-label="Count (blank if unknown)">${rowX}<label class="rf rpaid"><span class="rfl">Paid $ For These (Optional)</span><input class="r-paid" inputmode="decimal" aria-label="Paid for these (optional)"></label></div>` },
+  ls: { add: "+ Add Livestock", head: ["Name", "Count"], html: (x = {}) => `<div class="erow" data-row="ls" data-orig="${esc(x.name || "")}" data-rid="${esc((x.base && typeof x.base === "object" && x.base.rid != null) ? x.base.rid : "")}"><input class="r-name" maxlength="200" placeholder="e.g. Cherry shrimp" value="${esc(x.name || "")}" aria-label="Livestock name"><input class="r-count" inputmode="numeric" placeholder="?" value="${x.count == null ? "" : esc(x.count)}" aria-label="Count (blank if unknown)">${rowX}<label class="rf rpaid"><span class="rfl">Paid $ For These (Optional)</span><input class="r-paid" inputmode="decimal" aria-label="Paid for these (optional)"></label></div>` },
   gear: { add: "+ Add Equipment", head: ["Name", "Kind", "Clean Every (Days)"], html: (x = {}) => { const kind = GEAR_KINDS.includes(x.kind) ? x.kind : "canister"; return `<div class="erow" data-row="gear" data-orig="${esc(x.name || "")}">${rf("Name", `<input class="r-name" maxlength="200" placeholder="e.g. FX6" value="${esc(x.name || "")}" aria-label="Equipment name">`)}${rf("Kind", `<select class="r-kind" aria-label="Kind">${GEAR_KINDS.map((k) => `<option value="${k}" ${k === kind ? "selected" : ""}>${GEAR_LABEL[k]}</option>`).join("")}</select>`)}${rf("Every (Days)", `<input class="r-every" inputmode="numeric" placeholder="${GEAR_DAYS[kind] || "—"}" value="${x.every != null && x.every !== "" ? esc(x.every) : ""}" aria-label="Clean every how many days">`)}${rowX}</div>`; } },
   wp: { add: "+ Add Water Value", head: ["Value", "Min", "Max"], html: (x = {}) => { const custom = !!x.k && !WP[x.k]; const k = custom ? "custom" : x.k || ""; return `<div class="erow" data-row="wp">${rf("Value", `<select class="r-k" aria-label="Water value"><option value="" ${!k ? "selected" : ""} disabled>Pick A Value</option>${Object.keys(WP).map((key) => `<option value="${key}" ${key === k ? "selected" : ""}>${esc(WP[key].n)}${WP[key].u ? ` (${esc(WP[key].u)})` : ""}</option>`).join("")}<option value="custom" ${custom ? "selected" : ""}>Custom…</option></select>`)}${rf("Min", `<input class="r-lo" inputmode="decimal" placeholder="—" value="${numV(dispV(x.k, x.lo))}" ${tdf(x, "lo")} aria-label="Minimum">`)}${rf("Max", `<input class="r-hi" inputmode="decimal" placeholder="—" value="${numV(dispV(x.k, x.hi))}" ${tdf(x, "hi")} aria-label="Maximum">`)}${rowX}<div class="cust" ${custom ? "" : "hidden"}><input class="r-cname" maxlength="200" placeholder="Name, e.g. Copper" value="${esc(custom ? x.name || "" : "")}" aria-label="Custom value name"><input class="r-cunit" placeholder="Unit, e.g. ppm" value="${esc(custom ? x.unit || "" : "")}" aria-label="Custom value unit"></div></div>`; } },
   dose: { add: "+ Add Dose", head: ["Product", "Amount", "Unit", "Every (Days)"], html: (x = {}) => `<div class="erow" data-row="dose">${rf("Product", `<input class="r-name" maxlength="200" placeholder="e.g. Easy Green" value="${esc(x.what || "")}" aria-label="Product">`)}${rf("Amount", `<input class="r-amt" inputmode="decimal" placeholder="—" value="${numV(x.amount)}" aria-label="Amount">`)}${rf("Unit", `<select class="r-unit" aria-label="Unit"><option value="">—</option>${DOSE_UNITS.concat(x.unit && !DOSE_UNITS.includes(x.unit) ? [x.unit] : []).map((u) => `<option value="${esc(u)}" ${u === x.unit ? "selected" : ""}>${esc(u)}</option>`).join("")}</select>`)}${rf("Every (Days)", `<input class="r-every" inputmode="numeric" placeholder="—" value="${x.every ? esc(x.every) : ""}" aria-label="Every (Days)">`)}${rowX}</div>` },
@@ -4347,11 +4372,12 @@ class FishRoomCard extends RoomCardBase {
       await new Promise((r) => setTimeout(r, i ? 50 : 0)); // the app updates the card at once; Home Assistant pushes a moment later
     }
     const now = this._rowNums(tid).map;
-    let names = Object.keys(now).filter((n) => now[n] != null && before.map[n] !== now[n]);
+    // opts.gone (Edit Entry): a row the change took away (an Added made a Note) is said too: "Neon Row Removed"
+    let names = Object.keys(now).filter((n) => now[n] != null && before.map[n] !== now[n]).concat(opts.gone ? Object.keys(before.map).filter((n) => !Object.prototype.hasOwnProperty.call(now, n)) : []);
     const mine = (opts.rows || []).map((x) => String(x || "").trim().toLowerCase()).filter(Boolean);
     const own = names.filter((n) => mine.includes(n.trim().toLowerCase()));
     if (mine.length && own.length) names = own;
-    return names.map((n) => `${n} Now ${now[n]}`).join(" · ");
+    return names.map((n) => (Object.prototype.hasOwnProperty.call(now, n) ? `${n} Now ${now[n]}` : `${n} Row Removed`)).join(" · ");
   }
   // undo / delete of a log entry goes through script.fish_log_remove, which also puts the tank back (older setups without it: plain remove + marker).
   // A livestock number is worked out again from the log; the toast says the new number.
@@ -4411,7 +4437,7 @@ class FishRoomCard extends RoomCardBase {
       if (x.uid === it.uid) return false;
       const o = parse(x.description);
       return o && o.move === want && String(o.moveTank) === String(d.tankId) && String(o.tankId) === String(d.moveTank)
-        && String(o.what || "").trim().toLowerCase() === String(d.what || "").trim().toLowerCase() && String(o.count) === String(d.count) && String(o.date || "") === String(d.date || "");
+        && nameKey(o.what) === nameKey(d.what) && String(o.count) === String(d.count) && String(o.date || "") === String(d.date || "");
     }).sort((x, y) => Math.abs((Number(parse(x.description).ts) || 0) - (Number(d.ts) || 0)) - Math.abs((Number(parse(y.description).ts) || 0) - (Number(d.ts) || 0)));
     const other = cand[0], otherTank = this._tankNameOf(d.moveTank) || "The Other Tank";
     if (!other) return { ...out, note: ` · Only This Half Deleted: Its Other Half Isn't In ${otherTank}` };
@@ -4447,20 +4473,22 @@ class FishRoomCard extends RoomCardBase {
     const tids = [...new Set([fxTank(old), d.tankId, old.move ? old.moveTank : null].filter((x) => x != null && x !== ""))];
     const before = tids.map((t) => [t, this._rowNums(t)]);
     const res = await this._script("fish_edit", { id: old.id, changes, summary });
-    if (!res.ok) return { error: this._failTxt(res.error) };
+    if (!res.ok) return { error: this._failTxt(res.error, { dated: Object.prototype.hasOwnProperty.call(changes, "date") }) };
     const notes = res.lone ? [`Other Half Not Found In ${this._tankNameOf(old.moveTank) || "The Other Tank"}: Only This Half Changed`] : [];
     const myRaw = () => { const x = this._items(F_LOG).find((y) => y.uid === it.uid); return x ? x.description : null; };
     const pushed = () => myRaw() !== it.description;
     // (with both halves of a Move changed, each number says its tank: "Kuhli Loach Now 4 In Planted 29 · Kuhli Loach Now 1 In QT 10")
     const inTank = old.move && res.partner != null && tids.length > 1;
-    for (const [t, b] of before) { const n = await this._rowsNow(t, b, { pushed, rows: [old.what, d.what] }); if (n) notes.push(inTank ? n.split(" · ").map((x) => `${x} In ${this._tankNameOf(t)}`).join(" · ") : n); }
+    for (const [t, b] of before) { const n = await this._rowsNow(t, b, { pushed, rows: [old.what, d.what], gone: true }); if (n) notes.push(inTank ? n.split(" · ").map((x) => `${x} In ${this._tankNameOf(t)}`).join(" · ") : n); }
     return { note: notes.length ? ` · ${notes.join(" · ")}` : "" };
   }
   // a refusal from the log rules ("Only 0 Neon On 2026-12-08") reads with the date as shown on screen
-  _failTxt(err) {
+  // opts.dated: the change moved the entry's date (else a refusal for a later entry is about the type, tank or count, not the date)
+  _failTxt(err, opts = {}) {
     if (/^⚠️ /.test(String(err || ""))) return String(err);
     // (an edited Added a later Loss, Sale or Move Out needed: "... For The Later Moved Out Of 5")
-    const m = /^Only (\d+) (.+?) On (\d{4}-\d{2}-\d{2})( For The Later .+)?$/.exec(String(err || ""));
+    const m = /^Only (\d+) (.+?) On (\d{4}-\d{2}-\d{2})( For The Later (.+))?$/.exec(String(err || ""));
+    if (m && m[5] && opts.dated === false) return `⚠️ Can't Change: The Later ${m[5]} Needs These ${m[2]}`;
     return m ? `⚠️ Only ${m[1]} ${m[2]} On ${pretty(m[3])}${m[4] || ""}: Check The Date` : `⚠️ Not Saved: ${err || "unknown error"}`;
   }
   // what deleting an entry from Recent does not do
@@ -5030,7 +5058,9 @@ class FishRoomCard extends RoomCardBase {
       // a row added in this form (no data-orig) is a new row, even with the name of one removed or renamed here: it never
       // takes another row's fields or history (fresh)
       const was = row.dataset.orig || ""; // a row renamed here is the same row: the script keeps its log history under the new name
-      const prev = t && was && (Array.isArray(rawT.livestock) ? rawT.livestock : []).find((x) => x && typeof x === "object" && (x.name === was || nameKey(x.name) === nameKey(was)));
+      // by the row's own id (data-rid) when it has one, else its exact name: never a near name ("Guppy" isn't the Guppies row)
+      const rawLs = (Array.isArray(rawT.livestock) ? rawT.livestock : []).filter((x) => x && typeof x === "object"), rid = row.dataset.rid || "";
+      const prev = t && was ? (rid && rawLs.find((x) => x.base && typeof x.base === "object" && String(x.base.rid ?? "") === rid)) || rawLs.find((x) => x.name === was) || rawLs.find((x) => String(x.name ?? "").trim() === was) || null : null;
       ls.push({ ...(prev ? (({ renamedFrom, fresh, ...keep }) => keep)(prev) : {}), name, count: c.v, ...(was && was !== name && t ? { renamedFrom: was } : {}), ...(!was && t ? { fresh: true } : {}), ...(!was && t && r.getElementById("ed_quarantine")?.checked ? { qSince: todayStr() } : {}) }); // a blank count stays null: "not counted"
     }
     fields.livestock = ls;
@@ -5202,7 +5232,10 @@ class FishRoomCard extends RoomCardBase {
         const now = cleanTank(parse((this._items(F_TANKS).find((x) => parse(x.description).id === newId) || {}).description), fields.name).livestock || [];
         const ok = startAdds.filter((a) => !failed.includes(a));
         const keep = [...now]; for (const x of [...ls, ...ok]) if (!keep.some((y) => y.name === x.name)) keep.push({ name: x.name, count: x.count });
-        const r3 = await this._script("fish_tank_update", { tank: newId, changes: { livestock: [...keep, ...failed.map((a) => ({ name: a.name, count: a.count }))] } });
+        // in the form's order (rows not in it keep their place after those)
+        const pos = (x) => { const k = order.indexOf(x.name); return k < 0 ? order.length : k; };
+        const all = [...keep, ...failed.map((a) => ({ name: a.name, count: a.count }))].map((x, k) => [x, k]).sort((p, q) => pos(p[0]) - pos(q[0]) || p[1] - q[1]).map(([x]) => x);
+        const r3 = await this._script("fish_tank_update", { tank: newId, changes: { livestock: all } });
         kept = r3.ok;
       }
       s.busy = null; s.modal = null;
@@ -5312,9 +5345,11 @@ class FishRoomCard extends RoomCardBase {
       const r1 = await this._script("fish_log", { tank: t.id, type: "loss", what, count, note: `Moved to ${dest.name}`, extra: { move: "out", moveTank: dest.id }, ...date });
       if (!r1.ok) err = `⚠️ Nothing Moved: ${r1.error || "unknown error"}`;
       else {
-        // only a row with exactly this name is added to; anything else starts a new row (never a similar name)
-        const hasRow = dest.livestock.some((x) => String(x.name).trim().toLowerCase() === what.trim().toLowerCase());
-        const r2 = await this._script("fish_log", { tank: dest.id, type: "added", what, count, note: `Moved from ${t.name}`, extra: { move: "in", moveTank: t.id }, ...date, ...(hasRow ? {} : { as_new: true }) });
+        // only the row with this name (ignoring case and plurals, as fish_move does: "Guppy" joins Guppies) is added to, under
+        // its own name; anything else starts a new row (never a similar name)
+        const FLm = window.FishLogic, k = FLm && typeof FLm.moveIndex === "function" ? FLm.moveIndex(dest.livestock, what) : dest.livestock.findIndex((x) => String(x.name).trim().toLowerCase() === what.trim().toLowerCase());
+        const hasRow = k >= 0, inWhat = hasRow ? String(dest.livestock[k].name) : what;
+        const r2 = await this._script("fish_log", { tank: dest.id, type: "added", what: inWhat, count, note: `Moved from ${t.name}`, extra: { move: "in", moveTank: t.id }, ...date, ...(hasRow ? {} : { as_new: true }) });
         if (r2.ok) ids = [r1.id, r2.id].filter(Boolean);
         else {
           // take the first half back so nothing is half moved

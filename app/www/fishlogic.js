@@ -203,7 +203,7 @@
         const ls0 = Array.isArray(t.livestock) ? t.livestock : [];
         let rowName = fx && typeof fx.row === "string" ? fx.row : null;
         if (!rowName && a.as_new !== true && given(a.what)) {
-          const k = opts.exactRow === true ? ls0.findIndex((x) => isObj(x) && str(x.name) === str(a.what)) : rowIndex(ls0, a.what);
+          const k = opts.exactRow === true ? moveIndex(ls0, a.what) : rowIndex(ls0, a.what);
           if (k >= 0) rowName = str(ls0[k].name);
         }
         if (rowName) {
@@ -250,7 +250,7 @@
 
   // The tank side effects of a log entry: livestock counts, or filter "last cleaned" dates.
   // asNew: "what" is not one of the tank's animals, so no existing row is touched.
-  // exactRow (fish_move): only a row with exactly this name is touched; anything else is a new row.
+  // exactRow (fish_move): only a row with this name (ignoring case and plurals: moveIndex) is touched; anything else is a new row.
   // Returns {tank, fx}. fx says what changed so fish_log_remove can undo it:
   //   livestock {row, to, from?, made?} (from left out when the row had no count; made = this entry created the row)
   //   filter    {gear: {"<gear name>": "<last before, or empty>"}, on: "<date it set>"} (every gear the clean
@@ -278,7 +278,7 @@
       return { tank: { ...t, equipmentList: out }, fx: Object.keys(gear).length ? { gear, on: d } : null };
     }
     let i = -1;
-    if (exactRow) i = rowIndex(ls, what);
+    if (exactRow) i = moveIndex(ls, what);
     else if (!asNew) {
       // the exact name first, then the looser match that spoken / typed-by-hand names need
       ls.forEach((x, k) => { if (i < 0 && wq && str(x.name).toLowerCase().trim() === wq) i = k; });
@@ -306,6 +306,16 @@
     let i = ls.findIndex((x) => isObj(x) && x.name === name);
     if (i < 0 && nameKey(name)) i = ls.findIndex((x) => isObj(x) && nameKey(x.name) === nameKey(name));
     return i;
+  }
+  // the row a Move's animals join on the other tank: rowIndex, then the one row with the same name ignoring plurals and
+  // punctuation ("Guppy" joins Guppies, as Edit Tank and the Log form treat them as one); never a merely similar name
+  // ("Neon" doesn't join Neon Tetra). Two such rows: none (-1).
+  function moveIndex(ls, name) {
+    const i = rowIndex(ls, name);
+    if (i >= 0) return i;
+    const k = lkey(name); if (!k) return -1;
+    const c = ls.map((x, j) => (isObj(x) && lkey(x.name) === k ? j : -1)).filter((j) => j >= 0);
+    return c.length === 1 ? c[0] : -1;
   }
 
   // ---------- script.fish_tank_update ----------
@@ -351,7 +361,13 @@
           if (o) {
             const b = ensureBase(o, old, logs, now);
             const names = [...new Set([...(Array.isArray(b.names) ? b.names : []), str(renamedFrom)])].filter((nm) => nm !== str(x.name));
-            const base = { ...b, names }, n = countOf(x.count);
+            // entries with no row id that the new name would now match but that weren't this row's (a Count that changed no
+            // row, another row's spoken name): the renamed row skips them (base.not), as a new row of that name would
+            const own = new Set(Array.isArray(b.own) ? b.own.map(String) : []), b1 = { ...b, names };
+            const tb = { ...old, livestock: prev.map((y) => (y === o ? { ...y, name: str(x.name), base: b1 } : y)) };
+            const skip = rowLog(logs, tb, str(x.name)).filter((y) => !given(y.rid) && given(y.id) && !own.has(str(y.id)) && rowOf(y, prev) !== str(renamedFrom)).map((y) => str(y.id));
+            const not = [...new Set([...(Array.isArray(b.not) ? b.not.map(String) : []), ...skip])];
+            const base = not.length ? { ...b1, not } : b1, n = countOf(x.count);
             return n !== countOf(o.count) ? { ...x, base } : { ...x, count: o.count, base };
           }
         }
@@ -870,7 +886,7 @@
     if (!isObj(d) || !(d.move === "out" || d.move === "in") || !given(d.moveTank)) return null;
     const want = d.move === "out" ? "in" : "out", ts = Number(d.ts) || 0;
     const c = (Array.isArray(logItems) ? logItems : []).filter((x) => x && x.uid !== selfUid).map((x) => ({ x, o: parse(x.description) }))
-      .filter(({ o }) => o && o.move === want && str(o.moveTank) === str(d.tankId) && str(o.tankId) === str(d.moveTank) && nameKey(o.what) === nameKey(d.what) && str(o.id) !== str(d.id));
+      .filter(({ o }) => o && o.move === want && str(o.moveTank) === str(d.tankId) && str(o.tankId) === str(d.moveTank) && (nameKey(o.what) === nameKey(d.what) || lkey(o.what) === lkey(d.what)) && str(o.id) !== str(d.id));
     const dist = (p) => Math.abs((Number(p.o.ts) || 0) - ts);
     const strict = c.filter(({ o }) => str(o.count) === str(d.count) && str(o.date) === str(d.date)).sort((p, q) => dist(p) - dist(q));
     if (strict.length) return strict[0].x;
@@ -984,6 +1000,10 @@
             nls = nls.concat([{ name: r, count: null, base: newNot(others, t, r, { rid: madeRid(t, r, e2.id), n: null, ids: [], not: sameNameIds(others, t, r, null), made: true }) }]);
           }
           names.add(r); e2.row = r;
+          // it carries its new row's id from the start, so the row it left (recounted first) can't take it back by an old name
+          // (a renamed row keeps its old names: the entry is still "Guppies" while the new Guppies row skips it until its pass)
+          const tr = nls.find((x) => isObj(x) && str(x.name) === r);
+          if (!given(e2.rid) && ridOf(tr)) e2.rid = ridOf(tr);
         }
         for (const name of names) {
           const row = nls.find((x) => isObj(x) && str(x.name) === name); if (!row) continue;
@@ -1090,13 +1110,18 @@
         const base = isObj(x.base) ? (renamed ? { ...x.base, names: [...new Set([...(Array.isArray(x.base.names) ? x.base.names : []), ...m.base.names])].filter((nm) => nm !== str(m.name)) } : x.base) : m.base;
         return renamed ? { ...x, name: str(m.name), base, from: str(x.name) } : { ...x, base };
       });
-      ls = ls.map((x) => {
-        if (!given(x.from)) return x;
+      // (names compared as Edit Tank does, ignoring case and plurals; a name kept that is itself taken by then gets the next
+      // free "Name 2", so no two rows ever share a name)
+      ls = ls.reduce((done, x, k) => {
+        if (!given(x.from)) return done.concat([x]);
         const { from, ...y } = x;
-        if (ls.filter((z) => str(z.name) === str(x.name)).length > 1) { notes.push(`Kept The Name ${from} In ${tname}: ${str(x.name)} Is Taken`); said.add(from); said.add(str(x.name)); return { ...y, name: from }; }
-        notes.push(`Renamed ${from} To ${str(x.name)} In ${tname}`); said.add(str(x.name));
-        return y;
-      });
+        const others = done.concat(ls.slice(k + 1)).filter(isObj).map((z) => lkey(z.name)), taken = (nm) => others.includes(lkey(nm));
+        if (!taken(x.name)) { notes.push(`Renamed ${from} To ${str(x.name)} In ${tname}`); said.add(str(x.name)); return done.concat([y]); }
+        let nm = from;
+        for (let n = 2; taken(nm); n++) nm = `${from} ${n}`;
+        notes.push(`Kept The Name ${nm} In ${tname}: ${str(x.name)} Is Taken`); said.add(nm); said.add(str(x.name));
+        return done.concat([{ ...y, name: nm }]);
+      }, []);
       // 3. a row without a base whose id other entries already carry (touched on the other side, whose tank record lost):
       //    its baseline now, from the number it has without those entries
       ls = ls.map((x) => {
@@ -1195,5 +1220,5 @@
     return result;
   }
 
-  return { stableRid, ridFor, movePartner, fishRecount, fishEdit, fishLog, fishTankUpdate, fishLogRemove, fishMove, removeRecord, runScript, applyToTank, tankEffect, revertOnTank, revertInfo, pickTank, rowIndex, validDate, cleanName, countOf, sortKeyFor, localDate, fmtG, fmtMoney, stamp, SCRIPTS, LIST_OF, LABEL, DATA_VERSION };
+  return { stableRid, ridFor, movePartner, fishRecount, fishEdit, fishLog, fishTankUpdate, fishLogRemove, fishMove, removeRecord, runScript, applyToTank, tankEffect, revertOnTank, revertInfo, pickTank, rowIndex, moveIndex, validDate, cleanName, countOf, sortKeyFor, localDate, fmtG, fmtMoney, stamp, SCRIPTS, LIST_OF, LABEL, DATA_VERSION };
 });
