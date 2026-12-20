@@ -26,7 +26,8 @@ Claude updates this queue after each report.
 
 | Item | Prompt | Status |
 |---|---|---|
-| ZR. Re-check the Z fixes (build 87) | docs/duet-recheckZ.md | |
+| ZR2. Re-check the ZR fixes (build 88) | docs/duet-recheckZR.md | |
+| ZR. Re-check the Z fixes (build 87) | docs/duet-recheckZ.md | ✅ 2026-12-20, fixed; released (build 88) |
 | Z1. Full regression | docs/duet-final.md, section Z1 | ✅ 2026-12-19, fixed; released (build 87) |
 | Z2. Data-loss hunt (fuzz) | docs/duet-final.md, section Z2 | ✅ 2026-12-19, fixed; released (build 87) |
 | Z3. Sync chaos | docs/duet-final.md, section Z3 | ✅ 2026-12-19, fixed; released (build 87) |
