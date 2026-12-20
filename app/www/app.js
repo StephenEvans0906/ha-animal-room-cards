@@ -33,7 +33,9 @@
   function setPro(b) {
     // a test build (GitHub: build.json without store) is Pro; a Play build only when stamped proForAll; unreadable: not Pro
     // fails closed: only a build.json with no store (or "test") is a test build, only a play one stamped exactly `true` is beta
-    const byBuild = !b || typeof b !== "object" ? "" : b.store === undefined || b.store === "test" ? "test" : b.store === "play" && b.proForAll === true ? "beta" : "";
+    // ([] or {} is no build stamp: a test build has a build number, as apk.yml writes it)
+    const stamped = !!b && typeof b === "object" && !Array.isArray(b) && Number.isFinite(b.number) && b.number > 0;
+    const byBuild = !stamped ? "" : b.store === undefined || b.store === "test" ? "test" : b.store === "play" && b.proForAll === true ? "beta" : "";
     window.SiphonPro.active = !!byBuild && !(byBuild === "test" && previewFree());
     window.SiphonPro.reason = byBuild;
     showPro();
@@ -198,8 +200,8 @@
     if (gone.length) bits.push(`⚠️ this file has no ${gone.join(" or ")}${store.isEmpty() ? "" : ": those would be emptied on the phone"}`);
     if (!store.isEmpty()) bits.push("this replaces everything on the phone now");
     // Siphon Free: say before Import which tanks won't stay active (the most used 5 do)
-    const over = overLimitIn(parsed);
-    if (over) bits.push(`⚠️ ${tanksWord(over)} Past The Free Limit Of 5 Will Be Archived (The 5 Most Used Stay Active; Nothing Deleted)`);
+    const over = overLimitIn(parsed && parsed.lists);
+    if (over.length) bits.push(limitWarn(over));
     $("p_detail").textContent = bits.join(" · ");
     $("pgo").textContent = store.isEmpty() ? "Import" : "Replace Everything";
     $("pgo").classList.toggle("danger", !store.isEmpty());
@@ -235,54 +237,62 @@
   });
   // Siphon Free keeps 5 active tanks. A backup, a restore or an undo can bring in more: nothing is deleted, but the tanks
   // past the limit are archived (their history stays; Unarchive brings them back with Siphon Pro). Runs inside lockRun.
+  // A phone linked to Home Assistant is never limited (Home Assistant's tanks have no limit; AGENTS.md).
+  const haLinked = () => { try { return !!auth; } catch (e) { return false; } };
+  const limitOff = () => window.SiphonPro.active || haLinked();
   async function enforceFreeLimit() {
-    if (window.SiphonPro.active) return 0;
+    if (limitOff()) return 0;
+    const over = overLimit(store.lists);
+    if (!over.length) return 0;
+    const now = Date.now();
     const rec = (it) => { try { return JSON.parse(it.description) || null; } catch (e) { return null; } };
-    const logs = store.lists.log.map((l) => rec(l) || {});
-    const counted = store.lists.tanks.filter((it) => {
+    // archivedWhy: the tank's page says why it was archived (the card clears it on Unarchive)
+    await store.applyOps(over.map((it) => ({ op: "update", list: "tanks", uid: it.uid, description: JSON.stringify((({ fat, ...d }) => ({ ...d, archived: true, archivedWhy: "limit", fat: { ...(fat && typeof fat === "object" ? fat : {}), archived: now, archivedWhy: now }, updated: now }))(rec(it))) })));
+    return over.length;
+  }
+  // the tank items in these lists that would go past the free limit (the counted tanks: active, readable, not an untouched
+  // sample), the least used first out
+  function overLimit(lists) {
+    if (!lists) return [];
+    const rec = (it) => { try { return JSON.parse(it.description) || null; } catch (e) { return null; } };
+    const logs = (Array.isArray(lists.log) ? lists.log : []).map((l) => rec(l) || {});
+    const counted = (Array.isArray(lists.tanks) ? lists.tanks : []).filter((it) => {
       const d = rec(it);
       if (!d || !d.id || d.archived) return false;
       if (d.sample !== true) return true;
       return !/^Sample: /.test(String(it.summary || "")) || logs.some((x) => x.tankId === d.id && x.sample !== true);
     });
-    const over = pastLimit(counted, logs);
-    if (!over.length) return 0;
-    const now = Date.now();
-    // archivedWhy: the tank's page says why it was archived (the card clears it on Unarchive)
-    await store.applyOps(over.map((it) => ({ op: "update", list: "tanks", uid: it.uid, description: JSON.stringify({ ...rec(it), archived: true, archivedWhy: "limit", updated: now }) })));
-    return over.length;
+    return pastLimit(counted, logs);
   }
-  // which of the counted tanks go past the free limit: the 5 most used stay active (most log entries, then the most
-  // recent entry, then the file's order); the rest are returned
+  // which of the counted tanks go past the free limit: the 5 most used stay active. Most used: the most log entries in the
+  // last 90 days, then the newest entry, then the most entries ever, then the file's order; the rest are returned
   function pastLimit(counted, logs, keep = 5) {
+    const t = new Date(Date.now() - 90 * 864e5), since = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
     const use = new Map();
     for (const l of logs) {
       if (!l || !l.tankId) continue;
-      const u = use.get(l.tankId) || { n: 0, last: "" };
-      u.n++; const d = String(l.date || ""); if (d > u.last) u.last = d;
+      const u = use.get(l.tankId) || { n: 0, recent: 0, last: "" };
+      const d = typeof l.date === "string" ? l.date : "";
+      u.n++; if (d >= since) u.recent++; if (d > u.last) u.last = d;
       use.set(l.tankId, u);
     }
     const id = (it) => { try { return (JSON.parse(it.description) || {}).id; } catch (e) { return null; } };
-    const ranked = counted.map((it, i) => ({ it, i, u: use.get(id(it)) || { n: 0, last: "" } }))
-      .sort((a, b) => b.u.n - a.u.n || (a.u.last < b.u.last ? 1 : a.u.last > b.u.last ? -1 : 0) || a.i - b.i);
+    const none = { n: 0, recent: 0, last: "" };
+    const ranked = counted.map((it, i) => ({ it, i, u: use.get(id(it)) || none }))
+      .sort((a, b) => b.u.recent - a.u.recent || (a.u.last < b.u.last ? 1 : a.u.last > b.u.last ? -1 : 0) || b.u.n - a.u.n || a.i - b.i);
     const stay = new Set(ranked.slice(0, keep).map((x) => x.it));
     return counted.filter((it) => !stay.has(it));
   }
-  // how many tanks in a parsed backup would go past the free limit on import (counted as enforceFreeLimit counts them)
-  function overLimitIn(parsed) {
-    if (window.SiphonPro.active || !parsed || !parsed.lists) return 0;
-    const rec = (it) => { try { return JSON.parse(it.description) || null; } catch (e) { return null; } };
-    const logs = (parsed.lists.log || []).map((l) => rec(l) || {});
-    const counted = (parsed.lists.tanks || []).filter((it) => {
-      const d = rec(it);
-      if (!d || !d.id || d.archived) return false;
-      if (d.sample !== true) return true;
-      return !/^Sample: /.test(String(it.summary || "")) || logs.some((x) => x.tankId === d.id && x.sample !== true);
-    });
-    return Math.max(0, counted.length - 5);
-  }
+  // the tanks a backup, a restore or an undo would archive past the free limit (none when Pro or linked to Home Assistant)
+  const overLimitIn = (lists) => (limitOff() ? [] : overLimit(lists));
   const tanksWord = (n) => `${n} Tank${n === 1 ? "" : "s"}`;
   const limitText = (n) => `${tanksWord(n)} Past The Free Limit Of 5 ${n === 1 ? "Was" : "Were"} Archived (Nothing Deleted): Unarchive ${n === 1 ? "It" : "Them"} With Siphon Pro`;
+  // said before it happens (the import preview and the restore confirmations), naming the tanks (short)
+  const limitWarn = (over) => {
+    const nm = over.map((it) => { const n = String(it.summary == null ? "" : it.summary).trim() || "Unnamed"; return n.length > 30 ? `${n.slice(0, 29)}…` : n; });
+    const shown = nm.slice(0, 5).join(", ") + (nm.length > 5 ? ` +${nm.length - 5} More` : "");
+    return `⚠️ ${tanksWord(over.length)} Past The Free Limit Of 5 Will Be Archived (The 5 Most Used Stay Active; Nothing Deleted): ${shown}`;
+  };
   const limitNote = (n) => (n ? ` ⚠️ ${limitText(n)}.` : "");
   // a toast too, so the reason is seen outside Phone Data
   const limitToast = (n) => { if (n) toast({ message: `🗄️ ${limitText(n)}.`, duration: 10000 }); };
@@ -915,6 +925,8 @@
   $("restore").addEventListener("click", async () => {
     if (!confirmRestore) {
       confirmRestore = true; restoreArmed = Date.now(); $("restore").textContent = "Tap Again To Restore";
+      // Undo Last Import past the free limit: say which tanks will be archived before the second tap
+      if (restoreWhy === "import") { const snap = await readJson(restoreFile).catch(() => null); const over = overLimitIn(snap && snap.phone); if (over.length && confirmRestore) say(`${limitWarn(over)}. Tap again to restore.`, "warn"); }
       clearTimeout(restoreTimer); restoreTimer = setTimeout(() => { confirmRestore = false; $("restore").textContent = restoreLabel(); }, 5000);
       return;
     }
@@ -1115,7 +1127,9 @@
     if (!confirmAuto) {
       confirmAuto = true; autoArmed = Date.now(); $("autorestore").textContent = "Tap Again To Restore";
       const a = await autoStamp();
-      say(a ? `Restoring puts the phone back as it was on ${when(a.iso)}. Anything logged since is lost (Undo Last Import can bring it back). Tap again to restore.` : "⚠️ There's no automatic backup to restore.", a ? "warn" : "bad");
+      let over = [];
+      if (a) { try { const p = FishStore.parseBackup(a.text); if (p && p.ok) over = overLimitIn(p.lists); } catch (e) {} }
+      say(a ? `Restoring puts the phone back as it was on ${when(a.iso)}. Anything logged since is lost (Undo Last Import can bring it back).${over.length ? ` ${limitWarn(over)}.` : ""} Tap again to restore.` : "⚠️ There's no automatic backup to restore.", a ? "warn" : "bad");
       clearTimeout(autoTimer); autoTimer = setTimeout(() => { confirmAuto = false; $("autorestore").textContent = "↩️ Restore Automatic Backup"; }, 5000);
       return;
     }

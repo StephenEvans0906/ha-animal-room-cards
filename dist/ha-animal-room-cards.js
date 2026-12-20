@@ -1808,7 +1808,8 @@ Object.assign(ARC, {
       const ids = new Set(tankItems.map((i) => str((parse(i.description) || {}).id).toLowerCase()));
       let newId = base;
       for (let k = 2; ids.has(newId); k++) newId = `${base}-${k}`;
-      const rec = { group: "Fish", wcDays: 30, order: 50, ...ch, id: newId, name: nm, updated: now, v: DATA_VERSION };
+      // every initial setting is stamped (as script.fish_tank_update does), so a sync can tell a later change of it from this
+      const rec = fieldStamp({}, { group: "Fish", wcDays: 30, order: 50, ...ch, id: newId, name: nm, updated: now, v: DATA_VERSION }, now);
       return { result: { ok: true, summary: `Added ${nm}`, id: newId }, ops: [{ op: "add", list: "tanks", summary: nm, description: JSON.stringify(rec) }] };
     }
 
@@ -2596,7 +2597,8 @@ Object.assign(ARC, {
         if (!taken(x.name)) { notes.push(`Renamed ${from} To ${str(x.name)} In ${tname}`); said.add(str(x.name)); return done.concat([y]); }
         let nm = from;
         for (let n = 2; taken(nm); n++) nm = `${from} ${n}`;
-        notes.push(`Kept The Name ${nm} In ${tname}: ${str(x.name)} Is Taken`); said.add(nm); said.add(str(x.name));
+        // (the old name itself taken too: the row gets a new name, so say it was renamed, from the name it was being given)
+        notes.push(nm === from ? `Kept The Name ${nm} In ${tname}: ${str(x.name)} Is Taken` : `Renamed ${str(x.name)} To ${nm} In ${tname}: ${str(x.name)} And ${from} Are Taken`); said.add(nm); said.add(str(x.name));
         return done.concat([{ ...y, name: nm }]);
       }, []);
       // 3. a row without a base whose id other entries already carry (touched on the other side, whose tank record lost):
@@ -4512,7 +4514,8 @@ class FishRoomCard extends RoomCardBase {
     // (an edited Added a later Loss, Sale or Move Out needed: "... For The Later Moved Out Of 5")
     const m = /^Only (\d+) (.+?) On (\d{4}-\d{2}-\d{2})( For The Later (.+))?$/.exec(String(err || ""));
     if (m && m[5] && opts.dated === false) return `⚠️ Can't Change: The Later ${m[5]} Needs These ${m[2]}`;
-    return m ? `⚠️ Only ${m[1]} ${m[2]} On ${pretty(m[3])}${m[4] || ""}: Check The Date` : `⚠️ Not Saved: ${err || "unknown error"}`;
+    // (": Check The Date" only when the date was changed, or when it isn't known: a new entry)
+    return m ? `⚠️ Only ${m[1]} ${m[2]} On ${pretty(m[3])}${m[4] || ""}${opts.dated === false ? "" : ": Check The Date"}` : `⚠️ Not Saved: ${err || "unknown error"}`;
   }
   // what deleting an entry from Recent does not do
   _delNote(eid, it) {

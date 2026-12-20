@@ -1810,7 +1810,8 @@ class FishRoomCard extends RoomCardBase {
     // (an edited Added a later Loss, Sale or Move Out needed: "... For The Later Moved Out Of 5")
     const m = /^Only (\d+) (.+?) On (\d{4}-\d{2}-\d{2})( For The Later (.+))?$/.exec(String(err || ""));
     if (m && m[5] && opts.dated === false) return `⚠️ Can't Change: The Later ${m[5]} Needs These ${m[2]}`;
-    return m ? `⚠️ Only ${m[1]} ${m[2]} On ${pretty(m[3])}${m[4] || ""}: Check The Date` : `⚠️ Not Saved: ${err || "unknown error"}`;
+    // (": Check The Date" only when the date was changed, or when it isn't known: a new entry)
+    return m ? `⚠️ Only ${m[1]} ${m[2]} On ${pretty(m[3])}${m[4] || ""}${opts.dated === false ? "" : ": Check The Date"}` : `⚠️ Not Saved: ${err || "unknown error"}`;
   }
   // what deleting an entry from Recent does not do
   _delNote(eid, it) {

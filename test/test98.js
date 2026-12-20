@@ -64,10 +64,11 @@ const phone = async (st, args, now) => { const r = FL.fishTankUpdate(st.lists, a
     const p2 = S.planSync({ phone: { ...empty(), tanks: [{ ...was, description: J({ ...t0, wcDays: 3, fat: { wcDays: 200 }, updated: 200 }) }] },
       ha: { ...empty(), tanks: [{ ...was, uid: "h", description: J({ ...t0, livestock: [{ name: "Neon", count: 2 }], updated: 500 }) }] }, base });
     assert.strictEqual(desc(p2.haOps.find((o) => o.list === "tanks")).wcDays, 3);
-    // no stamps on either side (not written by Siphon): the newer record's value, as before field joins
+    // no stamps on either side (not written by Siphon): still joined by value (ZR2 blocker 1): each side's change is kept
     const p3 = S.planSync({ phone: { ...empty(), tanks: [{ ...was, description: J({ ...t0, archived: true, updated: 200 }) }] },
       ha: { ...empty(), tanks: [{ ...was, uid: "h", description: J({ ...t0, notes: "x", updated: 500 }) }] }, base });
-    assert.strictEqual(p3.haOps.length, 0); assert.strictEqual(desc(p3.phoneOps[0]).archived, undefined); assert.strictEqual(desc(p3.phoneOps[0]).notes, "x");
+    const m3 = desc(p3.phoneOps[0]); assert.strictEqual(m3.archived, true); assert.strictEqual(m3.notes, "x"); assert.ok(!m3.fat, "an unstamped tank stays unstamped");
+    assert.deepStrictEqual(desc(p3.haOps[0]), m3);
     // no copy of the last sync (a tank first received in a sync that didn't finish): the newer stamp of each setting
     const p4 = S.planSync({ phone: { ...empty(), tanks: [{ ...was, description: J({ ...t0, archived: true, fat: { archived: 200 }, updated: 200 }) }] },
       ha: { ...empty(), tanks: [{ ...was, uid: "h", description: J({ ...t0, livestock: [{ name: "Neon", count: 2 }], updated: 500 }) }] }, base: { lists: { tanks: {}, log: {}, supplies: {} }, markers: {} } });

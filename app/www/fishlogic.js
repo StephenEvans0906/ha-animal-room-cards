@@ -345,7 +345,8 @@
       const ids = new Set(tankItems.map((i) => str((parse(i.description) || {}).id).toLowerCase()));
       let newId = base;
       for (let k = 2; ids.has(newId); k++) newId = `${base}-${k}`;
-      const rec = { group: "Fish", wcDays: 30, order: 50, ...ch, id: newId, name: nm, updated: now, v: DATA_VERSION };
+      // every initial setting is stamped (as script.fish_tank_update does), so a sync can tell a later change of it from this
+      const rec = fieldStamp({}, { group: "Fish", wcDays: 30, order: 50, ...ch, id: newId, name: nm, updated: now, v: DATA_VERSION }, now);
       return { result: { ok: true, summary: `Added ${nm}`, id: newId }, ops: [{ op: "add", list: "tanks", summary: nm, description: JSON.stringify(rec) }] };
     }
 
@@ -1133,7 +1134,8 @@
         if (!taken(x.name)) { notes.push(`Renamed ${from} To ${str(x.name)} In ${tname}`); said.add(str(x.name)); return done.concat([y]); }
         let nm = from;
         for (let n = 2; taken(nm); n++) nm = `${from} ${n}`;
-        notes.push(`Kept The Name ${nm} In ${tname}: ${str(x.name)} Is Taken`); said.add(nm); said.add(str(x.name));
+        // (the old name itself taken too: the row gets a new name, so say it was renamed, from the name it was being given)
+        notes.push(nm === from ? `Kept The Name ${nm} In ${tname}: ${str(x.name)} Is Taken` : `Renamed ${str(x.name)} To ${nm} In ${tname}: ${str(x.name)} And ${from} Are Taken`); said.add(nm); said.add(str(x.name));
         return done.concat([{ ...y, name: nm }]);
       }, []);
       // 3. a row without a base whose id other entries already carry (touched on the other side, whose tank record lost):

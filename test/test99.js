@@ -187,7 +187,7 @@ const logId = (lists, pred) => lists.log.map((x) => P(x.description)).find(pred)
     const r = FL.fishRecount(l, { rows }, { now: 5000 });
     const names = withOps(l, r).tanks.map((x) => P(x.description))[0].livestock.map((x) => x.name);
     assert.deepStrictEqual(names, ["Guppy", "Guppy 2", "Platy"], J(r.result.notes));
-    assert.ok(r.result.notes.includes("Kept The Name Guppy 2 In T: Platy Is Taken"), J(r.result.notes));
+    assert.ok(r.result.notes.includes("Renamed Platy To Guppy 2 In T: Platy And Guppy Are Taken"), J(r.result.notes));
   }
   // ---- 13 + 16 (card): Added → Note says the row went; refused when a later Loss needs them, without blaming the date ----
   {

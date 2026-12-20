@@ -138,12 +138,14 @@
   // A tank changed on both sides: every setting (name, schedule, food, doses, water values, gear and its cleaned dates,
   // notes, archived) is joined field by field, so a change made on one side isn't lost because the other side logged on
   // the tank later (which rewrites and stamps the whole record). A side changed a setting since the last sync when its
-  // stamp differs from the last sync's (`fat`: when each field last changed, stamped by fishlogic; gear per piece:
-  // `fat["equipmentList:<name>"]`), so a change back to the old value still counts, or when its value differs from the
-  // last sync's (Home Assistant's own scripts save without stamping; such a change is timed by that record's `updated`).
-  // Changed on one side: that side's value; on both: the later change's (objects changed on both joined key by key).
-  // Values are only compared for a tank that has stamps somewhere (on either side or at the last sync); a tank no one has
-  // stamped keeps the newer record's settings, as before field joins. With no copy of the last sync: the newer stamp.
+  // stamp differs from the last sync's (`fat`: when each field last changed, stamped by fishlogic and Home Assistant's
+  // scripts; gear per piece: `fat["equipmentList:<name>"]`), so a change back to the old value still counts, or when its
+  // value differs from the last sync's (a record saved without stamping: older scripts, other writers; such a change is
+  // timed by that record's `updated`). This holds on every tank, stamped or not.
+  // Changed on one side: that side's value; on both: the later change's (objects changed on both joined key by key, unless
+  // the later side's object is the last sync's: then it was set back on purpose and stays). The joined record's stamp of a
+  // setting is the time of the change that was kept (so an unstamped change timed by `updated` keeps that time, not the
+  // other side's older stamp). With no copy of the last sync: the newer stamp of each setting.
   // Livestock, gone and plants are joinGone's.
   const JOINED = new Set(["livestock", "gone", "goneAt", "plants2", "updated", "id", "v", "fat"]);
   const GEAR = "equipmentList";
@@ -154,25 +156,29 @@
     const known = !!br, bd = br && isObj(br.d) ? br.d : {};
     const own = (o, k) => (isObj(o) && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined);
     const wf = isObj(w.fat) ? w.fat : {}, lf = isObj(l.fat) ? l.fat : {}, bf = isObj(bd.fat) ? bd.fat : {};
-    const byValue = known && (isObj(w.fat) || isObj(l.fat) || isObj(bd.fat));
     const wUpd = num(w.updated) || 0, lUpd = num(l.updated) || 0;
     // which side's value of one field to take, from the stamps (ws / ls / bs, undefined when none) and the values:
-    // {side: "w" | "l", both: true when both sides changed it}
-    const pickSide = (ws, ls, bs, wv, lv, bv) => {
+    // {side: "w" | "l", both: true when both sides changed it, t: when the kept change was made (undefined: not known)}
+    // (wu / lu: when a change found by value was made, the record's `updated` unless known better)
+    const pickSide = (ws, ls, bs, wv, lv, bv, wu = wUpd, lu = lUpd) => {
       ws = num(ws); ls = num(ls); bs = num(bs);
-      if (!known) return { side: ls !== undefined && (ws === undefined || ls > ws) ? "l" : "w", both: ws !== undefined && ls !== undefined };
-      const when = (s, v, upd) => (s !== bs ? (s !== undefined ? s : upd) : byValue && !same(v, bv) ? upd : undefined); // undefined: not changed
-      const wt = when(ws, wv, wUpd), lt = when(ls, lv, lUpd);
-      if (lt === undefined) return { side: "w", both: false };
-      if (wt === undefined) return { side: "l", both: false };
-      return { side: lt > wt ? "l" : "w", both: true };
+      if (!known) { const side = ls !== undefined && (ws === undefined || ls > ws) ? "l" : "w"; return { side, both: ws !== undefined && ls !== undefined, t: side === "l" ? ls : ws }; }
+      // undefined: not changed (a stamp that went missing is no sign of a change: that side is judged by its value)
+      const when = (s, v, upd) => (s !== undefined && s !== bs ? s : !same(v, bv) ? upd : undefined);
+      const wt = when(ws, wv, wu), lt = when(ls, lv, lu);
+      if (lt === undefined) return { side: "w", both: false, t: wt };
+      if (wt === undefined) return { side: "l", both: false, t: lt };
+      return lt > wt ? { side: "l", both: true, t: lt } : { side: "w", both: true, t: wt };
     };
     // one value: the side that changed it; changed on both, the later change's joined with the other's against the last sync
-    // (only objects are joined: a plain value the later side set back to the last sync's is still its newest change)
+    // (only objects are joined: a plain value, or an object, the later side set back to the last sync's is its newest change)
     const one = (wv, lv, bv, p) => {
       const [a, b] = p.side === "l" ? [lv, wv] : [wv, lv];
-      return p.both && known && isObj(a) && isObj(b) && isObj(bv) ? merge3(a, b, bv) : a;
+      return p.both && known && isObj(a) && isObj(b) && isObj(bv) && !same(a, bv) ? merge3(a, b, bv) : a;
     };
+    // the joined stamps: the newer of the two, except a stamped setting a side changed takes the time of the change kept
+    // (a tank no one ever stamped stays unstamped)
+    const fat = {}, kept = (k, p) => { if (p.t !== undefined && [wf[k], lf[k], bf[k]].some((x) => num(x) !== undefined)) fat[k] = p.t; };
     const gk = (n) => `${GEAR}:${n}`;
     const out = { ...w };
     for (const k of new Set([...Object.keys(w), ...Object.keys(l)])) {
@@ -181,13 +187,17 @@
       let v;
       const Wm = k === GEAR ? byName(wv === undefined ? [] : wv) : null, Lm = Wm && byName(lv === undefined ? [] : lv), Bm = Lm && byName(bv === undefined ? [] : bv);
       const names = Bm ? [...new Set([...Wm.keys(), ...Lm.keys()])] : [];
-      if (Bm && (byValue || [...names, ...Bm.keys()].some((n) => [own(wf, gk(n)), own(lf, gk(n)), own(bf, gk(n))].some((x) => num(x) !== undefined)))) {
+      if (Bm) {
         // gear: each piece on its own, so a newer clean of one filter isn't lost to a later change of another
-        // (a piece no one has stamped yet goes by the whole list's stamps)
+        // (a piece no one has stamped yet is judged by its value, since another piece moves the whole list's stamp; such a
+        // change is timed by the side's list stamp when that moved, else by its `updated`)
         const res = new Map();
         for (const n of names) {
           const s = [own(wf, gk(n)), own(lf, gk(n)), own(bf, gk(n))], x = Wm.get(n), y = Lm.get(n), bx = Bm.get(n);
-          const piece = one(x, y, bx, pickSide(...(s.some((t) => num(t) !== undefined) ? s : fs), x, y, bx));
+          const ps = s.some((t) => num(t) !== undefined), moved = (i, u) => (num(fs[i]) !== undefined && num(fs[i]) !== num(fs[2]) ? num(fs[i]) : u);
+          const pp = ps || !known ? pickSide(...(ps ? s : fs), x, y, bx) : pickSide(undefined, undefined, undefined, x, y, bx, moved(0, wUpd), moved(1, lUpd));
+          const piece = one(x, y, bx, pp);
+          if (ps) kept(gk(n), pp);
           if (piece !== undefined) res.set(n, piece);
         }
         v = names.filter((n) => res.has(n)).map((n) => res.get(n));
@@ -196,10 +206,12 @@
         v = pk.side === "l" ? merge3(lv, wv, bv) : merge3(wv, lv, bv); // gear lists that can't be read by name: joined
       } else v = one(wv, lv, bv, pk);
       if (v === undefined) delete out[k]; else out[k] = v;
+      if (known) kept(k, pk);
     }
-    const fk = [...new Set([...Object.keys(wf), ...Object.keys(lf)])].filter((k) => Number.isFinite(wf[k]) || Number.isFinite(lf[k]));
-    if (fk.length) out.fat = Object.fromEntries(fk.map((k) => [k, Math.max(Number.isFinite(wf[k]) ? wf[k] : 0, Number.isFinite(lf[k]) ? lf[k] : 0)]));
-    const summary = one(win.summary, lose.summary, br ? br.summary : undefined, pickSide(own(wf, "name"), own(lf, "name"), own(bf, "name"), win.summary, lose.summary, br ? br.summary : undefined));
+    const sp = pickSide(own(wf, "name"), own(lf, "name"), own(bf, "name"), win.summary, lose.summary, br ? br.summary : undefined);
+    const summary = one(win.summary, lose.summary, br ? br.summary : undefined, sp);
+    const fk = [...new Set([...Object.keys(wf), ...Object.keys(lf), ...Object.keys(fat)])].filter((k) => Number.isFinite(wf[k]) || Number.isFinite(lf[k]) || has(fat, k));
+    if (fk.length) out.fat = Object.fromEntries(fk.map((k) => [k, has(fat, k) ? fat[k] : Math.max(Number.isFinite(wf[k]) ? wf[k] : 0, Number.isFinite(lf[k]) ? lf[k] : 0)]));
     if (same(out, w) && summary === win.summary) return win;
     return { ...win, summary, description: JSON.stringify(out) };
   }
@@ -551,15 +563,17 @@
   }
 
   // Write planned changes to Home Assistant, one list call at a time.
-  async function applyHA(conn, ops) {
+  // done: the ops Home Assistant confirmed are pushed to it as they are (so a sync that fails midway knows what landed)
+  async function applyHA(conn, ops, done = []) {
     const svc = (service, list, data) => conn.call({ type: "call_service", domain: "todo", service, target: { entity_id: ENTITY[list] }, service_data: data });
     const removes = {};
     for (const o of ops) {
-      if (o.op === "remove") { (removes[o.list] = removes[o.list] || []).push(o.uid); continue; }
+      if (o.op === "remove") { (removes[o.list] = removes[o.list] || []).push(o); continue; }
       if (o.op === "add") await svc("add_item", o.list, { item: o.summary, ...(o.description != null ? { description: o.description } : {}) });
       else await svc("update_item", o.list, { item: o.uid, ...(o.rename != null ? { rename: o.rename } : {}), ...(o.description != null ? { description: o.description } : {}), status: o.status });
+      done.push(o);
     }
-    for (const [list, uids] of Object.entries(removes)) await svc("remove_item", list, { item: uids });
+    for (const [list, rm] of Object.entries(removes)) { await svc("remove_item", list, { item: rm.map((o) => o.uid) }); done.push(...rm); }
   }
 
   // Everything one sync does. `lock(fn)` runs fn with the card's writes paused (LocalHass run).
@@ -623,7 +637,21 @@
         if (plan.phoneOps.some((o) => o.op !== "add")) await store.backend.write(SNAPSHOT_FILE, JSON.stringify({ at: now, phone: store.lists, ha: haRaw }));
         // and of Home Assistant before a sync that removes its records
         if (plan.haOps.some((o) => o.op === "remove" && o.list !== "deleted")) await store.backend.write(HA_COPY_FILE, JSON.stringify({ at: now, ha: haRaw }));
-        await applyHA(conn, plan.haOps);
+        // Cut off while writing Home Assistant: a record Home Assistant now holds exactly as the phone does (a write it
+        // confirmed) gets that as its copy of the last sync, so the next sync doesn't take the phone's value (now on both
+        // sides) for a change made on the phone only, and miss Home Assistant's later change back to the old value. Not for a
+        // record with a deletion record on either side, and no deletion record is taken as known: those depend on which side
+        // has seen the delete. (Not saved before the phone's part on a sync that goes on: the chaos checks lost data that way.)
+        const landed = [];
+        const saveLanded = async () => {
+          if (!landed.length || !st.base || phoneWins || lost) return;
+          try {
+            const H2 = afterOps(ha, landed), ag = agreedBase(store.lists, H2, st.base), mk = new Set([...markers(store.lists.deleted).keys(), ...markers(H2.deleted).keys()]);
+            for (const list of LISTS) for (const id of Object.keys(ag.lists[list])) if (mk.has(`${list}:${id}`)) { if (has(st.base.lists && st.base.lists[list], id)) ag.lists[list][id] = st.base.lists[list][id]; else delete ag.lists[list][id]; }
+            await store.backend.write(STATE_FILE, JSON.stringify({ ...st, base: { lists: ag.lists, markers: st.base.markers || {} }, lastTry: now, left: ["unfinished"] }));
+          } catch (e2) { /* the old copy stays */ }
+        };
+        try { await applyHA(conn, plan.haOps, landed); } catch (e) { await saveLanded(); throw e; }
         if (plan.phoneOps.length) await store.applyOps(plan.phoneOps);
         // both sides are written: remember what they now agree on before reading Home Assistant back, so a sync cut off
         // here (or one another device saved during) still leaves the right copy of the last sync for those records

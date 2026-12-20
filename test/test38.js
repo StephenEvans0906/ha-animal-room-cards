@@ -221,7 +221,13 @@ const summaries = (arr) => arr.map((x) => x.summary).sort();
     const stateBefore = files["sync-state.json"];
     ha.failAfter = ha.calls.length + 1;
     await assert.rejects(S.runSync({ conn: ha.conn, store: st }), /Connection lost/);
-    assert.strictEqual(files["sync-state.json"], stateBefore, "sync memory unchanged after a failure");
+    // (ZR2: the one write Home Assistant confirmed is remembered for that record only; the rest of the memory is as before)
+    { const b0 = JSON.parse(stateBefore).base, b1 = JSON.parse(files["sync-state.json"]).base;
+      assert.deepStrictEqual(b1.markers, b0.markers, "deletion records as before");
+      for (const l of ["tanks", "supplies"]) assert.deepStrictEqual(b1.lists[l], b0.lists[l], `${l} as before`);
+      const added = Object.keys(b1.lists.log).filter((id) => !(id in b0.lists.log));
+      assert.strictEqual(added.length, 1, "only the note that got through is remembered"); assert.ok(b1.lists.log[added[0]].includes('"one"'));
+      for (const id of Object.keys(b0.lists.log)) assert.strictEqual(b1.lists.log[id], b0.lists.log[id]); }
     assert.strictEqual(ha.view().log.length, 3, "one of two notes got through");
     ha.failAfter = null;
     r = await S.runSync({ conn: ha.conn, store: st });
