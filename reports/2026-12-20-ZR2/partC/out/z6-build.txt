@@ -1,0 +1,26 @@
+PASS  build shape: no build.json (read fails) → Pro off  — active=false reason="" status="Siphon Free: up to 5 tanks and this year in Money. Phone reminders come with Siphon Pro." previewButton=false updateCheckFetch=false
+PASS  build shape: build.json not JSON (truncated) → Pro off  — active=false reason="" status="Siphon Free: up to 5 tanks and this year in Money. Phone reminders come with Siphon Pro." previewButton=false updateCheckFetch=false
+PASS  build shape: build.json empty file → Pro off  — active=false reason="" status="Siphon Free: up to 5 tanks and this year in Money. Phone reminders come with Siphon Pro." previewButton=false updateCheckFetch=false
+PASS  build shape: build.json is null → Pro off  — active=false reason="" status="Siphon Free: up to 5 tanks and this year in Money. Phone reminders come with Siphon Pro." previewButton=false updateCheckFetch=false
+PASS  build shape: store "unknown" → Pro off  — active=false reason="" status="Siphon Free: up to 5 tanks and this year in Money. Phone reminders come with Siphon Pro." previewButton=false updateCheckFetch=false
+PASS  build shape: test build (GitHub apk.yml shape) → Pro on  — active=true reason="test" status="⭐ Pro: unlocked on this test build." previewButton=true updateCheckFetch=false
+PASS  build shape: Play, proForAll false → Pro off  — active=false reason="" status="Siphon Free: up to 5 tanks and this year in Money. Phone reminders come with Siphon Pro." previewButton=false updateCheckFetch=false
+PASS  build shape: Play, proForAll true → Pro on  — active=true reason="beta" status="⭐ Pro: unlocked for beta testers. Thank you for testing!" previewButton=false updateCheckFetch=false
+PASS  build shape: Play, proForAll missing → Pro off  — active=false reason="" status="Siphon Free: up to 5 tanks and this year in Money. Phone reminders come with Siphon Pro." previewButton=false updateCheckFetch=false
+PASS  build shape: Play, proForAll null → Pro off  — active=false reason="" status="Siphon Free: up to 5 tanks and this year in Money. Phone reminders come with Siphon Pro." previewButton=false updateCheckFetch=false
+PASS  build shape: Play, proForAll 0 → Pro off  — active=false reason="" status="Siphon Free: up to 5 tanks and this year in Money. Phone reminders come with Siphon Pro." previewButton=false updateCheckFetch=false
+PASS  build shape: Play, proForAll "" (empty string) → Pro off  — active=false reason="" status="Siphon Free: up to 5 tanks and this year in Money. Phone reminders come with Siphon Pro." previewButton=false updateCheckFetch=false
+PASS  build shape: Play, proForAll "false" (string) → Pro off  — active=false reason="" status="Siphon Free: up to 5 tanks and this year in Money. Phone reminders come with Siphon Pro." previewButton=false updateCheckFetch=false
+PASS  build shape: Play, proForAll "no" → Pro off  — active=false reason="" status="Siphon Free: up to 5 tanks and this year in Money. Phone reminders come with Siphon Pro." previewButton=false updateCheckFetch=false
+PASS  build shape: Play, proForAll 1 → Pro off  — active=false reason="" status="Siphon Free: up to 5 tanks and this year in Money. Phone reminders come with Siphon Pro." previewButton=false updateCheckFetch=false
+PASS  build shape: Play, proForAll {} (object) → Pro off  — active=false reason="" status="Siphon Free: up to 5 tanks and this year in Money. Phone reminders come with Siphon Pro." previewButton=false updateCheckFetch=false
+PASS  build shape: Play, proForAll "true" (string) → Pro off  — active=false reason="" status="Siphon Free: up to 5 tanks and this year in Money. Phone reminders come with Siphon Pro." previewButton=false updateCheckFetch=false
+PASS  build shape: store "Play" (capital P), proForAll false → Pro off  — active=false reason="" status="Siphon Free: up to 5 tanks and this year in Money. Phone reminders come with Siphon Pro." previewButton=false updateCheckFetch=false
+PASS  build shape: store " play" (space), proForAll false → Pro off  — active=false reason="" status="Siphon Free: up to 5 tanks and this year in Money. Phone reminders come with Siphon Pro." previewButton=false updateCheckFetch=false
+FAIL  build shape: build.json is [] (array) → Pro off  — active=true reason="test" status="⭐ Pro: unlocked on this test build." previewButton=true updateCheckFetch=false
+FAIL  build shape: build.json is {} (no fields) → Pro off  — active=true reason="test" status="⭐ Pro: unlocked on this test build." previewButton=true updateCheckFetch=false
+PASS  test build + Preview Free → Pro off  — status="Showing the free version (5 tanks, this year in Money, no phone reminders) as a preview." button="Show Pro Again"
+PASS  Play proForAll true + leftover Preview Free pref → still Pro, no preview button  — status="⭐ Pro: unlocked for beta testers. Thank you for testing!"
+PASS  before build.json is read: Pro off; after: test build Pro on  — before=false after=true
+
+22/24 passed

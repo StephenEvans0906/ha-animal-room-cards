@@ -1,0 +1,7 @@
+ok    stamped  plain        in sync memory: true; phone wcDays 3 notes "edited in HA"; HA wcDays 3 notes "edited in HA" (expected wcDays 3, notes "edited in HA")
+ok    stamped  constructor  in sync memory: true; phone wcDays 3 notes "edited in HA"; HA wcDays 3 notes "edited in HA" (expected wcDays 3, notes "edited in HA")
+ok    ha-plain plain        in sync memory: true; phone wcDays 3 notes "edited in HA"; HA wcDays 3 notes "edited in HA" (expected wcDays 3, notes "edited in HA")
+ok    ha-plain constructor  in sync memory: true; phone wcDays 3 notes "edited in HA"; HA wcDays 3 notes "edited in HA" (expected wcDays 3, notes "edited in HA")
+ok    never    plain        in sync memory: true; phone wcDays 3 notes undefined; HA wcDays 3 notes undefined (expected wcDays 3, notes undefined)
+ok    never    constructor  in sync memory: true; phone wcDays 3 notes undefined; HA wcDays 3 notes undefined (expected wcDays 3, notes undefined)
+all pass

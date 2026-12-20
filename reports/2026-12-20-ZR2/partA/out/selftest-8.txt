@@ -1,0 +1,10 @@
+clean run: ok
+wrong count: [shown-vs-saved] tanks: the card shows 2 records, the phone saved 2 (first difference: .1: "{\"group\":\"Shrimp\",\"wcDays\":0,\"order\":50,\"name\":\"Betta 5 66\",\"l ;; [replay] Betta 5 66 / Neon​: shows 4, its 1 log entries replay to 1 [2026-05-01 added 1] ;; [side-effect] tank Betta 5 66 changed though the step was about no tank: .livestock.0.count: 1 → 4
+lost entry: [shown-vs-saved] log: the card shows 2 records, the phone saved 1 (first difference: .0: "{\"id\":\"app-1777651739978\",\"tankId\":null,\"type\":\"sale\",\"date\":\"20 ;; [lost] log entry 2026-05-01 · General · Sale · neon · 38 · $0 (app-1777651739978) is gone after day
+  (nothing to damage)
+  (removed one half of a move)
+half move: [shown-vs-saved] log: the card shows 17 records, the phone saved 16 (first difference: .15: "{\"move\":\"in\",\"moveTank\":\"tank-90g-97\",\"id\":\"app-1777651924487\" ;; [replay] Tank 90g 4 / Corydoras: shows 14, its 2 log entries replay to 10 [2026-05-01 added 14, 2026-05-01 loss 4] ;; [move] move out 2026-05-01 Corydoras ×4 (app-1777651924486) has no other half ;; [lost] log entry 2026-05-01 · Tank 90g 4 · Moved In · Corydoras · 4 (app-1777651924487) is gone after day
+network: [network] fetch https://example.invalid/api/services/todo/add_item
+errors: [error] window error: planted error ;; [error] jsdomError: Error: Uncaught [Error: planted error]
+    at reportException (/root ;; [error] unhandled rejection: Error: planted rejection
+    at eval (eval at F.A.day (/roo

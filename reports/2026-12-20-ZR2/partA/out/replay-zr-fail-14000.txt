@@ -1,0 +1,176 @@
+seed 14000: 173 steps: ok
+  skips: {"photo: no tank (added one)":1,"logLivestock: no tank (added one)":3,"undo: no undo":9}
+  actions: sale 6/6, photo 1/2, purchase 6/6, logLivestock 35/38, logOther 11/11, undo 5/14, addTank 13/13, move 13/13, editTank 7/7, archive 6/6, supply 6/6, deleteEntry 12/12, roundTrip 3/3, editEntry 14/14, money 1/1, day 2/2, plants 1/1, restart 3/3, undoImport 2/2, export 4/4, treat 3/3, importNew 2/2, importBack 2/2, search 1/1, rackwc 1/1
+    0 sale → ⚠️ Total Received Must Be A Number
+    1 photo (skipped: no tank (added one)) → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ⚠️ Rotala Is In The Plant List Twice: Give Each A Different Name
+    2 purchase → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ⚠️ Enter The Total Paid
+    3 logLivestock (skipped: no tank (added one)) → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ⚠️ Salvinia Is In The Plant List Twice: Give Each A Different Name
+    4 logLivestock (skipped: no tank (added one)) → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Added Rack B
+    5 logOther → ✅ Logged: Fri, May 1 · Rack B · Water Change · 50%
+    6 undo → ↩️ Undone: Fri, May 1 · Rack B · Water Change · 50%
+    7 addTank → ✅ Added Betta 5 56 · 2 Added Entries
+    8 logLivestock → ✅ Logged: Sat, Apr 18 · Rack B · Loss · Neon · 1 · No Livestock Count Changed
+    9 move → ⚠️ Quarantine Isn't Finished (28 Days Left). Move Anyway? | ✅ Moved 3 Otocinclus To Rack B
+    10 addTank → ⚠️ "neon" is in the livestock list twice. Put them on one row.
+    11 editTank → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | No Changes
+    12 archive → ✅ Archived Betta 5 56
+    13 supply → ✅ Added Filter Floss
+    14 addTank → ⚠️ Water Change Every (Days) Must Be A Whole Number
+    15 editTank → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ⚠️ rotala Is In The Plant List Twice: Give Each A Different Name
+    16 undo (skipped: no undo)
+    17 logLivestock → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Logged: Fri, May 1 · Rack B · Loss · <b>x</b> · 31 · Count Not Changed (Not Counted Yet)
+    18 deleteEntry → 🗑️ Deleted: Sat, Apr 18 · Rack B · Loss · Neon · 1
+    19 move → ⚠️ No Other Tank To Move To
+    20 photo → ✅ Photo Saved
+    21 deleteEntry → 🗑️ Deleted The Move: 3 Otocinclus Back In Betta 5 56
+    22 logLivestock → ✅ Logged: Fri, May 1 · Rack B · Count · Cherry Shrimp · 5
+    23 supply → ⚠️ Filter Floss is already in Supplies
+    24 logLivestock → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Logged: Fri, May 1 · Rack B · Added · <b>x</b> · 5
+    25 logLivestock → ✅ Logged: Fri, May 1 · Rack B · Count · Cherry Shrimp · 11
+    26 deleteEntry → 🗑️ Deleted: Fri, May 1 · Rack B · Added · <b>x</b> · 5 · Tank Put Back
+    27 roundTrip → ✅ Shared siphon-backup-2026-05-01.json
+    28 logLivestock → ✅ Logged: Fri, May 1 · Rack B · Added · Cherry Shrimp · 2
+    29 logLivestock → ✅ Logged: Fri, May 1 · Rack B · Loss · Cherry Shrimp · 1
+    30 editEntry → ⚠️ Count Must Be At Least 1
+    31 logLivestock → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Logged: Fri, May 1 · Rack B · Added · Cherry Shrimp · 10
+    32 editEntry → ⚠️ Not Saved: No Neon In Rack B
+    33 move → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ⚠️ No Other Tank To Move To
+    34 move → ⚠️ No Other Tank To Move To
+    35 deleteEntry → 🗑️ Deleted: Fri, May 1 · Rack B · Added · Cherry Shrimp · 10 · Cherry Shrimp Now 12
+    36 money
+    37 logLivestock → ✅ Logged: Fri, May 1 · Rack B · Count · Cherry Shrimp · 5
+    38 supply → ✅ Saved Filter Floss
+    39 move → ⚠️ No Other Tank To Move To
+    40 logLivestock → ✅ Logged: Fri, May 1 · Rack B · Added · <b>x</b> · 7
+    41 day
+    42 undo → ↩️ Undone: Fri, May 1 · Rack B · Added · <b>x</b> · 7 · Tank Put Back
+    43 purchase → ⚠️ Enter The Total Paid
+    44 plants → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ⚠️ Pick A Plant Or Type What You Trimmed
+    45 supply → ✅ Filter Floss: 2 | ✅ Filter Floss: 1
+    46 archive → ✅ Unarchived Betta 5 56
+    47 editTank → ✅ Saved Rack B
+    48 logLivestock → ✅ Logged: Sun, May 3 · Rack B · Added · <b>x</b> · 26
+    49 restart
+    50 logLivestock → ✅ Logged: Sat, Apr 18 · Rack B · Loss · Guppy · 7 · No Livestock Count Changed
+    51 undo → ↩️ Undone: Sat, Apr 18 · Rack B · Loss · Guppy · 7
+    52 editEntry → ✅ Saved: Fri, Apr 10 · Betta 5 56 · Added · Blue Dream Neocaridina · 27
+    53 undo (skipped: no undo)
+    54 addTank → ✅ Added Betta 5 96 · 3 Added Entries
+    55 editEntry → ✅ Saved: Thu, Apr 23 · Betta 5 96 · Added · Pleco · 3 · Pleco Now 3 · Ramshorn Row Removed
+    56 move → ⚠️ Count Can't Be Negative
+    57 undo (skipped: no undo)
+    58 logLivestock → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ⚠️ Only 4 neon In Betta 5 96
+    59 editEntry → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Saved: Sun, May 3 · Betta 5 96 · Added · neon · 11 · neon Now 11
+    60 logLivestock → ✅ Logged: Sun, May 3 · Betta 5 56 · Added · neon · 1 · neon Added To This Tank's Livestock
+    61 logOther → ✅ Logged: Sun, May 3 · Betta 5 56 · Water Change · 30%
+    62 archive → ✅ Archived Betta 5 96
+    63 undoImport
+    64 addTank → ⚠️ Not Saved: Rack B already exists
+    65 logLivestock → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ⚠️ Count Can't Be Negative
+    66 move → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ⚠️ No Other Tank To Move To
+    67 undo (skipped: no undo)
+    68 editTank → Removed Rotala (Saved When You Tap Save) | ✅ Saved Betta 5 56
+    69 roundTrip → ✅ Shared siphon-backup-2026-05-03.json
+    70 sale → ⚠️ Enter The Total Received
+    71 deleteEntry → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | 🗑️ Deleted: Fri, May 1 · Betta 5 56 · Added · Otocinclus · 22 · Tank Not Changed
+    72 editTank → ✅ Saved Rack B · Count Logged
+    73 editTank → ✅ Saved QT 7 · Count Logged
+    74 deleteEntry → 🗑️ Deleted: Fri, May 1 · Betta 5 56 · Added · Blue Dream Neocaridina · 27 · Blue Dream Neocaridina Count Kept
+    75 move → ⚠️ No Other Tank To Move To
+    76 day
+    77 logLivestock → ✅ Logged: Tue, May 5 · Rack B · Added · Cherry Shrimp · 3
+    78 move → ⚠️ No Other Tank To Move To
+    79 addTank → ⚠️ Paid For Neon Tetra Must Be A Number
+    80 export → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Shared siphon-backup-2026-05-05.json
+    81 addTank → ⚠️ Paid For Ramshorn Must Be A Number
+    82 logOther → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Logged: Tue, May 5 · Rack B · Fed · FX4 Impeller · 0.5
+    83 logOther → ✅ Logged: Tue, May 5 · Rack B · Fed · Pellets · 2
+    84 editEntry → ✅ Saved: Tue, May 5 · Rack B · Fed · Cherry Shrimp · 0.5
+    85 logLivestock → ⚠️ How Many Must Be At Least 1
+    86 move → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ⚠️ No Other Tank To Move To
+    87 deleteEntry → 🗑️ Deleted: Fri, May 1 · Rack B · Count · Cherry Shrimp · 11 · Cherry Shrimp Count Kept: A Later Count Sets I
+    88 logLivestock → ✅ Logged: Tue, May 5 · Rack B · Count · <b>x</b> · 6
+    89 logLivestock → ✅ Logged: Fri, May 1 · Rack B · Loss · <b>x</b> · 14 · Count Left As Is (Counted Tue, May 5) · Count Now 0
+    90 sale → ⚠️ Enter The Total Received
+    91 logLivestock → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Logged: Tue, May 5 · Rack B · Count · <b>x</b> · 33
+    92 deleteEntry → 🗑️ Deleted: Tue, May 5 · Rack B · Count · <b>x</b> · 6 · <b>x</b> Count Kept: A Later Count Sets It
+    93 archive → ✅ Archived Rack B
+    94 logLivestock (skipped: no tank (added one)) → ✅ Added Rack A 95 · 1 Added Entry
+    95 treat → ✅ Logged: Tue, May 5 · Rack A 95 · Treatment · Ich-X · 7 Days · Dosed
+    96 logOther → ✅ Logged: Tue, May 5 · Rack A 95 · Filter Clean
+    97 logLivestock → ⚠️ Only 0 Guppies On Fri, Apr 24: Check The Date
+    98 purchase → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Logged: Tue, May 5 · Rack A 95 · Added · Heater · 6 · $30 · Heater Added To This Tank's Livestock
+    99 roundTrip → ✅ Shared siphon-backup-2026-05-05.json
+    100 editEntry → No Changes
+    101 sale → ⚠️ Only 10 Guppies In Rack A 95
+    102 editEntry → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Saved: Wed, Apr 1 · Rack A 95 · Added · Guppies · 10
+    103 importNew
+    104 logLivestock → ✅ Logged: Wed, Apr 15 · Rack A 95 · Birth · Heater · 10
+    105 deleteEntry → 🗑️ Deleted: Tue, May 5 · Rack B · Count · <b>x</b> · 33 · Tank Put Back
+    106 editTank → ✅ Saved Rack A 95
+    107 addTank → ⚠️ "Guppies" is in the livestock list twice. Put them on one row.
+    108 treat → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ⚠️ Type The Medicine
+    109 importBack → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes
+    110 logLivestock → ✅ Logged: Tue, May 5 · Rack A 95 · Count · Heater · 7
+    111 editEntry → ✅ Saved: Sun, May 3 · QT 7 · Count · Blue Dream Neocaridina · 10
+    112 export → ✅ Shared siphon-backup-2026-05-05.json
+    113 logLivestock → ✅ Logged: Tue, May 5 · Rack A 95 · Added · Guppies · 2
+    114 search
+    115 logLivestock → ⚠️ Only 7 Heater In Rack A 95
+    116 editEntry → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Saved: Fri, May 1 · Rack B · Count · Cherry Shrimp · 2
+    117 deleteEntry → 🗑️ Deleted: Sun, May 3 · QT 7 · Count · Blue Dream Neocaridina · 10 · Tank Put Back
+    118 logOther → ✅ Logged: Tue, May 5 · Rack A 95 · Molt · Heater
+    119 logOther → ⚠️ Temp 0 Is Not Possible (32 To 120)
+    120 supply → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | 🗑️ Deleted: Filter Floss
+    121 purchase → ✅ Logged: Thu, Apr 16 · General · Purchase · Easy Green · 2 · $12.99
+    122 editEntry → ✅ Saved: Tue, May 5 · Rack A 95 · Added · Guppies · 3 · Guppies Now 5
+    123 logLivestock → ✅ Logged: Tue, May 5 · Rack A 95 · Birth · Guppies · 5
+    124 rackwc → ✅ Water Change Logged For 1 Tank
+    125 logLivestock → ⚠️ How Many Must Be At Least 1
+    126 treat → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Course Ended
+    127 purchase → ✅ Logged: Tue, May 5 · Rack A 95 · Added · Guppies · 2 · $5
+    128 archive → ✅ Unarchived Rack B
+    129 addTank → ✅ Added Shrimp 10
+    130 addTank → ⚠️ Paid For Otocinclus Must Be A Number
+    131 importBack → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes
+    132 addTank → ⚠️ Plant Names Can't Have Commas: a,b
+    133 logLivestock → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ⚠️ Count Must Be A Whole Number
+    134 logLivestock → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Logged: Tue, May 5 · Rack A 95 · Sale · Guppies · 10 · $5
+    135 logOther → ✅ Logged: Tue, May 5 · Rack A 95 · Berried · 6
+    136 addTank → ✅ Added Tank 90g · 2 Added Entries
+    137 purchase → ⚠️ Enter how many, so the livestock count updates
+    138 undo (skipped: no undo)
+    139 logLivestock → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Logged: Fri, Apr 17 · Tank 90g · Count · neon · 11 · Count Of 11 On Fri, Apr 17, Plus 1 Later Entry: 26
+    140 undo → ↩️ Undone: Fri, Apr 17 · Tank 90g · Count · neon · 11 · Tank Put Back
+    141 export → ✅ Shared siphon-backup-2026-05-05.json
+    142 restart
+    143 logOther → ✅ Logged: Tue, May 5 · Tank 90g · Dose · Prime
+    144 deleteEntry → 🗑️ Deleted: Fri, May 1 · Rack B · Loss · <b>x</b> · 14 · <b>x</b> Count Kept: A Later Count Sets It
+    145 editEntry → ✅ Saved: Fri, May 1 · Rack B · Count · <b>x</b> · 5
+    146 logLivestock → ⚠️ How Many Must Be At Least 1
+    147 deleteEntry → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | 🗑️ Deleted: Tue, May 5 · Tank 90g · Added · neon · 15 · Tank Put Back
+    148 undo (skipped: no undo)
+    149 restart
+    150 logLivestock → ✅ Logged: Tue, May 5 · Rack A 95 · Sale · Heater · 6 · $0
+    151 editEntry → ✅ Saved: Tue, May 5 · Tank 90g · Added · Otocinclus · 2 · Otocinclus Now 2
+    152 logOther → ✅ Logged: Tue, May 5 · Rack A 95 · Water Change · 20%
+    153 logLivestock → ⚠️ Only 0 Guppies In Rack A 95
+    154 logOther → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ⚠️ pH 78 Is Not Possible (0 To 14)
+    155 logLivestock → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Logged: Tue, May 5 · Tank 90g · Count · Otocinclus · 0
+    156 undo → ↩️ Undone: Tue, May 5 · Tank 90g · Count · Otocinclus · 0 · Tank Put Back
+    157 logLivestock → ✅ Logged: Sat, Apr 25 · Rack A 95 · Count · Guppies · 7
+    158 move → ⚠️ Quarantine Isn't Finished (28 Days Left). Move Anyway? | ✅ Moved 2 Otocinclus To Rack A 95
+    159 editEntry → ✅ Saved: Mon, May 4 · Rack B · Count · <b>x</b> · 1 · <b>x</b> Now 1
+    160 sale → ✅ Logged: Tue, May 5 · General · Sale · Nerite Snail · 2 · $5.50
+    161 supply → ⚠️ Filter Floss is already at 0 | ⚠️ Filter Floss is already at 0 | ⚠️ Filter Floss is already at 0
+    162 move → ✅ Moved 1 Otocinclus To Tank 90g
+    163 importNew
+    164 undo (skipped: no undo)
+    165 undo (skipped: no undo)
+    166 sale → ⚠️ Only 0 Guppies In Rack A 95
+    167 export → ⚠️ Not Saved Yet. Tap Again To Discard | Discarded Changes | ✅ Shared siphon-backup-2026-05-05.json
+    168 move → ⚠️ Quarantine Isn't Finished (28 Days Left). Move Anyway? | ✅ Moved 8 Otocinclus To Rack A 95
+    169 archive → ✅ Archived Tank 90g
+    170 undoImport
+    171 undo (skipped: no undo)
+    172 addTank → ✅ Added Betta 5 25 · 3 Added Entries

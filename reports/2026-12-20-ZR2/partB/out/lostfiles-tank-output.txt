@@ -1,0 +1,7 @@
+ok    plain: Edit Tank on the phone kept after the dashboard logs on the tank
+      sync: done → done; HA wcDays=3 food=repashy; phone wcDays=3 food=repashy (expected 3 / repashy); Neon 9 (expected 9)
+ok    phone lost its log files, then Edit Tank on the phone kept after the dashboard logs on the tank
+      sync: review (OK given) → done; HA wcDays=3 food=repashy; phone wcDays=3 food=repashy (expected 3 / repashy); Neon 9 (expected 9)
+ok    phone lost its supplies files, then Edit Tank on the phone kept after the dashboard logs on the tank
+      sync: review (OK given) → done; HA wcDays=3 food=repashy; phone wcDays=3 food=repashy (expected 3 / repashy); Neon 9 (expected 9)
+all pass

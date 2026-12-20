@@ -1,0 +1,32 @@
+ 1 phone  done toHA=27 toPhone=21  toast "Removed Neon In P1 Tank · Recounted Guppy In P1 Tank: 10 → 1 · Removed Neon In P2 Tank · Recounted Guppy In P2 Tank: 15 → 17"
+      HA p2-tank: Neon 15, Guppy 2 | gone ["r-p2-tank-neon","app-1796144654000-3","app-1796144654000-7","app-1796154389160","app-1796166568081","app-1796169381400","app-1796197572681"] goneAt {"r-p2-tank-neon":1796206321160}
+ 2 phone2 done toHA=21 toPhone=45  toast "Removed Neon In P1 Tank · Recounted Guppy In P1 Tank: 5 → 1 · Removed Neon In P2 Tank ~9 · Renamed Guppy To Neon In P2 Tank ~9"
+      HA p2-tank: Neon 15, Guppy 2 | gone ["r-p2-tank-neon","app-1796144654000-3","app-1796144654000-7","app-1796154389160","app-1796166568081","app-1796169381400","app-1796197572681","app-1796146618080"] goneAt {"r-p2-tank-neon":1796206321160}
+ 3 phone  done toHA=2 toPhone=21  toast "Recounted Guppy In P2 Tank ~9: 17 → 3"
+      HA p2-tank: Guppy 17 | gone ["r-p2-tank-neon","app-1796144654000-3","app-1796144654000-7","app-1796154389160","app-1796166568081","app-1796169381400","app-1796197572681","app-1796146618080"] goneAt {"r-p2-tank-neon":1796206321160}
+ 4 phone2 done toHA=2 toPhone=0  toast ""
+      HA p2-tank: Neon 3 | gone ["r-p2-tank-neon","app-1796144654000-3","app-1796144654000-7","app-1796154389160","app-1796166568081","app-1796169381400","app-1796197572681","app-1796146618080"] goneAt {"r-p2-tank-neon":1796206321160}
+ 5 phone  done toHA=1 toPhone=2  toast ""
+      HA p2-tank: Neon 3 | gone ["r-p2-tank-neon","app-1796144654000-3","app-1796144654000-7","app-1796154389160","app-1796166568081","app-1796169381400","app-1796197572681","app-1796146618080"] goneAt {"r-p2-tank-neon":1796206321160}
+ 6 phone2 done toHA=0 toPhone=1  toast ""
+      HA p2-tank: Neon 3 | gone ["r-p2-tank-neon","app-1796144654000-3","app-1796144654000-7","app-1796154389160","app-1796166568081","app-1796169381400","app-1796197572681","app-1796146618080"] goneAt {"r-p2-tank-neon":1796206321160}
+ 7 phone  done toHA=0 toPhone=0  toast ""
+      HA p2-tank: Neon 3 | gone ["r-p2-tank-neon","app-1796144654000-3","app-1796144654000-7","app-1796154389160","app-1796166568081","app-1796169381400","app-1796197572681","app-1796146618080"] goneAt {"r-p2-tank-neon":1796206321160}
+ 8 phone2 done toHA=0 toPhone=0  toast ""
+      HA p2-tank: Neon 3 | gone ["r-p2-tank-neon","app-1796144654000-3","app-1796144654000-7","app-1796154389160","app-1796166568081","app-1796169381400","app-1796197572681","app-1796146618080"] goneAt {"r-p2-tank-neon":1796206321160}
+ 9 phone  done toHA=0 toPhone=0  toast ""
+      HA p2-tank: Neon 3 | gone ["r-p2-tank-neon","app-1796144654000-3","app-1796144654000-7","app-1796154389160","app-1796166568081","app-1796169381400","app-1796197572681","app-1796146618080"] goneAt {"r-p2-tank-neon":1796206321160}
+10 phone2 done toHA=0 toPhone=0  toast ""
+      HA p2-tank: Neon 3 | gone ["r-p2-tank-neon","app-1796144654000-3","app-1796144654000-7","app-1796154389160","app-1796166568081","app-1796169381400","app-1796197572681","app-1796146618080"] goneAt {"r-p2-tank-neon":1796206321160}
+11 phone  done toHA=0 toPhone=0  toast ""
+      HA p2-tank: Neon 3 | gone ["r-p2-tank-neon","app-1796144654000-3","app-1796144654000-7","app-1796154389160","app-1796166568081","app-1796169381400","app-1796197572681","app-1796146618080"] goneAt {"r-p2-tank-neon":1796206321160}
+12 phone2 done toHA=0 toPhone=0  toast ""
+      HA p2-tank: Neon 3 | gone ["r-p2-tank-neon","app-1796144654000-3","app-1796144654000-7","app-1796154389160","app-1796166568081","app-1796169381400","app-1796197572681","app-1796146618080"] goneAt {"r-p2-tank-neon":1796206321160}
+13 phone  done toHA=0 toPhone=0  toast ""
+      HA p2-tank: Neon 3 | gone ["r-p2-tank-neon","app-1796144654000-3","app-1796144654000-7","app-1796154389160","app-1796166568081","app-1796169381400","app-1796197572681","app-1796146618080"] goneAt {"r-p2-tank-neon":1796206321160}
+14 phone2 done toHA=0 toPhone=0  toast ""
+      HA p2-tank: Neon 3 | gone ["r-p2-tank-neon","app-1796144654000-3","app-1796144654000-7","app-1796154389160","app-1796166568081","app-1796169381400","app-1796197572681","app-1796146618080"] goneAt {"r-p2-tank-neon":1796206321160}
+end: HA Neon 3 [r-p2-tank-guppy]
+     phone Neon 3 [r-p2-tank-guppy]
+     phone2 Neon 3 [r-p2-tank-guppy]
+53 HA writes in 14 syncs; writes in the last 4 syncs: 0; devices agree: true; settled

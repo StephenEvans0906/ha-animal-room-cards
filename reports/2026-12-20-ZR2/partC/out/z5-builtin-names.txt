@@ -1,0 +1,10 @@
+Commit: b233168
+ordinary names        | Money: shown | Object.prototype gained [] | By Tank: Main$5 in (1 sold) · $3 Spent · +$2Dec 2 | Spending By Category: Fish$3
+tank __proto__        | Money: shown | Object.prototype gained [] | By Tank: __proto__$5 in (1 sold) · $3 Spent · +$2Dec 2 | Spending By Category: Fish$3
+tank constructor      | Money: shown | Object.prototype gained [] | By Tank: constructor$5 in (1 sold) · $3 Spent · +$2Dec 2 | Spending By Category: Fish$3
+buyer __proto__       | Money: shown | Object.prototype gained [] | By Tank: Main$5 in (1 sold) · $3 Spent · +$2Dec 2 | Spending By Category: Fish$3
+buyer constructor     | Money: shown | Object.prototype gained [] | By Tank: Main$5 in (1 sold) · $3 Spent · +$2Dec 2 | Spending By Category: Fish$3
+buyer toString        | Money: shown | Object.prototype gained [] | By Tank: Main$5 in (1 sold) · $3 Spent · +$2Dec 2 | Spending By Category: Fish$3
+buyer valueOf         | Money: shown | Object.prototype gained [] | By Tank: Main$5 in (1 sold) · $3 Spent · +$2Dec 2 | Spending By Category: Fish$3
+category __proto__    | Money: shown | Object.prototype gained [] | By Tank: Main$5 in (1 sold) · $3 Spent · +$2Dec 2 | Spending By Category: __proto__$3
+category constructor  | Money: shown | Object.prototype gained [] | By Tank: Main$5 in (1 sold) · $3 Spent · +$2Dec 2 | Spending By Category: constructor$3

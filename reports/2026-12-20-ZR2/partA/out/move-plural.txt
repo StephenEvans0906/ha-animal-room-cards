@@ -1,0 +1,89 @@
+== one
+1. ✅ Added A · 1 Added Entry | ✅ Added B · 1 Added Entry
+2. Move 1 Guppy B → A: ✅ Moved 1 Guppy To A → A [["Guppies",6,"r-a-guppies"]] B [["Guppy",7,"r-b-guppy"]]
+   the Move's Added half on A: {"what":"Guppy","row":"Guppies","rid":"r-a-guppies"}
+3. Undo the Move: ↩️ Undone: 2 entries · Tanks Put Back → A [["Guppies",5,"r-a-guppies"]] B [["Guppy",8,"r-b-guppy"]]
+4. Move 1 Guppy B → A again: ✅ Moved 1 Guppy To A → A [["Guppies",6,"r-a-guppies"]]
+5. Log Loss Guppies 6 on A: ✅ Logged: Fri, May 1 · A · Loss · Guppies · 6 → A [["Guppies",0,"r-a-guppies"]]
+   fish_recount: []
+   ok
+== fallback (card fallback: no fish_move)
+1. ✅ Added A · 1 Added Entry | ✅ Added B · 1 Added Entry
+2. Move 1 Guppy B → A: ✅ Moved 1 Guppy To A → A [["Guppies",6,"r-a-guppies"]] B [["Guppy",7,"r-b-guppy"]]
+   the Move's Added half on A: {"what":"Guppies","row":"Guppies","rid":"r-a-guppies"}
+3. Undo the Move: ↩️ Undone: 2 entries · Tanks Put Back → A [["Guppies",5,"r-a-guppies"]] B [["Guppy",8,"r-b-guppy"]]
+4. Move 1 Guppy B → A again: ✅ Moved 1 Guppy To A → A [["Guppies",6,"r-a-guppies"]]
+5. Log Loss Guppies 6 on A: ✅ Logged: Fri, May 1 · A · Loss · Guppies · 6 → A [["Guppies",0,"r-a-guppies"]]
+   fish_recount: []
+   ok
+== reverse
+1. ✅ Added A · 1 Added Entry | ✅ Added B · 1 Added Entry
+2. Move 1 Guppies B → A: ✅ Moved 1 Guppies To A → A [["Guppy",6,"r-a-guppy"]]
+   fish_recount: []
+   ok
+== fallback-reverse (card fallback: no fish_move)
+1. ✅ Added A · 1 Added Entry | ✅ Added B · 1 Added Entry
+2. Move 1 Guppies B → A: ✅ Moved 1 Guppies To A → A [["Guppy",6,"r-a-guppy"]]
+   fish_recount: []
+   ok
+== exact
+1. ✅ Added A · 1 Added Entry | ✅ Added B · 1 Added Entry
+   (not possible on screen) Replace Everything with a backup holding A: Guppies 5 + Guppy 2: ✅ Imported 2 tanks, 3 log entries and 0 supplies. Changed your mind? Undo Last Import is on this page. → A [["Guppies",5,"r-a-guppies"],["Guppy",2,null]]
+2. Move 1 Guppy B → A: ✅ Moved 1 Guppy To A → A [["Guppies",5,"r-a-guppies"],["Guppy",3,"r-a-guppy"]]
+   fish_recount: []
+3. Edit Tank A, rows: ["Guppies","Guppy"]
+   Save as is: ⚠️ "Guppy" is in the livestock list twice. Put them on one row.
+   Rename Guppies → Otocinclus, Save: ✅ Saved A → A [["Otocinclus",5,"r-a-guppies"],["Guppy",3,"r-a-guppy"]]
+4. Log Loss Guppy 1 on A: ✅ Logged: Fri, May 1 · A · Loss · Guppy · 1 → A [["Otocinclus",5,"r-a-guppies"],["Guppy",2,"r-a-guppy"]]
+   fish_recount: []
+   ok
+== fallback-exact (card fallback: no fish_move)
+1. ✅ Added A · 1 Added Entry | ✅ Added B · 1 Added Entry
+   (not possible on screen) Replace Everything with a backup holding A: Guppies 5 + Guppy 2: ✅ Imported 2 tanks, 3 log entries and 0 supplies. Changed your mind? Undo Last Import is on this page. → A [["Guppies",5,"r-a-guppies"],["Guppy",2,null]]
+2. Move 1 Guppy B → A: ✅ Moved 1 Guppy To A → A [["Guppies",5,"r-a-guppies"],["Guppy",3,"r-a-guppy"]]
+   fish_recount: []
+3. Edit Tank A, rows: ["Guppies","Guppy"]
+   Save as is: ⚠️ "Guppy" is in the livestock list twice. Put them on one row.
+   Rename Guppies → Otocinclus, Save: ✅ Saved A → A [["Otocinclus",5,"r-a-guppies"],["Guppy",3,"r-a-guppy"]]
+4. Log Loss Guppy 1 on A: ✅ Logged: Fri, May 1 · A · Loss · Guppy · 1 → A [["Otocinclus",5,"r-a-guppies"],["Guppy",2,"r-a-guppy"]]
+   fish_recount: []
+   ok
+== two
+1. ✅ Added A · 1 Added Entry | ✅ Added B · 1 Added Entry
+   (not possible on screen) Replace Everything with a backup holding A: Guppies 5 + Guppys 2: ✅ Imported 2 tanks, 3 log entries and 0 supplies. Changed your mind? Undo Last Import is on this page. → A [["Guppies",5,"r-a-guppies"],["Guppys",2,null]]
+2. Move 1 Guppy B → A: ✅ Moved 1 Guppy To A → A [["Guppies",5,"r-a-guppies"],["Guppys",2,null],["Guppy",1,"r-a-guppy"]]
+   fish_recount: []
+3. Edit Tank A, rows: ["Guppies","Guppys","Guppy"]
+   Save as is: ⚠️ "Guppys" is in the livestock list twice. Put them on one row.
+   Rename Guppies → Otocinclus, Guppys → Endler, Save: ✅ Saved A → A [["Otocinclus",5,"r-a-guppies"],["Endler",2,"r-a-guppys"],["Guppy",1,"r-a-guppy"]]
+4. Log Loss Guppy 1 on A: ✅ Logged: Fri, May 1 · A · Loss · Guppy · 1 → A [["Otocinclus",5,"r-a-guppies"],["Endler",2,"r-a-guppys"],["Guppy",0,"r-a-guppy"]]
+   fish_recount: []
+   ok
+== fallback-two (card fallback: no fish_move)
+1. ✅ Added A · 1 Added Entry | ✅ Added B · 1 Added Entry
+   (not possible on screen) Replace Everything with a backup holding A: Guppies 5 + Guppys 2: ✅ Imported 2 tanks, 3 log entries and 0 supplies. Changed your mind? Undo Last Import is on this page. → A [["Guppies",5,"r-a-guppies"],["Guppys",2,null]]
+2. Move 1 Guppy B → A: ✅ Moved 1 Guppy To A → A [["Guppies",5,"r-a-guppies"],["Guppys",2,null],["Guppy",1,"r-a-guppy"]]
+   fish_recount: []
+3. Edit Tank A, rows: ["Guppies","Guppys","Guppy"]
+   Save as is: ⚠️ "Guppys" is in the livestock list twice. Put them on one row.
+   Rename Guppies → Otocinclus, Guppys → Endler, Save: ✅ Saved A → A [["Otocinclus",5,"r-a-guppies"],["Endler",2,"r-a-guppys"],["Guppy",1,"r-a-guppy"]]
+4. Log Loss Guppy 1 on A: ✅ Logged: Fri, May 1 · A · Loss · Guppy · 1 → A [["Otocinclus",5,"r-a-guppies"],["Endler",2,"r-a-guppys"],["Guppy",0,"r-a-guppy"]]
+   fish_recount: []
+   ok
+== similar
+1. ✅ Added A · 1 Added Entry | ✅ Added B · 1 Added Entry
+2. Move 1 Neon B → A: ✅ Moved 1 Neon To A → A [["Neon Tetra",5,"r-a-neontetra"],["Neon",1,"r-a-neon"]]
+   ok
+== fallback-similar (card fallback: no fish_move)
+1. ✅ Added A · 1 Added Entry | ✅ Added B · 1 Added Entry
+2. Move 1 Neon B → A: ✅ Moved 1 Neon To A → A [["Neon Tetra",5,"r-a-neontetra"],["Neon",1,"r-a-neon"]]
+   ok
+== editwhat
+1. ✅ Added AGuppy · 1 Added Entry
+   Log Added Neon 2: ✅ Logged: Fri, May 1 · AGuppy · Added · Neon · 2 · Neon Added To This Tank's Livestock → [["Guppies",5,"r-aguppy-guppies"],["Neon",2,"r-aguppy-neon"]]
+   Edit Entry: What → Guppy: ✅ Saved: Fri, May 1 · AGuppy · Added · Guppy · 2 · Neon Row Removed → [["Guppies",7,"r-aguppy-guppies"]]
+1. ✅ Added AGuppys · 1 Added Entry
+   Log Added Neon 2: ✅ Logged: Fri, May 1 · AGuppys · Added · Neon · 2 · Neon Added To This Tank's Livestock → [["Guppies",5,"r-aguppys-guppies"],["Neon",2,"r-aguppys-neon"]]
+   Edit Entry: What → Guppys: ✅ Saved: Fri, May 1 · AGuppys · Added · Guppys · 2 · Neon Row Removed → [["Guppies",7,"r-aguppys-guppies"]]
+   ok
+RESULT: ok

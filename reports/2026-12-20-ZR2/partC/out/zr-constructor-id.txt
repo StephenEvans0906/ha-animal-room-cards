@@ -1,0 +1,4 @@
+sync memory keeps tank ids: ["constructor","plain"] (expected both: constructor, plain)
+both edits direct and unstamped (tanks never stamped)
+LOST plain        phone after sync: wcDays 3, notes undefined  ← HA's notes edit was dropped
+LOST constructor  phone after sync: wcDays 3, notes undefined  ← HA's notes edit was dropped

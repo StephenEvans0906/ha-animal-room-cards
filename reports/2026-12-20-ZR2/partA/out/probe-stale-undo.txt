@@ -1,0 +1,4 @@
+1. Backup exported: ✅ Shared siphon-backup-2026-05-01.json → A: Neon 10 | B: -
+2. Move 4 Neon A → B: ✅ Moved 4 Neon To B → A: Neon 6 | B: Neon 4
+3. Phone Data → Replace Everything with that backup →  A: Neon 10 | B: - · toast: "✅ Moved 4 Neon To B" (hidden), Undo button hidden
+RESULT: ok, no stale Undo

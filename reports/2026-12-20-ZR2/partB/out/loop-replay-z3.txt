@@ -1,0 +1,32 @@
+ 1 phone  done toHA=15 toPhone=11  toast "Recounted Neon In P1 Tank: 0 → 4 · Recounted Platy In P1 Tank: 6 → 11"
+      HA p2-tank: Neon 3, Guppy 9 | gone [] goneAt {}
+ 2 phone2 done toHA=7 toPhone=15  toast "Kept Guppy In P1 Tank (Logged Since It Was Removed) · Recounted Neon In P1 Tank: 9 → 4"
+      HA p2-tank: Neon 3, Guppy 9 | gone [] goneAt {}
+ 3 phone  done toHA=1 toPhone=6  toast "Kept Guppy In P1 Tank (Logged Since It Was Removed)"
+      HA p2-tank: Neon 3, Guppy 9 | gone [] goneAt {}
+ 4 phone2 done toHA=1 toPhone=0  toast ""
+      HA p2-tank: Neon 3, Guppy 9 | gone [] goneAt {}
+ 5 phone  done toHA=1 toPhone=0  toast ""
+      HA p2-tank: Neon 3, Guppy 9 | gone [] goneAt {}
+ 6 phone2 done toHA=0 toPhone=1  toast ""
+      HA p2-tank: Neon 3, Guppy 9 | gone [] goneAt {}
+ 7 phone  done toHA=0 toPhone=0  toast ""
+      HA p2-tank: Neon 3, Guppy 9 | gone [] goneAt {}
+ 8 phone2 done toHA=0 toPhone=0  toast ""
+      HA p2-tank: Neon 3, Guppy 9 | gone [] goneAt {}
+ 9 phone  done toHA=0 toPhone=0  toast ""
+      HA p2-tank: Neon 3, Guppy 9 | gone [] goneAt {}
+10 phone2 done toHA=0 toPhone=0  toast ""
+      HA p2-tank: Neon 3, Guppy 9 | gone [] goneAt {}
+11 phone  done toHA=0 toPhone=0  toast ""
+      HA p2-tank: Neon 3, Guppy 9 | gone [] goneAt {}
+12 phone2 done toHA=0 toPhone=0  toast ""
+      HA p2-tank: Neon 3, Guppy 9 | gone [] goneAt {}
+13 phone  done toHA=0 toPhone=0  toast ""
+      HA p2-tank: Neon 3, Guppy 9 | gone [] goneAt {}
+14 phone2 done toHA=0 toPhone=0  toast ""
+      HA p2-tank: Neon 3, Guppy 9 | gone [] goneAt {}
+end: HA Neon 3 [r-p2-tank-neon], Guppy 9 [r-p2-tank-guppy]
+     phone Neon 3 [r-p2-tank-neon], Guppy 9 [r-p2-tank-guppy]
+     phone2 Neon 3 [r-p2-tank-neon], Guppy 9 [r-p2-tank-guppy]
+25 HA writes in 14 syncs; writes in the last 4 syncs: 0; devices agree: true; settled

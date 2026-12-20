@@ -1,0 +1,9 @@
+1. Add tank P with Guppies 14: ✅ Added P · 1 Added Entry [["Guppies",14]]
+   Log Birth Guppies 4: ✅ Logged: Fri, May 1 · P · Birth · Guppies · 4 [["Guppies",18]]
+2. Edit Tank: rename Guppies → Endler: ✅ Saved P [["Endler",18]]
+3. Log Added Guppies 2: ✅ Logged: Fri, May 1 · P · Added · Guppies · 2 · Guppies Added To This Tank's Livestock [["Endler",18],["Guppies",2]]
+4. Edit Entry on the Birth: What → Guppy: ✅ Saved: Fri, May 1 · P · Birth · Guppy · 4 · Guppies Now 6
+   now: [["Endler",14],["Guppies",6]] · log ["2026-05-01 · P · Added · Guppies · 14","2026-05-01 · P · Birth · Guppy · 4","2026-05-01 · P · Added · Guppies · 2"]
+   fish_recount (runs after a sync): []
+5. Log Loss Endler 1: ✅ Logged: Fri, May 1 · P · Loss · Endler · 1 [["Endler",13],["Guppies",6]]
+RESULT: ok

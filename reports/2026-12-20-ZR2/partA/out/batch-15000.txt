@@ -1,0 +1,14 @@
+seed 15000: 59 steps, 8 s, FAIL step 58 importBack: [roundtrip,roundtrip,import] Replace Everything with an earlier backup: tanks differ (0 expected, 4 now): .0: undefined → {"summary":"Display","status":"needs_action","d":{"group":"Shrimp","wcDays":0,"order":50,"name":"Display","livestock":[{"name":"Cherry Shrimp","count":5,"base":
+seed 15001: 300 steps, 40 s, ok
+seed 15002: 300 steps, 38 s, ok
+seed 15003: 300 steps, 38 s, ok
+seed 15004: 300 steps, 38 s, ok
+seed 15005: 300 steps, 39 s, ok
+seed 15006: 300 steps, 41 s, ok
+seed 15007: 300 steps, 41 s, ok
+seed 15008: 300 steps, 39 s, ok
+seed 15009: 300 steps, 38 s, ok
+seed 15010: 300 steps, 37 s, ok
+seed 15011: 300 steps, 42 s, ok
+TOTAL 3359 steps in 12 sessions, 439 s; failures by invariant: {"roundtrip/importBack":[15000]}
+actions: {"logLivestock":{"n":680,"skip":11},"export":{"n":20,"skip":0},"money":{"n":39,"skip":0},"logOther":{"n":252,"skip":4},"addTank":{"n":170,"skip":24},"day":{"n":74,"skip":0},"deleteEntry":{"n":217,"skip":17},"plants":{"n":69,"skip":30},"editTank":{"n":254,"skip":2},"editEntry":{"n":285,"skip":13},"move":{"n":263,"skip":9},"search":{"n":42,"skip":0},"undo":{"n":245,"skip":183},"purchase":{"n":87,"skip":0},"undoImport":{"n":27,"skip":13},"treat":{"n":67,"skip":0},"sale":{"n":134,"skip":0},"restart":{"n":59,"skip":0},"supply":{"n":137,"skip":0},"importBack":{"n":21,"skip":4},"archive":{"n":54,"skip":1},"photo":{"n":71,"skip":15},"roundTrip":{"n":59,"skip":0},"importNew":{"n":16,"skip":3},"rackwc":{"n":17,"skip":9}}

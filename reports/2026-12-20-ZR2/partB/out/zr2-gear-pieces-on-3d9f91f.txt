@@ -1,0 +1,17 @@
+ok    HA cleans the Sponge (Dec 8); later the phone renames Sponge to Sponge A
+      HA ["Sponge A:2026-11-10","Canister:2026-11-01"], phone ["Sponge A:2026-11-10","Canister:2026-11-01"] (expected ["Sponge A:2026-11-10","Canister:2026-11-01"])
+ok    the phone removes the Canister; later HA cleans it
+      HA ["Sponge:2026-11-10","Canister:2026-12-08"], phone ["Sponge:2026-11-10","Canister:2026-12-08"] (expected ["Sponge:2026-11-10","Canister:2026-12-08"])
+ok    HA cleans the Canister; later the phone removes it
+      HA ["Sponge:2026-11-10"], phone ["Sponge:2026-11-10"] (expected ["Sponge:2026-11-10"])
+ok    both add a Heater (HA first, every 90; phone later, every 60)
+      HA ["Sponge:14","Canister:30","Heater:60"], phone ["Sponge:14","Canister:30","Heater:60"] (expected ["Sponge:14","Canister:30","Heater:60"])
+FAILS HA reorders gear (Canister first); the phone cleans the Sponge later
+      HA ["Sponge:2026-12-09","Canister:2026-11-01"], phone ["Sponge:2026-12-09","Canister:2026-11-01"] (expected ["Canister:2026-11-01","Sponge:2026-12-09"])
+ok    HA changes the Sponge's interval to 7; the phone cleans the Sponge later
+      HA ["Sponge:7:2026-12-09","Canister:30:2026-11-01"], phone ["Sponge:7:2026-12-09","Canister:30:2026-11-01"] (expected ["Sponge:7:2026-12-09","Canister:30:2026-11-01"])
+FAILS the offline phone sets the Sponge every 7 days; later HA sets it to 10, then back to 14
+      HA ["Sponge:7","Canister:30"], phone ["Sponge:7","Canister:30"] (expected ["Sponge:14","Canister:30"])
+FAILS HA sets the Sponge every 7 days; later the offline phone sets it to 10, then back to 14
+      HA ["Sponge:7","Canister:30"], phone ["Sponge:7","Canister:30"] (expected ["Sponge:14","Canister:30"])
+3 FAIL

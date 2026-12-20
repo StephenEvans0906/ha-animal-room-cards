@@ -1,0 +1,37 @@
+   A. preview before Import: 8 tanks · 8 active, 0 archived · made Dec 20, 2026, 5:25 AM · ⚠️ 3 Tanks Past The Free Limit Of 5 Will Be Archived (The 5 Most Used Stay Active; Nothing Deleted) · button "Import"
+PASS  A. the preview says before Import that tanks past 5 will be archived  — 8 tanks · 8 active, 0 archived · made Dec 20, 2026, 5:25 AM · ⚠️ 3 Tanks Past The Free Limit Of 5 Will Be Archived (The 5 Most Used Stay Active; Nothing Deleted) · button "Import"
+   A. message after Import: ✅ Imported 8 tanks, 24 log entries and 0 supplies. ⚠️ 3 Tanks Past The Free Limit Of 5 Were Archived (Nothing Deleted): Unarchive Them With Siphon Pro.
+   A. Phone Data detail: 5 active, 3 archived · imported Dec 20, 2026, 5:25 AM · backup made Dec 20, 2026, 5:25 AM
+   A. active: Imp4, Imp5, Imp6, Imp7, Imp8 | archived: Imp1, Imp2, Imp3
+PASS  A. paste: 5 active, 3 archived, nothing deleted  — active=5 tanks=8 log=24
+PASS  A. the message names the archived tanks' count and how to get them back  — ✅ Imported 8 tanks, 24 log entries and 0 supplies. ⚠️ 3 Tanks Past The Free Limit Of 5 Were Archived (Nothing Deleted): Unarchive Them With Siphon Pro.
+PASS  A. the most recently used tanks stay active (Imp8 was used today)  — archived: Imp1, Imp2, Imp3
+   A. main page: 🐟 Siphon4 WC Due5 tanks. Tap one to log or see its setup. 🧾 Purchase💵 Sale🔍➕ Tank 💰 MoneyPurchases & Sales ›Fish Im … t. Add food, filter media, test kits and meds to get low-stock and expiry flags.Archived: Imp1, Imp2, Imp3 ⬇️ Export
+   A. toasts after Open Siphon: ["🗄️ 3 Tanks Past The Free Limit Of 5 Were Archived (Nothing Deleted): Unarchive Them With Siphon Pro."]
+PASS  A. the main page says some tanks were archived by the free limit (ZR2: or a toast does)  — 🐟 Siphon4 WC Due5 tanks. Tap one to log or see its setup. 🧾 Purchase💵 Sale🔍➕ Tank 💰 MoneyPurchases & Sales ›Fish Imp4 WC Overdue 173d Last WC 180d Ago · 25
+   A. an "Archived" button on the main page: none
+   A. Imp1 popup: Imp1✕ Archived 📷 Add Photo🗄️ Archived. Its history is kept.Archived: Past The Free Limit Of 5 Tanks (Siphon Free)♻️ Unarchive StatusLast Water ChangeSun, Feb 8 · 25% Last Filter Clean— Last Tested— 
+PASS  A. Unarchive Imp1 → Pro box, stays archived  — box="⭐ Siphon Pro✕ Siphon Free covers 5 tanks, and you have 5 active. Siphon Pro unlocks unlimited tanks, past years in Money and phone reminders"
+PASS  A. swap: archive Imp4, then Unarchive Imp1 works  — active: Imp1, Imp5, Imp6, Imp7, Imp8 toast="✅ Unarchived Imp1"
+   B. preview: 9 tanks · 9 active, 0 archived · made Dec 20, 2026, 5:25 AM · this replaces everything on the phone now · ⚠️ 4 Tanks Past The Free Limit Of 5 Will Be Archived (The 5 Most Used Stay Active; Nothing Deleted) · button "Replace Everything"
+   B. message: ✅ Imported 9 tanks, 27 log entries and 0 supplies. ⚠️ 4 Tanks Past The Free Limit Of 5 Were Archived (Nothing Deleted): Unarchive Them With Siphon Pro. Changed your mind? Undo Last Import is on this page.
+   B. active: File5, File6, File7, File8, File9 | archived: File1, File2, File3, File4
+PASS  B. file Replace Everything: 5 active, 4 archived, 27 entries kept  — active=5 tanks=9 log=27
+   C1. Undo Last Import (back to 3 tanks): ✅ Phone restored to before the last import: 3 tanks, 9 log entries, 0 supplies. The Import's Photos Stay On This Phone. | active: Mine1, Mine2, Mine3
+PASS  C1. Undo Last Import back to the 3-tank phone  — active=3
+   C2. free build opened on a phone with 9 active tanks: active 9 (nothing archived on open)
+   C2. imported a 1-tank backup: ✅ Imported 1 tank, 3 log entries and 0 supplies. Changed your mind? Undo Last Import is on this page.
+   C2. Undo Last Import: ✅ Phone restored to before the last import: 9 tanks, 27 log entries, 0 supplies. ⚠️ 4 Tanks Past The Free Limit Of 5 Were Archived (Nothing Deleted): Unarchive Them With Siphon Pro. The Import's Photos Stay On This Phone.
+   C2. active: Pro5, Pro6, Pro7, Pro8, Pro9 | archived: Pro1, Pro2, Pro3, Pro4
+PASS  C2. Undo Last Import to a 9-tank phone: 5 active, 4 archived, with the note  — active=5 msg="✅ Phone restored to before the last import: 9 tanks, 27 log entries, 0 supplies. ⚠️ 4 Tanks Past The Free Limit Of 5 Were Archived (Nothing Deleted): Unarchive Them With Siphon Pro. The Import's Photos Stay On This Phone."
+   D. Restore Automatic Backup: ✅ Restored the automatic backup from Dec 19, 2026, 5:25 AM: 7 tanks, 21 log entries, 0 supplies. ⚠️ 2 Tanks Past The Free Limit Of 5 Were Archived (Nothing Deleted): Unarchive Them With Siphon Pro.
+   D. active: Auto3, Auto4, Auto5, Auto6, Auto7 | archived: Auto1, Auto2
+PASS  D. Restore Automatic Backup: 5 active, 2 archived  — active=5
+   E. import while signed in: ✅ Imported 8 tanks, 24 log entries and 0 supplies. ⚠️ 3 Tanks Past The Free Limit Of 5 Were Archived (Nothing Deleted): Unarchive Them With Siphon Pro.
+   E. Sync Now: plan: Home Assistant Will Be Changed To Match This Phone. This is what it will do: / • Home Assistant: 8 tanks added, 24 log entries added / • This phone: no changes / If it changes or removes anything on this phone, a copy of the phone is saved first. Home Assistant's old copy is saved on this phone before anything is removed from it.
+   E. Home Assistant tanks after the sync: Imp1 (archived), Imp2 (archived), Imp3 (archived), Imp4, Imp5, Imp6, Imp7, Imp8
+PASS  E. HA gets all 8 tanks; the 3 past the limit arrive archived on the dashboard too  — Imp1 (archived), Imp2 (archived), Imp3 (archived), Imp4, Imp5, Imp6, Imp7, Imp8
+   F. sync with HA holding 8 tanks: ✅ Synced. Home Assistant 1 tank added, 3 log entries added; this phone 8 tanks added, 24 log entries added. | active 9
+PASS  F. sync from HA never archives tanks (all 9 stay active, by design)  — active=9: Phone1, HA1, HA2, HA3, HA4, HA5, HA6, HA7, HA8
+
+13/13 passed

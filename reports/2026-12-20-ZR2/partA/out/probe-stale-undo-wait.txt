@@ -1,0 +1,10 @@
+1. Backup E0: ✅ Shared siphon-backup-2026-05-01.json → A: Neon 10 | B: -
+2. Move 4 Neon A → B: ✅ Moved 4 Neon To B → A: Neon 6 | B: Neon 4
+   Move entry ids: ["app-1777651627700","app-1777651627701"]
+   Backup E1 (with the Move): ✅ Shared siphon-backup-2026-05-01.json
+3. Replace Everything with E0 → A: Neon 10 | B: -
+   (a) the kept Undo, run now: ⚠️ That Undo Is Out Of Date: The Data Was Replaced. Nothing Changed. → A: Neon 10 | B: -
+4. (b) Undo of the Move waiting (ids gone); 1 s in, Replace Everything with E1 → A: Neon 6 | B: Neon 4
+   same card element after import: true · connected: true
+   the waiting Undo ended: false · ⚠️ Couldn't Undo: The Data Was Replaced, So Nothing More Was Undone → A: Neon 6 | B: Neon 4
+RESULT: ok

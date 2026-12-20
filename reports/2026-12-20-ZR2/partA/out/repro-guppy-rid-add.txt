@@ -1,0 +1,7 @@
+1. ✅ Added A · 1 Added Entry | ✅ Added B · 1 Added Entry
+2. Move 1 Guppy B → A: ✅ Moved 1 Guppy To A → A [["Guppies",6,"r-a-guppies"]]
+   Edit Tank rows: [["Guppies","6","Guppies"]]
+3. Edit Tank A (add): ✅ Saved A · 1 Added Entry → A [["Otocinclus",6,"r-a-guppies"],["Neon Tetra",5,"r-a-neontetra"]]
+   fish_recount: []
+4. Log Loss Guppy 1: ✅ Logged: Fri, May 1 · A · Loss · Otocinclus · 1 → A [["Otocinclus",5,"r-a-guppies"],["Neon Tetra",5,"r-a-neontetra"]]
+RESULT: ok, row ids distinct

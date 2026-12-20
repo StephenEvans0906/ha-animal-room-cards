@@ -1,0 +1,17 @@
+ok    A new tank with starting animals: animals and Added entries on the new tank
+      toast "✅ Added Nano 5 · 2 Added Entries"; Main [main]: — | Nano 5 [nano-5]: Neon 5, Amano Shrimp 10; Added: Neon×5→nano-5 $12.5, Amano Shrimp×10→nano-5
+ok    A phone sync after it: phone matches, a second sync plans nothing
+      sync done, then done (0 HA ops, 0 phone ops); phone: Main [main]: — | Nano 5 [nano-5]: Neon 5, Amano Shrimp 10; recount toast: []
+ok    B (Z2 K1) new QT after renaming the first QT: animals land on the new tank, not on Old QT
+      toasts "✅ Added QT · 1 Added Entry" / "✅ Saved Old QT" / "✅ Added QT · 2 Added Entries"; Old QT [qt]: Guppy 3 | QT [qt-2]: Neon 5, Amano 10; Added: Guppy×3→qt, Neon×5→qt-2 $20, Amano×10→qt-2
+ok    B then the phone syncs: same tanks and counts, settled
+      sync done, then done (0 HA ops, 0 phone ops); phone: Old QT [qt]: Guppy 3 | QT [qt-2]: Neon 5, Amano 10
+ok    C new tank named like another tank's id (Shrimp-Rack vs shrimp-rack)
+      toast "✅ Added Shrimp-Rack · 1 Added Entry"; Shrimp Rack [shrimp-rack]: Cherry Shrimp 20 | Shrimp-Rack [shrimp-rack-2]: Neon 4; Added: Neon×4→shrimp-rack-2
+ok    C then the phone syncs: settled
+      sync done, then done; phone: Shrimp Rack [shrimp-rack]: Cherry Shrimp 20 | Shrimp-Rack [shrimp-rack-2]: Neon 4
+ok    D (K1) new QT whose first Added fails: the animals still land on the new QT only
+      toast "⚠️ QT Saved. Not Logged (Added To The Tank Only): Neon × 5"; Old QT [qt]: Guppy 3 | QT [qt-2]: Neon 5, Amano 10; Added: Guppy×3→qt, Amano×10→qt-2
+ok    D then the phone syncs: settled
+      sync done, then done; phone: Old QT [qt]: Guppy 3 | QT [qt-2]: Neon 5, Amano 10
+all pass

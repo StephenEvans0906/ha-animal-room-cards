@@ -1,0 +1,29 @@
+FAILS 1  never-stamped tank: HA script sets water change 5 days; later the offline phone logs Added Neon 3
+      sync done; HA 7, phone 7 (expected 5: the only settings change (Z3 #2)); HA fat null
+FAILS 1b never-stamped tank: HA voice cleans the Sponge (script.fish_log); later the offline phone logs Added Neon 3
+      sync done; HA "2026-11-10", phone "2026-11-10" (expected "2026-12-10": the only gear change); HA fat null
+FAILS 1c never-stamped tank: HA script archives it; later the offline phone logs a Count
+      sync done; HA false, phone false (expected true: the only settings change); HA fat null
+ok    1d never-stamped tank: HA script sets water change 5; the offline phone later sets food pellets (stamped)
+      sync done; HA [5,"pellets"], phone [5,"pellets"] (expected [5,"pellets"]: each side's own change); HA fat {"food":1796923805760}
+ok    2  stamped tank: HA script sets water change 5; later the offline phone logs Added Neon 3
+      sync done; HA 5, phone 5 (expected 5: the only settings change); HA fat {"notes":1796922000000}
+ok    2b stamped tank: HA script sets 5; later the dashboard card (fishlogic) logs Added; then the offline phone sets food
+      sync done; HA [5,"pellets"], phone [5,"pellets"] (expected [5,"pellets"]: each side's own change); HA fat {"notes":1796922000000,"food":1796924406000}
+FAILS 3  stamped tank: offline phone sets water change 3; later HA script sets 5, then 7 again
+      sync done; HA 3, phone 3 (expected 7: the latest change (ZR blocker 2 through the scripts)); HA fat {"notes":1796922000000,"wcDays":1796923205760}
+ok    3b stamped tank: offline phone archives; later HA script archives and unarchives
+      sync done; HA false, phone false (expected false: the latest change); HA fat {"notes":1796922000000,"archived":1796923205760}
+FAILS 4  stamped tank: HA script sets 5; later the offline phone sets 3; later still the dashboard logs Added on the tank
+      sync done; HA 5, phone 5 (expected 3: the phone's change is later than the script's); HA fat {"notes":1796922000000,"wcDays":1796923805760}
+ok    5  stamped tank: HA voice cleans the Sponge; later the offline phone cleans the Canister
+      sync done; HA ["2026-12-10","2026-12-10"], phone ["2026-12-10","2026-12-10"] (expected ["2026-12-10","2026-12-10"]: both cleans); HA fat {"notes":1796922000000,"equipmentList":1796923805760,"equipmentList:Canister":1796923805760}
+ok    6  stamped tank, dashboard card default path: offline phone sets 3; later the card sets 5, then 7
+      sync done; HA 7, phone 7 (expected 7: the latest change); HA fat {"notes":1796922000000,"wcDays":1796924406120}
+ok    6b never-stamped tank, dashboard card default path: the card sets 5; later the offline phone logs Added
+      sync done; HA 5, phone 5 (expected 5: the only settings change); HA fat {"wcDays":1796923205920}
+FAILS 7  tank just added on the phone in build 88 (no edit since): HA script sets 5; later the offline phone logs Added
+      sync done; HA 7, phone 7 (expected 5: the only settings change (Z3 #2)); HA fat null
+ok    8  stamped tank: the offline phone sets food pellets; later HA script sets water change 5
+      sync done; HA [5,"pellets"], phone [5,"pellets"] (expected [5,"pellets"]: each side's own change); HA fat {"notes":1796922000000,"food":1796923205760}
+6 FAIL

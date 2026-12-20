@@ -1,0 +1,14 @@
+seed 18000: 300 steps, 37 s, ok
+seed 18001: 300 steps, 35 s, ok
+seed 18002: 300 steps, 40 s, ok
+seed 18003: 44 steps, 5 s, FAIL step 43 undo: [side-effect] supply Filter Floss changed after undo
+seed 18004: 300 steps, 39 s, ok
+seed 18005: 300 steps, 37 s, ok
+seed 18006: 300 steps, 40 s, ok
+seed 18007: 300 steps, 40 s, ok
+seed 18008: 300 steps, 36 s, ok
+seed 18009: 300 steps, 36 s, ok
+seed 18010: 300 steps, 38 s, ok
+seed 18011: 300 steps, 36 s, ok
+TOTAL 3344 steps in 12 sessions, 419 s; failures by invariant: {"side-effect/undo":[18003]}
+actions: {"editEntry":{"n":294,"skip":26},"purchase":{"n":88,"skip":0},"logLivestock":{"n":610,"skip":7},"move":{"n":249,"skip":12},"undo":{"n":277,"skip":181},"treat":{"n":87,"skip":2},"logOther":{"n":271,"skip":4},"search":{"n":55,"skip":0},"deleteEntry":{"n":210,"skip":10},"photo":{"n":55,"skip":16},"editTank":{"n":252,"skip":2},"restart":{"n":51,"skip":0},"day":{"n":85,"skip":0},"addTank":{"n":178,"skip":40},"plants":{"n":62,"skip":27},"supply":{"n":121,"skip":0},"sale":{"n":150,"skip":0},"archive":{"n":59,"skip":0},"importBack":{"n":22,"skip":6},"rackwc":{"n":22,"skip":17},"undoImport":{"n":27,"skip":12},"importNew":{"n":17,"skip":3},"roundTrip":{"n":53,"skip":0},"money":{"n":31,"skip":0},"export":{"n":18,"skip":0}}

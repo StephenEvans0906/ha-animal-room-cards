@@ -1,0 +1,5 @@
+ok    both cleaned the Sponge (dashboard Dec 8, then the offline phone Dec 9)
+      sync done; Sponge last: HA 2026-12-09, phone 2026-12-09 (expected 2026-12-09, the newest Sponge clean in the log); Canister: HA 2026-11-01; fat: {"equipmentList":1796923506000,"equipmentList:Sponge":1796923506000}
+ok    both cleaned the Sponge (dashboard Dec 8, then the offline phone Dec 9), then the dashboard cleaned the Canister
+      sync done; Sponge last: HA 2026-12-09, phone 2026-12-09 (expected 2026-12-09, the newest Sponge clean in the log); Canister: HA 2026-12-10; fat: {"equipmentList":1796924706160,"equipmentList:Sponge":1796923506000,"equipmentList:Canister":1796924706160}
+all pass

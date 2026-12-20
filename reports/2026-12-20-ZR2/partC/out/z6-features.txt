@@ -1,0 +1,35 @@
+PASS  free Money: no year picker
+PASS  free Money: ⭐ Past Years With Siphon Pro button
+PASS  free Money: no past-year amount or All Time total outside the Earlier Years list  — found: []
+   free Money popup (outside Earlier Years): Money✕ This Year (2026) · ⭐ Past Years With Siphon ProIn (2026)$25.25 from 1 saleSpent (2026)$10.10Net (2026)+$15.15Every SaleNovember 2026 · $25.25Neon × 5$25.25Nov 2 · Alpha ✏️✕By TankAlpha$25.25 in (5 sold)Nov 2Beta$10.10 SpentSpending By CategoryFood$10.10Every Purchase (2)Food$10.10Oct 2 · Beta ✏️✕ 🧾 Purchase💵 Sale ⬇️ Export Money On The Main PageAuto (Big Once Something Is Sold)Always BigA
+PASS  free Money: the Pro button asks for Pro  — toast="⭐ Siphon Pro Comes With The Play Store Release"
+   free Money: Earlier Years headings: ["Earlier Years (2)","Earlier Years (1)"]; month headings inside: ["June 2025 · $77.77","May 2024 · $111.11"]
+   free Export → Sales & Purchases year list: ["2026","2025","2024"]
+FAIL  free Export: only this year's Sales & Purchases (documented: 'this year in Money')  — years=["2026","2025","2024"] (open question from report C #2)
+PASS  free Reminders: button says ⭐ Phone Reminders Are Siphon Pro, time hidden  — button="⭐ Phone Reminders Are Siphon Pro"
+PASS  free Reminders: reminders saved as on from a Pro build are cancelled, the setting kept  — scheduled=0 cancels=2
+PASS  free Reminders: tapping it asks for Pro, nothing scheduled  — toast="⭐ Siphon Pro Comes With The Play Store Release" status=""
+PASS  free Reminders: no Send A Test Reminder / Turn Off while free
+PASS  January Money tile, free: Last Year line hidden  — tile="In This Year$0 Spent This Year$0 Net This Year+$0 No Purchases Or Sales Logged YetTap For Details ›"
+PASS  January Money tile, Pro: Last Year line shown  — tile="In This Year$0 Spent This Year$0 Net This Year+$0 Last Year (2026): $25.25 In · $0 SpentNo Purchases Or Sales Logged YetTap For Details ›"
+PASS  Pro: 9 tanks added, no Pro box  — active=9
+PASS  Pro: unarchive past 5 works  — toast="✅ Unarchived T9"
+PASS  Pro Money: year picker with All Time and every year  — ["All Time","This Year (2026)","2025","2024"]
+PASS  Pro Money: picking 2025 shows 2025's totals  — Money✕ ShowAll TimeThis Year (2026)20252024In (2025)$77.77 from 1 saleSpent (2025)$44.44Net (2025)+$33.33Every SaleJune 2025 · $77.77Shrimp × 20$77.77Jun 7, 2025 · Beta ✏️✕By TankBeta$77.77 in (20 sol
+PASS  Pro Reminders: Turn On schedules the next 14 days (today skipped once its time has passed)  — scheduled=14 button="Turn Off Phone Reminders" toast="✅ Phone Reminders On: 9:00 AM On Days Something Is Due"
+PASS  test build: Pro on, 7 tanks, reminders scheduled  — scheduled=14
+PASS  Pro lost: Preview Free toast  — ⚠️ Phone Reminders Are Off: They Come With Siphon Pro
+PASS  Pro lost while Money was open on 2025: it switches to this year, picker gone, Pro button shown  — Money✕ This Year (2026) · ⭐ Past Years With Siphon ProIn (2026)$25.25 from 1 saleSpent (2026)$10.10Net (2026)+$15.15Every SaleNovember 2026 · $25.25Neon × 5$25.25Nov 2 · Alpha ✏️✕By TankAlpha$25.25 in
+PASS  Pro lost: no record changed or deleted
+PASS  Pro lost: scheduled reminders cancelled, the setting kept  — scheduled=0 button="⭐ Phone Reminders Are Siphon Pro"
+PASS  Pro lost (7 tanks): logging and Edit Tank still work  — logged=true renamed=true toast="✅ Saved X5 Renamed"
+PASS  Pro lost (7 tanks): Add Tank refused with the Pro box  — ⭐ Siphon Pro✕ Siphon Free covers 5 tanks, and you have 7 active. Siphon Pro unlocks unlimited tanks,
+PASS  Pro lost: archive still works  — ✅ Archived X3
+PASS  Pro lost (6 active): unarchive refused with the Pro box, still archived
+PASS  Pro back: reminders scheduled again by themselves  — scheduled=14
+PASS  Pro lost with Add Tank open: save refused, typing kept  — formValueAfterLoss="Typed While Pro" toast="⚠️ Not Saved: Siphon Free Covers 5 Active Tanks. Archive One, Or Get Siphon Pro."
+PASS  free build on Pro data: every list byte-for-byte the same after start
+PASS  free build on Pro data: 8 tanks shown, nothing hidden  — 🐟 Siphon2 WC Due8 tanks. Tap one to log or see its setup. 🧾 Purchase💵 Sale🔍➕ Tank In This Year$25.25 Spent This Year$10.10 Net This Year+$15.15 Sold: Other 
+PASS  free build on Pro data: reminders left from Pro are cancelled  — scheduled=0
+
+29/30 passed

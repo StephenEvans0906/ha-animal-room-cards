@@ -1,0 +1,14 @@
+ok   C4 no hand Counts: got "Neon Prime=9, Neon=3" want "Neon Prime=9, Neon=3"
+C5 log: 
+E4b after sync: "Neon=3" []
+ E4b voice row: Neon=5
+BAD  E4b after a Loss 1: got "Neon=4" want "Neon=1"
+D1 own: 300 ids; log has 451 entries; tank JSON 5841 bytes; Neon 0
+D2: Neon=3 Neon own ["ha-1797300002007"]
+ D2 delete the voice Added 6: Neon=0
+D3 start: Neon=7, Guppy=4
+ D3 to Guppy: {"ok":true,"summary":"voice","id":"ha-1797300000007"} Neon=9, Guppy=2
+ D3 back to Neon: {"ok":true,"summary":"voice","id":"ha-1797300000007"} Neon=7, Guppy=4
+ok   D3 recount: got "Neon=7, Guppy=4" want "Neon=7, Guppy=4"
+D4 to B: {"ok":true,"summary":"voice","id":"ha-1797300000007"} Neon=9 | Neon=2
+ok   D4 recount: got "Neon=9 | Neon=2" want "Neon=9 | Neon=2"

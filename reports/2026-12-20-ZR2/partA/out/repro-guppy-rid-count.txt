@@ -1,0 +1,7 @@
+1. ✅ Added A · 1 Added Entry | ✅ Added B · 1 Added Entry
+2. Move 1 Guppy B → A: ✅ Moved 1 Guppy To A → A [["Guppies",6,"r-a-guppies"]]
+   Edit Tank rows: [["Guppies","6","Guppies"]]
+3. Edit Tank A (count): No Changes → A [["Guppies",6,"r-a-guppies"]]
+   fish_recount: []
+4. Log Loss Guppy 1: ✅ Logged: Fri, May 1 · A · Loss · Guppies · 1 → A [["Guppies",5,"r-a-guppies"]]
+RESULT: ok, row ids distinct

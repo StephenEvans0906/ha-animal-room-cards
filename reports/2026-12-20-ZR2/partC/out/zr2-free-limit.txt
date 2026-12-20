@@ -1,0 +1,52 @@
+   1. file: Legacy 75 (40 entries, newest 400d ago); New QT (4 entries, newest 0d ago); Shrimp (12 entries, newest 2d ago); Display (15 entries, newest 1d ago); Grow Out (10 entries, newest 3d ago); Breeder (9 entries, newest 4d ago); Planted (8 entries, newest 30d ago)
+   1. preview: 7 active, 0 archived · made Dec 20, 2026, 5:25 AM · ⚠️ 2 Tanks Past The Free Limit Of 5 Will Be Archived (The 5 Most Used Stay Active; Nothing Deleted) · button "Import"
+PASS  1. preview warns before Import  — 7 active, 0 archived · made Dec 20, 2026, 5:25 AM · ⚠️ 2 Tanks Past The Free Limit Of 5 Will Be Archived (The 5 Most Used Stay Active; Nothing Deleted)
+FAIL  1. preview names which tanks would be archived  — it gives only the count
+   1. after Import: active Legacy 75, Shrimp, Display, Grow Out, Breeder | archived New QT(limit), Planted(limit)
+   1. message: ✅ Imported 7 tanks, 98 log entries and 0 supplies. ⚠️ 2 Tanks Past The Free Limit Of 5 Were Archived (Nothing Deleted): Unarchive Them With Siphon Pro.
+PASS  1. the 5 with the most entries stay active (rule as written: most entries, then newest)  — New QT(limit), Planted(limit)
+FAIL  1. a tank set up last week (used today) stays active over one unused for 400 days  — New QT archived=true; Legacy 75 (last used 2025-11-15) active=true
+PASS  1. archived tanks carry archivedWhy limit  — New QT(limit), Planted(limit)
+   1. toasts: ["🗄️ 2 Tanks Past The Free Limit Of 5 Were Archived (Nothing Deleted): Unarchive Them With Siphon Pro."]
+PASS  1. a toast says why (seen outside Phone Data)  — ["🗄️ 2 Tanks Past The Free Limit Of 5 Were Archived (Nothing Deleted): Unarchive Them With Siphon Pro."]
+   1. main page: 5 tanks. … Archived: New QT, Planted ⬇️ Export
+   1. New QT popup: New QT✕ Archived 📷 Add Photo🗄️ Archived. Its history is kept.Archived: Past The Free Limit Of 5 Tanks (Siphon Free)♻️ Unarchive StatusLast Water Change— Last Filter Cle
+PASS  1. the archived tank's page says it was the free limit  — New QT✕ Archived 📷 Add Photo🗄️ Archived. Its history is kept.Archived: Past The Free Limit Of 5 Tanks (Siphon Free)♻️ 
+PASS  1. Unarchive at the limit → Pro box  — ⭐ Siphon Pro✕ Siphon Free covers 5 tanks, and you have 5 active. Siphon Pro unlocks unlimited tanks,
+   1. archive Legacy 75: ✅ Archived Legacy 75 → Legacy archivedWhy=undefined
+   1. Unarchive New QT: ✅ Unarchived New QT → archived=false archivedWhy=null
+PASS  1. swap works and Unarchive clears archivedWhy  — active: New QT, Shrimp, Display, Grow Out, Breeder
+PASS  1. a tank archived by hand doesn't say 'free limit'
+   2. preview: 8 tanks · 7 active, 1 archived · made Dec 20, 2026, 5:25 AM · 2 records skipped (damaged or duplicate) · ⚠️ 1 Tank Past The Free Limit Of 5 Will Be Archived (The 5 Most Used Stay Active; Nothing Deleted)
+   2. after: active A1, A2, A3, A4, A5, Sample: Nano | archived Plan(limit), Old | msg: ✅ Imported 8 tanks, 23 log entries and 0 supplies. ⚠️ 1 Tank Past The Free Limit Of 5 Was Archived (Nothing Deleted): Unarchive It With Siphon Pro.
+PASS  2. preview's count = tanks archived by the import  — preview 1, archived 1
+PASS  2. a planned tank (no entries) is the one archived, the used tanks stay  — Plan(limit), Old
+   3. Undo Last Import hint: Copy saved Dec 20, 2026, 5:25 AM, just before a backup was imported. Undoing puts the phone back as it was then (anything logged here since is lost).
+   3. first tap: button "Tap Again To Restore" · msg "✅ Imported 1 tank, 2 log entries and 0 supplies. Changed your mind? Undo Last Import is on this page."
+   3. after: ✅ Phone restored to before the last import: 7 tanks, 21 log entries, 0 supplies. ⚠️ 2 Tanks Past The Free Limit Of 5 Were Archived (Nothing Deleted): Unarchive Them With Siphon Pro. The Import's Photos Stay On This Phone. | active P1, P2, P3, P4, P5 | archived P6(limit), P7(limit)
+FAIL  3. Undo Last Import warns before that tanks past 5 will be archived  — no word of the limit before the second tap
+PASS  3. Undo Last Import keeps the 5 most used (P1–P5, newest entries)  — P1, P2, P3, P4, P5
+   3b. Restore Automatic Backup, first tap: "Restoring puts the phone back as it was on Dec 19, 2026, 5:25 AM. Anything logged since is lost (Undo Last Import can bring it back). Tap again to restore."
+   3b. after: ✅ Restored the automatic backup from Dec 19, 2026, 5:25 AM: 7 tanks, 33 log entries, 0 supplies. ⚠️ 2 Tanks Past The Free Limit Of 5 Were Archived (Nothing Deleted): Unarchive Them With Siphon Pro. | active Q2, Q3, Q4, Q5, Q6 | archived Q1(limit), Q7(limit) | toasts ["🗄️ 2 Tanks Past The Free Limit Of 5 Were Archived (Nothing Deleted): Unarchive Them With Siphon Pro."]
+FAIL  3b. Restore Automatic Backup warns before that tanks past 5 will be archived  — Restoring puts the phone back as it was on Dec 19, 2026, 5:25 AM. Anything logged since is lost (Undo Last Import can bring it back). Tap again to restore.
+PASS  3b. Restore Automatic Backup keeps the 5 most used (Q2–Q6)  — Q2, Q3, Q4, Q5, Q6
+   4a. after syncs: phone active 8 (S1, S2, S3, S4, S5, D1, D2, D3); HA archived: none
+PASS  4a. sync brings 3 dashboard tanks to a free phone at 5: 8 active, nothing archived on either side  — phone 8
+PASS  4a. Add Tank after that: Pro box  — ⭐ Siphon Pro✕ Siphon Free covers 5 tanks, and you have 8 active. Siphon Pro unlocks unlimi
+   4a. Pro box: ⭐ Siphon Pro✕ Siphon Free covers 5 tanks, and you have 8 active. Siphon Pro unlocks unlimited tanks, past years in Money
+   4b. first sign-in sync: phone active 8
+   4b. import of the same 8: ✅ Imported 8 tanks, 31 log entries and 0 supplies. ⚠️ 3 Tanks Past The Free Limit Of 5 Were Archived (Nothing Deleted): Unarchive Them With Siphon Pro. Changed your mind? Undo Last Import is on this page.
+   4b. Sync Now plan: Home Assistant Will Be Changed To Match This Phone. This is what it will do: / • Home Assistant: 3 tanks changed / • This phone: no changes / If it changes or removes anything on this phone, a copy of the phone is saved first. Home Assistant's old copy is saved on this phone before anything is removed from it.
+   4b. HA after: archived H6(limit), H7(limit), H8(limit)
+FAIL  4b. the plan says tanks will be archived on Home Assistant  — Home Assistant Will Be Changed To Match This Phone. This is what it will do: / • Home Assistant: 3 tanks changed / • This phone: no changes / If it changes or r
+PASS  4b. (as built) HA gets the phone's import, 3 archived with archivedWhy limit  — H6(limit), H7(limit), H8(limit)
+   4c. dashboard page: 5 tanks. … Archived: H6, H7, H8 ⬇️ Export 
+   4c. dashboard H8 popup: H8✕ Archived 🗄️ Archived. Its history is kept.Archived: Past The Free Limit Of 5 Tanks (Siphon Free)♻️ Unarchive StatusLast Water Change— Last Filter Clean— Last Tested—
+PASS  4c. dashboard (no limit) tank page shows the Siphon Free line
+   4c. dashboard Unarchive H8: toast "✅ Unarchived H8" → archived=false archivedWhy=null fat.archived=1797744359935
+PASS  4c. dashboard Unarchive works and clears archivedWhy  — {"archived":false,"archivedWhy":null}
+   4d. phone after syncing: active 6 (H1, H2, H3, H4, H5, H8); msg ✅ Synced. nothing to change.
+PASS  4d. the phone takes the dashboard's Unarchive: 6 active, nothing re-archived on either side  — phone 6, HA archived 2
+PASS  5. Pro build: no limit warning, all 7 active  — preview "7 active, 0 archived · made Dec 20, 2026, 5:26 AM" active=7
+
+19/24 passed

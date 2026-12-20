@@ -1,0 +1,4 @@
+sync memory keeps tank ids: ["constructor","plain"] (expected both: constructor, plain)
+phone edits through fish_tank_update (stamped); HA edits unstamped
+OK   plain        phone after sync: wcDays 3, notes "edited in HA"
+OK   constructor  phone after sync: wcDays 3, notes "edited in HA"

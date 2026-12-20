@@ -1,0 +1,5 @@
+TOTAL 120000 logic steps in 40 sessions, 611 s; failures: {}; known findings hit (session went on): {}
+
+real	10m11.224s
+user	10m11.429s
+sys	0m1.937s

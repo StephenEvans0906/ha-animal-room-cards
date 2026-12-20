@@ -1,0 +1,2 @@
+TOTAL 3000 logic steps in 1 sessions, 13 s; failures: {}; known findings hit (session went on): {}
+TOTAL 3000 logic steps in 1 sessions, 17 s; failures: {}; known findings hit (session went on): {}

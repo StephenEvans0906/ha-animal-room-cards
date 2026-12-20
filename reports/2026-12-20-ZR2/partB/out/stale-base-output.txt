@@ -1,0 +1,13 @@
+ok    water-change days 7 → 5 → 7 on the dashboard, the phone's sync in between cut off after its writes
+      that sync: error (Couldn't read todo.fish_tanks in Home Assistant: Connection lost); last sync: done; HA 7, phone 7 (expected 7, the dashboard's latest)
+ok    water-change days 7 → 5 → 7 on the dashboard, the phone's sync in between plain
+      that sync: done; last sync: done; HA 7, phone 7 (expected 7, the dashboard's latest)
+ok    a Filter Clean deleted on the dashboard, then logged again, the phone's sync in between cut off after its writes
+      that sync: error (Couldn't read todo.fish_tanks in Home Assistant: Connection lost); last sync: done; HA "2026-12-09", phone "2026-12-09" (expected "2026-12-09", the dashboard's latest)
+ok    a Filter Clean deleted on the dashboard, then logged again, the phone's sync in between plain
+      that sync: done; last sync: done; HA "2026-12-09", phone "2026-12-09" (expected "2026-12-09", the dashboard's latest)
+ok    wcDays: offline phone sets 3; 10 and 20 min later the dashboard sets 5, then 7 again; the phone syncs (done)
+      HA 7, phone 7 (expected 7, the latest change)
+ok    food: offline phone sets "pellets"; 10 and 20 min later the dashboard sets "pellets", then "flakes" again; the phone syncs (done)
+      HA "flakes", phone "flakes" (expected "flakes", the latest change)
+all pass

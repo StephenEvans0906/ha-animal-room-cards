@@ -1,0 +1,4 @@
+seed 15000: 300 steps, 39 s, ok
+   notes: empty backup refused
+TOTAL 300 steps in 1 sessions, 39 s; failures by invariant: {}
+actions: {"logLivestock":{"n":59,"skip":1},"export":{"n":2,"skip":0},"money":{"n":6,"skip":0},"logOther":{"n":22,"skip":1},"addTank":{"n":21,"skip":0},"day":{"n":5,"skip":0},"deleteEntry":{"n":19,"skip":1},"plants":{"n":7,"skip":6},"editTank":{"n":26,"skip":0},"editEntry":{"n":32,"skip":1},"move":{"n":18,"skip":0},"search":{"n":3,"skip":0},"undo":{"n":16,"skip":13},"purchase":{"n":6,"skip":0},"undoImport":{"n":2,"skip":1},"treat":{"n":11,"skip":0},"sale":{"n":9,"skip":0},"restart":{"n":5,"skip":0},"supply":{"n":10,"skip":0},"importBack":{"n":1,"skip":0},"photo":{"n":7,"skip":2},"rackwc":{"n":3,"skip":1},"importNew":{"n":2,"skip":0},"archive":{"n":3,"skip":0},"roundTrip":{"n":5,"skip":0}}

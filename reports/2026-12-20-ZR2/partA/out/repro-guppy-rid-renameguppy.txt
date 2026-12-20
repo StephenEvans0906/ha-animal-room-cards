@@ -1,0 +1,5 @@
+1. ✅ Added A · 1 Added Entry | ✅ Added B · 1 Added Entry
+2. Move 1 Guppy B → A: ✅ Moved 1 Guppy To A → A [["Guppies",6,"r-a-guppies"]]
+   Edit Tank rows: [["Guppies","6","Guppies"]]
+TypeError: Cannot read properties of undefined (reading 'querySelector')
+    at /root/w/zr2A/repro/repro-guppy-rid.js:28:103

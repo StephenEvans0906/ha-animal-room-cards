@@ -1,0 +1,2 @@
+after the phone's sync: HA wcDays 5, fat.wcDays 600000 ms after start (the script change was at 1800000, the phone's at 600000)
+FAILS HA 9, phone 9, phone2 9 (expected 5: HA's script change at 30 min is the latest; phone2's 9 was at 20 min)

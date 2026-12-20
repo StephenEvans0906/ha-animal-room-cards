@@ -1,0 +1,523 @@
+DBGP phone after runSync review: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":7,"upd":1796144571000} | HA none
+DBGP phone after recount: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":7,"upd":1796144571000} | HA none
+DBGP phone after runSync done: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":7,"upd":1796144571000} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":7,"upd":1796144571000}
+DBGP phone after recount: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":7,"upd":1796144571000} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":7,"upd":1796144571000}
+DBGP phone2 after runSync review: phone none | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":7,"upd":1796144571000}
+DBGP phone2 after recount: phone none | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":7,"upd":1796144571000}
+DBGP phone2 after runSync done: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":7,"upd":1796144571000} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":7,"upd":1796144571000}
+DBGP phone2 after recount: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":7,"upd":1796144571000} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":7,"upd":1796144571000}
+DBGP phone after runSync done: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":7,"upd":1796144571000} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":7,"upd":1796144571000}
+DBGP phone after recount: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":7,"upd":1796144571000} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":7,"upd":1796144571000}
+DBGP phone after runSync done: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":16,"fat":{"wcDays":1796153276400},"upd":1796157555560} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":16,"fat":{"wcDays":1796153276400},"upd":1796157555560}
+DBGP phone after recount: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":16,"fat":{"wcDays":1796153276400},"upd":1796157555560} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":16,"fat":{"wcDays":1796153276400},"upd":1796157555560}
+DBGP phone after runSync done: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":16,"fat":{"wcDays":1796153276400},"upd":1796157555560} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":16,"fat":{"wcDays":1796153276400},"upd":1796157555560}
+DBGP phone after recount: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":16,"fat":{"wcDays":1796153276400},"upd":1796157555560} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":16,"fat":{"wcDays":1796153276400},"upd":1796157555560}
+DBGP phone after runSync done: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":16,"fat":{"wcDays":1796153276400},"upd":1796170751240} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":16,"fat":{"wcDays":1796153276400},"upd":1796170751240}
+DBGP phone after recount: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":16,"fat":{"wcDays":1796153276400},"upd":1796170751240} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":16,"fat":{"wcDays":1796153276400},"upd":1796170751240}
+DBGP phone after runSync done: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":16,"fat":{"wcDays":1796153276400},"upd":1796177947160} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":16,"fat":{"wcDays":1796153276400},"upd":1796177947160}
+DBGP phone after recount: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":16,"fat":{"wcDays":1796153276400},"upd":1796184335360} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":16,"fat":{"wcDays":1796153276400},"upd":1796177947160}
+DBGP phone after runSync done: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520},"upd":1796184375520} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520},"upd":1796184375520}
+DBGP phone after recount: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520},"upd":1796185854280} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520},"upd":1796184375520}
+DBGP phone2 after runSync done: phone {"arch":true,"eq":["Canister:2026-11-01","Sponge:2026-12-01"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796184375520} | HA {"arch":true,"eq":["Canister:2026-11-01","Sponge:2026-12-01"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796184375520}
+DBGP phone2 after recount: phone {"arch":true,"eq":["Canister:2026-11-01","Sponge:2026-12-01"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796187344160} | HA {"arch":true,"eq":["Canister:2026-11-01","Sponge:2026-12-01"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796184375520}
+DBGP phone after runSync done left=3: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520},"upd":1796187185280} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520},"upd":1796187185280}
+DBGP phone after recount: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520},"upd":1796187185280} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520},"upd":1796187185280}
+DBGP phone after runSync done: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520},"upd":1796187185280} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520},"upd":1796187185280}
+DBGP phone after recount: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520},"upd":1796187185280} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520},"upd":1796187185280}
+DBGP phone2 after runSync done: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796187344160} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796187344160}
+DBGP phone2 after recount: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796187828840} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796187344160}
+DBGP phone after runSync done: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796187344160} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796187344160}
+DBGP phone after recount: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796187344160}
+DBGP phone2 after runSync done: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796187828840} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796187828840}
+DBGP phone2 after recount: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796187828840} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796187828840}
+DBGP phone after runSync done: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640}
+DBGP phone after recount: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640}
+DBGP phone after runSync done: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640}
+DBGP phone after recount: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640}
+DBGP phone2 after runSync done: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640}
+DBGP phone2 after recount: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640}
+DBGP phone after runSync done: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640}
+DBGP phone after recount: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640}
+DBGP phone after runSync done: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640}
+DBGP phone after recount: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640}
+DBGP phone2 after runSync done: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640}
+DBGP phone2 after recount: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640}
+DBGP phone2 after runSync done: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640}
+DBGP phone2 after recount: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640}
+DBGP phone after runSync done: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640}
+DBGP phone after recount: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640}
+DBGP phone2 after runSync done: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640}
+DBGP phone2 after recount: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":5,"fat":{"wcDays":1796184375520,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796189903640}
+DBGP phone after runSync done: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796198845720} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796198845720}
+DBGP phone after recount: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796198845720} | HA {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796198845720}
+DBGP phone2 after runSync done: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796200416360} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796200416360}
+DBGP phone2 after recount: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796200837960} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796200416360}
+DBGP phone after runSync done left=3: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796198845720} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796200416360}
+DBGP phone after recount: phone {"eq":["Canister:2026-11-01","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796150521840,"equipmentList:Sponge":1796150521840,"archived":1796168111080},"upd":1796198845720} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796200416360}
+DBGP phone after runSync done: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796200416360} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796200416360}
+DBGP phone after recount: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796201043960} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796200416360}
+DBGP phone after runSync done: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796204713960} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796204713960}
+DBGP phone after recount: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796204713960} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796204713960}
+DBGP phone after runSync done: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796206017160} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796206017160}
+DBGP phone after recount: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796206017160} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796206017160}
+DBGP phone2 after runSync done left=2: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796204713960} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796206017160}
+DBGP phone2 after recount: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796204713960} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796206017160}
+DBGP phone2 after runSync done left=1: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796208599200} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796209319920}
+DBGP phone2 after recount: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796208599200} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796209319920}
+DBGP phone2 after runSync done: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796209319920} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796209319920}
+DBGP phone2 after recount: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796209319920} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796209319920}
+DBGP phone2 after runSync done: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796209319920} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796209319920}
+DBGP phone2 after recount: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796209319920} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796209319920}
+DBGP phone2 after runSync done: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796209319920} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796209319920}
+DBGP phone2 after recount: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796209319920} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796209319920}
+DBGP phone2 after runSync done: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796209319920} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796209319920}
+DBGP phone2 after recount: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796209319920} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796209319920}
+DBGP phone2 after runSync done: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796209319920} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796209319920}
+DBGP phone2 after recount: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796209319920} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796209319920}
+DBGP phone2 after runSync done: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796224543520} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796224543520}
+DBGP phone2 after recount: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796224543520} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796224543520}
+DBGP phone2 after runSync done: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796224543520} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796224543520}
+DBGP phone2 after recount: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796224543520} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796224543520}
+DBGP phone2 after runSync done left=2: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796224543520} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796224543520}
+DBGP phone2 after recount: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796224543520} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796224543520}
+DBGP phone2 after runSync done: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796224543520} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796224543520}
+DBGP phone2 after recount: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796224543520} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796224543520}
+DBGP phone after runSync done: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796231198920} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796231198920}
+DBGP phone after recount: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233353680} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796231198920}
+DBGP phone2 after runSync done: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796231198920} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796231198920}
+DBGP phone2 after recount: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233354200} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796231198920}
+DBGP phone after runSync done: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233353680} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233353680}
+DBGP phone after recount: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233353680} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233353680}
+DBGP phone2 after runSync done: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233354200} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233354200}
+DBGP phone2 after recount: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233354200} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233354200}
+DBGP phone after runSync done: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233354200} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233354200}
+DBGP phone after recount: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233354200} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233354200}
+DBGP phone2 after runSync done: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233354200} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233354200}
+DBGP phone2 after recount: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233354200} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233354200}
+DBGP phone after runSync done: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233354200} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233354200}
+DBGP phone after recount: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233354200} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233354200}
+DBGP phone2 after runSync done: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233354200} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233354200}
+DBGP phone2 after recount: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233354200} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233354200}
+DBGP phone after runSync done: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233354200} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233354200}
+DBGP phone after recount: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233354200} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233354200}
+DBGP phone2 after runSync done: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233354200} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233354200}
+DBGP phone2 after recount: phone {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233354200} | HA {"eq":["Canister:2026-12-02","Sponge:2026-11-10"],"wc":9,"fat":{"wcDays":1796198845720,"equipmentList":1796200416360,"equipmentList:Sponge":1796150521840,"archived":1796168111080,"equipmentList:Canister":1796200416360},"upd":1796233354200}
+0s phone fish_tank_update {"tank":"P1 Tank","add":true,"changes":{"group":"Fish","wcDays":7,"volume":20,"equipmentList":[{"name":"Canister","kind":"filter","every":30 -> ok [put:tanks:p1-tank]
+0s phone fish_tank_update {"tank":"P2 Tank","add":true,"changes":{"group":"Fish","wcDays":7,"volume":20,"equipmentList":[{"name":"Canister","kind":"filter","every":30 -> ok [put:tanks:p2-tank]
+0s phone add_item {} -> ok [put:supplies:sup-1796144571000-1]
+0s phone remove_item+add_item {} -> ok [del:supplies:sup-1796144571000-1]
+0s phone add_item {} -> ok [put:supplies:sup-1796144571000-2]
+0s phone update_item {} -> ok [put:supplies:sup-1796144571000-2]
+0s phone fish_log {"tank":"p1-tank","type":"wc","date":"2026-12-01","pct":38} -> ok [put:log:app-1796144571000-5]
+0s phone update_item {} -> ok [put:supplies:sup-1796144571000-2]
+0s phone sync: review toHA=9 toPhone=0
+0s     HA add tanks p1-tank
+0s     HA add tanks p2-tank
+0s     HA add log app-1796144571000
+0s     HA add log app-1796144571000-2
+0s     HA add log app-1796144571000-3
+0s     HA add log app-1796144571000-4
+0s     HA add log app-1796144571000-5
+0s     HA add supplies sup-1796144571000-2
+0s     HA add deleted sup-1796144571000-1
+1s phone sync (OK): done toHA=9 toPhone=0
+1s     HA add tanks p1-tank
+1s     HA add tanks p2-tank
+1s     HA add log app-1796144571000
+1s     HA add log app-1796144571000-2
+1s     HA add log app-1796144571000-3
+1s     HA add log app-1796144571000-4
+1s     HA add log app-1796144571000-5
+1s     HA add supplies sup-1796144571000-2
+1s     HA add deleted sup-1796144571000-1
+1s phone2 sync: review toHA=0 toPhone=9
+1s     phone add tanks p1-tank
+1s     phone add tanks p2-tank
+1s     phone add log app-1796144571000
+1s     phone add log app-1796144571000-2
+1s     phone add log app-1796144571000-3
+1s     phone add log app-1796144571000-4
+1s     phone add log app-1796144571000-5
+1s     phone add supplies sup-1796144571000-2
+1s     phone add deleted sup-1796144571000-1
+2s phone2 sync (OK): done toHA=0 toPhone=9
+2s     phone add tanks p1-tank
+2s     phone add tanks p2-tank
+2s     phone add log app-1796144571000
+2s     phone add log app-1796144571000-2
+2s     phone add log app-1796144571000-3
+2s     phone add log app-1796144571000-4
+2s     phone add log app-1796144571000-5
+2s     phone add supplies sup-1796144571000-2
+2s     phone add deleted sup-1796144571000-1
+2017s   race: phone card action inside dash's call 1
+2017s phone add_item {} -> ok [put:supplies:sup-1796146587840-3]
+2017s dash update_item {} -> ok [put:supplies:sup-1796144571000-2]
+4154s phone2 offline
+5951s phone2 fish_log {"tank":"p2-tank","type":"filter","date":"2026-12-01","what":"Sponge"} -> ok [put:tanks:p2-tank,put:log:app-1796150521840]
+6013s phone2 fish_log {"tank":"p1-tank","type":"note","date":"2026-12-01","note":"note 20"} -> ok [put:log:app-1796150583840]
+8293s phone2 fish_log {"tank":"p2-tank","type":"added","what":"Neon","count":2,"date":"2026-12-01"} -> ok [put:tanks:p2-tank,put:log:app-1796152863840]
+8350s phone sync: done toHA=1 toPhone=1
+8350s     HA add supplies sup-1796146587840-3
+8350s     phone update supplies sup-1796144571000-2
+8405s phone2 sync: offline
+8705s phone fish_tank_update {"tank":"p2-tank","changes":{"wcDays":16}} -> ok [put:tanks:p2-tank]
+8725s phone2 fish_tank_update {"tank":"p1-tank","changes":{"livestock":[{"name":"Neon","count":8,"base":{"rid":"r-p1-tank-neon","n":null,"ids":[],"not":[],"made":true}}]} -> ok [put:tanks:p1-tank]
+10945s phone2 sync: offline
+10948s phone2 fish_log {"tank":"p1-tank","type":"added","what":"Neon","count":2,"date":"2026-11-29","note":"n25"} -> ok [put:tanks:p1-tank,put:log:app-1796155519400]
+11001s phone2 fish_tank_update {"tank":"p2-tank","changes":{"wcDays":19}} -> ok [put:tanks:p2-tank]
+12981s phone2 app restarted
+12985s dash fish_log {"tank":"p2-tank","type":"added","what":"Guppy","count":3,"date":"2026-12-01"} -> ok [put:tanks:p2-tank,put:log:ha-1796157555560]
+13047s phone2 sync: offline
+13142s   race: phone2 card action inside phone's call 14
+13142s phone2 fish_log {"tank":"p2-tank","type":"added","what":"Guppy","count":3,"date":"2026-12-01","note":"n30"} -> ok [put:tanks:p2-tank,put:log:app-1796157713200]
+13142s phone sync: done toHA=1 toPhone=2
+13142s     HA update tanks p2-tank
+13142s     phone update tanks p2-tank
+13142s     phone add log ha-1796157555560
+14762s phone2 fish_log_remove {"id":"app-1796152863840"} -> ok [put:tanks:p2-tank,del:log:app-1796152863840]
+14838s phone fish_log {"tank":"p1-tank","type":"loss","what":"Guppy","count":4,"date":"2026-12-01"} -> ok [put:tanks:p1-tank,put:log:app-1796159409200]
+14882s phone2 app restarted
+14933s phone2 sync: offline
+14966s phone2 fish_move {"from":"p2-tank","to":"p1-tank","what":"Neon","count":1,"date":"2026-12-01"} -> ok [put:tanks:p1-tank,put:tanks:p2-tank,put:log:app-1796159537200,put:log:app-1796159537201]
+16346s phone2 remove_item+add_item {} -> ok [del:supplies:sup-1796144571000-2]
+16418s   race: phone2 card action inside phone's call 10
+16418s phone2 add_item {} -> ok [put:supplies:sup-1796160988600-4]
+16418s phone sync: done toHA=2 toPhone=0
+16418s     HA update tanks p1-tank
+16418s     HA add log app-1796159409200
+18908s phone2 fish_log_remove {"id":"app-1796150583840"} -> ok [del:log:app-1796150583840]
+19467s phone2 sync: offline
+19627s dash fish_edit {"id":"app-1796144571000-3","changes":{"count":5}} -> ok [put:tanks:p2-tank,put:log:app-1796144571000-3]
+21187s phone2 sync: offline
+23527s dash update_item {} -> ok [put:supplies:sup-1796144571000-2]
+23540s phone2 fish_tank_update {"tank":"p2-tank","changes":{"archived":true}} -> ok [put:tanks:p2-tank]
+25880s phone2 sync: offline
+26180s dash fish_log {"tank":"p2-tank","type":"sale","what":"Guppy","count":3,"date":"2026-12-01"} -> ok [put:tanks:p2-tank,put:log:ha-1796170751240]
+26259s dash add_item {} -> ok [put:supplies:sup-1796170830320-5]
+26800s   race: phone2 card action inside phone's call 4
+26800s phone2 fish_edit {"id":"app-1796155519400","changes":{"count":8}} -> ok [put:tanks:p1-tank,put:log:app-1796155519400]
+26800s   race: phone2 card action inside phone's call 7
+26800s phone2 fish_log {"tank":"p1-tank","type":"loss","what":"Neon","count":3,"date":"2026-12-02"} -> ok [put:tanks:p1-tank,put:log:app-1796171370640]
+26800s phone sync: done toHA=0 toPhone=5
+26800s     phone update tanks p2-tank
+26800s     phone update log app-1796144571000-3
+26800s     phone add log ha-1796170751240
+26800s     phone update supplies sup-1796144571000-2
+26800s     phone add supplies sup-1796170830320-5
+28600s phone fish_log_remove {"id":"ha-1796157555560"} -> ok [put:tanks:p2-tank,del:log:ha-1796157555560]
+30940s   race: phone card action inside dash's call 5
+30940s phone fish_edit {"id":"app-1796144571000-3","changes":{"note":"edit 56"}} -> ok [put:log:app-1796144571000-3]
+30940s dash fish_log_remove {"id":"app-1796144571000-4"} -> ok [put:tanks:p2-tank,del:log:app-1796144571000-4]
+33318s phone2 sync: offline
+33376s phone fish_log {"tank":"p2-tank","type":"sale","what":"Neon","count":1,"date":"2026-11-27","note":"n59"} -> ok [put:tanks:p2-tank,put:log:app-1796177947160]
+33384s phone2 fish_log {"tank":"p1-tank","type":"added","what":"Neon","count":1,"date":"2026-12-02"} -> ok [put:tanks:p1-tank,put:log:app-1796177955160]
+35064s dash fish_log {"tank":"p1-tank","type":"added","what":"Neon","count":3,"date":"2026-12-01","note":"n63"} -> ok [put:tanks:p1-tank,put:log:ha-1796179635320]
+35078s phone update_item {} -> ok [put:supplies:sup-1796144571000-2]
+35128s phone2 sync: offline
+35217s phone2 sync: offline
+37424s dash fish_log {"tank":"p2-tank","type":"wc","date":"2026-11-30","pct":22} -> ok [put:log:ha-1796181994560]
+39764s   race: phone2 card action inside phone's call 4
+39764s phone2 fish_edit {"id":"app-1796171370640","changes":{"note":"edit 67"}} -> ok [put:log:app-1796171370640]
+39764s phone sync: done toHA=6 toPhone=5
+39764s     HA update tanks p2-tank
+39764s     HA update log app-1796144571000-3
+39764s     HA add log app-1796177947160
+39764s     HA remove log hb-cc623a9b (marked)
+39764s     HA update supplies sup-1796144571000-2
+39764s     HA add deleted ha-1796157555560
+39764s     phone update tanks p1-tank
+39764s     phone remove log local-mx4y3ou0-6-v7nal4 (marked)
+39764s     phone add log ha-1796179635320
+39764s     phone add log ha-1796181994560
+39764s     phone add deleted app-1796144571000-4
+39781s phone2 fish_log {"tank":"p1-tank","type":"added","what":"Platy","count":2,"date":"2026-12-02","note":"n68"} -> ok [put:tanks:p1-tank,put:log:app-1796184352360]
+39805s dash fish_tank_update {"tank":"p2-tank","changes":{"wcDays":5}} -> ok [put:tanks:p2-tank]
+41245s dash fish_edit {"id":"ha-1796181994560","changes":{"note":"edit 71"}} -> ok [put:log:ha-1796181994560]
+41247s phone2 sync: offline
+41283s   race: phone2 card action inside phone's call 6
+41283s phone2 fish_log_remove {"id":"app-1796177955160"} -> ok [put:tanks:p1-tank,del:log:app-1796177955160]
+41283s   race: phone2 card action inside phone's call 13
+41283s phone2 fish_log {"tank":"p1-tank","type":"added","what":"Platy","count":4,"date":"2026-11-30","note":"n74"} -> ok [put:tanks:p1-tank,put:log:app-1796185854280]
+41283s phone sync: done toHA=0 toPhone=2
+41283s     phone update tanks p2-tank
+41283s     phone update log ha-1796181994560
+41372s phone2 sync: offline
+41714s phone2 online
+42614s phone fish_log {"tank":"p2-tank","type":"count","what":"Neon","count":7,"date":"2026-12-02"} -> ok [put:tanks:p2-tank,put:log:app-1796187185280]
+42675s dash fish_tank_update {"tank":"p1-tank","changes":{"wcDays":20}} -> ok [put:tanks:p1-tank]
+42701s phone fish_log {"tank":"p1-tank","type":"birth","what":"Neon","count":2,"date":"2026-12-02","note":"n79"} -> ok [put:tanks:p1-tank,put:log:app-1796187272480]
+42772s   race: dashboard saves inside phone's call 3
+42772s dash fish_edit {"id":"app-1796177947160","changes":{"date":"2026-11-26"}} -> ok [put:log:app-1796177947160]
+42772s   race: phone2 syncs inside phone's call 10
+42773s phone app restarted
+42777s   race: dashboard saves inside phone's call 2
+42777s dash fish_log {"tank":"p2-tank","type":"birth","what":"Neon","count":2,"date":"2026-12-01"} -> ok [put:log:ha-1796187347680]
+42777s   race: phone2 card action inside phone's call 9
+42777s phone2 remove_item+add_item {} -> ok [del:supplies:sup-1796146587840-3]
+42777s phone sync: done toHA=0 toPhone=13
+42777s     phone add log app-1796150521840
+42777s     phone add log app-1796155519400
+42777s     phone add log app-1796157713200
+42777s     phone add log app-1796159537200
+42777s     phone add log app-1796159537201
+42777s     phone add log app-1796171370640
+42777s     phone add log app-1796184352360
+42777s     phone add log app-1796185854280
+42777s     phone add log ha-1796187347680
+42777s     phone add supplies sup-1796160988600-4
+42777s     phone add deleted app-1796152863840
+42777s     phone add deleted app-1796150583840
+42777s     phone add deleted app-1796177955160
+43258s phone2 app restarted
+45298s phone2 fish_log {"tank":"p1-tank","type":"loss","what":"Platy","count":3,"date":"2026-11-26","note":"n84"} -> Only 0 Platy On 2026-11-26
+45332s   race: phone card action inside phone2's call 1
+45332s phone update_item {} -> ok [put:supplies:sup-1796170830320-5]
+45332s   race: phone syncs inside phone2's call 5
+45333s   race: phone card action inside phone2's call 8
+45333s phone fish_log {"tank":"p1-tank","type":"note","date":"2026-12-02","note":"note 85"} -> ok [put:log:app-1796189903760]
+45333s phone2 sync: done toHA=2 toPhone=1
+45333s     HA update tanks p1-tank
+45333s     HA update tanks p2-tank
+45333s     phone update supplies sup-1796170830320-5
+45405s phone2 fish_log {"tank":"p2-tank","type":"note","date":"2026-12-02","note":"note 86"} -> ok [put:log:app-1796189976200]
+45431s phone sync: done toHA=3 toPhone=0
+45431s     HA update tanks p1-tank
+45431s     HA update tanks p2-tank
+45431s     HA add log app-1796189903760
+45515s   race: phone syncs inside phone2's call 5
+45516s phone2 sync: done toHA=1 toPhone=3
+45516s     HA add log app-1796189976200
+45516s     phone update tanks p1-tank
+45516s     phone update tanks p2-tank
+45516s     phone add log app-1796189903760
+45575s phone sync: done toHA=0 toPhone=1
+45575s     phone add log app-1796189976200
+47186s phone2 fish_log {"tank":"p1-tank","type":"birth","what":"Neon","count":5,"date":"2026-12-02","note":"n87"} -> ok [put:tanks:p1-tank,put:log:app-1796191757120]
+47241s phone fish_log {"tank":"p2-tank","type":"dose","date":"2026-11-29","what":"Prime","extra":{"amount":5,"unit":"ml"}} -> ok [put:log:app-1796191812120]
+49281s phone2 fish_log_remove {"id":"app-1796144571000-5"} -> ok [del:log:app-1796144571000-5]
+49821s dash fish_log {"tank":"p2-tank","type":"loss","what":"Guppy","count":4,"date":"2026-12-01","note":"n91"} -> Only 0 Guppy On 2026-12-01
+49879s   race: phone card action inside phone2's call 5
+49879s phone add_item {} -> ok [put:supplies:sup-1796194450480-6]
+49880s   race: phone syncs inside phone2's call 6
+49881s phone2 sync: done toHA=4 toPhone=2
+49881s     HA update tanks p1-tank
+49881s     HA add log app-1796191757120
+49881s     HA remove log h7-538453d7 (marked)
+49881s     HA add deleted app-1796144571000-5
+49881s     phone add log app-1796191812120
+49881s     phone add supplies sup-1796194450480-6
+52325s   race: phone2 syncs inside phone's call 5
+52325s phone app restarted
+52379s phone2 fish_log {"tank":"p1-tank","type":"added","what":"Neon","count":3,"date":"2026-11-30","note":"n92"} -> ok [put:tanks:p1-tank,put:log:app-1796196950440]
+52444s   race: dashboard saves inside phone2's call 15
+52444s dash fish_log {"tank":"p1-tank","type":"count","what":"Platy","count":10,"date":"2026-11-27","note":"n94"} -> ok [put:tanks:p1-tank,put:log:ha-1796197015200]
+52444s phone2 sync: done toHA=2 toPhone=0
+52444s     HA update tanks p1-tank
+52444s     HA add log app-1796196950440
+53765s dash fish_log {"tank":"p2-tank","type":"count","what":"Neon","count":11,"date":"2026-12-02"} -> ok [put:tanks:p2-tank,put:log:ha-1796198335440]
+54245s dash update_item {} -> ok [put:supplies:sup-1796160988600-4]
+54275s   race: phone card action inside dash's call 4
+54275s phone fish_log {"tank":"p1-tank","type":"loss","what":"Platy","count":1,"date":"2026-12-01"} -> ok [put:tanks:p1-tank,put:log:app-1796198845720]
+54275s dash fish_tank_update {"tank":"p2-tank","changes":{"wcDays":9}} -> ok [put:tanks:p2-tank]
+54285s dash remove_item+add_item {} -> ok [del:supplies:sup-1796160988600-4]
+55845s   race: phone2 card action inside phone's call 13
+55845s phone2 fish_log {"tank":"p2-tank","type":"filter","date":"2026-12-02","what":"Canister"} -> ok [put:tanks:p2-tank,put:log:app-1796200416360]
+55845s phone app restarted
+55890s dash fish_edit {"id":"app-1796155519400","changes":{"note":"edit 105"}} -> ok [put:tanks:p1-tank,put:log:app-1796155519400]
+55945s phone2 fish_edit {"id":"ha-1796187347680","changes":{"note":"edit 107"}} -> ok [put:log:ha-1796187347680]
+56245s phone2 update_item {} -> ok [put:supplies:sup-1796170830320-5]
+56266s   race: dashboard saves inside phone's call 2
+56266s dash fish_edit {"id":"app-1796189976200","changes":{"note":"edit 109"}} -> ok [put:log:app-1796189976200]
+56266s   race: phone2 syncs inside phone's call 10
+56267s phone sync: done toHA=0 toPhone=3 LEFT=1 tanks+2 log+1 supplies
+56267s     phone update tanks p1-tank
+56267s     phone update log app-1796155519400
+56267s     phone update log app-1796189976200
+56342s phone fish_log_remove {"id":"app-1796155519400"} -> ok [put:tanks:p1-tank,del:log:app-1796155519400]
+56428s phone2 add_item {} -> ok [put:supplies:sup-1796200999080-7]
+56473s   race: dashboard saves inside phone's call 15
+56473s dash fish_log {"tank":"p1-tank","type":"added","what":"Platy","count":1,"date":"2026-12-02","note":"n113"} -> ok [put:tanks:p1-tank,put:log:ha-1796201043840]
+56473s phone sync: done toHA=3 toPhone=4
+56473s     HA update tanks p1-tank
+56473s     HA remove log hl-fa8cfb85 (marked)
+56473s     HA add deleted app-1796155519400
+56473s     phone update tanks p2-tank
+56473s     phone update log ha-1796187347680
+56473s     phone add log app-1796200416360
+56473s     phone update supplies sup-1796170830320-5
+58943s phone fish_log {"tank":"p1-tank","type":"loss","what":"Neon","count":5,"date":"2026-12-02"} -> ok [put:tanks:p1-tank,put:log:app-1796203513960]
+60143s phone fish_log {"tank":"p2-tank","type":"added","what":"Guppy","count":2,"date":"2026-11-26","note":"n117"} -> ok [put:tanks:p2-tank,put:log:app-1796204713960]
+60224s phone2 update_item {} -> ok [put:supplies:sup-1796170830320-5]
+60305s   race: phone2 card action inside phone's call 5
+60305s phone2 fish_edit {"id":"app-1796159409200","changes":{"count":5}} -> ok [put:log:app-1796159409200]
+60305s   race: phone2 card action inside phone's call 13
+60305s phone2 fish_edit {"id":"app-1796198845720","changes":{"date":"2026-12-02"}} -> ok [put:log:app-1796198845720]
+60306s   race: phone2 card action inside phone's call 14
+60306s phone2 add_item {} -> ok [put:supplies:sup-1796204876520-8]
+60306s phone app restarted
+61446s   race: dashboard saves inside phone2's call 9
+61446s dash fish_move {"from":"p2-tank","to":"p1-tank","what":"Guppy","count":1,"date":"2026-12-02"} -> ok [put:tanks:p1-tank,put:tanks:p2-tank,put:log:ha-1796206017160,put:log:ha-1796206017161]
+61446s   race: phone syncs inside phone2's call 13
+61447s phone2 sync: done toHA=5 toPhone=7 LEFT=2 tanks+2 log
+61447s     HA update log app-1796159409200
+61447s     HA update log app-1796198845720
+61447s     HA update supplies sup-1796170830320-5
+61447s     HA add supplies sup-1796200999080-7
+61447s     HA add supplies sup-1796204876520-8
+61447s     phone update tanks p1-tank
+61447s     phone update tanks p2-tank
+61447s     phone remove log local-mx54mco8-o-ffffoc (marked)
+61447s     phone add log ha-1796201043840
+61447s     phone add log app-1796203513960
+61447s     phone add log app-1796204713960
+61447s     phone add deleted app-1796155519400
+61927s phone offline
+61970s phone2 fish_log {"tank":"p2-tank","type":"count","what":"Guppy","count":11,"date":"2026-12-02"} -> ok [put:tanks:p2-tank,put:log:app-1796206541200]
+63410s phone2 fish_log {"tank":"p2-tank","type":"added","what":"Guppy","count":1,"date":"2026-12-02","note":"n129"} -> ok [put:tanks:p2-tank,put:log:app-1796207981200]
+63950s phone fish_log {"tank":"p2-tank","type":"dose","date":"2026-12-02","what":"Prime","extra":{"amount":3,"unit":"ml"}} -> ok [put:log:app-1796208521200]
+64028s phone2 fish_log {"tank":"p2-tank","type":"added","what":"Guppy","count":5,"date":"2026-12-02","note":"n132"} -> ok [put:tanks:p2-tank,put:log:app-1796208599200]
+64328s phone remove_item+add_item {} -> ok [del:supplies:sup-1796194450480-6]
+64749s   race: dashboard saves inside phone2's call 14
+64749s dash fish_tank_update {"tank":"p2-tank","changes":{"livestock":[{"name":"Neon","count":11,"base":{"rid":"r-p2-tank-neon","n":null,"ids":[],"not":[],"made":true}}, -> ok [put:tanks:p2-tank]
+64749s   race: dashboard saves inside phone2's call 17
+64749s dash fish_log {"tank":"p2-tank","type":"sale","what":"Neon","count":4,"date":"2026-11-30"} -> ok [put:log:ha-1796209320240]
+64749s phone2 sync: done toHA=5 toPhone=3 LEFT=1 tanks
+64749s     HA update tanks p1-tank
+64749s     HA update tanks p2-tank
+64749s     HA add log app-1796206541200
+64749s     HA add log app-1796207981200
+64749s     HA add log app-1796208599200
+64749s     phone update tanks p1-tank
+64749s     phone add log ha-1796206017160
+64749s     phone add log ha-1796206017161
+65889s dash add_item {} -> ok [put:supplies:sup-1796210460320-9]
+65938s phone2 update_item {} -> ok [put:supplies:sup-1796170830320-5]
+68056s   race: phone card action inside phone2's call 4
+68056s phone fish_log {"tank":"p1-tank","type":"birth","what":"Platy","count":3,"date":"2026-12-01"} -> ok [put:tanks:p1-tank,put:log:app-1796212626520]
+68056s   race: phone card action inside phone2's call 6
+68056s phone fish_log {"tank":"p2-tank","type":"count","what":"Guppy","count":7,"date":"2026-11-30"} -> ok [put:tanks:p2-tank,put:log:app-1796212626600]
+68056s phone2 sync: done toHA=1 toPhone=3
+68056s     HA update supplies sup-1796170830320-5
+68056s     phone update tanks p2-tank
+68056s     phone add log ha-1796209320240
+68056s     phone add supplies sup-1796210460320-9
+68145s phone sync: offline
+70125s phone sync: offline
+71985s   race: phone card action inside phone2's call 5
+71985s phone fish_log {"tank":"p2-tank","type":"added","what":"Guppy","count":3,"date":"2026-12-02"} -> ok [put:tanks:p2-tank,put:log:app-1796216556120]
+71985s phone2 sync: done toHA=0 toPhone=0
+72769s phone2 sync: done toHA=0 toPhone=0
+73249s phone sync: offline
+75469s phone fish_log {"tank":"p2-tank","type":"dose","date":"2026-12-02","what":"Prime","extra":{"amount":1,"unit":"ml"}} -> ok [put:log:app-1796220040320]
+76369s phone update_item {} -> ok [put:supplies:sup-1796170830320-5]
+76491s phone fish_edit {"id":"app-1796159537200","changes":{"note":"edit 147"}} -> ok [put:log:app-1796159537200]
+76546s phone2 add_item {} -> ok [put:supplies:sup-1796221117320-10]
+76563s phone2 fish_log_remove {"id":"ha-1796181994560"} -> ok [del:log:ha-1796181994560]
+78424s   race: phone card action inside phone2's call 14
+78424s phone add_item {} -> ok [put:supplies:sup-1796222994880-11]
+78424s phone2 sync: done toHA=3 toPhone=0
+78424s     HA remove log hh-81af14c1 (marked)
+78424s     HA add supplies sup-1796221117320-10
+78424s     HA add deleted ha-1796181994560
+78464s phone sync: offline
+78487s phone2 fish_edit {"id":"app-1796198845720","changes":{"date":"2026-11-29"}} -> ok [put:log:app-1796198845720]
+78532s phone add_item {} -> ok [put:supplies:sup-1796223102960-12]
+79913s phone2 sync: done toHA=1 toPhone=0
+79913s     HA update log app-1796198845720
+79973s phone2 fish_log {"tank":"p2-tank","type":"birth","what":"Guppy","count":2,"date":"2026-12-02","note":"n153"} -> ok [put:tanks:p2-tank,put:log:app-1796224543520]
+81953s   race: dashboard saves inside phone2's call 5
+81953s dash fish_log {"tank":"p2-tank","type":"wc","date":"2026-12-02","pct":36} -> ok [put:log:ha-1796226523880]
+81953s phone2 sync: done toHA=2 toPhone=1
+81953s     HA update tanks p2-tank
+81953s     HA add log app-1796224543520
+81953s     phone add log ha-1796226523880
+84354s   race: dashboard saves inside phone2's call 4
+84354s dash fish_log {"tank":"p1-tank","type":"count","what":"Guppy","count":20,"date":"2026-11-28","note":"n156"} -> ok [put:tanks:p1-tank,put:log:ha-1796228924800]
+84354s phone2 sync: done toHA=0 toPhone=0
+84399s phone app restarted
+86079s phone app restarted
+86614s dash add_item {} -> ok [put:supplies:sup-1796231184920-13]
+86627s   race: dashboard saves inside phone2's call 10
+86628s dash fish_log_remove {"id":"app-1796204713960"} -> ok [del:log:app-1796204713960]
+86628s   race: dashboard saves inside phone2's call 11
+86628s dash fish_log {"tank":"p1-tank","type":"birth","what":"Guppy","count":1,"date":"2026-12-02"} -> ok [put:tanks:p1-tank,put:log:ha-1796231198800]
+86628s   race: phone card action inside phone2's call 12
+86628s phone fish_log {"tank":"p2-tank","type":"loss","what":"Guppy","count":5,"date":"2026-12-02"} -> ok [put:tanks:p2-tank,put:log:app-1796231198920]
+86628s   LEFT deleted: phone-only  HA-only log:app-1796204713960
+86628s phone2 sync: done toHA=0 toPhone=3 LEFT=2 log+1 deleted
+86628s     phone update tanks p1-tank
+86628s     phone add log ha-1796228924800
+86628s     phone add supplies sup-1796231184920-13
+88781s   race: dashboard saves inside phone2's call 10
+88782s dash fish_edit {"id":"app-1796144571000-3","changes":{"count":0}} -> Only 0 Neon On 2026-11-26 For The Later Sale Of 1
+88782s phone2 sync: done toHA=0 toPhone=4
+88782s     phone update tanks p1-tank
+88782s     phone remove log local-mx5yopo8-32-6kxdog (marked)
+88782s     phone add log ha-1796231198800
+88782s     phone add deleted app-1796204713960
+88783s phone sync: done toHA=13 toPhone=19
+88783s     HA update tanks p2-tank
+88783s     HA update log app-1796159537200
+88783s     HA add log app-1796208521200
+88783s     HA add log app-1796212626520
+88783s     HA add log app-1796212626600
+88783s     HA add log app-1796216556120
+88783s     HA add log app-1796220040320
+88783s     HA add log app-1796231198920
+88783s     HA update supplies sup-1796170830320-5
+88783s     HA add supplies sup-1796222994880-11
+88783s     HA add supplies sup-1796223102960-12
+88783s     HA remove supplies h13-1a7389f7 (marked)
+88783s     HA add deleted sup-1796194450480-6
+88783s     phone update tanks p1-tank
+88783s     phone remove log local-mx5lrz34-15-ceb3yl (marked)
+88783s     phone update log app-1796198845720
+88783s     phone remove log local-mx5xwrfs-2v-4ykwsa (marked)
+88783s     phone add log app-1796206541200
+88783s     phone add log app-1796207981200
+88783s     phone add log app-1796208599200
+88783s     phone add log ha-1796209320240
+88783s     phone add log ha-1796226523880
+88783s     phone add log app-1796224543520
+88783s     phone add log ha-1796228924800
+88783s     phone add log ha-1796231198800
+88783s     phone add supplies sup-1796200999080-7
+88783s     phone add supplies sup-1796204876520-8
+88783s     phone add supplies sup-1796210460320-9
+88783s     phone add supplies sup-1796221117320-10
+88783s     phone add supplies sup-1796231184920-13
+88783s     phone add deleted ha-1796181994560
+88783s     phone add deleted app-1796204713960
+88783s phone2 sync: done toHA=0 toPhone=13
+88783s     phone update tanks p2-tank
+88783s     phone update log app-1796159537200
+88783s     phone add log app-1796208521200
+88783s     phone add log app-1796212626520
+88783s     phone add log app-1796212626600
+88783s     phone add log app-1796216556120
+88783s     phone add log app-1796220040320
+88783s     phone add log app-1796231198920
+88783s     phone update supplies sup-1796170830320-5
+88783s     phone remove supplies local-mx5rssx4-2d-u3towh (marked)
+88783s     phone add supplies sup-1796222994880-11
+88783s     phone add supplies sup-1796223102960-12
+88783s     phone add deleted sup-1796194450480-6
+88784s phone sync: done toHA=2 toPhone=0
+88784s     HA update tanks p1-tank
+88784s     HA update tanks p2-tank
+88784s phone2 sync: done toHA=2 toPhone=0
+88784s     HA update tanks p1-tank
+88784s     HA update tanks p2-tank
+88785s phone sync: done toHA=0 toPhone=2
+88785s     phone update tanks p1-tank
+88785s     phone update tanks p2-tank
+88785s phone2 sync: done toHA=0 toPhone=0
+88785s phone sync: done toHA=0 toPhone=0
+88786s phone2 sync: done toHA=0 toPhone=0
+88786s phone sync: done toHA=0 toPhone=0
+88786s phone2 sync: done toHA=0 toPhone=0
+== race: 0/1 clean (0s) {"fieldJoined":0,"owedUsed":40,"sessions":1,"clean":0,"viol":{"tank-edit-lost":1},"known":{},"design":{},"syncs":52,"reviews":2,"lostReviews":0,"kills":0,"races":43,"lateApplied":0,"wipes":0,"listDeletes":0,"fileLoss":0,"followUps":15,"recountFails":0,"actions":111,"actionsOk":108,"imports":0,"haCopyChecks":5,"snapChecks":21,"maxSync":18,"maxAct":3,"rounds":5,"hist":{"5":1},"slowSeeds":[171]}
+   sync errors seen (expected under faults): {}
+   tank-edit-lost:
+     seed 171: tanks p2-tank setting lost: gear:Sponge:last = "2026-11-10" (expected "2026-12-01"); archived = ∅ (expected true); last change by phone2 at 23540s

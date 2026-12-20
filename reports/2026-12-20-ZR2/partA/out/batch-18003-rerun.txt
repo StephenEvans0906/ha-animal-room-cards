@@ -1,0 +1,3 @@
+seed 18003: 300 steps, 38 s, ok
+TOTAL 300 steps in 1 sessions, 38 s; failures by invariant: {}
+actions: {"photo":{"n":4,"skip":2},"day":{"n":11,"skip":0},"editEntry":{"n":27,"skip":2},"logLivestock":{"n":64,"skip":1},"logOther":{"n":27,"skip":0},"undo":{"n":27,"skip":16},"editTank":{"n":16,"skip":0},"roundTrip":{"n":6,"skip":0},"search":{"n":6,"skip":0},"addTank":{"n":8,"skip":0},"purchase":{"n":9,"skip":0},"supply":{"n":12,"skip":0},"sale":{"n":10,"skip":0},"treat":{"n":6,"skip":0},"deleteEntry":{"n":12,"skip":0},"money":{"n":4,"skip":0},"move":{"n":23,"skip":0},"archive":{"n":4,"skip":0},"restart":{"n":6,"skip":0},"undoImport":{"n":5,"skip":1},"plants":{"n":10,"skip":2},"importNew":{"n":1,"skip":0},"export":{"n":2,"skip":0}}

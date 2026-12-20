@@ -1,0 +1,370 @@
+0s phone fish_tank_update {"tank":"P1 Tank","add":true,"changes":{"group":"Fish","wcDays":7,"volume":20,"equipmentList":[{"name":"Canister","kind":"filter","every":30 -> ok [put:tanks:p1-tank]
+0s phone fish_tank_update {"tank":"P2 Tank","add":true,"changes":{"group":"Fish","wcDays":7,"volume":20,"equipmentList":[{"name":"Canister","kind":"filter","every":30 -> ok [put:tanks:p2-tank]
+0s phone fish_log {"tank":"p2-tank","type":"test","date":"2026-12-01","extra":{"p_ph":6.789900445146486}} -> ok [put:log:app-1796144551000-5]
+0s phone fish_log {"tank":"p2-tank","type":"filter","date":"2026-12-01","what":"Canister"} -> ok [put:tanks:p2-tank,put:log:app-1796144551000-6]
+0s phone add_item {} -> ok [put:supplies:sup-1796144551000-1]
+0s phone fish_log {"tank":"p2-tank","type":"dose","date":"2026-12-01","what":"Prime","extra":{"amount":4,"unit":"ml"}} -> ok [put:log:app-1796144551000-7]
+0s phone fish_log {"tank":"p1-tank","type":"added","what":"Neon","count":2,"date":"2026-11-26"} -> ok [put:tanks:p1-tank,put:log:app-1796144551000-8]
+0s phone update_item {} -> ok [put:supplies:sup-1796144551000-1]
+0s DBGT phone before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000},"upd":1796144551000} | HA none | base none phoneWins=undefined
+0s phone sync: review toHA=11 toPhone=0
+0s     HA add tanks p1-tank
+0s     HA add tanks p2-tank
+0s     HA add log app-1796144551000
+0s     HA add log app-1796144551000-2
+0s     HA add log app-1796144551000-3
+0s     HA add log app-1796144551000-4
+0s     HA add log app-1796144551000-5
+0s     HA add log app-1796144551000-6
+0s     HA add log app-1796144551000-7
+0s     HA add log app-1796144551000-8
+0s     HA add supplies sup-1796144551000-1
+0s DBGT phone before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000},"upd":1796144551000} | HA none | base none phoneWins=undefined
+1s phone sync (OK): done toHA=11 toPhone=0
+1s     HA add tanks p1-tank
+1s     HA add tanks p2-tank
+1s     HA add log app-1796144551000
+1s     HA add log app-1796144551000-2
+1s     HA add log app-1796144551000-3
+1s     HA add log app-1796144551000-4
+1s     HA add log app-1796144551000-5
+1s     HA add log app-1796144551000-6
+1s     HA add log app-1796144551000-7
+1s     HA add log app-1796144551000-8
+1s     HA add supplies sup-1796144551000-1
+1s DBGT phone2 before sync: phone none | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000},"upd":1796144551000} | base none phoneWins=undefined
+1s phone2 sync: review toHA=0 toPhone=11
+1s     phone add tanks p1-tank
+1s     phone add tanks p2-tank
+1s     phone add log app-1796144551000
+1s     phone add log app-1796144551000-2
+1s     phone add log app-1796144551000-3
+1s     phone add log app-1796144551000-4
+1s     phone add log app-1796144551000-5
+1s     phone add log app-1796144551000-6
+1s     phone add log app-1796144551000-7
+1s     phone add log app-1796144551000-8
+1s     phone add supplies sup-1796144551000-1
+1s DBGT phone2 before sync: phone none | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000},"upd":1796144551000} | base none phoneWins=undefined
+2s phone2 sync (OK): done toHA=0 toPhone=11
+2s     phone add tanks p1-tank
+2s     phone add tanks p2-tank
+2s     phone add log app-1796144551000
+2s     phone add log app-1796144551000-2
+2s     phone add log app-1796144551000-3
+2s     phone add log app-1796144551000-4
+2s     phone add log app-1796144551000-5
+2s     phone add log app-1796144551000-6
+2s     phone add log app-1796144551000-7
+2s     phone add log app-1796144551000-8
+2s     phone add supplies sup-1796144551000-1
+1551s phone2 fish_edit {"id":"app-1796144551000-3","changes":{"count":5}} -> ok [put:tanks:p2-tank,put:log:app-1796144551000-3]
+2313s DBGT phone before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000},"upd":1796144551000} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000},"upd":1796144551000} | base [{"every":30,"kind":"filter","last":"2026-12-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+2313s phone sync: done toHA=0 toPhone=0
+2328s DBGT phone2 before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000},"upd":1796146101880} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000},"upd":1796144551000} | base [{"every":30,"kind":"filter","last":"2026-12-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+2329s phone2 sync: done toHA=2 toPhone=0
+2329s     HA update tanks p2-tank
+2329s     HA update log app-1796144551000-3
+3654s DBGT phone2 before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000},"upd":1796146101880} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000},"upd":1796146101880} | base [{"every":30,"kind":"filter","last":"2026-12-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+3654s phone2 sync: done toHA=0 toPhone=0
+4854s phone2 fish_log {"tank":"p1-tank","type":"loss","what":"Neon","count":1,"date":"2026-11-26"} -> ok [put:tanks:p1-tank,put:log:app-1796149404880]
+5034s phone2 fish_log {"tank":"p1-tank","type":"count","what":"Cherry Shrimp","count":3,"date":"2026-12-01","note":"n25"} -> ok [put:tanks:p1-tank,put:log:app-1796149584880]
+5051s phone fish_tank_update {"tank":"p1-tank","changes":{"wcDays":19}} -> ok [put:tanks:p1-tank]
+5062s DBGT phone2 before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000},"upd":1796146101880} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000},"upd":1796146101880} | base [{"every":30,"kind":"filter","last":"2026-12-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+5063s phone2 sync: done toHA=3 toPhone=0
+5063s     HA update tanks p1-tank
+5063s     HA add log app-1796149404880
+5063s     HA add log app-1796149584880
+5089s phone fish_log {"tank":"p2-tank","type":"feed","date":"2026-12-01","note":"note 28"} -> ok [put:log:app-1796149639520]
+5889s dash remove_item+add_item {} -> ok [del:supplies:sup-1796144551000-1]
+7689s phone fish_log {"tank":"p1-tank","type":"count","what":"Guppy","count":14,"date":"2026-11-26","note":"n30"} -> ok [put:tanks:p1-tank,put:log:app-1796152239600]
+11978s phone2 fish_log {"tank":"p2-tank","type":"added","what":"Guppy","count":5,"date":"2026-12-01"} -> ok [put:tanks:p2-tank,put:log:app-1796156528600]
+12638s DBGT phone2 before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000},"upd":1796156528600} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000},"upd":1796146101880} | base [{"every":30,"kind":"filter","last":"2026-12-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+12638s phone2 sync: done toHA=2 toPhone=2
+12638s     HA update tanks p2-tank
+12638s     HA add log app-1796156528600
+12638s     phone remove supplies local-mx4y3aq8-m-acoa53 (marked)
+12638s     phone add deleted sup-1796144551000-1
+12705s DBGT phone before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000},"upd":1796144551000} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000},"upd":1796156528600} | base [{"every":30,"kind":"filter","last":"2026-12-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+12706s phone sync: done toHA=3 toPhone=8
+12706s     HA update tanks p1-tank
+12706s     HA add log app-1796149639520
+12706s     HA add log app-1796152239600
+12706s     phone update tanks p1-tank
+12706s     phone update tanks p2-tank
+12706s     phone update log app-1796144551000-3
+12706s     phone add log app-1796149404880
+12706s     phone add log app-1796149584880
+12706s     phone add log app-1796156528600
+12706s     phone remove supplies local-mx4y39eg-9-kta6qp (marked)
+12706s     phone add deleted sup-1796144551000-1
+12753s dash fish_tank_update {"tank":"p2-tank","changes":{"livestock":[{"name":"Guppy","count":12,"base":{"rid":"r-p2-tank-guppy","n":null,"ids":[],"not":[],"made":true} -> ok [put:tanks:p2-tank]
+13544s phone offline
+15055s phone fish_log {"tank":"p1-tank","type":"count","what":"Cherry Shrimp","count":20,"date":"2026-12-01"} -> ok [put:tanks:p1-tank,put:log:app-1796159606040]
+15115s phone2 fish_log_remove {"id":"app-1796144551000-7"} -> ok [del:log:app-1796144551000-7]
+15595s DBGT phone before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000},"upd":1796156528600} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000},"upd":1796157304000} | base [{"every":30,"kind":"filter","last":"2026-12-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+15595s phone sync: offline
+17875s DBGT phone2 before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000},"upd":1796156528600} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000},"upd":1796157304000} | base [{"every":30,"kind":"filter","last":"2026-12-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+17875s phone2 sync: error Couldn't read todo.fish_log in Home Assistant: Home Assistant stopped answering.
+17901s dash fish_log {"tank":"p1-tank","type":"loss","what":"Neon","count":2,"date":"2026-12-01","note":"n38"} -> ok [put:tanks:p1-tank,put:log:ha-1796162452320]
+17964s phone2 fish_log {"tank":"p1-tank","type":"birth","what":"Cherry Shrimp","count":2,"date":"2026-12-01","note":"n40"} -> ok [put:tanks:p1-tank,put:log:app-1796162515400]
+20244s phone online
+21384s phone fish_edit {"id":"app-1796149584880","changes":{"date":"2026-11-27"}} -> ok [put:log:app-1796149584880]
+22866s DBGT phone2 before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000},"upd":1796156528600} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000},"upd":1796157304000} | base [{"every":30,"kind":"filter","last":"2026-12-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+22867s phone2 sync: done toHA=4 toPhone=5
+22867s     HA update tanks p1-tank
+22867s     HA add log app-1796162515400
+22867s     HA remove log h9-8ff34739 (marked)
+22867s     HA add deleted app-1796144551000-7
+22867s     phone update tanks p1-tank
+22867s     phone update tanks p2-tank
+22867s     phone add log app-1796149639520
+22867s     phone add log app-1796152239600
+22867s     phone add log ha-1796162452320
+23947s DBGT phone before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000},"upd":1796156528600} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000},"upd":1796157304000} | base [{"every":30,"kind":"filter","last":"2026-12-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+23947s phone sync: error Couldn't read todo.fish_deleted in Home Assistant: Home Assistant stopped answering.
+24547s dash fish_edit {"id":"app-1796144551000-5","changes":{"note":"edit 43"}} -> ok [put:log:app-1796144551000-5]
+24614s DBGT phone before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000},"upd":1796156528600} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000},"upd":1796157304000} | base [{"every":30,"kind":"filter","last":"2026-12-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+24615s phone sync: done toHA=2 toPhone=7
+24615s     HA update log app-1796149584880
+24615s     HA add log app-1796159606040
+24615s     phone update tanks p1-tank
+24615s     phone update tanks p2-tank
+24615s     phone update log app-1796144551000-5
+24615s     phone remove log local-mx4y39eg-a-yv6ed5 (marked)
+24615s     phone add log ha-1796162452320
+24615s     phone add log app-1796162515400
+24615s     phone add deleted app-1796144551000-7
+24703s dash fish_tank_update {"tank":"p1-tank","changes":{"wcDays":16}} -> Failed to call service: Home Assistant returned an error. Nothing changed.
+26617s phone add_item {} -> ok [put:supplies:sup-1796171168320-2]
+27818s dash fish_log_remove {"id":"app-1796144551000-3"} -> ok [del:log:app-1796144551000-3]
+27864s dash fish_tank_update {"tank":"D3 Tank","add":true,"changes":{"group":"Fish","wcDays":7,"volume":20,"equipmentList":[{"name":"Canister","kind":"filter","every":30 -> ok [put:tanks:d3-tank]
+30024s phone2 fish_tank_update {"tank":"p2-tank","changes":{"food":"repashy"}} -> ok [put:tanks:p2-tank]
+30504s DBGT phone2 before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000,"food":1796174574760},"upd":1796174574760} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000},"upd":1796157304000} | base [{"every":30,"kind":"filter","last":"2026-12-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+30504s phone2 sync: done toHA=2 toPhone=6
+30504s     HA update tanks p1-tank
+30504s     HA update tanks p2-tank
+30504s     phone add tanks d3-tank
+30504s     phone remove log local-mx4y3aq8-g-aci1q5 (marked)
+30504s     phone update log app-1796144551000-5
+30504s     phone update log app-1796149584880
+30504s     phone add log app-1796159606040
+30504s     phone add deleted app-1796144551000-3
+30534s DBGT phone before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000},"upd":1796157304000} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000,"food":1796174574760},"upd":1796174574760} | base [{"every":30,"kind":"filter","last":"2026-12-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+30535s phone sync: error Couldn't read todo.fish_log in Home Assistant: Connection lost
+30590s phone2 offline
+30638s phone fish_log {"tank":"d3-tank","type":"added","what":"Neon","count":1,"date":"2026-12-02","note":"n48"} -> ok [put:tanks:d3-tank,put:log:app-1796175188880]
+30643s phone2 add_item {} -> ok [put:supplies:sup-1796175193880-3]
+30662s phone fish_log_remove {"id":"app-1796144551000-6"} -> ok [put:tanks:p2-tank,del:log:app-1796144551000-6]
+30715s DBGT phone before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796175212880} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000,"food":1796174574760},"upd":1796174574760} | base [{"every":30,"kind":"filter","last":"2026-12-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+30716s phone sync: done toHA=5 toPhone=0
+30716s     HA update tanks p2-tank
+30716s     HA update tanks d3-tank
+30716s     HA add log app-1796175188880
+30716s     HA remove log h8-f1bbcd88 (marked)
+30716s     HA add deleted app-1796144551000-6
+30742s DBGT phone2 before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000,"food":1796174574760},"upd":1796174574760} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796175212880} | base [{"every":30,"kind":"filter","last":"2026-12-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+30742s phone2 sync: offline
+30826s DBGT phone2 before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000,"food":1796174574760},"upd":1796174574760} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796175212880} | base [{"every":30,"kind":"filter","last":"2026-12-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+30826s phone2 sync: offline
+30907s phone fish_edit {"id":"app-1796152239600","changes":{"note":"edit 53"}} -> ok [put:log:app-1796152239600]
+30990s DBGT phone before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796175212880} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796175212880} | base [{"every":30,"kind":"filter","last":"2026-11-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+30990s phone sync: done toHA=1 toPhone=0
+30990s     HA update log app-1796152239600
+31056s DBGT phone2 before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000,"food":1796174574760},"upd":1796174574760} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796175212880} | base [{"every":30,"kind":"filter","last":"2026-12-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+31056s phone2 sync: offline
+31121s DBGT phone2 before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000,"food":1796174574760},"upd":1796174574760} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796175212880} | base [{"every":30,"kind":"filter","last":"2026-12-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+31121s phone2 sync: offline
+31201s phone app restarted
+31284s phone app restarted
+31461s dash fish_log {"tank":"p2-tank","type":"sale","what":"Guppy","count":2,"date":"2026-12-01"} -> ok [put:tanks:p2-tank,put:log:ha-1796176011720]
+31549s phone offline
+33529s dash fish_log {"tank":"p2-tank","type":"note","date":"2026-12-01","note":"note 56"} -> ok [put:log:ha-1796178079960]
+33588s phone fish_log_remove {"id":"app-1796152239600"} -> ok [put:tanks:p1-tank,del:log:app-1796152239600]
+35748s phone fish_log {"tank":"p2-tank","type":"count","what":"Neon","count":7,"date":"2026-12-02","note":"n59"} -> ok [put:tanks:p2-tank,put:log:app-1796180299000]
+35751s DBGT phone before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796180299000} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796176011720} | base [{"every":30,"kind":"filter","last":"2026-11-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+35751s phone sync: offline
+35794s DBGT phone2 before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000,"food":1796174574760},"upd":1796174574760} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796176011720} | base [{"every":30,"kind":"filter","last":"2026-12-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+35794s phone2 sync: offline
+36334s phone2 remove_item+add_item {} -> ok [del:supplies:sup-1796175193880-3]
+37954s phone2 add_item {} -> ok [put:supplies:sup-1796182505000-4]
+40294s dash fish_log_remove {"id":"app-1796149584880"} -> ok [del:log:app-1796149584880]
+40375s DBGT phone2 before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000,"food":1796174574760},"upd":1796174574760} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796176011720} | base [{"every":30,"kind":"filter","last":"2026-12-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+40375s phone2 sync: offline
+40424s DBGT phone before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796180299000} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796176011720} | base [{"every":30,"kind":"filter","last":"2026-11-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+40424s phone sync: offline
+40435s phone fish_log {"tank":"p1-tank","type":"birth","what":"Neon","count":2,"date":"2026-12-02"} -> ok [put:tanks:p1-tank,put:log:app-1796184986240]
+40473s DBGT phone before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796180299000} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796176011720} | base [{"every":30,"kind":"filter","last":"2026-11-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+40473s phone sync: offline
+42441s phone2 fish_edit {"id":"app-1796149404880","changes":{"count":0}} -> ok [put:tanks:p1-tank,put:log:app-1796149404880]
+42507s DBGT phone2 before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000,"food":1796174574760},"upd":1796174574760} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796176011720} | base [{"every":30,"kind":"filter","last":"2026-12-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+42507s phone2 sync: offline
+42531s DBGT phone2 before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000,"food":1796174574760},"upd":1796174574760} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796176011720} | base [{"every":30,"kind":"filter","last":"2026-12-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+42531s phone2 sync: offline
+42622s dash add_item {} -> ok [put:supplies:sup-1796187173240-5]
+44602s DBGT phone2 before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000,"food":1796174574760},"upd":1796174574760} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796176011720} | base [{"every":30,"kind":"filter","last":"2026-12-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+44602s phone2 sync: offline
+44653s phone2 update_item {} -> ok [put:supplies:sup-1796182505000-4]
+44657s DBGT phone before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796180299000} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796176011720} | base [{"every":30,"kind":"filter","last":"2026-11-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+44657s phone sync: offline
+44741s DBGT phone2 before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000,"food":1796174574760},"upd":1796174574760} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796176011720} | base [{"every":30,"kind":"filter","last":"2026-12-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+44741s phone2 sync: offline
+44761s DBGT phone2 before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000,"food":1796174574760},"upd":1796174574760} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796176011720} | base [{"every":30,"kind":"filter","last":"2026-12-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+44761s phone2 sync: offline
+45241s DBGT phone2 before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000,"food":1796174574760},"upd":1796174574760} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796176011720} | base [{"every":30,"kind":"filter","last":"2026-12-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+45241s phone2 sync: offline
+46021s phone2 fish_tank_update {"tank":"d3-tank","changes":{"name":"D3 Tank ~3"}} -> ok [put:tanks:d3-tank]
+46321s dash remove_item+add_item {} -> ok [del:supplies:sup-1796171168320-2]
+46380s DBGT phone before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796180299000} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796176011720} | base [{"every":30,"kind":"filter","last":"2026-11-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+46380s phone sync: offline
+46451s phone online
+46497s DBGT phone before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796180299000} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796176011720} | base [{"every":30,"kind":"filter","last":"2026-11-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+46498s phone sync: error Couldn't read todo.fish_log in Home Assistant: Connection lost
+46547s DBGT phone2 before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796144551000,"equipmentList:Canister":1796144551000,"food":1796174574760},"upd":1796174574760} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796180299000} | base [{"every":30,"kind":"filter","last":"2026-12-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+46547s phone2 sync: offline
+46551s DBGT phone before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796180299000} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796180299000} | base [{"every":30,"kind":"filter","last":"2026-11-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+46551s phone sync: done toHA=0 toPhone=0
+47931s phone2 add_item {} -> ok [put:supplies:sup-1796192482240-6]
+49191s phone2 fish_log {"tank":"p2-tank","type":"filter","date":"2026-12-02","what":"Canister"} -> ok [put:tanks:p2-tank,put:log:app-1796193742240]
+49491s phone fish_log {"tank":"d3-tank","type":"sale","what":"Neon","count":2,"date":"2026-12-02","note":"n75"} -> Only 1 Neon On 2026-12-02
+49529s phone2 fish_log {"tank":"p1-tank","type":"birth","what":"Neon","count":4,"date":"2026-12-01"} -> ok [put:tanks:p1-tank,put:log:app-1796194080240]
+49576s DBGT phone2 before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-02"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796193742240,"equipmentList:Canister":1796193742240,"food":1796174574760},"upd":1796193742240} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796180299000} | base [{"every":30,"kind":"filter","last":"2026-12-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+49576s phone2 sync: offline
+50720s dash update_item {} -> ok [put:supplies:sup-1796187173240-5]
+51740s phone2 add_item {} -> ok [put:supplies:sup-1796196291280-7]
+53780s phone2 fish_log {"tank":"p2-tank","type":"count","what":"Otocinclus","count":10,"date":"2026-12-02"} -> ok [put:tanks:p2-tank,put:log:app-1796198331280]
+53831s phone2 fish_edit {"id":"app-1796144551000-4","changes":{"note":"edit 81"}} -> ok [put:log:app-1796144551000-4]
+54327s phone app restarted
+56367s phone2 update_item {} -> ok [put:supplies:sup-1796196291280-7]
+56384s DBGT phone before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796180299000} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796180299000} | base [{"every":30,"kind":"filter","last":"2026-11-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+56384s phone sync: done toHA=0 toPhone=0
+56434s phone2 fish_log {"tank":"p1-tank","type":"birth","what":"Neon","count":1,"date":"2026-12-02"} -> ok [put:tanks:p1-tank,put:log:app-1796200985000]
+58654s phone2 fish_log_remove {"id":"app-1796193742240"} -> ok [put:tanks:p2-tank,del:log:app-1796193742240]
+58787s phone fish_log {"tank":"p1-tank","type":"test","date":"2026-12-02","extra":{"p_ph":6.816955532645807}} -> ok [put:log:app-1796203338000]
+58821s DBGT phone2 before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796203205000,"equipmentList:Canister":1796203205000,"food":1796174574760},"upd":1796203205000} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796180299000} | base [{"every":30,"kind":"filter","last":"2026-12-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+58821s phone2 sync: offline
+58986s DBGT phone2 before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796203205000,"equipmentList:Canister":1796203205000,"food":1796174574760},"upd":1796203205000} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796180299000} | base [{"every":30,"kind":"filter","last":"2026-12-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+58986s phone2 sync: offline
+61326s DBGT phone before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796180299000} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796180299000} | base [{"every":30,"kind":"filter","last":"2026-11-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+61327s phone sync: done toHA=1 toPhone=0
+61327s     HA add log app-1796203338000
+61420s DBGT phone2 before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796203205000,"equipmentList:Canister":1796203205000,"food":1796174574760},"upd":1796203205000} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796180299000} | base [{"every":30,"kind":"filter","last":"2026-12-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+61420s phone2 sync: offline
+61441s phone fish_log {"tank":"p2-tank","type":"feed","date":"2026-12-02","note":"note 88"} -> ok [put:log:app-1796205991560]
+61467s phone2 fish_tank_update {"tank":"d3-tank","changes":{"food":"repashy"}} -> ok [put:tanks:d3-tank]
+63747s phone2 fish_log {"tank":"p2-tank","type":"added","what":"Neon","count":4,"date":"2026-11-26","note":"n90"} -> ok [put:tanks:p2-tank,put:log:app-1796208297560]
+64752s dash fish_log_remove {"id":"app-1796149404880"} -> ok [put:tanks:p1-tank,del:log:app-1796149404880]
+64790s phone fish_log {"tank":"p2-tank","type":"added","what":"Guppy","count":1,"date":"2026-12-02"} -> ok [put:tanks:p2-tank,put:log:app-1796209340840]
+64825s dash add_item {} -> ok [put:supplies:sup-1796209375840-8]
+66865s DBGT phone before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796209340840} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796180299000} | base [{"every":30,"kind":"filter","last":"2026-11-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+66866s phone sync: done toHA=3 toPhone=4
+66866s     HA update tanks p2-tank
+66866s     HA add log app-1796205991560
+66866s     HA add log app-1796209340840
+66866s     phone update tanks p1-tank
+66866s     phone remove log local-mx55nl60-t-7o35oj (marked)
+66866s     phone add supplies sup-1796209375840-8
+66866s     phone add deleted app-1796149404880
+68006s dash fish_log {"tank":"p2-tank","type":"added","what":"Neon","count":2,"date":"2026-12-02"} -> ok [put:tanks:p2-tank,put:log:ha-1796212556680]
+68138s phone2 online
+69518s dash fish_edit {"id":"app-1796149639520","changes":{"note":"edit 99"}} -> ok [put:log:app-1796149639520]
+71278s phone2 fish_log {"tank":"p2-tank","type":"sale","what":"Neon","count":4,"date":"2026-12-01"} -> ok [put:tanks:p2-tank,put:log:app-1796215828960]
+72538s phone2 app restarted
+72601s phone2 fish_log {"tank":"p2-tank","type":"note","date":"2026-12-02","note":"note 102"} -> ok [put:log:app-1796217152440]
+72651s DBGT phone2 before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796203205000,"equipmentList:Canister":1796203205000,"food":1796174574760},"upd":1796215828960} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796203205000,"equipmentList:Canister":1796203205000,"food":1796174574760},"upd":1796215828960} | base [{"every":30,"kind":"filter","last":"2026-12-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+72652s phone2 sync: error Couldn't read todo.fish_log in Home Assistant: Connection lost
+72688s phone fish_log {"tank":"d3-tank","type":"birth","what":"Neon","count":5,"date":"2026-12-02"} -> ok [put:tanks:d3-tank,put:log:app-1796217238560]
+72776s phone fish_log {"tank":"p2-tank","type":"feed","date":"2026-12-02","note":"note 105"} -> ok [put:log:app-1796217326560]
+72795s DBGT phone2 before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-12-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796203205000,"equipmentList:Canister":1796203205000,"food":1796174574760},"upd":1796215828960} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796203205000,"equipmentList:Canister":1796203205000,"food":1796174574760},"upd":1796215828960} | base [{"every":30,"kind":"filter","last":"2026-12-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+72796s phone2 sync: done toHA=12 toPhone=23
+72796s     HA update log app-1796144551000-4
+72796s     HA add log app-1796194080240
+72796s     HA add log app-1796198331280
+72796s     HA add log app-1796200985000
+72796s     HA add log app-1796208297560
+72796s     HA add log app-1796215828960
+72796s     HA add log app-1796217152440
+72796s     HA add supplies sup-1796182505000-4
+72796s     HA add supplies sup-1796192482240-6
+72796s     HA add supplies sup-1796196291280-7
+72796s     HA add deleted sup-1796175193880-3
+72796s     HA add deleted app-1796193742240
+72796s     phone update tanks p1-tank
+72796s     phone update tanks p2-tank
+72796s     phone remove log local-mx4y3aq8-j-c3cwld (marked)
+72796s     phone remove log local-mx50zaog-n-puw46m (marked)
+72796s     phone remove log local-mx5135kg-o-b6q10d (marked)
+72796s     phone update log app-1796149639520
+72796s     phone remove log local-mx5bpdmo-11-8kvugk (marked)
+72796s     phone add log app-1796175188880
+72796s     phone add log ha-1796176011720
+72796s     phone add log ha-1796178079960
+72796s     phone add log app-1796180299000
+72796s     phone add log app-1796184986240
+72796s     phone add log app-1796203338000
+72796s     phone add log app-1796205991560
+72796s     phone add log app-1796209340840
+72796s     phone add log ha-1796212556680
+72796s     phone add supplies sup-1796187173240-5
+72796s     phone add supplies sup-1796209375840-8
+72796s     phone add deleted app-1796144551000-6
+72796s     phone add deleted app-1796149584880
+72796s     phone add deleted sup-1796171168320-2
+72796s     phone add deleted app-1796152239600
+72796s     phone add deleted app-1796149404880
+72796s DBGT phone before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796175212880,"equipmentList:Canister":1796175212880,"food":1796174574760},"upd":1796209340840} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796203205000,"equipmentList:Canister":1796203205000,"food":1796174574760},"upd":1796215828960} | base [{"every":30,"kind":"filter","last":"2026-11-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+72796s phone sync: done toHA=3 toPhone=16
+72796s     HA update tanks d3-tank
+72796s     HA add log app-1796217238560
+72796s     HA add log app-1796217326560
+72796s     phone update tanks p2-tank
+72796s     phone update tanks d3-tank
+72796s     phone update log app-1796144551000-4
+72796s     phone update log app-1796149639520
+72796s     phone add log ha-1796212556680
+72796s     phone add log app-1796194080240
+72796s     phone add log app-1796198331280
+72796s     phone add log app-1796200985000
+72796s     phone add log app-1796208297560
+72796s     phone add log app-1796215828960
+72796s     phone add log app-1796217152440
+72796s     phone add supplies sup-1796182505000-4
+72796s     phone add supplies sup-1796192482240-6
+72796s     phone add supplies sup-1796196291280-7
+72796s     phone add deleted sup-1796175193880-3
+72796s     phone add deleted app-1796193742240
+72796s DBGT phone2 before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796203205000,"equipmentList:Canister":1796203205000,"food":1796174574760},"upd":1796217346560} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796203205000,"equipmentList:Canister":1796203205000,"food":1796174574760},"upd":1796215828960} | base [{"every":30,"kind":"filter","last":"2026-11-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+72797s phone2 sync: done toHA=3 toPhone=2
+72797s     HA update tanks p1-tank
+72797s     HA update tanks p2-tank
+72797s     HA update tanks d3-tank
+72797s     phone add log app-1796217238560
+72797s     phone add log app-1796217326560
+72797s DBGT phone before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796203205000,"equipmentList:Canister":1796203205000,"food":1796174574760},"upd":1796217347200} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796203205000,"equipmentList:Canister":1796203205000,"food":1796174574760},"upd":1796217346560} | base [{"every":30,"kind":"filter","last":"2026-11-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+72797s phone sync: done toHA=2 toPhone=1
+72797s     HA update tanks p1-tank
+72797s     HA update tanks p2-tank
+72797s     phone update tanks d3-tank
+72797s DBGT phone2 before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796203205000,"equipmentList:Canister":1796203205000,"food":1796174574760},"upd":1796217346560} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796203205000,"equipmentList:Canister":1796203205000,"food":1796174574760},"upd":1796217347200} | base [{"every":30,"kind":"filter","last":"2026-11-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+72798s phone2 sync: done toHA=1 toPhone=2
+72798s     HA update tanks d3-tank
+72798s     phone update tanks p1-tank
+72798s     phone update tanks p2-tank
+72798s DBGT phone before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796203205000,"equipmentList:Canister":1796203205000,"food":1796174574760},"upd":1796217347200} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796203205000,"equipmentList:Canister":1796203205000,"food":1796174574760},"upd":1796217347200} | base [{"every":30,"kind":"filter","last":"2026-11-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+72799s phone sync: done toHA=1 toPhone=0
+72799s     HA update tanks d3-tank
+72799s DBGT phone2 before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796203205000,"equipmentList:Canister":1796203205000,"food":1796174574760},"upd":1796217347200} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796203205000,"equipmentList:Canister":1796203205000,"food":1796174574760},"upd":1796217347200} | base [{"every":30,"kind":"filter","last":"2026-11-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+72799s phone2 sync: done toHA=0 toPhone=1
+72799s     phone update tanks d3-tank
+72799s DBGT phone before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796203205000,"equipmentList:Canister":1796203205000,"food":1796174574760},"upd":1796217347200} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796203205000,"equipmentList:Canister":1796203205000,"food":1796174574760},"upd":1796217347200} | base [{"every":30,"kind":"filter","last":"2026-11-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+72799s phone sync: done toHA=0 toPhone=0
+72799s DBGT phone2 before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796203205000,"equipmentList:Canister":1796203205000,"food":1796174574760},"upd":1796217347200} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796203205000,"equipmentList:Canister":1796203205000,"food":1796174574760},"upd":1796217347200} | base [{"every":30,"kind":"filter","last":"2026-11-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+72799s phone2 sync: done toHA=0 toPhone=0
+72799s DBGT phone before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796203205000,"equipmentList:Canister":1796203205000,"food":1796174574760},"upd":1796217347200} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796203205000,"equipmentList:Canister":1796203205000,"food":1796174574760},"upd":1796217347200} | base [{"every":30,"kind":"filter","last":"2026-11-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+72800s phone sync: done toHA=0 toPhone=0
+72800s DBGT phone2 before sync: phone {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796203205000,"equipmentList:Canister":1796203205000,"food":1796174574760},"upd":1796217347200} | HA {"eq":[{"name":"Canister","kind":"filter","every":30,"last":"2026-11-01"},{"name":"Sponge","kind":"filter","every":14,"last":"2026-11-10"}],"fat":{"equipmentList":1796203205000,"equipmentList:Canister":1796203205000,"food":1796174574760},"upd":1796217347200} | base [{"every":30,"kind":"filter","last":"2026-11-01","name":"Canister"},{"every":14,"kind":"filter","last":"2026-11-10","name":"Sponge"}] phoneWins=undefined
+72800s phone2 sync: done toHA=0 toPhone=0
+== cutw: 0/1 clean (0s) {"fieldJoined":0,"owedUsed":22,"sessions":1,"clean":0,"viol":{"tank-edit-lost":1},"known":{},"design":{},"syncs":39,"reviews":2,"lostReviews":0,"kills":0,"races":0,"lateApplied":0,"wipes":0,"listDeletes":0,"fileLoss":0,"followUps":6,"recountFails":0,"actions":69,"actionsOk":67,"imports":0,"haCopyChecks":3,"snapChecks":11,"maxSync":8,"maxAct":1,"rounds":5,"hist":{"5":1},"slowSeeds":[151]}
+   sync errors seen (expected under faults): {"Couldn't read todo.X in Home Assistant: Home Assistant stopped answering.":2,"Couldn't read todo.X in Home Assistant: Connection lost":3,"Home Assistant stopped answering.":1}
+   tank-edit-lost:
+     seed 151: tanks p2-tank setting lost: gear:Canister:last = "2026-11-01" (expected "2026-12-01"); last change by phone2 at 58654s, kept phone at 30661s
