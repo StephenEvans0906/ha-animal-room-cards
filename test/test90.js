@@ -171,12 +171,12 @@ const half = (lists, m) => lists.log.map((x) => ({ x, d: P(x.description) })).fi
     }
     assert.ok(FL.fishEdit(lists, { id: add.id, changes: { count: 7 } }, { now: 7000 }).result.ok, "more is fine");
     assert.ok(FL.fishEdit(lists, { id: add.id, changes: { date: "2026-12-10" } }, { now: 7000 }).result.ok, "still before the move is fine");
-    // the card shows it with the date as on screen
+    // the card says which later entry needs them (the date only when the edit moved it: test99)
     const h = await boot(lists);
     await h.open("QT");
     const uid = h.logs().find((x) => x.type === "added" && !x.move).uid;
     await h.editLog(uid); h.set("le_count", "2"); h.$("lesave").click(); await tick(150);
-    assert.strictEqual(h.last(), "⚠️ Only 2 Kuhli Loach On Sun, Dec 13 For The Later Moved Out Of 5: Check The Date");
+    assert.strictEqual(h.last(), "⚠️ Can't Change: The Later Moved Out Of 5 Needs These Kuhli Loach"); // (ZR #16: the date isn't the problem)
     assert.strictEqual(h.logs().find((x) => x.uid === uid).count, 5, "not saved");
     // a Loss already short before the edit isn't held against an unrelated edit
     const t3 = [rec("A", { id: "a", name: "A", group: "Fish", wcDays: 0, livestock: [{ name: "Neon", count: 0, base: { rid: "r-a-neon", n: 0, ids: [] } }] })];
