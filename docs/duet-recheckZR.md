@@ -4,8 +4,8 @@ Check out `b2331682bd2213bc5590f2d8b9dca494a3c3b3a6`. Your ZR report and repros 
 (`reports/2026-12-20-ZR`).
 
 1. Re-run the repro of both ZR release blockers and of findings 3–10, 13, 14, 15, 16, 17, 18, 19. Per finding: FIXED,
-   STILL BROKEN (with output) or CHANGED (say what). Findings 11 (free limit after a Home Assistant sync) and 12 (big
-   data speed) are left as they are.
+   STILL BROKEN (with output) or CHANGED (say what). Finding 11 (free limit after a Home Assistant sync) is by design: Home Assistant tanks are never archived by the
+   limit. Finding 12 (big data speed) is left as it is.
 2. Changed on purpose (check they behave as described in AGENTS.md):
    - Tank settings merge by per-setting stamps (`fat`); a change back still counts. Home Assistant script edits carry
      no stamp: on a tank that has stamps anywhere, a changed value counts as a change timed by the record's `updated`.
