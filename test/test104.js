@@ -273,9 +273,8 @@ const cmps = (h) => (h.R.querySelector(".mcmps") ? [...h.R.querySelectorAll(".mc
   {
     const h = await boot({ tanks: TANKS, log: LOG() }); await h.tap("#moneyopen"); await h.tap('[data-mtab="cat"]');
     const st = (k) => h.R.querySelector(`[data-mgrp="${k}"]`).getAttribute("style");
-    // one faint bar: the row's share of In + Spent ($121.50)
-    assert.strictEqual(st("Shrimp"), "--sh:70%"); assert.strictEqual(st("Equipment"), "--sh:19%"); assert.strictEqual(st("Food"), "--sh:12%");
-    assert.ok(/\.mrow\.mshare \{ background-image: linear-gradient/.test([...h.R.querySelectorAll("style")].map((x) => x.textContent).join("")));
+    // the share bars were dropped (test105): rows carry no style of their own
+    assert.strictEqual(st("Shrimp"), null); assert.ok(!/mshare/.test([...h.R.querySelectorAll("style")].map((x) => x.textContent).join("")));
   }
 
   // ---------- 9. Platform on a sale, From on a purchase ----------

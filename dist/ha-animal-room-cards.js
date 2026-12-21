@@ -915,16 +915,14 @@ class RoomCardBase extends HTMLElement {
       const mw = Math.ceil((Math.max(2.8, ...rows.map((r) => Math.max(...cells(r).map(emOf)))) + 0.15) * 10) / 10;
       // tap a row to list its entries (not where the totals are hidden)
       const drill = !locked, opened = Array.isArray(s.moneyOpen) ? s.moneyOpen : [];
-      // each row's share of the period's activity (In + Spent), as a faint bar behind the row
-      const all = T.in + T.spent, share = (r) => (all > 0 && r.in + r.spent > 0 ? Math.max(1, Math.round(((r.in + r.spent) / all) * 100)) : 0);
       const rowHtml = (r, i) => {
         const [cIn, cOut, cNet] = cells(r);
         const sub = [tab === "buyer" && r.key && r.nIn > 1 ? "Repeat" : "", r.nIn ? `${plural(r.nIn, "Sale")}${r.items && r.items !== r.nIn ? ` (${plural(r.items, "Item")})` : ""}` : "", r.nOut ? plural(r.nOut, "Purchase") : "", r.fees ? `Fees ${fmtMoney(r.fees)}` : "", r.last ? `Last ${prettyIn(r.last)}` : ""].filter(Boolean).join(" · ");
         const inner = `<span class="mname${r.key ? "" : " muted"}">${esc(r.key ? r.name : noneName)}</span><span class="mamt${r.nIn ? " inc" : ""}">${cIn}</span><span class="mamt${r.hasSpent ? " outc" : ""}">${cOut}</span><span class="mamt ${signCls(r.net)}">${cNet}</span>${sub ? `<span class="mrsub muted small">${esc(sub)}</span>` : ""}`;
-        const bar = ` style="--sh:${share(r)}%"`;
-        if (!drill) return `<div class="mrow mshare"${bar}>${inner}</div>`;
+        // (no share bar: a shaded bar behind the row cut through the amounts on a wide screen; the rows are sorted by activity)
+        if (!drill) return `<div class="mrow">${inner}</div>`;
         const on = opened.includes(r.key);
-        return `<button class="mrow mrowbtn mshare" data-mgrp="${esc(r.key)}" aria-expanded="${on}"${on ? ` aria-controls="mgrp${i}"` : ""}${bar}>${inner}</button>${on ? this._moneyDrillHtml(`mgrp${i}`, MONEY.entries(sales, spends, per, tab, r.key), r.key, tab, logEid, r.key ? r.name : noneName) : ""}`;
+        return `<button class="mrow mrowbtn" data-mgrp="${esc(r.key)}" aria-expanded="${on}"${on ? ` aria-controls="mgrp${i}"` : ""}>${inner}</button>${on ? this._moneyDrillHtml(`mgrp${i}`, MONEY.entries(sales, spends, per, tab, r.key), r.key, tab, logEid, r.key ? r.name : noneName) : ""}`;
       };
       const head = esc(groups.find(([k]) => k === tab)[1]);
       const whoNote = tab !== "buyer" ? "" : hasSource ? "Purchases are listed by From when it is filled in." : "Purchases don't record who they were from, so Who shows sales only.";
@@ -1715,8 +1713,6 @@ button.money { width: 100%; text-align: left; background: var(--card-background-
 .msubtabs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; }
 .msubtabs[hidden] { display: none; }
 .msubtabs > .muted { margin-right: 2px; } .msubtabs > .mchip { flex: 0 1 auto; white-space: nowrap; padding: 4px 11px; min-height: 32px; }
-/* a breakdown row's share of the period's activity (In + Spent): a faint bar behind the row */
-.mrow.mshare { background-image: linear-gradient(to right, var(--m-shade, rgba(127,127,127,.13)) var(--sh, 0%), transparent var(--sh, 0%)); background-repeat: no-repeat; }
 /* Money breakdown: one grid for the header and every row. Each row is a subgrid of the table, so the three amount columns
    are as wide as the widest amount in any row (large phone text too); without subgrid every row uses --mw (em, worked out
    from the widest amount). The container is .mbody, so the narrow rules below can change the table's own columns. */

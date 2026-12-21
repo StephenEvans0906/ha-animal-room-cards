@@ -137,7 +137,7 @@ const css = (h) => [...h.R.querySelectorAll("style")].map((x) => x.textContent).
     assert.strictEqual(h.count(), "3 Sales · 2 Purchases · 7 Items · Avg $11.43", "one line (the unpriced Heater isn't counted)");
     await h.tap('[data-mtab="cat"]');
     const r = h.R.querySelector('[data-mgrp="Shrimp"]');
-    assert.ok(/^--sh:\d+%$/.test(r.getAttribute("style")) && /\.mrow\.mshare \{ background-image: linear-gradient\(to right/.test(css(h)), "one faint share bar");
+    assert.ok(!r.getAttribute("style") && !/mshare/.test(css(h)), "no share bar (it cut through the amounts on a wide screen)");
     assert.ok(r.children[1].classList.contains("inc") && h.R.querySelector('[data-mgrp="Equipment"]').children[2].classList.contains("outc"), "In green, Spent orange");
     await h.tap('[data-mview]:not([aria-selected="true"])');
     const rows = [...h.R.querySelectorAll("#ov .mitem")];
