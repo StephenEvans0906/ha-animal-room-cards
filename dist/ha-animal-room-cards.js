@@ -258,7 +258,7 @@ const signMoney = (n) => { const v = Math.round((+n || 0) * 100) / 100; return v
 const signCls = (n) => { const v = Math.round((+n || 0) * 100) / 100; return v > 0 ? "pos" : v < 0 ? "neg" : ""; };
 // where a sale was made: the Platform field when filled in (a known name is tidied: "fb" → Facebook), else read from the
 // buyer, From and note of older entries: "" when none is named
-const PLATFORMS = [[/facebook|\bfb\b|marketplace/i, "Facebook"], [/aquabid/i, "AquaBid"], [/\bebay\b/i, "eBay"], [/craigslist/i, "Craigslist"], [/offer\s?up/i, "OfferUp"], [/instagram|\binsta\b/i, "Instagram"], [/reddit/i, "Reddit"], [/discord/i, "Discord"], [/auction/i, "Auction"], [/\bexpo\b|swap\s?meet|\bswap\b/i, "Expo / Swap"], [/\bclub\b/i, "Club"], [/\bshop\b|\bstore\b|\blfs\b/i, "Store"]];
+const PLATFORMS = [[/facebook|\bfb\b|marketplace/i, "Facebook"], [/aquabid/i, "AquaBid"], [/\bebay\b/i, "eBay"], [/whatnot/i, "Whatnot"], [/craigslist/i, "Craigslist"], [/offer\s?up/i, "OfferUp"], [/instagram|\binsta\b/i, "Instagram"], [/reddit/i, "Reddit"], [/discord/i, "Discord"], [/auction/i, "Auction"], [/\bexpo\b|swap\s?meet|\bswap\b/i, "Expo / Swap"], [/\bclub\b/i, "Club"], [/\bshop\b|\bstore\b|\blfs\b/i, "Store"]];
 const MONEY = {
   MONTHS, PRESETS: MONEY_PRESETS, PLATFORMS: PLATFORMS.map((p) => p[1]), ymAdd, signMoney,
   preset(name, today) {
