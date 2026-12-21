@@ -98,7 +98,7 @@ const LOG = () => [
   {
     const h = await boot({ tanks: TANKS, log: LOG() });
     const m = h.card._model().money;
-    const tile = sq([...h.R.querySelectorAll("#moneyopen .mt-grid > span, #moneyopen .mt-foot")].map((c) => c.textContent).join(" "));
+    const tile = sq([...h.R.querySelectorAll("#moneyopen .mt-grid > span, #moneyopen .mt-foot")].map((c) => (c.querySelector(".mt-x") || c).textContent).join(" "));
     // existing logic: this year's sales and purchases (money.year / money.spentYear)
     assert.strictEqual(m.year, 127); assert.strictEqual(m.spentYear, 84.5);
     assert.ok(tile.includes("This Month $85 $36.50 +$48.50"), tile);
@@ -238,7 +238,7 @@ const LOG = () => [
   // ---------- 7. Siphon Free in January: Last Month is December of last year ----------
   {
     const h = await boot({ tanks: TANKS, log: LOG() }, { gate: true, pro: false, now: "2027-01-15T12:00:00" });
-    const tile = sq([...h.R.querySelectorAll("#moneyopen .mt-grid > span, #moneyopen .mt-foot")].map((c) => c.textContent).join(" "));
+    const tile = sq([...h.R.querySelectorAll("#moneyopen .mt-grid > span, #moneyopen .mt-foot")].map((c) => (c.querySelector(".mt-x") || c).textContent).join(" "));
     assert.ok(tile.includes("This Month $0 $0 $0") && tile.includes("This Year $0 $0 $0"), tile);
     await h.tap("#moneyopen");
     assert.strictEqual(h.label(), "January 2027");

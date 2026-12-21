@@ -649,7 +649,9 @@ class RoomCardBase extends HTMLElement {
     if (slim) return `<button class="money slim" id="moneyopen"><span>💰 Money</span><span class="muted small">Purchases &amp; Sales ›</span></button>`;
     const t = MONEY.tile(sales, spends, todayStr());
     const active = hasActivity !== undefined ? hasActivity : (sales.length > 0 || spends.length > 0);
-    const line = (label, x) => `<span class="mt-l muted">${label}</span><span class="mt-v">${fmtMoney(x.in)}</span><span class="mt-v">${fmtMoney(x.spent)}</span><span class="mt-v ${signCls(x.net)}">${signMoney(x.net)}</span>`;
+    // each amount comes twice: exact, and whole dollars for a narrow tile (a phone), so nothing is cut off (CSS container query)
+    const two = (exact, whole) => `<span class="mt-x">${exact}</span><span class="mt-w">${whole}</span>`;
+    const line = (label, x) => `<span class="mt-l muted">${label}</span><span class="mt-v">${two(fmtMoney(x.in), fmtMoney(Math.round(x.in)))}</span><span class="mt-v">${two(fmtMoney(x.spent), fmtMoney(Math.round(x.spent)))}</span><span class="mt-v ${signCls(x.net)}">${two(signMoney(x.net), signMoney(Math.round(x.net)))}</span>`;
     return `<button class="money mtile" id="moneyopen" aria-label="Money: This Month In ${fmtMoney(t.month.in)}, Spent ${fmtMoney(t.month.spent)}, Net ${signMoney(t.month.net)}. This Year In ${fmtMoney(t.year.in)}, Spent ${fmtMoney(t.year.spent)}, Net ${signMoney(t.year.net)}. Tap For Details">
       <div class="mt-grid"><span class="mt-l mt-h">💰 Money</span><span class="mt-h muted">In</span><span class="mt-h muted">Spent</span><span class="mt-h muted">Net</span>
       ${line("This Month", t.month)}${line("This Year", t.year)}</div>
@@ -1384,7 +1386,9 @@ button.money { width: 100%; text-align: left; background: var(--card-background-
 .yrpick { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
 .yrpick select { flex: 1 1 auto; min-width: 0; }
 .money { display: flex; gap: 24px; align-items: flex-end; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--divider-color); border-radius: 12px; margin-bottom: 4px; }
-.money.mtile { display: block; }
+.money.mtile { display: block; container-type: inline-size; }
+.mt-w { display: none; }
+@container (max-width: 460px) { .mt-grid .mt-x { display: none; } .mt-grid .mt-w { display: inline; } .mt-grid { gap: 3px 6px; } }
 .mt-grid { display: grid; grid-template-columns: minmax(78px, auto) repeat(3, minmax(0, 1fr)); gap: 3px 8px; align-items: baseline; font-variant-numeric: tabular-nums; }
 .mt-grid > span { text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mt-grid > .mt-l { text-align: left; font-size: .9em; }
