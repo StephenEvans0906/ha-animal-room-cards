@@ -306,14 +306,20 @@ const MONEY = {
   },
   // rows for one breakdown: by "cat" | "entity" | "buyer" | "platform"; sorted by activity (In + Spent, as sizes), then name
   breakdown(sales, spends, per, by) {
-    const rows = Object.create(null);
-    const keyOf = (e) => (by === "cat" ? e.cat || "Other" : by === "entity" ? e.entity || "General" : by === "buyer" ? e.buyer || "" : MONEY.platformOf(e));
+    const rows = Object.create(null), keyOf = (e) => MONEY.keyOf(e, by);
     const rowOf = (k) => (rows[k] = rows[k] || { key: k, in: 0, spent: 0, nIn: 0, nOut: 0, last: "", hasSpent: false });
     sales.filter((e) => MONEY.inPer(e, per)).forEach((e) => { const r = rowOf(keyOf(e)); r.in += +e.price || 0; r.nIn++; if (e.date > r.last) r.last = e.date; });
     // purchases have no buyer; a platform only when the note names one
     if (by !== "buyer") spends.filter((e) => MONEY.inPer(e, per)).forEach((e) => { const k = keyOf(e); if (by === "platform" && !k) return; const r = rowOf(k); r.spent += +e.price || 0; r.nOut++; r.hasSpent = true; if (e.date > r.last) r.last = e.date; });
     return Object.values(rows).map((r) => ({ ...r, net: Math.round((r.in - r.spent) * 100) / 100 }))
       .sort((a, b) => (Math.abs(b.in) + Math.abs(b.spent)) - (Math.abs(a.in) + Math.abs(a.spent)) || (b.nIn + b.nOut) - (a.nIn + a.nOut) || String(a.key).localeCompare(String(b.key)));
+  },
+  keyOf(e, by) { return by === "cat" ? e.cat || "Other" : by === "entity" ? e.entity || "General" : by === "buyer" ? e.buyer || "" : MONEY.platformOf(e); },
+  // the entries behind one breakdown row (tap a row to see them), newest first: { e, sale }
+  entries(sales, spends, per, by, key) {
+    const S = sales.filter((e) => MONEY.inPer(e, per) && MONEY.keyOf(e, by) === key).map((e) => ({ e, sale: true }));
+    const P = by === "buyer" ? [] : spends.filter((e) => MONEY.inPer(e, per) && MONEY.keyOf(e, by) === key && !(by === "platform" && !key)).map((e) => ({ e, sale: false }));
+    return S.concat(P).sort((a, b) => (b.e.sortKey || 0) - (a.e.sortKey || 0) || String(b.e.date || "").localeCompare(String(a.e.date || "")));
   },
   // search: every word typed must be in the entry's name, tank / animal, buyer, platform, category, note or summary
   fold(s) { return String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); },
@@ -672,7 +678,7 @@ class RoomCardBase extends HTMLElement {
     const today = todayStr(), v = this._moneyView();
     let per = MONEY.preset(MONEY_PRESETS.some(([n]) => n === v.preset) ? v.preset : "thisMonth", today);
     if (!this._proYears() && !MONEY.free(per, today)) per = MONEY.preset("thisMonth", today);
-    return { moneyPer: per, moneyTab: typeof v.tab === "string" ? v.tab : "cat", moneyQ: "", moneySaleN: 20, moneyBuyN: 20 };
+    return { moneyPer: per, moneyTab: typeof v.tab === "string" ? v.tab : "cat", moneyQ: "", moneySaleN: 20, moneyBuyN: 20, moneyOpen: [], moneyOpenN: {} };
   }
   // open the popup on one entry (Search): its month, on the Sales or Purchases list
   _moneyFocusOn(d, isSale) {
@@ -682,9 +688,28 @@ class RoomCardBase extends HTMLElement {
   _setMoneyPer(per) {
     const s = this._state, today = todayStr();
     if (!MONEY.valid(per)) return;
-    Object.assign(s, { moneyPer: per, moneySaleN: 20, moneyBuyN: 20, confirmDel: null });
+    Object.assign(s, { moneyPer: per, moneySaleN: 20, moneyBuyN: 20, moneyOpen: [], moneyOpenN: {}, confirmDel: null });
     const p = MONEY.presetOf(per, today); if (p) this._saveMoneyView({ preset: p });
     this._render();
+  }
+  // the entries behind one breakdown row, newest first (10, then Show More), each with ✏️ and tap-twice ✕
+  _moneyDrillHtml(id, list, key, tab, eid, name) {
+    const s = this._state, nn = (s.moneyOpenN && s.moneyOpenN[key]) || 10;
+    const items = list.slice(0, nn).map(({ e, sale }) => {
+      const it = e.item || {};
+      try {
+        if (s.editLog === it.uid && it.uid) return this._editLogHtml(it);
+        const d = it._d || parse(it.description) || {};
+        const qty = +e.qty || +d.count || 0;
+        const what = `${e.what || it.summary || ""}${qty > 0 ? ` × ${qty}` : ""}`;
+        const tag = sale ? (e.isTrade ? "Trade" : "Sale") : "Purchase";
+        const sub = [e.date ? prettyIn(e.date) : "Undated", tab !== "entity" ? e.entity : "", sale && e.buyer && tab !== "buyer" ? `→ ${e.buyer}` : ""].filter(Boolean).join(" · ");
+        const amt = sale ? `+${fmtMoney(e.price)}` : `−${fmtMoney(e.price)}`;
+        return `<div class="logline mitem"><div><div class="mi1"><span class="mtag ${sale ? "in" : "out"}">${tag}</span><b>${esc(what)}</b></div><div class="muted small">${esc(sub)}</div>${d.note ? `<div class="muted small">${esc(this._noteShown(d.note))}</div>` : ""}</div><span class="mamt${sale ? " pos" : ""}">${amt}</span>${this._lineBtns(eid, it, s.confirmDel === it.uid)}</div>`;
+      } catch (err) { return `<div class="logline mitem"><div class="bad">⚠️ Can't Show This One</div></div>`; }
+    }).join("");
+    const more = list.length > nn ? `<div class="muted small" style="margin-top:8px">Showing the newest ${nn} of ${list.length}</div><button class="primary alt wide" data-mgmore="${esc(key)}" style="min-height:44px;margin-top:6px">Show More</button>` : "";
+    return `<div class="mdrill" id="${id}" role="group" aria-label="${esc(name)} Entries">${items || `<div class="muted small">Nothing Logged</div>`}${more}</div>`;
   }
   _moneyModalHtml({ logEid, logOpts, entityLabel, sales = [], spends = [], extraKvs = [], byHtml, footHtml = "" }) {
     const s = this._state, today = todayStr(), yr = today.slice(0, 4);
@@ -744,11 +769,23 @@ class RoomCardBase extends HTMLElement {
     if (["cat", "entity", "buyer", "platform"].includes(tab)) {
       const rows = MONEY.breakdown(sales, spends, per, tab);
       const noneName = { buyer: "No Buyer Recorded", platform: "Not Recorded" }[tab] || "General";
-      const rowHtml = (r) => {
+      // one shared column template for the header and every row: the three amount columns are as wide as the widest amount
+      const cells = (r) => [r.nIn ? fmtMoney(r.in) : "—", r.hasSpent ? fmtMoney(r.spent) : "—", signMoney(r.net)];
+      // widths in em (digits are tabular, about .56em; "." and "," narrow; "—" a full em) so no column is wider than it needs
+      const emOf = (x) => [...x].reduce((w, c) => w + (/[.,]/.test(c) ? 0.28 : c === "—" ? 1 : /[+−-]/.test(c) ? 0.6 : 0.56), 0);
+      const mw = Math.ceil((Math.max(2.8, ...rows.map((r) => Math.max(...cells(r).map(emOf)))) + 0.15) * 10) / 10;
+      // tap a row to list its entries (not where the totals are hidden)
+      const drill = !locked, open = Array.isArray(s.moneyOpen) ? s.moneyOpen : [];
+      const rowHtml = (r, i) => {
+        const [cIn, cOut, cNet] = cells(r);
         const sub = [r.nIn ? plural(r.nIn, "Sale") : "", r.nOut ? plural(r.nOut, "Purchase") : "", tab === "buyer" && r.key && r.nIn > 1 ? "Repeat Buyer" : "", r.last ? `Last ${prettyIn(r.last)}` : ""].filter(Boolean).join(" · ");
-        return `<div class="mrow"><span class="mname${r.key ? "" : " muted"}">${esc(r.key || noneName)}</span><span>${r.nIn ? fmtMoney(r.in) : "—"}</span><span>${r.hasSpent ? fmtMoney(r.spent) : "—"}</span><span class="${signCls(r.net)}">${signMoney(r.net)}</span>${sub ? `<span class="msub muted small">${esc(sub)}</span>` : ""}</div>`;
+        const inner = `<span class="mname${r.key ? "" : " muted"}">${esc(r.key || noneName)}</span><span class="mamt">${cIn}</span><span class="mamt">${cOut}</span><span class="mamt ${signCls(r.net)}">${cNet}</span>${sub ? `<span class="mrsub muted small">${esc(sub)}</span>` : ""}`;
+        if (!drill) return `<div class="mrow">${inner}</div>`;
+        const on = open.includes(r.key);
+        return `<button class="mrow mrowbtn" data-mgrp="${esc(r.key)}" aria-expanded="${on}"${on ? ` aria-controls="mgrp${i}"` : ""}>${inner}</button>${on ? this._moneyDrillHtml(`mgrp${i}`, MONEY.entries(sales, spends, per, tab, r.key), r.key, tab, logEid, r.key || noneName) : ""}`;
       };
-      bodyHtml = rows.length ? `<div class="mtable"><div class="mrow mthead muted"><span>${esc(tabs.find(([k]) => k === tab)[1])}</span><span>In</span><span>Spent</span><span>Net</span></div>${rows.map(rowHtml).join("")}</div>${tab === "buyer" ? `<div class="muted small" style="margin-top:6px">Purchases don't record a seller, so Buyer shows sales only.</div>` : ""}`
+      const head = esc(tabs.find(([k]) => k === tab)[1]);
+      bodyHtml = rows.length ? `<div class="mtable${drill ? " mdrillon" : ""}${mw > 4.5 ? " mwide" : ""}" style="--mw:${mw}em"><div class="mrow mthead muted"><span class="mname">${head}</span><span class="mamt">In</span><span class="mamt">Spent</span><span class="mamt">Net</span></div>${rows.map(rowHtml).join("")}</div>${tab === "buyer" ? `<div class="muted small" style="margin-top:6px">Purchases don't record a seller, so Buyer shows sales only.</div>` : ""}`
         : `<div class="muted">Nothing Logged In ${esc(perLabel)}</div>`;
       // a card's own By section (Reptiles: food and freezer costs) is worked out over all years: say so when a period is picked
       if (tab === "entity" && byHtml) bodyHtml += `${byHtml}${per.k !== "all" ? `<div class="muted small">By ${esc(entityLabel)} covers all years, not just ${esc(perLabel)}.</div>` : ""}`;
@@ -1245,7 +1282,18 @@ class RoomCardBase extends HTMLElement {
         this._setMoneyPer(ym && ym <= today.slice(0, 7) ? { k: "month", a: ym } : { k: "year", a: y });
       });
       r.getElementById("mpmonth")?.addEventListener("change", (e) => { const p = cur(), y = p.k === "all" ? today.slice(0, 4) : p.a.slice(0, 4); this._setMoneyPer(e.target.value ? { k: "month", a: `${y}-${e.target.value}` } : { k: "year", a: y }); });
-      r.querySelectorAll("[data-mtab]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { moneyTab: el.dataset.mtab, confirmDel: null }); this._saveMoneyView({ tab: el.dataset.mtab }); this._render(); }));
+      r.querySelectorAll("[data-mtab]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { moneyTab: el.dataset.mtab, moneyOpen: [], moneyOpenN: {}, confirmDel: null }); this._saveMoneyView({ tab: el.dataset.mtab }); this._render(); }));
+      // breakdown rows open and close their entry lists (kept while the popup is open; a new period or tab closes them)
+      r.querySelectorAll("[data-mgrp]").forEach((el) => el.addEventListener("click", () => {
+        const k = el.dataset.mgrp, o = Array.isArray(s.moneyOpen) ? s.moneyOpen : [];
+        s.moneyOpen = o.includes(k) ? o.filter((x) => x !== k) : [...o, k];
+        this._render();
+      }));
+      r.querySelectorAll("[data-mgmore]").forEach((el) => el.addEventListener("click", () => {
+        const k = el.dataset.mgmore, m = s.moneyOpenN && typeof s.moneyOpenN === "object" ? s.moneyOpenN : {};
+        s.moneyOpenN = { ...m, [k]: (m[k] || 10) + 10 };
+        this._render();
+      }));
       r.getElementById("moneyq")?.addEventListener("input", (e) => { Object.assign(s, { moneyQ: e.target.value, moneySaleN: 20, moneyBuyN: 20 }); this._render(); });
     }
     r.getElementById("salemore")?.addEventListener("click", () => { s.moneySaleN = Math.max(20, +s.moneySaleN || 20) + 20; this._render(); });
@@ -1424,12 +1472,37 @@ button.money { width: 100%; text-align: left; background: var(--card-background-
 .mlegend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; }
 .mdot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; }
 .mtabs { margin: 10px 0 8px; }
-.mtable { font-variant-numeric: tabular-nums; }
-.mrow { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, minmax(56px, auto)); gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--divider-color); align-items: baseline; font-size: .93em; }
-.mrow > span:not(.mname):not(.msub) { text-align: right; white-space: nowrap; }
-.mrow > .msub { grid-column: 1 / -1; margin-top: -4px; }
-.mname { overflow-wrap: anywhere; }
-.mthead { font-size: .78em; padding-top: 0; }
+/* Money breakdown: one grid for the header and every row. Each row is a subgrid of the table, so the three amount columns
+   are as wide as the widest amount in any row (large phone text too); without subgrid every row uses --mw (em, worked out
+   from the widest amount). The container is .mbody, so the narrow rules below can change the table's own columns. */
+.mbody { container-type: inline-size; }
+.mtable { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 10px; font-variant-numeric: tabular-nums; --mw: 4.5em; }
+.mrow { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, var(--mw)); column-gap: 10px; padding: 7px 0; border: 0; border-bottom: 1px solid var(--divider-color); align-items: baseline; font-size: .93em; font-variant-numeric: tabular-nums; }
+.mtable > .mdrill { grid-column: 1 / -1; }
+@supports (grid-template-columns: subgrid) { .mtable { grid-template-columns: minmax(0, 1fr) repeat(3, max-content); } .mtable > .mrow { grid-template-columns: subgrid; } }
+button.mrow { width: 100%; box-sizing: border-box; margin: 0; padding: 8px 0; background: none; color: inherit; font-family: inherit; font-size: .93em; font-weight: inherit; line-height: inherit; text-align: left; border-radius: 0; cursor: pointer; min-height: 44px; }
+button.mrow:hover { background: var(--secondary-background-color); }
+.mrow > .mamt { text-align: right; white-space: nowrap; }
+.mrow > .mname { text-align: left; overflow-wrap: break-word; min-width: 0; }
+.mrow > .mrsub { grid-column: 1 / -1; margin-top: 1px; }
+.mrowbtn > .mname { position: relative; }
+.mrowbtn > .mname::before { content: "▸"; position: absolute; left: 0; opacity: .7; }
+.mrowbtn[aria-expanded="true"] > .mname::before { content: "▾"; }
+.mrowbtn > .mname, .mrowbtn > .mrsub, .mdrillon > .mthead > .mname { padding-left: 1.1em; }
+/* the header row keeps the rows' font size (the fallback columns are in em) and shrinks its labels instead */
+.mthead { padding-top: 0; } .mthead > span { font-size: .84em; }
+@container (min-width: 600px) { .mtable, .mtable > .mrow { column-gap: 20px; } }
+/* a narrow popup with big amounts: the name gets its own line and the three amounts share the line under it */
+@container (max-width: 420px) { .mtable.mwide, .mtable.mwide > .mrow { grid-template-columns: repeat(3, minmax(0, 1fr)); } .mwide > .mrow > .mname { grid-column: 1 / -1; } }
+/* very narrow (large text on a phone): always stacked, and an amount may wrap rather than push the popup sideways */
+@container (max-width: 300px) { .mtable.mtable, .mtable.mtable > .mrow { grid-template-columns: repeat(3, minmax(0, 1fr)); } .mtable > .mrow > .mname { grid-column: 1 / -1; } .mtable > .mrow > .mamt { white-space: normal; overflow-wrap: anywhere; } }
+.mdrill { margin: 0 0 4px .45em; padding: 2px 0 6px .65em; border-left: 2px solid var(--divider-color); border-bottom: 1px solid var(--divider-color); }
+.mdrill > .logline:last-of-type { border-bottom: 0; }
+.mitem > div:first-child { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.mi1 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
+.mtag { font-size: .72em; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 0 5px; border-radius: 6px; border: 1px solid currentColor; }
+.mtag.in { color: var(--success-color, #43a047); } .mtag.out { color: var(--warning-color, #ffa000); }
+.mitem > .mamt { white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; align-self: center; }
 .mq { width: 100%; box-sizing: border-box; margin-bottom: 4px; }
 /* overflow guards: long unbroken text wraps instead of pushing buttons off screen or making a popup wider than the screen */
 .modal { min-width: 0; }
