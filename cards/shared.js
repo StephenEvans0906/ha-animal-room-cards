@@ -343,11 +343,14 @@ const MONEY = {
   },
   totals(sales, spends, per) {
     const S = sales.filter((e) => MONEY.inPer(e, per)), P = spends.filter((e) => MONEY.inPer(e, per));
-    const inn = MONEY.sum(S), spent = MONEY.sum(P), fees = MONEY.fees(S);
+    // Spent is every dollar out: purchases and the sales' fees (so In − Spent = Net on screen); buys = purchases alone
+    const inn = MONEY.sum(S), buys = MONEY.sum(P), fees = MONEY.fees(S), spent = Math.round((buys + fees) * 100) / 100;
     // items sold: the How Many of each sale (not trades); the average is over the sales that say how many
     const counted = S.filter((e) => !e.isTrade && MONEY.qtyOf(e) > 0);
     const items = counted.reduce((a, e) => a + MONEY.qtyOf(e), 0), itemsIn = MONEY.sum(counted);
-    return { in: inn, spent, fees, net: Math.round((inn - spent - fees) * 100) / 100, nSales: S.filter((e) => !e.isTrade).length, nTrades: S.filter((e) => e.isTrade).length, nBuys: P.length, items, avg: items ? Math.round((itemsIn / items) * 100) / 100 : 0 };
+    // bought: the How Many of the purchases that say it
+    const bought = P.reduce((a, e) => a + MONEY.qtyOf(e), 0);
+    return { in: inn, spent, buys, fees, bought, net: Math.round((inn - spent) * 100) / 100, nSales: S.filter((e) => !e.isTrade).length, nTrades: S.filter((e) => e.isTrade).length, nBuys: P.length, items, avg: items ? Math.round((itemsIn / items) * 100) / 100 : 0 };
   },
   // the period before (for "↑ 18% vs November"); none for All Time
   prev(per) { return per.k === "month" ? { k: "month", a: ymAdd(per.a, -1) } : per.k === "year" ? { k: "year", a: String(+per.a - 1) } : null; },
@@ -391,16 +394,18 @@ const MONEY = {
   // rows for one breakdown: by "cat" | "entity" | "item" | "buyer" | "platform"; sorted by activity (In + Spent, as sizes), then name
   breakdown(sales, spends, per, by) {
     const rows = Object.create(null);
-    const rowOf = (k) => (rows[k] = rows[k] || { key: k, in: 0, spent: 0, fees: 0, nIn: 0, nOut: 0, items: 0, last: "", hasSpent: false, names: Object.create(null), buyers: Object.create(null) });
+    const rowOf = (k) => (rows[k] = rows[k] || { key: k, in: 0, spent: 0, fees: 0, nIn: 0, nOut: 0, items: 0, bought: 0, last: "", hasSpent: false, names: Object.create(null), buyers: Object.create(null) });
     // Item and Who: the most common way the name is written is the one shown ("jamie" and "Jamie" are one row)
     const named = (r, e, sale) => { if (by === "item" || by === "buyer") { const n = String(by === "item" ? e.what || "" : sale ? e.buyer || "" : MONEY.sellerOf(e)).trim().replace(/\s+/g, " "); if (n) r.names[n] = (r.names[n] || 0) + 1; } };
     sales.filter((e) => MONEY.inPer(e, per)).forEach((e) => { const r = rowOf(MONEY.keyOf(e, by, true)); r.in += +e.price || 0; r.fees += MONEY.feeOf(e); r.nIn++; if (!e.isTrade) r.items += MONEY.qtyOf(e); if (e.date > r.last) r.last = e.date; named(r, e, true); });
     // purchases: Who is the From field and Platform the field or a guess; a purchase without one isn't listed there
-    spends.filter((e) => MONEY.inPer(e, per)).forEach((e) => { const k = MONEY.keyOf(e, by, false); if ((by === "platform" || by === "buyer") && !k) return; const r = rowOf(k); r.spent += +e.price || 0; r.nOut++; r.hasSpent = true; if (e.date > r.last) r.last = e.date; named(r, e, false); });
+    spends.filter((e) => MONEY.inPer(e, per)).forEach((e) => { const k = MONEY.keyOf(e, by, false); if ((by === "platform" || by === "buyer") && !k) return; const r = rowOf(k); r.spent += +e.price || 0; r.bought += MONEY.qtyOf(e); r.nOut++; r.hasSpent = true; if (e.date > r.last) r.last = e.date; named(r, e, false); });
     return Object.values(rows).map((r) => {
       const caps = (x) => (x.match(/[A-Z]/g) || []).length; // a tie: the one written with capitals
       const name = Object.keys(r.names).sort((a, b) => r.names[b] - r.names[a] || caps(b) - caps(a) || a.localeCompare(b))[0] || r.key;
-      return { ...r, name, fees: Math.round(r.fees * 100) / 100, net: Math.round((r.in - r.spent - r.fees) * 100) / 100 };
+      // Spent includes the row's sale fees (buys: its purchases alone), so In − Spent = Net on every row
+      const buys = Math.round(r.spent * 100) / 100, fees = Math.round(r.fees * 100) / 100, spent = Math.round((r.spent + r.fees) * 100) / 100;
+      return { ...r, name, buys, fees, spent, hasSpent: r.hasSpent || fees > 0, net: Math.round((r.in - spent) * 100) / 100 };
     })
       .sort((a, b) => (Math.abs(b.in) + Math.abs(b.spent)) - (Math.abs(a.in) + Math.abs(a.spent)) || (b.nIn + b.nOut) - (a.nIn + a.nOut) || String(a.key).localeCompare(String(b.key)));
   },
@@ -431,8 +436,8 @@ const MONEY = {
       const last = +today.slice(0, 4), first = Math.max(Math.min(last, ...ys.map(Number)), last - 11);
       pers = Array.from({ length: last - first + 1 }, (_, i) => ({ k: "year", a: String(first + i) }));
     }
-    // the Spent bar includes the period's sale fees (money out, like a purchase)
-    return pers.map((p) => { const t = MONEY.totals(sales, spends, p); return { per: p, in: t.in, spent: Math.round((t.spent + t.fees) * 100) / 100 }; });
+    // (Spent includes the period's sale fees: money out, like a purchase)
+    return pers.map((p) => { const t = MONEY.totals(sales, spends, p); return { per: p, in: t.in, spent: t.spent, n: t.nSales + t.nTrades + t.nBuys }; });
   },
   // the month of the earliest dated entry ("YYYY-MM"), or this month when there is none: ‹ stops there
   first(sales, spends, today) {
@@ -925,10 +930,12 @@ class RoomCardBase extends HTMLElement {
     }).join("");
     const unit = per.k === "year" ? "Year" : "Month";
     const perBtn = `<button class="mlabel mperbtn" id="mperbtn" aria-haspopup="true" aria-expanded="${sheetOpen}" aria-controls="msheet" aria-label="Period: ${esc(perLabel)}. Change Period">${perLabel}</button>`;
-    const nav = per.k === "all" ? `<div class="mnav"><span class="mstep-sp"></span>${perBtn}<span class="mstep-sp"></span></div>`
-      : `<div class="mnav"><button class="mstep" id="mprev" aria-label="Previous ${unit}" ${MONEY.canStep(per, -1, today, first) ? "" : "disabled"}>‹</button>${perBtn}<button class="mstep" id="mnext" aria-label="Next ${unit}" ${MONEY.canStep(per, 1, today, first) ? "" : "disabled"}>›</button></div>`;
-    // an easy way back once the period isn't This Month
-    const todayHtml = preset === "thisMonth" ? "" : `<div class="mtodayrow"><button class="link small" id="mtoday">Back To This Month</button></div>`;
+    // an easy way back once the period isn't This Month: a small chip beside the label (under it when the row is too narrow)
+    const todayChip = preset === "thisMonth" ? "" : `<button class="mchip mtoday" id="mtoday" aria-label="Back To This Month">↩ This Month</button>`;
+    const mid = `<span class="mnavmid">${perBtn}${todayChip}</span>`;
+    const nav = per.k === "all" ? `<div class="mnav"><span class="mstep-sp"></span>${mid}<span class="mstep-sp"></span></div>`
+      : `<div class="mnav"><button class="mstep" id="mprev" aria-label="Previous ${unit}" ${MONEY.canStep(per, -1, today, first) ? "" : "disabled"}>‹</button>${mid}<button class="mstep" id="mnext" aria-label="Next ${unit}" ${MONEY.canStep(per, 1, today, first) ? "" : "disabled"}>›</button></div>`;
+    const todayHtml = "";
     const years = MONEY.years(sales, spends, today);
     const pickYear = per.k === "all" ? "all" : per.a.slice(0, 4);
     if (pickYear !== "all" && !years.includes(pickYear)) { years.push(pickYear); years.sort().reverse(); }
@@ -955,7 +962,7 @@ class RoomCardBase extends HTMLElement {
       return `<div class="mcmp ${x.cls}">${esc(text)}</div>`;
     };
     // one line: "3 Sales · 2 Purchases · 67 Items · Avg $5.17"
-    const counts = [T.nSales ? plural(T.nSales, "Sale") : "", T.nTrades ? plural(T.nTrades, "Trade") : "", T.nBuys ? plural(T.nBuys, "Purchase") : "", T.items ? `${T.items} Sold` : "", T.items && T.avg ? `Avg ${fmtMoney(T.avg)}` : ""].filter(Boolean).join(" · ");
+    const counts = [T.nSales ? plural(T.nSales, "Sale") : "", T.nTrades ? plural(T.nTrades, "Trade") : "", T.nBuys ? plural(T.nBuys, "Purchase") : "", T.items ? `${T.items} Sold` : "", T.items && T.avg ? `Avg ${fmtMoney(T.avg)} Each` : ""].filter(Boolean).join(" · ");
     // a year or All Time: net per month and the best month, on a line of their own
     const mo = MONEY.monthly(sales, spends, per, today, first0);
     const moLine = mo && (T.nSales + T.nTrades + T.nBuys) ? [`Avg ${signMoney(mo.avg)}/Month`, mo.best ? `Best Month: ${per.k === "year" ? MONTHS[+mo.best.ym.slice(5) - 1] : MONEY.label({ k: "month", a: mo.best.ym })} (${signMoney(mo.best.net)})` : ""].filter(Boolean).join(" · ") : "";
@@ -965,8 +972,8 @@ class RoomCardBase extends HTMLElement {
     const attnHtml = attn.length ? `<button class="link small mattn" id="mattn">⚠️ ${attn.length} Need${attn.length === 1 ? "s" : ""} A Look</button>` : "";
     // the comparisons sit in their own row under the totals, on the same three columns
     const cmps = [cmp("in", T.in, Tp && Tp.in), cmp("spent", T.spent, Tp && Tp.spent), cmp("net", T.net, Tp && Tp.net)];
-    // Fees (sales' platform cuts, shipping) show under Spent when there are any; Net is In − Spent − Fees
-    const sumHtml = `<div class="msum"><div><div class="muted small"><i class="mdot in"></i>In</div><div class="big">${fmtMoney(T.in)}</div></div><div><div class="muted small"><i class="mdot out"></i>Spent</div><div class="big">${fmtMoney(T.spent)}</div>${T.fees ? `<div class="small mfee">+ ${fmtMoney(T.fees)} Fees</div>` : ""}</div><div><div class="muted small">Net</div><div class="big ${signCls(T.net)}">${signMoney(T.net)}</div></div></div>
+    // Spent includes the sales' fees (platform cuts, shipping), said under it when there are any; Net = In − Spent
+    const sumHtml = `<div class="msum"><div><div class="muted small"><i class="mdot in"></i>In</div><div class="big">${fmtMoney(T.in)}</div></div><div><div class="muted small"><i class="mdot out"></i>Spent</div><div class="big">${fmtMoney(T.spent)}</div>${T.fees ? `<div class="small muted mfee">incl. ${fmtMoney(T.fees)} Fees</div>` : ""}</div><div><div class="muted small">Net</div><div class="big ${signCls(T.net)}">${signMoney(T.net)}</div></div></div>
       ${cmps.some(Boolean) ? `<div class="mcmps">${cmps.map((c) => `<div>${c}</div>`).join("")}</div>` : ""}
       <div class="mcountrow"><span class="muted small mcount">${counts || `Nothing Logged In ${esc(perLabel)}`}</span>${attnHtml}</div>${moLine ? `<div class="muted small mmonthly">${moLine}</div>` : ""}
       ${extraKvs.filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span>${v}</span></div>`).join("")}`;
@@ -984,6 +991,24 @@ class RoomCardBase extends HTMLElement {
       const lab = fu ? `${name}: Not Yet` : lk ? `${name}: Siphon Pro` : `${name}: In ${fmtMoney(b.in)}, Spent ${fmtMoney(b.spent)}`;
       return `<button class="mbar${on ? " on" : ""}${lk ? " lock" : ""}${fu ? " future" : ""}" data-mbar="${b.per.k}:${b.per.a}" aria-label="${esc(lab)}" aria-pressed="${on}" title="${esc(lab)}"${fu ? " disabled" : ""}><span class="mb-pair">${lk || fu ? "" : `<span class="mb-in" style="height:${h(b.in)}%"></span><span class="mb-out" style="height:${h(b.spent)}%"></span>`}</span><span class="mb-lab">${esc(barLab(b.per))}</span></button>`;
     }).join("")}</div><div class="mlegend muted small"><span><i class="mdot in"></i>In</span><span><i class="mdot out"></i>Spent</span></div></div>`;
+
+    // a year (or All Time): a month (year) table under the chart, one row per month with anything logged, on the breakdown's
+    // grid; a row picks that month (a Pro-only one shows ⭐ instead of amounts, as its bar does)
+    let perTableHtml = "";
+    if (per.k !== "month") {
+      const tr = bars.filter((b) => b.n && !future(b)).slice().reverse();
+      if (tr.length) {
+        const cellsP = (b) => [fmtMoney(b.in), fmtMoney(b.spent), signMoney(Math.round((b.in - b.spent) * 100) / 100)];
+        const emOfP = (x) => [...x].reduce((w, c) => w + (/[.,]/.test(c) ? 0.28 : /[+−-]/.test(c) ? 0.6 : 0.56), 0);
+        const mwP = Math.ceil((Math.max(2.8, ...tr.filter((b) => !barLocked(b)).map((b) => Math.max(...cellsP(b).map(emOfP)))) + 0.15) * 10) / 10;
+        const rowP = (b) => {
+          const name = b.per.k === "year" ? b.per.a : MONTHS[+b.per.a.slice(5, 7) - 1], lk = barLocked(b), net = Math.round((b.in - b.spent) * 100) / 100;
+          const cells = lk ? `<span class="mamt mplock muted">⭐ Siphon Pro</span>` : `<span class="mamt${b.in ? " inc" : ""}">${fmtMoney(b.in)}</span><span class="mamt${b.spent ? " outc" : ""}">${fmtMoney(b.spent)}</span><span class="mamt ${signCls(net)}">${signMoney(net)}</span>`;
+          return `<button class="mrow mrowbtn mperrow" data-mperrow="${b.per.k}:${b.per.a}" aria-label="${esc(MONEY.label(b.per))}${lk ? ": Siphon Pro" : `: In ${fmtMoney(b.in)}, Spent ${fmtMoney(b.spent)}, Net ${signMoney(net)}`}. Show ${b.per.k === "year" ? "This Year" : "This Month"}"><span class="mname">${esc(name)}</span>${cells}</button>`;
+        };
+        perTableHtml = `<div class="mtable mpertable${mwP > 4.5 ? " mwide" : ""}" style="--mw:${mwP}em"><div class="mrow mthead muted" role="row"><span class="mname">${per.k === "all" ? "Year" : "Month"}</span><span class="mamt">In</span><span class="mamt">Spent</span><span class="mamt">Net</span></div>${tr.map(rowP).join("")}</div>`;
+      }
+    }
 
     // Breakdown (Group By Category / Tank / Who / Platform) or Transactions (All / In / Out)
     const pSales = sales.filter((e) => MONEY.inPer(e, per)), pSpends = spends.filter((e) => MONEY.inPer(e, per));
@@ -1023,7 +1048,7 @@ class RoomCardBase extends HTMLElement {
       const drill = !locked, opened = Array.isArray(s.moneyOpen) ? s.moneyOpen : [];
       const rowHtml = (r, i) => {
         const [cIn, cOut, cNet] = cells(r);
-        const sub = [tab === "buyer" && r.key && r.nIn > 1 ? "Repeat" : "", r.nIn ? `${plural(r.nIn, "Sale")}${r.items && r.items !== r.nIn ? ` (${plural(r.items, "Item")})` : ""}` : "", r.nOut ? plural(r.nOut, "Purchase") : "", r.fees ? `Fees ${fmtMoney(r.fees)}` : "", r.last ? `Last ${prettyIn(r.last)}` : ""].filter(Boolean).join(" · ");
+        const sub = [tab === "buyer" && r.key && r.nIn > 1 ? "Repeat" : "", r.nIn ? `${plural(r.nIn, "Sale")}${r.items && r.items !== r.nIn ? ` (${r.items} Sold)` : ""}` : "", r.nOut ? `${plural(r.nOut, "Purchase")}${r.bought && r.bought !== r.nOut ? ` (${r.bought} Bought)` : ""}` : "", r.fees ? `Fees ${fmtMoney(r.fees)}` : "", r.last ? `Last ${prettyIn(r.last)}` : ""].filter(Boolean).join(" · ");
         const inner = `<span class="mname${r.key ? "" : " muted"}">${esc(r.key ? r.name : noneName)}</span><span class="mamt${r.nIn ? " inc" : ""}">${cIn}</span><span class="mamt${r.hasSpent ? " outc" : ""}">${cOut}</span><span class="mamt ${signCls(r.net)}">${cNet}</span>${sub ? `<span class="mrsub muted small">${esc(sub)}</span>` : ""}`;
         // (no share bar: a shaded bar behind the row cut through the amounts on a wide screen; the rows are sorted by activity)
         if (!drill) return `<div class="mrow">${inner}</div>`;
@@ -1051,16 +1076,19 @@ class RoomCardBase extends HTMLElement {
       const groupsM = [], gm = {};
       sorted.forEach((x, i) => {
         const ym = /^\d{4}-\d{2}/.test(x.e.date || "") ? x.e.date.slice(0, 7) : "";
-        if (!gm[ym]) { gm[ym] = { ym, items: [], in: 0, out: 0 }; groupsM.push(gm[ym]); }
+        if (!gm[ym]) { gm[ym] = { ym, items: [], in: 0, out: 0, fees: 0 }; groupsM.push(gm[ym]); }
         if (i < n) gm[ym].items.push(x);
-        if (!x.e.noPrice) gm[ym][x.sale ? "in" : "out"] += +x.e.price || 0;
+        if (!x.e.noPrice) { gm[ym][x.sale ? "in" : "out"] += +x.e.price || 0; if (x.sale) gm[ym].fees += MONEY.feeOf(x.e); }
       });
       const search = `<input id="moneyq" type="search" class="mq" placeholder="Search Name, ${esc(entityLabel)}, Who, Platform, Note" aria-label="Search Transactions" value="${esc(q)}">`;
       const what = { sales: "Sales", buys: "Purchases" }[tab] || "Transactions";
       const none = ordersOn ? "Nothing On Order" : attnOn ? `Nothing Needs A Look In ${esc(perLabel)}` : tab === "sales" ? `No Sales In ${esc(perLabel)}` : tab === "buys" ? `No Purchases In ${esc(perLabel)}` : `Nothing Logged In ${esc(perLabel)}`;
-      // month headings: "December 2026" on the left, "In $346.10 · Spent $238.15" on the right
-      const gTot = (g) => (locked || attnOn || ordersOn ? "" : tab === "sales" ? `In ${fmtMoney(g.in)}` : tab === "buys" ? `Spent ${fmtMoney(g.out)}` : [g.in ? `In ${fmtMoney(g.in)}` : "", g.out ? `Spent ${fmtMoney(g.out)}` : ""].filter(Boolean).join(" · "));
-      const mHead = (g) => `<div class="mmonth"><span class="mmonth-l">${g.ym ? MONEY.label({ k: "month", a: g.ym }) : "Undated"}</span>${gTot(g) ? ` <span class="mmonth-r">${gTot(g)}</span>` : ""}</div>`;
+      // month headings: "December 2026" on the left, "In $565 · Spent $193.93 · Net +$371.07" on the right (Spent with the
+      // sales' fees, as everywhere); each part stays whole when the line wraps
+      const r2 = (x) => Math.round(x * 100) / 100;
+      const gTot = (g) => (locked || attnOn || ordersOn ? [] : tab === "sales" ? [`In ${fmtMoney(r2(g.in))}`] : tab === "buys" ? [`Spent ${fmtMoney(r2(g.out))}`]
+        : [`In ${fmtMoney(r2(g.in))}`, `Spent ${fmtMoney(r2(g.out + g.fees))}`, `Net <span class="${signCls(r2(g.in - g.out - g.fees))}">${signMoney(r2(g.in - g.out - g.fees))}</span>`]);
+      const mHead = (g) => { const t = gTot(g); return `<div class="mmonth"><span class="mmonth-l">${g.ym ? MONEY.label({ k: "month", a: g.ym }) : "Undated"}</span>${t.length ? ` <span class="mmonth-r">${t.map((x) => `<span class="mmt">${x}</span>`).join('<span class="mmsep"> · </span>')}</span>` : ""}</div>`; };
       const listHtml = groupsM.filter((g) => g.items.length).map((g) => `${mHead(g)}${richItems || attnOn || ordersOn ? g.items.map((x) => this._moneyItemHtml(x, logEid, "", attnOn)).join("") : this._logList(logEid, g.items.map((x) => x.e.item), logOpts)}`).join("");
       const moreId = { sales: "salemore", buys: "buymore" }[tab] || "txnmore";
       bodyHtml = `${search}${list.length ? listHtml : `<div class="muted" style="margin-top:8px">${q.trim() ? `No ${what} Match “${esc(q.trim())}”` : none}</div>`}${this._moreHtml(moreId, n, list.length)}`;
@@ -1069,7 +1097,7 @@ class RoomCardBase extends HTMLElement {
     // Purchase and Sale sit in the header, beside the title, so they are there whenever the popup opens
     return `<div class="overlay" id="ov"><div class="modal mmodal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Money</div><div class="mhbtns"><button class="primary alt small" id="moneybuy" aria-label="Purchase">🧾<span class="mhl"> Purchase</span></button><button class="primary alt small" id="moneysale" aria-label="Sale">💵<span class="mhl"> Sale</span></button>${settingsHtml ? `<button class="x mgear" id="msettings" aria-label="Money Settings" aria-expanded="${!!s.moneySettings}" aria-controls="msetpanel">⚙</button>` : ""}<button class="x" id="close" aria-label="Close">✕</button></div></div>
       ${settingsHtml && s.moneySettings ? `<div class="msetpanel" id="msetpanel">${settingsHtml}</div>` : ""}
-      ${perHtml}${locked ? lockHtml : sumHtml}${chartHtml}${tabsHtml}<div class="mbody" role="tabpanel">${bodyHtml}</div>
+      ${perHtml}${locked ? lockHtml : sumHtml}${chartHtml}${perTableHtml}${tabsHtml}<div class="mbody" role="tabpanel">${bodyHtml}</div>
       ${footHtml}
     </div></div>`;
   }
@@ -1584,6 +1612,8 @@ class RoomCardBase extends HTMLElement {
       r.getElementById("mnext")?.addEventListener("click", () => this._setMoneyPer(MONEY.step(cur(), 1, today, first())));
       r.getElementById("mtoday")?.addEventListener("click", () => { s.moneySheet = false; this._wantFocus = { sel: "#mperbtn", at: Date.now() }; this._setMoneyPer(MONEY.preset("thisMonth", today)); });
       r.querySelectorAll("[data-mbar]").forEach((el) => el.addEventListener("click", () => { const [k, a] = el.dataset.mbar.split(":"); this._setMoneyPer({ k, a }); }));
+      // a year's month table (All Time: its year table): a row picks that period, as its bar does
+      r.querySelectorAll("[data-mperrow]").forEach((el) => el.addEventListener("click", () => { const [k, a] = el.dataset.mperrow.split(":"); this._wantFocus = { sel: "#mperbtn", at: Date.now() }; this._setMoneyPer({ k, a }); }));
       r.getElementById("mpyear")?.addEventListener("change", (e) => {
         const y = e.target.value, p = cur();
         if (y === "all") return this._setMoneyPer({ k: "all", a: "" });
@@ -1831,8 +1861,14 @@ button.money { width: 100%; text-align: left; background: var(--card-background-
 .mbar.on { border-color: var(--t-accent, var(--primary-color)); font-weight: 700; }
 .mb-pair { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 1px; border-bottom: 1px solid var(--divider-color); }
 .mbar.future { opacity: .35; cursor: default; }
-.mtodayrow { display: flex; justify-content: center; margin: -2px 0 4px; }
-.mtodayrow > .link { min-height: 32px; }
+/* the label and Back To This Month side by side; the chip drops just under the label when the row is too narrow */
+.mnavmid { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 6px; }
+.mtoday { min-height: 32px; padding: 2px 10px; font-size: .78em; white-space: nowrap; }
+/* a year's month table: a row picks that month; a Pro-only month spans the amount columns */
+.mpertable { margin: 2px 0 12px; }
+.mpertable .mplock { grid-column: 2 / -1; text-align: right; }
+/* its rows go to a month rather than open, so no ▸ */
+.mpertable .mperrow > .mname::before { content: none; } .mpertable .mperrow > .mname, .mpertable > .mthead > .mname { padding-left: 0; }
 .mb-in, .mb-out { display: block; width: 42%; max-width: 10px; border-radius: 2px 2px 0 0; }
 .mb-in, .mdot.in { background: var(--success-color, #43a047); } .mb-out, .mdot.out { background: var(--warning-color, #ffa000); }
 .mbar.lock .mb-pair { background: repeating-linear-gradient(135deg, transparent 0 4px, var(--divider-color) 4px 6px); opacity: .6; }
@@ -1886,7 +1922,9 @@ button.mitem:hover { background-color: var(--secondary-background-color); }
 .mitem > div:first-child { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 /* Transactions month headings: the month on the left, its totals on the right (under it when there's no room) */
 .mmonth { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 12px; margin: 16px 0 2px; padding-bottom: 4px; border-bottom: 1px solid var(--divider-color); color: var(--secondary-text-color); font-size: .88em; }
-.mmonth-r { font-variant-numeric: tabular-nums; margin-left: auto; }
+.mmonth-r { font-variant-numeric: tabular-nums; margin-left: auto; text-align: right; }
+/* each total stays whole when the heading wraps at a phone's width */
+.mmt { white-space: nowrap; }
 /* Group By: one segmented row */
 .msubtabs.mseg { flex-wrap: nowrap; gap: 0; border: 1px solid var(--divider-color); border-radius: 10px; overflow: hidden; }
 .msubtabs.mseg > .mchip { flex: 1 1 0; min-width: 0; margin: 0; border: 0; border-left: 1px solid var(--divider-color); border-radius: 0; padding: 4px 2px; font-size: .8em; font-weight: 500; letter-spacing: -.01em; min-height: 38px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

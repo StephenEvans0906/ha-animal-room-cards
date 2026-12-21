@@ -42,7 +42,7 @@ async function boot(lists, { now = "2026-12-21T12:00:00", pro = null, gate = fal
     label: () => sq(R.querySelector(".mlabel").textContent),
     sum: () => (R.querySelector(".msum") ? R.querySelector(".msum").textContent.replace(/\s+/g, "") : null),
     count: () => sq(R.querySelector(".mcount") && R.querySelector(".mcount").textContent),
-    rows: () => [...R.querySelectorAll(".mtable .mrow:not(.mthead)")].map((r) => [...r.children].map((c) => sq(c.textContent))),
+    rows: () => [...R.querySelectorAll(".mbody .mtable .mrow:not(.mthead)")].map((r) => [...r.children].map((c) => sq(c.textContent))),
     lines: () => [...R.querySelectorAll("#ov .logline")].map((l) => sq(l.textContent)),
   });
   return h;
@@ -66,7 +66,7 @@ const LOG = () => [
   const sortOf = (k) => hd(k).parentNode.getAttribute("aria-sort");
   assert.deepStrictEqual(names(), ["Equipment", "Shrimp", "Plants", "Snails", "Food"], "by activity at first");
   assert.ok(["name", "in", "spent", "net"].every((k) => hd(k) && hd(k).tagName === "BUTTON" && sortOf(k) === "none"));
-  assert.deepStrictEqual([...h.R.querySelector(".mthead").children].map((c) => c.className), ["mname", "mamt", "mamt", "mamt"], "still the shared grid");
+  assert.deepStrictEqual([...h.R.querySelector(".mbody .mthead").children].map((c) => c.className), ["mname", "mamt", "mamt", "mamt"], "still the shared grid");
   await h.tap('[data-msort="in"]');
   assert.deepStrictEqual(names(), ["Shrimp", "Plants", "Snails", "Equipment", "Food"], "In, highest first (no In: activity order)");
   assert.strictEqual(sortOf("in"), "descending"); assert.strictEqual(sq(hd("in").textContent), "In ▼");

@@ -43,7 +43,7 @@ async function boot(lists, { now = "2026-12-21T12:00:00", pro = null, gate = fal
     label: () => sq(R.querySelector(".mlabel").textContent),
     sum: () => (R.querySelector(".msum") ? R.querySelector(".msum").textContent.replace(/\s+/g, "") : null),
     count: () => sq(R.querySelector(".mcount") && R.querySelector(".mcount").textContent),
-    rows: () => [...R.querySelectorAll(".mtable .mrow:not(.mthead)")].map((r) => [...r.children].map((c) => sq(c.textContent))),
+    rows: () => [...R.querySelectorAll(".mbody .mtable .mrow:not(.mthead)")].map((r) => [...r.children].map((c) => sq(c.textContent))),
     lines: () => [...R.querySelectorAll("#ov .logline")].map((l) => sq(l.textContent)),
   });
   return h;
@@ -108,7 +108,7 @@ const LOG = () => [
     // opens on This Month (nothing remembered yet)
     assert.strictEqual(h.label(), "December 2026");
     assert.strictEqual(h.sum(), "In$85Spent$36.50Net+$48.50");
-    assert.strictEqual(h.count(), "2 Sales · 2 Purchases · 10 Sold · Avg $8.50");
+    assert.strictEqual(h.count(), "2 Sales · 2 Purchases · 10 Sold · Avg $8.50 Each");
     await h.tap('[data-mper="thisYear"]');
     assert.strictEqual(h.label(), "2026");
     const T = h.M.totals(m.moneySales, m.moneySpends, { k: "year", a: "2026" });
@@ -135,12 +135,12 @@ const LOG = () => [
     await h.tap("#moneyopen"); await h.tap('[data-mper="thisYear"]');
     await h.tap('[data-mtab="cat"]');
     assert.deepStrictEqual(h.rows(), [
-      ["Shrimp", "$115", "—", "+$115", "3 Sales (15 Items) · Last Dec 14"],
+      ["Shrimp", "$115", "—", "+$115", "3 Sales (15 Sold) · Last Dec 14"],
       ["Equipment", "—", "$70.50", "−$70.50", "3 Purchases · Last Dec 10"],
       ["Food", "—", "$14", "−$14", "1 Purchase · Last Dec 1"],
-      ["Plants", "$12", "—", "+$12", "1 Sale (5 Items) · Last Nov 20"],
+      ["Plants", "$12", "—", "+$12", "1 Sale (5 Sold) · Last Nov 20"],
     ]);
-    assert.ok(h.R.querySelector(".mtable .mrow:not(.mthead) .neg") && h.R.querySelector(".mtable .mrow:not(.mthead) .pos"), "Net coloured");
+    assert.ok(h.R.querySelector(".mbody .mtable .mrow:not(.mthead) .neg") && h.R.querySelector(".mbody .mtable .mrow:not(.mthead) .pos"), "Net coloured");
     await h.tap('[data-mtab="entity"]');
     assert.deepStrictEqual(h.rows().map((r) => r.slice(0, 4)), [["Rack A", "$115", "$40", "+$75"], ["Planted 29", "$12", "$30.50", "−$18.50"], ["General", "—", "$14", "−$14"]]);
     await h.tap('[data-mtab="buyer"]');

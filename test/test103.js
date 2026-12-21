@@ -42,7 +42,7 @@ async function boot(lists, { now = "2026-12-21T12:00:00", pro = null, gate = fal
     label: () => sq(R.querySelector(".mlabel").textContent),
     sum: () => (R.querySelector(".msum") ? R.querySelector(".msum").textContent.replace(/\s+/g, "") : null),
     count: () => sq(R.querySelector(".mcount") && R.querySelector(".mcount").textContent),
-    rows: () => [...R.querySelectorAll(".mtable .mrow:not(.mthead)")].map((r) => [...r.children].map((c) => sq(c.textContent))),
+    rows: () => [...R.querySelectorAll(".mbody .mtable .mrow:not(.mthead)")].map((r) => [...r.children].map((c) => sq(c.textContent))),
     lines: () => [...R.querySelectorAll("#ov .logline")].map((l) => sq(l.textContent)),
   });
   return h;
@@ -73,7 +73,7 @@ const items = (h, key) => [...drill(h, key).querySelectorAll(".mitem")].map((x) 
   {
     const h = await boot({ tanks: TANKS, log: LOG() });
     await h.tap("#moneyopen"); await h.tap('[data-mper="thisYear"]'); await h.tap('[data-mtab="cat"]');
-    const tbl = h.R.querySelector(".mtable"), rows = [...tbl.querySelectorAll(":scope > .mrow")];
+    const tbl = h.R.querySelector(".mbody .mtable"), rows = [...tbl.querySelectorAll(":scope > .mrow")];
     const head = rows[0];
     assert.ok(head.classList.contains("mthead"), "the header is a row of the same table");
     // every row (header included): name, then exactly three amount cells
@@ -115,7 +115,7 @@ const items = (h, key) => [...drill(h, key).querySelectorAll(".mitem")].map((x) 
     // the entries add up to the row's totals
     const sIn = it.filter((x) => x.tag === "Sale").reduce((a, x) => a + money(x.amt), 0), sOut = it.filter((x) => x.tag === "Purchase").reduce((a, x) => a + money(x.amt), 0);
     assert.strictEqual(sIn, money(row(h, "Shrimp").children[1].textContent)); assert.strictEqual(sOut, money(row(h, "Shrimp").children[2].textContent));
-    assert.ok(sq(row(h, "Shrimp").textContent).includes("3 Sales (15 Items) · 1 Purchase"), "count matches the row");
+    assert.ok(sq(row(h, "Shrimp").textContent).includes("3 Sales (15 Sold) · 1 Purchase"), "count matches the row");
     assert.ok(it[0].text.includes("Cherry Shrimp") && it[0].text.includes("5 × $12 = $60") && it[0].text.includes("Dec 14") && it[0].text.includes("Rack A") && it[0].text.includes("To Jamie"), it[0].text);
     assert.ok(drill(h, "Shrimp").querySelectorAll("[data-mentry]").length === 4 && !drill(h, "Shrimp").querySelector("[data-editlog], [data-del]"), "each opens the entry sheet; no ✏️ / ✕ on the rows");
     // a second row open too
@@ -192,7 +192,7 @@ const items = (h, key) => [...drill(h, key).querySelectorAll(".mitem")].map((x) 
     await h.tap('[data-mper="lastYear"]');
     assert.ok(h.$("moneypro"));
     h.card._state.moneyTab = "cat"; h.card._state.moneyOpen = ["Fish"]; h.card._render(); await tick();
-    assert.ok(!h.R.querySelector("[data-mgrp]") && !h.R.querySelector(".mdrill") && !h.R.querySelector(".mtable"), "no drill-down where totals are hidden");
+    assert.ok(!h.R.querySelector("[data-mgrp]") && !h.R.querySelector(".mdrill") && !h.R.querySelector(".mbody .mtable"), "no drill-down where totals are hidden");
   }
 
   // ---------- 6. AGENTS.md documents it ----------

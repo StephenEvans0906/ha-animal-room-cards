@@ -43,7 +43,7 @@ async function boot(lists, { now = "2026-12-21T12:00:00", pro = null, gate = fal
     label: () => sq(R.querySelector(".mlabel").textContent),
     sum: () => (R.querySelector(".msum") ? R.querySelector(".msum").textContent.replace(/\s+/g, "") : null),
     count: () => sq(R.querySelector(".mcount") && R.querySelector(".mcount").textContent),
-    rows: () => [...R.querySelectorAll(".mtable .mrow:not(.mthead)")].map((r) => [...r.children].map((c) => sq(c.textContent))),
+    rows: () => [...R.querySelectorAll(".mbody .mtable .mrow:not(.mthead)")].map((r) => [...r.children].map((c) => sq(c.textContent))),
     lines: () => [...R.querySelectorAll("#ov .logline")].map((l) => sq(l.textContent)),
   });
   return h;
@@ -144,7 +144,7 @@ const css = (h) => [...h.R.querySelectorAll("style")].map((x) => x.textContent).
   {
     const h = await boot({ tanks: TANKS, log: LOG() });
     await h.tap("#moneyopen");
-    assert.strictEqual(h.count(), "3 Sales · 2 Purchases · 7 Sold · Avg $11.43", "one line (the unpriced Heater isn't counted)");
+    assert.strictEqual(h.count(), "3 Sales · 2 Purchases · 7 Sold · Avg $11.43 Each", "one line (the unpriced Heater isn't counted)");
     await h.tap('[data-mtab="cat"]');
     const r = h.R.querySelector('[data-mgrp="Shrimp"]');
     assert.ok(!r.getAttribute("style") && !/mshare/.test(css(h)), "no share bar (it cut through the amounts on a wide screen)");
@@ -159,7 +159,7 @@ const css = (h) => [...h.R.querySelectorAll("style")].map((x) => x.textContent).
     assert.ok(sq(byName("Canister Filter").textContent).includes("From Petco"));
     assert.ok(byName("Cherry Shrimp").querySelector(".mamt.inc") && byName("Canister Filter").querySelector(".mamt.outc"), "amounts coloured");
     const mh = h.R.querySelector("#ov .mmonth");
-    assert.strictEqual(sq(mh.querySelector(".mmonth-l").textContent), "December 2026"); assert.strictEqual(sq(mh.querySelector(".mmonth-r").textContent), "In $92 · Spent $126");
+    assert.strictEqual(sq(mh.querySelector(".mmonth-l").textContent), "December 2026"); assert.strictEqual(sq(mh.querySelector(".mmonth-r").textContent), "In $92 · Spent $132 · Net −$40", "Spent includes the $6 fees");
     assert.ok(!h.R.querySelector("#ov .mbody .sect"), "not the old upper-case heading");
     // a trade has its own colour
     const iso = /\.mdot2\.trade \{ background: var\(--info-color/.test(css(h)); assert.ok(iso);
@@ -189,8 +189,8 @@ const css = (h) => [...h.R.querySelectorAll("style")].map((x) => x.textContent).
     const names = h.rows().map((r) => r[0]);
     assert.ok(names.includes("Cherry Shrimp") && !names.includes("cherry shrimp"), "one row for both spellings, the capitalised one shown: " + names);
     const cs = h.rows().find((r) => r[0] === "Cherry Shrimp");
-    assert.deepStrictEqual(cs.slice(1, 4), ["$80", "—", "+$74"], "Net takes the fees off");
-    assert.ok(cs[4].includes("2 Sales (7 Items)") && cs[4].includes("Fees $6"));
+    assert.deepStrictEqual(cs.slice(1, 4), ["$80", "$6", "+$74"], "Spent includes the row's fees: In − Spent = Net");
+    assert.ok(cs[4].includes("2 Sales (7 Sold)") && cs[4].includes("Fees $6"));
     assert.strictEqual(h.M.itemKey({ what: "  Cherry   SHRIMP " }), "cherry shrimp");
     h.R.querySelector('[data-mgrp="cherry shrimp"]').click(); await tick();
     assert.strictEqual(h.R.querySelectorAll(".mdrill [data-mentry]").length, 2, "drills down like the others");
@@ -201,13 +201,14 @@ const css = (h) => [...h.R.querySelectorAll("style")].map((x) => x.textContent).
     const h = await boot({ tanks: TANKS, log: LOG() });
     const M = h.M, m = h.card._model().money, dec = { k: "month", a: "2026-12" };
     const T = M.totals(m.moneySales, m.moneySpends, dec);
-    assert.strictEqual(T.fees, 6); assert.strictEqual(T.net, Math.round((92 - 126 - 6) * 100) / 100, "Net = In − Spent − Fees");
+    assert.strictEqual(T.fees, 6); assert.strictEqual(T.spent, 132, "Spent includes the fees"); assert.strictEqual(T.buys, 126); assert.strictEqual(T.net, Math.round((92 - 132) * 100) / 100, "Net = In − Spent");
     assert.strictEqual(M.bars(m.moneySales, m.moneySpends, dec, "2026-12-21")[11].spent, 132, "the Spent bar includes fees");
     assert.ok(sq(h.$("moneyopen").textContent).includes("−$40"), "the tile's Net too: " + sq(h.$("moneyopen").textContent));
+    assert.ok(h.$("moneyopen").getAttribute("aria-label").includes("This Month In $92, Spent $132, Net −$40"), "the tile's Spent includes fees");
     await h.tap("#moneyopen");
-    assert.strictEqual(h.sum(), "In$92Spent$126+$6FeesNet−$40");
-    assert.ok(sq(h.R.querySelector(".mfee").textContent) === "+ $6 Fees");
-    await h.tap('[data-mtab="cat"]'); assert.strictEqual(h.rows().find((r) => r[0] === "Shrimp").slice(0, 4).join(" "), "Shrimp $80 — +$74", "a row's Net takes its fees off");
+    assert.strictEqual(h.sum(), "In$92Spent$132incl.$6FeesNet−$40");
+    assert.ok(sq(h.R.querySelector(".mfee").textContent) === "incl. $6 Fees");
+    await h.tap('[data-mtab="cat"]'); assert.strictEqual(h.rows().find((r) => r[0] === "Shrimp").slice(0, 4).join(" "), "Shrimp $80 $6 +$74", "a row's Spent includes its fees");
     // the Sale form: Fees saved as fee (a number), price stays what the buyer paid
     h.$("close").click(); await tick(); await h.tap("#saleopen");
     h.$("swhat").value = "Amano"; h.$("sqty").value = "2"; h.$("sprice").value = "30"; h.$("sfee").value = "4.50";

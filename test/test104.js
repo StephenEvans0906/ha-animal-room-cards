@@ -42,7 +42,7 @@ async function boot(lists, { now = "2026-12-21T12:00:00", pro = null, gate = fal
     label: () => sq(R.querySelector(".mlabel").textContent),
     sum: () => (R.querySelector(".msum") ? R.querySelector(".msum").textContent.replace(/\s+/g, "") : null),
     count: () => sq(R.querySelector(".mcount") && R.querySelector(".mcount").textContent),
-    rows: () => [...R.querySelectorAll(".mtable .mrow:not(.mthead)")].map((r) => [...r.children].map((c) => sq(c.textContent))),
+    rows: () => [...R.querySelectorAll(".mbody .mtable .mrow:not(.mthead)")].map((r) => [...r.children].map((c) => sq(c.textContent))),
     lines: () => [...R.querySelectorAll("#ov .logline")].map((l) => sq(l.textContent)),
   });
   return h;
@@ -103,7 +103,7 @@ const cmps = (h) => (h.R.querySelector(".mcmps") ? [...h.R.querySelectorAll(".mc
     // All: sales and purchases together, newest first, each marked
     const items = () => [...h.R.querySelectorAll("#ov .mitem")].map((x) => `${sq(x.querySelector(".mkind").textContent).replace(/:$/, "")} ${sq(x.querySelector(".mamt").textContent)}`);
     assert.deepStrictEqual(items(), ["Sale +$60", "Purchase −$22.50", "Sale +$25", "Purchase −$14"]);
-    assert.strictEqual(sq(h.R.querySelector("#ov .mmonth").textContent), "December 2026 In $85 · Spent $36.50", "month heading: both totals");
+    assert.strictEqual(sq(h.R.querySelector("#ov .mmonth").textContent), "December 2026 In $85 · Spent $36.50 · Net +$48.50", "month heading: In, Spent and Net");
     await h.tap('[data-mtab="sales"]'); assert.deepStrictEqual(items(), ["Sale +$60", "Sale +$25"]);
     await h.tap('[data-mtab="buys"]'); assert.deepStrictEqual(items(), ["Purchase −$22.50", "Purchase −$14"]);
     await h.tap('[data-mtab="txn"]');
@@ -180,7 +180,7 @@ const cmps = (h) => (h.R.querySelector(".mcmps") ? [...h.R.querySelectorAll(".mc
     assert.strictEqual(h.label(), "November 2026"); assert.deepStrictEqual(order(), before, "the bars stay put"); assert.deepStrictEqual(lit(), ["month:2026-11"]);
     await h.tap('[data-mbar="month:2026-02"]'); assert.deepStrictEqual(order(), before); assert.deepStrictEqual(lit(), ["month:2026-02"]);
     // Back To This Month: shown off This Month, gone on it
-    assert.ok(h.$("mtoday") && sq(h.$("mtoday").textContent) === "Back To This Month");
+    assert.ok(h.$("mtoday") && h.$("mtoday").getAttribute("aria-label") === "Back To This Month" && sq(h.$("mtoday").textContent) === "↩ This Month");
     await h.tap("#mtoday"); assert.strictEqual(h.label(), "December 2026"); assert.ok(!h.$("mtoday"), "hidden on This Month");
     await h.tap('[data-mper="thisYear"]'); assert.ok(h.$("mtoday"), "also from a year"); await h.tap("#mtoday"); assert.strictEqual(h.label(), "December 2026");
     // ‹ from January 2026 to December 2025: the chart switches to 2025
@@ -252,9 +252,9 @@ const cmps = (h) => (h.R.querySelector(".mcmps") ? [...h.R.querySelectorAll(".mc
   {
     const h = await boot({ tanks: TANKS, log: LOG() }); await h.tap("#moneyopen");
     // December: 5 + 3 items for $85
-    assert.strictEqual(h.count(), "2 Sales · 2 Purchases · 8 Sold · Avg $10.63");
+    assert.strictEqual(h.count(), "2 Sales · 2 Purchases · 8 Sold · Avg $10.63 Each");
     const T = h.M.totals(h.card._model().money.moneySales, [], { k: "month", a: "2026-12" }); assert.strictEqual(T.items, 8); assert.strictEqual(T.avg, 10.63);
-    await h.tap('[data-mtab="cat"]'); assert.strictEqual(h.rows()[0][4], "2 Sales (8 Items) · Last Dec 14");
+    await h.tap('[data-mtab="cat"]'); assert.strictEqual(h.rows()[0][4], "2 Sales (8 Sold) · Last Dec 14");
     const h2 = await boot({ tanks: TANKS, log: [buy("2026-12-03", 5)] }); await h2.tap("#moneyopen"); assert.strictEqual(h2.count(), "1 Purchase", "no items without sales");
   }
 
