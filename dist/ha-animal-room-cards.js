@@ -1004,7 +1004,7 @@ class RoomCardBase extends HTMLElement {
         const mwP = Math.ceil((Math.max(2.8, ...tr.filter((b) => !barLocked(b)).map((b) => Math.max(...cellsP(b).map(emOfP)))) + 0.15) * 10) / 10;
         const rowP = (b) => {
           const name = b.per.k === "year" ? b.per.a : MONTHS[+b.per.a.slice(5, 7) - 1], lk = barLocked(b), net = Math.round((b.in - b.spent) * 100) / 100;
-          const cells = lk ? `<span class="mamt mplock muted">⭐ Siphon Pro</span>` : `<span class="mamt${b.in ? " inc" : ""}">${fmtMoney(b.in)}</span><span class="mamt${b.spent ? " outc" : ""}">${fmtMoney(b.spent)}</span><span class="mamt ${signCls(net)}">${signMoney(net)}</span>`;
+          const cells = lk ? `<span class="mamt mplock muted">⭐ Siphon Pro</span>` : `<span class="mamt${b.in ? " inc" : ""}">${b.in ? fmtMoney(b.in) : "—"}</span><span class="mamt${b.spent ? " outc" : ""}">${b.spent ? fmtMoney(b.spent) : "—"}</span><span class="mamt ${signCls(net)}">${signMoney(net)}</span>`;
           return `<button class="mrow mrowbtn mperrow" data-mperrow="${b.per.k}:${b.per.a}" aria-label="${esc(MONEY.label(b.per))}${lk ? ": Siphon Pro" : `: In ${fmtMoney(b.in)}, Spent ${fmtMoney(b.spent)}, Net ${signMoney(net)}`}. Show ${b.per.k === "year" ? "This Year" : "This Month"}"><span class="mname">${esc(name)}</span>${cells}</button>`;
         };
         perTableHtml = `<div class="mtable mpertable${mwP > 4.5 ? " mwide" : ""}" style="--mw:${mwP}em"><div class="mrow mthead muted" role="row"><span class="mname">${per.k === "all" ? "Year" : "Month"}</span><span class="mamt">In</span><span class="mamt">Spent</span><span class="mamt">Net</span></div>${tr.map(rowP).join("")}</div>`;

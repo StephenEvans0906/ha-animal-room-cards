@@ -86,7 +86,7 @@ const LOG = () => [
     // a year: the month table, newest first, only months with something; a row picks its month
     await h.tap('[data-mper="thisYear"]');
     const pr = () => [...h.R.querySelectorAll(".mpertable .mrow:not(.mthead)")].map((r) => [...r.children].map((c) => sq(c.textContent)));
-    assert.deepStrictEqual(pr(), [["December", "$565", "$193.93", "+$371.07"], ["October", "$20", "$0", "+$20"]]);
+    assert.deepStrictEqual(pr(), [["December", "$565", "$193.93", "+$371.07"], ["October", "$20", "—", "+$20"]]);
     assert.deepStrictEqual([...h.R.querySelectorAll(".mpertable .mthead > span")].map((x) => sq(x.textContent)), ["Month", "In", "Spent", "Net"]);
     assert.ok(h.R.querySelector(".mpertable").compareDocumentPosition(h.R.querySelector(".mchart")) & h.w.Node.DOCUMENT_POSITION_PRECEDING, "under the chart");
     // the chip sits beside the label, in the nav row
