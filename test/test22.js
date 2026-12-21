@@ -110,14 +110,28 @@ setTimeout(async () => {
     await new Promise((x) => setTimeout(x, 30));
     assert.ok(calls.some((c) => c.includes('"kind":"buy"') && c.includes("pinky")), "Bought logs a buy");
 
-    // Compact mode on a Monday: no rows, short line, no Bought button
+    // Monday with overdue animals: full overdue list with Fed buttons, not the compact line
     w.Date.now = () => MON;
+    R._render();
+    const r2o = R.shadowRoot;
+    const ovTxt = txt(r2o.querySelector("ha-card"));
+    assert.ok(ovTxt.includes("Feeding Overdue"), "overdue heading mid-week: " + ovTxt.slice(0, 300));
+    assert.ok(r2o.querySelectorAll(".flrow").length > 0, "overdue rows shown mid-week");
+    assert.ok([...r2o.querySelectorAll(".flrow")].every((el) => txt(el).includes("Overdue")), "only overdue animals get rows");
+    assert.ok(r2o.querySelector("[data-flfed]"), "Fed button on overdue rows");
+    assert.ok(!ovTxt.includes("Feeding:"), "no compact names line when overdue");
+
+    // Compact mode on a Monday with nothing overdue: no rows, short line, no Bought button
+    const recent = addDays(todayStr(), -2);
+    const saved = data["todo.reptile_log"].map((x) => x.description);
+    data["todo.reptile_log"].forEach((x) => { const d = JSON.parse(x.description); if (d.type === "feed") { d.date = recent; x.description = J(d); } });
     R._render();
     const r2 = R.shadowRoot;
     assert.ok(!r2.querySelector(".flrow"), "no rows in compact mode");
     assert.ok(!r2.querySelector("[data-flbuy]"), "no Bought button in compact mode");
     assert.ok(txt(r2.querySelector("ha-card")).includes("Next Feed"), "compact heading");
     assert.ok(txt(r2.querySelector("ha-card")).includes("Feeding:"), "compact names line");
+    data["todo.reptile_log"].forEach((x, i) => { x.description = saved[i]; });
 
     // Multi-item shop run logs every short shop item in sequence
     w.Date.now = () => FRI;

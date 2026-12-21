@@ -3948,12 +3948,16 @@ class ReptileRoomCard extends RoomCardBase {
       .sort((x, y) => (quar(x.a) - quar(y.a)) || (((x.rng ? x.rng[0] + x.rng[1] : 0)) - ((y.rng ? y.rng[0] + y.rng[1] : 0))) || x.a.name.localeCompare(y.a.name));
     let feedList = mkList(satStr);
     if (!feedList.length) { satStr = nextSat(addDays(satStr, 1)); feedList = mkList(satStr); }
-    const fullMode = feedList.length > 0 && daysBetween(todayStr(), satStr) <= 1;
+    const satMode = feedList.length > 0 && daysBetween(todayStr(), satStr) <= 1;
+    // Overdue animals always get the full list (with Fed/Refused buttons), even mid-week
+    const lateList = feedList.filter((x) => x.a.due < todayStr());
+    const lateMode = !satMode && lateList.length > 0;
+    const fullMode = satMode || lateMode;
     let feedHtml = "";
     if (feedList.length) {
       const dTo = daysBetween(todayStr(), satStr), whenTxt = dTo <= 0 ? "Today" : dTo === 1 ? "Tomorrow" : pretty(satStr);
       const pulledNow = (a) => logs.some((l) => l._d.type === "freezer" && l._d.kind === "pull" && l._d.animalId === a.id && l._d.sortKey > (a.lastOffer ? a.lastOffer._d.sortKey : -1));
-      const rowsHtml = feedList.map(({ a, rng }, i) => {
+      const rowsHtml = (lateMode ? lateList : feedList).map(({ a, rng }, i) => {
         const w = a.weights.length ? a.weights[a.weights.length - 1] : null;
         const item = fz.find((f) => f.id === a.freezerItem);
         const gTxt = rng ? `${rng[0]}–${rng[1]} g` : "";
@@ -3979,7 +3983,11 @@ class ReptileRoomCard extends RoomCardBase {
         return `<div class="offrow"><b>${icon} ${t}${v ? ` · ${esc(v)}` : ""}</b> <span>${list}</span>${btn ? ` <button class="primary small" data-flbuy="${flbuy}">✅ Bought</button>` : ""}</div>`;
       };
       const bannerHtml = (shopS.length ? banner("🏪", "Shop Run", shopS, fullMode) : "") + (ordS.length ? banner("📦", "Order Or Bridge", ordS, false) : "");
-      feedHtml = fullMode
+      const laterNames = feedList.filter((x) => !(x.a.due < todayStr())).map((x) => esc(x.a.name));
+      const lateSince = lateList.length ? lateList.map((x) => x.a.due).sort()[0] : "";
+      feedHtml = lateMode
+        ? `${this._sect(this._lbl("feedlist", `🥩 Feeding Overdue (${lateList.length})`), { major: true, sub: `· since ${pretty(lateSince)} · smallest prey first` })}${bannerHtml}<div class="fllist">${rowsHtml}</div>${laterNames.length ? `<div class="muted small">Next Feed ${esc(pretty(satStr))}: ${laterNames.join(", ")}</div>` : ""}`
+        : fullMode
         ? `${this._sect(this._lbl("feedlist", `🥩 Feeding List (${whenTxt})`), { major: true, sub: "· smallest prey first, quarantine last" })}${bannerHtml}<div class="fllist">${rowsHtml}</div>`
         : `${this._sect(this._lbl("feedlist", `🥩 Next Feed: ${pretty(satStr)}`), { major: true })}<div class="muted small">Feeding: ${feedList.map((x) => esc(x.a.name)).join(", ")}</div>${bannerHtml}`;
     }
