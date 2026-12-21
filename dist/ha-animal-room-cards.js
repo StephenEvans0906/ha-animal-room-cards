@@ -995,19 +995,25 @@ class RoomCardBase extends HTMLElement {
 
     // a year (or All Time): a month (year) table under the chart, one row per month with anything logged, on the breakdown's
     // grid; a row picks that month (a Pro-only one shows ⭐ instead of amounts, as its bar does)
+    // a table amount twice: exact cents, and whole dollars for a narrow table (a phone), so the three columns don't crowd
+    // (CSS container query, as the home tile does; the exact one stays readable to a screen reader). "—" stays one.
+    // (halves round away from 0, so −$89.50 shows −$90 beside a Spent of $90)
+    const rnd = (v) => Math.sign(v) * Math.round(Math.abs(v));
+    const amt2 = (v, net) => { const x = net ? signMoney(v) : fmtMoney(v), w = net ? signMoney(rnd(v)) : fmtMoney(rnd(v)); return x === w ? x : `<span class="ma-x">${x}</span><span class="ma-w" aria-hidden="true">${w}</span>`; };
+    const emOf2 = (x) => [...x].reduce((w, c) => w + (/[.,]/.test(c) ? 0.28 : c === "—" ? 1 : /[+−-]/.test(c) ? 0.6 : 0.56), 0);
+    // the column width for a set of amounts as shown: [exact, whole]
+    const mwOf = (vals) => [0, 1].map((k) => Math.ceil((Math.max(2.8, ...vals.map(([v, net, none]) => emOf2(none ? "—" : (net ? signMoney : fmtMoney)(k ? rnd(v) : v)))) + 0.15) * 10) / 10);
     let perTableHtml = "";
     if (per.k !== "month") {
       const tr = bars.filter((b) => b.n && !future(b)).slice().reverse();
       if (tr.length) {
-        const cellsP = (b) => [fmtMoney(b.in), fmtMoney(b.spent), signMoney(Math.round((b.in - b.spent) * 100) / 100)];
-        const emOfP = (x) => [...x].reduce((w, c) => w + (/[.,]/.test(c) ? 0.28 : /[+−-]/.test(c) ? 0.6 : 0.56), 0);
-        const mwP = Math.ceil((Math.max(2.8, ...tr.filter((b) => !barLocked(b)).map((b) => Math.max(...cellsP(b).map(emOfP)))) + 0.15) * 10) / 10;
+        const [mwP, mwPw] = mwOf(tr.filter((b) => !barLocked(b)).flatMap((b) => [[b.in, false, !b.in], [b.spent, false, !b.spent], [Math.round((b.in - b.spent) * 100) / 100, true]]));
         const rowP = (b) => {
           const name = b.per.k === "year" ? b.per.a : MONTHS[+b.per.a.slice(5, 7) - 1], lk = barLocked(b), net = Math.round((b.in - b.spent) * 100) / 100;
-          const cells = lk ? `<span class="mamt mplock muted">⭐ Siphon Pro</span>` : `<span class="mamt${b.in ? " inc" : ""}">${b.in ? fmtMoney(b.in) : "—"}</span><span class="mamt${b.spent ? " outc" : ""}">${b.spent ? fmtMoney(b.spent) : "—"}</span><span class="mamt ${signCls(net)}">${signMoney(net)}</span>`;
+          const cells = lk ? `<span class="mamt mplock muted">⭐ Siphon Pro</span>` : `<span class="mamt${b.in ? " inc" : ""}">${b.in ? amt2(b.in) : "—"}</span><span class="mamt${b.spent ? " outc" : ""}">${b.spent ? amt2(b.spent) : "—"}</span><span class="mamt ${signCls(net)}">${amt2(net, true)}</span>`;
           return `<button class="mrow mrowbtn mperrow" data-mperrow="${b.per.k}:${b.per.a}" aria-label="${esc(MONEY.label(b.per))}${lk ? ": Siphon Pro" : `: In ${fmtMoney(b.in)}, Spent ${fmtMoney(b.spent)}, Net ${signMoney(net)}`}. Show ${b.per.k === "year" ? "This Year" : "This Month"}"><span class="mname">${esc(name)}</span>${cells}</button>`;
         };
-        perTableHtml = `<div class="mtable mpertable${mwP > 4.5 ? " mwide" : ""}" style="--mw:${mwP}em"><div class="mrow mthead muted" role="row"><span class="mname">${per.k === "all" ? "Year" : "Month"}</span><span class="mamt">In</span><span class="mamt">Spent</span><span class="mamt">Net</span></div>${tr.map(rowP).join("")}</div>`;
+        perTableHtml = `<div class="mtwrap"><div class="mtable mpertable${mwP > 4.5 ? " mwide" : ""}${mwPw > 4.5 ? " mwidew" : ""}" style="--mw:${mwP}em;--mww:${mwPw}em"><div class="mrow mthead muted" role="row"><span class="mname">${per.k === "all" ? "Year" : "Month"}</span><span class="mamt">In</span><span class="mamt">Spent</span><span class="mamt">Net</span></div>${tr.map(rowP).join("")}</div></div>`;
       }
     }
 
@@ -1041,10 +1047,9 @@ class RoomCardBase extends HTMLElement {
       const rows = so ? MONEY.sortRows(rows0, so.k, so.dir) : rows0;
       const noneName = { buyer: "Not Recorded", platform: "Not Recorded", item: "Unnamed" }[tab] || "General";
       // one shared column template for the header and every row: the three amount columns are as wide as the widest amount
-      const cells = (r) => [r.nIn ? fmtMoney(r.in) : "—", r.hasSpent ? fmtMoney(r.spent) : "—", signMoney(r.net)];
+      const cells = (r) => [r.nIn ? amt2(r.in) : "—", r.hasSpent ? amt2(r.spent) : "—", amt2(r.net, true)];
       // widths in em (digits are tabular, about .56em; "." and "," narrow; "—" a full em) so no column is wider than it needs
-      const emOf = (x) => [...x].reduce((w, c) => w + (/[.,]/.test(c) ? 0.28 : c === "—" ? 1 : /[+−-]/.test(c) ? 0.6 : 0.56), 0);
-      const mw = Math.ceil((Math.max(2.8, ...rows.map((r) => Math.max(...cells(r).map(emOf)))) + 0.15) * 10) / 10;
+      const [mw, mww] = mwOf(rows.flatMap((r) => [[r.in, false, !r.nIn], [r.spent, false, !r.hasSpent], [r.net, true]]));
       // tap a row to list its entries (not where the totals are hidden)
       const drill = !locked, opened = Array.isArray(s.moneyOpen) ? s.moneyOpen : [];
       const rowHtml = (r, i) => {
@@ -1062,7 +1067,7 @@ class RoomCardBase extends HTMLElement {
         return `<span class="${cls}" role="columnheader" aria-sort="${dir === "asc" ? "ascending" : dir === "desc" ? "descending" : "none"}"><button class="mthb" data-msort="${k}" aria-label="Sort By ${label}">${label}${on ? `<span class="msortar" aria-hidden="true">${dir === "asc" ? " ▲" : " ▼"}</span>` : ""}</button></span>`;
       };
       const whoNote = tab !== "buyer" ? "" : hasSource ? "Purchases are listed by From when it is filled in." : "Purchases don't record who they were from, so Who shows sales only.";
-      bodyHtml = rows.length ? `<div class="mtable${drill ? " mdrillon" : ""}${mw > 4.5 ? " mwide" : ""}" style="--mw:${mw}em"><div class="mrow mthead muted" role="row">${sortHead("name", head, "mname")}${sortHead("in", "In", "mamt")}${sortHead("spent", "Spent", "mamt")}${sortHead("net", "Net", "mamt")}</div>${rows.map(rowHtml).join("")}</div>${whoNote ? `<div class="muted small" style="margin-top:6px">${whoNote}</div>` : ""}`
+      bodyHtml = rows.length ? `<div class="mtable${drill ? " mdrillon" : ""}${mw > 4.5 ? " mwide" : ""}${mww > 4.5 ? " mwidew" : ""}" style="--mw:${mw}em;--mww:${mww}em"><div class="mrow mthead muted" role="row">${sortHead("name", head, "mname")}${sortHead("in", "In", "mamt")}${sortHead("spent", "Spent", "mamt")}${sortHead("net", "Net", "mamt")}</div>${rows.map(rowHtml).join("")}</div>${whoNote ? `<div class="muted small" style="margin-top:6px">${whoNote}</div>` : ""}`
         // an empty period already says so under the totals; otherwise this grouping just has nothing (Who without buyers)
         : pSales.length + pSpends.length ? `<div class="muted">Nothing To Show By ${head}</div>` : "";
       // a card's own By section (Reptiles: food and freezer costs) is worked out over all years: say so when a period is picked
@@ -1884,13 +1889,22 @@ button.money { width: 100%; text-align: left; background: var(--card-background-
    are as wide as the widest amount in any row (large phone text too); without subgrid every row uses --mw (em, worked out
    from the widest amount). The container is .mbody, so the narrow rules below can change the table's own columns. */
 .mbody { container-type: inline-size; }
-.mtable { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 10px; font-variant-numeric: tabular-nums; --mw: 4.5em; }
-.mrow { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, var(--mw)); column-gap: 10px; padding: 7px 0; border: 0; border-bottom: 1px solid var(--divider-color); align-items: baseline; font-size: .93em; font-variant-numeric: tabular-nums; }
+.mtable { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 14px; font-variant-numeric: tabular-nums; --mw: 4.5em; }
+.mrow { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, var(--mwc, var(--mw))); column-gap: 14px; padding: 7px 0; border: 0; border-bottom: 1px solid var(--divider-color); align-items: baseline; font-size: .93em; font-variant-numeric: tabular-nums; }
 .mtable > .mdrill { grid-column: 1 / -1; }
 @supports (grid-template-columns: subgrid) { .mtable { grid-template-columns: minmax(0, 1fr) repeat(3, max-content); } .mtable > .mrow { grid-template-columns: subgrid; } }
 button.mrow { width: 100%; box-sizing: border-box; margin: 0; padding: 8px 0; background-color: transparent; color: inherit; font-family: inherit; font-size: .93em; font-weight: inherit; line-height: inherit; text-align: left; border-radius: 0; cursor: pointer; min-height: 44px; }
 button.mrow:hover { background-color: var(--secondary-background-color); }
 .mrow > .mamt { text-align: right; white-space: nowrap; }
+/* a table narrower than 480px shows whole dollars (the exact cents stay for a screen reader, and in the details), so the
+   three amount columns don't crowd; columns sized for the form shown (--mww) */
+.mtwrap { container-type: inline-size; }
+.ma-w { display: none; }
+@container (max-width: 479px) {
+  .mtable { --mwc: var(--mww, var(--mw)); }
+  .mtable .ma-w { display: inline; }
+  .mtable .ma-x { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
 .mrow > .mname { text-align: left; overflow-wrap: break-word; min-width: 0; }
 .mrow > .mrsub { grid-column: 1 / -1; margin-top: 1px; }
 .mrowbtn > .mname { position: relative; }
@@ -1906,7 +1920,7 @@ button.mrow:hover { background-color: var(--secondary-background-color); }
 .msortar { font-size: .8em; }
 @container (min-width: 600px) { .mtable, .mtable > .mrow { column-gap: 20px; } }
 /* a narrow popup with big amounts: the name gets its own line and the three amounts share the line under it */
-@container (max-width: 420px) { .mtable.mwide, .mtable.mwide > .mrow { grid-template-columns: repeat(3, minmax(0, 1fr)); } .mwide > .mrow > .mname { grid-column: 1 / -1; } }
+@container (max-width: 420px) { .mtable.mwidew, .mtable.mwidew > .mrow { grid-template-columns: repeat(3, minmax(0, 1fr)); } .mwidew > .mrow > .mname { grid-column: 1 / -1; } }
 /* very narrow (large text on a phone): always stacked, and an amount may wrap rather than push the popup sideways */
 @container (max-width: 300px) { .mtable.mtable, .mtable.mtable > .mrow { grid-template-columns: repeat(3, minmax(0, 1fr)); } .mtable > .mrow > .mname { grid-column: 1 / -1; } .mtable > .mrow > .mamt { white-space: normal; overflow-wrap: anywhere; } }
 .mdrill { margin: 0 0 4px .45em; padding: 2px 0 6px .65em; border-left: 2px solid var(--divider-color); border-bottom: 1px solid var(--divider-color); }

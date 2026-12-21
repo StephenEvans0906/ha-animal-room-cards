@@ -42,7 +42,7 @@ async function boot(lists, { now = "2026-12-21T12:00:00", pro = null, gate = fal
     label: () => sq(R.querySelector(".mlabel").textContent),
     sum: () => (R.querySelector(".msum") ? R.querySelector(".msum").textContent.replace(/\s+/g, "") : null),
     count: () => sq(R.querySelector(".mcount") && R.querySelector(".mcount").textContent),
-    rows: () => [...R.querySelectorAll(".mbody .mtable .mrow:not(.mthead)")].map((r) => [...r.children].map((c) => sq(c.textContent))),
+    rows: () => [...R.querySelectorAll(".mbody .mtable .mrow:not(.mthead)")].map((r) => [...r.children].map((c) => sq((c.querySelector(".ma-x") || c).textContent))),
     lines: () => [...R.querySelectorAll("#ov .logline")].map((l) => sq(l.textContent)),
   });
   return h;
@@ -81,11 +81,17 @@ const items = (h, key) => [...drill(h, key).querySelectorAll(".mitem")].map((x) 
       const kids = [...r.children].filter((c) => !c.classList.contains("mrsub"));
       assert.deepStrictEqual(kids.map((c) => c.className.split(" ")[0]), ["mname", "mamt", "mamt", "mamt"], sq(r.textContent));
     }
-    assert.deepStrictEqual([...head.children].map((c) => sq(c.textContent)), ["Category", "In", "Spent", "Net"]);
+    assert.deepStrictEqual([...head.children].map((c) => sq((c.querySelector(".ma-x") || c).textContent)), ["Category", "In", "Spent", "Net"]);
     // the shared template, with the amount width set once on the table from the widest amount ("−$431.10")
     const css = [...h.R.querySelectorAll("style")].map((x) => x.textContent).join("\n");
     assert.ok(/@supports \(grid-template-columns: subgrid\) \{ \.mtable \{ grid-template-columns: minmax\(0, 1fr\) repeat\(3, max-content\); \} \.mtable > \.mrow \{ grid-template-columns: subgrid; \} \}/.test(css), "every row is a subgrid of the one table grid");
-    assert.ok(/\.mrow \{ grid-column: 1 \/ -1; display: grid; grid-template-columns: minmax\(0, 1fr\) repeat\(3, var\(--mw\)\)/.test(css), "fallback: one shared template for header and rows");
+    assert.ok(/\.mrow \{ grid-column: 1 \/ -1; display: grid; grid-template-columns: minmax\(0, 1fr\) repeat\(3, var\(--mwc, var\(--mw\)\)\)/.test(css), "fallback: one shared template for header and rows");
+    // a narrow table (under 480px): whole dollars, columns sized for them (--mww), exact cents kept for a screen reader; wider gaps
+    assert.strictEqual(tbl.style.getPropertyValue("--mww"), "3em", "−$431 is about 2.84em, plus a little");
+    assert.ok(/@container \(max-width: 479px\) \{\s*\.mtable \{ --mwc: var\(--mww, var\(--mw\)\); \}\s*\.mtable \.ma-w \{ display: inline; \}/.test(css), "whole dollars under 480px");
+    assert.ok(/\.mtable \{ display: grid; grid-template-columns: minmax\(0, 1fr\); column-gap: 14px;/.test(css), "a wider gap between the amounts");
+    const net = [...tbl.querySelectorAll(".mrow:not(.mthead) > .mamt:nth-child(4)")].find((c) => c.querySelector(".ma-w"));
+    assert.ok(net && net.querySelector(".ma-w").getAttribute("aria-hidden") === "true" && /^[+−]\$\d+$/.test(net.querySelector(".ma-w").textContent) && /\.\d\d$/.test(net.querySelector(".ma-x").textContent), "both forms; the whole one hidden from a screen reader");
     assert.ok(/\.mrow > \.mamt \{ text-align: right; white-space: nowrap; \}/.test(css) && /\.mrow > \.mname \{ text-align: left;/.test(css), "names left, amounts right");
     assert.ok(/font-variant-numeric: tabular-nums/.test(css));
     assert.ok(/\.mthead \{ padding-top: 0; \} \.mthead > span \{ font-size: \.84em; \}/.test(css), "the header row keeps the rows' font size, so its em columns match");
@@ -94,9 +100,9 @@ const items = (h, key) => [...drill(h, key).querySelectorAll(".mitem")].map((x) 
     assert.ok(!rows.some((r) => /grid|--mw|width/.test(r.getAttribute("style") || "")), "no row sizes its own columns");
     // a "—" is its own right-aligned cell
     const shrimp = row(h, "Shrimp");
-    assert.deepStrictEqual([...shrimp.children].slice(0, 4).map((c) => sq(c.textContent)), ["Shrimp", "$115.50", "$40", "+$75.50"]);
+    assert.deepStrictEqual([...shrimp.children].slice(0, 4).map((c) => sq((c.querySelector(".ma-x") || c).textContent)), ["Shrimp", "$115.50", "$40", "+$75.50"]);
     const plants = row(h, "Plants");
-    assert.deepStrictEqual([...plants.children].slice(0, 4).map((c) => sq(c.textContent)), ["Plants", "$12", "—", "+$12"]);
+    assert.deepStrictEqual([...plants.children].slice(0, 4).map((c) => sq((c.querySelector(".ma-x") || c).textContent)), ["Plants", "$12", "—", "+$12"]);
   }
 
   // ---------- 2. tap a row: its entries, newest first; tap again: closed; several open ----------
@@ -160,7 +166,7 @@ const items = (h, key) => [...drill(h, key).querySelectorAll(".mitem")].map((x) 
     assert.ok(/Saved/.test(h.last()), h.last());
     assert.strictEqual(row(h, "Shrimp").getAttribute("aria-expanded"), "true", "still open after the edit");
     assert.deepStrictEqual(items(h, "Shrimp").map((x) => x.amt), ["+$70", "+$25.50", "+$30", "−$40"]);
-    assert.strictEqual(sq(row(h, "Shrimp").children[1].textContent), "$125.50", "the row total follows");
+    assert.strictEqual(sq(row(h, "Shrimp").children[1].querySelector(".ma-x").textContent), "$125.50", "the row total follows");
     // Delete in the sheet, tapped twice
     const uid = drill(h, "Shrimp").querySelectorAll("[data-mentry]")[1].dataset.mentry;
     await h.tap(`#ov .mdrill [data-mentry="${uid}"]`); await h.tap("#mentrydel"); assert.ok(h.$("mentrydel").textContent.includes("Tap Again To Delete"));
