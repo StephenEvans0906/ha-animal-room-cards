@@ -293,10 +293,12 @@ const cmps = (h) => (h.R.querySelector(".mcmps") ? [...h.R.querySelectorAll(".mc
     // the Purchase form: From
     await h.tap("#buyopen");
     assert.ok(h.$("bseller") && h.R.querySelector("#ov").textContent.includes("From (Optional)") && [...h.R.querySelectorAll("#bseller_l option")].map((o) => o.value)[0] === "Petco");
-    h.$("bwhat").value = "Sponge Filter"; h.$("bprice").value = "9"; h.$("bseller").value = "Amazon";
+    // purchases have a Platform too, offered from the one list the sales use
+    assert.ok(h.$("bplatform") && [...h.R.querySelectorAll("#bplatform_l option")].map((o) => o.value)[0] === "Club Auction" && [...h.R.querySelectorAll("#bplatform_l option")].some((o) => o.value === "eBay"));
+    h.$("bwhat").value = "Sponge Filter"; h.$("bprice").value = "9"; h.$("bseller").value = "Amazon"; h.$("bplatform").value = "eBay";
     await h.tap("#bsave"); await tick(150);
     const bought = h.st.lists.log.map((x) => P(x.description)).find((d) => d.what === "Sponge Filter");
-    assert.strictEqual(bought.seller, "Amazon"); assert.strictEqual(bought.type, "expense");
+    assert.strictEqual(bought.seller, "Amazon"); assert.strictEqual(bought.platform, "eBay"); assert.strictEqual(bought.type, "expense");
     // Edit Entry shows and saves them
     await h.tap("#moneyopen"); await h.tap('[data-mtab="txn"]');
     const row = (w) => [...h.R.querySelectorAll("#ov .mitem")].find((x) => x.textContent.includes(w));
@@ -304,19 +306,23 @@ const cmps = (h) => (h.R.querySelector(".mcmps") ? [...h.R.querySelectorAll(".mc
     assert.strictEqual(h.$("le_platform").value, "Club Auction");
     h.$("le_platform").value = "AquaBid"; await h.tap("#lesave"); await tick(150);
     assert.strictEqual(h.st.lists.log.map((x) => P(x.description)).find((d) => d.what === "Amano Shrimp").platform, "AquaBid");
+    assert.ok(sq(row("Sponge Filter").textContent).includes("Dec 21 · General · From Amazon · eBay"), "the purchase row reads like a sale's");
     row("Sponge Filter").querySelector("[data-editlog]").click(); await tick();
+    assert.strictEqual(h.$("le_platform").value, "eBay"); h.$("le_platform").value = "Whatnot";
     assert.strictEqual(h.$("le_seller").value, "Amazon"); h.$("le_seller").value = ""; await h.tap("#lesave"); await tick(150);
+    assert.strictEqual(h.st.lists.log.map((x) => P(x.description)).find((d) => d.what === "Sponge Filter").platform, "Whatnot");
     assert.ok(!("seller" in h.st.lists.log.map((x) => P(x.description)).find((d) => d.what === "Sponge Filter")), "cleared");
     // Platform group: the field first ("fb" → Facebook), the old guess from the note for older entries
     assert.strictEqual(h.M.platformOf({ platform: "fb" }), "Facebook"); assert.strictEqual(h.M.platformOf({ platform: "Petco Swap" }), "Expo / Swap");
     assert.strictEqual(h.M.platformOf({ platform: "Pet Shop Boys" }), "Store"); assert.strictEqual(h.M.platformOf({ platform: "Neighbour" }), "Neighbour", "an unknown name is kept as typed");
     assert.strictEqual(h.M.platformOf({ item: { _d: { note: "sold on facebook" } } }), "Facebook", "old entries: the guess");
     await h.tap('[data-mper="thisYear"]'); await h.tap('[data-mtab="platform"]');
-    assert.deepStrictEqual(h.rows().map((r) => r.slice(0, 2)), [["Facebook", "$72"], ["Not Recorded", "$25"], ["AquaBid", "$20"]]);
+    assert.deepStrictEqual(h.rows().map((r) => r.slice(0, 2)), [["Facebook", "$72"], ["Not Recorded", "$25"], ["AquaBid", "$20"], ["Whatnot", "—"]], "a purchase's Platform groups too");
+    assert.strictEqual(h.rows()[3][2], "$9");
     // the export: Platform and From columns
     const csv = h.card._exportData("money", "2026").text.replace(/^\uFEFF/, "").split(/\r?\n/);
     assert.strictEqual(csv[0], "Date,Kind,Tank,What,Qty,Amount $,Category,Buyer,Platform,From,Note");
-    assert.ok(csv.some((l) => l.includes(",Jamie,fb,,")) && csv.some((l) => l.includes(",Petco,")), csv.join("\n"));
+    assert.ok(csv.some((l) => l.includes(",Jamie,fb,,")) && csv.some((l) => l.includes(",Petco,")) && csv.some((l) => l.includes("Sponge Filter") && l.includes(",Whatnot,")), csv.join("\n"));
     const logCsv = h.card._exportData("log").text.replace(/^\uFEFF/, "").split(/\r?\n/)[0];
     assert.ok(logCsv.startsWith("Date,Tank,Type,What,Count,Percent,Price,Buyer,Platform,From,Category"), logCsv);
     // AGENTS.md documents the fields

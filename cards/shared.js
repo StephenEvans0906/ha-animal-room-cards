@@ -925,7 +925,7 @@ class RoomCardBase extends HTMLElement {
         const qtyHtml = cfg.showQty ? `<label>How Many${live && s.bfor ? "" : " (Optional)"}<input id="bqty" inputmode="numeric"></label>` : "";
         const priceHtml = `<label>Total Paid $<input id="bprice" inputmode="decimal" placeholder="incl. shipping/tax"></label>`;
         const liveNote = live && s.bfor ? `<div class="muted small">Adds to this ${esc(cfg.forLabel.toLowerCase())}'s livestock count.</div>` : "";
-        const srcHtml = cfg.sellers ? this._suggestHtml("bseller", "From", "Store, seller or site", cfg.sellers()) : "";
+        const srcHtml = (cfg.sellers ? this._suggestHtml("bseller", "From", "Store or seller", cfg.sellers()) : "") + (cfg.platforms ? this._suggestHtml("bplatform", "Platform", "e.g. eBay, Whatnot, AquaBid", cfg.platforms()) : "");
         return cfg.whatOptions
           ? `${forHtml}${catSelect}${whatHtml}${liveNote}<div class="row2">${qtyHtml}${priceHtml}</div>${srcHtml}<label>Note (Optional)<input id="bnote"></label>`
           : `${whatHtml}${priceHtml}${qtyHtml}${catSelect}${forHtml}<label>Note (Optional)<input id="bnote" placeholder="Note (Optional)"></label>`;
@@ -943,7 +943,7 @@ class RoomCardBase extends HTMLElement {
     if (s.modal !== "buy") return;
     // redraw (the What list depends on category and tank) without losing what is already typed
     const redraw = () => {
-      const ids = ["bwhat", "bqty", "bprice", "bseller", "bnote", "bdate"], keep = {};
+      const ids = ["bwhat", "bqty", "bprice", "bseller", "bplatform", "bnote", "bdate"], keep = {};
       ids.forEach((id) => { const el = r.getElementById(id); if (el) keep[id] = el.value; });
       // a name typed before the tank was chosen is carried over: picked if the tank has it, otherwise as a New Kind
       const typed = (keep.bwhat || "").trim();
@@ -962,7 +962,7 @@ class RoomCardBase extends HTMLElement {
       const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
       const sel = g("bwhat_sel"), price = g("bprice").replace("$", ""), cat = g("bcat") || cfg.cats[0];
       let what = sel && sel !== "__other__" ? sel : g("bwhat"), isNew = false;
-      const note = g("bnote"), date = g("bdate"), forVal = g("bfor"), qty = g("bqty"), seller = g("bseller");
+      const note = g("bnote"), date = g("bdate"), forVal = g("bfor"), qty = g("bqty"), seller = g("bseller"), platform = g("bplatform");
       if (cfg.animalMode && cat === "Animal") {
         if (!what) { this._refuse("Give The New Animal A Name"); return; }
         if (!/^\d+(\.\d+)?$/.test(price)) { this._refuse("Enter The Total Paid (0 If Free)"); return; }
@@ -993,7 +993,7 @@ class RoomCardBase extends HTMLElement {
       }
       // with the number rules, what was typed is read the same way it was checked ("1,250.50", "$12")
       const pn = this._rules() ? readNum(g("bprice"), "money", "").v : +price, qn = this._rules() ? readNum(qty, "count", "").v : (qty ? +qty : null);
-      const ok = await cfg.onSubmit({ what, price: pn, cat, forVal, qty: qn, note, date, live, isNew, seller });
+      const ok = await cfg.onSubmit({ what, price: pn, cat, forVal, qty: qn, note, date, live, isNew, seller, platform });
       if (ok) { s.modal = null; s.bcat = null; s.bfor = ""; s.bwhatSel = null; this._render(); }
     };
     r.getElementById("bsave")?.addEventListener("click", () => save());

@@ -1660,7 +1660,7 @@ class FishRoomCard extends RoomCardBase {
     });
     const moneySpends = spend.map((l) => {
       const d = l._d, t = tanksById[d.tankId];
-      return { item: l, date: d.date || "", sortKey: d.sortKey || 0, price: +d.price || 0, qty: +d.count || 0, entity: t ? t.name : "General", seller: String(d.seller || "").trim(), cat: spendCat(d, t), what: d.what || "" };
+      return { item: l, date: d.date || "", sortKey: d.sortKey || 0, price: +d.price || 0, qty: +d.count || 0, entity: t ? t.name : "General", seller: String(d.seller || "").trim(), platform: String(d.platform || "").trim(), cat: spendCat(d, t), what: d.what || "" };
     });
     const supplies = this._supList().map((d) => {
       const it = { uid: d.uid, summary: d.name }, qty = d.qty != null && d.qty !== "" && !isNaN(+d.qty) ? +d.qty : null;
@@ -1981,7 +1981,7 @@ class FishRoomCard extends RoomCardBase {
     keys.forEach((k) => f.push([k, (F_LBL_BY[ty] && F_LBL_BY[ty][k]) || (F_LBL_BY[d.type] && F_LBL_BY[d.type][k]) || (k === "cat" ? "Category" : F_LBL[k] || F_PH[k]), k === "cat" ? "select" : F_NUM.includes(k) ? "num" : ""]));
     // Money's optional fields (only in Edit Entry; the Sale and Purchase forms have them too)
     if (ty === "sale") f.push(["platform", "Platform"]);
-    if (ty === "expense" || (ty === "added" && d.price != null && d.price !== "")) f.push(["seller", "From"]);
+    if (ty === "expense" || (ty === "added" && d.price != null && d.price !== "")) f.push(["seller", "From"], ["platform", "Platform"]);
     if (d.type === "test") {
       const tk = this._tankRec(d.tankId).rec || {};
       const keys = [...new Set(wpOf(tk).map((p) => p.k).concat(Object.keys(d).filter((k) => k.startsWith("p_")).map((k) => k.slice(2))))];
@@ -2060,17 +2060,19 @@ class FishRoomCard extends RoomCardBase {
       // From (optional): who or where it was bought from, offered from earlier purchases (saved as `seller`: `source` is
       // already the entry's origin, "app" or "ha")
       sellers: () => this._moneyWords("seller"),
-      onSubmit: async ({ what, price, cat, forVal, qty, note, date, live, isNew, seller }) => {
+      // Platform (optional): the site or event it was bought through (eBay, Whatnot…), one list with the sales' (`platform`)
+      platforms: () => this._moneyPlatforms(),
+      onSubmit: async ({ what, price, cat, forVal, qty, note, date, live, isNew, seller, platform }) => {
         if (live) {
           // an animal bought for a tank is an Added entry with a price: the tank's count goes up and the money is counted
-          const a = { type: "added", tank: forVal, what, count: qty, price, extra: { cat, ...(seller ? { seller } : {}) } };
+          const a = { type: "added", tank: forVal, what, count: qty, price, extra: { cat, ...(seller ? { seller } : {}), ...(platform ? { platform } : {}) } };
           if (isNew) a.as_new = true;
           if (note) a.note = note;
           if (date && date !== todayStr()) a.date = date;
           return this._niceLog(() => this._logVia("fish_log", a, "buy", F_LOG, isNew ? ` · ${what} Added To This Tank's Livestock` : ""));
         }
         const d = { type: "expense", what, price, cat };
-        if (seller) d.extra = { seller };
+        if (seller || platform) d.extra = { ...(seller ? { seller } : {}), ...(platform ? { platform } : {}) };
         if (forVal) d.tank = forVal;
         if (qty != null) d.count = qty;
         if (note) d.note = note;
@@ -2114,6 +2116,11 @@ class FishRoomCard extends RoomCardBase {
       .forEach((d) => { const v = String(d[k]).trim(), key = v.toLowerCase(); if (v && !seen.has(key)) { seen.add(key); out.push(v); } });
     return out;
   }
+  // platforms used before (sales and purchases), then the common names not used yet
+  _moneyPlatforms() {
+    const used = this._moneyWords("platform"), seen = new Set(used.map((x) => x.toLowerCase()));
+    return used.concat(window.ARC.MONEY.PLATFORMS.filter((x) => !seen.has(x.toLowerCase())));
+  }
   _saleCfg(activeTanks) {
     return {
       hasTrade: false,
@@ -2124,7 +2131,7 @@ class FishRoomCard extends RoomCardBase {
       catFor: (id, what) => catFor(activeTanks.find((x) => x.id === id), what),
       whatOptions: (id) => ((activeTanks.find((x) => x.id === id) || {}).livestock || []).map((x) => x.name),
       // Platform (optional): where it was sold, offered from earlier sales and the common names (saved as `platform`)
-      platforms: () => this._moneyWords("platform").concat(window.ARC.MONEY.PLATFORMS),
+      platforms: () => this._moneyPlatforms(),
       onSubmit: async ({ what, isNew, qty, price, buyer, cat, forVal, note, date, platform }) => {
         if (!what) { this._refuse("Say What You Sold"); return false; }
         if (qty === 0) { this._refuse("How Many Must Be At Least 1"); return false; }
