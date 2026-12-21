@@ -519,7 +519,8 @@ class IsopodRoomCard extends RoomCardBase {
       if (el.dataset.q === "Misted & Fed") this._tendBin(b.summary, true);
       else this._logVia("isopod_log", { species: b.summary, event: el.dataset.q }, b.summary, I_LOG);
     }));
-    r.getElementById("ev")?.addEventListener("change", (e) => { s.ev = e.target.value; this._render(); });
+    // a new kind of entry starts clean (only the date is kept)
+    r.getElementById("ev")?.addEventListener("change", (e) => { s.ev = e.target.value; this._skipIds = /^(qty|fnote)$/; this._render(); });
     r.getElementById("logbtn")?.addEventListener("click", () => this._logForm(b));
   }
 }

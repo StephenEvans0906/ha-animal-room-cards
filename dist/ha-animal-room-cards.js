@@ -4066,7 +4066,8 @@ class ReptileRoomCard extends RoomCardBase {
         const pc = a.preyChk; if (pc) { const pct = (pc.preyG / +v) * 100; this._toast(`Prey ${+pc.preyG.toFixed(1)} g is now ${pct.toFixed(1)}% of ${+v} g (target ${pc.lo}–${pc.hi}%)${pct < pc.lo ? ": time to step up" : pct > pc.hi ? ": above target" : ""}`); }
       }
     });
-    r.getElementById("ev")?.addEventListener("change", (e) => { s.ev = e.target.value; this._render(); });
+    // a new kind of entry starts clean (only the date is kept)
+    r.getElementById("ev")?.addEventListener("change", (e) => { s.ev = e.target.value; s.fpick = null; this._skipIds = /^(fg|fprey|fpick|fq|fnote)$/; this._render(); });
     r.getElementById("fpick")?.addEventListener("change", (e) => { s.fpick = e.target.value; });
     r.querySelectorAll("[data-hrs]").forEach((el) => el.addEventListener("click", () => { s.histHrs = +el.dataset.hrs; this._render(); }));
     r.getElementById("logbtn")?.addEventListener("click", async () => {
@@ -4622,6 +4623,8 @@ function searchModel(model, query, fmt) {
   return out;
 }
 window.ARC.searchModel = searchModel;
+// a new kind of entry in Log Something starts clean: every box but the date is drawn fresh (not refilled from the last kind)
+const F_NEW_EV = /^(f_|fnote$)/;
 const F_LIVE = ["loss", "sale", "added", "birth", "count"]; // log types that change a livestock count
 const F_PICK_NEW = ["added", "count"]; // these can start a new kind of animal in the tank
 // money spent on animals logged with Added has no category of its own: use the tank's section
@@ -7098,9 +7101,9 @@ class FishRoomCard extends RoomCardBase {
       s.trimSel = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
       const on = s.trimSel.includes(id); el.classList.toggle("on", on); el.setAttribute("aria-pressed", String(on));
     }));
-    r.querySelector("[data-trimform]")?.addEventListener("click", () => { s.ev = "trim"; s.whatSel = null; s.trimSel = []; this._skipIds = /^f_(unit|cat)$/; this._render(); this.shadowRoot.getElementById("ev")?.scrollIntoView({ block: "center" }); });
+    r.querySelector("[data-trimform]")?.addEventListener("click", () => { s.ev = "trim"; s.whatSel = null; s.trimSel = []; this._skipIds = F_NEW_EV; this._render(); this.shadowRoot.getElementById("ev")?.scrollIntoView({ block: "center" }); });
     r.getElementById("f_tdosed")?.addEventListener("change", (e) => { s.tDosed = !!e.target.checked; });
-    r.getElementById("ev")?.addEventListener("change", (e) => { s.ev = e.target.value; s.tDosed = null; s.whatSel = null; s.trimSel = []; s.fcatSet = false; s.catOpen = false; this._skipIds = /^f_(unit|cat)$/; this._render(); });
+    r.getElementById("ev")?.addEventListener("change", (e) => { s.ev = e.target.value; s.tDosed = null; s.whatSel = null; s.trimSel = []; s.fcatSet = false; s.catOpen = false; this._skipIds = F_NEW_EV; this._render(); });
     // the category follows the animal picked until it is set by hand
     r.getElementById("f_cat")?.addEventListener("change", () => { s.fcatSet = true; });
     r.getElementById("f_catchg")?.addEventListener("click", () => { s.catOpen = true; this._skipIds = /^f_cat$/; this._render(); });
@@ -7162,7 +7165,7 @@ class FishRoomCard extends RoomCardBase {
       return this._logVia("fish_log", d, key, F_LOG);
     });
     // treatment course: the Treat button opens the Log form on Treatment; Dosed Today / End Course log against the course's id
-    r.querySelectorAll("[data-treat]").forEach((el) => el.addEventListener("click", () => { s.ev = "treat"; s.tDosed = null; s.whatSel = null; this._skipIds = /^f_(unit|cat)$/; this._render(); const f = this.shadowRoot.getElementById("f_what"); if (f) f.focus(); }));
+    r.querySelectorAll("[data-treat]").forEach((el) => el.addEventListener("click", () => { s.ev = "treat"; s.tDosed = null; s.whatSel = null; this._skipIds = F_NEW_EV; this._render(); const f = this.shadowRoot.getElementById("f_what"); if (f) f.focus(); }));
     quick("tdose", (el) => {
       const x = t.treatRun.find((y) => y.id === el.dataset.tdose); if (!x) return false;
       const d = { ...base, type: "dose", what: x.what, extra: { treat: x.id } };
@@ -7175,8 +7178,8 @@ class FishRoomCard extends RoomCardBase {
       return this._logVia("fish_log", { ...base, type: "note", note: last ? `Finished ${x.what}` : `Ended ${x.what} Early`, extra: { treatEnd: x.id } }, key, F_LOG, "", "✅ Course Ended");
     });
     // no regular dose set up: 🧪 Dosed opens the Log form on Dose (a product is needed)
-    r.querySelectorAll("[data-doseform]").forEach((el) => el.addEventListener("click", () => { s.ev = "dose"; s.whatSel = null; this._skipIds = /^f_(unit|cat)$/; this._render(); this.shadowRoot.getElementById("ev")?.scrollIntoView({ block: "center" }); const f = this.shadowRoot.getElementById("f_what"); if (f) f.focus(); }));
-    r.querySelectorAll("[data-test]").forEach((el) => el.addEventListener("click", () => { s.ev = "test"; s.whatSel = null; this._skipIds = /^f_(unit|cat)$/; this._render(); const f = this.shadowRoot.querySelector("[id^=f_p_]"); if (f) f.focus(); }));
+    r.querySelectorAll("[data-doseform]").forEach((el) => el.addEventListener("click", () => { s.ev = "dose"; s.whatSel = null; this._skipIds = F_NEW_EV; this._render(); this.shadowRoot.getElementById("ev")?.scrollIntoView({ block: "center" }); const f = this.shadowRoot.getElementById("f_what"); if (f) f.focus(); }));
+    r.querySelectorAll("[data-test]").forEach((el) => el.addEventListener("click", () => { s.ev = "test"; s.whatSel = null; this._skipIds = F_NEW_EV; this._render(); const f = this.shadowRoot.querySelector("[id^=f_p_]"); if (f) f.focus(); }));
     r.querySelectorAll("[data-wp]").forEach((el) => el.addEventListener("click", () => { s.wparam = el.dataset.wp; this._render(); }));
     const submitLog = async (forced) => {
       const v = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
@@ -8381,7 +8384,8 @@ class IsopodRoomCard extends RoomCardBase {
       if (el.dataset.q === "Misted & Fed") this._tendBin(b.summary, true);
       else this._logVia("isopod_log", { species: b.summary, event: el.dataset.q }, b.summary, I_LOG);
     }));
-    r.getElementById("ev")?.addEventListener("change", (e) => { s.ev = e.target.value; this._render(); });
+    // a new kind of entry starts clean (only the date is kept)
+    r.getElementById("ev")?.addEventListener("change", (e) => { s.ev = e.target.value; this._skipIds = /^(qty|fnote)$/; this._render(); });
     r.getElementById("logbtn")?.addEventListener("click", () => this._logForm(b));
   }
 }
