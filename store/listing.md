@@ -46,7 +46,7 @@ Made by a fish keeper with a room full of shrimp racks, for anyone with more tha
 ## Graphics in this folder
 - icon-512.png (512×512, app icon)
 - feature-graphic.png (1024×500)
-- Phone screenshots (1080×1920), in `store/screenshots/`: 1-tanks, 2-quick-actions, 3-livestock-tests, 4-shrimp-racks, 5-money, 6-dimensions, 7-log-sale
+- Phone screenshots (1080×1920), in `store/screenshots/`: 1-tanks, 2-quick-actions, 3-livestock-tests, 4-equipment, 5-money, 6-breakdown, 7-orders, 8-sale (made by `node scripts/store-shots.js`)
 
 ## Data safety form (answers)
 - Does the app collect or share user data? **No.** (All data stays on the device. The optional Home Assistant

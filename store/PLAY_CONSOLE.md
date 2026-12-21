@@ -9,7 +9,7 @@ Key facts: app "Siphon: Aquarium & Fish Tank" (shows as "Siphon" on phones), pac
 1. **Developer account.** You need a Google Play developer account (one-time fee, identity verification). A personal account created after November 2023 must run a closed test first (see section 6).
 2. **Upload key.** Run `bash scripts/make-upload-key.sh` once. It stores the upload key as three GitHub secrets (`UPLOAD_KEYSTORE_B64`, `UPLOAD_KEYSTORE_PASSWORD`, `UPLOAD_KEY_ALIAS`) and never shows it. You can keep a private copy with `KEEP_COPY=1`; never commit it.
 3. **Bundle.** On GitHub open the repo, then Actions, then **play**, then **Run workflow**. For the closed test, tick **Pro for everyone** (testers get Pro free). When it goes green, download `siphon.aab` from https://github.com/StephenEvans0906/ha-animal-room-cards/releases/tag/play-latest (under Assets).
-4. **Graphics.** Open the repo's `store/` folder: `icon-512.png`, `feature-graphic.png`, and the seven phone screenshots in `store/screenshots/` (1-tanks, 2-quick-actions, 3-livestock-tests, 4-shrimp-racks, 5-money, 6-dimensions, 7-log-sale).
+4. **Graphics.** Open the repo's `store/` folder: `icon-512.png`, `feature-graphic.png`, and the eight phone screenshots in `store/screenshots/` (1-tanks, 2-quick-actions, 3-livestock-tests, 4-equipment, 5-money, 6-breakdown, 7-orders, 8-sale). To remake them after the app changes, run `node scripts/store-shots.js` (made-up data, fixed date, Pro on).
 5. Play App Signing is used. Google keeps the real app signing key; your upload key only proves uploads are yours. Accept Play App Signing when asked.
 
 ## 1. Create The App
@@ -52,7 +52,7 @@ Open **Grow users**, then **Store presence**, then **Main store listing**.
 - **Full description (4000):** paste the whole "Full Description" block from `store/listing.md`, starting "Siphon keeps the whole fish room in one place..." through "...for anyone with more than one tank."
 - **App icon:** upload `icon-512.png`.
 - **Feature graphic:** upload `feature-graphic.png` (1024x500).
-- **Phone screenshots:** upload all seven from `store/screenshots/`, in order 1 to 7 (at least 2 are required).
+- **Phone screenshots:** upload all eight from `store/screenshots/`, in order 1 to 8 (at least 2 are required, up to 8 allowed).
 - Tablet screenshots are optional; skip for now.
 - Under **Store settings** (or in the listing page): **Category:** Lifestyle (Tools is also fine); **Tags:** aquarium, fish, pets. **Contact details:** siphon.app.help@gmail.com (required), website optional.
 - Choose **Save**.
