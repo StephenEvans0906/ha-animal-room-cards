@@ -6810,7 +6810,10 @@ class FishRoomCard extends RoomCardBase {
       const ph = (f) => (F_PH_BY[ev] && F_PH_BY[ev][f]) || F_PH[f];
       const usePick = F_PICK.includes(ev);
       const otherLbl = F_PICK_NEW.includes(ev) ? "➕ New Kind" : "Something Else";
-      const lsNames = t.livestock.map((x) => x.name);
+      // the tank's animals, the ones still there first (a row at 0 last, marked "(0)"), and the first one still there picked:
+      // picking the first row even when it was at 0 (an emptied "Shrimp") put a Count on the wrong row, so only the Estimate moved
+      const lsLive = t.livestock.filter((x) => !zeroRow(x)).map((x) => x.name), lsGone = t.livestock.filter((x) => zeroRow(x)).map((x) => x.name);
+      const lsNames = lsLive.concat(lsGone);
       const actPl = Array.isArray(t.plants2) ? t.plants2.filter((p) => !p.gone) : [];
       const trimSel = (s.trimSel || []).filter((id) => actPl.some((p) => p.id === id));
       // the category this animal was logged with last time (any tank), if any
@@ -6823,7 +6826,7 @@ class FishRoomCard extends RoomCardBase {
       const ctl = (f) => {
         if (f === "unit") return `<select id="f_unit" aria-label="Unit"><option value="">Unit</option>${(ev === "dose" || ev === "treat" ? DOSE_UNITS : FEED_UNITS).map((u) => `<option>${esc(u)}</option>`).join("")}</select>`;
         if (f === "cat") { const def = ev === "expense" ? (t.group === "Shrimp" ? "Shrimp" : "Supplies") : catPick || catFor(t, selVal && selVal !== "__other__" ? selVal : ""); return `<select id="f_cat">${(ev === "expense" ? EXP_CATS : CATS).map((c) => `<option ${c === def ? "selected" : ""}>${c}</option>`).join("")}</select>`; }
-        if (f === "what" && usePick) return `<select id="f_what_sel">${lsNames.map((n) => `<option value="${esc(n)}" ${n === selVal ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__other__" ${selVal === "__other__" ? "selected" : ""}>${otherLbl}</option></select>${selVal === "__other__" ? `<input id="f_what" maxlength="200" aria-label="${esc(lbl(f))} (New Name)" placeholder="${esc(ph(f))}">` : ""}`;
+        if (f === "what" && usePick) return `<select id="f_what_sel">${selVal === "" ? `<option value="" selected disabled>Choose…</option>` : ""}${lsNames.map((n) => `<option value="${esc(n)}" ${n === selVal ? "selected" : ""}>${esc(n)}${lsGone.includes(n) ? " (0)" : ""}</option>`).join("")}<option value="__other__" ${selVal === "__other__" ? "selected" : ""}>${otherLbl}</option></select>${selVal === "__other__" ? `<input id="f_what" maxlength="200" aria-label="${esc(lbl(f))} (New Name)" placeholder="${esc(ph(f))}">` : ""}`;
         return `<input id="f_${f}" ${F_NUM.includes(f) ? 'inputmode="decimal"' : ""} ${f === "what" ? 'list="whatlist"' : ""} placeholder="${esc(exPh(f))}">`;
       };
       // an animal picked from the tank: its category is known (the one used for it before, else a good guess), so it isn't asked;
@@ -7186,6 +7189,7 @@ class FishRoomCard extends RoomCardBase {
       const ev = s.ev || "note";
       const d = { ...base, type: ev };
       const usePick = F_PICK.includes(ev);
+      if (usePick && r.getElementById("f_what_sel") && !v("f_what_sel")) { this._toast("⚠️ Choose Which Animals"); r.getElementById("f_what_sel").focus(); return; }
       for (const f of F_FIELDS[ev] || []) {
         const val = f === "what" && usePick ? (v("f_what_sel") === "__other__" ? v("f_what") : v("f_what_sel")) : v(`f_${f}`);
         if (!val) continue;
