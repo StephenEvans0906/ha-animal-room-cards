@@ -321,6 +321,12 @@ const MONEY = {
   },
   // "Missing: Price · Category" and any other note ("On Order 31 Days")
   needsText(list) { const miss = list.filter((x) => !/^On Order/.test(x)), other = list.filter((x) => /^On Order/.test(x)); return [miss.length ? `Missing: ${miss.join(" · ")}` : "", ...other].filter(Boolean).join(" · "); },
+  // a breakdown sorted by a column: "name" (A→Z when asc) or "in" | "spent" | "net"; ties keep the activity order
+  sortRows(rows, k, dir) {
+    const sign = dir === "asc" ? 1 : -1;
+    const val = (r) => (k === "name" ? MONEY.fold(r.key ? r.name : "") : r[k]);
+    return rows.map((r, i) => [r, i]).sort(([a, i], [b, j]) => { const x = val(a), y = val(b); const c = k === "name" ? (!x && y ? 1 : x && !y ? -1 : x.localeCompare(y)) : x - y; return (c ? sign * c : 0) || i - j; }).map(([r]) => r);
+  },
   // the item name as a key (Group By Item): trimmed, case and accents folded
   itemKey(e) { return MONEY.fold(String((e && e.what) || "").trim().replace(/\s+/g, " ")); },
   // an online order on a purchase: "open" | "arrived" | "cancelled" | ""
@@ -771,7 +777,7 @@ class RoomCardBase extends HTMLElement {
     if (!this._proYears() && !MONEY.free(per, today)) per = MONEY.preset("thisMonth", today);
     // a remembered In / Out filter opens as All: the filter is kept only while the popup is open
     const tab = typeof v.tab === "string" ? (v.tab === "sales" || v.tab === "buys" ? "txn" : v.tab) : "cat";
-    return { moneyPer: per, moneyTab: tab, moneyQ: "", moneySaleN: 20, moneyBuyN: 20, moneyTxnN: 20, moneyOpen: [], moneyOpenN: {}, moneySheet: false, moneyEntry: null, moneyAttn: false, moneyRename: null, moneySettings: false, moneyOrders: false };
+    return { moneyPer: per, moneyTab: tab, moneyQ: "", moneySaleN: 20, moneyBuyN: 20, moneyTxnN: 20, moneyOpen: [], moneyOpenN: {}, moneySheet: false, moneyEntry: null, moneyAttn: false, moneyRename: null, moneySettings: false, moneyOrders: false, moneySort: null };
   }
   // open the popup on one entry (Search): its month, on the Sales or Purchases list
   _moneyFocusOn(d, isSale) {
@@ -1002,7 +1008,11 @@ class RoomCardBase extends HTMLElement {
 
     let bodyHtml = "";
     if (view === "group") {
-      const rows = MONEY.breakdown(sales, spends, per, tab);
+      const rows0 = MONEY.breakdown(sales, spends, per, tab);
+      // tap a column heading to sort by it: In / Spent / Net highest first, then lowest first, then back to by activity;
+      // the name A→Z, Z→A, then back. Kept while the popup is open (also across Group By)
+      const so = s.moneySort && ["name", "in", "spent", "net"].includes(s.moneySort.k) ? s.moneySort : null;
+      const rows = so ? MONEY.sortRows(rows0, so.k, so.dir) : rows0;
       const noneName = { buyer: "Not Recorded", platform: "Not Recorded", item: "Unnamed" }[tab] || "General";
       // one shared column template for the header and every row: the three amount columns are as wide as the widest amount
       const cells = (r) => [r.nIn ? fmtMoney(r.in) : "—", r.hasSpent ? fmtMoney(r.spent) : "—", signMoney(r.net)];
@@ -1021,8 +1031,12 @@ class RoomCardBase extends HTMLElement {
         return `<button class="mrow mrowbtn" data-mgrp="${esc(r.key)}" aria-expanded="${on}"${on ? ` aria-controls="mgrp${i}"` : ""}>${inner}</button>${on ? this._moneyDrillHtml(`mgrp${i}`, MONEY.entries(sales, spends, per, tab, r.key), r.key, tab, logEid, r.key ? r.name : noneName) : ""}`;
       };
       const head = esc(groups.find(([k]) => k === tab)[1]);
+      const sortHead = (k, label, cls) => {
+        const on = so && so.k === k, dir = on ? so.dir : "";
+        return `<span class="${cls}" role="columnheader" aria-sort="${dir === "asc" ? "ascending" : dir === "desc" ? "descending" : "none"}"><button class="mthb" data-msort="${k}" aria-label="Sort By ${label}">${label}${on ? `<span class="msortar" aria-hidden="true">${dir === "asc" ? " ▲" : " ▼"}</span>` : ""}</button></span>`;
+      };
       const whoNote = tab !== "buyer" ? "" : hasSource ? "Purchases are listed by From when it is filled in." : "Purchases don't record who they were from, so Who shows sales only.";
-      bodyHtml = rows.length ? `<div class="mtable${drill ? " mdrillon" : ""}${mw > 4.5 ? " mwide" : ""}" style="--mw:${mw}em"><div class="mrow mthead muted"><span class="mname">${head}</span><span class="mamt">In</span><span class="mamt">Spent</span><span class="mamt">Net</span></div>${rows.map(rowHtml).join("")}</div>${whoNote ? `<div class="muted small" style="margin-top:6px">${whoNote}</div>` : ""}`
+      bodyHtml = rows.length ? `<div class="mtable${drill ? " mdrillon" : ""}${mw > 4.5 ? " mwide" : ""}" style="--mw:${mw}em"><div class="mrow mthead muted" role="row">${sortHead("name", head, "mname")}${sortHead("in", "In", "mamt")}${sortHead("spent", "Spent", "mamt")}${sortHead("net", "Net", "mamt")}</div>${rows.map(rowHtml).join("")}</div>${whoNote ? `<div class="muted small" style="margin-top:6px">${whoNote}</div>` : ""}`
         // an empty period already says so under the totals; otherwise this grouping just has nothing (Who without buyers)
         : pSales.length + pSpends.length ? `<div class="muted">Nothing To Show By ${head}</div>` : "";
       // a card's own By section (Reptiles: food and freezer costs) is worked out over all years: say so when a period is picked
@@ -1598,6 +1612,13 @@ class RoomCardBase extends HTMLElement {
       r.getElementById("mattnclear")?.addEventListener("click", () => { s.moneyAttn = false; this._render(); });
       r.getElementById("mordersclear")?.addEventListener("click", () => { s.moneyOrders = false; this._render(); });
       // a row opens its details under it; tapping it again closes them (one open at a time)
+      // sorting the breakdown: a new column starts highest first (the name A→Z), then the other way, then back to by activity
+      r.querySelectorAll("[data-msort]").forEach((el) => el.addEventListener("click", () => {
+        const k = el.dataset.msort, cur = s.moneySort && s.moneySort.k === k ? s.moneySort.dir : "";
+        const first = k === "name" ? "asc" : "desc", second = first === "asc" ? "desc" : "asc";
+        s.moneySort = !cur ? { k, dir: first } : cur === first ? { k, dir: second } : null;
+        this._render();
+      }));
       r.getElementById("msettings")?.addEventListener("click", () => { s.moneySettings = !s.moneySettings; this._render(); });
       // Rename (Group By Item): the new name, then "Rename N Entries From X To Y?"
       r.querySelectorAll("[data-mrename]").forEach((el) => el.addEventListener("click", () => { s.moneyRename = { key: el.dataset.mrename, step: "edit", to: null }; this._wantFocus = { sel: "#mrnto", at: Date.now() }; this._render(); }));
@@ -1841,6 +1862,11 @@ button.mrow:hover { background-color: var(--secondary-background-color); }
 .mrowbtn > .mname, .mrowbtn > .mrsub, .mdrillon > .mthead > .mname { padding-left: 1.1em; }
 /* the header row keeps the rows' font size (the fallback columns are in em) and shrinks its labels instead */
 .mthead { padding-top: 0; } .mthead > span { font-size: .84em; }
+/* the column headings sort the breakdown */
+.mthb { font: inherit; color: inherit; background: none; border: 0; padding: 4px 0; margin: 0; cursor: pointer; min-height: 32px; width: 100%; text-align: inherit; white-space: nowrap; }
+.mthead > .mamt > .mthb { text-align: right; } .mthead > .mname > .mthb { text-align: left; }
+.mthead > [aria-sort="ascending"] > .mthb, .mthead > [aria-sort="descending"] > .mthb { color: var(--primary-text-color); font-weight: 600; }
+.msortar { font-size: .8em; }
 @container (min-width: 600px) { .mtable, .mtable > .mrow { column-gap: 20px; } }
 /* a narrow popup with big amounts: the name gets its own line and the three amounts share the line under it */
 @container (max-width: 420px) { .mtable.mwide, .mtable.mwide > .mrow { grid-template-columns: repeat(3, minmax(0, 1fr)); } .mwide > .mrow > .mname { grid-column: 1 / -1; } }
