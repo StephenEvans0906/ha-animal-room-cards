@@ -3012,6 +3012,43 @@ Object.assign(ARC, {
   // args: {id, changes: {field: value, null = remove}, summary?}
   // One half of a Move: a new count or date goes to both halves in one save (both tanks recounted); its tank, type or animal
   // can't be changed (delete the move and move again). A half whose other half is missing is edited alone (result.lone).
+  // Edit Entry giving an Added / Count another animal (or tank): which row it then counts on. The choices: rename the row
+  // this entry made (it keeps its id, photos and history: "Delhezi" was really "Endlicher's Bichir"), a new row of the new
+  // name, or an existing row of the tank (only ever picked by hand, or by its exact name: a merely similar name such as
+  // "Bichir (Fettuccine)" for "Endlicher's Bichir" never takes it). args {id, what, tankId, type?}.
+  // → {show, from (the row it is on now, same tank only), made, opts: [[value, label]], def}; value "rename", "new" or a row name.
+  // A row "made" by the entry: its fx says so, or (an old / voice entry with no fx) no other entry counts on that row and
+  // the row has exactly what the entry put there.
+  function editRowInfo(lists, args = {}) {
+    const a = args || {}, none = { show: false, from: null, made: false, opts: [], def: null };
+    const it = items(lists, "log").find((x) => given(a.id) && str((parse(x.description) || {}).id) === str(a.id));
+    const e = it ? parse(it.description) || {} : null;
+    const type = given(a.type) ? str(a.type) : e && e.type, what = cleanName(a.what);
+    if (!e || !(type === "added" || type === "count") || !LIVE_TYPES.includes(e.type) || !what) return none;
+    const oldTid = isObj(e.fx) && given(e.fx.tank) ? e.fx.tank : e.tankId, tid = given(a.tankId) ? a.tankId : e.tankId;
+    if (!given(tid) || (what === str(e.what) && str(tid) === str(e.tankId))) return none;
+    const ti = items(lists, "tanks").find((x) => str((parse(x.description) || {}).id) === str(tid)); if (!ti) return none;
+    const t = parse(ti.description) || {}, ls = (Array.isArray(t.livestock) ? t.livestock : []).filter(isObj);
+    const same = given(oldTid) && str(oldTid) === str(tid), gone = Array.isArray(t.gone) && t.gone.includes(str(e.id));
+    const others = items(lists, "log").filter((x) => x !== it).map((x) => parse(x.description)).filter(isObj);
+    const from = same && !gone ? rowOf(e, ls) : null, row = from ? ls.find((x) => str(x.name) === from) : null;
+    const made = !!row && madeBy(e, t, row, others);
+    const ex = rowIndex(ls, what), exact = ex >= 0 ? str(ls[ex].name) : null;
+    const opts = [];
+    if (made && (!exact || exact === from)) opts.push(["rename", `Rename This Row To ${what}`]);
+    if (!exact) opts.push(["new", `New Row: ${what}`]);
+    if (row) opts.push([from, `Keep On ${from}`]);
+    for (const x of ls) if (str(x.name) !== from) opts.push([str(x.name), `Add To ${str(x.name)}`]);
+    const def = exact && exact !== from ? exact : made ? "rename" : exact || "new";
+    return { show: true, from, made, opts, def };
+  }
+  const madeBy = (e, t, row, others) => {
+    if (isObj(e.fx) && e.fx.made) return true;
+    if (isObj(e.fx) && given(e.fx.row)) return false; // it was counted onto a row that was there already
+    if (rowLog(others, t, str(row.name)).length) return false;
+    const n = countOf(row.count);
+    return n !== null && given(e.count) && n === toInt(e.count);
+  };
   function fishEdit(lists, args = {}, opts = {}) {
     const a = args || {};
     const it = items(lists, "log").find((x) => given(a.id) && str((parse(x.description) || {}).id) === str(a.id));
@@ -3051,13 +3088,23 @@ Object.assign(ARC, {
     if (Object.prototype.hasOwnProperty.call(ch, "date") && !validDate(str(e2.date))) return { result: { ok: false, error: `⚠️ Not A Real Date: ${str(e2.date)}` }, ops: [] };
     const live = LIVE_TYPES.includes(e.type) || LIVE_TYPES.includes(e2.type);
     const oldTid = isObj(e.fx) && given(e.fx.tank) ? e.fx.tank : e.tankId;
-    let retarget = false, wake = false;
+    let retarget = false, wake = false, pick = null;
     if (live) {
       const moved = Object.prototype.hasOwnProperty.call(ch, "tankId") && str(ch.tankId) !== str(e.tankId);
       retarget = moved || (Object.prototype.hasOwnProperty.call(ch, "what") && str(ch.what) !== str(e.what));
       // an entry that counted on no row because it changed no number (no count, a Loss of 0, or another type such as a Note)
       // and now does: it counts as if it were logged now with these values (by name; an Added / Count with no row starts one)
       wake = !retarget && counts(e2) && !counts(e);
+      // an Added / Count given another animal or tank: the row it goes to (args.into, else the same default Edit Entry shows)
+      if (retarget && (e2.type === "added" || e2.type === "count") && given(e2.what)) {
+        const info = editRowInfo(lists, { id: e.id, what: e2.what, tankId: e2.tankId, type: e2.type });
+        if (info.show) {
+          const v = given(a.into) ? str(a.into) : info.def;
+          if (!info.opts.some(([k]) => k === v)) return { result: { ok: false, error: v === "new" || v === "rename" ? `⚠️ ${str(e2.what)} Is Already A Row: Choose It Under Row` : `⚠️ No ${v} Row To Add To` }, ops: [] };
+          pick = v === "rename" ? { mode: "rename", from: info.from } : v === "new" ? { mode: "new", from: info.from } : { mode: "row", name: v, from: info.from };
+          if (pick.mode === "rename") retarget = false; // the entry stays on its row; the row takes the new name
+        }
+      }
       if (moved) e2.fx = given(e2.tankId) ? { tank: e2.tankId } : {};
       else if (wake) e2.fx = given(e2.tankId) ? { tank: e2.tankId } : {};
       if (retarget || wake) { delete e2.row; delete e2.rid; if (isObj(e2.fx)) { e2.fx = { ...e2.fx }; delete e2.fx.row; delete e2.fx.made; delete e2.fx.to; delete e2.fx.from; } }
@@ -3069,6 +3116,7 @@ Object.assign(ARC, {
       }
     }
     const ops = [{ op: "update", list: "log", uid: it.uid, ...(given(a.summary) ? { rename: str(a.summary) } : {}), description: "" }];
+    let renamed = null, madeGone = null;
     if (live) {
       const tankItems = items(lists, "tanks");
       const others = items(lists, "log").filter((x) => x !== it).map((x) => parse(x.description)).filter(isObj);
@@ -3076,7 +3124,18 @@ Object.assign(ARC, {
       const newTid = isObj(e2.fx) && given(e2.fx.tank) ? e2.fx.tank : e2.tankId;
       for (const tid of [...new Set([oldTid, newTid].filter(given).map(String))]) {
         const ti = tankItems.find((x) => str((parse(x.description) || {}).id) === tid); if (!ti) continue;
-        let t = parse(ti.description); const ls = Array.isArray(t.livestock) ? t.livestock : [];
+        let t = parse(ti.description); let ls = Array.isArray(t.livestock) ? t.livestock : [];
+        const ls0 = ls;
+        if (pick && pick.mode === "rename" && tid === str(oldTid)) {
+          // the row this entry made takes the new name (its id, photos and the rest stay; the old name is kept in base.names)
+          const row0 = ls.find((x) => isObj(x) && str(x.name) === pick.from);
+          if (row0) {
+            const b = ensureBase(row0, t, others.concat([e]), now), to = str(e2.what);
+            const base = { ...b, names: [...new Set([...(Array.isArray(b.names) ? b.names : []), pick.from])].filter((nm) => nm !== to) };
+            ls = ls.map((x) => (x === row0 ? { ...x, name: to, base } : x)); t = { ...t, livestock: ls };
+            e2.row = to; e2.rid = base.rid; renamed = { from: pick.from, to };
+          }
+        }
         const ungone = retarget && Array.isArray(t.gone) && t.gone.includes(str(e.id));
         if (ungone) t = { ...t, gone: t.gone.filter((x) => x !== str(e.id)) };
         const names = new Set();
@@ -3089,6 +3148,7 @@ Object.assign(ARC, {
         if (onTank(e2, t.id) && LIVE_TYPES.includes(e2.type) && !orphan) {
           // a new animal / tank: by name, not by an old claim; otherwise the row the entry was on (a type-only edit keeps it there)
           let r = retarget || wk ? rowOf({ ...e2, id: undefined, fx: undefined, source: undefined, rid: undefined, row: undefined }, ls) : names.size ? [...names][0] : rowOf(e2, ls);
+          if (pick && pick.mode === "row") r = pick.name; else if (pick && pick.mode === "new") r = null;
           if (!r || !ls.some((x) => isObj(x) && str(x.name) === r)) {
             // woken (now counted) with no row of its name: as logging it would, an Added / Count starts its row, anything else
             // is just saved
@@ -3146,15 +3206,20 @@ Object.assign(ARC, {
             if (hit) return { result: { ok: false, error: `Only ${hit.at} ${name} On ${str(hit.o.date)} For The Later ${hit.o.move === "out" ? "Moved Out" : LABEL[hit.o.type]} Of ${toInt(hit.o.count)}` }, ops: [] };
           }
           const live = rl.filter((o) => !(Array.isArray(base.ids) && base.ids.includes(str(o.id))));
-          if (base.made && !live.length && !base.text) { nls = nls.filter((x) => x !== row); continue; } // a row its entries made, none left: it goes
+          // a row its entries made, none left: it goes (also an older row this very entry made, moved to another row)
+          if ((base.made || (pick && pick.mode !== "rename" && pick.from === name && e2.row !== name && madeBy(e, t, ls.find((x) => isObj(x) && str(x.name) === name) || row, others))) && !live.length && !base.text) { nls = nls.filter((x) => x !== row); if (e2.row !== name) madeGone = name; continue; }
           const n = replayCount(base, rl);
           nls = nls.map((x) => (x === row ? { ...x, count: keepCount(x, n, rl, base), base } : x));
         }
-        if (!same(nls, ls) || ungone) ops.push({ op: "update", list: "tanks", uid: ti.uid, description: JSON.stringify(stamp({ ...t, livestock: nls }, now)) });
+        if (!same(nls, ls0) || ungone) ops.push({ op: "update", list: "tanks", uid: ti.uid, description: JSON.stringify(stamp({ ...t, livestock: nls }, now)) });
       }
     }
     ops[0].description = JSON.stringify(e2);
-    return { result: { ok: true, summary: given(a.summary) ? str(a.summary) : it.summary, id: e.id }, ops };
+    // what happened to the rows, said as it is ("Renamed Row Delhezi → Endlicher's Bichir", "Moved 1 From A To B")
+    let did = "";
+    if (renamed) did = `Renamed Row ${renamed.from} → ${renamed.to}`;
+    else if (pick && pick.from && e2.row && e2.row !== pick.from) did = `${e2.type === "count" ? "Count" : `Moved ${toInt(e2.count)}`} From ${pick.from} To ${pick.mode === "new" ? "New Row " : ""}${e2.row}${madeGone === pick.from ? ` · ${pick.from} Row Removed` : ""}`;
+    return { result: { ok: true, summary: given(a.summary) ? str(a.summary) : it.summary, id: e.id, ...(did ? { did } : {}) }, ops };
   }
 
   // ---------- recount (after a sync): every row with a baseline, from its log; only tanks whose numbers change are written ----------
@@ -3326,7 +3391,7 @@ Object.assign(ARC, {
     return result;
   }
 
-  return { stableRid, ridFor, movePartner, fishRecount, fishEdit, fishLog, fishTankUpdate, fishLogRemove, fishMove, removeRecord, runScript, applyToTank, tankEffect, revertOnTank, revertInfo, pickTank, rowIndex, moveIndex, validDate, cleanName, countOf, sortKeyFor, localDate, fmtG, fmtMoney, stamp, SCRIPTS, LIST_OF, LABEL, DATA_VERSION };
+  return { editRowInfo, stableRid, ridFor, movePartner, fishRecount, fishEdit, fishLog, fishTankUpdate, fishLogRemove, fishMove, removeRecord, runScript, applyToTank, tankEffect, revertOnTank, revertInfo, pickTank, rowIndex, moveIndex, validDate, cleanName, countOf, sortKeyFor, localDate, fmtG, fmtMoney, stamp, SCRIPTS, LIST_OF, LABEL, DATA_VERSION };
 });
 
 // Reptile Room + Fish Room cards for Home Assistant.
@@ -5220,6 +5285,8 @@ class FishRoomCard extends RoomCardBase {
   }
   // Edit Entry on a livestock entry: the script recounts the tank (the entry's old row and its new one) from the log
   async _commitEdit(eid, it, old, d, summary) {
+    // Edit Entry's Row choice is not part of the entry: it goes to fish_edit as `into`
+    const into = d.into; delete d.into;
     // a Trim's plants (plantIds) follow its What, type and tank when they're edited: the tank's plants named in What
     if (eid === F_LOG && (d.type === "trim" || old.plantIds) && ["type", "what", "tankId"].some((k) => String(old[k] ?? "") !== String(d[k] ?? ""))) {
       const tk = d.type === "trim" ? (this._model().tanksById || {})[d.tankId] : null, pl = tk && Array.isArray(tk.plants2) ? tk.plants2 : [];
@@ -5239,14 +5306,20 @@ class FishRoomCard extends RoomCardBase {
     // one half of a Move: a new count or date goes to the other half too, so its tank is recounted as well
     const tids = [...new Set([fxTank(old), d.tankId, old.move ? old.moveTank : null].filter((x) => x != null && x !== ""))];
     const before = tids.map((t) => [t, this._rowNums(t)]);
-    const res = await this._script("fish_edit", { id: old.id, changes, summary });
+    const res = await this._script("fish_edit", { id: old.id, changes, summary, ...(into ? { into } : {}) });
     if (!res.ok) return { error: this._failTxt(res.error, { dated: Object.prototype.hasOwnProperty.call(changes, "date") }) };
     const notes = res.lone ? [`Other Half Not Found In ${this._tankNameOf(old.moveTank) || "The Other Tank"}: Only This Half Changed`] : [];
+    // what happened to the rows, as fish_edit says it ("Renamed Row Delhezi → Endlicher's Bichir", "Moved 1 From A To B")
+    if (res.did) {
+      notes.push(res.did);
+      if (/^Renamed Row /.test(res.did)) return { note: ` · ${notes.join(" · ")}` };
+    }
     const myRaw = () => { const x = this._items(F_LOG).find((y) => y.uid === it.uid); return x ? x.description : null; };
     const pushed = () => myRaw() !== it.description;
     // (with both halves of a Move changed, each number says its tank: "Kuhli Loach Now 4 In Planted 29 · Kuhli Loach Now 1 In QT 10")
     const inTank = old.move && res.partner != null && tids.length > 1;
-    for (const [t, b] of before) { const n = await this._rowsNow(t, b, { pushed, rows: [old.what, d.what], gone: true }); if (n) notes.push(inTank ? n.split(" · ").map((x) => `${x} In ${this._tankNameOf(t)}`).join(" · ") : n); }
+    for (const [t, b] of before) { const n = await this._rowsNow(t, b, { pushed, rows: [old.what, d.what, into], gone: true }); if (n) notes.push(inTank ? n.split(" · ").map((x) => `${x} In ${this._tankNameOf(t)}`).join(" · ") : n); }
+    if (res.did) { const all = notes.join(" · ").split(" · "); return { note: ` · ${all.filter((x, k) => all.indexOf(x) === k).join(" · ")}` }; }
     return { note: notes.length ? ` · ${notes.join(" · ")}` : "" };
   }
   // a refusal from the log rules ("Only 0 Neon On 2026-12-08") reads with the date as shown on screen
@@ -5393,7 +5466,7 @@ class FishRoomCard extends RoomCardBase {
     return "";
   }
   // a sale / expense saved without a category is shown (and kept) as Other
-  _editShown(k, d) { return k === "cat" && (d.cat == null || d.cat === "") ? "Other" : super._editShown(k, d); }
+  _editShown(k, d) { return k === "into" ? "" : k === "cat" && (d.cat == null || d.cat === "") ? "Other" : super._editShown(k, d); }
   // °C only in the phone app (config units_pref) with the per-phone pref set; the dashboard is always °F
   _tempUnit() {
     if (!(this._config && this._config.units_pref)) return "F";
@@ -5436,8 +5509,31 @@ class FishRoomCard extends RoomCardBase {
       const keys = [...new Set(wpOf(tk).map((p) => p.k).concat(Object.keys(d).filter((k) => k.startsWith("p_")).map((k) => k.slice(2))))];
       keys.forEach((k) => { const p = wpOf(tk).find((x) => x.k === k) || { k, name: wpNameByKey(k) }; const u = wpUnit(p); f.push([`p_${k}`, `${wpName(p)}${u ? ` (${u})` : ""}`, "num"]); });
     }
+    // an Added / Count given another animal or tank: which row it counts on (shown once What or Tank changes: _syncInto)
+    if ((ty === "added" || ty === "count") && F_LIVE.includes(d.type) && d.id != null && this._fl()) {
+      const i = f.findIndex((x) => x[0] === "what");
+      f.splice(i >= 0 ? i + 1 : f.length, 0, ["into", "Row", "select"]);
+    }
     f.push(["note", "Note"]);
     return f;
+  }
+  _fl() { const FL = typeof window !== "undefined" && window.FishLogic; return FL && typeof FL.editRowInfo === "function" ? FL : null; }
+  // the row choices for the open editor's What / Tank as typed now (FishLogic.editRowInfo, the rule fish_edit follows)
+  _intoInfo(d) {
+    const FL = this._fl(), r = this.shadowRoot; if (!FL || !d) return { show: false, opts: [] };
+    const v = (k, dflt) => { const el = r && r.getElementById(`le_${k}`); return el ? el.value.trim() : dflt; };
+    const ty = this._editType() || d.type;
+    return FL.editRowInfo({ tanks: this._items(F_TANKS), log: this._items(F_LOG) }, { id: d.id, what: v("what", d.what || ""), tankId: v("tankId", d.tankId || ""), type: ty });
+  }
+  // shows the Row picker (default: rename the row this entry made, else a new row; an existing row only by its exact name)
+  // when What or Tank has changed, and hides it otherwise; a choice still on offer stays picked
+  _syncInto() {
+    const r = this.shadowRoot, sel = r && r.getElementById("le_into"); if (!sel) return;
+    const it = this._items(F_LOG).find((x) => x.uid === this._state.editLog), d = it ? parse(it.description) : null;
+    const info = this._intoInfo(d), li = this._state.leInto, keep = li && li.uid === this._state.editLog ? li.v : null;
+    sel.innerHTML = info.opts.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("");
+    sel.value = keep && info.opts.some(([v]) => v === keep) ? keep : info.def || "";
+    const lab = sel.closest("label"); if (lab) lab.hidden = !info.show;
   }
   // a tank's saved record (read-only) and its list item, by id: parsed once per tanks list, not once per log line
   // (Search and the Recent lists format thousands of lines; a parse of every tank for each was entries × tanks)
@@ -7028,6 +7124,14 @@ class FishRoomCard extends RoomCardBase {
     this._bind(t, buyCfg, saleCfg, tanks, live);
     // Edit Entry: a new What Happened redraws the editor with that kind's boxes (a Treatment's Days)
     this.shadowRoot.getElementById("le_type")?.addEventListener("change", (e) => { this._state.leType = { uid: this._state.editLog, v: e.target.value }; this._render(); });
+    // and a new What or Tank shows where the animals go (Row), without redrawing (a tap on Save right after typing still lands)
+    if (this.shadowRoot.getElementById("le_into")) {
+      const R = this.shadowRoot, sync = () => this._syncInto();
+      R.getElementById("le_what")?.addEventListener("input", sync);
+      R.getElementById("le_tankId")?.addEventListener("change", sync);
+      R.getElementById("le_into").addEventListener("change", (e) => { this._state.leInto = { uid: this._state.editLog, v: e.target.value }; });
+      this._syncInto();
+    }
     this._phBind(); this._phRekeyMerged(); this._phFill(); this._phViewer();
     // a popup just closed: the rest of a double tap on its Save must not open what was underneath
     if (hadModal && !this.shadowRoot.getElementById("ov")) this._shieldUntil = Date.now() + 450;

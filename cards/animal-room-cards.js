@@ -1889,6 +1889,8 @@ class FishRoomCard extends RoomCardBase {
   }
   // Edit Entry on a livestock entry: the script recounts the tank (the entry's old row and its new one) from the log
   async _commitEdit(eid, it, old, d, summary) {
+    // Edit Entry's Row choice is not part of the entry: it goes to fish_edit as `into`
+    const into = d.into; delete d.into;
     // a Trim's plants (plantIds) follow its What, type and tank when they're edited: the tank's plants named in What
     if (eid === F_LOG && (d.type === "trim" || old.plantIds) && ["type", "what", "tankId"].some((k) => String(old[k] ?? "") !== String(d[k] ?? ""))) {
       const tk = d.type === "trim" ? (this._model().tanksById || {})[d.tankId] : null, pl = tk && Array.isArray(tk.plants2) ? tk.plants2 : [];
@@ -1908,14 +1910,20 @@ class FishRoomCard extends RoomCardBase {
     // one half of a Move: a new count or date goes to the other half too, so its tank is recounted as well
     const tids = [...new Set([fxTank(old), d.tankId, old.move ? old.moveTank : null].filter((x) => x != null && x !== ""))];
     const before = tids.map((t) => [t, this._rowNums(t)]);
-    const res = await this._script("fish_edit", { id: old.id, changes, summary });
+    const res = await this._script("fish_edit", { id: old.id, changes, summary, ...(into ? { into } : {}) });
     if (!res.ok) return { error: this._failTxt(res.error, { dated: Object.prototype.hasOwnProperty.call(changes, "date") }) };
     const notes = res.lone ? [`Other Half Not Found In ${this._tankNameOf(old.moveTank) || "The Other Tank"}: Only This Half Changed`] : [];
+    // what happened to the rows, as fish_edit says it ("Renamed Row Delhezi → Endlicher's Bichir", "Moved 1 From A To B")
+    if (res.did) {
+      notes.push(res.did);
+      if (/^Renamed Row /.test(res.did)) return { note: ` · ${notes.join(" · ")}` };
+    }
     const myRaw = () => { const x = this._items(F_LOG).find((y) => y.uid === it.uid); return x ? x.description : null; };
     const pushed = () => myRaw() !== it.description;
     // (with both halves of a Move changed, each number says its tank: "Kuhli Loach Now 4 In Planted 29 · Kuhli Loach Now 1 In QT 10")
     const inTank = old.move && res.partner != null && tids.length > 1;
-    for (const [t, b] of before) { const n = await this._rowsNow(t, b, { pushed, rows: [old.what, d.what], gone: true }); if (n) notes.push(inTank ? n.split(" · ").map((x) => `${x} In ${this._tankNameOf(t)}`).join(" · ") : n); }
+    for (const [t, b] of before) { const n = await this._rowsNow(t, b, { pushed, rows: [old.what, d.what, into], gone: true }); if (n) notes.push(inTank ? n.split(" · ").map((x) => `${x} In ${this._tankNameOf(t)}`).join(" · ") : n); }
+    if (res.did) { const all = notes.join(" · ").split(" · "); return { note: ` · ${all.filter((x, k) => all.indexOf(x) === k).join(" · ")}` }; }
     return { note: notes.length ? ` · ${notes.join(" · ")}` : "" };
   }
   // a refusal from the log rules ("Only 0 Neon On 2026-12-08") reads with the date as shown on screen
@@ -2062,7 +2070,7 @@ class FishRoomCard extends RoomCardBase {
     return "";
   }
   // a sale / expense saved without a category is shown (and kept) as Other
-  _editShown(k, d) { return k === "cat" && (d.cat == null || d.cat === "") ? "Other" : super._editShown(k, d); }
+  _editShown(k, d) { return k === "into" ? "" : k === "cat" && (d.cat == null || d.cat === "") ? "Other" : super._editShown(k, d); }
   // °C only in the phone app (config units_pref) with the per-phone pref set; the dashboard is always °F
   _tempUnit() {
     if (!(this._config && this._config.units_pref)) return "F";
@@ -2105,8 +2113,31 @@ class FishRoomCard extends RoomCardBase {
       const keys = [...new Set(wpOf(tk).map((p) => p.k).concat(Object.keys(d).filter((k) => k.startsWith("p_")).map((k) => k.slice(2))))];
       keys.forEach((k) => { const p = wpOf(tk).find((x) => x.k === k) || { k, name: wpNameByKey(k) }; const u = wpUnit(p); f.push([`p_${k}`, `${wpName(p)}${u ? ` (${u})` : ""}`, "num"]); });
     }
+    // an Added / Count given another animal or tank: which row it counts on (shown once What or Tank changes: _syncInto)
+    if ((ty === "added" || ty === "count") && F_LIVE.includes(d.type) && d.id != null && this._fl()) {
+      const i = f.findIndex((x) => x[0] === "what");
+      f.splice(i >= 0 ? i + 1 : f.length, 0, ["into", "Row", "select"]);
+    }
     f.push(["note", "Note"]);
     return f;
+  }
+  _fl() { const FL = typeof window !== "undefined" && window.FishLogic; return FL && typeof FL.editRowInfo === "function" ? FL : null; }
+  // the row choices for the open editor's What / Tank as typed now (FishLogic.editRowInfo, the rule fish_edit follows)
+  _intoInfo(d) {
+    const FL = this._fl(), r = this.shadowRoot; if (!FL || !d) return { show: false, opts: [] };
+    const v = (k, dflt) => { const el = r && r.getElementById(`le_${k}`); return el ? el.value.trim() : dflt; };
+    const ty = this._editType() || d.type;
+    return FL.editRowInfo({ tanks: this._items(F_TANKS), log: this._items(F_LOG) }, { id: d.id, what: v("what", d.what || ""), tankId: v("tankId", d.tankId || ""), type: ty });
+  }
+  // shows the Row picker (default: rename the row this entry made, else a new row; an existing row only by its exact name)
+  // when What or Tank has changed, and hides it otherwise; a choice still on offer stays picked
+  _syncInto() {
+    const r = this.shadowRoot, sel = r && r.getElementById("le_into"); if (!sel) return;
+    const it = this._items(F_LOG).find((x) => x.uid === this._state.editLog), d = it ? parse(it.description) : null;
+    const info = this._intoInfo(d), li = this._state.leInto, keep = li && li.uid === this._state.editLog ? li.v : null;
+    sel.innerHTML = info.opts.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("");
+    sel.value = keep && info.opts.some(([v]) => v === keep) ? keep : info.def || "";
+    const lab = sel.closest("label"); if (lab) lab.hidden = !info.show;
   }
   // a tank's saved record (read-only) and its list item, by id: parsed once per tanks list, not once per log line
   // (Search and the Recent lists format thousands of lines; a parse of every tank for each was entries × tanks)
@@ -3697,6 +3728,14 @@ class FishRoomCard extends RoomCardBase {
     this._bind(t, buyCfg, saleCfg, tanks, live);
     // Edit Entry: a new What Happened redraws the editor with that kind's boxes (a Treatment's Days)
     this.shadowRoot.getElementById("le_type")?.addEventListener("change", (e) => { this._state.leType = { uid: this._state.editLog, v: e.target.value }; this._render(); });
+    // and a new What or Tank shows where the animals go (Row), without redrawing (a tap on Save right after typing still lands)
+    if (this.shadowRoot.getElementById("le_into")) {
+      const R = this.shadowRoot, sync = () => this._syncInto();
+      R.getElementById("le_what")?.addEventListener("input", sync);
+      R.getElementById("le_tankId")?.addEventListener("change", sync);
+      R.getElementById("le_into").addEventListener("change", (e) => { this._state.leInto = { uid: this._state.editLog, v: e.target.value }; });
+      this._syncInto();
+    }
     this._phBind(); this._phRekeyMerged(); this._phFill(); this._phViewer();
     // a popup just closed: the rest of a double tap on its Save must not open what was underneath
     if (hadModal && !this.shadowRoot.getElementById("ov")) this._shieldUntil = Date.now() + 450;
