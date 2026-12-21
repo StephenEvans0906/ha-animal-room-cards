@@ -1,6 +1,7 @@
 // Edit Tank logs a Filter Clean (test111): a filter's Last Cleaned (new box on each equipment row) moved later, or set
 // where there was none, is logged as a Filter Clean for just that piece on that date (fx records the date it replaced).
-// No entry for an earlier, cleared or same date, a new piece, a chiller or light, or when that piece has one that day.
+// No entry for an earlier, cleared or same date, a new piece, a piece with no schedule, or when that piece has one that day.
+// Any scheduled piece counts (a chiller too), logged with its word (act: "Cleaned", "Refilled"…; test114).
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
@@ -72,17 +73,17 @@ const edit = async (h, set) => {
     const box = h.R.querySelector('#rows_gear .erow .r-last'); assert.ok(box && box.type === "date" && box.value === "2026-11-27", "Last Cleaned shows");
     h.$("close").click(); await tick();
     await edit(h, { FX4: "2026-12-20" });
-    assert.strictEqual(h.last(), "✅ Saved Axolotl · Logged Filter Clean: FX4 (Dec 20)");
+    assert.strictEqual(h.last(), "✅ Saved Axolotl · Logged: FX4 Cleaned (Dec 20)");
     const f = logs(h).filter((d) => d.type === "filter");
     assert.strictEqual(f.length, 1); assert.deepStrictEqual([f[0].what, f[0].date, f[0].tankId], ["FX4", "2026-12-20", "ax"]);
     assert.deepStrictEqual(f[0].fx.gear, { FX4: "2026-11-27" }, "only FX4, with the date it replaced");
     assert.deepStrictEqual(gear(h), { FX4: "2026-12-20", Sponge: undefined, "Inline chiller": "2026-11-18" }, "the other pieces keep their dates");
     // Status and Recent agree
     assert.ok(/Last Filter CleanSun, Dec 20 · FX4/.test(sq(h.R.querySelector("#ov").textContent)));
-    assert.ok([...h.R.querySelectorAll("#ov .logline")].some((x) => /Filter Clean · FX4/.test(x.textContent)));
+    assert.ok([...h.R.querySelectorAll("#ov .logline")].some((x) => /Cleaned FX4/.test(x.textContent)));
     // set where there was none (the sponge): logged; the same date again: nothing new
     await edit(h, { Sponge: "2026-12-19" });
-    assert.ok(/Logged Filter Clean: Sponge \(Dec 19\)/.test(h.last()), h.last());
+    assert.ok(/Logged: Sponge Cleaned \(Dec 19\)/.test(h.last()), h.last());
     await edit(h, { FX4: "2026-12-20", Sponge: "2026-12-19" }); assert.strictEqual(h.last(), "No Changes");
     assert.strictEqual(logs(h).filter((d) => d.type === "filter").length, 2);
   }
@@ -93,10 +94,15 @@ const edit = async (h, set) => {
     await edit(h, { FX4: "" }); assert.strictEqual(h.last(), "✅ Saved Axolotl"); assert.strictEqual(gear(h).FX4, undefined);
     assert.ok(!logs(h).some((d) => d.type === "filter"));
   }
-  // a chiller, a new piece: the date only
+  // a chiller (scheduled) is logged too; a piece with no schedule, a new piece: the date only
   {
     const h = await boot({ tanks: [tank()] });
-    await edit(h, { "Inline chiller": "2026-12-20" }); assert.strictEqual(h.last(), "✅ Saved Axolotl"); assert.strictEqual(gear(h)["Inline chiller"], "2026-12-20");
+    await edit(h, { "Inline chiller": "2026-12-20" }); assert.strictEqual(h.last(), "✅ Saved Axolotl · Logged: Inline chiller Cleaned (Dec 20)"); assert.strictEqual(gear(h)["Inline chiller"], "2026-12-20");
+    assert.strictEqual(logs(h).filter((d) => d.type === "filter").length, 1); h.st.lists.log = []; await h.st.saveList("log");
+  }
+  {
+    const h = await boot({ tanks: [tank([{ name: "Heater", kind: "heater", every: 0, last: "2026-11-01" }])] });
+    await edit(h, { Heater: "2026-12-20" }); assert.strictEqual(h.last(), "✅ Saved Axolotl"); assert.strictEqual(gear(h).Heater, "2026-12-20");
     await edit(h, { "New Sponge": "2026-12-18" }); assert.strictEqual(h.last(), "✅ Saved Axolotl"); assert.strictEqual(gear(h)["New Sponge"], "2026-12-18");
     assert.ok(!logs(h).some((d) => d.type === "filter"));
   }
@@ -112,7 +118,7 @@ const edit = async (h, set) => {
     const real = h.card._script.bind(h.card);
     h.card._script = async (n, d) => (n === "fish_log" && d.type === "filter" ? { ok: false, error: "Offline" } : real(n, d));
     await edit(h, { FX4: "2026-12-20" });
-    assert.strictEqual(h.last(), "✅ Saved Axolotl · ⚠️ Filter Clean Not Logged: FX4 (Dec 20)"); assert.strictEqual(gear(h).FX4, "2026-12-20");
+    assert.strictEqual(h.last(), "✅ Saved Axolotl · ⚠️ Not Logged: FX4 Cleaned (Dec 20)"); assert.strictEqual(gear(h).FX4, "2026-12-20");
     // a future date is refused
     await edit(h, { FX4: "2026-12-30" }); assert.ok(/^⚠️/.test(h.last()), h.last());
   }

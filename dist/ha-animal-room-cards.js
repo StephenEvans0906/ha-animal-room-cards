@@ -4417,6 +4417,30 @@ const GEAR_KINDS = ["canister", "hob", "sponge", "co2", "chiller", "wavemaker", 
 const GEAR_DAYS = { canister: 60, hob: 30, sponge: 90, co2: 30, chiller: 90, wavemaker: 90, airpump: 180 };
 const F_GROUPS = ["Fish", "Amphibian", "Invert", "Shrimp", "Other"];
 const GEAR_LABEL = { canister: "Canister", hob: "HOB", sponge: "Sponge", co2: "CO2", chiller: "Chiller", wavemaker: "Wavemaker", airpump: "Air Pump", heater: "Heater", light: "Light", other: "Other" };
+// what a piece's button says (and the word for it everywhere: "✓ Refilled", "Refilled 14d Ago", "Last Refilled"); stored on the
+// piece as `act` (and `act2`, a second button) only when changed in Edit Tank, else from its name and kind (GEAR_ACT_DEFAULT)
+const GEAR_ACTS = ["Cleaned", "Refilled", "Replaced", "Changed", "Bulb Changed", "Checked", "Serviced", "Done"];
+// the word in Due lines: "CO2 Check Due", "Drop Checker Refill Overdue"
+const ACT_NOUN = { Cleaned: "Clean", Refilled: "Refill", Replaced: "Replacement", Changed: "Change", "Bulb Changed": "Bulb Change", Checked: "Check", Serviced: "Service", Done: "" };
+// a piece's default buttons: its name first (a drop checker is refilled, root tabs and fertilizer replaced, a UV bulb changed),
+// then its kind (filters, pumps, wavemakers, chillers and lights cleaned; a heater checked; CO2 checked or refilled; Other done)
+const GEAR_ACT_DEFAULT = (g) => {
+  const n = String((g && g.name) || ""), k = g && g.kind;
+  if (/drop ?checker/i.test(n)) return ["Refilled", null];
+  if (/root ?tab|fertili[sz]er/i.test(n)) return ["Replaced", null];
+  if (/\buv\b/i.test(n)) return ["Bulb Changed", null];
+  if (k === "co2") return ["Checked", "Refilled"];
+  if (k === "heater") return ["Checked", null];
+  if (["canister", "sponge", "hob", "wavemaker", "chiller", "airpump", "light"].includes(k)) return ["Cleaned", null];
+  return ["Done", null];
+};
+// [first button, second button or null]: as saved in Edit Tank (act, act2: "" = none), else the defaults
+const gearActs = (g) => {
+  if (g && GEAR_ACTS.includes(g.act)) return [g.act, GEAR_ACTS.includes(g.act2) && g.act2 !== g.act ? g.act2 : null];
+  return GEAR_ACT_DEFAULT(g);
+};
+// (a clean is what gear due means by default: "FX4 Overdue"; any other word is said: "Root tabs Replacement Overdue")
+const actNoun = (g) => { const n = ACT_NOUN[gearActs(g)[0]] || ""; return n === "Clean" ? "" : n; };
 // Tank editor list rows: each list is fields per row with + Add and ✕, no typed formats.
 const rowX = `<button type="button" class="rx" data-rx="1" aria-label="Remove row">✕</button>`;
 // a temperature target shown in °C remembers its stored °F, so a save with the box untouched keeps it exactly
@@ -4424,9 +4448,14 @@ const tdf = (x, f) => (x.k === "temp" && TU === "C" && x[f] != null ? `data-f="$
 const numV = (v) => (v == null || v === "" ? "" : esc(fmtNum(v)));
 // a box in an Edit Tank row with its own small label above it
 const rf = (label, inner) => `<label class="rf"><span class="rfl">${label}</span>${inner}</label>`;
+// Edit Tank's Button Says / Second Button for a piece (data-auto: still the defaults, so they follow a new name or kind)
+const gearActSel = (x) => {
+  const [a, a2] = gearActs(x), auto = !(x && GEAR_ACTS.includes(x.act));
+  return `${rf("Button Says", `<select class="r-act" data-auto="${auto ? 1 : ""}" aria-label="Button says">${GEAR_ACTS.map((w) => `<option value="${w}" ${w === a ? "selected" : ""}>${w}</option>`).join("")}</select>`)}${rf("Second Button", `<select class="r-act2" data-auto="${auto ? 1 : ""}" aria-label="Second button"><option value="">None</option>${GEAR_ACTS.map((w) => `<option value="${w}" ${w === a2 ? "selected" : ""}>${w}</option>`).join("")}</select>`)}`;
+};
 const ROWS = {
   ls: { add: "+ Add Livestock", head: ["Name", "Count"], html: (x = {}) => `<div class="erow" data-row="ls" data-orig="${esc(x.name || "")}" data-rid="${esc((x.base && typeof x.base === "object" && x.base.rid != null) ? x.base.rid : "")}"><input class="r-name" maxlength="200" placeholder="e.g. Cherry shrimp" value="${esc(x.name || "")}" aria-label="Livestock name"><input class="r-count" inputmode="numeric" placeholder="?" value="${x.count == null ? "" : esc(x.count)}" aria-label="Count (blank if unknown)">${rowX}<label class="rf rpaid"><span class="rfl">Paid $ For These (Optional)</span><input class="r-paid" inputmode="decimal" aria-label="Paid for these (optional)"></label></div>` },
-  gear: { add: "+ Add Equipment", head: ["Name", "Kind", "Clean Every (Days)"], html: (x = {}) => { const kind = GEAR_KINDS.includes(x.kind) ? x.kind : "canister"; return `<div class="erow" data-row="gear" data-orig="${esc(x.name || "")}">${rf("Name", `<input class="r-name" maxlength="200" placeholder="e.g. FX6" value="${esc(x.name || "")}" aria-label="Equipment name">`)}${rf("Kind", `<select class="r-kind" aria-label="Kind">${GEAR_KINDS.map((k) => `<option value="${k}" ${k === kind ? "selected" : ""}>${GEAR_LABEL[k]}</option>`).join("")}</select>`)}${rf("Every (Days)", `<input class="r-every" inputmode="numeric" placeholder="${GEAR_DAYS[kind] || "—"}" value="${x.every != null && x.every !== "" ? esc(x.every) : ""}" aria-label="Clean every how many days">`)}${rowX}${rf("Last Cleaned", `<input class="r-last" type="date" max="${todayStr()}" value="${esc(realDate(x.last) ? x.last : "")}" aria-label="Last cleaned">`).replace('class="rf"', 'class="rf rf-last"')}</div>`; } },
+  gear: { add: "+ Add Equipment", head: ["Name", "Kind", "Clean Every (Days)"], html: (x = {}) => { const kind = GEAR_KINDS.includes(x.kind) ? x.kind : "canister"; return `<div class="erow" data-row="gear" data-orig="${esc(x.name || "")}">${rf("Name", `<input class="r-name" maxlength="200" placeholder="e.g. FX6" value="${esc(x.name || "")}" aria-label="Equipment name">`)}${rf("Kind", `<select class="r-kind" aria-label="Kind">${GEAR_KINDS.map((k) => `<option value="${k}" ${k === kind ? "selected" : ""}>${GEAR_LABEL[k]}</option>`).join("")}</select>`)}${rf("Every (Days)", `<input class="r-every" inputmode="numeric" placeholder="${GEAR_DAYS[kind] || "—"}" value="${x.every != null && x.every !== "" ? esc(x.every) : ""}" aria-label="Clean every how many days">`)}${rowX}<div class="gacts">${gearActSel(x)}${rf(`Last ${gearActs(x)[0]}`, `<input class="r-last" type="date" max="${todayStr()}" value="${esc(realDate(x.last) ? x.last : "")}" aria-label="Last ${gearActs(x)[0].toLowerCase()}">`).replace('class="rf"', 'class="rf rf-last"')}</div></div>`; } },
   wp: { add: "+ Add Water Value", head: ["Value", "Min", "Max"], html: (x = {}) => { const custom = !!x.k && !WP[x.k]; const k = custom ? "custom" : x.k || ""; return `<div class="erow" data-row="wp">${rf("Value", `<select class="r-k" aria-label="Water value"><option value="" ${!k ? "selected" : ""} disabled>Pick A Value</option>${Object.keys(WP).map((key) => `<option value="${key}" ${key === k ? "selected" : ""}>${esc(WP[key].n)}${WP[key].u ? ` (${esc(WP[key].u)})` : ""}</option>`).join("")}<option value="custom" ${custom ? "selected" : ""}>Custom…</option></select>`)}${rf("Min", `<input class="r-lo" inputmode="decimal" placeholder="—" value="${numV(dispV(x.k, x.lo))}" ${tdf(x, "lo")} aria-label="Minimum">`)}${rf("Max", `<input class="r-hi" inputmode="decimal" placeholder="—" value="${numV(dispV(x.k, x.hi))}" ${tdf(x, "hi")} aria-label="Maximum">`)}${rowX}<div class="cust" ${custom ? "" : "hidden"}><input class="r-cname" maxlength="200" placeholder="Name, e.g. Copper" value="${esc(custom ? x.name || "" : "")}" aria-label="Custom value name"><input class="r-cunit" placeholder="Unit, e.g. ppm" value="${esc(custom ? x.unit || "" : "")}" aria-label="Custom value unit"></div></div>`; } },
   dose: { add: "+ Add Dose", head: ["Product", "Amount", "Unit", "Every (Days)"], html: (x = {}) => `<div class="erow" data-row="dose">${rf("Product", `<input class="r-name" maxlength="200" placeholder="e.g. Easy Green" value="${esc(x.what || "")}" aria-label="Product">`)}${rf("Amount", `<input class="r-amt" inputmode="decimal" placeholder="—" value="${numV(x.amount)}" aria-label="Amount">`)}${rf("Unit", `<select class="r-unit" aria-label="Unit"><option value="">—</option>${DOSE_UNITS.concat(x.unit && !DOSE_UNITS.includes(x.unit) ? [x.unit] : []).map((u) => `<option value="${esc(u)}" ${u === x.unit ? "selected" : ""}>${esc(u)}</option>`).join("")}</select>`)}${rf("Every (Days)", `<input class="r-every" inputmode="numeric" placeholder="—" value="${x.every ? esc(x.every) : ""}" aria-label="Every (Days)">`)}${rowX}</div>` },
 };
@@ -4886,7 +4915,10 @@ class FishRoomCard extends RoomCardBase {
       // schedules and "last time" lines only use entries with a real date
       const dated = mine.filter((l) => l._d.date);
       const last = (ty) => { for (let i = dated.length - 1; i >= 0; i--) if (dated[i]._d.type === ty) return dated[i]; return null; };
-      const lastWc = last("wc"), lastFilter = last("filter");
+      const lastWc = last("wc");
+      // Last Filter Clean counts only the filters' entries (canister, sponge, HOB), or one naming no piece (voice, older)
+      const eqk = new Map((Array.isArray(t.equipmentList) ? t.equipmentList : []).filter((g) => g && g.name).map((g) => [nameKey(g.name), g.kind]));
+      const lastFilter = (() => { for (let i = dated.length - 1; i >= 0; i--) { const d = dated[i]._d; if (d.type === "filter" && (!eqk.has(nameKey(d.what)) || FILTER_KINDS.includes(eqk.get(nameKey(d.what))))) return dated[i]; } return null; })();
       // where every schedule counts from when nothing has been logged yet: Started, else the day the tank was added,
       // else (older tanks with neither) its first log entry, else today
       const from0 = realDate(t.started) && t.started <= today ? t.started : realDate(t.added) && t.added <= today ? t.added : (dated[0] && realDate(dated[0]._d.date) && dated[0]._d.date <= today ? dated[0]._d.date : today);
@@ -4948,7 +4980,18 @@ class FishRoomCard extends RoomCardBase {
         const next = every ? addDays(realDate(g.last) ? g.last : from0, every) : null;
         const left = next ? daysBetween(today, next) : null;
         const never = !!(every && !g.last);
-        return { ...g, next, left, late: left != null && left < 0, due: left === 0, never };
+        // each button's latest date: from its entries (an entry with no word is the first button's), and the piece's own
+        // Last date for the first button when it is newer (set in Edit Tank or by Home Assistant without one)
+        // (the piece's date from before its first entry, which that entry recorded in fx.gear, counts as the first button's too)
+        const acts = gearActs(g), lastBy = {};
+        let first = null;
+        for (const l of dated) if (l._d.type === "filter" && nameKey(l._d.what) === nameKey(g.name)) {
+          const a = acts.includes(l._d.act) ? l._d.act : acts[0]; if (!lastBy[a] || l._d.date > lastBy[a]) lastBy[a] = l._d.date;
+          if (!first || l._d.date < first._d.date) first = l;
+        }
+        const before = first && first._d.fx && first._d.fx.gear && typeof first._d.fx.gear === "object" ? first._d.fx.gear[g.name] : "";
+        for (const c of [g.last, before]) if (realDate(c) && c !== lastBy[acts[1]] && (!lastBy[acts[0]] || c > lastBy[acts[0]])) { lastBy[acts[0]] = c; break; }
+        return { ...g, acts, lastBy, next, left, late: left != null && left < 0, due: left === 0, never };
       });
       const gearDue = gear.filter((g) => g.late || g.due);
       // Last Filter Clean: the newest of the Filter Clean entries and the filters' own Last Cleaned dates (set in Edit Tank or
@@ -5578,8 +5621,10 @@ class FishRoomCard extends RoomCardBase {
     const d = l._d; const t = opts && opts.tanksById && opts.tanksById[d.tankId];
     const bits = [pretty(d.date).replace(/^\w+, /, "")];
     if (!opts || !opts.hideTank) bits.push(t ? t.name : "General");
-    bits.push(fLabel(d));
-    if (d.what) bits.push(d.what);
+    // a piece's entry says its word: "Refilled CO2" (an older entry without one: the piece's first button word)
+    const gw = d.type === "filter" && d.what ? this._gearWord(d, t) : "";
+    if (gw) bits.push(`${gw} ${d.what}`);
+    else { bits.push(fLabel(d)); if (d.what) bits.push(d.what); }
     if (d.count) bits.push(`${d.count}`);
     if (d.pct) bits.push(`${d.pct}%`);
     if (d.price != null && d.price !== "") bits.push(fmtMoney(d.price));
@@ -5588,6 +5633,13 @@ class FishRoomCard extends RoomCardBase {
     bits.push(...this._paramsTxt(d));
     if (d.buyer) bits.push(`→ ${d.buyer}`);
     return bits.join(" · ");
+  }
+  // the word a Filter Clean entry is shown with: its own (act), else its piece's first button; "" = none (no such piece)
+  _gearWord(d, t) {
+    if (GEAR_ACTS.includes(d.act)) return d.act;
+    const tk = t || (this._tankRec(d.tankId).rec || null), eq = tk && (Array.isArray(tk.gear) ? tk.gear : Array.isArray(tk.equipmentList) ? tk.equipmentList : []);
+    const g = (eq || []).find((x) => x && nameKey(x.name) === nameKey(d.what));
+    return g ? gearActs(g)[0] : "";
   }
   _soleFor() { const a = this._items(F_TANKS).map((x) => parse(x.description)).filter((x) => x && !x.archived); return a.length === 1 && a[0].id ? String(a[0].id) : ""; }
   _purchaseCfg(activeTanks) {
@@ -5989,11 +6041,18 @@ class FishRoomCard extends RoomCardBase {
       // blank = the kind's default, 0 = no schedule; a value that isn't there is left out (never saved as null)
       const every = dx.v != null ? dx.v : GEAR_DAYS[kind], gr = { name, kind };
       if (every != null) gr.every = every;
+      // the button words: saved only when they differ from the defaults for this name and kind (act2 "" = no second button)
+      const actBox = row.querySelector(".r-act");
+      if (actBox && !actBox.dataset.auto) {
+        const a = GEAR_ACTS.includes(actBox.value) ? actBox.value : GEAR_ACT_DEFAULT(gr)[0], a2v = (row.querySelector(".r-act2") || {}).value || "";
+        const a2 = GEAR_ACTS.includes(a2v) && a2v !== a ? a2v : null, d0 = GEAR_ACT_DEFAULT(gr);
+        if (a !== d0[0] || a2 !== d0[1]) { gr.act = a; gr.act2 = a2 || ""; }
+      } else if (!actBox && prev) { if (prev.act != null) gr.act = prev.act; if (prev.act2 != null) gr.act2 = prev.act2; }
       // Last Cleaned: as typed (a date up to today), blank = none; a row from an older form without the box keeps its date
       const lastBox = row.querySelector(".r-last");
       if (lastBox) {
         const lv = lastBox.value.trim();
-        if (lv) { const dx2 = readDate(lv, { label: `Last Cleaned For ${name}`, max: todayStr() }); if (dx2.err) { this._toast(dx2.err); return; } gr.last = dx2.v || lv; }
+        if (lv) { const dx2 = readDate(lv, { label: `Last ${gearActs(gr)[0]} For ${name}`, max: todayStr() }); if (dx2.err) { this._toast(dx2.err); return; } gr.last = dx2.v || lv; }
       } else if (prev && prev.last) gr.last = prev.last;
       gear.push(gr);
     }
@@ -6183,21 +6242,22 @@ class FishRoomCard extends RoomCardBase {
       }
     }
     s.busy = "tank"; this._render();
-    // a filter's Last Cleaned moved later (or set where there was none) is a clean: logged as a Filter Clean for just that piece,
-    // on that date, before the tank is saved (so the entry records the date it replaced, as ✓ Cleaned does). Not for an
-    // earlier, cleared or same date (a correction), a new piece (its first date is setup), a chiller or light, or when that
-    // piece already has a Filter Clean on that day. A clean that can't be logged doesn't stop the save.
+    // a scheduled piece's Last date (Last Cleaned, Last Refilled…) moved later (or set where there was none) is logged as its
+    // button would (a Filter Clean entry for just that piece, with its word: act), on that date, before the tank is saved (so
+    // the entry records the date it replaced, as the ✓ button does). Not for an earlier, cleared or same date (a correction), a
+    // new piece (its first date is setup), a piece with no schedule, or when that piece already has an entry that day.
+    // One that can't be logged doesn't stop the save.
     let extra = "";
     const cleans = this._editCleans(raw, fields, t);
     if (cleans.length) {
       const ok = [], bad = [];
       for (const c of cleans) {
-        const r0 = await this._script("fish_log", { tank: t.id, type: "filter", what: c.name, ...(c.date !== todayStr() ? { date: c.date } : {}) });
+        const r0 = await this._script("fish_log", { tank: t.id, type: "filter", what: c.name, ...(c.date !== todayStr() ? { date: c.date } : {}), extra: { act: c.act } });
         (r0.ok ? ok : bad).push(c);
       }
-      const lbl = (c) => `${c.name} (${prettyIn(c.date)})`;
-      if (ok.length) extra += ` · Logged Filter Clean: ${ok.map(lbl).join(", ")}`;
-      if (bad.length) extra += ` · ⚠️ Filter Clean Not Logged: ${bad.map(lbl).join(", ")}`;
+      const lbl = (c) => `${c.name} ${c.act} (${prettyIn(c.date)})`;
+      if (ok.length) extra += ` · Logged: ${ok.map(lbl).join(", ")}`;
+      if (bad.length) extra += ` · ⚠️ Not Logged: ${bad.map(lbl).join(", ")}`;
     }
     const res = Object.keys(ch).length ? await this._script("fish_tank_update", { tank: t.id, changes: ch }) : { ok: true };
     if (res.ok && counted.length) {
@@ -6223,16 +6283,16 @@ class FishRoomCard extends RoomCardBase {
     if (res.ok) { this._toast(`✅ Saved ${fields.name}${extra}${plMerged ? ` · ${plMerged}` : ""}`); s.editing = null; } else this._toast(`⚠️ Not Saved: ${res.error}`);
     this._render();
   }
-  // Edit Tank: the filters whose Last Cleaned moved later (or was set where there was none), as { name, date }
+  // Edit Tank: the scheduled pieces whose Last date moved later (or was set where there was none), as { name, date, act }
   _editCleans(raw, fields, t) {
     const was = new Map((Array.isArray(raw.equipmentList) ? raw.equipmentList : []).filter((x) => x && x.name).map((x) => [String(x.name), x]));
     const logs = (this._model().logs || []).filter((l) => l._d.type === "filter" && (l._d.tankId === t.id || (l._d.fx && l._d.fx.tank === t.id)));
     return (Array.isArray(fields.equipmentList) ? fields.equipmentList : []).filter((g) => {
-      if (!g || !g.name || !FILTER_KINDS.includes(g.kind) || !realDate(g.last) || g.last > todayStr()) return false;
+      if (!g || !g.name || !(+g.every > 0) || !realDate(g.last) || g.last > todayStr()) return false;
       const o = was.get(String(g.name)); if (!o) return false; // a new piece: its first date is setup, not a clean
       if (realDate(o.last) && g.last <= o.last) return false; // earlier or the same: a correction
       return !logs.some((l) => l._d.date === g.last && nameKey(l._d.what) === nameKey(g.name));
-    }).map((g) => ({ name: g.name, date: g.last }));
+    }).map((g) => ({ name: g.name, date: g.last, act: gearActs(g)[0] }));
   }
   // the livestock rows in the order the form listed them (rows an Added entry made are put last by the log rules).
   // Only where the fish rules run here (the app, the dashboard): the Home Assistant script has no order.
@@ -6860,7 +6920,7 @@ class FishRoomCard extends RoomCardBase {
       ${t.treatRun.map((x) => `<div class="badge${x.dosedToday ? "" : " warn"}">💊 ${esc(x.what)} Day ${x.day} Of ${x.days}${x.dosedToday ? " ✅" : ""}</div>`).join("")}
       ${(t.quarDone || []).map((x) => `<div class="badge warn">🩺 ${esc(x.name)}: Quarantine Done</div>`).join("")}
       ${t.quarNext ? `<div class="badge">🩺 ${esc(t.quarNext.name)}: ${t.quarLeft} Day${t.quarLeft === 1 ? "" : "s"} Left</div>` : ""}
-      ${!this._show("alerts") ? "" : `${t.gearDue.length && !t.planned ? `<div class="badge warn">🧽 ${esc(t.gearDue.slice(0, 2).map((g) => g.name).join(", ") + (t.gearDue.length > 2 ? ` +${t.gearDue.length - 2}` : ""))} ${t.gearDue.some((g) => g.late) ? "Overdue" : t.gearDue.every((g) => g.never) ? "Never Logged" : "Due"}</div>` : ""}
+      ${!this._show("alerts") ? "" : `${t.gearDue.length && !t.planned ? `<div class="badge warn">🧽 ${esc(t.gearDue.slice(0, 2).map((g) => `${g.name}${actNoun(g) ? ` ${actNoun(g)}` : ""}`).join(", ") + (t.gearDue.length > 2 ? ` +${t.gearDue.length - 2}` : ""))} ${t.gearDue.some((g) => g.late) ? "Overdue" : t.gearDue.every((g) => g.never) ? "Never Logged" : "Due"}</div>` : ""}
       ${t.health && ["gone", "stalled"].includes(t.health.k) ? `<div class="badge warn">${esc(t.health.text)}</div>` : t.health && t.health.k === "good" ? `<div class="badge">🥚 Breeding</div>` : ""}
       ${soft.map((m) => `<div class="badge warn">🦐 ${esc(m.who)} Molted ${esc(agoT(m.last))}</div>`).join("")}
       ${t.outRange.length ? `<div class="badge warn">⚠️ ${esc(oor)}</div>` : ""}
@@ -7026,7 +7086,7 @@ class FishRoomCard extends RoomCardBase {
       const molters = t.moltInfo.map((m) => m.who);
       const alerts = [];
       t.moltInfo.filter((m) => m.soft).forEach((m) => alerts.push(`${m.who} molted ${ago(m.last)} — don't net until ${pretty(m.safeOn)}`));
-      if (!t.planned) t.gearDue.forEach((g) => alerts.push(`${g.name} ${g.late ? `Overdue ${-g.left}d` : g.never ? "Never Logged" : "Due Today"}`));
+      if (!t.planned) t.gearDue.forEach((g) => alerts.push(`${g.name}${actNoun(g) ? ` ${actNoun(g)}` : ""} ${g.late ? `Overdue ${-g.left}d` : g.never ? "Never Logged" : "Due Today"}`));
       if (!t.planned && t.testInfo && (t.testInfo.due || t.testInfo.late)) alerts.push(`Water Test ${t.testInfo.late ? `Overdue ${-t.testInfo.left}d` : t.testInfo.never ? "Never Logged" : "Due Today"}`);
       if (!t.planned) t.doseDue.forEach((x) => alerts.push(`${x.what} Dose ${x.late ? `Overdue ${-x.left}d` : x.never ? "Never Logged" : "Due Today"}`));
       if (t.health && ["gone", "stalled"].includes(t.health.k)) alerts.push(t.health.text);
@@ -7038,8 +7098,8 @@ class FishRoomCard extends RoomCardBase {
         : "";
       const qLine = (x) => { const q = t.quar.find((y) => y.name === x.name); return !q || !q.since || zeroRow(x) || t.archived ? "" : `<br><span class="small ${q.done ? "muted" : "warnc"}">${q.done ? "✅ Quarantine Done" : `🩺 Clear On ${esc(pretty(q.clear))}`}</span><br><span class="muted small">In Since ${esc(pretty(q.since))}${q.done ? "" : ` · Day ${q.day} Of ${t.qDays}`}</span>`; };
       const lsHtml = (t.quarantine === true && !t.planned ? `<div class="muted small">🩺 Quarantine Tank: ${t.qDays} Days From Each Added / Move In.</div>` : "") + (t.livestock.length ? t.livestock.map((x, i) => { const pk = window.ARC.photos.rowKey(t.id, this._phRid(t, x)); const hi = s.hiLs && ((x.base && x.base.rid && s.hiLs.rid === x.base.rid) || (!s.hiLs.rid && s.hiLs.name === x.name)); return zeroRow(x) ? `<div class="kv muted${hi ? " hirow" : ""}"><span>${this._phThumb(pk, "", x.name)}${esc(x.name)}</span><span>0 · Moved / Sold Out ${this._phBtn(pk, x.name)}</span></div>` : `<div class="kv${hi ? " hirow" : ""}"${hi ? ' aria-current="true"' : ""}><span>${this._phThumb(pk, "", x.name)}${esc(x.name)}</span><span>${x.count == null ? `<span class="muted">Not Counted</span>` : esc(x.count)} ${this._phBtn(pk, x.name)}${qLine(x)}</span></div>`; }).join("") + `<div class="muted small">Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.</div>` : `<div class="muted small">No livestock listed. ✏️ Edit to add.</div>`);
-      const gearHtml = t.gear.map((g) => `<div class="kv gear"><span>${esc(g.name)}<br><span class="muted small">${esc(GEAR_LABEL[g.kind] || g.kind || "")}${g.every ? ` · Every ${esc(g.every)} Day${+g.every === 1 ? "" : "s"}` : g.every === 0 ? " · No Schedule" : ""}</span></span><span>${g.last ? `Cleaned ${esc(agoT(g.last))}` : g.every ? `<span class="muted">Never Logged</span>` : ""}${g.next ? `<br><span class="${g.late ? "neg" : g.due ? "warnc" : "muted"} small">${g.late ? `Overdue ${-g.left}d` : g.due ? "Due Today" : `Due In ${g.left}d`}</span>` : ""}
-        ${g.every ? `<br><button class="primary small" data-gear="${esc(g.name)}" ${busy ? "disabled" : ""}>✓ Cleaned</button>` : ""}</span></div>`).join("");
+      const gearHtml = t.gear.map((g) => `<div class="kv gear"><span>${esc(g.name)}<br><span class="muted small">${esc(GEAR_LABEL[g.kind] || g.kind || "")}${g.every ? ` · Every ${esc(g.every)} Day${+g.every === 1 ? "" : "s"}` : g.every === 0 ? " · No Schedule" : ""}</span></span><span>${g.acts[1] ? (g.acts.filter((a) => g.lastBy[a]).map((a) => `${a} ${esc(agoT(g.lastBy[a]))}`).join(" · ") || (g.every ? `<span class="muted">Never Logged</span>` : "")) : g.last ? `${g.acts[0]} ${esc(agoT(g.last))}` : g.every ? `<span class="muted">Never Logged</span>` : ""}${g.next ? `<br><span class="${g.late ? "neg" : g.due ? "warnc" : "muted"} small">${g.late ? `Overdue ${-g.left}d` : g.due ? "Due Today" : `Due In ${g.left}d`}</span>` : ""}
+        ${g.every ? `<br><span class="gbtns">${g.acts.filter(Boolean).map((a) => `<button class="primary small" data-gear="${esc(g.name)}" data-gact="${esc(a)}" ${busy ? "disabled" : ""}>✓ ${esc(a)}</button>`).join("")}</span>` : ""}</span></div>`).join("");
       // a course that ended in the last 7 days: how many of its doses were given
       const treatDoneHtml = (t.treatDone || []).map((x) => `<div class="kv"><span>💊 ${x.early ? `Ended ${esc(x.what)} Early` : `Finished ${esc(x.what)}`}</span><span>${x.given} Of ${x.ran} Dose${x.ran === 1 ? "" : "s"} Given</span></div>`).join("");
       // a treatment course running: Day N Of M, with Dosed Today and End Course
@@ -7256,6 +7316,17 @@ class FishRoomCard extends RoomCardBase {
         const el = e.target, row = el.closest(".erow"); if (!row) return;
         if (el.classList.contains("r-k")) { const c = row.querySelector(".cust"); if (c) { c.hidden = el.value !== "custom"; if (!c.hidden) c.querySelector("input").focus(); } }
         if (el.classList.contains("r-kind")) { const ev = row.querySelector(".r-every"); if (ev) ev.placeholder = GEAR_DAYS[el.value] || "—"; }
+        // Button Says: still on the defaults, it follows a new name or kind; picked by hand, it stays. The date's label follows it.
+        if (row.dataset.row === "gear") {
+          const a = row.querySelector(".r-act"), a2 = row.querySelector(".r-act2");
+          if (el === a || el === a2) { a.dataset.auto = ""; if (a2) a2.dataset.auto = ""; }
+          else if ((el.classList.contains("r-kind") || el.classList.contains("r-name")) && a && a.dataset.auto) {
+            const d = GEAR_ACT_DEFAULT({ name: (row.querySelector(".r-name") || {}).value, kind: (row.querySelector(".r-kind") || {}).value });
+            a.value = d[0]; if (a2) a2.value = d[1] || "";
+          }
+          const lab = row.querySelector(".rf-last .rfl"), box = row.querySelector(".r-last");
+          if (a && lab) { lab.textContent = `Last ${a.value}`; if (box) box.setAttribute("aria-label", `Last ${a.value.toLowerCase()}`); }
+        }
       });
     }
     // the Plants section of Add / Edit Tank
@@ -7330,7 +7401,11 @@ class FishRoomCard extends RoomCardBase {
     const quick = (attr, fn) => r.querySelectorAll(`[data-${attr}]`).forEach((el) => el.addEventListener("click", this._once(`${key}|${attr}|${el.dataset[attr]}`, () => fn(el))));
     quick("wc", (el) => this._logVia("fish_log", { ...base, type: "wc", pct: +el.dataset.wc }, key, F_LOG));
     quick("ft", (el) => this._logVia("fish_log", { ...base, type: el.dataset.ft }, key, F_LOG));
-    quick("gear", (el) => this._logVia("fish_log", { ...base, type: "filter", what: el.dataset.gear }, key, F_LOG));
+    // a piece's ✓ button: a Filter Clean entry for just that piece, with its word ("✓ Refilled CO2"); each button its own tap
+    r.querySelectorAll("[data-gear]").forEach((el) => el.addEventListener("click", this._once(`${key}|gear|${el.dataset.gear}|${el.dataset.gact || ""}`, () => {
+      const act = GEAR_ACTS.includes(el.dataset.gact) ? el.dataset.gact : "Cleaned";
+      return this._logVia("fish_log", { ...base, type: "filter", what: el.dataset.gear, extra: { act } }, key, F_LOG, "", `✓ ${act} ${el.dataset.gear}`);
+    })));
     quick("molt", (el) => this._logVia("fish_log", { ...base, type: "molt", what: el.dataset.molt }, key, F_LOG));
     quick("feed", () => this._logVia("fish_log", { ...base, type: "feed", ...(t.food ? { what: t.food } : {}) }, key, F_LOG));
     quick("dose", async (el) => {
@@ -7501,7 +7576,11 @@ const F_THEME = `
 .erow input, .erow select { margin-top: 0; min-width: 0; }
 .erow[data-row="ls"] { grid-template-columns: minmax(0, 1fr) max(72px, calc(6ch + 26px)) 40px; }
 .erow[data-row="gear"] { grid-template-columns: minmax(0, 1fr) max(104px, calc(10ch + 36px)) 72px 40px; }
-.erow[data-row="gear"] > .rf-last { grid-column: 1 / -1; }
+.erow[data-row="gear"] > .gacts { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+.gacts > .rf-last { grid-column: 1 / -1; }
+/* each piece is five boxes now: a line between pieces so they don't run together */
+#rows_gear > .erow:not(:last-child) { border-bottom: 1px solid var(--t-line); padding-bottom: 10px; margin-bottom: 10px; }
+.gbtns { display: inline-flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 .erow[data-row="wp"] { grid-template-columns: minmax(0, 1fr) 72px 72px 40px; }
 .erow[data-row="dose"] { grid-template-columns: minmax(0, 1fr) 72px 92px 40px; }
 .erow.rhead { margin-bottom: 2px; opacity: .7; }
