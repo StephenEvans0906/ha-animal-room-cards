@@ -1,0 +1,287 @@
+// Money, round 2 (test104): ‹ [period ▾] › with a period sheet; Breakdown (Group By) and Transactions (All / In / Out);
+// comparisons with the period before (not when that one is Pro-only); the chart's picked bar, top label and Net dots;
+// Money On The Main Page in the app's settings; items sold and average; unit prices; share bars; Platform and From.
+const assert = require("assert");
+const fs = require("fs");
+const path = require("path");
+const { JSDOM } = require("jsdom");
+const { Store, memoryBackend } = require("../app/www/store.js");
+const LocalHass = require("../app/www/localhass.js");
+const FishLogic = require("../app/www/fishlogic.js");
+const J = JSON.stringify, P = JSON.parse;
+const read = (p) => fs.readFileSync(path.join(__dirname, "..", p), "utf8");
+const tick = (ms = 40) => new Promise((r) => setTimeout(r, ms));
+const rec = (s, d) => ({ uid: `u-${d.id}`, summary: s, status: "needs_action", description: J({ updated: 1, v: 1, ...d }) });
+const sq = (s) => String(s || "").replace(/\s+/g, " ").trim();
+
+async function boot(lists, { now = "2026-12-21T12:00:00", pro = null, gate = false } = {}) {
+  const dom = new JSDOM("<!doctype html><body></body>", { runScripts: "outside-only", url: "https://localhost/" });
+  const w = dom.window; w.Element.prototype.scrollIntoView = () => {}; w.scrollTo = () => {};
+  w.ARC_DEVICE_DATES = true;
+  const RD = w.Date, t0 = RD.now(), fixed = new RD(now).getTime();
+  w.Date = class extends RD { constructor(...a) { if (a.length) super(...a); else super(fixed + RD.now() - t0); } static now() { return fixed + RD.now() - t0; } };
+  if (pro !== null) w.SiphonPro = { active: pro };
+  for (const f of ["cards/shared.js", "cards/animal-room-cards.js"]) w.eval(read(f));
+  w.customElements.define("ha-card", class extends w.HTMLElement {});
+  const st = await new Store(memoryBackend({})).load();
+  for (const n of ["tanks", "log", "supplies", "deleted"]) { st.lists[n] = (lists[n] || []).map((x) => ({ ...x })); await st.saveList(n); }
+  const local = LocalHass.createLocalHass(st, FishLogic);
+  const h = { w, st, toasts: [], pro: [] };
+  w.document.addEventListener("hass-notification", (e) => h.toasts.push(e.detail));
+  w.document.addEventListener("siphon-pro", (e) => h.pro.push(e.detail.why));
+  const card = w.document.createElement("fish-room-card");
+  card.setConfig({ type: "custom:fish-room-card", ask: false, ...(gate ? { pro_gate: true } : {}) });
+  w.document.body.appendChild(card); card.hass = local.hass;
+  await tick(60);
+  const R = card.shadowRoot;
+  Object.assign(h, {
+    card, R, $: (id) => R.getElementById(id), M: w.ARC.MONEY,
+    last: () => (h.toasts.length ? h.toasts[h.toasts.length - 1].message : ""),
+    set: (id, v, ev = "change") => { const el = R.getElementById(id); assert.ok(el, `#${id} is there`); el.value = v; el.dispatchEvent(new w.Event(ev, { bubbles: true })); },
+    tap: async (sel) => { const el = R.querySelector(sel); assert.ok(el, `${sel} is there`); el.click(); await tick(); },
+    label: () => sq(R.querySelector(".mlabel").textContent),
+    sum: () => (R.querySelector(".msum") ? R.querySelector(".msum").textContent.replace(/\s+/g, "") : null),
+    count: () => sq(R.querySelector(".mcount") && R.querySelector(".mcount").textContent),
+    rows: () => [...R.querySelectorAll(".mtable .mrow:not(.mthead)")].map((r) => [...r.children].map((c) => sq(c.textContent))),
+    lines: () => [...R.querySelectorAll("#ov .logline")].map((l) => sq(l.textContent)),
+  });
+  return h;
+}
+
+const TANKS = [rec("Planted 29", { id: "p29", name: "Planted 29", group: "Fish" }), rec("Rack A", { id: "ra", name: "Rack A", group: "Shrimp" })];
+let n = 0;
+const sale = (date, price, extra = {}) => { n++; return rec(`sale ${n}`, { id: `s${n}`, type: "sale", tankId: "ra", what: "Cherry Shrimp", count: 5, cat: "Shrimp", date, price, sortKey: Date.parse(date) + n, ...extra }); };
+const buy = (date, price, extra = {}) => { n++; return rec(`buy ${n}`, { id: `b${n}`, type: "expense", tankId: "p29", what: "Filter", cat: "Equipment", date, price, sortKey: Date.parse(date) + n, ...extra }); };
+const LOG = () => [
+  sale("2026-12-14", 60, { buyer: "Jamie", platform: "fb" }),
+  sale("2026-12-03", 25, { buyer: "Sam", count: 3 }),
+  buy("2026-12-10", 22.5, { seller: "Petco" }),
+  buy("2026-12-01", 14, { tankId: null, what: "Repashy", cat: "Food" }),
+  sale("2026-11-20", 12, { buyer: "Jamie", tankId: "p29", what: "Java Moss", cat: "Plants", note: "facebook" }),
+  buy("2026-11-05", 8, { what: "Net", seller: "Petco" }),
+  sale("2025-12-12", 18, { buyer: "Alex", what: "Neon Tetra", tankId: "p29", cat: "Fish" }),
+  buy("2025-11-02", 100),
+];
+const cmps = (h) => (h.R.querySelector(".mcmps") ? [...h.R.querySelectorAll(".mcmps > div")].map((d) => { const c = d.querySelector(".mcmp"); return c ? `${sq(c.textContent)}|${c.classList.contains("pos") ? "pos" : c.classList.contains("neg") ? "neg" : ""}` : ""; }) : null);
+
+(async () => {
+  // ---------- 1. the period: ‹ [December 2026 ▾] ›, the label opens a sheet with the quick periods and pickers ----------
+  {
+    const h = await boot({ tanks: TANKS, log: LOG() }, { gate: true, pro: false });
+    await h.tap("#moneyopen");
+    const btn = () => h.$("mperbtn"), sheet = () => h.$("msheet");
+    assert.strictEqual(sq(btn().textContent), "December 2026"); assert.strictEqual(btn().tagName, "BUTTON");
+    assert.strictEqual(btn().getAttribute("aria-expanded"), "false"); assert.ok(sheet().hidden, "the sheet starts closed");
+    assert.ok(h.$("mprev") && h.$("mnext"), "‹ › beside it");
+    assert.ok(!h.R.querySelector(".mper > .mchips"), "no row of quick buttons above the totals any more");
+    await h.tap("#mperbtn");
+    assert.strictEqual(btn().getAttribute("aria-expanded"), "true"); assert.ok(!sheet().hidden);
+    assert.ok(sheet().querySelector('[data-mper="lastYear"]').textContent.includes("⭐") && !sheet().querySelector('[data-mper="lastMonth"]').textContent.includes("⭐"), "Pro marks kept; Last Month free");
+    assert.ok(sheet().querySelector("#mpyear") && sheet().querySelector("#mpmonth"), "Year and Month pickers in the sheet");
+    assert.ok([...h.$("mpyear").options].find((o) => o.value === "2025").textContent.endsWith("(Pro)"));
+    // the pickers leave it open; a quick period picks and closes it
+    h.set("mpmonth", "11"); await tick(); assert.strictEqual(h.label(), "November 2026"); assert.ok(!sheet().hidden, "still open after a picker");
+    await h.tap('[data-mper="thisYear"]'); assert.strictEqual(h.label(), "2026"); assert.ok(sheet().hidden, "closed after a quick period");
+    assert.strictEqual(h.R.activeElement, btn(), "focus back on the period button");
+    await h.tap("#mperbtn"); await h.tap("#mperbtn"); assert.ok(sheet().hidden, "tapping the label again closes it");
+    // All Time: no arrows
+    await h.tap('[data-mper="all"]'); assert.ok(!h.$("mprev") && sq(btn().textContent) === "All Time");
+  }
+
+  // ---------- 2. Breakdown (Group By) and Transactions (All / In / Out) ----------
+  {
+    const h = await boot({ tanks: TANKS, log: LOG() });
+    await h.tap("#moneyopen");
+    const views = () => [...h.R.querySelectorAll("[data-mview]")].map((b) => `${sq(b.textContent)}:${b.getAttribute("aria-selected")}`);
+    assert.deepStrictEqual(views(), ["Breakdown:true", "Transactions:false"]);
+    const shown = (cls) => [...h.R.querySelectorAll(`.${cls}:not([hidden]) [data-mtab]`)].map((b) => sq(b.textContent));
+    assert.deepStrictEqual(shown("mgroupby"), ["Category", "Tank", "Who", "Platform"], "Group By, with Buyer now Who");
+    assert.deepStrictEqual(shown("mfilter"), [], "the filters only with Transactions");
+    await h.tap('[data-mview]:not([aria-selected="true"])');
+    assert.deepStrictEqual(views(), ["Breakdown:false", "Transactions:true"]);
+    assert.deepStrictEqual(shown("mfilter"), ["All (4)", "In (2)", "Out (2)"]);
+    // All: sales and purchases together, newest first, each marked
+    const items = () => [...h.R.querySelectorAll("#ov .mitem")].map((x) => `${sq(x.querySelector(".mtag").textContent)} ${sq(x.querySelector(".mamt").textContent)}`);
+    assert.deepStrictEqual(items(), ["Sale +$60", "Purchase −$22.50", "Sale +$25", "Purchase −$14"]);
+    assert.ok(sq(h.R.querySelector("#ov .sect").textContent).includes("December 2026 · In $85 · Spent $36.50"), "month heading: both totals");
+    await h.tap('[data-mtab="sales"]'); assert.deepStrictEqual(items(), ["Sale +$60", "Sale +$25"]);
+    await h.tap('[data-mtab="buys"]'); assert.deepStrictEqual(items(), ["Purchase −$22.50", "Purchase −$14"]);
+    await h.tap('[data-mtab="txn"]');
+    // search and edit / delete still work in the merged list
+    h.set("moneyq", "petco", "input"); await tick(); assert.deepStrictEqual(items(), ["Purchase −$22.50"], "From is searched");
+    h.set("moneyq", "", "input"); await tick();
+    const uid = h.R.querySelector("#ov .mitem [data-del]").dataset.del;
+    await h.tap(`#ov [data-del="${uid}"]`); h.card._tapTrusted = false; await h.tap(`#ov [data-del="${uid}"]`); await tick(150);
+    assert.ok(/Deleted/.test(h.last()), h.last()); assert.strictEqual(items().length, 3);
+    await h.tap("#ov .mitem [data-editlog]"); assert.ok(h.R.querySelector("#ov .logedit #lesave"), "✏️ opens the editor in the list");
+    await h.tap("#lecancel");
+    // switching back to Breakdown returns to the last Group By; the view is remembered on the device
+    await h.tap('[data-mview]:not([aria-selected="true"])'); assert.ok(h.R.querySelector('[data-mtab="cat"]').classList.contains("on"));
+    await h.tap('[data-mtab="buyer"]');
+    // Who: sales by buyer, purchases by From (those without a From aren't listed)
+    assert.deepStrictEqual(h.rows().map((r) => r.slice(0, 4)), [["Sam", "$25", "—", "+$25"], ["Petco", "—", "$22.50", "−$22.50"]], "Jamie's sale was deleted above; Repashy has no From");
+    assert.ok(h.R.querySelector(".mbody").textContent.includes("Purchases are listed by From"), "the note under Who");
+    h.$("close").click(); await tick(); await h.tap("#moneyopen"); assert.ok(h.R.querySelector('[data-mtab="buyer"]').classList.contains("on"), "Who kept");
+    // a long list: 20, then Show More
+    const many = Array.from({ length: 25 }, (_, i) => buy(`2026-12-${String((i % 20) + 1).padStart(2, "0")}`, 1));
+    const h2 = await boot({ tanks: TANKS, log: many }); await h2.tap("#moneyopen"); await h2.tap('[data-mview]:not([aria-selected="true"])');
+    assert.strictEqual(h2.R.querySelectorAll("#ov .mitem").length, 20); await h2.tap("#txnmore"); assert.strictEqual(h2.R.querySelectorAll("#ov .mitem").length, 25);
+  }
+
+  // ---------- 3. comparisons with the period before ----------
+  {
+    const h = await boot({ tanks: TANKS, log: LOG() });
+    const M = h.M;
+    // maths: percent for In and Spent, dollars for Net; better is green, worse red; nothing before is "none", never ∞%
+    assert.deepStrictEqual(P(J(M.change(118, 100, "in"))), { text: "↑ 18%", cls: "pos" });
+    assert.deepStrictEqual(P(J(M.change(80, 100, "in"))), { text: "↓ 20%", cls: "neg" });
+    assert.deepStrictEqual(P(J(M.change(120, 100, "spent"))), { text: "↑ 20%", cls: "neg" }, "spending more is red");
+    assert.deepStrictEqual(P(J(M.change(50, 100, "spent"))), { text: "↓ 50%", cls: "pos" });
+    assert.deepStrictEqual(P(J(M.change(-10, 30, "net"))), { text: "↓ $40", cls: "neg" });
+    assert.deepStrictEqual(P(J(M.change(10, -30, "net"))), { text: "↑ $40", cls: "pos" });
+    assert.deepStrictEqual(P(J(M.change(25, 0, "in"))), { text: "none", cls: "" });
+    assert.strictEqual(M.change(0, 0, "in"), null); assert.deepStrictEqual(P(J(M.change(5, 5, "in"))), { text: "same", cls: "" });
+    assert.deepStrictEqual(P(J(M.prev({ k: "month", a: "2026-01" }))), { k: "month", a: "2025-12" }); assert.strictEqual(M.prev({ k: "all", a: "" }), null);
+    await h.tap("#moneyopen");
+    // December $85 / $36.50 / +$48.50 vs November $12 / $8 / +$4
+    assert.deepStrictEqual(cmps(h), ["↑ 608% vs Nov|pos", "↑ 356% vs Nov|neg", "↑ $44.50 vs Nov|pos"]);
+    await h.tap('[data-mper="thisYear"]');
+    // 2026 $97 / $44.50 / +$52.50 vs 2025 $18 / $100 / −$82
+    assert.deepStrictEqual(cmps(h), ["↑ 439% vs 2025|pos", "↓ 56% vs 2025|pos", "↑ $134.50 vs 2025|pos"]);
+    await h.tap('[data-mper="all"]'); assert.strictEqual(cmps(h), null, "All Time: none");
+    await h.tap('[data-mper="lastMonth"]'); await h.tap("#mprev");
+    // October: nothing, November had some → the comparison says so, without a percent
+    await h.tap("#mnext"); await h.tap("#mnext");
+    const h3 = await boot({ tanks: TANKS, log: [sale("2026-12-02", 10)] }); await h3.tap("#moneyopen");
+    assert.deepStrictEqual(cmps(h3), ["None In Nov|", "", "↑ $10 vs Nov|pos"], "nothing before: no ∞%");
+    // free: the previous period's numbers aren't shown when that period is Pro-only
+    const f = await boot({ tanks: TANKS, log: LOG() }, { gate: true, pro: false });
+    await f.tap("#moneyopen"); assert.ok(cmps(f), "December vs November: both free");
+    await f.tap('[data-mper="thisYear"]'); assert.strictEqual(cmps(f), null, "2026 vs 2025: 2025 is Pro");
+    assert.ok(!f.R.querySelector(".msum").parentNode.textContent.includes("vs 2025"));
+    const j = await boot({ tanks: TANKS, log: LOG() }, { gate: true, pro: false, now: "2027-01-15T12:00:00" });
+    await j.tap("#moneyopen"); assert.ok(cmps(j) && cmps(j)[0].includes("vs Dec"), "January vs December (Last Month is free)");
+    await j.tap('[data-mper="lastMonth"]'); assert.strictEqual(cmps(j), null, "December 2026 vs November 2026: November is Pro in January");
+  }
+
+  // ---------- 4. the chart: the picked bar's numbers, a top label, Net dots; locked bars stay blank ----------
+  {
+    const h = await boot({ tanks: TANKS, log: LOG() });
+    await h.tap("#moneyopen");
+    assert.strictEqual(sq(h.R.querySelector(".mpicked").textContent), "December 2026 In $85 Spent $36.50 Net +$48.50");
+    assert.ok(!/Tallest/.test(h.R.querySelector(".mchart").textContent), "no Tallest legend");
+    assert.strictEqual(sq(h.R.querySelector(".maxis").textContent), "$85", "the top of the scale");
+    assert.ok(/Net/.test(h.R.querySelector(".mlegend").textContent));
+    const dot = (k) => h.R.querySelector(`[data-mbar="${k}"] .mb-net`);
+    assert.ok(dot("month:2026-12") && dot("month:2026-11") && !dot("month:2026-10"), "a Net dot where there is money");
+    await h.tap('[data-mbar="month:2026-11"]');
+    assert.strictEqual(h.label(), "November 2026"); assert.strictEqual(sq(h.R.querySelector(".mpicked").textContent), "November 2026 In $12 Spent $8 Net +$4");
+    await h.tap('[data-mper="all"]'); assert.ok(!h.R.querySelector(".mpicked"), "no bar picked on All Time (bars are years)");
+    // a negative Net sits below the zero line
+    const h2 = await boot({ tanks: TANKS, log: [buy("2026-12-03", 50), sale("2026-11-02", 100)] }); await h2.tap("#moneyopen");
+    const d12 = h2.R.querySelector('[data-mbar="month:2026-12"] .mb-net'), z = parseFloat(h2.R.querySelector('[data-mbar="month:2026-12"] .mb-bars').style.bottom);
+    assert.ok(d12.classList.contains("neg") && parseFloat(d12.style.bottom) < z, "below zero");
+    const f = await boot({ tanks: TANKS, log: LOG() }, { gate: true, pro: false, now: "2026-10-10T12:00:00" }); await f.tap("#moneyopen");
+    assert.ok(!f.R.querySelector(".mbar.lock .mb-net") && !f.R.querySelector(".mbar.lock .mb-in"), "locked bars: no amounts");
+  }
+
+  // ---------- 5. Money On The Main Page lives in the app's settings (same key, same wording) ----------
+  {
+    const h = await boot({ tanks: TANKS, log: LOG() }); await h.tap("#moneyopen");
+    assert.ok(!h.$("moneypref"), "not in the app's Money popup");
+    const html = read("app/www/index.html"), app = read("app/www/app.js");
+    assert.ok(/<select class="text" id="moneytile"><option value="auto">Auto \(Big Once Something Is Sold\)<\/option><option value="show">Always Big<\/option><option value="small">Always Small<\/option><\/select>/.test(html));
+    assert.ok(app.includes('const MONEY_TILE = "fishroom/pref.moneyTile";') && app.includes("card._setMoneyPref(v)"), "same key, through the card's own setter");
+    // the app page drives it
+    const files = { "fishroom/tanks.json": J([]) }; for (const k of ["log", "deleted", "supplies"]) files[`fishroom/${k}.json`] = "[]";
+    const dom = new JSDOM(read("app/www/index.html").replace(/<script src="[^"]+"><\/script>/g, ""), { runScripts: "outside-only", url: "https://localhost/" });
+    const w = dom.window; w.fetch = async () => { throw new Error("x"); }; w.Element.prototype.scrollIntoView = () => {}; w.scrollTo = () => {};
+    Object.defineProperty(w, "crypto", { value: require("crypto").webcrypto, configurable: true }); w.TextEncoder = TextEncoder; w.Uint8Array = Uint8Array;
+    w.Capacitor = { isNativePlatform: () => true, Plugins: { Filesystem: { async readFile({ path: p }) { if (!(p in files)) throw new Error("File does not exist"); return { data: files[p] }; }, async writeFile({ path: p, data }) { files[p] = data; return { uri: p }; } }, Share: {}, Browser: {}, App: { addListener() {}, async getLaunchUrl() { return null; } }, CapacitorHttp: { async request() { throw new Error("offline"); } } } };
+    w.ARC_DEVICE_DATES = true;
+    for (const f of ["cards/shared.js", "cards/animal-room-cards.js", "app/www/store.js", "app/www/fishlogic.js", "app/www/localhass.js", "app/www/haauth.js", "app/www/sync.js", "app/www/app.js"]) w.eval(read(f));
+    await tick(200);
+    const sel = w.document.getElementById("moneytile");
+    assert.strictEqual(sel.value, "auto");
+    sel.value = "show"; sel.dispatchEvent(new w.Event("change")); await tick(80);
+    assert.strictEqual(w.localStorage.getItem("fishroom/pref.moneyTile"), "show");
+    assert.strictEqual(w.document.getElementById("toasttext").textContent, "✅ Money On The Main Page: Always Big");
+    assert.strictEqual(w.document.querySelector("fish-room-card")._moneyPref(), "show", "the card follows it");
+  }
+
+  // ---------- 6. items sold and the average; per row ----------
+  {
+    const h = await boot({ tanks: TANKS, log: LOG() }); await h.tap("#moneyopen");
+    // December: 5 + 3 items for $85
+    assert.strictEqual(sq(h.R.querySelector(".mitems").textContent), "8 Items Sold · Avg $10.63");
+    const T = h.M.totals(h.card._model().money.moneySales, [], { k: "month", a: "2026-12" }); assert.strictEqual(T.items, 8); assert.strictEqual(T.avg, 10.63);
+    await h.tap('[data-mtab="cat"]'); assert.strictEqual(h.rows()[0][4], "2 Sales (8 Items) · Last Dec 14");
+    const h2 = await boot({ tanks: TANKS, log: [buy("2026-12-03", 5)] }); await h2.tap("#moneyopen"); assert.ok(!h2.R.querySelector(".mitems"), "no items line without sales");
+  }
+
+  // ---------- 7. unit price on a row: "5 × $12 = $60", ≈ when it doesn't come out in cents ----------
+  {
+    const M = (await boot({ tanks: TANKS })).M;
+    assert.strictEqual(M.unitText(32.5, 5), "5 × $6.50 = $32.50");
+    assert.strictEqual(M.unitText(25, 3), "3 × ≈$8.33 = $25");
+    assert.strictEqual(M.unitText(10, 1), ""); assert.strictEqual(M.unitText(0, 4), "");
+    const h = await boot({ tanks: TANKS, log: LOG() }); await h.tap("#moneyopen"); await h.tap('[data-mtab="sales"]');
+    const t = [...h.R.querySelectorAll("#ov .mitem")].map((x) => sq(x.textContent));
+    assert.ok(t[0].includes("5 × $12 = $60") && t[1].includes("3 × ≈$8.33 = $25"), t.join(" | "));
+  }
+
+  // ---------- 8. share bars on breakdown rows ----------
+  {
+    const h = await boot({ tanks: TANKS, log: LOG() }); await h.tap("#moneyopen"); await h.tap('[data-mtab="cat"]');
+    const st = (k) => h.R.querySelector(`[data-mgrp="${k}"]`).getAttribute("style");
+    assert.strictEqual(st("Shrimp"), "--si:100%;--so:0%"); assert.strictEqual(st("Equipment"), "--si:0%;--so:62%"); assert.strictEqual(st("Food"), "--si:0%;--so:38%");
+    assert.ok(/\.mrow\.mshare \{ background-image: linear-gradient/.test([...h.R.querySelectorAll("style")].map((x) => x.textContent).join("")));
+  }
+
+  // ---------- 9. Platform on a sale, From on a purchase ----------
+  {
+    const h = await boot({ tanks: TANKS, log: LOG() });
+    // the Sale form: an optional Platform with earlier ones offered
+    await h.tap("#saleopen");
+    const dl = [...h.R.querySelectorAll("#splatform_l option")].map((o) => o.value);
+    assert.ok(h.$("splatform") && h.R.querySelector("#ov").textContent.includes("Platform (Optional)") && dl[0] === "fb" && dl.includes("AquaBid"), dl.join());
+    h.$("swhat").value = "Amano Shrimp"; h.$("sqty").value = "4"; h.$("sprice").value = "20"; h.$("splatform").value = "Club Auction";
+    await h.tap("#ssave"); await tick(150);
+    assert.ok(/Logged/.test(h.last()), h.last());
+    const saved = h.st.lists.log.map((x) => P(x.description)).find((d) => d.what === "Amano Shrimp");
+    assert.strictEqual(saved.platform, "Club Auction"); assert.strictEqual(saved.type, "sale");
+    // the Purchase form: From
+    await h.tap("#buyopen");
+    assert.ok(h.$("bseller") && h.R.querySelector("#ov").textContent.includes("From (Optional)") && [...h.R.querySelectorAll("#bseller_l option")].map((o) => o.value)[0] === "Petco");
+    h.$("bwhat").value = "Sponge Filter"; h.$("bprice").value = "9"; h.$("bseller").value = "Amazon";
+    await h.tap("#bsave"); await tick(150);
+    const bought = h.st.lists.log.map((x) => P(x.description)).find((d) => d.what === "Sponge Filter");
+    assert.strictEqual(bought.seller, "Amazon"); assert.strictEqual(bought.type, "expense");
+    // Edit Entry shows and saves them
+    await h.tap("#moneyopen"); await h.tap('[data-mtab="txn"]');
+    const row = (w) => [...h.R.querySelectorAll("#ov .mitem")].find((x) => x.textContent.includes(w));
+    row("Amano Shrimp").querySelector("[data-editlog]").click(); await tick();
+    assert.strictEqual(h.$("le_platform").value, "Club Auction");
+    h.$("le_platform").value = "AquaBid"; await h.tap("#lesave"); await tick(150);
+    assert.strictEqual(h.st.lists.log.map((x) => P(x.description)).find((d) => d.what === "Amano Shrimp").platform, "AquaBid");
+    row("Sponge Filter").querySelector("[data-editlog]").click(); await tick();
+    assert.strictEqual(h.$("le_seller").value, "Amazon"); h.$("le_seller").value = ""; await h.tap("#lesave"); await tick(150);
+    assert.ok(!("seller" in h.st.lists.log.map((x) => P(x.description)).find((d) => d.what === "Sponge Filter")), "cleared");
+    // Platform group: the field first ("fb" → Facebook), the old guess from the note for older entries
+    assert.strictEqual(h.M.platformOf({ platform: "fb" }), "Facebook"); assert.strictEqual(h.M.platformOf({ platform: "Petco Swap" }), "Expo / Swap");
+    assert.strictEqual(h.M.platformOf({ platform: "Pet Shop Boys" }), "Store"); assert.strictEqual(h.M.platformOf({ platform: "Neighbour" }), "Neighbour", "an unknown name is kept as typed");
+    assert.strictEqual(h.M.platformOf({ item: { _d: { note: "sold on facebook" } } }), "Facebook", "old entries: the guess");
+    await h.tap('[data-mper="thisYear"]'); await h.tap('[data-mtab="platform"]');
+    assert.deepStrictEqual(h.rows().map((r) => r.slice(0, 2)), [["Facebook", "$72"], ["Not Recorded", "$25"], ["AquaBid", "$20"]]);
+    // the export: Platform and From columns
+    const csv = h.card._exportData("money", "2026").text.replace(/^\uFEFF/, "").split(/\r?\n/);
+    assert.strictEqual(csv[0], "Date,Kind,Tank,What,Qty,Amount $,Category,Buyer,Platform,From,Note");
+    assert.ok(csv.some((l) => l.includes(",Jamie,fb,,")) && csv.some((l) => l.includes(",Petco,")), csv.join("\n"));
+    const logCsv = h.card._exportData("log").text.replace(/^\uFEFF/, "").split(/\r?\n/)[0];
+    assert.ok(logCsv.startsWith("Date,Tank,Type,What,Count,Percent,Price,Buyer,Platform,From,Category"), logCsv);
+    // AGENTS.md documents the fields
+    assert.ok(/`platform`/.test(read("AGENTS.md")) && /`seller`/.test(read("AGENTS.md")) && /test104/.test(read("AGENTS.md")));
+  }
+  console.log("test104 ok");
+  process.exit(0);
+})().catch((e) => { console.error(e); process.exit(1); });

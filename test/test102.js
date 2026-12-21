@@ -135,10 +135,10 @@ const LOG = () => [
     await h.tap("#moneyopen"); await h.tap('[data-mper="thisYear"]');
     await h.tap('[data-mtab="cat"]');
     assert.deepStrictEqual(h.rows(), [
-      ["Shrimp", "$115", "—", "+$115", "3 Sales · Last Dec 14"],
+      ["Shrimp", "$115", "—", "+$115", "3 Sales (15 Items) · Last Dec 14"],
       ["Equipment", "—", "$70.50", "−$70.50", "3 Purchases · Last Dec 10"],
       ["Food", "—", "$14", "−$14", "1 Purchase · Last Dec 1"],
-      ["Plants", "$12", "—", "+$12", "1 Sale · Last Nov 20"],
+      ["Plants", "$12", "—", "+$12", "1 Sale (5 Items) · Last Nov 20"],
     ]);
     assert.ok(h.R.querySelector(".mtable .mrow:not(.mthead) .neg") && h.R.querySelector(".mtable .mrow:not(.mthead) .pos"), "Net coloured");
     await h.tap('[data-mtab="entity"]');
@@ -163,7 +163,7 @@ const LOG = () => [
     const h = await boot({ tanks: TANKS, log: LOG() });
     await h.tap("#moneyopen"); await h.tap('[data-mtab="sales"]');
     assert.strictEqual(h.lines().length, 2, "December's 2 sales");
-    assert.ok(h.R.querySelector('[data-mtab="sales"]').textContent.includes("Sales (2)") && h.R.querySelector('[data-mtab="buys"]').textContent.includes("Purchases (2)"));
+    assert.ok(h.R.querySelector('[data-mtab="sales"]').textContent.includes("In (2)") && h.R.querySelector('[data-mtab="buys"]').textContent.includes("Out (2)"));
     await h.tap('[data-mper="all"]'); assert.strictEqual(h.lines().length, 6);
     const q = h.$("moneyq"); q.focus(); h.set("moneyq", "jamie", "input"); await tick();
     assert.strictEqual(h.lines().length, 2, "buyer search"); assert.strictEqual(h.R.activeElement && h.R.activeElement.id, "moneyq", "typing keeps the box focused");
@@ -213,7 +213,7 @@ const LOG = () => [
     for (const sel of ['[data-mper="lastYear"]', '[data-mper="all"]']) {
       await h.tap(sel);
       assert.ok(h.$("moneypro") && h.sum() === null, `${sel}: the Pro button instead of totals`);
-      assert.deepStrictEqual([...h.R.querySelectorAll("[data-mtab]")].map((b) => b.dataset.mtab), ["sales", "buys"], "only the lists, so old entries can still be fixed");
+      assert.deepStrictEqual([...h.R.querySelectorAll("[data-mtab]")].map((b) => b.dataset.mtab), ["txn", "sales", "buys"], "only the lists, so old entries can still be fixed");
     }
     h.$("moneypro").click(); await tick(); assert.deepStrictEqual(h.pro, ["years"], "the Pro button asks for Pro");
     // picking an earlier month: blocked; the arrow back from January too
@@ -267,7 +267,7 @@ const LOG = () => [
     let bars = [...h.R.querySelectorAll(".mbar")];
     assert.strictEqual(bars.length, 12); assert.strictEqual(bars[0].dataset.mbar, "month:2026-01"); assert.strictEqual(bars[11].dataset.mbar, "month:2026-12");
     assert.ok(bars[11].classList.contains("on") && bars[11].getAttribute("aria-pressed") === "true");
-    assert.strictEqual(bars[10].getAttribute("aria-label"), "November 2026: In $12, Spent $8");
+    assert.strictEqual(bars[10].getAttribute("aria-label"), "November 2026: In $12, Spent $8, Net +$4");
     await h.tap('[data-mbar="month:2026-03"]');
     assert.strictEqual(h.label(), "March 2026"); assert.strictEqual(h.sum(), "In$30Spent$0Net+$30");
     // 12 months ending at March 2026

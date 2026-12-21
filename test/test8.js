@@ -272,7 +272,7 @@ async function run() {
   r.getElementById("moneyopen").click(); await tick();
   assert.strictEqual(txt(r.querySelector(".mtitle")), "Money");
   const rMoneyTxt = await allTabs(r);
-  assert.ok(rMoneyTxt.includes("Spent") && rMoneyTxt.includes("Category") && /Purchases \(\d+\)/.test(rMoneyTxt) && rMoneyTxt.includes("Sales (0)"));
+  assert.ok(rMoneyTxt.includes("Spent") && rMoneyTxt.includes("Category") && /Out \(\d+\)/.test(rMoneyTxt) && rMoneyTxt.includes("In (0)") && rMoneyTxt.includes("Transactions"));
   assert.ok(r.getElementById("moneybuy") && r.getElementById("moneysale"), "Money modal ends with Purchase & Sale buttons");
   r.getElementById("close").click(); await tick();
 
@@ -280,7 +280,7 @@ async function run() {
   f.getElementById("moneyopen").click(); await tick();
   assert.strictEqual(txt(f.querySelector(".mtitle")), "Money");
   const fMoneyTxt = await allTabs(f);
-  for (const h of ["All Time", "In", "Spent", "Net", "Category", "Tank", "Buyer", "Repeat Buyer", "Sales (", "Purchases ("]) {
+  for (const h of ["All Time", "In", "Spent", "Net", "Category", "Tank", "Who", "Repeat Buyer", "Transactions", "In (", "Out ("]) {
     assert.ok(fMoneyTxt.includes(h), `Fish Money modal missing "${h}"`);
   }
   f.getElementById("close").click(); await tick();
@@ -289,7 +289,7 @@ async function run() {
   iso.getElementById("moneyopen").click(); await tick();
   assert.strictEqual(txt(iso.querySelector(".mtitle")), "Money");
   const iMoneyTxt = await allTabs(iso);
-  for (const h of ["$55", "$18", "Species", "Buyer", "Sam", "Alex", "Sales (", "Purchases ("]) {
+  for (const h of ["$55", "$18", "Species", "Who", "Sam", "Alex", "In (", "Out ("]) {
     assert.ok(iMoneyTxt.includes(h), `Isopod Money modal missing "${h}"`);
   }
   iso.querySelector('[data-mtab="cat"]').click(); await tick();

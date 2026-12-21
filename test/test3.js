@@ -131,7 +131,7 @@ setTimeout(async ()=>{
   assert.ok(!/\bcopy post\b/i.test(salesTxt), "Fish Money modal should not render Copy Post");
   assert.ok(!/\bfor sale\b/i.test(salesTxt), "Fish Money modal should not render For Sale");
   assert.strictEqual(f.getElementById("copypost"), null);
-  assert.ok(salesTxt.includes("All Time") && /In\$/.test(salesTxt) && /Sales \(\d+\)/.test(salesTxt), "Fish Money modal should keep sales totals and list");
+  assert.ok(salesTxt.includes("All Time") && /In\$/.test(salesTxt) && /In \(\d+\)/.test(salesTxt) && /Transactions/.test(salesTxt), "Fish Money modal should keep sales totals and list");
   f.querySelector('[data-mtab="buys"]').click(); await tick();
   f.querySelector("[data-editlog='e2']").click(); await tick();
   f.getElementById("le_tankId").value="red-rili"; f.getElementById("le_price").value="$160"; f.getElementById("lesave").click(); await tick();

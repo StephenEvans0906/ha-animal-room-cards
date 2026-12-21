@@ -41,6 +41,8 @@
   /* the real file box is invisible: show its focus on the Import File button */
   #importcard:has(#file:focus-visible) label[for=file] { outline: 2px solid var(--accent); outline-offset: 2px; }
   input.text { width: 100%; box-sizing: border-box; min-height: 48px; margin-top: 10px; border-radius: 10px; border: 1px solid #4f7580; background: #0e2026; color: var(--ink); font: inherit; padding: 0 12px; }
+  select.text { width: 100%; box-sizing: border-box; min-height: 48px; margin-top: 6px; border-radius: 10px; border: 1px solid #4f7580; background: #0e2026; color: var(--ink); font: inherit; padding: 0 10px; }
+  label.lbl { display: block; margin-top: 10px; font-weight: 600; }
   .small { font-size: 13px; }
   .good { color: var(--accent); }
   footer { margin-top: 18px; font-size: 13px; color: var(--muted); text-align: center; }
@@ -161,6 +163,13 @@
     <h2>Units</h2>
     <div class="muted">Water temperature is typed and shown in this unit. Your data is always saved in °F, so nothing changes if you switch back.</div>
     <button id="tempunit">Temperature: °F</button>
+  </section>
+
+  <section class="card" id="moneytilecard">
+    <h2>Main Page</h2>
+    <div class="muted">How the money numbers show on the main page. Tap Money there for the details.</div>
+    <label class="lbl" for="moneytile">Money On The Main Page</label>
+    <select class="text" id="moneytile"><option value="auto">Auto (Big Once Something Is Sold)</option><option value="show">Always Big</option><option value="small">Always Small</option></select>
   </section>
 
   <section class="card hidden" id="fbcard">

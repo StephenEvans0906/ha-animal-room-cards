@@ -91,7 +91,7 @@ const items = (h, key) => [...drill(h, key).querySelectorAll(".mitem")].map((x) 
     assert.ok(/\.mthead \{ padding-top: 0; \} \.mthead > span \{ font-size: \.84em; \}/.test(css), "the header row keeps the rows' font size, so its em columns match");
     assert.strictEqual(tbl.style.getPropertyValue("--mw"), "4.4em", "−$431.10 is about 4.24em, plus a little");
     assert.ok(!tbl.classList.contains("mwide"), "names stay beside the amounts");
-    assert.ok(!rows.some((r) => r.getAttribute("style")), "no row sizes its own columns");
+    assert.ok(!rows.some((r) => /grid|--mw|width/.test(r.getAttribute("style") || "")), "no row sizes its own columns");
     // a "—" is its own right-aligned cell
     const shrimp = row(h, "Shrimp");
     assert.deepStrictEqual([...shrimp.children].slice(0, 4).map((c) => sq(c.textContent)), ["Shrimp", "$115.50", "$40", "+$75.50"]);
@@ -115,8 +115,8 @@ const items = (h, key) => [...drill(h, key).querySelectorAll(".mitem")].map((x) 
     // the entries add up to the row's totals
     const sIn = it.filter((x) => x.tag === "Sale").reduce((a, x) => a + money(x.amt), 0), sOut = it.filter((x) => x.tag === "Purchase").reduce((a, x) => a + money(x.amt), 0);
     assert.strictEqual(sIn, money(row(h, "Shrimp").children[1].textContent)); assert.strictEqual(sOut, money(row(h, "Shrimp").children[2].textContent));
-    assert.ok(sq(row(h, "Shrimp").textContent).includes("3 Sales · 1 Purchase"), "count matches the row");
-    assert.ok(it[0].text.includes("Cherry Shrimp × 5") && it[0].text.includes("Dec 14") && it[0].text.includes("Rack A") && it[0].text.includes("→ Jamie"), it[0].text);
+    assert.ok(sq(row(h, "Shrimp").textContent).includes("3 Sales (15 Items) · 1 Purchase"), "count matches the row");
+    assert.ok(it[0].text.includes("Cherry Shrimp") && it[0].text.includes("5 × $12 = $60") && it[0].text.includes("Dec 14") && it[0].text.includes("Rack A") && it[0].text.includes("→ Jamie"), it[0].text);
     assert.ok(drill(h, "Shrimp").querySelectorAll("[data-editlog]").length === 4 && drill(h, "Shrimp").querySelectorAll("[data-del]").length === 4, "✏️ and ✕ on each");
     // a second row open too
     row(h, "Equipment").click(); await tick();

@@ -1656,11 +1656,11 @@ class FishRoomCard extends RoomCardBase {
       const d = l._d, t = tanksById[d.tankId];
       const rawB = d.buyer || (d.note && /facebook|auction/i.test(d.note) ? d.note : "");
       const buyer = rawB ? rawB.replace(/\s*-\s*facebook/i, "").split(" (")[0].trim() : "";
-      return { item: l, date: d.date || "", sortKey: d.sortKey || 0, price: +d.price || 0, qty: +d.count || 0, entity: t ? t.name : (d.cat ? `${d.cat} (No Tank)` : "General"), buyer, cat: d.cat || "Other", what: d.what || "" };
+      return { item: l, date: d.date || "", sortKey: d.sortKey || 0, price: +d.price || 0, qty: +d.count || 0, entity: t ? t.name : (d.cat ? `${d.cat} (No Tank)` : "General"), buyer, platform: String(d.platform || "").trim(), cat: d.cat || "Other", what: d.what || "" };
     });
     const moneySpends = spend.map((l) => {
       const d = l._d, t = tanksById[d.tankId];
-      return { item: l, date: d.date || "", sortKey: d.sortKey || 0, price: +d.price || 0, entity: t ? t.name : "General", cat: spendCat(d, t), what: d.what || "" };
+      return { item: l, date: d.date || "", sortKey: d.sortKey || 0, price: +d.price || 0, qty: +d.count || 0, entity: t ? t.name : "General", seller: String(d.seller || "").trim(), cat: spendCat(d, t), what: d.what || "" };
     });
     const supplies = this._supList().map((d) => {
       const it = { uid: d.uid, summary: d.name }, qty = d.qty != null && d.qty !== "" && !isNaN(+d.qty) ? +d.qty : null;
@@ -1979,6 +1979,9 @@ class FishRoomCard extends RoomCardBase {
     const nt = this._editType(), keys = [...new Set([...(F_FIELDS[d.type] || []), ...(nt && nt !== d.type ? F_FIELDS[nt] || [] : [])])];
     const ty = nt || d.type;
     keys.forEach((k) => f.push([k, (F_LBL_BY[ty] && F_LBL_BY[ty][k]) || (F_LBL_BY[d.type] && F_LBL_BY[d.type][k]) || (k === "cat" ? "Category" : F_LBL[k] || F_PH[k]), k === "cat" ? "select" : F_NUM.includes(k) ? "num" : ""]));
+    // Money's optional fields (only in Edit Entry; the Sale and Purchase forms have them too)
+    if (ty === "sale") f.push(["platform", "Platform"]);
+    if (ty === "expense" || (ty === "added" && d.price != null && d.price !== "")) f.push(["seller", "From"]);
     if (d.type === "test") {
       const tk = this._tankRec(d.tankId).rec || {};
       const keys = [...new Set(wpOf(tk).map((p) => p.k).concat(Object.keys(d).filter((k) => k.startsWith("p_")).map((k) => k.slice(2))))];
@@ -2054,16 +2057,20 @@ class FishRoomCard extends RoomCardBase {
       whatOptions: (id) => ((activeTanks.find((x) => x.id === id) || {}).livestock || []).map((x) => x.name),
       // not offered for an animal going into a tank (that updates the tank's livestock instead)
       extraHtml: this._items(F_SUP).length && !(["Shrimp", "Fish", "Snails"].includes(this._state.bcat || (((activeTanks.find((x) => x.id === this._state.bfor) || {}).group) === "Shrimp" ? "Shrimp" : ((activeTanks.find((x) => x.id === this._state.bfor) || {}).group) === "Fish" ? "Fish" : "Other")) && this._state.bfor) ? `<label class="chk"><input type="checkbox" id="bsup" ${this._state.bsup ? "checked" : ""}> Add To Supplies <span class="muted small" id="bsupname">${esc(this._state.bsupName || "")}</span></label>` : "",
-      onSubmit: async ({ what, price, cat, forVal, qty, note, date, live, isNew }) => {
+      // From (optional): who or where it was bought from, offered from earlier purchases (saved as `seller`: `source` is
+      // already the entry's origin, "app" or "ha")
+      sellers: () => this._moneyWords("seller"),
+      onSubmit: async ({ what, price, cat, forVal, qty, note, date, live, isNew, seller }) => {
         if (live) {
           // an animal bought for a tank is an Added entry with a price: the tank's count goes up and the money is counted
-          const a = { type: "added", tank: forVal, what, count: qty, price, extra: { cat } };
+          const a = { type: "added", tank: forVal, what, count: qty, price, extra: { cat, ...(seller ? { seller } : {}) } };
           if (isNew) a.as_new = true;
           if (note) a.note = note;
           if (date && date !== todayStr()) a.date = date;
           return this._niceLog(() => this._logVia("fish_log", a, "buy", F_LOG, isNew ? ` · ${what} Added To This Tank's Livestock` : ""));
         }
         const d = { type: "expense", what, price, cat };
+        if (seller) d.extra = { seller };
         if (forVal) d.tank = forVal;
         if (qty != null) d.count = qty;
         if (note) d.note = note;
@@ -2100,6 +2107,13 @@ class FishRoomCard extends RoomCardBase {
       },
     };
   }
+  // earlier values of a log field (platform / seller), newest first, for the form's suggestions
+  _moneyWords(k) {
+    const seen = new Set(), out = [];
+    this._items(F_LOG).map((it) => parse(it.description) || {}).filter((d) => d[k]).sort((a, b) => (b.sortKey || 0) - (a.sortKey || 0))
+      .forEach((d) => { const v = String(d[k]).trim(), key = v.toLowerCase(); if (v && !seen.has(key)) { seen.add(key); out.push(v); } });
+    return out;
+  }
   _saleCfg(activeTanks) {
     return {
       hasTrade: false,
@@ -2109,7 +2123,9 @@ class FishRoomCard extends RoomCardBase {
       whatPh: "e.g. Blue Dreams, API kit",
       catFor: (id, what) => catFor(activeTanks.find((x) => x.id === id), what),
       whatOptions: (id) => ((activeTanks.find((x) => x.id === id) || {}).livestock || []).map((x) => x.name),
-      onSubmit: async ({ what, isNew, qty, price, buyer, cat, forVal, note, date }) => {
+      // Platform (optional): where it was sold, offered from earlier sales and the common names (saved as `platform`)
+      platforms: () => this._moneyWords("platform").concat(window.ARC.MONEY.PLATFORMS),
+      onSubmit: async ({ what, isNew, qty, price, buyer, cat, forVal, note, date, platform }) => {
         if (!what) { this._refuse("Say What You Sold"); return false; }
         if (qty === 0) { this._refuse("How Many Must Be At Least 1"); return false; }
         const over = isNew || (date && date !== todayStr()) ? "" : this._overCount(activeTanks.find((x) => x.id === forVal), what, qty); if (over) { this._toast(over); return false; }
@@ -2119,6 +2135,7 @@ class FishRoomCard extends RoomCardBase {
         if (what) d.what = what;
         if (qty != null) d.count = qty;
         if (buyer) d.buyer = buyer;
+        if (platform) d.extra = { platform };
         if (note) d.note = note;
         if (date && date !== todayStr()) d.date = date;
         return this._niceLog(() => this._logVia("fish_log", d, "sale", F_LOG, isNew ? "" : this._countNote(activeTanks.find((x) => x.id === forVal), "sale", what, qty)));
@@ -3176,15 +3193,15 @@ class FishRoomCard extends RoomCardBase {
       const tu0 = TU; TU = "F";
       const head = keys.map((k) => { const p = custom[k] || { k }; const u = wpUnit(p); return `${p.name || wpNameByKey(k)}${u ? ` (${u})` : ""}`; });
       TU = tu0;
-      const rows = [["Date", "Tank", "Type", "What", "Count", "Percent", "Price", "Buyer", "Category", "Amount", "Unit", ...head, "Note"]];
-      logs.forEach((l) => { const d = l._d; rows.push([d.date || "", tname(d.tankId), d.move === "out" ? "Moved Out" : d.move === "in" ? "Moved In" : F_LABEL[d.type] || d.type || "", d.what || "", d.count ?? "", d.pct ?? "", d.price ?? "", d.buyer || "", d.cat || "", d.amount ?? "", d.unit || "", ...keys.map((k) => d[`p_${k}`] ?? ""), d.note || ""]); });
+      const rows = [["Date", "Tank", "Type", "What", "Count", "Percent", "Price", "Buyer", "Platform", "From", "Category", "Amount", "Unit", ...head, "Note"]];
+      logs.forEach((l) => { const d = l._d; rows.push([d.date || "", tname(d.tankId), d.move === "out" ? "Moved Out" : d.move === "in" ? "Moved In" : F_LABEL[d.type] || d.type || "", d.what || "", d.count ?? "", d.pct ?? "", d.price ?? "", d.buyer || "", d.platform || "", d.seller || "", d.cat || "", d.amount ?? "", d.unit || "", ...keys.map((k) => d[`p_${k}`] ?? ""), d.note || ""]); });
       return { name: `siphon-log-${today}.csv`, text: BOM + toCsv(rows), mime: "text/csv" };
     }
     if (kind === "money") {
-      const rows = [["Date", "Kind", "Tank", "What", "Qty", "Amount $", "Category", "Buyer", "Note"]];
+      const rows = [["Date", "Kind", "Tank", "What", "Qty", "Amount $", "Category", "Buyer", "Platform", "From", "Note"]];
       const all = money.moneySales.map((x) => ({ ...x, kind: "Sale" })).concat(money.moneySpends.map((x) => ({ ...x, kind: x.item._d.type === "added" ? "Livestock Added" : "Purchase" })))
         .filter((x) => x.date.startsWith(year)).sort((a, b) => a.sortKey - b.sortKey);
-      all.forEach((x) => rows.push([x.date, x.kind, x.entity, x.what, x.item._d.count ?? "", x.price, x.cat, x.buyer || "", x.item._d.note || ""]));
+      all.forEach((x) => rows.push([x.date, x.kind, x.entity, x.what, x.item._d.count ?? "", x.price, x.cat, x.buyer || "", x.item._d.platform || "", x.item._d.seller || "", x.item._d.note || ""]));
       return { name: `siphon-money-${year}.csv`, text: BOM + toCsv(rows), mime: "text/csv" };
     }
     const raw = (eid) => this._items(eid).map((x) => ({ summary: x.summary, status: x.status, description: x.description }));
@@ -3305,10 +3322,13 @@ class FishRoomCard extends RoomCardBase {
         logEid: F_LOG,
         logOpts: { tanksById, hideTank: false, twoLine: (d) => [[d.what || F_LABEL[d.type] || "", d.count ? `× ${d.count}` : ""].filter(Boolean).join(" "), d.price != null && d.price !== "" ? fmtMoney(+d.price) : "", [d.date ? prettyIn(d.date) : "", d.tankId && tanksById[d.tankId] ? tanksById[d.tankId].name : "General", d.buyer ? `→ ${d.buyer}` : "", d.type === "added" ? "Livestock Added" : ""].filter(Boolean).join(" · ")] },
         entityLabel: "Tank",
+        hasSource: true,
+        richItems: true,
         sales: money.moneySales,
         spends: money.moneySpends,
+        // the main-page money setting lives in the app's settings (Backup & Phone Data); the dashboard has none, so it stays here
         footHtml: `<div style="text-align:right;margin-top:10px"><button class="link small" id="moneyexport">⬇️ Export</button></div>
-          <label class="yrpick" style="margin-top:12px">Money On The Main Page<select id="moneypref">${[["auto", "Auto (Big Once Something Is Sold)"], ["show", "Always Big"], ["small", "Always Small"]].map(([k, n]) => `<option value="${k}" ${k === this._moneyPref() ? "selected" : ""}>${n}</option>`).join("")}</select></label>`,
+          ${this._hass && this._hass.local ? "" : `<label class="yrpick" style="margin-top:12px">Money On The Main Page<select id="moneypref">${[["auto", "Auto (Big Once Something Is Sold)"], ["show", "Always Big"], ["small", "Always Small"]].map(([k, n]) => `<option value="${k}" ${k === this._moneyPref() ? "selected" : ""}>${n}</option>`).join("")}</select></label>`}`,
       });
     } else if (s.modal === "buy") {
       modal = this._purchaseModalHtml(buyCfg);

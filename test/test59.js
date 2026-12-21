@@ -62,10 +62,12 @@ async function boot(lists, { without = [] } = {}) {
     const h = await boot({ tanks: TANK, log: [lg("e1", { tankId: "a", type: "expense", what: "Food", price: 12, cat: "Food", date: `${Y}-01-02`, sortKey: 1 })] });
     const tile = h.$("moneyopen"); assert.ok(tile.classList.contains("slim"), "slim when nothing has been sold"); assert.ok(!/This Year/.test(tile.textContent));
     tile.click(); await tick();
+    // in the app the switch is in Backup & Phone Data (app.js calls _setMoneyPref), not in the Money popup
+    assert.ok(!h.$("moneypref"), "not in the app's Money popup");
     // the switch: Always Big shows the numbers; Always Small keeps it slim
-    h.set("moneypref", "show", "change"); await tick(); assert.strictEqual(h.last(), "✅ Money On The Main Page: Always Big");
+    h.card._setMoneyPref("show"); await tick(); assert.strictEqual(h.last(), "✅ Money On The Main Page: Always Big");
     h.R.getElementById("close").click(); await tick(); assert.ok(!h.$("moneyopen").classList.contains("slim") && /This Year/.test(h.$("moneyopen").textContent) && /Spent/.test(h.$("moneyopen").textContent));
-    h.$("moneyopen").click(); await tick(); h.set("moneypref", "auto", "change"); await tick();
+    h.$("moneyopen").click(); await tick(); h.card._setMoneyPref("auto"); await tick();
   }
   // with a sale: big by default; Always Small makes it slim
   {
@@ -79,17 +81,17 @@ async function boot(lists, { without = [] } = {}) {
     const sum = () => h.R.querySelector(".msum").textContent.replace(/\s+/g, "") + "|" + h.R.querySelector(".mcount").textContent.trim();
     assert.strictEqual(sum(), "In$40Spent$100Net−$60|1 Sale · 1 Purchase");
     h.set("mpyear", Y, "change"); await tick(); assert.strictEqual(sum(), "In$10Spent$0Net+$10|1 Sale");
-    h.set("moneypref", "small", "change"); await tick(); h.R.getElementById("close").click(); await tick();
+    h.card._setMoneyPref("small"); await tick(); h.R.getElementById("close").click(); await tick();
     assert.ok(h.$("moneyopen").classList.contains("slim"), "Always Small");
-    h.$("moneyopen").click(); await tick(); h.set("moneypref", "auto", "change"); await tick();
+    h.$("moneyopen").click(); await tick(); h.card._setMoneyPref("auto"); await tick();
   }
   // round 8: only an older sale (and a $0 sale this year) keeps Auto slim; a $0 total isn't listed
   if (new Date().getMonth() !== 0) {
     const h = await boot({ tanks: TANK, log: [lg("s0", { tankId: "a", type: "sale", what: "Neon", count: 5, price: 40, cat: "Fish", date: `${P}-06-03`, sortKey: 1 })] });
     assert.ok(h.$("moneyopen").classList.contains("slim"), "slim: nothing sold this year");
-    h.$("moneyopen").click(); await tick(); h.set("moneypref", "show", "change"); await tick(); h.R.getElementById("close").click(); await tick();
+    h.$("moneyopen").click(); await tick(); h.card._setMoneyPref("show"); await tick(); h.R.getElementById("close").click(); await tick();
     assert.ok(!/Sold:/.test(h.$("moneyopen").textContent), "no Sold line for this year");
-    h.$("moneyopen").click(); await tick(); h.set("moneypref", "auto", "change"); await tick();
+    h.$("moneyopen").click(); await tick(); h.card._setMoneyPref("auto"); await tick();
   }
   console.log("test59 ok");
 })().catch((e) => { console.error(e); process.exit(1); });

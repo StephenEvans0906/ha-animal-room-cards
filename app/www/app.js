@@ -86,6 +86,16 @@
     if (card && card._render) card._render();
     toast({ message: `✅ Temperature In °${next}` });
   });
+  // Money On The Main Page (auto | show | small), per phone; same key and wording as the card's own switch
+  const MONEY_TILE = "fishroom/pref.moneyTile";
+  const moneyTile = () => { try { const v = window.localStorage.getItem(MONEY_TILE); return ["auto", "show", "small"].includes(v) ? v : "auto"; } catch (e) { return "auto"; } };
+  $("moneytile").value = moneyTile();
+  $("moneytile").addEventListener("change", (e) => {
+    const v = e.target.value;
+    if (card && card._setMoneyPref) { card._setMoneyPref(v); e.target.value = moneyTile(); return; }
+    try { window.localStorage.setItem(MONEY_TILE, v); } catch (err) { toast({ message: "⚠️ Couldn't Save That Choice On This Phone" }); e.target.value = moneyTile(); return; }
+    toast({ message: `✅ Money On The Main Page: ${{ auto: "Auto", show: "Always Big", small: "Always Small" }[v]}` });
+  });
   $("dataopen").addEventListener("click", () => { if (!keepMsg) $("msg").className = "msg hidden"; keepMsg = false; show("data"); });
   $("back").addEventListener("click", () => show("card"));
   // the welcome screen's "Moving From Another Phone?" opens Backup & Phone Data, where a backup is restored
