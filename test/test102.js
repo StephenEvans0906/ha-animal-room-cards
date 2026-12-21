@@ -108,7 +108,7 @@ const LOG = () => [
     // opens on This Month (nothing remembered yet)
     assert.strictEqual(h.label(), "December 2026");
     assert.strictEqual(h.sum(), "In$85Spent$36.50Net+$48.50");
-    assert.strictEqual(h.count(), "2 Sales · 2 Purchases · 10 Items · Avg $8.50");
+    assert.strictEqual(h.count(), "2 Sales · 2 Purchases · 10 Sold · Avg $8.50");
     await h.tap('[data-mper="thisYear"]');
     assert.strictEqual(h.label(), "2026");
     const T = h.M.totals(m.moneySales, m.moneySpends, { k: "year", a: "2026" });

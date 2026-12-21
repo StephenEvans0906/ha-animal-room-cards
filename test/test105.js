@@ -144,7 +144,7 @@ const css = (h) => [...h.R.querySelectorAll("style")].map((x) => x.textContent).
   {
     const h = await boot({ tanks: TANKS, log: LOG() });
     await h.tap("#moneyopen");
-    assert.strictEqual(h.count(), "3 Sales · 2 Purchases · 7 Items · Avg $11.43", "one line (the unpriced Heater isn't counted)");
+    assert.strictEqual(h.count(), "3 Sales · 2 Purchases · 7 Sold · Avg $11.43", "one line (the unpriced Heater isn't counted)");
     await h.tap('[data-mtab="cat"]');
     const r = h.R.querySelector('[data-mgrp="Shrimp"]');
     assert.ok(!r.getAttribute("style") && !/mshare/.test(css(h)), "no share bar (it cut through the amounts on a wide screen)");

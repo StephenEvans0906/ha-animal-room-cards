@@ -340,8 +340,12 @@ setTimeout(async () => {
     assert.ok(last().includes("⚠️ Couldn't Copy: denied"), "copy failure toast");
     r.getElementById("close").click(); await tick();
     r.getElementById("moneyopen").click(); await tick();
+    // Money's Export: the period on screen, straight to a spreadsheet (the full Export screen is on the main page)
+    const got = []; const dl = F._download; F._download = async (f) => { got.push(f); };
+    assert.ok(/^⬇️ Export \w+ \d{4}$/.test(txt(r.getElementById("moneyexport"))), "Export names the month");
     r.getElementById("moneyexport").click(); await tick();
-    assert.ok(r.getElementById("ex_log"), "export reachable from the Money screen");
+    assert.ok(got.length === 1 && /^siphon-money-\d{4}-\d{2}\.csv$/.test(got[0].name), "Money exports its period: " + (got[0] && got[0].name));
+    F._download = dl;
 
     console.log("test33 ok");
   } catch (e) {

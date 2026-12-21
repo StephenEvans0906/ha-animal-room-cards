@@ -151,7 +151,7 @@ const cmps = (h) => (h.R.querySelector(".mcmps") ? [...h.R.querySelectorAll(".mc
     await h.tap('[data-mper="lastMonth"]'); await h.tap("#mprev");
     // October: nothing, November had some → the comparison says so, without a percent
     await h.tap("#mnext"); await h.tap("#mnext");
-    const h3 = await boot({ tanks: TANKS, log: [sale("2026-12-02", 10)] }); await h3.tap("#moneyopen");
+    const h3 = await boot({ tanks: TANKS, log: [sale("2026-10-02", 5), sale("2026-12-02", 10)] }); await h3.tap("#moneyopen");
     assert.deepStrictEqual(cmps(h3), ["None In Nov|", "", "↑ $10 vs Nov|pos"], "nothing before: no ∞%");
     // free: the previous period's numbers aren't shown when that period is Pro-only
     const f = await boot({ tanks: TANKS, log: LOG() }, { gate: true, pro: false });
@@ -252,7 +252,7 @@ const cmps = (h) => (h.R.querySelector(".mcmps") ? [...h.R.querySelectorAll(".mc
   {
     const h = await boot({ tanks: TANKS, log: LOG() }); await h.tap("#moneyopen");
     // December: 5 + 3 items for $85
-    assert.strictEqual(h.count(), "2 Sales · 2 Purchases · 8 Items · Avg $10.63");
+    assert.strictEqual(h.count(), "2 Sales · 2 Purchases · 8 Sold · Avg $10.63");
     const T = h.M.totals(h.card._model().money.moneySales, [], { k: "month", a: "2026-12" }); assert.strictEqual(T.items, 8); assert.strictEqual(T.avg, 10.63);
     await h.tap('[data-mtab="cat"]'); assert.strictEqual(h.rows()[0][4], "2 Sales (8 Items) · Last Dec 14");
     const h2 = await boot({ tanks: TANKS, log: [buy("2026-12-03", 5)] }); await h2.tap("#moneyopen"); assert.strictEqual(h2.count(), "1 Purchase", "no items without sales");
@@ -306,7 +306,7 @@ const cmps = (h) => (h.R.querySelector(".mcmps") ? [...h.R.querySelectorAll(".mc
     assert.strictEqual(h.$("le_platform").value, "Club Auction");
     h.$("le_platform").value = "AquaBid"; await h.tap("#lesave"); await tick(150);
     assert.strictEqual(h.st.lists.log.map((x) => P(x.description)).find((d) => d.what === "Amano Shrimp").platform, "AquaBid");
-    assert.ok(sq(row("Sponge Filter").textContent).includes("Dec 21 · General · From Amazon · eBay"), "the purchase row reads like a sale's");
+    assert.ok(sq(row("Sponge Filter").textContent).includes("Dec 21 · From Amazon · eBay"), "the purchase row reads like a sale's");
     await edit("Sponge Filter");
     assert.strictEqual(h.$("le_platform").value, "eBay"); h.$("le_platform").value = "Whatnot";
     assert.strictEqual(h.$("le_seller").value, "Amazon"); h.$("le_seller").value = ""; await h.tap("#lesave"); await tick(150);
