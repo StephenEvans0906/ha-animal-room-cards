@@ -4335,7 +4335,7 @@ const numV = (v) => (v == null || v === "" ? "" : esc(fmtNum(v)));
 const rf = (label, inner) => `<label class="rf"><span class="rfl">${label}</span>${inner}</label>`;
 const ROWS = {
   ls: { add: "+ Add Livestock", head: ["Name", "Count"], html: (x = {}) => `<div class="erow" data-row="ls" data-orig="${esc(x.name || "")}" data-rid="${esc((x.base && typeof x.base === "object" && x.base.rid != null) ? x.base.rid : "")}"><input class="r-name" maxlength="200" placeholder="e.g. Cherry shrimp" value="${esc(x.name || "")}" aria-label="Livestock name"><input class="r-count" inputmode="numeric" placeholder="?" value="${x.count == null ? "" : esc(x.count)}" aria-label="Count (blank if unknown)">${rowX}<label class="rf rpaid"><span class="rfl">Paid $ For These (Optional)</span><input class="r-paid" inputmode="decimal" aria-label="Paid for these (optional)"></label></div>` },
-  gear: { add: "+ Add Equipment", head: ["Name", "Kind", "Clean Every (Days)"], html: (x = {}) => { const kind = GEAR_KINDS.includes(x.kind) ? x.kind : "canister"; return `<div class="erow" data-row="gear" data-orig="${esc(x.name || "")}">${rf("Name", `<input class="r-name" maxlength="200" placeholder="e.g. FX6" value="${esc(x.name || "")}" aria-label="Equipment name">`)}${rf("Kind", `<select class="r-kind" aria-label="Kind">${GEAR_KINDS.map((k) => `<option value="${k}" ${k === kind ? "selected" : ""}>${GEAR_LABEL[k]}</option>`).join("")}</select>`)}${rf("Every (Days)", `<input class="r-every" inputmode="numeric" placeholder="${GEAR_DAYS[kind] || "—"}" value="${x.every != null && x.every !== "" ? esc(x.every) : ""}" aria-label="Clean every how many days">`)}${rowX}</div>`; } },
+  gear: { add: "+ Add Equipment", head: ["Name", "Kind", "Clean Every (Days)"], html: (x = {}) => { const kind = GEAR_KINDS.includes(x.kind) ? x.kind : "canister"; return `<div class="erow" data-row="gear" data-orig="${esc(x.name || "")}">${rf("Name", `<input class="r-name" maxlength="200" placeholder="e.g. FX6" value="${esc(x.name || "")}" aria-label="Equipment name">`)}${rf("Kind", `<select class="r-kind" aria-label="Kind">${GEAR_KINDS.map((k) => `<option value="${k}" ${k === kind ? "selected" : ""}>${GEAR_LABEL[k]}</option>`).join("")}</select>`)}${rf("Every (Days)", `<input class="r-every" inputmode="numeric" placeholder="${GEAR_DAYS[kind] || "—"}" value="${x.every != null && x.every !== "" ? esc(x.every) : ""}" aria-label="Clean every how many days">`)}${rowX}${rf("Last Cleaned", `<input class="r-last" type="date" max="${todayStr()}" value="${esc(realDate(x.last) ? x.last : "")}" aria-label="Last cleaned">`).replace('class="rf"', 'class="rf rf-last"')}</div>`; } },
   wp: { add: "+ Add Water Value", head: ["Value", "Min", "Max"], html: (x = {}) => { const custom = !!x.k && !WP[x.k]; const k = custom ? "custom" : x.k || ""; return `<div class="erow" data-row="wp">${rf("Value", `<select class="r-k" aria-label="Water value"><option value="" ${!k ? "selected" : ""} disabled>Pick A Value</option>${Object.keys(WP).map((key) => `<option value="${key}" ${key === k ? "selected" : ""}>${esc(WP[key].n)}${WP[key].u ? ` (${esc(WP[key].u)})` : ""}</option>`).join("")}<option value="custom" ${custom ? "selected" : ""}>Custom…</option></select>`)}${rf("Min", `<input class="r-lo" inputmode="decimal" placeholder="—" value="${numV(dispV(x.k, x.lo))}" ${tdf(x, "lo")} aria-label="Minimum">`)}${rf("Max", `<input class="r-hi" inputmode="decimal" placeholder="—" value="${numV(dispV(x.k, x.hi))}" ${tdf(x, "hi")} aria-label="Maximum">`)}${rowX}<div class="cust" ${custom ? "" : "hidden"}><input class="r-cname" maxlength="200" placeholder="Name, e.g. Copper" value="${esc(custom ? x.name || "" : "")}" aria-label="Custom value name"><input class="r-cunit" placeholder="Unit, e.g. ppm" value="${esc(custom ? x.unit || "" : "")}" aria-label="Custom value unit"></div></div>`; } },
   dose: { add: "+ Add Dose", head: ["Product", "Amount", "Unit", "Every (Days)"], html: (x = {}) => `<div class="erow" data-row="dose">${rf("Product", `<input class="r-name" maxlength="200" placeholder="e.g. Easy Green" value="${esc(x.what || "")}" aria-label="Product">`)}${rf("Amount", `<input class="r-amt" inputmode="decimal" placeholder="—" value="${numV(x.amount)}" aria-label="Amount">`)}${rf("Unit", `<select class="r-unit" aria-label="Unit"><option value="">—</option>${DOSE_UNITS.concat(x.unit && !DOSE_UNITS.includes(x.unit) ? [x.unit] : []).map((u) => `<option value="${esc(u)}" ${u === x.unit ? "selected" : ""}>${esc(u)}</option>`).join("")}</select>`)}${rf("Every (Days)", `<input class="r-every" inputmode="numeric" placeholder="—" value="${x.every ? esc(x.every) : ""}" aria-label="Every (Days)">`)}${rowX}</div>` },
 };
@@ -5867,7 +5867,12 @@ class FishRoomCard extends RoomCardBase {
       // blank = the kind's default, 0 = no schedule; a value that isn't there is left out (never saved as null)
       const every = dx.v != null ? dx.v : GEAR_DAYS[kind], gr = { name, kind };
       if (every != null) gr.every = every;
-      if (prev && prev.last) gr.last = prev.last;
+      // Last Cleaned: as typed (a date up to today), blank = none; a row from an older form without the box keeps its date
+      const lastBox = row.querySelector(".r-last");
+      if (lastBox) {
+        const lv = lastBox.value.trim();
+        if (lv) { const dx2 = readDate(lv, { label: `Last Cleaned For ${name}`, max: todayStr() }); if (dx2.err) { this._toast(dx2.err); return; } gr.last = dx2.v || lv; }
+      } else if (prev && prev.last) gr.last = prev.last;
       gear.push(gr);
     }
     fields.equipmentList = gear;
@@ -6056,8 +6061,23 @@ class FishRoomCard extends RoomCardBase {
       }
     }
     s.busy = "tank"; this._render();
-    const res = Object.keys(ch).length ? await this._script("fish_tank_update", { tank: t.id, changes: ch }) : { ok: true };
+    // a filter's Last Cleaned moved later (or set where there was none) is a clean: logged as a Filter Clean for just that piece,
+    // on that date, before the tank is saved (so the entry records the date it replaced, as ✓ Cleaned does). Not for an
+    // earlier, cleared or same date (a correction), a new piece (its first date is setup), a chiller or light, or when that
+    // piece already has a Filter Clean on that day. A clean that can't be logged doesn't stop the save.
     let extra = "";
+    const cleans = this._editCleans(raw, fields, t);
+    if (cleans.length) {
+      const ok = [], bad = [];
+      for (const c of cleans) {
+        const r0 = await this._script("fish_log", { tank: t.id, type: "filter", what: c.name, ...(c.date !== todayStr() ? { date: c.date } : {}) });
+        (r0.ok ? ok : bad).push(c);
+      }
+      const lbl = (c) => `${c.name} (${prettyIn(c.date)})`;
+      if (ok.length) extra += ` · Logged Filter Clean: ${ok.map(lbl).join(", ")}`;
+      if (bad.length) extra += ` · ⚠️ Filter Clean Not Logged: ${bad.map(lbl).join(", ")}`;
+    }
+    const res = Object.keys(ch).length ? await this._script("fish_tank_update", { tank: t.id, changes: ch }) : { ok: true };
     if (res.ok && counted.length) {
       const bad = [];
       for (const c of counted) {
@@ -6080,6 +6100,17 @@ class FishRoomCard extends RoomCardBase {
     s.busy = null;
     if (res.ok) { this._toast(`✅ Saved ${fields.name}${extra}${plMerged ? ` · ${plMerged}` : ""}`); s.editing = null; } else this._toast(`⚠️ Not Saved: ${res.error}`);
     this._render();
+  }
+  // Edit Tank: the filters whose Last Cleaned moved later (or was set where there was none), as { name, date }
+  _editCleans(raw, fields, t) {
+    const was = new Map((Array.isArray(raw.equipmentList) ? raw.equipmentList : []).filter((x) => x && x.name).map((x) => [String(x.name), x]));
+    const logs = (this._model().logs || []).filter((l) => l._d.type === "filter" && (l._d.tankId === t.id || (l._d.fx && l._d.fx.tank === t.id)));
+    return (Array.isArray(fields.equipmentList) ? fields.equipmentList : []).filter((g) => {
+      if (!g || !g.name || !FILTER_KINDS.includes(g.kind) || !realDate(g.last) || g.last > todayStr()) return false;
+      const o = was.get(String(g.name)); if (!o) return false; // a new piece: its first date is setup, not a clean
+      if (realDate(o.last) && g.last <= o.last) return false; // earlier or the same: a correction
+      return !logs.some((l) => l._d.date === g.last && nameKey(l._d.what) === nameKey(g.name));
+    }).map((g) => ({ name: g.name, date: g.last }));
   }
   // the livestock rows in the order the form listed them (rows an Added entry made are put last by the log rules).
   // Only where the fish rules run here (the app, the dashboard): the Home Assistant script has no order.
@@ -7340,6 +7371,7 @@ const F_THEME = `
 .erow input, .erow select { margin-top: 0; min-width: 0; }
 .erow[data-row="ls"] { grid-template-columns: minmax(0, 1fr) max(72px, calc(6ch + 26px)) 40px; }
 .erow[data-row="gear"] { grid-template-columns: minmax(0, 1fr) max(104px, calc(10ch + 36px)) 72px 40px; }
+.erow[data-row="gear"] > .rf-last { grid-column: 1 / -1; }
 .erow[data-row="wp"] { grid-template-columns: minmax(0, 1fr) 72px 72px 40px; }
 .erow[data-row="dose"] { grid-template-columns: minmax(0, 1fr) 72px 92px 40px; }
 .erow.rhead { margin-bottom: 2px; opacity: .7; }
