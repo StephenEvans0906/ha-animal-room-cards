@@ -280,7 +280,7 @@ async function run() {
   f.getElementById("moneyopen").click(); await tick();
   assert.strictEqual(txt(f.querySelector(".mtitle")), "Money");
   const fMoneyTxt = await allTabs(f);
-  for (const h of ["All Time", "In", "Spent", "Net", "Category", "Tank", "Who", "Repeat Buyer", "Transactions", "In (", "Out ("]) {
+  for (const h of ["All Time", "In", "Spent", "Net", "Category", "Tank", "Who", "Repeat · ", "Transactions", "In (", "Out ("]) {
     assert.ok(fMoneyTxt.includes(h), `Fish Money modal missing "${h}"`);
   }
   f.getElementById("close").click(); await tick();
@@ -300,7 +300,7 @@ async function run() {
   // the Money popup lists follow the period and tab: show All Time and the list holding this entry
   const showEntry = async (root, uid) => {
     root.querySelector('[data-mper="all"]').click(); await tick();
-    for (const k of ["sales", "buys"]) { root.querySelector(`[data-mtab="${k}"]`).click(); await tick(); if (root.querySelector(`[data-del='${uid}']`)) return; }
+    for (const k of ["sales", "buys"]) { root.querySelector(`[data-mtab="${k}"]`).click(); await tick(); if (root.querySelector(`[data-del='${uid}'], [data-mentry='${uid}']`)) return; }
   };
 
   // Reptiles edit + delete in Money modal
@@ -326,7 +326,8 @@ async function run() {
   // Fish edit + delete in Money modal
   f.getElementById("moneyopen").click(); await tick();
   await showEntry(f, "fl3");
-  f.querySelector("[data-editlog='fl3']").click(); await tick();
+  // Fish rows open the entry sheet: Edit and Delete are there
+  f.querySelector("[data-mentry='fl3']").click(); await tick(); f.getElementById("mentryedit").click(); await tick();
   f.getElementById("le_price").value = "15";
   f.getElementById("lesave").click(); await tick();
   assert.strictEqual(lastSvc().service, "update_item");
@@ -335,8 +336,9 @@ async function run() {
   assert.strictEqual(JSON.parse(lastSvc().data.description).price, 15);
   const ed = JSON.parse(lastSvc().data.description);
   assert.ok(ed.updated > 0 && ed.v === 1, "fish log edit stamps updated + v");
-  f.querySelector("[data-del='fl3']").click(); await tick();
-  f.querySelector("[data-del='fl3']").click(); await tick();
+  f.querySelector("[data-mentry='fl3']").click(); await tick();
+  f.getElementById("mentrydel").click(); await tick();
+  f.getElementById("mentrydel").click(); await tick();
   const svcs = svcCalls.slice(-2);
   assert.deepStrictEqual(svcs[0], { domain: "todo", service: "remove_item", data: { entity_id: "todo.fish_log", item: "fl3" } });
   assert.strictEqual(svcs[1].service, "add_item", "delete leaves a sync marker");

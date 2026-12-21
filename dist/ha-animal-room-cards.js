@@ -298,13 +298,26 @@ const MONEY = {
   // how many were in one entry (How Many on the form), 0 when not given
   qtyOf(e) { const d = (e && e.item && e.item._d) || {}; const q = +(e && e.qty) || +d.count || 0; return q > 0 ? q : 0; },
   sellerOf(e) { const d = (e && e.item && e.item._d) || {}; return String((e && e.seller) || d.seller || "").trim(); },
+  // a sale's fees (platform / auction cut, shipping paid): kept apart from the price, which stays what the buyer paid
+  feeOf(e) { const d = (e && e.item && e.item._d) || {}; const f = +((e && e.fee) ?? d.fee) || 0; return f > 0 ? f : 0; },
+  fees(arr) { return Math.round(arr.reduce((s, e) => s + MONEY.feeOf(e), 0) * 100) / 100; },
+  // the item name as a key (Group By Item): trimmed, case and accents folded
+  itemKey(e) { return MONEY.fold(String((e && e.what) || "").trim().replace(/\s+/g, " ")); },
+  // what an entry is missing (Needs Attention): a price, How Many on a sale, a category
+  needs(e, sale) {
+    const out = [];
+    if (e.price == null || e.price === "" || e.noPrice) out.push("Price");
+    if (sale && !e.isTrade && !MONEY.qtyOf(e)) out.push("How Many");
+    if (!e.cat || e.cat === "Other") out.push("Category");
+    return out;
+  },
   totals(sales, spends, per) {
     const S = sales.filter((e) => MONEY.inPer(e, per)), P = spends.filter((e) => MONEY.inPer(e, per));
-    const inn = MONEY.sum(S), spent = MONEY.sum(P);
+    const inn = MONEY.sum(S), spent = MONEY.sum(P), fees = MONEY.fees(S);
     // items sold: the How Many of each sale (not trades); the average is over the sales that say how many
     const counted = S.filter((e) => !e.isTrade && MONEY.qtyOf(e) > 0);
     const items = counted.reduce((a, e) => a + MONEY.qtyOf(e), 0), itemsIn = MONEY.sum(counted);
-    return { in: inn, spent, net: Math.round((inn - spent) * 100) / 100, nSales: S.filter((e) => !e.isTrade).length, nTrades: S.filter((e) => e.isTrade).length, nBuys: P.length, items, avg: items ? Math.round((itemsIn / items) * 100) / 100 : 0 };
+    return { in: inn, spent, fees, net: Math.round((inn - spent - fees) * 100) / 100, nSales: S.filter((e) => !e.isTrade).length, nTrades: S.filter((e) => e.isTrade).length, nBuys: P.length, items, avg: items ? Math.round((itemsIn / items) * 100) / 100 : 0 };
   },
   // the period before (for "↑ 18% vs November"); none for All Time
   prev(per) { return per.k === "month" ? { k: "month", a: ymAdd(per.a, -1) } : per.k === "year" ? { k: "year", a: String(+per.a - 1) } : null; },
@@ -325,6 +338,13 @@ const MONEY = {
     const u = Math.round((pr / q) * 100) / 100, exact = Math.abs(u * q - pr) < 0.005;
     return `${q} × ${exact ? "" : "≈"}${fmtMoney(u)} = ${fmtMoney(pr)}`;
   },
+  // "= $5.25 each" under a form's total (≈ when it isn't whole cents)
+  eachText(price, qty) {
+    const pr = +price || 0, q = +qty || 0;
+    if (!(q > 1) || !(pr > 0)) return "";
+    const u = Math.round((pr / q) * 100) / 100;
+    return `= ${Math.abs(u * q - pr) < 0.005 ? "" : "≈"}${fmtMoney(u)} each`;
+  },
   // the home tile: this month and this year
   tile(sales, spends, today) { return { month: MONEY.totals(sales, spends, MONEY.preset("thisMonth", today)), year: MONEY.totals(sales, spends, MONEY.preset("thisYear", today)) }; },
   platformOf(e) {
@@ -335,18 +355,24 @@ const MONEY = {
     const p = PLATFORMS.find(([re]) => re.test(t));
     return p ? p[1] : "";
   },
-  // rows for one breakdown: by "cat" | "entity" | "buyer" | "platform"; sorted by activity (In + Spent, as sizes), then name
+  // rows for one breakdown: by "cat" | "entity" | "item" | "buyer" | "platform"; sorted by activity (In + Spent, as sizes), then name
   breakdown(sales, spends, per, by) {
     const rows = Object.create(null);
-    const rowOf = (k) => (rows[k] = rows[k] || { key: k, in: 0, spent: 0, nIn: 0, nOut: 0, items: 0, last: "", hasSpent: false });
-    sales.filter((e) => MONEY.inPer(e, per)).forEach((e) => { const r = rowOf(MONEY.keyOf(e, by, true)); r.in += +e.price || 0; r.nIn++; if (!e.isTrade) r.items += MONEY.qtyOf(e); if (e.date > r.last) r.last = e.date; });
+    const rowOf = (k) => (rows[k] = rows[k] || { key: k, in: 0, spent: 0, fees: 0, nIn: 0, nOut: 0, items: 0, last: "", hasSpent: false, names: Object.create(null), buyers: Object.create(null) });
+    // Item and Who: the most common way the name is written is the one shown ("jamie" and "Jamie" are one row)
+    const named = (r, e, sale) => { if (by === "item" || by === "buyer") { const n = String(by === "item" ? e.what || "" : sale ? e.buyer || "" : MONEY.sellerOf(e)).trim().replace(/\s+/g, " "); if (n) r.names[n] = (r.names[n] || 0) + 1; } };
+    sales.filter((e) => MONEY.inPer(e, per)).forEach((e) => { const r = rowOf(MONEY.keyOf(e, by, true)); r.in += +e.price || 0; r.fees += MONEY.feeOf(e); r.nIn++; if (!e.isTrade) r.items += MONEY.qtyOf(e); if (e.date > r.last) r.last = e.date; named(r, e, true); });
     // purchases: Who is the From field and Platform the field or a guess; a purchase without one isn't listed there
-    spends.filter((e) => MONEY.inPer(e, per)).forEach((e) => { const k = MONEY.keyOf(e, by, false); if ((by === "platform" || by === "buyer") && !k) return; const r = rowOf(k); r.spent += +e.price || 0; r.nOut++; r.hasSpent = true; if (e.date > r.last) r.last = e.date; });
-    return Object.values(rows).map((r) => ({ ...r, net: Math.round((r.in - r.spent) * 100) / 100 }))
+    spends.filter((e) => MONEY.inPer(e, per)).forEach((e) => { const k = MONEY.keyOf(e, by, false); if ((by === "platform" || by === "buyer") && !k) return; const r = rowOf(k); r.spent += +e.price || 0; r.nOut++; r.hasSpent = true; if (e.date > r.last) r.last = e.date; named(r, e, false); });
+    return Object.values(rows).map((r) => {
+      const caps = (x) => (x.match(/[A-Z]/g) || []).length; // a tie: the one written with capitals
+      const name = Object.keys(r.names).sort((a, b) => r.names[b] - r.names[a] || caps(b) - caps(a) || a.localeCompare(b))[0] || r.key;
+      return { ...r, name, fees: Math.round(r.fees * 100) / 100, net: Math.round((r.in - r.spent - r.fees) * 100) / 100 };
+    })
       .sort((a, b) => (Math.abs(b.in) + Math.abs(b.spent)) - (Math.abs(a.in) + Math.abs(a.spent)) || (b.nIn + b.nOut) - (a.nIn + a.nOut) || String(a.key).localeCompare(String(b.key)));
   },
   // Who (by "buyer"): the buyer of a sale, the From of a purchase
-  keyOf(e, by, sale) { return by === "cat" ? e.cat || "Other" : by === "entity" ? e.entity || "General" : by === "buyer" ? (sale === false ? MONEY.sellerOf(e) : e.buyer || "") : MONEY.platformOf(e); },
+  keyOf(e, by, sale) { return by === "cat" ? e.cat || "Other" : by === "entity" ? e.entity || "General" : by === "item" ? MONEY.itemKey(e) : by === "buyer" ? MONEY.fold(String(sale === false ? MONEY.sellerOf(e) : e.buyer || "").trim().replace(/\s+/g, " ")) : MONEY.platformOf(e); },
   // the entries behind one breakdown row (tap a row to see them), newest first: { e, sale }
   entries(sales, spends, per, by, key) {
     const S = sales.filter((e) => MONEY.inPer(e, per) && MONEY.keyOf(e, by, true) === key).map((e) => ({ e, sale: true }));
@@ -372,7 +398,8 @@ const MONEY = {
       const last = +today.slice(0, 4), first = Math.max(Math.min(last, ...ys.map(Number)), last - 11);
       pers = Array.from({ length: last - first + 1 }, (_, i) => ({ k: "year", a: String(first + i) }));
     }
-    return pers.map((p) => { const t = MONEY.totals(sales, spends, p); return { per: p, in: t.in, spent: t.spent }; });
+    // the Spent bar includes the period's sale fees (money out, like a purchase)
+    return pers.map((p) => { const t = MONEY.totals(sales, spends, p); return { per: p, in: t.in, spent: Math.round((t.spent + t.fees) * 100) / 100 }; });
   },
   // the month of the earliest dated entry ("YYYY-MM"), or this month when there is none: ‹ stops there
   first(sales, spends, today) {
@@ -717,7 +744,7 @@ class RoomCardBase extends HTMLElement {
     if (!this._proYears() && !MONEY.free(per, today)) per = MONEY.preset("thisMonth", today);
     // a remembered In / Out filter opens as All: the filter is kept only while the popup is open
     const tab = typeof v.tab === "string" ? (v.tab === "sales" || v.tab === "buys" ? "txn" : v.tab) : "cat";
-    return { moneyPer: per, moneyTab: tab, moneyQ: "", moneySaleN: 20, moneyBuyN: 20, moneyTxnN: 20, moneyOpen: [], moneyOpenN: {}, moneySheet: false };
+    return { moneyPer: per, moneyTab: tab, moneyQ: "", moneySaleN: 20, moneyBuyN: 20, moneyTxnN: 20, moneyOpen: [], moneyOpenN: {}, moneySheet: false, moneyEntry: null, moneyAttn: false };
   }
   // open the popup on one entry (Search): its month, on the Sales or Purchases list
   _moneyFocusOn(d, isSale) {
@@ -731,32 +758,65 @@ class RoomCardBase extends HTMLElement {
     const p = MONEY.presetOf(per, today); if (p) this._saveMoneyView({ preset: p });
     this._render();
   }
-  // one Money entry: Sale / Trade / Purchase marker, name, "5 × $6.50 = $32.50", date, tank, who, platform; amount; ✏️ ✕
-  _moneyItemHtml({ e, sale }, eid, by) {
+  // one Money entry as a row: a coloured dot (green Sale, orange Purchase, blue Trade), name, "5 × $6.50 = $32.50", date,
+  // tank, To / From, platform; the amount. Tapping it opens the entry sheet (details, Edit, Delete).
+  _moneyItemHtml({ e, sale }, eid, by, needs = false) {
     const s = this._state, it = (e && e.item) || {};
     try {
       if (s.editLog === it.uid && it.uid) return this._editLogHtml(it);
       const d = it._d || parse(it.description) || {};
-      const qty = MONEY.qtyOf(e), unit = MONEY.unitText(e.price, qty);
+      const qty = MONEY.qtyOf(e), unit = e.noPrice ? "" : MONEY.unitText(e.price, qty);
       const what = `${e.what || it.summary || ""}${qty > 0 && !unit ? ` × ${qty}` : ""}`;
-      const tag = sale ? (e.isTrade ? "Trade" : "Sale") : "Purchase";
-      const src = sale ? "" : MONEY.sellerOf(e), plat = String(e.platform || d.platform || "").trim();
-      const who = by === "buyer" ? "" : sale ? (e.buyer ? `→ ${e.buyer}` : "") : src ? `From ${src}` : "";
-      const sub = [unit, e.date ? prettyIn(e.date) : "Undated", by !== "entity" ? e.entity : "", who, by !== "platform" ? plat : ""].filter(Boolean).join(" · ");
-      const amt = sale ? `+${fmtMoney(e.price)}` : `−${fmtMoney(e.price)}`;
-      return `<div class="logline mitem"><div><div class="mi1"><span class="mtag ${sale ? "in" : "out"}">${tag}</span><b>${esc(what)}</b></div><div class="muted small">${esc(sub)}</div>${d.note ? `<div class="muted small">${esc(this._noteShown(d.note))}</div>` : ""}</div><span class="mamt${sale ? " pos" : ""}">${amt}</span>${this._lineBtns(eid, it, s.confirmDel === it.uid)}</div>`;
+      const kind = sale ? (e.isTrade ? "trade" : "in") : "out", kindName = sale ? (e.isTrade ? "Trade" : "Sale") : "Purchase";
+      const src = sale ? "" : MONEY.sellerOf(e), plat = String(e.platform || d.platform || "").trim(), fee = sale ? MONEY.feeOf(e) : 0;
+      const who = by === "buyer" ? "" : sale ? (e.buyer ? `To ${e.buyer}` : "") : src ? `From ${src}` : "";
+      const sub = [unit, e.date ? prettyIn(e.date) : "Undated", by !== "entity" ? e.entity : "", who, by !== "platform" ? plat : "", fee ? `Fees ${fmtMoney(fee)}` : ""].filter(Boolean).join(" · ");
+      const amt = e.noPrice ? "No Price" : sale ? `+${fmtMoney(e.price)}` : `−${fmtMoney(e.price)}`;
+      const miss = needs ? MONEY.needs(e, sale) : [];
+      return `<button class="logline mitem" data-mentry="${esc(it.uid)}"><span class="mdot2 ${kind}" aria-hidden="true"></span><span class="mi-main"><span class="mi1"><span class="mkind msr">${kindName}: </span><b>${esc(what)}</b></span><span class="muted small mi-sub">${esc(sub)}</span>${d.note ? `<span class="muted small mi-sub">${esc(this._noteShown(d.note))}</span>` : ""}${miss.length ? `<span class="small warnc mi-sub mi-miss">Missing: ${miss.join(" · ")}</span>` : ""}</span><span class="mamt ${e.noPrice ? "muted" : sale ? "inc" : "outc"}">${amt}</span></button>`;
     } catch (err) { return `<div class="logline mitem"><div class="bad">⚠️ Can't Show This One</div></div>`; }
   }
-  // the entries behind one breakdown row, newest first (10, then Show More), each with ✏️ and tap-twice ✕
+  // the entries behind one breakdown row, newest first (10, then Show More); each opens the entry sheet
   _moneyDrillHtml(id, list, key, tab, eid, name) {
     const s = this._state, nn = (s.moneyOpenN && s.moneyOpenN[key]) || 10;
     const items = list.slice(0, nn).map((x) => this._moneyItemHtml(x, eid, tab)).join("");
     const more = list.length > nn ? `<div class="muted small" style="margin-top:8px">Showing the newest ${nn} of ${list.length}</div><button class="primary alt wide" data-mgmore="${esc(key)}" style="min-height:44px;margin-top:6px">Show More</button>` : "";
     return `<div class="mdrill" id="${id}" role="group" aria-label="${esc(name)} Entries">${items || `<div class="muted small">Nothing Logged</div>`}${more}</div>`;
   }
+  // the entry sheet: every detail of one sale or purchase, with Edit (the usual Edit Entry) and Delete (tap twice)
+  _moneyEntryHtml({ e, sale }, eid, entityLabel, sales) {
+    const s = this._state, it = e.item || {}, d = it._d || parse(it.description) || {};
+    const qty = MONEY.qtyOf(e), fee = sale ? MONEY.feeOf(e) : 0;
+    const kindName = sale ? (e.isTrade ? "Trade" : "Sale") : "Purchase", kind = sale ? (e.isTrade ? "trade" : "in") : "out";
+    const each = !e.noPrice && qty > 1 && e.price > 0 ? MONEY.eachText(e.price, qty).replace(/^= /, "").replace(/ each$/, "") : "";
+    // how many times this buyer has bought (all time, sales only)
+    const bk = MONEY.fold(String(e.buyer || "").trim()), times = sale && bk ? sales.filter((x) => !x.isTrade && MONEY.fold(String(x.buyer || "").trim()) === bk).length : 0;
+    const miss = MONEY.needs(e, sale);
+    const rows = [
+      ["Date", e.date ? prettyIn(e.date, true) : "Undated"],
+      [entityLabel, e.entity],
+      ["Category", e.cat && e.cat !== "Other" ? e.cat : ""],
+      ["How Many", qty ? String(qty) : ""],
+      ["Each", each],
+      sale ? [e.isTrade ? "Traded With" : "Buyer", e.buyer ? `${e.buyer}${times > 1 ? ` · Bought ${times} Times` : ""}` : ""] : ["From", MONEY.sellerOf(e)],
+      ["Platform", String(e.platform || d.platform || "").trim()],
+      ["Fees", fee ? `${fmtMoney(fee)} · You Kept ${fmtMoney(Math.round((e.price - fee) * 100) / 100)}` : ""],
+      ["Note", d.note ? this._noteShown(d.note) : ""],
+    ].filter(([, v]) => v);
+    const conf = s.confirmDel === it.uid;
+    const amt = e.noPrice ? "No Price" : `${sale ? "+" : "−"}${fmtMoney(e.price)}`;
+    return `<div class="mentryback" id="mentryback"><div class="mentry" role="dialog" aria-modal="true" aria-labelledby="mentryt">
+      <div class="mhead"><div class="mentryt" id="mentryt" tabindex="-1" role="heading" aria-level="3"><span class="mdot2 ${kind}" aria-hidden="true"></span>${esc(e.what || it.summary || kindName)}</div><button class="x" id="mentryclose" aria-label="Close">✕</button></div>
+      <div class="mentryamt"><span class="muted">${kindName}</span> <span class="big ${e.noPrice ? "muted" : sale ? "inc" : "outc"}">${amt}</span></div>
+      ${miss.length ? `<div class="small warnc" style="margin:4px 0">Missing: ${miss.join(" · ")}</div>` : ""}
+      ${rows.map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join("")}
+      <div class="mentrybtns"><button class="primary alt" id="mentryedit" data-uid="${esc(it.uid)}" data-eid="${esc(eid)}">✏️ Edit</button><button class="primary alt mentrydel${conf ? " on" : ""}" id="mentrydel" data-uid="${esc(it.uid)}" data-eid="${esc(eid)}" data-label="${esc(it.summary || "")}">${conf ? "Tap Again To Delete" : "🗑️ Delete"}</button></div>
+    </div></div>`;
+  }
   // hasSource: the card's Purchase form has a From field (Who then lists purchases too)
-  // richItems: entries drawn as Money rows (marker, unit price, who, platform); otherwise as the card's own log lines (logOpts)
-  _moneyModalHtml({ logEid, logOpts, entityLabel, sales = [], spends = [], extraKvs = [], byHtml, footHtml = "", hasSource = false, richItems = false }) {
+  // richItems: Transactions drawn as Money rows (dot, unit price, who, platform) that open the entry sheet; otherwise as the
+  // card's own log lines (logOpts). unpriced: sales / purchases saved without a price (only listed under Need A Look)
+  _moneyModalHtml({ logEid, logOpts, entityLabel, sales = [], spends = [], unpriced = [], extraKvs = [], byHtml, footHtml = "", hasSource = false, richItems = false }) {
     const s = this._state, today = todayStr(), yr = today.slice(0, 4);
     const pro = this._proYears();
     const per = MONEY.valid(s.moneyPer) ? s.moneyPer : MONEY.preset("thisMonth", today);
@@ -799,13 +859,18 @@ class RoomCardBase extends HTMLElement {
       const text = x.text === "same" ? `Same As ${vs}` : x.text === "none" ? `None In ${vs}` : `${x.text} vs ${vs}`;
       return `<div class="mcmp ${x.cls}">${esc(text)}</div>`;
     };
-    const counts = [T.nSales ? plural(T.nSales, "Sale") : "", T.nTrades ? plural(T.nTrades, "Trade") : "", T.nBuys ? plural(T.nBuys, "Purchase") : ""].filter(Boolean).join(" · ");
-    const itemsLine = T.items ? `<div class="muted small mitems">${plural(T.items, "Item")} Sold${T.avg ? ` · Avg ${fmtMoney(T.avg)}` : ""}</div>` : "";
+    // one line: "3 Sales · 2 Purchases · 67 Items · Avg $5.17"
+    const counts = [T.nSales ? plural(T.nSales, "Sale") : "", T.nTrades ? plural(T.nTrades, "Trade") : "", T.nBuys ? plural(T.nBuys, "Purchase") : "", T.items ? plural(T.items, "Item") : "", T.items && T.avg ? `Avg ${fmtMoney(T.avg)}` : ""].filter(Boolean).join(" · ");
+    // Need A Look: the period's entries missing a price, How Many (a sale) or a category
+    const pUnpriced = unpriced.filter((e) => MONEY.inPer(e, per));
+    const attn = [...sales.filter((e) => MONEY.inPer(e, per)).map((e) => ({ e, sale: true })), ...spends.filter((e) => MONEY.inPer(e, per)).map((e) => ({ e, sale: false })), ...pUnpriced.map((e) => ({ e, sale: !!e.sale }))].filter((x) => MONEY.needs(x.e, x.sale).length);
+    const attnHtml = attn.length ? `<button class="link small mattn" id="mattn">⚠️ ${attn.length} Need${attn.length === 1 ? "s" : ""} A Look</button>` : "";
     // the comparisons sit in their own row under the totals, on the same three columns
     const cmps = [cmp("in", T.in, Tp && Tp.in), cmp("spent", T.spent, Tp && Tp.spent), cmp("net", T.net, Tp && Tp.net)];
-    const sumHtml = `<div class="msum"><div><div class="muted small">In</div><div class="big">${fmtMoney(T.in)}</div></div><div><div class="muted small">Spent</div><div class="big">${fmtMoney(T.spent)}</div></div><div><div class="muted small">Net</div><div class="big ${signCls(T.net)}">${signMoney(T.net)}</div></div></div>
+    // Fees (sales' platform cuts, shipping) show under Spent when there are any; Net is In − Spent − Fees
+    const sumHtml = `<div class="msum"><div><div class="muted small"><i class="mdot in"></i>In</div><div class="big">${fmtMoney(T.in)}</div></div><div><div class="muted small"><i class="mdot out"></i>Spent</div><div class="big">${fmtMoney(T.spent)}</div>${T.fees ? `<div class="small mfee">+ ${fmtMoney(T.fees)} Fees</div>` : ""}</div><div><div class="muted small">Net</div><div class="big ${signCls(T.net)}">${signMoney(T.net)}</div></div></div>
       ${cmps.some(Boolean) ? `<div class="mcmps">${cmps.map((c) => `<div>${c}</div>`).join("")}</div>` : ""}
-      <div class="muted small mcount">${counts || `Nothing Logged In ${esc(perLabel)}`}</div>${itemsLine}
+      <div class="mcountrow"><span class="muted small mcount">${counts || `Nothing Logged In ${esc(perLabel)}`}</span>${attnHtml}</div>
       ${extraKvs.filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span>${v}</span></div>`).join("")}`;
 
     // bar chart: In and Spent bars with a light top-of-scale label; the window never moves when a bar is picked
@@ -825,7 +890,7 @@ class RoomCardBase extends HTMLElement {
     // Breakdown (Group By Category / Tank / Who / Platform) or Transactions (All / In / Out)
     const pSales = sales.filter((e) => MONEY.inPer(e, per)), pSpends = spends.filter((e) => MONEY.inPer(e, per));
     const hasPlatform = [...sales, ...spends].some((e) => MONEY.platformOf(e));
-    const groups = [["cat", "Category"], ["entity", entityLabel], ["buyer", "Who"], ...(hasPlatform ? [["platform", "Platform"]] : [])];
+    const groups = [["cat", "Category"], ["entity", entityLabel], ["item", "Item"], ["buyer", "Who"], ...(hasPlatform ? [["platform", "Platform"]] : [])];
     const filters = [["txn", `All (${pSales.length + pSpends.length})`], ["sales", `In (${pSales.length})`], ["buys", `Out (${pSpends.length})`]];
     const isTxn = (k) => ["txn", "sales", "buys"].includes(k);
     const tabOk = (k) => [...groups, ...filters].some(([x]) => x === k) && !(locked && !isTxn(k));
@@ -833,13 +898,16 @@ class RoomCardBase extends HTMLElement {
     const view = isTxn(tab) ? "txn" : "group";
     const lastGroup = groups.some(([k]) => k === s.moneyGroup) ? s.moneyGroup : "cat", lastFilter = isTxn(s.moneyFilter) ? s.moneyFilter : "txn";
     const viewTabs = `<div class="mtabs mviews" role="tablist" aria-label="Money Details">${locked ? "" : `<button class="mtab mchip segb${view === "group" ? " on" : ""}" role="tab" data-mview="${view === "group" ? tab : lastGroup}" aria-selected="${view === "group"}">Breakdown</button>`}<button class="mtab mchip segb${view === "txn" ? " on" : ""}" role="tab" data-mview="${view === "txn" ? tab : lastFilter}" aria-selected="${view === "txn"}">Transactions</button></div>`;
-    const chipRow = (list, cls, label, shown) => `<div class="msubtabs ${cls}" role="group" aria-label="${label}"${shown ? "" : " hidden"}><span class="muted small">${label}</span>${list.map(([k, t]) => `<button class="mchip segb${k === tab ? " on" : ""}" data-mtab="${k}" aria-pressed="${k === tab}">${esc(t)}</button>`).join("")}</div>`;
-    const tabsHtml = `${viewTabs}${locked ? "" : chipRow(groups, "mgroupby", "Group By", view === "group")}${chipRow(filters, "mfilter", "Show", view === "txn")}`;
+    // Group By: one segmented row that fits a phone; Show: All / In / Out (and the Need A Look filter when it is on)
+    const attnOn = !!s.moneyAttn && view === "txn" && !locked;
+    const chipRow = (list, cls, label, shown, extra = "") => `<div class="msubtabs ${cls}" role="group" aria-label="${label}"${shown ? "" : " hidden"}>${cls === "mfilter" ? `<span class="muted small">${label}</span>` : ""}${list.map(([k, t]) => { const on = k === tab && !(attnOn && cls === "mfilter"); return `<button class="mchip segb${on ? " on" : ""}" data-mtab="${k}" aria-pressed="${on}">${esc(t)}</button>`; }).join("")}${extra}</div>`;
+    const attnChip = attnOn ? `<button class="mchip segb on mattnchip" id="mattnclear" aria-label="Showing Entries That Need A Look. Show All">⚠️ Need A Look ✕</button>` : "";
+    const tabsHtml = `${viewTabs}${locked ? "" : chipRow(groups, "mgroupby mseg", "Group By", view === "group")}${chipRow(filters, "mfilter", "Show", view === "txn", attnChip)}`;
 
     let bodyHtml = "";
     if (view === "group") {
       const rows = MONEY.breakdown(sales, spends, per, tab);
-      const noneName = { buyer: "Not Recorded", platform: "Not Recorded" }[tab] || "General";
+      const noneName = { buyer: "Not Recorded", platform: "Not Recorded", item: "Unnamed" }[tab] || "General";
       // one shared column template for the header and every row: the three amount columns are as wide as the widest amount
       const cells = (r) => [r.nIn ? fmtMoney(r.in) : "—", r.hasSpent ? fmtMoney(r.spent) : "—", signMoney(r.net)];
       // widths in em (digits are tabular, about .56em; "." and "," narrow; "—" a full em) so no column is wider than it needs
@@ -847,16 +915,16 @@ class RoomCardBase extends HTMLElement {
       const mw = Math.ceil((Math.max(2.8, ...rows.map((r) => Math.max(...cells(r).map(emOf)))) + 0.15) * 10) / 10;
       // tap a row to list its entries (not where the totals are hidden)
       const drill = !locked, opened = Array.isArray(s.moneyOpen) ? s.moneyOpen : [];
-      // each row's share of the period's In (green) and Spent (orange), as two thin bars along its bottom
-      const share = (v, t) => (t > 0 && v > 0 ? Math.max(1, Math.round((v / t) * 100)) : 0);
+      // each row's share of the period's activity (In + Spent), as a faint bar behind the row
+      const all = T.in + T.spent, share = (r) => (all > 0 && r.in + r.spent > 0 ? Math.max(1, Math.round(((r.in + r.spent) / all) * 100)) : 0);
       const rowHtml = (r, i) => {
         const [cIn, cOut, cNet] = cells(r);
-        const sub = [r.nIn ? `${plural(r.nIn, "Sale")}${r.items && r.items !== r.nIn ? ` (${plural(r.items, "Item")})` : ""}` : "", r.nOut ? plural(r.nOut, "Purchase") : "", tab === "buyer" && r.key && r.nIn > 1 ? "Repeat Buyer" : "", r.last ? `Last ${prettyIn(r.last)}` : ""].filter(Boolean).join(" · ");
-        const inner = `<span class="mname${r.key ? "" : " muted"}">${esc(r.key || noneName)}</span><span class="mamt">${cIn}</span><span class="mamt">${cOut}</span><span class="mamt ${signCls(r.net)}">${cNet}</span>${sub ? `<span class="mrsub muted small">${esc(sub)}</span>` : ""}`;
-        const bar = ` style="--si:${share(r.in, T.in)}%;--so:${share(r.spent, T.spent)}%"`;
+        const sub = [tab === "buyer" && r.key && r.nIn > 1 ? "Repeat" : "", r.nIn ? `${plural(r.nIn, "Sale")}${r.items && r.items !== r.nIn ? ` (${plural(r.items, "Item")})` : ""}` : "", r.nOut ? plural(r.nOut, "Purchase") : "", r.fees ? `Fees ${fmtMoney(r.fees)}` : "", r.last ? `Last ${prettyIn(r.last)}` : ""].filter(Boolean).join(" · ");
+        const inner = `<span class="mname${r.key ? "" : " muted"}">${esc(r.key ? r.name : noneName)}</span><span class="mamt${r.nIn ? " inc" : ""}">${cIn}</span><span class="mamt${r.hasSpent ? " outc" : ""}">${cOut}</span><span class="mamt ${signCls(r.net)}">${cNet}</span>${sub ? `<span class="mrsub muted small">${esc(sub)}</span>` : ""}`;
+        const bar = ` style="--sh:${share(r)}%"`;
         if (!drill) return `<div class="mrow mshare"${bar}>${inner}</div>`;
         const on = opened.includes(r.key);
-        return `<button class="mrow mrowbtn mshare" data-mgrp="${esc(r.key)}" aria-expanded="${on}"${on ? ` aria-controls="mgrp${i}"` : ""}${bar}>${inner}</button>${on ? this._moneyDrillHtml(`mgrp${i}`, MONEY.entries(sales, spends, per, tab, r.key), r.key, tab, logEid, r.key || noneName) : ""}`;
+        return `<button class="mrow mrowbtn mshare" data-mgrp="${esc(r.key)}" aria-expanded="${on}"${on ? ` aria-controls="mgrp${i}"` : ""}${bar}>${inner}</button>${on ? this._moneyDrillHtml(`mgrp${i}`, MONEY.entries(sales, spends, per, tab, r.key), r.key, tab, logEid, r.key ? r.name : noneName) : ""}`;
       };
       const head = esc(groups.find(([k]) => k === tab)[1]);
       const whoNote = tab !== "buyer" ? "" : hasSource ? "Purchases are listed by From when it is filled in." : "Purchases don't record who they were from, so Who shows sales only.";
@@ -868,7 +936,7 @@ class RoomCardBase extends HTMLElement {
     } else {
       // Transactions: sales and purchases together (or just In / Out), newest first, under month headings with their totals
       const q = s.moneyQ || "";
-      const list = (tab === "buys" ? [] : pSales.map((e) => ({ e, sale: true }))).concat(tab === "sales" ? [] : pSpends.map((e) => ({ e, sale: false }))).filter((x) => MONEY.match(x.e, q));
+      const list = (attnOn ? attn : (tab === "buys" ? [] : pSales.map((e) => ({ e, sale: true }))).concat(tab === "sales" ? [] : pSpends.map((e) => ({ e, sale: false })))).filter((x) => MONEY.match(x.e, q));
       const nKey = tab === "sales" ? "moneySaleN" : tab === "buys" ? "moneyBuyN" : "moneyTxnN";
       const n = Math.max(20, +s[nKey] || 20);
       const sorted = list.slice().sort((a, b) => (b.e.sortKey || 0) - (a.e.sortKey || 0) || (b.e.date || "").localeCompare(a.e.date || ""));
@@ -877,22 +945,33 @@ class RoomCardBase extends HTMLElement {
         const ym = /^\d{4}-\d{2}/.test(x.e.date || "") ? x.e.date.slice(0, 7) : "";
         if (!gm[ym]) { gm[ym] = { ym, items: [], in: 0, out: 0 }; groupsM.push(gm[ym]); }
         if (i < n) gm[ym].items.push(x);
-        gm[ym][x.sale ? "in" : "out"] += +x.e.price || 0;
+        if (!x.e.noPrice) gm[ym][x.sale ? "in" : "out"] += +x.e.price || 0;
       });
       const search = `<input id="moneyq" type="search" class="mq" placeholder="Search Name, ${esc(entityLabel)}, Who, Platform" aria-label="Search Transactions" value="${esc(q)}">`;
       const what = { sales: "Sales", buys: "Purchases" }[tab] || "Transactions";
-      const none = tab === "sales" ? `No Sales In ${esc(perLabel)}` : tab === "buys" ? `No Purchases In ${esc(perLabel)}` : `Nothing Logged In ${esc(perLabel)}`;
-      const gTot = (g) => (locked ? "" : tab === "sales" ? ` · ${fmtMoney(g.in)}` : tab === "buys" ? ` · ${fmtMoney(g.out)}` : [g.in ? ` · In ${fmtMoney(g.in)}` : "", g.out ? ` · Spent ${fmtMoney(g.out)}` : ""].join(""));
-      const listHtml = groupsM.filter((g) => g.items.length).map((g) => `${this._sect(`${g.ym ? MONEY.label({ k: "month", a: g.ym }) : "Undated"}${gTot(g)}`)}${richItems ? g.items.map((x) => this._moneyItemHtml(x, logEid, "")).join("") : this._logList(logEid, g.items.map((x) => x.e.item), logOpts)}`).join("");
+      const none = attnOn ? `Nothing Needs A Look In ${esc(perLabel)}` : tab === "sales" ? `No Sales In ${esc(perLabel)}` : tab === "buys" ? `No Purchases In ${esc(perLabel)}` : `Nothing Logged In ${esc(perLabel)}`;
+      // month headings: "December 2026" on the left, "In $346.10 · Spent $238.15" on the right
+      const gTot = (g) => (locked || attnOn ? "" : tab === "sales" ? `In ${fmtMoney(g.in)}` : tab === "buys" ? `Spent ${fmtMoney(g.out)}` : [g.in ? `In ${fmtMoney(g.in)}` : "", g.out ? `Spent ${fmtMoney(g.out)}` : ""].filter(Boolean).join(" · "));
+      const mHead = (g) => `<div class="mmonth"><span class="mmonth-l">${g.ym ? MONEY.label({ k: "month", a: g.ym }) : "Undated"}</span>${gTot(g) ? ` <span class="mmonth-r">${gTot(g)}</span>` : ""}</div>`;
+      const listHtml = groupsM.filter((g) => g.items.length).map((g) => `${mHead(g)}${richItems || attnOn ? g.items.map((x) => this._moneyItemHtml(x, logEid, "", attnOn)).join("") : this._logList(logEid, g.items.map((x) => x.e.item), logOpts)}`).join("");
       const moreId = { sales: "salemore", buys: "buymore" }[tab] || "txnmore";
       bodyHtml = `${search}${list.length ? listHtml : `<div class="muted" style="margin-top:8px">${q.trim() ? `No ${what} Match “${esc(q.trim())}”` : none}</div>`}${this._moreHtml(moreId, n, list.length)}`;
     }
 
-    return `<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Money</div><button class="x" id="close" aria-label="Close">✕</button></div>
+    // the entry sheet (a row was tapped); gone once its entry is (deleted here or elsewhere)
+    const uidOf = (x) => x.item && x.item.uid;
+    const entry = s.moneyEntry ? (sales.find((x) => uidOf(x) === s.moneyEntry) && { e: sales.find((x) => uidOf(x) === s.moneyEntry), sale: true })
+      || (spends.find((x) => uidOf(x) === s.moneyEntry) && { e: spends.find((x) => uidOf(x) === s.moneyEntry), sale: false })
+      || (unpriced.find((x) => uidOf(x) === s.moneyEntry) && { e: unpriced.find((x) => uidOf(x) === s.moneyEntry), sale: !!unpriced.find((x) => uidOf(x) === s.moneyEntry).sale }) : null;
+    if (s.moneyEntry && !entry) s.moneyEntry = null;
+    const entryHtml = entry && !s.editLog ? this._moneyEntryHtml(entry, logEid, entityLabel, sales) : "";
+
+    // Purchase and Sale stay in reach: a footer that sticks to the bottom of the screen while the popup scrolls
+    return `<div class="overlay" id="ov"><div class="modal mmodal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Money</div><button class="x" id="close" aria-label="Close">✕</button></div>
       ${perHtml}${locked ? lockHtml : sumHtml}${chartHtml}${tabsHtml}<div class="mbody" role="tabpanel">${bodyHtml}</div>
-      <div class="row2" style="margin-top:14px"><button class="primary alt" id="moneybuy">🧾 Purchase</button><button class="primary alt" id="moneysale">💵 Sale</button></div>
       ${footHtml}
-    </div></div>`;
+      <div class="mfoot"><button class="primary alt" id="moneybuy">🧾 Purchase</button><button class="primary alt" id="moneysale">💵 Sale</button></div>
+    </div>${entryHtml}</div>`;
   }
 
   // an optional text box with earlier values offered (a datalist): Platform on a sale, From on a purchase
@@ -928,8 +1007,8 @@ class RoomCardBase extends HTMLElement {
         const liveNote = live && s.bfor ? `<div class="muted small">Adds to this ${esc(cfg.forLabel.toLowerCase())}'s livestock count.</div>` : "";
         const srcHtml = (cfg.sellers ? this._suggestHtml("bseller", "From", "Store or seller", cfg.sellers()) : "") + (cfg.platforms ? this._suggestHtml("bplatform", "Platform", "e.g. eBay, Whatnot, AquaBid", cfg.platforms()) : "");
         return cfg.whatOptions
-          ? `${forHtml}${catSelect}${whatHtml}${liveNote}<div class="row2">${qtyHtml}${priceHtml}</div>${srcHtml}<label>Note (Optional)<input id="bnote"></label>`
-          : `${whatHtml}${priceHtml}${qtyHtml}${catSelect}${forHtml}<label>Note (Optional)<input id="bnote" placeholder="Note (Optional)"></label>`;
+          ? `${forHtml}${catSelect}${whatHtml}${liveNote}<div class="row2">${qtyHtml}${priceHtml}</div><div class="muted small meach" id="beach" aria-live="polite"></div>${srcHtml}<label>Note (Optional)<input id="bnote"></label>`
+          : `${whatHtml}${priceHtml}${qtyHtml}<div class="muted small meach" id="beach" aria-live="polite"></div>${catSelect}${forHtml}<label>Note (Optional)<input id="bnote"></label>`;
       })();
     return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Purchase</div><button class="x" id="close" aria-label="Close">✕</button></div>
       ${cfg.hint ? `<div class="muted small">${esc(cfg.hint)}</div>` : ""}
@@ -959,6 +1038,15 @@ class RoomCardBase extends HTMLElement {
     });
     r.getElementById("bfor")?.addEventListener("change", (e) => { s.bfor = e.target.value; if (cfg.whatOptions) { s.bwhatSel = null; redraw(); } });
     r.getElementById("bwhat_sel")?.addEventListener("change", (e) => { s.bwhatSel = e.target.value; redraw(); if (s.bwhatSel === "__other__") this.shadowRoot.getElementById("bwhat")?.focus(); });
+    this._bindEach("bqty", "bprice", "beach");
+    // typing a name picks the category it had last time, unless one was picked by hand (never switching the form into or
+    // out of adding livestock to a tank)
+    r.getElementById("bwhat")?.addEventListener("input", (e) => {
+      const bc = r.getElementById("bcat"); if (!bc || s.bcat || !cfg.catFor) return;
+      const forVal = r.getElementById("bfor") ? r.getElementById("bfor").value : "";
+      const c = cfg.catFor(forVal, e.target.value), live = (x) => !!(forVal && cfg.whatOptions && (cfg.liveCats || []).includes(x));
+      if (c && c !== bc.value && !live(c) && !live(bc.value) && [...bc.options].some((o) => o.value === c)) bc.value = c;
+    });
     const save = async (forced) => {
       const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
       const sel = g("bwhat_sel"), price = g("bprice").replace("$", ""), cat = g("bcat") || cfg.cats[0];
@@ -1037,14 +1125,24 @@ class RoomCardBase extends HTMLElement {
       ${cfg.whatOptions ? forHtml : ""}${whatHtml}
       <div class="row2"><label>How Many<input id="sqty" inputmode="numeric" placeholder="${esc(cfg.qtyPh || "")}"></label>
       <label>Total Received $${isTrade ? " (Optional)" : ""}<input id="sprice" inputmode="decimal"></label></div>
-      <label>${isTrade ? "Traded With" : "Buyer"}<input id="sbuyer" maxlength="200" placeholder="${isTrade ? "Who you traded with (Optional)" : "Buyer (Optional)"}"></label>
+      <div class="muted small meach" id="seach" aria-live="polite"></div>
+      <label>${isTrade ? "Traded With" : "Buyer"} (Optional)<input id="sbuyer" maxlength="200" placeholder="${isTrade ? "Who you traded with" : "Who bought it"}"></label>
       ${cfg.platforms ? this._suggestHtml("splatform", "Platform", "e.g. Facebook, AquaBid, Club Auction", cfg.platforms()) : ""}
+      ${cfg.fees ? `<label>Fees $ (Optional)<input id="sfee" inputmode="decimal" placeholder="Platform cut, shipping you paid"></label>` : ""}
       <label>Category<select id="scat">${cfg.cats.map((c) => `<option value="${esc(c)}" ${c === selCat ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
       ${cfg.whatOptions ? "" : forHtml}
       <label>Note (Optional)<input id="snote"></label>
       <label>Date<input id="sdate" type="date" value="${todayStr()}"></label>
       <button class="primary wide" id="ssave" ${s.busy ? "disabled" : ""}>Save</button>
     </div></div>`;
+  }
+  // "= $5.25 each" under a form's total while How Many is over 1
+  _bindEach(qtyId, priceId, outId) {
+    const r = this.shadowRoot, out = r.getElementById(outId);
+    if (!out) return;
+    const upd = () => { const q = readNum((r.getElementById(qtyId) || {}).value || "", "count", "").v, p = readNum((r.getElementById(priceId) || {}).value || "", "money", "").v; out.textContent = q && p ? MONEY.eachText(p, q) : ""; };
+    [qtyId, priceId].forEach((id) => r.getElementById(id)?.addEventListener("input", upd));
+    upd();
   }
   _bindSale(cfg) {
     const r = this.shadowRoot, s = this._state;
@@ -1057,7 +1155,7 @@ class RoomCardBase extends HTMLElement {
     });
     // redraw (the What list depends on the tank) without losing what is already typed
     const redraw = () => {
-      const ids = ["swhat", "sqty", "sprice", "sbuyer", "splatform", "snote", "sdate"], keep = {};
+      const ids = ["swhat", "sqty", "sprice", "sbuyer", "splatform", "sfee", "snote", "sdate"], keep = {};
       ids.forEach((id) => { const el = r.getElementById(id); if (el) keep[id] = el.value; });
       // a name typed before the tank was chosen is carried over: picked if the tank has it, otherwise as Something Else
       const typed = (keep.swhat || "").trim();
@@ -1069,6 +1167,14 @@ class RoomCardBase extends HTMLElement {
     r.getElementById("sfor")?.addEventListener("change", (e) => { s.saleFor = e.target.value; if (cfg.whatOptions) { s.saleWhat = null; redraw(); } });
     r.getElementById("swhat_sel")?.addEventListener("change", (e) => { s.saleWhat = e.target.value; redraw(); if (s.saleWhat === "__other__") this.shadowRoot.getElementById("swhat")?.focus(); });
     r.getElementById("scat")?.addEventListener("change", (e) => { s.saleCat = e.target.value; });
+    // "= $5.25 each" under the total while How Many is over 1
+    this._bindEach("sqty", "sprice", "seach");
+    // typing a name picks the category it had last time (or the tank's), unless one was picked by hand
+    r.getElementById("swhat")?.addEventListener("input", (e) => {
+      const sc = r.getElementById("scat"); if (!sc || s.saleCat || !cfg.catFor) return;
+      const c = cfg.catFor(r.getElementById("sfor") ? r.getElementById("sfor").value : "", e.target.value);
+      if (c && [...sc.options].some((o) => o.value === c)) sc.value = c;
+    });
     const save = async (forced) => {
       const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
       const type = cfg.hasTrade ? (g("stype") || s.saleType || "Sold") : "sale";
@@ -1076,8 +1182,9 @@ class RoomCardBase extends HTMLElement {
       const sel = g("swhat_sel"), opts = cfg.whatOptions && g("sfor") ? cfg.whatOptions(g("sfor")) : [];
       let what = sel && sel !== "__other__" ? sel : g("swhat"), isNew = false;
       const qty = g("sqty"), price = g("sprice").replace("$", "");
-      const buyer = g("sbuyer"), cat = g("scat") || cfg.cats[0], forVal = g("sfor"), note = g("snote"), date = g("sdate"), platform = g("splatform");
+      const buyer = g("sbuyer"), cat = g("scat") || cfg.cats[0], forVal = g("sfor"), note = g("snote"), date = g("sdate"), platform = g("splatform"), feeTxt = g("sfee");
       if (r.getElementById("swhat_sel") && !sel) { this._toast("⚠️ Choose What You Sold"); return; }
+      if (feeTxt && !this._okNum(feeTxt, "money", "Fees")) return;
       if (this._rules()) { if (!this._okNum(g("sprice"), "money", "Total Received", isTrade ? "" : "Enter The Total Received") || !this._okNum(qty, "count", "How Many") || !this._okDate(date, { required: true })) return; }
       else if (!isTrade) {
         if (!/^\d+(\.\d+)?$/.test(price)) { this._refuse("Enter The Total Received"); return; }
@@ -1096,7 +1203,8 @@ class RoomCardBase extends HTMLElement {
         }
       }
       const pn = this._rules() ? readNum(g("sprice"), "money", "").v : price !== "" ? +price : null, qn = this._rules() ? readNum(qty, "count", "").v : qty ? +qty : null;
-      const ok = await cfg.onSubmit({ type, isTrade, what, isNew, qty: qn, price: pn, buyer, cat, forVal, note, date, platform });
+      const fee = feeTxt ? readNum(feeTxt, "money", "").v : null;
+      const ok = await cfg.onSubmit({ type, isTrade, what, isNew, qty: qn, price: pn, buyer, cat, forVal, note, date, platform, fee });
       if (ok) { s.modal = null; s.saleType = "Sold"; s.saleFor = ""; s.saleCat = null; s.saleWhat = null; this._render(); }
     };
     r.getElementById("ssave")?.addEventListener("click", () => save());
@@ -1376,7 +1484,7 @@ class RoomCardBase extends HTMLElement {
       });
       r.getElementById("mpmonth")?.addEventListener("change", (e) => { const p = cur(), y = p.k === "all" ? today.slice(0, 4) : p.a.slice(0, 4); this._setMoneyPer(e.target.value ? { k: "month", a: `${y}-${e.target.value}` } : { k: "year", a: y }); });
       // Breakdown / Transactions, then Group By (Category, Tank, Who, Platform) or Show (All, In, Out): one remembered tab
-      const pickTab = (k) => { Object.assign(s, { moneyTab: k, moneyOpen: [], moneyOpenN: {}, confirmDel: null }, ["txn", "sales", "buys"].includes(k) ? { moneyFilter: k } : { moneyGroup: k }); this._saveMoneyView({ tab: k }); this._render(); };
+      const pickTab = (k) => { Object.assign(s, { moneyTab: k, moneyOpen: [], moneyOpenN: {}, moneyAttn: false, confirmDel: null }, ["txn", "sales", "buys"].includes(k) ? { moneyFilter: k } : { moneyGroup: k }); this._saveMoneyView({ tab: k }); this._render(); };
       r.querySelectorAll("[data-mtab]").forEach((el) => el.addEventListener("click", () => pickTab(el.dataset.mtab)));
       r.querySelectorAll("[data-mview]").forEach((el) => el.addEventListener("click", () => pickTab(el.dataset.mview)));
       // breakdown rows open and close their entry lists (kept while the popup is open; a new period or tab closes them)
@@ -1390,6 +1498,22 @@ class RoomCardBase extends HTMLElement {
         s.moneyOpenN = { ...m, [k]: (m[k] || 10) + 10 };
         this._render();
       }));
+      // Need A Look: Transactions with only the entries missing something; the chip puts the list back
+      r.getElementById("mattn")?.addEventListener("click", () => { Object.assign(s, { moneyAttn: true, moneyTab: "txn", moneyFilter: "txn", moneyQ: "", moneyTxnN: 20 }); this._wantFocus = { sel: "#mattnclear", at: Date.now() }; this._render(); });
+      r.getElementById("mattnclear")?.addEventListener("click", () => { s.moneyAttn = false; this._render(); });
+      // a row opens the entry sheet; ✕, the backdrop or Edit closes it (focus goes back to the row)
+      const closeEntry = () => { const uid = s.moneyEntry; Object.assign(s, { moneyEntry: null, confirmDel: null }); this._wantFocus = { sel: `[data-mentry="${String(uid).replace(/["\\]/g, "\\$&")}"]`, at: Date.now() }; this._render(); };
+      r.querySelectorAll("[data-mentry]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { moneyEntry: el.dataset.mentry, confirmDel: null }); this._wantFocus = { sel: "#mentryclose", at: Date.now() }; this._render(); }));
+      r.getElementById("mentryclose")?.addEventListener("click", closeEntry);
+      r.getElementById("mentryback")?.addEventListener("click", (e) => { if (e.target === e.currentTarget) closeEntry(); });
+      r.getElementById("mentryedit")?.addEventListener("click", (e) => { const b = e.currentTarget; Object.assign(s, { moneyEntry: null, editLog: b.dataset.uid, editLogEid: b.dataset.eid, confirmDel: null }); this._skipLe = true; this._wantFocus = { sel: ".logedit input, .logedit select", at: Date.now() }; this._render(); });
+      r.getElementById("mentrydel")?.addEventListener("click", (e) => {
+        const b = e.currentTarget, uid = b.dataset.uid;
+        if (s.confirmDel === uid) { if (!this._armFresh("del")) { s.moneyEntry = null; this._removeLog(b.dataset.eid, uid, b.dataset.label); } return; }
+        // tap twice, as everywhere: armed for 5 seconds
+        s.confirmDel = uid; b.textContent = "Tap Again To Delete"; b.classList.add("on");
+        this._armFor("del", () => s.confirmDel === uid, () => { s.confirmDel = null; const x = this.shadowRoot.getElementById("mentrydel"); if (x) { x.textContent = "🗑️ Delete"; x.classList.remove("on"); } });
+      });
       r.getElementById("moneyq")?.addEventListener("input", (e) => { Object.assign(s, { moneyQ: e.target.value, moneySaleN: 20, moneyBuyN: 20, moneyTxnN: 20 }); this._render(); });
     }
     r.getElementById("salemore")?.addEventListener("click", () => { s.moneySaleN = Math.max(20, +s.moneySaleN || 20) + 20; this._render(); });
@@ -1565,7 +1689,11 @@ button.money { width: 100%; text-align: left; background: var(--card-background-
 .mcmps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: -2px 0 4px; } .mcmps > div { min-width: 0; }
 .mcmp { font-size: .78em; color: var(--secondary-text-color); overflow-wrap: anywhere; }
 .mcmp.pos { color: var(--success-color, #43a047); } .mcmp.neg { color: var(--error-color, #db4437); }
-.mcount { margin-bottom: 2px; } .mitems { margin-bottom: 6px; }
+.mcountrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 10px; margin-bottom: 6px; }
+.mattn { color: var(--warning-color, #ef8a00); min-height: 32px; padding: 0; }
+.mfee { color: var(--warning-color, #ef8a00); margin-top: 1px; }
+/* Money colours: In green, Spent / purchases orange, Net green or red */
+.inc { color: var(--success-color, #43a047); } .outc { color: var(--warning-color, #ef8a00); }
 .mlock { padding: 10px 12px; border: 1px dashed var(--divider-color); border-radius: 10px; margin: 8px 0; }
 .mchart { margin: 10px 0 8px; }
 .mbars { position: relative; display: flex; gap: 2px; align-items: stretch; height: 112px; padding-top: 12px; }
@@ -1587,8 +1715,8 @@ button.money { width: 100%; text-align: left; background: var(--card-background-
 .msubtabs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; }
 .msubtabs[hidden] { display: none; }
 .msubtabs > .muted { margin-right: 2px; } .msubtabs > .mchip { flex: 0 1 auto; white-space: nowrap; padding: 4px 11px; min-height: 32px; }
-/* a breakdown row's share of the period: In (green) over Spent (orange), two thin bars along its bottom */
-.mrow.mshare { background-image: linear-gradient(var(--success-color, #43a047), var(--success-color, #43a047)), linear-gradient(var(--warning-color, #ffa000), var(--warning-color, #ffa000)); background-size: var(--si, 0%) 2px, var(--so, 0%) 2px; background-position: left bottom 4px, left bottom 1px; background-repeat: no-repeat; }
+/* a breakdown row's share of the period's activity (In + Spent): a faint bar behind the row */
+.mrow.mshare { background-image: linear-gradient(to right, var(--m-shade, rgba(127,127,127,.13)) var(--sh, 0%), transparent var(--sh, 0%)); background-repeat: no-repeat; }
 /* Money breakdown: one grid for the header and every row. Each row is a subgrid of the table, so the three amount columns
    are as wide as the widest amount in any row (large phone text too); without subgrid every row uses --mw (em, worked out
    from the widest amount). The container is .mbody, so the narrow rules below can change the table's own columns. */
@@ -1615,11 +1743,35 @@ button.mrow:hover { background-color: var(--secondary-background-color); }
 @container (max-width: 300px) { .mtable.mtable, .mtable.mtable > .mrow { grid-template-columns: repeat(3, minmax(0, 1fr)); } .mtable > .mrow > .mname { grid-column: 1 / -1; } .mtable > .mrow > .mamt { white-space: normal; overflow-wrap: anywhere; } }
 .mdrill { margin: 0 0 4px .45em; padding: 2px 0 6px .65em; border-left: 2px solid var(--divider-color); border-bottom: 1px solid var(--divider-color); }
 .mdrill > .logline:last-of-type { border-bottom: 0; }
+/* a Money row is a button that opens the entry sheet: dot, name and subline, amount */
+button.mitem { width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 10px; margin: 0; padding: 9px 2px; background: none; border: 0; border-bottom: 1px solid var(--divider-color); border-radius: 0; color: inherit; font: inherit; font-size: .9em; text-align: left; cursor: pointer; min-height: 48px; }
+button.mitem:hover { background-color: var(--secondary-background-color); }
+.mi-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.mi1 { display: block; } .mi-sub { display: block; margin-top: 1px; }
+.mdot2 { flex: none; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--success-color, #43a047); }
+.mdot2.out { background: var(--warning-color, #ffa000); } .mdot2.trade { background: var(--info-color, #039be5); }
+.msr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.mitem > .mamt { flex: none; white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }
 .mitem > div:first-child { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
-.mi1 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
-.mtag { font-size: .72em; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 0 5px; border-radius: 6px; border: 1px solid currentColor; }
-.mtag.in { color: var(--success-color, #43a047); } .mtag.out { color: var(--warning-color, #ffa000); }
-.mitem > .mamt { white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; align-self: center; }
+/* Transactions month headings: the month on the left, its totals on the right (under it when there's no room) */
+.mmonth { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 12px; margin: 16px 0 2px; padding-bottom: 4px; border-bottom: 1px solid var(--divider-color); color: var(--secondary-text-color); font-size: .88em; }
+.mmonth-r { font-variant-numeric: tabular-nums; margin-left: auto; }
+/* Group By: one segmented row */
+.msubtabs.mseg { flex-wrap: nowrap; gap: 0; border: 1px solid var(--divider-color); border-radius: 10px; overflow: hidden; }
+.msubtabs.mseg > .mchip { flex: 1 1 0; min-width: 0; margin: 0; border: 0; border-left: 1px solid var(--divider-color); border-radius: 0; padding: 4px 2px; font-size: .8em; font-weight: 500; letter-spacing: -.01em; min-height: 38px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msubtabs.mseg > .mchip:first-child { border-left: 0; }
+.mattnchip { white-space: nowrap; }
+/* Purchase and Sale stick to the bottom of the screen while the Money popup scrolls */
+.mfoot { position: sticky; bottom: 0; z-index: 2; display: flex; gap: 8px; margin: 14px -16px -16px; padding: 10px 16px; background: var(--card-background-color, #1c1c1c); border-top: 1px solid var(--divider-color); border-radius: 0 0 16px 16px; }
+.mfoot > button { flex: 1 1 0; min-height: 44px; }
+/* the entry sheet: rises from the bottom on a phone, a small centred card on a wide screen */
+.mentryback { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; }
+.mentry { box-sizing: border-box; width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); border-radius: 16px 16px 0 0; background: var(--card-background-color, #1c1c1c); color: var(--primary-text-color); box-shadow: 0 -6px 24px rgba(0,0,0,.35); }
+@media (min-width: 600px) { .mentryback { align-items: center; } .mentry { border-radius: 16px; } }
+.mentryt { display: flex; align-items: center; gap: 8px; font-size: 1.15em; font-weight: 700; overflow-wrap: anywhere; min-width: 0; }
+.mentryamt { display: flex; justify-content: space-between; align-items: baseline; margin: 6px 0 8px; font-variant-numeric: tabular-nums; }
+.mentrybtns { display: flex; gap: 8px; margin-top: 14px; } .mentrybtns > button { flex: 1 1 0; min-height: 44px; }
+.mentrydel.on { border-color: var(--error-color, #db4437); color: var(--error-color, #db4437); }
 .mq { width: 100%; box-sizing: border-box; margin-bottom: 4px; }
 /* overflow guards: long unbroken text wraps instead of pushing buttons off screen or making a popup wider than the screen */
 .modal { min-width: 0; }
@@ -4696,13 +4848,18 @@ class FishRoomCard extends RoomCardBase {
       const d = l._d, t = tanksById[d.tankId];
       return { item: l, date: d.date || "", sortKey: d.sortKey || 0, price: +d.price || 0, qty: +d.count || 0, entity: t ? t.name : "General", seller: String(d.seller || "").trim(), platform: String(d.platform || "").trim(), cat: spendCat(d, t), what: d.what || "" };
     });
+    // sales and purchases saved without a price: not in any total, only listed under Money's Need A Look
+    const moneyUnpriced = logs.filter((l) => (l._d.type === "sale" && l._d.price == null) || (l._d.type === "expense" && (l._d.price == null || l._d.price === ""))).map((l) => {
+      const d = l._d, t = tanksById[d.tankId], sale = d.type === "sale";
+      return { item: l, sale, noPrice: true, date: d.date || "", sortKey: d.sortKey || 0, price: 0, qty: +d.count || 0, entity: t ? t.name : "General", buyer: sale ? String(d.buyer || "").trim() : "", seller: String(d.seller || "").trim(), platform: String(d.platform || "").trim(), cat: sale ? d.cat || "Other" : spendCat(d, t), what: d.what || "" };
+    });
     const supplies = this._supList().map((d) => {
       const it = { uid: d.uid, summary: d.name }, qty = d.qty != null && d.qty !== "" && !isNaN(+d.qty) ? +d.qty : null;
       const low = d.low != null && d.low !== "" && !isNaN(+d.low) && qty != null && qty <= +d.low;
       const exp = realDate(d.expires) ? d.expires : null, expIn = exp ? daysBetween(today, exp) : null;
       return { ...d, uid: it.uid, name: it.summary, qty, low, exp, expired: expIn != null && expIn < 0, expSoon: expIn != null && expIn >= 0 && expIn <= 30 };
     }).sort((a, b) => a.name.localeCompare(b.name));
-    return { tanks, tanksById, logs, sales, spend, supplies, money: { year: sum(year), byCat, soldByCat, spentYear: sum(spendYear), hasYearActivity, moneySales, moneySpends } };
+    return { tanks, tanksById, logs, sales, spend, supplies, money: { year: sum(year), byCat, soldByCat, spentYear: sum(spendYear), hasYearActivity, moneySales, moneySpends, moneyUnpriced } };
   }
   // one action per tap burst: a second tap while a save is running does nothing
   async _logVia(service, data, busyKey, eid, toastSuffix, toastMsg) { if (busyKey && this._state.busy) return false; return super._logVia(service, data, busyKey, eid, toastSuffix, toastMsg); }
@@ -4883,8 +5040,8 @@ class FishRoomCard extends RoomCardBase {
   _rules() { return true; }
   _refuse(message) { this._toast(String(message).startsWith("⚠️") ? message : `⚠️ ${message}`); }
   // a Treatment's Days refuse 0 ("Must Be 1 To 3,650")
-  _numKind(k, type) { return k === "days" && type === "treat" ? "days1" : { count: "count", pct: "pct", price: "money", amount: "amount", days: "days" }[k] || "value"; }
-  _numLabel(k, label) { return { count: "Count", pct: "Percent", price: "Price", amount: "Amount", days: "Days" }[k] || label; }
+  _numKind(k, type) { return k === "days" && type === "treat" ? "days1" : { count: "count", pct: "pct", price: "money", fee: "money", amount: "amount", days: "days" }[k] || "value"; }
+  _numLabel(k, label) { return { count: "Count", pct: "Percent", price: "Price", fee: "Fees", amount: "Amount", days: "Days" }[k] || label; }
   // what a livestock entry did to the tank's count, for the toast (the script lowers a count to 0 at most, and leaves an uncounted row alone)
   _countNote(t, type, what, count) {
     if (!t || !["added", "loss", "sale", "birth"].includes(type) || !what) return "";
@@ -5014,7 +5171,7 @@ class FishRoomCard extends RoomCardBase {
     const ty = nt || d.type;
     keys.forEach((k) => f.push([k, (F_LBL_BY[ty] && F_LBL_BY[ty][k]) || (F_LBL_BY[d.type] && F_LBL_BY[d.type][k]) || (k === "cat" ? "Category" : F_LBL[k] || F_PH[k]), k === "cat" ? "select" : F_NUM.includes(k) ? "num" : ""]));
     // Money's optional fields (only in Edit Entry; the Sale and Purchase forms have them too)
-    if (ty === "sale") f.push(["platform", "Platform"]);
+    if (ty === "sale") f.push(["platform", "Platform"], ["fee", "Fees $", "num"]);
     if (ty === "expense" || (ty === "added" && d.price != null && d.price !== "")) f.push(["seller", "From"], ["platform", "Platform"]);
     if (d.type === "test") {
       const tk = this._tankRec(d.tankId).rec || {};
@@ -5087,6 +5244,8 @@ class FishRoomCard extends RoomCardBase {
       hint: "Livestock, plants, food, filters, meds: anything you paid for. For animals, choose the tank they went into and its livestock count updates.",
       // until picked by hand, the category follows the tank: its animals for a Shrimp or Fish tank, Other otherwise
       defaultCat: (id) => { const g = (activeTanks.find((x) => x.id === id) || {}).group; return g === "Shrimp" || g === "Fish" ? g : "Other"; },
+      // a typed name: the category of the last purchase with that name
+      catFor: (id, what) => this._lastCat(["expense", "added"], "", what),
       liveCats: ["Shrimp", "Fish", "Snails"],
       whatOptions: (id) => ((activeTanks.find((x) => x.id === id) || {}).livestock || []).map((x) => x.name),
       // not offered for an animal going into a tank (that updates the tank's livestock instead)
@@ -5151,6 +5310,14 @@ class FishRoomCard extends RoomCardBase {
     return out;
   }
   // platforms used before (sales and purchases), then the common names not used yet
+  // the category of the newest entry of these types with that name (case and spacing ignored) or, without a name, for that tank
+  _lastCat(types, tankId, what) {
+    const key = window.ARC.MONEY.fold(String(what || "").trim().replace(/\s+/g, " "));
+    if (!key && !tankId) return "";
+    const hit = (this._model().logs || []).filter((l) => types.includes(l._d.type) && l._d.cat && (key ? window.ARC.MONEY.fold(String(l._d.what || "").trim().replace(/\s+/g, " ")) === key : l._d.tankId === tankId))
+      .sort((a, b) => (b._d.sortKey || 0) - (a._d.sortKey || 0))[0];
+    return hit ? hit._d.cat : "";
+  }
   _moneyPlatforms() {
     const used = this._moneyWords("platform"), seen = new Set(used.map((x) => x.toLowerCase()));
     return used.concat(window.ARC.MONEY.PLATFORMS.filter((x) => !seen.has(x.toLowerCase())));
@@ -5162,11 +5329,13 @@ class FishRoomCard extends RoomCardBase {
       forLabel: "Tank",
       forItems: activeTanks.slice().sort((a, b) => a.name.localeCompare(b.name)).map((x) => [x.id, x.name]),
       whatPh: "e.g. Blue Dreams, API kit",
-      catFor: (id, what) => catFor(activeTanks.find((x) => x.id === id), what),
+      // the category of the last sale of that name, else of the tank's last sale, else from the name and the tank's group
+      catFor: (id, what) => this._lastCat(["sale"], "", what) || this._lastCat(["sale"], id, "") || catFor(activeTanks.find((x) => x.id === id), what),
+      fees: true,
       whatOptions: (id) => ((activeTanks.find((x) => x.id === id) || {}).livestock || []).map((x) => x.name),
       // Platform (optional): where it was sold, offered from earlier sales and the common names (saved as `platform`)
       platforms: () => this._moneyPlatforms(),
-      onSubmit: async ({ what, isNew, qty, price, buyer, cat, forVal, note, date, platform }) => {
+      onSubmit: async ({ what, isNew, qty, price, buyer, cat, forVal, note, date, platform, fee }) => {
         if (!what) { this._refuse("Say What You Sold"); return false; }
         if (qty === 0) { this._refuse("How Many Must Be At Least 1"); return false; }
         const over = isNew || (date && date !== todayStr()) ? "" : this._overCount(activeTanks.find((x) => x.id === forVal), what, qty); if (over) { this._toast(over); return false; }
@@ -5176,7 +5345,7 @@ class FishRoomCard extends RoomCardBase {
         if (what) d.what = what;
         if (qty != null) d.count = qty;
         if (buyer) d.buyer = buyer;
-        if (platform) d.extra = { platform };
+        if (platform || fee) d.extra = { ...(platform ? { platform } : {}), ...(fee ? { fee } : {}) };
         if (note) d.note = note;
         if (date && date !== todayStr()) d.date = date;
         return this._niceLog(() => this._logVia("fish_log", d, "sale", F_LOG, isNew ? "" : this._countNote(activeTanks.find((x) => x.id === forVal), "sale", what, qty)));
@@ -6234,15 +6403,15 @@ class FishRoomCard extends RoomCardBase {
       const tu0 = TU; TU = "F";
       const head = keys.map((k) => { const p = custom[k] || { k }; const u = wpUnit(p); return `${p.name || wpNameByKey(k)}${u ? ` (${u})` : ""}`; });
       TU = tu0;
-      const rows = [["Date", "Tank", "Type", "What", "Count", "Percent", "Price", "Buyer", "Platform", "From", "Category", "Amount", "Unit", ...head, "Note"]];
-      logs.forEach((l) => { const d = l._d; rows.push([d.date || "", tname(d.tankId), d.move === "out" ? "Moved Out" : d.move === "in" ? "Moved In" : F_LABEL[d.type] || d.type || "", d.what || "", d.count ?? "", d.pct ?? "", d.price ?? "", d.buyer || "", d.platform || "", d.seller || "", d.cat || "", d.amount ?? "", d.unit || "", ...keys.map((k) => d[`p_${k}`] ?? ""), d.note || ""]); });
+      const rows = [["Date", "Tank", "Type", "What", "Count", "Percent", "Price", "Fee", "Buyer", "Platform", "From", "Category", "Amount", "Unit", ...head, "Note"]];
+      logs.forEach((l) => { const d = l._d; rows.push([d.date || "", tname(d.tankId), d.move === "out" ? "Moved Out" : d.move === "in" ? "Moved In" : F_LABEL[d.type] || d.type || "", d.what || "", d.count ?? "", d.pct ?? "", d.price ?? "", d.fee ?? "", d.buyer || "", d.platform || "", d.seller || "", d.cat || "", d.amount ?? "", d.unit || "", ...keys.map((k) => d[`p_${k}`] ?? ""), d.note || ""]); });
       return { name: `siphon-log-${today}.csv`, text: BOM + toCsv(rows), mime: "text/csv" };
     }
     if (kind === "money") {
-      const rows = [["Date", "Kind", "Tank", "What", "Qty", "Amount $", "Category", "Buyer", "Platform", "From", "Note"]];
+      const rows = [["Date", "Kind", "Tank", "What", "Qty", "Amount $", "Fee $", "Category", "Buyer", "Platform", "From", "Note"]];
       const all = money.moneySales.map((x) => ({ ...x, kind: "Sale" })).concat(money.moneySpends.map((x) => ({ ...x, kind: x.item._d.type === "added" ? "Livestock Added" : "Purchase" })))
         .filter((x) => x.date.startsWith(year)).sort((a, b) => a.sortKey - b.sortKey);
-      all.forEach((x) => rows.push([x.date, x.kind, x.entity, x.what, x.item._d.count ?? "", x.price, x.cat, x.buyer || "", x.item._d.platform || "", x.item._d.seller || "", x.item._d.note || ""]));
+      all.forEach((x) => rows.push([x.date, x.kind, x.entity, x.what, x.item._d.count ?? "", x.price, x.item._d.fee ?? "", x.cat, x.buyer || "", x.item._d.platform || "", x.item._d.seller || "", x.item._d.note || ""]));
       return { name: `siphon-money-${year}.csv`, text: BOM + toCsv(rows), mime: "text/csv" };
     }
     const raw = (eid) => this._items(eid).map((x) => ({ summary: x.summary, status: x.status, description: x.description }));
@@ -6367,6 +6536,7 @@ class FishRoomCard extends RoomCardBase {
         richItems: true,
         sales: money.moneySales,
         spends: money.moneySpends,
+        unpriced: money.moneyUnpriced,
         // the main-page money setting lives in the app's settings (Backup & Phone Data); the dashboard has none, so it stays here
         footHtml: `<div style="text-align:right;margin-top:10px"><button class="link small" id="moneyexport">⬇️ Export</button></div>
           ${this._hass && this._hass.local ? "" : `<label class="yrpick" style="margin-top:12px">Money On The Main Page<select id="moneypref">${[["auto", "Auto (Big Once Something Is Sold)"], ["show", "Always Big"], ["small", "Always Small"]].map(([k, n]) => `<option value="${k}" ${k === this._moneyPref() ? "selected" : ""}>${n}</option>`).join("")}</select></label>`}`,

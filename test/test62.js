@@ -90,7 +90,7 @@ async function boot(lists, { without = [], config = {}, pro = null } = {}) {
     h.R.querySelector('[data-mper="lastYear"]').click(); await tick();
     assert.ok(h.$("moneypro") && !h.R.querySelector(".msum"), "free: last year's totals are Pro");
     h.R.querySelector('[data-mtab="sales"]').click(); await tick();
-    assert.ok(h.R.querySelector(".modal").textContent.includes("$40") && h.R.querySelector("#ov [data-editlog]"), "an old entry is still listed, so it can be edited or deleted");
+    assert.ok(h.R.querySelector(".modal").textContent.includes("$40") && h.R.querySelector("#ov [data-mentry]"), "an old entry is still listed, so it can be edited or deleted");
     const h2 = await boot({ tanks: [T(1)], log }, { ...gate, pro: true });
     h2.$("moneyopen").click(); await tick(); h2.R.querySelector('[data-mper="lastYear"]').click(); await tick();
     assert.ok(!h2.$("moneypro") && sum(h2) === "In$40Spent$0Net+$40", "Pro: last year's totals");

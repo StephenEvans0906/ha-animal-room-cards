@@ -79,8 +79,8 @@ async function boot(lists, { without = [] } = {}) {
     const opts = [...h.$("mpyear").options].map((o) => o.textContent); assert.deepStrictEqual(opts, ["All Time", Y, P]);
     h.set("mpyear", P, "change"); await tick(); h.set("mpmonth", "", "change"); await tick();
     const sum = () => h.R.querySelector(".msum").textContent.replace(/\s+/g, "") + "|" + h.R.querySelector(".mcount").textContent.trim();
-    assert.strictEqual(sum(), "In$40Spent$100Net−$60|1 Sale · 1 Purchase");
-    h.set("mpyear", Y, "change"); await tick(); assert.strictEqual(sum(), "In$10Spent$0Net+$10|1 Sale");
+    assert.strictEqual(sum(), "In$40Spent$100Net−$60|1 Sale · 1 Purchase · 5 Items · Avg $8");
+    h.set("mpyear", Y, "change"); await tick(); assert.strictEqual(sum(), "In$10Spent$0Net+$10|1 Sale · 2 Items · Avg $5");
     h.card._setMoneyPref("small"); await tick(); h.R.getElementById("close").click(); await tick();
     assert.ok(h.$("moneyopen").classList.contains("slim"), "Always Small");
     h.$("moneyopen").click(); await tick(); h.card._setMoneyPref("auto"); await tick();

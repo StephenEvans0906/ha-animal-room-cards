@@ -112,7 +112,7 @@ const sale = (id, date, price, tankId = "alpha") => rec(`${date} · Alpha · Sal
     free.$("moneyopen").click(); await tick(); free.R.querySelector('[data-mper="lastYear"]').click(); await tick();
     assert.ok(txt(free.R).includes("Past Years With Siphon Pro") && !free.R.querySelector(".msum"));
     free.R.querySelector('[data-mtab="buys"]').click(); await tick();
-    assert.ok(free.R.querySelector("#ov [data-editlog]"), "last year's purchase is listed");
+    assert.ok(free.R.querySelector("#ov [data-mentry]"), "last year's purchase is listed");
     const pro = await boot({ tanks: [tk("alpha")], log: lg });
     pro.$("moneyopen").click(); await tick(); pro.R.querySelector('[data-mper="all"]').click(); await tick(); pro.R.querySelector('[data-mtab="entity"]').click(); await tick();
     assert.ok(txt(pro.R).includes("2 Sales · 1 Purchase · Last Jan 1"), "Pro: the tank's line: " + txt(pro.R).slice(0, 800));

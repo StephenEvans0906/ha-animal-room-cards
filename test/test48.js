@@ -206,10 +206,10 @@ const SUPS = () => [rec("Prime", { id: "prime", qty: 1, unit: "bottles" }), rec(
     assert.ok(h.R.querySelector("ha-card [data-editlog]"), "the entry is on the main page too");
     h.$("moneyopen").click(); await tick();
     h.R.querySelector('[data-mper="thisYear"]').click(); await tick(); h.R.querySelector('[data-mtab="buys"]').click(); await tick();
-    h.R.querySelector("#ov [data-editlog]").click(); await tick();
+    h.R.querySelector("#ov [data-mentry]").click(); await tick(); h.$("mentryedit").click(); await tick();
     assert.strictEqual(h.R.querySelectorAll("#lesave").length, 1, "one edit form"); assert.ok(h.R.querySelector("#ov #lesave"), "and it is the one in the popup");
     h.$("lecancel").click(); await tick(); assert.strictEqual(h.$("lesave"), null, "Cancel works");
-    h.R.querySelector("#ov [data-editlog]").click(); await tick();
+    h.R.querySelector("#ov [data-mentry]").click(); await tick(); h.$("mentryedit").click(); await tick();
     h.set("le_price", "6.5"); h.$("lesave").click(); await tick(80);
     assert.strictEqual(h.logs()[0].price, 6.5, "Save works"); assert.ok(/^✅ Saved: .*\$6\.50$/.test(h.last()), h.last());
     assert.ok(h.logs()[0].updated > 1, "stamped");

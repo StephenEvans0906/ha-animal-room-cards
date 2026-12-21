@@ -1662,13 +1662,18 @@ class FishRoomCard extends RoomCardBase {
       const d = l._d, t = tanksById[d.tankId];
       return { item: l, date: d.date || "", sortKey: d.sortKey || 0, price: +d.price || 0, qty: +d.count || 0, entity: t ? t.name : "General", seller: String(d.seller || "").trim(), platform: String(d.platform || "").trim(), cat: spendCat(d, t), what: d.what || "" };
     });
+    // sales and purchases saved without a price: not in any total, only listed under Money's Need A Look
+    const moneyUnpriced = logs.filter((l) => (l._d.type === "sale" && l._d.price == null) || (l._d.type === "expense" && (l._d.price == null || l._d.price === ""))).map((l) => {
+      const d = l._d, t = tanksById[d.tankId], sale = d.type === "sale";
+      return { item: l, sale, noPrice: true, date: d.date || "", sortKey: d.sortKey || 0, price: 0, qty: +d.count || 0, entity: t ? t.name : "General", buyer: sale ? String(d.buyer || "").trim() : "", seller: String(d.seller || "").trim(), platform: String(d.platform || "").trim(), cat: sale ? d.cat || "Other" : spendCat(d, t), what: d.what || "" };
+    });
     const supplies = this._supList().map((d) => {
       const it = { uid: d.uid, summary: d.name }, qty = d.qty != null && d.qty !== "" && !isNaN(+d.qty) ? +d.qty : null;
       const low = d.low != null && d.low !== "" && !isNaN(+d.low) && qty != null && qty <= +d.low;
       const exp = realDate(d.expires) ? d.expires : null, expIn = exp ? daysBetween(today, exp) : null;
       return { ...d, uid: it.uid, name: it.summary, qty, low, exp, expired: expIn != null && expIn < 0, expSoon: expIn != null && expIn >= 0 && expIn <= 30 };
     }).sort((a, b) => a.name.localeCompare(b.name));
-    return { tanks, tanksById, logs, sales, spend, supplies, money: { year: sum(year), byCat, soldByCat, spentYear: sum(spendYear), hasYearActivity, moneySales, moneySpends } };
+    return { tanks, tanksById, logs, sales, spend, supplies, money: { year: sum(year), byCat, soldByCat, spentYear: sum(spendYear), hasYearActivity, moneySales, moneySpends, moneyUnpriced } };
   }
   // one action per tap burst: a second tap while a save is running does nothing
   async _logVia(service, data, busyKey, eid, toastSuffix, toastMsg) { if (busyKey && this._state.busy) return false; return super._logVia(service, data, busyKey, eid, toastSuffix, toastMsg); }
@@ -1849,8 +1854,8 @@ class FishRoomCard extends RoomCardBase {
   _rules() { return true; }
   _refuse(message) { this._toast(String(message).startsWith("⚠️") ? message : `⚠️ ${message}`); }
   // a Treatment's Days refuse 0 ("Must Be 1 To 3,650")
-  _numKind(k, type) { return k === "days" && type === "treat" ? "days1" : { count: "count", pct: "pct", price: "money", amount: "amount", days: "days" }[k] || "value"; }
-  _numLabel(k, label) { return { count: "Count", pct: "Percent", price: "Price", amount: "Amount", days: "Days" }[k] || label; }
+  _numKind(k, type) { return k === "days" && type === "treat" ? "days1" : { count: "count", pct: "pct", price: "money", fee: "money", amount: "amount", days: "days" }[k] || "value"; }
+  _numLabel(k, label) { return { count: "Count", pct: "Percent", price: "Price", fee: "Fees", amount: "Amount", days: "Days" }[k] || label; }
   // what a livestock entry did to the tank's count, for the toast (the script lowers a count to 0 at most, and leaves an uncounted row alone)
   _countNote(t, type, what, count) {
     if (!t || !["added", "loss", "sale", "birth"].includes(type) || !what) return "";
@@ -1980,7 +1985,7 @@ class FishRoomCard extends RoomCardBase {
     const ty = nt || d.type;
     keys.forEach((k) => f.push([k, (F_LBL_BY[ty] && F_LBL_BY[ty][k]) || (F_LBL_BY[d.type] && F_LBL_BY[d.type][k]) || (k === "cat" ? "Category" : F_LBL[k] || F_PH[k]), k === "cat" ? "select" : F_NUM.includes(k) ? "num" : ""]));
     // Money's optional fields (only in Edit Entry; the Sale and Purchase forms have them too)
-    if (ty === "sale") f.push(["platform", "Platform"]);
+    if (ty === "sale") f.push(["platform", "Platform"], ["fee", "Fees $", "num"]);
     if (ty === "expense" || (ty === "added" && d.price != null && d.price !== "")) f.push(["seller", "From"], ["platform", "Platform"]);
     if (d.type === "test") {
       const tk = this._tankRec(d.tankId).rec || {};
@@ -2053,6 +2058,8 @@ class FishRoomCard extends RoomCardBase {
       hint: "Livestock, plants, food, filters, meds: anything you paid for. For animals, choose the tank they went into and its livestock count updates.",
       // until picked by hand, the category follows the tank: its animals for a Shrimp or Fish tank, Other otherwise
       defaultCat: (id) => { const g = (activeTanks.find((x) => x.id === id) || {}).group; return g === "Shrimp" || g === "Fish" ? g : "Other"; },
+      // a typed name: the category of the last purchase with that name
+      catFor: (id, what) => this._lastCat(["expense", "added"], "", what),
       liveCats: ["Shrimp", "Fish", "Snails"],
       whatOptions: (id) => ((activeTanks.find((x) => x.id === id) || {}).livestock || []).map((x) => x.name),
       // not offered for an animal going into a tank (that updates the tank's livestock instead)
@@ -2117,6 +2124,14 @@ class FishRoomCard extends RoomCardBase {
     return out;
   }
   // platforms used before (sales and purchases), then the common names not used yet
+  // the category of the newest entry of these types with that name (case and spacing ignored) or, without a name, for that tank
+  _lastCat(types, tankId, what) {
+    const key = window.ARC.MONEY.fold(String(what || "").trim().replace(/\s+/g, " "));
+    if (!key && !tankId) return "";
+    const hit = (this._model().logs || []).filter((l) => types.includes(l._d.type) && l._d.cat && (key ? window.ARC.MONEY.fold(String(l._d.what || "").trim().replace(/\s+/g, " ")) === key : l._d.tankId === tankId))
+      .sort((a, b) => (b._d.sortKey || 0) - (a._d.sortKey || 0))[0];
+    return hit ? hit._d.cat : "";
+  }
   _moneyPlatforms() {
     const used = this._moneyWords("platform"), seen = new Set(used.map((x) => x.toLowerCase()));
     return used.concat(window.ARC.MONEY.PLATFORMS.filter((x) => !seen.has(x.toLowerCase())));
@@ -2128,11 +2143,13 @@ class FishRoomCard extends RoomCardBase {
       forLabel: "Tank",
       forItems: activeTanks.slice().sort((a, b) => a.name.localeCompare(b.name)).map((x) => [x.id, x.name]),
       whatPh: "e.g. Blue Dreams, API kit",
-      catFor: (id, what) => catFor(activeTanks.find((x) => x.id === id), what),
+      // the category of the last sale of that name, else of the tank's last sale, else from the name and the tank's group
+      catFor: (id, what) => this._lastCat(["sale"], "", what) || this._lastCat(["sale"], id, "") || catFor(activeTanks.find((x) => x.id === id), what),
+      fees: true,
       whatOptions: (id) => ((activeTanks.find((x) => x.id === id) || {}).livestock || []).map((x) => x.name),
       // Platform (optional): where it was sold, offered from earlier sales and the common names (saved as `platform`)
       platforms: () => this._moneyPlatforms(),
-      onSubmit: async ({ what, isNew, qty, price, buyer, cat, forVal, note, date, platform }) => {
+      onSubmit: async ({ what, isNew, qty, price, buyer, cat, forVal, note, date, platform, fee }) => {
         if (!what) { this._refuse("Say What You Sold"); return false; }
         if (qty === 0) { this._refuse("How Many Must Be At Least 1"); return false; }
         const over = isNew || (date && date !== todayStr()) ? "" : this._overCount(activeTanks.find((x) => x.id === forVal), what, qty); if (over) { this._toast(over); return false; }
@@ -2142,7 +2159,7 @@ class FishRoomCard extends RoomCardBase {
         if (what) d.what = what;
         if (qty != null) d.count = qty;
         if (buyer) d.buyer = buyer;
-        if (platform) d.extra = { platform };
+        if (platform || fee) d.extra = { ...(platform ? { platform } : {}), ...(fee ? { fee } : {}) };
         if (note) d.note = note;
         if (date && date !== todayStr()) d.date = date;
         return this._niceLog(() => this._logVia("fish_log", d, "sale", F_LOG, isNew ? "" : this._countNote(activeTanks.find((x) => x.id === forVal), "sale", what, qty)));
@@ -3200,15 +3217,15 @@ class FishRoomCard extends RoomCardBase {
       const tu0 = TU; TU = "F";
       const head = keys.map((k) => { const p = custom[k] || { k }; const u = wpUnit(p); return `${p.name || wpNameByKey(k)}${u ? ` (${u})` : ""}`; });
       TU = tu0;
-      const rows = [["Date", "Tank", "Type", "What", "Count", "Percent", "Price", "Buyer", "Platform", "From", "Category", "Amount", "Unit", ...head, "Note"]];
-      logs.forEach((l) => { const d = l._d; rows.push([d.date || "", tname(d.tankId), d.move === "out" ? "Moved Out" : d.move === "in" ? "Moved In" : F_LABEL[d.type] || d.type || "", d.what || "", d.count ?? "", d.pct ?? "", d.price ?? "", d.buyer || "", d.platform || "", d.seller || "", d.cat || "", d.amount ?? "", d.unit || "", ...keys.map((k) => d[`p_${k}`] ?? ""), d.note || ""]); });
+      const rows = [["Date", "Tank", "Type", "What", "Count", "Percent", "Price", "Fee", "Buyer", "Platform", "From", "Category", "Amount", "Unit", ...head, "Note"]];
+      logs.forEach((l) => { const d = l._d; rows.push([d.date || "", tname(d.tankId), d.move === "out" ? "Moved Out" : d.move === "in" ? "Moved In" : F_LABEL[d.type] || d.type || "", d.what || "", d.count ?? "", d.pct ?? "", d.price ?? "", d.fee ?? "", d.buyer || "", d.platform || "", d.seller || "", d.cat || "", d.amount ?? "", d.unit || "", ...keys.map((k) => d[`p_${k}`] ?? ""), d.note || ""]); });
       return { name: `siphon-log-${today}.csv`, text: BOM + toCsv(rows), mime: "text/csv" };
     }
     if (kind === "money") {
-      const rows = [["Date", "Kind", "Tank", "What", "Qty", "Amount $", "Category", "Buyer", "Platform", "From", "Note"]];
+      const rows = [["Date", "Kind", "Tank", "What", "Qty", "Amount $", "Fee $", "Category", "Buyer", "Platform", "From", "Note"]];
       const all = money.moneySales.map((x) => ({ ...x, kind: "Sale" })).concat(money.moneySpends.map((x) => ({ ...x, kind: x.item._d.type === "added" ? "Livestock Added" : "Purchase" })))
         .filter((x) => x.date.startsWith(year)).sort((a, b) => a.sortKey - b.sortKey);
-      all.forEach((x) => rows.push([x.date, x.kind, x.entity, x.what, x.item._d.count ?? "", x.price, x.cat, x.buyer || "", x.item._d.platform || "", x.item._d.seller || "", x.item._d.note || ""]));
+      all.forEach((x) => rows.push([x.date, x.kind, x.entity, x.what, x.item._d.count ?? "", x.price, x.item._d.fee ?? "", x.cat, x.buyer || "", x.item._d.platform || "", x.item._d.seller || "", x.item._d.note || ""]));
       return { name: `siphon-money-${year}.csv`, text: BOM + toCsv(rows), mime: "text/csv" };
     }
     const raw = (eid) => this._items(eid).map((x) => ({ summary: x.summary, status: x.status, description: x.description }));
@@ -3333,6 +3350,7 @@ class FishRoomCard extends RoomCardBase {
         richItems: true,
         sales: money.moneySales,
         spends: money.moneySpends,
+        unpriced: money.moneyUnpriced,
         // the main-page money setting lives in the app's settings (Backup & Phone Data); the dashboard has none, so it stays here
         footHtml: `<div style="text-align:right;margin-top:10px"><button class="link small" id="moneyexport">⬇️ Export</button></div>
           ${this._hass && this._hass.local ? "" : `<label class="yrpick" style="margin-top:12px">Money On The Main Page<select id="moneypref">${[["auto", "Auto (Big Once Something Is Sold)"], ["show", "Always Big"], ["small", "Always Small"]].map(([k, n]) => `<option value="${k}" ${k === this._moneyPref() ? "selected" : ""}>${n}</option>`).join("")}</select></label>`}`,

@@ -95,25 +95,24 @@ const cmps = (h) => (h.R.querySelector(".mcmps") ? [...h.R.querySelectorAll(".mc
     const views = () => [...h.R.querySelectorAll("[data-mview]")].map((b) => `${sq(b.textContent)}:${b.getAttribute("aria-selected")}`);
     assert.deepStrictEqual(views(), ["Breakdown:true", "Transactions:false"]);
     const shown = (cls) => [...h.R.querySelectorAll(`.${cls}:not([hidden]) [data-mtab]`)].map((b) => sq(b.textContent));
-    assert.deepStrictEqual(shown("mgroupby"), ["Category", "Tank", "Who", "Platform"], "Group By, with Buyer now Who");
+    assert.deepStrictEqual(shown("mgroupby"), ["Category", "Tank", "Item", "Who", "Platform"], "Group By, with Buyer now Who");
     assert.deepStrictEqual(shown("mfilter"), [], "the filters only with Transactions");
     await h.tap('[data-mview]:not([aria-selected="true"])');
     assert.deepStrictEqual(views(), ["Breakdown:false", "Transactions:true"]);
     assert.deepStrictEqual(shown("mfilter"), ["All (4)", "In (2)", "Out (2)"]);
     // All: sales and purchases together, newest first, each marked
-    const items = () => [...h.R.querySelectorAll("#ov .mitem")].map((x) => `${sq(x.querySelector(".mtag").textContent)} ${sq(x.querySelector(".mamt").textContent)}`);
+    const items = () => [...h.R.querySelectorAll("#ov .mitem")].map((x) => `${sq(x.querySelector(".mkind").textContent).replace(/:$/, "")} ${sq(x.querySelector(".mamt").textContent)}`);
     assert.deepStrictEqual(items(), ["Sale +$60", "Purchase −$22.50", "Sale +$25", "Purchase −$14"]);
-    assert.ok(sq(h.R.querySelector("#ov .sect").textContent).includes("December 2026 · In $85 · Spent $36.50"), "month heading: both totals");
+    assert.strictEqual(sq(h.R.querySelector("#ov .mmonth").textContent), "December 2026 In $85 · Spent $36.50", "month heading: both totals");
     await h.tap('[data-mtab="sales"]'); assert.deepStrictEqual(items(), ["Sale +$60", "Sale +$25"]);
     await h.tap('[data-mtab="buys"]'); assert.deepStrictEqual(items(), ["Purchase −$22.50", "Purchase −$14"]);
     await h.tap('[data-mtab="txn"]');
     // search and edit / delete still work in the merged list
     h.set("moneyq", "petco", "input"); await tick(); assert.deepStrictEqual(items(), ["Purchase −$22.50"], "From is searched");
     h.set("moneyq", "", "input"); await tick();
-    const uid = h.R.querySelector("#ov .mitem [data-del]").dataset.del;
-    await h.tap(`#ov [data-del="${uid}"]`); h.card._tapTrusted = false; await h.tap(`#ov [data-del="${uid}"]`); await tick(150);
+    await h.tap("#ov [data-mentry]"); await h.tap("#mentrydel"); h.card._tapTrusted = false; await h.tap("#mentrydel"); await tick(150);
     assert.ok(/Deleted/.test(h.last()), h.last()); assert.strictEqual(items().length, 3);
-    await h.tap("#ov .mitem [data-editlog]"); assert.ok(h.R.querySelector("#ov .logedit #lesave"), "✏️ opens the editor in the list");
+    await h.tap("#ov [data-mentry]"); await h.tap("#mentryedit"); assert.ok(h.R.querySelector("#ov .logedit #lesave"), "Edit opens the editor in the list");
     await h.tap("#lecancel");
     // switching back to Breakdown returns to the last Group By; the view is remembered on the device
     await h.tap('[data-mview]:not([aria-selected="true"])'); assert.ok(h.R.querySelector('[data-mtab="cat"]').classList.contains("on"));
@@ -253,10 +252,10 @@ const cmps = (h) => (h.R.querySelector(".mcmps") ? [...h.R.querySelectorAll(".mc
   {
     const h = await boot({ tanks: TANKS, log: LOG() }); await h.tap("#moneyopen");
     // December: 5 + 3 items for $85
-    assert.strictEqual(sq(h.R.querySelector(".mitems").textContent), "8 Items Sold · Avg $10.63");
+    assert.strictEqual(h.count(), "2 Sales · 2 Purchases · 8 Items · Avg $10.63");
     const T = h.M.totals(h.card._model().money.moneySales, [], { k: "month", a: "2026-12" }); assert.strictEqual(T.items, 8); assert.strictEqual(T.avg, 10.63);
     await h.tap('[data-mtab="cat"]'); assert.strictEqual(h.rows()[0][4], "2 Sales (8 Items) · Last Dec 14");
-    const h2 = await boot({ tanks: TANKS, log: [buy("2026-12-03", 5)] }); await h2.tap("#moneyopen"); assert.ok(!h2.R.querySelector(".mitems"), "no items line without sales");
+    const h2 = await boot({ tanks: TANKS, log: [buy("2026-12-03", 5)] }); await h2.tap("#moneyopen"); assert.strictEqual(h2.count(), "1 Purchase", "no items without sales");
   }
 
   // ---------- 7. unit price on a row: "5 × $12 = $60", ≈ when it doesn't come out in cents ----------
@@ -274,7 +273,8 @@ const cmps = (h) => (h.R.querySelector(".mcmps") ? [...h.R.querySelectorAll(".mc
   {
     const h = await boot({ tanks: TANKS, log: LOG() }); await h.tap("#moneyopen"); await h.tap('[data-mtab="cat"]');
     const st = (k) => h.R.querySelector(`[data-mgrp="${k}"]`).getAttribute("style");
-    assert.strictEqual(st("Shrimp"), "--si:100%;--so:0%"); assert.strictEqual(st("Equipment"), "--si:0%;--so:62%"); assert.strictEqual(st("Food"), "--si:0%;--so:38%");
+    // one faint bar: the row's share of In + Spent ($121.50)
+    assert.strictEqual(st("Shrimp"), "--sh:70%"); assert.strictEqual(st("Equipment"), "--sh:19%"); assert.strictEqual(st("Food"), "--sh:12%");
     assert.ok(/\.mrow\.mshare \{ background-image: linear-gradient/.test([...h.R.querySelectorAll("style")].map((x) => x.textContent).join("")));
   }
 
@@ -302,12 +302,13 @@ const cmps = (h) => (h.R.querySelector(".mcmps") ? [...h.R.querySelectorAll(".mc
     // Edit Entry shows and saves them
     await h.tap("#moneyopen"); await h.tap('[data-mtab="txn"]');
     const row = (w) => [...h.R.querySelectorAll("#ov .mitem")].find((x) => x.textContent.includes(w));
-    row("Amano Shrimp").querySelector("[data-editlog]").click(); await tick();
+    const edit = async (w) => { row(w).click(); await tick(); await h.tap("#mentryedit"); };
+    await edit("Amano Shrimp");
     assert.strictEqual(h.$("le_platform").value, "Club Auction");
     h.$("le_platform").value = "AquaBid"; await h.tap("#lesave"); await tick(150);
     assert.strictEqual(h.st.lists.log.map((x) => P(x.description)).find((d) => d.what === "Amano Shrimp").platform, "AquaBid");
     assert.ok(sq(row("Sponge Filter").textContent).includes("Dec 21 · General · From Amazon · eBay"), "the purchase row reads like a sale's");
-    row("Sponge Filter").querySelector("[data-editlog]").click(); await tick();
+    await edit("Sponge Filter");
     assert.strictEqual(h.$("le_platform").value, "eBay"); h.$("le_platform").value = "Whatnot";
     assert.strictEqual(h.$("le_seller").value, "Amazon"); h.$("le_seller").value = ""; await h.tap("#lesave"); await tick(150);
     assert.strictEqual(h.st.lists.log.map((x) => P(x.description)).find((d) => d.what === "Sponge Filter").platform, "Whatnot");
@@ -321,10 +322,10 @@ const cmps = (h) => (h.R.querySelector(".mcmps") ? [...h.R.querySelectorAll(".mc
     assert.strictEqual(h.rows()[3][2], "$9");
     // the export: Platform and From columns
     const csv = h.card._exportData("money", "2026").text.replace(/^\uFEFF/, "").split(/\r?\n/);
-    assert.strictEqual(csv[0], "Date,Kind,Tank,What,Qty,Amount $,Category,Buyer,Platform,From,Note");
+    assert.strictEqual(csv[0], "Date,Kind,Tank,What,Qty,Amount $,Fee $,Category,Buyer,Platform,From,Note");
     assert.ok(csv.some((l) => l.includes(",Jamie,fb,,")) && csv.some((l) => l.includes(",Petco,")) && csv.some((l) => l.includes("Sponge Filter") && l.includes(",Whatnot,")), csv.join("\n"));
     const logCsv = h.card._exportData("log").text.replace(/^\uFEFF/, "").split(/\r?\n/)[0];
-    assert.ok(logCsv.startsWith("Date,Tank,Type,What,Count,Percent,Price,Buyer,Platform,From,Category"), logCsv);
+    assert.ok(logCsv.startsWith("Date,Tank,Type,What,Count,Percent,Price,Fee,Buyer,Platform,From,Category"), logCsv);
     // AGENTS.md documents the fields
     assert.ok(/`platform`/.test(read("AGENTS.md")) && /`seller`/.test(read("AGENTS.md")) && /test104/.test(read("AGENTS.md")));
   }

@@ -66,7 +66,7 @@ const LOG = () => [
 const money = (s) => Math.round(sq(s).replace(/[^\d.]/g, "") * 100) / 100;
 const row = (h, key) => h.R.querySelector(`[data-mgrp="${key}"]`);
 const drill = (h, key) => { const b = row(h, key); const id = b && b.getAttribute("aria-controls"); return id ? h.R.getElementById(id) : null; };
-const items = (h, key) => [...drill(h, key).querySelectorAll(".mitem")].map((x) => ({ tag: sq(x.querySelector(".mtag").textContent), amt: sq(x.querySelector(".mamt").textContent), text: sq(x.textContent) }));
+const items = (h, key) => [...drill(h, key).querySelectorAll(".mitem")].map((x) => ({ tag: sq(x.querySelector(".mkind").textContent).replace(/:$/, ""), amt: sq(x.querySelector(".mamt").textContent), text: sq(x.textContent) }));
 
 (async () => {
   // ---------- 1. one column template for the header and every row ----------
@@ -116,8 +116,8 @@ const items = (h, key) => [...drill(h, key).querySelectorAll(".mitem")].map((x) 
     const sIn = it.filter((x) => x.tag === "Sale").reduce((a, x) => a + money(x.amt), 0), sOut = it.filter((x) => x.tag === "Purchase").reduce((a, x) => a + money(x.amt), 0);
     assert.strictEqual(sIn, money(row(h, "Shrimp").children[1].textContent)); assert.strictEqual(sOut, money(row(h, "Shrimp").children[2].textContent));
     assert.ok(sq(row(h, "Shrimp").textContent).includes("3 Sales (15 Items) · 1 Purchase"), "count matches the row");
-    assert.ok(it[0].text.includes("Cherry Shrimp") && it[0].text.includes("5 × $12 = $60") && it[0].text.includes("Dec 14") && it[0].text.includes("Rack A") && it[0].text.includes("→ Jamie"), it[0].text);
-    assert.ok(drill(h, "Shrimp").querySelectorAll("[data-editlog]").length === 4 && drill(h, "Shrimp").querySelectorAll("[data-del]").length === 4, "✏️ and ✕ on each");
+    assert.ok(it[0].text.includes("Cherry Shrimp") && it[0].text.includes("5 × $12 = $60") && it[0].text.includes("Dec 14") && it[0].text.includes("Rack A") && it[0].text.includes("To Jamie"), it[0].text);
+    assert.ok(drill(h, "Shrimp").querySelectorAll("[data-mentry]").length === 4 && !drill(h, "Shrimp").querySelector("[data-editlog], [data-del]"), "each opens the entry sheet; no ✏️ / ✕ on the rows");
     // a second row open too
     row(h, "Equipment").click(); await tick();
     assert.strictEqual(row(h, "Shrimp").getAttribute("aria-expanded"), "true"); assert.strictEqual(row(h, "Equipment").getAttribute("aria-expanded"), "true");
@@ -140,8 +140,8 @@ const items = (h, key) => [...drill(h, key).querySelectorAll(".mitem")].map((x) 
     // other tabs drill too: Tank (the tank isn't repeated), Buyer (sales only)
     await h.tap('[data-mtab="entity"]'); row(h, "Rack A").click(); await tick();
     it = items(h, "Rack A"); assert.strictEqual(it.length, 4); assert.ok(!it[0].text.includes("Rack A"), "the tank isn't repeated under its own row");
-    await h.tap('[data-mtab="buyer"]'); row(h, "Jamie").click(); await tick();
-    assert.deepStrictEqual(items(h, "Jamie").map((x) => x.amt), ["+$60", "+$12"]);
+    await h.tap('[data-mtab="buyer"]'); row(h, "jamie").click(); await tick();
+    assert.deepStrictEqual(items(h, "jamie").map((x) => x.amt), ["+$60", "+$12"]);
     // the open state is kept in memory only: closing the popup forgets it
     h.$("close").click(); await tick(); await h.tap("#moneyopen");
     assert.strictEqual(h.R.querySelectorAll(".mdrill").length, 0);
@@ -152,18 +152,20 @@ const items = (h, key) => [...drill(h, key).querySelectorAll(".mitem")].map((x) 
     const h = await boot({ tanks: TANKS, log: LOG() });
     await h.tap("#moneyopen"); await h.tap('[data-mper="thisYear"]'); await h.tap('[data-mtab="cat"]');
     row(h, "Shrimp").click(); await tick();
-    const first = drill(h, "Shrimp").querySelector("[data-editlog]").dataset.editlog;
-    await h.tap(`#ov .mdrill [data-editlog="${first}"]`);
+    // a row opens the entry sheet; Edit there opens the editor in the row
+    await h.tap("#ov .mdrill [data-mentry]"); assert.ok(h.$("mentryback"), "the entry sheet");
+    await h.tap("#mentryedit"); assert.ok(!h.$("mentryback"), "the sheet closes for the editor");
     assert.ok(drill(h, "Shrimp").querySelector(".logedit #le_price"), "the editor opens inside the row");
     h.$("le_price").value = "70"; await h.tap("#lesave"); await tick(150);
     assert.ok(/Saved/.test(h.last()), h.last());
     assert.strictEqual(row(h, "Shrimp").getAttribute("aria-expanded"), "true", "still open after the edit");
     assert.deepStrictEqual(items(h, "Shrimp").map((x) => x.amt), ["+$70", "+$25.50", "+$30", "−$40"]);
     assert.strictEqual(sq(row(h, "Shrimp").children[1].textContent), "$125.50", "the row total follows");
-    // ✕ twice deletes
-    const uid = drill(h, "Shrimp").querySelectorAll("[data-del]")[1].dataset.del;
-    await h.tap(`#ov .mdrill [data-del="${uid}"]`); assert.ok(h.R.querySelector(`#ov .mdrill [data-del="${uid}"]`).textContent.includes("Tap Again To Delete"));
-    h.card._tapTrusted = false; await h.tap(`#ov .mdrill [data-del="${uid}"]`); await tick(150);
+    // Delete in the sheet, tapped twice
+    const uid = drill(h, "Shrimp").querySelectorAll("[data-mentry]")[1].dataset.mentry;
+    await h.tap(`#ov .mdrill [data-mentry="${uid}"]`); await h.tap("#mentrydel"); assert.ok(h.$("mentrydel").textContent.includes("Tap Again To Delete"));
+    h.card._tapTrusted = false; await h.tap("#mentrydel"); await tick(150);
+    assert.ok(!h.$("mentryback"), "the sheet goes with the entry");
     assert.ok(/Deleted/.test(h.last()), h.last());
     assert.strictEqual(row(h, "Shrimp").getAttribute("aria-expanded"), "true", "still open after the delete");
     assert.deepStrictEqual(items(h, "Shrimp").map((x) => x.amt), ["+$70", "+$30", "−$40"]);

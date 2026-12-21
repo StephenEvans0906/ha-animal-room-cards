@@ -77,7 +77,7 @@ const DATA = { "todo.fish_tanks": tanks, "todo.fish_log": log, "todo.fish_notes"
     assert.ok(r.getElementById("salemore") && !r.getElementById("buymore"), "Show More on the list shown");
     assert.ok(r.querySelector(".modal").textContent.includes("Showing the newest 20 of 25"), "says how many are shown");
     assert.strictEqual(r.getElementById("salemore").textContent, "Show More", "Title Case label");
-    const monthSum = [...r.querySelectorAll(".modal .sect")].map((e) => e.textContent).find((t) => /October 2026/.test(t));
+    const monthSum = [...r.querySelectorAll(".modal .mmonth")].map((e) => e.textContent).find((t) => /October 2026/.test(t));
     assert.ok(monthSum && monthSum.includes("$50"), "a month cut by the cap still totals every sale in it: " + monthSum);
     r.getElementById("salemore").click();
     assert.strictEqual(lines(), 25, "Show More on sales shows the rest");

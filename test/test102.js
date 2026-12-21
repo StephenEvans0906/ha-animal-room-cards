@@ -108,7 +108,7 @@ const LOG = () => [
     // opens on This Month (nothing remembered yet)
     assert.strictEqual(h.label(), "December 2026");
     assert.strictEqual(h.sum(), "In$85Spent$36.50Net+$48.50");
-    assert.strictEqual(h.count(), "2 Sales · 2 Purchases");
+    assert.strictEqual(h.count(), "2 Sales · 2 Purchases · 10 Items · Avg $8.50");
     await h.tap('[data-mper="thisYear"]');
     assert.strictEqual(h.label(), "2026");
     const T = h.M.totals(m.moneySales, m.moneySpends, { k: "year", a: "2026" });
@@ -145,7 +145,7 @@ const LOG = () => [
     assert.deepStrictEqual(h.rows().map((r) => r.slice(0, 4)), [["Rack A", "$115", "$40", "+$75"], ["Planted 29", "$12", "$30.50", "−$18.50"], ["General", "—", "$14", "−$14"]]);
     await h.tap('[data-mtab="buyer"]');
     assert.deepStrictEqual(h.rows().map((r) => r.slice(0, 4)), [["Jamie", "$72", "—", "+$72"], ["Alex", "$30", "—", "+$30"], ["Sam", "$25", "—", "+$25"]]);
-    assert.ok(h.rows()[0][4].includes("Repeat Buyer"), "a repeat buyer is marked");
+    assert.ok(h.rows()[0][4].startsWith("Repeat · 2 Sales"), "a repeat buyer is marked");
     await h.tap('[data-mtab="platform"]');
     assert.deepStrictEqual(h.rows().map((r) => r.slice(0, 4)), [["Facebook", "$72", "—", "+$72"], ["Not Recorded", "$55", "—", "+$55"]], "Facebook sales from the note");
     // the platform is read from the buyer and note
@@ -175,15 +175,15 @@ const LOG = () => [
     h.set("moneyq", "", "input"); await tick();
     // ✕ tap twice deletes with a toast; ✏️ opens the editor in the popup
     await h.tap('[data-mper="thisMonth"]');
-    const uid = h.R.querySelector("#ov [data-del]").dataset.del;
-    await h.tap(`#ov [data-del="${uid}"]`); assert.ok(h.R.querySelector(`#ov [data-del="${uid}"]`).textContent.includes("Tap Again To Delete"));
-    h.card._tapTrusted = false; await h.tap(`#ov [data-del="${uid}"]`); await tick(120);
+    // a row opens the entry sheet: Delete there, tapped twice
+    await h.tap("#ov [data-mentry]"); await h.tap("#mentrydel"); assert.ok(h.$("mentrydel").textContent.includes("Tap Again To Delete"));
+    h.card._tapTrusted = false; await h.tap("#mentrydel"); await tick(120);
     assert.ok(/Deleted/.test(h.last()), h.last());
     assert.strictEqual(h.lines().length, 1, "one sale left in December");
-    await h.tap("#ov [data-editlog]"); assert.ok(h.R.querySelector("#ov #lesave"), "edit form in the popup");
+    await h.tap("#ov [data-mentry]"); await h.tap("#mentryedit"); assert.ok(h.R.querySelector("#ov #lesave"), "edit form in the popup");
     await h.tap("#lecancel");
     await h.tap('[data-mtab="buys"]'); assert.strictEqual(h.lines().length, 2, "December's purchases");
-    assert.ok(h.R.querySelector("#ov .sect").textContent.includes("December 2026 · $36.50"), "month heading with its total");
+    assert.strictEqual(sq(h.R.querySelector("#ov .mmonth").textContent), "December 2026 Spent $36.50", "month heading with its total");
   }
 
   // ---------- 5. Year / Month pickers (Pro): jump anywhere ----------
