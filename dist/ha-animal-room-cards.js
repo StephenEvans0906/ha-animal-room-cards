@@ -3897,14 +3897,19 @@ class ReptileRoomCard extends RoomCardBase {
     const offBy = (r) => (r.inT === false ? miss(r.tf, r.tr) : 0) + (r.inH === false ? miss(r.hv, r.hrng) / 5 : 0);
     const offT = live.map((a) => ({ a, r: this._sensor(a) })).filter(({ r }) => r && (r.inT === false || r.inH === false))
       .sort((x, y) => offBy(y.r) - offBy(x.r) || x.a.name.localeCompare(y.a.name));
-    const summary = [due.length ? `${due.length} to feed` : "Nobody due to feed", offT.length ? `${offT.length} off target` : "", alertN ? `${alertN} alert${alertN > 1 ? "s" : ""}` : "", lowN ? `${lowN} freezer item${lowN > 1 ? "s" : ""} low` : ""].filter(Boolean).join(" · ");
+    // Only clearly-off tanks get a warning box (3°F+ or 10+ RH points outside the target);
+    // small misses (a misting spike settling, a degree low) go on one quiet line instead
+    const bigOff = ({ r }) => (r.inT === false && miss(r.tf, r.tr) >= 3) || (r.inH === false && miss(r.hv, r.hrng) >= 10);
+    const offBig = offT.filter(bigOff), offSmall = offT.filter((x) => !bigOff(x));
+    const summary = [due.length ? `${due.length} to feed` : "Nobody due to feed", offBig.length ? `${offBig.length} off target` : "", alertN ? `${alertN} alert${alertN > 1 ? "s" : ""}` : "", lowN ? `${lowN} freezer item${lowN > 1 ? "s" : ""} low` : ""].filter(Boolean).join(" · ");
     const fC = (f) => `${f.toFixed(1)}°F`;
-    const offHtml = offT.length ? `<div class="offt">${offT.map(({ a, r }) => {
+    const slightHtml = offSmall.length ? `<div class="offslight muted small">Slightly off: ${offSmall.map(({ a }) => `<span class="offname" role="button" tabindex="0" data-open="${esc(a.uid)}">${esc(a.name)}</span>`).join(", ")}</div>` : "";
+    const offHtml = (offBig.length ? `<div class="offt">${offBig.map(({ a, r }) => {
       const bits = [];
       if (r.inT === false) bits.push(`${fC(r.tf)}, target ${r.tr[0]}–${r.tr[1]}°F`);
       if (r.inH === false) bits.push(`${Math.round(r.hv)}% RH, target ${r.hrng[0]}–${r.hrng[1]}%`);
       return `<button class="offrow" data-open="${esc(a.uid)}"><b>⚠️ ${esc(a.name)}</b> <span>${esc(bits.join(" · "))}</span></button>`;
-    }).join("")}</div>` : "";
+    }).join("")}</div>` : "") + slightHtml;
 
     // Within each feeding group: Snakey, Betty, then snakes, lizards, frogs (each by species, then name)
     const kind = (a) => {
@@ -7584,6 +7589,8 @@ const R_THEME = `
 :host { --t-ink: #efe6d6; --t-soft: #a9997f; --t-line: #3b3228; --t-accent: #e39b3f; --t-sand: #dcbc82; --t-ok: #93b46c; --t-warn: #e8a640; --t-late: #dc664d; }
 .offt { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 4px; }
 .offt .offrow { margin-bottom: 0; }
+.offslight { margin: 2px 2px 10px; }
+.offslight .offname { cursor: pointer; text-decoration: underline dotted; }
 .offrow { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; text-align: left; width: 100%; box-sizing: border-box; margin-bottom: 8px; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--t-late); background: rgba(220,102,77,.12); color: var(--t-ink); font: inherit; cursor: pointer; }
 .offrow b { color: var(--t-late); }
 .offrow span { color: var(--t-ink); }
