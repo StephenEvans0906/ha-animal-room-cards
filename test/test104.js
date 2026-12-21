@@ -159,30 +159,70 @@ const cmps = (h) => (h.R.querySelector(".mcmps") ? [...h.R.querySelectorAll(".mc
     await f.tap("#moneyopen"); assert.ok(cmps(f), "December vs November: both free");
     await f.tap('[data-mper="thisYear"]'); assert.strictEqual(cmps(f), null, "2026 vs 2025: 2025 is Pro");
     assert.ok(!f.R.querySelector(".msum").parentNode.textContent.includes("vs 2025"));
-    const j = await boot({ tanks: TANKS, log: LOG() }, { gate: true, pro: false, now: "2027-01-15T12:00:00" });
+    const j = await boot({ tanks: TANKS, log: [...LOG(), sale("2027-01-05", 10)] }, { gate: true, pro: false, now: "2027-01-15T12:00:00" });
     await j.tap("#moneyopen"); assert.ok(cmps(j) && cmps(j)[0].includes("vs Dec"), "January vs December (Last Month is free)");
     await j.tap('[data-mper="lastMonth"]'); assert.strictEqual(cmps(j), null, "December 2026 vs November 2026: November is Pro in January");
   }
 
-  // ---------- 4. the chart: the picked bar's numbers, a top label, Net dots; locked bars stay blank ----------
+  // ---------- 4. the chart: a window that never moves, a top label, no Net dots or caption; ‹ stops at the first entry ----------
   {
     const h = await boot({ tanks: TANKS, log: LOG() });
     await h.tap("#moneyopen");
-    assert.strictEqual(sq(h.R.querySelector(".mpicked").textContent), "December 2026 In $85 Spent $36.50 Net +$48.50");
+    const order = () => [...h.R.querySelectorAll(".mbar")].map((b) => `${b.dataset.mbar}:${sq(b.querySelector(".mb-lab").textContent)}`);
+    const lit = () => [...h.R.querySelectorAll(".mbar.on")].map((b) => b.dataset.mbar);
+    const before = order();
+    assert.strictEqual(before.length, 12); assert.strictEqual(before[0], "month:2026-01:J"); assert.strictEqual(before[11], "month:2026-12:D");
     assert.ok(!/Tallest/.test(h.R.querySelector(".mchart").textContent), "no Tallest legend");
     assert.strictEqual(sq(h.R.querySelector(".maxis").textContent), "$85", "the top of the scale");
-    assert.ok(/Net/.test(h.R.querySelector(".mlegend").textContent));
-    const dot = (k) => h.R.querySelector(`[data-mbar="${k}"] .mb-net`);
-    assert.ok(dot("month:2026-12") && dot("month:2026-11") && !dot("month:2026-10"), "a Net dot where there is money");
+    assert.strictEqual(sq(h.R.querySelector(".mlegend").textContent), "InSpent", "no Net in the legend");
+    assert.ok(!h.R.querySelector(".mb-net") && !h.R.querySelector(".mpicked"), "no Net dots, no caption under the chart");
+    // tapping a bar only moves the highlight
     await h.tap('[data-mbar="month:2026-11"]');
-    assert.strictEqual(h.label(), "November 2026"); assert.strictEqual(sq(h.R.querySelector(".mpicked").textContent), "November 2026 In $12 Spent $8 Net +$4");
-    await h.tap('[data-mper="all"]'); assert.ok(!h.R.querySelector(".mpicked"), "no bar picked on All Time (bars are years)");
-    // a negative Net sits below the zero line
-    const h2 = await boot({ tanks: TANKS, log: [buy("2026-12-03", 50), sale("2026-11-02", 100)] }); await h2.tap("#moneyopen");
-    const d12 = h2.R.querySelector('[data-mbar="month:2026-12"] .mb-net'), z = parseFloat(h2.R.querySelector('[data-mbar="month:2026-12"] .mb-bars').style.bottom);
-    assert.ok(d12.classList.contains("neg") && parseFloat(d12.style.bottom) < z, "below zero");
-    const f = await boot({ tanks: TANKS, log: LOG() }, { gate: true, pro: false, now: "2026-10-10T12:00:00" }); await f.tap("#moneyopen");
-    assert.ok(!f.R.querySelector(".mbar.lock .mb-net") && !f.R.querySelector(".mbar.lock .mb-in"), "locked bars: no amounts");
+    assert.strictEqual(h.label(), "November 2026"); assert.deepStrictEqual(order(), before, "the bars stay put"); assert.deepStrictEqual(lit(), ["month:2026-11"]);
+    await h.tap('[data-mbar="month:2026-02"]'); assert.deepStrictEqual(order(), before); assert.deepStrictEqual(lit(), ["month:2026-02"]);
+    // Back To This Month: shown off This Month, gone on it
+    assert.ok(h.$("mtoday") && sq(h.$("mtoday").textContent) === "Back To This Month");
+    await h.tap("#mtoday"); assert.strictEqual(h.label(), "December 2026"); assert.ok(!h.$("mtoday"), "hidden on This Month");
+    await h.tap('[data-mper="thisYear"]'); assert.ok(h.$("mtoday"), "also from a year"); await h.tap("#mtoday"); assert.strictEqual(h.label(), "December 2026");
+    // ‹ from January 2026 to December 2025: the chart switches to 2025
+    await h.tap('[data-mbar="month:2026-01"]'); await h.tap("#mprev");
+    assert.strictEqual(h.label(), "December 2025"); assert.strictEqual(order()[0], "month:2025-01:J"); assert.deepStrictEqual(lit(), ["month:2025-12"]);
+    await h.tap("#mnext"); assert.strictEqual(order()[0], "month:2026-01:J", "and back");
+    // ‹ stops at the month of the earliest entry (November 2025), › at this month
+    await h.tap("#mprev"); await h.tap("#mprev"); assert.strictEqual(h.label(), "November 2025");
+    assert.ok(h.$("mprev").disabled, "‹ off at the first month with an entry"); await h.tap("#mprev"); assert.strictEqual(h.label(), "November 2025");
+    assert.strictEqual(h.M.first(h.card._model().money.moneySales, h.card._model().money.moneySpends, "2026-12-21"), "2025-11");
+    assert.ok(!h.M.canStep({ k: "month", a: "2025-11" }, -1, "2026-12-21", "2025-11") && h.M.canStep({ k: "month", a: "2025-12" }, -1, "2026-12-21", "2025-11"));
+    await h.tap('[data-mper="lastYear"]'); assert.ok(h.$("mprev").disabled, "‹ off at the first year with an entry");
+    assert.ok(!h.M.canStep({ k: "year", a: "2025" }, -1, "2026-12-21", "2025-11"));
+    // months still to come: dimmed, not tappable, no amounts
+    const j = await boot({ tanks: TANKS, log: LOG() }, { now: "2027-03-10T12:00:00" }); await j.tap("#moneyopen");
+    const fut = [...j.R.querySelectorAll(".mbar.future")];
+    assert.strictEqual(fut.length, 9); assert.ok(fut.every((b) => b.disabled && !b.querySelector(".mb-in")) && fut[0].dataset.mbar === "month:2027-04");
+    // no data at all: ‹ is off on This Month
+    const e = await boot({ tanks: TANKS }); await e.tap("#moneyopen"); assert.ok(e.$("mprev").disabled);
+    const f = await boot({ tanks: TANKS, log: LOG() }, { gate: true, pro: false }); await f.tap("#moneyopen"); await f.tap('[data-mper="lastYear"]');
+    assert.ok(f.R.querySelectorAll(".mbar.lock").length === 12 && !f.R.querySelector(".mbar.lock .mb-in"), "locked bars: no amounts");
+  }
+
+  // ---------- 4b. an empty period, and the Transactions filter starting on All ----------
+  {
+    const h = await boot({ tanks: TANKS, log: LOG() });
+    await h.tap("#moneyopen"); await h.tap('[data-mbar="month:2026-06"]');
+    assert.strictEqual(h.sum(), "In$0Spent$0Net$0"); assert.strictEqual(h.count(), "Nothing Logged In June 2026");
+    assert.ok(!h.R.querySelector(".mcmps"), "no comparisons on an empty period");
+    assert.strictEqual((h.R.querySelector("#ov").textContent.match(/Nothing Logged In June 2026/g) || []).length, 1, "said once, under the totals");
+    await h.tap('[data-mview]:not([aria-selected="true"])');
+    const empty = () => sq(h.R.querySelector(".mbody").textContent);
+    assert.ok(empty().endsWith("Nothing Logged In June 2026"), empty());
+    await h.tap('[data-mtab="sales"]'); assert.ok(empty().endsWith("No Sales In June 2026"), empty());
+    await h.tap('[data-mtab="buys"]'); assert.ok(empty().endsWith("No Purchases In June 2026"), empty());
+    // Out was the last filter picked: the next time the popup opens, Transactions starts on All
+    h.$("close").click(); await tick(); await h.tap("#moneyopen");
+    assert.ok(h.R.querySelector('[data-mtab="txn"]').classList.contains("on") && h.R.querySelector('[data-mview][aria-selected="true"]').textContent.includes("Transactions"), "All, in Transactions");
+    // within one popup the filter picked is kept (Breakdown and back)
+    await h.tap('[data-mtab="sales"]'); await h.tap('[data-mview]:not([aria-selected="true"])'); await h.tap('[data-mview]:not([aria-selected="true"])');
+    assert.ok(h.R.querySelector('[data-mtab="sales"]').classList.contains("on"));
   }
 
   // ---------- 5. Money On The Main Page lives in the app's settings (same key, same wording) ----------

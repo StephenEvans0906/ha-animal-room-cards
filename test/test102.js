@@ -227,8 +227,10 @@ const LOG = () => [
     const locked = [...h.R.querySelectorAll(".mbar.lock")].map((b) => b.dataset.mbar);
     assert.deepStrictEqual(locked, [], "December's 12 bars are all this year");
     await h.tap("#mprev"); await h.tap("#mprev");
-    // October 2026: bars Nov 2025 … Oct 2026; Nov and Dec 2025 locked
-    assert.deepStrictEqual([...h.R.querySelectorAll(".mbar.lock")].map((b) => b.dataset.mbar), ["month:2025-11", "month:2025-12"]);
+    // October 2026: the bars are still 2026's Jan–Dec, none locked
+    assert.deepStrictEqual([...h.R.querySelectorAll(".mbar.lock")].map((b) => b.dataset.mbar), []); assert.strictEqual(h.R.querySelector(".mbar").dataset.mbar, "month:2026-01");
+    // a Pro-only year: its bars are locked and show no amount
+    await h.tap('[data-mper="lastYear"]'); assert.strictEqual(h.R.querySelectorAll(".mbar.lock").length, 12);
     assert.ok(!h.R.querySelector(".mbar.lock .mb-in"), "a locked bar shows no amount");
     // a quick period that is Pro isn't brought back for a free user on the next open
     await h.tap('[data-mper="lastYear"]'); h.$("close").click(); await tick(); await h.tap("#moneyopen");
@@ -254,8 +256,11 @@ const LOG = () => [
     assert.ok([...h.$("mpmonth").options].find((o) => o.value === "11").textContent.includes("(Pro)") && !/\(Pro\)/.test([...h.$("mpmonth").options].find((o) => o.value === "12").textContent));
     await h.tap('[data-mper="thisYear"]'); assert.strictEqual(h.label(), "2027"); assert.strictEqual(h.sum(), "In$0Spent$0Net$0");
     await h.tap('[data-mper="lastYear"]'); assert.ok(h.$("moneypro"), "last year is still Pro in January");
-    // a free bar for December 2026 in January's chart
+    // January's chart is 2027 (February on: still to come, not tappable); Last Month's is 2026, December free, November Pro
     await h.tap('[data-mper="thisMonth"]');
+    const fut = [...h.R.querySelectorAll(".mbar.future")];
+    assert.strictEqual(fut.length, 11); assert.ok(fut.every((b) => b.disabled) && fut[0].dataset.mbar === "month:2027-02");
+    await h.tap('[data-mper="lastMonth"]');
     const bars = [...h.R.querySelectorAll(".mbar")];
     assert.ok(!bars.find((b) => b.dataset.mbar === "month:2026-12").classList.contains("lock") && bars.find((b) => b.dataset.mbar === "month:2026-11").classList.contains("lock"));
   }
@@ -267,11 +272,11 @@ const LOG = () => [
     let bars = [...h.R.querySelectorAll(".mbar")];
     assert.strictEqual(bars.length, 12); assert.strictEqual(bars[0].dataset.mbar, "month:2026-01"); assert.strictEqual(bars[11].dataset.mbar, "month:2026-12");
     assert.ok(bars[11].classList.contains("on") && bars[11].getAttribute("aria-pressed") === "true");
-    assert.strictEqual(bars[10].getAttribute("aria-label"), "November 2026: In $12, Spent $8, Net +$4");
+    assert.strictEqual(bars[10].getAttribute("aria-label"), "November 2026: In $12, Spent $8");
     await h.tap('[data-mbar="month:2026-03"]');
     assert.strictEqual(h.label(), "March 2026"); assert.strictEqual(h.sum(), "In$30Spent$0Net+$30");
-    // 12 months ending at March 2026
-    bars = [...h.R.querySelectorAll(".mbar")]; assert.strictEqual(bars[0].dataset.mbar, "month:2025-04"); assert.ok(bars[11].classList.contains("on"));
+    // the bars don't move: still Jan–Dec 2026, March lit
+    bars = [...h.R.querySelectorAll(".mbar")]; assert.strictEqual(bars[0].dataset.mbar, "month:2026-01"); assert.ok(bars[2].classList.contains("on") && !bars[11].classList.contains("on"));
     // a year: its 12 months; All Time: a bar per year
     await h.tap('[data-mper="lastYear"]'); assert.strictEqual(h.R.querySelectorAll(".mbar").length, 12); assert.strictEqual(h.R.querySelector(".mbar").dataset.mbar, "month:2025-01");
     await h.tap('[data-mper="all"]'); assert.deepStrictEqual([...h.R.querySelectorAll(".mbar")].map((b) => b.dataset.mbar), ["year:2025", "year:2026"]);

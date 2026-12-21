@@ -272,14 +272,17 @@ const MONEY = {
   presetOf(per, today) { const p = MONEY_PRESETS.find(([n]) => MONEY.same(MONEY.preset(n, today), per)); return p ? p[0] : ""; },
   same(a, b) { return !!a && !!b && a.k === b.k && a.a === b.a; },
   valid(per) { return !!per && ((per.k === "month" && /^\d{4}-(0[1-9]|1[0-2])$/.test(per.a)) || (per.k === "year" && /^\d{4}$/.test(per.a)) || (per.k === "all" && per.a === "")); },
-  // ‹ › step a month (a month period) or a year (a year period); never past the current month / year
-  canStep(per, dir, today) {
+  // ‹ › step a month (a month period) or a year (a year period); never past the current month / year, and never before
+  // `first` (the month of the earliest entry, "YYYY-MM"; without it, back to 1990)
+  canStep(per, dir, today, first) {
     if (!MONEY.valid(per) || per.k === "all") return false;
     const cur = per.k === "month" ? today.slice(0, 7) : today.slice(0, 4);
-    return dir > 0 ? per.a < cur : +per.a.slice(0, 4) > 1990;
+    if (dir > 0) return per.a < cur;
+    const lo = /^\d{4}-\d{2}$/.test(first || "") ? (per.k === "month" ? first : first.slice(0, 4)) : null;
+    return lo ? per.a > lo : +per.a.slice(0, 4) > 1990;
   },
-  step(per, dir, today) {
-    if (!MONEY.canStep(per, dir, today)) return per;
+  step(per, dir, today, first) {
+    if (!MONEY.canStep(per, dir, today, first)) return per;
     return per.k === "month" ? { k: "month", a: ymAdd(per.a, dir > 0 ? 1 : -1) } : { k: "year", a: String(+per.a + (dir > 0 ? 1 : -1)) };
   },
   inPer(e, per) { return per.k === "all" || String((e && e.date) || "").startsWith(per.a); },
@@ -359,17 +362,22 @@ const MONEY = {
     const hay = MONEY.fold([e.what, e.entity, e.buyer, MONEY.sellerOf(e), MONEY.platformOf(e), e.cat, d.note, e.item && e.item.summary].filter(Boolean).join(" · "));
     return words.every((w) => hay.includes(w));
   },
-  // the bar chart: 12 months ending at a month period, a year's 12 months, or (All Time) one bar per year (up to 12)
+  // the bar chart: the year's 12 months (Jan–Dec) for a month or a year period, or (All Time) one bar per year (up to 12)
   bars(sales, spends, per, today) {
     let pers;
-    if (per.k === "month") pers = Array.from({ length: 12 }, (_, i) => ({ k: "month", a: ymAdd(per.a, i - 11) }));
-    else if (per.k === "year") pers = MONTHS.map((_, i) => ({ k: "month", a: `${per.a}-${String(i + 1).padStart(2, "0")}` }));
+    // a month or a year: that calendar year's 12 months, so the bars never move when one is picked
+    if (per.k === "month" || per.k === "year") pers = MONTHS.map((_, i) => ({ k: "month", a: `${per.a.slice(0, 4)}-${String(i + 1).padStart(2, "0")}` }));
     else {
       const ys = [...sales, ...spends].map((e) => String(e.date || "").slice(0, 4)).filter((y) => /^\d{4}$/.test(y));
       const last = +today.slice(0, 4), first = Math.max(Math.min(last, ...ys.map(Number)), last - 11);
       pers = Array.from({ length: last - first + 1 }, (_, i) => ({ k: "year", a: String(first + i) }));
     }
     return pers.map((p) => { const t = MONEY.totals(sales, spends, p); return { per: p, in: t.in, spent: t.spent }; });
+  },
+  // the month of the earliest dated entry ("YYYY-MM"), or this month when there is none: ‹ stops there
+  first(sales, spends, today) {
+    const ms = [...sales, ...spends].map((e) => String(e.date || "").slice(0, 7)).filter((m) => /^\d{4}-\d{2}$/.test(m)).sort();
+    return ms.length && ms[0] < today.slice(0, 7) ? ms[0] : today.slice(0, 7);
   },
   years(sales, spends, today) {
     return [...new Set([...sales, ...spends].map((e) => String(e.date || "").slice(0, 4)).filter((y) => /^\d{4}$/.test(y) && y <= today.slice(0, 4)).concat(today.slice(0, 4)))].sort().reverse();
@@ -707,7 +715,9 @@ class RoomCardBase extends HTMLElement {
     const today = todayStr(), v = this._moneyView();
     let per = MONEY.preset(MONEY_PRESETS.some(([n]) => n === v.preset) ? v.preset : "thisMonth", today);
     if (!this._proYears() && !MONEY.free(per, today)) per = MONEY.preset("thisMonth", today);
-    return { moneyPer: per, moneyTab: typeof v.tab === "string" ? v.tab : "cat", moneyQ: "", moneySaleN: 20, moneyBuyN: 20, moneyTxnN: 20, moneyOpen: [], moneyOpenN: {}, moneySheet: false };
+    // a remembered In / Out filter opens as All: the filter is kept only while the popup is open
+    const tab = typeof v.tab === "string" ? (v.tab === "sales" || v.tab === "buys" ? "txn" : v.tab) : "cat";
+    return { moneyPer: per, moneyTab: tab, moneyQ: "", moneySaleN: 20, moneyBuyN: 20, moneyTxnN: 20, moneyOpen: [], moneyOpenN: {}, moneySheet: false };
   }
   // open the popup on one entry (Search): its month, on the Sales or Purchases list
   _moneyFocusOn(d, isSale) {
@@ -755,7 +765,8 @@ class RoomCardBase extends HTMLElement {
     const preset = MONEY.presetOf(per, today);
 
     // period: ‹ [December 2026 ▾] ›; the label opens a sheet with the quick periods and the Year / Month pickers
-    const sheetOpen = !!s.moneySheet;
+    const sheetOpen = !!s.moneySheet, first = MONEY.first(sales, spends, today);
+    this._moneyFirst = first;
     const chips = MONEY_PRESETS.map(([n, t]) => {
       const lockMark = !pro && !MONEY.free(MONEY.preset(n, today), today) ? " ⭐" : "";
       return `<button class="mchip segb${n === preset ? " on" : ""}" data-mper="${n}" aria-pressed="${n === preset}">${t}${lockMark}</button>`;
@@ -763,7 +774,9 @@ class RoomCardBase extends HTMLElement {
     const unit = per.k === "year" ? "Year" : "Month";
     const perBtn = `<button class="mlabel mperbtn" id="mperbtn" aria-haspopup="true" aria-expanded="${sheetOpen}" aria-controls="msheet" aria-label="Period: ${esc(perLabel)}. Change Period">${perLabel}</button>`;
     const nav = per.k === "all" ? `<div class="mnav"><span class="mstep-sp"></span>${perBtn}<span class="mstep-sp"></span></div>`
-      : `<div class="mnav"><button class="mstep" id="mprev" aria-label="Previous ${unit}" ${MONEY.canStep(per, -1, today) ? "" : "disabled"}>‹</button>${perBtn}<button class="mstep" id="mnext" aria-label="Next ${unit}" ${MONEY.canStep(per, 1, today) ? "" : "disabled"}>›</button></div>`;
+      : `<div class="mnav"><button class="mstep" id="mprev" aria-label="Previous ${unit}" ${MONEY.canStep(per, -1, today, first) ? "" : "disabled"}>‹</button>${perBtn}<button class="mstep" id="mnext" aria-label="Next ${unit}" ${MONEY.canStep(per, 1, today, first) ? "" : "disabled"}>›</button></div>`;
+    // an easy way back once the period isn't This Month
+    const todayHtml = preset === "thisMonth" ? "" : `<div class="mtodayrow"><button class="link small" id="mtoday">Back To This Month</button></div>`;
     const years = MONEY.years(sales, spends, today);
     const pickYear = per.k === "all" ? "all" : per.a.slice(0, 4);
     if (pickYear !== "all" && !years.includes(pickYear)) { years.push(pickYear); years.sort().reverse(); }
@@ -771,13 +784,14 @@ class RoomCardBase extends HTMLElement {
     const yearLocked = (y) => !pro && y !== yr && lastM.slice(0, 4) !== y;
     const yearSel = `<label>Year<select id="mpyear"><option value="all" ${pickYear === "all" ? "selected" : ""}>All Time${pro ? "" : " (Pro)"}</option>${years.map((y) => `<option value="${y}" ${y === pickYear ? "selected" : ""}>${y}${yearLocked(y) ? " (Pro)" : ""}</option>`).join("")}</select></label>`;
     const monthSel = `<label>Month<select id="mpmonth" ${pickYear === "all" ? "disabled" : ""}><option value="" ${per.k !== "month" ? "selected" : ""}>Whole Year${!pro && pickYear !== yr ? " (Pro)" : ""}</option>${MONTHS.map((m, i) => { const ym = `${pickYear}-${String(i + 1).padStart(2, "0")}`; const future = ym > today.slice(0, 7); return future ? "" : `<option value="${ym.slice(5)}" ${per.k === "month" && per.a === ym ? "selected" : ""}>${m}${!pro && pickYear !== "all" && !MONEY.free({ k: "month", a: ym }, today) ? " (Pro)" : ""}</option>`; }).join("")}</select></label>`;
-    const perHtml = `<div class="mper">${nav}<div class="msheet" id="msheet" role="group" aria-label="Pick A Period"${sheetOpen ? "" : " hidden"}><div class="mchips">${chips}</div><div class="mpick">${yearSel}${monthSel}</div></div></div>`;
+    const perHtml = `<div class="mper">${nav}${todayHtml}<div class="msheet" id="msheet" role="group" aria-label="Pick A Period"${sheetOpen ? "" : " hidden"}><div class="mchips">${chips}</div><div class="mpick">${yearSel}${monthSel}</div></div></div>`;
 
     const lockHtml = `<div class="mlock"><div>Totals before ${esc(yr)}${lastM.slice(0, 4) < yr ? " (except Last Month)" : ""} come with Siphon Pro. Your entries are still listed under Transactions.</div><button class="link" id="moneypro">⭐ Past Years With Siphon Pro</button></div>`;
 
     // one summary row for the period, each total against the period before (not when that one is Pro-only here)
     const T = MONEY.totals(sales, spends, per);
-    const prevPer = MONEY.prev(per), Tp = prevPer && (pro || MONEY.free(prevPer, today)) ? MONEY.totals(sales, spends, prevPer) : null;
+    // (an empty period only says "Nothing Logged In …" under its $0 totals)
+    const prevPer = MONEY.prev(per), Tp = prevPer && (pro || MONEY.free(prevPer, today)) && (T.nSales + T.nTrades + T.nBuys) ? MONEY.totals(sales, spends, prevPer) : null;
     const vs = prevPer ? (prevPer.k === "month" ? MONTHS[+prevPer.a.slice(5, 7) - 1].slice(0, 3) : prevPer.a) : "";
     const cmp = (kind, c, p) => {
       const x = Tp ? MONEY.change(c, p, kind) : null;
@@ -794,22 +808,19 @@ class RoomCardBase extends HTMLElement {
       <div class="muted small mcount">${counts || `Nothing Logged In ${esc(perLabel)}`}</div>${itemsLine}
       ${extraKvs.filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span>${v}</span></div>`).join("")}`;
 
-    // bar chart: In and Spent bars with a Net dot, a light top-of-scale label, and the picked bar's numbers under it
-    const bars = MONEY.bars(sales, spends, per, today).map((b) => ({ ...b, net: Math.round((b.in - b.spent) * 100) / 100 }));
+    // bar chart: In and Spent bars with a light top-of-scale label; the window never moves when a bar is picked
+    // (a month or a year: that year's Jan–Dec, months still to come are dimmed and can't be picked; All Time: one per year)
+    const bars = MONEY.bars(sales, spends, per, today);
     const barLocked = (b) => !pro && !MONEY.free(b.per, today);
-    const open = bars.filter((b) => !barLocked(b));
-    const hi = Math.max(0, ...open.map((b) => Math.max(b.in, b.spent, b.net))), lo = Math.min(0, ...open.map((b) => b.net));
-    const pct = (v) => (hi > lo ? Math.round(((v - lo) / (hi - lo)) * 1000) / 10 : 0);
-    const z = pct(0), h = (v) => (hi > 0 && v > 0 ? Math.max(2, Math.round((v / hi) * 100)) : 0);
+    const future = (b) => b.per.k === "month" && b.per.a > today.slice(0, 7);
+    const hi = Math.max(0, ...bars.filter((b) => !barLocked(b) && !future(b)).map((b) => Math.max(b.in, b.spent)));
+    const h = (v) => (hi > 0 && v > 0 ? Math.max(2, Math.round((v / hi) * 100)) : 0);
     const barLab = (p) => (p.k === "year" ? `’${p.a.slice(2)}` : MONTHS[+p.a.slice(5, 7) - 1].slice(0, 1));
-    const said = (b) => `${MONEY.label(b.per)}: In ${fmtMoney(b.in)}, Spent ${fmtMoney(b.spent)}, Net ${signMoney(b.net)}`;
-    const picked = bars.find((b) => MONEY.same(b.per, per));
-    const chartHtml = `<div class="mchart"><div class="mbars" role="group" aria-label="In And Spent By ${per.k === "all" ? "Year" : "Month"}">${hi > lo ? `<span class="maxis muted" aria-hidden="true">${fmtMoney(hi)}</span>` : ""}${bars.map((b) => {
-      const lk = barLocked(b), on = MONEY.same(b.per, per), name = MONEY.label(b.per);
-      const lab = lk ? `${name}: Siphon Pro` : said(b);
-      const dot = !lk && (b.in || b.spent) ? `<i class="mb-net ${signCls(b.net)}" style="bottom:${pct(b.net)}%"></i>` : "";
-      return `<button class="mbar${on ? " on" : ""}${lk ? " lock" : ""}" data-mbar="${b.per.k}:${b.per.a}" aria-label="${esc(lab)}" aria-pressed="${on}" title="${esc(lab)}"><span class="mb-pair">${lk ? "" : `<span class="mb-bars" style="bottom:${z}%"><span class="mb-in" style="height:${h(b.in)}%"></span><span class="mb-out" style="height:${h(b.spent)}%"></span></span>${dot}`}</span><span class="mb-lab">${esc(barLab(b.per))}</span></button>`;
-    }).join("")}</div><div class="mlegend muted small"><span><i class="mdot in"></i>In</span><span><i class="mdot out"></i>Spent</span><span><i class="mdot net"></i>Net</span></div>${picked && !barLocked(picked) ? `<div class="mpicked" aria-live="polite"><b>${esc(MONEY.label(picked.per))}</b> <span>In ${fmtMoney(picked.in)}</span> <span>Spent ${fmtMoney(picked.spent)}</span> <span class="${signCls(picked.net)}">Net ${signMoney(picked.net)}</span></div>` : ""}</div>`;
+    const chartHtml = `<div class="mchart"><div class="mbars" role="group" aria-label="In And Spent By ${per.k === "all" ? "Year" : "Month"}">${hi > 0 ? `<span class="maxis muted" aria-hidden="true">${fmtMoney(hi)}</span>` : ""}${bars.map((b) => {
+      const lk = barLocked(b), fu = future(b), on = MONEY.same(b.per, per), name = MONEY.label(b.per);
+      const lab = fu ? `${name}: Not Yet` : lk ? `${name}: Siphon Pro` : `${name}: In ${fmtMoney(b.in)}, Spent ${fmtMoney(b.spent)}`;
+      return `<button class="mbar${on ? " on" : ""}${lk ? " lock" : ""}${fu ? " future" : ""}" data-mbar="${b.per.k}:${b.per.a}" aria-label="${esc(lab)}" aria-pressed="${on}" title="${esc(lab)}"${fu ? " disabled" : ""}><span class="mb-pair">${lk || fu ? "" : `<span class="mb-in" style="height:${h(b.in)}%"></span><span class="mb-out" style="height:${h(b.spent)}%"></span>`}</span><span class="mb-lab">${esc(barLab(b.per))}</span></button>`;
+    }).join("")}</div><div class="mlegend muted small"><span><i class="mdot in"></i>In</span><span><i class="mdot out"></i>Spent</span></div></div>`;
 
     // Breakdown (Group By Category / Tank / Who / Platform) or Transactions (All / In / Out)
     const pSales = sales.filter((e) => MONEY.inPer(e, per)), pSpends = spends.filter((e) => MONEY.inPer(e, per));
@@ -850,7 +861,8 @@ class RoomCardBase extends HTMLElement {
       const head = esc(groups.find(([k]) => k === tab)[1]);
       const whoNote = tab !== "buyer" ? "" : hasSource ? "Purchases are listed by From when it is filled in." : "Purchases don't record who they were from, so Who shows sales only.";
       bodyHtml = rows.length ? `<div class="mtable${drill ? " mdrillon" : ""}${mw > 4.5 ? " mwide" : ""}" style="--mw:${mw}em"><div class="mrow mthead muted"><span class="mname">${head}</span><span class="mamt">In</span><span class="mamt">Spent</span><span class="mamt">Net</span></div>${rows.map(rowHtml).join("")}</div>${whoNote ? `<div class="muted small" style="margin-top:6px">${whoNote}</div>` : ""}`
-        : `<div class="muted">Nothing Logged In ${esc(perLabel)}</div>`;
+        // an empty period already says so under the totals; otherwise this grouping just has nothing (Who without buyers)
+        : pSales.length + pSpends.length ? `<div class="muted">Nothing To Show By ${head}</div>` : "";
       // a card's own By section (Reptiles: food and freezer costs) is worked out over all years: say so when a period is picked
       if (tab === "entity" && byHtml) bodyHtml += `${byHtml}${per.k !== "all" ? `<div class="muted small">By ${esc(entityLabel)} covers all years, not just ${esc(perLabel)}.</div>` : ""}`;
     } else {
@@ -869,10 +881,11 @@ class RoomCardBase extends HTMLElement {
       });
       const search = `<input id="moneyq" type="search" class="mq" placeholder="Search Name, ${esc(entityLabel)}, Who, Platform" aria-label="Search Transactions" value="${esc(q)}">`;
       const what = { sales: "Sales", buys: "Purchases" }[tab] || "Transactions";
+      const none = tab === "sales" ? `No Sales In ${esc(perLabel)}` : tab === "buys" ? `No Purchases In ${esc(perLabel)}` : `Nothing Logged In ${esc(perLabel)}`;
       const gTot = (g) => (locked ? "" : tab === "sales" ? ` · ${fmtMoney(g.in)}` : tab === "buys" ? ` · ${fmtMoney(g.out)}` : [g.in ? ` · In ${fmtMoney(g.in)}` : "", g.out ? ` · Spent ${fmtMoney(g.out)}` : ""].join(""));
       const listHtml = groupsM.filter((g) => g.items.length).map((g) => `${this._sect(`${g.ym ? MONEY.label({ k: "month", a: g.ym }) : "Undated"}${gTot(g)}`)}${richItems ? g.items.map((x) => this._moneyItemHtml(x, logEid, "")).join("") : this._logList(logEid, g.items.map((x) => x.e.item), logOpts)}`).join("");
       const moreId = { sales: "salemore", buys: "buymore" }[tab] || "txnmore";
-      bodyHtml = `${search}${list.length ? listHtml : `<div class="muted" style="margin-top:8px">${q.trim() ? `No ${what} Match “${esc(q.trim())}”` : `No ${what} In ${esc(perLabel)}`}</div>`}${this._moreHtml(moreId, n, list.length)}`;
+      bodyHtml = `${search}${list.length ? listHtml : `<div class="muted" style="margin-top:8px">${q.trim() ? `No ${what} Match “${esc(q.trim())}”` : none}</div>`}${this._moreHtml(moreId, n, list.length)}`;
     }
 
     return `<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Money</div><button class="x" id="close" aria-label="Close">✕</button></div>
@@ -1349,8 +1362,10 @@ class RoomCardBase extends HTMLElement {
       // the period sheet: the label opens and closes it; a quick period picks and closes it (the pickers leave it open)
       r.getElementById("mperbtn")?.addEventListener("click", () => { s.moneySheet = !s.moneySheet; this._render(); });
       r.querySelectorAll("[data-mper]").forEach((el) => el.addEventListener("click", () => { s.moneySheet = false; this._wantFocus = { sel: "#mperbtn", at: Date.now() }; this._setMoneyPer(MONEY.preset(el.dataset.mper, today)); }));
-      r.getElementById("mprev")?.addEventListener("click", () => this._setMoneyPer(MONEY.step(cur(), -1, today)));
-      r.getElementById("mnext")?.addEventListener("click", () => this._setMoneyPer(MONEY.step(cur(), 1, today)));
+      const first = () => (this._moneyFirst || today.slice(0, 7));
+      r.getElementById("mprev")?.addEventListener("click", () => this._setMoneyPer(MONEY.step(cur(), -1, today, first())));
+      r.getElementById("mnext")?.addEventListener("click", () => this._setMoneyPer(MONEY.step(cur(), 1, today, first())));
+      r.getElementById("mtoday")?.addEventListener("click", () => { s.moneySheet = false; this._wantFocus = { sel: "#mperbtn", at: Date.now() }; this._setMoneyPer(MONEY.preset("thisMonth", today)); });
       r.querySelectorAll("[data-mbar]").forEach((el) => el.addEventListener("click", () => { const [k, a] = el.dataset.mbar.split(":"); this._setMoneyPer({ k, a }); }));
       r.getElementById("mpyear")?.addEventListener("change", (e) => {
         const y = e.target.value, p = cur();
@@ -1558,13 +1573,11 @@ button.money { width: 100%; text-align: left; background: var(--card-background-
 .mbars::before { content: ""; position: absolute; left: 0; right: 0; top: 12px; border-top: 1px dashed var(--divider-color); opacity: .6; pointer-events: none; }
 .mbar { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; padding: 2px 1px 0; border: 1px solid transparent; border-radius: 6px; background: none; color: inherit; font: inherit; cursor: pointer; }
 .mbar.on { border-color: var(--t-accent, var(--primary-color)); font-weight: 700; }
-.mb-pair { flex: 1; position: relative; display: block; }
-.mb-bars { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: flex-end; justify-content: center; gap: 1px; border-bottom: 1px solid var(--divider-color); }
-.mb-net { position: absolute; left: 50%; width: 7px; height: 7px; margin: 0 0 -3.5px -3.5px; border-radius: 50%; background: var(--primary-text-color); border: 1px solid var(--card-background-color, #fff); box-sizing: border-box; }
-.mb-net.neg { background: var(--error-color, #db4437); }
-.mdot.net { border-radius: 50%; background: var(--primary-text-color); }
+.mb-pair { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 1px; border-bottom: 1px solid var(--divider-color); }
+.mbar.future { opacity: .35; cursor: default; }
+.mtodayrow { display: flex; justify-content: center; margin: -2px 0 4px; }
+.mtodayrow > .link { min-height: 32px; }
 .mb-in, .mb-out { display: block; width: 42%; max-width: 10px; border-radius: 2px 2px 0 0; }
-.mpicked { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 6px; padding: 6px 8px; border-radius: 8px; background: var(--secondary-background-color); font-size: .9em; font-variant-numeric: tabular-nums; }
 .mb-in, .mdot.in { background: var(--success-color, #43a047); } .mb-out, .mdot.out { background: var(--warning-color, #ffa000); }
 .mbar.lock .mb-pair { background: repeating-linear-gradient(135deg, transparent 0 4px, var(--divider-color) 4px 6px); opacity: .6; }
 .mb-lab { font-size: .72em; text-align: center; line-height: 1.6; opacity: .75; } .mbar.on .mb-lab { opacity: 1; }
