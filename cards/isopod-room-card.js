@@ -371,8 +371,7 @@ class IsopodRoomCard extends RoomCardBase {
     const lastWk = lw ? ` Last week: ${lw.done.length} of ${lw.done.length + lw.missed.length} tended.` : "";
     const summary = live.length === 0 ? "The Grove Is Empty For Now" : left === 0 ? `All ${live.length} Colonies Tended 🌿` : `${left} Of ${live.length} Colonies Need Tending`;
 
-    const catLine = Object.entries(money.byCat).sort((a, b) => b[1] - a[1]).map(([c, v]) => `${esc(c)} ${fmtMoney(v)}`).join(" · ");
-    const moneyTile = this._moneyTileHtml({ hasSales: money.sales.length > 0, yearIn: money.yearIn, yearSpent: money.yearSpent, catLine });
+    const moneyTile = this._moneyTileHtml({ sales: money.sales, spends: money.spends });
 
     const buyCfg = this._purchaseCfg(live);
     const saleCfg = this._saleCfg(live);

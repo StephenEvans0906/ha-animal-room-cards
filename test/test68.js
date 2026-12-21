@@ -108,18 +108,14 @@ const sale = (id, date, price, tankId = "alpha") => rec(`${date} · Alpha · Sal
   {
     const lg = [sale("s1", `${Y}-01-01`, 10), sale("s2", `${Y - 1}-01-05`, 20), rec("x", { id: "e1", tankId: "alpha", type: "expense", what: "Food", price: 5, cat: "Food", date: `${Y - 1}-02-02`, sortKey: Date.parse(`${Y - 1}-02-02T00:00:00Z`) })];
     const free = await boot({ tanks: [tk("alpha")], log: lg }, { gate: true });
-    free.$("moneyopen").click(); await tick();
-    const dets = [...free.R.querySelectorAll("details.earlier")];
-    assert.strictEqual(dets.length, 2, "one per list");
-    assert.ok(dets.every((d) => /^Earlier Years \(1\)$/.test(txt(d.querySelector("summary")))) && dets.every((d) => !d.open), "collapsed heading with count");
-    assert.ok(txt(free.R).includes("Past Years With Siphon Pro"));
+    // the free view of an earlier year: the Pro button instead of totals; the entries stay listed (to edit or delete)
+    free.$("moneyopen").click(); await tick(); free.R.querySelector('[data-mper="lastYear"]').click(); await tick();
+    assert.ok(txt(free.R).includes("Past Years With Siphon Pro") && !free.R.querySelector(".msum"));
+    free.R.querySelector('[data-mtab="buys"]').click(); await tick();
+    assert.ok(free.R.querySelector("#ov [data-editlog]"), "last year's purchase is listed");
     const pro = await boot({ tanks: [tk("alpha")], log: lg });
-    pro.$("moneyopen").click(); await tick();
-    assert.strictEqual(pro.R.querySelectorAll("details.earlier").length, 0, "Pro view unchanged");
-    assert.ok(txt(pro.R).includes(`Jan 5, ${Y - 1} – Jan 1, ${Y}`), "range with years: " + txt(pro.R).slice(0, 800));
-    const same = await boot({ tanks: [tk("alpha")], log: [sale("s1", `${Y}-01-01`, 10), sale("s3", `${Y}-01-02`, 10)] });
-    same.$("moneyopen").click(); await tick();
-    assert.ok(txt(same.R).includes("Jan 1 – Jan 2") && !txt(same.R).includes(`, ${Y} –`), "same year: no year");
+    pro.$("moneyopen").click(); await tick(); pro.R.querySelector('[data-mper="all"]').click(); await tick(); pro.R.querySelector('[data-mtab="entity"]').click(); await tick();
+    assert.ok(txt(pro.R).includes("2 Sales · 1 Purchase · Last Jan 1"), "Pro: the tank's line: " + txt(pro.R).slice(0, 800));
   }
   // ---- 4. test form labels ----
   {

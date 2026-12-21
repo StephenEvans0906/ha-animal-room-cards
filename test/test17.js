@@ -206,8 +206,9 @@ setTimeout(async () => {
     await tick();
     // nothing sold, so the main page keeps the slim Money line; the popup files the purchase under Equipment
     r.getElementById("moneyopen").click(); await tick();
+    r.querySelector('[data-mper="thisYear"]').click(); await tick(); r.querySelector('[data-mtab="cat"]').click(); await tick();
     const moneyTxt = txt(r.querySelector(".modal"));
-    assert.ok(/Equipment\s*\$25/.test(moneyTxt), "expense category shown in the Money popup: " + moneyTxt.slice(0, 300));
+    assert.ok(/Equipment\s*—\s*\$25/.test(moneyTxt), "expense category shown in the Money popup: " + moneyTxt.slice(0, 300));
     r.getElementById("close").click(); await tick();
 
     console.log("test17 ok");

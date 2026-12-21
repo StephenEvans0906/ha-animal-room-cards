@@ -106,8 +106,9 @@ const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
     assert.strictEqual(count("bd", "Blue Dream Neocaridina"), 30);
     R.getElementById("close").click(); await tick();
     R.getElementById("moneyopen").click(); await tick(); // no sales yet: the slim Money line opens the popup
+    R.querySelector('[data-mper="thisMonth"]').click(); await tick(); R.querySelector('[data-mtab="cat"]').click(); await tick();
     const moneyTxt = R.querySelector(".modal").textContent;
-    assert.ok(/Shrimp\s*\$30/.test(moneyTxt) && !/Livestock\s*\$/.test(moneyTxt), "spending is filed under Shrimp");
+    assert.ok(/Shrimp\s*—\s*\$30/.test(moneyTxt) && !/Livestock\s*\$/.test(moneyTxt), "spending is filed under Shrimp");
     R.getElementById("close").click(); await tick();
 
     // header Sale: choosing a tank offers its animals

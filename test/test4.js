@@ -7,6 +7,7 @@ setTimeout(async ()=>{
   r.getElementById("buyopen").click(); await tick();
   r.getElementById("bwhat").value="Bulb"; r.getElementById("bprice").value="20"; r.getElementById("bcat").value="Supplies"; r.getElementById("bfor").value="Snakey"; r.getElementById("bsave").click(); await tick();
   r.getElementById("moneyopen").click(); await tick();
+  r.querySelector('[data-mtab="buys"]').click(); await tick();
   console.log("spend:", txt(r.querySelector(".modal")).slice(0,400));
   r.querySelector("[data-editlog='e9']").click(); await tick();
   r.getElementById("le_price").value="36"; r.getElementById("lesave").click(); await tick();
@@ -15,6 +16,6 @@ setTimeout(async ()=>{
   let f=F.shadowRoot; f.getElementById("buyopen").click(); await tick();
   console.log("fbuy:", txt(f.querySelector(".modal")).slice(0,300));
   f.getElementById("bfor").value="mb"; f.getElementById("bwhat").value="Food"; f.getElementById("bprice").value="12"; f.getElementById("bsave").click(); await tick();
-  f.getElementById("moneyopen").click(); await tick(); console.log("money modal:", /Spending By Category.{0,200}/.exec(txt(f.querySelector(".modal")))?.[0]);
+  f.getElementById("moneyopen").click(); await tick(); console.log("money modal:", /Category.{0,200}/.exec(txt(f.querySelector(".modal")))?.[0]);
   console.log(calls.join("\\n")); console.log(toasts.join(" | "));
 },50);`);

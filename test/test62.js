@@ -83,11 +83,17 @@ async function boot(lists, { without = [], config = {}, pro = null } = {}) {
     const log = [lg("s1", { price: 10, date: `${Y}-01-02` }), lg("s0", { price: 40, date: `${P}-06-02` })];
     const h = await boot({ tanks: [T(1)], log }, { ...gate, pro: false });
     h.$("moneyopen").click(); await tick();
-    const txt = h.R.querySelector(".modal").textContent;
-    assert.ok(!h.$("moneyyear") && h.$("moneypro") && txt.includes(`In (${Y})$10`) && txt.includes(`Net (${Y})+$10`), txt.slice(0, 200));
-    assert.ok(txt.includes("$40"), "an old entry is still listed, so it can be edited or deleted");
+    h.R.querySelector('[data-mper="thisYear"]').click(); await tick();
+    const sum = (hh) => hh.R.querySelector(".msum").textContent.replace(/\s+/g, "");
+    assert.ok(!h.$("moneypro") && sum(h) === "In$10Spent$0Net+$10", sum(h));
+    assert.ok([...h.$("mpyear").options].some((o) => o.textContent === `${P} (Pro)`), "free: past years marked Pro");
+    h.R.querySelector('[data-mper="lastYear"]').click(); await tick();
+    assert.ok(h.$("moneypro") && !h.R.querySelector(".msum"), "free: last year's totals are Pro");
+    h.R.querySelector('[data-mtab="sales"]').click(); await tick();
+    assert.ok(h.R.querySelector(".modal").textContent.includes("$40") && h.R.querySelector("#ov [data-editlog]"), "an old entry is still listed, so it can be edited or deleted");
     const h2 = await boot({ tanks: [T(1)], log }, { ...gate, pro: true });
-    h2.$("moneyopen").click(); await tick(); assert.ok(h2.$("moneyyear"), "Pro: year picker");
+    h2.$("moneyopen").click(); await tick(); h2.R.querySelector('[data-mper="lastYear"]').click(); await tick();
+    assert.ok(!h2.$("moneypro") && sum(h2) === "In$40Spent$0Net+$40", "Pro: last year's totals");
   }
   console.log("test62 ok");
   process.exit(0);

@@ -117,8 +117,8 @@ const S = require("../app/www/sync.js");
     await h.card._script("fish_log", { tank: "ta", type: "expense", what: "Food", price: 0.2, cat: "Other" }); await tick(80);
     const html = h.card.shadowRoot.innerHTML;
     assert.ok(!/−\$0(?![.\d])/.test(html), "no red −$0: " + (html.match(/.{60}−\$0(?![.\d]).{30}/s) || [""])[0]);
-    const m = h.R.getElementById("moneyopen"); assert.ok(m, "money tile"); assert.ok(!/neg/.test(m.innerHTML.match(/Net This Year[\s\S]*?<\/div><\/div>/)[0]), m.innerHTML);
-    assert.ok(/\+\$0/.test(m.textContent), m.textContent);
+    const m = h.R.getElementById("moneyopen"); assert.ok(m, "money tile"); assert.ok(!/mt-v neg/.test(m.innerHTML), m.innerHTML);
+    assert.ok(/\$0(?![.\d])/.test(m.textContent) && !/[−+]\$0(?![.\d])/.test(m.textContent), "a zero net is plain $0: " + m.textContent);
     // F4: Purchase wording
     const lab = h.card._readable("2026-12-18 · General · Expense · Net · $4");
     assert.strictEqual(lab, "Fri, Dec 18 · General · Purchase · Net · $4");

@@ -205,6 +205,7 @@ const SUPS = () => [rec("Prime", { id: "prime", qty: 1, unit: "bottles" }), rec(
     const h = await boot({ tanks: TANKS(), log: [rec("2026-12-01 · General · Expense · Net · $4", { id: "x1", tankId: null, type: "expense", what: "Net", price: 4, cat: "Equipment", date: `${new Date().getFullYear()}-01-02`, sortKey: 9 })] });
     assert.ok(h.R.querySelector("ha-card [data-editlog]"), "the entry is on the main page too");
     h.$("moneyopen").click(); await tick();
+    h.R.querySelector('[data-mper="thisYear"]').click(); await tick(); h.R.querySelector('[data-mtab="buys"]').click(); await tick();
     h.R.querySelector("#ov [data-editlog]").click(); await tick();
     assert.strictEqual(h.R.querySelectorAll("#lesave").length, 1, "one edit form"); assert.ok(h.R.querySelector("#ov #lesave"), "and it is the one in the popup");
     h.$("lecancel").click(); await tick(); assert.strictEqual(h.$("lesave"), null, "Cancel works");

@@ -125,12 +125,14 @@ setTimeout(async ()=>{
   assert.strictEqual(t2Saved.saleBulk, "10 for $15", "Existing saleBulk must remain in saved JSON");
   assert.strictEqual(t2Saved.keepMin, 20, "Existing keepMin must remain in saved JSON");
   f.getElementById("close")?.click(); f.getElementById("moneyopen").click(); await tick();
+  f.querySelector('[data-mper="all"]').click(); await tick(); f.querySelector('[data-mtab="sales"]').click(); await tick();
   const salesTxt = txt(f.querySelector(".modal"));
   console.log("Sales:", salesTxt.slice(0,700));
   assert.ok(!/\bcopy post\b/i.test(salesTxt), "Fish Money modal should not render Copy Post");
   assert.ok(!/\bfor sale\b/i.test(salesTxt), "Fish Money modal should not render For Sale");
   assert.strictEqual(f.getElementById("copypost"), null);
-  assert.ok(salesTxt.includes("All Time In") && salesTxt.includes("Every Sale"), "Fish Money modal should keep sales totals and list");
+  assert.ok(salesTxt.includes("All Time") && /In\$/.test(salesTxt) && /Sales \(\d+\)/.test(salesTxt), "Fish Money modal should keep sales totals and list");
+  f.querySelector('[data-mtab="buys"]').click(); await tick();
   f.querySelector("[data-editlog='e2']").click(); await tick();
   f.getElementById("le_tankId").value="red-rili"; f.getElementById("le_price").value="$160"; f.getElementById("lesave").click(); await tick();
 
@@ -160,12 +162,13 @@ setTimeout(async ()=>{
   assert.ok(![...iso.querySelectorAll("#ev option")].some((o) => ["Sold", "Bought", "Traded"].includes(o.textContent)), "Isopod bin event select should not include Bought/Sold/Traded");
   iso.getElementById("close").click(); await tick();
   iso.getElementById("moneyopen").click(); await tick();
+  iso.querySelector('[data-mper="all"]').click(); await tick();
   const isoSalesTxt = txt(iso.querySelector(".modal"));
   assert.ok(!/\bcopy post\b/i.test(isoSalesTxt), "Isopod Money modal should not render Copy Post");
   assert.ok(!/\bfor sale\b/i.test(isoSalesTxt), "Isopod Money modal should not render For Sale");
   assert.strictEqual(iso.getElementById("copypost"), null);
   assert.strictEqual(iso.querySelector("textarea.post"), null);
-  assert.ok(isoSalesTxt.includes("Money") && isoSalesTxt.includes("All Time In") && isoSalesTxt.includes("$25"), "Isopod Money modal should keep totals and lists");
+  assert.ok(isoSalesTxt.includes("Money") && /In\$25/.test(isoSalesTxt.replace(/\s+/g, "")), "Isopod Money modal should keep totals and lists");
 
   console.log("CALLS:\n"+calls.join("\n")); console.log("TOASTS:", toasts.join(" | "));
  } catch (e) { console.error(e); process.exit(1); }

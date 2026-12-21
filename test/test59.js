@@ -60,11 +60,11 @@ async function boot(lists, { without = [] } = {}) {
   // a hobbyist with purchases but no sales: a slim Money line, not the big numbers
   {
     const h = await boot({ tanks: TANK, log: [lg("e1", { tankId: "a", type: "expense", what: "Food", price: 12, cat: "Food", date: `${Y}-01-02`, sortKey: 1 })] });
-    const tile = h.$("moneyopen"); assert.ok(tile.classList.contains("slim"), "slim when nothing has been sold"); assert.ok(!/Spent This Year/.test(tile.textContent));
+    const tile = h.$("moneyopen"); assert.ok(tile.classList.contains("slim"), "slim when nothing has been sold"); assert.ok(!/This Year/.test(tile.textContent));
     tile.click(); await tick();
     // the switch: Always Big shows the numbers; Always Small keeps it slim
     h.set("moneypref", "show", "change"); await tick(); assert.strictEqual(h.last(), "✅ Money On The Main Page: Always Big");
-    h.R.getElementById("close").click(); await tick(); assert.ok(!h.$("moneyopen").classList.contains("slim") && /Spent This Year/.test(h.$("moneyopen").textContent));
+    h.R.getElementById("close").click(); await tick(); assert.ok(!h.$("moneyopen").classList.contains("slim") && /This Year/.test(h.$("moneyopen").textContent) && /Spent/.test(h.$("moneyopen").textContent));
     h.$("moneyopen").click(); await tick(); h.set("moneypref", "auto", "change"); await tick();
   }
   // with a sale: big by default; Always Small makes it slim
@@ -73,12 +73,12 @@ async function boot(lists, { without = [] } = {}) {
       lg("s0", { tankId: "a", type: "sale", what: "Neon", count: 5, price: 40, cat: "Fish", date: `${P}-06-03`, sortKey: 1 }), lg("e0", { tankId: "a", type: "expense", what: "Tank", price: 100, cat: "Equipment", date: `${P}-05-01`, sortKey: 0 })] });
     assert.ok(!h.$("moneyopen").classList.contains("slim"), "big once something is sold");
     h.$("moneyopen").click(); await tick();
-    // the year picker: All Time, this year, last year
-    const opts = [...h.$("moneyyear").options].map((o) => o.textContent); assert.deepStrictEqual(opts, ["All Time", `This Year (${Y})`, P]);
-    h.set("moneyyear", P, "change"); await tick();
-    const txt = h.R.querySelector(".modal").textContent;
-    assert.ok(txt.includes(`In (${P})$40 from 1 sale`) && txt.includes(`Spent (${P})$100`) && txt.includes(`Net (${P})−$60`), txt.slice(0, 300));
-    h.set("moneyyear", Y, "change"); await tick(); assert.ok(h.R.querySelector(".modal").textContent.includes(`In (${Y})$10 from 1 sale`));
+    // the Year picker: All Time, this year, last year; Month: Whole Year
+    const opts = [...h.$("mpyear").options].map((o) => o.textContent); assert.deepStrictEqual(opts, ["All Time", Y, P]);
+    h.set("mpyear", P, "change"); await tick(); h.set("mpmonth", "", "change"); await tick();
+    const sum = () => h.R.querySelector(".msum").textContent.replace(/\s+/g, "") + "|" + h.R.querySelector(".mcount").textContent.trim();
+    assert.strictEqual(sum(), "In$40Spent$100Net−$60|1 Sale · 1 Purchase");
+    h.set("mpyear", Y, "change"); await tick(); assert.strictEqual(sum(), "In$10Spent$0Net+$10|1 Sale");
     h.set("moneypref", "small", "change"); await tick(); h.R.getElementById("close").click(); await tick();
     assert.ok(h.$("moneyopen").classList.contains("slim"), "Always Small");
     h.$("moneyopen").click(); await tick(); h.set("moneypref", "auto", "change"); await tick();

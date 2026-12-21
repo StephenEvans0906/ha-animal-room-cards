@@ -259,42 +259,53 @@ async function run() {
     data: { event: "Traded", species: "Rubber Ducky", quantity: 6, buyer: "Chris", cat: "Isopods", note: "for Panda Kings" },
   });
 
-  // ---- 4. Money modal opens from tile; empty sections hidden ----
-  // Reptiles has NO sales in data -> tile hides In/Net; Money modal hides Every Sale, Buyers, In, Net
+  // ---- 4. Money modal opens from tile: one summary row, period picker, breakdown tabs and the two lists ----
+  // every tab of the popup for All Time, as one text
+  const allTabs = async (root) => {
+    root.querySelector('[data-mper="all"]').click(); await tick();
+    let out = txt(root.querySelector(".modal"));
+    for (const k of [...root.querySelectorAll("[data-mtab]")].map((b) => b.dataset.mtab)) { root.querySelector(`[data-mtab="${k}"]`).click(); await tick(); out += " | " + txt(root.querySelector(".modal")); }
+    return out;
+  };
   const rTileTxt = txt(r.getElementById("moneyopen"));
-  assert.ok(rTileTxt.includes("Spent This Year") && rTileTxt.includes("Food Rate"), "Reptiles money tile keeps Spent + Food Rate");
-  assert.ok(!rTileTxt.includes("In This Year") && !rTileTxt.includes("Net This Year"), "Reptiles money tile hides In/Net when no sales");
+  assert.ok(/This Month/.test(rTileTxt) && /This Year/.test(rTileTxt) && /In/.test(rTileTxt) && /Spent/.test(rTileTxt) && /Net/.test(rTileTxt) && rTileTxt.includes("Food Rate"), "Reptiles money tile: This Month and This Year lines + Food Rate");
   r.getElementById("moneyopen").click(); await tick();
-  const rMoneyTxt = txt(r.querySelector(".modal"));
   assert.strictEqual(txt(r.querySelector(".mtitle")), "Money");
-  assert.ok(rMoneyTxt.includes("All Time Spent") && rMoneyTxt.includes("This Year Spent") && rMoneyTxt.includes("Spending By Category") && rMoneyTxt.includes("Every Purchase"));
-  assert.ok(!rMoneyTxt.includes("Every Sale") && !rMoneyTxt.includes("Buyers") && !rMoneyTxt.includes("All Time In") && !rMoneyTxt.includes("Net"), "Reptiles Money modal hides sales sections when no sales");
+  const rMoneyTxt = await allTabs(r);
+  assert.ok(rMoneyTxt.includes("Spent") && rMoneyTxt.includes("Category") && /Purchases \(\d+\)/.test(rMoneyTxt) && rMoneyTxt.includes("Sales (0)"));
   assert.ok(r.getElementById("moneybuy") && r.getElementById("moneysale"), "Money modal ends with Purchase & Sale buttons");
   r.getElementById("close").click(); await tick();
 
-  // Fish Money modal shows all sections including repeat buyer badge
+  // Fish Money modal: every tab, repeat buyer
   f.getElementById("moneyopen").click(); await tick();
-  const fMoneyTxt = txt(f.querySelector(".modal"));
   assert.strictEqual(txt(f.querySelector(".mtitle")), "Money");
-  for (const h of ["All Time In", "All Time Spent", "Net", "Every Sale", "By Tank", "Spending By Category", "Every Purchase", "Buyers", "repeat ×2"]) {
+  const fMoneyTxt = await allTabs(f);
+  for (const h of ["All Time", "In", "Spent", "Net", "Category", "Tank", "Buyer", "Repeat Buyer", "Sales (", "Purchases ("]) {
     assert.ok(fMoneyTxt.includes(h), `Fish Money modal missing "${h}"`);
   }
   f.getElementById("close").click(); await tick();
 
   // Isopod Money modal parses JSON + legacy sales & purchases
   iso.getElementById("moneyopen").click(); await tick();
-  const iMoneyTxt = txt(iso.querySelector(".modal"));
   assert.strictEqual(txt(iso.querySelector(".mtitle")), "Money");
-  for (const h of ["All Time In", "$55", "All Time Spent", "$18", "Every Sale", "By Species", "Spending By Category", "Every Purchase", "Buyers", "Sam", "Alex"]) {
+  const iMoneyTxt = await allTabs(iso);
+  for (const h of ["$55", "$18", "Species", "Buyer", "Sam", "Alex", "Sales (", "Purchases ("]) {
     assert.ok(iMoneyTxt.includes(h), `Isopod Money modal missing "${h}"`);
   }
+  iso.querySelector('[data-mtab="cat"]').click(); await tick();
   iso.getElementById("close").click(); await tick();
 
   // ---- 5. ✏️ edit + Save and ✕ -> Delete? -> delete on every page; Isopod old entry has no ✏️ ----
   const lastSvc = () => svcCalls[svcCalls.length - 1];
+  // the Money popup lists follow the period and tab: show All Time and the list holding this entry
+  const showEntry = async (root, uid) => {
+    root.querySelector('[data-mper="all"]').click(); await tick();
+    for (const k of ["sales", "buys"]) { root.querySelector(`[data-mtab="${k}"]`).click(); await tick(); if (root.querySelector(`[data-del='${uid}']`)) return; }
+  };
 
   // Reptiles edit + delete in Money modal
   r.getElementById("moneyopen").click(); await tick();
+  await showEntry(r, "rl1");
   r.querySelector("[data-editlog='rl1']").click(); await tick();
   r.getElementById("le_price").value = "40";
   r.getElementById("lesave").click(); await tick();
@@ -314,6 +325,7 @@ async function run() {
 
   // Fish edit + delete in Money modal
   f.getElementById("moneyopen").click(); await tick();
+  await showEntry(f, "fl3");
   f.querySelector("[data-editlog='fl3']").click(); await tick();
   f.getElementById("le_price").value = "15";
   f.getElementById("lesave").click(); await tick();

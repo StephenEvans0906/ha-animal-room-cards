@@ -244,6 +244,104 @@ const histChartHtml = ({ haTemp, haRh, tgt, hrs = 24, hist, now = Date.now(), bu
     ${haRh ? `<div class="small" style="margin-top:6px"><b>Humidity</b></div>${panel(hist.h, "h", tg.rhDay, tg.rhNight, "%", fH)}` : ""}`;
 };
 
+// ---- Money periods, totals and breakdowns (pure, shared by every card's Money tile and popup; test102) ----
+// A period is { k: "month", a: "YYYY-MM" } | { k: "year", a: "YYYY" } | { k: "all", a: "" }. An entry is in it when its
+// date (local YYYY-MM-DD, as saved) starts with the period's prefix, the same rule the year picker always used.
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const ymAdd = (ym, n) => {
+  const y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1 + n;
+  const yy = y + Math.floor(m / 12), mm = ((m % 12) + 12) % 12 + 1;
+  return `${yy}-${String(mm).padStart(2, "0")}`;
+};
+const MONEY_PRESETS = [["thisMonth", "This Month"], ["lastMonth", "Last Month"], ["thisYear", "This Year"], ["lastYear", "Last Year"], ["all", "All Time"]];
+const signMoney = (n) => { const v = Math.round((+n || 0) * 100) / 100; return v > 0 ? `+${fmtMoney(v)}` : v < 0 ? `−${fmtMoney(-v)}` : fmtMoney(0); };
+const signCls = (n) => { const v = Math.round((+n || 0) * 100) / 100; return v > 0 ? "pos" : v < 0 ? "neg" : ""; };
+// where a sale was made, read from the buyer and note (there is no platform field): "" when none is named
+const PLATFORMS = [[/facebook|\bfb\b|marketplace/i, "Facebook"], [/aquabid/i, "AquaBid"], [/\bebay\b/i, "eBay"], [/craigslist/i, "Craigslist"], [/offer\s?up/i, "OfferUp"], [/instagram|\binsta\b/i, "Instagram"], [/reddit/i, "Reddit"], [/discord/i, "Discord"], [/auction/i, "Auction"], [/\bexpo\b|swap\s?meet|\bswap\b/i, "Expo / Swap"], [/\bclub\b/i, "Club"], [/\bshop\b|\bstore\b|\blfs\b/i, "Store"]];
+const MONEY = {
+  MONTHS, PRESETS: MONEY_PRESETS, ymAdd, signMoney,
+  preset(name, today) {
+    const ym = today.slice(0, 7), y = today.slice(0, 4);
+    if (name === "lastMonth") return { k: "month", a: ymAdd(ym, -1) };
+    if (name === "thisYear") return { k: "year", a: y };
+    if (name === "lastYear") return { k: "year", a: String(+y - 1) };
+    if (name === "all") return { k: "all", a: "" };
+    return { k: "month", a: ym };
+  },
+  presetOf(per, today) { const p = MONEY_PRESETS.find(([n]) => MONEY.same(MONEY.preset(n, today), per)); return p ? p[0] : ""; },
+  same(a, b) { return !!a && !!b && a.k === b.k && a.a === b.a; },
+  valid(per) { return !!per && ((per.k === "month" && /^\d{4}-(0[1-9]|1[0-2])$/.test(per.a)) || (per.k === "year" && /^\d{4}$/.test(per.a)) || (per.k === "all" && per.a === "")); },
+  // ‹ › step a month (a month period) or a year (a year period); never past the current month / year
+  canStep(per, dir, today) {
+    if (!MONEY.valid(per) || per.k === "all") return false;
+    const cur = per.k === "month" ? today.slice(0, 7) : today.slice(0, 4);
+    return dir > 0 ? per.a < cur : +per.a.slice(0, 4) > 1990;
+  },
+  step(per, dir, today) {
+    if (!MONEY.canStep(per, dir, today)) return per;
+    return per.k === "month" ? { k: "month", a: ymAdd(per.a, dir > 0 ? 1 : -1) } : { k: "year", a: String(+per.a + (dir > 0 ? 1 : -1)) };
+  },
+  inPer(e, per) { return per.k === "all" || String((e && e.date) || "").startsWith(per.a); },
+  label(per) { return per.k === "all" ? "All Time" : per.k === "year" ? per.a : `${MONTHS[+per.a.slice(5, 7) - 1]} ${per.a.slice(0, 4)}`; },
+  // Siphon Free: This Month, Last Month (also December in January) and anything inside the current year; the rest is Pro
+  free(per, today) {
+    const y = today.slice(0, 4);
+    if (per.k === "month") return per.a.slice(0, 4) === y || per.a === ymAdd(today.slice(0, 7), -1);
+    if (per.k === "year") return per.a === y;
+    return false;
+  },
+  sum(arr) { return arr.reduce((s, e) => s + (+e.price || 0), 0); },
+  totals(sales, spends, per) {
+    const S = sales.filter((e) => MONEY.inPer(e, per)), P = spends.filter((e) => MONEY.inPer(e, per));
+    const inn = MONEY.sum(S), spent = MONEY.sum(P);
+    return { in: inn, spent, net: Math.round((inn - spent) * 100) / 100, nSales: S.filter((e) => !e.isTrade).length, nTrades: S.filter((e) => e.isTrade).length, nBuys: P.length };
+  },
+  // the home tile: this month and this year
+  tile(sales, spends, today) { return { month: MONEY.totals(sales, spends, MONEY.preset("thisMonth", today)), year: MONEY.totals(sales, spends, MONEY.preset("thisYear", today)) }; },
+  platformOf(e) {
+    const d = (e && e.item && e.item._d) || {};
+    const t = [e && e.buyer, d.note, d.buyer, d.platform].filter(Boolean).join(" ");
+    const p = PLATFORMS.find(([re]) => re.test(t));
+    return p ? p[1] : "";
+  },
+  // rows for one breakdown: by "cat" | "entity" | "buyer" | "platform"; sorted by activity (In + Spent, as sizes), then name
+  breakdown(sales, spends, per, by) {
+    const rows = Object.create(null);
+    const keyOf = (e) => (by === "cat" ? e.cat || "Other" : by === "entity" ? e.entity || "General" : by === "buyer" ? e.buyer || "" : MONEY.platformOf(e));
+    const rowOf = (k) => (rows[k] = rows[k] || { key: k, in: 0, spent: 0, nIn: 0, nOut: 0, last: "", hasSpent: false });
+    sales.filter((e) => MONEY.inPer(e, per)).forEach((e) => { const r = rowOf(keyOf(e)); r.in += +e.price || 0; r.nIn++; if (e.date > r.last) r.last = e.date; });
+    // purchases have no buyer; a platform only when the note names one
+    if (by !== "buyer") spends.filter((e) => MONEY.inPer(e, per)).forEach((e) => { const k = keyOf(e); if (by === "platform" && !k) return; const r = rowOf(k); r.spent += +e.price || 0; r.nOut++; r.hasSpent = true; if (e.date > r.last) r.last = e.date; });
+    return Object.values(rows).map((r) => ({ ...r, net: Math.round((r.in - r.spent) * 100) / 100 }))
+      .sort((a, b) => (Math.abs(b.in) + Math.abs(b.spent)) - (Math.abs(a.in) + Math.abs(a.spent)) || (b.nIn + b.nOut) - (a.nIn + a.nOut) || String(a.key).localeCompare(String(b.key)));
+  },
+  // search: every word typed must be in the entry's name, tank / animal, buyer, platform, category, note or summary
+  fold(s) { return String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); },
+  match(e, q) {
+    const words = MONEY.fold(q).split(/\s+/).filter(Boolean);
+    if (!words.length) return true;
+    const d = (e.item && e.item._d) || {};
+    const hay = MONEY.fold([e.what, e.entity, e.buyer, MONEY.platformOf(e), e.cat, d.note, e.item && e.item.summary].filter(Boolean).join(" · "));
+    return words.every((w) => hay.includes(w));
+  },
+  // the bar chart: 12 months ending at a month period, a year's 12 months, or (All Time) one bar per year (up to 12)
+  bars(sales, spends, per, today) {
+    let pers;
+    if (per.k === "month") pers = Array.from({ length: 12 }, (_, i) => ({ k: "month", a: ymAdd(per.a, i - 11) }));
+    else if (per.k === "year") pers = MONTHS.map((_, i) => ({ k: "month", a: `${per.a}-${String(i + 1).padStart(2, "0")}` }));
+    else {
+      const ys = [...sales, ...spends].map((e) => String(e.date || "").slice(0, 4)).filter((y) => /^\d{4}$/.test(y));
+      const last = +today.slice(0, 4), first = Math.max(Math.min(last, ...ys.map(Number)), last - 11);
+      pers = Array.from({ length: last - first + 1 }, (_, i) => ({ k: "year", a: String(first + i) }));
+    }
+    return pers.map((p) => { const t = MONEY.totals(sales, spends, p); return { per: p, in: t.in, spent: t.spent }; });
+  },
+  years(sales, spends, today) {
+    return [...new Set([...sales, ...spends].map((e) => String(e.date || "").slice(0, 4)).filter((y) => /^\d{4}$/.test(y) && y <= today.slice(0, 4)).concat(today.slice(0, 4)))].sort().reverse();
+  },
+};
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many || `${one}s`}`;
+
 class RoomCardBase extends HTMLElement {
   setConfig(config) { this._config = config || {}; }
   getCardSize() { return 10; }
@@ -545,154 +643,132 @@ class RoomCardBase extends HTMLElement {
   }
 
   // ---- shared money tile & modal ----
-  _moneyTileHtml({ hasSales, yearIn = 0, yearSpent = 0, extraStatsHtml = "", catLine = "", hasActivity, slim = false, noteLine = "" }) {
+  // the main-page tile: one line for This Month and one for This Year (In · Spent · Net); details are in the popup
+  _moneyTileHtml({ sales = [], spends = [], extraStatsHtml = "", hasActivity, slim = false, noteLine = "" }) {
     // slim: one quiet line that still opens the Money popup (for pages where the big numbers aren't wanted)
     if (slim) return `<button class="money slim" id="moneyopen"><span>💰 Money</span><span class="muted small">Purchases &amp; Sales ›</span></button>`;
-    const net = Math.round((yearIn - yearSpent) * 100) / 100;
-    const active = hasActivity !== undefined ? hasActivity : (hasSales || yearSpent > 0 || !!catLine);
-    const msg = catLine || (active ? "" : "No Purchases Or Sales Logged Yet");
-    return `<button class="money" id="moneyopen">
-      ${hasSales ? `<div><div class="muted small">In This Year</div><div class="big">${fmtMoney(yearIn)}</div></div>` : ""}
-      <div><div class="muted small">Spent This Year</div><div class="big">${fmtMoney(yearSpent)}</div></div>
-      ${hasSales ? `<div><div class="muted small">Net This Year</div><div class="big ${net >= 0 ? "pos" : "neg"}">${net >= 0 ? "+" : "−"}${fmtMoney(Math.abs(net))}</div></div>` : ""}
-      ${extraStatsHtml}
-      <div class="muted small" style="flex-basis:100%">${noteLine ? `${esc(noteLine)}<br>` : ""}${msg ? `${msg}<br>` : ""}Tap For Details ›</div>
+    const t = MONEY.tile(sales, spends, todayStr());
+    const active = hasActivity !== undefined ? hasActivity : (sales.length > 0 || spends.length > 0);
+    const line = (label, x) => `<span class="mt-l muted">${label}</span><span class="mt-v">${fmtMoney(x.in)}</span><span class="mt-v">${fmtMoney(x.spent)}</span><span class="mt-v ${signCls(x.net)}">${signMoney(x.net)}</span>`;
+    return `<button class="money mtile" id="moneyopen" aria-label="Money: This Month In ${fmtMoney(t.month.in)}, Spent ${fmtMoney(t.month.spent)}, Net ${signMoney(t.month.net)}. This Year In ${fmtMoney(t.year.in)}, Spent ${fmtMoney(t.year.spent)}, Net ${signMoney(t.year.net)}. Tap For Details">
+      <div class="mt-grid"><span class="mt-l mt-h">💰 Money</span><span class="mt-h muted">In</span><span class="mt-h muted">Spent</span><span class="mt-h muted">Net</span>
+      ${line("This Month", t.month)}${line("This Year", t.year)}</div>
+      ${extraStatsHtml ? `<div class="mt-extra">${extraStatsHtml}</div>` : ""}
+      <div class="muted small mt-foot">${noteLine ? `${esc(noteLine)}<br>` : ""}${active ? "" : "No Purchases Or Sales Logged Yet<br>"}Tap For Details ›</div>
     </button>`;
   }
   // long Money lists show the newest N with a Show More button (like Recent in the item popup)
   _moreHtml(id, n, total) {
     return total > n ? `<div class="muted small" style="margin-top:8px">Showing the newest ${n} of ${total}</div><button class="primary alt wide" id="${id}" style="min-height:44px;margin-top:6px">Show More</button>` : "";
   }
+  // the chosen period and tab, kept per device (like the money tile switch); the period only when it's a quick one
+  _moneyViewKey() { return `arc/${(this.localName || "card").toLowerCase()}/pref.moneyView`; }
+  _moneyView() { try { const v = JSON.parse(window.localStorage.getItem(this._moneyViewKey()) || "{}"); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } }
+  _saveMoneyView(patch) { try { window.localStorage.setItem(this._moneyViewKey(), JSON.stringify({ ...this._moneyView(), ...patch })); } catch (e) { /* not kept on this device: the popup still works */ } }
+  // the period the popup opens on: the one last picked from the quick buttons (if still allowed), else This Month
+  _moneyOpenState() {
+    const today = todayStr(), v = this._moneyView();
+    let per = MONEY.preset(MONEY_PRESETS.some(([n]) => n === v.preset) ? v.preset : "thisMonth", today);
+    if (!this._proYears() && !MONEY.free(per, today)) per = MONEY.preset("thisMonth", today);
+    return { moneyPer: per, moneyTab: typeof v.tab === "string" ? v.tab : "cat", moneyQ: "", moneySaleN: 20, moneyBuyN: 20 };
+  }
+  // open the popup on one entry (Search): its month, on the Sales or Purchases list
+  _moneyFocusOn(d, isSale) {
+    const date = String((d && d.date) || "");
+    Object.assign(this._state, this._moneyOpenState(), { moneyPer: /^\d{4}-\d{2}/.test(date) ? { k: "month", a: date.slice(0, 7) } : { k: "all", a: "" }, moneyTab: isSale ? "sales" : "buys" });
+  }
+  _setMoneyPer(per) {
+    const s = this._state, today = todayStr();
+    if (!MONEY.valid(per)) return;
+    Object.assign(s, { moneyPer: per, moneySaleN: 20, moneyBuyN: 20, confirmDel: null });
+    const p = MONEY.presetOf(per, today); if (p) this._saveMoneyView({ preset: p });
+    this._render();
+  }
   _moneyModalHtml({ logEid, logOpts, entityLabel, sales = [], spends = [], extraKvs = [], byHtml, footHtml = "" }) {
-    const yr = todayStr().slice(0, 4);
-    // Show: All Time or one year; everything below follows the year picked
-    const years = [...new Set([...sales, ...spends].map((e) => String(e.date || "").slice(0, 4)).filter((y) => /^\d{4}$/.test(y)).concat(yr))].sort().reverse();
-    // Siphon Free shows this year only; past years and All Time are Pro (the dashboard and other cards: always all)
+    const s = this._state, today = todayStr(), yr = today.slice(0, 4);
     const pro = this._proYears();
-    const pick = !pro ? yr : years.includes(this._state.moneyYear) ? this._state.moneyYear : "all";
-    // the entry lists always hold every entry (free users can still edit or delete an old one); totals follow the year picked
-    const allSales = sales, allSpends = spends;
-    if (pick !== "all") { sales = sales.filter((e) => String(e.date || "").startsWith(pick)); spends = spends.filter((e) => String(e.date || "").startsWith(pick)); }
-    const listSales = pro ? sales : allSales, listSpends = pro ? spends : allSpends;
-    const yearPick = `<label class="yrpick">Show<select id="moneyyear"><option value="all" ${pick === "all" ? "selected" : ""}>All Time</option>${years.map((y) => `<option value="${y}" ${y === pick ? "selected" : ""}>${y === yr ? `This Year (${y})` : y}</option>`).join("")}</select></label>`;
-    const yearPickOut = pro ? yearPick : `<div class="muted small yrpick">This Year (${yr})${years.some((y) => y < yr) ? ` · <button class="link" id="moneypro">⭐ Past Years With Siphon Pro</button>` : ""}</div>`;
-    const hasSales = sales.length > 0;
-    const realSales = sales.filter((e) => !e.isTrade);
-    const trades = sales.filter((e) => e.isTrade);
-    const allIn = sales.reduce((s, e) => s + (+e.price || 0), 0);
-    const yearIn = sales.filter((e) => (e.date || "").startsWith(yr)).reduce((s, e) => s + (+e.price || 0), 0);
-    const allSpent = spends.reduce((s, e) => s + (+e.price || 0), 0);
-    const yearSpent = spends.filter((e) => (e.date || "").startsWith(yr)).reduce((s, e) => s + (+e.price || 0), 0);
-    const net = Math.round((allIn - allSpent) * 100) / 100;
+    const per = MONEY.valid(s.moneyPer) ? s.moneyPer : MONEY.preset("thisMonth", today);
+    const locked = !pro && !MONEY.free(per, today);
+    const perLabel = MONEY.label(per);
+    const preset = MONEY.presetOf(per, today);
 
-    const kvs = [];
-    if (pick !== "all") {
-      const pIn = sales.reduce((s, e) => s + (+e.price || 0), 0), pNet = Math.round((pIn - allSpent) * 100) / 100;
-      if (hasSales) kvs.push([`In (${pick})`, `${fmtMoney(pIn)} from ${realSales.length} sale${realSales.length === 1 ? "" : "s"}${trades.length ? ` · ${trades.length} trade${trades.length === 1 ? "" : "s"}` : ""}`]);
-      kvs.push([`Spent (${pick})`, fmtMoney(allSpent)]);
-      if (hasSales) kvs.push([`Net (${pick})`, `<b class="${pNet >= 0 ? "pos" : "neg"}">${pNet >= 0 ? "+" : "−"}${fmtMoney(Math.abs(pNet))}</b>`]);
-    } else {
-    if (hasSales) kvs.push(["All Time In", `${fmtMoney(allIn)} from ${realSales.length} sale${realSales.length === 1 ? "" : "s"}${trades.length ? ` · ${trades.length} trade${trades.length === 1 ? "" : "s"}` : ""}`]);
-    kvs.push(["All Time Spent", fmtMoney(allSpent)]);
-    if (hasSales) kvs.push(["Net", `<b class="${net >= 0 ? "pos" : "neg"}">${net >= 0 ? "+" : "−"}${fmtMoney(Math.abs(net))}</b>`]);
-    if (hasSales) kvs.push(["This Year In", fmtMoney(yearIn)]);
-    kvs.push(["This Year Spent", fmtMoney(yearSpent)]);
-    }
-    if (pick !== "all" && !sales.length && !spends.length) kvs.push(["", `<span class="muted">Nothing logged in ${pick}</span>`]);
-    extraKvs.forEach(([k, v]) => { if (v) kvs.push([k, v]); });
-    const kvsHtml = kvs.map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span>${v}</span></div>`).join("");
+    // period: quick buttons, ‹ label ›, then Year and Month pickers
+    const chips = MONEY_PRESETS.map(([n, t]) => {
+      const lockMark = !pro && !MONEY.free(MONEY.preset(n, today), today) ? " ⭐" : "";
+      return `<button class="mchip segb${n === preset ? " on" : ""}" data-mper="${n}" aria-pressed="${n === preset}">${t}${lockMark}</button>`;
+    }).join("");
+    const unit = per.k === "year" ? "Year" : "Month";
+    const nav = per.k === "all" ? `<div class="mnav"><div class="mlabel" aria-live="polite">${perLabel}</div></div>`
+      : `<div class="mnav"><button class="mstep" id="mprev" aria-label="Previous ${unit}" ${MONEY.canStep(per, -1, today) ? "" : "disabled"}>‹</button><div class="mlabel" aria-live="polite">${perLabel}</div><button class="mstep" id="mnext" aria-label="Next ${unit}" ${MONEY.canStep(per, 1, today) ? "" : "disabled"}>›</button></div>`;
+    const years = MONEY.years(sales, spends, today);
+    const pickYear = per.k === "all" ? "all" : per.a.slice(0, 4);
+    if (pickYear !== "all" && !years.includes(pickYear)) { years.push(pickYear); years.sort().reverse(); }
+    const lastM = ymAdd(today.slice(0, 7), -1);
+    const yearLocked = (y) => !pro && y !== yr && lastM.slice(0, 4) !== y;
+    const yearSel = `<label>Year<select id="mpyear"><option value="all" ${pickYear === "all" ? "selected" : ""}>All Time${pro ? "" : " (Pro)"}</option>${years.map((y) => `<option value="${y}" ${y === pickYear ? "selected" : ""}>${y}${yearLocked(y) ? " (Pro)" : ""}</option>`).join("")}</select></label>`;
+    const monthSel = `<label>Month<select id="mpmonth" ${pickYear === "all" ? "disabled" : ""}><option value="" ${per.k !== "month" ? "selected" : ""}>Whole Year${!pro && pickYear !== yr ? " (Pro)" : ""}</option>${MONTHS.map((m, i) => { const ym = `${pickYear}-${String(i + 1).padStart(2, "0")}`; const future = ym > today.slice(0, 7); return future ? "" : `<option value="${ym.slice(5)}" ${per.k === "month" && per.a === ym ? "selected" : ""}>${m}${!pro && pickYear !== "all" && !MONEY.free({ k: "month", a: ym }, today) ? " (Pro)" : ""}</option>`; }).join("")}</select></label>`;
+    const perHtml = `<div class="mper"><div class="mchips" role="group" aria-label="Period">${chips}</div>${nav}<div class="mpick">${yearSel}${monthSel}</div></div>`;
 
-    // Every Sale grouped by month
-    let everySaleHtml = "";
-    if (listSales.length) {
-      const saleN = Math.max(20, +this._state.moneySaleN || 20);
-      const sortedSales = listSales.slice().sort((a, b) => (b.sortKey || 0) - (a.sortKey || 0) || (b.date || "").localeCompare(a.date || ""));
-      const groups = [];
-      const groupMap = {};
-      sortedSales.forEach((e, i) => {
-        const ym = e.date && /^\d{4}-\d{2}/.test(e.date) ? e.date.slice(0, 7) : "";
-        if (!groupMap[ym]) { groupMap[ym] = { ym, items: [], sum: 0 }; groups.push(groupMap[ym]); }
-        if (i < saleN) groupMap[ym].items.push(e.item);
-        groupMap[ym].sum += +e.price || 0;
-      });
-      const blockOf = (g) => {
-        const label = g.ym ? new Date(dnum(`${g.ym}-01`)).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" }) : "Undated";
-        return `${this._sect(`${label} · ${fmtMoney(g.sum)}`)}${this._logList(logEid, g.items, logOpts)}`;
+    const lockHtml = `<div class="mlock"><div>Totals before ${esc(yr)}${lastM.slice(0, 4) < yr ? " (except Last Month)" : ""} come with Siphon Pro. Your entries are still listed under Sales and Purchases.</div><button class="link" id="moneypro">⭐ Past Years With Siphon Pro</button></div>`;
+
+    // one summary row for the period
+    const T = MONEY.totals(sales, spends, per);
+    const counts = [T.nSales ? plural(T.nSales, "Sale") : "", T.nTrades ? plural(T.nTrades, "Trade") : "", T.nBuys ? plural(T.nBuys, "Purchase") : ""].filter(Boolean).join(" · ");
+    const sumHtml = `<div class="msum"><div><div class="muted small">In</div><div class="big">${fmtMoney(T.in)}</div></div><div><div class="muted small">Spent</div><div class="big">${fmtMoney(T.spent)}</div></div><div><div class="muted small">Net</div><div class="big ${signCls(T.net)}">${signMoney(T.net)}</div></div></div>
+      <div class="muted small mcount">${counts || `Nothing Logged In ${esc(perLabel)}`}</div>
+      ${extraKvs.filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span>${v}</span></div>`).join("")}`;
+
+    // bar chart: In vs Spent; tap a bar to pick that month (or year)
+    const bars = MONEY.bars(sales, spends, per, today);
+    const barLocked = (b) => !pro && !MONEY.free(b.per, today);
+    const top = Math.max(0, ...bars.filter((b) => !barLocked(b)).map((b) => Math.max(b.in, b.spent)));
+    const h = (v) => (top > 0 && v > 0 ? Math.max(2, Math.round((v / top) * 100)) : 0);
+    const barLab = (p) => (p.k === "year" ? `’${p.a.slice(2)}` : MONTHS[+p.a.slice(5, 7) - 1].slice(0, 1));
+    const chartHtml = `<div class="mchart"><div class="mbars" role="group" aria-label="In And Spent By ${per.k === "all" ? "Year" : "Month"}">${bars.map((b) => {
+      const lk = barLocked(b), on = MONEY.same(b.per, per), name = MONEY.label(b.per);
+      const said = lk ? `${name}: Siphon Pro` : `${name}: In ${fmtMoney(b.in)}, Spent ${fmtMoney(b.spent)}`;
+      return `<button class="mbar${on ? " on" : ""}${lk ? " lock" : ""}" data-mbar="${b.per.k}:${b.per.a}" aria-label="${esc(said)}" aria-pressed="${on}" title="${esc(said)}"><span class="mb-pair">${lk ? "" : `<span class="mb-in" style="height:${h(b.in)}%"></span><span class="mb-out" style="height:${h(b.spent)}%"></span>`}</span><span class="mb-lab">${esc(barLab(b.per))}</span></button>`;
+    }).join("")}</div><div class="mlegend muted small"><span><i class="mdot in"></i>In</span><span><i class="mdot out"></i>Spent</span>${top > 0 ? `<span>Tallest: ${fmtMoney(top)}</span>` : ""}</div></div>`;
+
+    // tabs: breakdowns, then the two lists
+    const pSales = sales.filter((e) => MONEY.inPer(e, per)), pSpends = spends.filter((e) => MONEY.inPer(e, per));
+    const hasPlatform = [...sales, ...spends].some((e) => MONEY.platformOf(e));
+    const tabs = [["cat", "Category"], ["entity", entityLabel], ["buyer", "Buyer"], ...(hasPlatform ? [["platform", "Platform"]] : []), ["sales", `Sales (${pSales.length})`], ["buys", `Purchases (${pSpends.length})`]];
+    const tabOk = (k) => tabs.some(([x]) => x === k) && !(locked && !["sales", "buys"].includes(k));
+    const tab = tabOk(s.moneyTab) ? s.moneyTab : locked ? "sales" : "cat";
+    const tabsHtml = `<div class="mtabs" role="tablist" aria-label="Money Details">${tabs.filter(([k]) => tabOk(k)).map(([k, t]) => `<button class="mtab mchip segb${k === tab ? " on" : ""}" role="tab" data-mtab="${k}" aria-selected="${k === tab}">${esc(t)}</button>`).join("")}</div>`;
+
+    let bodyHtml = "";
+    if (["cat", "entity", "buyer", "platform"].includes(tab)) {
+      const rows = MONEY.breakdown(sales, spends, per, tab);
+      const noneName = { buyer: "No Buyer Recorded", platform: "Not Recorded" }[tab] || "General";
+      const rowHtml = (r) => {
+        const sub = [r.nIn ? plural(r.nIn, "Sale") : "", r.nOut ? plural(r.nOut, "Purchase") : "", tab === "buyer" && r.key && r.nIn > 1 ? "Repeat Buyer" : "", r.last ? `Last ${prettyIn(r.last)}` : ""].filter(Boolean).join(" · ");
+        return `<div class="mrow"><span class="mname${r.key ? "" : " muted"}">${esc(r.key || noneName)}</span><span>${r.nIn ? fmtMoney(r.in) : "—"}</span><span>${r.hasSpent ? fmtMoney(r.spent) : "—"}</span><span class="${signCls(r.net)}">${signMoney(r.net)}</span>${sub ? `<span class="msub muted small">${esc(sub)}</span>` : ""}</div>`;
       };
-      const shown = groups.filter((g) => g.items.length);
-      // Free view lists every year; the earlier years sit under one collapsed heading below this year's entries
-      const isPast = (g) => !pro && g.ym && g.ym.slice(0, 4) < yr;
-      const pastN = !pro ? listSales.filter((e) => /^\d{4}/.test(e.date || "") && e.date.slice(0, 4) < yr).length : 0;
-      const monthBlocks = shown.filter((g) => !isPast(g)).map(blockOf).join("")
-        + (pastN && shown.some(isPast) ? `<details class="earlier"><summary>Earlier Years (${pastN})</summary>${shown.filter(isPast).map(blockOf).join("")}</details>` : "");
-      everySaleHtml = `${this._sect("Every Sale", { major: true })}${monthBlocks}${this._moreHtml("salemore", saleN, listSales.length)}`;
-    }
-
-    // By <Animal|Tank|Species>
-    if (byHtml == null) {
-      // keyed by names people type: no prototype, so "constructor" or "__proto__" is an ordinary key
-      const byLine = Object.create(null);
-      const lineOf = (key) => (byLine[key] = byLine[key] || { rev: 0, n: 0, cnt: 0, first: "9999", last: "", spent: 0 });
-      spends.forEach((e) => { lineOf(e.entity || "General").spent += +e.price || 0; });
-      sales.forEach((e) => {
-        const x = lineOf(e.entity || "General");
-        x.rev += +e.price || 0; x.n++; x.cnt += +e.qty || 0;
-        if (e.date && e.date < x.first) x.first = e.date;
-        if (e.date && e.date > x.last) x.last = e.date;
+      bodyHtml = rows.length ? `<div class="mtable"><div class="mrow mthead muted"><span>${esc(tabs.find(([k]) => k === tab)[1])}</span><span>In</span><span>Spent</span><span>Net</span></div>${rows.map(rowHtml).join("")}</div>${tab === "buyer" ? `<div class="muted small" style="margin-top:6px">Purchases don't record a seller, so Buyer shows sales only.</div>` : ""}`
+        : `<div class="muted">Nothing Logged In ${esc(perLabel)}</div>`;
+      // a card's own By section (Reptiles: food and freezer costs) is worked out over all years: say so when a period is picked
+      if (tab === "entity" && byHtml) bodyHtml += `${byHtml}${per.k !== "all" ? `<div class="muted small">By ${esc(entityLabel)} covers all years, not just ${esc(perLabel)}.</div>` : ""}`;
+    } else {
+      const isSale = tab === "sales", list = (isSale ? pSales : pSpends).filter((e) => MONEY.match(e, s.moneyQ || ""));
+      const n = Math.max(20, +(isSale ? s.moneySaleN : s.moneyBuyN) || 20);
+      const sorted = list.slice().sort((a, b) => (b.sortKey || 0) - (a.sortKey || 0) || (b.date || "").localeCompare(a.date || ""));
+      const groups = [], gm = {};
+      sorted.forEach((e, i) => {
+        const ym = /^\d{4}-\d{2}/.test(e.date || "") ? e.date.slice(0, 7) : "";
+        if (!gm[ym]) { gm[ym] = { ym, items: [], sum: 0 }; groups.push(gm[ym]); }
+        if (i < n) gm[ym].items.push(e.item);
+        gm[ym].sum += +e.price || 0;
       });
-      const byKeys = Object.entries(byLine);
-      byHtml = "";
-      if (byKeys.length) {
-        byKeys.sort((a, b) => hasSales ? (b[1].rev - b[1].spent) - (a[1].rev - a[1].spent) : b[1].spent - a[1].spent);
-        const rows = byKeys.map(([k, v]) => {
-          if (!hasSales) return `<div class="kv"><span>${esc(k)}</span><span>${fmtMoney(v.spent)} Spent</span></div>`;
-          const n = Math.round((v.rev - v.spent) * 100) / 100;
-          const range = v.last ? prettyRange(v.first, v.last) : "";
-          return `<div class="kv kv-stack"><span>${esc(k)}</span><span>${[v.n ? `${fmtMoney(v.rev)} in${v.cnt ? ` (${v.cnt} sold)` : ""}` : "", v.spent ? `${fmtMoney(v.spent)} Spent` : "", v.n && v.spent ? `<b class="${n >= 0 ? "pos" : "neg"}">${n >= 0 ? "+" : "−"}${fmtMoney(Math.abs(n))}</b>` : ""].filter(Boolean).join(" · ")}${range ? `<br><span class="muted small">${esc(range)}</span>` : ""}</span></div>`;
-        }).join("");
-        byHtml = `${this._sect(`By ${entityLabel}`)}${rows}`;
-      }
+      const search = `<input id="moneyq" type="search" class="mq" placeholder="Search Name, ${esc(entityLabel)}, Buyer, Platform" aria-label="Search ${isSale ? "Sales" : "Purchases"}" value="${esc(s.moneyQ || "")}">`;
+      const what = isSale ? "Sales" : "Purchases";
+      const listHtml = groups.filter((g) => g.items.length).map((g) => `${this._sect(`${g.ym ? MONEY.label({ k: "month", a: g.ym }) : "Undated"}${locked ? "" : ` · ${fmtMoney(g.sum)}`}`)}${this._logList(logEid, g.items, logOpts)}`).join("");
+      bodyHtml = `${search}${list.length ? listHtml : `<div class="muted" style="margin-top:8px">${(s.moneyQ || "").trim() ? `No ${what} Match “${esc(s.moneyQ.trim())}”` : `No ${what} In ${esc(perLabel)}`}</div>`}${this._moreHtml(isSale ? "salemore" : "buymore", n, list.length)}`;
     }
-    // a card's own By section (Reptiles: food and freezer costs) is worked out over all years: say so when a year is picked
-    else if (pick !== "all" && byHtml) byHtml += `<div class="muted small">By ${esc(entityLabel)} covers all years, not just ${pick}.</div>`;
-
-    // Spending by Category
-    const byCat = Object.create(null);
-    spends.forEach((e) => { const c = e.cat || "Other"; byCat[c] = (byCat[c] || 0) + (+e.price || 0); });
-    const catEntries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
-    const catHtml = catEntries.length
-      ? `${this._sect("Spending By Category")}${catEntries.map(([c, v]) => `<div class="kv"><span>${esc(c)}</span><span>${fmtMoney(v)}</span></div>`).join("")}`
-      : "";
-
-    // Every Purchase
-    let everyBuyHtml = "";
-    if (listSpends.length) {
-      const buyN = Math.max(20, +this._state.moneyBuyN || 20);
-      const sortedSpends = listSpends.slice().sort((a, b) => (b.sortKey || 0) - (a.sortKey || 0) || (b.date || "").localeCompare(a.date || "")).slice(0, buyN);
-      const oldBuy = (e) => !pro && /^\d{4}/.test(e.date || "") && e.date.slice(0, 4) < yr;
-      const nowBuys = sortedSpends.filter((e) => !oldBuy(e)), oldBuys = sortedSpends.filter(oldBuy);
-      const oldBuyN = !pro ? listSpends.filter(oldBuy).length : 0;
-      const buyList = (nowBuys.length ? this._logList(logEid, nowBuys.map((e) => e.item), logOpts) : "")
-        + (oldBuys.length ? `<details class="earlier"><summary>Earlier Years (${oldBuyN})</summary>${this._logList(logEid, oldBuys.map((e) => e.item), logOpts)}</details>` : "");
-      everyBuyHtml = `${this._sect(`Every Purchase (${listSpends.length})`)}${buyList}${this._moreHtml("buymore", buyN, listSpends.length)}`;
-    }
-
-    // Buyers
-    const byBuyer = Object.create(null);
-    sales.forEach((e) => {
-      if (!e.buyer) return;
-      const y = (byBuyer[e.buyer] = byBuyer[e.buyer] || { rev: 0, n: 0, last: "", what: new Set() });
-      y.rev += +e.price || 0; y.n++;
-      if (e.date && e.date > y.last) y.last = e.date;
-      if (e.what || e.entity) y.what.add(e.entity || e.what);
-    });
-    const buyerEntries = Object.entries(byBuyer).sort((a, b) => b[1].rev - a[1].rev || b[1].n - a[1].n);
-    const buyersHtml = buyerEntries.length
-      ? `${this._sect("Buyers")}${buyerEntries.map(([k, v]) => `<div class="kv"><span>${esc(k)}${v.n > 1 ? ` <span class="badge">repeat ×${v.n}</span>` : ""}</span><span>${fmtMoney(v.rev)}${v.last ? ` · last ${esc(prettyShort(v.last))}` : ""}${v.what.size ? `<br><span class="muted small">${esc([...v.what].filter(Boolean).join(", "))}</span>` : ""}</span></div>`).join("")}`
-      : "";
 
     return `<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Money</div><button class="x" id="close" aria-label="Close">✕</button></div>
-      ${yearPickOut}${kvsHtml}${everySaleHtml}${byHtml}${catHtml}${everyBuyHtml}${buyersHtml}
+      ${perHtml}${locked ? lockHtml : sumHtml}${chartHtml}${tabsHtml}<div class="mbody" role="tabpanel">${bodyHtml}</div>
       <div class="row2" style="margin-top:14px"><button class="primary alt" id="moneybuy">🧾 Purchase</button><button class="primary alt" id="moneysale">💵 Sale</button></div>
       ${footHtml}
     </div></div>`;
@@ -1151,9 +1227,25 @@ class RoomCardBase extends HTMLElement {
     r.getElementById("moneybuy")?.addEventListener("click", openBuy);
     r.getElementById("saleopen")?.addEventListener("click", openSale);
     r.getElementById("moneysale")?.addEventListener("click", openSale);
-    r.getElementById("moneyyear")?.addEventListener("change", (e) => { s.moneyYear = e.target.value; this._render(); });
     r.getElementById("moneypro")?.addEventListener("click", () => this._getPro("years"));
-    r.getElementById("moneyopen")?.addEventListener("click", () => { Object.assign(s, { modal: "money", open: null, editing: null, editLog: null, confirmDel: null, moneySaleN: 20, moneyBuyN: 20 }); this._render(); });
+    r.getElementById("moneyopen")?.addEventListener("click", () => { Object.assign(s, { modal: "money", open: null, editing: null, editLog: null, confirmDel: null }, this._moneyOpenState()); this._render(); });
+    if (s.modal === "money") {
+      const today = todayStr(), cur = () => (MONEY.valid(s.moneyPer) ? s.moneyPer : MONEY.preset("thisMonth", today));
+      r.querySelectorAll("[data-mper]").forEach((el) => el.addEventListener("click", () => this._setMoneyPer(MONEY.preset(el.dataset.mper, today))));
+      r.getElementById("mprev")?.addEventListener("click", () => this._setMoneyPer(MONEY.step(cur(), -1, today)));
+      r.getElementById("mnext")?.addEventListener("click", () => this._setMoneyPer(MONEY.step(cur(), 1, today)));
+      r.querySelectorAll("[data-mbar]").forEach((el) => el.addEventListener("click", () => { const [k, a] = el.dataset.mbar.split(":"); this._setMoneyPer({ k, a }); }));
+      r.getElementById("mpyear")?.addEventListener("change", (e) => {
+        const y = e.target.value, p = cur();
+        if (y === "all") return this._setMoneyPer({ k: "all", a: "" });
+        // keep the month picked when that month of the new year has happened; else the whole year
+        const ym = p.k === "month" ? `${y}-${p.a.slice(5)}` : "";
+        this._setMoneyPer(ym && ym <= today.slice(0, 7) ? { k: "month", a: ym } : { k: "year", a: y });
+      });
+      r.getElementById("mpmonth")?.addEventListener("change", (e) => { const p = cur(), y = p.k === "all" ? today.slice(0, 4) : p.a.slice(0, 4); this._setMoneyPer(e.target.value ? { k: "month", a: `${y}-${e.target.value}` } : { k: "year", a: y }); });
+      r.querySelectorAll("[data-mtab]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { moneyTab: el.dataset.mtab, confirmDel: null }); this._saveMoneyView({ tab: el.dataset.mtab }); this._render(); }));
+      r.getElementById("moneyq")?.addEventListener("input", (e) => { Object.assign(s, { moneyQ: e.target.value, moneySaleN: 20, moneyBuyN: 20 }); this._render(); });
+    }
     r.getElementById("salemore")?.addEventListener("click", () => { s.moneySaleN = Math.max(20, +s.moneySaleN || 20) + 20; this._render(); });
     r.getElementById("buymore")?.addEventListener("click", () => { s.moneyBuyN = Math.max(20, +s.moneyBuyN || 20) + 20; this._render(); });
     r.querySelectorAll("[data-del]").forEach((el) => el.addEventListener("click", () => {
@@ -1292,6 +1384,49 @@ button.money { width: 100%; text-align: left; background: var(--card-background-
 .yrpick { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
 .yrpick select { flex: 1 1 auto; min-width: 0; }
 .money { display: flex; gap: 24px; align-items: flex-end; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--divider-color); border-radius: 12px; margin-bottom: 4px; }
+.money.mtile { display: block; }
+.mt-grid { display: grid; grid-template-columns: minmax(78px, auto) repeat(3, minmax(0, 1fr)); gap: 3px 8px; align-items: baseline; font-variant-numeric: tabular-nums; }
+.mt-grid > span { text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mt-grid > .mt-l { text-align: left; font-size: .9em; }
+.mt-grid > .mt-h { font-size: .78em; }
+.mt-grid > .mt-h.mt-l { font-size: .95em; font-weight: 600; }
+.mt-v { font-weight: 600; font-size: 1.02em; }
+.mt-extra { display: flex; gap: 16px; margin-top: 6px; } .money .mt-extra .big { font-size: 1.05em; }
+.mt-foot { margin-top: 6px; }
+.mper { margin: 0 0 8px; }
+.mchips, .mtabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.mchips > .mchip, .mtabs > .mchip { flex: 0 1 auto; white-space: nowrap; padding: 4px 11px; }
+.mchip { font: inherit; font-size: .85em; min-height: 36px; padding: 4px 10px; border-radius: 18px; border: 1px solid var(--divider-color); background: transparent; color: inherit; cursor: pointer; }
+.mchip.on { background: var(--primary-color); border-color: var(--primary-color); color: var(--text-primary-color, #fff); font-weight: 600; }
+.mnav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0 4px; }
+.mlabel { flex: 1; text-align: center; font-weight: 700; font-size: 1.1em; }
+.mstep { font: inherit; font-size: 1.4em; line-height: 1; min-width: 44px; min-height: 40px; border-radius: 10px; border: 1px solid var(--divider-color); background: none; color: inherit; cursor: pointer; }
+.mstep:disabled { opacity: .35; cursor: default; }
+.mpick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mpick label { margin: 0; } .mpick select { width: 100%; }
+.msum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px 0 2px; border-top: 1px solid var(--divider-color); font-variant-numeric: tabular-nums; }
+.msum .big { overflow-wrap: anywhere; }
+.mcount { margin-bottom: 6px; }
+.mlock { padding: 10px 12px; border: 1px dashed var(--divider-color); border-radius: 10px; margin: 8px 0; }
+.mchart { margin: 10px 0 8px; }
+.mbars { display: flex; gap: 2px; align-items: stretch; height: 112px; }
+.mbar { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; padding: 2px 1px 0; border: 1px solid transparent; border-radius: 6px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.mbar.on { border-color: var(--t-accent, var(--primary-color)); font-weight: 700; }
+.mb-pair { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 1px; border-bottom: 1px solid var(--divider-color); }
+.mb-in, .mb-out { display: block; width: 42%; max-width: 10px; border-radius: 2px 2px 0 0; }
+.mb-in, .mdot.in { background: var(--success-color, #43a047); } .mb-out, .mdot.out { background: var(--warning-color, #ffa000); }
+.mbar.lock .mb-pair { background: repeating-linear-gradient(135deg, transparent 0 4px, var(--divider-color) 4px 6px); opacity: .6; }
+.mb-lab { font-size: .72em; text-align: center; line-height: 1.6; opacity: .75; } .mbar.on .mb-lab { opacity: 1; }
+.mlegend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; }
+.mdot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; }
+.mtabs { margin: 10px 0 8px; }
+.mtable { font-variant-numeric: tabular-nums; }
+.mrow { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, minmax(56px, auto)); gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--divider-color); align-items: baseline; font-size: .93em; }
+.mrow > span:not(.mname):not(.msub) { text-align: right; white-space: nowrap; }
+.mrow > .msub { grid-column: 1 / -1; margin-top: -4px; }
+.mname { overflow-wrap: anywhere; }
+.mthead { font-size: .78em; padding-top: 0; }
+.mq { width: 100%; box-sizing: border-box; margin-bottom: 4px; }
 /* overflow guards: long unbroken text wraps instead of pushing buttons off screen or making a popup wider than the screen */
 .modal { min-width: 0; }
 .mhead { gap: 8px; }
@@ -1455,6 +1590,7 @@ Object.assign(ARC, {
   photos: PHOTOS,
   nameKey, nameMatch, NAME_LEN,
   habitatTgt, resolveTgt, targetsAt,
+  MONEY,
   prettyY, prettyIn, noteTxt, prettyRange, realDate, readNum, readDate, NUM_RULES,
   esc, parse, DAY, todayStr, dnum, dstr, addDays, daysBetween, nextSat, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG,
   DISPLAY_NAMES, readSensor, loadHist, histChartHtml, RoomCardBase, STYLE, _loaded: true,
@@ -3321,13 +3457,10 @@ class ReptileRoomCard extends RoomCardBase {
       });
     }
 
-    const catLine = Object.entries(spend.byCat).sort((a, b) => b[1] - a[1]).map(([c, v]) => `${esc(c)} ${fmtMoney(v)}`).join(" · ");
     const moneyTile = this._moneyTileHtml({
-      hasSales: spend.sales.length > 0,
-      yearIn: spend.yearIn,
-      yearSpent: spend.year,
-      extraStatsHtml: `<div><div class="muted small">Food Rate</div><div class="big">≈${fmtMoney(costMo)}/mo</div></div>`,
-      catLine: catLine || "No purchases logged yet",
+      sales: spend.moneySales,
+      spends: spend.moneySpends,
+      extraStatsHtml: `<div><span class="muted small">Food Rate</span> <span class="big">≈${fmtMoney(costMo)}/mo</span></div>`,
     });
 
     this.shadowRoot.innerHTML = `<style>${STYLE}${this.THEME || ""}${this._styleExtra()}</style><ha-card>
@@ -5851,7 +5984,7 @@ class FishRoomCard extends RoomCardBase {
           // only the entry's neighbourhood is drawn, not the whole history of the tank
           const pos = t.logs.length - 1 - t.logs.findIndex((x) => x.uid === le);
           Object.assign(s, reset, { open: uid, recentFocus: pos >= 12 ? le : null });
-        } else if (el.dataset.smoney) Object.assign(s, reset, { open: null, modal: "money", moneySaleN: 9999, moneyBuyN: 9999 });
+        } else if (el.dataset.smoney) { Object.assign(s, reset, { open: null, modal: "money" }); const it = (this._model().logs || []).find((x) => x.uid === le); this._moneyFocusOn(it && it._d, !!(it && it._d && it._d.type === "sale")); Object.assign(s, { moneySaleN: 9999, moneyBuyN: 9999 }); }
         else Object.assign(s, { editLog: le, editLogEid: F_LOG, confirmDel: null }, { modal: "search" }); // General entry: edited in the Search popup itself
         Object.assign(s, { editLog: le, editLogEid: F_LOG });
         this._skipLe = true;
@@ -5984,8 +6117,6 @@ class FishRoomCard extends RoomCardBase {
     // sample tanks (added by the app's Try Sample Tanks) get a slim banner with a way to clear them
     const sampleBanner = tanks.some((t) => t.sample === true) ? `<div class="banner" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>You're looking at sample tanks.</span><button class="primary alt small" id="clearsamples">Clear Samples</button></div>` : "";
     const plannedHtml = planned.length ? `${this._sect("Planned", { major: true })}<div class="grid">${planned.map((t) => this._tile(t)).join("")}</div>` : "";
-    const catTxt = (o) => Object.entries(o).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).map(([c, v]) => `${esc(c)} ${fmtMoney(v)}`).join(" · ");
-    const catLine = [[money.soldByCat, "Sold"], [money.byCat, "Spent"]].filter(([o]) => Object.values(o).some((v) => v)).map(([o, k]) => `${k}: ${catTxt(o)}`).join("<br>");
     // the big money numbers: Auto = once anything has been sold; otherwise a slim Money line (the switch is in the Money popup)
     const today = todayStr(), lastYr = String(+today.slice(0, 4) - 1), prevIn = sales.filter((l) => String(l._d.date || "").startsWith(lastYr)).reduce((a, l) => a + (+l._d.price || 0), 0);
     const prevSpent = money.moneySpends.filter((e) => String(e.date || "").startsWith(lastYr)).reduce((a, e) => a + (+e.price || 0), 0);
@@ -5993,7 +6124,7 @@ class FishRoomCard extends RoomCardBase {
     // Auto: big once something was sold this year (in January, last year too, so its totals show)
     const soldIn = (y) => sales.some((l) => String(l._d.date || "").startsWith(y));
     const mPref = this._moneyPref(), bigMoney = mPref === "show" || (mPref === "auto" && (soldIn(today.slice(0, 4)) || (today.slice(5, 7) === "01" && soldIn(lastYr))));
-    const moneyHtml = this._moneyTileHtml({ hasSales: sales.length > 0, yearIn: money.year, yearSpent: money.spentYear, catLine, hasActivity: money.hasYearActivity, slim: !bigMoney, noteLine });
+    const moneyHtml = this._moneyTileHtml({ sales: money.moneySales, spends: money.moneySpends, hasActivity: money.hasYearActivity, slim: !bigMoney, noteLine });
 
     const supRows = supplies.map((x) => {
       const flag = [x.low ? "Low" : "", x.expired ? `Expired ${prettyShort(x.exp)}` : x.exp ? `Expires ${prettyShort(x.exp)}` : ""].filter(Boolean).join(" · ");
@@ -7460,8 +7591,7 @@ class IsopodRoomCard extends RoomCardBase {
     const lastWk = lw ? ` Last week: ${lw.done.length} of ${lw.done.length + lw.missed.length} tended.` : "";
     const summary = live.length === 0 ? "The Grove Is Empty For Now" : left === 0 ? `All ${live.length} Colonies Tended 🌿` : `${left} Of ${live.length} Colonies Need Tending`;
 
-    const catLine = Object.entries(money.byCat).sort((a, b) => b[1] - a[1]).map(([c, v]) => `${esc(c)} ${fmtMoney(v)}`).join(" · ");
-    const moneyTile = this._moneyTileHtml({ hasSales: money.sales.length > 0, yearIn: money.yearIn, yearSpent: money.yearSpent, catLine });
+    const moneyTile = this._moneyTileHtml({ sales: money.sales, spends: money.spends });
 
     const buyCfg = this._purchaseCfg(live);
     const saleCfg = this._saleCfg(live);

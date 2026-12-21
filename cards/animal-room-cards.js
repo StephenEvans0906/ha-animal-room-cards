@@ -617,13 +617,10 @@ class ReptileRoomCard extends RoomCardBase {
       });
     }
 
-    const catLine = Object.entries(spend.byCat).sort((a, b) => b[1] - a[1]).map(([c, v]) => `${esc(c)} ${fmtMoney(v)}`).join(" · ");
     const moneyTile = this._moneyTileHtml({
-      hasSales: spend.sales.length > 0,
-      yearIn: spend.yearIn,
-      yearSpent: spend.year,
-      extraStatsHtml: `<div><div class="muted small">Food Rate</div><div class="big">≈${fmtMoney(costMo)}/mo</div></div>`,
-      catLine: catLine || "No purchases logged yet",
+      sales: spend.moneySales,
+      spends: spend.moneySpends,
+      extraStatsHtml: `<div><span class="muted small">Food Rate</span> <span class="big">≈${fmtMoney(costMo)}/mo</span></div>`,
     });
 
     this.shadowRoot.innerHTML = `<style>${STYLE}${this.THEME || ""}${this._styleExtra()}</style><ha-card>
@@ -3147,7 +3144,7 @@ class FishRoomCard extends RoomCardBase {
           // only the entry's neighbourhood is drawn, not the whole history of the tank
           const pos = t.logs.length - 1 - t.logs.findIndex((x) => x.uid === le);
           Object.assign(s, reset, { open: uid, recentFocus: pos >= 12 ? le : null });
-        } else if (el.dataset.smoney) Object.assign(s, reset, { open: null, modal: "money", moneySaleN: 9999, moneyBuyN: 9999 });
+        } else if (el.dataset.smoney) { Object.assign(s, reset, { open: null, modal: "money" }); const it = (this._model().logs || []).find((x) => x.uid === le); this._moneyFocusOn(it && it._d, !!(it && it._d && it._d.type === "sale")); Object.assign(s, { moneySaleN: 9999, moneyBuyN: 9999 }); }
         else Object.assign(s, { editLog: le, editLogEid: F_LOG, confirmDel: null }, { modal: "search" }); // General entry: edited in the Search popup itself
         Object.assign(s, { editLog: le, editLogEid: F_LOG });
         this._skipLe = true;
@@ -3280,8 +3277,6 @@ class FishRoomCard extends RoomCardBase {
     // sample tanks (added by the app's Try Sample Tanks) get a slim banner with a way to clear them
     const sampleBanner = tanks.some((t) => t.sample === true) ? `<div class="banner" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>You're looking at sample tanks.</span><button class="primary alt small" id="clearsamples">Clear Samples</button></div>` : "";
     const plannedHtml = planned.length ? `${this._sect("Planned", { major: true })}<div class="grid">${planned.map((t) => this._tile(t)).join("")}</div>` : "";
-    const catTxt = (o) => Object.entries(o).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).map(([c, v]) => `${esc(c)} ${fmtMoney(v)}`).join(" · ");
-    const catLine = [[money.soldByCat, "Sold"], [money.byCat, "Spent"]].filter(([o]) => Object.values(o).some((v) => v)).map(([o, k]) => `${k}: ${catTxt(o)}`).join("<br>");
     // the big money numbers: Auto = once anything has been sold; otherwise a slim Money line (the switch is in the Money popup)
     const today = todayStr(), lastYr = String(+today.slice(0, 4) - 1), prevIn = sales.filter((l) => String(l._d.date || "").startsWith(lastYr)).reduce((a, l) => a + (+l._d.price || 0), 0);
     const prevSpent = money.moneySpends.filter((e) => String(e.date || "").startsWith(lastYr)).reduce((a, e) => a + (+e.price || 0), 0);
@@ -3289,7 +3284,7 @@ class FishRoomCard extends RoomCardBase {
     // Auto: big once something was sold this year (in January, last year too, so its totals show)
     const soldIn = (y) => sales.some((l) => String(l._d.date || "").startsWith(y));
     const mPref = this._moneyPref(), bigMoney = mPref === "show" || (mPref === "auto" && (soldIn(today.slice(0, 4)) || (today.slice(5, 7) === "01" && soldIn(lastYr))));
-    const moneyHtml = this._moneyTileHtml({ hasSales: sales.length > 0, yearIn: money.year, yearSpent: money.spentYear, catLine, hasActivity: money.hasYearActivity, slim: !bigMoney, noteLine });
+    const moneyHtml = this._moneyTileHtml({ sales: money.moneySales, spends: money.moneySpends, hasActivity: money.hasYearActivity, slim: !bigMoney, noteLine });
 
     const supRows = supplies.map((x) => {
       const flag = [x.low ? "Low" : "", x.expired ? `Expired ${prettyShort(x.exp)}` : x.exp ? `Expires ${prettyShort(x.exp)}` : ""].filter(Boolean).join(" · ");

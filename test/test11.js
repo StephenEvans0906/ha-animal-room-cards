@@ -87,10 +87,11 @@ function parseLeadingMoney(s) {
 }
 
 function getAllTimeSpent(root) {
-  const kvs = [...root.querySelectorAll(".modal .kv")];
-  const row = kvs.find((el) => txt(el.querySelector("span")) === "All Time Spent");
-  assert.ok(row, "All time spent row must exist");
-  return parseLeadingMoney(txt(row.querySelectorAll("span")[1]));
+  // the summary row of the Money popup (All Time picked): In · Spent · Net
+  assert.ok(root.querySelector('[data-mper="all"]').classList.contains("on"), "All Time picked");
+  const cell = root.querySelectorAll(".modal .msum > div")[1];
+  assert.ok(cell && txt(cell.querySelector(".muted")) === "Spent", "Spent in the summary row");
+  return parseLeadingMoney(txt(cell.querySelector(".big")));
 }
 
 async function run() {
@@ -131,6 +132,7 @@ async function run() {
 
     // 1a. Money modal Every Purchase lines
     r.getElementById("moneyopen").click(); await tick();
+    r.querySelector('[data-mper="all"]').click(); await tick(); r.querySelector('[data-mtab="buys"]').click(); await tick();
     const moneyLines = [...r.querySelectorAll(".modal .logline")].map((el) => txt(el.querySelector("div > div")));
     assert.ok(moneyLines.includes("Dec 2 · Freezer · Bought 40 Small Rats · $98.80"), `Missing plural freezer buy: ${moneyLines.join(" | ")}`);
     assert.ok(moneyLines.includes("Dec 3 · Freezer · Bought 1 Small Rat · $2.50"), `Missing singular freezer buy: ${moneyLines.join(" | ")}`);
@@ -226,6 +228,7 @@ async function run() {
     const r = card.shadowRoot;
 
     r.getElementById("moneyopen").click(); await tick();
+    r.querySelector('[data-mper="all"]').click(); await tick(); r.querySelector('[data-mtab="entity"]').click(); await tick();
     const allSpent = getAllTimeSpent(r);
     assert.strictEqual(allSpent, 175, "All Time Spent = 40+90+15+12+8+10 = 175");
 
@@ -279,6 +282,7 @@ async function run() {
     const r = card.shadowRoot;
 
     r.getElementById("moneyopen").click(); await tick();
+    r.querySelector('[data-mper="all"]').click(); await tick(); r.querySelector('[data-mtab="entity"]').click(); await tick();
     const allSpent = getAllTimeSpent(r);
     assert.strictEqual(allSpent, 20);
 
@@ -317,6 +321,7 @@ async function run() {
     const r = card.shadowRoot;
 
     r.getElementById("moneyopen").click(); await tick();
+    r.querySelector('[data-mper="all"]').click(); await tick(); r.querySelector('[data-mtab="entity"]').click(); await tick();
     const allSpent = getAllTimeSpent(r);
     assert.strictEqual(allSpent, 25);
 

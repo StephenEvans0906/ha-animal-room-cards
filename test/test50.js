@@ -323,7 +323,8 @@ const NOISE = /NaN|undefined|\[object Object\]|Infinity|Invalid Date/;
     const hx = await boot({ tanks: TANKS(), log: [lg("w1", { tankId: "r", type: "count", count: 42 }, 1), lg("w2", { tankId: "r", type: "count", what: "Blue Dream", count: 50 }, 2), lg("w3", { tankId: "r", type: "count", what: "Nerite Snail", count: 4 }, 3)] });
     assert.strictEqual(hx.card._model().tanks.find((t) => t.id === "r").est, 50);
     // Money tile: money in and money out are on separate lines, never added under one label
-    const mt = h.$("moneyopen").innerHTML; assert.ok(mt.includes("Sold: Shrimp $100") && mt.includes("Spent: Shrimp $30 · Supplies $8"), mt); assert.ok(!mt.includes("$130"), mt);
+    const mt = h.$("moneyopen").innerHTML, mm = h.card._model().money, tt = h.w.ARC.MONEY.tile(mm.moneySales, mm.moneySpends, h.w.ARC.todayStr());
+    assert.ok(!/Sold:|Spent:/.test(mt) && mt.includes("This Month") && mt.includes("This Year") && mt.includes(h.w.ARC.fmtMoney(tt.year.in)) && mt.includes(h.w.ARC.fmtMoney(tt.year.spent)), mt); assert.ok(!mt.includes("$130"), mt);
     const m = h.card._model().money; assert.deepStrictEqual(P(J(m.soldByCat)), { Shrimp: 100 }); assert.deepStrictEqual(P(J(m.byCat)), { Shrimp: 30, Supplies: 8 });
     // the heading says what the list is: every entry with no tank
     const heads = [...h.R.querySelectorAll("ha-card .sect2")].map((x) => x.textContent.trim());

@@ -39,7 +39,7 @@ const DATA = { "todo.fish_tanks": tanks, "todo.fish_log": log, "todo.fish_notes"
     assert.ok(/\.row2 \{[^}]*flex-wrap: wrap/.test(style) && /\.row2 button \{ flex: 0 1 auto; max-width: 100%; \}/.test(style), "N4: .row2 buttons wrap/shrink");
     assert.ok(/\.row2 > label \{ display: flex; flex-direction: column; justify-content: space-between; min-width: min\(100%, calc\(8ch \+ 22px\)\); \}/.test(style), "R1 10b: side-by-side inputs line up when a label wraps");
     assert.ok(/\.kv > span:first-child \{[^}]*nowrap/.test(style) && !/\.kv span:first-child \{[^}]*nowrap/.test(style), "N4: only the kv key is nowrap, not nested value spans");
-    assert.ok(/@media \(max-width: 480px\) \{ \.kv\.kv-stack \{ flex-direction: column;/.test(style) && SHARED.includes('<div class="kv kv-stack">'), "R1: Money By Tank rows all stack the same way on a phone");
+    assert.ok(/\.mrow \{ display: grid;/.test(style) && SHARED.includes('<div class="mrow">'), "R1: Money breakdown rows share one grid (name, In, Spent, Net) on a phone");
     assert.ok(/\.sect2 > button \{ white-space: normal; margin-left: auto; max-width: 100%; \}/.test(style), "section heading buttons drop under the heading instead of squeezing");
     const theme = ARC.slice(ARC.indexOf("const F_THEME = `"));
     assert.ok(/\.modal \{ container-type: inline-size; \}/.test(theme), "fish popups are size containers");
@@ -72,19 +72,22 @@ const DATA = { "todo.fish_tanks": tanks, "todo.fish_log": log, "todo.fish_notes"
     assert.ok(/^🧽 FX4, Wave Pump \+2 /.test(chip), "N7: gear chip lists 2 names then +N: " + chip);
     r.getElementById("moneyopen").click();
     const lines = () => r.querySelectorAll(".modal .logline").length;
-    assert.strictEqual(lines(), 40, "Money shows the newest 20 sales + 20 purchases");
-    assert.ok(r.getElementById("salemore") && r.getElementById("buymore"), "Show More buttons for both lists");
+    r.querySelector('[data-mper="all"]').click(); r.querySelector('[data-mtab="sales"]').click();
+    assert.strictEqual(lines(), 20, "Money shows the newest 20 sales");
+    assert.ok(r.getElementById("salemore") && !r.getElementById("buymore"), "Show More on the list shown");
     assert.ok(r.querySelector(".modal").textContent.includes("Showing the newest 20 of 25"), "says how many are shown");
     assert.strictEqual(r.getElementById("salemore").textContent, "Show More", "Title Case label");
     const monthSum = [...r.querySelectorAll(".modal .sect")].map((e) => e.textContent).find((t) => /October 2026/.test(t));
     assert.ok(monthSum && monthSum.includes("$50"), "a month cut by the cap still totals every sale in it: " + monthSum);
     r.getElementById("salemore").click();
-    assert.strictEqual(lines(), 45, "Show More on sales shows the rest");
-    assert.ok(!r.getElementById("salemore") && r.getElementById("buymore"), "sales button gone, purchases button stays");
+    assert.strictEqual(lines(), 25, "Show More on sales shows the rest");
+    assert.ok(!r.getElementById("salemore"), "sales button gone");
+    r.querySelector('[data-mtab="buys"]').click();
+    assert.strictEqual(lines(), 20, "the newest 20 purchases"); assert.ok(r.getElementById("buymore"), "purchases Show More");
     r.getElementById("buymore").click();
-    assert.strictEqual(lines(), 50, "Show More on purchases shows the rest");
-    r.getElementById("close").click(); r.getElementById("moneyopen").click();
-    assert.strictEqual(lines(), 40, "reopening Money starts at 20 again");
+    assert.strictEqual(lines(), 25, "Show More on purchases shows the rest");
+    r.getElementById("close").click(); r.getElementById("moneyopen").click(); r.querySelector('[data-mper="all"]').click(); r.querySelector('[data-mtab="buys"]').click();
+    assert.strictEqual(lines(), 20, "reopening Money starts at 20 again");
     F.remove();
   }
 
