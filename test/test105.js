@@ -71,35 +71,45 @@ const css = (h) => [...h.R.querySelectorAll("style")].map((x) => x.textContent).
     assert.ok(h.R.querySelector("#ov [data-mentry]") && !h.R.querySelector("#ov .mbody [data-editlog], #ov .mbody [data-del]"), "no ✏️ / ✕ on the rows");
     const row = (w) => [...h.R.querySelectorAll("#ov [data-mentry]")].find((x) => x.textContent.includes(w));
     assert.strictEqual(row("Cherry Shrimp").tagName, "BUTTON");
+    assert.strictEqual(row("Cherry Shrimp").getAttribute("aria-expanded"), "false");
     row("Cherry Shrimp").focus(); row("Cherry Shrimp").click(); await tick();
-    const sheet = h.$("mentryback"); assert.ok(sheet, "the sheet opens");
-    assert.strictEqual(sheet.querySelector('[role="dialog"]').getAttribute("aria-modal"), "true");
+    // the details open right under the row, in the list (they scroll with it: not a fixed sheet)
+    const sheet = h.$("mentry"); assert.ok(sheet, "the details open");
+    assert.strictEqual(row("Cherry Shrimp").nextElementSibling, sheet, "right under its row");
+    assert.ok(sheet.closest(".mbody") && !h.R.querySelector(".mentryback") && !/\.mentry \{[^}]*position: fixed/.test(css(h)), "inline");
+    assert.strictEqual(row("Cherry Shrimp").getAttribute("aria-expanded"), "true"); assert.strictEqual(row("Cherry Shrimp").getAttribute("aria-controls"), "mentry");
     const kv = Object.fromEntries([...sheet.querySelectorAll(".kv")].map((k) => [sq(k.children[0].textContent), sq(k.children[1].textContent)]));
     assert.deepStrictEqual(kv, { Date: "Mon, Dec 14", Tank: "Rack A", Category: "Shrimp", "How Many": "5", Each: "$12", Buyer: "Jamie · Bought 2 Times", Platform: "fb", Fees: "$6 · You Kept $54", Note: "Porch pickup" });
     assert.ok(sq(sheet.querySelector(".mentryamt").textContent) === "Sale +$60");
-    assert.strictEqual(h.R.activeElement, h.$("mentryclose"), "focus in the sheet");
-    await h.tap("#mentryclose"); assert.ok(!h.$("mentryback")); assert.strictEqual(h.R.activeElement && h.R.activeElement.dataset.mentry, row("Cherry Shrimp").dataset.mentry, "focus back on the row");
-    // the backdrop closes it too
-    await h.tap("#ov [data-mentry]"); h.$("mentryback").dispatchEvent(new h.w.MouseEvent("click", { bubbles: true })); await tick(); assert.ok(!h.$("mentryback"));
+    assert.strictEqual(h.R.activeElement && h.R.activeElement.dataset.mentry, row("Cherry Shrimp").dataset.mentry, "focus stays on the row");
+    // tapping another row moves the details there (one at a time); tapping it again closes them
+    row("Canister Filter").click(); await tick();
+    assert.strictEqual(row("Canister Filter").nextElementSibling, h.$("mentry")); assert.strictEqual(row("Cherry Shrimp").getAttribute("aria-expanded"), "false");
+    assert.strictEqual(h.R.querySelectorAll("#mentry").length, 1);
+    row("Canister Filter").click(); await tick(); assert.ok(!h.$("mentry") && row("Canister Filter").getAttribute("aria-expanded") === "false", "closed again");
+    // it stays open while the popup redraws
+    row("Cherry Shrimp").click(); await tick(); h.card._render(); await tick(); assert.ok(h.$("mentry") && row("Cherry Shrimp").nextElementSibling === h.$("mentry"));
     // Edit: the usual Edit Entry, in the row
     row("Java Moss").click(); await tick(); await h.tap("#mentryedit");
-    assert.ok(!h.$("mentryback") && h.R.querySelector("#ov .mbody .logedit #lesave"));
+    assert.ok(!h.$("mentry") && h.R.querySelector("#ov .mbody .logedit #lesave"));
     h.$("le_price").value = "15"; await h.tap("#lesave"); await tick(150); assert.ok(/Saved/.test(h.last()), h.last());
     // Delete: tap twice, with a toast; the first tap only arms it (and goes back after 5 seconds)
     row("Java Moss").click(); await tick(); await h.tap("#mentrydel");
-    assert.ok(h.$("mentryback") && h.$("mentrydel").textContent === "Tap Again To Delete" && h.$("mentrydel").classList.contains("on"));
+    assert.ok(h.$("mentry") && h.$("mentrydel").textContent === "Tap Again To Delete" && h.$("mentrydel").classList.contains("on"));
     h.card._tapTrusted = false; await h.tap("#mentrydel"); await tick(150);
-    assert.ok(/Deleted/.test(h.last()), h.last()); assert.ok(!h.$("mentryback") && !row("Java Moss"));
+    assert.ok(/Deleted/.test(h.last()), h.last()); assert.ok(!h.$("mentry") && !row("Java Moss"));
   }
 
   // ---------- 2. Purchase and Sale always in reach; 3. Group By on one line, with Item ----------
   {
     const h = await boot({ tanks: TANKS, log: LOG() });
     await h.tap("#moneyopen");
-    const foot = h.R.querySelector("#ov .mfoot");
-    assert.ok(foot && foot.querySelector("#moneybuy") && foot.querySelector("#moneysale"), "in the footer");
-    assert.strictEqual(foot, h.R.querySelector("#ov .modal").lastElementChild, "the last thing in the popup");
-    assert.ok(/\.mfoot \{ position: sticky; bottom: 0;/.test(css(h)), "sticks to the bottom");
+    // in the header, beside the title and left of ✕ (no floating footer)
+    const hb = h.R.querySelector("#ov .mhead .mhbtns");
+    assert.deepStrictEqual([...hb.children].map((b) => b.id), ["moneybuy", "moneysale", "close"]);
+    assert.strictEqual(h.$("moneybuy").getAttribute("aria-label"), "Purchase"); assert.strictEqual(sq(h.$("moneysale").textContent), "💵 Sale");
+    assert.ok(!h.R.querySelector(".mfoot") && !/position: sticky/.test(css(h).slice(css(h).indexOf(".mhbtns"))), "no sticky footer");
+    assert.ok(/@container \(max-width: 34ch\) \{ \.mhbtns \.mhl \{ display: none; \}/.test(css(h)), "icons only when there's little room");
     assert.strictEqual(h.R.querySelectorAll("#moneybuy").length, 1);
     await h.tap("#moneysale"); assert.ok(h.$("ssave"), "Sale opens");
     h.$("close").click(); await tick(); await h.tap("#moneyopen"); await h.tap("#moneybuy"); assert.ok(h.$("bsave"), "Purchase opens");
@@ -242,7 +252,8 @@ const css = (h) => [...h.R.querySelectorAll("style")].map((x) => x.textContent).
     const heater = rows.find((t) => t.includes("Heater")); assert.ok(heater.includes("Missing: Price · Category") && heater.includes("No Price"), heater);
     // an unpriced entry opens too, and its sheet says what's missing
     [...h.R.querySelectorAll("#ov .mbody [data-mentry]")].find((x) => x.textContent.includes("Heater")).click(); await tick();
-    assert.ok(h.$("mentryback").textContent.includes("Missing: Price · Category")); await h.tap("#mentryclose");
+    assert.ok(h.$("mentry").textContent.includes("Missing: Price · Category"));
+    [...h.R.querySelectorAll("#ov .mbody [data-mentry]")].find((x) => x.textContent.includes("Heater")).click(); await tick(); assert.ok(!h.$("mentry"));
     await h.tap("#mattnclear"); assert.ok(!h.$("mattnclear") && h.R.querySelectorAll("#ov .mbody [data-mentry]").length === 5, "back to all (an unpriced entry is only under Need A Look)");
     // a filter chip clears it too; a month with nothing to fix has no link
     await h.tap("#mattn"); await h.tap('[data-mtab="sales"]'); assert.ok(!h.$("mattnclear"));
@@ -251,9 +262,24 @@ const css = (h) => [...h.R.querySelectorAll("style")].map((x) => x.textContent).
     assert.deepStrictEqual(P(J(h.M.needs({ price: 5, cat: "Fish", isTrade: true }, true))), [], "a trade needs no How Many");
   }
 
+  // ---------- a row doesn't repeat the tank when it is the item's name; huge percents become dollars ----------
+  {
+    const T2 = [...TANKS, rec("Yellow Golden Back", { id: "ygb", name: "Yellow Golden Back", group: "Shrimp" })];
+    const h = await boot({ tanks: T2, log: [L({ type: "sale", date: "2026-12-02", tankId: "ygb", what: "yellow golden back ", count: 3, price: 15, cat: "Shrimp" }), L({ type: "sale", date: "2026-12-03", tankId: "ygb", what: "Snails", count: 3, price: 6, cat: "Snails" })] });
+    await h.tap("#moneyopen"); await h.tap('[data-mview]:not([aria-selected="true"])');
+    const subs = [...h.R.querySelectorAll("#ov .mi-sub")].map((x) => sq(x.textContent));
+    assert.ok(subs.some((t) => t === "3 × $5 = $15 · Dec 2"), "no tank when it is the name: " + subs.join(" | "));
+    assert.ok(subs.some((t) => t.includes("Dec 3 · Yellow Golden Back")), "the tank when it isn't");
+    const M = h.M;
+    assert.deepStrictEqual(P(J(M.change(535, 26.5, "in"))), { text: "↑ $508.50", cls: "pos" }, "1919%: dollars");
+    assert.deepStrictEqual(P(J(M.change(100, 10, "in"))), { text: "↑ 900%", cls: "pos" }, "900%: still a percent");
+    assert.deepStrictEqual(P(J(M.change(20, 1, "spent"))), { text: "↑ $19", cls: "neg" });
+    assert.deepStrictEqual(P(J(M.change(1, 30, "in"))), { text: "↓ 97%", cls: "neg" }, "a fall is at most 100%");
+  }
+
   // ---------- AGENTS.md ----------
   const ag = read("AGENTS.md");
-  assert.ok(/test105/.test(ag) && /`fee`/.test(ag) && /Need A Look/.test(ag) && /entry sheet/.test(ag));
+  assert.ok(/test105/.test(ag) && /`fee`/.test(ag) && /Need A Look/.test(ag) && /opens its details right under it/.test(ag) && !/entry sheet/.test(ag));
   console.log("test105 ok");
   process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

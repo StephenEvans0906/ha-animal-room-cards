@@ -328,7 +328,10 @@ const MONEY = {
     const up = c > p, cls = (kind === "spent" ? !up : up) ? "pos" : "neg";
     if (kind === "net") return { text: `${up ? "↑" : "↓"} ${fmtMoney(Math.abs(c - p))}`, cls };
     if (p === 0) return { text: "none", cls: "" };
-    return { text: `${up ? "↑" : "↓"} ${Math.round((Math.abs(c - p) / Math.abs(p)) * 100)}%`, cls };
+    // a huge percent ("↑ 1816%") says little: over 999% (or the one before under 5% of this one) the dollars instead
+    const pct = Math.round((Math.abs(c - p) / Math.abs(p)) * 100);
+    if (pct > 999 || Math.abs(p) < 0.05 * Math.abs(c)) return { text: `${up ? "↑" : "↓"} ${fmtMoney(Math.round(Math.abs(c - p) * 100) / 100)}`, cls };
+    return { text: `${up ? "↑" : "↓"} ${pct}%`, cls };
   },
   // "5 × $6.50 = $32.50" for a total price over several (≈ when the unit price isn't a whole number of cents)
   unitText(price, qty) {
@@ -758,7 +761,8 @@ class RoomCardBase extends HTMLElement {
     this._render();
   }
   // one Money entry as a row: a coloured dot (green Sale, orange Purchase, blue Trade), name, "5 × $6.50 = $32.50", date,
-  // tank, To / From, platform; the amount. Tapping it opens the entry sheet (details, Edit, Delete).
+  // tank (not when it's the item's own name), To / From, platform; the amount. Tapping it opens its details right under it
+  // (every field, Edit, Delete); tapping it again closes them. One open at a time.
   _moneyItemHtml({ e, sale }, eid, by, needs = false) {
     const s = this._state, it = (e && e.item) || {};
     try {
@@ -769,10 +773,12 @@ class RoomCardBase extends HTMLElement {
       const kind = sale ? (e.isTrade ? "trade" : "in") : "out", kindName = sale ? (e.isTrade ? "Trade" : "Sale") : "Purchase";
       const src = sale ? "" : MONEY.sellerOf(e), plat = String(e.platform || d.platform || "").trim(), fee = sale ? MONEY.feeOf(e) : 0;
       const who = by === "buyer" ? "" : sale ? (e.buyer ? `To ${e.buyer}` : "") : src ? `From ${src}` : "";
-      const sub = [unit, e.date ? prettyIn(e.date) : "Undated", by !== "entity" ? e.entity : "", who, by !== "platform" ? plat : "", fee ? `Fees ${fmtMoney(fee)}` : ""].filter(Boolean).join(" · ");
+      const sameName = MONEY.fold(String(e.entity || "").trim()) === MONEY.fold(String(e.what || "").trim());
+      const sub = [unit, e.date ? prettyIn(e.date) : "Undated", by !== "entity" && !sameName ? e.entity : "", who, by !== "platform" ? plat : "", fee ? `Fees ${fmtMoney(fee)}` : ""].filter(Boolean).join(" · ");
       const amt = e.noPrice ? "No Price" : sale ? `+${fmtMoney(e.price)}` : `−${fmtMoney(e.price)}`;
       const miss = needs ? MONEY.needs(e, sale) : [];
-      return `<button class="logline mitem" data-mentry="${esc(it.uid)}"><span class="mdot2 ${kind}" aria-hidden="true"></span><span class="mi-main"><span class="mi1"><span class="mkind msr">${kindName}: </span><b>${esc(what)}</b></span><span class="muted small mi-sub">${esc(sub)}</span>${d.note ? `<span class="muted small mi-sub">${esc(this._noteShown(d.note))}</span>` : ""}${miss.length ? `<span class="small warnc mi-sub mi-miss">Missing: ${miss.join(" · ")}</span>` : ""}</span><span class="mamt ${e.noPrice ? "muted" : sale ? "inc" : "outc"}">${amt}</span></button>`;
+      const open = s.moneyEntry === it.uid, ctx = this._moneyCtx || {};
+      return `<button class="logline mitem${open ? " open" : ""}" data-mentry="${esc(it.uid)}" aria-expanded="${open}"${open ? ` aria-controls="mentry"` : ""}><span class="mdot2 ${kind}" aria-hidden="true"></span><span class="mi-main"><span class="mi1"><span class="mkind msr">${kindName}: </span><b>${esc(what)}</b></span><span class="muted small mi-sub">${esc(sub)}</span>${d.note ? `<span class="muted small mi-sub">${esc(this._noteShown(d.note))}</span>` : ""}${miss.length ? `<span class="small warnc mi-sub mi-miss">Missing: ${miss.join(" · ")}</span>` : ""}</span><span class="mamt ${e.noPrice ? "muted" : sale ? "inc" : "outc"}">${amt}</span></button>${open ? this._moneyEntryHtml({ e, sale }, eid, ctx.entityLabel || "Tank", ctx.sales || []) : ""}`;
     } catch (err) { return `<div class="logline mitem"><div class="bad">⚠️ Can't Show This One</div></div>`; }
   }
   // the entries behind one breakdown row, newest first (10, then Show More); each opens the entry sheet
@@ -782,7 +788,7 @@ class RoomCardBase extends HTMLElement {
     const more = list.length > nn ? `<div class="muted small" style="margin-top:8px">Showing the newest ${nn} of ${list.length}</div><button class="primary alt wide" data-mgmore="${esc(key)}" style="min-height:44px;margin-top:6px">Show More</button>` : "";
     return `<div class="mdrill" id="${id}" role="group" aria-label="${esc(name)} Entries">${items || `<div class="muted small">Nothing Logged</div>`}${more}</div>`;
   }
-  // the entry sheet: every detail of one sale or purchase, with Edit (the usual Edit Entry) and Delete (tap twice)
+  // an entry's details, under its row: every field, with Edit (the usual Edit Entry) and Delete (tap twice)
   _moneyEntryHtml({ e, sale }, eid, entityLabel, sales) {
     const s = this._state, it = e.item || {}, d = it._d || parse(it.description) || {};
     const qty = MONEY.qtyOf(e), fee = sale ? MONEY.feeOf(e) : 0;
@@ -804,13 +810,12 @@ class RoomCardBase extends HTMLElement {
     ].filter(([, v]) => v);
     const conf = s.confirmDel === it.uid;
     const amt = e.noPrice ? "No Price" : `${sale ? "+" : "−"}${fmtMoney(e.price)}`;
-    return `<div class="mentryback" id="mentryback"><div class="mentry" role="dialog" aria-modal="true" aria-labelledby="mentryt">
-      <div class="mhead"><div class="mentryt" id="mentryt" tabindex="-1" role="heading" aria-level="3"><span class="mdot2 ${kind}" aria-hidden="true"></span>${esc(e.what || it.summary || kindName)}</div><button class="x" id="mentryclose" aria-label="Close">✕</button></div>
+    return `<div class="mentry" id="mentry" role="region" aria-label="${esc(e.what || it.summary || kindName)} Details">
       <div class="mentryamt"><span class="muted">${kindName}</span> <span class="big ${e.noPrice ? "muted" : sale ? "inc" : "outc"}">${amt}</span></div>
       ${miss.length ? `<div class="small warnc" style="margin:4px 0">Missing: ${miss.join(" · ")}</div>` : ""}
       ${rows.map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join("")}
       <div class="mentrybtns"><button class="primary alt" id="mentryedit" data-uid="${esc(it.uid)}" data-eid="${esc(eid)}">✏️ Edit</button><button class="primary alt mentrydel${conf ? " on" : ""}" id="mentrydel" data-uid="${esc(it.uid)}" data-eid="${esc(eid)}" data-label="${esc(it.summary || "")}">${conf ? "Tap Again To Delete" : "🗑️ Delete"}</button></div>
-    </div></div>`;
+    </div>`;
   }
   // hasSource: the card's Purchase form has a From field (Who then lists purchases too)
   // richItems: Transactions drawn as Money rows (dot, unit price, who, platform) that open the entry sheet; otherwise as the
@@ -818,6 +823,9 @@ class RoomCardBase extends HTMLElement {
   _moneyModalHtml({ logEid, logOpts, entityLabel, sales = [], spends = [], unpriced = [], extraKvs = [], byHtml, footHtml = "", hasSource = false, richItems = false }) {
     const s = this._state, today = todayStr(), yr = today.slice(0, 4);
     const pro = this._proYears();
+    // what an open row's details need (the entity's name, all sales for "Bought N Times"); an entry gone since is closed
+    this._moneyCtx = { entityLabel, sales };
+    if (s.moneyEntry && ![...sales, ...spends, ...unpriced].some((x) => x.item && x.item.uid === s.moneyEntry)) s.moneyEntry = null;
     const per = MONEY.valid(s.moneyPer) ? s.moneyPer : MONEY.preset("thisMonth", today);
     const locked = !pro && !MONEY.free(per, today);
     const perLabel = MONEY.label(per);
@@ -955,20 +963,11 @@ class RoomCardBase extends HTMLElement {
       bodyHtml = `${search}${list.length ? listHtml : `<div class="muted" style="margin-top:8px">${q.trim() ? `No ${what} Match “${esc(q.trim())}”` : none}</div>`}${this._moreHtml(moreId, n, list.length)}`;
     }
 
-    // the entry sheet (a row was tapped); gone once its entry is (deleted here or elsewhere)
-    const uidOf = (x) => x.item && x.item.uid;
-    const entry = s.moneyEntry ? (sales.find((x) => uidOf(x) === s.moneyEntry) && { e: sales.find((x) => uidOf(x) === s.moneyEntry), sale: true })
-      || (spends.find((x) => uidOf(x) === s.moneyEntry) && { e: spends.find((x) => uidOf(x) === s.moneyEntry), sale: false })
-      || (unpriced.find((x) => uidOf(x) === s.moneyEntry) && { e: unpriced.find((x) => uidOf(x) === s.moneyEntry), sale: !!unpriced.find((x) => uidOf(x) === s.moneyEntry).sale }) : null;
-    if (s.moneyEntry && !entry) s.moneyEntry = null;
-    const entryHtml = entry && !s.editLog ? this._moneyEntryHtml(entry, logEid, entityLabel, sales) : "";
-
-    // Purchase and Sale stay in reach: a footer that sticks to the bottom of the screen while the popup scrolls
-    return `<div class="overlay" id="ov"><div class="modal mmodal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Money</div><button class="x" id="close" aria-label="Close">✕</button></div>
+    // Purchase and Sale sit in the header, beside the title, so they are there whenever the popup opens
+    return `<div class="overlay" id="ov"><div class="modal mmodal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Money</div><div class="mhbtns"><button class="primary alt small" id="moneybuy" aria-label="Purchase">🧾<span class="mhl"> Purchase</span></button><button class="primary alt small" id="moneysale" aria-label="Sale">💵<span class="mhl"> Sale</span></button><button class="x" id="close" aria-label="Close">✕</button></div></div>
       ${perHtml}${locked ? lockHtml : sumHtml}${chartHtml}${tabsHtml}<div class="mbody" role="tabpanel">${bodyHtml}</div>
       ${footHtml}
-      <div class="mfoot"><button class="primary alt" id="moneybuy">🧾 Purchase</button><button class="primary alt" id="moneysale">💵 Sale</button></div>
-    </div>${entryHtml}</div>`;
+    </div></div>`;
   }
 
   // an optional text box with earlier values offered (a datalist): Platform on a sale, From on a purchase
@@ -1498,11 +1497,8 @@ class RoomCardBase extends HTMLElement {
       // Need A Look: Transactions with only the entries missing something; the chip puts the list back
       r.getElementById("mattn")?.addEventListener("click", () => { Object.assign(s, { moneyAttn: true, moneyTab: "txn", moneyFilter: "txn", moneyQ: "", moneyTxnN: 20 }); this._wantFocus = { sel: "#mattnclear", at: Date.now() }; this._render(); });
       r.getElementById("mattnclear")?.addEventListener("click", () => { s.moneyAttn = false; this._render(); });
-      // a row opens the entry sheet; ✕, the backdrop or Edit closes it (focus goes back to the row)
-      const closeEntry = () => { const uid = s.moneyEntry; Object.assign(s, { moneyEntry: null, confirmDel: null }); this._wantFocus = { sel: `[data-mentry="${String(uid).replace(/["\\]/g, "\\$&")}"]`, at: Date.now() }; this._render(); };
-      r.querySelectorAll("[data-mentry]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { moneyEntry: el.dataset.mentry, confirmDel: null }); this._wantFocus = { sel: "#mentryclose", at: Date.now() }; this._render(); }));
-      r.getElementById("mentryclose")?.addEventListener("click", closeEntry);
-      r.getElementById("mentryback")?.addEventListener("click", (e) => { if (e.target === e.currentTarget) closeEntry(); });
+      // a row opens its details under it; tapping it again closes them (one open at a time)
+      r.querySelectorAll("[data-mentry]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { moneyEntry: s.moneyEntry === el.dataset.mentry ? null : el.dataset.mentry, confirmDel: null }); this._render(); }));
       r.getElementById("mentryedit")?.addEventListener("click", (e) => { const b = e.currentTarget; Object.assign(s, { moneyEntry: null, editLog: b.dataset.uid, editLogEid: b.dataset.eid, confirmDel: null }); this._skipLe = true; this._wantFocus = { sel: ".logedit input, .logedit select", at: Date.now() }; this._render(); });
       r.getElementById("mentrydel")?.addEventListener("click", (e) => {
         const b = e.currentTarget, uid = b.dataset.uid;
@@ -1756,14 +1752,16 @@ button.mitem:hover { background-color: var(--secondary-background-color); }
 .msubtabs.mseg > .mchip { flex: 1 1 0; min-width: 0; margin: 0; border: 0; border-left: 1px solid var(--divider-color); border-radius: 0; padding: 4px 2px; font-size: .8em; font-weight: 500; letter-spacing: -.01em; min-height: 38px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .msubtabs.mseg > .mchip:first-child { border-left: 0; }
 .mattnchip { white-space: nowrap; }
-/* Purchase and Sale stick to the bottom of the screen while the Money popup scrolls */
-.mfoot { position: sticky; bottom: 0; z-index: 2; display: flex; gap: 8px; margin: 14px -16px -16px; padding: 10px 16px; background: var(--card-background-color, #1c1c1c); border-top: 1px solid var(--divider-color); border-radius: 0 0 16px 16px; }
-.mfoot > button { flex: 1 1 0; min-height: 44px; }
-/* the entry sheet: rises from the bottom on a phone, a small centred card on a wide screen */
-.mentryback { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; }
-.mentry { box-sizing: border-box; width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); border-radius: 16px 16px 0 0; background: var(--card-background-color, #1c1c1c); color: var(--primary-text-color); box-shadow: 0 -6px 24px rgba(0,0,0,.35); }
-@media (min-width: 600px) { .mentryback { align-items: center; } .mentry { border-radius: 16px; } }
-.mentryt { display: flex; align-items: center; gap: 8px; font-size: 1.15em; font-weight: 700; overflow-wrap: anywhere; min-width: 0; }
+/* Purchase and Sale in the Money header, beside the title */
+.mmodal > .mhead { flex-wrap: wrap; row-gap: 6px; }
+.mmodal > .mhead > .mtitle { flex: 1 1 auto; }
+.mhbtns { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; margin-left: auto; max-width: 100%; }
+.mhbtns > .primary { min-height: 36px; padding: 4px 10px; font-size: .85em; white-space: nowrap; }
+/* little room (a narrow popup or large text): just the icons (each button keeps its name for screen readers) */
+@container (max-width: 34ch) { .mhbtns .mhl { display: none; } .mhbtns > .primary { padding: 4px 9px; } }
+/* an entry's details, under its row in the list */
+button.mitem.open { background-color: var(--secondary-background-color); border-bottom-color: transparent; }
+.mentry { margin: 0 0 6px; padding: 8px 12px 12px; border-radius: 0 0 12px 12px; background: var(--secondary-background-color); border-bottom: 1px solid var(--divider-color); }
 .mentryamt { display: flex; justify-content: space-between; align-items: baseline; margin: 6px 0 8px; font-variant-numeric: tabular-nums; }
 .mentrybtns { display: flex; gap: 8px; margin-top: 14px; } .mentrybtns > button { flex: 1 1 0; min-height: 44px; }
 .mentrydel.on { border-color: var(--error-color, #db4437); color: var(--error-color, #db4437); }

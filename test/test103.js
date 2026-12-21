@@ -153,8 +153,8 @@ const items = (h, key) => [...drill(h, key).querySelectorAll(".mitem")].map((x) 
     await h.tap("#moneyopen"); await h.tap('[data-mper="thisYear"]'); await h.tap('[data-mtab="cat"]');
     row(h, "Shrimp").click(); await tick();
     // a row opens the entry sheet; Edit there opens the editor in the row
-    await h.tap("#ov .mdrill [data-mentry]"); assert.ok(h.$("mentryback"), "the entry sheet");
-    await h.tap("#mentryedit"); assert.ok(!h.$("mentryback"), "the sheet closes for the editor");
+    await h.tap("#ov .mdrill [data-mentry]"); assert.ok(h.R.querySelector(".mdrill #mentry"), "its details open under it, in the drill-down");
+    await h.tap("#mentryedit"); assert.ok(!h.$("mentry"), "the details close for the editor");
     assert.ok(drill(h, "Shrimp").querySelector(".logedit #le_price"), "the editor opens inside the row");
     h.$("le_price").value = "70"; await h.tap("#lesave"); await tick(150);
     assert.ok(/Saved/.test(h.last()), h.last());
@@ -165,7 +165,7 @@ const items = (h, key) => [...drill(h, key).querySelectorAll(".mitem")].map((x) 
     const uid = drill(h, "Shrimp").querySelectorAll("[data-mentry]")[1].dataset.mentry;
     await h.tap(`#ov .mdrill [data-mentry="${uid}"]`); await h.tap("#mentrydel"); assert.ok(h.$("mentrydel").textContent.includes("Tap Again To Delete"));
     h.card._tapTrusted = false; await h.tap("#mentrydel"); await tick(150);
-    assert.ok(!h.$("mentryback"), "the sheet goes with the entry");
+    assert.ok(!h.$("mentry"), "the details go with the entry");
     assert.ok(/Deleted/.test(h.last()), h.last());
     assert.strictEqual(row(h, "Shrimp").getAttribute("aria-expanded"), "true", "still open after the delete");
     assert.deepStrictEqual(items(h, "Shrimp").map((x) => x.amt), ["+$70", "+$30", "−$40"]);
