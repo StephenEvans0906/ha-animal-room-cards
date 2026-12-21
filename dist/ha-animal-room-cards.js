@@ -4320,6 +4320,8 @@ const csvCell = (v) => {
 };
 const BOM = "\uFEFF"; // at the start of a CSV file so Excel reads accents; left out of a Copy
 const toCsv = (rows) => rows.map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+// the kinds a Filter Clean (and Last Filter Clean) counts, as script.fish_log and the app's rules do
+const FILTER_KINDS = ["canister", "sponge", "hob"];
 const GEAR_KINDS = ["canister", "hob", "sponge", "co2", "chiller", "wavemaker", "airpump", "heater", "light", "other"];
 const GEAR_DAYS = { canister: 60, hob: 30, sponge: 90, co2: 30, chiller: 90, wavemaker: 90, airpump: 180 };
 const F_GROUPS = ["Fish", "Amphibian", "Invert", "Shrimp", "Other"];
@@ -4858,6 +4860,15 @@ class FishRoomCard extends RoomCardBase {
         return { ...g, next, left, late: left != null && left < 0, due: left === 0, never };
       });
       const gearDue = gear.filter((g) => g.late || g.due);
+      // Last Filter Clean: the newest of the Filter Clean entries and the filters' own Last Cleaned dates (set in Edit Tank or
+      // by ✓ Cleaned / Home Assistant without an entry); filters are the kinds a Filter Clean counts (canister, sponge, HOB),
+      // not a chiller or a light
+      const filterLast = (() => {
+        const lf = lastFilter ? { date: lastFilter._d.date, what: lastFilter._d.what || "" } : null;
+        const g = gear.filter((x) => FILTER_KINDS.includes(x.kind) && realDate(x.last) && x.last <= today).sort((a, b) => String(b.last).localeCompare(String(a.last)))[0];
+        const lg = g ? { date: g.last, what: g.name } : null;
+        return !lf ? lg : !lg ? lf : lg.date > lf.date ? lg : lf;
+      })();
       // water tests and regular doses with an "every" value: due like gear (never logged: `every` days after the tank's start)
       const dueOf = (every, lastD) => { const next = addDays(lastD || from0, every), left = next ? daysBetween(today, next) : null; return { next, left, late: left != null && left < 0, due: left === 0, never: !lastD }; };
       const testEvery = +t.testDays > 0 ? Math.min(+t.testDays, MAX_DAYS) : 0;
@@ -4943,7 +4954,7 @@ class FishRoomCard extends RoomCardBase {
         }
       }
       const doses = Array.isArray(t.doses) ? t.doses : [];
-      return { ...t, logs: mine, lastWc, lastFilter, status, statusText, nextWc, moltInfo, est, estFrom, berriedLast, health, gear, gearDue, testInfo, doseAll, doseDue, treats, treatRun, treatDone, qDays, quar, quarNext, quarLeft, quarDone, livestock, wp, tests, lastTest, latest, outRange, rising, lastFed, feedDays, fastDays, feedStatus, feedText, nextFeed, doses };
+      return { ...t, logs: mine, lastWc, lastFilter, filterLast, status, statusText, nextWc, moltInfo, est, estFrom, berriedLast, health, gear, gearDue, testInfo, doseAll, doseDue, treats, treatRun, treatDone, qDays, quar, quarNext, quarLeft, quarDone, livestock, wp, tests, lastTest, latest, outRange, rising, lastFed, feedDays, fastDays, feedStatus, feedText, nextFeed, doses };
     };
     // one tank that can't be worked out is still listed (as "Can't Show This One") and the others are unaffected
     const tanks = this._items(F_TANKS).filter((it) => it && typeof it === "object").map((it) => { try { return build(it); } catch (e) { return brokenTank(it); } });
@@ -6888,7 +6899,7 @@ class FishRoomCard extends RoomCardBase {
         : `<div class="quick three">${[20, 30, 50].map((p) => `<button class="qb" data-wc="${p}" aria-label="${p}% WC, Water Change" ${busy ? "disabled" : ""}>💧 ${p}% WC</button>`).join("")}</div>
         <div class="quick three"><button class="qb" data-feed="1" ${busy ? "disabled" : ""}>🍽️ Fed</button><button class="qb" data-test="1">📊 Test</button><button class="qb" data-ft="filter" ${busy ? "disabled" : ""}>🧽 Filter</button>${actPl.length ? `<button class="qb" data-trimform="1">✂️ Trim</button>` : `<button class="qb" data-ft="trim" ${busy ? "disabled" : ""}>✂️ Trim</button>`}<button class="qb" data-treat="1">💊 Treat</button>${t.doses.map((d, i) => `<button class="qb" data-dose="${i}" aria-label="Dosed ${esc(d.what)}" ${busy ? "disabled" : ""}>🧪 ${esc(d.what)}</button>`).join("")}${t.doses.length ? "" : `<button class="qb" data-doseform="1">🧪 Dosed</button>`}${molters.map((w) => `<button class="qb" data-molt="${esc(w)}" aria-label="${esc(w)} Molted" ${busy ? "disabled" : ""}>🦐 ${molters.length === 1 ? "Molted" : esc(w)}</button>`).join("")}</div>${treatHtml}`;
       const statusHtml = `<div class="kv"><span>Last Water Change</span><span>${t.lastWc ? `${pretty(t.lastWc._d.date)}${t.lastWc._d.pct ? ` · ${esc(t.lastWc._d.pct)}%` : ""}` : "—"}</span></div>
-        <div class="kv"><span>Last Filter Clean</span><span>${t.lastFilter ? `${pretty(t.lastFilter._d.date)}${t.lastFilter._d.what ? ` · ${esc(t.lastFilter._d.what)}` : ""}` : "—"}</span></div>
+        <div class="kv"><span>Last Filter Clean</span><span>${t.filterLast ? `${pretty(t.filterLast.date)}${t.filterLast.what ? ` · ${esc(t.filterLast.what)}` : ""}` : "—"}</span></div>
         <div class="kv"><span>Last Tested</span><span>${t.lastTest ? `${pretty(t.lastTest._d.date)} (${esc(agoT(t.lastTest._d.date))})` : "—"}</span></div>
         <div class="kv"><span>Last Fed</span><span>${t.lastFed ? `${pretty(t.lastFed._d.date)}${t.lastFed._d.what ? ` · ${esc(t.lastFed._d.what)}` : ""}` : t.feedStatus ? "" : "—"}${t.feedStatus ? `${t.lastFed ? "<br>" : ""}<span class="small ${t.feedStatus === "late" ? "neg" : t.feedStatus === "due" ? "warnc" : "muted"}">${esc(t.feedText)}${t.nextFeed && t.feedStatus === "ok" && t.feedText !== "Fast Day" ? ` · ${pretty(t.nextFeed)}` : ""}</span>` : ""}</span></div>
         <div class="kv"><span>Started</span><span>${t.started ? `${esc(sinceTxt(t.started))}${t.startedNote ? `<br><span class="muted small">${esc(t.startedNote)}</span>` : ""}` : `<span class="muted">Not Recorded (✏️ Edit To Add)</span>`}</span></div>
