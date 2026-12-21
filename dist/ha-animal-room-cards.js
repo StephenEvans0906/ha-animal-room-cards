@@ -999,7 +999,8 @@ class RoomCardBase extends HTMLElement {
     // (CSS container query, as the home tile does; the exact one stays readable to a screen reader). "—" stays one.
     // (halves round away from 0, so −$89.50 shows −$90 beside a Spent of $90)
     const rnd = (v) => Math.sign(v) * Math.round(Math.abs(v));
-    const amt2 = (v, net) => { const x = net ? signMoney(v) : fmtMoney(v), w = net ? signMoney(rnd(v)) : fmtMoney(rnd(v)); return x === w ? x : `<span class="ma-x">${x}</span><span class="ma-w" aria-hidden="true">${w}</span>`; };
+    // a whole-dollar Net is the whole In minus the whole Spent (passed as wv), so a narrow row always adds up
+    const amt2 = (v, net, wv) => { const x = net ? signMoney(v) : fmtMoney(v), w = net ? signMoney(wv != null ? wv : rnd(v)) : fmtMoney(rnd(v)); return x === w ? x : `<span class="ma-x">${x}</span><span class="ma-w" aria-hidden="true">${w}</span>`; };
     const emOf2 = (x) => [...x].reduce((w, c) => w + (/[.,]/.test(c) ? 0.28 : c === "—" ? 1 : /[+−-]/.test(c) ? 0.6 : 0.56), 0);
     // the column width for a set of amounts as shown: [exact, whole]
     const mwOf = (vals) => [0, 1].map((k) => Math.ceil((Math.max(2.8, ...vals.map(([v, net, none]) => emOf2(none ? "—" : (net ? signMoney : fmtMoney)(k ? rnd(v) : v)))) + 0.15) * 10) / 10);
@@ -1010,7 +1011,7 @@ class RoomCardBase extends HTMLElement {
         const [mwP, mwPw] = mwOf(tr.filter((b) => !barLocked(b)).flatMap((b) => [[b.in, false, !b.in], [b.spent, false, !b.spent], [Math.round((b.in - b.spent) * 100) / 100, true]]));
         const rowP = (b) => {
           const name = b.per.k === "year" ? b.per.a : MONTHS[+b.per.a.slice(5, 7) - 1], lk = barLocked(b), net = Math.round((b.in - b.spent) * 100) / 100;
-          const cells = lk ? `<span class="mamt mplock muted">⭐ Siphon Pro</span>` : `<span class="mamt${b.in ? " inc" : ""}">${b.in ? amt2(b.in) : "—"}</span><span class="mamt${b.spent ? " outc" : ""}">${b.spent ? amt2(b.spent) : "—"}</span><span class="mamt ${signCls(net)}">${amt2(net, true)}</span>`;
+          const cells = lk ? `<span class="mamt mplock muted">⭐ Siphon Pro</span>` : `<span class="mamt${b.in ? " inc" : ""}">${b.in ? amt2(b.in) : "—"}</span><span class="mamt${b.spent ? " outc" : ""}">${b.spent ? amt2(b.spent) : "—"}</span><span class="mamt ${signCls(net)}">${amt2(net, true, rnd(b.in) - rnd(b.spent))}</span>`;
           return `<button class="mrow mrowbtn mperrow" data-mperrow="${b.per.k}:${b.per.a}" aria-label="${esc(MONEY.label(b.per))}${lk ? ": Siphon Pro" : `: In ${fmtMoney(b.in)}, Spent ${fmtMoney(b.spent)}, Net ${signMoney(net)}`}. Show ${b.per.k === "year" ? "This Year" : "This Month"}"><span class="mname">${esc(name)}</span>${cells}</button>`;
         };
         perTableHtml = `<div class="mtwrap"><div class="mtable mpertable${mwP > 4.5 ? " mwide" : ""}${mwPw > 4.5 ? " mwidew" : ""}" style="--mw:${mwP}em;--mww:${mwPw}em"><div class="mrow mthead muted" role="row"><span class="mname">${per.k === "all" ? "Year" : "Month"}</span><span class="mamt">In</span><span class="mamt">Spent</span><span class="mamt">Net</span></div>${tr.map(rowP).join("")}</div></div>`;
@@ -1047,7 +1048,7 @@ class RoomCardBase extends HTMLElement {
       const rows = so ? MONEY.sortRows(rows0, so.k, so.dir) : rows0;
       const noneName = { buyer: "Not Recorded", platform: "Not Recorded", item: "Unnamed" }[tab] || "General";
       // one shared column template for the header and every row: the three amount columns are as wide as the widest amount
-      const cells = (r) => [r.nIn ? amt2(r.in) : "—", r.hasSpent ? amt2(r.spent) : "—", amt2(r.net, true)];
+      const cells = (r) => [r.nIn ? amt2(r.in) : "—", r.hasSpent ? amt2(r.spent) : "—", amt2(r.net, true, rnd(r.nIn ? r.in : 0) - rnd(r.hasSpent ? r.spent : 0))];
       // widths in em (digits are tabular, about .56em; "." and "," narrow; "—" a full em) so no column is wider than it needs
       const [mw, mww] = mwOf(rows.flatMap((r) => [[r.in, false, !r.nIn], [r.spent, false, !r.hasSpent], [r.net, true]]));
       // tap a row to list its entries (not where the totals are hidden)
