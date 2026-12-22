@@ -531,14 +531,15 @@ class ReptileRoomCard extends RoomCardBase {
         const buy = groups[id].length - Math.max(0, f.count);
         if (buy > 0) shorts.push({ id, name: f.name, buy, ord: f.source === "order", vendor: f.vendor });
       });
-      const shopS = shorts.filter((x) => !x.ord), ordS = shorts.filter((x) => x.ord);
+      const ordS = shorts.filter((x) => x.ord);
       const banner = (icon, t, l, btn) => {
         const v = (l.find((x) => x.vendor) || {}).vendor;
         const list = l.map((x) => `${x.buy} ${esc(x.name)}`).join(", ");
         const flbuy = esc(l.map((x) => `${x.id}:${x.buy}`).join(","));
         return `<div class="offrow"><b>${icon} ${t}${v ? ` · ${esc(v)}` : ""}</b> <span>${list}</span>${btn ? ` <button class="primary small" data-flbuy="${flbuy}">✅ Bought</button>` : ""}</div>`;
       };
-      const bannerHtml = (shopS.length ? banner("🏪", "Shop Run", shopS, fullMode) : "") + (ordS.length ? banner("📦", "Order Or Bridge", ordS, false) : "");
+      // No Shop Run banner: the Reptile Junction arrival alert lists what is low and asks what was bought on the way out
+      const bannerHtml = ordS.length ? banner("📦", "Order Or Bridge", ordS, false) : "";
       const laterNames = feedList.filter((x) => !(x.a.due < todayStr())).map((x) => esc(x.a.name));
       const lateSince = lateList.length ? lateList.map((x) => x.a.due).sort()[0] : "";
       feedHtml = lateMode
