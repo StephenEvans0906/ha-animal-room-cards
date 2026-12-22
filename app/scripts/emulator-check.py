@@ -130,6 +130,14 @@ if prev:
     expect(bool(wait_for("Emulator Tank", 90)), "the tank is still there after the update")
     shot("3-after-update")
 
+# Quick Tips shows once to anyone who hasn't seen it (the page behind it is inert, so it hides the tiles): skip it.
+tips = wait_for("Quick Tips", 8)
+if tips is not None and tips is not True:
+    skip = wait_for("Skip", 5)
+    if skip is not None and skip is not True:
+        tap(skip)
+    expect(bool(wait_for("Quick Tips", 15, gone=True)), "Quick Tips shows once and Skip closes it")
+
 # 4. a tank opens, and Back closes the popup, not the app
 tile = wait_for("Emulator Tank", 20)
 if tile is not None and tile is not True:
