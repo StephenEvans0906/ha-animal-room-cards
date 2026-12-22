@@ -84,6 +84,15 @@ def expect(ok, what):
         print("     on screen: " + (" | ".join(seen)[:600] if seen else "(no text found)"), flush=True)
         print("     focus: " + adb("shell", "dumpsys", "window", check=False).split("mCurrentFocus")[-1][:160].strip(), flush=True)
 
+def skip_tips():
+    """Quick Tips shows once to anyone with tanks who hasn't seen it; the page behind it is inert, so it hides the tiles."""
+    tips = wait_for("Quick Tips", 20)
+    if tips is not None and tips is not True:
+        skip = wait_for("Skip", 5)
+        if skip is not None and skip is not True:
+            tap(skip)
+        expect(bool(wait_for("Quick Tips", 15, gone=True)), "Quick Tips shows once and Skip closes it")
+
 def crashes():
     log = adb("logcat", "-d", "-b", "crash", check=False)
     # only this app's crashes (the screen-reading tool itself sometimes crashes on emulators; that's not ours)
@@ -118,6 +127,7 @@ adb("shell", f"run-as {PKG} sh -c 'cat > files/fishroom/tanks.json'", inp=items.
 back = adb("shell", "run-as", PKG, "cat", "files/fishroom/tanks.json")
 expect("Emulator Tank" in back, "test data written to the app's storage")
 launch()
+skip_tips()
 expect(bool(wait_for("Emulator Tank", 60)), "the saved tank shows after opening the app")
 shot("2-with-tank")
 
@@ -127,16 +137,11 @@ if prev:
     out = adb("install", "-r", new, check=False)
     expect("Success" in out, f"the new build installs over the previous one ({out.strip()[-80:]})")
     launch()
+    skip_tips()
     expect(bool(wait_for("Emulator Tank", 90)), "the tank is still there after the update")
     shot("3-after-update")
 
-# Quick Tips shows once to anyone who hasn't seen it (the page behind it is inert, so it hides the tiles): skip it.
-tips = wait_for("Quick Tips", 8)
-if tips is not None and tips is not True:
-    skip = wait_for("Skip", 5)
-    if skip is not None and skip is not True:
-        tap(skip)
-    expect(bool(wait_for("Quick Tips", 15, gone=True)), "Quick Tips shows once and Skip closes it")
+skip_tips()
 
 # 4. a tank opens, and Back closes the popup, not the app
 tile = wait_for("Emulator Tank", 20)
