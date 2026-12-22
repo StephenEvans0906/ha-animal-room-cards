@@ -120,8 +120,8 @@ const cmps = (h) => (h.R.querySelector(".mcmps") ? [...h.R.querySelectorAll(".mc
     // switching back to Breakdown returns to the last Group By; the view is remembered on the device
     await h.tap('[data-mview]:not([aria-selected="true"])'); assert.ok(h.R.querySelector('[data-mtab="cat"]').classList.contains("on"));
     await h.tap('[data-mtab="buyer"]');
-    // Who: sales by buyer, purchases by From (those without a From aren't listed)
-    assert.deepStrictEqual(h.rows().map((r) => r.slice(0, 4)), [["Sam", "$25", "—", "+$25"], ["Petco", "—", "$22.50", "−$22.50"]], "Jamie's sale was deleted above; Repashy has no From");
+    // Who: sales by buyer, purchases by From (those without a From are under Not Recorded, so the rows add up; test122)
+    assert.deepStrictEqual(h.rows().map((r) => r.slice(0, 4)), [["Sam", "$25", "—", "+$25"], ["Petco", "—", "$22.50", "−$22.50"], ["Not Recorded", "—", "$14", "−$14"]], "Jamie's sale was deleted above; Repashy has no From");
     assert.ok(h.R.querySelector(".mbody").textContent.includes("Purchases are listed by From"), "the note under Who");
     h.$("close").click(); await tick(); await h.tap("#moneyopen"); assert.ok(h.R.querySelector('[data-mtab="buyer"]').classList.contains("on"), "Who kept");
     // a long list: 20, then Show More
@@ -204,7 +204,7 @@ const cmps = (h) => (h.R.querySelector(".mcmps") ? [...h.R.querySelectorAll(".mc
     // no data at all: ‹ is off on This Month
     const e = await boot({ tanks: TANKS }); await e.tap("#moneyopen"); assert.ok(e.$("mprev").disabled);
     const f = await boot({ tanks: TANKS, log: LOG() }, { gate: true, pro: false }); await f.tap("#moneyopen"); await f.tap('[data-mper="lastYear"]');
-    assert.ok(f.R.querySelectorAll(".mbar.lock").length === 12 && !f.R.querySelector(".mbar.lock .mb-in"), "locked bars: no amounts");
+    assert.ok(f.R.querySelectorAll(".mbar").length === 0 && f.$("moneypro"), "a locked year: no chart, just the lock message (test122)");
   }
 
   // ---------- 4b. an empty period, and the Transactions filter starting on All ----------
@@ -320,12 +320,12 @@ const cmps = (h) => (h.R.querySelector(".mcmps") ? [...h.R.querySelectorAll(".mc
     assert.strictEqual(h.M.platformOf({ platform: "Pet Shop Boys" }), "Store"); assert.strictEqual(h.M.platformOf({ platform: "Neighbour" }), "Neighbour", "an unknown name is kept as typed");
     assert.strictEqual(h.M.platformOf({ item: { _d: { note: "sold on facebook" } } }), "Facebook", "old entries: the guess");
     await h.tap('[data-mper="thisYear"]'); await h.tap('[data-mtab="platform"]');
-    assert.deepStrictEqual(h.rows().map((r) => r.slice(0, 2)), [["Facebook", "$72"], ["Not Recorded", "$25"], ["AquaBid", "$20"], ["Whatnot", "—"]], "a purchase's Platform groups too");
-    assert.strictEqual(h.rows()[3][2], "$9");
+    assert.deepStrictEqual(h.rows().map((r) => r.slice(0, 2)), [["Facebook", "$72"], ["AquaBid", "$20"], ["Whatnot", "—"], ["Not Recorded", "$25"]], "a purchase's Platform groups too (Not Recorded last)");
+    assert.strictEqual(h.rows()[2][2], "$9");
     // the export: Platform and From columns
     const csv = h.card._exportData("money", "2026").text.replace(/^\uFEFF/, "").split(/\r?\n/);
-    assert.strictEqual(csv[0], "Date,Kind,Tank,What,Qty,Amount $,Fee $,Category,Buyer,Platform,From,Note");
-    assert.ok(csv.some((l) => l.includes(",Jamie,fb,,")) && csv.some((l) => l.includes(",Petco,")) && csv.some((l) => l.includes("Sponge Filter") && l.includes(",Whatnot,")), csv.join("\n"));
+    assert.strictEqual(csv[0], "Date,Kind,Tank,What,Qty,Amount $,Fee $,Category,Buyer,Platform,From,Status,Note");
+    assert.ok(csv.some((l) => l.includes(",Jamie,Facebook,,")) && csv.some((l) => l.includes(",Petco,")) && csv.some((l) => l.includes("Sponge Filter") && l.includes(",Whatnot,")), csv.join("\n"));
     const logCsv = h.card._exportData("log").text.replace(/^\uFEFF/, "").split(/\r?\n/)[0];
     assert.ok(logCsv.startsWith("Date,Tank,Type,What,Count,Percent,Price,Fee,Buyer,Platform,From,Category"), logCsv);
     // AGENTS.md documents the fields

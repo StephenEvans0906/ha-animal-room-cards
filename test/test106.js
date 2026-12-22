@@ -145,7 +145,8 @@ const rowOf = (h, w) => [...h.R.querySelectorAll("#ov [data-mentry]")].find((x) 
   {
     const h = await boot({ tanks: TANKS, log: LOG() });
     await h.tap("#moneyopen");
-    assert.strictEqual(h.count(), "3 Sales · 2 Purchases · 13 Sold · Avg $6.15 Each");
+    // ($0 gifts, the 6 Moss Balls, are left out of Avg Each: $80 / 7; test122)
+    assert.strictEqual(h.count(), "3 Sales · 2 Purchases · 13 Sold · Avg $11.43 Each");
     assert.ok(h.R.querySelector(".mcmps"), "December vs November: both in the data");
     await h.tap('[data-mper="thisYear"]'); assert.ok(!h.R.querySelector(".mcmps") && !/vs 2025/.test(h.R.querySelector("#ov").textContent), "2025 is before the first entry");
     await h.tap('[data-mbar="month:2026-06"]'); assert.ok(!h.R.querySelector(".mcmps"), "May is before the first entry (June)");
@@ -161,8 +162,8 @@ const rowOf = (h, w) => [...h.R.querySelectorAll("#ov [data-mentry]")].find((x) 
     assert.strictEqual(h.M.monthly(m.moneySales, m.moneySpends, { k: "month", a: "2026-12" }, "2026-12-21", "2026-06"), null);
     assert.strictEqual(h.M.monthly(m.moneySales, m.moneySpends, { k: "year", a: "2025" }, "2026-12-21", "2025-01").months, 12, "a past year: 12");
     await h.tap("#moneyopen"); assert.ok(!h.R.querySelector(".mmonthly"), "not on a month");
-    await h.tap('[data-mper="thisYear"]'); assert.strictEqual(sq(h.R.querySelector(".mmonthly").textContent), "Avg +$7.86/Month · Best Month: December (+$65)");
-    await h.tap('[data-mper="all"]'); assert.strictEqual(sq(h.R.querySelector(".mmonthly").textContent), "Avg +$7.86/Month · Best Month: December 2026 (+$65)");
+    await h.tap('[data-mper="thisYear"]'); assert.strictEqual(sq(h.R.querySelector(".mmonthly").textContent), "Avg +$8/Month · Best Month: December (+$65)"); // whole, as the summary beside it (test122)
+    await h.tap('[data-mper="all"]'); assert.strictEqual(sq(h.R.querySelector(".mmonthly").textContent), "Avg +$8/Month · Best Month: December 2026 (+$65)");
   }
 
   // ---------- 9. the period button looks the same in every mode (no bright focus ring) ----------
@@ -192,7 +193,7 @@ const rowOf = (h, w) => [...h.R.querySelectorAll("#ov [data-mentry]")].find((x) 
   {
     const h = await boot({ tanks: TANKS, log: LOG() });
     await h.tap("#moneyopen"); await h.tap('[data-mview]:not([aria-selected="true"])');
-    assert.strictEqual(h.$("moneyq").placeholder, "Search Name, Tank, Who, Platform, Note");
+    assert.strictEqual(h.$("moneyq").placeholder, "Search");
     h.set("moneyq", "porch", "input"); await tick(); assert.strictEqual(h.R.querySelectorAll("#ov [data-mentry]").length, 1, "notes are searched");
     // the app: the setting is on its own page, no ⚙
     assert.ok(!h.$("msettings") && !h.$("moneypref"));
