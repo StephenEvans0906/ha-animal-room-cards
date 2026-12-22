@@ -120,6 +120,7 @@ function steps() {
     buy(null, "Shipping Boxes", 22, "Supplies", on("11-28")),
     buy(P, "Driftwood", 30, "Equipment", on("11-14"), { platform: "Local Fish Store" }),
     buy(P, "Aquarium Plants", 24, "Plants", on("12-06"), { platform: "Facebook" }),
+    buy(BD, BDN, 36, "Shrimp", on("12-09"), { count: 20, platform: "AquaBid" }), // new blood for the strain (money only)
     buy(null, "Shrimp Pellets", 15, "Food", on("12-15")),
   ];
 }
@@ -219,10 +220,19 @@ async function shotBreakdown(h) {
   await h.R("button.mrow").filter({ hasText: BDN }).first().click(); await h.wait(400);
   await scrollToText(h, "Breakdown", 12);
 }
+// the tank popup from its title down to the end of the On Order block (its 📦 Arrived / Cancel Order buttons); the
+// screen is cropped just above the next section so no row is cut in half
 async function shotOrder(h) {
   await openTank(h, GO);
-  // the order with its 📦 Arrived / Cancel Order buttons (tapping Arrived would open the arrival form instead)
-  await scrollToText(h, "On Order", 24);
+  const bottom = await h.page.evaluate(() => {
+    const R = document.querySelector("fish-room-card").shadowRoot;
+    const cancel = [...R.querySelectorAll("button")].find((b) => b.offsetParent !== null && b.textContent.trim() === "Cancel Order");
+    const next = [...R.querySelectorAll("*")].find((e) => e.offsetParent !== null && e.textContent.trim() === "Livestock" && !e.children.length);
+    const cb = cancel.getBoundingClientRect().bottom;
+    return Math.round(next ? Math.min(next.getBoundingClientRect().top - 6, cb + 28) : cb + 28);
+  });
+  if (bottom > VIEW.height) throw new Error("On Order block doesn't fit on one screen");
+  return { clip: { x: 0, y: 0, width: VIEW.width, height: bottom } };
 }
 async function shotSale(h) {
   await h.R("#saleopen").click(); await h.wait(500);
@@ -262,9 +272,9 @@ function frameHtml(caption, img) {
     const fpage = await fctx.newPage();
     for (const s of list) {
       const h = await openApp(browser, url);
-      await s.run(h);
+      const opt = (await s.run(h)) || {};
       await h.wait(300);
-      const raw = await h.page.screenshot();
+      const raw = await h.page.screenshot(opt.clip ? { clip: opt.clip } : {});
       if (DEBUG) { fs.writeFileSync(path.join(DBG, s.file), raw); fs.writeFileSync(path.join(DBG, s.file + ".txt"), await dump(h.page)); }
       await h.ctx.close();
       await fpage.setContent(frameHtml(s.caption, raw));
