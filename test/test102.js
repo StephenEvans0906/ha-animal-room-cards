@@ -110,18 +110,18 @@ const LOG = () => [
     await h.tap("#moneyopen");
     // opens on This Month (nothing remembered yet)
     assert.strictEqual(h.label(), "December 2026");
-    assert.strictEqual(h.sum(), "In$85Spent$36.50Net+$48.50");
+    assert.strictEqual(h.sum(), "In$85.00Spent$36.50Net+$48.50");
     assert.strictEqual(h.count(), "2 Sales · 2 Purchases · 10 Sold · Avg $8.50 Each");
     await h.tap('[data-mper="thisYear"]');
     assert.strictEqual(h.label(), "2026");
     const T = h.M.totals(m.moneySales, m.moneySpends, { k: "year", a: "2026" });
     assert.strictEqual(T.in, m.year); assert.strictEqual(T.spent, m.spentYear);
-    assert.strictEqual(h.sum(), "In$127Spent$84.50Net+$42.50");
+    assert.strictEqual(h.sum(), "In$127.00Spent$84.50Net+$42.50");
     await h.tap('[data-mper="lastYear"]');
     assert.strictEqual(h.sum(), "In$68Spent$100Net−$32", "last year");
     assert.ok(h.R.querySelector(".msum .neg"), "a negative Net is red");
     await h.tap('[data-mper="all"]');
-    assert.strictEqual(h.sum(), "In$195Spent$184.50Net+$10.50");
+    assert.strictEqual(h.sum(), "In$195.00Spent$184.50Net+$10.50");
     assert.strictEqual(h.label(), "All Time"); assert.ok(!h.$("mprev") && !h.$("mnext"), "no arrows on All Time");
     // arrows from Last Month: back a month, forward a month; › is off at the current month
     await h.tap('[data-mper="lastMonth"]'); assert.strictEqual(h.label(), "November 2026"); assert.strictEqual(h.sum(), "In$12Spent$8Net+$4");
@@ -209,7 +209,7 @@ const LOG = () => [
   {
     const h = await boot({ tanks: TANKS, log: LOG() }, { gate: true, pro: false });
     await h.tap("#moneyopen");
-    assert.strictEqual(h.sum(), "In$85Spent$36.50Net+$48.50", "This Month is free");
+    assert.strictEqual(h.sum(), "In$85.00Spent$36.50Net+$48.50", "This Month is free");
     assert.ok(h.R.querySelector('[data-mper="lastYear"]').textContent.includes("⭐") && !h.R.querySelector('[data-mper="lastMonth"]').textContent.includes("⭐"));
     await h.tap('[data-mper="lastMonth"]'); assert.strictEqual(h.sum(), "In$12Spent$8Net+$4");
     await h.tap('[data-mper="thisYear"]'); assert.ok(h.sum());
@@ -249,7 +249,7 @@ const LOG = () => [
     assert.strictEqual(h.label(), "January 2027");
     assert.ok(!h.R.querySelector('[data-mper="lastMonth"]').textContent.includes("⭐"), "Last Month isn't marked Pro in January");
     await h.tap('[data-mper="lastMonth"]');
-    assert.strictEqual(h.label(), "December 2026"); assert.strictEqual(h.sum(), "In$85Spent$36.50Net+$48.50", "free: December from January");
+    assert.strictEqual(h.label(), "December 2026"); assert.strictEqual(h.sum(), "In$85.00Spent$36.50Net+$48.50", "free: December from January");
     assert.ok(!h.$("moneypro"));
     await h.tap("#mprev"); assert.strictEqual(h.label(), "November 2026"); assert.ok(h.$("moneypro") && h.sum() === null, "November is Pro");
     await h.tap("#mnext"); assert.ok(h.sum(), "back to December: free again");

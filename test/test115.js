@@ -69,7 +69,7 @@ const LOG = () => [
     assert.ok(h.$("moneyopen").getAttribute("aria-label").includes("This Month In $565, Spent $193.93, Net +$371.07"), h.$("moneyopen").getAttribute("aria-label"));
     await h.tap("#moneyopen");
     // summary: In − Spent = Net, the fees said under Spent
-    assert.strictEqual(h.sum(), "In$565Spent$193.93incl.$28.50FeesNet+$371.07");
+    assert.strictEqual(h.sum(), "In$565.00Spent$193.93incl.$28.50FeesNet+$371.07");
     assert.ok(h.R.querySelector(".mfee").classList.contains("muted"));
     assert.strictEqual(h.count(), "2 Sales · 2 Purchases · 58 Sold · Avg $9.74 Each");
     // the month view has no month table; the today chip isn't there on This Month

@@ -989,7 +989,10 @@ class RoomCardBase extends HTMLElement {
     // the comparisons sit in their own row under the totals, on the same three columns
     const cmps = [cmp("in", T.in, Tp && Tp.in), cmp("spent", T.spent, Tp && Tp.spent), cmp("net", T.net, Tp && Tp.net)];
     // Spent includes the sales' fees (platform cuts, shipping), said under it when there are any; Net = In − Spent
-    const sumHtml = `<div class="msum"><div><div class="muted small"><i class="mdot in"></i>In</div><div class="big">${fmtMoney(T.in)}</div></div><div><div class="muted small"><i class="mdot out"></i>Spent</div><div class="big">${fmtMoney(T.spent)}</div>${T.fees ? `<div class="small muted mfee">incl. ${fmtMoney(T.fees)} Fees</div>` : ""}</div><div><div class="muted small">Net</div><div class="big ${signCls(T.net)}">${signMoney(T.net)}</div></div></div>
+    // the three summary figures match: when any has cents, all show cents ($565.00 beside $326.65)
+    const sumCents = [T.in, T.spent, T.net].some((v) => Math.round(Math.abs(+v || 0) * 100) % 100 !== 0);
+    const c2 = (txt) => (sumCents && !txt.includes(".") ? `${txt}.00` : txt);
+    const sumHtml = `<div class="msum"><div><div class="muted small"><i class="mdot in"></i>In</div><div class="big">${c2(fmtMoney(T.in))}</div></div><div><div class="muted small"><i class="mdot out"></i>Spent</div><div class="big">${c2(fmtMoney(T.spent))}</div>${T.fees ? `<div class="small muted mfee">incl. ${fmtMoney(T.fees)} Fees</div>` : ""}</div><div><div class="muted small">Net</div><div class="big ${signCls(T.net)}">${c2(signMoney(T.net))}</div></div></div>
       ${cmps.some(Boolean) ? `<div class="mcmps">${cmps.map((c) => `<div>${c}</div>`).join("")}</div>` : ""}
       <div class="mcountrow"><span class="muted small mcount">${counts || `Nothing Logged In ${esc(perLabel)}`}</span>${attnHtml}</div>${moLine ? `<div class="muted small mmonthly">${moLine}</div>` : ""}
       ${extraKvs.filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span>${v}</span></div>`).join("")}`;
