@@ -4,7 +4,29 @@ The app (Android, Capacitor) is the main product; most users will never link Hom
 (7 taps on the build line; no password, his HA login protects the data) and is Stephen-only. This file is the plan a fresh supervisor session
 follows. Code rules are in `AGENTS.md`; the release steps are in `CLAUDE.md`.
 
-## Where things stand (2026-12-16)
+## Where things stand (2026-12-22)
+- Since round 8, a lot of new code went in fast (Dec 19–22), checked by unit tests (test93–test117, `npm test`
+  runs test2–test117) and one Claude review round (2026-12-22, no Duet: credits ran out). That review found 7 bugs
+  and 6 risks, all fixed with test117. Duet's last run was ZR2 on build 88 (Dec 20); its blocker is fixed.
+  New since then, none of it seen by Duet yet:
+  - Money: periods / arrows / Year+Month pickers, Breakdown (Category, Tank, Item, Who, Platform) with drill-down,
+    sortable columns, inline row details, Transactions with filters and search, fees (count as Spent), platform /
+    From fields, rename-everywhere, Need A Look, month table, whole dollars on narrow screens, export per period.
+  - Online orders (Not Arrived Yet → Arrived with dead-on-arrival / Cancel), linked entries.
+  - Edit Entry row picker (rename / new row / keep / add to), Count row preselection, Log Something resets fields.
+  - Equipment action words (Cleaned / Checked / Refilled / Replaced…, CO2 two buttons), Last Filter Clean uses gear
+    dates, Edit Tank cleaned date later than before logs a clean.
+  - Google Play Billing for Siphon Pro (`app/www/billing.js`, plugin `@capgo/native-purchases`, product
+    `siphon_pro`; test builds and Pro-for-everyone builds never call billing). Not yet tried on a phone: needs the
+    product made in Play Console and license testers (store/PLAY_CONSOLE.md 3b).
+  - HA scripts: `fish_tank_update`, `fish_log` and `fish_log_remove` stamp `fat` per setting / gear piece.
+- Next Duet round (when credits renew): re-run the A sync checker and Z3 with the new fields (fee, platform, seller,
+  order, orderId, act), then a money + orders user journey and two-phone order arrival.
+- Tests that use dates pin both the page and Node clocks (fixed Dec 21 2026); a test that reads the real clock
+  breaks when the date rolls over (happened 2026-12-22).
+- Store screenshots: `node scripts/store-shots.js` (made-up data, hobbyist-first set of 8).
+
+## Earlier status (2026-12-16)
 - Round 8 (2be1b1e): 0 DATA left after fixes. Fixed with tests (test58–60): size cleared with its boxes, failed new-tank
   Added entries keep the animals, Paid needs a count, Start This Tank on a future date, Phone Data messages after
   Import/Cancel, Use on the first tap, Money tile Auto follows this year's sales. The 3 COSM items were fixed after:
