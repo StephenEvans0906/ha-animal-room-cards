@@ -39,7 +39,7 @@ const SHOTS = [
 const day = (n) => { const d = new Date(NOW); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const on = (md) => `2026-${md}`; // "07-14" -> 2026-07-14
 const PL = "Planted Tank", CM = "Community Tank", QT = "Quarantine Tank", BT = "Betta Tank", SR = "Shrimp Rack";
-const BDN = "Blue Dream Shrimp", MED = "Ich-X";
+const BDN = "Blue Dream Shrimp", MED = "Ich Medicine";
 // water targets as Edit Tank saves them for a preset (WPRESETS in cards/animal-room-cards.js)
 const N3 = { nh3: [0, 0], no2: [0, 0] };
 const PRESET = {
@@ -158,7 +158,7 @@ async function openApp(browser, url) {
   const ctx = await browser.newContext({ viewport: VIEW, deviceScaleFactor: DPR, hasTouch: true, isMobile: true, timezoneId: TZ, colorScheme: "dark", locale: "en-US" });
   // a pretend Capacitor shell, just enough for the app to start (no network, no Home Assistant)
   await ctx.addInitScript(() => {
-    try { window.localStorage.setItem("fishroom/pref.moneyTile", "small"); } catch (e) {} // Main Page: Money On The Main Page = Small
+    try { window.localStorage.setItem("fishroom/pref.moneyTile", "small"); window.localStorage.setItem("fishroom/pref.tipsSeen", "1"); } catch (e) {} // Main Page: Money On The Main Page = Small; Quick Tips already seen
     const files = {};
     window.Capacitor = { isNativePlatform: () => true, Plugins: {
       Filesystem: { async readFile({ path }) { if (!(path in files)) throw new Error("File does not exist"); return { data: files[path] }; }, async writeFile({ path, data }) { files[path] = data; return { uri: "file:///" + path }; }, async stat({ path }) { if (!(path in files)) throw new Error("File does not exist"); return { size: files[path].length }; } },
@@ -215,7 +215,8 @@ const openTank = async (h, name) => { await h.R(`[data-open]`).filter({ hasText:
 async function mark(h, text, name = "shot") {
   const ok = await h.page.evaluate(([text, name]) => {
     const R = document.querySelector("fish-room-card").shadowRoot, want = text.toLowerCase();
-    const el = [...R.querySelectorAll("*")].find((e) => e.offsetParent !== null && e.textContent.trim().toLowerCase() === want && ![...e.children].some((c) => c.textContent.trim().toLowerCase() === want));
+    const clean = (e) => e.textContent.replace(/ⓘ/g, "").trim().toLowerCase(); // (a heading's ⓘ button is not part of its name)
+    const el = [...R.querySelectorAll("*")].find((e) => e.offsetParent !== null && clean(e) === want && ![...e.children].some((c) => clean(c) === want));
     if (el) el.setAttribute("data-" + name, "1");
     return !!el;
   }, [text, name]);

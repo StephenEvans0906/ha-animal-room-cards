@@ -6,7 +6,11 @@ Key facts: app "Siphon: Aquarium & Fish Tank" (shows as "Siphon" on phones), pac
 
 ## 0. Before You Start
 
-1. **Developer account.** You need a Google Play developer account (one-time fee, identity verification). A personal account created after November 2023 must run a closed test first (see section 6).
+1. **Developer account.** You need a Google Play developer account (one-time fee, identity verification). A personal account created after November 2023 must run a closed test first (see section 6). Google also asks for these before you can publish; do them early, as each can take a few days:
+   - **Contact email and phone verification:** Play Console sends a code to the developer email and the phone number on the account.
+   - **Android device verification:** install the **Google Play Console** app on an Android phone, sign in with the developer account, and follow its prompt (it proves you have a real Android device).
+   - **EU trader status (Digital Services Act):** under **Settings**, then **Developer account**, declare whether you are a trader. Selling Siphon Pro counts as trading. A trader's name, address, email and phone are shown to people in the EU on the listing.
+   - ⚠️ **Your address goes public.** A personal developer account that earns money (Siphon Pro, through the payments profile in section 3b) shows the developer's full legal name and address on the Play listing for everyone. Decide on that before you set up the payments profile (a business address or a registered organization account are the usual ways round it).
 2. **Upload key.** Run `bash scripts/make-upload-key.sh` once. It stores the upload key as three GitHub secrets (`UPLOAD_KEYSTORE_B64`, `UPLOAD_KEYSTORE_PASSWORD`, `UPLOAD_KEY_ALIAS`) and never shows it. You can keep a private copy with `KEEP_COPY=1`; never commit it.
 3. **Bundle.** On GitHub open the repo, then Actions, then **play**, then **Run workflow**. For the closed test, tick **Pro for everyone** (testers get Pro free). When it goes green, download `siphon.aab` from https://github.com/StephenEvans0906/ha-animal-room-cards/releases/tag/play-latest (under Assets).
 4. **Graphics.** Open the repo's `store/` folder: `icon-512.png`, `feature-graphic.png`, and the eight phone screenshots in `store/screenshots/` (1-tanks, 2-water-change, 3-water-tests, 4-livestock, 5-treatments, 6-maintenance, 7-search, 8-money). To remake them after the app changes, run `node scripts/store-shots.js` (made-up data, fixed date, Pro on).
@@ -26,9 +30,9 @@ Key facts: app "Siphon: Aquarium & Fish Tank" (shows as "Siphon" on phones), pac
 The dashboard shows a "Set up your app" task list (also under Policy and programs, then **App content**). Do each task:
 
 1. **Privacy policy:** paste `https://stephenevans0906.github.io/ha-animal-room-cards/privacy.html`
-2. **App access:** choose "All functionality is available without special access". (The optional Home Assistant sync is hidden and only for people who run their own Home Assistant server; if Google asks, say it connects to the user's own server and the app works fully without it.)
+2. **App access:** choose "All functionality is available without special access". (Google Play builds don't offer the Home Assistant link at all: the hidden 7-tap switch is only in the GitHub test builds.)
 3. **Ads:** choose "No, my app does not contain ads".
-4. **Content rating:** start the questionnaire. Email: siphon.app.help@gmail.com. Category: utility / reference (not a game, not social). Answer No to violence, sexual content, gambling, drugs, and user-generated content shared with others. Expected result: Everyone.
+4. **Content rating:** start the questionnaire. Email: siphon.app.help@gmail.com. Category: **All Other App Types** (not a game, not social). Answer **Yes** to "users can purchase digital goods" (Siphon Pro). Answer No to violence, sexual content, gambling, drugs, and user-generated content shared with others. Expected result: Everyone (it may note "In-app purchases").
 5. **Target audience and content:** choose 18 and over (safest for an app not made for children; the app is not aimed at kids). Answer No to "appeals to children".
 6. **Data safety:**
    - Does your app collect or share any of the required user data types? **No.**
@@ -62,7 +66,7 @@ Open **Grow users**, then **Store presence**, then **Main store listing**.
 
 The app sells one thing: **Siphon Pro**, a one-time, non-consumable product (unlimited tanks, past years in Money, phone reminders, unarchiving past the free limit). The app looks for the product id **`siphon_pro`**; it must be exactly that.
 
-1. **Payments profile first.** Play Console asks for a payments (merchant) profile before you can sell anything: **Settings** (or **Setup**), then **Payments profile**, and follow the steps (bank account, tax info). Google pays out monthly and keeps its service fee (see the fee page in Play Console; a lower rate applies to a developer's first $1M a year).
+1. **Payments profile first.** ⚠️ Read section 0 first: once a personal account sells something, Google shows your full name and address on the listing. Play Console asks for a payments (merchant) profile before you can sell anything: **Settings** (or **Setup**), then **Payments profile**, and follow the steps (bank account, tax info). Google pays out monthly and keeps its service fee (see the fee page in Play Console; a lower rate applies to a developer's first $1M a year).
 2. **A bundle with billing must be uploaded first.** Play only lets you create products once a bundle that uses Play Billing is uploaded to any track. Run the **play** workflow (Pro for everyone unticked is fine) and upload it to **Internal testing** (Test and release, Testing, Internal testing, Create new release). It doesn't need to be reviewed or rolled out for this.
 3. Open **Monetize with Play**, then **Products**, then **One-time products** (older layouts: **In-app products**). Choose **Create one-time product**.
    - **Product ID:** `siphon_pro` (permanent; an id can never be reused, even after deleting it).
@@ -76,6 +80,7 @@ The app sells one thing: **Siphon Pro**, a one-time, non-consumable product (unl
 ### Testing a purchase without paying
 
 - **License testers:** in Play Console go to **Settings** (All apps, not inside Siphon), then **License testing**, add the Gmail addresses (you and anyone testing purchases), set **License response** to RESPOND_NORMALLY, and Save. These accounts get test cards in the purchase screen: "Test card, always approves", "Test card, always declines", and "Slow test card, approves after a few minutes" (that one shows Siphon's Purchase Pending, then unlocks Pro by itself; reopen the app if it was in the background).
+- **Internal testing for buying, closed testing for everyone else: keep the lists apart.** Put license testers on the **Internal testing** list only, and the closed testers on the **Closed testing** list only. A phone on both gets whichever bundle has the higher version code, and every play run has a higher one than the last. So when you test buying, upload the Pro-unticked bundle to Internal testing **last** (after any Pro-for-everyone bundle you sent to Closed testing); otherwise the tester gets the Pro-for-everyone build and can't buy.
 - **Install from Play, not GitHub.** Purchases only work in a build installed from Google Play (internal or closed test track) whose version is uploaded there. The GitHub test APK (`app.siphon.tanks.test`) never asks Google Play (testers just get Pro), and a play build made with **Pro for everyone** ticked never asks either. To test buying, run **play** with Pro for everyone **unticked** and use the internal testing track, with the tester's account on its testers list.
 - **Try:** Buy (approves) → "⭐ Siphon Pro Unlocked — Thank You!"; Cancel in the purchase screen → "Purchase Cancelled: Nothing Was Charged"; uninstall, reinstall, then Backup & Phone Data → ⭐ Unlock Siphon Pro → Restore Purchase → "⭐ Siphon Pro Restored". Refund a test order in **Order management** (choose Refund and tick Remove entitlement): the next time the app opens online it says Pro isn't on the account any more and goes back to Free.
 - Test purchases are free. To buy again with the same account, refund the test order with Remove entitlement in Order management.
@@ -118,12 +123,14 @@ The app sells one thing: **Siphon Pro**, a one-time, non-consumable product (unl
 - A new personal account needs at least 12 testers opted in continuously for 14 days before applying for production access.
 - If a tester opts out, the count can drop below 12; add spare testers so you keep 12 or more throughout.
 - After 14 days: Dashboard, then **Apply for production** (under the production access task). Answer the questions about your testing (how many testers, how you recruited them, feedback received, what you changed). Google says review usually takes up to 7 days.
+- **Production countries:** under **Test and release**, then **Production**, then **Countries/regions**, add the countries Siphon should be sold in (production has its own list; the closed test's doesn't carry over).
+- **Tell the closed testers** before the production release: their free Pro came from the closed-test build. When Play updates them to the production build they become Siphon Free (their tanks and log stay; tanks past 5 can be archived, and nothing is deleted) and can buy Siphon Pro.
 - When approved, **don't promote the closed-test bundle**: it has Pro for everyone, and Pro can't be taken back from public users later. Play Billing is in the app: make sure the `siphon_pro` product is created and active (section 3b) and you have tried a test purchase, then run the **play** workflow with **Pro for everyone unticked**, and upload that new bundle under **Test and release**, then **Production**, **Create new release**, with release notes, then send it for review.
 - Keep the closed test running while you apply.
 
 ## 7. Updating Later
 
-1. Make your code changes, push, then in GitHub run Actions, **play**, **Run workflow**. Every run gets a higher version code automatically.
+1. Make your code changes, push, then in GitHub run Actions, **play**, **Run workflow**. Every run gets a higher version code automatically. Always start a **new** run: **Re-run jobs** on an old run reuses its version code, and Play refuses a version code it has seen.
 2. Download the new `siphon.aab` from the play-latest release.
 3. In Play Console open Closed testing (or Production once live), choose **Create new release**, upload the new `siphon.aab`, write release notes, then Next, Save, and send for review.
 4. Never lose the upload key (GitHub secrets). If it is lost, you can request an upload key reset in Play Console (Test and release, App integrity, App signing).

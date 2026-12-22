@@ -669,12 +669,43 @@
       }
       const left = differences(store.lists, ha, plan.skip || clean.skipIds);
       const newState = { base: baseOf(store.lists), lastSync: now, lastCounts: plan.counts, left };
+      let deduped = [];
       if (!left.length) {
         await store.backend.write(STATE_FILE, JSON.stringify(newState));
         if (store.lost && Object.keys(store.lost).length && typeof store.clearLost === "function") await store.clearLost();
+        // both sides agree now: an order marked Arrived on two phones before they synced is one arrival, not two.
+        // Removed on the phone after the sync's memory was saved, so the next sync removes them in Home Assistant too.
+        deduped = await dedupeOrders(store, now).catch(() => []);
       } else await store.backend.write(STATE_FILE, JSON.stringify({ ...st, ...(agreed ? { base: agreedBase(store.lists, ha, agreed) } : {}), lastTry: now, left }));
-      return { status: "done", plan, counts: plan.counts, left, ha, changedPhone: plan.phoneOps.length > 0 };
+      return { status: "done", plan, counts: plan.counts, left, ha, changedPhone: plan.phoneOps.length > 0 || deduped.length > 0, deduped };
     });
+  }
+
+  // An order marked Arrived on two phones before they synced leaves two Added entries (and two Dead On Arrival losses)
+  // with the same orderId. Keeps the earliest of each (date, then when it was logged, then id) and removes the rest on the
+  // phone with a deletion record. Returns [{ what, count, type }] for each entry removed.
+  async function dedupeOrders(store, now = Date.now()) {
+    const groups = new Map();
+    for (const it of store.lists.log || []) {
+      const d = parse(it.description);
+      if (!d || d.orderId == null || d.orderId === "" || d.move || !["added", "loss"].includes(d.type)) continue;
+      const k = `${d.type}|${String(d.orderId)}`;
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push({ it, d });
+    }
+    const ops = [], gone = [];
+    const at = (d) => Number(d.ts) || Number(d.sortKey) || Number(d.updated) || 0;
+    for (const g of groups.values()) {
+      if (g.length < 2) continue;
+      g.sort((a, b) => String(a.d.date || "").localeCompare(String(b.d.date || "")) || at(a.d) - at(b.d) || String(a.d.id).localeCompare(String(b.d.id)));
+      for (const { it, d } of g.slice(1)) {
+        ops.push({ op: "remove", list: "log", uid: it.uid });
+        if (d.id != null && d.id !== "") ops.push({ op: "add", list: "deleted", summary: String(d.id), description: JSON.stringify({ id: String(d.id), list: "log", deleted: now, summary: it.summary, v: 1 }) });
+        gone.push({ what: d.what || "", count: d.count, type: d.type });
+      }
+    }
+    if (ops.length) await store.applyOps(ops);
+    return gone;
   }
 
   // "2 log entries added, 1 tank changed" for one direction (byList = counts.byList.toHA or .toPhone)
@@ -696,5 +727,5 @@
     return bits.join(", ");
   }
 
-  return { planSync, needsReview, planSig, mergePlants, runSync, fetchHA, cleanHA, applyHA, differences, baseOf, canon, describe, describeLists, LISTS, ENTITY, STATE_FILE, SNAPSHOT_FILE, IMPORT_FILE, HA_COPY_FILE };
+  return { planSync, needsReview, planSig, mergePlants, runSync, dedupeOrders, fetchHA, cleanHA, applyHA, differences, baseOf, canon, describe, describeLists, LISTS, ENTITY, STATE_FILE, SNAPSHOT_FILE, IMPORT_FILE, HA_COPY_FILE };
 });

@@ -110,7 +110,7 @@ async function bootCard(lists, cfg = {}) {
     stale(); await tick();
     assert.strictEqual(undone, 0, "the old Undo did nothing");
     assert.ok(/Out Of Date/.test($("toasttext").textContent), $("toasttext").textContent);
-    assert.ok(/dropUndo\(\);[\s\S]{0,40}try \{[\s\S]{0,200}restoreLists/.test(read("app/www/app.js")), "Undo Last Import / Undo Last Sync drop it too");
+    assert.ok(/dropUndo\(\);[\s\S]{0,40}try \{[\s\S]{0,800}restoreLists/.test(read("app/www/app.js")), "Undo Last Import / Undo Last Sync drop it too");
   }
   // 7: an Undo already waiting for its entry stops when the data is replaced, so it can't remove a restored entry
   {

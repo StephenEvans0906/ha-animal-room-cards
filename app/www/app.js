@@ -78,26 +78,36 @@
     $("prorestore").classList.toggle("hidden", !canBuy);
     $("propaid").classList.toggle("hidden", !play);
   }
+  // while Quick Tips or the Pro sheet is open, the page behind it can't be reached with Tab or a screen reader
+  function overlayInert() {
+    const on = !$("prosheet").classList.contains("hidden") || !$("tips").classList.contains("hidden");
+    for (const id of ["cardview", "dataview"]) { if (on) $(id).setAttribute("inert", ""); else $(id).removeAttribute("inert"); }
+    // the Pro sheet sits on top of Quick Tips (both can be open): the tips behind it can't be reached either
+    if (!$("prosheet").classList.contains("hidden") && !$("tips").classList.contains("hidden")) $("tips").setAttribute("inert", ""); else $("tips").removeAttribute("inert");
+  }
   function proSheetOpen() {
     const sh = $("prosheet");
     if (!sh.classList.contains("hidden")) { proSheetShow(); return; }
     proFocus = document.activeElement;
     sh.classList.remove("hidden");
-    for (const id of ["cardview", "dataview"]) $(id).setAttribute("inert", "");
+    overlayInert();
     proSheetShow();
     try { $("protitle").focus(); } catch (e) {}
     if (billing && window.SiphonPro.reason === "play" && !billing.state.price) billing.loadPrice().then(proSheetShow, proSheetShow);
   }
   function proSheetClose() {
     $("prosheet").classList.add("hidden");
-    for (const id of ["cardview", "dataview"]) $(id).removeAttribute("inert");
+    overlayInert();
     try { if (proFocus && proFocus.focus) proFocus.focus(); } catch (e) {}
     proFocus = null;
   }
   // while one of the card's popups is open, the app's own buttons outside the card can't be reached with Tab or a screen reader
+  let popupOpen = false;
   document.addEventListener("siphon-popup", (e) => {
     const open = !!(e.detail && e.detail.open);
+    popupOpen = open;
     for (const id of ["dataopen", "syncline", "update"]) { const el = $(id); if (el) { if (open) el.setAttribute("inert", ""); else el.removeAttribute("inert"); } }
+    if (!open && tipsDue) setTimeout(maybeTips, 400); // Quick Tips waited for the popup to close
   });
   function showPro() {
     const P = window.SiphonPro, test = P.reason === "test";
@@ -119,13 +129,23 @@
   }
   let keepMsg = false; // a notice the user hasn't seen yet stays when Phone Data opens
   function dropPreview() { pending = null; $("preview").classList.add("hidden"); $("pastebox").classList.add("hidden"); $("pastetext").value = ""; }
+  let dataFrom = null; // what opened Phone Data: focus goes back there when it closes (screen readers)
   function show(view) {
     const canCard = view === "card" && startCard();
+    const wasData = !$("dataview").classList.contains("hidden");
     if (canCard) dropPreview(); // a backup looked at earlier is not waiting behind the card
+    if (!canCard && !wasData) dataFrom = document.activeElement;
     $("cardview").classList.toggle("hidden", !canCard);
     $("dataview").classList.toggle("hidden", canCard);
     $("back").classList.toggle("hidden", !startCard());
     window.scrollTo(0, 0);
+    if (!canCard && !wasData) { try { $("datatitle").focus({ preventScroll: true }); } catch (e) {} }
+    if (canCard && wasData) {
+      const to = dataFrom && dataFrom.isConnected && !dataFrom.closest(".hidden") && $("cardview").contains(dataFrom) ? dataFrom : $("dataopen");
+      dataFrom = null;
+      try { to.focus({ preventScroll: true }); } catch (e) {}
+    }
+    if (canCard && tipsDue) setTimeout(maybeTips, 400);
   }
   // Units: Temperature °F / °C is a per-phone choice (the data stays °F); the card reads the pref on every render
   const TEMP_UNIT = "fishroom/pref.tempUnit";
@@ -171,21 +191,28 @@
     $("tipskip").classList.toggle("hidden", tipI === TIPS.length - 1);
   }
   function showTips() {
-    tipI = 0; tipsFrom = document.activeElement; drawTip();
+    tipI = 0; tipsFrom = document.activeElement; drawTip(); tipsDue = false;
     $("tips").classList.remove("hidden");
+    overlayInert();
     try { $("tiptitle").focus({ preventScroll: true }); } catch (e) {}
   }
   function closeTips() {
     $("tips").classList.add("hidden");
+    overlayInert();
     try { window.localStorage.setItem(TIPS_SEEN, "1"); } catch (e) {}
     if (tipsFrom && tipsFrom.focus) try { tipsFrom.focus({ preventScroll: true }); } catch (e) {}
   }
-  // once, when the card is on screen and has a tank (the first one just added, sample tanks, or a restored backup)
+  // once, when the card is on screen and has a tank (the first one just added, sample tanks, or a restored backup).
+  // Never over a card popup or the Pro sheet: then it waits (tipsDue) until that closes, or until the card is shown again
+  let tipsDue = false;
   function maybeTips() {
-    if (tipsSeen() || !$("tips").classList.contains("hidden") || $("cardview").classList.contains("hidden")) return;
+    if (tipsSeen() || !$("tips").classList.contains("hidden")) { tipsDue = false; return; }
     if (!(store.lists.tanks || []).length) return;
+    if ($("cardview").classList.contains("hidden") || popupOpen || (card && card._popupOpen) || !$("prosheet").classList.contains("hidden")) { tipsDue = true; return; }
     showTips();
   }
+  // a restore or an import (Phone Data): the tour comes when the card is shown again
+  const tipsAfterRestore = (c) => { if (!tipsSeen() && c && c.tanks) tipsDue = true; };
   $("tipnext").addEventListener("click", () => { if (tipI < TIPS.length - 1) { tipI++; drawTip(); } else closeTips(); });
   $("tipskip").addEventListener("click", closeTips);
   $("tipsopen").addEventListener("click", () => { show("card"); showTips(); });
@@ -274,6 +301,7 @@
     m.scrollIntoView({ block: "nearest" });
   }
 
+  let dataDamaged = false;
   function render() {
     const c = store.counts();
     $("back").classList.toggle("hidden", !window.customElements || !customElements.get("fish-room-card"));
@@ -296,6 +324,7 @@
     if (store.problems.length) { parts.push(`⚠️ Some saved data was damaged: ${store.problems.join(", ")}. A spare copy was used where there was one.`); kind = "warn"; }
     if (store.full) { parts.push("⚠️ The phone's storage is full. Free some space before adding anything, or new changes won't save."); kind = "warn"; }
     if (parts.length) note = [parts.join(" "), kind];
+    if (store.problems.length) dataDamaged = true; // the weekly automatic backup never replaces its good copy with this
     store.undone = null; store.recovered = null; store.problems = []; store.full = false;
     if (note) {
       say(note[0], note[1]);
@@ -419,9 +448,13 @@
     let oldCopy = null, copied = false, saved = false;
     if (window.FishSync) {
       oldCopy = await store.backend.read(FishSync.IMPORT_FILE).catch(() => null);
-      // keep a copy of what's on the phone first, so the import can be undone (Phone Data → Undo Last Import)
-      await store.backend.write(FishSync.IMPORT_FILE, store.isEmpty() ? "" : JSON.stringify({ at: Date.now(), phone: store.lists, why: "import" }));
-      copied = true; saved = !store.isEmpty();
+      // keep a copy of what's on the phone first, so the import can be undone (Phone Data → Undo Last Import). But when
+      // the phone is exactly what the last import or restore made (nothing logged since), the copy from before that one
+      // is kept: restoring twice must not swap the older, real data for the first restore's
+      let old = null; try { old = oldCopy ? JSON.parse(oldCopy) : null; } catch (e) { old = null; }
+      const same = !!(old && old.phone && old.result && old.result === listsPrint(store.lists));
+      if (!same) await store.backend.write(FishSync.IMPORT_FILE, store.isEmpty() ? "" : JSON.stringify({ at: Date.now(), phone: store.lists, why: "import" }));
+      copied = true; saved = same || !store.isEmpty();
     }
     let counts;
     try { counts = await store.importBackup(parsed); }
@@ -431,7 +464,18 @@
     await store.backend.write("recount-owed.json", "").catch(() => {}); // a recount owed for the old data means nothing for the new
     await store.load();
     const limited = await enforceFreeLimit().catch(() => 0);
+    await markResult();
+    dataDamaged = false; // the phone now holds a backup that was read whole
     return { counts, saved, limited };
+  }
+  // fingerprint of the phone's lists, and "what the last import / restore made" kept with the undo copy
+  const listsPrint = (l) => FishStore.hashText(JSON.stringify([l.tanks, l.log, l.supplies, l.deleted]));
+  async function markResult() {
+    if (!window.FishSync) return;
+    try {
+      const t = await store.backend.read(FishSync.IMPORT_FILE); const d = t ? JSON.parse(t) : null;
+      if (d && d.phone) await store.backend.write(FishSync.IMPORT_FILE, JSON.stringify({ ...d, result: listsPrint(store.lists) }));
+    } catch (e) { /* without it the next import saves a fresh copy, as before */ }
   }
   $("pcancel").addEventListener("click", () => { pending = null; $("preview").classList.add("hidden"); say("Import cancelled. Nothing changed.", "ok"); });
   $("pgo").addEventListener("click", async () => {
@@ -458,6 +502,7 @@
       show("data");
       say(`✅ Imported ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")} and ${plural(c.supplies, "supply", "supplies")}.${limitNote(limited)}${photoNote}${saved ? " Changed your mind? Undo Last Import is on this page." : ""}`, "ok");
       limitToast(limited);
+      tipsAfterRestore(c);
       if (window.FishSync) showRestore();
     } catch (e) {
       // part of it may have been written: read back what's really saved, so the card and the phone agree
@@ -470,7 +515,9 @@
 
   $("storage").textContent = store.backend.label;
   let buildNo = null, playBuild = false; // a Google Play build never looks for test builds on GitHub
-  fetch("build.json").then((r) => r.json()).then((b) => { buildNo = Number(b.number) || null; playBuild = b.store === "play"; buildInfo = b; setPro(b); $("build").textContent = `Build ${b.number} · ${String(b.commit).slice(0, 7)} · ${b.date}`; checkUpdate(); }).catch(() => { setPro({ store: "unknown" }); });
+  // "2026-12-20" (as apk.yml / play.yml write it) shows as "Dec 20, 2026"; anything else as it is
+  const buildDate = (d) => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(d || "")); return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : String(d == null ? "" : d); };
+  fetch("build.json").then((r) => r.json()).then((b) => { buildNo = Number(b.number) || null; playBuild = b.store === "play"; buildInfo = b; setPro(b); $("build").textContent = `Build ${b.number} · ${String(b.commit).slice(0, 7)} · ${buildDate(b.date)}`; checkUpdate(); }).catch(() => { setPro({ store: "unknown" }); });
   // ---- Home Assistant sign-in (step 5) ----
   const P = (cap && cap.Plugins) || {};
   const native = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
@@ -559,11 +606,24 @@
         await LN.cancel({ notifications: REM_IDS });
         if (!want) return true;
         const [hh, mm] = p.time.split(":").map(Number), now = Date.now(), list = [];
-        card.dueSchedule(14).slice(0, 14).forEach((d, i) => {
-          const [y, mo, da] = d.date.split("-").map(Number), at = new Date(y, mo - 1, da, hh, mm, 0, 0);
-          // names up to 3 tanks per kind; largeBody shows it all when Android folds a long line
-          const named = Array.isArray(d.named) && d.named.length ? d.named : [d.text];
-          if (at.getTime() > now) list.push({ id: 7000 + i, title: "Siphon", body: named.join(" · "), largeBody: named.join("\n"), schedule: { at, allowWhileIdle: true } });
+        const atOf = (date) => { const [y, mo, da] = date.split("-").map(Number); return new Date(y, mo - 1, da, hh, mm, 0, 0); };
+        const ymd = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+        const sched = card.dueSchedule(14).slice(0, 14).map((d) => ({ date: d.date, named: Array.isArray(d.named) && d.named.length ? d.named.slice() : [d.text] }));
+        // Supplies Low is only on today's entry: when today's reminder time has passed (or nothing else is due today),
+        // it goes on tomorrow's reminder instead, so a low supply always reaches a notification still to come
+        const todayStr = ymd(new Date(now)), t0 = sched.find((d) => d.date === todayStr);
+        const supLine = t0 && t0.named.find((x) => /^Suppl(y|ies) Low: /.test(x));
+        if (supLine && atOf(todayStr).getTime() <= now) {
+          const tm = new Date(now); tm.setDate(tm.getDate() + 1); const tom = ymd(tm);
+          const e = sched.find((d) => d.date === tom);
+          if (e) { if (!e.named.includes(supLine)) e.named.push(supLine); } else sched.splice(sched.indexOf(t0) + 1, 0, { date: tom, named: [supLine] });
+        }
+        sched.slice(0, 14).forEach((d) => {
+          const at = atOf(d.date), day = Math.round((new Date(at.getFullYear(), at.getMonth(), at.getDate()) - new Date(new Date(now).getFullYear(), new Date(now).getMonth(), new Date(now).getDate())) / 864e5);
+          // names up to 3 tanks per kind; largeBody shows it all when Android folds a long line. Daily reminders are not
+          // exact alarms (isExactNotification: false): no "Alarms & reminders" permission is asked for or needed
+          const named = d.named;
+          if (at.getTime() > now && day >= 0 && day < 14) list.push({ id: 7000 + day, title: "Siphon", body: named.join(" · "), largeBody: named.join("\n"), schedule: { at, allowWhileIdle: true }, isExactNotification: false });
         });
         if (list.length) await LN.schedule({ notifications: list });
         if (loud) toast({ message: `✅ Phone Reminders On: ${remClock(p.time)} On Days Something Is Due` });
@@ -615,7 +675,7 @@
       try {
         const perm = await LN.checkPermissions();
         if (!perm || perm.display !== "granted") { await remStatus(); toast({ message: "⚠️ Notifications Are Off For Siphon: Tap Allow Notifications" }); return; }
-        await LN.schedule({ notifications: [{ id: 7099, title: "Siphon", body: "Test Reminder: Phone Reminders Work On This Phone.", schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true } }] });
+        await LN.schedule({ notifications: [{ id: 7099, title: "Siphon", body: "Test Reminder: Phone Reminders Work On This Phone.", schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true }, isExactNotification: false }] });
         toast({ message: "✅ Test Reminder Coming In 5 Seconds" });
       } catch (e) { toast({ message: `⚠️ Couldn't Send A Test Reminder: ${remMsg(e)}` }); }
     });
@@ -634,11 +694,22 @@
     const ua = navigator.userAgent || "", android = (/Android ([\d.]+)/.exec(ua) || [])[1] || "?", model = (/Android [\d.]+; ([^;)]+)/.exec(ua) || [])[1] || "?";
     const b = buildInfo ? `Build ${buildInfo.number} (${String(buildInfo.commit).slice(0, 7)}${buildInfo.store === "play" ? ", Google Play" : ", test build"})` : "Build: unknown";
     const pr = problems().slice(-10);
-    const body = `What happened, or what would you like?\n\n\n---\nSiphon ${b}\nAndroid ${android} · ${model}\n${store.counts().tanks} tanks · ${store.counts().log} log entries${pr.length ? `\n\nRecent problems on this phone (delete these lines if you'd rather not send them):\n${pr.map((x) => `${x.t} · ${x.m}`).join("\n")}` : ""}`;
+    const body = `What happened, or what would you like?\n\n\n---\nSiphon ${b}\nAndroid ${android} · ${model}\n${plural(store.counts().tanks, "tank")} · ${plural(store.counts().log, "log entry", "log entries")}${pr.length ? `\n\nRecent problems on this phone (delete these lines if you'd rather not send them):\n${pr.map((x) => `${x.t} · ${x.m}`).join("\n")}` : ""}`;
     const url = `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(`Siphon Feedback (${buildInfo ? `Build ${buildInfo.number}` : "Build ?"})`)}&body=${encodeURIComponent(body)}`;
     window.__lastMailto = url;
     try { (window.__openUrl || ((u) => { window.location.href = u; }))(url); toast({ message: "✉️ Opening Your Email App…" }); }
     catch (e) { toast({ message: `⚠️ Couldn't Open An Email App: Write To ${FEEDBACK_EMAIL}` }); }
+  });
+
+  // ---- Privacy Policy (Phone Data footer): the same page the Play listing links to, in the in-app browser ----
+  const PRIVACY_URL = "https://stephenevans0906.github.io/ha-animal-room-cards/privacy.html";
+  $("privacy").addEventListener("click", async () => {
+    if (tooSoon("privacy")) return;
+    try {
+      if (P.Browser && P.Browser.open) await P.Browser.open({ url: PRIVACY_URL });
+      else (window.__openUrl || ((u) => { window.open(u, "_blank", "noopener"); }))(PRIVACY_URL);
+      toast({ message: "🔒 Opening The Privacy Policy…" });
+    } catch (e) { toast({ message: `⚠️ Couldn't Open The Privacy Policy: ${(e && e.message) || e}` }); }
   });
 
   // ---- update check: is there a newer test build on GitHub? ----
@@ -828,6 +899,12 @@
           r = await FishSync.runSync({ conn, store, lock: lockRun, review: !approve, approved: approve ? shownSig : null, stop: signedOut, beforeWrite: () => owedWrite(rowsBefore) });
           if (r.status === "stopped") return;
           if (r.changedPhone && local) local.notify();
+          // an order marked Arrived on two phones: the extra arrival was removed (said, never silent)
+          if (r.deduped && r.deduped.length) {
+            const n = r.deduped.filter((x) => x.type === "added").length || r.deduped.length;
+            noteProblem(`Sync removed ${r.deduped.length} doubled order ${r.deduped.length === 1 ? "entry" : "entries"}: ${r.deduped.map((x) => `${x.type} ${x.what} ${x.count}`).join("; ")}`);
+            toast({ message: `↩️ After Sync: ${n === 1 ? "An Order Was" : `${n} Orders Were`} Marked Arrived On Two Phones: The Extra ${n === 1 ? "Arrival Was" : "Arrivals Were"} Removed`, duration: 8000 });
+          }
           showRestore();
         } finally { syncing = false; }
         await recountAfterSync(r, rowsBefore);
@@ -978,7 +1055,13 @@
   window.ARC = window.ARC || {}; window.ARC.appBack = true;
   // Android back button: step back inside the app (inline edit -> popup -> Phone Data -> card) before leaving it.
   function goBack() {
+    // Quick Tips, then the Pro sheet (they sit over everything), then Money's period sheet, then the card's popups
+    if (!$("prosheet").classList.contains("hidden") && !$("tips").classList.contains("hidden")) { proSheetClose(); return true; }
+    if (!$("tips").classList.contains("hidden")) { closeTips(); return true; }
+    if (!$("prosheet").classList.contains("hidden")) { proSheetClose(); return true; }
     if (card && !$("cardview").classList.contains("hidden")) {
+      const st = card._state || {}, mb = st.modal === "money" && st.moneySheet && card.shadowRoot && card.shadowRoot.getElementById("mperbtn");
+      if (mb) { mb.click(); return true; }
       if (card._pv) { card._phClose(); return true; } // the full-screen photo viewer first
       const R = card.shadowRoot;
       for (const id of ["lecancel", "edcancel", "mvcancel", "plhistclose", "close"]) {
@@ -1011,6 +1094,8 @@
   async function setOwner(on) { await store.backend.write(OWNER_FILE, on ? JSON.stringify({ unlocked: true }) : ""); owner = on; showOwner(); }
   let taps = 0, tapTimer = null;
   $("build").addEventListener("click", () => {
+    // Google Play builds don't offer it (Stephen, 2026-12-22): a Play phone already linked keeps its link and sync
+    if (playBuild && !owner) return;
     clearTimeout(tapTimer); tapTimer = setTimeout(() => { taps = 0; }, 3000);
     if (++taps < 7) return;
     taps = 0;
@@ -1037,27 +1122,37 @@
 
   // ---- undo the last sync on this phone: put back the copy saved just before it ----
   let confirmRestore = false, restoreArmed = 0, restoreTimer = null, restoreWhy = "sync", restoreFile = null;
-  const restoreLabel = () => (restoreWhy === "import" ? "↩️ Undo Last Import" : "↩️ Undo Last Sync On This Phone");
+  const restoreLabel = () => (restoreWhy === "undo" ? "↩️ Put Back Before Undo" : restoreWhy === "import" ? "↩️ Undo Last Import" : "↩️ Undo Last Sync On This Phone");
   async function showRestore() {
     // the copy from before the last import has its own file, so a sync can't replace it (older copies kept it in the sync file)
     let snap = await readJson(FishSync.IMPORT_FILE).catch(() => null);
     restoreFile = FishSync.IMPORT_FILE;
-    if (!(snap && snap.phone && snap.at)) { snap = await readJson(FishSync.SNAPSHOT_FILE).catch(() => null); restoreFile = FishSync.SNAPSHOT_FILE; }
+    // a safety copy from an undo gives way to a newer sync's copy (it stays in its file until replaced)
+    if (!(snap && snap.phone && snap.at) || snap.why === "undo") {
+      const s2 = await readJson(FishSync.SNAPSHOT_FILE).catch(() => null);
+      if (s2 && s2.phone && s2.at && !(snap && snap.phone && snap.at && snap.at >= s2.at)) { snap = s2; restoreFile = FishSync.SNAPSHOT_FILE; }
+    }
     const ok = !!(snap && snap.phone && snap.at);
-    restoreWhy = ok && (snap.why === "import" || restoreFile === FishSync.IMPORT_FILE) ? "import" : "sync";
+    restoreWhy = ok && snap.why === "undo" && restoreFile === FishSync.IMPORT_FILE ? "undo" : ok && (snap.why === "import" || restoreFile === FishSync.IMPORT_FILE) ? "import" : "sync";
     $("restore").classList.toggle("hidden", !ok);
     $("restore_hint").classList.toggle("hidden", !ok);
     if (!confirmRestore) $("restore").textContent = restoreLabel();
-    if (ok) $("restore_hint").textContent = restoreWhy === "import"
-      ? `Copy saved ${when(new Date(snap.at).toISOString())}, just before a backup was imported. Undoing puts the phone back as it was then (anything logged here since is lost).`
-      : `Copy saved ${when(new Date(snap.at).toISOString())}. That's from before the last sync that changed or removed records on this phone. Restoring puts the phone back as it was then (anything logged here since is lost); the next sync will ask before changing anything.`;
+    if (ok) $("restore_hint").textContent = restoreWhy === "undo"
+      ? `Safety copy saved ${when(new Date(snap.at).toISOString())}, just before the last undo. Putting it back returns the phone to how it was then.`
+      : restoreWhy === "import"
+      ? `Copy saved ${when(new Date(snap.at).toISOString())}, just before a backup was imported. Undoing puts the phone back as it was then (a safety copy of the phone is kept first).`
+      : `Copy saved ${when(new Date(snap.at).toISOString())}. That's from before the last sync that changed or removed records on this phone. Restoring puts the phone back as it was then (a safety copy of the phone is kept first); the next sync will ask before changing anything.`;
     return snap;
   }
   $("restore").addEventListener("click", async () => {
     if (!confirmRestore) {
       confirmRestore = true; restoreArmed = Date.now(); $("restore").textContent = "Tap Again To Restore";
-      // Undo Last Import past the free limit: say which tanks will be archived before the second tap
-      if (restoreWhy === "import") { const snap = await readJson(restoreFile).catch(() => null); const over = overLimitIn(snap && snap.phone); if (over.length && confirmRestore) say(`${limitWarn(over)}. Tap again to restore.`, "warn"); }
+      // say what goes before the second tap: entries logged since the copy, and (Undo Last Import past the free limit)
+      // which tanks will be archived
+      const snap = await readJson(restoreFile).catch(() => null);
+      const over = restoreWhy !== "sync" ? overLimitIn(snap && snap.phone) : [];
+      const since = loggedSince(snap && snap.phone);
+      if ((over.length || since) && confirmRestore) say(`${since ? `${plural(since, "log entry", "log entries")} added since then will go (a safety copy is kept: ↩️ Put Back Before Undo). ` : ""}${over.length ? `${limitWarn(over)}. ` : ""}Tap again to restore.`, "warn");
       clearTimeout(restoreTimer); restoreTimer = setTimeout(() => { confirmRestore = false; $("restore").textContent = restoreLabel(); }, 5000);
       return;
     }
@@ -1070,24 +1165,41 @@
       const snap = await showRestore();
       if (!snap) throw new Error("there's no saved copy");
       let limited = 0;
+      const why = restoreWhy;
       const c = await lockRun(async () => {
-        const n = await store.restoreLists(snap.phone);
-        if (restoreWhy === "import") limited = await enforceFreeLimit().catch(() => 0);
+        // a safety copy of the phone first (anything logged since the copy would otherwise be gone): ↩️ Put Back Before Undo
+        const safety = store.isEmpty() ? null : JSON.stringify({ at: Date.now(), phone: store.lists, why: "undo" });
+        if (safety) await store.backend.write(FishSync.IMPORT_FILE, safety);
+        let n;
+        try { n = await store.restoreLists(snap.phone); }
+        catch (e) { if (safety && restoreFile === FishSync.IMPORT_FILE) await store.backend.write(FishSync.IMPORT_FILE, JSON.stringify(snap)).catch(() => {}); throw e; }
+        if (why !== "sync") limited = await enforceFreeLimit().catch(() => 0);
         // Undo Last Import: the restored phone is what's right, so the next sync (which asks first) makes Home Assistant match it.
         // Undo Last Sync: forget the last sync, so the next one shows its plan first. Written only after the restore worked.
-        const state = restoreWhy === "import" ? JSON.stringify({ phoneWins: true, at: Date.now() }) : "";
+        const state = why !== "sync" ? JSON.stringify({ phoneWins: true, at: Date.now() }) : "";
         await store.backend.write(FishSync.STATE_FILE, state).catch(() => store.backend.write(FishSync.STATE_FILE, "").catch(() => {}));
-        if (restoreWhy === "import") await store.backend.write(restoreFile, ""); // used: the button goes away
+        // used: an older copy kept in the sync file is cleared; the import file now holds the safety copy (or nothing)
+        if (why !== "sync" && (!safety || restoreFile !== FishSync.IMPORT_FILE)) await store.backend.write(restoreFile, "");
+        if (safety) await markResult();
+        dataDamaged = false;
         return n;
       });
       if (local) local.notify();
       render();
-      say(`✅ Phone restored to before the last ${restoreWhy === "import" ? "import" : "sync"}: ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")}, ${plural(c.supplies, "supply", "supplies")}.${limitNote(limited)}${restoreWhy === "import" ? " The Import's Photos Stay On This Phone." : ""}${auth ? " The next sync will ask first." : ""}`, "ok");
+      say(`✅ Phone restored to before the last ${why === "undo" ? "undo" : why === "import" ? "import" : "sync"}: ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")}, ${plural(c.supplies, "supply", "supplies")}.${limitNote(limited)}${why === "import" ? " The Import's Photos Stay On This Phone." : ""}${auth ? " The next sync will ask first." : ""}`, "ok");
       limitToast(limited);
       await showRestore().catch(() => {});
     } catch (e) { say(`⚠️ Couldn't restore: ${(e && e.message) || e}. Try again.`, "bad"); }
     $("restore").disabled = false;
   });
+
+  // log entries on the phone now that a saved copy doesn't have (what restoring that copy takes away)
+  function loggedSince(lists) {
+    if (!lists || !Array.isArray(lists.log)) return 0;
+    const idOf = (it) => { try { return String((JSON.parse(it.description) || {}).id); } catch (e) { return null; } };
+    const had = new Set(lists.log.map(idOf));
+    return store.lists.log.filter((it) => { const i = idOf(it); return i && !had.has(i); }).length;
+  }
 
   async function haStart() {
     const saved = await loadAuth();
@@ -1198,6 +1310,7 @@
       });
       local.notify();
       toast({ message: err ? `⚠️ Samples Not Added: ${err}` : "✅ Sample Tanks Added. Clear Them Any Time From The Banner." });
+      if (!err) setTimeout(maybeTips, 400); // the tour, right after the samples load
     } catch (e) { toast({ message: `⚠️ Samples Not Added: ${(e && e.message) || e}` }); }
     finally { sampleBusy = false; }
   });
@@ -1214,25 +1327,32 @@
   });
 
   // ---- automatic weekly backup: once a week, when the app opens or resumes, the phone's data is written to auto-backup.json
-  // (same format as Export → Full Backup, only the latest kept). Phone Data shows it, restores it (tap twice) and shares it.
-  const AUTO_FILE = "auto-backup.json", AUTO_TRY = "fishroom/pref.autoBackupTry", WEEK = 7 * 86400000;
+  // (same format as Export → Full Backup, without photos). The copy it replaces is kept as auto-backup.prev.json (two
+  // generations), and data that loaded damaged (or lost a list) never replaces a good copy. Phone Data shows both,
+  // restores them (tap twice) and shares the latest.
+  const AUTO_FILE = "auto-backup.json", AUTO_PREV = "auto-backup.prev.json", AUTO_TRY = "fishroom/pref.autoBackupTry", WEEK = 7 * 86400000;
   const autoDoc = () => JSON.stringify({ format: FishStore.BACKUP_FORMAT, version: FishStore.BACKUP_VERSION, exported: new Date().toISOString(), lists: { tanks: store.lists.tanks, log: store.lists.log, supplies: store.lists.supplies, notes: [], deleted: store.lists.deleted } }, null, 2);
-  // the main copy, or the ".new" copy written just before it if the main one was cut off mid-write
-  const autoStamp = async () => {
-    for (const f of [AUTO_FILE, `${AUTO_FILE}.new`]) {
-      try { const t = await store.backend.read(f); const d = t ? JSON.parse(t) : null; const ms = d && d.format === FishStore.BACKUP_FORMAT && d.lists && typeof d.lists === "object" && Array.isArray(d.lists.tanks) && Array.isArray(d.lists.log) && Date.parse(d.exported); if (ms) return { at: ms, iso: d.exported, text: t }; } catch (e) { /* try the other copy */ }
+  // latest: the main copy, or the ".new" copy written just before it if the main one was cut off mid-write; older: the one before
+  const autoStamp = async (which = "latest") => {
+    for (const f of which === "older" ? [AUTO_PREV] : [AUTO_FILE, `${AUTO_FILE}.new`]) {
+      try { const t = await store.backend.read(f); const d = t ? JSON.parse(t) : null; const ms = d && d.format === FishStore.BACKUP_FORMAT && d.lists && typeof d.lists === "object" && Array.isArray(d.lists.tanks) && Array.isArray(d.lists.log) && Date.parse(d.exported); if (ms) return { at: ms, iso: d.exported, text: t, tanks: d.lists.tanks.length, log: d.lists.log.length }; } catch (e) { /* try the other copy */ }
     }
     return null;
   };
+  const autoLabel = (which) => (which === "older" ? "↩️ Restore Older Automatic Backup" : "↩️ Restore Automatic Backup");
   async function showAuto() {
-    const a = await autoStamp();
-    $("auto_info").textContent = a ? `Automatic Backup: ${when(a.iso)}` : "Automatic Backup: None Yet (Made Weekly)";
+    const a = await autoStamp(), o = await autoStamp("older");
+    $("auto_info").textContent = a ? `Automatic Backup: ${when(a.iso)} · No Photos${o ? ` · Older: ${when(o.iso)}` : ""}` : "Automatic Backup: None Yet (Made Weekly)";
     $("autorestore").classList.toggle("hidden", !a);
+    $("autoprev").classList.toggle("hidden", !(a && o));
     $("autoshare").classList.toggle("hidden", !a);
-    if (!confirmAuto) $("autorestore").textContent = "↩️ Restore Automatic Backup";
+    if (confirmAuto !== "latest") $("autorestore").textContent = autoLabel("latest");
+    if (confirmAuto !== "older") $("autoprev").textContent = autoLabel("older");
     return a;
   }
-  let autoBusy = false;
+  // the phone's data loaded damaged, a list went missing, or every tank is gone while the last copy had some: not a copy to keep
+  const autoUnsafe = (a) => dataDamaged || (store.problems && store.problems.length > 0) || Object.keys(store.lost || {}).length > 0 || (!!a && a.tanks > 0 && !store.lists.tanks.length);
+  let autoBusy = false, autoSkipNoted = false;
   async function autoBackup() {
     if (autoBusy) return false;
     autoBusy = true;
@@ -1240,12 +1360,17 @@
       if (store.isEmpty()) return false;
       const a = await autoStamp();
       if (a && Date.now() - a.at < WEEK && a.at <= Date.now() + 86400000) return false;
+      if (autoUnsafe(a)) { if (!autoSkipNoted) { autoSkipNoted = true; noteProblem("Automatic backup skipped: the phone's data looks damaged, so the last good copy was kept"); } return false; }
       let tried = 0; try { tried = Number(window.localStorage.getItem(AUTO_TRY)) || 0; } catch (e) {}
       if (tried && Date.now() - tried < WEEK && tried <= Date.now()) return false; // a failed try is not repeated for a week
       try { window.localStorage.setItem(AUTO_TRY, String(Date.now())); } catch (e) {}
       try {
-        // written safely: the new copy first, then the real one, then read back
-        const text = await lockRun(async () => { const t = autoDoc(); await store.backend.write(`${AUTO_FILE}.new`, t); await store.backend.write(AUTO_FILE, t); return t; });
+        // written safely: the last good copy becomes the older one, then the new copy first, then the real one, then read back
+        const text = await lockRun(async () => {
+          if (autoUnsafe(a)) throw new Error("the phone's data looks damaged");
+          if (a) await store.backend.write(AUTO_PREV, a.text);
+          const t = autoDoc(); await store.backend.write(`${AUTO_FILE}.new`, t); await store.backend.write(AUTO_FILE, t); return t;
+        });
         if ((await store.backend.read(AUTO_FILE)) !== text) throw new Error("it didn't read back the same");
         try { window.localStorage.removeItem(AUTO_TRY); } catch (e) {}
       } catch (e) { noteProblem(`Error: Automatic backup failed: ${(e && e.message) || e}`); return false; }
@@ -1253,23 +1378,25 @@
       return true;
     } finally { autoBusy = false; }
   }
-  let confirmAuto = false, autoArmed = 0, autoTimer = null;
-  $("autorestore").addEventListener("click", async () => {
-    if (!confirmAuto) {
-      confirmAuto = true; autoArmed = Date.now(); $("autorestore").textContent = "Tap Again To Restore";
-      const a = await autoStamp();
+  let confirmAuto = null, autoArmed = 0, autoTimer = null;
+  async function autoRestore(which) {
+    const btn = $(which === "older" ? "autoprev" : "autorestore");
+    if (confirmAuto !== which) {
+      if (confirmAuto) $(confirmAuto === "older" ? "autoprev" : "autorestore").textContent = autoLabel(confirmAuto);
+      confirmAuto = which; autoArmed = Date.now(); btn.textContent = "Tap Again To Restore";
+      const a = await autoStamp(which);
       let over = [];
       if (a) { try { const p = FishStore.parseBackup(a.text); if (p && p.ok) over = overLimitIn(p.lists); } catch (e) {} }
       say(a ? `Restoring puts the phone back as it was on ${when(a.iso)}. Anything logged since is lost (Undo Last Import can bring it back).${over.length ? ` ${limitWarn(over)}.` : ""} Tap again to restore.` : "⚠️ There's no automatic backup to restore.", a ? "warn" : "bad");
-      clearTimeout(autoTimer); autoTimer = setTimeout(() => { confirmAuto = false; $("autorestore").textContent = "↩️ Restore Automatic Backup"; }, 5000);
+      clearTimeout(autoTimer); autoTimer = setTimeout(() => { confirmAuto = null; btn.textContent = autoLabel(which); }, 5000);
       return;
     }
     if (Date.now() - autoArmed < 500) return; // a double tap is not the confirmation
-    confirmAuto = false; clearTimeout(autoTimer);
-    $("autorestore").textContent = "↩️ Restore Automatic Backup"; $("autorestore").disabled = true;
+    confirmAuto = null; clearTimeout(autoTimer);
+    btn.textContent = autoLabel(which); btn.disabled = true;
     dropUndo();
     try {
-      const a = await autoStamp();
+      const a = await autoStamp(which);
       if (!a) throw new Error("there's no automatic backup");
       const parsed = FishStore.parseBackup(a.text);
       if (!parsed.ok) throw new Error(parsed.error);
@@ -1279,13 +1406,16 @@
       render();
       say(`✅ Restored the automatic backup from ${when(a.iso)}: ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")}, ${plural(c.supplies, "supply", "supplies")}.${limitNote(limited)}`, "ok");
       limitToast(limited);
+      tipsAfterRestore(c);
       if (window.FishSync) showRestore();
     } catch (e) {
       try { await lockRun(() => store.load()); if (local) local.notify(); render(); } catch (e2) {}
       say(`⚠️ Couldn't restore the automatic backup: ${String((e && e.message) || e).replace(/[.\s]+$/, "")}. Try again.`, "bad");
     }
-    $("autorestore").disabled = false;
-  });
+    btn.disabled = false;
+  }
+  $("autorestore").addEventListener("click", () => autoRestore("latest"));
+  $("autoprev").addEventListener("click", () => autoRestore("older"));
   $("autoshare").addEventListener("click", async () => {
     try {
       const a = await autoStamp();

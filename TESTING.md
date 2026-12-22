@@ -1,7 +1,7 @@
 # Siphon App: Test Campaign (Supervisor Notes)
 
 The app (Android, Capacitor) is the main product; most users will never link Home Assistant. The HA link is hidden
-(7 taps on the build line; no password, his HA login protects the data) and is Stephen-only. This file is the plan a fresh supervisor session
+(7 taps on the build line, GitHub test builds only: Play builds ignore the taps since 2026-12-22; no password, his HA login protects the data) and is Stephen-only. This file is the plan a fresh supervisor session
 follows. Code rules are in `AGENTS.md`; the release steps are in `CLAUDE.md`.
 
 ## Where things stand (2026-12-22)

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -43,6 +44,9 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Phone Reminders are daily and inexact (isExactNotification: false in app.js): the exact-alarm permission that
+         @capacitor/local-notifications merges in is removed, so Android never sends people to "Alarms & reminders" -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
     <!-- Google Play Billing (Siphon Pro); the billing library adds it too, kept here so it is explicit -->
     <uses-permission android:name="com.android.vending.BILLING" />
 </manifest>

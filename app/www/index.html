@@ -14,17 +14,19 @@
   h1 { margin: 0; font-size: 24px; color: var(--accent); }
   h2 { margin: 0 0 8px; font-size: 17px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(6.5em, 100%), 1fr)); gap: 8px; margin: 4px 0 8px; }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 4px 0 8px; }
   .stat { text-align: center; background: #0e2026; border-radius: 10px; padding: 8px 4px; }
   .stat b { display: block; font-size: 24px; color: var(--accent); font-variant-numeric: tabular-nums; }
-  .stat span { font-size: 13px; color: var(--muted); }
+  .stat span { display: block; font-size: 13px; line-height: 1.25; color: var(--muted); overflow-wrap: anywhere; }
   .muted { color: var(--muted); font-size: 14px; }
   button, .btn { display: flex; align-items: center; justify-content: center; text-align: center; padding: 4px 10px; width: 100%; min-height: 48px; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--line); background: #183239; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; margin-top: 10px; }
   button.primary, .btn.primary { background: var(--accent); border-color: var(--accent); color: #062124; }
   button.primary.danger { background: #b84a35; border-color: #b84a35; color: #fff; }
   button:disabled { opacity: .5; }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .row > * { margin-top: 10px; }
+  .row > * { margin-top: 10px; padding-left: 6px; padding-right: 6px; }
+  /* narrow phones: two buttons side by side keep their labels on one line ("📋 Paste Backup" at 360 px) */
+  @media (max-width: 380px) { .row > * { font-size: 15px; letter-spacing: -0.1px; } }
   input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
   textarea { width: 100%; box-sizing: border-box; min-height: 140px; margin-top: 8px; border-radius: 10px; border: 1px solid #4f7580; background: #0e2026; color: var(--ink); font: 13px/1.4 ui-monospace, monospace; padding: 10px; }
   ul.tanks { list-style: none; margin: 6px 0 0; padding: 0; }
@@ -47,6 +49,9 @@
   .good { color: var(--accent); }
   footer { margin-top: 18px; font-size: 13px; color: var(--muted); text-align: center; }
   footer div + div { margin-top: 2px; }
+  h1:focus { outline: none; } /* (focus moves to the page title for a screen reader when Phone Data opens) */
+  footer button.link { width: auto; min-height: 44px; margin: 0 auto 4px; padding: 0 14px; background: transparent; border-color: transparent; color: var(--accent); font-weight: 500; font-size: 14px; }
+  #fbaddr { margin-top: 10px; }
   #cardview { padding: env(safe-area-inset-top) 0 calc(16px + env(safe-area-inset-bottom)); }
   #cardhost { padding: 8px; max-width: 1100px; margin: 0 auto; }
   #syncline { width: auto; margin: 6px auto 0; padding: 0 14px; min-height: 40px; background: transparent; border-color: transparent; color: var(--muted); font-weight: 500; font-size: 14px; }
@@ -87,7 +92,7 @@
   <button id="dataopen">⚙️ Backup &amp; Phone Data</button>
 </div>
 <main id="dataview" class="hidden">
-  <header><div class="logo" aria-hidden="true">🐠</div><h1>Backup &amp; Phone Data</h1></header>
+  <header><div class="logo" aria-hidden="true">🐠</div><h1 id="datatitle" tabindex="-1">Backup &amp; Phone Data</h1></header>
 
   <div id="msg" class="msg hidden" role="status" aria-live="polite"></div>
   <button class="primary hidden" id="back" style="margin:0 0 14px">🐟 Open Siphon</button>
@@ -104,6 +109,7 @@
     <div class="muted hidden" id="restore_hint"></div>
     <div class="muted" id="auto_info" style="margin-top:10px"></div>
     <button id="autorestore" class="hidden">↩️ Restore Automatic Backup</button>
+    <button id="autoprev" class="hidden">↩️ Restore Older Automatic Backup</button>
     <button id="autoshare" class="hidden">📤 Share Automatic Backup</button>
   </section>
 
@@ -170,7 +176,7 @@
 
   <section class="card hidden" id="remcard">
     <h2>Phone Reminders</h2>
-    <div class="muted">A daily notification when a water change, feeding or gear clean is due. It never needs the internet.</div>
+    <div class="muted">A daily notification when a water change, feeding, test, dose or gear clean is due, or a supply runs low. It never needs the internet.</div>
     <label class="muted" for="remtime">Remind Me At</label>
     <input class="text" type="time" id="remtime" value="09:00" aria-label="Reminder Time">
     <button id="remtoggle">Turn On Phone Reminders</button>
@@ -204,7 +210,7 @@
     <div class="muted" id="fbaddr"></div>
   </section>
 
-  <footer><div id="storage"></div><div id="build">Build: local</div></footer>
+  <footer><button id="privacy" class="link">🔒 Privacy Policy</button><div id="storage"></div><div id="build">Build: local</div></footer>
 </main>
 <div id="prosheet" class="hidden"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="protitle">
   <div class="shead"><h2 id="protitle" tabindex="-1">⭐ Siphon Pro</h2><button id="proclose" aria-label="Close">✕</button></div>
@@ -212,7 +218,7 @@
   <ul id="profeats">
     <li>Unlimited tanks (Siphon Free covers 5 active tanks)</li>
     <li>Past years in Money: Last Year, All Time and every earlier month</li>
-    <li>Phone reminders when a water change, feeding, test or gear clean is due</li>
+    <li>Phone reminders when a water change, feeding, test, dose or gear clean is due, or a supply runs low</li>
     <li>Bring back tanks archived past the free limit, and import big backups without archiving</li>
   </ul>
   <div id="proprice" role="status"></div>

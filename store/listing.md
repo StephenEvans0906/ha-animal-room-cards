@@ -15,7 +15,7 @@ Log water changes, tests, livestock and sales for every tank in your fish room.
 Siphon keeps the whole fish room in one place: every tank, rack and tub, what lives in it, and what you did to it.
 
 For Every Tank
-• One-tap logs: water changes, feeding, tests, filter cleans, trims and doses
+• One-tap logs: water changes, feeding, filter cleans, trims and doses
 • Days since the last water change on every tank, with optional phone reminders when one is due (Siphon Pro)
 • Water test results with targets, out-of-range warnings and a graph per value
 • Equipment with cleaning schedules: canisters, sponges, CO2, wavemakers
@@ -35,7 +35,7 @@ Photos, Plants And Care
 Sales And Spending (Optional)
 • Purchases and sales by tank and category for this year (past years with Siphon Pro)
 • Buyers, net, and what each tank has cost and earned
-• Hidden behind a small Money line until you sell something
+• Stays a small Money line until you sell something
 
 Free, With An Optional Siphon Pro
 • Siphon Free covers up to 5 active tanks and this year in Money
@@ -65,7 +65,7 @@ Made by a fish keeper with a room full of shrimp racks, for anyone with more tha
 - Can users request deletion? Uninstalling deletes all data.
 
 ## Content rating
-Questionnaire: utility / reference app, no user-generated content shared with others, no violence, no gambling → Everyone.
+Questionnaire category: All Other App Types (utility). Users can purchase digital goods: **Yes** (Siphon Pro, through Google Play). No user-generated content shared with others, no violence, no gambling → Everyone.
 
 ## Closed testing (needed before public release on a personal account)
 At least 12 testers opted in for 14 days in a row. Add testers by email list (or a Google Group), share the opt-in

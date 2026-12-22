@@ -247,7 +247,8 @@ const reopen = (files) => new Store(memoryBackend(files)).load();
     // Undo Last Import: puts Mine back, uses phone-wins too
     e.$("restore").click(); await tick(600); e.$("restore").click(); await tick(500);
     assert.deepStrictEqual(JSON.parse(files["fishroom/tanks.json"]).map((x) => x.summary), ["Mine"], "undone");
-    assert.strictEqual(files["fishroom/before-import.json"], "", "used");
+    // (test120) used: it now holds a safety copy of the phone from just before the undo
+    assert.deepStrictEqual((({ why, phone }) => [why, phone.tanks.map((x) => x.summary)])(JSON.parse(files["fishroom/before-import.json"])), ["undo", ["Other"]], "safety copy");
     assert.strictEqual(JSON.parse(files["fishroom/sync-state.json"]).phoneWins, true);
   }
   {

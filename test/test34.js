@@ -68,7 +68,7 @@ const backup = (over = {}) => J({
   await tick();
   assert.ok(t("c_detail").includes("Nothing here yet"), "empty state");
   assert.ok(t("storage").includes("browser storage"), "preview shows it isn't phone storage");
-  assert.strictEqual(t("build"), "Build 7 · abcdef1 · 2026-12-15", "build line");
+  assert.strictEqual(t("build"), "Build 7 · abcdef1 · Dec 15, 2026", "build line");
   // paste: empty, bad, then good
   $("pasteopen").click(); $("pastego").click();
   assert.ok(t("msg").includes("Paste the backup first"), "empty paste refused");

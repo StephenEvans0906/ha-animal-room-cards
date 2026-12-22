@@ -101,7 +101,9 @@ const recs = (files, n) => P(files[`fishroom/${n}.json`] || "[]").map((x) => ({ 
       e.$("restore").click(); await tick(600);
       assert.strictEqual(recs(e.files, "tanks").length, 1, "restored");
       assert.strictEqual(e.files["fishroom/before-last-sync.json"], "", "snapshot cleared");
-      assert.ok(e.$("restore").classList.contains("hidden"), "button gone");
+      // (test120) a safety copy of the phone was kept first: the button now puts it back
+      assert.strictEqual(e.$("restore").textContent, "↩️ Put Back Before Undo", "safety copy offered");
+      assert.strictEqual(JSON.parse(e.files["fishroom/before-import.json"]).why, "undo");
       assert.ok(!/next sync/i.test(e.msg()), "not signed in: no sync talk: " + e.msg());
     } else assert.fail("Undo Last Import not shown");
   }
