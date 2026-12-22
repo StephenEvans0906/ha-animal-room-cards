@@ -1,10 +1,12 @@
-// Makes the Google Play phone screenshots in store/screenshots/ (1080x1920 PNG) from the real app UI.
+// Makes the Google Play phone screenshots in store/screenshots/ (1080x1920 PNG) from the real app UI, each inside a
+// drawn phone (status bar, punch-hole camera, gesture pill) under a Title Case caption.
 // Run: node scripts/store-shots.js            (all shots)
-//      node scripts/store-shots.js 5 6        (just shots 5 and 6)
+//      node scripts/store-shots.js 3 5        (just shots 3 and 5)
 //      DEBUG=1 node scripts/store-shots.js 2  (also writes the raw screen and a button dump to $DEBUG_DIR or <tmp>/store-shots/)
 // It serves app/www (with the card straight from cards/, no build step), pretends to be a test build (so Siphon Pro is
-// on), fixes the clock to Sun Dec 20 2026 10:00 (America/Chicago), and writes made-up tanks and a few months of money
-// through the app's own FishLogic scripts (the same path Try Sample Tanks uses). No real names: buyers are clubs and shops.
+// on), fixes the clock to Sun Dec 20 2026 10:00 (America/Chicago), and writes made-up tanks, a few months of log and
+// money entries through the app's own FishLogic scripts (the same path Try Sample Tanks uses). No real names anywhere.
+// The Money tile on the main page is set to Small (the app's own per-phone setting) so the tanks lead.
 // Needs Playwright with Chromium (require("playwright")).
 const { chromium } = require("playwright");
 const path = require("path"), fs = require("fs"), http = require("http");
@@ -15,26 +17,29 @@ const OUT = path.join(ROOT, "store", "screenshots");
 const DEBUG = !!process.env.DEBUG, DBG = process.env.DEBUG_DIR || path.join(require("os").tmpdir(), "store-shots");
 const NOW = "2026-12-20T10:00:00";
 const TZ = "America/Chicago";
-// the phone screen inside the frame: CSS size and how sharp it is drawn (then scaled down into the frame)
-const VIEW = { width: 412, height: 716 }, DPR = 2.5;
-const FRAME = { width: 1080, height: 1920, top: 300, screenWidth: 900 };
+// the phone: outer body in frame px; the screen inside it is SCREEN css px wide, drawn DPR sharp, then scaled down
+const PHONE = { top: 290, width: 770, height: 1590, bezel: 16, radius: 100 };
+const STATUS = 30, NAV = 22; // status bar and gesture bar heights, in screen css px
+const SCALE = (PHONE.width - 2 * PHONE.bezel) / 412;
+const VIEW = { width: 412, height: Math.floor((PHONE.height - 2 * PHONE.bezel) / SCALE) - STATUS - NAV }, DPR = 2.5;
+const FRAME = { width: 1080, height: 1920, capHeight: 280 };
 
 const SHOTS = [
   { file: "1-tanks.png", caption: "Every Tank At A Glance", run: shotTanks },
-  { file: "2-quick-actions.png", caption: "Log Maintenance In One Tap", run: shotQuick },
-  { file: "3-livestock-tests.png", caption: "Counts And Tests Kept For You", run: shotLivestock },
-  { file: "4-equipment.png", caption: "Never Miss A Filter Clean", run: shotEquipment },
-  { file: "5-money.png", caption: "See What Your Tanks Earn", run: shotMoney },
-  { file: "6-breakdown.png", caption: "Which Strains Pay For Themselves", run: shotBreakdown },
-  { file: "7-orders.png", caption: "Track Orders Until They Arrive", run: shotOrder },
-  { file: "8-sale.png", caption: "Log A Sale In Seconds", run: shotSale },
+  { file: "2-water-change.png", caption: "Log A Water Change In One Tap", run: shotQuick },
+  { file: "3-water-tests.png", caption: "Watch Your Water Over Time", run: shotGraph },
+  { file: "4-livestock.png", caption: "Know What's In Every Tank", run: shotLivestock },
+  { file: "5-treatments.png", caption: "Treatments, Day By Day", run: shotTreat },
+  { file: "6-maintenance.png", caption: "Never Miss Maintenance", run: shotEquipment },
+  { file: "7-search.png", caption: "Every Entry, Searchable", run: shotSearch },
+  { file: "8-money.png", caption: "Know What The Hobby Costs", run: shotMoney },
 ];
 
 // ---------- made-up data (dates relative to NOW) ----------
 const day = (n) => { const d = new Date(NOW); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const on = (md) => `2026-${md}`; // "07-14" -> 2026-07-14
-const P = "Planted 29", BD = "Blue Dream Rack", FR = "Fire Red Rack", BT = "Betta 5", GO = "Grow Out 20";
-const BDN = "Blue Dream Shrimp", FRN = "Fire Red Shrimp";
+const PL = "Planted Tank", CM = "Community Tank", QT = "Quarantine Tank", BT = "Betta Tank", SR = "Shrimp Rack";
+const BDN = "Blue Dream Shrimp", MED = "Ich-X";
 // water targets as Edit Tank saves them for a preset (WPRESETS in cards/animal-room-cards.js)
 const N3 = { nh3: [0, 0], no2: [0, 0] };
 const PRESET = {
@@ -46,86 +51,95 @@ const water = (key) => ({ waterPreset: key, waterParams: Object.entries(PRESET[k
 function steps() {
   const tank = (name, changes) => ["fish_tank_update", { add: true, tank: name, changes }];
   const log = (t, a) => ["fish_log", { tank: t, ...a }];
-  const sale = (t, what, count, price, date, extra = {}) => log(t, { type: "sale", what, count, price, cat: "Shrimp", date, extra });
   const buy = (t, what, price, cat, date, extra = {}) => log(t, { type: "expense", what, price, cat, date, extra });
+  const sale = (t, what, count, price, date, extra = {}) => log(t, { type: "sale", what, count, price, cat: "Shrimp", date, extra });
+  const added = (t, what, count, price, cat, date) => log(t, { type: "added", what, count, price, date, extra: { cat } });
   const gear = (name, kind, every, last) => ({ name, kind, every, ...(last ? { last } : {}) });
-  return [
-    tank(P, { group: "Fish", started: "2025-03-15", ...water("planted"), size: "29 gal", volume: 29, volumeUnit: "gal", wcDays: 7, feedDays: 1, food: "Flakes", livestock: [],
+  const test = (t, n, p) => log(t, { type: "test", date: day(n), extra: p });
+  const out = [
+    tank(PL, { group: "Fish", started: "2025-03-15", ...water("planted"), size: "29 gal", volume: 29, volumeUnit: "gal", wcDays: 7, feedDays: 1, food: "Flakes", livestock: [],
       equipmentList: [gear("Canister Filter", "canister", 30), gear("Heater", "heater", 90), gear("CO2 Cylinder", "co2", 60), gear("LED Light", "light", 0)] }),
-    tank(BD, { group: "Shrimp", started: "2026-02-10", ...water("neo"), size: "10 gal", volume: 10, volumeUnit: "gal", wcDays: 14, feedDays: 2, food: "Shrimp Pellets", livestock: [], equipmentList: [gear("Sponge Filter", "sponge", 30)] }),
-    tank(FR, { group: "Shrimp", started: "2026-03-14", ...water("neo"), size: "10 gal", volume: 10, volumeUnit: "gal", wcDays: 14, feedDays: 2, food: "Shrimp Pellets", livestock: [], equipmentList: [gear("Sponge Filter", "sponge", 30)] }),
-    tank(GO, { group: "Shrimp", started: "2026-09-01", ...water("neo"), size: "20 gal long", volume: 20, volumeUnit: "gal", wcDays: 10, feedDays: 2, food: "Biofilm Powder", livestock: [], equipmentList: [gear("Sponge Filter", "sponge", 45)] }),
-    tank(BT, { group: "Fish", started: "2026-05-02", ...water("tropical"), size: "5 gal", volume: 5, volumeUnit: "gal", wcDays: 7, feedDays: 1, food: "Betta Pellets", livestock: [], equipmentList: [gear("HOB Filter", "hob", 30), gear("Heater", "heater", 90, day(40))] }),
-    // Planted 29
-    log(P, { type: "added", what: "Neon Tetras", count: 12, price: 30, date: on("06-06"), extra: { cat: "Fish", platform: "Local Fish Store" } }),
-    log(P, { type: "added", what: "Panda Corydoras", count: 6, price: 36, date: on("06-06"), extra: { cat: "Fish", platform: "Local Fish Store" } }),
-    log(P, { type: "added", what: "Amano Shrimp", count: 5, price: 15, date: on("08-22"), extra: { cat: "Shrimp", platform: "Local Fish Store" } }),
-    log(P, { type: "loss", what: "Neon Tetras", count: 1, date: on("09-03") }),
-    log(P, { type: "wc", pct: 30, date: day(20) }), log(P, { type: "wc", pct: 30, date: day(13) }), log(P, { type: "wc", pct: 30, date: day(6) }),
-    log(P, { type: "filter", what: "Canister Filter", date: day(26), extra: { act: "Cleaned" } }),
-    log(P, { type: "filter", what: "Heater", date: day(70), extra: { act: "Checked" } }),
-    log(P, { type: "filter", what: "CO2 Cylinder", date: day(41), extra: { act: "Checked" } }),
-    log(P, { type: "test", date: day(22), extra: { p_temp: 77, p_ph: 6.8, p_nh3: 0, p_no2: 0, p_no3: 10, p_gh: 6, p_kh: 4 } }),
-    log(P, { type: "test", date: day(12), extra: { p_temp: 78, p_ph: 6.8, p_nh3: 0, p_no2: 0, p_no3: 15, p_gh: 6, p_kh: 4 } }),
-    log(P, { type: "test", date: day(2), extra: { p_temp: 78, p_ph: 6.8, p_nh3: 0, p_no2: 0, p_no3: 15, p_gh: 7, p_kh: 4 } }),
-    log(P, { type: "feed", date: day(0) }),
-    // Blue Dream Rack
-    log(BD, { type: "added", what: BDN, count: 20, price: 60, date: on("02-10"), extra: { cat: "Shrimp", platform: "AquaBid" } }),
-    log(BD, { type: "count", what: BDN, count: 140, date: on("07-01") }),
-    log(BD, { type: "wc", pct: 20, date: day(9) }),
-    log(BD, { type: "filter", what: "Sponge Filter", date: day(18), extra: { act: "Cleaned" } }),
-    log(BD, { type: "berried", what: BDN, date: day(4) }),
-    log(BD, { type: "feed", date: day(1) }),
-    log(BD, { type: "test", date: day(3), extra: { p_temp: 72, p_ph: 7.4, p_nh3: 0, p_no2: 0, p_no3: 5 } }),
-    // Fire Red Rack
-    log(FR, { type: "added", what: FRN, count: 25, price: 50, date: on("03-14"), extra: { cat: "Shrimp", platform: "Facebook" } }),
-    log(FR, { type: "count", what: FRN, count: 120, date: on("07-01") }),
-    log(FR, { type: "wc", pct: 20, date: day(15) }),
-    log(FR, { type: "filter", what: "Sponge Filter", date: day(33), extra: { act: "Cleaned" } }),
-    log(FR, { type: "feed", date: day(2) }),
-    // Grow Out 20
-    log(GO, { type: "added", what: "Orange Sunkist Shrimp", count: 15, price: 45, date: on("09-12"), extra: { cat: "Shrimp", platform: "AquaBid" } }),
-    log(GO, { type: "wc", pct: 25, date: day(5) }),
-    log(GO, { type: "filter", what: "Sponge Filter", date: day(20), extra: { act: "Cleaned" } }),
-    log(GO, { type: "feed", date: day(1) }),
-    log(GO, { type: "test", date: day(6), extra: { p_temp: 72, p_ph: 7.2, p_nh3: 0, p_no2: 0, p_no3: 5, p_gh: 8, p_kh: 3, p_tds: 210 } }),
-    buy(GO, "Blue Jelly Shrimp", 48, "Shrimp", day(3), { count: 20, order: "open", platform: "AquaBid", buyer: "" }),
-    // Betta 5
-    log(BT, { type: "added", what: "Betta", count: 1, price: 18, date: on("05-02"), extra: { cat: "Fish" } }),
+    tank(CM, { group: "Fish", started: "2024-08-01", ...water("tropical"), size: "40 gal", volume: 40, volumeUnit: "gal", wcDays: 7, feedDays: 1, food: "Flakes", livestock: [],
+      equipmentList: [gear("HOB Filter", "hob", 30), gear("Heater", "heater", 90, day(30))] }),
+    tank(QT, { group: "Fish", started: "2026-11-20", ...water("tropical"), size: "10 gal", volume: 10, volumeUnit: "gal", wcDays: 4, feedDays: 1, food: "Frozen Bloodworms", quarantine: true, qDays: 28, livestock: [],
+      equipmentList: [gear("Sponge Filter", "sponge", 30, day(12)), gear("Heater", "heater", 90, day(12))] }),
+    tank(BT, { group: "Fish", started: "2026-05-02", ...water("tropical"), size: "5 gal", volume: 5, volumeUnit: "gal", wcDays: 7, feedDays: 1, food: "Betta Pellets", livestock: [],
+      equipmentList: [gear("HOB Filter", "hob", 30), gear("Heater", "heater", 90, day(40))] }),
+    tank(SR, { group: "Shrimp", started: "2026-02-10", ...water("neo"), size: "10 gal", volume: 10, volumeUnit: "gal", wcDays: 14, feedDays: 2, food: "Shrimp Pellets", livestock: [], equipmentList: [gear("Sponge Filter", "sponge", 30)] }),
+
+    // Planted Tank: nitrate crept up while water changes were missed in November, then came back down
+    added(PL, "Neon Tetras", 12, 30, "Fish", on("03-20")),
+    added(PL, "Harlequin Rasboras", 8, 28, "Fish", on("04-11")),
+    added(PL, "Panda Corydoras", 6, 36, "Fish", on("06-06")),
+    added(PL, "Amano Shrimp", 5, 15, "Shrimp", on("08-22")),
+    added(PL, "Otocinclus", 4, 16, "Fish", on("10-03")),
+    log(PL, { type: "loss", what: "Neon Tetras", count: 1, date: on("09-03") }),
+    ...[62, 55, 27, 24, 20, 13, 6].map((n) => log(PL, { type: "wc", pct: n === 27 || n === 24 ? 50 : 30, date: day(n) })),
+    ...[[63, 8], [56, 10], [49, 18], [42, 26], [35, 34], [28, 40], [21, 22], [14, 14], [7, 10], [2, 12]].map(([n, no3], i) =>
+      test(PL, n, { p_temp: 77 + (i % 2), p_ph: 6.8, p_nh3: 0, p_no2: 0, p_no3: no3, p_gh: 6, p_kh: 4 })),
+    log(PL, { type: "filter", what: "Canister Filter", date: day(26), extra: { act: "Cleaned" } }),
+    log(PL, { type: "filter", what: "Heater", date: day(70), extra: { act: "Checked" } }),
+    log(PL, { type: "filter", what: "CO2 Cylinder", date: day(41), extra: { act: "Checked" } }),
+    log(PL, { type: "trim", date: day(9) }),
+    log(PL, { type: "feed", date: day(0) }),
+
+    // Community Tank: an Ich treatment, day 4 of 10, dosed every day so far
+    added(CM, "Guppies", 10, 25, "Fish", on("05-16")),
+    added(CM, "Platies", 6, 18, "Fish", on("05-16")),
+    added(CM, "Bristlenose Pleco", 1, 12, "Fish", on("07-02")),
+    added(CM, "Zebra Nerite Snails", 3, 9, "Snails", on("07-02")),
+    log(CM, { type: "note", note: "White spots on two platies", date: day(3) }),
+    log(CM, { type: "treat", what: MED, date: day(3), extra: { days: 10, amount: 5, unit: "mL", dosed: true } }),
+    ...[2, 1, 0].map((n) => log(CM, { type: "dose", what: MED, date: day(n), extra: { amount: 5, unit: "mL" } })),
+    log(CM, { type: "wc", pct: 25, date: day(3) }),
+    log(CM, { type: "test", date: day(3), extra: { p_temp: 80, p_ph: 7.2, p_nh3: 0, p_no2: 0, p_no3: 15 } }),
+    log(CM, { type: "filter", what: "HOB Filter", date: day(19), extra: { act: "Cleaned" } }),
+    log(CM, { type: "feed", date: day(0) }),
+
+    // Quarantine Tank: new arrivals counting down
+    added(QT, "Kuhli Loaches", 6, 24, "Fish", day(12)),
+    added(QT, "Cherry Barbs", 5, 20, "Fish", day(5)),
+    log(QT, { type: "wc", pct: 30, date: day(2) }),
+    log(QT, { type: "test", date: day(2), extra: { p_temp: 78, p_ph: 7.0, p_nh3: 0, p_no2: 0, p_no3: 5 } }),
+    log(QT, { type: "feed", date: day(0) }),
+
+    // Betta Tank
+    added(BT, "Betta", 1, 18, "Fish", on("05-02")),
+    added(BT, "Mystery Snail", 1, 4, "Snails", on("06-20")),
     log(BT, { type: "wc", pct: 50, date: day(8) }),
+    log(BT, { type: "test", date: day(8), extra: { p_temp: 79, p_ph: 7.0, p_nh3: 0, p_no2: 0, p_no3: 10 } }),
     log(BT, { type: "filter", what: "HOB Filter", date: day(29), extra: { act: "Cleaned" } }),
     log(BT, { type: "feed", date: day(1) }),
-    // sales (no people: clubs, shops and platforms)
-    sale(BD, BDN, 10, 40, on("07-11"), { platform: "Facebook" }),
-    sale(FR, FRN, 10, 30, on("07-25"), { platform: "Local Fish Club" }),
-    sale(BD, BDN, 15, 60, on("08-09"), { platform: "AquaBid", fee: 6 }),
-    sale(FR, FRN, 12, 36, on("08-30"), { platform: "Facebook" }),
-    sale(BD, BDN, 20, 80, on("09-13"), { platform: "Local Fish Club" }),
-    sale(FR, FRN, 15, 45, on("09-27"), { platform: "AquaBid", fee: 4.5 }),
-    sale(BD, BDN, 15, 60, on("10-11"), { platform: "Facebook" }),
-    sale(FR, FRN, 20, 60, on("10-24"), { platform: "Local Fish Club" }),
-    sale(BD, BDN, 25, 100, on("11-08"), { platform: "AquaBid", fee: 10 }),
-    sale(FR, FRN, 15, 45, on("11-21"), { platform: "Facebook" }),
-    sale(BD, BDN, 20, 90, on("12-05"), { platform: "Facebook" }),
-    sale(FR, FRN, 20, 60, on("12-12"), { platform: "AquaBid", fee: 6 }),
-    sale(BD, BDN, 15, 60, on("12-18"), { platform: "Local Fish Club" }),
-    // purchases
-    buy(null, "Shrimp Pellets", 14, "Food", on("07-03")),
-    buy(P, "Aquarium Plants", 32, "Plants", on("07-19"), { platform: "Local Fish Store" }),
+
+    // Shrimp Rack
+    added(SR, BDN, 20, 60, "Shrimp", on("02-10")),
+    log(SR, { type: "count", what: BDN, count: 90, date: on("09-01") }),
+    log(SR, { type: "berried", what: BDN, date: day(4) }),
+    log(SR, { type: "wc", pct: 20, date: day(9) }),
+    log(SR, { type: "filter", what: "Sponge Filter", date: day(18), extra: { act: "Cleaned" } }),
+    log(SR, { type: "feed", date: day(1) }),
+
+    // money: mostly spending, a few shrimp sales to the local club
+    sale(SR, BDN, 10, 30, on("09-19"), { platform: "Local Fish Club" }),
+    sale(SR, BDN, 10, 30, on("11-14"), { platform: "Local Fish Club" }),
+    sale(SR, BDN, 12, 36, on("12-12"), { platform: "Facebook" }),
+    buy(null, "Fish Flakes", 12, "Food", on("07-03")),
+    buy(PL, "Aquarium Plants", 32, "Plants", on("07-19")),
     buy(null, "Test Kit", 35, "Supplies", on("08-14")),
-    buy(P, "CO2 Refill", 20, "Equipment", on("09-05")),
-    buy(null, "Biofilm Powder", 18, "Food", on("10-02")),
-    buy(GO, "Sponge Filter", 12, "Equipment", on("10-20")),
-    buy(null, "Shrimp Pellets", 14, "Food", on("11-10")),
-    buy(null, "Shipping Boxes", 22, "Supplies", on("11-28")),
-    buy(P, "Driftwood", 30, "Equipment", on("11-14"), { platform: "Local Fish Store" }),
-    buy(P, "Aquarium Plants", 24, "Plants", on("12-06"), { platform: "Facebook" }),
-    buy(BD, BDN, 36, "Shrimp", on("12-09"), { count: 20, platform: "AquaBid" }), // new blood for the strain (money only)
-    buy(null, "Shrimp Pellets", 15, "Food", on("12-15")),
+    buy(PL, "CO2 Refill", 20, "Equipment", on("09-05")),
+    buy(null, "Frozen Bloodworms", 14, "Food", on("09-24")),
+    buy(PL, "Aquasoil", 38, "Supplies", on("10-09")),
+    buy(null, "Shrimp Pellets", 9, "Food", on("10-20")),
+    buy(QT, "Sponge Filter", 12, "Equipment", on("11-19")),
+    buy(QT, "Heater", 22, "Equipment", on("11-19")),
+    buy(null, "Fish Flakes", 12, "Food", on("11-28")),
+    buy(CM, MED, 14, "Supplies", day(3)),
+    buy(PL, "Aquarium Plants", 24, "Plants", on("12-06")),
+    buy(null, "Water Conditioner", 11, "Supplies", on("12-10")),
   ];
+  return out;
 }
 
-// ---------- serve app/www (card files from cards/), stamped as a test build ----------
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".png": "image/png" };
 function serve() {
   return new Promise((res) => {
@@ -144,6 +158,7 @@ async function openApp(browser, url) {
   const ctx = await browser.newContext({ viewport: VIEW, deviceScaleFactor: DPR, hasTouch: true, isMobile: true, timezoneId: TZ, colorScheme: "dark", locale: "en-US" });
   // a pretend Capacitor shell, just enough for the app to start (no network, no Home Assistant)
   await ctx.addInitScript(() => {
+    try { window.localStorage.setItem("fishroom/pref.moneyTile", "small"); } catch (e) {} // Main Page: Money On The Main Page = Small
     const files = {};
     window.Capacitor = { isNativePlatform: () => true, Plugins: {
       Filesystem: { async readFile({ path }) { if (!(path in files)) throw new Error("File does not exist"); return { data: files[path] }; }, async writeFile({ path, data }) { files[path] = data; return { uri: "file:///" + path }; }, async stat({ path }) { if (!(path in files)) throw new Error("File does not exist"); return { size: files[path].length }; } },
@@ -196,68 +211,107 @@ async function scrollTo(h, sel, top = 70) {
 }
 const openTank = async (h, name) => { await h.R(`[data-open]`).filter({ hasText: name }).first().click(); await h.wait(500); };
 
-// ---------- the shots ----------
-// scrolls the popup so the heading (or other leaf text) `text` sits `top` px from the top of the screen
-async function scrollToText(h, text, top = 70) {
-  const sel = await h.page.evaluate((text) => {
+// marks the leaf element whose text is `text` (case ignored) so it can be scrolled to; returns its selector
+async function mark(h, text, name = "shot") {
+  const ok = await h.page.evaluate(([text, name]) => {
     const R = document.querySelector("fish-room-card").shadowRoot, want = text.toLowerCase();
     const el = [...R.querySelectorAll("*")].find((e) => e.offsetParent !== null && e.textContent.trim().toLowerCase() === want && ![...e.children].some((c) => c.textContent.trim().toLowerCase() === want));
-    if (!el) return null;
-    el.setAttribute("data-shot", "1"); return "[data-shot]";
-  }, text);
-  if (!sel) throw new Error("not found: " + text);
-  await scrollTo(h, sel, top);
-  await h.page.evaluate(() => document.querySelector("fish-room-card").shadowRoot.querySelector("[data-shot]").removeAttribute("data-shot"));
-}
-async function shotTanks(h) { /* main page as it opens */ }
-async function shotQuick(h) { await openTank(h, P); await h.R("[data-wc=\"30\"]").click(); await h.wait(700); }
-async function shotLivestock(h) { await openTank(h, P); await scrollToText(h, "Livestock", 24); }
-async function shotEquipment(h) { await openTank(h, P); await scrollToText(h, "Equipment", 24); }
-async function shotMoney(h) { await h.R("#moneyopen").click(); await h.wait(500); }
-async function shotBreakdown(h) {
-  await h.R("#moneyopen").click(); await h.wait(500);
-  await h.R("[data-mtab=item]").click(); await h.wait(300);
-  await h.R("button.mrow").filter({ hasText: BDN }).first().click(); await h.wait(400);
-  await scrollToText(h, "Breakdown", 12);
-}
-// the tank popup from its title down to the end of the On Order block (its 📦 Arrived / Cancel Order buttons); the
-// screen is cropped just above the next section so no row is cut in half
-async function shotOrder(h) {
-  await openTank(h, GO);
-  const bottom = await h.page.evaluate(() => {
-    const R = document.querySelector("fish-room-card").shadowRoot;
-    const cancel = [...R.querySelectorAll("button")].find((b) => b.offsetParent !== null && b.textContent.trim() === "Cancel Order");
-    const next = [...R.querySelectorAll("*")].find((e) => e.offsetParent !== null && e.textContent.trim() === "Livestock" && !e.children.length);
-    const cb = cancel.getBoundingClientRect().bottom;
-    return Math.round(next ? Math.min(next.getBoundingClientRect().top - 6, cb + 28) : cb + 28);
-  });
-  if (bottom > VIEW.height) throw new Error("On Order block doesn't fit on one screen");
-  return { clip: { x: 0, y: 0, width: VIEW.width, height: bottom } };
-}
-async function shotSale(h) {
-  await h.R("#saleopen").click(); await h.wait(500);
-  await h.R("#sfor").selectOption({ label: BD }); await h.wait(200);
-  if (await h.R("#swhat_sel").count()) await h.R("#swhat_sel").selectOption({ label: BDN }); else await h.R("#swhat").fill(BDN);
-  await h.wait(250);
-  await h.R("#sqty").fill("12"); await h.R("#sprice").fill("54"); await h.wait(150);
-  await h.R("#sbuyer").fill("Local Fish Club");
-  await h.R("#splatform").fill("Facebook");
-  await h.R("#sfee").fill("3");
-  await h.page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
-  await h.page.evaluate(() => { const a = document.querySelector("fish-room-card").shadowRoot.activeElement; if (a) a.blur(); });
-  await h.wait(300);
+    if (el) el.setAttribute("data-" + name, "1");
+    return !!el;
+  }, [text, name]);
+  if (!ok) throw new Error("not found: " + text);
+  return `[data-${name}]`;
 }
 
-// ---------- frame: caption on top, the screen below ----------
+// nudges the open popup's scroll (up to 200 px either way, smallest first) so no row, button or text line is cut in half
+// at the top or bottom edge of the screen: both edges then fall on gaps between rows
+async function cleanEdges(h) {
+  const res = await h.page.evaluate(() => {
+    const R = document.querySelector("fish-room-card").shadowRoot;
+    // the popup's own scroll box, else the page (the card's popups scroll with the page in the app)
+    const box = [...R.querySelectorAll("*")].find((e) => e.getClientRects().length && e.scrollHeight > e.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(e).overflowY)) || document.scrollingElement;
+    const scope = R.querySelector("#ov .modal") || R; // with a popup open only its rows count (the page behind is dimmed)
+    const atoms = [...scope.querySelectorAll("*")].filter((e) => e.offsetParent !== null && (/^(BUTTON|INPUT|SELECT|TEXTAREA|SVG|CANVAS|IMG|SUMMARY)$/i.test(e.tagName) || [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())));
+    const cut = () => {
+      const br = box === document.scrollingElement ? { top: 0, bottom: window.innerHeight } : box.getBoundingClientRect();
+      const top = Math.max(br.top, 0), bot = Math.min(br.bottom, window.innerHeight);
+      return atoms.some((e) => { const r = e.getBoundingClientRect(); if (!r.height) return false;
+        return (box.scrollTop > 0 && r.top < top - 1 && r.bottom > top + 1) || (r.top < bot - 1 && r.bottom > bot + 1); });
+    };
+    // what the shot is about stays fully on screen: the heading it was scrolled to (data-shot) and the popup's title if shown
+    const inView = (e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight; };
+    const keep = [...R.querySelectorAll("[data-shot], #mtitle")].filter(inView);
+    const start = box.scrollTop;
+    for (let d = 0; d <= 200; d += 2) for (const s of d ? [d, -d] : [0]) {
+      if (start + s < 0) continue;
+      box.scrollTop = start + s;
+      if (Math.abs(box.scrollTop - (start + s)) > 1) continue; // past the end
+      if (keep.every(inView) && !cut()) return `${box.id || box.className} moved ${box.scrollTop - start}`;
+    }
+    box.scrollTop = start;
+    return `${box.id || box.className}: no clean spot`;
+  });
+  if (DEBUG) console.log("cleanEdges:", res);
+  await h.wait(200);
+}
+
+// ---------- the shots ----------
+async function shotTanks(h) { /* main page as it opens */ }
+async function shotQuick(h) { await openTank(h, BT); await h.R("[data-wc=\"50\"]").click(); await h.wait(700); } // its WC is overdue
+async function shotGraph(h) {
+  await openTank(h, PL);
+  await h.R("summary, button").filter({ hasText: /Graph$/ }).first().click(); await h.wait(300);
+  await h.R("[data-wp=no3]").first().click(); await h.wait(400);
+  await scrollTo(h, await mark(h, "Water Tests"), 14);
+  await scrollTo(h, "[data-shot]", 150); // the test results above, the graph and its caption below, then cleanEdges
+}
+async function shotLivestock(h) { await openTank(h, QT); await scrollTo(h, await mark(h, "Livestock"), 14); }
+async function shotTreat(h) { await openTank(h, CM); }
+async function shotEquipment(h) { await openTank(h, PL); await scrollTo(h, await mark(h, "Equipment"), 14); }
+async function shotSearch(h) {
+  await h.R("#searchbtn").click(); await h.wait(400);
+  const box = h.R("input[type=search], #searchq, #sq, input").first();
+  await box.fill(SEARCH); await h.wait(500);
+  await h.page.evaluate(() => { const a = document.querySelector("fish-room-card").shadowRoot.activeElement; if (a) a.blur(); });
+  await h.wait(200);
+}
+const SEARCH = "Betta";
+async function shotMoney(h) { await h.R("#moneyopen").click(); await h.wait(500); }
+
+// ---------- frame: caption on top, the screen inside a drawn phone ----------
+const ICONS = `<svg viewBox="0 0 92 24" width="92" height="24" fill="#e8eef0" aria-hidden="true">
+  <path d="M2 20h3v-4H2zM7 20h3v-8H7zM12 20h3V8h-3zM17 20h3V4h-3z"/>
+  <path d="M40 20.5l-4.2-4.6a6.2 6.2 0 0 1 8.4 0zM33.3 13.4a9.8 9.8 0 0 1 13.4 0l2.2-2.4a13 13 0 0 0-17.8 0zM29 9a16 16 0 0 1 22 0l2.2-2.4a19.2 19.2 0 0 0-26.4 0z"/>
+  <rect x="61" y="6" width="25" height="13" rx="3.5" fill="none" stroke="#e8eef0" stroke-width="2"/><rect x="64" y="9" width="17" height="7" rx="1.5"/><rect x="87.5" y="10" width="2.5" height="5" rx="1"/></svg>`;
 function frameHtml(caption, img) {
+  const sw = PHONE.width - 2 * PHONE.bezel, sh = PHONE.height - 2 * PHONE.bezel, st = Math.round(STATUS * SCALE), nv = Math.round(NAV * SCALE);
   return `<!doctype html><html><head><meta charset="utf-8"><style>
-  html,body{margin:0;width:${FRAME.width}px;height:${FRAME.height}px;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#15364a 0%,#0d1f2b 55%,#0a1822 100%);}
-  .cap{position:absolute;left:70px;right:70px;top:0;height:${FRAME.top}px;display:flex;align-items:center;justify-content:center;text-align:center;
-    text-wrap:balance;font:800 76px/1.12 "Inter","Roboto","Segoe UI",system-ui,sans-serif;color:#eaf6f7;letter-spacing:-0.5px}
-  .shot{position:absolute;top:${FRAME.top}px;left:${(FRAME.width - FRAME.screenWidth) / 2}px;width:${FRAME.screenWidth}px;border-radius:44px;overflow:hidden;
-    box-shadow:0 0 0 10px #071219,0 0 0 12px #2b4a57,0 30px 80px rgba(0,0,0,.55)}
+  html,body{margin:0;width:${FRAME.width}px;height:${FRAME.height}px;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#17405a 0%,#0d1f2b 55%,#09161f 100%);font-family:"Inter","Roboto","Segoe UI",system-ui,sans-serif}
+  .cap{position:absolute;left:60px;right:60px;top:0;height:${FRAME.capHeight}px;display:flex;align-items:center;justify-content:center;text-align:center;
+    text-wrap:balance;font-weight:800;font-size:74px;line-height:1.1;color:#eaf6f7;letter-spacing:-0.5px}
+  .phone{position:absolute;top:${PHONE.top}px;left:${(FRAME.width - PHONE.width) / 2}px;width:${PHONE.width}px;height:${PHONE.height}px;box-sizing:border-box;
+    border-radius:${PHONE.radius}px;background:linear-gradient(160deg,#2a2f33 0%,#0b0c0d 18%,#050505 80%,#22272b 100%);padding:${PHONE.bezel}px;
+    box-shadow:0 0 0 2px #3a4248,inset 0 0 0 2px #15191c,0 40px 90px rgba(0,0,0,.6),0 10px 30px rgba(0,0,0,.4)}
+  .btn{position:absolute;right:-5px;width:5px;border-radius:0 3px 3px 0;background:#2b3135}
+  .screen{position:relative;width:${sw}px;height:${sh}px;border-radius:${PHONE.radius - PHONE.bezel}px;overflow:hidden;background:var(--top,#0b1a1f);display:flex;flex-direction:column}
+  .status{height:${st}px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 46px 0 58px;color:#e8eef0;font-size:27px;font-weight:600;background:var(--top,#0b1a1f)}
+  .hole{position:absolute;top:${Math.round(st / 2 - 13)}px;left:50%;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:#000;box-shadow:inset 0 0 0 3px #111,inset 4px -3px 6px #1d2a33}
+  .shot{flex:1;min-height:0;overflow:hidden}
   .shot img{display:block;width:100%}
-  </style></head><body><div class="cap">${caption}</div><div class="shot"><img src="data:image/png;base64,${img.toString("base64")}"></div></body></html>`;
+  .nav{height:${nv}px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--bot,#0b1a1f)}
+  .pill{width:210px;height:9px;border-radius:5px;background:rgba(232,238,240,.82)}
+  </style></head><body><div class="cap">${caption}</div>
+  <div class="phone"><div class="btn" style="top:300px;height:110px"></div><div class="btn" style="top:450px;height:170px"></div>
+    <div class="screen" id="scr"><div class="status"><span>10:00</span>${ICONS}</div><div class="hole"></div>
+      <div class="shot"><img id="img" src="data:image/png;base64,${img.toString("base64")}"></div><div class="nav"><div class="pill"></div></div></div></div>
+  <script>
+  // the status and gesture bars take the colour of the screen's top and bottom edge, as Android draws them
+  window.ready = new Promise((res) => { const im = document.getElementById("img"); const go = () => {
+    const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext("2d"); x.drawImage(im, 0, 0);
+    const px = (y) => { const d = x.getImageData(4, y, 1, 1).data; return "rgb(" + d[0] + "," + d[1] + "," + d[2] + ")"; };
+    const s = document.getElementById("scr").style; s.setProperty("--top", px(2)); s.setProperty("--bot", px(c.height - 3)); res(); };
+    im.complete ? go() : im.onload = go; });
+  </script></body></html>`;
 }
 
 (async () => {
@@ -272,13 +326,15 @@ function frameHtml(caption, img) {
     const fpage = await fctx.newPage();
     for (const s of list) {
       const h = await openApp(browser, url);
-      const opt = (await s.run(h)) || {};
+      await s.run(h);
       await h.wait(300);
-      const raw = await h.page.screenshot(opt.clip ? { clip: opt.clip } : {});
+      await cleanEdges(h);
+      const raw = await h.page.screenshot();
       if (DEBUG) { fs.writeFileSync(path.join(DBG, s.file), raw); fs.writeFileSync(path.join(DBG, s.file + ".txt"), await dump(h.page)); }
       await h.ctx.close();
       await fpage.setContent(frameHtml(s.caption, raw));
-      await fpage.waitForTimeout(150);
+      await fpage.evaluate(() => window.ready);
+      await fpage.waitForTimeout(100);
       await fpage.screenshot({ path: path.join(OUT, s.file) });
       console.log("wrote store/screenshots/" + s.file + "  (" + s.caption + ")");
     }
