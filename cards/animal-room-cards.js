@@ -1751,16 +1751,16 @@ class FishRoomCard extends RoomCardBase {
       const d = l._d, t = tanksById[d.tankId];
       const rawB = d.buyer || (d.note && /facebook|auction/i.test(d.note) ? d.note : "");
       const buyer = rawB ? rawB.replace(/\s*-\s*facebook/i, "").split(" (")[0].trim() : "";
-      return { item: l, date: d.date || "", sortKey: d.sortKey || 0, price: +d.price || 0, qty: +d.count || 0, entity: t ? t.name : (d.cat ? `${d.cat} (No Tank)` : "General"), buyer, platform: String(d.platform || "").trim(), cat: d.cat || "Other", what: d.what || "", noTank: !t };
+      return { item: l, date: d.date || "", sortKey: d.sortKey || 0, price: +d.price || 0, qty: +d.count || 0, entity: t ? t.name : "No Tank", buyer, platform: String(d.platform || "").trim(), cat: d.cat || "Other", what: d.what || "", noTank: !t };
     });
     const moneySpends = spend.map((l) => {
       const d = l._d, t = tanksById[d.tankId];
-      return { item: l, date: d.date || "", sortKey: d.sortKey || 0, price: +d.price || 0, qty: +d.count || 0, entity: t ? t.name : "General", seller: String(d.seller || "").trim(), platform: String(d.platform || "").trim(), cat: spendCat(d, t), what: d.what || "", noTank: !t, ...(d.order ? { orderState: ordState(d) } : {}) };
+      return { item: l, date: d.date || "", sortKey: d.sortKey || 0, price: +d.price || 0, qty: +d.count || 0, entity: t ? t.name : "No Tank", seller: String(d.seller || "").trim(), platform: String(d.platform || "").trim(), cat: spendCat(d, t), what: d.what || "", noTank: !t, ...(d.order ? { orderState: ordState(d) } : {}) };
     });
     // sales and purchases saved without a price: not in any total, only listed under Money's Need A Look
     const moneyUnpriced = logs.filter((l) => (l._d.type === "sale" && l._d.price == null) || (l._d.type === "expense" && (l._d.price == null || l._d.price === ""))).map((l) => {
       const d = l._d, t = tanksById[d.tankId], sale = d.type === "sale";
-      return { item: l, sale, noPrice: true, ...(d.order ? { orderState: ordState(d) } : {}), noTank: !t, date: d.date || "", sortKey: d.sortKey || 0, price: 0, qty: +d.count || 0, entity: t ? t.name : "General", buyer: sale ? String(d.buyer || "").trim() : "", seller: String(d.seller || "").trim(), platform: String(d.platform || "").trim(), cat: sale ? d.cat || "Other" : spendCat(d, t), what: d.what || "" };
+      return { item: l, sale, noPrice: true, ...(d.order ? { orderState: ordState(d) } : {}), noTank: !t, date: d.date || "", sortKey: d.sortKey || 0, price: 0, qty: +d.count || 0, entity: t ? t.name : "No Tank", buyer: sale ? String(d.buyer || "").trim() : "", seller: String(d.seller || "").trim(), platform: String(d.platform || "").trim(), cat: sale ? d.cat || "Other" : spendCat(d, t), what: d.what || "" };
     });
     const supplies = this._supList().map((d) => {
       const it = { uid: d.uid, summary: d.name }, qty = d.qty != null && d.qty !== "" && !isNaN(+d.qty) ? +d.qty : null;
@@ -1844,11 +1844,18 @@ class FishRoomCard extends RoomCardBase {
     if (done) { s.arrive = null; this._toast(`⚠️ Already Marked Arrived${done.date ? ` On ${prettyIn(done.date)}` : ""}`); this._render(); return; }
     const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
     const date = g("arrdate");
-    if (!this._okDate(date, { required: true })) return;
+    // not before the order date, not in the future
+    const ordDate = realDate(d.date) ? d.date : "";
+    if (date && ordDate && date < ordDate) { this._refuse(`Arrived On Can't Be Before The Order Date (${prettyIn(ordDate)})`); return; }
+    if (!this._okDate(date, { required: true, label: "Arrived On Date" })) return;
+    if (date > todayStr()) { this._refuse("Arrived On Can't Be In The Future"); return; }
     const a = readNum(g("arralive") || "0", "count", "How Many Arrived Alive"), k = readNum(g("arrdoa") || "0", "count", "Dead On Arrival");
     if (a.err) { this._toast(a.err); return; } if (k.err) { this._toast(k.err); return; }
     const alive = a.v || 0, doa = k.v || 0;
     if (alive + doa < 1) { this._refuse("Enter How Many Arrived"); return; }
+    // a short shipment is fine; more than was ordered is not
+    const ordered = d.count != null && d.count !== "" && +d.count > 0 ? +d.count : 0;
+    if (ordered && alive + doa > ordered) { this._refuse(`Alive + Dead On Arrival (${alive + doa}) Is More Than The ${ordered} Ordered`); return; }
     const t = (this._model().tanksById || {})[d.tankId];
     if (!t) { this._toast("⚠️ That Order's Tank Is Gone"); return; }
     // the tank's row by that name, as the Purchase form picks it: the same name, a near one asked about ("Did You Mean …?"),
@@ -1984,14 +1991,19 @@ class FishRoomCard extends RoomCardBase {
     this._pairDelete = true;
     try { return await super._removeLog(eid, uid, label); } finally { this._pairDelete = false; }
   }
+  // the name an edited entry is saved with: a livestock one capitalized (titleName), anything else as typed
+  _moneySavedName(eid, old, d) {
+    if (eid !== F_LOG || !d.what) return d.what;
+    const cat = String(d.cat || "").toLowerCase().trim(), animal = d.type === "sale" ? old.row != null || old.rid != null || (old.fx && old.fx.row != null) || F_LIVE_CATS.includes(cat) : d.type === "expense" ? F_LIVE_CATS.includes(cat) : F_NAME_TYPES.includes(d.type);
+    return animal ? titleName(d.what) : d.what;
+  }
   // Edit Entry on a livestock entry: the script recounts the tank (the entry's old row and its new one) from the log
   async _commitEdit(eid, it, old, d, summary) {
     // Edit Entry's Row choice is not part of the entry: it goes to fish_edit as `into`
     const into = d.into; delete d.into;
     // a livestock name is saved capitalized (titleName; also a rename in Money)
     if (eid === F_LOG && d.what && String(d.what) !== String(old.what ?? "")) {
-      const cat = String(d.cat || "").toLowerCase().trim(), animal = d.type === "sale" ? old.row != null || old.rid != null || (old.fx && old.fx.row != null) || F_LIVE_CATS.includes(cat) : d.type === "expense" ? F_LIVE_CATS.includes(cat) : F_NAME_TYPES.includes(d.type);
-      if (animal) { const w = titleName(d.what); if (w !== d.what) { d.what = w; summary = this._summaryFor(d, it.summary); } }
+      const w = this._moneySavedName(eid, old, d); if (w !== d.what) { d.what = w; summary = this._summaryFor(d, it.summary); }
     }
     // a Trim's plants (plantIds) follow its What, type and tank when they're edited: the tank's plants named in What
     if (eid === F_LOG && (d.type === "trim" || old.plantIds) && ["type", "what", "tankId"].some((k) => String(old[k] ?? "") !== String(d[k] ?? ""))) {
@@ -2047,7 +2059,7 @@ class FishRoomCard extends RoomCardBase {
   }
   // Sale / Purchase toasts show the date like the screens ("Thu, Dec 17"); stored data and log summaries stay ISO
   // a Purchase is stored as type "expense" and its stored summary says Expense; the screen says Purchase
-  _readable(text) { return String(text == null ? "" : text).replace(/ · Expense( · |$)/, " · Purchase$1").replace(/(?<![\w-])(\d{4}-\d{2}-\d{2})(?![\w.-])/, (x) => (realDate(x) ? pretty(x) : x)); } // (a date inside a file name stays)
+  _readable(text) { return String(text == null ? "" : text).replace(/ · Expense( · |$)/, " · Purchase$1").replace(/(?<![\w-])(\d{4}-\d{2}-\d{2})(?![\w.-])/, (x) => (realDate(x) ? prettyIn(x, true) : x)); } // (a date inside a file name stays; another year's date says the year)
   // "Moved to QT 10" / "Moved from QT 10" (stored that way) read in Title Case
   _noteShown(n) { return String(n == null ? "" : n).replace(/^Moved (to|from) /, (m, w) => `Moved ${w === "to" ? "To" : "From"} `); }
   _nice(message) { return this._readable(moneyTxt(message)); }
@@ -2333,6 +2345,8 @@ class FishRoomCard extends RoomCardBase {
       // livestock bought online: "Not Arrived Yet" logs the money now as an open order; Arrived adds it to the tank later
       orders: true,
       onSubmit: async ({ what, price, cat, forVal, qty, note, date, live, isNew, seller, platform, order }) => {
+        // How Many may be left blank, but not 0 (as on a Sale)
+        if (qty === 0) { this._refuse("How Many Must Be At Least 1"); return false; }
         if (live && order) {
           const o = { type: "expense", tank: forVal, what, count: qty, price, cat, extra: { order: "open", ...(seller ? { seller } : {}), ...(platform ? { platform } : {}) } };
           if (note) o.note = note;
@@ -3543,10 +3557,14 @@ class FishRoomCard extends RoomCardBase {
       return { name: `siphon-log-${today}.csv`, text: BOM + toCsv(rows), mime: "text/csv" };
     }
     if (kind === "money") {
-      const rows = [["Date", "Kind", "Tank", "What", "Qty", "Amount $", "Fee $", "Category", "Buyer", "Platform", "From", "Note"]];
+      // every sale and purchase of the period, as Money lists them: one saved without a price has a blank Amount; an online
+      // order says its Status (On Order / Arrived / Cancelled: a cancelled one stays, its payment counts as Spent as in Money)
+      const M = window.ARC.MONEY, ST = { open: "On Order", arrived: "Arrived", cancelled: "Cancelled" };
+      const rows = [["Date", "Kind", "Tank", "What", "Qty", "Amount $", "Fee $", "Category", "Buyer", "Platform", "From", "Status", "Note"]];
       const all = money.moneySales.map((x) => ({ ...x, kind: "Sale" })).concat(money.moneySpends.map((x) => ({ ...x, kind: x.item._d.type === "added" ? "Livestock Added" : "Purchase" })))
-        .filter((x) => x.date.startsWith(year)).sort((a, b) => a.sortKey - b.sortKey);
-      all.forEach((x) => rows.push([x.date, x.kind, x.entity, x.what, x.item._d.count ?? "", x.price, x.item._d.fee ?? "", x.cat, x.buyer || "", x.item._d.platform || "", x.item._d.seller || "", x.item._d.note || ""]));
+        .concat((money.moneyUnpriced || []).map((x) => ({ ...x, kind: x.sale ? "Sale" : "Purchase" })))
+        .filter((x) => x.date.startsWith(year)).sort((a, b) => String(a.date).localeCompare(String(b.date)) || a.sortKey - b.sortKey);
+      all.forEach((x) => { const d = x.item._d; rows.push([x.date, x.kind, x.entity, x.what, d.count ?? "", x.noPrice ? "" : x.price, d.fee ?? "", x.cat, M.personName(x.buyer || ""), M.platformName(d.platform), M.personName(d.seller || ""), x.kind === "Sale" ? "" : ST[M.orderOf(x)] || "", d.note || ""]); });
       return { name: `siphon-money-${year || "all-time"}.csv`, text: BOM + toCsv(rows), mime: "text/csv" };
     }
     const raw = (eid) => this._items(eid).map((x) => ({ summary: x.summary, status: x.status, description: x.description }));
@@ -3677,8 +3695,9 @@ class FishRoomCard extends RoomCardBase {
         sales: money.moneySales,
         spends: money.moneySpends,
         unpriced: money.moneyUnpriced,
-        // Export: the period shown, as a spreadsheet
-        footHtml: `<div style="text-align:right;margin-top:10px"><button class="link small" id="moneyexport">⬇️ Export ${esc(window.ARC.MONEY.label(this._moneyPerNow()))}</button></div>`,
+        // Export: the period shown, as a spreadsheet (not when it has nothing, nor on the open orders, which span every period)
+        footHtml: s.moneyOrders || ![...money.moneySales, ...money.moneySpends, ...money.moneyUnpriced].some((e) => window.ARC.MONEY.inPer(e, this._moneyPerNow())) ? ""
+          : `<div style="text-align:right;margin-top:10px"><button class="link small" id="moneyexport">⬇️ Export ${esc(window.ARC.MONEY.label(this._moneyPerNow()))}</button></div>`,
         // the main-page money setting lives in the app's settings (Backup & Phone Data); the dashboard has none, so it is behind ⚙ here
         settingsHtml: this._hass && this._hass.local ? "" : `<label class="yrpick">Money On The Main Page<select id="moneypref">${[["auto", "Auto (Big Once Something Is Sold)"], ["show", "Always Big"], ["small", "Always Small"]].map(([k, n]) => `<option value="${k}" ${k === this._moneyPref() ? "selected" : ""}>${n}</option>`).join("")}</select></label>`,
       });

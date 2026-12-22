@@ -145,12 +145,12 @@ const LOG = () => [
     ]);
     assert.ok(h.R.querySelector(".mbody .mtable .mrow:not(.mthead) .neg") && h.R.querySelector(".mbody .mtable .mrow:not(.mthead) .pos"), "Net coloured");
     await h.tap('[data-mtab="entity"]');
-    assert.deepStrictEqual(h.rows().map((r) => r.slice(0, 4)), [["Rack A", "$115", "$40", "+$75"], ["Planted 29", "$12", "$30.50", "−$18.50"], ["General", "—", "$14", "−$14"]]);
+    assert.deepStrictEqual(h.rows().map((r) => r.slice(0, 4)), [["Rack A", "$115", "$40", "+$75"], ["Planted 29", "$12", "$30.50", "−$18.50"], ["No Tank", "—", "$14", "−$14"]]);
     await h.tap('[data-mtab="buyer"]');
-    assert.deepStrictEqual(h.rows().map((r) => r.slice(0, 4)), [["Jamie", "$72", "—", "+$72"], ["Alex", "$30", "—", "+$30"], ["Sam", "$25", "—", "+$25"]]);
+    assert.deepStrictEqual(h.rows().map((r) => r.slice(0, 4)), [["Jamie", "$72", "—", "+$72"], ["Alex", "$30", "—", "+$30"], ["Sam", "$25", "—", "+$25"], ["Not Recorded", "—", "$84.50", "−$84.50"]]);
     assert.ok(h.rows()[0][4].startsWith("Repeat · 2 Sales"), "a repeat buyer is marked");
     await h.tap('[data-mtab="platform"]');
-    assert.deepStrictEqual(h.rows().map((r) => r.slice(0, 4)), [["Facebook", "$72", "—", "+$72"], ["Not Recorded", "$55", "—", "+$55"]], "Facebook sales from the note");
+    assert.deepStrictEqual(h.rows().map((r) => r.slice(0, 4)), [["Facebook", "$72", "—", "+$72"], ["Not Recorded", "$55", "$84.50", "−$29.50"]], "Facebook sales from the note; purchases with no platform under Not Recorded");
     // the platform is read from the buyer and note
     assert.strictEqual(h.M.platformOf({ buyer: "Club Auction" }), "Auction");
     assert.strictEqual(h.M.platformOf({ item: { _d: { note: "sold on fb marketplace" } } }), "Facebook");
@@ -232,9 +232,9 @@ const LOG = () => [
     await h.tap("#mprev"); await h.tap("#mprev");
     // October 2026: the bars are still 2026's Jan–Dec, none locked
     assert.deepStrictEqual([...h.R.querySelectorAll(".mbar.lock")].map((b) => b.dataset.mbar), []); assert.strictEqual(h.R.querySelector(".mbar").dataset.mbar, "month:2026-01");
-    // a Pro-only year: its bars are locked and show no amount
-    await h.tap('[data-mper="lastYear"]'); assert.strictEqual(h.R.querySelectorAll(".mbar.lock").length, 12);
-    assert.ok(!h.R.querySelector(".mbar.lock .mb-in"), "a locked bar shows no amount");
+    // a Pro-only year: no empty chart of locked bars, just the lock message (test122)
+    await h.tap('[data-mper="lastYear"]'); assert.strictEqual(h.R.querySelectorAll(".mbar").length, 0);
+    assert.ok(h.$("moneypro"), "the lock message instead");
     // a quick period that is Pro isn't brought back for a free user on the next open
     await h.tap('[data-mper="lastYear"]'); h.$("close").click(); await tick(); await h.tap("#moneyopen");
     assert.strictEqual(h.label(), "December 2026", "opens on This Month instead");

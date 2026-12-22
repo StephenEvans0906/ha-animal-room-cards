@@ -183,7 +183,7 @@ async function boot(lists, { without = [] } = {}) {
     h.set("f_what_sel", "Neon", "change"); await tick(); assert.ok(/Category: Fish/.test(h.R.querySelector(".catline").textContent));
     h.$("f_catchg").click(); await tick(); assert.strictEqual(h.$("f_cat").tagName, "SELECT", "Change opens the list");
     const lines = [...h.R.querySelectorAll(".logline")].map((x) => x.innerHTML);
-    assert.ok(lines.some((x) => /class="pos amtc">\$40/.test(x)) && lines.some((x) => /class="neg amtc">\$80/.test(x)), "sale green, purchase red");
+    assert.ok(lines.some((x) => /class="pos amtc">\$40/.test(x)) && lines.some((x) => /class="outc amtc">\$80/.test(x)), "sale green, purchase orange (as in Money)");
   }
   // a crayfish with no history is an invert
   {

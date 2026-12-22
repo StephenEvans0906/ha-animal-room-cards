@@ -82,7 +82,7 @@ const css = (h) => [...h.R.querySelectorAll("style")].map((x) => x.textContent).
     assert.ok(sheet.closest(".mbody") && !h.R.querySelector(".mentryback") && !/\.mentry \{[^}]*position: fixed/.test(css(h)), "inline");
     assert.strictEqual(row("Cherry Shrimp").getAttribute("aria-expanded"), "true"); assert.strictEqual(row("Cherry Shrimp").getAttribute("aria-controls"), "mentry");
     const kv = Object.fromEntries([...sheet.querySelectorAll(".kv")].map((k) => [sq(k.children[0].textContent), sq(k.children[1].textContent)]));
-    assert.deepStrictEqual(kv, { Date: "Mon, Dec 14", Tank: "Rack A", Category: "Shrimp", "How Many": "5", Each: "$12", Buyer: "Jamie · Bought 2 Times", Platform: "fb", Fees: "$6 · You Kept $54", Note: "Porch pickup" });
+    assert.deepStrictEqual(kv, { Date: "Mon, Dec 14", Tank: "Rack A", Category: "Shrimp", "How Many": "5", Each: "$12", Buyer: "Jamie · Bought 2 Times", Platform: "Facebook", Fees: "$6 · You Kept $54", Note: "Porch pickup" });
     assert.ok(sq(sheet.querySelector(".mentryamt").textContent) === "Sale +$60");
     assert.strictEqual(h.R.activeElement && h.R.activeElement.dataset.mentry, row("Cherry Shrimp").dataset.mentry, "focus stays on the row");
     // tapping another row moves the details there (one at a time); tapping it again closes them
