@@ -143,7 +143,7 @@ async function bootCard(lists, cfg = {}) {
   {
     const h = await bootCard({ tanks: [{ uid: "bad", summary: "", status: "needs_action", description: "{not json" }, rec("T1", { id: "t1", name: "T1" })] });
     const sub = h.card.shadowRoot.querySelector(".head .muted").textContent;
-    assert.ok(/^1 tank\. Tap one/.test(sub), sub);
+    assert.ok(/^1 Tank$/.test(sub.trim()), sub);
     const before = J(h.st.lists.tanks);
     h.card._state.open = "bad"; h.card._render(); await tick();
     h.$("archbtn").click(); await tick(150);

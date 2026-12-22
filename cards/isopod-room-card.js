@@ -474,7 +474,7 @@ class IsopodRoomCard extends RoomCardBase {
       ${this._headHtml({
         titleHtml: esc(this._lbl("title", "🌙 Jennie's Isopod Grove 🍄")),
         summary,
-        subDef: `Mondays: mist + feed. Tap a bin for its care notes and to log anything.${lastWk}`,
+        subDef: `Mondays: mist + feed.${lastWk}`,
         extraBtn: `<button class="primary alt" id="tendall" ${s.tendingAll ? "disabled" : ""}>${esc(this._lbl("tendall", "💧 Tend All"))}</button><button class="primary alt" id="addbtn">${esc(this._lbl("add", "🌱 Species"))}</button>`,
       })}
       ${this._askHtml("Log or ask anything…")}

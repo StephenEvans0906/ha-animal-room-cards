@@ -106,7 +106,7 @@ const LOG = () => [
     assert.strictEqual(m.year, 127); assert.strictEqual(m.spentYear, 84.5);
     assert.ok(tile.includes("This Month $85 $36.50 +$48.50"), tile);
     assert.ok(tile.includes("This Year $127 $84.50 +$42.50"), tile);
-    assert.ok(tile.includes("Tap For Details ›") && !/Sold:|Spent:/.test(tile), "no run-on category text on the tile");
+    assert.ok(tile.includes("Details ›") && !/Sold:|Spent:/.test(tile), "no run-on category text on the tile");
     await h.tap("#moneyopen");
     // opens on This Month (nothing remembered yet)
     assert.strictEqual(h.label(), "December 2026");

@@ -768,11 +768,11 @@ class RoomCardBase extends HTMLElement {
     // (whole dollars as the tables round them: halves away from 0; the whole Net is whole In − whole Spent, so it adds up)
     const rw = (v) => Math.sign(v) * Math.round(Math.abs(v));
     const line = (label, x) => `<span class="mt-l muted">${label}</span><span class="mt-v">${two(fmtMoney(x.in), fmtMoney(rw(x.in)))}</span><span class="mt-v">${two(fmtMoney(x.spent), fmtMoney(rw(x.spent)))}</span><span class="mt-v ${signCls(x.net)}">${two(signMoney(x.net), signMoney(rw(x.in) - rw(x.spent)))}</span>`;
-    return `<button class="money mtile" id="moneyopen" aria-label="Money: This Month In ${fmtMoney(t.month.in)}, Spent ${fmtMoney(t.month.spent)}, Net ${signMoney(t.month.net)}. This Year In ${fmtMoney(t.year.in)}, Spent ${fmtMoney(t.year.spent)}, Net ${signMoney(t.year.net)}. Tap For Details">
+    return `<button class="money mtile" id="moneyopen" aria-label="Money: This Month In ${fmtMoney(t.month.in)}, Spent ${fmtMoney(t.month.spent)}, Net ${signMoney(t.month.net)}. This Year In ${fmtMoney(t.year.in)}, Spent ${fmtMoney(t.year.spent)}, Net ${signMoney(t.year.net)}. Open Money">
       <div class="mt-grid"><span class="mt-l mt-h">💰 Money</span><span class="mt-h muted">In</span><span class="mt-h muted">Spent</span><span class="mt-h muted">Net</span>
       ${line("This Month", t.month)}${line("This Year", t.year)}</div>
       ${extraStatsHtml ? `<div class="mt-extra">${extraStatsHtml}</div>` : ""}
-      <div class="muted small mt-foot">${noteLine ? `${esc(noteLine)}<br>` : ""}${active ? "" : "No Purchases Or Sales Logged Yet<br>"}Tap For Details ›</div>
+      <div class="muted small mt-foot">${noteLine ? `${esc(noteLine)}<br>` : ""}${active ? "" : "No Purchases Or Sales Logged Yet<br>"}Details ›</div>
     </button>`;
   }
   // long Money lists show the newest N with a Show More button (like Recent in the item popup)

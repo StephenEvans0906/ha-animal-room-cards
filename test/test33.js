@@ -152,7 +152,7 @@ setTimeout(async () => {
     m = txt(r.querySelector(".modal"));
     assert.ok(m.includes("Feed overdue 1d".replace("overdue", "Overdue")), "overdue feeding banner");
     assert.ok(m.includes("Last Fed") && m.includes("Earthworms"), "Last Fed shown with food");
-    assert.ok(m.includes("Edit to pick a water preset"), "hint when no preset");
+    assert.ok(!m.includes("Edit to pick a water preset"), "no how-to on the daily screen (the Quick Tips say it: test119)");
     r.getElementById("editbtn").click(); await tick();
     const ps = r.getElementById("ed_waterPreset");
     ps.value = "axolotl"; ps.dispatchEvent(new w.Event("change")); await tick();

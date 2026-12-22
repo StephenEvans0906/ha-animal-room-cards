@@ -150,6 +150,57 @@
     try { window.localStorage.setItem(MONEY_TILE, v); } catch (err) { toast({ message: "⚠️ Couldn't Save That Choice On This Phone" }); e.target.value = moneyTile(); return; }
     toast({ message: `✅ Money On The Main Page: ${{ auto: "Auto", show: "Always Big", small: "Always Small" }[v]}` });
   });
+  // ---- Quick Tips: the how-to the daily screens leave out, as a short tour shown once on this phone (after the first tank
+  // exists), with Skip and Done; Backup & Phone Data → Show Quick Tips opens it again. The dashboard card has none. ----
+  const TIPS_SEEN = "fishroom/pref.tipsSeen";
+  const TIPS = [
+    ["🐟", "Tap A Tank To Log", "Open a tank to log water changes, tests, feeding and more. The quick buttons at the top save in one tap, with Undo."],
+    ["🔢", "Counts Come From Your Log", "Added, Birth, Loss, Sale and Count entries keep each livestock number right. ✏️ Edit sets one by hand; ⓘ by Livestock says it again."],
+    ["📊", "Water Tests", "Tap 📊 Test to log one. In ✏️ Edit, pick a water preset to set targets: values out of range and rising ones are flagged."],
+    ["🧽", "Equipment & Reminders", "Add filters, CO2 and other gear in ✏️ Edit with how often they're due. Their ✓ button logs it and starts the count again."],
+    ["💰", "Money", "Purchases and sales add up in 💰 Money: tap it for months, years, what sold and who bought, and export it."],
+  ];
+  const tipsSeen = () => { try { return window.localStorage.getItem(TIPS_SEEN) === "1"; } catch (e) { return false; } };
+  let tipI = 0, tipsFrom = null;
+  function drawTip() {
+    const [icon, title, text] = TIPS[tipI];
+    $("tipicon").textContent = icon; $("tiptitle").textContent = title; $("tiptext").textContent = text;
+    $("tipstep").textContent = `Quick Tips · ${tipI + 1} Of ${TIPS.length}`;
+    $("tipdots").innerHTML = TIPS.map((_, k) => `<i class="${k === tipI ? "on" : ""}"></i>`).join("");
+    $("tipnext").textContent = tipI === TIPS.length - 1 ? "Done" : "Next";
+    $("tipskip").classList.toggle("hidden", tipI === TIPS.length - 1);
+  }
+  function showTips() {
+    tipI = 0; tipsFrom = document.activeElement; drawTip();
+    $("tips").classList.remove("hidden");
+    try { $("tiptitle").focus({ preventScroll: true }); } catch (e) {}
+  }
+  function closeTips() {
+    $("tips").classList.add("hidden");
+    try { window.localStorage.setItem(TIPS_SEEN, "1"); } catch (e) {}
+    if (tipsFrom && tipsFrom.focus) try { tipsFrom.focus({ preventScroll: true }); } catch (e) {}
+  }
+  // once, when the card is on screen and has a tank (the first one just added, sample tanks, or a restored backup)
+  function maybeTips() {
+    if (tipsSeen() || !$("tips").classList.contains("hidden") || $("cardview").classList.contains("hidden")) return;
+    if (!(store.lists.tanks || []).length) return;
+    showTips();
+  }
+  $("tipnext").addEventListener("click", () => { if (tipI < TIPS.length - 1) { tipI++; drawTip(); } else closeTips(); });
+  $("tipskip").addEventListener("click", closeTips);
+  $("tipsopen").addEventListener("click", () => { show("card"); showTips(); });
+  $("tips").addEventListener("click", (e) => { if (e.target === $("tips")) closeTips(); });
+  $("tips").addEventListener("keydown", (e) => { if (e.key === "Escape") closeTips(); else if (e.key === "ArrowRight" && tipI < TIPS.length - 1) { tipI++; drawTip(); } else if (e.key === "ArrowLeft" && tipI > 0) { tipI--; drawTip(); } });
+  { // a swipe left / right moves between the tips
+    let x0 = null;
+    $("tips").addEventListener("touchstart", (e) => { x0 = e.touches && e.touches[0] ? e.touches[0].clientX : null; }, { passive: true });
+    $("tips").addEventListener("touchend", (e) => {
+      const t = e.changedTouches && e.changedTouches[0]; if (x0 == null || !t) return;
+      const dx = t.clientX - x0; x0 = null;
+      if (dx < -40 && tipI < TIPS.length - 1) { tipI++; drawTip(); } else if (dx > 40 && tipI > 0) { tipI--; drawTip(); }
+    }, { passive: true });
+  }
+  window.SiphonTips = { show: showTips, maybe: maybeTips };
   $("dataopen").addEventListener("click", () => { if (!keepMsg) $("msg").className = "msg hidden"; keepMsg = false; show("data"); });
   $("back").addEventListener("click", () => show("card"));
   // the welcome screen's "Moving From Another Phone?" opens Backup & Phone Data, where a backup is restored
@@ -196,6 +247,7 @@
     toastTimer = setTimeout(hideToast, duration || 4500);
     fitToast();
   }
+  document.addEventListener("hass-notification", () => setTimeout(maybeTips, 400)); // (a tank was just added: the tour)
   document.addEventListener("hass-notification", (e) => { const d = e.detail || {}; toast(typeof d.message === "string" && /^✅ Not Shared$/.test(d.message) ? { ...d, message: "Not Shared" } : d); });
   $("toast").addEventListener("click", (e) => { if (e.target !== $("toastact")) hideToast(); });
 
@@ -1246,5 +1298,5 @@
     } catch (e) { say(`⚠️ Couldn't share the automatic backup: ${(e && e.message) || e}.`, "bad"); }
   });
 
-  store.load().then(async () => { await loadOwner(); render(); show("card"); started = window.HAAuth ? haStart() : null; autoBackup().catch(() => {}); showAuto().catch(() => {}); return started; }).catch((e) => { $("dataview").classList.remove("hidden"); say(`⚠️ Couldn't open the phone data: ${e.message || e}. Close the app and open it again.`, "bad"); });
+  store.load().then(async () => { await loadOwner(); render(); show("card"); setTimeout(maybeTips, 600); started = window.HAAuth ? haStart() : null; autoBackup().catch(() => {}); showAuto().catch(() => {}); return started; }).catch((e) => { $("dataview").classList.remove("hidden"); say(`⚠️ Couldn't open the phone data: ${e.message || e}. Close the app and open it again.`, "bad"); });
 })();

@@ -66,6 +66,16 @@
   #prosheet ul { margin: 10px 0 4px; padding-left: 20px; }
   #prosheet li { margin: 4px 0; }
   #proprice { font-size: 18px; font-weight: 700; margin-top: 10px; }
+  /* Quick Tips: a short first-run tour (app only), shown once; Backup & Phone Data → Show Quick Tips opens it again */
+  #tips { position: fixed; inset: 0; z-index: 1001; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
+  #tips .sheet { width: 100%; max-width: 420px; box-sizing: border-box; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px 18px 16px; touch-action: pan-y; }
+  #tips .tipicon { font-size: 40px; line-height: 1; margin-bottom: 8px; }
+  #tips h2 { font-size: 20px; color: var(--accent); margin: 0 0 6px; }
+  #tips h2:focus { outline: none; } /* (focus starts on the title for a screen reader; no box around it) */
+  #tips .tiptext { min-height: 4.5em; }
+  #tips .tipdots { display: flex; justify-content: center; gap: 6px; margin: 12px 0 2px; }
+  #tips .tipdots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+  #tips .tipdots i.on { background: var(--accent); }
   .toast button { width: auto; min-height: 40px; margin: 0 0 0 auto; padding: 0 14px; background: transparent; border-color: var(--accent); color: var(--accent); }
 </style>
 </head>
@@ -101,7 +111,7 @@
     <h2>Home Assistant</h2>
     <div id="ha_out">
       <div class="muted">Sign in to your own Home Assistant to keep this phone and your Siphon page in step. The first sync shows what it will change and waits for your OK.</div>
-      <input class="text" id="ha_url" type="url" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="xxxx.ui.nabu.casa" aria-label="Home Assistant address">
+      <input class="text" id="ha_url" type="url" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="xxxx.ui.nabu.casa" aria-label="Home Assistant Address">
       <div class="muted small" id="ha_hint">With Home Assistant Link, it’s the Remote access address (Settings → Home Assistant Link).</div>
       <button class="primary" id="ha_signin">🔐 Sign In</button>
     </div>
@@ -134,7 +144,7 @@
     </div>
     <input type="file" id="file" accept="application/json,.json,text/plain">
     <div id="pastebox" class="hidden">
-      <textarea id="pastetext" placeholder="Paste the backup here" aria-label="Backup text"></textarea>
+      <textarea id="pastetext" placeholder="Paste the backup here" aria-label="Backup Text"></textarea>
       <div class="row"><button id="pastecancel">Cancel</button><button class="primary" id="pastego">Check Backup</button></div>
     </div>
   </section>
@@ -162,11 +172,16 @@
     <h2>Phone Reminders</h2>
     <div class="muted">A daily notification when a water change, feeding or gear clean is due. It never needs the internet.</div>
     <label class="muted" for="remtime">Remind Me At</label>
-    <input class="text" type="time" id="remtime" value="09:00" aria-label="Reminder time">
+    <input class="text" type="time" id="remtime" value="09:00" aria-label="Reminder Time">
     <button id="remtoggle">Turn On Phone Reminders</button>
     <div class="muted hidden" id="remstatus" role="status"></div>
     <button id="remtest" class="hidden">Send A Test Reminder</button>
     <button id="remoff" class="hidden">Turn Off Phone Reminders</button>
+  </section>
+
+  <section class="card" id="tipscard">
+    <h2>Help</h2>
+    <button id="tipsopen">💡 Show Quick Tips</button>
   </section>
 
   <section class="card" id="unitcard">
@@ -177,7 +192,7 @@
 
   <section class="card" id="moneytilecard">
     <h2>Main Page</h2>
-    <div class="muted">How the money numbers show on the main page. Tap Money there for the details.</div>
+    <div class="muted">How the money numbers show on the main page.</div>
     <label class="lbl" for="moneytile">Money On The Main Page</label>
     <select class="text" id="moneytile"><option value="auto">Auto (Big Once Something Is Sold)</option><option value="show">Always Big</option><option value="small">Always Small</option></select>
   </section>
@@ -205,6 +220,14 @@
   <button class="primary hidden" id="probuy">Buy Siphon Pro</button>
   <button class="hidden" id="prorestore">Restore Purchase</button>
   <div class="muted small hidden" id="propaid">Paid through Google Play. Siphon gets no payment details: Google Play only tells the app whether your Google account owns Siphon Pro.</div>
+</div></div>
+<div id="tips" class="hidden"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="tiptitle" aria-describedby="tiptext">
+  <div class="muted small" id="tipstep"></div>
+  <div class="tipicon" id="tipicon" aria-hidden="true"></div>
+  <h2 id="tiptitle" tabindex="-1"></h2>
+  <div class="tiptext" id="tiptext"></div>
+  <div class="tipdots" id="tipdots" aria-hidden="true"></div>
+  <div class="row"><button id="tipskip">Skip</button><button class="primary" id="tipnext">Next</button></div>
 </div></div>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"><span id="toasttext"></span><button id="toastact" class="hidden"></button></div>
 <!-- card/ is copied from ../../cards by `npm run card` (and in the APK build); it's the same code the HA dashboard runs -->
