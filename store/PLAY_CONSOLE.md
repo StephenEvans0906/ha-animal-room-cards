@@ -2,7 +2,7 @@
 
 Everything below is done on a computer at https://play.google.com/console. Menu names change now and then; if one differs slightly, look for the nearest match. Texts to paste come from `store/listing.md`.
 
-Key facts: app "Siphon: Aquarium & Fish Tank" (shows as "Siphon" on phones), package `app.siphon.tanks` (permanent), free, no ads, no purchases, no accounts, all data stays on the phone.
+Key facts: app "Siphon: Aquarium & Fish Tank" (shows as "Siphon" on phones), package `app.siphon.tanks` (permanent), free to download with one optional in-app purchase (Siphon Pro, product id `siphon_pro`, one-time, no subscription), no ads, no accounts, all data stays on the phone.
 
 ## 0. Before You Start
 
@@ -17,7 +17,7 @@ Key facts: app "Siphon: Aquarium & Fish Tank" (shows as "Siphon" on phones), pac
 1. In Play Console choose **Create app**.
 2. **App name:** `Siphon: Aquarium & Fish Tank`
 3. **Default language:** English (United States).
-4. **App or game:** App. **Free or paid:** Free.
+4. **App or game:** App. **Free or paid:** Free. (An app with in-app purchases is still Free here. Free can't later be changed to Paid.)
 5. Tick the declarations (Developer Program Policies, US export laws).
 6. Choose **Create app**. The package name `app.siphon.tanks` is fixed later by your first upload, so make sure the bundle comes from the play workflow.
 
@@ -33,11 +33,12 @@ The dashboard shows a "Set up your app" task list (also under Policy and program
 6. **Data safety:**
    - Does your app collect or share any of the required user data types? **No.**
    - Notes from listing.md: all data stays on the device; the optional Home Assistant sign-in sends data only to the user's own server, chosen by the user, not to you.
+   - Siphon Pro: the payment happens in Google Play's own purchase screen and is handled by Google. The app only asks Google Play, on the phone, whether this Google account owns Siphon Pro, and keeps the yes/no on the phone. Data processed only on the device isn't "collected" in Google's definition, so the answer stays No. (Not checked against the form's current help text; if Play Console asks about purchases, the safe fallback is: Financial info → Purchase history, collected, not shared, required, purpose App functionality.)
    - Encryption in transit: not applicable (nothing is sent to you).
    - Deletion: uninstalling deletes all data.
    - Save, then submit.
 7. **Government apps:** No.
-8. **Financial features:** choose "My app doesn't provide any financial features" (the Money line only logs the user's own sales).
+8. **Financial features:** choose "My app doesn't provide any financial features" (the Money line only logs the user's own sales). Selling Siphon Pro through Google Play is an in-app purchase, not a financial feature (that declaration is about banking, loans, payments services, crypto and the like).
 9. **Health:** choose "No" / my app has no health features.
 10. **News apps:** No (not a news app). Also answer No to any other tasks that appear (COVID-19, advertising ID: choose that the app does not use advertising ID, social features, etc.).
 
@@ -56,6 +57,35 @@ Open **Grow users**, then **Store presence**, then **Main store listing**.
 - Tablet screenshots are optional; skip for now.
 - Under **Store settings** (or in the listing page): **Category:** Lifestyle (Tools is also fine); **Tags:** aquarium, fish, pets. **Contact details:** siphon.app.help@gmail.com (required), website optional.
 - Choose **Save**.
+
+## 3b. Siphon Pro (In-App Product)
+
+The app sells one thing: **Siphon Pro**, a one-time, non-consumable product (unlimited tanks, past years in Money, phone reminders, unarchiving past the free limit). The app looks for the product id **`siphon_pro`**; it must be exactly that.
+
+1. **Payments profile first.** Play Console asks for a payments (merchant) profile before you can sell anything: **Settings** (or **Setup**), then **Payments profile**, and follow the steps (bank account, tax info). Google pays out monthly and keeps its service fee (see the fee page in Play Console; a lower rate applies to a developer's first $1M a year).
+2. **A bundle with billing must be uploaded first.** Play only lets you create products once a bundle that uses Play Billing is uploaded to any track. Run the **play** workflow (Pro for everyone unticked is fine) and upload it to **Internal testing** (Test and release, Testing, Internal testing, Create new release). It doesn't need to be reviewed or rolled out for this.
+3. Open **Monetize with Play**, then **Products**, then **One-time products** (older layouts: **In-app products**). Choose **Create one-time product**.
+   - **Product ID:** `siphon_pro` (permanent; an id can never be reused, even after deleting it).
+   - **Name:** `Siphon Pro`
+   - **Description:** `Unlimited tanks, past years in Money and phone reminders. One payment, no subscription.`
+   - **Price / purchase option:** if asked for a purchase option, create one buy option (for example id `buy`, type Buy, not a rental) and leave it backward compatible. Set your price in your own currency and let Play convert it for other countries (the app shows Play's localized price, so nothing in the app needs changing when you change the price).
+   - Tax category: digital app / software (the default).
+4. **Save**, then **Activate** the product. An inactive product can't be bought, and the app's Pro sheet says "Siphon Pro isn't listed in Google Play yet".
+5. The listing then shows "In-app purchases" by itself. Nothing else in the store listing changes.
+
+### Testing a purchase without paying
+
+- **License testers:** in Play Console go to **Settings** (All apps, not inside Siphon), then **License testing**, add the Gmail addresses (you and anyone testing purchases), set **License response** to RESPOND_NORMALLY, and Save. These accounts get test cards in the purchase screen: "Test card, always approves", "Test card, always declines", and "Slow test card, approves after a few minutes" (that one shows Siphon's Purchase Pending, then unlocks Pro by itself; reopen the app if it was in the background).
+- **Install from Play, not GitHub.** Purchases only work in a build installed from Google Play (internal or closed test track) whose version is uploaded there. The GitHub test APK (`app.siphon.tanks.test`) never asks Google Play (testers just get Pro), and a play build made with **Pro for everyone** ticked never asks either. To test buying, run **play** with Pro for everyone **unticked** and use the internal testing track, with the tester's account on its testers list.
+- **Try:** Buy (approves) → "⭐ Siphon Pro Unlocked — Thank You!"; Cancel in the purchase screen → "Purchase Cancelled: Nothing Was Charged"; uninstall, reinstall, then Backup & Phone Data → ⭐ Unlock Siphon Pro → Restore Purchase → "⭐ Siphon Pro Restored". Refund a test order in **Order management** (choose Refund and tick Remove entitlement): the next time the app opens online it says Pro isn't on the account any more and goes back to Free.
+- Test purchases are free. To buy again with the same account, refund the test order with Remove entitlement in Order management.
+
+### How Pro is checked (and the trade-off)
+
+- The app asks Google Play which products this Google account owns when it starts, when it comes back into view, when the phone comes back online, and on Restore Purchase. It acknowledges each purchase straight away (Play refunds purchases not acknowledged within 3 days; if acknowledging fails it tries again on the next check).
+- The last answer is kept on the phone, so Pro keeps working offline. A refund or a removed entitlement takes Pro away at the next check that reaches Google Play.
+- There is no server checking purchases (Siphon has no server and no accounts, by design). Someone with a rooted phone could fake the saved answer. That's accepted for a one-time unlock; Play's own purchase screen and signatures still protect the payment itself.
+- Family Library: off by default for in-app products; leave it off.
 
 ## 4. Closed Testing Track
 
@@ -88,7 +118,7 @@ Open **Grow users**, then **Store presence**, then **Main store listing**.
 - A new personal account needs at least 12 testers opted in continuously for 14 days before applying for production access.
 - If a tester opts out, the count can drop below 12; add spare testers so you keep 12 or more throughout.
 - After 14 days: Dashboard, then **Apply for production** (under the production access task). Answer the questions about your testing (how many testers, how you recruited them, feedback received, what you changed). Google says review usually takes up to 7 days.
-- When approved, **don't promote the closed-test bundle**: it has Pro for everyone, and Pro can't be taken back from public users later. Production needs Play Billing first (ask Claude to add it). Then run the **play** workflow with **Pro for everyone unticked**, and upload that new bundle under **Test and release**, then **Production**, **Create new release**, with release notes, then send it for review.
+- When approved, **don't promote the closed-test bundle**: it has Pro for everyone, and Pro can't be taken back from public users later. Play Billing is in the app: make sure the `siphon_pro` product is created and active (section 3b) and you have tried a test purchase, then run the **play** workflow with **Pro for everyone unticked**, and upload that new bundle under **Test and release**, then **Production**, **Create new release**, with release notes, then send it for review.
 - Keep the closed test running while you apply.
 
 ## 7. Updating Later
@@ -101,3 +131,5 @@ Open **Grow users**, then **Store presence**, then **Main store listing**.
 ## Notes On Accuracy
 
 Menu names and order are from Google's support pages as found in a search (Prepare your app for review; App testing requirements for new personal developer accounts; Data safety; Content rating). Wording may drift slightly. Steps marked "Older layouts" or phrased as "or" are where the current labels could not be verified.
+
+Section 3b (Siphon Pro) was written from general knowledge of the Play Console and the Play Billing Library, without access to Google's help pages at the time: the menu names (One-time products / In-app products, License testing, Order management) and the Data safety note are the parts most likely to differ slightly.

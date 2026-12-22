@@ -3,7 +3,7 @@
 **App name (title, max 30):** Siphon: Aquarium & Fish Tank
 **Package (permanent):** app.siphon.tanks
 **Category:** Lifestyle (or Tools) · **Tags:** aquarium, fish, pets
-**Contains ads:** No · **In-app purchases:** No (closed test: Pro is unlocked for every tester; change to Yes when Play Billing is added at launch)
+**Contains ads:** No · **In-app purchases:** Yes: one optional one-time purchase, Siphon Pro (product id `siphon_pro`, Google Play Billing; no subscription). Play shows "In-app purchases" on the listing by itself once the product is active. Closed-test bundles built with "Pro for everyone" unlock Pro for every tester and never ask Google Play.
 **Contact email:** siphon.app.help@gmail.com
 
 **Privacy policy:** https://stephenevans0906.github.io/ha-animal-room-cards/privacy.html
@@ -37,6 +37,10 @@ Sales And Spending (Optional)
 • Buyers, net, and what each tank has cost and earned
 • Hidden behind a small Money line until you sell something
 
+Free, With An Optional Siphon Pro
+• Siphon Free covers up to 5 active tanks and this year in Money
+• Siphon Pro is one payment through Google Play, no subscription: unlimited tanks, past years in Money and phone reminders
+
 Your Data Stays Yours
 • Everything is kept on your phone. No account, no ads, no tracking
 • Back up and restore with one file; export spreadsheets (CSV) for Excel or Sheets
@@ -51,6 +55,12 @@ Made by a fish keeper with a room full of shrimp racks, for anyone with more tha
 ## Data safety form (answers)
 - Does the app collect or share user data? **No.** (All data stays on the device. The optional Home Assistant
   sign-in sends data only to the user's own server, chosen by the user; it is not collected by the developer.)
+- Siphon Pro purchases: the payment is made in Google Play's own purchase screen and handled by Google. The app only
+  asks Google Play on the phone whether this Google account owns `siphon_pro` and keeps a yes/no on the phone; it sends
+  nothing to the developer or anyone else. Google's definition of "collected" is data sent off the device, and
+  on-device processing doesn't count, so the answer stays No. Not verified against Google's current help text (it
+  couldn't be fetched when this was written): if Play Console's form asks about it, the safe fallback is to declare
+  Financial info → Purchase history: collected, not shared, required, purpose App functionality.
 - Is data encrypted in transit? Not applicable (nothing is sent to the developer).
 - Can users request deletion? Uninstalling deletes all data.
 

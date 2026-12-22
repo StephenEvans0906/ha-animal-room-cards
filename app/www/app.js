@@ -23,9 +23,9 @@
   const tapAt = {};
   const tooSoon = (key) => { const n = Date.now(), t = tapAt[key]; if (t && n - t < 500) return true; tapAt[key] = n; return false; };
   const lockRun = (fn) => { if (local) return local.run(fn); const p = soloQueue.then(fn, fn); soloQueue = p.catch(() => {}); return p; };
-  // ---- Siphon Pro: unlimited tanks, past years in Money, phone reminders. Until Play Billing is added, Pro comes from the build:
-  // test builds (GitHub) and Play builds stamped proForAll (the closed test) are Pro for everyone. "Preview Free" (test builds)
-  // shows the free limits.
+  // ---- Siphon Pro: unlimited tanks, past years in Money, phone reminders. Test builds (GitHub) and Play builds stamped
+  // proForAll (the closed test) are Pro for everyone and never touch Google Play Billing. "Preview Free" (test builds) shows
+  // the free limits. Other Play builds: Pro is the one-time purchase `siphon_pro` (billing.js), as Google Play last said.
   // Pro is off until build.json is read: a Play build whose build.json can't be read never unlocks Pro by mistake
   window.SiphonPro = { active: false, reason: "" };
   const PREVIEW_FREE = "fishroom/pref.previewFree";
@@ -35,12 +35,64 @@
     // fails closed: only a build.json with no store (or "test") is a test build, only a play one stamped exactly `true` is beta
     // ([] or {} is no build stamp: a test build has a build number, as apk.yml writes it)
     const stamped = !!b && typeof b === "object" && !Array.isArray(b) && Number.isFinite(b.number) && b.number > 0;
-    const byBuild = !stamped ? "" : b.store === undefined || b.store === "test" ? "test" : b.store === "play" && b.proForAll === true ? "beta" : "";
-    window.SiphonPro.active = !!byBuild && !(byBuild === "test" && previewFree());
+    const byBuild = !stamped ? "" : b.store === undefined || b.store === "test" ? "test" : b.store === "play" ? (b.proForAll === true ? "beta" : "play") : "";
+    if (byBuild === "play") startBilling();
+    const was = window.SiphonPro.active;
+    window.SiphonPro.active = byBuild === "play" ? !!(billing && billing.owned) : !!byBuild && !(byBuild === "test" && previewFree());
     window.SiphonPro.reason = byBuild;
     showPro();
+    proSheetShow();
+    if (window.SiphonPro.active && !was) {
+      // just unlocked: the sheet and the card's "5 tanks" box have done their job
+      if (!$("prosheet").classList.contains("hidden")) proSheetClose();
+      if (card && card._state && card._state.modal === "prolimit") card._state.modal = null;
+    }
     if (card && card._render) card._render();
     try { remShow(); remLater(); } catch (e) {}
+  }
+  // ---- Google Play Billing (Play builds without proForAll only) ----
+  let billing = null;
+  function startBilling() {
+    if (billing || !window.SiphonBilling) return;
+    const C = window.Capacitor, plugin = (C && C.Plugins && C.Plugins.NativePurchases) || null;
+    let storage = null; try { storage = window.localStorage; } catch (e) {}
+    billing = SiphonBilling.create({ plugin, storage, toast: (m) => toast({ message: m }), onChange: () => setPro(buildInfo) });
+    billing.start().catch(() => {});
+  }
+  // the "Unlock Siphon Pro" sheet: what Pro includes, the price from Google Play, Buy and Restore Purchase
+  let proFocus = null;
+  function proSheetShow() {
+    const sh = $("prosheet");
+    if (!sh || sh.classList.contains("hidden")) return;
+    const Pr = window.SiphonPro, play = Pr.reason === "play" && !!billing, st = billing ? billing.state : {};
+    const say = (id, t) => { $(id).textContent = t; $(id).classList.toggle("hidden", !t); };
+    say("proprice", !play ? "" : st.owned ? "⭐ You Have Siphon Pro. Thank You!" : st.pending ? "⏳ Purchase Pending" : st.price ? `Price: ${st.price}` : st.priceErr ? "" : "Getting The Price From Google Play…");
+    say("pronote", play ? (st.pending && !st.owned ? "Siphon Pro unlocks as soon as Google Play confirms the payment." : !st.owned && !st.price && st.priceErr ? `⚠️ Couldn't Get The Price From Google Play: ${st.priceErr}` : "")
+      : Pr.reason === "beta" ? "Siphon Pro is unlocked for every beta tester. Thank you for testing!"
+      : Pr.reason === "test" ? (Pr.active ? "This test build already has Siphon Pro. Buying works in the Google Play version." : "You're previewing the free version of this test build: tap Show Pro Again in Backup & Phone Data to turn Pro back on. Buying works in the Google Play version.")
+      : "Siphon Pro can be bought in the version of Siphon from Google Play.");
+    const canBuy = play && !st.owned;
+    $("probuy").classList.toggle("hidden", !canBuy);
+    $("probuy").disabled = !!st.busy || !!st.pending;
+    $("probuy").textContent = st.busy ? "Opening Google Play…" : st.price ? `Buy Siphon Pro For ${st.price}` : "Buy Siphon Pro";
+    $("prorestore").classList.toggle("hidden", !canBuy);
+    $("propaid").classList.toggle("hidden", !play);
+  }
+  function proSheetOpen() {
+    const sh = $("prosheet");
+    if (!sh.classList.contains("hidden")) { proSheetShow(); return; }
+    proFocus = document.activeElement;
+    sh.classList.remove("hidden");
+    for (const id of ["cardview", "dataview"]) $(id).setAttribute("inert", "");
+    proSheetShow();
+    try { $("protitle").focus(); } catch (e) {}
+    if (billing && window.SiphonPro.reason === "play" && !billing.state.price) billing.loadPrice().then(proSheetShow, proSheetShow);
+  }
+  function proSheetClose() {
+    $("prosheet").classList.add("hidden");
+    for (const id of ["cardview", "dataview"]) $(id).removeAttribute("inert");
+    try { if (proFocus && proFocus.focus) proFocus.focus(); } catch (e) {}
+    proFocus = null;
   }
   // while one of the card's popups is open, the app's own buttons outside the card can't be reached with Tab or a screen reader
   document.addEventListener("siphon-popup", (e) => {
@@ -51,6 +103,8 @@
     const P = window.SiphonPro, test = P.reason === "test";
     $("prostatus").textContent = P.active ? (P.reason === "beta" ? "⭐ Pro: unlocked for beta testers. Thank you for testing!" : "⭐ Pro: unlocked on this test build.") : test ? "Showing the free version (5 tanks, this year in Money, no phone reminders) as a preview." : "Siphon Free: up to 5 tanks and this year in Money. Phone reminders come with Siphon Pro.";
     $("propreview").classList.toggle("hidden", !test);
+    $("proget").classList.toggle("hidden", P.reason !== "play" || P.active);
+    if (P.reason === "play") $("prostatus").textContent = P.active ? "⭐ Siphon Pro: unlocked. Thank you for supporting Siphon!" : billing && billing.pending ? "⏳ Purchase pending: Siphon Pro unlocks as soon as Google Play confirms the payment." : "Siphon Free: up to 5 tanks and this year in Money. Phone reminders come with Siphon Pro.";
     $("propreview").textContent = previewFree() ? "Show Pro Again" : "Preview Free Version";
   }
   function startCard() {
@@ -377,8 +431,23 @@
     try { window.localStorage.setItem(PREVIEW_FREE, previewFree() ? "0" : "1"); } catch (e) { toast({ message: "⚠️ Couldn't Change That On This Phone" }); return; }
     setPro(buildInfo); toast({ message: previewFree() ? "✅ Showing The Free Version" : "✅ Pro Shown Again" });
   });
-  // the card asks for Pro (Add Tank past the limit, past years in Money)
-  document.addEventListener("siphon-pro", () => { toast({ message: "⭐ Siphon Pro Comes With The Play Store Release" }); });
+  // the card asks for Pro (Add Tank past the limit, past years in Money) and so do Phone Reminders: the Pro sheet opens
+  document.addEventListener("siphon-pro", () => proSheetOpen());
+  $("proget").addEventListener("click", () => proSheetOpen());
+  $("proclose").addEventListener("click", () => proSheetClose());
+  $("prosheet").addEventListener("click", (e) => { if (e.target === $("prosheet")) proSheetClose(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("prosheet").classList.contains("hidden")) proSheetClose(); });
+  $("probuy").addEventListener("click", async () => {
+    if (tooSoon("probuy") || !billing) return;
+    await billing.buy(); proSheetShow();
+  });
+  $("prorestore").addEventListener("click", async () => {
+    if (tooSoon("prorestore") || !billing) return;
+    $("prorestore").disabled = true;
+    try { await billing.restore(); } finally { $("prorestore").disabled = false; proSheetShow(); }
+  });
+  // back online: check with Google Play again (a refund, or a pending payment that went through)
+  window.addEventListener("online", () => { if (billing) billing.check("online"); });
 
   // ---- Phone Reminders (Siphon Pro): one local notification a day for the next 14 days, at the chosen time, from the card's dueSchedule() ----
   const LN = P.LocalNotifications, REM = "fishroom/pref.reminders", REM_IDS = Array.from({ length: 14 }, (_, i) => ({ id: 7000 + i }));
@@ -906,7 +975,7 @@
     P.App.addListener("appUrlOpen", (ev) => haCallback(ev && ev.url));
   }
   // back in the app: pick up changes made in Home Assistant, and look for a newer build
-  if (native && P.App && P.App.addListener) P.App.addListener("resume", () => { newDay(); try { remLater(); } catch (e) {} if (canSignIn && owner) haSync(); checkUpdate(); autoBackup().catch(() => {}); });
+  if (native && P.App && P.App.addListener) P.App.addListener("resume", () => { newDay(); if (billing) billing.check("resume"); try { remLater(); } catch (e) {} if (canSignIn && owner) haSync(); checkUpdate(); autoBackup().catch(() => {}); });
   // left open overnight: "due today" and the like are worked out again when the date changes
   const dayOf = () => new Date().toDateString();
   let shownDay = dayOf();

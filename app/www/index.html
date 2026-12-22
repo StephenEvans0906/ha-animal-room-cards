@@ -51,12 +51,21 @@
   #cardhost { padding: 8px; max-width: 1100px; margin: 0 auto; }
   #syncline { width: auto; margin: 6px auto 0; padding: 0 14px; min-height: 40px; background: transparent; border-color: transparent; color: var(--muted); font-weight: 500; font-size: 14px; }
   #dataopen { width: auto; margin: 4px auto 0; padding: 0 18px; min-height: 44px; background: transparent; border-color: transparent; color: var(--muted); font-weight: 500; }
-  .toast { position: fixed; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); max-width: 520px; margin: 0 auto; z-index: 1000; display: flex; align-items: center; gap: 12px; background: #16323d; border: 1px solid #2c5866; border-radius: 12px; padding: 10px 14px; box-shadow: 0 6px 24px rgba(0,0,0,.5); font-size: 15px; }
+  .toast { position: fixed; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); max-width: 520px; margin: 0 auto; z-index: 1002; display: flex; align-items: center; gap: 12px; background: #16323d; border: 1px solid #2c5866; border-radius: 12px; padding: 10px 14px; box-shadow: 0 6px 24px rgba(0,0,0,.5); font-size: 15px; }
   .toast { flex-wrap: wrap; row-gap: 6px; }
   /* narrow screen or large text: Undo moves under the message so the toast stays short */
   .toast span { flex: 1 1 18ch; min-width: 0; overflow-wrap: anywhere; }
   #update { width: auto; margin: 6px auto 0; padding: 0 14px; min-height: 40px; display: block; background: transparent; border-color: var(--accent); color: var(--accent); font-size: 14px; }
   #restore { margin-top: 10px; }
+  /* Siphon Pro sheet: above the card's popups (999), below the toast */
+  #prosheet { position: fixed; inset: 0; z-index: 1001; background: rgba(0,0,0,.6); display: flex; align-items: flex-end; justify-content: center; }
+  #prosheet .sheet { width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; box-sizing: border-box; background: var(--card); border: 1px solid var(--line); border-radius: 18px 18px 0 0; padding: 16px 18px calc(18px + env(safe-area-inset-bottom)); }
+  #prosheet .shead { display: flex; align-items: center; gap: 10px; }
+  #prosheet .shead h2 { flex: 1; margin: 0; font-size: 20px; color: var(--accent); }
+  #prosheet .shead button { width: 48px; margin: 0; background: transparent; border-color: transparent; font-size: 20px; }
+  #prosheet ul { margin: 10px 0 4px; padding-left: 20px; }
+  #prosheet li { margin: 4px 0; }
+  #proprice { font-size: 18px; font-weight: 700; margin-top: 10px; }
   .toast button { width: auto; min-height: 40px; margin: 0 0 0 auto; padding: 0 14px; background: transparent; border-color: var(--accent); color: var(--accent); }
 </style>
 </head>
@@ -145,6 +154,7 @@
   <section class="card" id="procard">
     <h2>Siphon Pro</h2>
     <div class="muted" id="prostatus"></div>
+    <button class="primary hidden" id="proget">⭐ Unlock Siphon Pro</button>
     <button id="propreview" class="hidden">Preview Free Version</button>
   </section>
 
@@ -181,6 +191,21 @@
 
   <footer><div id="storage"></div><div id="build">Build: local</div></footer>
 </main>
+<div id="prosheet" class="hidden"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="protitle">
+  <div class="shead"><h2 id="protitle" tabindex="-1">⭐ Siphon Pro</h2><button id="proclose" aria-label="Close">✕</button></div>
+  <div class="muted">One payment, yours to keep. No subscription, no account.</div>
+  <ul id="profeats">
+    <li>Unlimited tanks (Siphon Free covers 5 active tanks)</li>
+    <li>Past years in Money: Last Year, All Time and every earlier month</li>
+    <li>Phone reminders when a water change, feeding, test or gear clean is due</li>
+    <li>Bring back tanks archived past the free limit, and import big backups without archiving</li>
+  </ul>
+  <div id="proprice" role="status"></div>
+  <div class="muted hidden" id="pronote" role="status"></div>
+  <button class="primary hidden" id="probuy">Buy Siphon Pro</button>
+  <button class="hidden" id="prorestore">Restore Purchase</button>
+  <div class="muted small hidden" id="propaid">Paid through Google Play. Siphon gets no payment details: Google Play only tells the app whether your Google account owns Siphon Pro.</div>
+</div></div>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"><span id="toasttext"></span><button id="toastact" class="hidden"></button></div>
 <!-- card/ is copied from ../../cards by `npm run card` (and in the APK build); it's the same code the HA dashboard runs -->
 <script>window.ARC_DEVICE_DATES = true; // dates follow this phone's clock, like app/www/fishlogic.js
@@ -192,6 +217,7 @@ window.SIPHON_FEEDBACK_EMAIL = "siphon.app.help@gmail.com"; // Send Feedback on 
 <script src="localhass.js"></script>
 <script src="haauth.js"></script>
 <script src="sync.js"></script>
+<script src="billing.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
