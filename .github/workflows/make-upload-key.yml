@@ -1,0 +1,34 @@
+# One-time: makes the Google Play upload key on GitHub's machine and saves it as this repo's secrets
+# (UPLOAD_KEYSTORE_B64, UPLOAD_KEYSTORE_PASSWORD, UPLOAD_KEY_ALIAS) without anyone seeing it.
+# Same result as scripts/make-upload-key.sh, but needs no computer: run it from the Actions tab on a phone.
+# Needs one secret first: SECRETS_TOKEN = a fine-grained GitHub token for this repo only, with
+# "Secrets: Read and write" (GitHub's own GITHUB_TOKEN is not allowed to save secrets). Delete the token after.
+# Refuses to run if an upload key is already saved, so it can never replace the key Play knows.
+# No copy of the key is kept anywhere else. With Play App Signing (the default), a lost upload key can be
+# replaced from Play Console (Setup, App signing, Request upload key reset).
+name: make-upload-key
+on: workflow_dispatch
+permissions: {}
+jobs:
+  key:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Make the upload key and save it as secrets
+        env:
+          GH_TOKEN: ${{ secrets.SECRETS_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [ -z "$GH_TOKEN" ]; then echo "::error::Add the SECRETS_TOKEN secret first (see the top of make-upload-key.yml)."; exit 1; fi
+          if ! LIST=$(gh secret list -R "$REPO" 2>&1); then echo "::error::SECRETS_TOKEN can't read this repo's secrets. It needs access to this repo with Secrets: Read and write."; exit 1; fi
+          if printf '%s\n' "$LIST" | grep -q '^UPLOAD_KEYSTORE_B64'; then echo "::error::An upload key is already saved. Not replacing it."; exit 1; fi
+          TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
+          PW=$(openssl rand -base64 48 | tr -dc 'A-Za-z0-9' | head -c 32)
+          echo "::add-mask::$PW"
+          keytool -genkeypair -keystore "$TMP/upload.jks" -storetype PKCS12 -alias upload -keyalg RSA -keysize 4096 \
+            -validity 10000 -storepass "$PW" -keypass "$PW" -dname "CN=Siphon Upload, O=Siphon" >/dev/null 2>&1
+          base64 < "$TMP/upload.jks" | tr -d '\n' | gh secret set UPLOAD_KEYSTORE_B64 -R "$REPO"
+          printf '%s' "$PW" | gh secret set UPLOAD_KEYSTORE_PASSWORD -R "$REPO"
+          printf 'upload' | gh secret set UPLOAD_KEY_ALIAS -R "$REPO"
+          gh secret list -R "$REPO" | grep -c '^UPLOAD_KEY' | grep -qx 3 || { echo "::error::The secrets didn't all save."; exit 1; }
+          echo "Done: the upload key is saved. Now delete the SECRETS_TOKEN token on GitHub, then run Actions -> play."
