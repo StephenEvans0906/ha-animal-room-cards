@@ -1604,7 +1604,7 @@ class RoomCardBase extends HTMLElement {
     this._historySync();
   }
   _closeAll() {
-    Object.assign(this._state, { open: null, modal: null, confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, fromSearch: false, recentFocus: null, bcat: null, bfor: "", saleType: "Sold", saleFor: "", saleCat: null });
+    Object.assign(this._state, { open: null, modal: null, confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, fromSearch: false, recentFocus: null, bcat: null, bfor: "", saleType: "Sold", saleFor: "", saleCat: null, lsGone: null });
     this._render();
   }
   // a tap outside a popup (how: "outside") or its ✕ ("x") closes it; a card can say no (typed text that isn't saved yet)

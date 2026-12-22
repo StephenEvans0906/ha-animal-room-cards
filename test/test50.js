@@ -276,7 +276,7 @@ const NOISE = /NaN|undefined|\[object Object\]|Infinity|Invalid Date/;
     gearRows().pop().querySelector("[data-rx]").click();
     // two livestock rows with the same name ignoring case
     h.R.querySelector("[data-addrow=ls]").click(); const lr = [...h.R.querySelectorAll("#rows_ls .erow")].pop(); lr.querySelector(".r-name").value = "neon tetra";
-    h.$("edsave").click(); await tick(60); assert.strictEqual(h.last(), `⚠️ "neon tetra" is in the livestock list twice. Put them on one row.`); assert.strictEqual(h.calls.length, 0);
+    h.$("edsave").click(); await tick(60); assert.strictEqual(h.last(), `⚠️ "Neon Tetra" is in the livestock list twice. Put them on one row.`); assert.strictEqual(h.calls.length, 0);
     // a blank count is saved as null (not counted), as existing data has it
     lr.querySelector(".r-name").value = "Otocinclus"; lr.querySelector(".r-count").value = "";
     h.$("edsave").click(); await tick(80); assert.ok(h.last().startsWith("✅"), h.last());

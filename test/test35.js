@@ -33,11 +33,15 @@ fx.cases.forEach((c, i) => {
     return;
   }
   assert.strictEqual(result.ok, true, tag);
-  assert.strictEqual(result.summary, want.summary, tag);
   const add = ops[ops.length - 1];
-  assert.strictEqual(add.op, "add"); assert.strictEqual(add.list, "log"); assert.strictEqual(add.summary, want.summary, tag);
+  // the app saves livestock names capitalized (titleName, test118); the recorded Home Assistant results are from before that
+  const w0 = want.entry && want.entry.what, gw = JSON.parse(add.description).what;
+  const cap = w0 && gw !== w0 && gw === L.titleName(w0);
+  const wantS = cap ? want.summary.replace(` · ${w0}`, ` · ${gw}`) : want.summary, wantE = cap ? { ...want.entry, what: gw } : want.entry;
+  assert.strictEqual(result.summary, wantS, tag);
+  assert.strictEqual(add.op, "add"); assert.strictEqual(add.list, "log"); assert.strictEqual(add.summary, wantS, tag);
   // fx (what the entry changed on the tank, for undo) was added after these results were recorded: test47 checks it
-  { const got = JSON.parse(add.description); delete got.fx; eq(got, { ...want.entry, id: `app-${fx.ts}`, source: "app" }, tag); }
+  { const got = JSON.parse(add.description); delete got.fx; eq(got, { ...wantE, id: `app-${fx.ts}`, source: "app" }, tag); }
   assert.strictEqual(result.id, `app-${fx.ts}`);
   const upd = ops.filter((o) => o.op === "update");
   if (want.changed) {

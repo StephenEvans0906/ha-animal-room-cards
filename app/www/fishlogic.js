@@ -28,6 +28,13 @@
   const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
   const parse = (s) => { try { const v = JSON.parse(s); return isObj(v) ? v : null; } catch (e) { return null; } };
   const str = (x) => (x == null ? "" : String(x));
+  // A livestock name as saved: outer spaces off, runs of spaces made one, and the first letter of each word (at the start,
+  // after a space or "(") made a capital; everything else as typed ("BN pleco" → "BN Pleco", "upside-down catfish" →
+  // "Upside-down Catfish", "bichir (fettuccine)" → "Bichir (Fettuccine)"). Matching stays case-blind.
+  const titleName = (x) => str(x).trim().replace(/\s+/g, " ").replace(/(^|[\s(])(\p{Ll})/gu, (m, a, c) => a + c.toUpperCase());
+  // the money categories that are animals (a sale or purchase with one names livestock)
+  const LIVE_CATS = ["shrimp", "fish", "snails", "snail", "invert", "inverts", "invertebrates", "livestock", "amphibian", "amphibians"];
+  const NAME_TYPES = ["added", "count", "loss", "sale", "birth", "molt", "berried"];
   const given = (x) => x !== undefined && x !== null && x !== ""; // Jinja: "is defined and not in [none, '']"
   const toInt = (x) => { const n = Math.trunc(Number(x)); return Number.isFinite(n) ? n : 0; }; // Jinja | int
   const toFloat = (x) => { const n = Number(x); return Number.isFinite(n) ? n : 0; }; // Jinja | float
@@ -150,7 +157,7 @@
   // ---------- script.fish_log ----------
   function fishLog(lists, args = {}, opts = {}) {
     const now = opts.now != null ? opts.now : Date.now();
-    const a = args || {};
+    let a = args || {};
     const d = a.date ? str(a.date) : localDate(now, opts.tz);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return { result: { ok: false, error: `Date must be YYYY-MM-DD, not ${d}` }, ops: [] };
     if (!validDate(d)) return { result: { ok: false, error: `⚠️ Not A Real Date: ${d}` }, ops: [] };
@@ -162,6 +169,13 @@
     const match = tq ? pickTank(tanks.map((t) => ({ id: t.id, name: t.name, ref: t })), a.tank, true) : [];
     if (tq && match.length !== 1) return { result: { ok: false, error: tankError(a.tank, match.map((t) => t.name)) }, ops: [] };
     const t = match[0] || null;
+    // a livestock name is saved capitalized (titleName): the livestock kinds, and a sale or purchase of animals (an animal
+    // category, or the name of one of the tank's rows)
+    if (given(a.what) && str(a.what).trim()) {
+      const isRow = t && Array.isArray(t.livestock) && t.livestock.some((x) => isObj(x) && nameKey(x.name) === nameKey(a.what));
+      const liveCat = LIVE_CATS.includes(str(a.cat || (isObj(a.extra) ? a.extra.cat : "")).toLowerCase().trim());
+      if ((NAME_TYPES.includes(ev) && (ev !== "sale" || isRow || liveCat)) || (ev === "expense" && liveCat)) a = { ...a, what: titleName(a.what) };
+    }
 
     const logDs = items(lists, "log").map((it) => parse(it.description) || {});
     const logIds = new Set(logDs.map((o) => o.id));
@@ -364,6 +378,9 @@
       const logs = items(lists, "log").map((y) => parse(y.description)).filter(isObj);
       merged.livestock = ch.livestock.map((x0, k) => {
         if (!isObj(x0)) return x0;
+        // names are saved capitalized (titleName); a row the tank had, only capitalized now, is that row renamed
+        const nm = titleName(x0.name);
+        if (str(x0.name).trim() && nm !== str(x0.name)) x0 = { ...x0, name: nm, ...(!given(x0.renamedFrom) && !x0.fresh && prev.some((y) => isObj(y) && str(y.name) === str(x0.name)) ? { renamedFrom: str(x0.name) } : {}) };
         const { renamedFrom, fresh, ...x } = x0; // fresh: a row added in this form (never one the tank had, whatever its name)
         // a row renamed in Edit Tank: its history comes along (the old name is kept in base.names)
         if (given(renamedFrom) && str(renamedFrom) !== str(x.name)) {
@@ -994,7 +1011,13 @@
     const it = items(lists, "log").find((x) => given(a.id) && str((parse(x.description) || {}).id) === str(a.id));
     if (!it) return { result: { ok: false, error: "That entry is already gone" }, ops: [] };
     const e = parse(it.description) || {};
-    const ch = isObj(a.changes) ? a.changes : {};
+    let ch = isObj(a.changes) ? a.changes : {};
+    // a livestock name is saved capitalized (titleName), as when logged
+    if (Object.prototype.hasOwnProperty.call(ch, "what") && str(ch.what).trim()) {
+      const ty = str(ch.type || e.type), cat = str(ch.cat || e.cat).toLowerCase().trim();
+      const animal = ty === "sale" ? given(e.row) || given(e.rid) || (isObj(e.fx) && given(e.fx.row)) || LIVE_CATS.includes(cat) : ty === "expense" ? LIVE_CATS.includes(cat) : NAME_TYPES.includes(ty);
+      if (animal) ch = { ...ch, what: titleName(ch.what) };
+    }
     const e2 = { ...e, ...ch, id: e.id, updated: now, v: e.v || DATA_VERSION };
     for (const k of Object.keys(e2)) if (e2[k] === null && k !== "tankId") delete e2[k];
     if (Object.prototype.hasOwnProperty.call(ch, "date") && !validDate(str(e2.date))) return { result: { ok: false, error: `⚠️ Not A Real Date: ${str(e2.date)}` }, ops: [] };
@@ -1306,5 +1329,5 @@
     return result;
   }
 
-  return { editRowInfo, stableRid, ridFor, movePartner, fishRecount, fishEdit, fishLog, fishTankUpdate, fishLogRemove, fishMove, removeRecord, runScript, applyToTank, tankEffect, revertOnTank, revertInfo, pickTank, rowIndex, moveIndex, validDate, cleanName, countOf, sortKeyFor, localDate, fmtG, fmtMoney, stamp, SCRIPTS, LIST_OF, LABEL, DATA_VERSION };
+  return { titleName, editRowInfo, stableRid, ridFor, movePartner, fishRecount, fishEdit, fishLog, fishTankUpdate, fishLogRemove, fishMove, removeRecord, runScript, applyToTank, tankEffect, revertOnTank, revertInfo, pickTank, rowIndex, moveIndex, validDate, cleanName, countOf, sortKeyFor, localDate, fmtG, fmtMoney, stamp, SCRIPTS, LIST_OF, LABEL, DATA_VERSION };
 });

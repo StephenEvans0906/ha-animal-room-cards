@@ -175,12 +175,12 @@ function replay(h, tankId, rowName) {
     const b = await h.run("fish_log", { tank: "p", type: "birth", what: "Neon", count: 10, date: D(3) });
     assert.strictEqual(h.row("p", "Neon").count, 19);
     assert.ok((await h.run("fish_tank_update", { tank: "p", changes: { livestock: [] } })).ok);
-    await h.run("fish_log", { tank: "p", type: "added", what: "neon", count: 8, date: D(2), as_new: true });
-    assert.strictEqual(h.row("p", "neon").count, 8);
+    await h.run("fish_log", { tank: "p", type: "added", what: "Neons", count: 8, date: D(2), as_new: true });
+    assert.strictEqual(h.row("p", "Neons").count, 8);
     const r = await h.run("fish_edit", { id: b.id, changes: { what: "Neon Tetra" } });
     assert.ok(r.ok, J(r));
-    const e = h.find((x) => x.id === b.id), row = h.row("p", "neon");
-    assert.strictEqual(e.rid, row.base.rid, "on the neon row");
+    const e = h.find((x) => x.id === b.id), row = h.row("p", "Neons");
+    assert.strictEqual(e.rid, row.base.rid, "on the Neons row");
     assert.strictEqual(row.count, 18, "and counted there");
     assert.strictEqual(FishLogic.fishRecount(h.st.lists, {}, {}).ops.length, 0);
   }
@@ -208,9 +208,10 @@ function replay(h, tankId, rowName) {
     const ad = await h.run("fish_log", { tank: "a", type: "added", what: "Neon", count: 11, date: D(4), as_new: true });
     const rid1 = h.row("a", "Neon").base.rid;
     assert.ok((await h.run("fish_tank_update", { tank: "a", changes: { livestock: [] } })).ok);
-    const r = await h.run("fish_edit", { id: ad.id, changes: { what: "neon" } });
+    // (a case variant like "neon" is saved as "Neon" now, test118: a near name instead)
+    const r = await h.run("fish_edit", { id: ad.id, changes: { what: "Neons" } });
     assert.ok(r.ok, J(r));
-    const row = h.row("a", "neon");
+    const row = h.row("a", "Neons");
     assert.ok(row && row.count === 11, J(h.tank("a").livestock));
     assert.notStrictEqual(row.base.rid, rid1);
     assert.ok(!(h.tank("a").gone || []).includes(row.base.rid));

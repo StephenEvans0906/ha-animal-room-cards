@@ -87,9 +87,9 @@ setTimeout(async ()=>{
   const before3 = calls.length;
   f.getElementById("edsave").click(); await tick();
   const p3 = JSON.parse(calls.slice(before3).find((c) => c.startsWith("fish_tank_update ")).slice("fish_tank_update ".length));
-  assert.strictEqual(J(p3.changes.livestock), J([{ name: "Exodon juveniles", count: 22 }, { name: "Feeder guppies", count: null }]), "livestock rows saved: " + J(p3.changes.livestock));
+  assert.strictEqual(J(p3.changes.livestock), J([{ name: "Exodon Juveniles", count: 22, renamedFrom: "Exodon juveniles" }, { name: "Feeder Guppies", count: null, renamedFrom: "Feeder guppies" }]), "livestock rows saved: " + J(p3.changes.livestock));
   // a row added in Edit Tank with a count is logged as Added (W1 12), not a Count
-  const add3 = calls.slice(before3).filter((c) => c.startsWith("fish_log ")).map((c) => JSON.parse(c.slice("fish_log ".length))).find((c) => c.what === "BN pleco");
+  const add3 = calls.slice(before3).filter((c) => c.startsWith("fish_log ")).map((c) => JSON.parse(c.slice("fish_log ".length))).find((c) => c.what === "BN Pleco"); // (saved capitalized: test118)
   assert.ok(add3 && add3.type === "added" && add3.count === 1 && add3.as_new === true, "new row logged as Added: " + J(add3));
   assert.strictEqual(J(p3.changes.equipmentList.map((g) => [g.name, g.kind, g.every])), J([["FX6", "canister", 60], ["Heater", "heater", null], ["CO2", "co2", 30]]), "equipment rows saved");
   assert.strictEqual(p3.changes.equipmentList[0].last, "2026-10-01", "existing gear keeps its last clean");

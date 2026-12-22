@@ -1605,7 +1605,7 @@ class RoomCardBase extends HTMLElement {
     this._historySync();
   }
   _closeAll() {
-    Object.assign(this._state, { open: null, modal: null, confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, fromSearch: false, recentFocus: null, bcat: null, bfor: "", saleType: "Sold", saleFor: "", saleCat: null });
+    Object.assign(this._state, { open: null, modal: null, confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, fromSearch: false, recentFocus: null, bcat: null, bfor: "", saleType: "Sold", saleFor: "", saleCat: null, lsGone: null });
     this._render();
   }
   // a tap outside a popup (how: "outside") or its ✕ ("x") closes it; a card can say no (typed text that isn't saved yet)
@@ -2200,6 +2200,13 @@ Object.assign(ARC, {
   const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
   const parse = (s) => { try { const v = JSON.parse(s); return isObj(v) ? v : null; } catch (e) { return null; } };
   const str = (x) => (x == null ? "" : String(x));
+  // A livestock name as saved: outer spaces off, runs of spaces made one, and the first letter of each word (at the start,
+  // after a space or "(") made a capital; everything else as typed ("BN pleco" → "BN Pleco", "upside-down catfish" →
+  // "Upside-down Catfish", "bichir (fettuccine)" → "Bichir (Fettuccine)"). Matching stays case-blind.
+  const titleName = (x) => str(x).trim().replace(/\s+/g, " ").replace(/(^|[\s(])(\p{Ll})/gu, (m, a, c) => a + c.toUpperCase());
+  // the money categories that are animals (a sale or purchase with one names livestock)
+  const LIVE_CATS = ["shrimp", "fish", "snails", "snail", "invert", "inverts", "invertebrates", "livestock", "amphibian", "amphibians"];
+  const NAME_TYPES = ["added", "count", "loss", "sale", "birth", "molt", "berried"];
   const given = (x) => x !== undefined && x !== null && x !== ""; // Jinja: "is defined and not in [none, '']"
   const toInt = (x) => { const n = Math.trunc(Number(x)); return Number.isFinite(n) ? n : 0; }; // Jinja | int
   const toFloat = (x) => { const n = Number(x); return Number.isFinite(n) ? n : 0; }; // Jinja | float
@@ -2322,7 +2329,7 @@ Object.assign(ARC, {
   // ---------- script.fish_log ----------
   function fishLog(lists, args = {}, opts = {}) {
     const now = opts.now != null ? opts.now : Date.now();
-    const a = args || {};
+    let a = args || {};
     const d = a.date ? str(a.date) : localDate(now, opts.tz);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return { result: { ok: false, error: `Date must be YYYY-MM-DD, not ${d}` }, ops: [] };
     if (!validDate(d)) return { result: { ok: false, error: `⚠️ Not A Real Date: ${d}` }, ops: [] };
@@ -2334,6 +2341,13 @@ Object.assign(ARC, {
     const match = tq ? pickTank(tanks.map((t) => ({ id: t.id, name: t.name, ref: t })), a.tank, true) : [];
     if (tq && match.length !== 1) return { result: { ok: false, error: tankError(a.tank, match.map((t) => t.name)) }, ops: [] };
     const t = match[0] || null;
+    // a livestock name is saved capitalized (titleName): the livestock kinds, and a sale or purchase of animals (an animal
+    // category, or the name of one of the tank's rows)
+    if (given(a.what) && str(a.what).trim()) {
+      const isRow = t && Array.isArray(t.livestock) && t.livestock.some((x) => isObj(x) && nameKey(x.name) === nameKey(a.what));
+      const liveCat = LIVE_CATS.includes(str(a.cat || (isObj(a.extra) ? a.extra.cat : "")).toLowerCase().trim());
+      if ((NAME_TYPES.includes(ev) && (ev !== "sale" || isRow || liveCat)) || (ev === "expense" && liveCat)) a = { ...a, what: titleName(a.what) };
+    }
 
     const logDs = items(lists, "log").map((it) => parse(it.description) || {});
     const logIds = new Set(logDs.map((o) => o.id));
@@ -2536,6 +2550,9 @@ Object.assign(ARC, {
       const logs = items(lists, "log").map((y) => parse(y.description)).filter(isObj);
       merged.livestock = ch.livestock.map((x0, k) => {
         if (!isObj(x0)) return x0;
+        // names are saved capitalized (titleName); a row the tank had, only capitalized now, is that row renamed
+        const nm = titleName(x0.name);
+        if (str(x0.name).trim() && nm !== str(x0.name)) x0 = { ...x0, name: nm, ...(!given(x0.renamedFrom) && !x0.fresh && prev.some((y) => isObj(y) && str(y.name) === str(x0.name)) ? { renamedFrom: str(x0.name) } : {}) };
         const { renamedFrom, fresh, ...x } = x0; // fresh: a row added in this form (never one the tank had, whatever its name)
         // a row renamed in Edit Tank: its history comes along (the old name is kept in base.names)
         if (given(renamedFrom) && str(renamedFrom) !== str(x.name)) {
@@ -3166,7 +3183,13 @@ Object.assign(ARC, {
     const it = items(lists, "log").find((x) => given(a.id) && str((parse(x.description) || {}).id) === str(a.id));
     if (!it) return { result: { ok: false, error: "That entry is already gone" }, ops: [] };
     const e = parse(it.description) || {};
-    const ch = isObj(a.changes) ? a.changes : {};
+    let ch = isObj(a.changes) ? a.changes : {};
+    // a livestock name is saved capitalized (titleName), as when logged
+    if (Object.prototype.hasOwnProperty.call(ch, "what") && str(ch.what).trim()) {
+      const ty = str(ch.type || e.type), cat = str(ch.cat || e.cat).toLowerCase().trim();
+      const animal = ty === "sale" ? given(e.row) || given(e.rid) || (isObj(e.fx) && given(e.fx.row)) || LIVE_CATS.includes(cat) : ty === "expense" ? LIVE_CATS.includes(cat) : NAME_TYPES.includes(ty);
+      if (animal) ch = { ...ch, what: titleName(ch.what) };
+    }
     const e2 = { ...e, ...ch, id: e.id, updated: now, v: e.v || DATA_VERSION };
     for (const k of Object.keys(e2)) if (e2[k] === null && k !== "tankId") delete e2[k];
     if (Object.prototype.hasOwnProperty.call(ch, "date") && !validDate(str(e2.date))) return { result: { ok: false, error: `⚠️ Not A Real Date: ${str(e2.date)}` }, ops: [] };
@@ -3478,7 +3501,7 @@ Object.assign(ARC, {
     return result;
   }
 
-  return { editRowInfo, stableRid, ridFor, movePartner, fishRecount, fishEdit, fishLog, fishTankUpdate, fishLogRemove, fishMove, removeRecord, runScript, applyToTank, tankEffect, revertOnTank, revertInfo, pickTank, rowIndex, moveIndex, validDate, cleanName, countOf, sortKeyFor, localDate, fmtG, fmtMoney, stamp, SCRIPTS, LIST_OF, LABEL, DATA_VERSION };
+  return { titleName, editRowInfo, stableRid, ridFor, movePartner, fishRecount, fishEdit, fishLog, fishTankUpdate, fishLogRemove, fishMove, removeRecord, runScript, applyToTank, tankEffect, revertOnTank, revertInfo, pickTank, rowIndex, moveIndex, validDate, cleanName, countOf, sortKeyFor, localDate, fmtG, fmtMoney, stamp, SCRIPTS, LIST_OF, LABEL, DATA_VERSION };
 });
 
 // Reptile Room + Fish Room cards for Home Assistant.
@@ -4299,6 +4322,11 @@ const F_LBL_BY = { molt: { what: "Who Molted" }, berried: { count: "Berried Fema
 // the livestock line on a tile: a shrimp tank's estimate or total; otherwise the two biggest groups and how many more
 // "today", "3d ago" as a label: "Today", "3d Ago"
 const agoT = (s) => ago(s).replace(/(^|\s)([a-z])/g, (m, sp, c) => sp + c.toUpperCase());
+// A livestock name as saved (as FishLogic.titleName): trimmed, single spaces, the first letter of each word (at the start,
+// after a space or "(") a capital, the rest as typed. Matching stays case-blind.
+const titleName = (x) => String(x == null ? "" : x).trim().replace(/\s+/g, " ").replace(/(^|[\s(])(\p{Ll})/gu, (m, a, c) => a + c.toUpperCase());
+const F_NAME_TYPES = ["added", "count", "loss", "sale", "birth", "molt", "berried"];
+const F_LIVE_CATS = ["shrimp", "fish", "snails", "snail", "invert", "inverts", "invertebrates", "livestock", "amphibian", "amphibians"];
 // (a row at 0, every one moved or sold, isn't listed)
 const zeroRow = (x) => x && (x.count === 0 || x.count === "0");
 const stockLine = (t) => {
@@ -4891,7 +4919,20 @@ class FishRoomCard extends RoomCardBase {
       <button class="primary wide" id="getpro" style="margin-top:12px">⭐ Get Siphon Pro</button>
       <button class="link wide" id="gotanks" style="margin-top:6px">🗄️ Go To My Tanks</button></div></div>`;
   }
+  // a livestock name in a save, capitalized (titleName) before it goes to the rules here or to Home Assistant's scripts
+  _titleData(service, data) {
+    if (!data || typeof data !== "object") return data;
+    const liveCat = (c) => F_LIVE_CATS.includes(String(c || "").toLowerCase().trim());
+    if (service === "fish_log" && data.what && String(data.what).trim()) {
+      const ev = String(data.type || "").toLowerCase(), rec = (this._model().tanksById || {})[data.tank] || {}, cat = data.cat || (data.extra && data.extra.cat);
+      const isRow = (rec.livestock || []).some((x) => x && nameKey(x.name) === nameKey(data.what));
+      if ((F_NAME_TYPES.includes(ev) && (ev !== "sale" || isRow || liveCat(cat))) || (ev === "expense" && liveCat(cat))) return { ...data, what: titleName(data.what) };
+    }
+    if (service === "fish_move" && data.what) return { ...data, what: titleName(data.what) };
+    return data;
+  }
   _script(service, data) {
+    data = this._titleData(service, data);
     if (!this._fishLocal(service)) return super._script(service, data);
     // one save at a time, each worked out from the lists as Home Assistant has them now
     const run = () => this._fishRun(service, data).catch((e) => ({ ok: false, error: (e && e.message) || String(e) }));
@@ -5453,6 +5494,11 @@ class FishRoomCard extends RoomCardBase {
   async _commitEdit(eid, it, old, d, summary) {
     // Edit Entry's Row choice is not part of the entry: it goes to fish_edit as `into`
     const into = d.into; delete d.into;
+    // a livestock name is saved capitalized (titleName; also a rename in Money)
+    if (eid === F_LOG && d.what && String(d.what) !== String(old.what ?? "")) {
+      const cat = String(d.cat || "").toLowerCase().trim(), animal = d.type === "sale" ? old.row != null || old.rid != null || (old.fx && old.fx.row != null) || F_LIVE_CATS.includes(cat) : d.type === "expense" ? F_LIVE_CATS.includes(cat) : F_NAME_TYPES.includes(d.type);
+      if (animal) { const w = titleName(d.what); if (w !== d.what) { d.what = w; summary = this._summaryFor(d, it.summary); } }
+    }
     // a Trim's plants (plantIds) follow its What, type and tank when they're edited: the tank's plants named in What
     if (eid === F_LOG && (d.type === "trim" || old.plantIds) && ["type", "what", "tankId"].some((k) => String(old[k] ?? "") !== String(d[k] ?? ""))) {
       const tk = d.type === "trim" ? (this._model().tanksById || {})[d.tankId] : null, pl = tk && Array.isArray(tk.plants2) ? tk.plants2 : [];
@@ -6130,7 +6176,7 @@ class FishRoomCard extends RoomCardBase {
     const ls = [];
     const startAdds = [], order = []; // order: every row's name as the form lists them (kept on save)
     for (const row of rows("ls")) {
-      const name = rv(row, "r-name"), cnt = rv(row, "r-count");
+      const name = titleName(rv(row, "r-name")), cnt = rv(row, "r-count"); // (saved capitalized: "BN pleco" → "BN Pleco")
       if (!name) { if (cnt) { this._refuse("A Livestock Row Has A Count But No Name"); return; } continue; }
       order.push(name);
       const isNew = !t || !row.dataset.orig; // a row added in this form (a new tank's rows are all new)
@@ -7235,7 +7281,14 @@ class FishRoomCard extends RoomCardBase {
         ? `<div class="kv"><span>Estimate</span><span>≈${Math.max(t.est, 0)} (from ${esc(t.estFrom)}, plus added/born, minus sold/lost)</span></div>`
         : "";
       const qLine = (x) => { const q = t.quar.find((y) => y.name === x.name); return !q || !q.since || zeroRow(x) || t.archived ? "" : `<br><span class="small ${q.done ? "muted" : "warnc"}">${q.done ? "✅ Quarantine Done" : `🩺 Clear On ${esc(pretty(q.clear))}`}</span><br><span class="muted small">In Since ${esc(pretty(q.since))}${q.done ? "" : ` · Day ${q.day} Of ${t.qDays}`}</span>`; };
-      const lsHtml = (t.quarantine === true && !t.planned ? `<div class="muted small">🩺 Quarantine Tank: ${t.qDays} Days From Each Added / Move In.</div>` : "") + (t.livestock.length ? t.livestock.map((x, i) => { const pk = window.ARC.photos.rowKey(t.id, this._phRid(t, x)); const hi = s.hiLs && ((x.base && x.base.rid && s.hiLs.rid === x.base.rid) || (!s.hiLs.rid && s.hiLs.name === x.name)); return zeroRow(x) ? `<div class="kv muted${hi ? " hirow" : ""}"><span>${this._phThumb(pk, "", x.name)}${esc(x.name)}</span><span>0 · Moved / Sold Out ${this._phBtn(pk, x.name)}</span></div>` : `<div class="kv${hi ? " hirow" : ""}"${hi ? ' aria-current="true"' : ""}><span>${this._phThumb(pk, "", x.name)}${esc(x.name)}</span><span>${x.count == null ? `<span class="muted">Not Counted</span>` : esc(x.count)} ${this._phBtn(pk, x.name)}${qLine(x)}</span></div>`; }).join("") + `<div class="muted small">Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.</div>` : `<div class="muted small">No livestock listed. ✏️ Edit to add.</div>`);
+      // a row at 0 (every one moved or sold) stays in the data, so a later Added / Count lands on it, but isn't in the list:
+      // "▸ N Moved / Sold Out" at the bottom shows them (while the popup is open; Edit Tank still lists them to remove)
+      const lsRow = (x) => { const pk = window.ARC.photos.rowKey(t.id, this._phRid(t, x)); const hi = s.hiLs && ((x.base && x.base.rid && s.hiLs.rid === x.base.rid) || (!s.hiLs.rid && s.hiLs.name === x.name)); const nm = `<span class="lsname">${this._phThumb(pk, "", x.name)}<span class="lsn">${esc(x.name)}</span></span>`; return zeroRow(x) ? `<div class="kv lsrow muted${hi ? " hirow" : ""}">${nm}<span>0 · Moved / Sold Out ${this._phBtn(pk, x.name)}</span></div>` : `<div class="kv lsrow${hi ? " hirow" : ""}"${hi ? ' aria-current="true"' : ""}>${nm}<span>${x.count == null ? `<span class="muted">Not Counted</span>` : esc(x.count)} ${this._phBtn(pk, x.name)}${qLine(x)}</span></div>`; };
+      const lsOn = t.livestock.filter((x) => !zeroRow(x)), lsOut = t.livestock.filter((x) => zeroRow(x));
+      const hiOut = s.hiLs && lsOut.some((x) => (x.base && x.base.rid && s.hiLs.rid === x.base.rid) || (!s.hiLs.rid && s.hiLs.name === x.name));
+      const outOpen = hiOut || s.lsGone === t.uid;
+      const outHtml = lsOut.length ? `<button class="link small lsgone" id="lsgone" aria-expanded="${outOpen}" aria-controls="lsgonelist">${outOpen ? "▾" : "▸"} ${lsOut.length} Moved / Sold Out</button>${outOpen ? `<div id="lsgonelist">${lsOut.map(lsRow).join("")}</div>` : ""}` : "";
+      const lsHtml = (t.quarantine === true && !t.planned ? `<div class="muted small">🩺 Quarantine Tank: ${t.qDays} Days From Each Added / Move In.</div>` : "") + (t.livestock.length ? lsOn.map(lsRow).join("") + (lsOn.length ? "" : `<div class="muted small">None Here Now.</div>`) + outHtml + `<div class="muted small">Counts come from the log: Added, Birth, Loss, Sale and Count entries with a matching name update these. ✏️ Edit to set one by hand.</div>` : `<div class="muted small">No livestock listed. ✏️ Edit to add.</div>`);
       const gearHtml = t.gear.map((g) => `<div class="kv gear"><span>${esc(g.name)}<br><span class="muted small">${esc(GEAR_LABEL[g.kind] || g.kind || "")}${g.every ? ` · Every ${esc(g.every)} Day${+g.every === 1 ? "" : "s"}` : g.every === 0 ? " · No Schedule" : ""}</span></span><span>${g.acts[1] ? (g.acts.filter((a) => g.lastBy[a]).map((a) => `${a} ${esc(agoT(g.lastBy[a]))}`).join(" · ") || (g.every ? `<span class="muted">Never Logged</span>` : "")) : g.last ? `${g.acts[0]} ${esc(agoT(g.last))}` : g.every ? `<span class="muted">Never Logged</span>` : ""}${g.next ? `<br><span class="${g.late ? "neg" : g.due ? "warnc" : "muted"} small">${g.late ? `Overdue ${-g.left}d` : g.due ? "Due Today" : `Due In ${g.left}d`}</span>` : ""}
         ${g.every ? `<br><span class="gbtns">${g.acts.filter(Boolean).map((a) => `<button class="primary small" data-gear="${esc(g.name)}" data-gact="${esc(a)}" ${busy ? "disabled" : ""}>✓ ${esc(a)}</button>`).join("")}</span>` : ""}</span></div>`).join("");
       // a course that ended in the last 7 days: how many of its doses were given
@@ -7431,7 +7484,9 @@ class FishRoomCard extends RoomCardBase {
       r.getElementById("edsave")?.addEventListener("click", () => this._saveTank(null));
       r.getElementById("edsave2")?.addEventListener("click", () => this._saveTank(null));
     }
-    r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.open, modal: null, ev: "note", confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, wparam: null, recentN: 12, recentFocus: null, fromSearch: false, fcatSet: false, plHist: null, trimSel: [], hiLs: null, hiScroll: false }); this._render(); }));
+    r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.open, modal: null, ev: "note", confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, wparam: null, recentN: 12, recentFocus: null, fromSearch: false, fcatSet: false, plHist: null, trimSel: [], hiLs: null, hiScroll: false, lsGone: null }); this._render(); }));
+    // the tank popup's "▸ N Moved / Sold Out": shows or hides its rows at 0
+    r.getElementById("lsgone")?.addEventListener("click", () => { s.lsGone = s.lsGone === s.open ? null : s.open; if (s.lsGone === null) s.hiLs = null; this._render(); });
     r.getElementById("moneypref")?.addEventListener("change", (e) => this._setMoneyPref(e.target.value));
     // tank size: the volume the dimensions make, kept up to date while typing
     ["ed_volume", "ed_volumeUnit", "ed_dimL", "ed_dimW", "ed_dimH", "ed_dimUnit"].forEach((id) => { const el = r.getElementById(id); if (el) { el.addEventListener("input", () => this._volHint()); el.addEventListener("change", () => this._volHint()); } });
@@ -7859,6 +7914,20 @@ button.money, .money { background: linear-gradient(135deg, rgba(63,200,192,.10),
 details.graph { margin-top: 8px; }
 details.graph > summary { cursor: pointer; color: var(--t-mute, var(--secondary-text-color)); font-size: .9em; padding: 6px 0; }
 .kv > span:first-child { flex: 1 1 25%; white-space: normal; overflow-wrap: anywhere; }
+/* a livestock row: the photo, then the name as one block, so a long name's next lines line up under its first line;
+   the count and 📷 stay at the top right */
+.kv.lsrow { align-items: flex-start; }
+.lsname { display: flex; align-items: flex-start; gap: 6px; }
+.lsname > .phthumb:not(.phbanner) { flex: 0 0 auto; margin: 0; }
+/* (no photo yet: no space for one, or the name's first line would start further in than the next) */
+.lsname > .phthumb:empty { display: none; }
+.kv .lsname, .kv .lsname > .lsn { text-align: left; }
+.lsname > .lsn { min-width: 0; overflow-wrap: anywhere; }
+/* level with the 📷 button (40px tall): the name's first line, the photo and the count all centred on it */
+.kv.lsrow .phbtn { vertical-align: middle; }
+.kv.lsrow:has(.phbtn) .lsn { padding-top: calc((40px - 1.4em) / 2); }
+.kv.lsrow:has(.phbtn) .lsname > .phthumb:not(:empty) { margin-top: 6px; }
+.lsgone { display: block; min-height: 36px; padding: 4px 0; margin-top: 2px; }
 .kv > span:last-child { flex: 0 1 auto; max-width: 75%; margin-left: auto; }
 .kv span span { white-space: normal; }
 .kv .badge, .pos, .neg { white-space: nowrap; }

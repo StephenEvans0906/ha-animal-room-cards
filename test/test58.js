@@ -125,9 +125,9 @@ async function boot(lists, { without = [] } = {}) {
     h.$("edsave").click(); await tick(150);
     assert.ok(/✅ .*· 1 Added Entry$/.test(h.last()), h.last());
     const t = h.tankByName("Crays 10");
-    assert.deepStrictEqual(t.livestock.map(({ base, ...x }) => x), [{ name: "Dwarf crayfish", count: 11 }, { name: "Feeder guppies", count: null }], "the form's order (W1 29)");
+    assert.deepStrictEqual(t.livestock.map(({ base, ...x }) => x), [{ name: "Dwarf Crayfish", count: 11 }, { name: "Feeder Guppies", count: null }], "the form's order (W1 29)");
     const e = h.st.lists.log.map((x) => P(x.description)).find((d) => d.type === "added");
-    assert.deepStrictEqual([e.what, e.count, e.price, e.date, e.tankId, !!(e.fx && e.fx.made)], ["Dwarf crayfish", 11, 40, "2026-12-13", t.id, true]);
+    assert.deepStrictEqual([e.what, e.count, e.price, e.date, e.tankId, !!(e.fx && e.fx.made)], ["Dwarf Crayfish", 11, 40, "2026-12-13", t.id, true]);
     // Paid is only offered for a new tank
     await h.open("Crays 10"); h.$("editbtn").click(); await tick();
     assert.ok(!h.R.querySelector(".modal").classList.contains("newtank"));

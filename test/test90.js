@@ -241,6 +241,9 @@ const half = (lists, m) => lists.log.map((x) => ({ x, d: P(x.description) })).fi
     const q = txt(h.tile("Q"));
     assert.ok(q.includes("4 Amano Shrimp") && !q.includes("Harlequin"), q);
     await h.open("Q");
+    // (a row at 0 is behind "▸ 1 Moved / Sold Out": test118)
+    assert.ok(![...h.R.querySelectorAll(".modal .kv")].some((x) => x.textContent.includes("Harlequin")), "hidden at first");
+    h.$("lsgone").click(); await tick();
     const kv = [...h.R.querySelectorAll(".modal .kv")].find((x) => x.textContent.includes("Harlequin"));
     assert.ok(kv.classList.contains("muted") && txt(kv).includes("0 · Moved / Sold Out") && !/Quarantine|Clear On/.test(txt(kv)), txt(kv));
     h.$("movebtn").click(); await tick();
