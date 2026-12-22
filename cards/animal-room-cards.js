@@ -1713,7 +1713,10 @@ class FishRoomCard extends RoomCardBase {
     // keyed by ids and names people type: no prototype, so a tank called "__proto__" or "constructor" is an ordinary key
     const tanksById = Object.create(null); tanks.forEach((t) => { tanksById[t.id] = t; });
     // online orders not arrived yet (a purchase with order "open"), oldest first, on their tank
-    const openOrders = logs.filter((l) => l._d.type === "expense" && l._d.order === "open").sort((a, b) => String(a._d.date || "").localeCompare(String(b._d.date || "")));
+    // (an order with an Added logged for it is arrived, whatever its record says: a sync can bring back an older "open")
+    const arrivedIds = new Set(logs.filter((l) => l._d.type === "added" && l._d.orderId != null).map((l) => String(l._d.orderId)));
+    const ordState = (d) => (d.order === "open" && d.id != null && arrivedIds.has(String(d.id)) ? "arrived" : d.order);
+    const openOrders = logs.filter((l) => l._d.type === "expense" && ordState(l._d) === "open").sort((a, b) => String(a._d.date || "").localeCompare(String(b._d.date || "")));
     tanks.forEach((t) => { t.orders = openOrders.filter((l) => l._d.tankId === t.id); });
     const sales = logs.filter((l) => l._d.type === "sale" && l._d.price != null);
     const spend = logs.filter((l) => (l._d.type === "expense" || l._d.type === "added") && l._d.price != null && l._d.price !== "");
@@ -1734,12 +1737,12 @@ class FishRoomCard extends RoomCardBase {
     });
     const moneySpends = spend.map((l) => {
       const d = l._d, t = tanksById[d.tankId];
-      return { item: l, date: d.date || "", sortKey: d.sortKey || 0, price: +d.price || 0, qty: +d.count || 0, entity: t ? t.name : "General", seller: String(d.seller || "").trim(), platform: String(d.platform || "").trim(), cat: spendCat(d, t), what: d.what || "", noTank: !t };
+      return { item: l, date: d.date || "", sortKey: d.sortKey || 0, price: +d.price || 0, qty: +d.count || 0, entity: t ? t.name : "General", seller: String(d.seller || "").trim(), platform: String(d.platform || "").trim(), cat: spendCat(d, t), what: d.what || "", noTank: !t, ...(d.order ? { orderState: ordState(d) } : {}) };
     });
     // sales and purchases saved without a price: not in any total, only listed under Money's Need A Look
     const moneyUnpriced = logs.filter((l) => (l._d.type === "sale" && l._d.price == null) || (l._d.type === "expense" && (l._d.price == null || l._d.price === ""))).map((l) => {
       const d = l._d, t = tanksById[d.tankId], sale = d.type === "sale";
-      return { item: l, sale, noPrice: true, noTank: !t, date: d.date || "", sortKey: d.sortKey || 0, price: 0, qty: +d.count || 0, entity: t ? t.name : "General", buyer: sale ? String(d.buyer || "").trim() : "", seller: String(d.seller || "").trim(), platform: String(d.platform || "").trim(), cat: sale ? d.cat || "Other" : spendCat(d, t), what: d.what || "" };
+      return { item: l, sale, noPrice: true, ...(d.order ? { orderState: ordState(d) } : {}), noTank: !t, date: d.date || "", sortKey: d.sortKey || 0, price: 0, qty: +d.count || 0, entity: t ? t.name : "General", buyer: sale ? String(d.buyer || "").trim() : "", seller: String(d.seller || "").trim(), platform: String(d.platform || "").trim(), cat: sale ? d.cat || "Other" : spendCat(d, t), what: d.what || "" };
     });
     const supplies = this._supList().map((d) => {
       const it = { uid: d.uid, summary: d.name }, qty = d.qty != null && d.qty !== "" && !isNaN(+d.qty) ? +d.qty : null;
@@ -1788,9 +1791,10 @@ class FishRoomCard extends RoomCardBase {
     const s = this._state, d = l._d, busy = !!s.busy;
     if (s.arrive === l.uid) return this._arriveHtml(l);
     const age = d.date ? daysBetween(d.date, todayStr()) : 0, conf = s.confirmCancel === l.uid;
+    const one = `${d.count ? `${d.count} ` : ""}${d.what || "Livestock"}`;
     const sub = [`Ordered ${d.date ? prettyIn(d.date) : "—"}`, d.seller ? `From ${d.seller}` : "", d.platform || "", `${age} Day${age === 1 ? "" : "s"}`].filter(Boolean).join(" · ");
     return `<div class="morder"><div><b>📦 ${esc(`${d.count ? `${d.count} ` : ""}${d.what || "Livestock"}`)}</b><div class="muted small">${esc(sub)}</div></div>
-      <div class="mentrybtns"><button class="primary small" data-oarrive="${esc(l.uid)}" ${busy ? "disabled" : ""}>📦 Arrived</button><button class="primary alt small mentrydel${conf ? " on" : ""}" data-ocancel="${esc(l.uid)}" ${busy ? "disabled" : ""}>${conf ? "Tap Again To Cancel" : "Cancel Order"}</button></div></div>`;
+      <div class="mentrybtns"><button class="primary small" data-oarrive="${esc(l.uid)}" aria-label="${esc(`Arrived: ${one}`)}" ${busy ? "disabled" : ""}>📦 Arrived</button><button class="primary alt small mentrydel${conf ? " on" : ""}" data-ocancel="${esc(l.uid)}" aria-label="${esc(`${conf ? "Tap Again To Cancel" : "Cancel Order"}: ${one}`)}" ${busy ? "disabled" : ""}>${conf ? "Tap Again To Cancel" : "Cancel Order"}</button></div></div>`;
   }
   // Arrived: the date, how many arrived alive, any dead on arrival (ordered − alive until typed by hand), a note
   _arriveHtml(l) {
@@ -1805,17 +1809,21 @@ class FishRoomCard extends RoomCardBase {
   _moneyOrderHtml({ e }) {
     const l = e && e.item, d = (l && l._d) || {};
     if (!l || d.type !== "expense") return "";
-    if (d.order === "open") return this._orderHtml(l);
-    if (d.order !== "arrived") return "";
+    const st = d.order === "open" && this._orderArrival(d) ? "arrived" : d.order;
+    if (st === "open") return this._orderHtml(l);
+    if (st !== "arrived") return "";
     const linked = this._items(F_LOG).map((x) => ({ x, d: parse(x.description) || {} })).filter((y) => y.d.orderId != null && y.d.orderId === d.id);
     const txt = linked.map((y) => `${y.d.type === "loss" ? "Dead On Arrival" : "Added"} ${y.d.count || ""} (${y.d.date ? prettyIn(y.d.date) : ""})`).join(" · ");
     return `<div class="muted small" style="margin:6px 0">Arrival: ${esc(txt || "Not Found")}${txt ? `. Deleting this purchase leaves them in ${esc(e.entity)}'s log.` : ""}</div>`;
   }
-  async _arrive(uid) {
+  async _arrive(uid, forced) {
     const s = this._state, r = this.shadowRoot;
     const it = this._items(F_LOG).find((x) => x.uid === uid);
     if (!it) { this._toast("⚠️ That Order Is Gone (Deleted Elsewhere?)"); s.arrive = null; this._render(); return; }
     const d = parse(it.description) || {};
+    // never twice: an order already marked arrived, or with an Added logged for it (a sync can bring back an older "open")
+    const done = this._orderArrival(d);
+    if (done) { s.arrive = null; this._toast(`⚠️ Already Marked Arrived${done.date ? ` On ${prettyIn(done.date)}` : ""}`); this._render(); return; }
     const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
     const date = g("arrdate");
     if (!this._okDate(date, { required: true })) return;
@@ -1825,8 +1833,15 @@ class FishRoomCard extends RoomCardBase {
     if (alive + doa < 1) { this._refuse("Enter How Many Arrived"); return; }
     const t = (this._model().tanksById || {})[d.tankId];
     if (!t) { this._toast("⚠️ That Order's Tank Is Gone"); return; }
-    // the tank's row by that name (as a purchase picks it), else a new row
-    const m = nameMatch(d.what || "", (t.livestock || []).map((x) => x.name)), row = m.same != null ? m.same : d.what, isNew = m.same == null;
+    // the tank's row by that name, as the Purchase form picks it: the same name, a near one asked about ("Did You Mean …?"),
+    // else a new row
+    let row = d.what, isNew = true;
+    if (forced) { row = forced.name; isNew = !!forced.isNew; }
+    else {
+      const m = nameMatch(d.what || "", (t.livestock || []).map((x) => x.name));
+      if (m.same != null) { row = m.same; isNew = false; }
+      else if (m.near != null) { const b = r.getElementById("arrsave"); if (b) { this._askName(b.parentNode, d.what || "", m.near, (name, nw) => this._arrive(uid, { name, isNew: nw }), `No, "${d.what}" Is A New Kind`); return; } }
+    }
     const note = g("arrnote"), base = { tank: t.id, what: row, ...(date !== todayStr() ? { date } : {}) };
     s.busy = "arrive"; this._render();
     const r1 = await this._script("fish_log", { ...base, type: "added", count: alive + doa, ...(note ? { note } : {}), ...(isNew ? { as_new: true } : {}), extra: { orderId: d.id } });
@@ -1843,6 +1858,13 @@ class FishRoomCard extends RoomCardBase {
     s.busy = null; s.arrive = null;
     this._toast(`📦 Arrived: ${alive} ${d.what || "Livestock"} Added To ${row}${doa ? ` (${doa} DOA)` : ""}${warn}`);
     this._render();
+  }
+  // an order's arrival: {date} when it is marked arrived or an Added was logged for it; else null
+  _orderArrival(d) {
+    if (!d || d.id == null) return null;
+    const linked = this._items(F_LOG).map((x) => parse(x.description) || {}).find((y) => y.type === "added" && y.orderId != null && String(y.orderId) === String(d.id));
+    if (linked) return { date: d.arrived || linked.date || "" };
+    return d.order === "arrived" ? { date: d.arrived || "" } : null;
   }
   async _cancelOrder(uid) {
     const s = this._state, it = this._items(F_LOG).find((x) => x.uid === uid);
@@ -2120,6 +2142,9 @@ class FishRoomCard extends RoomCardBase {
     const L = { what: d.type === "molt" ? "Who Molted" : d.type === "dose" ? "Product" : d.type === "treat" ? "Medicine" : "What", count: "Count", pct: "Percent", price: "Price", note: "Note", amount: "Amount", days: "Days" };
     const lost = [...new Set(this._editRequired(d))].find((k) => !has(d, k) && (has(old, k) || (newType && k === "what")));
     if (lost) return `⚠️ ${L[lost] || lost} Can't Be Empty`;
+    // fees more than the price on a sale: asked once; Save again keeps them
+    const fee = +d.fee || 0, fk = `${d.price}|${d.fee}`;
+    if (d.type === "sale" && fee > 0 && fee > (+d.price || 0) && String(d.fee) !== String(old.fee ?? "") && this._feeOkE !== fk) { this._feeOkE = fk; return "⚠️ Fees More Than The Price? Tap Save Again To Keep Them"; }
     if (d.type === "treat" && !(+d.days >= 1)) return "⚠️ Course Length Must Be At Least 1 Day"; // also a Dose changed into a Treatment
     const anyP = (o) => Object.keys(o).some((k) => k.startsWith("p_") && has(o, k));
     if (d.type === "test" && !anyP(d) && (newType || anyP(old))) return "⚠️ Enter At Least One Test Result";
@@ -2861,30 +2886,41 @@ class FishRoomCard extends RoomCardBase {
     }
     s.busy = "tank"; this._render();
     // a scheduled piece's Last date (Last Cleaned, Last Refilled…) moved later (or set where there was none) is logged as its
-    // button would (a Filter Clean entry for just that piece, with its word: act), on that date, before the tank is saved (so
-    // the entry records the date it replaced, as the ✓ button does). Not for an earlier, cleared or same date (a correction), a
-    // new piece (its first date is setup), a piece with no schedule, or when that piece already has an entry that day.
-    // One that can't be logged doesn't stop the save.
+    // button would (a Filter Clean entry for just that piece, with its word: act), on that date. The tank is saved first with
+    // those pieces' old dates, and only once that worked is each logged (which moves its date and records the one it replaced,
+    // as the ✓ button does); a failed tank save logs nothing. Not for an earlier, cleared or same date (a correction), a new
+    // piece (its first date is setup), a piece with no schedule, or when that piece already has an entry that day. One that
+    // can't be logged still gets its date, and the toast says it wasn't logged.
     let extra = "";
     const cleans = this._editCleans(raw, fields, t);
-    if (cleans.length) {
+    const oldEq = new Map((Array.isArray(raw.equipmentList) ? raw.equipmentList : []).filter((x) => x && x.name).map((x) => [String(x.name), x]));
+    const cleanSet = new Set(cleans.map((c) => c.name));
+    const ch1 = cleans.length && Array.isArray(ch.equipmentList)
+      ? { ...ch, equipmentList: ch.equipmentList.map((g) => { if (!cleanSet.has(g.name)) return g; const o = oldEq.get(String(g.name)), x = { ...g }; if (o && o.last != null) x.last = o.last; else delete x.last; return x; }) }
+      : ch;
+    const res = Object.keys(ch1).length ? await this._script("fish_tank_update", { tank: t.id, changes: ch1 }) : { ok: true };
+    if (res.ok && cleans.length) {
       const ok = [], bad = [];
       for (const c of cleans) {
         const r0 = await this._script("fish_log", { tank: t.id, type: "filter", what: c.name, ...(c.date !== todayStr() ? { date: c.date } : {}), extra: { act: c.act } });
         (r0.ok ? ok : bad).push(c);
       }
+      // (one that couldn't be logged still gets the date that was typed)
+      if (bad.length) {
+        const now = (this._tankRec(t.id).rec || {}).equipmentList || ch.equipmentList;
+        await this._script("fish_tank_update", { tank: t.id, changes: { equipmentList: now.map((g) => { const c = g && bad.find((b) => b.name === g.name); return c ? { ...g, last: c.date } : g; }) } }).catch(() => null);
+      }
       const lbl = (c) => `${c.name} ${c.act} (${prettyIn(c.date)})`;
       if (ok.length) extra += ` · Logged: ${ok.map(lbl).join(", ")}`;
       if (bad.length) extra += ` · ⚠️ Not Logged: ${bad.map(lbl).join(", ")}`;
     }
-    const res = Object.keys(ch).length ? await this._script("fish_tank_update", { tank: t.id, changes: ch }) : { ok: true };
     if (res.ok && counted.length) {
       const bad = [];
       for (const c of counted) {
         const r2 = await this._script("fish_log", { tank: t.id, type: "count", what: c.name, count: c.count, note: c.from == null ? "Set in Edit Tank" : `Changed in Edit Tank (was ${c.from})`, extra: { hand: true } });
         if (!r2.ok) bad.push(c.name);
       }
-      extra = bad.length ? ` · ⚠️ Count Not Logged: ${bad.join(", ")}` : ` · Count Logged`;
+      extra += bad.length ? ` · ⚠️ Count Not Logged: ${bad.join(", ")}` : ` · Count Logged`;
     }
     if (res.ok && startAdds.length) {
       const bad = [];
@@ -3585,8 +3621,9 @@ class FishRoomCard extends RoomCardBase {
     const sampleBanner = ordersHtml + (tanks.some((t) => t.sample === true) ? `<div class="banner" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>You're looking at sample tanks.</span><button class="primary alt small" id="clearsamples">Clear Samples</button></div>` : "");
     const plannedHtml = planned.length ? `${this._sect("Planned", { major: true })}<div class="grid">${planned.map((t) => this._tile(t)).join("")}</div>` : "";
     // the big money numbers: Auto = once anything has been sold; otherwise a slim Money line (the switch is in the Money popup)
-    const today = todayStr(), lastYr = String(+today.slice(0, 4) - 1), prevIn = sales.filter((l) => String(l._d.date || "").startsWith(lastYr)).reduce((a, l) => a + (+l._d.price || 0), 0);
-    const prevSpent = money.moneySpends.filter((e) => String(e.date || "").startsWith(lastYr)).reduce((a, e) => a + (+e.price || 0), 0);
+    // (last year's totals as Money has them: Spent includes the sales' fees)
+    const today = todayStr(), lastYr = String(+today.slice(0, 4) - 1), prevT = window.ARC.MONEY.totals(money.moneySales || [], money.moneySpends, { k: "year", a: lastYr });
+    const prevIn = prevT.in, prevSpent = prevT.spent;
     const noteLine = this._pro() && today.slice(5, 7) === "01" && (prevIn || prevSpent) ? `Last Year (${lastYr}): ${sales.length ? `${fmtMoney(prevIn)} In · ` : ""}${fmtMoney(prevSpent)} Spent` : "";
     // Auto: big once something was sold this year (in January, last year too, so its totals show)
     const soldIn = (y) => sales.some((l) => String(l._d.date || "").startsWith(y));

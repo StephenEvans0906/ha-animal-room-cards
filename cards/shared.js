@@ -325,12 +325,18 @@ const MONEY = {
   sortRows(rows, k, dir) {
     const sign = dir === "asc" ? 1 : -1;
     const val = (r) => (k === "name" ? MONEY.fold(r.key ? r.name : "") : r[k]);
-    return rows.map((r, i) => [r, i]).sort(([a, i], [b, j]) => { const x = val(a), y = val(b); const c = k === "name" ? (!x && y ? 1 : x && !y ? -1 : x.localeCompare(y)) : x - y; return (c ? sign * c : 0) || i - j; }).map(([r]) => r);
+    // (an unnamed row, "Not Recorded" / "General", stays last whichever way the names are sorted)
+    return rows.map((r, i) => [r, i]).sort(([a, i], [b, j]) => {
+      const x = val(a), y = val(b);
+      if (k === "name" && !x !== !y) return !x ? 1 : -1;
+      const c = k === "name" ? x.localeCompare(y) : x - y; return (c ? sign * c : 0) || i - j;
+    }).map(([r]) => r);
   },
   // the item name as a key (Group By Item): trimmed, case and accents folded
   itemKey(e) { return MONEY.fold(String((e && e.what) || "").trim().replace(/\s+/g, " ")); },
   // an online order on a purchase: "open" | "arrived" | "cancelled" | ""
-  orderOf(e) { const d = (e && e.item && e.item._d) || {}; return ["open", "arrived", "cancelled"].includes(d.order) ? d.order : ""; },
+  // (a card can say better with e.orderState: Fish counts an order with an Added logged for it as arrived)
+  orderOf(e) { const d = (e && e.item && e.item._d) || {}, o = e && e.orderState ? e.orderState : d.order; return ["open", "arrived", "cancelled"].includes(o) ? o : ""; },
   // what an entry is missing (Needs Attention): a price, How Many on a sale, a category; or an order open over 30 days
   needs(e, sale) {
     const out = [];
@@ -759,7 +765,9 @@ class RoomCardBase extends HTMLElement {
     const active = hasActivity !== undefined ? hasActivity : (sales.length > 0 || spends.length > 0);
     // each amount comes twice: exact, and whole dollars for a narrow tile (a phone), so nothing is cut off (CSS container query)
     const two = (exact, whole) => `<span class="mt-x">${exact}</span><span class="mt-w">${whole}</span>`;
-    const line = (label, x) => `<span class="mt-l muted">${label}</span><span class="mt-v">${two(fmtMoney(x.in), fmtMoney(Math.round(x.in)))}</span><span class="mt-v">${two(fmtMoney(x.spent), fmtMoney(Math.round(x.spent)))}</span><span class="mt-v ${signCls(x.net)}">${two(signMoney(x.net), signMoney(Math.round(x.net)))}</span>`;
+    // (whole dollars as the tables round them: halves away from 0; the whole Net is whole In − whole Spent, so it adds up)
+    const rw = (v) => Math.sign(v) * Math.round(Math.abs(v));
+    const line = (label, x) => `<span class="mt-l muted">${label}</span><span class="mt-v">${two(fmtMoney(x.in), fmtMoney(rw(x.in)))}</span><span class="mt-v">${two(fmtMoney(x.spent), fmtMoney(rw(x.spent)))}</span><span class="mt-v ${signCls(x.net)}">${two(signMoney(x.net), signMoney(rw(x.in) - rw(x.spent)))}</span>`;
     return `<button class="money mtile" id="moneyopen" aria-label="Money: This Month In ${fmtMoney(t.month.in)}, Spent ${fmtMoney(t.month.spent)}, Net ${signMoney(t.month.net)}. This Year In ${fmtMoney(t.year.in)}, Spent ${fmtMoney(t.year.spent)}, Net ${signMoney(t.year.net)}. Tap For Details">
       <div class="mt-grid"><span class="mt-l mt-h">💰 Money</span><span class="mt-h muted">In</span><span class="mt-h muted">Spent</span><span class="mt-h muted">Net</span>
       ${line("This Month", t.month)}${line("This Year", t.year)}</div>
@@ -851,16 +859,23 @@ class RoomCardBase extends HTMLElement {
     if (s.busy) return;
     s.busy = "rename"; this._render();
     let ok = 0, err = "";
+    const notes = [];
     for (const { e } of list) {
       const it = this._items(eid).find((x) => x.uid === e.item.uid);
       if (!it) { err = err || "An Entry Is Gone"; continue; }
       const old = parse(it.description) || {};
       if (old.what === to) { ok++; continue; }
-      const d = { ...old, what: to };
-      try { const r = await this._commitEdit(eid, it, old, d, this._summaryFor(d, it.summary)); if (r && r.error) err = err || r.error; else ok++; } catch (x) { err = err || (x.message || String(x)); }
+      // a rename in Money changes only the name on the entry: an entry that counts on a tank's livestock row stays on that
+      // row (into "keep"; never moved to another row or a new one, even one with this exact name)
+      const d = { ...old, what: to, into: "keep" };
+      try {
+        const r = await this._commitEdit(eid, it, old, d, this._summaryFor(d, it.summary));
+        if (r && r.error) err = err || r.error; else { ok++; if (r && r.note) notes.push(`${old.what || "Entry"}${String(r.note)}`); }
+      } catch (x) { err = err || (x.message || String(x)); }
     }
     s.busy = null; s.moneyRename = null;
-    if (!err) { s.moneyOpen = [MONEY.itemKey({ what: to })]; this._toast(`✅ Renamed ${plural(ok, "Entry", "Entries")} To ${to}`); }
+    // anything beyond the rename itself (a number that changed) is said, entry by entry
+    if (!err) { s.moneyOpen = [MONEY.itemKey({ what: to })]; this._toast(`✅ Renamed ${plural(ok, "Entry", "Entries")} To ${to}${notes.length ? ` · ${notes.join(" · ")}` : ""}`); }
     else this._toast(`⚠️ Renamed ${ok} Of ${list.length}: ${err}`);
     this._render();
   }
@@ -940,7 +955,8 @@ class RoomCardBase extends HTMLElement {
     const pickYear = per.k === "all" ? "all" : per.a.slice(0, 4);
     if (pickYear !== "all" && !years.includes(pickYear)) { years.push(pickYear); years.sort().reverse(); }
     const lastM = ymAdd(today.slice(0, 7), -1);
-    const yearLocked = (y) => !pro && y !== yr && lastM.slice(0, 4) !== y;
+    // (a past year is Pro, also last year in January: its whole year opens locked; only Last Month in it is free)
+    const yearLocked = (y) => !pro && y !== yr;
     const yearSel = `<label>Year<select id="mpyear"><option value="all" ${pickYear === "all" ? "selected" : ""}>All Time${pro ? "" : " (Pro)"}</option>${years.map((y) => `<option value="${y}" ${y === pickYear ? "selected" : ""}>${y}${yearLocked(y) ? " (Pro)" : ""}</option>`).join("")}</select></label>`;
     const monthSel = `<label>Month<select id="mpmonth" ${pickYear === "all" ? "disabled" : ""}><option value="" ${per.k !== "month" ? "selected" : ""}>Whole Year${!pro && pickYear !== yr ? " (Pro)" : ""}</option>${MONTHS.map((m, i) => { const ym = `${pickYear}-${String(i + 1).padStart(2, "0")}`; const future = ym > today.slice(0, 7); return future ? "" : `<option value="${ym.slice(5)}" ${per.k === "month" && per.a === ym ? "selected" : ""}>${m}${!pro && pickYear !== "all" && !MONEY.free({ k: "month", a: ym }, today) ? " (Pro)" : ""}</option>`; }).join("")}</select></label>`;
     const perHtml = `<div class="mper">${nav}${todayHtml}<div class="msheet" id="msheet" role="group" aria-label="Pick A Period"${sheetOpen ? "" : " hidden"}><div class="mchips">${chips}</div><div class="mpick">${yearSel}${monthSel}</div></div></div>`;
@@ -1032,7 +1048,8 @@ class RoomCardBase extends HTMLElement {
     const attnOn = !!s.moneyAttn && view === "txn" && !locked;
     // the open orders (from the main page's "📦 N On Order"): every period
     const ordersOn = !!s.moneyOrders && view === "txn";
-    const orderList = ordersOn ? spends.filter((e) => MONEY.orderOf(e) === "open").map((e) => ({ e, sale: false })) : [];
+    // (the same set as the main page's count: unpriced open orders too, shown as "No Price")
+    const orderList = ordersOn ? spends.concat(unpriced.filter((e) => !e.sale)).filter((e) => MONEY.orderOf(e) === "open").map((e) => ({ e, sale: false })) : [];
     const chipRow = (list, cls, label, shown, extra = "") => `<div class="msubtabs ${cls}" role="group" aria-label="${label}"${shown ? "" : " hidden"}>${cls === "mfilter" ? `<span class="muted small">${label}</span>` : ""}${list.map(([k, t]) => { const on = k === tab && !((attnOn || ordersOn) && cls === "mfilter"); return `<button class="mchip segb${on ? " on" : ""}" data-mtab="${k}" aria-pressed="${on}">${esc(t)}</button>`; }).join("")}${extra}</div>`;
     const ordersChip = ordersOn ? `<button class="mchip segb on mattnchip" id="mordersclear" aria-label="Showing Open Orders. Show All">📦 On Order ✕</button>` : "";
     const attnChip = ordersChip || attnOn ? ordersChip || `<button class="mchip segb on mattnchip" id="mattnclear" aria-label="Showing Entries That Need A Look. Show All">⚠️ Need A Look ✕</button>` : "";
@@ -1345,6 +1362,17 @@ class RoomCardBase extends HTMLElement {
       }
       const pn = this._rules() ? readNum(g("sprice"), "money", "").v : price !== "" ? +price : null, qn = this._rules() ? readNum(qty, "count", "").v : qty ? +qty : null;
       const fee = feeTxt ? readNum(feeTxt, "money", "").v : null;
+      // fees more than the price is likely a slip: said beside the box, and a second Save saves it as typed
+      const fkey = `${pn}|${fee}`;
+      if (fee > 0 && fee > (+pn || 0) && this._feeOk !== fkey) {
+        this._feeOk = fkey;
+        const box = r.getElementById("sfee"); let w = r.getElementById("sfeewarn");
+        if (box && !w) { w = document.createElement("div"); w.id = "sfeewarn"; w.className = "small warnc"; w.setAttribute("role", "alert"); box.closest("label").after(w); }
+        if (w) w.textContent = "⚠️ Fees More Than The Price? Tap Save Again To Keep Them.";
+        this._toast("⚠️ Fees More Than The Price? Tap Save Again To Keep Them");
+        return;
+      }
+      this._feeOk = null;
       const ok = await cfg.onSubmit({ type, isTrade, what, isNew, qty: qn, price: pn, buyer, cat, forVal, note, date, platform, fee });
       if (ok) { s.modal = null; s.saleType = "Sold"; s.saleFor = ""; s.saleCat = null; s.saleWhat = null; this._render(); }
     };
@@ -1471,6 +1499,7 @@ class RoomCardBase extends HTMLElement {
   }
   // saves an edited entry (a card can route it through a script that recounts something); returns {note?, error?} or throws
   async _commitEdit(eid, it, old, d, summary) {
+    delete d.into; // (a row choice for the fish rules, never saved on an entry)
     this._stamp(eid, d);
     await this._hass.callService("todo", "update_item", { entity_id: eid, item: it.uid, rename: summary, description: JSON.stringify(d) });
     return {};

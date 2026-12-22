@@ -253,8 +253,8 @@ const LOG = () => [
     assert.ok(!h.$("moneypro"));
     await h.tap("#mprev"); assert.strictEqual(h.label(), "November 2026"); assert.ok(h.$("moneypro") && h.sum() === null, "November is Pro");
     await h.tap("#mnext"); assert.ok(h.sum(), "back to December: free again");
-    // the pickers: 2026 is offered without (Pro) (December is free), Whole Year 2026 is Pro
-    assert.ok([...h.$("mpyear").options].find((o) => o.value === "2026").textContent === "2026");
+    // the pickers: last year is marked (Pro) (only Last Month, December, is free in it), Whole Year 2026 is Pro
+    assert.ok([...h.$("mpyear").options].find((o) => o.value === "2026").textContent === "2026 (Pro)");
     assert.ok([...h.$("mpmonth").options].find((o) => o.value === "").textContent.includes("(Pro)"));
     assert.ok([...h.$("mpmonth").options].find((o) => o.value === "11").textContent.includes("(Pro)") && !/\(Pro\)/.test([...h.$("mpmonth").options].find((o) => o.value === "12").textContent));
     await h.tap('[data-mper="thisYear"]'); assert.strictEqual(h.label(), "2027"); assert.strictEqual(h.sum(), "In$0Spent$0Net$0");

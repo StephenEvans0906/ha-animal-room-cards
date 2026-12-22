@@ -943,14 +943,16 @@
     const others = items(lists, "log").filter((x) => x !== it).map((x) => parse(x.description)).filter(isObj);
     const from = same && !gone ? rowOf(e, ls) : null, row = from ? ls.find((x) => str(x.name) === from) : null;
     const made = !!row && madeBy(e, t, row, others);
+    // other entries counting on that row: a rename would rename it for them too, so it is only picked by hand, with a warning
+    const n2 = made ? rowLog(others, t, from).length : 0;
     const ex = rowIndex(ls, what), exact = ex >= 0 ? str(ls[ex].name) : null;
     const opts = [];
-    if (made && (!exact || exact === from)) opts.push(["rename", `Rename This Row To ${what}`]);
+    if (made && (!exact || exact === from)) opts.push(["rename", n2 ? `Rename This Row To ${what} · Also Renames ${n2} Other ${n2 === 1 ? "Entry's" : "Entries'"} Row` : `Rename This Row To ${what}`]);
     if (!exact) opts.push(["new", `New Row: ${what}`]);
     if (row) opts.push([from, `Keep On ${from}`]);
     for (const x of ls) if (str(x.name) !== from) opts.push([str(x.name), `Add To ${str(x.name)}`]);
-    const def = exact && exact !== from ? exact : made ? "rename" : exact || "new";
-    return { show: true, from, made, opts, def };
+    const def = exact && exact !== from ? exact : made && !n2 ? "rename" : made ? from : exact || "new";
+    return { show: true, from, made: made && !n2, opts, def };
   }
   const madeBy = (e, t, row, others) => {
     if (isObj(e.fx) && e.fx.made) return true;
@@ -1005,8 +1007,10 @@
       // an entry that counted on no row because it changed no number (no count, a Loss of 0, or another type such as a Note)
       // and now does: it counts as if it were logged now with these values (by name; an Added / Count with no row starts one)
       wake = !retarget && counts(e2) && !counts(e);
+      // into "keep" (a rename in Money): only the entry's name changes; it stays on the row it counts on (none: just saved)
+      if (str(a.into) === "keep" && retarget && !moved) { retarget = false; pick = { mode: "keep" }; }
       // an Added / Count given another animal or tank: the row it goes to (args.into, else the same default Edit Entry shows)
-      if (retarget && (e2.type === "added" || e2.type === "count") && given(e2.what)) {
+      else if (retarget && (e2.type === "added" || e2.type === "count") && given(e2.what)) {
         const info = editRowInfo(lists, { id: e.id, what: e2.what, tankId: e2.tankId, type: e2.type });
         if (info.show) {
           const v = given(a.into) ? str(a.into) : info.def;
@@ -1059,6 +1063,7 @@
           // a new animal / tank: by name, not by an old claim; otherwise the row the entry was on (a type-only edit keeps it there)
           let r = retarget || wk ? rowOf({ ...e2, id: undefined, fx: undefined, source: undefined, rid: undefined, row: undefined }, ls) : names.size ? [...names][0] : rowOf(e2, ls);
           if (pick && pick.mode === "row") r = pick.name; else if (pick && pick.mode === "new") r = null;
+          if (pick && pick.mode === "keep" && !names.size) continue; // on no row before the rename: on none after it
           if (!r || !ls.some((x) => isObj(x) && str(x.name) === r)) {
             // woken (now counted) with no row of its name: as logging it would, an Added / Count starts its row, anything else
             // is just saved
