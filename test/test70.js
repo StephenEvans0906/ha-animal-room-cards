@@ -59,7 +59,7 @@ const recs = (files, n) => P(files[`fishroom/${n}.json`] || "[]").map((x) => ({ 
     assert.strictEqual(A.prettyIn("2024-03-08", true), "Fri, Mar 8, 2024");
     assert.strictEqual(A.prettyIn(today, true), A.pretty(today));
     c._state.open = "u-o1"; c._render();
-    const sub = c.shadowRoot.querySelector(".msub"); assert.ok(sub && sub.textContent.trim() === "WC Due (None Logged Yet)", sub && sub.textContent);
+    const sub = c.shadowRoot.querySelector(".msub"); assert.ok(sub && sub.textContent.trim() === "Water Change Due (None Logged Yet)", sub && sub.textContent);
     assert.ok(/\d WC Due/.test((c.dueSchedule(1)[0] || {}).text || ""), "reminders say WC Due");
   }
   // ---- 4. CSV move labels ----

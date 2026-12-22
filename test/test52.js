@@ -44,8 +44,8 @@ const DATA = { "todo.fish_tanks": tanks, "todo.fish_log": log, "todo.fish_notes"
     const theme = ARC.slice(ARC.indexOf("const F_THEME = `"));
     assert.ok(/\.modal \{ container-type: inline-size; \}/.test(theme), "fish popups are size containers");
     assert.ok(/@container \(max-width: 40ch\)/.test(theme) && !/@media \(max-width: 400px\)/.test(theme), "N3/N4: Edit Tank rows switch to two lines by popup width in ch (follows text size, also Android font scale)");
-    assert.ok(/\.erow\[data-row="ls"\] \{ grid-template-columns: minmax\(0, 1fr\) max\(72px, calc\(6ch \+ 26px\)\) 40px; \}/.test(theme), "N3: Count box fits 6 digits");
-    assert.ok(/@container \(max-width: 40ch\) \{\n  \.erow\[data-row="ls"\] \{ grid-template-columns: minmax\(0, 1fr\) calc\(6ch \+ 26px\) 40px; \}/.test(theme), "N3: Count box fits 6 digits on narrow phones");
+    assert.ok(/\.erow\[data-row="ls"\] \{ grid-template-columns: minmax\(0, 1fr\) max\(72px, calc\(6ch \+ 26px\)\) 44px; \}/.test(theme), "N3: Count box fits 6 digits (✕ 44px, test121)");
+    assert.ok(/@container \(max-width: 40ch\) \{\n  \.erow\[data-row="ls"\] \{ grid-template-columns: minmax\(0, 1fr\) calc\(6ch \+ 26px\) 44px; \}/.test(theme), "N3: Count box fits 6 digits on narrow phones");
     assert.ok(/\.inputs \{[^}]*minmax\(max\(130px, 14ch\), 1fr\)/.test(theme), "R1 10c: water test boxes go to one column at large text so their labels fit");
     assert.ok(ARC.includes('<option value="">None (No Targets)</option>'), "R1 10c: shorter water preset option");
     assert.ok(/@container \(max-width: calc\(13ch \+ 116px\)\)/.test(theme), "N6: gear Kind gets its own line when too narrow");
@@ -69,7 +69,7 @@ const DATA = { "todo.fish_tanks": tanks, "todo.fish_log": log, "todo.fish_notes"
     const r = F.shadowRoot;
     const chip = [...r.querySelectorAll(".tile .badge")].map((b) => b.textContent).find((t) => t.includes("🧽"));
     assert.ok(chip, "gear chip shown");
-    assert.ok(/^🧽 FX4, Wave Pump \+2 /.test(chip), "N7: gear chip lists 2 names then +N: " + chip);
+    assert.ok(/^🧽 FX4, Wave Pump Overdue \+2$/.test(chip), "N7: gear chip lists 2 names (Overdue / Due said apart, test121) then +N: " + chip);
     r.getElementById("moneyopen").click();
     const lines = () => r.querySelectorAll(".modal .logline").length;
     r.querySelector('[data-mper="all"]').click(); r.querySelector('[data-mtab="sales"]').click();

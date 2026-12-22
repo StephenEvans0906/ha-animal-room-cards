@@ -823,14 +823,16 @@ const F_NAME_TYPES = ["added", "count", "loss", "sale", "birth", "molt", "berrie
 const F_LIVE_CATS = ["shrimp", "fish", "snails", "snail", "invert", "inverts", "invertebrates", "livestock", "amphibian", "amphibians"];
 // (a row at 0, every one moved or sold, isn't listed)
 const zeroRow = (x) => x && (x.count === 0 || x.count === "0");
+// a count as shown: thousands separated (99,998), as money is; text ("lots") as typed
+const fmtCount = (n) => (typeof n === "number" && isFinite(n) ? n.toLocaleString("en-US") : n == null ? "" : String(n));
 const stockLine = (t) => {
   const ls = (t.livestock || []).filter((x) => x && x.name && !zeroRow(x));
-  const topOf = (rows) => rows.slice().sort((a, b) => (b.count || 0) - (a.count || 0)).slice(0, 2).map((x) => (x.count ? `${x.count} ${x.name}` : x.name)).join(", ") + (rows.length > 2 ? ` +${rows.length - 2}` : "");
+  const topOf = (rows) => rows.slice().sort((a, b) => (b.count || 0) - (a.count || 0)).slice(0, 2).map((x) => (x.count ? `${fmtCount(x.count)} ${x.name}` : x.name)).join(", ") + (rows.length > 2 ? ` +${rows.length - 2}` : "");
   if (t.group === "Shrimp") {
     // the shrimp number counts only shrimp rows (as the estimate does); snails and other animals are listed after it
     const shrimp = ls.filter((x) => !NOT_SHRIMP.test(x.name)), others = ls.filter((x) => NOT_SHRIMP.test(x.name));
     const total = shrimp.filter((x) => typeof x.count === "number" && x.count > 0).reduce((a, x) => a + x.count, 0);
-    const head = t.est != null ? `≈${Math.max(t.est, 0)} Shrimp` : total ? `${total} Shrimp` : shrimp.length ? "Not Counted Yet" : "";
+    const head = t.est != null ? `≈${fmtCount(Math.max(t.est, 0))} Shrimp` : total ? `${fmtCount(total)} Shrimp` : shrimp.length ? "Not Counted Yet" : "";
     return [head, others.length ? topOf(others) : ""].filter(Boolean).join(" · ") || "No Livestock Listed";
   }
   if (!ls.length) return "No Livestock Listed";
@@ -1009,7 +1011,8 @@ const testChartHtml = (p, pts, wcDates) => {
   const t0 = dnum(pts[0].date), t1 = Math.max(dnum(today), dnum(pts[pts.length - 1].date)), span = t1 - t0 || DAY;
   const ys = pts.map((x) => x.v).concat([p.lo, p.hi].filter((x) => x != null));
   let y0 = Math.min(...ys), y1 = Math.max(...ys); const pad = (y1 - y0) * 0.12 || Math.max(Math.abs(y1) * 0.1, 0.5); y0 -= pad; y1 += pad;
-  const px = (d) => ((dnum(d) - t0) / span) * W, py = (v) => H - ((v - y0) / (y1 - y0)) * H;
+  // (a gutter on the left for the highest and lowest values, and 6 units in on the right, so no dot is cut by an edge)
+  const px = (d) => 40 + ((dnum(d) - t0) / span) * (W - 46), py = (v) => H - ((v - y0) / (y1 - y0)) * H;
   let band = "";
   if (hasRange(p)) {
     const top = py(p.hi != null ? p.hi : y1), bot = py(p.lo != null ? p.lo : y0);
@@ -1021,8 +1024,9 @@ const testChartHtml = (p, pts, wcDates) => {
   // out of range = a red cross (not just a red dot), so it doesn't rely on colour
   const dots = pts.map((x) => { const cx = px(x.date).toFixed(1), cy = py(x.v).toFixed(1); return outOf(p, x.v) ? `<path d="M${(cx - 3.2).toFixed(1)},${(cy - 3.2).toFixed(1)} l6.4,6.4 m0,-6.4 l-6.4,6.4" stroke="var(--t-late)" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>` : `<circle cx="${cx}" cy="${cy}" r="2.6" fill="var(--t-accent)"/>`; }).join("");
   const vals = pts.map((x) => x.v), inN = pts.filter((x) => !outOf(p, x.v)).length;
-  return `<svg class="hist wchart2" role="img" aria-label="${esc(`${wpName(p)} Over Time, ${hasRange(p) ? `${inN} Of ${pts.length} Tests In Range` : `${pts.length} Tests`}`)}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${band}${wcs}<polyline points="${line}" fill="none" stroke="var(--t-accent)" stroke-width="1.6" vector-effect="non-scaling-stroke"/>${dots}</svg>
-    <div class="muted small">${esc(window.ARC.prettyRange(pts[0].date, pts[pts.length - 1].date))} · low ${esc(fmtVal(p, Math.min(...vals)))} · high ${esc(fmtVal(p, Math.max(...vals)))}${hasRange(p) ? ` · ${inN} of ${pts.length} tests in the green target band` : ""}${wcs ? " · dashed lines = water changes" : ""}</div>`;
+  const lo = Math.min(...vals), hi = Math.max(...vals);
+  return `<div class="wcwrap"><svg class="hist wchart2" role="img" aria-label="${esc(`${wpName(p)} Over Time, ${hasRange(p) ? `${inN} Of ${pts.length} Tests In Range` : `${pts.length} Tests`}`)}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${band}${wcs}<polyline points="${line}" fill="none" stroke="var(--t-accent)" stroke-width="1.6" vector-effect="non-scaling-stroke"/>${dots}</svg><span class="wcax" style="top:${(py(hi) / H * 100).toFixed(1)}%" aria-hidden="true">${esc(fmtVal(p, hi))}</span>${hi !== lo ? `<span class="wcax" style="top:${(py(lo) / H * 100).toFixed(1)}%" aria-hidden="true">${esc(fmtVal(p, lo))}</span>` : ""}</div>
+    <div class="muted small">${esc(window.ARC.prettyRange(pts[0].date, pts[pts.length - 1].date))} · Low ${esc(fmtVal(p, lo))} · High ${esc(fmtVal(p, hi))}${hasRange(p) ? ` · ${inN} Of ${pts.length} Tests In The Target Band` : ""}${wcs ? " · Dashed Lines: Water Changes" : ""}</div>`;
 };
 // ---- export ----
 const csvCell = (v) => {
@@ -1064,6 +1068,15 @@ const gearActs = (g) => {
 };
 // (a clean is what gear due means by default: "FX4 Overdue"; any other word is said: "Root tabs Replacement Overdue")
 const actNoun = (g) => { const n = ACT_NOUN[gearActs(g)[0]] || ""; return n === "Clean" ? "" : n; };
+// the tile's gear badge: the overdue pieces said Overdue and the ones due today said Due ("FX4 Overdue · CO2 Check Due"),
+// two names at most (+N for the rest)
+const gearBadge = (due) => {
+  const nm = (g) => `${g.name}${actNoun(g) ? ` ${actNoun(g)}` : ""}`;
+  const shown = due.filter((g) => g.late).concat(due.filter((g) => !g.late)).slice(0, 2), more = due.length - shown.length;
+  const part = (list, word) => (list.length ? `${list.map(nm).join(", ")} ${word}` : "");
+  const sl = shown.filter((g) => g.late), st = shown.filter((g) => !g.late);
+  return [part(sl, "Overdue"), part(st, st.every((g) => g.never) ? "Never Logged" : "Due")].filter(Boolean).join(" · ") + (more > 0 ? ` +${more}` : "");
+};
 // Tank editor list rows: each list is fields per row with + Add and ✕, no typed formats.
 const rowX = `<button type="button" class="rx" data-rx="1" aria-label="Remove Row">✕</button>`;
 // a temperature target shown in °C remembers its stored °F, so a save with the box untouched keeps it exactly
@@ -1078,9 +1091,9 @@ const gearActSel = (x) => {
 };
 const ROWS = {
   ls: { add: "+ Add Livestock", head: ["Name", "Count"], html: (x = {}) => `<div class="erow" data-row="ls" data-orig="${esc(x.name || "")}" data-rid="${esc((x.base && typeof x.base === "object" && x.base.rid != null) ? x.base.rid : "")}"><input class="r-name" maxlength="200" placeholder="e.g. Cherry shrimp" value="${esc(x.name || "")}" aria-label="Livestock Name"><input class="r-count" inputmode="numeric" placeholder="?" value="${x.count == null ? "" : esc(x.count)}" aria-label="Count (Blank If Unknown)">${rowX}<label class="rf rpaid"><span class="rfl">Paid $ For These (Optional)</span><input class="r-paid" inputmode="decimal" aria-label="Paid For These (Optional)"></label></div>` },
-  gear: { add: "+ Add Equipment", head: ["Name", "Kind", "Clean Every (Days)"], html: (x = {}) => { const kind = GEAR_KINDS.includes(x.kind) ? x.kind : "canister"; return `<div class="erow" data-row="gear" data-orig="${esc(x.name || "")}">${rf("Name", `<input class="r-name" maxlength="200" placeholder="e.g. FX6" value="${esc(x.name || "")}" aria-label="Equipment Name">`)}${rf("Kind", `<select class="r-kind" aria-label="Kind">${GEAR_KINDS.map((k) => `<option value="${k}" ${k === kind ? "selected" : ""}>${GEAR_LABEL[k]}</option>`).join("")}</select>`)}${rf("Every (Days)", `<input class="r-every" inputmode="numeric" placeholder="${GEAR_DAYS[kind] || "—"}" value="${x.every != null && x.every !== "" ? esc(x.every) : ""}" aria-label="Every How Many Days">`)}${rowX}<div class="gacts">${gearActSel(x)}${rf(`Last ${gearActs(x)[0]}`, `<input class="r-last" type="date" max="${todayStr()}" value="${esc(realDate(x.last) ? x.last : "")}" aria-label="Last ${gearActs(x)[0]}">`).replace('class="rf"', 'class="rf rf-last"')}</div></div>`; } },
-  wp: { add: "+ Add Water Value", head: ["Value", "Min", "Max"], html: (x = {}) => { const custom = !!x.k && !WP[x.k]; const k = custom ? "custom" : x.k || ""; return `<div class="erow" data-row="wp">${rf("Value", `<select class="r-k" aria-label="Water Value"><option value="" ${!k ? "selected" : ""} disabled>Pick A Value</option>${Object.keys(WP).map((key) => `<option value="${key}" ${key === k ? "selected" : ""}>${esc(WP[key].n)}${WP[key].u ? ` (${esc(WP[key].u)})` : ""}</option>`).join("")}<option value="custom" ${custom ? "selected" : ""}>Custom…</option></select>`)}${rf("Min", `<input class="r-lo" inputmode="decimal" placeholder="—" value="${numV(dispV(x.k, x.lo))}" ${tdf(x, "lo")} aria-label="Minimum">`)}${rf("Max", `<input class="r-hi" inputmode="decimal" placeholder="—" value="${numV(dispV(x.k, x.hi))}" ${tdf(x, "hi")} aria-label="Maximum">`)}${rowX}<div class="cust" ${custom ? "" : "hidden"}><input class="r-cname" maxlength="200" placeholder="Name, e.g. Copper" value="${esc(custom ? x.name || "" : "")}" aria-label="Custom Value Name"><input class="r-cunit" placeholder="Unit, e.g. ppm" value="${esc(custom ? x.unit || "" : "")}" aria-label="Custom Value Unit"></div></div>`; } },
-  dose: { add: "+ Add Dose", head: ["Product", "Amount", "Unit", "Every (Days)"], html: (x = {}) => `<div class="erow" data-row="dose">${rf("Product", `<input class="r-name" maxlength="200" placeholder="e.g. Easy Green" value="${esc(x.what || "")}" aria-label="Product">`)}${rf("Amount", `<input class="r-amt" inputmode="decimal" placeholder="—" value="${numV(x.amount)}" aria-label="Amount">`)}${rf("Unit", `<select class="r-unit" aria-label="Unit"><option value="">—</option>${DOSE_UNITS.concat(x.unit && !DOSE_UNITS.includes(x.unit) ? [x.unit] : []).map((u) => `<option value="${esc(u)}" ${u === x.unit ? "selected" : ""}>${esc(u)}</option>`).join("")}</select>`)}${rf("Every (Days)", `<input class="r-every" inputmode="numeric" placeholder="—" value="${x.every ? esc(x.every) : ""}" aria-label="Every (Days)">`)}${rowX}</div>` },
+  gear: { add: "+ Add Equipment", head: ["Name", "Kind", "Clean Every (Days)"], html: (x = {}) => { const kind = GEAR_KINDS.includes(x.kind) ? x.kind : "canister"; return `<div class="erow" data-row="gear" data-orig="${esc(x.name || "")}">${rf("Name", `<input class="r-name" maxlength="200" placeholder="e.g. FX6" value="${esc(x.name || "")}" aria-label="Equipment Name">`)}${rf("Kind", `<select class="r-kind" aria-label="Kind">${GEAR_KINDS.map((k) => `<option value="${k}" ${k === kind ? "selected" : ""}>${GEAR_LABEL[k]}</option>`).join("")}</select>`)}${rf("Every (Days)", `<input class="r-every" inputmode="numeric" placeholder="${GEAR_DAYS[kind] || "Off"}" value="${x.every != null && x.every !== "" ? esc(x.every) : ""}" aria-label="Every How Many Days">`)}${rowX}<div class="gacts">${gearActSel(x)}${rf(`Last ${gearActs(x)[0]}`, `<input class="r-last" type="date" max="${todayStr()}" value="${esc(realDate(x.last) ? x.last : "")}" aria-label="Last ${gearActs(x)[0]}">`).replace('class="rf"', 'class="rf rf-last"')}</div></div>`; } },
+  wp: { add: "+ Add Water Value", head: ["Value", "Min", "Max"], html: (x = {}) => { const custom = !!x.k && !WP[x.k]; const k = custom ? "custom" : x.k || ""; return `<div class="erow" data-row="wp">${rf("Value", `<select class="r-k" aria-label="Water Value"><option value="" ${!k ? "selected" : ""} disabled>Pick A Value</option>${Object.keys(WP).map((key) => `<option value="${key}" ${key === k ? "selected" : ""}>${esc(WP[key].n)}${WP[key].u ? ` (${esc(WP[key].u)})` : ""}</option>`).join("")}<option value="custom" ${custom ? "selected" : ""}>Custom…</option></select>`)}${rf("Min", `<input class="r-lo" inputmode="decimal" placeholder="No Limit" value="${numV(dispV(x.k, x.lo))}" ${tdf(x, "lo")} aria-label="Minimum">`)}${rf("Max", `<input class="r-hi" inputmode="decimal" placeholder="No Limit" value="${numV(dispV(x.k, x.hi))}" ${tdf(x, "hi")} aria-label="Maximum">`)}${rowX}<div class="cust" ${custom ? "" : "hidden"}><input class="r-cname" maxlength="200" placeholder="Name, e.g. Copper" value="${esc(custom ? x.name || "" : "")}" aria-label="Custom Value Name"><input class="r-cunit" placeholder="Unit, e.g. ppm" value="${esc(custom ? x.unit || "" : "")}" aria-label="Custom Value Unit"></div></div>`; } },
+  dose: { add: "+ Add Dose", head: ["Product", "Amount", "Unit", "Every (Days)"], html: (x = {}) => `<div class="erow" data-row="dose">${rf("Product", `<input class="r-name" maxlength="200" placeholder="e.g. Easy Green" value="${esc(x.what || "")}" aria-label="Product">`)}${rf("Amount", `<input class="r-amt" inputmode="decimal" placeholder="—" value="${numV(x.amount)}" aria-label="Amount">`)}${rf("Unit", `<select class="r-unit" aria-label="Unit"><option value="">—</option>${DOSE_UNITS.concat(x.unit && !DOSE_UNITS.includes(x.unit) ? [x.unit] : []).map((u) => `<option value="${esc(u)}" ${u === x.unit ? "selected" : ""}>${esc(u)}</option>`).join("")}</select>`)}${rf("Every (Days)", `<input class="r-every" inputmode="numeric" placeholder="Off" value="${x.every ? esc(x.every) : ""}" aria-label="Every (Days)">`)}${rowX}</div>` },
 };
 const rowsBlock = (kind, title, items, hint = "") => `<div class="esec"><div class="elabel">${title}</div>${kind === "ls" ? `<div class="erow rhead" data-row="${kind}">${ROWS[kind].head.map((h) => `<span>${h}</span>`).join("")}</div>` : ""}<div class="erows" id="rows_${kind}">${items.map(ROWS[kind].html).join("")}</div>${hint ? `<div class="muted small">${hint}</div>` : ""}<button type="button" class="qb addrow" data-addrow="${kind}">${ROWS[kind].add}</button></div>`;
 // ---- plants: plants2 on the tank record [{id, name, cells, tags, note?, added?, gone?}] (docs/PLANTS_SPEC.md) ----
@@ -1349,19 +1362,45 @@ function searchIndex(model, fmt) {
   per[key] = idx;
   return idx;
 }
+// a date in a query: "12/10", "12/10/26", "12/10/2026" (month first), "Dec 10", "December 10 2026" → {m, d, y?, at, n}
+// (at: the word it starts at, n: how many words it takes)
+const SEARCH_MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+const searchDate = (words) => {
+  for (let i = 0; i < words.length; i++) {
+    const m = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{2}|\d{4}))?$/.exec(words[i]);
+    if (m && +m[1] >= 1 && +m[1] <= 12 && +m[2] >= 1 && +m[2] <= 31) return { m: +m[1], d: +m[2], y: m[3] ? (m[3].length === 2 ? 2000 + +m[3] : +m[3]) : null, at: i, n: 1, numeric: true };
+    const mi = SEARCH_MONTHS.indexOf(words[i].replace(/[.,]$/, "").slice(0, 3));
+    const dn = /^(\d{1,2})(?:st|nd|rd|th)?,?$/.exec(words[i + 1] || "");
+    if (mi >= 0 && words[i].length >= 3 && dn && +dn[1] >= 1 && +dn[1] <= 31) {
+      const yn = /^(\d{4})$/.exec(words[i + 2] || "");
+      return { m: mi + 1, d: +dn[1], y: yn ? +yn[1] : null, at: i, n: yn ? 3 : 2, numeric: false };
+    }
+  }
+  return null;
+};
 function searchModel(model, query, fmt) {
   const words = searchFold(query).split(/\s+/).filter(Boolean);
   const out = { words, groups: { tanks: [], livestock: [], plants: [], log: [] }, total: 0, shown: 0 };
   if (!words.length || !model) return out;
-  const stems = words.map(searchStem);
-  const hit = (p) => words.every((w, i) => p.h.includes(w) || p.hs.includes(stems[i]) || (SEARCH_ALIAS[w] && p.h.includes(SEARCH_ALIAS[w])));
+  // a date typed: entries on that day come first (and "12/10" finds them though no text has it); the other words still count
+  const dq = searchDate(words), rest = dq ? words.filter((w, i) => i < dq.at || i >= dq.at + dq.n) : words;
+  const onDay = (x) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String((x.log && x.log._d && x.log._d.date) || "")); return !!m && +m[2] === dq.m && +m[3] === dq.d && (dq.y == null || +m[1] === dq.y); };
+  const stems = words.map(searchStem), rstems = rest.map(searchStem);
+  const hitW = (ws, ss) => (p) => ws.every((w, i) => p.h.includes(w) || p.hs.includes(ss[i]) || (SEARCH_ALIAS[w] && p.h.includes(SEARCH_ALIAS[w])));
+  // a numeric date is no text to look for: only the entries on that day (with the other words) match
+  const hit = dq && dq.numeric ? (rest.length ? hitW(rest, rstems) : () => false) : hitW(words, stems), hitRest = hitW(rest, rstems);
   const idx = searchIndex(model, fmt);
   const all = { tanks: [], livestock: [], plants: [], log: [] };
   for (const x of idx.tanks) {
     if (hit(x.p)) all.tanks.push({ ...x.item });
     else if (x.pn && hit(x.pn)) all.tanks.push({ ...x.item, inNotes: true });
   }
-  for (const k of ["livestock", "plants", "log"]) for (const x of idx[k]) if (hit(x.p)) all[k].push({ ...x.item });
+  for (const k of ["livestock", "plants"]) for (const x of idx[k]) if (hit(x.p)) all[k].push({ ...x.item });
+  if (dq) {
+    const day = [], other = [];
+    for (const x of idx.log) { if (onDay(x.item) && hitRest(x.p)) day.push({ ...x.item, onDay: true }); else if (!dq.numeric && hit(x.p)) other.push({ ...x.item }); }
+    all.log = day.concat(other);
+  } else for (const x of idx.log) if (hit(x.p)) all.log.push({ ...x.item });
   out.total = all.tanks.length + all.livestock.length + all.plants.length + all.log.length;
   // the cap is per group, so a common word in the livestock names can't hide the log
   for (const k of Object.keys(all)) { out.groups[k] = all[k].slice(0, SEARCH_MAX); out.shown += out.groups[k].length; }
@@ -1514,7 +1553,8 @@ class FishRoomCard extends RoomCardBase {
       const wcT = live.filter((t) => t.nextWc && t.nextWc <= d);
       const feedT = live.filter((t) => t.feedDays && (i === 0 ? ["due", "late"].includes(t.feedStatus) : !t.fastDays.includes(WDAYS[wday(d)]) && (!t.lastFed || (t.nextFeed && t.nextFeed <= d))));
       const gearT = live.filter((t) => t.gear.some((g) => g.next && g.next <= d));
-      const supL = i === 0 ? supplies.filter((x) => x.low || x.expired || x.expSoon) : [];
+      // supplies (today only): low and expiring (or expired) counted apart, as the header says them
+      const supL = i === 0 ? supplies.filter((x) => x.low) : [], expL = i === 0 ? supplies.filter((x) => x.expired || x.expSoon) : [];
       const testT = live.filter((t) => t.testInfo && t.testInfo.next && t.testInfo.next <= d);
       const doseOf = (t) => t.doseAll.filter((x) => x.next && x.next <= d).length;
       const treatOf = (t) => (t.treats || []).filter((x) => !x.ended && x.start <= d && x.end > d && !x.dosedOn.has(d)).length;
@@ -1522,12 +1562,12 @@ class FishRoomCard extends RoomCardBase {
       const riseT = alertsOn ? live.filter((t) => (t.rising || []).some((p) => !t.latest[p.k] || !realDate(t.latest[p.k].date) || daysBetween(t.latest[p.k].date, d) <= 30)) : [];
       const qT = live.filter((t) => (t.quar || []).some((x) => x.since && x.count !== 0 && x.clear === d));
       const doseN = live.reduce((n, t) => n + doseOf(t), 0), treatN = live.reduce((n, t) => n + treatOf(t), 0);
-      const wcN = wcT.length, feedN = feedT.length, gearN = gearT.length, supN = supL.length, testN = testT.length, riseN = riseT.length;
-      const text = [wcN ? `${wcN} WC Due` : "", riseN ? `${riseN} Rising` : "", feedN ? `${feedN} Feeding${feedN > 1 ? "s" : ""} Due` : "", gearN ? `Gear Due On ${gearN} Tank${gearN > 1 ? "s" : ""}` : "", supN ? `${supN} Suppl${supN > 1 ? "ies" : "y"} Low` : "", testN ? `${testN} Test${testN > 1 ? "s" : ""} Due` : "", doseN ? `${doseN} Dose${doseN > 1 ? "s" : ""} Due` : "", treatN ? `${treatN} Treatment${treatN > 1 ? "s" : ""} Due` : "", ...qT.map((t) => `Quarantine Done: ${t.name}`)].filter(Boolean).join(" · ");
+      const wcN = wcT.length, feedN = feedT.length, gearN = gearT.length, supN = supL.length, expN = expL.length, testN = testT.length, riseN = riseT.length;
+      const text = [wcN ? `${wcN} WC Due` : "", riseN ? `${riseN} Rising` : "", feedN ? `${feedN} Feeding${feedN > 1 ? "s" : ""} Due` : "", gearN ? `Gear Due On ${gearN} Tank${gearN > 1 ? "s" : ""}` : "", supN ? `${supN} Suppl${supN > 1 ? "ies" : "y"} Low` : "", expN ? `${expN} Suppl${expN > 1 ? "ies" : "y"} Expiring` : "", testN ? `${testN} Test${testN > 1 ? "s" : ""} Due` : "", doseN ? `${doseN} Dose${doseN > 1 ? "s" : ""} Due` : "", treatN ? `${treatN} Treatment${treatN > 1 ? "s" : ""} Due` : "", ...qT.map((t) => `Quarantine Done: ${t.name}`)].filter(Boolean).join(" · ");
       // the same, naming up to 3 tanks (or supplies) per kind, for the phone reminder
       const nm = (label, list) => (list.length ? `${label}: ${list.slice(0, 3).join(", ")}${list.length > 3 ? ` +${list.length - 3}` : ""}` : "");
       const names = (ts) => ts.map((t) => t.name);
-      const named = [nm("WC Due", names(wcT)), nm("Rising", names(riseT)), nm("Feeding Due", names(feedT)), nm("Gear Due", names(gearT)), nm(supN > 1 ? "Supplies Low" : "Supply Low", supL.map((x) => x.name)), nm("Test Due", names(testT)),
+      const named = [nm("WC Due", names(wcT)), nm("Rising", names(riseT)), nm("Feeding Due", names(feedT)), nm("Gear Due", names(gearT)), nm(supN > 1 ? "Supplies Low" : "Supply Low", supL.map((x) => x.name)), nm(expN > 1 ? "Supplies Expiring" : "Supply Expiring", expL.map((x) => x.name)), nm("Test Due", names(testT)),
         nm(doseN > 1 ? "Doses Due" : "Dose Due", names(live.filter((t) => doseOf(t)))), nm("Treatment Due", names(live.filter((t) => treatOf(t)))), nm("Quarantine Done", names(qT))].filter(Boolean);
       if (text) out.push({ date: d, text, named });
     }
@@ -1552,9 +1592,10 @@ class FishRoomCard extends RoomCardBase {
       const dated = mine.filter((l) => l._d.date);
       const last = (ty) => { for (let i = dated.length - 1; i >= 0; i--) if (dated[i]._d.type === ty) return dated[i]; return null; };
       const lastWc = last("wc");
-      // Last Filter Clean counts only the filters' entries (canister, sponge, HOB), or one naming no piece (voice, older)
-      const eqk = new Map((Array.isArray(t.equipmentList) ? t.equipmentList : []).filter((g) => g && g.name).map((g) => [nameKey(g.name), g.kind]));
-      const lastFilter = (() => { for (let i = dated.length - 1; i >= 0; i--) { const d = dated[i]._d; if (d.type === "filter" && (!eqk.has(nameKey(d.what)) || FILTER_KINDS.includes(eqk.get(nameKey(d.what))))) return dated[i]; } return null; })();
+      // the newest plain Filter Clean (🧽 Filter: no piece named; voice "filter" when no piece has that name): an entry naming a
+      // piece (or a piece since removed) is that piece's, and counts through its date (see filterLast)
+      const eqk = new Set((Array.isArray(t.equipmentList) ? t.equipmentList : []).filter((g) => g && g.name).map((g) => nameKey(g.name)));
+      const lastFilter = (() => { for (let i = dated.length - 1; i >= 0; i--) { const d = dated[i]._d; if (d.type === "filter" && (!nameKey(d.what) || (!eqk.has(nameKey(d.what)) && /^(the )?filters?$/.test(nameKey(d.what))))) return dated[i]; } return null; })();
       // where every schedule counts from when nothing has been logged yet: Started, else the day the tank was added,
       // else (older tanks with neither) its first log entry, else today
       const from0 = realDate(t.started) && t.started <= today ? t.started : realDate(t.added) && t.added <= today ? t.added : (dated[0] && realDate(dated[0]._d.date) && dated[0]._d.date <= today ? dated[0]._d.date : today);
@@ -1591,14 +1632,16 @@ class FishRoomCard extends RoomCardBase {
           if (!k) Object.keys(kinds).forEach((x) => delete kinds[x]); else if (!NOT_SHRIMP.test(k)) delete kinds[""];
           kinds[k] = { n, base: l };
         } else {
+          // a kind with no Count of its own (and no whole-tank Count to be part of) counts from its own Added entries
+          if (!kinds[k] && !NOT_SHRIMP.test(k) && !kinds[""]) kinds[k] = { n: 0, base: null };
           const x = kinds[k] || (NOT_SHRIMP.test(k) ? null : kinds[""]); if (!x) return;
           x.n += l._d.type === "added" || l._d.type === "birth" ? n : -n;
         }
       });
       const mineKinds = Object.entries(kinds).filter(([k]) => !k || !NOT_SHRIMP.test(k)).map(([, x]) => x);
-      if (mineKinds.length) {
+      if (mineKinds.some((x) => x.base)) {
         est = mineKinds.reduce((a, x) => a + Math.max(x.n, 0), 0);
-        base = mineKinds.map((x) => x.base).sort((a, b) => byTs(b) - byTs(a))[0];
+        base = mineKinds.map((x) => x.base).filter(Boolean).sort((a, b) => byTs(b) - byTs(a))[0];
         estFrom = `recount ${pretty(base._d.date)}`;
       }
       const br = dated.filter((l) => ["berried", "birth"].includes(l._d.type)); if (br.length) berriedLast = br[br.length - 1]._d.date;
@@ -1612,32 +1655,39 @@ class FishRoomCard extends RoomCardBase {
       }
       const gear = (Array.isArray(t.equipmentList) ? t.equipmentList : []).map((g) => {
         const every = g.every != null && g.every !== "" && !isNaN(+g.every) && +g.every > 0 ? Math.min(+g.every, MAX_DAYS) : null;
-        // never cleaned: due `every` days after the tank's start (not today)
-        const next = every ? addDays(realDate(g.last) ? g.last : from0, every) : null;
-        const left = next ? daysBetween(today, next) : null;
-        const never = !!(every && !g.last);
+        // one date for everything (the Equipment line, Due, Last Filter Clean): the piece's own Last date (✓ and the log rules
+        // move it, Edit Tank corrects or clears it, Home Assistant sets it) and its entries; an entry logged before the piece's
+        // date was last changed (its stamp, fat["equipmentList:<name>"]) is already in that date, so one dated after a
+        // corrected date, or any once the date was cleared, no longer counts. With no stamp (older data) every entry counts.
+        const L = realDate(g.last) ? g.last : null, stampAt = +((t.fat && typeof t.fat === "object" && t.fat[`equipmentList:${g.name}`]) || 0);
         // each button's latest date: from its entries (an entry with no word is the first button's), and the piece's own
-        // Last date for the first button when it is newer (set in Edit Tank or by Home Assistant without one)
+        // Last date for the first button when no button's entry has it (set in Edit Tank or by Home Assistant)
         // (the piece's date from before its first entry, which that entry recorded in fx.gear, counts as the first button's too)
         const acts = gearActs(g), lastBy = {};
         let first = null;
         for (const l of dated) if (l._d.type === "filter" && nameKey(l._d.what) === nameKey(g.name)) {
+          if (stampAt && !((Number(l._d.ts) || 0) > stampAt) && !(L && l._d.date <= L)) continue;
           const a = acts.includes(l._d.act) ? l._d.act : acts[0]; if (!lastBy[a] || l._d.date > lastBy[a]) lastBy[a] = l._d.date;
           if (!first || l._d.date < first._d.date) first = l;
         }
         const before = first && first._d.fx && first._d.fx.gear && typeof first._d.fx.gear === "object" ? first._d.fx.gear[g.name] : "";
-        for (const c of [g.last, before]) if (realDate(c) && c !== lastBy[acts[1]] && (!lastBy[acts[0]] || c > lastBy[acts[0]])) { lastBy[acts[0]] = c; break; }
-        return { ...g, acts, lastBy, next, left, late: left != null && left < 0, due: left === 0, never };
+        for (const c of [L, before]) if (realDate(c) && (!L || c <= L) && c !== lastBy[acts[1]] && (!lastBy[acts[0]] || c > lastBy[acts[0]])) { lastBy[acts[0]] = c; break; }
+        const eff = Object.values(lastBy).filter(Boolean).sort().pop() || null;
+        // never done: due `every` days after the piece was added (`added`, stamped by Edit Tank), else (older pieces) the tank's start
+        const next = every ? addDays(eff || (realDate(g.added) && g.added <= today ? g.added : from0), every) : null;
+        const left = next ? daysBetween(today, next) : null;
+        const never = !eff;
+        return { ...g, acts, lastBy, eff, next, left, late: left != null && left < 0, due: left === 0, never };
       });
       const gearDue = gear.filter((g) => g.late || g.due);
-      // Last Filter Clean: the newest of the Filter Clean entries and the filters' own Last Cleaned dates (set in Edit Tank or
-      // by ✓ Cleaned / Home Assistant without an entry); filters are the kinds a Filter Clean counts (canister, sponge, HOB),
-      // not a chiller or a light
+      // Last Filter Clean: the newest of the filters' own dates (canister, sponge, HOB: the kinds a Filter Clean counts, not a
+      // chiller, a light or a removed piece), the same dates the Equipment lines show, and the plain 🧽 Filter entries (no piece
+      // named, or a spoken "filter" no piece is called), which have no piece to keep a date on
       const filterLast = (() => {
-        const lf = lastFilter ? { date: lastFilter._d.date, what: lastFilter._d.what || "" } : null;
-        const g = gear.filter((x) => FILTER_KINDS.includes(x.kind) && realDate(x.last) && x.last <= today).sort((a, b) => String(b.last).localeCompare(String(a.last)))[0];
-        const lg = g ? { date: g.last, what: g.name } : null;
-        return !lf ? lg : !lg ? lf : lg.date > lf.date ? lg : lf;
+        const lf = lastFilter ? { date: lastFilter._d.date, what: "" } : null;
+        const g = gear.filter((x) => FILTER_KINDS.includes(x.kind) && x.eff && x.eff <= today).sort((a, b) => String(b.eff).localeCompare(String(a.eff)))[0];
+        const lg = g ? { date: g.eff, what: g.name } : null;
+        return !lf ? lg : !lg ? lf : lg.date >= lf.date ? lg : lf;
       })();
       // water tests and regular doses with an "every" value: due like gear (never logged: `every` days after the tank's start)
       const dueOf = (every, lastD) => { const next = addDays(lastD || from0, every), left = next ? daysBetween(today, next) : null; return { next, left, late: left != null && left < 0, due: left === 0, never: !lastD }; };
@@ -1764,7 +1814,8 @@ class FishRoomCard extends RoomCardBase {
     });
     const supplies = this._supList().map((d) => {
       const it = { uid: d.uid, summary: d.name }, qty = d.qty != null && d.qty !== "" && !isNaN(+d.qty) ? +d.qty : null;
-      const low = d.low != null && d.low !== "" && !isNaN(+d.low) && qty != null && qty <= +d.low;
+      // low: at or under its low point, or none left at all (0 on hand is low even with no low point set)
+      const low = qty != null && ((d.low != null && d.low !== "" && !isNaN(+d.low) && qty <= +d.low) || qty <= 0);
       const exp = realDate(d.expires) ? d.expires : null, expIn = exp ? daysBetween(today, exp) : null;
       return { ...d, uid: it.uid, name: it.summary, qty, low, exp, expired: expIn != null && expIn < 0, expSoon: expIn != null && expIn >= 0 && expIn <= 30 };
     }).sort((a, b) => a.name.localeCompare(b.name));
@@ -1936,7 +1987,7 @@ class FishRoomCard extends RoomCardBase {
     if (before && res.reverted !== false) now = await this._rowsNow(tid, before, { pushed: () => logRaw() === null, rows: [d.what] });
     let kept = res.kept ? String(res.kept) : "";
     if (!kept && before && res.reverted === false && !now && this._laterCount(d, tid)) { const rn = this._rowNameOf(d, tid); kept = `${rn ? `${rn} ` : ""}Count Kept: A Later Count Sets It`; }
-    const out = { summary: res.summary || it.summary, reverted: !!res.reverted, kept, now };
+    const out = { summary: this._saidSummary(it, res.summary || it.summary), reverted: !!res.reverted, kept, now };
     if (res.partner != null && res.partner !== "") {
       // both halves went in one save (an Undo of the Move finds the other id already gone: also)
       const src = this._tankNameOf(d.move === "out" ? d.tankId : d.moveTank);
@@ -1989,7 +2040,22 @@ class FishRoomCard extends RoomCardBase {
   }
   async _removeLog(eid, uid, label) {
     this._pairDelete = true;
-    try { return await super._removeLog(eid, uid, label); } finally { this._pairDelete = false; }
+    const it = eid === F_LOG ? this._items(F_LOG).find((x) => x.uid === uid) : null;
+    try { return await super._removeLog(eid, uid, it ? this._saidSummary(it, label) : label); } finally { this._pairDelete = false; }
+  }
+  // a quick log from the tank popup: its buttons are disabled where they are (no whole redraw before the save; the redraw after
+  // it draws them from the state as always)
+  _busyMark() {
+    const ov = this.shadowRoot && this.shadowRoot.getElementById("ov");
+    if (!ov || !this._state.open) return false;
+    ov.querySelectorAll(".quick .qb, [data-gear], #logbtn, [data-tdose], [data-tend], [data-start]").forEach((b) => { b.disabled = true; });
+    return true;
+  }
+  // a Filter Clean entry's summary with its word instead ("… · Checked · Heater", as Recent says it), for the Deleted / Undone toasts
+  _saidSummary(it, summary) {
+    const d = parse(it.description) || {}, sm = String(summary == null ? it.summary : summary);
+    const gw = d.type === "filter" && d.what ? this._gearWord(d, null) : "";
+    return gw ? sm.replace(" · Filter Clean", ` · ${gw}`) : sm;
   }
   // the name an edited entry is saved with: a livestock one capitalized (titleName), anything else as typed
   _moneySavedName(eid, old, d) {
@@ -2013,8 +2079,10 @@ class FishRoomCard extends RoomCardBase {
       if (ids.length) d.plantIds = ids; else delete d.plantIds;
     }
     const live = F_LIVE.includes(old.type) || F_LIVE.includes(d.type);
+    // a Filter Clean given another date, piece, tank or type: fish_edit moves the gear's Last date too (as Delete and ✓ do)
+    const gearEd = !live && (old.type === "filter" || d.type === "filter");
     const touched = ["count", "date", "type", "what", "tankId"].some((k) => String(old[k] ?? "") !== String(d[k] ?? ""));
-    if (eid !== F_LOG || !live || !touched || old.id == null || !this._hasScript("fish_edit")) return super._commitEdit(eid, it, old, d, summary);
+    if (eid !== F_LOG || !(live || gearEd) || !touched || old.id == null || !this._hasScript("fish_edit")) return super._commitEdit(eid, it, old, d, summary);
     const changes = {};
     for (const k of new Set([...Object.keys(old), ...Object.keys(d)])) {
       if (["id", "updated", "v", "fx", "row"].includes(k)) continue;
@@ -2026,6 +2094,7 @@ class FishRoomCard extends RoomCardBase {
     const before = tids.map((t) => [t, this._rowNums(t)]);
     const res = await this._script("fish_edit", { id: old.id, changes, summary, ...(into ? { into } : {}) });
     if (!res.ok) return { error: this._failTxt(res.error, { dated: Object.prototype.hasOwnProperty.call(changes, "date") }) };
+    if (gearEd) return { note: "" };
     const notes = res.lone ? [`Other Half Not Found In ${this._tankNameOf(old.moveTank) || "The Other Tank"}: Only This Half Changed`] : [];
     // what happened to the rows, as fish_edit says it ("Renamed Row Delhezi → Endlicher's Bichir", "Moved 1 From A To B")
     if (res.did) {
@@ -2287,7 +2356,7 @@ class FishRoomCard extends RoomCardBase {
     if (!d.tankId) delete d.tankId;
     let out = `${d.date} · ${t ? t.summary : "General"} · ${fLabel(d) === "Purchase" ? "Expense" : fLabel(d)}`; // stored summaries keep the script's word
     if (d.what) out += ` · ${d.what}`;
-    if (d.count) out += ` · ${d.count}`;
+    if (d.count || (d.type === "count" && d.count === 0)) out += ` · ${d.count}`; // (a Count of 0 is a real count)
     if (d.pct) out += ` · ${d.pct}%`;
     if (d.price != null && d.price !== "" && isFinite(+d.price)) out += ` · ${fmtMoney(d.price)}`;
     if (d.type === "treat" && d.days) out += ` · ${d.days} Day${+d.days === 1 ? "" : "s"}`;
@@ -2303,7 +2372,7 @@ class FishRoomCard extends RoomCardBase {
     const gw = d.type === "filter" && d.what ? this._gearWord(d, t) : "";
     if (gw) bits.push(`${gw} ${d.what}`);
     else { bits.push(fLabel(d)); if (d.what) bits.push(d.what); }
-    if (d.count) bits.push(`${d.count}`);
+    if (d.count || (d.type === "count" && d.count === 0)) bits.push(`${d.count}`);
     if (d.pct) bits.push(`${d.pct}%`);
     if (d.price != null && d.price !== "") bits.push(fmtMoney(d.price));
     if (d.type === "treat" && d.days) bits.push(`${d.days} Day${+d.days === 1 ? "" : "s"}`);
@@ -2650,18 +2719,18 @@ class FishRoomCard extends RoomCardBase {
       <label>Group<select id="ed_group">${F_GROUPS.map((g) => `<option ${g === (t.group || "Other") ? "selected" : ""}>${g}</option>`).join("")}</select></label>
       <label class="chk"><input type="checkbox" id="ed_planned" ${t.planned ? "checked" : ""}> Planned (Not Set Up Yet)</label>
       ${isNew ? `<div class="esec" id="wcq"><div class="elabel">Water Change Reminders?</div><div class="quick"><button type="button" class="qb segb ${this._state.wcPick === 7 ? "on" : ""}" id="wcq7" aria-pressed="${this._state.wcPick === 7}">🔔 Remind Me Every 7 Days</button><button type="button" class="qb segb ${this._state.wcPick === 0 ? "on" : ""}" id="wcq0" aria-pressed="${this._state.wcPick === 0}">📋 Just Track (No Reminders)</button></div></div>` : ""}
-      <label>Water Change Every (Days)<input id="ed_wcDays" inputmode="numeric" value="${v("wcDays")}"></label><div class="muted small">Blank or 0: no reminders.</div>
-      <label>Test Every (Days)<input id="ed_testDays" inputmode="numeric" value="${v("testDays")}"></label><div class="muted small">Blank: no reminders.</div>
+      <label>Water Change Every (Days)<input id="ed_wcDays" inputmode="numeric" placeholder="Off" value="${v("wcDays")}"></label>
+      <label>Test Every (Days)<input id="ed_testDays" inputmode="numeric" placeholder="Off" value="${v("testDays")}"></label>
       <label class="chk"><input type="checkbox" id="ed_quarantine" ${t.quarantine === true ? "checked" : ""}> Quarantine Tank</label>
-      <label>Quarantine Days<input id="ed_qDays" inputmode="numeric" placeholder="28" value="${+t.qDays > 0 ? esc(t.qDays) : ""}"></label><div class="muted small">Days after Added or Moved In. Blank = 28.</div>
+      <label>Quarantine Days<input id="ed_qDays" inputmode="numeric" placeholder="28" value="${+t.qDays > 0 ? esc(t.qDays) : ""}"></label>
       ${this._sizeHtml(t)}
       <div id="ed_lineWrap" ${t.group === "Shrimp" || String(t.line || "").trim() ? "" : "hidden"}>${inp("line", "Strain / Line")}</div><div class="row2">${!t.started || /^\d{4}-\d{2}-\d{2}$/.test(t.started) ? `<label>Started<input id="ed_started" type="date" value="${v("started")}"></label>` : inp("started", "Started")}${inp("startedNote", "Start Note")}</div>
-      ${rowsBlock("ls", "Livestock", t.livestock, isNew ? "Blank Count: not counted. A count is logged as Added on the start date." : "Blank Count: not counted.")}
-      ${rowsBlock("gear", "Equipment To Maintain", t.gear, "Blank days: the kind's default. 0: no schedule.")}
+      ${rowsBlock("ls", "Livestock", t.livestock)}
+      ${rowsBlock("gear", "Equipment To Maintain", t.gear)}
       <label>Water Preset<select id="ed_waterPreset"><option value="">None (No Targets)</option>${WPRESETS.map(([k, n]) => `<option value="${k}" ${k === (t.waterPreset || "") ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
-      ${rowsBlock("wp", "Water Values To Track", Array.isArray(t.waterParams) ? t.waterParams : [], "Blank Min or Max: no limit.")}
-      <div class="row2"><label>Feed Every (Days, Blank = No Schedule)<input id="ed_feedDays" inputmode="numeric" value="${+t.feedDays > 0 ? esc(t.feedDays) : ""}"></label>${inp("food", "Usual Food", "e.g. pellets")}</div>
-      <div class="esec"><div class="elabel">Fasting Days</div><div class="days" id="ed_fast">${WDAYS.map((d) => `<label class="day"><input type="checkbox" value="${d}" ${(t.fastDays || []).includes(d) ? "checked" : ""}><span>${d}</span></label>`).join("")}</div></div>
+      ${rowsBlock("wp", "Water Values To Track", Array.isArray(t.waterParams) ? t.waterParams : [])}
+      <div class="row2"><label>Feed Every (Days)<input id="ed_feedDays" inputmode="numeric" placeholder="Off" value="${+t.feedDays > 0 ? esc(t.feedDays) : ""}"></label>${inp("food", "Usual Food", "e.g. pellets")}</div>
+      <div class="esec fastsec"><div class="elabel">Fasting Days</div><div class="days" id="ed_fast">${WDAYS.map((d) => `<label class="day"><input type="checkbox" value="${d}" ${(t.fastDays || []).includes(d) ? "checked" : ""}><span>${d}</span></label>`).join("")}</div></div>
       ${rowsBlock("dose", "Regular Doses", t.doses || [])}
       ${this._plantsEdHtml(t, isNew)}
       <details class="morenotes" ${["stock", "equipment", "lights", "notes", ...(oldPl ? ["plants"] : [])].some((k) => String(t[k] || "").trim()) ? "open" : ""}><summary>More Notes (Stock, Equipment, Lights, Notes)</summary>
@@ -2721,6 +2790,10 @@ class FishRoomCard extends RoomCardBase {
       // blank = the kind's default, 0 = no schedule; a value that isn't there is left out (never saved as null)
       const every = dx.v != null ? dx.v : GEAR_DAYS[kind], gr = { name, kind };
       if (every != null) gr.every = every;
+      // the day a piece was added (a new row: today), so one never cleaned is due `every` days after that, not after the tank's start
+      if (prev && realDate(prev.added)) gr.added = prev.added; else if (!prev) gr.added = todayStr();
+      // renamed here: its Filter Clean entries take the new name in the same save (where the fish rules run here: app, dashboard)
+      if (prev && prev.name !== name && this._hass && (this._hass.local || this._fishLocal("fish_tank_update"))) gr.renamedFrom = prev.name;
       // the button words: saved only when they differ from the defaults for this name and kind (act2 "" = no second button)
       const actBox = row.querySelector(".r-act");
       if (actBox && !actBox.dataset.auto) {
@@ -2935,7 +3008,20 @@ class FishRoomCard extends RoomCardBase {
     const ch1 = cleans.length && Array.isArray(ch.equipmentList)
       ? { ...ch, equipmentList: ch.equipmentList.map((g) => { if (!cleanSet.has(g.name)) return g; const o = oldEq.get(String(g.name)), x = { ...g }; if (o && o.last != null) x.last = o.last; else delete x.last; return x; }) }
       : ch;
+    // a livestock row removed here: a Count of 0 is logged on it first (while it is still a row), so its history says where the
+    // animals went; nothing for a row already at 0. A failed tank save takes those Counts back out.
+    const zeroed = [];
+    if (ch.livestock) {
+      const kept = new Set(rows("ls").map((row) => row.dataset.orig || "").filter(Boolean));
+      for (const x of (Array.isArray(raw.livestock) ? raw.livestock : []).filter((y) => y && typeof y === "object" && String(y.name ?? "").trim())) {
+        if (kept.has(String(x.name)) || numOrNull(x.count) === 0) continue;
+        const r0 = await this._script("fish_log", { tank: t.id, type: "count", what: String(x.name), count: 0, note: "Removed in Edit Tank", extra: { hand: true } });
+        if (r0.ok && r0.id) zeroed.push({ id: r0.id, name: String(x.name) });
+      }
+    }
     const res = Object.keys(ch1).length ? await this._script("fish_tank_update", { tank: t.id, changes: ch1 }) : { ok: true };
+    if (!res.ok) for (const z of zeroed) await this._script("fish_log_remove", { id: z.id }).catch(() => null);
+    if (res.ok && zeroed.length) extra += ` · Logged 0: ${zeroed.map((z) => z.name).join(", ")}`;
     if (res.ok && cleans.length) {
       const ok = [], bad = [];
       for (const c of cleans) {
@@ -3148,9 +3234,8 @@ class FishRoomCard extends RoomCardBase {
       <label>Name<input id="sp_name" maxlength="200" value="${v("name")}" placeholder="e.g. Prime, API Master Kit"></label>
       <div class="row2"><label>On Hand<input id="sp_qty" inputmode="decimal" value="${sup && sup.qty != null ? esc(fmtNum(sup.qty)) : ""}" placeholder="e.g. 2"></label><label>Unit<input id="sp_unit" list="spunits" value="${v("unit")}" placeholder="e.g. bottles"></label></div>
       <datalist id="spunits">${["bottles", "boxes", "bags", "jars", "kits", "packs", "cartridges", "pads", "tubs", "oz", "lb"].map((u) => `<option value="${u}">`).join("")}</datalist>
-      <div class="row2"><label>Low When At Or Below<input id="sp_low" inputmode="decimal" value="${v("low")}" placeholder="optional"></label><label>Expires<input id="sp_exp" type="date" value="${v("expires")}"></label></div>
+      <div class="row2"><label>Low When At Or Below<input id="sp_low" inputmode="decimal" value="${v("low")}" placeholder="Optional"></label><label>Expires<input id="sp_exp" type="date" value="${v("expires")}"></label></div>
       <label>Note (Optional)<input id="sp_note" value="${v("note")}" placeholder="Note (Optional)"></label>
-      <div class="muted small">Purchases whose name matches a supply can add to its count (tick Add To Supplies on the Purchase form).</div>
       <div class="row2" style="margin-top:12px"><button class="primary alt" id="spcancel">Cancel</button><button class="primary" id="spsave" ${s.busy === "sup" ? "disabled" : ""}>Save</button></div>
       ${sup ? `<div class="foot"><span></span><button class="link danger" id="spdel">${s.confirmSupDel === sup.uid ? "Tap Again To Delete" : "🗑️ Delete"}</button></div>` : ""}
     </div></div>`;
@@ -3526,6 +3611,13 @@ class FishRoomCard extends RoomCardBase {
         this._skipLe = true;
       } else Object.assign(s, reset, { open: uid, plHist: el.dataset.splant || null }, el.dataset.srow || el.dataset.srowname ? { hiLs: { rid: el.dataset.srow || "", name: el.dataset.srowname || "" }, hiScroll: true } : {});
       this._render();
+      // an entry opened from Search: scrolled into view in the tank popup, flashed and its first box focused (as Money does)
+      if (le && s.open) setTimeout(() => {
+        const ed = this.shadowRoot && this.shadowRoot.querySelector("#ov .logedit"); if (!ed) return;
+        try { ed.scrollIntoView({ block: "center" }); } catch (e) { /* no layout */ }
+        ed.classList.add("hiflash"); setTimeout(() => ed.classList.remove("hiflash"), 1600);
+        const f = ed.querySelector("input, select"); if (f) { try { f.focus({ preventScroll: true }); } catch (e) { /* no focus */ } }
+      }, 30);
     }));
   }
   _exportHtml(logs) {
@@ -3615,7 +3707,7 @@ class FishRoomCard extends RoomCardBase {
       ${t.treatRun.map((x) => `<div class="badge${x.dosedToday ? "" : " warn"}">💊 ${esc(x.what)} Day ${x.day} Of ${x.days}${x.dosedToday ? " ✅" : ""}</div>`).join("")}
       ${(t.quarDone || []).map((x) => `<div class="badge warn">🩺 ${esc(x.name)}: Quarantine Done</div>`).join("")}
       ${t.quarNext ? `<div class="badge">🩺 ${esc(t.quarNext.name)}: ${t.quarLeft} Day${t.quarLeft === 1 ? "" : "s"} Left</div>` : ""}
-      ${!this._show("alerts") ? "" : `${t.gearDue.length && !t.planned ? `<div class="badge warn">🧽 ${esc(t.gearDue.slice(0, 2).map((g) => `${g.name}${actNoun(g) ? ` ${actNoun(g)}` : ""}`).join(", ") + (t.gearDue.length > 2 ? ` +${t.gearDue.length - 2}` : ""))} ${t.gearDue.some((g) => g.late) ? "Overdue" : t.gearDue.every((g) => g.never) ? "Never Logged" : "Due"}</div>` : ""}
+      ${!this._show("alerts") ? "" : `${t.gearDue.length && !t.planned ? `<div class="badge warn">🧽 ${esc(gearBadge(t.gearDue))}</div>` : ""}
       ${t.health && ["gone", "stalled"].includes(t.health.k) ? `<div class="badge warn">${esc(t.health.text)}</div>` : t.health && t.health.k === "good" ? `<div class="badge">🥚 Breeding</div>` : ""}
       ${soft.map((m) => `<div class="badge warn">🦐 ${esc(m.who)} Molted ${esc(agoT(m.last))}</div>`).join("")}
       ${t.outRange.length ? `<div class="badge warn">⚠️ ${esc(oor)}</div>` : ""}
@@ -3639,14 +3731,14 @@ class FishRoomCard extends RoomCardBase {
     const gearN = live.filter((t) => t.gearDue.length).length;
     const oorN = live.filter((t) => t.outRange.length).length;
     const feedN = live.filter((t) => ["due", "late"].includes(t.feedStatus)).length;
-    const supN = supplies.filter((x) => x.low || x.expired || x.expSoon).length;
+    const supN = supplies.filter((x) => x.low).length, expN = supplies.filter((x) => x.expired || x.expSoon).length;
     const testN = live.filter((t) => t.testInfo && (t.testInfo.due || t.testInfo.late)).length;
     const doseN = live.reduce((n, t) => n + t.doseDue.length, 0);
     const treatN = live.reduce((n, t) => n + (t.treatRun || []).filter((x) => !x.dosedToday).length, 0);
     const riseN = this._show("alerts") ? live.filter((t) => (t.rising || []).length).length : 0;
     const qDoneT = live.filter((t) => (t.quarDone || []).length);
     const ordN = (this._model().openOrders || []).length;
-    const dueTxt = [ordN ? `📦 ${ordN} On Order` : "", wcN ? `${wcN} WC Due` : "", oorN ? `${oorN} Out Of Range` : "", riseN ? `${riseN} Rising` : "", feedN ? `${feedN} Feeding${feedN > 1 ? "s" : ""} Due` : "", gearN ? `Gear Due On ${gearN} Tank${gearN > 1 ? "s" : ""}` : "", supN ? `${supN} Suppl${supN > 1 ? "ies" : "y"} Low` : "", testN ? `${testN} Test${testN > 1 ? "s" : ""} Due` : "", doseN ? `${doseN} Dose${doseN > 1 ? "s" : ""} Due` : "", treatN ? `${treatN} Treatment${treatN > 1 ? "s" : ""} Due` : "", ...qDoneT.map((t) => `Quarantine Done: ${t.name}`)].filter(Boolean).join(" · ");
+    const dueTxt = [ordN ? `📦 ${ordN} On Order` : "", wcN ? `${wcN} WC Due` : "", oorN ? `${oorN} Out Of Range` : "", riseN ? `${riseN} Rising` : "", feedN ? `${feedN} Feeding${feedN > 1 ? "s" : ""} Due` : "", gearN ? `Gear Due On ${gearN} Tank${gearN > 1 ? "s" : ""}` : "", supN ? `${supN} Suppl${supN > 1 ? "ies" : "y"} Low` : "", expN ? `${expN} Suppl${expN > 1 ? "ies" : "y"} Expiring` : "", testN ? `${testN} Test${testN > 1 ? "s" : ""} Due` : "", doseN ? `${doseN} Dose${doseN > 1 ? "s" : ""} Due` : "", treatN ? `${treatN} Treatment${treatN > 1 ? "s" : ""} Due` : "", ...qDoneT.map((t) => `Quarantine Done: ${t.name}`)].filter(Boolean).join(" · ");
     const groups = F_GROUPS.concat([...new Set(live.map((t) => t.group).filter((g) => !F_GROUPS.includes(g)))]);
     const tankBody = groups.map((g) => {
       const ts = live.filter((t) => (t.group || "Other") === g).sort((a, b) => (+a.order || 99) - (+b.order || 99));
@@ -3658,8 +3750,8 @@ class FishRoomCard extends RoomCardBase {
     const body = tanks.length ? tankBody : `<div class="first"><div class="big">Welcome To ${esc((this._config && this._config.title) || "Fish Room")}</div><div class="muted" style="margin:6px 0 12px">Add a tank to start logging water changes, tests, feeding, livestock and spending.${window.ARC_DEVICE_DATES ? " Everything is saved on this phone." : ""}</div><button class="primary wide" id="firsttank">➕ Add Your First Tank</button>${this._config && this._config.samples ? `<button class="primary alt wide" id="trysamples" style="margin-top:8px">🐟 Try Sample Tanks</button>` : ""}${this._config && this._config.restore ? `<button class="primary alt wide" id="restorebtn" style="margin-top:8px">Moving From Another Phone? Restore A Backup</button>` : ""}</div>`;
     // sample tanks (added by the app's Try Sample Tanks) get a slim banner with a way to clear them
     // open orders: a link to them in Money
-    const ordersHtml = ordN ? `<div class="ordersrow"><button class="link" id="ordersopen">📦 ${ordN} On Order ›</button></div>` : "";
-    const sampleBanner = ordersHtml + (tanks.some((t) => t.sample === true) ? `<div class="banner" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>You're looking at sample tanks.</span><button class="primary alt small" id="clearsamples">Clear Samples</button></div>` : "");
+    // (open orders: the header's "📦 N On Order" is the button to them in Money; no second link under the buttons)
+    const sampleBanner = (tanks.some((t) => t.sample === true) ? `<div class="banner" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>You're looking at sample tanks.</span><button class="primary alt small" id="clearsamples">Clear Samples</button></div>` : "");
     const plannedHtml = planned.length ? `${this._sect("Planned", { major: true })}<div class="grid">${planned.map((t) => this._tile(t)).join("")}</div>` : "";
     // the big money numbers: Auto = once anything has been sold; otherwise a slim Money line (the switch is in the Money popup)
     // (last year's totals as Money has them: Spent includes the sales' fees)
@@ -3769,7 +3861,7 @@ class FishRoomCard extends RoomCardBase {
         + (ev === "test" ? `<div class="inputs">${t.wp.map((p) => { const u = p.k === "temp" && p.unit == null ? `°${this._tempUnit()}` : wpUnit(p); return `<label class="tlab"><span class="tlname">${esc(wpName(p))}${u ? ` (${esc(u)})` : ""}</span><input id="f_p_${esc(p.k)}" inputmode="decimal" aria-label="${esc(wpName(p))}" placeholder="${esc(wpName(p))}${hasRange(p) ? ` (${esc(rangeTxt(p))})` : ""}"></label>`; }).join("")}</div>` : "")
         + `<datalist id="whatlist">${(ev === "filter" ? t.gear.map((g) => g.name) : ev === "trim" ? actPl.map((p) => p.name) : ev === "dose" ? [...new Set(t.doses.map((d) => d.what).concat(FERTS))] : ev === "treat" ? [...new Set(t.logs.filter((l) => l._d.type === "treat" && l._d.what).map((l) => l._d.what))] : ev === "feed" ? [t.food].filter(Boolean) : lsNames).map((n) => `<option value="${esc(n)}">`).join("")}</datalist>`;
       const logFormHtml = `<select id="ev" aria-label="What To Log">${Object.keys(F_LABEL).map((k) => `<option value="${k}" ${k === ev ? "selected" : ""}>${F_LABEL[k]}</option>`).join("")}</select>
-        ${fieldHtml}${ev === "treat" ? `<label class="chk"><input type="checkbox" id="f_tdosed" ${s.tDosed === false ? "" : "checked"}> ✅ Dosed Today</label>` : ""}<label class="lf">${ev === "note" ? "Note" : "Note (Optional)"}<input id="fnote"${ev === "trim" ? ' placeholder="e.g. 20 stems, 10 sold"' : ""}></label><label class="lf">Date<input id="fdate" type="date" value="${todayStr()}"></label>
+        ${fieldHtml}${ev === "treat" ? `<label class="chk"><input type="checkbox" id="f_tdosed" ${s.tDosed === false ? "" : "checked"}> <span id="f_tdosedl">✅ Dosed Today</span></label>` : ""}<label class="lf">${ev === "note" ? "Note" : "Note (Optional)"}<input id="fnote"${ev === "trim" ? ' placeholder="e.g. 20 stems, 10 sold"' : ""}></label><label class="lf">Date<input id="fdate" type="date" value="${todayStr()}"></label>
         <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log</button>`;
       const presetName = (WPRESETS.find((x) => x[0] === t.waterPreset) || [])[1];
       const feedInfo = t.feedDays ? `Every ${t.feedDays} Day${t.feedDays === 1 ? "" : "s"}${t.food ? ` · ${t.food}` : ""}${t.fastDays.length ? ` · Fasting ${t.fastDays.join(", ")}` : ""}` : t.food ? `${t.food} (No Schedule)` : "";
@@ -3791,19 +3883,21 @@ class FishRoomCard extends RoomCardBase {
       if (t.feedStatus === "late") alerts.push(t.feedText);
       const moltHtml = t.moltInfo.map((m) => `<div class="kv"><span>🦐 ${esc(m.who)}</span><span>Molted ${pretty(m.last)} (${agoT(m.last)})${m.avg ? ` · ~${m.avg}-Day Cycle, Next ≈ ${pretty(m.nextAbout)}` : ""}${m.soft ? `<br><b>🚫 Don't net until ${pretty(m.safeOn)}</b>` : ""}</span></div>`).join("");
       const popHtml = t.group === "Shrimp" && !t.planned && t.est != null
-        ? `<div class="kv"><span>Estimate</span><span>≈${Math.max(t.est, 0)} (from ${esc(t.estFrom)}, plus added/born, minus sold/lost)</span></div>`
+        ? `<div class="kv"><span>Estimate</span><span>≈${fmtCount(Math.max(t.est, 0))} (from ${esc(t.estFrom)}, plus added/born, minus sold/lost)</span></div>`
         : "";
       const qLine = (x) => { const q = t.quar.find((y) => y.name === x.name); return !q || !q.since || zeroRow(x) || t.archived ? "" : `<br><span class="small ${q.done ? "muted" : "warnc"}">${q.done ? "✅ Quarantine Done" : `🩺 Clear On ${esc(pretty(q.clear))}`}</span><br><span class="muted small">In Since ${esc(pretty(q.since))}${q.done ? "" : ` · Day ${q.day} Of ${t.qDays}`}</span>`; };
       // a row at 0 (every one moved or sold) stays in the data, so a later Added / Count lands on it, but isn't in the list:
       // "▸ N Moved / Sold Out" at the bottom shows them (while the popup is open; Edit Tank still lists them to remove)
-      const lsRow = (x) => { const pk = window.ARC.photos.rowKey(t.id, this._phRid(t, x)); const hi = s.hiLs && ((x.base && x.base.rid && s.hiLs.rid === x.base.rid) || (!s.hiLs.rid && s.hiLs.name === x.name)); const nm = `<span class="lsname">${this._phThumb(pk, "", x.name)}<span class="lsn">${esc(x.name)}</span></span>`; return zeroRow(x) ? `<div class="kv lsrow muted${hi ? " hirow" : ""}">${nm}<span>0 · Moved / Sold Out ${this._phBtn(pk, x.name)}</span></div>` : `<div class="kv lsrow${hi ? " hirow" : ""}"${hi ? ' aria-current="true"' : ""}>${nm}<span>${x.count == null ? `<span class="muted">Not Counted</span>` : esc(x.count)} ${this._phBtn(pk, x.name)}${qLine(x)}</span></div>`; };
+      const lsRow = (x) => { const pk = window.ARC.photos.rowKey(t.id, this._phRid(t, x)); const hi = s.hiLs && ((x.base && x.base.rid && s.hiLs.rid === x.base.rid) || (!s.hiLs.rid && s.hiLs.name === x.name)); const nm = `<span class="lsname">${this._phThumb(pk, "", x.name)}<span class="lsn">${esc(x.name)}</span></span>`; return zeroRow(x) ? `<div class="kv lsrow muted${hi ? " hirow" : ""}">${nm}<span>0 · Moved / Sold Out ${this._phBtn(pk, x.name)}</span></div>` : `<div class="kv lsrow${hi ? " hirow" : ""}"${hi ? ' aria-current="true"' : ""}>${nm}<span><span class="lscnt">${x.count == null ? `<span class="muted">Not Counted</span>` : esc(fmtCount(x.count))} ${this._phBtn(pk, x.name)}</span>${qLine(x)}</span></div>`; };
       const lsOn = t.livestock.filter((x) => !zeroRow(x)), lsOut = t.livestock.filter((x) => zeroRow(x));
       const hiOut = s.hiLs && lsOut.some((x) => (x.base && x.base.rid && s.hiLs.rid === x.base.rid) || (!s.hiLs.rid && s.hiLs.name === x.name));
       const outOpen = hiOut || s.lsGone === t.uid;
       const outHtml = lsOut.length ? `<button class="link small lsgone" id="lsgone" aria-expanded="${outOpen}" aria-controls="lsgonelist">${outOpen ? "▾" : "▸"} ${lsOut.length} Moved / Sold Out</button>${outOpen ? `<div id="lsgonelist">${lsOut.map(lsRow).join("")}</div>` : ""}` : "";
       const lsHtml = (t.quarantine === true && !t.planned ? `<div class="muted small">🩺 Quarantine Tank: ${t.qDays} Days From Each Added / Move In.</div>` : "") + (t.livestock.length ? lsOn.map(lsRow).join("") + (lsOn.length ? "" : `<div class="muted small">None Here Now.</div>`) + outHtml : `<div class="muted small">No Livestock Yet. ✏️ Edit To Add.</div>`);
-      const gearHtml = t.gear.map((g) => `<div class="kv gear"><span>${esc(g.name)}<br><span class="muted small">${esc(GEAR_LABEL[g.kind] || g.kind || "")}${g.every ? ` · Every ${esc(g.every)} Day${+g.every === 1 ? "" : "s"}` : g.every === 0 ? " · No Schedule" : ""}</span></span><span>${g.acts[1] ? (g.acts.filter((a) => g.lastBy[a]).map((a) => `${a} ${esc(agoT(g.lastBy[a]))}`).join(" · ") || (g.every ? `<span class="muted">Never Logged</span>` : "")) : g.last ? `${g.acts[0]} ${esc(agoT(g.last))}` : g.every ? `<span class="muted">Never Logged</span>` : ""}${g.next ? `<br><span class="${g.late ? "neg" : g.due ? "warnc" : "muted"} small">${g.late ? `Overdue ${-g.left}d` : g.due ? "Due Today" : `Due In ${g.left}d`}</span>` : ""}
-        ${g.every ? `<br><span class="gbtns">${g.acts.filter(Boolean).map((a) => `<button class="primary small" data-gear="${esc(g.name)}" data-gact="${esc(a)}" ${busy ? "disabled" : ""}>✓ ${esc(a)}</button>`).join("")}</span>` : ""}</span></div>`).join("");
+      // every piece has its ✓ buttons (one with no schedule too: it just has no Due line); the line says each button's last date
+      // (or the piece's date), all from the same date as Due and Last Filter Clean (g.eff, see the model)
+      const gearHtml = t.gear.map((g) => { const ago = g.acts.filter((a) => a && g.lastBy[a]).map((a) => `${a} ${esc(agoT(g.lastBy[a]))}`).join(" · "); return `<div class="kv gear"><span>${esc(g.name)}<br><span class="muted small">${esc(GEAR_LABEL[g.kind] || g.kind || "")}${g.every ? ` · Every ${esc(g.every)} Day${+g.every === 1 ? "" : "s"}` : " · No Schedule"}</span></span><span>${ago || (g.every ? `<span class="muted">Never Logged</span>` : "")}${g.next ? `<br><span class="${g.late ? "neg" : g.due ? "warnc" : "muted"} small">${g.late ? `Overdue ${-g.left}d` : g.due ? "Due Today" : `Due In ${g.left}d`}</span>` : ""}
+        <br><span class="gbtns">${g.acts.filter(Boolean).map((a) => `<button class="primary small" data-gear="${esc(g.name)}" data-gact="${esc(a)}" aria-label="${esc(a)} ${esc(g.name)}" ${busy ? "disabled" : ""}>✓ ${esc(a)}</button>`).join("")}</span></span></div>`; }).join("");
       // a course that ended in the last 7 days: how many of its doses were given
       const treatDoneHtml = (t.treatDone || []).map((x) => `<div class="kv"><span>💊 ${x.early ? `Ended ${esc(x.what)} Early` : `Finished ${esc(x.what)}`}</span><span>${x.given} Of ${x.ran} Dose${x.ran === 1 ? "" : "s"} Given</span></div>`).join("");
       // a treatment course running: Day N Of M, with Dosed Today and End Course
@@ -3811,10 +3905,10 @@ class FishRoomCard extends RoomCardBase {
         <div class="row2">${x.dosedToday ? `<div class="pos" style="align-self:center">✅ Dosed Today</div>` : `<button class="primary small" data-tdose="${esc(x.id)}" ${busy ? "disabled" : ""}>💊 Dosed Today</button>`}<button class="primary alt small" data-tend="${esc(x.id)}" ${busy ? "disabled" : ""}>End Course</button></div>`).join("")}${treatDoneHtml}</div>`
         : treatDoneHtml ? `<div class="treat">${this._sect("Treatment")}${treatDoneHtml}</div>` : "";
       // archived: says so, with Unarchive up top instead of the log buttons; planned: a Start button
-      const quickHtml = t.archived ? `<div class="banner">🗄️ Archived. Its history is kept.</div>${t.archivedWhy === "limit" ? `<div class="muted small">Archived: Past The Free Limit Of 5 Tanks (Siphon Free)</div>` : ""}<button class="primary wide" data-unarch="1">♻️ Unarchive</button>`
+      const quickHtml = t.archived ? `<div class="banner">🗄️ Archived. Its history is kept.</div>${t.archivedWhy === "limit" ? `<div class="muted small">Archived: Past The Free Limit Of 5 Tanks (Siphon Free)</div>` : ""}<button class="primary wide" id="archbtn" data-unarch="1">♻️ Unarchive</button>`
         : t.planned ? `<button class="primary wide" data-start="1" ${busy ? "disabled" : ""}>▶️ Start This Tank</button>`
         : `<div class="quick three">${[20, 30, 50].map((p) => `<button class="qb" data-wc="${p}" aria-label="${p}% WC, Water Change" ${busy ? "disabled" : ""}>💧 ${p}% WC</button>`).join("")}</div>
-        <div class="quick three"><button class="qb" data-feed="1" ${busy ? "disabled" : ""}>🍽️ Fed</button><button class="qb" data-test="1">📊 Test</button><button class="qb" data-ft="filter" ${busy ? "disabled" : ""}>🧽 Filter</button>${actPl.length ? `<button class="qb" data-trimform="1">✂️ Trim</button>` : `<button class="qb" data-ft="trim" ${busy ? "disabled" : ""}>✂️ Trim</button>`}<button class="qb" data-treat="1">💊 Treat</button>${t.doses.map((d, i) => `<button class="qb" data-dose="${i}" aria-label="Dosed ${esc(d.what)}" ${busy ? "disabled" : ""}>🧪 ${esc(d.what)}</button>`).join("")}${t.doses.length ? "" : `<button class="qb" data-doseform="1">🧪 Dosed</button>`}${molters.map((w) => `<button class="qb" data-molt="${esc(w)}" aria-label="${esc(w)} Molted" ${busy ? "disabled" : ""}>🦐 ${molters.length === 1 ? "Molted" : esc(w)}</button>`).join("")}</div>${treatHtml}`;
+        <div class="quick three"><button class="qb" data-feed="1" ${busy ? "disabled" : ""}>🍽️ Fed</button><button class="qb" data-test="1">📊 Test</button><button class="qb" data-ft="filter" ${busy ? "disabled" : ""}>🧽 Filter</button>${actPl.length ? `<button class="qb" data-trimform="1">✂️ Trim</button>` : `<button class="qb" data-ft="trim" ${busy ? "disabled" : ""}>✂️ Trim</button>`}<button class="qb" data-treat="1">💊 Treat</button>${t.doses.map((d, i) => `<button class="qb" data-dose="${i}" aria-label="Dosed ${esc(d.what)}" ${busy ? "disabled" : ""}><span class="qbt">🧪 ${esc(d.what)}</span></button>`).join("")}${t.doses.length ? "" : `<button class="qb" data-doseform="1">🧪 Dosed</button>`}${molters.map((w) => `<button class="qb" data-molt="${esc(w)}" aria-label="${esc(w)} Molted" ${busy ? "disabled" : ""}><span class="qbt">🦐 ${molters.length === 1 ? "Molted" : esc(w)}</span></button>`).join("")}</div>${treatHtml}`;
       const statusHtml = `<div class="kv"><span>Last Water Change</span><span>${t.lastWc ? `${pretty(t.lastWc._d.date)}${t.lastWc._d.pct ? ` · ${esc(t.lastWc._d.pct)}%` : ""}` : "—"}</span></div>
         <div class="kv"><span>Last Filter Clean</span><span>${t.filterLast ? `${pretty(t.filterLast.date)}${t.filterLast.what ? ` · ${esc(t.filterLast.what)}` : ""}` : "—"}</span></div>
         <div class="kv"><span>Last Tested</span><span>${t.lastTest ? `${pretty(t.lastTest._d.date)} (${esc(agoT(t.lastTest._d.date))})` : "—"}</span></div>
@@ -3839,14 +3933,14 @@ class FishRoomCard extends RoomCardBase {
       const lastDose = (what) => { for (let i = t.logs.length - 1; i >= 0; i--) { const d = t.logs[i]._d; if (d.type === "dose" && d.date && nameKey(d.what) === nameKey(what)) return d.date; } return ""; };
       const doseHist = t.planned || t.archived || !t.doses.length ? "" : `${this._sect("Regular Doses")}${t.doses.map((x) => {
         const lastD = lastDose(x.what), due = t.doseAll.find((y) => y.what === x.what);
-        const dueTxt = !due ? "" : due.late ? `Overdue ${-due.left} Day${due.left === -1 ? "" : "s"}` : due.left === 0 ? "Due Today" : `Due In ${due.left} Day${due.left === 1 ? "" : "s"}`;
+        const dueTxt = !due ? "" : due.late ? `Overdue ${-due.left}d` : due.left === 0 ? "Due Today" : `Due In ${due.left}d`;
         return `<div class="kv"><span>🧪 ${esc(x.what)}</span><span>${lastD ? `Last ${esc(pretty(lastD))} (${esc(agoT(lastD))})` : `<span class="muted">Never Logged</span>`}${dueTxt ? `<br><span class="small ${due.late ? "neg" : due.left === 0 ? "warnc" : "muted"}">${dueTxt}</span>` : ""}</span></div>`;
       }).join("")}`;
       const ordHtml = !t.planned && (t.orders || []).length ? `${this._sect("On Order")}${t.orders.map((l) => this._orderHtml(l)).join("")}` : "";
       const blocksHtml = `${ordHtml}${this._sect(`Livestock <button class="infob" id="lsinfo" aria-expanded="${!!s.lsInfo}" aria-controls="lsinfotxt" aria-label="How Counts Work">ⓘ</button>`, { rawTitle: true })}${s.lsInfo ? `<div class="muted small" id="lsinfotxt">Counts come from your log: Added, Birth, Loss, Sale and Count entries. ✏️ Edit sets one by hand.</div>` : ""}${lsHtml}${this._tankMapHtml(t)}${waterHtml}${doseHist}${t.gear.length ? `${this._sect("Equipment")}${gearHtml}` : ""}`;
       modal = this._itemModalHtml({
         titleHtml: esc(t.name),
-        subtitle: t.archived ? "Archived" : `${t.statusText}${t.nextWc && t.nextWc > todayStr() ? ` · Next ${prettyIn(t.nextWc, true)}` : ""}`,
+        subtitle: t.archived ? "Archived" : `${t.statusText.replace(/^WC\b/, "Water Change")}${t.nextWc && t.nextWc > todayStr() ? ` · Next ${prettyIn(t.nextWc, true)}` : ""}`,
         alerts,
         quickHtml: (window.ARC.photos.available() ? `<div class="phrow">${this._phThumb(window.ARC.photos.tankKey(t.id), "phbanner", t.name)}${this._phBtn(window.ARC.photos.tankKey(t.id), t.name, "📷 Add Photo")}</div>` : "") + quickHtml,
         statusHtml,
@@ -3855,7 +3949,8 @@ class FishRoomCard extends RoomCardBase {
         recentHtml: this._logList(F_LOG, recent, { tanksById, hideTank: true }) + moreHtml,
         detailsTitle: "Tank Details",
         detailsHtml: info,
-        footerHtml: this._itemFooterHtml({ archived: t.archived, confirmKey: t.uid, extraHtml: !t.archived ? `<button class="link" id="movebtn">↪️ Move</button>` : "" }),
+        // (an archived tank's one ♻️ Unarchive is the big one up top: the footer has none)
+        footerHtml: this._itemFooterHtml({ archived: t.archived, confirmKey: t.uid, extraHtml: !t.archived ? `<button class="link" id="movebtn">↪️ Move</button>` : "" }).replace(t.archived ? /<button class="link danger footarch" id="archbtn">[^<]*<\/button>/ : /^$/, ""),
       });
     }
     } catch (e) {
@@ -3869,7 +3964,7 @@ class FishRoomCard extends RoomCardBase {
         summary: dueTxt || (tanks.length ? "All Tanks Current" : "Welcome"),
         subDef: tanks.length ? `${liveN} Tank${liveN === 1 ? "" : "s"}${planned.length ? ` + ${planned.length} Planned` : ""}` : "No Tanks Yet",
         extraBtn: `<button class="primary alt" id="searchbtn" aria-label="Search">🔍</button><button class="primary alt" id="addtankbtn">${esc(this._lbl("addtank", "➕ Tank"))}</button>`,
-      })}
+      }).replace(`<div class="big">📦 ${ordN} On Order`, `<div class="big"><button class="link hdord" id="ordersopen" aria-label="${ordN} On Order: Show Them">📦 ${ordN} On Order</button>`)}
       ${sampleBanner}
       ${this._askHtml("Log or ask anything…")}
       ${this._sections([
@@ -3910,8 +4005,16 @@ class FishRoomCard extends RoomCardBase {
     r.getElementById("searchbtn")?.addEventListener("click", () => { Object.assign(s, { open: null, modal: "search", q: "", editLog: null, confirmDel: null }); this._render(); });
     if (s.modal === "search") {
       const q = r.getElementById("sq"), box = r.getElementById("sres");
-      q?.addEventListener("input", () => { s.q = q.value; if (box) { box.innerHTML = this._searchResultsHtml(s.q); this._searchBindResults(); } });
+      // the results follow the typing; once a search has taken long (a big log on a slow phone), they wait for a 120 ms pause
+      // in the typing, so fast typing doesn't queue searches
+      const show = () => {
+        this._sqTimer = null; if (!box || !box.isConnected) return;
+        const t0 = Date.now(); box.innerHTML = this._searchResultsHtml(s.q); this._searchBindResults(); this._sqSlow = Date.now() - t0 > 60;
+      };
+      q?.addEventListener("input", () => { s.q = q.value; clearTimeout(this._sqTimer); if (this._sqSlow) this._sqTimer = setTimeout(show, 120); else show(); });
       this._searchBindResults();
+      // the text to search is made ready (once per change of the data) while the popup opens, not on the first keystroke
+      if (!s.q) setTimeout(() => { if (this._state.modal === "search") { const m = this._model(); searchIndex(m, (l) => this._formatLog(l, { tanksById: m.tanksById })); } }, 30);
       if (q && r.activeElement !== q) { try { q.focus(); } catch (e) { /* no focus */ } }
     }
     r.getElementById("gotanks")?.addEventListener("click", () => { s.modal = null; s.open = null; this._render(); });
@@ -4022,7 +4125,7 @@ class FishRoomCard extends RoomCardBase {
       rowsHost.addEventListener("change", (e) => {
         const el = e.target, row = el.closest(".erow"); if (!row) return;
         if (el.classList.contains("r-k")) { const c = row.querySelector(".cust"); if (c) { c.hidden = el.value !== "custom"; if (!c.hidden) c.querySelector("input").focus(); } }
-        if (el.classList.contains("r-kind")) { const ev = row.querySelector(".r-every"); if (ev) ev.placeholder = GEAR_DAYS[el.value] || "—"; }
+        if (el.classList.contains("r-kind")) { const ev = row.querySelector(".r-every"); if (ev) ev.placeholder = GEAR_DAYS[el.value] || "Off"; }
         // Button Says: still on the defaults, it follows a new name or kind; picked by hand, it stays. The date's label follows it.
         if (row.dataset.row === "gear") {
           const a = row.querySelector(".r-act"), a2 = row.querySelector(".r-act2");
@@ -4066,7 +4169,6 @@ class FishRoomCard extends RoomCardBase {
     r.getElementById("recentnewest")?.addEventListener("click", () => { s.recentFocus = null; this._render(); });
     r.getElementById("editbtn")?.addEventListener("click", () => { s.editing = t.uid; this._render(); });
     // archived: Unarchive up top does what the footer's Unarchive does; planned: Start takes it off Planned (today, if no start date)
-    r.querySelector("[data-unarch]")?.addEventListener("click", () => r.getElementById("archbtn")?.click());
     r.querySelector("[data-start]")?.addEventListener("click", async () => {
       if (s.busy) return; s.busy = "start"; this._render();
       const res = await this._script("fish_tank_update", { tank: t.id, changes: { planned: false, ...(realDate(t.started) && t.started > todayStr() || !t.started ? { started: todayStr() } : {}) } });
@@ -4153,6 +4255,11 @@ class FishRoomCard extends RoomCardBase {
       if (ev === "dose" && !d.what) { this._refuse("Type The Product"); return; }
       if (ev === "treat" && !d.what) { this._refuse("Type The Medicine"); return; }
       if (ev === "treat" && !(d.days >= 1)) { this._refuse("Enter The Course Length In Days"); return; }
+      // the same medicine already running in this tank (case ignored): one course at a time
+      const dup = ev === "treat" ? (t.treatRun || []).find((x) => nameKey(x.what) === nameKey(d.what)) : null;
+      if (dup) { this._refuse(`${dup.what} Course Already Running · Day ${dup.day} Of ${dup.days}`); return; }
+      // a unit with no amount would be dropped: refused instead
+      if (d.unit && d.amount == null) { this._refuse("Enter An Amount Or Clear The Unit"); return; }
       // values the script stores as-is: test results, dose / feed amounts, a treatment's days
       const extra = {}; let detail = "";
       if (d.days != null) { extra.days = d.days; detail += ` · ${d.days} Day${d.days === 1 ? "" : "s"}`; }
@@ -4187,6 +4294,7 @@ class FishRoomCard extends RoomCardBase {
       if ((ev === "sale" || ev === "expense") && d.price == null) { this._refuse("Enter The Price"); return; }
       if (ev === "expense" && !d.what) { this._refuse("Say What You Bought"); return; }
       if (ev === "count" && d.count == null) { this._refuse("Enter The Count"); return; }
+      if (ev === "loss" && d.count == null) { this._refuse("Enter How Many"); return; }
       if (ev === "molt" && !d.what) { this._refuse("Say Who Molted"); return; }
       if (ev === "sale" && !d.what) { this._refuse("Say What You Sold"); return; }
       if (ev === "added" && !d.what) { this._refuse("Give The New Kind A Name"); return; }
@@ -4211,7 +4319,7 @@ class FishRoomCard extends RoomCardBase {
       const matched = usePick && ((d.what && names.includes(d.what)) || only);
       const over = matched && (ev === "loss" || ev === "sale") && (!d.date || d.date === todayStr()) ? this._overCount(t, d.what || only, d.count) : ""; if (over) { this._toast(over); return; }
       const makesRow = !matched && F_PICK_NEW.includes(ev) && d.what && d.count;
-      const suffix = !usePick || ev === "molt" ? "" : matched ? this._countNote(t, ev, d.what || only, d.count) : makesRow ? ` · ${d.what} Added To This Tank's Livestock` : " · No Livestock Count Changed";
+      const suffix = !usePick || ev === "molt" ? "" : matched ? this._countNote(t, ev, d.what || only, d.count) : makesRow ? ` · ${titleName(d.what)} Added To This Tank's Livestock` : " · No Livestock Count Changed";
       if (await this._logVia("fish_log", d, key, F_LOG, suffix)) {
         // clear the log form only (an entry being edited below, or the Ask box, keeps what was typed) and put its date back on today
         this._skipIds = /^(f_|fnote$|fdate$)/; s.whatSel = null; s.fcatSet = false; s.catOpen = false; s.trimSel = []; s.tDosed = null;
@@ -4222,6 +4330,9 @@ class FishRoomCard extends RoomCardBase {
     };
     const logSig = () => JSON.stringify([...this.shadowRoot.querySelectorAll("#ev, [id^=f_], #fnote, #fdate")].map((el) => [el.id, el.value]).concat([["trim", s.trimSel || []]]));
     r.getElementById("logbtn")?.addEventListener("click", this._once(`${key}|log`, () => submitLog(), logSig));
+    // a Treatment back-dated: its tick box says "Dosed That Day" (the dose counts on the course's first day, not today)
+    const tdLbl = () => { const l = r.getElementById("f_tdosedl"), dv = r.getElementById("fdate"); if (l && dv) l.textContent = !dv.value || dv.value === todayStr() ? "✅ Dosed Today" : "✅ Dosed That Day"; };
+    ["change", "input"].forEach((evn) => r.getElementById("fdate")?.addEventListener(evn, tdLbl)); tdLbl();
   }
 }
 
@@ -4283,7 +4394,7 @@ const F_THEME = `
 .elabel { font-weight: 600; margin-bottom: 4px; }
 .erow { display: grid; gap: 6px; align-items: center; margin-bottom: 6px; }
 .erow input, .erow select { margin-top: 0; min-width: 0; }
-.erow[data-row="ls"] { grid-template-columns: minmax(0, 1fr) max(72px, calc(6ch + 26px)) 40px; }
+.erow[data-row="ls"] { grid-template-columns: minmax(0, 1fr) max(72px, calc(6ch + 26px)) 44px; }
 .erow[data-row="gear"] { grid-template-columns: minmax(0, 1fr) max(104px, calc(10ch + 36px)) 72px 40px; }
 .erow[data-row="gear"] > .gacts { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
 .gacts > .rf-last { grid-column: 1 / -1; }
@@ -4327,8 +4438,9 @@ details.morenotes > summary { cursor: pointer; font-weight: 600; padding: 6px 0;
 .savebar { margin-top: 12px; }
 .erow .rpaid { grid-column: 1 / 3; }
 .modal:not(.newtank) .erow:not([data-orig=""]) .rpaid { display: none; }
-.mhead { flex-wrap: wrap; }
-.mhead .mtitle { flex: 1 1 12ch; }
+/* the ✕ stays in the title row at any text size: the title takes what is left and wraps by words */
+.mhead { flex-wrap: nowrap; }
+.mhead .mtitle { flex: 1 1 0; min-width: 0; }
 .mhead .edtop { margin-left: auto; margin-right: 8px; min-height: 40px; padding: 6px 16px; }
 .savebar button { flex: 1 1 0; }
 .erow.rhead > span { font-size: .78em; min-width: 0; overflow-wrap: break-word; }
@@ -4338,10 +4450,14 @@ details.morenotes > summary { cursor: pointer; font-weight: 600; padding: 6px 0;
 .erow .cust[hidden] { display: none; }
 .rx { min-height: 40px; border-radius: 10px; border: 1px solid var(--t-line, var(--divider-color)); background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .addrow { width: 100%; padding: 8px; min-height: 40px; margin-top: 2px; white-space: normal; overflow-wrap: anywhere; }
-.days { display: flex; flex-wrap: wrap; gap: 6px; }
-.day { display: inline-flex; cursor: pointer; }
+/* the 7 fasting days in one row (no "Sat" alone on a second line); 4 + 3 when the popup is narrow for the text size */
+.fastsec { container-type: inline-size; }
+.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+@container (max-width: 30ch) { .days { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.day { display: flex; cursor: pointer; min-width: 0; }
+.day > span { flex: 1 1 auto; min-width: 0; }
 .day input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.day span { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--t-line, var(--divider-color)); min-width: 36px; text-align: center; }
+.day span { padding: 8px 0; border-radius: 10px; border: 1px solid var(--t-line, var(--divider-color)); min-width: 0; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; text-align: center; }
 .day input:checked + span { background: var(--t-accent); border-color: var(--t-accent); color: #1d1308; font-weight: 600; }
 .day input:focus-visible + span { outline: 2px solid var(--t-accent); outline-offset: 2px; }
 :host { --t-ink: #e2f0f4; --t-soft: #8db0bd; --t-line: rgba(124,196,255,.16); --t-accent: #3fc8c0; --t-sky: #7cc4ff; --t-ok: #45cf9c; --t-warn: #f2b84b; --t-late: #ef6b6b; }
@@ -4403,7 +4519,10 @@ button.money, .money { background: linear-gradient(135deg, rgba(63,200,192,.10),
 /* phone layout: nothing spills out of a popup, small popups use the same text sizes as the tank popup */
 .modal.small { font-size: 1em; }
 .modal.small .kv .small { font-size: .86em; }
-.quick .qb { white-space: normal; overflow-wrap: anywhere; hyphens: auto; line-height: 1.25; }
+/* quick buttons: words wrap whole ("Dosed", never "Dose/d"); a long name stops at 2 lines with …; every button in a row the same height */
+.quick { grid-auto-rows: 1fr; }
+.quick .qb { white-space: normal; overflow-wrap: break-word; word-break: normal; hyphens: manual; line-height: 1.25; }
+.quick .qb .qbt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .quick.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .tstat.quiet { font-weight: 500; opacity: .7; }
 /* photos */
@@ -4454,7 +4573,7 @@ details.graph > summary { cursor: pointer; color: var(--t-mute, var(--secondary-
 /* Edit Tank rows go to two lines when the popup is narrow for its text size (a small phone, or large text on any phone) */
 .modal { container-type: inline-size; }
 @container (max-width: 40ch) {
-  .erow[data-row="ls"] { grid-template-columns: minmax(0, 1fr) calc(6ch + 26px) 40px; }
+  .erow[data-row="ls"] { grid-template-columns: minmax(0, 1fr) calc(6ch + 26px) 44px; }
   .erow[data-row="wp"], .erow[data-row="dose"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px; }
   .erow[data-row="gear"] { grid-template-columns: minmax(0, 1fr) calc(3ch + 26px) 40px; }
   .erow[data-row="gear"] > :first-child, .erow[data-row="wp"] > :first-child, .erow[data-row="dose"] > :first-child { grid-column: 1 / 3; grid-row: 1; }
@@ -4467,7 +4586,7 @@ details.graph > summary { cursor: pointer; color: var(--t-mute, var(--secondary-
 }
 /* very narrow for the text size (large text on a small phone): a livestock row's name gets the whole line, its count goes under it */
 @container (max-width: 26ch) {
-  .erow[data-row="ls"] { grid-template-columns: minmax(0, 1fr) 40px; }
+  .erow[data-row="ls"] { grid-template-columns: minmax(0, 1fr) 44px; }
   .erow[data-row="ls"] > :first-child { grid-column: 1; grid-row: 1; }
   .erow[data-row="ls"] > :nth-child(2) { grid-column: 1; grid-row: 2; max-width: calc(8ch + 26px); }
   .erow[data-row="ls"] > .rx { grid-column: 2; grid-row: 1; }
@@ -4487,12 +4606,30 @@ details.graph > summary { cursor: pointer; color: var(--t-mute, var(--secondary-
 button[data-gear], #moneypro, #f_catchg { min-height: 40px; }
 details > summary { padding: 10px 0; }
 .mhead .x { min-width: 40px; min-height: 40px; }
-/* Edit Tank livestock rows on a narrow popup: the name gets the whole first line, the count goes below it */
-@container (max-width: 40ch) {
-  .erow[data-row="ls"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px; }
-  .erow[data-row="ls"] > :first-child { grid-column: 1 / 3; grid-row: 1; }
-  .erow[data-row="ls"] > :nth-child(2) { grid-column: 1 / 3; grid-row: 2; }
-}
+/* final review (test121): names wrap at word boundaries (overflow-wrap: break-word breaks a word only when it can't fit a line) */
+.tname, .tsub, .tstat, .kv > span, .kv > span:first-child, .lsname > .lsn, .mtitle, .msub, .badge { overflow-wrap: break-word; word-break: normal; }
+/* large text on a phone (a popup under 30 characters wide): a row's label takes the whole line and its value goes under it,
+   so a long name wraps between words instead of being squeezed into a few letters */
+@container (max-width: 30ch) { .mhead { flex-wrap: wrap; row-gap: 6px; } .mhead > .mtitle { flex: 1 1 calc(100% - 64px); } .mhead > .x { order: 2; } .mhead > .edtop { order: 3; margin-left: 0; } }
+@container (max-width: 30ch) { .kv { flex-wrap: wrap; } .kv > span:first-child { flex: 1 1 100%; max-width: none; } .kv > span:last-child { margin-left: auto; max-width: 100%; } }
+/* tap targets at least 44px (the look kept: a photo button's hit area reaches past its edge) */
+.mhead .x { min-width: 44px; min-height: 44px; }
+.infob { min-width: 44px; min-height: 44px; margin-top: -6px; margin-bottom: -6px; }
+.rx, .lbtns .del { min-width: 44px; min-height: 44px; }
+.phbtn { position: relative; }
+.phbtn::after { content: ""; position: absolute; inset: -4px; }
+#gotanks, #clearsamples { min-height: 44px; }
+/* a livestock count level with its name (both centred on the 📷 button's line) */
+.kv.lsrow .lscnt:has(.phbtn) { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; }
+/* the header's "📦 N On Order" opens them in Money */
+.head .big .hdord { font: inherit; color: inherit; padding: 0; margin: 0; min-height: 0; background: none; border: 0; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; text-align: left; }
+/* water test graph: its highest and lowest values on the left edge */
+.wcwrap { position: relative; }
+.wcax { position: absolute; left: 2px; transform: translateY(-50%); font-size: .7em; line-height: 1.2; padding: 0 3px; border-radius: 4px; background: rgba(11,28,38,.7); color: var(--t-soft); pointer-events: none; }
+/* an entry opened from Search: flashed once where it is */
+.logedit.hiflash { animation: hiflash 1.6s ease-out 1; }
+@keyframes hiflash { 0% { box-shadow: 0 0 0 3px var(--t-accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .logedit.hiflash { animation: none; outline: 2px solid var(--t-accent); } }
 `;
 
 if (!customElements.get("reptile-room-card")) customElements.define("reptile-room-card", ReptileRoomCard);

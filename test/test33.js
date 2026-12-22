@@ -88,7 +88,7 @@ setTimeout(async () => {
     // ---- header counts ----
     assert.ok(head.includes("1 Out Of Range"), "header counts out-of-range tanks: " + head);
     assert.ok(head.includes("1 Feeding Due"), "header counts feedings due: " + head);
-    assert.ok(head.includes("2 Supplies Low"), "header counts low/expiring supplies: " + head);
+    assert.ok(head.includes("1 Supply Low · 1 Supply Expiring"), "header counts low and expiring supplies apart (test121): " + head);
 
     // ---- tiles ----
     const t1 = r.querySelector("[data-open='t1']");
@@ -111,7 +111,7 @@ setTimeout(async () => {
     const tdsBtn = r.querySelector("[data-wp='tds']");
     tdsBtn.click(); await tick();
     assert.strictEqual(r.querySelector("[data-wp='tds']").getAttribute("aria-pressed"), "true", "value switcher selects TDS");
-    assert.ok(txt(r.querySelector(".modal")).includes("2 of 2 tests in the green target band"), "TDS chart summary");
+    assert.ok(txt(r.querySelector(".modal")).includes("2 Of 2 Tests In The Target Band"), "TDS chart summary");
     r.querySelector("[data-wp='temp']").click(); await tick();
     assert.ok(txt(r.querySelector(".modal")).includes("Log at least 2 tests with Temp"), "too few points message");
 

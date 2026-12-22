@@ -346,7 +346,7 @@ const NOISE = /NaN|undefined|\[object Object\]|Infinity|Invalid Date/;
     assert.strictEqual(await log("loss", "Cory", "10"), "⚠️ Only 4 Cory In Alpha", "more than counted is refused"); assert.strictEqual(h.count("a", "Cory"), 4);
     assert.ok(/· 4$/.test(await log("loss", "Cory", "4")), h.last()); assert.strictEqual(h.count("a", "Cory"), 0);
     assert.ok(/^Already Saved: .*Cory · 4\. Tap Again To Save Another$/.test(await log("loss", "Neon Tetra", "")), "a tap right after a save that would repeat the reset form asks first, keeping its Undo: " + h.last()); assert.ok(h.toasts[h.toasts.length - 1].action, "Undo kept");
-    h.$("logbtn").click(); await tick(80); assert.ok(h.last().endsWith(" · Count Not Changed"), h.last()); assert.strictEqual(h.count("a", "Neon Tetra"), 9);
+    h.$("logbtn").click(); await tick(80); assert.strictEqual(h.last(), "⚠️ Enter How Many", "a Loss needs a number (test121)"); assert.strictEqual(h.count("a", "Neon Tetra"), 9);
     assert.ok((await log("birth", "Neon Tetra", "")).endsWith(" · Count Not Changed"), h.last());
     assert.ok((await log("sale", "Neon Tetra", "", "5")).endsWith(" · Count Not Changed"), h.last());
     assert.ok((await log("loss", "Mystery Snail", "1")).endsWith(" · Count Not Changed (Not Counted Yet)"), h.last()); assert.strictEqual(h.count("a", "Mystery Snail"), null);
