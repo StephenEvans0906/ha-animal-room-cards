@@ -85,7 +85,7 @@ const backup = (over = {}) => J({
   $("pastego").click(); $("pgo").click(); await tick();
   assert.ok($("msg").classList.contains("ok") && t("msg") === "✅ Imported 3 tanks, 2 log entries and 1 supply.", "success message: " + t("msg"));
   assert.strictEqual([t("c_tanks"), t("c_log"), t("c_sup")].join(","), "3,2,1", "on-phone counts");
-  assert.ok(t("c_detail").includes("2 active, 1 archived") && !/deletion/.test(t("c_detail")), "detail: " + t("c_detail"));
+  assert.ok(t("c_detail").includes("2 Active, 1 Archived") && !/deletion/.test(t("c_detail")), "detail: " + t("c_detail"));
   assert.ok(!$("tanklist"), "no separate tank list on Phone Data (the card shows the tanks)");
   assert.ok($("pastebox").classList.contains("hidden"), "paste box closed after import");
   // second import says it replaces

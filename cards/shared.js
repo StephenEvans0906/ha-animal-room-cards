@@ -1219,7 +1219,7 @@ class RoomCardBase extends HTMLElement {
       ? `${catSelect}
         <label>New Animal's Name<input id="bwhat" maxlength="200" placeholder="e.g. Nova"></label>
         <label>Species<input id="bspecies" placeholder="e.g. False water cobra (Hydrodynastes gigas)"></label>
-        <div class="row2"><label>Total Paid $<input id="bprice" inputmode="decimal" placeholder="0 if free"></label><label>Sex<input id="bsex" placeholder="optional"></label></div>
+        <div class="row2"><label>Total Paid $<input id="bprice" inputmode="decimal" placeholder="0 if free"></label><label>Sex<input id="bsex" placeholder="Optional"></label></div>
         <label>Note (Optional)<input id="bnote" placeholder="Breeder / where from (optional)"></label>
         <div class="muted small">Adds the animal to the room. Open it afterwards to set prey, feeding interval and temps.</div>`
       : (() => {

@@ -174,7 +174,7 @@
   // exists), with Skip and Done; Backup & Phone Data → Show Quick Tips opens it again. The dashboard card has none. ----
   const TIPS_SEEN = "fishroom/pref.tipsSeen";
   const TIPS = [
-    ["🐟", "Tap A Tank To Log", "Open a tank to log water changes, tests, feeding and more. The quick buttons at the top save in one tap, with Undo."],
+    ["🐟", "Tap A Tank To Log", "Open a tank to log water changes, tests, feeding and more. Most quick buttons at the top save in one tap, with Undo."],
     ["🔢", "Counts Come From Your Log", "Added, Birth, Loss, Sale and Count entries keep each livestock number right. ✏️ Edit sets one by hand; ⓘ by Livestock says it again."],
     ["📊", "Water Tests", "Tap 📊 Test to log one. In ✏️ Edit, pick a water preset to set targets: values out of range and rising ones are flagged."],
     ["🧽", "Equipment & Reminders", "Add filters, CO2 and other gear in ✏️ Edit with how often they're due. Their ✓ button logs it and starts the count again."],
@@ -308,7 +308,7 @@
     $("c_tanks").textContent = c.tanks; $("c_log").textContent = c.log; $("c_sup").textContent = c.supplies;
     if (store.isEmpty()) $("c_detail").textContent = "Nothing here yet. Open Siphon to add your first tank, or restore a backup below.";
     else {
-      const bits = [`${c.activeTanks} active, ${c.archivedTanks} archived`];
+      const bits = [`${c.activeTanks} Active, ${c.archivedTanks} Archived`];
       if (owner) bits.push(plural(c.deleted, "removed item"));
       if (store.meta.importedAt) bits.push(`imported ${when(store.meta.importedAt)}`);
       if (store.meta.backupExported) bits.push(`backup made ${when(store.meta.backupExported)}`);
@@ -336,7 +336,7 @@
     pending = parsed;
     const c = parsed.counts;
     $("p_tanks").textContent = c.tanks; $("p_log").textContent = c.log; $("p_sup").textContent = c.supplies;
-    const bits = [`${c.activeTanks} active, ${c.archivedTanks} archived`];
+    const bits = [`${c.activeTanks} Active, ${c.archivedTanks} Archived`];
     if (parsed.exported) bits.push(`made ${when(parsed.exported)}`);
     if (parsed.photos && parsed.photos.length) bits.push(`${plural(parsed.photos.length, "photo")} (added to this phone's photos; none are removed)`);
     if (parsed.skipped.length) bits.push(`${plural(parsed.skipped.length, "record")} skipped (damaged or duplicate)`);
@@ -917,7 +917,7 @@
           shownSig = r.sig;
           $("sp_text").textContent = (approve ? "Things changed since you looked. Here's the new plan:\n" : "") + planText(r);
           $("sync_plan").classList.remove("hidden");
-          $("ha_detail").textContent = `In Home Assistant: ${h.activeTanks} active, ${h.archivedTanks} archived · ${plural(h.deleted, "removed item")}. Nothing has changed yet.`;
+          $("ha_detail").textContent = `In Home Assistant: ${h.activeTanks} Active, ${h.archivedTanks} Archived · ${plural(h.deleted, "removed item")}. Nothing has changed yet.`;
           syncLine("⚠️ Sync Is Waiting For Your OK (Tap Here)");
           if (manual) say("Sync is waiting for your OK below. Nothing has changed yet.", "warn");
           return;
@@ -934,7 +934,7 @@
           if (manual) say(`⚠️ Sync didn't finish: ${r.left.join(", ")} still differ. Tap Sync Now to try again.`, "bad");
         } else {
           lastOk = Date.now();
-          $("ha_detail").textContent = `${did} Synced ${clock(lastOk)}. In Home Assistant: ${h.activeTanks} active, ${h.archivedTanks} archived · ${plural(h.deleted, "removed item")}.`;
+          $("ha_detail").textContent = `${did} Synced ${clock(lastOk)}. In Home Assistant: ${h.activeTanks} Active, ${h.archivedTanks} Archived · ${plural(h.deleted, "removed item")}.`;
           syncLine(`✅ Synced With Home Assistant ${clock(lastOk)}`);
           if (manual) say(`✅ Synced. ${did.replace("Last sync: ", "")}`, "ok");
         }
