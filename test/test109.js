@@ -21,6 +21,9 @@ async function boot(lists, { now = "2026-12-21T12:00:00", pro = null, gate = fal
   w.ARC_DEVICE_DATES = true;
   const RD = w.Date, t0 = RD.now(), fixed = new RD(now).getTime();
   w.Date = class extends RD { constructor(...a) { if (a.length) super(...a); else super(fixed + RD.now() - t0); } static now() { return fixed + RD.now() - t0; } };
+  // the same clock in Node too: the log rules (LocalHass + FishLogic) run here and date new entries by it
+  const ND = global.__realDate || (global.__realDate = global.Date), n0 = ND.now();
+  global.Date = class extends ND { constructor(...a) { if (a.length) super(...a); else super(fixed + ND.now() - n0); } static now() { return fixed + ND.now() - n0; } };
   if (pro !== null) w.SiphonPro = { active: pro };
   for (const f of ["cards/shared.js", "cards/animal-room-cards.js"]) w.eval(read(f));
   w.customElements.define("ha-card", class extends w.HTMLElement {});
