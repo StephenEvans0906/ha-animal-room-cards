@@ -114,12 +114,11 @@ const rowOf = (h, w) => [...h.R.querySelectorAll("#ov [data-mentry]")].find((x) 
     h.card._commitEdit = async (...a) => { if (++k === 2) throw new Error("Offline"); return real(...a); };
     await h.tap('[data-mrename="red cherry shrimp"]'); h.$("mrnto").value = "Neo"; await h.tap("#mrnnext"); await h.tap("#mrngo"); await tick(200);
     assert.strictEqual(h.last(), "⚠️ Renamed 2 Of 3: Offline");
-    // a sale that changed a tank's livestock goes through the tank's recount, as in Edit Entry: refused when the tank has
-    // no row by the new name, and the toast says so
+    // a sale that counts on a tank's livestock: a rename in Money changes only the entry's name, it stays on its row (test117)
     const h2 = await boot({ tanks: TANKS, log: [L({ type: "sale", date: "2026-12-12", tankId: "ra", what: "Amano", count: 2, price: 8, cat: "Shrimp" })] });
     await h2.tap("#moneyopen"); await h2.tap('[data-mtab="item"]'); h2.R.querySelector('[data-mgrp="amano"]').click(); await tick();
     await h2.tap('[data-mrename="amano"]'); h2.$("mrnto").value = "Amano Shrimp"; await h2.tap("#mrnnext"); await h2.tap("#mrngo"); await tick(200);
-    assert.ok(/^⚠️ Renamed 0 Of 1: .*Amano Shrimp In Rack A/.test(h2.last()), h2.last());
+    assert.strictEqual(h2.last(), "✅ Renamed 1 Entry To Amano Shrimp");
   }
 
   // ---------- 3–5. rows: the note only in the details (📝), no tank part when there's none, titles are the name ----------

@@ -326,12 +326,18 @@ const MONEY = {
   sortRows(rows, k, dir) {
     const sign = dir === "asc" ? 1 : -1;
     const val = (r) => (k === "name" ? MONEY.fold(r.key ? r.name : "") : r[k]);
-    return rows.map((r, i) => [r, i]).sort(([a, i], [b, j]) => { const x = val(a), y = val(b); const c = k === "name" ? (!x && y ? 1 : x && !y ? -1 : x.localeCompare(y)) : x - y; return (c ? sign * c : 0) || i - j; }).map(([r]) => r);
+    // (an unnamed row, "Not Recorded" / "General", stays last whichever way the names are sorted)
+    return rows.map((r, i) => [r, i]).sort(([a, i], [b, j]) => {
+      const x = val(a), y = val(b);
+      if (k === "name" && !x !== !y) return !x ? 1 : -1;
+      const c = k === "name" ? x.localeCompare(y) : x - y; return (c ? sign * c : 0) || i - j;
+    }).map(([r]) => r);
   },
   // the item name as a key (Group By Item): trimmed, case and accents folded
   itemKey(e) { return MONEY.fold(String((e && e.what) || "").trim().replace(/\s+/g, " ")); },
   // an online order on a purchase: "open" | "arrived" | "cancelled" | ""
-  orderOf(e) { const d = (e && e.item && e.item._d) || {}; return ["open", "arrived", "cancelled"].includes(d.order) ? d.order : ""; },
+  // (a card can say better with e.orderState: Fish counts an order with an Added logged for it as arrived)
+  orderOf(e) { const d = (e && e.item && e.item._d) || {}, o = e && e.orderState ? e.orderState : d.order; return ["open", "arrived", "cancelled"].includes(o) ? o : ""; },
   // what an entry is missing (Needs Attention): a price, How Many on a sale, a category; or an order open over 30 days
   needs(e, sale) {
     const out = [];
@@ -760,7 +766,9 @@ class RoomCardBase extends HTMLElement {
     const active = hasActivity !== undefined ? hasActivity : (sales.length > 0 || spends.length > 0);
     // each amount comes twice: exact, and whole dollars for a narrow tile (a phone), so nothing is cut off (CSS container query)
     const two = (exact, whole) => `<span class="mt-x">${exact}</span><span class="mt-w">${whole}</span>`;
-    const line = (label, x) => `<span class="mt-l muted">${label}</span><span class="mt-v">${two(fmtMoney(x.in), fmtMoney(Math.round(x.in)))}</span><span class="mt-v">${two(fmtMoney(x.spent), fmtMoney(Math.round(x.spent)))}</span><span class="mt-v ${signCls(x.net)}">${two(signMoney(x.net), signMoney(Math.round(x.net)))}</span>`;
+    // (whole dollars as the tables round them: halves away from 0; the whole Net is whole In − whole Spent, so it adds up)
+    const rw = (v) => Math.sign(v) * Math.round(Math.abs(v));
+    const line = (label, x) => `<span class="mt-l muted">${label}</span><span class="mt-v">${two(fmtMoney(x.in), fmtMoney(rw(x.in)))}</span><span class="mt-v">${two(fmtMoney(x.spent), fmtMoney(rw(x.spent)))}</span><span class="mt-v ${signCls(x.net)}">${two(signMoney(x.net), signMoney(rw(x.in) - rw(x.spent)))}</span>`;
     return `<button class="money mtile" id="moneyopen" aria-label="Money: This Month In ${fmtMoney(t.month.in)}, Spent ${fmtMoney(t.month.spent)}, Net ${signMoney(t.month.net)}. This Year In ${fmtMoney(t.year.in)}, Spent ${fmtMoney(t.year.spent)}, Net ${signMoney(t.year.net)}. Tap For Details">
       <div class="mt-grid"><span class="mt-l mt-h">💰 Money</span><span class="mt-h muted">In</span><span class="mt-h muted">Spent</span><span class="mt-h muted">Net</span>
       ${line("This Month", t.month)}${line("This Year", t.year)}</div>
@@ -852,16 +860,23 @@ class RoomCardBase extends HTMLElement {
     if (s.busy) return;
     s.busy = "rename"; this._render();
     let ok = 0, err = "";
+    const notes = [];
     for (const { e } of list) {
       const it = this._items(eid).find((x) => x.uid === e.item.uid);
       if (!it) { err = err || "An Entry Is Gone"; continue; }
       const old = parse(it.description) || {};
       if (old.what === to) { ok++; continue; }
-      const d = { ...old, what: to };
-      try { const r = await this._commitEdit(eid, it, old, d, this._summaryFor(d, it.summary)); if (r && r.error) err = err || r.error; else ok++; } catch (x) { err = err || (x.message || String(x)); }
+      // a rename in Money changes only the name on the entry: an entry that counts on a tank's livestock row stays on that
+      // row (into "keep"; never moved to another row or a new one, even one with this exact name)
+      const d = { ...old, what: to, into: "keep" };
+      try {
+        const r = await this._commitEdit(eid, it, old, d, this._summaryFor(d, it.summary));
+        if (r && r.error) err = err || r.error; else { ok++; if (r && r.note) notes.push(`${old.what || "Entry"}${String(r.note)}`); }
+      } catch (x) { err = err || (x.message || String(x)); }
     }
     s.busy = null; s.moneyRename = null;
-    if (!err) { s.moneyOpen = [MONEY.itemKey({ what: to })]; this._toast(`✅ Renamed ${plural(ok, "Entry", "Entries")} To ${to}`); }
+    // anything beyond the rename itself (a number that changed) is said, entry by entry
+    if (!err) { s.moneyOpen = [MONEY.itemKey({ what: to })]; this._toast(`✅ Renamed ${plural(ok, "Entry", "Entries")} To ${to}${notes.length ? ` · ${notes.join(" · ")}` : ""}`); }
     else this._toast(`⚠️ Renamed ${ok} Of ${list.length}: ${err}`);
     this._render();
   }
@@ -941,7 +956,8 @@ class RoomCardBase extends HTMLElement {
     const pickYear = per.k === "all" ? "all" : per.a.slice(0, 4);
     if (pickYear !== "all" && !years.includes(pickYear)) { years.push(pickYear); years.sort().reverse(); }
     const lastM = ymAdd(today.slice(0, 7), -1);
-    const yearLocked = (y) => !pro && y !== yr && lastM.slice(0, 4) !== y;
+    // (a past year is Pro, also last year in January: its whole year opens locked; only Last Month in it is free)
+    const yearLocked = (y) => !pro && y !== yr;
     const yearSel = `<label>Year<select id="mpyear"><option value="all" ${pickYear === "all" ? "selected" : ""}>All Time${pro ? "" : " (Pro)"}</option>${years.map((y) => `<option value="${y}" ${y === pickYear ? "selected" : ""}>${y}${yearLocked(y) ? " (Pro)" : ""}</option>`).join("")}</select></label>`;
     const monthSel = `<label>Month<select id="mpmonth" ${pickYear === "all" ? "disabled" : ""}><option value="" ${per.k !== "month" ? "selected" : ""}>Whole Year${!pro && pickYear !== yr ? " (Pro)" : ""}</option>${MONTHS.map((m, i) => { const ym = `${pickYear}-${String(i + 1).padStart(2, "0")}`; const future = ym > today.slice(0, 7); return future ? "" : `<option value="${ym.slice(5)}" ${per.k === "month" && per.a === ym ? "selected" : ""}>${m}${!pro && pickYear !== "all" && !MONEY.free({ k: "month", a: ym }, today) ? " (Pro)" : ""}</option>`; }).join("")}</select></label>`;
     const perHtml = `<div class="mper">${nav}${todayHtml}<div class="msheet" id="msheet" role="group" aria-label="Pick A Period"${sheetOpen ? "" : " hidden"}><div class="mchips">${chips}</div><div class="mpick">${yearSel}${monthSel}</div></div></div>`;
@@ -1033,7 +1049,8 @@ class RoomCardBase extends HTMLElement {
     const attnOn = !!s.moneyAttn && view === "txn" && !locked;
     // the open orders (from the main page's "📦 N On Order"): every period
     const ordersOn = !!s.moneyOrders && view === "txn";
-    const orderList = ordersOn ? spends.filter((e) => MONEY.orderOf(e) === "open").map((e) => ({ e, sale: false })) : [];
+    // (the same set as the main page's count: unpriced open orders too, shown as "No Price")
+    const orderList = ordersOn ? spends.concat(unpriced.filter((e) => !e.sale)).filter((e) => MONEY.orderOf(e) === "open").map((e) => ({ e, sale: false })) : [];
     const chipRow = (list, cls, label, shown, extra = "") => `<div class="msubtabs ${cls}" role="group" aria-label="${label}"${shown ? "" : " hidden"}>${cls === "mfilter" ? `<span class="muted small">${label}</span>` : ""}${list.map(([k, t]) => { const on = k === tab && !((attnOn || ordersOn) && cls === "mfilter"); return `<button class="mchip segb${on ? " on" : ""}" data-mtab="${k}" aria-pressed="${on}">${esc(t)}</button>`; }).join("")}${extra}</div>`;
     const ordersChip = ordersOn ? `<button class="mchip segb on mattnchip" id="mordersclear" aria-label="Showing Open Orders. Show All">📦 On Order ✕</button>` : "";
     const attnChip = ordersChip || attnOn ? ordersChip || `<button class="mchip segb on mattnchip" id="mattnclear" aria-label="Showing Entries That Need A Look. Show All">⚠️ Need A Look ✕</button>` : "";
@@ -1346,6 +1363,17 @@ class RoomCardBase extends HTMLElement {
       }
       const pn = this._rules() ? readNum(g("sprice"), "money", "").v : price !== "" ? +price : null, qn = this._rules() ? readNum(qty, "count", "").v : qty ? +qty : null;
       const fee = feeTxt ? readNum(feeTxt, "money", "").v : null;
+      // fees more than the price is likely a slip: said beside the box, and a second Save saves it as typed
+      const fkey = `${pn}|${fee}`;
+      if (fee > 0 && fee > (+pn || 0) && this._feeOk !== fkey) {
+        this._feeOk = fkey;
+        const box = r.getElementById("sfee"); let w = r.getElementById("sfeewarn");
+        if (box && !w) { w = document.createElement("div"); w.id = "sfeewarn"; w.className = "small warnc"; w.setAttribute("role", "alert"); box.closest("label").after(w); }
+        if (w) w.textContent = "⚠️ Fees More Than The Price? Tap Save Again To Keep Them.";
+        this._toast("⚠️ Fees More Than The Price? Tap Save Again To Keep Them");
+        return;
+      }
+      this._feeOk = null;
       const ok = await cfg.onSubmit({ type, isTrade, what, isNew, qty: qn, price: pn, buyer, cat, forVal, note, date, platform, fee });
       if (ok) { s.modal = null; s.saleType = "Sold"; s.saleFor = ""; s.saleCat = null; s.saleWhat = null; this._render(); }
     };
@@ -1472,6 +1500,7 @@ class RoomCardBase extends HTMLElement {
   }
   // saves an edited entry (a card can route it through a script that recounts something); returns {note?, error?} or throws
   async _commitEdit(eid, it, old, d, summary) {
+    delete d.into; // (a row choice for the fish rules, never saved on an entry)
     this._stamp(eid, d);
     await this._hass.callService("todo", "update_item", { entity_id: eid, item: it.uid, rename: summary, description: JSON.stringify(d) });
     return {};
@@ -3086,14 +3115,16 @@ Object.assign(ARC, {
     const others = items(lists, "log").filter((x) => x !== it).map((x) => parse(x.description)).filter(isObj);
     const from = same && !gone ? rowOf(e, ls) : null, row = from ? ls.find((x) => str(x.name) === from) : null;
     const made = !!row && madeBy(e, t, row, others);
+    // other entries counting on that row: a rename would rename it for them too, so it is only picked by hand, with a warning
+    const n2 = made ? rowLog(others, t, from).length : 0;
     const ex = rowIndex(ls, what), exact = ex >= 0 ? str(ls[ex].name) : null;
     const opts = [];
-    if (made && (!exact || exact === from)) opts.push(["rename", `Rename This Row To ${what}`]);
+    if (made && (!exact || exact === from)) opts.push(["rename", n2 ? `Rename This Row To ${what} · Also Renames ${n2} Other ${n2 === 1 ? "Entry's" : "Entries'"} Row` : `Rename This Row To ${what}`]);
     if (!exact) opts.push(["new", `New Row: ${what}`]);
     if (row) opts.push([from, `Keep On ${from}`]);
     for (const x of ls) if (str(x.name) !== from) opts.push([str(x.name), `Add To ${str(x.name)}`]);
-    const def = exact && exact !== from ? exact : made ? "rename" : exact || "new";
-    return { show: true, from, made, opts, def };
+    const def = exact && exact !== from ? exact : made && !n2 ? "rename" : made ? from : exact || "new";
+    return { show: true, from, made: made && !n2, opts, def };
   }
   const madeBy = (e, t, row, others) => {
     if (isObj(e.fx) && e.fx.made) return true;
@@ -3148,8 +3179,10 @@ Object.assign(ARC, {
       // an entry that counted on no row because it changed no number (no count, a Loss of 0, or another type such as a Note)
       // and now does: it counts as if it were logged now with these values (by name; an Added / Count with no row starts one)
       wake = !retarget && counts(e2) && !counts(e);
+      // into "keep" (a rename in Money): only the entry's name changes; it stays on the row it counts on (none: just saved)
+      if (str(a.into) === "keep" && retarget && !moved) { retarget = false; pick = { mode: "keep" }; }
       // an Added / Count given another animal or tank: the row it goes to (args.into, else the same default Edit Entry shows)
-      if (retarget && (e2.type === "added" || e2.type === "count") && given(e2.what)) {
+      else if (retarget && (e2.type === "added" || e2.type === "count") && given(e2.what)) {
         const info = editRowInfo(lists, { id: e.id, what: e2.what, tankId: e2.tankId, type: e2.type });
         if (info.show) {
           const v = given(a.into) ? str(a.into) : info.def;
@@ -3202,6 +3235,7 @@ Object.assign(ARC, {
           // a new animal / tank: by name, not by an old claim; otherwise the row the entry was on (a type-only edit keeps it there)
           let r = retarget || wk ? rowOf({ ...e2, id: undefined, fx: undefined, source: undefined, rid: undefined, row: undefined }, ls) : names.size ? [...names][0] : rowOf(e2, ls);
           if (pick && pick.mode === "row") r = pick.name; else if (pick && pick.mode === "new") r = null;
+          if (pick && pick.mode === "keep" && !names.size) continue; // on no row before the rename: on none after it
           if (!r || !ls.some((x) => isObj(x) && str(x.name) === r)) {
             // woken (now counted) with no row of its name: as logging it would, an Added / Count starts its row, anything else
             // is just saved
@@ -5162,7 +5196,10 @@ class FishRoomCard extends RoomCardBase {
     // keyed by ids and names people type: no prototype, so a tank called "__proto__" or "constructor" is an ordinary key
     const tanksById = Object.create(null); tanks.forEach((t) => { tanksById[t.id] = t; });
     // online orders not arrived yet (a purchase with order "open"), oldest first, on their tank
-    const openOrders = logs.filter((l) => l._d.type === "expense" && l._d.order === "open").sort((a, b) => String(a._d.date || "").localeCompare(String(b._d.date || "")));
+    // (an order with an Added logged for it is arrived, whatever its record says: a sync can bring back an older "open")
+    const arrivedIds = new Set(logs.filter((l) => l._d.type === "added" && l._d.orderId != null).map((l) => String(l._d.orderId)));
+    const ordState = (d) => (d.order === "open" && d.id != null && arrivedIds.has(String(d.id)) ? "arrived" : d.order);
+    const openOrders = logs.filter((l) => l._d.type === "expense" && ordState(l._d) === "open").sort((a, b) => String(a._d.date || "").localeCompare(String(b._d.date || "")));
     tanks.forEach((t) => { t.orders = openOrders.filter((l) => l._d.tankId === t.id); });
     const sales = logs.filter((l) => l._d.type === "sale" && l._d.price != null);
     const spend = logs.filter((l) => (l._d.type === "expense" || l._d.type === "added") && l._d.price != null && l._d.price !== "");
@@ -5183,12 +5220,12 @@ class FishRoomCard extends RoomCardBase {
     });
     const moneySpends = spend.map((l) => {
       const d = l._d, t = tanksById[d.tankId];
-      return { item: l, date: d.date || "", sortKey: d.sortKey || 0, price: +d.price || 0, qty: +d.count || 0, entity: t ? t.name : "General", seller: String(d.seller || "").trim(), platform: String(d.platform || "").trim(), cat: spendCat(d, t), what: d.what || "", noTank: !t };
+      return { item: l, date: d.date || "", sortKey: d.sortKey || 0, price: +d.price || 0, qty: +d.count || 0, entity: t ? t.name : "General", seller: String(d.seller || "").trim(), platform: String(d.platform || "").trim(), cat: spendCat(d, t), what: d.what || "", noTank: !t, ...(d.order ? { orderState: ordState(d) } : {}) };
     });
     // sales and purchases saved without a price: not in any total, only listed under Money's Need A Look
     const moneyUnpriced = logs.filter((l) => (l._d.type === "sale" && l._d.price == null) || (l._d.type === "expense" && (l._d.price == null || l._d.price === ""))).map((l) => {
       const d = l._d, t = tanksById[d.tankId], sale = d.type === "sale";
-      return { item: l, sale, noPrice: true, noTank: !t, date: d.date || "", sortKey: d.sortKey || 0, price: 0, qty: +d.count || 0, entity: t ? t.name : "General", buyer: sale ? String(d.buyer || "").trim() : "", seller: String(d.seller || "").trim(), platform: String(d.platform || "").trim(), cat: sale ? d.cat || "Other" : spendCat(d, t), what: d.what || "" };
+      return { item: l, sale, noPrice: true, ...(d.order ? { orderState: ordState(d) } : {}), noTank: !t, date: d.date || "", sortKey: d.sortKey || 0, price: 0, qty: +d.count || 0, entity: t ? t.name : "General", buyer: sale ? String(d.buyer || "").trim() : "", seller: String(d.seller || "").trim(), platform: String(d.platform || "").trim(), cat: sale ? d.cat || "Other" : spendCat(d, t), what: d.what || "" };
     });
     const supplies = this._supList().map((d) => {
       const it = { uid: d.uid, summary: d.name }, qty = d.qty != null && d.qty !== "" && !isNaN(+d.qty) ? +d.qty : null;
@@ -5237,9 +5274,10 @@ class FishRoomCard extends RoomCardBase {
     const s = this._state, d = l._d, busy = !!s.busy;
     if (s.arrive === l.uid) return this._arriveHtml(l);
     const age = d.date ? daysBetween(d.date, todayStr()) : 0, conf = s.confirmCancel === l.uid;
+    const one = `${d.count ? `${d.count} ` : ""}${d.what || "Livestock"}`;
     const sub = [`Ordered ${d.date ? prettyIn(d.date) : "—"}`, d.seller ? `From ${d.seller}` : "", d.platform || "", `${age} Day${age === 1 ? "" : "s"}`].filter(Boolean).join(" · ");
     return `<div class="morder"><div><b>📦 ${esc(`${d.count ? `${d.count} ` : ""}${d.what || "Livestock"}`)}</b><div class="muted small">${esc(sub)}</div></div>
-      <div class="mentrybtns"><button class="primary small" data-oarrive="${esc(l.uid)}" ${busy ? "disabled" : ""}>📦 Arrived</button><button class="primary alt small mentrydel${conf ? " on" : ""}" data-ocancel="${esc(l.uid)}" ${busy ? "disabled" : ""}>${conf ? "Tap Again To Cancel" : "Cancel Order"}</button></div></div>`;
+      <div class="mentrybtns"><button class="primary small" data-oarrive="${esc(l.uid)}" aria-label="${esc(`Arrived: ${one}`)}" ${busy ? "disabled" : ""}>📦 Arrived</button><button class="primary alt small mentrydel${conf ? " on" : ""}" data-ocancel="${esc(l.uid)}" aria-label="${esc(`${conf ? "Tap Again To Cancel" : "Cancel Order"}: ${one}`)}" ${busy ? "disabled" : ""}>${conf ? "Tap Again To Cancel" : "Cancel Order"}</button></div></div>`;
   }
   // Arrived: the date, how many arrived alive, any dead on arrival (ordered − alive until typed by hand), a note
   _arriveHtml(l) {
@@ -5254,17 +5292,21 @@ class FishRoomCard extends RoomCardBase {
   _moneyOrderHtml({ e }) {
     const l = e && e.item, d = (l && l._d) || {};
     if (!l || d.type !== "expense") return "";
-    if (d.order === "open") return this._orderHtml(l);
-    if (d.order !== "arrived") return "";
+    const st = d.order === "open" && this._orderArrival(d) ? "arrived" : d.order;
+    if (st === "open") return this._orderHtml(l);
+    if (st !== "arrived") return "";
     const linked = this._items(F_LOG).map((x) => ({ x, d: parse(x.description) || {} })).filter((y) => y.d.orderId != null && y.d.orderId === d.id);
     const txt = linked.map((y) => `${y.d.type === "loss" ? "Dead On Arrival" : "Added"} ${y.d.count || ""} (${y.d.date ? prettyIn(y.d.date) : ""})`).join(" · ");
     return `<div class="muted small" style="margin:6px 0">Arrival: ${esc(txt || "Not Found")}${txt ? `. Deleting this purchase leaves them in ${esc(e.entity)}'s log.` : ""}</div>`;
   }
-  async _arrive(uid) {
+  async _arrive(uid, forced) {
     const s = this._state, r = this.shadowRoot;
     const it = this._items(F_LOG).find((x) => x.uid === uid);
     if (!it) { this._toast("⚠️ That Order Is Gone (Deleted Elsewhere?)"); s.arrive = null; this._render(); return; }
     const d = parse(it.description) || {};
+    // never twice: an order already marked arrived, or with an Added logged for it (a sync can bring back an older "open")
+    const done = this._orderArrival(d);
+    if (done) { s.arrive = null; this._toast(`⚠️ Already Marked Arrived${done.date ? ` On ${prettyIn(done.date)}` : ""}`); this._render(); return; }
     const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
     const date = g("arrdate");
     if (!this._okDate(date, { required: true })) return;
@@ -5274,8 +5316,15 @@ class FishRoomCard extends RoomCardBase {
     if (alive + doa < 1) { this._refuse("Enter How Many Arrived"); return; }
     const t = (this._model().tanksById || {})[d.tankId];
     if (!t) { this._toast("⚠️ That Order's Tank Is Gone"); return; }
-    // the tank's row by that name (as a purchase picks it), else a new row
-    const m = nameMatch(d.what || "", (t.livestock || []).map((x) => x.name)), row = m.same != null ? m.same : d.what, isNew = m.same == null;
+    // the tank's row by that name, as the Purchase form picks it: the same name, a near one asked about ("Did You Mean …?"),
+    // else a new row
+    let row = d.what, isNew = true;
+    if (forced) { row = forced.name; isNew = !!forced.isNew; }
+    else {
+      const m = nameMatch(d.what || "", (t.livestock || []).map((x) => x.name));
+      if (m.same != null) { row = m.same; isNew = false; }
+      else if (m.near != null) { const b = r.getElementById("arrsave"); if (b) { this._askName(b.parentNode, d.what || "", m.near, (name, nw) => this._arrive(uid, { name, isNew: nw }), `No, "${d.what}" Is A New Kind`); return; } }
+    }
     const note = g("arrnote"), base = { tank: t.id, what: row, ...(date !== todayStr() ? { date } : {}) };
     s.busy = "arrive"; this._render();
     const r1 = await this._script("fish_log", { ...base, type: "added", count: alive + doa, ...(note ? { note } : {}), ...(isNew ? { as_new: true } : {}), extra: { orderId: d.id } });
@@ -5292,6 +5341,13 @@ class FishRoomCard extends RoomCardBase {
     s.busy = null; s.arrive = null;
     this._toast(`📦 Arrived: ${alive} ${d.what || "Livestock"} Added To ${row}${doa ? ` (${doa} DOA)` : ""}${warn}`);
     this._render();
+  }
+  // an order's arrival: {date} when it is marked arrived or an Added was logged for it; else null
+  _orderArrival(d) {
+    if (!d || d.id == null) return null;
+    const linked = this._items(F_LOG).map((x) => parse(x.description) || {}).find((y) => y.type === "added" && y.orderId != null && String(y.orderId) === String(d.id));
+    if (linked) return { date: d.arrived || linked.date || "" };
+    return d.order === "arrived" ? { date: d.arrived || "" } : null;
   }
   async _cancelOrder(uid) {
     const s = this._state, it = this._items(F_LOG).find((x) => x.uid === uid);
@@ -5569,6 +5625,9 @@ class FishRoomCard extends RoomCardBase {
     const L = { what: d.type === "molt" ? "Who Molted" : d.type === "dose" ? "Product" : d.type === "treat" ? "Medicine" : "What", count: "Count", pct: "Percent", price: "Price", note: "Note", amount: "Amount", days: "Days" };
     const lost = [...new Set(this._editRequired(d))].find((k) => !has(d, k) && (has(old, k) || (newType && k === "what")));
     if (lost) return `⚠️ ${L[lost] || lost} Can't Be Empty`;
+    // fees more than the price on a sale: asked once; Save again keeps them
+    const fee = +d.fee || 0, fk = `${d.price}|${d.fee}`;
+    if (d.type === "sale" && fee > 0 && fee > (+d.price || 0) && String(d.fee) !== String(old.fee ?? "") && this._feeOkE !== fk) { this._feeOkE = fk; return "⚠️ Fees More Than The Price? Tap Save Again To Keep Them"; }
     if (d.type === "treat" && !(+d.days >= 1)) return "⚠️ Course Length Must Be At Least 1 Day"; // also a Dose changed into a Treatment
     const anyP = (o) => Object.keys(o).some((k) => k.startsWith("p_") && has(o, k));
     if (d.type === "test" && !anyP(d) && (newType || anyP(old))) return "⚠️ Enter At Least One Test Result";
@@ -6310,30 +6369,41 @@ class FishRoomCard extends RoomCardBase {
     }
     s.busy = "tank"; this._render();
     // a scheduled piece's Last date (Last Cleaned, Last Refilled…) moved later (or set where there was none) is logged as its
-    // button would (a Filter Clean entry for just that piece, with its word: act), on that date, before the tank is saved (so
-    // the entry records the date it replaced, as the ✓ button does). Not for an earlier, cleared or same date (a correction), a
-    // new piece (its first date is setup), a piece with no schedule, or when that piece already has an entry that day.
-    // One that can't be logged doesn't stop the save.
+    // button would (a Filter Clean entry for just that piece, with its word: act), on that date. The tank is saved first with
+    // those pieces' old dates, and only once that worked is each logged (which moves its date and records the one it replaced,
+    // as the ✓ button does); a failed tank save logs nothing. Not for an earlier, cleared or same date (a correction), a new
+    // piece (its first date is setup), a piece with no schedule, or when that piece already has an entry that day. One that
+    // can't be logged still gets its date, and the toast says it wasn't logged.
     let extra = "";
     const cleans = this._editCleans(raw, fields, t);
-    if (cleans.length) {
+    const oldEq = new Map((Array.isArray(raw.equipmentList) ? raw.equipmentList : []).filter((x) => x && x.name).map((x) => [String(x.name), x]));
+    const cleanSet = new Set(cleans.map((c) => c.name));
+    const ch1 = cleans.length && Array.isArray(ch.equipmentList)
+      ? { ...ch, equipmentList: ch.equipmentList.map((g) => { if (!cleanSet.has(g.name)) return g; const o = oldEq.get(String(g.name)), x = { ...g }; if (o && o.last != null) x.last = o.last; else delete x.last; return x; }) }
+      : ch;
+    const res = Object.keys(ch1).length ? await this._script("fish_tank_update", { tank: t.id, changes: ch1 }) : { ok: true };
+    if (res.ok && cleans.length) {
       const ok = [], bad = [];
       for (const c of cleans) {
         const r0 = await this._script("fish_log", { tank: t.id, type: "filter", what: c.name, ...(c.date !== todayStr() ? { date: c.date } : {}), extra: { act: c.act } });
         (r0.ok ? ok : bad).push(c);
       }
+      // (one that couldn't be logged still gets the date that was typed)
+      if (bad.length) {
+        const now = (this._tankRec(t.id).rec || {}).equipmentList || ch.equipmentList;
+        await this._script("fish_tank_update", { tank: t.id, changes: { equipmentList: now.map((g) => { const c = g && bad.find((b) => b.name === g.name); return c ? { ...g, last: c.date } : g; }) } }).catch(() => null);
+      }
       const lbl = (c) => `${c.name} ${c.act} (${prettyIn(c.date)})`;
       if (ok.length) extra += ` · Logged: ${ok.map(lbl).join(", ")}`;
       if (bad.length) extra += ` · ⚠️ Not Logged: ${bad.map(lbl).join(", ")}`;
     }
-    const res = Object.keys(ch).length ? await this._script("fish_tank_update", { tank: t.id, changes: ch }) : { ok: true };
     if (res.ok && counted.length) {
       const bad = [];
       for (const c of counted) {
         const r2 = await this._script("fish_log", { tank: t.id, type: "count", what: c.name, count: c.count, note: c.from == null ? "Set in Edit Tank" : `Changed in Edit Tank (was ${c.from})`, extra: { hand: true } });
         if (!r2.ok) bad.push(c.name);
       }
-      extra = bad.length ? ` · ⚠️ Count Not Logged: ${bad.join(", ")}` : ` · Count Logged`;
+      extra += bad.length ? ` · ⚠️ Count Not Logged: ${bad.join(", ")}` : ` · Count Logged`;
     }
     if (res.ok && startAdds.length) {
       const bad = [];
@@ -7034,8 +7104,9 @@ class FishRoomCard extends RoomCardBase {
     const sampleBanner = ordersHtml + (tanks.some((t) => t.sample === true) ? `<div class="banner" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>You're looking at sample tanks.</span><button class="primary alt small" id="clearsamples">Clear Samples</button></div>` : "");
     const plannedHtml = planned.length ? `${this._sect("Planned", { major: true })}<div class="grid">${planned.map((t) => this._tile(t)).join("")}</div>` : "";
     // the big money numbers: Auto = once anything has been sold; otherwise a slim Money line (the switch is in the Money popup)
-    const today = todayStr(), lastYr = String(+today.slice(0, 4) - 1), prevIn = sales.filter((l) => String(l._d.date || "").startsWith(lastYr)).reduce((a, l) => a + (+l._d.price || 0), 0);
-    const prevSpent = money.moneySpends.filter((e) => String(e.date || "").startsWith(lastYr)).reduce((a, e) => a + (+e.price || 0), 0);
+    // (last year's totals as Money has them: Spent includes the sales' fees)
+    const today = todayStr(), lastYr = String(+today.slice(0, 4) - 1), prevT = window.ARC.MONEY.totals(money.moneySales || [], money.moneySpends, { k: "year", a: lastYr });
+    const prevIn = prevT.in, prevSpent = prevT.spent;
     const noteLine = this._pro() && today.slice(5, 7) === "01" && (prevIn || prevSpent) ? `Last Year (${lastYr}): ${sales.length ? `${fmtMoney(prevIn)} In · ` : ""}${fmtMoney(prevSpent)} Spent` : "";
     // Auto: big once something was sold this year (in January, last year too, so its totals show)
     const soldIn = (y) => sales.some((l) => String(l._d.date || "").startsWith(y));
