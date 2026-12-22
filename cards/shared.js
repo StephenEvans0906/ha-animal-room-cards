@@ -129,7 +129,8 @@ const readDate = (text, opts = {}) => {
   if (!realDate(s)) return { err: `⚠️ That ${label} Is Not A Real Date` };
   const min = opts.min || "1990-01-01";
   if (s < min) return { err: `⚠️ That ${label} Is Before ${min.slice(0, 4)}` };
-  if (opts.max) { if (s > opts.max) return { err: `⚠️ That ${label} Is Too Far Ahead` }; }
+  // (a limit of today: "Is In The Future"; one further ahead, such as a start date: "Is Too Far Ahead")
+  if (opts.max) { if (s > opts.max) return { err: `⚠️ That ${label} ${opts.max <= todayStr() ? "Is In The Future" : "Is Too Far Ahead"}` }; }
   else if (opts.future ? s > "2100-12-31" : s > addDays(todayStr(), 1)) return { err: opts.future ? `⚠️ That ${label} Is Too Far Ahead` : `⚠️ That ${label} Is In The Future` };
   return { v: s };
 };
@@ -632,7 +633,8 @@ class RoomCardBase extends HTMLElement {
     return u.undone.length > 0 && !u.pending;
   }
   async _logVia(service, data, busyKey, eid, toastSuffix = "", toastMsg = "") {
-    if (busyKey) { this._state.busy = busyKey; this._render(); }
+    // busy: a card that can mark its buttons busy in place (_busyMark) skips a whole redraw before the save
+    if (busyKey) { this._state.busy = busyKey; if (!(typeof this._busyMark === "function" && this._busyMark())) this._render(); }
     // the list pushes that arrive while the save runs wait for the one render below (the data is already in this._data)
     this._holdPush = !!busyKey;
     let r; try { r = await this._script(service, data); } finally { this._holdPush = false; }

@@ -115,7 +115,7 @@ async function logTest(h, v) {
     h.set("f_p_temp", "-1"); h.$("logbtn").click(); await tick(40);
     assert.ok(h.last().startsWith("⚠️"), h.last());
     // graph shows C low/high
-    assert.ok(/low 25°C · high 30°C/.test(txt(h.R.querySelector(".modal"))));
+    assert.ok(/Low 25°C · High 30°C/.test(txt(h.R.querySelector(".modal"))));
     // edit entry shows C and saves F
     h.R.querySelectorAll("#ov [data-editlog]")[0].click(); await tick();
     const shown = h.$("le_p_temp").value;

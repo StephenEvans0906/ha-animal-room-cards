@@ -234,7 +234,7 @@ const lg = (id, d, i = 1) => rec(`${d.date || "2026-12-01"} · ${id}`, { id, dat
     const t = h.tank("a");
     assert.ok(!J(t.equipmentList).includes("null") && !J(t.doses).includes("null"), J([t.equipmentList, t.doses]));
     assert.deepStrictEqual(t.equipmentList.find((x) => x.name === "Sponge"), { name: "Sponge", kind: "sponge", every: 90 }, "no last: null");
-    assert.deepStrictEqual(t.equipmentList.find((x) => x.name === "Heater 1"), { name: "Heater 1", kind: "heater" }, "no every: null");
+    { const { added, ...h1 } = t.equipmentList.find((x) => x.name === "Heater 1"); assert.deepStrictEqual(h1, { name: "Heater 1", kind: "heater" }, "no every: null"); assert.ok(/^\d{4}-\d\d-\d\d$/.test(added), "a new piece remembers the day it was added (test121)"); }
     assert.deepStrictEqual(t.doses, [{ what: "Easy Green", unit: "" }], "no amount: null");
     assert.strictEqual(t.livestock.find((x) => x.name === "Mystery Snail").count, null, "count: null (not counted) stays");
   }
@@ -369,7 +369,7 @@ const lg = (id, d, i = 1) => rec(`${d.date || "2026-12-01"} · ${id}`, { id, dat
     gr.remove(); h.R.querySelector("#rows_gear .erow .r-every").value = "0"; h.$("edsave").click(); await tick(80);
     assert.strictEqual(h.last(), "✅ Saved Alpha", "the tank toast has no field names");
     assert.strictEqual(h.tank("a").equipmentList.find((g) => g.name === "FX4").every, 0, "0 = no schedule");
-    assert.strictEqual(h.R.querySelector("[data-gear='FX4']"), null, "no schedule: no Cleaned button"); assert.ok(h.$("ov").textContent.includes("No Schedule"));
+    assert.ok(h.R.querySelector("[data-gear='FX4']"), "no schedule: its button stays (test121), no Due line"); assert.ok(h.$("ov").textContent.includes("No Schedule"));
     h.$("editbtn").click(); await tick(); assert.strictEqual(h.R.querySelector("#rows_gear .erow .r-every").value, "0", "shown as 0 again");
     h.calls.length = 0; h.$("edsave").click(); await tick(40); assert.strictEqual(h.last(), "No Changes"); assert.strictEqual(h.calls.length, 0);
     // Edit Entry refusals are Title Case

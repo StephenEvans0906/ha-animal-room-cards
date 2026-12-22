@@ -74,7 +74,7 @@ const change = (h, el, v) => { el.value = v; el.dispatchEvent(new h.w.Event("cha
     const h = await boot({ tanks: [tank()] });
     await open(h);
     assert.deepStrictEqual(["FX6", "CO2", "Drop checker", "Root tabs", "UV sterilizer"].map((n) => btns(h, n)), [["✓ Cleaned"], ["✓ Checked", "✓ Refilled"], ["✓ Refilled"], ["✓ Replaced"], ["✓ Bulb Changed"]], "words from name and kind");
-    assert.deepStrictEqual(btns(h, "Heater"), [], "no schedule: no button");
+    assert.deepStrictEqual(btns(h, "Heater"), ["✓ Checked"], "no schedule: still its button (test121), no Due line");
     assert.ok(/^Cleaned /.test(sq(gearRow(h, "FX6").lastElementChild.textContent)), "Cleaned 21 Days Ago");
     assert.ok(/^Replaced /.test(sq(gearRow(h, "Root tabs").lastElementChild.textContent)));
     assert.ok(/^Checked [^·]+$/.test(sq(gearRow(h, "CO2").lastElementChild.textContent).split("Due")[0].trim()), "CO2: its date as Checked until a Refill is logged");

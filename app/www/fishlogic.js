@@ -372,6 +372,32 @@
     if (ch.name && cleanName(newname) === "") return { result: { ok: false, error: "Give the tank a name" }, ops: [] };
     if (ch.name && nameTaken(newname, it)) return { result: { ok: false, error: `${newname} already exists` }, ops: [] };
     const merged = { ...old, ...ch, id: old.id, name: newname, updated: now, v: DATA_VERSION };
+    // a gear piece renamed in Edit Tank (renamedFrom, not stored): its Filter Clean entries on this tank take the new name (what,
+    // the summary and the fx.gear key), in the same save, so its dates, Undo and Delete still find it
+    const logOps = [];
+    if (Array.isArray(ch.equipmentList)) {
+      const ren = new Map();
+      merged.equipmentList = ch.equipmentList.map((g) => {
+        if (!isObj(g) || !Object.prototype.hasOwnProperty.call(g, "renamedFrom")) return g;
+        const { renamedFrom, ...x } = g;
+        if (given(renamedFrom) && str(renamedFrom) !== str(x.name)) ren.set(str(renamedFrom), str(x.name));
+        return x;
+      });
+      // (not when the old name is still a piece here: its entries stay its own)
+      for (const k of [...ren.keys()]) if (merged.equipmentList.some((x) => isObj(x) && str(x.name) === k)) ren.delete(k);
+      if (ren.size) for (const li of items(lists, "log")) {
+        const o = parse(li.description);
+        if (!isObj(o) || o.type !== "filter" || !onTank(o, old.id)) continue;
+        const to = ren.get(str(o.what)) || [...ren].find(([k]) => nameKey(k) === nameKey(o.what) && nameKey(k))?.[1];
+        const g0 = isObj(o.fx) && isObj(o.fx.gear) ? o.fx.gear : null, gk = g0 ? Object.keys(g0).filter((k) => ren.has(k)) : [];
+        if (!to && !gk.length) continue;
+        const o2 = { ...o, updated: now };
+        if (to) o2.what = to;
+        if (gk.length) { const g = {}; for (const [k, v] of Object.entries(g0)) g[ren.has(k) ? ren.get(k) : k] = v; o2.fx = { ...o.fx, gear: g }; }
+        const sm = to ? str(li.summary).split(" · ").map((p) => (p === str(o.what) ? to : p)).join(" · ") : null;
+        logOps.push({ op: "update", list: "log", uid: li.uid, ...(sm && sm !== str(li.summary) ? { rename: sm } : {}), description: JSON.stringify(o2) });
+      }
+    }
     // livestock rows sent by a form keep their baseline (by name); a row typed new starts from what was typed
     if (Array.isArray(ch.livestock)) {
       const prev = Array.isArray(old.livestock) ? old.livestock : [];
@@ -439,7 +465,7 @@
     }
     return {
       result: { ok: true, summary: `Updated ${newname}: ${Object.keys(ch).join(", ")}` },
-      ops: [{ op: "update", list: "tanks", uid: it.uid, rename: newname, description: JSON.stringify(fieldStamp(old, merged, now)) }],
+      ops: [{ op: "update", list: "tanks", uid: it.uid, rename: newname, description: JSON.stringify(fieldStamp(old, merged, now)) }, ...logOps],
     };
   }
 
@@ -964,8 +990,9 @@
     const n2 = made ? rowLog(others, t, from).length : 0;
     const ex = rowIndex(ls, what), exact = ex >= 0 ? str(ls[ex].name) : null;
     const opts = [];
-    if (made && (!exact || exact === from)) opts.push(["rename", n2 ? `Rename This Row To ${what} · Also Renames ${n2} Other ${n2 === 1 ? "Entry's" : "Entries'"} Row` : `Rename This Row To ${what}`]);
-    if (!exact) opts.push(["new", `New Row: ${what}`]);
+    const shown = titleName(what); // (as it will be saved)
+    if (made && (!exact || exact === from)) opts.push(["rename", n2 ? `Rename This Row To ${shown} · Also Renames ${n2} Other ${n2 === 1 ? "Entry's" : "Entries'"} Row` : `Rename This Row To ${shown}`]);
+    if (!exact) opts.push(["new", `New Row: ${shown}`]);
     if (row) opts.push([from, `Keep On ${from}`]);
     for (const x of ls) if (str(x.name) !== from) opts.push([str(x.name), `Add To ${str(x.name)}`]);
     const def = exact && exact !== from ? exact : made && !n2 ? "rename" : made ? from : exact || "new";
@@ -1053,6 +1080,40 @@
       }
     }
     const ops = [{ op: "update", list: "log", uid: it.uid, ...(given(a.summary) ? { rename: str(a.summary) } : {}), description: "" }];
+    // a Filter Clean given another date, piece, tank or type: the gear's "last" dates follow, as if the old clean were deleted
+    // (fish_log_remove) and the new one logged (fish_log): the gear it named goes back to its newest other clean, and the gear
+    // it names now takes its date (never moved back by an older clean)
+    const chg = (k) => Object.prototype.hasOwnProperty.call(ch, k) && str(ch[k]) !== str(e[k]);
+    if (!live && (e.type === "filter" || e2.type === "filter") && ["date", "what", "tankId", "type"].some(chg)) {
+      const tankItems = items(lists, "tanks"), touched = new Map(); // tank id -> {ti, t0, t}
+      const tankOf = (tid) => {
+        if (!given(tid)) return null;
+        if (touched.has(str(tid))) return touched.get(str(tid));
+        const ti = tankItems.find((x) => str((parse(x.description) || {}).id) === str(tid)); if (!ti) return null;
+        const t0 = parse(ti.description), rec = { ti, t0, t: t0 }; touched.set(str(tid), rec); return rec;
+      };
+      const others = items(lists, "log").filter((x) => x !== it).map((x) => parse(x.description)).filter(isObj);
+      let logsNow = others;
+      if (e.type === "filter" && isObj(e.fx) && isObj(e.fx.gear)) {
+        const r = tankOf(e.fx.tank);
+        if (r) {
+          r.t = revertInfo(r.t, e, others).tank;
+          const n0 = ops.length; laterFixups(lists, it, e, str(r.t.id), null, ops, now);
+          const fixed = new Map(ops.slice(n0).map((op) => [op.uid, parse(op.description)]));
+          logsNow = items(lists, "log").filter((x) => x !== it).map((x) => fixed.get(x.uid) || parse(x.description)).filter(isObj);
+        }
+      }
+      if (FX_TYPES.includes(e2.type)) e2.fx = given(e2.tankId) ? { tank: e2.tankId } : {}; else delete e2.fx;
+      if (e2.type === "filter") {
+        const r = tankOf(e2.tankId);
+        if (r) {
+          const { tank: nt, fx } = tankEffect(r.t, "filter", str(e2.what).toLowerCase().trim(), 0, str(e2.date), e2.what, false, false);
+          if (fx && fx.gear) { lateCleanBefore(fx, r.t, logsNow, str(e2.date)); e2.fx = { ...fx, tank: r.t.id }; }
+          r.t = nt;
+        }
+      }
+      for (const r of touched.values()) if (!same(r.t, r.t0)) ops.push({ op: "update", list: "tanks", uid: r.ti.uid, description: JSON.stringify(stamp(fieldStamp(r.t0, r.t, now), now)) });
+    }
     let renamed = null, madeGone = null;
     if (live) {
       const tankItems = items(lists, "tanks");
@@ -1156,6 +1217,8 @@
     // what happened to the rows, said as it is ("Renamed Row Delhezi → Endlicher's Bichir", "Moved 1 From A To B")
     let did = "";
     if (renamed) did = `Renamed Row ${renamed.from} → ${renamed.to}`;
+    // kept on its row under another name: the toast says which row it counts on ("Row Kept As Neon Tetra")
+    else if (pick && pick.mode === "row" && pick.from && e2.row === pick.from && str(e2.what) !== pick.from) did = `Row Kept As ${pick.from}`;
     else if (pick && pick.from && e2.row && e2.row !== pick.from) did = `${e2.type === "count" ? "Count" : `Moved ${toInt(e2.count)}`} From ${pick.from} To ${pick.mode === "new" ? "New Row " : ""}${e2.row}${madeGone === pick.from ? ` · ${pick.from} Row Removed` : ""}`;
     return { result: { ok: true, summary: given(a.summary) ? str(a.summary) : it.summary, id: e.id, ...(did ? { did } : {}) }, ops };
   }

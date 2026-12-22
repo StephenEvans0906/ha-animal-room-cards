@@ -94,7 +94,7 @@ const lg = (tankId, type, date, x = {}) => { n++; return rec(`${date} · ${type}
     assert.ok(ds.find((x) => x.date === addD(T, 2)).text.includes("1 Test Due"), "test due day 7: " + J(ds));
     await h.open("Gear 20");
     assert.ok(/Canister.*Never Logged.*Due In 25d/.test(h.modal()), "canister due 30 days after the start");
-    assert.ok(/Easy Green.*Never Logged.*Due In 1 Day/.test(h.modal()), "dose says when it's due");
+    assert.ok(/Easy Green.*Never Logged.*Due In 1d/.test(h.modal()), "dose says when it's due");
   }
   // ---- 9 / 37 / 17: Treatment form's Dosed Today; tile ✅; Finished line ----
   {
@@ -184,7 +184,7 @@ const lg = (tankId, type, date, x = {}) => { n++; return rec(`${date} · ${type}
     assert.ok(!h.modal().includes("Tap 📊 Test"), "no Test hint without the button");
     await h.close();
     await h.open("Due 10");
-    assert.strictEqual(txt(h.R.querySelector(".msub")), "WC Due Today", "no Next <today>");
+    assert.strictEqual(txt(h.R.querySelector(".msub")), "Water Change Due Today", "no Next <today>");
     await h.close();
     assert.ok(h.$("rackwc").textContent.includes("💧 Change All Shrimp Tanks"));
     h.$("rackwc").click(); await tick();
