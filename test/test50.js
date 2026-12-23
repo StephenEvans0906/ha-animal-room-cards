@@ -227,7 +227,7 @@ const NOISE = /NaN|undefined|\[object Object\]|Infinity|Invalid Date/;
         try {
           const b = [...h.R.querySelectorAll("[data-open]")].find((e) => e.dataset.open === x.uid); assert.ok(b, "listed");
           b.click(); await t5(); assert.ok(h.$("ov") && (h.$("logbtn") || h.$("ov").textContent.includes("Archived: Unarchive To Log")), "tank popup opens"); assert.ok(!h.$("ov").textContent.includes("Can't Show"), "popup drawn"); look(name, "tank");
-          if (x === tanks[1] && h.R.querySelector("[data-wc='20']")) { h.R.querySelector("[data-wc='20']").click(); await tick(25); assert.ok(h.last().startsWith("✅"), "a water change can still be logged: " + h.last()); look(name, "after wc"); }
+          if (x === tanks[1] && h.R.querySelector("[data-wc='10']")) { h.R.querySelector("[data-wc='10']").click(); await tick(25); assert.ok(h.last().startsWith("✅"), "a water change can still be logged: " + h.last()); look(name, "after wc"); }
           const isLog = name.startsWith("log("); // an odd log entry: its Edit Entry form; an odd tank: its editor
           if (isLog && h.R.querySelector("[data-editlog]")) { h.R.querySelector("[data-editlog]").click(); await t5(); assert.ok(h.$("lesave"), "edit entry opens"); look(name, "edit entry"); }
           if (!isLog) { h.$("editbtn").click(); await t5(); assert.ok(h.$("edsave"), "editor opens"); look(name, "edit tank"); }

@@ -183,7 +183,7 @@ const lg = (id, d, i = 1) => rec(`${d.date || "2026-12-01"} · ${id}`, { id, dat
     await h.open("Alpha");
     const n = (type) => h.logs().filter((l) => l.type === type).length;
     const q = (sel) => h.R.querySelector(sel);
-    q("[data-wc='20']").click(); await tick(60); q("[data-wc='20']").click(); await tick(60);
+    q("[data-wc='10']").click(); await tick(60); q("[data-wc='10']").click(); await tick(60);
     assert.strictEqual(n("wc"), 1, "a second tap on the same button right after its save is ignored");
     q("[data-wc='30']").click(); await tick(60); assert.strictEqual(n("wc"), 2, "a different button is not blocked");
     q("[data-feed]").click(); await tick(60); q("[data-feed]").click(); await tick(60); assert.strictEqual(n("feed"), 1);
@@ -191,7 +191,7 @@ const lg = (id, d, i = 1) => rec(`${d.date || "2026-12-01"} · ${id}`, { id, dat
     h.set("ev", "trim", "change"); await tick(); h.$("logbtn").click(); await tick(60); h.$("logbtn").click(); await tick(60);
     assert.strictEqual(n("trim"), 1, "Log tapped twice saves once");
     h.set("fnote", "second trim"); h.$("logbtn").click(); await tick(60); assert.strictEqual(n("trim"), 2, "a form filled in again is a new entry");
-    h.shiftDays(2 / 86400); q("[data-wc='20']").click(); await tick(60); assert.strictEqual(n("wc"), 3, "after 1.5 s the button works again");
+    h.shiftDays(2 / 86400); q("[data-wc='10']").click(); await tick(60); assert.strictEqual(n("wc"), 3, "after 1.5 s the button works again");
   }
 
   // ================= G. discard guard on every form; ✕ on Edit Tank goes back to the tank =================

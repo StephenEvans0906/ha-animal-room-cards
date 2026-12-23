@@ -29,6 +29,11 @@ public class WidgetTapActivity extends Activity {
         String key = it == null ? null : it.getStringExtra("key");
         if (key == null || key.isEmpty()) return;
         SharedPreferences p = SiphonWidget.prefs(this);
+        JSONObject file = SiphonWidget.read(this);
+        if (file == null || !file.optBoolean("pro", false)) { // Siphon Free: a row just opens Siphon
+            startActivity(new Intent(this, MainActivity.class).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return;
+        }
         JSONArray q = SiphonWidget.queue(this);
         // a ticked row: undo it (it was never logged)
         JSONArray kept = new JSONArray();
@@ -36,7 +41,7 @@ public class WidgetTapActivity extends Activity {
         for (int i = 0; i < q.length(); i++) { JSONObject o = q.optJSONObject(i); if (o != null && key.equals(o.optString("key"))) undone = true; else if (o != null) kept.put(o); }
         if (undone) { p.edit().putString("queue", kept.toString()).remove("armed").apply(); return; }
         JSONObject row = null;
-        for (JSONObject r : SiphonWidget.rows(SiphonWidget.read(this))) if (key.equals(r.optString("key"))) { row = r; break; }
+        for (JSONObject r : SiphonWidget.rows(file)) if (key.equals(r.optString("key"))) { row = r; break; }
         if (row == null) return; // the list changed under the tap: the redraw shows the new one
         if (!row.optString("open").isEmpty()) {
             p.edit().putString("open", new JSONObject().put("tank", row.optString("tank")).put("open", row.optString("open")).toString()).apply();

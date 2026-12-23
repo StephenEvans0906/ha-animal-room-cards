@@ -1,49 +1,100 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Siphon home screen widget (SiphonWidget.java fills it in): a title, then either a line of text (Free, or nothing to
-     tick) or the list of today's rows (Pro), then an optional footer -->
+<!-- Siphon home screen widget (SiphonWidget.java fills it in): header, then today's rows or a message, then a footer -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/w_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="12dp"
+    android:paddingStart="16dp"
+    android:paddingEnd="14dp"
+    android:paddingTop="14dp"
+    android:paddingBottom="12dp"
     android:background="@drawable/widget_bg">
-    <TextView
-        android:id="@+id/w_title"
+    <LinearLayout
+        android:id="@+id/w_head"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Siphon · Today"
-        android:textColor="#7FD1C7"
-        android:textSize="13sp"
-        android:textStyle="bold" />
-    <TextView
-        android:id="@+id/w_body"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:layout_marginTop="6dp"
-        android:ellipsize="end"
-        android:lineSpacingExtra="2dp"
-        android:text="Open Siphon to see what\'s due."
-        android:textColor="#FFFFFF"
-        android:textSize="15sp" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/w_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Today"
+                android:textColor="#FFFFFF"
+                android:textSize="20sp"
+                android:fontFamily="sans-serif-medium" />
+            <TextView
+                android:id="@+id/w_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#6FD3C5"
+                android:textSize="13sp" />
+        </LinearLayout>
+        <ImageView
+            android:id="@+id/w_icon"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:contentDescription="Open Siphon"
+            android:src="@mipmap/ic_launcher_round" />
+    </LinearLayout>
     <ListView
         android:id="@+id/w_list"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:layout_marginTop="6dp"
-        android:divider="@android:color/transparent"
-        android:dividerHeight="4dp"
+        android:divider="@null"
+        android:dividerHeight="0dp"
+        android:scrollbars="none"
         android:visibility="gone" />
+    <LinearLayout
+        android:id="@+id/w_msg"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical">
+        <TextView
+            android:id="@+id/w_msgicon"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/widget_big_done"
+            android:gravity="center"
+            android:text="✓"
+            android:textColor="#5FD39B"
+            android:textSize="22sp" />
+        <TextView
+            android:id="@+id/w_msgtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:fontFamily="sans-serif-medium" />
+        <TextView
+            android:id="@+id/w_body"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:gravity="center"
+            android:textColor="#93AEB5"
+            android:textSize="13sp" />
+    </LinearLayout>
     <TextView
         android:id="@+id/w_foot"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="6dp"
         android:ellipsize="end"
-        android:maxLines="2"
-        android:textColor="#B8CBD0"
+        android:maxLines="1"
+        android:textColor="#93AEB5"
         android:textSize="12sp"
         android:visibility="gone" />
 </LinearLayout>

@@ -102,7 +102,7 @@ const SUPS = () => [rec("Prime", { id: "prime", qty: 1, unit: "bottles" }), rec(
     const h = await boot({ tanks: TANKS() }, { without: ["fish_log_remove", "fish_move"] });
     assert.strictEqual(h.card._hasScript("fish_log_remove"), false); assert.strictEqual(h.card._hasScript("fish_log"), true);
     await h.open("Alpha");
-    h.R.querySelector("[data-wc='20']").click(); await tick(80);
+    h.R.querySelector("[data-wc='10']").click(); await tick(80);
     const undo = h.lastToast(); h.calls.length = 0; h.svc.length = 0;
     await undo.action.action(); await tick();
     assert.strictEqual(h.calls.length, 0, "no script call"); assert.deepStrictEqual(h.svc.map((x) => x.s), ["remove_item", "add_item"], "remove, then the marker");
@@ -224,7 +224,7 @@ const SUPS = () => [rec("Prime", { id: "prime", qty: 1, unit: "bottles" }), rec(
     const n = () => h.logs().length;
     const twice = async (sel) => { const el = h.R.querySelector(sel); assert.ok(el, sel); const was = n(); el.click(); el.click(); h.R.querySelector(sel)?.click(); await tick(120); return n() - was; };
     await h.open("Alpha");
-    assert.strictEqual(await twice("[data-wc='20']"), 1, "quick water change");
+    assert.strictEqual(await twice("[data-wc='10']"), 1, "quick water change");
     assert.strictEqual(await twice("[data-feed]"), 1, "Fed");
     assert.strictEqual(await twice("[data-dose='0']"), 1, "dose button");
     assert.strictEqual(await twice("[data-gear]"), 1, "Cleaned");
@@ -270,7 +270,7 @@ const SUPS = () => [rec("Prime", { id: "prime", qty: 1, unit: "bottles" }), rec(
     // logging while a Recent entry is open for editing leaves that edit form alone
     [...h.R.querySelectorAll("#ov [data-editlog]")].pop().click(); await tick();
     h.set("le_note", "first note, edited");
-    h.R.querySelector("[data-wc='20']").click(); await tick(80);
+    h.R.querySelector("[data-wc='10']").click(); await tick(80);
     assert.strictEqual(h.$("le_note").value, "first note, edited", "typed edit kept through a quick log");
     h.set("ev", "note", "change"); await tick(); h.set("fnote", "second"); h.$("logbtn").click(); await tick(80);
     assert.strictEqual(h.$("le_note").value, "first note, edited", "and through Log"); assert.strictEqual(h.$("fnote").value, "", "the log form itself is cleared");

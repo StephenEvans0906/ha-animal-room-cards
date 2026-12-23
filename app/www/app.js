@@ -345,7 +345,7 @@
     const gone = (parsed.missing || []).filter((l) => LIST_WORDS[l]).map((l) => LIST_WORDS[l]);
     if (gone.length) bits.push(`⚠️ this file has no ${gone.join(" or ")}${store.isEmpty() ? "" : ": those would be emptied on the phone"}`);
     if (!store.isEmpty()) bits.push("this replaces everything on the phone now");
-    // Siphon Free: say before Import which tanks won't stay active (the most used 5 do)
+    // Siphon Free: say before Import which tanks won't stay active (the most used 3 do)
     const over = overLimitIn(parsed && parsed.lists);
     if (over.length) bits.push(limitWarn(over));
     $("p_detail").textContent = bits.join(" · ");
@@ -635,7 +635,7 @@
     return remChain;
   }
   // ---- Home screen widget: widget/widget.json is what SiphonWidget.java shows (the same 14 days as the phone reminders,
-  // so it stays right across midnight with the app closed); Siphon Free shows the first thing due today, Pro all of it.
+  // so it stays right across midnight with the app closed); Siphon Free shows every task read-only, Pro ticks them off.
   // Written a moment after each change, a Pro change and each resume; the native side is then asked to redraw. ----
   let widgetTimer = null;
   async function widgetWrite() {
@@ -644,10 +644,10 @@
     const ymdOf = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
     const t = new Date(); t.setDate(t.getDate() + 13);
     const until = ymdOf(t), pro = !!window.SiphonPro.active;
-    // Pro: one row per thing due today, for tap-twice check-off (rowsFor: the day they're for; a new day shows the list
+    // one row per thing due today (Pro: tap-twice check-off; Free: the first one, read-only) (rowsFor: the day they're for; a new day shows the list
     // without check-off until Siphon writes new rows)
     let rows = [];
-    try { if (pro && card.widgetRows) rows = card.widgetRows().slice(0, 40); } catch (e) { rows = []; }
+    try { if (card.widgetRows) rows = card.widgetRows().slice(0, 40); } catch (e) { rows = []; } // Free shows the first one
     try {
       await P.Filesystem.writeFile({ path: "widget/widget.json", directory: "DATA", encoding: "utf8", recursive: true, data: JSON.stringify({ made: Date.now(), pro, until, days, rowsFor: ymdOf(new Date()), rows }) });
       if (P.SiphonWidget && P.SiphonWidget.refresh) await P.SiphonWidget.refresh();

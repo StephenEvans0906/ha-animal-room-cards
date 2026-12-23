@@ -780,26 +780,32 @@ class FishRoomCard extends RoomCardBase {
   // off on the widget (tap twice); Siphon logs it when it next opens (widgetLog), the same entry the tank's button makes.
   // A row with `open` (a water test, which needs its values) opens that tank instead.
   widgetRows() {
+    // each row: key, tank (id), kind (wc/feed/gear/dose/test: the widget's icon), title (the task), sub (the tank),
+    // late (days overdue, 0 when due today), text (one line, for older widgets and tests), and log or open
     const { tanks } = this._model(), today = todayStr(), out = [];
-    const late = (left) => (left != null && left < 0 ? ` · Overdue ${-left}d` : "");
+    const lateOf = (left) => (left != null && left < 0 ? -left : 0);
+    const VERB = { Cleaned: "Clean", Refilled: "Refill", Replaced: "Replace", Changed: "Change", Checked: "Check", Serviced: "Service" };
+    const add = (r) => { r.sub = titleName(r.sub); r.text = `${r.sub} · ${r.title}${r.late ? ` · Overdue ${r.late}d` : ""}`; out.push(r); };
     for (const t of tanks.filter((x) => !x.archived && !x.planned && x.id)) {
       if (t.nextWc && t.nextWc <= today) {
         const pct = t.lastWc && +t.lastWc._d.pct > 0 && +t.lastWc._d.pct <= 100 ? +t.lastWc._d.pct : 30;
-        out.push({ key: `wc|${t.id}`, tank: t.id, text: `${t.name} · ${pct}% Water Change${late(daysBetween(today, t.nextWc))}`, log: { type: "wc", pct } });
+        add({ key: `wc|${t.id}`, tank: t.id, kind: "wc", title: `${pct}% Water Change`, sub: t.name, late: lateOf(daysBetween(today, t.nextWc)), log: { type: "wc", pct } });
       }
-      if (t.feedDays && ["due", "late"].includes(t.feedStatus)) out.push({ key: `feed|${t.id}`, tank: t.id, text: `${t.name} · Feed`, log: { type: "feed", ...(t.food ? { what: t.food } : {}) } });
+      if (t.feedDays && ["due", "late"].includes(t.feedStatus)) add({ key: `feed|${t.id}`, tank: t.id, kind: "feed", title: t.food ? `Feed ${titleName(t.food)}` : "Feed", sub: t.name, late: 0, log: { type: "feed", ...(t.food ? { what: t.food } : {}) } });
       (t.gearDue || []).forEach((g) => {
         const act = (g.acts || []).filter(Boolean)[0] || "Cleaned";
-        out.push({ key: `gear|${t.id}|${nameKey(g.name)}`, tank: t.id, text: `${t.name} · ${g.name}: ${act}${late(g.left)}`, log: { type: "filter", what: g.name, extra: { act } } });
+        const gn = titleName(g.name), title = act === "Bulb Changed" ? `Change ${gn} Bulb` : VERB[act] ? `${VERB[act]} ${gn}` : gn;
+        add({ key: `gear|${t.id}|${nameKey(g.name)}`, tank: t.id, kind: "gear", title, sub: t.name, late: lateOf(g.left), log: { type: "filter", what: g.name, extra: { act } } });
       });
       (t.doseDue || []).forEach((x) => {
         const d = { type: "dose", what: x.what };
         if (x.amount != null) { d.extra = { amount: x.amount, ...(x.unit ? { unit: x.unit } : {}) }; d.detail = ` · ${fmtNum(x.amount)}${x.unit ? ` ${x.unit}` : ""}`; }
-        out.push({ key: `dose|${t.id}|${nameKey(x.what)}`, tank: t.id, text: `${t.name} · ${x.what} Dose${late(x.left)}`, log: d });
+        add({ key: `dose|${t.id}|${nameKey(x.what)}`, tank: t.id, kind: "dose", title: `Dose ${titleName(x.what)}${x.amount != null ? ` · ${fmtNum(x.amount)}${x.unit ? ` ${x.unit}` : ""}` : ""}`, sub: t.name, late: lateOf(x.left), log: d });
       });
-      if (t.testInfo && (t.testInfo.due || t.testInfo.late)) out.push({ key: `test|${t.id}`, tank: t.id, text: `${t.name} · Water Test${late(t.testInfo.left)}`, open: "test" });
+      if (t.testInfo && (t.testInfo.due || t.testInfo.late)) add({ key: `test|${t.id}`, tank: t.id, kind: "test", title: "Water Test", sub: t.name, late: lateOf(t.testInfo.left), open: "test" });
     }
-    return out;
+    // most overdue first, then by tank
+    return out.sort((a, b) => b.late - a.late || a.sub.localeCompare(b.sub));
   }
   // A widget row that opens a tank (the app): that tank's popup, on the water test form for a test row.
   widgetOpen(tankId, form) {
@@ -3151,7 +3157,7 @@ class FishRoomCard extends RoomCardBase {
       // archived: says so, with Unarchive up top instead of the log buttons; planned: a Start button
       const quickHtml = t.archived ? `<div class="banner">🗄️ Archived. Its history is kept.</div>${t.archivedWhy === "limit" ? `<div class="muted small">Archived: Past The Free Limit Of ${this._freeTanks()} Tanks (Siphon Free)</div>` : ""}<button class="primary wide" id="archbtn" data-unarch="1">♻️ Unarchive</button>`
         : t.planned ? `<button class="primary wide" data-start="1" ${busy ? "disabled" : ""}>▶️ Start This Tank</button>`
-        : `<div class="quick three">${[20, 30, 50].map((p) => `<button class="qb" data-wc="${p}" aria-label="${p}% WC, Water Change" ${busy ? "disabled" : ""}>💧 ${p}% WC</button>`).join("")}</div>
+        : `<div class="quick three">${[10, 30, 50].map((p) => `<button class="qb" data-wc="${p}" aria-label="${p}% WC, Water Change" ${busy ? "disabled" : ""}>💧 ${p}% WC</button>`).join("")}</div>
         <div class="quick three"><button class="qb" data-feed="1" ${busy ? "disabled" : ""}>🍽️ Fed</button><button class="qb" data-test="1">📊 Test</button><button class="qb" data-ft="filter" ${busy ? "disabled" : ""}>🧽 Filter</button>${actPl.length ? `<button class="qb" data-trimform="1">✂️ Trim</button>` : `<button class="qb" data-ft="trim" ${busy ? "disabled" : ""}>✂️ Trim</button>`}<button class="qb" data-treat="1">💊 Treat</button>${t.doses.map((d, i) => `<button class="qb" data-dose="${i}" aria-label="Dosed ${esc(d.what)}" ${busy ? "disabled" : ""}><span class="qbt">🧪 ${esc(d.what)}</span></button>`).join("")}${t.doses.length ? "" : `<button class="qb" data-doseform="1">🧪 Dosed</button>`}${molters.map((w) => `<button class="qb" data-molt="${esc(w)}" aria-label="${esc(w)} Molted" ${busy ? "disabled" : ""}><span class="qbt">🦐 ${molters.length === 1 ? "Molted" : esc(w)}</span></button>`).join("")}</div>${treatHtml}`;
       const statusHtml = `<div class="kv"><span>Last Water Change</span><span>${t.lastWc ? `${pretty(t.lastWc._d.date)}${t.lastWc._d.pct ? ` · ${esc(t.lastWc._d.pct)}%` : ""}` : "—"}</span></div>
         <div class="kv"><span>Last Filter Clean</span><span>${t.filterLast ? `${pretty(t.filterLast.date)}${t.filterLast.what ? ` · ${esc(t.filterLast.what)}` : ""}` : "—"}</span></div>

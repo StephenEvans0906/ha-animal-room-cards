@@ -27,9 +27,13 @@ public class SiphonWidgetService extends RemoteViewsService {
         @Override public void onCreate() {}
         @Override public void onDestroy() {}
 
+        boolean pro = false;
+
         @Override
         public void onDataSetChanged() {
-            rows = SiphonWidget.rows(SiphonWidget.read(ctx));
+            JSONObject j = SiphonWidget.read(ctx);
+            pro = j != null && j.optBoolean("pro", false);
+            rows = SiphonWidget.rows(j);
             queue = SiphonWidget.queue(ctx);
             SharedPreferences p = SiphonWidget.prefs(ctx);
             armed = p.getString("armed", "");
@@ -38,6 +42,17 @@ public class SiphonWidgetService extends RemoteViewsService {
 
         @Override public int getCount() { return rows.size(); }
 
+        static String icon(String kind) {
+            switch (kind) {
+                case "wc": return "💧";
+                case "feed": return "🍽️";
+                case "gear": return "🔧";
+                case "dose": return "🧪";
+                case "test": return "📊";
+                default: return "✅";
+            }
+        }
+
         @Override
         public RemoteViews getViewAt(int i) {
             RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_row);
@@ -45,12 +60,28 @@ public class SiphonWidgetService extends RemoteViewsService {
             JSONObject r = rows.get(i);
             String key = r.optString("key");
             boolean open = !r.optString("open").isEmpty();
-            boolean done = SiphonWidget.queued(queue, key);
-            boolean arm = !done && !open && key.equals(armed) && System.currentTimeMillis() - armedAt <= SiphonWidget.ARM_MS;
-            v.setTextViewText(R.id.r_text, r.optString("text"));
-            String side = done ? "✓ Logged · Tap To Undo" : arm ? "Tap Again To Log" : open ? "Open ›" : "✓";
-            v.setTextViewText(R.id.r_side, side);
-            v.setInt(R.id.r_root, "setBackgroundResource", done ? R.drawable.widget_row_done : arm ? R.drawable.widget_row_arm : R.drawable.widget_row);
+            boolean done = pro && SiphonWidget.queued(queue, key);
+            boolean arm = pro && !done && !open && key.equals(armed) && System.currentTimeMillis() - armedAt <= SiphonWidget.ARM_MS;
+            String title = r.optString("title", r.optString("text")), sub = r.optString("sub", "");
+            int late = r.optInt("late", 0);
+            v.setTextViewText(R.id.r_icon, icon(r.optString("kind")));
+            v.setTextViewText(R.id.r_title, title);
+            v.setTextColor(R.id.r_title, done ? 0xFF7F9AA1 : 0xFFFFFFFF);
+            if (done) { v.setTextViewText(R.id.r_sub, "Logged · Tap To Undo"); v.setTextColor(R.id.r_sub, 0xFF5FD39B); }
+            else if (arm) { v.setTextViewText(R.id.r_sub, "Tap Again To Log"); v.setTextColor(R.id.r_sub, 0xFFF2B14C); }
+            else { v.setTextViewText(R.id.r_sub, sub); v.setTextColor(R.id.r_sub, 0xFF93AEB5); }
+            boolean showLate = late > 0 && !done && !arm;
+            v.setTextViewText(R.id.r_late, "· " + late + "d Overdue");
+            v.setViewVisibility(R.id.r_late, showLate ? android.view.View.VISIBLE : android.view.View.GONE);
+            // the round check: an empty ring, amber once armed, green with a tick once logged; a test row shows ›
+            v.setViewVisibility(R.id.r_check, pro ? android.view.View.VISIBLE : android.view.View.GONE);
+            if (open) { v.setInt(R.id.r_check, "setBackgroundResource", 0); v.setTextViewText(R.id.r_check, "›"); v.setTextColor(R.id.r_check, 0xFF6FD3C5); }
+            else {
+                v.setInt(R.id.r_check, "setBackgroundResource", done ? R.drawable.widget_check_done : arm ? R.drawable.widget_check_arm : R.drawable.widget_check);
+                v.setTextViewText(R.id.r_check, done ? "✓" : "");
+                v.setTextColor(R.id.r_check, 0xFFFFFFFF);
+            }
+            v.setViewVisibility(R.id.r_div, i == rows.size() - 1 ? android.view.View.GONE : android.view.View.VISIBLE);
             v.setOnClickFillInIntent(R.id.r_root, new Intent().putExtra("key", key));
             return v;
         }
