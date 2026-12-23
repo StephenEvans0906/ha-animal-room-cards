@@ -294,6 +294,8 @@
     $("moreexport").addEventListener("click", () => { navGo("tanks"); if (card) { Object.assign(card._state, { open: null, modal: "export" }); card._render(); moreBack = { grp: "backup", modal: "export" }; } });
     navFit();
     window.addEventListener("resize", navFit);
+    window.addEventListener("orientationchange", navFit); // (and a phone unfolding: no size is kept from before)
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", navFit);
     // (and whenever the bar itself changes height: Android's bottom inset can arrive after the first draw, and text size)
     if (window.ResizeObserver) new ResizeObserver(() => navFit()).observe($("appnav"), { box: "border-box" });
   }
@@ -1205,6 +1207,8 @@
   const probAway = () => { if (PR) PR.setAlive(window.localStorage, false); if (probLog) probLog.save(); };
   document.addEventListener("visibilitychange", () => { if (document.hidden) probAway(); else probAlive(); });
   window.addEventListener("pagehide", probAway);
+  // (Android pausing the app, e.g. the Activity going away for a fold or a restart, is put away, not a crash; resume shows again)
+  if (native && P.App && P.App.addListener) { P.App.addListener("pause", probAway); P.App.addListener("resume", probAlive); }
   let probStarted = false;
   async function probStart() {
     if (!probLog || probStarted) return;
