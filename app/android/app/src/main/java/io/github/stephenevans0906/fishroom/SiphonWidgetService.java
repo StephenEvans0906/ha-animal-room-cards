@@ -55,6 +55,15 @@ public class SiphonWidgetService extends RemoteViewsService {
 
         @Override
         public RemoteViews getViewAt(int i) {
+            // a row that can't be drawn shows its plain text instead of leaving the list on "Loading..."
+            try { return row(i); } catch (Exception e) {
+                RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_row);
+                v.setTextViewText(R.id.r_title, i >= 0 && i < rows.size() ? rows.get(i).optString("text") : "");
+                return v;
+            }
+        }
+
+        RemoteViews row(int i) {
             RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_row);
             if (i < 0 || i >= rows.size()) return v;
             JSONObject r = rows.get(i);
@@ -86,7 +95,8 @@ public class SiphonWidgetService extends RemoteViewsService {
             return v;
         }
 
-        @Override public RemoteViews getLoadingView() { return null; }
+        // while a row loads: an empty row, not Android's "Loading..." text
+        @Override public RemoteViews getLoadingView() { return new RemoteViews(ctx.getPackageName(), R.layout.widget_row); }
         @Override public int getViewTypeCount() { return 1; }
         @Override public long getItemId(int i) { return i; }
         @Override public boolean hasStableIds() { return false; }

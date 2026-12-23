@@ -92,6 +92,12 @@ const ymd = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0
   const man = read("app/android/app/src/main/AndroidManifest.xml");
   assert.ok(/<receiver android:name="\.SiphonWidget"[\s\S]*APPWIDGET_UPDATE[\s\S]*@xml\/siphon_widget_info/.test(man), "widget receiver in the manifest");
   assert.ok(/\.SiphonWidgetService" android:permission="android.permission.BIND_REMOTEVIEWS"/.test(man) && /\.WidgetTapActivity"/.test(man), "row service and tap screen in the manifest");
+  // widget layouts may only use the views RemoteViews allows (a plain View leaves the list on "Loading..." for good)
+  const OK = new Set(["FrameLayout", "LinearLayout", "RelativeLayout", "GridLayout", "TextView", "ImageView", "ImageButton", "Button", "ListView", "GridView", "StackView", "AdapterViewFlipper", "ViewFlipper", "ProgressBar", "Chronometer", "AnalogClock", "ViewStub"]);
+  for (const f of ["widget_siphon.xml", "widget_row.xml"]) {
+    const x = read(`app/android/app/src/main/res/layout/${f}`).replace(/<!--[\s\S]*?-->/g, "");
+    for (const m of x.matchAll(/<([A-Za-z.]+)[\s>]/g)) assert.ok(OK.has(m[1]), `${f}: <${m[1]}> can't be used in a widget`);
+  }
   // Android resources: an unescaped apostrophe fails the build
   for (const f of ["res/values/strings.xml", "res/layout/widget_siphon.xml", "res/layout/widget_row.xml"]) { const x = read(`app/android/app/src/main/${f}`); assert.ok(!/[^\\]'/.test(x.replace(/<\?xml[^>]*>/, "").replace(/<!--[\s\S]*?-->/g, "")), `no unescaped apostrophe in ${f}`); }
   const main = read("app/android/app/src/main/java/io/github/stephenevans0906/fishroom/MainActivity.java");

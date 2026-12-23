@@ -70,7 +70,8 @@
             android:textSize="15sp"
             android:fontFamily="sans-serif-medium" />
     </LinearLayout>
-    <View
+    <!-- a FrameLayout, not a plain View: widgets may only use the views RemoteViews allows -->
+    <FrameLayout
         android:id="@+id/r_div"
         android:layout_width="match_parent"
         android:layout_height="1dp"
