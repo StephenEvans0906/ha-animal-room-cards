@@ -1,11 +1,12 @@
 name: pages
-# Publishes site/ (the app's sign-in page and privacy page) to GitHub Pages:
+# Publishes site/ (the Siphon website, the app's sign-in page and privacy page) to GitHub Pages:
 # https://stephenevans0906.github.io/ha-animal-room-cards/
+# scripts/site-build.js copies site/ to _site/ and picks the Google Play button from site/config.json (playLive).
 # Needs Pages turned on once: repo Settings -> Pages -> Source: GitHub Actions.
 on:
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/pages.yml"]
+    paths: ["site/**", "scripts/site-build.js", ".github/workflows/pages.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,8 +26,10 @@ jobs:
       - uses: actions/configure-pages@v6
         with:
           enablement: true
+      - name: Build the site (Google Play button from site/config.json)
+        run: node scripts/site-build.js site _site
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: site
+          path: _site
       - id: deploy
         uses: actions/deploy-pages@v5

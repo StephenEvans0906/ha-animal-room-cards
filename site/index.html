@@ -1,3 +1,249 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=app/"><title>Siphon</title></head>
-<body><a href="app/">Siphon</a></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Siphon: Aquarium & Fish Tank Log for Android</title>
+<meta name="description" content="Log water changes, tests, livestock and sales for every tank in your fish room. Everything stays on your phone: no account, no ads.">
+<link rel="canonical" href="https://stephenevans0906.github.io/ha-animal-room-cards/">
+<meta name="theme-color" content="#0F1E26">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Siphon">
+<meta property="og:title" content="Siphon: Aquarium & Fish Tank Log for Android">
+<meta property="og:description" content="Log water changes, tests, livestock and sales for every tank in your fish room. Everything stays on your phone: no account, no ads.">
+<meta property="og:url" content="https://stephenevans0906.github.io/ha-animal-room-cards/">
+<meta property="og:image" content="https://stephenevans0906.github.io/ha-animal-room-cards/img/og-image.jpg">
+<meta property="og:image:width" content="1024">
+<meta property="og:image:height" content="500">
+<meta property="og:image:alt" content="The Siphon app icon, a teal fish, beside the words Siphon: Aquarium &amp; Fish Tank Log">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Siphon: Aquarium & Fish Tank Log for Android">
+<meta name="twitter:description" content="Log water changes, tests, livestock and sales for every tank in your fish room. Everything stays on your phone: no account, no ads.">
+<meta name="twitter:image" content="https://stephenevans0906.github.io/ha-animal-room-cards/img/og-image.jpg">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<script>try{var t=localStorage.getItem("siphon-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="assets/site.css">
+<script defer src="assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip To Content</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="assets/icon-192.png" width="34" height="34" alt=""> Siphon</a>
+    <nav class="nav" aria-label="Main">
+      <a href="./" aria-current="page">Home</a>
+      <a href="help/">Help</a>
+      <a href="changelog/">What's New</a>
+      <a href="press/">Press Kit</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Switch Theme" hidden><svg class="moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.7 14.6A8.5 8.5 0 0 1 9.4 3.3a.6.6 0 0 0-.8-.7A9.5 9.5 0 1 0 21.4 15.4a.6.6 0 0 0-.7-.8z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></g></svg></button>
+  </div>
+</header>
+<main id="main">
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap">
+    <div>
+      <img class="hero-icon" src="img/icon-256.webp" width="96" height="96" alt="Siphon app icon: a teal fish blowing bubbles">
+      <span class="eyebrow">For Aquariums, Shrimp Racks And Fish Rooms</span>
+      <h1 id="hero-title">Your Fish Room, Sorted.</h1>
+      <p class="lede">Siphon logs water changes, tests, livestock and sales for every tank in your fish room, and tells you what's due today.</p>
+      <div class="cta-row">
+        <!--play--><span class="play soon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5z"/></svg><span><small>Coming Soon To</small><strong>Google Play</strong></span></span><template data-play-live><a class="play" href="https://play.google.com/store/apps/details?id=app.siphon.tanks"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5z"/></svg><span><small>Get It On</small><strong>Google Play</strong></span></a></template><!--/play-->
+        <a class="btn btn-ghost" href="#screens">See It In Action</a>
+      </div>
+      <ul class="trust">
+        <li>Free For 3 Tanks</li>
+        <li>No Account</li>
+        <li>No Ads</li>
+        <li>Your Data Stays On Your Phone</li>
+      </ul>
+    </div>
+    <img class="hero-shot" src="img/hero-phone.webp" width="540" height="820" fetchpriority="high" alt="The Siphon main page: tank tiles for a planted, community, quarantine and betta tank, each showing days to the next water change, livestock and alerts such as KH Falling.">
+  </div>
+</section>
+
+<section id="screens" class="alt" aria-labelledby="screens-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="screens-title">A Look Inside</h2>
+      <p>Real screens from the app, with made-up tanks.</p>
+    </div>
+    <div class="carousel" data-carousel>
+      <div class="track" tabindex="0" role="region" aria-label="Screenshots, scroll sideways or use the arrow keys">
+        <figure><img src="img/shots/1-tanks.webp" width="540" height="960" loading="lazy" decoding="async" alt="Every Tank At A Glance: The Siphon main page: tank tiles for a planted, community, quarantine and betta tank, each showing days to the next water change, livestock and alerts such as KH Falling."></figure>
+        <figure><img src="img/shots/2-widget.webp" width="540" height="960" loading="lazy" decoding="async" alt="Tick Off Today From Your Home Screen: A phone home screen with the Siphon Today widget: a 50% water change ticked off as logged, and feedings for three tanks still to do."></figure>
+        <figure><img src="img/shots/3-water-tests.webp" width="540" height="960" loading="lazy" decoding="async" alt="Know When Your Water Needs A Change: A tank's water tests: a KH Falling warning, an insight saying nitrate rises about 1.3 ppm a day and a water change every 9 days keeps it below 20 ppm, values with their targets, and a nitrate graph."></figure>
+        <figure><img src="img/shots/4-water-change.webp" width="540" height="960" loading="lazy" decoding="async" alt="Log A Water Change In One Tap: The Betta Tank popup with one-tap buttons for 10, 30 and 50 percent water changes, Fed, Test, Filter, Trim, Treat and Dosed, and a Logged message with an Undo button."></figure>
+        <figure><img src="img/shots/5-livestock.webp" width="540" height="960" loading="lazy" decoding="async" alt="Know What's In Every Tank: A quarantine tank's livestock, Kuhli Loaches and Cherry Barbs, each with its own quarantine countdown, above the tank's water tests and equipment."></figure>
+        <figure><img src="img/shots/6-treatments.webp" width="540" height="960" loading="lazy" decoding="async" alt="Treatments, Day By Day: The Community Tank on an Ich Medicine course at Day 4 Of 10, marked Dosed Today, with an End Course button."></figure>
+        <figure><img src="img/shots/7-maintenance.webp" width="540" height="960" loading="lazy" decoding="async" alt="Never Miss Maintenance: Equipment with cleaning schedules: canister filter, heater, CO2 cylinder and LED light, each with Cleaned, Checked or Refilled buttons."></figure>
+        <figure><img src="img/shots/8-money.webp" width="540" height="960" loading="lazy" decoding="async" alt="Know What The Hobby Costs: The Money page for December 2026: money in, spent and net, a bar chart by month, and a breakdown by category."></figure>
+      </div>
+      <div class="car-btns" hidden>
+        <button class="car-btn" type="button" data-prev aria-label="Previous Screenshot"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="car-btn" type="button" data-next aria-label="Next Screenshot"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features" aria-labelledby="features-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="features-title">Everything The Fish Room Needs</h2>
+      <p>From a single betta to a wall of shrimp racks. Features marked <span class="pro-tag">PRO</span> come with Siphon Pro.</p>
+    </div>
+    <div class="features">
+      <article class="feature">
+        <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10c3 1.5 6-1.5 9 0s6 1.5 9 0"/></g></svg></div>
+        <h3>For Every Tank</h3>
+        <ul>
+          <li>One-tap logs: water changes, feeding, filter cleans, trims and doses</li>
+          <li>Days since the last water change on every tank, with optional phone reminders when one is due <span class="pro-tag">PRO</span></li>
+          <li>Water test results with targets, out-of-range warnings and a graph per value</li>
+          <li>Warnings when KH, pH or GH keeps falling, or pH or temperature swings between tests</li>
+          <li>Water insights: how fast nitrate builds after a water change, when it reaches your target, and how often to change water to stay under it <span class="pro-tag">PRO</span></li>
+          <li>Equipment with cleaning schedules: canisters, sponges, CO2, wavemakers</li>
+          <li>Size by volume (gallons or liters) and dimensions, with the volume worked out for you</li>
+        </ul>
+      </article>
+      <article class="feature">
+        <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 12c3-4.5 8-6 12-3l5-3v12l-5-3c-4 3-9 1.5-12-3z"/></g><circle cx="8" cy="11" r="1.2" fill="currentColor"/></svg></div>
+        <h3>Livestock That Stays Right</h3>
+        <ul>
+          <li>Counts that follow what you log: added, born, sold, lost, recounted</li>
+          <li>Shrimp colony estimates from your last count</li>
+          <li>Molts, berried females and breeding notes</li>
+          <li>Undo or delete entries: the counts follow, and when a later count sets the number, it says so</li>
+        </ul>
+      </article>
+      <article class="feature">
+        <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3"/></g></svg></div>
+        <h3>On Your Home Screen</h3>
+        <ul>
+          <li>A Today widget with every water change, feeding, dose and filter clean that's due</li>
+          <li>Tick tasks off right on the widget: tap once, tap again to log, tap again to undo <span class="pro-tag">PRO</span></li>
+        </ul>
+      </article>
+      <article class="feature">
+        <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></g></svg></div>
+        <h3>Your Data Stays Yours</h3>
+        <ul>
+          <li>Everything is kept on your phone. No account, no ads, no tracking</li>
+          <li>Back up and restore with one file; export spreadsheets (CSV) for Excel or Sheets</li>
+        </ul>
+      </article>
+      <article class="feature">
+        <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19C5 10 10 5 20 4c0 10-5 15-14 15z"/><path d="M5 19l8-8"/></g></svg></div>
+        <h3>Photos, Plants And Care</h3>
+        <ul>
+          <li>Add photos to a tank, a livestock row or a plant, and see them in a viewer</li>
+          <li>A plant list and tank map, quarantine countdowns and treatment courses</li>
+          <li>Supplies with low-stock flags, and Search across tanks, livestock, plants and notes</li>
+        </ul>
+      </article>
+      <article class="feature">
+        <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.8 0-3 .9-3 2s1 1.7 3 2 3 1 3 2.1-1.3 1.9-3 1.9c-1.5 0-2.6-.6-3-1.6M12 6.5v11"/></g></svg></div>
+        <h3>Sales And Spending (Optional)</h3>
+        <ul>
+          <li>Purchases and sales by tank and category for this year (past years with Siphon Pro)</li>
+          <li>Buyers, net, and what each tank has cost and earned</li>
+          <li>Stays a small Money line until you sell something</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" class="alt" aria-labelledby="pricing-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="pricing-title">Free, With An Optional Siphon Pro</h2>
+      <p>Siphon Free is the whole app for up to 3 tanks. Siphon Pro is one payment through Google Play: no subscription, yours to keep.</p>
+    </div>
+    <div class="plans">
+      <div class="plan">
+        <h3>Siphon Free</h3>
+        <div class="price">$0</div>
+        <p class="muted">Up to 3 active tanks, this year in Money, and every log, test, count and backup tool.</p>
+      </div>
+      <div class="plan pro">
+        <h3>Siphon Pro <span class="pro-tag">PRO</span></h3>
+        <div class="price">$6.99 <small>one time</small></div>
+        <p class="muted">Unlimited tanks, widget tick-off, water insights, phone reminders and past years in Money.</p>
+      </div>
+    </div>
+    <div class="table-scroll" role="region" aria-label="Free and Pro compared" tabindex="0">
+      <table class="compare">
+        <caption class="sr-only">What Siphon Free and Siphon Pro include</caption>
+        <thead><tr><th scope="col">Feature</th><th scope="col">Free</th><th scope="col">Pro</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Active tanks</th><td>Up to 3</td><td>Unlimited</td></tr>
+          <tr><th scope="row">One-tap logs, water tests, targets and graphs</th><td><span class="yes" aria-hidden="true">✓</span><span class="sr-only">Included</span></td><td><span class="yes" aria-hidden="true">✓</span><span class="sr-only">Included</span></td></tr>
+          <tr><th scope="row">Falling, rising and swing warnings</th><td><span class="yes" aria-hidden="true">✓</span><span class="sr-only">Included</span></td><td><span class="yes" aria-hidden="true">✓</span><span class="sr-only">Included</span></td></tr>
+          <tr><th scope="row">Livestock counts, photos, plants, treatments and supplies</th><td><span class="yes" aria-hidden="true">✓</span><span class="sr-only">Included</span></td><td><span class="yes" aria-hidden="true">✓</span><span class="sr-only">Included</span></td></tr>
+          <tr><th scope="row">Today widget on the home screen</th><td><span class="yes" aria-hidden="true">✓</span><span class="sr-only">Included</span></td><td><span class="yes" aria-hidden="true">✓</span><span class="sr-only">Included</span></td></tr>
+          <tr><th scope="row">Tick tasks off on the widget</th><td><span class="no" aria-hidden="true">–</span><span class="sr-only">Not included</span></td><td><span class="yes" aria-hidden="true">✓</span><span class="sr-only">Included</span></td></tr>
+          <tr><th scope="row">Water insights (when to change water)</th><td><span class="no" aria-hidden="true">–</span><span class="sr-only">Not included</span></td><td><span class="yes" aria-hidden="true">✓</span><span class="sr-only">Included</span></td></tr>
+          <tr><th scope="row">Phone reminders when something is due</th><td><span class="no" aria-hidden="true">–</span><span class="sr-only">Not included</span></td><td><span class="yes" aria-hidden="true">✓</span><span class="sr-only">Included</span></td></tr>
+          <tr><th scope="row">Money: this year and last month</th><td><span class="yes" aria-hidden="true">✓</span><span class="sr-only">Included</span></td><td><span class="yes" aria-hidden="true">✓</span><span class="sr-only">Included</span></td></tr>
+          <tr><th scope="row">Money: past years and All Time</th><td><span class="no" aria-hidden="true">–</span><span class="sr-only">Not included</span></td><td><span class="yes" aria-hidden="true">✓</span><span class="sr-only">Included</span></td></tr>
+          <tr><th scope="row">Backup, restore and spreadsheet export</th><td><span class="yes" aria-hidden="true">✓</span><span class="sr-only">Included</span></td><td><span class="yes" aria-hidden="true">✓</span><span class="sr-only">Included</span></td></tr>
+          <tr><th scope="row">Ads, account or tracking</th><td>None</td><td>None</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="margin-top:16px">Price shown in US dollars; Google Play shows the price in your own currency. Nothing is ever deleted when you go past the free limit: extra tanks are archived and come back with Siphon Pro. <a href="help/#pro">More About Siphon Pro</a></p>
+  </div>
+</section>
+
+<section id="privacy" aria-labelledby="privacy-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="privacy-title">Your Fish Room Stays On Your Phone</h2>
+      <p>Siphon has no servers that hold your data. There's nothing to sign up for and nothing watching what you do.</p>
+    </div>
+    <div class="promise">
+      <div><h3>No Account</h3><p>Open the app and start logging. No email, no password.</p></div>
+      <div><h3>No Ads, No Tracking</h3><p>No analytics, no ad networks, no data sold or shared. This website has none either.</p></div>
+      <div><h3>On Your Phone</h3><p>Tanks, logs, photos and money are kept in the app's private storage. If Android's own backup is on, Android may also keep a copy in your Google account.</p></div>
+      <div><h3>Yours To Take</h3><p>Back up to one file, or export spreadsheets, whenever you like.</p></div>
+    </div>
+    <p style="margin-top:22px"><a class="more-link" href="privacy.html">Read The Privacy Policy</a></p>
+  </div>
+</section>
+
+<section class="final alt" aria-labelledby="final-title">
+  <div class="wrap narrow">
+    <img src="img/icon-256.webp" width="84" height="84" alt="" loading="lazy">
+    <h2 id="final-title">Made By A Fish Keeper</h2>
+    <p class="muted">Built by someone with a room full of shrimp racks, for anyone with more than one tank.</p>
+    <div class="cta-row">
+      <!--play--><span class="play soon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5z"/></svg><span><small>Coming Soon To</small><strong>Google Play</strong></span></span><template data-play-live><a class="play" href="https://play.google.com/store/apps/details?id=app.siphon.tanks"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5z"/></svg><span><small>Get It On</small><strong>Google Play</strong></span></a></template><!--/play-->
+      <a class="btn btn-ghost" href="help/">Read The Help Guide</a>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div>
+      <p><strong>Siphon</strong>: Aquarium &amp; Fish Tank Log for Android.<br>Made by a fish keeper. No account, no ads, no tracking.</p>
+      <p><a href="mailto:siphon.app.help@gmail.com">siphon.app.help@gmail.com</a></p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="./">Home</a>
+      <a href="help/">Help</a>
+      <a href="changelog/">What's New</a>
+      <a href="press/">Press Kit</a>
+      <a href="privacy.html">Privacy Policy</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

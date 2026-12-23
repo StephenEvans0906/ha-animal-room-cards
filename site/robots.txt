@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://stephenevans0906.github.io/ha-animal-room-cards/sitemap.xml
