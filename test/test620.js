@@ -55,6 +55,17 @@ const $ = (el, s) => el.shadowRoot.querySelector(s), $$ = (el, s) => [...el.shad
   assert.strictEqual($$(kc, ".chore").length, 2); assert.ok(!$(kc, ".yay")); $(kc, "[data-chore='b']").click(); await wait();
   assert.deepStrictEqual(JSON.parse(JSON.stringify(upd)), [{ entity_id: "todo.c", item: "b", status: "completed" }]); assert.ok($(kc, ".yay"), "all done is celebrated");
 
+  // Scenes react to taps and follow the chores
+  for (const [theme, half, full] of [["dino", "[data-pet='wiggle'] path[stroke]", "[data-pet='hop']"], ["popstar", ".beam", ".glit"]]) {
+    const its = [{ uid: "a", summary: "A", status: "completed" }, { uid: "b", summary: "B", status: "needs_action" }];
+    const kt = await make("kid-lights-card", { ...cfg, theme, chores: "todo.c" }, { ...kh, callWS: async () => ({ items: its }) }); await wait();
+    assert.ok($(kt, half) && !$(kt, full) && !$(kt, ".art.show"), theme + " part way"); $(kt, "[data-chore='b']").click(); await wait(); assert.ok($(kt, full) && $(kt, ".art.show"), theme + " all done");
+    const before = upd.length;
+    for (const pet of $$(kt, "[data-pet]")) { const m = pet.dataset.pet.split(","); pet.dispatchEvent(new w.Event("click", { bubbles: true })); assert.ok(pet.classList.contains(m[0]), m[0]); }
+    if (theme === "popstar") { $$(kt, ".floor path")[4].dispatchEvent(new w.Event("click", { bubbles: true })); assert.strictEqual($$(kt, ".floor .lit").length, 30); }
+    assert.strictEqual(upd.length, before, "playing never touches the lights or chores");
+  }
+
   // Visitors filters
   const now = Math.floor(Date.now() / 1000);
   const visit = (desc, i) => ({ summary: "v", description: JSON.stringify({ t: now - i * 60, m: 3, n: 2, cams: "Carport", desc }) });

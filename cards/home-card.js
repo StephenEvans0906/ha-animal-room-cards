@@ -368,7 +368,7 @@ const TERRARIUM = () =>
   `<g opacity=".55">${frond(120, 180, 96, 90, 40, 62, 30, "#3c7650")}${frond(128, 180, 140, 84, 178, 48, 28, "#3c7650")}${frond(292, 180, 270, 100, 232, 78, 26, "#3c7650")}${frond(300, 180, 316, 88, 366, 60, 32, "#3c7650")}</g>` +
   `<path d="M0 168Q60 140 130 160T270 156T400 160V200H0Z" fill="#2f5a34"/>` +
   frond(338, 172, 330, 104, 288, 82, 26, "#2f7a45") + frond(344, 172, 360, 104, 398, 96, 28, "#37884d") + frond(341, 172, 346, 96, 344, 58, 24, "#3f9656") +
-  `<g class="plant" transform="translate(32 0)"></g>` +
+  `<g class="plant" transform="translate(40 0)"></g>` +
   `<path d="M0 178Q50 160 104 174T220 172T322 174T400 168V200H0Z" fill="#3f7a3a"/><g fill="#5c9a48"><ellipse cx="42" cy="176" rx="34" ry="9"/><ellipse cx="258" cy="178" rx="42" ry="9"/><ellipse cx="376" cy="176" rx="30" ry="9"/></g>` +
   `<g><path d="M268 178Q300 168 352 174Q360 182 352 189Q306 186 268 190Z" fill="#6f4c31"/><ellipse cx="268" cy="184" rx="5" ry="6.5" fill="#b98d5e"/><ellipse cx="268" cy="184" rx="2.6" ry="3.6" fill="#8c6440"/><path d="M284 180Q312 174 344 179M290 185Q316 181 340 184" stroke="#56391f" stroke-width="1.3" fill="none"/></g>` +
   `<g><path d="M66 180V166M78 181V172" stroke="#f3e6cd" stroke-width="4" stroke-linecap="round"/><path d="M55 167Q66 151 77 167Z" fill="#d9634c"/><path d="M71 173Q78 163 85 173Z" fill="#d9634c"/><g fill="#fbeee0"><circle cx="62" cy="163" r="1.6"/><circle cx="68" cy="159" r="1.7"/><circle cx="72" cy="164" r="1.2"/><circle cx="78" cy="169" r="1.2"/></g></g>` +
@@ -381,7 +381,7 @@ const plantSvg = (done, open) => {
   const n = Math.min(PLANT_LEAVES.length, done), h = 26 + n * 4;
   const leaves = PLANT_LEAVES.slice(0, n).map(([rot, k, up]) => `<path d="M200 168Q200 ${168 + up / 2} ${200 + rot / 3.2} ${168 + up}" stroke="#2f7a45" stroke-width="2.6" fill="none"/>` + monstera(200 + rot / 3.2, 168 + up, rot, k, "#49a862", "#8fd693", "leaf")).join("");
   const sprout = n ? "" : `<path d="M200 170V148" stroke="#5fb56f" stroke-width="3" stroke-linecap="round"/><path d="M200 150Q184 150 182 136Q198 135 200 150ZM200 152Q214 150 217 139Q203 137 200 152Z" fill="#7fce80"/>`;
-  const bloom = done && !open ? `<g class="leaf" transform="translate(200 ${168 - h - 34})"><path d="M0 34V4" stroke="#2f7a45" stroke-width="2.6"/><g fill="#f7b7c8">${[0, 72, 144, 216, 288].map((a) => `<ellipse cy="-9" rx="6" ry="9" transform="rotate(${a})"/>`).join("")}</g><circle r="4.5" fill="#f6d365"/></g>` : "";
+  const bloom = done && !open ? `<g class="leaf" transform="translate(200 ${168 - h - 34})"><path d="M0 ${h + 34}Q-5 ${(h + 34) / 2} 0 4" fill="none" stroke="#2f7a45" stroke-width="2.6"/><g fill="#f7b7c8">${[0, 72, 144, 216, 288].map((a) => `<ellipse cy="-9" rx="6" ry="9" transform="rotate(${a})"/>`).join("")}</g><circle r="4.5" fill="#f6d365"/></g>` : "";
   return leaves + sprout + bloom + `<path d="M182 166H218L213 186H187Z" fill="#c8714a"/><rect x="179" y="162" width="42" height="7" rx="2" fill="#dd8759"/>`;
 };
 
@@ -2434,6 +2434,7 @@ h2 > ha-icon { --mdc-icon-size: 18px; width: 18px; height: 18px; display: inline
 :host(.terrarium) { --bg: #0c1510; --surface: #14211a; --line: #263b2e; --text: #f0f4e8; --muted: #9db098; --good: #84cc7e; --on: #f3c969; --info: #8ccab4; background: linear-gradient(#0c1510, #0f1a13); }
 :host(.terrarium) :is(.chip, .t, .btn) { background: #101b15; }
 :host(.terrarium) .t:not(.on) .ico { background: #22352a; color: #a9c4a2; }
+:host(.terrarium) .ask-host { --card-background-color: var(--surface); --ha-card-background: var(--surface); --ha-card-border-radius: 18px; --divider-color: var(--line); --primary-color: var(--good); --text-primary-color: #0c1510; --secondary-background-color: #101b15; --primary-text-color: var(--text); --secondary-text-color: var(--muted); }
 :host(.terrarium) .track { background: #26392d; }
 :host(.terrarium) h2 { font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--text); }
 :host(.terrarium) .hero { background: radial-gradient(120% 140% at 0% 0%, #234632 0%, var(--surface) 62%); }
