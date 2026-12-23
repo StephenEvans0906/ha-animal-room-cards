@@ -12821,7 +12821,7 @@ Object.assign(FishRoomCard.prototype, {
   _fitHtml() {
     const s = this._state, f = s.fit || {}, t = this._model().tanks.find((x) => x.uid === f.tank && !x.broken), S = this._sp();
     const head = `<div class="overlay" id="ov"><div class="modal fitm" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">🛒 Will It Fit?</div><button class="x" id="close" aria-label="Close">✕</button></div>`;
-    if (!t || !S) return `${head}<div class="muted">That Tank Is Gone.</div></div></div>`;
+    if (!t || !S) return `${head}<div class="muted">That tank is gone.</div></div></div>`;
     const sp = f.sp ? S.byId(f.sp) : null, u = new Set((sp && sp.unc) || []), ab = (k) => (u.has(k) ? "About " : "");
     const facts = sp ? [sp.sz ? `Grows To ${ab("sz")}${fmtNum(sp.sz)} In` : "", sp.tank ? `Needs ${ab("tank")}${fmtNum(sp.tank)}+ Gal` : "", +sp.school > 1 ? `Groups Of ${ab("school")}${sp.school}+` : "", { peaceful: "Peaceful", "semi-aggressive": "Semi-Aggressive", aggressive: "Aggressive" }[sp.temp] || "", sp.care ? `${sp.care} Care` : ""].filter(Boolean) : [];
     const body = sp ? `<div class="fitpick"><span class="fitpn"><b>${esc(sp.n)}</b><br><i class="muted small">${esc(sp.sci || "")}</i><span class="fitfacts">${facts.map((x) => `<span class="fitfact">${esc(x)}</span>`).join("")}</span></span><button type="button" class="link" id="fitchg">Change</button></div>
