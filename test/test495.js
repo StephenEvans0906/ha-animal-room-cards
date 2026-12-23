@@ -15,7 +15,8 @@ require("../app/scripts/copy-card.js");
   for (const Z of (process.env.FF_SCALES || "100,200").split(",").map(Number)) {
     const h = await start({ width: 360, height: 640 });
     const { page } = h;
-    await page.addStyleTag({ content: `html{-webkit-text-size-adjust:${Z}%;text-size-adjust:${Z}%}` }); await h.wait(500);
+    // (FF_FONT: another font, e.g. "DejaVu Sans" as on GitHub's machines, where Inter isn't installed)
+    await page.addStyleTag({ content: `html{-webkit-text-size-adjust:${Z}%;text-size-adjust:${Z}%}${process.env.FF_FONT ? `body{font-family:"${process.env.FF_FONT}" !important}` : ""}` }); await h.wait(500);
     const look = async (label) => {
       bad.push(...(await h.layout(`${Z}% ${label}`)));
       const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

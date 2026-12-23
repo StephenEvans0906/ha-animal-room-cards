@@ -12002,9 +12002,8 @@ button.money, .money { background: linear-gradient(135deg, rgba(63,200,192,.10),
 .quick .qb .qbt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .quick.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .qwc { display: inline-block; }
-/* (First Five Minutes: at the biggest text sizes three-across has no room for "Water Change": its line goes smaller, never clipped) */
-.quick.three { container-type: inline-size; }
-@container (max-width: 24ch) { .quick.three .qwc + .qwc { font-size: .7em; } }
+/* (First Five Minutes: at the biggest text sizes three-across has no room for "Water Change": one per row, on one line) */
+@container (max-width: 24ch) { .quick.three { grid-template-columns: minmax(0, 1fr); } .quick.three .qb { padding: 10px 8px; } }
 .tstat.quiet { font-weight: 500; opacity: .7; }
 /* photos */
 .phrow { display: flex; align-items: center; gap: 8px; margin: 6px 0; flex-wrap: wrap; }
