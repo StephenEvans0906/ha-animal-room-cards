@@ -293,6 +293,27 @@ def nav_tab(name, timeout=30):
     return False
 
 
+def open_card(name, timeout=30):
+    """Taps a tank's card on the Tanks screen (Redesign B), scrolling the list until the card is clear of the top bar and
+    the bottom bar (a card low on the list sits under the bottom bar, where a tap would hit a tab)."""
+    end, h = time.time() + timeout, screen_h()
+    while time.time() < end:
+        nodes = screen() or []
+        hits = [n for t, n in nodes if t.startswith(name)]
+        ok = [n for n in hits if 0.15 * h < n.center()[1] < 0.8 * h]
+        if ok:
+            tap(ok[0])
+            time.sleep(1)
+            return True
+        y = min((n.center()[1] for n in hits), default=None)
+        if y is not None and y < 0.15 * h:
+            sh(f"input swipe 540 {int(0.35 * h)} 540 {int(0.65 * h)} 400")  # it's above: scroll back up
+        else:
+            sh(f"input swipe 540 {int(0.7 * h)} 540 {int(0.35 * h)} 400")
+        time.sleep(0.8)
+    return False
+
+
 def toast_wait(sub, timeout=25):
     """The app's toast (a WebView element): polled fast, as it goes after 4.5 s."""
     end = time.time() + timeout
@@ -750,7 +771,7 @@ def rhythm(today):
     launch()
     expect(wait_for("Rhythm Tank", 60) is not None, "the tank shows")
     # 6 days since the last one: on track, so no tile line yet; the tank's popup shows the rhythm it learned
-    if expect(tap_text("Rhythm Tank", 20), "the tank opens"):
+    if expect(open_card("Rhythm Tank"), "the tank opens"):
         r = wait_any(["Your Usual Rhythm", "YOUR USUAL RHYTHM"], 20)[0]
         line = wait_for("Water Change: Every 6 Days", 10)
         expect(r is not None and line is not None, "its popup shows Your Usual Rhythm: Water Change every 6 days", line.text[:80] if line is not None else "")
