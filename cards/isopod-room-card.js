@@ -1,7 +1,7 @@
 // Isopod Room card for Home Assistant: bins from todo.isopods, log to todo.isopod_log, settings in todo.isopod_notes.
 // Data per bin is JSON in the todo item's description (care card + status fields).
 (() => {
-const { esc, parse, todayStr, dnum, addDays, prettyShort, prettyIn, fmtMoney, readNum, readDate, realDate, RoomCardBase, STYLE } = window.ARC;
+const { esc, parse, todayStr, dnum, addDays, daysBetween, prettyShort, prettyIn, fmtMoney, readNum, readDate, realDate, RoomCardBase, STYLE } = window.ARC;
 
 const I_BINS = "todo.isopods";
 const I_LOG = "todo.isopod_log";
@@ -9,7 +9,7 @@ const I_NOTES = "todo.isopod_notes";
 const I_BUY_CATS = ["Isopods", "Supplies", "Food", "Substrate", "Enclosure", "Other"];
 const I_SALE_CATS = ["Isopods", "Other"];
 const I_NEW_BIN = "\u0001new"; // the Purchase form's "New Bin" choice
-const EVENTS = ["Count Update", "Mancae Spotted", "Mold / Mites", "Problem Cleared", "Split", "Loss", "Note"];
+const EVENTS = ["Count Update", "Mancae Spotted", "Mold / Mites", "Problem Cleared", "Litter / Substrate Top-Up", "Split", "Loss", "Note"];
 // [quantity placeholder, note placeholder]
 const FIELDS = {
   "Count Update": ["New Count", "Note (Optional)"],
@@ -17,6 +17,7 @@ const FIELDS = {
   "Mold / Mites": ["", "What You Saw / Did"],
   "Problem Cleared": ["", "Note (Optional)"],
   "Split": ["", "Split Into (Optional)"],
+  "Litter / Substrate Top-Up": ["", "What Was Added (Optional)"],
   "Loss": ["How Many (Optional)", "Cause (Optional)"],
   "Note": ["", "Note"],
 };
@@ -24,11 +25,11 @@ const FIELDS = {
 // Ducky"); capitals typed are kept (the Fish card's titleName)
 const titleName = (x) => String(x == null ? "" : x).trim().replace(/\s+/g, " ").replace(/(^|[\s(])(\p{Ll})/gu, (m, a, c) => a + c.toUpperCase());
 // every event the script takes, and the boxes Edit Entry shows for each
-const I_ALL_EVENTS = ["Misted & Fed", "Protein", "Calcium", "Count Update", "Sold", "Bought", "Traded", "Mancae Spotted", "Mold / Mites", "Problem Cleared", "Split", "Loss", "Note"];
+const I_ALL_EVENTS = ["Misted & Fed", "Protein", "Calcium", "Count Update", "Sold", "Bought", "Traded", "Mancae Spotted", "Mold / Mites", "Problem Cleared", "Litter / Substrate Top-Up", "Split", "Loss", "Note"];
 const I_MONEY_EV = ["Sold", "Bought", "Traded"];
 const I_EV_FIELDS = {
   "Misted & Fed": ["note"], Protein: ["note"], Calcium: ["note"], "Mancae Spotted": ["note"], "Problem Cleared": ["note"],
-  "Mold / Mites": ["note"], "Count Update": ["qty", "note"], Loss: ["qty", "note"], Split: ["note"], Note: ["note"],
+  "Mold / Mites": ["note"], "Litter / Substrate Top-Up": ["note"], "Count Update": ["qty", "note"], Loss: ["qty", "note"], Split: ["note"], Note: ["note"],
   Sold: ["qty", "price", "what", "cat", "buyer", "platform", "fee", "note"], Traded: ["qty", "what", "cat", "buyer", "note"], Bought: ["qty", "price", "what", "cat", "seller", "platform", "note"],
 };
 const I_EV_LBL = { qty: "How Many", price: "Price $", what: "What", cat: "Category", buyer: "Buyer", seller: "From", platform: "Platform", fee: "Fees $", note: "Note" };
@@ -84,7 +85,7 @@ const careIso = (v) => {
 // script.isopod_log does the same for each new entry (dates only move forward and are YYYY-MM-DD; a Misted & Fed checks the
 // bin off only when dated this week; each entry keeps fx, the bin's values it replaced). The card uses these rules after a
 // save, a delete, an Undo or an edit, so a backdated, deleted or edited entry leaves the bin as its log says.
-const DATE_EV = { "Misted & Fed": "last_care", Protein: "protein", Calcium: "calcium", "Mancae Spotted": "mancae" };
+const DATE_EV = { "Misted & Fed": "last_care", Protein: "protein", Calcium: "calcium", "Mancae Spotted": "mancae", "Litter / Substrate Top-Up": "topup" };
 const PROB_EV = ["Mold / Mites", "Problem Cleared"];
 const CNT_EV = ["Count Update", "Sold", "Traded", "Loss", "Bought"];
 // a Bought adds to the bin's count only when script.isopod_log counted it (its fx has the count it replaced); older Bought
@@ -210,6 +211,26 @@ const IsoLogic = {
 // a stored date as the screen shows it ("Dec 15"; another year says the year); old text is shown as it is
 const showDate = (v) => { const i = careIso(v); return i ? prettyIn(i) : String(v || ""); };
 const MONEY_FOLD = (x) => String(x || "").trim().replace(/\s+/g, " ").toLowerCase();
+// care schedules per bin (Edit Bin, stored in every {mist, protein, calcium, topup}; blank = the default, 0 = none):
+// [key, the bin's date field, what is due, the event that does it, default days]
+const SCHED = [["mist", "last_care", "Misting", "Misted & Fed", 7], ["protein", "protein", "Protein", "Protein", 14], ["calcium", "calcium", "Calcium", "Calcium", 30], ["topup", "topup", "Top-Up", "Litter / Substrate Top-Up", 0]];
+const schedEvery = (d, k) => {
+  const v = d && d.every && typeof d.every === "object" ? d.every[k] : undefined;
+  if (v !== undefined && v !== null && v !== "" && isFinite(+v)) return Math.max(0, Math.round(+v));
+  const def = SCHED.find((x) => x[0] === k);
+  // a care card that says twice a week makes misting every 3 days
+  return k === "mist" && /twice/i.test(String((d && d.care && d.care.mist_schedule) || "")) ? 3 : def ? def[4] : 0;
+};
+// one schedule of a bin → null (not scheduled) or {every, last, next, late (days overdue, 0 = due today), due}
+const dueOf = (b, k, today = todayStr()) => {
+  const d = b._d || parse(b.description), every = schedEvery(d, k); if (!every) return null;
+  const F = SCHED.find((x) => x[0] === k)[1], last = careIso(d[F]);
+  // a misting with no date on record: the tended check says it (older bins)
+  if (!last && k === "mist") return b.status === "completed" ? { every, last: "", next: addDays(today, every), late: -every, due: false } : { every, last: "", next: today, late: 0, due: true };
+  const from = last || iAddedIso(d.added) || today, next = addDays(from, every), late = daysBetween(next, today);
+  return { every, last, next, late, due: !last && !iAddedIso(d.added) ? true : late >= 0 };
+};
+const dueWord = (x) => (!x ? "Not Scheduled" : x.late > 0 ? `Overdue ${x.late}d` : x.late === 0 ? "Due Today" : `Due In ${-x.late}d`);
 const weekStartOf = (t) => addDays(t, -((new Date(dnum(t)).getUTCDay() + 6) % 7));
 // a bin's own id (names are still how the log points at a bin; the id stays when a bin is renamed)
 const binId = (name) => `bin-${Date.now().toString(36)}-${String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30)}`;
@@ -579,8 +600,12 @@ class IsopodRoomCard extends RoomCardBase {
     const name = b.summary;
     const recent = weeks.slice(0, 8);
     const cell = (label, ok, cur) => `<span class="wkc ${ok === true ? "y" : ok === false ? "n" : "u"}"><b>${ok === true ? "✓" : ok === false ? "✗" : cur ? "…" : "·"}</b><small>${esc(label)}</small></span>`;
-    const cells = [cell("This Wk", b.status === "completed" ? true : null, true)].concat(recent.map((w) => cell(prettyShort(w.week), w.done.includes(name) ? true : w.missed.includes(name) ? false : null)));
-    const tended = recent.filter((w) => w.done.includes(name)).length, counted = recent.filter((w) => w.done.includes(name) || w.missed.includes(name)).length;
+    // a week counts as tended when its record says so or a Misted & Fed was logged in it (Mon–Sun)
+    const mf = IsoLogic.ents(this._items(I_LOG), name).filter((x) => x.d.event === "Misted & Fed").map((x) => x.d.date);
+    const inWk = (wk) => mf.some((dt) => dt >= wk && dt <= addDays(wk, 6));
+    const ws = weekStartOf(todayStr()), thisDone = b.status === "completed" || inWk(ws);
+    const cells = [cell("This Wk", thisDone ? true : null, true)].concat(recent.map((w) => cell(prettyShort(w.week), w.done.includes(name) || inWk(w.week) ? true : w.missed.includes(name) ? false : null)));
+    const tended = recent.filter((w) => w.done.includes(name) || inWk(w.week)).length, counted = recent.filter((w) => w.done.includes(name) || w.missed.includes(name) || inWk(w.week)).length;
     return `${this._sect("Weekly Tending")}<div class="wk">${cells.join("")}</div>
       <div class="muted">${counted ? `Tended ${tended} of the last ${counted} week${counted === 1 ? "" : "s"}.` : "No Weekly History Yet"}</div>`;
   }
@@ -699,6 +724,8 @@ class IsopodRoomCard extends RoomCardBase {
       <label>Added<input id="ed_added" value="${esc(d.added ?? "")}" placeholder="YYYY-MM-DD"></label>
       <div class="row2"><label>Starter Size<input id="ed_starterSize" inputmode="numeric" value="${esc(d.starterSize ?? "")}" placeholder="Optional"></label><label>Starter Price $<input id="ed_starterPrice" inputmode="decimal" value="${esc(d.starterPrice ?? "")}" placeholder="Optional"></label></div>
       <label>Notes<textarea id="ed_notes" rows="4">${esc(d.notes ?? "")}</textarea></label>
+      ${this._sect("Care Schedule", { sub: "Days · Blank = Default · 0 = None" })}
+      <div class="row2">${SCHED.map(([k, , word]) => { const v = d.every && d.every[k] != null ? d.every[k] : ""; return `<label>${esc(word)} Every<input id="ev_${k}" inputmode="numeric" value="${esc(v)}" placeholder="${(() => { const n = schedEvery({ ...d, every: {} }, k); return n ? String(n) : "None"; })()}"></label>`; }).join("")}</div>
       <div class="row2" style="margin-top:12px"><button class="primary alt" id="edcancel">Cancel</button><button class="primary" id="edsave" ${this._state.busy === "bin" ? "disabled" : ""}>Save</button></div>
     </div></div>`;
   }
@@ -713,10 +740,20 @@ class IsopodRoomCard extends RoomCardBase {
     const keys = ["count", "added", "notes", "starterSize", "starterPrice"];
     const fields = Object.fromEntries(keys.map((k) => [k, g(`ed_${k}`)]));
     const newName = titleName(g("ed_name") || b.summary), renamed = newName !== b.summary;
+    // the care schedule (days; blank = the default; 0 = none)
+    const every = { ...((cur.every && typeof cur.every === "object") ? cur.every : {}) }, evBase = (base.every && typeof base.every === "object") ? base.every : {};
+    let evCh = false;
+    for (const [k, , word] of SCHED) {
+      const t = g(`ev_${k}`), was = evBase[k] != null ? String(evBase[k]) : "";
+      if (t === was) continue;
+      if (t === "") { delete every[k]; evCh = true; continue; }
+      const x = readNum(t, "days", `${word} Every`); if (x.err) { this._toast(x.err); return; }
+      every[k] = x.v; evCh = true;
+    }
     if (renamed && this._items(I_BINS).some((x) => x.uid !== b.uid && String(x.summary || "").toLowerCase() === newName.toLowerCase())) { this._refuse(`There Is Already A Bin Named ${newName}`); return; }
     const shown = (d, k) => (k === "count" ? countBox(d) : d[k] ?? "");
     const ch = this._diff(Object.fromEntries(keys.map((k) => [k, shown(base, k)])), fields);
-    if (!Object.keys(ch).length && !renamed) { this._toast("No Changes"); s.editing = null; s.edBase = null; this._render(); return; }
+    if (!Object.keys(ch).length && !renamed && !evCh) { this._toast("No Changes"); s.editing = null; s.edBase = null; this._render(); return; }
     const moved = Object.keys(ch).filter((k) => String(shown(cur, k)) !== String(shown(base, k)));
     if (moved.length) { this._toast(`⚠️ This Bin Changed While You Were Editing (${moved.map((k) => ({ count: "Count", added: "Added", notes: "Notes", starterSize: "Starter Size", starterPrice: "Starter Price" }[k])).join(", ")}). Close And Reopen Edit.`); return; }
     for (const [k, kind, label] of [["starterSize", "count", "Starter Size"], ["starterPrice", "money", "Starter Price"]]) {
@@ -735,6 +772,7 @@ class IsopodRoomCard extends RoomCardBase {
     }
     const next = { ...cur };
     if (!next.id) next.id = binId(b.summary);
+    if (evCh) { if (Object.keys(every).length) next.every = every; else delete next.every; }
     for (const [k, v] of Object.entries(ch)) {
       if (v === "") { delete next[k]; if (k === "count") { delete next.countNote; delete next.countBase; } }
       else next[k] = v;
@@ -742,7 +780,7 @@ class IsopodRoomCard extends RoomCardBase {
     s.busy = "bin";
     let msg = "";
     try {
-      if (Object.keys(ch).length || renamed) await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(next), ...(renamed ? { rename: newName } : {}) });
+      if (Object.keys(ch).length || renamed || evCh) await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(next), ...(renamed ? { rename: newName } : {}) });
       if (renamed) { msg += await this._renameLog(b.summary, newName); s.open = newName; }
       if (logCount != null) {
         const was = countText(cur);
@@ -826,6 +864,36 @@ class IsopodRoomCard extends RoomCardBase {
       this._toast(`↩️ Undone: ${species} Removed`);
     } catch (e) { this._toast(`⚠️ Couldn't Undo: ${e.message || e}`); }
   }
+  // what is due now per schedule: {mist: [bins], protein: [...], ...}
+  _dueNow(live) {
+    const out = Object.fromEntries(SCHED.map((x) => [x[0], []]));
+    for (const b of live) for (const [k] of SCHED) { try { const x = dueOf(b, k); if (x && x.due) out[k].push(b.summary); } catch (e) { /* a bad record: nothing due */ } }
+    return out;
+  }
+  // what is due on each of the next `days` days (overdue counts on today), for the header, reminders and a widget:
+  // [{date, named: ["Misting: Rubber Ducky, Zebra", …], items: [{bin, kind, late}]}]
+  dueSchedule(days = 14) {
+    const today = todayStr(), live = this._model().bins.filter((b) => !b._d.archived), out = [];
+    for (let i = 0; i < days; i++) {
+      const date = addDays(today, i), items = [];
+      for (const b of live) for (const [k, , word] of SCHED) {
+        let x = null; try { x = dueOf(b, k, today); } catch (e) { x = null; }
+        if (!x) continue;
+        const on = x.next <= today ? today : x.next;
+        if (on === date) items.push({ bin: b.summary, kind: word, late: Math.max(0, x.late) });
+      }
+      const by = {}; items.forEach((it) => { (by[it.kind] = by[it.kind] || []).push(it.bin); });
+      out.push({ date, items, named: Object.entries(by).map(([k, v]) => `${k}: ${v.join(", ")}`) });
+    }
+    return out;
+  }
+  // a counted bin whose last Count Update (or its Added day) is over 90 days ago
+  _noCount90(b) {
+    if (binCount(b._d).n == null) return false;
+    const cu = IsoLogic.ents(this._items(I_LOG), b.summary).filter((x) => x.d.event === "Count Update").map((x) => x.d.date).filter(Boolean).sort().pop();
+    const since = cu || iAddedIso(b._d.added);
+    return !!since && daysBetween(since, todayStr()) > 90;
+  }
   _weekStart() { const t = todayStr(); return addDays(t, -((new Date(dnum(t)).getUTCDay() + 6) % 7)); }
   _tendBin(species, toast = true) {
     const data = { species, event: "Misted & Fed" };
@@ -835,7 +903,7 @@ class IsopodRoomCard extends RoomCardBase {
     const s = this._state;
     if (s.tendingAll) return;
     const { bins } = this._model();
-    const due = bins.filter((b) => !b._d.archived && b.status !== "completed");
+    const due = bins.filter((b) => !b._d.archived && (this._mistDue ? this._mistDue(b) : b.status !== "completed"));
     if (!due.length) {
       this._toast("Every Bin Is Already Tended");
       return;
@@ -941,7 +1009,7 @@ class IsopodRoomCard extends RoomCardBase {
   // ---------- render ----------
   _tileHtml(b, weekStart, weekEnd) {
     const d = b._d;
-    const ok = b.status === "completed";
+    const ok = !(this._mistDue ? this._mistDue(b) : b.status !== "completed");
     const addedIso = iAddedIso(d.added);
     const isNew = !d.last_care && !!addedIso && addedIso >= weekStart && addedIso <= weekEnd;
     const care = d.care || {};
@@ -951,7 +1019,11 @@ class IsopodRoomCard extends RoomCardBase {
     const bc = binCount(d);
     if (this._show("count") && bc.n != null) flagBits.push(`About ${esc(fmtCount(bc.n))}`);
     else if (this._show("count") && bc.text) flagBits.push("Not Counted");
-    if (this._show("flags") && d.mancae) flagBits.push(`👶 ${esc(d.mancae)}`);
+    // alerts age out: mancae for 30 days, a count with no Count Update for 90 days says so
+    const man = careIso(d.mancae);
+    if (this._show("flags") && d.mancae && (!man || daysBetween(man, todayStr()) <= 30)) flagBits.push(`👶 ${esc(showDate(d.mancae))}`);
+    if (this._show("flags")) for (const k of ["protein", "calcium", "topup"]) { const x = dueOf(b, k); if (x && x.due) flagBits.push(`${{ protein: "🍤", calcium: "🦴", topup: "🍂" }[k]} ${SCHED.find((y) => y[0] === k)[2]} ${x.late > 0 ? "Overdue" : "Due"}`); }
+    if (this._show("flags") && this._noCount90(b)) flagBits.push("🔢 No Count In 90d");
     if (this._show("flags") && d.problem) flagBits.push(`⚠️ ${esc(String(d.problem).split(":")[0])}`);
     const flags = flagBits.join(" · ");
     const diff = researching ? "⏳ Researching Care…" : care.error ? "⚠️ Research Failed" : esc(care.looks || String(care.difficulty || "").split(/[;,.]/)[0]);
@@ -969,12 +1041,15 @@ class IsopodRoomCard extends RoomCardBase {
     const snap = this._snapshot();
     const s = this._state;
     const { bins, parsed, weeks, money } = this._model();
+    // tended = misting not due (the schedule is the source of truth; the Monday reset only moves the tended check)
+    const mistDue = (b) => { try { const x = dueOf(b, "mist"); return x ? x.due : b.status !== "completed"; } catch (e) { return b.status !== "completed"; } };
     const live = bins
       .filter((b) => !b._d.archived)
-      .sort((a, b) => (a.status === "completed") - (b.status === "completed") || a.summary.localeCompare(b.summary));
+      .sort((a, b) => mistDue(b) - mistDue(a) || a.summary.localeCompare(b.summary));
     const archived = bins.filter((b) => b._d.archived);
-    const done = live.filter((b) => b.status === "completed").length;
-    const left = live.length - done;
+    const left = live.filter(mistDue).length;
+    const done = live.length - left;
+    this._mistDue = mistDue;
     const today = todayStr();
     const weekStart = addDays(today, -((new Date(dnum(today)).getUTCDay() + 6) % 7));
     const weekEnd = addDays(weekStart, 6);
@@ -984,7 +1059,9 @@ class IsopodRoomCard extends RoomCardBase {
 
     const lw = weeks[0];
     const lastWk = lw ? ` Last week: ${lw.done.length} of ${lw.done.length + lw.missed.length} tended.` : "";
-    const summary = live.length === 0 ? "The Grove Is Empty For Now" : left === 0 ? `All ${live.length} Colonies Tended 🌿` : `${left} Of ${live.length} Colonies Need Tending`;
+    const sched = this._dueNow(live), probs = live.filter((b) => String(b._d.problem || "").trim()).length;
+    const extra = [...["protein", "calcium", "topup"].map((k) => (sched[k].length ? `${sched[k].length} ${SCHED.find((x) => x[0] === k)[2]} Due` : "")), probs ? `⚠️ ${probs} Problem${probs === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · ");
+    const summary = (live.length === 0 ? "The Grove Is Empty For Now" : left === 0 ? `All ${live.length} Colonies Tended 🌿` : `${left} Of ${live.length} Colonies Need Tending`) + (extra ? ` · ${extra}` : "");
 
     const mPref = this._moneyPref(), yr0 = todayStr().slice(0, 4), soldIn = (y) => money.sales.some((e) => String(e.date).startsWith(y));
     const bigMoney = mPref === "show" || (mPref === "auto" && (soldIn(yr0) || (todayStr().slice(5, 7) === "01" && soldIn(String(+yr0 - 1)))));
@@ -1037,11 +1114,11 @@ class IsopodRoomCard extends RoomCardBase {
       </div>`;
       const statusHtml = [
         ["Count", countText(d) || "—"],
-        ["Misted + Fed", b.status === "completed" ? `✅ This Week${d.last_care ? ` (${showDate(d.last_care)})` : ""}` : `⏳ Not Yet${d.last_care ? ` · Last ${showDate(d.last_care)}` : ""}`],
-        ["Protein", showDate(d.protein) || "—"],
-        ["Calcium", showDate(d.calcium) || "—"],
+        ["Misted + Fed", (() => { const x = dueOf(b, "mist"), last = d.last_care ? showDate(d.last_care) : ""; return !(this._mistDue ? this._mistDue(b) : b.status !== "completed") ? `✅ ${last || "Tended"}${x ? ` · ${dueWord(x)}` : ""}` : `⏳ ${x ? dueWord(x) : "Not Yet"}${last ? ` · Last ${last}` : ""}`; })()],
+        ...["protein", "calcium", "topup"].map((k) => { const x = dueOf(b, k), F = SCHED.find((y) => y[0] === k)[1]; return [{ protein: "Protein", calcium: "Calcium", topup: "Litter / Substrate" }[k], [showDate(d[F]), x ? dueWord(x) : ""].filter(Boolean).join(" · ") || "—"]; }),
         ["Mancae Seen", showDate(d.mancae) || "—"],
         ["Problem", d.problem || "None Logged"],
+        ...(this._noCount90(b) ? [["Count Checked", "⚠️ No Count In 90 Days"]] : []),
         ["Added", d.added || "—"],
       ].map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("");
       let careHtml;

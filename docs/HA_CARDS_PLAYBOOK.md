@@ -1,6 +1,6 @@
 # Playbook: bring the Reptile and Isopod HA pages up to Siphon's level
 
-**Now on:** Reptile: done (R0–R10, 2026-12-23) · Isopod: Phase I6
+**Now on:** Reptile: done (R0–R10, 2026-12-23) · Isopod: Phase I7
 
 **Scope: everything, unattended.** Stephen asked for the full job, run in the background with no input from him:
 every item below is done, in order, to the end. Nothing here waits for him. Where a choice is needed, the playbook gives
@@ -264,11 +264,11 @@ Existing isopod tests that must stay green: test3, test8, test16, test108.
 - [x] Rich Transactions, `hasSource`, unpriced under Need A Look, "General" treated as no bin, tile size setting.
 
 ### Phase I6: care schedules and due list
-- [ ] Per-bin schedules: misting (from `mist_schedule`, today only a flag), protein, calcium, leaf litter/substrate
+- [x] Per-bin schedules: misting (from `mist_schedule`, today only a flag), protein, calcium, leaf litter/substrate
   top-up; blank = default, 0 = none.
-- [ ] `dueSchedule()` and a header summary of what's due (replaces the Monday status reset as the source of truth).
-- [ ] Alerts that age out: mancae flag, open problems in the header, "No Count In 90 Days".
-- [ ] Weekly history grid keeps working from the log, not only the status flag.
+- [x] `dueSchedule()` and a header summary of what's due (replaces the Monday status reset as the source of truth).
+- [x] Alerts that age out: mancae flag, open problems in the header, "No Count In 90 Days".
+- [x] Weekly history grid keeps working from the log, not only the status flag.
 
 ### Phase I7: find, look back, photos
 - [ ] 🔍 Search over bins and log, with edit/delete from results (mind the header grid).
