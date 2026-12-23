@@ -194,7 +194,7 @@ const setup = async (tanks, steps) => {
     await h.tap("#saleopen");
     h.$("swhat").value = "Moss"; h.$("sprice").value = "5"; h.$("sfee").value = "9";
     await h.tap("#ssave"); await tick(100);
-    assert.ok(h.$("sfeewarn") && /Fees More Than The Price\?/.test(h.$("sfeewarn").textContent), "said beside the box");
+    assert.ok(h.$("sfeewarn") && /Fees more than the price\?/.test(h.$("sfeewarn").textContent), "said beside the box");
     assert.ok(!logs(h).some((d) => d.type === "sale"), "not saved yet");
     await h.tap("#ssave"); await tick(150);
     const d = logs(h).find((x) => x.type === "sale"); assert.ok(d && d.fee === 9 && d.price === 5, J(d));

@@ -238,7 +238,7 @@ const testChartHtml = (p, pts, wcDates) => {
   const vals = pts.map((x) => x.v), inN = pts.filter((x) => !outOf(p, x.v)).length;
   const lo = Math.min(...vals), hi = Math.max(...vals);
   return `<div class="wcwrap"><svg class="hist wchart2" role="img" aria-label="${esc(`${wpName(p)} Over Time, ${hasRange(p) ? `${inN} Of ${pts.length} Tests In Range` : `${pts.length} Tests`}`)}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${band}${wcs}<polyline points="${line}" fill="none" stroke="var(--t-accent)" stroke-width="1.6" vector-effect="non-scaling-stroke"/>${dots}</svg><span class="wcax" style="top:${(py(hi) / H * 100).toFixed(1)}%" aria-hidden="true">${esc(fmtVal(p, hi))}</span>${hi !== lo ? `<span class="wcax" style="top:${(py(lo) / H * 100).toFixed(1)}%" aria-hidden="true">${esc(fmtVal(p, lo))}</span>` : ""}</div>
-    <div class="muted small">${esc(window.ARC.prettyRange(pts[0].date, pts[pts.length - 1].date))} · Low ${esc(fmtVal(p, lo))} · High ${esc(fmtVal(p, hi))}${hasRange(p) ? ` · ${inN} Of ${pts.length} Tests In The Target Band` : ""}${wcs ? " · Dashed Lines: Water Changes" : ""}</div>`;
+    <div class="muted small">${esc(window.ARC.prettyRange(pts[0].date, pts[pts.length - 1].date))} · Low ${esc(fmtVal(p, lo))} · High ${esc(fmtVal(p, hi))}${hasRange(p) ? ` · ${inN} of ${pts.length} tests in the target band` : ""}${wcs ? " · Dashed Lines: Water Changes" : ""}</div>`;
 };
 // ---- export ----
 const csvCell = (v) => {
@@ -754,7 +754,7 @@ class FishRoomCard extends RoomCardBase {
           }
         } catch (e2) { undone = false; }
       }
-      if (unchecked && !done.length) return { ok: false, error: "⚠️ Connection Lost: It May Not Have Saved. Check This Tank And The Log" }; // no write was confirmed and the check could not run
+      if (unchecked && !done.length) return { ok: false, error: "⚠️ Connection Lost: It may not have saved. Check this tank and the log" }; // no write was confirmed and the check could not run
       return { ok: false, error: undone ? `${why}. Nothing changed.` : `${why}. Part of it was saved: check this tank and the log.` };
     }
     return result;
@@ -1263,7 +1263,7 @@ class FishRoomCard extends RoomCardBase {
   async _arrive(uid, forced) {
     const s = this._state, r = this.shadowRoot;
     const it = this._items(F_LOG).find((x) => x.uid === uid);
-    if (!it) { this._toast("⚠️ That Order Is Gone (Deleted Elsewhere?)"); s.arrive = null; this._render(); return; }
+    if (!it) { this._toast("⚠️ That order is gone (deleted elsewhere?)"); s.arrive = null; this._render(); return; }
     const d = parse(it.description) || {};
     // never twice: an order already marked arrived, or with an Added logged for it (a sync can bring back an older "open")
     const done = this._orderArrival(d);
@@ -1320,11 +1320,11 @@ class FishRoomCard extends RoomCardBase {
   async _cancelOrder(uid) {
     const s = this._state, it = this._items(F_LOG).find((x) => x.uid === uid);
     s.confirmCancel = null;
-    if (!it) { this._toast("⚠️ That Order Is Gone (Deleted Elsewhere?)"); this._render(); return; }
+    if (!it) { this._toast("⚠️ That order is gone (deleted elsewhere?)"); this._render(); return; }
     const old = parse(it.description) || {}, d = { ...old, order: "cancelled" };
     try {
       const rr = await this._commitEdit(F_LOG, it, old, d, this._summaryFor(d, it.summary));
-      this._toast(rr && rr.error ? rr.error : "Order Cancelled. The Payment Is Still Logged — Delete It If You Were Refunded.");
+      this._toast(rr && rr.error ? rr.error : "Order cancelled. The payment is still logged — delete it if you were refunded.");
     } catch (x) { this._toast(`⚠️ Not Cancelled: ${x.message || x}`); }
     this._render();
   }
@@ -1523,7 +1523,7 @@ class FishRoomCard extends RoomCardBase {
         // keep the Undo of the save this tap repeated
         this._lastTap = { k: key, warned: Date.now(), sig: L.sig }; const U = this._lastUndo;
         if (U && U.at >= L.at - 5000) super._toastUndo(`Already Saved: ${U.m.replace(/^✅ /, "")}. Tap Again To Save Another`, U.eid, U.id, U.more);
-        else this._toast("Just Saved That. Tap Again To Save Another");
+        else this._toast("Just saved that. Tap again to save another");
         return;
       }
       if (await fn()) this._lastTap = { k: key, at: Date.now(), sig: sig ? sig() : null };
@@ -1587,13 +1587,13 @@ class FishRoomCard extends RoomCardBase {
       this._gdRead();
       if (!(g.step > 0 || String(g.name || "").trim())) return true;
       if (this._discardAt && Date.now() - this._discardAt < 5000) { this._discardAt = 0; this._toast("Setup Closed: Nothing Was Saved"); return true; }
-      this._discardAt = Date.now(); this._toast("⚠️ Not Saved Yet. Tap ✕ Again To Close"); return false;
+      this._discardAt = Date.now(); this._toast("⚠️ Not saved yet. Tap ✕ again to close"); return false;
     }
     if (!this._edKey || this._edSig() === this._edClean) return true;
     if (this._tapTrusted && this._discardAt && Date.now() - this._discardAt < 500) return false; // the second half of a double tap
     if (this._discardAt && Date.now() - this._discardAt < 5000) { this._discardAt = 0; this._toast("Discarded Changes"); return true; }
     this._discardAt = Date.now();
-    this._toast(how === "outside" ? "⚠️ Not Saved Yet. Tap Outside Again To Discard" : "⚠️ Not Saved Yet. Tap Again To Discard");
+    this._toast(how === "outside" ? "⚠️ Not saved yet. Tap outside again to discard" : "⚠️ Not saved yet. Tap again to discard");
     return false;
   }
   // a deliberate Cancel tap discards at once; Android back (app.js sets _viaBack) asks first like ✕
@@ -1648,7 +1648,7 @@ class FishRoomCard extends RoomCardBase {
     if (lost) return `⚠️ ${L[lost] || lost} Can't Be Empty`;
     // fees more than the price on a sale: asked once; Save again keeps them
     const fee = +d.fee || 0, fk = `${d.price}|${d.fee}`;
-    if (d.type === "sale" && fee > 0 && fee > (+d.price || 0) && String(d.fee) !== String(old.fee ?? "") && this._feeOkE !== fk) { this._feeOkE = fk; return "⚠️ Fees More Than The Price? Tap Save Again To Keep Them"; }
+    if (d.type === "sale" && fee > 0 && fee > (+d.price || 0) && String(d.fee) !== String(old.fee ?? "") && this._feeOkE !== fk) { this._feeOkE = fk; return "⚠️ Fees more than the price? Tap Save again to keep them"; }
     if (d.type === "treat" && !(+d.days >= 1)) return "⚠️ Course Length Must Be At Least 1 Day"; // also a Dose changed into a Treatment
     const anyP = (o) => Object.keys(o).some((k) => k.startsWith("p_") && has(o, k));
     if (d.type === "test" && !anyP(d) && (newType || anyP(old))) return "⚠️ Enter At Least One Test Result";
@@ -1972,7 +1972,7 @@ class FishRoomCard extends RoomCardBase {
     const found = !list && st.note && st.skip !== "1" ? parsePlantNote(st.note) : [];
     if (found.length) {
       const n = found.length;
-      return `<div class="plreview" role="group" aria-labelledby="pl_rvt"><div class="elabel" id="pl_rvt">Found ${n} Plant${n === 1 ? "" : "s"} In Your Notes: Check Them</div><div class="muted small">Read from your Plants note (the note is kept). Tap Use These, Then Change Any Of Them. Nothing is saved until you tap Save.</div>
+      return `<div class="plreview" role="group" aria-labelledby="pl_rvt"><div class="elabel" id="pl_rvt">Found ${n} Plant${n === 1 ? "" : "s"} In Your Notes: Check Them</div><div class="muted small">Read from your Plants note (the note is kept). Tap Use These, then change any of them. Nothing is saved until you tap Save.</div>
         ${found.map((p) => `<div class="kv"><span>${esc(p.name)}${p.note ? `<br><span class="muted small">${esc(p.note)}</span>` : ""}${plWhere(p) ? `<br><span class="muted small">${esc(plWhere(p))}</span>` : ""}</span><span>${plMini(p.cells)}</span></div>`).join("")}
         <div class="row2"><button type="button" class="primary alt" id="pl_skip">Start Empty</button><button type="button" class="primary" id="pl_use">Use These ${n}</button></div></div>`;
     }
@@ -2024,8 +2024,8 @@ class FishRoomCard extends RoomCardBase {
     const cur = list.find((p) => p.id === st.open);
     const open = (id) => { st.box.dataset.plcur = id; st.open = id; };
     const named = () => { if (cur && !String(cur.name || "").trim()) { this._refuse("Give The Plant A Name"); r.getElementById("pl_name")?.focus(); return false; } return true; };
-    if (el.id === "pl_use") { const found = parsePlantNote(st.note); this._plPut(st, found); this._toast(`${found.length} Plant${found.length === 1 ? "" : "s"} Listed. Check Them, Then Save.`); return; }
-    if (el.id === "pl_skip") { st.box.dataset.skip = "1"; st.skip = "1"; this._plPut(st, []); this._toast("Starting With An Empty Plant List. Your Plants Note Is Kept."); return; }
+    if (el.id === "pl_use") { const found = parsePlantNote(st.note); this._plPut(st, found); this._toast(`${found.length} plant${found.length === 1 ? "" : "s"} listed. Check them, then save.`); return; }
+    if (el.id === "pl_skip") { st.box.dataset.skip = "1"; st.skip = "1"; this._plPut(st, []); this._toast("Starting with an empty plant list. Your plants note is kept."); return; }
     if (el.id === "pl_add") {
       if (!named()) return;
       const p = { id: plantId(), name: "", cells: [], tags: [], added: todayStr() };
@@ -2072,7 +2072,7 @@ class FishRoomCard extends RoomCardBase {
     const act = t.plants2.filter((p) => !p.gone), gone = t.plants2.filter((p) => p.gone);
     if (!act.length && !gone.length) return "";
     const nm = (p) => `<button type="button" class="plname${s.plHist === p.id ? " on" : ""}" data-plhist="${esc(p.id)}" aria-expanded="${s.plHist === p.id}">${esc(p.name)}</button>`;
-    const grid = act.some((p) => p.cells.length) ? `<div class="plmap" role="group" aria-label="Tank Map, Seen From Above">${PL_CELLS.map((c) => `<div class="plcell"><span class="plcl">${PL_CELL_NAME[c]}</span>${act.filter((p) => p.cells.includes(c)).map(nm).join("")}</div>`).join("")}</div><div class="muted small">Seen From Above, Back Of The Tank At The Top</div>` : "";
+    const grid = act.some((p) => p.cells.length) ? `<div class="plmap" role="group" aria-label="Tank Map, Seen From Above">${PL_CELLS.map((c) => `<div class="plcell"><span class="plcl">${PL_CELL_NAME[c]}</span>${act.filter((p) => p.cells.includes(c)).map(nm).join("")}</div>`).join("")}</div><div class="muted small">Seen from above, back of the tank at the top</div>` : "";
     const strip = (label, xs) => (xs.length ? `<div class="plstrip"><span class="plcl">${label}</span>${xs.map(nm).join("")}</div>` : "");
     const strips = PL_TAGS.map(([k, n]) => strip(n, act.filter((p) => p.tags.includes(k)))).join("") + strip("Not Placed Yet", act.filter((p) => !p.cells.length && !p.tags.length));
     const hp = s.plHist && t.plants2.find((p) => p.id === s.plHist);
@@ -2151,7 +2151,7 @@ class FishRoomCard extends RoomCardBase {
     const bad = (x) => { if (x.err) this._toast(x.err); return !!x.err; };
     const rawT = t ? parse((this._items(F_TANKS).find((x) => x.uid === t.uid) || {}).description) : {};
     // Undo or a delete changed this tank after the form opened: saving now would put the old values back
-    if (t && String(rawT.updated ?? "") !== String(this._edBase ?? "")) { this._refuse("This Tank Changed While You Were Editing. Close And Reopen Edit."); return; }
+    if (t && String(rawT.updated ?? "") !== String(this._edBase ?? "")) { this._refuse("This tank changed while you were editing. Close it and open it again."); return; }
     const ls = [];
     const startAdds = [], order = []; // order: every row's name as the form lists them (kept on save)
     for (const row of rows("ls")) {
@@ -2312,7 +2312,7 @@ class FishRoomCard extends RoomCardBase {
     if (qOn && bad(qd)) return;
     // typed (or changed) without the switch: say so instead of dropping it
     const qTyped = g("ed_qDays").trim();
-    if (!qOn && qTyped && qTyped !== (t && +t.qDays > 0 ? String(t.qDays) : "")) { this._refuse("Tick Quarantine Tank To Use Quarantine Days"); return; }
+    if (!qOn && qTyped && qTyped !== (t && +t.qDays > 0 ? String(t.qDays) : "")) { this._refuse("Turn On Quarantine Tank To Use Quarantine Days"); return; }
     if (qOn) { fields.quarantine = true; fields.qDays = qd.v > 0 ? qd.v : 28; }
     else if (rawT.quarantine != null) { fields.quarantine = false; if (qd.v > 0) fields.qDays = qd.v; }
     // the switch turned on: rows with no Added / Move In entry on this tank are in quarantine from today
@@ -2342,7 +2342,7 @@ class FishRoomCard extends RoomCardBase {
     // A tank can be from 1900 on; a planned one can start up to 2 years ahead.
     if (/^\d{4}-\d{2}-\d{2}$/.test(fields.started) && (fields.started !== String(rawT.started ?? "") || (!planned && rawT.planned && fields.started > addDays(todayStr(), 1))) && bad(readDate(fields.started, { label: "Start Date", min: "1900-01-01", ...(planned ? { max: addDays(todayStr(), 730) } : {}) }))) return;
     // the limit was reached while this form was open (a sync, another device): the typing is kept
-    if (!t && this._atTankLimit()) { this._toast(`⚠️ Not Saved: Siphon Free Covers ${this._freeTanks()} Active Tanks. Archive One, Or Get Siphon Pro.`); return; }
+    if (!t && this._atTankLimit()) { this._toast(`⚠️ Not Saved: Siphon Free covers ${this._freeTanks()} active tanks. Archive one, or get Siphon Pro.`); return; }
     if (!t) {
       const ch = this._diff({}, fields);
       if (planned) ch.planned = true;
@@ -2376,7 +2376,7 @@ class FishRoomCard extends RoomCardBase {
       }
       s.busy = null; s.modal = null;
       const names = failed.map((a) => `${a.name} × ${a.count}`).join(", ");
-      this._toast(failed.length ? (kept ? `⚠️ ${fields.name} Saved. Not Logged (Added To The Tank Only): ${names}` : `⚠️ ${fields.name} Saved Without: ${names}. Add Them In Edit Tank.`) : `✅ ${res.summary}${startAdds.length ? ` · ${startAdds.length} Added ${startAdds.length === 1 ? "Entry" : "Entries"}` : ""}`);
+      this._toast(failed.length ? (kept ? `⚠️ ${fields.name} Saved. Not Logged (Added To The Tank Only): ${names}` : `⚠️ ${fields.name} Saved Without: ${names}. Add them in Edit Tank.`) : `✅ ${res.summary}${startAdds.length ? ` · ${startAdds.length} Added ${startAdds.length === 1 ? "Entry" : "Entries"}` : ""}`);
       this._render();
       return;
     }
@@ -2459,7 +2459,7 @@ class FishRoomCard extends RoomCardBase {
       }
       const ok = startAdds.length - bad.length;
       if (ok) extra += ` · ${ok} Added ${ok === 1 ? "Entry" : "Entries"}`;
-      if (bad.length) extra += ` · ⚠️ Not Added: ${bad.join(", ")}. Add Them Again In Edit Tank.`;
+      if (bad.length) extra += ` · ⚠️ Not Added: ${bad.join(", ")}. Add them again in Edit Tank.`;
       if (!bad.length) await this._lsOrder(t.id, order);
     }
     s.busy = null;
@@ -2516,7 +2516,7 @@ class FishRoomCard extends RoomCardBase {
     const q = (t.quar || []).find((x) => x.name === what && x.since && !x.done);
     if (q && s.mvQ !== `${t.uid}|${what}`) {
       s.mvQ = `${t.uid}|${what}`;
-      const msg = s.mvQMsg = `Quarantine Isn't Finished (${q.left} Day${q.left === 1 ? "" : "s"} Left). Move Anyway?`;
+      const msg = s.mvQMsg = `Quarantine isn't finished (${q.left} day${q.left === 1 ? "" : "s"} left). Move anyway?`;
       const box = r.getElementById("mvqwarn"); if (box) { box.textContent = `🩺 ${msg}`; box.hidden = false; }
       const b = r.getElementById("mvsave"); if (b) b.textContent = "Move Anyway";
       this._toast(`⚠️ ${msg}`);
@@ -2653,13 +2653,13 @@ class FishRoomCard extends RoomCardBase {
     const name = g("sp_name"), qty = g("sp_qty"), low = g("sp_low"), exp = g("sp_exp");
     if (!name) { this._refuse("Give The Supply A Name"); return; }
     const it = sup ? this._items(F_SUP).find((x) => x.uid === sup.uid) : null;
-    if (sup && !it) { this._refuse("That Supply Is Gone (Deleted Elsewhere?)"); return; }
+    if (sup && !it) { this._refuse("That supply is gone (deleted elsewhere?)"); return; }
     const old = it ? parse(it.description) : {};
     const qn = readNum(qty, "amount", "On Hand"), ln = readNum(low, "amount", "Low Point");
     for (const x of [qn, ln, exp === String(old.expires ?? "") ? {} : readDate(exp, { future: true, label: "Expiry Date" })]) if (x.err) { this._toast(x.err); return; }
     if (this._supList().some((x) => supKey(x.name) === supKey(name) && (!sup || x.uid !== sup.uid))) { this._refuse(`${name} is already in Supplies`); return; }
     // Undo or a delete changed this supply after the form opened: saving now would put the old amount back
-    if (sup && String(old.updated ?? "") !== String(this._edBase ?? "")) { this._refuse("This Supply Changed While You Were Editing. Close And Reopen Edit."); return; }
+    if (sup && String(old.updated ?? "") !== String(this._edBase ?? "")) { this._refuse("This supply changed while you were editing. Close it and open it again."); return; }
     // keep any fields this form doesn't edit
     const d = { ...old, id: old.id || `sup-${Date.now()}` };
     ["qty", "unit", "low", "expires", "note"].forEach((k) => delete d[k]);
@@ -2999,7 +2999,7 @@ class FishRoomCard extends RoomCardBase {
       <label class="shlab jnfield">Tank<select id="jntank"><option value="all" ${jn.scope === "all" ? "selected" : ""}>All Tanks</option>${(cur ? [cur] : []).concat(tanks).map((t) => `<option value="${esc(t.uid)}" ${t.uid === jn.scope ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select></label>
       <div class="shlab" id="jnl_period">Period</div>
       <div class="shchips" role="group" aria-labelledby="jnl_period">${J.PERIODS.map(([k, l]) => chip("data-jnper", k, l, o.period === k)).join("")}</div>
-      ${o.period === "custom" ? `<div class="jndates"><label>From<input type="date" id="jnfrom" value="${esc(o.from)}" max="${esc(todayStr())}"></label><label>To<input type="date" id="jnto" value="${esc(o.to)}"></label></div>${!(o.from && o.to) ? `<div class="small muted">Pick Both Dates (This Year Is Shown Until Then)</div>` : ""}` : ""}
+      ${o.period === "custom" ? `<div class="jndates"><label>From<input type="date" id="jnfrom" value="${esc(o.from)}" max="${esc(todayStr())}"></label><label>To<input type="date" id="jnto" value="${esc(o.to)}"></label></div>${!(o.from && o.to) ? `<div class="small muted">Pick both dates (this year is shown until then)</div>` : ""}` : ""}
       <label class="shlab jnfield">Kept By (Optional)<input type="text" id="jnkept" maxlength="60" value="${esc(o.keptBy)}" placeholder="Your Name" autocomplete="name"></label>
       <div class="shlab" id="jnl_show">Include</div>
       <div class="shchips" role="group" aria-labelledby="jnl_show">${J.SECTIONS.map(([k, l]) => chip("data-jnshow", k, l, !!o.show[k])).join("")}</div>
@@ -3400,7 +3400,7 @@ class FishRoomCard extends RoomCardBase {
       ${row("Full Log", `Every Entry, One Row Each (${logs.length})`, "ex_log")}
       ${row("Sales &amp; Purchases", "One Year, For Taxes", "ex_money", `<select id="ex_year" aria-label="Year">${years.map((y) => `<option ${y === yr ? "selected" : ""}>${y}</option>`).join("")}</select>`)}
       ${row("Full Backup", this._hass && this._hass.local ? "Tanks, Log, Supplies And Photos (Backup File)" : "Tanks, Log, Supplies And Page Settings (Backup File)", "ex_json")}
-      ${window.ARC.photos.available() ? `<div class="muted small" style="margin-top:10px">Photos Stay On This Device (Included In Exported Backups)</div><div id="phorph" aria-live="polite"></div>` : ""}
+      ${window.ARC.photos.available() ? `<div class="muted small" style="margin-top:10px">Photos stay on this device (included in exported backups)</div><div id="phorph" aria-live="polite"></div>` : ""}
       ${app ? "" : `<div class="muted small" style="margin-top:10px">If a download doesn't start in the Home Assistant app, tap Copy and paste it into a note or email.</div>`}
     </div></div>`;
   }
@@ -3548,7 +3548,7 @@ class FishRoomCard extends RoomCardBase {
     let undoing = false;
     const undo = async () => {
       if (undoing) return; undoing = true;
-      if (gen !== (this._undoGen || 0)) { this._toast("⚠️ That Undo Is Out Of Date: The Data Was Replaced. Nothing Changed."); return; }
+      if (gen !== (this._undoGen || 0)) { this._toast("⚠️ That Undo Is Out Of Date: The data was replaced. Nothing changed."); return; }
       const now = parse((this._items(F_TANKS).find((x) => parse(x.description).id === T.id) || {}).description);
       if (Object.keys(changes).some((k) => JSON.stringify(now[k] ?? "") !== JSON.stringify(changes[k] ?? ""))) { this._toast(`⚠️ Couldn't Undo: ${T.name} Changed Since`); return; }
       const r = await this._script("fish_tank_update", { tank: T.id, changes: before }).catch((e) => ({ ok: false, error: e.message || String(e) }));
@@ -3612,8 +3612,8 @@ class FishRoomCard extends RoomCardBase {
     const us = r.getElementById("f_unit"); if (us && amount > 0 && [...us.options].some((o) => o.value === u.rd.unit)) us.value = u.rd.unit;
     r.getElementById("ev")?.scrollIntoView({ block: "center" });
     const C = window.ARC.CALC, small = u.rd.perDose > 0 && !(amount > 0);
-    if (!what && !u.rd.days && !(amount > 0)) { this._toast("💊 Treatment Form Opened. Not Logged Yet"); return; }
-    if (small) { this._toast(`⚠️ Filled In Without The Dose: Less Than 1 ${String(u.rd.unit).replace(/s$/, "")} For ${T.name}. Not Logged Yet`); return; }
+    if (!what && !u.rd.days && !(amount > 0)) { this._toast("💊 Treatment form opened. Not logged yet"); return; }
+    if (small) { this._toast(`⚠️ Filled In Without The Dose: Less than 1 ${String(u.rd.unit).replace(/s$/, "")} for ${T.name}. Not logged yet`); return; }
     this._toast(`💊 Filled In${what ? `: ${what}` : ""}${u.rd.days ? ` · ${u.rd.days} Day${u.rd.days === 1 ? "" : "s"}` : ""}${amount > 0 ? ` · ${C.withUnit(C.fmtDose(amount, u.rd.unit), u.rd.unit)}` : ""}${every ? ` · Every ${every} Days (In The Note)` : ""}. Not Logged Yet`);
   }
   // one tank that can't be drawn must not stop the page
@@ -3853,7 +3853,7 @@ class FishRoomCard extends RoomCardBase {
         <div class="row2">${x.dosedToday ? `<div class="pos" style="align-self:center">✅ Dosed Today</div>` : `<button class="primary small" data-tdose="${esc(x.id)}" ${busy ? "disabled" : ""}>💊 Dosed Today</button>`}<button class="primary alt small" data-tend="${esc(x.id)}" ${busy ? "disabled" : ""}>End Course</button></div>`).join("")}${treatDoneHtml}</div>`
         : treatDoneHtml ? `<div class="treat">${this._sect("Treatment")}${treatDoneHtml}</div>` : "";
       // archived: says so, with Unarchive up top instead of the log buttons; planned: a Start button
-      const quickHtml = t.archived ? `<div class="banner">🗄️ Archived. Its history is kept.</div>${t.archivedWhy === "limit" ? `<div class="muted small">Archived: Past The Free Limit Of ${this._freeTanks()} Tanks (Siphon Free)</div>` : ""}<button class="primary wide" id="archbtn" data-unarch="1">♻️ Unarchive</button>`
+      const quickHtml = t.archived ? `<div class="banner">🗄️ Archived. Its history is kept.</div>${t.archivedWhy === "limit" ? `<div class="muted small">Archived: Past the free limit of ${this._freeTanks()} tanks (Siphon Free)</div>` : ""}<button class="primary wide" id="archbtn" data-unarch="1">♻️ Unarchive</button>`
         : t.planned ? `<button class="primary wide" data-start="1" ${busy ? "disabled" : ""}>▶️ Start This Tank</button>`
         : `<div class="quick three">${[10, 30, 50].map((p) => `<button class="qb" data-wc="${p}" aria-label="${p}% Water Change" ${busy ? "disabled" : ""}><span class="qwc">💧 ${p}%</span> <span class="qwc">Water Change</span></button>`).join("")}</div>
         <div class="quick three"><button class="qb" data-feed="1" ${busy ? "disabled" : ""}>🍽️ Fed</button><button class="qb" data-test="1">📊 Test</button><button class="qb" data-ft="filter" ${busy ? "disabled" : ""}>🧽 Filter</button>${actPl.length ? `<button class="qb" data-trimform="1">✂️ Trim</button>` : `<button class="qb" data-ft="trim" ${busy ? "disabled" : ""}>✂️ Trim</button>`}<button class="qb" data-treat="1">💊 Treat</button>${t.doses.map((d, i) => `<button class="qb" data-dose="${i}" aria-label="Dosed ${esc(d.what)}" ${busy ? "disabled" : ""}><span class="qbt">🧪 ${esc(d.what)}</span></button>`).join("")}${t.doses.length ? "" : `<button class="qb" data-doseform="1">🧪 Dosed</button>`}${molters.map((w) => `<button class="qb" data-molt="${esc(w)}" aria-label="${esc(w)} Molted" ${busy ? "disabled" : ""}><span class="qbt">🦐 ${molters.length === 1 ? "Molted" : esc(w)}</span></button>`).join("")}</div>${treatHtml}`;
@@ -3881,7 +3881,7 @@ class FishRoomCard extends RoomCardBase {
       // insights: Siphon Pro (the dashboard always shows them); Free sees how many there are
       const ins = t.insights || [];
       const insHtml = !ins.length ? "" : this._pro()
-        ? `<div class="insights">${ins.map((x) => { const u = wpUnit(x.p), per = `${fmtNum(Math.round(x.rate * 10) / 10)}${u ? ` ${u}` : ""}`; const top = esc(fmtVal(x.p, x.hi)); return `<div class="insight">💡 ${esc(wpName(x.p))} Is Up About ${esc(per)} A Day Since The Last Water Change. ${x.every ? `${x.left > 0 ? `It Reaches ${top} In About ${x.left}d.` : `It's About At ${top} Now.`} A Water Change Every ${x.every}d Keeps It Below ${top}.` : `It's Over ${top}: A Water Change Brings It Down.`}</div>`; }).join("")}</div>`
+        ? `<div class="insights">${ins.map((x) => { const u = wpUnit(x.p), per = `${fmtNum(Math.round(x.rate * 10) / 10)}${u ? ` ${u}` : ""}`; const top = esc(fmtVal(x.p, x.hi)); return `<div class="insight">💡 ${esc(wpName(x.p))} is up about ${esc(per)} a day since the last water change. ${x.every ? `${x.left > 0 ? `It reaches ${top} in about ${x.left}d.` : `It's about at ${top} now.`} A water change every ${x.every}d keeps it below ${top}.` : `It's over ${top}: a water change brings it down.`}</div>`; }).join("")}</div>`
         : `<div class="muted small insights">💡 ${ins.length} Water Insight${ins.length > 1 ? "s" : ""} With Siphon Pro</div>`;
       // no test yet: one line and the button that logs one (onboarding), instead of every value listed as Not Tested Yet
       const noTests = !t.tests.length && !t.archived ? this._onbEmpty("No Water Tests Yet. Log one to start the graph.", `<button class="primary alt small" data-test="1">📊 Log A Test</button>`) : "";
@@ -4078,7 +4078,7 @@ class FishRoomCard extends RoomCardBase {
     // editor rows and presets: the same for a new tank (t is null) and an existing one
     r.getElementById("ed_waterPreset")?.addEventListener("change", (e) => {
       const box = r.getElementById("rows_wp"); if (!box) return;
-      if (e.target.value) { box.innerHTML = presetParams(e.target.value).map(ROWS.wp.html).join(""); this._toast(`Filled In ${presetParams(e.target.value).length} Water Values. Change Any Target, Then Save.`); }
+      if (e.target.value) { box.innerHTML = presetParams(e.target.value).map(ROWS.wp.html).join(""); this._toast(`Filled in ${presetParams(e.target.value).length} water values. Change any target, then save.`); }
       else this._toast("Preset Cleared, Rows Kept"); // the rows may hold targets typed by hand
     });
     r.querySelectorAll("[data-addrow]").forEach((b) => b.addEventListener("click", () => {
@@ -4160,7 +4160,7 @@ class FishRoomCard extends RoomCardBase {
     r.getElementById("edsave2")?.addEventListener("click", () => this._spSave(t));
     r.getElementById("archbtn")?.addEventListener("click", async () => {
       // a record with no readable id can't be found to archive: say so plainly (not "No tank matches ")
-      if (!t.id) { this._refuse(`Can't Archive ${t.name || "This Tank"}: Its Saved Record Can't Be Read. Nothing Changed.`); return; }
+      if (!t.id) { this._refuse(`Can't Archive ${t.name || "This Tank"}: Its saved record can't be read. Nothing changed.`); return; }
       if (!t.archived && s.confirmArch !== t.uid) {
         // "tap again" only stays armed for 5 seconds; only the button changes, both ways (typing and a Did You Mean are left alone)
         s.confirmArch = t.uid; const ab = this.shadowRoot.getElementById("archbtn"); if (ab) ab.textContent = "Tap Again To Archive";
@@ -4593,7 +4593,7 @@ class FishRoomCard extends RoomCardBase {
   // a toast with Undo that runs fn (not a log entry: the base Undo removes entries); out of date once the data is replaced
   _spUndoToast(message, fn) {
     const gen = this._undoGen || 0;
-    const act = () => (gen === (this._undoGen || 0) ? fn() : this._toast("⚠️ That Undo Is Out Of Date: The Data Was Replaced. Nothing Changed."));
+    const act = () => (gen === (this._undoGen || 0) ? fn() : this._toast("⚠️ That Undo Is Out Of Date: The data was replaced. Nothing changed."));
     this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message, duration: 20000, action: { text: "Undo", action: act } }, bubbles: true, composed: true }));
   }
   _spRaw(uid) { return parse((this._items(F_TANKS).find((x) => x.uid === uid) || {}).description); }
@@ -4680,7 +4680,7 @@ class FishRoomCard extends RoomCardBase {
     const want = new Map(pairs.map(([n, id]) => [nameKey(n), id]));
     let n = 0;
     const next = ls.map((x) => { if (!x || typeof x !== "object") return x; const id = want.get(nameKey(x.name)); if (id && x.species !== id) { n++; return { ...x, species: id }; } return x; });
-    if (!n) { this._refuse("Those Rows Changed Meanwhile. Nothing Linked."); this._render(); return; }
+    if (!n) { this._refuse("Those rows changed meanwhile. Nothing linked."); this._render(); return; }
     s.busy = t.uid; this._render();
     const res = await this._script("fish_tank_update", { tank: t.id, changes: { livestock: next } });
     s.busy = null;
@@ -4740,7 +4740,7 @@ class FishRoomCard extends RoomCardBase {
   }
   _spResHtml(q, cur) {
     const res = this.speciesSearch(q, 6, { w: this._spFormWater() });
-    if (!String(q || "").trim()) return `<div class="muted small">Type A Name, Like Neon Tetra Or Blue Dream</div>`;
+    if (!String(q || "").trim()) return `<div class="muted small">Type a name, like Neon Tetra or Blue Dream</div>`;
     if (!res.length) return `<div class="muted small">Not In The Guide</div>`;
     return res.map((x) => `<button type="button" class="spopt${x.id === cur ? " on" : ""}" data-spset="${esc(x.id)}"><b>${esc(x.n)}</b> <i class="muted small">${esc(x.sci)}</i>${x.via !== x.n && x.via !== x.sci ? `<span class="muted small"> · ${esc(x.via)}</span>` : ""}</button>`).join("");
   }
@@ -4793,7 +4793,7 @@ class FishRoomCard extends RoomCardBase {
     }
     const raw = this._spRaw(uid), t = { ...raw, id: raw.id };
     // the tank changed after Edit opened (another phone, an Undo): saving now and moving the form on would hide that
-    if (String(raw.updated ?? "") !== String(this._edBase ?? "")) { this._refuse("This Tank Changed While You Were Editing. Close And Reopen Edit."); return; }
+    if (String(raw.updated ?? "") !== String(this._edBase ?? "")) { this._refuse("This tank changed while you were editing. Close it and open it again."); return; }
     const prev = Array.isArray(raw.waterParams) ? raw.waterParams : null;
     const base = (prev && prev.length ? prev : WP_DEFAULT.map((k) => ({ k }))).filter((p) => p && typeof p === "object");
     const next = base.map((p) => { const n = sug.waterParams.find((x) => x.k === p.k); return n ? { ...p, lo: n.lo, hi: n.hi } : p; });
@@ -5448,7 +5448,7 @@ Object.assign(FishRoomCard.prototype, {
   _gdSpRes(q) {
     const g = this._state.gd; if (!String(q || "").trim()) return "";
     const res = this.speciesSearch(q, 6).filter((x) => !(g.sp || []).includes(x.id));
-    return res.length ? res.map((x) => `<button type="button" class="onbspr" data-gdsp="${esc(x.id)}"><b>${esc(x.n)}</b> <span>${esc(x.sci || "")}</span></button>`).join("") : `<div class="muted small">No Match: Pick A Kind Above, Or Add It Later</div>`;
+    return res.length ? res.map((x) => `<button type="button" class="onbspr" data-gdsp="${esc(x.id)}"><b>${esc(x.n)}</b> <span>${esc(x.sci || "")}</span></button>`).join("") : `<div class="muted small">No Match: Pick a kind above, or add it later</div>`;
   },
   // targets and group from the picked species (with the kind's preset, or the usual ammonia / nitrite / nitrate, for the rest)
   _gdSpFields(k) {
@@ -5497,7 +5497,7 @@ Object.assign(FishRoomCard.prototype, {
     if (this._items(F_TANKS).some((it) => nameKey(it.summary) === nameKey(name) || nameKey((parse(it.description) || {}).name) === nameKey(name))) {
       g.step = 0; this._render(); this._refuse(`⚠️ You Already Have A Tank Called ${titleName(name)}: Give This One Another Name`); return;
     }
-    if (this._atTankLimit()) { this._toast(`⚠️ Not Saved: Siphon Free Covers ${this._freeTanks()} Active Tanks. Archive One, Or Get Siphon Pro.`); return; }
+    if (this._atTankLimit()) { this._toast(`⚠️ Not Saved: Siphon Free covers ${this._freeTanks()} active tanks. Archive one, or get Siphon Pro.`); return; }
     const fields = { name, group: k ? k[2] : "Fish", wcDays: wc };
     if (vol != null) { fields.volume = vol; fields.volumeUnit = VOL_UNITS.includes(g.unit) ? g.unit : "gal"; fields.size = sizeText(fields); }
     if (k) { fields.waterPreset = k[3]; fields.waterParams = presetParams(k[3]); }

@@ -285,7 +285,7 @@ const tk = (id, extra = {}) => rec(id[0].toUpperCase() + id.slice(1), { id, name
     await h.open("Qt");
     h.$("editbtn").click(); await tick();
     h.set("ed_qDays", "0"); h.$("edsave").click(); await tick(150);
-    assert.strictEqual(h.last(), "⚠️ Tick Quarantine Tank To Use Quarantine Days", "switch off: a typed value is refused (W1 14)");
+    assert.strictEqual(h.last(), "⚠️ Turn On Quarantine Tank To Use Quarantine Days", "switch off: a typed value is refused (W1 14)");
     h.set("ed_qDays", ""); h.$("edsave").click(); await tick(150);
     assert.ok(!h.last().startsWith("⚠️"), "blank: saves: " + h.last());
     assert.ok(!h.tank("Qt").quarantine);
@@ -345,7 +345,7 @@ const tk = (id, extra = {}) => rec(id[0].toUpperCase() + id.slice(1), { id, name
     PH.shrink = async () => { throw new Error("can't"); };
     const n0 = await PH.restore([{ key: "tank:ta", at: 5, data: "data:image/jpeg;base64," + "A".repeat(PH.MAX_DATA + 4) }, { key: "tank:ta", at: 6, data: IMG("ok") }]);
     assert.strictEqual(n0, 1); assert.deepStrictEqual(J(PH.lastRestore), J({ added: 1, tooBig: 1 }));
-    assert.ok(/Photo\$\{big === 1 \? "" : "s"\} Too Big To Restore/.test(read("app/www/app.js")), "the import message counts them");
+    assert.ok(/photo\$\{big === 1 \? "" : "s"\} too big to restore/.test(read("app/www/app.js")), "the import message counts them");
     h.card.remove();
   }
   {

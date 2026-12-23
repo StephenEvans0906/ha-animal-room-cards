@@ -135,7 +135,7 @@ const wpRow = (h, k) => h.qa('#rows_wp .erow[data-row="wp"]').find((r) => r.quer
     await h.card._script("fish_tank_update", { tank: "t1", changes: { notes: "changed on another phone" } }); await tick(100);
     assert.ok(h.$("spuse"), "form still open");
     h.$("spuse").click(); await tick(300);
-    assert.strictEqual(h.last(), "⚠️ This Tank Changed While You Were Editing. Close And Reopen Edit.");
+    assert.strictEqual(h.last(), "⚠️ This tank changed while you were editing. Close it and open it again.");
     assert.deepStrictEqual(h.tank("Community").waterParams.find((p) => p.k === "temp"), { k: "temp", lo: 82, hi: 86 }, "targets not saved");
   }
   // the public API for onboarding

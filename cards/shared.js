@@ -607,7 +607,7 @@ class RoomCardBase extends HTMLElement {
   // the app calls _dropUndos), an older Undo does nothing, so it can't remove an entry the restore brought back.
   _toastUndo(message, eid, id, more) {
     const gen = this._undoGen || 0;
-    const act = () => (gen === (this._undoGen || 0) ? this._undo(eid, id, more) : this._toast("⚠️ That Undo Is Out Of Date: The Data Was Replaced. Nothing Changed."));
+    const act = () => (gen === (this._undoGen || 0) ? this._undo(eid, id, more) : this._toast("⚠️ That Undo Is Out Of Date: The data was replaced. Nothing changed."));
     this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message, duration: 20000, action: { text: "Undo", action: act } }, bubbles: true, composed: true }));
   }
   _dropUndos() { this._undoGen = (this._undoGen || 0) + 1; this._lastUndo = null; }
@@ -1454,8 +1454,8 @@ class RoomCardBase extends HTMLElement {
         this._feeOk = fkey;
         const box = r.getElementById("sfee"); let w = r.getElementById("sfeewarn");
         if (box && !w) { w = document.createElement("div"); w.id = "sfeewarn"; w.className = "small warnc"; w.setAttribute("role", "alert"); box.closest("label").after(w); }
-        if (w) w.textContent = "⚠️ Fees More Than The Price? Tap Save Again To Keep Them.";
-        this._toast("⚠️ Fees More Than The Price? Tap Save Again To Keep Them");
+        if (w) w.textContent = "⚠️ Fees more than the price? Tap Save again to keep them.";
+        this._toast("⚠️ Fees more than the price? Tap Save again to keep them");
         return;
       }
       this._feeOk = null;
@@ -1543,7 +1543,7 @@ class RoomCardBase extends HTMLElement {
   async _saveLogEdit() {
     const r = this.shadowRoot, s = this._state, eid = s.editLogEid;
     const it = this._items(eid).find((x) => x.uid === s.editLog);
-    if (!it) { this._toast("⚠️ That Entry Is Gone (Deleted Elsewhere?)"); s.editLog = null; this._render(); return; }
+    if (!it) { this._toast("⚠️ That entry is gone (deleted elsewhere?)"); s.editLog = null; this._render(); return; }
     const old = parse(it.description), d = { ...old };
     for (const [k, label, kind] of this._editFields(old)) {
       const el = r.getElementById(`le_${k}`); if (!el) continue;

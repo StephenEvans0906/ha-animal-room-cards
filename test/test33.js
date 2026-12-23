@@ -111,7 +111,7 @@ setTimeout(async () => {
     const tdsBtn = r.querySelector("[data-wp='tds']");
     tdsBtn.click(); await tick();
     assert.strictEqual(r.querySelector("[data-wp='tds']").getAttribute("aria-pressed"), "true", "value switcher selects TDS");
-    assert.ok(txt(r.querySelector(".modal")).includes("2 Of 2 Tests In The Target Band"), "TDS chart summary");
+    assert.ok(txt(r.querySelector(".modal")).includes("2 of 2 tests in the target band"), "TDS chart summary");
     r.querySelector("[data-wp='temp']").click(); await tick();
     assert.ok(txt(r.querySelector(".modal")).includes("Log at least 2 tests with Temp"), "too few points message");
 

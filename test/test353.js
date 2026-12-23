@@ -81,7 +81,7 @@ async function boot({ photos = true } = {}) {
   const old = await boot({ photos: false });
   old.R().querySelector('[data-open]').click(); await tick(); old.R().getElementById("sharebtn").click(); await tick();
   old.R().getElementById("shsave").click(); await tick(80);
-  assert.strictEqual(old.toast(), "⚠️ Couldn't Save To Photos: This Version Can't Save To Photos. Use Share Instead");
+  assert.strictEqual(old.toast(), "⚠️ Couldn't Save To Photos: This version can't save to the phone's photos. Use Share instead");
   console.log("test353 ok");
   process.exit(0); // the app keeps timers running
 })().catch((e) => { console.error(e); process.exit(1); });

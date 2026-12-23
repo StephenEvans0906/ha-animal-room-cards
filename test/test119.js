@@ -2,7 +2,8 @@
 // after a tank exists, are remembered (fishroom/pref.tipsSeen) and open again from Backup & Phone Data → Show Quick Tips;
 // the dashboard card has none. The daily screens show facts, not how-to (the removed sentences are gone). And a scan of
 // the main page, a tank popup, Edit Tank, Money and the forms: every button, label, heading, chip, option and aria-label is
-// Title Case (units and user data allowed).
+// Title Case (units and user data allowed); a sentence among them (4+ words ending in . ? or !) is skipped: it is
+// sentence case (AGENTS.md rule 4, test505).
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
@@ -69,12 +70,14 @@ async function boot(lists, { now = "2026-12-21T12:00:00", pro = null, gate = fal
 
 // words allowed to start lowercase: units and short abbreviations
 const UNITS = new Set(["gal", "L", "in", "cm", "mL", "drops", "pumps", "capfuls", "tsp", "g", "tablets", "pH", "dGH", "dKH", "ppm", "e.g.", "vs", "d", "mo", "kg", "lb", "oz"]);
+const isSentence = (t) => /[.?!]["”)]?$/.test(t) && t.split(/\s+/).filter((x) => /[A-Za-z]/.test(x)).length >= 4;
 function scan(root, userWords) {
   const bad = [];
   const words = (t) => t.replace(/\([^)]*e\.g\.[^)]*\)/g, "").split(/[\s/·:,()"“”]+/).filter((w) => /^[a-z]/.test(w) && !UNITS.has(w) && !userWords.has(w));
   root.querySelectorAll("button, label, h1, h2, h3, .sect, .sect2, .mtitle, .elabel, option, .badge, .mchip, .rfl, .tstat, .lsgone, .mthead span, [aria-label]").forEach((el) => {
     const own = el.tagName === "LABEL" ? [...el.childNodes].filter((c) => c.nodeType === 3 || (c.nodeType === 1 && c.tagName === "SPAN" && !c.querySelector("input,select"))).map((c) => c.textContent).join(" ") : el.tagName === "SELECT" ? "" : el.textContent;
-    for (const t of [sq(own), sq(el.getAttribute("aria-label") || "")]) { const w = words(t); if (w.length) bad.push(`${el.tagName.toLowerCase()}#${el.id}: "${t.slice(0, 70)}" (${w.join(", ")})`); }
+    // a sentence (4+ words ending in . ? or !) is sentence case, not Title Case (AGENTS.md rule 4; test505 checks those)
+    for (const t of [sq(own), sq(el.getAttribute("aria-label") || "")]) { if (isSentence(t)) continue; const w = words(t); if (w.length) bad.push(`${el.tagName.toLowerCase()}#${el.id}: "${t.slice(0, 70)}" (${w.join(", ")})`); }
   });
   return bad;
 }

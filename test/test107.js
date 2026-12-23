@@ -162,7 +162,7 @@ const openTank = async (h) => { [...h.R.querySelectorAll("[data-open]")].find((b
     await openTank(h);
     await h.tap("[data-ocancel]"); assert.strictEqual(sq(h.R.querySelector("[data-ocancel]").textContent), "Tap Again To Cancel");
     h.card._tapTrusted = false; await h.tap("[data-ocancel]"); await tick(150);
-    assert.strictEqual(h.last(), "Order Cancelled. The Payment Is Still Logged — Delete It If You Were Refunded.");
+    assert.strictEqual(h.last(), "Order cancelled. The payment is still logged — delete it if you were refunded.");
     assert.strictEqual(logs(h)[0].order, "cancelled"); assert.strictEqual(logs(h)[0].price, 80, "the money entry is kept");
     assert.ok(!h.R.querySelector("#ov .morder"));
     await h.tap("#close"); await h.tap("#moneyopen"); await h.tap('[data-mview]:not([aria-selected="true"])');

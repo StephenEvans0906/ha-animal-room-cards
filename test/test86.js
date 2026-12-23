@@ -246,7 +246,7 @@ async function boot(lists, o = {}) {
     // the app: the preview says photos are added, and Undo Last Import says photos aren't changed
     const app = read("app/www/app.js");
     assert.ok(app.includes(`(added to this phone's photos; none are removed)`) && !app.includes("(kept on this phone)"));
-    assert.ok(app.includes(`" The Import's Photos Stay On This Phone."`));
+    assert.ok(app.includes(`" The import's photos stay on this phone."`));
   }
 
   // ---- polish: a canvas that can't draw says so in words ----
@@ -307,7 +307,7 @@ async function boot(lists, o = {}) {
     for (const k of ["tank:ta", "row:ta:r-ta-molly", "plant:ta:p1", "row:ta:r-ta-guppy", "plant:ta:never", "tank:deleted"]) await PH.add(k, IMG(k));
     h.R.getElementById("exportopen").click(); await tick(120);
     const ov = h.R.getElementById("ov");
-    assert.ok(ov.textContent.includes("Photos Stay On This Device (Included In Exported Backups)"));
+    assert.ok(ov.textContent.includes("Photos stay on this device (included in exported backups)"));
     assert.ok(!ov.textContent.includes("This Phone"));
     assert.ok(ov.textContent.includes("3 Photos Not Attached To Anything"), ov.textContent);
     let q = ""; h.w.confirm = (m) => { q = m; return false; };

@@ -190,7 +190,7 @@ const tanks = () => [
     await h.tap("[data-cxtab='vol']"); await h.tap("[data-cxshape='rect']"); h.type("cx_vl", "30"); h.type("cx_vw", "12"); h.type("cx_vh", "12");
     await h.pick("cx_tank", "u-tub"); assert.strictEqual(J(["cx_vl", "cx_vw", "cx_vh"].map((id) => h.$(id).value)), J(["", "", ""]), "another tank: the last one's measurements go");
     await h.tap("[data-cxtab='dose']");
-    assert.strictEqual(h.out("cx_from"), "Bare <b>Tub</b> Has No Size Yet. 📐 Tank Volume Can Work It Out.");
+    assert.strictEqual(h.out("cx_from"), "Bare <b>Tub</b> has no size yet. 📐 Tank Volume can work it out.");
     assert.strictEqual(h.$("cx_vol").value, "");
     await h.tap("[data-cxrate='0']");
     assert.strictEqual(J(["cx_dprod", "cx_damt", "cx_dunit", "cx_dper", "cx_dperu"].map((id) => h.$(id).value)), J(["Prime", "10", "mL", "50", "gal"]));

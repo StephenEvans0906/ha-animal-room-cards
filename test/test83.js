@@ -236,7 +236,7 @@ async function boot(lists, over = {}) {
   {
     const h = await boot({ tanks: [rec("Main 40", { id: "ta", name: "Main 40", group: "Fish", wcDays: 7, livestock: [] })] });
     h.R.getElementById("exportopen").click(); await tick();
-    assert.ok(h.R.getElementById("ov").textContent.includes("Photos Stay On This Device (Included In Exported Backups)"));
+    assert.ok(h.R.getElementById("ov").textContent.includes("Photos stay on this device (included in exported backups)"));
     const app = read("app/www/app.js");
     assert.ok(/ARC\.photos\.restore\(photoList\)/.test(app), "app.js restores photos after an import");
     assert.ok(/card\._pv\) \{ card\._phClose\(\); return true; \}/.test(app), "Android Back closes the photo viewer first");

@@ -155,7 +155,7 @@ const lg = (tankId, type, date, x = {}) => { n++; return rec(`${date} · ${type}
       log: [lg("qt", "added", addD(T, -4), { what: "Kuhli Loach", count: 5 }), lg("qt", "added", addD(T, -10), { what: "Harlequin", count: 8 })] });
     await h.open("Plain 5"); h.$("editbtn").click(); await tick();
     h.set("ed_qDays", "14"); h.$("edsave").click(); await tick(100);
-    assert.strictEqual(h.last(), "⚠️ Tick Quarantine Tank To Use Quarantine Days");
+    assert.strictEqual(h.last(), "⚠️ Turn On Quarantine Tank To Use Quarantine Days");
     h.set("ed_qDays", ""); h.$("edsave").click(); await tick(100);
     assert.strictEqual(h.last(), "No Changes", "blank again: saves as before");
     const tl = txt(h.tile("QT 10"));

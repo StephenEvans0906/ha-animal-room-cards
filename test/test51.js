@@ -133,7 +133,7 @@ const lg = (id, d, i = 1) => rec(`${d.date || "2026-12-01"} · ${id}`, { id, dat
     await undo.action.action(); await tick(80); assert.strictEqual(h.count("a", "Cory"), 4, "Undo put the count back");
     assert.ok(h.$("edsave"), "the editor is still open"); h.calls.length = 0;
     h.$("edsave").click(); await tick(60);
-    assert.strictEqual(h.last(), "⚠️ This Tank Changed While You Were Editing. Close And Reopen Edit.");
+    assert.strictEqual(h.last(), "⚠️ This tank changed while you were editing. Close it and open it again.");
     assert.strictEqual(h.calls.length, 0); assert.strictEqual(h.count("a", "Cory"), 4); assert.ok(!h.tank("a").size);
     // closed and reopened: saves
     h.card._state.editing = null; h.card._render(); h.$("editbtn").click(); await tick(); h.set("ed_volume", "20"); h.$("edsave").click(); await tick(80);
@@ -144,7 +144,7 @@ const lg = (id, d, i = 1) => rec(`${d.date || "2026-12-01"} · ${id}`, { id, dat
     h.set("sp_qty", "7");
     const w = await h.card._supWrite("u-pel", { qty: 3 }); assert.ok(w.ok); await tick(40);
     h.$("spsave").click(); await tick(60);
-    assert.strictEqual(h.last(), "⚠️ This Supply Changed While You Were Editing. Close And Reopen Edit."); assert.strictEqual(h.sup("pel").qty, 3);
+    assert.strictEqual(h.last(), "⚠️ This supply changed while you were editing. Close it and open it again."); assert.strictEqual(h.sup("pel").qty, 3);
   }
 
   // ================= D. Edit Entry: the category shows the saved value; missing = Other =================
@@ -202,7 +202,7 @@ const lg = (id, d, i = 1) => rec(`${d.date || "2026-12-01"} · ${id}`, { id, dat
     await h.open("Alpha"); h.$("editbtn").click(); await tick(); await h.close();
     assert.strictEqual(h.$("edsave"), null); assert.ok(h.$("logbtn"), "✕ on an unchanged Edit Tank goes back to the tank");
     h.$("editbtn").click(); await tick(); h.set("ed_volume", "99"); h.toasts.length = 0; await h.close();
-    assert.ok(h.$("edsave"), "kept open"); assert.strictEqual(h.last(), "⚠️ Not Saved Yet. Tap Again To Discard"); assert.strictEqual(h.$("ed_volume").value, "99");
+    assert.ok(h.$("edsave"), "kept open"); assert.strictEqual(h.last(), "⚠️ Not saved yet. Tap again to discard"); assert.strictEqual(h.$("ed_volume").value, "99");
     await h.close(); assert.strictEqual(h.$("edsave"), null); assert.ok(h.$("logbtn"), "back on the tank"); assert.strictEqual(h.last(), "Discarded Changes"); assert.ok(!h.tank("a").size);
     h.$("editbtn").click(); await tick(); h.set("ed_volume", "99"); await back(); assert.ok(h.$("edsave"), "back is guarded too"); await back(); assert.ok(h.$("logbtn") && !h.$("edsave")); assert.strictEqual(h.last(), "Discarded Changes");
     // a deliberate Cancel tap discards at once

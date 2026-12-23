@@ -129,7 +129,7 @@ async function bootCard(lists, cfg = {}) {
   {
     const h = await bootCard({ tanks: [rec("Lim", { id: "lim", name: "Lim", archived: true, archivedWhy: "limit" }), rec("Old", { id: "old", name: "Old", archived: true })] }, { pro_gate: true, free_tanks: 5 });
     h.card._state.open = "u-lim"; h.card._render(); await tick();
-    assert.ok(/Archived: Past The Free Limit Of 5 Tanks/.test(h.card.shadowRoot.textContent), "reason shown");
+    assert.ok(/Archived: Past the free limit of 5 tanks/.test(h.card.shadowRoot.textContent), "reason shown");
     h.card._state.open = "u-old"; h.card._render(); await tick();
     assert.ok(!/Past The Free Limit/.test(h.card.shadowRoot.textContent), "not on a tank archived by hand");
     h.card._state.open = "u-lim"; h.card._render(); await tick();
@@ -147,7 +147,7 @@ async function bootCard(lists, cfg = {}) {
     const before = J(h.st.lists.tanks);
     h.card._state.open = "bad"; h.card._render(); await tick();
     h.$("archbtn").click(); await tick(150);
-    assert.ok(/Can't Archive This Tank: Its Saved Record Can't Be Read\. Nothing Changed\./.test(h.last()), h.last());
+    assert.ok(/Can't Archive This Tank: Its saved record can't be read\. Nothing changed\./.test(h.last()), h.last());
     assert.ok(!/No tank matches/.test(h.toasts.map((t) => t.message).join("|")));
     assert.strictEqual(J(h.st.lists.tanks), before, "nothing saved");
   }

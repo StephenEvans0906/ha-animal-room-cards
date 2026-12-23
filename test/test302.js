@@ -41,7 +41,7 @@ const { boot, tick } = require("./onb-boot");
   assert.ok(e.root().querySelector("#ov svg, #ov .wcwrap"), "graph drawn");
   assert.ok(/💡 1 Water Insight With Siphon Pro/.test(e.root().getElementById("ov").textContent), "free: teaser");
   e.w.SiphonPro.active = true; await e.render();
-  assert.ok(/💡 Nitrate Is Up About/.test(e.root().getElementById("ov").textContent), "pro: the insight");
+  assert.ok(/💡 Nitrate is up about/.test(e.root().getElementById("ov").textContent), "pro: the insight");
   e.w.SiphonPro.active = false; card._state.open = null; await e.render();
   // Free limit: never counted, also with an entry of the person's own on it
   assert.strictEqual(card._activeTankCount(), 0);

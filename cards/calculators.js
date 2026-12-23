@@ -301,7 +301,7 @@ const compute = (tab, g, ctx = {}) => {
 // the "From Reef 20" line under the volume: says where the number came from, or that the tank has no size yet
 const fromTxt = (ctx, g) => {
   const t = tankOf(ctx); if (!t) return "";
-  if (t.vol == null) return `${t.name} Has No Size Yet. 📐 Tank Volume Can Work It Out.`;
+  if (t.vol == null) return `${t.name} has no size yet. 📐 Tank Volume can work it out.`;
   const x = num(g("cx_vol")), same = x.v != null && Math.abs(x.v - +fixed(t.vol, 1)) < 0.05 && g("cx_volu") === t.unit;
   return same ? `From ${t.name}${t.approx ? " (From Its Dimensions)" : ""}` : `${t.name} Is ${fmtDp(t.vol, 1)} ${t.unit}`;
 };

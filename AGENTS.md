@@ -65,16 +65,16 @@ the CI workflow refreshes the CDN copy, so it's live within a few minutes plus a
      lowercase except proper nouns (Siphon, Siphon Pro, Siphon Free, Home Assistant, Google Play, Google Drive, Android),
      names of things in the app (buttons, screens and features as they are labelled: "tap Export, then Share", Cloud
      Backup, Tank Journal, Phone Data, the log kinds Added / Loss / Count), water values (pH, KH, Nitrate as labelled),
-     species / plant / equipment / tank names and anything the person typed. Rule of thumb: 6 words or fewer with no
-     full stop is a label; 7 or more words, or a subject and a verb ending in "." or "?", is a sentence. An empty state
+     species / plant / equipment / tank names and anything the person typed. A question is a sentence ("Which tank
+     is this file for?"), except a screen's own heading ("What Lives In It?" in the guided setup). An empty state
      may be a short Title Case headline followed by sentences ("No Supplies Tracked Yet. Add food, test kits or medicine
      to see when they run low.").
-   - **Toasts:** the headline (the whole toast when it has no colon, else the part before the first colon) is a label
-     in Title Case when it is 6 words or fewer: "✅ Water Change Logged", "⚠️ Not Saved", "⚠️ Count Must Be At Least 1".
-     After the colon, a sentence is sentence case with its first word capitalized ("⚠️ Not Saved: This tank changed
-     while you were editing."); names, data and short labels after the colon stay as they are ("✅ Logged: 30% Water
-     Change", "⚠️ Not Saved: Pick A Tank"). A toast of 7 or more words with no colon is a sentence ("⚠️ Couldn't save
-     that choice on this device").
+   - **Toasts and refusals:** a toast without sentence punctuation is a headline, in Title Case: "✅ Water Change
+     Logged", "⚠️ Not Saved: Pick A Tank", "⚠️ How Many Must Be A Whole Number" (keep it short). Once a toast has a
+     full stop, question mark or exclamation mark, its sentences are sentence case; a short headline before the first
+     colon stays Title Case: "⚠️ Not Saved: This tank changed while you were editing. Close it and open it again.",
+     "✅ Sample tanks added. Clear them any time from the banner." Names and data stay as they are ("✅ Logged: 30%
+     Water Change").
    - **Water Change** is written in full, never "WC", wherever a person reads it, widgets included (test500). Stored
      "Invert" / "Inverts" are shown as "Invertebrates" (`ARC.showLabel`; test502).
 5. US units only: °F, inches, gallons and miles, with no metric in parentheses (e.g. `80.0°F`, `245 mi`). Gram weights stay as they are for now (`244 g (8.6 oz)`).

@@ -58,7 +58,7 @@ const NOTE = "Back: Rotala 'Blood Red', Ludwigia repens (added Oct 31). Mid: Cry
     assert.ok(rv.textContent.includes("added Oct 31"), "a remark goes into the note");
     assert.strictEqual(h.tank("Planted").plants2, undefined, "still nothing saved");
     await h.click(h.$("pl_use"));
-    assert.ok(/5 Plants Listed/.test(h.last()), h.last());
+    assert.ok(/5 plants listed/.test(h.last()), h.last());
     assert.strictEqual(h.qa("[data-plopen]").length, 5, "five rows");
     h.$("edsave").click(); await tick(100);
     assert.ok(h.last().startsWith("✅ Saved Planted"), h.last());

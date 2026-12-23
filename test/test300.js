@@ -139,7 +139,7 @@ const { boot, tick, titleCaseBad } = require("./onb-boot");
   R("ov").click(); await tick();
   assert.ok(R("gd_name"), "an outside tap keeps the steps");
   R("close").click(); await tick();
-  assert.ok(R("gd_name") && /Tap ✕ Again To Close/.test(e.toast()), "a half-done setup: ✕ asks once " + e.toast());
+  assert.ok(R("gd_name") && /Tap ✕ again to close/.test(e.toast()), "a half-done setup: ✕ asks once " + e.toast());
   R("close").click(); await tick();
   assert.ok(!R("ov"), "✕ again closes"); assert.ok(/Nothing Was Saved/.test(e.toast()), e.toast());
   assert.strictEqual(e.recs("tanks").length, 5);

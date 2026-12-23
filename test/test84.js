@@ -133,7 +133,7 @@ const lg = (tankId, type, date, x = {}) => { n++; return rec(`${date} · ${type}
     h.$("movebtn").click(); await tick();
     h.set("mv_dest", "main", "change"); h.set("mv_what", "Neon", "change"); h.set("mv_count", "2");
     h.$("mvsave").click(); await tick(80);
-    assert.ok(txt(h.$("mvqwarn")).includes("Quarantine Isn't Finished (18 Days Left). Move Anyway?") && !h.$("mvqwarn").hidden, "asks: " + txt(h.$("mvqwarn")));
+    assert.ok(txt(h.$("mvqwarn")).includes("Quarantine isn't finished (18 days left). Move anyway?") && !h.$("mvqwarn").hidden, "asks: " + txt(h.$("mvqwarn")));
     assert.strictEqual(h.$("mvsave").textContent, "Move Anyway");
     assert.ok(!logs(h).some((x) => x.move), "nothing moved yet");
     h.$("mvsave").click(); await tick(150);

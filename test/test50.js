@@ -379,7 +379,7 @@ const NOISE = /NaN|undefined|\[object Object\]|Infinity|Invalid Date/;
     const outside = async () => { h.$("ov").dispatchEvent(new h.w.MouseEvent("click", { bubbles: true })); await tick(); };
     h.$("addtankbtn").click(); await tick(); await outside(); assert.strictEqual(h.$("ed_name"), null, "nothing typed: a tap outside closes it");
     h.$("addtankbtn").click(); await tick(); h.set("ed_name", "Delta"); h.toasts.length = 0; await outside();
-    assert.strictEqual(h.$("ed_name").value, "Delta", "still open, typing kept"); assert.strictEqual(h.last(), "⚠️ Not Saved Yet. Tap Outside Again To Discard");
+    assert.strictEqual(h.$("ed_name").value, "Delta", "still open, typing kept"); assert.strictEqual(h.last(), "⚠️ Not saved yet. Tap outside again to discard");
     h.card._render(); assert.strictEqual(h.$("ed_name").value, "Delta");
     await outside(); assert.strictEqual(h.$("ed_name"), null, "a second tap discards");
     // Edit Tank: a changed row counts as typing too
