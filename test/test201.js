@@ -14,8 +14,10 @@ const R = require("./reptile-rig.js");
   }
   // a big jump asks once; the same weight again saves it
   let n = logs0(); h.set("wq", "600"); await h.click("#wbtn");
-  assert.strictEqual(logs0(), n, "a 50% jump asks first"); assert.ok(/50% More Than The Last Weight/.test(h.last()) && /Tap Save Again If Right/.test(h.last()), h.last());
+  assert.strictEqual(logs0(), n, "a 50% jump asks first"); assert.ok(/50% More Than The Last Weight/.test(h.last()) && /Tap Weigh Again If Right/.test(h.last()), h.last());
   h.set("wq", "600"); await h.click("#wbtn");
+  assert.strictEqual(logs0(), n, "a double tap (within half a second) doesn't confirm it");
+  h.advance(800); h.set("wq", "600"); await h.click("#wbtn");
   assert.strictEqual(logs0(), n + 1, "tapped again: saved");
   // a normal change saves at once
   h.advance(3000); n = logs0(); h.set("wq", "620"); await h.click("#wbtn"); assert.strictEqual(logs0(), n + 1);

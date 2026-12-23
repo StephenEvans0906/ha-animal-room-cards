@@ -7574,6 +7574,19 @@ const rSlug = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").r
 // "Fed Today", "Fed 3d Ago"; names saved capitalized ("ball python" → "Ball Python"; capitals typed are kept)
 const agoT = (s) => ago(s).replace(/(^|\s)([a-z])/g, (m, sp, c) => sp + c.toUpperCase());
 const titleName = (x) => String(x == null ? "" : x).trim().replace(/\s+/g, " ").replace(/(^|[\s(])(\p{Ll})/gu, (m, a, c) => a + c.toUpperCase());
+// Search: accents and case folded; a query matches when every word of it is found
+const rFold = (x) => String(x == null ? "" : x).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const rSearch = (model, q) => {
+  const words = rFold(q).split(/\s+/).filter(Boolean);
+  if (!words.length) return { animals: [], freezer: [], logs: [], n: 0 };
+  const hit = (parts) => { const h = rFold(parts.filter(Boolean).join(" ")); return words.every((w) => h.includes(w)); };
+  const animals = model.animals.filter((a) => hit([a.name, a.realName, a.species, a.morph, a.hets, a.sex, a.enclosure, a.notes, a.prey, a.archived ? "archived" : ""]));
+  const freezer = model.fz.filter((f) => hit([f.name, f.vendor, f.id]));
+  const byId = model.byId || {};
+  const logs = model.logs.slice().reverse().filter((l) => { const d = l._d, an = byId[d.animalId]; return hit([l.summary, d.note, d.what, d.prey, d.buyer, d.seller, d.platform, d.cat, d.quality, an && an.name, d.date, d.date && realDate(d.date) ? prettyIn(d.date) : ""]); });
+  return { animals: animals.slice(0, 50), freezer: freezer.slice(0, 50), logs: logs.slice(0, 50), nLogs: logs.length, n: animals.length + freezer.length + logs.length };
+};
+const fmtCount = (n) => (typeof n === "number" && isFinite(n) ? n.toLocaleString("en-US") : String(n == null ? "" : n));
 const fmtSigned = (n) => (n < 0 ? `−${fmtMoney(Math.abs(n))}` : fmtMoney(n));
 // Bad-record guard: records are cleaned on the way in, so one odd record (a number where text belongs, a description
 // that isn't an object) can't stop the page; anything still failing shows as "⚠️ Can't Show This Record".
@@ -7605,7 +7618,16 @@ const cleanRLog = (raw) => {
 class ReptileRoomCard extends RoomCardBase {
   constructor() { super(); this.LISTS = [R_ANIMALS, R_LOG, R_FREEZER, "todo.reptile_briefing"]; this.SETTINGS_LIST = "todo.reptile_briefing"; this.PAGE = "reptile"; this.ACCENTS = { amber: "#e39b3f", jade: "#4fb38a", crimson: "#d0574b", violet: "#9b7be0", slate: "#8aa0b4" }; this._wantsLive = true; this.THEME = R_THEME; }
 
+  // the model is worked out again only when a list, the feeding schedule, the settings, the day or the minute changes
   _model() {
+    const k = [this._data && this._data[R_ANIMALS], this._data && this._data[R_LOG], this._data && this._data[R_FREEZER], this._data && this._data["todo.reptile_briefing"], this._hass && this._hass.states && this._hass.states[R_SCHEDULE], todayStr(), Math.floor(Date.now() / 60000)];
+    const c = this._mc;
+    if (c && c.k.length === k.length && c.k.every((x, i) => x === k[i])) return c.m;
+    const m = this._model0();
+    this._mc = { k, m };
+    return m;
+  }
+  _model0() {
     const logs = this._items(R_LOG).map((l) => ({ ...l, _d: cleanRLog(parse(l.description)) })).sort((a, b) => (a._d.sortKey || 0) - (b._d.sortKey || 0));
     const freezer = this._items(R_FREEZER).map((f) => { const d = parse(f.description); return { ...(d && typeof d === "object" && !Array.isArray(d) ? d : {}), uid: f.uid }; }).map((f) => ({ ...f, id: rTxt(f.id) || `uid:${f.uid}`, name: rTitleCase(rTxt(f.name) || rTxt(f.id) || "?"), rawName: rTxt(f.name), vendor: rTxt(f.vendor), plural: rTxt(f.plural) }));
     const today = todayStr();
@@ -7641,7 +7663,19 @@ class ReptileRoomCard extends RoomCardBase {
       const alerts = [];
       let streak = 0; for (let i = mine.length - 1; i >= 0; i--) { const t = mine[i]._d.type; if (t === "refuse") streak++; else if (t === "feed") break; }
       if (streak >= 3) alerts.push(`${streak} Refusals In A Row`);
-      if (weights.length >= 2 && weights[weights.length - 1].g < weights[weights.length - 2].g) alerts.push(`Weight Down ${+(weights[weights.length - 2].g - weights[weights.length - 1].g).toFixed(1)} g`);
+      // losing weight: the last 3 weighings (or more) each lower than the one before (one lower reading alone isn't a trend)
+      let down = 0; for (let i = weights.length - 1; i > 0 && weights[i].g < weights[i - 1].g; i--) down++;
+      const lossG = down >= 2 ? weights[weights.length - 1 - down].g - weights[weights.length - 1].g : 0;
+      if (down >= 2) alerts.push(`Losing Weight: −${+lossG.toFixed(1)} g Over ${down + 1} Weighings`);
+      // sheds: the days between them, the average of the last 5 gaps, "Shed Due Soon" from it, a retained shed lately
+      const sheds = mine.filter((l) => l._d.type === "shed" && l._d.date).map((l) => ({ date: l._d.date, quality: l._d.quality || "", uid: l.uid }));
+      sheds.forEach((x, i) => { x.gap = i ? daysBetween(sheds[i - 1].date, x.date) : null; });
+      const gaps = sheds.map((x) => x.gap).filter((g) => g != null && g > 0).slice(-5);
+      const shedAvg = gaps.length ? Math.round(gaps.reduce((t, g) => t + g, 0) / gaps.length) : null;
+      const lastS = sheds.length ? sheds[sheds.length - 1] : null, sinceShed = lastS ? daysBetween(lastS.date, today) : null;
+      // due soon from 5 days before the average until twice the average (after that the guess is too old to say)
+      const shedSoon = shedAvg && gaps.length >= 2 && sinceShed >= shedAvg - 5 && sinceShed <= shedAvg * 2 && !a.noFeedTracking ? (sinceShed >= shedAvg ? `Shed Due (Every ~${shedAvg}d)` : "Shed Due Soon") : "";
+      if (lastS && lastS.quality === "retained" && sinceShed <= 14) alerts.push("Retained Shed: Check Eye Caps And Tail Tip");
       let noHandle = null;
       if (lastFeed && lastFeed._d.ts) { const until = lastFeed._d.ts + 48 * 3600000; if (until > Date.now()) noHandle = until; }
       // prey size vs body weight
@@ -7657,7 +7691,9 @@ class ReptileRoomCard extends RoomCardBase {
       // food cost: freezer unit cost × feeds per month
       const fi = freezer.find((f) => f.id === a.freezerItem);
       const costMo = fi && fi.unitCost && a.feedDays && !a.noFeedTracking && !a.archived ? (+fi.unitCost * 30.4) / +a.feedDays : null;
-      return { ...a, logs: mine, lastFeed, lastShed, lastOffer, weights, due, status, statusText, alerts, streak, noHandle, preyChk, costMo, costItem: fi };
+      // prey size against the weight at the time of each feed (the newest weighing on or before it), the last 3
+      const preyTrend = mine.filter((l) => l._d.type === "feed" && l._d.preyG > 0).map((l) => { const w = weights.filter((x) => x.date <= l._d.date).pop(); return w && w.g > 0 ? { date: l._d.date, pct: (l._d.preyG / w.g) * 100 } : null; }).filter(Boolean).slice(-3);
+      return { ...a, logs: mine, lastFeed, lastShed, lastOffer, weights, due, status, statusText, alerts, streak, noHandle, preyChk, costMo, costItem: fi, sheds, shedAvg, sinceShed, shedSoon, preyTrend };
     }
   }
   _modelRest(animals, logs, freezer) {
@@ -7875,7 +7911,7 @@ class ReptileRoomCard extends RoomCardBase {
   _editOptions(k, d) {
     if (k === "type") return (R_FORM.includes(d && d.type) || !(d && d.type) ? [] : [[d.type, R_LABEL[d.type] || rTitleCase(d.type)]]).concat(R_FORM.map((t) => [t, R_LABEL[t]]));
     if (k === "cat") { const cs = [...new Set(R_CATS.concat(R_SALE_CATS))]; return (d && d.cat && !cs.includes(d.cat) ? [[d.cat, d.cat]] : []).concat(d && d.cat ? [] : [["", "Not Recorded"]], cs.map((c) => [c, c])); }
-    if (k === "animalId") return [["", "General (No Animal)"]].concat(this._items(R_ANIMALS).map((x) => [parse(x.description).id, x.summary]));
+    if (k === "animalId") { const opts = [["", "General (No Animal)"]].concat(this._items(R_ANIMALS).map((x) => [cleanAnimal(parse(x.description), x).id, x.summary])); return d && d.animalId && !opts.some((o) => o[0] === d.animalId) ? opts.concat([[d.animalId, "An Animal No Longer Listed"]]) : opts; }
     if (k === "quality") { const q = [["clean", "Clean"], ["sections", "In Sections"], ["retained", "Retained"]]; return (d && d.quality ? (q.some((x) => x[0] === d.quality) ? [] : [[d.quality, d.quality]]) : [["", "Not Recorded"]]).concat(q); }
     if (k === "freezerItem") return [["", "Live / Shop (Not My Freezer)"]].concat(this._items(R_FREEZER).map((f) => parse(f.description)).map((f) => [f.id, `Freezer: ${rTitleCase(f.name || f.id)}`]));
     return [];
@@ -8060,6 +8096,20 @@ class ReptileRoomCard extends RoomCardBase {
     history.replaceState(history.state, "", url.pathname + url.search + url.hash);
   }
 
+  // 🔍 Search over animals, the log (notes, what, prey, buyer…) and the freezer; entries edit / delete in place
+  _searchHtml(model) {
+    const s = this._state, q = s.sq || "", res = rSearch(model, q);
+    const an = res.animals.map((a) => `<button class="srow" data-sopen="${esc(a.uid)}"><b>${esc(a.name)}</b>${a.archived ? ` <span class="muted">Archived</span>` : ""}<div class="muted small">${esc([(a.species || "").split("(")[0].trim(), a.morph].filter(Boolean).join(" · "))}</div></button>`).join("");
+    const fz = res.freezer.map((f) => `<button class="srow" data-sfz="${esc(f.id)}"><b>🧊 ${esc(f.name)}</b><div class="muted small">${f.count} On Hand${f.vendor ? ` · ${esc(f.vendor)}` : ""}</div></button>`).join("");
+    const body = !q.trim() ? `<div class="muted">Animals, Notes, Feeds, Sheds, Weights, Money And The Freezer.</div>`
+      : !res.n ? `<div class="muted">Nothing Found For “${esc(q.trim())}”</div>`
+      : `${an ? `${this._sect(`Animals (${res.animals.length})`)}${an}` : ""}${fz ? `${this._sect(`Freezer (${res.freezer.length})`)}${fz}` : ""}${res.logs.length ? `${this._sect(`Log (${fmtCount(res.nLogs)})`)}${this._logList(R_LOG, res.logs)}${res.nLogs > res.logs.length ? `<div class="muted small">Showing The Newest ${res.logs.length}: Type More To Narrow It Down</div>` : ""}` : ""}`;
+    return `<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Search</div><button class="x" id="close" aria-label="Close">✕</button></div>
+      <input id="sq" type="search" placeholder="Search" aria-label="Search" value="${esc(q)}" autocomplete="off">
+      <div class="sres">${body}</div></div></div>`;
+  }
+  // "Showing The Newest N Of M" + Show More (data-rmore: recent, fz, w, shed)
+  _rMore(key, n, total) { return total > n ? `<div class="muted small rmore">Showing The Newest ${n} Of ${fmtCount(total)}</div><button class="primary alt wide" data-rmore="${key}">Show More</button>` : ""; }
   // ---- Money (Phase R5) ----
   _animalId(realName) { const it = realName && this._items(R_ANIMALS).find((x) => x.summary === realName); return it ? cleanAnimal(parse(it.description), it).id : ""; }
   // the Purchase / Sale "For" picker opens on the animal whose popup is open
@@ -8105,13 +8155,16 @@ class ReptileRoomCard extends RoomCardBase {
   // a log date: required, a real day, not after today
   _day(text, label = "Date") { const x = readDate(text, { required: true, max: todayStr(), label }); if (x.err) { this._toast(x.err); return undefined; } return x.v; }
   // a weight more than 25% away from the last one asks once; the same weight again saves it
-  _weightOk(a, g) {
+  // (the second tap counts only after half a second and while the same popup is open: a double tap doesn't confirm it)
+  _weightOk(a, g, btn = "Weigh") {
     const lw = a && a.weights && a.weights.length ? a.weights[a.weights.length - 1] : null;
     if (!lw || !(lw.g > 0)) return true;
-    const ch = (g - lw.g) / lw.g, key = `${a.uid}|${g}`;
-    if (Math.abs(ch) <= 0.25 || this._wOk === key) { this._wOk = null; return true; }
-    this._wOk = key;
-    this._toast(`⚠️ ${fmtG(g)} Is ${Math.round(Math.abs(ch) * 100)}% ${ch > 0 ? "More" : "Less"} Than The Last Weight (${fmtG(lw.g)}, ${prettyShort(lw.date)}). Tap Save Again If Right`);
+    const ch = (g - lw.g) / lw.g, key = `${a.uid}|${g}|${this._viewKey()}`, W = this._wOk;
+    if (Math.abs(ch) <= 0.25) return true;
+    if (W && W.key === key && Date.now() - W.at >= 500 && Date.now() - W.at < 60000) { this._wOk = null; return true; }
+    if (W && W.key === key && Date.now() - W.at < 500) return false;
+    this._wOk = { key, at: Date.now() };
+    this._toast(`⚠️ ${fmtG(g)} Is ${Math.round(Math.abs(ch) * 100)}% ${ch > 0 ? "More" : "Less"} Than The Last Weight (${fmtG(lw.g)}, ${prettyShort(lw.date)}). Tap ${btn} Again If Right`);
     return false;
   }
 
@@ -8190,13 +8243,16 @@ class ReptileRoomCard extends RoomCardBase {
   // ✕ on Edit Entry or Edit Animal goes back one layer (to the animal popup or Money)
   _closeTo() {
     const s = this._state;
-    if (s.editLog && ((s.open && !s.modal) || s.modal === "money" || s.modal === "freezer")) { s.editLog = null; s.confirmDel = null; this._render(); return true; }
+    if (s.editLog && ((s.open && !s.modal) || s.modal === "money" || s.modal === "freezer" || s.modal === "search")) { s.editLog = null; s.confirmDel = null; this._render(); return true; }
+    if (s.editing && !s.modal) { s.editing = null; this._render(); return true; }
+    // an animal or the freezer opened from a search result goes back to the search, the query kept
+    if (s.fromSearch && (s.open || s.modal === "freezer")) { Object.assign(s, { open: null, modal: "search", fromSearch: false, editLog: null, confirmDel: null }); this._render(); return true; }
     if (s.editing && !s.modal) { s.editing = null; this._render(); return true; }
     return false;
   }
   _viewKey() { const s = this._state; return [s.open, s.modal, s.editing, s.editLog].map((x) => x || "").join("|"); }
   // the shed quality picked in the Log form stays across a redraw
-  _keepSelect(id) { return id === "fq"; }
+  _keepSelect(id) { return /^(fq|bcat|scat)$/.test(id); }
   // tick boxes (No Feed Tracking) are kept across a redraw of the same form too
   _snapshot() {
     const snap = super._snapshot(); snap.checks = {};
@@ -8303,7 +8359,7 @@ class ReptileRoomCard extends RoomCardBase {
         ${this._show("status") ? `<div class="tstat${a.status === "none" && a.noFeedTracking ? " muted" : ""}">${esc(a.statusText)}</div>` : ""}
         ${lf && this._show("lastfed") ? `<div class="tsub">${esc(lf)}</div>` : ""}
         ${this._show("sensor") ? this._sensorHtml(a, false) : ""}
-        ${this._show("alerts") ? `${a.noHandle ? `<div class="badge">🚫 No Handling</div>` : ""}
+        ${this._show("alerts") ? `${a.noHandle ? `<div class="badge">🚫 No Handling</div>` : ""}${a.shedSoon ? `<div class="badge">${esc(a.shedSoon)}</div>` : ""}
         ${a.alerts.map((x) => `<div class="badge warn">⚠️ ${esc(x)}</div>`).join("")}` : ""}
       </button>`;
     } catch (e) { return `<button class="tile st-none" data-open="${esc(a.uid)}"><div class="tname">${esc(a.name)}</div><div class="tstat">${esc(R_BROKEN)}</div></button>`; } }).join("");
@@ -8373,7 +8429,7 @@ class ReptileRoomCard extends RoomCardBase {
 
     let modal = "";
     if (s.modal === "freezer") {
-      const fzLogs = logs.filter((l) => l._d.type === "freezer").slice().reverse().slice(0, 12);
+      const nFz = (s.more || {}).fz || 12, fzAll = logs.filter((l) => l._d.type === "freezer").slice().reverse(), fzLogs = fzAll.slice(0, nFz);
       modal = `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Freezer</div><button class="x" id="close" aria-label="Close">✕</button></div>
         <label>Item<select id="fzitem">${fz.map((f) => `<option value="${esc(f.id)}" ${f.id === s.fzItem ? "selected" : ""}>${esc(f.name)} (${f.count} On Hand)</option>`).join("")}</select></label>
         <label>How Many<input id="fzqty" inputmode="numeric"></label>
@@ -8381,7 +8437,7 @@ class ReptileRoomCard extends RoomCardBase {
         <label>Note (Optional)<input id="fznote"></label>
         <label>Date<input id="fzdate" type="date" value="${todayStr()}" max="${todayStr()}"></label>
         <div class="row2"><button class="primary" id="fzbuy" ${s.busy ? "disabled" : ""}>➕ Bought</button><button class="primary alt" id="fzcount" ${s.busy ? "disabled" : ""}>🔢 Recount</button></div>
-        ${fzLogs.length ? `${this._sect("Freezer History")}${this._logList(R_LOG, fzLogs)}` : ""}</div></div>`;
+        ${fzLogs.length ? `${this._sect("Freezer History")}${this._logList(R_LOG, fzLogs)}${this._rMore("fz", nFz, fzAll.length)}` : ""}</div></div>`;
     }
     const a0 = s.open && animals.find((x) => x.uid === s.open);
     const a = a0 && !a0.broken ? a0 : null;
@@ -8393,9 +8449,10 @@ class ReptileRoomCard extends RoomCardBase {
         ["Feeding", a.statusText],
         ["Last Fed", a.lastFeed ? `${pretty(a.lastFeed._d.date)}${a.lastFeed._d.prey ? ` · ${a.lastFeed._d.prey}` : ""}${a.lastFeed._d.preyG ? ` ${fmtG(a.lastFeed._d.preyG)}` : ""}` : "—"],
         ["Last Offer", a.lastOffer && a.lastOffer !== a.lastFeed ? `${R_LABEL[a.lastOffer._d.type]} ${pretty(a.lastOffer._d.date)}` : ""],
-        ["Last Shed", a.lastShed ? `${pretty(a.lastShed._d.date)}${a.lastShed._d.quality ? ` · ${a.lastShed._d.quality}` : ""}` : "—"],
+        ["Last Shed", a.lastShed ? `${pretty(a.lastShed._d.date)}${a.lastShed._d.quality ? ` · ${rTitleCase(a.lastShed._d.quality)}` : ""}${a.sinceShed != null ? ` · ${a.sinceShed}d Ago` : ""}${a.shedAvg ? ` · Every ~${a.shedAvg}d` : ""}` : "—"],
         ["Weight", lw ? `${fmtG(lw.g)} · ${pretty(lw.date)}` : "—"],
         ["Prey Size", a.preyChk ? `${+a.preyChk.preyG.toFixed(1)} g = ${a.preyChk.pct.toFixed(1)}% Of Body Weight (Target ${a.preyChk.lo}–${a.preyChk.hi}%)${a.preyChk.stepUp ? " · ⬆️ Step Up" : a.preyChk.big ? " · Above Target" : " · ✅"}` : (Array.isArray(a.preyPct) ? `Target ${a.preyPct[0]}–${a.preyPct[1]}% (Needs A Weight And Prey Grams)` : "")],
+        ["Prey Trend", a.preyTrend && a.preyTrend.length >= 2 ? `${a.preyTrend.map((x) => `${x.pct.toFixed(1)}%`).join(" → ")} Of Body Weight (Last ${a.preyTrend.length} Feeds)` : ""],
         ["Food Cost", a.costMo ? `≈${"$"}${a.costMo.toFixed(2)}/Month (${a.costItem.name} At ${"$"}${(+a.costItem.unitCost).toFixed(2)}, Every ${a.feedDays} Days)` : ""],
         ["Handling", a.noHandle ? `🚫 Don't Handle Until ${new Date(a.noHandle).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Phoenix" })}` : (a.feedDays ? "OK To Handle" : "")],
       ].filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("") + this._sensorHtml(a, true);
@@ -8403,7 +8460,8 @@ class ReptileRoomCard extends RoomCardBase {
         .filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("") + (a.notes ? `<div class="notes">${esc(a.notes)}</div>` : "");
       const ev = s.ev || "note";
       const showPrey = ["feed", "refuse"].includes(ev), showG = ["feed", "refuse", "weight"].includes(ev), showQ = ev === "shed";
-      const logs = a.logs.slice().reverse().slice(0, 12);
+      const more = s.more || {}, nRecent = more.recent || 12;
+      const logs = a.logs.slice().reverse().slice(0, nRecent);
       if (s.editing === a.uid) {
         modal = this._editAnimalHtml(a, fz);
       } else {
@@ -8414,7 +8472,15 @@ class ReptileRoomCard extends RoomCardBase {
         ${s.shedPick === a.uid ? `<div class="quick"><button class="qb" data-sq="clean">Clean</button><button class="qb" data-sq="sections">Sections</button><button class="qb" data-sq="retained">Retained</button></div>` : ""}
         <div class="row2"><input id="wq" inputmode="decimal" placeholder="Weight (g)" aria-label="Weight (g)"><button class="primary" id="wbtn" ${busy ? "disabled" : ""}>⚖️ Weigh</button></div>
         ${a.prey && !a.noFeedTracking ? `<div class="muted small">Fed Logs: ${esc(a.prey)}</div>` : ""}`;
-        const blocksHtml = `${a.haTemp ? `${this._sect("Enclosure History")}${this._histChart(a)}` : ""}${a.weights.length >= 2 ? `${this._sect("Weight")}${this._spark(a.weights)}` : ""}`;
+        // the weight chart over 3 months, a year or all of it; the weight and shed lists newest first, 6 then Show More
+        const wr = s.wRange || "all", cut = wr === "3m" ? addDays(todayStr(), -91) : wr === "1y" ? addDays(todayStr(), -365) : "";
+        const wIn = a.weights.filter((w) => !cut || w.date >= cut), wShown = wIn.length >= 2 ? wIn : a.weights;
+        const wPick = a.weights.length >= 3 ? `<div class="seg wrange" role="group" aria-label="Weight Chart Range">${[["3m", "3 Months"], ["1y", "1 Year"], ["all", "All"]].map(([k, t]) => `<button class="segb${k === wr ? " on" : ""}" data-wr="${k}" aria-pressed="${k === wr}">${t}</button>`).join("")}</div>` : "";
+        const nW = more.w || 6, wl = a.weights.slice().reverse();
+        const wList = wl.slice(0, nW).map((w, i) => { const prev = wl[i + 1], d = prev ? w.g - prev.g : null; return `<div class="kv"><span>${esc(prettyIn(w.date))}</span><span>${esc(fmtG(w.g))}${d != null ? ` <span class="muted">${d >= 0 ? "+" : "−"}${+Math.abs(d).toFixed(1)} g</span>` : ""}</span></div>`; }).join("") + this._rMore("w", nW, wl.length);
+        const nS = more.shed || 6, sl = a.sheds.slice().reverse();
+        const sList = sl.slice(0, nS).map((x) => `<div class="kv"><span>${esc(prettyIn(x.date))}</span><span>${esc(x.quality ? rTitleCase(x.quality) : "Shed")}${x.gap ? ` <span class="muted">${x.gap}d After The Last</span>` : ""}</span></div>`).join("") + this._rMore("shed", nS, sl.length);
+        const blocksHtml = `${a.haTemp ? `${this._sect("Enclosure History")}${this._histChart(a)}` : ""}${a.weights.length >= 2 ? `${this._sect("Weight")}${wPick}${this._spark(wShown)}` : ""}${a.weights.length ? `${this._sect("Weights")}${wList}` : ""}${a.sheds.length ? `${this._sect("Sheds")}${sList}` : ""}`;
         const logFormHtml = `<select id="ev" aria-label="What To Log">${R_FORM.map((t) => `<option value="${t}" ${t === ev ? "selected" : ""}>${R_LABEL[t]}</option>`).join("")}</select>
           ${showPrey ? `<label>Prey Came From<select id="fpick">${fz.map((f) => `<option value="fz:${esc(f.id)}" ${f.id === (s.fpick ? s.fpick.replace("fz:", "") : a.freezerItem) ? "selected" : ""}>🧊 ${esc(f.name)} (${f.count} Left)</option>`).join("")}
             <option value="shop" ${s.fpick === "shop" ? "selected" : ""}>🏪 Bought Thawed At The Shop</option><option value="live" ${s.fpick === "live" || (!s.fpick && !a.freezerItem) ? "selected" : ""}>🐁 Live</option></select></label>
@@ -8431,7 +8497,7 @@ class ReptileRoomCard extends RoomCardBase {
           statusHtml: status,
           blocksHtml,
           logFormHtml,
-          recentHtml: this._logList(R_LOG, logs, [` · ${a.realName}`]),
+          recentHtml: this._logList(R_LOG, logs, [` · ${a.realName}`]) + this._rMore("recent", nRecent, a.logs.length),
           detailsTitle: "Details & Notes",
           detailsHtml: details,
           footerHtml: this._itemFooterHtml({ archived: a.archived, confirmKey: a.uid, extraHtml: `<button class="link" id="apbuy">🧾 Purchase</button><button class="link" id="apsale">💵 Sale</button>` }),
@@ -8439,6 +8505,7 @@ class ReptileRoomCard extends RoomCardBase {
       }
     }
     if (s.modal === "addanimal") modal = this._editAnimalHtml(null, fz);
+    if (s.modal === "search") modal = this._searchHtml(this._model());
     if (s.modal === "buy") modal = this._purchaseModalHtml(buyCfg);
     if (s.modal === "sale") modal = this._saleModalHtml(saleCfg);
     if (s.modal === "money") {
@@ -8472,7 +8539,7 @@ class ReptileRoomCard extends RoomCardBase {
         titleHtml: `🦎 ${esc(this._lbl("title", "Reptile Room"))}`,
         summary,
         subDef: "Everything feeds on Saturdays.",
-        extraBtn: `<button class="primary alt" id="addanimal">${esc(this._lbl("addanimal", "➕ Animal"))}</button>`,
+        extraBtn: `<button class="primary alt" id="searchbtn" aria-label="Search">🔍</button><button class="primary alt" id="addanimal">${esc(this._lbl("addanimal", "➕ Animal"))}</button>`,
       })}
       ${offHtml}
       ${this._askHtml("Log or ask anything…")}
@@ -8513,6 +8580,12 @@ class ReptileRoomCard extends RoomCardBase {
     </div></div>`;
   }
   async _saveAnimal(a) {
+    const r = this.shadowRoot, s = this._state;
+    if (s.busy) return; // a second tap while the first save runs
+    try { s.busy = "animal"; this._busyMark(); await this._saveAnimal0(a); } finally { s.busy = null; }
+    this._render();
+  }
+  async _saveAnimal0(a) {
     const r = this.shadowRoot, s = this._state;
     const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
     const fields = { name: g("ed_name"), species: g("ed_species"), sex: g("ed_sex"), prey: g("ed_prey"), freezerItem: g("ed_freezerItem"), tempDay: g("ed_tempDay"), tempNight: g("ed_tempNight"), humidity: g("ed_humidity"), enclosure: g("ed_enclosure"), notes: g("ed_notes"),
@@ -8566,8 +8639,15 @@ class ReptileRoomCard extends RoomCardBase {
     this._bindCommon("reptile_assistant");
     this._bindPurchase(buyCfg);
     this._bindSale(saleCfg);
-    r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.open, modal: null, ev: "note", fpick: null, shedPick: null, confirmDel: null, editing: null, confirmArch: null, editLog: null }); this._render(); }));
-    r.getElementById("fzopen")?.addEventListener("click", () => { s.modal = "freezer"; this._render(); });
+    r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { more: {}, wRange: s.wRange, open: el.dataset.open, modal: null, ev: "note", fpick: null, shedPick: null, confirmDel: null, editing: null, confirmArch: null, editLog: null }); this._render(); }));
+    r.getElementById("fzopen")?.addEventListener("click", () => { s.modal = "freezer"; s.more = {}; this._render(); });
+    r.querySelectorAll("[data-rmore]").forEach((el) => el.addEventListener("click", () => { const k = el.dataset.rmore; s.more = { ...(s.more || {}), [k]: ((s.more || {})[k] || (k === "recent" || k === "fz" ? 12 : 6)) + (k === "recent" || k === "fz" ? 12 : 6) }; this._render(); }));
+    r.querySelectorAll("[data-wr]").forEach((el) => el.addEventListener("click", () => { s.wRange = el.dataset.wr; this._render(); }));
+    r.getElementById("searchbtn")?.addEventListener("click", () => { Object.assign(s, { modal: "search", open: null, editing: null, editLog: null, confirmDel: null, fromSearch: false }); this._wantFocus = { sel: "#sq", at: Date.now() }; this._render(); });
+    const sq = r.getElementById("sq");
+    if (sq) sq.addEventListener("input", () => { s.sq = sq.value; clearTimeout(this._sqT); this._sqT = setTimeout(() => { this._wantFocus = { sel: "#sq", at: Date.now() }; this._render(); }, 120); });
+    r.querySelectorAll("[data-sopen]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.sopen, modal: null, fromSearch: true, more: {}, ev: "note", fpick: null, shedPick: null, confirmDel: null, editing: null, editLog: null }); this._render(); }));
+    r.querySelectorAll("[data-sfz]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { modal: "freezer", fzItem: el.dataset.sfz, fromSearch: true, more: {}, editLog: null, confirmDel: null }); this._render(); }));
     r.getElementById("moneypref")?.addEventListener("change", (e) => this._setMoneyPref(e.target.value));
     r.getElementById("fzitem")?.addEventListener("change", (e) => { s.fzItem = e.target.value; });
     const fzSig = () => ["fzitem", "fzqty", "fzprice", "fznote", "fzdate"].map((id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "")).join("|");
@@ -8657,7 +8737,7 @@ class ReptileRoomCard extends RoomCardBase {
       }
       const gx = this._num(v("fg"), "value", t === "weight" ? "Body Weight" : "Prey Weight", { need: t === "weight" ? "Enter The Weight In Grams" : "", pos: true }); if (!gx) return false;
       const g = gx.v; if (g != null) d.grams = g;
-      if (t === "weight" && !this._weightOk(a, g)) return false;
+      if (t === "weight" && !this._weightOk(a, g, "Log")) return false;
       if (t === "shed") d.quality = v("fq");
       const dt = this._day(v("fdate")); if (dt === undefined) return false;
       if (dt !== todayStr()) d.date = dt;
@@ -8719,6 +8799,9 @@ button { min-height: 44px !important; }
 input:not([type=checkbox]):not([type=radio]), select { min-height: 40px; box-sizing: border-box; }
 .tname, .tsub, .tstat, .flinfo, .kv > span { overflow-wrap: break-word; word-break: normal; }
 .flbtns { flex-wrap: wrap; }
+.srow { display: block; width: 100%; text-align: left; margin: 0 0 6px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--t-line); background: #221c16; color: var(--t-ink); font: inherit; cursor: pointer; }
+#sq { width: 100%; margin-bottom: 8px; }
+.wrange { margin: 4px 0 6px; }
 .answer, .notes { background: #231d17; border: 1px solid var(--t-line); }
 .hist { background: #1a1612; }
 .link { color: var(--t-sand); }

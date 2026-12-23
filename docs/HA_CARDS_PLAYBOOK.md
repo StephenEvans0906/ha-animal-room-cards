@@ -1,6 +1,6 @@
 # Playbook: bring the Reptile and Isopod HA pages up to Siphon's level
 
-**Now on:** Reptile: Phase R6 (R0–R5 done) · Isopod: Phase I3
+**Now on:** Reptile: Phase R7 (R0–R6 done) · Isopod: Phase I3
 
 **Scope: everything, unattended.** Stephen asked for the full job, run in the background with no input from him:
 every item below is done, in order, to the end. Nothing here waits for him. Where a choice is needed, the playbook gives
@@ -165,13 +165,13 @@ Survey: `docs/playbook/reptile-survey.md`. Tests 200–249.
 - [x] Money tile Auto / Always Big / Always Small.
 
 ### Phase R6: find and look back
-- [ ] 🔍 Search over animals, log, notes, freezer, with edit/delete from results.
-- [ ] "Show More" on Recent (12), freezer history (12), weight and shed history.
-- [ ] Weight trend over the last 3+ weighings ("Losing Weight" alert) instead of last-two only; weight chart per
+- [x] 🔍 Search over animals, log, notes, freezer, with edit/delete from results.
+- [x] "Show More" on Recent (12), freezer history (12), weight and shed history.
+- [x] Weight trend over the last 3+ weighings ("Losing Weight" alert) instead of last-two only; weight chart per
   period.
-- [ ] Shed history: interval between sheds, "Shed Due Soon" from the animal's average, incomplete-shed alert.
-- [ ] Feeding stats per animal: refusal streak alert (e.g. 3 refusals in a row), prey size vs weight (prey %) trend.
-- [ ] Cache `_model()` between renders.
+- [x] Shed history: interval between sheds, "Shed Due Soon" from the animal's average, incomplete-shed alert.
+- [x] Feeding stats per animal: refusal streak alert (e.g. 3 refusals in a row), prey size vs weight (prey %) trend.
+- [x] Cache `_model()` between renders.
 
 ### Phase R7: photos
 - [ ] Animal banner + tile thumbnail; photos on shed and weight entries; viewer with delete; rename/orphan handling.

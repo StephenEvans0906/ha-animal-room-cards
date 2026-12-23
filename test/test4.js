@@ -9,7 +9,7 @@ setTimeout(async ()=>{
   r.getElementById("moneyopen").click(); await tick();
   r.querySelector('[data-mtab="buys"]').click(); await tick();
   console.log("spend:", txt(r.querySelector(".modal")).slice(0,400));
-  r.querySelector("[data-editlog='e9']").click(); await tick();
+  r.querySelector("[data-mentry='e9']").click(); await tick(); r.getElementById("mentryedit").click(); await tick();
   r.getElementById("le_price").value="36"; r.getElementById("lesave").click(); await tick();
   r.getElementById("close").click(); r.getElementById("fzopen").click(); await tick();
   r.getElementById("fzqty").value="20"; r.getElementById("fzprice").value="54.8"; r.getElementById("fzbuy").click(); await tick();

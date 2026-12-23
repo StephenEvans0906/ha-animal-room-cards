@@ -132,7 +132,7 @@ const R = require("./reptile-rig.js");
   await h.click("[data-open='b2']"); assert.ok(/Numbers/.test(h.modal()));
   await h.click("#close");
   // a record that can't be drawn at all
-  h.card._animalModel = function () { throw new Error("boom"); };
+  h.card._animalModel = function () { throw new Error("boom"); }; h.card._mc = null; // (the model is cached)
   h.card._render();
   assert.ok(h.text().includes("Can't Show This Record"), "a failing record shows a placeholder tile");
   await h.click("[data-open='a1']"); assert.ok(/Can't Show This Record/.test(h.modal()));
