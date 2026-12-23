@@ -31,7 +31,8 @@ Livestock That Stays Right
 • Counts that follow what you log: added, born, sold, lost, recounted
 • Shrimp colony estimates from your last count
 • Molts, berried females and breeding notes
-• A built-in guide to 289 fish, shrimp, snails, crabs and more: care cards, tips and suggested water targets you can use in one tap
+• A built-in guide to 290 fish, shrimp, snails, crabs and more: care cards, tips and suggested water targets you can use in one tap
+• Will It Fit? Check a fish against your tank before you buy: tank size, water, group size and every tankmate it would bully, nip or eat (or that would eat it)
 • Undo or delete entries: the counts follow, and when a later count sets the number, it says so
 
 On Your Home Screen
@@ -54,7 +55,7 @@ Sales And Spending (Optional)
 
 Free, With An Optional Siphon Pro
 • Siphon Free covers up to 3 active tanks and this year in Money
-• Siphon Pro is one payment through Google Play, no subscription: unlimited tanks, Cloud Backup to Google Drive, logging tasks from the home screen widget, water insights, phone reminders, the Tank Journal and past years in Money
+• Siphon Pro is one payment through Google Play, no subscription: unlimited tanks, Cloud Backup to Google Drive, logging tasks from the home screen widget, water insights, phone reminders, the Tank Journal, Will It Fit? across all your tanks and past years in Money
 
 Your Data Stays Yours
 • Everything is kept on your phone. No account, no ads, no tracking
