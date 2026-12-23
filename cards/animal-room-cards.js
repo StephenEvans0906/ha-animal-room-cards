@@ -1527,7 +1527,15 @@ class FishRoomCard extends RoomCardBase {
     return String(parse(it && it.description).updated ?? "");
   }
   _backdropClose(how) {
-    if (how === "outside" && this._state.modal === "guide") return false; // (onboarding: a stray tap keeps the steps)
+    if (this._state.modal === "guide") { // (onboarding: a stray tap keeps the steps; ✕ on a half-done setup asks once)
+      const g = this._state.gd;
+      if (how === "outside") return false;
+      if (!g || g.done || this._state.busy) return true;
+      this._gdRead();
+      if (!(g.step > 0 || String(g.name || "").trim())) return true;
+      if (this._discardAt && Date.now() - this._discardAt < 5000) { this._discardAt = 0; this._toast("Setup Closed: Nothing Was Saved"); return true; }
+      this._discardAt = Date.now(); this._toast("⚠️ Not Saved Yet. Tap ✕ Again To Close"); return false;
+    }
     if (!this._edKey || this._edSig() === this._edClean) return true;
     if (this._tapTrusted && this._discardAt && Date.now() - this._discardAt < 500) return false; // the second half of a double tap
     if (this._discardAt && Date.now() - this._discardAt < 5000) { this._discardAt = 0; this._toast("Discarded Changes"); return true; }
@@ -4254,7 +4262,7 @@ Object.assign(FishRoomCard.prototype, {
     const busy = s.busy === "guide";
     const head = `<div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${g.done ? "You're All Set" : "Set Up Your Tank"}</div><button class="x" id="close" aria-label="Close">✕</button></div>`;
     const steps = g.done ? "" : `<div class="onbstep"><span class="onbdots" aria-hidden="true">${Array.from({ length: ONB_STEPS }, (_, k) => `<i class="${k <= g.step ? "on" : ""}"></i>`).join("")}</span><span>Step ${g.step + 1} Of ${ONB_STEPS}</span></div>`;
-    const nav = (next, skip) => `<div class="onbnav">${g.step > 0 ? `<button class="link" id="gdback">‹ Back</button>` : ""}<span class="grow"></span><button class="link" id="gdskip" ${busy ? "disabled" : ""}>${skip}</button><button class="primary" id="gdnext" ${busy ? "disabled" : ""}>${busy ? "Saving…" : next}</button></div>`;
+    const nav = (next, skip) => `<div class="onbnav">${g.step > 0 ? `<button class="link" id="gdback">‹ Back</button>` : ""}<span class="grow"></span>${skip ? `<button class="link" id="gdskip" ${busy ? "disabled" : ""}>${skip}</button>` : ""}<button class="primary" id="gdnext" ${busy ? "disabled" : ""}>${busy ? "Saving…" : next}</button></div>`;
     let body = "";
     if (g.done) {
       const d = g.done, k = onbKind(d.kind), pr = k && onbPreset(k[3]);
@@ -4267,8 +4275,8 @@ Object.assign(FishRoomCard.prototype, {
         <div class="onbsum">${rows.map(([a, b]) => `<div class="kv"><span>${a}</span><span>${b}</span></div>`).join("")}</div>
         <div class="onbnav"><button class="primary wide" id="gddone">Show Me Around</button><button class="primary alt wide" id="gdanother">➕ Add Another Tank</button><button class="link" id="gdfinish">Done</button></div></div>`;
     } else if (g.step === 0) {
-      body = `<div class="onbq" id="gdq">What Do You Call This Tank?</div><div class="muted small onbhint">Any name works. You can change it later.</div>
-        <label>Tank Name<input id="gd_name" value="${esc(g.name)}" placeholder="Living Room Tank" maxlength="200" autocomplete="off" enterkeyhint="next"></label>${nav("Next", "Skip")}`;
+      body = `<div class="onbq" id="gdq">What Do You Call This Tank?</div><div class="muted small onbhint">Any name works, and you can change it later. Left blank, Siphon names it for you.</div>
+        <label>Tank Name<input id="gd_name" value="${esc(g.name)}" placeholder="e.g. Living Room Tank" maxlength="200" autocomplete="off" enterkeyhint="next"></label>${nav("Next", "Skip")}`;
     } else if (g.step === 1) {
       const hook = typeof this._speciesPickHtml === "function" ? this._speciesPickHtml("gd") : ""; // the species picker, once it is in the card
       body = `<div class="onbq" id="gdq">What Lives In It?</div><div class="muted small onbhint">Sets this tank's water targets. Every value stays editable.</div>
@@ -4279,7 +4287,7 @@ Object.assign(FishRoomCard.prototype, {
         <div class="onbchips sizes" role="group" aria-label="Tank Size">${ONB_SIZES.map((n) => `<button type="button" class="onbchip${String(g.vol) === String(n) && g.unit === "gal" ? " on" : ""}" data-gdvol="${n}" aria-pressed="${String(g.vol) === String(n) && g.unit === "gal"}"><b>${n} gal</b></button>`).join("")}</div>
         <div class="onbsize"><input id="gd_vol" inputmode="decimal" value="${esc(g.vol)}" placeholder="Other Size" aria-label="Tank Size"><select id="gd_unit" aria-label="Unit">${VOL_UNITS.map((u) => `<option value="${u}" ${u === g.unit ? "selected" : ""}>${u}</option>`).join("")}</select></div>
         <div class="onbq" style="margin-top:16px">How Often Do You Change Water?</div><div class="muted small onbhint">Siphon reminds you when it's due.</div>
-        <div class="onbchips" role="group" aria-label="Water Changes">${ONB_WC.map(([n, label]) => `<button type="button" class="onbchip${wc === n ? " on" : ""}" data-gdwc="${n}" aria-pressed="${wc === n}"><b>${label}</b>${n === sug ? "<span>Suggested</span>" : n === 0 ? "<span>Just Track</span>" : ""}</button>`).join("")}</div>${nav("Create Tank", "Skip And Create")}`;
+        <div class="onbchips" role="group" aria-label="Water Changes">${ONB_WC.map(([n, label]) => `<button type="button" class="onbchip${wc === n ? " on" : ""}" data-gdwc="${n}" aria-pressed="${wc === n}"><b>${label}</b>${n === sug ? "<span>Suggested</span>" : n === 0 ? "<span>Just Track</span>" : ""}</button>`).join("")}</div>${nav("Create Tank", g.vol || g.wc != null ? "" : "Skip And Create")}`;
     }
     return `<div class="overlay" id="ov"><div class="modal onbmodal" role="dialog" aria-modal="true" aria-labelledby="mtitle">${head}${steps}${body}</div></div>`;
   },
@@ -4345,14 +4353,14 @@ Object.assign(FishRoomCard.prototype, {
       r.getElementById("gd_name")?.addEventListener("input", (e) => { g.name = e.target.value; });
       r.getElementById("gd_name")?.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); this._gdStep(1); } });
       r.getElementById("gd_vol")?.addEventListener("input", (e) => {
-        g.vol = e.target.value.trim();
+        g.vol = e.target.value.trim(); if (g.vol) r.getElementById("gdskip")?.remove();
         r.querySelectorAll("[data-gdvol]").forEach((b) => { const on = g.unit === "gal" && b.dataset.gdvol === g.vol; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
       });
       r.getElementById("gd_unit")?.addEventListener("change", (e) => { g.unit = VOL_UNITS.includes(e.target.value) ? e.target.value : "gal"; this._gdRead(); this._render(); });
       r.querySelectorAll("[data-gdkind]").forEach((b) => b.addEventListener("click", () => { this._gdRead(); g.kind = g.kind === b.dataset.gdkind ? "" : b.dataset.gdkind; g.wc = null; this._render(); }));
       // a size chip fills the box in place (a redraw would put back what the box held)
       r.querySelectorAll("[data-gdvol]").forEach((b) => b.addEventListener("click", () => {
-        g.vol = b.dataset.gdvol; g.unit = "gal";
+        g.vol = b.dataset.gdvol; g.unit = "gal"; r.getElementById("gdskip")?.remove();
         const v = r.getElementById("gd_vol"), u = r.getElementById("gd_unit"); if (v) v.value = g.vol; if (u) u.value = "gal";
         r.querySelectorAll("[data-gdvol]").forEach((x) => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); });
       }));

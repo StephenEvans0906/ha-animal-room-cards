@@ -102,7 +102,18 @@ const { boot, tick, titleCaseBad } = require("./onb-boot");
   R("ov").click(); await tick();
   assert.ok(R("gd_name"), "an outside tap keeps the steps");
   R("close").click(); await tick();
-  assert.ok(!R("ov"), "✕ closes"); assert.strictEqual(e.recs("tanks").length, 3);
+  assert.ok(R("gd_name") && /Tap ✕ Again To Close/.test(e.toast()), "a half-done setup: ✕ asks once " + e.toast());
+  R("close").click(); await tick();
+  assert.ok(!R("ov"), "✕ again closes"); assert.ok(/Nothing Was Saved/.test(e.toast()), e.toast());
+  assert.strictEqual(e.recs("tanks").length, 3);
+  // nothing typed yet: ✕ closes at once; on step 3 a picked size hides Skip And Create (Create Tank keeps what's picked)
+  c._onbGuideOpen(); await tick(); R("close").click(); await tick();
+  assert.ok(!R("ov"), "untouched: closes at once");
+  c._onbGuideOpen(); await tick(); R("gdskip").click(); await tick(); R("gdskip").click(); await tick();
+  assert.ok(R("gdskip"), "nothing picked: Skip And Create");
+  e.root().querySelector('[data-gdvol="10"]').click(); await tick();
+  assert.ok(!R("gdskip"), "a size picked: no Skip");
+  c._state.modal = null; await e.render();
   // the dashboard keeps its plain welcome
   const src = require("./onb-boot").read("cards/animal-room-cards.js");
   assert.ok(/if \(!this\._onbOn\(\)\) return `<div class="first"><div class="big">Welcome To \$\{title\}<\/div>/.test(src));

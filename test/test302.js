@@ -58,6 +58,15 @@ const { boot, tick } = require("./onb-boot");
   // widget and phone reminders: not the sample's
   assert.ok(!card.widgetRows().some((r) => r.tank === t.d.id), "not on the widget");
   assert.ok(card.dueSchedule(14).every((d) => !d.named.join(" ").includes("Sample")), "no reminders for it");
+  // Quick Tips (never seen) wait until the sample's popup is closed, not over it at once
+  {
+    const t1 = await boot({}, { tipsSeen: false });
+    t1.R("sampletank").click(); await tick(1200);
+    assert.ok(t1.$("tips").classList.contains("hidden"), "not right away");
+    t1.root().querySelector(".tile").click(); await tick(200);
+    t1.R("close").click(); await tick(700);
+    assert.ok(!t1.$("tips").classList.contains("hidden"), "after the first look");
+  }
   // never synced: linked phones refuse it
   const e2 = await boot({ "fishroom/owner.json": JSON.stringify({ unlocked: true }) });
   e2.w.document.dispatchEvent(new e2.w.CustomEvent("siphon-sample-tank")); await tick(200);

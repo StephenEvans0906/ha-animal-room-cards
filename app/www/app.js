@@ -111,6 +111,7 @@
   document.addEventListener("siphon-popup", (e) => {
     const open = !!(e.detail && e.detail.open);
     popupOpen = open;
+    if (!open && kitLook && store.lists.tanks.length) kitLook = false; // (onboarding: the sample has been looked at)
     for (const id of ["dataopen", "syncline", "update"]) { const el = $(id); if (el) { if (open) el.setAttribute("inert", ""); else el.removeAttribute("inert"); } }
     if (!open && tipsDue) setTimeout(maybeTips, 400); // Quick Tips waited for the popup to close
   });
@@ -210,11 +211,12 @@
   }
   // once, when the card is on screen and has a tank (the first one just added, sample tanks, or a restored backup).
   // Never over a card popup or the Pro sheet: then it waits (tipsDue) until that closes, or until the card is shown again
-  let tipsDue = false;
+  let tipsDue = false, kitLook = false;
   function maybeTips() {
     if (tipsSeen() || !$("tips").classList.contains("hidden")) { tipsDue = false; return; }
     if (!(store.lists.tanks || []).length) return;
     if (card && card._onbTour) { tipsDue = false; return; } // the guided first tank's own tour comes instead
+    if (kitLook) { tipsDue = true; return; } // a new sample tank: looked at first (its popup opened and closed)
     if ($("cardview").classList.contains("hidden") || popupOpen || (card && card._popupOpen) || !$("prosheet").classList.contains("hidden")) { tipsDue = true; return; }
     showTips();
   }
@@ -1504,7 +1506,7 @@
       local.notify();
       kitUndo = null;
       toast({ message: err ? `⚠️ Sample Not Added: ${err}` : `✅ ${KIT_NAME} Added: Try Anything, Then Remove It From The Banner` });
-      if (!err) setTimeout(maybeTips, 400); // Quick Tips, right after the sample loads
+      if (!err) { tipsDue = true; kitLook = true; } // Quick Tips once the sample has been looked at: when its popup closes
     } catch (e) { toast({ message: `⚠️ Sample Not Added: ${(e && e.message) || e}` }); }
     finally { sampleBusy = false; }
   });
