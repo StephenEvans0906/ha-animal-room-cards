@@ -84,10 +84,42 @@ const { boot, tick, titleCaseBad } = require("./onb-boot");
   assert.strictEqual(t[2].summary, "Shrimp 38 L"); assert.strictEqual(d.group, "Shrimp"); assert.strictEqual(d.waterPreset, "neo");
   assert.strictEqual(d.volume, 38); assert.strictEqual(d.volumeUnit, "L"); assert.strictEqual(d.wcDays, 14);
   assert.ok(d.waterParams.some((p) => p.k === "tds" && p.lo === 150 && p.hi === 300), "neo targets with TDS");
+  // the species guide: pick Neon Tetra and Cherry Shrimp, no kind. Targets from what they share, rows linked, not counted
+  e.w.SiphonPro.active = true;
+  R("gdanother").click(); await tick();
+  R("gd_name").value = "Nano"; R("gd_name").dispatchEvent(new e.w.Event("input")); R("gdnext").click(); await tick();
+  assert.ok(R("gd_spq"), "the species picker on step 2");
+  assert.deepStrictEqual(titleCaseBad(R("ov")), [], "picker Title Case");
+  R("gd_spq").value = "neon tetra"; R("gd_spq").dispatchEvent(new e.w.Event("input")); await tick();
+  e.root().querySelector('[data-gdsp="neon-tetra"]').click(); await tick();
+  R("gd_spq").value = "cherry shrimp"; R("gd_spq").dispatchEvent(new e.w.Event("input")); await tick();
+  const ch1 = e.root().querySelector("#gd_spres [data-gdsp]"); assert.ok(ch1, "cherry shrimp found"); const chId = ch1.dataset.gdsp; ch1.click(); await tick();
+  assert.strictEqual(e.root().querySelectorAll("[data-gdspx]").length, 2, "two picked");
+  const sug = c.suggestTargets(["neon-tetra", chId]);
+  R("gdnext").click(); await tick(); R("gdnext").click(); await tick(300);
+  d = e.recs("tanks").find((x) => x.summary === "Nano").d;
+  assert.strictEqual(d.group, "Fish"); assert.strictEqual(d.waterPreset, "custom");
+  for (const p of sug.waterParams) assert.deepStrictEqual(d.waterParams.find((x) => x.k === p.k), { k: p.k, lo: p.lo, hi: p.hi }, `target ${p.k} from the species`);
+  assert.ok(d.waterParams.some((x) => x.k === "no3" && x.hi === 20) && d.waterParams.some((x) => x.k === "nh3"), "and the usual nitrogen targets");
+  assert.deepStrictEqual(d.livestock.map((x) => [x.name, x.count, x.species]), [["Neon Tetra", null, "neon-tetra"], [c.speciesInfo(chId).n, null, chId]].map(([a, b, s]) => [a.replace(/(^|\s)(\p{Ll})/gu, (m, x, y) => x + y.toUpperCase()), b, s]), "rows linked, not counted");
+  assert.ok(/From Your 2 Species/.test(R("ov").textContent), R("ov").textContent);
+  // a kind and a species: the kind's group and preset, the species' ranges
+  R("gdanother").click(); await tick(); R("gdskip").click(); await tick();
+  e.root().querySelector('[data-gdkind="betta"]').click(); await tick();
+  R("gd_spq").value = "betta"; R("gd_spq").dispatchEvent(new e.w.Event("input")); await tick();
+  const bt = e.root().querySelector("#gd_spres [data-gdsp]"); bt.click(); await tick();
+  R("gdnext").click(); await tick(); R("gdnext").click(); await tick(300);
+  const bd = e.recs("tanks").slice(-1)[0];
+  assert.ok(/^Betta/.test(bd.summary), bd.summary); assert.strictEqual(bd.d.waterPreset, "tropical");
+  const bs = c.suggestTargets([bt.dataset.gdsp]).waterParams.find((x) => x.k === "temp");
+  assert.deepStrictEqual(bd.d.waterParams.find((x) => x.k === "temp"), { k: "temp", lo: bs.lo, hi: bs.hi }, "the species' temperature");
+  // (two more tanks with Pro: back to Free for the limit check)
+  for (const n of [bd.summary, "Nano"]) assert.ok((await e.send("fish_tank_update", { tank: n, changes: { archived: true } })).ok);
+  await tick(80); e.w.SiphonPro.active = false; await e.render();
   // Free: three tanks is the limit; Add Another opens the Siphon Pro box, nothing saved
   R("gdanother").click(); await tick();
   assert.ok(/Siphon Pro/.test(R("ov").textContent) && !R("gd_name"), "limit reached: the Pro box");
-  assert.strictEqual(e.recs("tanks").length, 3);
+  assert.strictEqual(e.recs("tanks").length, 5);
   c._state.modal = null; await e.render();
   // Pro: a duplicate name is refused, back on step 1; a bad size is refused, nothing saved
   e.w.SiphonPro.active = true;
@@ -102,7 +134,7 @@ const { boot, tick, titleCaseBad } = require("./onb-boot");
   R("gd_vol").value = ""; R("gd_vol").dispatchEvent(new e.w.Event("input")); R("gdnext").click(); await tick(200);
   assert.ok(/Already Have A Tank Called MY TANK/.test(e.toast()), e.toast());
   assert.ok(R("gd_name"), "back on the name step");
-  assert.strictEqual(e.recs("tanks").length, 3, "nothing saved");
+  assert.strictEqual(e.recs("tanks").length, 5, "nothing saved");
   // ✕ closes without saving; an outside tap does not close it
   R("ov").click(); await tick();
   assert.ok(R("gd_name"), "an outside tap keeps the steps");
@@ -110,7 +142,7 @@ const { boot, tick, titleCaseBad } = require("./onb-boot");
   assert.ok(R("gd_name") && /Tap ✕ Again To Close/.test(e.toast()), "a half-done setup: ✕ asks once " + e.toast());
   R("close").click(); await tick();
   assert.ok(!R("ov"), "✕ again closes"); assert.ok(/Nothing Was Saved/.test(e.toast()), e.toast());
-  assert.strictEqual(e.recs("tanks").length, 3);
+  assert.strictEqual(e.recs("tanks").length, 5);
   // nothing typed yet: ✕ closes at once; on step 3 a picked size hides Skip And Create (Create Tank keeps what's picked)
   c._onbGuideOpen(); await tick(); R("close").click(); await tick();
   assert.ok(!R("ov"), "untouched: closes at once");

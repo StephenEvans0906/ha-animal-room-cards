@@ -20,7 +20,9 @@ require("../app/scripts/copy-card.js"); // the rig serves app/www/card/: refresh
     await h.R("#guidestart").waitFor(); await look("1-welcome");
     await h.R("#guidestart").click(); await h.wait(250); await look("2-name");
     await h.R("#gd_name").fill("Living Room"); await h.R("#gdnext").click(); await h.wait(250); await look("3-kind");
-    await h.R('[data-gdkind="planted"]').click(); await h.wait(150); await h.R("#gdnext").click(); await h.wait(250);
+    await h.R('[data-gdkind="planted"]').click(); await h.wait(150);
+    if (await h.R("#gd_spq").count()) { await h.R("#gd_spq").fill("neon"); await h.wait(150); await h.R('[data-gdsp="neon-tetra"]').click(); await h.wait(200); await h.R("#gd_spq").fill("ott"); await h.wait(200); await look("3b-species"); }
+    await h.R("#gdnext").click(); await h.wait(250);
     await h.R('[data-gdvol="20"]').click(); await h.wait(100); await look("4-size");
     await h.R("#gdnext").click(); await h.wait(500); await look("5-ready");
     assert.ok(/Living Room Is Ready/.test(await h.R("#ov").textContent()));

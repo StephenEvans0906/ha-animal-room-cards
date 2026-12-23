@@ -10215,6 +10215,11 @@ const ONB_CSS = `
 .onbchip span { display: block; font-size: .78em; color: var(--t-soft); margin-top: 2px; }
 .onbchip.on { border-color: var(--t-accent); background: rgba(63,200,192,.16); box-shadow: inset 0 0 0 1px var(--t-accent); }
 .onbchip.on span { color: var(--t-ink); }
+.onbspres { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.onbspr { text-align: left; min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(124,196,255,.18); background: rgba(124,196,255,.05); color: var(--t-ink); font: inherit; cursor: pointer; }
+.onbspr span { color: var(--t-soft); font-size: .8em; font-style: italic; }
+.onbtags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+.onbtag { min-height: 36px; padding: 6px 10px; border-radius: 18px; border: 1px solid var(--t-accent); background: rgba(63,200,192,.14); color: var(--t-ink); font: inherit; cursor: pointer; }
 .onbsize { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
 .onbsize input { flex: 1; min-width: 0; margin: 0; }
 .onbsize select { width: auto; margin: 0; }
@@ -10284,7 +10289,7 @@ Object.assign(FishRoomCard.prototype, {
     if (g.done) {
       const d = g.done, k = onbKind(d.kind), pr = k && onbPreset(k[3]);
       const rows = [
-        ["Water Targets", pr ? `${esc(pr[1])}<br><span class="muted small">${esc(onbRange(k[3]))}</span>` : `<span class="muted">None (Add Them In ✏️ Edit)</span>`],
+        ["Water Targets", d.sp && d.sp.length ? `From Your ${d.sp.length === 1 ? "Species" : `${d.sp.length} Species`}<br><span class="muted small">${esc(d.sp.slice(0, 3).join(", "))}${d.sp.length > 3 ? ` +${d.sp.length - 3}` : ""}</span>` : pr ? `${esc(pr[1])}<br><span class="muted small">${esc(onbRange(k[3]))}</span>` : `<span class="muted">None (Add Them In ✏️ Edit)</span>`],
         ["Water Changes", d.wc ? `Every ${d.wc} Days` : `<span class="muted">No Reminders</span>`],
         ["Size", d.size ? esc(d.size) : `<span class="muted">Not Set</span>`],
       ];
@@ -10295,7 +10300,7 @@ Object.assign(FishRoomCard.prototype, {
       body = `<div class="onbq" id="gdq">What Do You Call This Tank?</div><div class="muted small onbhint">Any name works, and you can change it later. Left blank, Siphon names it for you.</div>
         <label>Tank Name<input id="gd_name" value="${esc(g.name)}" placeholder="e.g. Living Room Tank" maxlength="200" autocomplete="off" enterkeyhint="next"></label>${nav("Next", "Skip")}`;
     } else if (g.step === 1) {
-      const hook = typeof this._speciesPickHtml === "function" ? this._speciesPickHtml("gd") : ""; // the species picker, once it is in the card
+      const hook = this._gdSpHtml(); // the species guide's picker (when it is in the card)
       body = `<div class="onbq" id="gdq">What Lives In It?</div><div class="muted small onbhint">Sets this tank's water targets. Every value stays editable.</div>
         <div class="onbchips" role="group" aria-label="What Lives In It">${ONB_KINDS.map(([key, label, , pk]) => `<button type="button" class="onbchip${g.kind === key ? " on" : ""}" data-gdkind="${key}" aria-pressed="${g.kind === key}"><b>${esc(label)}</b><span>${esc(onbRange(pk))}</span></button>`).join("")}</div>${hook}${nav("Next", "Skip")}`;
     } else {
@@ -10307,6 +10312,34 @@ Object.assign(FishRoomCard.prototype, {
         <div class="onbchips" role="group" aria-label="Water Changes">${ONB_WC.map(([n, label]) => `<button type="button" class="onbchip${wc === n ? " on" : ""}" data-gdwc="${n}" aria-pressed="${wc === n}"><b>${label}</b>${n === sug ? "<span>Suggested</span>" : n === 0 ? "<span>Just Track</span>" : ""}</button>`).join("")}</div>${nav("Create Tank", g.vol || g.wc != null ? "" : "Skip And Create")}`;
     }
     return `<div class="overlay" id="ov"><div class="modal onbmodal" role="dialog" aria-modal="true" aria-labelledby="mtitle">${head}${steps}${body}</div></div>`;
+  },
+  // ---- step 2's species picker: the species guide (card.speciesSearch / suggestTargets / speciesInfo), when it's there ----
+  _gdSpOn() { return typeof this.speciesSearch === "function" && typeof this.suggestTargets === "function" && !!this.speciesSearch("neon", 1).length; },
+  _gdSpHtml() {
+    if (!this._gdSpOn()) return "";
+    const g = this._state.gd, sp = (g.sp || []).map((id) => this.speciesInfo(id)).filter(Boolean);
+    const sug = sp.length ? this.suggestTargets(sp.map((x) => x.id)) : null;
+    const picked = sp.length ? `<div class="onbtags">${sp.map((x) => `<button type="button" class="onbtag" data-gdspx="${esc(x.id)}" aria-label="Remove ${esc(x.n)}">${esc(x.n)} <span aria-hidden="true">✕</span></button>`).join("")}</div>${sug && sug.conflicts.length ? `<div class="small warnc">⚠️ ${esc(sug.conflicts[0])}</div>` : `<div class="muted small">Targets come from these species${g.kind ? ", the rest from the kind picked" : ""}.</div>`}` : "";
+    return `<div class="onbq" style="margin-top:14px">Your Fish &amp; Shrimp (Optional)</div><div class="muted small onbhint">Type a fish, shrimp or snail. Siphon suggests water that suits them all.</div>
+      <input id="gd_spq" placeholder="e.g. Neon Tetra" autocomplete="off" aria-label="Search Species" value="${esc(g.spq || "")}"><div id="gd_spres" class="onbspres">${this._gdSpRes(g.spq || "")}</div>${picked}`;
+  },
+  _gdSpRes(q) {
+    const g = this._state.gd; if (!String(q || "").trim()) return "";
+    const res = this.speciesSearch(q, 6).filter((x) => !(g.sp || []).includes(x.id));
+    return res.length ? res.map((x) => `<button type="button" class="onbspr" data-gdsp="${esc(x.id)}"><b>${esc(x.n)}</b> <span>${esc(x.sci || "")}</span></button>`).join("") : `<div class="muted small">No Match: Pick A Kind Above, Or Add It Later</div>`;
+  },
+  // targets and group from the picked species (with the kind's preset, or the usual ammonia / nitrite / nitrate, for the rest)
+  _gdSpFields(k) {
+    const g = this._state.gd, ids = (g.sp || []).filter((id) => this.speciesInfo && this.speciesInfo(id));
+    if (!ids.length || !this._gdSpOn()) return null;
+    const sug = this.suggestTargets(ids), base = k ? presetParams(k[3]) : [{ k: "temp" }, { k: "ph" }, { k: "nh3", lo: 0, hi: 0 }, { k: "no2", lo: 0, hi: 0 }, { k: "no3", lo: 0, hi: 20 }];
+    const by = new Map(base.map((p) => [p.k, { ...p }]));
+    for (const p of sug.waterParams || []) if (p && p.k && isFinite(p.lo) && isFinite(p.hi) && p.lo <= p.hi) by.set(p.k, { k: p.k, lo: p.lo, hi: p.hi });
+    const G = { Fish: "Fish", Shrimp: "Shrimp", Amphibian: "Amphibian", Snail: "Invert", Crayfish: "Invert", Crab: "Invert", Invert: "Invert" };
+    const sp = ids.map((id) => this.speciesInfo(id)), counts = {};
+    sp.forEach((x) => { const gg = G[x.g] || "Other"; counts[gg] = (counts[gg] || 0) + 1; });
+    const group = counts.Fish ? "Fish" : Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0] || "Fish";
+    return { waterParams: [...by.values()].filter((p) => p.lo != null || p.hi != null || ["temp", "ph"].includes(p.k)), group, livestock: sp.map((x) => ({ name: titleName(x.n), count: null, species: x.id })), names: sp.map((x) => x.n), conflicts: sug.conflicts || [] };
   },
   // what the form shows, kept as typed (a redraw draws it again from here)
   _gdRead() {
@@ -10320,7 +10353,8 @@ Object.assign(FishRoomCard.prototype, {
     const g = this._state.gd, k = onbKind(g.kind), typed = String(g.name || "").replace(/\s+/g, " ").trim();
     if (typed) return { name: typed, typed: true };
     const vol = +g.vol > 0 ? `${oneDec(+g.vol)}${g.unit === "L" ? " L" : ""}` : "";
-    const base = [k ? k[1].replace(/ &.*$/, "") : "My Tank", vol].filter(Boolean).join(" ");
+    const sp1 = !k && (g.sp || []).length === 1 && this.speciesInfo ? this.speciesInfo(g.sp[0]) : null;
+    const base = [k ? k[1].replace(/ &.*$/, "") : sp1 ? titleName(sp1.n) : "My Tank", vol].filter(Boolean).join(" ");
     const taken = new Set(this._items(F_TANKS).map((it) => nameKey(it.summary)));
     let name = base; for (let i = 2; taken.has(nameKey(name)); i++) name = `${base} ${i}`;
     return { name, typed: false };
@@ -10345,12 +10379,14 @@ Object.assign(FishRoomCard.prototype, {
     const fields = { name, group: k ? k[2] : "Fish", wcDays: wc };
     if (vol != null) { fields.volume = vol; fields.volumeUnit = VOL_UNITS.includes(g.unit) ? g.unit : "gal"; fields.size = sizeText(fields); }
     if (k) { fields.waterPreset = k[3]; fields.waterParams = presetParams(k[3]); }
+    const spf = this._gdSpFields(k);
+    if (spf) { fields.waterParams = spf.waterParams; fields.livestock = spf.livestock; if (!k) { fields.group = spf.group; fields.waterPreset = "custom"; } }
     const ch = this._diff({}, fields); ch.added = todayStr();
     s.busy = "guide"; this._render();
     let res; try { res = await this._script("fish_tank_update", { tank: name, changes: ch, add: true }); } catch (e) { res = { ok: false, error: (e && e.message) || String(e) }; }
     s.busy = null;
     if (!res || !res.ok) { this._render(); this._toast(`⚠️ Not Saved: ${(res && res.error) || "Unknown Error"}`); return; }
-    g.done = { id: res.id || name, name, kind: g.kind, wc, size: fields.size || "" };
+    g.done = { id: res.id || name, name, kind: g.kind, wc, size: fields.size || "", sp: spf ? spf.names : null };
     this._onbTour = true; // the app holds its Quick Tips back: the tour comes next
     this._render();
     this._toast(`✅ Saved ${name}`);
@@ -10382,11 +10418,14 @@ Object.assign(FishRoomCard.prototype, {
         r.querySelectorAll("[data-gdvol]").forEach((x) => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); });
       }));
       r.querySelectorAll("[data-gdwc]").forEach((b) => b.addEventListener("click", () => { this._gdRead(); g.wc = +b.dataset.gdwc; this._render(); }));
+      r.getElementById("gd_spq")?.addEventListener("input", (e) => { g.spq = e.target.value; const box = r.getElementById("gd_spres"); if (box) box.innerHTML = this._gdSpRes(g.spq); });
+      r.getElementById("gd_spres")?.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-gdsp]"); if (!b) return; g.sp = [...(g.sp || []), b.dataset.gdsp]; g.spq = ""; this._render(); this.shadowRoot.getElementById("gd_spq")?.focus?.(); });
+      r.querySelectorAll("[data-gdspx]").forEach((b) => b.addEventListener("click", () => { g.sp = (g.sp || []).filter((x) => x !== b.dataset.gdspx); this._render(); }));
       r.getElementById("gdback")?.addEventListener("click", () => this._gdStep(g.step - 1));
       r.getElementById("gdnext")?.addEventListener("click", () => { if (g.step < ONB_STEPS - 1) this._gdStep(g.step + 1); else this._gdCreate(false); });
       r.getElementById("gdskip")?.addEventListener("click", () => {
         if (g.step === 0) { const n = r.getElementById("gd_name"); if (n) n.value = ""; g.name = ""; }
-        if (g.step === 1) g.kind = "";
+        if (g.step === 1) { g.kind = ""; g.sp = []; g.spq = ""; }
         if (g.step < ONB_STEPS - 1) this._gdStep(g.step + 1); else this._gdCreate(true);
       });
       const toTank = (tour) => {
