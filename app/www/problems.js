@@ -484,5 +484,17 @@
     return { open, close, isOpen: () => !sheet.classList.contains("hidden"), preview: () => $("probpreview").textContent, status };
   }
 
-  return { MAX, KINDS, LOG_FILE, CRASH_FILE, LS_LOG, LS_ALIVE, OLD_LS, scrub, scrubStack, dictFrom, create, crashEntry, aliveWasLeft, setAlive, watchPlugins, watchStore, watchLogic, watchWindow, phoneStorage, mountForm, stamp };
+  // ---------- for other parts of the app (the Play review prompt) ----------
+  // the log the app uses (app.js: use(probLog)); crashedSince(ms): any crash, page that died while showing, uncaught
+  // error or unhandled rejection noted at or after ms (warnings and notes don't count)
+  let active = null;
+  const use = (log) => { active = log || null; };
+  const CRASH_KINDS = new Set(["native", "stopped", "js", "promise"]);
+  function crashedSince(ms) {
+    if (!active) return false;
+    const since = Number(ms) || 0;
+    return active.entries().some((e) => CRASH_KINDS.has(e.k) && e.t >= since);
+  }
+
+  return { use, crashedSince, MAX, KINDS, LOG_FILE, CRASH_FILE, LS_LOG, LS_ALIVE, OLD_LS, scrub, scrubStack, dictFrom, create, crashEntry, aliveWasLeft, setAlive, watchPlugins, watchStore, watchLogic, watchWindow, phoneStorage, mountForm, stamp };
 });

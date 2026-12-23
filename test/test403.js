@@ -55,6 +55,20 @@ const javaDir = path.join(__dirname, "../app/android/app/src/main/java/io/github
   assert.strictEqual(g.toast(), "✅ Restored", "a start-up toast isn't replaced");
   await tick(4000);
   assert.ok(/Closed Unexpectedly/.test(g.toast()), "offered once it has gone");
+  // the Play review prompt sees these crashes (SiphonProblems.crashedSince → SiphonReview.context().crashed)
+  assert.strictEqual(a.w.SiphonProblems.crashedSince(crash.t), true, "the Java crash counts");
+  assert.strictEqual(a.w.SiphonProblems.crashedSince(Date.now() + 60000), false, "nothing after now");
+  assert.strictEqual(d.w.SiphonProblems.crashedSince(Date.now() - 60000), true, "a page that died while showing counts");
+  assert.ok(a.w.SiphonReview && a.w.SiphonReview.context, "the review block is there");
+  {
+    assert.strictEqual(a.w.SiphonReview.context().crashed, true, "the review block sees the Java crash");
+    const h = await boot({ files: { "problems/log.json": JSON.stringify({ v: 1, entries: [{ t: Date.now() - 2 * 86400000, k: "js", m: "Failed at app.js:1", n: 1 }] }) } });
+    await tick(200);
+    assert.strictEqual(h.w.SiphonReview.context().crashed, true, "an uncaught error 2 days ago counts");
+    const k = await boot({ files: { "problems/log.json": JSON.stringify({ v: 1, entries: [{ t: Date.now() - 86400000, k: "warn", m: "⚠️ Enter An Amount", n: 1 }, { t: Date.now() - 30 * 86400000, k: "native", m: "Old", n: 1 }] }) } });
+    await tick(200);
+    assert.strictEqual(k.w.SiphonReview.context().crashed, false, "a warning, or a crash long ago, doesn't");
+  }
   // Java: the handler writes the file the app reads, chains to Android's own handler, and is installed early
   const crashJava = fs.readFileSync(path.join(javaDir, "SiphonCrash.java"), "utf8");
   assert.ok(/DIR = "problems"/.test(crashJava) && /FILE = "crash\.json"/.test(crashJava), "same file name");

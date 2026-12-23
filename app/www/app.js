@@ -282,6 +282,7 @@
   let probForm = null; // the Report A Problem form (mounted with the Phone Data page below)
   const probLeft = PR ? PR.aliveWasLeft(window.localStorage) : false; // the last session ended while Siphon was showing
   if (probLog) {
+    PR.use(probLog); // (SiphonProblems.crashedSince reads it: the Play review prompt asks it)
     PR.watchWindow(window, probLog); PR.watchStore(window.FishStore, probLog); PR.watchLogic(window.FishLogic, probLog);
     if (window.Capacitor && window.Capacitor.Plugins) PR.watchPlugins(window.Capacitor.Plugins, ["SiphonWidget", "SiphonBackup", "SiphonReminders", "SiphonPhotos", "NativePurchases", "LocalNotifications"], probLog);
   }
