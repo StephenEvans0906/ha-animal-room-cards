@@ -1290,8 +1290,10 @@ class RoomCardBase extends HTMLElement {
       const note = g("bnote"), date = g("bdate"), forVal = g("bfor"), qty = g("bqty"), seller = g("bseller"), platform = g("bplatform");
       if (cfg.animalMode && cat === "Animal") {
         if (!what) { this._refuse("Give The New Animal A Name"); return; }
-        if (!/^\d+(\.\d+)?$/.test(price)) { this._refuse("Enter The Total Paid (0 If Free)"); return; }
-        await cfg.onAnimal({ what, species: g("bspecies"), price: +price, sex: g("bsex"), note, date });
+        // with the card's number rules: "1,250" is read as 1250, a bad or future date is refused (as in the other purchases)
+        if (this._rules()) { if (!this._okNum(g("bprice"), "money", "Total Paid", "Enter The Total Paid (0 If Free)") || !this._okDate(date, { required: true })) return; }
+        else if (!/^\d+(\.\d+)?$/.test(price)) { this._refuse("Enter The Total Paid (0 If Free)"); return; }
+        await cfg.onAnimal({ what, species: g("bspecies"), price: this._rules() ? readNum(g("bprice"), "money", "").v : +price, sex: g("bsex"), note, date });
         return;
       }
       if (r.getElementById("bwhat_sel") && !sel) { this._toast("⚠️ Choose What You Bought"); return; }
