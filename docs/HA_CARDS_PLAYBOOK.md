@@ -1,6 +1,6 @@
 # Playbook: bring the Reptile and Isopod HA pages up to Siphon's level
 
-**Now on:** Reptile: Phase R2 (R0–R1 done) · Isopod: Phase I3
+**Now on:** Reptile: Phase R3 (R0–R2 done) · Isopod: Phase I3
 
 **Scope: everything, unattended.** Stephen asked for the full job, run in the background with no input from him:
 every item below is done, in order, to the end. Nothing here waits for him. Where a choice is needed, the playbook gives
@@ -124,13 +124,13 @@ Survey: `docs/playbook/reptile-survey.md`. Tests 200–249.
 - [x] New animal + its expense saved together (or the animal removed if the expense fails), with one Undo.
 
 ### Phase R2: input rules
-- [ ] `_rules()` + `readNum`/`readDate` for weight, prey g, freezer qty/price, feed days, prey %, price, acquired,
+- [x] `_rules()` + `readNum`/`readDate` for weight, prey g, freezer qty/price, feed days, prey %, price, acquired,
   log date. Future and blank dates refused.
-- [ ] Prey % can be cleared (both boxes empty saves "none").
-- [ ] Edit Animal's Paid uses the same money rule as Purchase ("1,250" accepted everywhere, "abc" nowhere).
-- [ ] Weight sanity: a jump over ~25% from the last weight asks "Tap Save Again If Right".
-- [ ] Freezer Recount and Bought get a date box (backdating allowed, future refused).
-- [ ] Remove the dead `data-flbuy` handler.
+- [x] Prey % can be cleared (both boxes empty saves "none").
+- [x] Edit Animal's Paid uses the same money rule as Purchase ("1,250" accepted everywhere, "abc" nowhere).
+- [x] Weight sanity: a jump over ~25% from the last weight asks "Tap Save Again If Right".
+- [x] Freezer Recount and Bought get a date box (backdating allowed, future refused).
+- [x] Remove the dead `data-flbuy` handler.
 
 ### Phase R3: Undo that really undoes (HA scripts)
 - [ ] First read live: does Fed lower the freezer count itself? What does deleting a feed / pull / buy put back? What
