@@ -166,7 +166,7 @@ public class SiphonTankWidget extends AppWidgetProvider {
             v.setTextViewText(R.id.t_emptyicon, "↻");
             v.setInt(R.id.t_emptyicon, "setBackgroundResource", R.drawable.widget_icon_bg);
             v.setTextColor(R.id.t_emptyicon, WidgetKit.TEAL);
-            v.setTextViewText(R.id.t_emptytext, WidgetKit.pick(ctx, 13f, inner - 34, true, "Open Siphon For Today\u2019s Tasks", "Open Siphon"));
+            v.setTextViewText(R.id.t_emptytext, WidgetKit.pick(ctx, 13f, inner - 34, true, "Open Siphon for today\u2019s tasks", "Open Siphon"));
             return v;
         }
         if (calm) {
@@ -205,7 +205,7 @@ public class SiphonTankWidget extends AppWidgetProvider {
         for (int i = 0; i < n; i++) v.addView(R.id.t_rows, row(ctx, id, rows.get(i), pro, taps, i == n - 1, inner - (icons ? 34 : 0) - (pro ? 28 : 0), s, icons));
         String foot = "";
         float fs = 11.5f * s2;
-        if (!pro) foot = WidgetKit.pick(ctx, fs, inner, false, "Log These From Here With Siphon Pro", "Log From Here With Siphon Pro", "Log With Siphon Pro", "Siphon Pro");
+        if (!pro) foot = WidgetKit.pick(ctx, fs, inner, false, "Log these from here with Siphon Pro", "Log from here with Siphon Pro", "Log with Siphon Pro", "Siphon Pro");
         else if (rows.size() > n) foot = WidgetKit.pick(ctx, fs, inner, false, "+" + (rows.size() - n) + " More · Open Siphon", "+" + (rows.size() - n) + " More");
         else if (left == 0) foot = "All Done ✓";
         else if (!stockText.isEmpty() && room - n * rowH >= 22) { WidgetKit.show(v, R.id.t_stock, true); v.setTextViewText(R.id.t_stocktext, stockText); }

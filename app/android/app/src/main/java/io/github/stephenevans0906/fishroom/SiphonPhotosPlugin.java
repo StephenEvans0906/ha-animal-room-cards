@@ -31,7 +31,7 @@ public class SiphonPhotosPlugin extends Plugin {
             return;
         }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-            call.reject(pdf ? "Saving Files Needs Android 10 Or Newer. Use Share Instead" : "Saving To Photos Needs Android 10 Or Newer. Use Share Instead");
+            call.reject(pdf ? "Saving files needs Android 10 or newer. Use Share instead" : "Saving to photos needs Android 10 or newer. Use Share instead");
             return;
         }
         Uri uri = null;

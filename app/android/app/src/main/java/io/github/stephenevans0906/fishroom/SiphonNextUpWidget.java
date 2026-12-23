@@ -96,7 +96,7 @@ public class SiphonNextUpWidget extends AppWidgetProvider {
             if (n == 0) return caughtUp(f);
             f.big = String.valueOf(n); f.bigColor = WidgetKit.AMBER; f.kind = "Due";
             f.tank = "Open Siphon"; f.tankShort = "Open App";
-            f.title = n + " Due Today"; f.state = "Open Siphon To See Them";
+            f.title = n + " Due Today"; f.state = "Open Siphon to see them";
             f.badge = R.drawable.widget_mark_bg; f.icon = R.drawable.ic_w_mark_white;
             return f;
         }

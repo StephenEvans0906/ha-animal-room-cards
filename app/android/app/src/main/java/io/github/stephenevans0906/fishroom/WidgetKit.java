@@ -388,6 +388,6 @@ final class WidgetKit {
 
     /** The message in place of content: no file yet, out of date, or a tank to pick. Returns true when it was shown. */
     static String blocker(int st) {
-        return st == NO_FILE ? "Open Siphon To Set Up" : st == OUT_OF_DATE ? "Open Siphon To Update" : null;
+        return st == NO_FILE ? "Open Siphon to set up" : st == OUT_OF_DATE ? "Open Siphon to update" : null;
     }
 }

@@ -28,7 +28,7 @@ async function boot({ photos = true } = {}) {
     Share: { async share(o) { calls.shared.push(o); if (h.fail.cancel) throw new Error("Share canceled"); } },
     Browser: { async open() {} },
     App: { addListener(ev, cb) { calls.ls[ev] = cb; return { remove() {} }; }, async getLaunchUrl() { return null; } },
-    ...(photos ? { SiphonPhotos: { async save(o) { calls.saved.push(o); if (h.fail.photos) throw new Error("Saving To Photos Needs Android 10 Or Newer. Use Share Instead"); return { uri: "content://media/1" }; } } } : {}),
+    ...(photos ? { SiphonPhotos: { async save(o) { calls.saved.push(o); if (h.fail.photos) throw new Error("Saving to photos needs Android 10 or newer. Use Share instead"); return { uri: "content://media/1" }; } } } : {}),
   } };
   w.localStorage.setItem("fishroom/pref.tipsSeen", "1");
   for (const f of ["cards/shared.js", "cards/share-card.js", "cards/animal-room-cards.js", "app/www/store.js", "app/www/fishlogic.js", "app/www/localhass.js", "app/www/haauth.js", "app/www/sync.js", "app/www/app.js"]) w.eval(read(f));
@@ -66,7 +66,7 @@ async function boot({ photos = true } = {}) {
   assert.deepStrictEqual(JSON.parse(J(calls.saved[0])), { data: "iVBORw0KGgoAAAANSUhEUg==", name: "siphon-the-jungle-square.png" });
   assert.strictEqual(h.toast(), "✅ Saved To Photos (Pictures/Siphon)");
   h.fail.photos = true; h.R().getElementById("shsave").click(); await tick(80);
-  assert.strictEqual(h.toast(), "⚠️ Couldn't Save To Photos: Saving To Photos Needs Android 10 Or Newer. Use Share Instead"); h.fail.photos = false;
+  assert.strictEqual(h.toast(), "⚠️ Couldn't Save To Photos: Saving to photos needs Android 10 or newer. Use Share instead"); h.fail.photos = false;
   // the image couldn't be made
   h.fail.png = true; h.R().getElementById("shgo").click(); await tick(80);
   assert.strictEqual(h.toast(), "⚠️ Couldn't Make The Image: Out Of Memory"); h.fail.png = false;

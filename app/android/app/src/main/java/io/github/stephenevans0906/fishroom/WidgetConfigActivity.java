@@ -92,7 +92,7 @@ public class WidgetConfigActivity extends Activity {
         list.setOrientation(LinearLayout.VERTICAL);
         list.setPadding(0, (int) dp(12), 0, (int) dp(6));
         if (tanks.isEmpty()) {
-            TextView m = label(j == null ? "Open Siphon Once, Then Add This Widget Again: It Lists Your Tanks From Siphon." : "No Active Tanks Yet: Add One In Siphon, Then Pick It Here.", 14, WidgetKit.MUTED, false);
+            TextView m = label(j == null ? "Open Siphon once, then add this widget again: it lists your tanks from Siphon." : "No Active Tanks Yet: Add one in Siphon, then pick it here.", 14, WidgetKit.MUTED, false);
             m.setPadding(0, (int) dp(10), 0, (int) dp(10));
             list.addView(m);
         }

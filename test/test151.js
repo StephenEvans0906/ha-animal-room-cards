@@ -85,7 +85,10 @@ const cfg = J("WidgetConfigActivity");
 assert.ok(/setResult\(RESULT_CANCELED\)/.test(cfg) && /setResult\(RESULT_OK/.test(cfg) && /WidgetKit\.setTankFor/.test(cfg) && /Toast\.makeText/.test(cfg), "picker: cancel leaves it off, a pick saves and says so");
 // Title Case on what the widgets say
 const said = [...java.matchAll(/"([A-Z][A-Za-z' \u2019]+(?: [A-Za-z\u2019']+)+)"/g)].map((m) => m[1]).filter((s) => / /.test(s) && !/^(EEE|MMM)/.test(s));
-for (const s of said) for (const word of s.split(" ")) assert.ok(!/^[a-z]/.test(word) || ["dp"].includes(word), `Title Case: "${s}"`);
+// (hints and footers that tell the person what to do are sentences, in sentence case: "Open Siphon to update",
+// "Log these from here with Siphon Pro"; AGENTS.md rule 4)
+const hint = (s) => /^(Open Siphon|Log) [a-z]/.test(s);
+for (const s of said.filter((x) => !hint(x))) for (const word of s.split(" ")) assert.ok(!/^[a-z]/.test(word) || ["dp"].includes(word), `Title Case: "${s}"`);
 // the previews are drawn by a script kept with the app
 assert.ok(fs.existsSync(path.join(__dirname, "../app/scripts/widget-previews.js")), "preview script");
 console.log("test151 ok");

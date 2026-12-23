@@ -135,15 +135,15 @@ public class SiphonWidget extends AppWidgetProvider {
         boolean list = false;
         String today = day(0);
         if (j == null) {
-            msgIcon = "↻"; msgTitle = "Siphon"; body = "Open Siphon To See What\u2019s Due";
+            msgIcon = "↻"; msgTitle = "Siphon"; body = "Open Siphon to see what\u2019s due";
         } else if (!j.optString("until", "").isEmpty() && j.optString("until", "").compareTo(today) < 0) {
-            msgIcon = "↻"; msgTitle = "Out Of Date"; body = "Open Siphon To Update";
+            msgIcon = "↻"; msgTitle = "Out Of Date"; body = "Open Siphon to update";
         } else if (!today.equals(j.optString("rowsFor", ""))) {
             // a new day since Siphon last wrote the rows: say how much is due, from the 14-day list
             int n = 0;
             for (String s : lines(j.optJSONArray("days"), today)) n += namedCount(s);
             if (n == 0) { msgTitle = "All Caught Up"; body = "Nothing Due Today"; }
-            else { msgIcon = "↻"; msgTitle = n + " Due Today"; body = "Open Siphon To See Them"; count = n + " Due"; }
+            else { msgIcon = "↻"; msgTitle = n + " Due Today"; body = "Open Siphon to see them"; count = n + " Due"; }
         } else {
             List<JSONObject> rows = rows(j);
             JSONArray q = queue(ctx);
@@ -154,7 +154,7 @@ public class SiphonWidget extends AppWidgetProvider {
                 list = true;
                 int done = rows.size() - left;
                 count = left == 0 ? "All Done ✓" : left + " Due" + (done > 0 ? " · " + done + " Done" : "");
-                if (!pro) foot = WidgetKit.pick(ctx, 12f, WidgetKit.widthDp(AppWidgetManager.getInstance(ctx), widgetId, 260) - 30, false, "Log These From Here With Siphon Pro", "Log From Here With Siphon Pro", "Log With Siphon Pro");
+                if (!pro) foot = WidgetKit.pick(ctx, 12f, WidgetKit.widthDp(AppWidgetManager.getInstance(ctx), widgetId, 260) - 30, false, "Log these from here with Siphon Pro", "Log from here with Siphon Pro", "Log with Siphon Pro");
             }
             if (foot.isEmpty()) {
                 int t = 0;
@@ -192,7 +192,7 @@ public class SiphonWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.w_head, pi);
         v.setOnClickPendingIntent(R.id.w_msg, pi);
         if (list && !pro) {
-            // Siphon Free: "Log These From Here With Siphon Pro" opens the Siphon Pro sheet
+            // Siphon Free: "Log these from here with Siphon Pro" opens the Siphon Pro sheet
             // (WidgetKit.openPro: the same as putExtra("pro", true) on WidgetTapActivity)
             v.setOnClickPendingIntent(R.id.w_foot, WidgetKit.openPro(ctx));
         } else v.setOnClickPendingIntent(R.id.w_foot, pi);

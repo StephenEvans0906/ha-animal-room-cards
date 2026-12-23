@@ -42,7 +42,7 @@ const A = "app/android/app/src/main/";
   const strings = read(`${A}res/values/strings.xml`).replace(/<!--[\s\S]*?-->/g, "");
   assert.ok(!/\btick/i.test(strings), "strings.xml: no tick");
   for (const f of fs.readdirSync(path.join(__dirname, "..", `${A}res/layout`)).filter((f) => /^widget_/.test(f))) assert.ok(!/android:text="[^"]*\btick/i.test(read(`${A}res/layout/${f}`)), `${f}: no tick`);
-  assert.ok(/"Log These From Here With Siphon Pro"/.test(tk) && /"Log These From Here With Siphon Pro"/.test(read(`${javaDir}/SiphonWidget.java`)), "the Free footer says log");
+  assert.ok(/"Log these from here with Siphon Pro"/.test(tk) && /"Log these from here with Siphon Pro"/.test(read(`${javaDir}/SiphonWidget.java`)), "the Free footer says log");
 
   // 4. previews and descriptions follow the defaults; the recreation draws every allowed size
   const pv = read("app/scripts/widget-previews.js");

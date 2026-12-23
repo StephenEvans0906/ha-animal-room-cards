@@ -72,7 +72,7 @@ public class SiphonReminders {
 
     static void channel(Context ctx) {
         NotificationChannel c = new NotificationChannel(CHANNEL, "Phone Reminders", NotificationManager.IMPORTANCE_DEFAULT);
-        c.setDescription("What\u2019s Due On Your Tanks, With Log It And Snooze");
+        c.setDescription("What\u2019s due on your tanks, with Log It and Snooze");
         c.setShowBadge(true);
         nm(ctx).createNotificationChannel(c);
     }
@@ -314,7 +314,7 @@ public class SiphonReminders {
 
     /** Send A Test Reminder: the same channel and look as a real one, so it proves this phone shows them. */
     static void postTest(Context ctx) {
-        Notification.Builder b = base(ctx).setContentTitle("Test Reminder").setContentText("Phone Reminders Work On This Phone.")
+        Notification.Builder b = base(ctx).setContentTitle("Test Reminder").setContentText("Phone Reminders work on this phone.")
             .setContentIntent(openApp(ctx, ID_TEST)).setAutoCancel(true).setWhen(System.currentTimeMillis());
         try { nm(ctx).notify("siphon:test", ID_TEST, b.build()); } catch (Exception e) { /* notifications off */ }
     }
