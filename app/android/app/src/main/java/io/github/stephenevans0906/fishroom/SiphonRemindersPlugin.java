@@ -47,7 +47,12 @@ public class SiphonRemindersPlugin extends Plugin {
 
     static JSObject status(Context ctx) {
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
-        return new JSObject().put("ok", true).put("enabled", SiphonReminders.nm(ctx).areNotificationsEnabled()).put("exact", am != null && SiphonReminders.exactOk(am));
+        // (the reminders' own channel turned off in Android's settings counts as off too, so the app doesn't show
+        // "Next Reminder" for notifications that never appear)
+        android.app.NotificationManager nm = SiphonReminders.nm(ctx);
+        android.app.NotificationChannel ch = nm.getNotificationChannel(SiphonReminders.CHANNEL);
+        boolean on = nm.areNotificationsEnabled() && (ch == null || ch.getImportance() != android.app.NotificationManager.IMPORTANCE_NONE);
+        return new JSObject().put("ok", true).put("enabled", on).put("exact", am != null && SiphonReminders.exactOk(am));
     }
 
     /** Send A Test Reminder: one in 5 seconds, on the reminders' own channel. */

@@ -70,7 +70,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          notes="Play build ${{ github.run_number }} from ${GITHUB_SHA::7} ($(date -u +%Y-%m-%d)). Upload siphon.aab in the Play Console (Testing -> Closed testing -> Create new release)."
+          # (say which kind of bundle this is: a Pro-for-everyone one must never reach production)
+          if [ "${{ inputs.pro_for_all }}" = "true" ]; then pro="PRO FOR EVERYONE: closed test only. Never upload or promote this bundle to production."; else pro="Pro is paid (Google Play Billing): safe for production."; fi
+          notes="Play build ${{ github.run_number }} from ${GITHUB_SHA::7} ($(date -u +%Y-%m-%d)). ${pro} Upload siphon.aab in the Play Console (Testing -> Closed testing -> Create new release)."
           if ! gh release view play-latest >/dev/null 2>&1; then
             gh release create play-latest --prerelease --title "Siphon For Google Play (Latest Bundle)" --notes "$notes" --target "$GITHUB_SHA"
           fi

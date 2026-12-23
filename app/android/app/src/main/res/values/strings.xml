@@ -11,5 +11,5 @@
     <string name="widget_tank_name">Siphon: Tank</string>
     <string name="widget_tank_desc">Your tank with its own photo: what\'s next, the latest test values and its livestock. With Siphon Pro, log today\'s tasks from here.</string>
     <string name="widget_water_name">Siphon: Water Tests</string>
-    <string name="widget_water_desc">One tank\'s latest water test as a strip of values, coloured against their targets, with Falling and Swing warnings. Siphon Pro adds water insights.</string>
+    <string name="widget_water_desc">One tank\'s latest water test as a strip of values, colored against their targets, with Falling and Swing warnings. Siphon Pro adds water insights.</string>
 </resources>
