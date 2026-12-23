@@ -44,11 +44,25 @@ const book = zip({
   const bad = book.slice(0, 200);
   const rb = await I.readFile({ name: "x.xlsx", bytes: bad });
   assert.ok(!rb.ok && /Couldn't Be Read/.test(rb.error) && /Save As → CSV/.test(rb.error));
+  // time-only cells, percent cells and Mac Excel's 1904 day numbers
+  {
+    const b2 = zip({
+      "xl/workbook.xml": `<workbook xmlns:r="r"><workbookPr date1904="1"/><sheets><sheet name="Log" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+      "xl/_rels/workbook.xml.rels": `<Relationships><Relationship Id="rId1" Type="x" Target="worksheets/sheet1.xml"/></Relationships>`,
+      "xl/styles.xml": `<styleSheet><cellXfs count="4"><xf numFmtId="0"/><xf numFmtId="14"/><xf numFmtId="20"/><xf numFmtId="9"/></cellXfs></styleSheet>`,
+      "xl/worksheets/sheet1.xml": sheetXml(`<row r="1"><c r="A1" t="inlineStr"><is><t>Date</t></is></c><c r="B1" t="inlineStr"><is><t>Time</t></is></c><c r="C1" t="inlineStr"><is><t>WC %</t></is></c><c r="D1" t="inlineStr"><is><t>Tank</t></is></c><c r="E1" t="inlineStr"><is><t>pH</t></is></c></row><row r="2"><c r="A2" s="1"><v>44897</v></c><c r="B2" s="2"><v>0.8541666667</v></c><c r="C2" s="3"><v>1</v></c><c r="D2" t="inlineStr"><is><t>A</t></is></c><c r="E2"><v>7</v></c></row>`),
+    });
+    const r2 = await I.readFile({ name: "mac.xlsx", bytes: b2 });
+    assert.deepStrictEqual(r2.sheets[0].rows[1], ["2026-12-03", "20:30", "100%", "A", "7"], JSON.stringify(r2.sheets[0].rows[1]));
+    const an2 = I.analyze(r2.sheets[0]);
+    const p2 = await I.plan([{ sheet: r2.sheets[0], an: an2, mapping: an2.mapping }], {}, { tanks: [] });
+    assert.strictEqual(p2.entries[0].time, 20.5 * 3600000); assert.strictEqual(p2.entries.find((e) => e.kind === "wc").args.pct, 100);
+  }
   // in the app: All Sheets (One Tank Each)
   const h = await bootApp({});
   await h.open("My Tanks.xlsx", book);
   const sel = h.$("si_sheet");
-  assert.ok(sel && [...sel.options].map((o) => o.textContent).join("|") === "Planted 29|Betta & Co|All 2 Sheets (One Tank Each)");
+  assert.ok(sel && [...sel.options].map((o) => o.textContent).join("|") === "Planted 29|Betta & Co|All 2 Tank Sheets (One Tank Each)");
   assert.ok(h.$("si_q_tank"), "one sheet: which tank is asked");
   h.select("si_sheet", "all");
   assert.ok(!h.$("si_q_tank"), "every sheet is its own tank: not asked");

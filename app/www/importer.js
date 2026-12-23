@@ -78,10 +78,10 @@
     ["wc", ["water change", "wc", "changed", "percent changed", "wc %", "water change %", "water changed", "pwc", "wc percent", "water change percent", "water change pct", "pct changed", "% changed", "% water change", "change"]],
     ["wcgal", ["gallons changed", "gal changed", "water change gal", "wc gal", "water change gallons", "gallons", "gal"]],
     ["fed", ["fed", "feeding", "food", "fed today", "fed?", "feed", "fed food"]],
-    ["note", ["notes", "note", "comments", "comment", "remarks", "observations", "journal", "details", "memo", "log", "what i did", "maintenance", "action", "actions", "description"]],
+    ["note", ["notes", "note", "comments", "comment", "remarks", "observations", "journal", "details", "memo", "log", "what i did", "maintenance", "action", "actions", "description", "tank size", "size", "volume", "tank volume", "capacity", "gallons total"]],
     ["live", ["livestock", "species", "fish", "animal", "animals", "inhabitant", "inhabitants", "stock", "common name", "fish name", "species name", "critter"]],
     ["count", ["count", "qty", "quantity", "how many", "number", "no", "#", "amount of", "pcs", "units bought"]],
-    ["item", ["item", "product", "purchase", "purchased", "bought", "what", "item name", "product name", "thing"]],
+    ["item", ["item", "product", "purchase", "purchased", "bought", "what", "what i bought", "item bought", "what bought", "purchased item", "item name", "product name", "thing"]],
     ["price", ["price", "cost", "paid", "total", "$", "spent", "amount", "amount paid", "price paid", "total cost", "usd", "dollars"]],
     ["cat", ["category", "cat", "kind", "expense type", "purchase type"]],
     ["seller", ["store", "shop", "seller", "vendor", "from", "where bought", "where", "bought at", "retailer", "bought from", "source", "supplier", "lfs"]],
@@ -111,28 +111,31 @@
     if (/(^|[^a-z])sg($|[^a-z])|specificgravity/.test(s)) return "sg";
     if (/ppm|mg\/l|mgl|mg\/litre|ppb/.test(s)) return /ppb/.test(s) ? "ppb" : "ppm";
     if (/gal/.test(s)) return "gal";
+    if (/\(l\)|liters?|litres?|(^|[^a-z])l$/.test(s)) return "L";
     if (/%|percent|pct/.test(s)) return "%";
     return "";
   }
-  const normHead = (h) => str(h).toLowerCase().replace(/[\u00A0\s]+/g, " ").replace(/\([^)]*\)|\[[^\]]*\]/g, " ").replace(/[°º:]/g, " ").replace(/\b(ppm|mg\/l|dkh|dgh)\b(?=.)/g, (m) => m).replace(/[_/\\|.,;]+/g, " ").replace(/\s+/g, " ").trim();
+  const normHead = (h) => str(h).toLowerCase().replace(/[\u00A0\s]+/g, " ").replace(/\([^)]*\)|\[[^\]]*\]/g, " ").replace(/[°º:]/g, " ").replace(/\b(ppm|mg\/l|dkh|dgh)\b(?=.)/g, (m) => m).replace(/[_/\\|.,;?!*]+/g, " ").replace(/\s+/g, " ").trim();
   // a heading's guess: {to, name?, unit?}
   function matchHeading(h) {
     const raw = str(h).trim();
-    if (!raw) return { to: "skip" };
+    if (!raw) return { to: "" };
     const unit = unitHint(raw);
     const n = normHead(raw);
     const tries = [n, n.replace(/\s*(ppm|mg l|mgl|dkh|dgh|ppt|sg|f|c|%|percent|level|test|reading|value|results?)$/g, "").trim(), n.replace(/^(water|tank|test|total)\s+/, "").trim(), n.replace(/[^a-z0-9#$%?+ -]/g, "").trim()];
-    for (const t of tries) if (t && synMap.has(t)) { const to = synMap.get(t); return { to: to === "wc" && unit === "gal" ? "wcgal" : to, unit }; }
+    for (const t of tries) if (t && synMap.has(t)) { const to = synMap.get(t); return { to: to === "wc" && (unit === "gal" || unit === "L") ? "wcgal" : to, unit }; }
     // "°F" alone, "Temp °C"
     if (/^\s*[°º]?\s*[fc]\s*$/i.test(raw)) return { to: "wp:temp", unit };
+    // "Purchase Date", "Date Added", "Test Date (MM/DD)": a date
+    if (/(^| )date( |$)/.test(n) && !/(^| )(size|count|qty)( |$)/.test(n)) return { to: "date", unit };
     for (const t of tries) if (t && customMap.has(t)) return { to: "custom", name: customMap.get(t), unit };
     // a heading that starts with a known word: "Nitrate (API)", "pH Probe", "Water Change Gallons"
     const first = n.split(" ");
     for (let k = Math.min(3, first.length); k >= 1; k--) {
       const t = first.slice(0, k).join(" ");
-      if (synMap.has(t) && !["no", "c", "f", "day", "when", "from", "what", "total", "change", "test", "type", "log", "number", "amount", "gal", "gallons", "source", "kind"].includes(t)) {
+      if (synMap.has(t) && !(t === "tank" && first.length > 1) && !["no", "c", "f", "day", "when", "from", "what", "total", "change", "test", "type", "log", "number", "amount", "gal", "gallons", "source", "kind"].includes(t)) {
         const to = synMap.get(t);
-        if (to === "wc" && unit === "gal") return { to: "wcgal", unit };
+        if (to === "wc" && (unit === "gal" || unit === "L")) return { to: "wcgal", unit };
         return { to, unit };
       }
     }
@@ -226,23 +229,24 @@
   }
   const xmlText = (s) => str(s).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (m, d) => String.fromCodePoint(+d)).replace(/&amp;/g, "&");
   const colIndex = (ref) => { let n = 0; for (const ch of ref.replace(/\d+/g, "")) n = n * 26 + (ch.charCodeAt(0) - 64); return n - 1; };
-  const DATE_FMTS = new Set([14, 15, 16, 17, 18, 19, 20, 21, 22, 45, 46, 47]);
+  const DATE_FMTS = new Set([14, 15, 16, 17, 22]), TIME_FMTS = new Set([18, 19, 20, 21, 45, 46, 47]);
   async function readXlsx(bytes) {
     const z = await unzip(bytes);
     const wb = await z.get("xl/workbook.xml");
     if (!wb) throw new Error("bad-zip");
+    const d1904 = /date1904="(1|true)"/.test(wb); // Mac Excel's 1904 day numbers
     const rels = (await z.get("xl/_rels/workbook.xml.rels")) || "";
     const relMap = {}; for (const m of rels.matchAll(/<Relationship\b[^>]*>/g)) { const id = /Id="([^"]+)"/.exec(m[0]), tg = /Target="([^"]+)"/.exec(m[0]); if (id && tg) relMap[id[1]] = tg[1]; }
     const shared = [];
     const ss = await z.get("xl/sharedStrings.xml");
     if (ss) for (const m of ss.matchAll(/<si\b[^>]*>([\s\S]*?)<\/si>/g)) shared.push(xmlText([...m[1].replace(/<rPh\b[\s\S]*?<\/rPh>/g, "").matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map((x) => x[1]).join("")));
     // which cell styles are dates
-    const dateStyle = new Set();
+    const dateStyle = new Set(), pctStyle = new Set();
     const st = await z.get("xl/styles.xml");
     if (st) {
       const custom = {}; for (const m of st.matchAll(/<numFmt\b[^>]*numFmtId="(\d+)"[^>]*formatCode="([^"]*)"/g)) custom[+m[1]] = xmlText(m[2]);
       const xfs = /<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/.exec(st);
-      if (xfs) [...xfs[1].matchAll(/<xf\b[^>]*>/g)].forEach((m, i) => { const id = +((/numFmtId="(\d+)"/.exec(m[0]) || [])[1] || 0); const code = custom[id] || ""; if (DATE_FMTS.has(id) || (code && /[dy]/i.test(code.replace(/"[^"]*"|\[[^\]]*\]/g, "")))) dateStyle.add(i); });
+      if (xfs) [...xfs[1].matchAll(/<xf\b[^>]*>/g)].forEach((m, i) => { const id = +((/numFmtId="(\d+)"/.exec(m[0]) || [])[1] || 0); const code = (custom[id] || "").replace(/"[^"]*"|\[[^\]]*\]/g, ""); if (DATE_FMTS.has(id) || TIME_FMTS.has(id) || (code && /[dyhs]/i.test(code))) dateStyle.add(i); else if (id === 9 || id === 10 || /%/.test(code)) pctStyle.add(i); });
     }
     const sheets = [];
     for (const m of wb.matchAll(/<sheet\b[^>]*>/g)) {
@@ -266,7 +270,7 @@
           if (t === "s") val = shared[+v] || "";
           else if (t === "inlineStr") val = xmlText([...body.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map((x) => x[1]).join(""));
           else if (t === "b") val = v === "1" ? "TRUE" : "FALSE";
-          else if (v != null) { val = xmlText(v); if (t !== "str" && t !== "e" && dateStyle.has(s) && isFinite(+val)) val = serialToText(+val); }
+          else if (v != null) { val = xmlText(v); if (t !== "str" && t !== "e" && isFinite(+val)) { if (dateStyle.has(s)) val = serialToText(+val >= 1 && d1904 ? +val + 1462 : +val); else if (pctStyle.has(s)) val = `${round(+val * 100, 4)}%`; } }
           const ci = ref ? colIndex(ref) : cells.length;
           cells[ci] = val;
         }
@@ -280,6 +284,7 @@
   }
   // Excel's day number (1900 system) → "YYYY-MM-DD" or "YYYY-MM-DD HH:MM"
   function serialToText(n) {
+    if (n >= 0 && n < 1) { const mins = Math.round(n * 1440) % 1440; return `${pad(Math.floor(mins / 60))}:${pad(mins % 60)}`; } // a time-only cell
     if (!(n > 0 && n < 2958466)) return String(n);
     const ms = Math.round((n - 25569) * 86400000);
     const t = new Date(ms);
@@ -287,13 +292,27 @@
     const mins = Math.round((n % 1) * 1440);
     return mins && mins < 1440 ? `${d} ${pad(Math.floor(mins / 60))}:${pad(mins % 60)}` : d;
   }
+  // a sheet with the dates across the top and a value per row ("pH | 7.0 | 7.2") is turned around (dates down a column)
+  function turnAround(sheet) {
+    const rows = sheet.rows || [];
+    const h = headerRow(rows), head = rows[h] || [];
+    const top = head.slice(1).map((c) => str(c).trim()).filter(Boolean);
+    if (top.length < 2 || top.filter((c) => dateParts(c) && !/^\d+(\.\d+)?$/.test(c)).length < top.length * 0.8) return sheet;
+    const first = rows.slice(h + 1).map((r) => str(r[0]).trim()).filter(Boolean);
+    if (!first.length || first.filter((c) => matchHeading(c).to).length < first.length * 0.5) return sheet;
+    const width = Math.max(...rows.slice(h).map((r) => r.length));
+    const out = [];
+    for (let i = 0; i < width; i++) out.push(rows.slice(h).map((r) => str(r[i])));
+    if (matchHeading(out[0][0]).to !== "date") out[0][0] = "Date";
+    return { ...sheet, rows: out, transposed: true };
+  }
   // {name, text} or {name, bytes} → {ok, sheets: [{name, rows}], kind} or {ok: false, error}
   async function readFile(f) {
     const name = str(f && f.name);
     let bytes = f && f.bytes ? (f.bytes instanceof Uint8Array ? f.bytes : new Uint8Array(f.bytes)) : null;
     if (bytes && bytes[0] === 0x50 && bytes[1] === 0x4b) {
       try {
-        const sheets = (await readXlsx(bytes)).filter((s) => s.rows.some((r) => r.some((c) => str(c).trim())));
+        const sheets = (await readXlsx(bytes)).filter((s) => s.rows.some((r) => r.some((c) => str(c).trim()))).map(turnAround);
         if (!sheets.length) return { ok: false, error: "That Workbook Has No Filled-In Sheets" };
         return { ok: true, sheets, kind: "xlsx" };
       } catch (e) {
@@ -308,7 +327,7 @@
     if (/^\s*[{[]/.test(text) && /"format"\s*:\s*"fish-room-backup"/.test(text.slice(0, 400))) return { ok: false, error: "That's A Siphon Backup: Use Restore A Backup Above" };
     if (/[\u0000-\u0008]/.test(text.slice(0, 2000))) return { ok: false, error: `That Doesn't Look Like A Spreadsheet. ${SAVE_AS_CSV}` };
     const { rows, delim } = parseDelimited(text);
-    const sheet = { name: name.replace(/\.[a-z0-9]+$/i, ""), rows };
+    const sheet = turnAround({ name: name.replace(/\.[a-z0-9]+$/i, ""), rows, delim });
     if (!rows.some((r) => r.filter((c) => str(c).trim()).length >= 2)) return { ok: false, error: "That File Has Only One Column: Save It As CSV With A Column For Each Value" };
     return { ok: true, sheets: [sheet], kind: "csv", delim };
   }
@@ -324,23 +343,25 @@
     s = s.replace(/^[~≈]|^ca\.?\s*/i, "").replace(/^(<=?|≤|>=?|≥)\s*/, (m) => (/^</.test(m) || m === "≤" ? "<" : ">"));
     const lt = s[0] === "<", gt = s[0] === ">";
     if (lt || gt) s = s.slice(1).trim();
-    if (decimalComma) s = s.replace(/(\d)\.(\d{3})(?!\d)/g, "$1$2").replace(/(\d),(\d)/g, "$1.$2");
+    if (decimalComma && /\d,\d/.test(s)) s = s.replace(/(\d)\.(\d{3})(?!\d)/g, "$1$2").replace(/(\d),(\d)/g, "$1.$2"); // "1.234,5" / "7,2"; "1.025" stays 1.025
     else s = s.replace(/(\d),(\d{3})(?!\d)/g, "$1$2");
     const range = /^(-?\d*\.?\d+)\s*(?:-|–|to)\s*(\d*\.?\d+)/i.exec(s);
     if (range) return { v: round((+range[1] + +range[2]) / 2, 4), range: true };
     const m = /^-?\d*\.?\d+(e-?\d+)?/i.exec(s);
     if (!m) return { err: true };
     const rest = s.slice(m[0].length).trim();
-    if (rest && !/^[a-zµμ°º%/‰\s.²³⁺+\-]*$/i.test(rest)) return { err: true };
+    const rest2 = rest.replace(/\([^)]*\)|\[[^\]]*\]/g, "").trim(); // "0 ppm (yellow)"
+    if (rest2 && !/^[a-zµμ°º%/‰\s.²³⁺+\-]*$/i.test(rest2)) return { err: true };
     const v = +m[0]; // "<0.25" is kept as the kit's lowest step, as read
-    return { v, unit: unitHint(rest), lt, gt };
+    return { v, unit: unitHint(rest2), lt, gt };
   }
   const validYmd = (y, m, d) => { if (!(y >= 1900 && y <= 2200 && m >= 1 && m <= 12 && d >= 1)) return false; const t = new Date(Date.UTC(y, m - 1, d)); return t.getUTCDate() === d; };
   const ymd = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`;
   const yy = (y) => (y < 100 ? (y < 70 ? 2000 + y : 1900 + y) : y);
   // time of day in ms from "3:45 PM", "15:45", "15:45:10", "3pm"
   function readTime(s) {
-    const m = /(\d{1,2})(?::(\d{2}))?(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.|a|p)?\b/i.exec(str(s).trim());
+    const t0 = str(s).trim();
+    const m = /(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.|a|p)?\b/i.exec(t0) ? /(\d{1,2})(?::(\d{2}))(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.|a|p)?\b/i.exec(t0) : /(\d{1,2})()()\s*(am|pm|a\.m\.|p\.m\.)\b/i.exec(t0);
     if (!m || (!m[2] && !m[4])) return null;
     let h = +m[1]; const mi = +(m[2] || 0), se = +(m[3] || 0), ap = (m[4] || "").toLowerCase()[0];
     if (ap === "p" && h < 12) h += 12; if (ap === "a" && h === 12) h = 0;
@@ -349,7 +370,7 @@
   }
   // the parts of a date cell, before the order is known: {kind: "ymd"|"ab"(a/b/y)|"named"|"serial", ...}
   function dateParts(cell) {
-    const s = str(cell).trim().replace(/\u00A0/g, " ");
+    const s = str(cell).trim().replace(/\u00A0/g, " ").replace(/^(mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?,?\s+(?=\d)/i, "");
     if (!s) return null;
     let m;
     if ((m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[T ]+(.*))?$/.exec(s))) return { kind: "ymd", y: +m[1], m: +m[2], d: +m[3], time: m[4] ? readTime(m[4]) : null };
@@ -362,15 +383,20 @@
     if ((m = /^(\d{4})[-\s./]+([a-z]{3,9})\.?[-\s./]+(\d{1,2})$/i.exec(t)) && mon(m[2]) > 0) return { kind: "named", y: +m[1], m: mon(m[2]), d: +m[3], time: null };
     if ((m = /^(\d{4,5})(\.\d+)?$/.exec(s)) && +s > 20000 && +s < 80000) { const tx = serialToText(+s); return dateParts(tx); }
     if ((m = /^(\d{4})(\d{2})(\d{2})$/.exec(s))) return { kind: "ymd", y: +m[1], m: +m[2], d: +m[3], time: null };
+    // no year: "1/5", "Jan 5", "5 January", "January 5th" (the year is asked)
+    if ((m = /^(\d{1,2})([-/.])(\d{1,2})$/.exec(s)) && +m[1] <= 31 && +m[3] <= 31) return { kind: "ab", a: +m[1], b: +m[3], y: null, dot: m[2] === ".", time: null };
+    if ((m = /^([a-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?$/i.exec(t)) && mon(m[1]) > 0) return { kind: "named", y: null, m: mon(m[1]), d: +m[2], time: null };
+    if ((m = /^(\d{1,2})(?:st|nd|rd|th)?[-\s]+([a-z]{3,9})\.?$/i.exec(t)) && mon(m[2]) > 0) return { kind: "named", y: null, m: mon(m[2]), d: +m[1], time: null };
     return null;
   }
   // order "mdy" (US) or "dmy"; returns {date, time} or null
-  function readDate(cell, order) {
+  function readDate(cell, order, year) {
     const p = dateParts(cell);
     if (!p) return null;
     let y, mo, d;
     if (p.kind === "ab") { if (order === "dmy") { d = p.a; mo = p.b; } else { mo = p.a; d = p.b; } y = p.y; }
     else { y = p.y; mo = p.m; d = p.d; }
+    if (y == null) y = year != null ? +year : null;
     if (!validYmd(y, mo, d)) return null;
     return { date: ymd(y, mo, d), time: p.time };
   }
@@ -412,8 +438,17 @@
   // analyze one sheet → {header, cols: [{i, heading, samples, guess, unitHint}], mapping: [target], layout, dataRows}
   function analyze(sheet) {
     const rows = sheet.rows || [];
-    const h = headerRow(rows);
-    const head = rows[h] || [];
+    const h0 = headerRow(rows);
+    let h = h0, h2 = null;
+    let head = (rows[h0] || []).slice();
+    // a second heading row under the first ("Water" over "pH | Ammonia | Nitrate"): the two are read as one
+    const sub = (rows[h0 + 1] || []).map((c) => str(c).trim());
+    const subF = sub.filter(Boolean);
+    if (subF.length >= 2 && subF.every((c) => !NUMERIC(c) && !dateParts(c)) && sub.some((c, i) => c && matchHeading(c).to && (!str(head[i]).trim() || !matchHeading(head[i]).to)) && rows.slice(h0 + 2, h0 + 6).some((r) => r.some((c) => NUMERIC(c) || dateParts(c)))) {
+      head = sub.map((c, i) => (c && (matchHeading(c).to || !str(head[i]).trim()) ? c : str(head[i]).trim() || c));
+      for (let i = sub.length; i < (rows[h0] || []).length; i++) head[i] = str(rows[h0][i]).trim();
+      h2 = h0 + 1; h = h0 + 1;
+    }
     const width = Math.max(head.length, ...rows.slice(h + 1, h + 200).map((r) => r.length));
     const data = rows.slice(h + 1);
     const cols = [];
@@ -424,10 +459,15 @@
       const g = matchHeading(heading);
       cols.push({ i, heading: heading || `Column ${colName(i)}`, samples: [...new Set(vals)].slice(0, 3), vals, guess: g.to, name: g.name || "", unit: g.unit || "" });
     }
+    // decimal commas all through the file ("7,2", "25,5"): a European spreadsheet
+    const allV = cols.flatMap((c) => c.vals.slice(0, 100));
+    const dcN = allV.filter((v) => /^-?\d+,\d{1,2}(\s*[a-z%°]*)?$/i.test(v)).length, dotN = allV.filter((v) => /^-?\d+\.\d{1,2}(\s*[a-z%°]*)?$/i.test(v)).length;
+    const dc = sheet.delim === ";" ? dotN <= dcN : dcN >= 3 && dotN === 0;
+    const isNum = (v) => readValue(v, dc).v != null;
     // columns with no known heading: dates, numbers or text
     for (const c of cols) {
       if (c.guess) continue;
-      const nums = c.vals.filter(NUMERIC).length, dates = c.vals.filter((v) => dateParts(v) && !/^\d+(\.\d+)?$/.test(v)).length;
+      const nums = c.vals.filter(isNum).length, dates = c.vals.filter((v) => dateParts(v) && !/^\d+(\.\d+)?$/.test(v)).length;
       if (c.vals.length && dates >= c.vals.length * 0.8 && !cols.some((x) => x.guess === "date")) c.guess = "date";
       else if (c.vals.length && nums >= c.vals.length * 0.8) { c.guess = "custom"; c.name = c.name || cleanCustomName(c.heading); }
       else c.guess = c.vals.length ? "note" : "skip";
@@ -442,17 +482,17 @@
     }
     // a "value" / "type" heading without the other half isn't the long layout
     const has = (t) => cols.some((c) => c.guess === t);
-    if (has("param") !== has("value")) for (const c of cols) if (c.guess === "param" || c.guess === "value") { const nums = c.vals.filter(NUMERIC).length; c.guess = nums >= c.vals.length * 0.8 && c.vals.length ? "custom" : "note"; if (c.guess === "custom") c.name = cleanCustomName(c.heading); }
+    if (has("param") !== has("value")) for (const c of cols) if (c.guess === "param" || c.guess === "value") { const nums = c.vals.filter(isNum).length; c.guess = nums >= c.vals.length * 0.8 && c.vals.length ? "custom" : "note"; if (c.guess === "custom") c.name = cleanCustomName(c.heading); }
     // purchases or livestock: names and counts are for purchases when a price column is there
     if (has("price")) for (const c of cols) { if (c.guess === "live") c.guess = has("item") ? "note" : "item"; }
     else if (has("item") && !has("live") && has("count")) for (const c of cols) if (c.guess === "item") c.guess = "live";
     // the price heading "Amount" in a file of water tests (no item) is not money
     if (has("price") && !has("item")) for (const c of cols) if (c.guess === "price" && !c.vals.some((v) => /\$/.test(v))) { c.guess = "custom"; c.name = cleanCustomName(c.heading); }
     const mapping = cols.map((c) => c.guess);
-    return { header: h, cols, mapping, layout: layoutOf(cols, mapping), name: sheet.name, rowsTotal: data.filter((r) => filled(r)).length };
+    return { header: h, firstHeader: h0, header2: h2, dc, cols, mapping, layout: layoutOf(cols, mapping), name: sheet.name, transposed: !!sheet.transposed, rowsTotal: data.filter((r) => filled(r)).length };
   }
   const colName = (i) => { let s = ""; i++; while (i > 0) { const r = (i - 1) % 26; s = String.fromCharCode(65 + r) + s; i = Math.floor((i - 1) / 26); } return s; };
-  const cleanCustomName = (h) => titleName(str(h).replace(/\([^)]*\)|\[[^\]]*\]/g, " ").replace(/\b(ppm|mg\/l|ppb|dkh|dgh)\b/gi, " ").replace(/\s+/g, " ").trim() || str(h).trim()).slice(0, 40);
+  const cleanCustomName = (h) => (/[A-Z]/.test(str(h)) ? (x) => x : titleName)(str(h).replace(/\([^)]*\)|\[[^\]]*\]/g, " ").replace(/\b(ppm|mg\/l|ppb|dkh|dgh)\b/gi, " ").replace(/\s+/g, " ").trim() || str(h).trim()).slice(0, 40);
   function layoutOf(cols, mapping) {
     const m = new Set(mapping);
     if (m.has("param") && m.has("value")) return "long";
@@ -464,11 +504,11 @@
 
   // ---------- questions: only what the file can't say ----------
   // a column's unit: from its heading, its cells, or its values' range; {unit, ask, options}
-  function unitOf(key, heading, vals, cellUnits) {
+  function unitOf(key, heading, vals, cellUnits, dc) {
     const h = unitHint(heading);
     const cu = cellUnits.filter(Boolean);
     const from = (u) => ({ unit: u, ask: false });
-    const nums = vals.map((v) => readValue(v).v).filter((v) => v != null);
+    const nums = vals.map((v) => readValue(v, dc).v).filter((v) => v != null);
     const max = nums.length ? Math.max(...nums) : null, min = nums.length ? Math.min(...nums) : null;
     if (key === "temp") {
       if (h === "C" || h === "F") return from(h);
@@ -510,13 +550,19 @@
     const dc = colOf("date");
     if (dc >= 0) {
       const o = dateOrder(an.cols[dc].vals);
+      const vals = an.cols[dc].vals;
+      if (vals.some((v) => { const p = dateParts(v); return p && p.y == null; })) {
+        const now = opts.now || Date.now(), y0 = new Date(now).getFullYear(), def = yearlessDefault(vals, answers.dates || o.order, now);
+        const years = [...new Set([y0, y0 - 1, y0 - 2, y0 - 3, def])].sort((a, b) => b - a);
+        qs.push({ id: "year", label: "These Dates Have No Year: The First One Is In", options: years.map((y) => [String(y), String(y)]), value: answers.year != null ? String(answers.year) : String(def) });
+      }
       if (o.ask) qs.push({ id: "dates", label: o.mixed ? "These Dates Mix Both Orders: Read Them As" : `Dates Like ${an.cols[dc].vals.find((v) => dateParts(v) && dateParts(v).kind === "ab") || "03/04/2026"} Are`, options: [["mdy", "Month/Day/Year (US)"], ["dmy", "Day/Month/Year"]], value: answers.dates || o.order });
     }
     const unitQ = (key, heading, vals, units, id) => {
-      const u = unitOf(key, heading, vals, units);
+      const u = unitOf(key, heading, vals, units, an.dc);
       if (u.ask && UNIT_OPTS[key]) qs.push({ id, label: `${WP[key].n}${heading && normHead(heading) !== WP[key].n.toLowerCase() ? ` ("${heading}")` : ""} Is In`, options: UNIT_OPTS[key], value: answers[id] || u.unit });
     };
-    an.cols.forEach((c, k) => { const t = mapping[k]; if (/^wp:(temp|kh|gh|alk|sg)$/.test(t)) unitQ(t.slice(3), c.heading, c.vals, [], `unit:${c.i}`); });
+    an.cols.forEach((c, k) => { const t = mapping[k]; if (/^wp:(temp|kh|gh|alk|sg)$/.test(t)) unitQ(t.slice(3), c.heading, c.vals, [], unitId(c)); });
     // long layout: per parameter, from its rows' values and unit cells
     const pc = colOf("param"), vc = colOf("value"), uc = colOf("unit");
     if (pc >= 0 && vc >= 0) {
@@ -568,8 +614,8 @@
   async function plan(parts, answers = {}, ctx = {}) {
     const now = ctx.now || Date.now(), today = todayStr(now), tomorrow = addDays(today, 1);
     const keys = ctx.keys instanceof Set ? ctx.keys : new Set(ctx.keys || []);
-    const seenKeys = new Set();
-    const out = { entries: [], skipped: [], problems: [], dupes: 0, empty: 0, tanks: new Map(), counts: { test: 0, wc: 0, feed: 0, note: 0, added: 0, expense: 0 }, rows: 0 };
+    const seen = new Map(); // a key's count in this file: the 2nd identical row is "#2", so repeats in one file all come in
+    const out = { entries: [], skipped: [], problems: [], dupes: 0, empty: 0, tanks: new Map(), counts: { test: 0, wc: 0, feed: 0, note: 0, added: 0, expense: 0 }, rows: 0, datedToday: 0 };
     const total = parts.reduce((n, p) => n + Math.max(0, p.sheet.rows.length - p.an.header - 1), 0);
     let done = 0, sinceTick = 0;
     const chunk = ctx.chunk || 500;
@@ -581,119 +627,166 @@
       }
       return out.tanks.get(k);
     };
+    // an entry's import key: what it says (tank, day, time, kind and its values), not how the file wrote it, so an updated
+    // copy of the file (a value changed, rows added, ISO dates instead of M/D/Y) brings in only what's new
+    const keyOf = (tankLabel, date, time, kind, content) => {
+      const base = `imp-${hash(`${str(tankLabel).trim().toLowerCase()}\u241f${date}\u241f${time == null ? "" : time}\u241f${kind}\u241f${content}`)}`;
+      const n = (seen.get(base) || 0) + 1; seen.set(base, n);
+      return n === 1 ? base : `${base}~${n}`;
+    };
+    const valsKey = (vals) => Object.keys(vals).sort().map((k) => `${k}=${vals[k]}`).join(",");
     const prefix = parts.length > 1 ? (p) => `${p.sheet.name} ` : () => "";
     for (const part of parts) {
       const { sheet, an, mapping } = part;
       const col = (t) => { const k = mapping.findIndex((x) => x === t); return k >= 0 ? an.cols[k].i : -1; };
       const cols = an.cols.map((c, k) => ({ ...c, to: mapping[k] }));
-      const decimalComma = part.delim === ";" || cols.some((c) => /^wp:|custom/.test(c.to) && c.vals.some((v) => /^\d+,\d{1,2}$/.test(v)) && !c.vals.some((v) => /^\d+\.\d+$/.test(v)));
+      // decimal commas, per column: the file's (a semicolon file, or "7,2" all through it), or a column whose commas all
+      // read as decimals ("0,25") with no "7.2" and no thousands ("1,200") in it. readValue only reads a comma as a
+      // decimal point when the cell has one ("1.025" stays 1.025)
+      const dcCol = {};
+      for (const c of cols) { const withC = c.vals.filter((v) => /\d,\d/.test(v)); dcCol[c.i] = !!an.dc || (withC.length > 0 && withC.every((v) => /^[<>~]?\s*\d+,\d{1,2}(\s*[a-z%°]*)?$/i.test(v)) && !c.vals.some((v) => /^\d+\.\d+/.test(v))); }
       const dIdx = col("date"), tIdx = col("time"), tankIdx = col("tank");
-      const order = answers.dates || (dIdx >= 0 ? dateOrder(an.cols[mapping.indexOf("date")].vals).order : "mdy");
+      const dVals = dIdx >= 0 ? an.cols[mapping.indexOf("date")].vals : [];
+      const order = answers.dates || (dIdx >= 0 ? dateOrder(dVals).order : "mdy");
+      const yearBase = answers.year != null ? +answers.year : yearlessDefault(dVals, order, now);
       const unitFor = {};
-      cols.forEach((c) => { if (/^wp:/.test(c.to)) { const key = c.to.slice(3); unitFor[c.i] = answers[`unit:${c.i}`] || unitOf(key, c.heading, c.vals, []).unit; } });
+      cols.forEach((c) => { if (/^wp:/.test(c.to)) { const key = c.to.slice(3); unitFor[c.i] = answers[unitId(c)] || unitOf(key, c.heading, c.vals, [], an.dc).unit; } });
       const fixedTank = tankIdx < 0 ? str(part.tank != null ? part.tank : answers.tank).trim() : "";
       const layout = layoutOf(an.cols, mapping);
       const rows = sheet.rows;
-      let lastTank = "", lastDate = null;
+      const headKey = (r) => (r || []).map((c) => str(c).trim().toLowerCase()).join("\u241f").replace(/(\u241f)+$/, "");
+      const headerKeys = new Set([headKey(rows[an.header])].concat(an.header2 != null ? [headKey(rows[an.header2])] : []));
+      const isHeader = (r) => headerKeys.has(headKey(r));
+      const single = (r) => { const f = (r || []).map((c) => str(c).trim()).filter(Boolean); return f.length === 1 && !dateParts(f[0]) && !/^[-\d\s.,%$<>~]+$/.test(f[0]) && f[0].length <= 60 ? f[0] : null; };
+      // a file of tank blocks (a tank's name on its own row, its headings again, its rows): each block is that tank
+      const blocks = tankIdx < 0 && rows.slice(an.header + 1).some(isHeader);
+      let sectionTank = blocks && an.header > 0 && single(rows[an.firstHeader - 1]) ? single(rows[an.firstHeader - 1]) : "";
+      let lastTank = "", lastDate = null, yState = { last: null, add: 0 };
       const groups = new Map(); // long layout: (tank, date, time) → test entry
       for (let r = an.header + 1; r < rows.length; r++) {
         done++; sinceTick++;
         if (sinceTick >= chunk) { sinceTick = 0; if (ctx.onProgress) ctx.onProgress(done, total); await tick(); }
         const cells = rows[r] || [];
         if (!filled(cells)) continue;
+        if (isHeader(cells)) continue; // the headings again (a printed sheet, a new block)
+        if (blocks) { const nm = single(cells); if (nm && rows.slice(r + 1).find((x) => filled(x)) && isHeader(rows.slice(r + 1).find((x) => filled(x)))) { sectionTank = nm; lastTank = ""; lastDate = null; continue; } }
         const rowNo = `${prefix(part)}${r + 1}`;
         out.rows++;
         const skip = (reason) => out.skipped.push({ row: rowNo, reason });
+        const problem = (c, v, why) => out.problems.push({ row: rowNo, reason: `${c} "${str(v).slice(0, 20)}" ${why} (Left Out)` });
         // tank (a blank cell repeats the one above: sheets often leave repeats blank)
-        let tankLabel = fixedTank;
+        let tankLabel = sectionTank || fixedTank;
         if (tankIdx >= 0) { const v = str(cells[tankIdx]).trim(); if (v) lastTank = v; tankLabel = v || lastTank; }
-        // date and time
+        // date and time (a blank date repeats the one above, as merged cells do)
         let date = null, time = null;
         if (dIdx >= 0) {
           const raw = str(cells[dIdx]).trim();
-          if (raw) { const rd = readDate(raw, order); if (!rd) { skip(`Can't Read The Date "${raw.slice(0, 30)}"`); continue; } date = rd.date; time = rd.time; }
-          else if (layout === "long" && lastDate) { date = lastDate.date; time = lastDate.time; }
+          if (raw) {
+            const p0 = dateParts(raw);
+            let y = null;
+            if (p0 && p0.y == null) { // no year: from the answer, a year on when the months go round (Dec → Jan)
+              const mo = p0.kind === "ab" ? (order === "dmy" ? p0.b : p0.a) : p0.m, dd = p0.kind === "ab" ? (order === "dmy" ? p0.a : p0.b) : p0.d;
+              const md = mo * 100 + dd;
+              if (yState.last != null && md < yState.last - 300) yState.add++;
+              yState.last = md; y = yearBase + yState.add;
+            }
+            const rd = readDate(raw, order, y);
+            if (!rd) { skip(`Can't Read The Date "${raw.slice(0, 30)}"`); continue; }
+            date = rd.date; time = rd.time;
+          } else if (lastDate) { date = lastDate.date; time = lastDate.time; }
         }
         if (tIdx >= 0 && str(cells[tIdx]).trim()) { const tm = readTime(cells[tIdx]); if (tm != null) time = tm; }
-        if (layout === "long" && dIdx >= 0 && str(cells[dIdx]).trim()) lastDate = { date, time };
+        if (dIdx >= 0 && str(cells[dIdx]).trim()) lastDate = { date, time };
         const valuesFilled = cols.some((c) => c.i !== dIdx && c.i !== tIdx && c.i !== tankIdx && c.to !== "skip" && str(cells[c.i]).trim());
         if (!valuesFilled) { out.empty++; continue; } // a date with nothing else: a template row not filled in yet
         if (date && date > tomorrow) { skip(`Date Is In The Future (${fmtDate(date)})`); continue; }
         if (date && date < "1990-01-01") { skip(`Date Is Before 1990 (${fmtDate(date)})`); continue; }
-        const key0 = rowKey(cells, tankLabel);
         const notes = [];
-        cols.forEach((c) => { if (c.to === "note") { const v = str(cells[c.i]).trim(); if (v) notes.push(/^(notes?|comments?|remarks|memo|journal|observations|details|description)$/i.test(normHead(c.heading)) || cols.filter((x) => x.to === "note").length === 1 ? v : `${c.heading}: ${v}`); } });
+        const noteCols = cols.filter((x) => x.to === "note");
+        noteCols.forEach((c) => { const v = str(cells[c.i]).trim(); if (v) notes.push(/^(notes?|comments?|remarks|memo|journal|observations|details|description)$/i.test(normHead(c.heading)) || noteCols.length === 1 ? v : `${c.heading}: ${v}`); });
         const note = notes.join(" · ").slice(0, 1000);
         const made = [];
         const push = (e) => { made.push(e); };
-        const problem = (c, v, why) => out.problems.push({ row: rowNo, reason: `${c} "${str(v).slice(0, 20)}" ${why} (Left Out)` });
-        if (layout === "purchases" || (col("item") >= 0 && col("price") >= 0 && str(cells[col("price")]).trim() && str(cells[col("item")]).trim())) {
-          const item = str(cells[col("item")]).trim(), pr = readValue(str(cells[col("price")]).replace(/[$£€]/g, ""));
-          if (!item) { if (layout === "purchases") { skip("No Item Name"); continue; } }
-          else if (pr.v == null || pr.v < 0 || pr.v > 1e6) { if (layout === "purchases") { skip(`Can't Read The Price "${str(cells[col("price")]).slice(0, 20)}"`); continue; } problem("Price", cells[col("price")], "Isn't A Price"); }
+        // purchases (a row with an item and a price)
+        const ic = col("item"), pc = col("price");
+        if (pc >= 0 && str(cells[pc]).trim() && (ic < 0 || !str(cells[ic]).trim()) && layout !== "purchases") problem("Price", cells[pc], ic < 0 ? "Has No Item Column" : "Has No Item");
+        if (layout === "purchases" || (ic >= 0 && pc >= 0 && str(cells[pc]).trim() && str(cells[ic]).trim())) {
+          const item = str(cells[ic]).trim(), pr = readValue(str(cells[pc]).replace(/[$£€]/g, ""));
+          if (!item) { skip("No Item Name"); continue; }
+          if (pr.v == null || pr.v < 0 || pr.v > 1e6) { if (layout === "purchases") { skip(`Can't Read The Price "${str(cells[pc]).slice(0, 20)}"`); continue; } problem("Price", cells[pc], "Isn't A Price"); }
           else if (!date) { skip("No Date"); continue; }
           else {
             const qn = col("count") >= 0 ? readValue(cells[col("count")]) : { none: true };
             const catRaw = col("cat") >= 0 ? str(cells[col("cat")]).trim() : "";
             const cat = EXP_CATS.find((c) => c.toLowerCase() === catRaw.toLowerCase() || c.toLowerCase().replace(/s$/, "") === catRaw.toLowerCase().replace(/s$/, "")) || (catRaw ? "Other" : "Supplies");
             const seller = col("seller") >= 0 ? str(cells[col("seller")]).trim() : "";
-            push({ kind: "expense", args: { type: "expense", what: item.slice(0, 200), price: round(pr.v, 2), cat, ...(qn.v > 0 && Number.isInteger(qn.v) ? { count: qn.v } : {}) }, extra: { ...(seller ? { seller: seller.slice(0, 200) } : {}), ...(catRaw && cat === "Other" && catRaw.toLowerCase() !== "other" ? { note: `Category: ${catRaw}` } : {}) } });
+            const args = { type: "expense", what: item.slice(0, 200), price: round(pr.v, 2), cat, ...(qn.v > 0 && Number.isInteger(qn.v) ? { count: qn.v } : {}) };
+            push({ kind: "expense", args, content: `${item.toLowerCase()}|${args.price}|${args.count || ""}`, extra: { ...(seller ? { seller: seller.slice(0, 200) } : {}), ...(catRaw && cat === "Other" && catRaw.toLowerCase() !== "other" ? { note: `Category: ${catRaw}` } : {}) } });
           }
           if (layout === "purchases") { if (note && made.length) made[0].note = note; finishRow(); continue; }
         }
+        // livestock (a name and a count); no date: dated today, said in the preview
         if (layout === "livestock" || (col("live") >= 0 && str(cells[col("live")]).trim())) {
           const name = str(cells[col("live")]).trim();
           const qn = col("count") >= 0 ? readValue(cells[col("count")]) : { none: true };
-          if (!name) { if (layout === "livestock") { skip("No Livestock Name"); continue; } }
-          else if (qn.v == null || qn.v < 0 || !Number.isInteger(qn.v) || qn.v > 100000) { if (layout === "livestock") { skip(qn.none ? `No Count For ${name.slice(0, 30)}` : `Can't Read The Count "${str(cells[col("count")]).slice(0, 20)}"`); continue; } problem("Count", cells[col("count")], "Isn't A Whole Number"); }
-          else if (qn.v > 0) push({ kind: "added", args: { type: "added", what: titleName(name).slice(0, 200), count: qn.v, as_new: false }, liveRow: true });
-          if (layout === "livestock") { if (!tankLabel) { skip("No Tank"); continue; } if (!date) date = today; if (note && made.length) made[0].note = note; finishRow(); continue; }
+          if (!name) { skip("No Livestock Name"); continue; }
+          if (qn.v == null || qn.v < 0 || !Number.isInteger(qn.v) || qn.v > 100000) { if (layout === "livestock") { skip(qn.none ? `No Count For ${name.slice(0, 30)}` : `Can't Read The Count "${str(cells[col("count")]).slice(0, 20)}"`); continue; } problem("Count", cells[col("count")], "Isn't A Whole Number"); }
+          else if (qn.v > 0) push({ kind: "added", args: { type: "added", what: titleName(name).slice(0, 200), count: qn.v }, content: `${titleName(name).toLowerCase()}|${qn.v}`, liveRow: true });
+          if (layout === "livestock") {
+            if (!tankLabel) { skip("No Tank"); continue; }
+            if (!date) { date = today; out.datedToday++; }
+            if (note && made.length) made[0].note = note;
+            finishRow(); continue;
+          }
         }
         if (layout === "long") {
-          const pc = col("param"), vc = col("value"), uc = col("unit");
-          const pname = str(cells[pc]).trim(), rawV = str(cells[vc]).trim();
+          const pcol = col("param"), vc = col("value"), uc = col("unit");
+          const pname = str(cells[pcol]).trim(), rawV = str(cells[vc]).trim();
           if (!pname) { skip("No Parameter Name"); continue; }
           const m = matchHeading(pname);
           if (["wc", "wcgal", "fed", "note"].includes(m.to)) {
             // "Water Change | 25" in a one-value-per-row file
             if (!date) { skip("No Date"); continue; }
             if (!tankLabel) { skip("No Tank"); continue; }
-            rowEntries(m.to, rawV, m.unit || unitHint(rawV), pname);
+            rowEntries(m.to, rawV, (uc >= 0 ? unitHint(cells[uc]) : "") || m.unit || unitHint(rawV), pname);
+            if (note && made.length) made[0].note = note;
             finishRow(); continue;
           }
           const key = /^wp:/.test(m.to) ? m.to.slice(3) : null;
-          const rv = readValue(rawV, decimalComma);
+          const rv = readValue(rawV, dcCol[vc]);
           if (rv.none) { out.empty++; continue; }
           if (rv.v == null) { skip(`${pname.slice(0, 30)} "${rawV.slice(0, 20)}" Isn't A Number`); continue; }
           if (!date) { skip("No Date"); continue; }
           if (!tankLabel) { skip("No Tank"); continue; }
           const unit = (uc >= 0 ? unitHint(cells[uc]) : "") || rv.unit || m.unit || "";
           let k, v;
-          if (key) { const u = !UNIT_OPTS[key] ? unit : answers[`unit:${key}`] && !unit ? answers[`unit:${key}`] : unit ? normUnit(key, unit) : unitOf(key, "", [rawV], [unit]).unit; v = toStored(key, rv.v, u); k = key; if (v == null) { skip(`${WP[key].n} ${rawV} Is Not Possible`); continue; } }
+          if (key) { const u = !UNIT_OPTS[key] ? unit : answers[`unit:${key}`] && !unit ? answers[`unit:${key}`] : unit ? normUnit(key, unit) : unitOf(key, "", [rawV], [unit], an.dc).unit; v = toStored(key, rv.v, u); k = key; if (v == null) { skip(`${WP[key].n} ${rawV} Is Not Possible`); continue; } }
           else { const nm = m.name || cleanCustomName(pname); k = customKey(nm); v = rv.v; tankRec(tankLabel).params.set(k, { k, name: nm, unit: (uc >= 0 ? str(cells[uc]).trim() : "").slice(0, 12) }); }
-          const gk = `${tankLabel.toLowerCase()}\u241f${date}\u241f${time == null ? "" : time}`;
-          let g = groups.get(gk);
-          if (!g) { g = { kind: "test", tankLabel, date, time, args: { type: "test" }, extra: {}, rowNos: [], keys: [], vals: {} }; groups.set(gk, g); }
-          g.vals[k] = v; g.rowNos.push(rowNo); g.keys.push(key0); if (key) tankRec(tankLabel).params.set(k, { k });
-          if (note) g.notes = (g.notes ? g.notes + " · " : "") + note;
+          // one test per tank, day and time; the same value twice that day (no time to tell them apart) is a second test
+          const gk0 = `${tankLabel.toLowerCase()}\u241f${date}\u241f${time == null ? "" : time}`;
+          let n = 0, g;
+          while ((g = groups.get(`${gk0}\u241f${n}`)) && k in g.vals) n++;
+          if (!g) { g = { tankLabel, date, time, vals: {}, rowNos: [], notes: "" }; groups.set(`${gk0}\u241f${n}`, g); }
+          g.vals[k] = v; g.rowNos.push(rowNo); if (key) tankRec(tankLabel).params.set(k, { k });
+          if (note) g.notes = (g.notes ? `${g.notes} · ` : "") + note;
           continue;
         }
         // one row per test: each value column, then water change, fed
-        if (!date) { skip(dIdx >= 0 ? "No Date" : "No Date Column: Pick Which Column Is The Date"); continue; }
-        if (!tankLabel) { skip("No Tank"); continue; }
+        if (!date) { if (made.length && made.every((e) => e.kind === "expense")) { skip("No Date"); continue; } skip(dIdx >= 0 ? "No Date" : "No Date Column: Pick Which Column Is The Date"); continue; }
+        if (!tankLabel) { if (made.length && made.every((e) => e.kind === "expense")) { if (note) made[0].note = note; finishRow(); continue; } skip("No Tank"); continue; }
         const vals = {};
         for (const c of cols) {
           const raw = str(cells[c.i]).trim();
           if (!raw) continue;
           if (/^wp:/.test(c.to)) {
-            const key = c.to.slice(3), rv = readValue(raw, decimalComma);
+            const key = c.to.slice(3), rv = readValue(raw, dcCol[c.i]);
             if (rv.none) continue;
             if (rv.v == null) { problem(WP[key].n, raw, "Isn't A Number"); continue; }
             const v = toStored(key, rv.v, rv.unit && UNIT_OPTS[key] ? normUnit(key, rv.unit) : UNIT_OPTS[key] ? unitFor[c.i] : rv.unit || unitHint(c.heading));
             if (v == null) { problem(WP[key].n, raw, "Is Not Possible"); continue; }
             vals[key] = v; tankRec(tankLabel).params.set(key, { k: key });
           } else if (c.to === "custom") {
-            const rv = readValue(raw, decimalComma);
+            const rv = readValue(raw, dcCol[c.i]);
             if (rv.none) continue;
             if (rv.v == null) { problem(c.name || c.heading, raw, "Isn't A Number"); continue; }
             const nm = c.name || cleanCustomName(c.heading), k = customKey(nm);
@@ -701,60 +794,61 @@
             tankRec(tankLabel).params.set(k, { k, name: nm, unit: unitWord(c.heading) });
           }
         }
-        if (Object.keys(vals).length) push({ kind: "test", args: { type: "test" }, vals });
-        for (const c of cols) if (["wc", "wcgal", "fed"].includes(c.to) && str(cells[c.i]).trim()) rowEntries(c.to, str(cells[c.i]).trim(), unitHint(c.heading), c.heading);
-        if (!made.length && note) push({ kind: "note", args: { type: "note" } });
+        if (Object.keys(vals).length) push({ kind: "test", args: { type: "test" }, vals, content: valsKey(vals) });
+        for (const c of cols) if (["wc", "wcgal", "fed"].includes(c.to) && str(cells[c.i]).trim()) rowEntries(c.to, str(cells[c.i]).trim(), c.to === "wcgal" ? (unitHint(c.heading) === "L" ? "L" : "gal") : unitHint(c.heading), c.heading);
+        if (!made.length && note) push({ kind: "note", args: { type: "note" }, content: note.toLowerCase() });
         if (!made.length) { skip(out.problems.length && out.problems[out.problems.length - 1].row === rowNo ? "Nothing Readable In This Row" : "Nothing To Import In This Row"); continue; }
         if (note) made[0].note = note;
         finishRow();
 
         function rowEntries(to, raw, unit, heading) {
-          if (to === "note") { if (raw) push({ kind: "note", args: { type: "note" }, ownNote: `${heading}: ${raw}` }); return; }
+          if (to === "note") { if (raw) push({ kind: "note", args: { type: "note" }, ownNote: `${heading}: ${raw}`, content: `${heading}: ${raw}`.toLowerCase() }); return; }
           if (to === "fed") {
             if (FALSE_WORDS.test(raw)) return;
             const food = TRUE_WORDS.test(raw) ? "" : raw;
-            push({ kind: "feed", args: { type: "feed", ...(food ? { what: food.slice(0, 200) } : {}) } });
+            push({ kind: "feed", args: { type: "feed", ...(food ? { what: food.slice(0, 200) } : {}) }, content: food.toLowerCase() });
             return;
           }
           if (FALSE_WORDS.test(raw)) return;
           const rv = readValue(raw);
-          const gal = to === "wcgal" || rv.unit === "gal" || unit === "gal";
+          const vol = to === "wcgal" || rv.unit === "gal" || unit === "gal" || unit === "L" || rv.unit === "L";
           if (rv.v != null && !TRUE_WORDS.test(raw)) {
-            if (gal) {
-              const t = tankRec(tankLabel).tankObj, vol = t && +t.volume > 0 ? (t.volumeUnit === "L" ? +t.volume / 3.785 : +t.volume) : 0;
-              const pct = vol ? Math.round((rv.v / vol) * 100) : 0;
-              if (pct >= 1 && pct <= 100) push({ kind: "wc", args: { type: "wc", pct }, ownNote: `${rv.v} gal` });
-              else if (rv.v > 0) push({ kind: "wc", args: { type: "wc" }, ownNote: `${rv.v} gal` });
+            if (vol) {
+              // gallons (or liters) changed: the percent comes from the tank it goes into (worked out when saving)
+              const L = rv.unit === "L" || (rv.unit !== "gal" && unit === "L");
+              const gal = round(L ? rv.v / 3.785 : rv.v, 2);
+              if (gal > 0) push({ kind: "wc", args: { type: "wc" }, gal, ownNote: `${rv.v} ${L ? "L" : "gal"}`, content: `${gal}gal` });
               return;
             }
             const pct = Math.round(rv.v <= 1 && rv.v > 0 && /\./.test(raw) && !/%/.test(raw) ? rv.v * 100 : rv.v);
             if (pct === 0) return;
             if (pct < 1 || pct > 100) { problem(heading, raw, "Isn't A Percent"); return; }
-            push({ kind: "wc", args: { type: "wc", pct } });
+            push({ kind: "wc", args: { type: "wc", pct }, content: `${pct}` });
             return;
           }
-          if (TRUE_WORDS.test(raw)) { push({ kind: "wc", args: { type: "wc" } }); return; }
-          push({ kind: "wc", args: { type: "wc" }, ownNote: raw.slice(0, 200) }); // "Weekly, gravel vac" in a water change column
+          if (TRUE_WORDS.test(raw)) { push({ kind: "wc", args: { type: "wc" }, content: "" }); return; }
+          push({ kind: "wc", args: { type: "wc" }, ownNote: raw.slice(0, 200), content: raw.toLowerCase() }); // "Weekly, gravel vac" in a water change column
         }
         function finishRow() {
           const tr = tankLabel ? tankRec(tankLabel) : null;
-          made.forEach((e, k) => {
-            const key = `imp-${key0}-${e.kind}${k ? `-${k}` : ""}`;
-            if (keys.has(key) || seenKeys.has(key)) { out.dupes++; return; }
-            seenKeys.add(key);
-            const en = { kind: e.kind, tankLabel: tr ? tr.label : "", date: date || today, time, args: e.args, vals: e.vals, extra: e.extra || {}, note: [e.ownNote, e.note].filter(Boolean).join(" · "), key, row: rowNo, liveRow: !!e.liveRow };
+          for (const e of made) {
+            const key = keyOf(tankLabel, date || today, e.kind === "added" || e.kind === "expense" ? null : time, e.kind, e.content || "");
+            if (keys.has(key)) { out.dupes++; continue; }
+            const en = { kind: e.kind, tankLabel: tr ? tr.label : "", date: date || today, time, args: e.args, vals: e.vals, gal: e.gal, extra: e.extra || {}, note: [e.ownNote, e.note].filter(Boolean).join(" · "), key, row: rowNo, liveRow: !!e.liveRow };
             out.entries.push(en); out.counts[e.kind]++;
             if (tr) { tr.entries++; if (!tr.firstDate || en.date < tr.firstDate) tr.firstDate = en.date; }
-          });
+          }
         }
       }
-      // long layout: one test per tank, date and time
+      // long layout: one test per tank, date and time; a value already imported before is left out of it (an updated file
+      // brings in only its new values)
       for (const g of groups.values()) {
-        const key = `imp-${hash(g.keys.slice().sort().join(","))}-test`;
-        if (keys.has(key) || seenKeys.has(key)) { out.dupes++; continue; }
-        seenKeys.add(key);
+        const parts2 = Object.keys(g.vals).sort().map((k) => keyOf(g.tankLabel, g.date, g.time, `v:${k}`, String(g.vals[k])));
+        const fresh = {}, freshKeys = [];
+        Object.keys(g.vals).sort().forEach((k, j) => { if (keys.has(parts2[j])) out.dupes++; else { fresh[k] = g.vals[k]; freshKeys.push(parts2[j]); } });
+        if (!freshKeys.length) continue;
         const tr = tankRec(g.tankLabel);
-        out.entries.push({ kind: "test", tankLabel: tr.label, date: g.date, time: g.time, args: g.args, vals: g.vals, extra: {}, note: g.notes || "", key, row: g.rowNos[0], rowCount: g.rowNos.length });
+        out.entries.push({ kind: "test", tankLabel: tr.label, date: g.date, time: g.time, args: { type: "test" }, vals: fresh, extra: { importParts: freshKeys }, note: g.notes || "", key: freshKeys[0], row: g.rowNos[0], rowCount: g.rowNos.length });
         out.counts.test++; tr.entries++; if (!tr.firstDate || g.date < tr.firstDate) tr.firstDate = g.date;
       }
     }
@@ -764,6 +858,27 @@
     out.entries.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0) || (a.time == null ? -1 : a.time) - (b.time == null ? -1 : b.time) || a.n - b.n);
     out.tankList = [...out.tanks.values()].filter((t) => t.entries > 0);
     return out;
+  }
+  // a unit question's id: the column's heading (so "All Sheets" with columns in another order still match)
+  const unitId = (c) => `unit:h:${str(c.heading).trim().toLowerCase()}`;
+  // no-year dates ("Jan 5", "1/5"): the year they start in, so the last one isn't in the future (the months going round,
+  // Dec → Jan, move on a year)
+  function yearlessDefault(vals, order, now) {
+    const thisYear = new Date(now).getFullYear();
+    let last = null, add = 0, any = false, lastMd = 0;
+    for (const v of vals) {
+      const p = dateParts(v); if (!p || p.y != null) continue;
+      any = true;
+      const mo = p.kind === "ab" ? (order === "dmy" ? p.b : p.a) : p.m, dd = p.kind === "ab" ? (order === "dmy" ? p.a : p.b) : p.d;
+      const md = mo * 100 + dd;
+      if (last != null && md < last - 300) add++;
+      last = md; lastMd = md;
+    }
+    if (!any) return thisYear;
+    let base = thisYear - add;
+    const t = new Date(now), todayMd = (t.getMonth() + 1) * 100 + t.getDate();
+    if (lastMd > todayMd + 1) base--;
+    return base;
   }
   const normUnit = (key, u) => (key === "temp" ? (u === "C" || u === "F" ? u : "F") : key === "sg" ? (u === "ppt" ? "ppt" : "sg") : u === "ppm" || u === "meq" ? u : "deg");
   const unitWord = (heading) => { const m = /\(([^)]{1,12})\)|\[([^\]]{1,12})\]/.exec(str(heading)); return m ? (m[1] || m[2]).trim() : ""; };
@@ -842,18 +957,30 @@
     const logIds = new Set(w.log.map((it) => recOf(it).id)), tsTaken = new Set(w.log.map((it) => Number(recOf(it).ts)).filter((x) => x > 0));
     let stampAt = now - p.entries.length - 5; // one ms each (ids app-<ms>, ts): unique and in file order, all before "now"
     const nextStamp = () => { do stampAt++; while (logIds.has(`app-${stampAt}`) || tsTaken.has(stampAt)); logIds.add(`app-${stampAt}`); return stampAt; };
-    const madeLog = [];
+    const madeLog = [], tankLog = new Map();
+    let liveSince = 0;
     const chunk = opts.chunk || 400;
     for (let i = 0; i < p.entries.length; i++) {
-      if (i && i % chunk === 0) { if (opts.onProgress) opts.onProgress(i, p.entries.length); await tick(); }
+      // livestock entries replay their row's history, so they yield to the page more often
+      if (i && (i % chunk === 0 || (p.entries[i].liveRow && ++liveSince % 40 === 0))) { if (opts.onProgress) opts.onProgress(i, p.entries.length); await tick(); }
       const e = p.entries[i];
       const key = e.tankLabel.toLowerCase(), tid = e.tankLabel ? tankIdOf[key] : null;
       const extra = { ...e.extra, importKey: e.key };
       if (e.vals) for (const [k, v] of Object.entries(e.vals)) extra[`p_${k}`] = v;
       const args = { ...e.args, date: e.date, ...(tid ? { tank: tid } : {}), ...(e.note ? { note: e.note } : {}), extra };
+      // gallons changed: the percent of the tank it goes into (as Import Into says), when its volume is known
+      if (e.gal && tid) { const r = recOf(tankById(tid)), vol = +r.volume > 0 ? (r.volumeUnit === "L" ? +r.volume / 3.785 : +r.volume) : 0; const pct = vol ? Math.round((e.gal / vol) * 100) : 0; if (pct >= 1 && pct <= 100) args.pct = pct; }
       const ms = nextStamp();
       let res;
-      if (e.liveRow) res = FL.fishLog(w, args, { now: ms, source: "import" }); // a livestock row: the tank's real rows count
+      if (e.liveRow) {
+        // a livestock row: the tank's real rows count, matched exactly (ignoring case and plurals: never "Neon" into
+        // "Black Neon Tetra"); FishLogic gets only this tank and its own entries, so a long list stays quick
+        const it = tankById(tid);
+        if (!tankLog.has(tid)) tankLog.set(tid, w.log.filter((x) => { const d = recOf(x); return d.tankId === tid || (d.fx && d.fx.tank === tid); }));
+        const own = { tanks: [it], log: tankLog.get(tid) };
+        res = FL.fishLog(own, { ...args, as_new: false }, { now: ms, source: "import", exactRow: true });
+        if (res.result.ok) for (const op of res.ops) if (op.op === "add" && op.list === "log") own.log.push({ uid: "pending", summary: op.summary, description: op.description });
+      }
       else {
         // the rest change no tank: FishLogic only needs the tank (a much smaller list, so 10,000 rows stay quick)
         const it = tid ? tankById(tid) : null;
@@ -898,8 +1025,11 @@
         ops.push({ op: "remove", list: "tanks", uid: it.uid }, { op: "add", list: "deleted", summary: String(d.id), description: JSON.stringify({ id: String(d.id), list: "tanks", deleted: now, summary: it.summary, v: 1 }) });
       } else if (u.before && Object.prototype.hasOwnProperty.call(u.before, it.uid)) {
         if (it.description !== u.after[it.uid]) return { ok: false, error: `⚠️ Not Undone: ${it.summary} Was Changed Since The Import` };
-        const old = parseJ(u.before[it.uid]) || {};
-        ops.push({ op: "update", list: "tanks", uid: it.uid, description: JSON.stringify({ ...old, updated: now }) });
+        const old = parseJ(u.before[it.uid]) || {}, cur = parseJ(it.description) || {};
+        // the settings put back are stamped now (fat), so a phone that already synced the import's version can't win them back
+        const fat = { ...(isObj(old.fat) ? old.fat : {}) };
+        for (const k of new Set([...Object.keys(old), ...Object.keys(cur)])) if (!["fat", "updated", "v", "id"].includes(k) && JSON.stringify(old[k]) !== JSON.stringify(cur[k])) fat[k] = now;
+        ops.push({ op: "update", list: "tanks", uid: it.uid, description: JSON.stringify({ ...old, fat, updated: now }) });
       }
     }
     return { ok: true, ops, removed };

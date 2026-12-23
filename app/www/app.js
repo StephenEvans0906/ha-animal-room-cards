@@ -1878,9 +1878,12 @@
     return true;
   }
   // the parts to import: one sheet, or every sheet of a workbook as one tank each
+  // sheets that hold something other than one tank's log (Livestock, Expenses, Summary…) aren't made into tanks by "All Sheets"
+  const SI_NOT_TANK = /^(livestock|stock|fish|inhabitants|animals|expenses?|purchases?|spending|money|costs?|budget|summary|totals?|overview|notes?|charts?|graphs?|templates?|instructions|read ?me|info|settings|lists?|lookups?|data validation)$/i;
+  const siTankSheets = () => si.sheets.filter((sh) => !SI_NOT_TANK.test(String(sh.name).trim()));
   function siParts() {
     const pick = si.sheetPick;
-    const sheets = pick === "all" ? si.sheets : [si.sheets[pick] || si.sheets[0]];
+    const sheets = pick === "all" ? siTankSheets() : [si.sheets[pick] || si.sheets[0]];
     const first = SI.analyze(sheets[0]);
     if (si.mapping && si.mapFor === `${pick}`) first.mapping = si.mapping.slice(); else { si.mapping = first.mapping.slice(); si.mapFor = `${pick}`; }
     const parts = [{ sheet: sheets[0], an: first, mapping: first.mapping, delim: si.delim }];
@@ -1897,7 +1900,9 @@
   const siOpt = (v, label, cur) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(label)}</option>`;
   function siDraw() {
     if (!si) return;
+    const a = document.activeElement, keep = a && a.id && $("sheetimp").contains(a) ? a.id : null; // the box just changed keeps the focus
     if (si.step === "map") siDrawMap(); else if (si.step === "preview") siDrawPreview();
+    if (keep && $(keep)) try { $(keep).focus({ preventScroll: true }); } catch (e) {}
   }
   function siDrawMap() {
     const parts = siParts(), an = parts[0].an;
@@ -1908,10 +1913,16 @@
     const lay = SI.layoutOf(an.cols, si.mapping);
     const rowsN = parts.reduce((n, p) => n + p.an.rowsTotal, 0);
     let h = `<div class="sistep">Step 1 Of 2 · Match Columns</div>`;
+    const notes2 = [];
+    if (parts.some((p) => p.an.transposed)) notes2.push("Dates Ran Across The Top: Turned So Each Date Is A Row");
+    if (parts.some((p) => p.an.header2 != null)) notes2.push("Two Heading Rows: Read As One");
     h += `<section class="card"><div class="sifile"><span class="ic" aria-hidden="true">${si.kind === "xlsx" ? "📗" : "📄"}</span><div><b>${esc(si.name)}</b><span class="muted">${esc(`${rowsN.toLocaleString("en-US")} Row${rowsN === 1 ? "" : "s"} · ${an.cols.length} Column${an.cols.length === 1 ? "" : "s"} · ${SI.LAYOUT_LABEL[lay]}`)}</span></div></div>`;
     if (si.sheets.length > 1) {
-      h += `<label class="lbl" for="si_sheet">Sheet</label><select class="text" id="si_sheet">${si.sheets.map((s, k) => siOpt(String(k), `${s.name}`, String(si.sheetPick))).join("")}${siOpt("all", `All ${si.sheets.length} Sheets (One Tank Each)`, String(si.sheetPick))}</select>`;
+      h += `<label class="lbl" for="si_sheet">Sheet</label><select class="text" id="si_sheet">${si.sheets.map((s, k) => siOpt(String(k), `${s.name}`, String(si.sheetPick))).join("")}${siTankSheets().length > 1 ? siOpt("all", `All ${siTankSheets().length} Tank Sheets (One Tank Each)`, String(si.sheetPick)) : ""}</select>`;
+      const other = si.sheets.filter((sh) => SI_NOT_TANK.test(String(sh.name).trim()));
+      if (si.sheetPick === "all" && other.length) h += `<div class="muted small" style="margin-top:6px">${esc(`Not Included: ${other.map((x) => x.name).join(", ")}. Import ${other.length === 1 ? "It" : "Them"} On ${other.length === 1 ? "Its" : "Their"} Own.`)}</div>`;
     }
+    if (notes2.length) h += `<div class="muted small" id="si_fnote" style="margin-top:6px">${esc(notes2.join(" · "))}</div>`;
     h += `</section>`;
     if (qs.length) {
       h += `<section class="card"><h2>A Few Questions</h2>`;
@@ -1986,7 +1997,7 @@
     const prog = siProgress("Reading Your File");
     try {
       const keys = new Set();
-      for (const it of store.lists.log) { const k = siRec(it).importKey; if (k) keys.add(k); }
+      for (const it of store.lists.log) { const d = siRec(it); if (d.importKey) keys.add(d.importKey); if (Array.isArray(d.importParts)) d.importParts.forEach((k) => keys.add(k)); }
       const parts = si.parts.map((p, i) => (i === 0 ? { ...p, mapping: si.mapping } : p));
       si.plan = await SI.plan(parts, answers, { tanks: siTanks(), keys, onProgress: (d, t) => prog(d, t, "Row") });
       si.map = {};
@@ -2024,6 +2035,7 @@
     const stats = stat(c.test, "Water Tests") + stat(c.wc, "Water Changes") + stat(c.feed, "Feedings") + stat(c.added, "Livestock") + stat(c.expense, "Purchases") + stat(c.note, "Notes");
     if (stats) h += `<div class="sistats">${stats}</div>`;
     if (p.dupes) h += `<div class="muted" id="si_dupes">${esc(`${p.dupes.toLocaleString("en-US")} ${p.dupes === 1 ? "Entry" : "Entries"} Already Imported Before: Skipped As Duplicates`)}</div>`;
+    if (p.datedToday) h += `<div class="muted" id="si_today">${esc(`${p.datedToday.toLocaleString("en-US")} Livestock ${p.datedToday === 1 ? "Row Has" : "Rows Have"} No Date: Added As Of Today`)}</div>`;
     if (p.empty) h += `<div class="muted">${esc(`${p.empty.toLocaleString("en-US")} Empty Row${p.empty === 1 ? "" : "s"} Left Out`)}</div>`;
     if (over.length) h += `<div class="msg warn" id="si_limit" style="margin:10px 0 0">${esc(limitWarn(over))}</div>`;
     h += `</section>`;
@@ -2060,8 +2072,11 @@
       si.map[t.label.toLowerCase()] = e.target.value ? { id: e.target.value } : { name: m.name || siTitle(t.label) };
       const y = $("sheetimp").scrollTop; siDraw(); $("sheetimp").scrollTop = y;
     }));
-    $("si_body").querySelectorAll("input[data-tk]").forEach((el) => el.addEventListener("input", (e) => { const t = p.tankList[+e.target.dataset.tk]; si.map[t.label.toLowerCase()].name = e.target.value; }));
-    $("si_body").querySelectorAll("input[data-tk]").forEach((el) => el.addEventListener("change", () => { const y = $("sheetimp").scrollTop; siDraw(); $("sheetimp").scrollTop = y; }));
+    // typing a name only changes the name shown (no redraw: the tap on Import right after must land)
+    $("si_body").querySelectorAll("input[data-tk]").forEach((el) => el.addEventListener("input", (e) => {
+      const t = p.tankList[+e.target.dataset.tk]; si.map[t.label.toLowerCase()].name = e.target.value;
+      const tn = e.target.closest("li") && e.target.closest("li").querySelector(".tn"); if (tn && tn.firstChild) tn.firstChild.textContent = siTitle(e.target.value) || t.label;
+    }));
     $("si_back").addEventListener("click", () => { si.step = "map"; siDraw(); $("sheetimp").scrollTop = 0; });
     $("si_go").addEventListener("click", siSave);
   }

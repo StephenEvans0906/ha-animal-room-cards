@@ -56,6 +56,42 @@ const I = require("../app/www/importer.js");
   // pure: undoOps refuses an entry logged on a new tank since
   const u = I.undoOps({ tanks: [{ uid: "a", summary: "N", description: JSON.stringify({ id: "n" }) }], log: [{ uid: "b", summary: "x", description: JSON.stringify({ id: "y", tankId: "n" }) }] }, { log: [], tanks: ["n"], before: {}, after: {}, madeDesc: { n: JSON.stringify({ id: "n" }) } });
   assert.ok(!u.ok && /Logged On An Imported Tank/.test(u.error));
+  // review fixes: names matched exactly (never "Neon Tetra" into "Black Neon Tetra"); repeats in one file all come in;
+  // an updated file brings in only what changed; a priced row with no tank in a test file still comes in
+  {
+    const P0 = { tanks: [], log: [], supplies: [], deleted: [] };
+    const FL = require("../app/www/fishlogic.js");
+    const sheet = (await I.readFile({ name: "s.csv", text: "Tank,Species,Count\nT,Black Neon Tetra,6\nT,Neon Tetra,10\nT,Neon Tetra,2\n" })).sheets[0], an = I.analyze(sheet);
+    const p = await I.plan([{ sheet, an, mapping: an.mapping }], {}, { tanks: [] });
+    assert.strictEqual(p.entries.length, 3, "the repeated line is its own entry"); assert.strictEqual(p.dupes, 0);
+    const b = await I.build(P0, p, {}, FL);
+    const t = b.ops.filter((o) => o.list === "tanks").map((o) => JSON.parse(o.description))[0];
+    assert.deepStrictEqual(t.livestock.map((r) => [r.name, r.count]), [["Black Neon Tetra", 6], ["Neon Tetra", 12]]);
+    // edited row: only the changed test comes in again, not the water change and feeding beside it
+    const s1 = (await I.readFile({ name: "e.csv", text: "Date,Tank,pH,WC %,Fed\n1/12/2026,A,7.2,25,y\n" })).sheets[0], a1 = I.analyze(s1);
+    const p1 = await I.plan([{ sheet: s1, an: a1, mapping: a1.mapping }], {}, { tanks: [] });
+    const keys = new Set(p1.entries.map((e) => e.key));
+    const s2 = (await I.readFile({ name: "e.csv", text: "Date,Tank,pH,WC %,Fed\n2026-01-12,A,7.3,25,y\n" })).sheets[0], a2 = I.analyze(s2);
+    const p2 = await I.plan([{ sheet: s2, an: a2, mapping: a2.mapping }], {}, { tanks: [], keys });
+    assert.deepStrictEqual(p2.entries.map((e) => e.kind), ["test"]); assert.strictEqual(p2.dupes, 2, "ISO dates match M/D/Y");
+    // a long file with a value added for a day: only the new value
+    const l1 = (await I.readFile({ name: "l.csv", text: "Date,Tank,Parameter,Value\n1/5/2026,A,pH,7\n" })).sheets[0], la = I.analyze(l1);
+    const lp = await I.plan([{ sheet: l1, an: la, mapping: la.mapping }], {}, { tanks: [] });
+    const lk = new Set(lp.entries.flatMap((e) => e.extra.importParts));
+    const l2 = (await I.readFile({ name: "l.csv", text: "Date,Tank,Parameter,Value\n1/5/2026,A,pH,7\n1/5/2026,A,GH,8\n" })).sheets[0], lb = I.analyze(l2);
+    const lp2 = await I.plan([{ sheet: l2, an: lb, mapping: lb.mapping }], {}, { tanks: [], keys: lk });
+    assert.deepStrictEqual(lp2.entries.map((e) => e.vals), [{ gh: 8 }]);
+    // a gallons water change: percent of the tank it goes into (Import Into), worked out when saving
+    const g = (await I.readFile({ name: "g.csv", text: "Date,Tank,Water Change (gal)\n1/5/2026,Big,10\n" })).sheets[0], ga = I.analyze(g);
+    const gp = await I.plan([{ sheet: g, an: ga, mapping: ga.mapping }], {}, { tanks: [] });
+    const lists = { tanks: [{ uid: "u1", summary: "Forty", description: JSON.stringify({ id: "forty", name: "Forty", volume: 40, volumeUnit: "gal" }) }], log: [], supplies: [], deleted: [] };
+    const gb = await I.build(lists, gp, { big: { id: "forty" } }, FL);
+    assert.strictEqual(JSON.parse(gb.ops.find((o) => o.list === "log").description).pct, 25);
+    // price with no item: said, not lost silently
+    const c = (await I.readFile({ name: "c.csv", text: "Date,Tank,Temp,Cost\n1/5/2026,A,78,$5.00\n" })).sheets[0], ca = I.analyze(c);
+    const cp = await I.plan([{ sheet: c, an: ca, mapping: ca.mapping }], {}, { tanks: [] });
+    assert.ok(cp.problems.some((x) => /Price "\$5\.00" Has No Item Column/.test(x.reason)), JSON.stringify(cp.problems));
+  }
   console.log("test188 ok");
   process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

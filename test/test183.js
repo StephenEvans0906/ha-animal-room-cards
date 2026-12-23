@@ -58,5 +58,17 @@ const I = require("../app/www/importer.js");
   assert.strictEqual(I.readDate("2026-12-03 07:05", "mdy").time, (7 * 60 + 5) * 60000);
   assert.strictEqual(I.readTime("12:15 AM"), 15 * 60000); assert.strictEqual(I.readTime("3pm"), 15 * 3600000); assert.strictEqual(I.readTime("hello"), null);
   assert.strictEqual(I.serialToText(46359.5), "2026-12-03 12:00");
+  // review fixes: "?" in headings, dates named in a heading, what was bought, tank size, liters, colour words after a value
+  assert.strictEqual(to("Water change?"), "wc"); assert.strictEqual(to("WC?"), "wc"); assert.strictEqual(to("Water change? (gal)"), "wcgal");
+  assert.strictEqual(to("Water Change (L)"), "wcgal"); assert.strictEqual(to("Purchase Date"), "date"); assert.strictEqual(to("Date Added"), "date");
+  assert.strictEqual(to("What I Bought"), "item"); assert.strictEqual(to("Tank Size"), "note"); assert.strictEqual(to("Tank Name"), "tank");
+  assert.strictEqual(I.readValue("0 ppm (yellow)").v, 0);
+  assert.strictEqual(I.readValue("1.025", true).v, 1.025, "a dot without a comma stays a decimal point");
+  assert.strictEqual(I.readValue("1.234,5", true).v, 1234.5);
+  // no-year dates
+  assert.strictEqual(I.readDate("1/5", "mdy", 2026).date, "2026-01-05"); assert.strictEqual(I.readDate("Jan 5", "mdy", 2025).date, "2025-01-05");
+  assert.strictEqual(I.readDate("5 January", "mdy", 2026).date, "2026-01-05"); assert.strictEqual(I.readDate("1/5", "mdy"), null, "no year: none without the answer");
+  assert.strictEqual(I.readDate("Monday 1/5/2026", "mdy").date, "2026-01-05");
+  assert.strictEqual(I.serialToText(0.3541666), "08:30", "an Excel time-only cell");
   console.log("test183 ok");
 })().catch((e) => { console.error(e); process.exit(1); });

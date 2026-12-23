@@ -69,5 +69,17 @@ const qsOf = async (text, answers = {}) => { const sh = await sheetOf(text); con
     const words = qs.flatMap((q) => [q.label, ...(q.options || []).map((o) => o[1])]).join(" ").replace(/\([^)]*\)/g, " ").split(/[\s/]+/).filter((w) => /^[a-z]/.test(w) && !["dKH", "dGH", "ppm", "ppt", "meq"].some((u) => w.startsWith(u.slice(0, 2)) && /^(d[KG]H|ppm|ppt|meq)/.test(w)));
     assert.deepStrictEqual(words, [], words.join(","));
   }
+  // no year in the dates: asked once, defaulting so the last date isn't in the future; Dec → Jan moves on a year
+  {
+    const now = new Date(2026, 11, 23).getTime();
+    const text = "Date,Tank,pH\nNov 30,A,7\nDec 7,A,7.1\nJan 4,A,7.2\n";
+    const sh = (await I.readFile({ name: "q.csv", text })).sheets[0], an = I.analyze(sh);
+    const q = I.questions(an, an.mapping, {}, { rows: sh.rows, tanks: [], now }).find((x) => x.id === "year");
+    assert.ok(q && q.label === "These Dates Have No Year: The First One Is In" && q.value === "2025", JSON.stringify(q));
+    const p = await I.plan([{ sheet: sh, an, mapping: an.mapping }], { year: "2025" }, { tanks: [], now });
+    assert.deepStrictEqual(p.entries.map((e) => e.date), ["2025-11-30", "2025-12-07", "2026-01-04"]);
+    const q2 = I.questions(I.analyze((await I.readFile({ name: "q.csv", text: "Date,Tank,pH\n1/5,A,7\n2/5,A,7\n" })).sheets[0]), ["date", "tank", "wp:ph"], {}, { rows: [], tanks: [], now }).find((x) => x.id === "year");
+    assert.strictEqual(q2.value, "2026");
+  }
   console.log("test184 ok");
 })().catch((e) => { console.error(e); process.exit(1); });
