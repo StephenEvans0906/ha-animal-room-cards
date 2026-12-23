@@ -196,9 +196,9 @@ key to hide its section (shown by default only once it has an item). New log typ
   until first used.
 
 ### Phase R10: export and app-readiness
-- [ ] CSV export (animals, feeds, weights, sheds, freezer, money) and full backup, Copy and Download.
-- [ ] Sync fields (`id`/`updated`/`v`), `reptile_deleted` markers, JSON entries for every log line.
-- [ ] Pure `app/www/reptilelogic.js` that the dashboard runs, mirroring `reptile_log`/`reptile_update`.
+- [x] CSV export (animals, feeds, weights, sheds, freezer, money) and full backup, Copy and Download.
+- [x] Sync fields (`id`/`updated`/`v`), `reptile_deleted` markers, JSON entries for every log line.
+- [x] Pure `app/www/reptilelogic.js` that the dashboard runs, mirroring `reptile_log`/`reptile_update`.
 - [ ] Final sweep: Sonnet helpers per TESTING.md streams A–D on the Reptile page; fix every DATA/BROKEN finding.
 
 ## Isopod Grove: the full job

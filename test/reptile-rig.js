@@ -14,6 +14,7 @@ exports.make = (seed = {}, opts = {}) => {
   w.Date.now = () => NOW;
   const read = (p) => fs.readFileSync(path.join(__dirname, "..", p), "utf8");
   w.eval(read("cards/shared.js"));
+  w.eval(read("app/www/reptilelogic.js"));
   w.eval(read("cards/reptile-room-card.js"));
   const data = { "todo.reptiles": [], "todo.reptile_log": [], "todo.reptile_freezer": [], "todo.reptile_briefing": [], ...seed };
   Object.keys(data).forEach((k) => { data[k] = data[k].map((x) => ({ status: "needs_action", ...x, description: typeof x.description === "string" ? x.description : J(x.description || {}) })); });
@@ -40,6 +41,7 @@ exports.make = (seed = {}, opts = {}) => {
         const kind = x.kind || "buy", m = findAnimal(x.animal);
         const e = { id: "ha-" + ts, type: "freezer", item: f.id, kind, qty: +x.qty || 0, date: d, animalId: m.length === 1 && kind === "pull" ? P(m[0].description).id : null, sortKey, ts, note: x.note || null };
         if (x.price != null && x.price !== "") e.price = +x.price;
+        e.updated = ts; e.v = 1;
         if (x.extra && typeof x.extra === "object") Object.entries(x.extra).forEach(([k, v]) => { if (!["id", "type", "date", "sortKey", "ts", "animalId", "source"].includes(k)) e[k] = v; });
         const summary = `${d} · Freezer · ${kind === "count" ? "Recount" : kind === "pull" ? "Pulled" : "Bought"} ${e.qty} · ${f.name}${e.price != null ? ` · $${e.price}` : ""}`;
         data["todo.reptile_log"].push({ uid: "u" + uidN++, summary, status: "needs_action", description: J(e) }); push("todo.reptile_log");
@@ -61,6 +63,7 @@ exports.make = (seed = {}, opts = {}) => {
       if (x.buyer) e.buyer = x.buyer;
       if (x.count != null && x.count !== "") e.count = Math.trunc(+x.count);
       if (x.note) e.note = x.note;
+      e.updated = ts; e.v = 1;
       if (x.extra && typeof x.extra === "object") Object.entries(x.extra).forEach(([k, v]) => { if (!["id", "type", "date", "sortKey", "ts", "animalId", "source"].includes(k)) e[k] = v; });
       const summary = [d, aname, LABELS[ev] || ev.replace(/\b[a-z]/g, (c) => c.toUpperCase()), x.prey, x.grams != null && x.grams !== "" ? `${x.grams} g` : "", x.quality, x.count != null && x.count !== "" ? String(x.count) : "", x.what, x.price != null && x.price !== "" ? `$${+x.price}` : "", x.buyer ? `→ ${x.buyer}` : ""].filter(Boolean).join(" · ");
       data["todo.reptile_log"].push({ uid: "u" + uidN++, summary, status: "needs_action", description: J(e) }); push("todo.reptile_log");
@@ -68,17 +71,19 @@ exports.make = (seed = {}, opts = {}) => {
     },
     reptile_update: (x) => {
       const nm = String(x.animal || "").trim(), ch = x.changes && typeof x.changes === "object" ? x.changes : {};
+      const fzIds = data["todo.reptile_freezer"].map((i) => P(i.description).id);
+      if (ch.freezerItem != null && ch.freezerItem !== "" && !fzIds.includes(ch.freezerItem)) return { ok: false, error: `Unknown freezer item ${ch.freezerItem}. Known: ${fzIds.join(", ")}` };
       if (x.add) {
         if (!nm || data["todo.reptiles"].some((i) => i.summary === nm)) return { ok: false, error: nm ? `${nm} already exists` : "Give the animal a name" };
         const base = nm.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
         const ids = data["todo.reptiles"].map((i) => P(i.description).id);
-        const rec = { archived: false, acquired: today(), ...ch, id: ids.includes(base) ? `${base}_${Math.floor(NOW / 1000)}` : base, name: nm };
+        const rec = { archived: false, acquired: today(), ...ch, id: ids.includes(base) ? `${base}_${Math.floor(NOW / 1000)}` : base, name: nm, updated: NOW, v: 1 };
         data["todo.reptiles"].push({ uid: "u" + uidN++, summary: nm, status: "needs_action", description: J(rec) }); push("todo.reptiles");
         return { ok: true, summary: `Added ${nm}` };
       }
       const m = findAnimal(nm); if (m.length !== 1) return { ok: false, error: m.length ? `More than one animal matches ${nm}` : `No animal named ${nm}` };
       const old = P(m[0].description), newname = String(ch.name || m[0].summary).trim();
-      const merged = { ...old, ...ch, id: old.id, name: newname };
+      const merged = { ...old, ...ch, id: old.id, name: newname, updated: NOW, v: 1 };
       if (ch.tgt && old.tgt) merged.tgt = { ...old.tgt, ...ch.tgt };
       m[0].description = J(merged); m[0].summary = newname; push("todo.reptiles");
       return { ok: true, summary: `Updated ${newname}: ${Object.keys(ch).join(", ")}` };

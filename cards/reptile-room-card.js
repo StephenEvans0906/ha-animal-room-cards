@@ -8,6 +8,12 @@ const { esc, parse, todayStr, dnum, DAY, addDays, daysBetween, nextSat, pretty, 
 const R_ANIMALS = "todo.reptiles", R_LOG = "todo.reptile_log", R_FREEZER = "todo.reptile_freezer";
 // Supplies (Phase R9): one item per supply (summary = name): {id, qty, unit, low, expires, note, updated}
 const R_SUP = "todo.reptile_supplies";
+// Sync-ready (Phase R10): a deletion marker for every deleted reptile record (summary = its id; {id, list, deleted, summary, v})
+const R_DEL = "todo.reptile_deleted";
+// CSV: text cells that start like a formula get a ' (so a spreadsheet doesn't run them); a BOM so Excel reads accents
+const rCsvCell = (v) => { if (v == null) return ""; if (typeof v === "number") return String(v); let s = String(v); if (/^[=+\-@]/.test(s)) s = `'${s}`; return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+const R_BOM = "\uFEFF";
+const rCsv = (rows) => R_BOM + rows.map((r) => r.map(rCsvCell).join(",")).join("\r\n") + "\r\n";
 // Home Assistant's feeding schedule (script.reptile_feeding_due, kept in this sensor): the one place the Saturday rules live.
 // The card uses its due dates when the sensor is there and current; the phone app (no sensor) works them out below.
 const R_SCHEDULE = "sensor.reptile_feeding_schedule";
@@ -82,7 +88,7 @@ const cleanRLog = (raw) => {
 };
 
 class ReptileRoomCard extends RoomCardBase {
-  constructor() { super(); this.LISTS = [R_ANIMALS, R_LOG, R_FREEZER, "todo.reptile_briefing", R_SUP]; this.SETTINGS_LIST = "todo.reptile_briefing"; this.PAGE = "reptile"; this.ACCENTS = { amber: "#e39b3f", jade: "#4fb38a", crimson: "#d0574b", violet: "#9b7be0", slate: "#8aa0b4" }; this._wantsLive = true; this.THEME = R_THEME; }
+  constructor() { super(); this.LISTS = [R_ANIMALS, R_LOG, R_FREEZER, "todo.reptile_briefing", R_SUP]; this.SYNC_LISTS = { [R_ANIMALS]: "animals", [R_LOG]: "log", [R_FREEZER]: "freezer", [R_SUP]: "supplies" }; this.DELETED_LIST = R_DEL; this.SETTINGS_LIST = "todo.reptile_briefing"; this.PAGE = "reptile"; this.ACCENTS = { amber: "#e39b3f", jade: "#4fb38a", crimson: "#d0574b", violet: "#9b7be0", slate: "#8aa0b4" }; this._wantsLive = true; this.THEME = R_THEME; }
 
   // the model is worked out again only when a list, the feeding schedule, the settings, the day or the minute changes
   _model() {
@@ -820,6 +826,56 @@ class ReptileRoomCard extends RoomCardBase {
     this._render();
     return ids.length > 0;
   }
+  // ---- one copy of the rules (Phase R10): with card config `use_logic: true` (or in an app, `hass.local`) the card runs
+  // app/www/reptilelogic.js (bundled) instead of Home Assistant's reptile_log / reptile_update and writes its result with
+  // plain todo calls; otherwise the scripts (the dashboard default: reptile_update also tells the habitat sensor to re-read)
+  _useLogic() { return !!(window.ReptileLogic && ((this._config && this._config.use_logic) || (this._hass && this._hass.local))); }
+  async _script(service, data) {
+    if (!this._useLogic() || !["reptile_log", "reptile_update"].includes(service)) return super._script(service, data);
+    const lists = { [R_ANIMALS]: this._items(R_ANIMALS), [R_FREEZER]: this._items(R_FREEZER) };
+    const plan = window.ReptileLogic[service === "reptile_log" ? "log" : "update"](lists, data || {}, Date.now());
+    if (!plan.result.ok) return plan.result;
+    try {
+      for (const a of plan.adds) await this._hass.callService("todo", "add_item", { entity_id: a.entity_id, item: a.item, description: a.description });
+      for (const u of plan.updates) await this._hass.callService("todo", "update_item", { entity_id: u.entity_id, item: u.item, ...(u.rename ? { rename: u.rename } : {}), description: u.description });
+    } catch (e) { return { ok: false, error: e.message || String(e) }; }
+    return plan.result;
+  }
+  // ---- export (Phase R10): CSVs and a full backup, Download or Copy ----
+  _exportData(kind) {
+    const m = this._model(), day = todayStr(), nameOf = (id) => (m.byId[id] ? m.byId[id].name : ""), fzName = (id) => (m.freezer.find((f) => f.id === id) || {}).name || id || "";
+    const L = (types) => m.logs.filter((l) => types.includes(l._d.type));
+    const csv = (name, rows) => ({ name: `reptiles-${name}-${day}.csv`, text: rCsv(rows), mime: "text/csv" });
+    if (kind === "animals") return csv("animals", [["Name", "Species", "Sex", "Morph", "Hets", "Acquired", "Paid", "Prey", "Feeds Every (Days)", "Freezer Size", "Enclosure", "Enclosure Type", "Enclosure Size", "Quarantine Since", "Archived", "Notes"]].concat(m.animals.map((a) => [a.realName, a.species, a.sex, a.morph, a.hets, a.acquired, a.price, a.prey, a.feedDays, fzName(a.freezerItem), a.enclosure, a.encType, a.encSize, a.qSince, a.archived ? "Yes" : "", a.notes])));
+    if (kind === "feeds") return csv("feeds", [["Date", "Animal", "Fed Or Refused", "Prey", "Prey g", "From", "Note"]].concat(L(["feed", "refuse"]).map((l) => [l._d.date, nameOf(l._d.animalId), l._d.type === "feed" ? "Fed" : "Refused", l._d.prey, l._d.preyG, l._d.live ? "Live" : l._d.fromShop ? "Shop" : fzName(l._d.freezerItem), l._d.note])));
+    if (kind === "weights") return csv("weights", [["Date", "Animal", "Grams", "Ounces", "Note"]].concat(L(["weight"]).map((l) => [l._d.date, nameOf(l._d.animalId), l._d.grams, l._d.grams != null ? +g2oz(+l._d.grams) : "", l._d.note])));
+    if (kind === "sheds") return csv("sheds", [["Date", "Animal", "Quality", "Note"]].concat(L(["shed"]).map((l) => [l._d.date, nameOf(l._d.animalId), l._d.quality ? rTitleCase(l._d.quality) : "", l._d.note])));
+    if (kind === "freezer") return csv("freezer", [["Date", "Item", "Kind", "How Many", "Price", "Order", "Animal", "Note"]].concat(L(["freezer"]).map((l) => [l._d.date, fzName(l._d.item), { buy: "Bought", count: "Recount", pull: "Pulled" }[l._d.kind] || l._d.kind, l._d.qty, l._d.price, l._d.order ? rTitleCase(l._d.order) : "", nameOf(l._d.animalId), l._d.note])));
+    if (kind === "money") return csv("money", [["Date", "Type", "What", "Animal", "Category", "How Many", "Amount", "Fees", "Buyer / From", "Platform", "Note"]].concat(L(["sale", "expense"]).concat(L(["freezer"]).filter((l) => l._d.kind === "buy" && l._d.price != null)).sort((a, b) => a._d.sortKey - b._d.sortKey).map((l) => [l._d.date, l._d.type === "sale" ? "Sale" : "Purchase", l._d.what || (l._d.type === "freezer" ? fzName(l._d.item) : ""), nameOf(l._d.animalId) || "General", l._d.type === "freezer" ? "Food" : l._d.cat, l._d.type === "freezer" ? l._d.qty : l._d.count, l._d.price, l._d.fee, l._d.buyer || l._d.seller, l._d.platform, l._d.note])));
+    // everything the page keeps in Home Assistant (each list's items as stored) and the page settings
+    const lists = Object.fromEntries([R_ANIMALS, R_LOG, R_FREEZER, R_SUP, "todo.reptile_briefing"].map((eid) => [eid, this._items(eid).map((x) => ({ summary: x.summary, status: x.status, description: x.description }))]));
+    return { name: `reptiles-backup-${day}.json`, text: JSON.stringify({ format: "reptile-room-backup", v: 1, made: new Date(Date.now()).toISOString(), lists }, null, 1), mime: "application/json" };
+  }
+  _exportHtml() {
+    const kinds = [["animals", "Animals"], ["feeds", "Feeds"], ["weights", "Weights"], ["sheds", "Sheds"], ["freezer", "Freezer"], ["money", "Money"], ["backup", "Full Backup (All Lists)"]];
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">⬇️ Export</div><button class="x" id="close" aria-label="Close">✕</button></div>
+      ${kinds.map(([k, n]) => `<div class="kv"><span>${n}</span><span class="supbtns"><button class="small" data-xdl="${k}" aria-label="Download ${n}">⬇️ Download</button><button class="small" data-xcp="${k}" aria-label="Copy ${n}">📋 Copy</button></span></div>`).join("")}</div></div>`;
+  }
+  async _download({ name, text, mime }) {
+    const save = window.ARC && window.ARC.saveFile;
+    if (save) { try { const msg = await save({ name, text, mime }); this._toast(`✅ ${msg || `Saved ${name}`}`); } catch (e) { this._toast(`⚠️ Couldn't Share ${name}: ${e.message || e}. Try Copy.`); } return true; }
+    try {
+      const url = URL.createObjectURL(new Blob([text], { type: mime }));
+      const a = document.createElement("a"); a.href = url; a.download = name; a.style.display = "none";
+      this.shadowRoot.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+      this._toast(`✅ Downloaded ${name}`); return true;
+    } catch (e) { this._toast(`⚠️ Couldn't Download: ${e.message || e}. Try Copy.`); return false; }
+  }
+  async _copy({ name, text }) {
+    const copy = window.ARC && window.ARC.copyText;
+    if (text.startsWith(R_BOM)) text = text.slice(1);
+    try { await (copy ? copy(text) : navigator.clipboard.writeText(text)); this._toast(`✅ Copied ${name}`); return true; } catch (e) { this._toast(`⚠️ Couldn't Copy: ${e.message || e}`); return false; }
+  }
   // ---- orders, courses, quarantine, supplies (Phase R9) ----
   // supplies: low = at or under its low point (0 on hand is low even with none set); expiring = within 30 days or past
   _supplies() {
@@ -866,7 +922,7 @@ class ReptileRoomCard extends RoomCardBase {
   async _orderSet(uid, to) {
     const it = this._items(R_LOG).find((x) => x.uid === uid); if (!it) { this._toast("⚠️ That Order Is Gone (Deleted Elsewhere?)"); return false; }
     const old = parse(it.description); if (old.order !== "open") { this._toast(`⚠️ Already ${old.order === "arrived" ? `Marked Arrived${old.arrived ? ` On ${prettyIn(old.arrived)}` : ""}` : "Cancelled"}`); return false; }
-    const d = { ...old, order: to };
+    const d = this._stamp(R_LOG, { ...old, order: to });
     if (to === "arrived") { d.arrived = todayStr(); d.arrivedKey = Date.now(); }
     try { await this._hass.callService("todo", "update_item", { entity_id: R_LOG, item: uid, description: JSON.stringify(d) }); }
     catch (e) { this._toast(`⚠️ Not Saved: ${e.message || e}`); return false; }
@@ -964,7 +1020,7 @@ class ReptileRoomCard extends RoomCardBase {
   // ---- guards (Phase R1) ----
   // An Undo belongs to the save it was offered on; the double-tap guard re-offers it
   // toasts show dates in screen format ("Dec 21"; another year: "Dec 21, 2025")
-  _nice(m) { return String(m == null ? "" : m).replace(/\b\d{4}-\d{2}-\d{2}\b/g, (x) => (realDate(x) ? prettyIn(x) : x)); }
+  _nice(m) { return String(m == null ? "" : m).replace(/(?<![\w.-])\d{4}-\d{2}-\d{2}(?![\w.-])/g, (x) => (realDate(x) ? prettyIn(x) : x)); }
   _toast(message) { super._toast(this._nice(message)); }
   _toastUndo(message, eid, id, more) { const m = this._nice(message); this._lastUndo = { m, eid, id, more, at: Date.now() }; super._toastUndo(m, eid, id, more); }
   _undo(...a) { this._lastTap = null; this._lastUndo = null; return super._undo(...a); }
@@ -1077,6 +1133,7 @@ class ReptileRoomCard extends RoomCardBase {
     const it = this._items(R_ANIMALS).find((x) => x.summary === name);
     if (!it) return false;
     await this._hass.callService("todo", "remove_item", { entity_id: R_ANIMALS, item: it.uid });
+    await this._tombstone(R_ANIMALS, it);
     return true;
   }
   // Archive / Unarchive: Undo sets it back
@@ -1315,6 +1372,7 @@ class ReptileRoomCard extends RoomCardBase {
     if (s.modal === "addanimal") modal = this._editAnimalHtml(null, fz);
     if (s.modal === "search") modal = this._searchHtml(this._model());
     if (s.modal === "supplies") modal = this._supHtml();
+    if (s.modal === "export") modal = this._exportHtml();
     if (s.modal === "buy") modal = this._purchaseModalHtml(buyCfg);
     if (s.modal === "sale") modal = this._saleModalHtml(saleCfg);
     if (s.modal === "money") {
@@ -1362,6 +1420,7 @@ class ReptileRoomCard extends RoomCardBase {
         ["archived", this._archivedHtml(archived.map((x) => ({ key: x.uid, name: x.name })))],
       ])}
       ${this._undoHtml()}
+      <div class="footlinks"><button class="link" id="exportopen">⬇️ Export</button></div>
     </ha-card>${modal}`;
     this._restore(snap);
     this._edPut();
@@ -1511,6 +1570,9 @@ class ReptileRoomCard extends RoomCardBase {
     if (sq) sq.addEventListener("input", () => { s.sq = sq.value; clearTimeout(this._sqT); this._sqT = setTimeout(() => { this._wantFocus = { sel: "#sq", at: Date.now() }; this._render(); }, 120); });
     r.querySelectorAll("[data-sopen]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.sopen, modal: null, fromSearch: true, more: {}, ev: "note", fpick: null, shedPick: null, confirmDel: null, editing: null, editLog: null }); this._render(); }));
     r.querySelectorAll("[data-sfz]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { modal: "freezer", fzItem: el.dataset.sfz, fromSearch: true, more: {}, editLog: null, confirmDel: null }); this._render(); }));
+    r.getElementById("exportopen")?.addEventListener("click", () => { Object.assign(s, { modal: "export", open: null, editing: null, editLog: null }); this._render(); });
+    r.querySelectorAll("[data-xdl]").forEach((el) => el.addEventListener("click", () => this._download(this._exportData(el.dataset.xdl))));
+    r.querySelectorAll("[data-xcp]").forEach((el) => el.addEventListener("click", () => this._copy(this._exportData(el.dataset.xcp))));
     const openSup = () => { Object.assign(s, { modal: "supplies", supEdit: null, supDel: null, open: null, editing: null, editLog: null }); this._render(); };
     r.getElementById("supopen")?.addEventListener("click", openSup); r.getElementById("supopen2")?.addEventListener("click", openSup);
     r.getElementById("supadd")?.addEventListener("click", () => { s.supEdit = "new"; this._render(); });
@@ -1522,6 +1584,7 @@ class ReptileRoomCard extends RoomCardBase {
       if (s.supDel !== e.uid) { s.supDel = e.uid; this._render(); this._armFor("supdel", () => s.supDel === e.uid, () => { s.supDel = null; this._render(); }); return; }
       if (this._armFresh("supdel")) return;
       try { await this._hass.callService("todo", "remove_item", { entity_id: R_SUP, item: e.uid }); } catch (err) { this._toast(`⚠️ Couldn't Delete: ${err.message || err}`); return; }
+      await this._tombstone(R_SUP, { summary: e.name, description: JSON.stringify(e.d) });
       s.supEdit = null; s.supDel = null;
       this._toastAct(`🗑️ Deleted: ${e.name}`, async () => { try { await this._hass.callService("todo", "add_item", { entity_id: R_SUP, item: e.name, description: JSON.stringify(e.d) }); this._toast(`↩️ Undone: ${e.name} Back`); } catch (err) { this._toast(`⚠️ Couldn't Undo: ${err.message || err}`); } });
       this._render();
@@ -1738,6 +1801,7 @@ input:not([type=checkbox]):not([type=radio]), select { min-height: 40px; box-siz
 .supbtns input { width: 7em; }
 .fzhb { display: inline-flex; gap: 6px; flex-wrap: wrap; }
 .warnc { color: var(--t-warn); }
+.footlinks { margin-top: 10px; text-align: right; }
 .srow { display: block; width: 100%; text-align: left; margin: 0 0 6px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--t-line); background: #221c16; color: var(--t-ink); font: inherit; cursor: pointer; }
 #sq { width: 100%; margin-bottom: 8px; }
 .wrange { margin: 4px 0 6px; }
