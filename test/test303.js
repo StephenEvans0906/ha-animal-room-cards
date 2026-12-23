@@ -63,6 +63,9 @@ const { boot, tick } = require("./onb-boot");
       assert.ok(doc.lists.log.every((l) => !JSON.parse(l.description).sample), "no sample entries");
       assert.ok(doc.lists.tanks.some((t) => t.summary === "Mine"));
     }
+    // Cloud Backup takes the same lists as the automatic backup (the app passes keep: kitOut; drivebackup.js listsOf uses it)
+    const src = require("./onb-boot").read;
+    assert.ok(/keep: \(name\) => kitOut\(name\)/.test(src("app/www/app.js")) && /tanks: k\("tanks", l\.tanks\), log: k\("log", l\.log\)/.test(src("app/www/drivebackup.js")), "Cloud Backup leaves the sample out");
     // removing with nothing there says so
     e2.R("removesample").click(); await tick(300);
     e2.w.document.dispatchEvent(new e2.w.CustomEvent("siphon-sample-remove")); await tick(200);

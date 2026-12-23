@@ -1666,7 +1666,7 @@
   // Back Up Now was tapped (the "hold"), so a new phone never overwrites the old phone's backup. ----
   const FB = P.SiphonBackup && window.SiphonFolderBackup ? P.SiphonBackup : null;
   const folder = FB ? SiphonFolderBackup.create({
-    plugin: FB, store, hashText: FishStore.hashText, photos: () => (window.ARC && window.ARC.photos) || null,
+    plugin: FB, store, keep: (name) => kitOut(name), hashText: FishStore.hashText, photos: () => (window.ARC && window.ARC.photos) || null,
     isPro: () => !!window.SiphonPro.active, unsafe: () => autoUnsafe(null), note: noteProblem, onStatus: () => fbShow(),
   }) : null;
   let fbBusy = false, fbPicking = false, fbChoosing = false, fbOffArmed = 0, fbOffTimer = null, fbWarned = "";

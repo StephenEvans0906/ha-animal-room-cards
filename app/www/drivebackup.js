@@ -151,7 +151,8 @@
     let status = null, statusErr = "", dirty = false, quietTimer = null, stageTimer = null, busy = null, details = {};
     let photoMeta = null, photoList = null, stageErr = "", stageChain = Promise.resolve();
     const set = (s) => { if (s && typeof s === "object") { status = s; statusErr = ""; onStatus(status); } return status; };
-    const listsOf = () => { const l = deps.store.lists; return { tanks: l.tanks, log: l.log, supplies: l.supplies, notes: [], deleted: l.deleted }; };
+    // (deps.keep(name, items), optional: the items worth backing up; the app leaves the sample tank out)
+    const listsOf = () => { const l = deps.store.lists, k = deps.keep || ((n, x) => x); return { tanks: k("tanks", l.tanks), log: k("log", l.log), supplies: l.supplies, notes: [], deleted: l.deleted }; };
     const docOf = (lists, extra) => JSON.stringify({ format: FORMAT, version: 1, exported: new Date(now()).toISOString(), app: "Siphon", auto: true, ...(extra || {}), lists }, null, 2);
     const isFile = () => !!(status && status.kind === "file");
     const held = () => !!(status && status.hold);
