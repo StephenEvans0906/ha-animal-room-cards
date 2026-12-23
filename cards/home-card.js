@@ -1742,7 +1742,9 @@ class HomeCard extends HTMLElement {
     const days = list.slice(0, 5).map((d) => {
       const dt = parseLocalDate(d.datetime);
       const dayLabel = dt ? DAYS_SHORT[dt.getDay()] : "";
-      const ico = WEATHER_ICONS[String(d.condition || "").toLowerCase()] || "mdi:weather-cloudy";
+      // A daily forecast is about the day: some sources say clear-night for a sunny one.
+      const cond = String(d.condition || "").toLowerCase();
+      const ico = WEATHER_ICONS[cond === "clear-night" ? "sunny" : cond] || "mdi:weather-cloudy";
       const hi = d.temperature !== undefined && d.temperature !== null && Number.isFinite(Number(d.temperature))
         ? `${Math.round(Number(d.temperature))}°`
         : "—";
