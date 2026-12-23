@@ -23,7 +23,7 @@ function mountCard(states, callWS, config = {}) {
   const card = w.document.createElement("wildlife-log-card");
   card.setConfig(config);
   w.document.body.appendChild(card);
-  const hass = { states, callWS };
+  const hass = { states, callWS: (m) => (m.type === "auth/sign_path" ? Promise.resolve({ path: m.path + "?authSig=ok" }) : callWS(m)) };
   card.hass = hass;
   return { card, hass };
 }

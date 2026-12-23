@@ -18,7 +18,7 @@ function mountCard(states, callWS, config = {}) {
   const card = w.document.createElement("hall-log-card");
   card.setConfig(config);
   w.document.body.appendChild(card);
-  card.hass = { states, callWS };
+  card.hass = { states, callWS: (m) => (m.type === "auth/sign_path" ? Promise.resolve({ path: m.path + "?authSig=ok" }) : callWS(m)) };
   return card;
 }
 
