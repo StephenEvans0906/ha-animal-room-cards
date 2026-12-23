@@ -73,7 +73,8 @@ const allText = (doc) => texts(doc).join(" | ");
   assert.deepStrictEqual(cu.arrivals.map((a) => a.what), ["Nerite Snails"]); assert.deepStrictEqual(cu.losses.map((a) => a.date), ["2026-09-03"]);
   assert.ok(cu.wcDates.every((w) => w.date >= "2026-09-01" && w.date <= "2026-10-31") && cu.wcN >= 8 && cu.wcN <= 9, "weekly changes in two months");
   const lyDoc = J.build(data(), { period: "last" }), txt = allText(lyDoc);
-  assert.ok(txt.includes("No Water Tests Logged In This Period") && txt.includes("Last Year · January 1 – December 31, 2025"), "an empty section says so; the period is named");
+  // (audit 2026-12-23: a section with nothing in it is left out rather than saying so; test430 checks it)
+  assert.ok(!txt.includes("No Water Tests Logged In This Period") && !txt.includes("| Water |") && txt.includes("Last Year · January 1 – December 31, 2025"), "an empty section is left out; the period is named");
 }
 
 // 4. every Include toggle: off leaves its section out (Losses alone hides only In Memory)
