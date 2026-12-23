@@ -103,7 +103,7 @@ const bin = (uid, summary, d) => ({ uid, summary, status: "needs_action", descri
     h.$("newname").value = "Zebra"; h.$("newprice").value = "abc"; h.$("addgo").click(); await tick();
     assert.ok(/Starter Price Must Be A Number/.test(last()), last()); assert.strictEqual(h.calls.length, 0);
     h.$("newprice").value = "1,250"; h.$("newsize").value = "12"; h.$("addgo").click(); await tick(60);
-    assert.deepStrictEqual(h.calls[0].service_data, { species: "Zebra", count: "", starterSize: 12, starterPrice: 1250 });
+    assert.deepStrictEqual(h.calls[0].service_data, { species: "Zebra", count: "12", starterSize: 12, starterPrice: 1250 }); // no rough count: the starter size is the count
     h.card.remove();
   }
 

@@ -8,6 +8,7 @@ const I_LOG = "todo.isopod_log";
 const I_NOTES = "todo.isopod_notes";
 const I_BUY_CATS = ["Isopods", "Supplies", "Food", "Substrate", "Enclosure", "Other"];
 const I_SALE_CATS = ["Isopods", "Other"];
+const I_NEW_BIN = "\u0001new"; // the Purchase form's "New Bin" choice
 const EVENTS = ["Count Update", "Mancae Spotted", "Mold / Mites", "Problem Cleared", "Split", "Loss", "Note"];
 // [quantity placeholder, note placeholder]
 const FIELDS = {
@@ -28,9 +29,9 @@ const I_MONEY_EV = ["Sold", "Bought", "Traded"];
 const I_EV_FIELDS = {
   "Misted & Fed": ["note"], Protein: ["note"], Calcium: ["note"], "Mancae Spotted": ["note"], "Problem Cleared": ["note"],
   "Mold / Mites": ["note"], "Count Update": ["qty", "note"], Loss: ["qty", "note"], Split: ["note"], Note: ["note"],
-  Sold: ["qty", "price", "what", "cat", "buyer", "note"], Traded: ["qty", "what", "cat", "buyer", "note"], Bought: ["qty", "price", "what", "cat", "note"],
+  Sold: ["qty", "price", "what", "cat", "buyer", "platform", "fee", "note"], Traded: ["qty", "what", "cat", "buyer", "note"], Bought: ["qty", "price", "what", "cat", "seller", "platform", "note"],
 };
-const I_EV_LBL = { qty: "How Many", price: "Price $", what: "What", cat: "Category", buyer: "Buyer", note: "Note" };
+const I_EV_LBL = { qty: "How Many", price: "Price $", what: "What", cat: "Category", buyer: "Buyer", seller: "From", platform: "Platform", fee: "Fees $", note: "Note" };
 const I_EV_REQ = { "Count Update": ["qty"], Sold: ["price"], Bought: ["price"], Note: ["note"] };
 const CARE = [
   ["temperature", "🌡️", "Temperature"],
@@ -85,7 +86,10 @@ const careIso = (v) => {
 // save, a delete, an Undo or an edit, so a backdated, deleted or edited entry leaves the bin as its log says.
 const DATE_EV = { "Misted & Fed": "last_care", Protein: "protein", Calcium: "calcium", "Mancae Spotted": "mancae" };
 const PROB_EV = ["Mold / Mites", "Problem Cleared"];
-const CNT_EV = ["Count Update", "Sold", "Traded", "Loss"];
+const CNT_EV = ["Count Update", "Sold", "Traded", "Loss", "Bought"];
+// a Bought adds to the bin's count only when script.isopod_log counted it (its fx has the count it replaced); older Bought
+// entries never changed a count, and a new bin's starter culture is noCount
+const buyCounts = (d) => d.event === "Bought" && !d.noCount && !!d.fx && typeof d.fx === "object" && "count" in d.fx;
 const evSk = (d) => (isFinite(+d.sortKey) && +d.sortKey ? +d.sortKey : d.date ? dnum(d.date) : 0);
 const subQty = (d) => { const t = String(d.qty ?? "").trim(); return /^\d+$/.test(t) ? +t : null; };
 const IsoLogic = {
@@ -98,6 +102,7 @@ const IsoLogic = {
   step(c, d) {
     if (d.event === "Count Update") { if (String(d.qty ?? "").trim() === "") return c; const x = countParse(d.qty); return { n: x.n, text: x.text }; }
     if (["Sold", "Traded", "Loss"].includes(d.event)) { const q = subQty(d); return q == null || c.n == null ? c : { n: Math.max(0, c.n - q), text: "" }; }
+    if (buyCounts(d)) { const q = subQty(d); return q == null ? c : { n: (c.n == null ? 0 : c.n) + q, text: "" }; }
     return c;
   },
   // the count: the bin's baseline (countBase {n, text, at}: what the count was at that moment) and every entry after it, in date order
@@ -114,6 +119,10 @@ const IsoLogic = {
       return { base: { ...base, n: c.n, text: c.text } };
     }
     const q = subQty(d);
+    if (d.event === "Bought") {
+      if (!buyCounts(d) || q == null) return { base };
+      return { base: { ...base, n: sign > 0 ? (base.n == null ? 0 : base.n) + q : Math.max(0, (base.n || 0) - q), text: "" } };
+    }
     if (q == null || base.n == null) return { base };
     return { base: { ...base, n: sign > 0 ? Math.max(0, base.n - q) : base.n + q, text: "" } };
   },
@@ -200,6 +209,7 @@ const IsoLogic = {
 };
 // a stored date as the screen shows it ("Dec 15"; another year says the year); old text is shown as it is
 const showDate = (v) => { const i = careIso(v); return i ? prettyIn(i) : String(v || ""); };
+const MONEY_FOLD = (x) => String(x || "").trim().replace(/\s+/g, " ").toLowerCase();
 const weekStartOf = (t) => addDays(t, -((new Date(dnum(t)).getUTCDay() + 6) % 7));
 // a bin's own id (names are still how the log points at a bin; the id stays when a bin is renamed)
 const binId = (name) => `bin-${Date.now().toString(36)}-${String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30)}`;
@@ -240,7 +250,7 @@ class IsopodRoomCard extends RoomCardBase {
   _editFields(d) {
     const ev = this._editEvent(d || {});
     const f = [["date", "Date"], ["event", "Event", "select"], ["species", "Bin", "select"]];
-    (I_EV_FIELDS[ev] || I_EV_FIELDS.Note).forEach((k) => f.push([k, I_EV_LBL[k] || k, k === "qty" || k === "price" ? "num" : k === "cat" ? "select" : ""]));
+    (I_EV_FIELDS[ev] || I_EV_FIELDS.Note).forEach((k) => f.push([k, I_EV_LBL[k] || k, ["qty", "price", "fee"].includes(k) ? "num" : k === "cat" ? "select" : ""]));
     return f;
   }
   _editOptions(k, d) {
@@ -275,7 +285,7 @@ class IsopodRoomCard extends RoomCardBase {
   }
   async _commitEdit(eid, it, old, d, summary) {
     const keep = new Set(["type", "id", "date", "sortKey", "species", "event", ...(I_EV_FIELDS[d.event] || I_EV_FIELDS.Note)]);
-    Object.keys(d).forEach((k) => { if (!keep.has(k) && ["qty", "price", "what", "cat", "buyer", "note"].includes(k)) delete d[k]; });
+    Object.keys(d).forEach((k) => { if (!keep.has(k) && ["qty", "price", "what", "cat", "buyer", "seller", "platform", "fee", "note"].includes(k)) delete d[k]; });
     const out = await super._commitEdit(eid, it, old, d, summary);
     // the bin (or both bins, when the entry moved) follows the edited entry
     const notes = [];
@@ -290,11 +300,18 @@ class IsopodRoomCard extends RoomCardBase {
     } catch (e) { notes.push(`⚠️ Bin Not Updated: ${e.message || e}`); }
     return { ...(out || {}), note: notes.map((n) => ` · ${n}`).join("") };
   }
+  // how the money numbers show on the main page, kept on this device: auto | show | small (default Always Big, as before)
+  _moneyPref() { try { const v = window.localStorage.getItem("arc/isopod-room-card/pref.moneyTile"); return ["auto", "show", "small"].includes(v) ? v : "show"; } catch (e) { return "show"; } }
+  _setMoneyPref(v) {
+    try { window.localStorage.setItem("arc/isopod-room-card/pref.moneyTile", v); } catch (e) { this._toast("⚠️ Couldn't Save That Choice On This Device"); return; }
+    this._toast(`✅ Money On The Main Page: ${{ auto: "Auto", show: "Always Big", small: "Always Small" }[v]}`); this._render();
+  }
   // Money's Rename: isopods (and entries without a category) are saved capitalized, as bins are
   _moneySavedName(eid, old, d) { return d.what && (!d.cat || d.cat === "Isopods") ? titleName(d.what) : d.what; }
   // Money's drill-down offers Edit only on entries that can be edited
   _moneyEntryHtml(x, eid, entityLabel, sales) {
     const html = super._moneyEntryHtml(x, eid, entityLabel, sales);
+    if (x && x.e && x.e.starter) return html.replace(/<div class="mentrybtns">[\s\S]*?<\/div>/, `<div class="muted small">From ${esc(x.e.entity)}'s Starter Price (Edit Bin)</div>`);
     return x && x.e && x.e.item && !this._canEditLog(x.e.item) ? html.replace(/<button class="primary alt" id="mentryedit"[^>]*>✏️ Edit<\/button>/, "") : html;
   }
   _summaryFor(d) {
@@ -380,7 +397,7 @@ class IsopodRoomCard extends RoomCardBase {
   // typed numbers and dates follow ARC.readNum / ARC.readDate in every form; a refusal always starts with ⚠️
   _rules() { return true; }
   _refuse(message) { this._toast(String(message).startsWith("⚠️") ? message : `⚠️ ${message}`); }
-  _numKind(k) { return { qty: "count", price: "money" }[k] || "value"; }
+  _numKind(k) { return { qty: "count", price: "money", fee: "money" }[k] || "value"; }
   // Edit Entry: a Count Update's count may be a range or 1.5k, as in the Log form
   _editNum(v, k, label) {
     const ev = this.shadowRoot && this.shadowRoot.getElementById("le_event");
@@ -392,7 +409,7 @@ class IsopodRoomCard extends RoomCardBase {
     }
     return super._editNum(v, k, label);
   }
-  _numLabel(k, label) { return { qty: "How Many", price: "Price" }[k] || label; }
+  _numLabel(k, label) { return { qty: "How Many", price: "Price", fee: "Fees" }[k] || label; }
   // selling, trading or losing more than a counted bin holds is refused (a bin that isn't counted is fine)
   _overCount(name, qty) {
     const b = name ? this._items(I_BINS).find((x) => x.summary === name) : null, c = b ? binCount(parse(b.description)) : { n: null };
@@ -403,6 +420,7 @@ class IsopodRoomCard extends RoomCardBase {
     const b = name ? this._items(I_BINS).find((x) => x.summary === name) : null; if (!b) return "";
     const c = binCount(parse(b.description));
     if (event === "Count Update") { const q = countParse(qty); return q.n != null ? ` · Count Now ${fmtCount(q.n)}` : ""; }
+    if (event === "Bought") return qty > 0 ? ` · Count Now ${fmtCount((c.n || 0) + qty)}` : "";
     if (!["Sold", "Traded", "Loss"].includes(event) || !(qty > 0)) return "";
     return c.n != null ? ` · Count Now ${fmtCount(Math.max(0, c.n - qty))}` : " · Count Not Changed (Not Counted Yet)";
   }
@@ -486,7 +504,8 @@ class IsopodRoomCard extends RoomCardBase {
       const item = { ...l, _d: j, _idx: idx };
       if (j.type === "week") return { item, kind: "week", week: String(j.week || ""), done: Array.isArray(j.done) ? j.done : [], missed: Array.isArray(j.missed) ? j.missed : [] };
       if (j.type === "event") {
-        const price = j.price != null && j.price !== "" ? +String(j.price).replace("$", "") || 0 : 0;
+        const noPrice = j.price == null || String(j.price).trim() === "";
+        const price = noPrice ? 0 : +String(j.price).replace(/[$,]/g, "") || 0;
         const buyer = (j.buyer || (j.event === "Sold" && !j.what && j.note ? String(j.note).split(" (")[0] : "") || "").trim();
         return {
           item, kind: "event",
@@ -500,6 +519,10 @@ class IsopodRoomCard extends RoomCardBase {
           cat: j.cat || "",
           buyer,
           note: j.note || "",
+          noPrice,
+          seller: String(j.seller || "").trim(),
+          platform: String(j.platform || "").trim(),
+          fee: +String(j.fee ?? "").replace(/[$,]/g, "") || 0,
         };
       }
       if (/^Week of\b/i.test(l.summary || "")) return { item, kind: "week-legacy" };
@@ -527,32 +550,29 @@ class IsopodRoomCard extends RoomCardBase {
   _modelRest(bins, parsed, yr) {
     const weeks = parsed.filter((p) => p.kind === "week").sort((x, y) => (x.week < y.week ? 1 : -1));
     const moneyEvs = parsed.filter((p) => (p.kind === "event" || p.kind === "legacy-money") && ["Sold", "Traded", "Bought"].includes(p.event));
-    const moneySales = moneyEvs.filter((e) => e.event === "Sold" || e.event === "Traded").map((e) => ({
-      item: e.item,
-      date: e.date,
-      sortKey: e.sortKey,
-      price: e.price,
-      qty: e.qty,
-      entity: e.species || "General",
-      buyer: e.buyer,
-      cat: e.cat || "Isopods",
-      what: e.what,
-      isTrade: e.event === "Traded",
-    }));
-    const moneySpends = moneyEvs.filter((e) => e.event === "Bought" && e.price > 0).map((e) => ({
-      item: e.item,
-      date: e.date,
-      sortKey: e.sortKey,
-      price: e.price,
-      entity: e.species || "General",
-      cat: e.cat || (e.species ? "Isopods" : "Other"),
-      what: e.what,
-    }));
+    // a bin's name is its "tank"; General (no bin) is no bin
+    const row = (e, sale) => ({
+      item: e.item, date: e.date, sortKey: e.sortKey, price: e.price, qty: e.qty, entity: e.species || "General", noTank: !e.species,
+      cat: e.cat || (sale || e.species ? "Isopods" : "Other"), what: e.what || "", seller: e.seller || "", platform: e.platform || "",
+      ...(sale ? { buyer: e.buyer, isTrade: e.event === "Traded", fee: e.fee || 0 } : {}),
+    });
+    // a trade has no price; a sale or purchase saved without one is listed under Need A Look, not in the totals
+    const moneySales = moneyEvs.filter((e) => (e.event === "Sold" && !e.noPrice) || e.event === "Traded").map((e) => row(e, true));
+    const moneySpends = moneyEvs.filter((e) => e.event === "Bought" && !e.noPrice).map((e) => row(e, false));
+    const moneyUnpriced = moneyEvs.filter((e) => e.noPrice && e.event !== "Traded" && e.kind === "event").map((e) => ({ ...row(e, e.event === "Sold"), sale: e.event === "Sold", noPrice: true }));
+    // a bin's starter price (Add Species, Edit Bin) with no purchase logged for it counts as a purchase on its Added day
+    bins.forEach((bn) => {
+      const d = bn._d, pr = +d.starterPrice;
+      if (!(pr > 0) || moneyEvs.some((e) => e.event === "Bought" && (e.species === bn.summary || MONEY_FOLD(e.what) === MONEY_FOLD(bn.summary)))) return;
+      const date = iAddedIso(d.added) || "";
+      moneySpends.push({ item: { uid: `starter:${bn.uid}`, summary: `${prettyShort(date) || "Undated"} · ${bn.summary} · Starter Culture`, description: "", _d: { starter: true } }, starter: true,
+        date, sortKey: date ? dnum(date) : 0, price: pr, qty: +d.starterSize || 0, entity: bn.summary, noTank: false, cat: "Isopods", what: "Starter Culture", seller: "", platform: "" });
+    });
     const sumYr = (arr) => arr.filter((e) => (e.date || "").startsWith(yr)).reduce((s, e) => s + (+e.price || 0), 0);
     const byCat = {};
     const catSrc = moneySales.length ? moneySales : moneySpends;
     catSrc.filter((e) => (e.date || "").startsWith(yr)).forEach((e) => { const c = e.cat || "Other"; byCat[c] = (byCat[c] || 0) + (+e.price || 0); });
-    return { bins, parsed, weeks, money: { sales: moneySales, spends: moneySpends, yearIn: sumYr(moneySales), yearSpent: sumYr(moneySpends), byCat } };
+    return { bins, parsed, weeks, money: { sales: moneySales, spends: moneySpends, unpriced: moneyUnpriced, yearIn: sumYr(moneySales), yearSpent: sumYr(moneySpends), byCat } };
   }
 
   _weeksHtml(b, weeks) {
@@ -565,21 +585,82 @@ class IsopodRoomCard extends RoomCardBase {
       <div class="muted">${counted ? `Tended ${tended} of the last ${counted} week${counted === 1 ? "" : "s"}.` : "No Weekly History Yet"}</div>`;
   }
 
+  // the names used before in Money, this bin's first (the What box's suggestions)
+  _isoNames(bin) {
+    const m = this._model(), all = [...m.money.sales, ...m.money.spends].filter((e) => e.what && !e.starter).sort((x, y) => (y.sortKey || 0) - (x.sortKey || 0));
+    const pick = bin ? all.filter((e) => e.entity === bin).concat(all.filter((e) => e.entity !== bin)) : all;
+    const seen = new Set(), out = [];
+    pick.forEach((e) => { const n = String(e.what).trim().replace(/\s+/g, " "), k = MONEY_FOLD(n); if (n && !seen.has(k)) { seen.add(k); out.push(n); } });
+    return out;
+  }
+  // words used before on the log (From, Platform), newest first
+  _isoWords(k) {
+    const seen = new Set(), out = [];
+    this._model().parsed.filter((p) => p.kind === "event" && p[k]).sort((x, y) => (y.sortKey || 0) - (x.sortKey || 0))
+      .forEach((p) => { const v = p[k], key = v.toLowerCase(); if (!seen.has(key)) { seen.add(key); out.push(v); } });
+    return out;
+  }
+  _isoPlatforms() { const used = this._isoWords("platform"), seen = new Set(used.map((x) => x.toLowerCase())); return used.concat(window.ARC.MONEY.PLATFORMS.filter((x) => !seen.has(x.toLowerCase()))); }
+  // the category of the newest entry of these events with that name (case and spacing ignored) or, without one, for that bin
+  _lastCat(events, bin, what) {
+    const key = MONEY_FOLD(what);
+    if (!key && !bin) return "";
+    const hit = this._model().parsed.filter((p) => p.kind === "event" && events.includes(p.event) && p.cat && (key ? MONEY_FOLD(p.what) === key : p.species === bin))
+      .sort((x, y) => (y.sortKey || 0) - (x.sortKey || 0))[0];
+    return hit ? hit.cat : "";
+  }
   _purchaseCfg(live) {
     return {
       cats: I_BUY_CATS,
       forLabel: "Bin",
-      forItems: live.map((b) => [b.summary, b.summary]),
+      // a purchase of a species not in the grove yet starts its bin, named from What
+      forItems: live.map((b) => [b.summary, b.summary]).concat([[I_NEW_BIN, "➕ New Bin (Named From What)"]]),
       showQty: true,
       whatPh: "Cork Bark, Moss, Starter Culture",
-      onSubmit: async ({ what, price, cat, forVal, qty, note, date }) => {
+      catFor: (forVal, what) => (forVal === I_NEW_BIN ? "Isopods" : this._lastCat(["Bought"], "", what)),
+      whatNames: (forVal) => this._isoNames(forVal === I_NEW_BIN ? "" : forVal),
+      sellers: () => this._isoWords("seller"),
+      platforms: () => this._isoPlatforms(),
+      onSubmit: async ({ what, price, cat, forVal, qty, note, date, seller, platform }) => {
+        if (qty === 0) { this._refuse("How Many Must Be At Least 1"); return false; }
+        if (forVal === I_NEW_BIN) return this._buyNewBin({ what, price, qty, note, date, seller, platform });
         const d = { event: "Bought", species: forVal || "", what, price, cat };
         if (qty != null) d.quantity = qty;
         if (note) d.note = note;
+        if (seller) d.seller = seller;
+        if (platform) d.platform = platform;
         if (date && date !== todayStr()) d.date = date;
-        return this._logVia("isopod_log", d, "buy", I_LOG);
+        // isopods bought into a bin add to its count
+        const adds = forVal && qty > 0 && (!cat || cat === "Isopods");
+        return this._logVia("isopod_log", d, "buy", I_LOG, adds ? this._countNote(forVal, "Bought", qty) : "");
       },
     };
+  }
+  // Purchase → New Bin: the bin is added (named from What, capitalized), then its purchase is logged into it (the count is
+  // How Many); a purchase that doesn't save takes the new bin back out
+  async _buyNewBin({ what, price, qty, note, date, seller, platform }) {
+    const s = this._state, species = titleName(what);
+    if (!species) { this._refuse("Type The Species In What"); return false; }
+    if (this._items(I_BINS).some((b) => String(b.summary || "").toLowerCase() === species.toLowerCase())) { this._refuse(`${species} Is Already A Bin: Pick It Under For Which Bin`); return false; }
+    if (s.busy) return false;
+    s.busy = "buy"; this._render();
+    try {
+      const res = await this._script("isopod_add", { species });
+      if (!res.ok) { this._toast(`⚠️ Not Added: ${res.error}`); return false; }
+      const d = { event: "Bought", species, what: species, price, cat: "Isopods" };
+      if (qty != null) d.quantity = qty;
+      if (note) d.note = note; if (seller) d.seller = seller; if (platform) d.platform = platform;
+      if (date && date !== todayStr()) d.date = date;
+      const lr = await this._script("isopod_log", d);
+      if (!lr.ok) {
+        let back = false;
+        try { const bi = ((await this._fresh(I_BINS)) || []).find((x) => x.summary === species); if (bi) { await this._hass.callService("todo", "remove_item", { entity_id: I_BINS, item: bi.uid }); back = true; } } catch (e) { back = false; }
+        this._toast(back ? `⚠️ Not Added: The Purchase Didn't Save (${lr.error}). Nothing Changed.` : `⚠️ Added ${species}, But The Purchase Didn't Save (${lr.error})`);
+        return false;
+      }
+      this._toastUndo(`✅ Added ${species} With ${qty ? `${fmtCount(qty)} ` : ""}From The Purchase (${fmtMoney(price)}). Care Research Is Running.`, I_LOG, lr.id, async () => { await this._undoAdd(species); return ""; });
+      return true;
+    } finally { s.busy = null; this._render(); }
   }
   _saleCfg(live) {
     return {
@@ -588,13 +669,21 @@ class IsopodRoomCard extends RoomCardBase {
       forLabel: "Bin",
       forItems: live.map((b) => [b.summary, b.summary]),
       whatPh: "10ct Starter Cup",
-      onSubmit: async ({ isTrade, what, qty, price, buyer, cat, forVal, note, date }) => {
+      fees: true,
+      // the category of the last sale of that name, else of that bin's last sale, else Isopods for a bin
+      catFor: (forVal, what) => this._lastCat(["Sold", "Traded"], "", what) || this._lastCat(["Sold", "Traded"], forVal, "") || (forVal ? "Isopods" : ""),
+      whatNames: (forVal) => this._isoNames(forVal),
+      platforms: () => this._isoPlatforms(),
+      onSubmit: async ({ isTrade, what, qty, price, buyer, cat, forVal, note, date, platform, fee }) => {
+        if (qty === 0) { this._refuse("How Many Must Be At Least 1"); return false; }
         const d = { event: isTrade ? "Traded" : "Sold", species: forVal || "", cat };
         if (what) d.what = what;
         if (qty != null) d.quantity = qty;
         if (price != null) d.price = price;
         if (buyer) d.buyer = buyer;
         if (note) d.note = note;
+        if (platform) d.platform = platform;
+        if (fee) d.fee = fee;
         if (date && date !== todayStr()) d.date = date;
         const over = forVal && qty ? this._overCount(forVal, qty) : ""; if (over) { this._refuse(over); return false; }
         return this._logVia("isopod_log", d, "sale", I_LOG, forVal ? this._countNote(forVal, d.event, qty) : "");
@@ -727,11 +816,13 @@ class IsopodRoomCard extends RoomCardBase {
     const bi = (bins || this._items(I_BINS)).find((x) => x.summary === species);
     if (!bi) { this._toast(`⚠️ Couldn't Undo: ${species} Isn't There`); return; }
     const items = log || this._items(I_LOG);
-    if (IsoLogic.ents(items, species).length) { this._toast(`⚠️ Not Undone: ${species} Has Entries Now. Archive It Instead.`); return; }
+    const ents = IsoLogic.ents(items, species), starter = ents.filter((x) => x.d.event === "Bought" && (x.d.noCount || x.d.what === species));
+    if (ents.length > starter.length) { this._toast(`⚠️ Not Undone: ${species} Has Entries Now. Archive It Instead.`); return; }
     try {
       await this._hass.callService("todo", "remove_item", { entity_id: I_BINS, item: bi.uid });
       const line = items.filter((x) => !parse(x.description).type && String(x.summary || "").includes(` · ${species} · Added`)).pop();
       if (line) await this._hass.callService("todo", "remove_item", { entity_id: I_LOG, item: line.uid });
+      for (const x of starter) { try { await this._hass.callService("todo", "remove_item", { entity_id: I_LOG, item: x.it.uid }); } catch (e) { /* already gone */ } }
       this._toast(`↩️ Undone: ${species} Removed`);
     } catch (e) { this._toast(`⚠️ Couldn't Undo: ${e.message || e}`); }
   }
@@ -785,7 +876,7 @@ class IsopodRoomCard extends RoomCardBase {
     const sz = readNum(sizeRaw, "count", "Starter Size"); if (sz.err) { this._toast(sz.err); return; }
     const pr = readNum(priceRaw, "money", "Starter Price"); if (pr.err) { this._toast(pr.err); return; }
     if (countParse(count).n > 100000) { this._refuse("Rough Count Must Be 0 To 100,000"); return; }
-    const data = { species, count };
+    const data = { species, count: count || (sz.v ? String(sz.v) : "") };
     if (sz.v != null) data.starterSize = sz.v;
     if (pr.v != null) data.starterPrice = pr.v;
     // the form stays open (and keeps what was typed) until Home Assistant answers; a failure leaves it there to fix
@@ -793,7 +884,13 @@ class IsopodRoomCard extends RoomCardBase {
     this._toast(`⏳ Adding ${species}…`);
     let res; try { res = await this._script("isopod_add", data); } finally { s.adding = false; }
     if (res.ok) { if (s.modal === "add") s.modal = null; this._edKey = null; }
-    if (res.ok) this._toastAct(`✅ ${res.summary}`, () => this._undoAdd(species)); else this._toast(`⚠️ Not Added: ${res.error}`);
+    // the starter price is a purchase in Money (How Many = the starter size; the bin's count is the rough count already)
+    let buyNote = "";
+    if (res.ok && pr.v > 0) {
+      const lr = await this._script("isopod_log", { species, event: "Bought", what: "Starter Culture", price: pr.v, cat: "Isopods", no_count: true, ...(sz.v ? { quantity: sz.v } : {}) });
+      buyNote = lr.ok ? ` · ${fmtMoney(pr.v)} In Money` : ` · ⚠️ Starter Price Not In Money: ${lr.error}`;
+    }
+    if (res.ok) this._toastAct(`✅ ${res.summary}${buyNote}`, () => this._undoAdd(species)); else this._toast(`⚠️ Not Added: ${res.error}`);
     this._render();
     return res.ok;
   }
@@ -889,7 +986,9 @@ class IsopodRoomCard extends RoomCardBase {
     const lastWk = lw ? ` Last week: ${lw.done.length} of ${lw.done.length + lw.missed.length} tended.` : "";
     const summary = live.length === 0 ? "The Grove Is Empty For Now" : left === 0 ? `All ${live.length} Colonies Tended 🌿` : `${left} Of ${live.length} Colonies Need Tending`;
 
-    const moneyTile = this._moneyTileHtml({ sales: money.sales, spends: money.spends });
+    const mPref = this._moneyPref(), yr0 = todayStr().slice(0, 4), soldIn = (y) => money.sales.some((e) => String(e.date).startsWith(y));
+    const bigMoney = mPref === "show" || (mPref === "auto" && (soldIn(yr0) || (todayStr().slice(5, 7) === "01" && soldIn(String(+yr0 - 1)))));
+    const moneyTile = this._moneyTileHtml({ sales: money.sales, spends: money.spends, slim: !bigMoney });
 
     const buyCfg = this._purchaseCfg(live);
     const saleCfg = this._saleCfg(live);
@@ -910,9 +1009,13 @@ class IsopodRoomCard extends RoomCardBase {
     } else if (s.modal === "money") {
       modal = this._moneyModalHtml({
         logEid: I_LOG,
-        entityLabel: "Species",
+        entityLabel: "Bin",
         sales: money.sales,
         spends: money.spends,
+        unpriced: money.unpriced,
+        hasSource: true,
+        richItems: true,
+        settingsHtml: `<label class="yrpick">Money On The Main Page<select id="moneypref">${[["auto", "Auto (Big Once Something Is Sold)"], ["show", "Always Big"], ["small", "Always Small"]].map(([k, n]) => `<option value="${k}" ${k === this._moneyPref() ? "selected" : ""}>${n}</option>`).join("")}</select></label>`,
       });
     } else if (b && s.editing === b.summary) {
       modal = this._editBinHtml(b);
@@ -1019,6 +1122,7 @@ class IsopodRoomCard extends RoomCardBase {
       Object.assign(s, { open: el.dataset.open, modal: null, ev: EVENTS[0], confirmDel: null, editing: null, confirmArch: null, editLog: null });
       this._render();
     }));
+    r.getElementById("moneypref")?.addEventListener("change", (e) => this._setMoneyPref(e.target.value));
     r.getElementById("tendall")?.addEventListener("click", this._once("tendall", () => this._tendAll()));
     // Edit Entry: another event shows that event's boxes (drawn again; the boxes both have keep what was typed)
     r.getElementById("le_event")?.addEventListener("change", (e) => { s.leEv = { uid: s.editLog, v: e.target.value }; this._render(); });

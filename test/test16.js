@@ -266,7 +266,10 @@ async function run() {
     toasts.length = 0;
     r.getElementById("addgo").click();
     await tick(30);
-    assert.strictEqual(calls.length, 1);
+    // the add, then its starter price as a purchase in Money (test254)
+    assert.strictEqual(calls.length, 2);
+    assert.strictEqual(calls[1].service, "isopod_log");
+    assert.deepStrictEqual(calls[1].service_data, { species: "Panda King", event: "Bought", what: "Starter Culture", price: 45.5, cat: "Isopods", no_count: true, quantity: 12 });
     assert.strictEqual(calls[0].service, "isopod_add");
     assert.strictEqual(calls[0].return_response, true);
     assert.deepStrictEqual(calls[0].service_data, {
@@ -276,7 +279,7 @@ async function run() {
       starterPrice: 45.5,
     });
     assert.ok(toasts[0].startsWith("⏳"), "Shows ⏳ toast first");
-    assert.strictEqual(toasts[1], "✅ isopod_add done", "Toasts res.summary on success");
+    assert.strictEqual(toasts[1], "✅ isopod_add done · $45.50 In Money", "Toasts res.summary on success");
 
     // _add error toast
     failNext = true;
@@ -297,9 +300,9 @@ async function run() {
     toasts.length = 0;
     r.getElementById("rr").click();
     await tick(30);
-    assert.strictEqual(calls[2].service, "isopod_research");
-    assert.strictEqual(calls[2].return_response, true);
-    assert.deepStrictEqual(calls[2].service_data, { species: "Existing" });
+    const rc = calls.filter((c) => c.service === "isopod_research")[0];
+    assert.strictEqual(rc.return_response, true);
+    assert.deepStrictEqual(rc.service_data, { species: "Existing" });
     assert.ok(toasts[0].startsWith("⏳"), "Research shows ⏳ toast while running");
     assert.strictEqual(toasts[1], "✅ isopod_research done");
 

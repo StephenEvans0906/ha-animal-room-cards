@@ -291,7 +291,7 @@ async function run() {
   iso.getElementById("moneyopen").click(); await tick();
   assert.strictEqual(txt(iso.querySelector(".mtitle")), "Money");
   const iMoneyTxt = await allTabs(iso);
-  for (const h of ["$55", "$18", "Species", "Who", "Sam", "Alex", "In (", "Out ("]) {
+  for (const h of ["$55", "$18", "Bin", "Who", "Sam", "Alex", "In (", "Out ("]) {
     assert.ok(iMoneyTxt.includes(h), `Isopod Money modal missing "${h}"`);
   }
   iso.querySelector('[data-mtab="cat"]').click(); await tick();

@@ -1,6 +1,6 @@
 # Playbook: bring the Reptile and Isopod HA pages up to Siphon's level
 
-**Now on:** Reptile: done (R0–R10, 2026-12-23) · Isopod: Phase I5
+**Now on:** Reptile: done (R0–R10, 2026-12-23) · Isopod: Phase I6
 
 **Scope: everything, unattended.** Stephen asked for the full job, run in the background with no input from him:
 every item below is done, in order, to the end. Nothing here waits for him. Where a choice is needed, the playbook gives
@@ -258,10 +258,10 @@ Existing isopod tests that must stay green: test3, test8, test16, test108.
   I_THEME (chips must not fall back to HA's primary colour). Chromium test like test52.
 
 ### Phase I5: Money parity
-- [ ] Starter price reaches Money; purchases show How Many (`moneySpends` qty).
-- [ ] Purchase of isopods updates the bin count, or starts a New Bin from the purchase.
-- [ ] Sale: bin picker, category follows bin, Platform and Fees; Purchase From (`isopod_log` must accept the fields).
-- [ ] Rich Transactions, `hasSource`, unpriced under Need A Look, "General" treated as no bin, tile size setting.
+- [x] Starter price reaches Money; purchases show How Many (`moneySpends` qty).
+- [x] Purchase of isopods updates the bin count, or starts a New Bin from the purchase.
+- [x] Sale: bin picker, category follows bin, Platform and Fees; Purchase From (`isopod_log` must accept the fields).
+- [x] Rich Transactions, `hasSource`, unpriced under Need A Look, "General" treated as no bin, tile size setting.
 
 ### Phase I6: care schedules and due list
 - [ ] Per-bin schedules: misting (from `mist_schedule`, today only a flag), protein, calcium, leaf litter/substrate
