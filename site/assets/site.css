@@ -174,7 +174,7 @@ table.compare { width: 100%; border-collapse: collapse; }
 /* ---------- final cta ---------- */
 .final { text-align: center; }
 .final .cta-row { justify-content: center; }
-.final img { width: 84px; height: 84px; border-radius: 20px; margin: 0 auto 18px; }
+.final .wrap > img { width: 84px; height: 84px; border-radius: 20px; margin: 0 auto 18px; }
 
 /* ---------- prose pages (help, privacy, changelog, press) ---------- */
 .page-head { padding: clamp(36px, 6vw, 64px) 0 12px; }
@@ -240,3 +240,16 @@ details.faq > div strong, details.faq > div b { color: var(--text); }
 .lost { text-align: center; padding: 90px 0 110px; }
 .lost .big { font-size: clamp(4rem, 16vw, 8rem); font-weight: 900; color: var(--accent); line-height: 1; margin-bottom: 10px; }
 .lost .cta-row { justify-content: center; }
+
+/* the developer's own tanks, under Made By A Fish Keeper */
+.tank-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 26px 0 28px; }
+.tank-strip img { width: 100%; aspect-ratio: 16 / 7; object-fit: cover; border-radius: 14px; border: 1px solid var(--line); background: var(--bg-3); }
+@media (max-width: 480px) { .tank-strip { grid-template-columns: 1fr; } }
+
+/* Share Tank */
+.share-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 40px; align-items: center; }
+.share-text p { font-size: 1.08rem; }
+.share-pics { display: grid; grid-template-columns: 1fr .56fr; gap: 16px; align-items: end; }
+.share-pics img { width: 100%; border-radius: 16px; box-shadow: var(--shadow); border: 1px solid var(--line); }
+@media (max-width: 860px) { .share-wrap { grid-template-columns: 1fr; gap: 24px; } }
+#share { border-top: 1px solid var(--line); }

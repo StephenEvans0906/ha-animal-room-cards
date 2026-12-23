@@ -56,7 +56,7 @@
     <li><a href="#logging">Logging, Undo And Editing</a></li>
     <li><a href="#water">Water Tests And Targets</a></li>
     <li><a href="#livestock">Livestock Counts</a></li>
-    <li><a href="#widget">The Home Screen Widget</a></li>
+    <li><a href="#widget">Home Screen Widgets</a></li>
     <li><a href="#reminders">Phone Reminders</a></li>
     <li><a href="#backup">Backups And Moving To A New Phone</a></li>
     <li><a href="#pro">Siphon Pro</a></li>
@@ -192,21 +192,28 @@
   </div>
 </details>
 
-<h2 id="widget">The Home Screen Widget</h2>
+<h2 id="widget">Home Screen Widgets</h2>
 <details class="faq">
-  <summary>How Do I Add The Widget?</summary>
+  <summary>Which Widgets Are There?</summary>
   <div>
-    <p>Use your phone's own widget picker: on most phones, touch and hold an empty spot on the home screen, tap <b>Widgets</b>, find <b>Siphon</b> and drag <b>Siphon: Due Today</b> onto the screen. It starts at 3 × 2 and can be resized.</p>
+    <p>Four, and you can add each as many times as you like:</p>
+    <ul>
+    <li><b>Siphon: Due Today</b>: today's date, how many things are due (and, with Siphon Pro, how many you've logged from the widget), and one row for each thing due today: water changes, feedings, equipment, doses, water tests, treatments and quarantines ending. Overdue rows say how many days late.</li>
+    <li><b>Siphon: Next Up</b>: the one task that's most overdue, in a single square (or a 2 × 1 strip). When nothing is due it says <b>All Caught Up</b>.</li>
+    <li><b>Siphon: Tank</b>: one tank's last water change and the next one due, any test values out of range, and that tank's tasks for today.</li>
+    <li><b>Siphon: Water Tests</b>: one tank's last water test against its targets, out-of-range values first, with Falling, Rising and Swing warnings. With Siphon Pro it adds that tank's water insights.</li>
+    </ul>
+    <p>All four are free to add. Logging tasks from the widget (on Due Today, Next Up and Tank) and water insights (on Water Tests) come with Siphon Pro. The widgets update whenever you change something in Siphon, and roll over to the new day just after midnight.</p>
   </div>
 </details>
 <details class="faq">
-  <summary>What Does It Show?</summary>
+  <summary>How Do I Add A Widget?</summary>
   <div>
-    <p>Today's date, how many things are due (and, with Siphon Pro, how many you've ticked), and one row for each thing due today: water changes, feedings, equipment, doses, water tests, treatments and quarantines ending. Overdue rows say how many days late. It refreshes every half hour and whenever you change something in Siphon. The widget is free.</p>
+    <p>Use your phone's own widget picker: on most phones, touch and hold an empty spot on the home screen, tap <b>Widgets</b>, find <b>Siphon</b> and drag the one you want onto the screen. All of them can be resized. <b>Tank</b> and <b>Water Tests</b> ask which tank to show when you add them; tap one later if it says <b>Pick A Tank</b> or <b>Tank Not Found</b> (for example after the tank was archived) to choose again.</p>
   </div>
 </details>
 <details class="faq">
-  <summary>How Do I Tick Something Off? (Tap Twice)</summary>
+  <summary>How Do I Log A Task From A Widget? (Tap Twice)</summary>
   <div>
     <p>With Siphon Pro:</p>
     <ol>
@@ -214,14 +221,15 @@
     <li>Tap it again. It says <b>Logged · Tap To Undo</b>.</li>
     <li>Tapped by mistake? Tap it a third time to take it back.</li>
     </ol>
-    <p>Ticks are saved to the tank's log the next time Siphon opens, dated the day you ticked them, and Siphon shows an <span class="ui">Undo</span> message for them. Rows marked › (a water test, a treatment, a quarantine ending) open Siphon instead, because they need more than a tick.</p>
-    <p>On Siphon Free, tapping a row opens Siphon, and the footer <b>Tick These Off With Siphon Pro</b> opens the Siphon Pro sheet.</p>
+    <p>What you log this way is saved to the tank's log the next time Siphon opens, dated the day you tapped it, and Siphon shows an <span class="ui">Undo</span> message for them. Rows marked › (a water test, a treatment, a quarantine ending) open Siphon instead, because they need more than a tick.</p>
+    <p>Next Up and Tank work the same way. On Next Up, a task you just logged stays for a few seconds as <b>Logged</b> (tap to undo) before the next one shows.</p>
+    <p>On Siphon Free, tapping a row opens Siphon, and the footer <b>Tick These Off With Siphon Pro</b> (or the small Pro mark) opens the Siphon Pro sheet. On the one-square Next Up, a tap opens the Siphon Pro sheet.</p>
   </div>
 </details>
 <details class="faq">
   <summary>The Widget Says “Open Siphon”. Why?</summary>
   <div>
-    <p>On a new day, or after the phone has been off for a while, the widget waits for Siphon to work out what's due. Open Siphon once and it fills in again.</p>
+    <p>If Siphon hasn't been opened in a while, a widget may ask you to open it so it can work out what's due. Open Siphon once and it fills in again.</p>
   </div>
 </details>
 
@@ -245,7 +253,7 @@
   <summary>Does Siphon Back Up By Itself?</summary>
   <div>
     <p>Yes. Once a week, when you open the app, Siphon saves an automatic backup on the phone (without photos) and keeps the latest one and the one before it. In <span class="ui">⚙️ Backup &amp; Phone Data</span> you'll find <span class="ui">↩️ Restore Automatic Backup</span>, <span class="ui">↩️ Restore Older Automatic Backup</span> and <span class="ui">📤 Share Automatic Backup</span>.</p>
-    <div class="note warn"><p>The automatic backup stays on the phone, so it won't help if the phone is lost or broken. Share a Full Backup now and then.</p></div>
+    <div class="note warn"><p>The automatic weekly backup stays on the phone, so it won't help if the phone is lost or broken. Share a Full Backup now and then, or turn on Cloud Backup (below).</p></div>
   </div>
 </details>
 <details class="faq">
@@ -257,7 +265,25 @@
     <li>If you bought Siphon Pro, check it shows as unlocked (use the same Google account; <span class="ui">Restore Purchase</span> if it doesn't). On Siphon Free, a backup with more than 3 active tanks is brought in with the extra tanks archived.</li>
     <li>On the welcome screen tap <b>Moving From Another Phone? Restore A Backup</b> (or later: <span class="ui">⚙️ Backup &amp; Phone Data</span>) → <span class="ui">📂 Import File</span>, pick the backup, check the summary of what it found, and tap <span class="ui">Import</span>.</li>
     </ol>
-    <p><span class="ui">📋 Paste Backup</span> works too, if you copied the backup's text instead.</p>
+    <p><span class="ui">📋 Paste Backup</span> works too, if you copied the backup's text instead. If you used Cloud Backup, restore from it instead (below): it's free, even without Siphon Pro.</p>
+  </div>
+</details>
+<details class="faq">
+  <summary>What Is Cloud Backup?</summary>
+  <div>
+    <p>With Siphon Pro, Siphon backs itself up every night (around 3 AM, even with the app closed), and a couple of minutes after you make changes when the last backup is more than 3 hours old, to a place you choose. You'll find it in <span class="ui">⚙️ Backup &amp; Phone Data</span> → <b>Cloud Backup</b>. There's no sign-in: you pick the place in Android's own file picker, and Siphon can only reach that one file or folder.</p>
+    <ul>
+    <li><span class="ui">☁️ Back Up To Google Drive</span> opens Android's save screen: choose <b>Drive</b> there (not Downloads, which stays on the phone), and Siphon makes one backup file, Siphon Backup.json, with your tanks, log and photos, rewritten by each backup. Google Drive keeps earlier versions of it for a while.</li>
+    <li><span class="ui">📁 A Folder</span> uses a folder: on the phone, or in an app such as OneDrive or Nextcloud. Each backup is a new dated file (photos go in their own file, only when they change). Siphon keeps the newest copy from each of the 7 latest days it backed up, and one a week for 4 weeks before that, and tidies up older copies the next time you open it. It only ever removes copies this phone made. A folder on the phone itself won't help if the phone is lost.</li>
+    <li><span class="ui">📄 Existing File</span> uses a backup file that's already there. If it holds a backup with data, Siphon won't write over it until you restore from it or tap <span class="ui">☁️ Back Up Now</span>.</li>
+    </ul>
+    <p>The card shows when the last backup was made and warns you if backups stop working, for example when the file or folder is gone. <span class="ui">☁️ Back Up Now</span> makes a backup straight away, and <span class="ui">📁 Change Place</span> or <span class="ui">Turn Off Cloud Backup</span> change your mind; the backups already made stay where they are.</p>
+  </div>
+</details>
+<details class="faq">
+  <summary>How Do I Restore From Cloud Backup?</summary>
+  <div>
+    <p>Restoring is free, with or without Siphon Pro. Install Siphon on the new phone, open <span class="ui">⚙️ Backup &amp; Phone Data</span> → <b>Cloud Backup</b> → <span class="ui">↩️ Restore From A Backup</span>, choose <b>Backup File</b> (for Google Drive) or <b>Backup Folder</b>, and pick it in the file picker. Siphon lists the backups it finds, newest first, with how many tanks, entries and photos each has. Choose one, check the summary, and tap <span class="ui">Import</span> (it says <span class="ui">Replace Everything</span> if the phone already has data). On Siphon Free, a backup with more than 3 active tanks comes in with the extra tanks archived, never deleted.</p>
   </div>
 </details>
 <details class="faq">
@@ -276,7 +302,7 @@
 <details class="faq">
   <summary>What Happens If I Uninstall?</summary>
   <div>
-    <p>Uninstalling deletes Siphon's data from the phone, so share a Full Backup first. If Android's own backup is turned on, Android may bring the data back when you reinstall, but that's up to Android, so don't rely on it.</p>
+    <p>Uninstalling deletes Siphon's data from the phone, so share a Full Backup first (or check that Cloud Backup made a recent backup). If Android's own backup is turned on, Android may bring the data back when you reinstall, but that's up to Android, so don't rely on it.</p>
   </div>
 </details>
 
@@ -286,7 +312,9 @@
   <div>
     <ul>
     <li>Unlimited tanks (Siphon Free covers 3 active tanks)</li>
-    <li>Ticking tasks off on the home screen widget</li>
+    <li>Cloud Backup: every night and after changes, to Google Drive or a folder you choose (restoring is free)</li>
+    <li>Logging tasks right from the home screen widgets</li>
+    <li>Hiding the small Made With Siphon mark on Share Tank pictures</li>
     <li>Water insights: when your water will need a change</li>
     <li>Phone reminders when something is due</li>
     <li>Past years in Money: Last Year, All Time and the months before this year (Free shows this year and last month)</li>
@@ -344,6 +372,13 @@
     <li><b>Online orders</b>: a purchase can be marked <b>Not Arrived Yet</b>, then Arrived (with any dead on arrival) or cancelled.</li>
     <li><b>Plants</b>: a plant list and tank map, and <span class="ui">✂️ Trim</span> asks which plants.</li>
     </ul>
+  </div>
+</details>
+<details class="faq">
+  <summary>How Do I Share A Picture Of My Tank?</summary>
+  <div>
+    <p>Open the tank and tap <span class="ui">📸 Share Tank</span> (beside <span class="ui">📷 Add Photo</span>). Pick a <b>Layout</b> (Square, Story or Landscape), <b>Colors</b> (Deep Teal, Light, Planted Green or Reef Blue), and under <b>Show</b> and <b>Fun Stats</b> choose what goes on: photo, size, age, style, livestock, plants, equipment, days running, species, born here and water changes. The preview updates as you go. Then <b>Share</b>, or <b>Save To Photos</b> (Android 10 and newer).</p>
+    <p>The picture uses your newest tank photo, or a drawn scene if the tank has none. Water test results and health warnings never go on it. Sharing is free; with Siphon Pro you can hide the small <b>Made With Siphon</b> mark in the corner. Siphon remembers your choices for next time.</p>
   </div>
 </details>
 <details class="faq">
