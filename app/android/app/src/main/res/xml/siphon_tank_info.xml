@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Siphon Tank widget: 2x2, resizable; asks which tank when added (WidgetConfigActivity), and can be changed later -->
+<!-- Siphon Tank widget: 4x2 by default (the tank's photo on the left), 2x2 allowed (the photo behind); asks which tank when added (WidgetConfigActivity), and can be changed later -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:minWidth="110dp"
+    android:minWidth="250dp"
     android:minHeight="110dp"
-    android:targetCellWidth="2"
+    android:targetCellWidth="4"
     android:targetCellHeight="2"
     android:minResizeWidth="110dp"
-    android:minResizeHeight="90dp"
+    android:minResizeHeight="110dp"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_tank"

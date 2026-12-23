@@ -62,9 +62,24 @@ public class SiphonTankWidget extends AppWidgetProvider {
     }
 
     static RemoteViews draw(Context ctx, int id, JSONObject j, WidgetKit.Taps taps, String tankId, int w, int h) {
-        RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_tank);
         boolean pro = WidgetKit.pro(j);
-        float s = WidgetKit.scale(w, h, 170, 170), s2 = Math.min(s, 1.15f), inner = w - 26;
+        // the layout: with the tank's own photo, 4x2 and wider puts it on the left (the braggy one), smaller sizes use it
+        // as the background under a dark gradient; without a photo, the plain card. All three share the same view ids.
+        JSONObject t0 = WidgetKit.state(j) == WidgetKit.READY ? WidgetKit.tank(j, tankId) : null;
+        int layout = R.layout.widget_tank;
+        float inner = w - 26;
+        android.graphics.Bitmap ph = null;
+        if (t0 != null && w >= 250) {
+            float col = (w - 20 - 12);
+            ph = WidgetKit.photo(ctx, t0, col * 0.42f, h - 20, 14);
+            if (ph != null) { layout = R.layout.widget_tank_wide; inner = col * 0.58f - 2; }
+        } else if (t0 != null) {
+            ph = WidgetKit.photo(ctx, t0, w, h, 22);
+            if (ph != null) layout = R.layout.widget_tank_photo;
+        }
+        RemoteViews v = new RemoteViews(ctx.getPackageName(), layout);
+        if (ph != null) v.setImageViewBitmap(R.id.t_photo, ph);
+        float s = WidgetKit.scale(Math.round(inner + 26), h, 170, 170), s2 = Math.min(s, 1.15f);
         v.setTextViewTextSize(R.id.t_name, TypedValue.COMPLEX_UNIT_SP, 16f * s);
         v.setTextViewTextSize(R.id.t_sub, TypedValue.COMPLEX_UNIT_SP, 12f * s2);
         // a redraw is applied onto the views already there: clear what was added and hide every section first
@@ -170,7 +185,7 @@ public class SiphonTankWidget extends AppWidgetProvider {
                 v.setTextViewTextSize(R.id.t_nextwhen, TypedValue.COMPLEX_UNIT_SP, 12f * s2);
             }
             // the stock line when it fits: padding 22, header ~42, pills ~28, the "nothing due" line ~22, the next card ~60
-            float need = 22 + 42 * s + (chips ? 28 : 0) + 22 + (hasNext ? 60 * s : 0) + 22;
+            float need = 22 + 38 * s + (chips ? 28 : 0) + 22 + (hasNext ? 60 * s : 0) + 22;
             if (!stockText.isEmpty() && need <= h) { WidgetKit.show(v, R.id.t_stock, true); v.setTextViewText(R.id.t_stocktext, stockText); }
             return v;
         }
@@ -179,7 +194,7 @@ public class SiphonTankWidget extends AppWidgetProvider {
         WidgetKit.show(v, R.id.t_rows, true);
         boolean freeFoot = !pro;
         float rowH = 41 * s2;
-        float room = h - 22 - 42 * s - (chips ? 28 : 0) - (freeFoot ? 20 : 0);
+        float room = h - 22 - 38 * s - (chips ? 28 : 0) - (freeFoot ? 20 : 0);
         int fit = Math.max(1, (int) (room / rowH));
         if (rows.size() > fit && !freeFoot) fit = Math.max(1, (int) ((room - 20) / rowH)); // room for "+N More"
         int n = Math.min(fit, rows.size()), left = 0;
@@ -188,7 +203,7 @@ public class SiphonTankWidget extends AppWidgetProvider {
         for (int i = 0; i < n; i++) v.addView(R.id.t_rows, row(ctx, id, rows.get(i), pro, taps, i == n - 1, inner - (icons ? 34 : 0) - (pro ? 28 : 0), s, icons));
         String foot = "";
         float fs = 11.5f * s2;
-        if (!pro) foot = WidgetKit.pick(ctx, fs, inner, false, "Tick These Off With Siphon Pro", "Tick Off With Siphon Pro", "Siphon Pro");
+        if (!pro) foot = WidgetKit.pick(ctx, fs, inner, false, "Log These From Here With Siphon Pro", "Log From Here With Siphon Pro", "Log With Siphon Pro", "Siphon Pro");
         else if (rows.size() > n) foot = WidgetKit.pick(ctx, fs, inner, false, "+" + (rows.size() - n) + " More · Open Siphon", "+" + (rows.size() - n) + " More");
         else if (left == 0) foot = "All Done ✓";
         else if (!stockText.isEmpty() && room - n * rowH >= 22) { WidgetKit.show(v, R.id.t_stock, true); v.setTextViewText(R.id.t_stocktext, stockText); }

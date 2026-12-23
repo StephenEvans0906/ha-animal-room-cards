@@ -62,10 +62,12 @@ public class SiphonWaterWidget extends AppWidgetProvider {
     }
 
     static RemoteViews draw(Context ctx, int id, JSONObject j, String tankId, int w, int h) {
-        RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_water);
+        // a one-row widget (4x1 by default) is a strip: the tank and one fact on a line, then a row of value tiles
+        boolean strip = h < 120;
+        RemoteViews v = new RemoteViews(ctx.getPackageName(), strip ? R.layout.widget_water_strip : R.layout.widget_water);
         boolean pro = WidgetKit.pro(j);
-        float s = WidgetKit.scale(w, h, 180, 170), s2 = Math.min(s, 1.15f), inner = w - 26;
-        v.setTextViewTextSize(R.id.w_name, TypedValue.COMPLEX_UNIT_SP, 16f * s);
+        float s = strip ? 1f : WidgetKit.scale(w, h, 180, 170), s2 = Math.min(s, 1.15f), inner = w - (strip ? 23 : 26);
+        v.setTextViewTextSize(R.id.w_name, TypedValue.COMPLEX_UNIT_SP, (strip ? 14f : 16f) * s);
         v.setTextViewTextSize(R.id.w_sub, TypedValue.COMPLEX_UNIT_SP, 12f * s2);
         v.removeAllViews(R.id.w_grid);
         v.removeAllViews(R.id.w_notes);
@@ -111,6 +113,7 @@ public class SiphonWaterWidget extends AppWidgetProvider {
         if (at >= 0) sub.setSpan(new ForegroundColorSpan(WidgetKit.AMBER), at, at + 8, 0);
         v.setTextViewText(R.id.w_sub, sub);
 
+        if (strip) return strip(ctx, v, id, t, tid, today, testDue, inner, s);
         // the values: out of range first (they matter most when the space runs out), then the rest in the tank's order
         JSONArray tests = t.optJSONArray("tests");
         List<JSONObject> vals = new ArrayList<>(), rest = new ArrayList<>();
@@ -137,7 +140,7 @@ public class SiphonWaterWidget extends AppWidgetProvider {
         // the space, from the drawn sizes: padding 22, header ~38dp, margins 11, footer ~19; a tile row 64dp (50 without
         // the range line), a warning 22dp, an insight 38dp. One row of tiles always shows (compact when that's what fits),
         // then at least one warning, then more rows, more warnings and (Pro) insights as the height allows.
-        int cols = w >= 300 ? 4 : w >= 200 ? 3 : 2;
+        int cols = w >= 340 ? 5 : w >= 300 ? 4 : w >= 200 ? 3 : 2;
         int avail = Math.round(h - 22 - 38 * s - 11 - 19);
         int minWarn = warnN > 0 ? 1 : 0, rowFull = Math.round(64 * s2), rowSmall = Math.round(50 * s2);
         int needRows = (vals.size() + cols - 1) / cols;
@@ -163,20 +166,29 @@ public class SiphonWaterWidget extends AppWidgetProvider {
             nv.setTextViewTextSize(R.id.o_text, TypedValue.COMPLEX_UNIT_SP, WidgetKit.sizeToFit(ctx, x.optString("text"), 12.5f, 10f, inner - 22, true));
             v.addView(R.id.w_notes, nv);
         }
+        // Pro insights: two lines when there's room, else one (the footer gives way so a 4x2 always has its insight line)
         int insShown = 0;
-        if (pro) for (int i = 0; i < insN && used + 38 <= avail; i++) {
+        boolean footGone = false;
+        if (pro) for (int i = 0; i < insN; i++) {
             JSONObject x = ins.optJSONObject(i); if (x == null) continue;
             float nr = inner - 22;
+            boolean two = used + 38 <= avail, one = !two && insShown == 0 && used + 22 <= avail + 19;
+            if (!two && !one) break;
             String ti = WidgetKit.pick(ctx, 12.5f, nr, true, WidgetKit.str(x, "title"), WidgetKit.str(x, "titleShort"));
-            String su = WidgetKit.pick(ctx, 11f, nr, false, WidgetKit.str(x, "sub"), WidgetKit.str(x, "subShort"));
-            v.addView(R.id.w_notes, note(ctx, R.drawable.ic_w_bulb, ti, su, WidgetKit.TEAL));
-            used += 38; insShown++;
+            if (!WidgetKit.fits(ctx, ti, 10f, nr, true)) break; // too narrow to say it whole: left for the app ("+1 More")
+            String su = two ? WidgetKit.pick(ctx, 11f, nr, false, WidgetKit.str(x, "sub"), WidgetKit.str(x, "subShort")) : null;
+            RemoteViews nv = note(ctx, R.drawable.ic_w_bulb, ti, su, WidgetKit.TEAL);
+            nv.setTextViewTextSize(R.id.o_text, TypedValue.COMPLEX_UNIT_SP, WidgetKit.sizeToFit(ctx, ti, 12.5f, 10f, nr, true));
+            v.addView(R.id.w_notes, nv);
+            used += two ? 38 : 22; insShown++;
+            if (one && used > avail) footGone = true;
         }
         if (warnShown + insShown > 0) WidgetKit.show(v, R.id.w_notes, true);
         String foot;
         int hidden = vals.size() - cells, hiddenNotes = (warnN - warnShown) + (pro ? insN - insShown : 0);
         float fs = 11.5f * s2;
-        if (freeFoot) foot = insAll > 0
+        if (footGone) foot = "";
+        else if (freeFoot) foot = insAll > 0
             ? WidgetKit.pick(ctx, fs, inner, false, insAll + " Water Insight" + (insAll > 1 ? "s" : "") + " With Siphon Pro", insAll + " Insight" + (insAll > 1 ? "s" : "") + " With Siphon Pro", "Insights: Siphon Pro")
             : WidgetKit.pick(ctx, fs, inner, false, "Water Insights With Siphon Pro", "Insights With Siphon Pro", "Siphon Pro");
         else if (hidden > 0 || hiddenNotes > 0) {
@@ -187,6 +199,48 @@ public class SiphonWaterWidget extends AppWidgetProvider {
         WidgetKit.text(v, R.id.w_foot, foot);
         v.setTextColor(R.id.w_foot, freeFoot ? WidgetKit.AMBER : WidgetKit.MUTED);
         v.setOnClickPendingIntent(R.id.w_foot, freeFoot ? WidgetKit.openPro(ctx) : "Log A Test ›".equals(foot) ? WidgetKit.openTank(ctx, id, tid, "test") : WidgetKit.openTank(ctx, id, tid, "tank"));
+        return v;
+    }
+
+    /**
+     * The 4x1 strip: "Blue Dreams  Tested 2d Ago · KH Falling" (the warning in amber) over one row of compact tiles,
+     * out-of-range values first, as many as fit (about 68dp each). No tests yet: "No Tests Yet" and Log First Test.
+     */
+    static RemoteViews strip(Context ctx, RemoteViews v, int id, JSONObject t, String tid, String today, boolean testDue, float inner, float s) {
+        String name = t.optString("name", "Tank"), shortName = WidgetKit.str(t, "short");
+        JSONArray tests = t.optJSONArray("tests"), warn = t.optJSONArray("warn");
+        List<JSONObject> vals = new ArrayList<>(), rest = new ArrayList<>();
+        if (tests != null) for (int i = 0; i < tests.length(); i++) {
+            JSONObject x = tests.optJSONObject(i); if (x == null) continue;
+            String out = x.isNull("out") ? "" : x.optString("out", "");
+            ("hi".equals(out) || "lo".equals(out) ? vals : rest).add(x);
+        }
+        vals.addAll(rest);
+        String nm = WidgetKit.pick(ctx, 14f, inner * 0.5f, true, name, shortName.isEmpty() ? name : shortName);
+        v.setTextViewText(R.id.w_name, nm);
+        float subRoom = inner - 22 - 8 - (WidgetKit.fits(ctx, nm, 14f, 600, true) ? SiphonTankWidget.width(ctx, nm, 14f) : 0);
+        Integer since = WidgetKit.between(WidgetKit.str(t, "lastTest"), today);
+        String tested = since == null ? "No Tests Yet" : "Tested " + WidgetKit.ago(since);
+        int warnN = warn == null ? 0 : warn.length();
+        String alert = testDue ? "Test Due" : warnN == 1 && warn.optJSONObject(0) != null ? warn.optJSONObject(0).optString("text") : warnN > 1 ? warnN + " Warnings" : "";
+        String subText = WidgetKit.pick(ctx, 12f, subRoom, false, alert.isEmpty() ? tested : tested + " · " + alert, alert.isEmpty() ? tested : alert, since == null ? "" : WidgetKit.ago(since));
+        SpannableStringBuilder sb = new SpannableStringBuilder(subText);
+        if (!alert.isEmpty() && subText.contains(alert)) sb.setSpan(new ForegroundColorSpan(WidgetKit.AMBER), subText.indexOf(alert), subText.indexOf(alert) + alert.length(), 0);
+        v.setTextViewText(R.id.w_sub, sb);
+        if (vals.isEmpty()) {
+            WidgetKit.show(v, R.id.w_empty, true);
+            v.setTextViewText(R.id.w_emptytitle, since == null ? "" : "No Values In The Last Test");
+            WidgetKit.show(v, R.id.w_emptytitle, false);
+            v.setTextViewText(R.id.w_emptybtn, WidgetKit.pick(ctx, 13f, inner, true, "Log First Test", "Log A Test"));
+            v.setOnClickPendingIntent(R.id.w_emptybtn, WidgetKit.openTank(ctx, id, tid, "test"));
+            return v;
+        }
+        int cols = Math.max(2, Math.min(6, (int) ((inner + 6) / 68)));
+        cols = Math.min(cols, vals.size());
+        RemoteViews line = new RemoteViews(ctx.getPackageName(), R.layout.widget_cells_row);
+        for (int c = 0; c < cols; c++) line.addView(R.id.g_row, cell(ctx, vals.get(c), true, s, (inner + 6) / cols - 21));
+        v.addView(R.id.w_grid, line);
+        WidgetKit.show(v, R.id.w_grid, true);
         return v;
     }
 

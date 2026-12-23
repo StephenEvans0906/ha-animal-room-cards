@@ -286,6 +286,45 @@ final class WidgetKit {
         return new SimpleDateFormat(n < 7 ? "EEE" : "MMM d", Locale.getDefault()).format(d);
     }
 
+    // ---- the tank's own photo (written by the app to widget/photo_<id>.jpg; see app.js widgetPhotos) ----
+    /**
+     * The photo cropped to fill wDp x hDp (centre crop) with rounded corners, at most ~560 px on its long side so a
+     * widget's bitmaps stay small; null when the tank has none or it can't be read.
+     */
+    static android.graphics.Bitmap photo(Context ctx, JSONObject t, float wDp, float hDp, float radiusDp) {
+        String rel = str(t, "photo");
+        if (rel.isEmpty() || !rel.startsWith("widget/photo_") || rel.contains("..") || wDp < 8 || hDp < 8) return null;
+        try {
+            java.io.File f = new java.io.File(ctx.getFilesDir(), rel);
+            if (!f.exists()) return null;
+            float dens = ctx.getResources().getDisplayMetrics().density, k = Math.min(1f, 560f / (Math.max(wDp, hDp) * dens));
+            int outW = Math.max(8, Math.round(wDp * dens * k)), outH = Math.max(8, Math.round(hDp * dens * k));
+            android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            android.graphics.BitmapFactory.decodeFile(f.getPath(), o);
+            if (o.outWidth <= 0 || o.outHeight <= 0) return null;
+            int sample = 1;
+            while (o.outWidth / (sample * 2) >= outW && o.outHeight / (sample * 2) >= outH) sample *= 2;
+            o = new android.graphics.BitmapFactory.Options();
+            o.inSampleSize = sample;
+            android.graphics.Bitmap src = android.graphics.BitmapFactory.decodeFile(f.getPath(), o);
+            if (src == null) return null;
+            // centre crop to the space's shape
+            float sw = src.getWidth(), sh = src.getHeight(), want = outW / (float) outH;
+            float cw = sw / sh > want ? sh * want : sw, ch = sw / sh > want ? sh : sw / want;
+            android.graphics.Rect from = new android.graphics.Rect(Math.round((sw - cw) / 2), Math.round((sh - ch) / 2), Math.round((sw + cw) / 2), Math.round((sh + ch) / 2));
+            android.graphics.Bitmap out = android.graphics.Bitmap.createBitmap(outW, outH, android.graphics.Bitmap.Config.ARGB_8888);
+            android.graphics.Canvas c = new android.graphics.Canvas(out);
+            android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG | android.graphics.Paint.FILTER_BITMAP_FLAG);
+            float r = radiusDp * dens * k;
+            c.drawRoundRect(new android.graphics.RectF(0, 0, outW, outH), r, r, p);
+            p.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_IN));
+            c.drawBitmap(src, from, new android.graphics.Rect(0, 0, outW, outH), p);
+            src.recycle();
+            return out;
+        } catch (Throwable e) { return null; } // (out of memory included: the widget draws without the photo)
+    }
+
     // ---- redraws ----
     /** Redraws every Siphon widget of every kind. */
     static void updateEverything(Context ctx) {

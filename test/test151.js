@@ -25,7 +25,7 @@ for (const [cls, info] of [["SiphonWidget", "siphon_widget_info"], ["SiphonNextU
   assert.ok(lay && fs.existsSync(path.join(M, `res/layout/${lay}.xml`)), `${info}: its layout`);
 }
 for (const n of ["widget_nextup_name", "widget_tank_name", "widget_water_name"]) assert.ok(read("res/values/strings.xml").includes(`name="${n}"`), n);
-assert.ok(/targetCellWidth="1"[\s\S]*targetCellHeight="1"/.test(read("res/xml/siphon_nextup_info.xml")), "Next Up starts 1x1");
+assert.ok(/targetCellWidth="2"[\s\S]*targetCellHeight="1"/.test(read("res/xml/siphon_nextup_info.xml")) && /minResizeWidth="40dp"/.test(read("res/xml/siphon_nextup_info.xml")), "Next Up starts 2x1, and goes down to 1x1 (test153 has every default)");
 for (const f of ["siphon_tank_info", "siphon_water_info"]) {
   const x = read(`res/xml/${f}.xml`);
   assert.ok(/android:configure="io\.github\.stephenevans0906\.fishroom\.WidgetConfigActivity"/.test(x) && /widgetFeatures="reconfigurable"/.test(x), `${f}: asks for a tank, and can be changed later`);

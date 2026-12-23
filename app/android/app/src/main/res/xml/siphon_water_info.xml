@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Siphon Water widget: 2x2 or 3x2, resizable; asks which tank when added (WidgetConfigActivity), and can be changed later -->
+<!-- Siphon Water widget: a 4x1 strip of values by default, 4x2 adds warnings and insights, 2x2 a grid of tiles; asks which tank when added (WidgetConfigActivity), and can be changed later -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:minWidth="110dp"
-    android:minHeight="110dp"
-    android:targetCellWidth="3"
-    android:targetCellHeight="2"
+    android:minWidth="250dp"
+    android:minHeight="40dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="1"
     android:minResizeWidth="110dp"
-    android:minResizeHeight="90dp"
+    android:minResizeHeight="40dp"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_water"

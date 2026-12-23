@@ -186,3 +186,20 @@ For Stephen to review. Newest at the bottom. Format: date · card · phase · wh
 - 2026-12-23 · Play launch prep · Countries: United States only for both the closed test and production (Stephen's brief). Content rating: share-sheet exports and the tank card image are not "users interact or exchange content" (no in-app user-to-user features), so No.
 - 2026-12-23 · Play launch prep · Tester feedback goes through a Google Form plus the in-app Send Feedback email; the 14-day plan posts to the Google Group every 1–2 days (posts in docs/launch/testers.md). Why: Group posts reach everyone with one email and keep testers opening the app, which Google's production application asks about.
 - 2026-12-23 · Website · W7 · No "tick" anywhere on the site (Stephen's wording, 0bf99d7): the widget screenshot's alt text and press caption say "Log Today's Tasks From Your Home Screen" (the image's own baked-in caption still says "Tick Off Today…": store-shots.js isn't this job's file, reported to the parent), Help names the widget footer "the Siphon Pro line at the bottom of the widget" instead of quoting "Tick These Off With Siphon Pro", and the older What's New line is reworded. test172 now fails on "tick" in any page's text, alt or aria-label. The press kit's descriptions follow the updated store listing (headings now Title Case there; the generator reads them either way).
+- 2026-12-23 · Widgets (Siphon Pro) · Round 3 · Default and allowed sizes re-evaluated so every widget uses the full width of a 4-column grid (they landed at 1x1 / 2x2 / 3x2 and truncated or floated). Picker previews redrawn at the new defaults; descriptions say what they show. "Tick" is gone from every widget string ("Log These From Here With Siphon Pro"). Screenshots of every size (Playwright recreation, light and dark wallpaper): `docs/playbook/widget-sizes/4-column.jpg` (Samsung 4x5) and `docs/playbook/widget-sizes/5-column.jpg` (Samsung 5x5); Pixel 4x5 is checked by `node app/scripts/widget-previews.js --sheet out.png` too. Every line fits whole at every size.
+
+  | Widget | Size | What shows |
+  |---|---|---|
+  | Today | 4x2 (default) | Header (Today, date, Due / Done), today's rows: task (wraps to 2 lines), amount · tank (shortens first), "6d Late" (never cut), round check (Pro) |
+  | Today | 3x2 (smallest) | Same rows, narrower; the header drops "· 1 Done" or shortens the date when needed |
+  | Today | 4x3, 4x4 | More rows (the list scrolls) |
+  | Next Up | 2x1 (default) | Kind icon, "Next Up · +2", the task (shorter form when needed), tank · "11d Late", check (Pro) or Pro pill (Free) |
+  | Next Up | 1x1 | Short kind ("Test") with its icon, a big "11d" in amber / red, the tank's short name |
+  | Tank | 4x2 (default) | The tank's own photo on the left (rounded); name, one water change fact, value pills, then today's tasks (Pro: tap twice to log) or Nothing Due Today + the next task card; stock line when there's room |
+  | Tank | 4x2, no photo | The same on the plain card, full width |
+  | Tank | 2x2 | The photo behind under a dark gradient (plain card without one); same content, narrower; 5-column grids drop the row icons |
+  | Tank | 4x3 | Photo left, more rows, the stock line |
+  | Water | 4x1 (default) | Strip: tank name + "Tested 2d Ago · Test Due / KH Falling" on one line, then a row of 4-5 value tiles coloured by target (out of range first); no tests: Log First Test |
+  | Water | 4x2 | Header, a row of 5 tiles with targets, a warning, the Pro insight on one line (the footer gives way); Free: "N Insights With Siphon Pro" |
+  | Water | 2x2 | 2x2 tiles, a warning, footer (+N More / Free upsell); no tests: icon, No Tests Yet, Log First Test |
+- 2026-12-23 · Widgets (Siphon Pro) · Round 3 · The tank's photo: the app copies the newest photo of each live tank (first 24), made 640 px on its long side, to `widget/photo_<id>.jpg` when it changes; the widget centre-crops and rounds it per size (at most ~560 px). Only image data: URLs are copied. A photo added in the app shows on the widget at the next change or when Siphon is opened again (the app doesn't redraw the widget on the photo save itself).

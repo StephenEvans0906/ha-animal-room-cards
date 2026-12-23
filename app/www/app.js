@@ -775,11 +775,44 @@
     // Pro only). Old fields stay as they were, so an older widget still reads the file.
     let tanks = [];
     try { if (card.widgetTanks) tanks = card.widgetTanks().slice(0, 300); } catch (e) { tanks = []; }
+    try { await widgetPhotos(tanks); } catch (e) {} // a photo that can't be copied just leaves that tank without one
     try {
       await P.Filesystem.writeFile({ path: "widget/widget.json", directory: "DATA", encoding: "utf8", recursive: true, data: JSON.stringify({ v: 2, made: Date.now(), pro, until, days, rowsFor: ymdOf(new Date()), rows, tanks }) });
       if (P.SiphonWidget && P.SiphonWidget.refresh) await P.SiphonWidget.refresh();
       return true;
     } catch (e) { return false; } // the widget keeps its last list; nothing the person did failed
+  }
+  // The Tank widget shows the tank's own photo (test153): the newest one of each live tank (photos stay on this phone,
+  // in IndexedDB) is copied, made smaller (640 px on its long side), to widget/photo_<id>.jpg, and the tank's entry
+  // gets photo (that path) and photoAt. A copy is written again only when the newest photo changes.
+  const widgetPhotoAt = {};
+  async function widgetShrink(data) {
+    // an image the WebView can decode is made smaller; anything else is copied as it is (when it isn't huge)
+    try {
+      if (typeof window.createImageBitmap === "function") {
+        const blob = await (await fetch(data)).blob(), bmp = await window.createImageBitmap(blob);
+        const k = Math.min(1, 640 / Math.max(bmp.width, bmp.height)), cv = document.createElement("canvas");
+        cv.width = Math.max(1, Math.round(bmp.width * k)); cv.height = Math.max(1, Math.round(bmp.height * k));
+        const g = cv.getContext("2d"); if (g) { g.drawImage(bmp, 0, 0, cv.width, cv.height); return cv.toDataURL("image/jpeg", 0.82); }
+      }
+    } catch (e) { /* the original below */ }
+    return data.length < 1500000 ? data : null;
+  }
+  async function widgetPhotos(tanks) {
+    const PH = window.ARC && window.ARC.photos;
+    if (!PH || !PH.available || !PH.available()) return;
+    for (const t of tanks.slice(0, 24)) {
+      let list = null; try { list = await PH.list(PH.tankKey(t.id)); } catch (e) { list = null; }
+      const top = Array.isArray(list) ? list.slice().sort((a, b) => (+b.at || 0) - (+a.at || 0))[0] : null;
+      if (!top || typeof top.data !== "string" || !/^data:image\/(jpeg|png|webp|gif);base64,/.test(top.data)) continue;
+      const file = `widget/photo_${String(t.id).replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 60)}.jpg`;
+      if (widgetPhotoAt[file] !== top.at) {
+        const small = await widgetShrink(top.data); if (!small) continue;
+        await P.Filesystem.writeFile({ path: file, directory: "DATA", recursive: true, data: small.slice(small.indexOf(",") + 1) });
+        widgetPhotoAt[file] = top.at;
+      }
+      t.photo = file; t.photoAt = +top.at || 0;
+    }
   }
   // Rows ticked on the widget (Pro) are logged here when Siphon opens or comes back, with the date they were ticked,
   // the same entries the tank's buttons make, and one toast with Undo. A water test row opens that tank's test form.

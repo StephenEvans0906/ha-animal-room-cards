@@ -154,7 +154,7 @@ public class SiphonWidget extends AppWidgetProvider {
                 list = true;
                 int done = rows.size() - left;
                 count = left == 0 ? "All Done ✓" : left + " Due" + (done > 0 ? " · " + done + " Done" : "");
-                if (!pro) foot = "Tick These Off With Siphon Pro";
+                if (!pro) foot = WidgetKit.pick(ctx, 12f, WidgetKit.widthDp(AppWidgetManager.getInstance(ctx), widgetId, 260) - 30, false, "Log These From Here With Siphon Pro", "Log From Here With Siphon Pro", "Log With Siphon Pro");
             }
             if (foot.isEmpty()) {
                 int t = 0;
@@ -192,7 +192,7 @@ public class SiphonWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.w_head, pi);
         v.setOnClickPendingIntent(R.id.w_msg, pi);
         if (list && !pro) {
-            // Siphon Free: "Tick These Off With Siphon Pro" opens the Siphon Pro sheet
+            // Siphon Free: "Log These From Here With Siphon Pro" opens the Siphon Pro sheet
             // (WidgetKit.openPro: the same as putExtra("pro", true) on WidgetTapActivity)
             v.setOnClickPendingIntent(R.id.w_foot, WidgetKit.openPro(ctx));
         } else v.setOnClickPendingIntent(R.id.w_foot, pi);

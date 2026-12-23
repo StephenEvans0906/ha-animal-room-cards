@@ -7,9 +7,9 @@
     <string name="widget_name">Siphon: Due Today</string>
     <string name="widget_desc">What\'s due today across your tanks. With Siphon Pro, tap a task twice to log it.</string>
     <string name="widget_nextup_name">Siphon: Next Up</string>
-    <string name="widget_nextup_desc">The one task most overdue, at a glance. With Siphon Pro, tap it twice to log it.</string>
+    <string name="widget_nextup_desc">The one task most overdue, with how late it is. With Siphon Pro, tap it twice to log it.</string>
     <string name="widget_tank_name">Siphon: Tank</string>
-    <string name="widget_tank_desc">One tank: its last water change, the next one due, test values out of range and today\'s tasks. With Siphon Pro, tick them off.</string>
+    <string name="widget_tank_desc">Your tank with its own photo: what\'s next, the latest test values and its livestock. With Siphon Pro, log today\'s tasks from here.</string>
     <string name="widget_water_name">Siphon: Water Tests</string>
-    <string name="widget_water_desc">One tank\'s last water test against its targets, with Falling and Swing warnings. Siphon Pro adds water insights.</string>
+    <string name="widget_water_desc">One tank\'s latest water test as a strip of values, coloured against their targets, with Falling and Swing warnings. Siphon Pro adds water insights.</string>
 </resources>

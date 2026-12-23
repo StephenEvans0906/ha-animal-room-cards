@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- over a tank photo (Tank widget 2x2): deep teal, darker at the top (the name) and much darker at the bottom (the
+     tasks), so white and teal text reads on any photo -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:type="linear" android:angle="270" android:startColor="#B30B171D" android:centerColor="#730B171D" android:endColor="#F20B171D" />
+    <corners android:radius="@dimen/siphon_widget_radius" />
+</shape>

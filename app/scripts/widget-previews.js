@@ -15,10 +15,12 @@ for (const n of ["wc", "feed", "gear", "dose", "test", "treat", "quar", "task", 
 
 // home screen grids (cell sizes in dp as the launchers report them, portrait)
 const GRIDS = {
-  "Samsung 4x5": { "1x1": [84, 96], "2x1": [180, 96], "2x2": [180, 196], "3x2": [276, 196] },
-  "Samsung 5x5": { "1x1": [70, 88], "2x1": [152, 88], "2x2": [152, 180], "3x2": [236, 180] },
-  "Pixel 4x5": { "1x1": [90, 110], "2x1": [192, 110], "2x2": [192, 232], "3x2": [294, 232] },
+  "Samsung 4x5": { "1x1": [84, 96], "2x1": [180, 96], "4x1": [372, 96], "2x2": [180, 196], "3x2": [276, 196], "4x2": [372, 196], "4x3": [372, 296] },
+  "Samsung 5x5": { "1x1": [70, 88], "2x1": [152, 88], "4x1": [316, 88], "2x2": [152, 180], "3x2": [236, 180], "4x2": [316, 180], "4x3": [316, 272] },
+  "Pixel 4x5": { "1x1": [90, 110], "2x1": [192, 110], "4x1": [396, 110], "2x2": [192, 232], "3x2": [294, 232], "4x2": [396, 232], "4x3": [396, 354] },
 };
+// Stephen's own tank photo (store/photos) stands in for a tank's photo
+const PHOTO = "data:image/jpeg;base64," + fs.readFileSync(path.join(__dirname, "../../store/photos/1-betta-planted.jpg")).toString("base64");
 
 // sample data: Stephen's tanks from the build 135 screenshot, and the states each widget has
 const ROWS = [
@@ -28,9 +30,9 @@ const ROWS = [
   { key: "gear|bd|f", tank: "bd", kind: "gear", title: "Clean Canister Filter", name: "Clean Canister Filter", amt: "", sub: "Blue Dreams", tankShort: "Blue", kindLabel: "Gear", short: "Canister Filter", late: 2 },
 ];
 const TANKS = {
-  ar: { id: "ar", name: "African River", short: "African", wcDays: 0, lastWc: -5, nextWc: null, lastTest: -3, next: { kind: "test", what: "Water Test", date: 3 }, stock: { species: 4, count: 23 },
+  ar: { id: "ar", name: "African River", short: "African", photo: true, wcDays: 0, lastWc: -5, nextWc: null, lastTest: -3, next: { kind: "test", what: "Water Test", date: 3 }, stock: { species: 4, count: 23 },
     tests: [{ name: "pH", v: "7.2", unit: "", range: "6.5–7.8", out: "" }, { name: "KH", v: "5", unit: "dKH", range: "3–8 dKH", out: "" }, { name: "Nitrate", v: "10", unit: "ppm", range: "≤ 20 ppm", out: "" }, { name: "Temp", v: "77", unit: "°F", range: "74–80°F", out: "" }], warn: [], insights: [], insightN: 0 },
-  bd: { id: "bd", name: "Blue Dreams", short: "Blue", wcDays: 7, lastWc: -13, nextWc: -6, lastTest: -2, next: null, stock: { species: 2, count: 31 },
+  bd: { id: "bd", name: "Blue Dreams", short: "Blue", photo: true, wcDays: 7, lastWc: -13, nextWc: -6, lastTest: -2, next: null, stock: { species: 2, count: 31 },
     tests: [{ name: "pH", v: "8.4", unit: "", range: "6.5–7.8", out: "hi" }, { name: "Nitrate", v: "40", unit: "ppm", range: "≤ 20 ppm", out: "hi" }, { name: "Ammonia", v: "0", unit: "ppm", range: "≤ 0.25 ppm", out: "" }, { name: "Temp", v: "77", unit: "°F", range: "74–80°F", out: "" }, { name: "KH", v: "3", unit: "dKH", range: "3–8 dKH", out: "" }, { name: "GH", v: "8", unit: "dGH", range: "", out: null }],
     warn: [{ kind: "fall", text: "KH Falling" }, { kind: "swing", text: "pH Swung +1.2" }], insights: [{ title: "Nitrate Up About 3.1 ppm A Day", sub: "Over 20 ppm: A Water Change Brings It Down", titleShort: "Nitrate +3.1 ppm A Day", subShort: "Over 20 ppm: Change Water" }], insightN: 1 },
   du: { id: "du", name: "Dutch", short: "Dutch", wcDays: 7, lastWc: -2, nextWc: 5, lastTest: null, next: { kind: "wc", what: "Water Change", date: 5 }, stock: { species: 6, count: null }, tests: [], warn: [], insights: [], insightN: 0 },
@@ -100,7 +102,9 @@ function today(rows, w, h) {
 }
 
 function tank(t, rows, w, h, pro) {
-  const s = scale(w, h, 170, 170), s2 = Math.min(s, 1.15), inner = w - 26;
+  // with the tank's photo: 4x2 and wider puts it on the left, smaller sizes put it behind under a dark gradient
+  const wide = t.photo && w >= 250, behind = t.photo && !wide, col = w - 32;
+  const inner = wide ? col * 0.58 - 2 : w - 26, s = scale(Math.round(inner + 26), h, 170, 170), s2 = Math.min(s, 1.15);
   const [fact, fc] = wcFact(t);
   const calm = rows.length === 0, cs = 11.5 * s2;
   const bad = t.tests.filter((x) => x.out === "hi" || x.out === "lo"), good = t.tests.filter((x) => x.out === "");
@@ -123,10 +127,10 @@ function tank(t, rows, w, h, pro) {
       + '<div class="row"><div class="ibg" style="width:18px;height:18px;background:#1F4A3A;color:' + C.green + ';font-size:11px">✓</div>' + T(pick(12.5 * s2, inner - 25, true, "Nothing Due Today", "Nothing Due", "All Done"), 12.5 * s2, C.green, { med: true, style: "margin-left:7px" }) + "</div>"
       + (nx ? '<div class="row card" style="margin-top:8px"><div class="ibg" style="width:30px;height:30px">' + svg(nx.kind, C.teal, 17) + '</div><div class="grow" style="margin-left:10px">' + T(nx.what, 14 * Math.min(s, 1.2), C.white, { med: true, two: true }) + T(pick(12 * s2, inner - 58, false, "Next · " + day + inn, "Next · " + day, day), 12 * s2, C.teal) + "</div></div>" : "")
       + "</div>";
-    const need = 22 + 42 * s + (chips ? 28 : 0) + 22 + (nx ? 60 * s : 0) + 22;
+    const need = 22 + 38 * s + (chips ? 28 : 0) + 22 + (nx ? 60 * s : 0) + 22;
     body += need <= h ? stock : "";
   } else {
-    const rowH = 41 * s2, room = h - 22 - 42 * s - (chips ? 28 : 0) - (!pro ? 20 : 0);
+    const rowH = 41 * s2, room = h - 22 - 38 * s - (chips ? 28 : 0) - (!pro ? 20 : 0);
     let fit = Math.max(1, Math.floor(room / rowH)); if (rows.length > fit && pro) fit = Math.max(1, Math.floor((room - 20) / rowH));
     const n = Math.min(fit, rows.length), ts = 13 * s2, icons = inner >= 140, rr = inner - (icons ? 34 : 0) - (pro ? 28 : 0);
     body = '<div style="flex:1;margin-top:3px;overflow:hidden">' + rows.slice(0, n).map((r, i) => {
@@ -134,12 +138,16 @@ function tank(t, rows, w, h, pro) {
       return '<div class="row" style="min-height:40px">' + (icons ? '<div class="ibg" style="width:25px;height:25px">' + svg(r.kind, C.teal, 15) + '</div>' : "") + '<div class="grow" style="margin-left:' + (icons ? 9 : 0) + 'px">' + T(title, sizeToFit(title, ts, 11, rr, true), C.white, { med: true }) + T(tail, 11.5, r.late >= 7 ? C.red : r.late > 0 ? C.amber : C.muted) + "</div>" + (pro ? '<div class="ring" style="width:22px;height:22px;margin-left:6px"></div>' : "") + "</div>" + (i < n - 1 ? '<div class="div" style="margin-left:34px"></div>' : "");
     }).join("") + "</div>";
     const fs = 11.5 * s2;
-    body += !pro ? T(pick(fs, inner, false, "Tick These Off With Siphon Pro", "Tick Off With Siphon Pro", "Siphon Pro"), fs, C.amber, { style: "margin-top:4px" }) : rows.length > n ? T("+" + (rows.length - n) + " More · Open Siphon", fs, C.muted, { style: "margin-top:4px" }) : "";
+    body += !pro ? T(pick(fs, inner, false, "Log These From Here With Siphon Pro", "Log From Here With Siphon Pro", "Log With Siphon Pro", "Siphon Pro"), fs, C.amber, { style: "margin-top:4px" }) : rows.length > n ? T(pick(fs, inner, false, "+" + (rows.length - n) + " More · Open Siphon", "+" + (rows.length - n) + " More"), fs, C.muted, { style: "margin-top:4px" }) : room - n * rowH >= 22 ? stock : "";
   }
-  return '<div class="w" style="width:' + w + "px;height:" + h + 'px;padding:12px 12px 10px 14px">' + head(t.name, t.short, fact, fc, s, inner) + chips + body + "</div>";
+  const content = head(t.name, t.short, fact, fc, s, inner) + chips + body;
+  if (wide) return '<div class="w" style="width:' + w + "px;height:" + h + 'px;padding:10px;flex-direction:row"><div style="flex:none;width:' + col * 0.42 + 'px;border-radius:14px;background:url(' + PHOTO + ') center/cover"></div><div style="flex:none;width:' + (col * 0.58) + 'px;margin-left:12px;padding:2px 2px 0 0;display:flex;flex-direction:column;overflow:hidden">' + content + "</div></div>";
+  if (behind) return '<div class="w" style="width:' + w + "px;height:" + h + 'px;padding:12px 12px 10px 14px;background:linear-gradient(180deg,rgba(11,23,29,.70),rgba(11,23,29,.45) 50%,rgba(11,23,29,.95)),url(' + PHOTO + ') center/cover">' + content + "</div>";
+  return '<div class="w" style="width:' + w + "px;height:" + h + 'px;padding:12px 12px 10px 14px">' + content + "</div>";
 }
 
 function water(t, rows, w, h, pro) {
+  if (h < 120) return waterStrip(t, rows, w, h);
   const s = scale(w, h, 180, 170), s2 = Math.min(s, 1.15), inner = w - 26;
   const due = rows.some((r) => r.kind === "test") ? " · Test Due" : "";
   const sub = t.lastTest == null ? (due ? "Test Due" : "No Tests Yet") : pick(12 * s2, inner - 42, false, "Tested Dec " + (23 + t.lastTest) + " · " + ago(-t.lastTest) + due, "Tested " + ago(-t.lastTest) + due, due ? "Test Due · " + ago(-t.lastTest) : "Tested " + ago(-t.lastTest), due ? "Test Due" : ago(-t.lastTest));
@@ -150,7 +158,7 @@ function water(t, rows, w, h, pro) {
       + T("No Tests Yet", 15 * s2, C.white, { med: true, style: "margin-top:7px" }) + '<div class="btn" data-fit style="font-size:' + 13 * s2 + 'px">' + pick(13 * s2, inner - 32, true, "Log First Test", "Log A Test", "Log Test") + "</div></div>";
   } else {
     const vals = [...t.tests.filter((x) => x.out === "hi" || x.out === "lo"), ...t.tests.filter((x) => !(x.out === "hi" || x.out === "lo"))];
-    const cols = w >= 300 ? 4 : w >= 200 ? 3 : 2, avail = Math.round(h - 22 - 38 * s - 11 - 19), warnN = t.warn.length;
+    const cols = w >= 340 ? 5 : w >= 300 ? 4 : w >= 200 ? 3 : 2, avail = Math.round(h - 22 - 38 * s - 11 - 19), warnN = t.warn.length;
     const minWarn = warnN > 0 ? 1 : 0, rowFull = Math.round(64 * s2), rowSmall = Math.round(50 * s2), needRows = Math.ceil(vals.length / cols);
     const compact = avail - minWarn * 22 < rowFull || (needRows * rowFull > avail - minWarn * 22 && needRows * rowSmall <= avail - minWarn * 22);
     const rowH = compact ? rowSmall : rowFull;
@@ -165,23 +173,48 @@ function water(t, rows, w, h, pro) {
         if (r * cols + c >= cells || !x) { grid += '<div class="cell" style="visibility:hidden"></div>'; continue; }
         const bad = x.out === "hi" || x.out === "lo", unit = x.unit && (x.unit[0] === "°" || !x.range) ? x.unit : "";
         const vtxt = x.v + unit + (bad ? (x.out === "hi" ? " ↑" : " ↓") : "");
-        grid += '<div class="cell' + (bad ? " bad" : "") + '">' + T(x.name, 10.5 * s2, C.muted) + T(x.v + (unit ? '<span style="font-size:.62em;color:' + C.muted + '">' + unit + "</span>" : "") + (bad ? (x.out === "hi" ? " ↑" : " ↓") : ""), sizeToFit(vtxt, 17 * s, 12, room, true), x.out == null ? C.white : bad ? C.red : C.green, { med: true })
+        grid += '<div class="cell' + (bad ? " bad" : "") + '">' + T(x.name, sizeToFit(x.name, 10.5 * s2, 8.5, room, false), C.muted) + T(x.v + (unit ? '<span style="font-size:.62em;color:' + C.muted + '">' + unit + "</span>" : "") + (bad ? (x.out === "hi" ? " ↑" : " ↓") : ""), sizeToFit(vtxt, 17 * s, 12, room, true), x.out == null ? C.white : bad ? C.red : C.green, { med: true })
           + (compact ? "" : T(pick(10 * s2, room, false, x.range || "No Target", (x.range || "").replace(/ /g, ""), x.unit ? (x.range || "").replace(x.unit, "").replace(/ /g, "") : ""), 10 * s2, C.dim)) + "</div>";
       }
       grid += "</div>";
     }
     let used = gridRows * rowH + warnShown * 22, notes = "";
     for (const x of t.warn.slice(0, warnShown)) notes += '<div class="row" style="padding:3px 0">' + svg(x.kind, C.amber, 15) + T(x.text, 12.5, C.amber, { med: true, style: "margin-left:7px" }) + "</div>";
-    let insShown = 0;
-    if (pro) for (const x of t.insights) { if (used + 38 > avail) break; notes += '<div class="row" style="padding:3px 0">' + svg("bulb", C.teal, 15) + '<div class="grow" style="margin-left:7px">' + T(pick(12.5, inner - 22, true, x.title, x.titleShort), 12.5, C.white, { med: true }) + T(pick(11, inner - 22, false, x.sub, x.subShort), 11, C.muted) + "</div></div>"; used += 38; insShown++; }
+    let insShown = 0, footGone = false;
+    if (pro) for (const x of t.insights) {
+      const two = used + 38 <= avail, one = !two && insShown === 0 && used + 22 <= avail + 19; if (!two && !one) break;
+      const ti = pick(12.5, inner - 22, true, x.title, x.titleShort); if (!fits(ti, 10, inner - 22, true)) break;
+      notes += '<div class="row" style="padding:3px 0">' + svg("bulb", C.teal, 15) + '<div class="grow" style="margin-left:7px">' + T(ti, sizeToFit(ti, 12.5, 10, inner - 22, true), C.white, { med: true }) + (two ? T(pick(11, inner - 22, false, x.sub, x.subShort), 11, C.muted) : "") + "</div></div>";
+      used += two ? 38 : 22; insShown++; if (one && used > avail) footGone = true;
+    }
     const fs = 11.5 * s2, hidden = vals.length - cells, hiddenNotes = warnN - warnShown + (pro ? t.insights.length - insShown : 0);
     let foot;
-    if (!pro) foot = t.insightN ? pick(fs, inner, false, t.insightN + " Water Insight" + (t.insightN > 1 ? "s" : "") + " With Siphon Pro", t.insightN + " Insight" + (t.insightN > 1 ? "s" : "") + " With Siphon Pro", "Insights: Siphon Pro") : pick(fs, inner, false, "Water Insights With Siphon Pro", "Insights With Siphon Pro", "Siphon Pro");
+    if (footGone) foot = "";
+    else if (!pro) foot = t.insightN ? pick(fs, inner, false, t.insightN + " Water Insight" + (t.insightN > 1 ? "s" : "") + " With Siphon Pro", t.insightN + " Insight" + (t.insightN > 1 ? "s" : "") + " With Siphon Pro", "Insights: Siphon Pro") : pick(fs, inner, false, "Water Insights With Siphon Pro", "Insights With Siphon Pro", "Siphon Pro");
     else if (hidden > 0 || hiddenNotes > 0) { const more = hidden > 0 ? "+" + hidden + " More Value" + (hidden > 1 ? "s" : "") : "+" + hiddenNotes + " More"; foot = pick(fs, inner, false, more + " · Open Siphon", more, "+" + (hidden || hiddenNotes)); }
     else foot = used > avail ? "" : "Log A Test ›";
     body = '<div style="margin:7px -3px 0">' + grid + '</div><div style="margin-top:4px">' + notes + '</div><div style="flex:1"></div>' + (foot ? T(foot, fs, pro ? C.muted : C.amber, { style: "margin-top:4px" }) : "");
   }
   return '<div class="w" style="width:' + w + "px;height:" + h + 'px;padding:12px 12px 10px 14px">' + head(t.name, t.short, subH, C.muted, s, inner) + body + "</div>";
+}
+
+function waterStrip(t, rows, w, h) {
+  const inner = w - 23, due = rows.some((r) => r.kind === "test");
+  const vals = [...t.tests.filter((x) => x.out === "hi" || x.out === "lo"), ...t.tests.filter((x) => !(x.out === "hi" || x.out === "lo"))];
+  const nm = pick(14, inner * 0.5, true, t.name, t.short), tested = t.lastTest == null ? "No Tests Yet" : "Tested " + ago(-t.lastTest);
+  const alert = due ? "Test Due" : t.warn.length === 1 ? t.warn[0].text : t.warn.length > 1 ? t.warn.length + " Warnings" : "";
+  const sub = pick(12, inner - 30 - width(nm, 14, true), false, alert ? tested + " · " + alert : tested, alert || tested, t.lastTest == null ? "" : ago(-t.lastTest));
+  let body;
+  if (!vals.length) body = '<div class="row" style="margin-top:6px"><div class="btn" data-fit style="margin-top:0;font-size:13px">' + pick(13, inner, true, "Log First Test", "Log A Test") + "</div></div>";
+  else {
+    const cols = Math.min(vals.length, Math.max(2, Math.min(6, Math.floor((inner + 6) / 68)))), room = (inner + 6) / cols - 21;
+    body = '<div class="row" style="margin:3px -3px 0">' + vals.slice(0, cols).map((x) => {
+      const bad = x.out === "hi" || x.out === "lo", unit = x.unit && (x.unit[0] === "°" || !x.range) ? x.unit : "", vtxt = x.v + unit + (bad ? " ↑" : "");
+      return '<div class="cell' + (bad ? " bad" : "") + '">' + T(x.name, sizeToFit(x.name, 10.5, 8.5, room, false), C.muted) + T(x.v + (unit ? '<span style="font-size:.62em;color:' + C.muted + '">' + unit + "</span>" : "") + (bad ? (x.out === "hi" ? " ↑" : " ↓") : ""), sizeToFit(vtxt, 17, 12, room, true), x.out == null ? C.white : bad ? C.red : C.green, { med: true }) + "</div>";
+    }).join("") + "</div>";
+  }
+  return '<div class="w" style="width:' + w + "px;height:" + h + 'px;padding:8px 10px 7px 13px;justify-content:center"><div class="row">' + svg("mark", C.teal, 16) + T(nm, 14, C.white, { med: true, style: "margin-left:6px" })
+    + T(alert ? sub.replace(alert, '<span style="color:' + C.amber + '">' + alert + "</span>") : sub, 12, C.muted, { style: "margin-left:8px" }) + "</div>" + body + "</div>";
 }
 
 // any line marked data-fit that is wider than its box (or a two-line text over two lines) is reported, and any widget
@@ -228,22 +261,23 @@ body { font-family: Inter, Roboto, sans-serif; -webkit-font-smoothing: antialias
 .stage { display: flex; flex-wrap: wrap; gap: 16px; padding: 18px; align-items: flex-start; }
 .light { background: linear-gradient(135deg,#f6efe2,#cfe3ea); } .dark { background: linear-gradient(135deg,#0b0f14,#283a2e); }
 h3 { font: 600 14px Inter; width: 100%; color: #345; } .dark h3 { color: #9ab; }
+.lbl { font: 500 11px Inter; color: #456; margin: 0 0 5px 4px; } .dark .lbl { color: #9ab; }
 `;
 
 (async () => {
   const sheet = process.argv.includes("--sheet") ? process.argv[process.argv.indexOf("--sheet") + 1] : null;
   const browser = await chromium.launch();
-  const page = await browser.newPage({ deviceScaleFactor: sheet ? 2 : 3, viewport: { width: 1300, height: 900 } });
+  const page = await browser.newPage({ deviceScaleFactor: sheet ? 1.5 : 3, viewport: { width: 1500, height: 900 } });
   await page.setContent(`<style>${css}</style><div id="root"></div>`);
-  await page.evaluate(([icons, js]) => { window.ICONS = icons; (0, eval)(js); }, [ICONS, page_js]);
+  await page.evaluate(([icons, photo, js]) => { window.ICONS = icons; window.PHOTO = photo; (0, eval)(js); }, [ICONS, PHOTO, page_js]);
   await page.evaluate(() => document.fonts.ready);
   const data = { ROWS, TANKS };
-  // the picker previews (Samsung 4x5 sizes)
+  // the picker previews: each widget at its default size on a 4-column Samsung grid
   const previews = await page.evaluate(({ ROWS, TANKS }) => ({
-    today: today([{ ...ROWS[1] }, { ...ROWS[2], state: "arm" }, { ...ROWS[3], state: "done" }], 276, 196),
-    nextup: nextUp(ROWS[0], "due", 84, 96, true),
-    tank: tank(TANKS.bd, [ROWS[1], ROWS[3]], 180, 196, true),
-    water: water(TANKS.bd, [], 276, 196, true),
+    today: today([{ ...ROWS[1] }, { ...ROWS[2], state: "arm" }, { ...ROWS[3], state: "done" }], 372, 196),
+    nextup: nextUp(ROWS[0], "due", 180, 96, true),
+    tank: tank(TANKS.ar, [], 372, 196, true),
+    water: water(TANKS.bd, [], 372, 96, true),
   }), data);
   const out = path.join(RES, "drawable-nodpi");
   fs.mkdirSync(out, { recursive: true });
@@ -253,32 +287,39 @@ h3 { font: 600 14px Inter; width: 100%; color: #345; } .dark h3 { color: #9ab; }
     console.log(`wrote widget_preview_${id}.png`);
   }
   if (sheet) {
-    const problems = await page.evaluate(({ ROWS, TANKS, GRIDS }) => {
-      let html = "";
-      for (const bg of ["light", "dark"]) for (const [g, sz] of Object.entries(GRIDS)) {
-        const S = (k) => sz[k];
-        const cells = [
-          ["Next Up 1x1 · 11d late", nextUp(ROWS[0], "due", ...S("1x1"), true)],
-          ["Next Up 1x1 · due today", nextUp(ROWS[2], "due", ...S("1x1"), true)],
-          ["Next Up 1x1 · caught up", nextUp(null, "caught", ...S("1x1"), true)],
-          ["Next Up 2x1 · Pro", nextUp(ROWS[0], "due", ...S("2x1"), true)],
-          ["Next Up 2x1 · Free", nextUp(ROWS[2], "due", ...S("2x1"), false)],
-          ["Today 3x2", today(ROWS.slice(1), ...S("3x2"))],
-          ["Tank 2x2 · nothing due", tank(TANKS.ar, [], ...S("2x2"), true)],
-          ["Tank 2x2 · tasks", tank(TANKS.bd, [ROWS[1], ROWS[3]], ...S("2x2"), true)],
-          ["Tank 2x2 · Free", tank(TANKS.bd, [ROWS[1], ROWS[3]], ...S("2x2"), false)],
-          ["Water 2x2 · no tests", water(TANKS.du, [], ...S("2x2"), true)],
-          ["Water 2x2", water(TANKS.bd, [], ...S("2x2"), true)],
-          ["Water 3x2 · Free", water(TANKS.bd, [ROWS[0]], ...S("3x2"), false)],
-          ["Water 3x2 · Pro", water(TANKS.ar, [], ...S("3x2"), true)],
-        ];
-        html += '<div class="stage ' + bg + '"><h3>' + g + "</h3>" + cells.map(([n, c]) => '<div data-name="' + g + " · " + n + '">' + c + "</div>").join("") + "</div>";
-      }
-      document.getElementById("root").innerHTML = html;
-      return check();
-    }, { ...data, GRIDS });
-    await page.screenshot({ path: sheet, fullPage: true });
-    console.log(`wrote ${sheet}`);
+    // every widget at every size it allows, per grid, on a light and a dark wallpaper
+    const SIZES = {
+      "Today": [["3x2", "min"], ["4x2", "default"], ["4x3", "taller"]],
+      "Next Up": [["1x1", "short form"], ["2x1", "default"], ["2x1", "Free"]],
+      "Tank": [["4x2", "default, photo"], ["4x2", "no photo"], ["2x2", "photo behind"], ["2x2", "nothing due"], ["4x3", "taller"]],
+      "Water": [["4x1", "default strip"], ["4x1", "no tests"], ["4x2", "warnings + insight"], ["2x2", "tiles"], ["2x2", "Free"]],
+    };
+    let problems = [];
+    const shots = [];
+    for (const [g, sz] of Object.entries(GRIDS)) {
+      problems = problems.concat(await page.evaluate(({ ROWS, TANKS, g, sz, SIZES }) => {
+        const draw = (kind, cell, note) => {
+          const [w, h] = sz[cell];
+          if (kind === "Today") return today(ROWS.slice(1).concat([{ ...ROWS[0], name: "Water Test" }]), w, h);
+          if (kind === "Next Up") return note === "Free" ? nextUp(ROWS[2], "due", w, h, false) : nextUp(ROWS[0], "due", w, h, true);
+          if (kind === "Tank") return note === "no photo" ? tank({ ...TANKS.bd, photo: false }, [ROWS[1], ROWS[3]], w, h, true) : note === "nothing due" ? tank(TANKS.ar, [], w, h, true) : tank(TANKS.bd, [ROWS[1], ROWS[3]], w, h, true);
+          if (note === "no tests") return water(TANKS.du, [], w, h, true);
+          return water(TANKS.bd, [ROWS[0]], w, h, note !== "Free");
+        };
+        let html = "";
+        for (const bg of ["light", "dark"]) {
+          html += '<div class="stage ' + bg + '"><h3>' + g + " · " + bg + " wallpaper</h3>";
+          for (const [kind, list] of Object.entries(SIZES)) for (const [cell, note] of list) html += '<div data-name="' + g + " · " + kind + " " + cell + " (" + note + ')"><div class="lbl">' + kind + " " + cell + " · " + note + "</div>" + draw(kind, cell, note) + "</div>";
+          html += "</div>";
+        }
+        document.getElementById("root").innerHTML = html;
+        return check();
+      }, { ...data, g, sz, SIZES }));
+      const file = sheet.replace(/\.png$/, "") + "-" + g.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".png";
+      await page.screenshot({ path: file, fullPage: true });
+      shots.push(file);
+    }
+    console.log("wrote " + shots.join(", "));
     if (problems.length) { console.log("TEXT THAT DOESN'T FIT:\n" + [...new Set(problems)].join("\n")); process.exitCode = 1; }
     else console.log("every line fits whole at every size");
   }
