@@ -54,13 +54,13 @@ const recs = (files, n) => P(files[`fishroom/${n}.json`] || "[]").map((x) => ({ 
     const recent = rec("Recent", { id: "r1", name: "Recent", group: "Fish", wcDays: 7, started: day(10) });
     const c = mk([old, recent]); const ts = c._model().tanks;
     const o = ts.find((x) => x.id === "o1"), r = ts.find((x) => x.id === "r1");
-    assert.strictEqual(o.statusText, "WC Due (None Logged Yet)"); assert.strictEqual(o.status, "late");
-    assert.strictEqual(r.statusText, "WC Overdue 3d", "less than one interval late keeps the days");
+    assert.strictEqual(o.statusText, "Water Change Due (None Logged Yet)"); assert.strictEqual(o.status, "late");
+    assert.strictEqual(r.statusText, "Water Change Overdue 3d", "less than one interval late keeps the days");
     assert.strictEqual(A.prettyIn("2024-03-08", true), "Fri, Mar 8, 2024");
     assert.strictEqual(A.prettyIn(today, true), A.pretty(today));
     c._state.open = "u-o1"; c._render();
     const sub = c.shadowRoot.querySelector(".msub"); assert.ok(sub && sub.textContent.trim() === "Water Change Due (None Logged Yet)", sub && sub.textContent);
-    assert.ok(/\d WC Due/.test((c.dueSchedule(1)[0] || {}).text || ""), "reminders say WC Due");
+    assert.ok(/\d Water Changes? Due/.test((c.dueSchedule(1)[0] || {}).text || ""), "reminders say Water Change Due");
   }
   // ---- 4. CSV move labels ----
   {

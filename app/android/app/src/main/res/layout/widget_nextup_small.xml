@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Next Up, 1x1 (SiphonNextUpWidget.java fills it in): a short kind ("Test") by its icon, a big "11d" in the status
+<!-- Next Up, 1x1 (SiphonNextUpWidget.java fills it in): a short kind ("Test"; "Water Change" takes two lines rather than "WC") by its icon, a big "11d" in the status
      colour, and the tank's short name; every line is picked to fit whole (WidgetKit.pick), never cut -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
@@ -28,7 +28,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="5dp"
-            android:maxLines="1"
+            android:maxLines="2"
             android:textColor="#6FD3C5"
             android:textSize="12sp"
             android:fontFamily="sans-serif-medium" />

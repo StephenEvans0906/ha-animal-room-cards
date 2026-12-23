@@ -21,7 +21,7 @@ assert.strictEqual(c.status, 0, "device_check.py doesn't compile: " + c.stderr);
 // 2. every app text the script looks for is still in the app (tap_text / wait_for / toast_wait / exact matches)
 const used = new Set();
 for (const m of py.matchAll(/(?:tap_text|wait_for|toast_wait|wait_any|find\(\s*(?:screen\(\)|widget_nodes\(\)|nodes)\s*,)\(?\s*\[?\s*"([^"]+)"/g)) used.add(m[1]);
-const notApp = new Set(["30% WC", "Welcome To Siphon", "Added Living Room Tank", "siphon-backup", "Show roots", "Downloads", "Living Room Tank", "Emulator Tank", " Due", "Siphon"]); // the picker, made-up names, or partial
+const notApp = new Set(["30% Water Change", "Welcome To Siphon", "Added Living Room Tank", "siphon-backup", "Show roots", "Downloads", "Living Room Tank", "Emulator Tank", " Due", "Siphon"]); // the picker, made-up names, or partial
 const appWords = [...used].filter((s) => !notApp.has(s));
 assert.ok(appWords.length >= 14, "fewer app texts found in device_check.py than expected: " + J(appWords));
 for (const s of appWords) {
@@ -35,7 +35,7 @@ for (const s of ["summary: `Added ${nm}`", "`✅ ${res.summary}", "✅ Logged: "
   assert.ok(appText.includes(s), "the app no longer says: " + s);
 for (const s of ["Tap Again To Log", "Logged · Tap To Undo", "android:text=\"Today\"", "· \" + late + \"d Late"])
   assert.ok(widgetText.includes(s), "the widget no longer says: " + s);
-assert.ok(/data-wc="\$\{p\}"[^>]*>💧 \$\{p\}% WC/.test(read("cards/animal-room-cards.js")), "the quick 💧 30% WC button changed");
+assert.ok(/data-wc="\$\{p\}" aria-label="\$\{p\}% Water Change"/.test(read("cards/animal-room-cards.js")), "the quick 💧 30% Water Change button changed");
 assert.ok(/id="firsttank"[^>]*>[^<]*Use The Full Tank Form/.test(read("cards/animal-room-cards.js")), "Use The Full Tank Form changed"); // (the app's guided welcome, test300)
 
 // 3. the backup it restores: a valid Siphon backup the app's own parser takes, made-up names only

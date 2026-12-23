@@ -147,10 +147,10 @@ const sale = (id, date, price, tankId = "alpha") => rec(`${date} · Alpha · Sal
   {
     const h = await boot({ tanks: [tk("old", { started: addD(T, -10) }), tk("fresh", { started: addD(T, -3) }), tk("fut", { started: addD(T, 5) }), tk("none"), tk("junk", { started: "soon" })] });
     const tile = (n) => txt([...h.R.querySelectorAll("[data-open]")].find((b) => b.textContent.includes(n)));
-    assert.ok(tile("Old").includes("WC Overdue 3d"), tile("Old"));
-    assert.ok(tile("Fresh").includes("WC In 4d"), tile("Fresh"));
+    assert.ok(tile("Old").includes("Water Change Overdue 3d"), tile("Old"));
+    assert.ok(tile("Fresh").includes("Water Change In 4d"), tile("Fresh"));
     // no usable Started date (and nothing logged): counts from today (W1 4)
-    for (const n of ["Fut", "None", "Junk"]) assert.ok(tile(n).includes("WC In 7d"), tile(n));
+    for (const n of ["Fut", "None", "Junk"]) assert.ok(tile(n).includes("Water Change In 7d"), tile(n));
   }
   console.log("test68 ok");
   process.exit(0);

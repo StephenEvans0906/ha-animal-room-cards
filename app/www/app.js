@@ -661,7 +661,7 @@
   };
   const remOptsSave = (o) => { try { window.localStorage.setItem(REM_OPTS, JSON.stringify(o)); return true; } catch (e) { return false; } };
   // which setting a summary line or a task belongs to ("" = always: supplies, rising levels, quarantine done)
-  const remLineKind = (l) => (/^WC Due/.test(l) ? "wc" : /^Feeding Due/.test(l) ? "feed" : /^Gear Due/.test(l) ? "gear" : /^Doses? Due/.test(l) ? "dose" : /^Tests? Due/.test(l) ? "test" : /^Treatments? Due/.test(l) ? "treat" : "");
+  const remLineKind = (l) => (/^Water Changes? Due/.test(l) ? "wc" : /^Feeding Due/.test(l) ? "feed" : /^Gear Due/.test(l) ? "gear" : /^Doses? Due/.test(l) ? "dose" : /^Tests? Due/.test(l) ? "test" : /^Treatments? Due/.test(l) ? "treat" : "");
   const remRowKind = (r) => { const k = String((r && r.key) || "").split("|")[0]; return ["wc", "feed", "gear", "dose", "test", "treat"].includes(k) ? k : ""; };
   let remNext = 0, remDenied = false;
   // The plan the native side posts from: each of the next 14 days with something due, its reminder time (remind: false

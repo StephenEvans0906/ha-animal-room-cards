@@ -261,19 +261,28 @@ final class WidgetKit {
         return b.build(widthDp(mgr, id, dw), heightDp(mgr, id, dh));
     }
 
-    /** The one water change fact that fits a widget's subtitle: "WC 3d Late", "WC Due Today", "WC In 4d", "WC 5d Ago". Color in [0]. */
-    static String wcFact(JSONObject t, String today, int[] color) {
+    /**
+     * The water change fact for a widget's subtitle, full words: "Water Change 3d Late", "Water Change Due Today",
+     * "Water Change In 4d", "Water Change 5d Ago". [0] is the full line, [1] the same fact behind the drop icon
+     * ("💧 3d Late") for a widget too narrow for the words (never "WC"). Color in color[0].
+     */
+    static String[] wcFacts(JSONObject t, String today, int[] color) {
         String last = str(t, "lastWc"), next = str(t, "nextWc");
         Integer since = between(last, today), left = between(today, next);
         color[0] = MUTED;
         if (t.optInt("wcDays", 30) != 0 && left != null) {
-            if (left < 0) { color[0] = -left >= 7 ? RED : AMBER; return "WC " + (-left) + "d Late"; }
-            if (left == 0) { color[0] = AMBER; return "WC Due Today"; }
-            return left == 1 ? "WC Tomorrow" : "WC In " + left + "d";
+            if (left < 0) { color[0] = -left >= 7 ? RED : AMBER; return wcPair((-left) + "d Late"); }
+            if (left == 0) { color[0] = AMBER; return wcPair("Due Today"); }
+            return wcPair(left == 1 ? "Tomorrow" : "In " + left + "d");
         }
-        if (since != null) return since == 0 ? "WC Today" : "WC " + ago(since);
-        return t.optInt("wcDays", 30) == 0 ? "WC As Needed" : "No WC Yet";
+        if (since != null) return wcPair(since == 0 ? "Today" : ago(since));
+        return t.optInt("wcDays", 30) == 0 ? wcPair("As Needed") : new String[] { "No Water Change Yet", "💧 None Yet" };
     }
+
+    static String[] wcPair(String fact) { return new String[] { "Water Change " + fact, "💧 " + fact }; }
+
+    /** The full water change fact (see wcFacts). */
+    static String wcFact(JSONObject t, String today, int[] color) { return wcFacts(t, today, color)[0]; }
 
     /** A string field, "" when missing or JSON null (optString gives "null" for a null). */
     static String str(JSONObject o, String k) { return o == null || o.isNull(k) ? "" : o.optString(k, ""); }

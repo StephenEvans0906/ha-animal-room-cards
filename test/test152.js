@@ -54,7 +54,7 @@ const ago = (n) => { const t = new Date(); t.setDate(t.getDate() - n); return ym
   // every row: the short forms, each short enough for a 1x1 (the widget still measures; these are the last resorts)
   for (const r of j.rows) {
     for (const f of ["name", "amt", "kindLabel", "tankShort", "lateText", "short"]) assert.ok(typeof r[f] === "string", `row ${r.key} has ${f}: ${J(r)}`);
-    assert.ok(r.kindLabel.length <= 7, `kind label short: ${r.kindLabel}`);
+    assert.ok(r.kindLabel.split(" ").length <= 2 && r.kindLabel.split(" ").every((x) => x.length <= 7), `kind label short (one line, or two short words on two lines: "Water Change"): ${r.kindLabel}`);
     assert.ok(r.tankShort.length <= 8, `tank short: ${r.tankShort}`);
     assert.ok(r.lateText.length <= 9, `late text short: ${r.lateText}`);
     assert.ok(!/Overdue/.test(r.lateText), "\"Late\", not \"Overdue\" (shorter)");
@@ -67,7 +67,7 @@ const ago = (n) => { const t = new Date(); t.setDate(t.getDate() - n); return ym
   assert.strictEqual(dose.lateText, dose.late > 0 ? `${dose.late}d Late` : "Due Today");
   // two tanks start with "Blue": initials, so the 1x1 never says "Blue" for both
   const wc = row("wc|bd"), gear = row("gear|bd|canister filter");
-  assert.ok(wc && wc.tankShort === "BD" && wc.lateText === "6d Late" && wc.kindLabel === "WC" && wc.short === "Water Change", J(wc));
+  assert.ok(wc && wc.tankShort === "BD" && wc.lateText === "6d Late" && wc.kindLabel === "Water Change" && wc.short === "Water Change", J(wc));
   assert.ok(gear && gear.short === "Canister Filter" && gear.kindLabel === "Gear" && gear.lateText === "2d Late", J(gear));
   const card = [...w.document.querySelectorAll("*")].find((e) => e._state && e.widgetTanks);
   assert.strictEqual(card._shortTank("Dutch", []), "Dutch", "8 letters or fewer: the whole name");
@@ -115,7 +115,7 @@ const ago = (n) => { const t = new Date(); t.setDate(t.getDate() - n); return ym
   const nu = java("SiphonNextUpWidget");
   assert.ok(/f\.big = late \+ "d"/.test(nu) && /"kindLabel"/.test(nu) && /"tankShort"/.test(nu) && /initials\(/.test(nu), "1x1: \"11d\", the kind label, the short tank (initials last)");
   // Tank: one short water change fact; nothing due shows the next task and the stock
-  assert.ok(/"WC " \+ \(-left\) \+ "d Late"/.test(kit) && /"WC As Needed"/.test(kit), "one short fact");
+  assert.ok(/wcPair\(\(-left\) \+ "d Late"\)/.test(kit) && /"Water Change " \+ fact/.test(kit) && /wcPair\("As Needed"\)/.test(kit) && !/"WC /.test(kit), "one short fact, in full words");
   const tk = java("SiphonTankWidget"), tl = read(`${A}res/layout/widget_tank.xml`);
   assert.ok(/t_next/.test(tl) && /t_stock/.test(tl) && /optJSONObject\("next"\)/.test(tk) && /" Livestock · "/.test(tk), "nothing due: next task card and stock");
   // Water: no tests yet is a small block with a "Log First Test" button that opens the test form

@@ -67,7 +67,7 @@ const backup = (tanks, exported, log = []) => J({ format: "fish-room-backup", ve
     const tom = list.find((n) => day(n) === "2026-12-21");
     assert.ok(tom && /Supply Low: Prime/.test(tom.body) && tom.id === 7001, "supplies low on tomorrow's reminder: " + J(list.map((n) => [day(n), n.id, n.body])));
     const wcDay = list.find((n) => day(n) === "2026-12-23");
-    assert.ok(wcDay && /WC Due: Planted 29/.test(wcDay.body) && !/Supply/.test(wcDay.body) && wcDay.id === 7003, J(wcDay));
+    assert.ok(wcDay && /Water Change Due: Planted 29/.test(wcDay.body) && !/Supply/.test(wcDay.body) && wcDay.id === 7003, J(wcDay));
     assert.strictEqual(new Set(list.map((n) => n.id)).size, list.length, "ids unique");
     // before today's time: today's reminder has it, tomorrow gets nothing extra
     const e2 = await boot({ tanks: [T], log: [wc], supplies: [sup] }, { now: "2026-12-20T07:00:00", pref: { on: true, time: "09:00" } });

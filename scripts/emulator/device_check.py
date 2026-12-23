@@ -7,7 +7,7 @@ What it proves, in order (each line in the log is "ok" or "FAIL"; any FAIL fails
   A. Update: the previous build installs and opens, a tank written to its storage shows, the new build installs over
      it and the tank is still there (skipped when there's no previous build, or it's a different app).
   B. New user: a fresh install opens on "Welcome To Siphon"; Use The Full Tank Form → name → Save shows the "Added" toast;
-     the tank opens; 💧 30% WC shows the "Logged … Water Change · 30%" toast; Back closes the popup and the app stays.
+     the tank opens; 💧 30% Water Change shows the "Logged … Water Change · 30%" toast; Back closes the popup and the app stays.
   C. Restore: a backup file in Downloads, picked through Phone Data → Import File (Android's own file picker), shows
      its counts, Replace Everything imports them, Phone Data and the main screen show the same numbers and tanks.
   D. Widget: the real home screen widget bound in a small test home screen (scripts/emulator/widget-host): its rows draw
@@ -441,13 +441,13 @@ def new_user():
         return False
     shot("first-tank")
     tap(wait_for("Living Room Tank", 10) or tile)
-    wc = wait_for("30% WC", 30)
-    if not expect(wc is not None, "tapping the tank opens it, with 💧 30% WC"):
+    wc = wait_for("30% Water Change", 30)
+    if not expect(wc is not None, "tapping the tank opens it, with 💧 30% Water Change"):
         return False
     shot("tank-open")
     tap(wc)
     t = toast_wait("✅ Logged:")
-    expect(t is not None and "30%" in t, "💧 30% WC shows the \"Logged … Water Change · 30%\" toast", t or "")
+    expect(t is not None and "30%" in t, "💧 30% Water Change shows the \"Logged … Water Change · 30%\" toast", t or "")
     shot("after-water-change")
     def ent(e):
         try:
@@ -458,7 +458,7 @@ def new_user():
     expect(bool(logged), "the water change is in the app's saved log")
     time.sleep(4.6)  # (the toast goes)
     back()
-    closed = wait_for("30% WC", 20, gone=True)
+    closed = wait_for("30% Water Change", 20, gone=True)
     expect(bool(closed) and foreground(), "Back closes the tank and the app stays open")
     shot("after-back")
     return True

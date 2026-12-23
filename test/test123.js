@@ -46,7 +46,7 @@ const ymd = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0
   assert.strictEqual(j.until, ymd(until), "covers 14 days");
   assert.strictEqual(typeof j.pro, "boolean");
   const t0 = j.days.find((d) => d.date === today);
-  assert.ok(t0 && t0.named.some((x) => /^WC Due: Blue Dreams/.test(x)), `today lists the overdue water change: ${J(j.days[0])}`);
+  assert.ok(t0 && t0.named.some((x) => /^Water Change Due: Blue Dreams/.test(x)), `today lists the overdue water change: ${J(j.days[0])}`);
   assert.ok(redraws >= 1, "the widget is asked to redraw");
 
   // Pro rows: one per thing due today, today's date on them

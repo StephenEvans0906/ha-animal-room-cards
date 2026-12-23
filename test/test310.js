@@ -73,7 +73,7 @@ const sched = c.dueSchedule(14);
 for (const d of sched.slice(1)) {
   const rows = c.widgetRows(d.date), has = (k) => rows.some((r) => r.key.startsWith(`${k}|`));
   const line = (re) => d.named.some((x) => re.test(x));
-  assert.strictEqual(has("wc"), line(/^WC Due/), `${d.date} water change`);
+  assert.strictEqual(has("wc"), line(/^Water Change Due/), `${d.date} water change`);
   assert.strictEqual(has("feed"), line(/^Feeding Due/), `${d.date} feeding`);
   assert.strictEqual(has("gear"), line(/^Gear Due/), `${d.date} gear`);
   assert.strictEqual(has("dose"), line(/^Doses? Due/), `${d.date} dose`);

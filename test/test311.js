@@ -70,7 +70,7 @@ const click = async (el, ms = 520) => { el.click(); await tick(ms); };
     assert.strictEqual(J(d0.tasks), J(h.card().widgetRows()), "today's tasks are exactly the widget's rows");
     assert.ok(d0.tasks.some((r) => r.key === "wc|ta" && r.log.type === "wc" && r.log.pct === 25), "the usual %");
     assert.ok(d0.tasks.some((r) => r.key === "feed|ta"), "feeding");
-    assert.ok(d0.lines.includes("WC Due: A") && d0.lines.some((l) => /^Supply Low: Flakes/.test(l)), `summary lines: ${J(d0.lines)}`);
+    assert.ok(d0.lines.includes("Water Change Due: A") && d0.lines.some((l) => /^Supply Low: Flakes/.test(l)), `summary lines: ${J(d0.lines)}`);
     const d3 = p.days.find((d) => d.date === ymd(new Date(Date.now() + 3 * 864e5)));
     assert.ok(d3 && d3.tasks.some((r) => r.key === "wc|tb"), "a later day's water change is a task that day");
     assert.ok(h.st.cancel.some((o) => o.notifications.length === 14 && o.notifications[0].id === 7000), "the old daily reminders are cancelled");

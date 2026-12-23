@@ -79,7 +79,7 @@ async function boot(lists, { without = [] } = {}) {
     const h = await boot({ tanks: tanks() });
     await h.open("Main 40");
     assert.strictEqual(h.$("ev").getAttribute("aria-label"), "What To Log");
-    const wc = h.R.querySelector("[data-wc]"); assert.ok(/WC/.test(wc.getAttribute("aria-label")), "visible text is in the name");
+    const wc = h.R.querySelector("[data-wc]"); assert.ok(/Water Change/.test(wc.getAttribute("aria-label")) && wc.textContent.includes(wc.getAttribute("aria-label")), "visible text is in the name");
     const fed = h.R.querySelector("#ov .quick button:not([disabled])"); fed.focus(); const sel = fed.id ? `#${fed.id}` : null;
     h.card._render();
     assert.ok(h.R.activeElement && h.R.activeElement !== h.R.host, "something is focused after a redraw");

@@ -25,7 +25,7 @@ const PHOTO = "data:image/jpeg;base64," + fs.readFileSync(path.join(__dirname, "
 // sample data: Stephen's tanks from the build 135 screenshot, and the states each widget has
 const ROWS = [
   { key: "test|tt", tank: "tt", kind: "test", title: "Water Test", name: "Water Test", amt: "", sub: "Test Tank", tankShort: "Test", kindLabel: "Test", short: "Water Test", late: 11, open: "test" },
-  { key: "wc|bd", tank: "bd", kind: "wc", title: "30% Water Change", name: "30% Water Change", amt: "", sub: "Blue Dreams", tankShort: "Blue", kindLabel: "WC", short: "Water Change", late: 6 },
+  { key: "wc|bd", tank: "bd", kind: "wc", title: "30% Water Change", name: "30% Water Change", amt: "", sub: "Blue Dreams", tankShort: "Blue", kindLabel: "Water Change", short: "Water Change", late: 6 },
   { key: "dose|ar|eg", tank: "ar", kind: "dose", title: "Dose Easy Green · 5 ml", name: "Dose Easy Green", amt: "5 ml", sub: "Community Planted 75", tankShort: "CP7", kindLabel: "Dose", short: "Easy Green", late: 0 },
   { key: "gear|bd|f", tank: "bd", kind: "gear", title: "Clean Canister Filter", name: "Clean Canister Filter", amt: "", sub: "Blue Dreams", tankShort: "Blue", kindLabel: "Gear", short: "Canister Filter", late: 2 },
 ];
@@ -52,10 +52,12 @@ const DAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const when = (n) => (n === 1 ? "Tomorrow" : n < 7 ? DAY[(3 + n) % 7] : "Jan " + (n - 8));
 // a text box: data-fit marks one line that must not be cut (data-cut: the tank name, which may ellipsize)
 const T = (text, sp, color, opt = {}) => '<div class="t' + (opt.med ? " med" : "") + '" ' + (opt.cut ? "data-cut" : opt.two ? "data-two" : "data-fit") + ' style="font-size:' + sp + 'px;color:' + color + ';' + (opt.style || "") + '">' + text + "</div>";
+// WidgetKit.wcFacts: the full words, and the drop icon form for a widget too narrow for them (never "WC")
 const wcFact = (t) => {
-  if (t.wcDays !== 0 && t.nextWc != null) { const l = t.nextWc; if (l < 0) return ["WC " + -l + "d Late", -l >= 7 ? C.red : C.amber]; if (l === 0) return ["WC Due Today", C.amber]; return [l === 1 ? "WC Tomorrow" : "WC In " + l + "d", C.muted]; }
-  if (t.lastWc != null) return [-t.lastWc === 0 ? "WC Today" : "WC " + ago(-t.lastWc), C.muted];
-  return [t.wcDays === 0 ? "WC As Needed" : "No WC Yet", C.muted];
+  const two = (f, c) => ["Water Change " + f, c, "💧 " + f];
+  if (t.wcDays !== 0 && t.nextWc != null) { const l = t.nextWc; if (l < 0) return two(-l + "d Late", -l >= 7 ? C.red : C.amber); if (l === 0) return two("Due Today", C.amber); return two(l === 1 ? "Tomorrow" : "In " + l + "d", C.muted); }
+  if (t.lastWc != null) return two(-t.lastWc === 0 ? "Today" : ago(-t.lastWc), C.muted);
+  return t.wcDays === 0 ? two("As Needed", C.muted) : ["No Water Change Yet", C.muted, "💧 None Yet"];
 };
 const head = (name, short, sub, subColor, s, inner) => {
   const nm = pick(16 * s, inner - 42, true, name, short);
@@ -70,7 +72,7 @@ function nextUp(row, state, w, h, pro) {
     const s = scale(w, h, 84, 96), room = w - 19, ks = 12 * s, ts = 11.5 * Math.min(s, 1.15);
     const ini = (f.ts || "").split(" ").map((x) => x[0]).join("");
     return '<div class="w" style="width:' + w + "px;height:" + h + 'px;padding:8px 8px 8px 11px;justify-content:center">'
-      + '<div class="row">' + svg(f.icon, f.kc, 16) + T(pick(ks, room - 21, true, f.kind, f.kind === "Caught Up" ? "Done" : f.kind), ks, f.kc, { med: true, style: "margin-left:5px" }) + "</div>"
+      + '<div class="row">' + svg(f.icon, f.kc, 16) + T(pick(ks, room - 21, true, f.kind, f.kind === "Caught Up" ? "Done" : f.kind), ks, f.kc, { med: true, two: true, style: "margin-left:5px" }) + "</div>"
       + T(f.big, sizeToFit(f.big, 30 * s, 14, room, true), f.bc, { med: true, style: "line-height:1.05;margin-top:1px" })
       + T(pick(ts, room, false, f.tank, f.ts, ini.length >= 2 ? ini : f.ts), ts, C.muted, { style: "margin-top:2px" }) + "</div>";
   }
@@ -105,7 +107,7 @@ function tank(t, rows, w, h, pro) {
   // with the tank's photo: 4x2 and wider puts it on the left, smaller sizes put it behind under a dark gradient
   const wide = t.photo && w >= 250, behind = t.photo && !wide, col = w - 32;
   const inner = wide ? col * 0.58 - 2 : w - 26, s = scale(Math.round(inner + 26), h, 170, 170), s2 = Math.min(s, 1.15);
-  const [fact, fc] = wcFact(t);
+  const [factFull, fc, factIcon] = wcFact(t), fact = pick(12 * s2, inner - 42, false, factFull, factIcon);
   const calm = rows.length === 0, cs = 11.5 * s2;
   const bad = t.tests.filter((x) => x.out === "hi" || x.out === "lo"), good = t.tests.filter((x) => x.out === "");
   const pills = [...bad.map((x) => [x.name + " " + x.v + (x.out === "hi" ? " ↑" : " ↓"), "bad"]), ...(calm ? good.map((x) => [x.name + " " + x.v, "ok"]) : bad.length || !good.length ? [] : [["✓ Tests In Range", "ok"]])];

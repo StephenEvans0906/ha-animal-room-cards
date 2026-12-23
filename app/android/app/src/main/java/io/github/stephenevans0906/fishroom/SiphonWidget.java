@@ -208,7 +208,7 @@ public class SiphonWidget extends AppWidgetProvider {
         return v;
     }
 
-    /** How many tanks or supplies one reminder line names ("WC Due: A, B +2" is 4). */
+    /** How many tanks or supplies one reminder line names ("Water Change Due: A, B +2" is 4). */
     static int namedCount(String s) {
         int c = s.indexOf(": ");
         if (c < 0) return 1;

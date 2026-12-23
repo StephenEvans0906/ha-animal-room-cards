@@ -15,7 +15,7 @@ import org.json.JSONObject;
 
 /**
  * "Tank" (2x2, resizable; the tank is picked in WidgetConfigActivity when it's added): the tank's name and one short
- * water change fact ("WC 3d Late"), test values as pills, then its tasks due today (Siphon Pro: tap twice to log, the
+ * water change fact ("Water Change 3d Late"), test values as pills, then its tasks due today (Siphon Pro: tap twice to log, the
  * Today widget's queue) or, with nothing due, the next thing due as a small card and the stock ("23 Livestock · 4
  * Species"). Siphon Free: read-only, the footer opens the Siphon Pro sheet. The header opens the tank in Siphon.
  * Every line is picked to fit whole (WidgetKit.pick); text and spacing follow the widget's size.
@@ -105,9 +105,11 @@ public class SiphonTankWidget extends AppWidgetProvider {
         }
         String today = WidgetKit.day(0), tid = t.optString("id"), name = t.optString("name", "Tank"), shortName = WidgetKit.str(t, "short");
         v.setTextViewText(R.id.t_name, WidgetKit.pick(ctx, 16f * s, inner - 42, true, name, shortName.isEmpty() ? name : shortName));
-        // one short fact under the name: the water change ("WC 3d Late", "WC In 4d", "WC 5d Ago")
+        // one short fact under the name: the water change ("Water Change 3d Late", "Water Change In 4d"), in full
+        // words; only a widget too narrow for them gets the drop icon form ("💧 3d Late")
         int[] col = new int[1];
-        v.setTextViewText(R.id.t_sub, WidgetKit.wcFact(t, today, col));
+        String[] wcf = WidgetKit.wcFacts(t, today, col);
+        v.setTextViewText(R.id.t_sub, WidgetKit.pick(ctx, 12f * s2, inner - 42, false, wcf[0], wcf[1]));
         v.setTextColor(R.id.t_sub, col[0]);
         PendingIntent openIt = WidgetKit.openTank(ctx, id, tid, "tank");
         v.setOnClickPendingIntent(R.id.t_head, openIt);

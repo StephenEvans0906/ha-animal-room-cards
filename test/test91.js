@@ -68,9 +68,9 @@ const lg = (tankId, type, date, x = {}) => { n++; return rec(`${date} · ${type}
     assert.strictEqual(t1.added, T, "added stored: " + J(t1)); assert.strictEqual(t1.wcDays, 7);
     assert.ok(!t1.started, "Started stays blank");
     const ds = h.card.dueSchedule(10);
-    assert.ok(ds.some((x) => x.date === addD(T, 7) && x.text === "1 WC Due"), "a WC reminder 7 days after the tank was added: " + J(ds));
+    assert.ok(ds.some((x) => x.date === addD(T, 7) && x.text === "1 Water Change Due"), "a WC reminder 7 days after the tank was added: " + J(ds));
     assert.ok(!ds.some((x) => x.date < addD(T, 7)), "nothing before: " + J(ds));
-    assert.ok(txt(h.tile("Living Room 29")).includes("WC In 7d"), "tile counts down: " + txt(h.tile("Living Room 29")));
+    assert.ok(txt(h.tile("Living Room 29")).includes("Water Change In 7d"), "tile counts down: " + txt(h.tile("Living Room 29")));
     // 11: the second tank asks too
     h.$("addtankbtn").click(); await tick();
     assert.ok(h.$("wcq") && h.$("wcq7"), "the Water Change Reminders question on the second tank too");
@@ -80,9 +80,9 @@ const lg = (tankId, type, date, x = {}) => { n++; return rec(`${date} · ${type}
   // an older tank with neither Started nor added counts from its first log entry, else today
   {
     const h = await boot({ tanks: [tk("old", { name: "Old 10", wcDays: 7 }), tk("bare", { name: "Bare 5", wcDays: 7 })], log: [lg("old", "feed", addD(T, -10))] });
-    assert.ok(/WC (Overdue 3d|Due)/.test(txt(h.tile("Old 10"))), "from the first log entry: " + txt(h.tile("Old 10")));
-    assert.ok(txt(h.tile("Bare 5")).includes("WC In 7d"), "no log: from today: " + txt(h.tile("Bare 5")));
-    assert.ok(h.head().includes("1 WC Due"), h.head());
+    assert.ok(/Water Change (Overdue 3d|Due)/.test(txt(h.tile("Old 10"))), "from the first log entry: " + txt(h.tile("Old 10")));
+    assert.ok(txt(h.tile("Bare 5")).includes("Water Change In 7d"), "no log: from today: " + txt(h.tile("Bare 5")));
+    assert.ok(h.head().includes("1 Water Change Due"), h.head());
   }
   // ---- 8: never-logged gear / tests / doses are due `every` days after the start ----
   {
@@ -170,8 +170,8 @@ const lg = (tankId, type, date, x = {}) => { n++; return rec(`${date} · ${type}
   {
     const h = await boot({ tanks: ["a", "b", "c", "d"].map((x) => tk(x, { name: `Tank ${x.toUpperCase()}`, wcDays: 7, started: addD(T, -8) })) });
     const d = h.card.dueSchedule(1)[0];
-    assert.strictEqual(d.text, "4 WC Due");
-    assert.strictEqual(J(d.named), J(["WC Due: Tank A, Tank B, Tank C +1"]), J(d));
+    assert.strictEqual(d.text, "4 Water Changes Due");
+    assert.strictEqual(J(d.named), J(["Water Change Due: Tank A, Tank B, Tank C +1"]), J(d));
     const app = read("app/www/app.js");
     assert.ok(/body: named\.join\(" · "\), largeBody: named\.join\("\\n"\)/.test(app), "the app sends body and largeBody from the named lines");
   }
