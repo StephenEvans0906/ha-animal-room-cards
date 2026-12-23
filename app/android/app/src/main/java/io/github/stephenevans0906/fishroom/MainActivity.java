@@ -40,7 +40,8 @@ public class MainActivity extends BridgeActivity {
     // The page draws edge to edge (Android 15+), and Android WebView's env(safe-area-inset-*) can say 0, nor does it
     // count Samsung's taskbar (a tappable element). So the real insets (system bars, display cutout, tappable elements:
     // the larger of each side), less what the WebView already sits clear of, go to the page as --sat/--sab/--sal/--sar
-    // (CSS px), again on every change (fold, unfold, taskbar shown or hidden, rotation) and on every page load.
+    // (CSS px), again on every change (fold, unfold, taskbar shown or hidden, rotation) and on every page load (a page
+    // still loading gets them once its document exists).
     private void watchInsets() {
         if (getBridge() == null || getBridge().getWebView() == null) return;
         final WebView wv = getBridge().getWebView();
@@ -66,8 +67,7 @@ public class MainActivity extends BridgeActivity {
         int bottom = Math.max(0, in.bottom - (root.getHeight() - at[1] - wv.getHeight()));
         int right = Math.max(0, in.right - (root.getWidth() - at[0] - wv.getWidth()));
         insetsJs = String.format(Locale.US,
-            "(function(){var s=document.documentElement.style;s.setProperty('--sat','%dpx');s.setProperty('--sab','%dpx');s.setProperty('--sal','%dpx');s.setProperty('--sar','%dpx');window.__siphonInsets={t:%d,b:%d,l:%d,r:%d};window.dispatchEvent(new Event('siphon-insets'));})();",
-            (int) Math.ceil(top / d), (int) Math.ceil(bottom / d), (int) Math.ceil(left / d), (int) Math.ceil(right / d),
+            "(function(){window.__siphonInsets={t:%d,b:%d,l:%d,r:%d};var put=function(){var d=document.documentElement;if(!d)return false;var i=window.__siphonInsets,s=d.style;s.setProperty('--sat',i.t+'px');s.setProperty('--sab',i.b+'px');s.setProperty('--sal',i.l+'px');s.setProperty('--sar',i.r+'px');window.dispatchEvent(new Event('siphon-insets'));return true;};if(!put())document.addEventListener('DOMContentLoaded',put,{once:true});})();",
             (int) Math.ceil(top / d), (int) Math.ceil(bottom / d), (int) Math.ceil(left / d), (int) Math.ceil(right / d));
         wv.evaluateJavascript(insetsJs, null);
     }
