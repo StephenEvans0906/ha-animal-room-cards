@@ -124,7 +124,7 @@ The app sells one thing: **Siphon Pro**, a one-time, non-consumable product (unl
 - If a tester opts out, the count can drop below 12; add spare testers so you keep 12 or more throughout.
 - After 14 days: Dashboard, then **Apply for production** (under the production access task). Answer the questions about your testing (how many testers, how you recruited them, feedback received, what you changed). Google says review usually takes up to 7 days.
 - **Production countries:** under **Test and release**, then **Production**, then **Countries/regions**, add the countries Siphon should be sold in (production has its own list; the closed test's doesn't carry over).
-- **Tell the closed testers** before the production release: their free Pro came from the closed-test build. When Play updates them to the production build they become Siphon Free (their tanks and log stay; tanks past 5 can be archived, and nothing is deleted) and can buy Siphon Pro.
+- **Tell the closed testers** before the production release: their free Pro came from the closed-test build. When Play updates them to the production build they become Siphon Free (their tanks and log stay; tanks past 3 can be archived, and nothing is deleted) and can buy Siphon Pro.
 - When approved, **don't promote the closed-test bundle**: it has Pro for everyone, and Pro can't be taken back from public users later. Play Billing is in the app: make sure the `siphon_pro` product is created and active (section 3b) and you have tried a test purchase, then run the **play** workflow with **Pro for everyone unticked**, and upload that new bundle under **Test and release**, then **Production**, **Create new release**, with release notes, then send it for review.
 - Keep the closed test running while you apply.
 

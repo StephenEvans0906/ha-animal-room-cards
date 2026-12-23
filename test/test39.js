@@ -28,6 +28,7 @@ const tick = (ms = 40) => new Promise((r) => setTimeout(r, ms));
       CapacitorHttp: { async request() { throw new Error("offline"); } },
     },
   };
+  try { w.localStorage.setItem("fishroom/pref.tipsSeen", "1"); } catch (e) {} // Quick Tips would otherwise open 0.4 s after a popup closes and take the next back press
   w.ARC_DEVICE_DATES = true; // as app/www/index.html sets it: the app follows the phone's clock
   for (const f of ["cards/shared.js", "cards/animal-room-cards.js", "app/www/store.js", "app/www/fishlogic.js", "app/www/localhass.js", "app/www/haauth.js", "app/www/sync.js", "app/www/app.js"]) w.eval(read(f));
   await tick(120);

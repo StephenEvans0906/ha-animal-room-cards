@@ -5129,7 +5129,7 @@ class FishRoomCard extends RoomCardBase {
   // don't count; planned do) and this year in Money. Nothing is ever hidden or locked: only adding or unarchiving a tank past the limit.
   _pro() { const c = this._config || {}; return !c.pro_gate || !!(window.SiphonPro && window.SiphonPro.active); }
   _proYears() { return this._pro(); }
-  _freeTanks() { const n = +((this._config || {}).free_tanks); return Number.isInteger(n) && n > 0 ? n : 5; }
+  _freeTanks() { const n = +((this._config || {}).free_tanks); return Number.isInteger(n) && n > 0 ? n : 3; }
   // sample tanks never count while they are still the untouched samples; a renamed one, or one with a real entry, counts
   // like any tank. An unreadable record is not a tank: it can't be archived, so it must not use up a slot.
   _activeTankCount() { return this._tanksForLimit().length; }
@@ -7604,7 +7604,7 @@ class FishRoomCard extends RoomCardBase {
         <div class="row2">${x.dosedToday ? `<div class="pos" style="align-self:center">✅ Dosed Today</div>` : `<button class="primary small" data-tdose="${esc(x.id)}" ${busy ? "disabled" : ""}>💊 Dosed Today</button>`}<button class="primary alt small" data-tend="${esc(x.id)}" ${busy ? "disabled" : ""}>End Course</button></div>`).join("")}${treatDoneHtml}</div>`
         : treatDoneHtml ? `<div class="treat">${this._sect("Treatment")}${treatDoneHtml}</div>` : "";
       // archived: says so, with Unarchive up top instead of the log buttons; planned: a Start button
-      const quickHtml = t.archived ? `<div class="banner">🗄️ Archived. Its history is kept.</div>${t.archivedWhy === "limit" ? `<div class="muted small">Archived: Past The Free Limit Of 5 Tanks (Siphon Free)</div>` : ""}<button class="primary wide" id="archbtn" data-unarch="1">♻️ Unarchive</button>`
+      const quickHtml = t.archived ? `<div class="banner">🗄️ Archived. Its history is kept.</div>${t.archivedWhy === "limit" ? `<div class="muted small">Archived: Past The Free Limit Of ${this._freeTanks()} Tanks (Siphon Free)</div>` : ""}<button class="primary wide" id="archbtn" data-unarch="1">♻️ Unarchive</button>`
         : t.planned ? `<button class="primary wide" data-start="1" ${busy ? "disabled" : ""}>▶️ Start This Tank</button>`
         : `<div class="quick three">${[20, 30, 50].map((p) => `<button class="qb" data-wc="${p}" aria-label="${p}% WC, Water Change" ${busy ? "disabled" : ""}>💧 ${p}% WC</button>`).join("")}</div>
         <div class="quick three"><button class="qb" data-feed="1" ${busy ? "disabled" : ""}>🍽️ Fed</button><button class="qb" data-test="1">📊 Test</button><button class="qb" data-ft="filter" ${busy ? "disabled" : ""}>🧽 Filter</button>${actPl.length ? `<button class="qb" data-trimform="1">✂️ Trim</button>` : `<button class="qb" data-ft="trim" ${busy ? "disabled" : ""}>✂️ Trim</button>`}<button class="qb" data-treat="1">💊 Treat</button>${t.doses.map((d, i) => `<button class="qb" data-dose="${i}" aria-label="Dosed ${esc(d.what)}" ${busy ? "disabled" : ""}><span class="qbt">🧪 ${esc(d.what)}</span></button>`).join("")}${t.doses.length ? "" : `<button class="qb" data-doseform="1">🧪 Dosed</button>`}${molters.map((w) => `<button class="qb" data-molt="${esc(w)}" aria-label="${esc(w)} Molted" ${busy ? "disabled" : ""}><span class="qbt">🦐 ${molters.length === 1 ? "Molted" : esc(w)}</span></button>`).join("")}</div>${treatHtml}`;

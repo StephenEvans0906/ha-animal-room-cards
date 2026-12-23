@@ -38,7 +38,7 @@ Sales And Spending (Optional)
 • Stays a small Money line until you sell something
 
 Free, With An Optional Siphon Pro
-• Siphon Free covers up to 5 active tanks and this year in Money
+• Siphon Free covers up to 3 active tanks and this year in Money
 • Siphon Pro is one payment through Google Play, no subscription: unlimited tanks, past years in Money and phone reminders
 
 Your Data Stays Yours

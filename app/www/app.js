@@ -28,6 +28,7 @@
   // the free limits. Other Play builds: Pro is the one-time purchase `siphon_pro` (billing.js), as Google Play last said.
   // Pro is off until build.json is read: a Play build whose build.json can't be read never unlocks Pro by mistake
   window.SiphonPro = { active: false, reason: "" };
+  const FREE_TANKS = 3; // Siphon Free: active tanks allowed (the card reads it from free_tanks)
   const PREVIEW_FREE = "fishroom/pref.previewFree";
   const previewFree = () => { try { return window.localStorage.getItem(PREVIEW_FREE) === "1"; } catch (e) { return false; } };
   function setPro(b) {
@@ -43,7 +44,7 @@
     showPro();
     proSheetShow();
     if (window.SiphonPro.active && !was) {
-      // just unlocked: the sheet and the card's "5 tanks" box have done their job
+      // just unlocked: the sheet and the card's free-limit box have done their job
       if (!$("prosheet").classList.contains("hidden")) proSheetClose();
       if (card && card._state && card._state.modal === "prolimit") card._state.modal = null;
     }
@@ -121,7 +122,7 @@
     if (card) return true;
     if (!local || !window.customElements || !customElements.get("fish-room-card")) return false;
     card = document.createElement("fish-room-card");
-    card.setConfig({ type: "custom:fish-room-card", ask: false, title: "Siphon", pro_gate: true, free_tanks: 5, samples: true, restore: true, units_pref: true });
+    card.setConfig({ type: "custom:fish-room-card", ask: false, title: "Siphon", pro_gate: true, free_tanks: FREE_TANKS, samples: true, restore: true, units_pref: true });
     fitToast();
     $("cardhost").appendChild(card);
     card.hass = local.hass;
@@ -380,7 +381,7 @@
     if (!t) { say("⚠️ Paste the backup first.", "bad"); return; }
     check(t);
   });
-  // Siphon Free keeps 5 active tanks. A backup, a restore or an undo can bring in more: nothing is deleted, but the tanks
+  // Siphon Free keeps FREE_TANKS (3) active tanks. A backup, a restore or an undo can bring in more: nothing is deleted, but the tanks
   // past the limit are archived (their history stays; Unarchive brings them back with Siphon Pro). Runs inside lockRun.
   // A phone linked to Home Assistant is never limited (Home Assistant's tanks have no limit; AGENTS.md).
   const haLinked = () => { try { return !!auth; } catch (e) { return false; } };
@@ -409,9 +410,9 @@
     });
     return pastLimit(counted, logs);
   }
-  // which of the counted tanks go past the free limit: the 5 most used stay active. Most used: the most log entries in the
+  // which of the counted tanks go past the free limit: the FREE_TANKS most used stay active. Most used: the most log entries in the
   // last 90 days, then the newest entry, then the most entries ever, then the file's order; the rest are returned
-  function pastLimit(counted, logs, keep = 5) {
+  function pastLimit(counted, logs, keep = FREE_TANKS) {
     const t = new Date(Date.now() - 90 * 864e5), since = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
     const use = new Map();
     for (const l of logs) {
@@ -431,12 +432,12 @@
   // the tanks a backup, a restore or an undo would archive past the free limit (none when Pro or linked to Home Assistant)
   const overLimitIn = (lists) => (limitOff() ? [] : overLimit(lists));
   const tanksWord = (n) => `${n} Tank${n === 1 ? "" : "s"}`;
-  const limitText = (n) => `${tanksWord(n)} Past The Free Limit Of 5 ${n === 1 ? "Was" : "Were"} Archived (Nothing Deleted): Unarchive ${n === 1 ? "It" : "Them"} With Siphon Pro`;
+  const limitText = (n) => `${tanksWord(n)} Past The Free Limit Of ${FREE_TANKS} ${n === 1 ? "Was" : "Were"} Archived (Nothing Deleted): Unarchive ${n === 1 ? "It" : "Them"} With Siphon Pro`;
   // said before it happens (the import preview and the restore confirmations), naming the tanks (short)
   const limitWarn = (over) => {
     const nm = over.map((it) => { const n = String(it.summary == null ? "" : it.summary).trim() || "Unnamed"; return n.length > 30 ? `${n.slice(0, 29)}…` : n; });
     const shown = nm.slice(0, 5).join(", ") + (nm.length > 5 ? ` +${nm.length - 5} More` : "");
-    return `⚠️ ${tanksWord(over.length)} Past The Free Limit Of 5 Will Be Archived (The 5 Most Used Stay Active; Nothing Deleted): ${shown}`;
+    return `⚠️ ${tanksWord(over.length)} Past The Free Limit Of ${FREE_TANKS} Will Be Archived (The ${FREE_TANKS} Most Used Stay Active; Nothing Deleted): ${shown}`;
   };
   const limitNote = (n) => (n ? ` ⚠️ ${limitText(n)}.` : "");
   // a toast too, so the reason is seen outside Phone Data

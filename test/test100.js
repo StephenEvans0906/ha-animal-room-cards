@@ -56,35 +56,35 @@ async function bootCard(lists, cfg = {}) {
 }
 
 (async () => {
-  // 14, 15, 17: the preview warns before Import; the 5 most used stay active; Title Case message; a toast; the reason is kept
+  // 14, 15, 17: the preview warns before Import; the 3 most used stay active; Title Case message; a toast; the reason is kept
   {
     const files = {};
     const { $, w } = await bootApp(files, FREE);
     $("pasteopen").click(); $("pastetext").value = backup(); $("pastego").click(); await tick();
-    assert.ok(/3 Tanks Past The Free Limit Of 5 Will Be Archived/.test($("p_detail").textContent), $("p_detail").textContent);
+    assert.ok(/5 Tanks Past The Free Limit Of 3 Will Be Archived/.test($("p_detail").textContent), $("p_detail").textContent);
     $("pgo").click(); await tick(250);
     const tanks = P(files["fishroom/tanks.json"]).map((t) => P(t.description));
     assert.strictEqual(tanks.length, 8, "nothing deleted");
-    assert.deepStrictEqual(tanks.filter((t) => !t.archived).map((t) => t.id).sort(), ["t1", "t2", "t6", "t7", "t8"], "most entries, then the most recent entry");
-    assert.deepStrictEqual(tanks.filter((t) => t.archived).map((t) => t.archivedWhy), ["limit", "limit", "limit"], "the reason is kept on the tank");
-    assert.ok($("msg").textContent.includes("3 Tanks Past The Free Limit Of 5 Were Archived (Nothing Deleted): Unarchive Them With Siphon Pro."), $("msg").textContent);
-    assert.ok(!$("toast").classList.contains("hidden") && /3 Tanks Past The Free Limit Of 5 Were Archived/.test($("toasttext").textContent), `toast: ${$("toasttext").textContent}`);
+    assert.deepStrictEqual(tanks.filter((t) => !t.archived).map((t) => t.id).sort(), ["t6", "t7", "t8"], "most entries, then the most recent entry");
+    assert.deepStrictEqual(tanks.filter((t) => t.archived).map((t) => t.archivedWhy), ["limit", "limit", "limit", "limit", "limit"], "the reason is kept on the tank");
+    assert.ok($("msg").textContent.includes("5 Tanks Past The Free Limit Of 3 Were Archived (Nothing Deleted): Unarchive Them With Siphon Pro."), $("msg").textContent);
+    assert.ok(!$("toast").classList.contains("hidden") && /5 Tanks Past The Free Limit Of 3 Were Archived/.test($("toasttext").textContent), `toast: ${$("toasttext").textContent}`);
     assert.ok(w.SiphonPro.active === false);
   }
   // a tie on entry count: the more recent entry stays (t2's 2026-12 beats t1's 2026-01) when only one slot is left
   {
     const files = {};
     const log = [];
-    for (const t of ["t3", "t4", "t5", "t6"]) for (let i = 0; i < 2; i++) log.push(entry(`${t}-${i}`, t, "2026-06-01"));
+    for (const t of ["t3", "t4"]) for (let i = 0; i < 2; i++) log.push(entry(`${t}-${i}`, t, "2026-06-01"));
     log.push(entry("t1-0", "t1", "2026-01-01"), entry("t2-0", "t2", "2026-12-01"));
-    const b = J({ format: "fish-room-backup", version: 1, lists: { tanks: [1, 2, 3, 4, 5, 6].map((n) => rec(`Tank ${n}`, { id: `t${n}`, name: `Tank ${n}` })), log, supplies: [], deleted: [] } });
+    const b = J({ format: "fish-room-backup", version: 1, lists: { tanks: [1, 2, 3, 4].map((n) => rec(`Tank ${n}`, { id: `t${n}`, name: `Tank ${n}` })), log, supplies: [], deleted: [] } });
     const { $ } = await bootApp(files, FREE);
     $("pasteopen").click(); $("pastetext").value = b; $("pastego").click(); await tick();
-    assert.ok(/1 Tank Past The Free Limit Of 5 Will Be Archived/.test($("p_detail").textContent), $("p_detail").textContent);
+    assert.ok(/1 Tank Past The Free Limit Of 3 Will Be Archived/.test($("p_detail").textContent), $("p_detail").textContent);
     $("pgo").click(); await tick(250);
     const off = P(files["fishroom/tanks.json"]).map((t) => P(t.description)).filter((t) => t.archived).map((t) => t.id);
     assert.deepStrictEqual(off, ["t1"]);
-    assert.ok($("msg").textContent.includes("1 Tank Past The Free Limit Of 5 Was Archived (Nothing Deleted): Unarchive It With Siphon Pro."), $("msg").textContent);
+    assert.ok($("msg").textContent.includes("1 Tank Past The Free Limit Of 3 Was Archived (Nothing Deleted): Unarchive It With Siphon Pro."), $("msg").textContent);
   }
   // Pro: no warning in the preview
   {

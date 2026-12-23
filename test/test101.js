@@ -207,17 +207,17 @@ const activeNames = (files) => P(files["fishroom/tanks.json"]).filter((t) => !P(
     const { $ } = await bootApp(files, FREE);
     $("pasteopen").click(); $("pastetext").value = backupOf(lists7()); $("pastego").click(); await tick();
     const d = $("p_detail").textContent;
-    assert.ok(/2 Tanks Past The Free Limit Of 5 Will Be Archived \(The 5 Most Used Stay Active; Nothing Deleted\): Busy Old, Never/.test(d), d);
+    assert.ok(/4 Tanks Past The Free Limit Of 3 Will Be Archived \(The 3 Most Used Stay Active; Nothing Deleted\): Busy Old, Never, Quiet, Today 1/.test(d), d);
     $("pgo").click(); await tick(200);
-    assert.deepStrictEqual(activeNames(files), ["Quiet", "Today 1", "Today 2", "Today 3", "Today 4"]);
-    assert.ok(/2 tanks Past The Free Limit Of 5 Were Archived/i.test($("msg").textContent), $("msg").textContent);
+    assert.deepStrictEqual(activeNames(files), ["Today 2", "Today 3", "Today 4"]);
+    assert.ok(/4 tanks Past The Free Limit Of 3 Were Archived/i.test($("msg").textContent), $("msg").textContent);
   }
   // …more than 5 to archive: five names, then "+N More"
   {
     const tanks = Array.from({ length: 12 }, (_, i) => rec(`Tank ${i + 1}`, { id: `x${i + 1}`, name: `Tank ${i + 1}`, group: "Fish" }));
     const { $ } = await bootApp({}, FREE);
     $("pasteopen").click(); $("pastetext").value = backupOf({ tanks, log: [], supplies: [], deleted: [] }); $("pastego").click(); await tick();
-    assert.ok(/7 Tanks Past The Free Limit Of 5 Will Be Archived .*: Tank 6, Tank 7, Tank 8, Tank 9, Tank 10 \+2 More/.test($("p_detail").textContent), $("p_detail").textContent);
+    assert.ok(/9 Tanks Past The Free Limit Of 3 Will Be Archived .*: Tank 4, Tank 5, Tank 6, Tank 7, Tank 8 \+4 More/.test($("p_detail").textContent), $("p_detail").textContent);
   }
 
   // ---- 7: Undo Last Import and Restore Automatic Backup say which tanks will be archived before the second tap ----
@@ -228,9 +228,9 @@ const activeNames = (files) => P(files["fishroom/tanks.json"]).filter((t) => !P(
     assert.ok(!$("restore").classList.contains("hidden"), "Undo Last Import is shown");
     $("restore").click(); await tick(100);
     assert.strictEqual($("restore").textContent, "Tap Again To Restore");
-    assert.ok(/2 Tanks Past The Free Limit Of 5 Will Be Archived \(The 5 Most Used Stay Active; Nothing Deleted\): Busy Old, Never\. Tap again to restore\./.test($("msg").textContent), $("msg").textContent);
+    assert.ok(/4 Tanks Past The Free Limit Of 3 Will Be Archived \(The 3 Most Used Stay Active; Nothing Deleted\): Busy Old, Never, Quiet, Today 1\. Tap again to restore\./.test($("msg").textContent), $("msg").textContent);
     await tick(600); $("restore").click(); await tick(300);
-    assert.deepStrictEqual(activeNames(files), ["Quiet", "Today 1", "Today 2", "Today 3", "Today 4"]);
+    assert.deepStrictEqual(activeNames(files), ["Today 2", "Today 3", "Today 4"]);
     assert.ok(/Were Archived/.test($("msg").textContent), $("msg").textContent);
   }
   {
@@ -238,9 +238,9 @@ const activeNames = (files) => P(files["fishroom/tanks.json"]).filter((t) => !P(
     const { $ } = await bootApp(files, FREE);
     await tick(100);
     $("autorestore").click(); await tick(100);
-    assert.ok(/Anything logged since is lost .* 2 Tanks Past The Free Limit Of 5 Will Be Archived .*: Busy Old, Never\. Tap again to restore\./.test($("msg").textContent), $("msg").textContent);
+    assert.ok(/Anything logged since is lost .* 4 Tanks Past The Free Limit Of 3 Will Be Archived .*: Busy Old, Never, Quiet, Today 1\. Tap again to restore\./.test($("msg").textContent), $("msg").textContent);
     await tick(600); $("autorestore").click(); await tick(400);
-    assert.deepStrictEqual(activeNames(files), ["Quiet", "Today 1", "Today 2", "Today 3", "Today 4"]);
+    assert.deepStrictEqual(activeNames(files), ["Today 2", "Today 3", "Today 4"]);
   }
   // Pro: no warning, nothing archived
   {

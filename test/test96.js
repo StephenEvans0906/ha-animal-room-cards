@@ -33,7 +33,7 @@ const eightBackup = () => J({ format: "fish-room-backup", version: 1, lists: { t
     assert.strictEqual(w.SiphonPro.active, pro, `Pro for ${J(build)}`);
   }
 
-  // an import (or restore) past the free limit keeps every tank and archives the ones past 5, and says so
+  // an import (or restore) past the free limit keeps every tank and archives the ones past 3, and says so
   {
     const files = {};
     const { $, w } = await boot(files, { number: 5, commit: "abcdef1", date: "2026-12-19", store: "play", proForAll: false });
@@ -41,8 +41,8 @@ const eightBackup = () => J({ format: "fish-room-backup", version: 1, lists: { t
     $("pgo").click(); await tick(200);
     const tanks = P(files["fishroom/tanks.json"]).map((t) => P(t.description));
     assert.strictEqual(tanks.length, 8, "nothing deleted");
-    assert.strictEqual(tanks.filter((t) => !t.archived).length, 5, "5 active");
-    assert.ok(/3 tanks Past The Free Limit Of 5 Were Archived/i.test($("msg").textContent), $("msg").textContent);
+    assert.strictEqual(tanks.filter((t) => !t.archived).length, 3, "3 active");
+    assert.ok(/5 tanks Past The Free Limit Of 3 Were Archived/i.test($("msg").textContent), $("msg").textContent);
     // Undo Last Import goes back to the empty phone, and the same limit applies to a restore of an over-full copy
     assert.ok(w.SiphonPro.active === false);
   }
