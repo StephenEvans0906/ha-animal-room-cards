@@ -25,11 +25,11 @@ const animals = [
   rec("l2", "Dean", { id: "dean", noFeedTracking: true, species: "Crested Gecko (Correlophus ciliatus)" }),
   rec("s2", "Jennie's California King", { id: "calking", noFeedTracking: true, species: "California Kingsnake (Lampropeltis californiae)" }),
   rec("g", "Snakey", { id: "gtp", noFeedTracking: true, species: "Green Tree Python (Morelia viridis)" }),
-  rec("s3", "Zachary's Ball", { id: "bp", noFeedTracking: true, species: "Ball Python (Python regius)" }),
+  rec("s3", "Otis's Ball", { id: "bp", noFeedTracking: true, species: "Ball Python (Python regius)" }),
   rec("o1", "Mystery", { id: "mystery", noFeedTracking: true, species: "" }),
   // overdue (late) group: these two lead, Snakey-first rule still applies inside the group order
   rec("s4", "Corn Snake", { id: "corn", feedDays: 7, species: "Corn Snake (Pantherophis guttatus)" }),
-  rec("s5", "Liam's New Ball", { id: "bp_liam2", feedDays: 14, species: "Ball Python (Python regius)" }),
+  rec("s5", "Milo's New Ball", { id: "bp_liam2", feedDays: 14, species: "Ball Python (Python regius)" }),
 ];
 const log = [
   rec("x1", "fed", { id: "e1", animalId: "corn", type: "feed", date: "2026-01-03", sortKey: 1 }),
@@ -54,10 +54,10 @@ const hass = {
   const names = [...R.shadowRoot.querySelectorAll(".tile .tname")].map((e) => e.textContent.trim());
   assert.deepStrictEqual(names, [
     // late: snakes, by species (Ball Python before Corn Snake)
-    "Liam's New Ball", "Corn Snake",
+    "Milo's New Ball", "Corn Snake",
     // not tracked: Snakey, Betty, snakes, lizards, frogs, then anything else
     "Snakey", "Betty Ross",
-    "Zachary's Ball", "Jennie's California King", "Rough Green Snake",
+    "Otis's Ball", "Jennie's California King", "Rough Green Snake",
     "Dean", "Kyle",
     "Blue Dart Frogs", "White's Tree Frogs (9)",
     "Mystery",

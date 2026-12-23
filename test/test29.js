@@ -12,6 +12,7 @@ const localSec = (y, m, d, hh, mm) => Math.floor(new Date(y, m - 1, d, hh, mm, 0
 const NOW_MS = new Date(2026, 11, 14, 15, 0, 0).getTime();
 w.Date.now = () => NOW_MS;
 
+w.eval(fs.readFileSync(path.join(__dirname, "../cards/private-photos.js"), "utf8"));
 w.eval(fs.readFileSync(path.join(__dirname, "../cards/wildlife-log-card.js"), "utf8"));
 
 const J = JSON.stringify;
@@ -225,7 +226,7 @@ async function run() {
     assert.strictEqual(sr.querySelector("b"), null, "<b> in caption is escaped and not parsed as HTML");
     const thumb0 = recentRows[0].querySelector("img.thumb-img");
     assert.ok(thumb0, "row with img renders thumbnail <img>");
-    assert.strictEqual(thumb0.getAttribute("src"), "/local/cam_look/wildlife/1797100001.jpg", "img src uses /local/cam_look/ prefix");
+    assert.strictEqual(thumb0.getAttribute("data-private-path"), "/media/local/cam_look/wildlife/1797100001.jpg", "photo comes from the private media folder");
     assert.strictEqual(thumb0.getAttribute("loading"), "lazy", "thumbnail uses lazy loading");
     assert.strictEqual(recentRows[0].getAttribute("role"), "button", "row with photo is tappable");
 
@@ -259,7 +260,7 @@ async function run() {
     const phModal = sr.querySelector(".modal.photo-modal");
     assert.ok(phModal, "photo modal opens from sighting inside species modal");
     const phImg = phModal.querySelector("img.photo-img");
-    assert.ok(phImg && phImg.getAttribute("src") === "/local/cam_look/wildlife/1797100001.jpg", "photo modal displays full image");
+    assert.ok(phImg && phImg.getAttribute("data-private-path") === "/media/local/cam_look/wildlife/1797100001.jpg", "photo modal displays full image");
     assert.ok(txt(phModal).includes("Coyote pair with <b>bold</b> text crossing driveway"), "photo modal shows escaped caption");
     assert.strictEqual(phModal.querySelector("b"), null, "photo modal caption escapes <b>");
     assert.ok(txt(phModal).includes("Front Yard NW · Today 7:41 AM"), "photo modal shows camera and date");

@@ -29,6 +29,7 @@ const esc = (s) =>
     '"': "&quot;",
     "'": "&#39;",
   }[c]));
+const photoSrc = (url) => window.harPrivatePhotos.attr(url, esc);
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
@@ -225,6 +226,7 @@ class CameraVisitsCard extends HTMLElement {
   _ensureShadow() {
     if (this.shadowRoot) return;
     this.attachShadow({ mode: "open" });
+    window.harPrivatePhotos.watch(this.shadowRoot, () => this._hass);
 
     this.shadowRoot.addEventListener(
       "error",
@@ -440,7 +442,7 @@ class CameraVisitsCard extends HTMLElement {
     let thumbHtml = "";
     if (live.pic) {
       const inner = !this._failedImgs.has(live.pic)
-        ? `<img class="thumb-img" src="${esc(live.pic)}" alt="${esc(live.cams || "Visitor Here Now")}" data-img-key="${esc(live.pic)}" />`
+        ? `<img class="thumb-img" ${photoSrc(live.pic)} alt="${esc(live.cams || "Visitor Here Now")}" data-img-key="${esc(live.pic)}" />`
         : CAM_ICON_SVG;
       thumbHtml = `<div class="banner-thumb" role="button" tabindex="0" data-open-live aria-label="View Current Visitor Photo">${inner}</div>`;
     }
@@ -459,7 +461,7 @@ class CameraVisitsCard extends HTMLElement {
   _renderVisitRow(v) {
     const hasImg = Boolean(v.img && !this._failedImgs.has(v.img));
     const thumbHtml = hasImg
-      ? `<img class="thumb-img" src="${esc(v.img)}" alt="${esc(v.cams || "Visitor")}" loading="lazy" data-img-key="${esc(v.img)}" />`
+      ? `<img class="thumb-img" ${photoSrc(v.img)} alt="${esc(v.cams || "Visitor")}" loading="lazy" data-img-key="${esc(v.img)}" />`
       : CAM_ICON_SVG;
     const startStr = formatTime(new Date(v.t * 1000));
     const durPart = v.n === 1 ? "Passing" : formatDuration(v.m);
@@ -502,7 +504,7 @@ class CameraVisitsCard extends HTMLElement {
       if (live.count !== null) metaParts.push(plural(live.count, "Sighting", "Sightings"));
       const metaLine = metaParts.join(" · ");
       const imgHtml = live.pic
-        ? `<img class="photo-img" src="${esc(live.pic)}" alt="${esc(live.desc || live.cams || "Visitor")}" />`
+        ? `<img class="photo-img" ${photoSrc(live.pic)} alt="${esc(live.desc || live.cams || "Visitor")}" />`
         : "";
       return (
         `<div class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="cv-modal-title">` +
@@ -539,7 +541,7 @@ class CameraVisitsCard extends HTMLElement {
       metaParts.push(plural(v.n, "Sighting", "Sightings"));
       const metaLine = metaParts.join(" · ");
       const imgHtml = v.img
-        ? `<img class="photo-img" src="${esc(v.img)}" alt="${esc(v.desc || v.cams || "Visitor")}" />`
+        ? `<img class="photo-img" ${photoSrc(v.img)} alt="${esc(v.desc || v.cams || "Visitor")}" />`
         : "";
       return (
         `<div class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="cv-modal-title">` +

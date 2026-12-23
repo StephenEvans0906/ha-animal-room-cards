@@ -14,6 +14,7 @@ const localSec = (y, m, d, hh, mm, ss = 0) =>
 const NOW_MS = new Date(2026, 11, 14, 15, 0, 0).getTime();
 w.Date.now = () => NOW_MS;
 
+w.eval(fs.readFileSync(path.join(__dirname, "../cards/private-photos.js"), "utf8"));
 w.eval(fs.readFileSync(path.join(__dirname, "../cards/camera-visits-card.js"), "utf8"));
 
 const J = JSON.stringify;

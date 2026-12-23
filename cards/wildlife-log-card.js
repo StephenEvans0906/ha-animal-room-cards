@@ -18,6 +18,7 @@ const esc = (s) =>
     '"': "&quot;",
     "'": "&#39;",
   }[c]));
+const photoSrc = (url) => window.harPrivatePhotos.attr(url, esc);
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
@@ -243,6 +244,7 @@ class WildlifeLogCard extends HTMLElement {
   _ensureShadow() {
     if (this.shadowRoot) return;
     this.attachShadow({ mode: "open" });
+    window.harPrivatePhotos.watch(this.shadowRoot, () => this._hass);
 
     this.shadowRoot.addEventListener(
       "error",
@@ -436,7 +438,7 @@ class WildlifeLogCard extends HTMLElement {
   _renderSightingRow(s, nowDate) {
     const url = s.img && !this._failedImgs.has(s.img) ? imgSrc(s.img) : "";
     const thumbHtml = url
-      ? `<img class="thumb-img" src="${esc(url)}" alt="${esc(s.title)}" loading="lazy" data-img-key="${esc(s.img)}" />`
+      ? `<img class="thumb-img" ${photoSrc(url)} alt="${esc(s.title)}" loading="lazy" data-img-key="${esc(s.img)}" />`
       : `<span class="thumb-ph" aria-hidden="true">🐾</span>`;
     const headLabel =
       `${s.concern ? "⚠️ " : ""}${s.n > 1 ? `${s.n} ` : ""}${s.title}`;
@@ -477,7 +479,7 @@ class WildlifeLogCard extends HTMLElement {
         `<button type="button" class="m-close" data-close aria-label="Close">✕</button>` +
         `</div>` +
         `<div class="m-body photo-body">` +
-        `<img class="photo-img" src="${esc(url)}" alt="${esc(s.cap || s.title)}" />` +
+        `<img class="photo-img" ${photoSrc(url)} alt="${esc(s.cap || s.title)}" />` +
         (s.cap ? `<div class="photo-cap">${esc(s.cap)}</div>` : "") +
         `<div class="photo-meta num">${esc(meta)}</div>` +
         `</div>` +
