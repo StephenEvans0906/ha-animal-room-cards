@@ -6,9 +6,12 @@
 <meta name="color-scheme" content="dark">
 <title>Siphon</title>
 <style>
+  /* system insets: the larger of what the WebView reports (env) and what Android says natively (MainActivity sets
+     --sat/--sab/--sal/--sar from system bars, the display cutout and tappable elements such as Samsung's taskbar) */
+  :root { --it: max(env(safe-area-inset-top, 0px), var(--sat, 0px)); --ib: max(env(safe-area-inset-bottom, 0px), var(--sab, 0px)); --il: max(env(safe-area-inset-left, 0px), var(--sal, 0px)); --ir: max(env(safe-area-inset-right, 0px), var(--sar, 0px)); }
   :root { --bg: #0b1a1f; --card: #12262d; --line: #24414a; --ink: #e6f4f3; --muted: #9cb8b6; --accent: #3fc8c0; --warn: #f0b44a; --bad: #f07a6c; }
   html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 560px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); box-sizing: border-box; }
+  main { max-width: 560px; margin: 0 auto; padding: calc(16px + var(--it)) 16px calc(24px + var(--ib)); box-sizing: border-box; }
   header { display: flex; align-items: center; gap: 10px; margin: 8px 0 16px; }
   header .logo { font-size: 32px; line-height: 1; }
   h1 { margin: 0; font-size: 24px; color: var(--accent); }
@@ -52,11 +55,11 @@
   h1:focus { outline: none; } /* (focus moves to the page title for a screen reader when Phone Data opens) */
   footer button.link { width: auto; min-height: 44px; margin: 0 auto 4px; padding: 0 14px; background: transparent; border-color: transparent; color: var(--accent); font-weight: 500; font-size: 14px; }
   #fbaddr { margin-top: 10px; overflow-wrap: anywhere; } /* (a long address wraps at big text sizes: it made the whole page scroll sideways) */
-  #cardview { padding: env(safe-area-inset-top) 0 calc(16px + env(safe-area-inset-bottom)); }
+  #cardview { padding: var(--it) 0 calc(16px + var(--ib)); }
   #cardhost { padding: 8px; max-width: 1100px; margin: 0 auto; }
   #syncline { width: auto; margin: 6px auto 0; padding: 0 14px; min-height: 40px; background: transparent; border-color: transparent; color: var(--muted); font-weight: 500; font-size: 14px; }
   #dataopen { width: auto; margin: 4px auto 0; padding: 0 18px; min-height: 44px; background: transparent; border-color: transparent; color: var(--muted); font-weight: 500; }
-  .toast { position: fixed; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); max-width: 520px; margin: 0 auto; z-index: 1002; display: flex; align-items: center; gap: 12px; background: #16323d; border: 1px solid #2c5866; border-radius: 12px; padding: 10px 14px; box-shadow: 0 6px 24px rgba(0,0,0,.5); font-size: 15px; }
+  .toast { position: fixed; left: 12px; right: 12px; bottom: calc(14px + var(--ib)); max-width: 520px; margin: 0 auto; z-index: 1002; display: flex; align-items: center; gap: 12px; background: #16323d; border: 1px solid #2c5866; border-radius: 12px; padding: 10px 14px; box-shadow: 0 6px 24px rgba(0,0,0,.5); font-size: 15px; }
   .toast { flex-wrap: wrap; row-gap: 6px; }
   /* narrow screen or large text: Undo moves under the message so the toast stays short */
   .toast span { flex: 1 1 18ch; min-width: 0; overflow-wrap: anywhere; }
@@ -64,7 +67,7 @@
   #restore { margin-top: 10px; }
   /* Siphon Pro sheet: above the card's popups (999), below the toast */
   #prosheet { position: fixed; inset: 0; z-index: 1001; background: rgba(0,0,0,.6); display: flex; align-items: flex-end; justify-content: center; }
-  #prosheet .sheet { width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; box-sizing: border-box; background: var(--card); border: 1px solid var(--line); border-radius: 18px 18px 0 0; padding: 16px 18px calc(18px + env(safe-area-inset-bottom)); }
+  #prosheet .sheet { width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; box-sizing: border-box; background: var(--card); border: 1px solid var(--line); border-radius: 18px 18px 0 0; padding: 16px 18px calc(18px + var(--ib)); }
   #prosheet .shead { display: flex; align-items: center; gap: 10px; }
   #prosheet .shead h2 { flex: 1; margin: 0; font-size: 20px; color: var(--accent); }
   #prosheet .shead button { width: 48px; margin: 0; background: transparent; border-color: transparent; font-size: 20px; }
@@ -128,7 +131,7 @@
   #sheetfile { position: absolute; width: 1px; height: 1px; opacity: 0; }
   #sheetcard:has(#sheetfile:focus-visible) label[for=sheetfile] { outline: 2px solid var(--accent); outline-offset: 2px; }
   #sheetimp { position: fixed; inset: 0; z-index: 1000; background: var(--bg); overflow-y: auto; -webkit-overflow-scrolling: touch; }
-  #sheetimp .sibox { max-width: 560px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)); box-sizing: border-box; }
+  #sheetimp .sibox { max-width: 560px; margin: 0 auto; padding: calc(12px + var(--it)) 16px calc(28px + var(--ib)); box-sizing: border-box; }
   #sheetimp .shead { display: flex; align-items: center; gap: 10px; position: sticky; top: 0; background: var(--bg); padding: 6px 0 8px; margin-bottom: 8px; border-bottom: 1px solid var(--line); z-index: 2; }
   #sheetimp .shead h2 { flex: 1; margin: 0; font-size: 20px; color: var(--accent); }
   #sheetimp .shead h2:focus { outline: none; }
@@ -177,7 +180,7 @@
   #probclear { margin-left: auto !important; width: auto; min-height: 40px; margin: 0; padding: 0 12px; background: transparent; border-color: transparent; color: var(--muted); font-weight: 500; font-size: 14px; }
   #probclear:disabled { opacity: .45; }
   #probsheet { position: fixed; inset: 0; z-index: 1001; background: rgba(0,0,0,.6); display: flex; align-items: flex-end; justify-content: center; }
-  #probsheet .sheet { width: 100%; max-width: 560px; max-height: 94vh; overflow-y: auto; box-sizing: border-box; background: var(--card); border: 1px solid var(--line); border-radius: 18px 18px 0 0; padding: 16px 18px calc(18px + env(safe-area-inset-bottom)); }
+  #probsheet .sheet { width: 100%; max-width: 560px; max-height: 94vh; overflow-y: auto; box-sizing: border-box; background: var(--card); border: 1px solid var(--line); border-radius: 18px 18px 0 0; padding: 16px 18px calc(18px + var(--ib)); }
   #probsheet .shead { display: flex; align-items: center; gap: 10px; }
   #probsheet .shead h2 { flex: 1; margin: 0; font-size: 20px; color: var(--accent); }
   #probsheet .shead h2:focus { outline: none; }
@@ -200,7 +203,7 @@
   body.app #cardhost { padding: 0; max-width: none; }
   body.app #dataopen, body.app #back { display: none !important; }
   body.app #syncline, body.app #update { margin-bottom: calc(var(--navh) + 8px); }
-  #appnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 998; padding-bottom: env(safe-area-inset-bottom); background: #0f2128; border-top: 1px solid var(--a-line); }
+  #appnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 998; padding-bottom: var(--ib); background: #0f2128; border-top: 1px solid var(--a-line); }
   #appnav [role=tablist] { display: flex; max-width: 640px; margin: 0 auto; }
   #appnav button { position: relative; flex: 1 1 0; min-width: 0; width: auto; margin: 0; min-height: 80px; padding: 10px 2px 12px; gap: 4px; flex-direction: column; background: none; border: 0; border-radius: 0; color: var(--a-mu); font-size: 12px; font-weight: 500; line-height: 1.2; }
   #appnav .npill { width: 64px; max-width: 100%; height: 32px; border-radius: 16px; display: grid; place-items: center; }
@@ -209,14 +212,14 @@
   #appnav .nbadge { position: absolute; top: 6px; left: calc(50% + 10px); min-width: 18px; height: 18px; border-radius: 9px; background: #ff8a7a; color: #2a0600; font-size: 11px; font-weight: 700; display: grid; place-items: center; padding: 0 5px; box-sizing: border-box; }
   body.app.navcover #appnav { visibility: hidden; }
   /* the snackbar: above the bottom bar (or the screen's foot on a full-screen page), light on dark */
-  body.app .toast { bottom: calc(var(--navh) + 12px + env(safe-area-inset-bottom)); background: #dcebec; color: #0a181e; border: 0; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.45); min-height: 48px; padding: 6px 8px 6px 16px; }
-  body.app.navcover .toast { bottom: calc(16px + env(safe-area-inset-bottom)); }
+  body.app .toast { bottom: calc(var(--navh) + 12px + var(--ib)); background: #dcebec; color: #0a181e; border: 0; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.45); min-height: 48px; padding: 6px 8px 6px 16px; }
+  body.app.navcover .toast { bottom: calc(16px + var(--ib)); }
   body.app .toast .tico { display: inline-block; vertical-align: -4px; margin-right: 8px; color: #0b5e57; }
   body.app .toast .temoji { display: none; }
   body.app .toast button { border: 0; color: #00675e; font-weight: 700; min-height: 48px; background: transparent; }
   /* More: a list of settings screens; each screen shows its own cards */
-  body.app main#dataview { max-width: 640px; padding: 0 0 calc(var(--navh) + 32px + env(safe-area-inset-bottom)); }
-  body.app #dataview > header { position: sticky; top: 0; z-index: 5; background: var(--a-bg); margin: 0; min-height: 64px; padding: env(safe-area-inset-top) 4px 0 16px; gap: 4px; }
+  body.app main#dataview { max-width: 640px; padding: 0 0 calc(var(--navh) + 32px + var(--ib)); }
+  body.app #dataview > header { position: sticky; top: 0; z-index: 5; background: var(--a-bg); margin: 0; min-height: 64px; padding: var(--it) 4px 0 16px; gap: 4px; }
   body.app #dataview > header .logo { display: none; }
   body.app #dataview > header h1 { color: var(--a-tx); font-size: 22px; font-weight: 600; flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; }
   body.app #moreback { width: 48px; min-width: 48px; height: 48px; padding: 0; margin: 0; border: 0; border-radius: 24px; background: none; color: var(--a-tx); }

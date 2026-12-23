@@ -2,7 +2,8 @@
 // Money and More (and More's Phone Reminders screen), at 360, 412 and 900 wide (an unfolded Galaxy Fold), at 1.0x and
 // 1.3x text, with and without Android's bottom inset arriving after the first draw (48px): scrolled to the end, the bar is the
 // top-most element at points along its middle, and no content's visible box (clipped by its scroll box) reaches into
-// it. A tank page covers the bar (hidden). Also the Tanks cards: every card's photo frame is the same 16:10 shape, a
+// it. A tank page covers the bar (hidden). With Android's own insets (--sat/--sab from MainActivity: a 24px status bar, a
+// 48px Samsung taskbar), a tank page's tabs and the Log sheet end above the taskbar and a solid bar sits under the status bar. Also the Tanks cards: every card's photo frame is the same 16:10 shape, a
 // card without a photo shows drawn water and an Add Photo button (which opens the photo picker for that tank), a card
 // in a row isn't stretched to its neighbor, and 900 wide shows 3 columns (2 at 640, 1 at 360).
 const assert = require("assert");
@@ -72,6 +73,43 @@ const check = (p, where) => p.evaluate((where) => {
       await h.ctx.close();
     }
     assert.deepStrictEqual(bad, []);
+
+    // a tank page and a sheet with Android's insets as MainActivity gives them (a 24px status bar, a 48px Samsung taskbar):
+    // the last control is fully above the taskbar, and what sits under the status bar is a solid sticky bar
+    {
+      const h = await S.openApp({ newContext: (o) => b.newContext({ ...o, viewport: { width: 412, height: 860 }, deviceScaleFactor: 1 }) }, url, { photos: false });
+      const p = h.page, H = 860;
+      await p.evaluate(() => { const s = document.documentElement.style; s.setProperty("--sat", "24px"); s.setProperty("--sab", "48px"); });
+      await p.click("#nav_tanks"); await h.wait(400);
+      await p.evaluate(() => document.querySelector("fish-room-card").shadowRoot.querySelector(".tc[data-open]").click()); await h.wait(600);
+      const ends = (where) => p.evaluate(([where, H]) => {
+        const R = document.querySelector("fish-room-card").shadowRoot, out = [];
+        const box = [...R.querySelectorAll("#ov, #ov *")].find((e) => e.scrollHeight > e.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(e).overflowY));
+        if (box) box.scrollTop = 1e6;
+        const live = [...R.querySelectorAll("#ov button, #ov input, #ov select, #ov textarea, #ov a[href], #ov summary")].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== "hidden" && !e.closest("[hidden]"));
+        const last = live.reduce((a, e) => (!a || e.getBoundingClientRect().bottom > a.getBoundingClientRect().bottom ? e : a), null);
+        if (last && last.getBoundingClientRect().bottom > H - 48 + 0.5) out.push(`${where}: the last control "${(last.textContent || last.getAttribute("aria-label") || "").trim().slice(0, 30)}" ends at ${Math.round(last.getBoundingClientRect().bottom)}, under the taskbar (${H - 48})`);
+        if (box) box.scrollTop = Math.min(400, box.scrollHeight / 3);
+        const deep = (x, y) => { let e = document.elementFromPoint(x, y); while (e && e.shadowRoot) { const i = e.shadowRoot.elementFromPoint(x, y); if (!i || i === e) break; e = i; } return e; };
+        for (const x of [20, 206, 390]) {
+          const e = deep(x, 10), bar = e && e.closest && e.closest(".tpbar, .mhead, .appbar");
+          const bg = bar && getComputedStyle(bar).backgroundColor;
+          if (!bar || !bg || /rgba\(.*, 0\)|transparent/.test(bg)) out.push(`${where}: under the status bar at x=${x}: ${e && e.tagName}.${e && e.className} (${bg})`);
+        }
+        return { out, last: !!last };
+      }, [where, H]);
+      const bad = [];
+      for (const tab of ["overview", "water", "livestock", "log"]) {
+        await p.evaluate((t) => document.querySelector("fish-room-card").shadowRoot.querySelector(`[data-ttab="${t}"]`).click(), tab); await h.wait(400);
+        const r = await ends(`tank page ${tab}`); bad.push(...r.out); assert.ok(r.last, `tank page ${tab}: controls`);
+      }
+      await p.evaluate(() => document.querySelector("fish-room-card").shadowRoot.getElementById("tpfab").click()); await h.wait(500);
+      const sheet = await p.evaluate((H) => { const R = document.querySelector("fish-room-card").shadowRoot; const live = [...R.querySelectorAll(".bsheet button")].filter((e) => e.getClientRects().length); const b = Math.max(...live.map((e) => e.getBoundingClientRect().bottom)); return { n: live.length, b }; }, H);
+      assert.ok(sheet.n > 0, "the Log sheet opened");
+      if (sheet.b > H - 48 + 0.5) bad.push(`Log sheet: its last button ends at ${Math.round(sheet.b)}, under the taskbar`);
+      assert.deepStrictEqual(bad, []);
+      await h.ctx.close();
+    }
 
     // the Tanks cards
     for (const [w, cols] of [[360, 1], [700, 2], [900, 3]]) {

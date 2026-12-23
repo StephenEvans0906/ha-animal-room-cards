@@ -753,6 +753,69 @@ def fold():
     return True
 
 
+# ---------- H. system bars over the page (3-button navigation, a taller density: the end of a tank page clears them) ----------
+def nav_bar_top():
+    """The top of Android's navigation bar, from the window manager's insets (None when there is none)."""
+    d = sh("dumpsys window", timeout=60)
+    tops = [int(m.group(2)) for m in re.finditer(r"navigation.?bars?\b[^\n]*?frame=\[(\d+),(\d+)\]\[(\d+),(\d+)\]", d, re.I) if int(m.group(4)) > int(m.group(2))]
+    return min(tops) if tops else None
+
+
+def system_bars():
+    step("H. System Bars")
+    before = sh("cmd overlay list | grep -i navbar")
+    on = [l.split()[-1] for l in before.splitlines() if "[x]" in l]
+    log(f"     navigation overlays on: {on or 'none'}")
+    sh("cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton || cmd overlay enable com.android.internal.systemui.navbar.threebutton")
+    sh("wm density 480")  # taller system bars
+    try:
+        time.sleep(4)
+        if not foreground():
+            launch()
+        time.sleep(3)
+        SCREEN_H[0] = 0
+        w, h = screen_wh()
+        top = nav_bar_top() or int(h - 48 * 3)
+        log(f"     screen {w}x{h}, navigation bar from {top}")
+        if not expect(nav_tab("Tanks"), "Tanks opens"):
+            return False
+        card = next((n for t, n in (screen() or []) if "," in t and " gal" in t and n.box()[3] > n.box()[1] and n.center()[1] < top - 40), None)
+        if not expect(card is not None, "a tank card to open"):
+            return False
+        tap(card)
+        if not expect(wait_for("Overview", 20, exact=True) is not None, "the tank opens"):
+            return False
+        edit = None
+        for _ in range(14):  # to the end of the page
+            sh(f"input swipe {w // 2} {int(h * 0.7)} {w // 2} {int(h * 0.25)} 250")
+            time.sleep(0.8)
+            edit = next((n for t, n in (screen() or []) if t == "Edit Tank" and n.box()[3] > n.box()[1]), None)
+            if edit is not None:
+                sh(f"input swipe {w // 2} {int(h * 0.7)} {w // 2} {int(h * 0.25)} 250")  # (once more: the very end)
+                time.sleep(1)
+                edit = next((n for t, n in (screen() or []) if t == "Edit Tank" and n.box()[3] > n.box()[1]), edit)
+                break
+        if not expect(edit is not None, "scrolled to the end, Edit Tank is there"):
+            return False
+        shot("bars-tank-page-end")
+        expect(edit.box()[3] <= top, "Edit Tank sits above the navigation bar", f"Edit Tank {edit.get('bounds')}, bar from {top}")
+        tap(edit)
+        opened = wait_any(["Basics", "Save"], 15)[0]
+        expect(opened is not None, "tapping Edit Tank opens Edit Tank", opened or "")
+        back()
+        time.sleep(1)
+        back()
+        time.sleep(1)
+    finally:
+        sh("wm density reset")
+        if on:
+            for o in on:
+                sh(f"cmd overlay enable-exclusive --category {o} || cmd overlay enable {o}")
+        time.sleep(3)
+        SCREEN_H[0] = 0
+    return True
+
+
 # ---------- D. the home screen widget ----------
 INFLATE = re.compile(r"(Error inflating RemoteViews|Failed to inflate|Can't load widget|Problem loading widget|RemoteViews\$ActionException|"
                      r"Couldn't add widget|AppWidgetHostView.*(Exception|Error)|Error in onUpdate|ActionException)", re.I)
@@ -1002,6 +1065,7 @@ def main():
                 rhythm(today)
                 navigation()
                 fold()
+                system_bars()
     except SystemExit as e:
         results.append((step_name, False, f"stopped: {e}", ""))
     except Exception as e:  # a bug in this script is a failure too, with the screen kept

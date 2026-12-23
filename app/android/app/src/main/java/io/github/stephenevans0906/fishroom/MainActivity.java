@@ -2,14 +2,21 @@ package io.github.stephenevans0906.fishroom;
 
 import android.content.res.Configuration;
 import android.graphics.Color;
+import android.view.View;
 import android.webkit.WebView;
 import android.os.Bundle;
 import androidx.activity.SystemBarStyle;
 import androidx.activity.EdgeToEdge;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import com.getcapacitor.WebViewListener;
+import java.util.Locale;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
     private int densityDpi; // the density the page was laid out at
+    private String insetsJs = null; // the last system insets, as the script that gives them to the page
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -27,6 +34,42 @@ public class MainActivity extends BridgeActivity {
         EdgeToEdge.enable(this, SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT));
         getWindow().getDecorView().setBackgroundColor(0xFF0B1A1F);
         if (getBridge() != null && getBridge().getWebView() != null) getBridge().getWebView().setBackgroundColor(0xFF0B1A1F);
+        watchInsets();
+    }
+
+    // The page draws edge to edge (Android 15+), and Android WebView's env(safe-area-inset-*) can say 0, nor does it
+    // count Samsung's taskbar (a tappable element). So the real insets (system bars, display cutout, tappable elements:
+    // the larger of each side), less what the WebView already sits clear of, go to the page as --sat/--sab/--sal/--sar
+    // (CSS px), again on every change (fold, unfold, taskbar shown or hidden, rotation) and on every page load.
+    private void watchInsets() {
+        if (getBridge() == null || getBridge().getWebView() == null) return;
+        final WebView wv = getBridge().getWebView();
+        ViewCompat.setOnApplyWindowInsetsListener(wv, (v, insets) -> {
+            final Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            final Insets tap = insets.getInsets(WindowInsetsCompat.Type.tappableElement());
+            v.post(() -> sendInsets(wv, Insets.max(bars, tap)));
+            return ViewCompat.onApplyWindowInsets(v, insets); // (the WebView's own handling, which env() comes from, stays)
+        });
+        getBridge().addWebViewListener(new WebViewListener() {
+            @Override
+            public void onPageLoaded(WebView view) { if (insetsJs != null) view.evaluateJavascript(insetsJs, null); }
+        });
+        ViewCompat.requestApplyInsets(wv);
+    }
+
+    private void sendInsets(WebView wv, Insets in) {
+        int[] at = new int[2];
+        wv.getLocationInWindow(at);
+        View root = wv.getRootView();
+        float d = getResources().getDisplayMetrics().density;
+        int top = Math.max(0, in.top - at[1]), left = Math.max(0, in.left - at[0]);
+        int bottom = Math.max(0, in.bottom - (root.getHeight() - at[1] - wv.getHeight()));
+        int right = Math.max(0, in.right - (root.getWidth() - at[0] - wv.getWidth()));
+        insetsJs = String.format(Locale.US,
+            "(function(){var s=document.documentElement.style;s.setProperty('--sat','%dpx');s.setProperty('--sab','%dpx');s.setProperty('--sal','%dpx');s.setProperty('--sar','%dpx');window.__siphonInsets={t:%d,b:%d,l:%d,r:%d};window.dispatchEvent(new Event('siphon-insets'));})();",
+            (int) Math.ceil(top / d), (int) Math.ceil(bottom / d), (int) Math.ceil(left / d), (int) Math.ceil(right / d),
+            (int) Math.ceil(top / d), (int) Math.ceil(bottom / d), (int) Math.ceil(left / d), (int) Math.ceil(right / d));
+        wv.evaluateJavascript(insetsJs, null);
     }
 
     // A Galaxy Fold unfolding (or the window changing size) keeps this Activity (manifest configChanges): the page must
