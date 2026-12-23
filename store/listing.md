@@ -20,6 +20,7 @@ For Every Tank
 • One-tap logs: water changes, feeding, filter cleans, trims and doses
 • Days since the last water change on every tank, with optional phone reminders when one is due (Siphon Pro)
 • Reminders you can act on (Siphon Pro): Log It, In 2 Hours or Tomorrow, right from the notification
+• Learns your usual rhythm from your log, with zero setup: "You usually change this tank's water every 6 days. It's been 9." Set a schedule from it in one tap (phone nudges with Siphon Pro)
 • Calculators: water change, dosing, medication course, tank volume and a unit converter
 • Water test results with targets, out-of-range warnings and a graph per value
 • Warnings when KH, pH or GH keeps falling, or pH or temperature swings between tests

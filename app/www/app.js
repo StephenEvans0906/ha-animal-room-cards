@@ -653,7 +653,7 @@
   // toast) and Snooze (In 2 Hours / Tomorrow); a water test's button is Open. Settings (fishroom/pref.remopts): which
   // kinds remind, quiet days, one per task or one summary. Without the plugin (older shells) the daily summary below. ----
   const RN = P.SiphonReminders && P.SiphonReminders.set ? P.SiphonReminders : null, REM_OPTS = "fishroom/pref.remopts";
-  const REM_KINDS = [["wc", "💧", "Water Changes"], ["feed", "🍤", "Feeding"], ["gear", "🧽", "Gear"], ["dose", "💊", "Doses"], ["test", "🧪", "Tests"], ["treat", "🩹", "Treatments"]];
+  const REM_KINDS = [["wc", "💧", "Water Changes"], ["feed", "🍤", "Feeding"], ["gear", "🧽", "Gear"], ["dose", "💊", "Doses"], ["test", "🧪", "Tests"], ["treat", "🩹", "Treatments"], ["habit", "🔁", "Usual Rhythm"]];
   const REM_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], REM_DAYS_LONG = ["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"];
   const remOpts = () => {
     let v = {}; try { v = JSON.parse(window.localStorage.getItem(REM_OPTS) || "null") || {}; } catch (e) { v = {}; }
@@ -683,6 +683,17 @@
       return { date, at: at.getTime(), remind: !o.quiet.includes(at.getDay()) && lines.length > 0, title: "Siphon", lines, tasks };
     };
     const days = card.dueSchedule(14).slice(0, 14).map((d) => mkDay(d.date, Array.isArray(d.named) && d.named.length ? d.named.slice() : [d.text]));
+    // Smart Reminders: the tasks with no schedule that are past their usual rhythm that day (card.habitSchedule) go on the
+    // same day's reminder, never a notification of their own: up to 3 lines, then "+N More Past Their Usual". Each needs
+    // Usual Rhythm on and its own kind on (a water change nudge follows Water Changes too).
+    let habs = []; try { habs = card.habitSchedule ? card.habitSchedule(14) : []; } catch (e) { habs = []; }
+    if (o.kinds.habit !== false) for (const hd of habs) {
+      const items = (hd.items || []).filter((x) => on(x.kind) && x.text); if (!items.length) continue;
+      const lines = items.slice(0, 3).map((x) => x.text).concat(items.length > 3 ? [`+${items.length - 3} More Past Their Usual`] : []);
+      const e = days.find((d) => d.date === hd.date);
+      if (e) { e.lines.push(...lines); e.remind = e.remind || !o.quiet.includes(new Date(e.at).getDay()); }
+      else { const at = atOf(hd.date); days.push({ date: hd.date, at: at.getTime(), remind: !o.quiet.includes(at.getDay()), title: "Siphon", lines, tasks: [] }); }
+    }
     // Supplies Low is only on today's entry: when today's reminder won't come (time passed, a quiet day), it goes on the
     // next reminder still to come (a day is made for it if nothing else is due), so a low supply always reaches one
     const todayStr = ymd(new Date(now)), t0 = days.find((d) => d.date === todayStr), supLine = t0 && t0.lines.find((x) => /^Suppl(y|ies) Low: /.test(x));

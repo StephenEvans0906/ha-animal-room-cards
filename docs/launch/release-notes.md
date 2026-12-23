@@ -72,6 +72,15 @@ Getting started
 Reminders
 - **Reminders you can act on (Siphon Pro):** one notification per task that's due, with **Log It**, **In 2 Hours**,
   **Tomorrow** and **Open**. Logging from the notification shows up in Siphon and on the widgets.
+- **Smart Reminders: your usual rhythm (free).** No setup: once a task has been logged 4 times, Siphon learns how often you
+  really do it (water changes, each filter or piece of gear, water tests, each dose, feeding) and says so gently when it's
+  been longer than usual: "You usually change Black Rose's water every 6 days. It's been 9." It shows on the tank's tile
+  and in its popup under **Your Usual Rhythm**. One-off gaps (a missed week) don't count, and it follows you when your
+  habit changes. Where a task already has a schedule, it says both on one line and offers **Use My Usual 6 Days** (with
+  Undo). Never on archived, planned or sample tanks.
+- **Usual Rhythm nudges on your phone (Siphon Pro, with Phone Reminders):** the same nudges join that day's one reminder,
+  at your reminder time (never a notification of their own, at most a few times). Turn them off with **🔁 Usual Rhythm**
+  in Phone Reminders.
 
 Calculators (free)
 - Water change, dosing, medication course, tank volume and a unit converter, filled in from the tank you're in. Save the

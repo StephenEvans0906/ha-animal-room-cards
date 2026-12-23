@@ -79,7 +79,7 @@ const click = async (el, ms = 520) => { el.click(); await tick(ms); };
     // the settings
     assert.ok(!h.$("remopts").classList.contains("hidden"), "settings shown");
     const kinds = [...h.$("remkinds").querySelectorAll("button")];
-    assert.strictEqual(kinds.map((b) => b.textContent).join("|"), "💧 Water Changes|🍤 Feeding|🧽 Gear|💊 Doses|🧪 Tests|🩹 Treatments");
+    assert.strictEqual(kinds.map((b) => b.textContent).join("|"), "💧 Water Changes|🍤 Feeding|🧽 Gear|💊 Doses|🧪 Tests|🩹 Treatments|🔁 Usual Rhythm"); // (Usual Rhythm: Smart Reminders, test483)
     assert.ok(kinds.every((b) => b.getAttribute("aria-pressed") === "true"), "every kind on by default");
     assert.ok([...h.$("remquiet").querySelectorAll("button")].every((b) => b.getAttribute("aria-pressed") === "false"), "no quiet days by default");
     assert.strictEqual(h.$("remstyle").querySelector('[aria-pressed="true"]').dataset.v, "each", "one per task by default");

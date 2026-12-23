@@ -918,6 +918,114 @@ class FishRoomCard extends RoomCardBase {
     if (!row.log || typeof row.log !== "object" || !["wc", "feed", "filter", "dose"].includes(row.log.type)) return { ok: false, refused: true, error: "Nothing To Log" };
     return this._script("fish_log", { ...row.log, tank: t.id, ...(realDate(date) && date <= todayStr() ? { date } : {}) });
   }
+  // ---- Smart Reminders (tests 480-489): each tank's usual rhythm, learned from its log (the math and the wording are in
+  // app/www/habits.js, window.SiphonHabits; without it nothing shows). Tasks: water changes, each gear piece (each of its
+  // buttons' words), water tests, each dose (not a treatment course's), feedings. A task with a fixed schedule never nudges
+  // (its schedule already reminds): it gets one combined line, and "Use My Usual N Days" when they differ. Never on an
+  // archived, planned or sample tank. In-app lines and Use My Usual are free; the phone nudges come with Phone Reminders
+  // (Siphon Pro, habitSchedule). ----
+  _habOf(t) {
+    const H = window.SiphonHabits; if (!H || !t || t.broken || t.archived || t.planned || isKitT(t) || !t.id) return [];
+    const m = this._model(), c = this._habCache && this._habCache.m === m ? this._habCache : (this._habCache = { m, by: new Map() });
+    if (c.by.has(t.uid)) return c.by.get(t.uid);
+    // (made-up sample entries never count, also on a sample tank the user renamed and kept)
+    const today = todayStr(), out = [], dated = (t.logs || []).filter((l) => realDate(l._d.date) && l._d.date <= today && l._d.sample !== true);
+    const datesOf = (f) => dated.filter((l) => f(l._d)).map((l) => l._d.date);
+    const VERB = { Cleaned: "Clean", Refilled: "Refill", Replaced: "Replace", Changed: "Change", "Bulb Changed": "Change The Bulb In", Checked: "Check", Serviced: "Service", Done: "Look After" };
+    // (a stale habit, last done long ago, is never offered as the schedule)
+    const add = (task, dates) => { const h = H.learn(dates, today); if (!h) return null; const sched = +task.sched > 0 ? +task.sched : 0, x = { ...task, sched, h, icon: H.ICON[task.kind], late: !sched && h.state === "late", offer: !!(sched && task.canSet && h.state !== "quiet" && H.differs(h, sched)) }; out.push(x); return x; };
+    add({ key: "wc", kind: "wc", sched: String(t.wcDays) === "0" ? 0 : +t.wcDays || 30, canSet: true }, datesOf((d) => d.type === "wc"));
+    // gear: each piece's entries, by its buttons' words (an entry with no word is the first button's); entries naming no
+    // piece (🧽 Filter, a spoken "filter") are the plain Filter's
+    // (one entry may name several pieces: "FX6, CO2" counts for each)
+    const partsOf = (w) => { const k = nameKey(w); return k ? [k, ...String(w).split(/\s*(?:,|&|\+|\band\b)\s*/i).map(nameKey).filter(Boolean)] : []; };
+    const pieces = new Set();
+    // each button's dates are its entries plus the date the Equipment line shows for it (`lastBy`: the piece's own Last
+    // date, set in Edit Tank or by Home Assistant, counts for the first button), so a piece just done is never "late".
+    // A scheduled piece counts from either button, so its usual is learned from both together (one line, one offer).
+    (t.gear || []).forEach((g, gi) => {
+      const k = nameKey(g.name); if (!k) return; pieces.add(k);
+      const acts = (g.acts || []).filter(Boolean); if (!acts.length) acts.push("Cleaned");
+      const lastBy = g.lastBy || {}, dup = (t.gear || []).some((y, j) => j !== gi && nameKey(y.name) === k); // two pieces with one key ("FX-6", "FX 6"): keys kept apart
+      const of = (a) => [...datesOf((d) => d.type === "filter" && partsOf(d.what).includes(k) && (acts.includes(d.act) ? d.act : acts[0]) === a), ...(realDate(lastBy[a]) && lastBy[a] <= today ? [lastBy[a]] : [])];
+      const groups = g.every > 0 ? [[acts[0], acts.flatMap(of)]] : acts.map((a) => [a, of(a)]);
+      groups.forEach(([a, dates], i) => add({ key: `gear|${k}|${a}${dup ? `|${gi}` : ""}`, kind: "gear", what: titleName(g.name), verb: g.every > 0 && acts.length > 1 ? "Look After" : VERB[a] || "Clean", act: a, piece: g.name, sched: g.every || 0, canSet: i === 0 }, dates));
+    });
+    // the plain Filter (🧽 Filter, a spoken "filter"): said only while no filter piece has a newer date (they're often the same filter)
+    const pf = add({ key: "gear|", kind: "gear", what: "Filter", verb: "Clean", sched: 0 }, datesOf((d) => d.type === "filter" && (!nameKey(d.what) || (!pieces.has(nameKey(d.what)) && /^(the )?filters?$/.test(nameKey(d.what))))));
+    if (pf && (t.gear || []).some((g) => FILTER_KINDS.includes(g.kind) && realDate(g.eff) && g.eff > pf.h.last)) out.splice(out.indexOf(pf), 1);
+    add({ key: "test", kind: "test", sched: +t.testDays > 0 ? +t.testDays : 0, canSet: true }, datesOf((d) => d.type === "test"));
+    // doses: each product (a Regular Dose's name when it is one); a treatment course's medicine is a course, not a habit
+    // (only the doses during a course of that medicine, or tied to one: an old course doesn't take a product's rhythm away)
+    const inCourse = (d) => d.treat != null || (t.treats || []).some((x) => nameKey(x.what) === nameKey(d.what) && d.date >= x.start && d.date < (x.ended && x.endedOn ? x.endedOn : x.end));
+    const doseKeys = new Map();
+    for (const l of dated) if (l._d.type === "dose" && nameKey(l._d.what) && !inCourse(l._d)) doseKeys.set(nameKey(l._d.what), l._d.what);
+    for (const [k, w] of doseKeys) {
+      const reg = (t.doses || []).find((x) => nameKey(x.what) === k);
+      add({ key: `dose|${k}`, kind: "dose", what: titleName(reg ? reg.what : w), dose: reg ? reg.what : null, sched: reg && +reg.every > 0 ? +reg.every : 0, canSet: !!reg }, datesOf((d) => d.type === "dose" && nameKey(d.what) === k && !inCourse(d)));
+    }
+    add({ key: "feed", kind: "feed", sched: +t.feedDays > 0 ? +t.feedDays : 0, canSet: true }, datesOf((d) => d.type === "feed"));
+    // the late ones first (the longest past their usual first), then in the order above
+    const rank = (x) => (x.late ? x.h.since / x.h.every : 0);
+    out.sort((a, b) => rank(b) - rank(a));
+    c.by.set(t.uid, out);
+    return out;
+  }
+  // the tile's one line: the task furthest past its usual (+N more), only when one is
+  _habTileHtml(t) {
+    const H = window.SiphonHabits, late = this._habOf(t).filter((x) => x.late); if (!H || !late.length) return "";
+    // each half kept whole ("It's Been 9d" never splits across lines)
+    const parts = `${H.tileText(late[0], late[0].h)}${late.length > 1 ? ` · +${late.length - 1}` : ""}`.split(" · ");
+    return `<div class="badge hab">${parts.map((x) => `<span class="nw">${esc(x)}</span>`).join(" · ")}</div>`;
+  }
+  // the tank popup's "Your Usual Rhythm": nudges first, then a fixed schedule that differs from the usual (with Use My
+  // Usual), then the steady ones with their next time. A schedule that matches the usual isn't repeated here.
+  _habPopHtml(t, busy) {
+    const H = window.SiphonHabits; if (!H) return "";
+    const today = todayStr();
+    const rows = this._habOf(t).map((x) => {
+      const nm = esc(H.noun(x));
+      if (x.late) return `<div class="habl late">${x.icon} ${esc(H.nudgeText(x, x.h))}</div>`;
+      if (x.offer) return `<div class="habl sched"><span>${x.icon} ${nm}: ${esc(H.schedText(x.h, x.sched))}</span><button class="primary alt small habuse" data-habuse="${esc(x.key)}" ${busy ? "disabled" : ""}>${esc(H.useLabel(x.h))}</button></div>`;
+      if (x.sched || x.h.state !== "ontrack") return "";
+      const nx = x.h.next <= today ? "About Now" : `Next Around ${prettyShort(x.h.next)}`;
+      return `<div class="habl">${x.icon} ${nm}: ${esc(H.everyText(x.h.every))} <span class="muted">· ${esc(nx)}</span></div>`;
+    }).filter(Boolean);
+    return rows.length ? `<div class="habs" role="group" aria-label="Your Usual Rhythm"><div class="habhd">🔁 Your Usual Rhythm</div>${rows.join("")}</div>` : "";
+  }
+  // Use My Usual: the task's schedule set to the usual, with Undo (_calcTankSave: refused once the tank changed again)
+  async _habUse(t, key) {
+    const H = window.SiphonHabits, x = H && this._habOf(t).find((y) => y.key === key);
+    if (!x || !x.offer) { this._refuse("Nothing To Change: your usual already matches the schedule."); return; }
+    const it = this._items(F_TANKS).find((y) => y.uid === t.uid); if (!it) { this._refuse("That Tank Is Gone"); return; }
+    const raw = parse(it.description), n = x.h.every;
+    let changes, before;
+    if (x.kind === "wc") { changes = { wcDays: n }; before = { wcDays: raw.wcDays != null && raw.wcDays !== "" ? raw.wcDays : 30 }; }
+    else if (x.kind === "test") { changes = { testDays: n }; before = { testDays: raw.testDays != null && raw.testDays !== "" ? raw.testDays : 0 }; }
+    else if (x.kind === "feed") { changes = { feedDays: n }; before = { feedDays: raw.feedDays != null ? raw.feedDays : "" }; }
+    else if (x.kind === "dose" || x.kind === "gear") {
+      const f = x.kind === "dose" ? "doses" : "equipmentList", old = Array.isArray(raw[f]) ? raw[f] : [];
+      const i = old.findIndex((y) => y && (x.kind === "dose" ? nameKey(y.what) === nameKey(x.dose) : y.name === x.piece));
+      if (i < 0) { this._refuse(`Not Saved: ${x.what} is no longer on ${t.name}.`); return; }
+      changes = { [f]: old.map((y, k) => (k === i ? { ...y, every: n } : y)) }; before = { [f]: old };
+    } else return;
+    return this._calcTankSave(t, changes, before, `✅ Using Your Usual: ${H.noun(x)} ${H.everySentence(n)} on ${t.name}`, `${H.noun(x)} Schedule`);
+  }
+  // The phone nudges (Siphon Pro, merged into the daily reminder by app.js remPlan): for each of the coming days, the
+  // tasks with no fixed schedule that are past their usual on that day if nothing is logged before (H.nudgeDays: the
+  // first late day, then every few days, three at most). [{date, items: [{kind, tank, key, text}]}], days with some only.
+  habitSchedule(days = 14) {
+    const H = window.SiphonHabits; if (!H) return [];
+    const today = todayStr(), to = addDays(today, Math.max(1, days) - 1), by = new Map();
+    for (const t of this._model().tanks) for (const x of this._habOf(t)) {
+      if (x.sched) continue;
+      for (const d of H.nudgeDays(x.h, today, to)) {
+        if (!by.has(d)) by.set(d, []);
+        by.get(d).push({ kind: x.kind, tank: t.id, key: `${t.id}|${x.key}`, text: H.phoneText(x, { ...x.h, since: daysBetween(x.h.last, d) }, titleName(t.name)) });
+      }
+    }
+    return [...by].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([date, items]) => ({ date, items }));
+  }
   // The model only depends on the three lists and today's date, so it is rebuilt only when one of those changes
   // (a list that changes is always replaced by a new array, never edited in place).
   _model() {
@@ -3634,6 +3742,7 @@ class FishRoomCard extends RoomCardBase {
     return `<button class="tile st-${(t.status === "ok" || t.status === "none") && warnTile ? "due" : t.status}" data-open="${esc(t.uid)}">
       <div class="tname">${esc(t.name)}</div>${this._onbBadge(t)}${this._show("size") && t.size ? `<div class="tsub">${esc(t.size)}</div>` : ""}
       ${this._show("status") && (t.planned || String(t.wcDays) !== "0") ? `<div class="tstat${t.status === "none" ? " quiet" : ""}">${esc(t.statusText)}</div>` : ""}
+      ${this._show("status") ? this._habTileHtml(t) : ""}
       ${!this._show("status") && !t.planned && (t.status === "late" || t.status === "due") ? `<div class="badge warn">${t.status === "late" ? "Water Change Overdue" : "Water Change Due"}</div>` : ""}
       ${t.lastWc && !t.planned && this._show("lastwc") ? `<div class="tsub">Last Water Change ${esc(agoT(t.lastWc._d.date))}${t.lastWc._d.pct ? ` · ${esc(t.lastWc._d.pct)}%` : ""}</div>` : ""}
       ${!t.planned && this._show("count") ? `<div class="tsub">${esc(stockLine(t))}</div>` : ""}
@@ -3867,7 +3976,7 @@ class FishRoomCard extends RoomCardBase {
         <div class="kv"><span>Last Tested</span><span>${t.lastTest ? `${pretty(t.lastTest._d.date)} (${esc(agoT(t.lastTest._d.date))})` : "—"}</span></div>
         <div class="kv"><span>Last Fed</span><span>${t.lastFed ? `${pretty(t.lastFed._d.date)}${t.lastFed._d.what ? ` · ${esc(t.lastFed._d.what)}` : ""}` : t.feedStatus ? "" : "—"}${t.feedStatus ? `${t.lastFed ? "<br>" : ""}<span class="small ${t.feedStatus === "late" ? "neg" : t.feedStatus === "due" ? "warnc" : "muted"}">${esc(t.feedText)}${t.nextFeed && t.feedStatus === "ok" && t.feedText !== "Fast Day" ? ` · ${pretty(t.nextFeed)}` : ""}</span>` : ""}</span></div>
         <div class="kv"><span>Started</span><span>${t.started ? `${esc(sinceTxt(t.started))}${t.startedNote ? `<br><span class="muted small">${esc(t.startedNote)}</span>` : ""}` : `<span class="muted">Not Recorded</span>`}</span></div>
-        ${popHtml}${moltHtml}`;
+        ${popHtml}${moltHtml}${this._habPopHtml(t, busy)}`;
       const sel = t.wp.find((p) => p.k === s.wparam) || (t.outRange[0] && t.outRange[0].p) || t.wp.find((p) => t.latest[p.k]) || t.wp[0];
       const pv = (l, k) => { const x = l._d[`p_${k}`]; return x != null && x !== "" && !isNaN(+x) ? +x : null; };
       const pts = sel ? t.tests.filter((l) => pv(l, sel.k) != null).map((l) => ({ date: l._d.date, v: pv(l, sel.k) })).sort((a, b) => dnum(a.date) - dnum(b.date)).slice(-40) : [];
@@ -4192,6 +4301,8 @@ class FishRoomCard extends RoomCardBase {
       return this._logVia("fish_log", { ...base, type: "filter", what: el.dataset.gear, extra: { act } }, key, F_LOG, "", `✓ ${act} ${el.dataset.gear}`);
     })));
     quick("molt", (el) => this._logVia("fish_log", { ...base, type: "molt", what: el.dataset.molt }, key, F_LOG));
+    // Smart Reminders: a fixed schedule set to the usual, with Undo
+    r.querySelectorAll("[data-habuse]").forEach((el) => el.addEventListener("click", this._once(`${key}|habuse|${el.dataset.habuse}`, () => this._habUse(t, el.dataset.habuse))));
     quick("feed", () => this._logVia("fish_log", { ...base, type: "feed", ...(t.food ? { what: t.food } : {}) }, key, F_LOG));
     quick("dose", async (el) => {
       const ds = t.doses[+el.dataset.dose]; if (!ds) return false;
@@ -5065,6 +5176,17 @@ ha-card { background: radial-gradient(70% 45% at 85% 0%, rgba(124,196,255,.14), 
 .st-ok { border-left-color: var(--t-ok); } .st-due { border-left-color: var(--t-warn); } .st-late { border-left-color: var(--t-late); } .st-planned { border-left-color: #4b6b7a; border-style: dashed; }
 .badge { background: rgba(124,196,255,.12); color: #bfe6ee; }
 .badge.warn { background: rgba(242,184,75,.10); color: #f6c86a; }
+/* Smart Reminders: the usual rhythm (a calm teal, not a warning: a nudge, never an alarm) */
+.badge.hab { background: rgba(63,200,192,.12); color: #8fe3dc; }
+.habs { margin: 10px 0 2px; padding: 9px 12px 10px; border-radius: 12px; background: rgba(63,200,192,.06); border: 1px solid rgba(63,200,192,.18); }
+.habhd { font-size: .78em; letter-spacing: .08em; text-transform: uppercase; color: var(--t-accent); margin-bottom: 6px; }
+.habl { font-size: .92em; line-height: 1.4; padding: 3px 0; overflow-wrap: break-word; }
+.habl + .habl { border-top: 1px solid var(--t-line); padding-top: 6px; margin-top: 3px; }
+.habl.late { color: #8fe3dc; font-weight: 600; }
+.habl.sched { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+.habl.sched > span { flex: 1 1 12em; min-width: 0; }
+.habuse { min-height: 44px; }
+.badge.hab .nw { white-space: nowrap; }
 .banner { background: rgba(242,184,75,.14); color: var(--t-warn); }
 button.primary { background: linear-gradient(135deg, #3fc8c0, #3a9fd8); color: #04161c; box-shadow: 0 2px 10px rgba(0,0,0,.35); }
 button.primary.alt { background: rgba(124,196,255,.08); color: #bfe6ee; border: 1px solid rgba(124,196,255,.28); box-shadow: none; }
