@@ -4537,7 +4537,7 @@ button.money, .money { background: linear-gradient(135deg, rgba(63,200,192,.10),
 .plrw > .phthumb:not(:empty) { margin: 0 0 6px 0; width: 36px; height: 36px; flex: 0 0 auto; }
 .phthumb:not(.phbanner) { display: inline-block; width: 28px; height: 28px; border-radius: 50%; overflow: hidden; vertical-align: middle; margin-right: 6px; cursor: pointer; }
 .phthumb:not(.phbanner) img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.phv { position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,.92); color: #fff; display: flex; flex-direction: column; outline: none; }
+.phv { position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,.92); color: #fff; display: flex; flex-direction: column; outline: none; box-sizing: border-box; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
 .phv .pvbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; }
 .phv .pvbar button { min-width: 44px; min-height: 44px; border: 1px solid rgba(255,255,255,.4); border-radius: 22px; background: transparent; color: #fff; font: inherit; font-size: 1.1em; cursor: pointer; padding: 0 14px; }
 .phv .pvbar button.danger { background: #b3261e; border-color: #b3261e; }

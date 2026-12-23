@@ -183,6 +183,7 @@ async function boot(lists, over = {}) {
     // the viewer: tap the banner, swipe/next, delete needs a second tap
     h.R.querySelector('#ov [data-thumb="tank:ta"]').click(); await tick(60);
     const v = h.R.getElementById("phv"); assert.ok(v, "viewer is open");
+    assert.ok(/\.phv \{[^}]*safe-area-inset-top[^}]*safe-area-inset-bottom/.test(read("cards/animal-room-cards.js")), "viewer keeps clear of the Android status and navigation bars");
     assert.ok(/1 \/ 12/.test(v.textContent));
     v.querySelector('[data-pv="next"]').click(); await tick();
     assert.ok(/2 \/ 12/.test(h.R.getElementById("phv").textContent));
