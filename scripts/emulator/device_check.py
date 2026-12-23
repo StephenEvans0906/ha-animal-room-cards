@@ -543,7 +543,7 @@ def widget(today):
     expect(bool(wd.get("rows")) and wd.get("rowsFor") == today, "Siphon wrote today's widget rows", f"rowsFor {wd.get('rowsFor')}, {len(wd.get('rows') or [])} rows, pro {wd.get('pro')}")
     sh("input keyevent 3")
     time.sleep(1)
-    adb("shell", "am", "start", "-n", f"{HOST_PKG}/.Home", "--ez", "rebind", "true", "--es", "clock", "10:00", "--ei", "height", "350", check=False)
+    adb("shell", "am", "start", "-n", f"{HOST_PKG}/.Home", "--ez", "rebind", "true", "--es", "clock", "10:00", "--ei", "height", "330", check=False)
     title = wait_for("Today", 30, exact=True, tips=False)
     if not expect(title is not None, "the Siphon widget is on the home screen (header \"Today\")"):
         return False
