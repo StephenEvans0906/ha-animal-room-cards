@@ -33,6 +33,7 @@ Livestock That Stays Right
 
 On Your Home Screen
 • A Today widget with every water change, feeding, dose and filter clean that's due
+• Next Up (the one task most overdue), a Tank widget for one tank, and a Water Tests widget with its targets and warnings
 • Log tasks right from the widget (Siphon Pro): tap, tap again to confirm, tap once more to undo
 
 Photos, Plants And Care
@@ -80,6 +81,6 @@ At least 12 testers opted in for 14 days in a row. Testers join the Google Group
 opt in with the link from Testing → Closed testing → Testers. Tester kit and 14-day plan: `docs/launch/testers.md`.
 
 ## Pending Features (Not In The Listing Yet)
-Other work in progress, to add to the description only once it is on `main` and in a Play build: Google Drive backup
-(Pro), more widgets, spreadsheet and app import, actionable reminders (Pro), calculators, species info, a shareable tank
-card image. Suggested lines are in `docs/launch/checklist.md` (section E).
+Other work in progress, to add to the description only once it is on `main` and in a Play build: spreadsheet and app
+import, onboarding with a sample tank (Try Sample Tanks is already in), actionable reminders (Pro), calculators, species
+info, a shareable tank card image. (Cloud Backup and the Next Up / Tank / Water Tests widgets shipped and are in.) Suggested lines are in `docs/launch/checklist.md` (section E).
