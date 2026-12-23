@@ -31,6 +31,13 @@ public class WidgetTapActivity extends Activity {
             startActivity(new Intent(this, MainActivity.class).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             return;
         }
+        String tank = it == null ? null : it.getStringExtra("openTank");
+        if (tank != null && !tank.isEmpty()) { // a Tank or Water widget's header: open Siphon on that tank
+            String form = "test".equals(it.getStringExtra("form")) ? "test" : "tank";
+            SiphonWidget.prefs(this).edit().putString("open", new JSONObject().put("tank", tank).put("open", form).toString()).apply();
+            startActivity(new Intent(this, MainActivity.class).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return;
+        }
         String key = it == null ? null : it.getStringExtra("key");
         if (key == null || key.isEmpty()) return;
         SharedPreferences p = SiphonWidget.prefs(this);
@@ -40,6 +47,12 @@ public class WidgetTapActivity extends Activity {
             return;
         }
         JSONArray q = SiphonWidget.queue(this);
+        if (it.getBooleanExtra("held", false)) {
+            // Next Up's "Logged" face: undo only while it is meant to show; an older face (a missed redraw) just redraws
+            long at = 0;
+            for (int i = 0; i < q.length(); i++) { JSONObject o = q.optJSONObject(i); if (o != null && key.equals(o.optString("key"))) at = o.optLong("at", 0); }
+            if (at == 0 || System.currentTimeMillis() - at > SiphonNextUpWidget.HOLD_MS + 2000) return;
+        }
         // a ticked row: undo it (it was never logged)
         JSONArray kept = new JSONArray();
         boolean undone = false;
@@ -58,6 +71,7 @@ public class WidgetTapActivity extends Activity {
             String date = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date(now));
             q.put(new JSONObject().put("key", key).put("row", row).put("at", now).put("date", date));
             p.edit().putString("queue", q.toString()).remove("armed").remove("armedAt").apply();
+            SiphonWidget.redrawSoon(this, SiphonNextUpWidget.HOLD_MS + 500, 4); // Next Up shows "Logged" for a moment, then the next task
         } else {
             p.edit().putString("armed", key).putLong("armedAt", now).apply();
             SiphonWidget.redrawSoon(this, SiphonWidget.ARM_MS + 500);

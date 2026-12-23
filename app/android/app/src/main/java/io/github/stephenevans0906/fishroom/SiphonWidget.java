@@ -40,6 +40,7 @@ public class SiphonWidget extends AppWidgetProvider {
     public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
         for (int id : ids) mgr.updateAppWidget(id, views(ctx, id));
         mgr.notifyAppWidgetViewDataChanged(ids, R.id.w_list);
+        WidgetKit.scheduleMidnight(ctx);
     }
 
     @Override
@@ -48,9 +49,14 @@ public class SiphonWidget extends AppWidgetProvider {
         super.onReceive(ctx, intent);
     }
 
-    /** Redraws every Siphon widget on the home screen. */
-    public static void updateAll(Context ctx) {
-        AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
+    @Override
+    public void onDisabled(Context ctx) { WidgetKit.scheduleMidnight(ctx); } // the last one gone: no more midnight redraws if no other kind is left
+
+    /** Redraws every Siphon widget on the home screen (Today, Next Up, Tank and Water). */
+    public static void updateAll(Context ctx) { WidgetKit.updateEverything(ctx); }
+
+    /** Redraws the Today widgets only. */
+    static void updateToday(Context ctx, AppWidgetManager mgr) {
         int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, SiphonWidget.class));
         if (ids == null || ids.length == 0) return;
         for (int id : ids) mgr.updateAppWidget(id, views(ctx, id));
@@ -58,11 +64,14 @@ public class SiphonWidget extends AppWidgetProvider {
     }
 
     /** A redraw shortly after a first tap, so "Tap Again To Log" goes back to normal on its own. */
-    static void redrawSoon(Context ctx, long ms) {
+    static void redrawSoon(Context ctx, long ms) { redrawSoon(ctx, ms, 1); }
+
+    /** code: 1 the arm timeout, 4 Next Up's hold after a tick (apart, so one never moves the other). */
+    static void redrawSoon(Context ctx, long ms, int code) {
         try {
             AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
             Intent i = new Intent(ctx, SiphonWidget.class).setAction(ACTION_REDRAW);
-            PendingIntent pi = PendingIntent.getBroadcast(ctx, 1, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+            PendingIntent pi = PendingIntent.getBroadcast(ctx, code, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
             if (am != null) am.set(AlarmManager.RTC, System.currentTimeMillis() + ms, pi);
         } catch (Exception e) { /* it goes back at the next redraw anyway */ }
     }
@@ -173,14 +182,13 @@ public class SiphonWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.w_body, body);
         v.setTextViewText(R.id.w_foot, foot);
         v.setViewVisibility(R.id.w_foot, foot.isEmpty() ? View.GONE : View.VISIBLE);
-        Intent open = new Intent(ctx, MainActivity.class).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
-        PendingIntent pi = PendingIntent.getActivity(ctx, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        PendingIntent pi = WidgetKit.openApp(ctx);
         v.setOnClickPendingIntent(R.id.w_head, pi);
         v.setOnClickPendingIntent(R.id.w_msg, pi);
         if (list && !pro) {
             // Siphon Free: "Tick These Off With Siphon Pro" opens the Siphon Pro sheet
-            Intent up = new Intent(ctx, WidgetTapActivity.class).putExtra("pro", true);
-            v.setOnClickPendingIntent(R.id.w_foot, PendingIntent.getActivity(ctx, 3, up, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+            // (WidgetKit.openPro: the same as putExtra("pro", true) on WidgetTapActivity)
+            v.setOnClickPendingIntent(R.id.w_foot, WidgetKit.openPro(ctx));
         } else v.setOnClickPendingIntent(R.id.w_foot, pi);
         if (list) {
             Intent svc = new Intent(ctx, SiphonWidgetService.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- every test value inside its target (Tank widget): soft green pill -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#263DBE85" />
+    <corners android:radius="999dp" />
+</shape>

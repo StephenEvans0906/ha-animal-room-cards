@@ -42,17 +42,8 @@ public class SiphonWidgetService extends RemoteViewsService {
 
         @Override public int getCount() { return rows.size(); }
 
-        // single-colour line icons (not emoji: emoji look different on every phone brand)
-        static int icon(String kind) {
-            switch (kind) {
-                case "wc": return R.drawable.ic_w_wc;
-                case "feed": return R.drawable.ic_w_feed;
-                case "gear": return R.drawable.ic_w_gear;
-                case "dose": return R.drawable.ic_w_dose;
-                case "test": return R.drawable.ic_w_test;
-                default: return R.drawable.ic_w_task;
-            }
-        }
+        // single-colour line icons, shared by every Siphon widget (WidgetKit.icon)
+        static int icon(String kind) { return WidgetKit.icon(kind); }
 
         @Override
         public RemoteViews getViewAt(int i) {
@@ -76,7 +67,7 @@ public class SiphonWidgetService extends RemoteViewsService {
             int late = r.optInt("late", 0);
             v.setImageViewResource(R.id.r_icon, icon(r.optString("kind")));
             v.setTextViewText(R.id.r_title, title);
-            v.setTextColor(R.id.r_title, done ? 0xFF7F9AA1 : 0xFFFFFFFF);
+            v.setTextColor(R.id.r_title, done ? WidgetKit.DIM : WidgetKit.WHITE);
             if (done) { v.setTextViewText(R.id.r_sub, "Logged · Tap To Undo"); v.setTextColor(R.id.r_sub, 0xFF5FD39B); }
             else if (arm) { v.setTextViewText(R.id.r_sub, "Tap Again To Log"); v.setTextColor(R.id.r_sub, 0xFFF2B14C); }
             else { v.setTextViewText(R.id.r_sub, sub); v.setTextColor(R.id.r_sub, 0xFF93AEB5); }

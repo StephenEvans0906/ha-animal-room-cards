@@ -1,0 +1,263 @@
+package io.github.stephenevans0906.fishroom;
+
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.RemoteViews;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+/**
+ * What every Siphon widget shares (Today, Next Up, Tank, Water): the look (colours, icons), widget.json's tanks,
+ * the tap intents (tap twice to log through WidgetTapActivity, open a tank, open the Siphon Pro sheet), the size a
+ * widget was given, and the redraw just after midnight so yesterday's rows never linger.
+ */
+final class WidgetKit {
+    private WidgetKit() {}
+
+    // the Today widget's palette: deep teal card, teal accent, muted grey-teal, green done, amber due, soft red late
+    static final int WHITE = 0xFFFFFFFF, MUTED = 0xFF93AEB5, TEAL = 0xFF6FD3C5, GREEN = 0xFF5FD39B, AMBER = 0xFFF2B14C, RED = 0xFFFF8A7A, DIM = 0xFF7F9AA1;
+
+    /** Every Siphon widget kind, for a redraw of them all. */
+    static final Class<?>[] KINDS = { SiphonWidget.class, SiphonNextUpWidget.class, SiphonTankWidget.class, SiphonWaterWidget.class };
+
+    /** One line icon per row kind (the same drawables on every widget; not emoji, which look different on every phone). */
+    static int icon(String kind) {
+        switch (kind == null ? "" : kind) {
+            case "wc": return R.drawable.ic_w_wc;
+            case "feed": return R.drawable.ic_w_feed;
+            case "gear": return R.drawable.ic_w_gear;
+            case "dose": return R.drawable.ic_w_dose;
+            case "test": return R.drawable.ic_w_test;
+            case "treat": return R.drawable.ic_w_treat;
+            case "quar": return R.drawable.ic_w_quar;
+            default: return R.drawable.ic_w_task;
+        }
+    }
+
+    static int warnIcon(String kind) {
+        switch (kind == null ? "" : kind) {
+            case "falling": return R.drawable.ic_w_fall;
+            case "swing": return R.drawable.ic_w_swing;
+            case "rising": return R.drawable.ic_w_rise;
+            default: return R.drawable.ic_w_alert;
+        }
+    }
+
+    // ---- dates (yyyy-MM-dd, the phone's own day) ----
+    static String day(int plus) { return SiphonWidget.day(plus); }
+
+    static Date parse(String ymd) {
+        if (ymd == null || ymd.length() < 10) return null;
+        try { SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd", Locale.US); f.setLenient(false); return f.parse(ymd.substring(0, 10)); } catch (Exception e) { return null; }
+    }
+
+    /** Whole days from a to b (b later: positive), or null when either isn't a date. */
+    static Integer between(String a, String b) {
+        Date x = parse(a), y = parse(b);
+        if (x == null || y == null) return null;
+        Calendar ca = Calendar.getInstance(), cb = Calendar.getInstance();
+        ca.setTime(x); cb.setTime(y);
+        // count calendar days (a daylight saving change doesn't lose one)
+        long da = Date.UTC(ca.get(Calendar.YEAR) - 1900, ca.get(Calendar.MONTH), ca.get(Calendar.DAY_OF_MONTH), 12, 0, 0);
+        long db = Date.UTC(cb.get(Calendar.YEAR) - 1900, cb.get(Calendar.MONTH), cb.get(Calendar.DAY_OF_MONTH), 12, 0, 0);
+        return (int) Math.round((db - da) / 86400000.0);
+    }
+
+    /** "Dec 21" for a yyyy-MM-dd date. */
+    static String shortDate(String ymd) {
+        Date d = parse(ymd);
+        return d == null ? "" : new SimpleDateFormat("MMM d", Locale.getDefault()).format(d);
+    }
+
+    /** "Today", "Yesterday", "3d Ago". */
+    static String ago(int n) { return n <= 0 ? "Today" : n == 1 ? "Yesterday" : n + "d Ago"; }
+
+    // ---- widget.json ----
+    /** The state every widget checks first: no file yet, a file past its last day, or ready. */
+    static final int NO_FILE = 0, OUT_OF_DATE = 1, READY = 2;
+
+    static int state(JSONObject j) {
+        if (j == null) return NO_FILE;
+        String until = j.optString("until", "");
+        if (!until.isEmpty() && until.compareTo(day(0)) < 0) return OUT_OF_DATE;
+        return READY;
+    }
+
+    static boolean pro(JSONObject j) { return j != null && j.optBoolean("pro", false); }
+
+    /** The live tanks the app wrote (v2 files; an older file has none). */
+    static List<JSONObject> tanks(JSONObject j) {
+        List<JSONObject> out = new ArrayList<>();
+        JSONArray a = j == null ? null : j.optJSONArray("tanks");
+        if (a != null) for (int i = 0; i < a.length(); i++) { JSONObject t = a.optJSONObject(i); if (t != null && !t.optString("id").isEmpty()) out.add(t); }
+        return out;
+    }
+
+    static JSONObject tank(JSONObject j, String id) {
+        if (id == null || id.isEmpty()) return null;
+        for (JSONObject t : tanks(j)) if (id.equals(t.optString("id"))) return t;
+        return null;
+    }
+
+    /** Today's rows for one tank (empty when the rows are from another day). */
+    static List<JSONObject> rowsOf(JSONObject j, String tankId) {
+        List<JSONObject> out = new ArrayList<>();
+        for (JSONObject r : SiphonWidget.rows(j)) if (tankId.equals(r.optString("tank"))) out.add(r);
+        return out;
+    }
+
+    // ---- which tank a Tank or Water widget shows (picked in WidgetConfigActivity) ----
+    static String tankFor(Context ctx, int widgetId) { return SiphonWidget.prefs(ctx).getString("tank_" + widgetId, ""); }
+
+    static void setTankFor(Context ctx, int widgetId, String tankId) { SiphonWidget.prefs(ctx).edit().putString("tank_" + widgetId, tankId).commit(); }
+
+    static void forget(Context ctx, int[] ids) {
+        android.content.SharedPreferences.Editor e = SiphonWidget.prefs(ctx).edit();
+        for (int id : ids) e.remove("tank_" + id);
+        e.apply();
+    }
+
+    /** After a backup is restored onto a new phone the widget ids change: each tank choice moves to its new id. */
+    static void restore(Context ctx, int[] oldIds, int[] newIds) {
+        if (oldIds == null || newIds == null) return;
+        android.content.SharedPreferences p = SiphonWidget.prefs(ctx);
+        java.util.Map<Integer, String> was = new java.util.HashMap<>();
+        for (int o : oldIds) was.put(o, p.getString("tank_" + o, null));
+        android.content.SharedPreferences.Editor e = p.edit();
+        for (int o : oldIds) e.remove("tank_" + o);
+        for (int i = 0; i < Math.min(oldIds.length, newIds.length); i++) { String t = was.get(oldIds[i]); if (t != null) e.putString("tank_" + newIds[i], t); }
+        e.commit();
+    }
+
+    // ---- tap state (tap twice to log, shared with the Today widget) ----
+    static final class Taps {
+        final JSONArray queue; final String armed; final long armedAt;
+        Taps(Context ctx) {
+            queue = SiphonWidget.queue(ctx);
+            armed = SiphonWidget.prefs(ctx).getString("armed", "");
+            armedAt = SiphonWidget.prefs(ctx).getLong("armedAt", 0);
+        }
+        boolean done(String key) { return SiphonWidget.queued(queue, key); }
+        boolean armed(String key) { return key.equals(armed) && System.currentTimeMillis() - armedAt <= SiphonWidget.ARM_MS; }
+        /** When a row was ticked (0 if it isn't). */
+        long tickedAt(String key) {
+            for (int i = 0; i < queue.length(); i++) { JSONObject o = queue.optJSONObject(i); if (o != null && key.equals(o.optString("key"))) return o.optLong("at", 0); }
+            return 0;
+        }
+    }
+
+    // ---- intents ----
+    static PendingIntent openApp(Context ctx) {
+        Intent open = new Intent(ctx, MainActivity.class).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+        return PendingIntent.getActivity(ctx, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    /** The Free footer: Siphon opens on the Siphon Pro sheet. */
+    static PendingIntent openPro(Context ctx) {
+        Intent up = new Intent(ctx, WidgetTapActivity.class).putExtra("pro", true);
+        return PendingIntent.getActivity(ctx, 3, up, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    /** A row tap (tap twice to log; an open row opens its tank). Unique per widget and row so each keeps its own key. */
+    static PendingIntent tapRow(Context ctx, int widgetId, String key) { return tapRow(ctx, widgetId, key, false); }
+
+    /** held: the tap is on Next Up's "Logged" face, which may only undo within its hold (an old face just redraws). */
+    static PendingIntent tapRow(Context ctx, int widgetId, String key, boolean held) {
+        Intent t = new Intent(ctx, WidgetTapActivity.class).putExtra("key", key).putExtra("held", held)
+            .setData(Uri.parse("siphon-widget://row/" + widgetId + "/" + (held ? "held/" : "") + Uri.encode(key)));
+        return PendingIntent.getActivity(ctx, 100 + widgetId, t, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    /** Opens Siphon on one tank (form "tank": its popup; "test": its water test form). */
+    static PendingIntent openTank(Context ctx, int widgetId, String tankId, String form) {
+        Intent t = new Intent(ctx, WidgetTapActivity.class).putExtra("openTank", tankId).putExtra("form", form)
+            .setData(Uri.parse("siphon-widget://tank/" + widgetId + "/" + form + "/" + Uri.encode(tankId)));
+        return PendingIntent.getActivity(ctx, 200 + widgetId, t, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    /** Opens the tank picker again for a Tank or Water widget. */
+    static PendingIntent pickTank(Context ctx, int widgetId) {
+        Intent t = new Intent(ctx, WidgetConfigActivity.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+            .setData(Uri.parse("siphon-widget://pick/" + widgetId));
+        return PendingIntent.getActivity(ctx, 300 + widgetId, t, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    // ---- size: the space a widget was given, in dp (portrait: the narrowest width and the tallest height) ----
+    static int widthDp(AppWidgetManager mgr, int id, int dflt) {
+        try { Bundle o = mgr.getAppWidgetOptions(id); int w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0); return w > 0 ? w : dflt; } catch (Exception e) { return dflt; }
+    }
+
+    static int heightDp(AppWidgetManager mgr, int id, int dflt) {
+        try { Bundle o = mgr.getAppWidgetOptions(id); int h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0); return h > 0 ? h : dflt; } catch (Exception e) { return dflt; }
+    }
+
+    // ---- redraws ----
+    /** Redraws every Siphon widget of every kind. */
+    static void updateEverything(Context ctx) {
+        AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
+        SiphonWidget.updateToday(ctx, mgr);
+        SiphonNextUpWidget.updateAll(ctx, mgr);
+        SiphonTankWidget.updateAll(ctx, mgr);
+        SiphonWaterWidget.updateAll(ctx, mgr);
+        scheduleMidnight(ctx);
+    }
+
+    static boolean any(Context ctx) {
+        AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
+        for (Class<?> k : KINDS) { int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, k)); if (ids != null && ids.length > 0) return true; }
+        return false;
+    }
+
+    /**
+     * A redraw a minute after midnight (then again every night: each redraw books the next one), so a widget never shows
+     * yesterday's rows. Not exact (no exact-alarm permission): it lands within a few minutes, or when the phone next wakes.
+     */
+    static void scheduleMidnight(Context ctx) {
+        try {
+            AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+            if (am == null) return;
+            Intent i = new Intent(ctx, WidgetClock.class).setAction(WidgetClock.ACTION_MIDNIGHT);
+            PendingIntent pi = PendingIntent.getBroadcast(ctx, 7, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+            if (!any(ctx)) { am.cancel(pi); return; }
+            Calendar c = Calendar.getInstance();
+            c.add(Calendar.DAY_OF_YEAR, 1);
+            c.set(Calendar.HOUR_OF_DAY, 0); c.set(Calendar.MINUTE, 1); c.set(Calendar.SECOND, 0); c.set(Calendar.MILLISECOND, 0);
+            am.setWindow(AlarmManager.RTC, c.getTimeInMillis(), 5 * 60 * 1000L, pi);
+        } catch (Exception e) { /* the 30-minute widget update redraws it anyway */ }
+    }
+
+    // ---- small view helpers ----
+    static void show(RemoteViews v, int id, boolean on) { v.setViewVisibility(id, on ? View.VISIBLE : View.GONE); }
+
+    static void text(RemoteViews v, int id, CharSequence s) { v.setTextViewText(id, s == null ? "" : s); show(v, id, s != null && s.length() > 0); }
+
+    /** "Blue Dreams · 3d Overdue" with the overdue part in amber (red from a week). */
+    static CharSequence subLate(String sub, int late) {
+        android.text.SpannableStringBuilder b = new android.text.SpannableStringBuilder(sub == null ? "" : sub);
+        if (late > 0) {
+            if (b.length() > 0) b.append(" · ");
+            int at = b.length();
+            b.append(String.valueOf(late)).append("d Overdue");
+            b.setSpan(new android.text.style.ForegroundColorSpan(late >= 7 ? RED : AMBER), at, b.length(), 0);
+        }
+        return b;
+    }
+
+    /** The message in place of content: no file yet, out of date, or a tank to pick. Returns true when it was shown. */
+    static String blocker(int st) {
+        return st == NO_FILE ? "Open Siphon To Set Up" : st == OUT_OF_DATE ? "Open Siphon To Update" : null;
+    }
+}

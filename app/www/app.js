@@ -161,6 +161,7 @@
     try { window.localStorage.setItem(TEMP_UNIT, next); } catch (e) { toast({ message: "⚠️ Couldn't Save That Choice On This Phone" }); return; }
     showTempUnit();
     if (card && card._render) card._render();
+    try { widgetLater(); } catch (e) {} // the Water widget shows the new unit too
     toast({ message: `✅ Temperature In °${next}` });
   });
   // Money On The Main Page (auto | show | small), per phone; same key and wording as the card's own switch
@@ -649,9 +650,13 @@
     // one row per thing due today (Pro: tap-twice check-off; Free: the first one, read-only) (rowsFor: the day they're for; a new day shows the list
     // without check-off until Siphon writes new rows)
     let rows = [];
-    try { if (card.widgetRows) rows = card.widgetRows().slice(0, 40); } catch (e) { rows = []; } // Free shows the first one
+    try { if (card.widgetRows) rows = card.widgetRows().slice(0, 300); } catch (e) { rows = []; } // all of them: the Tank widget looks up its own tank's
+    // v2 (test150): the Tank and Water widgets' tanks (name, water change dates, last tests with targets, warnings; insights
+    // Pro only). Old fields stay as they were, so an older widget still reads the file.
+    let tanks = [];
+    try { if (card.widgetTanks) tanks = card.widgetTanks().slice(0, 300); } catch (e) { tanks = []; }
     try {
-      await P.Filesystem.writeFile({ path: "widget/widget.json", directory: "DATA", encoding: "utf8", recursive: true, data: JSON.stringify({ made: Date.now(), pro, until, days, rowsFor: ymdOf(new Date()), rows }) });
+      await P.Filesystem.writeFile({ path: "widget/widget.json", directory: "DATA", encoding: "utf8", recursive: true, data: JSON.stringify({ v: 2, made: Date.now(), pro, until, days, rowsFor: ymdOf(new Date()), rows, tanks }) });
       if (P.SiphonWidget && P.SiphonWidget.refresh) await P.SiphonWidget.refresh();
       return true;
     } catch (e) { return false; } // the widget keeps its last list; nothing the person did failed

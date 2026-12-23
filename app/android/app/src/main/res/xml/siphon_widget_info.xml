@@ -10,6 +10,6 @@
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_siphon"
-    android:previewLayout="@layout/widget_siphon"
+    android:previewImage="@drawable/widget_preview_today"
     android:description="@string/widget_desc"
     android:widgetCategory="home_screen" />

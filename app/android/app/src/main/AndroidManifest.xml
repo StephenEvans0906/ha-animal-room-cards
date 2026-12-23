@@ -39,6 +39,44 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/siphon_widget_info" />
         </receiver>
+        <!-- more widgets (same widget.json, same tap-twice queue): Next Up (1x1 / 2x1), Tank and Water (2x2+, a tank picked when added) -->
+        <receiver android:name=".SiphonNextUpWidget" android:label="@string/widget_nextup_name" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/siphon_nextup_info" />
+        </receiver>
+        <receiver android:name=".SiphonTankWidget" android:label="@string/widget_tank_name" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/siphon_tank_info" />
+        </receiver>
+        <receiver android:name=".SiphonWaterWidget" android:label="@string/widget_water_name" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/siphon_water_info" />
+        </receiver>
+        <!-- the tank picker the home screen opens when a Tank or Water widget is added (exported: the launcher starts it) -->
+        <activity
+            android:name=".WidgetConfigActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Material.Dialog.NoActionBar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+        <!-- every widget redraws just after midnight (an alarm each widget redraw books) and when the clock or time zone changes;
+             exported for those system broadcasts only (no other app can send them) -->
+        <receiver android:name=".WidgetClock" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
         <!-- the Pro widget's rows, and the invisible screen a row tap goes to -->
         <service android:name=".SiphonWidgetService" android:permission="android.permission.BIND_REMOTEVIEWS" android:exported="false" />
         <activity

@@ -809,13 +809,45 @@ class FishRoomCard extends RoomCardBase {
         add({ key: `dose|${t.id}|${nameKey(x.what)}`, tank: t.id, kind: "dose", title: `Dose ${titleName(x.what)}${x.amount != null ? ` · ${fmtNum(x.amount)}${x.unit ? ` ${x.unit}` : ""}` : ""}`, sub: t.name, late: lateOf(x.left), log: d });
       });
       (t.treats || []).filter((x) => !x.ended && x.start <= today && x.end > today && !x.dosedOn.has(today)).forEach((x) => {
-        add({ key: `treat|${t.id}|${nameKey(x.what)}`, tank: t.id, kind: "dose", title: `Treat: ${titleName(x.what)} · Day ${daysBetween(x.start, today) + 1}`, sub: t.name, late: 0, open: "tank" });
+        add({ key: `treat|${t.id}|${nameKey(x.what)}`, tank: t.id, kind: "treat", title: `Treat: ${titleName(x.what)} · Day ${daysBetween(x.start, today) + 1}`, sub: t.name, late: 0, open: "tank" });
       });
-      if ((t.quar || []).some((x) => x.since && x.count !== 0 && x.clear === today)) add({ key: `quar|${t.id}`, tank: t.id, kind: "task", title: "Quarantine Done", sub: t.name, late: 0, open: "tank" });
+      if ((t.quar || []).some((x) => x.since && x.count !== 0 && x.clear === today)) add({ key: `quar|${t.id}`, tank: t.id, kind: "quar", title: "Quarantine Done", sub: t.name, late: 0, open: "tank" });
       if (t.testInfo && (t.testInfo.due || t.testInfo.late)) add({ key: `test|${t.id}`, tank: t.id, kind: "test", title: "Water Test", sub: t.name, late: lateOf(t.testInfo.left), open: "test" });
     }
     // most overdue first, then by tank
     return out.sort((a, b) => b.late - a.late || a.sub.localeCompare(b.sub));
+  }
+  // The Tank and Water widgets (the app writes these into widget.json as `tanks`): one entry per live tank, in the card's
+  // order. Dates, not day counts, so the widget stays right after midnight with the app closed. Test values are shown as
+  // the app shows them (°C when picked); `out` is "hi" / "lo" when outside the target, "" inside it, null with no target.
+  // Falling / Swing / Rising are free warnings; insights are Siphon Pro (Free gets only how many: insightN).
+  widgetTanks() {
+    const { tanks } = this._model(), pro = this._pro(), out = [];
+    const unitOf = (p) => { const u = wpUnit(p); return /^°[FC]$/.test(u) ? u : u ? ` ${u}` : ""; };
+    const num = (p, v) => fmtNum(dispV(p.k, v));
+    for (const t of tanks.filter((x) => !x.archived && !x.planned && x.id && !x.broken)) try {
+      const tests = (t.wp || []).filter((p) => t.latest[p.k]).map((p) => {
+        const L = t.latest[p.k], lo = p.lo != null && p.lo !== "" && isFinite(+p.lo) ? +p.lo : null, hi = p.hi != null && p.hi !== "" && isFinite(+p.hi) ? +p.hi : null;
+        const range = lo != null && hi != null ? `${num(p, lo)}–${num(p, hi)}` : hi != null ? `≤ ${num(p, hi)}` : lo != null ? `≥ ${num(p, lo)}` : "";
+        const bad = outOf(p, L.v), outv = lo == null && hi == null ? null : !bad ? "" : hi != null && +dispV(p.k, L.v) > +dispV(p.k, hi) ? "hi" : "lo";
+        return { k: p.k, name: wpName(p), v: num(p, L.v), unit: unitOf(p).trim(), range: range ? `${range}${unitOf(p)}` : "", out: outv, date: realDate(L.date) ? L.date : null };
+      });
+      const warn = [
+        ...(this._show("alerts") ? (t.rising || []).map((p) => ({ kind: "rising", k: p.k, text: `${wpName(p)} Rising` })) : []),
+        ...(t.falling || []).map((p) => ({ kind: "falling", k: p.k, text: `${wpName(p)} Falling` })),
+        ...(t.swings || []).map((x) => ({ kind: "swing", k: x.p.k, text: `${wpName(x.p)} Swung ${fmtDelta(x.p, x.d)}` })),
+      ];
+      const ins = t.insights || [];
+      const insights = !pro ? [] : ins.map((x) => {
+        const u = wpUnit(x.p), per = `${fmtNum(Math.round(x.rate * 10) / 10)}${u ? ` ${u}` : ""}`, top = fmtVal(x.p, x.hi);
+        return { k: x.p.k, title: `${wpName(x.p)} Up About ${per} A Day`, sub: x.every ? `${x.left > 0 ? `Reaches ${top} In About ${x.left}d` : `About At ${top} Now`} · WC Every ${x.every}d` : `Over ${top}: A Water Change Brings It Down` };
+      });
+      const lastTest = t.lastTest && realDate(t.lastTest._d.date) ? t.lastTest._d.date : null;
+      out.push({ id: t.id, name: titleName(t.name), group: t.group ? titleName(t.group) : "", size: t.size ? String(t.size) : "",
+        lastWc: t.lastWc && realDate(t.lastWc._d.date) ? t.lastWc._d.date : null, nextWc: t.nextWc || null, wcDays: String(t.wcDays) === "0" ? 0 : (+t.wcDays || 30),
+        lastTest, tests, warn, insights, insightN: ins.length });
+    } catch (e) { out.push({ id: t.id, name: titleName(t.name), group: "", size: "", lastWc: null, nextWc: t.nextWc || null, wcDays: 30, lastTest: null, tests: [], warn: [], insights: [], insightN: 0 }); } // one odd tank never blanks the others
+    return out;
   }
   // A widget row that opens a tank (the app): that tank's popup, on the water test form for a test row.
   widgetOpen(tankId, form) {
