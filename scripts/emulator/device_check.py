@@ -715,18 +715,22 @@ def fold():
             SCREEN_H[0] = 0
             time.sleep(3)
             w, h = screen_wh()
+            # (a new density makes the screen again: the page starts over on Tanks; a size change alone keeps the tank page)
+            page = wait_any(["Overview", "Add A Tank"], 20)[0]
+            time.sleep(1.5)
             nodes = screen() or []
             low = max((n.box()[3] for t, n in nodes if t and n.box()[3] > n.box()[1]), default=0)
-            expect(wait_for("Overview", 10, exact=True) is not None and low > h * 0.6, "folded again, the tank page fills the screen", f"lowest thing at {low} of {h}")
+            expect(page is not None and low > h * 0.6, "folded again, the page fills the screen", f"lowest thing at {low} of {h}")
             shot("fold-tank-page-folded")
-            back()
-            time.sleep(1)
+            if find(screen(), "Overview", exact=True) is not None:
+                back()
+                time.sleep(1)
         layout_ok("Tanks folded again")
     finally:
         sh("wm size reset")
         sh("wm density reset")
         SCREEN_H[0] = 0
-    expect(app_pid() == pid and foreground(), "Siphon kept running through it (no restart)", f"pid {pid} -> {app_pid()}")
+    expect(app_pid() == pid and foreground(), "Siphon kept running through it (the same process)", f"pid {pid} -> {app_pid()}")
     lc = adb("logcat", "-d", "-v", "brief", check=False)
     bad = [l for l in lc.splitlines() if re.search(r"FATAL|AndroidRuntime: |Uncaught|TypeError|ReferenceError|renderer.*(crash|gone|killed)|RenderProcessGone", l)][:5]
     expect(not bad, "no crash or JavaScript error while the screen changed", " / ".join(bad)[:300])
