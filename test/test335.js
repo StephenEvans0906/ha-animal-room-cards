@@ -24,7 +24,7 @@ const wpRow = (h, k) => h.qa('#rows_wp .erow[data-row="wp"]').find((r) => r.quer
     assert.strictEqual(h.last(), "✅ Neons → Neon Tetra · Saved With The Tank");
     assert.ok(!("species" in h.tank("Community").livestock[0]), "not saved yet");
     assert.ok(h.card._edSig() !== h.card._edClean, "a link picked is a change (discard guard asks)");
-    assert.ok(sec().includes("From 2 Linked Species") && sec().includes("⚠️ Discus Want 82–86°F; Neon Tetras Want 70–79°F"), "conflict named: " + sec());
+    assert.ok(sec().includes("From 2 Linked Species") && sec().includes("⚠️ Discus want 82–86°F; Neon Tetras want 70–79°F"), "conflict named: " + sec());
     // Save: the link goes on the saved row; name and count kept
     h.$("edsave").click(); await tick(400);
     const ls = h.tank("Community").livestock;
@@ -143,10 +143,10 @@ const wpRow = (h, k) => h.qa('#rows_wp .erow[data-row="wp"]').find((r) => r.quer
     const h = await boot({});
     assert.strictEqual(h.card.speciesSearch("blue dream")[0].id, "neocaridina-shrimp");
     const s = h.card.suggestTargets(["discus", "neon-tetra"]);
-    assert.ok(s.conflicts.includes("Discus Want 82–86°F; Neon Tetras Want 70–79°F"), JSON.stringify(s.conflicts));
+    assert.ok(s.conflicts.includes("Discus want 82–86°F; Neon Tetras want 70–79°F"), JSON.stringify(s.conflicts));
     const s2 = h.card.suggestTargets(["neon-tetra", "bronze-cory"]);
     assert.strictEqual(JSON.stringify(s2.ranges.temp), "[72,79]"); assert.ok(s2.waterParams.some((p) => p.k === "temp" && p.lo === 72));
-    assert.ok(h.card.suggestTargets(["ocellaris-clownfish", "neon-tetra"]).conflicts[0].includes("Saltwater"), "salt with fresh named");
+    assert.ok(h.card.suggestTargets(["ocellaris-clownfish", "neon-tetra"]).conflicts[0].includes("is saltwater"), "salt with fresh named");
     assert.strictEqual(h.card.speciesInfo("betta").n, "Betta");
   }
   console.log("test335 ok");

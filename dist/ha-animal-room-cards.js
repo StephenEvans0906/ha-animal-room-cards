@@ -11204,7 +11204,7 @@ class FishRoomCard extends RoomCardBase {
     return { ranges, conflicts, waterParams: Object.entries(ranges).map(([k, r]) => ({ k, lo: r[0], hi: r[1] })), mixed: o.mixed };
   }
   _spPl(s) { const S = this._sp(); return S ? S.plural(s) : String((s && s.n) || ""); }
-  _spList(xs) { const n = xs.map((s) => this._spPl(s)); return n.length <= 1 ? n.join("") : `${n.slice(0, -1).join(", ")} And ${n[n.length - 1]}`; }
+  _spList(xs) { const n = xs.map((s) => this._spPl(s)); return n.length <= 1 ? n.join("") : `${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}`; }
   // a range as the screen shows it: temperature in this card's unit
   _spRange(k, r) {
     if (!Array.isArray(r)) return "";
@@ -11213,21 +11213,21 @@ class FishRoomCard extends RoomCardBase {
     return k === "t" ? `${txt}°${TU}` : k === "gh" ? `${txt} dGH` : k === "kh" ? `${txt} dKH` : k === "sg" ? `${txt} SG` : txt;
   }
   _spKName(k) { return { t: "Temp", ph: "pH", gh: "GH", kh: "KH", sg: "Salinity" }[k] || k; }
-  _spConflictTxt(c) { return `${this._spPl(c.high)} Want ${this._spRange(c.k, c.high.r)}; ${this._spPl(c.low)} Want ${this._spRange(c.k, c.low.r)}`; }
+  _spConflictTxt(c) { return `${this._spPl(c.high)} want ${this._spRange(c.k, c.high.r)}; ${this._spPl(c.low)} want ${this._spRange(c.k, c.low.r)}`; }
   _spWaterTxt(sp) {
     const salt = sp.filter((s) => s && s.w === "salt"), fresh = sp.filter((s) => s && (s.w || "fresh") === "fresh");
-    return `${this._spList(salt.slice(0, 2))} ${salt.length === 1 ? "Is A" : "Are"} Saltwater; ${this._spList(fresh.slice(0, 2))} ${fresh.length === 1 ? "Is" : "Are"} Freshwater`;
+    return `${this._spList(salt.slice(0, 2))} ${salt.length === 1 ? "is" : "are"} saltwater; ${this._spList(fresh.slice(0, 2))} ${fresh.length === 1 ? "is" : "are"} freshwater`;
   }
   _spWarnTxt(w) {
     const p = (s) => this._spPl(s);
     switch (w.kind) {
-      case "water": return `${p(w.salt)} Need Saltwater; ${p(w.fresh)} Need Freshwater`;
-      case "size": return `${p(w.s)} Need ${fmtNum(w.need)}+ Gal (This Tank: ${oneDec(w.gal)} Gal)`;
-      case "school": return `${p(w.s)} Do Best In A Group Of ${w.need}+ (You Have ${fmtCount(w.have)})`;
-      case "aggr": return `${p(w.s)} Are Aggressive And May Bully ${this._spList(w.victims.slice(0, 3))}`;
-      case "nip": return `${p(w.s)} Nip Fins; ${this._spList(w.victims.slice(0, 3))} Have Long Fins`;
-      case "pred": return `${p(w.s)} May Eat ${this._spList(w.victims.slice(0, 3))}`;
-      case "range": return `${this._spKName(w.k)} Target ${this._spRange(w.k, w.target)} Is Outside What ${p(w.s)} Want (${this._spRange(w.k, w.want)})`;
+      case "water": return `${p(w.salt)} need saltwater; ${p(w.fresh)} need freshwater`;
+      case "size": return `${p(w.s)} need ${fmtNum(w.need)}+ gal (this tank: ${oneDec(w.gal)} gal)`;
+      case "school": return `${p(w.s)} do best in a group of ${w.need}+ (you have ${fmtCount(w.have)})`;
+      case "aggr": return `${p(w.s)} are aggressive and may bully ${this._spList(w.victims.slice(0, 3))}`;
+      case "nip": return `${p(w.s)} nip fins; ${this._spList(w.victims.slice(0, 3))} have long fins`;
+      case "pred": return `${p(w.s)} may eat ${this._spList(w.victims.slice(0, 3))}`;
+      case "range": return `${this._spKName(w.k)} target ${this._spRange(w.k, w.target)} is outside what ${p(w.s)} want (${this._spRange(w.k, w.want)})`;
       default: return "";
     }
   }
