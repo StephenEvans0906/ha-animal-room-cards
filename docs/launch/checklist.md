@@ -59,7 +59,7 @@ Written 2026-12-23. Tick each box as you go. Steps already done are marked ✅.
 - [ ] **App name:** `Siphon: Aquarium & Fish Tank`
 - [ ] **Short description:** `Log water changes, tests, livestock and sales for every tank in your fish room.`
 - [ ] **Full description:** the whole "Full Description" block from `store/listing.md` (from "Siphon keeps the whole fish
-      room…" to "…more than one tank."). About 3,300 of 4,000 characters.
+      room…" to "…more than one tank."). About 3,400 of 4,000 characters.
 - [ ] **App icon:** `store/icon-512.png`.
 - [ ] **Feature graphic:** `store/feature-graphic.png` (new, 1024×500; the old one is `feature-graphic-old.png` for
       comparison, don't upload it).
@@ -69,18 +69,16 @@ Written 2026-12-23. Tick each box as you go. Steps already done are marked ✅.
       `https://stephenevans0906.github.io/ha-animal-room-cards/`.
 - [ ] Save.
 
-**When a pending feature ships** (only once it's on `main` and in the bundle you upload), add its line to the matching
-section of the full description:
-- Calculators → "For Every Tank": `• Calculators for tank volume, water changes and dosing` (name only the calculators that exist)
-Keep under 4,000 characters, and change only what the code backs.
+**If a new feature ships later**, add one line for it to the matching section of the full description (only once it's on
+`main` and in the bundle you upload). Keep under 4,000 characters, and claim only what the code does.
 
 ## F. Siphon Pro Product (Monetize With Play → Products → One-Time Products)
 
 - [ ] Needs a billing bundle uploaded first: upload a **Pro-for-everyone-unticked** bundle to **Internal testing** (it
       doesn't need review).
 - [ ] Create one-time product: ID `siphon_pro`, name `Siphon Pro`, description `Unlimited tanks, Cloud Backup, logging from
-      the widget, water insights, phone reminders and past years in Money. One payment, no subscription.` (80 characters
-      or fewer if Play limits it; shorten "past years in Money" first), price **$6.99**, Buy option, backward compatible.
+      the widget, water insights, reminders and past years in Money. One payment, no subscription.` (if Play limits
+      the length, shorten "past years in Money" first), price **$6.99**, Buy option, backward compatible.
 - [ ] **Activate** it.
 - [ ] Settings → **License testing**: add your Gmail; try Buy / Cancel / Restore (`store/PLAY_CONSOLE.md` section 3b).
 

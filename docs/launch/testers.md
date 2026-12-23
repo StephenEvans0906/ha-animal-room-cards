@@ -118,7 +118,10 @@ Post one block at a time (the 14-day plan in section 6 says when). Each takes 5 
 **Phone Reminders**
 - [ ] Backup & Phone Data → Phone Reminders → turn on, pick a time, tap the test reminder.
 - [ ] Did a reminder arrive on a day something was due?
-- [ ] On a reminder, try **Log It** (then check it's logged in Siphon) and **Snooze** on another.
+- [ ] On a reminder, try **Log It** (then check it's logged in Siphon), and **In 2 Hours** or **Tomorrow** on another.
+
+**Calculators**
+- [ ] In a tank, open 🧮 Calculators and work out a water change or a dose. Do the numbers match what you'd expect?
 
 **Money (Optional)**
 - [ ] Log a purchase (a fish, a bag of food) and a sale. Does the Money line make sense?

@@ -1,7 +1,7 @@
 # Siphon: Data Safety Form (Re-Derived From The Code)
 
 Checked against `main` at `044be2d` (2026-12-23, includes Cloud Backup, the new widgets, Share Tank, the guided first tank,
-spreadsheet import, the species guide and reminders with Log It / Snooze), the Play build (`build.json` stamped `store: "play"` by
+spreadsheet import, the species guide, reminders with Log It, and calculators), the Play build (`build.json` stamped `store: "play"` by
 `.github/workflows/play.yml`). Google's rules were checked 2026-12-23 (see "Sources" at the end; `support.google.com`
 couldn't be opened from here, so the help-page wording is from Google search excerpts and `developer.android.com`).
 
@@ -36,9 +36,10 @@ billing system) collects needn't be declared.
 | Import From A Spreadsheet Or App | Reads a CSV / TSV / xlsx file the user picks (`<input type=file id=sheetfile>`) and parses it on the phone; nothing is sent | No | `app/www/importer.js` (no network calls), `app/www/index.html:265` |
 | Species guide (289 species) | Nothing. The data is bundled in the app (`species-data.js`) and matched on the phone | No | `app/www/species-data.js`, `app/www/species.js` (no network calls) |
 | Guided first tank, sample tank | Nothing. On the phone; the sample tank is kept out of Cloud Backup and the widgets | No | `cards/animal-room-cards.js` `_welcomeHtml`, `drivebackup.js` |
+| Calculators (water change, dosing, medication, volume, units) | Nothing. Worked out on the phone (`cards/calculators.js`, no network calls) | No |
 | Restore / Import a backup | Reads a file the user picks (`<input type=file accept=application/json>`); nothing is sent | No | `app/www/index.html:151`, `app.js:448-470` |
 | Weekly automatic backup | Written to the app's own storage (`auto-backup.json`); leaves only if the user taps Share | No | `app.js:1396-1440` |
-| Phone Reminders (Pro), with Log It / Snooze / Open on each notification | Nothing. Notifications are scheduled on the phone by `AlarmManager` (exact only if Android already allows it; Siphon doesn't ask for the exact-alarm permission) and the buttons write to the app's own storage | No | `SiphonReminders.java:114-150`, `ReminderReceiver`, `ReminderBootReceiver` in `AndroidManifest.xml`; `app.js` |
+| Phone Reminders (Pro), with Log It / In 2 Hours / Tomorrow / Open on each notification | Nothing. Notifications are scheduled on the phone by `AlarmManager` (exact only if Android already allows it; Siphon doesn't ask for the exact-alarm permission) and the buttons write to the app's own storage | No | `SiphonReminders.java:114-150`, `ReminderReceiver`, `ReminderBootReceiver` in `AndroidManifest.xml`; `app.js` |
 | Home screen widgets (Due Today, Next Up, Tank, Water Tests) | Nothing. The app writes `widget/widget.json` in its own storage; the widgets read it | No | `app.js` (`widget.json` v2), `SiphonWidget.java`, `SiphonNextUpWidget`, `SiphonTankWidget`, `SiphonWaterWidget` |
 | Cloud Backup (Pro): nightly and after changes, to Google Drive or a folder | Only to the one file or folder the user picks in Android's own picker (Storage Access Framework: `ACTION_CREATE_DOCUMENT` / `ACTION_OPEN_DOCUMENT` / `ACTION_OPEN_DOCUMENT_TREE`, with a persisted URI permission). No Google sign-in, no Drive API, no network code of Siphon's own; if the place is Google Drive, Drive's app uploads it to the user's own account | No. The user chooses the destination and the developer never receives it; Google's help says an app that lets users save to their own cloud storage and never itself collects the data needn't declare it | `SiphonBackupPlugin.java:38,65`, `SiphonBackupCore.java:43-49,425-447`, `app/www/drivebackup.js`; staged copy and folder permission excluded from Android backup (`data_extraction_rules.xml`) |
 | Copy text | Clipboard on the phone | No | `app.js:528` |
@@ -49,14 +50,10 @@ billing system) collects needn't be declared.
 | Home Assistant sign-in and sync | **Not reachable in Play builds** (section 4). In test builds it sends tank data only to the user's own server | n/a for Play | `app.js:1150-1175`, `app.js:1088` |
 | Android Auto Backup (`allowBackup="true"`) | Android, not Siphon, may back up the app's files to the user's own Google account (end-to-end encrypted on Android 9+). Sign-in and sync files are excluded | No (done by the OS for the user, not collected by the developer). Already explained on the privacy page | `AndroidManifest.xml`, `res/xml/data_extraction_rules.xml`, `res/xml/backup_rules.xml` |
 
-### Features Other Chats Are Building (Not On `main` When This Was Checked)
+### Features Other Chats Were Building
 
-Pre-checked so the answer is ready the day they land. **Re-check each one against its real code before submitting the form**
-(`docs/launch/checklist.md` step C1 says how).
-
-| Feature | Expected answer | Changes the form if… |
-|---|---|---|
-| Calculators | No | …they fetch anything from the web |
+All shipped by the time this was finished and are in the table above. Re-check (checklist C1) only if a new plugin,
+native file or permission lands before the bundle is built.
 
 ## 3. The One Grey Area: Play Billing Library Logging
 

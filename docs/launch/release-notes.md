@@ -1,22 +1,23 @@
 # Siphon: Release Notes For The Next Closed-Test Release
 
 Written 2026-12-23 from the git log on `main` (Cloud Backup `c15e2b0`, widgets `51d9d90`, Share Tank `ea9d8c8`, widget
-wording `0bf99d7`, onboarding `115a928`, spreadsheet import `d7b6590`, species guide `edefc0b`, reminders `c47fc74`).
+wording `0bf99d7`, onboarding `115a928`, spreadsheet import `d7b6590`, species guide `edefc0b`, reminders `c47fc74`, calculators `19c9142`).
 Update the "What's New" text before you paste it if more features land before you build the bundle (see the pending list at
 the end).
 
 ## What's New (Paste Into Play Console, Max 500 Characters)
 
-Paste between `<en-US>` and `</en-US>`. 486 characters.
+Paste between `<en-US>` and `</en-US>`. 487 characters.
 
 ```
 New in this build:
 • Guided first tank, or explore a sample tank
 • Import from a spreadsheet (CSV or Excel)
-• Species guide: 289 species, care cards, suggested targets
+• Species guide: 289 species with care cards
+• Calculators: water change, dosing, volume and more
 • Cloud Backup (Pro) to Google Drive or a folder
-• Next Up, Tank and Water Tests widgets; log tasks from them (Pro)
-• Reminders (Pro): Log It or Snooze from the notification
+• Next Up, Tank and Water Tests widgets
+• Reminders (Pro): Log It from the notification
 • Share Tank: a picture of your tank to post
 Testers get Pro free. Please open Siphon every day or two; Send Feedback is in Backup & Phone Data.
 ```
@@ -60,8 +61,12 @@ Getting started
   (Google Sheets and Excel exports work). Siphon shows a preview first, and Undo puts it back.
 
 Reminders
-- **Reminders you can act on (Siphon Pro):** one notification per task that's due, with **Log It**, **Snooze** and
-  **Open**. Logging from the notification shows up in Siphon and on the widgets.
+- **Reminders you can act on (Siphon Pro):** one notification per task that's due, with **Log It**, **In 2 Hours**,
+  **Tomorrow** and **Open**. Logging from the notification shows up in Siphon and on the widgets.
+
+Calculators (free)
+- Water change, dosing, medication course, tank volume and a unit converter, filled in from the tank you're in. Save the
+  answer to the tank's size or its doses, or start a treatment from it.
 
 Species guide
 - 289 built-in species (fish, shrimp, snails, crabs and more): Siphon suggests a match as you type livestock, shows a care
@@ -77,5 +82,5 @@ Known issues
 
 ## Still Coming (Not In This Build)
 
-Add a line to "What's New" only when the feature is on `main` before you run the **play** workflow: calculators.
+Add a line to "What's New" only when the feature is on `main` before you run the **play** workflow. Nothing is pending as of 2026-12-23.
 
