@@ -336,13 +336,13 @@ const frond = (x0, y0, cx, cy, x1, y1, len, fill) => {
 const MONSTERA = "M0 0C-14 -20 -46 -16 -50 -44L-26 -44L-53 -56C-54 -70 -48 -82 -40 -90L-19 -66L-31 -98C-20 -110 -8 -114 0 -124C8 -114 20 -110 31 -98L19 -66L40 -90C48 -82 54 -70 53 -56L26 -44L50 -44C46 -16 14 -20 0 0Z";
 const monstera = (x, y, rot, k, fill, rib, cls = "") =>
   `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})"><g class="${cls}"><path d="${MONSTERA}" fill="${fill}"/><path d="M0 0V-112M0 -30L-34 -34M0 -30L34 -34M0 -56L-36 -70M0 -56L36 -70M0 -80L-20 -94M0 -80L20 -94" stroke="${rib}" stroke-width="2.4" fill="none" stroke-linecap="round"/></g></g>`;
-const isopod = (cls, y, k, body, seam, spots) =>
+const isopod = (cls, y, k, body, seam, spots, blush) =>
   `<g class="iso ${cls}" data-pet="curled"><g transform="translate(0 ${y}) scale(${k})"><rect x="-22" y="-26" width="44" height="36" fill="transparent"/>` +
   `<g class="walk"><path class="legs" d="M-9 -1L-11 4M-5 -1L-6 4M-1 -1L-1 4M3 -1L4 4M7 -1L9 4" stroke="${seam}" stroke-width="1.3" stroke-linecap="round"/>` +
   `<path d="M13 -4Q18 -9 21 -6M13 -3Q19 -4 21 -1M-14 -1L-18 1" stroke="${seam}" stroke-width="1.1" fill="none" stroke-linecap="round"/>` +
-  `<path d="M-15 0C-15 -13 -6 -13 0 -13S15 -11 15 -1Q15 0 13 0Z" fill="${body}"/>${spots ? `<g fill="${spots}"><circle cx="-6" cy="-7" r="2"/><circle cx="1" cy="-10" r="1.7"/><circle cx="6" cy="-5" r="2.1"/><circle cx="-1" cy="-4" r="1.3"/></g>` : ""}` +
+  `<path d="M-15 0C-15 -13 -6 -13 0 -13S15 -11 15 -1Q15 0 13 0Z" fill="${body}"/>${blush ? `<path d="M-15 0C-15 -4 -14 -7 -12 -9C-10 -4 8 -3 12 -9C15 -6 15 -3 15 -1Q15 0 13 0Z" fill="${blush}" opacity=".8"/><path d="M-9 -11C-4 -13.6 5 -13.6 9 -11C4 -10 -4 -10 -9 -11Z" fill="${blush}" opacity=".45"/>` : ""}${spots ? `<g fill="${spots}"><circle cx="-6" cy="-7" r="2"/><circle cx="1" cy="-10" r="1.7"/><circle cx="6" cy="-5" r="2.1"/><circle cx="-1" cy="-4" r="1.3"/></g>` : ""}` +
   `<path d="M-10 0Q-11 -7 -8 -11.5M-5.5 0Q-6.5 -8 -3.5 -12.7M-1 0Q-2 -8 1 -13M3.5 0Q3 -8 5.5 -12.3M8 0Q8 -6 9.5 -10" stroke="${seam}" stroke-width="1" fill="none"/><circle cx="12" cy="-4.5" r="1.1" fill="#14110d"/></g>` +
-  `<g class="ball"><circle cy="-8" r="9" fill="${body}"/>${spots ? `<g fill="${spots}"><circle cx="-3" cy="-11" r="2"/><circle cx="4" cy="-7" r="2"/></g>` : ""}<path d="M0 -8L-9 -8M0 -8L-6 -15M0 -8L1 -17M0 -8L7 -14M0 -8L9 -7M0 -8L5 0" stroke="${seam}" stroke-width="1"/><circle cy="-8" r="2.2" fill="${seam}"/></g></g></g>`;
+  `<g class="ball"><circle cy="-8" r="9" fill="${body}"/>${blush ? `<circle cy="-8" r="7.4" fill="none" stroke="${blush}" stroke-width="3.2" opacity=".7"/>` : ""}${spots ? `<g fill="${spots}"><circle cx="-3" cy="-11" r="2"/><circle cx="4" cy="-7" r="2"/></g>` : ""}<path d="M0 -8L-9 -8M0 -8L-6 -15M0 -8L1 -17M0 -8L7 -14M0 -8L9 -7M0 -8L5 0" stroke="${seam}" stroke-width="1"/><circle cy="-8" r="2.2" fill="${seam}"/></g></g></g>`;
 const frog = (x, y, k, skin, belly, eye, pupil, feet, side, spots) =>
   `<g transform="translate(${x} ${y}) scale(${k})"><g class="frog" data-pet="hop"><rect x="-24" y="-30" width="48" height="36" fill="transparent"/>` +
   `<ellipse cx="-14" cy="-5" rx="7" ry="5.5" fill="${side}"/><ellipse cx="14" cy="-5" rx="7" ry="5.5" fill="${side}"/><path d="M-20 -4Q-17 -13 -9 -10L-8 0H-17ZM20 -4Q17 -13 9 -10L8 0H17Z" fill="${skin}"/>` +
@@ -359,6 +359,7 @@ const CHAMELEON =
   `<path d="M-13 -8L-18 -1L-13 3M-7 -6L-6 3M11 -8L8 -1L13 3M16 -9L20 2" stroke="#68a932" stroke-width="4.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` +
   `<path d="M-25 -8C-26 -24 -8 -33 9 -27C14 -38 27 -38 32 -28L42 -17C42 -11 32 -8 21 -10C12 -3 -12 -1 -25 -8Z" fill="#8ed043"/><path d="M-22 -18L-20 -23L-16 -22L-13 -27L-9 -26L-5 -30L-1 -28L4 -30L7 -27" stroke="#5e9a2d" stroke-width="2" fill="none" stroke-linejoin="round"/>` +
   `<path d="M-15 -23Q-11 -13 -15 -6M-5 -28Q0 -15 -4 -4M5 -27Q10 -16 6 -6" stroke="#2fa7a0" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"/><path d="M-20 -13Q0 -16 17 -13" stroke="#f4e27a" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".9"/>` +
+  `<g fill="#e3cda0" stroke="#6b5233" stroke-width=".7" stroke-linejoin="round"><path d="M31 -30Q42 -32 53 -42Q46 -29 33 -26Z"/><path d="M35 -27Q48 -28 61 -36Q51 -23 37 -22.5Z"/><path d="M39 -20.5Q52 -20 65 -26Q54 -15.5 41 -16Z"/></g>` +
   `<path d="M42 -16Q32 -13 23 -15" stroke="#3f6d1f" stroke-width="1.2" fill="none"/><circle cx="26" cy="-23" r="6" fill="#b8e272"/><circle cx="26" cy="-23" r="3.6" fill="#8ed043"/><circle class="look" cx="27.5" cy="-23" r="1.9" fill="#14210f"/></g></g>` +
   `<g class="fly"><circle cx="228" cy="86" r="2.2" fill="#20271c"/><ellipse cx="226" cy="83" rx="2.8" ry="1.5" fill="#e9f3e2" opacity=".85"/><ellipse cx="230.5" cy="83" rx="2.8" ry="1.5" fill="#e9f3e2" opacity=".85"/></g>`;
 const TERRARIUM = () =>
@@ -373,7 +374,7 @@ const TERRARIUM = () =>
   `<g><path d="M66 180V166M78 181V172" stroke="#f3e6cd" stroke-width="4" stroke-linecap="round"/><path d="M55 167Q66 151 77 167Z" fill="#d9634c"/><path d="M71 173Q78 163 85 173Z" fill="#d9634c"/><g fill="#fbeee0"><circle cx="62" cy="163" r="1.6"/><circle cx="68" cy="159" r="1.7"/><circle cx="72" cy="164" r="1.2"/><circle cx="78" cy="169" r="1.2"/></g></g>` +
   CHAMELEON + frog(322, 176, 1.05, "#62c04c", "#f4f2dc", "#e0392f", "#1b0b08", "#f08c2e", "#3f7fd0") + frog(104, 183, 0.72, "#2f7fe0", "#1f5fb8", "#0f1626", "#cfe3ff", "#1d58ad", "#2f7fe0", "#101c33") +
   `<path d="M0 190Q100 182 200 189T400 187V200H0Z" fill="#3b2a1c"/>` +
-  isopod("i1", 189, 1.15, "#e58a45", "#8f4b1d") + isopod("i2", 192, 1.2, "#efe9dc", "#8b8375", "#2b2723") + isopod("i3", 195, 0.95, "#8b9bb0", "#46546a") +
+  isopod("i1", 189, 1.25, "#fdf1e8", "#c9707e", "", "#f0929f") + isopod("i2", 192, 1.2, "#efe9dc", "#8b8375", "#2b2723") + isopod("i3", 195, 0.85, "#fdf1e8", "#c9707e", "", "#f0929f") +
   monstera(-4, 66, 118, 0.86, "#1f5a39", "#3f8658", "sway") + monstera(26, -10, 158, 0.72, "#28704a", "#4f9a6c", "sway") + monstera(404, 44, -112, 0.8, "#1f5a39", "#3f8658", "sway") + monstera(372, -12, -166, 0.6, "#28704a", "#4f9a6c", "sway") + `</svg>`;
 const PLANT_LEAVES = [[-46, 0.3, -26], [42, 0.32, -34], [-22, 0.36, -52], [58, 0.28, -20], [16, 0.38, -62], [-66, 0.26, -16]];
 const plantSvg = (done, open) => {
