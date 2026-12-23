@@ -28,9 +28,10 @@ jobs:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # (on the job, not the workflow: a skipped run, after a failed apk build, mustn't cancel a check that's running)
+    # (on the job, not the workflow: a skipped run, after a failed apk build, mustn't cancel a check that's running;
+    # a run started by hand has a group of its own, so the next push doesn't cancel it)
     concurrency:
-      group: emulator-${{ github.ref }}
+      group: emulator-${{ github.ref }}${{ github.event_name == 'workflow_dispatch' && format('-{0}', github.run_id) || '' }}
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
