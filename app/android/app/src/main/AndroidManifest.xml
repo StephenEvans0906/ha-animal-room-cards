@@ -113,6 +113,7 @@
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
         </provider>
+        <service android:name="androidx.work.impl.foreground.SystemForegroundService" tools:node="remove" />
     </application>
 
     <!-- Permissions -->
@@ -126,4 +127,6 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
     <!-- Google Play Billing (Siphon Pro); the billing library adds it too, kept here so it is explicit -->
     <uses-permission android:name="com.android.vending.BILLING" />
+    <!-- WorkManager brings these in, but the backup worker never runs in the foreground: drop them so Play asks no foreground-service questions. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
 </manifest>
