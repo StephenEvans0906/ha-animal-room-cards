@@ -42,7 +42,7 @@ const { boot, rec, tick, txt } = require("./plant-boot.js");
   // Light For Plants: High, then tap again clears, then Low
   const lb = (k) => h.q(`[data-pglight="${k}"]`);
   lb("high").click(); await tick(); assert.strictEqual(h.last(), "✅ Light For Plants: High · Saved With The Tank");
-  lb("high").click(); await tick(); assert.strictEqual(h.last(), "✅ Light For Plants Cleared · Saved With The Tank");
+  lb("high").click(); await tick(); assert.strictEqual(h.last(), "✅ Light For Plants: Cleared · Saved With The Tank");
   lb("low").click(); await tick(); assert.strictEqual(lb("low").getAttribute("aria-pressed"), "true");
   h.$("edsave").click(); await tick(200);
   const t = h.tank("Scape"), by = (id) => t.plants2.find((x) => x.id === id);
@@ -54,7 +54,7 @@ const { boot, rec, tick, txt } = require("./plant-boot.js");
   // the popup now: low light → Monte Carlo's carpet tip (no CO2 tip: no equipment listed, can't tell)
   await tick(100);
   const tips = h.q(".pgtips"); assert.ok(tips, "tips");
-  assert.ok(txt(tips).includes("Monte Carlo Carpets Best With Medium Light; This Tank Has Low Light"), txt(tips));
+  assert.ok(txt(tips).includes("Monte Carlo carpets best with medium light; this tank has low light."), txt(tips));
   assert.ok(!txt(tips).includes("CO2"), "no CO2 tip without equipment");
   assert.ok(!h.q(".pgtips b"), "no markup from names");
   // tips off: Edit Tank offers Turn On

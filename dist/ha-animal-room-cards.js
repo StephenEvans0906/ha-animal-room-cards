@@ -10870,20 +10870,22 @@ class FishRoomCard extends RoomCardBase {
   _pgN(v) { return String(v == null ? "" : v).toLowerCase().replace(/[^a-z0-9]+/g, ""); }
   _pgL(k) { return { low: "Low", medium: "Medium", high: "High" }[k] || ""; }
   // "A", "A And B", "A, B And 2 More"
-  _pgNames(xs) { const n = [...new Set(xs.map((x) => String(x)))]; if (n.length <= 1) return n.join(""); if (n.length <= 3) return `${n.slice(0, -1).join(", ")} And ${n[n.length - 1]}`; return `${n.slice(0, 2).join(", ")} And ${n.length - 2} More`; }
+  _pgNames(xs) { const n = [...new Set(xs.map((x) => String(x)))]; if (n.length <= 1) return n.join(""); if (n.length <= 3) return `${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}`; return `${n.slice(0, 2).join(", ")} and ${n.length - 2} more`; }
   _pgTipTxt(w) {
     const nm = this._pgNames(w.rows.map((r) => r.name)), many = new Set(w.rows.map((r) => r.name)).size > 1;
     switch (w.kind) {
-      case "co2": return `${nm} Usually ${many ? "Need" : "Needs"} CO2 To Grow Well; None Is Listed In This Tank's Equipment`;
+      // (tip lines are sentences: sentence case, plant names as typed; AGENTS.md rule 4)
+      case "co2": return `${nm} usually ${many ? "need" : "needs"} CO2 to grow well; none is listed in this tank's equipment.`;
       case "carpet": {
-        const want = [w.needLight ? `${this._pgL(w.needLight)} Light` : "", w.needCo2 ? "CO2" : ""].filter(Boolean).join(" And ");
-        const have = [w.needLight ? `${this._pgL(w.light)} Light` : "", w.needCo2 ? "No CO2 Listed" : ""].filter(Boolean).join(" And ");
-        return `${nm} ${many ? "Carpet" : "Carpets"} Best With ${want}; This Tank Has ${have}`;
+        const lc = (k) => this._pgL(k).toLowerCase();
+        const want = [w.needLight ? `${lc(w.needLight)} light` : "", w.needCo2 ? "CO2" : ""].filter(Boolean).join(" and ");
+        const have = [w.needLight ? `${lc(w.light)} light` : "", w.needCo2 ? "no CO2 listed" : ""].filter(Boolean).join(" and ");
+        return `${nm} ${many ? "carpet" : "carpets"} best with ${want}; this tank has ${have}.`;
       }
-      case "light": { const lv = [...new Set(w.plants.map((p) => p.light))]; return `${nm} ${many ? "Do" : "Does"} Best With ${lv.length === 1 ? `${this._pgL(lv[0])} Light` : "More Light"}; This Tank's Light Is Set To ${this._pgL(w.light)}`; }
-      case "range": return `Temp Target ${this._spRange("t", w.target)} Is ${w.warm ? "Warmer" : "Cooler"} Than ${nm} ${many ? "Like" : "Likes"} (${this._spRange("t", w.want)})`;
-      case "melt": return `${nm} ${many ? "Were" : "Was"} Planted Recently: Leaves Often Melt At First, Then New Ones Grow`;
-      case "rhiz": return `${nm} ${many ? "Grow" : "Grows"} Best Tied To Wood Or Rock, With The Rhizome Above The Substrate`;
+      case "light": { const lv = [...new Set(w.plants.map((p) => p.light))]; return `${nm} ${many ? "do" : "does"} best with ${lv.length === 1 ? `${this._pgL(lv[0]).toLowerCase()} light` : "more light"}; this tank's Light For Plants is set to ${this._pgL(w.light).toLowerCase()}.`; }
+      case "range": return `Temp target ${this._spRange("t", w.target)} is ${w.warm ? "warmer" : "cooler"} than ${nm} ${many ? "like" : "likes"} (${this._spRange("t", w.want)}).`;
+      case "melt": return `${nm} ${many ? "were" : "was"} planted recently: leaves often melt at first, then new ones grow.`;
+      case "rhiz": return `${nm} ${many ? "grow" : "grows"} best tied to wood or rock, with the rhizome above the substrate.`;
       default: return "";
     }
   }
@@ -10935,7 +10937,7 @@ class FishRoomCard extends RoomCardBase {
     const raw = this._spRaw(t.uid), arr = Array.isArray(raw.plants2) ? raw.plants2 : [];
     const want = new Map(pairs.map(([id, g]) => [String(id), g])), now = Date.now(), done = [];
     const next = arr.map((x) => { if (!x || typeof x !== "object" || x.gone) return x; const g = want.get(String(x.id)); if (g && x.plant !== g) { done.push([String(x.id), g, txt(x.name)]); return { ...x, plant: g, upd: now }; } return x; });
-    if (!done.length) { this._refuse("Those Plants Changed Meanwhile. Nothing Added."); this._render(); return; }
+    if (!done.length) { this._refuse("Those plants changed meanwhile. Nothing was added."); this._render(); return; }
     s.busy = t.uid; this._render();
     const res = await this._script("fish_tank_update", { tank: t.id, changes: { plants2: next } });
     s.busy = null;
@@ -10946,12 +10948,12 @@ class FishRoomCard extends RoomCardBase {
     this._render();
   }
   async _pgUnlink(t, done) {
-    if (this._state.busy) { this._toast("⚠️ Busy Saving: Try Undo Again In A Moment"); return; }
+    if (this._state.busy) { this._toast("⚠️ Busy Saving: Try Undo again in a moment."); return; }
     const raw = this._spRaw(t.uid), arr = Array.isArray(raw.plants2) ? raw.plants2 : [];
     const want = new Map(done.map(([id, g]) => [String(id), g])), now = Date.now();
     let n = 0;
     const next = arr.map((x) => { if (!x || typeof x !== "object") return x; const g = want.get(String(x.id)); if (g && x.plant === g) { n++; return { ...x, plant: null, upd: now }; } return x; });
-    if (!n) { this._toast("⚠️ Couldn't Undo: Those Plants Changed Since"); return; }
+    if (!n) { this._toast("⚠️ Couldn't Undo: Those plants changed since."); return; }
     const res = await this._script("fish_tank_update", { tank: t.id, changes: { plants2: next } });
     this._toast(res.ok ? "↩️ Undone: Care Info Taken Off" : `⚠️ Couldn't Undo: ${res.error}`);
     this._render();
@@ -10979,7 +10981,7 @@ class FishRoomCard extends RoomCardBase {
       <div class="spacts">${p.plant ? `<button type="button" class="qb small" data-pgset="">No Care Info</button>` : ""}<button type="button" class="link small" data-pgclose="1">Close</button></div></div>`;
   }
   _pgResHtml(q, cur) {
-    if (!String(q || "").trim()) return `<div class="muted small">Type A Name, Like Java Fern Or Rotala</div>`;
+    if (!String(q || "").trim()) return `<div class="muted small">Type a name, like Java Fern or Rotala.</div>`;
     const res = this.plantSearch(q, 8);
     if (!res.length) return `<div class="muted small">Not In The Plant Guide</div>`;
     return res.map((x) => `<button type="button" class="spopt${x.id === cur ? " on" : ""}" data-pgset="${esc(x.id)}"><b>${esc(x.n)}</b> <i class="muted small">${esc(x.sci)}</i>${x.via !== x.n && x.via !== x.sci ? `<span class="muted small"> · ${esc(x.via)}</span>` : ""}</button>`).join("");
@@ -11013,7 +11015,7 @@ class FishRoomCard extends RoomCardBase {
         const x = this._pgRows(t).find((y) => y.id === b.dataset.pgno); if (!x) return;
         const key = `${t.id}|${x.id}|${b.dataset.pgid}`, g = P.byId(b.dataset.pgid);
         if (!this._spSetAdd("fishroom/plants.no", key, true)) return;
-        this._spUndoToast(`✅ Won't Suggest ${g ? g.n : "That"} For ${x.name} Again`, () => { this._spSetAdd("fishroom/plants.no", key, false); this._toast("↩️ Undone: Suggestion Back"); this._render(); });
+        this._spUndoToast(`✅ Won't suggest ${g ? g.n : "that"} for ${x.name} again`, () => { this._spSetAdd("fishroom/plants.no", key, false); this._toast("↩️ Undone: Suggestion Back"); this._render(); });
         this._render();
       }));
       host.querySelectorAll("[data-pghide]").forEach((b) => b.addEventListener("click", () => {
@@ -11025,7 +11027,7 @@ class FishRoomCard extends RoomCardBase {
       r.getElementById("pgmore")?.addEventListener("click", () => { s.pgAll = t.uid; this._render(); });
       r.getElementById("pgoff")?.addEventListener("click", () => {
         if (!this._spPrefSet("fishroom/pref.plantTips", false)) return;
-        this._spUndoToast("✅ Plant Tips Off On This Device · Turn On In ✏️ Edit", () => { this._spPrefSet("fishroom/pref.plantTips", true); this._toast("↩️ Undone: Plant Tips On"); this._render(); });
+        this._spUndoToast("✅ Plant Tips Off: Turn them on again in ✏️ Edit.", () => { this._spPrefSet("fishroom/pref.plantTips", true); this._toast("↩️ Undone: Plant Tips On"); this._render(); });
         this._render();
       });
       return;
@@ -11048,7 +11050,7 @@ class FishRoomCard extends RoomCardBase {
         const v = box.value === b.dataset.pglight ? "" : b.dataset.pglight;
         box.value = v;
         r.querySelectorAll("[data-pglight]").forEach((x) => { const on = x.dataset.pglight === v; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); });
-        this._toast(v ? `✅ Light For Plants: ${this._pgL(v)} · Saved With The Tank` : "✅ Light For Plants Cleared · Saved With The Tank");
+        this._toast(v ? `✅ Light For Plants: ${this._pgL(v)} · Saved With The Tank` : "✅ Light For Plants: Cleared · Saved With The Tank");
         return;
       }
       if (b.id === "pgon") { if (this._spPrefSet("fishroom/pref.plantTips", true)) { this._toast("✅ Plant Tips On"); r.getElementById("pg_offline")?.remove(); } return; }

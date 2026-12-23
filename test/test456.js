@@ -22,7 +22,7 @@ const pl = (id, name, o = {}) => ({ id, name, cells: ["bc"], tags: [], upd: 1, .
     await h.open("Warm");
     const tips = txt(h.q(".pgtips"));
     assert.ok(!tips.includes("CO2"), "CO2 found by its name (kind Other)");
-    assert.ok(/Temp Target 30–31(\.\d)?°C Is Warmer Than Monte Carlo Likes \(20–26(\.\d)?°C\)/.test(tips), tips);
+    assert.ok(/Temp target 30–31(\.\d)?°C is warmer than Monte Carlo likes \(20–26(\.\d)?°C\)\./.test(tips), tips);
     assert.ok(!/°F/.test(tips), "no °F on a °C phone");
     h.qa("[data-plhist]").find((b) => b.dataset.plhist === "a").click(); await tick();
     const card = txt(h.q(".pgcard")); assert.ok(/°C/.test(card) && !/°F/.test(card), card);
