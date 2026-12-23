@@ -521,7 +521,7 @@ class RoomCardBase extends HTMLElement {
     this.shadowRoot.addEventListener("click", (e) => {
       this._tapTrusted = e.isTrusted;
       const el = e.composedPath()[0];
-      if (e.isTrusted && Date.now() < (this._shieldUntil || 0) && !(el && el.closest && el.closest(".modal"))) { e.stopPropagation(); e.preventDefault(); }
+      if (e.isTrusted && performance.now() < (this._shieldUntil || 0) && !(el && el.closest && el.closest(".modal"))) { e.stopPropagation(); e.preventDefault(); }
     }, true);
   }
   connectedCallback() { if (this._hass && !this._subs) this._subscribe(); }

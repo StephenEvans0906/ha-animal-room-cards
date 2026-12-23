@@ -522,7 +522,7 @@ class RoomCardBase extends HTMLElement {
     this.shadowRoot.addEventListener("click", (e) => {
       this._tapTrusted = e.isTrusted;
       const el = e.composedPath()[0];
-      if (e.isTrusted && Date.now() < (this._shieldUntil || 0) && !(el && el.closest && el.closest(".modal"))) { e.stopPropagation(); e.preventDefault(); }
+      if (e.isTrusted && performance.now() < (this._shieldUntil || 0) && !(el && el.closest && el.closest(".modal"))) { e.stopPropagation(); e.preventDefault(); }
     }, true);
   }
   connectedCallback() { if (this._hass && !this._subs) this._subscribe(); }
@@ -11165,7 +11165,7 @@ class FishRoomCard extends RoomCardBase {
     }
     this._spBind(); this._fitBind(); this._pgBind(); this._phBind(); this._phRekeyMerged(); this._phFill(); this._phViewer();
     // a popup just closed: the rest of a double tap on its Save must not open what was underneath
-    if (hadModal && !this.shadowRoot.getElementById("ov") && !this._tabSwitch) this._shieldUntil = Date.now() + 450;
+    if (hadModal && !this.shadowRoot.getElementById("ov") && !this._tabSwitch) this._shieldUntil = performance.now() + 450; // (monotonic: a phone clock set back must not hold taps for minutes)
     this._tabSwitch = false; // (a bottom-bar tab that closed Money's page is not the end of a double tap)
   }
   _bind(t, buyCfg, saleCfg, tanks, live) {
