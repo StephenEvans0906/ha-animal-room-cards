@@ -80,7 +80,7 @@ These are what the Fish card already has. Copy the pattern into your card (or li
   (`cleanTank`/`cleanLog`/`brokenTank`/`_tile`).
 - **Names:** saved capitalized (`titleName`), near-duplicate check "Did You Mean…?" (`nameMatch`/`_askName`); renames
   carry their log entries, photos and Money.
-- **Wording:** Title Case for labels, buttons, toasts, statuses, placeholders; facts not how-to; dates in screen format
+- **Wording:** Title Case for labels, buttons, toast headlines, statuses, placeholders; sentence case for sentences (AGENTS.md rule 4); facts not how-to; dates in screen format
   (`_nice`); counts with thousands separators (`fmtCount`); "Fed Today"-style relative times (`agoT`).
 - **Layout:** works at 320, 360, 412 px and at 200% text; long names wrap; no clipped buttons; tap targets 44px;
   test52-style Chromium check for each card.
