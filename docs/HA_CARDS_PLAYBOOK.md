@@ -1,6 +1,6 @@
 # Playbook: bring the Reptile and Isopod HA pages up to Siphon's level
 
-**Now on:** Reptile: Phase R1 (R0 done) · Isopod: Phase I2
+**Now on:** Reptile: Phase R1 (R0 done) · Isopod: Phase I3
 
 **Scope: everything, unattended.** Stephen asked for the full job, run in the background with no input from him:
 every item below is done, in order, to the end. Nothing here waits for him. Where a choice is needed, the playbook gives
@@ -213,12 +213,12 @@ Existing isopod tests that must stay green: test3, test8, test16, test108.
 - [x] Bad-record guard per tile and in the log.
 
 ### Phase I2: input rules and counts
-- [ ] `_rules()` + `readNum`/`readDate` in every form.
-- [ ] Numeric count. Default: store `count` as a number plus `countNote` text. "20-30" → 25 with note "20-30";
+- [x] `_rules()` + `readNum`/`readDate` in every form.
+- [x] Numeric count. Default: store `count` as a number plus `countNote` text. "20-30" → 25 with note "20-30";
   "1.5k" → 1500; "lots"/other text → count unchanged, note keeps the text, shown as "Not Counted". The old text field
   is kept (migration rule). The `isopod_log` script stops stripping to digits ("20-30" → 2030).
-- [ ] Refuse selling or losing more than the bin holds (`_overCount`); "Count Now N" in toasts (`_countNote`).
-- [ ] Edit Bin count change logs a Count entry.
+- [x] Refuse selling or losing more than the bin holds (`_overCount`); "Count Now N" in toasts (`_countNote`).
+- [x] Edit Bin count change logs a Count entry.
 
 ### Phase I3: backdating and Undo (HA scripts)
 - [ ] Read `isopod_log`, `isopod_add`, `isopod_assistant`, the Monday reset automation live; write findings here.

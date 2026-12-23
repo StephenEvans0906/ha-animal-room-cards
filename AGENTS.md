@@ -75,7 +75,7 @@ Data lives in Home Assistant `local_todo` lists. Each item's `summary` is the di
 | `todo.fish_supplies` | One item per supply (summary = name): id, qty, unit, low (reorder level), expires, note |
 | `todo.fish_deleted` | Sync markers for deleted fish records (see Sync contract) |
 | `todo.fish_notes` | Background note plus the `Page Settings` item for the Fish Room page |
-| `todo.isopods` | Isopod bins: care card JSON, count, added, notes, starter price/size, archived (archived sets status `completed`) |
+| `todo.isopods` | Isopod bins: care card JSON, count, added, notes, starter price/size, archived (archived sets status `completed`). `count` is read as a number ("40", "~40", "1,500", "1.5k" → 1500, "20-30" → 25; text such as "lots" has none and shows "Not Counted"); a Count Update saves the number and a range or text as typed in `countNote`. The card (`countParse`) and `script.isopod_log` read counts the same way (test251) |
 | `todo.isopod_log` | Colony log: `{type:"event", id, date, sortKey, species, event, qty, price, what, cat, buyer, note}`, weekly `{type:"week", week, done, missed}`, and legacy summary-only lines |
 | `todo.isopod_notes` | Background note plus the `Page Settings` item for the Isopod Grove page |
 | `todo.morning_brief` | Morning Brief document in the `"Brief"` item and optional weekly summary in the `"Weekly"` item (`v`, `written`, `updated`, `shape`, `categories`, `sections`; optional section `stats`, `"purchases"` section, and optional line `done` boolean/string, `time`, `status`, `badge`) |

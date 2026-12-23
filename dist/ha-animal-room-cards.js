@@ -8734,7 +8734,7 @@ window.customCards.push({
 // Isopod Room card for Home Assistant: bins from todo.isopods, log to todo.isopod_log, settings in todo.isopod_notes.
 // Data per bin is JSON in the todo item's description (care card + status fields).
 (() => {
-const { esc, parse, todayStr, dnum, addDays, prettyShort, fmtMoney, RoomCardBase, STYLE } = window.ARC;
+const { esc, parse, todayStr, dnum, addDays, prettyShort, fmtMoney, readNum, readDate, RoomCardBase, STYLE } = window.ARC;
 
 const I_BINS = "todo.isopods";
 const I_LOG = "todo.isopod_log";
@@ -8773,6 +8773,30 @@ const CARE = [
   ["watch_out", "⚠️", "Watch Out"],
 ];
 const CUTE = ["🍄", "🌿", "🌙", "🔮", "🪨", "🕯️", "🪲", "🍂", "🌱", "🪵", "🌘", "🪴"];
+// A colony count as typed: "40", "~40", "About 40", "1,500", "1.5k", "20-30" (→ 25), "25 to 34"; anything else ("lots") has no
+// number. → {n: whole number or null, text: what was typed when it wasn't a plain number}. script.isopod_log reads counts the
+// same way (keep the two in step).
+const countParse = (v) => {
+  if (typeof v === "number") return isFinite(v) ? { n: Math.max(0, Math.round(v)), text: "" } : { n: null, text: "" };
+  const raw = String(v == null ? "" : v).trim();
+  if (!raw) return { n: null, text: "" };
+  const t = raw.toLowerCase().replace(/,/g, "").replace(/^(~|≈|about\s*|approx\.?\s*|\+)/, "").replace(/\+$/, "").trim();
+  let n = null;
+  if (/^\d+$/.test(t)) n = +t;
+  else if (/^\d+(\.\d+)?k$/.test(t)) n = Math.round(parseFloat(t) * 1000);
+  else { const m = t.match(/^(\d+)\s*(?:-|–|to)\s*(\d+)$/); if (m) n = Math.round((+m[1] + +m[2]) / 2); }
+  return { n, text: n != null && /^[\d,]+$/.test(raw) ? "" : raw };
+};
+// a bin's count: the number (count) and, when it was typed as a range or text, that text (countNote)
+const binCount = (d) => {
+  const c = countParse(d && d.count), note = d && d.countNote != null ? String(d.countNote).trim() : "";
+  return { n: c.n, text: note || c.text };
+};
+// the count as the Edit Bin box shows it (what was typed, when it was a range or text)
+const countBox = (d) => (d && d.countNote != null && String(d.countNote).trim() !== "" ? String(d.countNote) : d && d.count != null ? String(d.count) : "");
+const fmtCount = (n) => Number(n).toLocaleString("en-US");
+// "Count" as shown: "25 (20-30)", "1,500", "Not Counted (lots)", or "" when there is none
+const countText = (d) => { const c = binCount(d); return c.n != null ? `${fmtCount(c.n)}${c.text && c.text !== String(c.n) ? ` (${c.text})` : ""}` : c.text ? `Not Counted (${c.text})` : ""; };
 // "last_care" is YYYY-MM-DD or "Dec 10" (script.isopod_log, no year: this year, or last year when that would be in the future)
 const careIso = (v) => {
   const t = String(v || "").trim();
@@ -8874,6 +8898,35 @@ class IsopodRoomCard extends RoomCardBase {
   }
 
   // ---------- guards (as on the Fish card) ----------
+  // typed numbers and dates follow ARC.readNum / ARC.readDate in every form; a refusal always starts with ⚠️
+  _rules() { return true; }
+  _refuse(message) { this._toast(String(message).startsWith("⚠️") ? message : `⚠️ ${message}`); }
+  _numKind(k) { return { qty: "count", price: "money" }[k] || "value"; }
+  // Edit Entry: a Count Update's count may be a range or 1.5k, as in the Log form
+  _editNum(v, k, label) {
+    const ev = this.shadowRoot && this.shadowRoot.getElementById("le_event");
+    if (k === "qty" && ev && ev.value === "Count Update") {
+      const c = countParse(v);
+      if (c.n == null) return { err: "⚠️ Count Must Be A Number, A Range Like 20-30, Or 1.5k" };
+      if (c.n > 100000) return { err: "⚠️ Count Must Be 0 To 100,000" };
+      return { v: c.text ? v : c.n };
+    }
+    return super._editNum(v, k, label);
+  }
+  _numLabel(k, label) { return { qty: "How Many", price: "Price" }[k] || label; }
+  // selling, trading or losing more than a counted bin holds is refused (a bin that isn't counted is fine)
+  _overCount(name, qty) {
+    const b = name ? this._items(I_BINS).find((x) => x.summary === name) : null, c = b ? binCount(parse(b.description)) : { n: null };
+    return c.n != null && qty != null && qty > c.n ? `⚠️ Only ${fmtCount(c.n)} ${name} In The Bin` : "";
+  }
+  // what the entry does to the bin's count, for the toast
+  _countNote(name, event, qty) {
+    const b = name ? this._items(I_BINS).find((x) => x.summary === name) : null; if (!b) return "";
+    const c = binCount(parse(b.description));
+    if (event === "Count Update") { const q = countParse(qty); return q.n != null ? ` · Count Now ${fmtCount(q.n)}` : ""; }
+    if (!["Sold", "Traded", "Loss"].includes(event) || !(qty > 0)) return "";
+    return c.n != null ? ` · Count Now ${fmtCount(Math.max(0, c.n - qty))}` : " · Count Not Changed (Not Counted Yet)";
+  }
   // a quick button (or Log) tapped again within 1.5 s of its own save is a double tap: the toast already confirmed it.
   // sig (Log): what the form holds; a form filled in again after the save is a new entry, not a double tap.
   _once(key, fn, sig) {
@@ -9063,7 +9116,8 @@ class IsopodRoomCard extends RoomCardBase {
         if (buyer) d.buyer = buyer;
         if (note) d.note = note;
         if (date && date !== todayStr()) d.date = date;
-        return this._logVia("isopod_log", d, "sale", I_LOG);
+        const over = forVal && qty ? this._overCount(forVal, qty) : ""; if (over) { this._refuse(over); return false; }
+        return this._logVia("isopod_log", d, "sale", I_LOG, forVal ? this._countNote(forVal, d.event, qty) : "");
       },
     };
   }
@@ -9071,7 +9125,7 @@ class IsopodRoomCard extends RoomCardBase {
   _editBinHtml(b) {
     const d = b._d;
     return `<div class="overlay" id="ov"><div class="modal small"><div class="mhead"><div class="mtitle">Edit ${esc(b.summary)}</div><button class="x" id="close">✕</button></div>
-      <label>Count<input id="ed_count" value="${esc(d.count ?? "")}" placeholder="e.g. 40"></label>
+      <label>Count<input id="ed_count" value="${esc(countBox(d))}" placeholder="40, 20-30 Or 1.5k"></label>
       <label>Added<input id="ed_added" value="${esc(d.added ?? "")}" placeholder="YYYY-MM-DD or text"></label>
       <label>Notes<textarea id="ed_notes" rows="4">${esc(d.notes ?? "")}</textarea></label>
       <div class="row2" style="margin-top:12px"><button class="primary alt" id="edcancel">Cancel</button><button class="primary" id="edsave" ${this._state.busy === "bin" ? "disabled" : ""}>Save</button></div>
@@ -9087,25 +9141,40 @@ class IsopodRoomCard extends RoomCardBase {
     const cur = parse((this._items(I_BINS).find((x) => x.uid === b.uid) || {}).description);
     const keys = ["count", "added", "notes"];
     const fields = Object.fromEntries(keys.map((k) => [k, g(`ed_${k}`)]));
-    const ch = this._diff(Object.fromEntries(keys.map((k) => [k, base[k] ?? ""])), fields);
+    const shown = (d, k) => (k === "count" ? countBox(d) : d[k] ?? "");
+    const ch = this._diff(Object.fromEntries(keys.map((k) => [k, shown(base, k)])), fields);
     if (!Object.keys(ch).length) { this._toast("No Changes"); s.editing = null; s.edBase = null; this._render(); return; }
-    const moved = Object.keys(ch).filter((k) => String(cur[k] ?? "") !== String(base[k] ?? ""));
+    const moved = Object.keys(ch).filter((k) => String(shown(cur, k)) !== String(shown(base, k)));
     if (moved.length) { this._toast(`⚠️ This Bin Changed While You Were Editing (${moved.map((k) => ({ count: "Count", added: "Added", notes: "Notes" }[k])).join(", ")}). Close And Reopen Edit.`); return; }
-    const d = cur;
-    const next = { ...d };
+    if (ch.added && /^\d{4}-/.test(ch.added) && !this._okDate(ch.added, { label: "Added Date" })) return;
+    // a new count is logged as a Count Update (so the log explains the number); a cleared count is just removed
+    let logCount = null;
+    if (ch.count != null && ch.count !== "") {
+      const c = countParse(ch.count);
+      if (c.n != null && c.n > 100000) { this._refuse("Count Must Be 0 To 100,000"); return; }
+      logCount = c.n != null && !c.text ? c.n : ch.count;
+      delete ch.count;
+    }
+    const next = { ...cur };
     for (const [k, v] of Object.entries(ch)) {
-      if (v === "") delete next[k];
+      if (v === "") { delete next[k]; if (k === "count") delete next.countNote; }
       else next[k] = v;
     }
     s.busy = "bin";
+    let msg = "";
     try {
-      await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(next) });
-      this._toast(`✅ Saved: ${b.summary}`);
+      if (Object.keys(ch).length) await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(next) });
+      if (logCount != null) {
+        const was = countText(cur);
+        const res = await this._script("isopod_log", { species: b.summary, event: "Count Update", quantity: logCount, note: was ? `Changed in Edit Bin (was ${was})` : "Set in Edit Bin" });
+        msg = res.ok ? ` · Count Logged${this._countNote(b.summary, "Count Update", logCount)}` : ` · ⚠️ Count Not Saved: ${res.error || "unknown error"}`;
+        if (!res.ok && !Object.keys(ch).length) { this._toast(`⚠️ Count Not Saved: ${res.error || "unknown error"}`); return; }
+      }
+      this._toast(`✅ Saved: ${b.summary}${msg}`);
       s.editing = null; s.edBase = null;
     } catch (e) {
       this._toast(`⚠️ Not Saved: ${e.message || e}`);
-    } finally { s.busy = null; }
-    this._render();
+    } finally { s.busy = null; this._render(); }
   }
 
   async _archiveBin(b) {
@@ -9174,11 +9243,12 @@ class IsopodRoomCard extends RoomCardBase {
     if (s.adding) return; // a second tap while it is adding
     if (!species) { this._toast("⚠️ Type The Species Name"); return; }
     if (this._items(I_BINS).some((b) => String(b.summary || "").toLowerCase() === species.toLowerCase())) { this._toast(`⚠️ ${species} Is Already A Bin`); return; }
-    if (sizeRaw && !/^\d+(\.\d+)?$/.test(sizeRaw)) { this._toast("Starter Size must be a number"); return; }
-    if (priceRaw && !/^\d+(\.\d+)?$/.test(priceRaw)) { this._toast("Starter Price must be a number"); return; }
+    const sz = readNum(sizeRaw, "count", "Starter Size"); if (sz.err) { this._toast(sz.err); return; }
+    const pr = readNum(priceRaw, "money", "Starter Price"); if (pr.err) { this._toast(pr.err); return; }
+    if (countParse(count).n > 100000) { this._refuse("Rough Count Must Be 0 To 100,000"); return; }
     const data = { species, count };
-    if (sizeRaw) data.starterSize = +sizeRaw;
-    if (priceRaw) data.starterPrice = +priceRaw;
+    if (sz.v != null) data.starterSize = sz.v;
+    if (pr.v != null) data.starterPrice = pr.v;
     // the form stays open (and keeps what was typed) until Home Assistant answers; a failure leaves it there to fix
     s.adding = true; this._render();
     this._toast(`⏳ Adding ${species}…`);
@@ -9206,14 +9276,26 @@ class IsopodRoomCard extends RoomCardBase {
     const event = r.getElementById("ev").value;
     const val = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
     const qty = val("qty"), note = val("fnote"), dt = val("fdate");
-    if (event === "Count Update" && !qty) { this._toast("⚠️ Enter The New Count"); return false; }
-    if (qty && !/^\d+$/.test(qty)) { this._toast("⚠️ How Many Must Be A Whole Number"); return false; }
-    if (event === "Note" && !note) { this._toast("⚠️ Type The Note First"); return false; }
+    if (event === "Count Update" && !qty) { this._refuse("Enter The New Count"); return false; }
+    if (!this._okDate(dt, { required: true })) return false;
+    let q = null;
+    if (qty && event === "Count Update") {
+      // a count may be a range or 1.5k (saved as typed, read as its number); plain text has no number to count by
+      const c = countParse(qty);
+      if (c.n == null) { this._refuse("Count Must Be A Number, A Range Like 20-30, Or 1.5k"); return false; }
+      if (c.n > 100000) { this._refuse("Count Must Be 0 To 100,000"); return false; }
+      q = c.text ? qty : c.n;
+    } else if (qty) {
+      const x = readNum(qty, "count", "How Many"); if (x.err) { this._toast(x.err); return false; }
+      q = x.v;
+      const over = event === "Loss" ? this._overCount(name, q) : ""; if (over) { this._refuse(over); return false; }
+    }
+    if (event === "Note" && !note) { this._refuse("Type The Note First"); return false; }
     const payload = { species: name, event };
-    if (qty) payload.quantity = +qty;
+    if (q != null) payload.quantity = q;
     if (note) payload.note = note;
     if (dt && dt !== todayStr()) payload.date = dt;
-    const ok = await this._logVia("isopod_log", payload, name, I_LOG);
+    const ok = await this._logVia("isopod_log", payload, name, I_LOG, this._countNote(name, event, q));
     if (ok) ["qty", "fnote"].forEach((id) => { const el = r.getElementById(id); if (el) el.value = ""; });
     return ok;
   }
@@ -9228,7 +9310,9 @@ class IsopodRoomCard extends RoomCardBase {
     const researching = !d.care;
     const flagBits = [];
     if (this._show("flags") && /twice/i.test(care.mist_schedule || "")) flagBits.push("💧 2×/week");
-    if (this._show("count") && d.count) flagBits.push(`About ${esc(d.count)}`);
+    const bc = binCount(d);
+    if (this._show("count") && bc.n != null) flagBits.push(`About ${esc(fmtCount(bc.n))}`);
+    else if (this._show("count") && bc.text) flagBits.push("Not Counted");
     if (this._show("flags") && d.mancae) flagBits.push(`👶 ${esc(d.mancae)}`);
     if (this._show("flags") && d.problem) flagBits.push(`⚠️ ${esc(String(d.problem).split(":")[0])}`);
     const flags = flagBits.join(" · ");
@@ -9309,7 +9393,7 @@ class IsopodRoomCard extends RoomCardBase {
         <button class="qb" id="binsold" ${busy ? "disabled" : ""}>💵 Sale</button>
       </div>`;
       const statusHtml = [
-        ["Count", d.count ? `~${d.count}` : "—"],
+        ["Count", countText(d) || "—"],
         ["Misted + Fed", b.status === "completed" ? `✅ This week${d.last_care ? ` (${d.last_care})` : ""}` : `⏳ Not yet${d.last_care ? ` · last ${d.last_care}` : ""}`],
         ["Protein", d.protein || "—"],
         ["Calcium", d.calcium || "—"],
@@ -9479,6 +9563,8 @@ button.money, .money { background: linear-gradient(160deg, #2b3826, #202a1e); bo
 .wkc.n { border-color: var(--w-terra); color: #d9825b; }
 `;
 
+// the count rule, for tests (kept in step with script.isopod_log)
+IsopodRoomCard.countParse = countParse;
 if (!customElements.get("isopod-room-card")) customElements.define("isopod-room-card", IsopodRoomCard);
 window.customCards = window.customCards || [];
 window.customCards.push({ type: "isopod-room-card", name: "Isopod Room", description: "Jennie's isopod bins" });

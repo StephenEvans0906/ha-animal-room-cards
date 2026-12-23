@@ -419,7 +419,8 @@ async function run() {
   assert.strictEqual(lastSvc().data.entity_id, "todo.isopods");
   assert.strictEqual(lastSvc().data.item, "ib1");
   const savedIso = JSON.parse(lastSvc().data.description);
-  assert.strictEqual(savedIso.count, "45");
+  assert.strictEqual(savedIso.count, "30", "a new count isn't written directly: it is logged as a Count Update (test251)");
+  assert.deepStrictEqual(lastScript(), { service: "isopod_log", data: { species: "Rubber Ducky", event: "Count Update", quantity: 45, note: "Changed in Edit Bin (was 30)" } });
   assert.strictEqual(savedIso.notes, "Thriving on limestone");
   assert.strictEqual(savedIso.added, "2026-01-10", "Untouched added key preserved");
   assert.deepStrictEqual(savedIso.care, { name: "Cubaris sp.", difficulty: "Moderate", mist_schedule: "Twice weekly" }, "Care card preserved");
