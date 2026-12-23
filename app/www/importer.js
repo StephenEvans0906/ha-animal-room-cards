@@ -525,7 +525,7 @@
       if (key === "alk" && max <= 5 && min >= 1) return { unit: "meq", ask: true }; // reef alkalinity 2–4 meq/L, or 7–11 dKH
       if (max <= 30) return from("deg");
       if (min >= 30) return from("ppm");
-      return { unit: "ppm", ask: true };
+      return { unit: nums.filter((v) => v > 30).length * 2 > nums.length ? "ppm" : "deg", ask: true }; // mixed: asked, the most common as the default
     }
     if (key === "sg") {
       if (h === "ppt") return from("ppt"); if (h === "sg") return from("sg");
