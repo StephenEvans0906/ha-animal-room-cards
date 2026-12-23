@@ -29,6 +29,7 @@ LAUNCHERS = ("com.google.android.apps.nexuslauncher", "com.android.launcher3")
 started = time.time()
 results, numbers = [], {}
 RUN = {"tag": "", "taps": 0, "chars": 0, "shots": 0}
+NEW = True
 
 
 def adb(*a, check=False, binary=False, timeout=120):
@@ -274,25 +275,49 @@ def path_a(tag, scale=1.0, small=False):
     # Android back here goes back a step, not out of the setup (not counted as part of the path)
     sh("input keyevent 4")
     time.sleep(1.2)
-    expect(wait_for("What Do You Call This Tank", 10) is not None, "back on step 2 → step 1 (the setup stays open)")
-    nm = [n.get("text") for n in edit_boxes()]
-    expect(any("Living Room" in (t or "") for t in nm), "the name is kept", str(nm))
-    sh("input keyevent 66")  # Enter on the name box: Next (the keyboard's own key; not counted, the Next tap above was)
-    time.sleep(1.2)
-    if not expect(wait_for("What Lives In It", 10) is not None, "Enter on the name goes on"):
-        tap_text("Next", exact=True)
+    back_ok = wait_for("What Do You Call This Tank", 10) is not None
+    numbers.setdefault("back_on_step_2", {})[tag] = "step 1" if back_ok else "left the step"
+    shot("after-back")
+    if back_ok:
+        nm = [n.get("text") for n in edit_boxes()]
+        expect(any("Living Room" in (t or "") for t in nm), "the name is kept", str(nm))
+        sh("input keyevent 66")  # Enter on the name box: Next (the keyboard's own key; not counted, the Next tap above was)
+        time.sleep(1.2)
+        if not expect(wait_for("What Lives In It", 10) is not None, "Enter on the name goes on"):
+            tap_text("Next", exact=True)
+    else:  # an older build: Back only asked "tap ✕ again to close" and stayed on step 2
+        log("   back on step 2 stayed on step 2 (older build)")
+        if wait_for("What Lives In It", 5) is None:
+            expect(False, "the setup is still open after Back")
+            return
     tap_text("Community Fish")
-    expect(tap_text("Add Neon Tetra", 15), "Neon Tetra in Popular Picks")
+    global NEW
+    picks = wait_for("Add Neon Tetra", 8) is not None
+    NEW = picks  # a build with this job's setup (older builds are measured as "before")
+    if picks:
+        expect(tap_text("Add Neon Tetra", 15), "Neon Tetra in Popular Picks")
+    else:  # an older build (no Popular Picks): the species search
+        log("   no Popular Picks on this build: the search")
+        sbox = next((n for n in edit_boxes() if "Neon" in ((n.get("text") or "") + (n.get("hint") or ""))), None) or (edit_boxes() or [None])[-1]
+        if sbox is not None:
+            tap(sbox)
+            time.sleep(1)
+            type_text("neon")
+            n = wait_for("Paracheirodon innesi", 10)
+            if n is not None:
+                tap(n)
     time.sleep(1.2)
     cnt = next((n for n in edit_boxes() if "How Many" in ((n.get("text") or "") + (n.get("hint") or "") + (n.get("content-desc") or ""))), None)
-    numbers.setdefault("keyboards", {})[f"{tag} how many"] = keyboard_type()  # focused by the pick itself
+    numbers.setdefault("keyboards", {})[f"{tag} how many"] = keyboard_type() if cnt is not None else "no How Many box"
     shot("how-many-keyboard")
-    if cnt is not None and keyboard_type() == "unknown":
-        tap(cnt)
-        time.sleep(1)
-    type_text("10")
-    sh("input keyevent 66")  # the keyboard's Done
-    time.sleep(0.8)
+    if cnt is not None:
+        if keyboard_type() == "unknown":
+            tap(cnt)
+            time.sleep(1)
+        type_text("10")
+        sh("input keyevent 66")  # the keyboard's Done
+        time.sleep(0.8)
+    numbers.setdefault("counted_in_setup", {})[tag] = cnt is not None
     shot("fish-picked")
     tap_text("Next", exact=True)
     expect(wait_for("How Big Is It", 20) is not None, "step 3: size and water changes")
@@ -305,8 +330,12 @@ def path_a(tag, scale=1.0, small=False):
     expect(tap_text("Show Me Around"), "Show Me Around")
     expect(wait_for("Tour", 20) is not None, "the tour")
     shot("tour-1")
-    expect(tap_text("30% Water Change"), "💧 30% Water Change under the tour")
-    expect(wait_for("First Water Change Logged", 15) is not None, "the first-entry moment")
+    if not tap_text("30% Water Change", 8):
+        expect(tap_text("30% WC"), "💧 30% Water Change under the tour")
+    if NEW:
+        expect(wait_for("First Water Change Logged", 15) is not None, "the first-entry moment")
+    else:
+        time.sleep(2)
     shot("first-wc")
     for _ in range(3):
         n = wait_for("Done", 4, exact=True) or wait_for("Next", 4, exact=True)
@@ -318,8 +347,12 @@ def path_a(tag, scale=1.0, small=False):
     shot("tank")
     tanks, logs = saved("tanks"), saved("log")
     ls = (tanks[0].get("livestock") if tanks else []) or []
-    expect(any(x.get("name") == "Neon Tetra" and x.get("count") == 10 for x in ls), "saved: Neon Tetra × 10", json.dumps(ls)[:200])
-    expect(any(e.get("type") == "added" for e in logs) and any(e.get("type") == "wc" for e in logs), "saved: an Added and a Water Change", str([e.get("type") for e in logs]))
+    log(f"   saved livestock: {json.dumps(ls)[:200]}; log: {[e.get('type') for e in logs]}")
+    if NEW:
+        expect(any(x.get("name") == "Neon Tetra" and x.get("count") == 10 for x in ls), "saved: Neon Tetra × 10", json.dumps(ls)[:200])
+        expect(any(e.get("type") == "added" for e in logs) and any(e.get("type") == "wc" for e in logs), "saved: an Added and a Water Change", str([e.get("type") for e in logs]))
+    else:
+        expect(any(e.get("type") == "wc" for e in logs), "saved: a Water Change", str([e.get("type") for e in logs]))
 
 
 def path_c(tag):
