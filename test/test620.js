@@ -30,6 +30,9 @@ const $ = (el, s) => el.shadowRoot.querySelector(s), $$ = (el, s) => [...el.shad
   fail = true; $(k, "[data-power]").click(); await wait(); assert.ok(/Failed: No Reply/.test(toasts.pop()), "a failure is shown");
   k.hass = H({}); assert.strictEqual($(k, ".status").textContent, "Lights Not Connected");
 
+  const dino = await make("kid-lights-card", { ...cfg, theme: "dino" }, H(light("off"))); assert.ok($(dino, ".page.dino .art"), "the dino theme draws its scene"); assert.ok(!$(k, ".art"));
+  const pop = await make("kid-lights-card", { ...cfg, theme: "popstar" }, H(light("off"))); assert.ok($(pop, ".page.popstar .art"));
+
   // Visitors filters
   const now = Math.floor(Date.now() / 1000);
   const visit = (desc, i) => ({ summary: "v", description: JSON.stringify({ t: now - i * 60, m: 3, n: 2, cams: "Carport", desc }) });
