@@ -10,7 +10,7 @@ const OUT = path.join(__dirname, "seed-backup.json");
 async function make() {
   const srv = await shots.serve(), browser = await chromium.launch();
   try {
-    const h = await shots.openApp(browser, `http://127.0.0.1:${srv.address().port}/`);
+    const h = await shots.openApp(browser, `http://127.0.0.1:${srv.address().port}/`, { photos: false }); // (a backup without photos: the emulator restores the lists)
     const lists = await h.page.evaluate(() => {
       const f = window.__files, out = {};
       for (const k of ["tanks", "log", "supplies", "deleted"]) {

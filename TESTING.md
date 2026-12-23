@@ -65,8 +65,8 @@ broke on a real device:
   "✅ Added …"; the tank opens; 💧 30% WC shows "✅ Logged: … Water Change · 30%" and the entry is in the saved log; Back
   closes the tank and the app stays open.
 - **Restore:** a backup in Downloads, picked in Android's own file picker from Phone Data → Import File, shows Backup
-  Found; Replace Everything imports it; On This Phone, the saved lists and the main screen all show its 5 tanks and 75
-  log entries, and the tank made before is gone.
+  Found; Replace Everything imports it; On This Phone, the saved lists and the main screen all show its tanks and
+  log entries (6 and 81 today), and the tank made before is gone.
 - **Widget (Siphon Pro, test build):** the real widget on a home screen (`scripts/emulator/widget-host`, a test-only
   home app that binds it) draws its rows (not "Loading…") with a "N Due" header; no RemoteViews / widget error in the
   log; the first tap on a water change row says "Tap Again To Log", the second "Logged · Tap To Undo"; opening Siphon
@@ -82,8 +82,8 @@ steps in the browser rig.
   Launcher hit "isn't responding" on a cold boot and its dialog covered the app for the whole run. The test home screen
   now replaces it before anything opens, the Pixel Launcher is switched off, and any other system "isn't responding"
   dialog is answered (Wait) and noted (one about Siphon fails the run). Quick Tips is skipped wherever it shows.
-- Store screenshot 2 (the widget) is the real widget from the emulator, framed by `scripts/store-shots.js`
-  (`DEVICE_SHOTS=<emulator-shots folder> node scripts/store-shots.js 2`; CI does it in the `store-shot-widget`
+- Store screenshot 3 (the widget) is the real widget from the emulator, framed by `scripts/store-shots.js`
+  (`DEVICE_SHOTS=<emulator-shots folder> node scripts/store-shots.js 3`; CI does it in the `store-shot-widget`
   artifact). Without a device shot, store-shots.js still draws its browser copy.
 
 ## How a round runs (cheap by default)

@@ -106,7 +106,7 @@ jobs:
         continue-on-error: true
       - name: Is there a widget shot?
         id: raw
-        run: if [ -f emulator-shots/raw/2-widget.png ]; then echo "have=1" >> "$GITHUB_OUTPUT"; else echo "No widget shot this run"; fi
+        run: if [ -f emulator-shots/raw/3-widget.png ]; then echo "have=1" >> "$GITHUB_OUTPUT"; else echo "No widget shot this run"; fi
       - uses: actions/setup-node@v4
         if: steps.raw.outputs.have == '1'
         with: { node-version: 22 }
@@ -115,12 +115,12 @@ jobs:
         run: |
           npm install --no-save playwright && npx playwright install --with-deps chromium
           sudo apt-get install -y -qq fonts-inter > /dev/null  # the captions' font, as on the machine that made the other shots
-          DEVICE_SHOTS=emulator-shots node scripts/store-shots.js 2
+          DEVICE_SHOTS=emulator-shots node scripts/store-shots.js 3
       - uses: actions/upload-artifact@v4
         if: steps.raw.outputs.have == '1'
         with:
           name: store-shot-widget
-          path: store/screenshots/2-widget.png
+          path: store/screenshots/3-widget.png
       - name: Print the store screenshot (asked for)
         if: steps.raw.outputs.have == '1' && inputs.print_shots
-        run: echo "SHOT-BEGIN 2-widget.png"; base64 -w 0 store/screenshots/2-widget.png; echo; echo "SHOT-END"
+        run: echo "SHOT-BEGIN 3-widget.png"; base64 -w 0 store/screenshots/3-widget.png; echo; echo "SHOT-END"

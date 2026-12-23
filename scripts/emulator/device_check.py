@@ -17,7 +17,7 @@ What it proves, in order (each line in the log is "ok" or "FAIL"; any FAIL fails
 
 The emulator's clock is set to Sun Dec 20 2026 09:58 (in its own time zone), the morning the made-up backup is dated for
 (scripts/emulator/make-seed.js), so the widget shows the same day as the store screenshots.
-Output in DIR (default emulator-shots): numbered screenshots, raw/2-widget.png (for scripts/store-shots.js),
+Output in DIR (default emulator-shots): numbered screenshots, raw/3-widget.png (for scripts/store-shots.js),
 logcat.txt, summary.md (also added to the GitHub job summary).
 
 Why the old check failed now and then (Dec 2026): on a cold boot the Pixel Launcher ANRs, and its "isn't responding"
@@ -562,7 +562,7 @@ def widget(today):
     expect(bool(wd.get("rows")) and wd.get("rowsFor") == today, "Siphon wrote today's widget rows", f"rowsFor {wd.get('rowsFor')}, {len(wd.get('rows') or [])} rows, pro {wd.get('pro')}")
     sh("input keyevent 3")
     time.sleep(1)
-    adb("shell", "am", "start", "-n", f"{HOST_PKG}/.Home", "--ez", "rebind", "true", "--es", "clock", "10:00", "--ei", "height", "330", check=False)
+    adb("shell", "am", "start", "-n", f"{HOST_PKG}/.Home", "--ez", "rebind", "true", "--es", "clock", "10:00", "--ei", "height", "520", check=False)
     title = wait_for("Today", 30, exact=True, tips=False)
     if not expect(title is not None, "the Siphon widget is on the home screen (header \"Today\")"):
         return False
@@ -609,7 +609,7 @@ def widget(today):
     expect(logged is not None, "the second tap says \"Logged · Tap To Undo\"")
     time.sleep(1.5)
     # the store screenshot only from a widget that really shows the ticked row
-    shot("widget-ticked", raw="2-widget.png" if logged is not None and armed is not None else None)
+    shot("widget-ticked", raw="3-widget.png" if logged is not None and armed is not None else None)
     # open Siphon from the widget's header: it logs the ticked row with a toast
     tap(wait_for("Today", 10, exact=True, tips=False) or title)
     t = toast_wait("Logged From Widget", 40)

@@ -1,7 +1,7 @@
 // The emulator's restore and widget steps, in the browser rig (test161): scripts/emulator/seed-backup.json restores
 // through Phone Data (Paste Backup, the same import as Import File) with the counts device_check.py expects, the main
-// screen then shows its 5 tanks, and on Sun Dec 20 2026 at 10:00 (the emulator's clock) the widget rows include the
-// Betta Tank's water change, a row ticked off on the widget (not one that opens a form).
+// screen then shows its 6 tanks, and on Sun Dec 20 2026 at 10:00 (the emulator's clock) the widget rows include the
+// Guppy Tank's water change, a row ticked off on the widget (not one that opens a form).
 const path = require("path");
 const fs = require("fs");
 const assert = require("assert");
@@ -30,13 +30,13 @@ const seed = JSON.parse(seedText);
     assert.ok(await page.isVisible("text=Restore A Backup"));
     await page.click("#pasteopen"); await page.fill("#pastetext", seedText); await page.click("#pastego"); await h.wait(300);
     assert.ok(await page.isVisible("text=Backup Found"));
-    assert.strictEqual(await page.textContent("#p_tanks"), "5");
+    assert.strictEqual(await page.textContent("#p_tanks"), String(seed.lists.tanks.length));
     assert.strictEqual(await page.textContent("#pgo"), "Replace Everything");
     await page.click("#pgo"); await h.wait(800);
     const msg = await page.textContent("#msg");
-    assert.ok(msg.includes(`✅ Imported 5 tanks, ${seed.lists.log.length} log entries`), msg);
+    assert.ok(msg.includes(`✅ Imported ${seed.lists.tanks.length} tanks, ${seed.lists.log.length} log entries`), msg);
     // On This Phone: the numbers device_check.py reads (number, then its label)
-    for (const [id, n] of [["c_tanks", 5], ["c_log", seed.lists.log.length], ["c_sup", 0]]) assert.strictEqual(await page.textContent("#" + id), String(n), id);
+    for (const [id, n] of [["c_tanks", seed.lists.tanks.length], ["c_log", seed.lists.log.length], ["c_sup", 0]]) assert.strictEqual(await page.textContent("#" + id), String(n), id);
     assert.strictEqual(await page.textContent("#back"), "🐟 Open Siphon");
     await page.click("#back"); await h.wait(500);
     const tiles = await h.R("[data-open]").allTextContents();
@@ -44,8 +44,8 @@ const seed = JSON.parse(seedText);
     assert.ok(!tiles.some((t) => t.includes("Living Room Tank")), "Replace Everything kept the old tank");
     // the widget's rows that morning
     const rows = await page.evaluate(() => document.querySelector("fish-room-card").widgetRows());
-    const wc = rows.find((r) => /Water Change/.test(r.title) && r.sub === "Betta Tank");
-    assert.ok(wc, "no Betta Tank water change row: " + JSON.stringify(rows.map((r) => `${r.title} / ${r.sub}`)));
+    const wc = rows.find((r) => /Water Change/.test(r.title) && r.sub === "Guppy Tank");
+    assert.ok(wc, "no Guppy Tank water change row: " + JSON.stringify(rows.map((r) => `${r.title} / ${r.sub}`)));
     assert.ok(!wc.open, "the water change row opens a form instead of ticking off");
     assert.ok(rows.indexOf(wc) < 4, "the water change row isn't among the first four (it must be on screen to tap)");
     assert.deepStrictEqual(h.errors, []);

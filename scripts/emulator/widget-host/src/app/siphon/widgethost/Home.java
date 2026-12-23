@@ -199,10 +199,11 @@ public class Home extends Activity {
 
         String clock = it == null ? null : it.getStringExtra("clock");
         if (clock == null || clock.isEmpty()) clock = new SimpleDateFormat("H:mm", Locale.US).format(new Date());
-        TextView big = text(clock, 74, Color.WHITE, Typeface.create("sans-serif-light", Typeface.NORMAL));
+        boolean compact = hDp > 400; // a tall widget: a smaller clock, so the widget fills the screen
+        TextView big = text(clock, compact ? 58 : 74, Color.WHITE, Typeface.create("sans-serif-light", Typeface.NORMAL));
         big.setLetterSpacing(-0.02f);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dp(46);
+        lp.topMargin = dp(compact ? 30 : 46);
         box.addView(big, lp);
         TextView date = text(new SimpleDateFormat("EEEE, MMMM d", Locale.US).format(new Date()), 16, 0xFFD5E6EA, Typeface.create("sans-serif", Typeface.NORMAL));
         lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -228,7 +229,7 @@ public class Home extends Activity {
             }
         }
         lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(hDp));
-        lp.topMargin = dp(34);
+        lp.topMargin = dp(compact ? 22 : 34);
         lp.leftMargin = dp(14);
         lp.rightMargin = dp(14);
         box.addView(widget, lp);

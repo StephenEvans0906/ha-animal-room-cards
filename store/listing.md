@@ -58,7 +58,7 @@ Made by a fish keeper with a room full of shrimp racks, for anyone with more tha
 ## Graphics in this folder
 - icon-512.png (512×512, app icon)
 - feature-graphic.png (1024×500)
-- Phone screenshots (1080×1920), in `store/screenshots/`: 1-tanks, 2-widget, 3-water-tests, 4-water-change, 5-livestock, 6-treatments, 7-maintenance, 8-money (made by `node scripts/store-shots.js`; 2-widget is drawn from the app's own widget rows with the widget's colours and icons, since a browser can't run an Android widget)
+- Phone screenshots (1080×1920), in `store/screenshots/`: 1-tank, 2-share, 3-widget, 4-water-insights, 5-water-change, 6-livestock, 7-maintenance, 8-money (made by `node scripts/store-shots.js` with Stephen's own tank photos from store/photos; 3-widget is the real widget, captured on an Android emulator by the emulator workflow, see TESTING.md)
 
 ## Data safety form (answers)
 - Does the app collect or share user data? **No.** (All data stays on the device. The optional Home Assistant

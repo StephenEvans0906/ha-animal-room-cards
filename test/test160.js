@@ -43,15 +43,16 @@ const seed = JSON.parse(read("scripts/emulator/seed-backup.json"));
 const FishStore = require(path.join(ROOT, "app/www/store.js"));
 const parsed = FishStore.parseBackup(JSON.stringify(seed));
 assert.ok(parsed && parsed.ok !== false && parsed.lists, "the app refuses seed-backup.json: " + J(parsed && parsed.error));
-assert.strictEqual(parsed.lists.tanks.length, 5);
+assert.strictEqual(parsed.lists.tanks.length, 6);
 assert.ok(parsed.lists.log.length >= 50, "seed log too short");
 const names = seed.lists.tanks.map((t) => t.summary).sort();
-assert.deepStrictEqual(names, ["Betta Tank", "Community Tank", "Planted Tank", "Quarantine Tank", "Shrimp Rack"]);
+assert.deepStrictEqual(names, ["Axolotl Tank", "Betta Sorority", "Bichir Planted", "Blue Crayfish", "Cory Tank", "Guppy Tank"]); // Stephen's six tanks (store/photos)
 const text = JSON.stringify(seed);
 assert.ok(!/stephen|evans|@gmail|nabu\.casa|token/i.test(text), "the seed backup holds something that isn't made up");
-// the widget check ticks off a water change: the Betta Tank's is due on Dec 20 (last one 8 days before, every 7)
-const betta = JSON.parse(seed.lists.tanks.find((t) => t.summary === "Betta Tank").description);
-assert.strictEqual(betta.wcDays, 7);
+// the widget check ticks off a water change: the Guppy Tank's is due on Dec 20 (last one 8 days before, every 7)
+const guppy = JSON.parse(seed.lists.tanks.find((t) => t.summary === "Guppy Tank").description);
+assert.strictEqual(guppy.wcDays, 7);
+assert.ok(!/"photos"/.test(text), "the seed backup carries photos (the emulator restores the lists only)");
 assert.match(py, /CLOCK = \("1220095826", "2026-12-20"\)/, "the emulator clock and the seed's day moved apart");
 assert.match(read("scripts/store-shots.js"), /const NOW = "2026-12-20T10:00:00"/, "store-shots NOW moved: re-run make-seed.js and change CLOCK in device_check.py");
 
@@ -73,7 +74,7 @@ assert.ok(wf.includes("scripts/emulator/widget-host/build.sh"));
 assert.ok(/uses: actions\/cache@v4[\s\S]*~\/\.android\/avd/.test(wf), "the emulator isn't cached");
 assert.ok(/force-avd-creation: false/.test(wf) && /-no-snapshot-save/.test(wf));
 assert.ok(/name: emulator-shots/.test(wf) && /name: store-shot-widget/.test(wf), "artifacts missing");
-assert.ok(/DEVICE_SHOTS=emulator-shots node scripts\/store-shots\.js 2/.test(wf));
+assert.ok(/DEVICE_SHOTS=emulator-shots node scripts\/store-shots\.js 3/.test(wf) && wf.includes("emulator-shots/raw/3-widget.png"));
 for (const m of wf.matchAll(/timeout-minutes: (\d+)/g)) assert.ok(+m[1] <= 30, "a job may run longer than 30 minutes");
 assert.ok(!fs.existsSync(path.join(ROOT, "app/scripts/emulator-check.py")), "the old emulator script is back");
 
@@ -81,7 +82,14 @@ assert.ok(!fs.existsSync(path.join(ROOT, "app/scripts/emulator-check.py")), "the
 const shots = require(path.join(ROOT, "scripts/store-shots.js"));
 assert.strictEqual(typeof shots.frameHtml, "function");
 assert.strictEqual(typeof shots.steps, "function");
-assert.ok(shots.SHOTS.some((s) => s.file === "2-widget.png" && /Home Screen/.test(s.caption)));
+assert.ok(shots.SHOTS.some((s) => s.file === "3-widget.png" && s.device && /Home Screen/.test(s.caption)));
+assert.strictEqual(shots.SHOTS.length, 8);
+assert.ok(py.includes('raw="3-widget.png"'), "the emulator saves the widget shot under another name than store-shots.js reads");
+// the store screenshots folder holds exactly the eight shots
+const files = fs.readdirSync(path.join(ROOT, "store/screenshots")).filter((f) => f.endsWith(".png")).sort();
+assert.deepStrictEqual(files, shots.SHOTS.map((s) => s.file).sort(), "store/screenshots has other files than the eight shots");
+// only Stephen's own photos are used, and each tank in the shots has one
+for (const [tank, p] of Object.entries(shots.PHOTOS)) { assert.ok(fs.existsSync(path.join(ROOT, "store/photos", p.file)), p.file); assert.ok(names.includes(tank), tank); }
 const html = shots.frameHtml("Tick Off Today From Your Home Screen", Buffer.from("x"));
 assert.ok(html.includes("Tick Off Today From Your Home Screen") && html.includes('class="phone"') && html.includes('class="pill"'));
 // the host's 817 dp box at 1080 px wide fills the frame's screen with nothing cut off: 412 x 817 css px

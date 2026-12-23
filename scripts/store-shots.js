@@ -24,13 +24,16 @@ const SCALE = (PHONE.width - 2 * PHONE.bezel) / 412;
 const VIEW = { width: 412, height: Math.floor((PHONE.height - 2 * PHONE.bezel) / SCALE) - STATUS - NAV }, DPR = 2.5;
 const FRAME = { width: 1080, height: 1920, capHeight: 280 };
 
+// One idea per shot, visuals first, nothing cut at the edges. Slots still waiting on features (see DECISIONS.md
+// 2026-12-23 "Store screenshots"): photos on the main page's tiles (shot 1 shows the tank page with its photo until then),
+// species info (shot 5 shows a water change until then) and calculators (shot 7 shows maintenance until then).
 const SHOTS = [
-  { file: "1-tanks.png", caption: "Every Tank At A Glance", run: shotTanks },
-  { file: "2-widget.png", caption: "Tick Off Today From Your Home Screen", run: shotWidget },
-  { file: "3-water-tests.png", caption: "Know When Your Water Needs A Change", run: shotGraph },
-  { file: "4-water-change.png", caption: "Log A Water Change In One Tap", run: shotQuick },
-  { file: "5-livestock.png", caption: "Know What's In Every Tank", run: shotLivestock },
-  { file: "6-treatments.png", caption: "Treatments, Day By Day", run: shotTreat },
+  { file: "1-tank.png", caption: "Every Tank, Its Whole Story", run: shotHero },
+  { file: "2-share.png", caption: "Show Off Your Tank", run: shotShare },
+  { file: "3-widget.png", caption: "Tick Off Today From Your Home Screen", run: shotWidget, device: true },
+  { file: "4-water-insights.png", caption: "Spot Water Trouble Early", run: shotGraph },
+  { file: "5-water-change.png", caption: "Log A Water Change In One Tap", run: shotQuick },
+  { file: "6-livestock.png", caption: "Know What's In Every Tank", run: shotLivestock },
   { file: "7-maintenance.png", caption: "Never Miss Maintenance", run: shotEquipment },
   { file: "8-money.png", caption: "Know What The Hobby Costs", run: shotMoney },
 ];
@@ -38,103 +41,125 @@ const SHOTS = [
 // ---------- made-up data (dates relative to NOW) ----------
 const day = (n) => { const d = new Date(NOW); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const on = (md) => `2026-${md}`; // "07-14" -> 2026-07-14
-const PL = "Planted Tank", CM = "Community Tank", QT = "Quarantine Tank", BT = "Betta Tank", SR = "Shrimp Rack";
-const BDN = "Blue Dream Shrimp", MED = "Ich Medicine";
+// Stephen's own six tanks (store/photos, his photos; README there), with made-up logs around them
+const BS = "Betta Sorority", BC = "Blue Crayfish", GT = "Guppy Tank", BP = "Bichir Planted", AX = "Axolotl Tank", CT = "Cory Tank";
+const MED = "Ich Medicine";
+// tank photo per tank, and a crop of it for one livestock row's thumbnail ([x, y, w, h] as fractions of the photo)
+const PHOTOS = {
+  [BS]: { file: "1-betta-planted.jpg", rows: { "Female Bettas": [0.22, 0.48, 0.16, 0.3] } },
+  [BC]: { file: "2-blue-crayfish.jpg", rows: { "Blue Crayfish": [0.4, 0.62, 0.14, 0.32] } },
+  [GT]: { file: "3-guppy-driftwood.jpg", rows: { "Endler Guppies": [0.74, 0.46, 0.13, 0.3] } },
+  [BP]: { file: "4-bichir-planted.jpg", rows: { "Albino Senegal Bichir": [0.48, 0.24, 0.22, 0.26] } },
+  [AX]: { file: "5-axolotl-ledges.jpg", rows: { "Axolotl": [0.66, 0.73, 0.33, 0.25] } },
+  [CT]: { file: "6-cory-driftwood.jpg", rows: { "Albino Corydoras": [0.72, 0.62, 0.2, 0.3] } },
+};
 // water targets as Edit Tank saves them for a preset (WPRESETS in cards/animal-room-cards.js)
 const N3 = { nh3: [0, 0], no2: [0, 0] };
 const PRESET = {
   planted: { temp: [72, 80], ph: [6.0, 7.2], ...N3, no3: [0, 20], gh: [3, 10], kh: [2, 6] },
-  neo: { temp: [68, 78], ph: [6.5, 8.0], ...N3, no3: [0, 20], gh: [6, 12], kh: [2, 8], tds: [150, 300] },
   tropical: { temp: [75, 80], ph: [6.5, 7.5], ...N3, no3: [0, 20], gh: [4, 12], kh: [3, 8] },
+  livebearer: { temp: [72, 80], ph: [7.0, 8.2], ...N3, no3: [0, 20], gh: [10, 20], kh: [6, 12] },
+  axolotl: { temp: [60, 66], ph: [7.0, 8.0], ...N3, no3: [0, 20], gh: [7, 14], kh: [3, 8] },
 };
 const water = (key) => ({ waterPreset: key, waterParams: Object.entries(PRESET[key]).map(([k, r]) => ({ k, lo: r[0], hi: r[1] })) });
 function steps() {
   const tank = (name, changes) => ["fish_tank_update", { add: true, tank: name, changes }];
   const log = (t, a) => ["fish_log", { tank: t, ...a }];
   const buy = (t, what, price, cat, date, extra = {}) => log(t, { type: "expense", what, price, cat, date, extra });
-  const sale = (t, what, count, price, date, extra = {}) => log(t, { type: "sale", what, count, price, cat: "Shrimp", date, extra });
+  const sale = (t, what, count, price, date, extra = {}) => log(t, { type: "sale", what, count, price, cat: "Fish", date, extra });
   const added = (t, what, count, price, cat, date) => log(t, { type: "added", what, count, price, date, extra: { cat } });
   const gear = (name, kind, every, last) => ({ name, kind, every, ...(last ? { last } : {}) });
   const test = (t, n, p) => log(t, { type: "test", date: day(n), extra: p });
   const out = [
-    tank(PL, { group: "Fish", started: "2025-03-15", ...water("planted"), size: "29 gal", volume: 29, volumeUnit: "gal", wcDays: 7, feedDays: 1, food: "Flakes", livestock: [],
+    tank(BS, { group: "Fish", started: "2025-03-15", ...water("planted"), size: "40 gal", volume: 40, volumeUnit: "gal", wcDays: 7, feedDays: 1, food: "Micro Pellets", livestock: [],
       equipmentList: [gear("Canister Filter", "canister", 30), gear("Heater", "heater", 90), gear("CO2 Cylinder", "co2", 60), gear("LED Light", "light", 0)] }),
-    tank(CM, { group: "Fish", started: "2024-08-01", ...water("tropical"), size: "40 gal", volume: 40, volumeUnit: "gal", wcDays: 7, feedDays: 1, food: "Flakes", livestock: [],
+    tank(BC, { group: "Invert", started: "2026-01-12", ...water("tropical"), size: "29 gal", volume: 29, volumeUnit: "gal", wcDays: 10, feedDays: 2, food: "Sinking Pellets", livestock: [],
+      equipmentList: [gear("HOB Filter", "hob", 30), gear("Heater", "heater", 90, day(20))] }),
+    tank(GT, { group: "Fish", started: "2024-08-01", ...water("livebearer"), size: "40 gal", volume: 40, volumeUnit: "gal", wcDays: 7, feedDays: 1, food: "Flakes", livestock: [],
       equipmentList: [gear("HOB Filter", "hob", 30), gear("Heater", "heater", 90, day(30))] }),
-    tank(QT, { group: "Fish", started: "2026-11-20", ...water("tropical"), size: "10 gal", volume: 10, volumeUnit: "gal", wcDays: 4, feedDays: 1, food: "Frozen Bloodworms", quarantine: true, qDays: 28, livestock: [],
-      equipmentList: [gear("Sponge Filter", "sponge", 30, day(12)), gear("Heater", "heater", 90, day(12))] }),
-    tank(BT, { group: "Fish", started: "2026-05-02", ...water("tropical"), size: "5 gal", volume: 5, volumeUnit: "gal", wcDays: 7, feedDays: 1, food: "Betta Pellets", livestock: [],
-      equipmentList: [gear("HOB Filter", "hob", 30), gear("Heater", "heater", 90, day(40))] }),
-    tank(SR, { group: "Shrimp", started: "2026-02-10", ...water("neo"), size: "10 gal", volume: 10, volumeUnit: "gal", wcDays: 14, feedDays: 2, food: "Shrimp Pellets", livestock: [], equipmentList: [gear("Sponge Filter", "sponge", 30)] }),
+    tank(BP, { group: "Fish", started: "2025-06-20", ...water("tropical"), size: "55 gal", volume: 55, volumeUnit: "gal", wcDays: 7, feedDays: 2, food: "Frozen Bloodworms", livestock: [],
+      equipmentList: [gear("Canister Filter", "canister", 45), gear("Heater", "heater", 90), gear("LED Light", "light", 0)] }),
+    tank(AX, { group: "Amphibian", started: "2025-11-02", ...water("axolotl"), size: "40 gal", volume: 40, volumeUnit: "gal", wcDays: 7, feedDays: 2, food: "Axolotl Pellets", livestock: [],
+      equipmentList: [gear("Sponge Filter", "sponge", 30, day(12)), gear("Chiller Fan", "other", 60, day(12))] }),
+    tank(CT, { group: "Fish", started: "2026-04-18", ...water("tropical"), size: "40 gal", volume: 40, volumeUnit: "gal", wcDays: 7, feedDays: 1, food: "Sinking Wafers", livestock: [],
+      equipmentList: [gear("Sponge Filters", "sponge", 30, day(9))] }),
 
-    // Planted Tank: nitrate crept up while water changes were missed in November, then came back down
-    added(PL, "Neon Tetras", 12, 30, "Fish", on("03-20")),
-    added(PL, "Harlequin Rasboras", 8, 28, "Fish", on("04-11")),
-    added(PL, "Panda Corydoras", 6, 36, "Fish", on("06-06")),
-    added(PL, "Amano Shrimp", 5, 15, "Shrimp", on("08-22")),
-    added(PL, "Otocinclus", 4, 16, "Fish", on("10-03")),
-    log(PL, { type: "loss", what: "Neon Tetras", count: 1, date: on("09-03") }),
-    ...[62, 55, 27, 24, 20, 13, 6].map((n) => log(PL, { type: "wc", pct: n === 27 || n === 24 ? 50 : 30, date: day(n) })),
+    // Betta Sorority: a full, varied stock; nitrate crept up while water changes were missed in November, then came back down
+    added(BS, "Female Bettas", 5, 60, "Fish", on("03-20")),
+    added(BS, "Ember Tetras", 12, 30, "Fish", on("04-11")),
+    added(BS, "Pygmy Corydoras", 8, 32, "Fish", on("06-06")),
+    added(BS, "Otocinclus", 4, 16, "Fish", on("07-02")),
+    added(BS, "Amano Shrimp", 6, 18, "Shrimp", on("08-22")),
+    added(BS, "Nerite Snails", 3, 9, "Snails", on("10-03")),
+    log(BS, { type: "loss", what: "Ember Tetras", count: 1, date: on("09-03") }),
+    ...[62, 55, 27, 24, 20, 13, 6].map((n) => log(BS, { type: "wc", pct: n === 27 || n === 24 ? 50 : 30, date: day(n) })),
     ...[[63, 8], [56, 10], [49, 18], [42, 26], [35, 34], [28, 40], [21, 22], [14, 14], [7, 10], [5, 7], [2, 11]].map(([n, no3], i, a) =>
-      test(PL, n, { p_temp: 77 + (i % 2), p_ph: 6.8, p_nh3: 0, p_no2: 0, p_no3: no3, p_gh: 6, p_kh: [5, 4, 3][i - (a.length - 3)] || 5 })),
-    log(PL, { type: "filter", what: "Canister Filter", date: day(26), extra: { act: "Cleaned" } }),
-    log(PL, { type: "filter", what: "Heater", date: day(70), extra: { act: "Checked" } }),
-    log(PL, { type: "filter", what: "CO2 Cylinder", date: day(41), extra: { act: "Checked" } }),
-    log(PL, { type: "trim", date: day(9) }),
-    log(PL, { type: "feed", date: day(1) }),
+      test(BS, n, { p_temp: 78 + (i % 2), p_ph: 6.8, p_nh3: 0, p_no2: 0, p_no3: no3, p_gh: 6, p_kh: [5, 4, 3][i - (a.length - 3)] || 5 })),
+    log(BS, { type: "filter", what: "Canister Filter", date: day(26), extra: { act: "Cleaned" } }),
+    log(BS, { type: "filter", what: "Heater", date: day(70), extra: { act: "Checked" } }),
+    log(BS, { type: "filter", what: "CO2 Cylinder", date: day(41), extra: { act: "Checked" } }),
+    log(BS, { type: "trim", date: day(9) }),
+    log(BS, { type: "feed", date: day(0) }),
 
-    // Community Tank: an Ich treatment, day 4 of 10, dosed every day so far
-    added(CM, "Guppies", 10, 25, "Fish", on("05-16")),
-    added(CM, "Platies", 6, 18, "Fish", on("05-16")),
-    added(CM, "Bristlenose Pleco", 1, 12, "Fish", on("07-02")),
-    added(CM, "Zebra Nerite Snails", 3, 9, "Snails", on("07-02")),
-    log(CM, { type: "note", note: "White spots on two platies", date: day(3) }),
-    log(CM, { type: "treat", what: MED, date: day(3), extra: { days: 10, amount: 5, unit: "mL", dosed: true } }),
-    ...[2, 1, 0].map((n) => log(CM, { type: "dose", what: MED, date: day(n), extra: { amount: 5, unit: "mL" } })),
-    log(CM, { type: "wc", pct: 25, date: day(3) }),
-    log(CM, { type: "test", date: day(3), extra: { p_temp: 80, p_ph: 7.2, p_nh3: 0, p_no2: 0, p_no3: 15 } }),
-    log(CM, { type: "filter", what: "HOB Filter", date: day(19), extra: { act: "Cleaned" } }),
-    log(CM, { type: "feed", date: day(1) }),
+    // Blue Crayfish
+    added(BC, "Blue Crayfish", 1, 35, "Inverts", on("01-12")),
+    added(BC, "White Cloud Minnows", 10, 20, "Fish", on("02-02")),
+    log(BC, { type: "molt", what: "Blue Crayfish", date: day(11) }),
+    log(BC, { type: "wc", pct: 30, date: day(4) }),
+    log(BC, { type: "test", date: day(4), extra: { p_temp: 76, p_ph: 7.2, p_nh3: 0, p_no2: 0, p_no3: 10 } }),
+    log(BC, { type: "feed", date: day(2) }), // (due today: a fuller widget)
 
-    // Quarantine Tank: new arrivals counting down
-    added(QT, "Kuhli Loaches", 6, 24, "Fish", day(12)),
-    added(QT, "Cherry Barbs", 5, 20, "Fish", day(5)),
-    log(QT, { type: "wc", pct: 30, date: day(2) }),
-    log(QT, { type: "test", date: day(2), extra: { p_temp: 78, p_ph: 7.0, p_nh3: 0, p_no2: 0, p_no3: 5 } }),
-    log(QT, { type: "feed", date: day(0) }),
+    // Guppy Tank: its water change is due today (the widget's row), guppies sold to the local club
+    added(GT, "Endler Guppies", 20, 40, "Fish", on("05-16")),
+    added(GT, "Fancy Guppies", 8, 32, "Fish", on("05-16")),
+    added(GT, "Bristlenose Pleco", 1, 12, "Fish", on("07-02")),
+    log(GT, { type: "birth", what: "Endler Guppies", count: 25, date: on("10-10") }),
+    log(GT, { type: "wc", pct: 50, date: day(8) }),
+    log(GT, { type: "test", date: day(8), extra: { p_temp: 77, p_ph: 7.6, p_nh3: 0, p_no2: 0, p_no3: 15 } }),
+    log(GT, { type: "filter", what: "HOB Filter", date: day(19), extra: { act: "Cleaned" } }),
+    log(GT, { type: "feed", date: day(1) }),
 
-    // Betta Tank
-    added(BT, "Betta", 1, 18, "Fish", on("05-02")),
-    added(BT, "Mystery Snail", 1, 4, "Snails", on("06-20")),
-    log(BT, { type: "wc", pct: 50, date: day(8) }),
-    log(BT, { type: "test", date: day(8), extra: { p_temp: 79, p_ph: 7.0, p_nh3: 0, p_no2: 0, p_no3: 10 } }),
-    log(BT, { type: "filter", what: "HOB Filter", date: day(29), extra: { act: "Cleaned" } }),
-    log(BT, { type: "feed", date: day(1) }),
+    // Bichir Planted: equipment to look after
+    added(BP, "Albino Senegal Bichir", 1, 25, "Fish", on("06-20")),
+    added(BP, "Black Ghost Knife", 1, 30, "Fish", on("07-15")),
+    added(BP, "Rainbow Shark", 1, 14, "Fish", on("08-01")),
+    log(BP, { type: "wc", pct: 30, date: day(3) }),
+    log(BP, { type: "test", date: day(3), extra: { p_temp: 79, p_ph: 7.0, p_nh3: 0, p_no2: 0, p_no3: 12 } }),
+    log(BP, { type: "filter", what: "Canister Filter", date: day(38), extra: { act: "Cleaned" } }),
+    log(BP, { type: "filter", what: "Heater", date: day(60), extra: { act: "Checked" } }),
+    log(BP, { type: "feed", date: day(2) }), // (due today: a fuller widget)
 
-    // Shrimp Rack
-    added(SR, BDN, 20, 60, "Shrimp", on("02-10")),
-    log(SR, { type: "count", what: BDN, count: 90, date: on("09-01") }),
-    log(SR, { type: "berried", what: BDN, date: day(4) }),
-    log(SR, { type: "wc", pct: 20, date: day(9) }),
-    log(SR, { type: "filter", what: "Sponge Filter", date: day(18), extra: { act: "Cleaned" } }),
-    log(SR, { type: "feed", date: day(1) }),
+    // Axolotl Tank: cool water
+    added(AX, "Axolotl", 1, 45, "Amphibians", on("11-02")),
+    log(AX, { type: "wc", pct: 30, date: day(2) }),
+    log(AX, { type: "test", date: day(2), extra: { p_temp: 63, p_ph: 7.4, p_nh3: 0, p_no2: 0, p_no3: 8 } }),
+    log(AX, { type: "feed", date: day(2) }), // (due today: a fuller widget)
 
-    // money: mostly spending, a few shrimp sales to the local club
-    sale(SR, BDN, 10, 30, on("09-19"), { platform: "Local Fish Club" }),
-    sale(SR, BDN, 10, 30, on("11-14"), { platform: "Local Fish Club" }),
-    sale(SR, BDN, 12, 36, on("12-12"), { platform: "Facebook" }),
+    // Cory Tank: a treatment, day 4 of 10, dosed every day so far
+    added(CT, "Albino Corydoras", 8, 32, "Fish", on("04-18")),
+    added(CT, "Panda Corydoras", 6, 36, "Fish", on("05-02")),
+    added(CT, "Kuhli Loaches", 5, 20, "Fish", on("09-12")),
+    log(CT, { type: "note", note: "White spots on two panda corys", date: day(3) }),
+    log(CT, { type: "treat", what: MED, date: day(3), extra: { days: 10, amount: 5, unit: "mL", dosed: true } }),
+    ...[2, 1, 0].map((n) => log(CT, { type: "dose", what: MED, date: day(n), extra: { amount: 5, unit: "mL" } })),
+    log(CT, { type: "wc", pct: 25, date: day(3) }),
+    log(CT, { type: "feed", date: day(1) }),
+
+    // money: mostly spending, a few guppy sales to the local club
+    sale(GT, "Endler Guppies", 10, 25, on("09-19"), { platform: "Local Fish Club" }),
+    sale(GT, "Endler Guppies", 10, 25, on("11-14"), { platform: "Local Fish Club" }),
+    sale(GT, "Fancy Guppies", 6, 30, on("12-12"), { platform: "Facebook" }),
     buy(null, "Fish Flakes", 12, "Food", on("07-03")),
-    buy(PL, "Aquarium Plants", 32, "Plants", on("07-19")),
+    buy(BS, "Aquarium Plants", 32, "Plants", on("07-19")),
     buy(null, "Test Kit", 35, "Supplies", on("08-14")),
-    buy(PL, "CO2 Refill", 20, "Equipment", on("09-05")),
+    buy(BS, "CO2 Refill", 20, "Equipment", on("09-05")),
     buy(null, "Frozen Bloodworms", 14, "Food", on("09-24")),
-    buy(PL, "Aquasoil", 38, "Supplies", on("10-09")),
-    buy(null, "Shrimp Pellets", 9, "Food", on("10-20")),
-    buy(QT, "Sponge Filter", 12, "Equipment", on("11-19")),
-    buy(QT, "Heater", 22, "Equipment", on("11-19")),
+    buy(BP, "Driftwood", 38, "Decor", on("10-09")),
+    buy(AX, "Axolotl Pellets", 16, "Food", on("10-20")),
+    buy(AX, "Chiller Fan", 24, "Equipment", on("11-19")),
     buy(null, "Fish Flakes", 12, "Food", on("11-28")),
-    buy(CM, MED, 14, "Supplies", day(3)),
-    buy(PL, "Aquarium Plants", 24, "Plants", on("12-06")),
+    buy(CT, MED, 14, "Supplies", day(3)),
+    buy(BS, "Aquarium Plants", 24, "Plants", on("12-06")),
     buy(null, "Water Conditioner", 11, "Supplies", on("12-10")),
   ];
   return out;
@@ -154,7 +179,35 @@ function serve() {
 }
 
 // ---------- the phone ----------
-async function openApp(browser, url) {
+// Stephen's tank photos (store/photos) into the app's own photo store, as the 📷 button saves them: each tank's photo,
+// and for one livestock row per tank a crop of it showing that animal
+async function addPhotos(page) {
+  const DIR = path.join(ROOT, "store", "photos");
+  const list = Object.entries(PHOTOS).map(([tank, p]) => ({ tank, rows: p.rows, src: "data:image/jpeg;base64," + fs.readFileSync(path.join(DIR, p.file)).toString("base64") }));
+  const bad = await page.evaluate(async (list) => {
+    const c = document.querySelector("fish-room-card"), P = window.ARC.photos, bad = [];
+    const files = window.__files, key = Object.keys(files).find((k) => /(^|\/)tanks\.json$/.test(k));
+    const tanks = JSON.parse(files[key]).map((it) => ({ name: it.summary, ...JSON.parse(it.description) }));
+    const load = (src) => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
+    const draw = (im, [x, y, w, h], side) => { const sw = im.naturalWidth * w, sh = im.naturalHeight * h, k = Math.min(1, side / Math.max(sw, sh));
+      const cv = document.createElement("canvas"); cv.width = Math.round(sw * k); cv.height = Math.round(sh * k);
+      cv.getContext("2d").drawImage(im, im.naturalWidth * x, im.naturalHeight * y, sw, sh, 0, 0, cv.width, cv.height); return cv.toDataURL("image/jpeg", 0.86); };
+    for (const p of list) {
+      const t = tanks.find((x) => x.name === p.tank); if (!t) { bad.push("no tank " + p.tank); continue; }
+      const im = await load(p.src);
+      await P.add(P.tankKey(t.id), draw(im, [0, 0, 1, 1], P.MAX_SIDE));
+      for (const [name, box] of Object.entries(p.rows)) {
+        const row = (t.livestock || []).find((x) => x.name === name); if (!row) { bad.push(`no row ${name} in ${p.tank}`); continue; }
+        await P.add(P.rowKey(t.id, c._phRid(t, row)), draw(im, box, 640));
+      }
+    }
+    P.rev = (P.rev || 0) + 1; if (c._render) c._render();
+    return bad;
+  }, list);
+  if (bad.length) throw new Error("Photos: " + bad.join("; "));
+}
+
+async function openApp(browser, url, { photos = true } = {}) {
   const ctx = await browser.newContext({ viewport: VIEW, deviceScaleFactor: DPR, hasTouch: true, isMobile: true, timezoneId: TZ, colorScheme: "dark", locale: "en-US" });
   // a pretend Capacitor shell, just enough for the app to start (no network, no Home Assistant)
   await ctx.addInitScript(() => {
@@ -189,6 +242,7 @@ async function openApp(browser, url) {
     return bad;
   }, steps());
   if (fails.length) throw new Error("Seeding failed:\n" + fails.join("\n"));
+  if (photos) await addPhotos(page);
   await page.waitForTimeout(600);
   const R = (sel) => page.locator("fish-room-card").locator(sel);
   return { ctx, page, R, wait: (ms) => page.waitForTimeout(ms) };
@@ -258,17 +312,62 @@ async function cleanEdges(h) {
 }
 
 // ---------- the shots ----------
-async function shotTanks(h) { /* main page as it opens */ }
-async function shotQuick(h) { await openTank(h, BT); await h.R("[data-wc=\"50\"]").click(); await h.wait(700); } // its WC is overdue
-async function shotGraph(h) {
-  await openTank(h, PL);
+// a touch marker (like Android's "Show Taps"), so the shot shows which button was tapped
+async function touchMark(h, sel) {
+  await h.page.evaluate((sel) => {
+    const R = document.querySelector("fish-room-card").shadowRoot, b = R.querySelector(sel); if (!b) throw new Error("not found: " + sel);
+    const r = b.getBoundingClientRect(), d = document.createElement("div");
+    d.style.cssText = `position:fixed;left:${r.left + r.width / 2 - 26}px;top:${r.top + r.height / 2 - 26}px;width:52px;height:52px;border-radius:50%;` +
+      "background:rgba(255,255,255,.28);box-shadow:0 0 0 3px rgba(255,255,255,.55),0 0 18px rgba(111,211,197,.6);pointer-events:none;z-index:99999";
+    document.body.appendChild(d);
+    b.style.boxShadow = "0 0 0 3px #6fd3c5"; b.style.background = "rgba(111,211,197,.22)";
+  }, sel);
+}
+// hides everything in the open popup after the element `sel` (so a shot ends on what it's about, not a cut section)
+async function hideAfter(h, sel) {
+  await h.page.evaluate((sel) => {
+    const R = document.querySelector("fish-room-card").shadowRoot; let el = R.querySelector(sel); if (!el) throw new Error("not found: " + sel);
+    const modal = R.querySelector("#ov .modal") || R;
+    while (el && el !== modal) { let n = el.nextElementSibling; while (n) { n.style.display = "none"; n = n.nextElementSibling; } el = el.parentElement; }
+  }, sel);
+  await h.wait(150);
+}
+// shows only part of the open tank: its header and photo (head), then the section whose heading has the text `sect`
+// (up to the next heading), less what matches `drop` inside it. The rest is hidden for the shot, so one idea fills the
+// screen and nothing is cut at the bottom (the app's own sections, as they are, just fewer of them).
+async function only(h, { head = true, quick = false, sect, drop = "" }) {
+  await h.page.evaluate(({ head, quick, sect, drop }) => {
+    const R = document.querySelector("fish-room-card").shadowRoot, m = R.querySelector("#ov .modal");
+    const kids = [...m.children], want = sect.toLowerCase();
+    const isSect = (e) => e.classList.contains("sect");
+    const at = kids.findIndex((e) => isSect(e) && (e.textContent.toLowerCase().includes(want) || (want === "livestock" && e.querySelector("#lsinfo"))));
+    if (at < 0) throw new Error("no section " + sect);
+    let end = kids.findIndex((e, i) => i > at && isSect(e)); if (end < 0) end = kids.length;
+    kids.forEach((e, i) => {
+      const top = head && (e.classList.contains("mhead") || e.classList.contains("msub") || e.classList.contains("phrow") || (quick && e.classList.contains("quick")));
+      const inSect = i >= at && i < end && !(drop && i > at && e.matches(drop));
+      if (!top && !inSect) e.style.display = "none";
+    });
+    // the photo row keeps the photo only (its Add Photo / Share buttons are for another shot)
+    m.querySelectorAll(".phrow .phbtn").forEach((b) => { if (head) b.style.display = "none"; });
+    m.scrollTop = 0; (m.closest("#ov") || m).scrollTop = 0; document.scrollingElement.scrollTop = 0;
+  }, { head, quick, sect, drop });
+  await h.wait(250);
+}
+async function shotHero(h) { await openTank(h, BS); }
+async function shotShare(h) { await openTank(h, BS); await h.R("#sharebtn").click(); await h.wait(1500); await hideAfter(h, ".shthemes"); }
+async function shotQuick(h) { // its WC is due today: the tapped button and the "Logged" toast, over the tank's status
+  await openTank(h, GT); await h.R("[data-wc=\"50\"]").click(); await h.wait(700);
+  await only(h, { quick: true, sect: "Status" }); await touchMark(h, "[data-wc=\"50\"]"); h.noClean = true;
+}
+async function shotGraph(h) { // the warning, the 💡 insight and a big nitrate graph: the readings list is left out
+  await openTank(h, BS);
   await h.R("summary, button").filter({ hasText: /Graph$/ }).first().click(); await h.wait(300);
   await h.R("[data-wp=no3]").first().click(); await h.wait(400);
-  await scrollTo(h, await mark(h, "Water Tests"), 14); // the warnings and the 💡 insight under the heading, then the results and the graph
+  await only(h, { sect: "Water Tests", drop: ".kv, .muted.small" });
 }
-async function shotLivestock(h) { await openTank(h, QT); await scrollTo(h, await mark(h, "Livestock"), 14); }
-async function shotTreat(h) { await openTank(h, CM); }
-async function shotEquipment(h) { await openTank(h, PL); await scrollTo(h, await mark(h, "Equipment"), 14); }
+async function shotLivestock(h) { await openTank(h, BS); await only(h, { sect: "Livestock" }); }
+async function shotEquipment(h) { await openTank(h, BP); await only(h, { sect: "Equipment" }); }
 async function shotMoney(h) { await h.R("#moneyopen").click(); await h.wait(500); }
 
 // the home screen widget, drawn from the app's own widget rows (card.widgetRows(), what widget.json holds) with the
@@ -350,7 +449,7 @@ function frameHtml(caption, img) {
 
 // A shot taken on a real Android emulator (scripts/emulator/device_check.py, CI artifact "emulator-shots") replaces the
 // browser-made one when DEVICE_SHOTS names a folder holding raw/<file>: a 1080 px wide screen grab with no status bar,
-// laid out 412 x 817 dp like VIEW, framed the same way. Today that's the home screen widget (2-widget.png).
+// laid out 412 x 817 dp like VIEW, framed the same way. Today that's the home screen widget (3-widget.png).
 const DEVICE = process.env.DEVICE_SHOTS ? path.resolve(process.env.DEVICE_SHOTS) : "";
 const deviceRaw = (s) => { if (!DEVICE) return null; const f = path.join(DEVICE, "raw", s.file); return fs.existsSync(f) ? fs.readFileSync(f) : null; };
 
@@ -385,5 +484,5 @@ async function main() {
   } finally { await browser.close(); srv.close(); }
 }
 
-module.exports = { steps, openApp, serve, frameHtml, SHOTS, NOW, TZ, VIEW, FRAME, PHONE };
+module.exports = { steps, openApp, serve, frameHtml, SHOTS, PHOTOS, NOW, TZ, VIEW, FRAME, PHONE };
 if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });
