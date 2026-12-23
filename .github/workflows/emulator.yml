@@ -11,6 +11,11 @@ on:
     branches: [main]
     paths: [".github/workflows/emulator.yml", "scripts/emulator/**"]
   workflow_dispatch:
+    inputs:
+      print_shots:
+        description: "Also print the screenshots into the log as base64 (for a session that can read logs but not artifacts)"
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: read
@@ -79,6 +84,9 @@ jobs:
         with:
           name: emulator-shots
           path: emulator-shots
+      - name: Print the screenshots (asked for)
+        if: always() && inputs.print_shots
+        run: for f in emulator-shots/*.png emulator-shots/raw/*.png; do [ -f "$f" ] && { echo "SHOT-BEGIN $f"; base64 -w 0 "$f"; echo; echo "SHOT-END"; }; done; true
   store-shot:
     # frames the widget as it really looked on the emulator into the store screenshot (same phone and caption as the rest)
     needs: check
@@ -108,3 +116,6 @@ jobs:
         with:
           name: store-shot-widget
           path: store/screenshots/2-widget.png
+      - name: Print the store screenshot (asked for)
+        if: steps.raw.outputs.have == '1' && inputs.print_shots
+        run: echo "SHOT-BEGIN 2-widget.png"; base64 -w 0 store/screenshots/2-widget.png; echo; echo "SHOT-END"
