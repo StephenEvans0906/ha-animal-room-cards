@@ -25,16 +25,16 @@ const VIEW = { width: 412, height: Math.floor((PHONE.height - 2 * PHONE.bezel) /
 const FRAME = { width: 1080, height: 1920, capHeight: 280 };
 
 // One idea per shot, visuals first, nothing cut at the edges. Slots still waiting on features (see DECISIONS.md
-// 2026-12-23 "Store screenshots"): photos on the main page's tiles (shot 1 shows the tank page with its photo until then),
-// species info (shot 5 shows a water change until then) and calculators (shot 7 shows maintenance until then).
+// 2026-12-23 "Store screenshots"): photos on the main page's tiles (shot 1 shows the tank page with its photo until then).
+// shotQuick (a water change) and shotEquipment (maintenance) are kept for when the set changes again.
 const SHOTS = [
   { file: "1-tank.png", caption: "Every Tank, Its Whole Story", run: shotHero },
   { file: "2-share.png", caption: "Show Off Your Tank", run: shotShare },
   { file: "3-widget.png", caption: "Tick Off Today From Your Home Screen", run: shotWidget, device: true },
   { file: "4-water-insights.png", caption: "Spot Water Trouble Early", run: shotGraph },
-  { file: "5-water-change.png", caption: "Log A Water Change In One Tap", run: shotQuick },
+  { file: "5-species.png", caption: "Care Tips For Every Species", run: shotSpecies },
   { file: "6-livestock.png", caption: "Know What's In Every Tank", run: shotLivestock },
-  { file: "7-maintenance.png", caption: "Never Miss Maintenance", run: shotEquipment },
+  { file: "7-calculators.png", caption: "Water Change Math, Done For You", run: shotCalc },
   { file: "8-money.png", caption: "Know What The Hobby Costs", run: shotMoney },
 ];
 
@@ -368,6 +368,33 @@ async function shotGraph(h) { // the warning, the 💡 insight and a big nitrate
   await only(h, { sect: "Water Tests", drop: ".kv, .muted.small" });
 }
 async function shotLivestock(h) { await openTank(h, BS); await only(h, { sect: "Livestock" }); }
+// the Betta's care card under the tank's stock, its rows linked to the species guide (the Yes on each match, as a
+// person taps it); the Species Tips box is left out (it's about this tank's mix, not the species)
+async function shotSpecies(h) {
+  await openTank(h, BS); await h.R("#spreview").click(); await h.wait(500);
+  for (let i = 0; i < 10; i++) { const y = h.R("button").filter({ hasText: /^✓ Yes$/ }).first(); if (!(await y.count())) break; await y.click(); await h.wait(350); }
+  await h.R("[data-spinfo]").first().click(); await h.wait(500);
+  await only(h, { head: false, sect: "Livestock", drop: ".sptips" });
+  await h.page.evaluate(() => {
+    const m = document.querySelector("fish-room-card").shadowRoot.querySelector("#ov .modal"); m.querySelector(".mhead").style.display = "";
+    [...m.querySelectorAll(".lsrow")].slice(1).forEach((e) => { e.style.display = "none"; }); // the Betta row, then its card
+    m.querySelectorAll(".sect").forEach((e) => { e.style.display = "none"; }); // (the Livestock heading: the card fits whole)
+    document.getElementById("toast").classList.add("hidden"); // ("Linked To The Species Guide", from the taps)
+  });
+  await h.wait(200);
+}
+// Calculators opened from a tank (its volume filled in), on Water: a 30% change with nitrate at 40 ppm
+async function shotCalc(h) {
+  await openTank(h, BP); await h.R("[data-calc='']").click(); await h.wait(600);
+  await h.R("input[placeholder='e.g. 30']").fill("30"); await h.wait(500);
+  await h.page.evaluate(() => { // ends on the answer (Remove / Refill / Left In The Tank and its Dose link)
+    const R = document.querySelector("fish-room-card").shadowRoot, l = [...R.querySelectorAll("#ov .modal *")].find((e) => /^Two Changes In A Row$/.test(e.textContent.trim()));
+    if (!l) throw new Error("no Two Changes In A Row");
+    let e = l; while (e.parentElement && !e.parentElement.classList.contains("modal") && e.parentElement.children.length === 1) e = e.parentElement;
+    for (let n = e; n; n = n.nextElementSibling) n.style.display = "none";
+  });
+  await h.wait(200);
+}
 async function shotEquipment(h) { await openTank(h, BP); await only(h, { sect: "Equipment" }); }
 async function shotMoney(h) { await h.R("#moneyopen").click(); await h.wait(500); }
 

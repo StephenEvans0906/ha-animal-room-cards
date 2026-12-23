@@ -66,7 +66,7 @@ Made by a fish keeper with a room full of shrimp racks, for anyone with more tha
 ## Graphics In This Folder
 - icon-512.png (512×512, app icon)
 - feature-graphic.png (1024×500), rendered by `node scripts/feature-graphic.js` from `scripts/feature-graphic.html`; the previous one is kept as feature-graphic-old.png
-- Phone screenshots (1080×1920), in `store/screenshots/`: 1-tank, 2-share, 3-widget, 4-water-insights, 5-water-change, 6-livestock, 7-maintenance, 8-money (made by `node scripts/store-shots.js` with Stephen's own tank photos from store/photos; 3-widget is the real widget, captured on an Android emulator by the emulator workflow, see TESTING.md)
+- Phone screenshots (1080×1920), in `store/screenshots/`: 1-tank, 2-share, 3-widget, 4-water-insights, 5-species, 6-livestock, 7-calculators, 8-money (made by `node scripts/store-shots.js` with Stephen's own tank photos from store/photos; 3-widget is the real widget, captured on an Android emulator by the emulator workflow, see TESTING.md)
 
 ## Data Safety Form (Answers)
 Full answers, code evidence and the permission list: `docs/launch/data-safety.md` (re-derived 2026-12-23; answers unchanged).
