@@ -110,6 +110,7 @@ jobs:
         if: steps.raw.outputs.have == '1'
         run: |
           npm install --no-save playwright && npx playwright install --with-deps chromium
+          sudo apt-get install -y -qq fonts-inter > /dev/null  # the captions' font, as on the machine that made the other shots
           DEVICE_SHOTS=emulator-shots node scripts/store-shots.js 2
       - uses: actions/upload-artifact@v4
         if: steps.raw.outputs.have == '1'

@@ -530,7 +530,7 @@ def widget(today):
     expect(bool(wd.get("rows")), "Siphon wrote today's widget rows", f"rowsFor {wd.get('rowsFor')}, {len(wd.get('rows') or [])} rows, pro {wd.get('pro')}")
     sh("input keyevent 3")
     time.sleep(1)
-    adb("shell", "am", "start", "-n", f"{HOST_PKG}/.Home", "--ez", "rebind", "true", "--es", "clock", "10:00", check=False)
+    adb("shell", "am", "start", "-n", f"{HOST_PKG}/.Home", "--ez", "rebind", "true", "--es", "clock", "10:00", "--ei", "height", "350", check=False)
     title = wait_for("Today", 30, exact=True, tips=False)
     if not expect(title is not None, "the Siphon widget is on the home screen (header \"Today\")"):
         return False
@@ -548,7 +548,7 @@ def widget(today):
         time.sleep(1)
     shot("widget")
     expect(bool(rows) and not loading, "the widget's rows draw (not \"Loading…\")", f"{len(rows)} rows: " + " | ".join(t for t, _ in rows)[:160])
-    count = find(widget_nodes(), " Due")
+    count = next((n for t, n in widget_nodes() if re.search(r"\d+ Due\b", t) and not t.startswith("Tomorrow")), None)
     expect(count is not None, "the widget header counts what's due", count.text if count is not None else "")
     bad = [l for l in adb("logcat", "-d", check=False).splitlines() if INFLATE.search(l)]
     expect(not bad, "no RemoteViews / widget errors in the Android log", " / ".join(bad)[:300])

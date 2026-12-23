@@ -44,7 +44,7 @@ import java.util.Locale;
  *   provider  the widget's component; default: Siphon's SiphonWidget (the Today widget), else Siphon's first widget
  *   rebind    true: drop the bound widget and bind a new one (a fresh widget, as when a person adds it)
  *   clock     text for the big clock (default: the device time, HH:mm)
- *   height    widget height in dp (default 290)
+ *   height    widget height in dp (default 350: four rows, the header and the footer)
  * Every step is logged under the tag SiphonWidgetHost (BIND_OK / BIND_REFUSED / NO_PROVIDER / VIEW_OK).
  */
 public class Home extends Activity {
@@ -187,7 +187,7 @@ public class Home extends Activity {
     void build(Intent it) {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
         if (Build.VERSION.SDK_INT >= 28) getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-        int wDp = 412 - 28, hDp = it == null ? 290 : it.getIntExtra("height", 290);
+        int wDp = 412 - 28, hDp = it == null ? 350 : it.getIntExtra("height", 350);
         boolean rebind = it != null && it.getBooleanExtra("rebind", false);
 
         FrameLayout root = new FrameLayout(this);
