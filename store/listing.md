@@ -19,6 +19,7 @@ New to it? Set Up My First Tank takes about a minute, or explore a sample tank f
 For Every Tank
 • One-tap logs: water changes, feeding, filter cleans, trims and doses
 • Days since the last water change on every tank, with optional phone reminders when one is due (Siphon Pro)
+• Reminders you can act on (Siphon Pro): Log It or Snooze right from the notification
 • Water test results with targets, out-of-range warnings and a graph per value
 • Warnings when KH, pH or GH keeps falling, or pH or temperature swings between tests
 • Water insights (Siphon Pro): how fast nitrate builds after a water change, when it reaches your target, and how often to change water to stay under it
@@ -83,6 +84,6 @@ At least 12 testers opted in for 14 days in a row. Testers join the Google Group
 opt in with the link from Testing → Closed testing → Testers. Tester kit and 14-day plan: `docs/launch/testers.md`.
 
 ## Pending Features (Not In The Listing Yet)
-Other work in progress, to add to the description only once it is on `main` and in a Play build: actionable reminders
-(Pro) and calculators. (Shipped and in the description: Cloud Backup, the Next Up / Tank / Water Tests widgets, Share
-Tank, guided first tank with a sample tank, spreadsheet and app import, the species guide.) Suggested lines are in `docs/launch/checklist.md` (section E).
+Other work in progress, to add to the description only once it is on `main` and in a Play build: calculators.
+(Shipped and in the description: Cloud Backup, the Next Up / Tank / Water Tests widgets, Share Tank, guided first tank
+with a sample tank, spreadsheet and app import, the species guide, reminders with Log It / Snooze.) Suggested lines are in `docs/launch/checklist.md` (section E).

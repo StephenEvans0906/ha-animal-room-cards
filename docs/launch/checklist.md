@@ -71,7 +71,6 @@ Written 2026-12-23. Tick each box as you go. Steps already done are marked ✅.
 
 **When a pending feature ships** (only once it's on `main` and in the bundle you upload), add its line to the matching
 section of the full description:
-- Actionable reminders (Pro) → "For Every Tank": `• Reminders you can act on: mark it done or snooze it from the notification (Siphon Pro)`
 - Calculators → "For Every Tank": `• Calculators for tank volume, water changes and dosing` (name only the calculators that exist)
 Keep under 4,000 characters, and change only what the code backs.
 

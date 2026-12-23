@@ -1,7 +1,7 @@
 # Siphon: Data Safety Form (Re-Derived From The Code)
 
-Checked against `main` at `d13e783` (2026-12-23, includes Cloud Backup, the new widgets, Share Tank, the guided first tank,
-spreadsheet import and the species guide), the Play build (`build.json` stamped `store: "play"` by
+Checked against `main` at `044be2d` (2026-12-23, includes Cloud Backup, the new widgets, Share Tank, the guided first tank,
+spreadsheet import, the species guide and reminders with Log It / Snooze), the Play build (`build.json` stamped `store: "play"` by
 `.github/workflows/play.yml`). Google's rules were checked 2026-12-23 (see "Sources" at the end; `support.google.com`
 couldn't be opened from here, so the help-page wording is from Google search excerpts and `developer.android.com`).
 
@@ -38,7 +38,7 @@ billing system) collects needn't be declared.
 | Guided first tank, sample tank | Nothing. On the phone; the sample tank is kept out of Cloud Backup and the widgets | No | `cards/animal-room-cards.js` `_welcomeHtml`, `drivebackup.js` |
 | Restore / Import a backup | Reads a file the user picks (`<input type=file accept=application/json>`); nothing is sent | No | `app/www/index.html:151`, `app.js:448-470` |
 | Weekly automatic backup | Written to the app's own storage (`auto-backup.json`); leaves only if the user taps Share | No | `app.js:1396-1440` |
-| Phone Reminders (Pro) | Nothing. Local notifications scheduled on the phone (`@capacitor/local-notifications`, inexact) | No | `app.js:555-640` |
+| Phone Reminders (Pro), with Log It / Snooze / Open on each notification | Nothing. Notifications are scheduled on the phone by `AlarmManager` (exact only if Android already allows it; Siphon doesn't ask for the exact-alarm permission) and the buttons write to the app's own storage | No | `SiphonReminders.java:114-150`, `ReminderReceiver`, `ReminderBootReceiver` in `AndroidManifest.xml`; `app.js` |
 | Home screen widgets (Due Today, Next Up, Tank, Water Tests) | Nothing. The app writes `widget/widget.json` in its own storage; the widgets read it | No | `app.js` (`widget.json` v2), `SiphonWidget.java`, `SiphonNextUpWidget`, `SiphonTankWidget`, `SiphonWaterWidget` |
 | Cloud Backup (Pro): nightly and after changes, to Google Drive or a folder | Only to the one file or folder the user picks in Android's own picker (Storage Access Framework: `ACTION_CREATE_DOCUMENT` / `ACTION_OPEN_DOCUMENT` / `ACTION_OPEN_DOCUMENT_TREE`, with a persisted URI permission). No Google sign-in, no Drive API, no network code of Siphon's own; if the place is Google Drive, Drive's app uploads it to the user's own account | No. The user chooses the destination and the developer never receives it; Google's help says an app that lets users save to their own cloud storage and never itself collects the data needn't declare it | `SiphonBackupPlugin.java:38,65`, `SiphonBackupCore.java:43-49,425-447`, `app/www/drivebackup.js`; staged copy and folder permission excluded from Android backup (`data_extraction_rules.xml`) |
 | Copy text | Clipboard on the phone | No | `app.js:528` |
@@ -56,7 +56,6 @@ Pre-checked so the answer is ready the day they land. **Re-check each one agains
 
 | Feature | Expected answer | Changes the form if… |
 |---|---|---|
-| Actionable reminders (Pro): Done / Snooze buttons on the notification | No. Local notifications only | …it adds a server push (Firebase Cloud Messaging). It must not |
 | Calculators | No | …they fetch anything from the web |
 
 ## 3. The One Grey Area: Play Billing Library Logging
@@ -106,7 +105,7 @@ manifest with package `app.siphon.tanks`). Target SDK 37, min SDK 26.
 | `ACCESS_NETWORK_STATE` | Play Billing Library / datatransport | Billing and Google's logging check the connection before sending | Keep (comes with billing; normal permission, no prompt) |
 | `com.android.vending.BILLING` | App manifest and Billing Library | Siphon Pro purchase | Keep |
 | `POST_NOTIFICATIONS` | App manifest and local-notifications plugin | Phone Reminders (asked only when the user turns them on) | Keep |
-| `RECEIVE_BOOT_COMPLETED` | `@capacitor/local-notifications`, WorkManager | Puts scheduled reminders and the nightly Cloud Backup job back after the phone restarts | Keep |
+| `RECEIVE_BOOT_COMPLETED` | App manifest (`ReminderBootReceiver`), `@capacitor/local-notifications`, WorkManager | Puts scheduled reminders and the nightly Cloud Backup job back after the phone restarts | Keep |
 | `WAKE_LOCK` | `@capacitor/local-notifications`, WorkManager | Lets a reminder or the nightly backup run while the phone sleeps | Keep |
 | `FOREGROUND_SERVICE` | WorkManager 2.10.1 (`androidx.work:work-runtime`, added for Cloud Backup), with its `SystemForegroundService` | Only used by WorkManager when a worker calls `setForeground()`. `SiphonBackupWorker` never does | **Looks unnecessary**: see below |
 | `app.siphon.tanks.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | AndroidX Core (added to every modern app) | Protects the app's own internal broadcasts; not a user permission | Keep (automatic) |
@@ -130,7 +129,7 @@ permissions" task, do that removal rather than filling the declaration in.
 removing them would risk breaking purchases, so leave them.
 
 **Checked:** Cloud Backup uses the picker and added no storage permission. **Watch when the rest land:** actionable
-reminders must not add `USE_EXACT_ALARM` or a foreground service. Share Tank checked: it added no permission.
+reminders checked too: no `USE_EXACT_ALARM`, no foreground service, `SCHEDULE_EXACT_ALARM` still removed. Share Tank checked: it added no permission.
 Re-run the permission check (checklist C1) after they merge.
 
 ## Sources (Checked 2026-12-23)
