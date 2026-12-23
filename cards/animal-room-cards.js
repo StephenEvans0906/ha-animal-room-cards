@@ -1565,6 +1565,14 @@ class FishRoomCard extends RoomCardBase {
   // ✕ on Edit Tank or Edit Entry goes back to the popup it was opened from (tank or Money) (a note typed there stays, and is still guarded)
   _closeTo() {
     const s = this._state;
+    // Calculators opened from a tank's popup go back to it
+    if (s.modal === "calc" && s.calc && s.calc.from) {
+      const back = s.calc.from, form = s.calc.back; s.calc.from = null; s.calc.back = null; s.modal = null; s.open = this._model().tanks.some((x) => x.uid === back) ? back : null;
+      if (s.open && form && form.ev) { s.ev = form.ev; this._skipIds = F_NEW_EV; }
+      this._render();
+      if (s.open && form) for (const [id, v] of Object.entries(form.vals || {})) { const el = this.shadowRoot.getElementById(id); if (el) el.value = v; }
+      return true;
+    }
     if (s.editLog && ((s.open && !s.modal) || s.modal === "money" || s.modal === "search")) { s.editLog = null; this._render(); return true; }
     if (s.editing && !s.modal) { s.editing = null; this._render(); return true; }
     if (s.sharing && s.sharing === s.open && !s.modal) { s.sharing = null; this._render(); return true; } // Share Tank: back to its tank
@@ -2191,7 +2199,8 @@ class FishRoomCard extends RoomCardBase {
       if (!what) { if (amt) { this._refuse("A Dose Row Has An Amount But No Product"); return; } continue; }
       const a = readNum(amt, "amount", `Dose Amount For ${what}`); if (bad(a)) return;
       const ev = readNum(rv(row, "r-every"), "days", `Every (Days) For ${what}`); if (bad(ev)) return;
-      doses.push({ what, ...(a.v != null ? { amount: a.v } : {}), unit: rv(row, "r-unit"), ...(ev.v ? { every: ev.v } : {}) });
+      const was = (Array.isArray(rawT.doses) ? rawT.doses : []).find((x) => x && x.rate && nameKey(x.what) === nameKey(what)); // a rate saved by Calculators stays
+      doses.push({ what, ...(a.v != null ? { amount: a.v } : {}), unit: rv(row, "r-unit"), ...(ev.v ? { every: ev.v } : {}), ...(was ? { rate: was.rate } : {}) });
     }
     fields.doses = doses;
     // plants: the list as edited in the Plants section ("null": the tank has no list yet and none was made here)
@@ -3205,6 +3214,164 @@ class FishRoomCard extends RoomCardBase {
     try { await (copy ? copy(text) : navigator.clipboard.writeText(text)); this._toast(`✅ Copied ${name}`); }
     catch (e) { this._toast(`⚠️ Couldn't Copy: ${e.message || e}`); }
   }
+
+  // ---- Calculators (free): cards/calculators.js (window.ARC.CALC) draws the popup and does the sums; this block gives it
+  // the tanks, opens it (🧮 in the header, the links in a tank's popup) and saves what it works out. Tests: test320...329.
+  _calcOn() { return !!(window.ARC && window.ARC.CALC); }
+  // a tank's water: its Volume, else what its dimensions make (approx), in its volume unit
+  _calcVolOf(t) {
+    const unit = VOL_UNITS.includes(t.volumeUnit) ? t.volumeUnit : "gal", du = DIM_UNITS.includes(t.dimUnit) ? t.dimUnit : "in";
+    const dims = [t.dimL, t.dimW, t.dimH].every((x) => sizeNum(x) != null) ? { l: +t.dimL, w: +t.dimW, h: +t.dimH, u: du } : null;
+    if (sizeNum(t.volume) != null) return { vol: +t.volume, unit, approx: false, dims };
+    const c = calcVol(t.dimL, t.dimW, t.dimH, du, unit);
+    return { vol: c, unit, approx: c != null, dims };
+  }
+  _calcCtx() {
+    const s = this._state, C = window.ARC.CALC, c = s.calc || (s.calc = { tab: "wc", tank: "", v: {} });
+    const { tanks, logs } = this._model();
+    const list = tanks.filter((t) => !t.broken && t.id).map((t) => ({ uid: t.uid, id: t.id, name: t.name, archived: !!t.archived, doses: Array.isArray(t.doses) ? t.doses : [], ...this._calcVolOf(t) }));
+    if (c.tank && !list.some((x) => x.uid === c.tank)) c.tank = "";
+    // saved product rates (a Regular Dose saved from here keeps its rate), the picked tank's first, once each by name
+    const cur = list.find((x) => x.uid === c.tank), rates = [], seen = new Set();
+    for (const t of (cur ? [cur] : []).concat(list.filter((x) => x !== cur))) for (const d of t.doses) {
+      const r = d && d.rate, k = nameKey(d && d.what);
+      if (!k || seen.has(k) || !r || !(+r.amt > 0) || !(+r.per > 0) || !VOL_UNITS.includes(r.perUnit)) continue;
+      seen.add(k); rates.push({ what: txt(d.what), amt: +r.amt, unit: txt(r.unit), per: +r.per, perUnit: r.perUnit });
+    }
+    const names = [...new Set(list.flatMap((t) => t.doses.map((d) => txt(d.what))).concat(FERTS).filter(Boolean))];
+    const medNames = [...new Set(logs.filter((l) => l._d.type === "treat" && l._d.what).map((l) => txt(l._d.what)))];
+    const ctx = { tanks: list, v: c.v, tab: c.tab, tank: c.tank, convSide: c.side, rates, names, medNames, doseUnits: DOSE_UNITS, tu: TU };
+    const redraw = () => { this._skipIds = /^c[xu]_/; this._render(); };
+    ctx.hooks = {
+      save: (v) => { c.v = v; },
+      side: (x) => { c.side = x; },
+      tab: (k) => { c.tab = k; redraw(); },
+      tank: (uid) => { this._calcSetTank(uid); redraw(); },
+      shape: (k) => { c.v.cx_shape = k; redraw(); },
+      toDose: (amount, unit) => { Object.assign(c.v, { cx_dnew: String(amount), cx_dnewu: unit }); c.tab = "dose"; redraw(); },
+      rate: (i) => { const r = rates[i]; if (!r) return; Object.assign(c.v, { cx_dprod: r.what, cx_damt: String(r.amt), cx_dunit: r.unit, cx_dper: String(r.per), cx_dperu: r.perUnit }); redraw(); },
+      copy: (text) => this._copy({ name: text, text }),
+      saveDose: (u) => this._calcSaveDose(ctx, u),
+      saveVol: (u) => this._calcSaveVol(ctx, u),
+      treat: (u) => this._calcTreat(ctx, u),
+    };
+    return ctx;
+  }
+  // a tank picked: its volume (and dimensions) go in the boxes; No Tank keeps what's typed
+  _calcSetTank(uid) {
+    const c = this._state.calc; c.tank = uid || "";
+    const t = this._model().tanks.find((x) => x.uid === uid && !x.broken); if (!t) return;
+    const z = this._calcVolOf(t), C = window.ARC.CALC;
+    // amounts typed in another unit would be read in this tank's unit: they go (as do the last tank's measurements)
+    for (const [b, u] of [["cx_wcamt", "cx_wcamtu"], ["cx_dnew", "cx_dnewu"]]) if (c.v[u] && c.v[u] !== z.unit) c.v[b] = "";
+    c.autoVol = z.vol != null ? String(C.fixed(z.vol, 1)) : "";
+    Object.assign(c.v, { cx_vol: c.autoVol, cx_volu: z.unit, cx_wcamtu: z.unit, cx_dnewu: z.unit, cx_vou: z.unit });
+    if (z.dims) Object.assign(c.v, { cx_shape: "rect", cx_vl: String(z.dims.l), cx_vw: String(z.dims.w), cx_vh: String(z.dims.h), cx_vdu: z.dims.u });
+    else for (const k of ["cx_vl", "cx_vw", "cx_vh", "cx_vd", "cx_vb"]) c.v[k] = "";
+  }
+  // open on a tab; from a tank's popup (tankUid) it is filled in from that tank and ✕ goes back to it
+  _calcOpen(tab, tankUid, back) {
+    const s = this._state, c = s.calc || (s.calc = { tab: "wc", tank: "", v: {} });
+    if (tab) c.tab = tab;
+    c.from = tankUid || null; c.back = tankUid && back ? back : null;
+    if (tankUid) this._calcSetTank(tankUid);
+    // the same tank again: its volume is read afresh unless it was typed over (Edit Tank may have changed it)
+    else if (c.tank && c.v.cx_vol === c.autoVol) this._calcSetTank(c.tank);
+    else if (!c.tank && !c.picked) { const live = this._model().tanks.filter((t) => !t.archived && !t.broken && t.id); if (live.length === 1) this._calcSetTank(live[0].uid); }
+    c.picked = true;
+    Object.assign(s, { open: null, modal: "calc", editing: null, moving: null, editLog: null, confirmDel: null });
+    this._skipIds = /^c[xu]_/; this._render();
+  }
+  _calcBind() { if (this._state.modal === "calc" && this._calcCtxNow) window.ARC.CALC.bind(this.shadowRoot, this._calcCtxNow); }
+  // a dose as it can be measured and saved (as the popup shows it)
+  _calcRoundDose(v, unit) { return window.ARC.CALC.roundDose(v, unit); }
+  _calcFirstErr(u, ids) { const k = Object.keys(u.errs).find((id) => !ids || ids.some((x) => id === x || id.startsWith(x))); return k ? u.errs[k] : ""; }
+  // the picked tank as saved now (null with a refusal toast when none is picked or it can't be read)
+  _calcTank(ctx, what) {
+    const T = ctx.tanks.find((x) => x.uid === ctx.tank);
+    if (!T) { this._refuse(`Pick A Tank To ${what}`); return null; }
+    const it = this._items(F_TANKS).find((x) => x.uid === T.uid);
+    if (!it) { this._refuse("That Tank Is Gone"); return null; }
+    return { T, raw: parse(it.description) };
+  }
+  // a tank save with its own Undo (puts back exactly what this save changed, unless it was changed again since)
+  async _calcTankSave(T, changes, before, okMsg, undoName) {
+    const s = this._state; if (s.busy) { this._toast("⚠️ Still Saving. Try Again In A Moment"); return false; }
+    s.busy = "calc";
+    let res; try { res = await this._script("fish_tank_update", { tank: T.id, changes }); } catch (e) { res = { ok: false, error: e.message || String(e) }; } finally { s.busy = null; }
+    if (!res.ok) { this._toast(`⚠️ Not Saved: ${res.error}`); this._render(); return false; }
+    const gen = this._undoGen || 0;
+    let undoing = false;
+    const undo = async () => {
+      if (undoing) return; undoing = true;
+      if (gen !== (this._undoGen || 0)) { this._toast("⚠️ That Undo Is Out Of Date: The Data Was Replaced. Nothing Changed."); return; }
+      const now = parse((this._items(F_TANKS).find((x) => parse(x.description).id === T.id) || {}).description);
+      if (Object.keys(changes).some((k) => JSON.stringify(now[k] ?? "") !== JSON.stringify(changes[k] ?? ""))) { this._toast(`⚠️ Couldn't Undo: ${T.name} Changed Since`); return; }
+      const r = await this._script("fish_tank_update", { tank: T.id, changes: before }).catch((e) => ({ ok: false, error: e.message || String(e) }));
+      this._toast(r.ok ? `↩️ Undone: ${undoName} Put Back` : `⚠️ Couldn't Undo: ${r.error}`); this._render();
+    };
+    this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message: this._nice(okMsg), duration: 20000, action: { text: "Undo", action: undo } }, bubbles: true, composed: true }));
+    this._render();
+    return true;
+  }
+  async _calcSaveDose(ctx, u) {
+    const v = ctx.v || {}, what = String(v.cx_dprod || "").trim().replace(/\s+/g, " ");
+    const got = this._calcTank(ctx, "Save This Dose To"); if (!got) return;
+    const err = this._calcFirstErr(u, ["cx_vol", "cx_damt", "cx_dper"]); if (err) { this._refuse(err); return; }
+    if (!what) { this._refuse("Type The Product"); return; }
+    if (!u.rd.rate) { this._refuse("Enter The Dose And The Volume It's For"); return; }
+    if (u.rd.tankDose == null) { this._refuse("Enter The Water Volume"); return; }
+    const { T, raw } = got, rate = u.rd.rate, amount = this._calcRoundDose(u.rd.tankDose, rate.unit);
+    if (!(amount > 0)) { this._refuse(`Less Than 1 ${rate.unit.replace(/s$/, "")} For ${T.name}`); return; }
+    const old = Array.isArray(raw.doses) ? raw.doses : [];
+    const i = old.findIndex((d) => d && nameKey(d.what) === nameKey(what));
+    const row = { ...(i >= 0 ? old[i] : { what }), amount, unit: rate.unit, rate: { amt: rate.amt, unit: rate.unit, per: rate.per, perUnit: rate.perUnit } };
+    const doses = i >= 0 ? old.map((d, k) => (k === i ? row : d)) : old.concat([row]);
+    if (JSON.stringify(doses) === JSON.stringify(old)) { this._toast("No Changes"); return; }
+    const C = window.ARC.CALC, amt = C.withUnit(C.fmtDose(amount, rate.unit), rate.unit);
+    await this._calcTankSave(T, { doses }, { doses: old }, `✅ Saved To ${T.name}'s Doses: ${row.what} ${amt} (${C.withUnit(C.fmtQ(rate.amt), rate.unit)} Per ${C.fmtQ(rate.per)} ${rate.perUnit})${i >= 0 ? "" : " · New Regular Dose"}`, `${row.what} Dose`);
+  }
+  async _calcSaveVol(ctx, u) {
+    const got = this._calcTank(ctx, "Save This To"); if (!got) return;
+    const err = this._calcFirstErr(u, ["cx_vl", "cx_vw", "cx_vh", "cx_vd", "cx_vb"]); if (err) { this._refuse(err); return; }
+    if (u.rd.calcVol == null) { this._refuse("Enter Every Measurement"); return; }
+    const { T, raw } = got, C = window.ARC.CALC, vol = C.fixed(u.rd.calcVol, 1);
+    if (!(vol > 0)) { this._refuse("That Volume Rounds To 0"); return; }
+    const ch = { volume: vol, volumeUnit: u.rd.calcUnit };
+    // a rectangle's measurements go with it; a cylinder or bowfront has no L × W × H, so any older ones are cleared
+    if (u.rd.dims) Object.assign(ch, { dimL: u.rd.dims.l, dimW: u.rd.dims.w, dimH: u.rd.dims.h, dimUnit: u.rd.dims.u });
+    else Object.assign(ch, { dimL: "", dimW: "", dimH: "" });
+    ch.size = sizeText({ ...raw, ...ch });
+    const changed = Object.keys(ch).filter((k) => String(raw[k] ?? "") !== String(ch[k]));
+    if (!changed.length) { this._toast("No Changes"); return; }
+    const changes = {}, before = {};
+    for (const k of changed) { changes[k] = ch[k]; before[k] = raw[k] == null ? "" : raw[k]; }
+    const ok = await this._calcTankSave(T, changes, before, `✅ Saved To ${T.name}: ${ch.size}`, "Size");
+    if (ok) { Object.assign(this._state.calc.v, { cx_vol: String(vol), cx_volu: u.rd.calcUnit }); this._skipIds = /^c[xu]_/; this._render(); }
+  }
+  // Start Treatment: the tank's Log Something on Treatment, filled in from the calculator (nothing is logged until Log)
+  _calcTreat(ctx, u) {
+    const got = this._calcTank(ctx, "Start A Treatment On"); if (!got) return;
+    const err = this._calcFirstErr(u, ["cx_vol", "cx_mamt", "cx_mper", "cx_mdays", "cx_mevery"]); if (err) { this._refuse(err); return; }
+    const { T } = got, v = ctx.v || {}, s = this._state;
+    if (T.archived) { this._refuse(`${T.name} Is Archived`); return; }
+    const what = String(v.cx_mname || "").trim().replace(/\s+/g, " ");
+    const amount = u.rd.perDose != null ? this._calcRoundDose(u.rd.perDose, u.rd.unit) : null;
+    Object.assign(s, { modal: null, open: T.uid, ev: "treat", tDosed: null, whatSel: null, editing: null, moving: null, editLog: null, confirmDel: null });
+    s.calc.from = null;
+    this._skipIds = F_NEW_EV; this._render();
+    const r = this.shadowRoot, put = (id, x) => { const el = r.getElementById(id); if (el && x != null && x !== "") el.value = String(x); return !!el; };
+    put("f_what", what); put("f_days", u.rd.days); if (amount > 0) put("f_amount", amount);
+    // the course's reminders are daily: a dose every few days is said in the note (and the toast) so it isn't dosed daily
+    const every = u.rd.every > 1 ? u.rd.every : 0;
+    if (every) put("fnote", `Dose every ${every} days (${u.rd.doses} doses)`);
+    const us = r.getElementById("f_unit"); if (us && amount > 0 && [...us.options].some((o) => o.value === u.rd.unit)) us.value = u.rd.unit;
+    r.getElementById("ev")?.scrollIntoView({ block: "center" });
+    const C = window.ARC.CALC, small = u.rd.perDose > 0 && !(amount > 0);
+    if (!what && !u.rd.days && !(amount > 0)) { this._toast("💊 Treatment Form Opened. Not Logged Yet"); return; }
+    if (small) { this._toast(`⚠️ Filled In Without The Dose: Less Than 1 ${String(u.rd.unit).replace(/s$/, "")} For ${T.name}. Not Logged Yet`); return; }
+    this._toast(`💊 Filled In${what ? `: ${what}` : ""}${u.rd.days ? ` · ${u.rd.days} Day${u.rd.days === 1 ? "" : "s"}` : ""}${amount > 0 ? ` · ${C.withUnit(C.fmtDose(amount, u.rd.unit), u.rd.unit)}` : ""}${every ? ` · Every ${every} Days (In The Note)` : ""}. Not Logged Yet`);
+  }
   // one tank that can't be drawn must not stop the page
   _tile(t) {
     const cant = () => `<button class="tile st-none" data-open="${esc(t && t.uid)}"><div class="tname">${esc(t && t.name)}</div><div class="badge warn">⚠️ Can't Show This One</div></button>`;
@@ -3331,6 +3498,8 @@ class FishRoomCard extends RoomCardBase {
       modal = this._guideHtml();
     } else if (s.modal === "addtank") {
       modal = this._editTankHtml({ name: "", group: "Fish", wcDays: "", livestock: [], gear: [] }, true);
+    } else if (s.modal === "calc" && this._calcOn()) {
+      this._calcCtxNow = this._calcCtx(); modal = window.ARC.CALC.html(this._calcCtxNow); // Calculators (cards/calculators.js)
     } else if (s.modal === "rackwc") {
       modal = this._rackWcHtml(live.filter((x) => (x.group || "Other") === "Shrimp" && !x.planned));
     } else if (t && t.broken) {
@@ -3388,7 +3557,7 @@ class FishRoomCard extends RoomCardBase {
         + `<datalist id="whatlist">${(ev === "filter" ? t.gear.map((g) => g.name) : ev === "trim" ? actPl.map((p) => p.name) : ev === "dose" ? [...new Set(t.doses.map((d) => d.what).concat(FERTS))] : ev === "treat" ? [...new Set(t.logs.filter((l) => l._d.type === "treat" && l._d.what).map((l) => l._d.what))] : ev === "feed" ? [t.food].filter(Boolean) : lsNames).map((n) => `<option value="${esc(n)}">`).join("")}</datalist>`;
       const logFormHtml = `<select id="ev" aria-label="What To Log">${Object.keys(F_LABEL).map((k) => `<option value="${k}" ${k === ev ? "selected" : ""}>${F_LABEL[k]}</option>`).join("")}</select>
         ${fieldHtml}${ev === "treat" ? `<label class="chk"><input type="checkbox" id="f_tdosed" ${s.tDosed === false ? "" : "checked"}> <span id="f_tdosedl">✅ Dosed Today</span></label>` : ""}<label class="lf">${ev === "note" ? "Note" : "Note (Optional)"}<input id="fnote"${ev === "trim" ? ' placeholder="e.g. 20 stems, 10 sold"' : ""}></label><label class="lf">Date<input id="fdate" type="date" value="${todayStr()}"></label>
-        <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log</button>`;
+        <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log</button>${this._calcOn() && { wc: 1, dose: 1, treat: 1 }[ev] ? `<div style="text-align:center;margin-top:8px"><button class="link small" data-calc="${ev === "treat" ? "med" : ev}">🧮 ${ev === "wc" ? "Water Change" : ev === "dose" ? "Dose" : "Medication"} Calculator</button></div>` : ""}`;
       const presetName = (WPRESETS.find((x) => x[0] === t.waterPreset) || [])[1];
       const feedInfo = t.feedDays ? `Every ${t.feedDays} Day${t.feedDays === 1 ? "" : "s"}${t.food ? ` · ${t.food}` : ""}${t.fastDays.length ? ` · Fasting ${t.fastDays.join(", ")}` : ""}` : t.food ? `${t.food} (No Schedule)` : "";
       const info = [["Water Preset", presetName], ["Feeding", feedInfo], ["Regular Doses", t.doses.map((d) => `${d.what}${d.amount != null ? ` ${fmtNum(d.amount)}` : ""}${d.unit ? ` ${d.unit}` : ""}`).join(", ")], ["Stock Notes", t.stock], ["Equipment Notes", t.equipment], ["Lights", t.lights], [Array.isArray(t.plants2) ? "" : "Plants", Array.isArray(t.plants2) ? "" : t.plants], ["Line", t.line], ["Founders", t.founders], ["Water Changes", String(t.wcDays) === "0" ? "Only As Needed (No Schedule)" : `Every ${t.wcDays || 30} Days`]]
@@ -3485,7 +3654,7 @@ class FishRoomCard extends RoomCardBase {
         detailsTitle: "Tank Details",
         detailsHtml: info,
         // (an archived tank's one ♻️ Unarchive is the big one up top: the footer has none)
-        footerHtml: this._itemFooterHtml({ archived: t.archived, confirmKey: t.uid, extraHtml: !t.archived ? `<button class="link" id="movebtn">↪️ Move</button>` : "" }).replace(t.archived ? /<button class="link danger footarch" id="archbtn">[^<]*<\/button>/ : /^$/, ""),
+        footerHtml: this._itemFooterHtml({ archived: t.archived, confirmKey: t.uid, extraHtml: !t.archived ? `<button class="link" id="movebtn">↪️ Move</button>${this._calcOn() ? `<button class="link" data-calc="">🧮 Calculators</button>` : ""}` : "" }).replace(t.archived ? /<button class="link danger footarch" id="archbtn">[^<]*<\/button>/ : /^$/, ""),
       });
     }
     } catch (e) {
@@ -3498,7 +3667,7 @@ class FishRoomCard extends RoomCardBase {
         titleHtml: `🐟 ${esc(this._lbl("title", (this._config && this._config.title) || "Fish Room"))}`,
         summary: dueTxt || (tanks.length ? "All Tanks Current" : "Welcome"),
         subDef: tanks.length ? `${liveN} Tank${liveN === 1 ? "" : "s"}${planned.length ? ` + ${planned.length} Planned` : ""}` : "No Tanks Yet",
-        extraBtn: `<button class="primary alt" id="searchbtn" aria-label="Search">🔍</button><button class="primary alt" id="addtankbtn">${esc(this._lbl("addtank", "➕ Tank"))}</button>`,
+        extraBtn: `${this._calcOn() ? `<span style="display:flex;gap:8px;min-width:0"><button class="primary alt" id="searchbtn" aria-label="Search" style="flex:1 1 0">🔍</button><button class="primary alt" id="calcopen" aria-label="Calculators" style="flex:1 1 0">🧮</button></span>` : `<button class="primary alt" id="searchbtn" aria-label="Search">🔍</button>`}<button class="primary alt" id="addtankbtn">${esc(this._lbl("addtank", "➕ Tank"))}</button>`,
       }).replace(`<div class="big">📦 ${ordN} On Order`, `<div class="big"><button class="link hdord" id="ordersopen" aria-label="${ordN} On Order: Show Them">📦 ${ordN} On Order</button>`)}
       ${sampleBanner}
       ${this._askHtml("Log or ask anything…")}
@@ -3539,6 +3708,15 @@ class FishRoomCard extends RoomCardBase {
     r.getElementById("addtankbtn")?.addEventListener("click", () => { s.open = null; s.modal = this._atTankLimit() ? "prolimit" : "addtank"; s.wcPick = null; this._render(); });
     r.getElementById("getpro")?.addEventListener("click", () => this._getPro("tanks"));
     r.getElementById("searchbtn")?.addEventListener("click", () => { Object.assign(s, { open: null, modal: "search", q: "", editLog: null, confirmDel: null }); this._render(); });
+    // Calculators: 🧮 in the header, and the links in a tank's popup (filled in from that tank)
+    r.getElementById("calcopen")?.addEventListener("click", () => this._calcOpen(null, null));
+    r.querySelectorAll("[data-calc]").forEach((el) => el.addEventListener("click", () => {
+      // an open Edit Entry or Edit Tank asks first, as ✕ would; what's typed in Log Something comes back with the tank
+      if (s.editLog || s.editing) { if (!this._backdropClose("x")) return; }
+      const vals = {}; r.querySelectorAll("#ov input[id], #ov select[id]").forEach((x) => { if (/^(f_|fnote$|fdate$)/.test(x.id) && x.type !== "checkbox") vals[x.id] = x.value; });
+      this._calcOpen(el.dataset.calc, s.open, { ev: s.ev, vals });
+    }));
+    this._calcBind();
     if (s.modal === "search") {
       const q = r.getElementById("sq"), box = r.getElementById("sres");
       // the results follow the typing; once a search has taken long (a big log on a slow phone), they wait for a 120 ms pause
