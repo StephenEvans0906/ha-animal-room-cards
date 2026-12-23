@@ -37,6 +37,15 @@ const txt = (e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : "");
   const rr = [...ro.shadowRoot.querySelectorAll(".li.todo")];
   assert.deepStrictEqual(rr.map((r) => txt(r)), ["Later <b>Fri 12/25", "Now9 PM", "OldLate"]); assert.ok(!rr[0].hasAttribute("role") && !rr[0].querySelector("b,.box"));
 
+  // Terrarium theme: a leaf per finished to-do, a flower when all are done, animals react; no theme, no scene
+  assert.ok(!ro.shadowRoot.querySelector(".scene") && !ro.classList.contains("terrarium"));
+  fail = false; items = [{ uid: "a", summary: "A", status: "needs_action" }, { uid: "b", summary: "B", status: "completed" }];
+  const tr = w.document.createElement("home-card"); tr.setConfig({ theme: "terrarium", templates: {}, sections: [{ type: "todo", title: "L", icon: "mdi:sprout", entity: "todo.x" }] }); w.document.body.appendChild(tr); tr.hass = hass; await wait();
+  const pl = () => tr.shadowRoot.querySelectorAll(".plant .leaf").length; assert.ok(tr.classList.contains("terrarium")); assert.strictEqual(pl(), 1);
+  assert.ok(tr.shadowRoot.querySelector("h2 ha-icon[icon='mdi:sprout']"));
+  tr.shadowRoot.querySelector(".li.todo").click(); await wait(); assert.strictEqual(pl(), 3, "two leaves and a bloom");
+  for (const k of ["curled", "hop", "zap"]) { const pet = tr.shadowRoot.querySelector(`[data-pet="${k}"]`); pet.dispatchEvent(new w.Event("click", { bubbles: true })); assert.ok(pet.classList.contains(k), k); }
+
   // Budget: on Jan 1 the snapshot is still December's
   const st = (m) => ({ "sensor.budget_groceries": { state: "50", attributes: { spent: 5, cap: 10, left: 5, status: "Under Cap" } }, "sensor.budget_snapshot": { state: "2026-12-31T12:00:00Z", attributes: { data: { month: m } } } });
   const eye = async (m) => { const b = w.document.createElement("budget-card"); b.setConfig({}); w.document.body.appendChild(b); b.hass = { states: st(m), callWS: async () => ({ items: [] }) }; await wait(); return txt(b.shadowRoot); };
