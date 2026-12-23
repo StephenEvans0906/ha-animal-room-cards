@@ -153,7 +153,7 @@
       const maint = [];
       logs.forEach((l) => {
         if (l.type === "filter") maint.push({ date: l.date, kind: "Equipment", what: name(l, "Filter"), detail: str(l.act) || "Cleaned" });
-        else if (l.type === "trim") maint.push({ date: l.date, kind: "Plants", what: name(l, "Plants"), detail: "Trimmed" });
+        else if (l.type === "trim") maint.push({ date: l.date, kind: "Plants", what: str(l.what) && key(l.what) !== "plants" ? str(l.what) : "All Plants", detail: "Trimmed" });
         else if (l.type === "treat") maint.push({ date: l.date, kind: "Treatment", what: name(l, "Treatment"), detail: [num(l.days) ? `${num(l.days)}-Day Course` : "Course", num(l.amount) != null ? `${fmtV(num(l.amount))}${str(l.unit) ? " " + str(l.unit) : ""}` : ""].filter(Boolean).join(" · ") });
         else if (l.type === "note" && l.treatEnd) maint.push({ date: l.date, kind: "Treatment", what: str(l.note) || "Course Ended", detail: "" });
       });
@@ -165,12 +165,14 @@
       const inPh = (p) => !(num(p.at) > 0) || inP(localYmd(num(p.at)));
       const cover = photos.filter(inPh)[0] || photos[0] || null;
       const started = realDate(t.started) ? t.started : "";
+      // plants: the tank's plant list as it is today (names, title as saved)
+      const plants = (Array.isArray(t.plants) ? t.plants : []).map((x) => (typeof x === "string" ? { name: str(x) } : x && typeof x === "object" ? { name: str(x.name), added: realDate(x.added) ? x.added : "" } : null)).filter((x) => x && x.name);
       out.tanks.push({
         id: t.id, name: win(str(t.name)).trim() ? str(t.name) : "My Tank", group: str(t.group), style: str(t.style), size: str(t.size), started, archived: !!t.archived, volGal,
         days: started && started <= R.to && started <= today ? dayN(R.to < today ? R.to : today) - dayN(started) : null,
         wcN: wcs.length, gallons, wcDates: wcs.map((l) => ({ date: l.date, pct: num(l.pct) })), testN: tests.length, kindsN: kinds.size,
         birthsN: births.reduce((a, b) => a + (b.count || 1), 0), spent: spends.reduce((a, m) => a + num(m.price), 0), salesN: sales.length, salesSum: sales.reduce((a, m) => a + num(m.price), 0),
-        arrivals, births, losses, sold, stock, water, maint, doses: [...doseMap.values()], feeds: of("feed").length, feedLast: (of("feed").slice(-1)[0] || {}).date || "", notes,
+        arrivals, births, losses, sold, stock, plants, water, maint, doses: [...doseMap.values()], feeds: of("feed").length, feedLast: (of("feed").slice(-1)[0] || {}).date || "", notes,
         byCat: byCat(spends), cover, gallery: photos.filter(inPh).map((p) => ({ data: p.data, at: num(p.at), caption: "" }))
           .concat((Array.isArray(t.rowPhotos) ? t.rowPhotos : []).filter((p) => p && p.data && inPh(p)).map((p) => ({ data: p.data, at: num(p.at), caption: str(p.name) }))).slice(0, 12), // (12 a tank at most: the file stays a size a phone can share)
       });
@@ -359,6 +361,25 @@
       if (im) { const r = photo(im, ML, y, CW, Math.max(160, Math.min(room, 440)), { top: true, mat: true }); y = r.y + r.h + 24; }
       else { waves(ML, y, CW, 140); y += 164; }
       if (S.summary) summaryTiles(t);
+      if (S.livestock) livingHere(t);
+    };
+    // the cover's last part, in whatever room the photo and tiles left: who lives here and what grows, as flowing lines
+    // ("11 Ember Tetras · 8 Pygmy Corydoras"), cut with "+N More" when it doesn't fit; nothing when there's no room
+    const livingHere = (t) => {
+      const parts = [];
+      if (t.stock.length) parts.push({ title: "Living Here", items: t.stock.map((x) => (x.count != null ? `${fmtN(x.count)} ${x.name}` : x.name)) });
+      if (t.plants.length) parts.push({ title: "Growing Here", items: t.plants.map((x) => x.name) });
+      const size = 10.5, lh = size * 1.5;
+      for (const part of parts) {
+        let room = BOTTOM - y - 8 - 22; // the label above
+        const maxL = Math.floor(room / lh); if (maxL < 1) return;
+        let items = part.items.slice(), lines = wrap(items.join("  ·  "), size, false, CW), cut = 0;
+        while (lines.length > maxL && items.length > 1) { items.pop(); cut++; lines = wrap(`${items.join("  ·  ")}  ·  +${fmtN(cut)} More`, size, false, CW); }
+        if (lines.length > maxL) return;
+        y += 8; T(ML, y + 10, caps(part.title), 8.2, { bold: true, color: C.accent, ls: 0.9, raw: true }); y += 20;
+        lines.forEach((ln) => { T(ML, y + size * 0.95, ln, size, { raw: true }); y += lh; });
+        y += 6;
+      }
     };
     const summaryTiles = (t) => {
       const list = [];
@@ -373,19 +394,23 @@
 
     // does a tank have anything for its sections (with the Include toggles)? an empty section is left out, so a tank
     // with nothing at all gets one quiet line instead of a blank page
-    const hasBody = (t) => (S.livestock && (t.arrivals.length || t.births.length || t.stock.length || t.sold.length || (S.losses && t.losses.length)))
-      || (S.water && (t.water.length || t.wcDates.length)) || (S.maint && (t.maint.length || t.doses.length || t.feeds))
-      || (S.money && F.scope === "tank" && (t.byCat.length || t.salesSum)) || (S.photos && t.gallery.length) || (S.notes && t.notes.length);
+    const feedsN = (t) => (t.feeds >= 3 ? t.feeds : 0); // (a feeding or two logged is filler, not a record: left out)
+    const galleryN = (t) => t.gallery.filter((p) => !(S.cover && t.cover && p.data === t.cover.data)).length;
+    const hasBody = (t) => (S.livestock && (t.arrivals.length || t.births.length || t.stock.length || t.plants.length || t.sold.length || (S.losses && t.losses.length)))
+      || (S.water && (t.water.length || t.wcDates.length)) || (S.maint && (t.maint.length || t.doses.length || feedsN(t)))
+      || (S.money && F.scope === "tank" && (t.byCat.length || t.salesSum)) || (S.photos && galleryN(t)) || (S.notes && t.notes.length);
     const nothing = () => { y += 6; muted("Nothing Logged In This Period Yet"); };
     // -- one tank's sections --
     const tankBody = (t) => {
       if (!hasBody(t)) return nothing();
       const P = (x) => S[x];
       if (P("livestock")) {
-        const any = t.arrivals.length || t.births.length || t.stock.length || t.sold.length || (P("losses") && t.losses.length);
+        const any = t.arrivals.length || t.births.length || t.stock.length || t.plants.length || t.sold.length || (P("losses") && t.losses.length);
         if (any) sect("Livestock", 60); // (nothing at all: the section is left out)
         if (t.stock.length) table([{ label: "Animal", bold: true }, { label: "Count", w: 52, align: "right" }, { label: "Care", w: 236, drop: true }],
           t.stock.map((x) => [{ s: x.name, sub: x.care && x.care.sci ? x.care.sci : "" }, x.count != null ? fmtN(x.count) : "–", careText(x.care, F.tu)]), { title: "Current Stock", right: `As Of ${shortDate(F.today)}` });
+        if (t.plants.length) table([{ label: "Plant", bold: true }, { label: "Added", w: 110, align: "right", drop: true }],
+          t.plants.map((x) => [x.name, x.added ? shortDate(x.added) : "–"]), { title: "Plants", right: plural(t.plants.length, "Plant") });
         if (t.arrivals.length) table([{ label: "Date", w: 78 }, { label: "Animal", bold: true }, { label: "Count", w: 48, align: "right" }, { label: "From", w: 132, drop: true }, { label: "Price", w: 62, align: "right", drop: true }],
           t.arrivals.map((a) => [shortDate(a.date), a.what, a.count != null ? fmtN(a.count) : "–", a.from || "–", a.price != null ? money(a.price) : "–"]), { title: "Arrivals", right: plural(t.arrivals.length, "Entry", "Entries") });
         if (t.births.length) table([{ label: "Date", w: 78 }, { label: "Animal", bold: true }, { label: "Born", w: 60, align: "right" }],
@@ -396,6 +421,8 @@
         if (P("losses") && t.losses.length) table([{ label: "Date", w: 78 }, { label: "Animal", bold: true }, { label: "Count", w: 60, align: "right" }],
           t.losses.map((a) => [shortDate(a.date), a.what, a.count != null ? fmtN(a.count) : "1"]), { title: "In Memory" });
       }
+      // photos next: they're the part people look at first
+      if (P("photos") && galleryN(t)) gallery(t);
       if (P("water") && (t.water.length || t.wcDates.length)) { // (no tests and no water changes: the section is left out)
         // a value read the same at every test (ammonia 0 all year) is a line in the table, not a flat chart
         const steady = (p) => p.pts.length >= 2 && p.pts.every((q) => q.v === p.pts[0].v);
@@ -408,14 +435,15 @@
           // the key, once: what the shading and the dotted lines are
           add({ t: "rect", x: ML, y: y + 2, w: 14, h: 7, fill: C.band }); T(ML + 19, y + 8.6, "Target", 8, { color: C.soft });
           const kx = ML + 19 + width("Target", 8) + 16;
-          add({ t: "line", x1: kx, y1: y + 1, x2: kx, y2: y + 10, stroke: "#9DBFD3", lw: 0.8, dash: [1.5, 2] }); T(kx + 6, y + 8.6, "Water Change", 8, { color: C.soft });
-          const dx = kx + 6 + width("Water Change", 8) + 16;
+          const wcKey = charts.some((p) => WC_ON.has(p.k)) && t.wcDates.length;
+          if (wcKey) { add({ t: "line", x1: kx, y1: y + 1, x2: kx, y2: y + 10, stroke: "#9DBFD3", lw: 0.8, dash: [1.5, 2] }); T(kx + 6, y + 8.6, "Water Change", 8, { color: C.soft }); }
+          const dx = wcKey ? kx + 6 + width("Water Change", 8) + 16 : kx;
           add({ t: "circle", x: dx + 3, y: y + 5.5, r: 2, fill: C.accent }); T(dx + 10, y + 8.6, "Test Reading", 8, { color: C.soft });
           y += 20;
         }
         for (let i = 0; i < charts.length; i += 2) {
           need(gh + 14);
-          charts.slice(i, i + 2).forEach((p, j) => chart(add, T, p, t.wcDates.map((w) => w.date), F.R, ML + j * (gw + 18), y, gw, gh));
+          charts.slice(i, i + 2).forEach((p, j) => chart(add, T, p, WC_ON.has(p.k) ? t.wcDates.map((w) => w.date) : [], F.R, ML + j * (gw + 18), y, gw, gh));
           y += gh + 14;
         }
         if (single.length) {
@@ -426,16 +454,15 @@
         }
         heatmap(t);
       }
-      if (P("maint") && (t.maint.length || t.doses.length || t.feeds)) {
-        const extra = t.doses.length || t.feeds ? [1] : [];
-        const dz = [...t.doses.map((d) => [d.what, `${plural(d.n, "Dose")}`, shortDate(d.last)]), ...(t.feeds ? [["Feeding", plural(t.feeds, "Time"), shortDate(t.feedLast)]] : [])];
+      if (P("maint") && (t.maint.length || t.doses.length || feedsN(t))) {
+        const extra = t.doses.length || feedsN(t) ? [1] : [];
+        const dz = [...t.doses.map((d) => [d.what, `${plural(d.n, "Dose")}`, shortDate(d.last)]), ...(feedsN(t) ? [["Feeding", plural(t.feeds, "Time"), shortDate(t.feedLast)]] : [])];
         const dcols = [{ label: "What", bold: true }, { label: "Logged", w: 90, align: "right" }, { label: "Last", w: 110, align: "right", drop: true }];
         if (t.maint.length || extra.length) sect(t.maint.length ? "Maintenance And Treatments" : "Doses And Feeding", t.maint.length ? 50 : 46); // (nothing: left out)
         if (t.maint.length) table([{ label: "Date", w: 78 }, { label: "Kind", w: 82 }, { label: "What", bold: true }, { label: "Detail", w: 150 }], t.maint.map((m) => [shortDate(m.date), m.kind, m.what, m.detail || "–"]));
         if (dz.length) table(dcols, dz, t.maint.length ? { title: "Doses And Feeding" } : {});
       }
       if (P("money") && F.scope === "tank" && (t.byCat.length || t.salesSum)) moneySect(t.byCat, t.spent, t.salesSum, null);
-      if (P("photos") && t.gallery.length) gallery(t);
       if (P("notes") && t.notes.length) {
         sect("Notes", 40);
         t.notes.forEach((n) => { y += 2; need(30); T(ML, y + 9, caps(shortDate(n.date)), 7.6, { bold: true, color: C.accent, ls: 0.6, raw: true }); y += 14; para(n.text, { size: 10 }); y += 4; });
@@ -450,11 +477,13 @@
         return;
       }
       const pct = new Map(); t.wcDates.forEach((w) => pct.set(w.date, Math.max(pct.get(w.date) || 0, w.pct || 1)));
-      const y0 = +F.R.from.slice(0, 4), y1 = +F.R.to.slice(0, 4);
+      // (rows start at the month of the first water change, or the period's start if later: no half page of empty months)
+      const firstM = [...pct.keys()].sort()[0].slice(0, 8) + "01", from0 = firstM > F.R.from ? firstM : F.R.from;
+      const y0 = +from0.slice(0, 4), y1 = +F.R.to.slice(0, 4);
       const lab = 32, cw = (CW - lab) / 31, cs = cw - 2.2;
       const shade = (p) => (p > 50 ? C.accent : p > 25 ? "#4FB3A6" : "#A6D9CF");
       for (let yr = y1; yr >= y0; yr--) {
-        const months = []; for (let m = 0; m < 12; m++) { const first = `${yr}-${String(m + 1).padStart(2, "0")}-01`, lastD = ymd(dayN(m === 11 ? `${yr + 1}-01-01` : `${yr}-${String(m + 2).padStart(2, "0")}-01`) - 1); if (lastD >= F.R.from && first <= F.R.to) months.push(m); }
+        const months = []; for (let m = 0; m < 12; m++) { const first = `${yr}-${String(m + 1).padStart(2, "0")}-01`, lastD = ymd(dayN(m === 11 ? `${yr + 1}-01-01` : `${yr}-${String(m + 2).padStart(2, "0")}-01`) - 1); if (lastD >= from0 && first <= F.R.to) months.push(m); }
         const n = [...pct.keys()].filter((d) => d.startsWith(String(yr))).length;
         if (!months.length || (!n && y0 !== y1)) continue;
         sub(y0 === y1 ? "Water Change Calendar" : `Water Change Calendar · ${yr}`, 12 + months.length * cw + 22, plural(n, "Water Change"));
@@ -496,15 +525,20 @@
         byTank.filter((x) => x.spent || x.sales).map((x) => [x.name, money(x.spent), x.sales ? money(x.sales) : "–"]).concat([[{ s: "Total", bold: true }, { s: money(spent), bold: true }, { s: sales ? money(sales) : "–", bold: true }]]), { title: "By Tank" });
     };
     const gallery = (t) => {
-      const list = t.gallery.map((p) => ({ ...p, im: img(p.data) })).filter((p) => p.im);
+      // (the photo already big on the cover or the chapter page isn't shown again here)
+      const list = t.gallery.filter((p) => !(S.cover && t.cover && p.data === t.cover.data)).map((p) => ({ ...p, im: img(p.data) })).filter((p) => p.im);
       if (!list.length) return;
       // rows of two at one height, each as wide as its shape asks (so the row fills the page width); a last photo alone
       // is centred; nothing is cropped
       const gap = 12, maxH = 300;
-      const rowOf = (pair) => { const ar = pair.map((p) => p.im.w / p.im.h), h = Math.min(maxH, (CW - gap * (pair.length - 1)) / ar.reduce((a, b) => a + b, 0)); return { h, ws: ar.map((a) => a * h) }; };
-      sect("Photos", rowOf(list.slice(0, 2)).h + 22);
-      for (let i = 0; i < list.length; i += 2) {
-        const pair = list.slice(i, i + 2), R0 = rowOf(pair);
+      const rowOf = (pair) => { const ar = pair.map((p) => p.im.w / p.im.h), h = Math.min(pair.length === 1 ? 230 : maxH, (CW - gap * (pair.length - 1)) / ar.reduce((a, b) => a + b, 0)); return { h, ws: ar.map((a) => a * h) }; };
+      // (three photos or fewer: the first one gets a row of its own, bigger, so a short gallery isn't a strip on an empty page)
+      const groups = []; let k0 = 0;
+      if (list.length <= 3) { groups.push([list[0]]); k0 = 1; }
+      for (let i = k0; i < list.length; i += 2) groups.push(list.slice(i, i + 2));
+      sect("Photos", rowOf(groups[0]).h + 22);
+      for (const pair0 of groups) {
+        const pair = pair0, R0 = rowOf(pair);
         // (a row that would go to a new page by itself is drawn smaller to stay on this one, down to 140 pt high:
         // a page holding only a photo or two is mostly blank; still whole, never cropped)
         const room = BOTTOM - y - 22 - (pend ? (y > TOP + 2 ? 26 : 0) + 40 : 0);
@@ -627,6 +661,8 @@
   const niceStep = (span, n) => { const raw = span / Math.max(1, n), p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; };
   // One value over the period, as the card's own water graph draws it (testChartHtml): the target band shaded, water
   // changes as dashed lines, the readings as a line with dots. Month ticks along the bottom. Facts only: no verdicts.
+  // water changes are drawn only where they move the line (nitrate, phosphate, TDS); elsewhere they were clutter
+  const WC_ON = new Set(["no3", "po4", "tds"]);
   const chart = (add, T, p, wcDates, R, x, y, w, h) => {
     const pts = p.pts, title = 18, foot = 14, gx = x + 30, gy = y + title, gw = w - 34, gh = h - title - foot;
     const vals = pts.map((q) => q.v), lo = Math.min(...vals), hi = Math.max(...vals);

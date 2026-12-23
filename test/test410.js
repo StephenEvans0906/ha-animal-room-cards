@@ -43,7 +43,7 @@ const allText = (doc) => texts(doc).join(" | ");
   assert.strictEqual(J.careText(t.stock[0].care, "C"), "22.2–26.1°C · pH 6–7.5 · 1 in Adult · Peaceful · Groups Of 6+ · Omnivore", "°C phones see °C");
   assert.strictEqual(t.kindsN, 6, "species kept");
   assert.deepStrictEqual(t.water.map((p) => `${p.name}:${p.pts.length}`), ["Temp:19", "pH:19", "Ammonia:11", "Nitrite:11", "Nitrate:19", "GH:11", "KH:11"], "every value with readings, in the tank's order");
-  assert.deepStrictEqual(t.maint.map((m) => `${m.date} ${m.kind} ${m.what} ${m.detail}`), ["2026-05-02 Treatment Ich Medicine 10-Day Course · 5 mL", "2026-05-12 Treatment Finished Ich Medicine ", "2026-10-11 Equipment Heater Checked", "2026-11-24 Equipment Canister Filter Cleaned", "2026-12-11 Plants Plants Trimmed"]);
+  assert.deepStrictEqual(t.maint.map((m) => `${m.date} ${m.kind} ${m.what} ${m.detail}`), ["2026-05-02 Treatment Ich Medicine 10-Day Course · 5 mL", "2026-05-12 Treatment Finished Ich Medicine ", "2026-10-11 Equipment Heater Checked", "2026-11-24 Equipment Canister Filter Cleaned", "2026-12-11 Plants All Plants Trimmed"]);
   assert.deepStrictEqual(t.doses, [{ what: "Easy Green", n: 6, last: "2026-12-20" }]);
   assert.deepStrictEqual(t.notes.map((n) => n.date), ["2026-07-19", "2026-10-14"], "notes (a course's end note is in Maintenance)");
   assert.strictEqual(t.spent, 142); assert.deepStrictEqual(t.byCat, [{ cat: "Fish", v: 90 }, { cat: "Plants", v: 32 }, { cat: "Equipment", v: 20 }]); assert.strictEqual(t.salesSum, 30);
@@ -126,7 +126,7 @@ const allText = (doc) => texts(doc).join(" | ");
 {
   const doc = J.build(data({ tanks: [X.betta(), X.axolotl()] }), { period: "all", show: ALL });
   const imgs = doc.pages.flatMap((p) => p.ops.filter((o) => o.t === "img"));
-  assert.ok(imgs.length >= 6, "cover tiles, chapter photos, gallery");
+  assert.ok(imgs.length >= 5, "cover tiles, chapter photos, gallery (audit 2026-12-23: the gallery leaves out the photo already shown big on the chapter page)");
   for (const o of imgs) {
     const im = doc.images[o.id];
     assert.deepStrictEqual([o.sx, o.sy, o.sw, o.sh], [0, 0, im.w, im.h], "source rect = whole image");
