@@ -1,6 +1,6 @@
 # Playbook: bring the Reptile and Isopod HA pages up to Siphon's level
 
-**Now on:** Reptile: Phase R1 (R0 done) · Isopod: Phase I3
+**Now on:** Reptile: Phase R2 (R0–R1 done) · Isopod: Phase I3
 
 **Scope: everything, unattended.** Stephen asked for the full job, run in the background with no input from him:
 every item below is done, in order, to the end. Nothing here waits for him. Where a choice is needed, the playbook gives
@@ -113,15 +113,15 @@ Survey: `docs/playbook/reptile-survey.md`. Tests 200–249.
 - [x] Whole suite passes; dashboard Reptiles page checked after pinning. Update "Files you own" above and AGENTS.md.
 
 ### Phase R1: stop data loss and silent changes
-- [ ] Discard guard on Edit Animal, Purchase (incl. new animal), Sale, Edit Entry, log form, freezer forms.
-- [ ] Double-tap guard on Pulled / Fed / Refused, quick buttons, Weigh, Log, Bought, Recount (a double tap logs twice).
-- [ ] Keep the Undo toast after Weigh (the prey % toast replaces it); show prey % in the same toast.
-- [ ] Edit Entry: a select with no matching option no longer saves the first one (shed with no quality → "Clean";
+- [x] Discard guard on Edit Animal, Purchase (incl. new animal), Sale, Edit Entry, log form, freezer forms.
+- [x] Double-tap guard on Pulled / Fed / Refused, quick buttons, Weigh, Log, Bought, Recount (a double tap logs twice).
+- [x] Keep the Undo toast after Weigh (the prey % toast replaces it); show prey % in the same toast.
+- [x] Edit Entry: a select with no matching option no longer saves the first one (shed with no quality → "Clean";
   `reading` → "note"; expense → "Supplies"). Per-kind fields and required fields.
-- [ ] Shed quality and "No Feed Tracking" survive a redraw (SH `_restore` restores only `.value`).
-- [ ] Stale-edit refusal + changed-fields-only save on Edit Animal.
-- [ ] Bad-record guard on tiles, feeding list, freezer and log.
-- [ ] New animal + its expense saved together (or the animal removed if the expense fails), with one Undo.
+- [x] Shed quality and "No Feed Tracking" survive a redraw (SH `_restore` restores only `.value`).
+- [x] Stale-edit refusal + changed-fields-only save on Edit Animal.
+- [x] Bad-record guard on tiles, feeding list, freezer and log.
+- [x] New animal + its expense saved together (or the animal removed if the expense fails), with one Undo.
 
 ### Phase R2: input rules
 - [ ] `_rules()` + `readNum`/`readDate` for weight, prey g, freezer qty/price, feed days, prey %, price, acquired,

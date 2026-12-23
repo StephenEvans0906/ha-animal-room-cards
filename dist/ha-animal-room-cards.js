@@ -7569,19 +7569,52 @@ const R_DISPLAY = window.ARC.DISPLAY_NAMES;
 const R_LINK_ALIASES = { snakey: "gtp", betty: "carpet", loki: "bp_jennie", kyle: "cham", zachary_s_ball: "bp", liam_s_ball: "bp_liam2", cal_king: "calking" };
 const rSlug = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
 const fmtSigned = (n) => (n < 0 ? `−${fmtMoney(Math.abs(n))}` : fmtMoney(n));
+// Bad-record guard: records are cleaned on the way in, so one odd record (a number where text belongs, a description
+// that isn't an object) can't stop the page; anything still failing shows as "⚠️ Can't Show This Record".
+const rTxt = (v) => (typeof v === "string" ? v : typeof v === "number" && isFinite(v) ? String(v) : "");
+const rNum = (v) => (v == null || v === "" || typeof v === "object" || typeof v === "boolean" || !isFinite(+v) ? null : +v);
+const R_TEXT = ["species", "sex", "prey", "freezerItem", "tempDay", "tempNight", "humidity", "enclosure", "morph", "hets", "lineage", "source", "acquired", "notes", "haTemp", "haRh"];
+const R_BROKEN = "⚠️ Can't Show This Record";
+const cleanAnimal = (raw, it) => {
+  const a = raw && typeof raw === "object" && !Array.isArray(raw) ? { ...raw } : {};
+  R_TEXT.forEach((k) => { if (k in a) a[k] = rTxt(a[k]); });
+  a.id = rTxt(a.id) || `uid:${(it && it.uid) || ""}`;
+  if ("feedDays" in a) { const n = rNum(a.feedDays); a.feedDays = n != null && n > 0 && n <= 3650 ? Math.round(n) : ""; }
+  if ("preyPct" in a && !(Array.isArray(a.preyPct) && a.preyPct.length === 2 && a.preyPct.every((x) => rNum(x) != null))) delete a.preyPct;
+  else if (Array.isArray(a.preyPct)) a.preyPct = a.preyPct.map(Number);
+  if (a.price != null && typeof a.price === "object") a.price = "";
+  a.archived = !!a.archived; a.noFeedTracking = !!a.noFeedTracking;
+  return a;
+};
+const cleanRLog = (raw) => {
+  const d = raw && typeof raw === "object" && !Array.isArray(raw) ? { ...raw } : {};
+  d.type = rTxt(d.type) || "note";
+  d.date = realDate(d.date) ? d.date : "";
+  const sk = rNum(d.sortKey); d.sortKey = sk != null ? sk : d.date ? dnum(d.date) : 0;
+  ["grams", "preyG", "qty", "price", "count", "fee"].forEach((k) => { if (k in d && d[k] !== "" && rNum(d[k]) == null) delete d[k]; });
+  ["animalId", "item", "kind", "freezerItem", "prey", "quality", "what", "cat", "buyer", "note"].forEach((k) => { if (k in d && d[k] != null && typeof d[k] !== "string") d[k] = rTxt(d[k]); });
+  return d;
+};
 
 class ReptileRoomCard extends RoomCardBase {
   constructor() { super(); this.LISTS = [R_ANIMALS, R_LOG, R_FREEZER, "todo.reptile_briefing"]; this.SETTINGS_LIST = "todo.reptile_briefing"; this.PAGE = "reptile"; this.ACCENTS = { amber: "#e39b3f", jade: "#4fb38a", crimson: "#d0574b", violet: "#9b7be0", slate: "#8aa0b4" }; this._wantsLive = true; this.THEME = R_THEME; }
 
   _model() {
-    const logs = this._items(R_LOG).map((l) => ({ ...l, _d: parse(l.description) })).sort((a, b) => (a._d.sortKey || 0) - (b._d.sortKey || 0));
-    const freezer = this._items(R_FREEZER).map((f) => ({ ...parse(f.description), uid: f.uid }));
+    const logs = this._items(R_LOG).map((l) => ({ ...l, _d: cleanRLog(parse(l.description)) })).sort((a, b) => (a._d.sortKey || 0) - (b._d.sortKey || 0));
+    const freezer = this._items(R_FREEZER).map((f) => { const d = parse(f.description); return { ...(d && typeof d === "object" && !Array.isArray(d) ? d : {}), uid: f.uid }; }).map((f) => ({ ...f, id: rTxt(f.id) || `uid:${f.uid}`, name: rTxt(f.name) || rTxt(f.id) || "?", vendor: rTxt(f.vendor), plural: rTxt(f.plural) }));
     const today = todayStr();
     const fsSt = this._hass && !this._hass.local && this._hass.states ? this._hass.states[R_SCHEDULE] : null;
     const fsDue = fsSt && fsSt.attributes && fsSt.attributes.today === today && Array.isArray(fsSt.attributes.animals)
       ? Object.fromEntries(fsSt.attributes.animals.filter((x) => x && x.id && x.due).map((x) => [x.id, x.due])) : null;
-    const animals = this._items(R_ANIMALS).map((it) => {
-      const a = parse(it.description); a.realName = it.summary; a.name = R_DISPLAY[a.id] || it.summary; a.uid = it.uid;
+    const animals = this._items(R_ANIMALS).map((it) => { try { return this._animalModel(it, logs, freezer, fsDue, today); } catch (e) {
+      const raw = parse(it.description) || {};
+      return { id: rTxt(raw.id) || `uid:${it.uid}`, uid: it.uid, realName: rTxt(it.summary), name: rTxt(it.summary) || "?", archived: !!raw.archived, broken: true, logs: [], weights: [], alerts: [], status: "none", statusText: R_BROKEN };
+    } });
+    return this._modelRest(animals, logs, freezer);
+  }
+  _animalModel(it, logs, freezer, fsDue, today) {
+    {
+      const a = cleanAnimal(parse(it.description), it); a.realName = rTxt(it.summary); a.name = R_DISPLAY[a.id] || a.realName; a.uid = it.uid;
       const mine = logs.filter((l) => l._d.animalId === a.id);
       const last = (t) => { for (let i = mine.length - 1; i >= 0; i--) if (t.includes(mine[i]._d.type)) return mine[i]; return null; };
       const lastOffer = last(["feed", "refuse"]), lastFeed = last(["feed"]), lastBlue = last(["blue"]), lastShed = last(["shed"]);
@@ -7619,7 +7652,10 @@ class ReptileRoomCard extends RoomCardBase {
       const fi = freezer.find((f) => f.id === a.freezerItem);
       const costMo = fi && fi.unitCost && a.feedDays && !a.noFeedTracking && !a.archived ? (+fi.unitCost * 30.4) / +a.feedDays : null;
       return { ...a, logs: mine, lastFeed, lastShed, lastOffer, weights, due, status, statusText, alerts, streak, noHandle, preyChk, costMo, costItem: fi };
-    });
+    }
+  }
+  _modelRest(animals, logs, freezer) {
+    {
     // freezer counts
     const fz = freezer.filter((f) => !f.unused).map((f) => {
       const flogs = logs.filter((l) => l._d.type === "freezer" && l._d.item === f.id);
@@ -7737,6 +7773,7 @@ class ReptileRoomCard extends RoomCardBase {
     const showUnalloc = Math.abs(unalloc) > 0.01;
     const byAnimal = { animalRows, general: shownGeneral, generalSales, inFreezer: shownInFreezer, unalloc, showUnalloc, allSpent };
     return { animals, logs, fz, costMo, spend, byAnimal };
+    }
   }
 
   // ---- log display & editing ----
@@ -7746,8 +7783,12 @@ class ReptileRoomCard extends RoomCardBase {
     const raw = Number(qty) !== 1 && fi.plural ? fi.plural : fi.name;
     return raw ? rTitleCase(raw) : (itemId || "");
   }
-  _formatLog(l, opts) {
-    const d = l._d || parse(l.description);
+  _fzRowHtml(f) {
+    return `<div class="fz ${f.low ? "low" : ""}"><div><b>${esc(f.name)}</b>${f.old ? ` <span class="badge warn">Old</span>` : ""}<div class="muted small">${f.source === "order" ? `📦 ${esc(f.vendor || "Ordered")}` : `🏪 ${esc(f.vendor || "Shop")}`} · ${f.eaters.map((a) => esc(a.name)).join(", ") || (f.leaving && f.leaving.length ? `${f.leaving.map((a) => esc(a.name)).join(", ")} stepping up off this size` : "No animal on this size")}${f.coming && f.coming.length ? ` · ⬆️ ${f.coming.map((a) => esc(a.name)).join(", ")} stepping up` : ""}</div></div>
+      <div class="fzn">${f.count}${f.unitCost ? `<div class="muted small">${"$"}${(+f.unitCost).toFixed(2)} ea</div>` : ""}${f.weeks != null ? `<div class="muted small">${f.weeks >= 52 ? "1 yr+" : `${Math.floor(f.weeks)} wk`}</div>` : ""}</div></div>`;
+  }
+  _formatLog0(l, opts) {
+    const d = l._d || cleanRLog(parse(l.description));
     if (d.type === "freezer") {
       const verb = d.kind === "count" ? "Recount" : d.kind === "pull" ? "Pulled" : "Bought";
       const qty = d.qty ?? 0;
@@ -7809,11 +7850,11 @@ class ReptileRoomCard extends RoomCardBase {
     f.push(["note", "Note"]);
     return f;
   }
-  _editOptions(k) {
-    if (k === "type") return R_FORM.map((t) => [t, R_LABEL[t]]);
-    if (k === "cat") return [...new Set(R_CATS.concat(R_SALE_CATS))].map((c) => [c, c]);
+  _editOptions(k, d) {
+    if (k === "type") return (R_FORM.includes(d && d.type) || !(d && d.type) ? [] : [[d.type, R_LABEL[d.type] || rTitleCase(d.type)]]).concat(R_FORM.map((t) => [t, R_LABEL[t]]));
+    if (k === "cat") { const cs = [...new Set(R_CATS.concat(R_SALE_CATS))]; return (d && d.cat && !cs.includes(d.cat) ? [[d.cat, d.cat]] : []).concat(d && d.cat ? [] : [["", "Not Recorded"]], cs.map((c) => [c, c])); }
     if (k === "animalId") return [["", "General (no animal)"]].concat(this._items(R_ANIMALS).map((x) => [parse(x.description).id, x.summary]));
-    if (k === "quality") return [["clean", "Clean"], ["sections", "In sections"], ["retained", "Retained"]];
+    if (k === "quality") { const q = [["clean", "Clean"], ["sections", "In Sections"], ["retained", "Retained"]]; return (d && d.quality ? (q.some((x) => x[0] === d.quality) ? [] : [[d.quality, d.quality]]) : [["", "Not Recorded"]]).concat(q); }
     if (k === "freezerItem") return [["", "Live / shop (not my freezer)"]].concat(this._items(R_FREEZER).map((f) => parse(f.description)).map((f) => [f.id, `Freezer: ${f.name}`]));
     return [];
   }
@@ -7906,16 +7947,26 @@ class ReptileRoomCard extends RoomCardBase {
         if (this._items(R_ANIMALS).some((x) => x.summary.toLowerCase() === what.toLowerCase())) { this._toast(`${what} is already in the room`); return; }
         const ch = { acquired: date || todayStr(), price };
         if (species) ch.species = species; if (sex) ch.sex = sex; if (note) ch.source = note;
+        if (s.busy) return;
         s.busy = "buy"; this._render();
         const res = await this._script("reptile_update", { animal: what, changes: ch, add: true });
-        s.busy = null;
-        if (!res.ok) { this._toast(`⚠️ Not Added: ${res.error}`); this._render(); return; }
+        if (!res.ok) { s.busy = null; this._toast(`⚠️ Not Added: ${res.error}`); this._render(); return; }
+        // the animal and its purchase go together: a purchase that doesn't save takes the animal back out
+        let expId = null;
         if (price > 0) {
           const e = { type: "expense", what: `Bought ${what}${ch.species ? ` (${ch.species.split("(")[0].trim()})` : ""}`, price, cat: "Animal", animal: what };
           if (note) e.note = note; if (date && date !== todayStr()) e.date = date;
           const lr = await this._script("reptile_log", e);
-          this._toast(lr.ok ? `✅ Added ${what} and logged ${fmtMoney(price)}. Open ${what} to set feeding details.` : `⚠️ Added ${what}, but the purchase didn't log: ${lr.error}`);
-        } else this._toast(`✅ Added ${what}. Open it to set feeding details.`);
+          if (!lr.ok) {
+            let back = false; try { back = await this._removeAnimalNamed(what); } catch (err) { back = false; }
+            s.busy = null;
+            this._toast(back ? `⚠️ Not Added: The Purchase Didn't Save (${lr.error}). Nothing Changed.` : `⚠️ Added ${what}, But The Purchase Didn't Save (${lr.error}) And ${what} Couldn't Be Taken Back Out`);
+            this._render(); return;
+          }
+          expId = lr.id || null;
+        }
+        s.busy = null;
+        this._toastUndoAnimal(price > 0 ? `✅ Added ${what} And Logged ${fmtMoney(price)}. Open ${what} To Set Feeding Details.` : `✅ Added ${what}. Open It To Set Feeding Details.`, what, expId);
         s.modal = null; s.bcat = null; this._render();
       },
     };
@@ -7970,6 +8021,125 @@ class ReptileRoomCard extends RoomCardBase {
     history.replaceState(history.state, "", url.pathname + url.search + url.hash);
   }
 
+  // ---- guards (Phase R1) ----
+  // An Undo belongs to the save it was offered on; the double-tap guard re-offers it
+  _toastUndo(message, eid, id, more) { this._lastUndo = { m: message, eid, id, more, at: Date.now() }; super._toastUndo(message, eid, id, more); }
+  _undo(...a) { this._lastTap = null; this._lastUndo = null; return super._undo(...a); }
+  // a button tapped again within 1.5 s of its own save is a double tap: the toast already confirmed it; a tap while a save
+  // is still running is dropped. sig: what the form holds (a form filled in again is a new entry, not a double tap).
+  _once(key, fn, sig) {
+    return async () => {
+      if (this._state.busy) return;
+      const L = this._lastTap;
+      if (this._tapTrusted && L && L.k === key && L.warned && Date.now() - L.warned < 500 && (!sig || L.sig === sig())) return;
+      if (L && L.k === key && !L.warned && Date.now() - L.at < 1500 && (!sig || L.sig === sig())) {
+        this._lastTap = { k: key, warned: Date.now(), sig: L.sig }; const U = this._lastUndo;
+        if (U && U.at >= L.at - 5000) super._toastUndo(`Already Saved: ${U.m.replace(/^✅ /, "")}. Tap Again To Save Another`, U.eid, U.id, U.more);
+        else this._toast("Just Saved That. Tap Again To Save Another");
+        return;
+      }
+      if (await fn()) this._lastTap = { k: key, at: Date.now(), sig: sig ? sig() : null };
+    };
+  }
+  // while a save runs, every button that saves is disabled where it is (no redraw before the save)
+  _busyMark() {
+    const r = this.shadowRoot; if (!r) return false;
+    r.querySelectorAll("[data-q], [data-sq], [data-shed], #wbtn, #logbtn, [data-flpull], [data-flfed], [data-flref], #fzbuy, #fzcount, #edsave, #bsave, #ssave").forEach((b) => { b.disabled = true; });
+    return true;
+  }
+  // Discard guard: Edit Animal, Add Animal, Purchase, Sale, Edit Entry, the Freezer form and the animal popup's typed
+  // Log / Weigh boxes. A tap outside, ✕ or Back asks first; a second one within 5 s discards. Cancel discards at once.
+  _formKey() {
+    const s = this._state, r = this.shadowRoot;
+    if (s.editLog) return `le:${s.editLog}`;
+    if (s.modal === "addanimal") return "new";
+    if (s.modal === "buy" || s.modal === "sale") return s.modal;
+    if (s.modal === "freezer") return "fz";
+    if (s.modal) return null;
+    if (s.editing) return `ed:${s.editing}`;
+    if (s.open && r.getElementById("fnote")) return `an:${s.open}`;
+    return null;
+  }
+  _edSig() {
+    const m = this.shadowRoot.querySelector(".modal"); if (!m) return "";
+    // the animal popup and the Freezer form: only what is typed counts (their pickers and the date aren't an edit)
+    if (/^(an:|fz$)/.test(String(this._edKey || ""))) return [...m.querySelectorAll("input, textarea")].filter((el) => !["date", "hidden", "checkbox", "radio", "button"].includes(el.type)).map((el) => el.value.trim()).filter(Boolean).join("\u0001");
+    return JSON.stringify([...m.querySelectorAll("input, textarea, select")].map((el) => (el.type === "checkbox" ? el.checked : el.value)));
+  }
+  // the animal record as it was when Edit Animal opened (a save refuses when it changed underneath)
+  _formBase() {
+    const k = String(this._edKey || ""); if (!k.startsWith("ed:")) return null;
+    const it = this._items(R_ANIMALS).find((x) => x.uid === k.slice(3));
+    return it ? { summary: it.summary, description: it.description } : null;
+  }
+  _edPut() {
+    const was = this._edKey;
+    this._edKey = this._formKey();
+    if (this._edKey !== was) { this._edClean = this._edKey ? (/^(an:|fz$)/.test(this._edKey) ? "" : this._edSig()) : null; this._discardAt = 0; this._edBase = this._formBase(); }
+  }
+  _backdropClose(how) {
+    if (!this._edKey || this._edSig() === this._edClean) return true;
+    if (this._tapTrusted && this._discardAt && Date.now() - this._discardAt < 500) return false;
+    if (this._discardAt && Date.now() - this._discardAt < 5000) { this._discardAt = 0; this._toast("Discarded Changes"); return true; }
+    this._discardAt = Date.now();
+    this._toast(how === "outside" ? "⚠️ Not Saved Yet. Tap Outside Again To Discard" : "⚠️ Not Saved Yet. Tap Again To Discard");
+    return false;
+  }
+  _cancelOk() {
+    if (this._viaBack) return this._backdropClose("x");
+    if (this._edKey && this._edSig() !== this._edClean) this._toast("Discarded Changes");
+    return true;
+  }
+  // ✕ on Edit Entry or Edit Animal goes back one layer (to the animal popup or Money)
+  _closeTo() {
+    const s = this._state;
+    if (s.editLog && ((s.open && !s.modal) || s.modal === "money" || s.modal === "freezer")) { s.editLog = null; s.confirmDel = null; this._render(); return true; }
+    if (s.editing && !s.modal) { s.editing = null; this._render(); return true; }
+    return false;
+  }
+  _viewKey() { const s = this._state; return [s.open, s.modal, s.editing, s.editLog].map((x) => x || "").join("|"); }
+  // the shed quality picked in the Log form stays across a redraw
+  _keepSelect(id) { return id === "fq"; }
+  // tick boxes (No Feed Tracking) are kept across a redraw of the same form too
+  _snapshot() {
+    const snap = super._snapshot(); snap.checks = {};
+    this.shadowRoot.querySelectorAll("input[type=checkbox][id]").forEach((el) => { snap.checks[el.id] = el.checked; });
+    return snap;
+  }
+  _restore(snap) {
+    const same = this._viewKey() === this._lastView;
+    super._restore(snap);
+    if (same && snap.checks) Object.entries(snap.checks).forEach(([id, v]) => { const el = this.shadowRoot.getElementById(id); if (el && el.type === "checkbox") el.checked = v; });
+  }
+  // Edit Entry: what an entry can't lose, and a select that never silently picks its first option
+  _editRequired(d) { return ({ weight: ["grams"], expense: ["what", "price"], sale: ["price"], freezer: ["qty"], note: ["note"] }[d.type] || []); }
+  _editCheck(d, old) {
+    if (d.type !== old.type) {
+      const L = { grams: "Body Grams", note: "Note" };
+      const miss = this._editRequired(d).find((k) => d[k] == null || d[k] === "");
+      if (miss) return `⚠️ ${R_LABEL[d.type] || d.type} Needs ${L[miss] || miss}: Log It As A New Entry`;
+    }
+    return "";
+  }
+  _formatLog(l, opts) { try { return this._formatLog0(l, opts); } catch (e) { return String((l && l.summary) || R_BROKEN); } }
+  // a new animal and its purchase are saved together: one Undo takes both back
+  async _removeAnimalNamed(name) {
+    const it = this._items(R_ANIMALS).find((x) => x.summary === name);
+    if (!it) return false;
+    await this._hass.callService("todo", "remove_item", { entity_id: R_ANIMALS, item: it.uid });
+    return true;
+  }
+  _toastUndoAnimal(message, name, expenseId) {
+    const gen = this._undoGen || 0;
+    const act = async () => {
+      if (gen !== (this._undoGen || 0)) { this._toast("⚠️ That Undo Is Out Of Date: The Data Was Replaced. Nothing Changed."); return; }
+      if (expenseId) { const u = await this._undoQuiet(R_LOG, expenseId); if (u.error || u.pending) { this._toast(`⚠️ Couldn't Undo: ${u.error || "The Purchase Entry Wasn't Found"}`); return; } }
+      try { const gone = await this._removeAnimalNamed(name); this._toast(gone ? `↩️ Undone: Added ${name}${expenseId ? " And Its Purchase" : ""}` : `⚠️ ${name} Was Already Removed`); } catch (e) { this._toast(`⚠️ Couldn't Remove ${name}: ${e.message || e}`); }
+      this._render();
+    };
+    this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message, duration: 20000, action: { text: "Undo", action: act } }, bubbles: true, composed: true }));
+  }
+
   _render() {
     if (!this.shadowRoot) return;
     const snap = this._snapshot();
@@ -8014,7 +8184,8 @@ class ReptileRoomCard extends RoomCardBase {
     };
     const tileOrder = (a, b) => (rank[a.status] - rank[b.status]) || (kind(a) - kind(b))
       || (a.species || "").localeCompare(b.species || "", undefined, { sensitivity: "base" }) || a.name.localeCompare(b.name);
-    const tiles = live.slice().sort(tileOrder).map((a) => {
+    const tiles = live.slice().sort(tileOrder).map((a) => { try {
+      if (a.broken) throw new Error("broken");
       const lf = a.lastFeed ? `Fed ${ago(a.lastFeed._d.date)}` : "";
       return `<button class="tile st-${a.status}" data-open="${esc(a.uid)}">
         <div class="tname">${esc(a.name)}</div>
@@ -8025,10 +8196,9 @@ class ReptileRoomCard extends RoomCardBase {
         ${this._show("alerts") ? `${a.noHandle ? `<div class="badge">🚫 No handling</div>` : ""}
         ${a.alerts.map((x) => `<div class="badge warn">⚠️ ${esc(x)}</div>`).join("")}` : ""}
       </button>`;
-    }).join("");
+    } catch (e) { return `<button class="tile st-none" data-open="${esc(a.uid)}"><div class="tname">${esc(a.name)}</div><div class="tstat">${esc(R_BROKEN)}</div></button>`; } }).join("");
 
-    const fzRows = fz.map((f) => `<div class="fz ${f.low ? "low" : ""}"><div><b>${esc(f.name)}</b>${f.old ? ` <span class="badge warn">Old</span>` : ""}<div class="muted small">${f.source === "order" ? `📦 ${esc(f.vendor || "Ordered")}` : `🏪 ${esc(f.vendor || "Shop")}`} · ${f.eaters.map((a) => esc(a.name)).join(", ") || (f.leaving && f.leaving.length ? `${f.leaving.map((a) => esc(a.name)).join(", ")} stepping up off this size` : "No animal on this size")}${f.coming && f.coming.length ? ` · ⬆️ ${f.coming.map((a) => esc(a.name)).join(", ")} stepping up` : ""}</div></div>
-      <div class="fzn">${f.count}${f.unitCost ? `<div class="muted small">${"$"}${(+f.unitCost).toFixed(2)} ea</div>` : ""}${f.weeks != null ? `<div class="muted small">${f.weeks >= 52 ? "1 yr+" : `${Math.floor(f.weeks)} wk`}</div>` : ""}</div></div>`).join("");
+    const fzRows = fz.map((f) => { try { return this._fzRowHtml(f); } catch (e) { return `<div class="fz"><div><b>${esc(f.name)}</b><div class="muted small">${esc(R_BROKEN)}</div></div></div>`; } }).join("");
 
     // Feeding list: who is due (or due on the coming Saturday), prey size in grams, and what to pull from the freezer
     let satStr = nextSat(todayStr());
@@ -8104,7 +8274,9 @@ class ReptileRoomCard extends RoomCardBase {
         <div class="row2"><button class="primary" id="fzbuy" ${s.busy ? "disabled" : ""}>➕ Bought</button><button class="primary alt" id="fzcount" ${s.busy ? "disabled" : ""}>🔢 Recount</button></div>
         ${fzLogs.length ? `${this._sect("Freezer History")}${this._logList(R_LOG, fzLogs)}` : ""}</div></div>`;
     }
-    const a = s.open && animals.find((x) => x.uid === s.open);
+    const a0 = s.open && animals.find((x) => x.uid === s.open);
+    const a = a0 && !a0.broken ? a0 : null;
+    if (a0 && a0.broken) modal = `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${esc(a0.name)}</div><button class="x" id="close" aria-label="Close">✕</button></div><div class="muted">${esc(R_BROKEN)}</div></div></div>`;
     if (a) {
       const busy = s.busy === a.uid;
       const lw = a.weights[a.weights.length - 1];
@@ -8195,6 +8367,7 @@ class ReptileRoomCard extends RoomCardBase {
       ${this._undoHtml()}
     </ha-card>${modal}`;
     this._restore(snap);
+    this._edPut();
     this._bind(a, buyCfg, saleCfg);
   }
 
@@ -8232,9 +8405,16 @@ class ReptileRoomCard extends RoomCardBase {
     if (p1 || p2) { if (!/^\d+(\.\d+)?$/.test(p1) || !/^\d+(\.\d+)?$/.test(p2)) { this._toast("Prey target needs both min and max"); return; } fields.preyPct = [+p1, +p2]; }
     const nofeed = !!r.getElementById("ed_nofeed")?.checked;
     if (a) {
-      const ch = this._diff({ ...a, name: a.realName }, fields);
-      if (nofeed !== !!a.noFeedTracking) ch.noFeedTracking = nofeed;
+      // only what was changed in the form, against the record as it was when the form opened; a field someone else changed
+      // meanwhile (another phone, voice) is never written back with the old value
+      const b = this._edBase && String(this._edKey || "") === `ed:${a.uid}` ? this._edBase : null;
+      const was = b ? cleanAnimal(parse(b.description)) : a, wasName = b ? b.summary : a.realName;
+      const ch = this._diff({ ...was, name: wasName }, fields);
+      if (nofeed !== !!was.noFeedTracking) ch.noFeedTracking = nofeed;
       if (!Object.keys(ch).length) { s.editing = null; this._render(); return; }
+      const nowRec = { ...a, name: a.realName };
+      const clash = b && Object.keys(ch).filter((k) => JSON.stringify(k === "name" ? wasName : was[k] ?? "") !== JSON.stringify(nowRec[k] ?? "") && JSON.stringify(nowRec[k] ?? "") !== JSON.stringify(ch[k] ?? ""));
+      if (clash && clash.length) { this._toast(`⚠️ Not Saved: ${a.name} Was Changed Elsewhere While This Was Open (${clash.join(", ")}). Close And Open It Again.`); return; }
       const res = await this._script("reptile_update", { animal: a.realName, changes: ch });
       if (res.ok) { this._toast(`✅ ${res.summary}`); s.editing = null; } else this._toast(`⚠️ Not Saved: ${res.error}`);
     } else {
@@ -8254,28 +8434,30 @@ class ReptileRoomCard extends RoomCardBase {
     r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.open, modal: null, ev: "note", fpick: null, shedPick: null, confirmDel: null, editing: null, confirmArch: null, editLog: null }); this._render(); }));
     r.getElementById("fzopen")?.addEventListener("click", () => { s.modal = "freezer"; this._render(); });
     r.getElementById("fzitem")?.addEventListener("change", (e) => { s.fzItem = e.target.value; });
+    const fzSig = () => ["fzitem", "fzqty", "fzprice", "fznote"].map((id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "")).join("|");
     const fz = async (kind) => {
       const item = r.getElementById("fzitem").value, qty = r.getElementById("fzqty").value.trim(), note = r.getElementById("fznote").value.trim(), price = r.getElementById("fzprice").value.trim().replace("$", "");
       if (!/^\d+$/.test(qty)) { this._toast("Enter how many"); return; }
       if (price && !/^\d+(\.\d+)?$/.test(price)) { this._toast("Price must be a number"); return; }
       const ok = await this._logVia("reptile_log", { type: "freezer", item, kind, qty: +qty, ...(note ? { note } : {}), ...(price && kind === "buy" ? { price: +price } : {}) }, "freezer", R_LOG);
       if (ok) { s.modal = null; this._render(); }
+      return ok;
     };
-    r.getElementById("fzbuy")?.addEventListener("click", () => fz("buy"));
-    r.getElementById("fzcount")?.addEventListener("click", () => fz("count"));
+    r.getElementById("fzbuy")?.addEventListener("click", this._once("fz:buy", () => fz("buy"), fzSig));
+    r.getElementById("fzcount")?.addEventListener("click", this._once("fz:count", () => fz("count"), fzSig));
     r.getElementById("addanimal")?.addEventListener("click", () => { s.modal = "addanimal"; s.open = null; this._render(); });
-    r.getElementById("edcancel")?.addEventListener("click", () => { s.editing = null; if (s.modal === "addanimal") s.modal = null; this._render(); });
+    r.getElementById("edcancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; s.editing = null; if (s.modal === "addanimal") s.modal = null; this._render(); });
     r.getElementById("edsave")?.addEventListener("click", () => this._saveAnimal(a));
     const flLog = (uid, type) => {
       const fa = this._model().animals.find((x) => x.uid === uid); if (!fa) return;
       const d = { animal: fa.realName, type };
       if (fa.prey) d.prey = fa.prey.replace(/,?\s*F\/T.*$/i, "");
-      this._logVia("reptile_log", d, fa.uid, R_LOG);
+      return this._logVia("reptile_log", d, fa.uid, R_LOG);
     };
-    r.querySelectorAll("[data-flpull]").forEach((el) => el.addEventListener("click", () => {
-      const fa = this._model().animals.find((x) => x.uid === el.dataset.flpull); if (!fa || !fa.freezerItem) return;
-      this._logVia("reptile_log", { type: "freezer", item: fa.freezerItem, kind: "pull", qty: 1, animal: fa.realName }, fa.uid, R_LOG);
-    }));
+    r.querySelectorAll("[data-flpull]").forEach((el) => el.addEventListener("click", this._once(`pull:${el.dataset.flpull}`, () => {
+      const fa = this._model().animals.find((x) => x.uid === el.dataset.flpull); if (!fa || !fa.freezerItem) return false;
+      return this._logVia("reptile_log", { type: "freezer", item: fa.freezerItem, kind: "pull", qty: 1, animal: fa.realName }, fa.uid, R_LOG);
+    })));
     r.querySelectorAll("[data-flbuy]").forEach((el) => el.addEventListener("click", async () => {
       const pairs = (el.dataset.flbuy || "").split(",").filter(Boolean);
       for (const pair of pairs) {
@@ -8283,8 +8465,8 @@ class ReptileRoomCard extends RoomCardBase {
         if (item && qty) await this._logVia("reptile_log", { type: "freezer", item, kind: "buy", qty: +qty }, "buy-" + item, R_LOG);
       }
     }));
-    r.querySelectorAll("[data-flfed]").forEach((el) => el.addEventListener("click", () => flLog(el.dataset.flfed, "feed")));
-    r.querySelectorAll("[data-flref]").forEach((el) => el.addEventListener("click", () => flLog(el.dataset.flref, "refuse")));
+    r.querySelectorAll("[data-flfed]").forEach((el) => el.addEventListener("click", this._once(`q:${el.dataset.flfed}:feed`, () => flLog(el.dataset.flfed, "feed"))));
+    r.querySelectorAll("[data-flref]").forEach((el) => el.addEventListener("click", this._once(`q:${el.dataset.flref}:refuse`, () => flLog(el.dataset.flref, "refuse"))));
     if (!a) return;
     r.getElementById("editbtn")?.addEventListener("click", () => { s.editing = a.uid; this._render(); });
     r.getElementById("archbtn")?.addEventListener("click", async () => {
@@ -8300,30 +8482,34 @@ class ReptileRoomCard extends RoomCardBase {
       this._render();
     });
     const base = { animal: a.realName };
-    r.querySelectorAll("[data-q]").forEach((el) => el.addEventListener("click", () => {
+    r.querySelectorAll("[data-q]").forEach((el) => el.addEventListener("click", this._once(`q:${a.uid}:${el.dataset.q}`, () => {
       const t = el.dataset.q; const d = { ...base, type: t };
       if (["feed", "refuse"].includes(t) && a.prey) d.prey = a.prey.replace(/,?\s*F\/T.*$/i, "");
-      this._logVia("reptile_log", d, a.uid, R_LOG);
-    }));
+      return this._logVia("reptile_log", d, a.uid, R_LOG);
+    })));
     r.querySelector("[data-shed]")?.addEventListener("click", () => { s.shedPick = s.shedPick === a.uid ? null : a.uid; this._render(); });
-    r.querySelectorAll("[data-sq]").forEach((el) => el.addEventListener("click", async () => { s.shedPick = null; await this._logVia("reptile_log", { ...base, type: "shed", quality: el.dataset.sq }, a.uid, R_LOG); }));
-    r.getElementById("wbtn")?.addEventListener("click", async () => {
+    r.querySelectorAll("[data-sq]").forEach((el) => el.addEventListener("click", this._once(`shed:${a.uid}`, async () => { s.shedPick = null; return this._logVia("reptile_log", { ...base, type: "shed", quality: el.dataset.sq }, a.uid, R_LOG); })));
+    const wSig = () => (r.getElementById("wq") ? r.getElementById("wq").value.trim() : "");
+    r.getElementById("wbtn")?.addEventListener("click", this._once(`w:${a.uid}`, async () => {
       const v = r.getElementById("wq").value.trim();
-      if (!/^\d+(\.\d+)?$/.test(v)) { this._toast("Enter the weight in grams"); return; }
-      if (await this._logVia("reptile_log", { ...base, type: "weight", grams: +v }, a.uid, R_LOG)) {
-        const el = r.getElementById("wq"); if (el) el.value = "";
-        const pc = a.preyChk; if (pc) { const pct = (pc.preyG / +v) * 100; this._toast(`Prey ${+pc.preyG.toFixed(1)} g is now ${pct.toFixed(1)}% of ${+v} g (target ${pc.lo}–${pc.hi}%)${pct < pc.lo ? ": time to step up" : pct > pc.hi ? ": above target" : ""}`); }
-      }
-    });
+      if (!/^\d+(\.\d+)?$/.test(v)) { this._toast("Enter the weight in grams"); return false; }
+      // the prey % goes in the same toast, so its Undo stays
+      const pc = a.preyChk, pct = pc ? (pc.preyG / +v) * 100 : null;
+      const suffix = pc ? ` · Prey ${+pc.preyG.toFixed(1)} g Is Now ${pct.toFixed(1)}% (Target ${pc.lo}–${pc.hi}%)${pct < pc.lo ? ": Time To Step Up" : pct > pc.hi ? ": Above Target" : ""}` : "";
+      const ok = await this._logVia("reptile_log", { ...base, type: "weight", grams: +v }, a.uid, R_LOG, suffix);
+      if (ok) { const el = r.getElementById("wq"); if (el) el.value = ""; }
+      return ok;
+    }, wSig));
     // a new kind of entry starts clean (only the date is kept)
     r.getElementById("ev")?.addEventListener("change", (e) => { s.ev = e.target.value; s.fpick = null; this._skipIds = /^(fg|fprey|fpick|fq|fnote)$/; this._render(); });
     r.getElementById("fpick")?.addEventListener("change", (e) => { s.fpick = e.target.value; });
     r.querySelectorAll("[data-hrs]").forEach((el) => el.addEventListener("click", () => { s.histHrs = +el.dataset.hrs; this._render(); }));
-    r.getElementById("logbtn")?.addEventListener("click", async () => {
+    const logSig = () => [s.ev || "note", ...["fpick", "fprey", "fg", "fq", "fnote", "fdate"].map((id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : ""))].join("|");
+    r.getElementById("logbtn")?.addEventListener("click", this._once(`log:${a.uid}`, async () => {
       const v = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
       const t = s.ev || "note"; const d = { ...base, type: t };
       const note = v("fnote"); if (note) d.note = note;
-      if (t === "note" && !note) { this._toast("Type the note first"); return; }
+      if (t === "note" && !note) { this._toast("Type the note first"); return false; }
       if (["feed", "refuse"].includes(t)) {
         const pick = v("fpick") || (a.freezerItem ? `fz:${a.freezerItem}` : "live");
         const fzi = pick.startsWith("fz:") ? this._items(R_FREEZER).map((f) => parse(f.description)).find((f) => f.id === pick.slice(3)) : null;
@@ -8331,12 +8517,14 @@ class ReptileRoomCard extends RoomCardBase {
         d.prey = v("fprey") || (fzi && fzi.id !== a.freezerItem ? fzi.name : (a.prey || "").replace(/,?\s*F\/T.*$/i, "")) || (pick === "live" ? "Live" : "");
         if (!d.prey) delete d.prey;
       }
-      const g = v("fg"); if (g) { if (!/^\d+(\.\d+)?$/.test(g)) { this._toast("Grams must be a number"); return; } d.grams = +g; }
-      if (t === "weight" && !g) { this._toast("Enter the weight in grams"); return; }
+      const g = v("fg"); if (g) { if (!/^\d+(\.\d+)?$/.test(g)) { this._toast("Grams must be a number"); return false; } d.grams = +g; }
+      if (t === "weight" && !g) { this._toast("Enter the weight in grams"); return false; }
       if (t === "shed") d.quality = v("fq");
       const dt = v("fdate"); if (dt && dt !== todayStr()) d.date = dt;
-      if (await this._logVia("reptile_log", d, a.uid, R_LOG)) ["fnote", "fprey", "fg"].forEach((id) => { const el = r.getElementById(id); if (el) el.value = ""; });
-    });
+      const ok = await this._logVia("reptile_log", d, a.uid, R_LOG);
+      if (ok) ["fnote", "fprey", "fg"].forEach((id) => { const el = r.getElementById(id); if (el) el.value = ""; });
+      return ok;
+    }, logSig));
   }
 }
 
