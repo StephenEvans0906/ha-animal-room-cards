@@ -115,7 +115,7 @@ function sentenceScan(root, user) {
   for (const b of sentenceScan(app.w.document.body, user)) all.push(`app: ${b}`);
   // and in the source: a string that is a sentence (it ends a sentence with . ? or !) in Title Case
   const fs2 = require("fs"), path2 = require("path");
-  const files = ["cards/animal-room-cards.js", "cards/shared.js", "cards/journal.js", "cards/calculators.js", "cards/share-card.js", ...fs2.readdirSync(path2.join(__dirname, "../app/www")).filter((f) => /\.js$/.test(f)).map((f) => "app/www/" + f)];
+  const files = ["cards/animal-room-cards.js", "cards/shared.js", "cards/journal.js", "cards/calculators.js", "cards/share-card.js", "cards/applayout.js", ...fs2.readdirSync(path2.join(__dirname, "../app/www")).filter((f) => /\.js$/.test(f)).map((f) => "app/www/" + f)];
   for (const f of files) {
     read(f).split("\n").forEach((line, i) => {
       if (/^\s*(\/\/|\*)/.test(line)) return;

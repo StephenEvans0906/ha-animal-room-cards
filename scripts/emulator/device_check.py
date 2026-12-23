@@ -277,6 +277,45 @@ def tap_text(sub, timeout=30, exact=False):
     return False
 
 
+def nav_tab(name, timeout=30):
+    """Taps a tab of the app's bottom bar (Redesign B). It sits in the bottom tenth of the screen, which tap_text treats as
+    off screen (the gesture area), and its name can say more ("Today, 3 Due"); the page heading "Tanks" has the same
+    words, so of the matches the lowest on screen is the tab."""
+    end = time.time() + timeout
+    while time.time() < end:
+        nodes = screen() or []
+        hits = [n for t, n in nodes if t == name or t.startswith(name + ",")]
+        if hits:
+            tap(max(hits, key=lambda n: n.center()[1]))
+            time.sleep(1)
+            return True
+        time.sleep(0.5)
+    return False
+
+
+def open_card(name, timeout=30):
+    """Taps a tank's card on the Tanks screen (Redesign B), scrolling the list until the card is clear of the top bar and
+    the bottom bar (a card low on the list sits under the bottom bar, where a tap would hit a tab)."""
+    end, h, seen = time.time() + timeout, screen_h(), []
+    while time.time() < end:
+        nodes = screen() or []
+        hits = [n for t, n in nodes if t.startswith(name)]
+        ok = [n for n in hits if 0.12 * h < n.center()[1] < 0.86 * h and n.box()[3] - n.box()[1] > 20]
+        if ok:
+            tap(ok[0])
+            time.sleep(1)
+            return True
+        seen.append([n.box() for n in hits][:2])
+        y = min((n.center()[1] for n in hits), default=None)
+        if y is not None and y < 0.12 * h:
+            sh(f"input swipe 540 {int(0.35 * h)} 540 {int(0.6 * h)} 600")  # it's above: scroll back up
+        else:
+            sh(f"input swipe 540 {int(0.65 * h)} 540 {int(0.4 * h)} 600")
+        time.sleep(1)
+    notes.append(f"open_card({name}): not tappable, bounds seen {seen[-3:]} (screen height {h})")
+    return False
+
+
 def toast_wait(sub, timeout=25):
     """The app's toast (a WebView element): polled fast, as it goes after 4.5 s."""
     end = time.time() + timeout
@@ -453,7 +492,7 @@ def new_user():
         return False
     shot("tank-open")
     tap(wc)
-    t = toast_wait("✅ Logged:")
+    t = toast_wait("Logged:")  # (the snackbar draws ✅ as an icon, hidden from screen readers)
     expect(t is not None and "30%" in t, "💧 30% Water Change shows the \"Logged … Water Change · 30%\" toast", t or "")
     shot("after-water-change")
     def ent(e):
@@ -482,7 +521,7 @@ def restore():
     sh("am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/siphon-backup.json >/dev/null 2>&1")
     if not foreground():
         launch()
-    if not expect(tap_text("More", 30, exact=True), "More is on the bottom bar"):
+    if not expect(nav_tab("More"), "More is on the bottom bar"):
         return False
     if not expect(tap_text("Backup & Restore", 20), "More lists Backup & Restore"):
         return False
@@ -529,7 +568,7 @@ def restore():
     expect(got == want, "On This Phone shows the backup's numbers", f"shows {got}, backup has {want}")
     saved = {k: len(saved_list(k)) for k in ("tanks", "log", "supplies")}
     expect(saved == want, "the app's saved lists hold the backup's numbers", f"{saved}")
-    tap_text("Tanks", 15, exact=True)
+    nav_tab("Tanks")
     seen = set()
     for _ in range(4):
         seen |= {nm for nm in names if find(screen(), nm) is not None}
@@ -555,9 +594,10 @@ def navigation():
     if not foreground():
         launch()
         time.sleep(3)
-    for tab in ("Tanks", "Today", "Money", "More"):
-        expect(wait_for(tab, 20, exact=True) is not None, f"the bottom bar has {tab}")
-    if not expect(tap_text("Tanks", 15, exact=True), "Tanks opens"):
+    names = [t for t, _ in (screen() or [])]
+    for tab in ("Tanks", "Today", "Money", "More"):  # (Today's name can say how many are due: "Today, 3 Due")
+        expect(any(t == tab or t.startswith(tab + ",") for t in names), f"the bottom bar has {tab}")
+    if not expect(nav_tab("Tanks"), "Tanks opens"):
         return False
     t = None
     for nm in names:
@@ -583,11 +623,11 @@ def navigation():
         expect(wait_for("Pick a tank, then what you did", 15, gone=True) is not None and wait_for("Overview", 10, exact=True) is not None, "Back closes the Log sheet, the tank stays")
     back()
     expect(wait_for("Overview", 15, exact=True, gone=True) is not None and foreground(), "Back closes the tank page to the Tanks list")
-    tap_text("Today", 15, exact=True)
+    nav_tab("Today")
     expect(wait_for("All Caught Up", 5) is not None or wait_for("Done", 15) is not None or wait_for("Nothing Due Today", 5) is not None, "Today opens")
     back()
     expect(foreground() and wait_for("Add A Tank", 10) is not None, "Back on Today goes to Tanks")
-    tap_text("More", 15, exact=True)
+    nav_tab("More")
     tap_text("Units & Display", 15)
     expect(wait_for("Temperature", 15) is not None, "a More screen opens")
     back()
@@ -733,7 +773,7 @@ def rhythm(today):
     launch()
     expect(wait_for("Rhythm Tank", 60) is not None, "the tank shows")
     # 6 days since the last one: on track, so no tile line yet; the tank's popup shows the rhythm it learned
-    if expect(tap_text("Rhythm Tank", 20), "the tank opens"):
+    if expect(open_card("Rhythm Tank"), "the tank opens"):
         r = wait_any(["Your Usual Rhythm", "YOUR USUAL RHYTHM"], 20)[0]
         line = wait_for("Water Change: Every 6 Days", 10)
         expect(r is not None and line is not None, "its popup shows Your Usual Rhythm: Water Change every 6 days", line.text[:80] if line is not None else "")
@@ -742,7 +782,7 @@ def rhythm(today):
         time.sleep(1)
     # Phone Reminders on (Siphon Pro: test builds have it): the plan the native side keeps has the nudge on day 8
     # (Redesign B: Phone Data is More; Phone Reminders is one of its screens)
-    if not expect(tap_text("More", 30, exact=True), "More is on the bottom bar"):
+    if not expect(nav_tab("More"), "More is on the bottom bar"):
         return False
     if not expect(tap_text("Phone Reminders", 20), "More lists Phone Reminders"):
         return False

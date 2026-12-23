@@ -11,7 +11,7 @@ const walk = (d, re) => fs.readdirSync(path.join(ROOT, d), { withFileTypes: true
 const noComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`\\])\/\/[^\n]*/g, "$1").replace(/<!--[\s\S]*?-->/g, "");
 
 const files = [
-  "cards/animal-room-cards.js", "cards/shared.js", "cards/journal.js", "cards/share-card.js", "cards/calculators.js",
+  "cards/animal-room-cards.js", "cards/shared.js", "cards/journal.js", "cards/share-card.js", "cards/calculators.js", "cards/applayout.js",
   ...walk("app/www", /\.(js|html)$/).filter((f) => !/problems\.js$|[\\/]card[\\/]/.test(f)), // problems.js: its word list for scrubbing
   ...walk("app/android/app/src/main/java", /\.java$/), ...walk("app/android/app/src/main/res", /\.xml$/),
   ...walk("site", /\.html$/), ...walk("store", /\.md$/), "docs/launch/release-notes.md",

@@ -1,0 +1,31 @@
+{
+  "A": {
+    "taps": 20,
+    "chars": 17,
+    "screens": 6,
+    "seconds": 51,
+    "layout": [],
+    "errors": []
+  },
+  "B": {
+    "taps": 7,
+    "chars": 0,
+    "screens": 5,
+    "seconds": 23,
+    "layout": [],
+    "errors": []
+  },
+  "C": {
+    "taps": 5,
+    "chars": 0,
+    "screens": 2,
+    "seconds": 13,
+    "layout": [
+      "C sample-open: small tap target button.plname \"Java Fern\" 65x28",
+      "C sample-open: small tap target button.plname \"Monte Carlo\" 82x28",
+      "C sample-open: small tap target button.plname \"Red Root Floater\" 110x28",
+      "C sample-open: small tap target button.plname \"Anubias Nana\" 92x28"
+    ],
+    "errors": []
+  }
+}

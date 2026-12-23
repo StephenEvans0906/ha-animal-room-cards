@@ -42,6 +42,16 @@ To turn the Reptile or Isopod card into an app, follow `docs/APP_PLAYBOOK.md`.
    `clickAction` with the APK link to `data`, so tapping the ping downloads it. One ping per job,
    not per step. Never send these to anyone else.
 
+6. Time estimates (Stephen, 23 Dec 2026): every time a job starts, tell Stephen how long it should take
+   (a range plus a clock time in Stephen's local time, Arizona: America/Phoenix, UTC-7, no daylight saving; never UTC). When it ends, log quoted vs actual in `docs/playbook/ESTIMATES.md`
+   and use that log to calibrate the next estimate, so estimates get closer to actual over time.
+   Count the waits: each CI test run takes about 15 minutes, an APK build plus emulator check about 15 more.
+
+7. Stuck builds: after starting or triggering a GitHub Actions run you're waiting on, check it within 3 minutes.
+   A run still "queued" with no jobs after 3 minutes is stuck (seen 23 Dec 2026 right after re-enabling a workflow):
+   start a fresh run with `gh workflow run <file> --ref main` and tell Stephen in one line. Also flag any run
+   taking more than twice its usual time (test ~15 min, apk ~10 min, emulator ~6 min).
+
 ## Boundaries
 - agy works only inside `/share/ha-animal-room-cards`. Never point it at `/config`, `/addon_configs`,
   or anything with secrets.

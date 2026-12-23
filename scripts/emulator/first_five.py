@@ -174,8 +174,15 @@ def tap_text(sub, timeout=30, exact=False):
 
 def tap_or_say(sub, what, timeout=30, exact=False):
     ok = tap_text(sub, timeout, exact)
+    if not ok:  # the bottom of a long popup: swipe up hard a few times, then look again
+        w, h = SIZE
+        for _ in range(3):
+            sh(f"input swipe {w // 2} {int(h * 0.75)} {w // 2} {int(h * 0.2)} 300")
+            time.sleep(0.6)
+        ok = tap_text(sub, 8, exact)
     if not ok:
-        log("     on screen: " + " | ".join(t for t, _ in screen() if t)[:600])
+        texts = " | ".join(t for t, _ in screen() if t)
+        log("     on screen (end): " + texts[-700:])
     return expect(ok, what)
 
 
