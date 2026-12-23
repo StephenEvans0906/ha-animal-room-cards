@@ -1,0 +1,66 @@
+// Redesign B (test523), in Chromium at 360 wide: chip rows keep their place, the Log sheet shows which tank it logs
+// for, the app's "Logged:" toast says each thing once, and Tanks wears the Siphon brand.
+// - Log sheet (from Tanks): tapping the 5th tank keeps the chip row scrolled and that chip fully in view; the hint
+//   line becomes "Logging for <tank> · <size>". The Tanks filter chips keep where they were scrolled to when one is tapped.
+// - Toasts (app only): today's date left out, the kind first, the tank left out when the item has its name, a count
+//   in front of its item ("Sale · 8 Blue Dreams · $20"); another day's date stays; Expense reads Purchase.
+// - Tanks' title: the Siphon mark (an image a screen reader skips) and wordmark, heard as "Siphon: Tanks".
+const assert = require("assert");
+let S, chromium;
+try { ({ chromium } = require("playwright")); S = require("../scripts/store-shots.js"); } catch (e) { console.log("test523 skipped: no Playwright"); process.exit(0); }
+(async () => {
+  const srv = await S.serve(), url = `http://127.0.0.1:${srv.address().port}/`;
+  const b = await chromium.launch();
+  try {
+    const h = await S.openApp({ newContext: (o) => b.newContext({ ...o, viewport: { width: 360, height: 740 }, deviceScaleFactor: 1 }) }, url, { photos: false });
+    const p = h.page, R = (sel) => p.locator("fish-room-card").locator(sel);
+    await p.click("#nav_tanks"); await h.wait(500);
+    // the brand
+    const brand = await p.evaluate(() => { const t = document.querySelector("fish-room-card").shadowRoot.getElementById("apptitle"); return { text: t.textContent, mark: !!t.querySelector("svg.mark[aria-hidden=true]"), w: t.querySelector("svg.mark").getBoundingClientRect().width }; });
+    assert.strictEqual(brand.text, "Siphon: Tanks"); assert.ok(brand.mark && brand.w >= 28 && brand.w <= 32, `the mark, ~30px (${brand.w})`);
+    // filter chips keep their scroll
+    const f = await p.evaluate(async () => {
+      const R = document.querySelector("fish-room-card").shadowRoot, row = R.querySelector(".filters");
+      row.scrollLeft = 60; const was = row.scrollLeft;
+      row.querySelectorAll("[data-appgroup]")[2].click(); await new Promise((r) => setTimeout(r, 300));
+      const row2 = R.querySelector(".filters"); return { was, now: row2.scrollLeft, same: row2 !== row };
+    });
+    assert.ok(f.was > 0, "the filter row scrolls at 360 wide");
+    assert.ok(f.same && Math.abs(f.now - f.was) <= 1, `the filter row, redrawn, keeps its place (${f.was} -> ${f.now})`);
+    await p.evaluate(() => document.querySelector("fish-room-card").shadowRoot.querySelector('[data-appgroup="all"]').click()); await h.wait(300);
+    // the Log sheet's tank chips
+    await R("#appfab").click(); await h.wait(500);
+    let v = await p.evaluate(() => { const R = document.querySelector("fish-room-card").shadowRoot, row = R.querySelector("#sheetov .tanks"); return { w: row.clientWidth, sw: row.scrollWidth, hint: R.querySelector("#sheetov .bsm").textContent }; });
+    assert.ok(v.sw > v.w + 40, "the tank chips scroll at 360 wide");
+    assert.ok(/^Logging for .+/.test(v.hint), `with a tank picked, the sheet says which (${v.hint})`);
+    const fifth = await p.evaluate(() => { const R = document.querySelector("fish-room-card").shadowRoot, row = R.querySelector("#sheetov .tanks"), c = row.querySelectorAll("[data-logtank]")[4]; row.scrollLeft = c.offsetLeft - row.offsetLeft - 20; return { uid: c.dataset.logtank, name: c.textContent.trim(), at: row.scrollLeft }; });
+    await R(`[data-logtank="${fifth.uid}"]`).click(); await h.wait(700);
+    v = await p.evaluate((uid) => {
+      const c = document.querySelector("fish-room-card"), R = c.shadowRoot, row = R.querySelector("#sheetov .tanks"), chip = row.querySelector(`[data-logtank="${uid}"]`);
+      const rr = row.getBoundingClientRect(), cr = chip.getBoundingClientRect(), t = c._model().tanks.find((x) => x.uid === uid);
+      return { left: row.scrollLeft, inView: cr.left >= rr.left - 1 && cr.right <= rr.right + 1, checked: chip.getAttribute("aria-checked"), hint: R.querySelector("#sheetov .bsm").textContent, size: c._appCardFacts(t).size, name: t.name };
+    }, fifth.uid);
+    assert.ok(v.left > 0, `the chip row isn't thrown back to the start (${v.left})`);
+    assert.ok(v.inView && v.checked === "true", "the picked tank's chip is in view and checked");
+    assert.strictEqual(v.hint, `Logging for ${v.name}${v.size ? ` · ${v.size}` : ""}`);
+    // a picked tank out of view (the sheet opened with it preselected) is brought into view
+    await p.evaluate(() => { const R = document.querySelector("fish-room-card").shadowRoot; R.querySelector("#sheetov .tanks").scrollLeft = 0; document.querySelector("fish-room-card")._render(); });
+    await h.wait(700);
+    v = await p.evaluate((uid) => { const R = document.querySelector("fish-room-card").shadowRoot, row = R.querySelector("#sheetov .tanks"), chip = row.querySelector(`[data-logtank="${uid}"]`); const rr = row.getBoundingClientRect(), cr = chip.getBoundingClientRect(); return cr.left >= rr.left - 1 && cr.right <= rr.right + 1; }, fifth.uid);
+    assert.ok(v, "a picked tank out of view is scrolled into view");
+    // the app's toast wording
+    const t = await p.evaluate(() => {
+      const c = document.querySelector("fish-room-card"), d = new Date(), iso = (x) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
+      const y = new Date(d); y.setDate(d.getDate() - 1);
+      return [c._nice(`✅ Logged: ${iso(d)} · Blue Dreams · Sale · Blue Dreams · 8 · $20`), c._nice(`✅ Logged: ${iso(d)} · Blue Dreams · Sale · Cherry Shrimp · 8 · $20`), c._nice(`✅ Logged: ${iso(y)} · Guppy Tank · Water Change · 30%`), c._nice(`✅ Logged: ${iso(d)} · General · Expense · Heater · 1 · $30`), c._nice(`✅ Logged: ${iso(d)} · Guppy Tank · Dosed · Prime`), c._nice(`✅ Logged: ${iso(d)} · Guppy Tank · Added · Guppy Tank · 3`)];
+    });
+    assert.strictEqual(t[0], "✅ Logged: Sale · 8 Blue Dreams · $20");
+    assert.strictEqual(t[1], "✅ Logged: Sale · Blue Dreams · 8 Cherry Shrimp · $20");
+    assert.ok(/^✅ Logged: \w{3}, \w{3} \d{1,2} · Water Change · Guppy Tank · 30%$/.test(t[2]), `another day keeps its date (${t[2]})`);
+    assert.strictEqual(t[3], "✅ Logged: Purchase · 1 Heater · $30");
+    assert.strictEqual(t[4], "✅ Logged: Dosed · Guppy Tank · Prime");
+    assert.strictEqual(t[5], "✅ Logged: Added · 3 Guppy Tank");
+    console.log("test523 ok");
+  } finally { await b.close(); srv.close(); }
+  process.exit(0);
+})().catch((e) => { console.error(e); process.exit(1); });

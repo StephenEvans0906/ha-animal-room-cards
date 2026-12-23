@@ -1176,6 +1176,37 @@ class FishRoomCard extends RoomCardBase {
       g.addEventListener("pointermove", move); g.addEventListener("pointerup", up); g.addEventListener("pointercancel", up);
     }));
   }
+  // chip rows and tabs that scroll sideways: where each was scrolled to, put back after a redraw
+  _appScrollKeep() {
+    const out = [], seen = Object.create(null);
+    this.shadowRoot.querySelectorAll("*").forEach((e) => {
+      if (!(e.scrollLeft > 0)) return;
+      const base = e.id ? `#${e.id}` : `${e.tagName}.${typeof e.className === "string" ? e.className : ""}|${e.getAttribute("role") || ""}|${e.getAttribute("aria-label") || ""}`;
+      const n = seen[base] = (seen[base] || 0) + 1;
+      out.push([base, n, e.scrollLeft]);
+    });
+    return out;
+  }
+  _appScrollPut(list) {
+    if (!list || !list.length) return;
+    const count = Object.create(null);
+    this.shadowRoot.querySelectorAll("*").forEach((e) => {
+      const base = e.id ? `#${e.id}` : `${e.tagName}.${typeof e.className === "string" ? e.className : ""}|${e.getAttribute("role") || ""}|${e.getAttribute("aria-label") || ""}`;
+      if (!list.some((x) => x[0] === base)) return;
+      const n = count[base] = (count[base] || 0) + 1, hit = list.find((x) => x[0] === base && x[1] === n);
+      if (hit) e.scrollLeft = hit[2];
+    });
+  }
+  // the Log sheet's picked tank is always in sight in its chip row (centered when it was out of view)
+  _appChipInView() {
+    const r = this.shadowRoot, row = r.querySelector("#sheetov .tanks"), chip = row && row.querySelector('[data-logtank][aria-checked="true"]');
+    if (!chip) return;
+    const a = chip.offsetLeft - row.offsetLeft, w = chip.offsetWidth, v = row.clientWidth, x = row.scrollLeft;
+    if (!(v > 0) || (a >= x && a + w <= x + v)) return;
+    const left = Math.max(0, a - (v - w) / 2);
+    if (typeof row.scrollTo === "function") { try { row.scrollTo({ left, behavior: "smooth" }); return; } catch (e) { /* older WebView */ } }
+    row.scrollLeft = left;
+  }
   _appTell() {
     const s = this._state, R = this.shadowRoot, ov = R && R.getElementById("ov");
     const cover = !!((ov && !ov.classList.contains("apptab")) || s.logSheet || s.sortSheet);
@@ -1331,6 +1362,7 @@ class FishRoomCard extends RoomCardBase {
     const ov = r.getElementById("ov"), hc = r.querySelector("ha-card.app");
     if (hc) { if (ov || s.logSheet || s.sortSheet) hc.setAttribute("inert", ""); else hc.removeAttribute("inert"); }
     this._appSortBind();
+    if (s.logSheet) this._appChipInView();
     if (ov) { if (s.logSheet) ov.setAttribute("inert", ""); else ov.removeAttribute("inert"); }
     this._appTell();
     this._appDoFocus();
@@ -1928,7 +1960,7 @@ class FishRoomCard extends RoomCardBase {
   _readable(text) { return String(text == null ? "" : text).replace(/ · Expense( · |$)/, " · Purchase$1").replace(/(?<![\w-])(\d{4}-\d{2}-\d{2})(?![\w.-])/, (x) => (realDate(x) ? prettyIn(x, true) : x)); } // (a date inside a file name stays; another year's date says the year)
   // "Moved to QT 10" / "Moved from QT 10" (stored that way) read in Title Case
   _noteShown(n) { return String(n == null ? "" : n).replace(/^Moved (to|from) /, (m, w) => `Moved ${w === "to" ? "To" : "From"} `); }
-  _nice(message) { return this._readable(moneyTxt(message)); }
+  _nice(message) { const m = moneyTxt(message); return this._readable(this._app && this._app() ? shortLogged(m, todayStr()) : m); }
   _toast(message) { super._toast(this._nice(message)); }
   async _niceLog(fn) { this._niceDate = true; try { return await fn(); } finally { this._niceDate = false; } }
   _toastUndo(message, eid, id, more) { const m = this._nice(message); this._lastUndo = { m, eid, id, more, at: Date.now() }; super._toastUndo(m, eid, id, more); }
@@ -4426,7 +4458,9 @@ class FishRoomCard extends RoomCardBase {
       if (tab === "money" && s.modal === "money") modal = modal.replace(/^\s*<div class="overlay" id="ov"><div class="modal mmodal" role="dialog" aria-modal="true"/, '<div class="overlay apptab" id="ov"><div class="modal mmodal" role="region"');
       const sheet = s.logSheet ? APP.logSheet(this, active.filter((x) => !x.planned && !x.broken)) : s.sortSheet && tab === "tanks" ? APP.sortSheet(this, live.filter((x) => !x.broken)) : "";
       const html = `<ha-card class="app">${page}${fab}</ha-card>${modal}${sheet}${this._coachHtml(t)}`;
+      const sideways = this._appScrollKeep(); // (a chip row redrawn on a tap keeps where it was scrolled to)
       this.shadowRoot.innerHTML = `<style>${STYLE}${this.THEME || ""}${APP.CSS}${this._styleExtra()}</style>${APP.deEmoji(html).replace(/(<span class="rfl">|aria-label=")Button Says/g, "$1Log It As").replace(/(<span class="rfl">|aria-label=")Second Button/g, "$1Also Offer")}`;
+      this._appScrollPut(sideways);
     } else
     this.shadowRoot.innerHTML = `<style>${STYLE}${this.THEME || ""}${this._styleExtra()}</style><ha-card>
       ${fresh ? this._onbFreshHtml(body) : `${this._headHtml({
@@ -5802,6 +5836,21 @@ details > summary { padding: 10px 0; }
 // (config `guided: true`); the dashboard keeps its plain welcome. Kept in one block, apart from the rest of the card. ----
 // the sample tank while it is still the sample: renamed away from "Sample: …" it is the person's own (Clear Samples then
 // keeps it and takes only the made-up entries, as with the older sample tanks)
+// The app's "Logged:" toast says each thing once, kind first: today's date is left out (another day's stays), the
+// tank is left out when the item has its name ("Blue Dreams" shrimp in the Blue Dreams tank), and a count goes in front
+// of its item: "2026-12-23 · Blue Dreams · Sale · Blue Dreams · 8 · $20" -> "Sale · 8 Blue Dreams · $20".
+function shortLogged(msg, today) {
+  const m = /^(✅ Logged: )(\d{4}-\d{2}-\d{2}) · ([^·]+?) · ([^·]+?)((?: · [^·]*)*)$/.exec(String(msg || ""));
+  if (!m) return msg;
+  const [, head, date, tank, kind, tail] = m;
+  const rest = tail ? tail.split(" · ").slice(1) : [];
+  const plain = (x) => x && !/^[\d.,]+%?$|^[−-]?\$|^\d{4}-/.test(x);
+  let lead = [kind === "Expense" ? "Purchase" : kind]; // (stored as Expense; people say Purchase)
+  if (date !== today) lead.unshift(date);
+  if (tank !== "General" && !(plain(rest[0]) && rest[0].trim().toLowerCase() === tank.trim().toLowerCase())) lead.push(tank); // (General: no tank)
+  if (plain(rest[0]) && /^\d+$/.test(rest[1] || "")) rest.splice(0, 2, `${rest[1]} ${rest[0]}`);
+  return head + lead.concat(rest).join(" · ");
+}
 function isKitT(t) { return !!(t && t.sampleKit) && /^Sample: /.test(String(t.name != null ? t.name : t.summary || "")); }
 // What lives in it: [key, label, group, water preset (WPRESETS), suggested water change days]
 const ONB_KINDS = [

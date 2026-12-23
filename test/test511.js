@@ -14,7 +14,7 @@ const { boot, seed } = require("./app-boot.js");
   const tabs = [...$("appnav").querySelectorAll('[role="tab"]')];
   assert.deepStrictEqual(tabs.map((b) => h.sq(b.textContent).replace(/\d+$/, "").trim()), ["Tanks", "Today", "Money", "More"]);
   assert.deepStrictEqual(tabs.map((b) => b.getAttribute("aria-selected")), ["true", "false", "false", "false"], "Tanks first, and open");
-  assert.ok(R("#tanks") && R("#apptitle").textContent === "Tanks", "the app opens on Tanks");
+  assert.ok(R("#tanks") && R("#apptitle .wm").textContent === "Siphon" && R("#apptitle").textContent === "Siphon: Tanks" && R("#apptitle svg.mark[aria-hidden=true]"), "the app opens on Tanks, under the Siphon mark and wordmark (a screen reader hears Siphon: Tanks)");
   assert.deepStrictEqual(tabs.map((b) => b.tabIndex), [0, -1, -1, -1], "one tab in the Tab order");
   tabs.forEach((b) => assert.ok(b.querySelector("svg[aria-hidden=true]"), "line icon, hidden from screen readers"));
   const due = h.card().widgetRows().length;

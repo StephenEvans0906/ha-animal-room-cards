@@ -181,6 +181,10 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 /* top app bar */
 .appbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 4px; min-height: 64px; padding: var(--it) 4px 0 var(--sp4); background: var(--a-bg); }
 .appbar h1 { flex: 1; margin: 0; font-size: var(--fs-t); font-weight: 600; min-width: 0; overflow-wrap: break-word; }
+.appbar h1.brand { display: flex; align-items: center; gap: 10px; }
+.appbar h1.brand .mark { width: 30px; height: 30px; flex: none; }
+.appbar h1.brand .wm { font-weight: 700; letter-spacing: .01em; }
+.vh { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .ib { width: 48px; height: 48px; min-width: 48px; display: grid; place-items: center; border-radius: 24px; background: none; border: 0; color: var(--a-tx); cursor: pointer; padding: 0; }
 .ib:active { background: var(--a-s2); }
 .lt { padding: 0 var(--sp5) var(--sp2); }
@@ -379,7 +383,12 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
 `;
 
   // ---------- pieces ----------
-  const appBar = (title, actions = "", { large = false, date = "" } = {}) => large
+  // the Siphon mark (the launcher icon's fish, drawn) and wordmark: the Tanks home screen's title
+  const MARK = '<svg class="mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><defs><linearGradient id="mkbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16404b"/><stop offset="1" stop-color="#0b1f26"/></linearGradient></defs><rect width="48" height="48" rx="11" fill="url(#mkbg)"/><circle cx="11.5" cy="13" r="2.1" fill="none" stroke="#5fe0d0" stroke-width="1.4"/><circle cx="13.5" cy="18.5" r="2.7" fill="none" stroke="#5fe0d0" stroke-width="1.4"/><path d="M15 27c3-6 9-9 15-8.2 3.3.5 5.6 2.3 7 4.2l5-4.4v15.4l-5-4.4c-1.4 1.9-3.7 3.7-7 4.2C24 36.6 18 33.6 15 27z" fill="#3fc8c0"/><path d="M26 19.4c1.4-2.4 4-3.6 6.6-3.2l-1.4 3.6z" fill="#2fa9a3"/><path d="M31 23.5c1 2.3 1 4.7 0 7" fill="none" stroke="#2a9690" stroke-width="1.3" stroke-linecap="round"/><circle cx="21" cy="25.6" r="1.7" fill="#06232a"/></svg>';
+  const brandTitle = () => `<h1 id="apptitle" class="brand" tabindex="-1">${MARK}<span class="wm">Siphon</span><span class="vh">: Tanks</span></h1>`;
+  const appBar = (title, actions = "", { large = false, date = "", brand = false } = {}) => brand
+    ? `<div class="appbar">${brandTitle()}${actions}</div>`
+    : large
     ? `<div class="appbar"><span style="flex:1"></span>${actions}</div><div class="lt">${date ? `<div class="d">${esc(date)}</div>` : ""}<h1 id="apptitle" tabindex="-1">${esc(title)}</h1></div>`
     : `<div class="appbar"><h1 id="apptitle" tabindex="-1">${esc(title)}</h1>${actions}</div>`;
   const ib = (id, icon, label, extra = "") => `<button class="ib" id="${id}" aria-label="${esc(label)}" ${extra}>${ic(icon)}</button>`;
@@ -511,7 +520,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
       ctx.calc ? { id: "calcopen", icon: "calc", label: "Calculators" } : null, { id: "exportopen", icon: "download", label: "Export" },
       live.length > 1 ? { id: "sortopen", icon: "tune", label: "Sort Tanks" } : null,
     ]) : "";
-    return `${appBar("Tanks", acts)}<div class="apage" id="tanks">${ctx.sampleBanner ? `<div style="padding:0 16px">${ctx.sampleBanner}</div>` : ""}${body}</div>${m}`;
+    return `${appBar("Tanks", acts, { brand: true })}<div class="apage" id="tanks">${ctx.sampleBanner ? `<div style="padding:0 16px">${ctx.sampleBanner}</div>` : ""}${body}</div>${m}`;
   }
 
   // ---------- tank page ----------
@@ -554,7 +563,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     const photosOn = W.ARC.photos && W.ARC.photos.available();
     return `<div class="overlay bsheet" id="sheetov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="logsheett"><div class="handle" aria-hidden="true"></div>
       <div class="mhead"><div class="mtitle" id="logsheett" tabindex="-1" role="heading" aria-level="2">Log</div><button class="x" id="sheetclose" aria-label="Close">${ic("close")}</button></div>
-      <div class="bsm">Pick a tank, then what you did.</div>
+      ${(() => { const t = tanks.find((x) => x.uid === pick), sz = t && card._appCardFacts ? card._appCardFacts(t).size : ""; return t ? `<div class="bsm bpick" aria-live="polite">Logging for <b>${esc(t.name)}</b>${sz ? ` · ${esc(sz)}` : ""}</div>` : `<div class="bsm">Pick a tank, then what you did.</div>`; })()}
       <div class="tanks" role="radiogroup" aria-label="Tank">${tanks.map((t) => `<button class="fc" role="radio" data-logtank="${esc(t.uid)}" aria-checked="${t.uid === pick}" tabindex="${t.uid === pick || (!pick && t === tanks[0]) ? 0 : -1}">${t.uid === pick ? ic("check", 18) : ""}${esc(t.name)}</button>`).join("")}</div>
       <div class="kgrid" role="group" aria-label="What You Did">${KINDS.filter(([k]) => k !== "photo" || photosOn).map(([k, n]) => `<button data-logkind="${k}" ${pick ? "" : 'disabled aria-disabled="true"'}><span class="c">${ic(KIND_ICON[k], 24)}</span>${n}</button>`).join("")}</div>
       ${tanks.length ? "" : `<div class="bsm" style="margin-bottom:12px">Add a tank first.</div>`}

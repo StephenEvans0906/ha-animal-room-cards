@@ -640,10 +640,10 @@ def navigation():
     log_btn = wait_for("Log Something For", 10)
     if expect(log_btn is not None, "the tank page has the Log button"):
         tap(log_btn)
-        expect(wait_for("Pick a tank, then what you did", 15) is not None, "the Log sheet opens")
+        expect(wait_for("Logging for", 15) is not None, "the Log sheet opens")
         shot("log-sheet")
         back()
-        expect(wait_for("Pick a tank, then what you did", 15, gone=True) is not None and wait_for("Overview", 10, exact=True) is not None, "Back closes the Log sheet, the tank stays")
+        expect(wait_for("Logging for", 15, gone=True) is not None and wait_for("Overview", 10, exact=True) is not None, "Back closes the Log sheet, the tank stays")
     back()
     expect(wait_for("Overview", 15, exact=True, gone=True) is not None and foreground(), "Back closes the tank page to the Tanks list")
     nav_tab("Today")
