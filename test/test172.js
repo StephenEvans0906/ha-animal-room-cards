@@ -53,6 +53,9 @@ for (const f of PAGES) {
     assert.ok(!/^(https?:)?\/\//.test(l.getAttribute("href")), `${f}: ${l.getAttribute("rel")} is self-hosted`);
   for (const i of d.querySelectorAll("img[src], source[srcset]")) assert.ok(!/^(https?:)?\/\//.test(i.getAttribute("src") || i.getAttribute("srcset")), `${f}: image is self-hosted`);
   assert.ok(!d.querySelector("iframe"), `${f}: no iframes`);
+  // the app says "log from the widget", never "tick" (Stephen's wording, 0bf99d7); alt text included
+  const words = d.body.textContent + [...d.querySelectorAll("[alt],[aria-label]")].map((e) => " " + (e.getAttribute("alt") || "") + " " + (e.getAttribute("aria-label") || "")).join("");
+  assert.ok(!/\btick/i.test(words), `${f}: no "tick" wording (${(words.match(/.{0,40}\btick.{0,30}/i) || [""])[0]})`);
   assert.ok(!/google-analytics|googletagmanager|gtag\(|plausible|matomo|facebook\.net|hotjar|fonts\.googleapis/i.test(html), `${f}: no trackers or web fonts`);
 
   // Title Case (AGENTS.md): headings, FAQ questions, nav, buttons and table headings capitalise every word
