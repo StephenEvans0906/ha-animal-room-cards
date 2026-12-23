@@ -59,13 +59,16 @@ const pngSize = (b) => ({ w: b.readUInt32BE(16), h: b.readUInt32BE(20), sig: b.s
       assert.ok(/^siphon-[a-z0-9-]+-(square|story|wide)\.png$/.test(r.name), `${at}: file name ${r.name}`);
       shots.push({ at, buf, layout, theme, sample });
     }
-    // the samples for the playbook (only when asked: they're committed images)
+    // the samples for the playbook (only when asked: they're committed images), on Stephen's own photos (store/photos/)
     if (process.env.SHARE_SAMPLES) {
       const dir = path.join(__dirname, "..", "docs/playbook/share-card-samples"); fs.mkdirSync(dir, { recursive: true });
-      for (const [name, sample, layout, theme] of [["1-square-deep-teal.png", "planted", "square", "deep"], ["2-story-planted-green.png", "shrimp", "story", "planted"], ["3-landscape-reef-blue.png", "planted", "wide", "reef"]]) {
-        const s = shots.find((x) => x.sample === sample && x.layout === layout && x.theme === theme);
-        fs.writeFileSync(path.join(dir, name), s.buf);
+      const sp = await browser.newPage(); await sp.setContent("<!DOCTYPE html><body></body>"); await sp.addScriptTag({ content: read("cards/share-card.js") });
+      const jpg = (f) => "data:image/jpeg;base64," + fs.readFileSync(path.join(__dirname, "..", "store/photos", f)).toString("base64");
+      for (const [name, sample, photo, layout, theme] of [["1-square-deep-teal.png", "betta", "1-betta-planted.jpg", "square", "deep"], ["2-story-reef-blue.png", "crayfish", "2-blue-crayfish.jpg", "story", "reef"], ["3-landscape-planted-green.png", "axolotl", "5-axolotl-ledges.jpg", "wide", "planted"]]) {
+        const b64 = await sp.evaluate(async ({ data, layout, theme }) => (await ARC.shareCard.png(data, { layout, theme, show: { gear: true } })).base64, { data: { ...FX.samples[sample], photo: jpg(photo) }, layout, theme });
+        fs.writeFileSync(path.join(dir, name), Buffer.from(b64, "base64"));
       }
+      await sp.close();
       console.log("test352: wrote the samples");
     }
     if (process.env.SHARE_SHOTS) { fs.mkdirSync(process.env.SHARE_SHOTS, { recursive: true }); for (const s of shots) fs.writeFileSync(path.join(process.env.SHARE_SHOTS, s.at.replace(/ /g, "-") + ".png"), s.buf); }

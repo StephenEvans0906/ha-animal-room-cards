@@ -117,13 +117,13 @@
       if (colony) out.stats.push({ k: "colony", v: colony.v, l: colony.l });
     }
     if (S.days && days > 0) out.stats.push({ k: "days", v: fmtN(days), l: days === 1 ? "Day Running" : "Days Running" });
-    if (S.species && species > 0) out.stats.push({ k: "species", v: fmtN(species), l: "Species" });
+    if (S.species && species > 1) out.stats.push({ k: "species", v: fmtN(species), l: "Species" });
     const born = num(d.births);
     if (S.born && born > 0) out.stats.push({ k: "born", v: fmtN(born), l: "Born Here" });
     const wcs = num(d.wcs);
     if (S.wcs && wcs > 0) out.stats.push({ k: "wcs", v: fmtN(wcs), l: wcs === 1 ? "Water Change" : "Water Changes" });
     if (S.plants) out.plants = [...new Set(plants)];
-    if (S.gear) out.gear = (Array.isArray(d.gear) ? d.gear : []).filter((g) => g && str(g.name)).map((g) => ({ name: str(g.name), label: gearLabel(g.kind, g.name) }));
+    if (S.gear) out.gear = (Array.isArray(d.gear) ? d.gear : []).filter((g) => g && str(g.name)).map((g) => { const label = gearLabel(g.kind, g.name); return { name: str(g.name), label: label && !str(g.name).toLowerCase().includes(label.toLowerCase()) ? label : "" }; }); // (no "CO2 Pressurized CO2")
     out.icon = iconFor(group, plants.length, rows);
     out.photo = S.photo && typeof d.photo === "string" && /^data:image\//.test(d.photo) ? d.photo : null;
     return out;

@@ -43,7 +43,8 @@ const ALL_ON = { photo: true, size: true, age: true, style: true, stock: true, p
   assert.deepStrictEqual(F.stock.items.map((x) => `${x.count} ${x.name}`), ["12 Neon Tetras", "8 Harlequin Rasboras", "6 Panda Corydoras", "3 Otocinclus", "2 Nerite Snails"], "biggest first, a row at 0 (Betta) left out, names in plural");
   assert.strictEqual(F.stock.total, "31 Animals", "total (snails make it Animals; Species is a stat)");
   assert.deepStrictEqual(F.plants, FX.planted.plants, "plants as chips");
-  assert.deepStrictEqual(F.gear.map((g) => `${g.label}: ${g.name}`), ["Light: Chihiros WRGB II", "Filter: Fluval 307", "CO2: Pressurized CO2"], "equipment highlights");
+  assert.deepStrictEqual(F.gear.map((g) => `${g.label}: ${g.name}`), ["Light: Chihiros WRGB II", "Filter: Fluval 307", ": Pressurized CO2"], "equipment highlights (no label that repeats the name)");
+  assert.ok(!SC.facts({ name: "A", livestock: [{ name: "Axolotl", count: 1 }] }, ALL_ON).stats.some((x) => x.k === "species"), "1 species isn't a stat");
   const fishOnly = SC.facts({ ...FX.planted, livestock: FX.planted.livestock.filter((x) => !/Snail/.test(x.name)) }, { ...ALL_ON, species: false });
   assert.strictEqual(fishOnly.stock.total, "29 Fish", "all fish: \"29 Fish\" (Species Count off hides the species number everywhere)");
   assert.ok(!/Species/.test(JSON.stringify(fishOnly)), "Species Count off: no species anywhere");
