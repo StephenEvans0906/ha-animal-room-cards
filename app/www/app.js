@@ -2342,6 +2342,129 @@
       say(`✅ Downloaded ${name}. Fill it in, then choose it above.`, "ok");
     } catch (e) { say(`⚠️ Couldn't make the template: ${(e && e.message) || e}.`, "bad"); }
   });
+  // ---- Play review (test420–429): Google Play's In-App Review card at a happy moment, Play builds only ----
+  // Google's rules (developer.android.com, in-app reviews): no "Do you like Siphon?" question first, never from a button,
+  // the card shown as Play draws it, and nothing said to the person whether it showed or failed. Play decides whether it
+  // shows (its own quota). The happy moments: a water change logged when the phone has 10 or more, or a tank shared from
+  // Share Tank. Only when the app was installed 7+ days ago, opened on 5+ different days, no crash in the last 7 days, not
+  // in the first minute after it opened, and not while a form is open; at most 3 asks ever, 90+ days apart. The counters
+  // stay on this phone (localStorage `siphon/review`). Rules and why: docs/playbook/DECISIONS.md (2026-12-23).
+  const RV_KEY = "siphon/review", RV_DAY = 86400000;
+  const RV = { installDays: 7, openDays: 5, crashDays: 7, launchMs: 60000, spacingDays: 90, maxAsks: 3, wcMin: 10, waitMs: 180000, retryMs: 5000, firstMs: 2500 };
+  const rvDayOf = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const rvLoad = () => {
+    try { const o = JSON.parse(window.localStorage.getItem(RV_KEY) || "null"); if (o && typeof o === "object" && !Array.isArray(o)) return { first: +o.first || 0, days: +o.days || 0, lastDay: String(o.lastDay || ""), lastCrash: +o.lastCrash || 0, asks: Array.isArray(o.asks) ? o.asks.filter((x) => Number.isFinite(+x)).map(Number) : [] }; } catch (e) {}
+    return { first: 0, days: 0, lastDay: "", lastCrash: 0, asks: [] };
+  };
+  const rvSave = (o) => { try { window.localStorage.setItem(RV_KEY, JSON.stringify(o)); } catch (e) {} };
+  // a crash: an uncaught error in the problems log (app.js `problems()`; app/www/problems.js's log too once it's there)
+  function rvCrashSince(since) {
+    const PL = window.SiphonProblems;
+    try { if (PL && typeof PL.crashedSince === "function") return !!PL.crashedSince(since); } catch (e) {}
+    // the log keeps 20 entries, ⚠️ messages too, so the last crash is also kept on its own (`lastCrash`)
+    if ((+rvLoad().lastCrash || 0) >= since) return true;
+    // the log's times are UTC ("2026-12-20 15:00", from toISOString)
+    return problems().some((p) => /^Error:/.test(String(p.m || "")) && new Date(`${String(p.t || "").replace(" ", "T")}Z`).getTime() >= since);
+  }
+  const rvCrashed = () => { try { const o = rvLoad(); o.lastCrash = Date.now(); rvSave(o); } catch (e) {} };
+  window.addEventListener("error", rvCrashed);
+  window.addEventListener("unhandledrejection", rvCrashed);
+  // the rules, without side effects: { ok, why } (why names the first rule that said no)
+  function rvDecide(o, x) {
+    if (!x.play) return { ok: false, why: "not a Google Play build" };
+    if (!x.plugin) return { ok: false, why: "no review plugin" };
+    if (o.asks.length >= RV.maxAsks) return { ok: false, why: "asked enough" };
+    const last = o.asks.length ? Math.max(...o.asks) : 0;
+    if (last && x.now - last < RV.spacingDays * RV_DAY) return { ok: false, why: "asked in the last 90 days" };
+    if (!x.installed || x.now - x.installed < RV.installDays * RV_DAY) return { ok: false, why: "installed under 7 days" };
+    if (o.days < RV.openDays) return { ok: false, why: "opened on under 5 days" };
+    if (x.crashed) return { ok: false, why: "a crash in the last 7 days" };
+    if (x.now - x.launched < RV.launchMs) return { ok: false, why: "first minute after opening" };
+    if (x.busy) return { ok: false, why: "a form is open" };
+    return { ok: true, why: "" };
+  }
+  let rvLaunched = Date.now(), rvInstalled = 0, rvAsking = false, rvTimer = null, rvMoment = 0;
+  // a day the app was opened (app start, and coming back to it)
+  function rvOpened() {
+    const o = rvLoad(), now = Date.now(), day = rvDayOf(now);
+    if (!o.first) o.first = now;
+    if (o.lastDay !== day) { o.days += 1; o.lastDay = day; }
+    rvSave(o);
+  }
+  rvOpened();
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { rvLaunched = Date.now(); rvOpened(); } });
+  const RVP = () => (P && P.SiphonReview) || null;
+  if (native && RVP() && RVP().installedAt) RVP().installedAt().then((r) => { rvInstalled = +(r && r.firstInstall) || 0; }).catch(() => {});
+  // mid-form: a field being typed in, a sheet over the card, Phone Data, or a card form (add / edit / move / log entry)
+  function rvBusy() {
+    try {
+      if (document.visibilityState === "hidden") return true;
+      if (!$("dataview").classList.contains("hidden")) return true;
+      for (const id of ["prosheet", "sheetimp", "tips"]) { const el = $(id); if (el && !el.classList.contains("hidden")) return true; }
+      const typing = (el) => !!el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+      if (typing(document.activeElement)) return true;
+      if (!card) return true;
+      if (card.shadowRoot && typing(card.shadowRoot.activeElement)) return true;
+      const s = card._state || {};
+      if (s.editLog || s.editing || s.moving || s.sharing || s.coach != null || card._pv) return true; // a form, Share Tank, the tour, a photo
+      if (s.modal) return true;
+      return false;
+    } catch (e) { return true; }
+  }
+  const rvContext = () => ({ play: !!playBuild, plugin: !!(native && RVP() && RVP().requestReview), now: Date.now(), installed: rvInstalled || rvLoad().first || Date.now(), launched: rvLaunched, crashed: rvCrashSince(Date.now() - RV.crashDays * RV_DAY), busy: rvBusy() });
+  // a happy moment: ask now if every rule says yes; when only "first minute" or "a form is open" stands in the way, look
+  // again every few seconds for up to 3 minutes, then let the moment go
+  function rvHappy(kind) {
+    if (!playBuild || rvAsking) return;
+    rvMoment = Date.now();
+    clearTimeout(rvTimer);
+    const tryNow = () => {
+      if (rvAsking) return;
+      const o = rvLoad(), d = rvDecide(o, rvContext());
+      window.__lastReviewWhy = d.why || "asked";
+      if (d.ok) { rvAsk(o, kind); return; }
+      if ((d.why === "first minute after opening" || d.why === "a form is open") && Date.now() - rvMoment < RV.waitMs) rvTimer = setTimeout(tryNow, RV.retryMs);
+    };
+    rvTimer = setTimeout(tryNow, RV.firstMs); // the "✅ Logged" toast is read first
+  }
+  async function rvAsk(o, kind) {
+    rvAsking = true;
+    o.asks.push(Date.now()); rvSave(o); // counted when asked: Play doesn't say whether its card showed
+    try { await RVP().requestReview({ moment: kind }); } catch (e) { /* nothing is said to the person (Google's rule) */ }
+    rvAsking = false;
+  }
+  // moment 1: a water change logged (the card's fish_log script, type wc) when the phone then holds 10 or more
+  // (Try Sample Tanks' made-up water changes don't count)
+  const rvWcCount = () => store.lists.log.reduce((n, it) => { try { const d = JSON.parse(it.description); return n + (d.type === "wc" && !d.sample ? 1 : 0); } catch (e) { return n; } }, 0);
+  if (local && local.hass && local.hass.connection && local.hass.connection.sendMessagePromise) {
+    const conn = local.hass.connection, send = conn.sendMessagePromise.bind(conn);
+    conn.sendMessagePromise = async (msg) => {
+      const r = await send(msg);
+      try { if (msg && msg.domain === "script" && msg.service === "fish_log" && msg.service_data && msg.service_data.type === "wc" && r && r.response && r.response.ok && rvWcCount() >= RV.wcMin) rvHappy("wc"); } catch (e) {}
+      return r;
+    };
+  }
+  // moment 2: a tank shared (or saved to Photos) from Share Tank
+  if (window.ARC && typeof window.ARC.sharePng === "function") {
+    const sharePng = window.ARC.sharePng;
+    // (a sample tank's share is no happy moment)
+    const sampleNamed = (name) => store.lists.tanks.some((it) => { try { return String(it.summary) === String(name) && JSON.parse(it.description).sample === true; } catch (e) { return false; } });
+    window.ARC.sharePng = async (opt) => { const r = await sharePng(opt); if (r !== "Not Shared") { try { if (!sampleNamed(opt && opt.title)) rvHappy("share"); } catch (e) {} } return r; };
+  }
+  // Settings → About: "Rate Siphon On Google Play" opens the listing (always there; it never calls the review card)
+  const RATE_WEB = "https://play.google.com/store/apps/details?id=app.siphon.tanks";
+  $("rateplay").addEventListener("click", async () => {
+    if (tooSoon("rateplay")) return;
+    try {
+      const R = RVP();
+      if (native && R && R.openListing) await R.openListing();
+      else if (P.Browser && P.Browser.open) await P.Browser.open({ url: RATE_WEB });
+      else (window.__openUrl || ((u) => { window.open(u, "_blank", "noopener"); }))(RATE_WEB);
+      toast({ message: "⭐ Opening Siphon On Google Play…" });
+    } catch (e) { toast({ message: `⚠️ Couldn't Open Google Play: ${(e && e.message) || e}` }); }
+  });
+  window.SiphonReview = { decide: rvDecide, rules: RV, load: rvLoad, busy: rvBusy, context: rvContext, happy: rvHappy };
+
   window.SiphonSheetImport = { open: (f) => siFile(f), back: () => (siOpen() ? siBack() : false), isOpen: siOpen };
 
   store.load().then(async () => { await loadOwner(); render(); show("card"); setTimeout(maybeTips, 600); setTimeout(() => { try { widgetTake(); } catch (e) {} }, 300); started = window.HAAuth ? haStart() : null; autoBackup().catch(() => {}); showAuto().catch(() => {}); fbStart().catch(() => {}); return started; }).catch((e) => { $("dataview").classList.remove("hidden"); say(`⚠️ Couldn't open the phone data: ${e.message || e}. Close the app and open it again.`, "bad"); });

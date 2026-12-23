@@ -66,6 +66,8 @@ dependencies {
     implementation project(':capacitor-android')
     // the nightly automatic backup to the chosen folder (SiphonBackupWorker)
     implementation "androidx.work:work-runtime:2.10.1"
+    // Google Play In-App Review: the review card at a happy moment, Play builds only (SiphonReviewPlugin, app.js "Play review")
+    implementation "com.google.android.play:review:2.0.2"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"

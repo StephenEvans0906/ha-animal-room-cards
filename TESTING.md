@@ -167,3 +167,13 @@ one "Logged From Widget" toast with Undo, the entry dated today, logged once · 
 its buttons, nothing logged · Log It with Siphon open: logged a few seconds later, one toast · In 2 Hours: comes back
 (set the phone clock ahead, or wait); log it in Siphon first and it doesn't · restart the phone before the reminder
 time: it still comes · One Summary: a single notification · a quiet day: none that day · Free (Preview Free): none.
+
+**Play review (test420–421 cover the rules with a fake plugin; these need a phone and a Play-installed build):** on a
+GitHub test APK nothing ever asks (expected) · Settings → About → Rate Siphon On Google Play opens the Play Store app on
+Siphon's listing, toast "⭐ Opening Siphon On Google Play…"; on a phone without the Play Store the web page opens instead
+· on the closed-test (Play) build, with the counters pre-met (install 7+ days ago, opened on 5 days), log a water change
+on a phone with 10+ (wait a minute after opening first): a few seconds later Play's own review card slides up, nothing
+in front of it, no toast either way; or share a tank from Share Tank · log another water change the same day: no card
+(90-day spacing) · Play may show nothing at all (its quota, or a review already given): that's expected, not a bug ·
+to see the card again use an internal test track account that hasn't reviewed (internal app sharing shows it with the
+submit button greyed out).
