@@ -599,19 +599,31 @@ def navigation():
     if not foreground():
         launch()
         time.sleep(3)
-    names = [t for t, _ in (screen() or [])]
+    seen = [t for t, _ in (screen() or [])]
     for tab in ("Tanks", "Today", "Money", "More"):  # (Today's name can say how many are due: "Today, 3 Due")
-        expect(any(t == tab or t.startswith(tab + ",") for t in names), f"the bottom bar has {tab}")
+        expect(any(t == tab or t.startswith(tab + ",") for t in seen), f"the bottom bar has {tab}")
     if not expect(nav_tab("Tanks"), "Tanks opens"):
         return False
-    t = None
-    for nm in names:
-        t = wait_for(nm, 5)
-        if t is not None:
-            break
-    if not expect(t is not None, "a tank card is on the Tanks screen"):
+    # A real tap on the middle of a tank card that is on screen (a card's text is "Name, 40 gal, ..."; one below
+    # the fold has empty bounds, and the bottom 12% is the nav bar), logged with its bounds and shots either side
+    t, nm = None, ""
+    end = time.time() + 10
+    while t is None and time.time() < end:
+        for txt, n in (screen() or []):
+            x0, y0, x1, y1 = n.box()
+            hit = next((m for m in names if txt == m or txt.startswith(m + ",")), None)
+            if hit and y1 > y0 and (y0 + y1) / 2 < screen_h() * 0.85:
+                t, nm = n, hit
+                break
+        if t is None:
+            time.sleep(0.5)
+    if not expect(t is not None, "a tank card is on the Tanks screen", nm):
         return False
+    log(f"     tapping {nm} card at {t.center()} (bounds {t.get('bounds')}, screen height {screen_h()})")
+    shot("tanks-before-tap")
     tap(t)
+    time.sleep(1.5)
+    shot("tanks-after-tap")
     if not expect(wait_for("Overview", 20, exact=True) is not None, "a tank opens as a page with Overview / Water / Livestock / Log"):
         return False
     tap_text("Water", 10, exact=True)
