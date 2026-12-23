@@ -943,7 +943,8 @@ const STYLE = `
 :host {
   display: block;
   box-sizing: border-box;
-  background: transparent;
+  min-height: 100%;
+  background: #0e1113;
   --surface: #161a1e;
   --surface-alt: #12161a;
   --surface-mini: #13171a;

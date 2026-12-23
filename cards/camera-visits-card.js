@@ -114,6 +114,11 @@ const parseEntityTime = (st) => {
   return Number.isFinite(parsed) ? parsed / 1000 : null;
 };
 
+// A visit with nobody in it: an empty scene, or a broken camera picture. Longer ones always stay.
+const PERSON_RE = /\b(m[ae]n|wom[ae]n|person|people|driver|kids?|child(ren)?|boys?|girls?|toddler|worker|someone|figure|neighbor)\b/i;
+const EMPTY_RE = /^(an? )?empty\b|\b(nobody|no one|no-one)\b|\b(corrupt\w*|garbled|unreadable)\b|no visible subject/i;
+const isEmptyVisit = (v) => v.m <= 2 && EMPTY_RE.test(v.desc) && !PERSON_RE.test(v.desc);
+
 const parseVisits = (res) => {
   const items = res && Array.isArray(res.items) ? res.items : [];
   const out = [];
@@ -241,6 +246,11 @@ class CameraVisitsCard extends HTMLElement {
       if (!t || typeof t.closest !== "function") return;
       if (t.classList.contains("modal-bg") || t.closest("[data-close]")) {
         this._closeModal();
+        return;
+      }
+      if (t.closest("[data-show-empty]")) {
+        this._showEmpty = !this._showEmpty;
+        this._render();
         return;
       }
       if (t.closest("[data-show-more]")) {
@@ -584,7 +594,8 @@ class CameraVisitsCard extends HTMLElement {
       return;
     }
 
-    const visits = this._visits;
+    const emptyCount = this._visits.filter(isEmptyVisit).length;
+    const visits = this._showEmpty ? this._visits : this._visits.filter((v) => !isEmptyVisit(v));
     const weekCutoff = nowSec - WEEK_SEC;
     let todayCount = 0;
     let weekCount = 0;
@@ -604,6 +615,10 @@ class CameraVisitsCard extends HTMLElement {
     const statsLine = statsParts.join(" · ");
     const bannerHtml = this._renderBanner(live);
 
+    const emptyHtml = emptyCount
+      ? `<button type="button" class="more-btn" data-show-empty>${this._showEmpty ? "Hide" : "Show"} ${emptyCount} With Nobody In Them</button>`
+      : "";
+
     if (!visits.length) {
       this.shadowRoot.innerHTML =
         `<style>${STYLE}</style>` +
@@ -617,6 +632,7 @@ class CameraVisitsCard extends HTMLElement {
         `<div class="empty-title">No Visitors Logged Yet</div>` +
         `<div class="empty-sub">Each visit shows up here once it ends.</div>` +
         `</div>` +
+        emptyHtml +
         `</div>` +
         this._renderModal(nowDate, live);
       return;
@@ -661,6 +677,7 @@ class CameraVisitsCard extends HTMLElement {
       bannerHtml +
       groupsHtml +
       moreHtml +
+      emptyHtml +
       `</div>` +
       this._renderModal(nowDate, live);
   }
