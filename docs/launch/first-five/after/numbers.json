@@ -1,0 +1,26 @@
+{
+  "A": {
+    "taps": 13,
+    "chars": 13,
+    "screens": 6,
+    "seconds": 39,
+    "layout": [],
+    "errors": []
+  },
+  "B": {
+    "taps": 6,
+    "chars": 0,
+    "screens": 4,
+    "seconds": 19,
+    "layout": [],
+    "errors": []
+  },
+  "C": {
+    "taps": 5,
+    "chars": 0,
+    "screens": 2,
+    "seconds": 13,
+    "layout": [],
+    "errors": []
+  }
+}

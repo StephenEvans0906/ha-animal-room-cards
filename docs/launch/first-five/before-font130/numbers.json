@@ -1,0 +1,18 @@
+{
+  "A": {
+    "layout": [],
+    "errors": []
+  },
+  "B": {
+    "layout": [],
+    "errors": []
+  },
+  "C": {
+    "layout": [
+      "C sample-open: small tap target button.plname \"Java Fern\" 85x31",
+      "C sample-open: small tap target button.plname \"Red Root Floater\" 143x31",
+      "C sample-open: small tap target button.plname \"Anubias Nana\" 120x31"
+    ],
+    "errors": []
+  }
+}
