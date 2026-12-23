@@ -1,7 +1,7 @@
 # Time Estimates: Quoted vs Actual
 
 Every job gets an estimate when it starts. Log it here when it ends and use the ratios to calibrate.
-Times are UTC. "Ratio" = actual / quoted midpoint (under 1 = I overestimated).
+Times are UTC in this log (Stephen is Arizona time = UTC-7; quote him local time). "Ratio" = actual / quoted midpoint (under 1 = I overestimated).
 
 | Date | Job | Started | Quoted | Actual | Ratio | Note |
 |---|---|---|---|---|---|---|

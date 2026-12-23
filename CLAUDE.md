@@ -43,7 +43,7 @@ To turn the Reptile or Isopod card into an app, follow `docs/APP_PLAYBOOK.md`.
    not per step. Never send these to anyone else.
 
 6. Time estimates (Stephen, 23 Dec 2026): every time a job starts, tell Stephen how long it should take
-   (a range plus a clock time in UTC). When it ends, log quoted vs actual in `docs/playbook/ESTIMATES.md`
+   (a range plus a clock time in Stephen's local time, Arizona: America/Phoenix, UTC-7, no daylight saving; never UTC). When it ends, log quoted vs actual in `docs/playbook/ESTIMATES.md`
    and use that log to calibrate the next estimate, so estimates get closer to actual over time.
    Count the waits: each CI test run takes about 15 minutes, an APK build plus emulator check about 15 more.
 
