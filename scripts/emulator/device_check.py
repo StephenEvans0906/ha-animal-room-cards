@@ -487,11 +487,17 @@ def new_user():
     tap(save)
     t = toast_wait("Added Living Room Tank")
     expect(t is not None, "saving shows the \"Added\" toast", t or "")
-    tile = wait_for("Living Room Tank", 30)
+    # (the card's own text starts with the name; the Add Photo button beside it says "Add Photo: Living Room Tank")
+    card_of = lambda: next((nd for t, nd in (screen() or []) if t.startswith("Living Room Tank") and nd.box()[3] > nd.box()[1]), None)
+    end = time.time() + 30
+    tile = card_of()
+    while tile is None and time.time() < end:
+        time.sleep(0.5)
+        tile = card_of()
     if not expect(tile is not None, "the new tank's card is on the Tanks screen"):
         return False
     shot("first-tank")
-    tap(wait_for("Living Room Tank", 10) or tile)
+    tap(card_of() or tile)
     wc = wait_for("30% Water Change", 30)
     if not expect(wc is not None, "tapping the tank opens it, with 💧 30% Water Change"):
         return False
