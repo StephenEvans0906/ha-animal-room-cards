@@ -12,6 +12,7 @@ const dom = new JSDOM(`<!DOCTYPE html><body></body>`, { runScripts: "outside-onl
 const w = dom.window;
 w.eval(read("cards/shared.js"));
 w.eval(read("cards/animal-room-cards.js"));
+w.eval(read("cards/reptile-room-card.js"));
 
 const rec = (uid, summary, d) => ({ uid, summary, status: "needs_action", description: J(d) });
 // Listed out of order on purpose. None tracked for feeding, except two snakes with an old feed (overdue).

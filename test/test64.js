@@ -7,6 +7,7 @@ const dom = new JSDOM(`<!DOCTYPE html><body></body>`, { runScripts: "outside-onl
 const w = dom.window;
 w.eval(fs.readFileSync(path.join(__dirname, "../cards/shared.js"), "utf8"));
 w.eval(fs.readFileSync(path.join(__dirname, "../cards/animal-room-cards.js"), "utf8"));
+w.eval(fs.readFileSync(path.join(__dirname, "../cards/reptile-room-card.js"), "utf8"));
 const J = JSON.stringify;
 const data = {
   "todo.reptiles": [{ uid: "u2", summary: "Jennie's Ball Python", description: J({ id: "bp_jennie", feedDays: 28 }) }],

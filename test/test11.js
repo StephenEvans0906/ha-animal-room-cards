@@ -20,6 +20,7 @@ w.Date = MockDate;
 
 w.eval(fs.readFileSync(path.join(__dirname, "../cards/shared.js"), "utf8"));
 w.eval(fs.readFileSync(path.join(__dirname, "../cards/animal-room-cards.js"), "utf8"));
+w.eval(fs.readFileSync(path.join(__dirname, "../cards/reptile-room-card.js"), "utf8"));
 
 const J = JSON.stringify;
 const txt = (el) => (el ? el.textContent.replace(/\s+/g, " ").trim() : "");

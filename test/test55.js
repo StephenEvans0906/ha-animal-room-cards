@@ -12,6 +12,7 @@ const dom = new JSDOM(`<!DOCTYPE html><body></body>`, { runScripts: "outside-onl
 const w = dom.window;
 w.eval(read("cards/shared.js"));
 w.eval(read("cards/animal-room-cards.js"));
+w.eval(read("cards/reptile-room-card.js"));
 
 const tgt = { tDay: [80, 90], tNight: [80, 90], rhDay: [50, 70], rhNight: [50, 70] };
 const rec = (uid, summary, id) => ({ uid, summary, status: "needs_action", description: J({ id, noFeedTracking: true, haTemp: `sensor.t_${id}`, haRh: `sensor.h_${id}`, tgt }) });

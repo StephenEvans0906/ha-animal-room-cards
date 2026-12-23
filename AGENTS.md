@@ -9,9 +9,8 @@ the CI workflow refreshes the CDN copy, so it's live within a few minutes plus a
   - Utilities: `esc`, `parse`, date helpers (`DAY`, `todayStr`, `dnum`, `dstr`, `addDays`, `daysBetween`, `nextSat`, `pretty`, `prettyShort`, `ago`), `fmtMoney`, `g2oz`, `fmtG`
   - `RoomCardBase`: base class shared by Reptile, Fish, and Isopod cards (subscriptions, page settings layer, `_logVia` / `_script` / `_toast` / `_toastUndo` / `_undo`, shared Ask box `_askHtml` / `_ask`, uniform header `_headHtml`, section headings `_sect`, archived row `_archivedHtml`, item modal `_itemModalHtml` and footer `_itemFooterHtml`, shared Purchase / Sale / Money modals and Money tile, shared `_logList` with inline ✏️ edit and tap-twice ✕ delete)
   - `ARC.STYLE`: structural CSS written against CSS variables so each card's theme block colors it
-- `cards/animal-room-cards.js` reads from `window.ARC` and defines two cards extending `RoomCardBase`:
-  - `custom:reptile-room-card` (Reptiles page, warm "terrarium" theme `R_THEME`)
-  - `custom:fish-room-card` (Fish Room page, "deep water" theme `F_THEME`)
+- `cards/animal-room-cards.js` reads from `window.ARC` and defines `custom:fish-room-card` (Fish Room page, "deep water" theme `F_THEME`) extending `RoomCardBase`. The Siphon app loads it (with shared.js) as its card.
+- `cards/reptile-room-card.js` reads from `window.ARC` and defines `custom:reptile-room-card` (Reptiles page, warm "terrarium" theme `R_THEME`) extending `RoomCardBase`. Dashboard only (the Siphon app doesn't load it); the build puts it right after animal-room-cards.js. Reptile tests: 200–249.
 - `cards/isopod-room-card.js` reads from `window.ARC` and defines `custom:isopod-room-card` (the Isopod Grove page) extending `RoomCardBase`.
   It keeps its earthy/witchy look (`I_THEME`: moss, parchment, gold). Don't restyle it to match the others.
 - `cards/morning-brief-card.js` defines `custom:morning-brief-card` (Morning Brief page).
@@ -24,7 +23,7 @@ the CI workflow refreshes the CDN copy, so it's live within a few minutes plus a
 - `cards/home-card.js` defines `custom:home-card` (config-driven Home page with live templates, hero, persistent `ask-box-card` and `packages-card`, tiles, truck, agenda, packages, cameras, weather forecast, animals, rows, and chips). Self-contained IIFE; no hardcoded entities. Test: `test/test24.js`.
 - `cards/agenda-card.js` defines `custom:agenda-card` (upcoming-events calendar list across configured Home Assistant calendars with filter chips, multi-day expansion, course/DUE cleanup, and expandable details). Self-contained IIFE; no hardcoded entities. Test: `test/test25.js`.
 - `cards/room-sensors-card.js` defines `custom:room-sensors-card` (animal room sensors overview in the warm terrarium theme with live tiles, alert chip, and 24h/7d SVG temperature & humidity history charts). Self-contained IIFE; no hardcoded entities. Test: `test/test26.js`.
-- `dist/ha-animal-room-cards.js` is GENERATED from `cards/shared.js` + all card files by `npm run build`. Home Assistant loads only this file. Never edit it by hand.
+- `dist/ha-animal-room-cards.js` is GENERATED from `cards/shared.js` + `app/www/fishlogic.js` + all card files by `npm run build`. Home Assistant loads only this file. Never edit it by hand.
 - `test/` holds jsdom tests that render the cards with fake data and click through them.
 
 ## Uniform page structure (Reptiles, Fish Room, Isopod Grove)

@@ -4,6 +4,7 @@ const dom = new JSDOM(`<!DOCTYPE html><body></body>`, { runScripts: "outside-onl
 const w = dom.window;
 w.eval(fs.readFileSync(require("path").join(__dirname,"../cards/shared.js"), "utf8"));
 w.eval(fs.readFileSync(""+require("path").join(__dirname,"../cards/animal-room-cards.js")+"", "utf8"));
+w.eval(fs.readFileSync(""+require("path").join(__dirname,"../cards/reptile-room-card.js")+"", "utf8"));
 const J = JSON.stringify, calls = [];
 const now = Date.now();
 const data = {
@@ -181,6 +182,7 @@ setTimeout(async ()=>{
   const w2 = d2.window;
   w2.eval(fs.readFileSync(require("path").join(__dirname, "../cards/shared.js"), "utf8"));
   w2.eval(fs.readFileSync(require("path").join(__dirname, "../cards/animal-room-cards.js"), "utf8"));
+  w2.eval(fs.readFileSync(require("path").join(__dirname, "../cards/reptile-room-card.js"), "utf8"));
   const JS = JSON.stringify, sent = [];
   const data2 = {
     "todo.fish_tanks": [

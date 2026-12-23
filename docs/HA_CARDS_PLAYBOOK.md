@@ -1,6 +1,6 @@
 # Playbook: bring the Reptile and Isopod HA pages up to Siphon's level
 
-**Now on:** Reptile: Phase R0 (not started) · Isopod: Phase I1 (not started)
+**Now on:** Reptile: Phase R1 (R0 done) · Isopod: Phase I1 (not started)
 
 **Scope: everything, unattended.** Stephen asked for the full job, run in the background with no input from him:
 every item below is done, in order, to the end. Nothing here waits for him. Where a choice is needed, the playbook gives
@@ -19,8 +19,7 @@ full port lists, line numbers and bugs found by reading (written 2026-12-23 agai
 
 ## Rules for running chats side by side
 Three chats may push to `main` at the same time: Reptile, Isopod, and the Siphon/Fish chat.
-- **Files you own.** Reptile chat: `class ReptileRoomCard` (cards/animal-room-cards.js lines ~33–1418 until step 0 moves it to
-  cards/reptile-room-card.js) and the reptile HA scripts. Isopod chat: cards/isopod-room-card.js and the isopod HA scripts. The Siphon chat owns `FishRoomCard`, app/ and
+- **Files you own.** Reptile chat: `cards/reptile-room-card.js` (moved out of animal-room-cards.js in R0) and the reptile HA scripts. Isopod chat: cards/isopod-room-card.js and the isopod HA scripts. The Siphon chat owns `FishRoomCard`, app/ and
   the fish scripts. Don't edit another chat's area.
 - **cards/shared.js** changes Fish, Reptiles, Isopods and the Siphon app at once. Prefer an override inside your own
   card. If a shared change is truly needed: one small commit that touches only shared.js plus its test, run the full
@@ -107,11 +106,11 @@ These are what the Fish card already has. Copy the pattern into your card (or li
 Survey: `docs/playbook/reptile-survey.md`. Tests 200–249.
 
 ### Phase R0: own file (no behaviour change)
-- [ ] Move `ReptileRoomCard` and its registration into `cards/reptile-room-card.js`. Helpers it uses from the top of
+- [x] Move `ReptileRoomCard` and its registration into `cards/reptile-room-card.js`. Helpers it uses from the top of
   animal-room-cards.js come from `window.ARC` or are copied in. Don't change shared.js or the Fish card here.
-- [ ] Add it to `build/build.js` (dist still holds all three cards, same resource) and to the syntax check in
+- [x] Add it to `build/build.js` (dist still holds all three cards, same resource) and to the syntax check in
   `test/run.js`; point reptile tests at it; `.github/workflows/apk.yml` paths unchanged (Siphon doesn't load it).
-- [ ] Whole suite passes; dashboard Reptiles page checked after pinning. Update "Files you own" above and AGENTS.md.
+- [x] Whole suite passes; dashboard Reptiles page checked after pinning. Update "Files you own" above and AGENTS.md.
 
 ### Phase R1: stop data loss and silent changes
 - [ ] Discard guard on Edit Animal, Purchase (incl. new animal), Sale, Edit Entry, log form, freezer forms.

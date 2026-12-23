@@ -10,6 +10,7 @@ const dom = new JSDOM(`<!DOCTYPE html><body></body>`, { runScripts: "outside-onl
 const w = dom.window;
 w.eval(fs.readFileSync(path.join(__dirname, "../cards/shared.js"), "utf8"));
 w.eval(fs.readFileSync(path.join(__dirname, "../cards/animal-room-cards.js"), "utf8"));
+w.eval(fs.readFileSync(path.join(__dirname, "../cards/reptile-room-card.js"), "utf8"));
 w.Date.now = () => Date.UTC(2026, 11, 19, 19); // Saturday Dec 19
 const { todayStr, addDays } = w.ARC;
 const J = JSON.stringify;

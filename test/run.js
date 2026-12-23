@@ -13,6 +13,8 @@ const c0 = spawnSync(process.execPath, ["--check", path.join(__dirname, "../card
 if (c0.status !== 0) { bad++; console.log("FAIL syntax shared.js\n" + c0.stderr); }
 const chk = spawnSync(process.execPath, ["--check", path.join(__dirname, "../cards/animal-room-cards.js")], { encoding: "utf8" });
 if (chk.status !== 0) { bad++; console.log("FAIL syntax animal-room-cards.js\n" + chk.stderr); }
+const cR = spawnSync(process.execPath, ["--check", path.join(__dirname, "../cards/reptile-room-card.js")], { encoding: "utf8" });
+if (cR.status !== 0) { bad++; console.log("FAIL syntax reptile-room-card.js\n" + cR.stderr); }
 const c1 = spawnSync(process.execPath, ["--check", path.join(__dirname, "../cards/enclosure-chart-card.js")], { encoding: "utf8" });
 if (c1.status !== 0) { bad++; console.log("FAIL syntax enclosure-chart-card.js\n" + c1.stderr); }
 if (require("fs").existsSync(path.join(__dirname, "../cards/isopod-room-card.js"))) {
