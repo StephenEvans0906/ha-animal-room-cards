@@ -24610,6 +24610,71 @@ out.push([(a + b) / 2, v]);
 }
 return out.length ? out : pts;
 };
+const frond = (x0, y0, cx, cy, x1, y1, len, fill) => {
+let d = "";
+for (let i = 2; i <= 17; i++) {
+const t = i / 17, u = 1 - t;
+const x = u * u * x0 + 2 * u * t * cx + t * t * x1, y = u * u * y0 + 2 * u * t * cy + t * t * y1;
+const a = Math.atan2(2 * u * (cy - y0) + 2 * t * (y1 - cy), 2 * u * (cx - x0) + 2 * t * (x1 - cx));
+const L = len * Math.pow(Math.sin(Math.PI * (0.16 + 0.8 * t)), 0.8);
+for (const side of [-1, 1]) {
+const b = a + side * 1.05, n = b + Math.PI / 2, w = L * 0.17;
+const ex = x + Math.cos(b) * L, ey = y + Math.sin(b) * L, mx = x + Math.cos(b) * L * 0.45, my = y + Math.sin(b) * L * 0.45;
+d += `M${x.toFixed(1)} ${y.toFixed(1)}Q${(mx + Math.cos(n) * w).toFixed(1)} ${(my + Math.sin(n) * w).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}Q${(mx - Math.cos(n) * w).toFixed(1)} ${(my - Math.sin(n) * w).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`;
+}
+}
+return `<path d="${d}" fill="${fill}"/><path d="M${x0} ${y0}Q${cx} ${cy} ${x1} ${y1}" fill="none" stroke="${fill}" stroke-width="1.6"/>`;
+};
+const MONSTERA = "M0 0C-14 -20 -46 -16 -50 -44L-26 -44L-53 -56C-54 -70 -48 -82 -40 -90L-19 -66L-31 -98C-20 -110 -8 -114 0 -124C8 -114 20 -110 31 -98L19 -66L40 -90C48 -82 54 -70 53 -56L26 -44L50 -44C46 -16 14 -20 0 0Z";
+const monstera = (x, y, rot, k, fill, rib, cls = "") =>
+`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})"><g class="${cls}"><path d="${MONSTERA}" fill="${fill}"/><path d="M0 0V-112M0 -30L-34 -34M0 -30L34 -34M0 -56L-36 -70M0 -56L36 -70M0 -80L-20 -94M0 -80L20 -94" stroke="${rib}" stroke-width="2.4" fill="none" stroke-linecap="round"/></g></g>`;
+const isopod = (cls, y, k, body, seam, spots) =>
+`<g class="iso ${cls}" data-pet="curled"><g transform="translate(0 ${y}) scale(${k})"><rect x="-22" y="-26" width="44" height="36" fill="transparent"/>` +
+`<g class="walk"><path class="legs" d="M-9 -1L-11 4M-5 -1L-6 4M-1 -1L-1 4M3 -1L4 4M7 -1L9 4" stroke="${seam}" stroke-width="1.3" stroke-linecap="round"/>` +
+`<path d="M13 -4Q18 -9 21 -6M13 -3Q19 -4 21 -1M-14 -1L-18 1" stroke="${seam}" stroke-width="1.1" fill="none" stroke-linecap="round"/>` +
+`<path d="M-15 0C-15 -13 -6 -13 0 -13S15 -11 15 -1Q15 0 13 0Z" fill="${body}"/>${spots ? `<g fill="${spots}"><circle cx="-6" cy="-7" r="2"/><circle cx="1" cy="-10" r="1.7"/><circle cx="6" cy="-5" r="2.1"/><circle cx="-1" cy="-4" r="1.3"/></g>` : ""}` +
+`<path d="M-10 0Q-11 -7 -8 -11.5M-5.5 0Q-6.5 -8 -3.5 -12.7M-1 0Q-2 -8 1 -13M3.5 0Q3 -8 5.5 -12.3M8 0Q8 -6 9.5 -10" stroke="${seam}" stroke-width="1" fill="none"/><circle cx="12" cy="-4.5" r="1.1" fill="#14110d"/></g>` +
+`<g class="ball"><circle cy="-8" r="9" fill="${body}"/>${spots ? `<g fill="${spots}"><circle cx="-3" cy="-11" r="2"/><circle cx="4" cy="-7" r="2"/></g>` : ""}<path d="M0 -8L-9 -8M0 -8L-6 -15M0 -8L1 -17M0 -8L7 -14M0 -8L9 -7M0 -8L5 0" stroke="${seam}" stroke-width="1"/><circle cy="-8" r="2.2" fill="${seam}"/></g></g></g>`;
+const frog = (x, y, k, skin, belly, eye, pupil, feet, side, spots) =>
+`<g transform="translate(${x} ${y}) scale(${k})"><g class="frog" data-pet="hop"><rect x="-24" y="-30" width="48" height="36" fill="transparent"/>` +
+`<ellipse cx="-14" cy="-5" rx="7" ry="5.5" fill="${side}"/><ellipse cx="14" cy="-5" rx="7" ry="5.5" fill="${side}"/><path d="M-20 -4Q-17 -13 -9 -10L-8 0H-17ZM20 -4Q17 -13 9 -10L8 0H17Z" fill="${skin}"/>` +
+`<ellipse cy="-7" rx="12" ry="9" fill="${skin}"/><ellipse cy="-4" rx="8" ry="6" fill="${belly}"/><path d="M-15 -14C-15 -22 15 -22 15 -14C15 -7 -15 -7 -15 -14Z" fill="${skin}"/>` +
+`${spots ? `<g fill="${spots}"><circle cx="-5" cy="-17" r="1.8"/><circle cx="3" cy="-18" r="1.5"/><circle cx="7" cy="-14" r="1.7"/><circle cx="-16" cy="-6" r="1.8"/><circle cx="16" cy="-6" r="1.7"/></g>` : ""}` +
+`<path d="M-6 -5L-9 1M6 -5L9 1" stroke="${skin}" stroke-width="3.6" stroke-linecap="round"/><path d="M-9 0L-13 2M-9 0L-9 3M-9 0L-5.5 2M9 0L13 2M9 0L9 3M9 0L5.5 2M-17 0L-21 2M17 0L21 2" stroke="${feet}" stroke-width="2" stroke-linecap="round"/>` +
+`<g class="eyes"><circle cx="-9" cy="-20" r="5.4" fill="${skin}"/><circle cx="9" cy="-20" r="5.4" fill="${skin}"/><circle cx="-9.5" cy="-20" r="4.3" fill="${eye}"/><circle cx="9.5" cy="-20" r="4.3" fill="${eye}"/><ellipse cx="-9.5" cy="-20" rx="1.3" ry="3.2" fill="${pupil}"/><ellipse cx="9.5" cy="-20" rx="1.3" ry="3.2" fill="${pupil}"/></g>` +
+`<path d="M-9 -12Q0 -7.5 9 -12" stroke="#17301f" stroke-width="1.1" fill="none" stroke-linecap="round"/></g></g>`;
+const CHAMELEON =
+`<path d="M-10 128Q70 126 120 116T206 104" stroke="#5b3f28" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M204 104Q212 92 222 96Q218 108 204 104Z" fill="#4e9c58"/>` +
+`<g transform="translate(128 112) rotate(-8)"><g class="cham" data-pet="zap"><rect x="-50" y="-42" width="96" height="58" fill="transparent"/>` +
+`<g class="tongue"><path d="M40 -15H101" stroke="#f08a93" stroke-width="2.4" stroke-linecap="round"/><circle cx="102" cy="-15" r="3.6" fill="#f08a93"/></g>` +
+`<path d="M-20 -10C-40 -11 -48 4 -39 12C-31 18 -22 11 -26 5C-29 1 -35 4 -33 8" stroke="#79bf3a" stroke-width="5" fill="none" stroke-linecap="round"/>` +
+`<path d="M-13 -8L-18 -1L-13 3M-7 -6L-6 3M11 -8L8 -1L13 3M16 -9L20 2" stroke="#68a932" stroke-width="4.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` +
+`<path d="M-25 -8C-26 -24 -8 -33 9 -27C14 -38 27 -38 32 -28L42 -17C42 -11 32 -8 21 -10C12 -3 -12 -1 -25 -8Z" fill="#8ed043"/><path d="M-22 -18L-20 -23L-16 -22L-13 -27L-9 -26L-5 -30L-1 -28L4 -30L7 -27" stroke="#5e9a2d" stroke-width="2" fill="none" stroke-linejoin="round"/>` +
+`<path d="M-15 -23Q-11 -13 -15 -6M-5 -28Q0 -15 -4 -4M5 -27Q10 -16 6 -6" stroke="#2fa7a0" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"/><path d="M-20 -13Q0 -16 17 -13" stroke="#f4e27a" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".9"/>` +
+`<path d="M42 -16Q32 -13 23 -15" stroke="#3f6d1f" stroke-width="1.2" fill="none"/><circle cx="26" cy="-23" r="6" fill="#b8e272"/><circle cx="26" cy="-23" r="3.6" fill="#8ed043"/><circle class="look" cx="27.5" cy="-23" r="1.9" fill="#14210f"/></g></g>` +
+`<g class="fly"><circle cx="228" cy="86" r="2.2" fill="#20271c"/><ellipse cx="226" cy="83" rx="2.8" ry="1.5" fill="#e9f3e2" opacity=".85"/><ellipse cx="230.5" cy="83" rx="2.8" ry="1.5" fill="#e9f3e2" opacity=".85"/></g>`;
+const TERRARIUM = () =>
+`<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4736"/><stop offset=".62" stop-color="#5d8f61"/><stop offset="1" stop-color="#b9c77c"/></linearGradient><radialGradient id="sun" cx=".64" cy=".3" r=".55"><stop offset="0" stop-color="#f6eeb4" stop-opacity=".75"/><stop offset="1" stop-color="#f6eeb4" stop-opacity="0"/></radialGradient></defs>` +
+`<rect width="400" height="200" fill="url(#sky)"/><rect width="400" height="200" fill="url(#sun)"/>` +
+`<g opacity=".55">${frond(120, 180, 96, 90, 40, 62, 30, "#3c7650")}${frond(128, 180, 140, 84, 178, 48, 28, "#3c7650")}${frond(292, 180, 270, 100, 232, 78, 26, "#3c7650")}${frond(300, 180, 316, 88, 366, 60, 32, "#3c7650")}</g>` +
+`<path d="M0 168Q60 140 130 160T270 156T400 160V200H0Z" fill="#2f5a34"/>` +
+frond(338, 172, 330, 104, 288, 82, 26, "#2f7a45") + frond(344, 172, 360, 104, 398, 96, 28, "#37884d") + frond(341, 172, 346, 96, 344, 58, 24, "#3f9656") +
+`<g class="plant" transform="translate(32 0)"></g>` +
+`<path d="M0 178Q50 160 104 174T220 172T322 174T400 168V200H0Z" fill="#3f7a3a"/><g fill="#5c9a48"><ellipse cx="42" cy="176" rx="34" ry="9"/><ellipse cx="258" cy="178" rx="42" ry="9"/><ellipse cx="376" cy="176" rx="30" ry="9"/></g>` +
+`<g><path d="M268 178Q300 168 352 174Q360 182 352 189Q306 186 268 190Z" fill="#6f4c31"/><ellipse cx="268" cy="184" rx="5" ry="6.5" fill="#b98d5e"/><ellipse cx="268" cy="184" rx="2.6" ry="3.6" fill="#8c6440"/><path d="M284 180Q312 174 344 179M290 185Q316 181 340 184" stroke="#56391f" stroke-width="1.3" fill="none"/></g>` +
+`<g><path d="M66 180V166M78 181V172" stroke="#f3e6cd" stroke-width="4" stroke-linecap="round"/><path d="M55 167Q66 151 77 167Z" fill="#d9634c"/><path d="M71 173Q78 163 85 173Z" fill="#d9634c"/><g fill="#fbeee0"><circle cx="62" cy="163" r="1.6"/><circle cx="68" cy="159" r="1.7"/><circle cx="72" cy="164" r="1.2"/><circle cx="78" cy="169" r="1.2"/></g></g>` +
+CHAMELEON + frog(322, 176, 1.05, "#62c04c", "#f4f2dc", "#e0392f", "#1b0b08", "#f08c2e", "#3f7fd0") + frog(104, 183, 0.72, "#2f7fe0", "#1f5fb8", "#0f1626", "#cfe3ff", "#1d58ad", "#2f7fe0", "#101c33") +
+`<path d="M0 190Q100 182 200 189T400 187V200H0Z" fill="#3b2a1c"/>` +
+isopod("i1", 189, 1.15, "#e58a45", "#8f4b1d") + isopod("i2", 192, 1.2, "#efe9dc", "#8b8375", "#2b2723") + isopod("i3", 195, 0.95, "#8b9bb0", "#46546a") +
+monstera(-4, 66, 118, 0.86, "#1f5a39", "#3f8658", "sway") + monstera(26, -10, 158, 0.72, "#28704a", "#4f9a6c", "sway") + monstera(404, 44, -112, 0.8, "#1f5a39", "#3f8658", "sway") + monstera(372, -12, -166, 0.6, "#28704a", "#4f9a6c", "sway") + `</svg>`;
+const PLANT_LEAVES = [[-46, 0.3, -26], [42, 0.32, -34], [-22, 0.36, -52], [58, 0.28, -20], [16, 0.38, -62], [-66, 0.26, -16]];
+const plantSvg = (done, open) => {
+const n = Math.min(PLANT_LEAVES.length, done), h = 26 + n * 4;
+const leaves = PLANT_LEAVES.slice(0, n).map(([rot, k, up]) => `<path d="M200 168Q200 ${168 + up / 2} ${200 + rot / 3.2} ${168 + up}" stroke="#2f7a45" stroke-width="2.6" fill="none"/>` + monstera(200 + rot / 3.2, 168 + up, rot, k, "#49a862", "#8fd693", "leaf")).join("");
+const sprout = n ? "" : `<path d="M200 170V148" stroke="#5fb56f" stroke-width="3" stroke-linecap="round"/><path d="M200 150Q184 150 182 136Q198 135 200 150ZM200 152Q214 150 217 139Q203 137 200 152Z" fill="#7fce80"/>`;
+const bloom = done && !open ? `<g class="leaf" transform="translate(200 ${168 - h - 34})"><path d="M0 34V4" stroke="#2f7a45" stroke-width="2.6"/><g fill="#f7b7c8">${[0, 72, 144, 216, 288].map((a) => `<ellipse cy="-9" rx="6" ry="9" transform="rotate(${a})"/>`).join("")}</g><circle r="4.5" fill="#f6d365"/></g>` : "";
+return leaves + sprout + bloom + `<path d="M182 166H218L213 186H187Z" fill="#c8714a"/><rect x="179" y="162" width="42" height="7" rx="2" fill="#dd8759"/>`;
+};
 class HomeCard extends HTMLElement {
 constructor() {
 super();
@@ -24673,6 +24738,7 @@ throw new Error("home-card: config.sections must be an array");
 }
 this._config = config;
 this._entities = collectEntities(config);
+this.classList.toggle("terrarium", config.theme === "terrarium");
 this._lastSig = null;
 this._pkgLoaded = {};
 this._pkgStateRef = {};
@@ -25203,6 +25269,25 @@ if (!this._wrapEl || !this._config) return;
 this._wrapEl.textContent = "";
 this._sectionHosts = [];
 this._embedGen++;
+this._sceneEl = null;
+this._plantKey = "";
+if (this._config.theme === "terrarium") {
+this._sceneEl = document.createElement("div");
+this._sceneEl.className = "scene";
+this._sceneEl.innerHTML = TERRARIUM();
+this._sceneEl.addEventListener("click", (e) => {
+const pet = e.target.closest("[data-pet]");
+const act = pet && pet.dataset.pet;
+if (!pet || pet.classList.contains(act)) return;
+pet.classList.add(act);
+if (act === "zap") {
+this._hue = ((this._hue || 0) + 75) % 360;
+pet.style.filter = `hue-rotate(${this._hue}deg)`;
+}
+setTimeout(() => pet.classList.remove(act), act === "curled" ? 2600 : 900);
+});
+this._wrapEl.appendChild(this._sceneEl);
+}
 if (this._config.hero && typeof this._config.hero === "object") {
 this._heroEl = document.createElement("section");
 this._heroEl.className = "card hero";
@@ -25628,6 +25713,7 @@ metaHtml;
 }
 _sectionHeader(sec, overrideMore, internalTap) {
 const title = sec.title || "";
+const icon = sec.icon ? `<ha-icon icon="${esc(sec.icon)}"></ha-icon>` : "";
 const more =
 overrideMore !== undefined
 ? overrideMore
@@ -25636,7 +25722,7 @@ overrideMore !== undefined
 : sec.more || "";
 const act = this._regAction(sec.tap, sec.hold, internalTap);
 const moreHtml = more ? `<span class="more">${esc(more)}</span>` : "";
-return `<h2${act}>${esc(title)}${moreHtml}</h2>`;
+return `<h2${act}>${icon}${esc(title)}${moreHtml}</h2>`;
 }
 _renderTiles(sec) {
 const states = (this._hass && this._hass.states) || {};
@@ -25994,6 +26080,16 @@ const chips = (sec.chips || []).map((c) => this._renderChip(c)).filter(Boolean);
 const chipsHtml = chips.length ? `<div class="pets">${chips.join("")}</div>` : "";
 return this._sectionHeader(sec) + mainRow + probRows + probMore + chipsHtml;
 }
+_renderPlant() {
+if (!this._sceneEl) return;
+const sec = this._config.sections.find((x) => x && x.type === "todo" && x.check !== false);
+const all = (sec && this._pkgItems[sec.entity]) || [];
+const done = all.filter((it) => it && it.status === "completed").length;
+const key = `${done}/${all.length}`;
+if (key === this._plantKey) return;
+this._plantKey = key;
+this._sceneEl.querySelector(".plant").innerHTML = plantSvg(done, all.length - done);
+}
 _renderTodo(sec) {
 const all = this._pkgItems[sec.entity];
 if (!all) return this._sectionHeader(sec, "") + `<div class="li muted"><span class="what">Loading…</span></div>`;
@@ -26018,7 +26114,7 @@ late = day < today;
 tag = late ? "Late" : day === today ? clock || "Today" : `${DAYS_FULL[new Date(y, m - 1, d).getDay()].slice(0, 3)} ${m}/${d}`;
 }
 const act = canCheck && it.uid ? this._regAction(null, null, () => this._toggleTodo(sec.entity, it)) : "";
-const box = canCheck ? `<ha-icon class="box" icon="${isDone ? "mdi:check-circle" : "mdi:circle-outline"}"></ha-icon>` : "";
+const box = canCheck ? `<ha-icon class="box" icon="${isDone ? (this._sceneEl ? "mdi:leaf-circle" : "mdi:check-circle") : "mdi:circle-outline"}"></ha-icon>` : "";
 const aria = act ? ` aria-pressed="${isDone}"` : "";
 return `<div class="li todo${isDone ? " done" : ""}${late ? " late" : ""}"${act}${aria}>${box}<span class="what">${esc(it.summary)}</span>${tag ? `<span class="tag">${esc(tag)}</span>` : ""}</div>`;
 };
@@ -26358,6 +26454,7 @@ return head + svgHtml + subHtml;
 _render() {
 if (!this._domReady || !this._config) return;
 this._actions = [];
+this._renderPlant();
 this._renderHero();
 this._syncAskBox();
 let prevNode = this._askHostEl;
@@ -26455,6 +26552,45 @@ gap: 14px;
 .c8 { grid-column: span 8; }
 }
 .num { font-variant-numeric: tabular-nums; }
+h2 > ha-icon { --mdc-icon-size: 18px; width: 18px; height: 18px; display: inline-flex; color: var(--good); }
+:host(.terrarium) { --bg: #0c1510; --surface: #14211a; --line: #263b2e; --text: #f0f4e8; --muted: #9db098; --good: #84cc7e; --on: #f3c969; --info: #8ccab4; background: linear-gradient(#0c1510, #0f1a13); }
+:host(.terrarium) :is(.chip, .t, .btn) { background: #101b15; }
+:host(.terrarium) .t:not(.on) .ico { background: #22352a; color: #a9c4a2; }
+:host(.terrarium) .track { background: #26392d; }
+:host(.terrarium) h2 { font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--text); }
+:host(.terrarium) .hero { background: radial-gradient(120% 140% at 0% 0%, #234632 0%, var(--surface) 62%); }
+:host(.terrarium) .eyebrow { letter-spacing: 0; text-transform: none; font-size: 13px; }
+.scene { border-radius: 24px; overflow: hidden; border: 1px solid var(--line); line-height: 0; }
+.scene svg { display: block; width: 100%; height: clamp(180px, 48vw, 320px); }
+.sway { animation: sway 9s ease-in-out infinite alternate; }
+.leaf { animation: grow .7s ease-out; }
+.iso { cursor: pointer; animation: crawl 74s linear infinite; }
+.i1 { animation-delay: -30s; } .i2 { animation-duration: 96s; animation-delay: -22s; } .i3 { animation-duration: 60s; animation-delay: -48s; }
+.legs { animation: legs .5s steps(2) infinite; }
+.ball { display: none; }
+.curled { animation-play-state: paused; }
+.curled .walk { display: none; }
+.curled .ball { display: block; animation: wobble .6s ease-out; transform-origin: 0 -8px; }
+[data-pet] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cham { transition: filter 1.2s; }
+.tongue { transform: scaleX(0); transform-origin: 40px -15px; }
+.zap .tongue { animation: zap .8s ease-in-out; }
+.scene:has(.zap) .fly { opacity: 0; transition: opacity .1s .35s; }
+.fly { animation: buzz 7s ease-in-out infinite; transition: opacity 1s 2s; }
+.look { animation: look 8s steps(1) infinite; }
+.eyes { animation: blink 6s infinite; transform-origin: 0 -20px; }
+.hop { animation: hop .8s cubic-bezier(.3, 0, .5, 1); }
+@keyframes zap { 45%, 55% { transform: scaleX(1); } }
+@keyframes buzz { 25% { transform: translate(7px, -6px); } 50% { transform: translate(-3px, -11px); } 75% { transform: translate(-8px, -3px); } }
+@keyframes look { 35% { transform: translate(-2.600px, -1px); } 60% { transform: translate(-1.300px, 2px); } }
+@keyframes blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.12); } }
+@keyframes hop { 20% { transform: scale(1.080, .86); } 55% { transform: translateY(-34px) scale(.95, 1.080); } 88% { transform: scale(1.080, .88); } }
+@keyframes sway { from { transform: rotate(-2deg); } to { transform: rotate(3deg); } }
+@keyframes grow { from { opacity: 0; transform: scale(.3); } }
+@keyframes crawl { from { transform: translateX(-30px); } to { transform: translateX(430px); } }
+@keyframes legs { to { transform: skewX(14deg); } }
+@keyframes wobble { from { transform: rotate(-70deg); } 60% { transform: rotate(14deg); } }
+@media (prefers-reduced-motion: reduce) { .sway, .leaf, .legs, .curled .ball, .fly, .look, .eyes, .hop { animation: none; } .iso { animation-play-state: paused; } }
 .card {
 background: var(--surface);
 border: 1px solid var(--line);
