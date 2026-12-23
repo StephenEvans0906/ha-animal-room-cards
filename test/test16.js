@@ -143,7 +143,7 @@ async function run() {
       { species: "Alpha", event: "Misted & Fed" },
       { species: "Gamma", event: "Misted & Fed" },
     ]);
-    assert.deepStrictEqual(toasts, ["✅ Tended 2 bins"], "Shows one summary toast for Tend All");
+    assert.deepStrictEqual(toasts, ["✅ Tended 2 Bins"], "Shows one summary toast for Tend All");
   }
 
   // 2b. Tend All singular (N=1), zero (N=0), and error
@@ -158,7 +158,7 @@ async function run() {
     toasts.length = 0;
     card.shadowRoot.getElementById("tendall").click();
     await tick(30);
-    assert.deepStrictEqual(toasts, ["✅ Tended 1 bin"]);
+    assert.deepStrictEqual(toasts, ["✅ Tended 1 Bin"]);
   }
   {
     const { card, calls } = mountIsopod({
@@ -172,7 +172,7 @@ async function run() {
     card.shadowRoot.getElementById("tendall").click();
     await tick(30);
     assert.strictEqual(calls.length, 0);
-    assert.deepStrictEqual(toasts, ["Every bin is already tended"]);
+    assert.deepStrictEqual(toasts, ["Every Bin Is Already Tended"]);
   }
   {
     const { card, calls } = mountIsopod({
@@ -187,7 +187,7 @@ async function run() {
     card.shadowRoot.getElementById("tendall").click();
     await tick(30);
     assert.strictEqual(calls.length, 1, "Stops on first failure");
-    assert.deepStrictEqual(toasts, ["⚠️ Couldn't tend: HA offline"]);
+    assert.deepStrictEqual(toasts, ["⚠️ Couldn't Tend First: HA offline"]);
   }
 
   // 3. Problem Cleared only offered when bin has a non-empty problem
@@ -285,7 +285,9 @@ async function run() {
     toasts.length = 0;
     r.getElementById("addgo").click();
     await tick(30);
-    assert.strictEqual(toasts[1], "⚠️ Script boom", "Toasts res.error on failure");
+    assert.strictEqual(toasts[1], "⚠️ Not Added: Script boom", "Toasts res.error on failure");
+    assert.ok(r.getElementById("newname") && r.getElementById("newname").value === "Magic Potion", "the form keeps its text");
+    r.getElementById("newname").value = ""; r.getElementById("close").click(); await tick(15);
 
     // _research success & error
     failNext = false;
@@ -301,10 +303,11 @@ async function run() {
     assert.strictEqual(toasts[1], "✅ isopod_research done");
 
     failNext = true;
+    card._lastTap = null; // (this test's clock stands still: the second tap would count as a double tap of the first)
     toasts.length = 0;
     r.getElementById("rr").click();
     await tick(30);
-    assert.strictEqual(toasts[1], "⚠️ Script boom");
+    assert.strictEqual(toasts[1], "⚠️ Research Failed: Script boom");
   }
 
   // 6 & 7. Ask box conversation_id lifecycle + layout undo shown after session save and cleared after undo

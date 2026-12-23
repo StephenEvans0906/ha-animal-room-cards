@@ -1,6 +1,6 @@
 # Playbook: bring the Reptile and Isopod HA pages up to Siphon's level
 
-**Now on:** Reptile: Phase R1 (R0 done) · Isopod: Phase I1 (not started)
+**Now on:** Reptile: Phase R1 (R0 done) · Isopod: Phase I2
 
 **Scope: everything, unattended.** Stephen asked for the full job, run in the background with no input from him:
 every item below is done, in order, to the end. Nothing here waits for him. Where a choice is needed, the playbook gives
@@ -200,17 +200,17 @@ Survey: `docs/playbook/isopod-survey.md`. Tests 250–299. Keep `I_THEME` exactl
 Existing isopod tests that must stay green: test3, test8, test16, test108.
 
 ### Phase I1: stop data loss and silent changes
-- [ ] Discard guard on Edit Bin, Edit Entry, Add Species, Purchase, Sale/Trade, log note; ✕ goes back one layer.
-- [ ] Double-tap guard on Misted & Fed, Protein, Calcium, Sale quick buttons, Log, Tend All, Add, Research.
-- [ ] Edit Bin stale-count bug: an update arriving while the form is open no longer writes the old count back;
+- [x] Discard guard on Edit Bin, Edit Entry, Add Species, Purchase, Sale/Trade, log note; ✕ goes back one layer.
+- [x] Double-tap guard on Misted & Fed, Protein, Calcium, Sale quick buttons, Log, Tend All, Add, Research.
+- [x] Edit Bin stale-count bug: an update arriving while the form is open no longer writes the old count back;
   changed-fields-only save.
-- [ ] Money: Edit blocked on old summary-only entries (would replace them with a near-empty record). Override in the
+- [x] Money: Edit blocked on old summary-only entries (would replace them with a near-empty record). Override in the
   isopod card; shared.js only under the shared rule.
-- [ ] Edit Entry per event: a real Event and Bin picker; only relevant boxes (no Price/Buyer on a misting); required
+- [x] Edit Entry per event: a real Event and Bin picker; only relevant boxes (no Price/Buyer on a misting); required
   fields (a sale's price, a Count's number).
-- [ ] Add/Research keep their typed text if they fail; busy guard while running.
-- [ ] Unarchive keeps a bin tended this week tended (Archive sets status completed today).
-- [ ] Bad-record guard per tile and in the log.
+- [x] Add/Research keep their typed text if they fail; busy guard while running.
+- [x] Unarchive keeps a bin tended this week tended (Archive sets status completed today).
+- [x] Bad-record guard per tile and in the log.
 
 ### Phase I2: input rules and counts
 - [ ] `_rules()` + `readNum`/`readDate` in every form.

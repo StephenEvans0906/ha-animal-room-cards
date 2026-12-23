@@ -8752,6 +8752,16 @@ const FIELDS = {
   "Loss": ["How many (optional)", "Cause, if known"],
   "Note": ["", "Note"],
 };
+// every event the script takes, and the boxes Edit Entry shows for each
+const I_ALL_EVENTS = ["Misted & Fed", "Protein", "Calcium", "Count Update", "Sold", "Bought", "Traded", "Mancae Spotted", "Mold / Mites", "Problem Cleared", "Split", "Loss", "Note"];
+const I_MONEY_EV = ["Sold", "Bought", "Traded"];
+const I_EV_FIELDS = {
+  "Misted & Fed": ["note"], Protein: ["note"], Calcium: ["note"], "Mancae Spotted": ["note"], "Problem Cleared": ["note"],
+  "Mold / Mites": ["note"], "Count Update": ["qty", "note"], Loss: ["qty", "note"], Split: ["note"], Note: ["note"],
+  Sold: ["qty", "price", "what", "cat", "buyer", "note"], Traded: ["qty", "what", "cat", "buyer", "note"], Bought: ["qty", "price", "what", "cat", "note"],
+};
+const I_EV_LBL = { qty: "How Many", price: "Price $", what: "What", cat: "Category", buyer: "Buyer", note: "Note" };
+const I_EV_REQ = { "Count Update": ["qty"], Sold: ["price"], Bought: ["price"], Note: ["note"] };
 const CARE = [
   ["temperature", "🌡️", "Temperature"],
   ["mist_schedule", "🗓️", "Misting Schedule"],
@@ -8763,6 +8773,18 @@ const CARE = [
   ["watch_out", "⚠️", "Watch Out"],
 ];
 const CUTE = ["🍄", "🌿", "🌙", "🔮", "🪨", "🕯️", "🪲", "🍂", "🌱", "🪵", "🌘", "🪴"];
+// "last_care" is YYYY-MM-DD or "Dec 10" (script.isopod_log, no year: this year, or last year when that would be in the future)
+const careIso = (v) => {
+  const t = String(v || "").trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+  const m = t.match(/^([A-Za-z]{3})[a-z]*\.? (\d{1,2})(?:,? (\d{4}))?$/);
+  if (!m) return "";
+  const mo = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].indexOf(m[1].toLowerCase());
+  if (mo < 0) return "";
+  const today = todayStr(), md = `${String(mo + 1).padStart(2, "0")}-${m[2].padStart(2, "0")}`;
+  const y = m[3] || (`${today.slice(0, 4)}-${md}` > today ? String(+today.slice(0, 4) - 1) : today.slice(0, 4));
+  return `${y}-${md}`;
+};
 // "added" is YYYY-MM-DD (edit form) or "Dec 10, 2026" (script.isopod_add); returns YYYY-MM-DD or "".
 const iAddedIso = (v) => {
   const t = String(v || "").trim();
@@ -8790,16 +8812,58 @@ class IsopodRoomCard extends RoomCardBase {
   }
 
   // ---------- log editing ----------
-  _canEditLog(l) { return Boolean(l._d && l._d.type === "event"); }
-  _editFields() {
-    return [
-      ["date", "Date"],
-      ["qty", "How many", "num"],
-      ["price", "Price $", "num"],
-      ["what", "What"],
-      ["buyer", "Buyer"],
-      ["note", "Note"],
-    ];
+  // only JSON entries can be edited (an old summary-only line would be replaced by a near-empty record)
+  _canEditLog(l) { const d = (l && (l._d || parse(l.description))) || {}; return d.type === "event"; }
+  // the event the open Edit Entry shows now (its Event box), else the saved one
+  _editEvent(d) {
+    const le = this._state.leEv, el = this.shadowRoot && this.shadowRoot.getElementById("le_event");
+    return le && el && le.uid === this._state.editLog && el.value === le.v && I_EV_FIELDS[le.v] ? le.v : d.event;
+  }
+  _editFields(d) {
+    const ev = this._editEvent(d || {});
+    const f = [["date", "Date"], ["event", "Event", "select"], ["species", "Bin", "select"]];
+    (I_EV_FIELDS[ev] || I_EV_FIELDS.Note).forEach((k) => f.push([k, I_EV_LBL[k] || k, k === "qty" || k === "price" ? "num" : k === "cat" ? "select" : ""]));
+    return f;
+  }
+  _editOptions(k, d) {
+    if (k === "event") return I_ALL_EVENTS.concat(I_ALL_EVENTS.includes(d.event) || !d.event ? [] : [d.event]).map((e) => [e, e]);
+    if (k === "species") {
+      const names = this._items(I_BINS).map((b) => String(b.summary || "")).filter(Boolean).sort((a, b) => a.localeCompare(b));
+      if (d.species && !names.includes(d.species)) names.unshift(d.species);
+      return (I_MONEY_EV.includes(this._editEvent(d)) || !d.species ? [["", "General (No Bin)"]] : []).concat(names.map((n) => [n, n]));
+    }
+    if (k === "cat") {
+      const cats = this._editEvent(d) === "Bought" ? I_BUY_CATS : I_SALE_CATS;
+      return [["", "None"]].concat(cats.concat(d.cat && !cats.includes(d.cat) ? [d.cat] : []).map((c) => [c, c]));
+    }
+    return [];
+  }
+  _editShown(k, d) { return d[k] ?? ""; }
+  // Edit Entry: values an entry of that event can't lose
+  _editRequired(d) { return I_EV_REQ[d.event] || []; }
+  _editCheck(d, old) {
+    const has = (k) => d[k] != null && String(d[k]).trim() !== "";
+    if (!d.species && !I_MONEY_EV.includes(d.event)) return `⚠️ Pick A Bin For ${d.event}`;
+    // a changed event must have what that event needs (a Count Update its count, a sale its price)
+    const miss = (I_EV_REQ[d.event] || []).find((k) => !has(k));
+    if (miss && d.event !== old.event) return `⚠️ ${I_EV_LBL[miss] || miss} Can't Be Empty For ${d.event}`;
+    return "";
+  }
+  async _saveLogEdit() {
+    const s = this._state, it = this._items(s.editLogEid).find((x) => x.uid === s.editLog);
+    if (it && !this._canEditLog(it)) { this._toast("⚠️ This Old Entry Can't Be Edited. Delete It And Log It Again."); s.editLog = null; this._render(); return; }
+    // the boxes an event doesn't have are dropped (a misting with a price left over from a sale)
+    return super._saveLogEdit();
+  }
+  async _commitEdit(eid, it, old, d, summary) {
+    const keep = new Set(["type", "id", "date", "sortKey", "species", "event", ...(I_EV_FIELDS[d.event] || I_EV_FIELDS.Note)]);
+    Object.keys(d).forEach((k) => { if (!keep.has(k) && ["qty", "price", "what", "cat", "buyer", "note"].includes(k)) delete d[k]; });
+    return super._commitEdit(eid, it, old, d, summary);
+  }
+  // Money's drill-down offers Edit only on entries that can be edited
+  _moneyEntryHtml(x, eid, entityLabel, sales) {
+    const html = super._moneyEntryHtml(x, eid, entityLabel, sales);
+    return x && x.e && x.e.item && !this._canEditLog(x.e.item) ? html.replace(/<button class="primary alt" id="mentryedit"[^>]*>✏️ Edit<\/button>/, "") : html;
   }
   _summaryFor(d) {
     const monD = prettyShort(d.date) || d.date || "";
@@ -8809,23 +8873,94 @@ class IsopodRoomCard extends RoomCardBase {
     return [head, ...tail].join(" · ");
   }
 
+  // ---------- guards (as on the Fish card) ----------
+  // a quick button (or Log) tapped again within 1.5 s of its own save is a double tap: the toast already confirmed it.
+  // sig (Log): what the form holds; a form filled in again after the save is a new entry, not a double tap.
+  _once(key, fn, sig) {
+    return async () => {
+      const L = this._lastTap;
+      if (this._tapTrusted && L && L.k === key && L.warned && Date.now() - L.warned < 500 && (!sig || L.sig === sig())) return;
+      if (L && L.k === key && !L.warned && Date.now() - L.at < 1500 && (!sig || L.sig === sig())) {
+        this._lastTap = { k: key, warned: Date.now(), sig: L.sig }; const U = this._lastUndo;
+        if (U && U.at >= L.at - 5000) super._toastUndo(`Already Saved: ${U.m.replace(/^✅ /, "")}. Tap Again To Save Another`, U.eid, U.id, U.more);
+        else this._toast("Just Saved That. Tap Again To Save Another");
+        return;
+      }
+      if (await fn()) this._lastTap = { k: key, at: Date.now(), sig: sig ? sig() : null };
+    };
+  }
+  _toastUndo(message, eid, id, more) { this._lastUndo = { m: message, eid, id, more, at: Date.now() }; super._toastUndo(message, eid, id, more); }
+  _undo(...a) { this._lastTap = null; this._lastUndo = null; return super._undo(...a); }
+  // a quick log disables the popup's buttons in place (no whole redraw before the save)
+  _busyMark() {
+    const ov = this.shadowRoot && this.shadowRoot.getElementById("ov");
+    if (!ov || !this._state.open) return false;
+    ov.querySelectorAll(".quick .qb, #logbtn").forEach((b) => { b.disabled = true; });
+    return true;
+  }
+  // Edit Entry, Edit Bin, Add Species, Purchase, Sale and a typed Log form: a tap outside, ✕, or Back doesn't throw away
+  // what was typed; a second one within 5 seconds does
+  _formKey() {
+    const s = this._state, r = this.shadowRoot;
+    if (s.editLog) return `le:${s.editLog}`;
+    if (s.modal === "add" || s.modal === "buy" || s.modal === "sale") return s.modal;
+    if (s.modal) return null;
+    if (s.editing) return `ed:${s.editing}`;
+    if (s.open && r.getElementById("fnote")) return `bin:${s.open}`;
+    return null;
+  }
+  _edSig() {
+    const r = this.shadowRoot, m = r.querySelector(".modal"); if (!m) return "";
+    if (String(this._edKey || "").startsWith("bin:")) return ["qty", "fnote"].map((id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "")).filter(Boolean).join("\u0001");
+    return JSON.stringify([...m.querySelectorAll("input, textarea, select")].map((el) => (el.type === "checkbox" ? el.checked : el.value)));
+  }
+  _edPut() {
+    const was = this._edKey;
+    this._edKey = this._formKey();
+    if (this._edKey !== was) { this._edClean = this._edKey ? (this._edKey.startsWith("bin:") ? "" : this._edSig()) : null; this._discardAt = 0; }
+  }
+  _backdropClose(how) {
+    if (!this._edKey || this._edSig() === this._edClean) return true;
+    if (this._tapTrusted && this._discardAt && Date.now() - this._discardAt < 500) return false; // the second half of a double tap
+    if (this._discardAt && Date.now() - this._discardAt < 5000) { this._discardAt = 0; this._toast("Discarded Changes"); return true; }
+    this._discardAt = Date.now();
+    this._toast(how === "outside" ? "⚠️ Not Saved Yet. Tap Outside Again To Discard" : "⚠️ Not Saved Yet. Tap Again To Discard");
+    return false;
+  }
+  _cancelOk() {
+    if (this._viaBack) return this._backdropClose("x");
+    if (this._edKey && this._edSig() !== this._edClean) this._toast("Discarded Changes");
+    return true;
+  }
+  // ✕ on Edit Bin or Edit Entry goes back to the popup it was opened from
+  _closeTo() {
+    const s = this._state;
+    if (s.editLog && ((s.open && !s.modal) || s.modal === "money")) { s.editLog = null; this._render(); return true; }
+    if (s.editing && !s.modal) { s.editing = null; this._render(); return true; }
+    return false;
+  }
+  _viewKey() { const s = this._state; return [s.open, s.modal, s.editing].map((x) => x || "").join("|"); }
+
   // ---------- parsed model (JSON events first, regex fallback for legacy entries) ----------
   _model() {
     const yr = todayStr().slice(0, 4);
-    const bins = this._items(I_BINS).map((b) => ({ ...b, _d: parse(b.description) })).sort((a, b) => a.summary.localeCompare(b.summary));
-    const parsed = this._items(I_LOG).map((l, idx) => {
+    const bins = this._items(I_BINS).filter((b) => b && typeof b === "object").map((b) => ({ ...b, summary: String(b.summary ?? ""), _d: parse(b.description) })).sort((a, b) => a.summary.localeCompare(b.summary));
+    const parsed = this._items(I_LOG).filter((l) => l && typeof l === "object").map((l, idx) => { try { return this._parseLog(l, idx, yr); } catch (e) { return { item: { ...l, _idx: idx }, kind: "legacy", date: "", sortKey: idx }; } });
+    return this._modelRest(bins, parsed, yr);
+  }
+  _parseLog(l, idx, yr) {
       const j = parse(l.description);
       const item = { ...l, _d: j, _idx: idx };
-      if (j.type === "week") return { item, kind: "week", week: j.week, done: j.done || [], missed: j.missed || [] };
+      if (j.type === "week") return { item, kind: "week", week: String(j.week || ""), done: Array.isArray(j.done) ? j.done : [], missed: Array.isArray(j.missed) ? j.missed : [] };
       if (j.type === "event") {
         const price = j.price != null && j.price !== "" ? +String(j.price).replace("$", "") || 0 : 0;
-        const buyer = (j.buyer || (j.event === "Sold" && !j.what && j.note ? j.note.split(" (")[0] : "") || "").trim();
+        const buyer = (j.buyer || (j.event === "Sold" && !j.what && j.note ? String(j.note).split(" (")[0] : "") || "").trim();
         return {
           item, kind: "event",
           date: j.date || "",
           sortKey: j.sortKey || (j.date ? dnum(j.date) : idx),
-          species: j.species || "",
-          event: j.event || "",
+          species: String(j.species || ""),
+          event: String(j.event || ""),
           qty: parseInt(j.qty, 10) || 0,
           price,
           what: j.what || "",
@@ -8855,8 +8990,8 @@ class IsopodRoomCard extends RoomCardBase {
         };
       }
       return { item, kind: "legacy", date: "", sortKey: idx };
-    });
-
+  }
+  _modelRest(bins, parsed, yr) {
     const weeks = parsed.filter((p) => p.kind === "week").sort((x, y) => (x.week < y.week ? 1 : -1));
     const moneyEvs = parsed.filter((p) => (p.kind === "event" || p.kind === "legacy-money") && ["Sold", "Traded", "Bought"].includes(p.event));
     const moneySales = moneyEvs.filter((e) => e.event === "Sold" || e.event === "Traded").map((e) => ({
@@ -8939,28 +9074,37 @@ class IsopodRoomCard extends RoomCardBase {
       <label>Count<input id="ed_count" value="${esc(d.count ?? "")}" placeholder="e.g. 40"></label>
       <label>Added<input id="ed_added" value="${esc(d.added ?? "")}" placeholder="YYYY-MM-DD or text"></label>
       <label>Notes<textarea id="ed_notes" rows="4">${esc(d.notes ?? "")}</textarea></label>
-      <div class="row2" style="margin-top:12px"><button class="primary alt" id="edcancel">Cancel</button><button class="primary" id="edsave">Save</button></div>
+      <div class="row2" style="margin-top:12px"><button class="primary alt" id="edcancel">Cancel</button><button class="primary" id="edsave" ${this._state.busy === "bin" ? "disabled" : ""}>Save</button></div>
     </div></div>`;
   }
   async _saveBin(b) {
     const r = this.shadowRoot, s = this._state;
+    if (s.busy === "bin") return; // a second tap while the first save runs
     const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
-    const d = b._d;
-    const fields = { count: g("ed_count"), added: g("ed_added"), notes: g("ed_notes") };
-    const ch = this._diff({ count: d.count ?? "", added: d.added ?? "", notes: d.notes ?? "" }, fields);
-    if (!Object.keys(ch).length) { s.editing = null; this._render(); return; }
+    // the bin as it was when Edit opened: only what was changed in the form is saved, onto the bin as it is now, so a
+    // sale or count logged meanwhile (voice, another phone) is never written back over
+    const base = s.edBase && s.edBase.uid === b.uid ? parse(s.edBase.desc) : b._d;
+    const cur = parse((this._items(I_BINS).find((x) => x.uid === b.uid) || {}).description);
+    const keys = ["count", "added", "notes"];
+    const fields = Object.fromEntries(keys.map((k) => [k, g(`ed_${k}`)]));
+    const ch = this._diff(Object.fromEntries(keys.map((k) => [k, base[k] ?? ""])), fields);
+    if (!Object.keys(ch).length) { this._toast("No Changes"); s.editing = null; s.edBase = null; this._render(); return; }
+    const moved = Object.keys(ch).filter((k) => String(cur[k] ?? "") !== String(base[k] ?? ""));
+    if (moved.length) { this._toast(`⚠️ This Bin Changed While You Were Editing (${moved.map((k) => ({ count: "Count", added: "Added", notes: "Notes" }[k])).join(", ")}). Close And Reopen Edit.`); return; }
+    const d = cur;
     const next = { ...d };
     for (const [k, v] of Object.entries(ch)) {
       if (v === "") delete next[k];
       else next[k] = v;
     }
+    s.busy = "bin";
     try {
       await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(next) });
       this._toast(`✅ Saved: ${b.summary}`);
-      s.editing = null;
+      s.editing = null; s.edBase = null;
     } catch (e) {
-      this._toast(`⚠️ Not saved: ${e.message || e}`);
-    }
+      this._toast(`⚠️ Not Saved: ${e.message || e}`);
+    } finally { s.busy = null; }
     this._render();
   }
 
@@ -8975,7 +9119,8 @@ class IsopodRoomCard extends RoomCardBase {
     s.confirmArch = null;
     const nextArchived = !d.archived;
     const next = { ...d, archived: nextArchived };
-    const status = nextArchived ? "completed" : "needs_action";
+    // archiving checks the bin off (so it isn't counted as due); unarchiving puts back what its last tending says
+    const status = nextArchived ? "completed" : (careIso(d.last_care) >= this._weekStart() ? "completed" : "needs_action");
     try {
       await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(next), status });
       this._toast(`✅ ${nextArchived ? "Archived" : "Unarchived"} ${b.summary}`);
@@ -8986,6 +9131,7 @@ class IsopodRoomCard extends RoomCardBase {
     this._render();
   }
 
+  _weekStart() { const t = todayStr(); return addDays(t, -((new Date(dnum(t)).getUTCDay() + 6) % 7)); }
   _tendBin(species, toast = true) {
     const data = { species, event: "Misted & Fed" };
     return toast ? this._logVia("isopod_log", data, species, I_LOG) : this._script("isopod_log", data);
@@ -8996,7 +9142,7 @@ class IsopodRoomCard extends RoomCardBase {
     const { bins } = this._model();
     const due = bins.filter((b) => !b._d.archived && b.status !== "completed");
     if (!due.length) {
-      this._toast("Every bin is already tended");
+      this._toast("Every Bin Is Already Tended");
       return;
     }
     s.tendingAll = true;
@@ -9006,12 +9152,13 @@ class IsopodRoomCard extends RoomCardBase {
       for (const b of due) {
         const res = await this._tendBin(b.summary, false);
         if (!res.ok) {
-          this._toast(`⚠️ Couldn't tend: ${res.error || "unknown error"}`);
-          return;
+          this._toast(`⚠️ Couldn't Tend ${b.summary}: ${res.error || "unknown error"}${count ? ` (${count} Tended Before It)` : ""}`);
+          return false;
         }
         count++;
       }
-      this._toast(`✅ Tended ${count} bin${count === 1 ? "" : "s"}`);
+      this._toast(`✅ Tended ${count} Bin${count === 1 ? "" : "s"}`);
+      return true;
     } finally {
       s.tendingAll = false;
       this._render();
@@ -9024,23 +9171,33 @@ class IsopodRoomCard extends RoomCardBase {
     const count = r.getElementById("newcount").value.trim();
     const sizeRaw = r.getElementById("newsize") ? r.getElementById("newsize").value.trim() : "";
     const priceRaw = r.getElementById("newprice") ? r.getElementById("newprice").value.trim().replace(/^\$/, "") : "";
-    if (!species) { this._toast("Type the species name"); return; }
-    if (this._items(I_BINS).some((b) => b.summary.toLowerCase() === species.toLowerCase())) { this._toast(`${species} is already a bin`); return; }
+    if (s.adding) return; // a second tap while it is adding
+    if (!species) { this._toast("⚠️ Type The Species Name"); return; }
+    if (this._items(I_BINS).some((b) => String(b.summary || "").toLowerCase() === species.toLowerCase())) { this._toast(`⚠️ ${species} Is Already A Bin`); return; }
     if (sizeRaw && !/^\d+(\.\d+)?$/.test(sizeRaw)) { this._toast("Starter Size must be a number"); return; }
     if (priceRaw && !/^\d+(\.\d+)?$/.test(priceRaw)) { this._toast("Starter Price must be a number"); return; }
     const data = { species, count };
     if (sizeRaw) data.starterSize = +sizeRaw;
     if (priceRaw) data.starterPrice = +priceRaw;
-    s.modal = null; this._render();
-    this._toast(`⏳ Adding ${species} and researching its care (about 30 seconds)…`);
-    const res = await this._script("isopod_add", data);
-    this._toast(res.ok ? `✅ ${res.summary}` : `⚠️ ${res.error}`);
+    // the form stays open (and keeps what was typed) until Home Assistant answers; a failure leaves it there to fix
+    s.adding = true; this._render();
+    this._toast(`⏳ Adding ${species}…`);
+    let res; try { res = await this._script("isopod_add", data); } finally { s.adding = false; }
+    if (res.ok) { if (s.modal === "add") s.modal = null; this._edKey = null; }
+    this._toast(res.ok ? `✅ ${res.summary}` : `⚠️ Not Added: ${res.error}`);
+    this._render();
+    return res.ok;
   }
 
   async _research(name) {
+    const s = this._state;
+    if (s.researching) { this._toast(`⏳ Already Researching ${s.researching}`); return false; }
+    s.researching = name; this._render();
     this._toast(`⏳ Researching ${name} (about 30 seconds)…`);
-    const res = await this._script("isopod_research", { species: name });
-    this._toast(res.ok ? `✅ ${res.summary}` : `⚠️ ${res.error}`);
+    let res; try { res = await this._script("isopod_research", { species: name }); } finally { s.researching = null; }
+    this._toast(res.ok ? `✅ ${res.summary}` : `⚠️ Research Failed: ${res.error}`);
+    this._render();
+    return res.ok;
   }
 
   async _logForm(b) {
@@ -9049,19 +9206,42 @@ class IsopodRoomCard extends RoomCardBase {
     const event = r.getElementById("ev").value;
     const val = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
     const qty = val("qty"), note = val("fnote"), dt = val("fdate");
-    if (event === "Count Update" && !qty) { this._toast("Enter the new count"); return; }
-    if (qty && !/^\d+$/.test(qty)) { this._toast("Quantity must be a whole number"); return; }
-    if (event === "Note" && !note) { this._toast("Type the note first"); return; }
+    if (event === "Count Update" && !qty) { this._toast("⚠️ Enter The New Count"); return false; }
+    if (qty && !/^\d+$/.test(qty)) { this._toast("⚠️ How Many Must Be A Whole Number"); return false; }
+    if (event === "Note" && !note) { this._toast("⚠️ Type The Note First"); return false; }
     const payload = { species: name, event };
     if (qty) payload.quantity = +qty;
     if (note) payload.note = note;
     if (dt && dt !== todayStr()) payload.date = dt;
-    if (await this._logVia("isopod_log", payload, name, I_LOG)) {
-      ["qty", "fnote"].forEach((id) => { const el = r.getElementById(id); if (el) el.value = ""; });
-    }
+    const ok = await this._logVia("isopod_log", payload, name, I_LOG);
+    if (ok) ["qty", "fnote"].forEach((id) => { const el = r.getElementById(id); if (el) el.value = ""; });
+    return ok;
   }
 
   // ---------- render ----------
+  _tileHtml(b, weekStart, weekEnd) {
+    const d = b._d;
+    const ok = b.status === "completed";
+    const addedIso = iAddedIso(d.added);
+    const isNew = !d.last_care && !!addedIso && addedIso >= weekStart && addedIso <= weekEnd;
+    const care = d.care || {};
+    const researching = !d.care;
+    const flagBits = [];
+    if (this._show("flags") && /twice/i.test(care.mist_schedule || "")) flagBits.push("💧 2×/week");
+    if (this._show("count") && d.count) flagBits.push(`About ${esc(d.count)}`);
+    if (this._show("flags") && d.mancae) flagBits.push(`👶 ${esc(d.mancae)}`);
+    if (this._show("flags") && d.problem) flagBits.push(`⚠️ ${esc(String(d.problem).split(":")[0])}`);
+    const flags = flagBits.join(" · ");
+    const diff = researching ? "⏳ Researching care…" : care.error ? "⚠️ Research failed" : esc(care.looks || String(care.difficulty || "").split(/[;,.]/)[0]);
+    return `<button class="tile ${ok ? "done" : "due"}" data-open="${esc(b.summary)}">
+      <div class="temoji">${cute(b.summary)}</div>
+      <div class="tname">${esc(b.summary)}</div>
+      ${this._show("status") ? `<div class="tstat">${isNew ? "🌱 New" : ok ? "🌿 Tended" : "🕯️ Needs Tending"}</div>` : ""}
+      ${this._show("care") ? `<div class="tsub">${diff}</div>` : ""}
+      ${flags ? `<div class="tsub">${flags}</div>` : ""}
+    </button>`;
+  }
+
   _render() {
     if (!this.shadowRoot) return;
     const snap = this._snapshot();
@@ -9077,28 +9257,8 @@ class IsopodRoomCard extends RoomCardBase {
     const weekStart = addDays(today, -((new Date(dnum(today)).getUTCDay() + 6) % 7));
     const weekEnd = addDays(weekStart, 6);
 
-    const tiles = live.map((b) => {
-      const d = b._d;
-      const ok = b.status === "completed";
-      const addedIso = iAddedIso(d.added);
-      const isNew = !d.last_care && !!addedIso && addedIso >= weekStart && addedIso <= weekEnd;
-      const care = d.care || {};
-      const researching = !d.care;
-      const flagBits = [];
-      if (this._show("flags") && /twice/i.test(care.mist_schedule || "")) flagBits.push("💧 2×/week");
-      if (this._show("count") && d.count) flagBits.push(`About ${esc(d.count)}`);
-      if (this._show("flags") && d.mancae) flagBits.push(`👶 ${esc(d.mancae)}`);
-      if (this._show("flags") && d.problem) flagBits.push(`⚠️ ${esc(d.problem.split(":")[0])}`);
-      const flags = flagBits.join(" · ");
-      const diff = researching ? "⏳ Researching care…" : care.error ? "⚠️ Research failed" : esc(care.looks || (care.difficulty || "").split(/[;,.]/)[0]);
-      return `<button class="tile ${ok ? "done" : "due"}" data-open="${esc(b.summary)}">
-        <div class="temoji">${cute(b.summary)}</div>
-        <div class="tname">${esc(b.summary)}</div>
-        ${this._show("status") ? `<div class="tstat">${isNew ? "🌱 New" : ok ? "🌿 Tended" : "🕯️ Needs Tending"}</div>` : ""}
-        ${this._show("care") ? `<div class="tsub">${diff}</div>` : ""}
-        ${flags ? `<div class="tsub">${flags}</div>` : ""}
-      </button>`;
-    }).join("");
+    // one bin that can't be drawn shows a small tile of its own instead of blanking the page
+    const tiles = live.map((b) => { try { return this._tileHtml(b, weekStart, weekEnd); } catch (e) { return `<button class="tile due" data-open="${esc(b.summary)}"><div class="tname">${esc(b.summary)}</div><div class="tsub">⚠️ Can't Show This Bin</div></button>`; } }).join("");
 
     const lw = weeks[0];
     const lastWk = lw ? ` Last week: ${lw.done.length} of ${lw.done.length + lw.missed.length} tended.` : "";
@@ -9118,7 +9278,7 @@ class IsopodRoomCard extends RoomCardBase {
         <label>Rough Count (optional)<input id="newcount" placeholder="e.g. 20"></label>
         <div class="row2"><label>Starter Size<input id="newsize" inputmode="decimal" placeholder="optional"></label><label>Starter Price ($)<input id="newprice" inputmode="decimal" placeholder="optional"></label></div>
         <div class="muted">Care research runs automatically and shows up on the bin in about 30 seconds.</div>
-        <button class="primary wide" id="addgo">Add</button></div></div>`;
+        <button class="primary wide" id="addgo" ${s.adding ? "disabled" : ""}>${s.adding ? "⏳ Adding…" : "Add"}</button></div></div>`;
     } else if (s.modal === "buy") {
       modal = this._purchaseModalHtml(buyCfg);
     } else if (s.modal === "sale") {
@@ -9132,7 +9292,7 @@ class IsopodRoomCard extends RoomCardBase {
       });
     } else if (b && s.editing === b.summary) {
       modal = this._editBinHtml(b);
-    } else if (b) {
+    } else if (b) { try {
       const d = b._d, care = d.care || {}, name = b.summary;
       const busy = s.busy === name;
       const hasProblem = Boolean(String(d.problem || "").trim());
@@ -9198,10 +9358,13 @@ class IsopodRoomCard extends RoomCardBase {
         footerHtml: this._itemFooterHtml({
           archived: Boolean(d.archived),
           confirmKey: name,
-          extraHtml: `<button class="link" id="rr">🔄 Research</button>`,
+          extraHtml: `<button class="link" id="rr" ${s.researching ? "disabled" : ""}>${s.researching === name ? "⏳ Researching…" : "🔄 Research"}</button>`,
         }),
       });
-    }
+    } catch (e) {
+      // one odd bin record can't take the page down: its popup says so and can still be closed
+      modal = `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">${esc(b.summary)}</div><button class="x" id="close" aria-label="Close">✕</button></div><div class="note">⚠️ Can't Show This Bin</div></div></div>`;
+    } }
 
     this.shadowRoot.innerHTML = `<style>${STYLE}${this.THEME || ""}${this._styleExtra()}</style><ha-card>
       ${this._headHtml({
@@ -9219,6 +9382,7 @@ class IsopodRoomCard extends RoomCardBase {
       ${this._undoHtml()}
     </ha-card>${modal}`;
     this._restore(snap);
+    this._edPut();
     this._bind(b, buyCfg, saleCfg);
   }
 
@@ -9231,30 +9395,31 @@ class IsopodRoomCard extends RoomCardBase {
       Object.assign(s, { open: el.dataset.open, modal: null, ev: EVENTS[0], confirmDel: null, editing: null, confirmArch: null, editLog: null });
       this._render();
     }));
-    r.getElementById("tendall")?.addEventListener("click", () => this._tendAll());
+    r.getElementById("tendall")?.addEventListener("click", this._once("tendall", () => this._tendAll()));
+    // Edit Entry: another event shows that event's boxes (drawn again; the boxes both have keep what was typed)
+    r.getElementById("le_event")?.addEventListener("change", (e) => { s.leEv = { uid: s.editLog, v: e.target.value }; this._render(); });
     r.getElementById("addbtn")?.addEventListener("click", () => {
       Object.assign(s, { modal: "add", open: null, editing: null, editLog: null });
       this._render();
       setTimeout(() => r.getElementById("newname")?.focus(), 50);
     });
-    r.getElementById("addgo")?.addEventListener("click", () => this._add());
+    r.getElementById("addgo")?.addEventListener("click", this._once("add", () => this._add(), () => (r.getElementById("newname") ? r.getElementById("newname").value.trim() : "")));
     if (!b) return;
-    r.getElementById("editbtn")?.addEventListener("click", () => { s.editing = b.summary; this._render(); });
-    r.getElementById("edcancel")?.addEventListener("click", () => { s.editing = null; this._render(); });
+    // Edit remembers the bin as it was when it opened (see _saveBin)
+    r.getElementById("editbtn")?.addEventListener("click", () => { s.editing = b.summary; s.edBase = { uid: b.uid, desc: (this._items(I_BINS).find((x) => x.uid === b.uid) || {}).description || "{}" }; this._render(); });
+    r.getElementById("edcancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; s.editing = null; s.edBase = null; this._render(); });
     r.getElementById("edsave")?.addEventListener("click", () => this._saveBin(b));
     r.getElementById("archbtn")?.addEventListener("click", () => this._archiveBin(b));
-    r.getElementById("rr")?.addEventListener("click", () => this._research(b.summary));
+    r.getElementById("rr")?.addEventListener("click", this._once("rr", () => this._research(b.summary)));
     r.getElementById("binsold")?.addEventListener("click", () => {
       Object.assign(s, { modal: "sale", open: null, saleType: "Sold", saleFor: b.summary, saleCat: "Isopods", confirmDel: null, editing: null, editLog: null });
       this._render();
     });
-    r.querySelectorAll("[data-q]").forEach((el) => el.addEventListener("click", () => {
-      if (el.dataset.q === "Misted & Fed") this._tendBin(b.summary, true);
-      else this._logVia("isopod_log", { species: b.summary, event: el.dataset.q }, b.summary, I_LOG);
-    }));
+    r.querySelectorAll("[data-q]").forEach((el) => el.addEventListener("click", this._once(`q:${b.summary}:${el.dataset.q}`, () => (el.dataset.q === "Misted & Fed" ? this._tendBin(b.summary, true) : this._logVia("isopod_log", { species: b.summary, event: el.dataset.q }, b.summary, I_LOG)))));
     // a new kind of entry starts clean (only the date is kept)
     r.getElementById("ev")?.addEventListener("change", (e) => { s.ev = e.target.value; this._skipIds = /^(qty|fnote)$/; this._render(); });
-    r.getElementById("logbtn")?.addEventListener("click", () => this._logForm(b));
+    const logSig = () => ["ev", "qty", "fnote", "fdate"].map((id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "")).join("\u0001");
+    r.getElementById("logbtn")?.addEventListener("click", this._once(`log:${b.summary}`, () => this._logForm(b), logSig));
   }
 }
 
