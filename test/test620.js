@@ -33,6 +33,28 @@ const $ = (el, s) => el.shadowRoot.querySelector(s), $$ = (el, s) => [...el.shad
   const dino = await make("kid-lights-card", { ...cfg, theme: "dino" }, H(light("off"))); assert.ok($(dino, ".page.dino .art"), "the dino theme draws its scene"); assert.ok(!$(k, ".art"));
   const pop = await make("kid-lights-card", { ...cfg, theme: "popstar" }, H(light("off"))); assert.ok($(pop, ".page.popstar .art"));
 
+  // Kid's day, countdowns and day strip (made-up events, fixed dates)
+  const L = w.customElements.get("kid-lights-card").logic, D = (x) => { const [y, m, d] = x.split("-").map(Number); return new w.Date(y, m - 1, d); };
+  const A = (summary, s, e) => ({ summary, start: { date: s }, end: { date: e } });
+  const evs = L.parseEvents([A("Moon", "2030-03-05", "2030-03-06"), A("Blue", "2030-03-13", "2030-03-14"), A("Red", "2030-03-16", "2030-03-17"),
+    A("Zee - Spring Break", "2030-03-04", "2030-03-09"), A("Zee - No School", "2030-03-11", "2030-03-12"), A("Zee's Birthday", "2030-03-20", "2030-03-21"), A("Zee Trip?", "2030-03-07", "2030-03-08"), A("Countdown: Zoo", "2030-03-25", "2030-03-26"),
+    { summary: "Zee – Dentist", start: { dateTime: "2030-03-06T07:30:00" }, end: { dateTime: "2030-03-06T08:30:00" } }, { summary: "Zee – Big Meeting", start: { dateTime: "2030-03-06T09:30:00" }, end: { dateTime: "2030-03-06T10:30:00" } },
+    { summary: "Zee – Chess", start: { dateTime: "2030-03-06T17:45:00" }, end: { dateTime: "2030-03-06T18:30:00" } }]);
+  assert.deepStrictEqual([...L.myDay(evs, "Zee", D("2030-03-06"), /dentist/i)[0]].map((e) => e.text + e.time), ["Spring Break", "Chess5:45 PM"], "hidden events stay off a kid's page");
+  const cd = [...L.countdowns(evs, [], { kid: "Zee", repeat: [{ name: "Star Day", day: 2, unless: "^moon$" }] }, D("2030-03-05"))].map((x) => `${x.name} ${x.n}`);
+  assert.deepStrictEqual(cd, ["Back To School 7", "Star Day 7", "My Birthday 15", "Zoo 20"], "back to school skips the weekend and the day off; the repeat skips the matching day");
+  const strip = { here: "A", there: "B", yes: "^blue$", no: "^red$", rules: [{ days: [1] }, { days: [2, 3], unless: "^moon$", check: 2 }, { days: [6] }] };
+  assert.deepStrictEqual(["2030-03-04", "2030-03-05", "2030-03-06", "2030-03-07", "2030-03-09", "2030-03-12", "2030-03-13", "2030-03-16"].map((d) => L.isHere(evs, strip, D(d))), [true, false, false, false, true, true, true, false]);
+  assert.strictEqual(L.isHere(evs, { ...strip, rules: [] }, D("2030-03-13")), true, "a yes event wins");
+  const items = [{ uid: "a", summary: "Water Plants", status: "completed" }, { uid: "b", summary: "Laundry", status: "needs_action" }], upd = [];
+  const kh = { states: { ...light("off"), "todo.c": { state: "1", attributes: {} } }, callWS: async () => ({ items }), callApi: async () => { throw new Error("x"); }, callService: async (d, s, data) => upd.push(data) };
+  const kc = await make("kid-lights-card", { ...cfg, kid: "Zee", calendar: "calendar.x", chores: "todo.c", strip }, kh);
+  assert.ok(/Couldn't Load/.test($(kc, "[data-day]").textContent)); assert.ok(!$(kc, ".hs"), "no guess without the calendar");
+  const ks = await make("kid-lights-card", { ...cfg, kid: "Zee", calendar: "calendar.x", strip: { here: "A", there: "B", rules: [{ days: [new Date().getDay()] }] } }, { ...kh, callApi: async () => [] }); await wait();
+  assert.strictEqual($$(ks, "[data-day] section:first-child .hs .hd").length, 7, "the colored days sit in the My Day box"); assert.strictEqual($$(ks, ".hd.here").length, 1);
+  assert.strictEqual($$(kc, ".chore").length, 2); assert.ok(!$(kc, ".yay")); $(kc, "[data-chore='b']").click(); await wait();
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(upd)), [{ entity_id: "todo.c", item: "b", status: "completed" }]); assert.ok($(kc, ".yay"), "all done is celebrated");
+
   // Visitors filters
   const now = Math.floor(Date.now() / 1000);
   const visit = (desc, i) => ({ summary: "v", description: JSON.stringify({ t: now - i * 60, m: 3, n: 2, cams: "Carport", desc }) });

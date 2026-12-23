@@ -1,5 +1,5 @@
-// Kid Lights card for Home Assistant: one bedroom light as a big, friendly remote.
-// Self-contained, config-driven (name, entity, theme, party script, scenes); no hardcoded entities.
+// Kid Lights card for Home Assistant: a kid's own page: day, countdowns, chores and a big light remote.
+// Self-contained, config-driven (name, entity, theme, party script, scenes, kid, calendar, chores, repeat, strip); no hardcoded entities.
 (() => {
 const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -59,6 +59,96 @@ const POP_ART =
 const ART = { dino: DINO_ART, popstar: POP_ART };
 const safeColor = (c) => (/^#[0-9a-f]{3,8}$/i.test(String(c || "")) ? c : "#6aa9e8");
 
+// ---- My Day, countdowns and day strip: read from a calendar. Every rule about a family comes from the card config.
+const DAY = 86400000;
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const midnight = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const daysTo = (a, b) => Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / DAY);
+const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const clock = (d) => `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")} ${d.getHours() >= 12 ? "PM" : "AM"}`;
+const sleeps = (n) => (n <= 0 ? "Today!" : n === 1 ? "1 Sleep" : `${n} Sleeps`);
+const reEsc = (t) => String(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// Events a kid's page leaves out; the config `hide` pattern adds to this.
+const PRIVATE_RE = /\?|meeting|surprise|gift|present/i;
+const rx = (p) => { try { return p ? new RegExp(p, "i") : null; } catch { return null; } };
+const FUN_HOLIDAY = [[/christmas day/i, "Christmas", "🎄"], [/valentine/i, "Valentine's Day", "💌"], [/easter sunday/i, "Easter", "🐰"], [/independence day/i, "Fourth Of July", "🎆"], [/halloween/i, "Halloween", "🎃"], [/thanksgiving/i, "Thanksgiving", "🦃"], [/^new year's day/i, "New Year's Day", "🎉"]];
+
+const parseEvents = (list) =>
+  (Array.isArray(list) ? list : []).map((e) => {
+    const allDay = Boolean(e.start && e.start.date);
+    const at = (x) => { if (!x) return null; if (x.date) { const [y, m, d] = x.date.split("-").map(Number); return new Date(y, m - 1, d); } return new Date(x.dateTime); };
+    const start = at(e.start);
+    if (!start || isNaN(start)) return null;
+    let end = at(e.end);
+    if (!end || isNaN(end)) end = start;
+    return { title: String(e.summary || "").trim(), allDay, start, from: midnight(start), to: allDay ? plus(end, end > start ? -1 : 0) : midnight(start) };
+  }).filter((e) => e && e.title);
+
+// "Name - Something" is that kid's "Something".
+const ownTitle = (title, kid, hide) => {
+  if (PRIVATE_RE.test(title) || (hide && hide.test(title))) return "";
+  const m = new RegExp(`^${reEsc(kid)}\\s*[-–—:·]\\s*(.+)$`, "i").exec(title);
+  return m ? m[1].trim() : "";
+};
+
+const has = (events, re, d) => Boolean(re) && events.some((e) => re.test(e.title) && e.from <= d && e.to >= d);
+const known = (events, re) => !re || events.some((e) => re.test(e.title));
+
+const myDay = (events, kid, today, hide) => [0, 1].map((n) => {
+  const d = plus(today, n);
+  return events.filter((e) => e.from <= d && e.to >= d).map((e) => ({ text: ownTitle(e.title, kid, hide), time: e.allDay ? "" : clock(e.start), at: e.allDay ? 0 : e.start.getTime() }))
+    .filter((e) => e.text).sort((a, b) => a.at - b.at);
+});
+
+const countdowns = (events, holidays, cfg, today) => {
+  const kid = cfg.kid;
+  const out = [];
+  const add = (name, date, icon) => { const n = daysTo(today, date); if (n >= 0 && n <= 150 && !out.some((o) => o.name === name)) out.push({ name, n, icon, date }); };
+  const own = events.map((e) => ({ ...e, own: ownTitle(e.title, kid, rx(cfg.hide)) }));
+  const off = (d) => d.getDay() % 6 === 0 || own.some((e) => e.own && e.from <= d && e.to >= d && /break|no school|holiday/i.test(e.own));
+  for (const e of own.slice().sort((a, b) => a.from - b.from)) {
+    const bd = /^(.+?['’]s) birthday$/i.exec(e.title);
+    if (bd && e.to >= today) { const mine = new RegExp(`^${reEsc(kid)}['’]s$`, "i").test(bd[1]); add(mine ? "My Birthday" : `${bd[1]} Birthday`, e.from, "🎂"); }
+    const cd = /^countdown\s*[-–—:·]?\s*(.+)$/i.exec(e.title);
+    if (cd) add(cd[1], e.from, "⭐");
+    if (/break$/i.test(e.own) && e.to > e.from) {
+      if (e.from > today) add(e.own, e.from, "🏖️");
+      else if (e.to >= today) { let d = plus(e.to, 1); for (let i = 0; i < 14 && off(d); i++) d = plus(d, 1); add("Back To School", d, "🎒"); }
+    }
+    if (/^last day of school/i.test(e.own)) add("Last Day Of School", e.from, "🏫");
+  }
+  for (const h of holidays) for (const [re, name, icon] of FUN_HOLIDAY) if (re.test(h.title) && !/observed/i.test(h.title)) add(name, h.from, icon);
+  for (const x of cfg.dates || []) {
+    const m = /^(\d{1,2})-(\d{1,2})$/.exec(String(x && x.date));
+    if (!m) continue;
+    let d = new Date(today.getFullYear(), m[1] - 1, m[2]);
+    if (d < today) d = new Date(today.getFullYear() + 1, m[1] - 1, m[2]);
+    add(x.name, d, x.icon || "🎂");
+  }
+  // repeat: [{name, icon, day (0 = Sunday), unless}] = the next such weekday with no matching event on it.
+  for (const x of cfg.repeat || []) {
+    const no = rx(x.unless);
+    if (!known(events, no)) continue;
+    for (let i = 0; i < 28; i++) { const d = plus(today, i); if (d.getDay() === Number(x.day) && !has(events, no, d)) { add(x.name, d, x.icon || "⭐"); break; } }
+  }
+  return out.sort((a, b) => a.n - b.n).slice(0, 6);
+};
+
+// Which of two labels a day gets. strip: {here, there, yes, no, rules: [{days, unless, check}]}.
+// A `yes` or `no` event wins; otherwise a rule listing that weekday makes it `here`, unless an `unless` event falls on
+// that week's `check` weekday (counted back from the day).
+const isHere = (events, cfg, d) => {
+  if (has(events, rx(cfg.yes), d)) return true;
+  if (has(events, rx(cfg.no), d)) return false;
+  return (cfg.rules || []).some((x) => (x.days || []).includes(d.getDay()) &&
+    !has(events, rx(x.unless), x.check === undefined ? d : plus(d, -((d.getDay() - x.check + 7) % 7))));
+};
+
+const choreIcon = (t) =>
+  /snake|water/i.test(t) ? "mdi:snake" : /laundry|clothes/i.test(t) ? "mdi:washing-machine" : /room|clean/i.test(t) ? "mdi:broom" : /trash/i.test(t) ? "mdi:trash-can" : /dish/i.test(t) ? "mdi:dishwasher" : "mdi:star";
+
 class KidLightsCard extends HTMLElement {
   static getStubConfig() {
     return { name: "My", entity: "light.bedroom", theme: "space", scenes: [] };
@@ -78,6 +168,8 @@ class KidLightsCard extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     this._update();
+    this._loadCalendar();
+    this._loadChores();
   }
 
   _toast(message) {
@@ -118,9 +210,10 @@ class KidLightsCard extends HTMLElement {
     if (!this.shadowRoot) {
       this.attachShadow({ mode: "open" });
       this.shadowRoot.addEventListener("click", (e) => {
-        const t = e.target && e.target.closest ? e.target.closest("[data-power],[data-scene],[data-color]") : null;
+        const t = e.target && e.target.closest ? e.target.closest("[data-power],[data-scene],[data-color],[data-chore]") : null;
         if (!t || !this._hass) return;
         if (t.hasAttribute("data-power")) this._togglePower();
+        else if (t.hasAttribute("data-chore")) this._toggleChore(t.getAttribute("data-chore"));
         else if (t.hasAttribute("data-scene")) {
           const s = (this._config.scenes || [])[Number(t.getAttribute("data-scene"))];
           if (s && s.service) this._call(s.service, {}, s.name);
@@ -155,6 +248,8 @@ class KidLightsCard extends HTMLElement {
       `<div class="top"><h1>${esc(c.name || "My")}<span>Room</span></h1>` +
       `<button type="button" class="orb" data-power aria-label="Lights On Or Off"><ha-icon icon="mdi:power"></ha-icon></button></div>` +
       (ART[theme] || "") +
+      (c.kid ? `<div class="info" data-day></div>` : "") +
+      (c.chores ? `<section data-chores hidden></section>` : "") +
       `<div class="status" role="status"></div>` +
       `<div class="scenes">${scenes}</div>` +
       `<section><h2>Pick A Color</h2><div class="sws">${colors}</div></section>` +
@@ -165,6 +260,98 @@ class KidLightsCard extends HTMLElement {
     this._pct = this.shadowRoot.querySelector(".pct");
     this._slider = this.shadowRoot.querySelector("[data-bri]");
     this._built = true;
+    this._renderDay();
+    this._renderChores();
+  }
+
+  _loadCalendar() {
+    const c = this._config;
+    if (!c || !c.kid || !c.calendar || typeof this._hass.callApi !== "function") return;
+    const today = midnight(new Date());
+    const key = isoDay(today);
+    if (this._calBusy || (this._calKey === key && Date.now() - this._calAt < (this._calError ? 60000 : 1800000))) return;
+    this._calBusy = true;
+    const range = `start=${encodeURIComponent(plus(today, -7).toISOString())}&end=${encodeURIComponent(plus(today, 160).toISOString())}`;
+    const get = (id) => this._hass.callApi("GET", `calendars/${id}?${range}`).then(parseEvents);
+    Promise.all([get(c.calendar), c.holidays ? get(c.holidays).catch(() => []) : []])
+      .then(([events, holidays]) => { this._events = events; this._holidays = holidays; this._calError = false; })
+      .catch(() => { this._calError = true; })
+      .then(() => { this._calBusy = false; this._calKey = key; this._calAt = Date.now(); this._renderDay(); });
+  }
+
+  _renderDay() {
+    const c = this._config;
+    const box = this.shadowRoot && this.shadowRoot.querySelector("[data-day]");
+    if (!box) return;
+    if (!this._events) { box.innerHTML = this._calError ? `<section><h2>My Day</h2><div class="none">Couldn't Load The Calendar</div></section>` : ""; return; }
+    const today = midnight(new Date());
+    const [now, next] = myDay(this._events, c.kid, today, rx(c.hide));
+    const rows = (list) => list.map((e) => `<div class="ev"><b>${esc(e.text)}</b>${e.time ? `<span>${esc(e.time)}</span>` : ""}</div>`).join("");
+    const cds = countdowns(this._events, this._holidays || [], c, today);
+    box.innerHTML =
+      `<section><h2>My Day<span>${DOW[today.getDay()]} ${MON[today.getMonth()]} ${today.getDate()}</span></h2>` +
+      (now.length ? rows(now) : `<div class="none">Nothing Planned. Have Fun!</div>`) +
+      (next.length ? `<div class="lbl">Tomorrow</div>${rows(next)}` : "") + this._strip(today) + `</section>` +
+      (cds.length ? `<section><h2>Counting Down</h2><div class="cds">${cds.map((x) => `<div class="cd"><i>${x.icon}</i><b>${sleeps(x.n)}</b><span>${esc(x.name)}</span></div>`).join("")}</div></section>` : "");
+  }
+
+  // Colored days at the bottom of My Day. Shown only from its `from` date, and only when the events its rules depend on
+  // are really on the calendar.
+  _strip(today) {
+    const h = this._config.strip;
+    if (!h || (h.from && isoDay(today) < h.from) || !(h.rules || []).every((x) => known(this._events, rx(x.unless)))) return "";
+    const at = (n) => isHere(this._events, h, plus(today, n));
+    const name = (here) => (here ? h.here : h.there);
+    const days = [0, 1, 2, 3, 4, 5, 6].map((k) => { const d = plus(today, k); return `<div class="hd ${at(k) ? "here" : "there"}"><span>${k ? DOW[d.getDay()] : "Today"}</span><ha-icon icon="mdi:home-heart"></ha-icon><b>${esc(name(at(k)))}</b></div>`; }).join("");
+    return `<div class="hs">${days}</div>`;
+  }
+
+  _loadChores(force) {
+    const id = this._config && this._config.chores;
+    if (!id || typeof this._hass.callWS !== "function") return Promise.resolve();
+    const st = this._hass.states[id];
+    if (!force && this._choreSt === st && this._chores) return Promise.resolve();
+    if (this._choreBusy && !force) return Promise.resolve();
+    this._choreSt = st;
+    this._choreBusy = true;
+    return this._hass.callWS({ type: "todo/item/list", entity_id: id })
+      .then((r) => { this._chores = (r && r.items) || []; this._choreErr = false; })
+      .catch(() => { this._choreErr = true; this._chores = this._chores || []; })
+      .then(() => { this._choreBusy = false; this._renderChores(); });
+  }
+
+  _toggleChore(uid) {
+    const it = (this._chores || []).find((x) => x.uid === uid);
+    if (!it || this._saving) return;
+    const done = it.status !== "completed";
+    this._saving = true;
+    Promise.resolve()
+      .then(() => this._hass.callService("todo", "update_item", { entity_id: this._config.chores, item: uid, status: done ? "completed" : "needs_action" }))
+      .then(() => {
+        it.status = done ? "completed" : "needs_action";
+        const left = this._chores.filter((x) => x.status !== "completed").length;
+        this._toast(!done ? "Not Done Yet" : left ? `Nice! ${left} To Go` : "All Done! Great Job!");
+      })
+      .catch((err) => this._toast("Failed: " + ((err && err.message) || err || "Unknown error")))
+      .then(() => { this._saving = false; this._renderChores(); });
+  }
+
+  _renderChores() {
+    const box = this.shadowRoot && this.shadowRoot.querySelector("[data-chores]");
+    if (!box || !this._chores) return;
+    box.hidden = !this._chores.length && !this._choreErr;
+    const n = this._chores.length;
+    const done = this._chores.filter((x) => x.status === "completed").length;
+    const all = n > 0 && done === n;
+    box.classList.toggle("all", all);
+    box.innerHTML =
+      `<h2>This Week's Chores<span>${n ? `${done} Of ${n}` : ""}</span></h2>` +
+      (this._choreErr ? `<div class="none">Couldn't Load Chores</div>` : "") +
+      this._chores.map((x) => {
+        const ok = x.status === "completed";
+        return `<button type="button" class="chore${ok ? " done" : ""}" data-chore="${esc(x.uid)}" aria-pressed="${ok}"><ha-icon icon="${choreIcon(x.summary)}"></ha-icon><b>${esc(x.summary)}</b><ha-icon class="tick" icon="${ok ? "mdi:check-circle" : "mdi:circle-outline"}"></ha-icon></button>`;
+      }).join("") +
+      (all ? `<div class="yay">🎉 All Done This Week! 🎉</div>` : "");
   }
 
   // Only patches values after the first build, so an update never yanks the slider mid-drag.
@@ -246,10 +433,37 @@ input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; hei
   background: linear-gradient(90deg, #ffd66b var(--v, 0%), rgba(255,255,255,.18) var(--v, 0%)); }
 input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 44px; height: 44px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 3px 10px rgba(0,0,0,.4); }
 input[type=range]::-moz-range-thumb { width: 44px; height: 44px; border-radius: 50%; background: #fff; border: 0; }
+.info { display: contents; }
+.lbl { font-size: 14px; font-weight: 800; opacity: .75; margin: 12px 0 2px; }
+.none { font-size: 17px; font-weight: 700; opacity: .9; }
+h2 span { font-size: 15px; font-weight: 700; opacity: .8; }
+.ev { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 5px 0; font-size: 18px; }
+.ev b { font-weight: 800; min-width: 0; overflow-wrap: anywhere; }
+.ev span { flex: none; font-weight: 700; color: #ffe08a; }
+.cds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.cd { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; padding: 12px 8px; border-radius: 20px; background: rgba(255,255,255,.12); }
+.cd i { font-style: normal; font-size: 30px; line-height: 1.2; }
+.cd b { font-size: 21px; font-weight: 900; }
+.cd span { font-size: 14px; font-weight: 700; opacity: .9; }
+.hs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-top: 14px; }
+.hd { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 0; border-radius: 14px; color: #1a1405; }
+.hd span { font-size: 12px; font-weight: 700; } .hd b { font-size: 13px; font-weight: 800; }
+.hd ha-icon { --mdc-icon-size: 22px; width: 22px; height: 22px; display: inline-flex; }
+.hd.here { background: #ffd27a; } .hd.there { background: #8fd8ff; }
+[data-chores][hidden] { display: none; }
+.chore { width: 100%; min-height: 64px; display: flex; align-items: center; gap: 14px; padding: 10px 16px; margin-top: 10px; border-radius: 20px; border: 2px solid rgba(255,255,255,.28); background: rgba(255,255,255,.12); text-align: left; }
+.chore b { flex: 1; font-size: 18px; font-weight: 800; min-width: 0; overflow-wrap: anywhere; }
+.chore ha-icon { --mdc-icon-size: 30px; width: 30px; height: 30px; flex: none; display: inline-flex; }
+.chore.done { background: #3fae5a; border-color: #8df0a5; }
+.yay { margin-top: 14px; text-align: center; font-size: 20px; font-weight: 900; animation: yay 1s ease-in-out infinite alternate; }
+@keyframes yay { from { transform: scale(1); } to { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .yay { animation: none; } }
+@media (min-width: 640px) { .cds { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 640px) { .scenes { grid-template-columns: repeat(4, minmax(0, 1fr)); } .sws { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 `;
 
 if (!customElements.get("kid-lights-card")) customElements.define("kid-lights-card", KidLightsCard);
+KidLightsCard.logic = { parseEvents, myDay, countdowns, isHere, midnight };
 window.customCards = window.customCards || [];
 window.customCards.push({ type: "kid-lights-card", name: "Kid Lights", description: "A big, colorful remote for one bedroom light" });
 })();
