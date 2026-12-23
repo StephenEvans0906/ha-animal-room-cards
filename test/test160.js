@@ -1,0 +1,91 @@
+// Emulator check wiring (test160): what scripts/emulator/device_check.py taps and waits for must still be in the app,
+// so a renamed button breaks this fast test instead of a 15-minute emulator run. Also: the restore file is a valid,
+// made-up Siphon backup; the widget host binds this app's widget; the workflow runs the script with its files, keeps
+// its artifacts and caches the emulator; scripts/store-shots.js can be required without running and frames device shots.
+const fs = require("fs");
+const path = require("path");
+const assert = require("assert");
+const { spawnSync } = require("child_process");
+const ROOT = path.join(__dirname, "..");
+const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
+
+const py = read("scripts/emulator/device_check.py");
+const appText = read("app/www/index.html") + read("app/www/app.js") + read("cards/animal-room-cards.js") + read("app/www/fishlogic.js");
+const javaDir = "app/android/app/src/main/java/io/github/stephenevans0906/fishroom";
+const widgetText = fs.readdirSync(path.join(ROOT, javaDir)).map((f) => read(`${javaDir}/${f}`)).join("\n") + read("app/android/app/src/main/res/layout/widget_siphon.xml");
+
+// 1. the script is valid Python
+const c = spawnSync("python3", ["-m", "py_compile", path.join(ROOT, "scripts/emulator/device_check.py")], { encoding: "utf8" });
+assert.strictEqual(c.status, 0, "device_check.py doesn't compile: " + c.stderr);
+
+// 2. every app text the script looks for is still in the app (tap_text / wait_for / toast_wait / exact matches)
+const used = new Set();
+for (const m of py.matchAll(/(?:tap_text|wait_for|toast_wait|wait_any|find\(\s*(?:screen\(\)|widget_nodes\(\)|nodes)\s*,)\(?\s*\[?\s*"([^"]+)"/g)) used.add(m[1]);
+const notApp = new Set(["30% WC", "Welcome To Siphon", "Added Living Room Tank", "siphon-backup", "Show roots", "Downloads", "Living Room Tank", "Emulator Tank", " Due", "Siphon"]); // the picker, made-up names, or partial
+const appWords = [...used].filter((s) => !notApp.has(s));
+assert.ok(appWords.length >= 14, "fewer app texts found in device_check.py than expected: " + J(appWords));
+for (const s of appWords) {
+  const inApp = appText.includes(s), inWidget = widgetText.includes(s);
+  assert.ok(inApp || inWidget, `device_check.py waits for "${s}", which is no longer in the app or the widget`);
+}
+function J(x) { return JSON.stringify(x); }
+// the toasts and messages it reads are built in code: check their fixed parts
+assert.ok(appText.includes("Welcome To ${esc((this._config && this._config.title)") && /title: "Siphon"/.test(read("app/www/app.js")), "\"Welcome To Siphon\" changed");
+for (const s of ["summary: `Added ${nm}`", "`✅ ${res.summary}", "✅ Logged: ", "Water Change", "✅ Imported ${plural(c.tanks, \"tank\")}, ${plural(c.log, \"log entry\", \"log entries\")}", "✅ Logged From Widget: ", "Replace Everything", "🐟 Open Siphon"])
+  assert.ok(appText.includes(s), "the app no longer says: " + s);
+for (const s of ["Tap Again To Log", "Logged · Tap To Undo", "android:text=\"Today\"", "· \" + late + \"d Overdue"])
+  assert.ok(widgetText.includes(s), "the widget no longer says: " + s);
+assert.ok(/data-wc="\$\{p\}"[^>]*>💧 \$\{p\}% WC/.test(read("cards/animal-room-cards.js")), "the quick 💧 30% WC button changed");
+assert.ok(/id="firsttank"[^>]*>[^<]*Add Your First Tank/.test(read("cards/animal-room-cards.js")), "Add Your First Tank changed");
+
+// 3. the backup it restores: a valid Siphon backup the app's own parser takes, made-up names only
+const seed = JSON.parse(read("scripts/emulator/seed-backup.json"));
+const FishStore = require(path.join(ROOT, "app/www/store.js"));
+const parsed = FishStore.parseBackup(JSON.stringify(seed));
+assert.ok(parsed && parsed.ok !== false && parsed.lists, "the app refuses seed-backup.json: " + J(parsed && parsed.error));
+assert.strictEqual(parsed.lists.tanks.length, 5);
+assert.ok(parsed.lists.log.length >= 50, "seed log too short");
+const names = seed.lists.tanks.map((t) => t.summary).sort();
+assert.deepStrictEqual(names, ["Betta Tank", "Community Tank", "Planted Tank", "Quarantine Tank", "Shrimp Rack"]);
+const text = JSON.stringify(seed);
+assert.ok(!/stephen|evans|@gmail|nabu\.casa|token/i.test(text), "the seed backup holds something that isn't made up");
+// the widget check ticks off a water change: the Betta Tank's is due on Dec 20 (last one 8 days before, every 7)
+const betta = JSON.parse(seed.lists.tanks.find((t) => t.summary === "Betta Tank").description);
+assert.strictEqual(betta.wcDays, 7);
+assert.match(py, /CLOCK = \("1220095826", "2026-12-20"\)/, "the emulator clock and the seed's day moved apart");
+assert.match(read("scripts/store-shots.js"), /const NOW = "2026-12-20T10:00:00"/, "store-shots NOW moved: re-run make-seed.js and change CLOCK in device_check.py");
+
+// 4. the widget host: a home screen that binds this app's widget
+const man = read("scripts/emulator/widget-host/AndroidManifest.xml"), home = read("scripts/emulator/widget-host/src/app/siphon/widgethost/Home.java");
+assert.ok(man.includes("android.intent.category.HOME") && man.includes('package="app.siphon.widgethost"'));
+const appId = /applicationId "([^"]+)"/.exec(read("app/android/app/build.gradle"))[1];
+assert.ok(home.includes(`startsWith("${appId}")`), "the widget host looks for another app's widget than " + appId);
+assert.ok(py.includes('HOST_PKG = "app.siphon.widgethost"') && py.includes("appwidget grantbind --package {HOST_PKG}"));
+assert.ok(/dp\(817\)/.test(home) && /VIEW = \{ width: 412, height: Math\.floor/.test(read("scripts/store-shots.js")), "the host's 817 dp box no longer matches the store frame");
+const build = read("scripts/emulator/widget-host/build.sh");
+for (const t of ["aapt2\" link", "javac", "d8\"", "zipalign\"", "apksigner\" sign"]) assert.ok(build.includes(t), "build.sh misses " + t);
+assert.ok(!/\.jks"?\s*$/m.test(spawnSync("git", ["-C", ROOT, "ls-files", "scripts/emulator"], { encoding: "utf8" }).stdout), "a keystore is committed under scripts/emulator");
+
+// 5. the workflow
+const wf = read(".github/workflows/emulator.yml");
+assert.ok(wf.includes("python3 scripts/emulator/device_check.py --apk new/fish-room.apk --prev prev/fish-room.apk --host widget-host.apk --seed scripts/emulator/seed-backup.json"));
+assert.ok(wf.includes("scripts/emulator/widget-host/build.sh"));
+assert.ok(/uses: actions\/cache@v4[\s\S]*~\/\.android\/avd/.test(wf), "the emulator isn't cached");
+assert.ok(/force-avd-creation: false/.test(wf) && /-no-snapshot-save/.test(wf));
+assert.ok(/name: emulator-shots/.test(wf) && /name: store-shot-widget/.test(wf), "artifacts missing");
+assert.ok(/DEVICE_SHOTS=emulator-shots node scripts\/store-shots\.js 2/.test(wf));
+for (const m of wf.matchAll(/timeout-minutes: (\d+)/g)) assert.ok(+m[1] <= 30, "a job may run longer than 30 minutes");
+assert.ok(!fs.existsSync(path.join(ROOT, "app/scripts/emulator-check.py")), "the old emulator script is back");
+
+// 6. store-shots.js: requiring it runs nothing; device shots are framed like the rest
+const shots = require(path.join(ROOT, "scripts/store-shots.js"));
+assert.strictEqual(typeof shots.frameHtml, "function");
+assert.strictEqual(typeof shots.steps, "function");
+assert.ok(shots.SHOTS.some((s) => s.file === "2-widget.png" && /Home Screen/.test(s.caption)));
+const html = shots.frameHtml("Tick Off Today From Your Home Screen", Buffer.from("x"));
+assert.ok(html.includes("Tick Off Today From Your Home Screen") && html.includes('class="phone"') && html.includes('class="pill"'));
+// the host's 817 dp box at 1080 px wide fills the frame's screen with nothing cut off: 412 x 817 css px
+assert.strictEqual(shots.VIEW.width, 412);
+assert.ok(Math.abs(shots.VIEW.height - 817) <= 1, "frame screen height changed: " + shots.VIEW.height);
+
+console.log(`test160 ok: ${appWords.length} app texts checked, seed ${parsed.lists.tanks.length} tanks / ${parsed.lists.log.length} log entries`);

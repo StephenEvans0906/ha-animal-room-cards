@@ -160,6 +160,7 @@ async function openApp(browser, url) {
   await ctx.addInitScript(() => {
     try { window.localStorage.setItem("fishroom/pref.moneyTile", "small"); window.localStorage.setItem("fishroom/pref.tipsSeen", "1"); } catch (e) {} // Main Page: Money On The Main Page = Small; Quick Tips already seen
     const files = {};
+    window.__files = files; // (scripts/emulator/make-seed.js reads the lists from here)
     window.Capacitor = { isNativePlatform: () => true, Plugins: {
       Filesystem: { async readFile({ path }) { if (!(path in files)) throw new Error("File does not exist"); return { data: files[path] }; }, async writeFile({ path, data }) { files[path] = data; return { uri: "file:///" + path }; }, async stat({ path }) { if (!(path in files)) throw new Error("File does not exist"); return { size: files[path].length }; } },
       Share: { async share() {} }, Browser: { async open() {}, async close() {} },
@@ -347,7 +348,13 @@ function frameHtml(caption, img) {
   </script></body></html>`;
 }
 
-(async () => {
+// A shot taken on a real Android emulator (scripts/emulator/device_check.py, CI artifact "emulator-shots") replaces the
+// browser-made one when DEVICE_SHOTS names a folder holding raw/<file>: a 1080 px wide screen grab with no status bar,
+// laid out 412 x 817 dp like VIEW, framed the same way. Today that's the home screen widget (2-widget.png).
+const DEVICE = process.env.DEVICE_SHOTS ? path.resolve(process.env.DEVICE_SHOTS) : "";
+const deviceRaw = (s) => { if (!DEVICE) return null; const f = path.join(DEVICE, "raw", s.file); return fs.existsSync(f) ? fs.readFileSync(f) : null; };
+
+async function main() {
   const want = process.argv.slice(2).map(Number).filter(Boolean);
   const list = SHOTS.filter((s, i) => !want.length || want.includes(i + 1));
   const srv = await serve(), url = `http://127.0.0.1:${srv.address().port}/`;
@@ -358,18 +365,25 @@ function frameHtml(caption, img) {
     const fctx = await browser.newContext({ viewport: { width: FRAME.width, height: FRAME.height }, deviceScaleFactor: 1 });
     const fpage = await fctx.newPage();
     for (const s of list) {
-      const h = await openApp(browser, url);
-      await s.run(h);
-      await h.wait(300);
-      if (!h.noClean) await cleanEdges(h);
-      const raw = await h.page.screenshot();
-      if (DEBUG) { fs.writeFileSync(path.join(DBG, s.file), raw); fs.writeFileSync(path.join(DBG, s.file + ".txt"), await dump(h.page)); }
-      await h.ctx.close();
+      let raw = deviceRaw(s), from = "the emulator";
+      if (!raw) {
+        from = "the browser";
+        const h = await openApp(browser, url);
+        await s.run(h);
+        await h.wait(300);
+        if (!h.noClean) await cleanEdges(h);
+        raw = await h.page.screenshot();
+        if (DEBUG) { fs.writeFileSync(path.join(DBG, s.file), raw); fs.writeFileSync(path.join(DBG, s.file + ".txt"), await dump(h.page)); }
+        await h.ctx.close();
+      }
       await fpage.setContent(frameHtml(s.caption, raw));
       await fpage.evaluate(() => window.ready);
       await fpage.waitForTimeout(100);
       await fpage.screenshot({ path: path.join(OUT, s.file) });
-      console.log("wrote store/screenshots/" + s.file + "  (" + s.caption + ")");
+      console.log("wrote store/screenshots/" + s.file + "  (" + s.caption + ", from " + from + ")");
     }
   } finally { await browser.close(); srv.close(); }
-})().catch((e) => { console.error(e); process.exit(1); });
+}
+
+module.exports = { steps, openApp, serve, frameHtml, SHOTS, NOW, TZ, VIEW, FRAME, PHONE };
+if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });

@@ -5,3 +5,4 @@ siphon-upload-password.txt
 *.jks
 .claude/worktrees/
 _site
+__pycache__/

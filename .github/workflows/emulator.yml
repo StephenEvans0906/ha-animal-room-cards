@@ -1,25 +1,37 @@
 name: emulator
-# Installs the newest APK on a real Android emulator: over the previous build, with data on the phone,
-# and checks it opens, keeps the data, opens a tank and handles Back. Screenshots are kept as an artifact.
+# The real APK on an Android emulator, end to end (scripts/emulator/device_check.py; TESTING.md "What the emulator
+# proves"): update over the previous build, a new user's first tank and water change, restoring a backup through
+# Android's file picker, and the home screen widget (rows draw, tap twice to log, Siphon logs it). Screenshots, the
+# Android log and the store screenshot of the widget (framed by scripts/store-shots.js) are kept as artifacts.
 on:
   workflow_run:
     workflows: [apk]
     types: [completed]
   push:
     branches: [main]
-    paths: [".github/workflows/emulator.yml", "app/scripts/emulator-check.py"]
+    paths: [".github/workflows/emulator.yml", "scripts/emulator/**"]
   workflow_dispatch:
+    inputs:
+      print_shots:
+        description: "Also print the screenshots into the log as base64 (for a session that can read logs but not artifacts)"
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: read
-concurrency:
-  group: emulator
-  cancel-in-progress: true
+env:
+  # change the version at the end to throw away the cached emulator (e.g. after changing the options below)
+  AVD_KEY: avd-35-google_apis-x86_64-pixel_6-v1
+  EMU_OPTS: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
 jobs:
   check:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # (on the job, not the workflow: a skipped run, after a failed apk build, mustn't cancel a check that's running)
+    concurrency:
+      group: emulator-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
       - name: Get the two newest APKs (this build and the one before it)
@@ -31,22 +43,84 @@ jobs:
           gh run download "$1" -n fish-room-apk -D new
           if [ -n "${2:-}" ]; then gh run download "$2" -n fish-room-apk -D prev || true; fi
           ls -la new prev 2>/dev/null || true
+      - name: Build the test home screen that holds the widget
+        run: scripts/emulator/widget-host/build.sh "$PWD/widget-host.apk"
       - name: Let the emulator use hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Emulator version (a new one can't load an old snapshot, so it gets a new cache)
+        id: emu
+        run: echo "v=$(grep -m1 Pkg.Revision "$ANDROID_HOME/emulator/source.properties" | cut -d= -f2 | tr -d ' ')" >> "$GITHUB_OUTPUT"
+      - name: Cached emulator (booted once, saved as a snapshot)
+        uses: actions/cache@v4
+        id: avd
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: ${{ env.AVD_KEY }}-emu${{ steps.emu.outputs.v }}
+      - name: Make the emulator snapshot (first run only)
+        if: steps.avd.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          force-avd-creation: false
+          disable-animations: false
+          emulator-options: ${{ env.EMU_OPTS }}
+          script: echo "Emulator snapshot made for the cache."
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          force-avd-creation: false
           disable-animations: true
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: python3 app/scripts/emulator-check.py new/fish-room.apk $(ls prev/fish-room.apk 2>/dev/null || true)
+          emulator-options: -no-snapshot-save ${{ env.EMU_OPTS }}
+          script: python3 scripts/emulator/device_check.py --apk new/fish-room.apk --prev prev/fish-room.apk --host widget-host.apk --seed scripts/emulator/seed-backup.json --out emulator-shots
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: emulator-shots
           path: emulator-shots
+      - name: Print the screenshots (asked for)
+        if: always() && inputs.print_shots
+        run: for f in emulator-shots/*.png emulator-shots/raw/*.png; do [ -f "$f" ] && { echo "SHOT-BEGIN $f"; base64 -w 0 "$f"; echo; echo "SHOT-END"; }; done; true
+  store-shot:
+    # frames the widget as it really looked on the emulator into the store screenshot (same phone and caption as the rest)
+    needs: check
+    if: always() && needs.check.result != 'skipped' && needs.check.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: emulator-shots
+          path: emulator-shots
+        continue-on-error: true
+      - name: Is there a widget shot?
+        id: raw
+        run: if [ -f emulator-shots/raw/2-widget.png ]; then echo "have=1" >> "$GITHUB_OUTPUT"; else echo "No widget shot this run"; fi
+      - uses: actions/setup-node@v4
+        if: steps.raw.outputs.have == '1'
+        with: { node-version: 22 }
+      - name: Frame it
+        if: steps.raw.outputs.have == '1'
+        run: |
+          npm install --no-save playwright && npx playwright install --with-deps chromium
+          sudo apt-get install -y -qq fonts-inter > /dev/null  # the captions' font, as on the machine that made the other shots
+          DEVICE_SHOTS=emulator-shots node scripts/store-shots.js 2
+      - uses: actions/upload-artifact@v4
+        if: steps.raw.outputs.have == '1'
+        with:
+          name: store-shot-widget
+          path: store/screenshots/2-widget.png
+      - name: Print the store screenshot (asked for)
+        if: steps.raw.outputs.have == '1' && inputs.print_shots
+        run: echo "SHOT-BEGIN 2-widget.png"; base64 -w 0 store/screenshots/2-widget.png; echo; echo "SHOT-END"

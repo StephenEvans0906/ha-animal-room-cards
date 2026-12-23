@@ -1,0 +1,685 @@
+#!/usr/bin/env python3
+"""End-to-end check of the real Siphon APK on an Android emulator (run by .github/workflows/emulator.yml).
+
+Usage: device_check.py --apk NEW.apk [--prev PREVIOUS.apk] --host WIDGET_HOST.apk --seed seed-backup.json [--out DIR]
+
+What it proves, in order (each line in the log is "ok" or "FAIL"; any FAIL fails the job):
+  A. Update: the previous build installs and opens, a tank written to its storage shows, the new build installs over
+     it and the tank is still there (skipped when there's no previous build, or it's a different app).
+  B. New user: a fresh install opens on "Welcome To Siphon"; Add Your First Tank → name → Save shows the "Added" toast;
+     the tank opens; 💧 30% WC shows the "Logged … Water Change · 30%" toast; Back closes the popup and the app stays.
+  C. Restore: a backup file in Downloads, picked through Phone Data → Import File (Android's own file picker), shows
+     its counts, Replace Everything imports them, Phone Data and the main screen show the same numbers and tanks.
+  D. Widget: the real home screen widget bound in a small test home screen (scripts/emulator/widget-host): its rows draw
+     (not "Loading…", no RemoteViews errors in the log), a row tapped twice says "Logged · Tap To Undo", opening Siphon
+     logs it with a "Logged From Widget" toast, and the entry is in the app's saved log.
+  Then: no crash, ANR or uncaught JavaScript error from Siphon in the Android log.
+
+The emulator's clock is set to Sun Dec 20 2026 09:58 (in its own time zone), the morning the made-up backup is dated for
+(scripts/emulator/make-seed.js), so the widget shows the same day as the store screenshots.
+Output in DIR (default emulator-shots): numbered screenshots, raw/2-widget.png (for scripts/store-shots.js),
+logcat.txt, summary.md (also added to the GitHub job summary).
+
+Why the old check failed now and then (Dec 2026): on a cold boot the Pixel Launcher ANRs, and its "isn't responding"
+dialog sat over the app for the whole run (every failed run on Dec 21-23 showed it). Now the test home screen replaces the
+Pixel Launcher before anything opens, the launcher is switched off, and any system "isn't responding" dialog that still
+shows up is answered (Wait) and written to the log; one about Siphon itself is a failure.
+"""
+import argparse, json, os, re, subprocess, sys, time
+import xml.etree.ElementTree as ET
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--apk", required=True)
+ap.add_argument("--prev")
+ap.add_argument("--host", required=True)
+ap.add_argument("--seed", required=True)
+ap.add_argument("--out", default="emulator-shots")
+ARGS = ap.parse_args()
+
+OUT = ARGS.out
+os.makedirs(os.path.join(OUT, "raw"), exist_ok=True)
+HOST_PKG = "app.siphon.widgethost"
+LAUNCHERS = ("com.google.android.apps.nexuslauncher", "com.android.launcher3")
+CLOCK = ("1220095826", "2026-12-20")  # MMDDhhmmYY for toybox date, and the day it makes
+results, notes, started = [], [], time.time()
+step_name = "setup"
+
+
+# ---------- adb ----------
+def adb(*a, check=True, binary=False, inp=None, timeout=120):
+    try:
+        r = subprocess.run(["adb", *a], capture_output=True, input=inp, check=False, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        if check:
+            raise SystemExit(f"adb {' '.join(a)} timed out")
+        return b"" if binary else ""
+    if check and r.returncode != 0:
+        raise SystemExit(f"adb {' '.join(a)} failed: {r.stderr.decode(errors='replace')[:400]}")
+    return r.stdout if binary else r.stdout.decode(errors="replace")
+
+
+def sh(cmd, check=False, timeout=60):
+    return adb("shell", cmd, check=check, timeout=timeout)
+
+
+def apk_package(apk):
+    """The package name inside an APK (app.siphon.tanks.test for GitHub builds), read with the SDK's aapt2/aapt."""
+    import glob
+    sdk = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT") or "/usr/local/lib/android/sdk"
+    for tool in sorted(glob.glob(f"{sdk}/build-tools/*/aapt2"), reverse=True)[:1]:
+        r = subprocess.run([tool, "dump", "packagename", apk], capture_output=True, text=True)
+        if r.returncode == 0 and r.stdout.strip():
+            return r.stdout.strip().splitlines()[0].strip()
+    for tool in sorted(glob.glob(f"{sdk}/build-tools/*/aapt"), reverse=True)[:1]:
+        m = re.search(r"package: name='([^']+)'", subprocess.run([tool, "dump", "badging", apk], capture_output=True, text=True).stdout)
+        if m:
+            return m.group(1)
+    return "app.siphon.tanks.test"
+
+
+PKG = apk_package(ARGS.apk)
+
+
+# ---------- reporting ----------
+def log(msg):
+    print(f"[{time.time() - started:6.1f}s] {msg}", flush=True)
+
+
+def expect(ok, what, detail=""):
+    results.append((step_name, bool(ok), what, detail))
+    log(("ok   " if ok else "FAIL ") + what + (f"  ({detail})" if detail else ""))
+    if not ok:
+        seen = [t for t, _ in (screen(guard=False) or []) if t]
+        log("     on screen: " + (" | ".join(seen)[:700] if seen else "(no text found)"))
+        log("     focus: " + focus()[:160])
+        shot(f"fail-{len(results):02d}")
+    return bool(ok)
+
+
+def step(name):
+    global step_name
+    step_name = name
+    log(f"== {name}")
+
+
+shots_n = [0]
+
+
+def shot(name, raw=None):
+    """A screenshot into OUT (numbered in the order taken); raw= also keeps an untouched copy in OUT/raw/."""
+    png = adb("exec-out", "screencap", "-p", binary=True, check=False)
+    if not png.startswith(b"\x89PNG"):
+        log(f"     (screenshot {name} failed)")
+        return
+    shots_n[0] += 1
+    with open(os.path.join(OUT, f"{shots_n[0]:02d}-{name}.png"), "wb") as f:
+        f.write(png)
+    if raw:
+        with open(os.path.join(OUT, "raw", raw), "wb") as f:
+            f.write(png)
+
+
+# ---------- the screen ----------
+class Node:
+    """A node from uiautomator (a plain XML node with no children counts as false, so it's wrapped)."""
+    def __init__(self, n):
+        self.n = n
+        self.text = ((n.get("text") or "") + " " + (n.get("content-desc") or "")).strip()
+
+    def get(self, k):
+        return self.n.get(k)
+
+    def box(self):
+        return tuple(map(int, re.findall(r"\d+", self.n.get("bounds") or "[0,0][0,0]")))
+
+    def center(self):
+        x1, y1, x2, y2 = self.box()
+        return (x1 + x2) // 2, (y1 + y2) // 2
+
+
+def dump():
+    for _ in range(5):
+        x = sh("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml", timeout=40)
+        i = x.find("<?xml")
+        if i >= 0:
+            try:
+                return ET.fromstring(x[i:x.rfind(">") + 1])
+            except ET.ParseError:
+                pass
+        time.sleep(1)
+    return None
+
+
+def focus():
+    return sh("dumpsys window | grep -m1 mCurrentFocus").strip()
+
+
+def answer_dialogs(nodes):
+    """System "isn't responding" / "keeps stopping" dialogs: Siphon's own is a failure; anyone else's is answered and noted.
+    Returns True when it tapped something (the screen changed)."""
+    texts = [t for t, _ in (nodes or [])]
+    joined = " | ".join(texts)
+    m = re.search(r"(.+?) (isn't responding|keeps stopping|has stopped)", joined)
+    if not m:
+        return False
+    who = m.group(1).split(" | ")[-1]
+    mine = "Siphon" in who
+    msg = f"system dialog: {who} {m.group(2)}"
+    notes.append(msg)
+    log("     " + msg)
+    if mine:
+        results.append((step_name, False, f"Siphon showed \"{m.group(2)}\"", ""))
+    # Wait keeps the app running (and lets a slow system app catch up); Close app for one that keeps stopping
+    for label in (("Wait",) if "responding" in m.group(2) else ()) + ("Close app", "OK", "Close"):
+        hit = [n for t, n in nodes if t == label]
+        if hit:
+            tap(hit[0])
+            time.sleep(1.5)
+            return True
+    sh("input keyevent 4")
+    return True
+
+
+def screen(guard=True, tips=True):
+    """Every piece of text on screen as (text, Node). guard: answer system dialogs first; tips: skip Quick Tips.
+    None when the screen couldn't be read (so "gone" is never taken from a failed read)."""
+    nodes = None
+    for _ in range(4):
+        root = dump()
+        if root is None:
+            nodes = None
+            continue
+        nodes = [(Node(n).text, Node(n)) for n in root.iter("node")]
+        if guard and answer_dialogs(nodes):
+            continue
+        if guard and tips and any(t.startswith("Quick Tips") for t, _ in nodes):
+            skip = [n for t, n in nodes if t == "Skip"]
+            if skip:
+                log("     Quick Tips showed: Skip")
+                tap(skip[0])
+                time.sleep(1)
+                continue
+        return nodes
+    return nodes
+
+
+def find(nodes, sub, exact=False):
+    s = sub.lower()
+    nodes = nodes or []
+    for t, n in nodes:
+        if (t.lower() == s) if exact else (s in t.lower()):
+            return n
+    return None
+
+
+def wait_for(sub, timeout=60, gone=False, exact=False, tips=True, every=0.5):
+    end = time.time() + timeout
+    while True:
+        nodes = screen(tips=tips)
+        n = find(nodes, sub, exact)
+        if nodes is not None and (n is None) == gone:
+            return n if not gone else True
+        if time.time() > end:
+            return None
+        time.sleep(every)
+
+
+def wait_any(subs, timeout=60, tips=True):
+    end = time.time() + timeout
+    while True:
+        nodes = screen(tips=tips)
+        for s in subs:
+            n = find(nodes, s)
+            if n is not None:
+                return s, n
+        if time.time() > end:
+            return None, None
+        time.sleep(0.5)
+
+
+def tap(node_or_xy):
+    x, y = node_or_xy.center() if isinstance(node_or_xy, Node) else node_or_xy
+    sh(f"input tap {x} {y}")
+
+
+def tap_text(sub, timeout=30, exact=False):
+    n = wait_for(sub, timeout, exact=exact)
+    if n is None:
+        return False
+    tap(n)
+    return True
+
+
+def toast_wait(sub, timeout=25):
+    """The app's toast (a WebView element): polled fast, as it goes after 4.5 s."""
+    end = time.time() + timeout
+    while time.time() < end:
+        n = find(screen(), sub)
+        if n is not None:
+            return n.text
+        time.sleep(0.2)
+    return None
+
+
+def field_text(prefix):
+    return next((n.get("text") or "" for _, n in (screen() or []) if n.get("class") == "android.widget.EditText" and (n.get("text") or "").startswith(prefix)), "")
+
+
+def type_into(want):
+    """Types into the focused text box. The page sometimes misses the last key of an `input text` burst, so what's in
+    the box is read back and the rest typed again (up to 3 times)."""
+    have = ""
+    for _ in range(3):
+        rest = want[len(have):] if want.startswith(have) else None
+        if rest is None or not rest:
+            break
+        sh("input text '" + rest.replace(" ", "%s").replace("'", "") + "'")
+        time.sleep(1.2)
+        have = field_text(want[:1])
+    return have
+
+
+def launch(pkg=None):
+    sh(f"monkey -p {pkg or PKG} -c android.intent.category.LAUNCHER 1")
+
+
+def foreground(pkg=None):
+    return (pkg or PKG) in focus()
+
+
+def back():
+    sh("input keyevent 4")
+
+
+def run_as(cmd):
+    return adb("shell", f"run-as {PKG} {cmd}", check=False)
+
+
+def saved_list(name):
+    """A list as the app saved it on the phone (debug builds allow run-as)."""
+    try:
+        return json.loads(run_as(f"cat files/fishroom/{name}.json") or "[]")
+    except ValueError:
+        return []
+
+
+# ---------- setup ----------
+def setup():
+    step("Setup")
+    adb("wait-for-device")
+    end = time.time() + 180
+    while sh("getprop sys.boot_completed").strip() != "1" and time.time() < end:
+        time.sleep(2)
+    adb("root", check=False)  # google_apis images allow it: needed to set the clock
+    adb("wait-for-device")
+    time.sleep(2)
+    rooted = sh("id -u").strip() == "0"
+    log(f"root: {rooted}; Android {sh('getprop ro.build.version.release').strip()}; {sh('wm size').strip()}; {sh('wm density').strip()}")
+    for pkg in ("com.google.android.webview", "com.android.webview", "com.android.chrome"):
+        v = [l.strip() for l in sh(f"dumpsys package {pkg}").splitlines() if "versionName" in l]
+        if v:
+            log(f"{pkg}: {v[0]}")
+    # the test home screen first, so the Pixel Launcher (whose cold-start ANR used to sit over the app) never comes up
+    out = adb("install", "-r", "-g", ARGS.host, check=False)
+    expect("Success" in out, "the test home screen (widget host) installs", out.strip()[-80:])
+    sh(f"cmd package set-home-activity {HOST_PKG}/.Home")
+    for l in LAUNCHERS:
+        r = sh(f"pm disable-user --user 0 {l} 2>&1").strip()
+        if r and "new state" in r:
+            log(f"switched off {l}")
+    r = sh(f"appwidget grantbind --package {HOST_PKG} --user 0 2>&1").strip()
+    log("widget bind permission granted" + (f" ({r})" if r else ""))
+    sh("input keyevent 3")
+    time.sleep(2)
+    screen()  # answers any dialog left from boot
+    # the clock: the morning the made-up backup is dated for
+    sh("settings put global auto_time 0; settings put global auto_time_zone 0")
+    if rooted:
+        # (the emulator's own time zone, UTC, is kept: the day and the clock are what matter)
+        sh(f"date {CLOCK[0]}.00 >/dev/null; am broadcast -a android.intent.action.TIME_SET >/dev/null 2>&1")
+    today = sh("date +%F").strip()
+    if today != CLOCK[1]:
+        notes.append(f"the emulator's clock couldn't be set (it says {today}): the widget shows that day instead")
+    log(f"emulator date: {sh('date').strip()}")
+    sh("settings put system screen_off_timeout 1800000; svc power stayon true")
+    # no on-screen keyboard: typed keys go straight to the page (Gboard kept the last typed word "composing", so a
+    # tap on Save lost it), and nothing covers the screen in the screenshots
+    for ime in sh("ime list -s").split():
+        sh(f"ime disable {ime}")
+    log("on-screen keyboards switched off: " + (sh("ime list -s").strip() or "none left"))
+    adb("logcat", "-G", "16M", check=False)  # big enough that an early error is still there at the end
+    adb("logcat", "-c", check=False)
+    adb("logcat", "-b", "crash", "-c", check=False)
+    return today
+
+
+# ---------- A. update over the previous build ----------
+def update_check(prev):
+    step("A. Update Over The Previous Build")
+    adb("uninstall", PKG, check=False)
+    out = adb("install", "-r", prev, check=False)
+    expect("Success" in out, "the previous build installs", out.strip()[-80:])
+    launch()
+    expect(wait_any(["Welcome To Siphon", "Siphon"], 90)[0] is not None, "a fresh install of the previous build opens")
+    shot("prev-first-open")
+    sh(f"am force-stop {PKG}")
+    tank = {"id": "emu-1", "name": "Emulator Tank", "group": "Fish", "size": "20g", "wcDays": 7,
+            "livestock": [{"name": "Cherry Shrimp", "count": 12}], "updated": 1, "v": 1}
+    items = json.dumps([{"uid": "u-emu-1", "summary": tank["name"], "status": "needs_action", "description": json.dumps(tank)}])
+    run_as("mkdir -p files/fishroom")
+    adb("shell", f"run-as {PKG} sh -c 'cat > files/fishroom/tanks.json'", inp=items.encode(), check=False)
+    expect("Emulator Tank" in run_as("cat files/fishroom/tanks.json"), "a tank written to the previous build's storage")
+    launch()
+    expect(wait_for("Emulator Tank", 60) is not None, "the previous build shows the saved tank")
+    sh(f"am force-stop {PKG}")
+    out = adb("install", "-r", ARGS.apk, check=False)
+    expect("Success" in out, "the new build installs over the previous one", out.strip()[-80:])
+    launch()
+    expect(wait_for("Emulator Tank", 90) is not None, "the tank is still there after the update")
+    shot("after-update")
+
+
+# ---------- B. a new user ----------
+def new_user():
+    step("B. New User")
+    adb("uninstall", PKG, check=False)
+    out = adb("install", "-r", ARGS.apk, check=False)
+    if not expect("Success" in out, "a fresh install of this build", out.strip()[-80:]):
+        return False
+    launch()
+    ok = expect(wait_for("Welcome To Siphon", 90) is not None, "it opens on \"Welcome To Siphon\"")
+    shot("welcome")
+    if not ok:
+        return False
+    if not expect(tap_text("Add Your First Tank", 20), "Add Your First Tank is on screen"):
+        return False
+    # the name box is the first text box of the form
+    name = None
+    end = time.time() + 30
+    while name is None and time.time() < end:
+        nodes = screen()
+        boxes = [n for _, n in (nodes or []) if n.get("class") == "android.widget.EditText"]
+        name = next((n for n in boxes if n.get("resource-id") == "ed_name"), boxes[0] if boxes else None)
+        if name is None:
+            time.sleep(0.5)
+    if not expect(name is not None, "the new tank form opens with a name box"):
+        return False
+    tap(name)
+    time.sleep(0.8)
+    typed = type_into("Living Room Tank")
+    expect(typed == "Living Room Tank", "typing into the name box", f"it holds \"{typed}\"")
+    shot("new-tank-form")
+    save = wait_for("Save", 10, exact=True)
+    if not expect(save is not None, "Save is on screen"):
+        return False
+    tap(save)
+    t = toast_wait("Added Living Room Tank")
+    expect(t is not None, "saving shows the \"Added\" toast", t or "")
+    tile = wait_for("Living Room Tank", 30)
+    if not expect(tile is not None, "the new tank's tile is on the main screen"):
+        return False
+    shot("first-tank")
+    tap(wait_for("Living Room Tank", 10) or tile)
+    wc = wait_for("30% WC", 30)
+    if not expect(wc is not None, "tapping the tank opens it, with 💧 30% WC"):
+        return False
+    shot("tank-open")
+    tap(wc)
+    t = toast_wait("✅ Logged:")
+    expect(t is not None and "30%" in t, "💧 30% WC shows the \"Logged … Water Change · 30%\" toast", t or "")
+    shot("after-water-change")
+    def ent(e):
+        try:
+            return json.loads(e.get("description") or "{}")
+        except ValueError:
+            return {}
+    logged = [e for e in saved_list("log") if ent(e).get("type") == "wc" and ent(e).get("pct") == 30]
+    expect(bool(logged), "the water change is in the app's saved log")
+    time.sleep(4.6)  # (the toast goes)
+    back()
+    closed = wait_for("30% WC", 20, gone=True)
+    expect(bool(closed) and foreground(), "Back closes the tank and the app stays open")
+    shot("after-back")
+    return True
+
+
+# ---------- C. restore a backup ----------
+def restore():
+    step("C. Restore A Backup")
+    seed = json.load(open(ARGS.seed))
+    want = {k: len(seed["lists"].get(k) or []) for k in ("tanks", "log", "supplies")}
+    names = [it["summary"] for it in seed["lists"]["tanks"]]
+    adb("push", ARGS.seed, "/sdcard/Download/siphon-backup.json", check=False)
+    sh("content call --method scan_volume --uri content://media --arg external_primary >/dev/null 2>&1")
+    sh("am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/siphon-backup.json >/dev/null 2>&1")
+    if not foreground():
+        launch()
+    if not expect(tap_text("Phone Data", 30), "Backup & Phone Data is on the main screen"):
+        return False
+    if not expect(wait_for("Restore A Backup", 30) is not None, "Phone Data opens on Restore A Backup"):
+        return False
+    shot("phone-data")
+    if not expect(tap_text("Import File", 15), "Import File is on screen"):
+        return False
+    # Android's file picker: the file is in Recent or Downloads
+    f = wait_for("siphon-backup", 25, tips=False)
+    if f is None:
+        roots = wait_for("Show roots", 5, tips=False)
+        if roots is not None:
+            tap(roots)
+            dl = wait_for("Downloads", 10, exact=True, tips=False)
+            if dl is not None:
+                tap(dl)
+        f = wait_for("siphon-backup", 25, tips=False)
+    shot("file-picker")
+    if not expect(f is not None, "the backup file shows in Android's file picker"):
+        back()
+        return False
+    tap(f)
+    found = wait_for("Backup Found", 40)
+    shot("backup-found")
+    if not expect(found is not None, "picking the file shows Backup Found"):
+        return False
+    go = wait_for("Replace Everything", 10, exact=True) or wait_for("Import", 5, exact=True)
+    if not expect(go is not None, "Replace Everything is on screen (the phone already has a tank)"):
+        return False
+    tap(go)
+    done = wait_for("✅ Imported", 40)
+    msg = done.text if done is not None else ""
+    expect(f"{want['tanks']} tanks" in msg and f"{want['log']} log entries" in msg,
+           f"Replace Everything says it imported {want['tanks']} tanks and {want['log']} log entries", msg[:120])
+    shot("imported")
+    # On This Phone (the numbers under Tanks / Log Entries / Supplies)
+    nodes = screen() or []
+    texts = [t for t, _ in nodes]
+    def stat(label):
+        for i, t in enumerate(texts):
+            if t == label and i > 0 and re.fullmatch(r"\d+", texts[i - 1]):
+                return int(texts[i - 1])
+        return None
+    got = {k: stat(lbl) for k, lbl in (("tanks", "Tanks"), ("log", "Log Entries"), ("supplies", "Supplies"))}
+    expect(got == want, "On This Phone shows the backup's numbers", f"shows {got}, backup has {want}")
+    saved = {k: len(saved_list(k)) for k in ("tanks", "log", "supplies")}
+    expect(saved == want, "the app's saved lists hold the backup's numbers", f"{saved}")
+    tap_text("Open Siphon", 15)
+    seen = set()
+    for _ in range(4):
+        seen |= {nm for nm in names if find(screen(), nm) is not None}
+        if len(seen) == len(names):
+            break
+        sh("input swipe 540 1700 540 900 300")
+        time.sleep(1)
+    expect(len(seen) == len(names), f"the main screen shows all {len(names)} tanks", f"saw {sorted(seen)}")
+    # (read from the saved list: the page's accessibility tree also holds text that's hidden, like an old toast)
+    kept = [it.get("summary") for it in saved_list("tanks") if it.get("summary") not in names]
+    expect(not kept, "the tank made before the restore is gone (Replace Everything)", f"also saved: {kept}" if kept else "")
+    sh("input swipe 540 900 540 1900 300")
+    time.sleep(1)
+    shot("main-after-restore")
+    return True
+
+
+# ---------- D. the home screen widget ----------
+INFLATE = re.compile(r"(Error inflating RemoteViews|Failed to inflate|Can't load widget|Problem loading widget|RemoteViews\$ActionException|"
+                     r"Couldn't add widget|AppWidgetHostView.*(Exception|Error)|Error in onUpdate|ActionException)", re.I)
+
+
+def widget_nodes():
+    nodes = screen(tips=False)
+    return nodes
+
+
+def widget(today):
+    step("D. Home Screen Widget")
+    # Siphon writes widget/widget.json after a change and on each open: make sure it's for today
+    launch()
+    wait_for("Phone Data", 30)
+    time.sleep(3)
+    wj = run_as("cat files/widget/widget.json")
+    try:
+        wd = json.loads(wj)
+    except ValueError:
+        wd = {}
+    expect(bool(wd.get("rows")) and wd.get("rowsFor") == today, "Siphon wrote today's widget rows", f"rowsFor {wd.get('rowsFor')}, {len(wd.get('rows') or [])} rows, pro {wd.get('pro')}")
+    sh("input keyevent 3")
+    time.sleep(1)
+    adb("shell", "am", "start", "-n", f"{HOST_PKG}/.Home", "--ez", "rebind", "true", "--es", "clock", "10:00", "--ei", "height", "330", check=False)
+    title = wait_for("Today", 30, exact=True, tips=False)
+    if not expect(title is not None, "the Siphon widget is on the home screen (header \"Today\")"):
+        return False
+    hostlog = adb("logcat", "-d", "-s", "SiphonWidgetHost:*", check=False)
+    log("     " + " / ".join(l.split(": ", 1)[-1] for l in hostlog.splitlines() if re.search(r"BIND|VIEW_OK|NO_PROVIDER|PROVIDER ", l))[:400])
+    # rows draw (each is a title, a line under it, and a circle to tick)
+    rows, end = [], time.time() + 30
+    while time.time() < end:
+        nodes = widget_nodes() or []
+        texts = [t for t, _ in nodes]
+        loading = any(re.fullmatch(r"Loading…?|Loading\.\.\.", t) for t in texts)
+        rows = [(t, n) for t, n in nodes if t and any(k in t for k in ("Water Change", "Feed ", "Clean ", "Check ", "Dose ", "Test ", "Treat"))]
+        if rows and not loading:
+            break
+        time.sleep(1)
+    shot("widget")
+    expect(bool(rows) and not loading, "the widget's rows draw (not \"Loading…\")", f"{len(rows)} rows: " + " | ".join(t for t, _ in rows)[:160])
+    count = next((n for t, n in (widget_nodes() or []) if re.search(r"\d+ Due\b", t) and not t.startswith("Tomorrow")), None)
+    expect(count is not None, "the widget header counts what's due", count.text if count is not None else "")
+    bad = [l for l in adb("logcat", "-d", check=False).splitlines() if INFLATE.search(l)]
+    expect(not bad, "no RemoteViews / widget errors in the Android log", " / ".join(bad)[:300])
+    # tap a water change row twice: first "Tap Again To Log", then "Logged · Tap To Undo"
+    wc = next((n for t, n in rows if "Water Change" in t), None) or next((n for t, n in rows if "›" not in t), None)
+    if not expect(wc is not None, "a row to tick off (a water change) is on the widget"):
+        return False
+    row_title = wc.text
+    log(f"     ticking off: {row_title}")
+    log_before = saved_list("log")
+    tap(wc)
+    armed = wait_for("Tap Again To Log", 4, tips=False, every=0.1)
+    expect(armed is not None, "the first tap says \"Tap Again To Log\"")
+    # the second tap must land within 5 s of the first; if the screen read was slow it only arms the row again,
+    # so look before each further tap (never a tap on a row that's already logged: that would undo it)
+    logged = None
+    for _ in range(3):
+        nodes = widget_nodes() or []
+        if find(nodes, "Logged · Tap To Undo") is not None:
+            logged = True
+            break
+        tap(wc)
+        logged = wait_for("Logged · Tap To Undo", 4, tips=False, every=0.1)
+        if logged is not None:
+            break
+    expect(logged is not None, "the second tap says \"Logged · Tap To Undo\"")
+    time.sleep(1.5)
+    # the store screenshot only from a widget that really shows the ticked row
+    shot("widget-ticked", raw="2-widget.png" if logged is not None and armed is not None else None)
+    # open Siphon from the widget's header: it logs the ticked row with a toast
+    tap(wait_for("Today", 10, exact=True, tips=False) or title)
+    t = toast_wait("Logged From Widget", 40)
+    expect(t is not None, "opening Siphon logs it with the \"Logged From Widget\" toast", (t or "")[:120])
+    shot("logged-from-widget")
+    after = saved_list("log")
+    new = [e for e in after if e not in log_before]
+    desc = " ".join(json.dumps(e) for e in new)
+    expect(len(new) == 1 and len(after) == len(log_before) + 1 and today in desc,
+           f"the ticked row is one new entry in the app's saved log, dated {today}", desc[:160])
+    # back on the home screen, the logged row is gone from the widget
+    sh("input keyevent 3")
+    time.sleep(3)
+    nodes = None
+    for _ in range(10):
+        nodes = widget_nodes()
+        if nodes and find(nodes, "Today", exact=True) is not None and not [t for t, _ in nodes if t == row_title]:
+            break
+        time.sleep(1)
+    header = bool(nodes) and find(nodes, "Today", exact=True) is not None
+    still = [t for t, _ in (nodes or []) if t == row_title]
+    left = [t for t, _ in (nodes or []) if re.search(r"\d+ Due\b|All Done|All Caught Up", t) and not t.startswith("Tomorrow")]
+    expect(header and not still and bool(left), "after Siphon logged it, the row is gone from the widget", " | ".join(left)[:80])
+    shot("widget-after")
+    return True
+
+
+# ---------- the log ----------
+def final_checks():
+    step("Android Log")
+    full = adb("logcat", "-d", "-v", "threadtime", check=False)
+    with open(os.path.join(OUT, "logcat.txt"), "w") as f:
+        f.write(full)
+    crash = [l for l in adb("logcat", "-d", "-b", "crash", check=False).splitlines() if PKG in l][:10]
+    expect(not crash, "no Siphon crash in the Android log", " / ".join(crash)[:300])
+    anr = [l for l in full.splitlines() if re.search(rf"ANR in {re.escape(PKG)}", l)][:5]
+    expect(not anr, "no Siphon \"isn't responding\" (ANR) in the Android log", " / ".join(anr)[:300])
+    js = [l for l in full.splitlines() if re.search(r"Capacitor/Console|chromium.*CONSOLE", l) and re.search(r"Uncaught|TypeError|ReferenceError|SyntaxError", l)][:5]
+    expect(not js, "no uncaught JavaScript error in the Android log", " / ".join(js)[:300])
+
+
+def summary():
+    took = time.time() - started
+    bad = [r for r in results if not r[1]]
+    lines = [f"## Emulator: {'all ' + str(len(results)) + ' checks passed' if not bad else str(len(bad)) + ' of ' + str(len(results)) + ' checks failed'}",
+             f"Package `{PKG}` · {took / 60:.1f} min", "", "| | Step | Check | Detail |", "|---|---|---|---|"]
+    for s, ok, what, d in results:
+        lines.append(f"| {'✅' if ok else '❌'} | {s} | {what} | {d.replace('|', '/')[:120]} |")
+    if notes:
+        lines += ["", "Notes:"] + [f"- {n}" for n in notes]
+    text = "\n".join(lines) + "\n"
+    with open(os.path.join(OUT, "summary.md"), "w") as f:
+        f.write(text)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+            f.write(text)
+    print("\n" + text, flush=True)
+    return len(bad)
+
+
+def main():
+    log(f"package: {PKG}")
+    prev = ARGS.prev if ARGS.prev and os.path.exists(ARGS.prev) else None
+    if prev and apk_package(prev) != PKG:
+        log(f"previous build is a different app ({apk_package(prev)}): skipping the update check")
+        prev = None
+    try:
+        today = setup()
+        if prev:
+            update_check(prev)
+        else:
+            notes.append("no previous build: the update check was skipped")
+        if new_user():
+            if restore():
+                widget(today)
+    except SystemExit as e:
+        results.append((step_name, False, f"stopped: {e}", ""))
+    except Exception as e:  # a bug in this script is a failure too, with the screen kept
+        import traceback
+        traceback.print_exc()
+        results.append((step_name, False, f"the check stopped: {type(e).__name__}: {e}", ""))
+        shot("stopped")
+    finally:
+        try:
+            final_checks()
+        except Exception as e:
+            results.append(("Android Log", False, f"couldn't read the log: {e}", ""))
+    sys.exit(1 if summary() else 0)
+
+
+if __name__ == "__main__":
+    main()
