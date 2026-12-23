@@ -28,7 +28,7 @@ exports.make = (seed = {}, opts = {}) => {
     const ex = data["todo.reptiles"].filter((i) => i.summary.toLowerCase() === n);
     return ex.length ? ex : data["todo.reptiles"].filter((i) => i.summary.toLowerCase().startsWith(n));
   };
-  const LABELS = { blue: "In Blue", clean: "Cleaned", feed: "Fed", handle: "Handled", note: "Note", reading: "Temp / RH", refuse: "Refused", shed: "Shed", vet: "Vet", waste: "Waste", weight: "Weighed", expense: "Expense", sale: "Sale" };
+  const LABELS = { blue: "In Blue", clean: "Cleaned", feed: "Fed", handle: "Handled", note: "Note", reading: "Temp / RH", refuse: "Refused", shed: "Shed", vet: "Vet", waste: "Waste", weight: "Weighed", expense: "Expense", sale: "Sale", med: "Medication", dose: "Dose Given", move: "Moved", pair: "Paired", clutch: "Clutch Laid", care: "Care", gear: "Gear" };
   const scripts = {
     reptile_log: (x) => {
       NOW += 1; // (each entry its own millisecond, as in Home Assistant)
@@ -40,6 +40,7 @@ exports.make = (seed = {}, opts = {}) => {
         const kind = x.kind || "buy", m = findAnimal(x.animal);
         const e = { id: "ha-" + ts, type: "freezer", item: f.id, kind, qty: +x.qty || 0, date: d, animalId: m.length === 1 && kind === "pull" ? P(m[0].description).id : null, sortKey, ts, note: x.note || null };
         if (x.price != null && x.price !== "") e.price = +x.price;
+        if (x.extra && typeof x.extra === "object") Object.entries(x.extra).forEach(([k, v]) => { if (!["id", "type", "date", "sortKey", "ts", "animalId", "source"].includes(k)) e[k] = v; });
         const summary = `${d} · Freezer · ${kind === "count" ? "Recount" : kind === "pull" ? "Pulled" : "Bought"} ${e.qty} · ${f.name}${e.price != null ? ` · $${e.price}` : ""}`;
         data["todo.reptile_log"].push({ uid: "u" + uidN++, summary, status: "needs_action", description: J(e) }); push("todo.reptile_log");
         return { ok: true, summary, id: e.id };
@@ -60,8 +61,8 @@ exports.make = (seed = {}, opts = {}) => {
       if (x.buyer) e.buyer = x.buyer;
       if (x.count != null && x.count !== "") e.count = Math.trunc(+x.count);
       if (x.note) e.note = x.note;
-      if (x.extra && typeof x.extra === "object") Object.entries(x.extra).forEach(([k, v]) => { if (!["id", "type", "date", "sortKey", "ts", "animalId"].includes(k)) e[k] = v; });
-      const summary = [d, aname, LABELS[ev] || ev, x.prey, x.grams != null && x.grams !== "" ? `${x.grams} g` : "", x.quality, x.count != null && x.count !== "" ? String(x.count) : "", x.what, x.price != null && x.price !== "" ? `$${+x.price}` : "", x.buyer ? `→ ${x.buyer}` : ""].filter(Boolean).join(" · ");
+      if (x.extra && typeof x.extra === "object") Object.entries(x.extra).forEach(([k, v]) => { if (!["id", "type", "date", "sortKey", "ts", "animalId", "source"].includes(k)) e[k] = v; });
+      const summary = [d, aname, LABELS[ev] || ev.replace(/\b[a-z]/g, (c) => c.toUpperCase()), x.prey, x.grams != null && x.grams !== "" ? `${x.grams} g` : "", x.quality, x.count != null && x.count !== "" ? String(x.count) : "", x.what, x.price != null && x.price !== "" ? `$${+x.price}` : "", x.buyer ? `→ ${x.buyer}` : ""].filter(Boolean).join(" · ");
       data["todo.reptile_log"].push({ uid: "u" + uidN++, summary, status: "needs_action", description: J(e) }); push("todo.reptile_log");
       return { ok: true, summary, id: e.id };
     },

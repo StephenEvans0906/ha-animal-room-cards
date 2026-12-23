@@ -1,6 +1,6 @@
 # Playbook: bring the Reptile and Isopod HA pages up to Siphon's level
 
-**Now on:** Reptile: Phase R9 (R0–R8 done) · Isopod: Phase I5
+**Now on:** Reptile: Phase R10 (R0–R9 done) · Isopod: Phase I5
 
 **Scope: everything, unattended.** Stephen asked for the full job, run in the background with no input from him:
 every item below is done, in order, to the end. Nothing here waits for him. Where a choice is needed, the playbook gives
@@ -188,11 +188,11 @@ Survey: `docs/playbook/reptile-survey.md`. Tests 200–249.
 Default for every new list: a new HA todo list `todo.reptile_<name>` created with ha-mcp, empty, plus a page-settings
 key to hide its section (shown by default only once it has an item). New log types are new `type` values in
 `reptile_log`, added to the script without changing existing ones.
-- [ ] Supplies (substrate, supplements, feeder insects) with On Hand / Low / Expires.
-- [ ] Online orders: frozen feeder orders "Not Arrived Yet" → Arrived (freezer count goes up) / Cancelled.
-- [ ] Vet visits and medication courses (days, dose given today, finished); quarantine with start/end and
+- [x] Supplies (substrate, supplements, feeder insects) with On Hand / Low / Expires.
+- [x] Online orders: frozen feeder orders "Not Arrived Yet" → Arrived (freezer count goes up) / Cancelled.
+- [x] Vet visits and medication courses (days, dose given today, finished); quarantine with start/end and
   "Quarantine Done".
-- [ ] Moving between enclosures and enclosure details (size, type). Breeding/pairing and eggs/clutch log, hidden
+- [x] Moving between enclosures and enclosure details (size, type). Breeding/pairing and eggs/clutch log, hidden
   until first used.
 
 ### Phase R10: export and app-readiness
