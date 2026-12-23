@@ -294,27 +294,32 @@ def nav_tab(name, timeout=30):
 
 
 def open_card(name, timeout=30):
-    """Taps a tank's card on the Tanks screen (Redesign B), scrolling the list until the card is clear of the top bar and
-    the bottom bar (a card low on the list sits under the bottom bar, where a tap would hit a tab)."""
-    end, h, seen = time.time() + timeout, screen_h(), []
+    """Opens a tank's page (Redesign B). A card on screen is tapped; one below the fold has no position in the screen's
+    accessibility tree (Android WebView gives off-screen nodes empty bounds), so then the tank is opened through Search,
+    whose first result it is. Returns "card", "search" (Back then returns to Search first) or False."""
+    h = screen_h()
+    real = lambda n: n.box()[3] - n.box()[1] > 20 and 0.12 * h < n.center()[1] < 0.86 * h
+    hits = [n for t, n in (screen() or []) if t.startswith(name) and real(n)]
+    if hits:
+        tap(hits[0]); time.sleep(1)
+        return "card"
+    if not tap_text("Search", 15, exact=True):
+        notes.append(f"open_card({name}): no Search button")
+        return False
+    time.sleep(1.2)
+    box = next((n for _, n in (screen() or []) if n.get("class") == "android.widget.EditText"), None)
+    if box is not None:
+        tap(box); time.sleep(0.8)
+    sh("input text '" + name.split()[0].replace("'", "") + "'")
+    end = time.time() + timeout
     while time.time() < end:
-        nodes = screen() or []
-        hits = [n for t, n in nodes if t.startswith(name)]
-        ok = [n for n in hits if 0.12 * h < n.center()[1] < 0.86 * h and n.box()[3] - n.box()[1] > 20]
-        if ok:
-            tap(ok[0])
-            time.sleep(1)
-            return True
-        seen.append([n.box() for n in hits][:2])
-        y = min((n.center()[1] for n in hits), default=None)
-        if y is not None and y < 0.12 * h:
-            sh(f"input swipe 540 {int(0.35 * h)} 540 {int(0.6 * h)} 600")  # it's above: scroll back up
-        else:
-            sh(f"input swipe 540 {int(0.65 * h)} 540 {int(0.4 * h)} 600")
         time.sleep(1)
-    notes.append(f"open_card({name}): not tappable, bounds seen {seen[-3:]} (screen height {h})")
+        hits = [n for t, n in (screen() or []) if t.startswith(name) and real(n)]
+        if hits:
+            tap(min(hits, key=lambda n: n.center()[1])); time.sleep(1)
+            return "search"
+    notes.append(f"open_card({name}): not found in Search either")
     return False
-
 
 def toast_wait(sub, timeout=25):
     """The app's toast (a WebView element): polled fast, as it goes after 4.5 s."""
@@ -773,13 +778,17 @@ def rhythm(today):
     launch()
     expect(wait_for("Rhythm Tank", 60) is not None, "the tank shows")
     # 6 days since the last one: on track, so no tile line yet; the tank's popup shows the rhythm it learned
-    if expect(open_card("Rhythm Tank"), "the tank opens"):
+    how = open_card("Rhythm Tank")
+    if expect(bool(how), "the tank opens", how or ""):
         r = wait_any(["Your Usual Rhythm", "YOUR USUAL RHYTHM"], 20)[0]
         line = wait_for("Water Change: Every 6 Days", 10)
         expect(r is not None and line is not None, "its popup shows Your Usual Rhythm: Water Change every 6 days", line.text[:80] if line is not None else "")
         shot("rhythm-popup")
         back()
         time.sleep(1)
+        if how == "search":  # (a tank opened from Search goes back to Search first)
+            back()
+            time.sleep(1)
     # Phone Reminders on (Siphon Pro: test builds have it): the plan the native side keeps has the nudge on day 8
     # (Redesign B: Phone Data is More; Phone Reminders is one of its screens)
     if not expect(nav_tab("More"), "More is on the bottom bar"):
