@@ -25,15 +25,15 @@ const ymd = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0
   w.fetch = async (u) => { if (String(u) === "build.json") return { json: async () => ({ number: 1 }) }; throw new Error("x"); }; // a test build: Pro
   w.Element.prototype.scrollIntoView = () => {}; w.scrollTo = () => {};
   try { w.localStorage.setItem("fishroom/pref.tipsSeen", "1"); } catch (e) {}
-  let redraws = 0; const wq = { queue: [], open: null };
+  let redraws = 0, failLog = false; const wq = { queue: [], open: null }, putBacks = [];
   w.Capacitor = {
     isNativePlatform: () => true,
     Plugins: {
-      Filesystem: { async readFile({ path: p }) { if (!(p in files)) throw new Error("File does not exist"); return { data: files[p] }; }, async writeFile({ path: p, data }) { files[p] = data; return { uri: p }; } },
+      Filesystem: { async readFile({ path: p }) { if (!(p in files)) throw new Error("File does not exist"); return { data: files[p] }; }, async writeFile({ path: p, data }) { if (failLog && /log\.json/.test(p)) throw new Error("No space left on device"); files[p] = data; return { uri: p }; } },
       Share: {}, Browser: { async open() {}, async close() {} },
       App: { addListener() {}, async getLaunchUrl() {}, async minimizeApp() {}, async exitApp() {} },
       CapacitorHttp: { async request() { throw new Error("offline"); } },
-      SiphonWidget: { async refresh() { redraws++; return { ok: true }; }, async takeQueue() { const r = { queue: J(wq.queue), open: wq.open ? J(wq.open) : "" }; wq.queue = []; wq.open = null; return r; } },
+      SiphonWidget: { async refresh() { redraws++; return { ok: true }; }, async takeQueue() { const r = { queue: J(wq.queue), open: wq.open ? J(wq.open) : "" }; wq.queue = []; wq.open = null; return r; }, async putBack({ queue }) { putBacks.push(JSON.parse(queue)); return { ok: true }; } },
     },
   };
   w.ARC_DEVICE_DATES = true;
@@ -76,11 +76,28 @@ const ymd = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0
   await w.SiphonWidgetTake(); await tick(100);
   assert.strictEqual(logN(), n0 + 1, "nothing logged for a missing tank");
 
-  // a water test row opens that tank on the test form
+  assert.strictEqual(putBacks.length, 0, "a refused row isn't kept on the widget");
+
+  // a tick that can't be saved (storage full) goes back on the widget's list, ticked, with a warning that says so
+  const n1 = logN(), wc2 = { ...wc, key: "wc|bd" };
+  failLog = true; wq.queue = [{ key: wc2.key, row: wc2, at: Date.now(), date: today }];
+  await w.SiphonWidgetTake(); await tick(100); failLog = false;
+  assert.strictEqual(logN(), n1, "nothing saved");
+  assert.ok(putBacks.length === 1 && putBacks[0][0].key === "wc|bd", `kept on the widget: ${J(putBacks)}`);
+  toasts.push(w.document.getElementById("toasttext").textContent); // the app's own toast
+  assert.ok(toasts.some((m) => /⚠️ Not Logged: Blue Dreams · 30% Water Change \(.*\) · Still Ticked On The Widget/.test(m)), `warned: ${J(toasts.slice(-2))}`);
+  assert.ok(!toasts.some((m) => /Logged From Widget:.*Overdue/.test(m)), "the toast names the task, not how late it was");
+  // the launch take waits for build.json (Pro isn't known before it) instead of refusing the ticks
+  assert.ok(/proReady/.test(read("app/www/app.js")) && /await Promise\.race\(\[proReady/.test(read("app/www/app.js")), "widgetTake waits for Pro to be known");
+
+  // a water test row opens that tank on the test form, even when Siphon was left on Backup & Phone Data
+  w.document.getElementById("dataview").classList.remove("hidden"); w.document.getElementById("cardview").classList.add("hidden");
   wq.open = { tank: "bd", open: "test" };
   await w.SiphonWidgetTake(); await tick(100);
   const fc = [...w.document.querySelectorAll("*")].find((e) => e._state && e.widgetOpen);
   assert.ok(fc && fc._state.ev === "test" && fc._state.open, "opened on the test form");
+  assert.ok(w.document.getElementById("dataview").classList.contains("hidden") && !w.document.getElementById("cardview").classList.contains("hidden"), "the tank screen is showing");
+  assert.ok(/putBack/.test(read("app/android/app/src/main/java/io/github/stephenevans0906/fishroom/SiphonWidgetPlugin.java")), "the plugin can put rows back");
 
   // the Android side reads the same file and fields, and is wired up
   const java = read("app/android/app/src/main/java/io/github/stephenevans0906/fishroom/SiphonWidget.java");

@@ -33,4 +33,26 @@ public class SiphonWidgetPlugin extends Plugin {
             call.reject("Couldn't read the widget's taps: " + e.getMessage());
         }
     }
+
+    /** Put rows back on the widget's list (the app couldn't save them): they stay ticked and are logged next time. */
+    @PluginMethod
+    public void putBack(PluginCall call) {
+        try {
+            org.json.JSONArray back = new org.json.JSONArray(call.getString("queue", "[]"));
+            SharedPreferences p = SiphonWidget.prefs(getContext());
+            synchronized (SiphonWidget.class) {
+                org.json.JSONArray q = SiphonWidget.queue(getContext());
+                for (int i = 0; i < back.length(); i++) {
+                    org.json.JSONObject it = back.optJSONObject(i);
+                    String key = it == null ? "" : it.optString("key");
+                    if (!key.isEmpty() && !SiphonWidget.queued(q, key)) q.put(it);
+                }
+                p.edit().putString("queue", q.toString()).commit();
+            }
+            SiphonWidget.updateAll(getContext());
+            call.resolve(new JSObject().put("ok", true));
+        } catch (Exception e) {
+            call.reject("Couldn't keep the widget's taps: " + e.getMessage());
+        }
+    }
 }

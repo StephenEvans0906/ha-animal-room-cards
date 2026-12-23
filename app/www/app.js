@@ -28,6 +28,7 @@
   // the free limits. Other Play builds: Pro is the one-time purchase `siphon_pro` (billing.js), as Google Play last said.
   // Pro is off until build.json is read: a Play build whose build.json can't be read never unlocks Pro by mistake
   window.SiphonPro = { active: false, reason: "" };
+  let proKnown; const proReady = new Promise((res) => { proKnown = res; }); // settles at the first setPro (build.json read or failed)
   const FREE_TANKS = 3; // Siphon Free: active tanks allowed (the card reads it from free_tanks)
   const PREVIEW_FREE = "fishroom/pref.previewFree";
   const previewFree = () => { try { return window.localStorage.getItem(PREVIEW_FREE) === "1"; } catch (e) { return false; } };
@@ -41,6 +42,7 @@
     const was = window.SiphonPro.active;
     window.SiphonPro.active = byBuild === "play" ? !!(billing && billing.owned) : !!byBuild && !(byBuild === "test" && previewFree());
     window.SiphonPro.reason = byBuild;
+    proKnown();
     showPro();
     proSheetShow();
     if (window.SiphonPro.active && !was) {
@@ -112,10 +114,10 @@
   });
   function showPro() {
     const P = window.SiphonPro, test = P.reason === "test";
-    $("prostatus").textContent = P.active ? (P.reason === "beta" ? "⭐ Pro: unlocked for beta testers. Thank you for testing!" : "⭐ Pro: unlocked on this test build.") : test ? "Showing the free version (5 tanks, this year in Money, no phone reminders) as a preview." : "Siphon Free: up to 5 tanks and this year in Money. Phone reminders come with Siphon Pro.";
+    $("prostatus").textContent = P.active ? (P.reason === "beta" ? "⭐ Pro: unlocked for beta testers. Thank you for testing!" : "⭐ Pro: unlocked on this test build.") : test ? `Showing the free version (${FREE_TANKS} tanks, this year in Money, no phone reminders) as a preview.` : `Siphon Free: up to ${FREE_TANKS} tanks and this year in Money. Phone reminders come with Siphon Pro.`;
     $("propreview").classList.toggle("hidden", !test);
     $("proget").classList.toggle("hidden", P.reason !== "play" || P.active);
-    if (P.reason === "play") $("prostatus").textContent = P.active ? "⭐ Siphon Pro: unlocked. Thank you for supporting Siphon!" : billing && billing.pending ? "⏳ Purchase pending: Siphon Pro unlocks as soon as Google Play confirms the payment." : "Siphon Free: up to 5 tanks and this year in Money. Phone reminders come with Siphon Pro.";
+    if (P.reason === "play") $("prostatus").textContent = P.active ? "⭐ Siphon Pro: unlocked. Thank you for supporting Siphon!" : billing && billing.pending ? "⏳ Purchase pending: Siphon Pro unlocks as soon as Google Play confirms the payment." : `Siphon Free: up to ${FREE_TANKS} tanks and this year in Money. Phone reminders come with Siphon Pro.`;
     $("propreview").textContent = previewFree() ? "Show Pro Again" : "Preview Free Version";
   }
   function startCard() {
@@ -661,6 +663,8 @@
     if (widgetTaking) return widgetTaking;
     widgetTaking = (async () => {
       if (!native || !P.SiphonWidget || !P.SiphonWidget.takeQueue || !startCard() || !card.widgetLog) return;
+      // Pro isn't known until build.json is read: wait for it (at most 8 s) before taking the queue, so no tick is refused by mistake
+      if (!(await Promise.race([proReady.then(() => true), new Promise((res) => setTimeout(() => res(false), 8000))]))) return;
       let got; try { got = await P.SiphonWidget.takeQueue(); } catch (e) { return; }
       let q = [], open = null;
       try { q = JSON.parse((got && got.queue) || "[]"); } catch (e) { q = []; }
@@ -668,19 +672,26 @@
       if (!Array.isArray(q)) q = [];
       if (q.length && !window.SiphonPro.active) toast({ message: "⚠️ Not Logged: Ticking Off From The Widget Comes With Siphon Pro" });
       else if (q.length) {
-        const ids = [], done = [], bad = [];
+        const ids = [], done = [], bad = [], retry = [];
         for (const it of q) {
-          const what = String((it && it.row && it.row.text) || "Widget Task");
-          let r; try { r = await card.widgetLog(it && it.row, it && it.date); } catch (e) { r = { ok: false, error: (e && e.message) || String(e) }; }
-          if (r && r.ok) { if (r.id) ids.push(r.id); done.push(what); } else bad.push(`${what} (${(r && r.error) || "Not Saved"})`);
+          const row = (it && it.row) || {}, what = String(row.title ? `${row.sub ? `${row.sub} · ` : ""}${row.title}` : row.text || "Widget Task");
+          let r; try { r = await card.widgetLog(row, it && it.date); } catch (e) { r = { ok: false, error: (e && e.message) || String(e) }; }
+          if (r && r.ok) { if (r.id) ids.push(r.id); done.push(what); }
+          else { bad.push(`${what} (${(r && r.error) || "Not Saved"})`); if (!r || !r.refused) retry.push(it); }
         }
+        // not saved (storage full, a failed write): back on the widget's list, ticked, to log on the next open
+        let kept = false;
+        if (retry.length && P.SiphonWidget.putBack) { try { await P.SiphonWidget.putBack({ queue: JSON.stringify(retry) }); kept = true; } catch (e) {} }
         const okMsg = done.length ? `✅ Logged From Widget: ${done.join(" · ")}` : "";
-        if (bad.length) toast({ message: `${okMsg ? `${okMsg} · ` : ""}⚠️ Not Logged: ${bad.join(" · ")}` });
+        if (bad.length) {
+          toast({ message: `${okMsg ? `${okMsg} · ` : ""}⚠️ Not Logged: ${bad.join(" · ")}${kept ? " · Still Ticked On The Widget: Siphon Tries Again Next Time It Opens" : ""}` });
+          if (ids.length && card._toastUndo) setTimeout(() => card._toastUndo(okMsg, "todo.fish_log", ids), 6000); // Undo for the ones that did log
+        }
         else if (ids.length && card._toastUndo) card._toastUndo(okMsg, "todo.fish_log", ids);
         else if (okMsg) toast({ message: okMsg });
         if (card._render) card._render();
       }
-      if (open && open.tank && card.widgetOpen) card.widgetOpen(open.tank, open.open);
+      if (open && open.tank && card.widgetOpen) { try { show("card"); } catch (e) {} card.widgetOpen(open.tank, open.open); }
       widgetLater();
     })().finally(() => { widgetTaking = null; });
     return widgetTaking;

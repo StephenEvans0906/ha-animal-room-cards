@@ -125,6 +125,9 @@ const half = (lists, m) => lists.log.map((x) => ({ x, d: P(x.description) })).fi
     assert.ok(e2.result.ok);
     const dates = e2.ops.filter((o) => o.list === "log").map((o) => P(o.description).date);
     assert.deepStrictEqual(dates, ["2026-12-14", "2026-12-14"]);
+    // with the new day's sortKey (as Edit Entry sends it), both halves sort on that day (test round 2026-12-23)
+    const e3 = FL.fishEdit(after, { id: half(after, "out").d.id, changes: { date: "2026-12-15", sortKey: 20261215999 } }, { now: 4500 });
+    assert.deepStrictEqual(e3.ops.filter((o) => o.list === "log").map((o) => P(o.description).sortKey), [20261215999, 20261215999], "both halves get the new sortKey");
     // tank, type or animal of a half: refused, nothing changed
     for (const ch of [{ tankId: "qt" }, { type: "count", move: null, moveTank: null }, { what: "Neon" }]) {
       const x = FL.fishEdit(after, { id: half(after, "in").d.id, changes: ch }, { now: 5000 });

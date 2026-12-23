@@ -1022,6 +1022,7 @@
     if (!r1.result.ok) return r1;
     const pd = parse(p.description) || {}, pch = {};
     for (const k of ["count", "date"]) if (diff(k)) pch[k] = ch[k];
+    if (diff("date") && has("sortKey") && Number.isFinite(+ch.sortKey)) pch.sortKey = +ch.sortKey; // both halves sort on the new day
     // its summary as written, with the new date and count
     const parts = str(p.summary).split(" · ");
     if (diff("date") && parts[0] === str(pd.date)) parts[0] = str(ch.date);

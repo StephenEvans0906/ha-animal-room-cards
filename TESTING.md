@@ -82,6 +82,8 @@ decided" list below, and these rules:
   `seed.js` imports a backup; `common.js` has storage-failure helpers; `example.js` shows a flow). Playwright and
   Chromium are preinstalled in the cloud container (`require("playwright")`); don't install them. Run scripts from
   the work folder (screenshots go to `./shots/`).
+- **The rig serves `app/www/card/`, a gitignored copy that goes stale.** Before any rig run, refresh it with
+  `node app/scripts/copy-card.js` (it only writes that ignored folder), or the helper tests old code (two did on 2026-12-23).
 - A brand-new user sees "Welcome To Siphon" (the app is named Siphon; the HA card stays "Fish Room") and `#firsttank`. Phone Data is `#dataopen`, back is `#back`.
   Stored data: `localStorage["fishroom/<list>.json"]`.
 - Report: each finding with severity DATA / BROKEN / CONF / COSM, a script that reproduces it plus its output,

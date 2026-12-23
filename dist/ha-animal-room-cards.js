@@ -3327,6 +3327,7 @@ Object.assign(ARC, {
     if (!r1.result.ok) return r1;
     const pd = parse(p.description) || {}, pch = {};
     for (const k of ["count", "date"]) if (diff(k)) pch[k] = ch[k];
+    if (diff("date") && has("sortKey") && Number.isFinite(+ch.sortKey)) pch.sortKey = +ch.sortKey; // both halves sort on the new day
     // its summary as written, with the new date and count
     const parts = str(p.summary).split(" · ");
     if (diff("date") && parts[0] === str(pd.date)) parts[0] = str(ch.date);
@@ -4600,6 +4601,10 @@ class FishRoomCard extends RoomCardBase {
         if (x.amount != null) { d.extra = { amount: x.amount, ...(x.unit ? { unit: x.unit } : {}) }; d.detail = ` · ${fmtNum(x.amount)}${x.unit ? ` ${x.unit}` : ""}`; }
         add({ key: `dose|${t.id}|${nameKey(x.what)}`, tank: t.id, kind: "dose", title: `Dose ${titleName(x.what)}${x.amount != null ? ` · ${fmtNum(x.amount)}${x.unit ? ` ${x.unit}` : ""}` : ""}`, sub: t.name, late: lateOf(x.left), log: d });
       });
+      (t.treats || []).filter((x) => !x.ended && x.start <= today && x.end > today && !x.dosedOn.has(today)).forEach((x) => {
+        add({ key: `treat|${t.id}|${nameKey(x.what)}`, tank: t.id, kind: "dose", title: `Treat: ${titleName(x.what)} · Day ${daysBetween(x.start, today) + 1}`, sub: t.name, late: 0, open: "tank" });
+      });
+      if ((t.quar || []).some((x) => x.since && x.count !== 0 && x.clear === today)) add({ key: `quar|${t.id}`, tank: t.id, kind: "task", title: "Quarantine Done", sub: t.name, late: 0, open: "tank" });
       if (t.testInfo && (t.testInfo.due || t.testInfo.late)) add({ key: `test|${t.id}`, tank: t.id, kind: "test", title: "Water Test", sub: t.name, late: lateOf(t.testInfo.left), open: "test" });
     }
     // most overdue first, then by tank
@@ -4615,8 +4620,9 @@ class FishRoomCard extends RoomCardBase {
   // Log one widget row (the app, after the widget queued it). date: the day it was ticked. Returns the script's result.
   async widgetLog(row, date) {
     const t = row && this._model().tanks.find((x) => x.id === row.tank && !x.archived);
-    if (!t) return { ok: false, error: "That Tank Is Gone Or Archived" };
-    if (!row.log || typeof row.log !== "object" || !["wc", "feed", "filter", "dose"].includes(row.log.type)) return { ok: false, error: "Nothing To Log" };
+    // refused: logging it again later can't work, so the app doesn't keep it on the widget
+    if (!t) return { ok: false, refused: true, error: "That Tank Is Gone Or Archived" };
+    if (!row.log || typeof row.log !== "object" || !["wc", "feed", "filter", "dose"].includes(row.log.type)) return { ok: false, refused: true, error: "Nothing To Log" };
     return this._script("fish_log", { ...row.log, tank: t.id, ...(realDate(date) && date <= todayStr() ? { date } : {}) });
   }
   // The model only depends on the three lists and today's date, so it is rebuilt only when one of those changes
@@ -4830,7 +4836,7 @@ class FishRoomCard extends RoomCardBase {
         if (days < 2 || b.v <= a.v || !fresh(b.date, 30)) return null;
         const rate = (b.v - a.v) / days; if (Math.round(rate * 10) / 10 <= 0) return null;
         const hi = +p.hi, left = b.v >= hi ? 0 : Math.max(0, Math.ceil((hi - b.v) / rate) - daysBetween(b.date, today));
-        const every = Math.max(1, Math.floor((hi - Math.min(a.v, hi)) / rate));
+        const every = a.v >= hi || b.v >= hi ? 0 : Math.max(1, Math.floor((hi - a.v) / rate)); // 0: already over, a water change is the advice
         return { p, rate, left, every, hi };
       }).filter(Boolean);
       // feeding: optional "every N days" schedule that skips fasting days
@@ -4838,7 +4844,7 @@ class FishRoomCard extends RoomCardBase {
       const feedDays = +t.feedDays > 0 ? Math.min(+t.feedDays, MAX_DAYS) : 0, fastDays = Array.isArray(t.fastDays) ? t.fastDays.filter((d) => WDAYS.includes(d)) : [];
       let feedStatus = null, feedText = "", nextFeed = null;
       if (feedDays && !t.planned) {
-        if (!lastFed || !addDays(lastFed._d.date, feedDays)) { feedStatus = "due"; feedText = "No Feeding Logged"; }
+        if (!lastFed || !addDays(lastFed._d.date, feedDays)) { const fast = fastDays.includes(WDAYS[wday(today)]); feedStatus = fast ? "ok" : "due"; feedText = fast ? "Fast Day" : "No Feeding Logged"; }
         else {
           nextFeed = addDays(lastFed._d.date, feedDays);
           for (let i = 0; i < 7 && fastDays.includes(WDAYS[wday(nextFeed)]); i++) nextFeed = addDays(nextFeed, 1);
@@ -6812,9 +6818,10 @@ class FishRoomCard extends RoomCardBase {
     const doseN = live.reduce((n, t) => n + t.doseDue.length, 0);
     const treatN = live.reduce((n, t) => n + (t.treatRun || []).filter((x) => !x.dosedToday).length, 0);
     const riseN = this._show("alerts") ? live.filter((t) => (t.rising || []).length).length : 0;
+    const trendN = this._show("alerts") ? live.filter((t) => (t.falling || []).length || (t.swings || []).length).length : 0; // 📉 Falling or ⚡ Swing
     const qDoneT = live.filter((t) => (t.quarDone || []).length);
     const ordN = (this._model().openOrders || []).length;
-    const dueTxt = [ordN ? `📦 ${ordN} On Order` : "", wcN ? `${wcN} WC Due` : "", oorN ? `${oorN} Out Of Range` : "", riseN ? `${riseN} Rising` : "", feedN ? `${feedN} Feeding${feedN > 1 ? "s" : ""} Due` : "", gearN ? `Gear Due On ${gearN} Tank${gearN > 1 ? "s" : ""}` : "", supN ? `${supN} Suppl${supN > 1 ? "ies" : "y"} Low` : "", expN ? `${expN} Suppl${expN > 1 ? "ies" : "y"} Expiring` : "", testN ? `${testN} Test${testN > 1 ? "s" : ""} Due` : "", doseN ? `${doseN} Dose${doseN > 1 ? "s" : ""} Due` : "", treatN ? `${treatN} Treatment${treatN > 1 ? "s" : ""} Due` : "", ...qDoneT.map((t) => `Quarantine Done: ${t.name}`)].filter(Boolean).join(" · ");
+    const dueTxt = [ordN ? `📦 ${ordN} On Order` : "", wcN ? `${wcN} WC Due` : "", oorN ? `${oorN} Out Of Range` : "", riseN ? `${riseN} Rising` : "", trendN ? `${trendN} Water Warning${trendN > 1 ? "s" : ""}` : "", feedN ? `${feedN} Feeding${feedN > 1 ? "s" : ""} Due` : "", gearN ? `Gear Due On ${gearN} Tank${gearN > 1 ? "s" : ""}` : "", supN ? `${supN} Suppl${supN > 1 ? "ies" : "y"} Low` : "", expN ? `${expN} Suppl${expN > 1 ? "ies" : "y"} Expiring` : "", testN ? `${testN} Test${testN > 1 ? "s" : ""} Due` : "", doseN ? `${doseN} Dose${doseN > 1 ? "s" : ""} Due` : "", treatN ? `${treatN} Treatment${treatN > 1 ? "s" : ""} Due` : "", ...qDoneT.map((t) => `Quarantine Done: ${t.name}`)].filter(Boolean).join(" · ");
     const groups = F_GROUPS.concat([...new Set(live.map((t) => t.group).filter((g) => !F_GROUPS.includes(g)))]);
     const tankBody = groups.map((g) => {
       const ts = live.filter((t) => (t.group || "Other") === g).sort((a, b) => (+a.order || 99) - (+b.order || 99));
@@ -7009,7 +7016,7 @@ class FishRoomCard extends RoomCardBase {
       // insights: Siphon Pro (the dashboard always shows them); Free sees how many there are
       const ins = t.insights || [];
       const insHtml = !ins.length ? "" : this._pro()
-        ? `<div class="insights">${ins.map((x) => { const u = wpUnit(x.p), per = `${fmtNum(Math.round(x.rate * 10) / 10)}${u ? ` ${u}` : ""}`; const top = esc(fmtVal(x.p, x.hi)); return `<div class="insight">💡 ${esc(wpName(x.p))} Is Up About ${esc(per)} A Day Since The Last Water Change. ${x.left > 0 ? `It Reaches ${top} In About ${x.left}d.` : `It's Already At ${top}.`} A Water Change Every ${x.every}d Keeps It Below ${top}.</div>`; }).join("")}</div>`
+        ? `<div class="insights">${ins.map((x) => { const u = wpUnit(x.p), per = `${fmtNum(Math.round(x.rate * 10) / 10)}${u ? ` ${u}` : ""}`; const top = esc(fmtVal(x.p, x.hi)); return `<div class="insight">💡 ${esc(wpName(x.p))} Is Up About ${esc(per)} A Day Since The Last Water Change. ${x.every ? `${x.left > 0 ? `It Reaches ${top} In About ${x.left}d.` : `It's About At ${top} Now.`} A Water Change Every ${x.every}d Keeps It Below ${top}.` : `It's Over ${top}: A Water Change Brings It Down.`}</div>`; }).join("")}</div>`
         : `<div class="muted small insights">💡 ${ins.length} Water Insight${ins.length > 1 ? "s" : ""} With Siphon Pro</div>`;
       const waterHtml = t.planned ? "" : `${this._sect("Water Tests")}${riseHtml}${insHtml}${wrows}${chartHtml}`;
       // Regular Doses: when each was last dosed, and when it is due again (doses with an Every)
