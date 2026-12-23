@@ -4,6 +4,8 @@
 //   line becomes "Logging for <tank> · <size>". The Tanks filter chips keep where they were scrolled to when one is tapped.
 // - Toasts (app only): today's date left out, the kind first, the tank left out when the item has its name, a count
 //   in front of its item ("Sale · 8 Blue Dreams · $20"); another day's date stays; Expense reads Purchase.
+// - The status line by urgency: overdue red, due today or tomorrow amber, anything else muted with a hollow dot; as
+//   needed (no schedule): "Last Water Change 5d Ago" or "No Water Changes Logged".
 // - Tanks' title: the Siphon mark (an image a screen reader skips) and wordmark, heard as "Siphon: Tanks".
 const assert = require("assert");
 let S, chromium;
@@ -60,6 +62,31 @@ try { ({ chromium } = require("playwright")); S = require("../scripts/store-shot
     assert.strictEqual(t[3], "✅ Logged: Purchase · 1 Heater · $30");
     assert.strictEqual(t[4], "✅ Logged: Dosed · Guppy Tank · Prime");
     assert.strictEqual(t[5], "✅ Logged: Added · 3 Guppy Tank");
+    // the status line by urgency: overdue red, today or tomorrow amber, anything else muted with a hollow dot; a tank
+    // with no water change schedule says when its last one was (never the warning color)
+    const st = await p.evaluate(() => {
+      const c = document.querySelector("fish-room-card"), T = c._model().tanks, f = (t) => c._appCardFacts(t);
+      const by = (n) => T.find((t) => t.name === n);
+      const asNeeded = { ...by("Axolotl Tank"), wcDays: "0", nextWc: null, testInfo: null };
+      return { guppy: f(by("Guppy Tank")), betta: f(by("Betta Sorority")), axo: f(by("Axolotl Tank")), need: f(asNeeded), never: f({ ...asNeeded, lastWc: null }) };
+    });
+    assert.strictEqual(st.guppy.level, "late", JSON.stringify(st.guppy)); assert.ok(/Overdue/.test(st.guppy.status));
+    assert.strictEqual(st.betta.level, "due", `due in 1 day is amber (${st.betta.status})`);
+    assert.strictEqual(st.axo.level, "muted", `due later is quiet (${st.axo.status})`);
+    assert.ok(/^Last Water Change (\d+d Ago|Today)$/.test(st.need.status) && st.need.level === "muted", `as needed: the last water change, quiet (${st.need.status})`);
+    assert.ok(st.never.status === "No Water Changes Logged" && st.never.level === "muted");
+    await p.keyboard.press("Escape"); await h.wait(300);
+    const css = await p.evaluate(() => {
+      const R = document.querySelector("fish-room-card").shadowRoot, out = {};
+      for (const k of ["late", "due", "muted"]) { const e = R.querySelector(`.due.lv-${k}`); if (!e) continue; const i = e.querySelector("i"); out[k] = { color: getComputedStyle(e).color, dot: getComputedStyle(i).backgroundColor }; }
+      const v = (n) => getComputedStyle(R.querySelector("ha-card.app")).getPropertyValue(n).trim();
+      return { out, mu: v("--a-mu"), warn: v("--a-warn"), late: v("--a-late") };
+    });
+    const rgb = (hex) => { const m = /^#(..)(..)(..)$/.exec(hex); return m ? `rgb(${parseInt(m[1], 16)}, ${parseInt(m[2], 16)}, ${parseInt(m[3], 16)})` : hex; };
+    assert.ok(css.out.muted && css.out.muted.color === rgb(css.mu) && /rgba\(0, 0, 0, 0\)|transparent/.test(css.out.muted.dot), `quiet: muted text, a hollow dot ${JSON.stringify(css)}`);
+    if (css.out.due) assert.strictEqual(css.out.due.color, rgb(css.warn), "due soon: amber");
+    if (css.out.late) assert.strictEqual(css.out.late.color, rgb(css.late), "overdue: the late color");
+    assert.ok(css.out.late && css.out.muted, "both an overdue and a quiet line on Tanks");
     console.log("test523 ok");
   } finally { await b.close(); srv.close(); }
   process.exit(0);

@@ -173,7 +173,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .overlay.apptab { bottom: var(--navh, 80px) !important; z-index: 990 !important; } /* (under the bottom bar, which always draws on top) */
 .overlay.apptab #close { display: none; }
 .overlay.apptab .modal > .mhead { padding-left: var(--sp4); }
-.overlay.apptab .modal { padding-bottom: 32px !important; }
+.overlay.apptab .modal { padding-bottom: 104px !important; } /* (the last row scrolls clear of + Add) */
 /* Money's rows of tabs never cut a word: at large text they scroll sideways (audit: "Categ…") */
 .msubtabs { overflow-x: auto; scrollbar-width: none; }
 .msubtabs.mseg { flex-wrap: nowrap !important; overflow-x: auto !important; }
@@ -225,7 +225,12 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 /* FAB */
 .fab { position: fixed; right: max(16px, var(--ir)); bottom: calc(var(--navh, 80px) + 16px + var(--ib)); z-index: 4; width: 56px; height: 56px; padding: 0; justify-content: center; border-radius: 16px; border: 0; background: var(--a-ac); color: var(--a-on); display: flex; align-items: center; gap: 10px; font: inherit; font-weight: 600; font-size: var(--fs-b); box-shadow: 0 6px 18px rgba(0,0,0,.45); cursor: pointer; }
 .logpill { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; height: 48px; margin: 0 4px; padding: 0 18px 0 14px; border: 0; border-radius: 20px; background: var(--a-ac); color: var(--a-on); font: inherit; font-size: var(--fs-l); font-weight: 600; cursor: pointer; flex: none; position: relative; }
-.tpage:has(#tp-log:not([hidden])) .logpill { display: none; }
+.xfab { position: fixed; right: max(16px, calc(var(--ir) + 16px)); bottom: calc(var(--navh, 80px) + 16px); z-index: 995; min-width: 56px; height: 56px; padding: 0 20px 0 16px; border: 0; border-radius: 16px; background: var(--a-ac); color: var(--a-on); display: flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-size: var(--fs-b); font-weight: 600; box-shadow: 0 6px 18px rgba(0,0,0,.45); cursor: pointer; transition: padding .15s ease; }
+.xfab .ic { width: 24px; height: 24px; flex: none; }
+.xfab.mini { padding: 0; width: 56px; } .xfab.mini .xl { display: none; }
+.xfab.tpx { bottom: calc(16px + var(--ib)); } /* (a tank page has no bottom bar) */
+.amenu.up { top: auto; bottom: calc(var(--navh, 80px) + 80px); right: max(16px, calc(var(--ir) + 16px)); }
+.overlay.apptab .mhbtns #moneybuy, .overlay.apptab .mhbtns #moneysale { display: none; } /* (Money's + Add opens them) */
 /* Tanks */
 .filters { display: flex; gap: 8px; padding: 2px var(--sp4) var(--sp3); overflow-x: auto; scrollbar-width: none; }
 .filters::-webkit-scrollbar { display: none; }
@@ -251,9 +256,16 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .tr .trnm .sz { color: var(--a-mu); font-size: var(--fs-l); margin-left: 6px; white-space: nowrap; }
 .tr .due { font-size: var(--fs-l); color: var(--a-mu); display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
 .tr .due i { width: 8px; height: 8px; border-radius: 4px; background: var(--a-ok); flex: none; margin-top: .5em; }
-.tr .due.due i { background: var(--a-warn); } .tr .due.due { color: var(--a-warn); }
-.tr .due.late i { background: var(--a-late); } .tr .due.late { color: var(--a-late); }
-.tr .due.none i { background: var(--a-mu); }
+.tr .due.lv-due i { background: var(--a-warn); } .tr .due.lv-due { color: var(--a-warn); }
+.tr .due.lv-late i { background: var(--a-late); } .tr .due.lv-late { color: var(--a-late); }
+.tr .due.lv-none i { background: var(--a-mu); }
+/* quiet: nothing due soon (or no schedule): the muted text and a hollow dot, never a warning color */
+.tc .due.lv-muted, .tr .due.lv-muted, .tph .due.lv-muted { color: var(--a-mu); }
+.tc .due.lv-muted i, .tr .due.lv-muted i, .tph .due.lv-muted i { background: none; box-shadow: inset 0 0 0 1.5px var(--a-mu); }
+.tph .msub.due { display: flex; align-items: flex-start; gap: 8px; }
+.tph .msub.due i { width: 8px; height: 8px; border-radius: 4px; flex: none; margin-top: .5em; background: var(--a-mu); }
+.tph .msub.lv-due { color: var(--a-warn); } .tph .msub.lv-due i { background: var(--a-warn); }
+.tph .msub.lv-late { color: var(--a-late); } .tph .msub.lv-late i { background: var(--a-late); }
 .tr .go { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); color: var(--a-mu); }
 .trw .addmini { position: absolute; right: 40px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: var(--a-s2); color: var(--a-tx); display: grid; place-items: center; cursor: pointer; }
 .trw .addmini .ic { width: 22px; height: 22px; }
@@ -278,9 +290,9 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .tc .nm .sz { color: var(--a-mu); font-size: var(--fs-l); margin-left: 6px; }
 .tc .due { font-size: var(--fs-l); margin-top: 3px; color: var(--a-mu); display: flex; align-items: flex-start; gap: 8px; }
 .tc .due i { width: 8px; height: 8px; border-radius: 4px; background: var(--a-ok); flex: none; margin-top: .5em; }
-.tc .due.due i { background: var(--a-warn); } .tc .due.due { color: var(--a-warn); }
-.tc .due.late i { background: var(--a-late); } .tc .due.late { color: var(--a-late); }
-.tc .due.none i { background: var(--a-mu); }
+.tc .due.lv-due i { background: var(--a-warn); } .tc .due.lv-due { color: var(--a-warn); }
+.tc .due.lv-late i { background: var(--a-late); } .tc .due.lv-late { color: var(--a-late); }
+.tc .due.lv-none i { background: var(--a-mu); }
 .tc .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .tc .chips span, .tchip { min-height: 26px; padding: 2px 10px; border-radius: 13px; background: var(--a-s2); display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-c); color: var(--a-mu); }
 .tc .chips span.warn { color: var(--a-warn); background: rgba(242,177,76,.12); }
@@ -391,6 +403,8 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     : large
     ? `<div class="appbar"><span style="flex:1"></span>${actions}</div><div class="lt">${date ? `<div class="d">${esc(date)}</div>` : ""}<h1 id="apptitle" tabindex="-1">${esc(title)}</h1></div>`
     : `<div class="appbar"><h1 id="apptitle" tabindex="-1">${esc(title)}</h1>${actions}</div>`;
+  // the one main button (the same place on every page): an icon and its word; it shrinks to the icon while scrolling down
+  const xfab = (id, icon, word, label, cls = "", extra = "") => `<button class="xfab ${cls}" id="${id}" aria-label="${esc(label)}" ${extra}>${ic(icon, 24)}<span class="xl" aria-hidden="true">${esc(word)}</span></button>`;
   const ib = (id, icon, label, extra = "") => `<button class="ib" id="${id}" aria-label="${esc(label)}" ${extra}>${ic(icon)}</button>`;
   // an overflow menu: items [{id, icon, label, attrs, danger}], with an invisible backdrop that closes it
   const menu = (items) => `<button class="amenu-back" id="menuclose" aria-label="Close Menu" tabindex="-1"></button><div class="amenu" role="menu">${items.filter(Boolean).map((x) => x.html ? x.html : `<button role="menuitem" ${x.id ? `id="${x.id}"` : ""} ${x.proxy ? `data-proxy="${x.proxy}"` : ""} ${x.attrs || ""} class="${x.danger ? "danger" : ""}">${ic(x.icon, 22)}<span>${esc(x.label)}</span></button>`).join("")}</div>`;
@@ -424,8 +438,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
         ${grp("Due Now", dueNow.map(rowHtml).join(""), "tdue")}${grp("Feeding", feeding.map(rowHtml).join(""), "tfeed")}${grp("Done Today", d.done.map(doneHtml).join(""), "tdone")}
         ${!pro && d.due.some((r) => !r.open) ? `<div class="todayfoot"><button class="primary alt" id="todaypro">${ic("star", 20)}Log These From Here With Siphon Pro</button></div>` : ""}
         ${grp("Upcoming", upcoming, "tup")}`;
-    const log = card._model().tanks.some((t) => !t.archived && !t.planned && !t.broken) ? `<button class="logpill" id="appfab" aria-label="Log Something">${ic("plus", 20)}Log</button>` : "";
-    return `${appBar("Today", log + ib("searchbtn", "search", "Search"), { large: true, date: d.dateLong })}<div class="apage" id="today">${body}</div>`;
+    return `${appBar("Today", ib("searchbtn", "search", "Search"), { large: true, date: d.dateLong })}<div class="apage" id="today">${body}</div>`;
   }
 
   // ---------- Tanks ----------
@@ -436,7 +449,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     const add = !hasPhoto && ph && P && P.available() && !t.archived && card._phBtn ? card._phBtn(P.tankKey(t.id), t.name, `${ic("camera", 20)}Add Photo`).replace('class="phbtn"', 'class="phbtn addph"') : "";
     return `<div class="tcw">${add}<button class="tc" data-open="${esc(t.uid)}" aria-label="${esc(t.name)}${f.size ? `, ${esc(f.size)}` : ""}${f.status ? `, ${esc(f.status)}` : ""}"><span class="fr">${ph}<span class="noph ${g.cls}" aria-hidden="true">${WATER_ART}<span class="gic">${ic(g.icon)}${esc(g.label)}</span></span></span>
       <span class="bd"><span class="nm"><b>${esc(t.name)}</b>${f.size ? `<span class="sz">${esc(f.size)}</span>` : ""}${f.badge || ""}
-      ${f.status ? `<span class="due ${f.level}"><i></i>${esc(f.status)}</span>` : ""}
+      ${f.status ? `<span class="due lv-${f.level}"><i></i>${esc(f.status)}</span>` : ""}
       ${f.chips.length ? `<span class="chips">${f.chips.map((c) => `<span class="${c.warn ? "warn" : ""}">${ic(c.icon, 15)}${esc(c.text)}</span>`).join("")}</span>` : ""}${f.hab ? `<span class="habline">${f.hab}</span>` : ""}</span>
       ${f.temp ? `<span class="tchip">${ic("thermo", 16)}${esc(f.temp)}</span>` : ""}<span class="go">${ic("chev", 22)}</span></span></button></div>`;
   }
@@ -445,7 +458,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     const f = card._appCardFacts(t), g = GROUP_ART[t.group] || GROUP_ART.Other, P = W.ARC.photos;
     const add = P && P.available() && !t.archived && t.id && card._phBtn ? card._phBtn(P.tankKey(t.id), t.name, ic("camera", 20)).replace('class="phbtn"', 'class="phbtn addmini"').replace(/aria-label="Add Photo: /, 'aria-label="Add Photo For ') : "";
     return `<div class="trw${add ? " hasadd" : ""}"><button class="tr" data-open="${esc(t.uid)}" aria-label="${esc(t.name)}${f.size ? `, ${esc(f.size)}` : ""}${f.status ? `, ${esc(f.status)}` : ""}"><span class="trth noph ${g.cls}" aria-hidden="true">${WATER_ART}${ic(g.icon, 22)}</span>
-      <span class="trtx"><span class="trnm"><b>${esc(t.name)}</b>${f.size ? `<span class="sz">${esc(f.size)}</span>` : ""}</span>${f.status ? `<span class="due ${f.level}"><i></i>${esc(f.status)}</span>` : ""}</span><span class="go">${ic("chev", 22)}</span></button>${add}</div>`;
+      <span class="trtx"><span class="trnm"><b>${esc(t.name)}</b>${f.size ? `<span class="sz">${esc(f.size)}</span>` : ""}</span>${f.status ? `<span class="due lv-${f.level}"><i></i>${esc(f.status)}</span>` : ""}</span><span class="go">${ic("chev", 22)}</span></button>${add}</div>`;
   }
   // ---------- Tanks: sort (a per-phone choice, like the app's other choices: fishroom/pref.tankSort) ----------
   const SORTS = [["photos", "Photos First"], ["name", "Name A–Z"], ["due", "Next Due First"], ["size", "Biggest First"], ["new", "Newest First"], ["custom", "Custom Order"]];
@@ -548,11 +561,12 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     ]) : "";
     const meta = [facts.size, t.group ? GROUP_SHOW[t.group] || t.group : "", facts.since].filter(Boolean).join(" · ");
     return `<div class="overlay" id="ov"><div class="modal tpage" role="dialog" aria-modal="true" aria-labelledby="mtitle">
-      <div class="tpbar"><button class="ib" id="close" aria-label="Back">${ic("back")}</button><span class="tpname" aria-hidden="true">${esc(t.name)}</span>${t.archived ? "" : `<button class="logpill" id="tpfab" aria-label="Log Something For ${esc(t.name)}">${ic("plus", 20)}Log</button>`}${card._shareOn() && !t.archived ? ib("sharebtn", "share", "Share Tank") : ""}${ib("tpmenu", "vmore", "More Options", `aria-haspopup="menu" aria-expanded="${s.appMenu === "tank"}"`)}</div>
+      <div class="tpbar"><button class="ib" id="close" aria-label="Back">${ic("back")}</button><span class="tpname" aria-hidden="true">${esc(t.name)}</span>${card._shareOn() && !t.archived ? ib("sharebtn", "share", "Share Tank") : ""}${ib("tpmenu", "vmore", "More Options", `aria-haspopup="menu" aria-expanded="${s.appMenu === "tank"}"`)}</div>
       ${photosOn ? `<span class="phthumb phbanner phhero phfill" data-thumb="${esc(W.ARC.photos.tankKey(t.id))}" data-label="${esc(t.name)}"></span>` : ""}
-      <div class="tph"><h1 class="mtitle" id="mtitle" tabindex="-1">${esc(t.name)}</h1>${meta ? `<div class="m">${esc(meta)}</div>` : ""}${p.subtitle ? `<div class="msub">${esc(p.subtitle)}</div>` : ""}</div>
+      <div class="tph"><h1 class="mtitle" id="mtitle" tabindex="-1">${esc(t.name)}</h1>${meta ? `<div class="m">${esc(meta)}</div>` : ""}${facts.status ? `<div class="msub due lv-${facts.level}"><i></i>${esc(facts.status)}</div>` : ""}</div>
       <div class="ttabs" role="tablist" aria-label="Tank Sections">${TABS.map(([k, n]) => `<button class="ttab" role="tab" id="tt-${k}" data-ttab="${k}" aria-selected="${k === tab}" aria-controls="tp-${k}" tabindex="${k === tab ? 0 : -1}">${n}</button>`).join("")}</div>
       ${panel("overview", overview)}${panel("water", water)}${panel("livestock", `${p.lsBlock}${p.mapHtml}`)}${panel("log", `${card._sect("Log Something")}${p.logFormHtml}${card._sect("Recent")}${p.recentHtml}`)}
+      ${t.archived ? "" : xfab("tpfab", "plus", "Log", `Log Something For ${t.name}`, "tpx")}
     </div></div>${m}`;
   }
 
@@ -570,5 +584,5 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     </div></div>`;
   }
 
-  ARC.APP = { ic, PATHS, EMOJI, deEmoji, iconize, toastIcon, CSS, appBar, ib, menu, todayHtml, tanksHtml, tankCard, tankRow, tankPage, logSheet, sortSheet, sortPref, sortSave, sortTanks, SORTS, SORT_TOAST, KINDS, KIND_ICON, GROUP_SHOW };
+  ARC.APP = { xfab, ic, PATHS, EMOJI, deEmoji, iconize, toastIcon, CSS, appBar, ib, menu, todayHtml, tanksHtml, tankCard, tankRow, tankPage, logSheet, sortSheet, sortPref, sortSave, sortTanks, SORTS, SORT_TOAST, KINDS, KIND_ICON, GROUP_SHOW };
 })();

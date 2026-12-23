@@ -7795,8 +7795,24 @@ class FishRoomCard extends RoomCardBase {
   _phThumbFill(t) { return window.ARC.photos && window.ARC.photos.available() && t.id ? `<span class="phthumb phfill phnoview" data-thumb="${esc(window.ARC.photos.tankKey(t.id))}"></span>` : ""; }
   _appCardFacts(t) {
     const size = this._show("size") && t.size ? String(t.size) : "";
-    const level = t.planned ? "none" : ["late", "due", "ok"].includes(t.status) ? t.status : "none";
-    const status = t.planned ? "Planned" : t.archived ? "Archived" : String(t.statusText || "");
+    // the status line by urgency: overdue (late, red), today or tomorrow (due, amber), anything else is quiet (muted):
+    // the soonest scheduled water change or water test, else when the last water change was
+    let level = "muted", status = t.planned ? "Planned" : t.archived ? "Archived" : String(t.statusText || "");
+    if (!t.planned && !t.archived && !t.broken) {
+      const today = todayStr(), next = [];
+      if (t.nextWc && String(t.wcDays) !== "0") next.push({ d: t.nextWc, text: String(t.statusText || "") });
+      if (t.testInfo && t.testInfo.next) next.push({ d: t.testInfo.next, label: "Water Test" });
+      next.sort((a, b) => String(a.d).localeCompare(String(b.d)));
+      const n = next[0];
+      if (n) {
+        const left = daysBetween(today, n.d);
+        status = n.text || (left < 0 ? `${n.label} Overdue ${-left}d` : left === 0 ? `${n.label} Due Today` : `${n.label} In ${left}d`);
+        level = left < 0 ? "late" : left <= 1 ? "due" : "muted";
+      } else {
+        const lw = t.lastWc && t.lastWc._d && t.lastWc._d.date, ago = lw ? daysBetween(lw, today) : null;
+        status = lw ? (ago <= 0 ? "Last Water Change Today" : `Last Water Change ${ago}d Ago`) : "No Water Changes Logged";
+      }
+    }
     const tp = (t.wp || []).find((p) => p.k === "temp"), L = t.latest && t.latest.temp;
     const temp = tp && L && !t.planned ? fmtVal(tp, L.v) : "";
     const chips = [], warnOn = this._show("alerts");
@@ -7968,6 +7984,21 @@ class FishRoomCard extends RoomCardBase {
     if (typeof row.scrollTo === "function") { try { row.scrollTo({ left, behavior: "smooth" }); return; } catch (e) { /* older WebView */ } }
     row.scrollLeft = left;
   }
+  // the main button shrinks to its icon while the page scrolls down, and says its word again scrolling up or at rest
+  _appFabScroll() {
+    const r = this.shadowRoot, ov = r.getElementById("ov");
+    const set = (mini) => r.querySelectorAll(".xfab").forEach((b) => b.classList.toggle("mini", mini));
+    const watch = (el, top) => {
+      let last = top(), rest = 0;
+      return () => {
+        const y = top(); if (Math.abs(y - last) < 4) return;
+        set(y > last && y > 24); last = y;
+        clearTimeout(rest); rest = setTimeout(() => set(false), 900);
+      };
+    };
+    if (ov) { const box = ov; box.addEventListener("scroll", watch(box, () => box.scrollTop), { passive: true }); }
+    if (!this._fabWin) { this._fabWin = watch(window, () => window.scrollY || 0); window.addEventListener("scroll", () => { if (this.isConnected && !this.shadowRoot.getElementById("ov")) this._fabWin(); }, { passive: true }); }
+  }
   _appTell() {
     const s = this._state, R = this.shadowRoot, ov = R && R.getElementById("ov");
     const cover = !!((ov && !ov.classList.contains("apptab")) || s.logSheet || s.sortSheet);
@@ -7983,7 +8014,7 @@ class FishRoomCard extends RoomCardBase {
     if (!this._app()) return false;
     const s = this._state;
     if (step === 1) {
-      if (s.appMenu) { const m = s.appMenu; s.appMenu = null; this._render(); this._appFocus = m === "tank" ? "#tpmenu" : "#appmenu"; this._appDoFocus(); return true; }
+      if (s.appMenu) { const m = s.appMenu; s.appMenu = null; this._render(); this._appFocus = m === "tank" ? "#tpmenu" : m === "money" ? "#moneyadd" : "#appmenu"; this._appDoFocus(); return true; }
       if (s.logSheet) { s.logSheet = false; this._render(); this._appFocus = s.open ? "#tpfab" : "#appfab"; this._appDoFocus(); return true; }
       if (s.sortSheet) { s.sortSheet = false; this._render(); this._appFocus = "#appmenu"; this._appDoFocus(); return true; }
       return false;
@@ -8081,7 +8112,8 @@ class FishRoomCard extends RoomCardBase {
     // ⋮ on Tanks (#appmenu) and on a tank page (#tpmenu); a menu item that a page button already has clicks that button
     const mb = () => (s.open ? "#tpmenu" : "#appmenu");
     const menuBtn = (id, kind) => r.getElementById(id)?.addEventListener("click", () => { s.appMenu = s.appMenu ? null : kind; this._render(); this._appFocus = s.appMenu ? '.amenu [role="menuitem"]' : `#${id}`; this._appDoFocus(); });
-    menuBtn("appmenu", "tanks"); menuBtn("tpmenu", "tank");
+    menuBtn("appmenu", "tanks"); menuBtn("tpmenu", "tank"); menuBtn("moneyadd", "money");
+    this._appFabScroll();
     r.getElementById("menuclose")?.addEventListener("click", () => { s.appMenu = null; this._render(); this._appFocus = mb(); this._appDoFocus(); });
     r.querySelectorAll("[data-proxy]").forEach((el) => el.addEventListener("click", () => { const b = r.getElementById(el.dataset.proxy); if (b) b.click(); }));
     r.querySelector(".amenu")?.addEventListener("keydown", (e) => {
@@ -11213,12 +11245,15 @@ class FishRoomCard extends RoomCardBase {
       else if (tab === "tanks") page = APP.tanksHtml(this, { tanks, live, welcome: body, sampleBanner, plannedHtml: plannedApp, suppliesHtml, generalHtml, archivedHtml: this._archivedHtml(archived.map((x) => ({ key: x.uid, name: x.name }))), calc: this._calcOn(), orders: ordN, rack: live.some((x) => (x.group || "Other") === "Shrimp") });
       else if (tab === "money") page = APP.appBar("Money");
       else page = APP.todayHtml(this) + (sampleBanner ? `<div style="padding:0 16px">${sampleBanner}</div>` : "");
-      const fab = tanks.length && tab === "tanks" && live.length ? `<button class="fab" id="appfab" aria-label="Log Something">${APP.ic("logplus", 26)}</button>` : ""; // (Tanks: a round button; Today and a tank page have Log in their top bar)
+      // the main button, the same on every page: + Log on Tanks and Today (a tank page has its own), + Add (Purchase / Sale) on Money
+      const fab = live.length && (tab === "tanks" || tab === "today") ? APP.xfab("appfab", "plus", "Log", "Log Something") : "";
+      const moneyFab = tab === "money" && s.modal === "money" ? APP.xfab("moneyadd", "plus", "Add", "Add A Purchase Or Sale", "", `aria-haspopup="menu" aria-expanded="${s.appMenu === "money"}"`)
+        + (s.appMenu === "money" ? APP.menu([{ proxy: "moneybuy", icon: "receipt", label: "Purchase" }, { proxy: "moneysale", icon: "dollar", label: "Sale" }]).replace('class="amenu"', 'class="amenu up"') : "") : "";
       // a small popup with nothing to type (the Siphon Pro limit, Can't Show This One) stays a dialog; every form is a page
       if (/^\s*<div class="overlay" id="ov"><div class="modal small"/.test(modal) && !/<(input|select|textarea|canvas)\b/.test(modal)) modal = modal.replace('<div class="overlay" id="ov">', '<div class="overlay adlg" id="ov">');
       if (tab === "money" && s.modal === "money") modal = modal.replace(/^\s*<div class="overlay" id="ov"><div class="modal mmodal" role="dialog" aria-modal="true"/, '<div class="overlay apptab" id="ov"><div class="modal mmodal" role="region"');
       const sheet = s.logSheet ? APP.logSheet(this, active.filter((x) => !x.planned && !x.broken)) : s.sortSheet && tab === "tanks" ? APP.sortSheet(this, live.filter((x) => !x.broken)) : "";
-      const html = `<ha-card class="app">${page}${fab}</ha-card>${modal}${sheet}${this._coachHtml(t)}`;
+      const html = `<ha-card class="app">${page}${fab}</ha-card>${modal}${moneyFab}${sheet}${this._coachHtml(t)}`;
       const sideways = this._appScrollKeep(); // (a chip row redrawn on a tap keeps where it was scrolled to)
       this.shadowRoot.innerHTML = `<style>${STYLE}${this.THEME || ""}${APP.CSS}${this._styleExtra()}</style>${APP.deEmoji(html).replace(/(<span class="rfl">|aria-label=")Button Says/g, "$1Log It As").replace(/(<span class="rfl">|aria-label=")Second Button/g, "$1Also Offer")}`;
       this._appScrollPut(sideways);
