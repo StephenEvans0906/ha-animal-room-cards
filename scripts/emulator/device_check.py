@@ -242,12 +242,32 @@ def tap(node_or_xy):
     sh(f"input tap {x} {y}")
 
 
+SCREEN_H = [0]
+
+
+def screen_h():
+    if not SCREEN_H[0]:
+        m = re.search(r"(\d+)x(\d+)\s*$", sh("wm size").strip())
+        SCREEN_H[0] = int(m.group(2)) if m else 2400
+    return SCREEN_H[0]
+
+
 def tap_text(sub, timeout=30, exact=False):
+    """Taps the text, scrolling it into view first: the page's accessibility tree also lists what's below the fold
+    (a new section above a button once pushed Import File off screen, and the tap hit nothing)."""
     n = wait_for(sub, timeout, exact=exact)
-    if n is None:
-        return False
-    tap(n)
-    return True
+    for _ in range(6):
+        if n is None:
+            return False
+        y, h = n.center()[1], screen_h()
+        if 0.08 * h < y < 0.88 * h:
+            tap(n)
+            return True
+        dy = int(min(max(y - h // 2, -0.6 * h), 0.6 * h))
+        sh(f"input swipe 540 {h // 2 + dy // 2} 540 {h // 2 - dy // 2} 400")
+        time.sleep(0.8)
+        n = wait_for(sub, 5, exact=exact)
+    return False
 
 
 def toast_wait(sub, timeout=25):
@@ -481,10 +501,8 @@ def restore():
     shot("backup-found")
     if not expect(found is not None, "picking the file shows Backup Found"):
         return False
-    go = wait_for("Replace Everything", 10, exact=True) or wait_for("Import", 5, exact=True)
-    if not expect(go is not None, "Replace Everything is on screen (the phone already has a tank)"):
+    if not expect(tap_text("Replace Everything", 10, exact=True), "Replace Everything is on screen (the phone already has a tank)"):
         return False
-    tap(go)
     done = wait_for("✅ Imported", 40)
     msg = done.text if done is not None else ""
     expect(f"{want['tanks']} tanks" in msg and f"{want['log']} log entries" in msg,
