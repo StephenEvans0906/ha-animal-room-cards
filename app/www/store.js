@@ -246,6 +246,7 @@
       this._disk[name] = hashText("[]");
       if (damaged != null) this._noCopy[name] = true;
       this.lost[name] = true; // both files gone (or both damaged): the list starts empty, and a sync has to know it didn't start that way
+      if (damaged == null) this._absent[name] = true; // (no file at all: load() decides whether it was ever there)
       return [];
     }
     // the fingerprint of what a list's file holds (worked out the first time it is needed)
@@ -260,7 +261,7 @@
       return good.length === arr.length ? arr : good;
     }
     async load() {
-      this.problems = []; this.lost = {}; this._disk = {}; this._diskArr = {}; this._noCopy = {}; this._fromSpare = {}; this._fixMain = {}; this._pending = null; this._journalStuck = false; this.full = false; this.undone = null; this.recovered = null;
+      this.problems = []; this.lost = {}; this._absent = {}; this._disk = {}; this._diskArr = {}; this._noCopy = {}; this._fromSpare = {}; this._fixMain = {}; this._pending = null; this._journalStuck = false; this.full = false; this.undone = null; this.recovered = null;
       for (const name of LISTS) this.lists[name] = await this._readList(name);
       // a save that touched several lists and didn't finish: the journal holds all of them, so finish it.
       // Only when the files are still where that save left them: each one holds what it held before the
@@ -330,6 +331,16 @@
       }
       if (clearJ) await this._clearJournal();
       this.meta = parseJson((await this.backend.read("meta.json")) || "{}") || {};
+      // A list with no file at all (nothing damaged) was usually never written: supplies.json comes with the first supply,
+      // deleted.json with the first delete, log.json with the first entry, and a fresh phone has none. Counting those as
+      // lost made every new phone look damaged, so the automatic backup and Cloud Backup never ran (audit 2026-12-23,
+      // test431). Only tanks missing beside other lists is lost here; a synced list that vanished is still caught by the
+      // sync itself (its last-sync memory has records the empty list doesn't).
+      // A list the last sync knew records in stays lost, so a record added before the next sync can't hide it.
+      const some = LISTS.some((n) => !this._absent[n]);
+      let synced = {};
+      if (LISTS.some((n) => this._absent[n])) { try { const st = parseJson((await this.backend.read(STATE_FILE)) || ""); synced = (isObj(st) && isObj(st.base) && isObj(st.base.lists) && st.base.lists) || {}; } catch (e) { /* unreadable: no memory of a sync */ } }
+      for (const n of LISTS) if (this._absent[n] && !(n === "tanks" && some) && !(isObj(synced[n]) && Object.keys(synced[n]).length)) delete this.lost[n];
       await this._keepLost();
       return this;
     }
