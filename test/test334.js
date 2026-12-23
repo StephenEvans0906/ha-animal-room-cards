@@ -34,11 +34,11 @@ const tank = (extra = {}) => rec(extra.name || "Community", { id: "t1", name: "C
     const chip = h.q("[data-spinfo]"); assert.ok(chip && txt(chip).includes("Neon Tetra"), "species chip on the row");
     const tips = h.qa(".sptip").map(txt);
     assert.ok(tips.some((x) => x.includes("Neon Tetras Do Best In A Group Of 6+ (You Have 3)")), "group tip: " + tips);
-    assert.ok(tips.some((x) => x.includes("Temp Target 82-86°F Is Outside What Neon Tetras Want (70-79°F)")), "target tip: " + tips);
+    assert.ok(tips.some((x) => x.includes("Temp Target 82–86°F Is Outside What Neon Tetras Want (70–79°F)")), "target tip: " + tips);
     // the care card
     chip.click(); await tick();
     const card = txt(h.q(".spcard"));
-    assert.ok(card.includes("Neon Tetra") && card.includes("Paracheirodon innesi") && card.includes("70-79°F") && card.includes("Smallest Tank") && card.includes("Groups Of 6+"), "care card: " + card);
+    assert.ok(card.includes("Neon Tetra") && card.includes("Paracheirodon innesi") && card.includes("70–79°F") && card.includes("Smallest Tank") && card.includes("Groups Of 6+"), "care card: " + card);
     h.$("spclose").click(); await tick(); assert.ok(!h.q(".spcard"), "Close closes it");
     // hide one tip, Undo
     const n0 = h.qa(".sptip").length;

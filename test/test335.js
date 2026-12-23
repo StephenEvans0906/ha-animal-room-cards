@@ -16,7 +16,7 @@ const wpRow = (h, k) => h.qa('#rows_wp .erow[data-row="wp"]').find((r) => r.quer
     assert.ok(neon.querySelector(".r-name").getAttribute("list") === "spnames" && h.$("spnames").options.length > 250, "names suggested while typing");
     const sec = () => txt(h.$("spsug"));
     assert.ok(!h.$("spsug").hidden && sec().includes("Suggested Targets") && sec().includes("From 1 Linked Species"), "Suggested Targets: " + sec());
-    assert.ok(sec().includes("82-86°F") && sec().includes("✓ Same As Now"), "discus temperature, same as now: " + sec());
+    assert.ok(sec().includes("82–86°F") && sec().includes("✓ Same As Now"), "discus temperature, same as now: " + sec());
     assert.ok(h.card._edSig() === h.card._edClean, "nothing changed yet");
     // accept the match: in the form only, until Save
     neon.querySelector("[data-spset]").click(); await tick();
@@ -24,7 +24,7 @@ const wpRow = (h, k) => h.qa('#rows_wp .erow[data-row="wp"]').find((r) => r.quer
     assert.strictEqual(h.last(), "✅ Neons → Neon Tetra · Saved With The Tank");
     assert.ok(!("species" in h.tank("Community").livestock[0]), "not saved yet");
     assert.ok(h.card._edSig() !== h.card._edClean, "a link picked is a change (discard guard asks)");
-    assert.ok(sec().includes("From 2 Linked Species") && sec().includes("⚠️ Discus Want 82-86°F; Neon Tetras Want 70-79°F"), "conflict named: " + sec());
+    assert.ok(sec().includes("From 2 Linked Species") && sec().includes("⚠️ Discus Want 82–86°F; Neon Tetras Want 70–79°F"), "conflict named: " + sec());
     // Save: the link goes on the saved row; name and count kept
     h.$("edsave").click(); await tick(400);
     const ls = h.tank("Community").livestock;
@@ -49,7 +49,7 @@ const wpRow = (h, k) => h.qa('#rows_wp .erow[data-row="wp"]').find((r) => r.quer
   {
     const h = await boot({ tanks: [tank({ livestock: [{ name: "Neons", count: 8, species: "neon-tetra" }, { name: "Corys", count: 6, species: "bronze-cory" }] })] });
     await h.open("Community"); h.$("editbtn").click(); await tick();
-    assert.ok(txt(h.$("spsug")).includes("Now 82-86°F"), txt(h.$("spsug")));
+    assert.ok(txt(h.$("spsug")).includes("Now 82–86°F"), txt(h.$("spsug")));
     h.$("spuse").click(); await tick(500);
     let wp = h.tank("Community").waterParams;
     assert.deepStrictEqual(wp.find((p) => p.k === "temp"), { k: "temp", lo: 72, hi: 79 }, "temp saved: " + JSON.stringify(wp));
@@ -108,7 +108,7 @@ const wpRow = (h, k) => h.qa('#rows_wp .erow[data-row="wp"]').find((r) => r.quer
   {
     const h = await boot({ tanks: [tank({ livestock: [{ name: "Neons", count: 8, species: "neon-tetra" }] })] }, { config: { units_pref: true }, ls: { "fishroom/pref.tempUnit": "C" } });
     await h.open("Community"); h.$("editbtn").click(); await tick();
-    assert.ok(txt(h.$("spsug")).includes("21.1-26.1°C"), "°C: " + txt(h.$("spsug")));
+    assert.ok(txt(h.$("spsug")).includes("21.1–26.1°C"), "°C: " + txt(h.$("spsug")));
     h.$("spuse").click(); await tick(500);
     assert.deepStrictEqual(h.tank("Community").waterParams.find((p) => p.k === "temp"), { k: "temp", lo: 70, hi: 79 }, "stored in °F");
     assert.strictEqual(wpRow(h, "temp").querySelector(".r-lo").value, "21.1");
@@ -143,7 +143,7 @@ const wpRow = (h, k) => h.qa('#rows_wp .erow[data-row="wp"]').find((r) => r.quer
     const h = await boot({});
     assert.strictEqual(h.card.speciesSearch("blue dream")[0].id, "neocaridina-shrimp");
     const s = h.card.suggestTargets(["discus", "neon-tetra"]);
-    assert.ok(s.conflicts.includes("Discus Want 82-86°F; Neon Tetras Want 70-79°F"), JSON.stringify(s.conflicts));
+    assert.ok(s.conflicts.includes("Discus Want 82–86°F; Neon Tetras Want 70–79°F"), JSON.stringify(s.conflicts));
     const s2 = h.card.suggestTargets(["neon-tetra", "bronze-cory"]);
     assert.strictEqual(JSON.stringify(s2.ranges.temp), "[72,79]"); assert.ok(s2.waterParams.some((p) => p.k === "temp" && p.lo === 72));
     assert.ok(h.card.suggestTargets(["ocellaris-clownfish", "neon-tetra"]).conflicts[0].includes("Saltwater"), "salt with fresh named");

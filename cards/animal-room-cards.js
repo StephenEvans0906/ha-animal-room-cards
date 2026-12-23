@@ -4317,7 +4317,7 @@ class FishRoomCard extends RoomCardBase {
   _spRange(k, r) {
     if (!Array.isArray(r)) return "";
     const f = (v) => (k === "t" ? fmtNum(dispV("temp", v)) : k === "ph" && isFinite(v) ? (+v).toFixed(1) : fmtNum(v));
-    const a = f(r[0]), b = f(r[1]), txt = a === b ? a : `${a}-${b}`;
+    const a = f(r[0]), b = f(r[1]), txt = a === b ? a : `${a}–${b}`;
     return k === "t" ? `${txt}°${TU}` : k === "gh" ? `${txt} dGH` : k === "kh" ? `${txt} dKH` : k === "sg" ? `${txt} SG` : txt;
   }
   _spKName(k) { return { t: "Temp", ph: "pH", gh: "GH", kh: "KH", sg: "Salinity" }[k] || k; }
@@ -4420,7 +4420,9 @@ class FishRoomCard extends RoomCardBase {
     const sug = this._spSuggest(t);
     if (sug.length) {
       const open = s.spReview === t.uid;
-      html += `<div class="spbox spsugbox"><button type="button" class="link spbtn" id="spreview" aria-expanded="${open}">🔎 ${sug.length === 1 ? `Is ${esc(sug[0].x.name)} ${esc(sug[0].m.n)}?` : `${sug.length} Rows Match The Species Guide`}</button>${open || sug.length === 1 ? `<div class="sprows">${sug.slice(0, 12).map((o) => `<div class="sprow"><span><b>${esc(o.x.name)}</b> → ${esc(o.m.n)}<br><i class="muted small">${esc(S.byId(o.m.id).sci || "")}</i></span><span class="spacts"><button type="button" class="primary small" data-spyes="${esc(o.x.name)}" data-spid="${esc(o.m.id)}" ${s.busy ? "disabled" : ""}>✓ Yes</button><button type="button" class="qb small" data-spno="${esc(o.x.name)}" data-spid="${esc(o.m.id)}">Not This</button></span></div>`).join("")}${sug.length > 1 ? `<button type="button" class="primary alt small" id="spyesall" ${s.busy ? "disabled" : ""}>✓ Yes To All ${sug.length}</button>` : ""}</div>` : ""}</div>`;
+      // the row already has the guide's name ("Axolotl" → Axolotl): ask about the care info, not "Is Axolotl Axolotl?"
+      const spSame = (o) => { const k = (v) => String(v || "").toLowerCase().replace(/[^a-z0-9]+/g, "").replace(/(es|s)$/, ""); return k(o.x.name) === k(o.m.n); };
+      html += `<div class="spbox spsugbox"><button type="button" class="link spbtn" id="spreview" aria-expanded="${open}">🔎 ${sug.length === 1 ? (spSame(sug[0]) ? `Add Care Info For ${esc(sug[0].x.name)}?` : `Is ${esc(sug[0].x.name)} ${esc(sug[0].m.n)}?`) : `${sug.length} Rows Match The Species Guide`}</button>${open || sug.length === 1 ? `<div class="sprows">${sug.slice(0, 12).map((o) => `<div class="sprow"><span><b>${esc(o.x.name)}</b>${spSame(o) ? "" : ` → ${esc(o.m.n)}`}<br><i class="muted small">${esc(S.byId(o.m.id).sci || "")}</i></span><span class="spacts"><button type="button" class="primary small" data-spyes="${esc(o.x.name)}" data-spid="${esc(o.m.id)}" ${s.busy ? "disabled" : ""}>✓ Yes</button><button type="button" class="qb small" data-spno="${esc(o.x.name)}" data-spid="${esc(o.m.id)}">Not This</button></span></div>`).join("")}${sug.length > 1 ? `<button type="button" class="primary alt small" id="spyesall" ${s.busy ? "disabled" : ""}>✓ Yes To All ${sug.length}</button>` : ""}</div>` : ""}</div>`;
     }
     const hid = this._spHidden();
     const rows = t.livestock.map((x) => ({ name: x.name, count: x.count, sp: x.species }));
@@ -5096,6 +5098,7 @@ const ONB_CSS = `
 .onbsample { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; background: rgba(124,196,255,.1); color: var(--t-ink); border: 1px solid rgba(124,196,255,.28); font-weight: 400; }
 .onbsample b { color: var(--t-sky); }
 #removesample { min-height: 44px; }
+.onbsample { margin-bottom: 10px; }
 .badge.onbbadge { background: rgba(124,196,255,.16); color: var(--t-sky); font-weight: 600; letter-spacing: .02em; }
 .onbempty { display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; flex-wrap: wrap; padding: 8px 0 4px; }
 .onbempty > span { color: var(--t-soft); font-size: .9em; }
