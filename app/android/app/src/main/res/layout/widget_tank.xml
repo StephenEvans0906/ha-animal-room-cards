@@ -66,6 +66,89 @@
         android:layout_weight="1"
         android:layout_marginTop="3dp"
         android:orientation="vertical" />
+    <!-- nothing due today: say so, then the next thing due as a small card (filled in by SiphonTankWidget) -->
+    <LinearLayout
+        android:id="@+id/t_calm"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="vertical"
+        android:visibility="gone">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <TextView
+                android:id="@+id/t_okicon"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:background="@drawable/widget_big_done"
+                android:gravity="center"
+                android:text="✓"
+                android:textColor="#5FD39B"
+                android:textSize="11sp" />
+            <TextView
+                android:id="@+id/t_oktext"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="7dp"
+                android:maxLines="1"
+                android:text="Nothing Due Today"
+                android:textColor="#5FD39B"
+                android:textSize="12.5sp"
+                android:fontFamily="sans-serif-medium" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/t_next"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/widget_cell_bg"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="9dp"
+            android:paddingEnd="9dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp">
+            <FrameLayout
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:background="@drawable/widget_icon_bg">
+                <ImageView
+                    android:id="@+id/t_nexticon"
+                    android:layout_width="17dp"
+                    android:layout_height="17dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_w_wc" />
+            </FrameLayout>
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="10dp"
+                android:orientation="vertical">
+                <TextView
+                    android:id="@+id/t_nextwhat"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp"
+                    android:fontFamily="sans-serif-medium" />
+                <TextView
+                    android:id="@+id/t_nextwhen"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:textColor="#6FD3C5"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
     <LinearLayout
         android:id="@+id/t_empty"
         android:layout_width="match_parent"
@@ -93,6 +176,29 @@
             android:textColor="#FFFFFF"
             android:textSize="13sp"
             android:fontFamily="sans-serif-medium" />
+    </LinearLayout>
+    <!-- the stock ("23 Livestock · 4 Species") with the Siphon fish -->
+    <LinearLayout
+        android:id="@+id/t_stock"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone">
+        <ImageView
+            android:layout_width="15dp"
+            android:layout_height="15dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_w_mark" />
+        <TextView
+            android:id="@+id/t_stocktext"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:maxLines="1"
+            android:textColor="#93AEB5"
+            android:textSize="12sp" />
     </LinearLayout>
     <TextView
         android:id="@+id/t_foot"

@@ -30,16 +30,38 @@
         android:layout_weight="1"
         android:layout_marginStart="10dp"
         android:orientation="vertical">
-        <TextView
-            android:id="@+id/n_label"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="Next Up"
-            android:textColor="#6FD3C5"
-            android:textSize="11sp"
-            android:fontFamily="sans-serif-medium" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <TextView
+                android:id="@+id/n_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="Next Up"
+                android:textColor="#6FD3C5"
+                android:textSize="11sp"
+                android:fontFamily="sans-serif-medium" />
+            <!-- Siphon Free: a small Pro pill beside "Next Up" (ticking off comes with Siphon Pro) -->
+            <TextView
+                android:id="@+id/n_pro"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/widget_pro_pill"
+                android:paddingStart="7dp"
+                android:paddingEnd="7dp"
+                android:paddingTop="1dp"
+                android:paddingBottom="1dp"
+                android:text="Pro"
+                android:textColor="#F2B14C"
+                android:textSize="10sp"
+                android:fontFamily="sans-serif-medium"
+                android:visibility="gone" />
+        </LinearLayout>
         <TextView
             android:id="@+id/n_title"
             android:layout_width="match_parent"
@@ -49,14 +71,31 @@
             android:textColor="#FFFFFF"
             android:textSize="14.5sp"
             android:fontFamily="sans-serif-medium" />
-        <TextView
-            android:id="@+id/n_state"
-            android:layout_width="match_parent"
+        <!-- wrap_content with a weighted tank: only the tank name gives way; "· 6d Late" never does -->
+        <LinearLayout
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textColor="#93AEB5"
-            android:textSize="12.5sp" />
+            android:orientation="horizontal">
+            <TextView
+                android:id="@+id/n_state"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="#93AEB5"
+                android:textSize="12.5sp" />
+            <TextView
+                android:id="@+id/n_late"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingStart="4dp"
+                android:maxLines="1"
+                android:textColor="#F2B14C"
+                android:textSize="12.5sp"
+                android:fontFamily="sans-serif-medium"
+                android:visibility="gone" />
+        </LinearLayout>
     </LinearLayout>
     <TextView
         android:id="@+id/n_check"
@@ -68,19 +107,4 @@
         android:textColor="#FFFFFF"
         android:textSize="15sp"
         android:fontFamily="sans-serif-medium" />
-    <TextView
-        android:id="@+id/n_pro"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:background="@drawable/widget_pro_pill"
-        android:paddingStart="9dp"
-        android:paddingEnd="9dp"
-        android:paddingTop="4dp"
-        android:paddingBottom="4dp"
-        android:text="Pro"
-        android:textColor="#F2B14C"
-        android:textSize="11.5sp"
-        android:fontFamily="sans-serif-medium"
-        android:visibility="gone" />
 </LinearLayout>

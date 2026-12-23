@@ -162,8 +162,14 @@ public class SiphonWidget extends AppWidgetProvider {
                 if (t > 0) foot = "Tomorrow · " + t + " Due";
             }
         }
-        // the date, then the count in teal: "Wed, Dec 23 · 2 Due · 1 Done"
+        // the date, then the count in teal: "Wed, Dec 23 · 2 Due · 1 Done" (shorter forms when the widget is narrow)
         String date = new SimpleDateFormat("EEE, MMM d", Locale.getDefault()).format(Calendar.getInstance().getTime());
+        int wDp = WidgetKit.widthDp(AppWidgetManager.getInstance(ctx), widgetId, 260) - 30 - 52;
+        if (!count.isEmpty() && !WidgetKit.fits(ctx, date + " · " + count, 13f, wDp, false)) {
+            String c1 = count.contains(" · ") ? count.substring(0, count.indexOf(" · ")) : count;
+            if (WidgetKit.fits(ctx, date + " · " + c1, 13f, wDp, false)) count = c1;
+            else { date = new SimpleDateFormat("EEE d", Locale.getDefault()).format(Calendar.getInstance().getTime()); if (!WidgetKit.fits(ctx, date + " · " + count, 13f, wDp, false)) count = c1; }
+        }
         android.text.SpannableStringBuilder sub = new android.text.SpannableStringBuilder(date);
         sub.setSpan(new android.text.style.ForegroundColorSpan(0xFF93AEB5), 0, date.length(), 0);
         if (!count.isEmpty()) {

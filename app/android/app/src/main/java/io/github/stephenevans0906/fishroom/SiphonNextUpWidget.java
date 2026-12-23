@@ -6,12 +6,15 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.widget.RemoteViews;
 import java.util.List;
 import org.json.JSONObject;
 
 /**
  * "Next Up" (1x1, or 2x1 and wider): the single most overdue thing due today, from the same rows as the Today widget.
+ * 1x1: a short kind ("Test") by its icon, a big "11d" in the status colour and the tank's short name, each picked to
+ * fit whole. 2x1: "Next Up · +2", the task, then the tank (which may shorten) and "· 6d Late" (which never does).
  * Siphon Pro: tap twice to log it (the same queue Siphon logs when it next opens); it shows "Logged" for a few seconds,
  * then the next task. Nothing due: "All Caught Up" with a check. Siphon Free: read-only, with a Pro pill (1x1: a tap
  * opens the Siphon Pro sheet).
@@ -41,102 +44,178 @@ public class SiphonNextUpWidget extends AppWidgetProvider {
     }
 
     static RemoteViews views(Context ctx, AppWidgetManager mgr, int id) {
-        try { return draw(ctx, mgr, id); } catch (Exception e) {
+        try {
+            // read once, then draw for each size the home screen may use
+            final JSONObject j = SiphonWidget.read(ctx);
+            final WidgetKit.Taps taps = new WidgetKit.Taps(ctx);
+            return WidgetKit.responsive(mgr, id, 84, 96, (w, h) -> draw(ctx, id, j, taps, w, h));
+        } catch (Exception e) {
             // never leave a blank tile: the plain "open Siphon" face
             RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_nextup_small);
-            face(v, R.drawable.widget_mark_bg, R.drawable.ic_w_mark_white, 0, "Siphon", "Open Siphon", WidgetKit.MUTED);
+            v.setImageViewResource(R.id.n_icon, R.drawable.ic_w_mark);
+            v.setTextViewText(R.id.n_kind, "Siphon");
+            v.setTextViewText(R.id.n_big, "↻");
+            v.setTextViewText(R.id.n_tank, "Open App");
             v.setOnClickPendingIntent(android.R.id.background, WidgetKit.openApp(ctx));
             return v;
         }
     }
 
-    static void face(RemoteViews v, int badgeBg, int icon, int tint, String title, CharSequence state, int stateColor) {
-        v.setInt(R.id.n_badge, "setBackgroundResource", badgeBg);
-        v.setImageViewResource(R.id.n_icon, icon);
-        if (tint != 0) v.setInt(R.id.n_icon, "setColorFilter", tint); else v.setInt(R.id.n_icon, "setColorFilter", 0);
-        v.setTextViewText(R.id.n_title, title);
-        v.setTextViewText(R.id.n_state, state);
-        v.setTextColor(R.id.n_state, stateColor);
+    /** What the widget shows, worked out once for either face. */
+    static final class Face {
+        int icon = R.drawable.ic_w_mark, tint = 0, badge = R.drawable.widget_icon_bg;
+        String kind = "Siphon", big = "", tank = "", tankShort = "", label = "Next Up", title = "", titleShort = "", word = "", state = "", late = "";
+        int bigColor = WidgetKit.WHITE, kindColor = WidgetKit.TEAL, lateColor = WidgetKit.AMBER;
+        String check = null; // null: none; "" ring; "✓" done; "arm" armed; "›" opens its tank
+        boolean pro = false, task = false;
+        PendingIntent tap; // null: the app
     }
 
-    static RemoteViews draw(Context ctx, AppWidgetManager mgr, int id) {
-        int w = WidgetKit.widthDp(mgr, id, 110), h = WidgetKit.heightDp(mgr, id, 60);
-        boolean wide = w >= 100; // under ~100dp across: the 1x1 face
-        RemoteViews v = new RemoteViews(ctx.getPackageName(), wide ? R.layout.widget_nextup_wide : R.layout.widget_nextup_small);
-        JSONObject j = SiphonWidget.read(ctx);
-        boolean pro = WidgetKit.pro(j);
-        PendingIntent open = WidgetKit.openApp(ctx);
-        if (wide) {
-            WidgetKit.show(v, R.id.n_label, h >= 64); // a short 2x1 drops the "Next Up" line
-            v.setTextViewText(R.id.n_label, "Next Up"); // (a redraw keeps old text: reset it)
-            WidgetKit.show(v, R.id.n_check, false);
-            WidgetKit.show(v, R.id.n_pro, false);
-        }
+    static RemoteViews draw(Context ctx, int id, JSONObject j, WidgetKit.Taps taps, int w, int h) {
+        Face f = face(ctx, id, j, taps);
+        // the 2x1 face needs ~140dp for a task name beside the badge and the check; narrower stays on the 1x1 face
+        return w >= 140 ? wide(ctx, f, w, h) : small(ctx, f, w, h);
+    }
+
+    static Face face(Context ctx, int id, JSONObject j, WidgetKit.Taps taps) {
+        Face f = new Face();
+        f.pro = WidgetKit.pro(j);
         int st = WidgetKit.state(j);
         if (st != WidgetKit.READY) {
-            face(v, R.drawable.widget_mark_bg, R.drawable.ic_w_mark_white, 0, st == WidgetKit.NO_FILE ? "Siphon" : "Out Of Date", wide ? WidgetKit.blocker(st) : "Open Siphon", WidgetKit.MUTED);
-            v.setOnClickPendingIntent(android.R.id.background, open);
-            return v;
+            f.big = "↻"; f.bigColor = WidgetKit.TEAL;
+            f.tank = st == WidgetKit.NO_FILE ? "Open Siphon" : "Open To Update"; f.tankShort = "Open App";
+            f.title = st == WidgetKit.NO_FILE ? "Siphon" : "Out Of Date"; f.state = WidgetKit.blocker(st);
+            f.badge = R.drawable.widget_mark_bg; f.icon = R.drawable.ic_w_mark_white;
+            return f;
         }
         String today = WidgetKit.day(0);
         if (!today.equals(j.optString("rowsFor", ""))) {
             // a new day since Siphon last wrote the rows: how much is due, from the 14-day list
             int n = 0;
             for (String s : SiphonWidget.lines(j.optJSONArray("days"), today)) n += SiphonWidget.namedCount(s);
-            if (n == 0) caughtUp(v, wide);
-            else face(v, R.drawable.widget_mark_bg, R.drawable.ic_w_mark_white, 0, n + " Due Today", wide ? "Open Siphon To See Them" : "Open Siphon", WidgetKit.AMBER);
-            v.setOnClickPendingIntent(android.R.id.background, open);
-            return v;
+            if (n == 0) return caughtUp(f);
+            f.big = String.valueOf(n); f.bigColor = WidgetKit.AMBER; f.kind = "Due";
+            f.tank = "Open Siphon"; f.tankShort = "Open App";
+            f.title = n + " Due Today"; f.state = "Open Siphon To See Them";
+            f.badge = R.drawable.widget_mark_bg; f.icon = R.drawable.ic_w_mark_white;
+            return f;
         }
         List<JSONObject> rows = SiphonWidget.rows(j);
-        WidgetKit.Taps taps = new WidgetKit.Taps(ctx);
         long now = System.currentTimeMillis();
         // a task ticked a moment ago stays (so it can be undone), else the most overdue one not ticked yet
         JSONObject shown = null; boolean justDone = false; long newest = 0;
-        if (pro) for (JSONObject r : rows) { long at = taps.tickedAt(r.optString("key")); if (at > newest && now - at < HOLD_MS) { newest = at; shown = r; justDone = true; } }
+        if (f.pro) for (JSONObject r : rows) { long at = taps.tickedAt(r.optString("key")); if (at > newest && now - at < HOLD_MS) { newest = at; shown = r; justDone = true; } }
         int left = 0;
-        for (JSONObject r : rows) if (!pro || !taps.done(r.optString("key"))) { if (shown == null) shown = r; left++; }
-        if (shown == null) { caughtUp(v, wide); v.setOnClickPendingIntent(android.R.id.background, open); return v; }
-        String key = shown.optString("key");
-        boolean isOpen = !shown.optString("open").isEmpty();
-        boolean armed = pro && !justDone && !isOpen && taps.armed(key);
-        int late = shown.optInt("late", 0);
-        String title = shown.optString("title", shown.optString("text")), sub = shown.optString("sub", "");
-        int more = left - (justDone ? 0 : 1);
-        v.setInt(R.id.n_badge, "setBackgroundResource", justDone ? R.drawable.widget_check_done : armed ? R.drawable.widget_check_arm : R.drawable.widget_icon_bg);
-        v.setImageViewResource(R.id.n_icon, justDone ? R.drawable.ic_w_task : WidgetKit.icon(shown.optString("kind")));
-        v.setInt(R.id.n_icon, "setColorFilter", justDone || armed ? WidgetKit.WHITE : 0);
-        CharSequence state; int color = WidgetKit.MUTED;
-        if (justDone) { state = wide ? "Logged · Tap To Undo" : "Logged"; color = WidgetKit.GREEN; }
-        else if (armed) { state = wide ? "Tap Again To Log" : "Tap Again"; color = WidgetKit.AMBER; }
-        else if (wide) state = WidgetKit.subLate(sub, late);
-        else if (late > 0) { state = late + "d Overdue"; color = late >= 7 ? WidgetKit.RED : WidgetKit.AMBER; }
-        else state = isOpen ? "Tap To Open" : "Due Today";
-        if (wide) {
-            v.setTextViewText(R.id.n_title, title);
-            v.setTextViewText(R.id.n_label, more > 0 ? "Next Up · +" + more : "Next Up");
-            if (pro) {
-                WidgetKit.show(v, R.id.n_check, true);
-                if (isOpen) { v.setInt(R.id.n_check, "setBackgroundResource", 0); v.setTextViewText(R.id.n_check, "›"); v.setTextColor(R.id.n_check, WidgetKit.TEAL); }
-                else {
-                    v.setInt(R.id.n_check, "setBackgroundResource", justDone ? R.drawable.widget_check_done : armed ? R.drawable.widget_check_arm : R.drawable.widget_check);
-                    v.setTextViewText(R.id.n_check, justDone ? "✓" : "");
-                    v.setTextColor(R.id.n_check, WidgetKit.WHITE);
-                }
-            } else {
-                WidgetKit.show(v, R.id.n_pro, true); // Siphon Free: ticking off comes with Siphon Pro
-                v.setOnClickPendingIntent(R.id.n_pro, WidgetKit.openPro(ctx));
-            }
-        } else v.setTextViewText(R.id.n_title, sub.isEmpty() ? title : sub); // 1x1: the icon says the task, the line says the tank
-        v.setTextViewText(R.id.n_state, state);
-        v.setTextColor(R.id.n_state, color);
-        // Pro: a tap is the row's tap (twice to log, an open row opens its tank); Free: the app (1x1: the Siphon Pro sheet)
-        v.setOnClickPendingIntent(android.R.id.background, pro ? WidgetKit.tapRow(ctx, id, key, justDone) : wide ? open : WidgetKit.openPro(ctx));
+        for (JSONObject r : rows) if (!f.pro || !taps.done(r.optString("key"))) { if (shown == null) shown = r; left++; }
+        if (shown == null) return caughtUp(f);
+        f.task = true;
+        String key = shown.optString("key"), kind = shown.optString("kind");
+        boolean isOpen = !WidgetKit.str(shown, "open").isEmpty();
+        boolean armed = f.pro && !justDone && !isOpen && taps.armed(key);
+        int late = shown.optInt("late", 0), more = left - (justDone ? 0 : 1);
+        String full = shown.optString("title", shown.optString("text"));
+        f.title = full;
+        f.titleShort = shown.has("name") ? WidgetKit.str(shown, "name") : full;
+        f.word = WidgetKit.str(shown, "short");
+        f.tank = shown.optString("sub", "");
+        f.tankShort = shown.has("tankShort") ? WidgetKit.str(shown, "tankShort") : f.tank;
+        f.kind = shown.has("kindLabel") ? WidgetKit.str(shown, "kindLabel") : "Task";
+        f.icon = WidgetKit.icon(kind);
+        f.label = more > 0 ? "Next Up · +" + more : "Next Up";
+        f.state = f.tank;
+        if (late > 0) { f.big = late + "d"; f.bigColor = late >= 7 ? WidgetKit.RED : WidgetKit.AMBER; f.late = "· " + late + "d Late"; f.lateColor = f.bigColor; }
+        else { f.big = "Today"; f.bigColor = WidgetKit.WHITE; f.late = "· Due Today"; f.lateColor = WidgetKit.MUTED; }
+        if (justDone) {
+            f.badge = R.drawable.widget_check_done; f.icon = R.drawable.ic_w_task; f.tint = WidgetKit.WHITE;
+            f.kind = "Logged"; f.kindColor = WidgetKit.GREEN; f.big = "✓"; f.bigColor = WidgetKit.GREEN;
+            f.late = "· Tap To Undo"; f.lateColor = WidgetKit.GREEN;
+        } else if (armed) {
+            f.badge = R.drawable.widget_check_arm; f.tint = WidgetKit.WHITE;
+            f.kind = "Tap Again"; f.kindColor = WidgetKit.AMBER;
+            f.late = "· Tap Again To Log"; f.lateColor = WidgetKit.AMBER;
+        }
+        if (f.pro) f.check = isOpen ? "›" : justDone ? "✓" : armed ? "arm" : "";
+        // Pro: a tap is the row's tap (twice to log, an open row opens its tank)
+        if (f.pro) f.tap = WidgetKit.tapRow(ctx, id, key, justDone);
+        return f;
+    }
+
+    static Face caughtUp(Face f) {
+        f.badge = R.drawable.widget_big_done; f.icon = R.drawable.ic_w_task; f.tint = WidgetKit.GREEN;
+        f.kind = "Caught Up"; f.kindColor = WidgetKit.GREEN; f.big = "✓"; f.bigColor = WidgetKit.GREEN;
+        f.tank = "Nothing Due"; f.tankShort = "All Done";
+        f.title = "All Caught Up"; f.state = "Nothing Due Today"; f.late = "";
+        return f;
+    }
+
+    /** 1x1: icon + short kind, the big number, the tank, each the longest form that fits whole. */
+    static RemoteViews small(Context ctx, Face f, int w, int h) {
+        RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_nextup_small);
+        float s = WidgetKit.scale(w, h, 84, 96), room = w - 19;
+        v.setImageViewResource(R.id.n_icon, f.icon);
+        // the small icon takes the kind line's colour (teal; amber when armed; green when logged or caught up)
+        v.setInt(R.id.n_icon, "setColorFilter", f.tint == 0 ? 0 : f.kindColor);
+        float ks = 12f * s;
+        String kindShort = "Tap Again".equals(f.kind) ? "Again?" : "Caught Up".equals(f.kind) ? "Done" : f.kind;
+        v.setTextViewText(R.id.n_kind, WidgetKit.pick(ctx, ks, room - 21, true, f.kind, kindShort));
+        v.setTextViewTextSize(R.id.n_kind, TypedValue.COMPLEX_UNIT_SP, ks);
+        v.setTextColor(R.id.n_kind, f.kindColor);
+        v.setTextViewText(R.id.n_big, f.big);
+        v.setTextViewTextSize(R.id.n_big, TypedValue.COMPLEX_UNIT_SP, WidgetKit.sizeToFit(ctx, f.big, 30f * s, 14f, room, true));
+        v.setTextColor(R.id.n_big, f.bigColor);
+        float ts = 11.5f * Math.min(s, 1.15f);
+        v.setTextViewText(R.id.n_tank, WidgetKit.pick(ctx, ts, room, false, f.tank, f.tankShort, f.task ? initials(f.tankShort) : f.tankShort));
+        v.setTextViewTextSize(R.id.n_tank, TypedValue.COMPLEX_UNIT_SP, ts);
+        // Free with a task showing: no room for a footer, so a tap opens the Siphon Pro sheet
+        PendingIntent tap = f.tap != null ? f.tap : !f.pro && f.task ? WidgetKit.openPro(ctx) : WidgetKit.openApp(ctx);
+        v.setOnClickPendingIntent(android.R.id.background, tap);
         return v;
     }
 
-    static void caughtUp(RemoteViews v, boolean wide) {
-        face(v, R.drawable.widget_big_done, R.drawable.ic_w_task, WidgetKit.GREEN, "All Caught Up", wide ? "Nothing Due Today" : "Nothing Due", WidgetKit.MUTED);
-        if (wide) v.setTextViewText(R.id.n_label, "Next Up");
+    /** 2x1 and wider: badge, "Next Up · +2", the task, then tank (may shorten) and "· 6d Late" (never shortened). */
+    static RemoteViews wide(Context ctx, Face f, int w, int h) {
+        RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_nextup_wide);
+        float s = WidgetKit.scale(w, h, 180, 84);
+        boolean hasCheck = f.pro && f.check != null, hasPill = !f.pro && f.task;
+        float room = w - 24 - 36 - 10 - (hasCheck ? 34 : 0);
+        v.setInt(R.id.n_badge, "setBackgroundResource", f.badge);
+        v.setImageViewResource(R.id.n_icon, f.icon);
+        v.setInt(R.id.n_icon, "setColorFilter", f.tint);
+        WidgetKit.show(v, R.id.n_label, h >= 64);
+        v.setTextViewText(R.id.n_label, WidgetKit.pick(ctx, 11f, room - (hasPill ? 40 : 0), true, f.label, "Next Up"));
+        // the task: the longest form that fits, then a smaller size; never cut
+        String title = WidgetKit.pick(ctx, 14.5f * s, room, true, f.title, f.titleShort, f.word, f.kind);
+        v.setTextViewText(R.id.n_title, title);
+        v.setTextViewTextSize(R.id.n_title, TypedValue.COMPLEX_UNIT_SP, WidgetKit.sizeToFit(ctx, title, 14.5f * s, 11.5f, room, true));
+        // the tank gives way to "· 6d Late": its short name when the whole one doesn't fit beside it
+        float lateW = f.late.isEmpty() ? 0 : SiphonTankWidget.width(ctx, f.late, 12.5f) + 4;
+        String stt = f.late.isEmpty() ? f.state : WidgetKit.pick(ctx, 12.5f, room - lateW, false, f.state, f.tankShort);
+        String lt = f.late;
+        // not even the short name fits beside it: the line is just "11d Late" (the tank is the widget's tap target anyway)
+        if (!f.late.isEmpty() && !WidgetKit.fits(ctx, stt, 12.5f, room - lateW, false)) { stt = ""; lt = f.late.replaceFirst("^· ", ""); }
+        WidgetKit.text(v, R.id.n_state, stt);
+        WidgetKit.text(v, R.id.n_late, lt);
+        v.setViewPadding(R.id.n_late, stt.isEmpty() ? 0 : Math.round(4 * ctx.getResources().getDisplayMetrics().density), 0, 0, 0);
+        v.setTextColor(R.id.n_late, f.lateColor);
+        WidgetKit.show(v, R.id.n_check, hasCheck);
+        WidgetKit.show(v, R.id.n_pro, hasPill);
+        if (hasCheck) {
+            if ("›".equals(f.check)) { v.setInt(R.id.n_check, "setBackgroundResource", 0); v.setTextViewText(R.id.n_check, "›"); v.setTextColor(R.id.n_check, WidgetKit.TEAL); }
+            else {
+                v.setInt(R.id.n_check, "setBackgroundResource", "✓".equals(f.check) ? R.drawable.widget_check_done : "arm".equals(f.check) ? R.drawable.widget_check_arm : R.drawable.widget_check);
+                v.setTextViewText(R.id.n_check, "✓".equals(f.check) ? "✓" : "");
+                v.setTextColor(R.id.n_check, WidgetKit.WHITE);
+            }
+        }
+        if (hasPill) v.setOnClickPendingIntent(R.id.n_pro, WidgetKit.openPro(ctx)); // Siphon Free: ticking off comes with Siphon Pro
+        v.setOnClickPendingIntent(android.R.id.background, f.tap != null ? f.tap : WidgetKit.openApp(ctx));
+        return v;
+    }
+
+    /** "Blue Dreams" -> "BD" (the last resort for a very small 1x1). */
+    static String initials(String s) {
+        StringBuilder b = new StringBuilder();
+        for (String p : (s == null ? "" : s).trim().split("\\s+")) if (!p.isEmpty()) b.appendCodePoint(Character.toUpperCase(p.codePointAt(0))); // whole characters (an emoji stays whole)
+        return b.length() >= 2 ? b.toString() : s;
     }
 }

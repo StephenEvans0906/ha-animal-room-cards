@@ -30,6 +30,9 @@ import org.json.JSONObject;
  */
 public class WidgetConfigActivity extends Activity {
     int widgetId = AppWidgetManager.INVALID_APPWIDGET_ID;
+    String selId = "", selName = "";
+    final java.util.List<TextView> checks = new java.util.ArrayList<>();
+    final java.util.List<String> checkIds = new java.util.ArrayList<>();
 
     float dp(float v) { return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics()); }
 
@@ -52,6 +55,16 @@ public class WidgetConfigActivity extends Activity {
         JSONObject j = SiphonWidget.read(this);
         List<JSONObject> tanks = WidgetKit.tanks(j);
         String current = WidgetKit.tankFor(this, widgetId);
+        boolean water = "Water".equals(kind);
+        // the Water widget: tanks with tests first (stable order otherwise)
+        if (water) {
+            List<JSONObject> tested = new java.util.ArrayList<>(), rest = new java.util.ArrayList<>();
+            for (JSONObject t : tanks) (WidgetKit.str(t, "lastTest").isEmpty() ? rest : tested).add(t);
+            tanks = tested; tanks.addAll(rest);
+        }
+        // picked already: that one; else the first (the Water widget: the first tank with tests)
+        for (JSONObject t : tanks) if (t.optString("id").equals(current)) { selId = current; selName = t.optString("name", "Tank"); }
+        if (selId.isEmpty() && !tanks.isEmpty()) { JSONObject t = tanks.get(0); selId = t.optString("id"); selName = t.optString("name", "Tank"); }
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -85,7 +98,7 @@ public class WidgetConfigActivity extends Activity {
         }
         for (int i = 0; i < tanks.size(); i++) {
             final JSONObject t = tanks.get(i);
-            list.addView(tankRow(t, t.optString("id").equals(current)));
+            list.addView(tankRow(t, t.optString("id").equals(selId)));
             if (i < tanks.size() - 1) {
                 FrameLayout div = new FrameLayout(this);
                 div.setBackgroundColor(0x1AFFFFFF);
@@ -108,6 +121,17 @@ public class WidgetConfigActivity extends Activity {
             finish();
         }));
         btns.addView(button("Cancel", v -> finish()));
+        if (!tanks.isEmpty()) {
+            TextView ok = button(current.isEmpty() ? "Add Widget" : "Save", v -> pick(selId, selName));
+            GradientDrawable fill = new GradientDrawable();
+            fill.setColor(WidgetKit.TEAL);
+            fill.setCornerRadius(dp(22));
+            ok.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), fill, null));
+            ok.setTextColor(0xFF0F1E26);
+            LinearLayout.LayoutParams olp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, (int) dp(44));
+            olp.setMarginStart((int) dp(8));
+            btns.addView(ok, olp);
+        }
         root.addView(btns);
 
         FrameLayout frame = new FrameLayout(this);
@@ -133,9 +157,13 @@ public class WidgetConfigActivity extends Activity {
         txt.setPadding((int) dp(12), 0, (int) dp(8), 0);
         String name = t.optString("name", "Tank");
         txt.addView(label(name, 16, Color.WHITE, true));
-        String group = t.optString("group", ""), size = t.optString("size", "");
+        String group = WidgetKit.str(t, "group"), size = WidgetKit.str(t, "size");
         String sub = group + (!group.isEmpty() && !size.isEmpty() ? " · " : "") + size;
         if (!sub.isEmpty()) txt.addView(label(sub, 12.5f, WidgetKit.MUTED, false));
+        // which tanks have water tests (the Water widget shows them)
+        String last = WidgetKit.str(t, "lastTest");
+        Integer since = WidgetKit.between(last, WidgetKit.day(0));
+        txt.addView(label(since == null ? "No Tests Yet" : "Tested " + WidgetKit.ago(since), 12.5f, since == null ? WidgetKit.DIM : WidgetKit.TEAL, false));
         row.addView(txt, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         TextView check = new TextView(this);
         check.setGravity(Gravity.CENTER);
@@ -145,11 +173,24 @@ public class WidgetConfigActivity extends Activity {
         check.setText(picked ? "✓" : "");
         row.addView(check, new LinearLayout.LayoutParams((int) dp(26), (int) dp(26)));
         row.setContentDescription(name);
-        row.setOnClickListener(v -> pick(t.optString("id"), name));
+        final String tid = t.optString("id");
+        checks.add(check); checkIds.add(tid);
+        row.setOnClickListener(v -> select(tid, name));
         return row;
     }
 
+    /** A tap on a tank picks it (the ring fills); "Add Widget" / "Save" confirms. */
+    void select(String tankId, String name) {
+        selId = tankId; selName = name;
+        for (int i = 0; i < checks.size(); i++) {
+            boolean on = checkIds.get(i).equals(tankId);
+            checks.get(i).setBackgroundResource(on ? R.drawable.widget_check_done : R.drawable.widget_check);
+            checks.get(i).setText(on ? "✓" : "");
+        }
+    }
+
     void pick(String tankId, String name) {
+        if (tankId == null || tankId.isEmpty()) return;
         WidgetKit.setTankFor(this, widgetId, tankId);
         try { WidgetKit.updateEverything(this); } catch (Exception e) { /* it shows at the next redraw */ }
         Toast.makeText(this, "✅ Widget Shows " + name, Toast.LENGTH_SHORT).show();

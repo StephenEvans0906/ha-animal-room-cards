@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- a button-style pill on a widget ("Log First Test"): filled Siphon teal -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#6FD3C5" />
+    <corners android:radius="999dp" />
+</shape>

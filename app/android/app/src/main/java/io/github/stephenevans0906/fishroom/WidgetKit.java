@@ -204,6 +204,88 @@ final class WidgetKit {
         try { Bundle o = mgr.getAppWidgetOptions(id); int h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0); return h > 0 ? h : dflt; } catch (Exception e) { return dflt; }
     }
 
+    // ---- text that fits (measured, as the widget will draw it, so nothing is ever cut mid-word) ----
+    private static final android.graphics.Paint PAINT = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+
+    /** Whether s fits in widthDp at sp (the phone's own text size included), medium or regular weight. */
+    static boolean fits(Context ctx, CharSequence s, float sp, float widthDp, boolean medium) {
+        if (s == null) return true;
+        android.util.DisplayMetrics dm = ctx.getResources().getDisplayMetrics();
+        synchronized (PAINT) {
+            PAINT.setTextSize(android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, sp, dm));
+            PAINT.setTypeface(android.graphics.Typeface.create(medium ? "sans-serif-medium" : "sans-serif", android.graphics.Typeface.NORMAL));
+            return PAINT.measureText(s.toString()) <= widthDp * dm.density - 1;
+        }
+    }
+
+    /** The first (longest) of the forms that fits; else the last (the shortest). */
+    static String pick(Context ctx, float sp, float widthDp, boolean medium, String... forms) {
+        String last = "";
+        for (String f : forms) { if (f == null || f.isEmpty()) continue; last = f; if (fits(ctx, f, sp, widthDp, medium)) return f; }
+        return last;
+    }
+
+    /** The largest text size from big down to small (in steps of 1sp) at which s fits on one line. */
+    static float sizeToFit(Context ctx, String s, float big, float small, float widthDp, boolean medium) {
+        for (float sp = big; sp > small; sp -= 1f) if (fits(ctx, s, sp, widthDp, medium)) return sp;
+        return small;
+    }
+
+    /** How much bigger than its design size a widget is (text and spacing follow it), within 0.92x..1.3x. */
+    static float scale(int w, int h, int refW, int refH) {
+        float s = Math.min(w / (float) refW, h / (float) refH);
+        return Math.max(0.92f, Math.min(1.3f, s));
+    }
+
+    /** Draws one widget for a given size in dp. */
+    interface Sized { RemoteViews build(int widthDp, int heightDp); }
+
+    /**
+     * Android 12+: one layout per size the home screen may show it at (portrait and landscape, each resize step),
+     * so text and spacing fit each exactly; older Android: the size it was given.
+     */
+    static RemoteViews responsive(AppWidgetManager mgr, int id, int dw, int dh, Sized b) {
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            try {
+                java.util.ArrayList<android.util.SizeF> sizes = mgr.getAppWidgetOptions(id).getParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES);
+                if (sizes != null && !sizes.isEmpty()) {
+                    java.util.Map<android.util.SizeF, RemoteViews> m = new java.util.LinkedHashMap<>();
+                    for (android.util.SizeF z : sizes) {
+                        if (m.size() >= 4) break;
+                        m.put(z, b.build(Math.round(z.getWidth()), Math.round(z.getHeight())));
+                    }
+                    return new RemoteViews(m);
+                }
+            } catch (Exception e) { /* the plain one below */ }
+        }
+        return b.build(widthDp(mgr, id, dw), heightDp(mgr, id, dh));
+    }
+
+    /** The one water change fact that fits a widget's subtitle: "WC 3d Late", "WC Due Today", "WC In 4d", "WC 5d Ago". Color in [0]. */
+    static String wcFact(JSONObject t, String today, int[] color) {
+        String last = str(t, "lastWc"), next = str(t, "nextWc");
+        Integer since = between(last, today), left = between(today, next);
+        color[0] = MUTED;
+        if (t.optInt("wcDays", 30) != 0 && left != null) {
+            if (left < 0) { color[0] = -left >= 7 ? RED : AMBER; return "WC " + (-left) + "d Late"; }
+            if (left == 0) { color[0] = AMBER; return "WC Due Today"; }
+            return left == 1 ? "WC Tomorrow" : "WC In " + left + "d";
+        }
+        if (since != null) return since == 0 ? "WC Today" : "WC " + ago(since);
+        return t.optInt("wcDays", 30) == 0 ? "WC As Needed" : "No WC Yet";
+    }
+
+    /** A string field, "" when missing or JSON null (optString gives "null" for a null). */
+    static String str(JSONObject o, String k) { return o == null || o.isNull(k) ? "" : o.optString(k, ""); }
+
+    /** "Fri" within a week, else "Jan 4". */
+    static String when(String ymd) {
+        Date d = parse(ymd); Integer n = between(day(0), ymd);
+        if (d == null || n == null) return "";
+        if (n == 1) return "Tomorrow";
+        return new SimpleDateFormat(n < 7 ? "EEE" : "MMM d", Locale.getDefault()).format(d);
+    }
+
     // ---- redraws ----
     /** Redraws every Siphon widget of every kind. */
     static void updateEverything(Context ctx) {
@@ -244,13 +326,13 @@ final class WidgetKit {
 
     static void text(RemoteViews v, int id, CharSequence s) { v.setTextViewText(id, s == null ? "" : s); show(v, id, s != null && s.length() > 0); }
 
-    /** "Blue Dreams · 3d Overdue" with the overdue part in amber (red from a week). */
+    /** "Blue Dreams · 3d Late" with the overdue part in amber (red from a week). */
     static CharSequence subLate(String sub, int late) {
         android.text.SpannableStringBuilder b = new android.text.SpannableStringBuilder(sub == null ? "" : sub);
         if (late > 0) {
             if (b.length() > 0) b.append(" · ");
             int at = b.length();
-            b.append(String.valueOf(late)).append("d Overdue");
+            b.append(String.valueOf(late)).append("d Late");
             b.setSpan(new android.text.style.ForegroundColorSpan(late >= 7 ? RED : AMBER), at, b.length(), 0);
         }
         return b;

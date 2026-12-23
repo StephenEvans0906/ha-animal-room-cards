@@ -6222,8 +6222,36 @@ class FishRoomCard extends RoomCardBase {
       const testDue = fut ? t.testInfo && t.testInfo.next && t.testInfo.next <= d : t.testInfo && (t.testInfo.due || t.testInfo.late);
       if (testDue) add({ key: `test|${t.id}`, tank: t.id, kind: "test", title: "Water Test", sub: t.name, late: fut ? lateOf(daysBetween(d, t.testInfo.next)) : lateOf(t.testInfo.left), open: "test" });
     }
+    // v2 short forms (test152), so a small widget never cuts a word: name (the task without its amount), amt ("2 ml",
+    // shown on the second line), kindLabel (one short word for a 1x1), tankShort (see _shortTank), lateText ("6d Late")
+    const KL = { wc: "WC", feed: "Feed", gear: "Gear", dose: "Dose", test: "Test", treat: "Treat", quar: "QT Done" };
+    const allNames = tanks.filter((x) => !x.archived && !x.planned).map((x) => titleName(x.name));
+    for (const r of out) {
+      const m = r.kind === "dose" ? r.title.match(/^(.*) · (\d[^·]*)$/) : null;
+      r.name = m ? m[1] : r.title; r.amt = m ? m[2] : "";
+      r.kindLabel = KL[r.kind] || "Task";
+      r.tankShort = this._shortTank(r.sub, allNames);
+      r.lateText = r.late > 0 ? `${r.late}d Late` : "Due Today";
+      // the task in a word or two, for the narrowest rows: "Water Change", "Easy Green", "Canister Filter"
+      const what = r.kind === "gear" ? r.key.split("|").slice(2).join("|") : "";
+      r.short = r.kind === "wc" ? "Water Change" : r.kind === "test" ? "Water Test" : r.kind === "quar" ? "QT Done"
+        : r.kind === "gear" ? titleName((tanks.find((x) => x.id === r.tank)?.gear || []).find((g) => nameKey(g.name) === what)?.name || r.name)
+        : r.kind === "dose" ? r.name.replace(/^Dose /, "") : r.kind === "treat" ? r.name.replace(/^Treat: /, "").replace(/ · Day \d+$/, "") : r.name;
+    }
     // most overdue first, then by tank
     return out.sort((a, b) => b.late - a.late || a.sub.localeCompare(b.sub));
+  }
+  // A tank's name for a 1x1 widget: the whole name up to 8 letters, else its first word (up to 8, when no other tank
+  // starts with it), else its initials ("African River" -> "African", "Blue Dreams Nano" -> "Blue", two "Blue ..." -> "BD").
+  _shortTank(name, allNames = []) {
+    // (letters counted as whole characters, so an emoji is never split; a single long word is kept whole, never cut)
+    const n = titleName(name), len = (x) => Array.from(x).length; if (len(n) <= 8) return n;
+    const words = n.split(" ").filter(Boolean), first = words[0] || n;
+    if (words.length === 1) return n;
+    const clash = allNames.filter((x) => x !== n && titleName(x).split(" ")[0] === first).length > 0;
+    if (len(first) >= 3 && len(first) <= 8 && !clash) return first;
+    const ini = words.map((w) => Array.from(w)[0]).slice(0, 3).join("").toUpperCase();
+    return len(ini) >= 2 ? ini : first;
   }
   // The Tank and Water widgets (the app writes these into widget.json as `tanks`): one entry per live tank, in the card's
   // order. Dates, not day counts, so the widget stays right after midnight with the app closed. Test values are shown as
@@ -6248,13 +6276,27 @@ class FishRoomCard extends RoomCardBase {
       const ins = t.insights || [];
       const insights = !pro ? [] : ins.map((x) => {
         const u = wpUnit(x.p), per = `${fmtNum(Math.round(x.rate * 10) / 10)}${u ? ` ${u}` : ""}`, top = fmtVal(x.p, x.hi);
-        return { k: x.p.k, title: `${wpName(x.p)} Up About ${per} A Day`, sub: x.every ? `${x.left > 0 ? `Reaches ${top} In About ${x.left}d` : `About At ${top} Now`} · WC Every ${x.every}d` : `Over ${top}: A Water Change Brings It Down` };
+        // short forms too (test152), for a small widget: "Nitrate +1.2 ppm A Day", "WC Every 9d" / "Change Water"
+        return { k: x.p.k, title: `${wpName(x.p)} Up About ${per} A Day`, sub: x.every ? `${x.left > 0 ? `Reaches ${top} In About ${x.left}d` : `About At ${top} Now`} · WC Every ${x.every}d` : `Over ${top}: A Water Change Brings It Down`,
+          titleShort: `${wpName(x.p)} +${per} A Day`, subShort: x.every ? `WC Every ${x.every}d` : `Over ${top}: Change Water` };
       });
       const lastTest = t.lastTest && realDate(t.lastTest._d.date) ? t.lastTest._d.date : null;
-      out.push({ id: t.id, name: titleName(t.name), group: t.group ? titleName(t.group) : "", size: t.size ? String(t.size) : "",
+      // the next thing due after today (for the Tank widget when nothing is due): its kind, a short name and the date
+      const today = todayStr(), ahead = [];
+      if (t.nextWc && t.nextWc > today) ahead.push({ kind: "wc", what: "Water Change", date: t.nextWc });
+      if (t.nextFeed && t.nextFeed > today) ahead.push({ kind: "feed", what: t.food ? `Feed ${titleName(t.food)}` : "Feeding", date: t.nextFeed });
+      for (const g of t.gear || []) if (g.next && g.next > today) ahead.push({ kind: "gear", what: titleName(g.name), date: g.next });
+      if (t.testInfo && t.testInfo.next && t.testInfo.next > today) ahead.push({ kind: "test", what: "Water Test", date: t.testInfo.next });
+      for (const x of t.doseAll || []) if (x.next && x.next > today) ahead.push({ kind: "dose", what: `Dose ${titleName(x.what)}`, date: x.next });
+      ahead.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+      // stock: the livestock rows still in the tank (rows at 0 are moved or sold out); count only when every row is counted
+      const rowsIn = (t.livestock || []).filter((x) => x && x.name && x.count !== 0 && !x.gone);
+      const counted = rowsIn.every((x) => typeof x.count === "number" && isFinite(x.count));
+      const stock = { species: rowsIn.length, count: counted ? rowsIn.reduce((n, x) => n + x.count, 0) : null };
+      out.push({ id: t.id, name: titleName(t.name), short: this._shortTank(t.name, tanks.filter((x) => !x.archived && !x.planned).map((x) => titleName(x.name))), next: ahead[0] || null, stock, group: t.group ? titleName(t.group) : "", size: t.size ? String(t.size) : "",
         lastWc: t.lastWc && realDate(t.lastWc._d.date) ? t.lastWc._d.date : null, nextWc: t.nextWc || null, wcDays: String(t.wcDays) === "0" ? 0 : (+t.wcDays || 30),
         lastTest, tests, warn, insights, insightN: ins.length });
-    } catch (e) { out.push({ id: t.id, name: titleName(t.name), group: "", size: "", lastWc: null, nextWc: t.nextWc || null, wcDays: 30, lastTest: null, tests: [], warn: [], insights: [], insightN: 0 }); } // one odd tank never blanks the others
+    } catch (e) { out.push({ id: t.id, name: titleName(t.name), short: titleName(t.name), next: null, stock: { species: 0, count: null }, group: "", size: "", lastWc: null, nextWc: t.nextWc || null, wcDays: 30, lastTest: null, tests: [], warn: [], insights: [], insightN: 0 }); } // one odd tank never blanks the others
     return out;
   }
   // A widget row that opens a tank (the app): that tank's popup, on the water test form for a test row.

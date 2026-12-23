@@ -63,7 +63,10 @@ public class SiphonWidgetService extends RemoteViewsService {
             boolean open = !r.optString("open").isEmpty();
             boolean done = pro && SiphonWidget.queued(queue, key);
             boolean arm = pro && !done && !open && key.equals(armed) && System.currentTimeMillis() - armedAt <= SiphonWidget.ARM_MS;
-            String title = r.optString("title", r.optString("text")), sub = r.optString("sub", "");
+            // v2 rows: the task without its amount on line 1, the amount on line 2 ("2 ml · Blue Dreams"), so neither is cut
+            String title = r.has("name") ? r.optString("name") : r.optString("title", r.optString("text")), sub = r.optString("sub", "");
+            String amt = WidgetKit.str(r, "amt");
+            if (!amt.isEmpty()) sub = sub.isEmpty() ? amt : amt + " · " + sub;
             int late = r.optInt("late", 0);
             v.setImageViewResource(R.id.r_icon, icon(r.optString("kind")));
             v.setTextViewText(R.id.r_title, title);
@@ -72,7 +75,7 @@ public class SiphonWidgetService extends RemoteViewsService {
             else if (arm) { v.setTextViewText(R.id.r_sub, "Tap Again To Log"); v.setTextColor(R.id.r_sub, 0xFFF2B14C); }
             else { v.setTextViewText(R.id.r_sub, sub); v.setTextColor(R.id.r_sub, 0xFF93AEB5); }
             boolean showLate = late > 0 && !done && !arm;
-            v.setTextViewText(R.id.r_late, "· " + late + "d Overdue");
+            v.setTextViewText(R.id.r_late, "· " + late + "d Late"); // short, and its view never shrinks (widget_row.xml)
             v.setViewVisibility(R.id.r_late, showLate ? android.view.View.VISIBLE : android.view.View.GONE);
             v.setTextColor(R.id.r_late, late >= 7 ? 0xFFFF8A7A : 0xFFF2B14C); // a week or more late: soft red
             // the round check: an empty ring, amber once armed, green with a tick once logged; a test row shows ›

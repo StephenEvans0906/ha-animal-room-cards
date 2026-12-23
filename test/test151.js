@@ -64,7 +64,7 @@ for (const n of ["SiphonNextUpWidget", "SiphonTankWidget", "SiphonWaterWidget"])
   assert.ok(/onAppWidgetOptionsChanged/.test(x), `${n} redraws when resized`);
   assert.ok(/WidgetKit\.scheduleMidnight\(ctx\)/.test(x), `${n} books the midnight redraw`);
   assert.ok(/WidgetKit\.openPro\(ctx\)/.test(x), `${n}: Free opens the Siphon Pro sheet`);
-  assert.ok(/catch \(Exception e\) \{[\s\S]{0,400}openApp/.test(x), `${n}: a face that can't be drawn still opens Siphon`);
+  assert.ok(/catch \(Exception e\) \{[\s\S]{0,800}openApp/.test(x), `${n}: a face that can't be drawn still opens Siphon`);
   assert.ok(/WidgetKit\.updateEverything|static void updateAll/.test(x), `${n} redraws with the others`);
 }
 for (const n of ["SiphonTankWidget", "SiphonWaterWidget"]) assert.ok(/onDeleted[\s\S]*WidgetKit\.forget/.test(J(n)) && /pickTank/.test(J(n)), `${n} forgets its tank when removed, and asks again when its tank is gone`);

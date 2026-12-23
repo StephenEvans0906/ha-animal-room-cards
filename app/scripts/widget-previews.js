@@ -1,92 +1,286 @@
-// Draws the home screen widgets' picker previews (res/drawable-nodpi/widget_preview_*.png) from HTML that copies the
-// widget layouts (deep teal card, teal fish badge, the same line icons and colours as the Java side), so the picker
-// shows what the widget will look like. Run: node app/scripts/widget-previews.js [--sheet out.png]
-// --sheet also writes a contact sheet of every widget on a light and a dark wallpaper (a readability check).
+// A Playwright recreation of Siphon's home screen widgets: the same layouts, colours, icons and text-fitting rules as
+// the Java side (WidgetKit.pick / sizeToFit / scale), drawn at the common Samsung and Pixel grid sizes so the look and
+// "nothing cut mid-word" can be checked without a phone.
+//   node app/scripts/widget-previews.js                 -> res/drawable-nodpi/widget_preview_*.png (the picker previews)
+//   node app/scripts/widget-previews.js --sheet out.png -> also a sheet of every widget at every size, light and dark
+//                                                          wallpaper, and a report of any text that doesn't fit (exit 1)
 const fs = require("fs");
 const path = require("path");
 const { chromium } = require("playwright");
 
 const RES = path.join(__dirname, "../android/app/src/main/res");
 const iconPath = (n) => (fs.readFileSync(path.join(RES, `drawable/ic_w_${n}.xml`), "utf8").match(/pathData="([^"]+)"/) || [])[1];
-const svg = (n, color, size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><path fill="${color}" fill-rule="evenodd" d="${iconPath(n)}"/></svg>`;
-const C = { bg: "rgba(15,30,38,.92)", white: "#fff", muted: "#93AEB5", teal: "#6FD3C5", green: "#5FD39B", amber: "#F2B14C", red: "#FF8A7A", dim: "#7F9AA1" };
+const ICONS = {};
+for (const n of ["wc", "feed", "gear", "dose", "test", "treat", "quar", "task", "mark", "mark_white", "fall", "rise", "swing", "alert", "bulb"]) ICONS[n] = iconPath(n);
+
+// home screen grids (cell sizes in dp as the launchers report them, portrait)
+const GRIDS = {
+  "Samsung 4x5": { "1x1": [84, 96], "2x1": [180, 96], "2x2": [180, 196], "3x2": [276, 196] },
+  "Samsung 5x5": { "1x1": [70, 88], "2x1": [152, 88], "2x2": [152, 180], "3x2": [236, 180] },
+  "Pixel 4x5": { "1x1": [90, 110], "2x1": [192, 110], "2x2": [192, 232], "3x2": [294, 232] },
+};
+
+// sample data: Stephen's tanks from the build 135 screenshot, and the states each widget has
+const ROWS = [
+  { key: "test|tt", tank: "tt", kind: "test", title: "Water Test", name: "Water Test", amt: "", sub: "Test Tank", tankShort: "Test", kindLabel: "Test", short: "Water Test", late: 11, open: "test" },
+  { key: "wc|bd", tank: "bd", kind: "wc", title: "30% Water Change", name: "30% Water Change", amt: "", sub: "Blue Dreams", tankShort: "Blue", kindLabel: "WC", short: "Water Change", late: 6 },
+  { key: "dose|ar|eg", tank: "ar", kind: "dose", title: "Dose Easy Green · 5 ml", name: "Dose Easy Green", amt: "5 ml", sub: "Community Planted 75", tankShort: "CP7", kindLabel: "Dose", short: "Easy Green", late: 0 },
+  { key: "gear|bd|f", tank: "bd", kind: "gear", title: "Clean Canister Filter", name: "Clean Canister Filter", amt: "", sub: "Blue Dreams", tankShort: "Blue", kindLabel: "Gear", short: "Canister Filter", late: 2 },
+];
+const TANKS = {
+  ar: { id: "ar", name: "African River", short: "African", wcDays: 0, lastWc: -5, nextWc: null, lastTest: -3, next: { kind: "test", what: "Water Test", date: 3 }, stock: { species: 4, count: 23 },
+    tests: [{ name: "pH", v: "7.2", unit: "", range: "6.5–7.8", out: "" }, { name: "KH", v: "5", unit: "dKH", range: "3–8 dKH", out: "" }, { name: "Nitrate", v: "10", unit: "ppm", range: "≤ 20 ppm", out: "" }, { name: "Temp", v: "77", unit: "°F", range: "74–80°F", out: "" }], warn: [], insights: [], insightN: 0 },
+  bd: { id: "bd", name: "Blue Dreams", short: "Blue", wcDays: 7, lastWc: -13, nextWc: -6, lastTest: -2, next: null, stock: { species: 2, count: 31 },
+    tests: [{ name: "pH", v: "8.4", unit: "", range: "6.5–7.8", out: "hi" }, { name: "Nitrate", v: "40", unit: "ppm", range: "≤ 20 ppm", out: "hi" }, { name: "Ammonia", v: "0", unit: "ppm", range: "≤ 0.25 ppm", out: "" }, { name: "Temp", v: "77", unit: "°F", range: "74–80°F", out: "" }, { name: "KH", v: "3", unit: "dKH", range: "3–8 dKH", out: "" }, { name: "GH", v: "8", unit: "dGH", range: "", out: null }],
+    warn: [{ kind: "fall", text: "KH Falling" }, { kind: "swing", text: "pH Swung +1.2" }], insights: [{ title: "Nitrate Up About 3.1 ppm A Day", sub: "Over 20 ppm: A Water Change Brings It Down", titleShort: "Nitrate +3.1 ppm A Day", subShort: "Over 20 ppm: Change Water" }], insightN: 1 },
+  du: { id: "du", name: "Dutch", short: "Dutch", wcDays: 7, lastWc: -2, nextWc: 5, lastTest: null, next: { kind: "wc", what: "Water Change", date: 5 }, stock: { species: 6, count: null }, tests: [], warn: [], insights: [], insightN: 0 },
+};
+
+const page_js = String.raw`
+const C = { white: "#fff", muted: "#93AEB5", teal: "#6FD3C5", green: "#5FD39B", amber: "#F2B14C", red: "#FF8A7A", dim: "#7F9AA1", ink: "#0F1E26" };
+const cv = document.createElement("canvas").getContext("2d");
+const fits = (s, sp, w, med) => { cv.font = (med ? "500 " : "400 ") + sp + "px Inter"; return cv.measureText(String(s)).width <= w - 1; };
+const width = (s, sp, med) => { cv.font = (med ? "500 " : "400 ") + sp + "px Inter"; return cv.measureText(String(s)).width; };
+const pick = (sp, w, med, ...forms) => { let last = ""; for (const f of forms) { if (!f) continue; last = f; if (fits(f, sp, w, med)) return f; } return last; };
+const sizeToFit = (s, big, small, w, med) => { for (let sp = big; sp > small; sp -= 1) if (fits(s, sp, w, med)) return sp; return small; };
+const scale = (w, h, rw, rh) => Math.max(0.92, Math.min(1.3, Math.min(w / rw, h / rh)));
+const svg = (n, color, size) => '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" style="flex:none"><path fill="' + color + '" fill-rule="evenodd" d="' + ICONS[n] + '"/></svg>';
+const ago = (n) => (n <= 0 ? "Today" : n === 1 ? "Yesterday" : n + "d Ago");
+const DAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const when = (n) => (n === 1 ? "Tomorrow" : n < 7 ? DAY[(3 + n) % 7] : "Jan " + (n - 8));
+// a text box: data-fit marks one line that must not be cut (data-cut: the tank name, which may ellipsize)
+const T = (text, sp, color, opt = {}) => '<div class="t' + (opt.med ? " med" : "") + '" ' + (opt.cut ? "data-cut" : opt.two ? "data-two" : "data-fit") + ' style="font-size:' + sp + 'px;color:' + color + ';' + (opt.style || "") + '">' + text + "</div>";
+const wcFact = (t) => {
+  if (t.wcDays !== 0 && t.nextWc != null) { const l = t.nextWc; if (l < 0) return ["WC " + -l + "d Late", -l >= 7 ? C.red : C.amber]; if (l === 0) return ["WC Due Today", C.amber]; return [l === 1 ? "WC Tomorrow" : "WC In " + l + "d", C.muted]; }
+  if (t.lastWc != null) return [-t.lastWc === 0 ? "WC Today" : "WC " + ago(-t.lastWc), C.muted];
+  return [t.wcDays === 0 ? "WC As Needed" : "No WC Yet", C.muted];
+};
+const head = (name, short, sub, subColor, s, inner) => {
+  const nm = pick(16 * s, inner - 42, true, name, short);
+  return '<div class="row"><div class="grow">' + T(nm, 16 * s, C.white, { med: true }) + T(sub, 12 * Math.min(s, 1.15), subColor) + '</div><div class="badge" style="width:34px;height:34px;margin-left:8px">' + svg("mark_white", "#fff", 21) + "</div></div>";
+};
+
+function nextUp(row, state, w, h, pro) {
+  const late = row ? row.late : 0;
+  const f = state === "caught" ? { icon: "task", kc: C.green, kind: "Caught Up", big: "✓", bc: C.green, tank: "Nothing Due", ts: "All Done", title: "All Caught Up", state: "Nothing Due Today", late: "" }
+    : { icon: row.kind, kc: C.teal, kind: row.kindLabel, big: late > 0 ? late + "d" : "Today", bc: late >= 7 ? C.red : late > 0 ? C.amber : C.white, tank: row.sub, ts: row.tankShort, title: row.title, tshort: row.name, word: row.short, state: row.sub, late: late > 0 ? "· " + late + "d Late" : "· Due Today", lc: late >= 7 ? C.red : late > 0 ? C.amber : C.muted };
+  if (w < 140) {
+    const s = scale(w, h, 84, 96), room = w - 19, ks = 12 * s, ts = 11.5 * Math.min(s, 1.15);
+    const ini = (f.ts || "").split(" ").map((x) => x[0]).join("");
+    return '<div class="w" style="width:' + w + "px;height:" + h + 'px;padding:8px 8px 8px 11px;justify-content:center">'
+      + '<div class="row">' + svg(f.icon, f.kc, 16) + T(pick(ks, room - 21, true, f.kind, f.kind === "Caught Up" ? "Done" : f.kind), ks, f.kc, { med: true, style: "margin-left:5px" }) + "</div>"
+      + T(f.big, sizeToFit(f.big, 30 * s, 14, room, true), f.bc, { med: true, style: "line-height:1.05;margin-top:1px" })
+      + T(pick(ts, room, false, f.tank, f.ts, ini.length >= 2 ? ini : f.ts), ts, C.muted, { style: "margin-top:2px" }) + "</div>";
+  }
+  const s = scale(w, h, 180, 84), hasCheck = pro && state !== "caught", hasPill = !pro && state !== "caught";
+  const room = w - 24 - 36 - 10 - (hasCheck ? 34 : 0);
+  const title = pick(14.5 * s, room, true, f.title, f.tshort, f.word, f.kind), tsz = sizeToFit(title, 14.5 * s, 11.5, room, true);
+  const lateW = f.late ? width(f.late, 12.5, true) + 4 : 0; let stt = f.late ? pick(12.5, room - lateW, false, f.state, f.ts) : f.state, lt = f.late;
+  if (f.late && !fits(stt, 12.5, room - lateW, false)) { stt = ""; lt = f.late.replace(/^· /, ""); }
+  const badge = state === "caught" ? '<div class="ibg" style="width:36px;height:36px;background:#1F4A3A">' + svg("task", C.green, 20) + "</div>" : '<div class="ibg" style="width:36px;height:36px">' + svg(f.icon, C.teal, 20) + "</div>";
+  return '<div class="w" style="width:' + w + "px;height:" + h + 'px;padding:8px 12px;flex-direction:row;align-items:center">' + badge
+    + '<div class="grow" style="margin-left:10px">' + (h >= 64 ? '<div class="row">' + T(pick(11, room - (hasPill ? 40 : 0), true, state === "caught" ? "Next Up" : "Next Up · +2", "Next Up"), 11, C.teal, { med: true }) + (hasPill ? '<div class="pill" style="margin-left:6px;font-size:10px;padding:1px 7px">Pro</div>' : "") + "</div>" : "")
+    + T(title, tsz, C.white, { med: true })
+    + '<div class="shrinkrow">' + T(stt, 12.5, C.muted, { cut: true, style: "flex:0 1 auto" }) + (lt ? T(lt, 12.5, f.lc, { med: true, style: "flex:none;padding-left:" + (stt ? 4 : 0) + "px" }) : "") + "</div></div>"
+    + (hasCheck ? '<div class="ring" style="width:26px;height:26px;margin-left:8px"></div>' : "") + "</div>";
+}
+
+function today(rows, w, h) {
+  const wd = w - 30 - 52, cnt = '3 Due · 1 Done';
+  const hd = fits("Wed, Dec 23 · " + cnt, 13, wd, false) ? ["Wed, Dec 23", cnt] : fits("Wed, Dec 23 · 3 Due", 13, wd, false) ? ["Wed, Dec 23", "3 Due"] : fits("Wed 23 · " + cnt, 13, wd, false) ? ["Wed 23", cnt] : ["Wed 23", "3 Due"];
+  return '<div class="w" style="width:' + w + "px;height:" + h + 'px;padding:14px 14px 12px 16px">'
+    + '<div class="row"><div class="grow">' + T("Today", 20, C.white, { med: true }) + T(hd[0] + ' · <span style="color:' + C.teal + '">' + hd[1] + "</span>", 13, C.muted) + '</div><div class="badge" style="width:44px;height:44px">' + svg("mark_white", "#fff", 28) + "</div></div>"
+    + '<div data-scroll style="margin-top:6px;overflow:hidden;flex:1">' + rows.map((r, i) => {
+      const st = r.state || "";
+      const sub = st === "done" ? T("Logged · Tap To Undo", 12.5, C.green) : st === "arm" ? T("Tap Again To Log", 12.5, C.amber)
+        : '<div class="shrinkrow">' + T((r.amt ? r.amt + " · " : "") + r.sub, 12.5, C.muted, { cut: true, style: "flex:0 1 auto" }) + (r.late > 0 ? T("· " + r.late + "d Late", 12, r.late >= 7 ? C.red : C.amber, { med: true, style: "flex:none;margin-left:4px" }) : "") + "</div>";
+      return '<div class="row" style="min-height:56px;padding:6px 0"><div class="ibg" style="width:34px;height:34px">' + svg(r.kind, C.teal, 20) + '</div><div class="grow" style="margin-left:12px">'
+        + T(r.name, 15, st === "done" ? C.dim : C.white, { med: true, two: true }) + sub + '</div><div class="ring ' + st + '" style="width:28px;height:28px;margin-left:10px">' + (st === "done" ? "✓" : "") + "</div></div>" + (i < rows.length - 1 ? '<div class="div" style="margin-left:46px"></div>' : "");
+    }).join("") + "</div></div>";
+}
+
+function tank(t, rows, w, h, pro) {
+  const s = scale(w, h, 170, 170), s2 = Math.min(s, 1.15), inner = w - 26;
+  const [fact, fc] = wcFact(t);
+  const calm = rows.length === 0, cs = 11.5 * s2;
+  const bad = t.tests.filter((x) => x.out === "hi" || x.out === "lo"), good = t.tests.filter((x) => x.out === "");
+  const pills = [...bad.map((x) => [x.name + " " + x.v + (x.out === "hi" ? " ↑" : " ↓"), "bad"]), ...(calm ? good.map((x) => [x.name + " " + x.v, "ok"]) : bad.length || !good.length ? [] : [["✓ Tests In Range", "ok"]])];
+  let used = 0, shownBad = 0, html = "";
+  for (const [txt, k] of pills) {
+    const pw = width(txt, cs, true) + 21, badLeft = bad.length - shownBad - (k === "bad" ? 1 : 0), plus = badLeft > 0 ? width("+" + badLeft, cs, true) + 21 : 0;
+    if (used + pw + plus > inner) break;
+    html += '<span class="chip ' + k + '" style="font-size:' + cs + 'px" data-fit>' + txt + "</span>"; used += pw; if (k === "bad") shownBad++;
+  }
+  if (bad.length - shownBad > 0) html += '<span class="chip bad" style="font-size:' + cs + 'px" data-fit>+' + (bad.length - shownBad) + "</span>";
+  const chips = html ? '<div class="row" style="margin-top:8px">' + html + "</div>" : "";
+  const st = t.stock, sp = st.species + " Species";
+  const stockText = st.species ? pick(12 * s2, inner - 21, false, st.count != null ? st.count + " Livestock · " + sp : sp, st.count != null ? st.count + " Livestock" : sp, sp) : "";
+  const stock = stockText ? '<div class="row" style="margin-top:6px">' + svg("mark", C.teal, 15) + T(stockText, 12 * s2, C.muted, { style: "margin-left:6px" }) + "</div>" : "";
+  let body = "";
+  if (calm) {
+    const nx = t.next, day = nx ? when(nx.date) : "", inn = nx && nx.date > 1 ? " · In " + nx.date + "d" : "";
+    body = '<div style="flex:1;display:flex;flex-direction:column;justify-content:center">'
+      + '<div class="row"><div class="ibg" style="width:18px;height:18px;background:#1F4A3A;color:' + C.green + ';font-size:11px">✓</div>' + T(pick(12.5 * s2, inner - 25, true, "Nothing Due Today", "Nothing Due", "All Done"), 12.5 * s2, C.green, { med: true, style: "margin-left:7px" }) + "</div>"
+      + (nx ? '<div class="row card" style="margin-top:8px"><div class="ibg" style="width:30px;height:30px">' + svg(nx.kind, C.teal, 17) + '</div><div class="grow" style="margin-left:10px">' + T(nx.what, 14 * Math.min(s, 1.2), C.white, { med: true, two: true }) + T(pick(12 * s2, inner - 58, false, "Next · " + day + inn, "Next · " + day, day), 12 * s2, C.teal) + "</div></div>" : "")
+      + "</div>";
+    const need = 22 + 42 * s + (chips ? 28 : 0) + 22 + (nx ? 60 * s : 0) + 22;
+    body += need <= h ? stock : "";
+  } else {
+    const rowH = 41 * s2, room = h - 22 - 42 * s - (chips ? 28 : 0) - (!pro ? 20 : 0);
+    let fit = Math.max(1, Math.floor(room / rowH)); if (rows.length > fit && pro) fit = Math.max(1, Math.floor((room - 20) / rowH));
+    const n = Math.min(fit, rows.length), ts = 13 * s2, icons = inner >= 140, rr = inner - (icons ? 34 : 0) - (pro ? 28 : 0);
+    body = '<div style="flex:1;margin-top:3px;overflow:hidden">' + rows.slice(0, n).map((r, i) => {
+      const title = pick(ts, rr, true, r.title, r.name, r.short), tail = r.late > 0 ? r.late + "d Late" : r.open ? "Tap To Open" : "Due Today";
+      return '<div class="row" style="min-height:40px">' + (icons ? '<div class="ibg" style="width:25px;height:25px">' + svg(r.kind, C.teal, 15) + '</div>' : "") + '<div class="grow" style="margin-left:' + (icons ? 9 : 0) + 'px">' + T(title, sizeToFit(title, ts, 11, rr, true), C.white, { med: true }) + T(tail, 11.5, r.late >= 7 ? C.red : r.late > 0 ? C.amber : C.muted) + "</div>" + (pro ? '<div class="ring" style="width:22px;height:22px;margin-left:6px"></div>' : "") + "</div>" + (i < n - 1 ? '<div class="div" style="margin-left:34px"></div>' : "");
+    }).join("") + "</div>";
+    const fs = 11.5 * s2;
+    body += !pro ? T(pick(fs, inner, false, "Tick These Off With Siphon Pro", "Tick Off With Siphon Pro", "Siphon Pro"), fs, C.amber, { style: "margin-top:4px" }) : rows.length > n ? T("+" + (rows.length - n) + " More · Open Siphon", fs, C.muted, { style: "margin-top:4px" }) : "";
+  }
+  return '<div class="w" style="width:' + w + "px;height:" + h + 'px;padding:12px 12px 10px 14px">' + head(t.name, t.short, fact, fc, s, inner) + chips + body + "</div>";
+}
+
+function water(t, rows, w, h, pro) {
+  const s = scale(w, h, 180, 170), s2 = Math.min(s, 1.15), inner = w - 26;
+  const due = rows.some((r) => r.kind === "test") ? " · Test Due" : "";
+  const sub = t.lastTest == null ? (due ? "Test Due" : "No Tests Yet") : pick(12 * s2, inner - 42, false, "Tested Dec " + (23 + t.lastTest) + " · " + ago(-t.lastTest) + due, "Tested " + ago(-t.lastTest) + due, due ? "Test Due · " + ago(-t.lastTest) : "Tested " + ago(-t.lastTest), due ? "Test Due" : ago(-t.lastTest));
+  const subH = sub.replace("Test Due", '<span style="color:' + C.amber + '">Test Due</span>');
+  let body = "";
+  if (!t.tests.length) {
+    body = '<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center"><div class="ibg" style="width:38px;height:38px">' + svg("test", C.teal, 21) + "</div>"
+      + T("No Tests Yet", 15 * s2, C.white, { med: true, style: "margin-top:7px" }) + '<div class="btn" data-fit style="font-size:' + 13 * s2 + 'px">' + pick(13 * s2, inner - 32, true, "Log First Test", "Log A Test", "Log Test") + "</div></div>";
+  } else {
+    const vals = [...t.tests.filter((x) => x.out === "hi" || x.out === "lo"), ...t.tests.filter((x) => !(x.out === "hi" || x.out === "lo"))];
+    const cols = w >= 300 ? 4 : w >= 200 ? 3 : 2, avail = Math.round(h - 22 - 38 * s - 11 - 19), warnN = t.warn.length;
+    const minWarn = warnN > 0 ? 1 : 0, rowFull = Math.round(64 * s2), rowSmall = Math.round(50 * s2), needRows = Math.ceil(vals.length / cols);
+    const compact = avail - minWarn * 22 < rowFull || (needRows * rowFull > avail - minWarn * 22 && needRows * rowSmall <= avail - minWarn * 22);
+    const rowH = compact ? rowSmall : rowFull;
+    const gridRows = Math.max(1, Math.min(needRows, Math.floor((avail - minWarn * 22) / rowH)));
+    const warnShown = Math.min(warnN, Math.min(3, Math.max(minWarn, Math.floor((avail - gridRows * rowH) / 22))));
+    const cells = Math.min(vals.length, gridRows * cols), room = (inner + 6) / cols - 21;
+    let grid = "";
+    for (let r = 0; r < gridRows; r++) {
+      grid += '<div class="row">';
+      for (let c = 0; c < cols; c++) {
+        const x = vals[r * cols + c];
+        if (r * cols + c >= cells || !x) { grid += '<div class="cell" style="visibility:hidden"></div>'; continue; }
+        const bad = x.out === "hi" || x.out === "lo", unit = x.unit && (x.unit[0] === "°" || !x.range) ? x.unit : "";
+        const vtxt = x.v + unit + (bad ? (x.out === "hi" ? " ↑" : " ↓") : "");
+        grid += '<div class="cell' + (bad ? " bad" : "") + '">' + T(x.name, 10.5 * s2, C.muted) + T(x.v + (unit ? '<span style="font-size:.62em;color:' + C.muted + '">' + unit + "</span>" : "") + (bad ? (x.out === "hi" ? " ↑" : " ↓") : ""), sizeToFit(vtxt, 17 * s, 12, room, true), x.out == null ? C.white : bad ? C.red : C.green, { med: true })
+          + (compact ? "" : T(pick(10 * s2, room, false, x.range || "No Target", (x.range || "").replace(/ /g, ""), x.unit ? (x.range || "").replace(x.unit, "").replace(/ /g, "") : ""), 10 * s2, C.dim)) + "</div>";
+      }
+      grid += "</div>";
+    }
+    let used = gridRows * rowH + warnShown * 22, notes = "";
+    for (const x of t.warn.slice(0, warnShown)) notes += '<div class="row" style="padding:3px 0">' + svg(x.kind, C.amber, 15) + T(x.text, 12.5, C.amber, { med: true, style: "margin-left:7px" }) + "</div>";
+    let insShown = 0;
+    if (pro) for (const x of t.insights) { if (used + 38 > avail) break; notes += '<div class="row" style="padding:3px 0">' + svg("bulb", C.teal, 15) + '<div class="grow" style="margin-left:7px">' + T(pick(12.5, inner - 22, true, x.title, x.titleShort), 12.5, C.white, { med: true }) + T(pick(11, inner - 22, false, x.sub, x.subShort), 11, C.muted) + "</div></div>"; used += 38; insShown++; }
+    const fs = 11.5 * s2, hidden = vals.length - cells, hiddenNotes = warnN - warnShown + (pro ? t.insights.length - insShown : 0);
+    let foot;
+    if (!pro) foot = t.insightN ? pick(fs, inner, false, t.insightN + " Water Insight" + (t.insightN > 1 ? "s" : "") + " With Siphon Pro", t.insightN + " Insight" + (t.insightN > 1 ? "s" : "") + " With Siphon Pro", "Insights: Siphon Pro") : pick(fs, inner, false, "Water Insights With Siphon Pro", "Insights With Siphon Pro", "Siphon Pro");
+    else if (hidden > 0 || hiddenNotes > 0) { const more = hidden > 0 ? "+" + hidden + " More Value" + (hidden > 1 ? "s" : "") : "+" + hiddenNotes + " More"; foot = pick(fs, inner, false, more + " · Open Siphon", more, "+" + (hidden || hiddenNotes)); }
+    else foot = used > avail ? "" : "Log A Test ›";
+    body = '<div style="margin:7px -3px 0">' + grid + '</div><div style="margin-top:4px">' + notes + '</div><div style="flex:1"></div>' + (foot ? T(foot, fs, pro ? C.muted : C.amber, { style: "margin-top:4px" }) : "");
+  }
+  return '<div class="w" style="width:' + w + "px;height:" + h + 'px;padding:12px 12px 10px 14px">' + head(t.name, t.short, subH, C.muted, s, inner) + body + "</div>";
+}
+
+// any line marked data-fit that is wider than its box (or a two-line text over two lines) is reported, and any widget
+// whose content runs past its bottom edge
+function check() {
+  const bad = [];
+  const name = (el) => { const n = el.closest("[data-name]"); return n ? n.dataset.name : "?"; };
+  for (const el of document.querySelectorAll("[data-fit],[data-two]")) {
+    const two = el.hasAttribute("data-two");
+    const over = two ? el.scrollHeight > el.clientHeight + 1 : el.scrollWidth > el.clientWidth + 1;
+    if (over) bad.push(name(el) + ": cut \"" + el.textContent + "\"");
+  }
+  for (const w of document.querySelectorAll(".w")) {
+    const box = w.getBoundingClientRect();
+    for (const el of w.querySelectorAll(".t, .chip, .btn")) { if (el.closest("[data-scroll]")) continue; const r = el.getBoundingClientRect(); if (r.height && (r.bottom > box.bottom - 4 || r.right > box.right - 4)) bad.push(name(w) + ": outside the card \"" + el.textContent + "\""); }
+  }
+  return bad;
+}
+`;
 
 const css = `
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: Inter, Roboto, sans-serif; background: transparent; -webkit-font-smoothing: antialiased; }
-.w { background: ${C.bg}; border-radius: 22px; color: #fff; overflow: hidden; display: flex; flex-direction: column; }
+body { font-family: Inter, Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+.w > * { flex-shrink: 0; } /* Android's LinearLayout never squeezes a line: content that doesn't fit runs past the edge (the check catches it) */
+.w { background: rgba(15,30,38,.92); border-radius: 22px; color: #fff; overflow: hidden; display: flex; flex-direction: column; flex: none; }
+.t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
+[data-two] { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .med { font-weight: 500; }
 .row { display: flex; align-items: center; }
+.shrinkrow { display: flex; align-items: baseline; max-width: 100%; }
 .grow { flex: 1; min-width: 0; }
-.ell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .badge { border-radius: 50%; background: linear-gradient(135deg, #5FE0D0, #127A84); display: flex; align-items: center; justify-content: center; flex: none; }
 .ibg { border-radius: 50%; background: #1E3D47; display: flex; align-items: center; justify-content: center; flex: none; }
-.ring { border-radius: 50%; border: 2px solid #5FA8A0; flex: none; display: flex; align-items: center; justify-content: center; font-size: 14px; }
-.done { background: #3DBE85; border: none; }
-.arm { background: #E9A23B; border: none; }
+.ring { border-radius: 50%; border: 2px solid #5FA8A0; flex: none; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #fff; }
+.ring.done { background: #3DBE85; border: none; } .ring.arm { background: #E9A23B; border: none; }
 .div { height: 1px; background: rgba(255,255,255,.10); }
-.chip { border-radius: 99px; padding: 3px 8px; font-size: 11.5px; font-weight: 500; margin-right: 5px; white-space: nowrap; }
+.chip { border-radius: 99px; padding: 3px 8px; font-weight: 500; margin-right: 5px; white-space: nowrap; overflow: hidden; }
+.chip.bad { background: rgba(255,138,122,.2); color: #FF8A7A; } .chip.ok { background: rgba(61,190,133,.15); color: #5FD39B; }
+.pill { border-radius: 99px; padding: 4px 9px; font-size: 11.5px; font-weight: 500; color: #F2B14C; background: rgba(242,177,76,.12); border: 1px solid rgba(242,177,76,.6); flex: none; }
+.btn { margin-top: 9px; border-radius: 99px; padding: 7px 16px; background: #6FD3C5; color: #0F1E26; font-weight: 500; white-space: nowrap; overflow: hidden; max-width: 100%; }
+.card { background: rgba(255,255,255,.08); border-radius: 12px; padding: 8px 9px; }
 .cell { flex: 1; margin: 3px; border-radius: 12px; background: rgba(255,255,255,.08); padding: 5px 6px 6px 9px; min-width: 0; }
 .cell.bad { background: rgba(255,138,122,.12); border: 1px solid rgba(255,138,122,.4); }
+.stage { display: flex; flex-wrap: wrap; gap: 16px; padding: 18px; align-items: flex-start; }
+.light { background: linear-gradient(135deg,#f6efe2,#cfe3ea); } .dark { background: linear-gradient(135deg,#0b0f14,#283a2e); }
+h3 { font: 600 14px Inter; width: 100%; color: #345; } .dark h3 { color: #9ab; }
 `;
-
-const head = (name, sub, badge = 34) => `<div class="row"><div class="grow"><div class="med ell" style="font-size:16px">${name}</div><div class="ell" style="font-size:12px;color:${C.muted}">${sub}</div></div><div class="badge" style="width:${badge}px;height:${badge}px;margin-left:8px">${svg("mark_white", "#fff", Math.round(badge * 0.62))}</div></div>`;
-
-const today = () => {
-  const rows = [
-    ["wc", "30% Water Change", "Blue Dreams", `<span style="color:${C.amber}" class="med"> · 3d Overdue</span>`, ""],
-    ["feed", "Feed Bloodworms", "Community 40", "", "arm"],
-    ["gear", "Clean Canister Filter", "Shrimp Rack", "", "done"],
-  ];
-  return `<div class="w" id="today" style="width:260px;height:180px;padding:14px 14px 12px 16px">
-    <div class="row"><div class="grow"><div class="med" style="font-size:20px">Today</div><div style="font-size:13px;color:${C.muted}">Wed, Dec 23 · <span style="color:${C.teal}">2 Due · 1 Done</span></div></div><div class="badge" style="width:44px;height:44px">${svg("mark_white", "#fff", 28)}</div></div>
-    <div style="margin-top:4px">${rows.map(([k, t, s, late, st], i) => `<div class="row" style="height:${i < 2 ? 37 : 36}px"><div class="ibg" style="width:30px;height:30px">${svg(k, C.teal, 18)}</div><div class="grow" style="margin-left:11px"><div class="med ell" style="font-size:14px;color:${st === "done" ? C.dim : "#fff"}">${t}</div><div class="ell" style="font-size:11.5px;color:${st === "done" ? C.green : st === "arm" ? C.amber : C.muted}">${st === "done" ? "Logged · Tap To Undo" : st === "arm" ? "Tap Again To Log" : s}${late}</div></div><div class="ring ${st}" style="width:25px;height:25px">${st === "done" ? "✓" : ""}</div></div>${i < 2 ? `<div class="div" style="margin-left:41px"></div>` : ""}`).join("")}</div></div>`;
-};
-
-const nextup = () => `<div class="w" id="nextup" style="width:84px;height:84px;padding:8px;align-items:center;justify-content:center;text-align:center">
-  <div class="ibg" style="width:40px;height:40px">${svg("wc", C.teal, 22)}</div>
-  <div class="med ell" style="font-size:12px;margin-top:5px;max-width:68px">Blue Dreams</div>
-  <div class="ell" style="font-size:10.5px;color:${C.amber}">3d Overdue</div></div>`;
-
-const nextupWide = () => `<div class="w" id="nextupwide" style="width:190px;height:76px;padding:8px 12px;flex-direction:row;align-items:center">
-  <div class="ibg" style="width:36px;height:36px">${svg("wc", C.teal, 20)}</div>
-  <div class="grow" style="margin-left:10px"><div class="med ell" style="font-size:11px;color:${C.teal}">Next Up · +2</div><div class="med ell" style="font-size:14.5px">30% Water Change</div><div class="ell" style="font-size:12.5px;color:${C.muted}">Blue Dreams · <span style="color:${C.amber}">3d Overdue</span></div></div>
-  <div class="ring" style="width:26px;height:26px;margin-left:8px"></div></div>`;
-
-const tank = () => {
-  const rows = [["wc", "30% Water Change", `<span style="color:${C.amber}"> · 3d</span>`], ["dose", "Dose Easy Green · 2 ml", ""]];
-  return `<div class="w" id="tank" style="width:170px;height:170px;padding:12px 12px 10px 14px">
-    ${head("Blue Dreams", `WC <span style="color:${C.amber}">3d Overdue</span> · Last 10d Ago`)}
-    <div class="row" style="margin-top:7px"><span class="chip" style="background:rgba(255,138,122,.2);color:${C.red}">pH 8.4 ↑</span><span class="chip" style="background:rgba(255,138,122,.2);color:${C.red}">+1</span></div>
-    <div style="margin-top:3px">${rows.map(([k, t, late], i) => `<div class="row" style="height:38px"><div class="ibg" style="width:26px;height:26px">${svg(k, C.teal, 15)}</div><div class="med grow" style="font-size:13px;line-height:1.15;margin-left:9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${t}${late}</div><div class="ring" style="width:23px;height:23px;margin-left:8px"></div></div>${i < rows.length - 1 ? `<div class="div" style="margin-left:35px"></div>` : ""}`).join("")}</div></div>`;
-};
-
-const water = () => {
-  const cells = [["pH", "8.4", "", "6.5–7.8", "hi"], ["Nitrate", "40", "ppm", "≤ 20 ppm", "hi"], ["Ammonia", "0", "ppm", "≤ 0.25 ppm", ""], ["Temp", "77", "°F", "74–80°F", ""], ["KH", "3", "dKH", "3–8 dKH", ""], ["GH", "8", "dGH", "4–12 dGH", ""]];
-  const cell = ([n, v, u, r, o]) => `<div class="cell ${o ? "bad" : ""}"><div class="ell" style="font-size:10.5px;color:${C.muted}">${n}</div><div class="med ell" style="font-size:17px;color:${o ? C.red : C.green}">${v}<span style="font-size:10.5px;color:${C.muted}">${u && u[0] === "°" ? u : ""}</span>${o ? (o === "hi" ? " ↑" : " ↓") : ""}</div><div class="ell" style="font-size:10px;color:${C.dim}">${r}</div></div>`;
-  return `<div class="w" id="water" style="width:260px;height:222px;padding:12px 12px 10px 14px">
-    ${head("Blue Dreams", `Tested Dec 21 · 2d Ago · <span style="color:${C.amber}">Test Due</span>`)}
-    <div style="margin:7px -3px 0">${[0, 3].map((s) => `<div class="row">${cells.slice(s, s + 3).map(cell).join("")}</div>`).join("")}</div>
-    <div style="margin-top:4px">${[["fall", "KH Falling"]].map(([i, t]) => `<div class="row" style="padding:3px 0">${svg(i, C.amber, 15)}<div class="med ell" style="font-size:12.5px;color:${C.amber};margin-left:7px">${t}</div></div>`).join("")}</div></div>`;
-};
 
 (async () => {
   const sheet = process.argv.includes("--sheet") ? process.argv[process.argv.indexOf("--sheet") + 1] : null;
   const browser = await chromium.launch();
-  const page = await browser.newPage({ deviceScaleFactor: 3, viewport: { width: 900, height: 700 } });
-  const all = [today(), nextup(), nextupWide(), tank(), water()];
-  await page.setContent(`<style>${css} .stage{display:flex;flex-wrap:wrap;gap:20px;padding:20px;align-items:flex-start}</style><div class="stage">${all.join("")}</div>`);
+  const page = await browser.newPage({ deviceScaleFactor: sheet ? 2 : 3, viewport: { width: 1300, height: 900 } });
+  await page.setContent(`<style>${css}</style><div id="root"></div>`);
+  await page.evaluate(([icons, js]) => { window.ICONS = icons; (0, eval)(js); }, [ICONS, page_js]);
   await page.evaluate(() => document.fonts.ready);
+  const data = { ROWS, TANKS };
+  // the picker previews (Samsung 4x5 sizes)
+  const previews = await page.evaluate(({ ROWS, TANKS }) => ({
+    today: today([{ ...ROWS[1] }, { ...ROWS[2], state: "arm" }, { ...ROWS[3], state: "done" }], 276, 196),
+    nextup: nextUp(ROWS[0], "due", 84, 96, true),
+    tank: tank(TANKS.bd, [ROWS[1], ROWS[3]], 180, 196, true),
+    water: water(TANKS.bd, [], 276, 196, true),
+  }), data);
   const out = path.join(RES, "drawable-nodpi");
   fs.mkdirSync(out, { recursive: true });
-  for (const [id, file] of [["today", "widget_preview_today"], ["nextup", "widget_preview_nextup"], ["tank", "widget_preview_tank"], ["water", "widget_preview_water"]]) {
-    await page.locator(`#${id}`).screenshot({ path: path.join(out, `${file}.png`), omitBackground: true });
-    console.log(`wrote ${file}.png`);
+  for (const [id, html] of Object.entries(previews)) {
+    await page.evaluate((h) => { document.getElementById("root").innerHTML = '<div class="stage" style="background:transparent"><div id="pv">' + h + "</div></div>"; }, html);
+    await page.locator("#pv > .w").screenshot({ path: path.join(out, `widget_preview_${id}.png`), omitBackground: true });
+    console.log(`wrote widget_preview_${id}.png`);
   }
   if (sheet) {
-    await page.setContent(`<style>${css} .stage{display:flex;flex-wrap:wrap;gap:18px;padding:22px;align-items:flex-start;width:900px} .light{background:linear-gradient(135deg,#f6efe2,#cfe3ea)} .dark{background:linear-gradient(135deg,#0b0f14,#283a2e)}</style><div class="stage light">${all.join("").replace(/id="/g, 'data-x="')}</div><div class="stage dark">${all.join("").replace(/id="/g, 'data-y="')}</div>`);
+    const problems = await page.evaluate(({ ROWS, TANKS, GRIDS }) => {
+      let html = "";
+      for (const bg of ["light", "dark"]) for (const [g, sz] of Object.entries(GRIDS)) {
+        const S = (k) => sz[k];
+        const cells = [
+          ["Next Up 1x1 · 11d late", nextUp(ROWS[0], "due", ...S("1x1"), true)],
+          ["Next Up 1x1 · due today", nextUp(ROWS[2], "due", ...S("1x1"), true)],
+          ["Next Up 1x1 · caught up", nextUp(null, "caught", ...S("1x1"), true)],
+          ["Next Up 2x1 · Pro", nextUp(ROWS[0], "due", ...S("2x1"), true)],
+          ["Next Up 2x1 · Free", nextUp(ROWS[2], "due", ...S("2x1"), false)],
+          ["Today 3x2", today(ROWS.slice(1), ...S("3x2"))],
+          ["Tank 2x2 · nothing due", tank(TANKS.ar, [], ...S("2x2"), true)],
+          ["Tank 2x2 · tasks", tank(TANKS.bd, [ROWS[1], ROWS[3]], ...S("2x2"), true)],
+          ["Tank 2x2 · Free", tank(TANKS.bd, [ROWS[1], ROWS[3]], ...S("2x2"), false)],
+          ["Water 2x2 · no tests", water(TANKS.du, [], ...S("2x2"), true)],
+          ["Water 2x2", water(TANKS.bd, [], ...S("2x2"), true)],
+          ["Water 3x2 · Free", water(TANKS.bd, [ROWS[0]], ...S("3x2"), false)],
+          ["Water 3x2 · Pro", water(TANKS.ar, [], ...S("3x2"), true)],
+        ];
+        html += '<div class="stage ' + bg + '"><h3>' + g + "</h3>" + cells.map(([n, c]) => '<div data-name="' + g + " · " + n + '">' + c + "</div>").join("") + "</div>";
+      }
+      document.getElementById("root").innerHTML = html;
+      return check();
+    }, { ...data, GRIDS });
     await page.screenshot({ path: sheet, fullPage: true });
     console.log(`wrote ${sheet}`);
+    if (problems.length) { console.log("TEXT THAT DOESN'T FIT:\n" + [...new Set(problems)].join("\n")); process.exitCode = 1; }
+    else console.log("every line fits whole at every size");
   }
   await browser.close();
 })().catch((e) => { console.error(e); process.exit(1); });
