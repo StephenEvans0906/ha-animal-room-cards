@@ -1,0 +1,23 @@
+# Time Estimates: Quoted vs Actual
+
+Every job gets an estimate when it starts. Log it here when it ends and use the ratios to calibrate.
+Times are UTC. "Ratio" = actual / quoted midpoint (under 1 = I overestimated).
+
+| Date | Job | Started | Quoted | Actual | Ratio | Note |
+|---|---|---|---|---|---|---|
+| 2026-12-23 | Pre-launch audit (helper) | 14:32 | ~1h15m (push ~15:45) | 1h01m (15:33) | 0.8 | two full test runs of ~45 min each dominated |
+| 2026-12-23 | App design review (docs + mockups) | 15:26 | 2h-2h30m | 13m | 0.1 | docs/mockups only, no CI; I quoted human time |
+| 2026-12-23 | Plant Guide | 15:27 | "within the hour or so" (~1h) | 46m (16:13) | 0.8 | |
+| 2026-12-23 | Check Before You Buy | 15:25 | ~1h | 1h26m (16:51) | 1.4 | review fixes + full suite before push |
+| 2026-12-23 | Smart Reminders | 15:25 | ~1h | 1h35m (17:00) | 1.6 | rebases after others landed |
+| 2026-12-23 | First Five Minutes | 15:25 | ~1h | 1h50m (17:15) | 1.8 | broken node_modules symlink cost a test run |
+| 2026-12-23 | Wording Sweep | 15:37 | (not quoted) | 2h10m (17:47) | – | touched every file; waited on others for final pass |
+| 2026-12-23 | Redesign B to main | 15:52 | 2-3h, then at 16:30 "~1h" | 1h41m (17:33) | 0.67 / 1.6 | first quote too high, second too low: ignored CI reruns (~15 min each) |
+| 2026-12-23 | Combined build (from 17:03 "45-60 min") | 17:03 | 45-60m | pending | | |
+
+## Calibration so far
+- Docs-only or mockup jobs: ~15 minutes. Don't quote human time.
+- A feature helper that writes code + tests and pushes to main: ~1h30m (range 45m-1h50m), longer when several helpers rebase over each other.
+- Every CI test run on GitHub: ~15 minutes. A failed run costs a fix plus another ~15 minutes; assume at least one rerun on big changes.
+- APK build + emulator check: ~15 minutes.
+- Integration after several helpers (merge, rebase, final tests): add ~30-45 minutes.
