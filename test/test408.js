@@ -31,6 +31,26 @@ const { boot, tick, J, leaks, SECRET } = require("./problems-rig.js");
   const body = decodeURIComponent(b.w.__mail.split("body=")[1]);
   assert.ok(/Recent problems on this phone/.test(body) && /Couldn't save/.test(body) && /Couldn't Read That File/.test(body), body);
   assert.deepStrictEqual(leaks(body), []);
+  // the Play review block's fallback (no problems.js: an older shell or test rig): app.js's own 20-entry log still
+  // works, keeps its key, and an uncaught error there counts as a crash; with problems.js the log answers instead
+  const iso = (ms) => new Date(ms).toISOString().slice(0, 16).replace("T", " ");
+  const c = await boot({ noProblems: true, ls: { "fishroom/problems": J([{ t: iso(Date.now() - 2 * 86400000), m: "Error: x is not defined (app.js:1)" }]) } });
+  await tick(300);
+  assert.strictEqual(c.w.SiphonProblems, undefined, "no problems.js here");
+  assert.ok(c.w.localStorage.getItem("fishroom/problems"), "the old log is kept without problems.js");
+  assert.strictEqual(c.w.SiphonReview.context().crashed, true, "fallback: an old-log error 2 days ago counts");
+  c.w.dispatchEvent(new c.w.ErrorEvent("error", { message: "boom", error: new c.w.Error("boom") }));
+  assert.ok(/boom/.test(c.w.localStorage.getItem("fishroom/problems")), "fallback: new errors still land in the old log");
+  const e = await boot({ noProblems: true, ls: { "fishroom/problems": J([{ t: iso(Date.now() - 86400000), m: "⚠️ Enter An Amount" }]) } });
+  await tick(300);
+  assert.strictEqual(e.w.SiphonReview.context().crashed, false, "fallback: a ⚠️ message is no crash");
+  // with problems.js: an uncaught error now counts through crashedSince
+  const f = await boot();
+  await tick(300);
+  assert.strictEqual(f.w.SiphonReview.context().crashed, false, "nothing yet");
+  f.w.dispatchEvent(new f.w.ErrorEvent("error", { message: "Failed at app.js:9", error: new f.w.Error("Failed at app.js:9") }));
+  assert.strictEqual(f.w.SiphonProblems.crashedSince(Date.now() - 60000), true);
+  assert.strictEqual(f.w.SiphonReview.context().crashed, true, "with problems.js: an uncaught error counts");
   console.log("test408 ok");
   process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

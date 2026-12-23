@@ -26,7 +26,7 @@ function sampleLists() {
   return { tanks, log, supplies };
 }
 
-async function boot({ files = {}, data = true, build = { number: 412, commit: "abc1234def", date: "2026-12-23" }, plugin = true, alive = false, ls = {}, crash = null, tipsSeen = true, extra = {}, email } = {}) {
+async function boot({ files = {}, data = true, build = { number: 412, commit: "abc1234def", date: "2026-12-23" }, plugin = true, alive = false, ls = {}, crash = null, tipsSeen = true, extra = {}, email, noProblems = false } = {}) {
   const calls = [];
   if (data) { const l = sampleLists(); for (const k of Object.keys(l)) if (!(`fishroom/${k}.json` in files)) files[`fishroom/${k}.json`] = J(l[k]); }
   for (const k of ["tanks", "log", "deleted", "supplies"]) if (!(`fishroom/${k}.json` in files)) files[`fishroom/${k}.json`] = "[]";
@@ -70,7 +70,7 @@ async function boot({ files = {}, data = true, build = { number: 412, commit: "a
   w.SIPHON_FEEDBACK_EMAIL = email !== undefined ? email : (/SIPHON_FEEDBACK_EMAIL = "([^"]*)"/.exec(read("app/www/index.html")) || [])[1];
   const errors = [];
   w.addEventListener("error", (e) => errors.push(e.message));
-  for (const f of ["cards/shared.js", "cards/animal-room-cards.js", "app/www/species-data.js", "app/www/species.js", "app/www/store.js", "app/www/fishlogic.js", "app/www/localhass.js", "app/www/haauth.js", "app/www/sync.js", "app/www/problems.js", "app/www/app.js"]) w.eval(read(f));
+  for (const f of ["cards/shared.js", "cards/animal-room-cards.js", "app/www/species-data.js", "app/www/species.js", "app/www/store.js", "app/www/fishlogic.js", "app/www/localhass.js", "app/www/haauth.js", "app/www/sync.js", ...(noProblems ? [] : ["app/www/problems.js"]), "app/www/app.js"]) w.eval(read(f));
   await tick(300);
   const $ = (id) => w.document.getElementById(id);
   const log = () => { const t = files["problems/log.json"]; return t ? JSON.parse(t).entries : []; };
