@@ -44,6 +44,7 @@ billing system) collects needn't be declared.
 | Cloud Backup (Pro): nightly and after changes, to Google Drive or a folder | Only to the one file or folder the user picks in Android's own picker (Storage Access Framework: `ACTION_CREATE_DOCUMENT` / `ACTION_OPEN_DOCUMENT` / `ACTION_OPEN_DOCUMENT_TREE`, with a persisted URI permission). No Google sign-in, no Drive API, no network code of Siphon's own; if the place is Google Drive, Drive's app uploads it to the user's own account | No. The user chooses the destination and the developer never receives it; Google's help says an app that lets users save to their own cloud storage and never itself collects the data needn't declare it | `SiphonBackupPlugin.java:38,65`, `SiphonBackupCore.java:43-49,425-447`, `app/www/drivebackup.js`; staged copy and folder permission excluded from Android backup (`data_extraction_rules.xml`) |
 | Copy text | Clipboard on the phone | No | `app.js:528` |
 | Send Feedback | Opens the user's own email app (`mailto:`) with a draft the user can read and edit; nothing is sent unless they send it | No (user-initiated) | `app.js:752-770` |
+| Report A Problem (problem log, crash note) | Nothing by itself. Errors are kept in a 200-entry log in the app's own files (`files/problems/log.json`), scrubbed of tank names, notes, livestock and values before they are kept; a Java crash writes `files/problems/crash.json` on the phone. A report leaves only when the person taps Email (their own email app opens a draft they read and send), Share (Android's share sheet) or Copy Details, after seeing exactly what goes. Not in any backup | No (user-initiated transfer; see section 6) | `app/www/problems.js` (no network code), `SiphonCrash.java`, `SiphonProblemsPlugin.java`, `res/xml/data_extraction_rules.xml` |
 | Privacy Policy button | Opens the website in a browser tab; no data in the URL | No | `app.js:772-776` |
 | Siphon Pro (Play Billing) | The Billing Library asks Google Play on the phone which products the account owns, and buys through Play's own screen. Siphon sends nothing of its own; the yes/no is cached in `localStorage` | No (payment-service exemption; see section 3) | `app/www/billing.js:1-10`, `app.js:56-60` |
 | Play review card (In-App Review, Play builds only) and Settings → About "Rate Siphon On Google Play" | Nothing from Siphon. `com.google.android.play:review:2.0.2` asks the Play Store app on the phone to show its own review card; a review the user writes goes from Play's card to Google Play, never to the developer, and Siphon isn't told whether it showed. The trigger counters (open days, asks) stay in `localStorage` (`siphon/review`). The About row opens the Play listing (`market://`, else the https page; no data in the URL) | No (Google Play is the service; the developer receives nothing). Adds no permission | `SiphonReviewPlugin.java`, `app.js` "Play review" block |
@@ -129,6 +130,24 @@ removing them would risk breaking purchases, so leave them.
 **Checked:** Cloud Backup uses the picker and added no storage permission. **Watch when the rest land:** actionable
 reminders checked too: no `USE_EXACT_ALARM`, no foreground service, `SCHEDULE_EXACT_ALARM` still removed. Share Tank checked: it added no permission.
 Re-run the permission check (checklist C1) after they merge.
+
+## 6. Problem Reports: Evidence That Nothing Is Collected
+
+Added 2026-12-23 (Report A Problem, tests 400-409). **The answer to question 1 stays No.** Google's definition of
+*collect* is data sent off the device by the app; a report is sent by the person, from their own email app or share
+target, after they have seen it, which is the user-initiated transfer Google excludes (like Send Feedback above).
+
+| Claim | Evidence |
+|---|---|
+| The app never sends a report or the log by itself | `app/www/problems.js` has no `fetch`, `XMLHttpRequest`, `sendBeacon`, `WebSocket`, `CapacitorHttp` or outside URL; `SiphonCrash.java`, `SiphonProblemsPlugin.java` and `SiphonApp.java` have no `java.net`, socket or URL code (test409 checks the sources, and counts every request during a whole round: none) |
+| Sending needs a tap, every time | Only the three buttons of the Report A Problem sheet send: ✉️ Email The Report (`ACTION_SEND` with an `ACTION_SENDTO mailto:` selector: the person's email app opens a draft to the support address; nothing goes until they tap Send), 📤 Share… (Android's share sheet) and 📋 Copy Details (clipboard). The crash toast after a crash only opens the form (test403, test405) |
+| The person sees exactly what goes | The sheet shows the full text ("Exactly What Will Be Sent"); the attached `.txt` and the email body are that same text (a very long body is shortened, saying so; the file is whole) (test405) |
+| No user data in it | Every message and stack is scrubbed before it is kept and again when the report is made. It works as an allowlist: a word stays only if Siphon's own texts or common error messages use it, or it is code. It never stays if it is a word from the phone's lists (tank names, livestock, notes, supplies). Quoted text, numbers (values), emails, links and file paths always go, so a name that was typed but never saved can't get through either. Stacks keep code locations only (`app.js:279`, `SiphonWidget.java:55`). The build, Android version and phone model stay. What the person types under What Happened is sent as written, in plain view (test400, test402) |
+| Not tracking | No identifier of the person or the install, no account, no analytics SDK; the log holds time, build, Android version, phone model, message and stack only, and never leaves without the person |
+| Not in backups | Full Backup / Cloud Backup / the weekly automatic backup carry only the lists (test407); Android's own backup and device transfer exclude `files/problems` (`data_extraction_rules.xml`, `backup_rules.xml`) |
+| The person controls it | Phone Data → Report A Problem → 🗑️ Clear Problem Log (tap twice) empties it on the phone; uninstalling removes it |
+
+No new permission: the email draft attaches the report through the existing `FileProvider` (cache only).
 
 ## Sources (Checked 2026-12-23)
 
