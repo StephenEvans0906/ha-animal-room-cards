@@ -8,8 +8,9 @@ Build checked: main at 0113002 (after build 156). Pictures are in `docs/launch/a
   Siphon thought the phone's data looked "damaged" because two lists (supplies and deleted items) don't have a file until
   you add your first supply or delete something. A Pro buyer would have seen "⚠️ Backup Didn't Work: The phone's data
   looks damaged" right after paying, and a lost phone would have meant lost data. Fixed and tested (test431).
-- **The Tank Journal is now cleaner:** no "Born Here 0" style tiles, flat water charts became one compact table, empty
-  sections are left out, the doses table lines up, and fewer pages hold just a photo or two (test430).
+- **The Tank Journal is now cleaner and better ordered:** photos come right after livestock, the cover lists who lives
+  in the tank, planted tanks show their plants, flat water charts became one compact table, empty and filler sections
+  are left out (test430).
 - **The store listing, tester posts and Play Console notes** now mention the Tank Journal and match what's really Free
   and Pro. A few wrong or risky sentences were fixed (see below).
 - **Nothing else blocks launch.** Price ($6.99 one-time), Free = 3 active tanks and "289 species" match the code
@@ -32,18 +33,26 @@ a tank and a water change and reopening, Phone Data showed "Automatic Backup: No
 | Before | After |
 |---|---|
 | ![](audit/journal-cover-before.png) | ![](audit/journal-cover-after.png) |
-| ![](audit/journal-water-before.png) | ![](audit/journal-water-after.png) |
-| ![](audit/journal-doses-before.png) | ![](audit/journal-doses-after.png) |
+| ![](audit/journal-water-before.png) | ![](audit/journal-photos-water-after.png) |
+| ![](audit/journal-calendar-before.png) | ![](audit/journal-water-upkeep-after.png) |
+| ![](audit/journal-photos-before.png) | (Photos now follow Livestock: see the middle "after" page) |
 
-- Tiles with nothing to count ("Born Here 0", "Tests Logged 0") are left out; the rest fill each row evenly.
-- A value that read the same at every test (ammonia 0 all year) is a line in a small table saying "Same Every Test",
-  instead of a flat chart. The Betta Sorority water section went from a page and a half to one page.
-- Sections with nothing in them are left out. A tank with nothing logged gets one line instead of an empty page.
-- Doses And Feeding: the Logged and Last columns no longer touch, and Feeding shows its last date.
-- A photo row that would sit alone on a new page is drawn a bit smaller to stay on the page (photos are still whole,
-  never cropped).
-- All Tanks summary: "Oldest Since Aug 1, 2024" now says "Oldest Started Aug 1, 2024".
-- Samples re-made: `docs/playbook/journal-samples/`.
+- **New order:** Cover, Livestock (with the plant list), Photos, Water, Maintenance, Money, Notes. Photos come early
+  because they're the part people look at first.
+- **Cover:** tiles with nothing to count ("Born Here 0") are left out and the rest fill each row; under them, "Living
+  Here" lists the stock ("11 Ember Tetras · 8 Pygmy Corydoras · …") and "Growing Here" the plants, in the room left.
+- **Plants:** a planted tank's plant list is now in the journal (with the date each was added, when known).
+- **Water:** a value that read the same at every test (ammonia 0 all year) is one line in a table ("Same Every Test")
+  instead of a flat chart. The water change lines are drawn only on the nitrate (and phosphate / TDS) charts, where they
+  explain the line; elsewhere they were clutter. The water change calendar starts at the month of the first water
+  change, not January.
+- **Filler left out:** sections with nothing in them; a "Feeding · 1 Time" row (feedings show from 3 up); a tank with
+  nothing logged gets one line instead of an empty page. A plant trim with no plant named says "All Plants", not
+  "Plants · Plants".
+- **Photos:** the photo already big on the cover isn't repeated; with three photos or fewer the first gets a row of its
+  own; a row that would sit alone on a new page is drawn a bit smaller to stay on the page. Never cropped.
+- Doses And Feeding columns no longer touch; All Tanks says "Oldest Started Aug 1, 2024".
+- Result: Betta Sorority's journal went from 5 pages to 4. Samples re-made: `docs/playbook/journal-samples/`.
 
 ### 3. App screens
 | Before | After |
@@ -55,6 +64,10 @@ a tank and a water change and reopening, Phone Data showed "Automatic Backup: No
   the species' name.
 - The sample tank banner no longer touches the Money tile.
 - Species tips and care cards show ranges with a proper dash ("70–79°F"), like the rest of the app.
+- Names in quotes are capitalized when saved ("R. Macrandra 'mini Butterfly'" → 'Mini Butterfly'); capitals already
+  typed are never lowered (CO2, FX6, ZY-6000BP).
+- Equipment names show capitalized in the tank popup ("Sponge filter" → "Sponge Filter"), and a piece's last-clean
+  record still counts after Edit Tank re-saves the name with capitals.
 - The Siphon Pro sheet now lists "Hide the small Made With Siphon mark on Share Tank pictures" (it was Pro already,
   just not listed).
 
@@ -113,8 +126,8 @@ These are judgment calls. My recommendation is in **bold**.
    entries on it.**
 9. **Reminder wording "Log It And Snooze"**: the notification's buttons are actually "Log It", "In 2 Hours" and
    "Tomorrow". "Snooze" is a fair summary; **leave it** unless you want exact names.
-10. **The Tank Journal cover** keeps some white space under the tiles (sections start on page 2, as decided earlier).
-    **Leave it**; filling it would mean squeezing a section onto the cover.
+10. **The Tank Journal cover** still has some white space on tanks with few animals (the "Living Here" list fills part
+    of it). **Leave it.**
 11. **The "Invert" group label** on the main page (journals already say "Invertebrates"). **Show "Invertebrates" as the
     heading** (display only; stored data unchanged).
 12. **Dark theme only.** There's no light theme. **Fine for launch.**
