@@ -121,8 +121,8 @@
     const last = good ? `Last Backup: ${fmtWhen(good.at)} · ${where}` : "No Backup Yet";
     const base = { folder, where, file, local };
     if (!pro) return { ...base, level: "pro", title: "Cloud Backup Is Paused", detail: `${good ? `${last}. ` : ""}Backing up to ${folder} comes with Siphon Pro. Restoring from it stays free.` };
-    if (st.access === false) return { ...base, level: "warn", title: `⚠️ Siphon Can't Reach The Backup ${file ? "File" : "Folder"}`, detail: `Android no longer lets Siphon write to ${folder}. Choose it again; the backups already there are safe.`, problem: "access", toast: `⚠️ Cloud Backup Stopped: Siphon Lost Access To The Backup ${file ? "File" : "Folder"}. Choose It Again In Backup & Phone Data` };
-    if (st.exists === false) return { ...base, level: "warn", title: `⚠️ The Backup ${file ? "File" : "Folder"} Is Gone`, detail: `${folder} was moved or deleted. Choose a place again.${good ? ` Last backup: ${fmtWhen(good.at)}.` : ""}`, problem: "gone", toast: `⚠️ Cloud Backup Stopped: The Backup ${file ? "File" : "Folder"} Is Gone. Choose Another In Backup & Phone Data` };
+    if (st.access === false) return { ...base, level: "warn", title: `⚠️ Siphon Can't Reach The Backup ${file ? "File" : "Folder"}`, detail: `Android no longer lets Siphon write to ${folder}. Choose it again; the backups already there are safe.`, problem: "access", toast: `⚠️ Cloud Backup Stopped: Siphon lost access to the backup ${file ? "file" : "folder"}. Choose it again in Backup & Phone Data` };
+    if (st.exists === false) return { ...base, level: "warn", title: `⚠️ The Backup ${file ? "File" : "Folder"} Is Gone`, detail: `${folder} was moved or deleted. Choose a place again.${good ? ` Last backup: ${fmtWhen(good.at)}.` : ""}`, problem: "gone", toast: `⚠️ Cloud Backup Stopped: The backup ${file ? "file" : "folder"} is gone. Choose another in Backup & Phone Data` };
     if (st.hold) return { ...base, level: "hold", title: `Waiting: This ${file ? "File" : "Folder"} Has A Backup From Another Phone`, detail: `Restore from it below, or tap Back Up Now to start backing up this phone there${file ? " (this replaces what the file holds now)" : ""}. Nothing is written until then.` };
     const f = failedTries(st.runs);
     const t = tries(st.runs);
@@ -311,8 +311,8 @@
           if (pp && pp.ok && Array.isArray(pp.photos)) { parsed.photos = (parsed.photos || []).concat(pp.photos); break; }
           bad++;
         }
-        if (bad && bad === ph.length) parsed.photoNote = "⚠️ The Photo Copy Couldn't Be Read. You Can Still Restore Your Tanks And Log.";
-        else if (bad) parsed.photoNote = "⚠️ The Newest Photo Copy Couldn't Be Read, So An Older One Is Used.";
+        if (bad && bad === ph.length) parsed.photoNote = "⚠️ The photo copy couldn't be read. You can still restore your tanks and log.";
+        else if (bad) parsed.photoNote = "⚠️ The newest photo copy couldn't be read, so an older one is used.";
       }
       parsed.folderCopy = { name, at: (parseName(name) || {}).at || null, file: isFile() };
       return parsed;

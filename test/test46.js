@@ -30,7 +30,7 @@ const ownerFile = (files) => Object.keys(files).find((k) => k.endsWith("owner.js
   tap(a, 6); await tick(); assert.ok(hidden(a.$("hacard")), "six taps do nothing");
   tap(a, 1); await tick();
   assert.ok(!hidden(a.$("hacard")), "the seventh shows the Home Assistant link (no password: signing in needs the owner's own login)");
-  assert.ok(/Home Assistant Link Shown/.test(a.$("msg").textContent)); assert.strictEqual(a.$("imp_title").textContent, "Import From Home Assistant");
+  assert.ok(/Home Assistant link shown/.test(a.$("msg").textContent)); assert.strictEqual(a.$("imp_title").textContent, "Import From Home Assistant");
   assert.ok(files[ownerFile(files)], "remembered on the phone");
   // still unlocked after closing and opening the app
   a = await boot(files);

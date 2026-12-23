@@ -38,7 +38,7 @@ const planOf = async (sheet, answers = {}, ctx = {}) => { const an = I.analyze(s
     const an = I.analyze(sh);
     const qs = I.questions(an, an.mapping, {}, { rows: sh.rows, fileName: "40 Breeder.csv", tanks: [] });
     const tq = qs.find((q) => q.kind === "tank");
-    assert.ok(tq && tq.label === "Which Tank Is This File For?" && tq.value === "40 Breeder", JSON.stringify(qs));
+    assert.ok(tq && tq.label === "Which tank is this file for?" && tq.value === "40 Breeder", JSON.stringify(qs));
     assert.strictEqual(I.defaultTank("29g-water-log.csv", []), "29g Water");
     assert.strictEqual(I.defaultTank("export.csv", [{ id: "a", name: "Only Tank" }]), "Only Tank", "one tank on the phone: that one");
     assert.strictEqual(I.defaultTank("Planted 29.csv", [{ id: "p", name: "planted 29" }]), "planted 29", "a phone tank of that name");

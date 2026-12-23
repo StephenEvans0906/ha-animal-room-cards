@@ -77,7 +77,7 @@ const calledBilling = (m) => m.calls.filter((c) => c[0] !== "addListener");
     assert.strictEqual(J(buy[1]), J({ productIdentifier: "siphon_pro", productType: "inapp", autoAcknowledgePurchases: false }));
     assert.ok(m.calls.some((c) => c[0] === "acknowledgePurchase" && c[1].purchaseToken === "tok-1"), "acknowledged");
     assert.strictEqual(h.w.SiphonPro.active, true, "Pro on at once");
-    assert.strictEqual(h.toastText(), "⭐ Siphon Pro Unlocked — Thank You!");
+    assert.strictEqual(h.toastText(), "⭐ Siphon Pro unlocked — thank you!");
     assert.ok(!h.sheetOpen() && !h.$("cardview").hasAttribute("inert"), "sheet closed");
     assert.ok(h.$("proget").classList.contains("hidden"), "no Unlock button once owned");
     assert.ok(/unlocked/i.test(h.$("prostatus").textContent), h.$("prostatus").textContent);
@@ -119,7 +119,7 @@ const calledBilling = (m) => m.calls.filter((c) => c[0] !== "addListener");
     h.appL.resume(); await tick(120);
     assert.strictEqual(h.w.SiphonPro.active, true, "unlocked once Play confirms");
     assert.ok(m.calls.some((c) => c[0] === "acknowledgePurchase"), "acknowledged after pending");
-    assert.strictEqual(h.toastText(), "⭐ Siphon Pro Unlocked — Thank You!");
+    assert.strictEqual(h.toastText(), "⭐ Siphon Pro unlocked — thank you!");
   }
   // pending completing while the app is open (transactionUpdated) unlocks too
   {

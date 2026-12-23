@@ -30,7 +30,7 @@
       // Play refunds a purchase that isn't acknowledged within 3 days; a failure here is tried again on the next check
       try { await plugin.acknowledgePurchase({ purchaseToken: t.purchaseToken }); return true; } catch (e) { return false; }
     };
-    const unlocked = () => toast("⭐ Siphon Pro Unlocked — Thank You!");
+    const unlocked = () => toast("⭐ Siphon Pro unlocked — thank you!");
     const pendingMsg = "⏳ Purchase Pending: Siphon Pro Unlocks As Soon As Google Play Confirms The Payment";
 
     // a purchase Play reports (a check, a restore, or a pending one completing while the app runs)
@@ -63,7 +63,7 @@
     }
     const check = (why) => queue(() => checkNow(why));
     const restoreSay = (r) => {
-      if (!r.ok) toast(`⚠️ Couldn't Reach Google Play: ${r.error}. Try Again When You're Online.`);
+      if (!r.ok) toast(`⚠️ Couldn't Reach Google Play: ${r.error}. Try again when you're online.`);
       else if (r.state === "owned") toast("⭐ Siphon Pro Restored");
       else if (r.state === "pending") toast(pendingMsg);
       else toast("No Siphon Pro Purchase Found For This Google Account: Check The Play Store Uses The Account You Bought It With");

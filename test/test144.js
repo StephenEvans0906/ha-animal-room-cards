@@ -29,7 +29,7 @@ const emptyPhone = () => { const f = {}; for (const n of ["tanks", "log", "suppl
     assert.strictEqual($("fbk_restore").textContent, "↩️ Restore From A Backup");
     assert.ok(/Restoring from a backup is free/.test($("fbk_detail").textContent));
     await click("fbk_restore", 200);
-    assert.strictEqual($("fbk_list").querySelector(".fbk-lhead").textContent, "Where Is Your Backup?");
+    assert.strictEqual($("fbk_list").querySelector(".fbk-lhead").textContent, "Where is your backup?");
     await click("fbk_rfolder", 500);
     assert.ok(plugin.calls.includes("pickFolder:true"), "picked to restore from: held");
     const box = $("fbk_list");
@@ -39,7 +39,7 @@ const emptyPhone = () => { const f = {}; for (const n of ["tanks", "log", "suppl
     assert.ok(/^Tue, Dec 22 · 3:14 AM\s*Newest\s*Another Phone$/.test(btns[0].querySelector(".cw").textContent.trim()), btns[0].querySelector(".cw").textContent);
     assert.strictEqual(btns[0].querySelector(".muted").textContent, "4 Tanks · 12 Log Entries");
     assert.strictEqual(btns[1].querySelector(".muted").textContent, "3 Tanks · 9 Log Entries");
-    assert.ok(btns[2].querySelector(".muted").textContent === "⚠️ Damaged: Can't Be Restored. Try An Older Copy." && btns[2].disabled);
+    assert.ok(btns[2].querySelector(".muted").textContent === "⚠️ Damaged: Can't be restored. Try an older copy." && btns[2].disabled);
     assert.strictEqual(box.querySelector(".fbk-lhead").textContent, "Choose A Copy To Restore");
     assert.ok($("fbk_other") && $("fbk_lclose"));
     // tap the newest: the import preview, from the folder, with its photos; focus on its title
@@ -92,7 +92,7 @@ const emptyPhone = () => { const f = {}; for (const n of ["tanks", "log", "suppl
     assert.ok(/⚠️ Couldn't Read Google Drive · Siphon Backups: Network error/.test($("fbk_list").textContent), $("fbk_list").textContent);
     assert.strictEqual(toasts[toasts.length - 1], "⚠️ Couldn't Read The Backup: Network error");
     await click("fbk_other");
-    assert.strictEqual($("fbk_list").querySelector(".fbk-lhead").textContent, "Where Is Your Backup?");
+    assert.strictEqual($("fbk_list").querySelector(".fbk-lhead").textContent, "Where is your backup?");
   }
 
   // ---- one backup file on Google Drive, Pro, a new phone ----
@@ -131,7 +131,7 @@ const emptyPhone = () => { const f = {}; for (const n of ["tanks", "log", "suppl
     await click("dataopen");
     await click("fbk_exist", 500);
     assert.ok(plugin.calls.includes("pickFile:true:true"));
-    assert.ok(/^⏸️ Google Drive · Siphon Backup\.json: A Backup With 5 Tanks And 40 Log Entries\. Restore It, Or Tap Back Up Now To Replace It$/.test(toasts[toasts.length - 1]), toasts[toasts.length - 1]);
+    assert.ok(/^⏸️ Google Drive · Siphon Backup\.json: A backup with 5 Tanks and 40 Log Entries\. Restore it, or tap Back Up Now to replace it$/.test(toasts[toasts.length - 1]), toasts[toasts.length - 1]);
     assert.strictEqual($("fbk_box").dataset.level, "hold");
     assert.strictEqual($("fbk_icon").textContent, "⏸️");
     A.w.SiphonFolder.folder.changed(); await A.fire("pause"); await A.fire("resume"); await tick(300);

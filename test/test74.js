@@ -267,7 +267,7 @@ const reopen = (files) => new Store(memoryBackend(files)).load();
     // B1 text: the review says Home Assistant will be changed
     const { planText } = {};
     const src = read("app/www/app.js");
-    assert.ok(src.includes("Home Assistant Will Be Changed To Match This Phone"));
+    assert.ok(src.includes("Home Assistant will be changed to match this phone"));
     assert.ok(src.includes("Home Assistant Sent Lists Siphon Can't Read: Nothing Changed"));
   }
   console.log("test74 ok");

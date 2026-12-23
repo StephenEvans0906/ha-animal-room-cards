@@ -71,7 +71,7 @@
     if (!sh || sh.classList.contains("hidden")) return;
     const Pr = window.SiphonPro, play = Pr.reason === "play" && !!billing, st = billing ? billing.state : {};
     const say = (id, t) => { $(id).textContent = t; $(id).classList.toggle("hidden", !t); };
-    say("proprice", !play ? "" : st.owned ? "⭐ You Have Siphon Pro. Thank You!" : st.pending ? "⏳ Purchase Pending" : st.price ? `Price: ${st.price}` : st.priceErr ? "" : "Getting The Price From Google Play…");
+    say("proprice", !play ? "" : st.owned ? "⭐ You have Siphon Pro. Thank you!" : st.pending ? "⏳ Purchase Pending" : st.price ? `Price: ${st.price}` : st.priceErr ? "" : "Getting The Price From Google Play…");
     say("pronote", play ? (st.pending && !st.owned ? "Siphon Pro unlocks as soon as Google Play confirms the payment." : !st.owned && !st.price && st.priceErr ? `⚠️ Couldn't Get The Price From Google Play: ${st.priceErr}` : "")
       : Pr.reason === "beta" ? "Siphon Pro is unlocked for every beta tester. Thank you for testing!"
       : Pr.reason === "test" ? (Pr.active ? "This test build already has Siphon Pro. Buying works in the Google Play version." : "You're previewing the free version of this test build: tap Show Pro Again in Backup & Phone Data to turn Pro back on. Buying works in the Google Play version.")
@@ -336,7 +336,7 @@
       const file = /^[\w.-]+\.png$/.test(name || "") ? name : "siphon-tank.png";
       if (mode === "save") {
         const PH = cap.Plugins.SiphonPhotos;
-        if (!PH || !PH.save) throw new Error("This Version Can't Save To Photos. Use Share Instead");
+        if (!PH || !PH.save) throw new Error("This version can't save to the phone's photos. Use Share instead");
         await PH.save({ data: base64, name: file });
         return "Saved To Photos (Pictures/Siphon)";
       }
@@ -352,7 +352,7 @@
       const file = /^[\w.-]+\.pdf$/.test(name || "") ? name : "siphon-journal.pdf";
       if (mode === "save") {
         const PH = cap.Plugins.SiphonPhotos;
-        if (!PH || !PH.save) throw new Error("This Version Can't Save Files. Use Share Instead");
+        if (!PH || !PH.save) throw new Error("This version can't save files. Use Share instead");
         await PH.save({ data: base64, name: file, mime: "application/pdf" });
         return `Saved To Downloads (Siphon/${file})`;
       }
@@ -566,7 +566,7 @@
       // photos live on the phone only (IndexedDB), so they are put back after the lists, and say so if that fails
       let photoNote = "";
       if (photoList.length) {
-        try { if (!(window.ARC && window.ARC.photos && window.ARC.photos.available())) throw new Error("this phone can't keep photos"); const n = await window.ARC.photos.restore(photoList); const big = (window.ARC.photos.lastRestore || {}).tooBig || 0; photoNote = n === 0 && !big ? ` No New Photos (All ${photoList.length} Already Here).` : ` ${plural(n, "photo")} restored.${big ? ` ⚠️ ${big} Photo${big === 1 ? "" : "s"} Too Big To Restore.` : ""}`; }
+        try { if (!(window.ARC && window.ARC.photos && window.ARC.photos.available())) throw new Error("this phone can't keep photos"); const n = await window.ARC.photos.restore(photoList); const big = (window.ARC.photos.lastRestore || {}).tooBig || 0; photoNote = n === 0 && !big ? ` No new photos (all ${photoList.length} already here).` : ` ${plural(n, "photo")} restored.${big ? ` ⚠️ ${big} photo${big === 1 ? "" : "s"} too big to restore.` : ""}`; }
         catch (e) { photoNote = ` ⚠️ Couldn't restore the photos: ${(e && e.message) || e}.`; }
       }
       if (local) local.notify();
@@ -617,7 +617,7 @@
   }
   // Phone Data → Tank Journal: every tank's record as a PDF (the card's popup; Siphon Free sees the Pro sheet)
   if ($("jnopen")) $("jnopen").addEventListener("click", () => {
-    if (!startCard() || !card._jnOpen) { say("⚠️ The Tank Journal Isn't Ready Yet. Try Again In A Moment.", "bad"); return; }
+    if (!startCard() || !card._jnOpen) { say("⚠️ The Tank Journal isn't ready yet. Try again in a moment.", "bad"); return; }
     if (window.SiphonPro.active) show("card");
     card._jnOpen("all", null);
   });
@@ -702,9 +702,9 @@
     $("remopts").classList.toggle("hidden", !(pro && p.on && !remBlocked));
     $("remkinds").innerHTML = REM_KINDS.map(([k, ic, label]) => `<button type="button" data-k="${k}" aria-pressed="${o.kinds[k] ? "true" : "false"}">${ic} ${label}</button>`).join("");
     $("remquiet").innerHTML = REM_DAYS.map((d, i) => `<button type="button" data-d="${i}" aria-pressed="${o.quiet.includes(i) ? "true" : "false"}" aria-label="${REM_DAYS_LONG[i]}">${d}</button>`).join("");
-    $("remquiethint").textContent = o.quiet.length ? `No Reminders On ${o.quiet.map((i) => REM_DAYS[i]).join(" · ")}: What's Due Waits For The Next Reminder.` : "Reminders Come Every Day Something Is Due.";
+    $("remquiethint").textContent = o.quiet.length ? `No Reminders On ${o.quiet.map((i) => REM_DAYS[i]).join(" · ")}: What's due waits for the next reminder.` : "Reminders come every day something is due.";
     for (const b of $("remstyle").querySelectorAll("button")) b.setAttribute("aria-pressed", String((b.dataset.v === "single") === o.single));
-    $("remstylehint").textContent = o.single ? "One Notification With The Day's List." : "One Notification Per Task With Log It And Snooze, Bundled Under The Day's List.";
+    $("remstylehint").textContent = o.single ? "One notification with the day's list." : "One notification per task with Log It And Snooze, bundled under the day's list.";
   }
   function remShow() {
     if (!LN) return;
@@ -737,7 +737,7 @@
         } catch (e) {}
       }
       remShow();
-      say(remDenied && window.SiphonPro.active ? "⚠️ Android Blocked Notifications For Siphon, So Reminders Can't Show. Open Notification Settings, Turn Them On, And Come Back." : "");
+      say(remDenied && window.SiphonPro.active ? "⚠️ Android blocked notifications for Siphon, so reminders can't show. Open Notification Settings, turn them on, and come back." : "");
       return;
     }
     try {
@@ -746,7 +746,7 @@
       remBlocked = !perm || perm.display !== "granted" || !!(st && st.enabled === false);
       remShow();
       if (remBlocked) {
-        say(RN ? "⚠️ Notifications Are Off For Siphon, So No Reminders Can Show. Tap Allow Notifications Or Open Notification Settings." : "⚠️ Notifications Are Off For Siphon, So No Reminders Can Show. Tap Allow Notifications, Or Turn Them On In Android Settings › Apps › Siphon › Notifications.");
+        say(RN ? "⚠️ Notifications are off for Siphon, so no reminders can show. Tap Allow Notifications or Open Notification Settings." : "⚠️ Notifications are off for Siphon, so no reminders can show. Tap Allow Notifications, or turn them on in Android Settings › Apps › Siphon › Notifications.");
         if (!remWarned) { remWarned = true; toast({ message: "⚠️ Phone Reminders Are On But Android Blocks Siphon's Notifications: See Phone Reminders In Siphon's Settings" }); }
         return;
       }
@@ -756,7 +756,7 @@
         const pend = ((await LN.getPending()) || {}).notifications || [];
         next = pend.filter((n) => n.id >= 7000 && n.id < 7014 && n.schedule && n.schedule.at).map((n) => new Date(n.schedule.at)).sort((a, b) => a - b)[0];
       }
-      say(next ? `Next Reminder: ${remDay(next)} At ${remClock(`${String(next.getHours()).padStart(2, "0")}:${String(next.getMinutes()).padStart(2, "0")}`)}.` : "Nothing Is Due In The Next 14 Days, So No Reminder Is Set Yet.");
+      say(next ? `Next Reminder: ${remDay(next)} At ${remClock(`${String(next.getHours()).padStart(2, "0")}:${String(next.getMinutes()).padStart(2, "0")}`)}.` : "Nothing is due in the next 14 days, so no reminder is set yet.");
     } catch (e) { say(`⚠️ Couldn't Check Phone Reminders: ${remMsg(e)}`); }
   }
   // cancel ours, then schedule from the card. Quiet unless asked; any plugin error becomes one toast.
@@ -767,7 +767,7 @@
         const p = remPref();
         const want = p.on && window.SiphonPro.active;
         // nothing is cancelled until the new ones can be worked out (the card may still be starting)
-        if (want && (!startCard() || !card.dueSchedule)) { if (loud) toast({ message: "⚠️ Couldn't Set Phone Reminders: Siphon Is Still Starting. Try Again." }); return; }
+        if (want && (!startCard() || !card.dueSchedule)) { if (loud) toast({ message: "⚠️ Couldn't Set Phone Reminders: Siphon is still starting. Try again." }); return; }
         // reminders that were set and are now cancelled because Pro went away: say so once
         if (!want && p.on && !window.SiphonPro.active && !remProWarned) {
           let had = false;
@@ -959,7 +959,7 @@
         const perm = await LN.checkPermissions();
         if (!perm || perm.display !== "granted") { await remStatus(); toast({ message: "⚠️ Notifications Are Off For Siphon: Tap Allow Notifications" }); return; }
         if (RN && RN.test) await RN.test();
-        else await LN.schedule({ notifications: [{ id: 7099, title: "Siphon", body: "Test Reminder: Phone Reminders Work On This Phone.", schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true }, isExactNotification: false }] });
+        else await LN.schedule({ notifications: [{ id: 7099, title: "Siphon", body: "Test Reminder: Phone Reminders work on this phone.", schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true }, isExactNotification: false }] });
         toast({ message: "✅ Test Reminder Coming In 5 Seconds" });
       } catch (e) { toast({ message: `⚠️ Couldn't Send A Test Reminder: ${remMsg(e)}` }); }
     });
@@ -1002,7 +1002,7 @@
   const FEEDBACK_EMAIL = String(window.SIPHON_FEEDBACK_EMAIL || "").trim();
   let buildInfo = null;
   $("fbcard").classList.toggle("hidden", !FEEDBACK_EMAIL);
-  $("fbaddr").textContent = FEEDBACK_EMAIL ? `No Email App? Write To ${FEEDBACK_EMAIL}` : "";
+  $("fbaddr").textContent = FEEDBACK_EMAIL ? `No email app? Write to ${FEEDBACK_EMAIL}` : "";
   let fbAt = 0;
   $("feedback").addEventListener("click", () => {
     if (Date.now() - fbAt < 3000) return; // a double tap opens the email app once
@@ -1086,7 +1086,7 @@
   function probOffer(tries) {
     const busy = !$("toast").classList.contains("hidden") || !$("tips").classList.contains("hidden") || !$("prosheet").classList.contains("hidden") || (window.SiphonSheetImport && window.SiphonSheetImport.isOpen()) || document.hidden;
     if (busy && tries < 20) { setTimeout(() => probOffer(tries + 1), 1500); return; }
-    toast({ message: "Siphon Closed Unexpectedly Last Time · Report It?", duration: 12000, action: { text: "Report", action: () => probForm && probForm.open() } });
+    toast({ message: "Siphon closed unexpectedly last time · Report it?", duration: 12000, action: { text: "Report", action: () => probForm && probForm.open() } });
   }
 
   // ---- Privacy Policy (Phone Data footer): the same page the Play listing links to, in the in-app browser ----
@@ -1121,7 +1121,7 @@
   }
   $("update").addEventListener("click", () => {
     if (P.Browser) P.Browser.open({ url: APK_URL }).catch((e) => toast({ message: `⚠️ Couldn't open the download: ${(e && e.message) || e}` }));
-    toast({ message: "Downloading The Update. Open It From The Notification To Install." });
+    toast({ message: "Downloading the update. Open it from the notification to install." });
   });
   const canSignIn = !!(native && window.HAAuth && P.Browser && P.App && P.CapacitorHttp);
   // Native requests have a timeout of their own (connect and read), and this one backs it up: a request that never
@@ -1191,7 +1191,7 @@
   }
   function planText(r) {
     const c = r.counts, toHA = FishSync.describeLists(c.byList.toHA), toPh = FishSync.describeLists(c.byList.toPhone);
-    const lines = [r.phoneWins ? "Home Assistant Will Be Changed To Match This Phone. This is what it will do:" : r.first ? "First sync. This is what it will do:" : "This sync would remove more than usual. Check it's what you expect:"];
+    const lines = [r.phoneWins ? "Home Assistant will be changed to match this phone. This is what it will do:" : r.first ? "First sync. This is what it will do:" : "This sync would remove more than usual. Check it's what you expect:"];
     lines.push(`• Home Assistant: ${toHA || "no changes"}`);
     lines.push(`• This phone: ${toPh || "no changes"}`);
     if (c.markers) lines.push(`• ${plural(c.markers, "removed item")} copied across`);
@@ -1492,11 +1492,11 @@
     if (++taps < 7) return;
     taps = 0;
     if (!owner) {
-      setOwner(true).then(() => { say("✅ Home Assistant Link Shown.", "ok"); $("hacard").scrollIntoView({ block: "start" }); }, (e) => say(`⚠️ Couldn't save that: ${(e && e.message) || e}`, "bad"));
+      setOwner(true).then(() => { say("✅ Home Assistant link shown.", "ok"); $("hacard").scrollIntoView({ block: "start" }); }, (e) => say(`⚠️ Couldn't save that: ${(e && e.message) || e}`, "bad"));
       return;
     }
     if (auth) { say("Sign out of Home Assistant first, then the link can be hidden again.", "warn"); return; }
-    setOwner(false).then(() => say("✅ Home Assistant Link Hidden.", "ok"), (e) => say(`⚠️ Couldn't save that: ${(e && e.message) || e}`, "bad"));
+    setOwner(false).then(() => say("✅ Home Assistant link hidden.", "ok"), (e) => say(`⚠️ Couldn't save that: ${(e && e.message) || e}`, "bad"));
   });
 
 
@@ -1578,7 +1578,7 @@
       });
       if (local) local.notify();
       render();
-      say(`✅ Phone restored to before the last ${why === "undo" ? "undo" : why === "import" ? "import" : "sync"}: ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")}, ${plural(c.supplies, "supply", "supplies")}.${limitNote(limited)}${why === "import" ? " The Import's Photos Stay On This Phone." : ""}${auth ? " The next sync will ask first." : ""}`, "ok");
+      say(`✅ Phone restored to before the last ${why === "undo" ? "undo" : why === "import" ? "import" : "sync"}: ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")}, ${plural(c.supplies, "supply", "supplies")}.${limitNote(limited)}${why === "import" ? " The import's photos stay on this phone." : ""}${auth ? " The next sync will ask first." : ""}`, "ok");
       limitToast(limited);
       await showRestore().catch(() => {});
     } catch (e) { say(`⚠️ Couldn't restore: ${(e && e.message) || e}. Try again.`, "bad"); }
@@ -1701,7 +1701,7 @@
         if (err) { try { await clearSamples(); } catch (e) { /* what was written stays marked sample: true, so Clear Samples can still remove it */ } }
       });
       local.notify();
-      toast({ message: err ? `⚠️ Samples Not Added: ${err}` : "✅ Sample Tanks Added. Clear Them Any Time From The Banner." });
+      toast({ message: err ? `⚠️ Samples Not Added: ${err}` : "✅ Sample tanks added. Clear them any time from the banner." });
       if (!err) setTimeout(maybeTips, 400); // the tour, right after the samples load
     } catch (e) { toast({ message: `⚠️ Samples Not Added: ${(e && e.message) || e}` }); }
     finally { sampleBusy = false; }
@@ -2008,7 +2008,7 @@
         const text = d && d.ok ? null : await FB.read({ name: "" }).then((r) => String((r && r.text) || "").trim(), () => "?");
         if (d && d.ok && d.tanks + d.log + d.supplies > 0) {
           if (restore) return true;
-          toast({ message: `⏸️ ${h.folder}: A Backup With ${plural(d.tanks, "Tank")} And ${plural(d.log, "Log Entry", "Log Entries")}. Restore It, Or Tap Back Up Now To Replace It`, duration: 9000 });
+          toast({ message: `⏸️ ${h.folder}: A backup with ${plural(d.tanks, "Tank")} and ${plural(d.log, "Log Entry", "Log Entries")}. Restore it, or tap Back Up Now to replace it`, duration: 9000 });
           return true;
         }
         if (text) { await folder.forget().catch(() => {}); toast({ message: "⚠️ That File Isn't A Siphon Backup, So It Wasn't Used: Pick Another, Or Tap Back Up To Google Drive" }); return false; }
@@ -2044,7 +2044,7 @@
     if (!box.classList.contains("hidden")) { fbClose(); return; }
     box.classList.remove("hidden");
     if (!(folder.status && folder.status.uri)) {
-      box.innerHTML = `<div class="fbk-lhead">Where Is Your Backup?</div><div class="muted small">Pick the backup file (for Google Drive, usually “Siphon Backup.json”) or the folder your old phone backed up to.</div><div class="row"><button id="fbk_rfile">📄 Backup File</button><button id="fbk_rfolder">📁 Backup Folder</button></div><button id="fbk_lclose">Close</button>`;
+      box.innerHTML = `<div class="fbk-lhead">Where is your backup?</div><div class="muted small">Pick the backup file (for Google Drive, usually “Siphon Backup.json”) or the folder your old phone backed up to.</div><div class="row"><button id="fbk_rfile">📄 Backup File</button><button id="fbk_rfolder">📁 Backup Folder</button></div><button id="fbk_lclose">Close</button>`;
       $("fbk_lclose").addEventListener("click", fbClose);
       const go = async (kind) => { fbClose(); if (await fbChoose(kind, "restore")) fbList(); };
       $("fbk_rfile").addEventListener("click", () => go("existing"));
@@ -2069,7 +2069,7 @@
       const d = await folder.detail(b.dataset.name, FishStore.parseBackup);
       const el = $(`fbd${i}`); if (!el || !b.isConnected) return; // closed meanwhile
       if (d.ok) el.textContent = `${plural(d.tanks, "Tank")} · ${plural(d.log, "Log Entry", "Log Entries")}${d.supplies ? ` · ${plural(d.supplies, "Supply", "Supplies")}` : ""}${d.photos ? ` · ${plural(d.photos, "Photo")}` : ""}`;
-      else { el.textContent = "⚠️ Damaged: Can't Be Restored. Try An Older Copy."; b.title = String(d.error || ""); b.disabled = true; }
+      else { el.textContent = "⚠️ Damaged: Can't be restored. Try an older copy."; b.title = String(d.error || ""); b.disabled = true; }
       if (!b.querySelector(".cw").textContent.trim() && d.exported) b.querySelector(".cw").textContent = when(d.exported);
     }
   }
@@ -2077,7 +2077,7 @@
   function fbOtherPlace() {
     const box = $("fbk_list");
     box.classList.remove("hidden");
-    box.innerHTML = `<div class="fbk-lhead">Where Is Your Backup?</div><div class="row"><button id="fbk_rfile">📄 Backup File</button><button id="fbk_rfolder">📁 Backup Folder</button></div><button id="fbk_lclose">Close</button>`;
+    box.innerHTML = `<div class="fbk-lhead">Where is your backup?</div><div class="row"><button id="fbk_rfile">📄 Backup File</button><button id="fbk_rfolder">📁 Backup Folder</button></div><button id="fbk_lclose">Close</button>`;
     $("fbk_lclose").addEventListener("click", fbClose);
     const go = async (kind) => { fbClose(); if (await fbChoose(kind, "restore")) fbList(); };
     $("fbk_rfile").addEventListener("click", () => go("existing"));
@@ -2213,7 +2213,7 @@
     if (si.sheets.length > 1) {
       h += `<label class="lbl" for="si_sheet">Sheet</label><select class="text" id="si_sheet">${si.sheets.map((s, k) => siOpt(String(k), `${s.name}`, String(si.sheetPick))).join("")}${siTankSheets().length > 1 ? siOpt("all", `All ${siTankSheets().length} Tank Sheets (One Tank Each)`, String(si.sheetPick)) : ""}</select>`;
       const other = si.sheets.filter((sh) => SI_NOT_TANK.test(String(sh.name).trim()));
-      if (si.sheetPick === "all" && other.length) h += `<div class="muted small" style="margin-top:6px">${esc(`Not Included: ${other.map((x) => x.name).join(", ")}. Import ${other.length === 1 ? "It" : "Them"} On ${other.length === 1 ? "Its" : "Their"} Own.`)}</div>`;
+      if (si.sheetPick === "all" && other.length) h += `<div class="muted small" style="margin-top:6px">${esc(`Not Included: ${other.map((x) => x.name).join(", ")}. Import ${other.length === 1 ? "It" : "Them"} on ${other.length === 1 ? "Its" : "Their"} own.`)}</div>`;
     }
     if (notes2.length) h += `<div class="muted small" id="si_fnote" style="margin-top:6px">${esc(notes2.join(" · "))}</div>`;
     h += `</section>`;
@@ -2339,7 +2339,7 @@
         const into = m.id ? tanks.find((x) => x.id === m.id) : null;
         h += `<li><div class="tn">${esc(into ? into.name : m.name)}${m.id ? "" : `<span class="new">New</span>`}</div>`;
         h += `<div class="muted small">${esc(`${t.entries.toLocaleString("en-US")} ${t.entries === 1 ? "Entry" : "Entries"} · From ${SI.fmtDate(t.firstDate)}${t.label.toLowerCase() !== (into ? into.name : m.name).toLowerCase() ? ` · "${t.label}" In The File` : ""}`)}</div>`;
-        if (m.archive) h += `<div class="small arch">🗄️ Comes In Archived (Free Limit Of ${FREE_TANKS} Tanks)</div>`;
+        if (m.archive) h += `<div class="small arch">🗄️ Comes in archived (free limit of ${FREE_TANKS} tanks)</div>`;
         h += `<label class="lbl" for="si_tm${k}">Import Into</label><select class="text" id="si_tm${k}" data-tk="${k}">${siOpt("", "New Tank", m.id || "")}${tanks.map((x) => siOpt(x.id, `${x.name}${x.archived ? " (Archived)" : ""}`, m.id || "")).join("")}</select>`;
         if (!m.id) h += `<label class="lbl" for="si_tn${k}">New Tank Name</label><input class="text" id="si_tn${k}" data-tk="${k}" maxlength="200" autocomplete="off" value="${esc(m.name)}">`;
         h += `</li>`;
@@ -2357,7 +2357,7 @@
     const listOf = (arr, title, id) => (arr.length ? `<details id="${id}"><summary>${esc(title)}</summary><ul>${arr.slice(0, 200).map((x) => `<li>${esc(`Row ${x.row}: ${x.reason}`)}</li>`).join("")}${arr.length > 200 ? `<li>${esc(`+${(arr.length - 200).toLocaleString("en-US")} More`)}</li>` : ""}</ul></details>` : "");
     const sk = listOf(p.skipped, `${p.skipped.length.toLocaleString("en-US")} Row${p.skipped.length === 1 ? "" : "s"} Skipped`, "si_skipped") + listOf(p.problems, `${p.problems.length.toLocaleString("en-US")} Value${p.problems.length === 1 ? "" : "s"} Left Out`, "si_problems");
     if (sk) h += `<section class="card"><h2>Left Out</h2>${sk}</section>`;
-    if (!n) h += `<div class="msg warn" id="si_none">${esc(p.dupes ? "Nothing New To Import: Everything In This File Is Already On The Phone." : "Nothing To Import: Check The Columns On The Step Before.")}</div>`;
+    if (!n) h += `<div class="msg warn" id="si_none">${esc(p.dupes ? "Nothing New To Import: Everything in this file is already on the phone." : "Nothing To Import: Check the columns on the step before.")}</div>`;
     h += `<div class="row"><button id="si_back">Back</button><button class="primary" id="si_go"${n ? "" : " disabled"}>${esc(n ? `Import ${n.toLocaleString("en-US")} ${n === 1 ? "Entry" : "Entries"}` : "Import")}</button></div>`;
     $("si_body").innerHTML = h;
     $("si_body").querySelectorAll("select[data-tk]").forEach((el) => el.addEventListener("change", (e) => {
@@ -2444,7 +2444,7 @@
     catch (e) { say("⚠️ Couldn't read that file.", "bad"); return; }
     if (bytes.length > 40 * 1024 * 1024) { say("⚠️ That File Is Too Big (Over 40 MB): Save Just The Rows You Need As CSV", "bad"); return; }
     let r;
-    try { r = await SI.readFile({ name: f.name || "", bytes }); } catch (e) { r = { ok: false, error: `That File Couldn't Be Read. ${SI.SAVE_AS_CSV}` }; }
+    try { r = await SI.readFile({ name: f.name || "", bytes }); } catch (e) { r = { ok: false, error: `That file couldn't be read. ${SI.SAVE_AS_CSV}` }; }
     if (!r.ok) { say(`⚠️ ${r.error}`, "bad"); return; }
     si = { name: f.name || "Spreadsheet", sheets: r.sheets, kind: r.kind, delim: r.delim, sheetPick: 0, mapping: null, answers: {}, step: "map", busy: false, tankSel: null, newTankName: null };
     $("msg").className = "msg hidden";

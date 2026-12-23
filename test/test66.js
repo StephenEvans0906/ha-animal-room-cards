@@ -40,7 +40,7 @@ const recs = (files, n) => list(files, n).map((x) => ({ ...x, d: P(x.description
   assert.ok(root().getElementById("sampletank"), "app welcome screen offers a sample");
   assert.ok(!root().getElementById("clearsamples"), "no banner yet");
   w.document.dispatchEvent(new w.CustomEvent("siphon-samples")); await tick(400);
-  assert.ok(/✅ Sample Tanks Added\. Clear Them Any Time From The Banner\./.test($("toasttext").textContent), $("toasttext").textContent);
+  assert.ok(/✅ Sample tanks added\. Clear them any time from the banner\./.test($("toasttext").textContent), $("toasttext").textContent);
   let tanks = recs(files, "tanks"), logs = recs(files, "log");
   assert.strictEqual(tanks.length, 3);
   assert.ok(tanks.every((t) => t.d.sample === true && /^Sample: /.test(t.summary)), "every tank is a sample");

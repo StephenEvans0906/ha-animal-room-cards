@@ -120,7 +120,7 @@ async function boot(lists, { without = [] } = {}) {
     h.set("ev", "loss", "change"); await tick();
     h.set("f_count", "3"); h.toasts.length = 0;
     h.$("close").click(); await tick();
-    assert.ok(h.$("ov"), "still open"); assert.strictEqual(h.last(), "⚠️ Not Saved Yet. Tap Again To Discard");
+    assert.ok(h.$("ov"), "still open"); assert.strictEqual(h.last(), "⚠️ Not saved yet. Tap again to discard");
     h.$("close").click(); await tick();
     assert.ok(!h.$("ov"), "second tap discards"); assert.strictEqual(h.last(), "Discarded Changes");
     // an empty Log form closes at once
@@ -133,7 +133,7 @@ async function boot(lists, { without = [] } = {}) {
     assert.ok(h.$("mv_count"));
     h.set("mv_count", "2"); h.toasts.length = 0;
     h.card._viaBack = true; h.$("mvcancel").click(); h.card._viaBack = false; await tick();
-    assert.ok(h.$("mv_count"), "Back asked first"); assert.strictEqual(h.last(), "⚠️ Not Saved Yet. Tap Again To Discard");
+    assert.ok(h.$("mv_count"), "Back asked first"); assert.strictEqual(h.last(), "⚠️ Not saved yet. Tap again to discard");
     h.card._viaBack = true; h.$("mvcancel").click(); h.card._viaBack = false; await tick();
     assert.ok(!h.$("mv_count"), "second Back goes back");
     // Escape on a clean Move goes back one layer
@@ -148,7 +148,7 @@ async function boot(lists, { without = [] } = {}) {
     assert.ok(!h.$("rwc_pct"), "untouched: closes at once");
     h.$("rackwc").click(); await tick(); h.set("rwc_pct", "35"); h.toasts.length = 0;
     h.card._viaBack = true; h.$("rwccancel").click(); h.card._viaBack = false; await tick();
-    assert.ok(h.$("rwc_pct"), "typed: Back asks first"); assert.strictEqual(h.last(), "⚠️ Not Saved Yet. Tap Again To Discard");
+    assert.ok(h.$("rwc_pct"), "typed: Back asks first"); assert.strictEqual(h.last(), "⚠️ Not saved yet. Tap again to discard");
     h.$("close").click(); await tick(); assert.ok(!h.$("ov"), "second tap discards");
   }
 

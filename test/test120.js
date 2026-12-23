@@ -196,7 +196,7 @@ const backup = (tanks, exported, log = []) => J({ format: "fish-room-backup", ve
     const e = await boot({}, { tipsSeen: false });
     assert.ok(e.hidden("tips"), "no tanks, no tips");
     e.w.document.dispatchEvent(new e.w.CustomEvent("siphon-samples")); await tick(900);
-    assert.ok(/Sample Tanks Added/.test(e.toast()), e.toast());
+    assert.ok(/Sample tanks added/.test(e.toast()), e.toast());
     assert.ok(!e.hidden("tips"), "tips right after samples");
     const e2 = await boot({ tanks: [tank("t1", "Planted 29")] }, { tipsSeen: false });
     e2.$("tipnext"); e2.$("tipskip").click(); await tick(20); // seen once at start-up: close it

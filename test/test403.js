@@ -19,7 +19,7 @@ const javaDir = path.join(__dirname, "../app/android/app/src/main/java/io/github
   assert.strictEqual(e.t, crash.t, "with the crash's own time");
   assert.strictEqual(e.v, "410", "and the build that crashed");
   assert.ok(/^NullPointerException: Attempt to invoke virtual method$/.test(e.m) && /SiphonWidget\.java:55/.test(e.s), e.m);
-  assert.strictEqual(a.toast(), "Siphon Closed Unexpectedly Last Time · Report It?", "one calm toast");
+  assert.strictEqual(a.toast(), "Siphon closed unexpectedly last time · Report it?", "one calm toast");
   assert.ok(!/⚠️/.test(a.toast()), "no warning sign");
   assert.strictEqual(a.$("toastact").textContent, "Report");
   a.$("toastact").click(); await tick();
@@ -43,7 +43,7 @@ const javaDir = path.join(__dirname, "../app/android/app/src/main/java/io/github
   const d = await boot({ alive: true });
   await tick(2800);
   assert.ok(d.log().some((x) => x.k === "stopped"), "logged as closed while open");
-  assert.strictEqual(d.toast(), "Siphon Closed Unexpectedly Last Time · Report It?");
+  assert.strictEqual(d.toast(), "Siphon closed unexpectedly last time · Report it?");
   // 5. a damaged note is ignored quietly
   const f = await boot({ files: { "problems/crash.json": "{oops" } });
   await tick(200);
@@ -54,7 +54,7 @@ const javaDir = path.join(__dirname, "../app/android/app/src/main/java/io/github
   await tick(2800);
   assert.strictEqual(g.toast(), "✅ Restored", "a start-up toast isn't replaced");
   await tick(4000);
-  assert.ok(/Closed Unexpectedly/.test(g.toast()), "offered once it has gone");
+  assert.ok(/closed unexpectedly/.test(g.toast()), "offered once it has gone");
   // the Play review prompt sees these crashes (SiphonProblems.crashedSince → SiphonReview.context().crashed)
   assert.strictEqual(a.w.SiphonProblems.crashedSince(crash.t), true, "the Java crash counts");
   assert.strictEqual(a.w.SiphonProblems.crashedSince(Date.now() + 60000), false, "nothing after now");

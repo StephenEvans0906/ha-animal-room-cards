@@ -156,7 +156,7 @@ const txt = (el) => el.textContent.replace(/\s+/g, " ").trim();
     const h = await boot({ tanks: tanks(), log: [] });
     await h.open("Notes Tank"); h.$("editbtn").click(); await tick();
     const rv = txt(h.R.querySelector(".plreview"));
-    assert.ok(rv.includes("Tap Use These, Then Change Any Of Them"), rv);
+    assert.ok(rv.includes("Tap Use These, then change any of them"), rv);
     assert.ok(rv.includes("Back Left, Back Center, Back Right"), "where, in words");
     assert.ok(!/Needs Trimming|\bneeds trimming every week\b(?!.*Hornwort)/.test(rv.replace(/Hornwort.*$/, "")), "no plant from inside an unclosed (");
     h.$("edsave").click(); await tick(100);
@@ -225,7 +225,7 @@ const txt = (el) => el.textContent.replace(/\s+/g, " ").trim();
     const doc = { format: "fish-room-backup", version: 1, lists: { tanks: [rec2("Blue", { id: "bd", name: "Blue", group: "Fish", updated: 1, v: 1 })], log: [], supplies: [] }, photos: [1, 2, 3].map((n) => ({ key: "tank:bd", at: n, data: "data:image/jpeg;base64,/9j/AAAA" })) };
     a.$("pasteopen").click(); a.$("pastetext").value = J(doc); a.$("pastego").click(); await tick();
     a.$("pgo").click(); await tick(300);
-    assert.ok(/No New Photos \(All 3 Already Here\)/.test(a.$("msg").textContent), a.$("msg").textContent);
+    assert.ok(/No new photos \(all 3 already here\)/.test(a.$("msg").textContent), a.$("msg").textContent);
     assert.ok(!/0 photos restored/.test(a.$("msg").textContent));
     // Back with a plant's history open
     a = await mk(true);

@@ -316,16 +316,16 @@
         if (!sheets.length) return { ok: false, error: "That Workbook Has No Filled-In Sheets" };
         return { ok: true, sheets, kind: "xlsx" };
       } catch (e) {
-        if (String(e && e.message) === "no-inflate") return { ok: false, error: `This Phone Can't Open Excel Files. ${SAVE_AS_CSV}` };
-        return { ok: false, error: /\.(numbers|ods)$/i.test(name) ? `Siphon Can't Read That Kind Of File. ${SAVE_AS_CSV}` : `That Excel File Couldn't Be Read. ${SAVE_AS_CSV}` };
+        if (String(e && e.message) === "no-inflate") return { ok: false, error: `This phone can't open Excel files. ${SAVE_AS_CSV}` };
+        return { ok: false, error: /\.(numbers|ods)$/i.test(name) ? `Siphon can't read that kind of file. ${SAVE_AS_CSV}` : `That Excel file couldn't be read. ${SAVE_AS_CSV}` };
       }
     }
-    if (bytes && bytes[0] === 0xd0 && bytes[1] === 0xcf) return { ok: false, error: `That's An Old Excel File (.xls). ${SAVE_AS_CSV}` };
-    if (/\.(numbers|ods|pdf|xls)$/i.test(name)) return { ok: false, error: `Siphon Can't Read That Kind Of File. ${SAVE_AS_CSV}` };
+    if (bytes && bytes[0] === 0xd0 && bytes[1] === 0xcf) return { ok: false, error: `That's an old Excel file (.xls). ${SAVE_AS_CSV}` };
+    if (/\.(numbers|ods|pdf|xls)$/i.test(name)) return { ok: false, error: `Siphon can't read that kind of file. ${SAVE_AS_CSV}` };
     const text = bytes ? decodeText(bytes) : str(f && f.text);
     if (!text.trim()) return { ok: false, error: "That File Is Empty" };
     if (/^\s*[{[]/.test(text) && /"format"\s*:\s*"fish-room-backup"/.test(text.slice(0, 400))) return { ok: false, error: "That's A Siphon Backup: Use Restore A Backup Above" };
-    if (/[\u0000-\u0008]/.test(text.slice(0, 2000))) return { ok: false, error: `That Doesn't Look Like A Spreadsheet. ${SAVE_AS_CSV}` };
+    if (/[\u0000-\u0008]/.test(text.slice(0, 2000))) return { ok: false, error: `That doesn't look like a spreadsheet. ${SAVE_AS_CSV}` };
     const { rows, delim } = parseDelimited(text);
     const sheet = turnAround({ name: name.replace(/\.[a-z0-9]+$/i, ""), rows, delim });
     if (!rows.some((r) => r.filter((c) => str(c).trim()).length >= 2)) return { ok: false, error: "That File Has Only One Column: Save It As CSV With A Column For Each Value" };
@@ -570,7 +570,7 @@
       for (const r of sheetRows) { const p = matchHeading(r[an.cols[pc].i]); const key = /^wp:/.test(p.to) ? p.to.slice(3) : null; if (!key || !UNIT_OPTS[key]) continue; (by[key] = by[key] || { vals: [], units: [] }).vals.push(str(r[an.cols[vc].i])); by[key].units.push(uc >= 0 ? unitHint(r[an.cols[uc].i]) : unitHint(r[an.cols[vc].i]) || p.unit); }
       for (const key of Object.keys(by)) unitQ(key, "", by[key].vals.slice(0, 400), by[key].units.slice(0, 400), `unit:${key}`);
     }
-    if (colOf("tank") < 0 && !opts.sheetTanks) qs.push({ id: "tank", kind: "tank", label: "Which Tank Is This File For?", value: answers.tank != null ? answers.tank : defaultTank(opts.fileName || an.name, opts.tanks || []) });
+    if (colOf("tank") < 0 && !opts.sheetTanks) qs.push({ id: "tank", kind: "tank", label: "Which tank is this file for?", value: answers.tank != null ? answers.tank : defaultTank(opts.fileName || an.name, opts.tanks || []) });
     return qs;
   }
   // a tank name from the file name: "29g-water-log.csv" → "29g Water Log"; one of the phone's tanks when it names one

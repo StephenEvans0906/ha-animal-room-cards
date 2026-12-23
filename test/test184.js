@@ -66,7 +66,7 @@ const qsOf = async (text, answers = {}) => { const sh = await sheetOf(text); con
   {
     const { qs } = await qsOf("Date,Temp,GH,Salinity\n03/04/2026,38,8,1.5\n05/06/2026,45,120,30\n");
     assert.ok(qs.length >= 3);
-    const words = qs.flatMap((q) => [q.label, ...(q.options || []).map((o) => o[1])]).join(" ").replace(/\([^)]*\)/g, " ").split(/[\s/]+/).filter((w) => /^[a-z]/.test(w) && !["dKH", "dGH", "ppm", "ppt", "meq"].some((u) => w.startsWith(u.slice(0, 2)) && /^(d[KG]H|ppm|ppt|meq)/.test(w)));
+    const words = qs.flatMap((q) => [/\?$/.test(q.label) ? "" : q.label, ...(q.options || []).map((o) => o[1])]).join(" ").replace(/\([^)]*\)/g, " ").split(/[\s/]+/).filter((w) => /^[a-z]/.test(w) && !["dKH", "dGH", "ppm", "ppt", "meq"].some((u) => w.startsWith(u.slice(0, 2)) && /^(d[KG]H|ppm|ppt|meq)/.test(w)));
     assert.deepStrictEqual(words, [], words.join(","));
   }
   // no year in the dates: asked once, defaulting so the last date isn't in the future; Dec → Jan moves on a year

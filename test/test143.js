@@ -52,7 +52,7 @@ const { makeApp, fakePlugin, tick } = require("./folder-rig");
   assert.strictEqual($("fbk_title").textContent, "Siphon Can't Reach The Backup Folder");
   assert.strictEqual($("fbk_change").textContent, "📁 Choose Again");
   assert.ok($("fbk_change").classList.contains("primary"));
-  assert.ok(toasts.slice(t2).includes("⚠️ Cloud Backup Stopped: Siphon Lost Access To The Backup Folder. Choose It Again In Backup & Phone Data"), toasts.slice(t2).join(" | "));
+  assert.ok(toasts.slice(t2).includes("⚠️ Cloud Backup Stopped: Siphon lost access to the backup folder. Choose it again in Backup & Phone Data"), toasts.slice(t2).join(" | "));
   // Back Up Now then fails and says why
   await click("fbk_now", 300);
   assert.strictEqual(toasts[toasts.length - 1], "⚠️ Backup Didn't Work: Siphon no longer has permission to use the backup folder. Nothing On This Phone Was Lost");
@@ -67,7 +67,7 @@ const { makeApp, fakePlugin, tick } = require("./folder-rig");
   const t3 = toasts.length;
   await A.fire("resume"); await tick(300);
   assert.strictEqual($("fbk_title").textContent, "The Backup Folder Is Gone");
-  assert.ok(toasts.slice(t3).some((t) => /^⚠️ Cloud Backup Stopped: The Backup Folder Is Gone/.test(t)));
+  assert.ok(toasts.slice(t3).some((t) => /^⚠️ Cloud Backup Stopped: The backup folder is gone/.test(t)));
   plugin.st.exists = true;
 
   // staging fails (phone storage full): Back Up Now says so

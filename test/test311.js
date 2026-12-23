@@ -148,7 +148,7 @@ const click = async (el, ms = 520) => { el.click(); await tick(ms); };
   {
     const h = await boot(lists, { perm: "denied", pref: { on: false, time: "23:59" } });
     await click(h.$("remtoggle"));
-    assert.ok(/Android Blocked Notifications For Siphon/.test(h.toastText()), h.toastText());
+    assert.ok(/Android blocked notifications for Siphon/i.test(h.toastText()), h.toastText());
     assert.strictEqual(JSON.parse(h.w.localStorage.getItem("fishroom/pref.reminders")).on, false, "still off");
     assert.ok(/Open Notification Settings/.test(h.$("remstatus").textContent), h.$("remstatus").textContent);
     assert.ok(!h.$("remsettings").classList.contains("hidden"), "the settings button");

@@ -119,7 +119,7 @@ const rec = (s, d) => ({ uid: `u-${d.id}`, summary: s, status: "needs_action", d
   assert.ok(shown("update") && t("update") === "⬆️ Update Available: Build 7 (Tap To Install)", t("update"));
   $("update").click(); await tick();
   assert.ok(opened.includes("https://github.com/StephenEvans0906/ha-animal-room-cards/releases/download/app-latest/fish-room.apk"), "opens the APK");
-  assert.ok(shown("toast") && t("toasttext").includes("Downloading The Update"), "says what's happening");
+  assert.ok(shown("toast") && t("toasttext").includes("Downloading the update"), "says what's happening");
 
   // toast: tapping it closes it; tapping its action runs the action
   $("toasttext").click();

@@ -48,7 +48,7 @@ const rowsOf = async (text, name = "x.csv") => { const r = await I.readFile({ na
     const bk = await I.readFile({ name: "b.json", text: '{"format":"fish-room-backup","version":1,"lists":{}}' });
     assert.ok(!bk.ok && /Siphon Backup: Use Restore A Backup Above/.test(bk.error));
     const xls = await I.readFile({ name: "old.xls", bytes: new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0, 0, 0, 0]) });
-    assert.ok(!xls.ok && /Old Excel File/.test(xls.error) && /File → Save As → CSV/.test(xls.error) && /Google Sheets, File → Download/.test(xls.error));
+    assert.ok(!xls.ok && /old Excel file/.test(xls.error) && /File → Save As → CSV/.test(xls.error) && /Google Sheets, File → Download/.test(xls.error));
     const num = await I.readFile({ name: "log.numbers", bytes: new Uint8Array([1, 2, 3]) });
     assert.ok(!num.ok && /Save It As CSV/.test(num.error));
     const one = await I.readFile({ name: "one.csv", text: "pH\n7.2\n7.4\n" });

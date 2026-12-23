@@ -43,7 +43,7 @@ const book = zip({
   // damaged
   const bad = book.slice(0, 200);
   const rb = await I.readFile({ name: "x.xlsx", bytes: bad });
-  assert.ok(!rb.ok && /Couldn't Be Read/.test(rb.error) && /Save As → CSV/.test(rb.error));
+  assert.ok(!rb.ok && /couldn't be read/.test(rb.error) && /Save As → CSV/.test(rb.error));
   // time-only cells, percent cells and Mac Excel's 1904 day numbers
   {
     const b2 = zip({
