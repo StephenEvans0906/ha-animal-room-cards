@@ -1,6 +1,6 @@
 # Playbook: bring the Reptile and Isopod HA pages up to Siphon's level
 
-**Now on:** Reptile: Phase R3 (R0–R2 done) · Isopod: Phase I3
+**Now on:** Reptile: Phase R4 (R0–R3 done) · Isopod: Phase I3
 
 **Scope: everything, unattended.** Stephen asked for the full job, run in the background with no input from him:
 every item below is done, in order, to the end. Nothing here waits for him. Where a choice is needed, the playbook gives
@@ -133,11 +133,17 @@ Survey: `docs/playbook/reptile-survey.md`. Tests 200–249.
 - [x] Remove the dead `data-flbuy` handler.
 
 ### Phase R3: Undo that really undoes (HA scripts)
-- [ ] First read live: does Fed lower the freezer count itself? What does deleting a feed / pull / buy put back? What
+- [x] First read live: does Fed lower the freezer count itself? What does deleting a feed / pull / buy put back? What
   does `reptile_update` do to old log summaries on rename? Write the answers in this file.
-- [ ] Entries store `fx`; delete and Undo restore freezer count, last weight, last shed, status, as the entry changed.
-- [ ] Undo for new-animal purchase, archive, unarchive, freezer recount.
-- [ ] Editing an entry's date or amount re-derives what follows (freezer count, last fed, last weight).
+  **Answers (read live 2026-12-23):** `script.reptile_log` only adds a log entry (and, on a priced freezer Buy, sets that
+  item's `unitCost`); it changes no animal record and no count. Fed does **not** lower the freezer count: only a Pull
+  does, and the card works the count out from the log (last Recount + Buys − Pulls after it). Last fed / weight / shed
+  and the feeding status are also worked out from the log, so deleting a feed / pull / buy / weight puts them back with
+  nothing else to restore. `reptile_update` renames the todo item and the record's `name`; log entries point at the
+  animal by `animalId`, so the history follows a rename; old summaries keep the old name as text (display only).
+- [x] Entries store `fx`; delete and Undo restore freezer count, last weight, last shed, status, as the entry changed.
+- [x] Undo for new-animal purchase, archive, unarchive, freezer recount.
+- [x] Editing an entry's date or amount re-derives what follows (freezer count, last fed, last weight).
 
 ### Phase R4: wording, names, layout
 - [ ] Title Case: "Next Feed", "Feed Due Today", "No Feeds Logged", "In Blue, Feeding Paused", every toast, label,
