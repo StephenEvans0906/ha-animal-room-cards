@@ -17685,9 +17685,6 @@ window.customCards = window.customCards || [];
 window.customCards.push({ type: "isopod-room-card", name: "Isopod Room", description: "Jennie's isopod bins" });
 })();
 
-// Morning Brief card for Home Assistant: dashboard of tiles backed by
-// todo.morning_brief ("Brief", "Weekly", "Monthly") and todo.brief_replies,
-// sending replies via script.brief_reply.
 (() => {
 const DEFAULT_BRIEF = "todo.morning_brief";
 const DEFAULT_REPLIES = "todo.brief_replies";
@@ -17717,4183 +17714,3915 @@ const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 const EIGHT_DAYS_MS = 8 * 24 * 60 * 60 * 1000;
 const MINOR_WORDS = new Set(["a", "an", "and", "as", "at", "by", "for", "from", "in", "of", "on", "or", "the", "to", "with"]);
 const MAX_COLLAPSED_LINES = 5;
-
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const unesc = (s) => String(s ?? "").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&gt;/g, ">").replace(/&lt;/g, "<").replace(/&amp;/g, "&");
 const parse = (d) => { try { const j = JSON.parse(d || "{}"); return j && typeof j === "object" && !Array.isArray(j) ? j : {}; } catch (e) { return {}; } };
-
 const toTitleCase = (str) => {
-  const s = String(str || "").trim();
-  if (!s) return "";
-  const words = s.split(/\s+/);
-  return words.map((w, i) => {
-    if (i > 0 && i < words.length - 1 && MINOR_WORDS.has(w.toLowerCase())) return w.toLowerCase();
-    if (/^[A-Z0-9]{2,}$/.test(w)) return w;
-    if (/^[a-z]/.test(w)) return w[0].toUpperCase() + w.slice(1);
-    return w;
-  }).join(" ");
+const s = String(str || "").trim();
+if (!s) return "";
+const words = s.split(/\s+/);
+return words.map((w, i) => {
+if (i > 0 && i < words.length - 1 && MINOR_WORDS.has(w.toLowerCase())) return w.toLowerCase();
+if (/^[A-Z0-9]{2,}$/.test(w)) return w;
+if (/^[a-z]/.test(w)) return w[0].toUpperCase() + w.slice(1);
+return w;
+}).join(" ");
 };
-
 const parseDate = (s) => {
-  if (!s || typeof s !== "string") return null;
-  const d = new Date(s);
-  return isNaN(d.getTime()) ? null : d;
+if (!s || typeof s !== "string") return null;
+const d = new Date(s);
+return isNaN(d.getTime()) ? null : d;
 };
-
 const fmtTime = (d) => {
-  let h = d.getHours();
-  const m = String(d.getMinutes()).padStart(2, "0");
-  const ap = h >= 12 ? "pm" : "am";
-  h = h % 12 || 12;
-  return `${h}:${m} ${ap}`;
+let h = d.getHours();
+const m = String(d.getMinutes()).padStart(2, "0");
+const ap = h >= 12 ? "pm" : "am";
+h = h % 12 || 12;
+return `${h}:${m} ${ap}`;
 };
-
 const fmtDayTime = (d) => `${DAYS[d.getDay()]} ${fmtTime(d)}`;
 const fmtDayMonthDate = (d) => `${DAYS[d.getDay()]} ${MONTHS[d.getMonth()]} ${d.getDate()}`;
 const fmtFullBannerDate = (d) => `${FULL_DAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}`;
 const fmtHourMinAmPm = (d) => {
-  let h = d.getHours();
-  const min = d.getMinutes();
-  const ap = h >= 12 ? "PM" : "AM";
-  h = h % 12 || 12;
-  return min === 0 ? `${h} ${ap}` : `${h}:${String(min).padStart(2, "0")} ${ap}`;
+let h = d.getHours();
+const min = d.getMinutes();
+const ap = h >= 12 ? "PM" : "AM";
+h = h % 12 || 12;
+return min === 0 ? `${h} ${ap}` : `${h}:${String(min).padStart(2, "0")} ${ap}`;
 };
 const fmtClockAmPm = (d) => {
-  let h = d.getHours();
-  const m = String(d.getMinutes()).padStart(2, "0");
-  const ap = h >= 12 ? "PM" : "AM";
-  h = h % 12 || 12;
-  return `${h}:${m} ${ap}`;
+let h = d.getHours();
+const m = String(d.getMinutes()).padStart(2, "0");
+const ap = h >= 12 ? "PM" : "AM";
+h = h % 12 || 12;
+return `${h}:${m} ${ap}`;
 };
 const parseLocalDateTime = (raw) => {
-  if (!raw || typeof raw !== "string") return null;
-  const s = raw.trim();
-  if (!s || s === "unknown" || s === "unavailable") return null;
-  const m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?$/.exec(s);
-  if (m) {
-    const y = Number(m[1]);
-    const mo = Number(m[2]) - 1;
-    const day = Number(m[3]);
-    const dt = new Date(y, mo, day, Number(m[4]), Number(m[5]), Number(m[6] || 0));
-    if (isNaN(dt.getTime()) || dt.getFullYear() !== y || dt.getMonth() !== mo || dt.getDate() !== day) return null;
-    return dt;
-  }
-  const dt = new Date(s);
-  return isNaN(dt.getTime()) ? null : dt;
+if (!raw || typeof raw !== "string") return null;
+const s = raw.trim();
+if (!s || s === "unknown" || s === "unavailable") return null;
+const m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?$/.exec(s);
+if (m) {
+const y = Number(m[1]);
+const mo = Number(m[2]) - 1;
+const day = Number(m[3]);
+const dt = new Date(y, mo, day, Number(m[4]), Number(m[5]), Number(m[6] || 0));
+if (isNaN(dt.getTime()) || dt.getFullYear() !== y || dt.getMonth() !== mo || dt.getDate() !== day) return null;
+return dt;
+}
+const dt = new Date(s);
+return isNaN(dt.getTime()) ? null : dt;
 };
 const COURSE_TAG_RE = /\s*\(([A-Z]{2,5}\s?\d{2,4}[A-Z]{0,3})\)\s*$/;
 const splitCourseTag = (summary) => {
-  const s = String(summary || "").trim();
-  const m = COURSE_TAG_RE.exec(s);
-  if (!m) return { text: s, tag: "" };
-  const text = s.slice(0, m.index).trim();
-  if (!text) return { text: s, tag: "" };
-  return { text, tag: m[1].trim() };
+const s = String(summary || "").trim();
+const m = COURSE_TAG_RE.exec(s);
+if (!m) return { text: s, tag: "" };
+const text = s.slice(0, m.index).trim();
+if (!text) return { text: s, tag: "" };
+return { text, tag: m[1].trim() };
 };
 const fmtShortSlashDate = (d) => `${DAYS[d.getDay()]} ${d.getMonth() + 1}/${d.getDate()}`;
 const sameLocalDay = (a, b) =>
-  a.getFullYear() === b.getFullYear() &&
-  a.getMonth() === b.getMonth() &&
-  a.getDate() === b.getDate();
+a.getFullYear() === b.getFullYear() &&
+a.getMonth() === b.getMonth() &&
+a.getDate() === b.getDate();
 const phoenixDayKey = (ms) => new Date(ms - PHOENIX_OFFSET_MS).toISOString().slice(0, 10);
 const phoenixDayOfWeek = (d) => new Date(d.getTime() - PHOENIX_OFFSET_MS).getUTCDay();
 const parseLocalDayDate = (raw) => {
-  if (!raw || typeof raw !== "string") return null;
-  const s = raw.trim();
-  if (!s) return null;
-  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
-  if (dateOnly) {
-    const dt = new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]));
-    return isNaN(dt.getTime()) ? null : dt;
-  }
-  const dt = new Date(s);
-  if (isNaN(dt.getTime())) return null;
-  return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+if (!raw || typeof raw !== "string") return null;
+const s = raw.trim();
+if (!s) return null;
+const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+if (dateOnly) {
+const dt = new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]));
+return isNaN(dt.getTime()) ? null : dt;
+}
+const dt = new Date(s);
+if (isNaN(dt.getTime())) return null;
+return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
 };
 const localDayMs = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-
 const parseCutoffTime = (str) => {
-  const m = /^(\d{1,2}):(\d{2})$/.exec(String(str || "").trim());
-  if (!m) return { h: 6, m: 30 };
-  return {
-    h: Math.min(23, Math.max(0, Number(m[1]))),
-    m: Math.min(59, Math.max(0, Number(m[2]))),
-  };
+const m = /^(\d{1,2}):(\d{2})$/.exec(String(str || "").trim());
+if (!m) return { h: 6, m: 30 };
+return {
+h: Math.min(23, Math.max(0, Number(m[1]))),
+m: Math.min(59, Math.max(0, Number(m[2]))),
 };
-
+};
 const staleCutoffInfo = (now = new Date(), staleAfter = DEFAULT_STALE_AFTER) => {
-  const { h, m } = parseCutoffTime(staleAfter);
-  const todayCutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0, 0);
-  const beforeTodayCutoff = now.getTime() < todayCutoff.getTime();
-  const cutoff = new Date(todayCutoff.getTime());
-  if (beforeTodayCutoff) cutoff.setDate(cutoff.getDate() - 1);
-  return { cutoff, beforeTodayCutoff };
+const { h, m } = parseCutoffTime(staleAfter);
+const todayCutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0, 0);
+const beforeTodayCutoff = now.getTime() < todayCutoff.getTime();
+const cutoff = new Date(todayCutoff.getTime());
+if (beforeTodayCutoff) cutoff.setDate(cutoff.getDate() - 1);
+return { cutoff, beforeTodayCutoff };
 };
-
 const normKey = (s) => String((s && (s.key || s.title)) || "").trim().toLowerCase();
-
 const tapPriority = (s) => {
-  const vals = [s && s.key, s && s.title].map((v) => String(v || "").trim().toLowerCase());
-  for (const v of vals) { if (v === "ask" || v === "ask me" || v === "ask_me") return 0; }
-  for (const v of vals) { if (v === "due") return 1; }
-  for (const v of vals) { if (v === "stale") return 2; }
-  for (const v of vals) { if (v === "suggestion" || v === "suggestions") return 3; }
-  return -1;
+const vals = [s && s.key, s && s.title].map((v) => String(v || "").trim().toLowerCase());
+for (const v of vals) { if (v === "ask" || v === "ask me" || v === "ask_me") return 0; }
+for (const v of vals) { if (v === "due") return 1; }
+for (const v of vals) { if (v === "stale") return 2; }
+for (const v of vals) { if (v === "suggestion" || v === "suggestions") return 3; }
+return -1;
 };
-
 const isHandlingSec = (s) => {
-  const k = normKey(s);
-  return k === "handling" || k === "no handling" || k === "no_handling";
+const k = normKey(s);
+return k === "handling" || k === "no handling" || k === "no_handling";
 };
-
 const shortText = (text) => {
-  const s = String(text || "");
-  const seps = [" — ", " – ", " · ", " ("];
-  let cut = s.length;
-  for (const sep of seps) {
-    const idx = s.indexOf(sep);
-    if (idx !== -1 && idx < cut) cut = idx;
-  }
-  let out = s.slice(0, cut).trim();
-  if (out.length > 50) out = out.slice(0, 49).trimEnd() + "…";
-  return out;
+const s = String(text || "");
+const seps = [" — ", " – ", " · ", " ("];
+let cut = s.length;
+for (const sep of seps) {
+const idx = s.indexOf(sep);
+if (idx !== -1 && idx < cut) cut = idx;
+}
+let out = s.slice(0, cut).trim();
+if (out.length > 50) out = out.slice(0, 49).trimEnd() + "…";
+return out;
 };
-
 const isLineDone = (line) => {
-  if (!line) return false;
-  if (line.done === true) return true;
-  return typeof line.done === "string" && line.done.trim().length > 0;
+if (!line) return false;
+if (line.done === true) return true;
+return typeof line.done === "string" && line.done.trim().length > 0;
 };
-
 const doneChipText = (line) => {
-  if (line.done === true) return "✓ Done";
-  const s = String(line.done || "").trim();
-  if (/^✓\s/.test(s)) return s;
-  if (s.startsWith("✓")) return `✓ ${s.slice(1).trim()}`;
-  return `✓ ${s}`;
+if (line.done === true) return "✓ Done";
+const s = String(line.done || "").trim();
+if (/^✓\s/.test(s)) return s;
+if (s.startsWith("✓")) return `✓ ${s.slice(1).trim()}`;
+return `✓ ${s}`;
 };
-
 const STAT_LABEL_ALIASES = {
-  snakes: "No Handling",
-  "ok next": "Next OK",
-  "ok at": "Handling OK",
+snakes: "No Handling",
+"ok next": "Next OK",
+"ok at": "Handling OK",
 };
-
 const isChatLeftover = (text) => {
-  const t = String(text || "").trim();
-  return /^reply\b/i.test(t) || /reply with any fixes/i.test(t);
+const t = String(text || "").trim();
+return /^reply\b/i.test(t) || /reply with any fixes/i.test(t);
 };
-
 const stripReplyDoIt = (text) =>
-  String(text || "").replace(/(?:\s*(?:[–—,;·-]|\s-\s)\s*|\s+)reply\s+['"“]?do\s+it['"”]?\s+to\s+approve\.?\s*$/i, "").trim();
-
-// US units only: drop metric parentheticals such as "(22°C)", "(394 km)", "(38 L)", "(25 cm)".
+String(text || "").replace(/(?:\s*(?:[–—,;·-]|\s-\s)\s*|\s+)reply\s+['"“]?do\s+it['"”]?\s+to\s+approve\.?\s*$/i, "").trim();
 const stripMetric = (text) =>
-  String(text || "").replace(/\s*\(\s*[≈~]?-?\d+(?:[.,]\d+)?\s*(?:°\s*C|km|kilometers?|kilometres?|L|liters?|litres?|ml|mL|cm|mm)\s*\)/g, "");
-
+String(text || "").replace(/\s*\(\s*[≈~]?-?\d+(?:[.,]\d+)?\s*(?:°\s*C|km|kilometers?|kilometres?|L|liters?|litres?|ml|mL|cm|mm)\s*\)/g, "");
 const cleanLines = (s) => {
-  if (!s || !Array.isArray(s.lines)) return [];
-  const out = [];
-  for (const l of s.lines) {
-    if (!l || typeof l !== "object" || typeof l.text !== "string" || !l.text.length) continue;
-    if (isChatLeftover(l.text)) continue;
-    const text = stripMetric(stripReplyDoIt(l.text));
-    if (!text) continue;
-    out.push(text === l.text ? l : { ...l, text });
-  }
-  return out;
+if (!s || !Array.isArray(s.lines)) return [];
+const out = [];
+for (const l of s.lines) {
+if (!l || typeof l !== "object" || typeof l.text !== "string" || !l.text.length) continue;
+if (isChatLeftover(l.text)) continue;
+const text = stripMetric(stripReplyDoIt(l.text));
+if (!text) continue;
+out.push(text === l.text ? l : { ...l, text });
+}
+return out;
 };
-
 const cleanStats = (s) => {
-  if (!s || !Array.isArray(s.stats)) return [];
-  const out = [];
-  for (const st of s.stats) {
-    if (!st || typeof st !== "object") continue;
-    let label = typeof st.label === "string" ? st.label.trim() : "";
-    let value = st.value !== undefined && st.value !== null ? String(st.value).trim() : "";
-    if (!label && !value) continue;
-    const alias = STAT_LABEL_ALIASES[label.toLowerCase()];
-    if (alias) label = alias;
-    if (value.toLowerCase() === "now") value = "Now";
-    out.push({ label, value });
-    if (out.length >= 3) break;
-  }
-  return out;
+if (!s || !Array.isArray(s.stats)) return [];
+const out = [];
+for (const st of s.stats) {
+if (!st || typeof st !== "object") continue;
+let label = typeof st.label === "string" ? st.label.trim() : "";
+let value = st.value !== undefined && st.value !== null ? String(st.value).trim() : "";
+if (!label && !value) continue;
+const alias = STAT_LABEL_ALIASES[label.toLowerCase()];
+if (alias) label = alias;
+if (value.toLowerCase() === "now") value = "Now";
+out.push({ label, value });
+if (out.length >= 3) break;
+}
+return out;
 };
-
 const cleanActions = (line) =>
-  Array.isArray(line.actions)
-    ? line.actions.filter((a) => a && typeof a === "object" && typeof a.kind === "string" && typeof a.label === "string")
-    : [];
-
+Array.isArray(line.actions)
+? line.actions.filter((a) => a && typeof a === "object" && typeof a.kind === "string" && typeof a.label === "string")
+: [];
 const weatherIconFor = (text) => {
-  const t = String(text || "");
-  if (/\bstorms?\b|thunder/i.test(t)) return "mdi:weather-lightning";
-  if (/\brain(?:y|ing|s)?\b|\bshowers?\b/i.test(t)) return "mdi:weather-rainy";
-  if (/\bpartly\b/i.test(t)) return "mdi:weather-partly-cloudy";
-  if (/\bsunny\b|\bclear\b/i.test(t)) return "mdi:weather-sunny";
-  if (/\bcloud(?:y|s)?\b|\bovercast\b/i.test(t)) return "mdi:weather-cloudy";
-  if (/\bfog(?:gy)?\b/i.test(t)) return "mdi:weather-fog";
-  if (/\bwind(?:y|s)?\b/i.test(t)) return "mdi:weather-windy";
-  return "mdi:weather-partly-cloudy";
+const t = String(text || "");
+if (/\bstorms?\b|thunder/i.test(t)) return "mdi:weather-lightning";
+if (/\brain(?:y|ing|s)?\b|\bshowers?\b/i.test(t)) return "mdi:weather-rainy";
+if (/\bpartly\b/i.test(t)) return "mdi:weather-partly-cloudy";
+if (/\bsunny\b|\bclear\b/i.test(t)) return "mdi:weather-sunny";
+if (/\bcloud(?:y|s)?\b|\bovercast\b/i.test(t)) return "mdi:weather-cloudy";
+if (/\bfog(?:gy)?\b/i.test(t)) return "mdi:weather-fog";
+if (/\bwind(?:y|s)?\b/i.test(t)) return "mdi:weather-windy";
+return "mdi:weather-partly-cloudy";
 };
-
 const weatherConditionFor = (text) => {
-  const t = String(text || "");
-  if (/\bstorms?\b|thunder/i.test(t)) return "Storms";
-  if (/\bshowers?\b/i.test(t)) return "Showers";
-  if (/\brain(?:y|ing|s)?\b/i.test(t)) return "Rain";
-  if (/\bpartly\b/i.test(t)) return "Partly Cloudy";
-  if (/\bsunny\b/i.test(t)) return "Sunny";
-  if (/\bclear\b/i.test(t)) return "Clear";
-  if (/\bcloud(?:y|s)?\b|\bovercast\b/i.test(t)) return "Cloudy";
-  if (/\bfog(?:gy)?\b/i.test(t)) return "Fog";
-  if (/\bwind(?:y|s)?\b/i.test(t)) return "Windy";
-  return "";
+const t = String(text || "");
+if (/\bstorms?\b|thunder/i.test(t)) return "Storms";
+if (/\bshowers?\b/i.test(t)) return "Showers";
+if (/\brain(?:y|ing|s)?\b/i.test(t)) return "Rain";
+if (/\bpartly\b/i.test(t)) return "Partly Cloudy";
+if (/\bsunny\b/i.test(t)) return "Sunny";
+if (/\bclear\b/i.test(t)) return "Clear";
+if (/\bcloud(?:y|s)?\b|\bovercast\b/i.test(t)) return "Cloudy";
+if (/\bfog(?:gy)?\b/i.test(t)) return "Fog";
+if (/\bwind(?:y|s)?\b/i.test(t)) return "Windy";
+return "";
 };
-
 const ensureFahrenheit = (raw) => {
-  const s = stripMetric(String(raw || "")).trim();
-  if (!s) return "";
-  const m = /^(-?\d+(?:\.\d+)?)\s*(?:°\s*F|°|F)?$/i.exec(s);
-  return m ? `${m[1]}°F` : s;
+const s = stripMetric(String(raw || "")).trim();
+if (!s) return "";
+const m = /^(-?\d+(?:\.\d+)?)\s*(?:°\s*F|°|F)?$/i.exec(s);
+return m ? `${m[1]}°F` : s;
 };
-
 const HA_WEATHER_MAP = {
-  sunny: { label: "Sunny", icon: "mdi:weather-sunny" },
-  "clear-night": { label: "Clear", icon: "mdi:weather-night" },
-  partlycloudy: { label: "Partly Cloudy", icon: "mdi:weather-partly-cloudy" },
-  cloudy: { label: "Cloudy", icon: "mdi:weather-cloudy" },
-  rainy: { label: "Rain", icon: "mdi:weather-rainy" },
-  pouring: { label: "Showers", icon: "mdi:weather-pouring" },
-  lightning: { label: "Storms", icon: "mdi:weather-lightning" },
-  "lightning-rainy": { label: "Storms", icon: "mdi:weather-lightning-rainy" },
-  fog: { label: "Fog", icon: "mdi:weather-fog" },
-  windy: { label: "Windy", icon: "mdi:weather-windy" },
-  "windy-variant": { label: "Windy", icon: "mdi:weather-windy-variant" },
-  snowy: { label: "Snow", icon: "mdi:weather-snowy" },
-  "snowy-rainy": { label: "Snow", icon: "mdi:weather-snowy-rainy" },
-  hail: { label: "Hail", icon: "mdi:weather-hail" },
-  exceptional: { label: "Exceptional", icon: "mdi:alert-circle-outline" },
+sunny: { label: "Sunny", icon: "mdi:weather-sunny" },
+"clear-night": { label: "Clear", icon: "mdi:weather-night" },
+partlycloudy: { label: "Partly Cloudy", icon: "mdi:weather-partly-cloudy" },
+cloudy: { label: "Cloudy", icon: "mdi:weather-cloudy" },
+rainy: { label: "Rain", icon: "mdi:weather-rainy" },
+pouring: { label: "Showers", icon: "mdi:weather-pouring" },
+lightning: { label: "Storms", icon: "mdi:weather-lightning" },
+"lightning-rainy": { label: "Storms", icon: "mdi:weather-lightning-rainy" },
+fog: { label: "Fog", icon: "mdi:weather-fog" },
+windy: { label: "Windy", icon: "mdi:weather-windy" },
+"windy-variant": { label: "Windy", icon: "mdi:weather-windy-variant" },
+snowy: { label: "Snow", icon: "mdi:weather-snowy" },
+"snowy-rainy": { label: "Snow", icon: "mdi:weather-snowy-rainy" },
+hail: { label: "Hail", icon: "mdi:weather-hail" },
+exceptional: { label: "Exceptional", icon: "mdi:alert-circle-outline" },
 };
-
 const readHaState = (hass, entityId) => {
-  if (!entityId || !hass || !hass.states) return null;
-  const st = hass.states[entityId];
-  if (!st || st.state == null) return null;
-  const v = String(st.state).trim();
-  if (!v || v === "unavailable" || v === "unknown") return null;
-  return st;
+if (!entityId || !hass || !hass.states) return null;
+const st = hass.states[entityId];
+if (!st || st.state == null) return null;
+const v = String(st.state).trim();
+if (!v || v === "unavailable" || v === "unknown") return null;
+return st;
 };
-
 const extractWeatherInfo = (sec) => {
-  if (!sec) return null;
-  const lines = cleanLines(sec);
-  const stats = cleanStats(sec);
-  if (!lines.length && !stats.length) return null;
-
-  const allText = lines.map((l) => l.text).join(" ");
-  const firstText = lines.length ? lines[0].text : "";
-  const combined = [allText, ...stats.map((st) => `${st.label} ${st.value}`)].join(" ");
-  const icon = weatherIconFor(combined);
-  const condition = weatherConditionFor(combined);
-
-  let high = "";
-  let low = "";
-  for (const st of stats) {
-    if (!high && /high/i.test(st.label)) high = st.value;
-    else if (!low && /low/i.test(st.label)) low = st.value;
-  }
-
-  const tempVal = "(-?\\d+(?:\\.\\d+)?\\s*°?\\s*[FC]?(?:\\s*\\([^)]*[CF°][^)]*\\))?)";
-  const tempValStrict = "(-?\\d+(?:\\.\\d+)?\\s*(?:°\\s*[FC]?|[FC])(?:\\s*\\([^)]*[CF°][^)]*\\))?)";
-  if (!high && firstText) {
-    const m = new RegExp(`\\bhighs?(?:\\s+(?:of|near|around))?[:\\s]+${tempVal}`, "i").exec(firstText);
-    if (m) high = m[1].trim();
-  }
-  if (!low && firstText) {
-    const m = new RegExp(`\\blows?(?:\\s+(?:of|near|around))?[:\\s]+${tempVal}`, "i").exec(firstText);
-    if (m) low = m[1].trim();
-  }
-  if (!high && !low && firstText) {
-    const m = new RegExp(`${tempValStrict}\\s*/\\s*${tempValStrict}`, "i").exec(firstText);
-    if (m) {
-      high = m[1].trim();
-      low = m[2].trim();
-    }
-  }
-
-  high = ensureFahrenheit(high);
-  low = ensureFahrenheit(low);
-
-  return { icon, condition, high, low };
+if (!sec) return null;
+const lines = cleanLines(sec);
+const stats = cleanStats(sec);
+if (!lines.length && !stats.length) return null;
+const allText = lines.map((l) => l.text).join(" ");
+const firstText = lines.length ? lines[0].text : "";
+const combined = [allText, ...stats.map((st) => `${st.label} ${st.value}`)].join(" ");
+const icon = weatherIconFor(combined);
+const condition = weatherConditionFor(combined);
+let high = "";
+let low = "";
+for (const st of stats) {
+if (!high && /high/i.test(st.label)) high = st.value;
+else if (!low && /low/i.test(st.label)) low = st.value;
+}
+const tempVal = "(-?\\d+(?:\\.\\d+)?\\s*°?\\s*[FC]?(?:\\s*\\([^)]*[CF°][^)]*\\))?)";
+const tempValStrict = "(-?\\d+(?:\\.\\d+)?\\s*(?:°\\s*[FC]?|[FC])(?:\\s*\\([^)]*[CF°][^)]*\\))?)";
+if (!high && firstText) {
+const m = new RegExp(`\\bhighs?(?:\\s+(?:of|near|around))?[:\\s]+${tempVal}`, "i").exec(firstText);
+if (m) high = m[1].trim();
+}
+if (!low && firstText) {
+const m = new RegExp(`\\blows?(?:\\s+(?:of|near|around))?[:\\s]+${tempVal}`, "i").exec(firstText);
+if (m) low = m[1].trim();
+}
+if (!high && !low && firstText) {
+const m = new RegExp(`${tempValStrict}\\s*/\\s*${tempValStrict}`, "i").exec(firstText);
+if (m) {
+high = m[1].trim();
+low = m[2].trim();
+}
+}
+high = ensureFahrenheit(high);
+low = ensureFahrenheit(low);
+return { icon, condition, high, low };
 };
-
 const LEAD_TIME_RE = /^((?:\d{1,2}(?::\d{2})?(?:\s*[ap]\.?m\.?)?\s*[–—-]\s*(?:\d{1,2}:\d{2}(?:\s*[ap]\.?m\.?)?|\d{1,2}\s*[ap]\.?m\.?))|(?:\d{1,2}:\d{2}(?:\s*[ap]\.?m\.?)?|\d{1,2}\s*[ap]\.?m\.?))(?:\s*[—–·:-]\s*|\s+)(.+)$/i;
-
 const parseTimelineLine = (line) => {
-  if (typeof line.time === "string" && line.time.trim()) {
-    return { time: line.time.trim(), bodyText: line.text };
-  }
-  const m = LEAD_TIME_RE.exec(line.text);
-  if (m) {
-    return { time: m[1].trim(), bodyText: m[2].trim() };
-  }
-  return { time: "", bodyText: line.text };
+if (typeof line.time === "string" && line.time.trim()) {
+return { time: line.time.trim(), bodyText: line.text };
+}
+const m = LEAD_TIME_RE.exec(line.text);
+if (m) {
+return { time: m[1].trim(), bodyText: m[2].trim() };
+}
+return { time: "", bodyText: line.text };
 };
-
 const LEAVE_PHRASE_RE = /\bleave\s+by\s+(\d{1,2}:\d{2}(?:\s*[ap]\.?m\.?)?|\d{1,2}\s*[ap]\.?m\.?)/i;
-
 const parseLeaveLine = (text) => {
-  const raw = String(text || "").trim();
-  const m = LEAVE_PHRASE_RE.exec(raw);
-  if (!m) return { chip: raw, sub: "", time: "" };
-  const chip = `Leave by ${m[1].trim()}`;
-
-  let b = raw.slice(0, m.index);
-  let a = raw.slice(m.index + m[0].length);
-
-  if (b.trimEnd().endsWith("(") && a.trimStart().startsWith(")")) {
-    b = b.replace(/\(\s*$/, "");
-    a = a.replace(/^\s*\)/, "");
-  }
-
-  const sepBeforeRe = /\s*(?:[–—·,-])\s*$/;
-  const sepAfterRe = /^\s*(?:[–—·,-])\s*/;
-  const hadBefore = b.replace(sepBeforeRe, "").trim().length > 0;
-  const hadAfter = a.replace(sepAfterRe, "").trim().length > 0;
-
-  if (hadBefore && hadAfter) {
-    if (sepBeforeRe.test(b)) b = b.replace(sepBeforeRe, "");
-    else if (sepAfterRe.test(a)) a = a.replace(sepAfterRe, "");
-  } else {
-    b = b.replace(sepBeforeRe, "");
-    a = a.replace(sepAfterRe, "");
-  }
-
-  const bt = b.trim();
-  const at = a.trim();
-  let sub = bt && at ? (/^[,.;:)\]]/.test(at) ? `${bt}${at}` : `${bt} ${at}`) : (bt || at);
-  sub = sub.replace(/\s+/g, " ").trim();
-  if (!/[a-z0-9]/i.test(sub)) sub = "";
-  return { chip, sub, time: m[1].trim() };
+const raw = String(text || "").trim();
+const m = LEAVE_PHRASE_RE.exec(raw);
+if (!m) return { chip: raw, sub: "", time: "" };
+const chip = `Leave by ${m[1].trim()}`;
+let b = raw.slice(0, m.index);
+let a = raw.slice(m.index + m[0].length);
+if (b.trimEnd().endsWith("(") && a.trimStart().startsWith(")")) {
+b = b.replace(/\(\s*$/, "");
+a = a.replace(/^\s*\)/, "");
+}
+const sepBeforeRe = /\s*(?:[–—·,-])\s*$/;
+const sepAfterRe = /^\s*(?:[–—·,-])\s*/;
+const hadBefore = b.replace(sepBeforeRe, "").trim().length > 0;
+const hadAfter = a.replace(sepAfterRe, "").trim().length > 0;
+if (hadBefore && hadAfter) {
+if (sepBeforeRe.test(b)) b = b.replace(sepBeforeRe, "");
+else if (sepAfterRe.test(a)) a = a.replace(sepAfterRe, "");
+} else {
+b = b.replace(sepBeforeRe, "");
+a = a.replace(sepAfterRe, "");
+}
+const bt = b.trim();
+const at = a.trim();
+let sub = bt && at ? (/^[,.;:)\]]/.test(at) ? `${bt}${at}` : `${bt} ${at}`) : (bt || at);
+sub = sub.replace(/\s+/g, " ").trim();
+if (!/[a-z0-9]/i.test(sub)) sub = "";
+return { chip, sub, time: m[1].trim() };
 };
-
 const PKG_STATUS_MAP = {
-  out_for_delivery: { key: "out_for_delivery", label: "Out for Delivery", cls: "pkg-primary" },
-  in_transit: { key: "in_transit", label: "In Transit", cls: "pkg-secondary" },
-  awaiting_tracking: { key: "awaiting_tracking", label: "Awaiting Tracking", cls: "pkg-secondary" },
-  delivered: { key: "delivered", label: "Delivered", cls: "pkg-success" },
+out_for_delivery: { key: "out_for_delivery", label: "Out for Delivery", cls: "pkg-primary" },
+in_transit: { key: "in_transit", label: "In Transit", cls: "pkg-secondary" },
+awaiting_tracking: { key: "awaiting_tracking", label: "Awaiting Tracking", cls: "pkg-secondary" },
+delivered: { key: "delivered", label: "Delivered", cls: "pkg-success" },
 };
-
 const resolvePkgStatus = (line) => {
-  if (typeof line.status === "string" && line.status.trim()) {
-    const k = line.status.trim().toLowerCase();
-    if (PKG_STATUS_MAP[k]) return PKG_STATUS_MAP[k];
-  }
-  const t = String(line.text || "");
-  if (/\bout\s+for\s+delivery\b/i.test(t)) return PKG_STATUS_MAP.out_for_delivery;
-  if (/\bdelivered\b/i.test(t)) return PKG_STATUS_MAP.delivered;
-  if (/\bin\s+transit\b/i.test(t)) return PKG_STATUS_MAP.in_transit;
-  if (/\b(?:awaiting\s+tracking|awaiting\s+pickup|shipped)\b/i.test(t)) return PKG_STATUS_MAP.awaiting_tracking;
-  return null;
+if (typeof line.status === "string" && line.status.trim()) {
+const k = line.status.trim().toLowerCase();
+if (PKG_STATUS_MAP[k]) return PKG_STATUS_MAP[k];
+}
+const t = String(line.text || "");
+if (/\bout\s+for\s+delivery\b/i.test(t)) return PKG_STATUS_MAP.out_for_delivery;
+if (/\bdelivered\b/i.test(t)) return PKG_STATUS_MAP.delivered;
+if (/\bin\s+transit\b/i.test(t)) return PKG_STATUS_MAP.in_transit;
+if (/\b(?:awaiting\s+tracking|awaiting\s+pickup|shipped)\b/i.test(t)) return PKG_STATUS_MAP.awaiting_tracking;
+return null;
 };
-
 const resolvePkgBadges = (line) => {
-  if (typeof line.badge === "string" && line.badge.trim()) {
-    const b = line.badge.trim().toLowerCase();
-    if (b === "live") return [{ key: "live", label: "Live" }];
-    if (b === "frozen") return [{ key: "frozen", label: "Frozen" }];
-  }
-  const t = String(line.text || "");
-  const out = [];
-  if (/\blive\b/i.test(t)) out.push({ key: "live", label: "Live" });
-  if (/\bfrozen\b/i.test(t)) out.push({ key: "frozen", label: "Frozen" });
-  return out;
+if (typeof line.badge === "string" && line.badge.trim()) {
+const b = line.badge.trim().toLowerCase();
+if (b === "live") return [{ key: "live", label: "Live" }];
+if (b === "frozen") return [{ key: "frozen", label: "Frozen" }];
+}
+const t = String(line.text || "");
+const out = [];
+if (/\blive\b/i.test(t)) out.push({ key: "live", label: "Live" });
+if (/\bfrozen\b/i.test(t)) out.push({ key: "frozen", label: "Frozen" });
+return out;
 };
-
 const isPlainMailCountLine = (text) => /^(?:mail:\s*\d+\s+piece|(?:mail:\s*)?no\s+mail\b)/i.test(String(text || "").trim());
-
 const mailRank = (info, status, badges) => {
-  if (info.isOpen) return 0;
-  if (status && status.key === "out_for_delivery") return 1;
-  if (status && status.key === "in_transit" && badges.some((b) => b.key === "live")) return 2;
-  if (status && (status.key === "in_transit" || status.key === "awaiting_tracking")) return 3;
-  if (!status) return 4;
-  if (status.key === "delivered") return 5;
-  return 4;
+if (info.isOpen) return 0;
+if (status && status.key === "out_for_delivery") return 1;
+if (status && status.key === "in_transit" && badges.some((b) => b.key === "live")) return 2;
+if (status && (status.key === "in_transit" || status.key === "awaiting_tracking")) return 3;
+if (!status) return 4;
+if (status.key === "delivered") return 5;
+return 4;
 };
-
 const PKG_DESC_KEY_RE = /^(?:Status|Seller|Shipper|Order|Tracking|Carrier|ETA|Live|Suggest|Updated)\s*:/i;
 const PKG_LEAD_STATUS_RE = /^(?:Out\s+for\s+Delivery|Delivered|Shipped|In\s+Transit|Ordered|Label\s+Created|Awaiting(?:\s+Tracking|\s+Pickup)?)\s*[·:—–-]\s*/i;
-
 const mapPackageStatusText = (raw) => {
-  const s = String(raw || "").trim();
-  if (!s) return null;
-  if (/\bdelivered\b/i.test(s)) return "delivered";
-  if (/\bout\s+for\s+delivery\b/i.test(s)) return "out_for_delivery";
-  if (/\b(?:shipped|in\s+transit)\b/i.test(s)) return "in_transit";
-  if (/\b(?:ordered|label\s+created|awaiting)\b/i.test(s)) return "awaiting_tracking";
-  return null;
+const s = String(raw || "").trim();
+if (!s) return null;
+if (/\bdelivered\b/i.test(s)) return "delivered";
+if (/\bout\s+for\s+delivery\b/i.test(s)) return "out_for_delivery";
+if (/\b(?:shipped|in\s+transit)\b/i.test(s)) return "in_transit";
+if (/\b(?:ordered|label\s+created|awaiting)\b/i.test(s)) return "awaiting_tracking";
+return null;
 };
-
 const parsePackageTodoItem = (item, todayMs) => {
-  const summary = String((item && item.summary) || "").trim();
-  const desc = String((item && item.description) || "");
-  const statusMatch = /^Status\s*:\s*(.+)$/im.exec(desc);
-  const statusKey = statusMatch ? mapPackageStatusText(statusMatch[1]) : null;
-  const status = statusKey ? PKG_STATUS_MAP[statusKey] : null;
-
-  const nonEmptyLines = desc.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  let firstLine = nonEmptyLines.length && !PKG_DESC_KEY_RE.test(nonEmptyLines[0]) ? nonEmptyLines[0] : "";
-  if (firstLine && status) {
-    firstLine = firstLine.replace(PKG_LEAD_STATUS_RE, "").trim();
-  }
-
-  const etaMatch = /^ETA\s*:\s*(.+)$/im.exec(desc);
-  const dueDate = parseLocalDayDate(item && item.due) || (etaMatch ? parseLocalDayDate(etaMatch[1]) : null);
-  const dueMs = dueDate ? dueDate.getTime() : Infinity;
-  const isLive = /\bLIVE\b/.test(desc) || /^Live\s*:\s*(?:yes|true|1)\b/im.test(desc);
-  const badges = isLive ? [{ key: "live", label: "Live" }] : [];
-  const flag = isLive && dueDate && dueDate.getTime() <= todayMs ? "warn" : undefined;
-
-  const text = [summary, firstLine, dueDate ? fmtShortSlashDate(dueDate) : ""].filter(Boolean).join(" · ");
-  const line = { text, ...(statusKey ? { status: statusKey } : {}), ...(isLive ? { badge: "live" } : {}), ...(flag ? { flag } : {}) };
-  return { line, status, badges, isLive, dueMs };
+const summary = String((item && item.summary) || "").trim();
+const desc = String((item && item.description) || "");
+const statusMatch = /^Status\s*:\s*(.+)$/im.exec(desc);
+const statusKey = statusMatch ? mapPackageStatusText(statusMatch[1]) : null;
+const status = statusKey ? PKG_STATUS_MAP[statusKey] : null;
+const nonEmptyLines = desc.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+let firstLine = nonEmptyLines.length && !PKG_DESC_KEY_RE.test(nonEmptyLines[0]) ? nonEmptyLines[0] : "";
+if (firstLine && status) {
+firstLine = firstLine.replace(PKG_LEAD_STATUS_RE, "").trim();
+}
+const etaMatch = /^ETA\s*:\s*(.+)$/im.exec(desc);
+const dueDate = parseLocalDayDate(item && item.due) || (etaMatch ? parseLocalDayDate(etaMatch[1]) : null);
+const dueMs = dueDate ? dueDate.getTime() : Infinity;
+const isLive = /\bLIVE\b/.test(desc) || /^Live\s*:\s*(?:yes|true|1)\b/im.test(desc);
+const badges = isLive ? [{ key: "live", label: "Live" }] : [];
+const flag = isLive && dueDate && dueDate.getTime() <= todayMs ? "warn" : undefined;
+const text = [summary, firstLine, dueDate ? fmtShortSlashDate(dueDate) : ""].filter(Boolean).join(" · ");
+const line = { text, ...(statusKey ? { status: statusKey } : {}), ...(isLive ? { badge: "live" } : {}), ...(flag ? { flag } : {}) };
+return { line, status, badges, isLive, dueMs };
 };
-
 const splitOutsideParens = (text) => {
-  const parts = [];
-  let depth = 0;
-  let cur = "";
-  for (const ch of String(text || "")) {
-    if (ch === "(") { depth++; cur += ch; }
-    else if (ch === ")") { depth = Math.max(0, depth - 1); cur += ch; }
-    else if (ch === "," && depth === 0) {
-      if (cur.trim()) parts.push(cur.trim());
-      cur = "";
-    } else {
-      cur += ch;
-    }
-  }
-  if (cur.trim()) parts.push(cur.trim());
-  return parts;
+const parts = [];
+let depth = 0;
+let cur = "";
+for (const ch of String(text || "")) {
+if (ch === "(") { depth++; cur += ch; }
+else if (ch === ")") { depth = Math.max(0, depth - 1); cur += ch; }
+else if (ch === "," && depth === 0) {
+if (cur.trim()) parts.push(cur.trim());
+cur = "";
+} else {
+cur += ch;
+}
+}
+if (cur.trim()) parts.push(cur.trim());
+return parts;
 };
-
 const timeToMinutes = (str) => {
-  const m = /(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\.?/i.exec(str);
-  if (!m) return Infinity;
-  let h = Number(m[1]);
-  const min = m[2] ? Number(m[2]) : 0;
-  const ap = m[3].toLowerCase();
-  if (h === 12) h = ap === "a" ? 0 : 12;
-  else if (ap === "p") h += 12;
-  return h * 60 + min;
+const m = /(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\.?/i.exec(str);
+if (!m) return Infinity;
+let h = Number(m[1]);
+const min = m[2] ? Number(m[2]) : 0;
+const ap = m[3].toLowerCase();
+if (h === 12) h = ap === "a" ? 0 : 12;
+else if (ap === "p") h += 12;
+return h * 60 + min;
 };
-
 const parseClockMinutes = (str, fallbackAp = "") => {
-  const m = /(\d{1,2})(?::(\d{2}))?\s*([ap])?\.?m?\.?/i.exec(String(str || "").trim());
-  if (!m) return null;
-  let h = Number(m[1]);
-  const min = m[2] ? Number(m[2]) : 0;
-  const ap = m[3] ? m[3].toLowerCase() : fallbackAp;
-  if (ap === "a") { if (h === 12) h = 0; }
-  else if (ap === "p") { if (h !== 12) h += 12; }
-  if (h > 23 || min > 59) return null;
-  return h * 60 + min;
+const m = /(\d{1,2})(?::(\d{2}))?\s*([ap])?\.?m?\.?/i.exec(String(str || "").trim());
+if (!m) return null;
+let h = Number(m[1]);
+const min = m[2] ? Number(m[2]) : 0;
+const ap = m[3] ? m[3].toLowerCase() : fallbackAp;
+if (ap === "a") { if (h === 12) h = 0; }
+else if (ap === "p") { if (h !== 12) h += 12; }
+if (h > 23 || min > 59) return null;
+return h * 60 + min;
 };
-
 const isTimePast = (timeStr, now = new Date()) => {
-  const raw = String(timeStr || "").trim();
-  if (!raw) return false;
-  const parts = raw.split(/\s*[–—-]\s*/);
-  const targetStr = parts.length > 1 ? parts[parts.length - 1] : parts[0];
-  const targetMin = parseClockMinutes(targetStr);
-  if (targetMin === null) return false;
-  const nowMin = now.getHours() * 60 + now.getMinutes();
-  return targetMin < nowMin;
+const raw = String(timeStr || "").trim();
+if (!raw) return false;
+const parts = raw.split(/\s*[–—-]\s*/);
+const targetStr = parts.length > 1 ? parts[parts.length - 1] : parts[0];
+const targetMin = parseClockMinutes(targetStr);
+if (targetMin === null) return false;
+const nowMin = now.getHours() * 60 + now.getMinutes();
+return targetMin < nowMin;
 };
-
-// Amounts and dates stand out in a line of text.
 const EMPH_RE = /\$\d[\d,]*(?:\.\d{2})?|\b(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) )?(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}\b/g;
 const emph = (text) => esc(text).replace(EMPH_RE, "<strong>$&</strong>");
-
 const deriveAnimalStats = (liveHandling, animalsSec, enclosuresSec, liveReptiles = null) => {
-  const handlingStats = liveHandling && Array.isArray(liveHandling.stats) ? liveHandling.stats : [];
-  const otherExplicit = [
-    ...cleanStats(animalsSec),
-    ...cleanStats(enclosuresSec),
-  ];
-
-  const stats = [...handlingStats];
-  if (liveReptiles) {
-    stats.push({ label: "On Target", value: liveReptiles.statValue });
-  }
-  for (const st of otherExplicit) {
-    if (stats.length >= 3) break;
-    if (liveReptiles && /^(?:on|off)\s*target$/i.test(st.label)) continue;
-    stats.push(st);
-  }
-  if (!liveReptiles && stats.length < 3 && !otherExplicit.length) {
-    const eLines = cleanLines(enclosuresSec);
-    if (eLines.length) {
-      const off = eLines.filter((l) => l.flag === "warn" || l.flag === "urgent").length;
-      stats.push({ label: "Off Target", value: String(off) });
-    }
-  }
-  return stats.slice(0, 3);
-};
-
-const escRe = (s) => String(s || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-const splitStatValue = (val) => {
-  const s = String(val || "").trim();
-  const m = /^(.+?)\s*(\([^)]+\))$/.exec(s);
-  if (m) return { main: m[1].trim(), sub: m[2].trim() };
-  return { main: s, sub: "" };
-};
-
-const capitalizeFirst = (s) => {
-  const t = String(s || "");
-  return t ? t.replace(/^[a-z]/, (c) => c.toUpperCase()) : "";
-};
-
-const stripLeadingLabel = (text, labels) => {
-  let out = String(text || "").trim();
-  const list = (Array.isArray(labels) ? labels : [labels]).map((x) => String(x || "").trim()).filter(Boolean);
-  for (const lbl of list) {
-    const re = new RegExp(`^${escRe(lbl)}\\s*:\\s*`, "i");
-    if (re.test(out)) {
-      out = out.replace(re, "").trim();
-      break;
-    }
-  }
-  return out;
-};
-
-const deriveHomeStats = (truckSec, otherSecs, liveTruck = null) => {
-  const truckStats = cleanStats(truckSec);
-  if (!truckStats.length && truckSec) {
-    const text = cleanLines(truckSec).map((l) => l.text).join(" ");
-    const bat = /\b(\d{1,3}%)/.exec(text);
-    if (bat) truckStats.push({ label: "Battery", value: bat[1] });
-    const rng = /\b(\d+(?:\.\d+)?)\s*mi\b/i.exec(text);
-    if (rng) {
-      truckStats.push({ label: "Range", value: `${rng[1]} mi` });
-    }
-  }
-  const briefTruckStats = truckStats.slice();
-  if (liveTruck) {
-    if (liveTruck.soc) {
-      const bi = truckStats.findIndex((st) => /^(?:battery|soc|charge)$/i.test(st.label));
-      if (bi !== -1) truckStats[bi] = { label: "Battery", value: liveTruck.soc };
-      else truckStats.unshift({ label: "Battery", value: liveTruck.soc });
-    }
-    if (liveTruck.range) {
-      const ri = truckStats.findIndex((st) => /^range$/i.test(st.label));
-      if (ri !== -1) truckStats[ri] = { label: "Range", value: liveTruck.range };
-      else truckStats.push({ label: "Range", value: liveTruck.range });
-    }
-  }
-  const stats = truckStats.slice(0, 3);
-  const shownTruckStats = stats.slice();
-  for (const s of otherSecs) {
-    if (stats.length >= 3) break;
-    for (const st of cleanStats(s)) {
-      if (stats.length >= 3) break;
-      stats.push(st);
-    }
-  }
-  return { stats, truckStats: shownTruckStats, briefTruckStats };
-};
-
-const stripTruckStatText = (text, truckStats) => {
-  let out = String(text || "");
-  if (!truckStats || !truckStats.length) return out.trim();
-
-  for (const st of truckStats) {
-    const val = String(st && st.value || "").trim();
-    if (!val) continue;
-
-    const pctMatch = /^(\d{1,3}%)$/.exec(val);
-    const rngMatch = /^(\d+(?:\.\d+)?)\s*(mi|km|miles?)\b(?:\s*\([^)]+\))?$/i.exec(val);
-
-    if (pctMatch) {
-      const pctRe = escRe(pctMatch[1]);
-      const re = new RegExp(`(?:\\b(?:battery|charge|soc)\\s*[:=-]?\\s+)?\\b${pctRe}(?:\\s+(?:battery|charge|soc)\\b)?`, "gi");
-      out = out.replace(re, "");
-    } else if (rngMatch) {
-      const numRe = escRe(rngMatch[1]);
-      const unitRe = escRe(rngMatch[2]);
-      const re = new RegExp(
-        `(?:\\brange\\s*[:=-]?\\s+)?\\b${numRe}\\s*${unitRe}\\b(?:\\s+range\\b)?(?:\\s*\\(\\s*\\d+(?:\\.\\d+)?\\s*(?:km|mi|miles?)\\s*\\))?(?:\\s+range\\b)?`,
-        "gi"
-      );
-      out = out.replace(re, "");
-    } else {
-      const { main } = splitStatValue(val);
-      out = out.replace(new RegExp(escRe(val), "gi"), "");
-      if (main && main !== val) {
-        out = out.replace(new RegExp(escRe(main), "gi"), "");
-      }
-    }
-  }
-
-  out = out.replace(/:\s*[·,–—;/-]+\s*/g, ": ");
-  out = out.replace(/\(\s*[·,–—:;/-]*\s*\)/g, "");
-  out = out.replace(/([·,–—;]|(?:\s-\s))(?:\s*(?:[·,–—;]|(?:\s-\s)))+/g, "$1");
-  out = out.replace(/^[\s·,–—:;/-]+/, "");
-  out = out.replace(/[\s·,–—:;/-]+$/, "");
-  out = out.replace(/\s+,/g, ",").replace(/\s+/g, " ").trim();
-  if (!/[a-z0-9]/i.test(out)) return "";
-  return capitalizeFirst(out);
-};
-
-const estimateTileHeight = ({ statsCount = 0, visibleInfos = [], canCollapse = false, extra = 0 }) => {
-  let h = 2;
-  if (statsCount > 0) h += 2;
-  for (const info of visibleInfos) {
-    h += 1 + (info && info.isOpen ? 1 : 0);
-  }
-  if (canCollapse) h += 1;
-  return h + extra;
-};
-
-const firstLineTextFromHtml = (html) => {
-  if (!html) return "";
-  const m = /<span\s+class="ltext[^"]*"[^>]*>([\s\S]*?)<\/span>/i.exec(html);
-  const raw = m ? m[1] : html;
-  return unesc(raw.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim());
-};
-
-const attentionRank = (id) => {
-  if (id === "needs") return 0;
-  if (id.startsWith("ask")) return 1;
-  if (id === "needs-a-tap") return 2;
-  return -1;
-};
-
-const dayRank = (id) => {
-  if (id === "today") return 0;
-  if (id.startsWith("due")) return 1;
-  if (id === "heads") return 2;
-  if (id.startsWith("stale")) return 3;
-  return -1;
-};
-
-const restRank = (id) => {
-  if (id === "money") return 0;
-  if (id === "animals") return 1;
-  if (id === "home") return 2;
-  if (id === "school") return 3;
-  if (id === "mail") return 4;
-  if (id.startsWith("suggestion")) return 5;
-  return 6;
-};
-
-const packTiles = (tiles) => {
-  const attention = [];
-  const day = [];
-  const extraFull = [];
-  const rest = [];
-
-  tiles.forEach((tile, origIdx) => {
-    const id = String(tile.tileId || "");
-    const aRank = attentionRank(id);
-    if (aRank >= 0) {
-      attention.push({ tile, rank: aRank, origIdx });
-      return;
-    }
-    const dRank = dayRank(id);
-    if (dRank >= 0) {
-      day.push({ tile, rank: dRank, origIdx });
-      return;
-    }
-    if (tile.full && restRank(id) === 6) {
-      extraFull.push({ tile, origIdx });
-      return;
-    }
-    rest.push({ tile, rank: restRank(id), origIdx });
-  });
-
-  const byRank = (a, b) => a.rank - b.rank || a.origIdx - b.origIdx;
-  attention.sort(byRank);
-  day.sort(byRank);
-  rest.sort(byRank);
-
-  const out = [];
-  for (const { tile } of attention) {
-    out.push(tile.render(null, false));
-  }
-
-  if (day.length) {
-    const left = [];
-    const right = [];
-    let leftH = 0;
-    let rightH = 0;
-    day.forEach(({ tile }, idx) => {
-      const html = tile.render(idx, false);
-      if (leftH <= rightH) {
-        left.push(html);
-        leftH += tile.height;
-      } else {
-        right.push(html);
-        rightH += tile.height;
-      }
-    });
-    out.push(`<div class="pair"><div class="col">${left.join("")}</div><div class="col">${right.join("")}</div></div>`);
-  }
-
-  for (const { tile } of extraFull) {
-    out.push(tile.render(null, false));
-  }
-
-  if (rest.length) {
-    const restHtml = rest.map(({ tile }) => tile.render(null, true)).join("");
-    out.push(`<section class="rest-card"><h2 class="tile-title">The Rest</h2>${restHtml}</section>`);
-  }
-
-  return out.join("");
-};
-
-const LEFTOVER_TAP_META = {
-  1: { tileId: "due", icon: "mdi:calendar-alert", defaultTitle: "Due", order: 0 },
-  0: { tileId: "ask", icon: "mdi:help-circle-outline", defaultTitle: "Ask Me", order: 1 },
-  2: { tileId: "stale", icon: "mdi:clock-alert-outline", defaultTitle: "Stale", order: 2 },
-  3: { tileId: "suggestion", icon: "mdi:lightbulb-outline", defaultTitle: "Suggestions", order: 3 },
-};
-
-const edgeClassForLines = (lines) => {
-  let hasWarn = false;
-  for (const l of lines) {
-    if (!l) continue;
-    if (l.flag === "urgent") return "edge-urgent";
-    if (l.flag === "warn") hasWarn = true;
-  }
-  return hasWarn ? "edge-warn" : "edge-accent";
-};
-
-const parseBrief = (item) => {
-  if (!item || typeof item.description !== "string" || !item.description.trim()) return null;
-  try {
-    const j = JSON.parse(item.description);
-    if (!j || typeof j !== "object" || Array.isArray(j)) return null;
-    if (j.v == null && !("written" in j) && !Array.isArray(j.sections) && typeof j.shape !== "string") return null;
-    return {
-      v: j.v,
-      written: typeof j.written === "string" ? j.written : null,
-      updated: typeof j.updated === "string" ? j.updated : null,
-      shape: typeof j.shape === "string" ? j.shape : "",
-      categories: Array.isArray(j.categories) ? j.categories.filter((c) => typeof c === "string" && c.trim()) : [],
-      sections: Array.isArray(j.sections) ? j.sections.filter((s) => s && typeof s === "object") : [],
-    };
-  } catch (e) {
-    return null;
-  }
-};
-
-class MorningBriefCard extends HTMLElement {
-  setConfig(config) {
-    const prevSubs = [
-      this._briefEntity(),
-      this._repliesEntity(),
-      this._reptilesEntity(),
-      this._packagesEntity(),
-      this._kidsSchoolEntity(),
-      this._forClaudeEntity(),
-      this._assignmentsEntity(),
-    ];
-    const prevAssignments = this._assignmentsEntity();
-    this._config = config || {};
-    const nextSubs = [
-      this._briefEntity(),
-      this._repliesEntity(),
-      this._reptilesEntity(),
-      this._packagesEntity(),
-      this._kidsSchoolEntity(),
-      this._forClaudeEntity(),
-      this._assignmentsEntity(),
-    ];
-    if (prevAssignments !== this._assignmentsEntity()) {
-      this._assignmentsItems = [];
-      this._assignmentsLoaded = false;
-    }
-    if (this._subs && prevSubs.some((v, i) => v !== nextSubs[i])) {
-      this._unsubscribe();
-      this._subscribe();
-    }
-  }
-
-  getCardSize() { return 6; }
-  getGridOptions() { return { columns: "full" }; }
-
-  _briefEntity() { return (this._config && this._config.brief_entity) || DEFAULT_BRIEF; }
-  _repliesEntity() { return (this._config && this._config.replies_entity) || DEFAULT_REPLIES; }
-  _reptilesEntity() { return (this._config && this._config.reptiles_list) || DEFAULT_REPTILES; }
-  _truckSocEntity() { return this._config && this._config.truck_soc; }
-  _truckRangeEntity() { return this._config && this._config.truck_range; }
-  _truckPlugEntity() { return this._config && this._config.truck_plug; }
-  _truckLockEntity() { return this._config && this._config.truck_lock; }
-  _weatherEntity() { return this._config && this._config.weather; }
-  _handlingSensorEntity() { return (this._config && this._config.handling_sensor) || DEFAULT_HANDLING_SENSOR; }
-  _handlingNextEntity() { return (this._config && this._config.handling_next) || DEFAULT_HANDLING_NEXT; }
-  _peakTextEntity() { return (this._config && this._config.peak_text) || DEFAULT_PEAK_TEXT; }
-  _peakOnEntity() { return (this._config && this._config.peak_on) || DEFAULT_PEAK_ON; }
-  _peakHeldEntity() { return (this._config && this._config.peak_held) || DEFAULT_PEAK_HELD; }
-  _packagesEntity() { return (this._config && this._config.packages) || DEFAULT_PACKAGES; }
-  _mailTodayEntity() { return (this._config && this._config.mail_today) || DEFAULT_MAIL_TODAY; }
-  _kidsSchoolEntity() { return (this._config && this._config.kids_school) || DEFAULT_KIDS_SCHOOL; }
-  _forClaudeEntity() { return (this._config && this._config.for_claude) || DEFAULT_FOR_CLAUDE; }
-  _assignmentsEntity() { return (this._config && this._config.assignments) || ""; }
-  _statusConfig() {
-    const s = this._config && this._config.status;
-    return s && typeof s === "object" && (s.published || s.text) ? s : null;
-  }
-  _extraStatusConfig() {
-    return Array.isArray(this._config && this._config.extra_status)
-      ? this._config.extra_status.filter((e) => e && typeof e === "object")
-      : [];
-  }
-  _leaveTextEntity() { return (this._config && this._config.leave_text) || DEFAULT_LEAVE_TEXT; }
-  _leaveTimeEntity() { return (this._config && this._config.leave_time) || DEFAULT_LEAVE_TIME; }
-  _animalStatusScript() { return (this._config && this._config.animal_status) || DEFAULT_ANIMAL_STATUS; }
-  _staleAfter() { return (this._config && this._config.stale_after) || DEFAULT_STALE_AFTER; }
-  _eveningFrom() {
-    const v = this._config && this._config.evening_from;
-    return v !== undefined && v !== null && !isNaN(Number(v)) ? Number(v) : DEFAULT_EVENING_FROM;
-  }
-
-  _hasFocusedInput() {
-    const el = this.shadowRoot && this.shadowRoot.activeElement;
-    return !!(el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA"));
-  }
-
-  _watchedStateSignature(hass) {
-    const states = (hass && hass.states) || {};
-    const statusCfg = this._statusConfig();
-    const extraStatuses = this._extraStatusConfig();
-    const watchedIds = [
-      this._truckSocEntity(),
-      this._truckRangeEntity(),
-      this._truckPlugEntity(),
-      this._truckLockEntity(),
-      this._weatherEntity(),
-      this._handlingSensorEntity(),
-      this._handlingNextEntity(),
-      this._peakTextEntity(),
-      this._peakOnEntity(),
-      this._peakHeldEntity(),
-      this._mailTodayEntity(),
-      this._leaveTextEntity(),
-      this._leaveTimeEntity(),
-      statusCfg && statusCfg.published,
-      statusCfg && statusCfg.text,
-      ...extraStatuses.flatMap((e) => [e.published, e.text]),
-    ].filter(Boolean);
-    for (const id in states) {
-      if (id.startsWith("update.")) watchedIds.push(id);
-    }
-    return watchedIds.map((id) => {
-      const st = states[id];
-      if (!st) return `${id}:`;
-      const ts = st.attributes && st.attributes.timestamp != null ? st.attributes.timestamp : "";
-      const temp = st.attributes && st.attributes.temperature != null ? st.attributes.temperature : "";
-      return `${id}:${st.state}|${st.last_changed || ""}|${ts}|${temp}`;
-    }).join(";");
-  }
-
-  set hass(hass) {
-    const first = !this._hass;
-    this._hass = hass;
-    const sig = this._watchedStateSignature(hass);
-    if (first) {
-      this._lastStateSig = sig;
-      this._init();
-    } else {
-      const changed = sig !== this._lastStateSig;
-      if (!this._hasFocusedInput() && (changed || Date.now() - (this._lastHassRender || 0) >= 30000)) {
-        this._lastStateSig = sig;
-        this._lastHassRender = Date.now();
-        this._render();
-      }
-    }
-  }
-
-  connectedCallback() {
-    if (this._hass && !this._subs) this._subscribe();
-    if (!this._minuteTimer) {
-      this._minuteTimer = setInterval(() => {
-        if (!this._hasFocusedInput()) this._render();
-      }, 60000);
-      if (this._minuteTimer && typeof this._minuteTimer.unref === "function") {
-        this._minuteTimer.unref();
-      }
-    }
-  }
-
-  disconnectedCallback() {
-    this._unsubscribe();
-    if (this._minuteTimer) {
-      clearInterval(this._minuteTimer);
-      this._minuteTimer = null;
-    }
-    if (this._highlightTimer) {
-      clearTimeout(this._highlightTimer);
-      this._highlightTimer = null;
-    }
-    if (this._reptileAnimalStatusTimer) {
-      clearTimeout(this._reptileAnimalStatusTimer);
-      this._reptileAnimalStatusTimer = null;
-    }
-  }
-
-  _init() {
-    this._briefItems = [];
-    this._replyItems = [];
-    this._reptileItems = [];
-    this._packageItems = [];
-    this._schoolItems = [];
-    this._forClaudeItems = [];
-    this._assignmentsItems = [];
-    this._assignmentsLoaded = false;
-    this._chkBusy = new Set();
-    this._chkDone = new Set();
-    this._reptilesSubInit = false;
-    this._animalStatusCache = null;
-    this._lastAnimalStatusFetch = 0;
-    this._animalStatusInFlight = false;
-    this._reptileAnimalStatusTimer = null;
-    this._lastHassRender = Date.now();
-    this._queued = new Set();
-    this._busy = {};
-    this._recatOpen = null;
-    this._noteBusy = false;
-    this._noteDraft = "";
-    this._weeklyExpanded = null;
-    this._purchasesExpanded = false;
-    this._expandedTiles = new Set();
-    this._openRows = new Set();
-    this._rowsSeen = new Set();
-    this._highlightKey = null;
-    this._highlightTile = null;
-    this._highlightTimer = null;
-    this.attachShadow({ mode: "open" });
-    this._subscribe();
-    this._render();
-  }
-
-  _subscribe() {
-    if (!this._hass || !this._hass.connection || this._subs) return;
-    const c = this._hass.connection;
-    this._subs = [
-      c.subscribeMessage((m) => {
-        this._briefItems = (m && Array.isArray(m.items)) ? m.items : [];
-        this._render();
-      }, { type: "todo/item/subscribe", entity_id: this._briefEntity() }),
-      c.subscribeMessage((m) => {
-        this._replyItems = (m && Array.isArray(m.items)) ? m.items : [];
-        this._render();
-      }, { type: "todo/item/subscribe", entity_id: this._repliesEntity() }),
-      c.subscribeMessage((m) => {
-        this._reptileItems = (m && Array.isArray(m.items)) ? m.items : [];
-        if (this._reptilesSubInit) this._scheduleReptileAnimalStatus();
-        else this._reptilesSubInit = true;
-        this._render();
-      }, { type: "todo/item/subscribe", entity_id: this._reptilesEntity() }),
-      c.subscribeMessage((m) => {
-        this._packageItems = (m && Array.isArray(m.items)) ? m.items : [];
-        this._render();
-      }, { type: "todo/item/subscribe", entity_id: this._packagesEntity() }),
-      c.subscribeMessage((m) => {
-        this._schoolItems = (m && Array.isArray(m.items)) ? m.items : [];
-        this._render();
-      }, { type: "todo/item/subscribe", entity_id: this._kidsSchoolEntity() }),
-      c.subscribeMessage((m) => {
-        this._forClaudeItems = (m && Array.isArray(m.items)) ? m.items : [];
-        this._pruneChkDone(this._forClaudeEntity(), this._forClaudeItems);
-        this._render();
-      }, { type: "todo/item/subscribe", entity_id: this._forClaudeEntity() }),
-    ];
-    const assignmentsEntity = this._assignmentsEntity();
-    if (assignmentsEntity) {
-      this._subs.push(
-        c.subscribeMessage((m) => {
-          this._assignmentsItems = (m && Array.isArray(m.items)) ? m.items : [];
-          this._assignmentsLoaded = true;
-          this._pruneChkDone(assignmentsEntity, this._assignmentsItems);
-          this._render();
-        }, { type: "todo/item/subscribe", entity_id: assignmentsEntity })
-      );
-    }
-  }
-
-  _pruneChkDone(entity, items) {
-    if (!entity || !this._chkDone || !this._chkDone.size) return;
-    const prefix = `${entity}:`;
-    const openUids = new Set(
-      (items || []).filter((it) => it && it.status === "needs_action" && it.uid).map((it) => String(it.uid))
-    );
-    for (const k of [...this._chkDone]) {
-      if (k.startsWith(prefix) && !openUids.has(k.slice(prefix.length))) {
-        this._chkDone.delete(k);
-      }
-    }
-  }
-
-  _renderChkBtn(entity, uid, busy) {
-    return `<button class="chk" type="button" data-chk-entity="${esc(entity)}" data-chk-uid="${esc(uid)}" aria-label="Check Off"${busy ? " disabled" : ""}></button>`;
-  }
-
-  async _onCheckOff(item) {
-    if (!item || !item.entity || !item.uid || !this._hass || typeof this._hass.callService !== "function") return;
-    const key = `${item.entity}:${item.uid}`;
-    if (!this._chkBusy) this._chkBusy = new Set();
-    if (!this._chkDone) this._chkDone = new Set();
-    if (this._chkBusy.has(key)) return;
-    this._chkBusy.add(key);
-    this._render();
-    const isClaude = item.kind === "claude";
-    try {
-      await this._hass.callService(
-        "todo",
-        "update_item",
-        { item: item.uid, status: "completed" },
-        { entity_id: item.entity }
-      );
-      this._chkBusy.delete(key);
-      this._chkDone.add(key);
-      this._toast(`${isClaude ? "Removed" : "Checked Off"}: ${item.summary}`);
-    } catch (e) {
-      this._chkBusy.delete(key);
-      this._chkDone.delete(key);
-      this._toast(`${isClaude ? "Couldn't Remove" : "Couldn't Check Off"}: ${(e && e.message) || e}`);
-    }
-    this._render();
-  }
-
-  _formatStatusFor(pubDate, statusText, now, { prefix = "", isExtra = false } = {}) {
-    const pre = prefix ? `${prefix} ` : "";
-    if (!pubDate) {
-      if (isExtra) {
-        return now.getHours() >= 6
-          ? { tone: "bad", text: `${pre}Not Updated This Morning` }
-          : null;
-      }
-      return { tone: "warn", text: "Today Page Not Updated Yet" };
-    }
-    if (sameLocalDay(pubDate, now)) {
-      const timeStr = fmtClockAmPm(pubDate);
-      if (/^issues\b/i.test(statusText)) {
-        const detail = statusText.replace(/^issues[\s:–—-]*/i, "").trim();
-        return {
-          tone: "warn",
-          text: detail ? `${pre}Updated ${timeStr} With Issues · ${detail}` : `${pre}Updated ${timeStr} With Issues`,
-        };
-      }
-      return {
-        tone: "good",
-        text: statusText ? `${pre}Updated ${timeStr} · ${statusText}` : `${pre}Updated ${timeStr}`,
-      };
-    }
-    if (isExtra) {
-      return now.getHours() >= 6
-        ? { tone: "bad", text: `${pre}Not Updated This Morning` }
-        : null;
-    }
-    const nowMin = now.getHours() * 60 + now.getMinutes();
-    if (nowMin < 6 * 60 + 30) {
-      return {
-        tone: "info",
-        text: `Today's Brief Lands About 5:50 AM · Showing ${DAYS[pubDate.getDay()]} ${fmtClockAmPm(pubDate)}`,
-      };
-    }
-    return {
-      tone: "bad",
-      text: `Not Updated This Morning · Last Update ${DAYS[pubDate.getDay()]} ${MONTHS[pubDate.getMonth()]} ${pubDate.getDate()}, ${fmtClockAmPm(pubDate)}`,
-    };
-  }
-
-  _renderRunStatuses(now) {
-    const lines = [];
-    const statusCfg = this._statusConfig();
-    if (statusCfg) {
-      const pubSt = readHaState(this._hass, statusCfg.published);
-      const pubDate = pubSt ? parseLocalDateTime(pubSt.state) : null;
-      const txtSt = readHaState(this._hass, statusCfg.text);
-      const statusText = txtSt ? String(txtSt.state).trim() : "";
-      const res = this._formatStatusFor(pubDate, statusText, now);
-      if (res) lines.push(res);
-    }
-    for (const entry of this._extraStatusConfig()) {
-      const show = String(entry.show || "").trim().toLowerCase();
-      const matches = (show === "sunday" && now.getDay() === 0) || (show === "day2" && now.getDate() === 2);
-      if (!matches) continue;
-      const pubSt = readHaState(this._hass, entry.published);
-      const pubDate = pubSt ? parseLocalDateTime(pubSt.state) : null;
-      const txtSt = readHaState(this._hass, entry.text);
-      const statusText = txtSt ? String(txtSt.state).trim() : "";
-      const res = this._formatStatusFor(pubDate, statusText, now, { prefix: String(entry.name || "").trim(), isExtra: true });
-      if (res) lines.push(res);
-    }
-    if (!lines.length) return "";
-    return `<div class="run-statuses">${lines.map((l) =>
-      `<div class="run-status status-${esc(l.tone)}"><span class="dot status-dot"></span><span class="run-status-text">${esc(l.text)}</span></div>`
-    ).join("")}</div>`;
-  }
-
-  _getLiveWeather() {
-    const st = readHaState(this._hass, this._weatherEntity());
-    if (!st) return null;
-    const k = String(st.state).trim().toLowerCase();
-    const mapped = HA_WEATHER_MAP[k] || { label: toTitleCase(k.replace(/[-_]/g, " ")), icon: weatherIconFor(k) };
-    let temp = "";
-    const rawTemp = st.attributes && st.attributes.temperature;
-    if (rawTemp != null && rawTemp !== "" && !isNaN(Number(rawTemp))) {
-      let tf = Number(rawTemp);
-      if (st.attributes.temperature_unit === "°C") tf = (tf * 9) / 5 + 32;
-      temp = ensureFahrenheit(String(Math.round(tf * 10) / 10));
-    }
-    return { temp, condition: mapped.label, icon: mapped.icon };
-  }
-
-  _getLiveTruck() {
-    const socSt = readHaState(this._hass, this._truckSocEntity());
-    const rngSt = readHaState(this._hass, this._truckRangeEntity());
-    const plugSt = readHaState(this._hass, this._truckPlugEntity());
-    const lockEntity = this._truckLockEntity();
-    const lockSt = lockEntity ? readHaState(this._hass, lockEntity) : null;
-    const soc = socSt && !isNaN(parseFloat(socSt.state)) ? `${Math.round(parseFloat(socSt.state))}%` : "";
-    const range = rngSt && !isNaN(parseFloat(rngSt.state)) ? `${Math.round(parseFloat(rngSt.state))} mi` : "";
-    const plugRaw = plugSt ? String(plugSt.state).trim().toUpperCase() : "";
-    const plug = plugRaw === "CONNECTED" ? "Plugged In" : plugRaw === "DISCONNECTED" ? "Unplugged" : "";
-    const lockRaw = lockSt ? String(lockSt.state).trim().toLowerCase() : "";
-    const lock = lockRaw === "locked" ? "Locked" : lockRaw === "unlocked" ? "Unlocked" : "";
-    const lockWarn = lockRaw === "unlocked";
-    if (!soc && !range && !plug && !lock) return null;
-    return { soc, range, plug, lock, lockWarn, hasAny: true };
-  }
-
-  _getLiveHandling(now) {
-    const sensorSt = readHaState(this._hass, this._handlingSensorEntity());
-    const nextSt = readHaState(this._hass, this._handlingNextEntity());
-    if (!sensorSt && !nextSt) return null;
-    const sensorText = sensorSt ? String(sensorSt.state).trim() : "";
-    const isAllOk = !sensorText || /^All OK/i.test(sensorText);
-    const count = isAllOk ? 0 : sensorText.split(/,\s*/).filter(Boolean).length;
-    const nextDate = nextSt ? parseDate(nextSt.state) : null;
-    const hasFutureNext = !!(nextDate && nextDate.getTime() > now.getTime());
-    const stats = hasFutureNext
-      ? [
-          { label: "No Handling", value: String(count) },
-          { label: "Handling OK", value: sameLocalDay(nextDate, now) ? fmtHourMinAmPm(nextDate) : `${DAYS[nextDate.getDay()]} ${fmtHourMinAmPm(nextDate)}` },
-        ]
-      : [{ label: "Handling", value: "All OK" }];
-    const line = !isAllOk ? { text: `No handling: ${sensorText}` } : null;
-    return { stats, line };
-  }
-
-  _getLivePeak(liveTruck) {
-    const textSt = readHaState(this._hass, this._peakTextEntity());
-    const onSt = readHaState(this._hass, this._peakOnEntity());
-    const heldSt = readHaState(this._hass, this._peakHeldEntity());
-    const baseText = textSt ? String(textSt.state).trim() : "";
-    const isPeakOn = !!(onSt && String(onSt.state).trim().toLowerCase() === "on");
-    const isPeakHeld = !!(heldSt && String(heldSt.state).trim().toLowerCase() === "on");
-    if (!baseText && !isPeakOn) return null;
-    let text = baseText;
-    if (isPeakOn) {
-      const parts = ["On-Peak Now"];
-      if (baseText) parts.push(baseText);
-      if (isPeakHeld) parts.push("Charging Held");
-      text = parts.join(" · ");
-    }
-    const isPluggedIn = !!(liveTruck && liveTruck.plug === "Plugged In");
-    const flag = isPeakOn && !isPeakHeld && isPluggedIn ? "warn" : undefined;
-    return { text, ...(flag ? { flag } : {}) };
-  }
-
-  _getLiveHa() {
-    if (!this._hass || !this._hass.states) return null;
-    const updates = [];
-    for (const [id, st] of Object.entries(this._hass.states)) {
-      if (!id.startsWith("update.")) continue;
-      if (st && String(st.state).trim().toLowerCase() === "on") {
-        const name = (st.attributes && (st.attributes.title || st.attributes.friendly_name)) || id;
-        updates.push(String(name).trim());
-      }
-    }
-    if (!updates.length) {
-      return { text: "HA: Up to Date" };
-    }
-    const noun = updates.length === 1 ? "Update" : "Updates";
-    return {
-      text: `HA: ${updates.length} ${noun} – ${updates.slice(0, 3).join(", ")}`,
-      flag: "warn",
-    };
-  }
-
-  _getLiveMailToday(now) {
-    const st = readHaState(this._hass, this._mailTodayEntity());
-    if (!st) return "";
-    const val = String(st.state).trim();
-    if (!val) return "";
-    const changed = parseDate(st.last_changed);
-    if (!changed) return "";
-    if (phoenixDayKey(changed.getTime()) !== phoenixDayKey(now.getTime())) return "";
-    return `Mail: ${val}`;
-  }
-
-  _getLiveLeave(now) {
-    const textSt = readHaState(this._hass, this._leaveTextEntity());
-    const timeSt = readHaState(this._hass, this._leaveTimeEntity());
-    const text = textSt ? String(textSt.state).trim() : "";
-    const tsSec = timeSt && timeSt.attributes && timeSt.attributes.timestamp != null ? Number(timeSt.attributes.timestamp) : NaN;
-    if (!text || isNaN(tsSec)) return null;
-    if (tsSec * 1000 < now.getTime() - 10 * 60 * 1000) return null;
-    return { text };
-  }
-
-  async _fetchAnimalStatus() {
-    if (!this._hass || typeof this._hass.callService !== "function" || this._animalStatusInFlight) return;
-    const scriptCfg = this._animalStatusScript();
-    const dot = scriptCfg.indexOf(".");
-    const domain = dot !== -1 ? scriptCfg.slice(0, dot) : "script";
-    const service = dot !== -1 ? scriptCfg.slice(dot + 1) : scriptCfg;
-    this._animalStatusInFlight = true;
-    this._lastAnimalStatusFetch = Date.now();
-    try {
-      const res = await this._hass.callService(domain, service, {}, undefined, false, true);
-      const rawLines = res && res.response && res.response.lines;
-      if (rawLines && typeof rawLines === "object") {
-        const parsed = [];
-        for (const key of ["freezer", "stepups", "wc", "gear", "molts"]) {
-          const val = typeof rawLines[key] === "string" ? rawLines[key].trim() : "";
-          if (!val) continue;
-          const flag = (/^Freezer:/i.test(val) || /\bdue\b/i.test(val)) ? "warn" : undefined;
-          parsed.push({ text: val, ...(flag ? { flag } : {}) });
-        }
-        this._animalStatusCache = parsed;
-        this._render();
-      }
-    } catch (e) {
-      // Fall back to cache or brief's animals lines.
-    } finally {
-      this._animalStatusInFlight = false;
-    }
-  }
-
-  _scheduleReptileAnimalStatus() {
-    const elapsed = Date.now() - (this._lastAnimalStatusFetch || 0);
-    if (elapsed >= ANIMAL_STATUS_TTL_MS || elapsed >= ANIMAL_STATUS_DEBOUNCE_MS) {
-      if (this._reptileAnimalStatusTimer) {
-        clearTimeout(this._reptileAnimalStatusTimer);
-        this._reptileAnimalStatusTimer = null;
-      }
-      this._fetchAnimalStatus();
-    } else if (!this._reptileAnimalStatusTimer) {
-      this._reptileAnimalStatusTimer = setTimeout(() => {
-        this._reptileAnimalStatusTimer = null;
-        this._fetchAnimalStatus();
-      }, ANIMAL_STATUS_DEBOUNCE_MS - elapsed);
-      if (this._reptileAnimalStatusTimer && typeof this._reptileAnimalStatusTimer.unref === "function") {
-        this._reptileAnimalStatusTimer.unref();
-      }
-    }
-  }
-
-  // Same source as the Home page (its allowance for small misses included), so the two pages can't disagree.
-  _roomStatus() {
-    const st = this._hass && this._hass.states && this._hass.states[this._config && this._config.animal_status];
-    const a = st && st.attributes;
-    const total = a ? Number(a.habitats) : 0;
-    const off = a ? Number(a.habitat_issues) : NaN;
-    if (!(total > 0) || !Number.isFinite(off)) return null;
-    const offTargetLines = (Array.isArray(a.problems) ? a.problems : [])
-      .map((p) => String(p).split("|").map((x) => x.trim()))
-      .filter((p) => p[0])
-      .map((p) => ({ text: p[1] ? `${p[0]}: ${p[1]}` : p[0], flag: p[0] === "Slightly Off" ? "" : "warn" }));
-    return { onTarget: total - off, total, statValue: `${total - off}/${total}`, offTargetLines };
-  }
-
-  _getLiveReptiles() {
-    const room = this._roomStatus();
-    if (room) return room;
-    const arc = window.ARC;
-    if (!this._hass || !this._reptileItems || !this._reptileItems.length || !arc || typeof arc.readSensor !== "function") {
-      return null;
-    }
-    const displayNames = arc.DISPLAY_NAMES || {};
-    let totalWithSensors = 0;
-    let onTargetCount = 0;
-    const offTargetLines = [];
-    for (const it of this._reptileItems) {
-      if (!it) continue;
-      const d = parse(it.description);
-      if (d.archived) continue;
-      if (!d.haTemp && !d.haRh) continue;
-      const r = arc.readSensor(this._hass, { haTemp: d.haTemp, haRh: d.haRh, tgt: d.tgt, sensorId: d.sensorId, id: d.id });
-      if (!r) continue;
-      totalWithSensors++;
-      const tOk = d.haTemp ? r.inT === true : true;
-      const hOk = d.haRh ? r.inH === true : true;
-      if (tOk && hOk && (r.inT === true || r.inH === true)) onTargetCount++;
-      if (r.inT === false || r.inH === false) {
-        const name = (d.id && displayNames[d.id]) || it.summary || d.id || "";
-        const parts = [];
-        if (r.inT === false && r.tr) {
-          parts.push(`${r.tf.toFixed(1)}°F (target ${r.tr[0]}–${r.tr[1]}°F)`);
-        }
-        if (r.inH === false && r.hrng) {
-          parts.push(`${r.hv.toFixed(1)}% RH (target ${r.hrng[0]}–${r.hrng[1]}%)`);
-        }
-        if (parts.length) {
-          offTargetLines.push({ text: `${name}: ${parts.join(" · ")}`, flag: "warn" });
-        }
-      }
-    }
-    if (!totalWithSensors) return null;
-    return {
-      onTarget: onTargetCount,
-      total: totalWithSensors,
-      statValue: `${onTargetCount}/${totalWithSensors}`,
-      offTargetLines,
-    };
-  }
-
-  _unsubscribe() {
-    (this._subs || []).forEach((p) => Promise.resolve(p).then((u) => typeof u === "function" && u()).catch(() => {}));
-    this._subs = null;
-  }
-
-  _toast(message) {
-    this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message, duration: 4000 }, bubbles: true, composed: true }));
-  }
-
-  _openReplyRefs() {
-    const refs = new Set();
-    for (const it of this._replyItems || []) {
-      if (!it || it.status !== "needs_action") continue;
-      const j = parse(it.description);
-      if (typeof j.ref === "string" && j.ref) refs.add(j.ref);
-    }
-    return refs;
-  }
-
-  _allReplyRefs() {
-    const refs = new Set();
-    for (const it of this._replyItems || []) {
-      if (!it) continue;
-      const j = parse(it.description);
-      if (typeof j.ref === "string" && j.ref) refs.add(j.ref);
-    }
-    return refs;
-  }
-
-  async _sendReply(kind, ref, value, label) {
-    try {
-      const res = await this._hass.connection.sendMessagePromise({
-        type: "call_service",
-        domain: "script",
-        service: "brief_reply",
-        service_data: { kind, ref, value, label },
-        return_response: true,
-      });
-      const out = res && res.response;
-      if (!out || out.ok !== true) {
-        const err = (out && out.error) || "Unknown error";
-        this._toast(`⚠️ Couldn't queue that: ${err}`);
-        return false;
-      }
-      this._toast(`✓ Queued: ${label}`);
-      return true;
-    } catch (e) {
-      this._toast(`⚠️ Couldn't queue that: ${(e && e.message) || e}`);
-      return false;
-    }
-  }
-
-  async _onAction(entry, action) {
-    const key = entry.key;
-    if (this._busy[key]) return;
-    if (action.kind === "recat") {
-      this._recatOpen = this._recatOpen === key ? null : key;
-      this._render();
-      return;
-    }
-    const ref = entry.id || "";
-    const value = action.value !== undefined && action.value !== null ? String(action.value) : "";
-    const label = `${shortText(entry.text)} · ${action.label}`;
-    this._busy[key] = true;
-    this._render();
-    const ok = await this._sendReply(action.kind, ref, value, label);
-    delete this._busy[key];
-    if (ok) {
-      this._queued.add(key);
-      if (this._recatOpen === key) this._recatOpen = null;
-    }
-    this._render();
-  }
-
-  async _onRecatNote(entry) {
-    const key = entry.key;
-    if (this._busy[key]) return;
-    const input = this.shadowRoot && this.shadowRoot.getElementById("recat-note");
-    const text = input ? String(input.value || "").trim() : "";
-    if (!text) { this._toast("Type What It Was First"); return; }
-    const ref = entry.id || "";
-    const full = String(entry.text || "").trim();
-    const value = `About this charge: "${full}". Stephen says it was: ${text}. Pick the best category for it, apply it, and tell him which one you chose.`;
-    this._recatDraft = text;
-    this._busy[key] = true;
-    this._render();
-    const ok = await this._sendReply("note", ref, value, `${shortText(entry.text)} → "${text}"`);
-    delete this._busy[key];
-    if (ok) {
-      this._queued.add(key);
-      this._recatDraft = "";
-      if (this._recatOpen === key) this._recatOpen = null;
-    }
-    this._render();
-  }
-
-  async _onRecatPick(entry, category) {
-    const key = entry.key;
-    if (this._busy[key]) return;
-    const ref = entry.id || "";
-    const label = `${shortText(entry.text)} → ${category}`;
-    this._busy[key] = true;
-    this._render();
-    const ok = await this._sendReply("recat", ref, category, label);
-    delete this._busy[key];
-    if (ok) {
-      this._queued.add(key);
-      if (this._recatOpen === key) this._recatOpen = null;
-    }
-    this._render();
-  }
-
-  async _onNoteSend() {
-    if (this._noteBusy) return;
-    const input = this.shadowRoot && this.shadowRoot.getElementById("note-input");
-    const text = input ? input.value.trim() : "";
-    if (!text) {
-      this._toast("Type something first");
-      return;
-    }
-    const label = text.length > 120 ? text.slice(0, 119).trimEnd() + "…" : text;
-    this._noteBusy = true;
-    this._noteDraft = text;
-    this._render();
-    const ok = await this._sendReply("note", "", text, label);
-    if (ok) {
-      this._noteDraft = "";
-      const cur = this.shadowRoot && this.shadowRoot.getElementById("note-input");
-      if (cur) cur.value = "";
-    }
-    this._noteBusy = false;
-    this._render();
-  }
-
-  _jumpToFirstOpen(openTargets) {
-    if (!openTargets || !openTargets.length) return;
-    const target = openTargets[0];
-    let needRender = false;
-    if (target.weekly && this._weeklyExpanded !== true) {
-      this._weeklyExpanded = true;
-      needRender = true;
-    }
-    if (target.purchases && !this._purchasesExpanded) {
-      this._purchasesExpanded = true;
-      needRender = true;
-    }
-    if (target.tileId && !this._openRows.has(target.tileId)) {
-      const collapsedRow = this.shadowRoot && [...this.shadowRoot.querySelectorAll(".tile.row.collapsed")].find((n) => n.dataset.tile === target.tileId);
-      if (collapsedRow) {
-        this._openRows.add(target.tileId);
-        needRender = true;
-      }
-    }
-    if (target.tileId && !this._expandedTiles.has(target.tileId)) {
-      const existing = this.shadowRoot && [...this.shadowRoot.querySelectorAll("[data-line-key]")].find((n) => n.dataset.lineKey === target.key);
-      if (!existing) {
-        this._expandedTiles.add(target.tileId);
-        needRender = true;
-      }
-    }
-
-    this._highlightKey = target.key;
-    this._highlightTile = null;
-    if (this._highlightTimer) {
-      clearTimeout(this._highlightTimer);
-      this._highlightTimer = null;
-    }
-    if (needRender) this._render();
-
-    const r = this.shadowRoot;
-    if (!r) return;
-    r.querySelectorAll(".tile.highlight").forEach((n) => n.classList.remove("highlight"));
-    const el = [...r.querySelectorAll("[data-line-key]")].find((n) => n.dataset.lineKey === target.key);
-    if (el) {
-      if (!needRender) el.classList.add("highlight");
-      if (typeof el.scrollIntoView === "function") {
-        el.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-      this._highlightTimer = setTimeout(() => {
-        this._highlightKey = null;
-        this._highlightTimer = null;
-        if (el && el.classList) el.classList.remove("highlight");
-      }, 1500);
-    }
-  }
-
-  _jumpToNeeds() {
-    this._highlightKey = null;
-    this._highlightTile = "needs";
-    if (this._highlightTimer) {
-      clearTimeout(this._highlightTimer);
-      this._highlightTimer = null;
-    }
-    const r = this.shadowRoot;
-    if (!r) return;
-    const collapsedNeeds = r.querySelector('[data-tile="needs"].row.collapsed');
-    if (collapsedNeeds) {
-      this._openRows.add("needs");
-      this._render();
-    }
-    r.querySelectorAll(".highlight").forEach((n) => n.classList.remove("highlight"));
-    const el = r.querySelector('[data-tile="needs"]');
-    if (el) {
-      el.classList.add("highlight");
-      if (typeof el.scrollIntoView === "function") {
-        el.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-      this._highlightTimer = setTimeout(() => {
-        this._highlightTile = null;
-        this._highlightTimer = null;
-        if (el && el.classList) el.classList.remove("highlight");
-      }, 1500);
-    }
-  }
-
-  _prepareLine(line, { prefix, secIdx, lineIdx, categories, openRefs, entries, targetMeta }) {
-    const id = typeof line.id === "string" ? line.id : "";
-    const key = id ? `${prefix}${id}` : `${prefix}_s${secIdx}_l${lineIdx}`;
-    const actions = cleanActions(line);
-    const entry = { key, id, text: line.text, actions, categories };
-    entries.set(key, entry);
-
-    const isDone = isLineDone(line);
-    const isQueued = !isDone && (this._queued.has(key) || (id && openRefs.has(id)));
-    const isOpen = !isDone && !isQueued && actions.length > 0;
-    const busy = !!this._busy[key];
-
-    return { line, id, key, actions, entry, isDone, isQueued, isOpen, busy, categories, targetMeta };
-  }
-
-  _renderPickerHtml(info) {
-    if (this._recatOpen !== info.key) return "";
-    const catBtns = info.categories.length
-      ? info.categories.map((cat, ci) =>
-          `<button class="act pick-btn" type="button" data-pick-key="${esc(info.key)}" data-cat-idx="${ci}" ${info.busy ? "disabled" : ""}>${esc(cat)}</button>`
-        ).join("")
-      : `<div class="muted">No categories configured.</div>`;
-    return `<div class="picker" data-picker-for="${esc(info.key)}"><div class="picker-label">Choose Category</div>${catBtns}<button class="act cancel-btn" type="button" data-pick-cancel="${esc(info.key)}" ${info.busy ? "disabled" : ""}>Cancel</button><div class="picker-label">Not Sure? Say What It Was</div><div class="picker-note"><input id="recat-note" type="text" maxlength="200" placeholder="House plant, birthday gift…" data-note-key="${esc(info.key)}" ${info.busy ? "disabled" : ""}><button class="act primary" type="button" data-note-send="${esc(info.key)}" ${info.busy ? "disabled" : ""}>Send</button></div></div>`;
-  }
-
-  _renderStatusAndActions(info, opts = {}) {
-    let chipHtml = "";
-    let actionsHtml = "";
-    let pickerHtml = "";
-
-    if (info.isDone) {
-      chipHtml = `<span class="chip done">${esc(doneChipText(info.line))}</span>`;
-    } else if (info.isQueued) {
-      chipHtml = `<span class="chip queued">✓ Queued</span>`;
-    } else if (info.actions.length) {
-      if (opts.purchaseMode) {
-        const recatIdx = info.actions.findIndex((a) => a.kind === "recat");
-        const otherBtns = info.actions
-          .map((a, ai) => ({ a, ai }))
-          .filter(({ a }) => a.kind !== "recat")
-          .map(({ a, ai }) =>
-            `<button class="act" type="button" data-line-key="${esc(info.key)}" data-act-idx="${ai}" data-kind="${esc(a.kind)}" ${info.busy ? "disabled" : ""}>${esc(a.label)}</button>`
-          ).join("");
-        const recatBtn = recatIdx !== -1
-          ? `<button class="act icon-act" type="button" aria-label="Recategorize" title="Recategorize" data-line-key="${esc(info.key)}" data-act-idx="${recatIdx}" data-kind="recat" ${info.busy ? "disabled" : ""}>✏️</button>`
-          : "";
-        actionsHtml = `<div class="purchase-acts">${recatBtn}${otherBtns}</div>`;
-      } else {
-        actionsHtml = `<div class="actions">${info.actions.map((a, ai) =>
-          `<button class="act" type="button" data-line-key="${esc(info.key)}" data-act-idx="${ai}" data-kind="${esc(a.kind)}" ${info.busy ? "disabled" : ""}>${esc(a.label)}</button>`
-        ).join("")}</div>`;
-      }
-      pickerHtml = this._renderPickerHtml(info);
-    }
-
-    return { chipHtml, actionsHtml, pickerHtml };
-  }
-
-  _lineClasses(info, extra = "") {
-    const flagCls = info.line.flag === "urgent" ? " urgent" : info.line.flag === "warn" ? " warn" : "";
-    const hlCls = this._highlightKey === info.key ? " highlight" : "";
-    const ex = extra ? ` ${extra}` : "";
-    return `line${flagCls}${hlCls}${ex}`;
-  }
-
-  _renderStandardLine(info, opts = {}) {
-    const { chipHtml, actionsHtml, pickerHtml } = this._renderStatusAndActions(info, opts);
-    const displayText = opts.displayText !== undefined ? opts.displayText : info.line.text;
-    const prefixHtml = opts.prefixHtml || "";
-    const suffixChips = opts.suffixHtml || "";
-    const cls = this._lineClasses(info, opts.extraClass || "");
-
-    if (opts.purchaseMode) {
-      return `<div class="${cls}" data-line-id="${esc(info.id)}" data-line-key="${esc(info.key)}"><div class="purchase-main"><span class="ltext">${emph(displayText)}</span>${chipHtml}${actionsHtml}</div>${pickerHtml}</div>`;
-    }
-    return `<div class="${cls}" data-line-id="${esc(info.id)}" data-line-key="${esc(info.key)}"><div class="lrow">${prefixHtml}<span class="ltext">${emph(displayText)}</span>${suffixChips}${chipHtml}</div>${actionsHtml}${pickerHtml}</div>`;
-  }
-
-  _selectVisibleIndices(items, tileId) {
-    const total = items.length;
-    if (total <= MAX_COLLAPSED_LINES) {
-      return { visibleSet: null, collapsed: false, canCollapse: false, total };
-    }
-    const openCount = items.filter((it) => it.isOpen).length;
-    const canCollapse = openCount < total;
-    if (!canCollapse) {
-      return { visibleSet: null, collapsed: false, canCollapse: false, total };
-    }
-    const expanded = this._expandedTiles.has(tileId);
-    if (expanded) {
-      return { visibleSet: null, collapsed: false, canCollapse: true, total };
-    }
-    const visibleSet = new Set();
-    items.forEach((it, idx) => { if (it.isOpen) visibleSet.add(idx); });
-    for (let i = 0; i < total && visibleSet.size < MAX_COLLAPSED_LINES; i++) {
-      visibleSet.add(i);
-    }
-    return { visibleSet, collapsed: true, canCollapse: true, total };
-  }
-
-  _renderToggleBtn(tileId, vis) {
-    if (!vis.canCollapse) return "";
-    const label = vis.collapsed ? `Show All (${vis.total})` : "Show Less";
-    return `<button class="show-toggle" type="button" data-tile-toggle="${esc(tileId)}" aria-expanded="${vis.collapsed ? "false" : "true"}">${esc(label)}</button>`;
-  }
-
-  _renderStatsHtml(stats) {
-    if (!stats || !stats.length) return "";
-    const list = stats.slice(0, 3);
-    return `<div class="stats-row" style="--stat-cols:${list.length}">${list.map((st) => {
-      const { main, sub } = splitStatValue(st.value);
-      const valHtml = sub
-        ? `<div class="stat-val"><span class="stat-main">${esc(main)}</span> <span class="stat-sub">${esc(sub)}</span></div>`
-        : `<div class="stat-val"><span class="stat-main">${esc(main)}</span></div>`;
-      return `<div class="stat">${valHtml}<div class="stat-lbl">${esc(st.label)}</div></div>`;
-    }).join("")}</div>`;
-  }
-
-  _renderTileShell({ tileId, icon, title, subtitle = "", rightMeta = "", edgeCls = "edge-accent", stats = [], bodyHtml = "", extraCls = "", footerHtml = "", order = null, row = false, summary = "", hasOpen = false }) {
-    if (!this._openRows) this._openRows = new Set();
-    if (!this._rowsSeen) this._rowsSeen = new Set();
-    const hlCls = this._highlightTile === tileId ? " highlight" : "";
-    const styleAttr = order !== null && order !== undefined ? ` style="order:${order}"` : "";
-    const metaHtml = rightMeta ? `<span class="tile-meta">${rightMeta}</span>` : "";
-    const subHtml = subtitle ? `<div class="tile-sub">${esc(subtitle)}</div>` : "";
-
-    let rowCls = "";
-    let headHtml = `<div class="tile-head">
-        <div class="tile-head-left">
-          <ha-icon class="tile-icon" icon="${esc(icon)}"></ha-icon>
-          <h2 class="tile-title">${esc(title)}</h2>
-        </div>
-        ${metaHtml}
-      </div>`;
-
-    if (row) {
-      const hasOpenReply = Boolean(hasOpen) || /data-act-idx="/.test(bodyHtml);
-      if (!this._rowsSeen.has(tileId)) {
-        this._rowsSeen.add(tileId);
-        if (hasOpenReply) this._openRows.add(tileId);
-      }
-      const isOpen = this._openRows.has(tileId);
-      rowCls = ` row ${isOpen ? "open" : "collapsed"}`;
-
-      let summaryText = typeof summary === "string" ? summary.trim() : "";
-      if (!summaryText && Array.isArray(stats) && stats.length) {
-        const statParts = stats
-          .filter((st) => st && /\d/.test(String(st.value || "")))
-          .map((st) => [String(st.value || "").trim(), String(st.label || "").trim()].filter(Boolean).join(" "));
-        if (statParts.length) summaryText = statParts.join(" · ");
-      }
-      if (!summaryText && bodyHtml) {
-        summaryText = firstLineTextFromHtml(bodyHtml);
-      }
-
-      const warnMatches = bodyHtml.match(/\bclass="line\s+[^"]*\b(?:warn|urgent)\b[^"]*"/g);
-      const warnCount = warnMatches ? warnMatches.length : 0;
-      const statusHtml = warnCount > 0
-        ? `<span class="row-warn"><span class="dot warn-dot"></span><span class="row-warn-num">${warnCount}</span></span>`
-        : `<span class="row-ok"><ha-icon class="row-ok-icon" icon="mdi:check-circle-outline"></ha-icon></span>`;
-
-      headHtml = `<div class="tile-head">
-        <button class="row-head" type="button" data-row-toggle="${esc(tileId)}" aria-expanded="${isOpen ? "true" : "false"}">
-          <span class="row-ico"><ha-icon class="tile-icon" icon="${esc(icon)}"></ha-icon></span>
-          <span class="row-mid">
-            <span class="row-title-row"><span class="tile-title">${esc(title)}</span>${metaHtml}</span>
-            ${summaryText ? `<span class="row-summary">${esc(summaryText)}</span>` : ""}
-          </span>
-          <span class="row-right">
-            ${statusHtml}
-            <ha-icon class="row-chev" icon="mdi:chevron-right"></ha-icon>
-          </span>
-        </button>
-      </div>`;
-    }
-
-    const cls = `tile ${edgeCls}${extraCls ? ` ${extraCls}` : ""}${hlCls}${rowCls}`;
-    return `<section class="${cls}" data-tile="${esc(tileId)}"${styleAttr}>
-      ${headHtml}
-      ${subHtml}
-      ${this._renderStatsHtml(stats)}
-      <div class="tile-body">${bodyHtml}</div>
-      ${footerHtml}
-    </section>`;
-  }
-
-  _renderWeekly(weekly, brief, now, openRefs, entries, openTargets) {
-    const weeklyWrittenDate = weekly ? parseDate(weekly.written) : null;
-    const weeklyUpdatedDate = weekly ? parseDate(weekly.updated) : null;
-    const showWeekly = !!(weekly && weeklyWrittenDate && (now.getTime() - weeklyWrittenDate.getTime()) <= EIGHT_DAYS_MS);
-    if (!showWeekly) return { show: false, prominent: false, expanded: false, html: "" };
-
-    const weeklyProminent = phoenixDayOfWeek(now) === 0;
-    const weeklyExpanded = weeklyProminent ? true : this._weeklyExpanded === true;
-    const weeklyCats = weekly.categories.length ? weekly.categories : (brief ? brief.categories : []);
-
-    const secData = weekly.sections
-      .map((s, origIdx) => ({ s, origIdx, lines: cleanLines(s), stats: cleanStats(s) }))
-      .filter((x) => x.lines.length > 0);
-
-    let openCount = 0;
-    const allLines = [];
-    const sectionsHtml = secData.map(({ s, origIdx, lines, stats }) => {
-      const subTitle = toTitleCase(s.title || s.key || "");
-      const linesHtml = lines.map((line, li) => {
-        allLines.push(line);
-        const info = this._prepareLine(line, {
-          prefix: "w:",
-          secIdx: origIdx,
-          lineIdx: li,
-          categories: weeklyCats,
-          openRefs,
-          entries,
-        });
-        if (info.isOpen) {
-          openCount++;
-          openTargets.push({ key: info.key, id: info.id, weekly: true, purchases: false, tileId: null });
-        }
-        return this._renderStandardLine(info);
-      }).join("");
-
-      return `<div class="sub-sec" data-sec-key="${esc(s.key || "")}">
-        <div class="sub-title">${esc(subTitle)}</div>
-        ${this._renderStatsHtml(stats)}
-        <div class="lines">${linesHtml}</div>
-      </div>`;
-    }).join("");
-
-    const edgeCls = edgeClassForLines(allLines);
-    const writtenLabel = `Written ${fmtDayMonthDate(weeklyWrittenDate)}`;
-    const pos = weeklyProminent ? "above" : "below";
-
-    if (weeklyExpanded) {
-      const metaParts = [writtenLabel];
-      if (weeklyUpdatedDate) metaParts.push(`updated ${fmtTime(weeklyUpdatedDate)}`);
-      const collapseBtn = !weeklyProminent
-        ? `<button class="act weekly-collapse" type="button" data-weekly-toggle aria-expanded="true">Collapse</button>`
-        : "";
-      const html = `<section class="tile tile-full weekly-block expanded ${edgeCls}" data-tile="weekly" data-weekly-pos="${pos}">
-        <div class="weekly-head">
-          <div class="weekly-head-main">
-            <div class="weekly-head-row">
-              <ha-icon class="tile-icon" icon="mdi:calendar-week"></ha-icon>
-              <span class="weekly-title">This Week</span>
-              <span class="meta">${esc(metaParts.join(" · "))}</span>
-            </div>
-            ${weekly.shape ? `<div class="shape">${esc(weekly.shape)}</div>` : ""}
-          </div>
-          ${collapseBtn}
-        </div>
-        <div class="tile-body">${sectionsHtml}</div>
-      </section>`;
-      return { show: true, prominent: weeklyProminent, expanded: true, html };
-    }
-
-    const openLabel = openCount > 0 ? `${openCount} open` : "Nothing open";
-    const html = `<section class="tile tile-full weekly-block collapsed ${edgeCls}" data-tile="weekly" data-weekly-pos="below">
-      <button class="weekly-toggle" type="button" data-weekly-toggle aria-expanded="false">
-        <ha-icon class="tile-icon" icon="mdi:calendar-week"></ha-icon>
-        <span class="weekly-title">This Week</span>
-        <span class="weekly-sep" aria-hidden="true">·</span>
-        <span class="meta">${esc(writtenLabel)}</span>
-        <span class="weekly-sep" aria-hidden="true">·</span>
-        <span class="weekly-open${openCount === 0 ? " none" : ""}">${esc(openLabel)}</span>
-      </button>
-    </section>`;
-    return { show: true, prominent: false, expanded: false, html };
-  }
-
-  _isMonthlyVisible(monthly, now, allReplyRefs) {
-    const writtenDate = monthly ? parseDate(monthly.written) : null;
-    if (!monthly || !writtenDate) return false;
-    if (now.getTime() > writtenDate.getTime() + SEVEN_DAYS_MS) return false;
-    const actionLines = [];
-    for (const s of monthly.sections || []) {
-      for (const l of cleanLines(s)) {
-        if (cleanActions(l).length > 0) actionLines.push(l);
-      }
-    }
-    if (actionLines.length === 0) return true;
-    const allAnswered = actionLines.every((l) => isLineDone(l) || (typeof l.id === "string" && l.id.length > 0 && allReplyRefs.has(l.id)));
-    return !allAnswered;
-  }
-
-  _renderMonthly(monthly, brief, now, openRefs, allReplyRefs, entries, openTargets) {
-    if (!this._isMonthlyVisible(monthly, now, allReplyRefs)) {
-      return { show: false, html: "" };
-    }
-    const monthlyWrittenDate = parseDate(monthly.written);
-    const monthlyUpdatedDate = parseDate(monthly.updated);
-    const monthlyCats = monthly.categories.length ? monthly.categories : (brief ? brief.categories : []);
-
-    const secData = monthly.sections
-      .map((s, origIdx) => ({ s, origIdx, lines: cleanLines(s), stats: cleanStats(s) }))
-      .filter((x) => x.lines.length > 0 || x.stats.length > 0);
-
-    const allLines = [];
-    const sectionsHtml = secData.map(({ s, origIdx, lines, stats }) => {
-      const subTitle = toTitleCase(s.title || s.key || "");
-      const linesHtml = lines.map((line, li) => {
-        allLines.push(line);
-        const info = this._prepareLine(line, {
-          prefix: "m:",
-          secIdx: origIdx,
-          lineIdx: li,
-          categories: monthlyCats,
-          openRefs,
-          entries,
-        });
-        if (info.isOpen) {
-          openTargets.push({ key: info.key, id: info.id, weekly: false, monthly: true, purchases: false, tileId: null });
-        }
-        return this._renderStandardLine(info);
-      }).join("");
-
-      return `<div class="sub-sec" data-sec-key="${esc(s.key || "")}">
-        <div class="sub-title">${esc(subTitle)}</div>
-        ${this._renderStatsHtml(stats)}
-        <div class="lines">${linesHtml}</div>
-      </div>`;
-    }).join("");
-
-    const edgeCls = edgeClassForLines(allLines);
-    const writtenLabel = `Written ${fmtDayMonthDate(monthlyWrittenDate)}`;
-    const metaParts = [writtenLabel];
-    if (monthlyUpdatedDate) metaParts.push(`updated ${fmtTime(monthlyUpdatedDate)}`);
-
-    const html = `<section class="tile tile-full weekly-block monthly-block expanded ${edgeCls}" data-tile="monthly">
-      <div class="weekly-head">
-        <div class="weekly-head-main">
-          <div class="weekly-head-row">
-            <ha-icon class="tile-icon" icon="mdi:calendar-month"></ha-icon>
-            <span class="weekly-title">This Month</span>
-            <span class="meta">${esc(metaParts.join(" · "))}</span>
-          </div>
-          ${monthly.shape ? `<div class="shape">${esc(monthly.shape)}</div>` : ""}
-        </div>
-      </div>
-      <div class="tile-body">${sectionsHtml}</div>
-    </section>`;
-    return { show: true, html };
-  }
-
-  _renderDailyTiles(brief, openRefs, entries, openTargets, { now = new Date(), writtenDate = null, liveTruck = null, liveReptiles = null, isEvening = false, chkItems = new Map() } = {}) {
-    const tagged = brief.sections.map((s, origIdx) => ({ s, origIdx, key: normKey(s), lines: cleanLines(s), stats: cleanStats(s) }));
-
-    let weatherSec = null;
-    const tapSecs = [];
-    let todaySec = null;
-    let leaveSec = null;
-    let moneySec = null;
-    let purchasesSec = null;
-    let mailSec = null;
-    let handlingSec = null;
-    let animalsSec = null;
-    let enclosuresSec = null;
-    const homeMap = { overnight: null, kitty: null, truck: null, peak: null, ha: null };
-    let schoolSec = null;
-    let needsSec = null;
-    let headsSec = null;
-    let inboxSec = null;
-    let appliedSec = null;
-    const otherSecs = [];
-
-    for (const item of tagged) {
-      const k = item.key;
-      const tp = tapPriority(item.s);
-      if (k === "weather") { if (!weatherSec) weatherSec = item; }
-      else if (tp >= 0) { tapSecs.push({ ...item, pri: tp }); }
-      else if (k === "today") { if (!todaySec) todaySec = item; }
-      else if (k === "leave") { if (!leaveSec) leaveSec = item; }
-      else if (k === "money") { if (!moneySec) moneySec = item; }
-      else if (k === "purchases") { if (!purchasesSec) purchasesSec = item; }
-      else if (k === "mail" || isHandlingSec(item.s) || k === "peak" || k === "ha" || k === "school") {
-        // Card-owned live sections: ignore brief JSON for these keys.
-      }
-      else if (k === "animals") { if (!animalsSec) animalsSec = item; }
-      else if (k === "enclosures") { if (!enclosuresSec) enclosuresSec = item; }
-      else if (k in homeMap) { if (!homeMap[k]) homeMap[k] = item; }
-      else if (k === "needs") { if (!needsSec) needsSec = item; }
-      else if (k === "heads") { if (!headsSec) headsSec = item; }
-      else if (k === "inbox") { if (!inboxSec) inboxSec = item; }
-      else if (k === "applied") { if (!appliedSec) appliedSec = item; }
-      else if (item.lines.length > 0 || item.stats.length > 0) { otherSecs.push(item); }
-    }
-
-    const tiles = [];
-    const cats = brief.categories;
-
-    // 1. Needs a Tap (full width, never collapses; ONLY lines with actions and not done)
-    tapSecs.sort((a, b) => a.pri - b.pri || a.origIdx - b.origIdx);
-    const tapPartitioned = tapSecs.map((sec) => {
-      const eligible = [];
-      const leftover = [];
-      sec.lines.forEach((line, li) => {
-        if (cleanActions(line).length > 0 && !isLineDone(line)) {
-          eligible.push({ line, origLineIdx: li });
-        } else {
-          leftover.push({ line, origLineIdx: li });
-        }
-      });
-      return { sec, eligible, leftover };
-    });
-
-    const tapWithEligible = tapPartitioned.filter((x) => x.eligible.length > 0);
-    if (tapWithEligible.length > 0) {
-      const tapLines = [];
-      const tapBody = tapWithEligible.map(({ sec, eligible }) => {
-        const subTitle = toTitleCase(sec.s.title || sec.s.key || "");
-        const cardsHtml = eligible.map(({ line, origLineIdx }) => {
-          tapLines.push(line);
-          const info = this._prepareLine(line, { prefix: "", secIdx: sec.origIdx, lineIdx: origLineIdx, categories: cats, openRefs, entries });
-          if (info.isOpen) openTargets.push({ key: info.key, id: info.id, weekly: false, purchases: false, tileId: null });
-          return this._renderStandardLine(info, { extraClass: "action-card" });
-        }).join("");
-        return `<div class="sub-sec" data-sec-key="${esc(sec.s.key || "")}">
-          <div class="sub-title">${esc(subTitle)}</div>
-          <div class="action-cards">${cardsHtml}</div>
-        </div>`;
-      }).join("");
-
-      tiles.push({
-        tileId: "needs-a-tap",
-        full: true,
-        height: 0,
-        render: (order, row = false) => this._renderTileShell({
-          tileId: "needs-a-tap",
-          icon: "mdi:gesture-tap",
-          title: "Needs a Tap",
-          edgeCls: edgeClassForLines(tapLines),
-          bodyHtml: tapBody,
-          extraCls: "tile-full",
-          order,
-          row,
-          hasOpen: true,
-        }),
-      });
-    }
-
-    // 2. Today (+ Leave)
-    const todayLines = todaySec ? todaySec.lines : [];
-    const liveLeave = this._getLiveLeave(now);
-    const leaveLines = liveLeave ? [{ text: liveLeave.text, _isLive: true }] : (leaveSec ? leaveSec.lines : []);
-    const todayStats = [...(todaySec ? todaySec.stats : []), ...(leaveSec ? leaveSec.stats : [])].slice(0, 3);
-    if (todayLines.length || leaveLines.length || todayStats.length) {
-      const tileId = "today";
-      const leaveInfos = [];
-      const leaveSecIdx = leaveSec ? leaveSec.origIdx : 900;
-      const leaveHtml = leaveLines.map((line, li) => {
-        const info = this._prepareLine(line, { prefix: "", secIdx: leaveSecIdx, lineIdx: li, categories: cats, openRefs, entries });
-        leaveInfos.push(info);
-        if (info.isOpen) openTargets.push({ key: info.key, id: info.id, weekly: false, purchases: false, tileId });
-        const { chip: chipLabel, sub: subText, time: leaveTime } = parseLeaveLine(line.text);
-        const leavePastCls = isTimePast(leaveTime, now) ? " past" : "";
-        const { chipHtml, actionsHtml, pickerHtml } = this._renderStatusAndActions(info);
-        const liveHtml = line._isLive ? LIVE_BADGE_HTML : "";
-        const subHtml = subText ? `<div class="leave-sub">${esc(subText)}</div>` : "";
-        return `<div class="${this._lineClasses(info, "leave-box")}" data-line-id="${esc(info.id)}" data-line-key="${esc(info.key)}">
-          <div class="leave-top"><span class="leave-chip${leavePastCls}">${esc(chipLabel)}</span>${liveHtml}${chipHtml}</div>
-          ${subHtml}${actionsHtml}${pickerHtml}
-        </div>`;
-      }).join("");
-
-      const parsedToday = todayLines.map((line, li) => {
-        const parsed = parseTimelineLine(line);
-        const info = this._prepareLine(line, { prefix: "", secIdx: todaySec.origIdx, lineIdx: li, categories: cats, openRefs, entries });
-        return { info, ...parsed };
-      });
-      const untimed = parsedToday.filter((x) => !x.time);
-      const timed = parsedToday.filter((x) => !!x.time);
-      const orderedToday = [...untimed, ...timed];
-
-      orderedToday.forEach(({ info }) => {
-        if (info.isOpen) openTargets.push({ key: info.key, id: info.id, weekly: false, purchases: false, tileId });
-      });
-
-      const vis = this._selectVisibleIndices(orderedToday.map((x) => x.info), tileId);
-      const visibleTodayInfos = [];
-      const tlHtml = orderedToday.map((item, idx) => {
-        if (vis.visibleSet && !vis.visibleSet.has(idx)) return "";
-        const { info, time, bodyText } = item;
-        visibleTodayInfos.push(info);
-        const { chipHtml, actionsHtml, pickerHtml } = this._renderStatusAndActions(info);
-        if (!time) {
-          return `<div class="${this._lineClasses(info, "tl-row untimed")}" data-line-id="${esc(info.id)}" data-line-key="${esc(info.key)}">
-            <div class="lrow"><span class="ltext">${esc(bodyText)}</span>${chipHtml}</div>
-            ${actionsHtml}${pickerHtml}
-          </div>`;
-        }
-        const pastCls = isTimePast(time, now) ? " past" : "";
-        return `<div class="${this._lineClasses(info, `tl-row timed${pastCls}`)}" data-line-id="${esc(info.id)}" data-line-key="${esc(info.key)}">
-          <div class="tl-time">${esc(time)}</div>
-          <div class="tl-body">
-            <div class="lrow"><span class="ltext">${esc(bodyText)}</span>${chipHtml}</div>
-            ${actionsHtml}${pickerHtml}
-          </div>
-        </div>`;
-      }).join("");
-
-      const bodyHtml = `${leaveHtml}${tlHtml ? `<div class="timeline">${tlHtml}</div>` : ""}`;
-      const footerHtml = this._renderToggleBtn(tileId, vis);
-      const edgeCls = edgeClassForLines([...leaveLines, ...todayLines]);
-      tiles.push({
-        tileId,
-        full: false,
-        height: estimateTileHeight({
-          statsCount: todayStats.length,
-          visibleInfos: [...leaveInfos, ...visibleTodayInfos],
-          canCollapse: vis.canCollapse,
-        }),
-        render: (order, row = false) => this._renderTileShell({
-          tileId,
-          icon: "mdi:calendar-clock",
-          title: "Today",
-          edgeCls,
-          stats: todayStats,
-          bodyHtml,
-          footerHtml,
-          order,
-          row,
-          hasOpen: openTargets.some((t) => t.tileId === tileId),
-        }),
-      });
-    }
-
-    // Helper for generic/single-section tiles
-    const renderSimpleTile = (item, { tileId, icon, defaultTitle, lineEntries = null }) => {
-      const entriesList = lineEntries || (item ? item.lines.map((line, li) => ({ line, origLineIdx: li })) : []);
-      const stats = item ? item.stats : [];
-      if (!item || (!entriesList.length && !stats.length)) return;
-      const infos = entriesList.map(({ line, origLineIdx }) => {
-        const info = this._prepareLine(line, { prefix: "", secIdx: item.origIdx, lineIdx: origLineIdx, categories: cats, openRefs, entries });
-        if (info.isOpen) openTargets.push({ key: info.key, id: info.id, weekly: false, purchases: false, tileId });
-        return info;
-      });
-      const vis = this._selectVisibleIndices(infos, tileId);
-      const visibleInfos = [];
-      const linesHtml = infos.map((info, idx) => {
-        if (vis.visibleSet && !vis.visibleSet.has(idx)) return "";
-        visibleInfos.push(info);
-        return this._renderStandardLine(info);
-      }).join("");
-      const title = toTitleCase(item.s.title || defaultTitle || item.s.key || "");
-      const edgeCls = edgeClassForLines(entriesList.map((e) => e.line));
-      const footerHtml = this._renderToggleBtn(tileId, vis);
-      tiles.push({
-        tileId,
-        full: false,
-        height: estimateTileHeight({
-          statsCount: stats.length,
-          visibleInfos,
-          canCollapse: vis.canCollapse,
-        }),
-        render: (order, row = false) => this._renderTileShell({
-          tileId,
-          icon,
-          title,
-          edgeCls,
-          stats,
-          bodyHtml: `<div class="lines">${linesHtml}</div>`,
-          footerHtml,
-          order,
-          row,
-          hasOpen: openTargets.some((t) => t.tileId === tileId),
-        }),
-      });
-    };
-
-    // 2a. Card-owned Due tile (live assignments with check-off)
-    const assignmentsEntity = this._assignmentsEntity();
-    const hasLiveAssignments = Boolean(assignmentsEntity && this._assignmentsLoaded);
-    if (hasLiveAssignments) {
-      const tileId = "due";
-      const todayMs = localDayMs(now);
-      const openItems = (this._assignmentsItems || [])
-        .filter((it) => {
-          if (!it || it.status !== "needs_action") return false;
-          const uid = String(it.uid || "");
-          return !(uid && this._chkDone && this._chkDone.has(`${assignmentsEntity}:${uid}`));
-        })
-        .map((it) => {
-          const dueDate = parseLocalDayDate(it.due);
-          if (!dueDate) return null;
-          const dueMs = dueDate.getTime();
-          const dayDiff = Math.round((dueMs - todayMs) / 86400000);
-          const summary = String(it.summary || "").trim();
-          const uid = String(it.uid || "");
-          return { it, uid, summary, dueDate, dueMs, dayDiff };
-        })
-        .filter(Boolean)
-        .sort((a, b) => a.dueMs - b.dueMs || a.summary.localeCompare(b.summary));
-
-      const listed = [];
-      let laterCount = 0;
-      for (const item of openItems) {
-        if (item.dayDiff <= 7) listed.push(item);
-        else laterCount++;
-      }
-
-      const rowModels = listed.map((item, idx) => {
-        const flag = item.dayDiff < 0 ? "urgent" : item.dayDiff === 0 ? "warn" : undefined;
-        const leadLabel = item.dayDiff < 0
-          ? (item.dayDiff === -1 ? "Overdue · Yesterday" : `Overdue · ${fmtShortSlashDate(item.dueDate)}`)
-          : item.dayDiff === 0
-            ? "Due"
-            : fmtShortSlashDate(item.dueDate);
-        const { text: cleanSummary, tag } = splitCourseTag(item.summary);
-        const chkKey = `${assignmentsEntity}:${item.uid}`;
-        if (item.uid) chkItems.set(chkKey, { entity: assignmentsEntity, uid: item.uid, summary: item.summary, kind: "assignment" });
-        const line = { text: `${leadLabel} ${cleanSummary}`, ...(flag ? { flag } : {}) };
-        const info = this._prepareLine(line, { prefix: "asg:", secIdx: 904, lineIdx: idx, categories: cats, openRefs, entries });
-        const visItem = { ...info, isOpen: item.dayDiff <= 0 };
-        return { item, flag, leadLabel, cleanSummary, tag, chkKey, info, visItem };
-      });
-
-      const vis = this._selectVisibleIndices(rowModels.map((x) => x.visItem), tileId);
-      const visibleInfos = [];
-      let linesHtml = "";
-      if (rowModels.length === 0) {
-        linesHtml = `<div class="line"><div class="lrow"><span class="ltext muted">Nothing Due This Week</span></div></div>`;
-      } else {
-        linesHtml = rowModels.map((m, idx) => {
-          if (vis.visibleSet && !vis.visibleSet.has(idx)) return "";
-          visibleInfos.push(m.info);
-          const busy = !!(this._chkBusy && this._chkBusy.has(m.chkKey));
-          const btnHtml = this._renderChkBtn(assignmentsEntity, m.item.uid, busy);
-          const tagHtml = m.tag ? `<span class="due-tag">${esc(m.tag)}</span>` : "";
-          const cls = this._lineClasses(m.info, "chk-line due-line");
-          return `<div class="${cls}" data-line-id="${esc(m.info.id)}" data-line-key="${esc(m.info.key)}"><div class="lrow">${btnHtml}<span class="ltext"><span class="due-lbl">${esc(m.leadLabel)}</span> ${esc(m.cleanSummary)}</span>${tagHtml}</div></div>`;
-        }).join("");
-      }
-      const laterHtml = laterCount > 0
-        ? `<div class="line"><div class="lrow"><span class="ltext muted">+${laterCount} Later</span></div></div>`
-        : "";
-      const edgeCls = edgeClassForLines(rowModels.map((m) => m.info.line));
-      const footerHtml = this._renderToggleBtn(tileId, vis);
-      tiles.push({
-        tileId,
-        full: false,
-        height: estimateTileHeight({
-          statsCount: 0,
-          visibleInfos,
-          canCollapse: vis.canCollapse,
-          extra: (rowModels.length === 0 ? 1 : 0) + (laterCount > 0 ? 1 : 0),
-        }),
-        render: (order, row = false) => this._renderTileShell({
-          tileId,
-          icon: "mdi:calendar-alert",
-          title: "Due",
-          rightMeta: LIVE_BADGE_HTML,
-          edgeCls,
-          bodyHtml: `<div class="lines">${linesHtml}${laterHtml}</div>`,
-          footerHtml,
-          order,
-          row,
-          hasOpen: false,
-        }),
-      });
-    }
-
-    // 2b. Excluded lines from Due, Ask Me, Stale, Suggestion rendered as normal tiles right after Today
-    const leftoverTaps = tapPartitioned
-      .filter((x) => x.leftover.length > 0)
-      .sort((a, b) => LEFTOVER_TAP_META[a.sec.pri].order - LEFTOVER_TAP_META[b.sec.pri].order || a.sec.origIdx - b.sec.origIdx);
-    const usedLeftoverIds = new Set();
-    for (const { sec, leftover } of leftoverTaps) {
-      const meta = LEFTOVER_TAP_META[sec.pri];
-      let tid = meta.tileId;
-      let n = 2;
-      while (usedLeftoverIds.has(tid)) tid = `${meta.tileId}-${n++}`;
-      usedLeftoverIds.add(tid);
-      if (hasLiveAssignments && tid.startsWith("due")) continue;
-      renderSimpleTile(sec, {
-        tileId: tid,
-        icon: meta.icon,
-        defaultTitle: meta.defaultTitle,
-        lineEntries: leftover,
-      });
-    }
-
-    // 3. Money (+ Yesterday's Purchases)
-    const moneyAll = moneySec ? moneySec.lines : [];
-    const moneyRegular = [];
-    const moneyRecat = [];
-    moneyAll.forEach((line, li) => {
-      const hasRecat = cleanActions(line).some((a) => a.kind === "recat");
-      if (hasRecat) moneyRecat.push({ line, secIdx: moneySec.origIdx, lineIdx: li });
-      else moneyRegular.push({ line, secIdx: moneySec.origIdx, lineIdx: li });
-    });
-    const purchaseItems = [
-      ...(purchasesSec ? purchasesSec.lines.map((line, li) => ({ line, secIdx: purchasesSec.origIdx, lineIdx: li })) : []),
-      ...moneyRecat,
-    ];
-    const moneyStats = [...(moneySec ? moneySec.stats : []), ...(purchasesSec ? purchasesSec.stats : [])].slice(0, 3);
-    if (moneyRegular.length || purchaseItems.length || moneyStats.length) {
-      const tileId = "money";
-      const regInfos = moneyRegular.map((item) => {
-        const info = this._prepareLine(item.line, { prefix: "", secIdx: item.secIdx, lineIdx: item.lineIdx, categories: cats, openRefs, entries });
-        if (info.isOpen) openTargets.push({ key: info.key, id: info.id, weekly: false, purchases: false, tileId });
-        return info;
-      });
-      const vis = this._selectVisibleIndices(regInfos, tileId);
-      const visibleRegInfos = [];
-      const regHtml = regInfos.map((info, idx) => {
-        if (vis.visibleSet && !vis.visibleSet.has(idx)) return "";
-        visibleRegInfos.push(info);
-        return this._renderStandardLine(info);
-      }).join("");
-
-      const purchInfos = purchaseItems.map((item) => {
-        // Purchase rows only offer an optional ✏️ recategorize, so they don't count as "to answer".
-        return this._prepareLine(item.line, { prefix: "", secIdx: item.secIdx, lineIdx: item.lineIdx, categories: cats, openRefs, entries });
-      });
-
-      let purchasesHtml = "";
-      let purchasesExtra = 0;
-      if (purchInfos.length) {
-        const expanded = this._purchasesExpanded === true;
-        purchasesExtra = 1 + (expanded ? purchInfos.reduce((acc, info) => acc + 1 + (info.isOpen ? 1 : 0), 0) : 0);
-        const rowsHtml = expanded
-          ? `<div class="purchases-list">${purchInfos.map((info) => this._renderStandardLine(info, { purchaseMode: true, extraClass: "purchase-row" })).join("")}</div>`
-          : "";
-        purchasesHtml = `<div class="purchases-wrap">
-          <button class="purchases-toggle" type="button" data-purchases-toggle aria-expanded="${expanded ? "true" : "false"}">
-            <span class="purchases-label">Yesterday's Purchases</span>
-            <span class="count-pill">${purchInfos.length}</span>
-            <ha-icon class="chev-icon" icon="${expanded ? "mdi:chevron-up" : "mdi:chevron-down"}"></ha-icon>
-          </button>
-          ${rowsHtml}
-        </div>`;
-      }
-
-      const bodyHtml = `${regHtml ? `<div class="lines">${regHtml}</div>` : ""}${this._renderToggleBtn(tileId, vis)}${purchasesHtml}`;
-      const edgeCls = edgeClassForLines([...moneyAll, ...(purchasesSec ? purchasesSec.lines : [])]);
-      tiles.push({
-        tileId,
-        full: false,
-        height: estimateTileHeight({
-          statsCount: moneyStats.length,
-          visibleInfos: visibleRegInfos,
-          canCollapse: vis.canCollapse,
-          extra: purchasesExtra,
-        }),
-        render: (order, row = false) => this._renderTileShell({
-          tileId,
-          icon: "mdi:cash-multiple",
-          title: "Money",
-          edgeCls,
-          stats: moneyStats,
-          bodyHtml,
-          order,
-          row,
-          hasOpen: openTargets.some((t) => t.tileId === tileId),
-        }),
-      });
-    }
-
-    // 4. Mail & Packages (card-owned)
-    {
-      const tileId = "mail";
-      const todayMs = localDayMs(now);
-      const mailTodayText = this._getLiveMailToday(now);
-      const openPkgs = (this._packageItems || [])
-        .filter((it) => it && it.status === "needs_action")
-        .map((it, idx) => ({ ...parsePackageTodoItem(it, todayMs), origIdx: idx }))
-        .sort((a, b) => a.dueMs - b.dueMs || a.origIdx - b.origIdx);
-
-      const pkgCount = openPkgs.length;
-      const liveCount = openPkgs.filter((p) => p.isLive).length;
-      const mailStats = [{ label: "Packages", value: String(pkgCount) }];
-      if (liveCount > 0) mailStats.push({ label: "Live", value: String(liveCount) });
-
-      const pkgInfos = openPkgs.map((p) => ({
-        ...p,
-        info: this._prepareLine(p.line, { prefix: "pkg:", secIdx: 0, lineIdx: p.origIdx, categories: cats, openRefs, entries }),
-      }));
-      const vis = this._selectVisibleIndices(pkgInfos.map((x) => x.info), tileId);
-      const visibleInfos = [];
-      const mailLineHtml = mailTodayText
-        ? `<div class="line"><div class="lrow"><span class="ltext">${esc(mailTodayText)}</span></div></div>`
-        : "";
-      const pkgLinesHtml = pkgInfos.map(({ info, status, badges }, idx) => {
-        if (vis.visibleSet && !vis.visibleSet.has(idx)) return "";
-        visibleInfos.push(info);
-        const chips = [];
-        if (status) chips.push(`<span class="pkg-chip ${status.cls}" data-pkg-status="${esc(status.key)}">${esc(status.label)}</span>`);
-        for (const b of badges) {
-          chips.push(`<span class="pkg-badge badge-${esc(b.key)}" data-pkg-badge="${esc(b.key)}">${esc(b.label)}</span>`);
-        }
-        const suffixHtml = chips.length ? `<span class="pkg-tags">${chips.join("")}</span>` : "";
-        return this._renderStandardLine(info, { suffixHtml, extraClass: status ? "pkg-line" : "" });
-      }).join("");
-
-      const bodyLinesHtml = (!mailTodayText && !pkgCount)
-        ? `<div class="lines"><div class="line"><div class="lrow"><span class="ltext muted">No Packages Expected</span></div></div></div>`
-        : `<div class="lines">${mailLineHtml}${pkgLinesHtml}</div>`;
-      const edgeCls = edgeClassForLines(openPkgs.map((x) => x.line));
-      const footerHtml = this._renderToggleBtn(tileId, vis);
-      tiles.push({
-        tileId,
-        full: false,
-        height: estimateTileHeight({
-          statsCount: mailStats.length,
-          visibleInfos,
-          canCollapse: vis.canCollapse,
-          extra: mailTodayText ? 1 : 0,
-        }),
-        render: (order, row = false) => this._renderTileShell({
-          tileId,
-          icon: "mdi:package-variant-closed",
-          title: "Mail & Packages",
-          rightMeta: LIVE_BADGE_HTML,
-          edgeCls,
-          stats: mailStats,
-          bodyHtml: bodyLinesHtml,
-          footerHtml,
-          order,
-          row,
-          hasOpen: openTargets.some((t) => t.tileId === tileId),
-        }),
-      });
-    }
-
-    // 5. Animals (live handling + live/brief animals + enclosures)
-    const liveHandling = this._getLiveHandling(now);
-    const liveAnimalLines = this._animalStatusCache;
-    const hasLiveAnimals = liveAnimalLines !== null;
-    const animalGroups = [];
-    if (liveHandling && liveHandling.line) {
-      animalGroups.push({
-        label: "No Handling",
-        secKey: "handling",
-        origIdx: 901,
-        lines: [liveHandling.line],
-        isLiveGroup: true,
-        keepLabel: true,
-      });
-    }
-    if (hasLiveAnimals) {
-      if (liveAnimalLines.length) {
-        animalGroups.push({
-          label: "Animals",
-          secKey: "animals",
-          origIdx: 902,
-          lines: liveAnimalLines,
-          isLiveGroup: true,
-          keepLabel: true,
-        });
-      }
-    } else if (animalsSec && animalsSec.lines.length) {
-      animalGroups.push({
-        label: "Animals",
-        secKey: animalsSec.s.key || "animals",
-        origIdx: animalsSec.origIdx,
-        lines: animalsSec.lines,
-        sec: animalsSec,
-        isLiveGroup: false,
-      });
-    }
-    if (enclosuresSec && enclosuresSec.lines.length) {
-      animalGroups.push({
-        label: "Enclosures",
-        secKey: enclosuresSec.s.key || "enclosures",
-        origIdx: enclosuresSec.origIdx,
-        lines: enclosuresSec.lines,
-        sec: enclosuresSec,
-        isLiveGroup: false,
-      });
-    }
-
-    const animalStats = deriveAnimalStats(
-      liveHandling,
-      animalsSec && animalsSec.s,
-      enclosuresSec && enclosuresSec.s,
-      liveReptiles
-    );
-    if (animalGroups.length || animalStats.length || (liveReptiles && liveReptiles.offTargetLines.length)) {
-      const tileId = "animals";
-      const liveRowsHtml = liveReptiles && liveReptiles.offTargetLines.length
-        ? `<div class="lines">${liveReptiles.offTargetLines.map((l) => `<div class="line${l.flag ? " warn" : ""}"><div class="lrow"><span class="ltext">${esc(l.text)}</span></div></div>`).join("")}</div>`
-        : "";
-      const flat = [];
-      for (const g of animalGroups) {
-        const lbls = g.sec ? [g.label, g.sec.s.title, g.sec.s.key] : [g.label];
-        g.lines.forEach((line, li) => {
-          const info = this._prepareLine(line, { prefix: g.isLiveGroup ? `al_${g.secKey}:` : "", secIdx: g.origIdx, lineIdx: li, categories: cats, openRefs, entries });
-          if (info.isOpen) openTargets.push({ key: info.key, id: info.id, weekly: false, purchases: false, tileId });
-          const displayText = g.keepLabel ? line.text : capitalizeFirst(stripLeadingLabel(line.text, lbls));
-          flat.push({ group: g.label, secKey: g.secKey, isLiveGroup: g.isLiveGroup, info, displayText });
-        });
-      }
-      const vis = this._selectVisibleIndices(flat.map((x) => x.info), tileId);
-      const visibleInfos = [];
-      const liveByGroup = new Map();
-      const briefByGroup = new Map();
-      flat.forEach((item, idx) => {
-        if (vis.visibleSet && !vis.visibleSet.has(idx)) return;
-        visibleInfos.push(item.info);
-        const targetMap = item.isLiveGroup ? liveByGroup : briefByGroup;
-        if (!targetMap.has(item.group)) targetMap.set(item.group, { secKey: item.secKey, rows: [] });
-        targetMap.get(item.group).rows.push(this._renderStandardLine(item.info, { displayText: item.displayText }));
-      });
-      const renderGroups = (m) => [...m.entries()].map(([label, { secKey, rows }]) =>
-        `<div class="sub-sec" data-sec-key="${esc(secKey)}"><div class="sub-title">${esc(label)}</div><div class="lines">${rows.join("")}</div></div>`
-      ).join("");
-      const liveGroupsHtml = renderGroups(liveByGroup);
-      const briefGroupsHtml = renderGroups(briefByGroup);
-      const briefCtxHtml = liveReptiles && briefGroupsHtml
-        ? `<div class="muted brief-ctx-lbl">${esc(writtenDate ? `From the ${fmtTime(writtenDate)} brief` : "From the brief")}</div>${briefGroupsHtml}`
-        : briefGroupsHtml;
-      const bodyHtml = `${liveRowsHtml}${liveGroupsHtml}${briefCtxHtml}`;
-
-      const edgeCls = edgeClassForLines([
-        ...(liveReptiles ? liveReptiles.offTargetLines : []),
-        ...flat.map((x) => x.info.line),
-      ]);
-      const footerHtml = this._renderToggleBtn(tileId, vis);
-      const animalsIsLive = !!(liveHandling || liveReptiles || hasLiveAnimals);
-      tiles.push({
-        tileId,
-        full: false,
-        height: estimateTileHeight({
-          statsCount: animalStats.length,
-          visibleInfos,
-          canCollapse: vis.canCollapse,
-          extra: liveReptiles ? liveReptiles.offTargetLines.length : 0,
-        }),
-        render: (order, row = false) => this._renderTileShell({
-          tileId,
-          icon: "mdi:snake",
-          title: "Animals",
-          rightMeta: animalsIsLive ? LIVE_BADGE_HTML : "",
-          edgeCls,
-          stats: animalStats,
-          bodyHtml,
-          footerHtml,
-          order,
-          row,
-          hasOpen: openTargets.some((t) => t.tileId === tileId),
-        }),
-      });
-    }
-
-    // 6. Home (overnight, kitty, truck, live peak, live ha)
-    const homeOrder = [
-      { key: "overnight", fallback: "Overnight" },
-      { key: "kitty", fallback: "Kitty" },
-      { key: "truck", fallback: "Truck" },
-    ];
-    const homeEntries = homeOrder
-      .map((h) => ({ ...h, item: homeMap[h.key] }))
-      .filter((h) => h.item && h.item.lines.length > 0);
-    const { stats: homeStats, truckStats: shownTruckStats, briefTruckStats } = deriveHomeStats(
-      homeMap.truck && homeMap.truck.s,
-      homeOrder.filter((h) => h.key !== "truck").map((h) => homeMap[h.key] && homeMap[h.key].s).filter(Boolean),
-      liveTruck
-    );
-    const livePeak = this._getLivePeak(liveTruck);
-    const liveHa = this._getLiveHa();
-    if (homeEntries.length || homeStats.length || (liveTruck && liveTruck.hasAny) || livePeak || liveHa) {
-      const tileId = "home";
-      const liveTruckText = liveTruck && liveTruck.hasAny
-        ? [liveTruck.soc, liveTruck.range, liveTruck.plug, liveTruck.lock].filter(Boolean).join(" · ")
-        : "";
-      const liveTruckRowHtml = liveTruckText
-        ? `<div class="line home-row${liveTruck.lockWarn ? " warn" : ""}"><div class="lrow"><span class="home-label">Truck</span><span class="ltext">${esc(liveTruckText)}</span></div></div>`
-        : "";
-      const livePeakRowHtml = livePeak
-        ? `<div class="line home-row${livePeak.flag === "warn" ? " warn" : ""}"><div class="lrow"><span class="home-label">Peak</span><span class="ltext">${esc(livePeak.text)}</span></div></div>`
-        : "";
-      const liveHaRowHtml = liveHa
-        ? `<div class="line home-row${liveHa.flag === "warn" ? " warn" : ""}"><div class="lrow"><span class="ltext">${esc(liveHa.text)}</span></div></div>`
-        : "";
-      const flat = [];
-      const stripStats = [...shownTruckStats, ...briefTruckStats];
-      for (const h of homeEntries) {
-        const rowLabel = h.item.s.title ? toTitleCase(h.item.s.title) : h.fallback;
-        const lbls = [rowLabel, h.item.s.title, h.fallback, h.key];
-        h.item.lines.forEach((line, li) => {
-          let displayText = stripLeadingLabel(line.text, lbls);
-          if (h.key === "truck" && stripStats.length > 0) {
-            const stripped = stripTruckStatText(displayText, stripStats);
-            if (!stripped && !cleanActions(line).length && !isLineDone(line)) return;
-            // With a live truck row, the brief's leftover plug state ("plugged in.") repeats it: drop that line.
-            if (liveTruckRowHtml && /^(plugged in|unplugged|not plugged in)\.?$/i.test(stripped.trim()) && !cleanActions(line).length && !isLineDone(line)) return;
-            displayText = stripped;
-          }
-          displayText = capitalizeFirst(displayText);
-          const info = this._prepareLine(line, { prefix: "", secIdx: h.item.origIdx, lineIdx: li, categories: cats, openRefs, entries });
-          if (info.isOpen) openTargets.push({ key: info.key, id: info.id, weekly: false, purchases: false, tileId });
-          flat.push({ label: rowLabel, secKey: h.key, info, displayText });
-        });
-      }
-      if (flat.length || homeStats.length || liveTruckRowHtml || livePeakRowHtml || liveHaRowHtml) {
-        const vis = this._selectVisibleIndices(flat.map((x) => x.info), tileId);
-        const visibleInfos = [];
-        const rowsHtml = flat.map((row, idx) => {
-          if (vis.visibleSet && !vis.visibleSet.has(idx)) return "";
-          visibleInfos.push(row.info);
-          const prefixHtml = `<span class="home-label">${esc(row.label)}</span>`;
-          return this._renderStandardLine(row.info, { displayText: row.displayText, prefixHtml, extraClass: "home-row" });
-        }).join("");
-
-        const liveHomeCount = (liveTruckRowHtml ? 1 : 0) + (livePeakRowHtml ? 1 : 0) + (liveHaRowHtml ? 1 : 0);
-        const edgeCls = edgeClassForLines([
-          ...(liveTruck && liveTruck.lockWarn ? [{ flag: "warn" }] : []),
-          ...(livePeak ? [livePeak] : []),
-          ...(liveHa ? [liveHa] : []),
-          ...flat.map((x) => x.info.line),
-        ]);
-        const footerHtml = this._renderToggleBtn(tileId, vis);
-        const homeIsLive = !!(liveTruckRowHtml || livePeakRowHtml || liveHaRowHtml);
-        tiles.push({
-          tileId,
-          full: false,
-          height: estimateTileHeight({
-            statsCount: homeStats.length,
-            visibleInfos,
-            canCollapse: vis.canCollapse,
-            extra: liveHomeCount,
-          }),
-          render: (order, row = false) => this._renderTileShell({
-            tileId,
-            icon: "mdi:home",
-            title: "Home",
-            rightMeta: homeIsLive ? LIVE_BADGE_HTML : "",
-            edgeCls,
-            stats: homeStats,
-            bodyHtml: (liveTruckRowHtml || rowsHtml || livePeakRowHtml || liveHaRowHtml)
-              ? `<div class="home-rows">${liveTruckRowHtml}${rowsHtml}${livePeakRowHtml}${liveHaRowHtml}</div>`
-              : "",
-            footerHtml,
-            order,
-            row,
-            hasOpen: openTargets.some((t) => t.tileId === tileId),
-          }),
-        });
-      }
-    }
-
-    // 7. School (card-owned), Needs You (+ live For Claude), Heads Up, unknown sections
-    let tomorrowHtml = "";
-    let headsRenderSec = headsSec;
-    if (isEvening && headsSec && headsSec.lines.length) {
-      const tomorrowEntries = [];
-      const remainEntries = [];
-      headsSec.lines.forEach((line, li) => {
-        if (/^\s*tomorrow\s*:\s*/i.test(line.text)) {
-          tomorrowEntries.push({ line, origLineIdx: li });
-        } else {
-          remainEntries.push({ line, origLineIdx: li });
-        }
-      });
-      if (tomorrowEntries.length) {
-        const tRows = tomorrowEntries.map(({ line, origLineIdx }) => {
-          const info = this._prepareLine(line, { prefix: "", secIdx: headsSec.origIdx, lineIdx: origLineIdx, categories: cats, openRefs, entries });
-          if (info.isOpen) openTargets.push({ key: info.key, id: info.id, weekly: false, purchases: false, tileId: "tomorrow" });
-          const displayText = capitalizeFirst(stripLeadingLabel(line.text, "Tomorrow"));
-          return this._renderStandardLine(info, { displayText });
-        }).join("");
-        tomorrowHtml = `<section class="tomorrow-strip" data-tile="tomorrow"><div class="tomorrow-title">Tomorrow</div><div class="lines">${tRows}</div></section>`;
-        headsRenderSec = remainEntries.length || headsSec.stats.length
-          ? { ...headsSec, lines: remainEntries.map((e) => e.line), _lineEntries: remainEntries }
-          : null;
-      }
-    }
-
-    // Card-owned School tile
-    {
-      const todayMs = localDayMs(now);
-      const schoolLines = (this._schoolItems || [])
-        .filter((it) => it && it.status === "needs_action")
-        .map((it, idx) => {
-          const dueDate = parseLocalDayDate(it.due);
-          return { it, dueDate, dueMs: dueDate ? dueDate.getTime() : Infinity, origIdx: idx };
-        })
-        .filter((x) => !x.dueDate || x.dueMs >= todayMs)
-        .sort((a, b) => a.dueMs - b.dueMs || a.origIdx - b.origIdx)
-        .map((x) => {
-          const summary = String(x.it.summary || "").trim();
-          const hasOwnDate = /\b\d{1,2}\/\d{1,2}\b/.test(summary);
-          const text = x.dueDate && x.dueMs !== todayMs && !hasOwnDate ? `${summary} · ${fmtShortSlashDate(x.dueDate)}` : summary;
-          const flag = x.dueDate && x.dueMs === todayMs ? "warn" : undefined;
-          return { text, ...(flag ? { flag } : {}) };
-        });
-      if (schoolLines.length) {
-        const tileId = "school";
-        const infos = schoolLines.map((line, li) =>
-          this._prepareLine(line, { prefix: "sch:", secIdx: 0, lineIdx: li, categories: cats, openRefs, entries })
-        );
-        const vis = this._selectVisibleIndices(infos, tileId);
-        const visibleInfos = [];
-        const linesHtml = infos.map((info, idx) => {
-          if (vis.visibleSet && !vis.visibleSet.has(idx)) return "";
-          visibleInfos.push(info);
-          return this._renderStandardLine(info);
-        }).join("");
-        const edgeCls = edgeClassForLines(schoolLines);
-        const footerHtml = this._renderToggleBtn(tileId, vis);
-        tiles.push({
-          tileId,
-          full: false,
-          height: estimateTileHeight({ statsCount: 0, visibleInfos, canCollapse: vis.canCollapse }),
-          render: (order, row = false) => this._renderTileShell({
-            tileId,
-            icon: "mdi:school",
-            title: "School",
-            rightMeta: LIVE_BADGE_HTML,
-            edgeCls,
-            bodyHtml: `<div class="lines">${linesHtml}</div>`,
-            footerHtml,
-            order,
-            row,
-            hasOpen: openTargets.some((t) => t.tileId === tileId),
-          }),
-        });
-      }
-    }
-
-    // Needs You (+ live For Claude)
-    const filteredNeedsLines = (needsSec ? needsSec.lines : []).filter((l) => !/^\s*for\s+claude\b/i.test(l.text));
-    const forClaudeEntity = this._forClaudeEntity();
-    const openForClaude = (this._forClaudeItems || []).filter((it) => {
-      if (!it || it.status !== "needs_action") return false;
-      const uid = String(it.uid || "");
-      return !(uid && this._chkDone && this._chkDone.has(`${forClaudeEntity}:${uid}`));
-    });
-    const needsStats = needsSec ? needsSec.stats : [];
-    if (filteredNeedsLines.length || openForClaude.length || needsStats.length) {
-      const tileId = "needs";
-      const briefNeedsInfos = filteredNeedsLines.map((line, li) => {
-        const info = this._prepareLine(line, {
-          prefix: "",
-          secIdx: needsSec ? needsSec.origIdx : 903,
-          lineIdx: li,
-          categories: cats,
-          openRefs,
-          entries,
-        });
-        if (info.isOpen) openTargets.push({ key: info.key, id: info.id, weekly: false, purchases: false, tileId });
-        return { kind: "brief", info };
-      });
-      const claudeEntries = openForClaude.map((it, idx) => {
-        const summary = String(it.summary || "").trim();
-        const uid = String(it.uid || "");
-        const chkKey = `${forClaudeEntity}:${uid}`;
-        if (uid) chkItems.set(chkKey, { entity: forClaudeEntity, uid, summary, kind: "claude" });
-        const line = { text: `For Claude: ${summary}` };
-        const info = this._prepareLine(line, { prefix: "fc:", secIdx: 903, lineIdx: idx, categories: cats, openRefs, entries });
-        return { kind: "claude", info, uid, chkKey };
-      });
-      const combined = [...briefNeedsInfos, ...claudeEntries];
-      const vis = this._selectVisibleIndices(combined.map((x) => x.info), tileId);
-      const visibleInfos = [];
-      const linesHtml = combined.map((item, idx) => {
-        if (vis.visibleSet && !vis.visibleSet.has(idx)) return "";
-        visibleInfos.push(item.info);
-        if (item.kind === "claude") {
-          return this._renderStandardLine(item.info);
-        }
-        return this._renderStandardLine(item.info);
-      }).join("");
-      const claudeHintHtml = openForClaude.length > 0
-        ? `<div class="line"><div class="lrow"><span class="ltext muted">Approved And Waiting. Say 'do the For Claude list' in a Claude chat to have it done.</span></div></div>`
-        : "";
-      const title = needsSec ? toTitleCase(needsSec.s.title || "Needs You") : "Needs You";
-      const edgeCls = edgeClassForLines(filteredNeedsLines);
-      const footerHtml = this._renderToggleBtn(tileId, vis);
-      tiles.push({
-        tileId,
-        full: false,
-        height: estimateTileHeight({
-          statsCount: needsStats.length,
-          visibleInfos,
-          canCollapse: vis.canCollapse,
-          extra: openForClaude.length > 0 ? 1 : 0,
-        }),
-        render: (order, row = false) => this._renderTileShell({
-          tileId,
-          icon: "mdi:account-alert",
-          title,
-          edgeCls,
-          stats: needsStats,
-          bodyHtml: `<div class="lines">${linesHtml}${claudeHintHtml}</div>`,
-          footerHtml,
-          order,
-          row,
-          hasOpen: openTargets.some((t) => t.tileId === tileId),
-        }),
-      });
-    }
-
-    if (headsRenderSec) {
-      renderSimpleTile(headsRenderSec, {
-        tileId: "heads",
-        icon: "mdi:alert-circle-outline",
-        defaultTitle: "Heads Up",
-        lineEntries: headsRenderSec._lineEntries || null,
-      });
-    }
-    otherSecs.forEach((item, idx) => {
-      const tid = `sec-${item.key || idx}`;
-      renderSimpleTile(item, { tileId: tid, icon: "mdi:text-box-outline", defaultTitle: item.s.key || "Notes" });
-    });
-
-    const needsCount = filteredNeedsLines.filter((l) => !isLineDone(l)).length + (openForClaude.length > 0 ? 1 : 0);
-
-    // 8. Muted footers (Inbox first, then Applied — neither is a tile)
-    const renderMutedFooter = (sec, { cls, secKey, defaultTitle }) => {
-      if (!sec || !sec.lines.length) return "";
-      const label = toTitleCase(sec.s.title || defaultTitle);
-      const itemsHtml = sec.lines.map((l) => `<div class="applied-line">${esc(l.text)}</div>`).join("");
-      return `<footer class="muted-footer ${cls}" data-sec-key="${esc(secKey)}"><div class="applied-title">${esc(label)}</div>${itemsHtml}</footer>`;
-    };
-    const inboxHtml = renderMutedFooter(inboxSec, { cls: "inbox-footer", secKey: "inbox", defaultTitle: "Inbox" });
-    const appliedHtml = renderMutedFooter(appliedSec, { cls: "applied-footer", secKey: "applied", defaultTitle: "Applied from the Page" });
-
-    const gridInnerHtml = tiles.length ? packTiles(tiles) : "";
-    return { weatherSec, gridInnerHtml, tomorrowHtml, inboxHtml, appliedHtml, needsCount };
-  }
-
-  _render() {
-    if (!this.shadowRoot) return;
-    if (this._hass && (!this._lastAnimalStatusFetch || Date.now() - this._lastAnimalStatusFetch >= ANIMAL_STATUS_TTL_MS)) {
-      this._fetchAnimalStatus();
-    }
-    const oldRecat = this.shadowRoot.getElementById("recat-note");
-    // Keep the typed text only while the same purchase's editor stays open; a sent, cancelled or
-    // switched editor starts empty (otherwise the last purchase's text shows up on the next one).
-    if (oldRecat) this._recatDraft = oldRecat.dataset.noteKey === this._recatOpen ? oldRecat.value : "";
-    const oldInput = this.shadowRoot.getElementById("note-input");
-    if (oldInput && !this._noteBusy) this._noteDraft = oldInput.value;
-
-    const now = new Date();
-    const items = this._briefItems || [];
-    const briefItem = items.find((it) => it && it.summary === "Brief");
-    const weeklyItem = items.find((it) => it && it.summary === "Weekly");
-    const monthlyItem = items.find((it) => it && it.summary === "Monthly");
-    const brief = parseBrief(briefItem);
-    const weekly = parseBrief(weeklyItem);
-    const monthly = parseBrief(monthlyItem);
-
-    const openRefs = this._openReplyRefs();
-    const allReplyRefs = this._allReplyRefs();
-    const weeklyWrittenDate = weekly ? parseDate(weekly.written) : null;
-    const showWeekly = !!(weekly && weeklyWrittenDate && (now.getTime() - weeklyWrittenDate.getTime()) <= EIGHT_DAYS_MS);
-    const showMonthly = this._isMonthlyVisible(monthly, now, allReplyRefs);
-
-    if (!brief && !showWeekly && !showMonthly) {
-      this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card><div class="brief-root"><div class="empty">No brief yet.</div></div></ha-card>`;
-      return;
-    }
-
-    const entries = new Map();
-    const chkItems = new Map();
-    const dailyOpenTargets = [];
-    const weeklyOpenTargets = [];
-    const monthlyOpenTargets = [];
-
-    const statusCfg = this._statusConfig();
-    let staleHtml = "";
-    let stale = false;
-    let beforeTodayCutoff = false;
-    let writtenDate = null;
-    let updatedDate = null;
-    let dailyRendered = { weatherSec: null, gridInnerHtml: "", tomorrowHtml: "", inboxHtml: "", appliedHtml: "", needsCount: 0 };
-
-    if (brief) {
-      writtenDate = parseDate(brief.written);
-      updatedDate = parseDate(brief.updated);
-      const cutoffInfo = staleCutoffInfo(now, this._staleAfter());
-      beforeTodayCutoff = cutoffInfo.beforeTodayCutoff;
-      stale = !writtenDate || writtenDate.getTime() < cutoffInfo.cutoff.getTime();
-      const staleSub = writtenDate ? `Last written ${fmtDayTime(writtenDate)}.` : "It has never run.";
-      staleHtml = (!statusCfg && stale)
-        ? `<div class="stale-banner" role="alert"><div class="stale-title">The Morning Brief Didn't Run Today</div><div class="stale-sub">${esc(staleSub)}</div></div>`
-        : "";
-      const eveningFrom = this._eveningFrom();
-      const isEvening = now.getHours() >= eveningFrom && now.getHours() < 24;
-      dailyRendered = this._renderDailyTiles(brief, openRefs, entries, dailyOpenTargets, {
-        now,
-        writtenDate,
-        liveTruck: this._getLiveTruck(),
-        liveReptiles: this._getLiveReptiles(),
-        isEvening,
-        chkItems,
-      });
-    }
-
-    const weeklyRes = this._renderWeekly(weekly, brief, now, openRefs, entries, weeklyOpenTargets);
-    const monthlyRes = this._renderMonthly(monthly, brief, now, openRefs, allReplyRefs, entries, monthlyOpenTargets);
-    const allOpenTargets = [
-      ...(weeklyRes.show && weeklyRes.prominent ? weeklyOpenTargets : []),
-      ...(monthlyRes.show ? monthlyOpenTargets : []),
-      ...dailyOpenTargets,
-      ...(weeklyRes.show && !weeklyRes.prominent ? weeklyOpenTargets : []),
-    ];
-
-    let bannerHtml = "";
-    if (brief) {
-      const bannerDate = (stale || beforeTodayCutoff) && writtenDate ? writtenDate : now;
-      const dateStr = fmtFullBannerDate(bannerDate);
-      const metaParts = [];
-      if (!statusCfg) {
-        if (writtenDate) metaParts.push(`Written ${fmtTime(writtenDate)}`);
-        if (updatedDate) metaParts.push(`updated ${fmtTime(updatedDate)}`);
-      }
-
-      const wInfo = extractWeatherInfo(dailyRendered.weatherSec && dailyRendered.weatherSec.s);
-      const liveW = this._getLiveWeather();
-      let weatherHtml = "";
-      if (wInfo || liveW) {
-        const icon = (liveW && liveW.icon) || (wInfo && wInfo.icon) || "mdi:weather-partly-cloudy";
-        const condition = (liveW && liveW.condition) || (wInfo && wInfo.condition) || "";
-        const curTemp = (liveW && liveW.temp) || "";
-        let tempsStr = "";
-        if (wInfo && wInfo.high && wInfo.low) tempsStr = `${wInfo.high} / ${wInfo.low}`;
-        else if (wInfo && wInfo.high) tempsStr = `High ${wInfo.high}`;
-        else if (wInfo && wInfo.low) tempsStr = `Low ${wInfo.low}`;
-        const subLabel = [condition, tempsStr].filter(Boolean).join(" · ");
-        weatherHtml = `<div class="weather-wrap">
-          <div class="weather-chip num">
-            <div class="weather-main">
-              <ha-icon class="weather-icon" icon="${esc(icon)}"></ha-icon>
-              ${curTemp ? `<span class="weather-now">${esc(curTemp)}</span>` : ""}
-            </div>
-            ${subLabel ? `<span class="weather-temps">${esc(subLabel)}</span>` : ""}
-          </div>
-        </div>`;
-      }
-
-      const openTotal = allOpenTargets.length;
-      const needsTotal = dailyRendered.needsCount || 0;
-      const attentionTotal = openTotal + needsTotal;
-      const heroHeadline =
-        attentionTotal === 0
-          ? "All Caught Up"
-          : attentionTotal === 1
-            ? "1 Thing Needs You"
-            : `${attentionTotal} Things Need You`;
-
-      const badgeParts = [];
-      if (openTotal > 0) {
-        badgeParts.push(`<button class="answer-badge" type="button" data-jump-open>${openTotal} to answer</button>`);
-      }
-      if (needsTotal > 0) {
-        const needsLabel = needsTotal === 1 ? "1 needs you" : `${needsTotal} need you`;
-        badgeParts.push(`<button class="answer-badge needs-badge" type="button" data-jump-needs>${esc(needsLabel)}</button>`);
-      }
-      if (openTotal === 0 && needsTotal === 0) {
-        badgeParts.push(`<span class="chip all-answered">All answered</span>`);
-      }
-      const answerHtml = `<div class="banner-badges">${badgeParts.join("")}</div>`;
-
-      const runStatusHtml = this._renderRunStatuses(now);
-
-      bannerHtml = `<header class="banner">
-        <div class="banner-eyebrow"><span class="banner-date">${esc(dateStr)}</span>${metaParts.length ? `<span class="eyebrow-sep" aria-hidden="true"> · </span><span class="meta">${esc(metaParts.join(" · "))}</span>` : `<span class="meta"></span>`}</div>
-        <div class="banner-top">
-          <h1 class="banner-headline">${esc(heroHeadline)}</h1>
-          ${weatherHtml}
-        </div>
-        ${brief.shape ? `<p class="shape">${esc(brief.shape)}</p>` : ""}
-        ${answerHtml}
-        ${runStatusHtml}
-      </header>`;
-    }
-
-    const dailyGridHtml = brief
-      ? (dailyRendered.gridInnerHtml ? `<div class="grid">${dailyRendered.gridInnerHtml}</div>` : "")
-      : `<div class="empty">No brief yet.</div>`;
-
-    const noteHtml = `<div class="note-box">
-      <div class="note-title">Something Else…</div>
-      <div class="note-row">
-        <input id="note-input" type="text" placeholder="Tell Claude something about today…" ${this._noteBusy ? "disabled" : ""}>
-        <button id="note-send" class="act primary" type="button" ${this._noteBusy ? "disabled" : ""}>Send</button>
-      </div>
-    </div>`;
-
-    const parts = [staleHtml, bannerHtml, dailyRendered.tomorrowHtml];
-    if (weeklyRes.show && weeklyRes.prominent) {
-      parts.push(weeklyRes.html);
-    }
-    if (monthlyRes.show) {
-      parts.push(monthlyRes.html);
-    }
-    parts.push(dailyGridHtml);
-    if (weeklyRes.show && !weeklyRes.prominent) {
-      parts.push(weeklyRes.html);
-    }
-    parts.push(dailyRendered.inboxHtml, dailyRendered.appliedHtml, noteHtml);
-
-    this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card><div class="brief-root">${parts.join("")}</div></ha-card>`;
-
-    const r = this.shadowRoot;
-    const noteInput = r.getElementById("note-input");
-    if (noteInput) {
-      noteInput.value = this._noteDraft || "";
-      noteInput.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          this._onNoteSend();
-        }
-      });
-    }
-    const noteSend = r.getElementById("note-send");
-    if (noteSend) noteSend.addEventListener("click", () => this._onNoteSend());
-
-    const jumpBtn = r.querySelector("[data-jump-open]");
-    if (jumpBtn) {
-      jumpBtn.addEventListener("click", () => this._jumpToFirstOpen(allOpenTargets));
-    }
-
-    const needsJumpBtn = r.querySelector("[data-jump-needs]");
-    if (needsJumpBtn) {
-      needsJumpBtn.addEventListener("click", () => this._jumpToNeeds());
-    }
-
-    r.querySelectorAll("[data-weekly-toggle]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        this._weeklyExpanded = !weeklyRes.expanded;
-        this._render();
-      });
-    });
-
-    r.querySelectorAll("[data-purchases-toggle]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        this._purchasesExpanded = !this._purchasesExpanded;
-        this._render();
-      });
-    });
-
-    r.querySelectorAll("[data-tile-toggle]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const tid = btn.dataset.tileToggle;
-        if (this._expandedTiles.has(tid)) this._expandedTiles.delete(tid);
-        else this._expandedTiles.add(tid);
-        this._render();
-      });
-    });
-
-    r.querySelectorAll("[data-row-toggle]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const tid = btn.dataset.rowToggle;
-        if (this._openRows.has(tid)) this._openRows.delete(tid);
-        else this._openRows.add(tid);
-        this._render();
-      });
-    });
-
-    r.querySelectorAll("[data-act-idx]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const entry = entries.get(btn.dataset.lineKey);
-        const action = entry && entry.actions[Number(btn.dataset.actIdx)];
-        if (entry && action) this._onAction(entry, action);
-      });
-    });
-
-    r.querySelectorAll("[data-cat-idx]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const entry = entries.get(btn.dataset.pickKey);
-        const cat = entry && entry.categories[Number(btn.dataset.catIdx)];
-        if (entry && cat !== undefined) this._onRecatPick(entry, cat);
-      });
-    });
-
-    const recatNote = r.getElementById("recat-note");
-    if (recatNote) {
-      recatNote.value = this._recatDraft || "";
-      recatNote.addEventListener("keydown", (ev) => {
-        if (ev.key === "Enter") { const e = entries.get(recatNote.dataset.noteKey); if (e) this._onRecatNote(e); }
-      });
-    }
-    r.querySelectorAll("[data-note-send]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const e = entries.get(btn.dataset.noteSend);
-        if (e) this._onRecatNote(e);
-      });
-    });
-
-    r.querySelectorAll("[data-pick-cancel]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        this._recatDraft = "";
-        this._recatOpen = null;
-        this._render();
-      });
-    });
-
-    r.querySelectorAll("[data-chk-uid]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const key = `${btn.dataset.chkEntity}:${btn.dataset.chkUid}`;
-        const item = chkItems.get(key);
-        if (item) this._onCheckOff(item);
-      });
-    });
-  }
+const handlingStats = liveHandling && Array.isArray(liveHandling.stats) ? liveHandling.stats : [];
+const otherExplicit = [
+...cleanStats(animalsSec),
+...cleanStats(enclosuresSec),
+];
+const stats = [...handlingStats];
+if (liveReptiles) {
+stats.push({ label: "On Target", value: liveReptiles.statValue });
 }
-
+for (const st of otherExplicit) {
+if (stats.length >= 3) break;
+if (liveReptiles && /^(?:on|off)\s*target$/i.test(st.label)) continue;
+stats.push(st);
+}
+if (!liveReptiles && stats.length < 3 && !otherExplicit.length) {
+const eLines = cleanLines(enclosuresSec);
+if (eLines.length) {
+const off = eLines.filter((l) => l.flag === "warn" || l.flag === "urgent").length;
+stats.push({ label: "Off Target", value: String(off) });
+}
+}
+return stats.slice(0, 3);
+};
+const escRe = (s) => String(s || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const splitStatValue = (val) => {
+const s = String(val || "").trim();
+const m = /^(.+?)\s*(\([^)]+\))$/.exec(s);
+if (m) return { main: m[1].trim(), sub: m[2].trim() };
+return { main: s, sub: "" };
+};
+const capitalizeFirst = (s) => {
+const t = String(s || "");
+return t ? t.replace(/^[a-z]/, (c) => c.toUpperCase()) : "";
+};
+const stripLeadingLabel = (text, labels) => {
+let out = String(text || "").trim();
+const list = (Array.isArray(labels) ? labels : [labels]).map((x) => String(x || "").trim()).filter(Boolean);
+for (const lbl of list) {
+const re = new RegExp(`^${escRe(lbl)}\\s*:\\s*`, "i");
+if (re.test(out)) {
+out = out.replace(re, "").trim();
+break;
+}
+}
+return out;
+};
+const deriveHomeStats = (truckSec, otherSecs, liveTruck = null) => {
+const truckStats = cleanStats(truckSec);
+if (!truckStats.length && truckSec) {
+const text = cleanLines(truckSec).map((l) => l.text).join(" ");
+const bat = /\b(\d{1,3}%)/.exec(text);
+if (bat) truckStats.push({ label: "Battery", value: bat[1] });
+const rng = /\b(\d+(?:\.\d+)?)\s*mi\b/i.exec(text);
+if (rng) {
+truckStats.push({ label: "Range", value: `${rng[1]} mi` });
+}
+}
+const briefTruckStats = truckStats.slice();
+if (liveTruck) {
+if (liveTruck.soc) {
+const bi = truckStats.findIndex((st) => /^(?:battery|soc|charge)$/i.test(st.label));
+if (bi !== -1) truckStats[bi] = { label: "Battery", value: liveTruck.soc };
+else truckStats.unshift({ label: "Battery", value: liveTruck.soc });
+}
+if (liveTruck.range) {
+const ri = truckStats.findIndex((st) => /^range$/i.test(st.label));
+if (ri !== -1) truckStats[ri] = { label: "Range", value: liveTruck.range };
+else truckStats.push({ label: "Range", value: liveTruck.range });
+}
+}
+const stats = truckStats.slice(0, 3);
+const shownTruckStats = stats.slice();
+for (const s of otherSecs) {
+if (stats.length >= 3) break;
+for (const st of cleanStats(s)) {
+if (stats.length >= 3) break;
+stats.push(st);
+}
+}
+return { stats, truckStats: shownTruckStats, briefTruckStats };
+};
+const stripTruckStatText = (text, truckStats) => {
+let out = String(text || "");
+if (!truckStats || !truckStats.length) return out.trim();
+for (const st of truckStats) {
+const val = String(st && st.value || "").trim();
+if (!val) continue;
+const pctMatch = /^(\d{1,3}%)$/.exec(val);
+const rngMatch = /^(\d+(?:\.\d+)?)\s*(mi|km|miles?)\b(?:\s*\([^)]+\))?$/i.exec(val);
+if (pctMatch) {
+const pctRe = escRe(pctMatch[1]);
+const re = new RegExp(`(?:\\b(?:battery|charge|soc)\\s*[:=-]?\\s+)?\\b${pctRe}(?:\\s+(?:battery|charge|soc)\\b)?`, "gi");
+out = out.replace(re, "");
+} else if (rngMatch) {
+const numRe = escRe(rngMatch[1]);
+const unitRe = escRe(rngMatch[2]);
+const re = new RegExp(
+`(?:\\brange\\s*[:=-]?\\s+)?\\b${numRe}\\s*${unitRe}\\b(?:\\s+range\\b)?(?:\\s*\\(\\s*\\d+(?:\\.\\d+)?\\s*(?:km|mi|miles?)\\s*\\))?(?:\\s+range\\b)?`,
+"gi"
+);
+out = out.replace(re, "");
+} else {
+const { main } = splitStatValue(val);
+out = out.replace(new RegExp(escRe(val), "gi"), "");
+if (main && main !== val) {
+out = out.replace(new RegExp(escRe(main), "gi"), "");
+}
+}
+}
+out = out.replace(/:\s*[·,–—;/-]+\s*/g, ": ");
+out = out.replace(/\(\s*[·,–—:;/-]*\s*\)/g, "");
+out = out.replace(/([·,–—;]|(?:\s-\s))(?:\s*(?:[·,–—;]|(?:\s-\s)))+/g, "$1");
+out = out.replace(/^[\s·,–—:;/-]+/, "");
+out = out.replace(/[\s·,–—:;/-]+$/, "");
+out = out.replace(/\s+,/g, ",").replace(/\s+/g, " ").trim();
+if (!/[a-z0-9]/i.test(out)) return "";
+return capitalizeFirst(out);
+};
+const estimateTileHeight = ({ statsCount = 0, visibleInfos = [], canCollapse = false, extra = 0 }) => {
+let h = 2;
+if (statsCount > 0) h += 2;
+for (const info of visibleInfos) {
+h += 1 + (info && info.isOpen ? 1 : 0);
+}
+if (canCollapse) h += 1;
+return h + extra;
+};
+const firstLineTextFromHtml = (html) => {
+if (!html) return "";
+const m = /<span\s+class="ltext[^"]*"[^>]*>([\s\S]*?)<\/span>/i.exec(html);
+const raw = m ? m[1] : html;
+return unesc(raw.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim());
+};
+const attentionRank = (id) => {
+if (id === "needs") return 0;
+if (id.startsWith("ask")) return 1;
+if (id === "needs-a-tap") return 2;
+return -1;
+};
+const dayRank = (id) => {
+if (id === "today") return 0;
+if (id.startsWith("due")) return 1;
+if (id === "heads") return 2;
+if (id.startsWith("stale")) return 3;
+return -1;
+};
+const restRank = (id) => {
+if (id === "money") return 0;
+if (id === "animals") return 1;
+if (id === "home") return 2;
+if (id === "school") return 3;
+if (id === "mail") return 4;
+if (id.startsWith("suggestion")) return 5;
+return 6;
+};
+const packTiles = (tiles) => {
+const attention = [];
+const day = [];
+const extraFull = [];
+const rest = [];
+tiles.forEach((tile, origIdx) => {
+const id = String(tile.tileId || "");
+const aRank = attentionRank(id);
+if (aRank >= 0) {
+attention.push({ tile, rank: aRank, origIdx });
+return;
+}
+const dRank = dayRank(id);
+if (dRank >= 0) {
+day.push({ tile, rank: dRank, origIdx });
+return;
+}
+if (tile.full && restRank(id) === 6) {
+extraFull.push({ tile, origIdx });
+return;
+}
+rest.push({ tile, rank: restRank(id), origIdx });
+});
+const byRank = (a, b) => a.rank - b.rank || a.origIdx - b.origIdx;
+attention.sort(byRank);
+day.sort(byRank);
+rest.sort(byRank);
+const out = [];
+for (const { tile } of attention) {
+out.push(tile.render(null, false));
+}
+if (day.length) {
+const left = [];
+const right = [];
+let leftH = 0;
+let rightH = 0;
+day.forEach(({ tile }, idx) => {
+const html = tile.render(idx, false);
+if (leftH <= rightH) {
+left.push(html);
+leftH += tile.height;
+} else {
+right.push(html);
+rightH += tile.height;
+}
+});
+out.push(`<div class="pair"><div class="col">${left.join("")}</div><div class="col">${right.join("")}</div></div>`);
+}
+for (const { tile } of extraFull) {
+out.push(tile.render(null, false));
+}
+if (rest.length) {
+const restHtml = rest.map(({ tile }) => tile.render(null, true)).join("");
+out.push(`<section class="rest-card"><h2 class="tile-title">The Rest</h2>${restHtml}</section>`);
+}
+return out.join("");
+};
+const LEFTOVER_TAP_META = {
+1: { tileId: "due", icon: "mdi:calendar-alert", defaultTitle: "Due", order: 0 },
+0: { tileId: "ask", icon: "mdi:help-circle-outline", defaultTitle: "Ask Me", order: 1 },
+2: { tileId: "stale", icon: "mdi:clock-alert-outline", defaultTitle: "Stale", order: 2 },
+3: { tileId: "suggestion", icon: "mdi:lightbulb-outline", defaultTitle: "Suggestions", order: 3 },
+};
+const edgeClassForLines = (lines) => {
+let hasWarn = false;
+for (const l of lines) {
+if (!l) continue;
+if (l.flag === "urgent") return "edge-urgent";
+if (l.flag === "warn") hasWarn = true;
+}
+return hasWarn ? "edge-warn" : "edge-accent";
+};
+const parseBrief = (item) => {
+if (!item || typeof item.description !== "string" || !item.description.trim()) return null;
+try {
+const j = JSON.parse(item.description);
+if (!j || typeof j !== "object" || Array.isArray(j)) return null;
+if (j.v == null && !("written" in j) && !Array.isArray(j.sections) && typeof j.shape !== "string") return null;
+return {
+v: j.v,
+written: typeof j.written === "string" ? j.written : null,
+updated: typeof j.updated === "string" ? j.updated : null,
+shape: typeof j.shape === "string" ? j.shape : "",
+categories: Array.isArray(j.categories) ? j.categories.filter((c) => typeof c === "string" && c.trim()) : [],
+sections: Array.isArray(j.sections) ? j.sections.filter((s) => s && typeof s === "object") : [],
+};
+} catch (e) {
+return null;
+}
+};
+class MorningBriefCard extends HTMLElement {
+setConfig(config) {
+const prevSubs = [
+this._briefEntity(),
+this._repliesEntity(),
+this._reptilesEntity(),
+this._packagesEntity(),
+this._kidsSchoolEntity(),
+this._forClaudeEntity(),
+this._assignmentsEntity(),
+];
+const prevAssignments = this._assignmentsEntity();
+this._config = config || {};
+const nextSubs = [
+this._briefEntity(),
+this._repliesEntity(),
+this._reptilesEntity(),
+this._packagesEntity(),
+this._kidsSchoolEntity(),
+this._forClaudeEntity(),
+this._assignmentsEntity(),
+];
+if (prevAssignments !== this._assignmentsEntity()) {
+this._assignmentsItems = [];
+this._assignmentsLoaded = false;
+}
+if (this._subs && prevSubs.some((v, i) => v !== nextSubs[i])) {
+this._unsubscribe();
+this._subscribe();
+}
+}
+getCardSize() { return 6; }
+getGridOptions() { return { columns: "full" }; }
+_briefEntity() { return (this._config && this._config.brief_entity) || DEFAULT_BRIEF; }
+_repliesEntity() { return (this._config && this._config.replies_entity) || DEFAULT_REPLIES; }
+_reptilesEntity() { return (this._config && this._config.reptiles_list) || DEFAULT_REPTILES; }
+_truckSocEntity() { return this._config && this._config.truck_soc; }
+_truckRangeEntity() { return this._config && this._config.truck_range; }
+_truckPlugEntity() { return this._config && this._config.truck_plug; }
+_truckLockEntity() { return this._config && this._config.truck_lock; }
+_weatherEntity() { return this._config && this._config.weather; }
+_handlingSensorEntity() { return (this._config && this._config.handling_sensor) || DEFAULT_HANDLING_SENSOR; }
+_handlingNextEntity() { return (this._config && this._config.handling_next) || DEFAULT_HANDLING_NEXT; }
+_peakTextEntity() { return (this._config && this._config.peak_text) || DEFAULT_PEAK_TEXT; }
+_peakOnEntity() { return (this._config && this._config.peak_on) || DEFAULT_PEAK_ON; }
+_peakHeldEntity() { return (this._config && this._config.peak_held) || DEFAULT_PEAK_HELD; }
+_packagesEntity() { return (this._config && this._config.packages) || DEFAULT_PACKAGES; }
+_mailTodayEntity() { return (this._config && this._config.mail_today) || DEFAULT_MAIL_TODAY; }
+_kidsSchoolEntity() { return (this._config && this._config.kids_school) || DEFAULT_KIDS_SCHOOL; }
+_forClaudeEntity() { return (this._config && this._config.for_claude) || DEFAULT_FOR_CLAUDE; }
+_assignmentsEntity() { return (this._config && this._config.assignments) || ""; }
+_statusConfig() {
+const s = this._config && this._config.status;
+return s && typeof s === "object" && (s.published || s.text) ? s : null;
+}
+_extraStatusConfig() {
+return Array.isArray(this._config && this._config.extra_status)
+? this._config.extra_status.filter((e) => e && typeof e === "object")
+: [];
+}
+_leaveTextEntity() { return (this._config && this._config.leave_text) || DEFAULT_LEAVE_TEXT; }
+_leaveTimeEntity() { return (this._config && this._config.leave_time) || DEFAULT_LEAVE_TIME; }
+_animalStatusScript() { return (this._config && this._config.animal_status) || DEFAULT_ANIMAL_STATUS; }
+_staleAfter() { return (this._config && this._config.stale_after) || DEFAULT_STALE_AFTER; }
+_eveningFrom() {
+const v = this._config && this._config.evening_from;
+return v !== undefined && v !== null && !isNaN(Number(v)) ? Number(v) : DEFAULT_EVENING_FROM;
+}
+_hasFocusedInput() {
+const el = this.shadowRoot && this.shadowRoot.activeElement;
+return !!(el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA"));
+}
+_watchedStateSignature(hass) {
+const states = (hass && hass.states) || {};
+const statusCfg = this._statusConfig();
+const extraStatuses = this._extraStatusConfig();
+const watchedIds = [
+this._truckSocEntity(),
+this._truckRangeEntity(),
+this._truckPlugEntity(),
+this._truckLockEntity(),
+this._weatherEntity(),
+this._handlingSensorEntity(),
+this._handlingNextEntity(),
+this._peakTextEntity(),
+this._peakOnEntity(),
+this._peakHeldEntity(),
+this._mailTodayEntity(),
+this._leaveTextEntity(),
+this._leaveTimeEntity(),
+statusCfg && statusCfg.published,
+statusCfg && statusCfg.text,
+...extraStatuses.flatMap((e) => [e.published, e.text]),
+].filter(Boolean);
+for (const id in states) {
+if (id.startsWith("update.")) watchedIds.push(id);
+}
+return watchedIds.map((id) => {
+const st = states[id];
+if (!st) return `${id}:`;
+const ts = st.attributes && st.attributes.timestamp != null ? st.attributes.timestamp : "";
+const temp = st.attributes && st.attributes.temperature != null ? st.attributes.temperature : "";
+return `${id}:${st.state}|${st.last_changed || ""}|${ts}|${temp}`;
+}).join(";");
+}
+set hass(hass) {
+const first = !this._hass;
+this._hass = hass;
+const sig = this._watchedStateSignature(hass);
+if (first) {
+this._lastStateSig = sig;
+this._init();
+} else {
+const changed = sig !== this._lastStateSig;
+if (!this._hasFocusedInput() && (changed || Date.now() - (this._lastHassRender || 0) >= 30000)) {
+this._lastStateSig = sig;
+this._lastHassRender = Date.now();
+this._render();
+}
+}
+}
+connectedCallback() {
+if (this._hass && !this._subs) this._subscribe();
+if (!this._minuteTimer) {
+this._minuteTimer = setInterval(() => {
+if (!this._hasFocusedInput()) this._render();
+}, 60000);
+if (this._minuteTimer && typeof this._minuteTimer.unref === "function") {
+this._minuteTimer.unref();
+}
+}
+}
+disconnectedCallback() {
+this._unsubscribe();
+if (this._minuteTimer) {
+clearInterval(this._minuteTimer);
+this._minuteTimer = null;
+}
+if (this._highlightTimer) {
+clearTimeout(this._highlightTimer);
+this._highlightTimer = null;
+}
+if (this._reptileAnimalStatusTimer) {
+clearTimeout(this._reptileAnimalStatusTimer);
+this._reptileAnimalStatusTimer = null;
+}
+}
+_init() {
+this._briefItems = [];
+this._replyItems = [];
+this._reptileItems = [];
+this._packageItems = [];
+this._schoolItems = [];
+this._forClaudeItems = [];
+this._assignmentsItems = [];
+this._assignmentsLoaded = false;
+this._chkBusy = new Set();
+this._chkDone = new Set();
+this._reptilesSubInit = false;
+this._animalStatusCache = null;
+this._lastAnimalStatusFetch = 0;
+this._animalStatusInFlight = false;
+this._reptileAnimalStatusTimer = null;
+this._lastHassRender = Date.now();
+this._queued = new Set();
+this._busy = {};
+this._recatOpen = null;
+this._noteBusy = false;
+this._noteDraft = "";
+this._weeklyExpanded = null;
+this._purchasesExpanded = false;
+this._expandedTiles = new Set();
+this._openRows = new Set();
+this._rowsSeen = new Set();
+this._highlightKey = null;
+this._highlightTile = null;
+this._highlightTimer = null;
+this.attachShadow({ mode: "open" });
+this._subscribe();
+this._render();
+}
+_subscribe() {
+if (!this._hass || !this._hass.connection || this._subs) return;
+const c = this._hass.connection;
+this._subs = [
+c.subscribeMessage((m) => {
+this._briefItems = (m && Array.isArray(m.items)) ? m.items : [];
+this._render();
+}, { type: "todo/item/subscribe", entity_id: this._briefEntity() }),
+c.subscribeMessage((m) => {
+this._replyItems = (m && Array.isArray(m.items)) ? m.items : [];
+this._render();
+}, { type: "todo/item/subscribe", entity_id: this._repliesEntity() }),
+c.subscribeMessage((m) => {
+this._reptileItems = (m && Array.isArray(m.items)) ? m.items : [];
+if (this._reptilesSubInit) this._scheduleReptileAnimalStatus();
+else this._reptilesSubInit = true;
+this._render();
+}, { type: "todo/item/subscribe", entity_id: this._reptilesEntity() }),
+c.subscribeMessage((m) => {
+this._packageItems = (m && Array.isArray(m.items)) ? m.items : [];
+this._render();
+}, { type: "todo/item/subscribe", entity_id: this._packagesEntity() }),
+c.subscribeMessage((m) => {
+this._schoolItems = (m && Array.isArray(m.items)) ? m.items : [];
+this._render();
+}, { type: "todo/item/subscribe", entity_id: this._kidsSchoolEntity() }),
+c.subscribeMessage((m) => {
+this._forClaudeItems = (m && Array.isArray(m.items)) ? m.items : [];
+this._pruneChkDone(this._forClaudeEntity(), this._forClaudeItems);
+this._render();
+}, { type: "todo/item/subscribe", entity_id: this._forClaudeEntity() }),
+];
+const assignmentsEntity = this._assignmentsEntity();
+if (assignmentsEntity) {
+this._subs.push(
+c.subscribeMessage((m) => {
+this._assignmentsItems = (m && Array.isArray(m.items)) ? m.items : [];
+this._assignmentsLoaded = true;
+this._pruneChkDone(assignmentsEntity, this._assignmentsItems);
+this._render();
+}, { type: "todo/item/subscribe", entity_id: assignmentsEntity })
+);
+}
+}
+_pruneChkDone(entity, items) {
+if (!entity || !this._chkDone || !this._chkDone.size) return;
+const prefix = `${entity}:`;
+const openUids = new Set(
+(items || []).filter((it) => it && it.status === "needs_action" && it.uid).map((it) => String(it.uid))
+);
+for (const k of [...this._chkDone]) {
+if (k.startsWith(prefix) && !openUids.has(k.slice(prefix.length))) {
+this._chkDone.delete(k);
+}
+}
+}
+_renderChkBtn(entity, uid, busy) {
+return `<button class="chk" type="button" data-chk-entity="${esc(entity)}" data-chk-uid="${esc(uid)}" aria-label="Check Off"${busy ? " disabled" : ""}></button>`;
+}
+async _onCheckOff(item) {
+if (!item || !item.entity || !item.uid || !this._hass || typeof this._hass.callService !== "function") return;
+const key = `${item.entity}:${item.uid}`;
+if (!this._chkBusy) this._chkBusy = new Set();
+if (!this._chkDone) this._chkDone = new Set();
+if (this._chkBusy.has(key)) return;
+this._chkBusy.add(key);
+this._render();
+const isClaude = item.kind === "claude";
+try {
+await this._hass.callService(
+"todo",
+"update_item",
+{ item: item.uid, status: "completed" },
+{ entity_id: item.entity }
+);
+this._chkBusy.delete(key);
+this._chkDone.add(key);
+this._toast(`${isClaude ? "Removed" : "Checked Off"}: ${item.summary}`);
+} catch (e) {
+this._chkBusy.delete(key);
+this._chkDone.delete(key);
+this._toast(`${isClaude ? "Couldn't Remove" : "Couldn't Check Off"}: ${(e && e.message) || e}`);
+}
+this._render();
+}
+_formatStatusFor(pubDate, statusText, now, { prefix = "", isExtra = false } = {}) {
+const pre = prefix ? `${prefix} ` : "";
+if (!pubDate) {
+if (isExtra) {
+return now.getHours() >= 6
+? { tone: "bad", text: `${pre}Not Updated This Morning` }
+: null;
+}
+return { tone: "warn", text: "Today Page Not Updated Yet" };
+}
+if (sameLocalDay(pubDate, now)) {
+const timeStr = fmtClockAmPm(pubDate);
+if (/^issues\b/i.test(statusText)) {
+const detail = statusText.replace(/^issues[\s:–—-]*/i, "").trim();
+return {
+tone: "warn",
+text: detail ? `${pre}Updated ${timeStr} With Issues · ${detail}` : `${pre}Updated ${timeStr} With Issues`,
+};
+}
+return {
+tone: "good",
+text: statusText ? `${pre}Updated ${timeStr} · ${statusText}` : `${pre}Updated ${timeStr}`,
+};
+}
+if (isExtra) {
+return now.getHours() >= 6
+? { tone: "bad", text: `${pre}Not Updated This Morning` }
+: null;
+}
+const nowMin = now.getHours() * 60 + now.getMinutes();
+if (nowMin < 6 * 60 + 30) {
+return {
+tone: "info",
+text: `Today's Brief Lands About 5:50 AM · Showing ${DAYS[pubDate.getDay()]} ${fmtClockAmPm(pubDate)}`,
+};
+}
+return {
+tone: "bad",
+text: `Not Updated This Morning · Last Update ${DAYS[pubDate.getDay()]} ${MONTHS[pubDate.getMonth()]} ${pubDate.getDate()}, ${fmtClockAmPm(pubDate)}`,
+};
+}
+_renderRunStatuses(now) {
+const lines = [];
+const statusCfg = this._statusConfig();
+if (statusCfg) {
+const pubSt = readHaState(this._hass, statusCfg.published);
+const pubDate = pubSt ? parseLocalDateTime(pubSt.state) : null;
+const txtSt = readHaState(this._hass, statusCfg.text);
+const statusText = txtSt ? String(txtSt.state).trim() : "";
+const res = this._formatStatusFor(pubDate, statusText, now);
+if (res) lines.push(res);
+}
+for (const entry of this._extraStatusConfig()) {
+const show = String(entry.show || "").trim().toLowerCase();
+const matches = (show === "sunday" && now.getDay() === 0) || (show === "day2" && now.getDate() === 2);
+if (!matches) continue;
+const pubSt = readHaState(this._hass, entry.published);
+const pubDate = pubSt ? parseLocalDateTime(pubSt.state) : null;
+const txtSt = readHaState(this._hass, entry.text);
+const statusText = txtSt ? String(txtSt.state).trim() : "";
+const res = this._formatStatusFor(pubDate, statusText, now, { prefix: String(entry.name || "").trim(), isExtra: true });
+if (res) lines.push(res);
+}
+if (!lines.length) return "";
+return `<div class="run-statuses">${lines.map((l) =>
+`<div class="run-status status-${esc(l.tone)}"><span class="dot status-dot"></span><span class="run-status-text">${esc(l.text)}</span></div>`
+).join("")}</div>`;
+}
+_getLiveWeather() {
+const st = readHaState(this._hass, this._weatherEntity());
+if (!st) return null;
+const k = String(st.state).trim().toLowerCase();
+const mapped = HA_WEATHER_MAP[k] || { label: toTitleCase(k.replace(/[-_]/g, " ")), icon: weatherIconFor(k) };
+let temp = "";
+const rawTemp = st.attributes && st.attributes.temperature;
+if (rawTemp != null && rawTemp !== "" && !isNaN(Number(rawTemp))) {
+let tf = Number(rawTemp);
+if (st.attributes.temperature_unit === "°C") tf = (tf * 9) / 5 + 32;
+temp = ensureFahrenheit(String(Math.round(tf * 10) / 10));
+}
+return { temp, condition: mapped.label, icon: mapped.icon };
+}
+_getLiveTruck() {
+const socSt = readHaState(this._hass, this._truckSocEntity());
+const rngSt = readHaState(this._hass, this._truckRangeEntity());
+const plugSt = readHaState(this._hass, this._truckPlugEntity());
+const lockEntity = this._truckLockEntity();
+const lockSt = lockEntity ? readHaState(this._hass, lockEntity) : null;
+const soc = socSt && !isNaN(parseFloat(socSt.state)) ? `${Math.round(parseFloat(socSt.state))}%` : "";
+const range = rngSt && !isNaN(parseFloat(rngSt.state)) ? `${Math.round(parseFloat(rngSt.state))} mi` : "";
+const plugRaw = plugSt ? String(plugSt.state).trim().toUpperCase() : "";
+const plug = plugRaw === "CONNECTED" ? "Plugged In" : plugRaw === "DISCONNECTED" ? "Unplugged" : "";
+const lockRaw = lockSt ? String(lockSt.state).trim().toLowerCase() : "";
+const lock = lockRaw === "locked" ? "Locked" : lockRaw === "unlocked" ? "Unlocked" : "";
+const lockWarn = lockRaw === "unlocked";
+if (!soc && !range && !plug && !lock) return null;
+return { soc, range, plug, lock, lockWarn, hasAny: true };
+}
+_getLiveHandling(now) {
+const sensorSt = readHaState(this._hass, this._handlingSensorEntity());
+const nextSt = readHaState(this._hass, this._handlingNextEntity());
+if (!sensorSt && !nextSt) return null;
+const sensorText = sensorSt ? String(sensorSt.state).trim() : "";
+const isAllOk = !sensorText || /^All OK/i.test(sensorText);
+const count = isAllOk ? 0 : sensorText.split(/,\s*/).filter(Boolean).length;
+const nextDate = nextSt ? parseDate(nextSt.state) : null;
+const hasFutureNext = !!(nextDate && nextDate.getTime() > now.getTime());
+const stats = hasFutureNext
+? [
+{ label: "No Handling", value: String(count) },
+{ label: "Handling OK", value: sameLocalDay(nextDate, now) ? fmtHourMinAmPm(nextDate) : `${DAYS[nextDate.getDay()]} ${fmtHourMinAmPm(nextDate)}` },
+]
+: [{ label: "Handling", value: "All OK" }];
+const line = !isAllOk ? { text: `No handling: ${sensorText}` } : null;
+return { stats, line };
+}
+_getLivePeak(liveTruck) {
+const textSt = readHaState(this._hass, this._peakTextEntity());
+const onSt = readHaState(this._hass, this._peakOnEntity());
+const heldSt = readHaState(this._hass, this._peakHeldEntity());
+const baseText = textSt ? String(textSt.state).trim() : "";
+const isPeakOn = !!(onSt && String(onSt.state).trim().toLowerCase() === "on");
+const isPeakHeld = !!(heldSt && String(heldSt.state).trim().toLowerCase() === "on");
+if (!baseText && !isPeakOn) return null;
+let text = baseText;
+if (isPeakOn) {
+const parts = ["On-Peak Now"];
+if (baseText) parts.push(baseText);
+if (isPeakHeld) parts.push("Charging Held");
+text = parts.join(" · ");
+}
+const isPluggedIn = !!(liveTruck && liveTruck.plug === "Plugged In");
+const flag = isPeakOn && !isPeakHeld && isPluggedIn ? "warn" : undefined;
+return { text, ...(flag ? { flag } : {}) };
+}
+_getLiveHa() {
+if (!this._hass || !this._hass.states) return null;
+const updates = [];
+for (const [id, st] of Object.entries(this._hass.states)) {
+if (!id.startsWith("update.")) continue;
+if (st && String(st.state).trim().toLowerCase() === "on") {
+const name = (st.attributes && (st.attributes.title || st.attributes.friendly_name)) || id;
+updates.push(String(name).trim());
+}
+}
+if (!updates.length) {
+return { text: "HA: Up to Date" };
+}
+const noun = updates.length === 1 ? "Update" : "Updates";
+return {
+text: `HA: ${updates.length} ${noun} – ${updates.slice(0, 3).join(", ")}`,
+flag: "warn",
+};
+}
+_getLiveMailToday(now) {
+const st = readHaState(this._hass, this._mailTodayEntity());
+if (!st) return "";
+const val = String(st.state).trim();
+if (!val) return "";
+const changed = parseDate(st.last_changed);
+if (!changed) return "";
+if (phoenixDayKey(changed.getTime()) !== phoenixDayKey(now.getTime())) return "";
+return `Mail: ${val}`;
+}
+_getLiveLeave(now) {
+const textSt = readHaState(this._hass, this._leaveTextEntity());
+const timeSt = readHaState(this._hass, this._leaveTimeEntity());
+const text = textSt ? String(textSt.state).trim() : "";
+const tsSec = timeSt && timeSt.attributes && timeSt.attributes.timestamp != null ? Number(timeSt.attributes.timestamp) : NaN;
+if (!text || isNaN(tsSec)) return null;
+if (tsSec * 1000 < now.getTime() - 10 * 60 * 1000) return null;
+return { text };
+}
+async _fetchAnimalStatus() {
+if (!this._hass || typeof this._hass.callService !== "function" || this._animalStatusInFlight) return;
+const scriptCfg = this._animalStatusScript();
+const dot = scriptCfg.indexOf(".");
+const domain = dot !== -1 ? scriptCfg.slice(0, dot) : "script";
+const service = dot !== -1 ? scriptCfg.slice(dot + 1) : scriptCfg;
+this._animalStatusInFlight = true;
+this._lastAnimalStatusFetch = Date.now();
+try {
+const res = await this._hass.callService(domain, service, {}, undefined, false, true);
+const rawLines = res && res.response && res.response.lines;
+if (rawLines && typeof rawLines === "object") {
+const parsed = [];
+for (const key of ["freezer", "stepups", "wc", "gear", "molts"]) {
+const val = typeof rawLines[key] === "string" ? rawLines[key].trim() : "";
+if (!val) continue;
+const flag = (/^Freezer:/i.test(val) || /\bdue\b/i.test(val)) ? "warn" : undefined;
+parsed.push({ text: val, ...(flag ? { flag } : {}) });
+}
+this._animalStatusCache = parsed;
+this._render();
+}
+} catch (e) {
+} finally {
+this._animalStatusInFlight = false;
+}
+}
+_scheduleReptileAnimalStatus() {
+const elapsed = Date.now() - (this._lastAnimalStatusFetch || 0);
+if (elapsed >= ANIMAL_STATUS_TTL_MS || elapsed >= ANIMAL_STATUS_DEBOUNCE_MS) {
+if (this._reptileAnimalStatusTimer) {
+clearTimeout(this._reptileAnimalStatusTimer);
+this._reptileAnimalStatusTimer = null;
+}
+this._fetchAnimalStatus();
+} else if (!this._reptileAnimalStatusTimer) {
+this._reptileAnimalStatusTimer = setTimeout(() => {
+this._reptileAnimalStatusTimer = null;
+this._fetchAnimalStatus();
+}, ANIMAL_STATUS_DEBOUNCE_MS - elapsed);
+if (this._reptileAnimalStatusTimer && typeof this._reptileAnimalStatusTimer.unref === "function") {
+this._reptileAnimalStatusTimer.unref();
+}
+}
+}
+_roomStatus() {
+const st = this._hass && this._hass.states && this._hass.states[this._config && this._config.animal_status];
+const a = st && st.attributes;
+const total = a ? Number(a.habitats) : 0;
+const off = a ? Number(a.habitat_issues) : NaN;
+if (!(total > 0) || !Number.isFinite(off)) return null;
+const offTargetLines = (Array.isArray(a.problems) ? a.problems : [])
+.map((p) => String(p).split("|").map((x) => x.trim()))
+.filter((p) => p[0])
+.map((p) => ({ text: p[1] ? `${p[0]}: ${p[1]}` : p[0], flag: p[0] === "Slightly Off" ? "" : "warn" }));
+return { onTarget: total - off, total, statValue: `${total - off}/${total}`, offTargetLines };
+}
+_getLiveReptiles() {
+const room = this._roomStatus();
+if (room) return room;
+const arc = window.ARC;
+if (!this._hass || !this._reptileItems || !this._reptileItems.length || !arc || typeof arc.readSensor !== "function") {
+return null;
+}
+const displayNames = arc.DISPLAY_NAMES || {};
+let totalWithSensors = 0;
+let onTargetCount = 0;
+const offTargetLines = [];
+for (const it of this._reptileItems) {
+if (!it) continue;
+const d = parse(it.description);
+if (d.archived) continue;
+if (!d.haTemp && !d.haRh) continue;
+const r = arc.readSensor(this._hass, { haTemp: d.haTemp, haRh: d.haRh, tgt: d.tgt, sensorId: d.sensorId, id: d.id });
+if (!r) continue;
+totalWithSensors++;
+const tOk = d.haTemp ? r.inT === true : true;
+const hOk = d.haRh ? r.inH === true : true;
+if (tOk && hOk && (r.inT === true || r.inH === true)) onTargetCount++;
+if (r.inT === false || r.inH === false) {
+const name = (d.id && displayNames[d.id]) || it.summary || d.id || "";
+const parts = [];
+if (r.inT === false && r.tr) {
+parts.push(`${r.tf.toFixed(1)}°F (target ${r.tr[0]}–${r.tr[1]}°F)`);
+}
+if (r.inH === false && r.hrng) {
+parts.push(`${r.hv.toFixed(1)}% RH (target ${r.hrng[0]}–${r.hrng[1]}%)`);
+}
+if (parts.length) {
+offTargetLines.push({ text: `${name}: ${parts.join(" · ")}`, flag: "warn" });
+}
+}
+}
+if (!totalWithSensors) return null;
+return {
+onTarget: onTargetCount,
+total: totalWithSensors,
+statValue: `${onTargetCount}/${totalWithSensors}`,
+offTargetLines,
+};
+}
+_unsubscribe() {
+(this._subs || []).forEach((p) => Promise.resolve(p).then((u) => typeof u === "function" && u()).catch(() => {}));
+this._subs = null;
+}
+_toast(message) {
+this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message, duration: 4000 }, bubbles: true, composed: true }));
+}
+_openReplyRefs() {
+const refs = new Set();
+for (const it of this._replyItems || []) {
+if (!it || it.status !== "needs_action") continue;
+const j = parse(it.description);
+if (typeof j.ref === "string" && j.ref) refs.add(j.ref);
+}
+return refs;
+}
+_allReplyRefs() {
+const refs = new Set();
+for (const it of this._replyItems || []) {
+if (!it) continue;
+const j = parse(it.description);
+if (typeof j.ref === "string" && j.ref) refs.add(j.ref);
+}
+return refs;
+}
+async _sendReply(kind, ref, value, label) {
+try {
+const res = await this._hass.connection.sendMessagePromise({
+type: "call_service",
+domain: "script",
+service: "brief_reply",
+service_data: { kind, ref, value, label },
+return_response: true,
+});
+const out = res && res.response;
+if (!out || out.ok !== true) {
+const err = (out && out.error) || "Unknown error";
+this._toast(`⚠️ Couldn't queue that: ${err}`);
+return false;
+}
+this._toast(`✓ Queued: ${label}`);
+return true;
+} catch (e) {
+this._toast(`⚠️ Couldn't queue that: ${(e && e.message) || e}`);
+return false;
+}
+}
+async _onAction(entry, action) {
+const key = entry.key;
+if (this._busy[key]) return;
+if (action.kind === "recat") {
+this._recatOpen = this._recatOpen === key ? null : key;
+this._render();
+return;
+}
+const ref = entry.id || "";
+const value = action.value !== undefined && action.value !== null ? String(action.value) : "";
+const label = `${shortText(entry.text)} · ${action.label}`;
+this._busy[key] = true;
+this._render();
+const ok = await this._sendReply(action.kind, ref, value, label);
+delete this._busy[key];
+if (ok) {
+this._queued.add(key);
+if (this._recatOpen === key) this._recatOpen = null;
+}
+this._render();
+}
+async _onRecatNote(entry) {
+const key = entry.key;
+if (this._busy[key]) return;
+const input = this.shadowRoot && this.shadowRoot.getElementById("recat-note");
+const text = input ? String(input.value || "").trim() : "";
+if (!text) { this._toast("Type What It Was First"); return; }
+const ref = entry.id || "";
+const full = String(entry.text || "").trim();
+const value = `About this charge: "${full}". Stephen says it was: ${text}. Pick the best category for it, apply it, and tell him which one you chose.`;
+this._recatDraft = text;
+this._busy[key] = true;
+this._render();
+const ok = await this._sendReply("note", ref, value, `${shortText(entry.text)} → "${text}"`);
+delete this._busy[key];
+if (ok) {
+this._queued.add(key);
+this._recatDraft = "";
+if (this._recatOpen === key) this._recatOpen = null;
+}
+this._render();
+}
+async _onRecatPick(entry, category) {
+const key = entry.key;
+if (this._busy[key]) return;
+const ref = entry.id || "";
+const label = `${shortText(entry.text)} → ${category}`;
+this._busy[key] = true;
+this._render();
+const ok = await this._sendReply("recat", ref, category, label);
+delete this._busy[key];
+if (ok) {
+this._queued.add(key);
+if (this._recatOpen === key) this._recatOpen = null;
+}
+this._render();
+}
+async _onNoteSend() {
+if (this._noteBusy) return;
+const input = this.shadowRoot && this.shadowRoot.getElementById("note-input");
+const text = input ? input.value.trim() : "";
+if (!text) {
+this._toast("Type something first");
+return;
+}
+const label = text.length > 120 ? text.slice(0, 119).trimEnd() + "…" : text;
+this._noteBusy = true;
+this._noteDraft = text;
+this._render();
+const ok = await this._sendReply("note", "", text, label);
+if (ok) {
+this._noteDraft = "";
+const cur = this.shadowRoot && this.shadowRoot.getElementById("note-input");
+if (cur) cur.value = "";
+}
+this._noteBusy = false;
+this._render();
+}
+_jumpToFirstOpen(openTargets) {
+if (!openTargets || !openTargets.length) return;
+const target = openTargets[0];
+let needRender = false;
+if (target.weekly && this._weeklyExpanded !== true) {
+this._weeklyExpanded = true;
+needRender = true;
+}
+if (target.purchases && !this._purchasesExpanded) {
+this._purchasesExpanded = true;
+needRender = true;
+}
+if (target.tileId && !this._openRows.has(target.tileId)) {
+const collapsedRow = this.shadowRoot && [...this.shadowRoot.querySelectorAll(".tile.row.collapsed")].find((n) => n.dataset.tile === target.tileId);
+if (collapsedRow) {
+this._openRows.add(target.tileId);
+needRender = true;
+}
+}
+if (target.tileId && !this._expandedTiles.has(target.tileId)) {
+const existing = this.shadowRoot && [...this.shadowRoot.querySelectorAll("[data-line-key]")].find((n) => n.dataset.lineKey === target.key);
+if (!existing) {
+this._expandedTiles.add(target.tileId);
+needRender = true;
+}
+}
+this._highlightKey = target.key;
+this._highlightTile = null;
+if (this._highlightTimer) {
+clearTimeout(this._highlightTimer);
+this._highlightTimer = null;
+}
+if (needRender) this._render();
+const r = this.shadowRoot;
+if (!r) return;
+r.querySelectorAll(".tile.highlight").forEach((n) => n.classList.remove("highlight"));
+const el = [...r.querySelectorAll("[data-line-key]")].find((n) => n.dataset.lineKey === target.key);
+if (el) {
+if (!needRender) el.classList.add("highlight");
+if (typeof el.scrollIntoView === "function") {
+el.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+this._highlightTimer = setTimeout(() => {
+this._highlightKey = null;
+this._highlightTimer = null;
+if (el && el.classList) el.classList.remove("highlight");
+}, 1500);
+}
+}
+_jumpToNeeds() {
+this._highlightKey = null;
+this._highlightTile = "needs";
+if (this._highlightTimer) {
+clearTimeout(this._highlightTimer);
+this._highlightTimer = null;
+}
+const r = this.shadowRoot;
+if (!r) return;
+const collapsedNeeds = r.querySelector('[data-tile="needs"].row.collapsed');
+if (collapsedNeeds) {
+this._openRows.add("needs");
+this._render();
+}
+r.querySelectorAll(".highlight").forEach((n) => n.classList.remove("highlight"));
+const el = r.querySelector('[data-tile="needs"]');
+if (el) {
+el.classList.add("highlight");
+if (typeof el.scrollIntoView === "function") {
+el.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+this._highlightTimer = setTimeout(() => {
+this._highlightTile = null;
+this._highlightTimer = null;
+if (el && el.classList) el.classList.remove("highlight");
+}, 1500);
+}
+}
+_prepareLine(line, { prefix, secIdx, lineIdx, categories, openRefs, entries, targetMeta }) {
+const id = typeof line.id === "string" ? line.id : "";
+const key = id ? `${prefix}${id}` : `${prefix}_s${secIdx}_l${lineIdx}`;
+const actions = cleanActions(line);
+const entry = { key, id, text: line.text, actions, categories };
+entries.set(key, entry);
+const isDone = isLineDone(line);
+const isQueued = !isDone && (this._queued.has(key) || (id && openRefs.has(id)));
+const isOpen = !isDone && !isQueued && actions.length > 0;
+const busy = !!this._busy[key];
+return { line, id, key, actions, entry, isDone, isQueued, isOpen, busy, categories, targetMeta };
+}
+_renderPickerHtml(info) {
+if (this._recatOpen !== info.key) return "";
+const catBtns = info.categories.length
+? info.categories.map((cat, ci) =>
+`<button class="act pick-btn" type="button" data-pick-key="${esc(info.key)}" data-cat-idx="${ci}" ${info.busy ? "disabled" : ""}>${esc(cat)}</button>`
+).join("")
+: `<div class="muted">No categories configured.</div>`;
+return `<div class="picker" data-picker-for="${esc(info.key)}"><div class="picker-label">Choose Category</div>${catBtns}<button class="act cancel-btn" type="button" data-pick-cancel="${esc(info.key)}" ${info.busy ? "disabled" : ""}>Cancel</button><div class="picker-label">Not Sure? Say What It Was</div><div class="picker-note"><input id="recat-note" type="text" maxlength="200" placeholder="House plant, birthday gift…" data-note-key="${esc(info.key)}" ${info.busy ? "disabled" : ""}><button class="act primary" type="button" data-note-send="${esc(info.key)}" ${info.busy ? "disabled" : ""}>Send</button></div></div>`;
+}
+_renderStatusAndActions(info, opts = {}) {
+let chipHtml = "";
+let actionsHtml = "";
+let pickerHtml = "";
+if (info.isDone) {
+chipHtml = `<span class="chip done">${esc(doneChipText(info.line))}</span>`;
+} else if (info.isQueued) {
+chipHtml = `<span class="chip queued">✓ Queued</span>`;
+} else if (info.actions.length) {
+if (opts.purchaseMode) {
+const recatIdx = info.actions.findIndex((a) => a.kind === "recat");
+const otherBtns = info.actions
+.map((a, ai) => ({ a, ai }))
+.filter(({ a }) => a.kind !== "recat")
+.map(({ a, ai }) =>
+`<button class="act" type="button" data-line-key="${esc(info.key)}" data-act-idx="${ai}" data-kind="${esc(a.kind)}" ${info.busy ? "disabled" : ""}>${esc(a.label)}</button>`
+).join("");
+const recatBtn = recatIdx !== -1
+? `<button class="act icon-act" type="button" aria-label="Recategorize" title="Recategorize" data-line-key="${esc(info.key)}" data-act-idx="${recatIdx}" data-kind="recat" ${info.busy ? "disabled" : ""}>✏️</button>`
+: "";
+actionsHtml = `<div class="purchase-acts">${recatBtn}${otherBtns}</div>`;
+} else {
+actionsHtml = `<div class="actions">${info.actions.map((a, ai) =>
+`<button class="act" type="button" data-line-key="${esc(info.key)}" data-act-idx="${ai}" data-kind="${esc(a.kind)}" ${info.busy ? "disabled" : ""}>${esc(a.label)}</button>`
+).join("")}</div>`;
+}
+pickerHtml = this._renderPickerHtml(info);
+}
+return { chipHtml, actionsHtml, pickerHtml };
+}
+_lineClasses(info, extra = "") {
+const flagCls = info.line.flag === "urgent" ? " urgent" : info.line.flag === "warn" ? " warn" : "";
+const hlCls = this._highlightKey === info.key ? " highlight" : "";
+const ex = extra ? ` ${extra}` : "";
+return `line${flagCls}${hlCls}${ex}`;
+}
+_renderStandardLine(info, opts = {}) {
+const { chipHtml, actionsHtml, pickerHtml } = this._renderStatusAndActions(info, opts);
+const displayText = opts.displayText !== undefined ? opts.displayText : info.line.text;
+const prefixHtml = opts.prefixHtml || "";
+const suffixChips = opts.suffixHtml || "";
+const cls = this._lineClasses(info, opts.extraClass || "");
+if (opts.purchaseMode) {
+return `<div class="${cls}" data-line-id="${esc(info.id)}" data-line-key="${esc(info.key)}"><div class="purchase-main"><span class="ltext">${emph(displayText)}</span>${chipHtml}${actionsHtml}</div>${pickerHtml}</div>`;
+}
+return `<div class="${cls}" data-line-id="${esc(info.id)}" data-line-key="${esc(info.key)}"><div class="lrow">${prefixHtml}<span class="ltext">${emph(displayText)}</span>${suffixChips}${chipHtml}</div>${actionsHtml}${pickerHtml}</div>`;
+}
+_selectVisibleIndices(items, tileId) {
+const total = items.length;
+if (total <= MAX_COLLAPSED_LINES) {
+return { visibleSet: null, collapsed: false, canCollapse: false, total };
+}
+const openCount = items.filter((it) => it.isOpen).length;
+const canCollapse = openCount < total;
+if (!canCollapse) {
+return { visibleSet: null, collapsed: false, canCollapse: false, total };
+}
+const expanded = this._expandedTiles.has(tileId);
+if (expanded) {
+return { visibleSet: null, collapsed: false, canCollapse: true, total };
+}
+const visibleSet = new Set();
+items.forEach((it, idx) => { if (it.isOpen) visibleSet.add(idx); });
+for (let i = 0; i < total && visibleSet.size < MAX_COLLAPSED_LINES; i++) {
+visibleSet.add(i);
+}
+return { visibleSet, collapsed: true, canCollapse: true, total };
+}
+_renderToggleBtn(tileId, vis) {
+if (!vis.canCollapse) return "";
+const label = vis.collapsed ? `Show All (${vis.total})` : "Show Less";
+return `<button class="show-toggle" type="button" data-tile-toggle="${esc(tileId)}" aria-expanded="${vis.collapsed ? "false" : "true"}">${esc(label)}</button>`;
+}
+_renderStatsHtml(stats) {
+if (!stats || !stats.length) return "";
+const list = stats.slice(0, 3);
+return `<div class="stats-row" style="--stat-cols:${list.length}">${list.map((st) => {
+const { main, sub } = splitStatValue(st.value);
+const valHtml = sub
+? `<div class="stat-val"><span class="stat-main">${esc(main)}</span> <span class="stat-sub">${esc(sub)}</span></div>`
+: `<div class="stat-val"><span class="stat-main">${esc(main)}</span></div>`;
+return `<div class="stat">${valHtml}<div class="stat-lbl">${esc(st.label)}</div></div>`;
+}).join("")}</div>`;
+}
+_renderTileShell({ tileId, icon, title, subtitle = "", rightMeta = "", edgeCls = "edge-accent", stats = [], bodyHtml = "", extraCls = "", footerHtml = "", order = null, row = false, summary = "", hasOpen = false }) {
+if (!this._openRows) this._openRows = new Set();
+if (!this._rowsSeen) this._rowsSeen = new Set();
+const hlCls = this._highlightTile === tileId ? " highlight" : "";
+const styleAttr = order !== null && order !== undefined ? ` style="order:${order}"` : "";
+const metaHtml = rightMeta ? `<span class="tile-meta">${rightMeta}</span>` : "";
+const subHtml = subtitle ? `<div class="tile-sub">${esc(subtitle)}</div>` : "";
+let rowCls = "";
+let headHtml = `<div class="tile-head">
+<div class="tile-head-left">
+<ha-icon class="tile-icon" icon="${esc(icon)}"></ha-icon>
+<h2 class="tile-title">${esc(title)}</h2>
+</div>
+${metaHtml}
+</div>`;
+if (row) {
+const hasOpenReply = Boolean(hasOpen) || /data-act-idx="/.test(bodyHtml);
+if (!this._rowsSeen.has(tileId)) {
+this._rowsSeen.add(tileId);
+if (hasOpenReply) this._openRows.add(tileId);
+}
+const isOpen = this._openRows.has(tileId);
+rowCls = ` row ${isOpen ? "open" : "collapsed"}`;
+let summaryText = typeof summary === "string" ? summary.trim() : "";
+if (!summaryText && Array.isArray(stats) && stats.length) {
+const statParts = stats
+.filter((st) => st && /\d/.test(String(st.value || "")))
+.map((st) => [String(st.value || "").trim(), String(st.label || "").trim()].filter(Boolean).join(" "));
+if (statParts.length) summaryText = statParts.join(" · ");
+}
+if (!summaryText && bodyHtml) {
+summaryText = firstLineTextFromHtml(bodyHtml);
+}
+const warnMatches = bodyHtml.match(/\bclass="line\s+[^"]*\b(?:warn|urgent)\b[^"]*"/g);
+const warnCount = warnMatches ? warnMatches.length : 0;
+const statusHtml = warnCount > 0
+? `<span class="row-warn"><span class="dot warn-dot"></span><span class="row-warn-num">${warnCount}</span></span>`
+: `<span class="row-ok"><ha-icon class="row-ok-icon" icon="mdi:check-circle-outline"></ha-icon></span>`;
+headHtml = `<div class="tile-head">
+<button class="row-head" type="button" data-row-toggle="${esc(tileId)}" aria-expanded="${isOpen ? "true" : "false"}">
+<span class="row-ico"><ha-icon class="tile-icon" icon="${esc(icon)}"></ha-icon></span>
+<span class="row-mid">
+<span class="row-title-row"><span class="tile-title">${esc(title)}</span>${metaHtml}</span>
+${summaryText ? `<span class="row-summary">${esc(summaryText)}</span>` : ""}
+</span>
+<span class="row-right">
+${statusHtml}
+<ha-icon class="row-chev" icon="mdi:chevron-right"></ha-icon>
+</span>
+</button>
+</div>`;
+}
+const cls = `tile ${edgeCls}${extraCls ? ` ${extraCls}` : ""}${hlCls}${rowCls}`;
+return `<section class="${cls}" data-tile="${esc(tileId)}"${styleAttr}>
+${headHtml}
+${subHtml}
+${this._renderStatsHtml(stats)}
+<div class="tile-body">${bodyHtml}</div>
+${footerHtml}
+</section>`;
+}
+_renderWeekly(weekly, brief, now, openRefs, entries, openTargets) {
+const weeklyWrittenDate = weekly ? parseDate(weekly.written) : null;
+const weeklyUpdatedDate = weekly ? parseDate(weekly.updated) : null;
+const showWeekly = !!(weekly && weeklyWrittenDate && (now.getTime() - weeklyWrittenDate.getTime()) <= EIGHT_DAYS_MS);
+if (!showWeekly) return { show: false, prominent: false, expanded: false, html: "" };
+const weeklyProminent = phoenixDayOfWeek(now) === 0;
+const weeklyExpanded = weeklyProminent ? true : this._weeklyExpanded === true;
+const weeklyCats = weekly.categories.length ? weekly.categories : (brief ? brief.categories : []);
+const secData = weekly.sections
+.map((s, origIdx) => ({ s, origIdx, lines: cleanLines(s), stats: cleanStats(s) }))
+.filter((x) => x.lines.length > 0);
+let openCount = 0;
+const allLines = [];
+const sectionsHtml = secData.map(({ s, origIdx, lines, stats }) => {
+const subTitle = toTitleCase(s.title || s.key || "");
+const linesHtml = lines.map((line, li) => {
+allLines.push(line);
+const info = this._prepareLine(line, {
+prefix: "w:",
+secIdx: origIdx,
+lineIdx: li,
+categories: weeklyCats,
+openRefs,
+entries,
+});
+if (info.isOpen) {
+openCount++;
+openTargets.push({ key: info.key, id: info.id, weekly: true, purchases: false, tileId: null });
+}
+return this._renderStandardLine(info);
+}).join("");
+return `<div class="sub-sec" data-sec-key="${esc(s.key || "")}">
+<div class="sub-title">${esc(subTitle)}</div>
+${this._renderStatsHtml(stats)}
+<div class="lines">${linesHtml}</div>
+</div>`;
+}).join("");
+const edgeCls = edgeClassForLines(allLines);
+const writtenLabel = `Written ${fmtDayMonthDate(weeklyWrittenDate)}`;
+const pos = weeklyProminent ? "above" : "below";
+if (weeklyExpanded) {
+const metaParts = [writtenLabel];
+if (weeklyUpdatedDate) metaParts.push(`updated ${fmtTime(weeklyUpdatedDate)}`);
+const collapseBtn = !weeklyProminent
+? `<button class="act weekly-collapse" type="button" data-weekly-toggle aria-expanded="true">Collapse</button>`
+: "";
+const html = `<section class="tile tile-full weekly-block expanded ${edgeCls}" data-tile="weekly" data-weekly-pos="${pos}">
+<div class="weekly-head">
+<div class="weekly-head-main">
+<div class="weekly-head-row">
+<ha-icon class="tile-icon" icon="mdi:calendar-week"></ha-icon>
+<span class="weekly-title">This Week</span>
+<span class="meta">${esc(metaParts.join(" · "))}</span>
+</div>
+${weekly.shape ? `<div class="shape">${esc(weekly.shape)}</div>` : ""}
+</div>
+${collapseBtn}
+</div>
+<div class="tile-body">${sectionsHtml}</div>
+</section>`;
+return { show: true, prominent: weeklyProminent, expanded: true, html };
+}
+const openLabel = openCount > 0 ? `${openCount} open` : "Nothing open";
+const html = `<section class="tile tile-full weekly-block collapsed ${edgeCls}" data-tile="weekly" data-weekly-pos="below">
+<button class="weekly-toggle" type="button" data-weekly-toggle aria-expanded="false">
+<ha-icon class="tile-icon" icon="mdi:calendar-week"></ha-icon>
+<span class="weekly-title">This Week</span>
+<span class="weekly-sep" aria-hidden="true">·</span>
+<span class="meta">${esc(writtenLabel)}</span>
+<span class="weekly-sep" aria-hidden="true">·</span>
+<span class="weekly-open${openCount === 0 ? " none" : ""}">${esc(openLabel)}</span>
+</button>
+</section>`;
+return { show: true, prominent: false, expanded: false, html };
+}
+_isMonthlyVisible(monthly, now, allReplyRefs) {
+const writtenDate = monthly ? parseDate(monthly.written) : null;
+if (!monthly || !writtenDate) return false;
+if (now.getTime() > writtenDate.getTime() + SEVEN_DAYS_MS) return false;
+const actionLines = [];
+for (const s of monthly.sections || []) {
+for (const l of cleanLines(s)) {
+if (cleanActions(l).length > 0) actionLines.push(l);
+}
+}
+if (actionLines.length === 0) return true;
+const allAnswered = actionLines.every((l) => isLineDone(l) || (typeof l.id === "string" && l.id.length > 0 && allReplyRefs.has(l.id)));
+return !allAnswered;
+}
+_renderMonthly(monthly, brief, now, openRefs, allReplyRefs, entries, openTargets) {
+if (!this._isMonthlyVisible(monthly, now, allReplyRefs)) {
+return { show: false, html: "" };
+}
+const monthlyWrittenDate = parseDate(monthly.written);
+const monthlyUpdatedDate = parseDate(monthly.updated);
+const monthlyCats = monthly.categories.length ? monthly.categories : (brief ? brief.categories : []);
+const secData = monthly.sections
+.map((s, origIdx) => ({ s, origIdx, lines: cleanLines(s), stats: cleanStats(s) }))
+.filter((x) => x.lines.length > 0 || x.stats.length > 0);
+const allLines = [];
+const sectionsHtml = secData.map(({ s, origIdx, lines, stats }) => {
+const subTitle = toTitleCase(s.title || s.key || "");
+const linesHtml = lines.map((line, li) => {
+allLines.push(line);
+const info = this._prepareLine(line, {
+prefix: "m:",
+secIdx: origIdx,
+lineIdx: li,
+categories: monthlyCats,
+openRefs,
+entries,
+});
+if (info.isOpen) {
+openTargets.push({ key: info.key, id: info.id, weekly: false, monthly: true, purchases: false, tileId: null });
+}
+return this._renderStandardLine(info);
+}).join("");
+return `<div class="sub-sec" data-sec-key="${esc(s.key || "")}">
+<div class="sub-title">${esc(subTitle)}</div>
+${this._renderStatsHtml(stats)}
+<div class="lines">${linesHtml}</div>
+</div>`;
+}).join("");
+const edgeCls = edgeClassForLines(allLines);
+const writtenLabel = `Written ${fmtDayMonthDate(monthlyWrittenDate)}`;
+const metaParts = [writtenLabel];
+if (monthlyUpdatedDate) metaParts.push(`updated ${fmtTime(monthlyUpdatedDate)}`);
+const html = `<section class="tile tile-full weekly-block monthly-block expanded ${edgeCls}" data-tile="monthly">
+<div class="weekly-head">
+<div class="weekly-head-main">
+<div class="weekly-head-row">
+<ha-icon class="tile-icon" icon="mdi:calendar-month"></ha-icon>
+<span class="weekly-title">This Month</span>
+<span class="meta">${esc(metaParts.join(" · "))}</span>
+</div>
+${monthly.shape ? `<div class="shape">${esc(monthly.shape)}</div>` : ""}
+</div>
+</div>
+<div class="tile-body">${sectionsHtml}</div>
+</section>`;
+return { show: true, html };
+}
+_renderDailyTiles(brief, openRefs, entries, openTargets, { now = new Date(), writtenDate = null, liveTruck = null, liveReptiles = null, isEvening = false, chkItems = new Map() } = {}) {
+const tagged = brief.sections.map((s, origIdx) => ({ s, origIdx, key: normKey(s), lines: cleanLines(s), stats: cleanStats(s) }));
+let weatherSec = null;
+const tapSecs = [];
+let todaySec = null;
+let leaveSec = null;
+let moneySec = null;
+let purchasesSec = null;
+let mailSec = null;
+let handlingSec = null;
+let animalsSec = null;
+let enclosuresSec = null;
+const homeMap = { overnight: null, kitty: null, truck: null, peak: null, ha: null };
+let schoolSec = null;
+let needsSec = null;
+let headsSec = null;
+let inboxSec = null;
+let appliedSec = null;
+const otherSecs = [];
+for (const item of tagged) {
+const k = item.key;
+const tp = tapPriority(item.s);
+if (k === "weather") { if (!weatherSec) weatherSec = item; }
+else if (tp >= 0) { tapSecs.push({ ...item, pri: tp }); }
+else if (k === "today") { if (!todaySec) todaySec = item; }
+else if (k === "leave") { if (!leaveSec) leaveSec = item; }
+else if (k === "money") { if (!moneySec) moneySec = item; }
+else if (k === "purchases") { if (!purchasesSec) purchasesSec = item; }
+else if (k === "mail" || isHandlingSec(item.s) || k === "peak" || k === "ha" || k === "school") {
+}
+else if (k === "animals") { if (!animalsSec) animalsSec = item; }
+else if (k === "enclosures") { if (!enclosuresSec) enclosuresSec = item; }
+else if (k in homeMap) { if (!homeMap[k]) homeMap[k] = item; }
+else if (k === "needs") { if (!needsSec) needsSec = item; }
+else if (k === "heads") { if (!headsSec) headsSec = item; }
+else if (k === "inbox") { if (!inboxSec) inboxSec = item; }
+else if (k === "applied") { if (!appliedSec) appliedSec = item; }
+else if (item.lines.length > 0 || item.stats.length > 0) { otherSecs.push(item); }
+}
+const tiles = [];
+const cats = brief.categories;
+tapSecs.sort((a, b) => a.pri - b.pri || a.origIdx - b.origIdx);
+const tapPartitioned = tapSecs.map((sec) => {
+const eligible = [];
+const leftover = [];
+sec.lines.forEach((line, li) => {
+if (cleanActions(line).length > 0 && !isLineDone(line)) {
+eligible.push({ line, origLineIdx: li });
+} else {
+leftover.push({ line, origLineIdx: li });
+}
+});
+return { sec, eligible, leftover };
+});
+const tapWithEligible = tapPartitioned.filter((x) => x.eligible.length > 0);
+if (tapWithEligible.length > 0) {
+const tapLines = [];
+const tapBody = tapWithEligible.map(({ sec, eligible }) => {
+const subTitle = toTitleCase(sec.s.title || sec.s.key || "");
+const cardsHtml = eligible.map(({ line, origLineIdx }) => {
+tapLines.push(line);
+const info = this._prepareLine(line, { prefix: "", secIdx: sec.origIdx, lineIdx: origLineIdx, categories: cats, openRefs, entries });
+if (info.isOpen) openTargets.push({ key: info.key, id: info.id, weekly: false, purchases: false, tileId: null });
+return this._renderStandardLine(info, { extraClass: "action-card" });
+}).join("");
+return `<div class="sub-sec" data-sec-key="${esc(sec.s.key || "")}">
+<div class="sub-title">${esc(subTitle)}</div>
+<div class="action-cards">${cardsHtml}</div>
+</div>`;
+}).join("");
+tiles.push({
+tileId: "needs-a-tap",
+full: true,
+height: 0,
+render: (order, row = false) => this._renderTileShell({
+tileId: "needs-a-tap",
+icon: "mdi:gesture-tap",
+title: "Needs a Tap",
+edgeCls: edgeClassForLines(tapLines),
+bodyHtml: tapBody,
+extraCls: "tile-full",
+order,
+row,
+hasOpen: true,
+}),
+});
+}
+const todayLines = todaySec ? todaySec.lines : [];
+const liveLeave = this._getLiveLeave(now);
+const leaveLines = liveLeave ? [{ text: liveLeave.text, _isLive: true }] : (leaveSec ? leaveSec.lines : []);
+const todayStats = [...(todaySec ? todaySec.stats : []), ...(leaveSec ? leaveSec.stats : [])].slice(0, 3);
+if (todayLines.length || leaveLines.length || todayStats.length) {
+const tileId = "today";
+const leaveInfos = [];
+const leaveSecIdx = leaveSec ? leaveSec.origIdx : 900;
+const leaveHtml = leaveLines.map((line, li) => {
+const info = this._prepareLine(line, { prefix: "", secIdx: leaveSecIdx, lineIdx: li, categories: cats, openRefs, entries });
+leaveInfos.push(info);
+if (info.isOpen) openTargets.push({ key: info.key, id: info.id, weekly: false, purchases: false, tileId });
+const { chip: chipLabel, sub: subText, time: leaveTime } = parseLeaveLine(line.text);
+const leavePastCls = isTimePast(leaveTime, now) ? " past" : "";
+const { chipHtml, actionsHtml, pickerHtml } = this._renderStatusAndActions(info);
+const liveHtml = line._isLive ? LIVE_BADGE_HTML : "";
+const subHtml = subText ? `<div class="leave-sub">${esc(subText)}</div>` : "";
+return `<div class="${this._lineClasses(info, "leave-box")}" data-line-id="${esc(info.id)}" data-line-key="${esc(info.key)}">
+<div class="leave-top"><span class="leave-chip${leavePastCls}">${esc(chipLabel)}</span>${liveHtml}${chipHtml}</div>
+${subHtml}${actionsHtml}${pickerHtml}
+</div>`;
+}).join("");
+const parsedToday = todayLines.map((line, li) => {
+const parsed = parseTimelineLine(line);
+const info = this._prepareLine(line, { prefix: "", secIdx: todaySec.origIdx, lineIdx: li, categories: cats, openRefs, entries });
+return { info, ...parsed };
+});
+const untimed = parsedToday.filter((x) => !x.time);
+const timed = parsedToday.filter((x) => !!x.time);
+const orderedToday = [...untimed, ...timed];
+orderedToday.forEach(({ info }) => {
+if (info.isOpen) openTargets.push({ key: info.key, id: info.id, weekly: false, purchases: false, tileId });
+});
+const vis = this._selectVisibleIndices(orderedToday.map((x) => x.info), tileId);
+const visibleTodayInfos = [];
+const tlHtml = orderedToday.map((item, idx) => {
+if (vis.visibleSet && !vis.visibleSet.has(idx)) return "";
+const { info, time, bodyText } = item;
+visibleTodayInfos.push(info);
+const { chipHtml, actionsHtml, pickerHtml } = this._renderStatusAndActions(info);
+if (!time) {
+return `<div class="${this._lineClasses(info, "tl-row untimed")}" data-line-id="${esc(info.id)}" data-line-key="${esc(info.key)}">
+<div class="lrow"><span class="ltext">${esc(bodyText)}</span>${chipHtml}</div>
+${actionsHtml}${pickerHtml}
+</div>`;
+}
+const pastCls = isTimePast(time, now) ? " past" : "";
+return `<div class="${this._lineClasses(info, `tl-row timed${pastCls}`)}" data-line-id="${esc(info.id)}" data-line-key="${esc(info.key)}">
+<div class="tl-time">${esc(time)}</div>
+<div class="tl-body">
+<div class="lrow"><span class="ltext">${esc(bodyText)}</span>${chipHtml}</div>
+${actionsHtml}${pickerHtml}
+</div>
+</div>`;
+}).join("");
+const bodyHtml = `${leaveHtml}${tlHtml ? `<div class="timeline">${tlHtml}</div>` : ""}`;
+const footerHtml = this._renderToggleBtn(tileId, vis);
+const edgeCls = edgeClassForLines([...leaveLines, ...todayLines]);
+tiles.push({
+tileId,
+full: false,
+height: estimateTileHeight({
+statsCount: todayStats.length,
+visibleInfos: [...leaveInfos, ...visibleTodayInfos],
+canCollapse: vis.canCollapse,
+}),
+render: (order, row = false) => this._renderTileShell({
+tileId,
+icon: "mdi:calendar-clock",
+title: "Today",
+edgeCls,
+stats: todayStats,
+bodyHtml,
+footerHtml,
+order,
+row,
+hasOpen: openTargets.some((t) => t.tileId === tileId),
+}),
+});
+}
+const renderSimpleTile = (item, { tileId, icon, defaultTitle, lineEntries = null }) => {
+const entriesList = lineEntries || (item ? item.lines.map((line, li) => ({ line, origLineIdx: li })) : []);
+const stats = item ? item.stats : [];
+if (!item || (!entriesList.length && !stats.length)) return;
+const infos = entriesList.map(({ line, origLineIdx }) => {
+const info = this._prepareLine(line, { prefix: "", secIdx: item.origIdx, lineIdx: origLineIdx, categories: cats, openRefs, entries });
+if (info.isOpen) openTargets.push({ key: info.key, id: info.id, weekly: false, purchases: false, tileId });
+return info;
+});
+const vis = this._selectVisibleIndices(infos, tileId);
+const visibleInfos = [];
+const linesHtml = infos.map((info, idx) => {
+if (vis.visibleSet && !vis.visibleSet.has(idx)) return "";
+visibleInfos.push(info);
+return this._renderStandardLine(info);
+}).join("");
+const title = toTitleCase(item.s.title || defaultTitle || item.s.key || "");
+const edgeCls = edgeClassForLines(entriesList.map((e) => e.line));
+const footerHtml = this._renderToggleBtn(tileId, vis);
+tiles.push({
+tileId,
+full: false,
+height: estimateTileHeight({
+statsCount: stats.length,
+visibleInfos,
+canCollapse: vis.canCollapse,
+}),
+render: (order, row = false) => this._renderTileShell({
+tileId,
+icon,
+title,
+edgeCls,
+stats,
+bodyHtml: `<div class="lines">${linesHtml}</div>`,
+footerHtml,
+order,
+row,
+hasOpen: openTargets.some((t) => t.tileId === tileId),
+}),
+});
+};
+const assignmentsEntity = this._assignmentsEntity();
+const hasLiveAssignments = Boolean(assignmentsEntity && this._assignmentsLoaded);
+if (hasLiveAssignments) {
+const tileId = "due";
+const todayMs = localDayMs(now);
+const openItems = (this._assignmentsItems || [])
+.filter((it) => {
+if (!it || it.status !== "needs_action") return false;
+const uid = String(it.uid || "");
+return !(uid && this._chkDone && this._chkDone.has(`${assignmentsEntity}:${uid}`));
+})
+.map((it) => {
+const dueDate = parseLocalDayDate(it.due);
+if (!dueDate) return null;
+const dueMs = dueDate.getTime();
+const dayDiff = Math.round((dueMs - todayMs) / 86400000);
+const summary = String(it.summary || "").trim();
+const uid = String(it.uid || "");
+return { it, uid, summary, dueDate, dueMs, dayDiff };
+})
+.filter(Boolean)
+.sort((a, b) => a.dueMs - b.dueMs || a.summary.localeCompare(b.summary));
+const listed = [];
+let laterCount = 0;
+for (const item of openItems) {
+if (item.dayDiff <= 7) listed.push(item);
+else laterCount++;
+}
+const rowModels = listed.map((item, idx) => {
+const flag = item.dayDiff < 0 ? "urgent" : item.dayDiff === 0 ? "warn" : undefined;
+const leadLabel = item.dayDiff < 0
+? (item.dayDiff === -1 ? "Overdue · Yesterday" : `Overdue · ${fmtShortSlashDate(item.dueDate)}`)
+: item.dayDiff === 0
+? "Due"
+: fmtShortSlashDate(item.dueDate);
+const { text: cleanSummary, tag } = splitCourseTag(item.summary);
+const chkKey = `${assignmentsEntity}:${item.uid}`;
+if (item.uid) chkItems.set(chkKey, { entity: assignmentsEntity, uid: item.uid, summary: item.summary, kind: "assignment" });
+const line = { text: `${leadLabel} ${cleanSummary}`, ...(flag ? { flag } : {}) };
+const info = this._prepareLine(line, { prefix: "asg:", secIdx: 904, lineIdx: idx, categories: cats, openRefs, entries });
+const visItem = { ...info, isOpen: item.dayDiff <= 0 };
+return { item, flag, leadLabel, cleanSummary, tag, chkKey, info, visItem };
+});
+const vis = this._selectVisibleIndices(rowModels.map((x) => x.visItem), tileId);
+const visibleInfos = [];
+let linesHtml = "";
+if (rowModels.length === 0) {
+linesHtml = `<div class="line"><div class="lrow"><span class="ltext muted">Nothing Due This Week</span></div></div>`;
+} else {
+linesHtml = rowModels.map((m, idx) => {
+if (vis.visibleSet && !vis.visibleSet.has(idx)) return "";
+visibleInfos.push(m.info);
+const busy = !!(this._chkBusy && this._chkBusy.has(m.chkKey));
+const btnHtml = this._renderChkBtn(assignmentsEntity, m.item.uid, busy);
+const tagHtml = m.tag ? `<span class="due-tag">${esc(m.tag)}</span>` : "";
+const cls = this._lineClasses(m.info, "chk-line due-line");
+return `<div class="${cls}" data-line-id="${esc(m.info.id)}" data-line-key="${esc(m.info.key)}"><div class="lrow">${btnHtml}<span class="ltext"><span class="due-lbl">${esc(m.leadLabel)}</span> ${esc(m.cleanSummary)}</span>${tagHtml}</div></div>`;
+}).join("");
+}
+const laterHtml = laterCount > 0
+? `<div class="line"><div class="lrow"><span class="ltext muted">+${laterCount} Later</span></div></div>`
+: "";
+const edgeCls = edgeClassForLines(rowModels.map((m) => m.info.line));
+const footerHtml = this._renderToggleBtn(tileId, vis);
+tiles.push({
+tileId,
+full: false,
+height: estimateTileHeight({
+statsCount: 0,
+visibleInfos,
+canCollapse: vis.canCollapse,
+extra: (rowModels.length === 0 ? 1 : 0) + (laterCount > 0 ? 1 : 0),
+}),
+render: (order, row = false) => this._renderTileShell({
+tileId,
+icon: "mdi:calendar-alert",
+title: "Due",
+rightMeta: LIVE_BADGE_HTML,
+edgeCls,
+bodyHtml: `<div class="lines">${linesHtml}${laterHtml}</div>`,
+footerHtml,
+order,
+row,
+hasOpen: false,
+}),
+});
+}
+const leftoverTaps = tapPartitioned
+.filter((x) => x.leftover.length > 0)
+.sort((a, b) => LEFTOVER_TAP_META[a.sec.pri].order - LEFTOVER_TAP_META[b.sec.pri].order || a.sec.origIdx - b.sec.origIdx);
+const usedLeftoverIds = new Set();
+for (const { sec, leftover } of leftoverTaps) {
+const meta = LEFTOVER_TAP_META[sec.pri];
+let tid = meta.tileId;
+let n = 2;
+while (usedLeftoverIds.has(tid)) tid = `${meta.tileId}-${n++}`;
+usedLeftoverIds.add(tid);
+if (hasLiveAssignments && tid.startsWith("due")) continue;
+renderSimpleTile(sec, {
+tileId: tid,
+icon: meta.icon,
+defaultTitle: meta.defaultTitle,
+lineEntries: leftover,
+});
+}
+const moneyAll = moneySec ? moneySec.lines : [];
+const moneyRegular = [];
+const moneyRecat = [];
+moneyAll.forEach((line, li) => {
+const hasRecat = cleanActions(line).some((a) => a.kind === "recat");
+if (hasRecat) moneyRecat.push({ line, secIdx: moneySec.origIdx, lineIdx: li });
+else moneyRegular.push({ line, secIdx: moneySec.origIdx, lineIdx: li });
+});
+const purchaseItems = [
+...(purchasesSec ? purchasesSec.lines.map((line, li) => ({ line, secIdx: purchasesSec.origIdx, lineIdx: li })) : []),
+...moneyRecat,
+];
+const moneyStats = [...(moneySec ? moneySec.stats : []), ...(purchasesSec ? purchasesSec.stats : [])].slice(0, 3);
+if (moneyRegular.length || purchaseItems.length || moneyStats.length) {
+const tileId = "money";
+const regInfos = moneyRegular.map((item) => {
+const info = this._prepareLine(item.line, { prefix: "", secIdx: item.secIdx, lineIdx: item.lineIdx, categories: cats, openRefs, entries });
+if (info.isOpen) openTargets.push({ key: info.key, id: info.id, weekly: false, purchases: false, tileId });
+return info;
+});
+const vis = this._selectVisibleIndices(regInfos, tileId);
+const visibleRegInfos = [];
+const regHtml = regInfos.map((info, idx) => {
+if (vis.visibleSet && !vis.visibleSet.has(idx)) return "";
+visibleRegInfos.push(info);
+return this._renderStandardLine(info);
+}).join("");
+const purchInfos = purchaseItems.map((item) => {
+return this._prepareLine(item.line, { prefix: "", secIdx: item.secIdx, lineIdx: item.lineIdx, categories: cats, openRefs, entries });
+});
+let purchasesHtml = "";
+let purchasesExtra = 0;
+if (purchInfos.length) {
+const expanded = this._purchasesExpanded === true;
+purchasesExtra = 1 + (expanded ? purchInfos.reduce((acc, info) => acc + 1 + (info.isOpen ? 1 : 0), 0) : 0);
+const rowsHtml = expanded
+? `<div class="purchases-list">${purchInfos.map((info) => this._renderStandardLine(info, { purchaseMode: true, extraClass: "purchase-row" })).join("")}</div>`
+: "";
+purchasesHtml = `<div class="purchases-wrap">
+<button class="purchases-toggle" type="button" data-purchases-toggle aria-expanded="${expanded ? "true" : "false"}">
+<span class="purchases-label">Yesterday's Purchases</span>
+<span class="count-pill">${purchInfos.length}</span>
+<ha-icon class="chev-icon" icon="${expanded ? "mdi:chevron-up" : "mdi:chevron-down"}"></ha-icon>
+</button>
+${rowsHtml}
+</div>`;
+}
+const bodyHtml = `${regHtml ? `<div class="lines">${regHtml}</div>` : ""}${this._renderToggleBtn(tileId, vis)}${purchasesHtml}`;
+const edgeCls = edgeClassForLines([...moneyAll, ...(purchasesSec ? purchasesSec.lines : [])]);
+tiles.push({
+tileId,
+full: false,
+height: estimateTileHeight({
+statsCount: moneyStats.length,
+visibleInfos: visibleRegInfos,
+canCollapse: vis.canCollapse,
+extra: purchasesExtra,
+}),
+render: (order, row = false) => this._renderTileShell({
+tileId,
+icon: "mdi:cash-multiple",
+title: "Money",
+edgeCls,
+stats: moneyStats,
+bodyHtml,
+order,
+row,
+hasOpen: openTargets.some((t) => t.tileId === tileId),
+}),
+});
+}
+{
+const tileId = "mail";
+const todayMs = localDayMs(now);
+const mailTodayText = this._getLiveMailToday(now);
+const openPkgs = (this._packageItems || [])
+.filter((it) => it && it.status === "needs_action")
+.map((it, idx) => ({ ...parsePackageTodoItem(it, todayMs), origIdx: idx }))
+.sort((a, b) => a.dueMs - b.dueMs || a.origIdx - b.origIdx);
+const pkgCount = openPkgs.length;
+const liveCount = openPkgs.filter((p) => p.isLive).length;
+const mailStats = [{ label: "Packages", value: String(pkgCount) }];
+if (liveCount > 0) mailStats.push({ label: "Live", value: String(liveCount) });
+const pkgInfos = openPkgs.map((p) => ({
+...p,
+info: this._prepareLine(p.line, { prefix: "pkg:", secIdx: 0, lineIdx: p.origIdx, categories: cats, openRefs, entries }),
+}));
+const vis = this._selectVisibleIndices(pkgInfos.map((x) => x.info), tileId);
+const visibleInfos = [];
+const mailLineHtml = mailTodayText
+? `<div class="line"><div class="lrow"><span class="ltext">${esc(mailTodayText)}</span></div></div>`
+: "";
+const pkgLinesHtml = pkgInfos.map(({ info, status, badges }, idx) => {
+if (vis.visibleSet && !vis.visibleSet.has(idx)) return "";
+visibleInfos.push(info);
+const chips = [];
+if (status) chips.push(`<span class="pkg-chip ${status.cls}" data-pkg-status="${esc(status.key)}">${esc(status.label)}</span>`);
+for (const b of badges) {
+chips.push(`<span class="pkg-badge badge-${esc(b.key)}" data-pkg-badge="${esc(b.key)}">${esc(b.label)}</span>`);
+}
+const suffixHtml = chips.length ? `<span class="pkg-tags">${chips.join("")}</span>` : "";
+return this._renderStandardLine(info, { suffixHtml, extraClass: status ? "pkg-line" : "" });
+}).join("");
+const bodyLinesHtml = (!mailTodayText && !pkgCount)
+? `<div class="lines"><div class="line"><div class="lrow"><span class="ltext muted">No Packages Expected</span></div></div></div>`
+: `<div class="lines">${mailLineHtml}${pkgLinesHtml}</div>`;
+const edgeCls = edgeClassForLines(openPkgs.map((x) => x.line));
+const footerHtml = this._renderToggleBtn(tileId, vis);
+tiles.push({
+tileId,
+full: false,
+height: estimateTileHeight({
+statsCount: mailStats.length,
+visibleInfos,
+canCollapse: vis.canCollapse,
+extra: mailTodayText ? 1 : 0,
+}),
+render: (order, row = false) => this._renderTileShell({
+tileId,
+icon: "mdi:package-variant-closed",
+title: "Mail & Packages",
+rightMeta: LIVE_BADGE_HTML,
+edgeCls,
+stats: mailStats,
+bodyHtml: bodyLinesHtml,
+footerHtml,
+order,
+row,
+hasOpen: openTargets.some((t) => t.tileId === tileId),
+}),
+});
+}
+const liveHandling = this._getLiveHandling(now);
+const liveAnimalLines = this._animalStatusCache;
+const hasLiveAnimals = liveAnimalLines !== null;
+const animalGroups = [];
+if (liveHandling && liveHandling.line) {
+animalGroups.push({
+label: "No Handling",
+secKey: "handling",
+origIdx: 901,
+lines: [liveHandling.line],
+isLiveGroup: true,
+keepLabel: true,
+});
+}
+if (hasLiveAnimals) {
+if (liveAnimalLines.length) {
+animalGroups.push({
+label: "Animals",
+secKey: "animals",
+origIdx: 902,
+lines: liveAnimalLines,
+isLiveGroup: true,
+keepLabel: true,
+});
+}
+} else if (animalsSec && animalsSec.lines.length) {
+animalGroups.push({
+label: "Animals",
+secKey: animalsSec.s.key || "animals",
+origIdx: animalsSec.origIdx,
+lines: animalsSec.lines,
+sec: animalsSec,
+isLiveGroup: false,
+});
+}
+if (enclosuresSec && enclosuresSec.lines.length) {
+animalGroups.push({
+label: "Enclosures",
+secKey: enclosuresSec.s.key || "enclosures",
+origIdx: enclosuresSec.origIdx,
+lines: enclosuresSec.lines,
+sec: enclosuresSec,
+isLiveGroup: false,
+});
+}
+const animalStats = deriveAnimalStats(
+liveHandling,
+animalsSec && animalsSec.s,
+enclosuresSec && enclosuresSec.s,
+liveReptiles
+);
+if (animalGroups.length || animalStats.length || (liveReptiles && liveReptiles.offTargetLines.length)) {
+const tileId = "animals";
+const liveRowsHtml = liveReptiles && liveReptiles.offTargetLines.length
+? `<div class="lines">${liveReptiles.offTargetLines.map((l) => `<div class="line${l.flag ? " warn" : ""}"><div class="lrow"><span class="ltext">${esc(l.text)}</span></div></div>`).join("")}</div>`
+: "";
+const flat = [];
+for (const g of animalGroups) {
+const lbls = g.sec ? [g.label, g.sec.s.title, g.sec.s.key] : [g.label];
+g.lines.forEach((line, li) => {
+const info = this._prepareLine(line, { prefix: g.isLiveGroup ? `al_${g.secKey}:` : "", secIdx: g.origIdx, lineIdx: li, categories: cats, openRefs, entries });
+if (info.isOpen) openTargets.push({ key: info.key, id: info.id, weekly: false, purchases: false, tileId });
+const displayText = g.keepLabel ? line.text : capitalizeFirst(stripLeadingLabel(line.text, lbls));
+flat.push({ group: g.label, secKey: g.secKey, isLiveGroup: g.isLiveGroup, info, displayText });
+});
+}
+const vis = this._selectVisibleIndices(flat.map((x) => x.info), tileId);
+const visibleInfos = [];
+const liveByGroup = new Map();
+const briefByGroup = new Map();
+flat.forEach((item, idx) => {
+if (vis.visibleSet && !vis.visibleSet.has(idx)) return;
+visibleInfos.push(item.info);
+const targetMap = item.isLiveGroup ? liveByGroup : briefByGroup;
+if (!targetMap.has(item.group)) targetMap.set(item.group, { secKey: item.secKey, rows: [] });
+targetMap.get(item.group).rows.push(this._renderStandardLine(item.info, { displayText: item.displayText }));
+});
+const renderGroups = (m) => [...m.entries()].map(([label, { secKey, rows }]) =>
+`<div class="sub-sec" data-sec-key="${esc(secKey)}"><div class="sub-title">${esc(label)}</div><div class="lines">${rows.join("")}</div></div>`
+).join("");
+const liveGroupsHtml = renderGroups(liveByGroup);
+const briefGroupsHtml = renderGroups(briefByGroup);
+const briefCtxHtml = liveReptiles && briefGroupsHtml
+? `<div class="muted brief-ctx-lbl">${esc(writtenDate ? `From the ${fmtTime(writtenDate)} brief` : "From the brief")}</div>${briefGroupsHtml}`
+: briefGroupsHtml;
+const bodyHtml = `${liveRowsHtml}${liveGroupsHtml}${briefCtxHtml}`;
+const edgeCls = edgeClassForLines([
+...(liveReptiles ? liveReptiles.offTargetLines : []),
+...flat.map((x) => x.info.line),
+]);
+const footerHtml = this._renderToggleBtn(tileId, vis);
+const animalsIsLive = !!(liveHandling || liveReptiles || hasLiveAnimals);
+tiles.push({
+tileId,
+full: false,
+height: estimateTileHeight({
+statsCount: animalStats.length,
+visibleInfos,
+canCollapse: vis.canCollapse,
+extra: liveReptiles ? liveReptiles.offTargetLines.length : 0,
+}),
+render: (order, row = false) => this._renderTileShell({
+tileId,
+icon: "mdi:snake",
+title: "Animals",
+rightMeta: animalsIsLive ? LIVE_BADGE_HTML : "",
+edgeCls,
+stats: animalStats,
+bodyHtml,
+footerHtml,
+order,
+row,
+hasOpen: openTargets.some((t) => t.tileId === tileId),
+}),
+});
+}
+const homeOrder = [
+{ key: "overnight", fallback: "Overnight" },
+{ key: "kitty", fallback: "Kitty" },
+{ key: "truck", fallback: "Truck" },
+];
+const homeEntries = homeOrder
+.map((h) => ({ ...h, item: homeMap[h.key] }))
+.filter((h) => h.item && h.item.lines.length > 0);
+const { stats: homeStats, truckStats: shownTruckStats, briefTruckStats } = deriveHomeStats(
+homeMap.truck && homeMap.truck.s,
+homeOrder.filter((h) => h.key !== "truck").map((h) => homeMap[h.key] && homeMap[h.key].s).filter(Boolean),
+liveTruck
+);
+const livePeak = this._getLivePeak(liveTruck);
+const liveHa = this._getLiveHa();
+if (homeEntries.length || homeStats.length || (liveTruck && liveTruck.hasAny) || livePeak || liveHa) {
+const tileId = "home";
+const liveTruckText = liveTruck && liveTruck.hasAny
+? [liveTruck.soc, liveTruck.range, liveTruck.plug, liveTruck.lock].filter(Boolean).join(" · ")
+: "";
+const liveTruckRowHtml = liveTruckText
+? `<div class="line home-row${liveTruck.lockWarn ? " warn" : ""}"><div class="lrow"><span class="home-label">Truck</span><span class="ltext">${esc(liveTruckText)}</span></div></div>`
+: "";
+const livePeakRowHtml = livePeak
+? `<div class="line home-row${livePeak.flag === "warn" ? " warn" : ""}"><div class="lrow"><span class="home-label">Peak</span><span class="ltext">${esc(livePeak.text)}</span></div></div>`
+: "";
+const liveHaRowHtml = liveHa
+? `<div class="line home-row${liveHa.flag === "warn" ? " warn" : ""}"><div class="lrow"><span class="ltext">${esc(liveHa.text)}</span></div></div>`
+: "";
+const flat = [];
+const stripStats = [...shownTruckStats, ...briefTruckStats];
+for (const h of homeEntries) {
+const rowLabel = h.item.s.title ? toTitleCase(h.item.s.title) : h.fallback;
+const lbls = [rowLabel, h.item.s.title, h.fallback, h.key];
+h.item.lines.forEach((line, li) => {
+let displayText = stripLeadingLabel(line.text, lbls);
+if (h.key === "truck" && stripStats.length > 0) {
+const stripped = stripTruckStatText(displayText, stripStats);
+if (!stripped && !cleanActions(line).length && !isLineDone(line)) return;
+if (liveTruckRowHtml && /^(plugged in|unplugged|not plugged in)\.?$/i.test(stripped.trim()) && !cleanActions(line).length && !isLineDone(line)) return;
+displayText = stripped;
+}
+displayText = capitalizeFirst(displayText);
+const info = this._prepareLine(line, { prefix: "", secIdx: h.item.origIdx, lineIdx: li, categories: cats, openRefs, entries });
+if (info.isOpen) openTargets.push({ key: info.key, id: info.id, weekly: false, purchases: false, tileId });
+flat.push({ label: rowLabel, secKey: h.key, info, displayText });
+});
+}
+if (flat.length || homeStats.length || liveTruckRowHtml || livePeakRowHtml || liveHaRowHtml) {
+const vis = this._selectVisibleIndices(flat.map((x) => x.info), tileId);
+const visibleInfos = [];
+const rowsHtml = flat.map((row, idx) => {
+if (vis.visibleSet && !vis.visibleSet.has(idx)) return "";
+visibleInfos.push(row.info);
+const prefixHtml = `<span class="home-label">${esc(row.label)}</span>`;
+return this._renderStandardLine(row.info, { displayText: row.displayText, prefixHtml, extraClass: "home-row" });
+}).join("");
+const liveHomeCount = (liveTruckRowHtml ? 1 : 0) + (livePeakRowHtml ? 1 : 0) + (liveHaRowHtml ? 1 : 0);
+const edgeCls = edgeClassForLines([
+...(liveTruck && liveTruck.lockWarn ? [{ flag: "warn" }] : []),
+...(livePeak ? [livePeak] : []),
+...(liveHa ? [liveHa] : []),
+...flat.map((x) => x.info.line),
+]);
+const footerHtml = this._renderToggleBtn(tileId, vis);
+const homeIsLive = !!(liveTruckRowHtml || livePeakRowHtml || liveHaRowHtml);
+tiles.push({
+tileId,
+full: false,
+height: estimateTileHeight({
+statsCount: homeStats.length,
+visibleInfos,
+canCollapse: vis.canCollapse,
+extra: liveHomeCount,
+}),
+render: (order, row = false) => this._renderTileShell({
+tileId,
+icon: "mdi:home",
+title: "Home",
+rightMeta: homeIsLive ? LIVE_BADGE_HTML : "",
+edgeCls,
+stats: homeStats,
+bodyHtml: (liveTruckRowHtml || rowsHtml || livePeakRowHtml || liveHaRowHtml)
+? `<div class="home-rows">${liveTruckRowHtml}${rowsHtml}${livePeakRowHtml}${liveHaRowHtml}</div>`
+: "",
+footerHtml,
+order,
+row,
+hasOpen: openTargets.some((t) => t.tileId === tileId),
+}),
+});
+}
+}
+let tomorrowHtml = "";
+let headsRenderSec = headsSec;
+if (isEvening && headsSec && headsSec.lines.length) {
+const tomorrowEntries = [];
+const remainEntries = [];
+headsSec.lines.forEach((line, li) => {
+if (/^\s*tomorrow\s*:\s*/i.test(line.text)) {
+tomorrowEntries.push({ line, origLineIdx: li });
+} else {
+remainEntries.push({ line, origLineIdx: li });
+}
+});
+if (tomorrowEntries.length) {
+const tRows = tomorrowEntries.map(({ line, origLineIdx }) => {
+const info = this._prepareLine(line, { prefix: "", secIdx: headsSec.origIdx, lineIdx: origLineIdx, categories: cats, openRefs, entries });
+if (info.isOpen) openTargets.push({ key: info.key, id: info.id, weekly: false, purchases: false, tileId: "tomorrow" });
+const displayText = capitalizeFirst(stripLeadingLabel(line.text, "Tomorrow"));
+return this._renderStandardLine(info, { displayText });
+}).join("");
+tomorrowHtml = `<section class="tomorrow-strip" data-tile="tomorrow"><div class="tomorrow-title">Tomorrow</div><div class="lines">${tRows}</div></section>`;
+headsRenderSec = remainEntries.length || headsSec.stats.length
+? { ...headsSec, lines: remainEntries.map((e) => e.line), _lineEntries: remainEntries }
+: null;
+}
+}
+{
+const todayMs = localDayMs(now);
+const schoolLines = (this._schoolItems || [])
+.filter((it) => it && it.status === "needs_action")
+.map((it, idx) => {
+const dueDate = parseLocalDayDate(it.due);
+return { it, dueDate, dueMs: dueDate ? dueDate.getTime() : Infinity, origIdx: idx };
+})
+.filter((x) => !x.dueDate || x.dueMs >= todayMs)
+.sort((a, b) => a.dueMs - b.dueMs || a.origIdx - b.origIdx)
+.map((x) => {
+const summary = String(x.it.summary || "").trim();
+const hasOwnDate = /\b\d{1,2}\/\d{1,2}\b/.test(summary);
+const text = x.dueDate && x.dueMs !== todayMs && !hasOwnDate ? `${summary} · ${fmtShortSlashDate(x.dueDate)}` : summary;
+const flag = x.dueDate && x.dueMs === todayMs ? "warn" : undefined;
+return { text, ...(flag ? { flag } : {}) };
+});
+if (schoolLines.length) {
+const tileId = "school";
+const infos = schoolLines.map((line, li) =>
+this._prepareLine(line, { prefix: "sch:", secIdx: 0, lineIdx: li, categories: cats, openRefs, entries })
+);
+const vis = this._selectVisibleIndices(infos, tileId);
+const visibleInfos = [];
+const linesHtml = infos.map((info, idx) => {
+if (vis.visibleSet && !vis.visibleSet.has(idx)) return "";
+visibleInfos.push(info);
+return this._renderStandardLine(info);
+}).join("");
+const edgeCls = edgeClassForLines(schoolLines);
+const footerHtml = this._renderToggleBtn(tileId, vis);
+tiles.push({
+tileId,
+full: false,
+height: estimateTileHeight({ statsCount: 0, visibleInfos, canCollapse: vis.canCollapse }),
+render: (order, row = false) => this._renderTileShell({
+tileId,
+icon: "mdi:school",
+title: "School",
+rightMeta: LIVE_BADGE_HTML,
+edgeCls,
+bodyHtml: `<div class="lines">${linesHtml}</div>`,
+footerHtml,
+order,
+row,
+hasOpen: openTargets.some((t) => t.tileId === tileId),
+}),
+});
+}
+}
+const filteredNeedsLines = (needsSec ? needsSec.lines : []).filter((l) => !/^\s*for\s+claude\b/i.test(l.text));
+const forClaudeEntity = this._forClaudeEntity();
+const openForClaude = (this._forClaudeItems || []).filter((it) => {
+if (!it || it.status !== "needs_action") return false;
+const uid = String(it.uid || "");
+return !(uid && this._chkDone && this._chkDone.has(`${forClaudeEntity}:${uid}`));
+});
+const needsStats = needsSec ? needsSec.stats : [];
+if (filteredNeedsLines.length || openForClaude.length || needsStats.length) {
+const tileId = "needs";
+const briefNeedsInfos = filteredNeedsLines.map((line, li) => {
+const info = this._prepareLine(line, {
+prefix: "",
+secIdx: needsSec ? needsSec.origIdx : 903,
+lineIdx: li,
+categories: cats,
+openRefs,
+entries,
+});
+if (info.isOpen) openTargets.push({ key: info.key, id: info.id, weekly: false, purchases: false, tileId });
+return { kind: "brief", info };
+});
+const claudeEntries = openForClaude.map((it, idx) => {
+const summary = String(it.summary || "").trim();
+const uid = String(it.uid || "");
+const chkKey = `${forClaudeEntity}:${uid}`;
+if (uid) chkItems.set(chkKey, { entity: forClaudeEntity, uid, summary, kind: "claude" });
+const line = { text: `For Claude: ${summary}` };
+const info = this._prepareLine(line, { prefix: "fc:", secIdx: 903, lineIdx: idx, categories: cats, openRefs, entries });
+return { kind: "claude", info, uid, chkKey };
+});
+const combined = [...briefNeedsInfos, ...claudeEntries];
+const vis = this._selectVisibleIndices(combined.map((x) => x.info), tileId);
+const visibleInfos = [];
+const linesHtml = combined.map((item, idx) => {
+if (vis.visibleSet && !vis.visibleSet.has(idx)) return "";
+visibleInfos.push(item.info);
+if (item.kind === "claude") {
+return this._renderStandardLine(item.info);
+}
+return this._renderStandardLine(item.info);
+}).join("");
+const claudeHintHtml = openForClaude.length > 0
+? `<div class="line"><div class="lrow"><span class="ltext muted">Approved And Waiting. Say 'do the For Claude list' in a Claude chat to have it done.</span></div></div>`
+: "";
+const title = needsSec ? toTitleCase(needsSec.s.title || "Needs You") : "Needs You";
+const edgeCls = edgeClassForLines(filteredNeedsLines);
+const footerHtml = this._renderToggleBtn(tileId, vis);
+tiles.push({
+tileId,
+full: false,
+height: estimateTileHeight({
+statsCount: needsStats.length,
+visibleInfos,
+canCollapse: vis.canCollapse,
+extra: openForClaude.length > 0 ? 1 : 0,
+}),
+render: (order, row = false) => this._renderTileShell({
+tileId,
+icon: "mdi:account-alert",
+title,
+edgeCls,
+stats: needsStats,
+bodyHtml: `<div class="lines">${linesHtml}${claudeHintHtml}</div>`,
+footerHtml,
+order,
+row,
+hasOpen: openTargets.some((t) => t.tileId === tileId),
+}),
+});
+}
+if (headsRenderSec) {
+renderSimpleTile(headsRenderSec, {
+tileId: "heads",
+icon: "mdi:alert-circle-outline",
+defaultTitle: "Heads Up",
+lineEntries: headsRenderSec._lineEntries || null,
+});
+}
+otherSecs.forEach((item, idx) => {
+const tid = `sec-${item.key || idx}`;
+renderSimpleTile(item, { tileId: tid, icon: "mdi:text-box-outline", defaultTitle: item.s.key || "Notes" });
+});
+const needsCount = filteredNeedsLines.filter((l) => !isLineDone(l)).length + (openForClaude.length > 0 ? 1 : 0);
+const renderMutedFooter = (sec, { cls, secKey, defaultTitle }) => {
+if (!sec || !sec.lines.length) return "";
+const label = toTitleCase(sec.s.title || defaultTitle);
+const itemsHtml = sec.lines.map((l) => `<div class="applied-line">${esc(l.text)}</div>`).join("");
+return `<footer class="muted-footer ${cls}" data-sec-key="${esc(secKey)}"><div class="applied-title">${esc(label)}</div>${itemsHtml}</footer>`;
+};
+const inboxHtml = renderMutedFooter(inboxSec, { cls: "inbox-footer", secKey: "inbox", defaultTitle: "Inbox" });
+const appliedHtml = renderMutedFooter(appliedSec, { cls: "applied-footer", secKey: "applied", defaultTitle: "Applied from the Page" });
+const gridInnerHtml = tiles.length ? packTiles(tiles) : "";
+return { weatherSec, gridInnerHtml, tomorrowHtml, inboxHtml, appliedHtml, needsCount };
+}
+_render() {
+if (!this.shadowRoot) return;
+if (this._hass && (!this._lastAnimalStatusFetch || Date.now() - this._lastAnimalStatusFetch >= ANIMAL_STATUS_TTL_MS)) {
+this._fetchAnimalStatus();
+}
+const oldRecat = this.shadowRoot.getElementById("recat-note");
+if (oldRecat) this._recatDraft = oldRecat.dataset.noteKey === this._recatOpen ? oldRecat.value : "";
+const oldInput = this.shadowRoot.getElementById("note-input");
+if (oldInput && !this._noteBusy) this._noteDraft = oldInput.value;
+const now = new Date();
+const items = this._briefItems || [];
+const briefItem = items.find((it) => it && it.summary === "Brief");
+const weeklyItem = items.find((it) => it && it.summary === "Weekly");
+const monthlyItem = items.find((it) => it && it.summary === "Monthly");
+const brief = parseBrief(briefItem);
+const weekly = parseBrief(weeklyItem);
+const monthly = parseBrief(monthlyItem);
+const openRefs = this._openReplyRefs();
+const allReplyRefs = this._allReplyRefs();
+const weeklyWrittenDate = weekly ? parseDate(weekly.written) : null;
+const showWeekly = !!(weekly && weeklyWrittenDate && (now.getTime() - weeklyWrittenDate.getTime()) <= EIGHT_DAYS_MS);
+const showMonthly = this._isMonthlyVisible(monthly, now, allReplyRefs);
+if (!brief && !showWeekly && !showMonthly) {
+this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card><div class="brief-root"><div class="empty">No brief yet.</div></div></ha-card>`;
+return;
+}
+const entries = new Map();
+const chkItems = new Map();
+const dailyOpenTargets = [];
+const weeklyOpenTargets = [];
+const monthlyOpenTargets = [];
+const statusCfg = this._statusConfig();
+let staleHtml = "";
+let stale = false;
+let beforeTodayCutoff = false;
+let writtenDate = null;
+let updatedDate = null;
+let dailyRendered = { weatherSec: null, gridInnerHtml: "", tomorrowHtml: "", inboxHtml: "", appliedHtml: "", needsCount: 0 };
+if (brief) {
+writtenDate = parseDate(brief.written);
+updatedDate = parseDate(brief.updated);
+const cutoffInfo = staleCutoffInfo(now, this._staleAfter());
+beforeTodayCutoff = cutoffInfo.beforeTodayCutoff;
+stale = !writtenDate || writtenDate.getTime() < cutoffInfo.cutoff.getTime();
+const staleSub = writtenDate ? `Last written ${fmtDayTime(writtenDate)}.` : "It has never run.";
+staleHtml = (!statusCfg && stale)
+? `<div class="stale-banner" role="alert"><div class="stale-title">The Morning Brief Didn't Run Today</div><div class="stale-sub">${esc(staleSub)}</div></div>`
+: "";
+const eveningFrom = this._eveningFrom();
+const isEvening = now.getHours() >= eveningFrom && now.getHours() < 24;
+dailyRendered = this._renderDailyTiles(brief, openRefs, entries, dailyOpenTargets, {
+now,
+writtenDate,
+liveTruck: this._getLiveTruck(),
+liveReptiles: this._getLiveReptiles(),
+isEvening,
+chkItems,
+});
+}
+const weeklyRes = this._renderWeekly(weekly, brief, now, openRefs, entries, weeklyOpenTargets);
+const monthlyRes = this._renderMonthly(monthly, brief, now, openRefs, allReplyRefs, entries, monthlyOpenTargets);
+const allOpenTargets = [
+...(weeklyRes.show && weeklyRes.prominent ? weeklyOpenTargets : []),
+...(monthlyRes.show ? monthlyOpenTargets : []),
+...dailyOpenTargets,
+...(weeklyRes.show && !weeklyRes.prominent ? weeklyOpenTargets : []),
+];
+let bannerHtml = "";
+if (brief) {
+const bannerDate = (stale || beforeTodayCutoff) && writtenDate ? writtenDate : now;
+const dateStr = fmtFullBannerDate(bannerDate);
+const metaParts = [];
+if (!statusCfg) {
+if (writtenDate) metaParts.push(`Written ${fmtTime(writtenDate)}`);
+if (updatedDate) metaParts.push(`updated ${fmtTime(updatedDate)}`);
+}
+const wInfo = extractWeatherInfo(dailyRendered.weatherSec && dailyRendered.weatherSec.s);
+const liveW = this._getLiveWeather();
+let weatherHtml = "";
+if (wInfo || liveW) {
+const icon = (liveW && liveW.icon) || (wInfo && wInfo.icon) || "mdi:weather-partly-cloudy";
+const condition = (liveW && liveW.condition) || (wInfo && wInfo.condition) || "";
+const curTemp = (liveW && liveW.temp) || "";
+let tempsStr = "";
+if (wInfo && wInfo.high && wInfo.low) tempsStr = `${wInfo.high} / ${wInfo.low}`;
+else if (wInfo && wInfo.high) tempsStr = `High ${wInfo.high}`;
+else if (wInfo && wInfo.low) tempsStr = `Low ${wInfo.low}`;
+const subLabel = [condition, tempsStr].filter(Boolean).join(" · ");
+weatherHtml = `<div class="weather-wrap">
+<div class="weather-chip num">
+<div class="weather-main">
+<ha-icon class="weather-icon" icon="${esc(icon)}"></ha-icon>
+${curTemp ? `<span class="weather-now">${esc(curTemp)}</span>` : ""}
+</div>
+${subLabel ? `<span class="weather-temps">${esc(subLabel)}</span>` : ""}
+</div>
+</div>`;
+}
+const openTotal = allOpenTargets.length;
+const needsTotal = dailyRendered.needsCount || 0;
+const attentionTotal = openTotal + needsTotal;
+const heroHeadline =
+attentionTotal === 0
+? "All Caught Up"
+: attentionTotal === 1
+? "1 Thing Needs You"
+: `${attentionTotal} Things Need You`;
+const badgeParts = [];
+if (openTotal > 0) {
+badgeParts.push(`<button class="answer-badge" type="button" data-jump-open>${openTotal} to answer</button>`);
+}
+if (needsTotal > 0) {
+const needsLabel = needsTotal === 1 ? "1 needs you" : `${needsTotal} need you`;
+badgeParts.push(`<button class="answer-badge needs-badge" type="button" data-jump-needs>${esc(needsLabel)}</button>`);
+}
+if (openTotal === 0 && needsTotal === 0) {
+badgeParts.push(`<span class="chip all-answered">All answered</span>`);
+}
+const answerHtml = `<div class="banner-badges">${badgeParts.join("")}</div>`;
+const runStatusHtml = this._renderRunStatuses(now);
+bannerHtml = `<header class="banner">
+<div class="banner-eyebrow"><span class="banner-date">${esc(dateStr)}</span>${metaParts.length ? `<span class="eyebrow-sep" aria-hidden="true"> · </span><span class="meta">${esc(metaParts.join(" · "))}</span>` : `<span class="meta"></span>`}</div>
+<div class="banner-top">
+<h1 class="banner-headline">${esc(heroHeadline)}</h1>
+${weatherHtml}
+</div>
+${brief.shape ? `<p class="shape">${esc(brief.shape)}</p>` : ""}
+${answerHtml}
+${runStatusHtml}
+</header>`;
+}
+const dailyGridHtml = brief
+? (dailyRendered.gridInnerHtml ? `<div class="grid">${dailyRendered.gridInnerHtml}</div>` : "")
+: `<div class="empty">No brief yet.</div>`;
+const noteHtml = `<div class="note-box">
+<div class="note-title">Something Else…</div>
+<div class="note-row">
+<input id="note-input" type="text" placeholder="Tell Claude something about today…" ${this._noteBusy ? "disabled" : ""}>
+<button id="note-send" class="act primary" type="button" ${this._noteBusy ? "disabled" : ""}>Send</button>
+</div>
+</div>`;
+const parts = [staleHtml, bannerHtml, dailyRendered.tomorrowHtml];
+if (weeklyRes.show && weeklyRes.prominent) {
+parts.push(weeklyRes.html);
+}
+if (monthlyRes.show) {
+parts.push(monthlyRes.html);
+}
+parts.push(dailyGridHtml);
+if (weeklyRes.show && !weeklyRes.prominent) {
+parts.push(weeklyRes.html);
+}
+parts.push(dailyRendered.inboxHtml, dailyRendered.appliedHtml, noteHtml);
+this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card><div class="brief-root">${parts.join("")}</div></ha-card>`;
+const r = this.shadowRoot;
+const noteInput = r.getElementById("note-input");
+if (noteInput) {
+noteInput.value = this._noteDraft || "";
+noteInput.addEventListener("keydown", (e) => {
+if (e.key === "Enter") {
+e.preventDefault();
+this._onNoteSend();
+}
+});
+}
+const noteSend = r.getElementById("note-send");
+if (noteSend) noteSend.addEventListener("click", () => this._onNoteSend());
+const jumpBtn = r.querySelector("[data-jump-open]");
+if (jumpBtn) {
+jumpBtn.addEventListener("click", () => this._jumpToFirstOpen(allOpenTargets));
+}
+const needsJumpBtn = r.querySelector("[data-jump-needs]");
+if (needsJumpBtn) {
+needsJumpBtn.addEventListener("click", () => this._jumpToNeeds());
+}
+r.querySelectorAll("[data-weekly-toggle]").forEach((btn) => {
+btn.addEventListener("click", () => {
+this._weeklyExpanded = !weeklyRes.expanded;
+this._render();
+});
+});
+r.querySelectorAll("[data-purchases-toggle]").forEach((btn) => {
+btn.addEventListener("click", () => {
+this._purchasesExpanded = !this._purchasesExpanded;
+this._render();
+});
+});
+r.querySelectorAll("[data-tile-toggle]").forEach((btn) => {
+btn.addEventListener("click", () => {
+const tid = btn.dataset.tileToggle;
+if (this._expandedTiles.has(tid)) this._expandedTiles.delete(tid);
+else this._expandedTiles.add(tid);
+this._render();
+});
+});
+r.querySelectorAll("[data-row-toggle]").forEach((btn) => {
+btn.addEventListener("click", () => {
+const tid = btn.dataset.rowToggle;
+if (this._openRows.has(tid)) this._openRows.delete(tid);
+else this._openRows.add(tid);
+this._render();
+});
+});
+r.querySelectorAll("[data-act-idx]").forEach((btn) => {
+btn.addEventListener("click", () => {
+const entry = entries.get(btn.dataset.lineKey);
+const action = entry && entry.actions[Number(btn.dataset.actIdx)];
+if (entry && action) this._onAction(entry, action);
+});
+});
+r.querySelectorAll("[data-cat-idx]").forEach((btn) => {
+btn.addEventListener("click", () => {
+const entry = entries.get(btn.dataset.pickKey);
+const cat = entry && entry.categories[Number(btn.dataset.catIdx)];
+if (entry && cat !== undefined) this._onRecatPick(entry, cat);
+});
+});
+const recatNote = r.getElementById("recat-note");
+if (recatNote) {
+recatNote.value = this._recatDraft || "";
+recatNote.addEventListener("keydown", (ev) => {
+if (ev.key === "Enter") { const e = entries.get(recatNote.dataset.noteKey); if (e) this._onRecatNote(e); }
+});
+}
+r.querySelectorAll("[data-note-send]").forEach((btn) => {
+btn.addEventListener("click", () => {
+const e = entries.get(btn.dataset.noteSend);
+if (e) this._onRecatNote(e);
+});
+});
+r.querySelectorAll("[data-pick-cancel]").forEach((btn) => {
+btn.addEventListener("click", () => {
+this._recatDraft = "";
+this._recatOpen = null;
+this._render();
+});
+});
+r.querySelectorAll("[data-chk-uid]").forEach((btn) => {
+btn.addEventListener("click", () => {
+const key = `${btn.dataset.chkEntity}:${btn.dataset.chkUid}`;
+const item = chkItems.get(key);
+if (item) this._onCheckOff(item);
+});
+});
+}
+}
 const STYLE = `
 :host {
-  display: block;
-  box-sizing: border-box;
-  background: var(--bg);
-  min-height: 100%;
-  --bg: #0e1113;
-  --surface: #161a1e;
-  --line: #232a30;
-  --text: #e9edf0;
-  --muted: #8995a0;
-  --good: #62bb7e;
-  --warn: #e9a94b;
-  --bad: #e86a62;
-  --on: #f0c15a;
-  --info: #6aa9e8;
-  --font: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  color-scheme: dark;
-  color: var(--text);
-  font-family: var(--font);
-  -webkit-font-smoothing: antialiased;
+display: block;
+box-sizing: border-box;
+background: var(--bg);
+min-height: 100%;
+--bg: #0e1113;
+--surface: #161a1e;
+--line: #232a30;
+--text: #e9edf0;
+--muted: #8995a0;
+--good: #62bb7e;
+--warn: #e9a94b;
+--bad: #e86a62;
+--on: #f0c15a;
+--info: #6aa9e8;
+--font: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+color-scheme: dark;
+color: var(--text);
+font-family: var(--font);
+-webkit-font-smoothing: antialiased;
 }
 *, *::before, *::after {
-  box-sizing: border-box;
+box-sizing: border-box;
 }
 ha-card {
-  display: block;
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  padding: 0;
-  color: var(--text);
+display: block;
+background: transparent;
+border: 0;
+box-shadow: none;
+padding: 0;
+color: var(--text);
 }
 .brief-root {
-  container: brief / inline-size;
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+container: brief / inline-size;
+max-width: 1040px;
+margin: 0 auto;
+padding: 16px;
+display: flex;
+flex-direction: column;
+gap: 14px;
 }
 .num {
-  font-variant-numeric: tabular-nums;
+font-variant-numeric: tabular-nums;
 }
 .empty {
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 500;
-  padding: 8px 0;
+color: var(--muted);
+font-size: 14px;
+font-weight: 500;
+padding: 8px 0;
 }
-
 /* Stale Banner */
 .stale-banner {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 16px;
+background: var(--surface);
+border: 1px solid var(--line);
+border-radius: 18px;
+padding: 16px;
 }
 .stale-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text);
-  overflow-wrap: anywhere;
+display: flex;
+align-items: center;
+gap: 8px;
+font-size: 14px;
+font-weight: 700;
+color: var(--text);
+overflow-wrap: anywhere;
 }
 .stale-title::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--bad);
-  flex: none;
+content: "";
+width: 8px;
+height: 8px;
+border-radius: 50%;
+background: var(--bad);
+flex: none;
 }
 .stale-sub {
-  font-size: 13px;
-  color: var(--muted);
-  margin-top: 4px;
-  padding-left: 16px;
-  overflow-wrap: anywhere;
+font-size: 13px;
+color: var(--muted);
+margin-top: 4px;
+padding-left: 16px;
+overflow-wrap: anywhere;
 }
-
 /* Hero Banner */
 .banner {
-  background: radial-gradient(120% 140% at 0% 0%, #1b2228 0%, var(--surface) 55%);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+background: radial-gradient(120% 140% at 0% 0%, #1b2228 0%, var(--surface) 55%);
+border: 1px solid var(--line);
+border-radius: 18px;
+padding: 16px;
+display: flex;
+flex-direction: column;
+gap: 12px;
 }
 .banner-eyebrow {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
-  overflow-wrap: anywhere;
+font-size: 12px;
+font-weight: 700;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+color: var(--muted);
+overflow-wrap: anywhere;
 }
 .banner-date,
 .banner-eyebrow .meta {
-  font: inherit;
-  color: inherit;
-  letter-spacing: inherit;
+font: inherit;
+color: inherit;
+letter-spacing: inherit;
 }
 .banner-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
+display: flex;
+align-items: flex-start;
+justify-content: space-between;
+gap: 16px;
+flex-wrap: wrap;
 }
 .banner-headline {
-  margin: 0;
-  flex: 1 1 200px;
-  min-width: 0;
-  font-size: clamp(28px, 7vw, 40px);
-  line-height: 1.05;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  color: var(--text);
-  overflow-wrap: anywhere;
+margin: 0;
+flex: 1 1 200px;
+min-width: 0;
+font-size: clamp(28px, 7vw, 40px);
+line-height: 1.05;
+font-weight: 800;
+letter-spacing: -0.03em;
+color: var(--text);
+overflow-wrap: anywhere;
 }
 .weather-wrap {
-  margin-left: auto;
-  text-align: right;
-  flex: 0 1 auto;
-  max-width: 100%;
-  min-width: 0;
+margin-left: auto;
+text-align: right;
+flex: 0 1 auto;
+max-width: 100%;
+min-width: 0;
 }
 .weather-chip {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 3px;
-  color: var(--text);
+display: flex;
+flex-direction: column;
+align-items: flex-end;
+gap: 3px;
+color: var(--text);
 }
 .weather-main {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+display: inline-flex;
+align-items: center;
+gap: 6px;
 }
 .weather-now {
-  font-size: 30px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1;
-  color: var(--text);
+font-size: 30px;
+font-weight: 800;
+letter-spacing: -0.02em;
+line-height: 1;
+color: var(--text);
 }
 .weather-icon {
-  --mdc-icon-size: 20px;
-  width: 20px;
-  height: 20px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--on);
-  flex: none;
+--mdc-icon-size: 20px;
+width: 20px;
+height: 20px;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+color: var(--on);
+flex: none;
 }
 .weather-temps {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
-  overflow-wrap: anywhere;
+font-size: 12px;
+font-weight: 600;
+color: var(--muted);
+overflow-wrap: anywhere;
 }
 .shape {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 1.45;
-  color: #c5ced6;
-  overflow-wrap: anywhere;
+margin: 0;
+font-size: 15px;
+font-weight: 500;
+line-height: 1.45;
+color: #c5ced6;
+overflow-wrap: anywhere;
 }
 .banner-badges {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 8px;
 }
 .meta {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
+font-size: 12px;
+font-weight: 600;
+color: var(--muted);
 }
 .answer-badge {
-  min-height: 36px;
-  padding: 6px 13px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: #12161a;
-  color: var(--text);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 100%;
+min-height: 36px;
+padding: 6px 13px;
+border-radius: 999px;
+border: 1px solid var(--line);
+background: #12161a;
+color: var(--text);
+font: inherit;
+font-size: 12px;
+font-weight: 700;
+cursor: pointer;
+display: inline-flex;
+align-items: center;
+gap: 6px;
+max-width: 100%;
 }
 .answer-badge.needs-badge {
-  color: var(--warn);
+color: var(--warn);
 }
 .chip.all-answered {
-  border: 1px solid var(--line);
-  background: #12161a;
-  color: var(--good);
+border: 1px solid var(--line);
+background: #12161a;
+color: var(--good);
 }
 .run-statuses {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+display: flex;
+flex-direction: column;
+gap: 4px;
 }
 .run-status {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
-  line-height: 1.35;
+display: flex;
+align-items: center;
+gap: 8px;
+font-size: 12px;
+font-weight: 600;
+color: var(--muted);
+line-height: 1.35;
 }
 .run-status-text {
-  min-width: 0;
-  overflow-wrap: anywhere;
+min-width: 0;
+overflow-wrap: anywhere;
 }
 .run-status.status-good .status-dot {
-  background: var(--good);
+background: var(--good);
 }
 .run-status.status-warn .status-dot {
-  background: var(--warn);
+background: var(--warn);
 }
 .run-status.status-bad .status-dot {
-  background: var(--bad);
+background: var(--bad);
 }
 .run-status.status-info .status-dot {
-  background: var(--info);
+background: var(--info);
 }
-
 /* Grid, Columns & Cards */
 .grid {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+display: flex;
+flex-direction: column;
+gap: 14px;
 }
 .pair {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+display: flex;
+flex-direction: column;
+gap: 14px;
 }
 .pair > .col {
-  display: contents;
+display: contents;
 }
 @container brief (min-width: 720px) {
-  .pair {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-    align-items: start;
-  }
-  .pair > .col {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    min-width: 0;
-  }
+.pair {
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+gap: 14px;
+align-items: start;
+}
+.pair > .col {
+display: flex;
+flex-direction: column;
+gap: 14px;
+min-width: 0;
+}
 }
 .tile {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 16px;
-  min-width: 0;
-  transition: box-shadow 0.25s ease;
+background: var(--surface);
+border: 1px solid var(--line);
+border-radius: 18px;
+padding: 16px;
+min-width: 0;
+transition: box-shadow 0.25s ease;
 }
 .tile.highlight {
-  box-shadow: 0 0 0 2px var(--info);
+box-shadow: 0 0 0 2px var(--info);
 }
 .tile-full {
-  width: 100%;
+width: 100%;
 }
 .tile-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 12px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+margin-bottom: 12px;
 }
 .tile-head-left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
+display: flex;
+align-items: center;
+gap: 8px;
+min-width: 0;
 }
 .tile-icon {
-  --mdc-icon-size: 16px;
-  width: 16px;
-  height: 16px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--muted);
-  flex: none;
+--mdc-icon-size: 16px;
+width: 16px;
+height: 16px;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+color: var(--muted);
+flex: none;
 }
 .tile-title {
-  margin: 0;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
-  overflow-wrap: anywhere;
+margin: 0;
+font-size: 12px;
+font-weight: 800;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+color: var(--muted);
+overflow-wrap: anywhere;
 }
 .tile-meta {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
-  flex: none;
+font-size: 12px;
+font-weight: 600;
+color: var(--muted);
+flex: none;
 }
 .tile-sub {
-  font-size: 13px;
-  color: var(--muted);
-  margin: -6px 0 10px;
-  overflow-wrap: anywhere;
+font-size: 13px;
+color: var(--muted);
+margin: -6px 0 10px;
+overflow-wrap: anywhere;
 }
 .brief-ctx-lbl {
-  margin-top: 10px;
-  margin-bottom: 4px;
-  font-size: 12px;
+margin-top: 10px;
+margin-bottom: 4px;
+font-size: 12px;
 }
-
 /* The Rest Card & Row Mode */
 .rest-card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+background: var(--surface);
+border: 1px solid var(--line);
+border-radius: 18px;
+padding: 16px;
+display: flex;
+flex-direction: column;
+min-width: 0;
 }
 .rest-card > .tile-title {
-  margin-bottom: 10px;
+margin-bottom: 10px;
 }
 .tile.row {
-  background: transparent;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  padding: 13px 2px;
-  box-shadow: none;
+background: transparent;
+border: 0;
+border-top: 1px solid var(--line);
+border-radius: 0;
+padding: 13px 2px;
+box-shadow: none;
 }
 .tile.row.highlight {
-  box-shadow: 0 0 0 2px var(--info);
-  border-radius: 12px;
+box-shadow: 0 0 0 2px var(--info);
+border-radius: 12px;
 }
 .tile.row .tile-head {
-  margin-bottom: 0;
+margin-bottom: 0;
 }
 .tile.row.open .tile-head {
-  margin-bottom: 12px;
+margin-bottom: 12px;
 }
 .tile.row.collapsed > :not(.tile-head) {
-  display: none;
+display: none;
 }
 .row-head {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  min-width: 0;
+width: 100%;
+display: flex;
+align-items: center;
+gap: 12px;
+padding: 0;
+border: 0;
+background: transparent;
+color: var(--text);
+font: inherit;
+text-align: left;
+cursor: pointer;
+min-width: 0;
 }
 .row-head:focus-visible {
-  outline: 2px solid var(--info);
-  outline-offset: 3px;
-  border-radius: 10px;
+outline: 2px solid var(--info);
+outline-offset: 3px;
+border-radius: 10px;
 }
 .row-ico {
-  width: 34px;
-  height: 34px;
-  border-radius: 11px;
-  display: grid;
-  place-items: center;
-  flex: none;
-  background: #20262c;
-  color: var(--muted);
+width: 34px;
+height: 34px;
+border-radius: 11px;
+display: grid;
+place-items: center;
+flex: none;
+background: #20262c;
+color: var(--muted);
 }
 .row-ico .tile-icon {
-  --mdc-icon-size: 18px;
-  width: 18px;
-  height: 18px;
-  color: var(--muted);
+--mdc-icon-size: 18px;
+width: 18px;
+height: 18px;
+color: var(--muted);
 }
 .row-mid {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+flex: 1 1 auto;
+min-width: 0;
+display: flex;
+flex-direction: column;
+gap: 2px;
 }
 .row-title-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  flex-wrap: wrap;
+display: flex;
+align-items: center;
+gap: 6px;
+min-width: 0;
+flex-wrap: wrap;
 }
 .row-title-row .tile-title {
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--text);
+font-size: 14px;
+font-weight: 700;
+letter-spacing: 0;
+text-transform: none;
+color: var(--text);
 }
 .row-summary {
-  display: block;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  min-width: 0;
+display: block;
+font-size: 12px;
+font-weight: 600;
+color: var(--muted);
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+min-width: 0;
 }
 .row-right {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex: none;
-  margin-left: auto;
+display: inline-flex;
+align-items: center;
+gap: 8px;
+flex: none;
+margin-left: auto;
 }
 .row-warn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
+display: inline-flex;
+align-items: center;
+gap: 5px;
+font-size: 12px;
+font-weight: 700;
+color: var(--text);
+font-variant-numeric: tabular-nums;
 }
 .dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex: none;
+display: inline-block;
+width: 8px;
+height: 8px;
+border-radius: 50%;
+flex: none;
 }
 .warn-dot {
-  background: var(--warn);
+background: var(--warn);
 }
 .row-ok {
-  display: inline-flex;
-  align-items: center;
-  color: var(--good);
+display: inline-flex;
+align-items: center;
+color: var(--good);
 }
 .row-ok-icon {
-  --mdc-icon-size: 16px;
-  width: 16px;
-  height: 16px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--good);
+--mdc-icon-size: 16px;
+width: 16px;
+height: 16px;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+color: var(--good);
 }
 .row-chev {
-  --mdc-icon-size: 18px;
-  width: 18px;
-  height: 18px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--muted);
-  transition: transform 0.18s ease;
-  flex: none;
+--mdc-icon-size: 18px;
+width: 18px;
+height: 18px;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+color: var(--muted);
+transition: transform 0.18s ease;
+flex: none;
 }
 .tile.row.open .row-chev {
-  transform: rotate(90deg);
+transform: rotate(90deg);
 }
-
 /* Tomorrow Strip */
 .tomorrow-strip {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 16px;
+background: var(--surface);
+border: 1px solid var(--line);
+border-radius: 18px;
+padding: 16px;
 }
 .tomorrow-title {
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: 10px;
+font-size: 12px;
+font-weight: 800;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+color: var(--muted);
+margin-bottom: 10px;
 }
-
 /* Stats Row */
 .stats-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 18px;
-  margin-bottom: 12px;
-  font-variant-numeric: tabular-nums;
+display: flex;
+flex-wrap: wrap;
+gap: 10px 18px;
+margin-bottom: 12px;
+font-variant-numeric: tabular-nums;
 }
 .stat {
-  min-width: 0;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  padding: 0;
+min-width: 0;
+background: transparent;
+border: 0;
+border-radius: 0;
+padding: 0;
 }
 .stat-val {
-  line-height: 1.15;
-  color: var(--text);
-  min-width: 0;
+line-height: 1.15;
+color: var(--text);
+min-width: 0;
 }
 .stat-main {
-  display: block;
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--text);
-  overflow-wrap: anywhere;
+display: block;
+font-size: 20px;
+font-weight: 800;
+letter-spacing: -0.02em;
+color: var(--text);
+overflow-wrap: anywhere;
 }
 .stat-sub {
-  display: block;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--muted);
-  margin-top: 2px;
-  overflow-wrap: anywhere;
+display: block;
+font-size: 11px;
+font-weight: 600;
+color: var(--muted);
+margin-top: 2px;
+overflow-wrap: anywhere;
 }
 .stat-lbl {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--muted);
-  margin-top: 2px;
-  overflow-wrap: anywhere;
+font-size: 11px;
+font-weight: 600;
+color: var(--muted);
+margin-top: 2px;
+overflow-wrap: anywhere;
 }
-
 /* Sub-sections & Lines */
 .sub-sec + .sub-sec {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
+margin-top: 12px;
+padding-top: 12px;
+border-top: 1px solid var(--line);
 }
 .sub-title {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-  margin-bottom: 8px;
-  overflow-wrap: anywhere;
+font-size: 12px;
+font-weight: 700;
+letter-spacing: 0.04em;
+color: var(--muted);
+margin-bottom: 8px;
+overflow-wrap: anywhere;
 }
 .lines {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+display: flex;
+flex-direction: column;
+gap: 6px;
 }
 .line {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.45;
-  color: var(--text);
-  padding: 4px 0;
-  border-radius: 8px;
-  transition: box-shadow 0.25s ease, background-color 0.25s ease;
-  min-width: 0;
+font-size: 14px;
+font-weight: 500;
+line-height: 1.45;
+color: var(--text);
+padding: 4px 0;
+border-radius: 8px;
+transition: box-shadow 0.25s ease, background-color 0.25s ease;
+min-width: 0;
 }
 .line.warn .ltext::before,
 .line.urgent .ltext::before {
-  content: "";
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  margin-right: 8px;
-  vertical-align: middle;
-  position: relative;
-  top: -1px;
+content: "";
+display: inline-block;
+width: 8px;
+height: 8px;
+border-radius: 50%;
+margin-right: 8px;
+vertical-align: middle;
+position: relative;
+top: -1px;
 }
 .line.warn .ltext::before {
-  background: var(--warn);
+background: var(--warn);
 }
 .line.urgent .ltext::before {
-  background: var(--bad);
+background: var(--bad);
 }
 .line:has(.chip.done) .ltext {
-  color: var(--muted);
-  text-decoration: line-through;
+color: var(--muted);
+text-decoration: line-through;
 }
 .line.highlight {
-  box-shadow: 0 0 0 2px var(--info);
-  background: #12161a;
-  padding: 6px 8px;
+box-shadow: 0 0 0 2px var(--info);
+background: #12161a;
+padding: 6px 8px;
 }
 .lrow {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-  min-width: 0;
+display: flex;
+align-items: baseline;
+justify-content: space-between;
+gap: 8px;
+flex-wrap: wrap;
+min-width: 0;
 }
 .ltext strong { font-weight: 800; }
 .ltext {
-  flex: 1 1 auto;
-  min-width: 0;
-  color: var(--text);
-  overflow-wrap: anywhere;
+flex: 1 1 auto;
+min-width: 0;
+color: var(--text);
+overflow-wrap: anywhere;
 }
 .chk-line .lrow {
-  align-items: flex-start;
-  flex-wrap: nowrap;
+align-items: flex-start;
+flex-wrap: nowrap;
 }
 .chk {
-  width: 22px;
-  height: 22px;
-  min-width: 22px;
-  padding: 0;
-  margin: 1px 0 0;
-  border-radius: 50%;
-  border: 1.5px solid var(--muted);
-  background: transparent;
-  color: transparent;
-  cursor: pointer;
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: border-color 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+width: 22px;
+height: 22px;
+min-width: 22px;
+padding: 0;
+margin: 1px 0 0;
+border-radius: 50%;
+border: 1.5px solid var(--muted);
+background: transparent;
+color: transparent;
+cursor: pointer;
+flex: none;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+transition: border-color 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
 }
 .chk:hover:not(:disabled) {
-  border-color: var(--good);
-  background: rgba(98, 187, 126, 0.14);
+border-color: var(--good);
+background: rgba(98, 187, 126, 0.14);
 }
 .chk:focus-visible {
-  outline: 2px solid var(--info);
-  outline-offset: 2px;
+outline: 2px solid var(--info);
+outline-offset: 2px;
 }
 .chk:disabled {
-  opacity: 0.45;
-  cursor: default;
+opacity: 0.45;
+cursor: default;
 }
 .due-lbl {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--muted);
-  margin-right: 6px;
-  font-variant-numeric: tabular-nums;
+font-size: 12px;
+font-weight: 700;
+color: var(--muted);
+margin-right: 6px;
+font-variant-numeric: tabular-nums;
 }
 .line.urgent .due-lbl {
-  color: var(--bad);
+color: var(--bad);
 }
 .line.warn .due-lbl {
-  color: var(--warn);
+color: var(--warn);
 }
 .due-tag {
-  flex: none;
-  margin-left: auto;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--muted);
-  white-space: nowrap;
-  align-self: baseline;
+flex: none;
+margin-left: auto;
+font-size: 11px;
+font-weight: 700;
+color: var(--muted);
+white-space: nowrap;
+align-self: baseline;
 }
-
 /* Needs a Tap action cards */
 .action-cards {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
+display: grid;
+grid-template-columns: minmax(0, 1fr);
+gap: 8px;
 }
 @container brief (min-width: 600px) {
-  .action-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.action-cards {
+grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 }
 .action-card {
-  background: #12161a;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 12px;
-  min-width: 0;
+background: #12161a;
+border: 1px solid var(--line);
+border-radius: 12px;
+padding: 12px;
+min-width: 0;
 }
-
 /* Today: Leave & Timeline */
 .leave-box {
-  background: #12161a;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 10px 12px;
-  margin-bottom: 10px;
+background: #12161a;
+border: 1px solid var(--line);
+border-radius: 12px;
+padding: 10px 12px;
+margin-bottom: 10px;
 }
 .leave-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+flex-wrap: wrap;
 }
 .leave-chip {
-  display: inline-flex;
-  align-items: center;
-  font-size: 13px;
-  font-weight: 700;
-  padding: 4px 11px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: #1b2228;
-  color: var(--info);
-  max-width: 100%;
-  overflow-wrap: anywhere;
+display: inline-flex;
+align-items: center;
+font-size: 13px;
+font-weight: 700;
+padding: 4px 11px;
+border-radius: 999px;
+border: 1px solid var(--line);
+background: #1b2228;
+color: var(--info);
+max-width: 100%;
+overflow-wrap: anywhere;
 }
 .leave-sub {
-  font-size: 13px;
-  color: var(--muted);
-  margin-top: 6px;
-  overflow-wrap: anywhere;
+font-size: 13px;
+color: var(--muted);
+margin-top: 6px;
+overflow-wrap: anywhere;
 }
 .timeline {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+display: flex;
+flex-direction: column;
+gap: 8px;
 }
 .tl-row.timed {
-  display: grid;
-  grid-template-columns: minmax(68px, auto) minmax(0, 1fr);
-  gap: 10px;
-  align-items: baseline;
+display: grid;
+grid-template-columns: minmax(68px, auto) minmax(0, 1fr);
+gap: 10px;
+align-items: baseline;
 }
 .tl-time {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--muted);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
+font-size: 12px;
+font-weight: 700;
+color: var(--muted);
+white-space: nowrap;
+font-variant-numeric: tabular-nums;
 }
 .tl-body {
-  min-width: 0;
-  border-left: 1px solid var(--line);
-  padding-left: 10px;
+min-width: 0;
+border-left: 1px solid var(--line);
+padding-left: 10px;
 }
 .tl-row.past,
 .leave-chip.past {
-  opacity: 0.5;
+opacity: 0.5;
 }
-
 /* Money: Yesterday's Purchases */
 .purchases-wrap {
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
+margin-top: 12px;
+padding-top: 10px;
+border-top: 1px solid var(--line);
 }
 .purchases-toggle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 40px;
-  padding: 8px 12px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #12161a;
-  color: var(--text);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  text-align: left;
+display: flex;
+align-items: center;
+gap: 8px;
+width: 100%;
+min-height: 40px;
+padding: 8px 12px;
+border: 1px solid var(--line);
+border-radius: 12px;
+background: #12161a;
+color: var(--text);
+font: inherit;
+font-size: 13px;
+font-weight: 700;
+cursor: pointer;
+text-align: left;
 }
 .purchases-label {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow-wrap: anywhere;
+flex: 1 1 auto;
+min-width: 0;
+overflow-wrap: anywhere;
 }
 .count-pill {
-  display: inline-flex;
-  align-items: center;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--muted);
+display: inline-flex;
+align-items: center;
+font-size: 11px;
+font-weight: 700;
+padding: 2px 8px;
+border-radius: 999px;
+border: 1px solid var(--line);
+background: var(--surface);
+color: var(--muted);
 }
 .chev-icon {
-  --mdc-icon-size: 18px;
-  width: 18px;
-  height: 18px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--muted);
-  flex: none;
+--mdc-icon-size: 18px;
+width: 18px;
+height: 18px;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+color: var(--muted);
+flex: none;
 }
 .purchases-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 8px;
+display: flex;
+flex-direction: column;
+gap: 6px;
+margin-top: 8px;
 }
 .purchase-row {
-  background: #12161a;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 8px 12px;
+background: #12161a;
+border: 1px solid var(--line);
+border-radius: 12px;
+padding: 8px 12px;
 }
 .purchase-main {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+flex-wrap: wrap;
 }
 .purchase-acts {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
+display: flex;
+align-items: center;
+gap: 6px;
+flex-wrap: wrap;
 }
 .icon-act {
-  padding: 6px 10px;
-  min-width: 40px;
-  min-height: 36px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+padding: 6px 10px;
+min-width: 40px;
+min-height: 36px;
+display: inline-flex;
+align-items: center;
+justify-content: center;
 }
-
 /* Mail & Packages chips */
 .pkg-tags {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
+display: inline-flex;
+align-items: center;
+gap: 6px;
+flex-wrap: wrap;
 }
 .pkg-chip, .pkg-badge {
-  display: inline-flex;
-  align-items: center;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 9px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: #12161a;
-  color: var(--text);
-  white-space: nowrap;
+display: inline-flex;
+align-items: center;
+font-size: 11px;
+font-weight: 700;
+padding: 2px 9px;
+border-radius: 999px;
+border: 1px solid var(--line);
+background: #12161a;
+color: var(--text);
+white-space: nowrap;
 }
 .pkg-chip.pkg-primary {
-  color: var(--info);
+color: var(--info);
 }
 .pkg-chip.pkg-secondary {
-  color: var(--muted);
+color: var(--muted);
 }
 .pkg-chip.pkg-success {
-  color: var(--good);
+color: var(--good);
 }
 .pkg-badge.badge-live {
-  color: var(--warn);
+color: var(--warn);
 }
 .pkg-badge.badge-frozen {
-  color: var(--info);
+color: var(--info);
 }
 .pkg-badge.live-badge {
-  color: var(--good);
-  letter-spacing: 0;
-  text-transform: none;
+color: var(--good);
+letter-spacing: 0;
+text-transform: none;
 }
-
 /* Home compact rows */
 .home-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+display: flex;
+flex-direction: column;
+gap: 6px;
 }
 .home-row .lrow {
-  align-items: baseline;
+align-items: baseline;
 }
 .home-label {
-  flex: 0 0 auto;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--muted);
-  min-width: 68px;
+flex: 0 0 auto;
+font-size: 12px;
+font-weight: 700;
+color: var(--muted);
+min-width: 68px;
 }
-
 /* Chips, Buttons, Picker */
 .chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 3px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: #12161a;
-  color: var(--good);
-  white-space: nowrap;
-  max-width: 100%;
-  overflow-wrap: anywhere;
+display: inline-flex;
+align-items: center;
+gap: 5px;
+font-size: 12px;
+font-weight: 600;
+padding: 3px 10px;
+border-radius: 999px;
+border: 1px solid var(--line);
+background: #12161a;
+color: var(--good);
+white-space: nowrap;
+max-width: 100%;
+overflow-wrap: anywhere;
 }
 .chip.done {
-  color: var(--muted);
+color: var(--muted);
 }
 .actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
+display: flex;
+flex-wrap: wrap;
+gap: 8px;
+margin-top: 8px;
 }
 .act {
-  min-height: 36px;
-  min-width: 44px;
-  padding: 7px 13px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: #12161a;
-  color: var(--text);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
+min-height: 36px;
+min-width: 44px;
+padding: 7px 13px;
+border-radius: 12px;
+border: 1px solid var(--line);
+background: #12161a;
+color: var(--text);
+font: inherit;
+font-size: 13px;
+font-weight: 700;
+cursor: pointer;
 }
 .act.primary {
-  background: var(--info);
-  border-color: var(--info);
-  color: #0e1113;
+background: var(--info);
+border-color: var(--info);
+color: #0e1113;
 }
 .act.cancel-btn {
-  color: var(--muted);
+color: var(--muted);
 }
 .act:disabled {
-  opacity: 0.5;
-  cursor: default;
+opacity: 0.5;
+cursor: default;
 }
 .show-toggle {
-  margin-top: 10px;
-  min-height: 36px;
-  min-width: 44px;
-  padding: 7px 14px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: #12161a;
-  color: var(--text);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
+margin-top: 10px;
+min-height: 36px;
+min-width: 44px;
+padding: 7px 14px;
+border-radius: 999px;
+border: 1px solid var(--line);
+background: #12161a;
+color: var(--text);
+font: inherit;
+font-size: 12px;
+font-weight: 700;
+cursor: pointer;
 }
 .picker {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
-  padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #12161a;
+display: flex;
+flex-wrap: wrap;
+gap: 8px;
+margin-top: 8px;
+padding: 10px;
+border: 1px solid var(--line);
+border-radius: 12px;
+background: #12161a;
 }
 .picker-note { flex: 1 0 100%; display: flex; gap: 8px; }
 .picker-note input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: 14px; box-sizing: border-box; }
 .picker-note input:focus { outline: none; border-color: var(--info); }
 .picker-label {
-  flex: 1 0 100%;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--muted);
+flex: 1 0 100%;
+font-size: 12px;
+font-weight: 700;
+color: var(--muted);
 }
 .muted {
-  color: var(--muted);
-  font-size: 13px;
+color: var(--muted);
+font-size: 13px;
 }
-
 /* Weekly & Monthly Blocks */
 .weekly-block.collapsed {
-  padding: 0;
+padding: 0;
 }
 .weekly-toggle {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  width: 100%;
-  min-height: 44px;
-  padding: 14px 16px;
-  border: 0;
-  border-radius: 18px;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: 14px;
-  text-align: left;
-  cursor: pointer;
+display: flex;
+align-items: center;
+flex-wrap: wrap;
+gap: 6px;
+width: 100%;
+min-height: 44px;
+padding: 14px 16px;
+border: 0;
+border-radius: 18px;
+background: transparent;
+color: var(--text);
+font: inherit;
+font-size: 14px;
+text-align: left;
+cursor: pointer;
 }
 .weekly-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 12px;
+display: flex;
+align-items: flex-start;
+justify-content: space-between;
+gap: 10px;
+margin-bottom: 12px;
 }
 .weekly-head-main {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+flex: 1 1 auto;
+min-width: 0;
+display: flex;
+flex-direction: column;
+gap: 6px;
 }
 .weekly-head-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
+display: flex;
+align-items: center;
+flex-wrap: wrap;
+gap: 8px;
 }
 .weekly-title {
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
+font-size: 12px;
+font-weight: 800;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+color: var(--muted);
 }
 .weekly-sep {
-  color: var(--muted);
+color: var(--muted);
 }
 .weekly-open {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--info);
+font-size: 13px;
+font-weight: 700;
+color: var(--info);
 }
 .weekly-open.none {
-  color: var(--muted);
-  font-weight: 600;
+color: var(--muted);
+font-weight: 600;
 }
 .weekly-collapse {
-  flex: none;
+flex: none;
 }
-
 /* Muted Footers (Inbox, Applied) */
 .muted-footer {
-  padding: 4px 4px 0;
-  color: var(--muted);
-  font-size: 12px;
+padding: 4px 4px 0;
+color: var(--muted);
+font-size: 12px;
 }
 .applied-title {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--muted);
-  margin-bottom: 4px;
+font-size: 12px;
+font-weight: 700;
+color: var(--muted);
+margin-bottom: 4px;
 }
 .applied-line {
-  line-height: 1.45;
-  overflow-wrap: anywhere;
+line-height: 1.45;
+overflow-wrap: anywhere;
 }
-
 /* Note Box */
 .note-box {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 16px;
+background: var(--surface);
+border: 1px solid var(--line);
+border-radius: 18px;
+padding: 16px;
 }
 .note-title {
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: 10px;
+font-size: 12px;
+font-weight: 800;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+color: var(--muted);
+margin-bottom: 10px;
 }
 .note-row {
-  display: flex;
-  gap: 8px;
-  align-items: center;
+display: flex;
+gap: 8px;
+align-items: center;
 }
 .note-row input {
-  flex: 1;
-  min-width: 0;
-  min-height: 42px;
-  padding: 8px 16px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: #12161a;
-  color: var(--text);
-  color-scheme: dark;
-  font: inherit;
-  font-size: 14px;
+flex: 1;
+min-width: 0;
+min-height: 42px;
+padding: 8px 16px;
+border-radius: 999px;
+border: 1px solid var(--line);
+background: #12161a;
+color: var(--text);
+color-scheme: dark;
+font: inherit;
+font-size: 14px;
 }
 .note-row input::placeholder {
-  color: var(--muted);
+color: var(--muted);
 }
 .note-row input:focus {
-  outline: none;
-  border-color: var(--info);
+outline: none;
+border-color: var(--info);
 }
 .note-row #note-send {
-  border-radius: 999px;
-  padding: 9px 18px;
-  flex: none;
+border-radius: 999px;
+padding: 9px 18px;
+flex: none;
 }
 `;
-
 if (!customElements.get("morning-brief-card")) customElements.define("morning-brief-card", MorningBriefCard);
 window.customCards = window.customCards || [];
 window.customCards.push({ type: "morning-brief-card", name: "Morning Brief", description: "Daily morning brief dashboard with quick replies" });
 })();
 
-// Packages card for Home Assistant: compact incoming-package tracker backed by
-// todo.packages. Matches Home Assistant's default light and dark themes.
 (() => {
 const DEFAULT_ENTITY = "todo.packages";
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -21901,5197 +21630,4858 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 const DAY_MS = 86400000;
 const LONG_PRESS_MS = 500;
 const MOVE_TOLERANCE_PX = 10;
-
 const esc = (s) =>
-  String(s ?? "").replace(/[&<>"']/g, (c) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  }[c]));
-
+String(s ?? "").replace(/[&<>"']/g, (c) => ({
+"&": "&amp;",
+"<": "&lt;",
+">": "&gt;",
+'"': "&quot;",
+"'": "&#39;",
+}[c]));
 const KNOWN_KEYS = new Set([
-  "status",
-  "seller",
-  "shipper",
-  "order",
-  "tracking",
-  "carrier",
-  "eta",
-  "live",
-  "suggest",
-  "updated",
+"status",
+"seller",
+"shipper",
+"order",
+"tracking",
+"carrier",
+"eta",
+"live",
+"suggest",
+"updated",
 ]);
-
 const parseDescription = (desc) => {
-  const out = {};
-  if (!desc || typeof desc !== "string") return out;
-  const lines = desc.split(/\r?\n/);
-  for (const rawLine of lines) {
-    const line = rawLine.trim();
-    if (!line) continue;
-    const m = /^([A-Za-z][A-Za-z0-9 _-]*?)\s*:\s*(.*)$/.exec(line);
-    if (!m) continue;
-    const key = m[1].trim().toLowerCase();
-    if (!KNOWN_KEYS.has(key)) continue;
-    out[key] = m[2].trim();
-  }
-  return out;
-};
-
-const parseLive = (val) => {
-  const s = String(val ?? "").trim().toLowerCase();
-  if (!s) return false;
-  return !/^(?:no|false|0|off|none)$/i.test(s);
-};
-
-const parseSuggest = (raw) => {
-  if (!raw || typeof raw !== "string") return null;
-  const idx = raw.indexOf("|");
-  if (idx === -1) return null;
-  const uid = raw.slice(0, idx).trim();
-  const name = raw.slice(idx + 1).trim();
-  if (!uid || !name) return null;
-  return { uid, name };
-};
-
-const parseLocalDate = (raw) => {
-  if (!raw || typeof raw !== "string") return null;
-  const s = raw.trim();
-  if (!s) return null;
-  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
-  if (dateOnly) {
-    const y = Number(dateOnly[1]);
-    const m = Number(dateOnly[2]);
-    const d = Number(dateOnly[3]);
-    const dt = new Date(y, m - 1, d);
-    if (dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d) return dt;
-    return null;
-  }
-  const spaceDt = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/.exec(s);
-  if (spaceDt) {
-    const y = Number(spaceDt[1]);
-    const m = Number(spaceDt[2]);
-    const d = Number(spaceDt[3]);
-    const dt = new Date(y, m - 1, d);
-    if (dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d) return dt;
-    return null;
-  }
-  const dt = new Date(s);
-  if (isNaN(dt.getTime())) return null;
-  return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
-};
-
-const localToday = () => {
-  const now = new Date();
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
-};
-
-const dayDiff = (fromDate, toDate) => {
-  const a = Date.UTC(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
-  const b = Date.UTC(toDate.getFullYear(), toDate.getMonth(), toDate.getDate());
-  return Math.round((b - a) / DAY_MS);
-};
-
-const normalizeStatus = (raw) => {
-  const s = String(raw || "").trim();
-  if (!s) return { key: "ordered", label: "Ordered", cls: "status-ordered" };
-  if (/\bdelivered\b/i.test(s)) {
-    return { key: "delivered", label: "Delivered", cls: "status-delivered" };
-  }
-  if (/\bout\s+for\s+delivery\b/i.test(s)) {
-    return { key: "out_for_delivery", label: "Out for Delivery", cls: "status-out" };
-  }
-  if (/\b(?:exception|problem|delay(?:ed|s)?|failed|undeliverable|return(?:ed|ing|s)?|held|lost|damaged)\b/i.test(s)) {
-    return { key: "problem", label: "Problem", cls: "status-problem" };
-  }
-  if (/\b(?:shipped|in\s+transit|transit|label|picked\s+up|accepted|departed|arrived)\b/i.test(s)) {
-    return { key: "shipped", label: "Shipped", cls: "status-shipped" };
-  }
-  return { key: "ordered", label: "Ordered", cls: "status-ordered" };
-};
-
-const inferCarrier = (carrierRaw, trackingRaw) => {
-  const c = String(carrierRaw || "").trim();
-  if (c) {
-    if (/\busps\b|u\.?s\.?\s*postal/i.test(c)) return "usps";
-    if (/\bups\b|united\s+parcel/i.test(c)) return "ups";
-    if (/fed\s*ex|federal\s+express/i.test(c)) return "fedex";
-    if (/\bdhl\b/i.test(c)) return "dhl";
-    if (/amazon|amzl/i.test(c)) return "amazon";
-  }
-  const compact = String(trackingRaw || "").replace(/[\s-]+/g, "");
-  if (compact) {
-    if (/^1Z[0-9A-Z]+$/i.test(compact)) return "ups";
-    if (/^(?:92|93|94|95)\d{18,22}$/.test(compact)) return "usps";
-    if (/^(?:\d{12}|\d{15})$/.test(compact)) return "fedex";
-  }
-  return "";
-};
-
-const trackingUrlFor = (meta) => {
-  const tracking = String(meta.tracking || "").trim();
-  const order = String(meta.order || "").trim();
-  const carrier = inferCarrier(meta.carrier, tracking);
-  if (tracking) {
-    const enc = encodeURIComponent(tracking);
-    if (carrier === "usps") return `https://tools.usps.com/go/TrackConfirmAction?tLabels=${enc}`;
-    if (carrier === "ups") return `https://www.ups.com/track?tracknum=${enc}`;
-    if (carrier === "fedex") return `https://www.fedex.com/fedextrack/?trknbr=${enc}`;
-    if (carrier === "dhl") return `https://www.dhl.com/us-en/home/tracking/tracking-express.html?submit=1&tracking-id=${enc}`;
-  }
-  const isAmazon = carrier === "amazon" || /amazon/i.test(String(meta.seller || ""));
-  if (isAmazon && order) {
-    return `https://www.amazon.com/gp/your-account/order-details?orderID=${encodeURIComponent(order)}`;
-  }
-  return null;
-};
-
-const carrierChipText = (meta) => {
-  const carrier = String(meta.carrier || "").trim();
-  const seller = String(meta.seller || "").trim();
-  const shipper = String(meta.shipper || "").trim();
-  const base = carrier || seller;
-  const tracking = String(meta.tracking || "").trim();
-  const last4 = tracking ? tracking.slice(-4) : "";
-  let main = "";
-  if (base && last4) main = `${base} ···${last4}`;
-  else if (base) main = base;
-  else if (last4) main = `···${last4}`;
-  if (!seller && shipper) {
-    return main ? `${main} · from ${shipper}` : `from ${shipper}`;
-  }
-  return main;
-};
-
-const linkTargetSub = (meta, carrierChip) => {
-  const seller = String(meta.seller || "").trim();
-  const carrier = String(meta.carrier || "").trim();
-  if (seller && carrier) {
-    return carrierChip ? `${seller} · ${carrierChip}` : `${seller} · ${carrier}`;
-  }
-  return carrierChip || seller || "";
-};
-
-const dayChipFor = (etaDate, today, isDelivered) => {
-  if (!etaDate) return null;
-  const diff = dayDiff(today, etaDate);
-  if (diff < 0) {
-    if (!isDelivered) return { label: `Late · ${DAYS[etaDate.getDay()]}`, late: true };
-    return { label: `${MONTHS[etaDate.getMonth()]} ${etaDate.getDate()}`, late: false };
-  }
-  if (diff === 0) return { label: "Today", late: false };
-  if (diff === 1) return { label: "Tomorrow", late: false };
-  if (diff <= 6) return { label: DAYS[etaDate.getDay()], late: false };
-  return { label: `${MONTHS[etaDate.getMonth()]} ${etaDate.getDate()}`, late: false };
-};
-
-class PackagesCard extends HTMLElement {
-  setConfig(config) {
-    const prevEntity = this._entity();
-    this._config = config || {};
-    if (this._hass) {
-      if (prevEntity !== this._entity()) {
-        this._unsubscribe();
-        this._lastStateSig = this._stateSig(this._hass);
-        this._items = [];
-        this._activeUid = null;
-        this._activeMode = null;
-        this._editOriginal = "";
-        this._editDraft = "";
-        this._savingUid = null;
-        this._linkingUid = null;
-        this._suppressClickUid = null;
-        this._subscribe();
-        this._loadItems();
-      }
-      this._render();
-    }
-  }
-
-  getCardSize() {
-    return Math.max(2, Math.min(8, (this._visibleCount || 0) + 1));
-  }
-
-  _entity() {
-    return (this._config && this._config.entity) || DEFAULT_ENTITY;
-  }
-
-  _title() {
-    return (this._config && typeof this._config.title === "string") ? this._config.title.trim() : "";
-  }
-
-  _stateSig(hass) {
-    const st = hass && hass.states && hass.states[this._entity()];
-    if (!st) return "";
-    return `${st.state ?? ""}|${st.last_updated ?? ""}|${st.last_changed ?? ""}`;
-  }
-
-  set hass(hass) {
-    const first = !this._hass;
-    this._hass = hass;
-    const sig = this._stateSig(hass);
-    if (first) {
-      this._lastStateSig = sig;
-      this._init();
-    } else if (sig !== this._lastStateSig) {
-      this._lastStateSig = sig;
-      this._loadItems();
-    }
-  }
-
-  connectedCallback() {
-    this._bindDocKey();
-    if (this._hass && !this._sub) this._subscribe();
-  }
-
-  disconnectedCallback() {
-    this._unsubscribe();
-    this._clearLongPress();
-    this._unbindDocKey();
-  }
-
-  _bindDocKey() {
-    if (this._docKeyBound || !this._onKeyDown) return;
-    const doc = this.ownerDocument || document;
-    if (doc && typeof doc.addEventListener === "function") {
-      doc.addEventListener("keydown", this._onKeyDown);
-      this._docKeyBound = true;
-    }
-  }
-
-  _unbindDocKey() {
-    if (!this._docKeyBound || !this._onKeyDown) return;
-    const doc = this.ownerDocument || document;
-    if (doc && typeof doc.removeEventListener === "function") {
-      doc.removeEventListener("keydown", this._onKeyDown);
-    }
-    this._docKeyBound = false;
-  }
-
-  _init() {
-    this._items = [];
-    this._visibleCount = 0;
-    this._loadSeq = 0;
-    this._sub = null;
-    this._subToken = null;
-    this._activeUid = null;
-    this._activeMode = null;
-    this._editOriginal = "";
-    this._editDraft = "";
-    this._savingUid = null;
-    this._linkingUid = null;
-    this._focusRename = false;
-    this._lpTimer = null;
-    this._lp = null;
-    this._suppressClickUid = null;
-    this._docKeyBound = false;
-    this._onKeyDown = (e) => {
-      if (e.key === "Escape" && this._activeUid && !this._savingUid && !this._linkingUid) {
-        e.preventDefault();
-        this._closeRowMode();
-      }
-    };
-    if (!this.shadowRoot) {
-      this.attachShadow({ mode: "open" });
-      this.shadowRoot.addEventListener("keydown", this._onKeyDown);
-    }
-    if (this.isConnected) this._bindDocKey();
-    this._render();
-    this._loadItems();
-    this._subscribe();
-  }
-
-  async _loadItems() {
-    const conn = this._hass && this._hass.connection;
-    if (!conn || typeof conn.sendMessagePromise !== "function") return;
-    const seq = ++this._loadSeq;
-    const entityId = this._entity();
-    try {
-      const res = await conn.sendMessagePromise({ type: "todo/item/list", entity_id: entityId });
-      if (seq !== this._loadSeq || entityId !== this._entity()) return;
-      this._items = (res && Array.isArray(res.items)) ? res.items : [];
-      this._render();
-    } catch (e) {
-      // Ignore transient load failures; subscription or next state update will retry.
-    }
-  }
-
-  _subscribe() {
-    const conn = this._hass && this._hass.connection;
-    if (!conn || typeof conn.subscribeMessage !== "function" || this._sub) return;
-    const token = {};
-    this._subToken = token;
-    const entityId = this._entity();
-    this._sub = conn.subscribeMessage(
-      (msg) => {
-        if (this._subToken !== token || entityId !== this._entity()) return;
-        this._loadSeq++;
-        this._items = (msg && Array.isArray(msg.items)) ? msg.items : [];
-        this._render();
-      },
-      { type: "todo/item/subscribe", entity_id: entityId }
-    );
-  }
-
-  _unsubscribe() {
-    this._subToken = null;
-    const sub = this._sub;
-    this._sub = null;
-    if (sub) {
-      Promise.resolve(sub)
-        .then((unsub) => { if (typeof unsub === "function") unsub(); })
-        .catch(() => {});
-    }
-  }
-
-  _toast(message) {
-    this.dispatchEvent(
-      new CustomEvent("hass-notification", {
-        detail: { message, duration: 4000 },
-        bubbles: true,
-        composed: true,
-      })
-    );
-  }
-
-  _clearLongPress() {
-    if (this._lpTimer) {
-      clearTimeout(this._lpTimer);
-      this._lpTimer = null;
-    }
-    this._lp = null;
-  }
-
-  _openMenu(uid) {
-    this._activeUid = uid;
-    this._activeMode = "menu";
-    this._editOriginal = "";
-    this._editDraft = "";
-    this._savingUid = null;
-    this._focusRename = false;
-    this._render();
-  }
-
-  _openRename(uid, currentName) {
-    this._activeUid = uid;
-    this._activeMode = "rename";
-    this._editOriginal = String(currentName ?? "");
-    this._editDraft = String(currentName ?? "");
-    this._savingUid = null;
-    this._focusRename = true;
-    this._render();
-  }
-
-  _openLinkPicker(uid) {
-    this._activeUid = uid;
-    this._activeMode = "link";
-    this._editOriginal = "";
-    this._editDraft = "";
-    this._savingUid = null;
-    this._focusRename = false;
-    this._render();
-  }
-
-  _closeRowMode() {
-    if (!this._activeUid && !this._activeMode) return;
-    this._activeUid = null;
-    this._activeMode = null;
-    this._editOriginal = "";
-    this._editDraft = "";
-    this._savingUid = null;
-    this._suppressClickUid = null;
-    this._focusRename = false;
-    this._render();
-  }
-
-  async _saveRename(uid) {
-    if (this._savingUid) return;
-    const input = this.shadowRoot && this.shadowRoot.querySelector(".rename-input");
-    const raw = input ? input.value : this._editDraft;
-    const nextName = String(raw ?? "").trim();
-    if (!nextName) {
-      this._toast("Name can't be empty");
-      return;
-    }
-    if (nextName === this._editOriginal.trim()) {
-      this._closeRowMode();
-      return;
-    }
-    this._savingUid = uid;
-    this._editDraft = nextName;
-    this._render();
-    try {
-      await this._hass.callService("todo", "update_item", {
-        entity_id: this._entity(),
-        item: uid,
-        rename: nextName,
-      });
-      this._items = (this._items || []).map((it) =>
-        it && String(it.uid || it.summary || "") === uid ? { ...it, summary: nextName } : it
-      );
-      this._toast(`✓ Renamed to ${nextName}`);
-      this._closeRowMode();
-    } catch (e) {
-      this._savingUid = null;
-      const err = (e && e.message) ? e.message : String(e || "Unknown error");
-      this._toast(`⚠️ Couldn't rename: ${err}`);
-      this._render();
-    }
-  }
-
-  async _linkPackages(fromUid, toUid) {
-    if (this._linkingUid || !fromUid || !toUid) return;
-    const conn = this._hass && this._hass.connection;
-    if (!conn || typeof conn.sendMessagePromise !== "function") {
-      this._toast("⚠️ Couldn't link: No connection");
-      return;
-    }
-    this._linkingUid = fromUid;
-    this._render();
-    try {
-      const res = await conn.sendMessagePromise({
-        type: "call_service",
-        domain: "script",
-        service: "package_link",
-        service_data: { from_uid: fromUid, to_uid: toUid },
-        return_response: true,
-      });
-      const out = (res && typeof res === "object" && "response" in res) ? res.response : res;
-      if (!out || out.ok !== true) {
-        const err = (out && out.error) || "Unknown error";
-        this._linkingUid = null;
-        this._toast(`⚠️ Couldn't link: ${err}`);
-        this._render();
-        return;
-      }
-      this._linkingUid = null;
-      this._items = (this._items || []).filter(
-        (it) => !it || String(it.uid || it.summary || "") !== fromUid
-      );
-      const summary = out.summary || "Linked packages";
-      this._toast(`✓ ${summary}`);
-      if (this._activeUid === fromUid) {
-        this._closeRowMode();
-      } else {
-        this._render();
-      }
-    } catch (e) {
-      this._linkingUid = null;
-      const err = (e && e.message) ? e.message : String(e || "Unknown error");
-      this._toast(`⚠️ Couldn't link: ${err}`);
-      this._render();
-    }
-  }
-
-  _buildRows() {
-    const today = localToday();
-    const rows = [];
-    for (const item of this._items || []) {
-      if (!item || typeof item !== "object") continue;
-      const isCompleted = item.status === "completed";
-      const isActive = item.status === "needs_action";
-      if (!isCompleted && !isActive) continue;
-
-      const meta = parseDescription(item.description);
-      let deliveredToday = false;
-      if (isCompleted) {
-        const doneDate = parseLocalDate(meta.updated) || parseLocalDate(item.completed);
-        if (!doneDate || dayDiff(today, doneDate) !== 0) continue;
-        deliveredToday = true;
-      }
-
-      const norm = normalizeStatus(meta.status);
-      const status = deliveredToday
-        ? { key: "delivered_today", label: "Delivered Today", cls: "status-delivered-today" }
-        : norm;
-      const isDelivered = deliveredToday || norm.key === "delivered";
-      const etaDate = parseLocalDate(meta.eta) || parseLocalDate(item.due);
-      const uid = String(item.uid || item.summary || "");
-      const name = String(item.summary || "");
-
-      const carrierChip = carrierChipText(meta);
-
-      rows.push({
-        uid,
-        name,
-        deliveredToday,
-        statusKey: status.key,
-        statusLabel: status.label,
-        statusCls: status.cls,
-        carrierChip,
-        linkSub: linkTargetSub(meta, carrierChip),
-        dayChip: dayChipFor(etaDate, today, isDelivered),
-        etaMs: etaDate ? etaDate.getTime() : Infinity,
-        live: parseLive(meta.live),
-        url: trackingUrlFor(meta),
-        suggest: parseSuggest(meta.suggest),
-      });
-    }
-
-    const openUids = new Set(rows.filter((r) => !r.deliveredToday).map((r) => r.uid));
-    for (const r of rows) {
-      r.matchedSuggest = (
-        !r.deliveredToday &&
-        /^unknown/i.test(r.name.trim()) &&
-        r.suggest &&
-        r.suggest.uid !== r.uid &&
-        openUids.has(r.suggest.uid)
-      ) ? r.suggest : null;
-    }
-
-    rows.sort((a, b) => {
-      const delDiff = (a.deliveredToday ? 1 : 0) - (b.deliveredToday ? 1 : 0);
-      if (delDiff !== 0) return delDiff;
-      const outDiff = (a.statusKey === "out_for_delivery" ? 0 : 1) - (b.statusKey === "out_for_delivery" ? 0 : 1);
-      if (outDiff !== 0) return outDiff;
-      const liveDiff = (a.live ? 0 : 1) - (b.live ? 0 : 1);
-      if (liveDiff !== 0) return liveDiff;
-      if (a.etaMs !== b.etaMs) return a.etaMs - b.etaMs;
-      return a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
-    });
-
-    return rows;
-  }
-
-  _render() {
-    if (!this.shadowRoot) return;
-
-    // Preserve live rename input state across push-triggered re-renders
-    const prevInput = this.shadowRoot.querySelector(".rename-input");
-    let restoreFocus = this._focusRename;
-    let selStart = null;
-    let selEnd = null;
-    if (prevInput && this._activeUid && this._activeMode === "rename") {
-      this._editDraft = prevInput.value;
-      if (this.shadowRoot.activeElement === prevInput) {
-        restoreFocus = true;
-        try {
-          selStart = prevInput.selectionStart;
-          selEnd = prevInput.selectionEnd;
-        } catch (e) {}
-      }
-    }
-    this._focusRename = false;
-
-    const rows = this._buildRows();
-    this._visibleCount = rows.length;
-    const openRows = rows.filter((r) => !r.deliveredToday);
-    const activeCount = openRows.length;
-    const rowByUid = new Map(rows.map((r) => [r.uid, r]));
-
-    const title = this._title();
-    const headHtml = title
-      ? `<div class="card-head"><h2 class="card-title">${esc(title)}</h2>${activeCount > 0 ? `<span class="count-chip">${activeCount} on the way</span>` : ""}</div>`
-      : "";
-
-    let bodyHtml = "";
-    if (!rows.length) {
-      bodyHtml = `<div class="empty"><ha-icon class="empty-icon" icon="mdi:package-variant"></ha-icon><span>No Packages on the Way</span></div>`;
-    } else {
-      bodyHtml = `<div class="pkg-list">${rows.map((r) => {
-        if (this._activeUid === r.uid && this._activeMode === "rename") {
-          const saving = this._savingUid === r.uid;
-          return `<div class="pkg-rename" data-uid="${esc(r.uid)}"><input class="rename-input" type="text" value="${esc(this._editDraft)}" aria-label="Rename Package" ${saving ? "disabled" : ""}><div class="rename-actions"><button class="rename-btn save" type="button" data-rename-save="${esc(r.uid)}" ${saving ? "disabled" : ""}>Save</button><button class="rename-btn cancel" type="button" data-rename-cancel="${esc(r.uid)}" ${saving ? "disabled" : ""}>Cancel</button></div></div>`;
-        }
-        if (this._activeUid === r.uid && this._activeMode === "menu") {
-          return `<div class="pkg-menu" data-uid="${esc(r.uid)}"><span class="pkg-name">${esc(r.name)}</span><div class="menu-actions"><button class="menu-btn primary" type="button" data-menu-rename="${esc(r.uid)}">Rename</button><button class="menu-btn" type="button" data-menu-link="${esc(r.uid)}">Link To…</button><button class="menu-btn cancel" type="button" data-menu-cancel="${esc(r.uid)}">Cancel</button></div></div>`;
-        }
-        if (this._activeUid === r.uid && this._activeMode === "link") {
-          const targets = openRows.filter((t) => t.uid !== r.uid);
-          const linking = this._linkingUid === r.uid;
-          const targetsHtml = targets.length
-            ? targets.map((t) =>
-                `<button class="link-opt-btn" type="button" data-link-from="${esc(r.uid)}" data-link-to="${esc(t.uid)}" ${linking ? "disabled" : ""}><span class="link-opt-name">${esc(t.name)}</span>${t.linkSub ? `<span class="link-opt-sub">${esc(t.linkSub)}</span>` : ""}</button>`
-              ).join("")
-            : `<div class="link-empty">No other open packages to link.</div>`;
-          return `<div class="pkg-link-picker" data-uid="${esc(r.uid)}"><div class="link-picker-head">Link “${esc(r.name)}” To</div><div class="link-opt-list">${targetsHtml}</div><div class="link-picker-actions"><button class="menu-btn cancel" type="button" data-link-cancel="${esc(r.uid)}" ${linking ? "disabled" : ""}>Cancel</button></div></div>`;
-        }
-        const chips = [
-          `<span class="chip status-chip ${r.statusCls}">${esc(r.statusLabel)}</span>`,
-        ];
-        if (r.carrierChip) {
-          chips.push(`<span class="chip carrier-chip">${esc(r.carrierChip)}</span>`);
-        }
-        if (r.dayChip) {
-          chips.push(`<span class="chip day-chip${r.dayChip.late ? " late" : ""}">${esc(r.dayChip.label)}</span>`);
-        }
-        if (r.live) {
-          chips.push(`<span class="chip badge-live">LIVE</span>`);
-        }
-        const cls = [
-          "pkg-row",
-          r.url ? "has-link" : "no-link",
-          r.deliveredToday ? "delivered-today" : "",
-        ].filter(Boolean).join(" ");
-        const rowHtml = `<button type="button" class="${cls}" data-uid="${esc(r.uid)}"><span class="pkg-name">${esc(r.name)}</span><span class="pkg-chips">${chips.join("")}</span></button>`;
-        if (r.matchedSuggest) {
-          const linking = this._linkingUid === r.uid;
-          return `<div class="pkg-item has-suggest" data-item-uid="${esc(r.uid)}">${rowHtml}<div class="pkg-suggest" data-suggest-for="${esc(r.uid)}"><span class="suggest-text">Maybe: ${esc(r.matchedSuggest.name)}?</span><button type="button" class="suggest-link-btn" data-suggest-link="${esc(r.uid)}" data-suggest-to="${esc(r.matchedSuggest.uid)}" ${linking ? "disabled" : ""}>Link</button></div></div>`;
-        }
-        return rowHtml;
-      }).join("")}</div>`;
-    }
-
-    this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card>${headHtml}${bodyHtml}</ha-card>`;
-
-    // Bind row events
-    this.shadowRoot.querySelectorAll(".pkg-row").forEach((btn) => {
-      const uid = btn.dataset.uid;
-      const pkg = rowByUid.get(uid);
-      if (!pkg) return;
-
-      btn.addEventListener("pointerdown", (e) => {
-        if (typeof e.button === "number" && e.button !== 0) return;
-        this._clearLongPress();
-        const x = typeof e.clientX === "number" ? e.clientX : 0;
-        const y = typeof e.clientY === "number" ? e.clientY : 0;
-        this._lp = { uid, x, y };
-        this._lpTimer = setTimeout(() => {
-          this._lpTimer = null;
-          if (!this._lp || this._lp.uid !== uid) return;
-          this._lp = null;
-          this._suppressClickUid = uid;
-          this._openMenu(uid);
-        }, LONG_PRESS_MS);
-      });
-
-      btn.addEventListener("pointermove", (e) => {
-        if (!this._lpTimer || !this._lp || this._lp.uid !== uid) return;
-        const x = typeof e.clientX === "number" ? e.clientX : 0;
-        const y = typeof e.clientY === "number" ? e.clientY : 0;
-        if (Math.hypot(x - this._lp.x, y - this._lp.y) > MOVE_TOLERANCE_PX) {
-          this._clearLongPress();
-        }
-      });
-
-      const cancelPress = () => this._clearLongPress();
-      btn.addEventListener("pointerup", cancelPress);
-      btn.addEventListener("pointercancel", cancelPress);
-      btn.addEventListener("pointerleave", cancelPress);
-
-      btn.addEventListener("contextmenu", (e) => {
-        e.preventDefault();
-        this._clearLongPress();
-        this._suppressClickUid = uid;
-        this._openMenu(uid);
-      });
-
-      btn.addEventListener("click", (e) => {
-        if (this._suppressClickUid === uid) {
-          this._suppressClickUid = null;
-          e.preventDefault();
-          return;
-        }
-        this._suppressClickUid = null;
-        if (this._activeUid === uid) return;
-        if (pkg.url) {
-          window.open(pkg.url, "_blank", "noopener");
-        } else {
-          this._toast("No Tracking Link for This Package");
-        }
-      });
-    });
-
-    // Bind suggestion Link buttons
-    this.shadowRoot.querySelectorAll("[data-suggest-link]").forEach((btn) => {
-      btn.addEventListener("pointerdown", (e) => {
-        e.stopPropagation();
-      });
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        e.preventDefault();
-        this._linkPackages(btn.dataset.suggestLink, btn.dataset.suggestTo);
-      });
-    });
-
-    // Bind inline action bar events
-    if (this._activeUid && this._activeMode === "menu") {
-      const uid = this._activeUid;
-      const pkg = rowByUid.get(uid);
-      const renameBtn = this.shadowRoot.querySelector("[data-menu-rename]");
-      const linkBtn = this.shadowRoot.querySelector("[data-menu-link]");
-      const cancelBtn = this.shadowRoot.querySelector("[data-menu-cancel]");
-      if (renameBtn && pkg) renameBtn.addEventListener("click", () => this._openRename(uid, pkg.name));
-      if (linkBtn) linkBtn.addEventListener("click", () => this._openLinkPicker(uid));
-      if (cancelBtn) cancelBtn.addEventListener("click", () => this._closeRowMode());
-    }
-
-    // Bind inline link picker events
-    if (this._activeUid && this._activeMode === "link") {
-      this.shadowRoot.querySelectorAll("[data-link-to]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          this._linkPackages(btn.dataset.linkFrom, btn.dataset.linkTo);
-        });
-      });
-      const cancelBtn = this.shadowRoot.querySelector("[data-link-cancel]");
-      if (cancelBtn) cancelBtn.addEventListener("click", () => this._closeRowMode());
-    }
-
-    // Bind inline rename events
-    const renameInput = this.shadowRoot.querySelector(".rename-input");
-    if (renameInput && this._activeUid && this._activeMode === "rename") {
-      const editUid = this._activeUid;
-      renameInput.addEventListener("input", () => {
-        this._editDraft = renameInput.value;
-      });
-      renameInput.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          this._saveRename(editUid);
-        } else if (e.key === "Escape") {
-          e.preventDefault();
-          e.stopPropagation();
-          this._closeRowMode();
-        }
-      });
-      const saveBtn = this.shadowRoot.querySelector("[data-rename-save]");
-      const cancelBtn = this.shadowRoot.querySelector("[data-rename-cancel]");
-      if (saveBtn) saveBtn.addEventListener("click", () => this._saveRename(editUid));
-      if (cancelBtn) cancelBtn.addEventListener("click", () => this._closeRowMode());
-
-      if (restoreFocus && !renameInput.disabled) {
-        renameInput.focus();
-        try {
-          if (selStart !== null && selEnd !== null) {
-            renameInput.setSelectionRange(selStart, selEnd);
-          } else {
-            const len = renameInput.value.length;
-            renameInput.setSelectionRange(len, len);
-          }
-        } catch (e) {}
-      }
-    }
-  }
+const out = {};
+if (!desc || typeof desc !== "string") return out;
+const lines = desc.split(/\r?\n/);
+for (const rawLine of lines) {
+const line = rawLine.trim();
+if (!line) continue;
+const m = /^([A-Za-z][A-Za-z0-9 _-]*?)\s*:\s*(.*)$/.exec(line);
+if (!m) continue;
+const key = m[1].trim().toLowerCase();
+if (!KNOWN_KEYS.has(key)) continue;
+out[key] = m[2].trim();
 }
-
+return out;
+};
+const parseLive = (val) => {
+const s = String(val ?? "").trim().toLowerCase();
+if (!s) return false;
+return !/^(?:no|false|0|off|none)$/i.test(s);
+};
+const parseSuggest = (raw) => {
+if (!raw || typeof raw !== "string") return null;
+const idx = raw.indexOf("|");
+if (idx === -1) return null;
+const uid = raw.slice(0, idx).trim();
+const name = raw.slice(idx + 1).trim();
+if (!uid || !name) return null;
+return { uid, name };
+};
+const parseLocalDate = (raw) => {
+if (!raw || typeof raw !== "string") return null;
+const s = raw.trim();
+if (!s) return null;
+const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+if (dateOnly) {
+const y = Number(dateOnly[1]);
+const m = Number(dateOnly[2]);
+const d = Number(dateOnly[3]);
+const dt = new Date(y, m - 1, d);
+if (dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d) return dt;
+return null;
+}
+const spaceDt = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/.exec(s);
+if (spaceDt) {
+const y = Number(spaceDt[1]);
+const m = Number(spaceDt[2]);
+const d = Number(spaceDt[3]);
+const dt = new Date(y, m - 1, d);
+if (dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d) return dt;
+return null;
+}
+const dt = new Date(s);
+if (isNaN(dt.getTime())) return null;
+return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+};
+const localToday = () => {
+const now = new Date();
+return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+};
+const dayDiff = (fromDate, toDate) => {
+const a = Date.UTC(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
+const b = Date.UTC(toDate.getFullYear(), toDate.getMonth(), toDate.getDate());
+return Math.round((b - a) / DAY_MS);
+};
+const normalizeStatus = (raw) => {
+const s = String(raw || "").trim();
+if (!s) return { key: "ordered", label: "Ordered", cls: "status-ordered" };
+if (/\bdelivered\b/i.test(s)) {
+return { key: "delivered", label: "Delivered", cls: "status-delivered" };
+}
+if (/\bout\s+for\s+delivery\b/i.test(s)) {
+return { key: "out_for_delivery", label: "Out for Delivery", cls: "status-out" };
+}
+if (/\b(?:exception|problem|delay(?:ed|s)?|failed|undeliverable|return(?:ed|ing|s)?|held|lost|damaged)\b/i.test(s)) {
+return { key: "problem", label: "Problem", cls: "status-problem" };
+}
+if (/\b(?:shipped|in\s+transit|transit|label|picked\s+up|accepted|departed|arrived)\b/i.test(s)) {
+return { key: "shipped", label: "Shipped", cls: "status-shipped" };
+}
+return { key: "ordered", label: "Ordered", cls: "status-ordered" };
+};
+const inferCarrier = (carrierRaw, trackingRaw) => {
+const c = String(carrierRaw || "").trim();
+if (c) {
+if (/\busps\b|u\.?s\.?\s*postal/i.test(c)) return "usps";
+if (/\bups\b|united\s+parcel/i.test(c)) return "ups";
+if (/fed\s*ex|federal\s+express/i.test(c)) return "fedex";
+if (/\bdhl\b/i.test(c)) return "dhl";
+if (/amazon|amzl/i.test(c)) return "amazon";
+}
+const compact = String(trackingRaw || "").replace(/[\s-]+/g, "");
+if (compact) {
+if (/^1Z[0-9A-Z]+$/i.test(compact)) return "ups";
+if (/^(?:92|93|94|95)\d{18,22}$/.test(compact)) return "usps";
+if (/^(?:\d{12}|\d{15})$/.test(compact)) return "fedex";
+}
+return "";
+};
+const trackingUrlFor = (meta) => {
+const tracking = String(meta.tracking || "").trim();
+const order = String(meta.order || "").trim();
+const carrier = inferCarrier(meta.carrier, tracking);
+if (tracking) {
+const enc = encodeURIComponent(tracking);
+if (carrier === "usps") return `https://tools.usps.com/go/TrackConfirmAction?tLabels=${enc}`;
+if (carrier === "ups") return `https://www.ups.com/track?tracknum=${enc}`;
+if (carrier === "fedex") return `https://www.fedex.com/fedextrack/?trknbr=${enc}`;
+if (carrier === "dhl") return `https://www.dhl.com/us-en/home/tracking/tracking-express.html?submit=1&tracking-id=${enc}`;
+}
+const isAmazon = carrier === "amazon" || /amazon/i.test(String(meta.seller || ""));
+if (isAmazon && order) {
+return `https://www.amazon.com/gp/your-account/order-details?orderID=${encodeURIComponent(order)}`;
+}
+return null;
+};
+const carrierChipText = (meta) => {
+const carrier = String(meta.carrier || "").trim();
+const seller = String(meta.seller || "").trim();
+const shipper = String(meta.shipper || "").trim();
+const base = carrier || seller;
+const tracking = String(meta.tracking || "").trim();
+const last4 = tracking ? tracking.slice(-4) : "";
+let main = "";
+if (base && last4) main = `${base} ···${last4}`;
+else if (base) main = base;
+else if (last4) main = `···${last4}`;
+if (!seller && shipper) {
+return main ? `${main} · from ${shipper}` : `from ${shipper}`;
+}
+return main;
+};
+const linkTargetSub = (meta, carrierChip) => {
+const seller = String(meta.seller || "").trim();
+const carrier = String(meta.carrier || "").trim();
+if (seller && carrier) {
+return carrierChip ? `${seller} · ${carrierChip}` : `${seller} · ${carrier}`;
+}
+return carrierChip || seller || "";
+};
+const dayChipFor = (etaDate, today, isDelivered) => {
+if (!etaDate) return null;
+const diff = dayDiff(today, etaDate);
+if (diff < 0) {
+if (!isDelivered) return { label: `Late · ${DAYS[etaDate.getDay()]}`, late: true };
+return { label: `${MONTHS[etaDate.getMonth()]} ${etaDate.getDate()}`, late: false };
+}
+if (diff === 0) return { label: "Today", late: false };
+if (diff === 1) return { label: "Tomorrow", late: false };
+if (diff <= 6) return { label: DAYS[etaDate.getDay()], late: false };
+return { label: `${MONTHS[etaDate.getMonth()]} ${etaDate.getDate()}`, late: false };
+};
+class PackagesCard extends HTMLElement {
+setConfig(config) {
+const prevEntity = this._entity();
+this._config = config || {};
+if (this._hass) {
+if (prevEntity !== this._entity()) {
+this._unsubscribe();
+this._lastStateSig = this._stateSig(this._hass);
+this._items = [];
+this._activeUid = null;
+this._activeMode = null;
+this._editOriginal = "";
+this._editDraft = "";
+this._savingUid = null;
+this._linkingUid = null;
+this._suppressClickUid = null;
+this._subscribe();
+this._loadItems();
+}
+this._render();
+}
+}
+getCardSize() {
+return Math.max(2, Math.min(8, (this._visibleCount || 0) + 1));
+}
+_entity() {
+return (this._config && this._config.entity) || DEFAULT_ENTITY;
+}
+_title() {
+return (this._config && typeof this._config.title === "string") ? this._config.title.trim() : "";
+}
+_stateSig(hass) {
+const st = hass && hass.states && hass.states[this._entity()];
+if (!st) return "";
+return `${st.state ?? ""}|${st.last_updated ?? ""}|${st.last_changed ?? ""}`;
+}
+set hass(hass) {
+const first = !this._hass;
+this._hass = hass;
+const sig = this._stateSig(hass);
+if (first) {
+this._lastStateSig = sig;
+this._init();
+} else if (sig !== this._lastStateSig) {
+this._lastStateSig = sig;
+this._loadItems();
+}
+}
+connectedCallback() {
+this._bindDocKey();
+if (this._hass && !this._sub) this._subscribe();
+}
+disconnectedCallback() {
+this._unsubscribe();
+this._clearLongPress();
+this._unbindDocKey();
+}
+_bindDocKey() {
+if (this._docKeyBound || !this._onKeyDown) return;
+const doc = this.ownerDocument || document;
+if (doc && typeof doc.addEventListener === "function") {
+doc.addEventListener("keydown", this._onKeyDown);
+this._docKeyBound = true;
+}
+}
+_unbindDocKey() {
+if (!this._docKeyBound || !this._onKeyDown) return;
+const doc = this.ownerDocument || document;
+if (doc && typeof doc.removeEventListener === "function") {
+doc.removeEventListener("keydown", this._onKeyDown);
+}
+this._docKeyBound = false;
+}
+_init() {
+this._items = [];
+this._visibleCount = 0;
+this._loadSeq = 0;
+this._sub = null;
+this._subToken = null;
+this._activeUid = null;
+this._activeMode = null;
+this._editOriginal = "";
+this._editDraft = "";
+this._savingUid = null;
+this._linkingUid = null;
+this._focusRename = false;
+this._lpTimer = null;
+this._lp = null;
+this._suppressClickUid = null;
+this._docKeyBound = false;
+this._onKeyDown = (e) => {
+if (e.key === "Escape" && this._activeUid && !this._savingUid && !this._linkingUid) {
+e.preventDefault();
+this._closeRowMode();
+}
+};
+if (!this.shadowRoot) {
+this.attachShadow({ mode: "open" });
+this.shadowRoot.addEventListener("keydown", this._onKeyDown);
+}
+if (this.isConnected) this._bindDocKey();
+this._render();
+this._loadItems();
+this._subscribe();
+}
+async _loadItems() {
+const conn = this._hass && this._hass.connection;
+if (!conn || typeof conn.sendMessagePromise !== "function") return;
+const seq = ++this._loadSeq;
+const entityId = this._entity();
+try {
+const res = await conn.sendMessagePromise({ type: "todo/item/list", entity_id: entityId });
+if (seq !== this._loadSeq || entityId !== this._entity()) return;
+this._items = (res && Array.isArray(res.items)) ? res.items : [];
+this._render();
+} catch (e) {
+}
+}
+_subscribe() {
+const conn = this._hass && this._hass.connection;
+if (!conn || typeof conn.subscribeMessage !== "function" || this._sub) return;
+const token = {};
+this._subToken = token;
+const entityId = this._entity();
+this._sub = conn.subscribeMessage(
+(msg) => {
+if (this._subToken !== token || entityId !== this._entity()) return;
+this._loadSeq++;
+this._items = (msg && Array.isArray(msg.items)) ? msg.items : [];
+this._render();
+},
+{ type: "todo/item/subscribe", entity_id: entityId }
+);
+}
+_unsubscribe() {
+this._subToken = null;
+const sub = this._sub;
+this._sub = null;
+if (sub) {
+Promise.resolve(sub)
+.then((unsub) => { if (typeof unsub === "function") unsub(); })
+.catch(() => {});
+}
+}
+_toast(message) {
+this.dispatchEvent(
+new CustomEvent("hass-notification", {
+detail: { message, duration: 4000 },
+bubbles: true,
+composed: true,
+})
+);
+}
+_clearLongPress() {
+if (this._lpTimer) {
+clearTimeout(this._lpTimer);
+this._lpTimer = null;
+}
+this._lp = null;
+}
+_openMenu(uid) {
+this._activeUid = uid;
+this._activeMode = "menu";
+this._editOriginal = "";
+this._editDraft = "";
+this._savingUid = null;
+this._focusRename = false;
+this._render();
+}
+_openRename(uid, currentName) {
+this._activeUid = uid;
+this._activeMode = "rename";
+this._editOriginal = String(currentName ?? "");
+this._editDraft = String(currentName ?? "");
+this._savingUid = null;
+this._focusRename = true;
+this._render();
+}
+_openLinkPicker(uid) {
+this._activeUid = uid;
+this._activeMode = "link";
+this._editOriginal = "";
+this._editDraft = "";
+this._savingUid = null;
+this._focusRename = false;
+this._render();
+}
+_closeRowMode() {
+if (!this._activeUid && !this._activeMode) return;
+this._activeUid = null;
+this._activeMode = null;
+this._editOriginal = "";
+this._editDraft = "";
+this._savingUid = null;
+this._suppressClickUid = null;
+this._focusRename = false;
+this._render();
+}
+async _saveRename(uid) {
+if (this._savingUid) return;
+const input = this.shadowRoot && this.shadowRoot.querySelector(".rename-input");
+const raw = input ? input.value : this._editDraft;
+const nextName = String(raw ?? "").trim();
+if (!nextName) {
+this._toast("Name can't be empty");
+return;
+}
+if (nextName === this._editOriginal.trim()) {
+this._closeRowMode();
+return;
+}
+this._savingUid = uid;
+this._editDraft = nextName;
+this._render();
+try {
+await this._hass.callService("todo", "update_item", {
+entity_id: this._entity(),
+item: uid,
+rename: nextName,
+});
+this._items = (this._items || []).map((it) =>
+it && String(it.uid || it.summary || "") === uid ? { ...it, summary: nextName } : it
+);
+this._toast(`✓ Renamed to ${nextName}`);
+this._closeRowMode();
+} catch (e) {
+this._savingUid = null;
+const err = (e && e.message) ? e.message : String(e || "Unknown error");
+this._toast(`⚠️ Couldn't rename: ${err}`);
+this._render();
+}
+}
+async _linkPackages(fromUid, toUid) {
+if (this._linkingUid || !fromUid || !toUid) return;
+const conn = this._hass && this._hass.connection;
+if (!conn || typeof conn.sendMessagePromise !== "function") {
+this._toast("⚠️ Couldn't link: No connection");
+return;
+}
+this._linkingUid = fromUid;
+this._render();
+try {
+const res = await conn.sendMessagePromise({
+type: "call_service",
+domain: "script",
+service: "package_link",
+service_data: { from_uid: fromUid, to_uid: toUid },
+return_response: true,
+});
+const out = (res && typeof res === "object" && "response" in res) ? res.response : res;
+if (!out || out.ok !== true) {
+const err = (out && out.error) || "Unknown error";
+this._linkingUid = null;
+this._toast(`⚠️ Couldn't link: ${err}`);
+this._render();
+return;
+}
+this._linkingUid = null;
+this._items = (this._items || []).filter(
+(it) => !it || String(it.uid || it.summary || "") !== fromUid
+);
+const summary = out.summary || "Linked packages";
+this._toast(`✓ ${summary}`);
+if (this._activeUid === fromUid) {
+this._closeRowMode();
+} else {
+this._render();
+}
+} catch (e) {
+this._linkingUid = null;
+const err = (e && e.message) ? e.message : String(e || "Unknown error");
+this._toast(`⚠️ Couldn't link: ${err}`);
+this._render();
+}
+}
+_buildRows() {
+const today = localToday();
+const rows = [];
+for (const item of this._items || []) {
+if (!item || typeof item !== "object") continue;
+const isCompleted = item.status === "completed";
+const isActive = item.status === "needs_action";
+if (!isCompleted && !isActive) continue;
+const meta = parseDescription(item.description);
+let deliveredToday = false;
+if (isCompleted) {
+const doneDate = parseLocalDate(meta.updated) || parseLocalDate(item.completed);
+if (!doneDate || dayDiff(today, doneDate) !== 0) continue;
+deliveredToday = true;
+}
+const norm = normalizeStatus(meta.status);
+const status = deliveredToday
+? { key: "delivered_today", label: "Delivered Today", cls: "status-delivered-today" }
+: norm;
+const isDelivered = deliveredToday || norm.key === "delivered";
+const etaDate = parseLocalDate(meta.eta) || parseLocalDate(item.due);
+const uid = String(item.uid || item.summary || "");
+const name = String(item.summary || "");
+const carrierChip = carrierChipText(meta);
+rows.push({
+uid,
+name,
+deliveredToday,
+statusKey: status.key,
+statusLabel: status.label,
+statusCls: status.cls,
+carrierChip,
+linkSub: linkTargetSub(meta, carrierChip),
+dayChip: dayChipFor(etaDate, today, isDelivered),
+etaMs: etaDate ? etaDate.getTime() : Infinity,
+live: parseLive(meta.live),
+url: trackingUrlFor(meta),
+suggest: parseSuggest(meta.suggest),
+});
+}
+const openUids = new Set(rows.filter((r) => !r.deliveredToday).map((r) => r.uid));
+for (const r of rows) {
+r.matchedSuggest = (
+!r.deliveredToday &&
+/^unknown/i.test(r.name.trim()) &&
+r.suggest &&
+r.suggest.uid !== r.uid &&
+openUids.has(r.suggest.uid)
+) ? r.suggest : null;
+}
+rows.sort((a, b) => {
+const delDiff = (a.deliveredToday ? 1 : 0) - (b.deliveredToday ? 1 : 0);
+if (delDiff !== 0) return delDiff;
+const outDiff = (a.statusKey === "out_for_delivery" ? 0 : 1) - (b.statusKey === "out_for_delivery" ? 0 : 1);
+if (outDiff !== 0) return outDiff;
+const liveDiff = (a.live ? 0 : 1) - (b.live ? 0 : 1);
+if (liveDiff !== 0) return liveDiff;
+if (a.etaMs !== b.etaMs) return a.etaMs - b.etaMs;
+return a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
+});
+return rows;
+}
+_render() {
+if (!this.shadowRoot) return;
+const prevInput = this.shadowRoot.querySelector(".rename-input");
+let restoreFocus = this._focusRename;
+let selStart = null;
+let selEnd = null;
+if (prevInput && this._activeUid && this._activeMode === "rename") {
+this._editDraft = prevInput.value;
+if (this.shadowRoot.activeElement === prevInput) {
+restoreFocus = true;
+try {
+selStart = prevInput.selectionStart;
+selEnd = prevInput.selectionEnd;
+} catch (e) {}
+}
+}
+this._focusRename = false;
+const rows = this._buildRows();
+this._visibleCount = rows.length;
+const openRows = rows.filter((r) => !r.deliveredToday);
+const activeCount = openRows.length;
+const rowByUid = new Map(rows.map((r) => [r.uid, r]));
+const title = this._title();
+const headHtml = title
+? `<div class="card-head"><h2 class="card-title">${esc(title)}</h2>${activeCount > 0 ? `<span class="count-chip">${activeCount} on the way</span>` : ""}</div>`
+: "";
+let bodyHtml = "";
+if (!rows.length) {
+bodyHtml = `<div class="empty"><ha-icon class="empty-icon" icon="mdi:package-variant"></ha-icon><span>No Packages on the Way</span></div>`;
+} else {
+bodyHtml = `<div class="pkg-list">${rows.map((r) => {
+if (this._activeUid === r.uid && this._activeMode === "rename") {
+const saving = this._savingUid === r.uid;
+return `<div class="pkg-rename" data-uid="${esc(r.uid)}"><input class="rename-input" type="text" value="${esc(this._editDraft)}" aria-label="Rename Package" ${saving ? "disabled" : ""}><div class="rename-actions"><button class="rename-btn save" type="button" data-rename-save="${esc(r.uid)}" ${saving ? "disabled" : ""}>Save</button><button class="rename-btn cancel" type="button" data-rename-cancel="${esc(r.uid)}" ${saving ? "disabled" : ""}>Cancel</button></div></div>`;
+}
+if (this._activeUid === r.uid && this._activeMode === "menu") {
+return `<div class="pkg-menu" data-uid="${esc(r.uid)}"><span class="pkg-name">${esc(r.name)}</span><div class="menu-actions"><button class="menu-btn primary" type="button" data-menu-rename="${esc(r.uid)}">Rename</button><button class="menu-btn" type="button" data-menu-link="${esc(r.uid)}">Link To…</button><button class="menu-btn cancel" type="button" data-menu-cancel="${esc(r.uid)}">Cancel</button></div></div>`;
+}
+if (this._activeUid === r.uid && this._activeMode === "link") {
+const targets = openRows.filter((t) => t.uid !== r.uid);
+const linking = this._linkingUid === r.uid;
+const targetsHtml = targets.length
+? targets.map((t) =>
+`<button class="link-opt-btn" type="button" data-link-from="${esc(r.uid)}" data-link-to="${esc(t.uid)}" ${linking ? "disabled" : ""}><span class="link-opt-name">${esc(t.name)}</span>${t.linkSub ? `<span class="link-opt-sub">${esc(t.linkSub)}</span>` : ""}</button>`
+).join("")
+: `<div class="link-empty">No other open packages to link.</div>`;
+return `<div class="pkg-link-picker" data-uid="${esc(r.uid)}"><div class="link-picker-head">Link “${esc(r.name)}” To</div><div class="link-opt-list">${targetsHtml}</div><div class="link-picker-actions"><button class="menu-btn cancel" type="button" data-link-cancel="${esc(r.uid)}" ${linking ? "disabled" : ""}>Cancel</button></div></div>`;
+}
+const chips = [
+`<span class="chip status-chip ${r.statusCls}">${esc(r.statusLabel)}</span>`,
+];
+if (r.carrierChip) {
+chips.push(`<span class="chip carrier-chip">${esc(r.carrierChip)}</span>`);
+}
+if (r.dayChip) {
+chips.push(`<span class="chip day-chip${r.dayChip.late ? " late" : ""}">${esc(r.dayChip.label)}</span>`);
+}
+if (r.live) {
+chips.push(`<span class="chip badge-live">LIVE</span>`);
+}
+const cls = [
+"pkg-row",
+r.url ? "has-link" : "no-link",
+r.deliveredToday ? "delivered-today" : "",
+].filter(Boolean).join(" ");
+const rowHtml = `<button type="button" class="${cls}" data-uid="${esc(r.uid)}"><span class="pkg-name">${esc(r.name)}</span><span class="pkg-chips">${chips.join("")}</span></button>`;
+if (r.matchedSuggest) {
+const linking = this._linkingUid === r.uid;
+return `<div class="pkg-item has-suggest" data-item-uid="${esc(r.uid)}">${rowHtml}<div class="pkg-suggest" data-suggest-for="${esc(r.uid)}"><span class="suggest-text">Maybe: ${esc(r.matchedSuggest.name)}?</span><button type="button" class="suggest-link-btn" data-suggest-link="${esc(r.uid)}" data-suggest-to="${esc(r.matchedSuggest.uid)}" ${linking ? "disabled" : ""}>Link</button></div></div>`;
+}
+return rowHtml;
+}).join("")}</div>`;
+}
+this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card>${headHtml}${bodyHtml}</ha-card>`;
+this.shadowRoot.querySelectorAll(".pkg-row").forEach((btn) => {
+const uid = btn.dataset.uid;
+const pkg = rowByUid.get(uid);
+if (!pkg) return;
+btn.addEventListener("pointerdown", (e) => {
+if (typeof e.button === "number" && e.button !== 0) return;
+this._clearLongPress();
+const x = typeof e.clientX === "number" ? e.clientX : 0;
+const y = typeof e.clientY === "number" ? e.clientY : 0;
+this._lp = { uid, x, y };
+this._lpTimer = setTimeout(() => {
+this._lpTimer = null;
+if (!this._lp || this._lp.uid !== uid) return;
+this._lp = null;
+this._suppressClickUid = uid;
+this._openMenu(uid);
+}, LONG_PRESS_MS);
+});
+btn.addEventListener("pointermove", (e) => {
+if (!this._lpTimer || !this._lp || this._lp.uid !== uid) return;
+const x = typeof e.clientX === "number" ? e.clientX : 0;
+const y = typeof e.clientY === "number" ? e.clientY : 0;
+if (Math.hypot(x - this._lp.x, y - this._lp.y) > MOVE_TOLERANCE_PX) {
+this._clearLongPress();
+}
+});
+const cancelPress = () => this._clearLongPress();
+btn.addEventListener("pointerup", cancelPress);
+btn.addEventListener("pointercancel", cancelPress);
+btn.addEventListener("pointerleave", cancelPress);
+btn.addEventListener("contextmenu", (e) => {
+e.preventDefault();
+this._clearLongPress();
+this._suppressClickUid = uid;
+this._openMenu(uid);
+});
+btn.addEventListener("click", (e) => {
+if (this._suppressClickUid === uid) {
+this._suppressClickUid = null;
+e.preventDefault();
+return;
+}
+this._suppressClickUid = null;
+if (this._activeUid === uid) return;
+if (pkg.url) {
+window.open(pkg.url, "_blank", "noopener");
+} else {
+this._toast("No Tracking Link for This Package");
+}
+});
+});
+this.shadowRoot.querySelectorAll("[data-suggest-link]").forEach((btn) => {
+btn.addEventListener("pointerdown", (e) => {
+e.stopPropagation();
+});
+btn.addEventListener("click", (e) => {
+e.stopPropagation();
+e.preventDefault();
+this._linkPackages(btn.dataset.suggestLink, btn.dataset.suggestTo);
+});
+});
+if (this._activeUid && this._activeMode === "menu") {
+const uid = this._activeUid;
+const pkg = rowByUid.get(uid);
+const renameBtn = this.shadowRoot.querySelector("[data-menu-rename]");
+const linkBtn = this.shadowRoot.querySelector("[data-menu-link]");
+const cancelBtn = this.shadowRoot.querySelector("[data-menu-cancel]");
+if (renameBtn && pkg) renameBtn.addEventListener("click", () => this._openRename(uid, pkg.name));
+if (linkBtn) linkBtn.addEventListener("click", () => this._openLinkPicker(uid));
+if (cancelBtn) cancelBtn.addEventListener("click", () => this._closeRowMode());
+}
+if (this._activeUid && this._activeMode === "link") {
+this.shadowRoot.querySelectorAll("[data-link-to]").forEach((btn) => {
+btn.addEventListener("click", () => {
+this._linkPackages(btn.dataset.linkFrom, btn.dataset.linkTo);
+});
+});
+const cancelBtn = this.shadowRoot.querySelector("[data-link-cancel]");
+if (cancelBtn) cancelBtn.addEventListener("click", () => this._closeRowMode());
+}
+const renameInput = this.shadowRoot.querySelector(".rename-input");
+if (renameInput && this._activeUid && this._activeMode === "rename") {
+const editUid = this._activeUid;
+renameInput.addEventListener("input", () => {
+this._editDraft = renameInput.value;
+});
+renameInput.addEventListener("keydown", (e) => {
+if (e.key === "Enter") {
+e.preventDefault();
+this._saveRename(editUid);
+} else if (e.key === "Escape") {
+e.preventDefault();
+e.stopPropagation();
+this._closeRowMode();
+}
+});
+const saveBtn = this.shadowRoot.querySelector("[data-rename-save]");
+const cancelBtn = this.shadowRoot.querySelector("[data-rename-cancel]");
+if (saveBtn) saveBtn.addEventListener("click", () => this._saveRename(editUid));
+if (cancelBtn) cancelBtn.addEventListener("click", () => this._closeRowMode());
+if (restoreFocus && !renameInput.disabled) {
+renameInput.focus();
+try {
+if (selStart !== null && selEnd !== null) {
+renameInput.setSelectionRange(selStart, selEnd);
+} else {
+const len = renameInput.value.length;
+renameInput.setSelectionRange(len, len);
+}
+} catch (e) {}
+}
+}
+}
+}
 const STYLE = `
 :host {
-  display: block;
-  box-sizing: border-box;
+display: block;
+box-sizing: border-box;
 }
 ha-card {
-  display: block;
-  background: var(--ha-card-background, var(--card-background-color, #fff));
-  color: var(--primary-text-color, #212121);
-  border-radius: var(--ha-card-border-radius, 12px);
-  padding: 12px 14px;
-  box-sizing: border-box;
+display: block;
+background: var(--ha-card-background, var(--card-background-color, #fff));
+color: var(--primary-text-color, #212121);
+border-radius: var(--ha-card-border-radius, 12px);
+padding: 12px 14px;
+box-sizing: border-box;
 }
 .card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 10px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+margin-bottom: 10px;
 }
 .card-title {
-  margin: 0;
-  font-size: 1em;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--primary-text-color, #212121);
+margin: 0;
+font-size: 1em;
+font-weight: 700;
+line-height: 1.3;
+color: var(--primary-text-color, #212121);
 }
 .count-chip {
-  display: inline-flex;
-  align-items: center;
-  font-size: 0.78em;
-  font-weight: 600;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: var(--secondary-background-color, #f5f5f5);
-  color: var(--secondary-text-color, #727272);
-  border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
-  white-space: nowrap;
+display: inline-flex;
+align-items: center;
+font-size: 0.78em;
+font-weight: 600;
+padding: 2px 9px;
+border-radius: 999px;
+background: var(--secondary-background-color, #f5f5f5);
+color: var(--secondary-text-color, #727272);
+border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
+white-space: nowrap;
 }
 .pkg-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+display: flex;
+flex-direction: column;
+gap: 6px;
 }
 .pkg-row {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 5px;
-  width: 100%;
-  min-height: 44px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
-  background: var(--secondary-background-color, #f5f5f5);
-  color: var(--primary-text-color, #212121);
-  font: inherit;
-  text-align: left;
-  box-sizing: border-box;
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: manipulation;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+gap: 5px;
+width: 100%;
+min-height: 44px;
+padding: 10px 12px;
+border-radius: 10px;
+border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
+background: var(--secondary-background-color, #f5f5f5);
+color: var(--primary-text-color, #212121);
+font: inherit;
+text-align: left;
+box-sizing: border-box;
+user-select: none;
+-webkit-user-select: none;
+touch-action: manipulation;
+transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 .pkg-row.has-link {
-  cursor: pointer;
+cursor: pointer;
 }
 .pkg-row.has-link:hover {
-  border-color: var(--primary-color, #03a9f4);
+border-color: var(--primary-color, #03a9f4);
 }
 .pkg-row.no-link {
-  cursor: default;
+cursor: default;
 }
 .pkg-row.delivered-today {
-  opacity: 0.65;
-  background: transparent;
+opacity: 0.65;
+background: transparent;
 }
 .pkg-row:focus-visible {
-  outline: 2px solid var(--primary-color, #03a9f4);
-  outline-offset: 2px;
+outline: 2px solid var(--primary-color, #03a9f4);
+outline-offset: 2px;
 }
 .pkg-name {
-  display: block;
-  width: 100%;
-  font-size: 0.94em;
-  font-weight: 700;
-  line-height: 1.3;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--primary-text-color, #212121);
+display: block;
+width: 100%;
+font-size: 0.94em;
+font-weight: 700;
+line-height: 1.3;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+color: var(--primary-text-color, #212121);
 }
 .pkg-row.delivered-today .pkg-name {
-  color: var(--secondary-text-color, #727272);
+color: var(--secondary-text-color, #727272);
 }
 .pkg-chips {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 5px;
-  width: 100%;
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 5px;
+width: 100%;
 }
 .chip {
-  display: inline-flex;
-  align-items: center;
-  font-size: 0.76em;
-  font-weight: 600;
-  line-height: 1.25;
-  padding: 2px 8px;
-  border-radius: 999px;
-  white-space: nowrap;
-  border: 1px solid transparent;
+display: inline-flex;
+align-items: center;
+font-size: 0.76em;
+font-weight: 600;
+line-height: 1.25;
+padding: 2px 8px;
+border-radius: 999px;
+white-space: nowrap;
+border: 1px solid transparent;
 }
 .chip.status-ordered {
-  border-color: var(--divider-color, rgba(0, 0, 0, 0.12));
-  background: var(--ha-card-background, var(--card-background-color, #fff));
-  color: var(--secondary-text-color, #727272);
+border-color: var(--divider-color, rgba(0, 0, 0, 0.12));
+background: var(--ha-card-background, var(--card-background-color, #fff));
+color: var(--secondary-text-color, #727272);
 }
 .chip.status-shipped {
-  border-color: var(--primary-color, #03a9f4);
-  background: var(--ha-card-background, var(--card-background-color, #fff));
-  color: var(--primary-color, #03a9f4);
+border-color: var(--primary-color, #03a9f4);
+background: var(--ha-card-background, var(--card-background-color, #fff));
+color: var(--primary-color, #03a9f4);
 }
 .chip.status-out {
-  background: var(--success-color, #2e7d32);
-  border-color: var(--success-color, #2e7d32);
-  color: #fff;
+background: var(--success-color, #2e7d32);
+border-color: var(--success-color, #2e7d32);
+color: #fff;
 }
 .chip.status-problem {
-  background: var(--error-color, #db4437);
-  border-color: var(--error-color, #db4437);
-  color: #fff;
+background: var(--error-color, #db4437);
+border-color: var(--error-color, #db4437);
+color: #fff;
 }
 .chip.status-delivered,
 .chip.status-delivered-today {
-  border-color: var(--divider-color, rgba(0, 0, 0, 0.12));
-  background: transparent;
-  color: var(--secondary-text-color, #727272);
+border-color: var(--divider-color, rgba(0, 0, 0, 0.12));
+background: transparent;
+color: var(--secondary-text-color, #727272);
 }
 .chip.carrier-chip {
-  border-color: var(--divider-color, rgba(0, 0, 0, 0.12));
-  background: var(--ha-card-background, var(--card-background-color, #fff));
-  color: var(--secondary-text-color, #727272);
-  font-weight: 500;
+border-color: var(--divider-color, rgba(0, 0, 0, 0.12));
+background: var(--ha-card-background, var(--card-background-color, #fff));
+color: var(--secondary-text-color, #727272);
+font-weight: 500;
 }
 .chip.day-chip {
-  border-color: var(--divider-color, rgba(0, 0, 0, 0.12));
-  background: var(--ha-card-background, var(--card-background-color, #fff));
-  color: var(--primary-text-color, #212121);
+border-color: var(--divider-color, rgba(0, 0, 0, 0.12));
+background: var(--ha-card-background, var(--card-background-color, #fff));
+color: var(--primary-text-color, #212121);
 }
 .chip.day-chip.late {
-  border-color: var(--warning-color, #f57c00);
-  color: var(--warning-color, #f57c00);
-  font-weight: 700;
+border-color: var(--warning-color, #f57c00);
+color: var(--warning-color, #f57c00);
+font-weight: 700;
 }
 .chip.badge-live {
-  background: var(--error-color, #db4437);
-  border-color: var(--error-color, #db4437);
-  color: #fff;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+background: var(--error-color, #db4437);
+border-color: var(--error-color, #db4437);
+color: #fff;
+font-weight: 700;
+letter-spacing: 0.04em;
 }
 .pkg-rename {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-  min-height: 44px;
-  padding: 8px 10px;
-  border-radius: 10px;
-  border: 1px solid var(--primary-color, #03a9f4);
-  background: var(--secondary-background-color, #f5f5f5);
-  box-sizing: border-box;
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 6px;
+width: 100%;
+min-height: 44px;
+padding: 8px 10px;
+border-radius: 10px;
+border: 1px solid var(--primary-color, #03a9f4);
+background: var(--secondary-background-color, #f5f5f5);
+box-sizing: border-box;
 }
 .rename-input {
-  flex: 1 1 160px;
-  min-width: 0;
-  min-height: 44px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
-  background: var(--ha-card-background, var(--card-background-color, #fff));
-  color: var(--primary-text-color, #212121);
-  font: inherit;
-  box-sizing: border-box;
+flex: 1 1 160px;
+min-width: 0;
+min-height: 44px;
+padding: 8px 10px;
+border-radius: 8px;
+border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
+background: var(--ha-card-background, var(--card-background-color, #fff));
+color: var(--primary-text-color, #212121);
+font: inherit;
+box-sizing: border-box;
 }
 .rename-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex: 0 0 auto;
+display: flex;
+align-items: center;
+gap: 6px;
+flex: 0 0 auto;
 }
 .rename-btn {
-  min-height: 44px;
-  min-width: 44px;
-  padding: 8px 14px;
-  border-radius: 8px;
-  border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
-  background: var(--ha-card-background, var(--card-background-color, #fff));
-  color: var(--primary-text-color, #212121);
-  font: inherit;
-  font-size: 0.88em;
-  font-weight: 600;
-  cursor: pointer;
+min-height: 44px;
+min-width: 44px;
+padding: 8px 14px;
+border-radius: 8px;
+border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
+background: var(--ha-card-background, var(--card-background-color, #fff));
+color: var(--primary-text-color, #212121);
+font: inherit;
+font-size: 0.88em;
+font-weight: 600;
+cursor: pointer;
 }
 .rename-btn.save {
-  background: var(--primary-color, #03a9f4);
-  border-color: var(--primary-color, #03a9f4);
-  color: #fff;
+background: var(--primary-color, #03a9f4);
+border-color: var(--primary-color, #03a9f4);
+color: #fff;
 }
 .rename-btn.cancel {
-  color: var(--secondary-text-color, #727272);
+color: var(--secondary-text-color, #727272);
 }
 .rename-btn:disabled {
-  opacity: 0.5;
-  cursor: default;
+opacity: 0.5;
+cursor: default;
 }
 .pkg-item.has-suggest {
-  display: flex;
-  flex-direction: column;
-  border-radius: 10px;
-  border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
-  background: var(--secondary-background-color, #f5f5f5);
-  overflow: hidden;
-  transition: border-color 0.15s ease;
+display: flex;
+flex-direction: column;
+border-radius: 10px;
+border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
+background: var(--secondary-background-color, #f5f5f5);
+overflow: hidden;
+transition: border-color 0.15s ease;
 }
 .pkg-item.has-suggest .pkg-row {
-  border: none;
-  border-radius: 0;
-  background: transparent;
-  padding-bottom: 6px;
+border: none;
+border-radius: 0;
+background: transparent;
+padding-bottom: 6px;
 }
 .pkg-item.has-suggest .pkg-row.has-link:hover {
-  border-color: transparent;
+border-color: transparent;
 }
 .pkg-suggest {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 4px 10px 8px 12px;
-  border-top: 1px dashed var(--divider-color, rgba(0, 0, 0, 0.12));
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+padding: 4px 10px 8px 12px;
+border-top: 1px dashed var(--divider-color, rgba(0, 0, 0, 0.12));
 }
 .suggest-text {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-size: 0.84em;
-  color: var(--secondary-text-color, #727272);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+flex: 1 1 auto;
+min-width: 0;
+font-size: 0.84em;
+color: var(--secondary-text-color, #727272);
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
 }
 .suggest-link-btn {
-  flex: 0 0 auto;
-  min-height: 44px;
-  min-width: 44px;
-  padding: 8px 14px;
-  border-radius: 8px;
-  border: 1px solid var(--primary-color, #03a9f4);
-  background: var(--primary-color, #03a9f4);
-  color: #fff;
-  font: inherit;
-  font-size: 0.86em;
-  font-weight: 600;
-  cursor: pointer;
-  box-sizing: border-box;
+flex: 0 0 auto;
+min-height: 44px;
+min-width: 44px;
+padding: 8px 14px;
+border-radius: 8px;
+border: 1px solid var(--primary-color, #03a9f4);
+background: var(--primary-color, #03a9f4);
+color: #fff;
+font: inherit;
+font-size: 0.86em;
+font-weight: 600;
+cursor: pointer;
+box-sizing: border-box;
 }
 .suggest-link-btn:disabled {
-  opacity: 0.5;
-  cursor: default;
+opacity: 0.5;
+cursor: default;
 }
 .pkg-menu,
 .pkg-link-picker {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 100%;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--primary-color, #03a9f4);
-  background: var(--secondary-background-color, #f5f5f5);
-  box-sizing: border-box;
+display: flex;
+flex-direction: column;
+gap: 8px;
+width: 100%;
+padding: 10px 12px;
+border-radius: 10px;
+border: 1px solid var(--primary-color, #03a9f4);
+background: var(--secondary-background-color, #f5f5f5);
+box-sizing: border-box;
 }
 .menu-actions,
 .link-picker-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 6px;
 }
 .menu-btn {
-  min-height: 44px;
-  min-width: 44px;
-  padding: 8px 14px;
-  border-radius: 8px;
-  border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
-  background: var(--ha-card-background, var(--card-background-color, #fff));
-  color: var(--primary-text-color, #212121);
-  font: inherit;
-  font-size: 0.88em;
-  font-weight: 600;
-  cursor: pointer;
-  box-sizing: border-box;
+min-height: 44px;
+min-width: 44px;
+padding: 8px 14px;
+border-radius: 8px;
+border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
+background: var(--ha-card-background, var(--card-background-color, #fff));
+color: var(--primary-text-color, #212121);
+font: inherit;
+font-size: 0.88em;
+font-weight: 600;
+cursor: pointer;
+box-sizing: border-box;
 }
 .menu-btn.primary {
-  background: var(--primary-color, #03a9f4);
-  border-color: var(--primary-color, #03a9f4);
-  color: #fff;
+background: var(--primary-color, #03a9f4);
+border-color: var(--primary-color, #03a9f4);
+color: #fff;
 }
 .menu-btn.cancel {
-  color: var(--secondary-text-color, #727272);
+color: var(--secondary-text-color, #727272);
 }
 .menu-btn:disabled {
-  opacity: 0.5;
-  cursor: default;
+opacity: 0.5;
+cursor: default;
 }
 .link-picker-head {
-  font-size: 0.86em;
-  font-weight: 700;
-  color: var(--primary-text-color, #212121);
+font-size: 0.86em;
+font-weight: 700;
+color: var(--primary-text-color, #212121);
 }
 .link-opt-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+display: flex;
+flex-direction: column;
+gap: 6px;
 }
 .link-opt-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 2px;
-  width: 100%;
-  min-height: 44px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
-  background: var(--ha-card-background, var(--card-background-color, #fff));
-  color: var(--primary-text-color, #212121);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  box-sizing: border-box;
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+justify-content: center;
+gap: 2px;
+width: 100%;
+min-height: 44px;
+padding: 8px 12px;
+border-radius: 8px;
+border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
+background: var(--ha-card-background, var(--card-background-color, #fff));
+color: var(--primary-text-color, #212121);
+font: inherit;
+text-align: left;
+cursor: pointer;
+box-sizing: border-box;
 }
 .link-opt-btn:hover:not(:disabled) {
-  border-color: var(--primary-color, #03a9f4);
+border-color: var(--primary-color, #03a9f4);
 }
 .link-opt-btn:disabled {
-  opacity: 0.5;
-  cursor: default;
+opacity: 0.5;
+cursor: default;
 }
 .link-opt-name {
-  display: block;
-  width: 100%;
-  font-size: 0.9em;
-  font-weight: 600;
-  line-height: 1.25;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+display: block;
+width: 100%;
+font-size: 0.9em;
+font-weight: 600;
+line-height: 1.25;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
 }
 .link-opt-sub {
-  display: block;
-  width: 100%;
-  font-size: 0.78em;
-  color: var(--secondary-text-color, #727272);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+display: block;
+width: 100%;
+font-size: 0.78em;
+color: var(--secondary-text-color, #727272);
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
 }
 .link-empty {
-  font-size: 0.86em;
-  color: var(--secondary-text-color, #727272);
-  padding: 4px 0;
+font-size: 0.86em;
+color: var(--secondary-text-color, #727272);
+padding: 4px 0;
 }
 .suggest-link-btn:focus-visible,
 .menu-btn:focus-visible,
 .link-opt-btn:focus-visible {
-  outline: 2px solid var(--primary-color, #03a9f4);
-  outline-offset: 2px;
+outline: 2px solid var(--primary-color, #03a9f4);
+outline-offset: 2px;
 }
 .empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 24px 12px;
-  text-align: center;
-  color: var(--secondary-text-color, #727272);
-  font-size: 0.92em;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 6px;
+padding: 24px 12px;
+text-align: center;
+color: var(--secondary-text-color, #727272);
+font-size: 0.92em;
 }
 .empty-icon {
-  --mdc-icon-size: 28px;
-  opacity: 0.7;
+--mdc-icon-size: 28px;
+opacity: 0.7;
 }
 `;
-
 if (!customElements.get("packages-card")) customElements.define("packages-card", PackagesCard);
 window.customCards = window.customCards || [];
 window.customCards.push({
-  type: "packages-card",
-  name: "Packages",
-  description: "Track incoming packages from a Home Assistant to-do list",
+type: "packages-card",
+name: "Packages",
+description: "Track incoming packages from a Home Assistant to-do list",
 });
 })();
 
-// Budget card for Home Assistant: monthly variable spending against caps.
-// Self-contained custom card reading sensor.budget_* states (display only).
 (() => {
 const PHX_OFFSET_MS = 7 * 3600000;
 const STALE_MS = 36 * 3600000;
 const MONTHS_FULL = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
+"January", "February", "March", "April", "May", "June",
+"July", "August", "September", "October", "November", "December",
 ];
 const MONTHS_SHORT = [
-  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+"Jan", "Feb", "Mar", "Apr", "May", "Jun",
+"Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
-
 const CATEGORIES = [
-  { name: "Groceries", slug: "groceries", icon: "mdi:cart" },
-  { name: "Restaurants", slug: "restaurants", icon: "mdi:silverware-fork-knife" },
-  { name: "Pets", slug: "pets", icon: "mdi:paw" },
-  { name: "Gas", slug: "gas", icon: "mdi:gas-station" },
-  { name: "Household", slug: "household", icon: "mdi:home-variant" },
-  { name: "Medical", slug: "medical", icon: "mdi:medical-bag" },
-  { name: "Auto Maintenance", slug: "auto_maintenance", icon: "mdi:car-wrench" },
-  { name: "Shopping", slug: "shopping", icon: "mdi:shopping" },
-  { name: "Home Improvement", slug: "home_improvement", icon: "mdi:hammer-wrench" },
-  { name: "Entertainment", slug: "entertainment", icon: "mdi:movie-open" },
-  { name: "Personal", slug: "personal", icon: "mdi:account" },
-  { name: "Gifts", slug: "gifts", icon: "mdi:gift" },
-  { name: "Coffee", slug: "coffee", icon: "mdi:coffee" },
-  { name: "Electronics", slug: "electronics", icon: "mdi:laptop" },
-  { name: "Clothing", slug: "clothing", icon: "mdi:tshirt-crew" },
-  { name: "Streaming", slug: "streaming", icon: "mdi:play-box-multiple" },
-  { name: "Child Activities", slug: "child_activities", icon: "mdi:human-child" },
-  { name: "Cash & ATM", slug: "cash_atm", icon: "mdi:cash-multiple" },
-  { name: "Travel", slug: "travel", icon: "mdi:airplane" },
+{ name: "Groceries", slug: "groceries", icon: "mdi:cart" },
+{ name: "Restaurants", slug: "restaurants", icon: "mdi:silverware-fork-knife" },
+{ name: "Pets", slug: "pets", icon: "mdi:paw" },
+{ name: "Gas", slug: "gas", icon: "mdi:gas-station" },
+{ name: "Household", slug: "household", icon: "mdi:home-variant" },
+{ name: "Medical", slug: "medical", icon: "mdi:medical-bag" },
+{ name: "Auto Maintenance", slug: "auto_maintenance", icon: "mdi:car-wrench" },
+{ name: "Shopping", slug: "shopping", icon: "mdi:shopping" },
+{ name: "Home Improvement", slug: "home_improvement", icon: "mdi:hammer-wrench" },
+{ name: "Entertainment", slug: "entertainment", icon: "mdi:movie-open" },
+{ name: "Personal", slug: "personal", icon: "mdi:account" },
+{ name: "Gifts", slug: "gifts", icon: "mdi:gift" },
+{ name: "Coffee", slug: "coffee", icon: "mdi:coffee" },
+{ name: "Electronics", slug: "electronics", icon: "mdi:laptop" },
+{ name: "Clothing", slug: "clothing", icon: "mdi:tshirt-crew" },
+{ name: "Streaming", slug: "streaming", icon: "mdi:play-box-multiple" },
+{ name: "Child Activities", slug: "child_activities", icon: "mdi:human-child" },
+{ name: "Cash & ATM", slug: "cash_atm", icon: "mdi:cash-multiple" },
+{ name: "Travel", slug: "travel", icon: "mdi:airplane" },
 ];
-
 const TOTAL_ENTITY = "sensor.budget_variable_total";
 const SNAPSHOT_ENTITY = "sensor.budget_snapshot";
 const TX_LIST_ENTITY = "todo.budget_snapshot";
 const BRIEF_LIST_ENTITY = "todo.morning_brief";
 const REPLIES_LIST_ENTITY = "todo.brief_replies";
-
 const FALLBACK_CATEGORIES = [
-  "Groceries",
-  "Restaurants & Bars",
-  "Pets",
-  "Gas",
-  "Household",
-  "Medical",
-  "Auto Maintenance",
-  "Shopping",
-  "Home Improvement",
-  "Entertainment & Recreation",
-  "Personal",
-  "Gifts",
-  "Coffee Shops",
-  "Electronics & Tech",
-  "Clothing & Shoes",
-  "Streaming",
-  "Child Activities",
-  "Cash & ATM",
-  "Travel & Vacation",
+"Groceries",
+"Restaurants & Bars",
+"Pets",
+"Gas",
+"Household",
+"Medical",
+"Auto Maintenance",
+"Shopping",
+"Home Improvement",
+"Entertainment & Recreation",
+"Personal",
+"Gifts",
+"Coffee Shops",
+"Electronics & Tech",
+"Clothing & Shoes",
+"Streaming",
+"Child Activities",
+"Cash & ATM",
+"Travel & Vacation",
 ];
-
 const esc = (s) =>
-  String(s ?? "").replace(/[&<>"']/g, (c) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  }[c]));
-
+String(s ?? "").replace(/[&<>"']/g, (c) => ({
+"&": "&amp;",
+"<": "&lt;",
+">": "&gt;",
+'"': "&quot;",
+"'": "&#39;",
+}[c]));
 const fmtMoney = (n) => "$" + Math.round(Math.abs(n)).toLocaleString("en-US");
-
 const fmtCents = (n) => {
-  const rounded = Math.round(n * 100) / 100;
-  const clean = Math.abs(rounded) < 0.005 ? 0 : rounded;
-  const abs = Math.abs(clean).toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-  return clean < 0 ? `+$${abs}` : `$${abs}`;
+const rounded = Math.round(n * 100) / 100;
+const clean = Math.abs(rounded) < 0.005 ? 0 : rounded;
+const abs = Math.abs(clean).toLocaleString("en-US", {
+minimumFractionDigits: 2,
+maximumFractionDigits: 2,
+});
+return clean < 0 ? `+$${abs}` : `$${abs}`;
 };
-
 const formatTxDate = (s) => {
-  const raw = String(s ?? "").trim();
-  const parts = raw.split("-");
-  if (parts.length !== 3) return raw;
-  const m = parseInt(parts[1], 10);
-  const d = parseInt(parts[2], 10);
-  if (!Number.isFinite(m) || m < 1 || m > 12 || !Number.isFinite(d) || d < 1 || d > 31) {
-    return raw;
-  }
-  return `${MONTHS_SHORT[m - 1]} ${d}`;
-};
-
-const parseTxResponse = (res) => {
-  const items = res && Array.isArray(res.items) ? res.items : null;
-  if (!items) return null;
-  const item = items.find(
-    (it) => it && typeof it.summary === "string" && it.summary.trim() === "Transactions"
-  );
-  if (!item || typeof item.description !== "string" || !item.description.trim()) {
-    return null;
-  }
-  let parsed;
-  try {
-    parsed = JSON.parse(item.description);
-  } catch {
-    return null;
-  }
-  if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.tx)) {
-    return null;
-  }
-  const tx = [];
-  for (const row of parsed.tx) {
-    if (!Array.isArray(row) || row.length < 4) continue;
-    const date = typeof row[0] === "string" ? row[0].trim() : "";
-    const merchant = typeof row[1] === "string" ? row[1].trim() : String(row[1] ?? "").trim();
-    const amount = Number(row[2]);
-    const category = typeof row[3] === "string" ? row[3].trim() : "";
-    const id = row.length >= 5 && typeof row[4] === "string" ? row[4].trim() : "";
-    if (!Number.isFinite(amount) || !category) continue;
-    tx.push({ date, merchant, amount, category, catKey: category.toLowerCase(), id });
-  }
-  return {
-    written: typeof parsed.written === "string" ? parsed.written.trim() : "",
-    month: typeof parsed.month === "string" ? parsed.month.trim() : "",
-    tx,
-  };
-};
-
-const parseBriefCategories = (res) => {
-  const items = res && Array.isArray(res.items) ? res.items : null;
-  if (!items) return FALLBACK_CATEGORIES;
-  const item = items.find(
-    (it) => it && typeof it.summary === "string" && it.summary.trim() === "Brief"
-  );
-  if (!item || typeof item.description !== "string" || !item.description.trim()) {
-    return FALLBACK_CATEGORIES;
-  }
-  let parsed;
-  try {
-    parsed = JSON.parse(item.description);
-  } catch {
-    return FALLBACK_CATEGORIES;
-  }
-  if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.categories)) {
-    return FALLBACK_CATEGORIES;
-  }
-  const cats = parsed.categories
-    .filter((c) => typeof c === "string" && c.trim())
-    .map((c) => c.trim());
-  return cats.length ? cats : FALLBACK_CATEGORIES;
-};
-
-const parseQueuedReplies = (res) => {
-  const map = new Map();
-  const items = res && Array.isArray(res.items) ? res.items : null;
-  if (!items) return map;
-  for (const it of items) {
-    if (!it || it.status !== "needs_action") continue;
-    if (typeof it.description !== "string" || !it.description.trim()) continue;
-    let parsed;
-    try {
-      parsed = JSON.parse(it.description);
-    } catch {
-      continue;
-    }
-    if (!parsed || typeof parsed !== "object") continue;
-    const ref = typeof parsed.ref === "string" ? parsed.ref.trim() : "";
-    const kind = typeof parsed.kind === "string" ? parsed.kind.trim() : "";
-    if (!ref) continue;
-    if (kind === "recat" || kind === "ask_ok") {
-      const val = parsed.value != null ? String(parsed.value).trim() : "";
-      if (val) map.set(ref, `→ ${val}`);
-    } else if (kind === "note") {
-      map.set(ref, "→ Described");
-    }
-  }
-  return map;
-};
-
-const colorFor = (pct) => (pct > 100 ? "var(--bad)" : pct >= 85 ? "var(--warn)" : "var(--good)");
-
-const isAvail = (st) => {
-  if (!st || st.state === undefined || st.state === null) return false;
-  const s = String(st.state).trim().toLowerCase();
-  return s !== "" && s !== "unavailable" && s !== "unknown";
-};
-
-const toNum = (v) => {
-  const n = Number(v);
-  return Number.isFinite(n) ? n : 0;
-};
-
-const phxDate = (ms) => new Date(ms - PHX_OFFSET_MS);
-
-const formatPhxTime = (d) => {
-  const h24 = d.getUTCHours();
-  const m = d.getUTCMinutes();
-  const ampm = h24 >= 12 ? "PM" : "AM";
-  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
-  return `${h12}:${String(m).padStart(2, "0")} ${ampm}`;
-};
-
-const formatPhxDateTime = (ms) => {
-  const d = phxDate(ms);
-  return `${MONTHS_SHORT[d.getUTCMonth()]} ${d.getUTCDate()}, ${formatPhxTime(d)}`;
-};
-
-const snapshotChip = (st, nowMs, nowPhx) => {
-  if (!isAvail(st)) return null;
-  const snapMs = Date.parse(String(st.state).trim());
-  if (!Number.isFinite(snapMs)) return null;
-  const snapPhx = phxDate(snapMs);
-  const sameDay =
-    snapPhx.getUTCFullYear() === nowPhx.getUTCFullYear() &&
-    snapPhx.getUTCMonth() === nowPhx.getUTCMonth() &&
-    snapPhx.getUTCDate() === nowPhx.getUTCDate();
-  const timeStr = formatPhxTime(snapPhx);
-  const stale = (nowMs - snapMs) > STALE_MS;
-  const datePart = sameDay
-    ? timeStr
-    : `${MONTHS_SHORT[snapPhx.getUTCMonth()]} ${snapPhx.getUTCDate()}, ${timeStr}`;
-  return {
-    label: stale ? `Stale · Updated ${datePart}` : `Updated ${datePart}`,
-    stale,
-  };
-};
-
-class BudgetCard extends HTMLElement {
-  constructor() {
-    super();
-    this._openCat = null;
-    this._txFetched = false;
-    this._txSnapState = undefined;
-    this._txState = "idle";
-    this._txData = null;
-    this._txReqId = 0;
-    this._briefCats = FALLBACK_CATEGORIES;
-    this._queuedRemote = new Map();
-    this._queuedSession = new Map();
-    this._editTxId = null;
-    this._editNote = "";
-    this._editBusy = false;
-    this._toastMsg = "";
-    this._toastErr = false;
-    this._toastTimer = null;
-    this._onWinKey = (e) => {
-      if (e.key === "Escape" && this._openCat) {
-        e.preventDefault();
-        this._closeModal();
-      }
-    };
-  }
-
-  disconnectedCallback() {
-    window.removeEventListener("keydown", this._onWinKey);
-    if (this._toastTimer) {
-      clearTimeout(this._toastTimer);
-      this._toastTimer = null;
-    }
-  }
-
-  static getStubConfig() {
-    return {};
-  }
-
-  setConfig(config) {
-    this._config = config || {};
-    if (this._hass) {
-      this._lastSig = null;
-      this._render();
-    }
-  }
-
-  getCardSize() {
-    return 12;
-  }
-
-  _ensureShadow() {
-    if (this.shadowRoot) return;
-    this.attachShadow({ mode: "open" });
-    this.shadowRoot.addEventListener("input", (e) => {
-      const t = e.target;
-      if (t && t.classList && t.classList.contains("ed-input")) {
-        this._editNote = t.value;
-      }
-    });
-    this.shadowRoot.addEventListener("click", (e) => {
-      const t = e.target;
-      if (!t || typeof t.closest !== "function") return;
-      if (t.classList.contains("modal-bg") || t.closest("[data-close]")) {
-        this._closeModal();
-        return;
-      }
-      const editBtn = t.closest(".tx-edit");
-      if (editBtn) {
-        if (this._editBusy) return;
-        const id = editBtn.getAttribute("data-tx-id");
-        if (!id) return;
-        if (this._editTxId === id) {
-          this._editTxId = null;
-          this._editNote = "";
-        } else {
-          this._editTxId = id;
-          this._editNote = "";
-        }
-        this._render();
-        return;
-      }
-      const recatBtn = t.closest("[data-recat]");
-      if (recatBtn) {
-        const cat = recatBtn.getAttribute("data-recat");
-        if (cat) this._submitRecat(cat);
-        return;
-      }
-      if (t.closest("[data-send-note]")) {
-        this._submitNote();
-        return;
-      }
-      if (t.closest("[data-cancel-edit]")) {
-        if (this._editBusy) return;
-        this._editTxId = null;
-        this._editNote = "";
-        this._render();
-        return;
-      }
-      const bar = t.closest("[data-cat]");
-      if (bar) {
-        const cat = bar.getAttribute("data-cat");
-        if (cat) this._openModal(cat);
-      }
-    });
-    this.shadowRoot.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && this._openCat) {
-        e.preventDefault();
-        this._closeModal();
-        return;
-      }
-      const t = e.target;
-      if (!t || typeof t.closest !== "function") return;
-      if (t.classList && t.classList.contains("ed-input")) {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          this._submitNote();
-        }
-        return;
-      }
-      if (e.key !== "Enter" && e.key !== " ") return;
-      const bar = t.closest("[data-cat]");
-      if (bar) {
-        e.preventDefault();
-        const cat = bar.getAttribute("data-cat");
-        if (cat) this._openModal(cat);
-      }
-    });
-  }
-
-  _isEditorInputFocused() {
-    const active = this.shadowRoot && this.shadowRoot.activeElement;
-    return Boolean(active && active.classList && active.classList.contains("ed-input"));
-  }
-
-  _getQueuedText(id) {
-    if (!id) return "";
-    return this._queuedSession.get(id) || this._queuedRemote.get(id) || "";
-  }
-
-  _findTxById(id) {
-    if (!id || !this._txData || !Array.isArray(this._txData.tx)) return null;
-    return this._txData.tx.find((r) => r.id === id) || null;
-  }
-
-  _showToast(msg, isErr = false) {
-    this._toastMsg = String(msg || "");
-    this._toastErr = Boolean(isErr);
-    if (this._toastTimer) {
-      clearTimeout(this._toastTimer);
-      this._toastTimer = null;
-    }
-    const el = this.shadowRoot && this.shadowRoot.querySelector(".toast");
-    if (el) {
-      el.textContent = this._toastMsg;
-      el.classList.toggle("show", Boolean(this._toastMsg));
-      el.classList.toggle("err", this._toastErr);
-    }
-    if (this._toastMsg) {
-      this._toastTimer = setTimeout(() => {
-        this._toastTimer = null;
-        this._toastMsg = "";
-        this._toastErr = false;
-        const t = this.shadowRoot && this.shadowRoot.querySelector(".toast");
-        if (t) {
-          t.textContent = "";
-          t.classList.remove("show", "err");
-        }
-      }, 4000);
-    }
-  }
-
-  async _sendBriefReply(serviceData) {
-    const conn = this._hass && this._hass.connection;
-    if (!conn || typeof conn.sendMessagePromise !== "function") {
-      throw new Error("Not connected");
-    }
-    const res = await conn.sendMessagePromise({
-      type: "call_service",
-      domain: "script",
-      service: "brief_reply",
-      service_data: serviceData,
-      return_response: true,
-    });
-    const resp = res && res.response;
-    if (!resp || resp.ok !== true) {
-      throw new Error((resp && resp.error) || "Request failed");
-    }
-    return resp;
-  }
-
-  async _submitRecat(category) {
-    if (this._editBusy || !this._editTxId) return;
-    const row = this._findTxById(this._editTxId);
-    if (!row) return;
-    const merchant = row.merchant || "Unknown";
-    const money = fmtCents(row.amount);
-    const id = row.id;
-    this._editBusy = true;
-    this._render();
-    try {
-      await this._sendBriefReply({
-        kind: "recat",
-        ref: id,
-        value: category,
-        label: `${merchant} ${money} → ${category}`,
-      });
-      this._queuedSession.set(id, `→ ${category}`);
-      this._editTxId = null;
-      this._editNote = "";
-      this._editBusy = false;
-      this._render();
-      this._showToast(`Queued: ${merchant} → ${category}`, false);
-    } catch (err) {
-      const msg = (err && err.message) || String(err || "Unknown error");
-      this._editBusy = false;
-      this._render();
-      this._showToast(`Couldn't Queue That: ${msg}`, true);
-    }
-  }
-
-  async _submitNote() {
-    if (this._editBusy || !this._editTxId) return;
-    const inp = this.shadowRoot && this.shadowRoot.querySelector(".ed-input");
-    const raw = inp ? inp.value : this._editNote;
-    this._editNote = raw;
-    const text = String(raw || "").trim();
-    if (!text) {
-      this._showToast("Type What It Was First", true);
-      return;
-    }
-    const row = this._findTxById(this._editTxId);
-    if (!row) return;
-    const merchant = row.merchant || "Unknown";
-    const money = fmtCents(row.amount);
-    const date = row.date || "";
-    const id = row.id;
-    this._editBusy = true;
-    this._render();
-    try {
-      await this._sendBriefReply({
-        kind: "note",
-        ref: id,
-        value: `About this charge: "${merchant} ${money} on ${date}". Stephen says it was: ${text}. Pick the best category for it, apply it, and tell him which one you chose.`,
-        label: `${merchant} ${money} → "${text}"`,
-      });
-      this._queuedSession.set(id, "→ Described");
-      this._editTxId = null;
-      this._editNote = "";
-      this._editBusy = false;
-      this._render();
-      this._showToast(`Queued: ${merchant}`, false);
-    } catch (err) {
-      const msg = (err && err.message) || String(err || "Unknown error");
-      this._editBusy = false;
-      this._render();
-      this._showToast(`Couldn't Queue That: ${msg}`, true);
-    }
-  }
-
-  _currentSnapState() {
-    const st = this._hass && this._hass.states && this._hass.states[SNAPSHOT_ENTITY];
-    return st && st.state !== undefined && st.state !== null ? String(st.state) : "";
-  }
-
-  _openModal(catName) {
-    this._openCat = catName;
-    window.removeEventListener("keydown", this._onWinKey);
-    window.addEventListener("keydown", this._onWinKey);
-    const curSnap = this._currentSnapState();
-    if (!this._txFetched || curSnap !== this._txSnapState || this._txState === "error") {
-      this._fetchTx();
-    } else {
-      this._render();
-    }
-  }
-
-  _closeModal() {
-    if (!this._openCat) return;
-    this._openCat = null;
-    this._editTxId = null;
-    this._editNote = "";
-    this._editBusy = false;
-    window.removeEventListener("keydown", this._onWinKey);
-    this._render();
-  }
-
-  _fetchTx() {
-    const snapState = this._currentSnapState();
-    this._txFetched = true;
-    this._txSnapState = snapState;
-    const reqId = ++this._txReqId;
-    if (!this._hass || typeof this._hass.callWS !== "function") {
-      this._txData = null;
-      this._txState = "error";
-      if (this._openCat && !this._isEditorInputFocused()) this._render();
-      return;
-    }
-    this._txState = "loading";
-    if (this._openCat && !this._isEditorInputFocused()) this._render();
-    const txP = Promise.resolve().then(() =>
-      this._hass.callWS({ type: "todo/item/list", entity_id: TX_LIST_ENTITY })
-    );
-    const briefP = Promise.resolve()
-      .then(() => this._hass.callWS({ type: "todo/item/list", entity_id: BRIEF_LIST_ENTITY }))
-      .catch(() => null);
-    const repliesP = Promise.resolve()
-      .then(() => this._hass.callWS({ type: "todo/item/list", entity_id: REPLIES_LIST_ENTITY }))
-      .catch(() => null);
-    Promise.all([txP, briefP, repliesP])
-      .then(([txRes, briefRes, repliesRes]) => {
-        if (reqId !== this._txReqId) return;
-        this._txData = parseTxResponse(txRes);
-        this._briefCats = parseBriefCategories(briefRes);
-        this._queuedRemote = parseQueuedReplies(repliesRes);
-        this._txState = "ready";
-        if (this._openCat && !this._isEditorInputFocused()) this._render();
-      })
-      .catch(() => {
-        if (reqId !== this._txReqId) return;
-        this._txData = null;
-        this._txState = "error";
-        if (this._openCat && !this._isEditorInputFocused()) this._render();
-      });
-  }
-
-  set hass(hass) {
-    const firstHass = !this._hass;
-    this._hass = hass;
-    this._ensureShadow();
-    // Optional config `open: "<category>"` shows that category's list on load (screenshots, deep links).
-    if (firstHass && this._config && this._config.open && !this._openCat) setTimeout(() => { if (this._config.open_edit) this._editTxId = String(this._config.open_edit); this._openModal(String(this._config.open)); }, 0);
-    if (this._isEditorInputFocused()) return;
-    const curSnap = this._currentSnapState();
-    const snapChanged = this._txFetched && curSnap !== this._txSnapState;
-    const sig = this._stateSig(hass);
-    if (snapChanged) {
-      this._lastSig = sig;
-      this._fetchTx();
-      if (!this._openCat) this._render();
-      return;
-    }
-    if (sig === this._lastSig) return;
-    this._lastSig = sig;
-    this._render();
-  }
-
-  _stateSig(hass) {
-    const states = (hass && hass.states) || {};
-    const nowMs = Date.now();
-    const nowPhx = phxDate(nowMs);
-    const dayKey = `${nowPhx.getUTCFullYear()}-${nowPhx.getUTCMonth()}-${nowPhx.getUTCDate()}`;
-    const snapSt = states[SNAPSHOT_ENTITY];
-    const snapRaw = snapSt && snapSt.state !== undefined && snapSt.state !== null ? String(snapSt.state) : "";
-    const snap = snapshotChip(snapSt, nowMs, nowPhx);
-    const parts = [dayKey, snapRaw, snap ? `${snap.stale ? 1 : 0}:${snap.label}` : ""];
-    parts.push("B:" + staleBanks(snapSt).map((b) => b.text).join(","));
-
-    const tot = states[TOTAL_ENTITY];
-    if (isAvail(tot)) {
-      const a = tot.attributes || {};
-      parts.push(`T:${tot.state}|${a.spent ?? ""}|${a.cap ?? ""}|${a.left ?? ""}`);
-    } else {
-      parts.push("T:");
-    }
-
-    for (const cat of CATEGORIES) {
-      const st = states[`sensor.budget_${cat.slug}`];
-      if (!isAvail(st)) {
-        parts.push("");
-        continue;
-      }
-      const a = st.attributes || {};
-      parts.push(`${st.state}|${a.spent ?? ""}|${a.cap ?? ""}|${a.left ?? ""}|${a.status ?? ""}`);
-    }
-    return parts.join(";");
-  }
-
-  _renderCard(c) {
-    const col = c.over ? "var(--bad)" : colorFor(c.pct);
-    const width = Math.min(100, Math.max(0, c.pct));
-    return (
-      `<div class="card${c.over ? " over" : ""}" style="--c:${col}" role="button" tabindex="0" data-cat="${esc(c.name)}">` +
-      `<div class="row">` +
-      `<div class="ico"><ha-icon icon="${esc(c.icon)}"></ha-icon></div>` +
-      `<div class="name">${esc(c.name)}</div>` +
-      `<div class="amt num"><b>${esc(fmtMoney(c.left))}</b><span>${c.over ? "Over" : "Left"}</span></div>` +
-      `<span class="chev" aria-hidden="true">›</span>` +
-      `</div>` +
-      `<div class="track"><div class="fill" style="width:${width}%${c.over ? `;background:linear-gradient(90deg, color-mix(in srgb, var(--bad) 38%, transparent) ${(10000 / c.pct).toFixed(1)}%, var(--bad) ${(10000 / c.pct).toFixed(1)}%)` : ""}"></div></div>` +
-      `<div class="foot num"><span>${esc(fmtMoney(c.spent))} spent</span><span>of ${esc(fmtMoney(c.cap))}</span></div>` +
-      `</div>`
-    );
-  }
-
-  _renderMini(c) {
-    return (
-      `<div class="mini" role="button" tabindex="0" data-cat="${esc(c.name)}">` +
-      `<div class="ico"><ha-icon icon="${esc(c.icon)}"></ha-icon></div>` +
-      `<div class="t num"><b>${esc(c.name)}</b><span>${esc(fmtMoney(c.cap))} Cap</span></div>` +
-      `<span class="chev" aria-hidden="true">›</span>` +
-      `</div>`
-    );
-  }
-
-  _renderModal(items, states) {
-    if (!this._openCat) return "";
-    const targetKey = this._openCat.trim().toLowerCase();
-    const cat = items.find((c) => c.name.trim().toLowerCase() === targetKey);
-    const title = cat ? cat.name : this._openCat;
-
-    let rows = [];
-    if (this._txState === "ready" && this._txData) {
-      rows = this._txData.tx
-        .filter((r) => r.catKey === targetKey)
-        .slice()
-        .sort((a, b) => (b.date > a.date ? 1 : b.date < a.date ? -1 : 0));
-    }
-
-    let subtitle = "";
-    if (cat) {
-      subtitle = `${fmtMoney(cat.spent)} Of ${fmtMoney(cat.cap)}`;
-      if (this._txState === "ready" && this._txData) {
-        subtitle += ` · ${rows.length} ${rows.length === 1 ? "Transaction" : "Transactions"}`;
-      }
-    }
-
-    const snapSt = states[SNAPSHOT_ENTITY];
-    const snapWrittenRaw =
-      (snapSt && snapSt.attributes && snapSt.attributes.data && snapSt.attributes.data.written) ||
-      (snapSt && snapSt.attributes && snapSt.attributes.written) ||
-      (isAvail(snapSt) ? String(snapSt.state).trim() : "");
-    const snapMs = snapWrittenRaw ? Date.parse(snapWrittenRaw) : NaN;
-    const txWrittenRaw = this._txData && this._txData.written ? this._txData.written : "";
-    const txMs = txWrittenRaw ? Date.parse(txWrittenRaw) : NaN;
-
-    let staleNote = "";
-    if (this._txState === "ready" && this._txData) {
-      if (!Number.isFinite(txMs)) {
-        staleNote = "Transaction list date unavailable; totals above may reflect a newer snapshot.";
-      } else if (Number.isFinite(snapMs) && txMs < snapMs) {
-        staleNote = `Transaction list from ${formatPhxDateTime(txMs)}; totals above reflect a newer snapshot.`;
-      }
-    }
-
-    let bodyHtml = "";
-    let footHtml = "";
-    if (this._txState === "loading") {
-      bodyHtml = `<div class="m-empty">Loading…</div>`;
-    } else if (this._txState === "error") {
-      bodyHtml = `<div class="m-empty">Couldn't Load Transactions</div>`;
-    } else if (!this._txData) {
-      bodyHtml = `<div class="m-empty">No Transaction List Yet. It Arrives With The Next Morning Brief.</div>`;
-    } else if (rows.length === 0) {
-      bodyHtml = `<div class="m-empty">No Transactions This Month</div>`;
-      if (staleNote) {
-        footHtml = `<div class="m-foot"><div class="m-note">${esc(staleNote)}</div></div>`;
-      }
-    } else {
-      const sum = Math.round(rows.reduce((acc, r) => acc + r.amount, 0) * 100) / 100;
-      let hasQueued = false;
-      const disabled = this._editBusy ? " disabled" : "";
-      const listHtml = rows
-        .map((r) => {
-          const queuedText = r.id ? this._getQueuedText(r.id) : "";
-          if (queuedText) hasQueued = true;
-          const isEditing = Boolean(r.id && !queuedText && this._editTxId === r.id);
-          let actionHtml = "";
-          if (queuedText) {
-            actionHtml = ` <span class="tx-queued">Queued ${esc(queuedText)}</span>`;
-          } else if (r.id) {
-            actionHtml = ` <button type="button" class="tx-edit" data-tx-id="${esc(r.id)}" aria-label="Recategorize" aria-expanded="${isEditing ? "true" : "false"}">✏️</button>`;
-          }
-          let editorHtml = "";
-          if (isEditing) {
-            // Budget categories first (Monarch's names), then every other category; the row's own category is left out.
-            const SHORT_TO_MONARCH = { restaurants: "restaurants & bars", entertainment: "entertainment & recreation", coffee: "coffee shops", electronics: "electronics & tech", clothing: "clothing & shoes", travel: "travel & vacation" };
-            const BUDGET_FIRST = ["groceries", "restaurants & bars", "pets", "gas", "household", "medical", "auto maintenance", "shopping", "home improvement", "entertainment & recreation", "personal", "gifts", "coffee shops", "electronics & tech", "clothing & shoes", "streaming", "child activities", "cash & atm", "travel & vacation"];
-            const ownKey = SHORT_TO_MONARCH[r.catKey] || r.catKey;
-            const rank = (c) => { const i = BUDGET_FIRST.indexOf(c.trim().toLowerCase()); return i === -1 ? 999 : i; };
-            const choices = this._briefCats
-              .filter((c) => { const k = c.trim().toLowerCase(); return k !== r.catKey && k !== ownKey; })
-              .map((c, i) => ({ c, i }))
-              .sort((x, y) => rank(x.c) - rank(y.c) || x.i - y.i)
-              .map((x) => x.c);
-            const catBtns = choices
-              .map(
-                (c) =>
-                  `<button type="button" class="ed-cat" data-recat="${esc(c)}"${disabled}>${esc(c)}</button>`
-              )
-              .join("");
-            editorHtml =
-              `<div class="tx-editor" data-editor-id="${esc(r.id)}">` +
-              `<div class="ed-lbl">Not Sure? Say What It Was</div>` +
-              `<div class="ed-note-row">` +
-              `<input type="text" class="ed-input" maxlength="200" placeholder="House plant, birthday gift…" value="${esc(this._editNote)}"${disabled} />` +
-              `<button type="button" class="ed-send" data-send-note${disabled}>Send</button>` +
-              `</div>` +
-              `<div class="ed-lbl">Or Move To</div>` +
-              `<div class="ed-cats">${catBtns}</div>` +
-              `<div class="ed-foot">` +
-              `<button type="button" class="ed-cancel" data-cancel-edit${disabled}>Cancel</button>` +
-              `</div>` +
-              `</div>`;
-          }
-          return (
-            `<div class="tx-item">` +
-            `<div class="tx-row">` +
-            `<span class="tx-date num">${esc(formatTxDate(r.date))}</span> ` +
-            `<span class="tx-merch" title="${esc(r.merchant)}">${esc(r.merchant || "Unknown")}</span> ` +
-            `<span class="tx-amt num${r.amount < 0 ? " refund" : ""}">${esc(fmtCents(r.amount))}</span>` +
-            actionHtml +
-            `</div>` +
-            editorHtml +
-            `</div>`
-          );
-        })
-        .join("");
-      bodyHtml = `<div class="tx-list">${listHtml}</div>`;
-      footHtml =
-        `<div class="m-foot">` +
-        `<div class="m-foot-row num"><span>Listed Total</span> <b>${esc(fmtCents(sum))}</b></div>` +
-        (hasQueued
-          ? `<div class="m-queued-note">Changes Apply At Noon, 8 PM Or The Next Morning. Bars Update The Next Morning.</div>`
-          : "") +
-        (staleNote ? `<div class="m-note">${esc(staleNote)}</div>` : "") +
-        `</div>`;
-    }
-
-    return (
-      `<div class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="tx-title">` +
-      `<div class="modal">` +
-      `<div class="m-head">` +
-      `<div class="m-titles">` +
-      `<h3 id="tx-title" class="m-title">${esc(title)}</h3>` +
-      (subtitle ? ` <div class="m-sub num">${esc(subtitle)}</div>` : "") +
-      `</div>` +
-      `<button type="button" class="m-close" data-close aria-label="Close">✕</button>` +
-      `</div>` +
-      `<div class="m-body">${bodyHtml}</div>` +
-      footHtml +
-      `</div>` +
-      `</div>`
-    );
-  }
-
-  _render() {
-    if (!this.shadowRoot) return;
-    const states = (this._hass && this._hass.states) || {};
-
-    const items = [];
-    for (const cat of CATEGORIES) {
-      const st = states[`sensor.budget_${cat.slug}`];
-      if (!isAvail(st)) continue;
-      const a = st.attributes || {};
-      const spent = toNum(a.spent);
-      const cap = toNum(a.cap);
-      const left = (a.left !== undefined && a.left !== null && Number.isFinite(Number(a.left)))
-        ? Number(a.left)
-        : (cap - spent);
-      const pct = cap > 0 ? (spent / cap) * 100 : 0;
-      items.push({
-        name: cat.name,
-        slug: cat.slug,
-        icon: cat.icon,
-        spent,
-        cap,
-        left,
-        pct,
-        over: spent > cap,
-      });
-    }
-
-    if (!items.length) {
-      this.shadowRoot.innerHTML = `<style>${STYLE}</style><div class="wrap"><div class="empty">No budget data yet</div></div>`;
-      return;
-    }
-
-    const over = items
-      .filter((c) => c.spent > c.cap)
-      .sort((a, b) => (b.spent - b.cap) - (a.spent - a.cap));
-    const within = items
-      .filter((c) => c.spent <= c.cap && c.spent > 0)
-      .sort((a, b) => b.pct - a.pct);
-    const unused = items.filter((c) => c.spent <= 0);
-
-    let totalSpent = 0;
-    let totalCap = 0;
-    let totalLeft = 0;
-    let totalPct = 0;
-
-    const totSt = states[TOTAL_ENTITY];
-    if (isAvail(totSt)) {
-      const a = totSt.attributes || {};
-      totalSpent = toNum(a.spent);
-      totalCap = toNum(a.cap);
-      totalLeft = (a.left !== undefined && a.left !== null && Number.isFinite(Number(a.left)))
-        ? Number(a.left)
-        : (totalCap - totalSpent);
-      const rawPct = Number(totSt.state);
-      totalPct = Number.isFinite(rawPct)
-        ? Math.round(rawPct)
-        : (totalCap > 0 ? Math.round((totalSpent / totalCap) * 100) : 0);
-    } else {
-      for (const c of items) {
-        totalSpent += c.spent;
-        totalCap += c.cap;
-      }
-      totalLeft = totalCap - totalSpent;
-      totalPct = totalCap > 0 ? Math.round((totalSpent / totalCap) * 100) : 0;
-    }
-
-    const totalOver = totalLeft < 0;
-    const nowMs = Date.now();
-    const nowPhx = phxDate(nowMs);
-    const y = nowPhx.getUTCFullYear();
-    const m = nowPhx.getUTCMonth();
-    const day = nowPhx.getUTCDate();
-    const daysInMonth = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
-    const daysLeft = Math.max(0, daysInMonth - day);
-    const daysLeftLabel = `${daysLeft} ${daysLeft === 1 ? "Day" : "Days"} Left`;
-    const monthName = MONTHS_FULL[m];
-    const snap = snapshotChip(states[SNAPSHOT_ENTITY], nowMs, nowPhx);
-
-    const R = 62;
-    const C = 2 * Math.PI * R;
-    const ringCol = totalOver ? "var(--bad)" : colorFor(totalPct);
-    const arcLen = C * Math.min(Math.max(totalPct, 0), 100) / 100;
-    const arcSvg = totalPct > 0
-      ? `<circle cx="74" cy="74" r="${R}" fill="none" stroke="${ringCol}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${arcLen} ${C}"></circle>`
-      : "";
-
-    const chips = [
-      `<span class="chip"><ha-icon icon="mdi:calendar-month-outline"></ha-icon>${esc(daysLeftLabel)}</span>`,
-    ];
-    if (snap) {
-      chips.push(
-        `<span class="chip${snap.stale ? " warn" : ""}"><ha-icon icon="mdi:clock-outline"></ha-icon>${esc(snap.label)}</span>`
-      );
-    }
-    for (const b of staleBanks(states[SNAPSHOT_ENTITY])) {
-      chips.push(`<span class="chip warn"><ha-icon icon="mdi:bank-off-outline"></ha-icon>${esc(b.text)}</span>`);
-    }
-    if (over.length > 0) {
-      chips.push(
-        `<span class="chip"><ha-icon class="bad-ico" icon="mdi:alert-circle-outline"></ha-icon>${over.length} Over Cap</span>`
-      );
-    }
-
-    let html =
-      `<section class="hero">` +
-      `<div class="ring">` +
-      `<svg viewBox="0 0 148 148" aria-hidden="true">` +
-      `<circle cx="74" cy="74" r="${R}" fill="none" stroke="var(--track)" stroke-width="12"></circle>` +
-      arcSvg +
-      `</svg>` +
-      `<div class="pct num"><b>${esc(totalPct)}%</b><span>Used</span></div>` +
-      `</div>` +
-      `<div class="hero-main">` +
-      `<div class="eyebrow">Variable Spending · ${esc(monthName)}</div>` +
-      `<div class="big num${totalOver ? " over" : ""}">${esc(fmtMoney(totalLeft))} <span class="big-unit">${totalOver ? "Over" : "Left"}</span></div>` +
-      `<div class="sub num"><b>${esc(fmtMoney(totalSpent))}</b> of ${esc(fmtMoney(totalCap))} spent</div>` +
-      `<div class="meta">${chips.join("")}</div>` +
-      `</div>` +
-      `</section>`;
-
-    if (over.length > 0) {
-      const overTot = over.reduce((acc, c) => acc + (c.spent - c.cap), 0);
-      html +=
-        `<section class="group" data-group="over">` +
-        `<div class="ghead"><h2>Over Cap</h2><span class="count">${over.length}</span><span class="tot bad num">${esc(fmtMoney(overTot))} over</span></div>` +
-        `<div class="grid">${over.map((c) => this._renderCard(c)).join("")}</div>` +
-        `</section>`;
-    }
-
-    if (within.length > 0) {
-      const withinLeft = within.reduce((acc, c) => acc + (c.cap - c.spent), 0);
-      html +=
-        `<section class="group" data-group="within">` +
-        `<div class="ghead"><h2>Within Cap</h2><span class="count">${within.length}</span><span class="tot good num">${esc(fmtMoney(withinLeft))} left</span></div>` +
-        `<div class="grid">${within.map((c) => this._renderCard(c)).join("")}</div>` +
-        `</section>`;
-    }
-
-    if (unused.length > 0) {
-      html +=
-        `<section class="group" data-group="unused">` +
-        `<div class="ghead"><h2>Not Used Yet</h2><span class="count">${unused.length}</span><span class="tot mut">No spending this month</span></div>` +
-        `<div class="chips">${unused.map((c) => this._renderMini(c)).join("")}</div>` +
-        `</section>`;
-    }
-
-    const toastHtml =
-      `<div class="toast${this._toastMsg ? " show" : ""}${this._toastErr ? " err" : ""}" role="status" aria-live="polite">${esc(this._toastMsg)}</div>`;
-    this.shadowRoot.innerHTML = `<style>${STYLE}</style><div class="wrap">${html}</div>${this._renderModal(items, states)}${toastHtml}`;
-  }
+const raw = String(s ?? "").trim();
+const parts = raw.split("-");
+if (parts.length !== 3) return raw;
+const m = parseInt(parts[1], 10);
+const d = parseInt(parts[2], 10);
+if (!Number.isFinite(m) || m < 1 || m > 12 || !Number.isFinite(d) || d < 1 || d > 31) {
+return raw;
 }
-
-const staleBanks = (snapSt) => {
-  const d = snapSt && snapSt.attributes && snapSt.attributes.data;
-  const list = d && Array.isArray(d.stale) ? d.stale : [];
-  return list
-    .filter((b) => b && b.n)
-    .map((b) => {
-      const h = Number(b.h);
-      const label = h >= 999 ? "Needs Reconnect" : h >= 48 ? `${Math.floor(h / 24)} Days Behind` : `${Math.round(h)} Hours Behind`;
-      return { text: `${b.n} ${label}` };
-    });
+return `${MONTHS_SHORT[m - 1]} ${d}`;
 };
-
+const parseTxResponse = (res) => {
+const items = res && Array.isArray(res.items) ? res.items : null;
+if (!items) return null;
+const item = items.find(
+(it) => it && typeof it.summary === "string" && it.summary.trim() === "Transactions"
+);
+if (!item || typeof item.description !== "string" || !item.description.trim()) {
+return null;
+}
+let parsed;
+try {
+parsed = JSON.parse(item.description);
+} catch {
+return null;
+}
+if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.tx)) {
+return null;
+}
+const tx = [];
+for (const row of parsed.tx) {
+if (!Array.isArray(row) || row.length < 4) continue;
+const date = typeof row[0] === "string" ? row[0].trim() : "";
+const merchant = typeof row[1] === "string" ? row[1].trim() : String(row[1] ?? "").trim();
+const amount = Number(row[2]);
+const category = typeof row[3] === "string" ? row[3].trim() : "";
+const id = row.length >= 5 && typeof row[4] === "string" ? row[4].trim() : "";
+if (!Number.isFinite(amount) || !category) continue;
+tx.push({ date, merchant, amount, category, catKey: category.toLowerCase(), id });
+}
+return {
+written: typeof parsed.written === "string" ? parsed.written.trim() : "",
+month: typeof parsed.month === "string" ? parsed.month.trim() : "",
+tx,
+};
+};
+const parseBriefCategories = (res) => {
+const items = res && Array.isArray(res.items) ? res.items : null;
+if (!items) return FALLBACK_CATEGORIES;
+const item = items.find(
+(it) => it && typeof it.summary === "string" && it.summary.trim() === "Brief"
+);
+if (!item || typeof item.description !== "string" || !item.description.trim()) {
+return FALLBACK_CATEGORIES;
+}
+let parsed;
+try {
+parsed = JSON.parse(item.description);
+} catch {
+return FALLBACK_CATEGORIES;
+}
+if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.categories)) {
+return FALLBACK_CATEGORIES;
+}
+const cats = parsed.categories
+.filter((c) => typeof c === "string" && c.trim())
+.map((c) => c.trim());
+return cats.length ? cats : FALLBACK_CATEGORIES;
+};
+const parseQueuedReplies = (res) => {
+const map = new Map();
+const items = res && Array.isArray(res.items) ? res.items : null;
+if (!items) return map;
+for (const it of items) {
+if (!it || it.status !== "needs_action") continue;
+if (typeof it.description !== "string" || !it.description.trim()) continue;
+let parsed;
+try {
+parsed = JSON.parse(it.description);
+} catch {
+continue;
+}
+if (!parsed || typeof parsed !== "object") continue;
+const ref = typeof parsed.ref === "string" ? parsed.ref.trim() : "";
+const kind = typeof parsed.kind === "string" ? parsed.kind.trim() : "";
+if (!ref) continue;
+if (kind === "recat" || kind === "ask_ok") {
+const val = parsed.value != null ? String(parsed.value).trim() : "";
+if (val) map.set(ref, `→ ${val}`);
+} else if (kind === "note") {
+map.set(ref, "→ Described");
+}
+}
+return map;
+};
+const colorFor = (pct) => (pct > 100 ? "var(--bad)" : pct >= 85 ? "var(--warn)" : "var(--good)");
+const isAvail = (st) => {
+if (!st || st.state === undefined || st.state === null) return false;
+const s = String(st.state).trim().toLowerCase();
+return s !== "" && s !== "unavailable" && s !== "unknown";
+};
+const toNum = (v) => {
+const n = Number(v);
+return Number.isFinite(n) ? n : 0;
+};
+const phxDate = (ms) => new Date(ms - PHX_OFFSET_MS);
+const formatPhxTime = (d) => {
+const h24 = d.getUTCHours();
+const m = d.getUTCMinutes();
+const ampm = h24 >= 12 ? "PM" : "AM";
+const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+return `${h12}:${String(m).padStart(2, "0")} ${ampm}`;
+};
+const formatPhxDateTime = (ms) => {
+const d = phxDate(ms);
+return `${MONTHS_SHORT[d.getUTCMonth()]} ${d.getUTCDate()}, ${formatPhxTime(d)}`;
+};
+const snapshotChip = (st, nowMs, nowPhx) => {
+if (!isAvail(st)) return null;
+const snapMs = Date.parse(String(st.state).trim());
+if (!Number.isFinite(snapMs)) return null;
+const snapPhx = phxDate(snapMs);
+const sameDay =
+snapPhx.getUTCFullYear() === nowPhx.getUTCFullYear() &&
+snapPhx.getUTCMonth() === nowPhx.getUTCMonth() &&
+snapPhx.getUTCDate() === nowPhx.getUTCDate();
+const timeStr = formatPhxTime(snapPhx);
+const stale = (nowMs - snapMs) > STALE_MS;
+const datePart = sameDay
+? timeStr
+: `${MONTHS_SHORT[snapPhx.getUTCMonth()]} ${snapPhx.getUTCDate()}, ${timeStr}`;
+return {
+label: stale ? `Stale · Updated ${datePart}` : `Updated ${datePart}`,
+stale,
+};
+};
+class BudgetCard extends HTMLElement {
+constructor() {
+super();
+this._openCat = null;
+this._txFetched = false;
+this._txSnapState = undefined;
+this._txState = "idle";
+this._txData = null;
+this._txReqId = 0;
+this._briefCats = FALLBACK_CATEGORIES;
+this._queuedRemote = new Map();
+this._queuedSession = new Map();
+this._editTxId = null;
+this._editNote = "";
+this._editBusy = false;
+this._toastMsg = "";
+this._toastErr = false;
+this._toastTimer = null;
+this._onWinKey = (e) => {
+if (e.key === "Escape" && this._openCat) {
+e.preventDefault();
+this._closeModal();
+}
+};
+}
+disconnectedCallback() {
+window.removeEventListener("keydown", this._onWinKey);
+if (this._toastTimer) {
+clearTimeout(this._toastTimer);
+this._toastTimer = null;
+}
+}
+static getStubConfig() {
+return {};
+}
+setConfig(config) {
+this._config = config || {};
+if (this._hass) {
+this._lastSig = null;
+this._render();
+}
+}
+getCardSize() {
+return 12;
+}
+_ensureShadow() {
+if (this.shadowRoot) return;
+this.attachShadow({ mode: "open" });
+this.shadowRoot.addEventListener("input", (e) => {
+const t = e.target;
+if (t && t.classList && t.classList.contains("ed-input")) {
+this._editNote = t.value;
+}
+});
+this.shadowRoot.addEventListener("click", (e) => {
+const t = e.target;
+if (!t || typeof t.closest !== "function") return;
+if (t.classList.contains("modal-bg") || t.closest("[data-close]")) {
+this._closeModal();
+return;
+}
+const editBtn = t.closest(".tx-edit");
+if (editBtn) {
+if (this._editBusy) return;
+const id = editBtn.getAttribute("data-tx-id");
+if (!id) return;
+if (this._editTxId === id) {
+this._editTxId = null;
+this._editNote = "";
+} else {
+this._editTxId = id;
+this._editNote = "";
+}
+this._render();
+return;
+}
+const recatBtn = t.closest("[data-recat]");
+if (recatBtn) {
+const cat = recatBtn.getAttribute("data-recat");
+if (cat) this._submitRecat(cat);
+return;
+}
+if (t.closest("[data-send-note]")) {
+this._submitNote();
+return;
+}
+if (t.closest("[data-cancel-edit]")) {
+if (this._editBusy) return;
+this._editTxId = null;
+this._editNote = "";
+this._render();
+return;
+}
+const bar = t.closest("[data-cat]");
+if (bar) {
+const cat = bar.getAttribute("data-cat");
+if (cat) this._openModal(cat);
+}
+});
+this.shadowRoot.addEventListener("keydown", (e) => {
+if (e.key === "Escape" && this._openCat) {
+e.preventDefault();
+this._closeModal();
+return;
+}
+const t = e.target;
+if (!t || typeof t.closest !== "function") return;
+if (t.classList && t.classList.contains("ed-input")) {
+if (e.key === "Enter") {
+e.preventDefault();
+this._submitNote();
+}
+return;
+}
+if (e.key !== "Enter" && e.key !== " ") return;
+const bar = t.closest("[data-cat]");
+if (bar) {
+e.preventDefault();
+const cat = bar.getAttribute("data-cat");
+if (cat) this._openModal(cat);
+}
+});
+}
+_isEditorInputFocused() {
+const active = this.shadowRoot && this.shadowRoot.activeElement;
+return Boolean(active && active.classList && active.classList.contains("ed-input"));
+}
+_getQueuedText(id) {
+if (!id) return "";
+return this._queuedSession.get(id) || this._queuedRemote.get(id) || "";
+}
+_findTxById(id) {
+if (!id || !this._txData || !Array.isArray(this._txData.tx)) return null;
+return this._txData.tx.find((r) => r.id === id) || null;
+}
+_showToast(msg, isErr = false) {
+this._toastMsg = String(msg || "");
+this._toastErr = Boolean(isErr);
+if (this._toastTimer) {
+clearTimeout(this._toastTimer);
+this._toastTimer = null;
+}
+const el = this.shadowRoot && this.shadowRoot.querySelector(".toast");
+if (el) {
+el.textContent = this._toastMsg;
+el.classList.toggle("show", Boolean(this._toastMsg));
+el.classList.toggle("err", this._toastErr);
+}
+if (this._toastMsg) {
+this._toastTimer = setTimeout(() => {
+this._toastTimer = null;
+this._toastMsg = "";
+this._toastErr = false;
+const t = this.shadowRoot && this.shadowRoot.querySelector(".toast");
+if (t) {
+t.textContent = "";
+t.classList.remove("show", "err");
+}
+}, 4000);
+}
+}
+async _sendBriefReply(serviceData) {
+const conn = this._hass && this._hass.connection;
+if (!conn || typeof conn.sendMessagePromise !== "function") {
+throw new Error("Not connected");
+}
+const res = await conn.sendMessagePromise({
+type: "call_service",
+domain: "script",
+service: "brief_reply",
+service_data: serviceData,
+return_response: true,
+});
+const resp = res && res.response;
+if (!resp || resp.ok !== true) {
+throw new Error((resp && resp.error) || "Request failed");
+}
+return resp;
+}
+async _submitRecat(category) {
+if (this._editBusy || !this._editTxId) return;
+const row = this._findTxById(this._editTxId);
+if (!row) return;
+const merchant = row.merchant || "Unknown";
+const money = fmtCents(row.amount);
+const id = row.id;
+this._editBusy = true;
+this._render();
+try {
+await this._sendBriefReply({
+kind: "recat",
+ref: id,
+value: category,
+label: `${merchant} ${money} → ${category}`,
+});
+this._queuedSession.set(id, `→ ${category}`);
+this._editTxId = null;
+this._editNote = "";
+this._editBusy = false;
+this._render();
+this._showToast(`Queued: ${merchant} → ${category}`, false);
+} catch (err) {
+const msg = (err && err.message) || String(err || "Unknown error");
+this._editBusy = false;
+this._render();
+this._showToast(`Couldn't Queue That: ${msg}`, true);
+}
+}
+async _submitNote() {
+if (this._editBusy || !this._editTxId) return;
+const inp = this.shadowRoot && this.shadowRoot.querySelector(".ed-input");
+const raw = inp ? inp.value : this._editNote;
+this._editNote = raw;
+const text = String(raw || "").trim();
+if (!text) {
+this._showToast("Type What It Was First", true);
+return;
+}
+const row = this._findTxById(this._editTxId);
+if (!row) return;
+const merchant = row.merchant || "Unknown";
+const money = fmtCents(row.amount);
+const date = row.date || "";
+const id = row.id;
+this._editBusy = true;
+this._render();
+try {
+await this._sendBriefReply({
+kind: "note",
+ref: id,
+value: `About this charge: "${merchant} ${money} on ${date}". Stephen says it was: ${text}. Pick the best category for it, apply it, and tell him which one you chose.`,
+label: `${merchant} ${money} → "${text}"`,
+});
+this._queuedSession.set(id, "→ Described");
+this._editTxId = null;
+this._editNote = "";
+this._editBusy = false;
+this._render();
+this._showToast(`Queued: ${merchant}`, false);
+} catch (err) {
+const msg = (err && err.message) || String(err || "Unknown error");
+this._editBusy = false;
+this._render();
+this._showToast(`Couldn't Queue That: ${msg}`, true);
+}
+}
+_currentSnapState() {
+const st = this._hass && this._hass.states && this._hass.states[SNAPSHOT_ENTITY];
+return st && st.state !== undefined && st.state !== null ? String(st.state) : "";
+}
+_openModal(catName) {
+this._openCat = catName;
+window.removeEventListener("keydown", this._onWinKey);
+window.addEventListener("keydown", this._onWinKey);
+const curSnap = this._currentSnapState();
+if (!this._txFetched || curSnap !== this._txSnapState || this._txState === "error") {
+this._fetchTx();
+} else {
+this._render();
+}
+}
+_closeModal() {
+if (!this._openCat) return;
+this._openCat = null;
+this._editTxId = null;
+this._editNote = "";
+this._editBusy = false;
+window.removeEventListener("keydown", this._onWinKey);
+this._render();
+}
+_fetchTx() {
+const snapState = this._currentSnapState();
+this._txFetched = true;
+this._txSnapState = snapState;
+const reqId = ++this._txReqId;
+if (!this._hass || typeof this._hass.callWS !== "function") {
+this._txData = null;
+this._txState = "error";
+if (this._openCat && !this._isEditorInputFocused()) this._render();
+return;
+}
+this._txState = "loading";
+if (this._openCat && !this._isEditorInputFocused()) this._render();
+const txP = Promise.resolve().then(() =>
+this._hass.callWS({ type: "todo/item/list", entity_id: TX_LIST_ENTITY })
+);
+const briefP = Promise.resolve()
+.then(() => this._hass.callWS({ type: "todo/item/list", entity_id: BRIEF_LIST_ENTITY }))
+.catch(() => null);
+const repliesP = Promise.resolve()
+.then(() => this._hass.callWS({ type: "todo/item/list", entity_id: REPLIES_LIST_ENTITY }))
+.catch(() => null);
+Promise.all([txP, briefP, repliesP])
+.then(([txRes, briefRes, repliesRes]) => {
+if (reqId !== this._txReqId) return;
+this._txData = parseTxResponse(txRes);
+this._briefCats = parseBriefCategories(briefRes);
+this._queuedRemote = parseQueuedReplies(repliesRes);
+this._txState = "ready";
+if (this._openCat && !this._isEditorInputFocused()) this._render();
+})
+.catch(() => {
+if (reqId !== this._txReqId) return;
+this._txData = null;
+this._txState = "error";
+if (this._openCat && !this._isEditorInputFocused()) this._render();
+});
+}
+set hass(hass) {
+const firstHass = !this._hass;
+this._hass = hass;
+this._ensureShadow();
+if (firstHass && this._config && this._config.open && !this._openCat) setTimeout(() => { if (this._config.open_edit) this._editTxId = String(this._config.open_edit); this._openModal(String(this._config.open)); }, 0);
+if (this._isEditorInputFocused()) return;
+const curSnap = this._currentSnapState();
+const snapChanged = this._txFetched && curSnap !== this._txSnapState;
+const sig = this._stateSig(hass);
+if (snapChanged) {
+this._lastSig = sig;
+this._fetchTx();
+if (!this._openCat) this._render();
+return;
+}
+if (sig === this._lastSig) return;
+this._lastSig = sig;
+this._render();
+}
+_stateSig(hass) {
+const states = (hass && hass.states) || {};
+const nowMs = Date.now();
+const nowPhx = phxDate(nowMs);
+const dayKey = `${nowPhx.getUTCFullYear()}-${nowPhx.getUTCMonth()}-${nowPhx.getUTCDate()}`;
+const snapSt = states[SNAPSHOT_ENTITY];
+const snapRaw = snapSt && snapSt.state !== undefined && snapSt.state !== null ? String(snapSt.state) : "";
+const snap = snapshotChip(snapSt, nowMs, nowPhx);
+const parts = [dayKey, snapRaw, snap ? `${snap.stale ? 1 : 0}:${snap.label}` : ""];
+parts.push("B:" + staleBanks(snapSt).map((b) => b.text).join(","));
+const tot = states[TOTAL_ENTITY];
+if (isAvail(tot)) {
+const a = tot.attributes || {};
+parts.push(`T:${tot.state}|${a.spent ?? ""}|${a.cap ?? ""}|${a.left ?? ""}`);
+} else {
+parts.push("T:");
+}
+for (const cat of CATEGORIES) {
+const st = states[`sensor.budget_${cat.slug}`];
+if (!isAvail(st)) {
+parts.push("");
+continue;
+}
+const a = st.attributes || {};
+parts.push(`${st.state}|${a.spent ?? ""}|${a.cap ?? ""}|${a.left ?? ""}|${a.status ?? ""}`);
+}
+return parts.join(";");
+}
+_renderCard(c) {
+const col = c.over ? "var(--bad)" : colorFor(c.pct);
+const width = Math.min(100, Math.max(0, c.pct));
+return (
+`<div class="card${c.over ? " over" : ""}" style="--c:${col}" role="button" tabindex="0" data-cat="${esc(c.name)}">` +
+`<div class="row">` +
+`<div class="ico"><ha-icon icon="${esc(c.icon)}"></ha-icon></div>` +
+`<div class="name">${esc(c.name)}</div>` +
+`<div class="amt num"><b>${esc(fmtMoney(c.left))}</b><span>${c.over ? "Over" : "Left"}</span></div>` +
+`<span class="chev" aria-hidden="true">›</span>` +
+`</div>` +
+`<div class="track"><div class="fill" style="width:${width}%${c.over ? `;background:linear-gradient(90deg, color-mix(in srgb, var(--bad) 38%, transparent) ${(10000 / c.pct).toFixed(1)}%, var(--bad) ${(10000 / c.pct).toFixed(1)}%)` : ""}"></div></div>` +
+`<div class="foot num"><span>${esc(fmtMoney(c.spent))} spent</span><span>of ${esc(fmtMoney(c.cap))}</span></div>` +
+`</div>`
+);
+}
+_renderMini(c) {
+return (
+`<div class="mini" role="button" tabindex="0" data-cat="${esc(c.name)}">` +
+`<div class="ico"><ha-icon icon="${esc(c.icon)}"></ha-icon></div>` +
+`<div class="t num"><b>${esc(c.name)}</b><span>${esc(fmtMoney(c.cap))} Cap</span></div>` +
+`<span class="chev" aria-hidden="true">›</span>` +
+`</div>`
+);
+}
+_renderModal(items, states) {
+if (!this._openCat) return "";
+const targetKey = this._openCat.trim().toLowerCase();
+const cat = items.find((c) => c.name.trim().toLowerCase() === targetKey);
+const title = cat ? cat.name : this._openCat;
+let rows = [];
+if (this._txState === "ready" && this._txData) {
+rows = this._txData.tx
+.filter((r) => r.catKey === targetKey)
+.slice()
+.sort((a, b) => (b.date > a.date ? 1 : b.date < a.date ? -1 : 0));
+}
+let subtitle = "";
+if (cat) {
+subtitle = `${fmtMoney(cat.spent)} Of ${fmtMoney(cat.cap)}`;
+if (this._txState === "ready" && this._txData) {
+subtitle += ` · ${rows.length} ${rows.length === 1 ? "Transaction" : "Transactions"}`;
+}
+}
+const snapSt = states[SNAPSHOT_ENTITY];
+const snapWrittenRaw =
+(snapSt && snapSt.attributes && snapSt.attributes.data && snapSt.attributes.data.written) ||
+(snapSt && snapSt.attributes && snapSt.attributes.written) ||
+(isAvail(snapSt) ? String(snapSt.state).trim() : "");
+const snapMs = snapWrittenRaw ? Date.parse(snapWrittenRaw) : NaN;
+const txWrittenRaw = this._txData && this._txData.written ? this._txData.written : "";
+const txMs = txWrittenRaw ? Date.parse(txWrittenRaw) : NaN;
+let staleNote = "";
+if (this._txState === "ready" && this._txData) {
+if (!Number.isFinite(txMs)) {
+staleNote = "Transaction list date unavailable; totals above may reflect a newer snapshot.";
+} else if (Number.isFinite(snapMs) && txMs < snapMs) {
+staleNote = `Transaction list from ${formatPhxDateTime(txMs)}; totals above reflect a newer snapshot.`;
+}
+}
+let bodyHtml = "";
+let footHtml = "";
+if (this._txState === "loading") {
+bodyHtml = `<div class="m-empty">Loading…</div>`;
+} else if (this._txState === "error") {
+bodyHtml = `<div class="m-empty">Couldn't Load Transactions</div>`;
+} else if (!this._txData) {
+bodyHtml = `<div class="m-empty">No Transaction List Yet. It Arrives With The Next Morning Brief.</div>`;
+} else if (rows.length === 0) {
+bodyHtml = `<div class="m-empty">No Transactions This Month</div>`;
+if (staleNote) {
+footHtml = `<div class="m-foot"><div class="m-note">${esc(staleNote)}</div></div>`;
+}
+} else {
+const sum = Math.round(rows.reduce((acc, r) => acc + r.amount, 0) * 100) / 100;
+let hasQueued = false;
+const disabled = this._editBusy ? " disabled" : "";
+const listHtml = rows
+.map((r) => {
+const queuedText = r.id ? this._getQueuedText(r.id) : "";
+if (queuedText) hasQueued = true;
+const isEditing = Boolean(r.id && !queuedText && this._editTxId === r.id);
+let actionHtml = "";
+if (queuedText) {
+actionHtml = ` <span class="tx-queued">Queued ${esc(queuedText)}</span>`;
+} else if (r.id) {
+actionHtml = ` <button type="button" class="tx-edit" data-tx-id="${esc(r.id)}" aria-label="Recategorize" aria-expanded="${isEditing ? "true" : "false"}">✏️</button>`;
+}
+let editorHtml = "";
+if (isEditing) {
+const SHORT_TO_MONARCH = { restaurants: "restaurants & bars", entertainment: "entertainment & recreation", coffee: "coffee shops", electronics: "electronics & tech", clothing: "clothing & shoes", travel: "travel & vacation" };
+const BUDGET_FIRST = ["groceries", "restaurants & bars", "pets", "gas", "household", "medical", "auto maintenance", "shopping", "home improvement", "entertainment & recreation", "personal", "gifts", "coffee shops", "electronics & tech", "clothing & shoes", "streaming", "child activities", "cash & atm", "travel & vacation"];
+const ownKey = SHORT_TO_MONARCH[r.catKey] || r.catKey;
+const rank = (c) => { const i = BUDGET_FIRST.indexOf(c.trim().toLowerCase()); return i === -1 ? 999 : i; };
+const choices = this._briefCats
+.filter((c) => { const k = c.trim().toLowerCase(); return k !== r.catKey && k !== ownKey; })
+.map((c, i) => ({ c, i }))
+.sort((x, y) => rank(x.c) - rank(y.c) || x.i - y.i)
+.map((x) => x.c);
+const catBtns = choices
+.map(
+(c) =>
+`<button type="button" class="ed-cat" data-recat="${esc(c)}"${disabled}>${esc(c)}</button>`
+)
+.join("");
+editorHtml =
+`<div class="tx-editor" data-editor-id="${esc(r.id)}">` +
+`<div class="ed-lbl">Not Sure? Say What It Was</div>` +
+`<div class="ed-note-row">` +
+`<input type="text" class="ed-input" maxlength="200" placeholder="House plant, birthday gift…" value="${esc(this._editNote)}"${disabled} />` +
+`<button type="button" class="ed-send" data-send-note${disabled}>Send</button>` +
+`</div>` +
+`<div class="ed-lbl">Or Move To</div>` +
+`<div class="ed-cats">${catBtns}</div>` +
+`<div class="ed-foot">` +
+`<button type="button" class="ed-cancel" data-cancel-edit${disabled}>Cancel</button>` +
+`</div>` +
+`</div>`;
+}
+return (
+`<div class="tx-item">` +
+`<div class="tx-row">` +
+`<span class="tx-date num">${esc(formatTxDate(r.date))}</span> ` +
+`<span class="tx-merch" title="${esc(r.merchant)}">${esc(r.merchant || "Unknown")}</span> ` +
+`<span class="tx-amt num${r.amount < 0 ? " refund" : ""}">${esc(fmtCents(r.amount))}</span>` +
+actionHtml +
+`</div>` +
+editorHtml +
+`</div>`
+);
+})
+.join("");
+bodyHtml = `<div class="tx-list">${listHtml}</div>`;
+footHtml =
+`<div class="m-foot">` +
+`<div class="m-foot-row num"><span>Listed Total</span> <b>${esc(fmtCents(sum))}</b></div>` +
+(hasQueued
+? `<div class="m-queued-note">Changes Apply At Noon, 8 PM Or The Next Morning. Bars Update The Next Morning.</div>`
+: "") +
+(staleNote ? `<div class="m-note">${esc(staleNote)}</div>` : "") +
+`</div>`;
+}
+return (
+`<div class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="tx-title">` +
+`<div class="modal">` +
+`<div class="m-head">` +
+`<div class="m-titles">` +
+`<h3 id="tx-title" class="m-title">${esc(title)}</h3>` +
+(subtitle ? ` <div class="m-sub num">${esc(subtitle)}</div>` : "") +
+`</div>` +
+`<button type="button" class="m-close" data-close aria-label="Close">✕</button>` +
+`</div>` +
+`<div class="m-body">${bodyHtml}</div>` +
+footHtml +
+`</div>` +
+`</div>`
+);
+}
+_render() {
+if (!this.shadowRoot) return;
+const states = (this._hass && this._hass.states) || {};
+const items = [];
+for (const cat of CATEGORIES) {
+const st = states[`sensor.budget_${cat.slug}`];
+if (!isAvail(st)) continue;
+const a = st.attributes || {};
+const spent = toNum(a.spent);
+const cap = toNum(a.cap);
+const left = (a.left !== undefined && a.left !== null && Number.isFinite(Number(a.left)))
+? Number(a.left)
+: (cap - spent);
+const pct = cap > 0 ? (spent / cap) * 100 : 0;
+items.push({
+name: cat.name,
+slug: cat.slug,
+icon: cat.icon,
+spent,
+cap,
+left,
+pct,
+over: spent > cap,
+});
+}
+if (!items.length) {
+this.shadowRoot.innerHTML = `<style>${STYLE}</style><div class="wrap"><div class="empty">No budget data yet</div></div>`;
+return;
+}
+const over = items
+.filter((c) => c.spent > c.cap)
+.sort((a, b) => (b.spent - b.cap) - (a.spent - a.cap));
+const within = items
+.filter((c) => c.spent <= c.cap && c.spent > 0)
+.sort((a, b) => b.pct - a.pct);
+const unused = items.filter((c) => c.spent <= 0);
+let totalSpent = 0;
+let totalCap = 0;
+let totalLeft = 0;
+let totalPct = 0;
+const totSt = states[TOTAL_ENTITY];
+if (isAvail(totSt)) {
+const a = totSt.attributes || {};
+totalSpent = toNum(a.spent);
+totalCap = toNum(a.cap);
+totalLeft = (a.left !== undefined && a.left !== null && Number.isFinite(Number(a.left)))
+? Number(a.left)
+: (totalCap - totalSpent);
+const rawPct = Number(totSt.state);
+totalPct = Number.isFinite(rawPct)
+? Math.round(rawPct)
+: (totalCap > 0 ? Math.round((totalSpent / totalCap) * 100) : 0);
+} else {
+for (const c of items) {
+totalSpent += c.spent;
+totalCap += c.cap;
+}
+totalLeft = totalCap - totalSpent;
+totalPct = totalCap > 0 ? Math.round((totalSpent / totalCap) * 100) : 0;
+}
+const totalOver = totalLeft < 0;
+const nowMs = Date.now();
+const nowPhx = phxDate(nowMs);
+const y = nowPhx.getUTCFullYear();
+const m = nowPhx.getUTCMonth();
+const day = nowPhx.getUTCDate();
+const daysInMonth = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+const daysLeft = Math.max(0, daysInMonth - day);
+const daysLeftLabel = `${daysLeft} ${daysLeft === 1 ? "Day" : "Days"} Left`;
+const monthName = MONTHS_FULL[m];
+const snap = snapshotChip(states[SNAPSHOT_ENTITY], nowMs, nowPhx);
+const R = 62;
+const C = 2 * Math.PI * R;
+const ringCol = totalOver ? "var(--bad)" : colorFor(totalPct);
+const arcLen = C * Math.min(Math.max(totalPct, 0), 100) / 100;
+const arcSvg = totalPct > 0
+? `<circle cx="74" cy="74" r="${R}" fill="none" stroke="${ringCol}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${arcLen} ${C}"></circle>`
+: "";
+const chips = [
+`<span class="chip"><ha-icon icon="mdi:calendar-month-outline"></ha-icon>${esc(daysLeftLabel)}</span>`,
+];
+if (snap) {
+chips.push(
+`<span class="chip${snap.stale ? " warn" : ""}"><ha-icon icon="mdi:clock-outline"></ha-icon>${esc(snap.label)}</span>`
+);
+}
+for (const b of staleBanks(states[SNAPSHOT_ENTITY])) {
+chips.push(`<span class="chip warn"><ha-icon icon="mdi:bank-off-outline"></ha-icon>${esc(b.text)}</span>`);
+}
+if (over.length > 0) {
+chips.push(
+`<span class="chip"><ha-icon class="bad-ico" icon="mdi:alert-circle-outline"></ha-icon>${over.length} Over Cap</span>`
+);
+}
+let html =
+`<section class="hero">` +
+`<div class="ring">` +
+`<svg viewBox="0 0 148 148" aria-hidden="true">` +
+`<circle cx="74" cy="74" r="${R}" fill="none" stroke="var(--track)" stroke-width="12"></circle>` +
+arcSvg +
+`</svg>` +
+`<div class="pct num"><b>${esc(totalPct)}%</b><span>Used</span></div>` +
+`</div>` +
+`<div class="hero-main">` +
+`<div class="eyebrow">Variable Spending · ${esc(monthName)}</div>` +
+`<div class="big num${totalOver ? " over" : ""}">${esc(fmtMoney(totalLeft))} <span class="big-unit">${totalOver ? "Over" : "Left"}</span></div>` +
+`<div class="sub num"><b>${esc(fmtMoney(totalSpent))}</b> of ${esc(fmtMoney(totalCap))} spent</div>` +
+`<div class="meta">${chips.join("")}</div>` +
+`</div>` +
+`</section>`;
+if (over.length > 0) {
+const overTot = over.reduce((acc, c) => acc + (c.spent - c.cap), 0);
+html +=
+`<section class="group" data-group="over">` +
+`<div class="ghead"><h2>Over Cap</h2><span class="count">${over.length}</span><span class="tot bad num">${esc(fmtMoney(overTot))} over</span></div>` +
+`<div class="grid">${over.map((c) => this._renderCard(c)).join("")}</div>` +
+`</section>`;
+}
+if (within.length > 0) {
+const withinLeft = within.reduce((acc, c) => acc + (c.cap - c.spent), 0);
+html +=
+`<section class="group" data-group="within">` +
+`<div class="ghead"><h2>Within Cap</h2><span class="count">${within.length}</span><span class="tot good num">${esc(fmtMoney(withinLeft))} left</span></div>` +
+`<div class="grid">${within.map((c) => this._renderCard(c)).join("")}</div>` +
+`</section>`;
+}
+if (unused.length > 0) {
+html +=
+`<section class="group" data-group="unused">` +
+`<div class="ghead"><h2>Not Used Yet</h2><span class="count">${unused.length}</span><span class="tot mut">No spending this month</span></div>` +
+`<div class="chips">${unused.map((c) => this._renderMini(c)).join("")}</div>` +
+`</section>`;
+}
+const toastHtml =
+`<div class="toast${this._toastMsg ? " show" : ""}${this._toastErr ? " err" : ""}" role="status" aria-live="polite">${esc(this._toastMsg)}</div>`;
+this.shadowRoot.innerHTML = `<style>${STYLE}</style><div class="wrap">${html}</div>${this._renderModal(items, states)}${toastHtml}`;
+}
+}
+const staleBanks = (snapSt) => {
+const d = snapSt && snapSt.attributes && snapSt.attributes.data;
+const list = d && Array.isArray(d.stale) ? d.stale : [];
+return list
+.filter((b) => b && b.n)
+.map((b) => {
+const h = Number(b.h);
+const label = h >= 999 ? "Needs Reconnect" : h >= 48 ? `${Math.floor(h / 24)} Days Behind` : `${Math.round(h)} Hours Behind`;
+return { text: `${b.n} ${label}` };
+});
+};
 const STYLE = `
 :host {
-  display: block;
-  box-sizing: border-box;
-  min-height: 100%;
-  background: #0e1113;
-  --surface: #161a1e;
-  --surface-alt: #12161a;
-  --surface-mini: #13171a;
-  --hero-glow: #1b2228;
-  --line: #232a30;
-  --line-over: #3a2523;
-  --track: #242c33;
-  --text: #e9edf0;
-  --muted: #8995a0;
-  --mini-ico: #6f7b86;
-  --good: #62bb7e;
-  --warn: #e9a94b;
-  --bad: #e86a62;
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  color: var(--text);
-  font-family: var(--font);
-  -webkit-font-smoothing: antialiased;
+display: block;
+box-sizing: border-box;
+min-height: 100%;
+background: #0e1113;
+--surface: #161a1e;
+--surface-alt: #12161a;
+--surface-mini: #13171a;
+--hero-glow: #1b2228;
+--line: #232a30;
+--line-over: #3a2523;
+--track: #242c33;
+--text: #e9edf0;
+--muted: #8995a0;
+--mini-ico: #6f7b86;
+--good: #62bb7e;
+--warn: #e9a94b;
+--bad: #e86a62;
+--font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+color: var(--text);
+font-family: var(--font);
+-webkit-font-smoothing: antialiased;
 }
 *, *::before, *::after {
-  box-sizing: border-box;
+box-sizing: border-box;
 }
 .wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 26px;
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: 16px;
-  color: var(--text);
-  font-family: var(--font);
+display: flex;
+flex-direction: column;
+gap: 26px;
+max-width: 1040px;
+margin: 0 auto;
+padding: 16px;
+color: var(--text);
+font-family: var(--font);
 }
 .num {
-  font-variant-numeric: tabular-nums;
+font-variant-numeric: tabular-nums;
 }
 .empty {
-  padding: 28px 16px;
-  text-align: center;
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 600;
+padding: 28px 16px;
+text-align: center;
+color: var(--muted);
+font-size: 14px;
+font-weight: 600;
 }
-
 /* hero */
 .hero {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 24px 32px;
-  padding: 28px 32px;
-  border: 1px solid var(--line);
-  border-radius: 24px;
-  background: radial-gradient(120% 140% at 0% 0%, var(--hero-glow) 0%, var(--surface) 55%);
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 24px 32px;
+padding: 28px 32px;
+border: 1px solid var(--line);
+border-radius: 24px;
+background: radial-gradient(120% 140% at 0% 0%, var(--hero-glow) 0%, var(--surface) 55%);
 }
 .ring {
-  position: relative;
-  width: 148px;
-  height: 148px;
-  flex: none;
+position: relative;
+width: 148px;
+height: 148px;
+flex: none;
 }
 .ring svg {
-  width: 100%;
-  height: 100%;
-  transform: rotate(-90deg);
+width: 100%;
+height: 100%;
+transform: rotate(-90deg);
 }
 .ring .pct {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+position: absolute;
+inset: 0;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
 }
 .ring .pct b {
-  font-size: 34px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--text);
+font-size: 34px;
+font-weight: 800;
+letter-spacing: -0.02em;
+color: var(--text);
 }
 .ring .pct span {
-  font-size: 11px;
-  color: var(--muted);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+font-size: 11px;
+color: var(--muted);
+font-weight: 600;
+letter-spacing: 0.08em;
+text-transform: uppercase;
 }
 .hero-main {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-  flex: 1 1 240px;
+display: flex;
+flex-direction: column;
+gap: 6px;
+min-width: 0;
+flex: 1 1 240px;
 }
 .eyebrow {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
+font-size: 12px;
+font-weight: 700;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+color: var(--muted);
 }
 .big {
-  font-size: clamp(40px, 8vw, 56px);
-  white-space: nowrap;
-  line-height: 1;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  color: var(--text);
+font-size: clamp(40px, 8vw, 56px);
+white-space: nowrap;
+line-height: 1;
+font-weight: 800;
+letter-spacing: -0.03em;
+color: var(--text);
 }
 .big.over {
-  color: var(--bad);
+color: var(--bad);
 }
 .big-unit {
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--muted);
-  letter-spacing: 0;
+font-size: 22px;
+font-weight: 700;
+color: var(--muted);
+letter-spacing: 0;
 }
 .big.over .big-unit {
-  color: var(--bad);
+color: var(--bad);
 }
 .sub {
-  font-size: 15px;
-  color: var(--muted);
-  font-weight: 500;
+font-size: 15px;
+color: var(--muted);
+font-weight: 500;
 }
 .sub b {
-  color: var(--text);
-  font-weight: 700;
+color: var(--text);
+font-weight: 700;
 }
 .meta {
-  margin-top: 8px;
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
+margin-top: 8px;
+display: flex;
+gap: 10px;
+flex-wrap: wrap;
 }
 .chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
-  padding: 5px 11px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface-alt);
+display: inline-flex;
+align-items: center;
+gap: 6px;
+font-size: 12px;
+font-weight: 600;
+color: var(--muted);
+padding: 5px 11px;
+border: 1px solid var(--line);
+border-radius: 999px;
+background: var(--surface-alt);
 }
 .chip.warn {
-  color: var(--warn);
-  border-color: color-mix(in srgb, var(--warn) 35%, var(--line));
+color: var(--warn);
+border-color: color-mix(in srgb, var(--warn) 35%, var(--line));
 }
 .chip ha-icon {
-  --mdc-icon-size: 14px;
-  width: 14px;
-  height: 14px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
+--mdc-icon-size: 14px;
+width: 14px;
+height: 14px;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+line-height: 1;
 }
 .chip ha-icon.bad-ico {
-  color: var(--bad);
+color: var(--bad);
 }
-
 @media (max-width: 560px) {
-  .hero { flex-wrap: nowrap; gap: 16px; padding: 20px 16px; }
-  .ring { width: 104px; height: 104px; }
-  .ring .pct b { font-size: 25px; }
-  .ring .pct span { font-size: 10px; }
-  .hero-main { flex: 1 1 0; }
-  .big { font-size: 38px; }
-  .big-unit { font-size: 17px; }
-  .meta { gap: 6px; }
+.hero { flex-wrap: nowrap; gap: 16px; padding: 20px 16px; }
+.ring { width: 104px; height: 104px; }
+.ring .pct b { font-size: 25px; }
+.ring .pct span { font-size: 10px; }
+.hero-main { flex: 1 1 0; }
+.big { font-size: 38px; }
+.big-unit { font-size: 17px; }
+.meta { gap: 6px; }
 }
-
 /* groups */
 .group {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+display: flex;
+flex-direction: column;
+gap: 12px;
 }
 .ghead {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  padding: 0 4px;
+display: flex;
+align-items: baseline;
+gap: 10px;
+padding: 0 4px;
 }
 .ghead h2 {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text);
+margin: 0;
+font-size: 13px;
+font-weight: 800;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+color: var(--text);
 }
 .ghead .count {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--muted);
+font-size: 12px;
+font-weight: 700;
+color: var(--muted);
 }
 .ghead .tot {
-  margin-left: auto;
-  font-size: 13px;
-  font-weight: 700;
+margin-left: auto;
+font-size: 13px;
+font-weight: 700;
 }
 .tot.bad {
-  color: var(--bad);
+color: var(--bad);
 }
 .tot.good {
-  color: var(--good);
+color: var(--good);
 }
 .tot.mut {
-  color: var(--muted);
+color: var(--muted);
 }
 .grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-  gap: 12px;
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+gap: 12px;
 }
-
 /* cards */
 .card {
-  position: relative;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 16px 16px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  overflow: hidden;
+position: relative;
+background: var(--surface);
+border: 1px solid var(--line);
+border-radius: 18px;
+padding: 16px 16px 14px;
+display: flex;
+flex-direction: column;
+gap: 12px;
+overflow: hidden;
 }
 .card.over {
-  border-color: var(--line-over);
+border-color: var(--line-over);
 }
 .card.over::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 14px;
-  bottom: 14px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--bad);
+content: "";
+position: absolute;
+left: 0;
+top: 14px;
+bottom: 14px;
+width: 3px;
+border-radius: 0 3px 3px 0;
+background: var(--bad);
 }
 .row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+display: flex;
+align-items: center;
+gap: 12px;
 }
 .ico {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  flex: none;
-  background: color-mix(in srgb, var(--c) 14%, transparent);
-  color: var(--c);
+width: 38px;
+height: 38px;
+border-radius: 12px;
+display: grid;
+place-items: center;
+flex: none;
+background: color-mix(in srgb, var(--c) 14%, transparent);
+color: var(--c);
 }
 .ico ha-icon {
-  --mdc-icon-size: 20px;
-  width: 20px;
-  height: 20px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
+--mdc-icon-size: 20px;
+width: 20px;
+height: 20px;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+line-height: 1;
 }
 .name {
-  font-size: 15px;
-  font-weight: 700;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--text);
+font-size: 15px;
+font-weight: 700;
+min-width: 0;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+color: var(--text);
 }
 .amt {
-  margin-left: auto;
-  text-align: right;
-  line-height: 1.05;
-  flex: none;
+margin-left: auto;
+text-align: right;
+line-height: 1.05;
+flex: none;
 }
 .amt b {
-  display: block;
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--text);
+display: block;
+font-size: 22px;
+font-weight: 800;
+letter-spacing: -0.02em;
+color: var(--text);
 }
 .amt span {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
+font-size: 11px;
+font-weight: 700;
+letter-spacing: 0.06em;
+text-transform: uppercase;
+color: var(--muted);
 }
 .card.over .amt b,
 .card.over .amt span {
-  color: var(--bad);
+color: var(--bad);
 }
 .track {
-  height: 7px;
-  border-radius: 999px;
-  background: var(--track);
-  overflow: hidden;
+height: 7px;
+border-radius: 999px;
+background: var(--track);
+overflow: hidden;
 }
 .fill {
-  height: 100%;
-  border-radius: 999px;
-  background: var(--c);
+height: 100%;
+border-radius: 999px;
+background: var(--c);
 }
 .foot {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
+display: flex;
+justify-content: space-between;
+font-size: 12px;
+font-weight: 600;
+color: var(--muted);
 }
-
 /* not used */
 .chips {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 10px;
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+gap: 10px;
 }
 .mini {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--surface-mini);
+display: flex;
+align-items: center;
+gap: 10px;
+padding: 10px 12px;
+border: 1px solid var(--line);
+border-radius: 14px;
+background: var(--surface-mini);
 }
 .mini .ico {
-  width: 30px;
-  height: 30px;
-  border-radius: 10px;
-  --c: var(--mini-ico);
+width: 30px;
+height: 30px;
+border-radius: 10px;
+--c: var(--mini-ico);
 }
 .mini .ico ha-icon {
-  --mdc-icon-size: 16px;
-  width: 16px;
-  height: 16px;
+--mdc-icon-size: 16px;
+width: 16px;
+height: 16px;
 }
 .mini .t {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  line-height: 1.15;
+display: flex;
+flex-direction: column;
+min-width: 0;
+line-height: 1.15;
 }
 .mini .t b {
-  font-size: 13px;
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--text);
+font-size: 13px;
+font-weight: 700;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+color: var(--text);
 }
 .mini .t span {
-  font-size: 12px;
-  color: var(--muted);
-  font-weight: 600;
+font-size: 12px;
+color: var(--muted);
+font-weight: 600;
 }
 .card, .mini {
-  cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+cursor: pointer;
+transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 .card:hover, .mini:hover {
-  border-color: color-mix(in srgb, var(--muted) 45%, var(--line));
-  background: var(--hero-glow);
+border-color: color-mix(in srgb, var(--muted) 45%, var(--line));
+background: var(--hero-glow);
 }
 .card:focus-visible, .mini:focus-visible {
-  outline: 2px solid var(--muted);
-  outline-offset: 2px;
+outline: 2px solid var(--muted);
+outline-offset: 2px;
 }
 .chev {
-  color: var(--muted);
-  font-size: 18px;
-  line-height: 1;
-  font-weight: 600;
-  opacity: 0.7;
-  flex: none;
-  margin-left: 2px;
+color: var(--muted);
+font-size: 18px;
+line-height: 1;
+font-weight: 600;
+opacity: 0.7;
+flex: none;
+margin-left: 2px;
 }
 .mini .chev {
-  margin-left: auto;
-  font-size: 16px;
+margin-left: auto;
+font-size: 16px;
 }
-
 /* modal */
 .modal-bg {
-  position: fixed;
-  inset: 0;
-  z-index: 999;
-  background: rgba(8, 11, 14, 0.72);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
+position: fixed;
+inset: 0;
+z-index: 999;
+background: rgba(8, 11, 14, 0.72);
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 16px;
 }
 .modal {
-  width: 100%;
-  max-width: 520px;
-  max-height: min(82vh, 640px);
-  display: flex;
-  flex-direction: column;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  overflow: hidden;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-  color: var(--text);
+width: 100%;
+max-width: 520px;
+max-height: min(82vh, 640px);
+display: flex;
+flex-direction: column;
+background: var(--surface);
+border: 1px solid var(--line);
+border-radius: 20px;
+overflow: hidden;
+box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+color: var(--text);
 }
 .m-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 18px 20px 14px;
-  border-bottom: 1px solid var(--line);
+display: flex;
+align-items: flex-start;
+gap: 12px;
+padding: 18px 20px 14px;
+border-bottom: 1px solid var(--line);
 }
 .m-titles {
-  min-width: 0;
-  flex: 1;
+min-width: 0;
+flex: 1;
 }
 .m-title {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 800;
-  color: var(--text);
-  letter-spacing: -0.01em;
+margin: 0;
+font-size: 18px;
+font-weight: 800;
+color: var(--text);
+letter-spacing: -0.01em;
 }
 .m-sub {
-  margin-top: 4px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--muted);
+margin-top: 4px;
+font-size: 13px;
+font-weight: 600;
+color: var(--muted);
 }
 .m-close {
-  appearance: none;
-  border: 1px solid var(--line);
-  background: var(--surface-alt);
-  color: var(--muted);
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  font-size: 15px;
-  line-height: 1;
-  cursor: pointer;
-  flex: none;
+appearance: none;
+border: 1px solid var(--line);
+background: var(--surface-alt);
+color: var(--muted);
+width: 32px;
+height: 32px;
+border-radius: 10px;
+display: grid;
+place-items: center;
+font-size: 15px;
+line-height: 1;
+cursor: pointer;
+flex: none;
 }
 .m-close:hover {
-  color: var(--text);
-  border-color: color-mix(in srgb, var(--muted) 45%, var(--line));
+color: var(--text);
+border-color: color-mix(in srgb, var(--muted) 45%, var(--line));
 }
 .m-body {
-  overflow-y: auto;
-  padding: 8px 20px;
-  flex: 1 1 auto;
+overflow-y: auto;
+padding: 8px 20px;
+flex: 1 1 auto;
 }
 .m-empty {
-  padding: 28px 4px;
-  text-align: center;
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 500;
+padding: 28px 4px;
+text-align: center;
+color: var(--muted);
+font-size: 14px;
+font-weight: 500;
 }
 .tx-list {
-  display: flex;
-  flex-direction: column;
+display: flex;
+flex-direction: column;
 }
 .tx-item {
-  border-bottom: 1px solid var(--line);
+border-bottom: 1px solid var(--line);
 }
 .tx-item:last-child {
-  border-bottom: none;
+border-bottom: none;
 }
 .tx-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 0;
-  font-size: 14px;
+display: flex;
+align-items: center;
+gap: 10px;
+padding: 8px 0;
+font-size: 14px;
 }
 .tx-date {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-  width: 50px;
-  flex: none;
+color: var(--muted);
+font-size: 12px;
+font-weight: 600;
+width: 50px;
+flex: none;
 }
 .tx-merch {
-  color: var(--text);
-  font-weight: 600;
-  min-width: 0;
-  flex: 1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+color: var(--text);
+font-weight: 600;
+min-width: 0;
+flex: 1;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
 }
 .tx-amt {
-  color: var(--text);
-  font-weight: 700;
-  flex: none;
-  text-align: right;
+color: var(--text);
+font-weight: 700;
+flex: none;
+text-align: right;
 }
 .tx-amt.refund {
-  color: var(--good);
+color: var(--good);
 }
 .tx-edit {
-  appearance: none;
-  border: 1px solid var(--line);
-  background: var(--surface-alt);
-  color: var(--text);
-  min-width: 36px;
-  min-height: 36px;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  display: inline-grid;
-  place-items: center;
-  font-size: 14px;
-  line-height: 1;
-  cursor: pointer;
-  flex: none;
+appearance: none;
+border: 1px solid var(--line);
+background: var(--surface-alt);
+color: var(--text);
+min-width: 36px;
+min-height: 36px;
+width: 36px;
+height: 36px;
+border-radius: 10px;
+display: inline-grid;
+place-items: center;
+font-size: 14px;
+line-height: 1;
+cursor: pointer;
+flex: none;
 }
 .tx-edit:hover {
-  border-color: color-mix(in srgb, var(--muted) 45%, var(--line));
-  background: var(--hero-glow);
+border-color: color-mix(in srgb, var(--muted) 45%, var(--line));
+background: var(--hero-glow);
 }
 .tx-edit[aria-expanded="true"] {
-  border-color: color-mix(in srgb, var(--warn) 55%, var(--line));
-  background: var(--hero-glow);
+border-color: color-mix(in srgb, var(--warn) 55%, var(--line));
+background: var(--hero-glow);
 }
 .tx-queued {
-  display: inline-flex;
-  align-items: center;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--warn);
-  background: color-mix(in srgb, var(--warn) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--warn) 35%, var(--line));
-  border-radius: 999px;
-  padding: 4px 10px;
-  white-space: nowrap;
-  flex: none;
-  max-width: 170px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+display: inline-flex;
+align-items: center;
+font-size: 11px;
+font-weight: 700;
+color: var(--warn);
+background: color-mix(in srgb, var(--warn) 12%, transparent);
+border: 1px solid color-mix(in srgb, var(--warn) 35%, var(--line));
+border-radius: 999px;
+padding: 4px 10px;
+white-space: nowrap;
+flex: none;
+max-width: 170px;
+overflow: hidden;
+text-overflow: ellipsis;
 }
 .tx-editor {
-  margin: 2px 0 12px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--surface-alt);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+margin: 2px 0 12px;
+padding: 12px;
+border: 1px solid var(--line);
+border-radius: 14px;
+background: var(--surface-alt);
+display: flex;
+flex-direction: column;
+gap: 10px;
 }
 .ed-lbl {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
+font-size: 11px;
+font-weight: 700;
+letter-spacing: 0.06em;
+text-transform: uppercase;
+color: var(--muted);
 }
 .ed-cats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+display: flex;
+flex-wrap: wrap;
+gap: 6px;
 }
 .ed-cat {
-  appearance: none;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--text);
-  border-radius: 999px;
-  padding: 6px 11px;
-  font-size: 12px;
-  font-weight: 600;
-  font-family: var(--font);
-  cursor: pointer;
+appearance: none;
+border: 1px solid var(--line);
+background: var(--surface);
+color: var(--text);
+border-radius: 999px;
+padding: 6px 11px;
+font-size: 12px;
+font-weight: 600;
+font-family: var(--font);
+cursor: pointer;
 }
 .ed-cat:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--good) 50%, var(--line));
-  background: var(--hero-glow);
+border-color: color-mix(in srgb, var(--good) 50%, var(--line));
+background: var(--hero-glow);
 }
 .ed-note-row {
-  display: flex;
-  gap: 8px;
-  align-items: center;
+display: flex;
+gap: 8px;
+align-items: center;
 }
 .ed-input {
-  flex: 1 1 auto;
-  min-width: 0;
-  height: 36px;
-  padding: 0 11px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
-  color: var(--text);
-  font-size: 13px;
-  font-family: var(--font);
+flex: 1 1 auto;
+min-width: 0;
+height: 36px;
+padding: 0 11px;
+border: 1px solid var(--line);
+border-radius: 10px;
+background: var(--surface);
+color: var(--text);
+font-size: 13px;
+font-family: var(--font);
 }
 .ed-input::placeholder {
-  color: var(--muted);
+color: var(--muted);
 }
 .ed-input:focus {
-  outline: none;
-  border-color: color-mix(in srgb, var(--good) 55%, var(--line));
+outline: none;
+border-color: color-mix(in srgb, var(--good) 55%, var(--line));
 }
 .ed-send, .ed-cancel {
-  appearance: none;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  height: 36px;
-  padding: 0 14px;
-  font-size: 13px;
-  font-weight: 700;
-  font-family: var(--font);
-  cursor: pointer;
-  flex: none;
+appearance: none;
+border: 1px solid var(--line);
+border-radius: 10px;
+height: 36px;
+padding: 0 14px;
+font-size: 13px;
+font-weight: 700;
+font-family: var(--font);
+cursor: pointer;
+flex: none;
 }
 .ed-send {
-  background: color-mix(in srgb, var(--good) 18%, var(--surface));
-  border-color: color-mix(in srgb, var(--good) 45%, var(--line));
-  color: var(--text);
+background: color-mix(in srgb, var(--good) 18%, var(--surface));
+border-color: color-mix(in srgb, var(--good) 45%, var(--line));
+color: var(--text);
 }
 .ed-send:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--good) 28%, var(--surface));
+background: color-mix(in srgb, var(--good) 28%, var(--surface));
 }
 .ed-cancel {
-  background: transparent;
-  color: var(--muted);
+background: transparent;
+color: var(--muted);
 }
 .ed-cancel:hover:not(:disabled) {
-  color: var(--text);
-  border-color: color-mix(in srgb, var(--muted) 45%, var(--line));
+color: var(--text);
+border-color: color-mix(in srgb, var(--muted) 45%, var(--line));
 }
 .ed-foot {
-  display: flex;
-  justify-content: flex-end;
+display: flex;
+justify-content: flex-end;
 }
 .ed-cat:disabled, .ed-send:disabled, .ed-cancel:disabled, .ed-input:disabled {
-  opacity: 0.5;
-  cursor: default;
+opacity: 0.5;
+cursor: default;
 }
 .m-foot {
-  padding: 12px 20px 16px;
-  border-top: 1px solid var(--line);
-  background: var(--surface-alt);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+padding: 12px 20px 16px;
+border-top: 1px solid var(--line);
+background: var(--surface-alt);
+display: flex;
+flex-direction: column;
+gap: 6px;
 }
 .m-foot-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text);
+display: flex;
+justify-content: space-between;
+align-items: baseline;
+font-size: 14px;
+font-weight: 700;
+color: var(--text);
 }
 .m-foot-row span {
-  color: var(--muted);
-  font-weight: 600;
+color: var(--muted);
+font-weight: 600;
 }
 .m-note, .m-queued-note {
-  font-size: 12px;
-  color: var(--muted);
-  line-height: 1.35;
+font-size: 12px;
+color: var(--muted);
+line-height: 1.35;
 }
 .toast {
-  position: fixed;
-  left: 50%;
-  bottom: 24px;
-  transform: translateX(-50%) translateY(12px);
-  z-index: 1001;
-  max-width: min(92vw, 440px);
-  padding: 10px 16px;
-  border-radius: 999px;
-  background: var(--hero-glow);
-  border: 1px solid color-mix(in srgb, var(--good) 45%, var(--line));
-  color: var(--text);
-  font-size: 13px;
-  font-weight: 600;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.18s ease, transform 0.18s ease;
-  text-align: center;
+position: fixed;
+left: 50%;
+bottom: 24px;
+transform: translateX(-50%) translateY(12px);
+z-index: 1001;
+max-width: min(92vw, 440px);
+padding: 10px 16px;
+border-radius: 999px;
+background: var(--hero-glow);
+border: 1px solid color-mix(in srgb, var(--good) 45%, var(--line));
+color: var(--text);
+font-size: 13px;
+font-weight: 600;
+box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+opacity: 0;
+pointer-events: none;
+transition: opacity 0.18s ease, transform 0.18s ease;
+text-align: center;
 }
 .toast.show {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
+opacity: 1;
+transform: translateX(-50%) translateY(0);
 }
 .toast.err {
-  border-color: color-mix(in srgb, var(--bad) 55%, var(--line));
-  color: var(--bad);
+border-color: color-mix(in srgb, var(--bad) 55%, var(--line));
+color: var(--bad);
 }
 `;
-
 if (!customElements.get("budget-card")) customElements.define("budget-card", BudgetCard);
 window.customCards = window.customCards || [];
 window.customCards.push({
-  type: "budget-card",
-  name: "Budget",
-  description: "Monthly variable spending against caps",
+type: "budget-card",
+name: "Budget",
+description: "Monthly variable spending against caps",
 });
 })();
 
-// Home card for Home Assistant: config-driven Home page dashboard.
-// Self-contained custom card; all entities and templates come from config.
 (() => {
 const DAYS_FULL = [
-  "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
+"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
 ];
 const DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const DAYS_INIT = ["S", "M", "T", "W", "T", "F", "S"];
 const MONTHS_SHORT = [
-  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+"Jan", "Feb", "Mar", "Apr", "May", "Jun",
+"Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
 const DAY_MS = 86400000;
 const HOLD_MS = 500;
 const MOVE_TOLERANCE_PX = 10;
 const CAM_REFRESH_MS = 10000;
 const CHART_REFRESH_MS = 10 * 60 * 1000;
-
 const DOT_COLORS = {
-  green: "var(--good)",
-  amber: "var(--warn)",
-  red: "var(--bad)",
-  blue: "var(--info)",
-  grey: "#56616b",
-  gray: "#56616b",
+green: "var(--good)",
+amber: "var(--warn)",
+red: "var(--bad)",
+blue: "var(--info)",
+grey: "#56616b",
+gray: "#56616b",
 };
-
 const BAR_COLORS = {
-  green: "var(--good)",
-  amber: "var(--warn)",
-  red: "var(--bad)",
+green: "var(--good)",
+amber: "var(--warn)",
+red: "var(--bad)",
 };
-
 const TILE_TONES = new Set(["green", "amber", "red", "gray"]);
-
 const CHART_COLORS = {
-  green: "var(--good)",
-  amber: "var(--warn)",
-  red: "var(--bad)",
-  blue: "var(--info)",
-  purple: "var(--purple)",
-  gray: "var(--muted)",
+green: "var(--good)",
+amber: "var(--warn)",
+red: "var(--bad)",
+blue: "var(--info)",
+purple: "var(--purple)",
+gray: "var(--muted)",
 };
-
 const CHART_COLOR_CYCLE = ["blue", "green", "amber", "red"];
-
 const WEATHER_ICONS = {
-  "clear-night": "mdi:weather-night",
-  cloudy: "mdi:weather-cloudy",
-  exceptional: "mdi:alert-circle-outline",
-  fog: "mdi:weather-fog",
-  hail: "mdi:weather-hail",
-  lightning: "mdi:weather-lightning",
-  "lightning-rainy": "mdi:weather-lightning-rainy",
-  partlycloudy: "mdi:weather-partly-cloudy",
-  pouring: "mdi:weather-pouring",
-  rainy: "mdi:weather-rainy",
-  snowy: "mdi:weather-snowy",
-  "snowy-rainy": "mdi:weather-snowy-rainy",
-  sunny: "mdi:weather-sunny",
-  windy: "mdi:weather-windy",
-  "windy-variant": "mdi:weather-windy-variant",
+"clear-night": "mdi:weather-night",
+cloudy: "mdi:weather-cloudy",
+exceptional: "mdi:alert-circle-outline",
+fog: "mdi:weather-fog",
+hail: "mdi:weather-hail",
+lightning: "mdi:weather-lightning",
+"lightning-rainy": "mdi:weather-lightning-rainy",
+partlycloudy: "mdi:weather-partly-cloudy",
+pouring: "mdi:weather-pouring",
+rainy: "mdi:weather-rainy",
+snowy: "mdi:weather-snowy",
+"snowy-rainy": "mdi:weather-snowy-rainy",
+sunny: "mdi:weather-sunny",
+windy: "mdi:weather-windy",
+"windy-variant": "mdi:weather-windy-variant",
 };
-
 const KNOWN_SECTIONS = new Set([
-  "stats",
-  "vehicle",
-  "tiles", "truck", "agenda", "packages", "cameras", "weather", "animals", "rows", "chips", "chart", "daybars", "photos", "card",
+"stats",
+"vehicle",
+"tiles", "truck", "agenda", "packages", "cameras", "weather", "animals", "rows", "chips", "chart", "daybars", "photos", "card",
 ]);
-
 const esc = (s) =>
-  String(s ?? "").replace(/[&<>"']/g, (c) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  }[c]));
-
+String(s ?? "").replace(/[&<>"']/g, (c) => ({
+"&": "&amp;",
+"<": "&lt;",
+">": "&gt;",
+'"': "&quot;",
+"'": "&#39;",
+}[c]));
 const escCssUrl = (url) => esc(String(url ?? "").replace(/["'()\\\r\n]/g, ""));
-
 const WEATHER_WORDS = { partlycloudy: "partly cloudy", "clear-night": "clear", "lightning-rainy": "thunderstorms", "snowy-rainy": "sleet", "windy-variant": "windy", exceptional: "severe" };
 const titleCaseState = (raw) =>
-  String(WEATHER_WORDS[String(raw ?? "")] || (raw ?? ""))
-    .replace(/[_-]+/g, " ")
-    .trim()
-    .replace(/\b\w/g, (c) => c.toUpperCase());
-
+String(WEATHER_WORDS[String(raw ?? "")] || (raw ?? ""))
+.replace(/[_-]+/g, " ")
+.trim()
+.replace(/\b\w/g, (c) => c.toUpperCase());
 const cleanAttentionLine = (line) =>
-  String(line ?? "")
-    .replace(/\*\*/g, "")
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
-    .trim();
-
+String(line ?? "")
+.replace(/\*\*/g, "")
+.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+.trim();
 const parseLocalDate = (raw) => {
-  if (!raw || typeof raw !== "string") return null;
-  const s = raw.trim();
-  if (!s) return null;
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
-  if (m) {
-    const y = Number(m[1]);
-    const mo = Number(m[2]);
-    const d = Number(m[3]);
-    const dt = new Date(y, mo - 1, d);
-    if (dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d) return dt;
-    return null;
-  }
-  const sp = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/.exec(s);
-  if (sp) {
-    const y = Number(sp[1]);
-    const mo = Number(sp[2]);
-    const d = Number(sp[3]);
-    const dt = new Date(y, mo - 1, d);
-    if (dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d) return dt;
-    return null;
-  }
-  const dt = new Date(s);
-  if (isNaN(dt.getTime())) return null;
-  return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
-};
-
-const dayDiff = (fromDate, toDate) => {
-  const a = Date.UTC(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
-  const b = Date.UTC(toDate.getFullYear(), toDate.getMonth(), toDate.getDate());
-  return Math.round((b - a) / DAY_MS);
-};
-
-const parsePkgDesc = (desc) => {
-  let live = false;
-  let carrier = "";
-  if (typeof desc === "string") {
-    for (const raw of desc.split(/\r?\n/)) {
-      const line = raw.trim();
-      if (!line) continue;
-      if (/^live:/i.test(line)) live = true;
-      const cm = /^carrier:\s*(.*)$/i.exec(line);
-      if (cm) carrier = cm[1].trim();
-    }
-  }
-  return { live, carrier };
-};
-
-const isActionable = (tap) =>
-  Boolean(tap && typeof tap === "object" && tap.action && tap.action !== "none");
-
-const withFallbackEntity = (tap, entity) => {
-  if (!isActionable(tap)) return null;
-  if (entity && !tap.entity) return { ...tap, entity };
-  return tap;
-};
-
-const fmtChartTime = (ms, hours) => {
-  const d = new Date(ms);
-  const h = d.getHours();
-  const ampm = h >= 12 ? "PM" : "AM";
-  const h12 = h % 12 || 12;
-  const timeStr = `${h12} ${ampm}`;
-  return hours > 48 ? `${DAYS_SHORT[d.getDay()]} ${timeStr}` : timeStr;
-};
-
-const fmtChartVal = (val, unit) => {
-  if (!Number.isFinite(val)) return "—";
-  const fixed = val.toFixed(1);
-  let numStr = fixed.endsWith(".0") ? fixed.slice(0, -2) : fixed;
-  if (numStr === "-0") numStr = "0";
-  return unit ? `${numStr}${/^[%°]/.test(unit) ? "" : " "}${unit}` : numStr;
-};
-
-const parseChartSeries = (arr, t0, t1) => {
-  if (!Array.isArray(arr) || !arr.length) return [];
-  const raw = [];
-  for (let i = 0; i < arr.length; i++) {
-    const p = arr[i];
-    if (!p || typeof p !== "object") continue;
-    const rawTs = p.lu !== undefined && p.lu !== null ? p.lu : p.lc;
-    if (rawTs === undefined || rawTs === null || rawTs === "") continue;
-    const tsSec = Number(rawTs);
-    if (!Number.isFinite(tsSec) || tsSec <= 0) continue;
-    const rawVal = p.s !== undefined ? p.s : p.state;
-    if (rawVal === null || rawVal === undefined || typeof rawVal === "boolean") continue;
-    const strVal = String(rawVal).trim();
-    if (!strVal) continue;
-    const val = Number(strVal);
-    if (!Number.isFinite(val)) continue;
-    raw.push([tsSec * 1000, val]);
-  }
-  if (!raw.length) return [];
-  if (raw.length > 1) {
-    let sorted = true;
-    for (let i = 1; i < raw.length; i++) {
-      if (raw[i][0] < raw[i - 1][0]) { sorted = false; break; }
-    }
-    if (!sorted) raw.sort((a, b) => a[0] - b[0]);
-  }
-  const pts = [];
-  let before = null;
-  for (let i = 0; i < raw.length; i++) {
-    const pt = raw[i];
-    if (pt[0] < t0) before = pt;
-    else if (pt[0] <= t1) pts.push(pt);
-  }
-  if (before && (!pts.length || pts[0][0] > t0)) {
-    pts.unshift([t0, before[1]]);
-  }
-  return pts;
-};
-
-const dayHours = (list, states, startMs, nowMs) => {
-  if (!Number.isFinite(startMs) || !Number.isFinite(nowMs) || nowMs < startMs) return [];
-  const startDt = new Date(startMs);
-  const startDay = new Date(startDt.getFullYear(), startDt.getMonth(), startDt.getDate());
-  const endDt = new Date(nowMs);
-  const endDay = new Date(endDt.getFullYear(), endDt.getMonth(), endDt.getDate());
-  const days = dayDiff(startDay, endDay) + 1;
-  if (days <= 0) return [];
-
-  const totals = new Array(days).fill(0);
-  const stateSet = new Set(Array.isArray(states) ? states.filter((s) => typeof s === "string") : []);
-  if (!Array.isArray(list) || !list.length || !stateSet.size) return totals;
-
-  const raw = [];
-  for (let i = 0; i < list.length; i++) {
-    const p = list[i];
-    if (!p || typeof p !== "object") continue;
-    const rawTs = p.lu !== undefined && p.lu !== null ? p.lu : p.lc;
-    if (rawTs === undefined || rawTs === null || rawTs === "") continue;
-    const tsSec = Number(rawTs);
-    if (!Number.isFinite(tsSec)) continue;
-    const rawState = p.s !== undefined ? p.s : p.state;
-    if (rawState === null || rawState === undefined) continue;
-    raw.push([tsSec * 1000, String(rawState)]);
-  }
-  if (!raw.length) return totals;
-
-  if (raw.length > 1) {
-    let sorted = true;
-    for (let i = 1; i < raw.length; i++) {
-      if (raw[i][0] < raw[i - 1][0]) { sorted = false; break; }
-    }
-    if (!sorted) raw.sort((a, b) => a[0] - b[0]);
-  }
-
-  const bounds = new Array(days + 1);
-  const y0 = startDay.getFullYear();
-  const m0 = startDay.getMonth();
-  const d0 = startDay.getDate();
-  for (let i = 0; i <= days; i++) {
-    bounds[i] = new Date(y0, m0, d0 + i, 0, 0, 0, 0).getTime();
-  }
-
-  for (let i = 0; i < raw.length; i++) {
-    const state = raw[i][1];
-    if (!stateSet.has(state)) continue;
-    const segStart = Math.max(startMs, raw[i][0]);
-    const nextTs = i + 1 < raw.length ? raw[i + 1][0] : nowMs;
-    const segEnd = Math.min(nowMs, nextTs);
-    if (segEnd <= segStart) continue;
-    for (let d = 0; d < days; d++) {
-      if (bounds[d + 1] <= segStart) continue;
-      if (bounds[d] >= segEnd) break;
-      const lo = Math.max(segStart, bounds[d]);
-      const hi = Math.min(segEnd, bounds[d + 1]);
-      if (hi > lo) totals[d] += (hi - lo) / 3600000;
-    }
-  }
-
-  return totals;
-};
-
-const collectEntities = (config) => {
-  const set = new Set();
-  const add = (e) => {
-    if (typeof e === "string" && e.trim()) set.add(e.trim());
-  };
-  const hero = config && typeof config.hero === "object" ? config.hero : null;
-  if (hero) {
-    add(hero.weather);
-    for (const p of hero.people || []) if (p) add(p.entity);
-  }
-  for (const sec of (config && config.sections) || []) {
-    if (!sec || typeof sec !== "object") continue;
-    if (sec.type === "tiles") {
-      for (const it of sec.items || []) if (it) add(it.entity);
-    } else if (sec.type === "packages") {
-      add(sec.entity);
-    } else if (sec.type === "cameras" || sec.type === "photos") {
-      for (const it of sec.items || []) if (it) add(it.entity);
-    } else if (sec.type === "weather") {
-      add(sec.entity);
-    }
-  }
-  return [...set];
-};
-
-// The typical (time-weighted median) reading in each of 56 slots: a reading that lasts seconds can't draw a spike.
-const smoothPts = (pts, t0, t1) => {
-  if (!pts || pts.length < 2 || !(t1 > t0)) return pts || [];
-  const step = (t1 - t0) / 56;
-  const out = [];
-  for (let i = 0; i < 56; i++) {
-    const a = t0 + i * step;
-    const b = a + step;
-    const segs = [];
-    for (let k = 0; k < pts.length; k++) {
-      const s = Math.max(a, pts[k][0]);
-      const e = Math.min(b, k + 1 < pts.length ? pts[k + 1][0] : t1);
-      if (e > s) segs.push([pts[k][1], e - s]);
-    }
-    if (!segs.length) continue;
-    segs.sort((x, y) => x[0] - y[0]);
-    let left = segs.reduce((n, s) => n + s[1], 0) / 2;
-    let v = segs[segs.length - 1][0];
-    for (const s of segs) { left -= s[1]; if (left <= 0) { v = s[0]; break; } }
-    out.push([(a + b) / 2, v]);
-  }
-  return out.length ? out : pts;
-};
-
-class HomeCard extends HTMLElement {
-  constructor() {
-    super();
-    this._config = null;
-    this._hass = null;
-    this._entities = [];
-    this._tplVals = {};
-    this._unsubs = [];
-    this._subGen = 0;
-    this._subscribed = false;
-    this._boundConn = null;
-    this._onConnReady = () => {
-      if (this._hass && this._config) {
-        this._unsubscribeAll();
-        this._subscribeAll();
-      }
-    };
-    this._rafId = null;
-    this._camTimer = null;
-    this._lastSig = null;
-    this._actions = [];
-    this._confirmState = null;
-    this._pendingRender = false;
-    this._holdTimer = null;
-    this._holdState = null;
-    this._suppressClickEl = null;
-
-    this._pkgItems = {};
-    this._pkgStateRef = {};
-    this._pkgLoaded = {};
-    this._pkgSeq = {};
-    this._pkgVersion = 0;
-    this._pkgExpanded = {};
-    this._pkgCards = {};
-
-    this._forecasts = {};
-    this._forecastVersion = 0;
-
-    this._charts = new Map();
-    this._chartVersion = 0;
-    this._chartGen = 0;
-    this._chartTimer = null;
-
-    this._askEl = null;
-    this._embedGen = 0;
-    this._domReady = false;
-    this._heroEl = null;
-    this._askHostEl = null;
-    this._sectionHosts = [];
-    this._wrapEl = null;
-    this._modalRootEl = null;
-  }
-
-  static getStubConfig() {
-    return { sections: [] };
-  }
-
-  static dayHours(list, states, startMs, nowMs) {
-    return dayHours(list, states, startMs, nowMs);
-  }
-
-  getCardSize() {
-    return 12;
-  }
-
-  setConfig(config) {
-    if (!config || !Array.isArray(config.sections)) {
-      throw new Error("home-card: config.sections must be an array");
-    }
-    this._config = config;
-    this._entities = collectEntities(config);
-    this._lastSig = null;
-    this._pkgLoaded = {};
-    this._pkgStateRef = {};
-    this._pkgExpanded = {};
-    this._charts.clear();
-    this._chartGen++;
-    this._syncChartTimer();
-
-    if (this._domReady) {
-      this._buildStructure();
-    }
-    if (this._hass) {
-      this._unsubscribeAll();
-      this._subscribeAll();
-      this._checkPackagesFetch(this._hass);
-      this._syncCameraTimer();
-      this._syncChartTimer();
-      this._syncEmbeddedHass(this._hass);
-      this._requestRender(true);
-    }
-  }
-
-  set hass(hass) {
-    const first = !this._hass;
-    const prevConn = this._hass && this._hass.connection;
-    this._hass = hass;
-
-    if (!this.shadowRoot) {
-      this._initShadow();
-    }
-
-    if (prevConn !== (hass && hass.connection)) {
-      this._unbindConnReady();
-      this._bindConnReady();
-      if (!first && this._subscribed) {
-        this._unsubscribeAll();
-      }
-    }
-
-    if (this._config) {
-      if (!this._subscribed) {
-        this._subscribeAll();
-      }
-      this._checkPackagesFetch(hass);
-      this._syncCameraTimer();
-      this._syncChartTimer();
-      this._syncEmbeddedHass(hass);
-      this._requestRender(false);
-    }
-  }
-
-  connectedCallback() {
-    this._bindConnReady();
-    if (this._hass && this._config && !this._subscribed) {
-      this._subscribeAll();
-    }
-    this._syncCameraTimer();
-    this._syncChartTimer();
-  }
-
-  disconnectedCallback() {
-    this._unsubscribeAll();
-    this._unbindConnReady();
-    this._clearCamTimer();
-    this._clearChartTimer();
-    this._clearHold();
-    if (this._rafId !== null) {
-      if (typeof cancelAnimationFrame === "function") cancelAnimationFrame(this._rafId);
-      else clearTimeout(this._rafId);
-      this._rafId = null;
-    }
-  }
-
-  _bindConnReady() {
-    const conn = this._hass && this._hass.connection;
-    if (!conn || conn === this._boundConn || typeof conn.addEventListener !== "function") return;
-    this._unbindConnReady();
-    this._boundConn = conn;
-    conn.addEventListener("ready", this._onConnReady);
-  }
-
-  _unbindConnReady() {
-    if (this._boundConn && typeof this._boundConn.removeEventListener === "function") {
-      this._boundConn.removeEventListener("ready", this._onConnReady);
-    }
-    this._boundConn = null;
-  }
-
-  _hasCameras() {
-    return Boolean(
-      this._config &&
-      Array.isArray(this._config.sections) &&
-      this._config.sections.some((s) => s && (s.type === "cameras" || s.type === "photos"))
-    );
-  }
-
-  _syncCameraTimer() {
-    if (this.isConnected && this._hasCameras()) {
-      if (!this._camTimer) {
-        this._camTimer = setInterval(() => {
-          this._requestRender(false);
-        }, CAM_REFRESH_MS);
-      }
-    } else {
-      this._clearCamTimer();
-    }
-  }
-
-  _clearCamTimer() {
-    if (this._camTimer) {
-      clearInterval(this._camTimer);
-      this._camTimer = null;
-    }
-  }
-
-  _hasCharts() {
-    return Boolean(
-      this._config &&
-      Array.isArray(this._config.sections) &&
-      this._config.sections.some((s) => s && (s.type === "chart" || s.type === "daybars"))
-    );
-  }
-
-  _syncChartTimer() {
-    if (this.isConnected && this._hasCharts()) {
-      if (!this._chartTimer) {
-        this._chartTimer = setInterval(() => {
-          this._refreshCharts();
-        }, CHART_REFRESH_MS);
-      }
-    } else {
-      this._clearChartTimer();
-    }
-  }
-
-  _clearChartTimer() {
-    if (this._chartTimer) {
-      clearInterval(this._chartTimer);
-      this._chartTimer = null;
-    }
-  }
-
-  _refreshCharts() {
-    if (!this.isConnected || !this._hass || !this._config) return;
-    const sections = this._config.sections || [];
-    for (let i = 0; i < sections.length; i++) {
-      const sec = sections[i];
-      if (!sec || (sec.type !== "chart" && sec.type !== "daybars")) continue;
-      if (!this._charts.has(i) || !this._isShown(sec)) continue;
-      if (sec.type === "chart") this._fetchChart(i, sec, true);
-      else this._fetchDaybars(i, sec, true);
-    }
-  }
-
-  _fetchChart(idx, sec, isRefresh) {
-    const hass = this._hass;
-    const hours = typeof sec.hours === "number" && Number.isFinite(sec.hours) && sec.hours > 0 ? sec.hours : 24;
-    const endMs = Date.now();
-    const startMs = endMs - hours * 3600000;
-    const series = Array.isArray(sec.series) ? sec.series : [];
-    const entityIds = [
-      ...new Set(
-        series
-          .map((s) => (s && typeof s.entity === "string" ? s.entity.trim() : ""))
-          .filter(Boolean)
-      ),
-    ];
-
-    const existing = this._charts.get(idx);
-    const seq = ((existing && existing.seq) || 0) + 1;
-    const gen = this._chartGen;
-
-    if (!entityIds.length) {
-      const entry = { status: "empty", seq, t0: startMs, t1: endMs, hours, seriesPts: series.map(() => []) };
-      this._charts.set(idx, entry);
-      if (isRefresh) {
-        this._chartVersion++;
-        this._requestRender(false);
-      }
-      return entry;
-    }
-
-    if (!hass || typeof hass.callWS !== "function") {
-      const entry = { status: "error", seq, t0: startMs, t1: endMs, hours, seriesPts: [] };
-      this._charts.set(idx, entry);
-      if (isRefresh) {
-        this._chartVersion++;
-        this._requestRender(false);
-      }
-      return entry;
-    }
-
-    const entry = isRefresh && existing
-      ? { ...existing, seq }
-      : { status: "loading", seq, t0: startMs, t1: endMs, hours, seriesPts: [] };
-    this._charts.set(idx, entry);
-
-    let wsPromise;
-    try {
-      wsPromise = hass.callWS({
-        type: "history/history_during_period",
-        start_time: new Date(startMs).toISOString(),
-        end_time: new Date(endMs).toISOString(),
-        entity_ids: entityIds,
-        minimal_response: true,
-        no_attributes: true,
-        significant_changes_only: false,
-      });
-    } catch (e) {
-      const errEntry = isRefresh && existing && existing.status === "ready"
-        ? { ...existing, seq }
-        : { status: "error", seq, t0: startMs, t1: endMs, hours, seriesPts: [] };
-      this._charts.set(idx, errEntry);
-      if (isRefresh) {
-        this._chartVersion++;
-        this._requestRender(false);
-      }
-      return errEntry;
-    }
-
-    Promise.resolve(wsPromise).then(
-      (res) => {
-        const cur = this._charts.get(idx);
-        if (gen !== this._chartGen || !cur || cur.seq !== seq) return;
-        if (!res || typeof res !== "object") {
-          if (!isRefresh || cur.status !== "ready") {
-            this._charts.set(idx, { status: "error", seq, t0: startMs, t1: endMs, hours, seriesPts: [] });
-          }
-          this._chartVersion++;
-          this._requestRender(false);
-          return;
-        }
-        const seriesPts = series.map((s) => {
-          const eid = s && typeof s.entity === "string" ? s.entity.trim() : "";
-          return eid ? parseChartSeries(res[eid], startMs, endMs) : [];
-        });
-        const hasAny = seriesPts.some((pts) => pts.length > 0);
-        this._charts.set(idx, {
-          status: hasAny ? "ready" : "empty",
-          seq,
-          t0: startMs,
-          t1: endMs,
-          hours,
-          seriesPts,
-        });
-        this._chartVersion++;
-        this._requestRender(false);
-      },
-      () => {
-        const cur = this._charts.get(idx);
-        if (gen !== this._chartGen || !cur || cur.seq !== seq) return;
-        if (!isRefresh || cur.status !== "ready") {
-          this._charts.set(idx, { status: "error", seq, t0: startMs, t1: endMs, hours, seriesPts: [] });
-        }
-        this._chartVersion++;
-        this._requestRender(false);
-      }
-    );
-
-    return entry;
-  }
-
-  _fetchDaybars(idx, sec, isRefresh) {
-    const hass = this._hass;
-    const days = typeof sec.days === "number" && Number.isFinite(sec.days) && sec.days >= 1
-      ? Math.floor(sec.days)
-      : 14;
-    const endMs = Date.now();
-    const nowDt = new Date(endMs);
-    const startMs = new Date(nowDt.getFullYear(), nowDt.getMonth(), nowDt.getDate() - (days - 1), 0, 0, 0, 0).getTime();
-    const entity = typeof sec.entity === "string" ? sec.entity.trim() : "";
-    const states = Array.isArray(sec.states) ? sec.states.filter((s) => typeof s === "string") : [];
-
-    const existing = this._charts.get(idx);
-    const seq = ((existing && existing.seq) || 0) + 1;
-    const gen = this._chartGen;
-
-    if (!entity) {
-      const entry = { status: "empty", seq, startMs, endMs, days, hours: new Array(days).fill(0) };
-      this._charts.set(idx, entry);
-      if (isRefresh) {
-        this._chartVersion++;
-        this._requestRender(false);
-      }
-      return entry;
-    }
-
-    if (!hass || typeof hass.callWS !== "function") {
-      const entry = { status: "error", seq, startMs, endMs, days, hours: [] };
-      this._charts.set(idx, entry);
-      if (isRefresh) {
-        this._chartVersion++;
-        this._requestRender(false);
-      }
-      return entry;
-    }
-
-    const entry = isRefresh && existing
-      ? { ...existing, seq }
-      : { status: "loading", seq, startMs, endMs, days, hours: [] };
-    this._charts.set(idx, entry);
-
-    let wsPromise;
-    try {
-      wsPromise = hass.callWS({
-        type: "history/history_during_period",
-        start_time: new Date(startMs).toISOString(),
-        end_time: new Date(endMs).toISOString(),
-        entity_ids: [entity],
-        minimal_response: true,
-        no_attributes: true,
-        significant_changes_only: false,
-      });
-    } catch (e) {
-      const errEntry = isRefresh && existing && existing.status === "ready"
-        ? { ...existing, seq }
-        : { status: "error", seq, startMs, endMs, days, hours: [] };
-      this._charts.set(idx, errEntry);
-      if (isRefresh) {
-        this._chartVersion++;
-        this._requestRender(false);
-      }
-      return errEntry;
-    }
-
-    Promise.resolve(wsPromise).then(
-      (res) => {
-        const cur = this._charts.get(idx);
-        if (gen !== this._chartGen || !cur || cur.seq !== seq) return;
-        if (!res || typeof res !== "object") {
-          if (!isRefresh || cur.status !== "ready") {
-            this._charts.set(idx, { status: "error", seq, startMs, endMs, days, hours: [] });
-          }
-          this._chartVersion++;
-          this._requestRender(false);
-          return;
-        }
-        const hours = dayHours(res[entity], states, startMs, endMs);
-        this._charts.set(idx, {
-          status: "ready",
-          seq,
-          startMs,
-          endMs,
-          days,
-          hours,
-        });
-        this._chartVersion++;
-        this._requestRender(false);
-      },
-      () => {
-        const cur = this._charts.get(idx);
-        if (gen !== this._chartGen || !cur || cur.seq !== seq) return;
-        if (!isRefresh || cur.status !== "ready") {
-          this._charts.set(idx, { status: "error", seq, startMs, endMs, days, hours: [] });
-        }
-        this._chartVersion++;
-        this._requestRender(false);
-      }
-    );
-
-    return entry;
-  }
-
-  _tv(key) {
-    if (!key || !Object.prototype.hasOwnProperty.call(this._tplVals, key)) return "";
-    const v = this._tplVals[key];
-    if (v === null || v === undefined) return "";
-    if (typeof v === "boolean") return v ? "true" : "false";
-    return String(v).trim();
-  }
-
-  _truthy(key) {
-    const s = this._tv(key).toLowerCase();
-    return s === "true" || s === "yes" || s === "on" || s === "1";
-  }
-
-  _isShown(item) {
-    if (!item || typeof item !== "object") return false;
-    if (!item.show_t) return true;
-    return this._truthy(item.show_t);
-  }
-
-  _subscribeAll() {
-    const conn = this._hass && this._hass.connection;
-    if (!conn || typeof conn.subscribeMessage !== "function" || !this._config) return;
-    const gen = ++this._subGen;
-    this._subscribed = true;
-
-    const addSub = (promise) => {
-      Promise.resolve(promise)
-        .then((unsub) => {
-          if (typeof unsub !== "function") return;
-          if (gen !== this._subGen) {
-            try { unsub(); } catch (e) {}
-          } else {
-            this._unsubs.push(unsub);
-          }
-        })
-        .catch(() => {});
-    };
-
-    const tpls = this._config.templates;
-    if (tpls && typeof tpls === "object") {
-      for (const key of Object.keys(tpls)) {
-        const template = tpls[key];
-        if (!Object.prototype.hasOwnProperty.call(this._tplVals, key)) {
-          this._tplVals[key] = "";
-        }
-        try {
-          const p = conn.subscribeMessage(
-            (msg) => {
-              if (gen !== this._subGen) return;
-              this._tplVals[key] = msg && "result" in msg ? msg.result : "";
-              this._scheduleRender();
-            },
-            { type: "render_template", template }
-          );
-          addSub(p);
-        } catch (e) {
-          this._tplVals[key] = "";
-        }
-      }
-    }
-
-    const weatherSeen = new Set();
-    for (const sec of this._config.sections || []) {
-      if (!sec || sec.type !== "weather" || !sec.entity || weatherSeen.has(sec.entity)) continue;
-      weatherSeen.add(sec.entity);
-      const entityId = sec.entity;
-      try {
-        const p = conn.subscribeMessage(
-          (msg) => {
-            if (gen !== this._subGen) return;
-            this._forecasts[entityId] = msg && Array.isArray(msg.forecast) ? msg.forecast : [];
-            this._forecastVersion++;
-            this._scheduleRender();
-          },
-          { type: "weather/subscribe_forecast", forecast_type: "daily", entity_id: entityId }
-        );
-        addSub(p);
-      } catch (e) {}
-    }
-  }
-
-  _unsubscribeAll() {
-    this._subGen++;
-    this._subscribed = false;
-    const list = this._unsubs.splice(0);
-    for (const unsub of list) {
-      try { unsub(); } catch (e) {}
-    }
-  }
-
-  _scheduleRender() {
-    if (this._rafId !== null) return;
-    const run = () => {
-      this._rafId = null;
-      this._requestRender(false);
-    };
-    if (typeof requestAnimationFrame === "function") {
-      this._rafId = requestAnimationFrame(run);
-    } else {
-      this._rafId = setTimeout(run, 0);
-    }
-  }
-
-  _checkPackagesFetch(hass) {
-    if (!this._config || !hass) return;
-    const states = hass.states || {};
-    const seen = new Set();
-    for (const sec of this._config.sections || []) {
-      if (!sec || sec.type !== "packages" || !sec.entity || seen.has(sec.entity)) continue;
-      seen.add(sec.entity);
-      const entity = sec.entity;
-      const st = states[entity];
-      if (!this._pkgLoaded[entity] || this._pkgStateRef[entity] !== st) {
-        this._pkgLoaded[entity] = true;
-        this._pkgStateRef[entity] = st;
-        this._fetchPackages(entity);
-      }
-    }
-  }
-
-  async _fetchPackages(entity) {
-    const hass = this._hass;
-    if (!hass || !entity) return;
-    const seq = (this._pkgSeq[entity] || 0) + 1;
-    this._pkgSeq[entity] = seq;
-    try {
-      let res;
-      if (typeof hass.callWS === "function") {
-        res = await hass.callWS({ type: "todo/item/list", entity_id: entity });
-      } else if (hass.connection && typeof hass.connection.sendMessagePromise === "function") {
-        res = await hass.connection.sendMessagePromise({ type: "todo/item/list", entity_id: entity });
-      } else {
-        return;
-      }
-      if (seq !== this._pkgSeq[entity]) return;
-      this._pkgItems[entity] = res && Array.isArray(res.items) ? res.items : [];
-      this._pkgVersion++;
-      this._requestRender(false);
-    } catch (e) {}
-  }
-
-  _computeSig() {
-    const hass = this._hass;
-    const states = (hass && hass.states) || {};
-    const now = new Date(Date.now());
-    const parts = [
-      `D:${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`,
-      `U:${(hass && hass.user && hass.user.id) || ""}`,
-      `P:${this._pkgVersion}`,
-      `F:${this._forecastVersion}`,
-      `H:${this._chartVersion}`,
-    ];
-    if (this._hasCameras()) {
-      parts.push(`C:${Math.floor(Date.now() / CAM_REFRESH_MS)}`);
-    }
-    const tpls = (this._config && this._config.templates) || {};
-    for (const k of Object.keys(tpls)) {
-      parts.push(`T:${k}=${this._tv(k)}`);
-    }
-    for (const ent of this._entities) {
-      const st = states[ent];
-      if (!st) {
-        parts.push(`E:${ent}=-`);
-      } else {
-        const a = st.attributes || {};
-        parts.push(
-          `E:${ent}=${st.state ?? ""}|${st.last_updated ?? ""}|${a.temperature ?? ""}|${a.brightness ?? ""}|${a.entity_picture ?? ""}`
-        );
-      }
-    }
-    return parts.join("\x1f");
-  }
-
-  _requestRender(force) {
-    if (!this._config || !this._domReady) return;
-    if (this._confirmState) {
-      this._pendingRender = true;
-      return;
-    }
-    const sig = this._computeSig();
-    if (!force && sig === this._lastSig) return;
-    this._lastSig = sig;
-    this._render();
-  }
-
-  _initShadow() {
-    const sr = this.attachShadow({ mode: "open" });
-    const style = document.createElement("style");
-    style.textContent = STYLE;
-    this._wrapEl = document.createElement("div");
-    this._wrapEl.className = "wrap";
-    this._modalRootEl = document.createElement("div");
-    this._modalRootEl.className = "modal-root";
-    sr.appendChild(style);
-    sr.appendChild(this._wrapEl);
-    sr.appendChild(this._modalRootEl);
-
-    sr.addEventListener("pointerdown", (e) => this._onPointerDown(e));
-    sr.addEventListener("pointermove", (e) => this._onPointerMove(e));
-    sr.addEventListener("pointerup", () => this._clearHold());
-    sr.addEventListener("pointercancel", () => this._clearHold());
-    sr.addEventListener("pointerleave", () => this._clearHold());
-    sr.addEventListener("click", (e) => this._onClick(e));
-    sr.addEventListener("keydown", (e) => this._onKeyDown(e));
-
-    this._domReady = true;
-    if (this._config) {
-      this._buildStructure();
-    }
-  }
-
-  _buildStructure() {
-    if (!this._wrapEl || !this._config) return;
-    this._wrapEl.textContent = "";
-    this._sectionHosts = [];
-    this._embedGen++;
-
-    if (this._config.hero && typeof this._config.hero === "object") {
-      this._heroEl = document.createElement("section");
-      this._heroEl.className = "card hero";
-      this._wrapEl.appendChild(this._heroEl);
-    } else {
-      this._heroEl = null;
-    }
-
-    if (!this._askHostEl) {
-      this._askHostEl = document.createElement("div");
-      this._askHostEl.className = "ask-host";
-      this._askHostEl.hidden = true;
-    }
-    this._wrapEl.appendChild(this._askHostEl);
-
-    for (let i = 0; i < this._config.sections.length; i++) {
-      const sec = this._config.sections[i];
-      if (!sec || !KNOWN_SECTIONS.has(sec.type)) {
-        this._sectionHosts.push(null);
-        continue;
-      }
-      const el = document.createElement("section");
-      el.className = this._sectionClass(sec);
-      if (sec.type === "packages") {
-        const summaryEl = document.createElement("div");
-        summaryEl.className = "pkg-summary";
-        const expandEl = document.createElement("div");
-        expandEl.className = "pkg-expand";
-        expandEl.hidden = !this._pkgExpanded[i];
-        const entityKey = sec.entity || "";
-        let pkgCard = this._pkgCards[entityKey];
-        if (!pkgCard) {
-          pkgCard = document.createElement("packages-card");
-          if (typeof pkgCard.setConfig === "function") {
-            pkgCard.setConfig({ type: "custom:packages-card", entity: sec.entity });
-          }
-          this._pkgCards[entityKey] = pkgCard;
-        }
-        expandEl.appendChild(pkgCard);
-        el.appendChild(summaryEl);
-        el.appendChild(expandEl);
-        this._sectionHosts.push({ el, summaryEl, expandEl, pkgCard });
-      } else if (sec.type === "card") {
-        const headEl = document.createElement("div");
-        headEl.className = "embed-head";
-        const embedEl = document.createElement("div");
-        embedEl.className = "embed";
-        el.appendChild(headEl);
-        el.appendChild(embedEl);
-        const host = { el, headEl, embedEl, cardEl: null, lastHeadHtml: null };
-        this._initEmbedCard(host, sec);
-        this._sectionHosts.push(host);
-      } else {
-        this._sectionHosts.push({ el });
-      }
-    }
-  }
-
-  _sectionClass(sec) {
-    const span = sec && sec.span;
-    if (span === 6) return "card c6";
-    if (span === 4) return "card c4";
-    if (span === 8) return "card c8";
-    return "card";
-  }
-
-  _initEmbedCard(host, sec) {
-    const cfg = sec && sec.card;
-    const rawType = cfg && typeof cfg.type === "string" ? cfg.type.trim() : "";
-    const tag = rawType.replace(/^custom:/, "").trim();
-    if (!cfg || typeof cfg !== "object" || !tag) {
-      host.cardEl = null;
-      host.embedEl.innerHTML = `<div class="embed-err">Couldn't Load Card</div>`;
-      return;
-    }
-    const isCustomTag = tag.includes("-");
-    if (
-      isCustomTag &&
-      typeof customElements !== "undefined" &&
-      typeof customElements.get === "function" &&
-      !customElements.get(tag) &&
-      typeof customElements.whenDefined === "function"
-    ) {
-      const gen = this._embedGen;
-      Promise.resolve(customElements.whenDefined(tag)).then(
-        () => {
-          if (gen !== this._embedGen) return;
-          this._mountEmbedCard(host, cfg, tag, true);
-        },
-        () => {
-          if (gen !== this._embedGen) return;
-          host.cardEl = null;
-          host.embedEl.innerHTML = `<div class="embed-err">Couldn't Load Card</div>`;
-        }
-      );
-      return;
-    }
-    this._mountEmbedCard(host, cfg, tag, false);
-  }
-
-  _mountEmbedCard(host, cfg, tag, syncHass) {
-    try {
-      const el = document.createElement(tag);
-      if (typeof el.setConfig === "function") {
-        el.setConfig(cfg);
-      }
-      host.cardEl = el;
-      host.embedEl.textContent = "";
-      host.embedEl.appendChild(el);
-      if (syncHass && this._hass) {
-        try { el.hass = this._hass; } catch (e) {}
-      }
-    } catch (e) {
-      host.cardEl = null;
-      host.embedEl.innerHTML = `<div class="embed-err">Couldn't Load Card</div>`;
-    }
-  }
-
-  _syncEmbeddedHass(hass) {
-    if (!hass) return;
-    if (this._askEl) this._askEl.hass = hass;
-    for (const k of Object.keys(this._pkgCards)) {
-      if (this._pkgCards[k]) this._pkgCards[k].hass = hass;
-    }
-    for (const host of this._sectionHosts) {
-      if (host && host.cardEl) {
-        try { host.cardEl.hass = hass; } catch (e) {}
-      }
-    }
-  }
-
-  _syncAskBox() {
-    if (!this._askHostEl || !this._config) return;
-    const users = Array.isArray(this._config.ask_users) ? this._config.ask_users : [];
-    const uid = this._hass && this._hass.user && this._hass.user.id;
-    const allowed = Boolean(uid && users.includes(uid));
-    if (allowed) {
-      if (!this._askEl) {
-        this._askEl = document.createElement("ask-box-card");
-        if (typeof this._askEl.setConfig === "function") {
-          this._askEl.setConfig({ type: "custom:ask-box-card", examples: [] });
-        }
-      }
-      if (this._askEl.parentNode !== this._askHostEl) {
-        this._askHostEl.appendChild(this._askEl);
-      }
-      if (this._hass) this._askEl.hass = this._hass;
-      this._askHostEl.hidden = false;
-    } else {
-      this._askHostEl.hidden = true;
-      if (this._askEl && this._askEl.parentNode === this._askHostEl) {
-        this._askHostEl.removeChild(this._askEl);
-      }
-    }
-  }
-
-  _regAction(tap, hold, internal) {
-    const hasTap = isActionable(tap) || typeof internal === "function";
-    const hasHold = isActionable(hold);
-    if (!hasTap && !hasHold) return "";
-    const idx = this._actions.length;
-    this._actions.push({
-      tap: isActionable(tap) ? tap : null,
-      hold: hasHold ? hold : null,
-      internal: typeof internal === "function" ? internal : null,
-    });
-    return ` data-act="${idx}" role="button" tabindex="0"`;
-  }
-
-  _clearHold() {
-    if (this._holdTimer) {
-      clearTimeout(this._holdTimer);
-      this._holdTimer = null;
-    }
-    this._holdState = null;
-  }
-
-  _onPointerDown(e) {
-    this._suppressClickEl = null;
-    if (typeof e.button === "number" && e.button !== 0) return;
-    const el = e.target && e.target.closest ? e.target.closest("[data-act]") : null;
-    if (!el) return;
-    const act = this._actions[Number(el.dataset.act)];
-    if (!act || !act.hold) return;
-    this._clearHold();
-    const x = typeof e.clientX === "number" ? e.clientX : 0;
-    const y = typeof e.clientY === "number" ? e.clientY : 0;
-    this._holdState = { el, act, x, y };
-    this._holdTimer = setTimeout(() => {
-      const st = this._holdState;
-      this._holdTimer = null;
-      this._holdState = null;
-      if (!st) return;
-      this._suppressClickEl = st.el;
-      this._runTap(st.act.hold);
-    }, HOLD_MS);
-  }
-
-  _onPointerMove(e) {
-    if (!this._holdTimer || !this._holdState) return;
-    const x = typeof e.clientX === "number" ? e.clientX : 0;
-    const y = typeof e.clientY === "number" ? e.clientY : 0;
-    if (Math.hypot(x - this._holdState.x, y - this._holdState.y) > MOVE_TOLERANCE_PX) {
-      this._clearHold();
-    }
-  }
-
-  _onClick(e) {
-    const modalBtn = e.target && e.target.closest ? e.target.closest("[data-modal]") : null;
-    if (modalBtn) {
-      const kind = modalBtn.dataset.modal;
-      if (kind === "confirm") {
-        const tap = this._confirmState && this._confirmState.tap;
-        this._closeConfirm();
-        if (tap) this._executeTap(tap);
-      } else if (kind === "cancel" || (kind === "backdrop" && e.target === modalBtn)) {
-        this._closeConfirm();
-      }
-      return;
-    }
-
-    const el = e.target && e.target.closest ? e.target.closest("[data-act]") : null;
-    if (this._suppressClickEl && el && el === this._suppressClickEl) {
-      this._suppressClickEl = null;
-      e.preventDefault();
-      return;
-    }
-    this._suppressClickEl = null;
-    if (!el) return;
-    const act = this._actions[Number(el.dataset.act)];
-    if (!act) return;
-    if (act.internal) {
-      act.internal();
-    } else if (act.tap) {
-      this._runTap(act.tap);
-    }
-  }
-
-  _onKeyDown(e) {
-    if (this._confirmState && e.key === "Escape") {
-      e.preventDefault();
-      this._closeConfirm();
-      return;
-    }
-    if (e.key !== "Enter" && e.key !== " ") return;
-    const el = e.target && e.target.closest ? e.target.closest("[data-act]") : null;
-    if (!el) return;
-    const act = this._actions[Number(el.dataset.act)];
-    if (!act) return;
-    e.preventDefault();
-    if (act.internal) {
-      act.internal();
-    } else if (act.tap) {
-      this._runTap(act.tap);
-    }
-  }
-
-  _runTap(tap) {
-    if (!isActionable(tap)) return;
-    if (tap.confirm) {
-      this._openConfirm(tap);
-      return;
-    }
-    this._executeTap(tap);
-  }
-
-  _openConfirm(tap) {
-    this._confirmState = { tap };
-    if (!this._modalRootEl) return;
-    this._modalRootEl.innerHTML =
-      `<div class="modal-backdrop" data-modal="backdrop" role="dialog" aria-modal="true">` +
-      `<div class="modal-sheet">` +
-      `<div class="modal-q">${esc(tap.confirm)}</div>` +
-      `<div class="modal-actions">` +
-      `<button type="button" class="mbtn cancel" data-modal="cancel">Cancel</button>` +
-      `<button type="button" class="mbtn confirm" data-modal="confirm">Confirm</button>` +
-      `</div>` +
-      `</div>` +
-      `</div>`;
-  }
-
-  _closeConfirm() {
-    this._confirmState = null;
-    if (this._modalRootEl) this._modalRootEl.innerHTML = "";
-    if (this._pendingRender) {
-      this._pendingRender = false;
-      this._requestRender(false);
-    }
-  }
-
-  _executeTap(tap) {
-    if (!tap || !tap.action || tap.action === "none") return;
-    const hass = this._hass;
-
-    if (tap.action === "navigate") {
-      if (tap.path) {
-        history.pushState(null, "", tap.path);
-        window.dispatchEvent(new CustomEvent("location-changed", { bubbles: true, composed: true }));
-      }
-      return;
-    }
-
-    if (tap.action === "more-info") {
-      if (tap.entity) {
-        this.dispatchEvent(
-          new CustomEvent("hass-more-info", {
-            detail: { entityId: tap.entity },
-            bubbles: true,
-            composed: true,
-          })
-        );
-      }
-      return;
-    }
-
-    if (tap.action === "toggle") {
-      Promise.resolve()
-        .then(() => {
-          if (!hass || typeof hass.callService !== "function") {
-            throw new Error("Service Unavailable");
-          }
-          return hass.callService("homeassistant", "toggle", { entity_id: tap.entity });
-        })
-        .then(() => {
-          this._toast(tap.toast || "Sent");
-        })
-        .catch((err) => {
-          const msg = err && err.message ? err.message : String(err || "Unknown error");
-          this._toast("Failed: " + msg);
-        });
-      return;
-    }
-
-    if (tap.action === "perform") {
-      Promise.resolve()
-        .then(() => {
-          if (!hass || typeof hass.callService !== "function") {
-            throw new Error("Service Unavailable");
-          }
-          const svc = String(tap.service || "");
-          const dot = svc.indexOf(".");
-          if (dot <= 0 || dot === svc.length - 1) {
-            throw new Error("Invalid Service");
-          }
-          const domain = svc.slice(0, dot);
-          const name = svc.slice(dot + 1);
-          return hass.callService(domain, name, tap.data || {}, tap.target);
-        })
-        .then(() => {
-          this._toast(tap.toast || "Sent");
-        })
-        .catch((err) => {
-          const msg = err && err.message ? err.message : String(err || "Unknown error");
-          this._toast("Failed: " + msg);
-        });
-    }
-  }
-
-  _toast(message) {
-    this.dispatchEvent(
-      new CustomEvent("hass-notification", {
-        detail: { message, duration: 4000 },
-        bubbles: true,
-        composed: true,
-      })
-    );
-  }
-
-  _renderChip(chip) {
-    if (!this._isShown(chip)) return "";
-    const ico = chip.icon ? `<ha-icon icon="${esc(chip.icon)}"></ha-icon>` : "";
-    let dot = "";
-    if (chip.dot_t) {
-      const col = DOT_COLORS[this._tv(chip.dot_t).toLowerCase()];
-      if (col) dot = `<span class="dot" style="--c:${col}"></span>`;
-    }
-    const label = chip.label ? `<b>${esc(chip.label)}</b>` : "";
-    const text = chip.text_t ? this._tv(chip.text_t) : "";
-    const sep = label && text ? " " : "";
-    const act = this._regAction(chip.tap, chip.hold);
-    return `<span class="chip"${act}>${ico}${dot}${label}${sep}${text ? esc(text) : ""}</span>`;
-  }
-
-  _renderHero() {
-    if (!this._heroEl || !this._config || !this._config.hero || typeof this._config.hero !== "object") return;
-    const hero = this._config.hero;
-    const states = (this._hass && this._hass.states) || {};
-    const now = new Date(Date.now());
-    const eyebrow = `${DAYS_FULL[now.getDay()]}, ${MONTHS_SHORT[now.getMonth()]} ${now.getDate()}`;
-
-    const rawAttn = hero.attention_t ? this._tv(hero.attention_t) : "";
-    let items = rawAttn
-      .split(/\r?\n/)
-      .map((l) => l.trim())
-      .filter(Boolean);
-    if (items.length === 1 && items[0].toLowerCase() === "nothing needs attention.") {
-      items = [];
-    }
-
-    const headline =
-      items.length === 0
-        ? "All Good"
-        : items.length === 1
-          ? cleanAttentionLine(items[0]).replace(/^[^A-Za-z0-9]+/, "")
-          : `${items.length} Things Need You`;
-    // One item: the headline is the item itself (no "1 Thing Needs You" plus the same thing repeated below).
-    const single = items.length === 1;
-
-    let wxHtml = "";
-    if (hero.weather && states[hero.weather]) {
-      const st = states[hero.weather];
-      const temp = st.attributes && st.attributes.temperature;
-      const tempStr =
-        temp !== undefined && temp !== null && Number.isFinite(Number(temp))
-          ? `${Math.round(Number(temp))}°`
-          : "";
-      const condStr = titleCaseState(st.state);
-      wxHtml = `<div class="wx num"${this._regAction({ action: "more-info", entity: hero.weather })}><b>${esc(tempStr)}</b><span>${esc(condStr)}</span></div>`;
-    }
-
-    const needsHtml = (single ? [] : items)
-      .map((line) => {
-        const clean = cleanAttentionLine(line);
-        return `<div class="need"><ha-icon icon="mdi:alert-circle-outline"></ha-icon><span>${esc(clean.replace(/^[^A-Za-z0-9]+/, ""))}</span></div>`;
-      })
-      .join("");
-
-    const metaParts = [];
-    for (const p of hero.people || []) {
-      if (!p || !this._isShown(p)) continue;
-      const st = p.entity ? states[p.entity] : null;
-      const dotCol = st && st.state === "home" ? "var(--good)" : "#56616b";
-      const text = p.text_t ? this._tv(p.text_t) : "";
-      const act = this._regAction(withFallbackEntity(p.tap, p.entity), withFallbackEntity(p.hold, p.entity));
-      metaParts.push(
-        `<span class="chip"${act}><span class="dot" style="--c:${dotCol}"></span><b>${esc(p.name || "")}</b>${text ? " " + esc(text) : ""}</span>`
-      );
-    }
-    for (const c of hero.chips || []) {
-      const h = this._renderChip(c);
-      if (h) metaParts.push(h);
-    }
-    const metaHtml = metaParts.length ? `<div class="meta">${metaParts.join("")}</div>` : "";
-
-    this._heroEl.innerHTML =
-      `<div class="htop">` +
-      `<div>` +
-      `<div class="eyebrow">${esc(eyebrow)}</div>` +
-      `<div class="big${single ? " one" : ""}">${single ? `<ha-icon icon="mdi:alert-circle-outline"></ha-icon>` : ""}${esc(headline)}</div>` +
-      `</div>` +
-      wxHtml +
-      `</div>` +
-      needsHtml +
-      metaHtml;
-  }
-
-  _sectionHeader(sec, overrideMore, internalTap) {
-    const title = sec.title || "";
-    const more =
-      overrideMore !== undefined
-        ? overrideMore
-        : sec.more_t
-          ? this._tv(sec.more_t)
-          : sec.more || "";
-    const act = this._regAction(sec.tap, sec.hold, internalTap);
-    const moreHtml = more ? `<span class="more">${esc(more)}</span>` : "";
-    return `<h2${act}>${esc(title)}${moreHtml}</h2>`;
-  }
-
-  _renderTiles(sec) {
-    const states = (this._hass && this._hass.states) || {};
-    const tiles = [];
-    for (const item of sec.items || []) {
-      if (!this._isShown(item)) continue;
-      const st = item.entity ? states[item.entity] : null;
-      const isOn = (item.tone_t && !item.entity)
-        ? false
-        : (item.on_t ? this._truthy(item.on_t) : Boolean(st && st.state === "on"));
-      const rawTone = item.tone_t ? this._tv(item.tone_t).toLowerCase() : "";
-      const tone = TILE_TONES.has(rawTone) ? rawTone : "";
-
-      let sub = "";
-      if (item.state_t) {
-        sub = this._tv(item.state_t);
-      } else if (item.entity) {
-        if (isOn) {
-          const br = st && st.attributes && st.attributes.brightness;
-          if (br !== undefined && br !== null && Number.isFinite(Number(br))) {
-            sub = `${Math.round((Number(br) / 255) * 100)}%`;
-          } else {
-            sub = "On";
-          }
-        } else {
-          sub = "Off";
-        }
-      }
-
-      const tap = withFallbackEntity(item.tap, item.entity);
-      const hold = withFallbackEntity(item.hold, item.entity);
-      const act = this._regAction(tap, hold);
-      const tileCls = `t${isOn ? " on" : ""}${tone ? ` tone-${tone}` : ""}`;
-      tiles.push(
-        `<div class="${tileCls}"${act}>` +
-        `<div class="ico"><ha-icon icon="${esc(item.icon || "mdi:lightbulb")}"></ha-icon></div>` +
-        `<div class="tx"><b>${esc(item.name || "")}</b><span>${esc(sub)}</span></div>` +
-        `</div>`
-      );
-    }
-    return this._sectionHeader(sec) + `<div class="tg">${tiles.join("")}</div>`;
-  }
-
-  _renderTruck(sec) {
-    const pctStr = sec.pct_t ? this._tv(sec.pct_t) : "";
-    const pctNum = Math.max(0, Math.min(100, Number(pctStr) || 0));
-    const lineStr = sec.line_t ? this._tv(sec.line_t) : "";
-    const colorKey = sec.color_t ? this._tv(sec.color_t).toLowerCase() : "";
-    const barColor = BAR_COLORS[colorKey] || "var(--good)";
-
-    const visibleBtns = (sec.buttons || []).filter((b) => this._isShown(b));
-    let btnsHtml = "";
-    if (visibleBtns.length) {
-      const cols = Math.min(4, visibleBtns.length);
-      const items = visibleBtns.map((b) => {
-        const active = b.active_t ? this._truthy(b.active_t) : false;
-        const act = this._regAction(b.tap, b.hold);
-        return (
-          `<div class="btn${active ? " active" : ""}"${act}>` +
-          `<ha-icon icon="${esc(b.icon || "")}"></ha-icon>` +
-          `<span>${esc(b.name || "")}</span>` +
-          `</div>`
-        );
-      });
-      btnsHtml = `<div class="btns" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${items.join("")}</div>`;
-    }
-
-    const chips = (sec.chips || []).map((c) => this._renderChip(c)).filter(Boolean);
-    const chipsHtml = chips.length ? `<div class="meta">${chips.join("")}</div>` : "";
-
-    return (
-      this._sectionHeader(sec) +
-      `<div class="trow num"><b>${pctStr !== "" ? esc(pctStr) + "%" : ""}</b><div class="segs"><div>${lineStr.split(" · ").map((p) => `<span>${esc(p)}</span>`).join(" ")}</div></div></div>` +
-      `<div class="track"><div class="fill" style="width:${pctNum}%;background:${barColor}"></div></div>` +
-      btnsHtml +
-      chipsHtml
-    );
-  }
-
-  _renderAgenda(sec) {
-    const groups = Array.isArray(sec.groups) ? sec.groups : [];
-    const blocks = [];
-
-    for (const g of groups) {
-      if (!g) continue;
-      const raw = g.text_t ? this._tv(g.text_t) : "";
-      const rawLines = raw
-        .split(/\r?\n/)
-        .map((l) => l.trim())
-        .filter(Boolean);
-
-      const lines = [];
-      let extraMore = 0;
-      for (const line of rawLines) {
-        const moreM = /^\+(\d+) More$/.exec(line);
-        if (moreM) extraMore += Number(moreM[1]);
-        else lines.push(line);
-      }
-
-      if (!lines.length && !extraMore) {
-        const whenHtml = g.label ? `<span class="when">${esc(g.label)}</span>` : "";
-        blocks.push(`<div class="li muted">${whenHtml}<span class="what">Nothing Scheduled</span></div>`);
-        continue;
-      }
-
-      const max = typeof g.max === "number" && g.max >= 0 ? g.max : lines.length;
-      const shown = lines.slice(0, max);
-      const parsed = shown.map((line, idx) => {
-        let when = "";
-        let what = line;
-        let tag = "";
-        const dueM = /^Due:\s*(.*)$/i.exec(line);
-        if (dueM) {
-          when = "Due";
-          what = dueM[1].trim();
-        } else {
-          const timeM = /^(\d{1,2}:\d{2}\s*[AP]M)\s+(.+)$/i.exec(line);
-          if (timeM) {
-            tag = timeM[1].trim();
-            what = timeM[2].trim();
-          }
-        }
-        if (idx === 0 && g.label) {
-          when = g.label;
-        }
-        return { when, what, tag };
-      });
-
-      const anyWhen = parsed.some((r) => r.when);
-      const rowsHtml = parsed
-        .map((r) => {
-          const whenHtml = anyWhen ? `<span class="when">${esc(r.when)}</span>` : "";
-          const tagHtml = r.tag ? `<span class="tag num">${esc(r.tag)}</span>` : "";
-          return `<div class="li">${whenHtml}<span class="what">${esc(r.what)}</span>${tagHtml}</div>`;
-        })
-        .join("");
-
-      let moreHtml = "";
-      const rem = (lines.length - shown.length) + extraMore;
-      if (rem > 0) {
-        const suffix = g.more_suffix ? " " + g.more_suffix : " More";
-        moreHtml = `<div class="sub">+${rem}${esc(suffix)}</div>`;
-      }
-      blocks.push(rowsHtml + moreHtml);
-    }
-
-    return this._sectionHeader(sec) + blocks.join(`<div class="sep"></div>`);
-  }
-
-  _pkgDayLabel(dueDate, today) {
-    if (!dueDate) return { label: "", late: false };
-    const diff = dayDiff(today, dueDate);
-    if (diff < 0) return { label: "Late", late: true };
-    if (diff === 0) return { label: "Today", late: false };
-    if (diff === 1) return { label: "Tomorrow", late: false };
-    if (diff <= 6) return { label: DAYS_FULL[dueDate.getDay()], late: false };
-    return { label: `${MONTHS_SHORT[dueDate.getMonth()]} ${dueDate.getDate()}`, late: false };
-  }
-
-  _renderPackages(sec, idx, host) {
-    const rawItems = (sec.entity && this._pkgItems[sec.entity]) || [];
-    const open = rawItems.filter((it) => it && it.status === "needs_action");
-    const more = open.length > 0 ? `${open.length} On The Way ›` : "Nothing On The Way";
-
-    const now = new Date(Date.now());
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-
-    const regular = [];
-    const live = [];
-    for (let i = 0; i < open.length; i++) {
-      const it = open[i];
-      const meta = parsePkgDesc(it.description);
-      const dueDate = parseLocalDate(it.due);
-      const entry = {
-        idx: i,
-        summary: String(it.summary || ""),
-        dueDate,
-        dueMs: dueDate ? dueDate.getTime() : Infinity,
-        carrier: meta.carrier,
-      };
-      if (meta.live) live.push(entry);
-      else regular.push(entry);
-    }
-
-    const byDue = (a, b) => (a.dueMs !== b.dueMs ? a.dueMs - b.dueMs : a.idx - b.idx);
-    regular.sort(byDue);
-    live.sort(byDue);
-
-    const max = typeof sec.max === "number" && sec.max >= 0 ? sec.max : regular.length;
-    const shown = regular.slice(0, max);
-    const rest = regular.slice(max);
-
-    const parts = [];
-    for (const r of shown) {
-      const dl = this._pkgDayLabel(r.dueDate, today);
-      const whenStyle = dl.late ? ' style="color:var(--warn)"' : "";
-      const what = r.summary.replace(/\s*\(Amazon\)\s*$/i, "").trim();
-      const tagHtml = r.carrier ? `<span class="tag">${esc(r.carrier)}</span>` : "";
-      parts.push(
-        `<div class="li"><span class="when"${whenStyle}>${esc(dl.label)}</span><span class="what">${esc(what)}</span>${tagHtml}</div>`
-      );
-    }
-
-    if (rest.length > 0) {
-      const counts = [];
-      const byLabel = new Map();
-      for (const r of rest) {
-        const dl = this._pkgDayLabel(r.dueDate, today);
-        const key = dl.label || "";
-        let grp = byLabel.get(key);
-        if (!grp) {
-          grp = { label: key, count: 0 };
-          byLabel.set(key, grp);
-          counts.push(grp);
-        }
-        grp.count++;
-      }
-      const subText = counts
-        .map((g, gi) => {
-          if (gi === 0) return g.label ? `+${g.count} More ${g.label}` : `+${g.count} More`;
-          return g.label ? `${g.count} ${g.label}` : `${g.count} Undated`;
-        })
-        .join(" · ");
-      parts.push(`<div class="sub">${esc(subText)}</div>`);
-    }
-
-    if (live.length > 0) {
-      if (parts.length > 0) parts.push(`<div class="sep"></div>`);
-      for (const r of live) {
-        const tag = r.dueDate ? DAYS_SHORT[r.dueDate.getDay()] : "";
-        const what = `${r.summary} · Bring In On Arrival`;
-        const tagHtml = tag ? `<span class="tag">${esc(tag)}</span>` : "";
-        parts.push(
-          `<div class="li"><span class="when" style="color:var(--info)">Live</span><span class="what">${esc(what)}</span>${tagHtml}</div>`
-        );
-      }
-    }
-
-    const toggleExpand = () => {
-      this._pkgExpanded[idx] = !this._pkgExpanded[idx];
-      if (host && host.expandEl) {
-        host.expandEl.hidden = !this._pkgExpanded[idx];
-      }
-      if (host && host.pkgCard && this._hass) {
-        host.pkgCard.hass = this._hass;
-      }
-    };
-
-    const head = this._sectionHeader(sec, more, toggleExpand);
-    return head + parts.join("");
-  }
-
-  _renderCameras(sec) {
-    const states = (this._hass && this._hass.states) || {};
-    const bucket = Math.floor(Date.now() / CAM_REFRESH_MS);
-    const cams = [];
-    for (const item of sec.items || []) {
-      if (!item) continue;
-      const st = item.entity ? states[item.entity] : null;
-      const pic = st && st.attributes && st.attributes.entity_picture;
-      const offline = !st || st.state === "unavailable" || !pic;
-      const label = offline ? `${item.name || ""} · Offline` : item.name || "";
-      const bgStyle = offline
-        ? ""
-        : ` style="background-image:linear-gradient(to top,rgba(14,17,19,.75) 0%,rgba(14,17,19,0) 55%),url('${escCssUrl(`${pic}&t=${bucket}`)}');background-size:cover;background-position:center"`;
-      const act = item.entity ? this._regAction({ action: "more-info", entity: item.entity }) : "";
-      cams.push(`<div class="cam${offline ? " offline" : ""}"${bgStyle}${act}><span>${esc(label)}</span></div>`);
-    }
-    return this._sectionHeader(sec) + `<div class="cams">${cams.join("")}</div>`;
-  }
-
-  _renderPhotos(sec) {
-    const states = (this._hass && this._hass.states) || {};
-    const bucket = Math.floor(Date.now() / CAM_REFRESH_MS);
-    const rawCols = Number(sec.columns);
-    const cols = Number.isFinite(rawCols) && rawCols >= 1 ? Math.floor(rawCols) : 2;
-    const colsSm = cols === 4 ? 2 : 1;
-    const cards = [];
-    let feature = Boolean(sec.feature); // the first photo is shown large, with its rows beside it
-
-    for (const item of sec.items || []) {
-      if (!this._isShown(item)) continue;
-      const st = item.entity ? states[item.entity] : null;
-      const pic = st && st.attributes && st.attributes.entity_picture;
-      const photoAllowed = item.photo_show_t ? this._truthy(item.photo_show_t) : true;
-      const showPhoto = Boolean(photoAllowed && st && st.state !== "unavailable" && pic);
-
-      const tap = item.tap !== undefined && item.tap !== null
-        ? withFallbackEntity(item.tap, item.entity)
-        : (item.entity ? { action: "more-info", entity: item.entity } : null);
-      const hold = withFallbackEntity(item.hold, item.entity);
-      const act = this._regAction(tap, hold);
-
-      let picHtml;
-      if (showPhoto) {
-        const sep = String(pic).includes("?") ? "&" : "?";
-        const picUrl = `${pic}${sep}t=${bucket}`;
-        picHtml = `<div class="photo-img" style="background-image:url('${escCssUrl(picUrl)}');background-size:cover;background-position:center"${act}></div>`;
-      } else {
-        const phIcon = item.icon || "mdi:image-outline";
-        picHtml = `<div class="photo-img photo-ph"${act}><ha-icon icon="${esc(phIcon)}"></ha-icon></div>`;
-      }
-
-      const rawTone = typeof item.tone === "string" ? item.tone.trim().toLowerCase() : "";
-      const toneColor = CHART_COLORS[rawTone] || "var(--muted)";
-      const title = item.title_t ? this._tv(item.title_t) : "";
-      const caption = item.caption_t ? this._tv(item.caption_t) : "";
-      const sub = item.sub_t ? this._tv(item.sub_t) : "";
-
-      const lines = [];
-      if (title) {
-        const ico = item.icon
-          ? `<ha-icon icon="${esc(item.icon)}" style="color:${toneColor}"></ha-icon>`
-          : "";
-        lines.push(`<div class="photo-title">${ico}<b>${esc(title)}</b></div>`);
-      }
-      if (caption) {
-        lines.push(`<div class="photo-cap">${esc(caption)}</div>`);
-      }
-      if (sub) {
-        lines.push(`<div class="photo-sub">${esc(sub)}</div>`);
-      }
-      for (const r of item.rows || []) {
-        if (!r || !this._isShown(r)) continue;
-        lines.push(`<div class="li"><span class="when">${esc(r.label || "")}</span><span class="what">${esc(r.text_t ? this._tv(r.text_t) : "")}</span></div>`);
-      }
-      const bodyHtml = lines.length ? `<div class="photo-body">${lines.join("")}</div>` : "";
-      cards.push(`<div class="photo${feature ? " feature" : ""}">${picHtml}${bodyHtml}</div>`);
-      feature = false;
-    }
-
-    return this._sectionHeader(sec) + `<div class="photos" style="--cols:${cols};--cols-sm:${colsSm}">${cards.join("")}</div>`;
-  }
-
-  _renderWeather(sec) {
-    const list = (sec.entity && this._forecasts[sec.entity]) || [];
-    const days = list.slice(0, 5).map((d) => {
-      const dt = parseLocalDate(d.datetime);
-      const dayLabel = dt ? DAYS_SHORT[dt.getDay()] : "";
-      // A daily forecast is about the day: some sources say clear-night for a sunny one.
-      const cond = String(d.condition || "").toLowerCase();
-      const ico = WEATHER_ICONS[cond === "clear-night" ? "sunny" : cond] || "mdi:weather-cloudy";
-      const hi = d.temperature !== undefined && d.temperature !== null && Number.isFinite(Number(d.temperature))
-        ? `${Math.round(Number(d.temperature))}°`
-        : "—";
-      const lo = d.templow !== undefined && d.templow !== null && Number.isFinite(Number(d.templow))
-        ? `${Math.round(Number(d.templow))}°`
-        : "";
-      return `<div>${esc(dayLabel)}<ha-icon icon="${esc(ico)}"></ha-icon><b>${esc(hi)}</b>${esc(lo)}</div>`;
-    });
-    const act = sec.entity ? this._regAction({ action: "more-info", entity: sec.entity }) : "";
-    return this._sectionHeader(sec) + `<div class="days num"${act}>${days.join("")}</div>`;
-  }
-
-  _renderAnimals(sec) {
-    const ok = sec.ok_t ? this._truthy(sec.ok_t) : true;
-    const summary = sec.summary_t ? this._tv(sec.summary_t) : "";
-    const tag = sec.tag_t ? this._tv(sec.tag_t) : "";
-    const dotCol = ok ? "var(--good)" : "var(--warn)";
-    const tagHtml = tag ? `<span class="tag">${esc(tag)}</span>` : "";
-    const mainRow =
-      `<div class="li">` +
-      `<span class="dot" style="align-self:center;--c:${dotCol}"></span>` +
-      `<span class="what">${esc(summary)}</span>` +
-      tagHtml +
-      `</div>`;
-
-    const rawProb = sec.problems_t ? this._tv(sec.problems_t) : "";
-    const probLines = rawProb.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-    const probMax = typeof sec.max === "number" && sec.max >= 0 ? sec.max : probLines.length;
-    const probMore = probLines.length > probMax
-      ? `<div class="sub"${this._regAction(sec.tap)}>+${probLines.length - probMax} More ›</div>`
-      : "";
-    const probRows = probLines
-      .slice(0, probMax)
-      .map((line) => {
-        const parts = line.split("|").map((s) => s.trim());
-        const name = parts[0] || "";
-        const text = parts[1] || "";
-        const navPath = parts[2] || "";
-        const label = [name, text].filter(Boolean).join(" · ");
-        const act = navPath ? this._regAction({ action: "navigate", path: navPath }) : "";
-        return (
-          `<div class="li"${act}>` +
-          `<span class="dot" style="align-self:center;--c:var(--warn)"></span>` +
-          `<span class="what">${esc(label)}</span>` +
-          `</div>`
-        );
-      })
-      .join("");
-
-    const chips = (sec.chips || []).map((c) => this._renderChip(c)).filter(Boolean);
-    const chipsHtml = chips.length ? `<div class="pets">${chips.join("")}</div>` : "";
-
-    return this._sectionHeader(sec) + mainRow + probRows + probMore + chipsHtml;
-  }
-
-  _renderRows(sec) {
-    const rows = (sec.rows || [])
-      .filter((r) => this._isShown(r))
-      .map((r) => {
-        const when = r.label || "";
-        const what = r.text_t ? this._tv(r.text_t) : "";
-        const tag = r.tag_t ? this._tv(r.tag_t) : "";
-        const act = this._regAction(r.tap, r.hold);
-        const whenHtml = when ? `<span class="when">${esc(when)}</span>` : "";
-        const tagHtml = tag ? `<span class="tag">${esc(tag)}</span>` : "";
-        return `<div class="li${sec.wide_labels ? " wide" : ""}"${act}>${whenHtml}<span class="what">${esc(what)}</span>${tagHtml}</div>`;
-      })
-      .join("");
-    return this._sectionHeader(sec) + rows;
-  }
-
-  _renderStats(sec) {
-    const items = (sec.items || []).filter((it) => this._isShown(it));
-    const n = Math.max(1, items.length);
-    const cells = items
-      .map((it) => {
-        const sub = it.sub_t ? this._tv(it.sub_t) : "";
-        return (
-          `<div class="stat${it.lead ? " lead" : ""}"${this._regAction(it.tap, it.hold)}>` +
-          `<span>${esc(it.label || "")}</span><b class="num">${esc(it.text_t ? this._tv(it.text_t) : "")}</b>` +
-          (sub ? `<i>${esc(sub)}</i>` : "") +
-          `</div>`
-        );
-      })
-      .join("");
-    return this._sectionHeader(sec) + `<div class="stats" style="--n:${n};--ns:${n === 4 ? 2 : Math.min(3, n)}">${cells}</div>`;
-  }
-
-  // Items in order: front left, front right, rear left, rear right.
-  _renderVehicle(sec) {
-    const tone = { green: "var(--good)", amber: "var(--warn)", red: "var(--bad)" };
-    const items = (sec.items || []).slice(0, 4);
-    const cols = items.map((it) => tone[(it.tone_t ? this._tv(it.tone_t) : "").toLowerCase()] || "#56616b");
-    const wheel = (x, y, i) => `<rect x="${x}" y="${y}" width="13" height="34" rx="5" fill="${cols[i] || "#56616b"}"/>`;
-    const svg =
-      `<svg viewBox="0 0 118 224" role="img" aria-label="${esc(sec.title || "Vehicle")}">` +
-      wheel(8, 38, 0) + wheel(97, 38, 1) + wheel(8, 156, 2) + wheel(97, 156, 3) +
-      `<rect x="17" y="6" width="84" height="212" rx="20" fill="#2a333b" stroke="#414d58" stroke-width="2"/>` +
-      `<path d="M27 58 Q59 44 91 58 L86 80 Q59 72 32 80 Z" fill="#11161a"/>` +
-      `<rect x="32" y="84" width="54" height="36" rx="6" fill="#36414b"/>` +
-      `<rect x="30" y="124" width="58" height="8" rx="3" fill="#11161a"/>` +
-      `<rect x="25" y="138" width="68" height="72" rx="8" fill="#171c21" stroke="#414d58" stroke-width="1.5"/>` +
-      `<path d="M39 146V202M59 146V202M79 146V202" stroke="#2a333b" stroke-width="2"/>` +
-      `<rect x="24" y="10" width="16" height="6" rx="3" fill="#f0e6c0"/><rect x="78" y="10" width="16" height="6" rx="3" fill="#f0e6c0"/>` +
-      `</svg>`;
-    const cells = items
-      .map((it, i) =>
-        `<div class="vt ${i % 2 ? "r" : "l"}" style="--tc:${cols[i]};grid-row:${i < 2 ? 1 : 2}"${this._regAction(withFallbackEntity(it.tap, it.entity), it.hold)}>` +
-        `<span>${esc(it.name || "")}</span><b class="num">${esc(it.state_t ? this._tv(it.state_t) : "")}</b></div>`)
-      .join("");
-    return this._sectionHeader(sec) + `<div class="veh">${svg}${cells}</div>`;
-  }
-
-  _renderChipsSection(sec) {
-    const chips = (sec.chips || []).map((c) => this._renderChip(c)).filter(Boolean);
-    return this._sectionHeader(sec) + `<div class="pets">${chips.join("")}</div>`;
-  }
-
-  _renderChart(sec, idx) {
-    let entry = this._charts.get(idx);
-    if (!entry && this._hass) {
-      entry = this._fetchChart(idx, sec, false);
-    }
-    const head = this._sectionHeader(sec);
-    if (!entry || entry.status === "loading") {
-      return head + `<div class="chart-state">Loading…</div>`;
-    }
-    if (entry.status === "error") {
-      return head + `<div class="chart-state">Couldn't Load History</div>`;
-    }
-    if (entry.status === "empty") {
-      return head + `<div class="chart-state">No Data Yet</div>`;
-    }
-
-    const series = Array.isArray(sec.series) ? sec.series : [];
-    const seriesPts = sec.smooth ? (entry.seriesPts || []).map((p) => smoothPts(p, entry.t0, entry.t1)) : entry.seriesPts || [];
-    const unit = typeof sec.unit === "string" ? sec.unit : "";
-    const hours = entry.hours || 24;
-    const t0 = entry.t0;
-    const t1 = entry.t1 > t0 ? entry.t1 : t0 + 1;
-
-    let dataMin = Infinity;
-    let dataMax = -Infinity;
-    for (let si = 0; si < seriesPts.length; si++) {
-      const pts = seriesPts[si];
-      for (let k = 0; k < pts.length; k++) {
-        const v = pts[k][1];
-        if (v < dataMin) dataMin = v;
-        if (v > dataMax) dataMax = v;
-      }
-    }
-    if (!Number.isFinite(dataMin) || !Number.isFinite(dataMax)) {
-      return head + `<div class="chart-state">No Data Yet</div>`;
-    }
-
-    const hasMin = typeof sec.min === "number" && Number.isFinite(sec.min);
-    const hasMax = typeof sec.max === "number" && Number.isFinite(sec.max);
-    let yMin;
-    let yMax;
-    if (hasMin && hasMax) {
-      yMin = sec.min;
-      yMax = sec.max > sec.min ? sec.max : sec.min + 1;
-    } else if (hasMin) {
-      yMin = sec.min;
-      const span = Math.max(0, dataMax - yMin);
-      yMax = dataMax + span * 0.05;
-      if (yMax - yMin < 1) yMax = yMin + 1;
-    } else if (hasMax) {
-      yMax = sec.max;
-      const span = Math.max(0, yMax - dataMin);
-      yMin = dataMin - span * 0.05;
-      if (yMax - yMin < 1) yMin = yMax - 1;
-    } else {
-      const span = dataMax - dataMin;
-      const pad = span * 0.05;
-      yMin = dataMin - pad;
-      yMax = dataMax + pad;
-      if (yMax - yMin < 1) {
-        const mid = (yMin + yMax) / 2;
-        yMin = mid - 0.5;
-        yMax = mid + 0.5;
-      }
-    }
-
-    // Draw at the section's real pixel width so axis text stays the same size on a phone and a tablet.
-    const host = this._sectionHosts && this._sectionHosts[idx];
-    const hostEl = host && (host.el || host);
-    const hostW = hostEl && hostEl.clientWidth ? hostEl.clientWidth - 34 : 0;
-    const W = Math.max(260, Math.min(1200, hostW || 600));
-    const H = 180;
-    const padL = 48;
-    const padR = 10;
-    const padT = 14;
-    const padB = 26;
-    const plotW = W - padL - padR;
-    const plotH = H - padT - padB;
-
-    const mapX = (t) => padL + ((t - t0) / (t1 - t0)) * plotW;
-    const mapY = (v) => {
-      const clamped = Math.max(yMin, Math.min(yMax, v));
-      return padT + plotH - ((clamped - yMin) / (yMax - yMin)) * plotH;
-    };
-    const fmtC = (n) => Number(n.toFixed(1));
-
-    const yLevels = [
-      { v: yMax, y: padT, lbl: `${Math.round(yMax)}${/^[%°]/.test(unit) ? "" : " "}${unit}` },
-      { v: (yMin + yMax) / 2, y: padT + plotH / 2, lbl: `${Math.round((yMin + yMax) / 2)}` },
-      { v: yMin, y: padT + plotH, lbl: `${Math.round(yMin)}` },
-    ];
-    const gridHtml = yLevels
-      .map(
-        (lv) =>
-          `<line class="chart-grid" x1="${padL}" y1="${fmtC(lv.y)}" x2="${W - padR}" y2="${fmtC(lv.y)}"/>` +
-          `<text class="chart-ylbl" x="${padL - 8}" y="${fmtC(lv.y)}" text-anchor="end" dominant-baseline="middle">${esc(lv.lbl)}</text>`
-      )
-      .join("");
-
-    const xMarks = [
-      { ts: t0, x: padL, anchor: "start" },
-      { ts: (t0 + t1) / 2, x: padL + plotW / 2, anchor: "middle" },
-      { ts: t1, x: W - padR, anchor: "end" },
-    ];
-    const xLblHtml = xMarks
-      .map(
-        (xm) =>
-          `<text class="chart-xlbl" x="${fmtC(xm.x)}" y="${H - 6}" text-anchor="${xm.anchor}">${esc(fmtChartTime(xm.ts, hours))}</text>`
-      )
-      .join("");
-
-    const seriesMeta = series.map((s, si) => {
-      const rawCol = s && typeof s.color === "string" ? s.color.trim().toLowerCase() : "";
-      const colKey = Object.prototype.hasOwnProperty.call(CHART_COLORS, rawCol)
-        ? rawCol
-        : CHART_COLOR_CYCLE[si % CHART_COLOR_CYCLE.length];
-      return {
-        name: (s && s.name) || (s && s.entity) || "",
-        color: CHART_COLORS[colKey],
-        pts: seriesPts[si] || [],
-      };
-    });
-
-    const pathsHtml = seriesMeta
-      .map((sm, si) => {
-        const pts = sm.pts;
-        if (!pts.length) return "";
-        let d = `M ${fmtC(mapX(pts[0][0]))} ${fmtC(mapY(pts[0][1]))}`;
-        for (let k = 1; k < pts.length; k++) {
-          const xk = fmtC(mapX(pts[k][0]));
-          const yPrev = fmtC(mapY(pts[k - 1][1]));
-          const yk = fmtC(mapY(pts[k][1]));
-          d += sec.smooth ? ` L ${xk} ${yk}` : ` L ${xk} ${yPrev} L ${xk} ${yk}`;
-        }
-        const last = pts[pts.length - 1];
-        if (last[0] < t1 || pts.length === 1) {
-          d += ` L ${fmtC(mapX(t1))} ${fmtC(mapY(last[1]))}`;
-        }
-        return `<path class="chart-line" data-series="${si}" d="${d}" fill="none" stroke="${sm.color}"/>`;
-      })
-      .join("");
-
-    const svgHtml =
-      `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(sec.title || "Chart")}">` +
-      gridHtml +
-      pathsHtml +
-      xLblHtml +
-      `</svg>`;
-
-    const legendHtml =
-      `<div class="chart-leg">` +
-      seriesMeta
-        .map((sm) => {
-          const raw = (entry.seriesPts || [])[seriesMeta.indexOf(sm)] || [];
-          const latest = raw.length ? raw[raw.length - 1][1] : NaN;
-          return (
-            `<span class="chart-leg-item">` +
-            `<span class="dot" style="--c:${sm.color}"></span>` +
-            `<span class="chart-leg-name">${esc(sm.name)}</span>` +
-            `<b class="chart-leg-val num">${esc(fmtChartVal(latest, unit))}</b>` +
-            `</span>`
-          );
-        })
-        .join("") +
-      `</div>`;
-
-    return head + svgHtml + legendHtml;
-  }
-
-  _renderDaybars(sec, idx) {
-    let entry = this._charts.get(idx);
-    if (!entry && this._hass) {
-      entry = this._fetchDaybars(idx, sec, false);
-    }
-    const head = this._sectionHeader(sec);
-    if (!entry || entry.status === "loading") {
-      return head + `<div class="chart-state">Loading…</div>`;
-    }
-    if (entry.status === "error") {
-      return head + `<div class="chart-state">Couldn't Load History</div>`;
-    }
-
-    const days = entry.days || 14;
-    const hours = Array.isArray(entry.hours) ? entry.hours : [];
-    const maxVal = hours.reduce((m, v) => (v > m ? v : m), 0);
-    if (entry.status === "empty" || !hours.length || maxVal <= 0) {
-      return head + `<div class="chart-state">${esc(`None In The Last ${days} Days`)}</div>`;
-    }
-
-    const rawCol = typeof sec.color === "string" ? sec.color.trim().toLowerCase() : "";
-    const barColor = Object.prototype.hasOwnProperty.call(CHART_COLORS, rawCol)
-      ? CHART_COLORS[rawCol]
-      : CHART_COLORS.blue;
-
-    const host = this._sectionHosts && this._sectionHosts[idx];
-    const hostEl = host && (host.el || host);
-    const hostW = hostEl && hostEl.clientWidth ? hostEl.clientWidth - 34 : 0;
-    const W = Math.max(260, Math.min(1200, hostW || 600));
-    const H = 170;
-    const padL = 14;
-    const padR = 14;
-    const padT = 18;
-    const padB = 34;
-    const plotW = W - padL - padR;
-    const plotH = H - padT - padB;
-    const baseY = padT + plotH;
-    const slotW = plotW / days;
-    const gap = Math.max(2, Math.min(8, slotW * 0.24));
-    const barW = Math.max(2, slotW - gap);
-    const showVal = slotW >= 21;
-    const yMax = Math.max(1, maxVal);
-    const fmtC = (n) => Number(n.toFixed(1));
-
-    const startDt = new Date(entry.startMs);
-    const y0 = startDt.getFullYear();
-    const m0 = startDt.getMonth();
-    const d0 = startDt.getDate();
-
-    const barsHtml = [];
-    const valsHtml = [];
-    const xLblHtml = [];
-    for (let i = 0; i < days; i++) {
-      const v = hours[i] || 0;
-      const x = padL + i * slotW + gap / 2;
-      const cx = x + barW / 2;
-      const isToday = i === days - 1;
-      if (v <= 0) {
-        barsHtml.push(
-          `<rect class="daybar-bar daybar-zero" data-day="${i}" x="${fmtC(x)}" y="${fmtC(baseY - 2)}" width="${fmtC(barW)}" height="2" rx="1" ry="1" fill="var(--line)"/>`
-        );
-      } else {
-        const h = Math.max(2, (v / yMax) * plotH);
-        const y = baseY - h;
-        const r = fmtC(Math.min(4, barW / 2, h / 2));
-        const opAttr = isToday ? "" : ` fill-opacity="0.8"`;
-        barsHtml.push(
-          `<rect class="daybar-bar${isToday ? " daybar-today" : ""}" data-day="${i}" x="${fmtC(x)}" y="${fmtC(y)}" width="${fmtC(barW)}" height="${fmtC(h)}" rx="${r}" ry="${r}" fill="${barColor}"${opAttr}/>`
-        );
-        if (showVal && v >= 0.05) {
-          valsHtml.push(
-            `<text class="daybar-val" x="${fmtC(cx)}" y="${fmtC(y - 5)}" text-anchor="middle">${esc(fmtChartVal(v, ""))}</text>`
-          );
-        }
-      }
-      const dt = new Date(y0, m0, d0 + i);
-      const dow = dt.getDay();
-      xLblHtml.push(
-        `<text class="chart-xlbl" x="${fmtC(cx)}" y="${fmtC(baseY + 14)}" text-anchor="middle">${DAYS_INIT[dow]}</text>`
-      );
-      if (i === 0 || dow === 1) {
-        const dateLbl = `${MONTHS_SHORT[dt.getMonth()]} ${dt.getDate()}`;
-        xLblHtml.push(
-          `<text class="daybar-date" x="${fmtC(cx)}" y="${fmtC(baseY + 28)}" text-anchor="middle">${esc(dateLbl)}</text>`
-        );
-      }
-    }
-
-    const svgHtml =
-      `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(sec.title || "Chart")}">` +
-      barsHtml.join("") +
-      valsHtml.join("") +
-      xLblHtml.join("") +
-      `</svg>`;
-
-    const thereDays = hours.filter((h) => h > 0.05);
-    const daysThere = thereDays.length;
-    const avg = daysThere > 0 ? thereDays.reduce((a, b) => a + b, 0) / daysThere : 0;
-    const subHtml = `<div class="daybar-sub num">${esc(`Avg ${fmtChartVal(avg, "")} h On Days There · ${daysThere} Of ${days} Days`)}</div>`;
-
-    return head + svgHtml + subHtml;
-  }
-
-  _render() {
-    if (!this._domReady || !this._config) return;
-    this._actions = [];
-
-    this._renderHero();
-    this._syncAskBox();
-
-    let prevNode = this._askHostEl;
-    for (let i = 0; i < this._config.sections.length; i++) {
-      const sec = this._config.sections[i];
-      const host = this._sectionHosts[i];
-      if (!sec || !host) continue;
-      if (!this._isShown(sec)) {
-        if (host.el.parentNode === this._wrapEl) {
-          this._wrapEl.removeChild(host.el);
-        }
-        continue;
-      }
-      host.el.hidden = false;
-      if (host.el.parentNode !== this._wrapEl || host.el.previousSibling !== prevNode) {
-        this._wrapEl.insertBefore(host.el, prevNode ? prevNode.nextSibling : null);
-      }
-      prevNode = host.el;
-      if (sec.type === "packages") {
-        host.summaryEl.innerHTML = this._renderPackages(sec, i, host);
-        host.expandEl.hidden = !this._pkgExpanded[i];
-      } else if (sec.type === "card") {
-        const hasHead = Boolean(sec.title || (sec.more_t ? this._tv(sec.more_t) : sec.more));
-        if (!hasHead) {
-          host.headEl.hidden = true;
-          if (host.lastHeadHtml !== "") {
-            host.headEl.innerHTML = "";
-            host.lastHeadHtml = "";
-          }
-        } else {
-          host.headEl.hidden = false;
-          const headHtml = this._sectionHeader(sec);
-          if (headHtml !== host.lastHeadHtml) {
-            host.headEl.innerHTML = headHtml;
-            host.lastHeadHtml = headHtml;
-          }
-        }
-      } else {
-        let html = "";
-        if (sec.type === "tiles") html = this._renderTiles(sec);
-        else if (sec.type === "truck") html = this._renderTruck(sec);
-        else if (sec.type === "agenda") html = this._renderAgenda(sec);
-        else if (sec.type === "cameras") html = this._renderCameras(sec);
-        else if (sec.type === "photos") html = this._renderPhotos(sec);
-        else if (sec.type === "weather") html = this._renderWeather(sec);
-        else if (sec.type === "animals") html = this._renderAnimals(sec);
-        else if (sec.type === "rows") html = this._renderRows(sec);
-        else if (sec.type === "stats") html = this._renderStats(sec);
-        else if (sec.type === "vehicle") html = this._renderVehicle(sec);
-        else if (sec.type === "chips") html = this._renderChipsSection(sec);
-        else if (sec.type === "chart") html = this._renderChart(sec, i);
-        else if (sec.type === "daybars") html = this._renderDaybars(sec, i);
-        host.el.innerHTML = html;
-      }
-    }
-  }
+if (!raw || typeof raw !== "string") return null;
+const s = raw.trim();
+if (!s) return null;
+const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+if (m) {
+const y = Number(m[1]);
+const mo = Number(m[2]);
+const d = Number(m[3]);
+const dt = new Date(y, mo - 1, d);
+if (dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d) return dt;
+return null;
 }
-
+const sp = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/.exec(s);
+if (sp) {
+const y = Number(sp[1]);
+const mo = Number(sp[2]);
+const d = Number(sp[3]);
+const dt = new Date(y, mo - 1, d);
+if (dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d) return dt;
+return null;
+}
+const dt = new Date(s);
+if (isNaN(dt.getTime())) return null;
+return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+};
+const dayDiff = (fromDate, toDate) => {
+const a = Date.UTC(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
+const b = Date.UTC(toDate.getFullYear(), toDate.getMonth(), toDate.getDate());
+return Math.round((b - a) / DAY_MS);
+};
+const parsePkgDesc = (desc) => {
+let live = false;
+let carrier = "";
+if (typeof desc === "string") {
+for (const raw of desc.split(/\r?\n/)) {
+const line = raw.trim();
+if (!line) continue;
+if (/^live:/i.test(line)) live = true;
+const cm = /^carrier:\s*(.*)$/i.exec(line);
+if (cm) carrier = cm[1].trim();
+}
+}
+return { live, carrier };
+};
+const isActionable = (tap) =>
+Boolean(tap && typeof tap === "object" && tap.action && tap.action !== "none");
+const withFallbackEntity = (tap, entity) => {
+if (!isActionable(tap)) return null;
+if (entity && !tap.entity) return { ...tap, entity };
+return tap;
+};
+const fmtChartTime = (ms, hours) => {
+const d = new Date(ms);
+const h = d.getHours();
+const ampm = h >= 12 ? "PM" : "AM";
+const h12 = h % 12 || 12;
+const timeStr = `${h12} ${ampm}`;
+return hours > 48 ? `${DAYS_SHORT[d.getDay()]} ${timeStr}` : timeStr;
+};
+const fmtChartVal = (val, unit) => {
+if (!Number.isFinite(val)) return "—";
+const fixed = val.toFixed(1);
+let numStr = fixed.endsWith(".0") ? fixed.slice(0, -2) : fixed;
+if (numStr === "-0") numStr = "0";
+return unit ? `${numStr}${/^[%°]/.test(unit) ? "" : " "}${unit}` : numStr;
+};
+const parseChartSeries = (arr, t0, t1) => {
+if (!Array.isArray(arr) || !arr.length) return [];
+const raw = [];
+for (let i = 0; i < arr.length; i++) {
+const p = arr[i];
+if (!p || typeof p !== "object") continue;
+const rawTs = p.lu !== undefined && p.lu !== null ? p.lu : p.lc;
+if (rawTs === undefined || rawTs === null || rawTs === "") continue;
+const tsSec = Number(rawTs);
+if (!Number.isFinite(tsSec) || tsSec <= 0) continue;
+const rawVal = p.s !== undefined ? p.s : p.state;
+if (rawVal === null || rawVal === undefined || typeof rawVal === "boolean") continue;
+const strVal = String(rawVal).trim();
+if (!strVal) continue;
+const val = Number(strVal);
+if (!Number.isFinite(val)) continue;
+raw.push([tsSec * 1000, val]);
+}
+if (!raw.length) return [];
+if (raw.length > 1) {
+let sorted = true;
+for (let i = 1; i < raw.length; i++) {
+if (raw[i][0] < raw[i - 1][0]) { sorted = false; break; }
+}
+if (!sorted) raw.sort((a, b) => a[0] - b[0]);
+}
+const pts = [];
+let before = null;
+for (let i = 0; i < raw.length; i++) {
+const pt = raw[i];
+if (pt[0] < t0) before = pt;
+else if (pt[0] <= t1) pts.push(pt);
+}
+if (before && (!pts.length || pts[0][0] > t0)) {
+pts.unshift([t0, before[1]]);
+}
+return pts;
+};
+const dayHours = (list, states, startMs, nowMs) => {
+if (!Number.isFinite(startMs) || !Number.isFinite(nowMs) || nowMs < startMs) return [];
+const startDt = new Date(startMs);
+const startDay = new Date(startDt.getFullYear(), startDt.getMonth(), startDt.getDate());
+const endDt = new Date(nowMs);
+const endDay = new Date(endDt.getFullYear(), endDt.getMonth(), endDt.getDate());
+const days = dayDiff(startDay, endDay) + 1;
+if (days <= 0) return [];
+const totals = new Array(days).fill(0);
+const stateSet = new Set(Array.isArray(states) ? states.filter((s) => typeof s === "string") : []);
+if (!Array.isArray(list) || !list.length || !stateSet.size) return totals;
+const raw = [];
+for (let i = 0; i < list.length; i++) {
+const p = list[i];
+if (!p || typeof p !== "object") continue;
+const rawTs = p.lu !== undefined && p.lu !== null ? p.lu : p.lc;
+if (rawTs === undefined || rawTs === null || rawTs === "") continue;
+const tsSec = Number(rawTs);
+if (!Number.isFinite(tsSec)) continue;
+const rawState = p.s !== undefined ? p.s : p.state;
+if (rawState === null || rawState === undefined) continue;
+raw.push([tsSec * 1000, String(rawState)]);
+}
+if (!raw.length) return totals;
+if (raw.length > 1) {
+let sorted = true;
+for (let i = 1; i < raw.length; i++) {
+if (raw[i][0] < raw[i - 1][0]) { sorted = false; break; }
+}
+if (!sorted) raw.sort((a, b) => a[0] - b[0]);
+}
+const bounds = new Array(days + 1);
+const y0 = startDay.getFullYear();
+const m0 = startDay.getMonth();
+const d0 = startDay.getDate();
+for (let i = 0; i <= days; i++) {
+bounds[i] = new Date(y0, m0, d0 + i, 0, 0, 0, 0).getTime();
+}
+for (let i = 0; i < raw.length; i++) {
+const state = raw[i][1];
+if (!stateSet.has(state)) continue;
+const segStart = Math.max(startMs, raw[i][0]);
+const nextTs = i + 1 < raw.length ? raw[i + 1][0] : nowMs;
+const segEnd = Math.min(nowMs, nextTs);
+if (segEnd <= segStart) continue;
+for (let d = 0; d < days; d++) {
+if (bounds[d + 1] <= segStart) continue;
+if (bounds[d] >= segEnd) break;
+const lo = Math.max(segStart, bounds[d]);
+const hi = Math.min(segEnd, bounds[d + 1]);
+if (hi > lo) totals[d] += (hi - lo) / 3600000;
+}
+}
+return totals;
+};
+const collectEntities = (config) => {
+const set = new Set();
+const add = (e) => {
+if (typeof e === "string" && e.trim()) set.add(e.trim());
+};
+const hero = config && typeof config.hero === "object" ? config.hero : null;
+if (hero) {
+add(hero.weather);
+for (const p of hero.people || []) if (p) add(p.entity);
+}
+for (const sec of (config && config.sections) || []) {
+if (!sec || typeof sec !== "object") continue;
+if (sec.type === "tiles") {
+for (const it of sec.items || []) if (it) add(it.entity);
+} else if (sec.type === "packages") {
+add(sec.entity);
+} else if (sec.type === "cameras" || sec.type === "photos") {
+for (const it of sec.items || []) if (it) add(it.entity);
+} else if (sec.type === "weather") {
+add(sec.entity);
+}
+}
+return [...set];
+};
+const smoothPts = (pts, t0, t1) => {
+if (!pts || pts.length < 2 || !(t1 > t0)) return pts || [];
+const step = (t1 - t0) / 56;
+const out = [];
+for (let i = 0; i < 56; i++) {
+const a = t0 + i * step;
+const b = a + step;
+const segs = [];
+for (let k = 0; k < pts.length; k++) {
+const s = Math.max(a, pts[k][0]);
+const e = Math.min(b, k + 1 < pts.length ? pts[k + 1][0] : t1);
+if (e > s) segs.push([pts[k][1], e - s]);
+}
+if (!segs.length) continue;
+segs.sort((x, y) => x[0] - y[0]);
+let left = segs.reduce((n, s) => n + s[1], 0) / 2;
+let v = segs[segs.length - 1][0];
+for (const s of segs) { left -= s[1]; if (left <= 0) { v = s[0]; break; } }
+out.push([(a + b) / 2, v]);
+}
+return out.length ? out : pts;
+};
+class HomeCard extends HTMLElement {
+constructor() {
+super();
+this._config = null;
+this._hass = null;
+this._entities = [];
+this._tplVals = {};
+this._unsubs = [];
+this._subGen = 0;
+this._subscribed = false;
+this._boundConn = null;
+this._onConnReady = () => {
+if (this._hass && this._config) {
+this._unsubscribeAll();
+this._subscribeAll();
+}
+};
+this._rafId = null;
+this._camTimer = null;
+this._lastSig = null;
+this._actions = [];
+this._confirmState = null;
+this._pendingRender = false;
+this._holdTimer = null;
+this._holdState = null;
+this._suppressClickEl = null;
+this._pkgItems = {};
+this._pkgStateRef = {};
+this._pkgLoaded = {};
+this._pkgSeq = {};
+this._pkgVersion = 0;
+this._pkgExpanded = {};
+this._pkgCards = {};
+this._forecasts = {};
+this._forecastVersion = 0;
+this._charts = new Map();
+this._chartVersion = 0;
+this._chartGen = 0;
+this._chartTimer = null;
+this._askEl = null;
+this._embedGen = 0;
+this._domReady = false;
+this._heroEl = null;
+this._askHostEl = null;
+this._sectionHosts = [];
+this._wrapEl = null;
+this._modalRootEl = null;
+}
+static getStubConfig() {
+return { sections: [] };
+}
+static dayHours(list, states, startMs, nowMs) {
+return dayHours(list, states, startMs, nowMs);
+}
+getCardSize() {
+return 12;
+}
+setConfig(config) {
+if (!config || !Array.isArray(config.sections)) {
+throw new Error("home-card: config.sections must be an array");
+}
+this._config = config;
+this._entities = collectEntities(config);
+this._lastSig = null;
+this._pkgLoaded = {};
+this._pkgStateRef = {};
+this._pkgExpanded = {};
+this._charts.clear();
+this._chartGen++;
+this._syncChartTimer();
+if (this._domReady) {
+this._buildStructure();
+}
+if (this._hass) {
+this._unsubscribeAll();
+this._subscribeAll();
+this._checkPackagesFetch(this._hass);
+this._syncCameraTimer();
+this._syncChartTimer();
+this._syncEmbeddedHass(this._hass);
+this._requestRender(true);
+}
+}
+set hass(hass) {
+const first = !this._hass;
+const prevConn = this._hass && this._hass.connection;
+this._hass = hass;
+if (!this.shadowRoot) {
+this._initShadow();
+}
+if (prevConn !== (hass && hass.connection)) {
+this._unbindConnReady();
+this._bindConnReady();
+if (!first && this._subscribed) {
+this._unsubscribeAll();
+}
+}
+if (this._config) {
+if (!this._subscribed) {
+this._subscribeAll();
+}
+this._checkPackagesFetch(hass);
+this._syncCameraTimer();
+this._syncChartTimer();
+this._syncEmbeddedHass(hass);
+this._requestRender(false);
+}
+}
+connectedCallback() {
+this._bindConnReady();
+if (this._hass && this._config && !this._subscribed) {
+this._subscribeAll();
+}
+this._syncCameraTimer();
+this._syncChartTimer();
+}
+disconnectedCallback() {
+this._unsubscribeAll();
+this._unbindConnReady();
+this._clearCamTimer();
+this._clearChartTimer();
+this._clearHold();
+if (this._rafId !== null) {
+if (typeof cancelAnimationFrame === "function") cancelAnimationFrame(this._rafId);
+else clearTimeout(this._rafId);
+this._rafId = null;
+}
+}
+_bindConnReady() {
+const conn = this._hass && this._hass.connection;
+if (!conn || conn === this._boundConn || typeof conn.addEventListener !== "function") return;
+this._unbindConnReady();
+this._boundConn = conn;
+conn.addEventListener("ready", this._onConnReady);
+}
+_unbindConnReady() {
+if (this._boundConn && typeof this._boundConn.removeEventListener === "function") {
+this._boundConn.removeEventListener("ready", this._onConnReady);
+}
+this._boundConn = null;
+}
+_hasCameras() {
+return Boolean(
+this._config &&
+Array.isArray(this._config.sections) &&
+this._config.sections.some((s) => s && (s.type === "cameras" || s.type === "photos"))
+);
+}
+_syncCameraTimer() {
+if (this.isConnected && this._hasCameras()) {
+if (!this._camTimer) {
+this._camTimer = setInterval(() => {
+this._requestRender(false);
+}, CAM_REFRESH_MS);
+}
+} else {
+this._clearCamTimer();
+}
+}
+_clearCamTimer() {
+if (this._camTimer) {
+clearInterval(this._camTimer);
+this._camTimer = null;
+}
+}
+_hasCharts() {
+return Boolean(
+this._config &&
+Array.isArray(this._config.sections) &&
+this._config.sections.some((s) => s && (s.type === "chart" || s.type === "daybars"))
+);
+}
+_syncChartTimer() {
+if (this.isConnected && this._hasCharts()) {
+if (!this._chartTimer) {
+this._chartTimer = setInterval(() => {
+this._refreshCharts();
+}, CHART_REFRESH_MS);
+}
+} else {
+this._clearChartTimer();
+}
+}
+_clearChartTimer() {
+if (this._chartTimer) {
+clearInterval(this._chartTimer);
+this._chartTimer = null;
+}
+}
+_refreshCharts() {
+if (!this.isConnected || !this._hass || !this._config) return;
+const sections = this._config.sections || [];
+for (let i = 0; i < sections.length; i++) {
+const sec = sections[i];
+if (!sec || (sec.type !== "chart" && sec.type !== "daybars")) continue;
+if (!this._charts.has(i) || !this._isShown(sec)) continue;
+if (sec.type === "chart") this._fetchChart(i, sec, true);
+else this._fetchDaybars(i, sec, true);
+}
+}
+_fetchChart(idx, sec, isRefresh) {
+const hass = this._hass;
+const hours = typeof sec.hours === "number" && Number.isFinite(sec.hours) && sec.hours > 0 ? sec.hours : 24;
+const endMs = Date.now();
+const startMs = endMs - hours * 3600000;
+const series = Array.isArray(sec.series) ? sec.series : [];
+const entityIds = [
+...new Set(
+series
+.map((s) => (s && typeof s.entity === "string" ? s.entity.trim() : ""))
+.filter(Boolean)
+),
+];
+const existing = this._charts.get(idx);
+const seq = ((existing && existing.seq) || 0) + 1;
+const gen = this._chartGen;
+if (!entityIds.length) {
+const entry = { status: "empty", seq, t0: startMs, t1: endMs, hours, seriesPts: series.map(() => []) };
+this._charts.set(idx, entry);
+if (isRefresh) {
+this._chartVersion++;
+this._requestRender(false);
+}
+return entry;
+}
+if (!hass || typeof hass.callWS !== "function") {
+const entry = { status: "error", seq, t0: startMs, t1: endMs, hours, seriesPts: [] };
+this._charts.set(idx, entry);
+if (isRefresh) {
+this._chartVersion++;
+this._requestRender(false);
+}
+return entry;
+}
+const entry = isRefresh && existing
+? { ...existing, seq }
+: { status: "loading", seq, t0: startMs, t1: endMs, hours, seriesPts: [] };
+this._charts.set(idx, entry);
+let wsPromise;
+try {
+wsPromise = hass.callWS({
+type: "history/history_during_period",
+start_time: new Date(startMs).toISOString(),
+end_time: new Date(endMs).toISOString(),
+entity_ids: entityIds,
+minimal_response: true,
+no_attributes: true,
+significant_changes_only: false,
+});
+} catch (e) {
+const errEntry = isRefresh && existing && existing.status === "ready"
+? { ...existing, seq }
+: { status: "error", seq, t0: startMs, t1: endMs, hours, seriesPts: [] };
+this._charts.set(idx, errEntry);
+if (isRefresh) {
+this._chartVersion++;
+this._requestRender(false);
+}
+return errEntry;
+}
+Promise.resolve(wsPromise).then(
+(res) => {
+const cur = this._charts.get(idx);
+if (gen !== this._chartGen || !cur || cur.seq !== seq) return;
+if (!res || typeof res !== "object") {
+if (!isRefresh || cur.status !== "ready") {
+this._charts.set(idx, { status: "error", seq, t0: startMs, t1: endMs, hours, seriesPts: [] });
+}
+this._chartVersion++;
+this._requestRender(false);
+return;
+}
+const seriesPts = series.map((s) => {
+const eid = s && typeof s.entity === "string" ? s.entity.trim() : "";
+return eid ? parseChartSeries(res[eid], startMs, endMs) : [];
+});
+const hasAny = seriesPts.some((pts) => pts.length > 0);
+this._charts.set(idx, {
+status: hasAny ? "ready" : "empty",
+seq,
+t0: startMs,
+t1: endMs,
+hours,
+seriesPts,
+});
+this._chartVersion++;
+this._requestRender(false);
+},
+() => {
+const cur = this._charts.get(idx);
+if (gen !== this._chartGen || !cur || cur.seq !== seq) return;
+if (!isRefresh || cur.status !== "ready") {
+this._charts.set(idx, { status: "error", seq, t0: startMs, t1: endMs, hours, seriesPts: [] });
+}
+this._chartVersion++;
+this._requestRender(false);
+}
+);
+return entry;
+}
+_fetchDaybars(idx, sec, isRefresh) {
+const hass = this._hass;
+const days = typeof sec.days === "number" && Number.isFinite(sec.days) && sec.days >= 1
+? Math.floor(sec.days)
+: 14;
+const endMs = Date.now();
+const nowDt = new Date(endMs);
+const startMs = new Date(nowDt.getFullYear(), nowDt.getMonth(), nowDt.getDate() - (days - 1), 0, 0, 0, 0).getTime();
+const entity = typeof sec.entity === "string" ? sec.entity.trim() : "";
+const states = Array.isArray(sec.states) ? sec.states.filter((s) => typeof s === "string") : [];
+const existing = this._charts.get(idx);
+const seq = ((existing && existing.seq) || 0) + 1;
+const gen = this._chartGen;
+if (!entity) {
+const entry = { status: "empty", seq, startMs, endMs, days, hours: new Array(days).fill(0) };
+this._charts.set(idx, entry);
+if (isRefresh) {
+this._chartVersion++;
+this._requestRender(false);
+}
+return entry;
+}
+if (!hass || typeof hass.callWS !== "function") {
+const entry = { status: "error", seq, startMs, endMs, days, hours: [] };
+this._charts.set(idx, entry);
+if (isRefresh) {
+this._chartVersion++;
+this._requestRender(false);
+}
+return entry;
+}
+const entry = isRefresh && existing
+? { ...existing, seq }
+: { status: "loading", seq, startMs, endMs, days, hours: [] };
+this._charts.set(idx, entry);
+let wsPromise;
+try {
+wsPromise = hass.callWS({
+type: "history/history_during_period",
+start_time: new Date(startMs).toISOString(),
+end_time: new Date(endMs).toISOString(),
+entity_ids: [entity],
+minimal_response: true,
+no_attributes: true,
+significant_changes_only: false,
+});
+} catch (e) {
+const errEntry = isRefresh && existing && existing.status === "ready"
+? { ...existing, seq }
+: { status: "error", seq, startMs, endMs, days, hours: [] };
+this._charts.set(idx, errEntry);
+if (isRefresh) {
+this._chartVersion++;
+this._requestRender(false);
+}
+return errEntry;
+}
+Promise.resolve(wsPromise).then(
+(res) => {
+const cur = this._charts.get(idx);
+if (gen !== this._chartGen || !cur || cur.seq !== seq) return;
+if (!res || typeof res !== "object") {
+if (!isRefresh || cur.status !== "ready") {
+this._charts.set(idx, { status: "error", seq, startMs, endMs, days, hours: [] });
+}
+this._chartVersion++;
+this._requestRender(false);
+return;
+}
+const hours = dayHours(res[entity], states, startMs, endMs);
+this._charts.set(idx, {
+status: "ready",
+seq,
+startMs,
+endMs,
+days,
+hours,
+});
+this._chartVersion++;
+this._requestRender(false);
+},
+() => {
+const cur = this._charts.get(idx);
+if (gen !== this._chartGen || !cur || cur.seq !== seq) return;
+if (!isRefresh || cur.status !== "ready") {
+this._charts.set(idx, { status: "error", seq, startMs, endMs, days, hours: [] });
+}
+this._chartVersion++;
+this._requestRender(false);
+}
+);
+return entry;
+}
+_tv(key) {
+if (!key || !Object.prototype.hasOwnProperty.call(this._tplVals, key)) return "";
+const v = this._tplVals[key];
+if (v === null || v === undefined) return "";
+if (typeof v === "boolean") return v ? "true" : "false";
+return String(v).trim();
+}
+_truthy(key) {
+const s = this._tv(key).toLowerCase();
+return s === "true" || s === "yes" || s === "on" || s === "1";
+}
+_isShown(item) {
+if (!item || typeof item !== "object") return false;
+if (!item.show_t) return true;
+return this._truthy(item.show_t);
+}
+_subscribeAll() {
+const conn = this._hass && this._hass.connection;
+if (!conn || typeof conn.subscribeMessage !== "function" || !this._config) return;
+const gen = ++this._subGen;
+this._subscribed = true;
+const addSub = (promise) => {
+Promise.resolve(promise)
+.then((unsub) => {
+if (typeof unsub !== "function") return;
+if (gen !== this._subGen) {
+try { unsub(); } catch (e) {}
+} else {
+this._unsubs.push(unsub);
+}
+})
+.catch(() => {});
+};
+const tpls = this._config.templates;
+if (tpls && typeof tpls === "object") {
+for (const key of Object.keys(tpls)) {
+const template = tpls[key];
+if (!Object.prototype.hasOwnProperty.call(this._tplVals, key)) {
+this._tplVals[key] = "";
+}
+try {
+const p = conn.subscribeMessage(
+(msg) => {
+if (gen !== this._subGen) return;
+this._tplVals[key] = msg && "result" in msg ? msg.result : "";
+this._scheduleRender();
+},
+{ type: "render_template", template }
+);
+addSub(p);
+} catch (e) {
+this._tplVals[key] = "";
+}
+}
+}
+const weatherSeen = new Set();
+for (const sec of this._config.sections || []) {
+if (!sec || sec.type !== "weather" || !sec.entity || weatherSeen.has(sec.entity)) continue;
+weatherSeen.add(sec.entity);
+const entityId = sec.entity;
+try {
+const p = conn.subscribeMessage(
+(msg) => {
+if (gen !== this._subGen) return;
+this._forecasts[entityId] = msg && Array.isArray(msg.forecast) ? msg.forecast : [];
+this._forecastVersion++;
+this._scheduleRender();
+},
+{ type: "weather/subscribe_forecast", forecast_type: "daily", entity_id: entityId }
+);
+addSub(p);
+} catch (e) {}
+}
+}
+_unsubscribeAll() {
+this._subGen++;
+this._subscribed = false;
+const list = this._unsubs.splice(0);
+for (const unsub of list) {
+try { unsub(); } catch (e) {}
+}
+}
+_scheduleRender() {
+if (this._rafId !== null) return;
+const run = () => {
+this._rafId = null;
+this._requestRender(false);
+};
+if (typeof requestAnimationFrame === "function") {
+this._rafId = requestAnimationFrame(run);
+} else {
+this._rafId = setTimeout(run, 0);
+}
+}
+_checkPackagesFetch(hass) {
+if (!this._config || !hass) return;
+const states = hass.states || {};
+const seen = new Set();
+for (const sec of this._config.sections || []) {
+if (!sec || sec.type !== "packages" || !sec.entity || seen.has(sec.entity)) continue;
+seen.add(sec.entity);
+const entity = sec.entity;
+const st = states[entity];
+if (!this._pkgLoaded[entity] || this._pkgStateRef[entity] !== st) {
+this._pkgLoaded[entity] = true;
+this._pkgStateRef[entity] = st;
+this._fetchPackages(entity);
+}
+}
+}
+async _fetchPackages(entity) {
+const hass = this._hass;
+if (!hass || !entity) return;
+const seq = (this._pkgSeq[entity] || 0) + 1;
+this._pkgSeq[entity] = seq;
+try {
+let res;
+if (typeof hass.callWS === "function") {
+res = await hass.callWS({ type: "todo/item/list", entity_id: entity });
+} else if (hass.connection && typeof hass.connection.sendMessagePromise === "function") {
+res = await hass.connection.sendMessagePromise({ type: "todo/item/list", entity_id: entity });
+} else {
+return;
+}
+if (seq !== this._pkgSeq[entity]) return;
+this._pkgItems[entity] = res && Array.isArray(res.items) ? res.items : [];
+this._pkgVersion++;
+this._requestRender(false);
+} catch (e) {}
+}
+_computeSig() {
+const hass = this._hass;
+const states = (hass && hass.states) || {};
+const now = new Date(Date.now());
+const parts = [
+`D:${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`,
+`U:${(hass && hass.user && hass.user.id) || ""}`,
+`P:${this._pkgVersion}`,
+`F:${this._forecastVersion}`,
+`H:${this._chartVersion}`,
+];
+if (this._hasCameras()) {
+parts.push(`C:${Math.floor(Date.now() / CAM_REFRESH_MS)}`);
+}
+const tpls = (this._config && this._config.templates) || {};
+for (const k of Object.keys(tpls)) {
+parts.push(`T:${k}=${this._tv(k)}`);
+}
+for (const ent of this._entities) {
+const st = states[ent];
+if (!st) {
+parts.push(`E:${ent}=-`);
+} else {
+const a = st.attributes || {};
+parts.push(
+`E:${ent}=${st.state ?? ""}|${st.last_updated ?? ""}|${a.temperature ?? ""}|${a.brightness ?? ""}|${a.entity_picture ?? ""}`
+);
+}
+}
+return parts.join("\x1f");
+}
+_requestRender(force) {
+if (!this._config || !this._domReady) return;
+if (this._confirmState) {
+this._pendingRender = true;
+return;
+}
+const sig = this._computeSig();
+if (!force && sig === this._lastSig) return;
+this._lastSig = sig;
+this._render();
+}
+_initShadow() {
+const sr = this.attachShadow({ mode: "open" });
+const style = document.createElement("style");
+style.textContent = STYLE;
+this._wrapEl = document.createElement("div");
+this._wrapEl.className = "wrap";
+this._modalRootEl = document.createElement("div");
+this._modalRootEl.className = "modal-root";
+sr.appendChild(style);
+sr.appendChild(this._wrapEl);
+sr.appendChild(this._modalRootEl);
+sr.addEventListener("pointerdown", (e) => this._onPointerDown(e));
+sr.addEventListener("pointermove", (e) => this._onPointerMove(e));
+sr.addEventListener("pointerup", () => this._clearHold());
+sr.addEventListener("pointercancel", () => this._clearHold());
+sr.addEventListener("pointerleave", () => this._clearHold());
+sr.addEventListener("click", (e) => this._onClick(e));
+sr.addEventListener("keydown", (e) => this._onKeyDown(e));
+this._domReady = true;
+if (this._config) {
+this._buildStructure();
+}
+}
+_buildStructure() {
+if (!this._wrapEl || !this._config) return;
+this._wrapEl.textContent = "";
+this._sectionHosts = [];
+this._embedGen++;
+if (this._config.hero && typeof this._config.hero === "object") {
+this._heroEl = document.createElement("section");
+this._heroEl.className = "card hero";
+this._wrapEl.appendChild(this._heroEl);
+} else {
+this._heroEl = null;
+}
+if (!this._askHostEl) {
+this._askHostEl = document.createElement("div");
+this._askHostEl.className = "ask-host";
+this._askHostEl.hidden = true;
+}
+this._wrapEl.appendChild(this._askHostEl);
+for (let i = 0; i < this._config.sections.length; i++) {
+const sec = this._config.sections[i];
+if (!sec || !KNOWN_SECTIONS.has(sec.type)) {
+this._sectionHosts.push(null);
+continue;
+}
+const el = document.createElement("section");
+el.className = this._sectionClass(sec);
+if (sec.type === "packages") {
+const summaryEl = document.createElement("div");
+summaryEl.className = "pkg-summary";
+const expandEl = document.createElement("div");
+expandEl.className = "pkg-expand";
+expandEl.hidden = !this._pkgExpanded[i];
+const entityKey = sec.entity || "";
+let pkgCard = this._pkgCards[entityKey];
+if (!pkgCard) {
+pkgCard = document.createElement("packages-card");
+if (typeof pkgCard.setConfig === "function") {
+pkgCard.setConfig({ type: "custom:packages-card", entity: sec.entity });
+}
+this._pkgCards[entityKey] = pkgCard;
+}
+expandEl.appendChild(pkgCard);
+el.appendChild(summaryEl);
+el.appendChild(expandEl);
+this._sectionHosts.push({ el, summaryEl, expandEl, pkgCard });
+} else if (sec.type === "card") {
+const headEl = document.createElement("div");
+headEl.className = "embed-head";
+const embedEl = document.createElement("div");
+embedEl.className = "embed";
+el.appendChild(headEl);
+el.appendChild(embedEl);
+const host = { el, headEl, embedEl, cardEl: null, lastHeadHtml: null };
+this._initEmbedCard(host, sec);
+this._sectionHosts.push(host);
+} else {
+this._sectionHosts.push({ el });
+}
+}
+}
+_sectionClass(sec) {
+const span = sec && sec.span;
+if (span === 6) return "card c6";
+if (span === 4) return "card c4";
+if (span === 8) return "card c8";
+return "card";
+}
+_initEmbedCard(host, sec) {
+const cfg = sec && sec.card;
+const rawType = cfg && typeof cfg.type === "string" ? cfg.type.trim() : "";
+const tag = rawType.replace(/^custom:/, "").trim();
+if (!cfg || typeof cfg !== "object" || !tag) {
+host.cardEl = null;
+host.embedEl.innerHTML = `<div class="embed-err">Couldn't Load Card</div>`;
+return;
+}
+const isCustomTag = tag.includes("-");
+if (
+isCustomTag &&
+typeof customElements !== "undefined" &&
+typeof customElements.get === "function" &&
+!customElements.get(tag) &&
+typeof customElements.whenDefined === "function"
+) {
+const gen = this._embedGen;
+Promise.resolve(customElements.whenDefined(tag)).then(
+() => {
+if (gen !== this._embedGen) return;
+this._mountEmbedCard(host, cfg, tag, true);
+},
+() => {
+if (gen !== this._embedGen) return;
+host.cardEl = null;
+host.embedEl.innerHTML = `<div class="embed-err">Couldn't Load Card</div>`;
+}
+);
+return;
+}
+this._mountEmbedCard(host, cfg, tag, false);
+}
+_mountEmbedCard(host, cfg, tag, syncHass) {
+try {
+const el = document.createElement(tag);
+if (typeof el.setConfig === "function") {
+el.setConfig(cfg);
+}
+host.cardEl = el;
+host.embedEl.textContent = "";
+host.embedEl.appendChild(el);
+if (syncHass && this._hass) {
+try { el.hass = this._hass; } catch (e) {}
+}
+} catch (e) {
+host.cardEl = null;
+host.embedEl.innerHTML = `<div class="embed-err">Couldn't Load Card</div>`;
+}
+}
+_syncEmbeddedHass(hass) {
+if (!hass) return;
+if (this._askEl) this._askEl.hass = hass;
+for (const k of Object.keys(this._pkgCards)) {
+if (this._pkgCards[k]) this._pkgCards[k].hass = hass;
+}
+for (const host of this._sectionHosts) {
+if (host && host.cardEl) {
+try { host.cardEl.hass = hass; } catch (e) {}
+}
+}
+}
+_syncAskBox() {
+if (!this._askHostEl || !this._config) return;
+const users = Array.isArray(this._config.ask_users) ? this._config.ask_users : [];
+const uid = this._hass && this._hass.user && this._hass.user.id;
+const allowed = Boolean(uid && users.includes(uid));
+if (allowed) {
+if (!this._askEl) {
+this._askEl = document.createElement("ask-box-card");
+if (typeof this._askEl.setConfig === "function") {
+this._askEl.setConfig({ type: "custom:ask-box-card", examples: [] });
+}
+}
+if (this._askEl.parentNode !== this._askHostEl) {
+this._askHostEl.appendChild(this._askEl);
+}
+if (this._hass) this._askEl.hass = this._hass;
+this._askHostEl.hidden = false;
+} else {
+this._askHostEl.hidden = true;
+if (this._askEl && this._askEl.parentNode === this._askHostEl) {
+this._askHostEl.removeChild(this._askEl);
+}
+}
+}
+_regAction(tap, hold, internal) {
+const hasTap = isActionable(tap) || typeof internal === "function";
+const hasHold = isActionable(hold);
+if (!hasTap && !hasHold) return "";
+const idx = this._actions.length;
+this._actions.push({
+tap: isActionable(tap) ? tap : null,
+hold: hasHold ? hold : null,
+internal: typeof internal === "function" ? internal : null,
+});
+return ` data-act="${idx}" role="button" tabindex="0"`;
+}
+_clearHold() {
+if (this._holdTimer) {
+clearTimeout(this._holdTimer);
+this._holdTimer = null;
+}
+this._holdState = null;
+}
+_onPointerDown(e) {
+this._suppressClickEl = null;
+if (typeof e.button === "number" && e.button !== 0) return;
+const el = e.target && e.target.closest ? e.target.closest("[data-act]") : null;
+if (!el) return;
+const act = this._actions[Number(el.dataset.act)];
+if (!act || !act.hold) return;
+this._clearHold();
+const x = typeof e.clientX === "number" ? e.clientX : 0;
+const y = typeof e.clientY === "number" ? e.clientY : 0;
+this._holdState = { el, act, x, y };
+this._holdTimer = setTimeout(() => {
+const st = this._holdState;
+this._holdTimer = null;
+this._holdState = null;
+if (!st) return;
+this._suppressClickEl = st.el;
+this._runTap(st.act.hold);
+}, HOLD_MS);
+}
+_onPointerMove(e) {
+if (!this._holdTimer || !this._holdState) return;
+const x = typeof e.clientX === "number" ? e.clientX : 0;
+const y = typeof e.clientY === "number" ? e.clientY : 0;
+if (Math.hypot(x - this._holdState.x, y - this._holdState.y) > MOVE_TOLERANCE_PX) {
+this._clearHold();
+}
+}
+_onClick(e) {
+const modalBtn = e.target && e.target.closest ? e.target.closest("[data-modal]") : null;
+if (modalBtn) {
+const kind = modalBtn.dataset.modal;
+if (kind === "confirm") {
+const tap = this._confirmState && this._confirmState.tap;
+this._closeConfirm();
+if (tap) this._executeTap(tap);
+} else if (kind === "cancel" || (kind === "backdrop" && e.target === modalBtn)) {
+this._closeConfirm();
+}
+return;
+}
+const el = e.target && e.target.closest ? e.target.closest("[data-act]") : null;
+if (this._suppressClickEl && el && el === this._suppressClickEl) {
+this._suppressClickEl = null;
+e.preventDefault();
+return;
+}
+this._suppressClickEl = null;
+if (!el) return;
+const act = this._actions[Number(el.dataset.act)];
+if (!act) return;
+if (act.internal) {
+act.internal();
+} else if (act.tap) {
+this._runTap(act.tap);
+}
+}
+_onKeyDown(e) {
+if (this._confirmState && e.key === "Escape") {
+e.preventDefault();
+this._closeConfirm();
+return;
+}
+if (e.key !== "Enter" && e.key !== " ") return;
+const el = e.target && e.target.closest ? e.target.closest("[data-act]") : null;
+if (!el) return;
+const act = this._actions[Number(el.dataset.act)];
+if (!act) return;
+e.preventDefault();
+if (act.internal) {
+act.internal();
+} else if (act.tap) {
+this._runTap(act.tap);
+}
+}
+_runTap(tap) {
+if (!isActionable(tap)) return;
+if (tap.confirm) {
+this._openConfirm(tap);
+return;
+}
+this._executeTap(tap);
+}
+_openConfirm(tap) {
+this._confirmState = { tap };
+if (!this._modalRootEl) return;
+this._modalRootEl.innerHTML =
+`<div class="modal-backdrop" data-modal="backdrop" role="dialog" aria-modal="true">` +
+`<div class="modal-sheet">` +
+`<div class="modal-q">${esc(tap.confirm)}</div>` +
+`<div class="modal-actions">` +
+`<button type="button" class="mbtn cancel" data-modal="cancel">Cancel</button>` +
+`<button type="button" class="mbtn confirm" data-modal="confirm">Confirm</button>` +
+`</div>` +
+`</div>` +
+`</div>`;
+}
+_closeConfirm() {
+this._confirmState = null;
+if (this._modalRootEl) this._modalRootEl.innerHTML = "";
+if (this._pendingRender) {
+this._pendingRender = false;
+this._requestRender(false);
+}
+}
+_executeTap(tap) {
+if (!tap || !tap.action || tap.action === "none") return;
+const hass = this._hass;
+if (tap.action === "navigate") {
+if (tap.path) {
+history.pushState(null, "", tap.path);
+window.dispatchEvent(new CustomEvent("location-changed", { bubbles: true, composed: true }));
+}
+return;
+}
+if (tap.action === "more-info") {
+if (tap.entity) {
+this.dispatchEvent(
+new CustomEvent("hass-more-info", {
+detail: { entityId: tap.entity },
+bubbles: true,
+composed: true,
+})
+);
+}
+return;
+}
+if (tap.action === "toggle") {
+Promise.resolve()
+.then(() => {
+if (!hass || typeof hass.callService !== "function") {
+throw new Error("Service Unavailable");
+}
+return hass.callService("homeassistant", "toggle", { entity_id: tap.entity });
+})
+.then(() => {
+this._toast(tap.toast || "Sent");
+})
+.catch((err) => {
+const msg = err && err.message ? err.message : String(err || "Unknown error");
+this._toast("Failed: " + msg);
+});
+return;
+}
+if (tap.action === "perform") {
+Promise.resolve()
+.then(() => {
+if (!hass || typeof hass.callService !== "function") {
+throw new Error("Service Unavailable");
+}
+const svc = String(tap.service || "");
+const dot = svc.indexOf(".");
+if (dot <= 0 || dot === svc.length - 1) {
+throw new Error("Invalid Service");
+}
+const domain = svc.slice(0, dot);
+const name = svc.slice(dot + 1);
+return hass.callService(domain, name, tap.data || {}, tap.target);
+})
+.then(() => {
+this._toast(tap.toast || "Sent");
+})
+.catch((err) => {
+const msg = err && err.message ? err.message : String(err || "Unknown error");
+this._toast("Failed: " + msg);
+});
+}
+}
+_toast(message) {
+this.dispatchEvent(
+new CustomEvent("hass-notification", {
+detail: { message, duration: 4000 },
+bubbles: true,
+composed: true,
+})
+);
+}
+_renderChip(chip) {
+if (!this._isShown(chip)) return "";
+const ico = chip.icon ? `<ha-icon icon="${esc(chip.icon)}"></ha-icon>` : "";
+let dot = "";
+if (chip.dot_t) {
+const col = DOT_COLORS[this._tv(chip.dot_t).toLowerCase()];
+if (col) dot = `<span class="dot" style="--c:${col}"></span>`;
+}
+const label = chip.label ? `<b>${esc(chip.label)}</b>` : "";
+const text = chip.text_t ? this._tv(chip.text_t) : "";
+const sep = label && text ? " " : "";
+const act = this._regAction(chip.tap, chip.hold);
+return `<span class="chip"${act}>${ico}${dot}${label}${sep}${text ? esc(text) : ""}</span>`;
+}
+_renderHero() {
+if (!this._heroEl || !this._config || !this._config.hero || typeof this._config.hero !== "object") return;
+const hero = this._config.hero;
+const states = (this._hass && this._hass.states) || {};
+const now = new Date(Date.now());
+const eyebrow = `${DAYS_FULL[now.getDay()]}, ${MONTHS_SHORT[now.getMonth()]} ${now.getDate()}`;
+const rawAttn = hero.attention_t ? this._tv(hero.attention_t) : "";
+let items = rawAttn
+.split(/\r?\n/)
+.map((l) => l.trim())
+.filter(Boolean);
+if (items.length === 1 && items[0].toLowerCase() === "nothing needs attention.") {
+items = [];
+}
+const headline =
+items.length === 0
+? "All Good"
+: items.length === 1
+? cleanAttentionLine(items[0]).replace(/^[^A-Za-z0-9]+/, "")
+: `${items.length} Things Need You`;
+const single = items.length === 1;
+let wxHtml = "";
+if (hero.weather && states[hero.weather]) {
+const st = states[hero.weather];
+const temp = st.attributes && st.attributes.temperature;
+const tempStr =
+temp !== undefined && temp !== null && Number.isFinite(Number(temp))
+? `${Math.round(Number(temp))}°`
+: "";
+const condStr = titleCaseState(st.state);
+wxHtml = `<div class="wx num"${this._regAction({ action: "more-info", entity: hero.weather })}><b>${esc(tempStr)}</b><span>${esc(condStr)}</span></div>`;
+}
+const needsHtml = (single ? [] : items)
+.map((line) => {
+const clean = cleanAttentionLine(line);
+return `<div class="need"><ha-icon icon="mdi:alert-circle-outline"></ha-icon><span>${esc(clean.replace(/^[^A-Za-z0-9]+/, ""))}</span></div>`;
+})
+.join("");
+const metaParts = [];
+for (const p of hero.people || []) {
+if (!p || !this._isShown(p)) continue;
+const st = p.entity ? states[p.entity] : null;
+const dotCol = st && st.state === "home" ? "var(--good)" : "#56616b";
+const text = p.text_t ? this._tv(p.text_t) : "";
+const act = this._regAction(withFallbackEntity(p.tap, p.entity), withFallbackEntity(p.hold, p.entity));
+metaParts.push(
+`<span class="chip"${act}><span class="dot" style="--c:${dotCol}"></span><b>${esc(p.name || "")}</b>${text ? " " + esc(text) : ""}</span>`
+);
+}
+for (const c of hero.chips || []) {
+const h = this._renderChip(c);
+if (h) metaParts.push(h);
+}
+const metaHtml = metaParts.length ? `<div class="meta">${metaParts.join("")}</div>` : "";
+this._heroEl.innerHTML =
+`<div class="htop">` +
+`<div>` +
+`<div class="eyebrow">${esc(eyebrow)}</div>` +
+`<div class="big${single ? " one" : ""}">${single ? `<ha-icon icon="mdi:alert-circle-outline"></ha-icon>` : ""}${esc(headline)}</div>` +
+`</div>` +
+wxHtml +
+`</div>` +
+needsHtml +
+metaHtml;
+}
+_sectionHeader(sec, overrideMore, internalTap) {
+const title = sec.title || "";
+const more =
+overrideMore !== undefined
+? overrideMore
+: sec.more_t
+? this._tv(sec.more_t)
+: sec.more || "";
+const act = this._regAction(sec.tap, sec.hold, internalTap);
+const moreHtml = more ? `<span class="more">${esc(more)}</span>` : "";
+return `<h2${act}>${esc(title)}${moreHtml}</h2>`;
+}
+_renderTiles(sec) {
+const states = (this._hass && this._hass.states) || {};
+const tiles = [];
+for (const item of sec.items || []) {
+if (!this._isShown(item)) continue;
+const st = item.entity ? states[item.entity] : null;
+const isOn = (item.tone_t && !item.entity)
+? false
+: (item.on_t ? this._truthy(item.on_t) : Boolean(st && st.state === "on"));
+const rawTone = item.tone_t ? this._tv(item.tone_t).toLowerCase() : "";
+const tone = TILE_TONES.has(rawTone) ? rawTone : "";
+let sub = "";
+if (item.state_t) {
+sub = this._tv(item.state_t);
+} else if (item.entity) {
+if (isOn) {
+const br = st && st.attributes && st.attributes.brightness;
+if (br !== undefined && br !== null && Number.isFinite(Number(br))) {
+sub = `${Math.round((Number(br) / 255) * 100)}%`;
+} else {
+sub = "On";
+}
+} else {
+sub = "Off";
+}
+}
+const tap = withFallbackEntity(item.tap, item.entity);
+const hold = withFallbackEntity(item.hold, item.entity);
+const act = this._regAction(tap, hold);
+const tileCls = `t${isOn ? " on" : ""}${tone ? ` tone-${tone}` : ""}`;
+tiles.push(
+`<div class="${tileCls}"${act}>` +
+`<div class="ico"><ha-icon icon="${esc(item.icon || "mdi:lightbulb")}"></ha-icon></div>` +
+`<div class="tx"><b>${esc(item.name || "")}</b><span>${esc(sub)}</span></div>` +
+`</div>`
+);
+}
+return this._sectionHeader(sec) + `<div class="tg">${tiles.join("")}</div>`;
+}
+_renderTruck(sec) {
+const pctStr = sec.pct_t ? this._tv(sec.pct_t) : "";
+const pctNum = Math.max(0, Math.min(100, Number(pctStr) || 0));
+const lineStr = sec.line_t ? this._tv(sec.line_t) : "";
+const colorKey = sec.color_t ? this._tv(sec.color_t).toLowerCase() : "";
+const barColor = BAR_COLORS[colorKey] || "var(--good)";
+const visibleBtns = (sec.buttons || []).filter((b) => this._isShown(b));
+let btnsHtml = "";
+if (visibleBtns.length) {
+const cols = Math.min(4, visibleBtns.length);
+const items = visibleBtns.map((b) => {
+const active = b.active_t ? this._truthy(b.active_t) : false;
+const act = this._regAction(b.tap, b.hold);
+return (
+`<div class="btn${active ? " active" : ""}"${act}>` +
+`<ha-icon icon="${esc(b.icon || "")}"></ha-icon>` +
+`<span>${esc(b.name || "")}</span>` +
+`</div>`
+);
+});
+btnsHtml = `<div class="btns" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${items.join("")}</div>`;
+}
+const chips = (sec.chips || []).map((c) => this._renderChip(c)).filter(Boolean);
+const chipsHtml = chips.length ? `<div class="meta">${chips.join("")}</div>` : "";
+return (
+this._sectionHeader(sec) +
+`<div class="trow num"><b>${pctStr !== "" ? esc(pctStr) + "%" : ""}</b><div class="segs"><div>${lineStr.split(" · ").map((p) => `<span>${esc(p)}</span>`).join(" ")}</div></div></div>` +
+`<div class="track"><div class="fill" style="width:${pctNum}%;background:${barColor}"></div></div>` +
+btnsHtml +
+chipsHtml
+);
+}
+_renderAgenda(sec) {
+const groups = Array.isArray(sec.groups) ? sec.groups : [];
+const blocks = [];
+for (const g of groups) {
+if (!g) continue;
+const raw = g.text_t ? this._tv(g.text_t) : "";
+const rawLines = raw
+.split(/\r?\n/)
+.map((l) => l.trim())
+.filter(Boolean);
+const lines = [];
+let extraMore = 0;
+for (const line of rawLines) {
+const moreM = /^\+(\d+) More$/.exec(line);
+if (moreM) extraMore += Number(moreM[1]);
+else lines.push(line);
+}
+if (!lines.length && !extraMore) {
+const whenHtml = g.label ? `<span class="when">${esc(g.label)}</span>` : "";
+blocks.push(`<div class="li muted">${whenHtml}<span class="what">Nothing Scheduled</span></div>`);
+continue;
+}
+const max = typeof g.max === "number" && g.max >= 0 ? g.max : lines.length;
+const shown = lines.slice(0, max);
+const parsed = shown.map((line, idx) => {
+let when = "";
+let what = line;
+let tag = "";
+const dueM = /^Due:\s*(.*)$/i.exec(line);
+if (dueM) {
+when = "Due";
+what = dueM[1].trim();
+} else {
+const timeM = /^(\d{1,2}:\d{2}\s*[AP]M)\s+(.+)$/i.exec(line);
+if (timeM) {
+tag = timeM[1].trim();
+what = timeM[2].trim();
+}
+}
+if (idx === 0 && g.label) {
+when = g.label;
+}
+return { when, what, tag };
+});
+const anyWhen = parsed.some((r) => r.when);
+const rowsHtml = parsed
+.map((r) => {
+const whenHtml = anyWhen ? `<span class="when">${esc(r.when)}</span>` : "";
+const tagHtml = r.tag ? `<span class="tag num">${esc(r.tag)}</span>` : "";
+return `<div class="li">${whenHtml}<span class="what">${esc(r.what)}</span>${tagHtml}</div>`;
+})
+.join("");
+let moreHtml = "";
+const rem = (lines.length - shown.length) + extraMore;
+if (rem > 0) {
+const suffix = g.more_suffix ? " " + g.more_suffix : " More";
+moreHtml = `<div class="sub">+${rem}${esc(suffix)}</div>`;
+}
+blocks.push(rowsHtml + moreHtml);
+}
+return this._sectionHeader(sec) + blocks.join(`<div class="sep"></div>`);
+}
+_pkgDayLabel(dueDate, today) {
+if (!dueDate) return { label: "", late: false };
+const diff = dayDiff(today, dueDate);
+if (diff < 0) return { label: "Late", late: true };
+if (diff === 0) return { label: "Today", late: false };
+if (diff === 1) return { label: "Tomorrow", late: false };
+if (diff <= 6) return { label: DAYS_FULL[dueDate.getDay()], late: false };
+return { label: `${MONTHS_SHORT[dueDate.getMonth()]} ${dueDate.getDate()}`, late: false };
+}
+_renderPackages(sec, idx, host) {
+const rawItems = (sec.entity && this._pkgItems[sec.entity]) || [];
+const open = rawItems.filter((it) => it && it.status === "needs_action");
+const more = open.length > 0 ? `${open.length} On The Way ›` : "Nothing On The Way";
+const now = new Date(Date.now());
+const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const regular = [];
+const live = [];
+for (let i = 0; i < open.length; i++) {
+const it = open[i];
+const meta = parsePkgDesc(it.description);
+const dueDate = parseLocalDate(it.due);
+const entry = {
+idx: i,
+summary: String(it.summary || ""),
+dueDate,
+dueMs: dueDate ? dueDate.getTime() : Infinity,
+carrier: meta.carrier,
+};
+if (meta.live) live.push(entry);
+else regular.push(entry);
+}
+const byDue = (a, b) => (a.dueMs !== b.dueMs ? a.dueMs - b.dueMs : a.idx - b.idx);
+regular.sort(byDue);
+live.sort(byDue);
+const max = typeof sec.max === "number" && sec.max >= 0 ? sec.max : regular.length;
+const shown = regular.slice(0, max);
+const rest = regular.slice(max);
+const parts = [];
+for (const r of shown) {
+const dl = this._pkgDayLabel(r.dueDate, today);
+const whenStyle = dl.late ? ' style="color:var(--warn)"' : "";
+const what = r.summary.replace(/\s*\(Amazon\)\s*$/i, "").trim();
+const tagHtml = r.carrier ? `<span class="tag">${esc(r.carrier)}</span>` : "";
+parts.push(
+`<div class="li"><span class="when"${whenStyle}>${esc(dl.label)}</span><span class="what">${esc(what)}</span>${tagHtml}</div>`
+);
+}
+if (rest.length > 0) {
+const counts = [];
+const byLabel = new Map();
+for (const r of rest) {
+const dl = this._pkgDayLabel(r.dueDate, today);
+const key = dl.label || "";
+let grp = byLabel.get(key);
+if (!grp) {
+grp = { label: key, count: 0 };
+byLabel.set(key, grp);
+counts.push(grp);
+}
+grp.count++;
+}
+const subText = counts
+.map((g, gi) => {
+if (gi === 0) return g.label ? `+${g.count} More ${g.label}` : `+${g.count} More`;
+return g.label ? `${g.count} ${g.label}` : `${g.count} Undated`;
+})
+.join(" · ");
+parts.push(`<div class="sub">${esc(subText)}</div>`);
+}
+if (live.length > 0) {
+if (parts.length > 0) parts.push(`<div class="sep"></div>`);
+for (const r of live) {
+const tag = r.dueDate ? DAYS_SHORT[r.dueDate.getDay()] : "";
+const what = `${r.summary} · Bring In On Arrival`;
+const tagHtml = tag ? `<span class="tag">${esc(tag)}</span>` : "";
+parts.push(
+`<div class="li"><span class="when" style="color:var(--info)">Live</span><span class="what">${esc(what)}</span>${tagHtml}</div>`
+);
+}
+}
+const toggleExpand = () => {
+this._pkgExpanded[idx] = !this._pkgExpanded[idx];
+if (host && host.expandEl) {
+host.expandEl.hidden = !this._pkgExpanded[idx];
+}
+if (host && host.pkgCard && this._hass) {
+host.pkgCard.hass = this._hass;
+}
+};
+const head = this._sectionHeader(sec, more, toggleExpand);
+return head + parts.join("");
+}
+_renderCameras(sec) {
+const states = (this._hass && this._hass.states) || {};
+const bucket = Math.floor(Date.now() / CAM_REFRESH_MS);
+const cams = [];
+for (const item of sec.items || []) {
+if (!item) continue;
+const st = item.entity ? states[item.entity] : null;
+const pic = st && st.attributes && st.attributes.entity_picture;
+const offline = !st || st.state === "unavailable" || !pic;
+const label = offline ? `${item.name || ""} · Offline` : item.name || "";
+const bgStyle = offline
+? ""
+: ` style="background-image:linear-gradient(to top,rgba(14,17,19,.75) 0%,rgba(14,17,19,0) 55%),url('${escCssUrl(`${pic}&t=${bucket}`)}');background-size:cover;background-position:center"`;
+const act = item.entity ? this._regAction({ action: "more-info", entity: item.entity }) : "";
+cams.push(`<div class="cam${offline ? " offline" : ""}"${bgStyle}${act}><span>${esc(label)}</span></div>`);
+}
+return this._sectionHeader(sec) + `<div class="cams">${cams.join("")}</div>`;
+}
+_renderPhotos(sec) {
+const states = (this._hass && this._hass.states) || {};
+const bucket = Math.floor(Date.now() / CAM_REFRESH_MS);
+const rawCols = Number(sec.columns);
+const cols = Number.isFinite(rawCols) && rawCols >= 1 ? Math.floor(rawCols) : 2;
+const colsSm = cols === 4 ? 2 : 1;
+const cards = [];
+let feature = Boolean(sec.feature); // the first photo is shown large, with its rows beside it
+for (const item of sec.items || []) {
+if (!this._isShown(item)) continue;
+const st = item.entity ? states[item.entity] : null;
+const pic = st && st.attributes && st.attributes.entity_picture;
+const photoAllowed = item.photo_show_t ? this._truthy(item.photo_show_t) : true;
+const showPhoto = Boolean(photoAllowed && st && st.state !== "unavailable" && pic);
+const tap = item.tap !== undefined && item.tap !== null
+? withFallbackEntity(item.tap, item.entity)
+: (item.entity ? { action: "more-info", entity: item.entity } : null);
+const hold = withFallbackEntity(item.hold, item.entity);
+const act = this._regAction(tap, hold);
+let picHtml;
+if (showPhoto) {
+const sep = String(pic).includes("?") ? "&" : "?";
+const picUrl = `${pic}${sep}t=${bucket}`;
+picHtml = `<div class="photo-img" style="background-image:url('${escCssUrl(picUrl)}');background-size:cover;background-position:center"${act}></div>`;
+} else {
+const phIcon = item.icon || "mdi:image-outline";
+picHtml = `<div class="photo-img photo-ph"${act}><ha-icon icon="${esc(phIcon)}"></ha-icon></div>`;
+}
+const rawTone = typeof item.tone === "string" ? item.tone.trim().toLowerCase() : "";
+const toneColor = CHART_COLORS[rawTone] || "var(--muted)";
+const title = item.title_t ? this._tv(item.title_t) : "";
+const caption = item.caption_t ? this._tv(item.caption_t) : "";
+const sub = item.sub_t ? this._tv(item.sub_t) : "";
+const lines = [];
+if (title) {
+const ico = item.icon
+? `<ha-icon icon="${esc(item.icon)}" style="color:${toneColor}"></ha-icon>`
+: "";
+lines.push(`<div class="photo-title">${ico}<b>${esc(title)}</b></div>`);
+}
+if (caption) {
+lines.push(`<div class="photo-cap">${esc(caption)}</div>`);
+}
+if (sub) {
+lines.push(`<div class="photo-sub">${esc(sub)}</div>`);
+}
+for (const r of item.rows || []) {
+if (!r || !this._isShown(r)) continue;
+lines.push(`<div class="li"><span class="when">${esc(r.label || "")}</span><span class="what">${esc(r.text_t ? this._tv(r.text_t) : "")}</span></div>`);
+}
+const bodyHtml = lines.length ? `<div class="photo-body">${lines.join("")}</div>` : "";
+cards.push(`<div class="photo${feature ? " feature" : ""}">${picHtml}${bodyHtml}</div>`);
+feature = false;
+}
+return this._sectionHeader(sec) + `<div class="photos" style="--cols:${cols};--cols-sm:${colsSm}">${cards.join("")}</div>`;
+}
+_renderWeather(sec) {
+const list = (sec.entity && this._forecasts[sec.entity]) || [];
+const days = list.slice(0, 5).map((d) => {
+const dt = parseLocalDate(d.datetime);
+const dayLabel = dt ? DAYS_SHORT[dt.getDay()] : "";
+const cond = String(d.condition || "").toLowerCase();
+const ico = WEATHER_ICONS[cond === "clear-night" ? "sunny" : cond] || "mdi:weather-cloudy";
+const hi = d.temperature !== undefined && d.temperature !== null && Number.isFinite(Number(d.temperature))
+? `${Math.round(Number(d.temperature))}°`
+: "—";
+const lo = d.templow !== undefined && d.templow !== null && Number.isFinite(Number(d.templow))
+? `${Math.round(Number(d.templow))}°`
+: "";
+return `<div>${esc(dayLabel)}<ha-icon icon="${esc(ico)}"></ha-icon><b>${esc(hi)}</b>${esc(lo)}</div>`;
+});
+const act = sec.entity ? this._regAction({ action: "more-info", entity: sec.entity }) : "";
+return this._sectionHeader(sec) + `<div class="days num"${act}>${days.join("")}</div>`;
+}
+_renderAnimals(sec) {
+const ok = sec.ok_t ? this._truthy(sec.ok_t) : true;
+const summary = sec.summary_t ? this._tv(sec.summary_t) : "";
+const tag = sec.tag_t ? this._tv(sec.tag_t) : "";
+const dotCol = ok ? "var(--good)" : "var(--warn)";
+const tagHtml = tag ? `<span class="tag">${esc(tag)}</span>` : "";
+const mainRow =
+`<div class="li">` +
+`<span class="dot" style="align-self:center;--c:${dotCol}"></span>` +
+`<span class="what">${esc(summary)}</span>` +
+tagHtml +
+`</div>`;
+const rawProb = sec.problems_t ? this._tv(sec.problems_t) : "";
+const probLines = rawProb.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+const probMax = typeof sec.max === "number" && sec.max >= 0 ? sec.max : probLines.length;
+const probMore = probLines.length > probMax
+? `<div class="sub"${this._regAction(sec.tap)}>+${probLines.length - probMax} More ›</div>`
+: "";
+const probRows = probLines
+.slice(0, probMax)
+.map((line) => {
+const parts = line.split("|").map((s) => s.trim());
+const name = parts[0] || "";
+const text = parts[1] || "";
+const navPath = parts[2] || "";
+const label = [name, text].filter(Boolean).join(" · ");
+const act = navPath ? this._regAction({ action: "navigate", path: navPath }) : "";
+return (
+`<div class="li"${act}>` +
+`<span class="dot" style="align-self:center;--c:var(--warn)"></span>` +
+`<span class="what">${esc(label)}</span>` +
+`</div>`
+);
+})
+.join("");
+const chips = (sec.chips || []).map((c) => this._renderChip(c)).filter(Boolean);
+const chipsHtml = chips.length ? `<div class="pets">${chips.join("")}</div>` : "";
+return this._sectionHeader(sec) + mainRow + probRows + probMore + chipsHtml;
+}
+_renderRows(sec) {
+const rows = (sec.rows || [])
+.filter((r) => this._isShown(r))
+.map((r) => {
+const when = r.label || "";
+const what = r.text_t ? this._tv(r.text_t) : "";
+const tag = r.tag_t ? this._tv(r.tag_t) : "";
+const act = this._regAction(r.tap, r.hold);
+const whenHtml = when ? `<span class="when">${esc(when)}</span>` : "";
+const tagHtml = tag ? `<span class="tag">${esc(tag)}</span>` : "";
+return `<div class="li${sec.wide_labels ? " wide" : ""}"${act}>${whenHtml}<span class="what">${esc(what)}</span>${tagHtml}</div>`;
+})
+.join("");
+return this._sectionHeader(sec) + rows;
+}
+_renderStats(sec) {
+const items = (sec.items || []).filter((it) => this._isShown(it));
+const n = Math.max(1, items.length);
+const cells = items
+.map((it) => {
+const sub = it.sub_t ? this._tv(it.sub_t) : "";
+return (
+`<div class="stat${it.lead ? " lead" : ""}"${this._regAction(it.tap, it.hold)}>` +
+`<span>${esc(it.label || "")}</span><b class="num">${esc(it.text_t ? this._tv(it.text_t) : "")}</b>` +
+(sub ? `<i>${esc(sub)}</i>` : "") +
+`</div>`
+);
+})
+.join("");
+return this._sectionHeader(sec) + `<div class="stats" style="--n:${n};--ns:${n === 4 ? 2 : Math.min(3, n)}">${cells}</div>`;
+}
+_renderVehicle(sec) {
+const tone = { green: "var(--good)", amber: "var(--warn)", red: "var(--bad)" };
+const items = (sec.items || []).slice(0, 4);
+const cols = items.map((it) => tone[(it.tone_t ? this._tv(it.tone_t) : "").toLowerCase()] || "#56616b");
+const wheel = (x, y, i) => `<rect x="${x}" y="${y}" width="13" height="34" rx="5" fill="${cols[i] || "#56616b"}"/>`;
+const svg =
+`<svg viewBox="0 0 118 224" role="img" aria-label="${esc(sec.title || "Vehicle")}">` +
+wheel(8, 38, 0) + wheel(97, 38, 1) + wheel(8, 156, 2) + wheel(97, 156, 3) +
+`<rect x="17" y="6" width="84" height="212" rx="20" fill="#2a333b" stroke="#414d58" stroke-width="2"/>` +
+`<path d="M27 58 Q59 44 91 58 L86 80 Q59 72 32 80 Z" fill="#11161a"/>` +
+`<rect x="32" y="84" width="54" height="36" rx="6" fill="#36414b"/>` +
+`<rect x="30" y="124" width="58" height="8" rx="3" fill="#11161a"/>` +
+`<rect x="25" y="138" width="68" height="72" rx="8" fill="#171c21" stroke="#414d58" stroke-width="1.5"/>` +
+`<path d="M39 146V202M59 146V202M79 146V202" stroke="#2a333b" stroke-width="2"/>` +
+`<rect x="24" y="10" width="16" height="6" rx="3" fill="#f0e6c0"/><rect x="78" y="10" width="16" height="6" rx="3" fill="#f0e6c0"/>` +
+`</svg>`;
+const cells = items
+.map((it, i) =>
+`<div class="vt ${i % 2 ? "r" : "l"}" style="--tc:${cols[i]};grid-row:${i < 2 ? 1 : 2}"${this._regAction(withFallbackEntity(it.tap, it.entity), it.hold)}>` +
+`<span>${esc(it.name || "")}</span><b class="num">${esc(it.state_t ? this._tv(it.state_t) : "")}</b></div>`)
+.join("");
+return this._sectionHeader(sec) + `<div class="veh">${svg}${cells}</div>`;
+}
+_renderChipsSection(sec) {
+const chips = (sec.chips || []).map((c) => this._renderChip(c)).filter(Boolean);
+return this._sectionHeader(sec) + `<div class="pets">${chips.join("")}</div>`;
+}
+_renderChart(sec, idx) {
+let entry = this._charts.get(idx);
+if (!entry && this._hass) {
+entry = this._fetchChart(idx, sec, false);
+}
+const head = this._sectionHeader(sec);
+if (!entry || entry.status === "loading") {
+return head + `<div class="chart-state">Loading…</div>`;
+}
+if (entry.status === "error") {
+return head + `<div class="chart-state">Couldn't Load History</div>`;
+}
+if (entry.status === "empty") {
+return head + `<div class="chart-state">No Data Yet</div>`;
+}
+const series = Array.isArray(sec.series) ? sec.series : [];
+const seriesPts = sec.smooth ? (entry.seriesPts || []).map((p) => smoothPts(p, entry.t0, entry.t1)) : entry.seriesPts || [];
+const unit = typeof sec.unit === "string" ? sec.unit : "";
+const hours = entry.hours || 24;
+const t0 = entry.t0;
+const t1 = entry.t1 > t0 ? entry.t1 : t0 + 1;
+let dataMin = Infinity;
+let dataMax = -Infinity;
+for (let si = 0; si < seriesPts.length; si++) {
+const pts = seriesPts[si];
+for (let k = 0; k < pts.length; k++) {
+const v = pts[k][1];
+if (v < dataMin) dataMin = v;
+if (v > dataMax) dataMax = v;
+}
+}
+if (!Number.isFinite(dataMin) || !Number.isFinite(dataMax)) {
+return head + `<div class="chart-state">No Data Yet</div>`;
+}
+const hasMin = typeof sec.min === "number" && Number.isFinite(sec.min);
+const hasMax = typeof sec.max === "number" && Number.isFinite(sec.max);
+let yMin;
+let yMax;
+if (hasMin && hasMax) {
+yMin = sec.min;
+yMax = sec.max > sec.min ? sec.max : sec.min + 1;
+} else if (hasMin) {
+yMin = sec.min;
+const span = Math.max(0, dataMax - yMin);
+yMax = dataMax + span * 0.05;
+if (yMax - yMin < 1) yMax = yMin + 1;
+} else if (hasMax) {
+yMax = sec.max;
+const span = Math.max(0, yMax - dataMin);
+yMin = dataMin - span * 0.05;
+if (yMax - yMin < 1) yMin = yMax - 1;
+} else {
+const span = dataMax - dataMin;
+const pad = span * 0.05;
+yMin = dataMin - pad;
+yMax = dataMax + pad;
+if (yMax - yMin < 1) {
+const mid = (yMin + yMax) / 2;
+yMin = mid - 0.5;
+yMax = mid + 0.5;
+}
+}
+const host = this._sectionHosts && this._sectionHosts[idx];
+const hostEl = host && (host.el || host);
+const hostW = hostEl && hostEl.clientWidth ? hostEl.clientWidth - 34 : 0;
+const W = Math.max(260, Math.min(1200, hostW || 600));
+const H = 180;
+const padL = 48;
+const padR = 10;
+const padT = 14;
+const padB = 26;
+const plotW = W - padL - padR;
+const plotH = H - padT - padB;
+const mapX = (t) => padL + ((t - t0) / (t1 - t0)) * plotW;
+const mapY = (v) => {
+const clamped = Math.max(yMin, Math.min(yMax, v));
+return padT + plotH - ((clamped - yMin) / (yMax - yMin)) * plotH;
+};
+const fmtC = (n) => Number(n.toFixed(1));
+const yLevels = [
+{ v: yMax, y: padT, lbl: `${Math.round(yMax)}${/^[%°]/.test(unit) ? "" : " "}${unit}` },
+{ v: (yMin + yMax) / 2, y: padT + plotH / 2, lbl: `${Math.round((yMin + yMax) / 2)}` },
+{ v: yMin, y: padT + plotH, lbl: `${Math.round(yMin)}` },
+];
+const gridHtml = yLevels
+.map(
+(lv) =>
+`<line class="chart-grid" x1="${padL}" y1="${fmtC(lv.y)}" x2="${W - padR}" y2="${fmtC(lv.y)}"/>` +
+`<text class="chart-ylbl" x="${padL - 8}" y="${fmtC(lv.y)}" text-anchor="end" dominant-baseline="middle">${esc(lv.lbl)}</text>`
+)
+.join("");
+const xMarks = [
+{ ts: t0, x: padL, anchor: "start" },
+{ ts: (t0 + t1) / 2, x: padL + plotW / 2, anchor: "middle" },
+{ ts: t1, x: W - padR, anchor: "end" },
+];
+const xLblHtml = xMarks
+.map(
+(xm) =>
+`<text class="chart-xlbl" x="${fmtC(xm.x)}" y="${H - 6}" text-anchor="${xm.anchor}">${esc(fmtChartTime(xm.ts, hours))}</text>`
+)
+.join("");
+const seriesMeta = series.map((s, si) => {
+const rawCol = s && typeof s.color === "string" ? s.color.trim().toLowerCase() : "";
+const colKey = Object.prototype.hasOwnProperty.call(CHART_COLORS, rawCol)
+? rawCol
+: CHART_COLOR_CYCLE[si % CHART_COLOR_CYCLE.length];
+return {
+name: (s && s.name) || (s && s.entity) || "",
+color: CHART_COLORS[colKey],
+pts: seriesPts[si] || [],
+};
+});
+const pathsHtml = seriesMeta
+.map((sm, si) => {
+const pts = sm.pts;
+if (!pts.length) return "";
+let d = `M ${fmtC(mapX(pts[0][0]))} ${fmtC(mapY(pts[0][1]))}`;
+for (let k = 1; k < pts.length; k++) {
+const xk = fmtC(mapX(pts[k][0]));
+const yPrev = fmtC(mapY(pts[k - 1][1]));
+const yk = fmtC(mapY(pts[k][1]));
+d += sec.smooth ? ` L ${xk} ${yk}` : ` L ${xk} ${yPrev} L ${xk} ${yk}`;
+}
+const last = pts[pts.length - 1];
+if (last[0] < t1 || pts.length === 1) {
+d += ` L ${fmtC(mapX(t1))} ${fmtC(mapY(last[1]))}`;
+}
+return `<path class="chart-line" data-series="${si}" d="${d}" fill="none" stroke="${sm.color}"/>`;
+})
+.join("");
+const svgHtml =
+`<svg class="chart-svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(sec.title || "Chart")}">` +
+gridHtml +
+pathsHtml +
+xLblHtml +
+`</svg>`;
+const legendHtml =
+`<div class="chart-leg">` +
+seriesMeta
+.map((sm) => {
+const raw = (entry.seriesPts || [])[seriesMeta.indexOf(sm)] || [];
+const latest = raw.length ? raw[raw.length - 1][1] : NaN;
+return (
+`<span class="chart-leg-item">` +
+`<span class="dot" style="--c:${sm.color}"></span>` +
+`<span class="chart-leg-name">${esc(sm.name)}</span>` +
+`<b class="chart-leg-val num">${esc(fmtChartVal(latest, unit))}</b>` +
+`</span>`
+);
+})
+.join("") +
+`</div>`;
+return head + svgHtml + legendHtml;
+}
+_renderDaybars(sec, idx) {
+let entry = this._charts.get(idx);
+if (!entry && this._hass) {
+entry = this._fetchDaybars(idx, sec, false);
+}
+const head = this._sectionHeader(sec);
+if (!entry || entry.status === "loading") {
+return head + `<div class="chart-state">Loading…</div>`;
+}
+if (entry.status === "error") {
+return head + `<div class="chart-state">Couldn't Load History</div>`;
+}
+const days = entry.days || 14;
+const hours = Array.isArray(entry.hours) ? entry.hours : [];
+const maxVal = hours.reduce((m, v) => (v > m ? v : m), 0);
+if (entry.status === "empty" || !hours.length || maxVal <= 0) {
+return head + `<div class="chart-state">${esc(`None In The Last ${days} Days`)}</div>`;
+}
+const rawCol = typeof sec.color === "string" ? sec.color.trim().toLowerCase() : "";
+const barColor = Object.prototype.hasOwnProperty.call(CHART_COLORS, rawCol)
+? CHART_COLORS[rawCol]
+: CHART_COLORS.blue;
+const host = this._sectionHosts && this._sectionHosts[idx];
+const hostEl = host && (host.el || host);
+const hostW = hostEl && hostEl.clientWidth ? hostEl.clientWidth - 34 : 0;
+const W = Math.max(260, Math.min(1200, hostW || 600));
+const H = 170;
+const padL = 14;
+const padR = 14;
+const padT = 18;
+const padB = 34;
+const plotW = W - padL - padR;
+const plotH = H - padT - padB;
+const baseY = padT + plotH;
+const slotW = plotW / days;
+const gap = Math.max(2, Math.min(8, slotW * 0.24));
+const barW = Math.max(2, slotW - gap);
+const showVal = slotW >= 21;
+const yMax = Math.max(1, maxVal);
+const fmtC = (n) => Number(n.toFixed(1));
+const startDt = new Date(entry.startMs);
+const y0 = startDt.getFullYear();
+const m0 = startDt.getMonth();
+const d0 = startDt.getDate();
+const barsHtml = [];
+const valsHtml = [];
+const xLblHtml = [];
+for (let i = 0; i < days; i++) {
+const v = hours[i] || 0;
+const x = padL + i * slotW + gap / 2;
+const cx = x + barW / 2;
+const isToday = i === days - 1;
+if (v <= 0) {
+barsHtml.push(
+`<rect class="daybar-bar daybar-zero" data-day="${i}" x="${fmtC(x)}" y="${fmtC(baseY - 2)}" width="${fmtC(barW)}" height="2" rx="1" ry="1" fill="var(--line)"/>`
+);
+} else {
+const h = Math.max(2, (v / yMax) * plotH);
+const y = baseY - h;
+const r = fmtC(Math.min(4, barW / 2, h / 2));
+const opAttr = isToday ? "" : ` fill-opacity="0.8"`;
+barsHtml.push(
+`<rect class="daybar-bar${isToday ? " daybar-today" : ""}" data-day="${i}" x="${fmtC(x)}" y="${fmtC(y)}" width="${fmtC(barW)}" height="${fmtC(h)}" rx="${r}" ry="${r}" fill="${barColor}"${opAttr}/>`
+);
+if (showVal && v >= 0.05) {
+valsHtml.push(
+`<text class="daybar-val" x="${fmtC(cx)}" y="${fmtC(y - 5)}" text-anchor="middle">${esc(fmtChartVal(v, ""))}</text>`
+);
+}
+}
+const dt = new Date(y0, m0, d0 + i);
+const dow = dt.getDay();
+xLblHtml.push(
+`<text class="chart-xlbl" x="${fmtC(cx)}" y="${fmtC(baseY + 14)}" text-anchor="middle">${DAYS_INIT[dow]}</text>`
+);
+if (i === 0 || dow === 1) {
+const dateLbl = `${MONTHS_SHORT[dt.getMonth()]} ${dt.getDate()}`;
+xLblHtml.push(
+`<text class="daybar-date" x="${fmtC(cx)}" y="${fmtC(baseY + 28)}" text-anchor="middle">${esc(dateLbl)}</text>`
+);
+}
+}
+const svgHtml =
+`<svg class="chart-svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(sec.title || "Chart")}">` +
+barsHtml.join("") +
+valsHtml.join("") +
+xLblHtml.join("") +
+`</svg>`;
+const thereDays = hours.filter((h) => h > 0.05);
+const daysThere = thereDays.length;
+const avg = daysThere > 0 ? thereDays.reduce((a, b) => a + b, 0) / daysThere : 0;
+const subHtml = `<div class="daybar-sub num">${esc(`Avg ${fmtChartVal(avg, "")} h On Days There · ${daysThere} Of ${days} Days`)}</div>`;
+return head + svgHtml + subHtml;
+}
+_render() {
+if (!this._domReady || !this._config) return;
+this._actions = [];
+this._renderHero();
+this._syncAskBox();
+let prevNode = this._askHostEl;
+for (let i = 0; i < this._config.sections.length; i++) {
+const sec = this._config.sections[i];
+const host = this._sectionHosts[i];
+if (!sec || !host) continue;
+if (!this._isShown(sec)) {
+if (host.el.parentNode === this._wrapEl) {
+this._wrapEl.removeChild(host.el);
+}
+continue;
+}
+host.el.hidden = false;
+if (host.el.parentNode !== this._wrapEl || host.el.previousSibling !== prevNode) {
+this._wrapEl.insertBefore(host.el, prevNode ? prevNode.nextSibling : null);
+}
+prevNode = host.el;
+if (sec.type === "packages") {
+host.summaryEl.innerHTML = this._renderPackages(sec, i, host);
+host.expandEl.hidden = !this._pkgExpanded[i];
+} else if (sec.type === "card") {
+const hasHead = Boolean(sec.title || (sec.more_t ? this._tv(sec.more_t) : sec.more));
+if (!hasHead) {
+host.headEl.hidden = true;
+if (host.lastHeadHtml !== "") {
+host.headEl.innerHTML = "";
+host.lastHeadHtml = "";
+}
+} else {
+host.headEl.hidden = false;
+const headHtml = this._sectionHeader(sec);
+if (headHtml !== host.lastHeadHtml) {
+host.headEl.innerHTML = headHtml;
+host.lastHeadHtml = headHtml;
+}
+}
+} else {
+let html = "";
+if (sec.type === "tiles") html = this._renderTiles(sec);
+else if (sec.type === "truck") html = this._renderTruck(sec);
+else if (sec.type === "agenda") html = this._renderAgenda(sec);
+else if (sec.type === "cameras") html = this._renderCameras(sec);
+else if (sec.type === "photos") html = this._renderPhotos(sec);
+else if (sec.type === "weather") html = this._renderWeather(sec);
+else if (sec.type === "animals") html = this._renderAnimals(sec);
+else if (sec.type === "rows") html = this._renderRows(sec);
+else if (sec.type === "stats") html = this._renderStats(sec);
+else if (sec.type === "vehicle") html = this._renderVehicle(sec);
+else if (sec.type === "chips") html = this._renderChipsSection(sec);
+else if (sec.type === "chart") html = this._renderChart(sec, i);
+else if (sec.type === "daybars") html = this._renderDaybars(sec, i);
+host.el.innerHTML = html;
+}
+}
+}
+}
 const STYLE = `
 :host {
-  display: block;
-  box-sizing: border-box;
-  background: #0e1113;
-  min-height: 100%;
-  --bg: #0e1113;
-  --surface: #161a1e;
-  --line: #232a30;
-  --text: #e9edf0;
-  --muted: #8995a0;
-  --good: #62bb7e;
-  --warn: #e9a94b;
-  --bad: #e86a62;
-  --on: #f0c15a;
-  --info: #6aa9e8;
-  --purple: #b48ead;
-  --font: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  color-scheme: dark;
-  color: var(--text);
-  font-family: var(--font);
-  -webkit-font-smoothing: antialiased;
+display: block;
+box-sizing: border-box;
+background: #0e1113;
+min-height: 100%;
+--bg: #0e1113;
+--surface: #161a1e;
+--line: #232a30;
+--text: #e9edf0;
+--muted: #8995a0;
+--good: #62bb7e;
+--warn: #e9a94b;
+--bad: #e86a62;
+--on: #f0c15a;
+--info: #6aa9e8;
+--purple: #b48ead;
+--font: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+color-scheme: dark;
+color: var(--text);
+font-family: var(--font);
+-webkit-font-smoothing: antialiased;
 }
 *, *::before, *::after { box-sizing: border-box; }
 .wrap {
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: 16px;
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 14px;
+max-width: 1040px;
+margin: 0 auto;
+padding: 16px;
+display: grid;
+grid-template-columns: repeat(12, minmax(0, 1fr));
+gap: 14px;
 }
 .wrap > * { grid-column: span 12; min-width: 0; }
 @media (min-width: 720px) {
-  .c6 { grid-column: span 6; }
-  .c4 { grid-column: span 4; }
-  .c8 { grid-column: span 8; }
+.c6 { grid-column: span 6; }
+.c4 { grid-column: span 4; }
+.c8 { grid-column: span 8; }
 }
 .num { font-variant-numeric: tabular-nums; }
 .card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+background: var(--surface);
+border: 1px solid var(--line);
+border-radius: 18px;
+padding: 16px;
+display: flex;
+flex-direction: column;
+gap: 12px;
 }
 .card[hidden] { display: none; }
 h2 {
-  margin: 0;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: var(--muted);
-  display: flex;
-  align-items: center;
-  gap: 8px;
+margin: 0;
+font-size: 12px;
+font-weight: 800;
+letter-spacing: .1em;
+text-transform: uppercase;
+color: var(--muted);
+display: flex;
+align-items: center;
+gap: 8px;
 }
 h2 .more {
-  margin-left: auto;
-  font-size: 12px;
-  letter-spacing: 0;
-  text-transform: none;
-  font-weight: 700;
-  color: var(--muted);
+margin-left: auto;
+font-size: 12px;
+letter-spacing: 0;
+text-transform: none;
+font-weight: 700;
+color: var(--muted);
 }
 .chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
-  padding: 5px 11px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: #12161a;
-  max-width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-  border-radius: 16px;
-  flex-wrap: wrap;
-  row-gap: 0;
+display: inline-flex;
+align-items: center;
+gap: 6px;
+font-size: 12px;
+font-weight: 600;
+color: var(--muted);
+padding: 5px 11px;
+border: 1px solid var(--line);
+border-radius: 999px;
+background: #12161a;
+max-width: 100%;
+min-width: 0;
+box-sizing: border-box;
+border-radius: 16px;
+flex-wrap: wrap;
+row-gap: 0;
 }
 .chip ha-icon {
-  --mdc-icon-size: 14px;
-  width: 14px;
-  height: 14px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-  flex: none;
+--mdc-icon-size: 14px;
+width: 14px;
+height: 14px;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+line-height: 1;
+flex: none;
 }
 .chip b { color: var(--text); font-weight: 700; }
 .dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--c, var(--good));
-  flex: none;
+width: 8px;
+height: 8px;
+border-radius: 50%;
+background: var(--c, var(--good));
+flex: none;
 }
 /* hero */
 .hero {
-  padding: 22px;
-  border-radius: 24px;
-  background: radial-gradient(120% 140% at 0% 0%, #1b2228 0%, var(--surface) 55%);
-  gap: 14px;
+padding: 22px;
+border-radius: 24px;
+background: radial-gradient(120% 140% at 0% 0%, #1b2228 0%, var(--surface) 55%);
+gap: 14px;
 }
 .eyebrow {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: var(--muted);
+font-size: 12px;
+font-weight: 700;
+letter-spacing: .1em;
+text-transform: uppercase;
+color: var(--muted);
 }
 .htop { display: flex; align-items: flex-start; gap: 16px; }
 .big {
-  font-size: clamp(30px, 7vw, 44px);
-  line-height: 1.02;
-  font-weight: 800;
-  letter-spacing: -.03em;
+font-size: clamp(30px, 7vw, 44px);
+line-height: 1.02;
+font-weight: 800;
+letter-spacing: -.03em;
 }
 .big.one { font-size: clamp(22px, 5vw, 32px); line-height: 1.12; letter-spacing: -.02em; }
 .big.one ha-icon { --mdc-icon-size: .9em; color: var(--warn, #e9a94b); margin-right: .3em; vertical-align: -.08em; }
@@ -27099,91 +26489,91 @@ h2 .more {
 .wx b { display: block; font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
 .wx span { font-size: 12px; color: var(--muted); font-weight: 600; }
 .need {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  border: 1px solid #3d3322;
-  background: #1c1810;
-  font-size: 13px;
-  font-weight: 600;
+display: flex;
+align-items: center;
+gap: 10px;
+padding: 10px 12px;
+border-radius: 12px;
+border: 1px solid #3d3322;
+background: #1c1810;
+font-size: 13px;
+font-weight: 600;
 }
 .need ha-icon {
-  color: var(--warn);
-  --mdc-icon-size: 18px;
-  width: 18px;
-  height: 18px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-  flex: none;
+color: var(--warn);
+--mdc-icon-size: 18px;
+width: 18px;
+height: 18px;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+line-height: 1;
+flex: none;
 }
 .meta { display: flex; gap: 8px; flex-wrap: wrap; }
 .ask-host[hidden] { display: none; }
 /* toggles */
 .tg {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
-  gap: 10px;
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+gap: 10px;
 }
 .t {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 11px 12px;
-  border-radius: 14px;
-  border: 1px solid var(--line);
-  background: #13171a;
-  min-width: 0;
+display: flex;
+align-items: center;
+gap: 10px;
+padding: 11px 12px;
+border-radius: 14px;
+border: 1px solid var(--line);
+background: #13171a;
+min-width: 0;
 }
 .t .ico {
-  width: 34px;
-  height: 34px;
-  border-radius: 11px;
-  display: grid;
-  place-items: center;
-  flex: none;
-  background: #20262c;
-  color: var(--muted);
+width: 34px;
+height: 34px;
+border-radius: 11px;
+display: grid;
+place-items: center;
+flex: none;
+background: #20262c;
+color: var(--muted);
 }
 .t .ico ha-icon {
-  --mdc-icon-size: 18px;
-  width: 18px;
-  height: 18px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
+--mdc-icon-size: 18px;
+width: 18px;
+height: 18px;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+line-height: 1;
 }
 .t.on .ico {
-  background: color-mix(in srgb, var(--on) 18%, transparent);
-  color: var(--on);
+background: color-mix(in srgb, var(--on) 18%, transparent);
+color: var(--on);
 }
 .t.tone-green .ico {
-  background: color-mix(in srgb, var(--good) 18%, transparent);
-  color: var(--good);
+background: color-mix(in srgb, var(--good) 18%, transparent);
+color: var(--good);
 }
 .t.tone-amber .ico {
-  background: color-mix(in srgb, var(--warn) 18%, transparent);
-  color: var(--warn);
+background: color-mix(in srgb, var(--warn) 18%, transparent);
+color: var(--warn);
 }
 .t.tone-red .ico {
-  background: color-mix(in srgb, var(--bad) 18%, transparent);
-  color: var(--bad);
+background: color-mix(in srgb, var(--bad) 18%, transparent);
+color: var(--bad);
 }
 .t.tone-gray .ico {
-  background: #20262c;
-  color: var(--muted);
+background: #20262c;
+color: var(--muted);
 }
 .t .tx { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
 .t .tx b {
-  font-size: 13px;
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+font-size: 13px;
+font-weight: 700;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
 }
 .t .tx span { font-size: 12px; color: var(--muted); font-weight: 600; }
 .t.on .tx span { color: var(--on); }
@@ -27199,36 +26589,36 @@ h2 .more {
 .fill { height: 100%; border-radius: 999px; background: var(--good); }
 .btns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 10px 4px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: #13171a;
-  font-size: 12px;
-  font-weight: 700;
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 4px;
+padding: 10px 4px;
+border-radius: 12px;
+border: 1px solid var(--line);
+background: #13171a;
+font-size: 12px;
+font-weight: 700;
 }
 .btn ha-icon {
-  --mdc-icon-size: 20px;
-  width: 20px;
-  height: 20px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-  color: var(--muted);
+--mdc-icon-size: 20px;
+width: 20px;
+height: 20px;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+line-height: 1;
+color: var(--muted);
 }
 .btn.active ha-icon { color: var(--info); }
 /* lists */
 .li {
-  display: flex;
-  gap: 12px;
-  align-items: baseline;
-  font-size: 14px;
-  font-weight: 600;
-  padding: 2px 0;
+display: flex;
+gap: 12px;
+align-items: baseline;
+font-size: 14px;
+font-weight: 600;
+padding: 2px 0;
 }
 .li .when { width: 64px; flex: none; font-size: 12px; color: var(--muted); font-weight: 700; }
 .li.wide .when { width: 96px; }
@@ -27244,102 +26634,102 @@ h2 .more {
 .cams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 @media (min-width: 720px) { .cams { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .cam {
-  aspect-ratio: 16/9;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #232b33, #12161a);
-  background-size: cover;
-  background-position: center;
-  display: flex;
-  align-items: flex-end;
-  padding: 8px 10px;
-  font-size: 12px;
-  font-weight: 700;
-  position: relative;
-  overflow: hidden;
+aspect-ratio: 16/9;
+border-radius: 12px;
+background: linear-gradient(135deg, #232b33, #12161a);
+background-size: cover;
+background-position: center;
+display: flex;
+align-items: flex-end;
+padding: 8px 10px;
+font-size: 12px;
+font-weight: 700;
+position: relative;
+overflow: hidden;
 }
 .cam span { position: relative; z-index: 1; text-shadow: 0 1px 3px rgba(0, 0, 0, .85); }
 /* photos */
 .photos {
-  display: grid;
-  grid-template-columns: repeat(var(--cols-sm, 1), minmax(0, 1fr));
-  gap: 12px;
+display: grid;
+grid-template-columns: repeat(var(--cols-sm, 1), minmax(0, 1fr));
+gap: 12px;
 }
 @media (min-width: 520px) {
-  .photos {
-    grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
-  }
+.photos {
+grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+}
 }
 .photo {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
+display: flex;
+flex-direction: column;
+gap: 8px;
+min-width: 0;
 }
 .photo-img {
-  aspect-ratio: 4/3;
-  border-radius: 14px;
-  border: 1px solid var(--line);
-  background: #13171a;
-  background-size: cover;
-  background-position: center;
-  overflow: hidden;
+aspect-ratio: 4/3;
+border-radius: 14px;
+border: 1px solid var(--line);
+background: #13171a;
+background-size: cover;
+background-position: center;
+overflow: hidden;
 }
 .photo-ph {
-  display: grid;
-  place-items: center;
-  color: var(--muted);
+display: grid;
+place-items: center;
+color: var(--muted);
 }
 .photo-ph ha-icon {
-  --mdc-icon-size: 32px;
-  width: 32px;
-  height: 32px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
+--mdc-icon-size: 32px;
+width: 32px;
+height: 32px;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+line-height: 1;
 }
 .photo-body {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
+display: flex;
+flex-direction: column;
+gap: 3px;
+min-width: 0;
 }
 .photo-title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  line-height: 1.25;
-  min-width: 0;
+display: flex;
+align-items: center;
+gap: 6px;
+font-size: 13px;
+line-height: 1.25;
+min-width: 0;
 }
 .photo-title ha-icon {
-  --mdc-icon-size: 16px;
-  width: 16px;
-  height: 16px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-  flex: none;
+--mdc-icon-size: 16px;
+width: 16px;
+height: 16px;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+line-height: 1;
+flex: none;
 }
 .photo-title { align-items: flex-start; }
 .photo-title b {
-  font-weight: 700;
-  color: var(--text);
-  overflow-wrap: anywhere;
+font-weight: 700;
+color: var(--text);
+overflow-wrap: anywhere;
 }
 .photo-cap {
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--text);
-  line-height: 1.35;
-  overflow-wrap: anywhere;
+font-size: 13px;
+font-weight: 400;
+color: var(--text);
+line-height: 1.35;
+overflow-wrap: anywhere;
 }
 .photo-sub {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
-  overflow-wrap: anywhere;
+font-size: 12px;
+font-weight: 600;
+color: var(--muted);
+overflow-wrap: anywhere;
 }
 .photo-img.photo-ph { aspect-ratio: 16/5; }
 .photo.feature { grid-column: 1 / -1; }
@@ -27347,7 +26737,7 @@ h2 .more {
 .photo.feature .photo-cap { font-size: 15px; }
 .photo.feature .photo-body { gap: 6px; }
 @media (min-width: 720px) {
-  .photo.feature { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 18px; align-items: center; }
+.photo.feature { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 18px; align-items: center; }
 }
 /* big numbers */
 .stats { display: grid; grid-template-columns: repeat(var(--ns, 2), minmax(0, 1fr)); gap: 8px; }
@@ -27368,946 +26758,866 @@ h2 .more {
 /* embedded card */
 .embed-head[hidden] { display: none; }
 .embed {
-  /* Solid, not transparent: embedded cards reuse this for popups, which must hide the page behind them. */
-  --ha-card-background: var(--surface);
-  --card-background-color: var(--surface);
-  --ha-card-border-width: 0;
-  --ha-card-box-shadow: none;
-  --primary-text-color: var(--text);
-  --secondary-text-color: var(--muted);
-  --divider-color: var(--line);
-  --primary-background-color: var(--bg);
-  --secondary-background-color: #13171a;
-  --primary-color: var(--info);
-  min-width: 0;
+/* Solid, not transparent: embedded cards reuse this for popups, which must hide the page behind them. */
+--ha-card-background: var(--surface);
+--card-background-color: var(--surface);
+--ha-card-border-width: 0;
+--ha-card-box-shadow: none;
+--primary-text-color: var(--text);
+--secondary-text-color: var(--muted);
+--divider-color: var(--line);
+--primary-background-color: var(--bg);
+--secondary-background-color: #13171a;
+--primary-color: var(--info);
+min-width: 0;
 }
 .embed-err {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
-  padding: 12px 0;
-  text-align: center;
+font-size: 12px;
+font-weight: 600;
+color: var(--muted);
+padding: 12px 0;
+text-align: center;
 }
 /* weather */
 .days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; text-align: center; }
 .days div {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--muted);
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 4px;
+font-size: 12px;
+font-weight: 700;
+color: var(--muted);
 }
 .days ha-icon {
-  --mdc-icon-size: 20px;
-  width: 20px;
-  height: 20px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-  color: var(--on);
+--mdc-icon-size: 20px;
+width: 20px;
+height: 20px;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+line-height: 1;
+color: var(--on);
 }
 .days b { color: var(--text); font-size: 14px; }
 .pets { display: flex; gap: 8px; flex-wrap: wrap; }
 /* chart */
 .chart-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
+display: block;
+width: 100%;
+height: auto;
+overflow: visible;
 }
 .chart-grid {
-  stroke: var(--line);
-  stroke-width: 1;
-  opacity: .75;
+stroke: var(--line);
+stroke-width: 1;
+opacity: .75;
 }
 .chart-ylbl, .chart-xlbl {
-  fill: var(--muted);
-  font-size: 11px;
-  font-weight: 600;
-  font-family: var(--font);
-  font-variant-numeric: tabular-nums;
+fill: var(--muted);
+font-size: 11px;
+font-weight: 600;
+font-family: var(--font);
+font-variant-numeric: tabular-nums;
 }
 .chart-line {
-  fill: none;
-  stroke-width: 2;
-  stroke-linejoin: miter;
-  stroke-linecap: butt;
-  vector-effect: non-scaling-stroke;
+fill: none;
+stroke-width: 2;
+stroke-linejoin: miter;
+stroke-linecap: butt;
+vector-effect: non-scaling-stroke;
 }
 .chart-leg {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  align-items: center;
+display: flex;
+flex-wrap: wrap;
+gap: 6px 14px;
+align-items: center;
 }
 .chart-leg-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
-  min-width: 0;
+display: inline-flex;
+align-items: center;
+gap: 6px;
+font-size: 12px;
+font-weight: 600;
+color: var(--muted);
+min-width: 0;
 }
 .chart-leg-val {
-  color: var(--text);
-  font-weight: 700;
+color: var(--text);
+font-weight: 700;
 }
 .chart-state {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
-  padding: 20px 0;
-  text-align: center;
+font-size: 12px;
+font-weight: 600;
+color: var(--muted);
+padding: 20px 0;
+text-align: center;
 }
 .daybar-val {
-  fill: var(--muted);
-  font-size: 10px;
-  font-weight: 700;
-  font-family: var(--font);
-  font-variant-numeric: tabular-nums;
+fill: var(--muted);
+font-size: 10px;
+font-weight: 700;
+font-family: var(--font);
+font-variant-numeric: tabular-nums;
 }
 .daybar-date {
-  fill: var(--muted);
-  font-size: 10px;
-  font-weight: 600;
-  font-family: var(--font);
-  opacity: .8;
+fill: var(--muted);
+font-size: 10px;
+font-weight: 600;
+font-family: var(--font);
+opacity: .8;
 }
 .daybar-sub {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
+font-size: 12px;
+font-weight: 600;
+color: var(--muted);
 }
 /* interactions */
 [data-act] {
-  cursor: pointer;
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: manipulation;
+cursor: pointer;
+user-select: none;
+-webkit-user-select: none;
+touch-action: manipulation;
 }
 [data-act]:focus-visible {
-  outline: 2px solid var(--info);
-  outline-offset: 2px;
+outline: 2px solid var(--info);
+outline-offset: 2px;
 }
 /* confirm modal */
 .modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  background: rgba(0, 0, 0, 0.65);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
+position: fixed;
+inset: 0;
+z-index: 100;
+background: rgba(0, 0, 0, 0.65);
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 16px;
 }
 .modal-sheet {
-  width: 100%;
-  max-width: 360px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+width: 100%;
+max-width: 360px;
+background: var(--surface);
+border: 1px solid var(--line);
+border-radius: 20px;
+padding: 20px;
+display: flex;
+flex-direction: column;
+gap: 18px;
+box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
 }
 .modal-q {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--text);
-  line-height: 1.4;
+font-size: 15px;
+font-weight: 700;
+color: var(--text);
+line-height: 1.4;
 }
 .modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
+display: flex;
+justify-content: flex-end;
+gap: 10px;
 }
 .mbtn {
-  padding: 9px 16px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
+padding: 9px 16px;
+border-radius: 12px;
+border: 1px solid var(--line);
+font: inherit;
+font-size: 13px;
+font-weight: 700;
+cursor: pointer;
 }
 .mbtn.cancel {
-  background: #13171a;
-  color: var(--muted);
+background: #13171a;
+color: var(--muted);
 }
 .mbtn.confirm {
-  background: var(--info);
-  border-color: var(--info);
-  color: #0e1113;
+background: var(--info);
+border-color: var(--info);
+color: #0e1113;
 }
 `;
-
 if (!customElements.get("home-card")) customElements.define("home-card", HomeCard);
 window.customCards = window.customCards || [];
 window.customCards.push({
-  type: "home-card",
-  name: "Home",
-  description: "Config-driven Home page for Home Assistant",
+type: "home-card",
+name: "Home",
+description: "Config-driven Home page for Home Assistant",
 });
 })();
 
-// Agenda card for Home Assistant: upcoming events list across configured calendars.
-// Self-contained custom card; no hardcoded entities.
 (() => {
 const DAYS_FULL = [
-  "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
+"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
 ];
 const MONTHS_SHORT = [
-  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+"Jan", "Feb", "Mar", "Apr", "May", "Jun",
+"Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
 const DAY_MS = 86400000;
 const REFRESH_MS = 5 * 60 * 1000;
-
 const esc = (s) =>
-  String(s ?? "").replace(/[&<>"']/g, (c) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  }[c]));
-
+String(s ?? "").replace(/[&<>"']/g, (c) => ({
+"&": "&amp;",
+"<": "&lt;",
+">": "&gt;",
+'"': "&quot;",
+"'": "&#39;",
+}[c]));
 const safeColor = (c) => {
-  const s = String(c ?? "").replace(/[;"'<>\\\r\n{}()]/g, "").trim();
-  return s || "#6aa9e8";
+const s = String(c ?? "").replace(/[;"'<>\\\r\n{}()]/g, "").trim();
+return s || "#6aa9e8";
 };
-
 const dateKeyOf = (d) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-
+`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const parseLocalDateOnly = (raw) => {
-  if (!raw || typeof raw !== "string") return null;
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw.trim());
-  if (!m) return null;
-  const y = Number(m[1]);
-  const mo = Number(m[2]);
-  const d = Number(m[3]);
-  const dt = new Date(y, mo - 1, d);
-  if (dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d) return dt;
-  return null;
+if (!raw || typeof raw !== "string") return null;
+const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw.trim());
+if (!m) return null;
+const y = Number(m[1]);
+const mo = Number(m[2]);
+const d = Number(m[3]);
+const dt = new Date(y, mo - 1, d);
+if (dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d) return dt;
+return null;
 };
-
 const dayDiff = (fromDate, toDate) => {
-  const a = Date.UTC(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
-  const b = Date.UTC(toDate.getFullYear(), toDate.getMonth(), toDate.getDate());
-  return Math.round((b - a) / DAY_MS);
+const a = Date.UTC(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
+const b = Date.UTC(toDate.getFullYear(), toDate.getMonth(), toDate.getDate());
+return Math.round((b - a) / DAY_MS);
 };
-
 const formatTime = (dt) => {
-  const h24 = dt.getHours();
-  const m = dt.getMinutes();
-  const ampm = h24 >= 12 ? "PM" : "AM";
-  const h12 = h24 % 12 || 12;
-  return `${h12}:${String(m).padStart(2, "0")} ${ampm}`;
+const h24 = dt.getHours();
+const m = dt.getMinutes();
+const ampm = h24 >= 12 ? "PM" : "AM";
+const h12 = h24 % 12 || 12;
+return `${h12}:${String(m).padStart(2, "0")} ${ampm}`;
 };
-
 const cleanDescription = (raw) => {
-  if (!raw) return "";
-  let s = String(raw)
-    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "")
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<\/(p|div|li|tr|h[1-6])>/gi, "\n")
-    .replace(/<\/?[a-zA-Z][^>]*>/g, "")
-    .replace(/\r\n?/g, "\n")
-    .replace(/[ \t]+/g, " ")
-    .replace(/ *\n */g, "\n")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
-  if (s.length > 300) {
-    s = s.slice(0, 299).trimEnd() + "…";
-  }
-  return s;
-};
-
-const parseSummary = (rawSummary, allDay, endDt) => {
-  let title = String(rawSummary ?? "").trim();
-  let tag = "";
-
-  const courseM = /\s*\[([^\]]*\S[^\]]*)\]\s*$/.exec(title);
-  if (courseM) {
-    tag = courseM[1].trim().split(/\s+/)[0] || "";
-    title = title.slice(0, courseM.index).trim();
-  }
-
-  let isDue = false;
-  const dueM = /^due:\s*/i.exec(title);
-  if (dueM) {
-    isDue = true;
-    title = title.slice(dueM[0].length).trim();
-  }
-
-  if (!tag && !allDay && endDt) {
-    tag = `\u2013 ${formatTime(endDt)}`;
-  }
-
-  return { title, tag, isDue };
-};
-
-// All-day events this many days or longer go on one line in the Ongoing card instead of repeating every day.
-const LONG_EVENT_DAYS = 4;
-
-const shortDate = (d) => `${MONTHS_SHORT[d.getMonth()]} ${d.getDate()}`;
-
-// "Ann - Winter Break" and "Ben - Winter Break" on the same dates become one line tagged with both names.
-const mergeOngoing = (list) => {
-  const groups = new Map();
-  for (const ev of list) {
-    const m = /^([^-\u2013]{1,24}?)\s+[-\u2013]\s+(.+)$/.exec(ev.title);
-    const base = m ? m[2].trim() : ev.title;
-    const k = `${base.toLowerCase()}|${ev.startIdx <= 0 ? "now" : ev.startIdx}|${ev.endIdx}`;
-    const g = groups.get(k);
-    if (g) g.items.push({ ev, base, name: m ? m[1].trim() : "" });
-    else groups.set(k, { items: [{ ev, base, name: m ? m[1].trim() : "" }] });
-  }
-  return [...groups.values()].map(({ items }) => {
-    const first = items[0].ev;
-    if (items.length < 2 || !items.every((x) => x.name)) return items.map((x) => x.ev);
-    const names = [...new Set(items.map((x) => x.name))];
-    const join = (f) => [...new Set(items.map((x) => x.ev[f]).filter(Boolean))].join("\n");
-    return [{ ...first, title: `${items[0].base} \u00b7 ${names.join(", ")}`, loc: join("loc"), desc: join("desc") }];
-  }).flat();
-};
-
-class AgendaCard extends HTMLElement {
-  constructor() {
-    super();
-    this._config = null;
-    this._title = "Calendar";
-    this._days = 14;
-    this._calendars = [];
-    this._hass = null;
-
-    this._domReady = false;
-    this._wrapEl = null;
-
-    this._refreshTimer = null;
-    this._loadSeq = 0;
-    this._loadStarted = false;
-    this._loading = false;
-    this._hasLoaded = false;
-    this._allFailed = false;
-    this._loadedDateKey = null;
-
-    this._calData = [];
-    this._dataVersion = 0;
-    this._hidden = new Set();
-    this._expanded = new Set();
-    this._lastSig = null;
-  }
-
-  static getStubConfig() {
-    return { title: "Calendar", days: 14, calendars: [] };
-  }
-
-  getCardSize() {
-    return 10;
-  }
-
-  setConfig(config) {
-    if (!config || !Array.isArray(config.calendars) || config.calendars.length === 0) {
-      throw new Error("agenda-card: config.calendars must be a non-empty array");
-    }
-    this._config = config;
-    this._title = config.title ? String(config.title) : "Calendar";
-    const rawDays = config.days !== undefined && config.days !== null ? Number(config.days) : 14;
-    const clampedDays = Number.isFinite(rawDays) && rawDays >= 1 ? Math.floor(rawDays) : 14;
-    this._days = Math.min(60, clampedDays);
-    this._calendars = config.calendars.map((c) => ({
-      entity: String((c && c.entity) || "").trim(),
-      name: String((c && c.name) || (c && c.entity) || "").trim(),
-      color: safeColor(c && c.color),
-    }));
-
-    this._loadStarted = false;
-    this._loading = false;
-    this._hasLoaded = false;
-    this._allFailed = false;
-    this._loadedDateKey = null;
-    this._calData = this._calendars.map(() => []);
-    this._hidden = new Set();
-    this._expanded = new Set();
-    this._dataVersion++;
-    this._lastSig = null;
-
-    if (this._hass) {
-      this._load();
-      this._syncTimer();
-    } else if (this._domReady) {
-      this._requestRender(true);
-    }
-  }
-
-  set hass(hass) {
-    this._hass = hass;
-    if (!this.shadowRoot) {
-      this._initShadow();
-    }
-    if (!this._config) return;
-
-    const todayKey = dateKeyOf(new Date(Date.now()));
-    if (!this._loadStarted || (this._loadedDateKey && this._loadedDateKey !== todayKey)) {
-      this._load();
-    } else {
-      this._requestRender(false);
-    }
-    this._syncTimer();
-  }
-
-  connectedCallback() {
-    if (!this.shadowRoot) {
-      this._initShadow();
-    }
-    this._syncTimer();
-    if (this._hass && this._config) {
-      const todayKey = dateKeyOf(new Date(Date.now()));
-      if (!this._loadStarted || (this._loadedDateKey && this._loadedDateKey !== todayKey)) {
-        this._load();
-      } else {
-        this._requestRender(false);
-      }
-    }
-  }
-
-  disconnectedCallback() {
-    this._clearTimer();
-  }
-
-  _syncTimer() {
-    if (this.isConnected && this._config) {
-      if (!this._refreshTimer) {
-        this._refreshTimer = setInterval(() => {
-          if (this._hass && this._config) {
-            this._load();
-          }
-        }, REFRESH_MS);
-      }
-    } else {
-      this._clearTimer();
-    }
-  }
-
-  _clearTimer() {
-    if (this._refreshTimer) {
-      clearInterval(this._refreshTimer);
-      this._refreshTimer = null;
-    }
-  }
-
-  async _load() {
-    const hass = this._hass;
-    if (!hass || !this._config) return;
-
-    const seq = ++this._loadSeq;
-    const now = new Date(Date.now());
-    const todayKey = dateKeyOf(now);
-    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-    const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + this._days, 0, 0, 0, 0);
-    const startISO = start.toISOString();
-    const endISO = end.toISOString();
-
-    this._loadStarted = true;
-    this._loadedDateKey = todayKey;
-    if (!this._hasLoaded) {
-      this._loading = true;
-      this._requestRender(false);
-    }
-
-    const calendars = this._calendars;
-    const results = await Promise.all(
-      calendars.map(async (cal) => {
-        if (!cal.entity || typeof hass.callApi !== "function") {
-          return { ok: false, events: [] };
-        }
-        const path =
-          "calendars/" +
-          cal.entity +
-          "?start=" +
-          encodeURIComponent(startISO) +
-          "&end=" +
-          encodeURIComponent(endISO);
-        try {
-          const res = await hass.callApi("GET", path);
-          return { ok: true, events: Array.isArray(res) ? res : [] };
-        } catch (e) {
-          return { ok: false, events: [] };
-        }
-      })
-    );
-
-    if (seq !== this._loadSeq) return;
-
-    const okCount = results.filter((r) => r.ok).length;
-    this._loading = false;
-    this._hasLoaded = true;
-    this._allFailed = okCount === 0;
-    this._calData = results.map((r) => (r.ok ? r.events : []));
-    this._dataVersion++;
-    this._requestRender(false);
-  }
-
-  _initShadow() {
-    if (this.shadowRoot) return;
-    const sr = this.attachShadow({ mode: "open" });
-    const style = document.createElement("style");
-    style.textContent = STYLE;
-    this._wrapEl = document.createElement("div");
-    this._wrapEl.className = "wrap";
-    sr.appendChild(style);
-    sr.appendChild(this._wrapEl);
-
-    sr.addEventListener("click", (e) => this._onClick(e));
-    sr.addEventListener("keydown", (e) => this._onKeyDown(e));
-
-    this._domReady = true;
-  }
-
-  _onClick(e) {
-    const jump = e.target && e.target.closest ? e.target.closest("[data-jump]") : null;
-    if (jump) {
-      this._jumpTo(jump.dataset.jump);
-      return;
-    }
-    const chip = e.target && e.target.closest ? e.target.closest("[data-cal]") : null;
-    if (chip) {
-      this._toggleCalendar(Number(chip.dataset.cal));
-      return;
-    }
-    const row = e.target && e.target.closest ? e.target.closest("[data-row]") : null;
-    if (row) {
-      this._toggleRow(row.dataset.row);
-    }
-  }
-
-  _onKeyDown(e) {
-    if (e.key !== "Enter" && e.key !== " ") return;
-    const jump = e.target && e.target.closest ? e.target.closest("[data-jump]") : null;
-    if (jump) {
-      e.preventDefault();
-      this._jumpTo(jump.dataset.jump);
-      return;
-    }
-    const chip = e.target && e.target.closest ? e.target.closest("[data-cal]") : null;
-    if (chip) {
-      e.preventDefault();
-      this._toggleCalendar(Number(chip.dataset.cal));
-      return;
-    }
-    const row = e.target && e.target.closest ? e.target.closest("[data-row]") : null;
-    if (row) {
-      e.preventDefault();
-      this._toggleRow(row.dataset.row);
-    }
-  }
-
-  _toggleCalendar(idx) {
-    if (!Number.isInteger(idx) || idx < 0 || idx >= this._calendars.length) return;
-    if (this._hidden.has(idx)) this._hidden.delete(idx);
-    else this._hidden.add(idx);
-    this._requestRender(false);
-  }
-
-  _toggleRow(key) {
-    if (!key) return;
-    if (this._expanded.has(key)) this._expanded.delete(key);
-    else this._expanded.add(key);
-    this._requestRender(false);
-  }
-
-  _computeSig() {
-    const now = new Date(Date.now());
-    const hiddenStr = [...this._hidden].sort((a, b) => a - b).join(",");
-    const expandedStr = [...this._expanded].sort().join("\x1e");
-    return [
-      `D:${dateKeyOf(now)}`,
-      `V:${this._dataVersion}`,
-      `L:${this._loading && !this._hasLoaded ? 1 : 0}`,
-      `F:${this._allFailed ? 1 : 0}`,
-      `H:${hiddenStr}`,
-      `E:${expandedStr}`,
-    ].join("\x1f");
-  }
-
-  _requestRender(force) {
-    if (!this._config || !this._domReady) return;
-    const sig = this._computeSig();
-    if (!force && sig === this._lastSig) return;
-    this._lastSig = sig;
-    this._render();
-  }
-
-  _buildModel(now) {
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-    const nowMs = now.getTime();
-    const days = this._days;
-    const calCounts = this._calendars.map(() => 0);
-    const dayBuckets = Array.from({ length: days }, () => ({ allDay: [], timed: [] }));
-    const long = [];
-
-    for (let ci = 0; ci < this._calendars.length; ci++) {
-      const cal = this._calendars[ci];
-      const events = this._calData[ci] || [];
-      const isHidden = this._hidden.has(ci);
-
-      for (let ei = 0; ei < events.length; ei++) {
-        const ev = events[ei];
-        if (!ev || typeof ev !== "object" || !ev.start) continue;
-
-        const isAllDay = Boolean(ev.start.date && !ev.start.dateTime);
-        const loc = String(ev.location ?? "").trim();
-        const desc = cleanDescription(ev.description);
-
-        if (isAllDay) {
-          const startDate = parseLocalDateOnly(ev.start.date);
-          if (!startDate) continue;
-          const endDate = ev.end && ev.end.date ? parseLocalDateOnly(ev.end.date) : null;
-          const startIdx = dayDiff(today, startDate);
-          let endIdx = endDate ? dayDiff(today, endDate) : startIdx + 1;
-          if (endIdx <= startIdx) endIdx = startIdx + 1;
-
-          const from = Math.max(0, startIdx);
-          const to = Math.min(days, endIdx);
-          if (from >= to) continue;
-
-          calCounts[ci]++;
-          if (isHidden) continue;
-
-          const parsed = parseSummary(ev.summary, true, null);
-          if (!parsed.isDue && endIdx - startIdx >= LONG_EVENT_DAYS) {
-            const last = new Date(today.getFullYear(), today.getMonth(), today.getDate() + endIdx - 1);
-            long.push({
-              key: `${ci}:long:${ei}`,
-              color: cal.color,
-              when: startIdx > 0 ? `From ${shortDate(startDate)}` : `Thru ${shortDate(last)}`,
-              title: parsed.title,
-              tag: parsed.tag || (startIdx > 0 ? `Thru ${shortDate(last)}` : ""),
-              past: false,
-              loc,
-              desc,
-              startIdx,
-              endIdx,
-            });
-            continue;
-          }
-          const when = parsed.isDue ? "Due" : "All Day";
-          for (let d = from; d < to; d++) {
-            dayBuckets[d].allDay.push({
-              key: `${ci}:${d}:${ei}`,
-              color: cal.color,
-              when,
-              title: parsed.title,
-              tag: parsed.tag,
-              past: false,
-              loc,
-              desc,
-            });
-          }
-        } else if (ev.start.dateTime) {
-          const startDt = new Date(ev.start.dateTime);
-          if (isNaN(startDt.getTime())) continue;
-          const endDt = ev.end && ev.end.dateTime ? new Date(ev.end.dateTime) : null;
-          const validEndDt = endDt && !isNaN(endDt.getTime()) ? endDt : null;
-
-          const startDay = new Date(startDt.getFullYear(), startDt.getMonth(), startDt.getDate());
-          const dayIdx = dayDiff(today, startDay);
-          if (dayIdx < 0 || dayIdx >= days) continue;
-
-          calCounts[ci]++;
-          if (isHidden) continue;
-
-          const parsed = parseSummary(ev.summary, false, validEndDt);
-          const endMs = validEndDt ? validEndDt.getTime() : startDt.getTime();
-          const past = dayIdx === 0 && endMs <= nowMs;
-
-          dayBuckets[dayIdx].timed.push({
-            key: `${ci}:${dayIdx}:${ei}`,
-            color: cal.color,
-            when: formatTime(startDt),
-            title: parsed.title,
-            tag: parsed.tag,
-            startMs: startDt.getTime(),
-            past,
-            loc,
-            desc,
-          });
-        }
-      }
-    }
-
-    for (const b of dayBuckets) {
-      b.allDay.sort((a, z) =>
-        a.title.localeCompare(z.title, undefined, { sensitivity: "base" }) ||
-        a.title.localeCompare(z.title)
-      );
-      b.timed.sort((a, z) =>
-        a.startMs !== z.startMs
-          ? a.startMs - z.startMs
-          : a.title.localeCompare(z.title, undefined, { sensitivity: "base" })
-      );
-    }
-
-    // The same event on two calendars (a payday on House and Personal) is one row.
-    for (const b of dayBuckets) {
-      for (const k of ["allDay", "timed"]) {
-        const seen = new Map();
-        b[k] = b[k].filter((ev) => {
-          const id = `${ev.when}|${ev.title.trim().toLowerCase()}`;
-          const first = seen.get(id);
-          if (!first) { seen.set(id, ev); return true; }
-          if (!first.loc) first.loc = ev.loc;
-          if (!first.desc) first.desc = ev.desc;
-          if (!first.tag) first.tag = ev.tag;
-          return false;
-        });
-      }
-    }
-
-    long.sort((a, z) => a.startIdx - z.startIdx || a.endIdx - z.endIdx || a.title.localeCompare(z.title));
-    return { today, calCounts, dayBuckets, ongoing: mergeOngoing(long) };
-  }
-
-  // Two weeks at a glance; tapping a day with something on it scrolls to that day's card.
-  _renderStrip(today, dayBuckets) {
-    if (!this._hasLoaded || this._allFailed) return "";
-    const cells = [];
-    for (let d = 0; d < Math.min(14, dayBuckets.length); d++) {
-      const dt = new Date(today.getFullYear(), today.getMonth(), today.getDate() + d);
-      const rows = [...dayBuckets[d].allDay, ...dayBuckets[d].timed];
-      const dots = rows.slice(0, 3).map((ev) => `<i style="background:${ev.color}"></i>`).join("");
-      const label = `${DAYS_FULL[dt.getDay()]}, ${MONTHS_SHORT[dt.getMonth()]} ${dt.getDate()}, ${rows.length} ${rows.length === 1 ? "Event" : "Events"}`;
-      const act = rows.length ? ` data-jump="${d}" role="button" tabindex="0"` : "";
-      cells.push(`<div class="sd${d === 0 ? " now" : ""}${rows.length ? " has" : ""}"${act} aria-label="${esc(label)}"><span>${DAYS_FULL[dt.getDay()].slice(0, 3)}</span><b class="num">${dt.getDate()}</b><em>${dots}</em></div>`);
-    }
-    return `<div class="strip">${cells.join("")}</div>`;
-  }
-
-  _jumpTo(d) {
-    const el = this.shadowRoot.querySelector(`[data-day-idx="${Number(d)}"]`);
-    if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "center" });
-  }
-
-  _renderRow(ev) {
-    const hasDetail = Boolean(ev.loc || ev.desc);
-    const isExpanded = hasDetail && this._expanded.has(ev.key);
-    const attrs = hasDetail
-      ? ` data-row="${esc(ev.key)}" role="button" tabindex="0" aria-expanded="${isExpanded ? "true" : "false"}"`
-      : "";
-    const tagHtml = ev.tag ? `<span class="tag num">${esc(ev.tag)}</span>` : "";
-
-    let detailHtml = "";
-    if (isExpanded) {
-      const locHtml = ev.loc ? `<div class="loc">${esc(ev.loc)}</div>` : "";
-      const descHtml = ev.desc ? `<div class="desc">${esc(ev.desc)}</div>` : "";
-      detailHtml = `<div class="detail">${locHtml}${descHtml}</div>`;
-    }
-
-    return (
-      `<div class="ev${ev.past ? " past" : ""}${hasDetail ? " tap" : ""}${isExpanded ? " open" : ""}"${attrs}>` +
-      `<div class="li">` +
-      `<span class="bar" style="background:${ev.color}"></span>` +
-      `<span class="when num">${esc(ev.when)}</span>` +
-      `<span class="what">${esc(ev.title)}</span>` +
-      tagHtml +
-      `</div>` +
-      detailHtml +
-      `</div>`
-    );
-  }
-
-  _render() {
-    if (!this._wrapEl || !this._config) return;
-    const now = new Date(Date.now());
-    const bigDate = `${DAYS_FULL[now.getDay()]}, ${MONTHS_SHORT[now.getMonth()]} ${now.getDate()}`;
-    const { today, calCounts, dayBuckets, ongoing } = this._buildModel(now);
-
-    const chipsHtml = this._calendars
-      .map((cal, idx) => {
-        const hidden = this._hidden.has(idx);
-        return (
-          `<span class="chip${hidden ? " off" : ""}" data-cal="${idx}" role="button" tabindex="0" aria-pressed="${hidden ? "false" : "true"}">` +
-          `<span class="dot" style="--c:${cal.color}"></span>` +
-          `<b>${esc(cal.name)}</b>` +
-          `<span class="num">${calCounts[idx]}</span>` +
-          `</span>`
-        );
-      })
-      .join("");
-
-    const heroHtml =
-      `<section class="card hero">` +
-      `<div class="eyebrow">${esc(this._title)}</div>` +
-      `<div class="big">${esc(bigDate)}</div>` +
-      `<div class="meta">${chipsHtml}</div>` +
-      this._renderStrip(today, dayBuckets) +
-      `</section>`;
-
-    let bodyHtml = "";
-    if (this._loading && !this._hasLoaded) {
-      bodyHtml =
-        `<section class="card state">` +
-        `<div class="li muted"><span class="what">Loading\u2026</span></div>` +
-        `</section>`;
-    } else if (this._allFailed) {
-      bodyHtml =
-        `<section class="card state">` +
-        `<div class="li muted"><span class="what">Couldn't Load The Calendar</span></div>` +
-        `</section>`;
-    } else {
-      const cards = [];
-      if (ongoing.length) {
-        cards.push(
-          `<section class="card ongoing">` +
-          `<h2>Ongoing</h2>` +
-          `<div class="rows">${ongoing.map((ev) => this._renderRow(ev)).join("")}</div>` +
-          `</section>`
-        );
-      }
-      for (let d = 0; d < this._days; d++) {
-        const bucket = dayBuckets[d];
-        const rows = [...bucket.allDay, ...bucket.timed];
-        if (d > 0 && rows.length === 0) continue;
-
-        const dt = new Date(today.getFullYear(), today.getMonth(), today.getDate() + d);
-        const heading = d === 0 ? "Today" : d === 1 ? "Tomorrow" : DAYS_FULL[dt.getDay()];
-        const more = `${MONTHS_SHORT[dt.getMonth()]} ${dt.getDate()}`;
-        const contentHtml = rows.length
-          ? rows.map((ev) => this._renderRow(ev)).join("")
-          : `<div class="li muted"><span class="what">Nothing Scheduled</span></div>`;
-
-        cards.push(
-          `<section class="card day" data-day-idx="${d}">` +
-          `<h2>${esc(heading)}<span class="more">${esc(more)}</span></h2>` +
-          `<div class="rows">${contentHtml}</div>` +
-          `</section>`
-        );
-      }
-      bodyHtml = `<div class="days">${cards.join("")}</div>`;
-    }
-
-    this._wrapEl.innerHTML = heroHtml + bodyHtml;
-  }
+if (!raw) return "";
+let s = String(raw)
+.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "")
+.replace(/<!--[\s\S]*?-->/g, "")
+.replace(/<br\s*\/?>/gi, "\n")
+.replace(/<\/(p|div|li|tr|h[1-6])>/gi, "\n")
+.replace(/<\/?[a-zA-Z][^>]*>/g, "")
+.replace(/\r\n?/g, "\n")
+.replace(/[ \t]+/g, " ")
+.replace(/ *\n */g, "\n")
+.replace(/\n{3,}/g, "\n\n")
+.trim();
+if (s.length > 300) {
+s = s.slice(0, 299).trimEnd() + "…";
 }
-
+return s;
+};
+const parseSummary = (rawSummary, allDay, endDt) => {
+let title = String(rawSummary ?? "").trim();
+let tag = "";
+const courseM = /\s*\[([^\]]*\S[^\]]*)\]\s*$/.exec(title);
+if (courseM) {
+tag = courseM[1].trim().split(/\s+/)[0] || "";
+title = title.slice(0, courseM.index).trim();
+}
+let isDue = false;
+const dueM = /^due:\s*/i.exec(title);
+if (dueM) {
+isDue = true;
+title = title.slice(dueM[0].length).trim();
+}
+if (!tag && !allDay && endDt) {
+tag = `\u2013 ${formatTime(endDt)}`;
+}
+return { title, tag, isDue };
+};
+const LONG_EVENT_DAYS = 4;
+const shortDate = (d) => `${MONTHS_SHORT[d.getMonth()]} ${d.getDate()}`;
+const mergeOngoing = (list) => {
+const groups = new Map();
+for (const ev of list) {
+const m = /^([^-\u2013]{1,24}?)\s+[-\u2013]\s+(.+)$/.exec(ev.title);
+const base = m ? m[2].trim() : ev.title;
+const k = `${base.toLowerCase()}|${ev.startIdx <= 0 ? "now" : ev.startIdx}|${ev.endIdx}`;
+const g = groups.get(k);
+if (g) g.items.push({ ev, base, name: m ? m[1].trim() : "" });
+else groups.set(k, { items: [{ ev, base, name: m ? m[1].trim() : "" }] });
+}
+return [...groups.values()].map(({ items }) => {
+const first = items[0].ev;
+if (items.length < 2 || !items.every((x) => x.name)) return items.map((x) => x.ev);
+const names = [...new Set(items.map((x) => x.name))];
+const join = (f) => [...new Set(items.map((x) => x.ev[f]).filter(Boolean))].join("\n");
+return [{ ...first, title: `${items[0].base} \u00b7 ${names.join(", ")}`, loc: join("loc"), desc: join("desc") }];
+}).flat();
+};
+class AgendaCard extends HTMLElement {
+constructor() {
+super();
+this._config = null;
+this._title = "Calendar";
+this._days = 14;
+this._calendars = [];
+this._hass = null;
+this._domReady = false;
+this._wrapEl = null;
+this._refreshTimer = null;
+this._loadSeq = 0;
+this._loadStarted = false;
+this._loading = false;
+this._hasLoaded = false;
+this._allFailed = false;
+this._loadedDateKey = null;
+this._calData = [];
+this._dataVersion = 0;
+this._hidden = new Set();
+this._expanded = new Set();
+this._lastSig = null;
+}
+static getStubConfig() {
+return { title: "Calendar", days: 14, calendars: [] };
+}
+getCardSize() {
+return 10;
+}
+setConfig(config) {
+if (!config || !Array.isArray(config.calendars) || config.calendars.length === 0) {
+throw new Error("agenda-card: config.calendars must be a non-empty array");
+}
+this._config = config;
+this._title = config.title ? String(config.title) : "Calendar";
+const rawDays = config.days !== undefined && config.days !== null ? Number(config.days) : 14;
+const clampedDays = Number.isFinite(rawDays) && rawDays >= 1 ? Math.floor(rawDays) : 14;
+this._days = Math.min(60, clampedDays);
+this._calendars = config.calendars.map((c) => ({
+entity: String((c && c.entity) || "").trim(),
+name: String((c && c.name) || (c && c.entity) || "").trim(),
+color: safeColor(c && c.color),
+}));
+this._loadStarted = false;
+this._loading = false;
+this._hasLoaded = false;
+this._allFailed = false;
+this._loadedDateKey = null;
+this._calData = this._calendars.map(() => []);
+this._hidden = new Set();
+this._expanded = new Set();
+this._dataVersion++;
+this._lastSig = null;
+if (this._hass) {
+this._load();
+this._syncTimer();
+} else if (this._domReady) {
+this._requestRender(true);
+}
+}
+set hass(hass) {
+this._hass = hass;
+if (!this.shadowRoot) {
+this._initShadow();
+}
+if (!this._config) return;
+const todayKey = dateKeyOf(new Date(Date.now()));
+if (!this._loadStarted || (this._loadedDateKey && this._loadedDateKey !== todayKey)) {
+this._load();
+} else {
+this._requestRender(false);
+}
+this._syncTimer();
+}
+connectedCallback() {
+if (!this.shadowRoot) {
+this._initShadow();
+}
+this._syncTimer();
+if (this._hass && this._config) {
+const todayKey = dateKeyOf(new Date(Date.now()));
+if (!this._loadStarted || (this._loadedDateKey && this._loadedDateKey !== todayKey)) {
+this._load();
+} else {
+this._requestRender(false);
+}
+}
+}
+disconnectedCallback() {
+this._clearTimer();
+}
+_syncTimer() {
+if (this.isConnected && this._config) {
+if (!this._refreshTimer) {
+this._refreshTimer = setInterval(() => {
+if (this._hass && this._config) {
+this._load();
+}
+}, REFRESH_MS);
+}
+} else {
+this._clearTimer();
+}
+}
+_clearTimer() {
+if (this._refreshTimer) {
+clearInterval(this._refreshTimer);
+this._refreshTimer = null;
+}
+}
+async _load() {
+const hass = this._hass;
+if (!hass || !this._config) return;
+const seq = ++this._loadSeq;
+const now = new Date(Date.now());
+const todayKey = dateKeyOf(now);
+const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + this._days, 0, 0, 0, 0);
+const startISO = start.toISOString();
+const endISO = end.toISOString();
+this._loadStarted = true;
+this._loadedDateKey = todayKey;
+if (!this._hasLoaded) {
+this._loading = true;
+this._requestRender(false);
+}
+const calendars = this._calendars;
+const results = await Promise.all(
+calendars.map(async (cal) => {
+if (!cal.entity || typeof hass.callApi !== "function") {
+return { ok: false, events: [] };
+}
+const path =
+"calendars/" +
+cal.entity +
+"?start=" +
+encodeURIComponent(startISO) +
+"&end=" +
+encodeURIComponent(endISO);
+try {
+const res = await hass.callApi("GET", path);
+return { ok: true, events: Array.isArray(res) ? res : [] };
+} catch (e) {
+return { ok: false, events: [] };
+}
+})
+);
+if (seq !== this._loadSeq) return;
+const okCount = results.filter((r) => r.ok).length;
+this._loading = false;
+this._hasLoaded = true;
+this._allFailed = okCount === 0;
+this._calData = results.map((r) => (r.ok ? r.events : []));
+this._dataVersion++;
+this._requestRender(false);
+}
+_initShadow() {
+if (this.shadowRoot) return;
+const sr = this.attachShadow({ mode: "open" });
+const style = document.createElement("style");
+style.textContent = STYLE;
+this._wrapEl = document.createElement("div");
+this._wrapEl.className = "wrap";
+sr.appendChild(style);
+sr.appendChild(this._wrapEl);
+sr.addEventListener("click", (e) => this._onClick(e));
+sr.addEventListener("keydown", (e) => this._onKeyDown(e));
+this._domReady = true;
+}
+_onClick(e) {
+const jump = e.target && e.target.closest ? e.target.closest("[data-jump]") : null;
+if (jump) {
+this._jumpTo(jump.dataset.jump);
+return;
+}
+const chip = e.target && e.target.closest ? e.target.closest("[data-cal]") : null;
+if (chip) {
+this._toggleCalendar(Number(chip.dataset.cal));
+return;
+}
+const row = e.target && e.target.closest ? e.target.closest("[data-row]") : null;
+if (row) {
+this._toggleRow(row.dataset.row);
+}
+}
+_onKeyDown(e) {
+if (e.key !== "Enter" && e.key !== " ") return;
+const jump = e.target && e.target.closest ? e.target.closest("[data-jump]") : null;
+if (jump) {
+e.preventDefault();
+this._jumpTo(jump.dataset.jump);
+return;
+}
+const chip = e.target && e.target.closest ? e.target.closest("[data-cal]") : null;
+if (chip) {
+e.preventDefault();
+this._toggleCalendar(Number(chip.dataset.cal));
+return;
+}
+const row = e.target && e.target.closest ? e.target.closest("[data-row]") : null;
+if (row) {
+e.preventDefault();
+this._toggleRow(row.dataset.row);
+}
+}
+_toggleCalendar(idx) {
+if (!Number.isInteger(idx) || idx < 0 || idx >= this._calendars.length) return;
+if (this._hidden.has(idx)) this._hidden.delete(idx);
+else this._hidden.add(idx);
+this._requestRender(false);
+}
+_toggleRow(key) {
+if (!key) return;
+if (this._expanded.has(key)) this._expanded.delete(key);
+else this._expanded.add(key);
+this._requestRender(false);
+}
+_computeSig() {
+const now = new Date(Date.now());
+const hiddenStr = [...this._hidden].sort((a, b) => a - b).join(",");
+const expandedStr = [...this._expanded].sort().join("\x1e");
+return [
+`D:${dateKeyOf(now)}`,
+`V:${this._dataVersion}`,
+`L:${this._loading && !this._hasLoaded ? 1 : 0}`,
+`F:${this._allFailed ? 1 : 0}`,
+`H:${hiddenStr}`,
+`E:${expandedStr}`,
+].join("\x1f");
+}
+_requestRender(force) {
+if (!this._config || !this._domReady) return;
+const sig = this._computeSig();
+if (!force && sig === this._lastSig) return;
+this._lastSig = sig;
+this._render();
+}
+_buildModel(now) {
+const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+const nowMs = now.getTime();
+const days = this._days;
+const calCounts = this._calendars.map(() => 0);
+const dayBuckets = Array.from({ length: days }, () => ({ allDay: [], timed: [] }));
+const long = [];
+for (let ci = 0; ci < this._calendars.length; ci++) {
+const cal = this._calendars[ci];
+const events = this._calData[ci] || [];
+const isHidden = this._hidden.has(ci);
+for (let ei = 0; ei < events.length; ei++) {
+const ev = events[ei];
+if (!ev || typeof ev !== "object" || !ev.start) continue;
+const isAllDay = Boolean(ev.start.date && !ev.start.dateTime);
+const loc = String(ev.location ?? "").trim();
+const desc = cleanDescription(ev.description);
+if (isAllDay) {
+const startDate = parseLocalDateOnly(ev.start.date);
+if (!startDate) continue;
+const endDate = ev.end && ev.end.date ? parseLocalDateOnly(ev.end.date) : null;
+const startIdx = dayDiff(today, startDate);
+let endIdx = endDate ? dayDiff(today, endDate) : startIdx + 1;
+if (endIdx <= startIdx) endIdx = startIdx + 1;
+const from = Math.max(0, startIdx);
+const to = Math.min(days, endIdx);
+if (from >= to) continue;
+calCounts[ci]++;
+if (isHidden) continue;
+const parsed = parseSummary(ev.summary, true, null);
+if (!parsed.isDue && endIdx - startIdx >= LONG_EVENT_DAYS) {
+const last = new Date(today.getFullYear(), today.getMonth(), today.getDate() + endIdx - 1);
+long.push({
+key: `${ci}:long:${ei}`,
+color: cal.color,
+when: startIdx > 0 ? `From ${shortDate(startDate)}` : `Thru ${shortDate(last)}`,
+title: parsed.title,
+tag: parsed.tag || (startIdx > 0 ? `Thru ${shortDate(last)}` : ""),
+past: false,
+loc,
+desc,
+startIdx,
+endIdx,
+});
+continue;
+}
+const when = parsed.isDue ? "Due" : "All Day";
+for (let d = from; d < to; d++) {
+dayBuckets[d].allDay.push({
+key: `${ci}:${d}:${ei}`,
+color: cal.color,
+when,
+title: parsed.title,
+tag: parsed.tag,
+past: false,
+loc,
+desc,
+});
+}
+} else if (ev.start.dateTime) {
+const startDt = new Date(ev.start.dateTime);
+if (isNaN(startDt.getTime())) continue;
+const endDt = ev.end && ev.end.dateTime ? new Date(ev.end.dateTime) : null;
+const validEndDt = endDt && !isNaN(endDt.getTime()) ? endDt : null;
+const startDay = new Date(startDt.getFullYear(), startDt.getMonth(), startDt.getDate());
+const dayIdx = dayDiff(today, startDay);
+if (dayIdx < 0 || dayIdx >= days) continue;
+calCounts[ci]++;
+if (isHidden) continue;
+const parsed = parseSummary(ev.summary, false, validEndDt);
+const endMs = validEndDt ? validEndDt.getTime() : startDt.getTime();
+const past = dayIdx === 0 && endMs <= nowMs;
+dayBuckets[dayIdx].timed.push({
+key: `${ci}:${dayIdx}:${ei}`,
+color: cal.color,
+when: formatTime(startDt),
+title: parsed.title,
+tag: parsed.tag,
+startMs: startDt.getTime(),
+past,
+loc,
+desc,
+});
+}
+}
+}
+for (const b of dayBuckets) {
+b.allDay.sort((a, z) =>
+a.title.localeCompare(z.title, undefined, { sensitivity: "base" }) ||
+a.title.localeCompare(z.title)
+);
+b.timed.sort((a, z) =>
+a.startMs !== z.startMs
+? a.startMs - z.startMs
+: a.title.localeCompare(z.title, undefined, { sensitivity: "base" })
+);
+}
+for (const b of dayBuckets) {
+for (const k of ["allDay", "timed"]) {
+const seen = new Map();
+b[k] = b[k].filter((ev) => {
+const id = `${ev.when}|${ev.title.trim().toLowerCase()}`;
+const first = seen.get(id);
+if (!first) { seen.set(id, ev); return true; }
+if (!first.loc) first.loc = ev.loc;
+if (!first.desc) first.desc = ev.desc;
+if (!first.tag) first.tag = ev.tag;
+return false;
+});
+}
+}
+long.sort((a, z) => a.startIdx - z.startIdx || a.endIdx - z.endIdx || a.title.localeCompare(z.title));
+return { today, calCounts, dayBuckets, ongoing: mergeOngoing(long) };
+}
+_renderStrip(today, dayBuckets) {
+if (!this._hasLoaded || this._allFailed) return "";
+const cells = [];
+for (let d = 0; d < Math.min(14, dayBuckets.length); d++) {
+const dt = new Date(today.getFullYear(), today.getMonth(), today.getDate() + d);
+const rows = [...dayBuckets[d].allDay, ...dayBuckets[d].timed];
+const dots = rows.slice(0, 3).map((ev) => `<i style="background:${ev.color}"></i>`).join("");
+const label = `${DAYS_FULL[dt.getDay()]}, ${MONTHS_SHORT[dt.getMonth()]} ${dt.getDate()}, ${rows.length} ${rows.length === 1 ? "Event" : "Events"}`;
+const act = rows.length ? ` data-jump="${d}" role="button" tabindex="0"` : "";
+cells.push(`<div class="sd${d === 0 ? " now" : ""}${rows.length ? " has" : ""}"${act} aria-label="${esc(label)}"><span>${DAYS_FULL[dt.getDay()].slice(0, 3)}</span><b class="num">${dt.getDate()}</b><em>${dots}</em></div>`);
+}
+return `<div class="strip">${cells.join("")}</div>`;
+}
+_jumpTo(d) {
+const el = this.shadowRoot.querySelector(`[data-day-idx="${Number(d)}"]`);
+if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+_renderRow(ev) {
+const hasDetail = Boolean(ev.loc || ev.desc);
+const isExpanded = hasDetail && this._expanded.has(ev.key);
+const attrs = hasDetail
+? ` data-row="${esc(ev.key)}" role="button" tabindex="0" aria-expanded="${isExpanded ? "true" : "false"}"`
+: "";
+const tagHtml = ev.tag ? `<span class="tag num">${esc(ev.tag)}</span>` : "";
+let detailHtml = "";
+if (isExpanded) {
+const locHtml = ev.loc ? `<div class="loc">${esc(ev.loc)}</div>` : "";
+const descHtml = ev.desc ? `<div class="desc">${esc(ev.desc)}</div>` : "";
+detailHtml = `<div class="detail">${locHtml}${descHtml}</div>`;
+}
+return (
+`<div class="ev${ev.past ? " past" : ""}${hasDetail ? " tap" : ""}${isExpanded ? " open" : ""}"${attrs}>` +
+`<div class="li">` +
+`<span class="bar" style="background:${ev.color}"></span>` +
+`<span class="when num">${esc(ev.when)}</span>` +
+`<span class="what">${esc(ev.title)}</span>` +
+tagHtml +
+`</div>` +
+detailHtml +
+`</div>`
+);
+}
+_render() {
+if (!this._wrapEl || !this._config) return;
+const now = new Date(Date.now());
+const bigDate = `${DAYS_FULL[now.getDay()]}, ${MONTHS_SHORT[now.getMonth()]} ${now.getDate()}`;
+const { today, calCounts, dayBuckets, ongoing } = this._buildModel(now);
+const chipsHtml = this._calendars
+.map((cal, idx) => {
+const hidden = this._hidden.has(idx);
+return (
+`<span class="chip${hidden ? " off" : ""}" data-cal="${idx}" role="button" tabindex="0" aria-pressed="${hidden ? "false" : "true"}">` +
+`<span class="dot" style="--c:${cal.color}"></span>` +
+`<b>${esc(cal.name)}</b>` +
+`<span class="num">${calCounts[idx]}</span>` +
+`</span>`
+);
+})
+.join("");
+const heroHtml =
+`<section class="card hero">` +
+`<div class="eyebrow">${esc(this._title)}</div>` +
+`<div class="big">${esc(bigDate)}</div>` +
+`<div class="meta">${chipsHtml}</div>` +
+this._renderStrip(today, dayBuckets) +
+`</section>`;
+let bodyHtml = "";
+if (this._loading && !this._hasLoaded) {
+bodyHtml =
+`<section class="card state">` +
+`<div class="li muted"><span class="what">Loading\u2026</span></div>` +
+`</section>`;
+} else if (this._allFailed) {
+bodyHtml =
+`<section class="card state">` +
+`<div class="li muted"><span class="what">Couldn't Load The Calendar</span></div>` +
+`</section>`;
+} else {
+const cards = [];
+if (ongoing.length) {
+cards.push(
+`<section class="card ongoing">` +
+`<h2>Ongoing</h2>` +
+`<div class="rows">${ongoing.map((ev) => this._renderRow(ev)).join("")}</div>` +
+`</section>`
+);
+}
+for (let d = 0; d < this._days; d++) {
+const bucket = dayBuckets[d];
+const rows = [...bucket.allDay, ...bucket.timed];
+if (d > 0 && rows.length === 0) continue;
+const dt = new Date(today.getFullYear(), today.getMonth(), today.getDate() + d);
+const heading = d === 0 ? "Today" : d === 1 ? "Tomorrow" : DAYS_FULL[dt.getDay()];
+const more = `${MONTHS_SHORT[dt.getMonth()]} ${dt.getDate()}`;
+const contentHtml = rows.length
+? rows.map((ev) => this._renderRow(ev)).join("")
+: `<div class="li muted"><span class="what">Nothing Scheduled</span></div>`;
+cards.push(
+`<section class="card day" data-day-idx="${d}">` +
+`<h2>${esc(heading)}<span class="more">${esc(more)}</span></h2>` +
+`<div class="rows">${contentHtml}</div>` +
+`</section>`
+);
+}
+bodyHtml = `<div class="days">${cards.join("")}</div>`;
+}
+this._wrapEl.innerHTML = heroHtml + bodyHtml;
+}
+}
 const STYLE = `
 :host {
-  display: block;
-  box-sizing: border-box;
-  background: #0e1113;
-  min-height: 100%;
-  --bg: #0e1113;
-  --surface: #161a1e;
-  --line: #232a30;
-  --text: #e9edf0;
-  --muted: #8995a0;
-  --good: #62bb7e;
-  --warn: #e9a94b;
-  --bad: #e86a62;
-  --on: #f0c15a;
-  --info: #6aa9e8;
-  --font: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  color-scheme: dark;
-  color: var(--text);
-  font-family: var(--font);
-  -webkit-font-smoothing: antialiased;
+display: block;
+box-sizing: border-box;
+background: #0e1113;
+min-height: 100%;
+--bg: #0e1113;
+--surface: #161a1e;
+--line: #232a30;
+--text: #e9edf0;
+--muted: #8995a0;
+--good: #62bb7e;
+--warn: #e9a94b;
+--bad: #e86a62;
+--on: #f0c15a;
+--info: #6aa9e8;
+--font: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+color-scheme: dark;
+color: var(--text);
+font-family: var(--font);
+-webkit-font-smoothing: antialiased;
 }
 *, *::before, *::after { box-sizing: border-box; }
 .wrap {
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+max-width: 1040px;
+margin: 0 auto;
+padding: 16px;
+display: flex;
+flex-direction: column;
+gap: 14px;
 }
 .num { font-variant-numeric: tabular-nums; }
 .card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
+background: var(--surface);
+border: 1px solid var(--line);
+border-radius: 18px;
+padding: 16px;
+display: flex;
+flex-direction: column;
+gap: 12px;
+min-width: 0;
 }
 h2 {
-  margin: 0;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: var(--muted);
-  display: flex;
-  align-items: center;
-  gap: 8px;
+margin: 0;
+font-size: 12px;
+font-weight: 800;
+letter-spacing: .1em;
+text-transform: uppercase;
+color: var(--muted);
+display: flex;
+align-items: center;
+gap: 8px;
 }
 h2 .more {
-  margin-left: auto;
-  font-size: 12px;
-  letter-spacing: 0;
-  text-transform: none;
-  font-weight: 700;
-  color: var(--muted);
+margin-left: auto;
+font-size: 12px;
+letter-spacing: 0;
+text-transform: none;
+font-weight: 700;
+color: var(--muted);
 }
 /* hero */
 .hero {
-  padding: 22px;
-  border-radius: 24px;
-  background: radial-gradient(120% 140% at 0% 0%, #1b2228 0%, var(--surface) 55%);
-  gap: 14px;
+padding: 22px;
+border-radius: 24px;
+background: radial-gradient(120% 140% at 0% 0%, #1b2228 0%, var(--surface) 55%);
+gap: 14px;
 }
 .eyebrow {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: var(--muted);
+font-size: 12px;
+font-weight: 700;
+letter-spacing: .1em;
+text-transform: uppercase;
+color: var(--muted);
 }
 .big {
-  font-size: clamp(30px, 7vw, 44px);
-  line-height: 1.02;
-  font-weight: 800;
-  letter-spacing: -.03em;
+font-size: clamp(30px, 7vw, 44px);
+line-height: 1.02;
+font-weight: 800;
+letter-spacing: -.03em;
 }
 .meta { display: flex; gap: 8px; flex-wrap: wrap; }
 .chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
-  padding: 5px 11px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: #12161a;
-  max-width: 100%;
-  min-width: 0;
-  cursor: pointer;
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: manipulation;
-  transition: opacity .15s ease;
+display: inline-flex;
+align-items: center;
+gap: 6px;
+font-size: 12px;
+font-weight: 600;
+color: var(--muted);
+padding: 5px 11px;
+border: 1px solid var(--line);
+border-radius: 16px;
+background: #12161a;
+max-width: 100%;
+min-width: 0;
+cursor: pointer;
+user-select: none;
+-webkit-user-select: none;
+touch-action: manipulation;
+transition: opacity .15s ease;
 }
 .chip b { color: var(--text); font-weight: 700; }
 .chip.off { opacity: .4; }
 .dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--c, var(--info));
-  flex: none;
+width: 8px;
+height: 8px;
+border-radius: 50%;
+background: var(--c, var(--info));
+flex: none;
 }
 /* two-week strip */
 .strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
@@ -28322,117 +27632,116 @@ h2 .more {
 @media (min-width: 720px) { .strip { grid-template-columns: repeat(14, minmax(0, 1fr)); } }
 /* days grid */
 .days {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 14px;
-  align-items: start;
+display: grid;
+grid-template-columns: 1fr;
+gap: 14px;
+align-items: start;
 }
 @media (min-width: 720px) {
-  .days {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.days {
+grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 }
 .ongoing { grid-column: 1 / -1; }
 /* rows */
 .rows {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+display: flex;
+flex-direction: column;
+gap: 10px;
 }
 .ev {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
+display: flex;
+flex-direction: column;
+gap: 4px;
+min-width: 0;
 }
 .ev.past { opacity: .5; }
 .ev.tap {
-  cursor: pointer;
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: manipulation;
+cursor: pointer;
+user-select: none;
+-webkit-user-select: none;
+touch-action: manipulation;
 }
 .li {
-  display: flex;
-  gap: 10px;
-  align-items: stretch;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.35;
-  padding: 2px 0;
-  min-width: 0;
+display: flex;
+gap: 10px;
+align-items: stretch;
+font-size: 14px;
+font-weight: 600;
+line-height: 1.35;
+padding: 2px 0;
+min-width: 0;
 }
 .li .bar {
-  width: 4px;
-  flex: none;
-  border-radius: 2px;
-  align-self: stretch;
-  min-height: 18px;
+width: 4px;
+flex: none;
+border-radius: 2px;
+align-self: stretch;
+min-height: 18px;
 }
 .li .when {
-  width: 72px;
-  flex: none;
-  font-size: 12px;
-  line-height: 1.55;
-  color: var(--muted);
-  font-weight: 700;
-  white-space: nowrap;
+width: 72px;
+flex: none;
+font-size: 12px;
+line-height: 1.55;
+color: var(--muted);
+font-weight: 700;
+white-space: nowrap;
 }
 .li .what {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  overflow-wrap: anywhere;
+flex: 1 1 auto;
+min-width: 0;
+overflow: hidden;
+display: -webkit-box;
+-webkit-box-orient: vertical;
+-webkit-line-clamp: 3;
+line-clamp: 3;
+overflow-wrap: anywhere;
 }
 .li.muted .what { color: var(--muted); }
 .li .tag {
-  margin-left: auto;
-  flex: 0 0 auto;
-  max-width: 40%;
-  text-align: right;
-  font-size: 12px;
-  line-height: 1.55;
-  color: var(--muted);
-  font-weight: 700;
-  white-space: nowrap;
+margin-left: auto;
+flex: 0 0 auto;
+max-width: 40%;
+text-align: right;
+font-size: 12px;
+line-height: 1.55;
+color: var(--muted);
+font-weight: 700;
+white-space: nowrap;
 }
 .detail {
-  padding: 4px 0 2px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--muted);
-  min-width: 0;
+padding: 4px 0 2px 14px;
+display: flex;
+flex-direction: column;
+gap: 4px;
+font-size: 12px;
+line-height: 1.45;
+color: var(--muted);
+min-width: 0;
 }
 .detail .loc {
-  font-weight: 700;
-  overflow-wrap: anywhere;
+font-weight: 700;
+overflow-wrap: anywhere;
 }
 .detail .desc {
-  font-weight: 500;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
+font-weight: 500;
+white-space: pre-line;
+overflow-wrap: anywhere;
 }
 [data-cal]:focus-visible,
 [data-row]:focus-visible {
-  outline: 2px solid var(--info);
-  outline-offset: 2px;
-  border-radius: 8px;
+outline: 2px solid var(--info);
+outline-offset: 2px;
+border-radius: 8px;
 }
 `;
-
 if (!customElements.get("agenda-card")) customElements.define("agenda-card", AgendaCard);
 window.customCards = window.customCards || [];
 window.customCards.push({
-  type: "agenda-card",
-  name: "Agenda",
-  description: "Upcoming events list across Home Assistant calendars",
+type: "agenda-card",
+name: "Agenda",
+description: "Upcoming events list across Home Assistant calendars",
 });
 })();
 
@@ -29487,2144 +28796,2022 @@ window.customCards.push({
 });
 })();
 
-// Ask Box card for Home Assistant: lightweight question/reply box backed by
-// script.home_ask and optional todo.for_claude count. Matches HA's default light/dark theme.
 (() => {
 const DEFAULT_SCRIPT = "home_ask";
 const DEFAULT_EXAMPLES = [
-  "What's coming today?",
-  "Packages?",
-  "How are the snakes?",
-  "Truck status",
+"What's coming today?",
+"Packages?",
+"How are the snakes?",
+"Truck status",
 ];
 const DEFAULT_FOR_CLAUDE = "todo.for_claude";
 const DEFAULT_PLACEHOLDER = "Ask Anything…";
 const MAX_EXCHANGES = 3;
 const TIMEOUT_MS = 90000;
 const MAX_TEXTAREA_PX = 112;
-
 const esc = (s) =>
-  String(s ?? "").replace(/[&<>"']/g, (c) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  }[c]));
-
+String(s ?? "").replace(/[&<>"']/g, (c) => ({
+"&": "&amp;",
+"<": "&lt;",
+">": "&gt;",
+'"': "&quot;",
+"'": "&#39;",
+}[c]));
 class AskBoxCard extends HTMLElement {
-  setConfig(config) {
-    this._config = config || {};
-    if (this._initialized) {
-      this._syncConfig();
-      this._syncClaudeLine();
-    }
-  }
-
-  getCardSize() {
-    const count = (this._exchanges && this._exchanges.length) || 0;
-    return Math.max(2, 2 + count * 2);
-  }
-
-  _scriptName() {
-    const raw = this._config && typeof this._config.script === "string"
-      ? this._config.script.trim()
-      : "";
-    return raw || DEFAULT_SCRIPT;
-  }
-
-  _examples() {
-    if (this._config && Array.isArray(this._config.examples)) {
-      return this._config.examples
-        .map((x) => (typeof x === "string" ? x.trim() : ""))
-        .filter(Boolean);
-    }
-    return DEFAULT_EXAMPLES.slice();
-  }
-
-  _forClaudeEntity() {
-    if (this._config && "for_claude_entity" in this._config) {
-      const raw = this._config.for_claude_entity;
-      return typeof raw === "string" ? raw.trim() : "";
-    }
-    return DEFAULT_FOR_CLAUDE;
-  }
-
-  _placeholder() {
-    const raw = this._config && typeof this._config.placeholder === "string"
-      ? this._config.placeholder.trim()
-      : "";
-    return raw || DEFAULT_PLACEHOLDER;
-  }
-
-  set hass(hass) {
-    const first = !this._hass;
-    this._hass = hass;
-    if (first) {
-      this._init();
-    } else {
-      this._syncClaudeLine();
-    }
-  }
-
-  disconnectedCallback() {
-    this._stopTimers();
-  }
-
-  _init() {
-    this._initialized = true;
-    this._busy = false;
-    this._conversationId = "";
-    this._exchanges = [];
-    this._exSeq = 0;
-    this._reqSeq = 0;
-    this._elapsedSec = 0;
-    this._tickTimer = null;
-    this._timeoutTimer = null;
-    this._lastClaudeText = null;
-
-    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
-    this.shadowRoot.innerHTML = `<style>${STYLE}</style>
-<ha-card>
-  <div class="ask-row">
-    <textarea class="ask-input" rows="1" aria-label="Ask a question"></textarea>
-    <button class="send-btn" type="button">Send</button>
-  </div>
-  <div class="chips" hidden></div>
-  <div class="claude-note" hidden></div>
-  <div class="thinking" role="status" aria-live="polite" hidden>
-    <span class="thinking-dot" aria-hidden="true"></span>
-    <span class="thinking-text">Thinking… 0 s</span>
-  </div>
-  <div class="exchanges-wrap" hidden>
-    <div class="exchanges-bar">
-      <button class="clear-btn" type="button">Clear</button>
-    </div>
-    <div class="exchanges"></div>
-  </div>
-</ha-card>`;
-
-    this._inputEl = this.shadowRoot.querySelector(".ask-input");
-    this._sendBtn = this.shadowRoot.querySelector(".send-btn");
-    this._chipsEl = this.shadowRoot.querySelector(".chips");
-    this._claudeEl = this.shadowRoot.querySelector(".claude-note");
-    this._thinkingEl = this.shadowRoot.querySelector(".thinking");
-    this._thinkingTextEl = this.shadowRoot.querySelector(".thinking-text");
-    this._exWrapEl = this.shadowRoot.querySelector(".exchanges-wrap");
-    this._exListEl = this.shadowRoot.querySelector(".exchanges");
-    this._clearBtn = this.shadowRoot.querySelector(".clear-btn");
-
-    this._inputEl.addEventListener("input", () => this._autoSize());
-    this._inputEl.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
-        e.preventDefault();
-        this._sendFromInput();
-      }
-    });
-    this._sendBtn.addEventListener("click", () => this._sendFromInput());
-    this._clearBtn.addEventListener("click", () => this._clear());
-
-    this._chipsEl.addEventListener("click", (e) => {
-      const btn = e.target && e.target.closest ? e.target.closest(".chip-btn") : null;
-      if (!btn || btn.disabled || this._busy) return;
-      const idx = Number(btn.dataset.chipIdx);
-      const examples = this._examples();
-      if (Number.isInteger(idx) && idx >= 0 && idx < examples.length) {
-        this._send(examples[idx]);
-      }
-    });
-
-    this._exListEl.addEventListener("click", (e) => {
-      const btn = e.target && e.target.closest ? e.target.closest(".retry-btn") : null;
-      if (!btn || btn.disabled || this._busy) return;
-      const id = Number(btn.dataset.retryId);
-      const ex = this._exchanges.find((x) => x.id === id);
-      if (ex) {
-        this._send(ex.question, { retryId: ex.id });
-      }
-    });
-
-    this._syncConfig();
-    this._syncClaudeLine();
-    this._syncBusy();
-    this._renderExchanges();
-  }
-
-  _toast(message) {
-    this.dispatchEvent(
-      new CustomEvent("hass-notification", {
-        detail: { message, duration: 4000 },
-        bubbles: true,
-        composed: true,
-      })
-    );
-  }
-
-  _autoSize() {
-    const el = this._inputEl;
-    if (!el) return;
-    el.style.height = "auto";
-    if (el.scrollHeight > 0) {
-      el.style.height = `${Math.min(el.scrollHeight, MAX_TEXTAREA_PX)}px`;
-    } else {
-      el.style.height = "";
-    }
-  }
-
-  _syncConfig() {
-    if (!this._initialized) return;
-    this._inputEl.placeholder = this._placeholder();
-    const examples = this._examples();
-    if (!examples.length) {
-      this._chipsEl.innerHTML = "";
-      this._chipsEl.hidden = true;
-    } else {
-      this._chipsEl.innerHTML = examples
-        .map((label, i) =>
-          `<button class="chip-btn" type="button" data-chip-idx="${i}" ${this._busy ? "disabled" : ""}>${esc(label)}</button>`
-        )
-        .join("");
-      this._chipsEl.hidden = false;
-    }
-  }
-
-  _forClaudeCount() {
-    const entity = this._forClaudeEntity();
-    if (!entity || !this._hass || !this._hass.states) return 0;
-    const st = this._hass.states[entity];
-    if (!st || st.state === undefined || st.state === null) return 0;
-    const raw = String(st.state).trim();
-    if (!raw) return 0;
-    const n = Number(raw);
-    if (!Number.isFinite(n) || n <= 0) return 0;
-    return Math.floor(n);
-  }
-
-  _syncClaudeLine() {
-    if (!this._initialized) return;
-    const n = this._forClaudeCount();
-    const text = n > 0 ? `${n} saved for Claude` : "";
-    if (text === this._lastClaudeText) return;
-    this._lastClaudeText = text;
-    if (text) {
-      this._claudeEl.textContent = text;
-      this._claudeEl.hidden = false;
-    } else {
-      this._claudeEl.textContent = "";
-      this._claudeEl.hidden = true;
-    }
-  }
-
-  _syncBusy() {
-    if (!this._initialized) return;
-    const busy = this._busy;
-    this._inputEl.disabled = busy;
-    this._sendBtn.disabled = busy;
-    this._clearBtn.disabled = busy;
-    this._chipsEl.querySelectorAll(".chip-btn").forEach((b) => { b.disabled = busy; });
-    this._exListEl.querySelectorAll(".retry-btn").forEach((b) => { b.disabled = busy; });
-    this._thinkingEl.hidden = !busy;
-    if (busy) {
-      this._thinkingTextEl.textContent = `Thinking… ${this._elapsedSec} s`;
-    }
-  }
-
-  _renderExchanges() {
-    if (!this._initialized) return;
-    if (!this._exchanges.length) {
-      this._exWrapEl.hidden = true;
-      this._exListEl.innerHTML = "";
-      return;
-    }
-    this._exWrapEl.hidden = false;
-    this._exListEl.innerHTML = this._exchanges
-      .map((ex) => {
-        const cls = ex.error ? "exchange error" : "exchange";
-        const retryHtml = ex.error
-          ? `<div class="ex-actions"><button class="retry-btn" type="button" data-retry-id="${ex.id}" ${this._busy ? "disabled" : ""}>Try Again</button></div>`
-          : "";
-        return `<div class="${cls}"><div class="ex-q">You: ${esc(ex.question)}</div><div class="ex-a">${esc(ex.reply)}</div>${retryHtml}</div>`;
-      })
-      .join("");
-  }
-
-  _stopTimers() {
-    if (this._tickTimer) {
-      clearInterval(this._tickTimer);
-      this._tickTimer = null;
-    }
-    if (this._timeoutTimer) {
-      clearTimeout(this._timeoutTimer);
-      this._timeoutTimer = null;
-    }
-  }
-
-  _sendFromInput() {
-    if (this._busy || !this._inputEl) return;
-    const text = this._inputEl.value.trim();
-    if (!text) {
-      this._toast("Type a question first");
-      return;
-    }
-    this._send(text);
-  }
-
-  _recordExchange(question, reply, error, retryId) {
-    const list = retryId
-      ? this._exchanges.filter((x) => x.id !== retryId)
-      : this._exchanges.slice();
-    list.unshift({
-      id: ++this._exSeq,
-      question,
-      reply,
-      error: !!error,
-    });
-    this._exchanges = list.slice(0, MAX_EXCHANGES);
-  }
-
-  async _send(rawText, opts = {}) {
-    if (this._busy) return;
-    const text = String(rawText ?? "").trim();
-    if (!text) return;
-
-    const reqId = ++this._reqSeq;
-    const retryId = opts.retryId || null;
-    const payload = { text };
-    const who = this._hass && this._hass.user && typeof this._hass.user.name === "string"
-      ? this._hass.user.name.trim()
-      : "";
-    if (who) payload.who = who;
-    if (this._conversationId) payload.conversation_id = this._conversationId;
-
-    this._busy = true;
-    this._elapsedSec = 0;
-    const startMs = Date.now();
-    this._syncBusy();
-
-    this._stopTimers();
-    this._tickTimer = setInterval(() => {
-      const byClock = Math.floor((Date.now() - startMs) / 1000);
-      this._elapsedSec = Math.max(this._elapsedSec + 1, byClock);
-      if (this._thinkingTextEl) {
-        this._thinkingTextEl.textContent = `Thinking… ${this._elapsedSec} s`;
-      }
-    }, 1000);
-
-    const timeoutPromise = new Promise((_, reject) => {
-      this._timeoutTimer = setTimeout(() => {
-        const err = new Error("Timed out");
-        err.isTimeout = true;
-        reject(err);
-      }, TIMEOUT_MS);
-    });
-
-    const scriptName = this._scriptName();
-    const callPromise = Promise.resolve().then(() => {
-      if (!this._hass || typeof this._hass.callService !== "function") {
-        throw new Error("Home Assistant service unavailable");
-      }
-      return this._hass.callService("script", scriptName, payload, undefined, false, true);
-    });
-    callPromise.catch(() => {});
-
-    try {
-      const res = await Promise.race([callPromise, timeoutPromise]);
-      if (reqId !== this._reqSeq) return;
-      const out = res && typeof res === "object" ? res.response : null;
-      if (!out || typeof out !== "object") {
-        this._recordExchange(text, "No response received", true, retryId);
-      } else if (out.ok === true) {
-        const reply = out.reply != null ? String(out.reply) : "";
-        const cid = typeof out.conversation_id === "string" ? out.conversation_id.trim() : "";
-        this._conversationId = cid;
-        this._recordExchange(text, reply, false, retryId);
-        if (this._inputEl) {
-          this._inputEl.value = "";
-          this._autoSize();
-        }
-      } else {
-        const errText = (out.reply != null && String(out.reply).trim())
-          ? String(out.reply)
-          : (out.error != null && String(out.error).trim())
-            ? String(out.error)
-            : "Request failed";
-        this._recordExchange(text, errText, true, retryId);
-      }
-    } catch (e) {
-      if (reqId !== this._reqSeq) return;
-      const errText = (e && e.message) ? String(e.message) : String(e || "Request failed");
-      this._recordExchange(text, errText, true, retryId);
-    } finally {
-      if (reqId === this._reqSeq) {
-        this._stopTimers();
-        this._busy = false;
-        this._syncBusy();
-        this._renderExchanges();
-      }
-    }
-  }
-
-  _clear() {
-    if (this._busy) return;
-    this._exchanges = [];
-    this._conversationId = "";
-    this._renderExchanges();
-    this._toast("Cleared");
-  }
+setConfig(config) {
+this._config = config || {};
+if (this._initialized) {
+this._syncConfig();
+this._syncClaudeLine();
 }
-
+}
+getCardSize() {
+const count = (this._exchanges && this._exchanges.length) || 0;
+return Math.max(2, 2 + count * 2);
+}
+_scriptName() {
+const raw = this._config && typeof this._config.script === "string"
+? this._config.script.trim()
+: "";
+return raw || DEFAULT_SCRIPT;
+}
+_examples() {
+if (this._config && Array.isArray(this._config.examples)) {
+return this._config.examples
+.map((x) => (typeof x === "string" ? x.trim() : ""))
+.filter(Boolean);
+}
+return DEFAULT_EXAMPLES.slice();
+}
+_forClaudeEntity() {
+if (this._config && "for_claude_entity" in this._config) {
+const raw = this._config.for_claude_entity;
+return typeof raw === "string" ? raw.trim() : "";
+}
+return DEFAULT_FOR_CLAUDE;
+}
+_placeholder() {
+const raw = this._config && typeof this._config.placeholder === "string"
+? this._config.placeholder.trim()
+: "";
+return raw || DEFAULT_PLACEHOLDER;
+}
+set hass(hass) {
+const first = !this._hass;
+this._hass = hass;
+if (first) {
+this._init();
+} else {
+this._syncClaudeLine();
+}
+}
+disconnectedCallback() {
+this._stopTimers();
+}
+_init() {
+this._initialized = true;
+this._busy = false;
+this._conversationId = "";
+this._exchanges = [];
+this._exSeq = 0;
+this._reqSeq = 0;
+this._elapsedSec = 0;
+this._tickTimer = null;
+this._timeoutTimer = null;
+this._lastClaudeText = null;
+if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+this.shadowRoot.innerHTML = `<style>${STYLE}</style>
+<ha-card>
+<div class="ask-row">
+<textarea class="ask-input" rows="1" aria-label="Ask a question"></textarea>
+<button class="send-btn" type="button">Send</button>
+</div>
+<div class="chips" hidden></div>
+<div class="claude-note" hidden></div>
+<div class="thinking" role="status" aria-live="polite" hidden>
+<span class="thinking-dot" aria-hidden="true"></span>
+<span class="thinking-text">Thinking… 0 s</span>
+</div>
+<div class="exchanges-wrap" hidden>
+<div class="exchanges-bar">
+<button class="clear-btn" type="button">Clear</button>
+</div>
+<div class="exchanges"></div>
+</div>
+</ha-card>`;
+this._inputEl = this.shadowRoot.querySelector(".ask-input");
+this._sendBtn = this.shadowRoot.querySelector(".send-btn");
+this._chipsEl = this.shadowRoot.querySelector(".chips");
+this._claudeEl = this.shadowRoot.querySelector(".claude-note");
+this._thinkingEl = this.shadowRoot.querySelector(".thinking");
+this._thinkingTextEl = this.shadowRoot.querySelector(".thinking-text");
+this._exWrapEl = this.shadowRoot.querySelector(".exchanges-wrap");
+this._exListEl = this.shadowRoot.querySelector(".exchanges");
+this._clearBtn = this.shadowRoot.querySelector(".clear-btn");
+this._inputEl.addEventListener("input", () => this._autoSize());
+this._inputEl.addEventListener("keydown", (e) => {
+if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+e.preventDefault();
+this._sendFromInput();
+}
+});
+this._sendBtn.addEventListener("click", () => this._sendFromInput());
+this._clearBtn.addEventListener("click", () => this._clear());
+this._chipsEl.addEventListener("click", (e) => {
+const btn = e.target && e.target.closest ? e.target.closest(".chip-btn") : null;
+if (!btn || btn.disabled || this._busy) return;
+const idx = Number(btn.dataset.chipIdx);
+const examples = this._examples();
+if (Number.isInteger(idx) && idx >= 0 && idx < examples.length) {
+this._send(examples[idx]);
+}
+});
+this._exListEl.addEventListener("click", (e) => {
+const btn = e.target && e.target.closest ? e.target.closest(".retry-btn") : null;
+if (!btn || btn.disabled || this._busy) return;
+const id = Number(btn.dataset.retryId);
+const ex = this._exchanges.find((x) => x.id === id);
+if (ex) {
+this._send(ex.question, { retryId: ex.id });
+}
+});
+this._syncConfig();
+this._syncClaudeLine();
+this._syncBusy();
+this._renderExchanges();
+}
+_toast(message) {
+this.dispatchEvent(
+new CustomEvent("hass-notification", {
+detail: { message, duration: 4000 },
+bubbles: true,
+composed: true,
+})
+);
+}
+_autoSize() {
+const el = this._inputEl;
+if (!el) return;
+el.style.height = "auto";
+if (el.scrollHeight > 0) {
+el.style.height = `${Math.min(el.scrollHeight, MAX_TEXTAREA_PX)}px`;
+} else {
+el.style.height = "";
+}
+}
+_syncConfig() {
+if (!this._initialized) return;
+this._inputEl.placeholder = this._placeholder();
+const examples = this._examples();
+if (!examples.length) {
+this._chipsEl.innerHTML = "";
+this._chipsEl.hidden = true;
+} else {
+this._chipsEl.innerHTML = examples
+.map((label, i) =>
+`<button class="chip-btn" type="button" data-chip-idx="${i}" ${this._busy ? "disabled" : ""}>${esc(label)}</button>`
+)
+.join("");
+this._chipsEl.hidden = false;
+}
+}
+_forClaudeCount() {
+const entity = this._forClaudeEntity();
+if (!entity || !this._hass || !this._hass.states) return 0;
+const st = this._hass.states[entity];
+if (!st || st.state === undefined || st.state === null) return 0;
+const raw = String(st.state).trim();
+if (!raw) return 0;
+const n = Number(raw);
+if (!Number.isFinite(n) || n <= 0) return 0;
+return Math.floor(n);
+}
+_syncClaudeLine() {
+if (!this._initialized) return;
+const n = this._forClaudeCount();
+const text = n > 0 ? `${n} saved for Claude` : "";
+if (text === this._lastClaudeText) return;
+this._lastClaudeText = text;
+if (text) {
+this._claudeEl.textContent = text;
+this._claudeEl.hidden = false;
+} else {
+this._claudeEl.textContent = "";
+this._claudeEl.hidden = true;
+}
+}
+_syncBusy() {
+if (!this._initialized) return;
+const busy = this._busy;
+this._inputEl.disabled = busy;
+this._sendBtn.disabled = busy;
+this._clearBtn.disabled = busy;
+this._chipsEl.querySelectorAll(".chip-btn").forEach((b) => { b.disabled = busy; });
+this._exListEl.querySelectorAll(".retry-btn").forEach((b) => { b.disabled = busy; });
+this._thinkingEl.hidden = !busy;
+if (busy) {
+this._thinkingTextEl.textContent = `Thinking… ${this._elapsedSec} s`;
+}
+}
+_renderExchanges() {
+if (!this._initialized) return;
+if (!this._exchanges.length) {
+this._exWrapEl.hidden = true;
+this._exListEl.innerHTML = "";
+return;
+}
+this._exWrapEl.hidden = false;
+this._exListEl.innerHTML = this._exchanges
+.map((ex) => {
+const cls = ex.error ? "exchange error" : "exchange";
+const retryHtml = ex.error
+? `<div class="ex-actions"><button class="retry-btn" type="button" data-retry-id="${ex.id}" ${this._busy ? "disabled" : ""}>Try Again</button></div>`
+: "";
+return `<div class="${cls}"><div class="ex-q">You: ${esc(ex.question)}</div><div class="ex-a">${esc(ex.reply)}</div>${retryHtml}</div>`;
+})
+.join("");
+}
+_stopTimers() {
+if (this._tickTimer) {
+clearInterval(this._tickTimer);
+this._tickTimer = null;
+}
+if (this._timeoutTimer) {
+clearTimeout(this._timeoutTimer);
+this._timeoutTimer = null;
+}
+}
+_sendFromInput() {
+if (this._busy || !this._inputEl) return;
+const text = this._inputEl.value.trim();
+if (!text) {
+this._toast("Type a question first");
+return;
+}
+this._send(text);
+}
+_recordExchange(question, reply, error, retryId) {
+const list = retryId
+? this._exchanges.filter((x) => x.id !== retryId)
+: this._exchanges.slice();
+list.unshift({
+id: ++this._exSeq,
+question,
+reply,
+error: !!error,
+});
+this._exchanges = list.slice(0, MAX_EXCHANGES);
+}
+async _send(rawText, opts = {}) {
+if (this._busy) return;
+const text = String(rawText ?? "").trim();
+if (!text) return;
+const reqId = ++this._reqSeq;
+const retryId = opts.retryId || null;
+const payload = { text };
+const who = this._hass && this._hass.user && typeof this._hass.user.name === "string"
+? this._hass.user.name.trim()
+: "";
+if (who) payload.who = who;
+if (this._conversationId) payload.conversation_id = this._conversationId;
+this._busy = true;
+this._elapsedSec = 0;
+const startMs = Date.now();
+this._syncBusy();
+this._stopTimers();
+this._tickTimer = setInterval(() => {
+const byClock = Math.floor((Date.now() - startMs) / 1000);
+this._elapsedSec = Math.max(this._elapsedSec + 1, byClock);
+if (this._thinkingTextEl) {
+this._thinkingTextEl.textContent = `Thinking… ${this._elapsedSec} s`;
+}
+}, 1000);
+const timeoutPromise = new Promise((_, reject) => {
+this._timeoutTimer = setTimeout(() => {
+const err = new Error("Timed out");
+err.isTimeout = true;
+reject(err);
+}, TIMEOUT_MS);
+});
+const scriptName = this._scriptName();
+const callPromise = Promise.resolve().then(() => {
+if (!this._hass || typeof this._hass.callService !== "function") {
+throw new Error("Home Assistant service unavailable");
+}
+return this._hass.callService("script", scriptName, payload, undefined, false, true);
+});
+callPromise.catch(() => {});
+try {
+const res = await Promise.race([callPromise, timeoutPromise]);
+if (reqId !== this._reqSeq) return;
+const out = res && typeof res === "object" ? res.response : null;
+if (!out || typeof out !== "object") {
+this._recordExchange(text, "No response received", true, retryId);
+} else if (out.ok === true) {
+const reply = out.reply != null ? String(out.reply) : "";
+const cid = typeof out.conversation_id === "string" ? out.conversation_id.trim() : "";
+this._conversationId = cid;
+this._recordExchange(text, reply, false, retryId);
+if (this._inputEl) {
+this._inputEl.value = "";
+this._autoSize();
+}
+} else {
+const errText = (out.reply != null && String(out.reply).trim())
+? String(out.reply)
+: (out.error != null && String(out.error).trim())
+? String(out.error)
+: "Request failed";
+this._recordExchange(text, errText, true, retryId);
+}
+} catch (e) {
+if (reqId !== this._reqSeq) return;
+const errText = (e && e.message) ? String(e.message) : String(e || "Request failed");
+this._recordExchange(text, errText, true, retryId);
+} finally {
+if (reqId === this._reqSeq) {
+this._stopTimers();
+this._busy = false;
+this._syncBusy();
+this._renderExchanges();
+}
+}
+}
+_clear() {
+if (this._busy) return;
+this._exchanges = [];
+this._conversationId = "";
+this._renderExchanges();
+this._toast("Cleared");
+}
+}
 const STYLE = `
 :host {
-  display: block;
-  box-sizing: border-box;
+display: block;
+box-sizing: border-box;
 }
 ha-card {
-  display: block;
-  background: var(--ha-card-background, var(--card-background-color, #fff));
-  color: var(--primary-text-color, #212121);
-  border-radius: var(--ha-card-border-radius, 12px);
-  padding: 12px 14px;
-  box-sizing: border-box;
+display: block;
+background: var(--ha-card-background, var(--card-background-color, #fff));
+color: var(--primary-text-color, #212121);
+border-radius: var(--ha-card-border-radius, 12px);
+padding: 12px 14px;
+box-sizing: border-box;
 }
 .ask-row {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
+display: flex;
+align-items: flex-end;
+gap: 8px;
 }
 .ask-input {
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 44px;
-  max-height: 112px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
-  background: var(--secondary-background-color, #f5f5f5);
-  color: var(--primary-text-color, #212121);
-  font: inherit;
-  font-size: 0.95em;
-  line-height: 1.4;
-  resize: none;
-  overflow-y: auto;
-  box-sizing: border-box;
+flex: 1 1 auto;
+min-width: 0;
+min-height: 44px;
+max-height: 112px;
+padding: 10px 12px;
+border-radius: 10px;
+border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
+background: var(--secondary-background-color, #f5f5f5);
+color: var(--primary-text-color, #212121);
+font: inherit;
+font-size: 0.95em;
+line-height: 1.4;
+resize: none;
+overflow-y: auto;
+box-sizing: border-box;
 }
 .ask-input::placeholder {
-  color: var(--secondary-text-color, #727272);
+color: var(--secondary-text-color, #727272);
 }
 .ask-input:focus {
-  outline: none;
-  border-color: var(--primary-color, #03a9f4);
+outline: none;
+border-color: var(--primary-color, #03a9f4);
 }
 .ask-input:disabled {
-  opacity: 0.6;
+opacity: 0.6;
 }
 .send-btn {
-  flex: 0 0 auto;
-  min-height: 44px;
-  min-width: 44px;
-  padding: 10px 16px;
-  border-radius: 10px;
-  border: 1px solid var(--primary-color, #03a9f4);
-  background: var(--primary-color, #03a9f4);
-  color: var(--text-primary-color, #fff);
-  font: inherit;
-  font-size: 0.92em;
-  font-weight: 600;
-  cursor: pointer;
-  box-sizing: border-box;
-  touch-action: manipulation;
+flex: 0 0 auto;
+min-height: 44px;
+min-width: 44px;
+padding: 10px 16px;
+border-radius: 10px;
+border: 1px solid var(--primary-color, #03a9f4);
+background: var(--primary-color, #03a9f4);
+color: var(--text-primary-color, #fff);
+font: inherit;
+font-size: 0.92em;
+font-weight: 600;
+cursor: pointer;
+box-sizing: border-box;
+touch-action: manipulation;
 }
 .send-btn:focus-visible,
 .chip-btn:focus-visible,
 .clear-btn:focus-visible,
 .retry-btn:focus-visible {
-  outline: 2px solid var(--primary-color, #03a9f4);
-  outline-offset: 2px;
+outline: 2px solid var(--primary-color, #03a9f4);
+outline-offset: 2px;
 }
 .send-btn:disabled {
-  opacity: 0.5;
-  cursor: default;
+opacity: 0.5;
+cursor: default;
 }
 .chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
+display: flex;
+flex-wrap: wrap;
+gap: 6px;
+margin-top: 8px;
 }
 .chips[hidden] {
-  display: none;
+display: none;
 }
 .chip-btn {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 8px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
-  background: var(--secondary-background-color, #f5f5f5);
-  color: var(--primary-text-color, #212121);
-  font: inherit;
-  font-size: 0.86em;
-  font-weight: 500;
-  line-height: 1.25;
-  cursor: pointer;
-  box-sizing: border-box;
-  touch-action: manipulation;
-  transition: border-color 0.15s ease;
+display: inline-flex;
+align-items: center;
+min-height: 44px;
+padding: 8px 12px;
+border-radius: 999px;
+border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
+background: var(--secondary-background-color, #f5f5f5);
+color: var(--primary-text-color, #212121);
+font: inherit;
+font-size: 0.86em;
+font-weight: 500;
+line-height: 1.25;
+cursor: pointer;
+box-sizing: border-box;
+touch-action: manipulation;
+transition: border-color 0.15s ease;
 }
 .chip-btn:hover:not(:disabled) {
-  border-color: var(--primary-color, #03a9f4);
+border-color: var(--primary-color, #03a9f4);
 }
 .chip-btn:disabled {
-  opacity: 0.5;
-  cursor: default;
+opacity: 0.5;
+cursor: default;
 }
 .claude-note {
-  margin-top: 8px;
-  font-size: 0.82em;
-  color: var(--secondary-text-color, #727272);
-  line-height: 1.3;
+margin-top: 8px;
+font-size: 0.82em;
+color: var(--secondary-text-color, #727272);
+line-height: 1.3;
 }
 .claude-note[hidden] {
-  display: none;
+display: none;
 }
 .thinking {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 10px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
-  background: var(--secondary-background-color, #f5f5f5);
-  color: var(--secondary-text-color, #727272);
-  font-size: 0.9em;
+display: flex;
+align-items: center;
+gap: 8px;
+margin-top: 10px;
+padding: 10px 12px;
+border-radius: 10px;
+border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
+background: var(--secondary-background-color, #f5f5f5);
+color: var(--secondary-text-color, #727272);
+font-size: 0.9em;
 }
 .thinking[hidden] {
-  display: none;
+display: none;
 }
 .thinking-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--primary-color, #03a9f4);
-  flex: 0 0 auto;
-  animation: ask-pulse 1.2s ease-in-out infinite;
+width: 8px;
+height: 8px;
+border-radius: 50%;
+background: var(--primary-color, #03a9f4);
+flex: 0 0 auto;
+animation: ask-pulse 1.2s ease-in-out infinite;
 }
 @keyframes ask-pulse {
-  0%, 100% { opacity: 0.3; transform: scale(0.85); }
-  50% { opacity: 1; transform: scale(1.1); }
+0%, 100% { opacity: 0.3; transform: scale(0.85); }
+50% { opacity: 1; transform: scale(1.1); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .thinking-dot { animation: none; opacity: 0.8; }
+.thinking-dot { animation: none; opacity: 0.8; }
 }
 .exchanges-wrap {
-  margin-top: 10px;
-  border-top: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
-  padding-top: 4px;
+margin-top: 10px;
+border-top: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
+padding-top: 4px;
 }
 .exchanges-wrap[hidden] {
-  display: none;
+display: none;
 }
 .exchanges-bar {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 4px;
+display: flex;
+justify-content: flex-end;
+margin-bottom: 4px;
 }
 .clear-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  min-width: 44px;
-  padding: 8px 10px;
-  border: none;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--secondary-text-color, #727272);
-  font: inherit;
-  font-size: 0.84em;
-  font-weight: 600;
-  cursor: pointer;
-  box-sizing: border-box;
-  touch-action: manipulation;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+min-height: 44px;
+min-width: 44px;
+padding: 8px 10px;
+border: none;
+border-radius: 8px;
+background: transparent;
+color: var(--secondary-text-color, #727272);
+font: inherit;
+font-size: 0.84em;
+font-weight: 600;
+cursor: pointer;
+box-sizing: border-box;
+touch-action: manipulation;
 }
 .clear-btn:hover:not(:disabled) {
-  color: var(--primary-color, #03a9f4);
+color: var(--primary-color, #03a9f4);
 }
 .clear-btn:disabled {
-  opacity: 0.5;
-  cursor: default;
+opacity: 0.5;
+cursor: default;
 }
 .exchanges {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+display: flex;
+flex-direction: column;
+gap: 8px;
 }
 .exchange {
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
-  background: var(--secondary-background-color, #f5f5f5);
+padding: 10px 12px;
+border-radius: 10px;
+border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
+background: var(--secondary-background-color, #f5f5f5);
 }
 .exchange.error {
-  border-color: var(--error-color, #db4437);
+border-color: var(--error-color, #db4437);
 }
 .ex-q {
-  font-size: 0.85em;
-  color: var(--secondary-text-color, #727272);
-  margin-bottom: 4px;
-  word-break: break-word;
+font-size: 0.85em;
+color: var(--secondary-text-color, #727272);
+margin-bottom: 4px;
+word-break: break-word;
 }
 .ex-a {
-  font-size: 0.94em;
-  line-height: 1.45;
-  color: var(--primary-text-color, #212121);
-  white-space: pre-wrap;
-  word-break: break-word;
+font-size: 0.94em;
+line-height: 1.45;
+color: var(--primary-text-color, #212121);
+white-space: pre-wrap;
+word-break: break-word;
 }
 .exchange.error .ex-a {
-  color: var(--error-color, #db4437);
+color: var(--error-color, #db4437);
 }
 .ex-actions {
-  margin-top: 8px;
+margin-top: 8px;
 }
 .retry-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  min-width: 44px;
-  padding: 8px 14px;
-  border-radius: 8px;
-  border: 1px solid var(--error-color, #db4437);
-  background: var(--ha-card-background, var(--card-background-color, #fff));
-  color: var(--error-color, #db4437);
-  font: inherit;
-  font-size: 0.86em;
-  font-weight: 600;
-  cursor: pointer;
-  box-sizing: border-box;
-  touch-action: manipulation;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+min-height: 44px;
+min-width: 44px;
+padding: 8px 14px;
+border-radius: 8px;
+border: 1px solid var(--error-color, #db4437);
+background: var(--ha-card-background, var(--card-background-color, #fff));
+color: var(--error-color, #db4437);
+font: inherit;
+font-size: 0.86em;
+font-weight: 600;
+cursor: pointer;
+box-sizing: border-box;
+touch-action: manipulation;
 }
 .retry-btn:disabled {
-  opacity: 0.5;
-  cursor: default;
+opacity: 0.5;
+cursor: default;
 }
 `;
-
 if (!customElements.get("ask-box-card")) customElements.define("ask-box-card", AskBoxCard);
 window.customCards = window.customCards || [];
 window.customCards.push({
-  type: "ask-box-card",
-  name: "Ask Box",
-  description: "Ask questions via a Home Assistant script and view recent replies",
+type: "ask-box-card",
+name: "Ask Box",
+description: "Ask questions via a Home Assistant script and view recent replies",
 });
 })();
 
-// Wildlife Log card for Home Assistant: wildlife sightings logged from cameras.
-// Self-contained custom card reading a local_todo list via todo/item/list.
 (() => {
 const DEFAULT_ENTITY = "todo.wildlife_log";
 const DAY_MS = 86400000;
 const DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS_SHORT = [
-  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+"Jan", "Feb", "Mar", "Apr", "May", "Jun",
+"Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
 const TOD_BUCKETS = ["Night", "Morning", "Midday", "Afternoon", "Evening"];
-
 const esc = (s) =>
-  String(s ?? "").replace(/[&<>"']/g, (c) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  }[c]));
+String(s ?? "").replace(/[&<>"']/g, (c) => ({
+"&": "&amp;",
+"<": "&lt;",
+">": "&gt;",
+'"': "&quot;",
+"'": "&#39;",
+}[c]));
 const photoSrc = (url) => window.harPrivatePhotos.attr(url, esc);
-
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-
 const titleCase = (s) =>
-  String(s ?? "")
-    .trim()
-    .replace(/(^|[\s\-/])([a-z])/g, (_, sep, ch) => sep + ch.toUpperCase());
-
+String(s ?? "")
+.trim()
+.replace(/(^|[\s\-/])([a-z])/g, (_, sep, ch) => sep + ch.toUpperCase());
 const imgSrc = (img) => {
-  const clean = String(img ?? "").trim().replace(/^\/+/, "");
-  return clean ? `/local/cam_look/${clean}` : "";
+const clean = String(img ?? "").trim().replace(/^\/+/, "");
+return clean ? `/local/cam_look/${clean}` : "";
 };
-
 const dayDiff = (fromDate, toDate) => {
-  const a = Date.UTC(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
-  const b = Date.UTC(toDate.getFullYear(), toDate.getMonth(), toDate.getDate());
-  return Math.round((b - a) / DAY_MS);
+const a = Date.UTC(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
+const b = Date.UTC(toDate.getFullYear(), toDate.getMonth(), toDate.getDate());
+return Math.round((b - a) / DAY_MS);
 };
-
 const formatTime = (d) => {
-  const h24 = d.getHours();
-  const m = d.getMinutes();
-  const ampm = h24 >= 12 ? "PM" : "AM";
-  const h12 = h24 % 12 || 12;
-  return `${h12}:${String(m).padStart(2, "0")} ${ampm}`;
+const h24 = d.getHours();
+const m = d.getMinutes();
+const ampm = h24 >= 12 ? "PM" : "AM";
+const h12 = h24 % 12 || 12;
+return `${h12}:${String(m).padStart(2, "0")} ${ampm}`;
 };
-
 const formatMonDay = (tSec) => {
-  const d = new Date(tSec * 1000);
-  return `${MONTHS_SHORT[d.getMonth()]} ${d.getDate()}`;
+const d = new Date(tSec * 1000);
+return `${MONTHS_SHORT[d.getMonth()]} ${d.getDate()}`;
 };
-
 const formatRelDateTime = (tSec, nowDate) => {
-  const d = new Date(tSec * 1000);
-  const diff = dayDiff(d, nowDate);
-  const timeStr = formatTime(d);
-  if (diff === 0) return `Today ${timeStr}`;
-  if (diff === 1) return `Yesterday ${timeStr}`;
-  return `${DAYS_SHORT[d.getDay()]} ${MONTHS_SHORT[d.getMonth()]} ${d.getDate()} ${timeStr}`;
+const d = new Date(tSec * 1000);
+const diff = dayDiff(d, nowDate);
+const timeStr = formatTime(d);
+if (diff === 0) return `Today ${timeStr}`;
+if (diff === 1) return `Yesterday ${timeStr}`;
+return `${DAYS_SHORT[d.getDay()]} ${MONTHS_SHORT[d.getMonth()]} ${d.getDate()} ${timeStr}`;
 };
-
 const todBucket = (tSec) => {
-  const h = new Date(tSec * 1000).getHours();
-  if (h >= 5 && h < 11) return "Morning";
-  if (h >= 11 && h < 15) return "Midday";
-  if (h >= 15 && h < 18) return "Afternoon";
-  if (h >= 18 && h < 21) return "Evening";
-  return "Night";
+const h = new Date(tSec * 1000).getHours();
+if (h >= 5 && h < 11) return "Morning";
+if (h >= 11 && h < 15) return "Midday";
+if (h >= 15 && h < 18) return "Afternoon";
+if (h >= 18 && h < 21) return "Evening";
+return "Night";
 };
-
 const parseSightings = (res) => {
-  const items = res && Array.isArray(res.items) ? res.items : [];
-  const out = [];
-  for (const it of items) {
-    if (!it || typeof it.description !== "string" || !it.description.trim()) continue;
-    let d;
-    try {
-      d = JSON.parse(it.description);
-    } catch {
-      continue;
-    }
-    if (!d || typeof d !== "object" || Array.isArray(d)) continue;
-    if (d.t === undefined || d.t === null || d.t === "") continue;
-    const t = Number(d.t);
-    if (!Number.isFinite(t)) continue;
-    if (typeof d.sp !== "string") continue;
-    const sp = d.sp.trim().toLowerCase();
-    if (!sp) continue;
-    const rawN = Number(d.n);
-    const n = Number.isFinite(rawN) && rawN >= 1 ? Math.round(rawN) : 1;
-    const cam = typeof d.cam === "string" ? d.cam.trim() : "";
-    const cap = typeof d.cap === "string" ? d.cap.trim() : "";
-    const img = typeof d.img === "string" ? d.img.trim() : "";
-    const concern = Boolean(d.concern);
-    out.push({
-      t,
-      sp,
-      title: titleCase(sp),
-      n,
-      cam,
-      cap,
-      img,
-      concern,
-      tod: todBucket(t),
-      idx: 0,
-    });
-  }
-  out.sort((a, b) => b.t - a.t);
-  for (let i = 0; i < out.length; i++) out[i].idx = i;
-  return out;
-};
-
-const summarizeSpecies = (sightings) => {
-  const bySp = new Map();
-  for (const s of sightings) {
-    let g = bySp.get(s.sp);
-    if (!g) {
-      g = {
-        sp: s.sp,
-        title: s.title,
-        count: 0,
-        animals: 0,
-        latestT: s.t,
-        firstT: s.t,
-        todCounts: new Map(),
-        camCounts: new Map(),
-        rows: [],
-      };
-      bySp.set(s.sp, g);
-    }
-    g.count += 1;
-    g.animals += s.n;
-    if (s.t > g.latestT) g.latestT = s.t;
-    if (s.t < g.firstT) g.firstT = s.t;
-    g.rows.push(s);
-
-    const td = g.todCounts.get(s.tod);
-    if (!td) {
-      g.todCounts.set(s.tod, { name: s.tod, count: 1, latestT: s.t });
-    } else {
-      td.count += 1;
-      if (s.t > td.latestT) td.latestT = s.t;
-    }
-
-    if (s.cam) {
-      const cm = g.camCounts.get(s.cam);
-      if (!cm) {
-        g.camCounts.set(s.cam, { name: s.cam, count: 1, latestT: s.t });
-      } else {
-        cm.count += 1;
-        if (s.t > cm.latestT) cm.latestT = s.t;
-      }
-    }
-  }
-
-  const pickTop = (map) => {
-    let best = null;
-    for (const entry of map.values()) {
-      if (
-        !best ||
-        entry.count > best.count ||
-        (entry.count === best.count && entry.latestT > best.latestT)
-      ) {
-        best = entry;
-      }
-    }
-    return best ? best.name : "";
-  };
-
-  const list = [];
-  for (const g of bySp.values()) {
-    g.topTod = pickTop(g.todCounts);
-    g.topCam = pickTop(g.camCounts);
-    list.push(g);
-  }
-  list.sort((a, b) => (b.count - a.count) || (b.latestT - a.latestT) || a.sp.localeCompare(b.sp));
-  return list;
-};
-
-class WildlifeLogCard extends HTMLElement {
-  constructor() {
-    super();
-    this._config = {};
-    this._entity = DEFAULT_ENTITY;
-    this._hass = null;
-    this._fetched = false;
-    this._entityState = undefined;
-    this._state = "idle";
-    this._sightings = [];
-    this._reqId = 0;
-    this._visibleCount = 10;
-    this._openSpecies = null;
-    this._openPhotoIdx = null;
-    this._didAutoOpen = false;
-    this._failedImgs = new Set();
-    this._toastMsg = "";
-    this._toastErr = false;
-    this._toastTimer = null;
-    this._onWinKey = (e) => {
-      if (e.key === "Escape" && (this._openPhotoIdx !== null || this._openSpecies)) {
-        e.preventDefault();
-        this._closeModal();
-      }
-    };
-  }
-
-  disconnectedCallback() {
-    window.removeEventListener("keydown", this._onWinKey);
-    if (this._toastTimer) {
-      clearTimeout(this._toastTimer);
-      this._toastTimer = null;
-    }
-  }
-
-  static getStubConfig() {
-    return { entity: DEFAULT_ENTITY };
-  }
-
-  setConfig(config) {
-    this._config = config || {};
-    const nextEntity =
-      (this._config.entity && String(this._config.entity).trim()) || DEFAULT_ENTITY;
-    const entityChanged = nextEntity !== this._entity;
-    this._entity = nextEntity;
-    if (entityChanged) {
-      this._fetched = false;
-      this._entityState = undefined;
-      this._didAutoOpen = false;
-    }
-    if (this._hass) {
-      if (!this._fetched) {
-        this._fetch();
-      } else {
-        this._render();
-      }
-    }
-  }
-
-  getCardSize() {
-    return 8;
-  }
-
-  _ensureShadow() {
-    if (this.shadowRoot) return;
-    this.attachShadow({ mode: "open" });
-    window.harPrivatePhotos.watch(this.shadowRoot, () => this._hass);
-
-    this.shadowRoot.addEventListener(
-      "error",
-      (e) => {
-        const t = e.target;
-        if (!t || t.tagName !== "IMG") return;
-        const key = t.getAttribute("data-img-key");
-        if (key) this._failedImgs.add(key);
-        const box = t.closest && t.closest(".thumb");
-        if (box) {
-          box.innerHTML = `<span class="thumb-ph" aria-hidden="true">🐾</span>`;
-        }
-      },
-      true
-    );
-
-    this.shadowRoot.addEventListener("click", (e) => {
-      const t = e.target;
-      if (!t || typeof t.closest !== "function") return;
-      if (t.classList.contains("modal-bg") || t.closest("[data-close]")) {
-        this._closeModal();
-        return;
-      }
-      if (t.closest("[data-show-more]")) {
-        this._visibleCount += 20;
-        this._render();
-        return;
-      }
-      const photoRow = t.closest("[data-photo-idx]");
-      if (photoRow) {
-        const idx = Number(photoRow.getAttribute("data-photo-idx"));
-        if (Number.isInteger(idx) && this._sightings[idx] && this._sightings[idx].img) {
-          this._openPhoto(idx);
-        }
-        return;
-      }
-      const spRow = t.closest("[data-sp]");
-      if (spRow) {
-        const sp = spRow.getAttribute("data-sp");
-        if (sp) this._openSpeciesModal(sp);
-      }
-    });
-
-    this.shadowRoot.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && (this._openPhotoIdx !== null || this._openSpecies)) {
-        e.preventDefault();
-        this._closeModal();
-        return;
-      }
-      if (e.key !== "Enter" && e.key !== " ") return;
-      const t = e.target;
-      if (!t || typeof t.closest !== "function") return;
-      const photoRow = t.closest("[data-photo-idx]");
-      if (photoRow) {
-        e.preventDefault();
-        const idx = Number(photoRow.getAttribute("data-photo-idx"));
-        if (Number.isInteger(idx) && this._sightings[idx] && this._sightings[idx].img) {
-          this._openPhoto(idx);
-        }
-        return;
-      }
-      const spRow = t.closest("[data-sp]");
-      if (spRow) {
-        e.preventDefault();
-        const sp = spRow.getAttribute("data-sp");
-        if (sp) this._openSpeciesModal(sp);
-      }
-    });
-  }
-
-  _showToast(msg, isErr = false) {
-    this._toastMsg = String(msg || "");
-    this._toastErr = Boolean(isErr);
-    if (this._toastTimer) {
-      clearTimeout(this._toastTimer);
-      this._toastTimer = null;
-    }
-    const el = this.shadowRoot && this.shadowRoot.querySelector(".toast");
-    if (el) {
-      el.textContent = this._toastMsg;
-      el.classList.toggle("show", Boolean(this._toastMsg));
-      el.classList.toggle("err", this._toastErr);
-    }
-    if (this._toastMsg) {
-      this._toastTimer = setTimeout(() => {
-        this._toastTimer = null;
-        this._toastMsg = "";
-        this._toastErr = false;
-        const t = this.shadowRoot && this.shadowRoot.querySelector(".toast");
-        if (t) {
-          t.textContent = "";
-          t.classList.remove("show", "err");
-        }
-      }, 4000);
-    }
-  }
-
-  _currentEntityState() {
-    const st = this._hass && this._hass.states && this._hass.states[this._entity];
-    return st && st.state !== undefined && st.state !== null ? String(st.state) : "";
-  }
-
-  _syncKeyListener() {
-    window.removeEventListener("keydown", this._onWinKey);
-    if (this._openPhotoIdx !== null || this._openSpecies) {
-      window.addEventListener("keydown", this._onWinKey);
-    }
-  }
-
-  _openSpeciesModal(sp) {
-    this._openSpecies = String(sp || "").trim().toLowerCase();
-    this._openPhotoIdx = null;
-    this._syncKeyListener();
-    this._render();
-  }
-
-  _openPhoto(idx) {
-    this._openPhotoIdx = idx;
-    this._syncKeyListener();
-    this._render();
-  }
-
-  _closeModal() {
-    if (this._openPhotoIdx !== null) {
-      this._openPhotoIdx = null;
-      this._syncKeyListener();
-      this._render();
-      return;
-    }
-    if (this._openSpecies) {
-      this._openSpecies = null;
-      this._syncKeyListener();
-      this._render();
-    }
-  }
-
-  _fetch() {
-    const entState = this._currentEntityState();
-    this._fetched = true;
-    this._entityState = entState;
-    const reqId = ++this._reqId;
-    if (!this._hass || typeof this._hass.callWS !== "function") {
-      this._sightings = [];
-      this._state = "error";
-      this._render();
-      return;
-    }
-    this._state = "loading";
-    this._render();
-    let req;
-    try {
-      req = Promise.resolve(this._hass.callWS({ type: "todo/item/list", entity_id: this._entity }));
-    } catch (e) {
-      req = Promise.reject(e);
-    }
-    req
-      .then((res) => {
-        if (reqId !== this._reqId) return;
-        this._sightings = parseSightings(res);
-        this._state = "ready";
-        if (this._openPhotoIdx !== null && !this._sightings[this._openPhotoIdx]) {
-          this._openPhotoIdx = null;
-        }
-        if (!this._didAutoOpen && this._config && this._config.open) {
-          this._didAutoOpen = true;
-          const target = String(this._config.open).trim().toLowerCase();
-          if (target) {
-            this._openSpecies = target;
-            this._syncKeyListener();
-          }
-        }
-        this._render();
-      })
-      .catch(() => {
-        if (reqId !== this._reqId) return;
-        this._sightings = [];
-        this._state = "error";
-        this._render();
-      });
-  }
-
-  set hass(hass) {
-    this._hass = hass;
-    this._ensureShadow();
-    const curState = this._currentEntityState();
-    if (!this._fetched || curState !== this._entityState) {
-      this._fetch();
-    }
-  }
-
-  _renderSightingRow(s, nowDate) {
-    const url = s.img && !this._failedImgs.has(s.img) ? imgSrc(s.img) : "";
-    const thumbHtml = url
-      ? `<img class="thumb-img" ${photoSrc(url)} alt="${esc(s.title)}" loading="lazy" data-img-key="${esc(s.img)}" />`
-      : `<span class="thumb-ph" aria-hidden="true">🐾</span>`;
-    const headLabel =
-      `${s.concern ? "⚠️ " : ""}${s.n > 1 ? `${s.n} ` : ""}${s.title}`;
-    const when = formatRelDateTime(s.t, nowDate);
-    const meta = s.cam ? `${s.cam} · ${when}` : when;
-    const hasPhoto = Boolean(s.img);
-    const attrs = hasPhoto
-      ? ` role="button" tabindex="0" data-photo-idx="${s.idx}"`
-      : "";
-    return (
-      `<div class="s-row${hasPhoto ? " has-photo" : ""}${s.concern ? " concern" : ""}"${attrs}>` +
-      `<div class="thumb">${thumbHtml}</div>` +
-      `<div class="s-main">` +
-      `<div class="s-title">${esc(headLabel)}</div>` +
-      (s.cap ? `<div class="s-cap">${esc(s.cap)}</div>` : "") +
-      `<div class="s-meta num">${esc(meta)}</div>` +
-      `</div>` +
-      `</div>`
-    );
-  }
-
-  _renderModal(speciesList, nowDate) {
-    if (this._openPhotoIdx !== null) {
-      const s = this._sightings[this._openPhotoIdx];
-      if (!s) return "";
-      const headLabel =
-        `${s.concern ? "⚠️ " : ""}${s.n > 1 ? `${s.n} ` : ""}${s.title}`;
-      const when = formatRelDateTime(s.t, nowDate);
-      const meta = s.cam ? `${s.cam} · ${when}` : when;
-      const url = imgSrc(s.img);
-      return (
-        `<div class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="wl-modal-title">` +
-        `<div class="modal photo-modal">` +
-        `<div class="m-head">` +
-        `<div class="m-titles">` +
-        `<h3 id="wl-modal-title" class="m-title">${esc(headLabel)}</h3>` +
-        `</div>` +
-        `<button type="button" class="m-close" data-close aria-label="Close">✕</button>` +
-        `</div>` +
-        `<div class="m-body photo-body">` +
-        `<img class="photo-img" ${photoSrc(url)} alt="${esc(s.cap || s.title)}" />` +
-        (s.cap ? `<div class="photo-cap">${esc(s.cap)}</div>` : "") +
-        `<div class="photo-meta num">${esc(meta)}</div>` +
-        `</div>` +
-        `<div class="m-foot photo-foot">` +
-        `<button type="button" class="m-btn" data-close>Close</button>` +
-        `</div>` +
-        `</div>` +
-        `</div>`
-      );
-    }
-
-    if (this._openSpecies) {
-      const group = speciesList.find((g) => g.sp === this._openSpecies);
-      const title = group ? group.title : titleCase(this._openSpecies);
-      const subtitle = group
-        ? `${plural(group.count, "Sighting", "Sightings")} · ${plural(group.animals, "Animal", "Animals")} · First ${formatMonDay(group.firstT)}`
-        : "0 Sightings";
-      const bodyHtml = group && group.rows.length
-        ? `<div class="m-list">${group.rows.map((s) => this._renderSightingRow(s, nowDate)).join("")}</div>`
-        : `<div class="m-empty">No Sightings Logged Yet</div>`;
-      return (
-        `<div class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="wl-modal-title">` +
-        `<div class="modal species-modal">` +
-        `<div class="m-head">` +
-        `<div class="m-titles">` +
-        `<h3 id="wl-modal-title" class="m-title">${esc(title)}</h3>` +
-        `<div class="m-sub num">${esc(subtitle)}</div>` +
-        `</div>` +
-        `<button type="button" class="m-close" data-close aria-label="Close">✕</button>` +
-        `</div>` +
-        `<div class="m-body">${bodyHtml}</div>` +
-        `</div>` +
-        `</div>`
-      );
-    }
-
-    return "";
-  }
-
-  _render() {
-    if (!this.shadowRoot) return;
-    const toastHtml =
-      `<div class="toast${this._toastMsg ? " show" : ""}${this._toastErr ? " err" : ""}" role="status" aria-live="polite">${esc(this._toastMsg)}</div>`;
-
-    if (this._state === "loading" || this._state === "idle") {
-      this.shadowRoot.innerHTML =
-        `<style>${STYLE}</style>` +
-        `<div class="wrap">` +
-        `<div class="head"><h1 class="title">Wildlife Log</h1></div>` +
-        `<div class="empty">Loading…</div>` +
-        `</div>${toastHtml}`;
-      return;
-    }
-
-    if (this._state === "error") {
-      this.shadowRoot.innerHTML =
-        `<style>${STYLE}</style>` +
-        `<div class="wrap">` +
-        `<div class="head"><h1 class="title">Wildlife Log</h1></div>` +
-        `<div class="empty">Couldn't Load Wildlife Log</div>` +
-        `</div>${toastHtml}`;
-      return;
-    }
-
-    const sightings = this._sightings;
-    if (!sightings.length) {
-      this.shadowRoot.innerHTML =
-        `<style>${STYLE}</style>` +
-        `<div class="wrap">` +
-        `<div class="head"><h1 class="title">Wildlife Log</h1></div>` +
-        `<div class="empty">No Sightings Logged Yet</div>` +
-        `</div>${toastHtml}`;
-      return;
-    }
-
-    const nowDate = new Date(Date.now());
-    const speciesList = summarizeSpecies(sightings);
-    const earliestT = sightings[sightings.length - 1].t;
-    const statsLine =
-      `${plural(sightings.length, "Sighting", "Sightings")} · ` +
-      (this._config && this._config.embedded === true && speciesList.length < 2 ? "" : `${speciesList.length} Species · `) +
-      `Since ${formatMonDay(earliestT)}`;
-
-    const maxSpCount = speciesList[0].count || 1;
-    const speciesHtml = speciesList
-      .map((g) => {
-        const lastStr = `Last ${formatRelDateTime(g.latestT, nowDate)}`;
-        const line2 =
-          g.animals !== g.count
-            ? `${plural(g.animals, "Animal", "Animals")} · ${lastStr}`
-            : lastStr;
-        const line3 =
-          g.count >= 2
-            ? `Mostly ${g.topTod}${g.topCam ? ` · ${g.topCam}` : ""}`
-            : "";
-        const widthPct = Math.round((g.count / maxSpCount) * 1000) / 10;
-        return (
-          `<div class="sp-row" role="button" tabindex="0" data-sp="${esc(g.sp)}">` +
-          `<div class="sp-top">` +
-          `<div class="sp-name">${esc(g.title)}</div>` +
-          `<div class="sp-cnt num">${g.count}</div>` +
-          `<span class="chev" aria-hidden="true">›</span>` +
-          `</div>` +
-          `<div class="sp-meta num">${esc(line2)}</div>` +
-          (line3 ? `<div class="sp-sub">${esc(line3)}</div>` : "") +
-          `<div class="sp-track"><div class="sp-fill" style="width:${widthPct}%"></div></div>` +
-          `</div>`
-        );
-      })
-      .join("");
-
-    let todHtml = "";
-    if (sightings.length >= 3) {
-      const todCounts = {};
-      for (const b of TOD_BUCKETS) todCounts[b] = 0;
-      for (const s of sightings) todCounts[s.tod] = (todCounts[s.tod] || 0) + 1;
-      const maxTod = Math.max(1, ...TOD_BUCKETS.map((b) => todCounts[b]));
-      const colsHtml = TOD_BUCKETS.map((b) => {
-        const c = todCounts[b];
-        const pct = c > 0 ? Math.round((c / maxTod) * 100) : 0;
-        return (
-          `<div class="tod-col" data-tod="${esc(b)}">` +
-          `<div class="tod-cnt num">${c}</div>` +
-          `<div class="tod-bar-wrap"><div class="tod-bar${c > 0 ? " nz" : ""}" style="height:${pct}%"></div></div>` +
-          `<div class="tod-lbl">${esc(b)}</div>` +
-          `</div>`
-        );
-      }).join("");
-      todHtml =
-        `<section class="group" data-group="tod">` +
-        `<div class="ghead"><h2>By Time Of Day</h2></div>` +
-        `<div class="tod-card"><div class="tod-grid">${colsHtml}</div></div>` +
-        `</section>`;
-    }
-
-    const shown = sightings.slice(0, this._visibleCount);
-    const recentRowsHtml = shown.map((s) => this._renderSightingRow(s, nowDate)).join("");
-    const moreHtml =
-      sightings.length > this._visibleCount
-        ? `<button type="button" class="more-btn" data-show-more>Show More</button>`
-        : "";
-
-    const embedded = this._config && this._config.embedded === true;
-    const oneKind = embedded && speciesList.length < 2; // one species: the sighting row already says it all
-    const html =
-      `<div class="head${embedded ? " flat" : ""}">` +
-      `<h1 class="title">Wildlife Log</h1>` +
-      `<div class="stats num">${esc(statsLine)}</div>` +
-      `</div>` +
-      (oneKind ? "" : `<section class="group" data-group="species">` +
-      `<div class="ghead"><h2>By Species</h2></div>` +
-      `<div class="sp-list">${speciesHtml}</div>` +
-      `</section>`) +
-      todHtml +
-      `<section class="group" data-group="recent">` +
-      (oneKind ? "" : `<div class="ghead"><h2>Recent Sightings</h2></div>`) +
-      `<div class="s-list">${recentRowsHtml}</div>` +
-      moreHtml +
-      `</section>`;
-
-    this.shadowRoot.innerHTML =
-      `<style>${STYLE}</style>` +
-      `<div class="wrap">${html}</div>` +
-      `${this._renderModal(speciesList, nowDate)}${toastHtml}`;
-  }
+const items = res && Array.isArray(res.items) ? res.items : [];
+const out = [];
+for (const it of items) {
+if (!it || typeof it.description !== "string" || !it.description.trim()) continue;
+let d;
+try {
+d = JSON.parse(it.description);
+} catch {
+continue;
 }
-
+if (!d || typeof d !== "object" || Array.isArray(d)) continue;
+if (d.t === undefined || d.t === null || d.t === "") continue;
+const t = Number(d.t);
+if (!Number.isFinite(t)) continue;
+if (typeof d.sp !== "string") continue;
+const sp = d.sp.trim().toLowerCase();
+if (!sp) continue;
+const rawN = Number(d.n);
+const n = Number.isFinite(rawN) && rawN >= 1 ? Math.round(rawN) : 1;
+const cam = typeof d.cam === "string" ? d.cam.trim() : "";
+const cap = typeof d.cap === "string" ? d.cap.trim() : "";
+const img = typeof d.img === "string" ? d.img.trim() : "";
+const concern = Boolean(d.concern);
+out.push({
+t,
+sp,
+title: titleCase(sp),
+n,
+cam,
+cap,
+img,
+concern,
+tod: todBucket(t),
+idx: 0,
+});
+}
+out.sort((a, b) => b.t - a.t);
+for (let i = 0; i < out.length; i++) out[i].idx = i;
+return out;
+};
+const summarizeSpecies = (sightings) => {
+const bySp = new Map();
+for (const s of sightings) {
+let g = bySp.get(s.sp);
+if (!g) {
+g = {
+sp: s.sp,
+title: s.title,
+count: 0,
+animals: 0,
+latestT: s.t,
+firstT: s.t,
+todCounts: new Map(),
+camCounts: new Map(),
+rows: [],
+};
+bySp.set(s.sp, g);
+}
+g.count += 1;
+g.animals += s.n;
+if (s.t > g.latestT) g.latestT = s.t;
+if (s.t < g.firstT) g.firstT = s.t;
+g.rows.push(s);
+const td = g.todCounts.get(s.tod);
+if (!td) {
+g.todCounts.set(s.tod, { name: s.tod, count: 1, latestT: s.t });
+} else {
+td.count += 1;
+if (s.t > td.latestT) td.latestT = s.t;
+}
+if (s.cam) {
+const cm = g.camCounts.get(s.cam);
+if (!cm) {
+g.camCounts.set(s.cam, { name: s.cam, count: 1, latestT: s.t });
+} else {
+cm.count += 1;
+if (s.t > cm.latestT) cm.latestT = s.t;
+}
+}
+}
+const pickTop = (map) => {
+let best = null;
+for (const entry of map.values()) {
+if (
+!best ||
+entry.count > best.count ||
+(entry.count === best.count && entry.latestT > best.latestT)
+) {
+best = entry;
+}
+}
+return best ? best.name : "";
+};
+const list = [];
+for (const g of bySp.values()) {
+g.topTod = pickTop(g.todCounts);
+g.topCam = pickTop(g.camCounts);
+list.push(g);
+}
+list.sort((a, b) => (b.count - a.count) || (b.latestT - a.latestT) || a.sp.localeCompare(b.sp));
+return list;
+};
+class WildlifeLogCard extends HTMLElement {
+constructor() {
+super();
+this._config = {};
+this._entity = DEFAULT_ENTITY;
+this._hass = null;
+this._fetched = false;
+this._entityState = undefined;
+this._state = "idle";
+this._sightings = [];
+this._reqId = 0;
+this._visibleCount = 10;
+this._openSpecies = null;
+this._openPhotoIdx = null;
+this._didAutoOpen = false;
+this._failedImgs = new Set();
+this._toastMsg = "";
+this._toastErr = false;
+this._toastTimer = null;
+this._onWinKey = (e) => {
+if (e.key === "Escape" && (this._openPhotoIdx !== null || this._openSpecies)) {
+e.preventDefault();
+this._closeModal();
+}
+};
+}
+disconnectedCallback() {
+window.removeEventListener("keydown", this._onWinKey);
+if (this._toastTimer) {
+clearTimeout(this._toastTimer);
+this._toastTimer = null;
+}
+}
+static getStubConfig() {
+return { entity: DEFAULT_ENTITY };
+}
+setConfig(config) {
+this._config = config || {};
+const nextEntity =
+(this._config.entity && String(this._config.entity).trim()) || DEFAULT_ENTITY;
+const entityChanged = nextEntity !== this._entity;
+this._entity = nextEntity;
+if (entityChanged) {
+this._fetched = false;
+this._entityState = undefined;
+this._didAutoOpen = false;
+}
+if (this._hass) {
+if (!this._fetched) {
+this._fetch();
+} else {
+this._render();
+}
+}
+}
+getCardSize() {
+return 8;
+}
+_ensureShadow() {
+if (this.shadowRoot) return;
+this.attachShadow({ mode: "open" });
+window.harPrivatePhotos.watch(this.shadowRoot, () => this._hass);
+this.shadowRoot.addEventListener(
+"error",
+(e) => {
+const t = e.target;
+if (!t || t.tagName !== "IMG") return;
+const key = t.getAttribute("data-img-key");
+if (key) this._failedImgs.add(key);
+const box = t.closest && t.closest(".thumb");
+if (box) {
+box.innerHTML = `<span class="thumb-ph" aria-hidden="true">🐾</span>`;
+}
+},
+true
+);
+this.shadowRoot.addEventListener("click", (e) => {
+const t = e.target;
+if (!t || typeof t.closest !== "function") return;
+if (t.classList.contains("modal-bg") || t.closest("[data-close]")) {
+this._closeModal();
+return;
+}
+if (t.closest("[data-show-more]")) {
+this._visibleCount += 20;
+this._render();
+return;
+}
+const photoRow = t.closest("[data-photo-idx]");
+if (photoRow) {
+const idx = Number(photoRow.getAttribute("data-photo-idx"));
+if (Number.isInteger(idx) && this._sightings[idx] && this._sightings[idx].img) {
+this._openPhoto(idx);
+}
+return;
+}
+const spRow = t.closest("[data-sp]");
+if (spRow) {
+const sp = spRow.getAttribute("data-sp");
+if (sp) this._openSpeciesModal(sp);
+}
+});
+this.shadowRoot.addEventListener("keydown", (e) => {
+if (e.key === "Escape" && (this._openPhotoIdx !== null || this._openSpecies)) {
+e.preventDefault();
+this._closeModal();
+return;
+}
+if (e.key !== "Enter" && e.key !== " ") return;
+const t = e.target;
+if (!t || typeof t.closest !== "function") return;
+const photoRow = t.closest("[data-photo-idx]");
+if (photoRow) {
+e.preventDefault();
+const idx = Number(photoRow.getAttribute("data-photo-idx"));
+if (Number.isInteger(idx) && this._sightings[idx] && this._sightings[idx].img) {
+this._openPhoto(idx);
+}
+return;
+}
+const spRow = t.closest("[data-sp]");
+if (spRow) {
+e.preventDefault();
+const sp = spRow.getAttribute("data-sp");
+if (sp) this._openSpeciesModal(sp);
+}
+});
+}
+_showToast(msg, isErr = false) {
+this._toastMsg = String(msg || "");
+this._toastErr = Boolean(isErr);
+if (this._toastTimer) {
+clearTimeout(this._toastTimer);
+this._toastTimer = null;
+}
+const el = this.shadowRoot && this.shadowRoot.querySelector(".toast");
+if (el) {
+el.textContent = this._toastMsg;
+el.classList.toggle("show", Boolean(this._toastMsg));
+el.classList.toggle("err", this._toastErr);
+}
+if (this._toastMsg) {
+this._toastTimer = setTimeout(() => {
+this._toastTimer = null;
+this._toastMsg = "";
+this._toastErr = false;
+const t = this.shadowRoot && this.shadowRoot.querySelector(".toast");
+if (t) {
+t.textContent = "";
+t.classList.remove("show", "err");
+}
+}, 4000);
+}
+}
+_currentEntityState() {
+const st = this._hass && this._hass.states && this._hass.states[this._entity];
+return st && st.state !== undefined && st.state !== null ? String(st.state) : "";
+}
+_syncKeyListener() {
+window.removeEventListener("keydown", this._onWinKey);
+if (this._openPhotoIdx !== null || this._openSpecies) {
+window.addEventListener("keydown", this._onWinKey);
+}
+}
+_openSpeciesModal(sp) {
+this._openSpecies = String(sp || "").trim().toLowerCase();
+this._openPhotoIdx = null;
+this._syncKeyListener();
+this._render();
+}
+_openPhoto(idx) {
+this._openPhotoIdx = idx;
+this._syncKeyListener();
+this._render();
+}
+_closeModal() {
+if (this._openPhotoIdx !== null) {
+this._openPhotoIdx = null;
+this._syncKeyListener();
+this._render();
+return;
+}
+if (this._openSpecies) {
+this._openSpecies = null;
+this._syncKeyListener();
+this._render();
+}
+}
+_fetch() {
+const entState = this._currentEntityState();
+this._fetched = true;
+this._entityState = entState;
+const reqId = ++this._reqId;
+if (!this._hass || typeof this._hass.callWS !== "function") {
+this._sightings = [];
+this._state = "error";
+this._render();
+return;
+}
+this._state = "loading";
+this._render();
+let req;
+try {
+req = Promise.resolve(this._hass.callWS({ type: "todo/item/list", entity_id: this._entity }));
+} catch (e) {
+req = Promise.reject(e);
+}
+req
+.then((res) => {
+if (reqId !== this._reqId) return;
+this._sightings = parseSightings(res);
+this._state = "ready";
+if (this._openPhotoIdx !== null && !this._sightings[this._openPhotoIdx]) {
+this._openPhotoIdx = null;
+}
+if (!this._didAutoOpen && this._config && this._config.open) {
+this._didAutoOpen = true;
+const target = String(this._config.open).trim().toLowerCase();
+if (target) {
+this._openSpecies = target;
+this._syncKeyListener();
+}
+}
+this._render();
+})
+.catch(() => {
+if (reqId !== this._reqId) return;
+this._sightings = [];
+this._state = "error";
+this._render();
+});
+}
+set hass(hass) {
+this._hass = hass;
+this._ensureShadow();
+const curState = this._currentEntityState();
+if (!this._fetched || curState !== this._entityState) {
+this._fetch();
+}
+}
+_renderSightingRow(s, nowDate) {
+const url = s.img && !this._failedImgs.has(s.img) ? imgSrc(s.img) : "";
+const thumbHtml = url
+? `<img class="thumb-img" ${photoSrc(url)} alt="${esc(s.title)}" loading="lazy" data-img-key="${esc(s.img)}" />`
+: `<span class="thumb-ph" aria-hidden="true">🐾</span>`;
+const headLabel =
+`${s.concern ? "⚠️ " : ""}${s.n > 1 ? `${s.n} ` : ""}${s.title}`;
+const when = formatRelDateTime(s.t, nowDate);
+const meta = s.cam ? `${s.cam} · ${when}` : when;
+const hasPhoto = Boolean(s.img);
+const attrs = hasPhoto
+? ` role="button" tabindex="0" data-photo-idx="${s.idx}"`
+: "";
+return (
+`<div class="s-row${hasPhoto ? " has-photo" : ""}${s.concern ? " concern" : ""}"${attrs}>` +
+`<div class="thumb">${thumbHtml}</div>` +
+`<div class="s-main">` +
+`<div class="s-title">${esc(headLabel)}</div>` +
+(s.cap ? `<div class="s-cap">${esc(s.cap)}</div>` : "") +
+`<div class="s-meta num">${esc(meta)}</div>` +
+`</div>` +
+`</div>`
+);
+}
+_renderModal(speciesList, nowDate) {
+if (this._openPhotoIdx !== null) {
+const s = this._sightings[this._openPhotoIdx];
+if (!s) return "";
+const headLabel =
+`${s.concern ? "⚠️ " : ""}${s.n > 1 ? `${s.n} ` : ""}${s.title}`;
+const when = formatRelDateTime(s.t, nowDate);
+const meta = s.cam ? `${s.cam} · ${when}` : when;
+const url = imgSrc(s.img);
+return (
+`<div class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="wl-modal-title">` +
+`<div class="modal photo-modal">` +
+`<div class="m-head">` +
+`<div class="m-titles">` +
+`<h3 id="wl-modal-title" class="m-title">${esc(headLabel)}</h3>` +
+`</div>` +
+`<button type="button" class="m-close" data-close aria-label="Close">✕</button>` +
+`</div>` +
+`<div class="m-body photo-body">` +
+`<img class="photo-img" ${photoSrc(url)} alt="${esc(s.cap || s.title)}" />` +
+(s.cap ? `<div class="photo-cap">${esc(s.cap)}</div>` : "") +
+`<div class="photo-meta num">${esc(meta)}</div>` +
+`</div>` +
+`<div class="m-foot photo-foot">` +
+`<button type="button" class="m-btn" data-close>Close</button>` +
+`</div>` +
+`</div>` +
+`</div>`
+);
+}
+if (this._openSpecies) {
+const group = speciesList.find((g) => g.sp === this._openSpecies);
+const title = group ? group.title : titleCase(this._openSpecies);
+const subtitle = group
+? `${plural(group.count, "Sighting", "Sightings")} · ${plural(group.animals, "Animal", "Animals")} · First ${formatMonDay(group.firstT)}`
+: "0 Sightings";
+const bodyHtml = group && group.rows.length
+? `<div class="m-list">${group.rows.map((s) => this._renderSightingRow(s, nowDate)).join("")}</div>`
+: `<div class="m-empty">No Sightings Logged Yet</div>`;
+return (
+`<div class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="wl-modal-title">` +
+`<div class="modal species-modal">` +
+`<div class="m-head">` +
+`<div class="m-titles">` +
+`<h3 id="wl-modal-title" class="m-title">${esc(title)}</h3>` +
+`<div class="m-sub num">${esc(subtitle)}</div>` +
+`</div>` +
+`<button type="button" class="m-close" data-close aria-label="Close">✕</button>` +
+`</div>` +
+`<div class="m-body">${bodyHtml}</div>` +
+`</div>` +
+`</div>`
+);
+}
+return "";
+}
+_render() {
+if (!this.shadowRoot) return;
+const toastHtml =
+`<div class="toast${this._toastMsg ? " show" : ""}${this._toastErr ? " err" : ""}" role="status" aria-live="polite">${esc(this._toastMsg)}</div>`;
+if (this._state === "loading" || this._state === "idle") {
+this.shadowRoot.innerHTML =
+`<style>${STYLE}</style>` +
+`<div class="wrap">` +
+`<div class="head"><h1 class="title">Wildlife Log</h1></div>` +
+`<div class="empty">Loading…</div>` +
+`</div>${toastHtml}`;
+return;
+}
+if (this._state === "error") {
+this.shadowRoot.innerHTML =
+`<style>${STYLE}</style>` +
+`<div class="wrap">` +
+`<div class="head"><h1 class="title">Wildlife Log</h1></div>` +
+`<div class="empty">Couldn't Load Wildlife Log</div>` +
+`</div>${toastHtml}`;
+return;
+}
+const sightings = this._sightings;
+if (!sightings.length) {
+this.shadowRoot.innerHTML =
+`<style>${STYLE}</style>` +
+`<div class="wrap">` +
+`<div class="head"><h1 class="title">Wildlife Log</h1></div>` +
+`<div class="empty">No Sightings Logged Yet</div>` +
+`</div>${toastHtml}`;
+return;
+}
+const nowDate = new Date(Date.now());
+const speciesList = summarizeSpecies(sightings);
+const earliestT = sightings[sightings.length - 1].t;
+const statsLine =
+`${plural(sightings.length, "Sighting", "Sightings")} · ` +
+(this._config && this._config.embedded === true && speciesList.length < 2 ? "" : `${speciesList.length} Species · `) +
+`Since ${formatMonDay(earliestT)}`;
+const maxSpCount = speciesList[0].count || 1;
+const speciesHtml = speciesList
+.map((g) => {
+const lastStr = `Last ${formatRelDateTime(g.latestT, nowDate)}`;
+const line2 =
+g.animals !== g.count
+? `${plural(g.animals, "Animal", "Animals")} · ${lastStr}`
+: lastStr;
+const line3 =
+g.count >= 2
+? `Mostly ${g.topTod}${g.topCam ? ` · ${g.topCam}` : ""}`
+: "";
+const widthPct = Math.round((g.count / maxSpCount) * 1000) / 10;
+return (
+`<div class="sp-row" role="button" tabindex="0" data-sp="${esc(g.sp)}">` +
+`<div class="sp-top">` +
+`<div class="sp-name">${esc(g.title)}</div>` +
+`<div class="sp-cnt num">${g.count}</div>` +
+`<span class="chev" aria-hidden="true">›</span>` +
+`</div>` +
+`<div class="sp-meta num">${esc(line2)}</div>` +
+(line3 ? `<div class="sp-sub">${esc(line3)}</div>` : "") +
+`<div class="sp-track"><div class="sp-fill" style="width:${widthPct}%"></div></div>` +
+`</div>`
+);
+})
+.join("");
+let todHtml = "";
+if (sightings.length >= 3) {
+const todCounts = {};
+for (const b of TOD_BUCKETS) todCounts[b] = 0;
+for (const s of sightings) todCounts[s.tod] = (todCounts[s.tod] || 0) + 1;
+const maxTod = Math.max(1, ...TOD_BUCKETS.map((b) => todCounts[b]));
+const colsHtml = TOD_BUCKETS.map((b) => {
+const c = todCounts[b];
+const pct = c > 0 ? Math.round((c / maxTod) * 100) : 0;
+return (
+`<div class="tod-col" data-tod="${esc(b)}">` +
+`<div class="tod-cnt num">${c}</div>` +
+`<div class="tod-bar-wrap"><div class="tod-bar${c > 0 ? " nz" : ""}" style="height:${pct}%"></div></div>` +
+`<div class="tod-lbl">${esc(b)}</div>` +
+`</div>`
+);
+}).join("");
+todHtml =
+`<section class="group" data-group="tod">` +
+`<div class="ghead"><h2>By Time Of Day</h2></div>` +
+`<div class="tod-card"><div class="tod-grid">${colsHtml}</div></div>` +
+`</section>`;
+}
+const shown = sightings.slice(0, this._visibleCount);
+const recentRowsHtml = shown.map((s) => this._renderSightingRow(s, nowDate)).join("");
+const moreHtml =
+sightings.length > this._visibleCount
+? `<button type="button" class="more-btn" data-show-more>Show More</button>`
+: "";
+const embedded = this._config && this._config.embedded === true;
+const oneKind = embedded && speciesList.length < 2; // one species: the sighting row already says it all
+const html =
+`<div class="head${embedded ? " flat" : ""}">` +
+`<h1 class="title">Wildlife Log</h1>` +
+`<div class="stats num">${esc(statsLine)}</div>` +
+`</div>` +
+(oneKind ? "" : `<section class="group" data-group="species">` +
+`<div class="ghead"><h2>By Species</h2></div>` +
+`<div class="sp-list">${speciesHtml}</div>` +
+`</section>`) +
+todHtml +
+`<section class="group" data-group="recent">` +
+(oneKind ? "" : `<div class="ghead"><h2>Recent Sightings</h2></div>`) +
+`<div class="s-list">${recentRowsHtml}</div>` +
+moreHtml +
+`</section>`;
+this.shadowRoot.innerHTML =
+`<style>${STYLE}</style>` +
+`<div class="wrap">${html}</div>` +
+`${this._renderModal(speciesList, nowDate)}${toastHtml}`;
+}
+}
 const STYLE = `
 :host {
-  display: block;
-  box-sizing: border-box;
-  background: transparent;
-  --surface: var(--ha-card-background, var(--card-background-color, #fff));
-  --surface-alt: var(--secondary-background-color, #f3f4f5);
-  --surface-mini: var(--secondary-background-color, #f3f4f5);
-  --hero-glow: var(--secondary-background-color, #f3f4f5);
-  --line: var(--divider-color, #e0e0e0);
-  --track: var(--divider-color, #e0e0e0);
-  --text: var(--primary-text-color, #1c1c1c);
-  --muted: var(--secondary-text-color, #6b7178);
-  --good: var(--success-color, #43a047);
-  --warn: var(--warning-color, #e9a94b);
-  --bad: #e86a62;
-  --font: inherit;
-  color: var(--text);
-  font-family: var(--font);
-  -webkit-font-smoothing: antialiased;
+display: block;
+box-sizing: border-box;
+background: transparent;
+--surface: var(--ha-card-background, var(--card-background-color, #fff));
+--surface-alt: var(--secondary-background-color, #f3f4f5);
+--surface-mini: var(--secondary-background-color, #f3f4f5);
+--hero-glow: var(--secondary-background-color, #f3f4f5);
+--line: var(--divider-color, #e0e0e0);
+--track: var(--divider-color, #e0e0e0);
+--text: var(--primary-text-color, #1c1c1c);
+--muted: var(--secondary-text-color, #6b7178);
+--good: var(--success-color, #43a047);
+--warn: var(--warning-color, #e9a94b);
+--bad: #e86a62;
+--font: inherit;
+color: var(--text);
+font-family: var(--font);
+-webkit-font-smoothing: antialiased;
 }
 *, *::before, *::after {
-  box-sizing: border-box;
+box-sizing: border-box;
 }
 .wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  margin: 0;
-  padding: 0;
-  color: var(--text);
-  font-family: var(--font);
+display: flex;
+flex-direction: column;
+gap: 14px;
+margin: 0;
+padding: 0;
+color: var(--text);
+font-family: var(--font);
 }
 .num {
-  font-variant-numeric: tabular-nums;
+font-variant-numeric: tabular-nums;
 }
 .empty {
-  padding: 28px 16px;
-  text-align: center;
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 600;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 18px;
+padding: 28px 16px;
+text-align: center;
+color: var(--muted);
+font-size: 14px;
+font-weight: 600;
+background: var(--surface);
+border: 1px solid var(--line);
+border-radius: 18px;
 }
-
 /* header */
 .head {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 18px 20px;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  background: var(--surface);
+display: flex;
+flex-direction: column;
+gap: 4px;
+padding: 18px 20px;
+border: 1px solid var(--line);
+border-radius: 20px;
+background: var(--surface);
 }
 .title {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--text);
-  line-height: 1.15;
+margin: 0;
+font-size: 22px;
+font-weight: 800;
+letter-spacing: -0.02em;
+color: var(--text);
+line-height: 1.15;
 }
 .stats {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--muted);
+font-size: 13px;
+font-weight: 600;
+color: var(--muted);
 }
-
 /* sections */
 .group {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+display: flex;
+flex-direction: column;
+gap: 10px;
 }
 .ghead {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  padding: 0 4px;
+display: flex;
+align-items: baseline;
+gap: 10px;
+padding: 0 4px;
 }
 .ghead h2 {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text);
+margin: 0;
+font-size: 13px;
+font-weight: 800;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+color: var(--text);
 }
-
 /* by species */
 .sp-list {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 10px;
+display: grid;
+grid-template-columns: 1fr;
+gap: 10px;
 }
 @media (min-width: 720px) {
-  .sp-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.sp-list {
+grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 }
 .sp-row {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 14px 16px 12px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--surface);
-  cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+display: flex;
+flex-direction: column;
+gap: 4px;
+padding: 14px 16px 12px;
+border: 1px solid var(--line);
+border-radius: 16px;
+background: var(--surface);
+cursor: pointer;
+transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 .sp-row:hover {
-  border-color: color-mix(in srgb, var(--muted) 45%, var(--line));
-  background: var(--hero-glow);
+border-color: color-mix(in srgb, var(--muted) 45%, var(--line));
+background: var(--hero-glow);
 }
 .sp-row:focus-visible {
-  outline: 2px solid var(--muted);
-  outline-offset: 2px;
+outline: 2px solid var(--muted);
+outline-offset: 2px;
 }
 .sp-top {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
+display: flex;
+align-items: baseline;
+gap: 8px;
 }
 .sp-name {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--text);
-  min-width: 0;
-  flex: 1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+font-size: 16px;
+font-weight: 700;
+color: var(--text);
+min-width: 0;
+flex: 1;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
 }
 .sp-cnt {
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--text);
-  line-height: 1;
-  flex: none;
+font-size: 22px;
+font-weight: 800;
+letter-spacing: -0.02em;
+color: var(--text);
+line-height: 1;
+flex: none;
 }
 .chev {
-  color: var(--muted);
-  font-size: 18px;
-  line-height: 1;
-  font-weight: 600;
-  opacity: 0.7;
-  flex: none;
+color: var(--muted);
+font-size: 18px;
+line-height: 1;
+font-weight: 600;
+opacity: 0.7;
+flex: none;
 }
 .sp-meta, .sp-sub {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--muted);
-  line-height: 1.3;
+font-size: 12px;
+font-weight: 500;
+color: var(--muted);
+line-height: 1.3;
 }
 .sp-track {
-  margin-top: 6px;
-  height: 5px;
-  border-radius: 999px;
-  background: var(--track);
-  overflow: hidden;
+margin-top: 6px;
+height: 5px;
+border-radius: 999px;
+background: var(--track);
+overflow: hidden;
 }
 .sp-fill {
-  height: 100%;
-  border-radius: 999px;
-  background: var(--good);
+height: 100%;
+border-radius: 999px;
+background: var(--good);
 }
-
 /* by time of day */
 .tod-card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 16px 12px 14px;
+background: var(--surface);
+border: 1px solid var(--line);
+border-radius: 18px;
+padding: 16px 12px 14px;
 }
 .tod-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
-  align-items: end;
+display: grid;
+grid-template-columns: repeat(5, minmax(0, 1fr));
+gap: 8px;
+align-items: end;
 }
 .tod-col {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 6px;
+min-width: 0;
 }
 .tod-cnt {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text);
+font-size: 14px;
+font-weight: 700;
+color: var(--text);
 }
 .tod-bar-wrap {
-  width: 100%;
-  max-width: 36px;
-  height: 60px;
-  border-radius: 8px;
-  background: var(--track);
-  display: flex;
-  align-items: flex-end;
-  overflow: hidden;
+width: 100%;
+max-width: 36px;
+height: 60px;
+border-radius: 8px;
+background: var(--track);
+display: flex;
+align-items: flex-end;
+overflow: hidden;
 }
 .tod-bar {
-  width: 100%;
-  background: var(--good);
-  border-radius: 6px;
+width: 100%;
+background: var(--good);
+border-radius: 6px;
 }
 .tod-bar.nz {
-  min-height: 3px;
+min-height: 3px;
 }
 .tod-lbl {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--muted);
-  text-align: center;
-  white-space: nowrap;
+font-size: 11px;
+font-weight: 600;
+color: var(--muted);
+text-align: center;
+white-space: nowrap;
 }
-
 /* sightings list */
 .s-list {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  overflow: hidden;
+background: var(--surface);
+border: 1px solid var(--line);
+border-radius: 18px;
+overflow: hidden;
 }
 .s-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--line);
+display: flex;
+align-items: flex-start;
+gap: 12px;
+padding: 12px 14px;
+border-bottom: 1px solid var(--line);
 }
 .s-row:last-child {
-  border-bottom: none;
+border-bottom: none;
 }
 .s-row.has-photo {
-  cursor: pointer;
-  transition: background-color 0.15s ease;
+cursor: pointer;
+transition: background-color 0.15s ease;
 }
 .s-row.has-photo:hover {
-  background: var(--hero-glow);
+background: var(--hero-glow);
 }
 .s-row.has-photo:focus-visible {
-  outline: 2px solid var(--muted);
-  outline-offset: -2px;
+outline: 2px solid var(--muted);
+outline-offset: -2px;
 }
 .thumb {
-  width: 56px;
-  height: 56px;
-  flex: none;
-  border-radius: 10px;
-  overflow: hidden;
-  background: var(--surface-alt);
-  border: 1px solid var(--line);
-  display: grid;
-  place-items: center;
+width: 56px;
+height: 56px;
+flex: none;
+border-radius: 10px;
+overflow: hidden;
+background: var(--surface-alt);
+border: 1px solid var(--line);
+display: grid;
+place-items: center;
 }
 .thumb-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
+width: 100%;
+height: 100%;
+object-fit: cover;
+display: block;
 }
 .thumb-ph {
-  font-size: 24px;
-  line-height: 1;
-  opacity: 0.75;
+font-size: 24px;
+line-height: 1;
+opacity: 0.75;
 }
 .s-main {
-  min-width: 0;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
+min-width: 0;
+flex: 1;
+display: flex;
+flex-direction: column;
+gap: 3px;
 }
 .s-title {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text);
-  line-height: 1.25;
+font-size: 14px;
+font-weight: 700;
+color: var(--text);
+line-height: 1.25;
 }
 .s-row.concern .s-title {
-  color: var(--warn);
+color: var(--warn);
 }
 .s-cap {
-  font-size: 13px;
-  color: var(--text);
-  opacity: 0.9;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
+font-size: 13px;
+color: var(--text);
+opacity: 0.9;
+line-height: 1.35;
+overflow-wrap: anywhere;
 }
 .s-meta {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--muted);
+font-size: 12px;
+font-weight: 500;
+color: var(--muted);
 }
 .more-btn {
-  appearance: none;
-  width: 100%;
-  min-height: 42px;
-  padding: 10px 16px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--surface);
-  color: var(--text);
-  font-family: var(--font);
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+appearance: none;
+width: 100%;
+min-height: 42px;
+padding: 10px 16px;
+border: 1px solid var(--line);
+border-radius: 14px;
+background: var(--surface);
+color: var(--text);
+font-family: var(--font);
+font-size: 14px;
+font-weight: 700;
+cursor: pointer;
+transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 .more-btn:hover {
-  border-color: color-mix(in srgb, var(--muted) 45%, var(--line));
-  background: var(--hero-glow);
+border-color: color-mix(in srgb, var(--muted) 45%, var(--line));
+background: var(--hero-glow);
 }
-
 /* modal */
 .modal-bg {
-  position: fixed;
-  inset: 0;
-  z-index: 999;
-  background: rgba(0, 0, 0, 0.55);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
+position: fixed;
+inset: 0;
+z-index: 999;
+background: rgba(0, 0, 0, 0.55);
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 16px;
 }
 .modal {
-  width: 100%;
-  max-width: 540px;
-  max-height: min(86vh, 720px);
-  display: flex;
-  flex-direction: column;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  overflow: hidden;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-  color: var(--text);
+width: 100%;
+max-width: 540px;
+max-height: min(86vh, 720px);
+display: flex;
+flex-direction: column;
+background: var(--surface);
+border: 1px solid var(--line);
+border-radius: 20px;
+overflow: hidden;
+box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+color: var(--text);
 }
 .modal.photo-modal {
-  max-width: 640px;
+max-width: 640px;
 }
 .m-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 18px 20px 14px;
-  border-bottom: 1px solid var(--line);
+display: flex;
+align-items: flex-start;
+gap: 12px;
+padding: 18px 20px 14px;
+border-bottom: 1px solid var(--line);
 }
 .m-titles {
-  min-width: 0;
-  flex: 1;
+min-width: 0;
+flex: 1;
 }
 .m-title {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 800;
-  color: var(--text);
-  letter-spacing: -0.01em;
+margin: 0;
+font-size: 18px;
+font-weight: 800;
+color: var(--text);
+letter-spacing: -0.01em;
 }
 .m-sub {
-  margin-top: 4px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--muted);
+margin-top: 4px;
+font-size: 13px;
+font-weight: 600;
+color: var(--muted);
 }
 .m-close {
-  appearance: none;
-  border: 1px solid var(--line);
-  background: var(--surface-alt);
-  color: var(--muted);
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  font-size: 15px;
-  line-height: 1;
-  cursor: pointer;
-  flex: none;
+appearance: none;
+border: 1px solid var(--line);
+background: var(--surface-alt);
+color: var(--muted);
+width: 32px;
+height: 32px;
+border-radius: 10px;
+display: grid;
+place-items: center;
+font-size: 15px;
+line-height: 1;
+cursor: pointer;
+flex: none;
 }
 .m-close:hover {
-  color: var(--text);
-  border-color: color-mix(in srgb, var(--muted) 45%, var(--line));
+color: var(--text);
+border-color: color-mix(in srgb, var(--muted) 45%, var(--line));
 }
 .m-body {
-  overflow-y: auto;
-  padding: 4px 0;
-  flex: 1 1 auto;
+overflow-y: auto;
+padding: 4px 0;
+flex: 1 1 auto;
 }
 .m-list .s-row {
-  padding-left: 20px;
-  padding-right: 20px;
+padding-left: 20px;
+padding-right: 20px;
 }
 .m-empty {
-  padding: 28px 20px;
-  text-align: center;
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 500;
+padding: 28px 20px;
+text-align: center;
+color: var(--muted);
+font-size: 14px;
+font-weight: 500;
 }
 .photo-body {
-  padding: 16px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+padding: 16px 20px;
+display: flex;
+flex-direction: column;
+gap: 10px;
 }
 .photo-img {
-  width: 100%;
-  height: auto;
-  max-height: 60vh;
-  object-fit: contain;
-  display: block;
-  border-radius: 12px;
-  background: var(--surface-alt);
+width: 100%;
+height: auto;
+max-height: 60vh;
+object-fit: contain;
+display: block;
+border-radius: 12px;
+background: var(--surface-alt);
 }
 .photo-cap {
-  font-size: 14px;
-  color: var(--text);
-  line-height: 1.4;
-  overflow-wrap: anywhere;
+font-size: 14px;
+color: var(--text);
+line-height: 1.4;
+overflow-wrap: anywhere;
 }
 .photo-meta {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
+font-size: 12px;
+font-weight: 600;
+color: var(--muted);
 }
 .m-foot {
-  padding: 12px 20px 16px;
-  border-top: 1px solid var(--line);
-  background: var(--surface-alt);
-  display: flex;
-  justify-content: flex-end;
+padding: 12px 20px 16px;
+border-top: 1px solid var(--line);
+background: var(--surface-alt);
+display: flex;
+justify-content: flex-end;
 }
 .m-btn {
-  appearance: none;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  height: 36px;
-  padding: 0 16px;
-  background: var(--surface);
-  color: var(--text);
-  font-family: var(--font);
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
+appearance: none;
+border: 1px solid var(--line);
+border-radius: 10px;
+height: 36px;
+padding: 0 16px;
+background: var(--surface);
+color: var(--text);
+font-family: var(--font);
+font-size: 13px;
+font-weight: 700;
+cursor: pointer;
 }
 .m-btn:hover {
-  border-color: color-mix(in srgb, var(--muted) 45%, var(--line));
-  background: var(--hero-glow);
+border-color: color-mix(in srgb, var(--muted) 45%, var(--line));
+background: var(--hero-glow);
 }
-
 /* toast */
 .toast {
-  position: fixed;
-  left: 50%;
-  bottom: 24px;
-  transform: translateX(-50%) translateY(12px);
-  z-index: 1001;
-  max-width: min(92vw, 440px);
-  padding: 10px 16px;
-  border-radius: 999px;
-  background: var(--hero-glow);
-  border: 1px solid color-mix(in srgb, var(--good) 45%, var(--line));
-  color: var(--text);
-  font-size: 13px;
-  font-weight: 600;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.18s ease, transform 0.18s ease;
-  text-align: center;
+position: fixed;
+left: 50%;
+bottom: 24px;
+transform: translateX(-50%) translateY(12px);
+z-index: 1001;
+max-width: min(92vw, 440px);
+padding: 10px 16px;
+border-radius: 999px;
+background: var(--hero-glow);
+border: 1px solid color-mix(in srgb, var(--good) 45%, var(--line));
+color: var(--text);
+font-size: 13px;
+font-weight: 600;
+box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+opacity: 0;
+pointer-events: none;
+transition: opacity 0.18s ease, transform 0.18s ease;
+text-align: center;
 }
 .toast.show {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
+opacity: 1;
+transform: translateX(-50%) translateY(0);
 }
 .toast.err {
-  border-color: color-mix(in srgb, var(--bad) 55%, var(--line));
-  color: var(--bad);
+border-color: color-mix(in srgb, var(--bad) 55%, var(--line));
+color: var(--bad);
 }
 .head.flat { flex-direction: row; align-items: baseline; justify-content: space-between; padding: 0; border: 0; background: none; }
 .head.flat .title { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .head.flat .stats { font-size: 12px; font-weight: 700; }
 `;
-
 if (!customElements.get("wildlife-log-card")) customElements.define("wildlife-log-card", WildlifeLogCard);
 window.customCards = window.customCards || [];
 window.customCards.push({
-  type: "wildlife-log-card",
-  name: "Wildlife Log",
-  description: "Wildlife sightings log from camera captures",
+type: "wildlife-log-card",
+name: "Wildlife Log",
+description: "Wildlife sightings log from camera captures",
 });
 })();
 
-// Hall Log card for Home Assistant: Hall Of Fame / Hall Of Shame camera shots.
-// Self-contained custom card reading a local_todo list via todo/item/list.
 (() => {
 const DEFAULT_ENTITY = "todo.ksp_hall_log";
 const DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
 const esc = (s) =>
-  String(s ?? "").replace(/[&<>"']/g, (c) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  }[c]));
+String(s ?? "").replace(/[&<>"']/g, (c) => ({
+"&": "&amp;",
+"<": "&lt;",
+">": "&gt;",
+'"': "&quot;",
+"'": "&#39;",
+}[c]));
 const photoSrc = (url) => window.harPrivatePhotos.attr(url, esc);
-
 const imgSrc = (img) => {
-  const clean = String(img ?? "").trim().replace(/^\/+/, "");
-  return clean ? `/local/cam_look/${clean}` : "";
+const clean = String(img ?? "").trim().replace(/^\/+/, "");
+return clean ? `/local/cam_look/${clean}` : "";
 };
-
 const formatTime = (d) => {
-  const h24 = d.getHours();
-  const ampm = h24 >= 12 ? "PM" : "AM";
-  return `${h24 % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")} ${ampm}`;
+const h24 = d.getHours();
+const ampm = h24 >= 12 ? "PM" : "AM";
+return `${h24 % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")} ${ampm}`;
 };
-
 const formatWhen = (tSec) => {
-  if (!tSec) return "";
-  const d = new Date(tSec * 1000);
-  return `${DAYS_SHORT[d.getDay()]} ${MONTHS_SHORT[d.getMonth()]} ${d.getDate()}, ${formatTime(d)}`;
+if (!tSec) return "";
+const d = new Date(tSec * 1000);
+return `${DAYS_SHORT[d.getDay()]} ${MONTHS_SHORT[d.getMonth()]} ${d.getDate()}, ${formatTime(d)}`;
 };
-
-// Items seeded without a time: try the date in the summary ("Fame · 8/10 · Wed 12/16/26").
 const dateFromSummary = (summary) => {
-  const m = /(\d{1,2})\/(\d{1,2})\/(\d{2,4})(?:\s+(\d{1,2}):(\d{2})\s*([AP]M))?/i.exec(String(summary || ""));
-  if (!m) return { sec: 0, dateOnly: "" };
-  const yr = Number(m[3]) < 100 ? 2000 + Number(m[3]) : Number(m[3]);
-  const mo = Number(m[1]) - 1;
-  const dy = Number(m[2]);
-  if (mo < 0 || mo > 11 || dy < 1 || dy > 31) return { sec: 0, dateOnly: "" };
-  if (m[4]) {
-    let h = Number(m[4]) % 12;
-    if (/p/i.test(m[6])) h += 12;
-    return { sec: Math.floor(new Date(yr, mo, dy, h, Number(m[5])).getTime() / 1000), dateOnly: "" };
-  }
-  const dt = new Date(yr, mo, dy);
-  return { sec: 0, dateOnly: `${DAYS_SHORT[dt.getDay()]} ${MONTHS_SHORT[mo]} ${dy}` };
-};
-
-const parseShots = (res) => {
-  const items = res && Array.isArray(res.items) ? res.items : [];
-  const out = [];
-  for (const it of items) {
-    if (!it || typeof it.description !== "string" || !it.description.trim()) continue;
-    let d;
-    try {
-      d = JSON.parse(it.description);
-    } catch {
-      continue;
-    }
-    if (!d || typeof d !== "object" || Array.isArray(d)) continue;
-    const kind = typeof d.kind === "string" ? d.kind.trim().toLowerCase() : "";
-    if (kind !== "fame" && kind !== "shame" && kind !== "catch") continue;
-    let t = Number(d.t);
-    let dateOnly = "";
-    if (d.t === undefined || d.t === null || d.t === "" || !Number.isFinite(t) || t <= 0) {
-      const f = dateFromSummary(it.summary);
-      t = f.sec;
-      dateOnly = f.dateOnly;
-    }
-    const rawScore = Number(d.score);
-    out.push({
-      t,
-      kind,
-      score: Number.isFinite(rawScore) ? Math.round(rawScore) : null,
-      cam: typeof d.cam === "string" ? d.cam.trim() : "",
-      cap: typeof d.cap === "string" ? d.cap.trim() : "",
-      img: typeof d.img === "string" ? d.img.trim() : "",
-      when: t ? formatWhen(t) : dateOnly,
-      idx: 0,
-    });
-  }
-  out.sort((a, b) => b.t - a.t);
-  for (let i = 0; i < out.length; i++) out[i].idx = i;
-  return out;
-};
-
-const FILTERS = [
-  { key: "all", label: "All" },
-  { key: "fame", label: "Hall Of Fame" },
-  { key: "shame", label: "Hall Of Shame" },
-];
-
-class HallLogCard extends HTMLElement {
-  constructor() {
-    super();
-    this._config = {};
-    this._entity = DEFAULT_ENTITY;
-    this._hass = null;
-    this._fetched = false;
-    this._entityState = undefined;
-    this._reqId = 0;
-    this._state = "loading";
-    this._shots = [];
-    this._filter = "all";
-    this._openIdx = null;
-    this._failedImgs = new Set();
-    this._onWinKey = (e) => {
-      if (e.key === "Escape" && this._openIdx !== null) {
-        e.preventDefault();
-        this._closeOverlay();
-      }
-    };
-  }
-
-  disconnectedCallback() {
-    window.removeEventListener("keydown", this._onWinKey);
-  }
-
-  static getStubConfig() {
-    return { entity: DEFAULT_ENTITY };
-  }
-
-  setConfig(config) {
-    this._config = config || {};
-    const next = (this._config.entity && String(this._config.entity).trim()) || DEFAULT_ENTITY;
-    const changed = next !== this._entity;
-    this._entity = next;
-    if (changed) {
-      this._fetched = false;
-      this._entityState = undefined;
-    }
-    if (this._hass) {
-      if (!this._fetched) this._fetch();
-      else this._render();
-    }
-  }
-
-  getCardSize() {
-    return 8;
-  }
-
-  _ensureShadow() {
-    if (this.shadowRoot) return;
-    this.attachShadow({ mode: "open" });
-    window.harPrivatePhotos.watch(this.shadowRoot, () => this._hass);
-    this.shadowRoot.addEventListener(
-      "error",
-      (e) => {
-        const t = e.target;
-        if (!t || t.tagName !== "IMG") return;
-        const key = t.getAttribute("data-img-key");
-        if (key) this._failedImgs.add(key);
-        const box = t.parentElement;
-        if (box) box.innerHTML = `<span class="ph">Photo Unavailable</span>`;
-      },
-      true
-    );
-    this.shadowRoot.addEventListener("click", (e) => {
-      const el = e.target && e.target.closest ? e.target.closest("[data-filter],[data-open],[data-close]") : null;
-      if (!el) return;
-      if (el.hasAttribute("data-filter")) {
-        this._filter = el.getAttribute("data-filter");
-        this._render();
-      } else if (el.hasAttribute("data-open")) {
-        this._openIdx = Number(el.getAttribute("data-open"));
-        window.addEventListener("keydown", this._onWinKey);
-        this._render();
-      } else if (el.hasAttribute("data-close")) {
-        this._closeOverlay();
-      }
-    });
-  }
-
-  _closeOverlay() {
-    this._openIdx = null;
-    window.removeEventListener("keydown", this._onWinKey);
-    this._render();
-  }
-
-  _currentEntityState() {
-    const st = this._hass && this._hass.states && this._hass.states[this._entity];
-    return st && st.state !== undefined && st.state !== null ? String(st.state) : "";
-  }
-
-  _fetch() {
-    this._fetched = true;
-    this._entityState = this._currentEntityState();
-    const reqId = ++this._reqId;
-    if (!this._hass || typeof this._hass.callWS !== "function") {
-      this._shots = [];
-      this._state = "error";
-      this._render();
-      return;
-    }
-    this._state = "loading";
-    this._render();
-    let req;
-    try {
-      req = Promise.resolve(this._hass.callWS({ type: "todo/item/list", entity_id: this._entity }));
-    } catch (e) {
-      req = Promise.reject(e);
-    }
-    req
-      .then((res) => {
-        if (reqId !== this._reqId) return;
-        this._shots = parseShots(res);
-        this._state = "ready";
-        if (this._openIdx !== null && !this._shots[this._openIdx]) this._closeOverlay();
-        else this._render();
-      })
-      .catch(() => {
-        if (reqId !== this._reqId) return;
-        this._shots = [];
-        this._state = "error";
-        this._render();
-      });
-  }
-
-  set hass(hass) {
-    this._hass = hass;
-    this._ensureShadow();
-    if (!this._fetched || this._currentEntityState() !== this._entityState) this._fetch();
-  }
-
-  _photo(s, cls) {
-    const url = s.img && !this._failedImgs.has(s.img) ? imgSrc(s.img) : "";
-    return url
-      ? `<img class="${cls}" ${photoSrc(url)} alt="${esc(s.cap || "Hall Log Shot")}" loading="lazy" data-img-key="${esc(s.img)}" />`
-      : `<span class="ph">Photo Unavailable</span>`;
-  }
-
-  _meta(s) {
-    return [s.cam, s.when].filter(Boolean).join(" · ");
-  }
-
-  _badge(s) {
-    const icon = s.kind === "fame" ? "🏆" : s.kind === "catch" ? "🐠" : "🗑️";
-    const score = s.score === null ? "" : ` ${esc(s.score)}/10`;
-    return `<span class="badge ${esc(s.kind)}">${icon}${score}</span>`;
-  }
-
-  _render() {
-    if (!this.shadowRoot) return;
-    const shots = this._shots;
-    const fame = shots.filter((s) => s.kind === "fame").length;
-    const shame = shots.filter((s) => s.kind === "shame").length;
-    // title option: a gallery of one kind of shot (for example Catch Of The Day) drops the Fame / Shame chips
-    const catchMode = this._config.mode === "catch";
-    const title = (this._config.title && String(this._config.title).trim()) || (catchMode ? "Catch Of The Day" : "Hall Log");
-    let body;
-    if (this._state === "loading") {
-      body = `<div class="empty">Loading…</div>`;
-    } else if (this._state === "error") {
-      body = `<div class="empty">Couldn't Load ${esc(title)}</div>`;
-    } else if (!shots.length) {
-      body = `<div class="empty">${catchMode ? "No Catches Yet" : "No Hall Log Shots Yet"}</div>`;
-    } else {
-      const shown = shots.filter((s) => this._filter === "all" || s.kind === this._filter);
-      if (this._config.embedded === true && (shown.length % 2 || shown.length % 4 === 1)) {
-        // The large first spot goes to the best shot; the rest stay newest first.
-        const top = shown.reduce((a, s) => ((s.score ?? -1) > (a.score ?? -1) ? s : a), shown[0]);
-        shown.splice(shown.indexOf(top), 1);
-        shown.unshift(top);
-      }
-      body = shown.length
-        ? `<div class="grid${this._config.embedded === true ? `${shown.length % 2 ? " odd" : ""}${shown.length % 4 === 1 ? " lead4" : ""}` : ""}">${shown
-            .map(
-              (s) =>
-                `<div class="tile" role="button" tabindex="0" data-open="${s.idx}">` +
-                `<div class="thumb">${this._photo(s, "thumb-img")}${this._badge(s)}</div>` +
-                `<div class="info"><div class="cap">${esc(s.cap)}</div><div class="meta">${esc(this._meta(s))}</div></div>` +
-                `</div>`
-            )
-            .join("")}</div>`
-        : `<div class="empty">${catchMode ? "No Catches Yet" : "No Hall Log Shots Yet"}</div>`;
-    }
-    const embedded = this._config.embedded === true;
-    const chips = catchMode ? "" : FILTERS.map(
-      (f) =>
-        `<button type="button" class="chip${this._filter === f.key ? " on" : ""}" data-filter="${f.key}">${esc(f.label)}</button>`
-    ).join("");
-    const head =
-      `<div class="head${embedded ? " flat" : ""}"><div class="title">${esc(title)}</div>` +
-      `<div class="sub num">${catchMode ? `${shots.length} ${shots.length === 1 ? "Catch" : "Catches"}` : `${fame} Fame · ${shame} Shame`}</div></div>`;
-    let overlay = "";
-    const o = this._openIdx !== null ? shots[this._openIdx] : null;
-    if (o) {
-      overlay =
-        `<div class="overlay" data-close="1" role="dialog" aria-modal="true">` +
-        `<div class="ov-card"><button type="button" class="ov-close" data-close="1" aria-label="Close">✕ Close</button>` +
-        `<div class="ov-photo">${this._photo(o, "ov-img")}</div>` +
-        `<div class="ov-info">${this._badge(o)}<div class="ov-cap">${esc(o.cap)}</div>` +
-        `<div class="meta">${esc(o.cam)}</div><div class="meta">${esc(o.when)}</div></div></div></div>`;
-    }
-    this.shadowRoot.innerHTML =
-      `<style>${STYLE}</style><div class="wrap">${head}${chips ? `<div class="chips">${chips}</div>` : ""}${body}</div>${overlay}`;
-  }
+const m = /(\d{1,2})\/(\d{1,2})\/(\d{2,4})(?:\s+(\d{1,2}):(\d{2})\s*([AP]M))?/i.exec(String(summary || ""));
+if (!m) return { sec: 0, dateOnly: "" };
+const yr = Number(m[3]) < 100 ? 2000 + Number(m[3]) : Number(m[3]);
+const mo = Number(m[1]) - 1;
+const dy = Number(m[2]);
+if (mo < 0 || mo > 11 || dy < 1 || dy > 31) return { sec: 0, dateOnly: "" };
+if (m[4]) {
+let h = Number(m[4]) % 12;
+if (/p/i.test(m[6])) h += 12;
+return { sec: Math.floor(new Date(yr, mo, dy, h, Number(m[5])).getTime() / 1000), dateOnly: "" };
 }
-
+const dt = new Date(yr, mo, dy);
+return { sec: 0, dateOnly: `${DAYS_SHORT[dt.getDay()]} ${MONTHS_SHORT[mo]} ${dy}` };
+};
+const parseShots = (res) => {
+const items = res && Array.isArray(res.items) ? res.items : [];
+const out = [];
+for (const it of items) {
+if (!it || typeof it.description !== "string" || !it.description.trim()) continue;
+let d;
+try {
+d = JSON.parse(it.description);
+} catch {
+continue;
+}
+if (!d || typeof d !== "object" || Array.isArray(d)) continue;
+const kind = typeof d.kind === "string" ? d.kind.trim().toLowerCase() : "";
+if (kind !== "fame" && kind !== "shame" && kind !== "catch") continue;
+let t = Number(d.t);
+let dateOnly = "";
+if (d.t === undefined || d.t === null || d.t === "" || !Number.isFinite(t) || t <= 0) {
+const f = dateFromSummary(it.summary);
+t = f.sec;
+dateOnly = f.dateOnly;
+}
+const rawScore = Number(d.score);
+out.push({
+t,
+kind,
+score: Number.isFinite(rawScore) ? Math.round(rawScore) : null,
+cam: typeof d.cam === "string" ? d.cam.trim() : "",
+cap: typeof d.cap === "string" ? d.cap.trim() : "",
+img: typeof d.img === "string" ? d.img.trim() : "",
+when: t ? formatWhen(t) : dateOnly,
+idx: 0,
+});
+}
+out.sort((a, b) => b.t - a.t);
+for (let i = 0; i < out.length; i++) out[i].idx = i;
+return out;
+};
+const FILTERS = [
+{ key: "all", label: "All" },
+{ key: "fame", label: "Hall Of Fame" },
+{ key: "shame", label: "Hall Of Shame" },
+];
+class HallLogCard extends HTMLElement {
+constructor() {
+super();
+this._config = {};
+this._entity = DEFAULT_ENTITY;
+this._hass = null;
+this._fetched = false;
+this._entityState = undefined;
+this._reqId = 0;
+this._state = "loading";
+this._shots = [];
+this._filter = "all";
+this._openIdx = null;
+this._failedImgs = new Set();
+this._onWinKey = (e) => {
+if (e.key === "Escape" && this._openIdx !== null) {
+e.preventDefault();
+this._closeOverlay();
+}
+};
+}
+disconnectedCallback() {
+window.removeEventListener("keydown", this._onWinKey);
+}
+static getStubConfig() {
+return { entity: DEFAULT_ENTITY };
+}
+setConfig(config) {
+this._config = config || {};
+const next = (this._config.entity && String(this._config.entity).trim()) || DEFAULT_ENTITY;
+const changed = next !== this._entity;
+this._entity = next;
+if (changed) {
+this._fetched = false;
+this._entityState = undefined;
+}
+if (this._hass) {
+if (!this._fetched) this._fetch();
+else this._render();
+}
+}
+getCardSize() {
+return 8;
+}
+_ensureShadow() {
+if (this.shadowRoot) return;
+this.attachShadow({ mode: "open" });
+window.harPrivatePhotos.watch(this.shadowRoot, () => this._hass);
+this.shadowRoot.addEventListener(
+"error",
+(e) => {
+const t = e.target;
+if (!t || t.tagName !== "IMG") return;
+const key = t.getAttribute("data-img-key");
+if (key) this._failedImgs.add(key);
+const box = t.parentElement;
+if (box) box.innerHTML = `<span class="ph">Photo Unavailable</span>`;
+},
+true
+);
+this.shadowRoot.addEventListener("click", (e) => {
+const el = e.target && e.target.closest ? e.target.closest("[data-filter],[data-open],[data-close]") : null;
+if (!el) return;
+if (el.hasAttribute("data-filter")) {
+this._filter = el.getAttribute("data-filter");
+this._render();
+} else if (el.hasAttribute("data-open")) {
+this._openIdx = Number(el.getAttribute("data-open"));
+window.addEventListener("keydown", this._onWinKey);
+this._render();
+} else if (el.hasAttribute("data-close")) {
+this._closeOverlay();
+}
+});
+}
+_closeOverlay() {
+this._openIdx = null;
+window.removeEventListener("keydown", this._onWinKey);
+this._render();
+}
+_currentEntityState() {
+const st = this._hass && this._hass.states && this._hass.states[this._entity];
+return st && st.state !== undefined && st.state !== null ? String(st.state) : "";
+}
+_fetch() {
+this._fetched = true;
+this._entityState = this._currentEntityState();
+const reqId = ++this._reqId;
+if (!this._hass || typeof this._hass.callWS !== "function") {
+this._shots = [];
+this._state = "error";
+this._render();
+return;
+}
+this._state = "loading";
+this._render();
+let req;
+try {
+req = Promise.resolve(this._hass.callWS({ type: "todo/item/list", entity_id: this._entity }));
+} catch (e) {
+req = Promise.reject(e);
+}
+req
+.then((res) => {
+if (reqId !== this._reqId) return;
+this._shots = parseShots(res);
+this._state = "ready";
+if (this._openIdx !== null && !this._shots[this._openIdx]) this._closeOverlay();
+else this._render();
+})
+.catch(() => {
+if (reqId !== this._reqId) return;
+this._shots = [];
+this._state = "error";
+this._render();
+});
+}
+set hass(hass) {
+this._hass = hass;
+this._ensureShadow();
+if (!this._fetched || this._currentEntityState() !== this._entityState) this._fetch();
+}
+_photo(s, cls) {
+const url = s.img && !this._failedImgs.has(s.img) ? imgSrc(s.img) : "";
+return url
+? `<img class="${cls}" ${photoSrc(url)} alt="${esc(s.cap || "Hall Log Shot")}" loading="lazy" data-img-key="${esc(s.img)}" />`
+: `<span class="ph">Photo Unavailable</span>`;
+}
+_meta(s) {
+return [s.cam, s.when].filter(Boolean).join(" · ");
+}
+_badge(s) {
+const icon = s.kind === "fame" ? "🏆" : s.kind === "catch" ? "🐠" : "🗑️";
+const score = s.score === null ? "" : ` ${esc(s.score)}/10`;
+return `<span class="badge ${esc(s.kind)}">${icon}${score}</span>`;
+}
+_render() {
+if (!this.shadowRoot) return;
+const shots = this._shots;
+const fame = shots.filter((s) => s.kind === "fame").length;
+const shame = shots.filter((s) => s.kind === "shame").length;
+const catchMode = this._config.mode === "catch";
+const title = (this._config.title && String(this._config.title).trim()) || (catchMode ? "Catch Of The Day" : "Hall Log");
+let body;
+if (this._state === "loading") {
+body = `<div class="empty">Loading…</div>`;
+} else if (this._state === "error") {
+body = `<div class="empty">Couldn't Load ${esc(title)}</div>`;
+} else if (!shots.length) {
+body = `<div class="empty">${catchMode ? "No Catches Yet" : "No Hall Log Shots Yet"}</div>`;
+} else {
+const shown = shots.filter((s) => this._filter === "all" || s.kind === this._filter);
+if (this._config.embedded === true && (shown.length % 2 || shown.length % 4 === 1)) {
+const top = shown.reduce((a, s) => ((s.score ?? -1) > (a.score ?? -1) ? s : a), shown[0]);
+shown.splice(shown.indexOf(top), 1);
+shown.unshift(top);
+}
+body = shown.length
+? `<div class="grid${this._config.embedded === true ? `${shown.length % 2 ? " odd" : ""}${shown.length % 4 === 1 ? " lead4" : ""}` : ""}">${shown
+.map(
+(s) =>
+`<div class="tile" role="button" tabindex="0" data-open="${s.idx}">` +
+`<div class="thumb">${this._photo(s, "thumb-img")}${this._badge(s)}</div>` +
+`<div class="info"><div class="cap">${esc(s.cap)}</div><div class="meta">${esc(this._meta(s))}</div></div>` +
+`</div>`
+)
+.join("")}</div>`
+: `<div class="empty">${catchMode ? "No Catches Yet" : "No Hall Log Shots Yet"}</div>`;
+}
+const embedded = this._config.embedded === true;
+const chips = catchMode ? "" : FILTERS.map(
+(f) =>
+`<button type="button" class="chip${this._filter === f.key ? " on" : ""}" data-filter="${f.key}">${esc(f.label)}</button>`
+).join("");
+const head =
+`<div class="head${embedded ? " flat" : ""}"><div class="title">${esc(title)}</div>` +
+`<div class="sub num">${catchMode ? `${shots.length} ${shots.length === 1 ? "Catch" : "Catches"}` : `${fame} Fame · ${shame} Shame`}</div></div>`;
+let overlay = "";
+const o = this._openIdx !== null ? shots[this._openIdx] : null;
+if (o) {
+overlay =
+`<div class="overlay" data-close="1" role="dialog" aria-modal="true">` +
+`<div class="ov-card"><button type="button" class="ov-close" data-close="1" aria-label="Close">✕ Close</button>` +
+`<div class="ov-photo">${this._photo(o, "ov-img")}</div>` +
+`<div class="ov-info">${this._badge(o)}<div class="ov-cap">${esc(o.cap)}</div>` +
+`<div class="meta">${esc(o.cam)}</div><div class="meta">${esc(o.when)}</div></div></div></div>`;
+}
+this.shadowRoot.innerHTML =
+`<style>${STYLE}</style><div class="wrap">${head}${chips ? `<div class="chips">${chips}</div>` : ""}${body}</div>${overlay}`;
+}
+}
 const STYLE = `
 :host {
-  display: block;
-  box-sizing: border-box;
-  background: transparent;
-  --surface: var(--ha-card-background, var(--card-background-color, #fff));
-  --surface-alt: var(--secondary-background-color, #f3f4f5);
-  --line: var(--divider-color, #e0e0e0);
-  --text: var(--primary-text-color, #1c1c1c);
-  --muted: var(--secondary-text-color, #6b7178);
-  --good: var(--success-color, #43a047);
-  --bad: #e86a62;
-  color: var(--text);
-  font-family: inherit;
-  -webkit-font-smoothing: antialiased;
+display: block;
+box-sizing: border-box;
+background: transparent;
+--surface: var(--ha-card-background, var(--card-background-color, #fff));
+--surface-alt: var(--secondary-background-color, #f3f4f5);
+--line: var(--divider-color, #e0e0e0);
+--text: var(--primary-text-color, #1c1c1c);
+--muted: var(--secondary-text-color, #6b7178);
+--good: var(--success-color, #43a047);
+--bad: #e86a62;
+color: var(--text);
+font-family: inherit;
+-webkit-font-smoothing: antialiased;
 }
 *, *::before, *::after { box-sizing: border-box; }
 .wrap { display: flex; flex-direction: column; gap: 14px; }
 .num { font-variant-numeric: tabular-nums; }
 .empty {
-  padding: 28px 16px;
-  text-align: center;
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 600;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 18px;
+padding: 28px 16px;
+text-align: center;
+color: var(--muted);
+font-size: 14px;
+font-weight: 600;
+background: var(--surface);
+border: 1px solid var(--line);
+border-radius: 18px;
 }
 .head {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 16px 20px;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  background: var(--surface);
+display: flex;
+flex-direction: column;
+gap: 4px;
+padding: 16px 20px;
+border: 1px solid var(--line);
+border-radius: 20px;
+background: var(--surface);
 }
 .title { font-size: 20px; font-weight: 800; color: var(--text); }
 .sub { font-size: 13px; font-weight: 600; color: var(--muted); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {
-  padding: 8px 14px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--muted);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
+padding: 8px 14px;
+border: 1px solid var(--line);
+border-radius: 999px;
+background: var(--surface);
+color: var(--muted);
+font: inherit;
+font-size: 13px;
+font-weight: 700;
+cursor: pointer;
 }
 .chip.on { color: var(--text); background: var(--surface-alt); border-color: color-mix(in srgb, var(--muted) 45%, var(--line)); }
 .chip:focus-visible, .tile:focus-visible { outline: 2px solid var(--muted); }
@@ -31637,36 +30824,36 @@ const STYLE = `
 @media (max-width: 799px) { .grid.odd .tile:first-child { grid-column: 1 / -1; } }
 @media (min-width: 800px) { .grid.lead4 .tile:first-child { grid-column: span 2; grid-row: span 2; } .grid.lead4 .tile:first-child .thumb { flex: 1; } }
 .tile {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  cursor: pointer;
+display: flex;
+flex-direction: column;
+overflow: hidden;
+background: var(--surface);
+border: 1px solid var(--line);
+border-radius: 16px;
+cursor: pointer;
 }
 .thumb {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  background: var(--surface-alt);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
+position: relative;
+aspect-ratio: 4 / 3;
+background: var(--surface-alt);
+display: flex;
+align-items: center;
+justify-content: center;
+overflow: hidden;
 }
 .thumb-img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ph { color: var(--muted); font-size: 12px; font-weight: 600; text-align: center; padding: 8px; }
 .badge {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  border: 1px solid var(--line);
-  font-size: 12px;
-  font-weight: 800;
-  color: var(--text);
+position: absolute;
+top: 6px;
+left: 6px;
+padding: 3px 8px;
+border-radius: 999px;
+background: color-mix(in srgb, var(--surface) 88%, transparent);
+border: 1px solid var(--line);
+font-size: 12px;
+font-weight: 800;
+color: var(--text);
 }
 .badge.fame { color: var(--good); }
 .badge.shame { color: var(--bad); }
@@ -31674,40 +30861,40 @@ const STYLE = `
 .cap { font-size: 13px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
 .meta { font-size: 12px; color: var(--muted); }
 .overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  background: rgba(0, 0, 0, 0.85);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 12px;
-  overflow-y: auto;
+position: fixed;
+inset: 0;
+z-index: 9999;
+background: rgba(0, 0, 0, 0.85);
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 12px;
+overflow-y: auto;
 }
 .ov-card {
-  position: relative;
-  width: 100%;
-  max-width: 900px;
-  max-height: 100%;
-  overflow-y: auto;
-  background: var(--surface);
-  border-radius: 18px;
-  border: 1px solid var(--line);
+position: relative;
+width: 100%;
+max-width: 900px;
+max-height: 100%;
+overflow-y: auto;
+background: var(--surface);
+border-radius: 18px;
+border: 1px solid var(--line);
 }
 .ov-close {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  z-index: 1;
-  padding: 8px 14px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
+position: absolute;
+top: 8px;
+right: 8px;
+z-index: 1;
+padding: 8px 14px;
+border: 1px solid var(--line);
+border-radius: 999px;
+background: var(--surface);
+color: var(--text);
+font: inherit;
+font-size: 13px;
+font-weight: 700;
+cursor: pointer;
 }
 .ov-photo { background: var(--surface-alt); display: flex; justify-content: center; min-height: 80px; }
 .ov-img { width: 100%; max-height: 70vh; object-fit: contain; display: block; }
@@ -31715,18 +30902,15 @@ const STYLE = `
 .ov-info .badge { position: static; align-self: flex-start; }
 .ov-cap { font-size: 15px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
 `;
-
 if (!customElements.get("hall-log-card")) customElements.define("hall-log-card", HallLogCard);
 window.customCards = window.customCards || [];
 window.customCards.push({
-  type: "hall-log-card",
-  name: "Hall Log",
-  description: "Hall Of Fame and Hall Of Shame camera shots",
+type: "hall-log-card",
+name: "Hall Log",
+description: "Hall Of Fame and Hall Of Shame camera shots",
 });
 })();
 
-// Camera Visits card for Home Assistant: grouped visitor log with live "Here Now" banner.
-// Self-contained custom card reading a local_todo list via todo/item/list.
 (() => {
 const DEFAULT_ENTITY = "todo.camera_visits";
 const DEFAULT_MAX = 30;
@@ -31737,1199 +30921,1126 @@ const ACTIVE_WINDOW_SEC = 600;
 const LONG_MIN = 30;
 const DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS_SHORT = [
-  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+"Jan", "Feb", "Mar", "Apr", "May", "Jun",
+"Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
 const BANNER_KEYS = ["active", "start", "last", "count", "cams", "desc", "pic"];
-
 const CAM_ICON_SVG =
-  `<svg class="thumb-ph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">` +
-  `<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>` +
-  `<circle cx="12" cy="13" r="4"/>` +
-  `</svg>`;
-
+`<svg class="thumb-ph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">` +
+`<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>` +
+`<circle cx="12" cy="13" r="4"/>` +
+`</svg>`;
 const esc = (s) =>
-  String(s ?? "").replace(/[&<>"']/g, (c) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  }[c]));
+String(s ?? "").replace(/[&<>"']/g, (c) => ({
+"&": "&amp;",
+"<": "&lt;",
+">": "&gt;",
+'"': "&quot;",
+"'": "&#39;",
+}[c]));
 const photoSrc = (url) => window.harPrivatePhotos.attr(url, esc);
-
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-
 const isValidNum = (v) =>
-  v !== undefined && v !== null && v !== "" && typeof v !== "boolean" && Number.isFinite(Number(v));
-
+v !== undefined && v !== null && v !== "" && typeof v !== "boolean" && Number.isFinite(Number(v));
 const dayDiff = (fromDate, toDate) => {
-  const a = Date.UTC(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
-  const b = Date.UTC(toDate.getFullYear(), toDate.getMonth(), toDate.getDate());
-  return Math.round((b - a) / DAY_MS);
+const a = Date.UTC(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
+const b = Date.UTC(toDate.getFullYear(), toDate.getMonth(), toDate.getDate());
+return Math.round((b - a) / DAY_MS);
 };
-
 const formatTime = (d) => {
-  const h24 = d.getHours();
-  const m = d.getMinutes();
-  const ampm = h24 >= 12 ? "PM" : "AM";
-  const h12 = h24 % 12 || 12;
-  return `${h12}:${String(m).padStart(2, "0")} ${ampm}`;
+const h24 = d.getHours();
+const m = d.getMinutes();
+const ampm = h24 >= 12 ? "PM" : "AM";
+const h12 = h24 % 12 || 12;
+return `${h12}:${String(m).padStart(2, "0")} ${ampm}`;
 };
-
 const formatTimeRange = (startSec, endSec) => {
-  const ds = new Date(startSec * 1000);
-  if (!Number.isFinite(endSec) || endSec <= startSec) return formatTime(ds);
-  const de = new Date(endSec * 1000);
-  const sTime = formatTime(ds);
-  const eTime = formatTime(de);
-  if (sTime === eTime) return sTime;
-  const sAmPm = ds.getHours() >= 12 ? "PM" : "AM";
-  const eAmPm = de.getHours() >= 12 ? "PM" : "AM";
-  if (sAmPm === eAmPm) {
-    const h12 = ds.getHours() % 12 || 12;
-    const m = String(ds.getMinutes()).padStart(2, "0");
-    return `${h12}:${m} – ${eTime}`;
-  }
-  return `${sTime} – ${eTime}`;
+const ds = new Date(startSec * 1000);
+if (!Number.isFinite(endSec) || endSec <= startSec) return formatTime(ds);
+const de = new Date(endSec * 1000);
+const sTime = formatTime(ds);
+const eTime = formatTime(de);
+if (sTime === eTime) return sTime;
+const sAmPm = ds.getHours() >= 12 ? "PM" : "AM";
+const eAmPm = de.getHours() >= 12 ? "PM" : "AM";
+if (sAmPm === eAmPm) {
+const h12 = ds.getHours() % 12 || 12;
+const m = String(ds.getMinutes()).padStart(2, "0");
+return `${h12}:${m} – ${eTime}`;
+}
+return `${sTime} – ${eTime}`;
 };
-
 const formatDuration = (mins) => {
-  const val = Number(mins);
-  if (!Number.isFinite(val) || val < 1) return "Under 1 min";
-  const total = Math.round(val);
-  if (total < 60) return `${total} min`;
-  const hrs = Math.floor(total / 60);
-  const rem = total % 60;
-  return rem === 0 ? `${hrs} hr` : `${hrs} hr ${rem} min`;
+const val = Number(mins);
+if (!Number.isFinite(val) || val < 1) return "Under 1 min";
+const total = Math.round(val);
+if (total < 60) return `${total} min`;
+const hrs = Math.floor(total / 60);
+const rem = total % 60;
+return rem === 0 ? `${hrs} hr` : `${hrs} hr ${rem} min`;
 };
-
 const formatDayHeader = (tSec, nowDate) => {
-  const d = new Date(tSec * 1000);
-  const diff = dayDiff(d, nowDate);
-  if (diff === 0) return "Today";
-  if (diff === 1) return "Yesterday";
-  return `${DAYS_SHORT[d.getDay()]} ${MONTHS_SHORT[d.getMonth()]} ${d.getDate()}`;
+const d = new Date(tSec * 1000);
+const diff = dayDiff(d, nowDate);
+if (diff === 0) return "Today";
+if (diff === 1) return "Yesterday";
+return `${DAYS_SHORT[d.getDay()]} ${MONTHS_SHORT[d.getMonth()]} ${d.getDate()}`;
 };
-
 const localDayKey = (tSec) => {
-  const d = new Date(tSec * 1000);
-  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+const d = new Date(tSec * 1000);
+return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 };
-
 const parseEntityTime = (st) => {
-  if (!st) return null;
-  if (st.attributes && isValidNum(st.attributes.timestamp)) {
-    const ts = Number(st.attributes.timestamp);
-    if (ts > 0) return ts > 1e12 ? ts / 1000 : ts;
-  }
-  const raw = st.state !== undefined && st.state !== null ? String(st.state).trim() : "";
-  if (!raw || raw === "unknown" || raw === "unavailable") return null;
-  if (/^\d+(\.\d+)?$/.test(raw)) {
-    const num = Number(raw);
-    if (Number.isFinite(num) && num > 0) return num > 1e12 ? num / 1000 : num;
-  }
-  const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/);
-  if (m) {
-    const d = new Date(
-      Number(m[1]), Number(m[2]) - 1, Number(m[3]),
-      Number(m[4]), Number(m[5]), Number(m[6] || 0)
-    );
-    const ms = d.getTime();
-    return Number.isFinite(ms) ? ms / 1000 : null;
-  }
-  const parsed = Date.parse(raw);
-  return Number.isFinite(parsed) ? parsed / 1000 : null;
+if (!st) return null;
+if (st.attributes && isValidNum(st.attributes.timestamp)) {
+const ts = Number(st.attributes.timestamp);
+if (ts > 0) return ts > 1e12 ? ts / 1000 : ts;
+}
+const raw = st.state !== undefined && st.state !== null ? String(st.state).trim() : "";
+if (!raw || raw === "unknown" || raw === "unavailable") return null;
+if (/^\d+(\.\d+)?$/.test(raw)) {
+const num = Number(raw);
+if (Number.isFinite(num) && num > 0) return num > 1e12 ? num / 1000 : num;
+}
+const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/);
+if (m) {
+const d = new Date(
+Number(m[1]), Number(m[2]) - 1, Number(m[3]),
+Number(m[4]), Number(m[5]), Number(m[6] || 0)
+);
+const ms = d.getTime();
+return Number.isFinite(ms) ? ms / 1000 : null;
+}
+const parsed = Date.parse(raw);
+return Number.isFinite(parsed) ? parsed / 1000 : null;
 };
-
-// A visit with nobody in it: an empty scene, or a broken camera picture. Longer ones always stay.
 const PERSON_RE = /\b(m[ae]n|wom[ae]n|person|people|driver|kids?|child(ren)?|boys?|girls?|toddler|worker|someone|figure|neighbor)\b/i;
 const EMPTY_RE = /^(an? )?empty\b|\b(nobody|no one|no-one)\b|\b(corrupt\w*|garbled|unreadable)\b|no visible subject/i;
 const isEmptyVisit = (v) => v.m <= 2 && EMPTY_RE.test(v.desc) && !PERSON_RE.test(v.desc);
-
-// What the picture showed, from the camera's own description. Anything unclear stays in "Other", never hidden.
 const DELIVERY_RE = /\b(deliver\w*|courier|mail ?(man|woman|carrier|truck)|postal|amazon|ups|fedex|usps|dhl|package)\b/i;
 const ANIMAL_RE = /\b(cats?|kitty|kitten|dogs?|puppy|birds?|coyotes?|rabbits?|javelinas?|raccoons?|animals?)\b/i;
 const kindOf = (v) =>
-  DELIVERY_RE.test(v.desc) ? "delivery" : PERSON_RE.test(v.desc) ? "people" : ANIMAL_RE.test(v.desc) ? "animals" : "other";
+DELIVERY_RE.test(v.desc) ? "delivery" : PERSON_RE.test(v.desc) ? "people" : ANIMAL_RE.test(v.desc) ? "animals" : "other";
 const KINDS = [
-  { key: "all", label: "All" },
-  { key: "people", label: "People" },
-  { key: "delivery", label: "Deliveries" },
-  { key: "animals", label: "Animals" },
-  { key: "other", label: "Other" },
+{ key: "all", label: "All" },
+{ key: "people", label: "People" },
+{ key: "delivery", label: "Deliveries" },
+{ key: "animals", label: "Animals" },
+{ key: "other", label: "Other" },
 ];
-
 const parseVisits = (res) => {
-  const items = res && Array.isArray(res.items) ? res.items : [];
-  const out = [];
-  for (const it of items) {
-    if (!it || typeof it.description !== "string" || !it.description.trim()) continue;
-    let d;
-    try {
-      d = JSON.parse(it.description);
-    } catch {
-      continue;
-    }
-    if (!d || typeof d !== "object" || Array.isArray(d)) continue;
-    if (!isValidNum(d.t)) continue;
-    const t = Number(d.t);
-    const hasE = isValidNum(d.e);
-    const hasM = isValidNum(d.m);
-    const m = hasM
-      ? Math.max(0, Number(d.m))
-      : hasE
-        ? Math.max(0, (Number(d.e) - t) / 60)
-        : 0;
-    const e = hasE ? Number(d.e) : t + Math.round(m * 60);
-    const rawN = isValidNum(d.n) ? Math.round(Number(d.n)) : 1;
-    const n = rawN >= 1 ? rawN : 1;
-    const cams = typeof d.cams === "string" ? d.cams.trim() : "";
-    const desc = typeof d.desc === "string" ? d.desc.trim() : "";
-    const img = typeof d.img === "string" ? d.img.trim() : "";
-    out.push({ t, e, m, n, cams, desc, img, idx: 0 });
-  }
-  out.sort((a, b) => b.t - a.t);
-  for (let i = 0; i < out.length; i++) out[i].idx = i;
-  return out;
-};
-
-class CameraVisitsCard extends HTMLElement {
-  constructor() {
-    super();
-    this._config = {};
-    this._entity = DEFAULT_ENTITY;
-    this._max = DEFAULT_MAX;
-    this._hass = null;
-    this._fetched = false;
-    this._entityStateObj = undefined;
-    this._lastBannerKey = "";
-    this._state = "idle";
-    this._visits = [];
-    this._reqId = 0;
-    this._visibleCount = DEFAULT_MAX;
-    this._openModal = null; // null | { kind: "visit", idx } | { kind: "live" }
-    this._didAutoOpen = false;
-    this._failedImgs = new Set();
-    this._onWinKey = (e) => {
-      if (e.key === "Escape" && this._openModal) {
-        e.preventDefault();
-        this._closeModal();
-      }
-    };
-  }
-
-  disconnectedCallback() {
-    window.removeEventListener("keydown", this._onWinKey);
-  }
-
-  static getStubConfig() {
-    return { entity: DEFAULT_ENTITY };
-  }
-
-  setConfig(config) {
-    const prevOpen = this._config ? this._config.open : undefined;
-    this._config = config || {};
-    const nextEntity =
-      (this._config.entity && String(this._config.entity).trim()) || DEFAULT_ENTITY;
-    const rawMax = isValidNum(this._config.max) ? Math.floor(Number(this._config.max)) : DEFAULT_MAX;
-    const nextMax = rawMax > 0 ? rawMax : DEFAULT_MAX;
-    const entityChanged = nextEntity !== this._entity;
-    const maxChanged = nextMax !== this._max;
-    this._entity = nextEntity;
-    this._max = nextMax;
-    if (entityChanged) {
-      this._fetched = false;
-      this._entityStateObj = undefined;
-      this._didAutoOpen = false;
-      this._visibleCount = nextMax;
-    } else if (maxChanged) {
-      this._visibleCount = nextMax;
-    }
-    if (this._config.open !== prevOpen) {
-      this._didAutoOpen = false;
-    }
-    if (this._hass) {
-      if (!this._fetched) {
-        this._fetch();
-      } else {
-        this._lastBannerKey = this._bannerStateKey();
-        this._render();
-      }
-    }
-  }
-
-  getCardSize() {
-    return 8;
-  }
-
-  _ensureShadow() {
-    if (this.shadowRoot) return;
-    this.attachShadow({ mode: "open" });
-    window.harPrivatePhotos.watch(this.shadowRoot, () => this._hass);
-
-    this.shadowRoot.addEventListener(
-      "error",
-      (e) => {
-        const t = e.target;
-        if (!t || t.tagName !== "IMG") return;
-        const key = t.getAttribute("data-img-key");
-        if (key) this._failedImgs.add(key);
-        const box = t.closest && t.closest(".thumb, .banner-thumb");
-        if (box) {
-          box.innerHTML = CAM_ICON_SVG;
-        }
-      },
-      true
-    );
-
-    this.shadowRoot.addEventListener("click", (e) => {
-      const t = e.target;
-      if (!t || typeof t.closest !== "function") return;
-      if (t.classList.contains("modal-bg") || t.closest("[data-close]")) {
-        this._closeModal();
-        return;
-      }
-      const kindBtn = t.closest("[data-kind]");
-      if (kindBtn) {
-        this._kind = kindBtn.getAttribute("data-kind");
-        this._visibleCount = this._max;
-        this._render();
-        return;
-      }
-      if (t.closest("[data-show-empty]")) {
-        this._showEmpty = !this._showEmpty;
-        this._render();
-        return;
-      }
-      if (t.closest("[data-show-more]")) {
-        this._visibleCount += SHOW_MORE_STEP;
-        this._render();
-        return;
-      }
-      if (t.closest("[data-open-live]")) {
-        this._openLiveModal();
-        return;
-      }
-      const visitRow = t.closest("[data-visit-idx]");
-      if (visitRow) {
-        const idx = Number(visitRow.getAttribute("data-visit-idx"));
-        if (Number.isInteger(idx) && this._visits[idx]) {
-          this._openVisitModal(idx);
-        }
-      }
-    });
-
-    this.shadowRoot.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && this._openModal) {
-        e.preventDefault();
-        this._closeModal();
-        return;
-      }
-      if (e.key !== "Enter" && e.key !== " ") return;
-      const t = e.target;
-      if (!t || typeof t.closest !== "function") return;
-      if (t.closest("[data-open-live]")) {
-        e.preventDefault();
-        this._openLiveModal();
-        return;
-      }
-      const visitRow = t.closest("[data-visit-idx]");
-      if (visitRow) {
-        e.preventDefault();
-        const idx = Number(visitRow.getAttribute("data-visit-idx"));
-        if (Number.isInteger(idx) && this._visits[idx]) {
-          this._openVisitModal(idx);
-        }
-      }
-    });
-  }
-
-  _currentEntityStateObj() {
-    return this._hass && this._hass.states ? this._hass.states[this._entity] : undefined;
-  }
-
-  _stateObj(entityId) {
-    if (!entityId || !this._hass || !this._hass.states) return undefined;
-    return this._hass.states[entityId];
-  }
-
-  _stateText(entityId) {
-    const st = this._stateObj(entityId);
-    if (!st || st.state === undefined || st.state === null) return "";
-    const s = String(st.state).trim();
-    return s === "unknown" || s === "unavailable" ? "" : s;
-  }
-
-  _bannerStateKey() {
-    const parts = [];
-    for (const k of BANNER_KEYS) {
-      const eid = this._config[k];
-      if (!eid) continue;
-      const st = this._stateObj(eid);
-      const ts = st && st.attributes ? st.attributes.timestamp : "";
-      parts.push(`${k}:${st ? st.state : ""}:${ts ?? ""}`);
-    }
-    return parts.join("|");
-  }
-
-  _getLiveBanner(nowSec) {
-    if (!this._config.active || !this._config.last) return null;
-    const activeVal = this._stateText(this._config.active).toLowerCase();
-    if (activeVal !== "on") return null;
-    const lastSec = parseEntityTime(this._stateObj(this._config.last));
-    if (lastSec === null) return null;
-    if (nowSec - lastSec > ACTIVE_WINDOW_SEC) return null;
-
-    const startSec = this._config.start ? parseEntityTime(this._stateObj(this._config.start)) : null;
-    const durMins = startSec !== null ? Math.max(0, (nowSec - startSec) / 60) : null;
-    const countRaw = this._config.count ? this._stateText(this._config.count) : "";
-    const count = isValidNum(countRaw) ? Math.max(0, Math.round(Number(countRaw))) : null;
-    const cams = this._config.cams ? this._stateText(this._config.cams) : "";
-    const desc = this._config.desc ? this._stateText(this._config.desc) : "";
-    const pic = this._config.pic ? this._stateText(this._config.pic) : "";
-    return { startSec, lastSec, durMins, count, cams, desc, pic };
-  }
-
-  _syncKeyListener() {
-    window.removeEventListener("keydown", this._onWinKey);
-    if (this._openModal) {
-      window.addEventListener("keydown", this._onWinKey);
-    }
-  }
-
-  _openVisitModal(idx) {
-    this._openModal = { kind: "visit", idx };
-    this._syncKeyListener();
-    this._render();
-  }
-
-  _openLiveModal() {
-    this._openModal = { kind: "live" };
-    this._syncKeyListener();
-    this._render();
-  }
-
-  _closeModal() {
-    if (!this._openModal) return;
-    this._openModal = null;
-    this._syncKeyListener();
-    this._render();
-  }
-
-  _fetch() {
-    const stateObj = this._currentEntityStateObj();
-    this._fetched = true;
-    this._entityStateObj = stateObj;
-    this._lastBannerKey = this._bannerStateKey();
-    const reqId = ++this._reqId;
-    if (!this._hass || typeof this._hass.callWS !== "function") {
-      this._visits = [];
-      this._state = "error";
-      this._render();
-      return;
-    }
-    this._state = "loading";
-    this._render();
-    let req;
-    try {
-      req = Promise.resolve(this._hass.callWS({ type: "todo/item/list", entity_id: this._entity }));
-    } catch (e) {
-      req = Promise.reject(e);
-    }
-    req
-      .then((res) => {
-        if (reqId !== this._reqId) return;
-        this._visits = parseVisits(res);
-        this._state = "ready";
-        if (this._openModal && this._openModal.kind === "visit" && !this._visits[this._openModal.idx]) {
-          this._openModal = null;
-        }
-        if (!this._didAutoOpen && this._config && isValidNum(this._config.open)) {
-          this._didAutoOpen = true;
-          const targetT = Number(this._config.open);
-          const match = this._visits.find((v) => v.t === targetT);
-          if (match) {
-            this._openModal = { kind: "visit", idx: match.idx };
-            this._syncKeyListener();
-          }
-        }
-        this._render();
-      })
-      .catch(() => {
-        if (reqId !== this._reqId) return;
-        this._visits = [];
-        this._state = "error";
-        this._render();
-      });
-  }
-
-  set hass(hass) {
-    this._hass = hass;
-    this._ensureShadow();
-    const curStateObj = this._currentEntityStateObj();
-    if (!this._fetched || curStateObj !== this._entityStateObj) {
-      this._fetch();
-      return;
-    }
-    const bannerKey = this._bannerStateKey();
-    if (bannerKey !== this._lastBannerKey) {
-      this._lastBannerKey = bannerKey;
-      this._render();
-    }
-  }
-
-  _renderBanner(live) {
-    if (!live) return "";
-    const title = live.cams ? `Here Now · ${live.cams}` : "Here Now";
-    const subParts = [];
-    if (live.durMins !== null) subParts.push(formatDuration(live.durMins));
-    if (live.count !== null) subParts.push(plural(live.count, "Sighting", "Sightings"));
-    const subLine = subParts.join(" · ");
-    let thumbHtml = "";
-    if (live.pic) {
-      const inner = !this._failedImgs.has(live.pic)
-        ? `<img class="thumb-img" ${photoSrc(live.pic)} alt="${esc(live.cams || "Visitor Here Now")}" data-img-key="${esc(live.pic)}" />`
-        : CAM_ICON_SVG;
-      thumbHtml = `<div class="banner-thumb" role="button" tabindex="0" data-open-live aria-label="View Current Visitor Photo">${inner}</div>`;
-    }
-    return (
-      `<div class="banner" data-live-banner>` +
-      thumbHtml +
-      `<div class="banner-main">` +
-      `<div class="banner-title">${esc(title)}</div>` +
-      (subLine ? `<div class="banner-sub num">${esc(subLine)}</div>` : "") +
-      (live.desc ? `<div class="banner-desc">${esc(live.desc)}</div>` : "") +
-      `</div>` +
-      `</div>`
-    );
-  }
-
-  _renderVisitRow(v) {
-    const hasImg = Boolean(v.img && !this._failedImgs.has(v.img));
-    const thumbHtml = hasImg
-      ? `<img class="thumb-img" ${photoSrc(v.img)} alt="${esc(v.cams || "Visitor")}" loading="lazy" data-img-key="${esc(v.img)}" />`
-      : CAM_ICON_SVG;
-    const startStr = formatTime(new Date(v.t * 1000));
-    const durPart = v.n === 1 ? "Passing" : formatDuration(v.m);
-    const line1 = `${startStr} · ${durPart}`;
-    const subParts = [];
-    if (v.cams) subParts.push(v.cams);
-    if (v.n > 1) subParts.push(`${v.n} Sightings`);
-    const line2 = subParts.join(" · ");
-    const longPill = v.m >= LONG_MIN ? `<span class="long-pill">Long</span>` : "";
-
-    return (
-      `<div class="v-row" role="button" tabindex="0" data-visit-idx="${v.idx}">` +
-      `<div class="thumb">${thumbHtml}</div>` +
-      `<div class="v-main">` +
-      `<div class="v-top">` +
-      `<div class="v-head num">${esc(line1)}</div>` +
-      longPill +
-      `</div>` +
-      (line2 ? `<div class="v-sub">${esc(line2)}</div>` : "") +
-      (v.desc ? `<div class="v-desc">${esc(v.desc)}</div>` : "") +
-      `</div>` +
-      `</div>`
-    );
-  }
-
-  _renderModal(nowDate, live) {
-    if (!this._openModal) return "";
-
-    if (this._openModal.kind === "live") {
-      if (!live) return "";
-      const title = live.cams ? `Here Now · ${live.cams}` : "Here Now";
-      const timeParts = [];
-      if (live.startSec !== null) {
-        timeParts.push(`${formatTime(new Date(live.startSec * 1000))} – Now`);
-      }
-      if (live.durMins !== null) timeParts.push(formatDuration(live.durMins));
-      const timeLine = timeParts.join(" · ");
-      const metaParts = [];
-      if (live.cams) metaParts.push(live.cams);
-      if (live.count !== null) metaParts.push(plural(live.count, "Sighting", "Sightings"));
-      const metaLine = metaParts.join(" · ");
-      const imgHtml = live.pic
-        ? `<img class="photo-img" ${photoSrc(live.pic)} alt="${esc(live.desc || live.cams || "Visitor")}" />`
-        : "";
-      return (
-        `<div class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="cv-modal-title">` +
-        `<div class="modal photo-modal">` +
-        `<div class="m-head">` +
-        `<div class="m-titles">` +
-        `<h3 id="cv-modal-title" class="m-title">${esc(title)}</h3>` +
-        `</div>` +
-        `<button type="button" class="m-close" data-close aria-label="Close">✕</button>` +
-        `</div>` +
-        `<div class="m-body photo-body">` +
-        imgHtml +
-        (timeLine ? `<div class="photo-time num">${esc(timeLine)}</div>` : "") +
-        (metaLine ? `<div class="photo-meta">${esc(metaLine)}</div>` : "") +
-        (live.desc ? `<div class="photo-cap">${esc(live.desc)}</div>` : "") +
-        `</div>` +
-        `<div class="m-foot photo-foot">` +
-        `<button type="button" class="m-btn" data-close>Close</button>` +
-        `</div>` +
-        `</div>` +
-        `</div>`
-      );
-    }
-
-    if (this._openModal.kind === "visit") {
-      const v = this._visits[this._openModal.idx];
-      if (!v) return "";
-      const dayLbl = formatDayHeader(v.t, nowDate);
-      const rangeStr = formatTimeRange(v.t, v.e);
-      const durStr = v.n === 1 ? "Passing" : formatDuration(v.m);
-      const timeLine = `${rangeStr} · ${durStr}`;
-      const metaParts = [];
-      if (v.cams) metaParts.push(v.cams);
-      metaParts.push(plural(v.n, "Sighting", "Sightings"));
-      const metaLine = metaParts.join(" · ");
-      const imgHtml = v.img
-        ? `<img class="photo-img" ${photoSrc(v.img)} alt="${esc(v.desc || v.cams || "Visitor")}" />`
-        : "";
-      return (
-        `<div class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="cv-modal-title">` +
-        `<div class="modal photo-modal">` +
-        `<div class="m-head">` +
-        `<div class="m-titles">` +
-        `<h3 id="cv-modal-title" class="m-title">${esc(dayLbl)}</h3>` +
-        `</div>` +
-        `<button type="button" class="m-close" data-close aria-label="Close">✕</button>` +
-        `</div>` +
-        `<div class="m-body photo-body">` +
-        imgHtml +
-        `<div class="photo-time num">${esc(timeLine)}</div>` +
-        `<div class="photo-meta">${esc(metaLine)}</div>` +
-        (v.desc ? `<div class="photo-cap">${esc(v.desc)}</div>` : "") +
-        `</div>` +
-        `<div class="m-foot photo-foot">` +
-        `<button type="button" class="m-btn" data-close>Close</button>` +
-        `</div>` +
-        `</div>` +
-        `</div>`
-      );
-    }
-
-    return "";
-  }
-
-  _render() {
-    if (!this.shadowRoot) return;
-    const nowMs = Date.now();
-    const nowSec = nowMs / 1000;
-    const nowDate = new Date(nowMs);
-    const live = this._getLiveBanner(nowSec);
-
-    if (this._state === "loading" || this._state === "idle") {
-      this.shadowRoot.innerHTML =
-        `<style>${STYLE}</style>` +
-        `<div class="wrap">` +
-        `<div class="head${this._config.embedded === true ? " flat" : ""}"><h1 class="title">Visitors</h1></div>` +
-        `<div class="empty"><div class="empty-title">Loading…</div></div>` +
-        `</div>`;
-      return;
-    }
-
-    if (this._state === "error") {
-      this.shadowRoot.innerHTML =
-        `<style>${STYLE}</style>` +
-        `<div class="wrap">` +
-        `<div class="head${this._config.embedded === true ? " flat" : ""}"><h1 class="title">Visitors</h1></div>` +
-        `<div class="empty"><div class="empty-title">Couldn't Load Visitors</div></div>` +
-        `</div>`;
-      return;
-    }
-
-    const emptyCount = this._visits.filter(isEmptyVisit).length;
-    const visits = this._showEmpty ? this._visits : this._visits.filter((v) => !isEmptyVisit(v));
-    const weekCutoff = nowSec - WEEK_SEC;
-    let todayCount = 0;
-    let weekCount = 0;
-    let maxWeekMin = -1;
-    for (const v of visits) {
-      if (dayDiff(new Date(v.t * 1000), nowDate) === 0) todayCount += 1;
-      if (v.t >= weekCutoff) {
-        weekCount += 1;
-        if (v.m > maxWeekMin) maxWeekMin = v.m;
-      }
-    }
-
-    const statsParts = [`${todayCount} Today`, `${weekCount} This Week`];
-    if (visits.length > 0 && weekCount > 0) {
-      statsParts.push(`Longest ${formatDuration(maxWeekMin)}`);
-    }
-    const statsLine = statsParts.join(" · ");
-    const bannerHtml = this._renderBanner(live);
-
-    const emptyHtml = emptyCount
-      ? `<button type="button" class="more-btn" data-show-empty>${this._showEmpty ? "Hide" : "Show"} ${emptyCount} With Nobody In Them</button>`
-      : "";
-
-    if (!visits.length) {
-      this.shadowRoot.innerHTML =
-        `<style>${STYLE}</style>` +
-        `<div class="wrap">` +
-        `<div class="head${this._config.embedded === true ? " flat" : ""}">` +
-        `<h1 class="title">Visitors</h1>` +
-        `<div class="stats num">${esc(statsLine)}</div>` +
-        `</div>` +
-        bannerHtml +
-        `<div class="empty">` +
-        `<div class="empty-title">No Visitors Logged Yet</div>` +
-        `<div class="empty-sub">Each visit shows up here once it ends.</div>` +
-        `</div>` +
-        emptyHtml +
-        `</div>` +
-        this._renderModal(nowDate, live);
-      return;
-    }
-
-    const counts = { all: visits.length };
-    for (const v of visits) counts[kindOf(v)] = (counts[kindOf(v)] || 0) + 1;
-    const kind = this._kind && counts[this._kind] ? this._kind : "all";
-    const kindVisits = kind === "all" ? visits : visits.filter((v) => kindOf(v) === kind);
-    const chipsHtml =
-      `<div class="kinds">` +
-      KINDS.filter((k) => counts[k.key])
-        .map((k) => `<button type="button" class="kind${k.key === kind ? " on" : ""}" data-kind="${k.key}" aria-pressed="${k.key === kind}">${k.label} <span class="num">${counts[k.key]}</span></button>`)
-        .join("") +
-      `</div>`;
-    const shown = kindVisits.slice(0, this._visibleCount);
-    const groups = [];
-    const byDay = new Map();
-    for (const v of shown) {
-      const k = localDayKey(v.t);
-      let g = byDay.get(k);
-      if (!g) {
-        g = { key: k, label: formatDayHeader(v.t, nowDate), rows: [] };
-        byDay.set(k, g);
-        groups.push(g);
-      }
-      g.rows.push(v);
-    }
-
-    const groupsHtml = groups
-      .map(
-        (g) =>
-          `<section class="day-group" data-day="${esc(g.key)}">` +
-          `<div class="day-head"><h2>${esc(g.label)}</h2></div>` +
-          `<div class="v-list">${g.rows.map((v) => this._renderVisitRow(v)).join("")}</div>` +
-          `</section>`
-      )
-      .join("");
-
-    const moreHtml =
-      kindVisits.length > this._visibleCount
-        ? `<button type="button" class="more-btn" data-show-more>Show More</button>`
-        : "";
-
-    this.shadowRoot.innerHTML =
-      `<style>${STYLE}</style>` +
-      `<div class="wrap">` +
-      `<div class="head${this._config.embedded === true ? " flat" : ""}">` +
-      `<h1 class="title">Visitors</h1>` +
-      `<div class="stats num">${esc(statsLine)}</div>` +
-      `</div>` +
-      bannerHtml +
-      chipsHtml +
-      groupsHtml +
-      moreHtml +
-      emptyHtml +
-      `</div>` +
-      this._renderModal(nowDate, live);
-  }
+const items = res && Array.isArray(res.items) ? res.items : [];
+const out = [];
+for (const it of items) {
+if (!it || typeof it.description !== "string" || !it.description.trim()) continue;
+let d;
+try {
+d = JSON.parse(it.description);
+} catch {
+continue;
 }
-
+if (!d || typeof d !== "object" || Array.isArray(d)) continue;
+if (!isValidNum(d.t)) continue;
+const t = Number(d.t);
+const hasE = isValidNum(d.e);
+const hasM = isValidNum(d.m);
+const m = hasM
+? Math.max(0, Number(d.m))
+: hasE
+? Math.max(0, (Number(d.e) - t) / 60)
+: 0;
+const e = hasE ? Number(d.e) : t + Math.round(m * 60);
+const rawN = isValidNum(d.n) ? Math.round(Number(d.n)) : 1;
+const n = rawN >= 1 ? rawN : 1;
+const cams = typeof d.cams === "string" ? d.cams.trim() : "";
+const desc = typeof d.desc === "string" ? d.desc.trim() : "";
+const img = typeof d.img === "string" ? d.img.trim() : "";
+out.push({ t, e, m, n, cams, desc, img, idx: 0 });
+}
+out.sort((a, b) => b.t - a.t);
+for (let i = 0; i < out.length; i++) out[i].idx = i;
+return out;
+};
+class CameraVisitsCard extends HTMLElement {
+constructor() {
+super();
+this._config = {};
+this._entity = DEFAULT_ENTITY;
+this._max = DEFAULT_MAX;
+this._hass = null;
+this._fetched = false;
+this._entityStateObj = undefined;
+this._lastBannerKey = "";
+this._state = "idle";
+this._visits = [];
+this._reqId = 0;
+this._visibleCount = DEFAULT_MAX;
+this._openModal = null; // null | { kind: "visit", idx } | { kind: "live" }
+this._didAutoOpen = false;
+this._failedImgs = new Set();
+this._onWinKey = (e) => {
+if (e.key === "Escape" && this._openModal) {
+e.preventDefault();
+this._closeModal();
+}
+};
+}
+disconnectedCallback() {
+window.removeEventListener("keydown", this._onWinKey);
+}
+static getStubConfig() {
+return { entity: DEFAULT_ENTITY };
+}
+setConfig(config) {
+const prevOpen = this._config ? this._config.open : undefined;
+this._config = config || {};
+const nextEntity =
+(this._config.entity && String(this._config.entity).trim()) || DEFAULT_ENTITY;
+const rawMax = isValidNum(this._config.max) ? Math.floor(Number(this._config.max)) : DEFAULT_MAX;
+const nextMax = rawMax > 0 ? rawMax : DEFAULT_MAX;
+const entityChanged = nextEntity !== this._entity;
+const maxChanged = nextMax !== this._max;
+this._entity = nextEntity;
+this._max = nextMax;
+if (entityChanged) {
+this._fetched = false;
+this._entityStateObj = undefined;
+this._didAutoOpen = false;
+this._visibleCount = nextMax;
+} else if (maxChanged) {
+this._visibleCount = nextMax;
+}
+if (this._config.open !== prevOpen) {
+this._didAutoOpen = false;
+}
+if (this._hass) {
+if (!this._fetched) {
+this._fetch();
+} else {
+this._lastBannerKey = this._bannerStateKey();
+this._render();
+}
+}
+}
+getCardSize() {
+return 8;
+}
+_ensureShadow() {
+if (this.shadowRoot) return;
+this.attachShadow({ mode: "open" });
+window.harPrivatePhotos.watch(this.shadowRoot, () => this._hass);
+this.shadowRoot.addEventListener(
+"error",
+(e) => {
+const t = e.target;
+if (!t || t.tagName !== "IMG") return;
+const key = t.getAttribute("data-img-key");
+if (key) this._failedImgs.add(key);
+const box = t.closest && t.closest(".thumb, .banner-thumb");
+if (box) {
+box.innerHTML = CAM_ICON_SVG;
+}
+},
+true
+);
+this.shadowRoot.addEventListener("click", (e) => {
+const t = e.target;
+if (!t || typeof t.closest !== "function") return;
+if (t.classList.contains("modal-bg") || t.closest("[data-close]")) {
+this._closeModal();
+return;
+}
+const kindBtn = t.closest("[data-kind]");
+if (kindBtn) {
+this._kind = kindBtn.getAttribute("data-kind");
+this._visibleCount = this._max;
+this._render();
+return;
+}
+if (t.closest("[data-show-empty]")) {
+this._showEmpty = !this._showEmpty;
+this._render();
+return;
+}
+if (t.closest("[data-show-more]")) {
+this._visibleCount += SHOW_MORE_STEP;
+this._render();
+return;
+}
+if (t.closest("[data-open-live]")) {
+this._openLiveModal();
+return;
+}
+const visitRow = t.closest("[data-visit-idx]");
+if (visitRow) {
+const idx = Number(visitRow.getAttribute("data-visit-idx"));
+if (Number.isInteger(idx) && this._visits[idx]) {
+this._openVisitModal(idx);
+}
+}
+});
+this.shadowRoot.addEventListener("keydown", (e) => {
+if (e.key === "Escape" && this._openModal) {
+e.preventDefault();
+this._closeModal();
+return;
+}
+if (e.key !== "Enter" && e.key !== " ") return;
+const t = e.target;
+if (!t || typeof t.closest !== "function") return;
+if (t.closest("[data-open-live]")) {
+e.preventDefault();
+this._openLiveModal();
+return;
+}
+const visitRow = t.closest("[data-visit-idx]");
+if (visitRow) {
+e.preventDefault();
+const idx = Number(visitRow.getAttribute("data-visit-idx"));
+if (Number.isInteger(idx) && this._visits[idx]) {
+this._openVisitModal(idx);
+}
+}
+});
+}
+_currentEntityStateObj() {
+return this._hass && this._hass.states ? this._hass.states[this._entity] : undefined;
+}
+_stateObj(entityId) {
+if (!entityId || !this._hass || !this._hass.states) return undefined;
+return this._hass.states[entityId];
+}
+_stateText(entityId) {
+const st = this._stateObj(entityId);
+if (!st || st.state === undefined || st.state === null) return "";
+const s = String(st.state).trim();
+return s === "unknown" || s === "unavailable" ? "" : s;
+}
+_bannerStateKey() {
+const parts = [];
+for (const k of BANNER_KEYS) {
+const eid = this._config[k];
+if (!eid) continue;
+const st = this._stateObj(eid);
+const ts = st && st.attributes ? st.attributes.timestamp : "";
+parts.push(`${k}:${st ? st.state : ""}:${ts ?? ""}`);
+}
+return parts.join("|");
+}
+_getLiveBanner(nowSec) {
+if (!this._config.active || !this._config.last) return null;
+const activeVal = this._stateText(this._config.active).toLowerCase();
+if (activeVal !== "on") return null;
+const lastSec = parseEntityTime(this._stateObj(this._config.last));
+if (lastSec === null) return null;
+if (nowSec - lastSec > ACTIVE_WINDOW_SEC) return null;
+const startSec = this._config.start ? parseEntityTime(this._stateObj(this._config.start)) : null;
+const durMins = startSec !== null ? Math.max(0, (nowSec - startSec) / 60) : null;
+const countRaw = this._config.count ? this._stateText(this._config.count) : "";
+const count = isValidNum(countRaw) ? Math.max(0, Math.round(Number(countRaw))) : null;
+const cams = this._config.cams ? this._stateText(this._config.cams) : "";
+const desc = this._config.desc ? this._stateText(this._config.desc) : "";
+const pic = this._config.pic ? this._stateText(this._config.pic) : "";
+return { startSec, lastSec, durMins, count, cams, desc, pic };
+}
+_syncKeyListener() {
+window.removeEventListener("keydown", this._onWinKey);
+if (this._openModal) {
+window.addEventListener("keydown", this._onWinKey);
+}
+}
+_openVisitModal(idx) {
+this._openModal = { kind: "visit", idx };
+this._syncKeyListener();
+this._render();
+}
+_openLiveModal() {
+this._openModal = { kind: "live" };
+this._syncKeyListener();
+this._render();
+}
+_closeModal() {
+if (!this._openModal) return;
+this._openModal = null;
+this._syncKeyListener();
+this._render();
+}
+_fetch() {
+const stateObj = this._currentEntityStateObj();
+this._fetched = true;
+this._entityStateObj = stateObj;
+this._lastBannerKey = this._bannerStateKey();
+const reqId = ++this._reqId;
+if (!this._hass || typeof this._hass.callWS !== "function") {
+this._visits = [];
+this._state = "error";
+this._render();
+return;
+}
+this._state = "loading";
+this._render();
+let req;
+try {
+req = Promise.resolve(this._hass.callWS({ type: "todo/item/list", entity_id: this._entity }));
+} catch (e) {
+req = Promise.reject(e);
+}
+req
+.then((res) => {
+if (reqId !== this._reqId) return;
+this._visits = parseVisits(res);
+this._state = "ready";
+if (this._openModal && this._openModal.kind === "visit" && !this._visits[this._openModal.idx]) {
+this._openModal = null;
+}
+if (!this._didAutoOpen && this._config && isValidNum(this._config.open)) {
+this._didAutoOpen = true;
+const targetT = Number(this._config.open);
+const match = this._visits.find((v) => v.t === targetT);
+if (match) {
+this._openModal = { kind: "visit", idx: match.idx };
+this._syncKeyListener();
+}
+}
+this._render();
+})
+.catch(() => {
+if (reqId !== this._reqId) return;
+this._visits = [];
+this._state = "error";
+this._render();
+});
+}
+set hass(hass) {
+this._hass = hass;
+this._ensureShadow();
+const curStateObj = this._currentEntityStateObj();
+if (!this._fetched || curStateObj !== this._entityStateObj) {
+this._fetch();
+return;
+}
+const bannerKey = this._bannerStateKey();
+if (bannerKey !== this._lastBannerKey) {
+this._lastBannerKey = bannerKey;
+this._render();
+}
+}
+_renderBanner(live) {
+if (!live) return "";
+const title = live.cams ? `Here Now · ${live.cams}` : "Here Now";
+const subParts = [];
+if (live.durMins !== null) subParts.push(formatDuration(live.durMins));
+if (live.count !== null) subParts.push(plural(live.count, "Sighting", "Sightings"));
+const subLine = subParts.join(" · ");
+let thumbHtml = "";
+if (live.pic) {
+const inner = !this._failedImgs.has(live.pic)
+? `<img class="thumb-img" ${photoSrc(live.pic)} alt="${esc(live.cams || "Visitor Here Now")}" data-img-key="${esc(live.pic)}" />`
+: CAM_ICON_SVG;
+thumbHtml = `<div class="banner-thumb" role="button" tabindex="0" data-open-live aria-label="View Current Visitor Photo">${inner}</div>`;
+}
+return (
+`<div class="banner" data-live-banner>` +
+thumbHtml +
+`<div class="banner-main">` +
+`<div class="banner-title">${esc(title)}</div>` +
+(subLine ? `<div class="banner-sub num">${esc(subLine)}</div>` : "") +
+(live.desc ? `<div class="banner-desc">${esc(live.desc)}</div>` : "") +
+`</div>` +
+`</div>`
+);
+}
+_renderVisitRow(v) {
+const hasImg = Boolean(v.img && !this._failedImgs.has(v.img));
+const thumbHtml = hasImg
+? `<img class="thumb-img" ${photoSrc(v.img)} alt="${esc(v.cams || "Visitor")}" loading="lazy" data-img-key="${esc(v.img)}" />`
+: CAM_ICON_SVG;
+const startStr = formatTime(new Date(v.t * 1000));
+const durPart = v.n === 1 ? "Passing" : formatDuration(v.m);
+const line1 = `${startStr} · ${durPart}`;
+const subParts = [];
+if (v.cams) subParts.push(v.cams);
+if (v.n > 1) subParts.push(`${v.n} Sightings`);
+const line2 = subParts.join(" · ");
+const longPill = v.m >= LONG_MIN ? `<span class="long-pill">Long</span>` : "";
+return (
+`<div class="v-row" role="button" tabindex="0" data-visit-idx="${v.idx}">` +
+`<div class="thumb">${thumbHtml}</div>` +
+`<div class="v-main">` +
+`<div class="v-top">` +
+`<div class="v-head num">${esc(line1)}</div>` +
+longPill +
+`</div>` +
+(line2 ? `<div class="v-sub">${esc(line2)}</div>` : "") +
+(v.desc ? `<div class="v-desc">${esc(v.desc)}</div>` : "") +
+`</div>` +
+`</div>`
+);
+}
+_renderModal(nowDate, live) {
+if (!this._openModal) return "";
+if (this._openModal.kind === "live") {
+if (!live) return "";
+const title = live.cams ? `Here Now · ${live.cams}` : "Here Now";
+const timeParts = [];
+if (live.startSec !== null) {
+timeParts.push(`${formatTime(new Date(live.startSec * 1000))} – Now`);
+}
+if (live.durMins !== null) timeParts.push(formatDuration(live.durMins));
+const timeLine = timeParts.join(" · ");
+const metaParts = [];
+if (live.cams) metaParts.push(live.cams);
+if (live.count !== null) metaParts.push(plural(live.count, "Sighting", "Sightings"));
+const metaLine = metaParts.join(" · ");
+const imgHtml = live.pic
+? `<img class="photo-img" ${photoSrc(live.pic)} alt="${esc(live.desc || live.cams || "Visitor")}" />`
+: "";
+return (
+`<div class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="cv-modal-title">` +
+`<div class="modal photo-modal">` +
+`<div class="m-head">` +
+`<div class="m-titles">` +
+`<h3 id="cv-modal-title" class="m-title">${esc(title)}</h3>` +
+`</div>` +
+`<button type="button" class="m-close" data-close aria-label="Close">✕</button>` +
+`</div>` +
+`<div class="m-body photo-body">` +
+imgHtml +
+(timeLine ? `<div class="photo-time num">${esc(timeLine)}</div>` : "") +
+(metaLine ? `<div class="photo-meta">${esc(metaLine)}</div>` : "") +
+(live.desc ? `<div class="photo-cap">${esc(live.desc)}</div>` : "") +
+`</div>` +
+`<div class="m-foot photo-foot">` +
+`<button type="button" class="m-btn" data-close>Close</button>` +
+`</div>` +
+`</div>` +
+`</div>`
+);
+}
+if (this._openModal.kind === "visit") {
+const v = this._visits[this._openModal.idx];
+if (!v) return "";
+const dayLbl = formatDayHeader(v.t, nowDate);
+const rangeStr = formatTimeRange(v.t, v.e);
+const durStr = v.n === 1 ? "Passing" : formatDuration(v.m);
+const timeLine = `${rangeStr} · ${durStr}`;
+const metaParts = [];
+if (v.cams) metaParts.push(v.cams);
+metaParts.push(plural(v.n, "Sighting", "Sightings"));
+const metaLine = metaParts.join(" · ");
+const imgHtml = v.img
+? `<img class="photo-img" ${photoSrc(v.img)} alt="${esc(v.desc || v.cams || "Visitor")}" />`
+: "";
+return (
+`<div class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="cv-modal-title">` +
+`<div class="modal photo-modal">` +
+`<div class="m-head">` +
+`<div class="m-titles">` +
+`<h3 id="cv-modal-title" class="m-title">${esc(dayLbl)}</h3>` +
+`</div>` +
+`<button type="button" class="m-close" data-close aria-label="Close">✕</button>` +
+`</div>` +
+`<div class="m-body photo-body">` +
+imgHtml +
+`<div class="photo-time num">${esc(timeLine)}</div>` +
+`<div class="photo-meta">${esc(metaLine)}</div>` +
+(v.desc ? `<div class="photo-cap">${esc(v.desc)}</div>` : "") +
+`</div>` +
+`<div class="m-foot photo-foot">` +
+`<button type="button" class="m-btn" data-close>Close</button>` +
+`</div>` +
+`</div>` +
+`</div>`
+);
+}
+return "";
+}
+_render() {
+if (!this.shadowRoot) return;
+const nowMs = Date.now();
+const nowSec = nowMs / 1000;
+const nowDate = new Date(nowMs);
+const live = this._getLiveBanner(nowSec);
+if (this._state === "loading" || this._state === "idle") {
+this.shadowRoot.innerHTML =
+`<style>${STYLE}</style>` +
+`<div class="wrap">` +
+`<div class="head${this._config.embedded === true ? " flat" : ""}"><h1 class="title">Visitors</h1></div>` +
+`<div class="empty"><div class="empty-title">Loading…</div></div>` +
+`</div>`;
+return;
+}
+if (this._state === "error") {
+this.shadowRoot.innerHTML =
+`<style>${STYLE}</style>` +
+`<div class="wrap">` +
+`<div class="head${this._config.embedded === true ? " flat" : ""}"><h1 class="title">Visitors</h1></div>` +
+`<div class="empty"><div class="empty-title">Couldn't Load Visitors</div></div>` +
+`</div>`;
+return;
+}
+const emptyCount = this._visits.filter(isEmptyVisit).length;
+const visits = this._showEmpty ? this._visits : this._visits.filter((v) => !isEmptyVisit(v));
+const weekCutoff = nowSec - WEEK_SEC;
+let todayCount = 0;
+let weekCount = 0;
+let maxWeekMin = -1;
+for (const v of visits) {
+if (dayDiff(new Date(v.t * 1000), nowDate) === 0) todayCount += 1;
+if (v.t >= weekCutoff) {
+weekCount += 1;
+if (v.m > maxWeekMin) maxWeekMin = v.m;
+}
+}
+const statsParts = [`${todayCount} Today`, `${weekCount} This Week`];
+if (visits.length > 0 && weekCount > 0) {
+statsParts.push(`Longest ${formatDuration(maxWeekMin)}`);
+}
+const statsLine = statsParts.join(" · ");
+const bannerHtml = this._renderBanner(live);
+const emptyHtml = emptyCount
+? `<button type="button" class="more-btn" data-show-empty>${this._showEmpty ? "Hide" : "Show"} ${emptyCount} With Nobody In Them</button>`
+: "";
+if (!visits.length) {
+this.shadowRoot.innerHTML =
+`<style>${STYLE}</style>` +
+`<div class="wrap">` +
+`<div class="head${this._config.embedded === true ? " flat" : ""}">` +
+`<h1 class="title">Visitors</h1>` +
+`<div class="stats num">${esc(statsLine)}</div>` +
+`</div>` +
+bannerHtml +
+`<div class="empty">` +
+`<div class="empty-title">No Visitors Logged Yet</div>` +
+`<div class="empty-sub">Each visit shows up here once it ends.</div>` +
+`</div>` +
+emptyHtml +
+`</div>` +
+this._renderModal(nowDate, live);
+return;
+}
+const counts = { all: visits.length };
+for (const v of visits) counts[kindOf(v)] = (counts[kindOf(v)] || 0) + 1;
+const kind = this._kind && counts[this._kind] ? this._kind : "all";
+const kindVisits = kind === "all" ? visits : visits.filter((v) => kindOf(v) === kind);
+const chipsHtml =
+`<div class="kinds">` +
+KINDS.filter((k) => counts[k.key])
+.map((k) => `<button type="button" class="kind${k.key === kind ? " on" : ""}" data-kind="${k.key}" aria-pressed="${k.key === kind}">${k.label} <span class="num">${counts[k.key]}</span></button>`)
+.join("") +
+`</div>`;
+const shown = kindVisits.slice(0, this._visibleCount);
+const groups = [];
+const byDay = new Map();
+for (const v of shown) {
+const k = localDayKey(v.t);
+let g = byDay.get(k);
+if (!g) {
+g = { key: k, label: formatDayHeader(v.t, nowDate), rows: [] };
+byDay.set(k, g);
+groups.push(g);
+}
+g.rows.push(v);
+}
+const groupsHtml = groups
+.map(
+(g) =>
+`<section class="day-group" data-day="${esc(g.key)}">` +
+`<div class="day-head"><h2>${esc(g.label)}</h2></div>` +
+`<div class="v-list">${g.rows.map((v) => this._renderVisitRow(v)).join("")}</div>` +
+`</section>`
+)
+.join("");
+const moreHtml =
+kindVisits.length > this._visibleCount
+? `<button type="button" class="more-btn" data-show-more>Show More</button>`
+: "";
+this.shadowRoot.innerHTML =
+`<style>${STYLE}</style>` +
+`<div class="wrap">` +
+`<div class="head${this._config.embedded === true ? " flat" : ""}">` +
+`<h1 class="title">Visitors</h1>` +
+`<div class="stats num">${esc(statsLine)}</div>` +
+`</div>` +
+bannerHtml +
+chipsHtml +
+groupsHtml +
+moreHtml +
+emptyHtml +
+`</div>` +
+this._renderModal(nowDate, live);
+}
+}
 const STYLE = `
 :host {
-  display: block;
-  box-sizing: border-box;
-  background: transparent;
-  --surface: var(--ha-card-background, var(--card-background-color, #fff));
-  --surface-alt: var(--secondary-background-color, #f3f4f5);
-  --hero-glow: var(--secondary-background-color, #f3f4f5);
-  --line: var(--divider-color, #e0e0e0);
-  --text: var(--primary-text-color, #1c1c1c);
-  --muted: var(--secondary-text-color, #6b7178);
-  --accent: var(--primary-color, #03a9f4);
-  --warn: var(--warning-color, #e9a94b);
-  --font: inherit;
-  color: var(--text);
-  font-family: var(--font);
-  -webkit-font-smoothing: antialiased;
+display: block;
+box-sizing: border-box;
+background: transparent;
+--surface: var(--ha-card-background, var(--card-background-color, #fff));
+--surface-alt: var(--secondary-background-color, #f3f4f5);
+--hero-glow: var(--secondary-background-color, #f3f4f5);
+--line: var(--divider-color, #e0e0e0);
+--text: var(--primary-text-color, #1c1c1c);
+--muted: var(--secondary-text-color, #6b7178);
+--accent: var(--primary-color, #03a9f4);
+--warn: var(--warning-color, #e9a94b);
+--font: inherit;
+color: var(--text);
+font-family: var(--font);
+-webkit-font-smoothing: antialiased;
 }
 *, *::before, *::after {
-  box-sizing: border-box;
+box-sizing: border-box;
 }
 .wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  margin: 0;
-  padding: 0;
-  color: var(--text);
-  font-family: var(--font);
+display: flex;
+flex-direction: column;
+gap: 14px;
+margin: 0;
+padding: 0;
+color: var(--text);
+font-family: var(--font);
 }
 .num {
-  font-variant-numeric: tabular-nums;
+font-variant-numeric: tabular-nums;
 }
-
 /* header */
 .head {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 18px 20px;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  background: var(--surface);
+display: flex;
+flex-direction: column;
+gap: 4px;
+padding: 18px 20px;
+border: 1px solid var(--line);
+border-radius: 20px;
+background: var(--surface);
 }
 .title {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--text);
-  line-height: 1.15;
+margin: 0;
+font-size: 22px;
+font-weight: 800;
+letter-spacing: -0.02em;
+color: var(--text);
+line-height: 1.15;
 }
 .stats {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--muted);
+font-size: 13px;
+font-weight: 600;
+color: var(--muted);
 }
-
 .head.flat { padding: 0 2px; border: 0; background: none; }
 /* happening now banner */
 .banner {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  padding: 14px 16px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--accent);
-  border-radius: 16px;
+display: flex;
+align-items: flex-start;
+gap: 14px;
+padding: 14px 16px;
+background: var(--surface);
+border: 1px solid var(--line);
+border-left: 4px solid var(--accent);
+border-radius: 16px;
 }
 .banner-thumb {
-  width: 96px;
-  height: 72px;
-  aspect-ratio: 4 / 3;
-  flex: none;
-  border-radius: 10px;
-  overflow: hidden;
-  background: var(--surface-alt);
-  border: 1px solid var(--line);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
+width: 96px;
+height: 72px;
+aspect-ratio: 4 / 3;
+flex: none;
+border-radius: 10px;
+overflow: hidden;
+background: var(--surface-alt);
+border: 1px solid var(--line);
+display: grid;
+place-items: center;
+cursor: pointer;
 }
 .banner-thumb:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+outline: 2px solid var(--accent);
+outline-offset: 2px;
 }
 .banner-main {
-  min-width: 0;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
+min-width: 0;
+flex: 1;
+display: flex;
+flex-direction: column;
+gap: 3px;
 }
 .banner-title {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--text);
-  line-height: 1.25;
+font-size: 15px;
+font-weight: 700;
+color: var(--text);
+line-height: 1.25;
 }
 .banner-sub {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--muted);
-  line-height: 1.3;
+font-size: 13px;
+font-weight: 600;
+color: var(--muted);
+line-height: 1.3;
 }
 .banner-desc {
-  font-size: 13px;
-  color: var(--muted);
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+font-size: 13px;
+color: var(--muted);
+line-height: 1.35;
+overflow-wrap: anywhere;
+display: -webkit-box;
+-webkit-line-clamp: 2;
+-webkit-box-orient: vertical;
+overflow: hidden;
 }
-
 /* empty state */
 .empty {
-  padding: 28px 16px;
-  text-align: center;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+padding: 28px 16px;
+text-align: center;
+background: var(--surface);
+border: 1px solid var(--line);
+border-radius: 18px;
+display: flex;
+flex-direction: column;
+gap: 6px;
 }
 .empty-title {
-  color: var(--text);
-  font-size: 15px;
-  font-weight: 700;
+color: var(--text);
+font-size: 15px;
+font-weight: 700;
 }
 .empty-sub {
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 500;
+color: var(--muted);
+font-size: 13px;
+font-weight: 500;
 }
-
 /* day groups */
 .day-group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+display: flex;
+flex-direction: column;
+gap: 8px;
 }
 .day-head {
-  padding: 0 4px;
+padding: 0 4px;
 }
 .day-head h2 {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--muted);
+margin: 0;
+font-size: 13px;
+font-weight: 700;
+text-transform: uppercase;
+letter-spacing: 0.1em;
+color: var(--muted);
 }
-
 /* visit list */
 .v-list {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  overflow: hidden;
+background: var(--surface);
+border: 1px solid var(--line);
+border-radius: 18px;
+overflow: hidden;
 }
 .v-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--line);
-  cursor: pointer;
-  transition: background-color 0.15s ease;
+display: flex;
+align-items: flex-start;
+gap: 12px;
+padding: 12px 14px;
+border-bottom: 1px solid var(--line);
+cursor: pointer;
+transition: background-color 0.15s ease;
 }
 .v-row:last-child {
-  border-bottom: none;
+border-bottom: none;
 }
 .v-row:hover {
-  background: var(--hero-glow);
+background: var(--hero-glow);
 }
 .v-row:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
+outline: 2px solid var(--accent);
+outline-offset: -2px;
 }
 .thumb {
-  width: 132px;
-  height: 99px;
-  aspect-ratio: 4 / 3;
-  flex: none;
-  border-radius: 10px;
-  overflow: hidden;
-  background: var(--surface-alt);
-  border: 1px solid var(--line);
-  display: grid;
-  place-items: center;
+width: 132px;
+height: 99px;
+aspect-ratio: 4 / 3;
+flex: none;
+border-radius: 10px;
+overflow: hidden;
+background: var(--surface-alt);
+border: 1px solid var(--line);
+display: grid;
+place-items: center;
 }
 .thumb-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
+width: 100%;
+height: 100%;
+object-fit: cover;
+display: block;
 }
 .thumb-ph {
-  width: 24px;
-  height: 24px;
-  color: var(--muted);
-  opacity: 0.65;
+width: 24px;
+height: 24px;
+color: var(--muted);
+opacity: 0.65;
 }
 .v-main {
-  min-width: 0;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
+min-width: 0;
+flex: 1;
+display: flex;
+flex-direction: column;
+gap: 3px;
 }
 .v-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
 }
 .v-head {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text);
-  line-height: 1.25;
-  min-width: 0;
+font-size: 14px;
+font-weight: 700;
+color: var(--text);
+line-height: 1.25;
+min-width: 0;
 }
 .long-pill {
-  flex: none;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.2;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--warn) 18%, transparent);
-  color: var(--warn);
-  border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent);
+flex: none;
+font-size: 11px;
+font-weight: 700;
+line-height: 1.2;
+padding: 2px 8px;
+border-radius: 999px;
+background: color-mix(in srgb, var(--warn) 18%, transparent);
+color: var(--warn);
+border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent);
 }
 .v-sub {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text);
-  opacity: 0.9;
-  line-height: 1.3;
+font-size: 13px;
+font-weight: 500;
+color: var(--text);
+opacity: 0.9;
+line-height: 1.3;
 }
 .v-desc {
-  font-size: 12px;
-  color: var(--muted);
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+font-size: 12px;
+color: var(--muted);
+line-height: 1.35;
+overflow-wrap: anywhere;
+display: -webkit-box;
+-webkit-line-clamp: 3;
+-webkit-box-orient: vertical;
+overflow: hidden;
 }
 .kinds { display: flex; flex-wrap: wrap; gap: 8px; }
 .kind {
-  padding: 8px 14px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--muted);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
+padding: 8px 14px;
+border: 1px solid var(--line);
+border-radius: 999px;
+background: var(--surface);
+color: var(--muted);
+font: inherit;
+font-size: 13px;
+font-weight: 700;
+cursor: pointer;
 }
 .kind.on { color: var(--text); background: var(--surface-alt); border-color: color-mix(in srgb, var(--muted) 45%, var(--line)); }
 @media (min-width: 720px) {
-  .v-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; background: none; border: 0; border-radius: 0; }
-  .v-row, .v-row:last-child { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
-  .thumb { width: 168px; height: 126px; }
+.v-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; background: none; border: 0; border-radius: 0; }
+.v-row, .v-row:last-child { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.thumb { width: 168px; height: 126px; }
 }
-
 .more-btn {
-  appearance: none;
-  width: 100%;
-  min-height: 42px;
-  padding: 10px 16px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--surface);
-  color: var(--text);
-  font-family: var(--font);
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+appearance: none;
+width: 100%;
+min-height: 42px;
+padding: 10px 16px;
+border: 1px solid var(--line);
+border-radius: 14px;
+background: var(--surface);
+color: var(--text);
+font-family: var(--font);
+font-size: 14px;
+font-weight: 700;
+cursor: pointer;
+transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 .more-btn:hover {
-  border-color: color-mix(in srgb, var(--muted) 45%, var(--line));
-  background: var(--hero-glow);
+border-color: color-mix(in srgb, var(--muted) 45%, var(--line));
+background: var(--hero-glow);
 }
-
 /* modal */
 .modal-bg {
-  position: fixed;
-  inset: 0;
-  z-index: 999;
-  background: rgba(0, 0, 0, 0.55);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
+position: fixed;
+inset: 0;
+z-index: 999;
+background: rgba(0, 0, 0, 0.55);
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 16px;
 }
 .modal {
-  width: 100%;
-  max-width: 640px;
-  max-height: min(86vh, 720px);
-  display: flex;
-  flex-direction: column;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  overflow: hidden;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-  color: var(--text);
+width: 100%;
+max-width: 640px;
+max-height: min(86vh, 720px);
+display: flex;
+flex-direction: column;
+background: var(--surface);
+border: 1px solid var(--line);
+border-radius: 20px;
+overflow: hidden;
+box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+color: var(--text);
 }
 .m-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 18px 20px 14px;
-  border-bottom: 1px solid var(--line);
+display: flex;
+align-items: flex-start;
+gap: 12px;
+padding: 18px 20px 14px;
+border-bottom: 1px solid var(--line);
 }
 .m-titles {
-  min-width: 0;
-  flex: 1;
+min-width: 0;
+flex: 1;
 }
 .m-title {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 800;
-  color: var(--text);
-  letter-spacing: -0.01em;
+margin: 0;
+font-size: 18px;
+font-weight: 800;
+color: var(--text);
+letter-spacing: -0.01em;
 }
 .m-close {
-  appearance: none;
-  border: 1px solid var(--line);
-  background: var(--surface-alt);
-  color: var(--muted);
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  font-size: 15px;
-  line-height: 1;
-  cursor: pointer;
-  flex: none;
+appearance: none;
+border: 1px solid var(--line);
+background: var(--surface-alt);
+color: var(--muted);
+width: 32px;
+height: 32px;
+border-radius: 10px;
+display: grid;
+place-items: center;
+font-size: 15px;
+line-height: 1;
+cursor: pointer;
+flex: none;
 }
 .m-close:hover {
-  color: var(--text);
-  border-color: color-mix(in srgb, var(--muted) 45%, var(--line));
+color: var(--text);
+border-color: color-mix(in srgb, var(--muted) 45%, var(--line));
 }
 .m-body {
-  overflow-y: auto;
-  flex: 1 1 auto;
+overflow-y: auto;
+flex: 1 1 auto;
 }
 .photo-body {
-  padding: 16px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+padding: 16px 20px;
+display: flex;
+flex-direction: column;
+gap: 10px;
 }
 .photo-img {
-  width: 100%;
-  height: auto;
-  max-height: 60vh;
-  object-fit: contain;
-  display: block;
-  border-radius: 12px;
-  background: var(--surface-alt);
+width: 100%;
+height: auto;
+max-height: 60vh;
+object-fit: contain;
+display: block;
+border-radius: 12px;
+background: var(--surface-alt);
 }
 .photo-time {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--text);
+font-size: 15px;
+font-weight: 700;
+color: var(--text);
 }
 .photo-meta {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--muted);
+font-size: 13px;
+font-weight: 600;
+color: var(--muted);
 }
 .photo-cap {
-  font-size: 14px;
-  color: var(--text);
-  line-height: 1.4;
-  overflow-wrap: anywhere;
+font-size: 14px;
+color: var(--text);
+line-height: 1.4;
+overflow-wrap: anywhere;
 }
 .m-foot {
-  padding: 12px 20px 16px;
-  border-top: 1px solid var(--line);
-  background: var(--surface-alt);
-  display: flex;
-  justify-content: flex-end;
+padding: 12px 20px 16px;
+border-top: 1px solid var(--line);
+background: var(--surface-alt);
+display: flex;
+justify-content: flex-end;
 }
 .m-btn {
-  appearance: none;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  height: 36px;
-  padding: 0 16px;
-  background: var(--surface);
-  color: var(--text);
-  font-family: var(--font);
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
+appearance: none;
+border: 1px solid var(--line);
+border-radius: 10px;
+height: 36px;
+padding: 0 16px;
+background: var(--surface);
+color: var(--text);
+font-family: var(--font);
+font-size: 13px;
+font-weight: 700;
+cursor: pointer;
 }
 .m-btn:hover {
-  border-color: color-mix(in srgb, var(--muted) 45%, var(--line));
-  background: var(--hero-glow);
+border-color: color-mix(in srgb, var(--muted) 45%, var(--line));
+background: var(--hero-glow);
 }
 `;
-
 if (!customElements.get("camera-visits-card")) customElements.define("camera-visits-card", CameraVisitsCard);
 window.customCards = window.customCards || [];
 window.customCards.push({
-  type: "camera-visits-card",
-  name: "Camera Visits",
-  description: "Visitor log grouped by day with live activity banner",
+type: "camera-visits-card",
+name: "Camera Visits",
+description: "Visitor log grouped by day with live activity banner",
 });
 })();
 
-// Kid Lights card for Home Assistant: a kid's own page: day, countdowns, chores and a big light remote.
-// Self-contained, config-driven (name, entity, theme, party script, scenes, kid, calendar, chores, repeat, strip); no hardcoded entities.
 (() => {
 const esc = (s) =>
-  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
+String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const COLORS = [
-  { name: "Red", rgb: [255, 40, 30] },
-  { name: "Orange", rgb: [255, 120, 0] },
-  { name: "Yellow", rgb: [255, 200, 30] },
-  { name: "Green", rgb: [40, 220, 80] },
-  { name: "Teal", rgb: [0, 210, 200] },
-  { name: "Blue", rgb: [30, 100, 255] },
-  { name: "Purple", rgb: [150, 60, 255] },
-  { name: "Pink", rgb: [255, 70, 170] },
+{ name: "Red", rgb: [255, 40, 30] },
+{ name: "Orange", rgb: [255, 120, 0] },
+{ name: "Yellow", rgb: [255, 200, 30] },
+{ name: "Green", rgb: [40, 220, 80] },
+{ name: "Teal", rgb: [0, 210, 200] },
+{ name: "Blue", rgb: [30, 100, 255] },
+{ name: "Purple", rgb: [150, 60, 255] },
+{ name: "Pink", rgb: [255, 70, 170] },
 ];
 const THEMES = new Set(["space", "ocean", "jungle", "dino", "popstar"]);
-// Dino theme: volcano, hills, a long-neck and a T. rex, drawn here so nothing has to load.
 const DINO_ART =
-  `<svg class="art" viewBox="0 0 420 210" preserveAspectRatio="xMidYMax slice" aria-hidden="true">` +
-  `<path d="M150 170 L208 62 Q222 54 238 62 L300 170Z" fill="#5b3a2e"/>` +
-  `<path d="M208 62 Q222 54 238 62 L246 80 Q238 90 232 78 Q226 104 218 80 Q210 92 202 74Z" fill="#ff7a2f"/>` +
-  `<g fill="#f3d9b0" opacity=".55"><circle cx="222" cy="42" r="11"/><circle cx="236" cy="28" r="14"/><circle cx="256" cy="16" r="11"/></g>` +
-  `<path d="M0 150 Q90 112 190 150 T420 140 V210 H0Z" fill="#2f6b3a"/>` +
-  `<path d="M22 176 Q42 158 60 146 Q80 128 112 134 Q130 136 136 118 Q142 92 146 74 Q150 56 168 56 Q184 57 185 66 Q184 73 170 73 Q163 74 161 88 Q158 118 152 140 Q148 158 140 164 L140 192 H126 L124 168 Q104 174 88 168 L88 192 H74 L70 160 Q48 172 22 176Z" fill="#7ccf6b"/>` +
-  `<circle cx="168" cy="63" r="2.6" fill="#12301a"/>` +
-  `<g fill="#58ad4d"><circle cx="86" cy="146" r="5"/><circle cx="102" cy="142" r="6"/><circle cx="118" cy="148" r="5"/></g>` +
-  `<path d="M404 176 Q380 166 366 146 Q352 128 330 126 Q318 124 318 112 Q318 100 306 94 Q290 86 270 92 Q258 96 260 106 L282 110 L262 114 Q266 124 284 124 Q292 126 292 138 L280 144 L284 149 L295 146 Q298 160 308 166 L304 184 L294 192 H316 L322 170 L338 168 L342 184 L334 192 H356 L354 160 Q378 176 404 176Z" fill="#ff9f43"/>` +
-  `<circle cx="292" cy="99" r="3" fill="#3a1d05"/>` +
-  `<path d="M264 107 l4 5 l4 -4 l4 5 l4 -3Z" fill="#fff"/>` +
-  `<path d="M0 188 Q110 172 220 188 T420 184 V210 H0Z" fill="#1f4d2a"/>` +
-  `<g stroke="#3f8d47" stroke-width="5" stroke-linecap="round" fill="none"><path d="M210 200 Q206 178 192 170 M210 200 Q211 176 214 166 M210 200 Q216 180 232 174"/><path d="M400 204 Q396 186 386 180 M400 204 Q402 184 408 178"/></g>` +
-  `</svg>`;
-
-// Pop star theme: a dancer in profile, up on his toes, hand on the fedora, gloved arm thrown back, in colored smoke.
+`<svg class="art" viewBox="0 0 420 210" preserveAspectRatio="xMidYMax slice" aria-hidden="true">` +
+`<path d="M150 170 L208 62 Q222 54 238 62 L300 170Z" fill="#5b3a2e"/>` +
+`<path d="M208 62 Q222 54 238 62 L246 80 Q238 90 232 78 Q226 104 218 80 Q210 92 202 74Z" fill="#ff7a2f"/>` +
+`<g fill="#f3d9b0" opacity=".55"><circle cx="222" cy="42" r="11"/><circle cx="236" cy="28" r="14"/><circle cx="256" cy="16" r="11"/></g>` +
+`<path d="M0 150 Q90 112 190 150 T420 140 V210 H0Z" fill="#2f6b3a"/>` +
+`<path d="M22 176 Q42 158 60 146 Q80 128 112 134 Q130 136 136 118 Q142 92 146 74 Q150 56 168 56 Q184 57 185 66 Q184 73 170 73 Q163 74 161 88 Q158 118 152 140 Q148 158 140 164 L140 192 H126 L124 168 Q104 174 88 168 L88 192 H74 L70 160 Q48 172 22 176Z" fill="#7ccf6b"/>` +
+`<circle cx="168" cy="63" r="2.6" fill="#12301a"/>` +
+`<g fill="#58ad4d"><circle cx="86" cy="146" r="5"/><circle cx="102" cy="142" r="6"/><circle cx="118" cy="148" r="5"/></g>` +
+`<path d="M404 176 Q380 166 366 146 Q352 128 330 126 Q318 124 318 112 Q318 100 306 94 Q290 86 270 92 Q258 96 260 106 L282 110 L262 114 Q266 124 284 124 Q292 126 292 138 L280 144 L284 149 L295 146 Q298 160 308 166 L304 184 L294 192 H316 L322 170 L338 168 L342 184 L334 192 H356 L354 160 Q378 176 404 176Z" fill="#ff9f43"/>` +
+`<circle cx="292" cy="99" r="3" fill="#3a1d05"/>` +
+`<path d="M264 107 l4 5 l4 -4 l4 5 l4 -3Z" fill="#fff"/>` +
+`<path d="M0 188 Q110 172 220 188 T420 184 V210 H0Z" fill="#1f4d2a"/>` +
+`<g stroke="#3f8d47" stroke-width="5" stroke-linecap="round" fill="none"><path d="M210 200 Q206 178 192 170 M210 200 Q211 176 214 166 M210 200 Q216 180 232 174"/><path d="M400 204 Q396 186 386 180 M400 204 Q402 184 408 178"/></g>` +
+`</svg>`;
 const POP_ART =
-  `<svg class="art" viewBox="0 0 420 210" preserveAspectRatio="xMidYMax slice" aria-hidden="true">` +
-  `<defs><linearGradient id="sm" x1="0" x2="1"><stop offset="0" stop-color="#e08a12"/><stop offset=".42" stop-color="#c58a86"/><stop offset=".6" stop-color="#5a8fe6"/><stop offset="1" stop-color="#0b46c4"/></linearGradient><radialGradient id="pf"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="dk"><stop offset="0" stop-color="#120b22" stop-opacity=".7"/><stop offset="1" stop-color="#120b22" stop-opacity="0"/></radialGradient></defs>` +
-  `<rect width="420" height="210" fill="url(#sm)"/>` +
-  `<g fill="url(#dk)"><ellipse cx="20" cy="30" rx="80" ry="50"/><ellipse cx="70" cy="125" rx="60" ry="34"/><ellipse cx="400" cy="20" rx="80" ry="46"/><ellipse cx="370" cy="150" rx="70" ry="30"/></g>` +
-  `<g fill="url(#pf)"><ellipse cx="215" cy="90" rx="110" ry="90"/><ellipse cx="110" cy="70" rx="70" ry="40"/><ellipse cx="320" cy="85" rx="80" ry="46"/><ellipse cx="150" cy="160" rx="90" ry="30"/></g>` +
-  `<g stroke="#120b22" stroke-width="2.5"><path d="M-20 168 L26 168 L-6 178 L-60 178Z" fill="#7dff9b" opacity="0.95"/><path d="M26 168 L72 168 L48 178 L-6 178Z" fill="#ffd23f" opacity="0.5"/><path d="M72 168 L118 168 L102 178 L48 178Z" fill="#5ad1ff" opacity="0.95"/><path d="M118 168 L164 168 L156 178 L102 178Z" fill="#7dff9b" opacity="0.5"/><path d="M164 168 L210 168 L210 178 L156 178Z" fill="#ffd23f" opacity="0.95"/><path d="M210 168 L256 168 L264 178 L210 178Z" fill="#5ad1ff" opacity="0.5"/><path d="M256 168 L302 168 L318 178 L264 178Z" fill="#7dff9b" opacity="0.95"/><path d="M302 168 L348 168 L372 178 L318 178Z" fill="#ffd23f" opacity="0.5"/><path d="M348 168 L394 168 L426 178 L372 178Z" fill="#5ad1ff" opacity="0.95"/><path d="M394 168 L440 168 L480 178 L426 178Z" fill="#7dff9b" opacity="0.5"/><path d="M-60 178 L-6 178 L-48 191 L-112 191Z" fill="#ff5fa2" opacity="0.5"/><path d="M-6 178 L48 178 L17 191 L-48 191Z" fill="#a76bff" opacity="0.95"/><path d="M48 178 L102 178 L81 191 L17 191Z" fill="#ff8a3a" opacity="0.5"/><path d="M102 178 L156 178 L146 191 L81 191Z" fill="#ff5fa2" opacity="0.95"/><path d="M156 178 L210 178 L210 191 L146 191Z" fill="#a76bff" opacity="0.5"/><path d="M210 178 L264 178 L274 191 L210 191Z" fill="#ff8a3a" opacity="0.95"/><path d="M264 178 L318 178 L339 191 L274 191Z" fill="#ff5fa2" opacity="0.5"/><path d="M318 178 L372 178 L403 191 L339 191Z" fill="#a76bff" opacity="0.95"/><path d="M372 178 L426 178 L468 191 L403 191Z" fill="#ff8a3a" opacity="0.5"/><path d="M426 178 L480 178 L532 191 L468 191Z" fill="#ff5fa2" opacity="0.95"/><path d="M-112 191 L-48 191 L-108 210 L-188 210Z" fill="#7dff9b" opacity="0.95"/><path d="M-48 191 L17 191 L-29 210 L-108 210Z" fill="#ffd23f" opacity="0.5"/><path d="M17 191 L81 191 L51 210 L-29 210Z" fill="#5ad1ff" opacity="0.95"/><path d="M81 191 L146 191 L130 210 L51 210Z" fill="#7dff9b" opacity="0.5"/><path d="M146 191 L210 191 L210 210 L130 210Z" fill="#ffd23f" opacity="0.95"/><path d="M210 191 L274 191 L290 210 L210 210Z" fill="#5ad1ff" opacity="0.5"/><path d="M274 191 L339 191 L369 210 L290 210Z" fill="#7dff9b" opacity="0.95"/><path d="M339 191 L403 191 L449 210 L369 210Z" fill="#ffd23f" opacity="0.5"/><path d="M403 191 L468 191 L528 210 L449 210Z" fill="#5ad1ff" opacity="0.95"/><path d="M468 191 L532 191 L608 210 L528 210Z" fill="#7dff9b" opacity="0.5"/></g><ellipse cx="208" cy="184" rx="44" ry="6" fill="#fff" opacity=".6"/>` +
-  `<g transform="translate(128 -64) scale(.178)">` +
-  `<g transform="translate(62 -6)"><path d="M272 1084 L352 1092 Q398 1165 436 1236 L396 1262 Q336 1190 286 1146Z" fill="#07060c"/><path d="M394 1258 L436 1232 L456 1268 L416 1298Z" fill="#fff"/><path d="M410 1294 L456 1262 Q500 1262 512 1290 Q484 1326 468 1366 Q446 1392 408 1382 Q402 1334 410 1294Z" fill="#07060c"/></g><path d="M272 1084 L352 1092 Q398 1165 436 1236 L396 1262 Q336 1190 286 1146Z" fill="#07060c"/><path d="M394 1258 L436 1232 L456 1268 L416 1298Z" fill="#fff"/><path d="M410 1294 L456 1262 Q500 1262 512 1290 Q484 1326 468 1366 Q446 1392 408 1382 Q402 1334 410 1294Z" fill="#07060c"/>` +
-  `<path d="M520 620 Q600 730 622 880 Q580 870 540 905Z" fill="#07060c"/>` +
-  `<path d="M412 890 L550 880 Q564 962 520 1012 Q440 1062 356 1110 L292 1142 Q258 1112 278 1078 Q330 996 412 890Z" fill="#07060c"/>` +
-  `<path d="M380 652 Q450 612 540 604 L562 664 Q532 720 548 890 L414 925 Q408 800 356 726Z" fill="#07060c"/>` +
-  `<path d="M530 640 L650 598 L752 528" fill="none" stroke="#07060c" stroke-width="56" stroke-linecap="round" stroke-linejoin="round"/>` +
-  `<g fill="none" stroke="#fff" stroke-linecap="round"><path d="M752 530 L772 512" stroke-width="50"/><path d="M776 500 L768 446 M784 498 L798 438 M792 506 L828 466 M790 520 L834 508" stroke-width="17"/></g>` +
-  `<path d="M412 742 L376 896 L292 790" fill="none" stroke="#07060c" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/>` +
-  `<path d="M302 640 Q292 690 300 716 L288 738 L304 746 Q306 776 336 774 Q400 760 420 700 Q430 630 380 604Z" fill="#07060c"/><g fill="#07060c"><circle cx="400" cy="640" r="30"/><circle cx="418" cy="680" r="28"/><circle cx="410" cy="722" r="26"/><circle cx="388" cy="752" r="20"/></g>` +
-  `<path d="M350 612 Q322 576 290 584 Q254 598 246 650 Q240 684 254 694 Q270 704 290 708Z" fill="#07060c"/><path d="M345 606 L284 706" stroke="#fff" stroke-width="15"/>` +
-  `<path d="M392 540 Q352 580 326 642 Q300 706 286 786 Q264 748 270 702 Q296 616 340 588 Q366 566 392 540Z" fill="#07060c"/>` +
-  `<path d="M284 800 L286 768" stroke="#07060c" stroke-width="40" stroke-linecap="round"/>` +
-  `</g>` +
-  `<path d="M284 6 L285.8 12.2 L292 14 L285.8 15.8 L284 22 L282.2 15.8 L276 14 L282.2 12.2Z" fill="#fff"/><path d="M298 29 L299.1 32.9 L303 34 L299.1 35.1 L298 39 L296.9 35.1 L293 34 L296.9 32.9Z" fill="#fff"/><path d="M48 30 L49.3 34.7 L54 36 L49.3 37.3 L48 42 L46.7 37.3 L42 36 L46.7 34.7Z" fill="#fff"/><path d="M366 45 L367.5 50.5 L373 52 L367.5 53.5 L366 59 L364.5 53.5 L359 52 L364.5 50.5Z" fill="#fff"/><path d="M110 84 L110.9 87.1 L114 88 L110.9 88.9 L110 92 L109.1 88.9 L106 88 L109.1 87.1Z" fill="#fff"/>` +
-  `</svg>`;
-
+`<svg class="art" viewBox="0 0 420 210" preserveAspectRatio="xMidYMax slice" aria-hidden="true">` +
+`<defs><linearGradient id="sm" x1="0" x2="1"><stop offset="0" stop-color="#e08a12"/><stop offset=".42" stop-color="#c58a86"/><stop offset=".6" stop-color="#5a8fe6"/><stop offset="1" stop-color="#0b46c4"/></linearGradient><radialGradient id="pf"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="dk"><stop offset="0" stop-color="#120b22" stop-opacity=".7"/><stop offset="1" stop-color="#120b22" stop-opacity="0"/></radialGradient></defs>` +
+`<rect width="420" height="210" fill="url(#sm)"/>` +
+`<g fill="url(#dk)"><ellipse cx="20" cy="30" rx="80" ry="50"/><ellipse cx="70" cy="125" rx="60" ry="34"/><ellipse cx="400" cy="20" rx="80" ry="46"/><ellipse cx="370" cy="150" rx="70" ry="30"/></g>` +
+`<g fill="url(#pf)"><ellipse cx="215" cy="90" rx="110" ry="90"/><ellipse cx="110" cy="70" rx="70" ry="40"/><ellipse cx="320" cy="85" rx="80" ry="46"/><ellipse cx="150" cy="160" rx="90" ry="30"/></g>` +
+`<g stroke="#120b22" stroke-width="2.5"><path d="M-20 168 L26 168 L-6 178 L-60 178Z" fill="#7dff9b" opacity="0.95"/><path d="M26 168 L72 168 L48 178 L-6 178Z" fill="#ffd23f" opacity="0.5"/><path d="M72 168 L118 168 L102 178 L48 178Z" fill="#5ad1ff" opacity="0.95"/><path d="M118 168 L164 168 L156 178 L102 178Z" fill="#7dff9b" opacity="0.5"/><path d="M164 168 L210 168 L210 178 L156 178Z" fill="#ffd23f" opacity="0.95"/><path d="M210 168 L256 168 L264 178 L210 178Z" fill="#5ad1ff" opacity="0.5"/><path d="M256 168 L302 168 L318 178 L264 178Z" fill="#7dff9b" opacity="0.95"/><path d="M302 168 L348 168 L372 178 L318 178Z" fill="#ffd23f" opacity="0.5"/><path d="M348 168 L394 168 L426 178 L372 178Z" fill="#5ad1ff" opacity="0.95"/><path d="M394 168 L440 168 L480 178 L426 178Z" fill="#7dff9b" opacity="0.5"/><path d="M-60 178 L-6 178 L-48 191 L-112 191Z" fill="#ff5fa2" opacity="0.5"/><path d="M-6 178 L48 178 L17 191 L-48 191Z" fill="#a76bff" opacity="0.95"/><path d="M48 178 L102 178 L81 191 L17 191Z" fill="#ff8a3a" opacity="0.5"/><path d="M102 178 L156 178 L146 191 L81 191Z" fill="#ff5fa2" opacity="0.95"/><path d="M156 178 L210 178 L210 191 L146 191Z" fill="#a76bff" opacity="0.5"/><path d="M210 178 L264 178 L274 191 L210 191Z" fill="#ff8a3a" opacity="0.95"/><path d="M264 178 L318 178 L339 191 L274 191Z" fill="#ff5fa2" opacity="0.5"/><path d="M318 178 L372 178 L403 191 L339 191Z" fill="#a76bff" opacity="0.95"/><path d="M372 178 L426 178 L468 191 L403 191Z" fill="#ff8a3a" opacity="0.5"/><path d="M426 178 L480 178 L532 191 L468 191Z" fill="#ff5fa2" opacity="0.95"/><path d="M-112 191 L-48 191 L-108 210 L-188 210Z" fill="#7dff9b" opacity="0.95"/><path d="M-48 191 L17 191 L-29 210 L-108 210Z" fill="#ffd23f" opacity="0.5"/><path d="M17 191 L81 191 L51 210 L-29 210Z" fill="#5ad1ff" opacity="0.95"/><path d="M81 191 L146 191 L130 210 L51 210Z" fill="#7dff9b" opacity="0.5"/><path d="M146 191 L210 191 L210 210 L130 210Z" fill="#ffd23f" opacity="0.95"/><path d="M210 191 L274 191 L290 210 L210 210Z" fill="#5ad1ff" opacity="0.5"/><path d="M274 191 L339 191 L369 210 L290 210Z" fill="#7dff9b" opacity="0.95"/><path d="M339 191 L403 191 L449 210 L369 210Z" fill="#ffd23f" opacity="0.5"/><path d="M403 191 L468 191 L528 210 L449 210Z" fill="#5ad1ff" opacity="0.95"/><path d="M468 191 L532 191 L608 210 L528 210Z" fill="#7dff9b" opacity="0.5"/></g><ellipse cx="208" cy="184" rx="44" ry="6" fill="#fff" opacity=".6"/>` +
+`<g transform="translate(128 -64) scale(.178)">` +
+`<g transform="translate(62 -6)"><path d="M272 1084 L352 1092 Q398 1165 436 1236 L396 1262 Q336 1190 286 1146Z" fill="#07060c"/><path d="M394 1258 L436 1232 L456 1268 L416 1298Z" fill="#fff"/><path d="M410 1294 L456 1262 Q500 1262 512 1290 Q484 1326 468 1366 Q446 1392 408 1382 Q402 1334 410 1294Z" fill="#07060c"/></g><path d="M272 1084 L352 1092 Q398 1165 436 1236 L396 1262 Q336 1190 286 1146Z" fill="#07060c"/><path d="M394 1258 L436 1232 L456 1268 L416 1298Z" fill="#fff"/><path d="M410 1294 L456 1262 Q500 1262 512 1290 Q484 1326 468 1366 Q446 1392 408 1382 Q402 1334 410 1294Z" fill="#07060c"/>` +
+`<path d="M520 620 Q600 730 622 880 Q580 870 540 905Z" fill="#07060c"/>` +
+`<path d="M412 890 L550 880 Q564 962 520 1012 Q440 1062 356 1110 L292 1142 Q258 1112 278 1078 Q330 996 412 890Z" fill="#07060c"/>` +
+`<path d="M380 652 Q450 612 540 604 L562 664 Q532 720 548 890 L414 925 Q408 800 356 726Z" fill="#07060c"/>` +
+`<path d="M530 640 L650 598 L752 528" fill="none" stroke="#07060c" stroke-width="56" stroke-linecap="round" stroke-linejoin="round"/>` +
+`<g fill="none" stroke="#fff" stroke-linecap="round"><path d="M752 530 L772 512" stroke-width="50"/><path d="M776 500 L768 446 M784 498 L798 438 M792 506 L828 466 M790 520 L834 508" stroke-width="17"/></g>` +
+`<path d="M412 742 L376 896 L292 790" fill="none" stroke="#07060c" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/>` +
+`<path d="M302 640 Q292 690 300 716 L288 738 L304 746 Q306 776 336 774 Q400 760 420 700 Q430 630 380 604Z" fill="#07060c"/><g fill="#07060c"><circle cx="400" cy="640" r="30"/><circle cx="418" cy="680" r="28"/><circle cx="410" cy="722" r="26"/><circle cx="388" cy="752" r="20"/></g>` +
+`<path d="M350 612 Q322 576 290 584 Q254 598 246 650 Q240 684 254 694 Q270 704 290 708Z" fill="#07060c"/><path d="M345 606 L284 706" stroke="#fff" stroke-width="15"/>` +
+`<path d="M392 540 Q352 580 326 642 Q300 706 286 786 Q264 748 270 702 Q296 616 340 588 Q366 566 392 540Z" fill="#07060c"/>` +
+`<path d="M284 800 L286 768" stroke="#07060c" stroke-width="40" stroke-linecap="round"/>` +
+`</g>` +
+`<path d="M284 6 L285.8 12.2 L292 14 L285.8 15.8 L284 22 L282.2 15.8 L276 14 L282.2 12.2Z" fill="#fff"/><path d="M298 29 L299.1 32.9 L303 34 L299.1 35.1 L298 39 L296.9 35.1 L293 34 L296.9 32.9Z" fill="#fff"/><path d="M48 30 L49.3 34.7 L54 36 L49.3 37.3 L48 42 L46.7 37.3 L42 36 L46.7 34.7Z" fill="#fff"/><path d="M366 45 L367.5 50.5 L373 52 L367.5 53.5 L366 59 L364.5 53.5 L359 52 L364.5 50.5Z" fill="#fff"/><path d="M110 84 L110.9 87.1 L114 88 L110.9 88.9 L110 92 L109.1 88.9 L106 88 L109.1 87.1Z" fill="#fff"/>` +
+`</svg>`;
 const ART = { dino: DINO_ART, popstar: POP_ART };
 const safeColor = (c) => (/^#[0-9a-f]{3,8}$/i.test(String(c || "")) ? c : "#6aa9e8");
-
-// ---- My Day, countdowns and day strip: read from a calendar. Every rule about a family comes from the card config.
 const DAY = 86400000;
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -32940,318 +32051,284 @@ const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,
 const clock = (d) => `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")} ${d.getHours() >= 12 ? "PM" : "AM"}`;
 const sleeps = (n) => (n <= 0 ? "Today!" : n === 1 ? "1 Sleep" : `${n} Sleeps`);
 const reEsc = (t) => String(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-// Events a kid's page leaves out; the config `hide` pattern adds to this.
 const PRIVATE_RE = /\?|meeting|surprise|gift|present/i;
 const rx = (p) => { try { return p ? new RegExp(p, "i") : null; } catch { return null; } };
 const FUN_HOLIDAY = [[/christmas day/i, "Christmas", "🎄"], [/valentine/i, "Valentine's Day", "💌"], [/easter sunday/i, "Easter", "🐰"], [/independence day/i, "Fourth Of July", "🎆"], [/halloween/i, "Halloween", "🎃"], [/thanksgiving/i, "Thanksgiving", "🦃"], [/^new year's day/i, "New Year's Day", "🎉"]];
-
 const parseEvents = (list) =>
-  (Array.isArray(list) ? list : []).map((e) => {
-    const allDay = Boolean(e.start && e.start.date);
-    const at = (x) => { if (!x) return null; if (x.date) { const [y, m, d] = x.date.split("-").map(Number); return new Date(y, m - 1, d); } return new Date(x.dateTime); };
-    const start = at(e.start);
-    if (!start || isNaN(start)) return null;
-    let end = at(e.end);
-    if (!end || isNaN(end)) end = start;
-    return { title: String(e.summary || "").trim(), allDay, start, from: midnight(start), to: allDay ? plus(end, end > start ? -1 : 0) : midnight(start) };
-  }).filter((e) => e && e.title);
-
-// "Name - Something" is that kid's "Something".
+(Array.isArray(list) ? list : []).map((e) => {
+const allDay = Boolean(e.start && e.start.date);
+const at = (x) => { if (!x) return null; if (x.date) { const [y, m, d] = x.date.split("-").map(Number); return new Date(y, m - 1, d); } return new Date(x.dateTime); };
+const start = at(e.start);
+if (!start || isNaN(start)) return null;
+let end = at(e.end);
+if (!end || isNaN(end)) end = start;
+return { title: String(e.summary || "").trim(), allDay, start, from: midnight(start), to: allDay ? plus(end, end > start ? -1 : 0) : midnight(start) };
+}).filter((e) => e && e.title);
 const ownTitle = (title, kid, hide) => {
-  if (PRIVATE_RE.test(title) || (hide && hide.test(title))) return "";
-  const m = new RegExp(`^${reEsc(kid)}\\s*[-–—:·]\\s*(.+)$`, "i").exec(title);
-  return m ? m[1].trim() : "";
+if (PRIVATE_RE.test(title) || (hide && hide.test(title))) return "";
+const m = new RegExp(`^${reEsc(kid)}\\s*[-–—:·]\\s*(.+)$`, "i").exec(title);
+return m ? m[1].trim() : "";
 };
-
 const has = (events, re, d) => Boolean(re) && events.some((e) => re.test(e.title) && e.from <= d && e.to >= d);
 const known = (events, re) => !re || events.some((e) => re.test(e.title));
-
 const myDay = (events, kid, today, hide) => [0, 1].map((n) => {
-  const d = plus(today, n);
-  return events.filter((e) => e.from <= d && e.to >= d).map((e) => ({ text: ownTitle(e.title, kid, hide), time: e.allDay ? "" : clock(e.start), at: e.allDay ? 0 : e.start.getTime() }))
-    .filter((e) => e.text).sort((a, b) => a.at - b.at);
+const d = plus(today, n);
+return events.filter((e) => e.from <= d && e.to >= d).map((e) => ({ text: ownTitle(e.title, kid, hide), time: e.allDay ? "" : clock(e.start), at: e.allDay ? 0 : e.start.getTime() }))
+.filter((e) => e.text).sort((a, b) => a.at - b.at);
 });
-
 const countdowns = (events, holidays, cfg, today) => {
-  const kid = cfg.kid;
-  const out = [];
-  const add = (name, date, icon) => { const n = daysTo(today, date); if (n >= 0 && n <= 150 && !out.some((o) => o.name === name)) out.push({ name, n, icon, date }); };
-  const own = events.map((e) => ({ ...e, own: ownTitle(e.title, kid, rx(cfg.hide)) }));
-  const off = (d) => d.getDay() % 6 === 0 || own.some((e) => e.own && e.from <= d && e.to >= d && /break|no school|holiday/i.test(e.own));
-  for (const e of own.slice().sort((a, b) => a.from - b.from)) {
-    const bd = /^(.+?['’]s) birthday$/i.exec(e.title);
-    if (bd && e.to >= today) { const mine = new RegExp(`^${reEsc(kid)}['’]s$`, "i").test(bd[1]); add(mine ? "My Birthday" : `${bd[1]} Birthday`, e.from, "🎂"); }
-    const cd = /^countdown\s*[-–—:·]?\s*(.+)$/i.exec(e.title);
-    if (cd) add(cd[1], e.from, "⭐");
-    if (/break$/i.test(e.own) && e.to > e.from) {
-      if (e.from > today) add(e.own, e.from, "🏖️");
-      else if (e.to >= today) { let d = plus(e.to, 1); for (let i = 0; i < 14 && off(d); i++) d = plus(d, 1); add("Back To School", d, "🎒"); }
-    }
-    if (/^last day of school/i.test(e.own)) add("Last Day Of School", e.from, "🏫");
-  }
-  for (const h of holidays) for (const [re, name, icon] of FUN_HOLIDAY) if (re.test(h.title) && !/observed/i.test(h.title)) add(name, h.from, icon);
-  for (const x of cfg.dates || []) {
-    const m = /^(\d{1,2})-(\d{1,2})$/.exec(String(x && x.date));
-    if (!m) continue;
-    let d = new Date(today.getFullYear(), m[1] - 1, m[2]);
-    if (d < today) d = new Date(today.getFullYear() + 1, m[1] - 1, m[2]);
-    add(x.name, d, x.icon || "🎂");
-  }
-  // repeat: [{name, icon, day (0 = Sunday), unless}] = the next such weekday with no matching event on it.
-  for (const x of cfg.repeat || []) {
-    const no = rx(x.unless);
-    if (!known(events, no)) continue;
-    for (let i = 0; i < 28; i++) { const d = plus(today, i); if (d.getDay() === Number(x.day) && !has(events, no, d)) { add(x.name, d, x.icon || "⭐"); break; } }
-  }
-  return out.sort((a, b) => a.n - b.n).slice(0, 6);
-};
-
-// Which of two labels a day gets. strip: {here, there, yes, no, rules: [{days, unless, check}]}.
-// A `yes` or `no` event wins; otherwise a rule listing that weekday makes it `here`, unless an `unless` event falls on
-// that week's `check` weekday (counted back from the day).
-const isHere = (events, cfg, d) => {
-  if (has(events, rx(cfg.yes), d)) return true;
-  if (has(events, rx(cfg.no), d)) return false;
-  return (cfg.rules || []).some((x) => (x.days || []).includes(d.getDay()) &&
-    !has(events, rx(x.unless), x.check === undefined ? d : plus(d, -((d.getDay() - x.check + 7) % 7))));
-};
-
-const choreIcon = (t) =>
-  /snake|water/i.test(t) ? "mdi:snake" : /laundry|clothes/i.test(t) ? "mdi:washing-machine" : /room|clean/i.test(t) ? "mdi:broom" : /trash/i.test(t) ? "mdi:trash-can" : /dish/i.test(t) ? "mdi:dishwasher" : "mdi:star";
-
-class KidLightsCard extends HTMLElement {
-  static getStubConfig() {
-    return { name: "My", entity: "light.bedroom", theme: "space", scenes: [] };
-  }
-
-  setConfig(config) {
-    if (!config || !config.entity) throw new Error("kid-lights-card needs an entity");
-    this._config = config;
-    this._built = false;
-    if (this._hass) this._update();
-  }
-
-  getCardSize() {
-    return 8;
-  }
-
-  set hass(hass) {
-    this._hass = hass;
-    this._update();
-    this._loadCalendar();
-    this._loadChores();
-  }
-
-  _toast(message) {
-    this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message, duration: 3000 }, bubbles: true, composed: true }));
-  }
-
-  _call(service, data, okMsg) {
-    const [domain, name] = String(service).split(".");
-    return Promise.resolve()
-      .then(() => this._hass.callService(domain, name, data || {}))
-      .then(() => { if (okMsg) this._toast(okMsg); })
-      .catch((err) => this._toast("Failed: " + ((err && err.message) || err || "Unknown error")));
-  }
-
-  // A picked color or brightness has to end the Party show first, or the show paints over it.
-  _light(data, okMsg) {
-    const party = this._config.party;
-    const st = party && this._hass.states[party];
-    const stop = st && st.state === "on"
-      ? this._call("script.turn_off", { entity_id: party })
-      : Promise.resolve();
-    return stop.then(() => this._call("light.turn_on", { entity_id: this._config.entity, ...data }, okMsg));
-  }
-
-  _togglePower() {
-    const st = this._hass.states[this._config.entity];
-    const party = this._config.party;
-    if (st && st.state === "on") {
-      const pst = party && this._hass.states[party];
-      const stop = pst && pst.state === "on" ? this._call("script.turn_off", { entity_id: party }) : Promise.resolve();
-      return stop.then(() => this._call("light.turn_off", { entity_id: this._config.entity }, "Lights Off"));
-    }
-    return this._call("light.turn_on", { entity_id: this._config.entity }, "Lights On");
-  }
-
-  _build() {
-    const c = this._config;
-    if (!this.shadowRoot) {
-      this.attachShadow({ mode: "open" });
-      this.shadowRoot.addEventListener("click", (e) => {
-        const t = e.target && e.target.closest ? e.target.closest("[data-power],[data-scene],[data-color],[data-chore]") : null;
-        if (!t || !this._hass) return;
-        if (t.hasAttribute("data-power")) this._togglePower();
-        else if (t.hasAttribute("data-chore")) this._toggleChore(t.getAttribute("data-chore"));
-        else if (t.hasAttribute("data-scene")) {
-          const s = (this._config.scenes || [])[Number(t.getAttribute("data-scene"))];
-          if (s && s.service) this._call(s.service, {}, s.name);
-        } else {
-          const col = COLORS[Number(t.getAttribute("data-color"))];
-          if (col) this._light({ rgb_color: col.rgb }, col.name);
-        }
-      });
-      this.shadowRoot.addEventListener("input", (e) => {
-        if (!e.target || !e.target.hasAttribute("data-bri")) return;
-        this._dragging = true;
-        this._pct.textContent = `${e.target.value}%`;
-        e.target.style.setProperty("--v", `${e.target.value}%`);
-      });
-      this.shadowRoot.addEventListener("change", (e) => {
-        if (!e.target || !e.target.hasAttribute("data-bri")) return;
-        this._dragging = false;
-        this._light({ brightness_pct: Number(e.target.value) }, `Brightness ${e.target.value}%`);
-      });
-    }
-    const theme = THEMES.has(c.theme) ? c.theme : "space";
-    const scenes = (c.scenes || [])
-      .map((s, i) =>
-        `<button type="button" class="scene" data-scene="${i}" style="--c:${safeColor(s.color)}">` +
-        `<ha-icon icon="${esc(s.icon || "mdi:lightbulb")}"></ha-icon><b>${esc(s.name || "")}</b></button>`)
-      .join("");
-    const colors = COLORS
-      .map((col, i) => `<button type="button" class="sw" data-color="${i}" aria-label="${col.name}" style="--c:rgb(${col.rgb.join(",")})"></button>`)
-      .join("");
-    this.shadowRoot.innerHTML =
-      `<style>${STYLE}</style><div class="page ${theme}"><div class="wrap">` +
-      `<div class="top"><h1>${esc(c.name || "My")}<span>Room</span></h1>` +
-      `<button type="button" class="orb" data-power aria-label="Lights On Or Off"><ha-icon icon="mdi:power"></ha-icon></button></div>` +
-      (ART[theme] || "") +
-      (c.kid ? `<div class="info" data-day></div>` : "") +
-      (c.chores ? `<section data-chores hidden></section>` : "") +
-      `<div class="status" role="status"></div>` +
-      `<div class="scenes">${scenes}</div>` +
-      `<section><h2>Brightness<span class="pct"></span></h2><input type="range" min="1" max="100" step="1" data-bri aria-label="Brightness"></section>` +
-      `<section><h2>Pick A Color</h2><div class="sws">${colors}</div></section>` +
-      `</div></div>`;
-    this._page = this.shadowRoot.querySelector(".page");
-    this._status = this.shadowRoot.querySelector(".status");
-    this._pct = this.shadowRoot.querySelector(".pct");
-    this._slider = this.shadowRoot.querySelector("[data-bri]");
-    this._built = true;
-    this._renderDay();
-    this._renderChores();
-  }
-
-  _loadCalendar() {
-    const c = this._config;
-    if (!c || !c.kid || !c.calendar || typeof this._hass.callApi !== "function") return;
-    const today = midnight(new Date());
-    const key = isoDay(today);
-    if (this._calBusy || (this._calKey === key && Date.now() - this._calAt < (this._calError ? 60000 : 1800000))) return;
-    this._calBusy = true;
-    const range = `start=${encodeURIComponent(plus(today, -7).toISOString())}&end=${encodeURIComponent(plus(today, 160).toISOString())}`;
-    const get = (id) => this._hass.callApi("GET", `calendars/${id}?${range}`).then(parseEvents);
-    Promise.all([get(c.calendar), c.holidays ? get(c.holidays).catch(() => []) : []])
-      .then(([events, holidays]) => { this._events = events; this._holidays = holidays; this._calError = false; })
-      .catch(() => { this._calError = true; })
-      .then(() => { this._calBusy = false; this._calKey = key; this._calAt = Date.now(); this._renderDay(); });
-  }
-
-  _renderDay() {
-    const c = this._config;
-    const box = this.shadowRoot && this.shadowRoot.querySelector("[data-day]");
-    if (!box) return;
-    if (!this._events) { box.innerHTML = this._calError ? `<section><h2>My Day</h2><div class="none">Couldn't Load The Calendar</div></section>` : ""; return; }
-    const today = midnight(new Date());
-    const [now, next] = myDay(this._events, c.kid, today, rx(c.hide));
-    const rows = (list) => list.map((e) => `<div class="ev"><b>${esc(e.text)}</b>${e.time ? `<span>${esc(e.time)}</span>` : ""}</div>`).join("");
-    const cds = countdowns(this._events, this._holidays || [], c, today);
-    box.innerHTML =
-      `<section><h2>My Day<span>${DOW[today.getDay()]} ${MON[today.getMonth()]} ${today.getDate()}</span></h2>` +
-      (now.length ? rows(now) : `<div class="none">Nothing Planned. Have Fun!</div>`) +
-      (next.length ? `<div class="lbl">Tomorrow</div>${rows(next)}` : "") + this._strip(today) + `</section>` +
-      (cds.length ? `<section><h2>Counting Down</h2><div class="cds">${cds.map((x) => `<div class="cd"><i>${x.icon}</i><b>${sleeps(x.n)}</b><span>${esc(x.name)}</span></div>`).join("")}</div></section>` : "");
-  }
-
-  // Colored days at the bottom of My Day. Shown only from its `from` date, and only when the events its rules depend on
-  // are really on the calendar.
-  _strip(today) {
-    const h = this._config.strip;
-    if (!h || (h.from && isoDay(today) < h.from) || !(h.rules || []).every((x) => known(this._events, rx(x.unless)))) return "";
-    const at = (n) => isHere(this._events, h, plus(today, n));
-    const name = (here) => (here ? h.here : h.there);
-    const days = [0, 1, 2, 3, 4, 5, 6].map((k) => { const d = plus(today, k); return `<div class="hd ${at(k) ? "here" : "there"}"><span>${k ? DOW[d.getDay()] : "Today"}</span><ha-icon icon="mdi:home-heart"></ha-icon><b>${esc(name(at(k)))}</b></div>`; }).join("");
-    return `<div class="hs">${days}</div>`;
-  }
-
-  _loadChores(force) {
-    const id = this._config && this._config.chores;
-    if (!id || typeof this._hass.callWS !== "function") return Promise.resolve();
-    const st = this._hass.states[id];
-    if (!force && this._choreSt === st && this._chores) return Promise.resolve();
-    if (this._choreBusy && !force) return Promise.resolve();
-    this._choreSt = st;
-    this._choreBusy = true;
-    return this._hass.callWS({ type: "todo/item/list", entity_id: id })
-      .then((r) => { this._chores = (r && r.items) || []; this._choreErr = false; })
-      .catch(() => { this._choreErr = true; this._chores = this._chores || []; })
-      .then(() => { this._choreBusy = false; this._renderChores(); });
-  }
-
-  _toggleChore(uid) {
-    const it = (this._chores || []).find((x) => x.uid === uid);
-    if (!it || this._saving) return;
-    const done = it.status !== "completed";
-    this._saving = true;
-    Promise.resolve()
-      .then(() => this._hass.callService("todo", "update_item", { entity_id: this._config.chores, item: uid, status: done ? "completed" : "needs_action" }))
-      .then(() => {
-        it.status = done ? "completed" : "needs_action";
-        const left = this._chores.filter((x) => x.status !== "completed").length;
-        this._toast(!done ? "Not Done Yet" : left ? `Nice! ${left} To Go` : "All Done! Great Job!");
-      })
-      .catch((err) => this._toast("Failed: " + ((err && err.message) || err || "Unknown error")))
-      .then(() => { this._saving = false; this._renderChores(); });
-  }
-
-  _renderChores() {
-    const box = this.shadowRoot && this.shadowRoot.querySelector("[data-chores]");
-    if (!box || !this._chores) return;
-    box.hidden = !this._chores.length && !this._choreErr;
-    const n = this._chores.length;
-    const done = this._chores.filter((x) => x.status === "completed").length;
-    const all = n > 0 && done === n;
-    box.classList.toggle("all", all);
-    box.innerHTML =
-      `<h2>This Week's Chores<span>${n ? `${done} Of ${n}` : ""}</span></h2>` +
-      (this._choreErr ? `<div class="none">Couldn't Load Chores</div>` : "") +
-      this._chores.map((x) => {
-        const ok = x.status === "completed";
-        return `<button type="button" class="chore${ok ? " done" : ""}" data-chore="${esc(x.uid)}" aria-pressed="${ok}"><ha-icon icon="${choreIcon(x.summary)}"></ha-icon><b>${esc(x.summary)}</b><ha-icon class="tick" icon="${ok ? "mdi:check-circle" : "mdi:circle-outline"}"></ha-icon></button>`;
-      }).join("") +
-      (all ? `<div class="yay">🎉 All Done This Week! 🎉</div>` : "");
-  }
-
-  // Only patches values after the first build, so an update never yanks the slider mid-drag.
-  _update() {
-    if (!this._config || !this._hass) return;
-    if (!this._built) this._build();
-    const st = this._hass.states[this._config.entity];
-    const pst = this._config.party && this._hass.states[this._config.party];
-    const missing = !st || st.state === "unavailable" || st.state === "unknown";
-    const on = Boolean(st && st.state === "on");
-    const party = Boolean(pst && pst.state === "on");
-    const a = (st && st.attributes) || {};
-    const bri = on && Number.isFinite(Number(a.brightness)) && a.brightness !== null
-      ? Math.max(1, Math.round((Number(a.brightness) / 255) * 100)) : 0;
-    const rgb = Array.isArray(a.rgb_color) && a.rgb_color.length === 3 ? a.rgb_color.map((n) => Number(n) || 0) : [255, 190, 110];
-    this._page.classList.toggle("on", on);
-    this._page.classList.toggle("party", party);
-    this._page.style.setProperty("--glow", `rgb(${rgb.join(",")})`);
-    this._status.textContent = missing ? "Lights Not Connected" : party ? "Party Time!" : on ? `Lights On · ${bri}%` : "Lights Off";
-    if (!this._dragging) {
-      this._pct.textContent = on ? `${bri}%` : "Off";
-      this._slider.value = String(bri || 1);
-      this._slider.style.setProperty("--v", `${bri}%`);
-    }
-  }
+const kid = cfg.kid;
+const out = [];
+const add = (name, date, icon) => { const n = daysTo(today, date); if (n >= 0 && n <= 150 && !out.some((o) => o.name === name)) out.push({ name, n, icon, date }); };
+const own = events.map((e) => ({ ...e, own: ownTitle(e.title, kid, rx(cfg.hide)) }));
+const off = (d) => d.getDay() % 6 === 0 || own.some((e) => e.own && e.from <= d && e.to >= d && /break|no school|holiday/i.test(e.own));
+for (const e of own.slice().sort((a, b) => a.from - b.from)) {
+const bd = /^(.+?['’]s) birthday$/i.exec(e.title);
+if (bd && e.to >= today) { const mine = new RegExp(`^${reEsc(kid)}['’]s$`, "i").test(bd[1]); add(mine ? "My Birthday" : `${bd[1]} Birthday`, e.from, "🎂"); }
+const cd = /^countdown\s*[-–—:·]?\s*(.+)$/i.exec(e.title);
+if (cd) add(cd[1], e.from, "⭐");
+if (/break$/i.test(e.own) && e.to > e.from) {
+if (e.from > today) add(e.own, e.from, "🏖️");
+else if (e.to >= today) { let d = plus(e.to, 1); for (let i = 0; i < 14 && off(d); i++) d = plus(d, 1); add("Back To School", d, "🎒"); }
 }
-
+if (/^last day of school/i.test(e.own)) add("Last Day Of School", e.from, "🏫");
+}
+for (const h of holidays) for (const [re, name, icon] of FUN_HOLIDAY) if (re.test(h.title) && !/observed/i.test(h.title)) add(name, h.from, icon);
+for (const x of cfg.dates || []) {
+const m = /^(\d{1,2})-(\d{1,2})$/.exec(String(x && x.date));
+if (!m) continue;
+let d = new Date(today.getFullYear(), m[1] - 1, m[2]);
+if (d < today) d = new Date(today.getFullYear() + 1, m[1] - 1, m[2]);
+add(x.name, d, x.icon || "🎂");
+}
+for (const x of cfg.repeat || []) {
+const no = rx(x.unless);
+if (!known(events, no)) continue;
+for (let i = 0; i < 28; i++) { const d = plus(today, i); if (d.getDay() === Number(x.day) && !has(events, no, d)) { add(x.name, d, x.icon || "⭐"); break; } }
+}
+return out.sort((a, b) => a.n - b.n).slice(0, 6);
+};
+const isHere = (events, cfg, d) => {
+if (has(events, rx(cfg.yes), d)) return true;
+if (has(events, rx(cfg.no), d)) return false;
+return (cfg.rules || []).some((x) => (x.days || []).includes(d.getDay()) &&
+!has(events, rx(x.unless), x.check === undefined ? d : plus(d, -((d.getDay() - x.check + 7) % 7))));
+};
+const choreIcon = (t) =>
+/snake|water/i.test(t) ? "mdi:snake" : /laundry|clothes/i.test(t) ? "mdi:washing-machine" : /room|clean/i.test(t) ? "mdi:broom" : /trash/i.test(t) ? "mdi:trash-can" : /dish/i.test(t) ? "mdi:dishwasher" : "mdi:star";
+class KidLightsCard extends HTMLElement {
+static getStubConfig() {
+return { name: "My", entity: "light.bedroom", theme: "space", scenes: [] };
+}
+setConfig(config) {
+if (!config || !config.entity) throw new Error("kid-lights-card needs an entity");
+this._config = config;
+this._built = false;
+if (this._hass) this._update();
+}
+getCardSize() {
+return 8;
+}
+set hass(hass) {
+this._hass = hass;
+this._update();
+this._loadCalendar();
+this._loadChores();
+}
+_toast(message) {
+this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message, duration: 3000 }, bubbles: true, composed: true }));
+}
+_call(service, data, okMsg) {
+const [domain, name] = String(service).split(".");
+return Promise.resolve()
+.then(() => this._hass.callService(domain, name, data || {}))
+.then(() => { if (okMsg) this._toast(okMsg); })
+.catch((err) => this._toast("Failed: " + ((err && err.message) || err || "Unknown error")));
+}
+_light(data, okMsg) {
+const party = this._config.party;
+const st = party && this._hass.states[party];
+const stop = st && st.state === "on"
+? this._call("script.turn_off", { entity_id: party })
+: Promise.resolve();
+return stop.then(() => this._call("light.turn_on", { entity_id: this._config.entity, ...data }, okMsg));
+}
+_togglePower() {
+const st = this._hass.states[this._config.entity];
+const party = this._config.party;
+if (st && st.state === "on") {
+const pst = party && this._hass.states[party];
+const stop = pst && pst.state === "on" ? this._call("script.turn_off", { entity_id: party }) : Promise.resolve();
+return stop.then(() => this._call("light.turn_off", { entity_id: this._config.entity }, "Lights Off"));
+}
+return this._call("light.turn_on", { entity_id: this._config.entity }, "Lights On");
+}
+_build() {
+const c = this._config;
+if (!this.shadowRoot) {
+this.attachShadow({ mode: "open" });
+this.shadowRoot.addEventListener("click", (e) => {
+const t = e.target && e.target.closest ? e.target.closest("[data-power],[data-scene],[data-color],[data-chore]") : null;
+if (!t || !this._hass) return;
+if (t.hasAttribute("data-power")) this._togglePower();
+else if (t.hasAttribute("data-chore")) this._toggleChore(t.getAttribute("data-chore"));
+else if (t.hasAttribute("data-scene")) {
+const s = (this._config.scenes || [])[Number(t.getAttribute("data-scene"))];
+if (s && s.service) this._call(s.service, {}, s.name);
+} else {
+const col = COLORS[Number(t.getAttribute("data-color"))];
+if (col) this._light({ rgb_color: col.rgb }, col.name);
+}
+});
+this.shadowRoot.addEventListener("input", (e) => {
+if (!e.target || !e.target.hasAttribute("data-bri")) return;
+this._dragging = true;
+this._pct.textContent = `${e.target.value}%`;
+e.target.style.setProperty("--v", `${e.target.value}%`);
+});
+this.shadowRoot.addEventListener("change", (e) => {
+if (!e.target || !e.target.hasAttribute("data-bri")) return;
+this._dragging = false;
+this._light({ brightness_pct: Number(e.target.value) }, `Brightness ${e.target.value}%`);
+});
+}
+const theme = THEMES.has(c.theme) ? c.theme : "space";
+const scenes = (c.scenes || [])
+.map((s, i) =>
+`<button type="button" class="scene" data-scene="${i}" style="--c:${safeColor(s.color)}">` +
+`<ha-icon icon="${esc(s.icon || "mdi:lightbulb")}"></ha-icon><b>${esc(s.name || "")}</b></button>`)
+.join("");
+const colors = COLORS
+.map((col, i) => `<button type="button" class="sw" data-color="${i}" aria-label="${col.name}" style="--c:rgb(${col.rgb.join(",")})"></button>`)
+.join("");
+this.shadowRoot.innerHTML =
+`<style>${STYLE}</style><div class="page ${theme}"><div class="wrap">` +
+`<div class="top"><h1>${esc(c.name || "My")}<span>Room</span></h1>` +
+`<button type="button" class="orb" data-power aria-label="Lights On Or Off"><ha-icon icon="mdi:power"></ha-icon></button></div>` +
+(ART[theme] || "") +
+(c.kid ? `<div class="info" data-day></div>` : "") +
+(c.chores ? `<section data-chores hidden></section>` : "") +
+`<div class="status" role="status"></div>` +
+`<div class="scenes">${scenes}</div>` +
+`<section><h2>Brightness<span class="pct"></span></h2><input type="range" min="1" max="100" step="1" data-bri aria-label="Brightness"></section>` +
+`<section><h2>Pick A Color</h2><div class="sws">${colors}</div></section>` +
+`</div></div>`;
+this._page = this.shadowRoot.querySelector(".page");
+this._status = this.shadowRoot.querySelector(".status");
+this._pct = this.shadowRoot.querySelector(".pct");
+this._slider = this.shadowRoot.querySelector("[data-bri]");
+this._built = true;
+this._renderDay();
+this._renderChores();
+}
+_loadCalendar() {
+const c = this._config;
+if (!c || !c.kid || !c.calendar || typeof this._hass.callApi !== "function") return;
+const today = midnight(new Date());
+const key = isoDay(today);
+if (this._calBusy || (this._calKey === key && Date.now() - this._calAt < (this._calError ? 60000 : 1800000))) return;
+this._calBusy = true;
+const range = `start=${encodeURIComponent(plus(today, -7).toISOString())}&end=${encodeURIComponent(plus(today, 160).toISOString())}`;
+const get = (id) => this._hass.callApi("GET", `calendars/${id}?${range}`).then(parseEvents);
+Promise.all([get(c.calendar), c.holidays ? get(c.holidays).catch(() => []) : []])
+.then(([events, holidays]) => { this._events = events; this._holidays = holidays; this._calError = false; })
+.catch(() => { this._calError = true; })
+.then(() => { this._calBusy = false; this._calKey = key; this._calAt = Date.now(); this._renderDay(); });
+}
+_renderDay() {
+const c = this._config;
+const box = this.shadowRoot && this.shadowRoot.querySelector("[data-day]");
+if (!box) return;
+if (!this._events) { box.innerHTML = this._calError ? `<section><h2>My Day</h2><div class="none">Couldn't Load The Calendar</div></section>` : ""; return; }
+const today = midnight(new Date());
+const [now, next] = myDay(this._events, c.kid, today, rx(c.hide));
+const rows = (list) => list.map((e) => `<div class="ev"><b>${esc(e.text)}</b>${e.time ? `<span>${esc(e.time)}</span>` : ""}</div>`).join("");
+const cds = countdowns(this._events, this._holidays || [], c, today);
+box.innerHTML =
+`<section><h2>My Day<span>${DOW[today.getDay()]} ${MON[today.getMonth()]} ${today.getDate()}</span></h2>` +
+(now.length ? rows(now) : `<div class="none">Nothing Planned. Have Fun!</div>`) +
+(next.length ? `<div class="lbl">Tomorrow</div>${rows(next)}` : "") + this._strip(today) + `</section>` +
+(cds.length ? `<section><h2>Counting Down</h2><div class="cds">${cds.map((x) => `<div class="cd"><i>${x.icon}</i><b>${sleeps(x.n)}</b><span>${esc(x.name)}</span></div>`).join("")}</div></section>` : "");
+}
+_strip(today) {
+const h = this._config.strip;
+if (!h || (h.from && isoDay(today) < h.from) || !(h.rules || []).every((x) => known(this._events, rx(x.unless)))) return "";
+const at = (n) => isHere(this._events, h, plus(today, n));
+const name = (here) => (here ? h.here : h.there);
+const days = [0, 1, 2, 3, 4, 5, 6].map((k) => { const d = plus(today, k); return `<div class="hd ${at(k) ? "here" : "there"}"><span>${k ? DOW[d.getDay()] : "Today"}</span><ha-icon icon="mdi:home-heart"></ha-icon><b>${esc(name(at(k)))}</b></div>`; }).join("");
+return `<div class="hs">${days}</div>`;
+}
+_loadChores(force) {
+const id = this._config && this._config.chores;
+if (!id || typeof this._hass.callWS !== "function") return Promise.resolve();
+const st = this._hass.states[id];
+if (!force && this._choreSt === st && this._chores) return Promise.resolve();
+if (this._choreBusy && !force) return Promise.resolve();
+this._choreSt = st;
+this._choreBusy = true;
+return this._hass.callWS({ type: "todo/item/list", entity_id: id })
+.then((r) => { this._chores = (r && r.items) || []; this._choreErr = false; })
+.catch(() => { this._choreErr = true; this._chores = this._chores || []; })
+.then(() => { this._choreBusy = false; this._renderChores(); });
+}
+_toggleChore(uid) {
+const it = (this._chores || []).find((x) => x.uid === uid);
+if (!it || this._saving) return;
+const done = it.status !== "completed";
+this._saving = true;
+Promise.resolve()
+.then(() => this._hass.callService("todo", "update_item", { entity_id: this._config.chores, item: uid, status: done ? "completed" : "needs_action" }))
+.then(() => {
+it.status = done ? "completed" : "needs_action";
+const left = this._chores.filter((x) => x.status !== "completed").length;
+this._toast(!done ? "Not Done Yet" : left ? `Nice! ${left} To Go` : "All Done! Great Job!");
+})
+.catch((err) => this._toast("Failed: " + ((err && err.message) || err || "Unknown error")))
+.then(() => { this._saving = false; this._renderChores(); });
+}
+_renderChores() {
+const box = this.shadowRoot && this.shadowRoot.querySelector("[data-chores]");
+if (!box || !this._chores) return;
+box.hidden = !this._chores.length && !this._choreErr;
+const n = this._chores.length;
+const done = this._chores.filter((x) => x.status === "completed").length;
+const all = n > 0 && done === n;
+box.classList.toggle("all", all);
+box.innerHTML =
+`<h2>This Week's Chores<span>${n ? `${done} Of ${n}` : ""}</span></h2>` +
+(this._choreErr ? `<div class="none">Couldn't Load Chores</div>` : "") +
+this._chores.map((x) => {
+const ok = x.status === "completed";
+return `<button type="button" class="chore${ok ? " done" : ""}" data-chore="${esc(x.uid)}" aria-pressed="${ok}"><ha-icon icon="${choreIcon(x.summary)}"></ha-icon><b>${esc(x.summary)}</b><ha-icon class="tick" icon="${ok ? "mdi:check-circle" : "mdi:circle-outline"}"></ha-icon></button>`;
+}).join("") +
+(all ? `<div class="yay">🎉 All Done This Week! 🎉</div>` : "");
+}
+_update() {
+if (!this._config || !this._hass) return;
+if (!this._built) this._build();
+const st = this._hass.states[this._config.entity];
+const pst = this._config.party && this._hass.states[this._config.party];
+const missing = !st || st.state === "unavailable" || st.state === "unknown";
+const on = Boolean(st && st.state === "on");
+const party = Boolean(pst && pst.state === "on");
+const a = (st && st.attributes) || {};
+const bri = on && Number.isFinite(Number(a.brightness)) && a.brightness !== null
+? Math.max(1, Math.round((Number(a.brightness) / 255) * 100)) : 0;
+const rgb = Array.isArray(a.rgb_color) && a.rgb_color.length === 3 ? a.rgb_color.map((n) => Number(n) || 0) : [255, 190, 110];
+this._page.classList.toggle("on", on);
+this._page.classList.toggle("party", party);
+this._page.style.setProperty("--glow", `rgb(${rgb.join(",")})`);
+this._status.textContent = missing ? "Lights Not Connected" : party ? "Party Time!" : on ? `Lights On · ${bri}%` : "Lights Off";
+if (!this._dragging) {
+this._pct.textContent = on ? `${bri}%` : "Off";
+this._slider.value = String(bri || 1);
+this._slider.style.setProperty("--v", `${bri}%`);
+}
+}
+}
 const STYLE = `
 :host { display: block; min-height: 100%; background: #0b0e1a; color: #fff; color-scheme: dark;
-  font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
 *, *::before, *::after { box-sizing: border-box; }
 .page { min-height: calc(100vh - 56px); position: relative; overflow: hidden; }
 .space { background: linear-gradient(180deg, #0d1030 0%, #2a1a5e 60%, #4a2478 100%); }
@@ -33259,19 +32336,19 @@ const STYLE = `
 .jungle { background: linear-gradient(180deg, #08261a 0%, #12512f 60%, #2f7a35 100%); }
 .page::before { content: ""; position: absolute; inset: 0; pointer-events: none; }
 .space::before { opacity: .8; background-size: 210px 190px;
-  background-image: radial-gradient(circle at 24px 30px, #fff 1.6px, transparent 2.2px), radial-gradient(circle at 130px 70px, #bcd0ff 1.2px, transparent 1.8px),
-  radial-gradient(circle at 78px 128px, #ffe9a8 1.8px, transparent 2.4px), radial-gradient(circle at 184px 158px, #fff 1px, transparent 1.6px); }
+background-image: radial-gradient(circle at 24px 30px, #fff 1.6px, transparent 2.2px), radial-gradient(circle at 130px 70px, #bcd0ff 1.2px, transparent 1.8px),
+radial-gradient(circle at 78px 128px, #ffe9a8 1.8px, transparent 2.4px), radial-gradient(circle at 184px 158px, #fff 1px, transparent 1.6px); }
 .ocean::before { opacity: .35; background-size: 170px 210px;
-  background-image: radial-gradient(circle at 30px 40px, transparent 7px, #bdf6ff 8px, transparent 9.5px), radial-gradient(circle at 120px 100px, transparent 12px, #bdf6ff 13px, transparent 14.5px),
-  radial-gradient(circle at 66px 170px, transparent 4px, #bdf6ff 5px, transparent 6.5px); }
+background-image: radial-gradient(circle at 30px 40px, transparent 7px, #bdf6ff 8px, transparent 9.5px), radial-gradient(circle at 120px 100px, transparent 12px, #bdf6ff 13px, transparent 14.5px),
+radial-gradient(circle at 66px 170px, transparent 4px, #bdf6ff 5px, transparent 6.5px); }
 .jungle::before { opacity: .22; background-size: 120px 120px;
-  background-image: radial-gradient(ellipse 34px 12px at 30px 30px, #b9f08a 98%, transparent), radial-gradient(ellipse 12px 34px at 90px 80px, #b9f08a 98%, transparent); }
+background-image: radial-gradient(ellipse 34px 12px at 30px 30px, #b9f08a 98%, transparent), radial-gradient(ellipse 12px 34px at 90px 80px, #b9f08a 98%, transparent); }
 .dino { background: linear-gradient(180deg, #7a2f1d 0%, #a84c27 45%, #6d6a2c 80%, #3f6b33 100%); }
 .dino::before { opacity: .13; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='150' fill='%23ffe2a8'%3E%3Cg transform='translate(34 40) rotate(20)'%3E%3Cellipse cx='0' cy='5' rx='5' ry='6'/%3E%3Cellipse cx='-6' cy='-6' rx='2.4' ry='6' transform='rotate(-24 -6 -6)'/%3E%3Cellipse cx='0' cy='-9' rx='2.4' ry='6.5'/%3E%3Cellipse cx='6' cy='-6' rx='2.4' ry='6' transform='rotate(24 6 -6)'/%3E%3C/g%3E%3Cg transform='translate(78 96) rotate(28)'%3E%3Cellipse cx='0' cy='5' rx='5' ry='6'/%3E%3Cellipse cx='-6' cy='-6' rx='2.4' ry='6' transform='rotate(-24 -6 -6)'/%3E%3Cellipse cx='0' cy='-9' rx='2.4' ry='6.5'/%3E%3Cellipse cx='6' cy='-6' rx='2.4' ry='6' transform='rotate(24 6 -6)'/%3E%3C/g%3E%3Cg transform='translate(128 44) rotate(20)'%3E%3Cellipse cx='0' cy='5' rx='5' ry='6'/%3E%3Cellipse cx='-6' cy='-6' rx='2.4' ry='6' transform='rotate(-24 -6 -6)'/%3E%3Cellipse cx='0' cy='-9' rx='2.4' ry='6.5'/%3E%3Cellipse cx='6' cy='-6' rx='2.4' ry='6' transform='rotate(24 6 -6)'/%3E%3C/g%3E%3Cg transform='translate(166 110) rotate(28)'%3E%3Cellipse cx='0' cy='5' rx='5' ry='6'/%3E%3Cellipse cx='-6' cy='-6' rx='2.4' ry='6' transform='rotate(-24 -6 -6)'/%3E%3Cellipse cx='0' cy='-9' rx='2.4' ry='6.5'/%3E%3Cellipse cx='6' cy='-6' rx='2.4' ry='6' transform='rotate(24 6 -6)'/%3E%3C/g%3E%3C/svg%3E"); background-size: 200px 150px; }
 .dino .status, .popstar .status { margin-top: 0; }
 .popstar { background: linear-gradient(180deg, #120b22 0%, #2b0f3f 55%, #5a0f2b 100%); }
 .popstar::before { opacity: .5; background-size: 90px 90px;
-  background-image: radial-gradient(circle at 14px 18px, #fff 1.4px, transparent 2px), radial-gradient(circle at 58px 34px, #ffd23f 1.1px, transparent 1.7px), radial-gradient(circle at 34px 70px, #fff 1px, transparent 1.6px), radial-gradient(circle at 78px 80px, #c9d4ff 1.4px, transparent 2px); }
+background-image: radial-gradient(circle at 14px 18px, #fff 1.4px, transparent 2px), radial-gradient(circle at 58px 34px, #ffd23f 1.1px, transparent 1.7px), radial-gradient(circle at 34px 70px, #fff 1px, transparent 1.6px), radial-gradient(circle at 78px 80px, #c9d4ff 1.4px, transparent 2px); }
 .popstar .orb { border-color: #ffd23f; background: radial-gradient(circle, rgba(255,255,255,.55) 1.5px, transparent 2px) 0 0 / 11px 11px, #241a33; }
 .popstar.on .orb { background: radial-gradient(circle, rgba(255,255,255,.95) 1.8px, transparent 2.4px) 0 0 / 11px 11px, var(--glow); border-color: #fff; }
 .popstar section { background: rgba(170, 16, 40, .5); border: 2px solid rgba(255, 210, 63, .55); }
@@ -33292,7 +32369,7 @@ button:active { transform: scale(.95); }
 .status { font-size: 18px; font-weight: 700; opacity: .9; margin-top: -8px; }
 .scenes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .scene { min-height: 124px; border: 0; border-radius: 26px; padding: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-  color: #1a1405; background: linear-gradient(160deg, color-mix(in srgb, var(--c) 80%, #fff), var(--c)); box-shadow: 0 8px 22px rgba(0,0,0,.3), inset 0 -5px 0 rgba(0,0,0,.16); }
+color: #1a1405; background: linear-gradient(160deg, color-mix(in srgb, var(--c) 80%, #fff), var(--c)); box-shadow: 0 8px 22px rgba(0,0,0,.3), inset 0 -5px 0 rgba(0,0,0,.16); }
 .scene ha-icon { --mdc-icon-size: 46px; width: 46px; height: 46px; display: inline-flex; }
 .scene b { font-size: 19px; font-weight: 800; }
 section { background: rgba(0,0,0,.28); border-radius: 26px; padding: 18px; }
@@ -33300,7 +32377,7 @@ h2 { margin: 0 0 14px; font-size: 18px; font-weight: 800; display: flex; justify
 .sws { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; justify-items: center; }
 .sw { width: 60px; height: 60px; border-radius: 50%; border: 3px solid rgba(255,255,255,.85); background: var(--c); box-shadow: 0 5px 14px rgba(0,0,0,.35); }
 input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; border-radius: 22px; cursor: pointer;
-  background: linear-gradient(90deg, #ffd66b var(--v, 0%), rgba(255,255,255,.18) var(--v, 0%)); }
+background: linear-gradient(90deg, #ffd66b var(--v, 0%), rgba(255,255,255,.18) var(--v, 0%)); }
 input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 44px; height: 44px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 3px 10px rgba(0,0,0,.4); }
 input[type=range]::-moz-range-thumb { width: 44px; height: 44px; border-radius: 50%; background: #fff; border: 0; }
 .info { display: contents; }
@@ -33331,7 +32408,6 @@ h2 span { font-size: 15px; font-weight: 700; opacity: .8; }
 @media (min-width: 640px) { .cds { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 640px) { .scenes { grid-template-columns: repeat(4, minmax(0, 1fr)); } .sws { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 `;
-
 if (!customElements.get("kid-lights-card")) customElements.define("kid-lights-card", KidLightsCard);
 KidLightsCard.logic = { parseEvents, myDay, countdowns, isHere, midnight };
 window.customCards = window.customCards || [];
