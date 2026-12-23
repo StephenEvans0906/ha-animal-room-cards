@@ -5787,34 +5787,39 @@ class FishRoomCard extends RoomCardBase {
   // The app's home screen widget (Siphon Pro): one row per thing due today on a live tank. A row with `log` can be ticked
   // off on the widget (tap twice); Siphon logs it when it next opens (widgetLog), the same entry the tank's button makes.
   // A row with `open` (a water test, which needs its values) opens that tank instead.
-  widgetRows() {
+  widgetRows(on) {
     // each row: key, tank (id), kind (wc/feed/gear/dose/test: the widget's icon), title (the task), sub (the tank),
-    // late (days overdue, 0 when due today), text (one line, for older widgets and tests), and log or open
+    // late (days overdue, 0 when due today), text (one line, for older widgets and tests), and log or open.
+    // on (a later date, for the phone reminders): what would be due that day if nothing is logged before, by the same
+    // rules as dueSchedule; today (or no date) is exactly the widget's list.
     const { tanks } = this._model(), today = todayStr(), out = [];
+    const d = realDate(on) && on > today ? on : today, fut = d !== today;
     const lateOf = (left) => (left != null && left < 0 ? -left : 0);
     const VERB = { Cleaned: "Clean", Refilled: "Refill", Replaced: "Replace", Changed: "Change", Checked: "Check", Serviced: "Service" };
     const add = (r) => { r.sub = titleName(r.sub); r.text = `${r.sub} · ${r.title}${r.late ? ` · Overdue ${r.late}d` : ""}`; out.push(r); };
     for (const t of tanks.filter((x) => !x.archived && !x.planned && x.id && !isKitT(x))) { // (the sample tank stays off the widget)
-      if (t.nextWc && t.nextWc <= today) {
+      if (t.nextWc && t.nextWc <= d) {
         const pct = t.lastWc && +t.lastWc._d.pct > 0 && +t.lastWc._d.pct <= 100 ? +t.lastWc._d.pct : 30;
-        add({ key: `wc|${t.id}`, tank: t.id, kind: "wc", title: `${pct}% Water Change`, sub: t.name, late: lateOf(daysBetween(today, t.nextWc)), log: { type: "wc", pct } });
+        add({ key: `wc|${t.id}`, tank: t.id, kind: "wc", title: `${pct}% Water Change`, sub: t.name, late: lateOf(daysBetween(d, t.nextWc)), log: { type: "wc", pct } });
       }
-      if (t.feedDays && ["due", "late"].includes(t.feedStatus)) add({ key: `feed|${t.id}`, tank: t.id, kind: "feed", title: t.food ? `Feed ${titleName(t.food)}` : "Feed", sub: t.name, late: 0, log: { type: "feed", ...(t.food ? { what: t.food } : {}) } });
-      (t.gearDue || []).forEach((g) => {
+      const feedDue = fut ? t.feedDays && !t.fastDays.includes(WDAYS[wday(d)]) && (!t.lastFed || (t.nextFeed && t.nextFeed <= d)) : t.feedDays && ["due", "late"].includes(t.feedStatus);
+      if (feedDue) add({ key: `feed|${t.id}`, tank: t.id, kind: "feed", title: t.food ? `Feed ${titleName(t.food)}` : "Feed", sub: t.name, late: 0, log: { type: "feed", ...(t.food ? { what: t.food } : {}) } });
+      (fut ? (t.gear || []).filter((g) => g.next && g.next <= d) : t.gearDue || []).forEach((g) => {
         const act = (g.acts || []).filter(Boolean)[0] || "Cleaned";
         const gn = titleName(g.name), title = act === "Bulb Changed" ? `Change ${gn} Bulb` : VERB[act] ? `${VERB[act]} ${gn}` : gn;
-        add({ key: `gear|${t.id}|${nameKey(g.name)}`, tank: t.id, kind: "gear", title, sub: t.name, late: lateOf(g.left), log: { type: "filter", what: g.name, extra: { act } } });
+        add({ key: `gear|${t.id}|${nameKey(g.name)}`, tank: t.id, kind: "gear", title, sub: t.name, late: fut ? lateOf(daysBetween(d, g.next)) : lateOf(g.left), log: { type: "filter", what: g.name, extra: { act } } });
       });
-      (t.doseDue || []).forEach((x) => {
-        const d = { type: "dose", what: x.what };
-        if (x.amount != null) { d.extra = { amount: x.amount, ...(x.unit ? { unit: x.unit } : {}) }; d.detail = ` · ${fmtNum(x.amount)}${x.unit ? ` ${x.unit}` : ""}`; }
-        add({ key: `dose|${t.id}|${nameKey(x.what)}`, tank: t.id, kind: "dose", title: `Dose ${titleName(x.what)}${x.amount != null ? ` · ${fmtNum(x.amount)}${x.unit ? ` ${x.unit}` : ""}` : ""}`, sub: t.name, late: lateOf(x.left), log: d });
+      (fut ? (t.doseAll || []).filter((x) => x.next && x.next <= d) : t.doseDue || []).forEach((x) => {
+        const dl = { type: "dose", what: x.what };
+        if (x.amount != null) { dl.extra = { amount: x.amount, ...(x.unit ? { unit: x.unit } : {}) }; dl.detail = ` · ${fmtNum(x.amount)}${x.unit ? ` ${x.unit}` : ""}`; }
+        add({ key: `dose|${t.id}|${nameKey(x.what)}`, tank: t.id, kind: "dose", title: `Dose ${titleName(x.what)}${x.amount != null ? ` · ${fmtNum(x.amount)}${x.unit ? ` ${x.unit}` : ""}` : ""}`, sub: t.name, late: fut ? lateOf(daysBetween(d, x.next)) : lateOf(x.left), log: dl });
       });
-      (t.treats || []).filter((x) => !x.ended && x.start <= today && x.end > today && !x.dosedOn.has(today)).forEach((x) => {
-        add({ key: `treat|${t.id}|${nameKey(x.what)}`, tank: t.id, kind: "treat", title: `Treat: ${titleName(x.what)} · Day ${daysBetween(x.start, today) + 1}`, sub: t.name, late: 0, open: "tank" });
+      (t.treats || []).filter((x) => !x.ended && x.start <= d && x.end > d && !x.dosedOn.has(d)).forEach((x) => {
+        add({ key: `treat|${t.id}|${nameKey(x.what)}`, tank: t.id, kind: "treat", title: `Treat: ${titleName(x.what)} · Day ${daysBetween(x.start, d) + 1}`, sub: t.name, late: 0, open: "tank" });
       });
-      if ((t.quar || []).some((x) => x.since && x.count !== 0 && x.clear === today)) add({ key: `quar|${t.id}`, tank: t.id, kind: "quar", title: "Quarantine Done", sub: t.name, late: 0, open: "tank" });
-      if (t.testInfo && (t.testInfo.due || t.testInfo.late)) add({ key: `test|${t.id}`, tank: t.id, kind: "test", title: "Water Test", sub: t.name, late: lateOf(t.testInfo.left), open: "test" });
+      if ((t.quar || []).some((x) => x.since && x.count !== 0 && x.clear === d)) add({ key: `quar|${t.id}`, tank: t.id, kind: "quar", title: "Quarantine Done", sub: t.name, late: 0, open: "tank" });
+      const testDue = fut ? t.testInfo && t.testInfo.next && t.testInfo.next <= d : t.testInfo && (t.testInfo.due || t.testInfo.late);
+      if (testDue) add({ key: `test|${t.id}`, tank: t.id, kind: "test", title: "Water Test", sub: t.name, late: fut ? lateOf(daysBetween(d, t.testInfo.next)) : lateOf(t.testInfo.left), open: "test" });
     }
     // most overdue first, then by tank
     return out.sort((a, b) => b.late - a.late || a.sub.localeCompare(b.sub));

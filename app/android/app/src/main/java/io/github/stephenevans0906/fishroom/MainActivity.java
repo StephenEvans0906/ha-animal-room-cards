@@ -11,6 +11,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(SiphonWidgetPlugin.class); // home screen widget: the app asks it to redraw after a change
         registerPlugin(SiphonBackupPlugin.class); // automatic backup to a folder the person picks (Google Drive or any other)
         registerPlugin(SiphonPhotosPlugin.class); // Share Tank: Save To Photos
+        registerPlugin(SiphonRemindersPlugin.class); // phone reminders with Log It and Snooze
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

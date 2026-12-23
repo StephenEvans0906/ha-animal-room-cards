@@ -585,6 +585,67 @@
   const remClock = (t) => { const [h, m] = t.split(":").map(Number); return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
   const remMsg = (e) => String((e && e.message) || e || "unknown error");
   let remChain = Promise.resolve(), remTimer = null, remBlocked = false, remWarned = false, remProWarned = false;
+  // ---- Reminders you can act on (Siphon Pro, the native SiphonReminders plugin in the app): one notification per task,
+  // bundled under the day's summary, with Log It (onto the widget's queue: widgetTake logs it, one code path, one Undo
+  // toast) and Snooze (In 2 Hours / Tomorrow); a water test's button is Open. Settings (fishroom/pref.remopts): which
+  // kinds remind, quiet days, one per task or one summary. Without the plugin (older shells) the daily summary below. ----
+  const RN = P.SiphonReminders && P.SiphonReminders.set ? P.SiphonReminders : null, REM_OPTS = "fishroom/pref.remopts";
+  const REM_KINDS = [["wc", "💧", "Water Changes"], ["feed", "🍤", "Feeding"], ["gear", "🧽", "Gear"], ["dose", "💊", "Doses"], ["test", "🧪", "Tests"], ["treat", "🩹", "Treatments"]];
+  const REM_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], REM_DAYS_LONG = ["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"];
+  const remOpts = () => {
+    let v = {}; try { v = JSON.parse(window.localStorage.getItem(REM_OPTS) || "null") || {}; } catch (e) { v = {}; }
+    const kinds = {}; REM_KINDS.forEach(([k]) => { kinds[k] = !(v.kinds && v.kinds[k] === false); });
+    const quiet = Array.isArray(v.quiet) ? [...new Set(v.quiet.filter((n) => Number.isInteger(n) && n >= 0 && n < 7))].sort() : [];
+    return { kinds, quiet, single: v.single === true };
+  };
+  const remOptsSave = (o) => { try { window.localStorage.setItem(REM_OPTS, JSON.stringify(o)); return true; } catch (e) { return false; } };
+  // which setting a summary line or a task belongs to ("" = always: supplies, rising levels, quarantine done)
+  const remLineKind = (l) => (/^WC Due/.test(l) ? "wc" : /^Feeding Due/.test(l) ? "feed" : /^Gear Due/.test(l) ? "gear" : /^Doses? Due/.test(l) ? "dose" : /^Tests? Due/.test(l) ? "test" : /^Treatments? Due/.test(l) ? "treat" : "");
+  const remRowKind = (r) => { const k = String((r && r.key) || "").split("|")[0]; return ["wc", "feed", "gear", "dose", "test", "treat"].includes(k) ? k : ""; };
+  let remNext = 0, remDenied = false;
+  // The plan the native side posts from: each of the next 14 days with something due, its reminder time (remind: false
+  // on a quiet day: its tasks are still there for a snooze to check), the summary lines
+  // and one task per thing due (card.widgetRows(date): today exactly the widget's rows, with the same log objects).
+  function remPlan(p, now) {
+    const o = remOpts(), [hh, mm] = p.time.split(":").map(Number);
+    const atOf = (date) => { const [y, mo, da] = date.split("-").map(Number); return new Date(y, mo - 1, da, hh, mm, 0, 0); };
+    const ymd = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+    const on = (k) => !k || o.kinds[k] !== false;
+    const mkDay = (date, named) => {
+      const at = atOf(date), lines = named.filter((l) => on(remLineKind(l)));
+      let tasks = [];
+      try { tasks = card.widgetRows ? card.widgetRows(date).filter((r) => on(remRowKind(r))).slice(0, 20) : []; } catch (e) { tasks = []; }
+      // remind: today too when its time has passed: the native side posts it only if an alarm was set for it (late, or
+      // the phone was off), never at once just because reminders were turned on after the time
+      return { date, at: at.getTime(), remind: !o.quiet.includes(at.getDay()) && lines.length > 0, title: "Siphon", lines, tasks };
+    };
+    const days = card.dueSchedule(14).slice(0, 14).map((d) => mkDay(d.date, Array.isArray(d.named) && d.named.length ? d.named.slice() : [d.text]));
+    // Supplies Low is only on today's entry: when today's reminder won't come (time passed, a quiet day), it goes on the
+    // next reminder still to come (a day is made for it if nothing else is due), so a low supply always reaches one
+    const todayStr = ymd(new Date(now)), t0 = days.find((d) => d.date === todayStr), supLine = t0 && t0.lines.find((x) => /^Suppl(y|ies) Low: /.test(x));
+    if (supLine && !(t0.remind && t0.at > now)) {
+      const next = days.find((d) => d.date > todayStr && d.remind);
+      if (next) { if (!next.lines.includes(supLine)) next.lines.push(supLine); }
+      else for (let i = 1; i < 14; i++) {
+        const t = new Date(now); t.setDate(t.getDate() + i); const date = ymd(t);
+        if (o.quiet.includes(t.getDay())) continue;
+        const e = days.find((d) => d.date === date);
+        if (e) { e.lines.push(supLine); e.remind = true; } else days.push({ date, at: atOf(date).getTime(), remind: true, title: "Siphon", lines: [supLine], tasks: [] });
+        break;
+      }
+    }
+    return { v: 1, pro: true, single: o.single, time: p.time, made: now, days: days.filter((d) => d.lines.length || d.tasks.length).sort((a, b) => (a.date < b.date ? -1 : 1)) };
+  }
+  function remOptsShow() {
+    if (!RN) return;
+    const o = remOpts(), p = remPref(), pro = window.SiphonPro.active;
+    $("remopts").classList.toggle("hidden", !(pro && p.on && !remBlocked));
+    $("remkinds").innerHTML = REM_KINDS.map(([k, ic, label]) => `<button type="button" data-k="${k}" aria-pressed="${o.kinds[k] ? "true" : "false"}">${ic} ${label}</button>`).join("");
+    $("remquiet").innerHTML = REM_DAYS.map((d, i) => `<button type="button" data-d="${i}" aria-pressed="${o.quiet.includes(i) ? "true" : "false"}" aria-label="${REM_DAYS_LONG[i]}">${d}</button>`).join("");
+    $("remquiethint").textContent = o.quiet.length ? `No Reminders On ${o.quiet.map((i) => REM_DAYS[i]).join(" · ")}: What's Due Waits For The Next Reminder.` : "Reminders Come Every Day Something Is Due.";
+    for (const b of $("remstyle").querySelectorAll("button")) b.setAttribute("aria-pressed", String((b.dataset.v === "single") === o.single));
+    $("remstylehint").textContent = o.single ? "One Notification With The Day's List." : "One Notification Per Task With Log It And Snooze, Bundled Under The Day's List.";
+  }
   function remShow() {
     if (!LN) return;
     const p = remPref(), pro = window.SiphonPro.active;
@@ -594,6 +655,7 @@
     $("remtoggle").textContent = !pro ? "⭐ Phone Reminders Are Siphon Pro" : p.on && remBlocked ? "Allow Notifications" : p.on ? "Turn Off Phone Reminders" : "Turn On Phone Reminders";
     $("remtest").classList.toggle("hidden", !(pro && p.on && !remBlocked));
     $("remoff").classList.toggle("hidden", !(pro && p.on && remBlocked));
+    if (RN) { $("remsettings").classList.toggle("hidden", !(pro && ((p.on && remBlocked) || (!p.on && remDenied)))); remOptsShow(); }
   }
   const remDay = (d) => d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
   // Is Android letting Siphon show them, and when is the next one? Shown under the button; warns once per app start when
@@ -602,18 +664,38 @@
     if (!LN) return;
     const p = remPref(), el = $("remstatus"), on = p.on && window.SiphonPro.active;
     const say = (t) => { el.textContent = t; el.classList.toggle("hidden", !t); };
-    if (!on) { remBlocked = false; remShow(); say(""); return; }
+    if (!on) {
+      remBlocked = false;
+      // turned on, refused by Android, and allowed in Android settings since: they wanted them, so they're turned on now
+      if (remDenied && RN && window.SiphonPro.active) {
+        try {
+          const perm = await LN.checkPermissions();
+          if (perm && perm.display === "granted") {
+            remDenied = false;
+            if (remSave({ ...p, on: true })) { remShow(); remApply(true); return; } // (not awaited: this may run inside remApply)
+          }
+        } catch (e) {}
+      }
+      remShow();
+      say(remDenied && window.SiphonPro.active ? "⚠️ Android Blocked Notifications For Siphon, So Reminders Can't Show. Open Notification Settings, Turn Them On, And Come Back." : "");
+      return;
+    }
     try {
       const perm = await LN.checkPermissions();
-      remBlocked = !perm || perm.display !== "granted";
+      let st = null; if (RN && RN.status) { try { st = await RN.status(); } catch (e) { st = null; } }
+      remBlocked = !perm || perm.display !== "granted" || !!(st && st.enabled === false);
       remShow();
       if (remBlocked) {
-        say("⚠️ Notifications Are Off For Siphon, So No Reminders Can Show. Tap Allow Notifications, Or Turn Them On In Android Settings › Apps › Siphon › Notifications.");
+        say(RN ? "⚠️ Notifications Are Off For Siphon, So No Reminders Can Show. Tap Allow Notifications Or Open Notification Settings." : "⚠️ Notifications Are Off For Siphon, So No Reminders Can Show. Tap Allow Notifications, Or Turn Them On In Android Settings › Apps › Siphon › Notifications.");
         if (!remWarned) { remWarned = true; toast({ message: "⚠️ Phone Reminders Are On But Android Blocks Siphon's Notifications: See Phone Reminders In Siphon's Settings" }); }
         return;
       }
-      const pend = ((await LN.getPending()) || {}).notifications || [];
-      const next = pend.filter((n) => n.id >= 7000 && n.id < 7014 && n.schedule && n.schedule.at).map((n) => new Date(n.schedule.at)).sort((a, b) => a - b)[0];
+      let next;
+      if (RN) next = st && +st.next > 0 ? new Date(+st.next) : remNext > 0 ? new Date(remNext) : undefined;
+      else {
+        const pend = ((await LN.getPending()) || {}).notifications || [];
+        next = pend.filter((n) => n.id >= 7000 && n.id < 7014 && n.schedule && n.schedule.at).map((n) => new Date(n.schedule.at)).sort((a, b) => a - b)[0];
+      }
       say(next ? `Next Reminder: ${remDay(next)} At ${remClock(`${String(next.getHours()).padStart(2, "0")}:${String(next.getMinutes()).padStart(2, "0")}`)}.` : "Nothing Is Due In The Next 14 Days, So No Reminder Is Set Yet.");
     } catch (e) { say(`⚠️ Couldn't Check Phone Reminders: ${remMsg(e)}`); }
   }
@@ -628,10 +710,18 @@
         if (want && (!startCard() || !card.dueSchedule)) { if (loud) toast({ message: "⚠️ Couldn't Set Phone Reminders: Siphon Is Still Starting. Try Again." }); return; }
         // reminders that were set and are now cancelled because Pro went away: say so once
         if (!want && p.on && !window.SiphonPro.active && !remProWarned) {
-          const had = ((await LN.getPending().catch(() => null)) || {}).notifications || [];
-          if (had.some((n) => n.id >= 7000 && n.id < 7014)) { remProWarned = true; toast({ message: "⚠️ Phone Reminders Are Off: They Come With Siphon Pro" }); }
+          let had = false;
+          if (RN) { try { const st = RN.status ? await RN.status() : null; had = !!(st && +st.next > 0); } catch (e) {} }
+          else had = (((await LN.getPending().catch(() => null)) || {}).notifications || []).some((n) => n.id >= 7000 && n.id < 7014);
+          if (had) { remProWarned = true; toast({ message: "⚠️ Phone Reminders Are Off: They Come With Siphon Pro" }); }
         }
-        await LN.cancel({ notifications: REM_IDS });
+        await LN.cancel({ notifications: REM_IDS }); // (with the native reminders: the old daily ones from before, once)
+        if (RN) {
+          const r = await RN.set({ plan: JSON.stringify(want ? remPlan(p, Date.now()) : { v: 1, pro: false, days: [] }) });
+          remNext = want && r && +r.next > 0 ? +r.next : 0;
+          if (want && loud) toast({ message: `✅ Phone Reminders On: ${remClock(p.time)} On Days Something Is Due` });
+          return true;
+        }
         if (!want) return true;
         const [hh, mm] = p.time.split(":").map(Number), now = Date.now(), list = [];
         const atOf = (date) => { const [y, mo, da] = date.split("-").map(Number); return new Date(y, mo - 1, da, hh, mm, 0, 0); };
@@ -748,7 +838,11 @@
       }
       let granted = false;
       try { const r = await LN.requestPermissions(); granted = !!r && r.display === "granted"; } catch (e) { toast({ message: `⚠️ Couldn't Set Phone Reminders: ${remMsg(e)}` }); return; }
-      if (!granted) { toast({ message: "⚠️ Notifications Are Off For Siphon: Open Android Settings › Apps › Siphon › Notifications And Turn Them On, Then Tap Again" }); return; }
+      if (!granted) {
+        if (RN) { remDenied = true; if (/^\d\d:\d\d$/.test($("remtime").value)) remSave({ ...p, time: $("remtime").value }); await remStatus(); toast({ message: "⚠️ Android Blocked Notifications For Siphon: Tap Open Notification Settings, Turn Them On, And Come Back" }); return; }
+        toast({ message: "⚠️ Notifications Are Off For Siphon: Open Android Settings › Apps › Siphon › Notifications And Turn Them On, Then Tap Again" }); return;
+      }
+      remDenied = false;
       if (!remSave({ ...p, on: true, time: $("remtime").value || p.time })) { toast({ message: "⚠️ Couldn't Change That On This Phone" }); return; }
       remShow(); await remApply(true);
     });
@@ -771,10 +865,41 @@
       try {
         const perm = await LN.checkPermissions();
         if (!perm || perm.display !== "granted") { await remStatus(); toast({ message: "⚠️ Notifications Are Off For Siphon: Tap Allow Notifications" }); return; }
-        await LN.schedule({ notifications: [{ id: 7099, title: "Siphon", body: "Test Reminder: Phone Reminders Work On This Phone.", schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true }, isExactNotification: false }] });
+        if (RN && RN.test) await RN.test();
+        else await LN.schedule({ notifications: [{ id: 7099, title: "Siphon", body: "Test Reminder: Phone Reminders Work On This Phone.", schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true }, isExactNotification: false }] });
         toast({ message: "✅ Test Reminder Coming In 5 Seconds" });
       } catch (e) { toast({ message: `⚠️ Couldn't Send A Test Reminder: ${remMsg(e)}` }); }
     });
+    if (RN) {
+      // Android's notification settings for Siphon (refused, or turned off there)
+      $("remsettings").addEventListener("click", async () => {
+        if (tooSoon("remsettings")) return;
+        try { await RN.openSettings(); toast({ message: "✅ Opening Android's Notification Settings For Siphon" }); } catch (e) { toast({ message: `⚠️ Couldn't Open Android Settings: ${remMsg(e)}. Open Settings › Apps › Siphon › Notifications.` }); }
+      });
+      const optSave = (o, msg) => { if (!remOptsSave(o)) { toast({ message: "⚠️ Couldn't Change That On This Phone" }); return; } remOptsShow(); toast({ message: msg }); remApply(false); };
+      $("remkinds").addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-k]"); if (!b || tooSoon(`remk${b.dataset.k}`)) return;
+        const o = remOpts(), k = b.dataset.k, label = (REM_KINDS.find((x) => x[0] === k) || [])[2] || "These";
+        o.kinds[k] = !o.kinds[k];
+        optSave(o, o.kinds[k] ? `✅ ${label}: Reminders On` : `✅ ${label}: No Reminders`);
+      });
+      $("remquiet").addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-d]"); if (!b || tooSoon(`remd${b.dataset.d}`)) return;
+        const o = remOpts(), d = +b.dataset.d, was = o.quiet.includes(d);
+        if (!was && o.quiet.length >= 6) { toast({ message: "⚠️ Leave At Least One Day For Reminders, Or Turn Them Off" }); return; }
+        o.quiet = was ? o.quiet.filter((x) => x !== d) : [...o.quiet, d].sort();
+        optSave(o, was ? `✅ Reminders On ${REM_DAYS_LONG[d]} Again` : `✅ No Reminders On ${REM_DAYS_LONG[d]}`);
+      });
+      $("remstyle").addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-v]"); if (!b || tooSoon("remstyle")) return;
+        const o = remOpts(), single = b.dataset.v === "single";
+        if (o.single === single) return;
+        o.single = single;
+        optSave(o, single ? "✅ One Summary Notification A Day" : "✅ One Notification Per Task, With Log It And Snooze");
+      });
+      // Log It tapped while Siphon is open: logged here once the notification's Undo time is over (one Undo toast)
+      if (RN.addListener) { try { RN.addListener("reminderQueued", (ev) => { setTimeout(() => { try { widgetTake(); } catch (e) {} }, ((ev && +ev.undoMs) || 6000) + 1000); }); } catch (e) {} }
+    }
     setTimeout(() => remApply(false), 2500); // app start: once the card has its data
   }
 

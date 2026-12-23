@@ -157,3 +157,13 @@ second phone (or after Clear Data): Restore From A Backup → Backup File → pi
 copy listed with tank / entry / photo counts → Import → tanks, log and photos back, then the next backup goes to the
 same file · 📄 Existing File on a backup from another phone: ⏸️, nothing written until Restore or Back Up Now · Free
 (Preview Free): ⭐ Pro badge, the nightly job stops · install over the old build: data kept, the section appears.
+
+**Reminders you can act on (Siphon Pro, device only):** turn Phone Reminders on (Android 13+ asks; refuse once: the
+explanation and ⚙️ Open Notification Settings show, allow there and come back: they turn on by themselves) · Send A
+Test Reminder arrives on the "Phone Reminders" channel · set the time 2 minutes ahead with 3+ things due: one bundle,
+one sound, a task per notification with Log It / In 2 Hours / Tomorrow, a water test with Open (opens the test form) ·
+Log It with Siphon swiped away: "Logged ✓ · Tap To Undo" for ~6 s then gone, the widget shows it ticked, open Siphon:
+one "Logged From Widget" toast with Undo, the entry dated today, logged once · Log It, then tap the notice: back with
+its buttons, nothing logged · Log It with Siphon open: logged a few seconds later, one toast · In 2 Hours: comes back
+(set the phone clock ahead, or wait); log it in Siphon first and it doesn't · restart the phone before the reminder
+time: it still comes · One Summary: a single notification · a quiet day: none that day · Free (Preview Free): none.

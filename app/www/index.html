@@ -81,6 +81,20 @@
   #tips .tipdots { display: flex; justify-content: center; gap: 6px; margin: 12px 0 2px; }
   #tips .tipdots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
   #tips .tipdots i.on { background: var(--accent); }
+  /* Phone Reminders settings: kinds and quiet days are toggle chips, the style a two-way switch */
+  #remopts { margin-top: 6px; }
+  #remopts .remh { margin-top: 16px; font-weight: 600; font-size: 14px; color: var(--ink); }
+  #remopts .remhint { margin-top: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chips button { width: auto; min-height: 44px; margin: 0; padding: 0 14px; border-radius: 999px; font-weight: 500; font-size: 15px; background: #0e2026; color: var(--muted); }
+  .chips button[aria-pressed=true] { background: #123a33; border-color: var(--accent); color: var(--ink); }
+  .chips.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  .chips.days button { padding: 0; min-width: 0; font-size: 14px; }
+  .chips.days button[aria-pressed=true] { background: #3a2e14; border-color: var(--warn); color: var(--ink); text-decoration: line-through; text-decoration-color: var(--warn); }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; margin-top: 8px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .seg button { margin: 0; border: 0; border-radius: 0; min-height: 44px; background: #0e2026; color: var(--muted); font-weight: 500; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button[aria-pressed=true] { background: var(--accent); color: #062124; font-weight: 600; }
   .toast button { width: auto; min-height: 40px; margin: 0 0 0 auto; padding: 0 14px; background: transparent; border-color: var(--accent); color: var(--accent); }
   /* Automatic Backup (folder / Google Drive, Siphon Pro): a status box whose left edge says how it's going */
   #fbk .fbk-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
@@ -276,11 +290,22 @@
 
   <section class="card hidden" id="remcard">
     <h2>Phone Reminders</h2>
-    <div class="muted">A daily notification when a water change, feeding, test, dose or gear clean is due, or a supply runs low. It never needs the internet.</div>
+    <div class="muted">A notification when a water change, feeding, test, dose or gear clean is due, or a supply runs low, with Log It and Snooze on each task. It never needs the internet.</div>
     <label class="muted" for="remtime">Remind Me At</label>
     <input class="text" type="time" id="remtime" value="09:00" aria-label="Reminder Time">
     <button id="remtoggle">Turn On Phone Reminders</button>
     <div class="muted hidden" id="remstatus" role="status"></div>
+    <button id="remsettings" class="hidden">⚙️ Open Notification Settings</button>
+    <div id="remopts" class="hidden">
+      <div class="remh" id="remkindsl">Remind Me About</div>
+      <div class="chips" id="remkinds" role="group" aria-labelledby="remkindsl"></div>
+      <div class="remh" id="remquietl">Quiet Days</div>
+      <div class="chips days" id="remquiet" role="group" aria-labelledby="remquietl"></div>
+      <div class="muted small remhint" id="remquiethint"></div>
+      <div class="remh" id="remstylel">Notifications</div>
+      <div class="seg" id="remstyle" role="group" aria-labelledby="remstylel"><button type="button" data-v="each" aria-pressed="true">One Per Task</button><button type="button" data-v="single" aria-pressed="false">One Summary</button></div>
+      <div class="muted small remhint" id="remstylehint"></div>
+    </div>
     <button id="remtest" class="hidden">Send A Test Reminder</button>
     <button id="remoff" class="hidden">Turn Off Phone Reminders</button>
   </section>
