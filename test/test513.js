@@ -27,6 +27,8 @@ const { boot, seed } = require("./app-boot.js");
   assert.ok(R("#tp-overview [data-wc]") && R("#tp-overview .nexts .nc"), "Overview: quick buttons and status cards");
   assert.ok(R("#tp-water details.graph[open]"), "Water: the graph, open");
   assert.ok(R("#tp-livestock #lsinfo"), "Livestock: the list");
+  if (h.w.SpeciesData && h.w.SpeciesData.fit) assert.ok(R("#tp-livestock #fitbtn"), "Livestock: Will It Fit? (Check Before You Buy)");
+  assert.ok(R("#tp-livestock .sect") && /Plants|Tank Map/.test(R("#tp-livestock").textContent), "Livestock: the plants (Plant Guide)");
   assert.ok(R("#tp-log #ev") && R("#tp-log #logbtn"), "Log: Log Something");
   // arrow keys
   R("#tt-overview").dispatchEvent(new w.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })); await h.tick();

@@ -32,7 +32,8 @@ The tank is a full-screen page: back arrow, name, Share, ⋮, the photo whole, t
 | Status (Last Water Change, Filter Clean, Tested, Fed, Started, Estimate, molts) | **Overview**: four cards (Water Change, Feeding, Last Test, Gear), then Status |
 | On Order, Regular Doses, Equipment (✓ buttons), Tank Details | **Overview** |
 | Water Tests, 📈 Graph, 💡 insights, Rising / Falling / Swing | **Water** (graph open first, then Last Test) |
-| Livestock (ⓘ, photos, species chips, Moved / Sold Out), Tank Map / plants, Species tips | **Livestock** |
+| Livestock (ⓘ, photos, species chips, Moved / Sold Out), 🛒 Will It Fit?, Tank Map / plants, Plant Guide care cards and Plant Tips, Species tips | **Livestock** |
+| Your Usual Rhythm and Use My Usual N Days (Smart Reminders) | **Overview**, in Status; a tank's habit line also shows on its Tanks card |
 | Log Something, Recent | **Log** |
 | 📷 Add Photo | ⋮ → Add Photo; "Add Photo" on Overview when there is none |
 | 📸 Share Tank | Share icon in the top bar; ⋮ → Share Tank |

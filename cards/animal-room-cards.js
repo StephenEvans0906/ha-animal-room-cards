@@ -1058,7 +1058,9 @@ class FishRoomCard extends RoomCardBase {
     }
     const shown = chips.length > 4 ? chips.slice(0, 3).concat([{ icon: "plus", text: `${chips.length - 3} More` }]) : chips;
     const since = realDate(t.started) ? `Since ${new Date(`${t.started}T12:00:00`).toLocaleDateString("en-US", { month: "short", year: "numeric" })}` : "";
-    return { size, level, status, temp, chips: shown, badge: this._onbBadge(t), since };
+    // Smart Reminders: the tile's one line (a task past its usual), when the status line is shown
+    const hab = !t.planned && !t.archived && this._show("status") && this._habTileHtml ? this._habTileHtml(t) : "";
+    return { size, level, status, temp, chips: shown, badge: this._onbBadge(t), since, hab };
   }
   // the tank page's four "what's next" cards: water change, feeding, last test, the next gear
   _appStatusCards(t) {

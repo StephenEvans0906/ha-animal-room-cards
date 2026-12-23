@@ -75,6 +75,7 @@
     egg: '<path d="M12 3.5c3.6 0 6.5 5.4 6.5 9.6a6.5 6.5 0 0 1-13 0c0-4.2 2.9-9.6 6.5-9.6z"/>',
     shrimp: '<path d="M18.5 6.5c-4.5-2-10.5 0-12 5-1 3.5 1.5 7 5 7 2.5 0 4-1.5 4-3.5"/><path d="M15.5 15c-2 0-3-1.5-2.5-3 .5-2 3-2.5 4.5-1.5M6.5 11.5 3 10M7.5 9 5 6.5"/><path d="M15.5 15l2 3 2-.5"/>',
     pin: '<path d="M12 21s6.5-6 6.5-11a6.5 6.5 0 0 0-13 0c0 5 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+    cart: '<path d="M3.5 4.5h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h7.6a1.5 1.5 0 0 0 1.5-1.1l1.6-6.3H6.6"/><circle cx="10" cy="19.5" r="1.3"/><circle cx="16.8" cy="19.5" r="1.3"/>',
     clip: '<rect x="6" y="4.5" width="12" height="16" rx="2"/><path d="M9.5 4.5h5v3h-5z"/>',
   };
   // a decorative icon (screen readers skip it: the button's own words or aria-label say what it does)
@@ -86,7 +87,7 @@
     "🗄️": "archive", "♻️": "undo", "↪️": "move", "📈": "trendUp", "📉": "trendDown", "⚡": "bolt", "⚠️": "warn", "💡": "sparkle", "🩺": "health", "📦": "box",
     "🦐": "shrimp", "🐟": "fish", "🐠": "fish", "🌱": "leaf", "⬇️": "download", "🔔": "bell", "📋": "clip", "✅": "check", "▶️": "play", "🔢": "hash", "🗑️": "trash",
     "⭐": "star", "↩️": "undo", "☁️": "cloud", "📁": "folder", "📂": "folder", "📄": "note", "🐞": "bug", "✉️": "mail", "📤": "share", "🔒": "lock", "🔐": "lock",
-    "🔄": "cycle", "🥚": "egg", "📝": "note", "🗺️": "pin", "🚫": "warn", "📐": "ruler", "🔁": "cycle", "🧮": "calc",
+    "🔄": "cycle", "🥚": "egg", "📝": "note", "🗺️": "pin", "🚫": "warn", "📐": "ruler", "🔁": "cycle", "🧮": "calc", "🛒": "cart",
   };
   const EKEYS = Object.keys(EMOJI).sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   const ERE = new RegExp(`(<(?:button|summary|a|span|div|b|label)\\b[^>]*>\\s*)(${EKEYS.join("|")})\\uFE0F?\\s?`, "g");
@@ -97,7 +98,7 @@
   // which opening tags hold the card's own words: buttons and summaries (but not those that show a name the user typed),
   // and badges, banners, headings and notes; never a <b>, a name or a title, which can start with the user's own emoji
   const USER = /\bdata-(open|logtank|trimpl|supopen|spinfo|thumb)=|class="[^"]*\b(tname|lsn|lsname|tpname|nm|t|s|supinfo|fc)\b/;
-  const CHROME = /class="[^"]*\b(badge|banner|sect2?|insight|insights|rising|warnc|qbt|qwc|catline|elabel|rfl|cxti|mtitle)\b/;
+  const CHROME = /class="[^"]*\b(badge|banner|sect2?|insight|insights|rising|warnc|qbt|qwc|catline|elabel|rfl|cxti|mtitle|habl|habhd|fiti|pgline|nw)\b/;
   const chrome = (open) => { const tag = /^<(\w+)/.exec(open)[1]; if (USER.test(open)) return false; return tag === "button" || tag === "summary" || tag === "label" || CHROME.test(open) || /\bid="f_tdosedl"/.test(open); };
   function deEmoji(html) {
     return String(html).split(/(<textarea\b[^>]*>[\s\S]*?<\/textarea>)/).map((part, i) => (i % 2 ? part
@@ -239,6 +240,8 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .tc .chips span, .tchip { min-height: 26px; padding: 2px 10px; border-radius: 13px; background: var(--a-s2); display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-c); color: var(--a-mu); }
 .tc .chips span.warn { color: var(--a-warn); background: rgba(242,177,76,.12); }
 .tc .chips .ic { width: 15px; height: 15px; }
+.tc .habline { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: var(--fs-c); color: var(--a-mu); }
+.tc .habline .badge { background: none; padding: 0; color: inherit; font-size: inherit; }
 .tc .go { color: var(--a-mu); }
 .tc .noph { height: 96px; display: grid; place-items: center; color: rgba(95,224,208,.55); background: linear-gradient(135deg, #12313a, #0d2228); }
 .tc .noph .ic { width: 44px; height: 44px; }
@@ -362,7 +365,7 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     return `<button class="tc" data-open="${esc(t.uid)}" aria-label="${esc(t.name)}${f.size ? `, ${esc(f.size)}` : ""}${f.status ? `, ${esc(f.status)}` : ""}">${ph}<span class="noph" aria-hidden="true">${ic("tank")}</span>
       <span class="bd"><span class="nm"><b>${esc(t.name)}</b>${f.size ? `<span class="sz">${esc(f.size)}</span>` : ""}${f.badge || ""}
       ${f.status ? `<span class="due ${f.level}"><i></i>${esc(f.status)}</span>` : ""}
-      ${f.chips.length ? `<span class="chips">${f.chips.map((c) => `<span class="${c.warn ? "warn" : ""}">${ic(c.icon, 15)}${esc(c.text)}</span>`).join("")}</span>` : ""}</span>
+      ${f.chips.length ? `<span class="chips">${f.chips.map((c) => `<span class="${c.warn ? "warn" : ""}">${ic(c.icon, 15)}${esc(c.text)}</span>`).join("")}</span>` : ""}${f.hab ? `<span class="habline">${f.hab}</span>` : ""}</span>
       ${f.temp ? `<span class="tchip">${ic("thermo", 16)}${esc(f.temp)}</span>` : ""}<span class="go">${ic("chev", 22)}</span></span></button>`;
   }
   function tanksHtml(card, ctx) {
