@@ -786,9 +786,13 @@ def rhythm(today):
         shot("rhythm-popup")
         back()
         time.sleep(1)
-        if how == "search":  # (a tank opened from Search goes back to Search first)
-            back()
-            time.sleep(1)
+        if how == "search":  # (a tank opened from Search goes back to Search, which then needs its own Back)
+            for _ in range(4):
+                names = [t for t, _ in (screen() or [])]
+                if any(t == "More" or t.startswith("Today") for t in names) and "Close" not in names:
+                    break
+                back()
+                time.sleep(1)
     # Phone Reminders on (Siphon Pro: test builds have it): the plan the native side keeps has the nudge on day 8
     # (Redesign B: Phone Data is More; Phone Reminders is one of its screens)
     if not expect(nav_tab("More"), "More is on the bottom bar"):
