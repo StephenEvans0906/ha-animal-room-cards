@@ -97,7 +97,7 @@ The app sells one thing: **Siphon Pro**, a one-time, non-consumable product (unl
 1. Go to **Test and release**, then **Testing**, then **Closed testing**. (Older layouts: Release, Testing.)
 2. Use the default track ("Closed testing - Alpha") or **Create track**. One track is plenty.
 3. **Countries/regions:** open the **Countries/regions** tab, choose Add countries, and tick where testers live (or all). Save.
-4. **Testers tab:** choose **Create email list**, name it "Siphon testers", and add Gmail addresses (12 or more; add 15 to be safe). Alternatively enter a Google Group email, which is easier to grow later. Tick the list and set the feedback email or URL (siphon.app.help@gmail.com). Save.
+4. **Testers tab:** choose **Create email list**, name it "Siphon testers", and add Gmail addresses (12 or more; add 15 to be safe). Alternatively enter a Google Group email, which is easier to grow later. ✅ Made 2026-12-23: **siphon-testers@googlegroups.com** (anyone can join; join link https://groups.google.com/g/siphon-testers): use this instead of an email list. Tick the list and set the feedback email or URL (siphon.app.help@gmail.com). Save.
 5. Choose **Create new release** (on the Releases tab).
 6. **Play App Signing:** accept if prompted.
 7. **App bundles:** choose Upload and select `siphon.aab`. Wait for it to process.
