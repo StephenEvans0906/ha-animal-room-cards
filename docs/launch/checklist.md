@@ -21,7 +21,7 @@ Written 2026-12-23. Tick each box as you go. Steps already done are marked ✅.
 - [ ] Nice to have: one line on Share Tank in `site/privacy.html` (the website chat's file), e.g. *"Share Tank draws the
       picture of a tank on your phone; it leaves the phone only when you share it or save it to your Photos."* Its general
       "exports leave the phone only when you tap Share" already covers it, so this doesn't block launch.
-- [ ] Optional cleanup (doesn't block launch): remove WorkManager's unused `FOREGROUND_SERVICE` permission and
+- [x] Done (in the manifest; checked in the pre-launch audit 2026-12-23): remove WorkManager's unused `FOREGROUND_SERVICE` permission and
       `SystemForegroundService` in `app/android/app/src/main/AndroidManifest.xml` with `tools:node="remove"` (exact lines in
       `docs/launch/data-safety.md` section 5). Do it if Play Console ever shows a "Foreground service permissions" task.
 
@@ -32,7 +32,7 @@ Written 2026-12-23. Tick each box as you go. Steps already done are marked ✅.
 - [ ] **C1. Re-check Data safety and permissions** if anything merged after 2026-12-23 that adds a plugin, a native file
       or a `<uses-permission>` (ask a chat: "re-run the permission check in docs/launch/data-safety.md section 5 on the latest
       APK"). Expected permissions today: INTERNET, ACCESS_NETWORK_STATE, BILLING, POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED,
-      WAKE_LOCK, FOREGROUND_SERVICE (unused, from WorkManager) and AndroidX's internal one. Anything else: stop and check.
+      WAKE_LOCK and AndroidX's internal one (FOREGROUND_SERVICE is removed in the manifest). Anything else: stop and check.
 - [ ] **C2. Owner sync is off:** after the first install from the test track, open Backup & Phone Data and tap the build
       line 10 times. Nothing should appear. (Why it's off: `docs/launch/data-safety.md` section 4.)
 

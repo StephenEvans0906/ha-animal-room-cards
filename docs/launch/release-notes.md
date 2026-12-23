@@ -7,18 +7,18 @@ the end).
 
 ## What's New (Paste Into Play Console, Max 500 Characters)
 
-Paste between `<en-US>` and `</en-US>`. 487 characters.
+Paste between `<en-US>` and `</en-US>`. 496 characters.
 
 ```
 New in this build:
 • Guided first tank, or explore a sample tank
 • Import from a spreadsheet (CSV or Excel)
 • Species guide: 289 species with care cards
-• Calculators: water change, dosing, volume and more
-• Cloud Backup (Pro) to Google Drive or a folder
-• Next Up, Tank and Water Tests widgets
+• Calculators: water change, dosing and more
+• Cloud Backup (Pro), new widgets, Share Tank
 • Reminders (Pro): Log It from the notification
-• Share Tank: a picture of your tank to post
+• Tank Journal (Pro): a printable PDF of a tank's year
+• Report A Problem: you see it all before sending
 Testers get Pro free. Please open Siphon every day or two; Send Feedback is in Backup & Phone Data.
 ```
 
@@ -52,7 +52,7 @@ Water
 
 Share Tank
 - In a tank, tap 📸 Share Tank for a picture of it to post: its photo (or a drawn scene), stock, plants, gear and a few fun
-  stats. Square, Story or Landscape, four colour themes; Share it or Save To Photos. Water values are never on it.
+  stats. Square, Story or Landscape, four color themes; Share it or Save To Photos. Water values are never on it.
 
 Getting started
 - **Set Up My First Tank**: a guided setup, about a minute, skip any step. Or **Explore With A Sample Tank** first (it's
@@ -73,7 +73,7 @@ Species guide
   card, warns about tankmates (Species Tips), and offers Suggested Targets for your water tests with Use These.
 
 Fixes
-- Widget ticks are never lost, even if the app was closed.
+- Tasks logged from a widget are saved the next time Siphon opens, even if the app was closed.
 - Many small layout and wording fixes from the last test round.
 
 Known issues

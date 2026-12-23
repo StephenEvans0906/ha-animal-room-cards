@@ -29,7 +29,7 @@ apply for production. Someone who leaves early doesn't count, so aim for 15 or m
 > 4. Tell me what's confusing, broken or missing. Honest beats polite.
 >
 > **What you get:** everything in Siphon Pro, free, for the whole test (unlimited tanks, Cloud Backup to Google Drive,
-> logging from the widget, water insights, phone reminders). Your tanks and log stay yours: nothing goes to me.
+> logging from the widget, water insights, phone reminders, the Tank Journal). Your tanks and log stay yours: nothing goes to me.
 >
 > **How to join** (Android phone, United States Google Play account):
 > 1. You're already in this group, good: that's step one.
@@ -246,9 +246,9 @@ If the count drops below 12 at any point, the 14 days restart from when it's bac
 
 **Post J (After the test, before the public release). Subject: Siphon Is Going Public: What Changes For You**
 > Siphon is about to go public on Google Play. When your phone updates to the public version, it becomes Siphon Free:
-> your tanks, log and photos all stay, nothing is deleted, and you can keep up to 3 active tanks (archive the rest; they
-> keep all their history). Siphon Pro is then a one-time $6.99. If you'd rather not lose Pro features, turn on Cloud Backup
-> or export a Full Backup first so your data is safe either way. Thank you for making Siphon better.
+> your tanks, log and photos all stay, and nothing is deleted or archived. On Free you can't add or unarchive a tank while
+> you have 3 or more active ones. Siphon Pro is then a one-time $6.99. Cloud Backup is part of Pro, so if you won't buy
+> it, export a Full Backup now and then from Backup & Phone Data. Thank you for making Siphon better.
 
 ## 7. What Google Asks When You Apply For Production
 

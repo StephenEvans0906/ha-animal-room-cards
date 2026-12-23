@@ -106,7 +106,7 @@ manifest with package `app.siphon.tanks`). Target SDK 37, min SDK 26.
 | `POST_NOTIFICATIONS` | App manifest and local-notifications plugin | Phone Reminders (asked only when the user turns them on) | Keep |
 | `RECEIVE_BOOT_COMPLETED` | App manifest (`ReminderBootReceiver`), `@capacitor/local-notifications`, WorkManager | Puts scheduled reminders and the nightly Cloud Backup job back after the phone restarts | Keep |
 | `WAKE_LOCK` | `@capacitor/local-notifications`, WorkManager | Lets a reminder or the nightly backup run while the phone sleeps | Keep |
-| `FOREGROUND_SERVICE` | WorkManager 2.10.1 (`androidx.work:work-runtime`, added for Cloud Backup), with its `SystemForegroundService` | Only used by WorkManager when a worker calls `setForeground()`. `SiphonBackupWorker` never does | **Looks unnecessary**: see below |
+| `FOREGROUND_SERVICE` | WorkManager 2.10.1 (`androidx.work:work-runtime`, added for Cloud Backup), with its `SystemForegroundService` | Only used by WorkManager when a worker calls `setForeground()`. `SiphonBackupWorker` never does | **Removed** in `AndroidManifest.xml` (`tools:node="remove"`): see below |
 | `app.siphon.tanks.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | AndroidX Core (added to every modern app) | Protects the app's own internal broadcasts; not a user permission | Keep (automatic) |
 
 Removed on purpose: `SCHEDULE_EXACT_ALARM` (`tools:node="remove"` in `AndroidManifest.xml`), so there is no exact-alarm
@@ -115,7 +115,7 @@ declaration to make.
 Not present (good, nothing to declare): `AD_ID`, `READ_MEDIA_IMAGES` / `READ_EXTERNAL_STORAGE`, camera, location,
 contacts, foreground service types, `USE_EXACT_ALARM`, `MANAGE_EXTERNAL_STORAGE`.
 
-**One looks unnecessary: `FOREGROUND_SERVICE`.** WorkManager merges it in (with `SystemForegroundService`, no
+**Removed since: `FOREGROUND_SERVICE`** (the manifest now has both `tools:node="remove"` lines below; pre-launch audit 2026-12-23). WorkManager merges it in (with `SystemForegroundService`, no
 `foregroundServiceType`), but Siphon's backup worker never runs as a foreground service. It's a normal permission (no
 prompt) and with no `FOREGROUND_SERVICE_<TYPE>` permission Play Console shouldn't ask for a foreground-service declaration,
 so it doesn't block launch. Cleaner: remove both in `app/android/app/src/main/AndroidManifest.xml`
