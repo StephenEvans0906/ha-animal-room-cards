@@ -30,7 +30,7 @@ const FRAME = { width: 1080, height: 1920, capHeight: 280 };
 const SHOTS = [
   { file: "1-tank.png", caption: "Every Tank, Its Whole Story", run: shotHero },
   { file: "2-share.png", caption: "Show Off Your Tank", run: shotShare },
-  { file: "3-widget.png", caption: "Tick Off Today From Your Home Screen", run: shotWidget, device: true },
+  { file: "3-widget.png", caption: "Log Today's Tasks From Your Home Screen", run: shotWidget, device: true },
   { file: "4-water-insights.png", caption: "Spot Water Trouble Early", run: shotGraph },
   { file: "5-species.png", caption: "Care Tips For Every Species", run: shotSpecies },
   { file: "6-livestock.png", caption: "Know What's In Every Tank", run: shotLivestock },
