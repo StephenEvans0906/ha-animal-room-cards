@@ -12,6 +12,9 @@
   const GENERIC = new Set(["fish", "shrimp", "snail", "crab", "crayfish", "frog", "male", "female", "juvenile", "juvie", "baby", "babies", "adult", "pair", "trio", "group", "colony", "breeding", "breeder", "young", "tank", "bred", "small", "medium", "large", "big", "sexed", "unsexed", "the", "a", "an", "of", "and", "my", "school", "fry", "grade", "quality", "high", "aquarium", "freshwater", "saltwater", "marine", "tropical", "common", "m", "f", "cat"]);
   // a typed animal word must fit the species' group ("Blue Shrimp" is not the Blue Crayfish)
   const ANIMAL = { fish: ["Fish"], shrimp: ["Shrimp"], snail: ["Snail"], crab: ["Crab"], crayfish: ["Crayfish"], frog: ["Amphibian"] };
+  // words that name a marine angelfish ("Koran Angel", "Flame Angel"): never the freshwater angelfish (Pterophyllum)
+  const MARINE_ANGEL = ["koran", "emperor", "queen", "french", "lemonpeel", "lemon", "bicolor", "potter", "flame", "coral", "beauty", "majestic", "blueface", "yellowface", "rock", "cherub", "pygmy", "regal", "semicircle", "annularis", "lamarck", "swallowtail", "bellus", "watanabei", "multibar", "multicolor", "griffis", "eibli", "flagfin", "herald", "keyhole", "resplendent", "rusty", "midnight", "personifer", "clarion", "passer", "centropyge", "pomacanthus", "holacanthus", "genicanthus", "marine", "saltwater", "reef", "dwarf"];
+  const NOT = { angelfish: MARINE_ANGEL, "altum-angelfish": MARINE_ANGEL };
   const strip = (s) => String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   // one word made singular, the same way for the list and for what was typed (so "corydoras" and "cory doras" still meet)
   const sing = (w) => {
@@ -72,6 +75,7 @@
   // how well a typed name fits one of a species' names: 0-100
   // near: typed word -> the list's words one typo from it (worked out once per search)
   const score1 = (qTok, qStr, e, near) => {
+    if (NOT[e.s.id] && qTok.some((w) => NOT[e.s.id].includes(w))) return 0;
     const tq = (a, b) => (a === b ? 0 : near.has(a) && near.get(a).has(b) ? 1 : -1);
     if (qStr === e.str) return 100;
     const qc0 = qTok.filter((w) => !GENERIC.has(w)), qc = qc0.length ? qc0 : qTok;
@@ -104,14 +108,17 @@
     return Math.max(0, Math.min(100, best));
   };
   // every species that fits what was typed, best first: [{id, n, sci, g, w, score, via}] (via: the name that matched)
-  const search = (q, limit = 20) => {
+  // opts.w: the tank's water ("fresh" | "brackish" | "salt") when known: species of other water rank lower
+  const search = (q, limit = 20, opts) => {
+    const pw = opts && ["fresh", "brackish", "salt"].includes(opts.w) ? opts.w : "";
     const qTok = tokens(q); if (!qTok.length) return [];
-    const qStr = qTok.join(" "), best = new Map(), ck = `${qStr}|${limit}`;
+    const qStr = qTok.join(" "), best = new Map(), ck = `${qStr}|${limit}|${pw}`;
     if (CACHE.has(ck)) return CACHE.get(ck).map((x) => ({ ...x }));
     const near = new Map();
     for (const w of new Set(qTok)) if (w.length >= 5) { const set = new Set(); for (const v of VOCAB) if (v !== w && tokEq(w, v) === 1) set.add(v); near.set(w, set); }
     for (const e of IDX) {
-      const sc = score1(qTok, qStr, e, near); if (sc < 55) continue;
+      const ew = e.s.w || "fresh", far = pw && ew !== pw ? (pw === "salt" || ew === "salt" ? 30 : 4) : 0;
+      const sc = score1(qTok, qStr, e, near) - far; if (sc < 55) continue;
       const b = best.get(e.s.id);
       if (!b || sc > b.score || (sc === b.score && e.kind === "n")) best.set(e.s.id, { score: sc, via: e.label, kind: e.kind });
     }
@@ -122,8 +129,8 @@
     return out.map((x) => ({ ...x }));
   };
   // the one species a livestock name most likely is, or null when nothing fits well or two different species fit alike
-  const match = (name) => {
-    const r = search(name, 3); if (!r.length || r[0].score < 70) return null;
+  const match = (name, opts) => {
+    const r = search(name, 3, opts); if (!r.length || r[0].score < 70) return null;
     if (r[1] && r[1].score > r[0].score - 6) return null;
     return { id: r[0].id, n: r[0].n, score: r[0].score, via: r[0].via };
   };

@@ -4841,6 +4841,9 @@ window.SPECIES_DATA = [
   const GENERIC = new Set(["fish", "shrimp", "snail", "crab", "crayfish", "frog", "male", "female", "juvenile", "juvie", "baby", "babies", "adult", "pair", "trio", "group", "colony", "breeding", "breeder", "young", "tank", "bred", "small", "medium", "large", "big", "sexed", "unsexed", "the", "a", "an", "of", "and", "my", "school", "fry", "grade", "quality", "high", "aquarium", "freshwater", "saltwater", "marine", "tropical", "common", "m", "f", "cat"]);
   // a typed animal word must fit the species' group ("Blue Shrimp" is not the Blue Crayfish)
   const ANIMAL = { fish: ["Fish"], shrimp: ["Shrimp"], snail: ["Snail"], crab: ["Crab"], crayfish: ["Crayfish"], frog: ["Amphibian"] };
+  // words that name a marine angelfish ("Koran Angel", "Flame Angel"): never the freshwater angelfish (Pterophyllum)
+  const MARINE_ANGEL = ["koran", "emperor", "queen", "french", "lemonpeel", "lemon", "bicolor", "potter", "flame", "coral", "beauty", "majestic", "blueface", "yellowface", "rock", "cherub", "pygmy", "regal", "semicircle", "annularis", "lamarck", "swallowtail", "bellus", "watanabei", "multibar", "multicolor", "griffis", "eibli", "flagfin", "herald", "keyhole", "resplendent", "rusty", "midnight", "personifer", "clarion", "passer", "centropyge", "pomacanthus", "holacanthus", "genicanthus", "marine", "saltwater", "reef", "dwarf"];
+  const NOT = { angelfish: MARINE_ANGEL, "altum-angelfish": MARINE_ANGEL };
   const strip = (s) => String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   // one word made singular, the same way for the list and for what was typed (so "corydoras" and "cory doras" still meet)
   const sing = (w) => {
@@ -4901,6 +4904,7 @@ window.SPECIES_DATA = [
   // how well a typed name fits one of a species' names: 0-100
   // near: typed word -> the list's words one typo from it (worked out once per search)
   const score1 = (qTok, qStr, e, near) => {
+    if (NOT[e.s.id] && qTok.some((w) => NOT[e.s.id].includes(w))) return 0;
     const tq = (a, b) => (a === b ? 0 : near.has(a) && near.get(a).has(b) ? 1 : -1);
     if (qStr === e.str) return 100;
     const qc0 = qTok.filter((w) => !GENERIC.has(w)), qc = qc0.length ? qc0 : qTok;
@@ -4933,14 +4937,17 @@ window.SPECIES_DATA = [
     return Math.max(0, Math.min(100, best));
   };
   // every species that fits what was typed, best first: [{id, n, sci, g, w, score, via}] (via: the name that matched)
-  const search = (q, limit = 20) => {
+  // opts.w: the tank's water ("fresh" | "brackish" | "salt") when known: species of other water rank lower
+  const search = (q, limit = 20, opts) => {
+    const pw = opts && ["fresh", "brackish", "salt"].includes(opts.w) ? opts.w : "";
     const qTok = tokens(q); if (!qTok.length) return [];
-    const qStr = qTok.join(" "), best = new Map(), ck = `${qStr}|${limit}`;
+    const qStr = qTok.join(" "), best = new Map(), ck = `${qStr}|${limit}|${pw}`;
     if (CACHE.has(ck)) return CACHE.get(ck).map((x) => ({ ...x }));
     const near = new Map();
     for (const w of new Set(qTok)) if (w.length >= 5) { const set = new Set(); for (const v of VOCAB) if (v !== w && tokEq(w, v) === 1) set.add(v); near.set(w, set); }
     for (const e of IDX) {
-      const sc = score1(qTok, qStr, e, near); if (sc < 55) continue;
+      const ew = e.s.w || "fresh", far = pw && ew !== pw ? (pw === "salt" || ew === "salt" ? 30 : 4) : 0;
+      const sc = score1(qTok, qStr, e, near) - far; if (sc < 55) continue;
       const b = best.get(e.s.id);
       if (!b || sc > b.score || (sc === b.score && e.kind === "n")) best.set(e.s.id, { score: sc, via: e.label, kind: e.kind });
     }
@@ -4951,8 +4958,8 @@ window.SPECIES_DATA = [
     return out.map((x) => ({ ...x }));
   };
   // the one species a livestock name most likely is, or null when nothing fits well or two different species fit alike
-  const match = (name) => {
-    const r = search(name, 3); if (!r.length || r[0].score < 70) return null;
+  const match = (name, opts) => {
+    const r = search(name, 3, opts); if (!r.length || r[0].score < 70) return null;
     if (r[1] && r[1].score > r[0].score - 6) return null;
     return { id: r[0].id, n: r[0].n, score: r[0].score, via: r[0].via };
   };
@@ -9447,7 +9454,7 @@ class FishRoomCard extends RoomCardBase {
   // its name is never changed. Tips (warnings) and "Not This" answers are kept on this device only.
   _sp() { const S = typeof window !== "undefined" && window.SpeciesData; return S && typeof S.search === "function" && S.list.length ? S : null; }
   // for onboarding and others: [{id, n, sci, g, w, score, via}] best first
-  speciesSearch(q, limit = 20) { const S = this._sp(); return S ? S.search(q, limit) : []; }
+  speciesSearch(q, limit = 20, opts) { const S = this._sp(); return S ? S.search(q, limit, opts) : []; }
   speciesInfo(id) { const S = this._sp(); return S ? S.byId(id) : null; }
   // the water every one of these species likes: {ranges: {temp, ph, gh, kh, sg} as [lo, hi] (temp in °F), conflicts:
   // ["Discus Want 82-86°F; Neon Tetras Want 72-78°F"], waterParams: [{k, lo, hi}] (ready for a tank), mixed (salt with fresh)}
@@ -9517,12 +9524,26 @@ class FishRoomCard extends RoomCardBase {
     for (const p of wpOf(t)) if (K[p.k] && numOrNull(p.lo) != null && numOrNull(p.hi) != null) out[K[p.k]] = [+p.lo, +p.hi];
     return out;
   }
+  // the tank's water when it can be told: its preset (Saltwater / Brackish), a salinity target, or what its linked species
+  // mostly are; "" when unknown (then no preference). preset / sg / ids: from the open form when given
+  _spWater(t, preset, sgLo, ids) {
+    const S = this._sp(); if (!S) return "";
+    const p = preset != null ? preset : t && t.waterPreset;
+    if (p === "marine") return "salt";
+    if (p === "brackish") return "brackish";
+    const sg = sgLo != null ? sgLo : t ? (wpOf(t).find((x) => x.k === "sg") || {}).lo : null;
+    if (numOrNull(sg) != null) return +sg >= 1.018 ? "salt" : +sg > 1.0 ? "brackish" : "";
+    const ws = (ids || (t ? t.livestock.map((x) => x.species) : [])).map((id) => S.byId(id)).filter(Boolean).map((sp) => sp.w || "fresh");
+    if (!ws.length) return "";
+    const n = (w) => ws.filter((x) => x === w).length;
+    return ["fresh", "salt", "brackish"].sort((a, b) => n(b) - n(a))[0];
+  }
   _spRowKey(t, x) { return `${t.id}|${(x.base && x.base.rid) || nameKey(x.name)}`; }
   // the rows the guide may know, not linked yet, not answered "Not This": [{x, m}]
   _spSuggest(t) {
     const S = this._sp(); if (!S) return [];
     const no = this._spNo();
-    return t.livestock.filter((x) => !zeroRow(x) && !(x.species && S.byId(x.species))).map((x) => ({ x, m: S.match(x.name) })).filter((o) => o.m && !no.has(`${this._spRowKey(t, o.x)}|${o.m.id}`));
+    return t.livestock.filter((x) => !zeroRow(x) && !(x.species && S.byId(x.species))).map((x) => ({ x, m: S.match(x.name, { w: this._spWater(t) }) })).filter((o) => o.m && !no.has(`${this._spRowKey(t, o.x)}|${o.m.id}`));
   }
   // the tank popup's livestock row: the species it is linked to, tap for its care card
   _spChip(t, x) {
@@ -9597,14 +9618,14 @@ class FishRoomCard extends RoomCardBase {
   // every livestock row's species line (drawn from the row's data-sp, so it follows what was picked in this form)
   _spEdRows() {
     const S = this._sp(), r = this.shadowRoot; if (!S || !r.getElementById("rows_ls")) return;
-    const pick = this._state.spPick;
+    const pick = this._state.spPick, w = this._spFormWater();
     r.querySelectorAll('#rows_ls .erow[data-row="ls"]').forEach((row, i) => {
       if (row.dataset.sp0 == null) row.dataset.sp0 = row.dataset.sp || "";
       if (!row.dataset.spk) row.dataset.spk = `r${Date.now().toString(36)}${i}${Math.random().toString(36).slice(2, 6)}`;
       let line = row.querySelector(".spline");
       if (!line) { line = document.createElement("div"); line.className = "spline"; row.appendChild(line); }
       const nm = (row.querySelector(".r-name") || {}).value || "", sp = row.dataset.sp ? S.byId(row.dataset.sp) : null;
-      const m = !sp && nm.trim() ? S.match(nm) : null, open = pick === row.dataset.spk;
+      const m = !sp && nm.trim() ? S.match(nm, { w }) : null, open = pick === row.dataset.spk;
       const head = sp ? `<button type="button" class="spchip" data-sppick="1" aria-expanded="${open}" aria-label="Species: ${esc(sp.n)}. Change"><span>✓ ${esc(sp.n)}</span></button>`
         : m ? `<button type="button" class="spchip spsug" data-spset="${esc(m.id)}" aria-label="Link To ${esc(m.n)}"><span>Link To ${esc(m.n)}?</span></button><button type="button" class="link small" data-sppick="1" aria-expanded="${open}">Other</button>`
         : nm.trim() ? `<button type="button" class="link small" data-sppick="1" aria-expanded="${open}">🔎 Find Species</button>` : "";
@@ -9617,13 +9638,21 @@ class FishRoomCard extends RoomCardBase {
     });
     this._spEdRefresh();
   }
+  // the water of the tank being edited: its Water Preset box, a salinity target typed, the species linked in the form
+  _spFormWater() {
+    const r = this.shadowRoot, pre = r.getElementById("ed_waterPreset");
+    const sgRow = [...r.querySelectorAll('#rows_wp .erow[data-row="wp"]')].find((x) => (x.querySelector(".r-k") || {}).value === "sg");
+    const sg = sgRow ? numOrNull((sgRow.querySelector(".r-lo") || {}).value) : null;
+    const ids = [...r.querySelectorAll('#rows_ls .erow[data-row="ls"]')].map((x) => x.dataset.sp).filter(Boolean);
+    return this._spWater(null, pre ? pre.value : "", sg, ids);
+  }
   _spPickHtml(row, nm) {
     const q = this._state.spQ != null ? this._state.spQ : nm;
     return `<div class="sppick" role="group" aria-label="Pick A Species"><input class="spq" maxlength="80" placeholder="Search The Species Guide" value="${esc(q)}" aria-label="Search The Species Guide"><div class="spres">${this._spResHtml(q, row.dataset.sp)}</div>
       <div class="spacts">${row.dataset.sp ? `<button type="button" class="qb small" data-spset="">Not Linked</button>` : ""}<button type="button" class="link small" data-spclose="1">Close</button></div></div>`;
   }
   _spResHtml(q, cur) {
-    const res = this.speciesSearch(q, 6);
+    const res = this.speciesSearch(q, 6, { w: this._spFormWater() });
     if (!String(q || "").trim()) return `<div class="muted small">Type A Name, Like Neon Tetra Or Blue Dream</div>`;
     if (!res.length) return `<div class="muted small">Not In The Guide</div>`;
     return res.map((x) => `<button type="button" class="spopt${x.id === cur ? " on" : ""}" data-spset="${esc(x.id)}"><b>${esc(x.n)}</b> <i class="muted small">${esc(x.sci)}</i>${x.via !== x.n && x.via !== x.sci ? `<span class="muted small"> · ${esc(x.via)}</span>` : ""}</button>`).join("");
