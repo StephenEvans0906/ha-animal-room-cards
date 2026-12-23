@@ -1,6 +1,6 @@
 # Playbook: bring the Reptile and Isopod HA pages up to Siphon's level
 
-**Now on:** Reptile: Phase R7 (R0–R6 done) · Isopod: Phase I3
+**Now on:** Reptile: Phase R8 (R0–R7 done) · Isopod: Phase I3
 
 **Scope: everything, unattended.** Stephen asked for the full job, run in the background with no input from him:
 every item below is done, in order, to the end. Nothing here waits for him. Where a choice is needed, the playbook gives
@@ -174,7 +174,7 @@ Survey: `docs/playbook/reptile-survey.md`. Tests 200–249.
 - [x] Cache `_model()` between renders.
 
 ### Phase R7: photos
-- [ ] Animal banner + tile thumbnail; photos on shed and weight entries; viewer with delete; rename/orphan handling.
+- [x] Animal banner + tile thumbnail; photos on shed and weight entries; viewer with delete; rename/orphan handling.
 
 ### Phase R8: care schedules and due list
 - [ ] Per-animal schedules, all optional and blank by default (blank = not tracked, so nothing new shows as due until
