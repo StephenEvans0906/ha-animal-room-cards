@@ -1,6 +1,6 @@
 # Playbook: bring the Reptile and Isopod HA pages up to Siphon's level
 
-**Now on:** Reptile: Phase R9 (R0–R8 done) · Isopod: Phase I3
+**Now on:** Reptile: Phase R9 (R0–R8 done) · Isopod: Phase I4
 
 **Scope: everything, unattended.** Stephen asked for the full job, run in the background with no input from him:
 every item below is done, in order, to the end. Nothing here waits for him. Where a choice is needed, the playbook gives
@@ -227,14 +227,24 @@ Existing isopod tests that must stay green: test3, test8, test16, test108.
 - [x] Edit Bin count change logs a Count entry.
 
 ### Phase I3: backdating and Undo (HA scripts)
-- [ ] Read `isopod_log`, `isopod_add`, `isopod_assistant`, the Monday reset automation live; write findings here.
-- [ ] Backdated Misted & Fed no longer marks the bin tended this week or overwrites a newer `last_care`; backdated
+- [x] Read `isopod_log`, `isopod_add`, `isopod_assistant`, the Monday reset automation live; write findings here.
+- [x] Backdated Misted & Fed no longer marks the bin tended this week or overwrites a newer `last_care`; backdated
   Protein/Calcium/Mancae/Count never overwrite newer values.
-- [ ] `last_care` stored as a real date (YYYY-MM-DD), not "Dec 10".
-- [ ] Entries store `fx`; delete and Undo put back count, last_care, status, protein, calcium, mancae, problem.
-- [ ] Counts follow the log: baseline + Count/Sold/Traded/Loss in date order, so edit, delete and backdate recount.
-- [ ] Undo for Tend All (the ids are returned, then dropped), archive, add.
-- [ ] Species names are the join key: give bins an `id`, and make the `isopod_add` duplicate check case-insensitive.
+- [x] `last_care` stored as a real date (YYYY-MM-DD), not "Dec 10".
+- [x] Entries store `fx`; delete and Undo put back count, last_care, status, protein, calcium, mancae, problem.
+- [x] Counts follow the log: baseline + Count/Sold/Traded/Loss in date order, so edit, delete and backdate recount.
+- [x] Undo for Tend All (the ids are returned, then dropped), archive, add.
+- [x] Species names are the join key: give bins an `id`, and make the `isopod_add` duplicate check case-insensitive.
+- **I3 findings (read live 2026-12-23):** `script.isopod_log` wrote the event's date text ("Dec 10") into `last_care` / `protein` /
+  `calcium` / `mancae` whatever the date, checked the bin off for any Misted & Fed (backdated too), and stripped counts to digits
+  ("20-30" → 2030). `script.isopod_add` checked names case-sensitively and writes a summary-only "Added" line (no JSON; I9).
+  `script.isopod_assistant` hands each bin's record (minus the care card) and the last 40 log summaries to Gemini, and runs its
+  actions through `isopod_log` / `isopod_add` (so it gets every script fix). The Monday automation
+  (`automation.isopods_monday_care_reminders_jennie`) reads only each bin's `status`: Mon 8:00 it writes the "Week of …" record
+  from it, then resets every unarchived bin to `needs_action`; it never reads `last_care`, so storing YYYY-MM-DD is safe for it.
+  Now: dates are YYYY-MM-DD and never move back; a Misted & Fed checks a bin off only when dated this week; every entry on a bin
+  keeps `fx` (what it replaced); the card puts a bin back from `fx` + the entries left on delete / Undo / edit, and recounts
+  from `countBase` + the counting entries (IsoLogic, test252).
 
 ### Phase I4: wording, names, layout
 - [ ] Title Case: "Type The Species Name", "Enter The New Count", "Every Bin Is Already Tended", "How Many",

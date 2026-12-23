@@ -27,7 +27,7 @@ function mount(initial) {
     states: {},
     connection: {
       subscribeMessage: (cb, msg) => { subs[msg.entity_id] = cb; setTimeout(() => cb({ items: data[msg.entity_id] || [] }), 0); return Promise.resolve(() => {}); },
-      sendMessagePromise: async (m) => { calls.push(JSON.parse(J(m))); return { response: { ok: true, summary: `${m.service_data.event || m.service} ok`, id: `id-${calls.length}` } }; },
+      sendMessagePromise: async (m) => { if (m.domain === "todo" && m.service === "get_items") { const e = m.target.entity_id; return { response: { [e]: { items: (data[e] || []).map((x) => ({ ...x })) } } }; } calls.push(JSON.parse(J(m))); return { response: { ok: true, summary: `${m.service_data.event || m.service} ok`, id: `id-${calls.length}` } }; },
     },
     callService: async (domain, service, d) => { services.push({ domain, service, d: JSON.parse(J(d)) }); },
   };

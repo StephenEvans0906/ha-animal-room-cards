@@ -9480,7 +9480,7 @@ window.customCards.push({
 // Isopod Room card for Home Assistant: bins from todo.isopods, log to todo.isopod_log, settings in todo.isopod_notes.
 // Data per bin is JSON in the todo item's description (care card + status fields).
 (() => {
-const { esc, parse, todayStr, dnum, addDays, prettyShort, fmtMoney, readNum, readDate, RoomCardBase, STYLE } = window.ARC;
+const { esc, parse, todayStr, dnum, addDays, prettyShort, prettyIn, fmtMoney, readNum, readDate, realDate, RoomCardBase, STYLE } = window.ARC;
 
 const I_BINS = "todo.isopods";
 const I_LOG = "todo.isopod_log";
@@ -9555,6 +9555,130 @@ const careIso = (v) => {
   const y = m[3] || (`${today.slice(0, 4)}-${md}` > today ? String(+today.slice(0, 4) - 1) : today.slice(0, 4));
   return `${y}-${md}`;
 };
+// ---------- the bin rules: what the log says a bin's dates, tended check, problem and count are ----------
+// script.isopod_log does the same for each new entry (dates only move forward and are YYYY-MM-DD; a Misted & Fed checks the
+// bin off only when dated this week; each entry keeps fx, the bin's values it replaced). The card uses these rules after a
+// save, a delete, an Undo or an edit, so a backdated, deleted or edited entry leaves the bin as its log says.
+const DATE_EV = { "Misted & Fed": "last_care", Protein: "protein", Calcium: "calcium", "Mancae Spotted": "mancae" };
+const PROB_EV = ["Mold / Mites", "Problem Cleared"];
+const CNT_EV = ["Count Update", "Sold", "Traded", "Loss"];
+const evSk = (d) => (isFinite(+d.sortKey) && +d.sortKey ? +d.sortKey : d.date ? dnum(d.date) : 0);
+const subQty = (d) => { const t = String(d.qty ?? "").trim(); return /^\d+$/.test(t) ? +t : null; };
+const IsoLogic = {
+  // the bin's JSON entries, oldest first
+  ents(items, name) {
+    return (items || []).map((it) => ({ it, d: parse(it && it.description) })).filter((x) => x.d.type === "event" && x.d.species === name)
+      .sort((a, b) => evSk(a.d) - evSk(b.d) || String(a.d.id || "").localeCompare(String(b.d.id || "")));
+  },
+  // one entry's effect on a count {n, text}: a Count Update sets it, a Sold / Traded / Loss takes from it (never below 0)
+  step(c, d) {
+    if (d.event === "Count Update") { if (String(d.qty ?? "").trim() === "") return c; const x = countParse(d.qty); return { n: x.n, text: x.text }; }
+    if (["Sold", "Traded", "Loss"].includes(d.event)) { const q = subQty(d); return q == null || c.n == null ? c : { n: Math.max(0, c.n - q), text: "" }; }
+    return c;
+  },
+  // the count: the bin's baseline (countBase {n, text, at}: what the count was at that moment) and every entry after it, in date order
+  recount(base, ents) { return ents.filter((x) => evSk(x.d) > base.at).reduce((c, x) => IsoLogic.step(c, x.d), { n: base.n, text: base.text || "" }); },
+  // an entry dated at or before the baseline (old, or backdated) changes the baseline itself, unless a Count Update after it
+  // and before the baseline already set the number (sign 1: added, -1: removed)
+  adjust(base, d, ents, sign) {
+    if (!CNT_EV.includes(d.event) || evSk(d) > base.at) return { base };
+    const between = ents.filter((x) => x.d.id !== d.id && evSk(x.d) > evSk(d) && evSk(x.d) <= base.at);
+    if (between.some((x) => x.d.event === "Count Update" && String(x.d.qty ?? "").trim() !== "")) return { base, covered: true };
+    if (d.event === "Count Update") {
+      if (sign < 0) return { base, kept: true }; // the number before an old count isn't known: the count stays
+      const c = between.reduce((acc, x) => IsoLogic.step(acc, x.d), IsoLogic.step({ n: null, text: "" }, d));
+      return { base: { ...base, n: c.n, text: c.text } };
+    }
+    const q = subQty(d);
+    if (q == null || base.n == null) return { base };
+    return { base: { ...base, n: sign > 0 ? Math.max(0, base.n - q) : base.n + q, text: "" } };
+  },
+  // a deleted entry's later entries that recorded its values as "what they replaced" get its own fx instead, so deleting
+  // an older entry and then a newer one gives back what was there before both. → [{it, d}] to save
+  repairFx(r, ents) {
+    if (!r || !r.fx) return [];
+    const F = DATE_EV[r.event], prob = PROB_EV.includes(r.event), at = +r.fx.at || 0;
+    const said = r.event === "Problem Cleared" ? "" : `${prettyShort(r.date) || r.date}${r.note ? `: ${r.note}` : ""}`;
+    const out = [];
+    for (const x of ents) {
+      const f = x.d.fx; if (!f || !(+f.at > at) || x.d.id === r.id) continue;
+      let nf = null;
+      if (F && F in f && careIso(f[F]) === r.date && x.d.event === r.event) {
+        nf = { ...f, [F]: r.fx[F] ?? "" };
+        if (r.event === "Misted & Fed" && "status" in f && "status" in r.fx) nf.status = r.fx.status;
+      } else if (prob && PROB_EV.includes(x.d.event) && "problem" in f && f.problem === said && "problem" in r.fx) nf = { ...f, problem: r.fx.problem };
+      if (nf) out.push({ it: x.it, d: { ...x.d, fx: nf } });
+    }
+    return out;
+  },
+  // the bin after entries were removed and/or added (ents: the bin's entries as they are now). pre / t0: the bin before a new
+  // entry was saved and when (the baseline for its count, the first time one is needed). → {next, status, kept}
+  fix(binItem, ents, { removed = [], added = [], pre = null, t0 = Date.now() } = {}) {
+    const b = parse(binItem.description), next = { ...b };
+    let status = binItem.status, kept = false;
+    const all = [...removed, ...added];
+    for (const [ev, F] of Object.entries(DATE_EV)) {
+      if (!all.some((x) => x.event === ev)) continue;
+      const cur = careIso(b[F]);
+      let v = cur;
+      const rem = removed.filter((r) => r.event === ev);
+      // the bin's date came from a removed entry: the newest of what it replaced and the entries left
+      if (rem.some((r) => r.date === cur)) {
+        const prev = rem.map((r) => careIso(r.fx && r.fx[F])).filter(Boolean);
+        const left = ents.filter((x) => x.d.event === ev && realDate(x.d.date)).map((x) => x.d.date);
+        v = [...prev, ...left].sort().pop() || "";
+      }
+      added.filter((a) => a.event === ev && realDate(a.date)).forEach((a) => { if (a.date > v) v = a.date; });
+      if (v !== cur) { if (v) next[F] = v; else delete next[F]; }
+    }
+    const wk = weekStartOf(todayStr());
+    if (!b.archived && all.some((x) => x.event === "Misted & Fed" && x.date >= wk)) {
+      const done = ents.some((x) => x.d.event === "Misted & Fed" && x.d.date >= wk && x.d.date <= todayStr())
+        || removed.some((r) => r.event === "Misted & Fed" && r.fx && r.fx.status === "completed" && +r.fx.at >= dnum(wk) + 7 * 3600000);
+      status = done ? "completed" : "needs_action";
+    }
+    if (all.some((x) => PROB_EV.includes(x.event))) {
+      const probs = ents.filter((x) => PROB_EV.includes(x.d.event)), latest = probs.length ? probs[probs.length - 1].d : null;
+      const remLast = removed.filter((r) => PROB_EV.includes(r.event)).sort((x, y) => evSk(y) - evSk(x))[0];
+      const said = (d) => (d.event === "Problem Cleared" ? "" : `${prettyShort(d.date) || d.date}${d.note ? `: ${d.note}` : ""}`);
+      // (an edited entry is in both lists: its new text counts)
+      if (latest && (!remLast || evSk(latest) > evSk(remLast) || latest.id === remLast.id)) next.problem = said(latest);
+      else if (remLast && remLast.fx && "problem" in remLast.fx) next.problem = remLast.fx.problem;
+    }
+    if (all.some((x) => CNT_EV.includes(x.event))) {
+      const cb = b.countBase;
+      let base = cb && typeof cb === "object" && isFinite(+cb.at) ? { n: cb.n == null ? null : +cb.n, text: cb.text || "", at: +cb.at, seen: Array.isArray(cb.seen) ? cb.seen.slice(-50) : [] } : null;
+      if (!base) { const c = binCount(pre || b); base = { n: c.n, text: c.n == null ? c.text : "", at: (pre ? t0 : Date.now()) - 1, seen: [] }; }
+      // in the baseline: an entry dated before it that was logged before it, or one already put into it (seen)
+      const inBase = (d) => base.seen.includes(d.id) || !(d.fx && +d.fx.at > base.at);
+      const addedIds = new Set(added.map((a) => a.id));
+      for (const r of removed) {
+        if (evSk(r) <= base.at && !inBase(r)) continue; // never put into the baseline: nothing to take out
+        const x = IsoLogic.adjust(base, r, ents, -1); base = x.base;
+        if (x.kept && !addedIds.has(r.id)) kept = true;
+        base = { ...base, seen: base.seen.filter((id) => id !== r.id) };
+      }
+      // entries dated before the baseline but logged after it (backdated, here or by voice) go into it once
+      const late = ents.map((x) => x.d).filter((d) => CNT_EV.includes(d.event) && evSk(d) <= base.at && !inBase(d) && !addedIds.has(d.id));
+      for (const a of [...added, ...late]) {
+        if (evSk(a) > base.at) continue;
+        base = { ...IsoLogic.adjust(base, a, ents, 1).base, seen: [...base.seen, a.id].filter(Boolean).slice(-50) };
+      }
+      const c = IsoLogic.recount(base, ents);
+      next.countBase = base;
+      if (c.n != null) { next.count = c.n; if (c.text && c.text !== String(c.n)) next.countNote = c.text; else delete next.countNote; }
+      else if (c.text) { next.count = c.text; next.countNote = c.text; }
+      else { delete next.count; delete next.countNote; } // no count any more (its only Count Update was taken back)
+    }
+    if (!next.id) next.id = binId(binItem.summary);
+    return { next, status, kept };
+  },
+};
+// a stored date as the screen shows it ("Dec 15"; another year says the year); old text is shown as it is
+const showDate = (v) => { const i = careIso(v); return i ? prettyIn(i) : String(v || ""); };
+const weekStartOf = (t) => addDays(t, -((new Date(dnum(t)).getUTCDay() + 6) % 7));
+// a bin's own id (names are still how the log points at a bin; the id stays when a bin is renamed)
+const binId = (name) => `bin-${Date.now().toString(36)}-${String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30)}`;
 // "added" is YYYY-MM-DD (edit form) or "Dec 10, 2026" (script.isopod_add); returns YYYY-MM-DD or "".
 const iAddedIso = (v) => {
   const t = String(v || "").trim();
@@ -9628,7 +9752,19 @@ class IsopodRoomCard extends RoomCardBase {
   async _commitEdit(eid, it, old, d, summary) {
     const keep = new Set(["type", "id", "date", "sortKey", "species", "event", ...(I_EV_FIELDS[d.event] || I_EV_FIELDS.Note)]);
     Object.keys(d).forEach((k) => { if (!keep.has(k) && ["qty", "price", "what", "cat", "buyer", "note"].includes(k)) delete d[k]; });
-    return super._commitEdit(eid, it, old, d, summary);
+    const out = await super._commitEdit(eid, it, old, d, summary);
+    // the bin (or both bins, when the entry moved) follows the edited entry
+    const notes = [];
+    try {
+      if (old.species && old.species === d.species) {
+        const f = await this._fixBin(d.species, { removed: [old], added: [d] });
+        if (f.kept) notes.push(`${d.species} Count Kept`); else if (f.now != null && f.recounted) notes.push(`${d.species} Count Now ${fmtCount(f.now)}`);
+      } else {
+        if (old.species) { const f = await this._fixBin(old.species, { removed: [old] }); if (f.now != null && f.recounted) notes.push(`${old.species} Count Now ${fmtCount(f.now)}`); }
+        if (d.species) { const f = await this._fixBin(d.species, { added: [d] }); if (f.now != null && f.recounted) notes.push(`${d.species} Count Now ${fmtCount(f.now)}`); }
+      }
+    } catch (e) { notes.push(`⚠️ Bin Not Updated: ${e.message || e}`); }
+    return { ...(out || {}), note: notes.map((n) => ` · ${n}`).join("") };
   }
   // Money's drill-down offers Edit only on entries that can be edited
   _moneyEntryHtml(x, eid, entityLabel, sales) {
@@ -9641,6 +9777,74 @@ class IsopodRoomCard extends RoomCardBase {
     const head = `${monD} · ${d.species || "General"} · ${d.event || ""}${d.qty ? ` ${d.qty}` : ""}${priceStr}`;
     const tail = [d.what, d.buyer ? `→ ${d.buyer}` : "", d.note].filter(Boolean);
     return [head, ...tail].join(" · ");
+  }
+
+  // ---------- the bin follows its log (IsoLogic) ----------
+  // a list read fresh from Home Assistant (the pushes may lag a save); null when it can't be read
+  async _fresh(eid) {
+    try {
+      const res = await this._hass.connection.sendMessagePromise({ type: "call_service", domain: "todo", service: "get_items", target: { entity_id: eid }, service_data: { status: ["needs_action", "completed"] }, return_response: true });
+      const items = res && res.response && res.response[eid] && res.response[eid].items;
+      return Array.isArray(items) ? items : null;
+    } catch (e) { return null; }
+  }
+  // put one bin right after entries changed: {removed, added} are entry records; → {changed, note, kept} (throws if the bin
+  // couldn't be saved)
+  async _fixBin(name, opts) {
+    const [bins, log] = await Promise.all([this._fresh(I_BINS), this._fresh(I_LOG)]);
+    if (!bins || !log || !name) return { changed: false };
+    const bi = bins.find((x) => x.summary === name); if (!bi) return { changed: false };
+    const gone = new Set((opts.removed || []).map((r) => r.id).filter(Boolean));
+    const ents = IsoLogic.ents(log, name).filter((x) => !(gone.has(x.d.id) && !(opts.added || []).some((a) => a.id === x.d.id)));
+    // an added entry that isn't in the list yet (the push lagged): nothing to work from, so the script's own change stands
+    if ((opts.added || []).some((a) => !ents.some((x) => x.d.id === a.id))) return { changed: false };
+    const before = parse(bi.description), { next, status, kept } = IsoLogic.fix(bi, ents, opts);
+    const same = JSON.stringify(next) === JSON.stringify(before) && status === bi.status;
+    if (!same) await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: bi.uid, description: JSON.stringify(next), ...(status !== bi.status ? { status } : {}) });
+    const was = binCount(before), now = binCount(next);
+    const countMoved = (opts.added || []).concat(opts.removed || []).some((x) => CNT_EV.includes(x.event));
+    return { changed: !same, kept, now: countMoved && now.n != null ? now.n : null, recounted: now.n !== was.n };
+  }
+  // every isopod_log call from this card: after the script's save, the bin is checked against its log (a backdated entry, a
+  // count from before) and the toast says the count
+  async _logVia(service, data, busyKey, eid, toastSuffix = "", toastMsg = "") {
+    if (service !== "isopod_log" || !data || !data.species) return super._logVia(service, data, busyKey, eid, toastSuffix, toastMsg);
+    const name = data.species, pre = parse((this._items(I_BINS).find((x) => x.summary === name) || {}).description), t0 = Date.now();
+    if (busyKey) { this._state.busy = busyKey; if (!this._busyMark()) this._render(); }
+    this._holdPush = !!busyKey;
+    let r, fix = {};
+    try {
+      r = await this._script(service, data);
+      if (r.ok && r.id && (CNT_EV.includes(data.event) || PROB_EV.includes(data.event) || data.date)) {
+        const log = await this._fresh(I_LOG), it = log && log.find((x) => parse(x.description).id === r.id);
+        if (it) { try { fix = await this._fixBin(name, { added: [parse(it.description)], pre, t0 }); } catch (e) { fix = { err: e.message || String(e) }; } }
+      }
+    } finally { this._holdPush = false; if (busyKey) this._state.busy = null; }
+    let suffix = toastSuffix;
+    if (fix.err) suffix += ` · ⚠️ Bin Not Updated: ${fix.err}`;
+    else if (fix.now != null && CNT_EV.includes(data.event)) suffix = ` · Count Now ${fmtCount(fix.now)}`;
+    const okMsg = toastMsg || `✅ Logged: ${this._nice(r.summary)}${suffix}`;
+    if (r.ok && r.id && eid) this._toastUndo(okMsg, eid, r.id);
+    else if (r.ok) this._toast(okMsg);
+    else this._toast(this._failTxt(r.error));
+    this._render();
+    return r.ok;
+  }
+  // "Dec 7 · …": the log line's date as the screen shows dates (another year says the year)
+  _nice(summary) { return String(summary || ""); }
+  // delete and Undo: the entry goes, then the bin is put back as its log now says (dates, tended check, problem, count)
+  async _removeItem(eid, it) {
+    const res = await super._removeItem(eid, it);
+    const d = parse(it.description);
+    if (eid !== I_LOG || d.type !== "event" || !d.species || !(DATE_EV[d.event] || PROB_EV.includes(d.event) || CNT_EV.includes(d.event))) return res;
+    try {
+      const log = await this._fresh(I_LOG);
+      for (const x of IsoLogic.repairFx(d, IsoLogic.ents(log || [], d.species))) await this._hass.callService("todo", "update_item", { entity_id: I_LOG, item: x.it.uid, description: JSON.stringify(x.d) });
+      const f = await this._fixBin(d.species, { removed: [d] });
+      if (f.kept) res.kept = `${d.species} Count Kept (Change It In Edit Bin If Needed)`;
+      else if (f.changed) res.kept = f.now != null ? `${d.species} Count Now ${fmtCount(f.now)}` : `${d.species} Put Back`;
+    } catch (e) { res.kept = `⚠️ ${d.species} Not Put Back: ${e.message || e}`; }
+    return res;
   }
 
   // ---------- guards (as on the Fish card) ----------
@@ -9902,8 +10106,9 @@ class IsopodRoomCard extends RoomCardBase {
       delete ch.count;
     }
     const next = { ...cur };
+    if (!next.id) next.id = binId(b.summary);
     for (const [k, v] of Object.entries(ch)) {
-      if (v === "") { delete next[k]; if (k === "count") delete next.countNote; }
+      if (v === "") { delete next[k]; if (k === "count") { delete next.countNote; delete next.countBase; } }
       else next[k] = v;
     }
     s.busy = "bin";
@@ -9936,9 +10141,17 @@ class IsopodRoomCard extends RoomCardBase {
     const next = { ...d, archived: nextArchived };
     // archiving checks the bin off (so it isn't counted as due); unarchiving puts back what its last tending says
     const status = nextArchived ? "completed" : (careIso(d.last_care) >= this._weekStart() ? "completed" : "needs_action");
+    if (!next.id) next.id = binId(b.summary);
     try {
       await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(next), status });
-      this._toast(`✅ ${nextArchived ? "Archived" : "Unarchived"} ${b.summary}`);
+      // Undo puts the bin back as it was (archived or not, and its tended check)
+      const back = { ...d, id: next.id }, was = b.status;
+      this._toastAct(`✅ ${nextArchived ? "Archived" : "Unarchived"} ${b.summary}`, async () => {
+        try {
+          await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(back), status: was });
+          this._toast(`↩️ Undone: ${b.summary} ${nextArchived ? "Unarchived" : "Archived"} Again`);
+        } catch (e) { this._toast(`⚠️ Couldn't Undo: ${e.message || e}`); }
+      });
       s.open = null;
     } catch (e) {
       this._toast(`⚠️ Not saved: ${e.message || e}`);
@@ -9946,6 +10159,26 @@ class IsopodRoomCard extends RoomCardBase {
     this._render();
   }
 
+  // a toast with an Undo button that runs fn
+  _toastAct(message, fn) {
+    const gen = this._undoGen || 0;
+    const act = () => (gen === (this._undoGen || 0) ? fn() : this._toast("⚠️ That Undo Is Out Of Date: The Data Was Replaced. Nothing Changed."));
+    this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message, duration: 20000, action: { text: "Undo", action: act } }, bubbles: true, composed: true }));
+  }
+  // Undo of Add Species: the bin and its "Added" line go, unless something was logged on it since
+  async _undoAdd(species) {
+    const [bins, log] = await Promise.all([this._fresh(I_BINS), this._fresh(I_LOG)]);
+    const bi = (bins || this._items(I_BINS)).find((x) => x.summary === species);
+    if (!bi) { this._toast(`⚠️ Couldn't Undo: ${species} Isn't There`); return; }
+    const items = log || this._items(I_LOG);
+    if (IsoLogic.ents(items, species).length) { this._toast(`⚠️ Not Undone: ${species} Has Entries Now. Archive It Instead.`); return; }
+    try {
+      await this._hass.callService("todo", "remove_item", { entity_id: I_BINS, item: bi.uid });
+      const line = items.filter((x) => !parse(x.description).type && String(x.summary || "").includes(` · ${species} · Added`)).pop();
+      if (line) await this._hass.callService("todo", "remove_item", { entity_id: I_LOG, item: line.uid });
+      this._toast(`↩️ Undone: ${species} Removed`);
+    } catch (e) { this._toast(`⚠️ Couldn't Undo: ${e.message || e}`); }
+  }
   _weekStart() { const t = todayStr(); return addDays(t, -((new Date(dnum(t)).getUTCDay() + 6) % 7)); }
   _tendBin(species, toast = true) {
     const data = { species, event: "Misted & Fed" };
@@ -9963,16 +10196,20 @@ class IsopodRoomCard extends RoomCardBase {
     s.tendingAll = true;
     this._render();
     let count = 0;
+    const ids = [];
     try {
       for (const b of due) {
         const res = await this._tendBin(b.summary, false);
+        if (res.ok && res.id) ids.push(res.id);
         if (!res.ok) {
-          this._toast(`⚠️ Couldn't Tend ${b.summary}: ${res.error || "unknown error"}${count ? ` (${count} Tended Before It)` : ""}`);
+          const m = `⚠️ Couldn't Tend ${b.summary}: ${res.error || "unknown error"}${count ? ` (${count} Tended Before It)` : ""}`;
+          if (ids.length) this._toastUndo(m, I_LOG, ids); else this._toast(m);
           return false;
         }
         count++;
       }
-      this._toast(`✅ Tended ${count} Bin${count === 1 ? "" : "s"}`);
+      if (ids.length) this._toastUndo(`✅ Tended ${count} Bin${count === 1 ? "" : "s"}`, I_LOG, ids);
+      else this._toast(`✅ Tended ${count} Bin${count === 1 ? "" : "s"}`);
       return true;
     } finally {
       s.tendingAll = false;
@@ -10000,7 +10237,7 @@ class IsopodRoomCard extends RoomCardBase {
     this._toast(`⏳ Adding ${species}…`);
     let res; try { res = await this._script("isopod_add", data); } finally { s.adding = false; }
     if (res.ok) { if (s.modal === "add") s.modal = null; this._edKey = null; }
-    this._toast(res.ok ? `✅ ${res.summary}` : `⚠️ Not Added: ${res.error}`);
+    if (res.ok) this._toastAct(`✅ ${res.summary}`, () => this._undoAdd(species)); else this._toast(`⚠️ Not Added: ${res.error}`);
     this._render();
     return res.ok;
   }
@@ -10140,10 +10377,10 @@ class IsopodRoomCard extends RoomCardBase {
       </div>`;
       const statusHtml = [
         ["Count", countText(d) || "—"],
-        ["Misted + Fed", b.status === "completed" ? `✅ This week${d.last_care ? ` (${d.last_care})` : ""}` : `⏳ Not yet${d.last_care ? ` · last ${d.last_care}` : ""}`],
-        ["Protein", d.protein || "—"],
-        ["Calcium", d.calcium || "—"],
-        ["Mancae Seen", d.mancae || "—"],
+        ["Misted + Fed", b.status === "completed" ? `✅ This Week${d.last_care ? ` (${showDate(d.last_care)})` : ""}` : `⏳ Not Yet${d.last_care ? ` · Last ${showDate(d.last_care)}` : ""}`],
+        ["Protein", showDate(d.protein) || "—"],
+        ["Calcium", showDate(d.calcium) || "—"],
+        ["Mancae Seen", showDate(d.mancae) || "—"],
         ["Problem", d.problem || "None logged"],
         ["Added", d.added || "—"],
       ].map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("");
@@ -10311,6 +10548,7 @@ button.money, .money { background: linear-gradient(160deg, #2b3826, #202a1e); bo
 
 // the count rule, for tests (kept in step with script.isopod_log)
 IsopodRoomCard.countParse = countParse;
+IsopodRoomCard.IsoLogic = IsoLogic;
 if (!customElements.get("isopod-room-card")) customElements.define("isopod-room-card", IsopodRoomCard);
 window.customCards = window.customCards || [];
 window.customCards.push({ type: "isopod-room-card", name: "Isopod Room", description: "Jennie's isopod bins" });

@@ -49,6 +49,7 @@ function mountIsopod(initialData, scriptHandler) {
         return Promise.resolve(() => { delete subs[msg.entity_id]; });
       },
       sendMessagePromise: async (m) => {
+        if (m.domain === "todo" && m.service === "get_items") { const e = m.target.entity_id; return { response: { [e]: { items: (data[e] || []).map((x) => ({ ...x })) } } }; } // (a fresh read of a list, not a script call)
         calls.push(JSON.parse(JSON.stringify(m)));
         if (scriptHandler) return scriptHandler(m, { data, subs });
         return { response: { ok: true, summary: `${m.service} ok`, id: "log-1" } };

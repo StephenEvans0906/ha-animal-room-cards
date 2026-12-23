@@ -69,6 +69,7 @@ const hass = {
       return Promise.resolve(() => { delete subs[msg.entity_id]; });
     },
     sendMessagePromise: async (m) => {
+      if (m.domain === "todo" && m.service === "get_items") { const e = m.target.entity_id; return { response: { [e]: { items: (data[e] || []).map((x) => ({ ...x })) } } }; } // (a fresh read of a list, not a script call)
       scriptCalls.push(JSON.parse(JSON.stringify({ service: m.service, data: m.service_data })));
       if (failNextScript) {
         failNextScript = false;
@@ -363,10 +364,12 @@ async function run() {
   iso.getElementById("le_price").value = "42";
   iso.getElementById("le_buyer").value = "Sammy";
   iso.getElementById("lesave").click(); await tick();
-  assert.strictEqual(lastSvc().service, "update_item");
-  assert.strictEqual(lastSvc().data.entity_id, "todo.isopod_log");
-  assert.strictEqual(lastSvc().data.item, "il_new");
-  assert.strictEqual(lastSvc().data.rename, "Dec 5 · Rubber Ducky · Sold 12 · $42 · 10ct · → Sammy · local");
+  const logUp = svcCalls.filter((c) => c.service === "update_item" && c.data.entity_id === "todo.isopod_log").pop();
+  assert.strictEqual(logUp.data.item, "il_new");
+  assert.strictEqual(logUp.data.rename, "Dec 5 · Rubber Ducky · Sold 12 · $42 · 10ct · → Sammy · local");
+  // the bin follows the edit (test252): Sold 10 → 12 takes 2 more from its count of 30
+  assert.strictEqual(JSON.parse(lastSvc().data.description).count, 28, "bin recounted");
+  assert.ok(lastToast().includes("Rubber Ducky Count Now 28"), lastToast());
   iso.querySelector("[data-del='il_old']").click(); await tick();
   assert.strictEqual(txt(iso.querySelector("[data-del='il_old']")), "Tap Again To Delete");
   iso.querySelector("[data-del='il_old']").click(); await tick();
