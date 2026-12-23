@@ -20,7 +20,7 @@ const { boot, seed } = require("./app-boot.js");
   const due = h.card().widgetRows().length;
   assert.ok(due > 0 && $("nav_today").getAttribute("aria-label") === `Today, ${due} Due`, "the Today tab says how many are due");
   assert.strictEqual($("navdue").textContent, String(due));
-  assert.ok(h.RA(".tc").length === 3, "three tank cards");
+  assert.ok(h.RA("[data-open]").length === 3, "three tanks (cards with a photo, rows without)");
   await h.tap($("nav_today"));
   assert.strictEqual($("nav_today").getAttribute("aria-selected"), "true");
   assert.ok(R("#today") && R("#apptitle").textContent === "Today", "Today's page");

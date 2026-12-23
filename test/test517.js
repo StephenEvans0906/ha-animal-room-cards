@@ -12,7 +12,7 @@ const { boot, seed } = require("./app-boot.js");
   assert.ok(r.ok); await h.tick(80);
   await h.tap($("nav_tanks"));
   const odd = card()._model().tanks.find((t) => t.name === "🐟 Second Button");
-  const tc = R(`.tc[data-open="${odd.uid}"]`);
+  const tc = R(`[data-open="${odd.uid}"]`);
   assert.ok(/🐟 Second Button/.test(tc.textContent), "the card keeps the name and its emoji");
   await h.tap(tc);
   assert.strictEqual(R("#mtitle").textContent, "🐟 Second Button");

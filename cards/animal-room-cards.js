@@ -1108,7 +1108,7 @@ class FishRoomCard extends RoomCardBase {
     const s = this._state;
     if (!["today", "tanks", "money"].includes(name)) return false;
     if ((s.open || (s.modal && s.modal !== "money") || s.editLog) && !this._backdropClose("x")) return false; // a typed form asks first
-    Object.assign(s, { open: null, editing: null, moving: null, sharing: null, editLog: null, confirmDel: null, appMenu: null, logSheet: false, todayArm: null, fromSearch: false });
+    Object.assign(s, { open: null, editing: null, moving: null, sharing: null, editLog: null, confirmDel: null, appMenu: null, logSheet: false, sortSheet: false, todayArm: null, fromSearch: false });
     if (s.modal === "money" || name === "money") s.modal = null;
     s.appTab = name;
     if (name === "money") Object.assign(s, { modal: "money" }, this._moneyOpenState());
@@ -1117,9 +1117,68 @@ class FishRoomCard extends RoomCardBase {
     try { window.scrollTo(0, 0); } catch (e) { /* no window */ }
     return true;
   }
+  // Tanks: Sort Tanks (⋮), its sheet, and Custom Order (arrows, or drag by the handle); the choice is kept on this phone
+  _appSortBind() {
+    const r = this.shadowRoot, s = this._state, APP = window.ARC.APP;
+    r.getElementById("sortopen")?.addEventListener("click", () => { s.appMenu = null; s.sortSheet = true; this._render(); this._appFocus = "#sortsheett"; this._appDoFocus(); });
+    if (!s.sortSheet) return;
+    const close = () => { s.sortSheet = false; this._render(); this._appFocus = "#appmenu"; this._appDoFocus(); };
+    r.getElementById("sortclose")?.addEventListener("click", close);
+    const ov = r.getElementById("sortov"); if (ov) ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
+    const live = () => this._model().tanks.filter((x) => !x.archived && !x.planned && !x.broken && !isKitT(x));
+    const save = (next, msg) => {
+      if (!APP.sortSave(next)) { this._toast("⚠️ Couldn't Save That Choice On This Device"); return false; }
+      if (msg) this._toast(msg);
+      this._render(); return true;
+    };
+    const pick = (k) => {
+      const pref = APP.sortPref(); if (pref.mode === k) return;
+      const order = k === "custom" && !pref.order.length ? APP.sortTanks(live(), { mode: "photos", order: [] }).map((t) => String(t.uid)) : pref.order; // (Custom starts from the order you see)
+      if (save({ mode: k, order }, `✅ ${APP.SORT_TOAST[k]}`)) { this._appFocus = `[data-sort="${k}"]`; this._appDoFocus(); }
+    };
+    const radios = [...r.querySelectorAll("[data-sort]")];
+    radios.forEach((el) => {
+      el.addEventListener("click", () => pick(el.dataset.sort));
+      el.addEventListener("keydown", (e) => {
+        if (!/^Arrow(Down|Up|Right|Left)$/.test(e.key)) return;
+        e.preventDefault(); const i = radios.indexOf(el); pick(radios[(i + (/Down|Right/.test(e.key) ? 1 : radios.length - 1)) % radios.length].dataset.sort);
+      });
+    });
+    const orderNow = () => [...r.querySelectorAll("[data-cuid]")].map((x) => x.dataset.cuid);
+    r.querySelectorAll("[data-cmove]").forEach((b) => b.addEventListener("click", () => {
+      const li = b.closest("[data-cuid]"), o = orderNow(), i = o.indexOf(li.dataset.cuid), j = i + +b.dataset.cmove;
+      if (j < 0 || j >= o.length) return;
+      [o[i], o[j]] = [o[j], o[i]];
+      const name = (li.querySelector(".con") || {}).textContent || "Tank";
+      if (save({ mode: "custom", order: o }, `✅ Moved ${name} ${+b.dataset.cmove < 0 ? "Up" : "Down"}`)) { this._appFocus = `[data-cuid="${String(li.dataset.cuid).replace(/["\\]/g, "\\$&")}"] [data-cmove="${b.dataset.cmove}"]:not([disabled]), [data-cuid="${String(li.dataset.cuid).replace(/["\\]/g, "\\$&")}"] .cmove:not([disabled])`; this._appDoFocus(); }
+    }));
+    // drag by the handle (touch or mouse): the row follows the finger; let go to keep the new place
+    const list = r.querySelector(".corder");
+    r.querySelectorAll(".co .grip").forEach((g) => g.addEventListener("pointerdown", (e) => {
+      const li = g.closest(".co"); if (!li || !list) return;
+      e.preventDefault(); try { g.setPointerCapture(e.pointerId); } catch (x) { /* older WebView */ }
+      li.classList.add("dragging");
+      let base = e.clientY; const before = orderNow().join("|");
+      const move = (ev) => {
+        li.style.transform = "";
+        const top0 = li.getBoundingClientRect().top;
+        const at = [...list.children].filter((x) => x !== li).find((x) => { const b = x.getBoundingClientRect(); return ev.clientY < b.top + b.height / 2; });
+        if (at) { if (at !== li.nextSibling) list.insertBefore(li, at); } else if (list.lastChild !== li) list.appendChild(li);
+        base += li.getBoundingClientRect().top - top0; // (moved in the list: the finger's offset is from its new place)
+        li.style.transform = `translateY(${ev.clientY - base}px)`;
+      };
+      const up = () => {
+        g.removeEventListener("pointermove", move); g.removeEventListener("pointerup", up); g.removeEventListener("pointercancel", up);
+        li.classList.remove("dragging"); li.style.transform = "";
+        const o = orderNow();
+        if (o.join("|") !== before) save({ mode: "custom", order: o }, `✅ Moved ${(li.querySelector(".con") || {}).textContent || "Tank"}`);
+      };
+      g.addEventListener("pointermove", move); g.addEventListener("pointerup", up); g.addEventListener("pointercancel", up);
+    }));
+  }
   _appTell() {
     const s = this._state, R = this.shadowRoot, ov = R && R.getElementById("ov");
-    const cover = !!((ov && !ov.classList.contains("apptab")) || s.logSheet);
+    const cover = !!((ov && !ov.classList.contains("apptab")) || s.logSheet || s.sortSheet);
     let due = 0; try { due = this.widgetRows().length; } catch (e) { /* model not ready */ }
     const key = `${s.appTab || "tanks"}|${cover}|${due}`;
     if (key === this._appTold) return;
@@ -1134,6 +1193,7 @@ class FishRoomCard extends RoomCardBase {
     if (step === 1) {
       if (s.appMenu) { const m = s.appMenu; s.appMenu = null; this._render(); this._appFocus = m === "tank" ? "#tpmenu" : "#appmenu"; this._appDoFocus(); return true; }
       if (s.logSheet) { s.logSheet = false; this._render(); this._appFocus = s.open ? "#tpfab" : "#appfab"; this._appDoFocus(); return true; }
+      if (s.sortSheet) { s.sortSheet = false; this._render(); this._appFocus = "#appmenu"; this._appDoFocus(); return true; }
       return false;
     }
     if (s.open && !s.modal && !s.editing && !s.moving && !s.sharing && !s.editLog && s.ttab && s.ttab !== "overview") { s.ttab = "overview"; this._render(); this._appFocus = "#tt-overview"; this._appDoFocus(); return true; }
@@ -1221,7 +1281,7 @@ class FishRoomCard extends RoomCardBase {
       } catch (e) { /* no MutationObserver */ }
       // Escape: the menu, then the Log sheet, before the page under them
       r.addEventListener("keydown", (e) => {
-        if (e.key !== "Escape" || !(s.appMenu || s.logSheet)) return;
+        if (e.key !== "Escape" || !(s.appMenu || s.logSheet || s.sortSheet)) return;
         e.preventDefault(); e.stopPropagation(); this._appBack(1);
       }, true);
     }
@@ -1269,7 +1329,8 @@ class FishRoomCard extends RoomCardBase {
     r.querySelectorAll("details.esect").forEach((d) => d.addEventListener("toggle", () => { (s.edOpen = s.edOpen || {})[d.dataset.esec] = d.open; }));
     // what a full-screen page or the Log sheet covers can't be reached by TalkBack or Tab
     const ov = r.getElementById("ov"), hc = r.querySelector("ha-card.app");
-    if (hc) { if (ov || s.logSheet) hc.setAttribute("inert", ""); else hc.removeAttribute("inert"); }
+    if (hc) { if (ov || s.logSheet || s.sortSheet) hc.setAttribute("inert", ""); else hc.removeAttribute("inert"); }
+    this._appSortBind();
     if (ov) { if (s.logSheet) ov.setAttribute("inert", ""); else ov.removeAttribute("inert"); }
     this._appTell();
     this._appDoFocus();
@@ -4363,7 +4424,7 @@ class FishRoomCard extends RoomCardBase {
       // a small popup with nothing to type (the Siphon Pro limit, Can't Show This One) stays a dialog; every form is a page
       if (/^\s*<div class="overlay" id="ov"><div class="modal small"/.test(modal) && !/<(input|select|textarea|canvas)\b/.test(modal)) modal = modal.replace('<div class="overlay" id="ov">', '<div class="overlay adlg" id="ov">');
       if (tab === "money" && s.modal === "money") modal = modal.replace(/^\s*<div class="overlay" id="ov"><div class="modal mmodal" role="dialog" aria-modal="true"/, '<div class="overlay apptab" id="ov"><div class="modal mmodal" role="region"');
-      const sheet = s.logSheet ? APP.logSheet(this, active.filter((x) => !x.planned && !x.broken)) : "";
+      const sheet = s.logSheet ? APP.logSheet(this, active.filter((x) => !x.planned && !x.broken)) : s.sortSheet && tab === "tanks" ? APP.sortSheet(this, live.filter((x) => !x.broken)) : "";
       const html = `<ha-card class="app">${page}${fab}</ha-card>${modal}${sheet}${this._coachHtml(t)}`;
       this.shadowRoot.innerHTML = `<style>${STYLE}${this.THEME || ""}${APP.CSS}${this._styleExtra()}</style>${APP.deEmoji(html).replace(/(<span class="rfl">|aria-label=")Button Says/g, "$1Log It As").replace(/(<span class="rfl">|aria-label=")Second Button/g, "$1Also Offer")}`;
     } else

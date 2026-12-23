@@ -12,7 +12,7 @@ const { boot, seed } = require("./app-boot.js");
   const tab = () => ["today", "tanks", "money", "more"].find((k) => $(`nav_${k}`).getAttribute("aria-selected") === "true");
   await h.tap($("nav_tanks"));
   const rose = card()._model().tanks.find((t) => t.name === "Black Rose");
-  await h.tap(R(`.tc[data-open="${rose.uid}"]`));
+  await h.tap(R(`[data-open="${rose.uid}"]`));
   await h.tap("#tt-water");
   await h.tap("#tpmenu");
   assert.ok(R(".amenu"));
@@ -41,7 +41,7 @@ const { boot, seed } = require("./app-boot.js");
   assert.ok(await h.back()); assert.ok(!$("dataview").hasAttribute("data-grp") && !$("dataview").classList.contains("hidden"), "→ More's list");
   assert.ok(await h.back()); assert.ok(tab() === "tanks" && !$("cardview").classList.contains("hidden"), "→ Tanks");
   // the Pro sheet and Quick Tips close first, over a tank page
-  await h.tap($("nav_tanks")); await h.tap(R(`.tc[data-open="${rose.uid}"]`));
+  await h.tap($("nav_tanks")); await h.tap(R(`[data-open="${rose.uid}"]`));
   h.w.document.dispatchEvent(new h.w.CustomEvent("siphon-pro", { detail: { why: "x" } })); await h.tick();
   assert.ok(!$("prosheet").classList.contains("hidden"));
   assert.ok(await h.back()); assert.ok($("prosheet").classList.contains("hidden") && st().open === rose.uid, "the Pro sheet first");

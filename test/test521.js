@@ -36,7 +36,7 @@ try { ({ chromium } = require("playwright")); S = require("../scripts/store-shot
     await p.click("#nav_money"); await h.wait(500);
     for (const [w, hgt] of sizes) { await p.setViewportSize({ width: w, height: hgt }); await h.wait(400); ok(await look(`Money ${w}x${hgt}`), w, hgt, true); }
     await p.click("#nav_tanks"); await h.wait(400);
-    await p.evaluate(() => document.querySelector("fish-room-card").shadowRoot.querySelector(".tc[data-open]").click()); await h.wait(500);
+    await p.evaluate(() => document.querySelector("fish-room-card").shadowRoot.querySelector("[data-open]").click()); await h.wait(500);
     for (const [w, hgt] of sizes) { await p.setViewportSize({ width: w, height: hgt }); await h.wait(400); ok(await look(`a tank page ${w}x${hgt}`), w, hgt, false); }
     console.log("test521 ok");
   } finally { await b.close(); srv.close(); }

@@ -40,7 +40,7 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
   assert.ok(!RA(".fc").some((x) => /\bInvert\b/.test(x.textContent)));
   await h.tap("#appmenu"); named(R(".amenu"), "Tanks menu"); await h.tap("#menuclose");
   const rose = card()._model().tanks.find((t) => t.name === "Black Rose");
-  await h.tap(R(`.tc[data-open="${rose.uid}"]`));
+  await h.tap(R(`[data-open="${rose.uid}"]`));
   for (const k of ["overview", "water", "livestock", "log"]) { await h.tap(`#tt-${k}`); named(R(`#tp-${k}`), `tank ${k}`); }
   named(R(".tpbar"), "tank bar");
   await h.tap("#tpmenu"); named(R(".amenu"), "tank menu"); await h.tap("#menuclose");

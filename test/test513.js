@@ -13,7 +13,7 @@ const { boot, seed } = require("./app-boot.js");
   const { R, RA, card, w } = h;
   await h.tap(h.$("nav_tanks"));
   const rose = card()._model().tanks.find((t) => t.name === "Black Rose");
-  await h.tap(R(`.tc[data-open="${rose.uid}"]`));
+  await h.tap(R(`[data-open="${rose.uid}"]`));
   const pg = R("#ov .tpage");
   assert.ok(pg && pg.getAttribute("role") === "dialog" && pg.getAttribute("aria-labelledby") === "mtitle", "a full-screen page");
   assert.strictEqual(R("#mtitle").textContent, "Black Rose");

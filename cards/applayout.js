@@ -231,6 +231,41 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 @media (min-width: 640px) { .tcards { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 840px) { .tcards { grid-template-columns: 1fr 1fr 1fr; } }
 .tcw { position: relative; min-width: 0; }
+/* tanks without a photo: compact rows under the photo cards */
+.trhead { margin: var(--sp4) var(--sp4) var(--sp2); font-size: var(--fs-l); font-weight: 600; color: var(--a-mu); letter-spacing: .02em; }
+.tcards + .trows { margin-top: var(--sp3); }
+.trows { display: grid; grid-template-columns: 1fr; gap: 8px; padding: 0 var(--sp4); align-items: start; }
+@media (min-width: 840px) { .trows { grid-template-columns: 1fr 1fr; } }
+.trw { position: relative; min-width: 0; }
+.tr { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 76px; padding: 10px 8px 10px 10px; border: 0; border-radius: var(--r3); background: var(--a-s1); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.trw.hasadd .tr { padding-right: 92px; }
+.trw:not(.hasadd) .tr { padding-right: 36px; }
+.tr .trth { --w1: #1d5a66; --w2: #0f2f37; --w3: #0a1d23; --wl: rgba(150,230,225,.5); background: radial-gradient(120% 80% at 20% 0%, rgba(255,255,255,.10), transparent 55%), linear-gradient(180deg, var(--w1) 0%, var(--w2) 58%, var(--w3) 100%); position: relative; flex: none; width: 56px; height: 46px; border-radius: 12px; overflow: hidden; display: grid; place-items: center; }
+.tr .trth .ic { position: relative; width: 22px; height: 22px; color: rgba(232,238,240,.85); }
+.tr .trtx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.tr .trnm b { font-weight: 600; overflow-wrap: break-word; }
+.tr .trnm .sz { color: var(--a-mu); font-size: var(--fs-l); margin-left: 6px; white-space: nowrap; }
+.tr .due { font-size: var(--fs-l); color: var(--a-mu); display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.tr .due i { width: 8px; height: 8px; border-radius: 4px; background: var(--a-ok); flex: none; margin-top: .5em; }
+.tr .due.due i { background: var(--a-warn); } .tr .due.due { color: var(--a-warn); }
+.tr .due.late i { background: var(--a-late); } .tr .due.late { color: var(--a-late); }
+.tr .due.none i { background: var(--a-mu); }
+.tr .go { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); color: var(--a-mu); }
+.trw .addmini { position: absolute; right: 40px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: var(--a-s2); color: var(--a-tx); display: grid; place-items: center; cursor: pointer; }
+.trw .addmini .ic { width: 22px; height: 22px; }
+.trw .addmini::before { content: ""; position: absolute; inset: -2px; } /* 48px to tap */
+/* Sort Tanks */
+.sorts { display: flex; flex-direction: column; padding: 0 var(--sp2) var(--sp2); }
+.srt { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 0 var(--sp3); border: 0; background: none; color: var(--a-tx); font: inherit; text-align: left; border-radius: 12px; cursor: pointer; }
+.srt .rd { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--a-mu); box-sizing: border-box; flex: none; }
+.srt[aria-checked=true] .rd { border-color: var(--a-ac); box-shadow: inset 0 0 0 4px var(--a-s1), inset 0 0 0 10px var(--a-ac); }
+.corder { list-style: none; margin: 0; padding: 0 var(--sp3) var(--sp3); display: flex; flex-direction: column; gap: 6px; }
+.co { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 4px 0 8px; border-radius: 12px; background: var(--a-s2); touch-action: pan-y; }
+.co.dragging { opacity: .85; box-shadow: 0 6px 18px rgba(0,0,0,.45); position: relative; z-index: 2; }
+.co .grip { width: 44px; height: 48px; display: grid; place-items: center; color: var(--a-mu); touch-action: none; cursor: grab; }
+.co .con { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; }
+.co .cmove .ic { transform: rotate(-90deg); } .co .cmove.dn .ic { transform: rotate(90deg); }
+.co .cmove[disabled] { opacity: .35; }
 .tc { display: flex; flex-direction: column; width: 100%; padding: 0; border: 0; border-radius: var(--r3); background: var(--a-s1); overflow: hidden; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .tc .bd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 12px 8px 14px 16px; }
 .tc .bd > .go { margin-left: auto; }
@@ -254,14 +289,14 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .tc .fr .phthumb.phfill { position: absolute; inset: 0; height: 100%; }
 .tc .fr .phthumb.phfill img.phfg { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: contain; }
 .tc .noph { position: absolute; inset: 0; display: block; overflow: hidden; color: rgba(232,238,240,.85); --w1: #1d5a66; --w2: #0f2f37; --w3: #0a1d23; --wl: rgba(150,230,225,.5); background: radial-gradient(120% 80% at 20% 0%, rgba(255,255,255,.10), transparent 55%), linear-gradient(180deg, var(--w1) 0%, var(--w2) 58%, var(--w3) 100%); }
-.tc .noph.g-fish { --w1: #1d5a73; --w2: #103446; --w3: #0a1d27; --wl: rgba(140,210,240,.5); }
-.tc .noph.g-amphibian { --w1: #3c5e3a; --w2: #1f3a2b; --w3: #11221a; --wl: rgba(180,225,160,.45); }
-.tc .noph.g-shrimp { --w1: #6a3b3a; --w2: #3a2229; --w3: #1e141a; --wl: rgba(255,180,160,.45); }
-.tc .noph.g-invert { --w1: #2f4470; --w2: #1c2945; --w3: #111827; --wl: rgba(170,190,255,.45); }
-.tc .noph svg.art { position: absolute; inset: 0; width: 100%; height: 100%; }
-.tc .noph svg.art .wv { fill: none; stroke: var(--wl); stroke-width: 1.5; }
-.tc .noph svg.art .wv2 { fill: rgba(0,0,0,.14); stroke: none; }
-.tc .noph svg.art .bb { fill: none; stroke: rgba(255,255,255,.28); stroke-width: 1.2; }
+.tc .noph.g-fish, .tr .trth.g-fish { --w1: #1d5a73; --w2: #103446; --w3: #0a1d27; --wl: rgba(140,210,240,.5); }
+.tc .noph.g-amphibian, .tr .trth.g-amphibian { --w1: #3c5e3a; --w2: #1f3a2b; --w3: #11221a; --wl: rgba(180,225,160,.45); }
+.tc .noph.g-shrimp, .tr .trth.g-shrimp { --w1: #6a3b3a; --w2: #3a2229; --w3: #1e141a; --wl: rgba(255,180,160,.45); }
+.tc .noph.g-invert, .tr .trth.g-invert { --w1: #2f4470; --w2: #1c2945; --w3: #111827; --wl: rgba(170,190,255,.45); }
+.tc .noph svg.art, .tr .trth svg.art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tc .noph svg.art .wv, .tr .trth svg.art .wv { fill: none; stroke: var(--wl); stroke-width: 1.5; }
+.tc .noph svg.art .wv2, .tr .trth svg.art .wv2 { fill: rgba(0,0,0,.14); stroke: none; }
+.tc .noph svg.art .bb, .tr .trth svg.art .bb { fill: none; stroke: rgba(255,255,255,.28); stroke-width: 1.2; }
 .tc .noph .gic { position: absolute; left: 14px; bottom: 12px; display: flex; align-items: center; gap: 6px; font-size: var(--fs-c); color: rgba(232,238,240,.75); }
 .tc .noph .gic .ic { width: 22px; height: 22px; }
 .tcw .addph { position: absolute; top: 10px; right: 10px; z-index: 1; min-height: 40px; padding: 0 14px 0 10px; border: 0; border-radius: 20px; background: rgba(8,20,26,.72); color: var(--a-tx); display: flex; align-items: center; gap: 6px; font: inherit; font-size: var(--fs-l); font-weight: 600; cursor: pointer; backdrop-filter: blur(4px); }
@@ -385,33 +420,96 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   }
 
   // ---------- Tanks ----------
-  function tankCard(card, t) {
+  function tankCard(card, t, hasPhoto) {
     const f = card._appCardFacts(t);
     const ph = card._phThumbFill ? card._phThumbFill(t) : "";
     const g = GROUP_ART[t.group] || GROUP_ART.Other, P = W.ARC.photos;
-    const add = ph && P && P.available() && !t.archived && card._phBtn ? card._phBtn(P.tankKey(t.id), t.name, `${ic("camera", 20)}Add Photo`).replace('class="phbtn"', 'class="phbtn addph"') : "";
+    const add = !hasPhoto && ph && P && P.available() && !t.archived && card._phBtn ? card._phBtn(P.tankKey(t.id), t.name, `${ic("camera", 20)}Add Photo`).replace('class="phbtn"', 'class="phbtn addph"') : "";
     return `<div class="tcw">${add}<button class="tc" data-open="${esc(t.uid)}" aria-label="${esc(t.name)}${f.size ? `, ${esc(f.size)}` : ""}${f.status ? `, ${esc(f.status)}` : ""}"><span class="fr">${ph}<span class="noph ${g.cls}" aria-hidden="true">${WATER_ART}<span class="gic">${ic(g.icon)}${esc(g.label)}</span></span></span>
       <span class="bd"><span class="nm"><b>${esc(t.name)}</b>${f.size ? `<span class="sz">${esc(f.size)}</span>` : ""}${f.badge || ""}
       ${f.status ? `<span class="due ${f.level}"><i></i>${esc(f.status)}</span>` : ""}
       ${f.chips.length ? `<span class="chips">${f.chips.map((c) => `<span class="${c.warn ? "warn" : ""}">${ic(c.icon, 15)}${esc(c.text)}</span>`).join("")}</span>` : ""}${f.hab ? `<span class="habline">${f.hab}</span>` : ""}</span>
       ${f.temp ? `<span class="tchip">${ic("thermo", 16)}${esc(f.temp)}</span>` : ""}<span class="go">${ic("chev", 22)}</span></span></button></div>`;
   }
+  // a tank without a photo: one compact row (drawn water as its thumbnail), with a small Add Photo button
+  function tankRow(card, t) {
+    const f = card._appCardFacts(t), g = GROUP_ART[t.group] || GROUP_ART.Other, P = W.ARC.photos;
+    const add = P && P.available() && !t.archived && t.id && card._phBtn ? card._phBtn(P.tankKey(t.id), t.name, ic("camera", 20)).replace('class="phbtn"', 'class="phbtn addmini"').replace(/aria-label="Add Photo: /, 'aria-label="Add Photo For ') : "";
+    return `<div class="trw${add ? " hasadd" : ""}"><button class="tr" data-open="${esc(t.uid)}" aria-label="${esc(t.name)}${f.size ? `, ${esc(f.size)}` : ""}${f.status ? `, ${esc(f.status)}` : ""}"><span class="trth noph ${g.cls}" aria-hidden="true">${WATER_ART}${ic(g.icon, 22)}</span>
+      <span class="trtx"><span class="trnm"><b>${esc(t.name)}</b>${f.size ? `<span class="sz">${esc(f.size)}</span>` : ""}</span>${f.status ? `<span class="due ${f.level}"><i></i>${esc(f.status)}</span>` : ""}</span><span class="go">${ic("chev", 22)}</span></button>${add}</div>`;
+  }
+  // ---------- Tanks: sort (a per-phone choice, like the app's other choices: fishroom/pref.tankSort) ----------
+  const SORTS = [["photos", "Photos First"], ["name", "Name A–Z"], ["due", "Next Due First"], ["size", "Biggest First"], ["new", "Newest First"], ["custom", "Custom Order"]];
+  const SORT_TOAST = { photos: "Sorted: Photos First", name: "Sorted By Name", due: "Sorted By Next Due", size: "Sorted By Size", new: "Sorted By Newest", custom: "Sorted: Custom Order" };
+  const SORT_KEY = "fishroom/pref.tankSort";
+  function sortPref() {
+    try { const v = JSON.parse(W.localStorage.getItem(SORT_KEY) || "{}") || {}; return { mode: SORTS.some(([k]) => k === v.mode) ? v.mode : "photos", order: Array.isArray(v.order) ? v.order.map(String) : [] }; }
+    catch (e) { return { mode: "photos", order: [] }; }
+  }
+  function sortSave(v) { try { W.localStorage.setItem(SORT_KEY, JSON.stringify({ mode: v.mode, order: v.order })); return true; } catch (e) { return false; } }
+  const galOf = (t) => {
+    const n = (v) => (v !== "" && v != null && isFinite(+v) && +v > 0 ? +v : null), v = n(t.volume);
+    if (v != null) return t.volumeUnit === "L" ? v / 3.785411784 : v;
+    const l = n(t.dimL), w = n(t.dimW), h = n(t.dimH);
+    if (l && w && h) { const c = l * w * h; return (t.dimUnit === "cm" ? c / 1000 : c * 0.016387064) / 3.785411784; }
+    const m = /^\s*([\d.]+)\s*(g|gal|gallons?|l|liters?|litres?)\b/i.exec(String(t.size || ""));
+    return m ? (/^l/i.test(m[2]) ? +m[1] / 3.785411784 : +m[1]) : null;
+  };
+  const byName = (a, b) => String(a.name || "").localeCompare(String(b.name || ""), "en", { sensitivity: "base" });
+  function sortTanks(list, pref) {
+    const L = list.slice(), last = (x) => (x == null ? 1 : 0);
+    if (pref.mode === "due") return L.sort((a, b) => last(a.nextWc) - last(b.nextWc) || String(a.nextWc || "").localeCompare(String(b.nextWc || "")) || byName(a, b));
+    if (pref.mode === "size") return L.sort((a, b) => { const x = galOf(a), y = galOf(b); return last(x) - last(y) || (y || 0) - (x || 0) || byName(a, b); });
+    if (pref.mode === "new") { const d = (t) => (/^\d{4}-\d{2}-\d{2}$/.test(String(t.started || "")) ? t.started : null); return L.sort((a, b) => last(d(a)) - last(d(b)) || String(d(b) || "").localeCompare(String(d(a) || "")) || byName(a, b)); }
+    if (pref.mode === "custom") { const at = (t) => { const i = pref.order.indexOf(String(t.uid)); return i < 0 ? 1e6 : i; }; return L.sort((a, b) => at(a) - at(b) || byName(a, b)); }
+    return L.sort(byName); // Photos First and Name A–Z (the photo tanks come first either way: they're the cards)
+  }
+  // which tanks have a photo: the card's photo cache; the ones not looked up yet are looked up once, then Tanks draws again
+  function photoState(card, list) {
+    const P = W.ARC.photos, out = {};
+    if (!P || !P.available()) return out;
+    if (card._phRev !== P.rev) { card._phNewest = Object.create(null); card._phRev = P.rev; }
+    const N = card._phNewest = card._phNewest || Object.create(null), need = [];
+    for (const t of list) { if (!t.id) continue; const k = P.tankKey(t.id); if (k in N) out[t.uid] = !!(N[k] && P.validData(N[k].data)); else need.push(k); }
+    if (need.length && !card._appPhLook) {
+      card._appPhLook = true;
+      Promise.all(need.map((k) => P.list(k).then((l) => { N[k] = l[0] || null; }, () => { N[k] = null; }))).then(() => {
+        card._appPhLook = false;
+        const s = card._state;
+        if (card.isConnected && (s.appTab || "tanks") === "tanks" && !s.open && !s.modal && !s.logSheet && !s.sortSheet) card._render();
+      });
+    }
+    return out;
+  }
+  function sortSheet(card, list) {
+    const pref = sortPref(), custom = pref.mode === "custom", L = custom ? sortTanks(list, pref) : [];
+    return `<div class="overlay bsheet" id="sortov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="sortsheett"><div class="handle" aria-hidden="true"></div>
+      <div class="mhead"><div class="mtitle" id="sortsheett" tabindex="-1" role="heading" aria-level="2">Sort Tanks</div><button class="x" id="sortclose" aria-label="Close">${ic("close")}</button></div>
+      <div class="sorts" role="radiogroup" aria-label="Sort Tanks">${SORTS.map(([k, n]) => `<button class="srt" role="radio" data-sort="${k}" aria-checked="${pref.mode === k}" tabindex="${pref.mode === k ? 0 : -1}"><span class="rd" aria-hidden="true"></span>${n}</button>`).join("")}</div>
+      ${custom ? `<div class="bsm">Drag a tank by its handle, or use the arrows.</div><ol class="corder" aria-label="Custom Order">${L.map((t, i) => `<li class="co" data-cuid="${esc(t.uid)}"><span class="grip" aria-hidden="true">${ic("menu", 20)}</span><span class="con">${esc(t.name)}</span><button class="ib cmove" data-cmove="-1" aria-label="Move ${esc(t.name)} Up" ${i ? "" : 'disabled aria-disabled="true"'}>${ic("chev", 20)}</button><button class="ib cmove dn" data-cmove="1" aria-label="Move ${esc(t.name)} Down" ${i < L.length - 1 ? "" : 'disabled aria-disabled="true"'}>${ic("chev", 20)}</button></li>`).join("")}</ol>` : ""}
+    </div></div>`;
+  }
   function tanksHtml(card, ctx) {
     const s = card._state, live = ctx.live;
     const groups = [...new Set(live.map((t) => t.group || "Other"))];
     const pick = groups.includes(s.appGroup) ? s.appGroup : "all";
     const chip = (k, label, n) => `<button class="fc" data-appgroup="${esc(k)}" aria-pressed="${pick === k}">${pick === k ? ic("check", 18) : ""}${esc(label)} ${n}</button>`;
-    const shown = live.filter((t) => pick === "all" || (t.group || "Other") === pick);
+    const pref = sortPref(), has = photoState(card, live);
+    const shown = sortTanks(live.filter((t) => pick === "all" || (t.group || "Other") === pick), pref);
+    const withPh = shown.filter((t) => !t.broken && has[t.uid]), noPh = shown.filter((t) => t.broken || !has[t.uid]);
     const acts = ib("searchbtn", "search", "Search") + (ctx.tanks.length ? ib("addtankbtn", "plus", "Add A Tank") : "") + ib("appmenu", "vmore", "More Options", `aria-haspopup="menu" aria-expanded="${s.appMenu === "tanks"}"`);
     const body = !ctx.tanks.length ? ctx.welcome
       : `${groups.length > 1 ? `<div class="filters" role="group" aria-label="Show">${chip("all", "All", live.length)}${groups.map((g) => chip(g, GROUP_SHOW[g] || g, live.filter((t) => (t.group || "Other") === g).length)).join("")}</div>` : ""}
-        <div class="tcards">${shown.map((t) => (t.broken ? card._tile(t) : tankCard(card, t))).join("")}</div>
+        ${withPh.length ? `<div class="tcards">${withPh.map((t) => tankCard(card, t, true)).join("")}</div>` : ""}
+        ${noPh.length && withPh.length ? `<h3 class="trhead">No Photo Yet</h3>` : ""}
+        ${noPh.length ? `<div class="trows">${noPh.map((t) => (t.broken ? card._tile(t) : tankRow(card, t))).join("")}</div>` : ""}
         <div style="padding:0 16px">${ctx.plannedHtml}${ctx.suppliesHtml}${ctx.generalHtml}${ctx.archivedHtml}</div>`;
     const m = s.appMenu === "tanks" ? menu([
       { id: "buyopen", icon: "receipt", label: "Log A Purchase" }, { id: "saleopen", icon: "dollar", label: "Log A Sale" },
       ctx.orders ? { id: "ordersopen", icon: "box", label: `On Order (${ctx.orders})` } : null,
       ctx.rack ? { id: "rackwc", icon: "drop", label: "Change All Shrimp Tanks" } : null,
       ctx.calc ? { id: "calcopen", icon: "calc", label: "Calculators" } : null, { id: "exportopen", icon: "download", label: "Export" },
+      live.length > 1 ? { id: "sortopen", icon: "tune", label: "Sort Tanks" } : null,
     ]) : "";
     return `${appBar("Tanks", acts)}<div class="apage" id="tanks">${ctx.sampleBanner ? `<div style="padding:0 16px">${ctx.sampleBanner}</div>` : ""}${body}</div>${m}`;
   }
@@ -463,5 +561,5 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
     </div></div>`;
   }
 
-  ARC.APP = { ic, PATHS, EMOJI, deEmoji, iconize, toastIcon, CSS, appBar, ib, menu, todayHtml, tanksHtml, tankCard, tankPage, logSheet, KINDS, KIND_ICON, GROUP_SHOW };
+  ARC.APP = { ic, PATHS, EMOJI, deEmoji, iconize, toastIcon, CSS, appBar, ib, menu, todayHtml, tanksHtml, tankCard, tankRow, tankPage, logSheet, sortSheet, sortPref, sortSave, sortTanks, SORTS, SORT_TOAST, KINDS, KIND_ICON, GROUP_SHOW };
 })();

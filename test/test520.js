@@ -66,7 +66,7 @@ const check = (p, where) => p.evaluate((where) => {
       await p.click("text=Phone Reminders"); await h.wait(500); await toEnd(p); await h.wait(200);
       bad.push(...(await check(p, `${tag} more/phone reminders`)).bad);
       await p.click("#nav_tanks"); await h.wait(500);
-      await p.evaluate(() => document.querySelector("fish-room-card").shadowRoot.querySelector(".tc[data-open]").click()); await h.wait(600);
+      await p.evaluate(() => document.querySelector("fish-room-card").shadowRoot.querySelector("[data-open]").click()); await h.wait(600);
       await toEnd(p); await h.wait(200);
       const c = await check(p, `${tag} tank page`); bad.push(...c.bad);
       assert.ok(c.hidden, `${tag}: a tank page covers the bar`);
@@ -81,7 +81,7 @@ const check = (p, where) => p.evaluate((where) => {
       const p = h.page, H = 860;
       await p.evaluate(() => { const s = document.documentElement.style; s.setProperty("--sat", "24px"); s.setProperty("--sab", "48px"); });
       await p.click("#nav_tanks"); await h.wait(400);
-      await p.evaluate(() => document.querySelector("fish-room-card").shadowRoot.querySelector(".tc[data-open]").click()); await h.wait(600);
+      await p.evaluate(() => document.querySelector("fish-room-card").shadowRoot.querySelector("[data-open]").click()); await h.wait(600);
       const ends = (where) => p.evaluate(([where, H]) => {
         const R = document.querySelector("fish-room-card").shadowRoot, out = [];
         const box = [...R.querySelectorAll("#ov, #ov *")].find((e) => e.scrollHeight > e.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(e).overflowY));
@@ -113,7 +113,7 @@ const check = (p, where) => p.evaluate((where) => {
 
     // the Tanks cards
     for (const [w, cols] of [[360, 1], [700, 2], [900, 3]]) {
-      const h = await S.openApp({ newContext: (o) => b.newContext({ ...o, viewport: { width: w, height: 900 }, deviceScaleFactor: 1 }) }, url, { photos: w === 700 });
+      const h = await S.openApp({ newContext: (o) => b.newContext({ ...o, viewport: { width: w, height: 900 }, deviceScaleFactor: 1 }) }, url);
       await h.page.click("#nav_tanks"); await h.wait(700);
       const r = await h.page.evaluate(() => {
         const R = document.querySelector("fish-room-card").shadowRoot;
@@ -134,10 +134,7 @@ const check = (p, where) => p.evaluate((where) => {
       assert.strictEqual(r.art, r.noph, `${w}: every card without a photo shows the drawn water`);
       assert.strictEqual(r.add, r.noph, `${w}: and an Add Photo button`);
       assert.strictEqual(r.addOnPhoto, 0, `${w}: no Add Photo over a photo`);
-      if (w === 360) { // Add Photo opens the picker for that tank (and not the tank)
-        const picked = await h.page.evaluate(() => { const c = document.querySelector("fish-room-card"); let key = null; c._phPick = (k) => { key = k; }; const a = c.shadowRoot.querySelector(".addph"); a.click(); return { key, open: c._state.open, want: a.dataset.photo }; });
-        assert.ok(picked.key && picked.key === picked.want && !picked.open, `Add Photo opens the photo picker for its tank (${JSON.stringify(picked)})`);
-      }
+      // (a tank without a photo is a compact row now, with its own Add Photo: test522)
       await h.ctx.close();
     }
     console.log("test520 ok");

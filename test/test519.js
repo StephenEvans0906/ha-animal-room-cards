@@ -9,7 +9,7 @@ const { boot, seed } = require("./app-boot.js");
   const { R, card, w } = h;
   await h.tap(h.$("nav_tanks"));
   const t = card()._model().tanks[0];
-  await h.tap(R(`.tc[data-open="${t.uid}"]`));
+  await h.tap(R(`[data-open="${t.uid}"]`));
   assert.ok(R("#ov"), "the tank opened");
   const realNow = w.Date.now;
   w.Date.now = () => realNow() + 2 * 864e5; // the clock is 2 days ahead when the popup closes
