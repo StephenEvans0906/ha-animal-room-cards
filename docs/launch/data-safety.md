@@ -145,7 +145,7 @@ target, after they have seen it, which is the user-initiated transfer Google exc
 | No user data in it | Every message and stack is scrubbed before it is kept and again when the report is made. It works as an allowlist: a word stays only if Siphon's own texts or common error messages use it, or it is code. It never stays if it is a word from the phone's lists (tank names, livestock, notes, supplies). Quoted text, numbers (values), emails, links and file paths always go, so a name that was typed but never saved can't get through either. Stacks keep code locations only (`app.js:279`, `SiphonWidget.java:55`). The build, Android version and phone model stay. What the person types under What Happened is sent as written, in plain view (test400, test402) |
 | Not tracking | No identifier of the person or the install, no account, no analytics SDK; the log holds time, build, Android version, phone model, message and stack only, and never leaves without the person |
 | Not in backups | Full Backup / Cloud Backup / the weekly automatic backup carry only the lists (test407); Android's own backup and device transfer exclude `files/problems` (`data_extraction_rules.xml`, `backup_rules.xml`) |
-| The person controls it | Phone Data → Report A Problem → 🗑️ Clear Problem Log (tap twice) empties it on the phone; uninstalling removes it |
+| The person controls it | Phone Data → Report A Problem → 🗑️ Clear Log (tap twice) empties it on the phone; uninstalling removes it |
 
 No new permission: the email draft attaches the report through the existing `FileProvider` (cache only).
 

@@ -9,11 +9,11 @@ const { boot, tick, J } = require("./problems-rig.js");
   await tick(100);
   assert.ok($("probcard"), "Phone Data has the card");
   assert.strictEqual($("probcard").querySelector("h2").textContent, "Report A Problem");
-  assert.strictEqual($("probcount").textContent, "No Problems Logged On This Phone");
+  assert.strictEqual($("probcount").textContent, "No Problems Logged");
   assert.ok($("probclear").disabled, "nothing to clear");
   w.dispatchEvent(new w.ErrorEvent("error", { message: "Failed at app.js:7", error: new w.Error("Failed at app.js:7") }));
   await tick();
-  assert.strictEqual($("probcount").textContent, "1 Problem Logged On This Phone");
+  assert.strictEqual($("probcount").textContent, "1 Problem Logged");
   assert.ok(!$("probclear").disabled);
   // open
   $("dataview").classList.remove("hidden");

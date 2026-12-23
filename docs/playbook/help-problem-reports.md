@@ -23,7 +23,7 @@ Written by the problem-reports job (2026-12-23). Paste the HTML block into `site
 <details class="faq">
   <summary>Does Siphon Collect Crash Reports Or Analytics?</summary>
   <div>
-    <p>No. Siphon has no analytics and sends nothing by itself. The problem log stays on your phone (the last 200 problems), isn't part of any backup, and goes only where you send it. To empty it: <span class="ui">⚙️ Backup &amp; Phone Data</span> → <span class="ui">🗑️ Clear Problem Log</span> (tap twice).</p>
+    <p>No. Siphon has no analytics and sends nothing by itself. The problem log stays on your phone (the last 200 problems), isn't part of any backup, and goes only where you send it. To empty it: <span class="ui">⚙️ Backup &amp; Phone Data</span> → <span class="ui">🗑️ Clear Log</span> (tap twice).</p>
   </div>
 </details>
 ```
@@ -42,7 +42,7 @@ Written by the problem-reports job (2026-12-23). Paste the HTML block into `site
   failed, where in the code). No tank names, notes, livestock or values.
 - **Does Siphon send crash reports automatically?** No. Nothing is ever sent unless you send it. After a crash Siphon
   asks once, with a toast, whether you want to report it.
-- **Can I delete the log?** Yes: Backup & Phone Data → 🗑️ Clear Problem Log, tap twice. Uninstalling also removes it.
+- **Can I delete the log?** Yes: Backup & Phone Data → 🗑️ Clear Log, tap twice. Uninstalling also removes it.
 - **Is the log in my backups?** No. Backups hold your tanks and log only; Android's own backup leaves the problem log
   out too.
 - **Is it part of Siphon Pro?** No, Report A Problem is free for everyone.
