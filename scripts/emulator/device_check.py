@@ -741,7 +741,10 @@ def rhythm(today):
         back()
         time.sleep(1)
     # Phone Reminders on (Siphon Pro: test builds have it): the plan the native side keeps has the nudge on day 8
-    if not expect(tap_text("Phone Data", 30), "Backup & Phone Data opens"):
+    # (Redesign B: Phone Data is More; Phone Reminders is one of its screens)
+    if not expect(tap_text("More", 30, exact=True), "More is on the bottom bar"):
+        return False
+    if not expect(tap_text("Phone Reminders", 20), "More lists Phone Reminders"):
         return False
     if find(screen(), "Turn On Phone Reminders") is not None:
         tap_text("Turn On Phone Reminders", 15)
