@@ -90,8 +90,9 @@ const files = fs.readdirSync(path.join(ROOT, "store/screenshots")).filter((f) =>
 assert.deepStrictEqual(files, shots.SHOTS.map((s) => s.file).sort(), "store/screenshots has other files than the eight shots");
 // only Stephen's own photos are used, and each tank in the shots has one
 for (const [tank, p] of Object.entries(shots.PHOTOS)) { assert.ok(fs.existsSync(path.join(ROOT, "store/photos", p.file)), p.file); assert.ok(names.includes(tank), tank); }
-const html = shots.frameHtml("Tick Off Today From Your Home Screen", Buffer.from("x"));
-assert.ok(html.includes("Tick Off Today From Your Home Screen") && html.includes('class="phone"') && html.includes('class="pill"'));
+for (const sh of shots.SHOTS) assert.ok(!/\btick/i.test(sh.caption), "a caption says tick (Stephen's wording: log): " + sh.caption);
+const html = shots.frameHtml("Log Today's Tasks From Your Home Screen", Buffer.from("x"));
+assert.ok(html.includes("Log Today's Tasks From Your Home Screen") && html.includes('class="phone"') && html.includes('class="pill"'));
 // the host's 817 dp box at 1080 px wide fills the frame's screen with nothing cut off: 412 x 817 css px
 assert.strictEqual(shots.VIEW.width, 412);
 assert.ok(Math.abs(shots.VIEW.height - 817) <= 1, "frame screen height changed: " + shots.VIEW.height);
