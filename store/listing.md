@@ -31,7 +31,7 @@ Livestock That Stays Right
 
 On Your Home Screen
 • A Today widget with every water change, feeding, dose and filter clean that's due
-• Tick tasks off right on the widget (Siphon Pro): tap once, tap again to log, tap again to undo
+• Log tasks right from the widget (Siphon Pro): tap, tap again to confirm, tap once more to undo
 
 Photos, Plants And Care
 • Add photos to a tank, a livestock row or a plant, and see them in a viewer
@@ -45,7 +45,7 @@ Sales And Spending (Optional)
 
 Free, With An Optional Siphon Pro
 • Siphon Free covers up to 3 active tanks and this year in Money
-• Siphon Pro is one payment through Google Play, no subscription: unlimited tanks, Cloud Backup to Google Drive, ticking tasks off on the home screen widget, water insights, phone reminders and past years in Money
+• Siphon Pro is one payment through Google Play, no subscription: unlimited tanks, Cloud Backup to Google Drive, logging tasks from the home screen widget, water insights, phone reminders and past years in Money
 
 Your Data Stays Yours
 • Everything is kept on your phone. No account, no ads, no tracking

@@ -85,7 +85,7 @@ const ymd = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0
   assert.strictEqual(logN(), n1, "nothing saved");
   assert.ok(putBacks.length === 1 && putBacks[0][0].key === "wc|bd", `kept on the widget: ${J(putBacks)}`);
   toasts.push(w.document.getElementById("toasttext").textContent); // the app's own toast
-  assert.ok(toasts.some((m) => /⚠️ Not Logged: Blue Dreams · 30% Water Change \(.*\) · Still Ticked On The Widget/.test(m)), `warned: ${J(toasts.slice(-2))}`);
+  assert.ok(toasts.some((m) => /⚠️ Not Logged: Blue Dreams · 30% Water Change \(.*\) · Still Waiting On The Widget/.test(m)), `warned: ${J(toasts.slice(-2))}`);
   assert.ok(!toasts.some((m) => /Logged From Widget:.*Overdue/.test(m)), "the toast names the task, not how late it was");
   // the launch take waits for build.json (Pro isn't known before it) instead of refusing the ticks
   assert.ok(/proReady/.test(read("app/www/app.js")) && /await Promise\.race\(\[proReady/.test(read("app/www/app.js")), "widgetTake waits for Pro to be known");

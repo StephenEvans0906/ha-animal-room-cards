@@ -695,7 +695,7 @@
       try { q = JSON.parse((got && got.queue) || "[]"); } catch (e) { q = []; }
       try { open = got && got.open ? JSON.parse(got.open) : null; } catch (e) { open = null; }
       if (!Array.isArray(q)) q = [];
-      if (q.length && !window.SiphonPro.active) toast({ message: "⚠️ Not Logged: Ticking Off From The Widget Comes With Siphon Pro" });
+      if (q.length && !window.SiphonPro.active) toast({ message: "⚠️ Not Logged: Logging From The Widget Comes With Siphon Pro" });
       else if (q.length) {
         const ids = [], done = [], bad = [], retry = [];
         for (const it of q) {
@@ -709,7 +709,7 @@
         if (retry.length && P.SiphonWidget.putBack) { try { await P.SiphonWidget.putBack({ queue: JSON.stringify(retry) }); kept = true; } catch (e) {} }
         const okMsg = done.length ? `✅ Logged From Widget: ${done.join(" · ")}` : "";
         if (bad.length) {
-          toast({ message: `${okMsg ? `${okMsg} · ` : ""}⚠️ Not Logged: ${bad.join(" · ")}${kept ? " · Still Ticked On The Widget: Siphon Tries Again Next Time It Opens" : ""}` });
+          toast({ message: `${okMsg ? `${okMsg} · ` : ""}⚠️ Not Logged: ${bad.join(" · ")}${kept ? " · Still Waiting On The Widget: Siphon Tries Again Next Time It Opens" : ""}` });
           if (ids.length && card._toastUndo) setTimeout(() => card._toastUndo(okMsg, "todo.fish_log", ids), 6000); // Undo for the ones that did log
         }
         else if (ids.length && card._toastUndo) card._toastUndo(okMsg, "todo.fish_log", ids);
