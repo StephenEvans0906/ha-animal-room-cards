@@ -15,6 +15,7 @@ Times are UTC in this log (Stephen is Arizona time = UTC-7; quote him local time
 | 2026-12-23 | Redesign B to main | 15:52 | 2-3h, then at 16:30 "~1h" | 1h41m (17:33) | 0.67 / 1.6 | first quote too high, second too low: ignored CI reruns (~15 min each) |
 | 2026-12-23 | Combined build (from 17:03 "45-60 min") | 17:03 | 45-60m | 3h14m (20:17, build 168) | 3.7 | stuck queued run (15m), emulator found 3 harness bugs + 1 real app bug (tap shield on Date.now) |
 | 2026-12-23 | Emulator fix round (from 18:37) | 18:37 | 45-75m (12:25-12:55 AZ) | 1h40m (20:17) | 1.7 | 5 emulator iterations at ~10m each |
+| 2026-12-23 | Fold, bar overlap, no-photo cards (quoted 1:20 PM AZ, re-quoted 1:50) | 20:20 | 55-85m then 2:45-3:15 PM AZ | 1h42m (3:02 PM AZ, build 171) | 1.2 | landed inside the re-quoted window |
 
 ## Calibration so far
 - Docs-only or mockup jobs: ~15 minutes. Don't quote human time.
