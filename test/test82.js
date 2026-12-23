@@ -65,12 +65,12 @@ const NOTE = "Back: Rotala 'Blood Red', Ludwigia repens (added Oct 31). Mid: Cry
     const t = h.tank("Planted");
     assert.strictEqual(t.plants, NOTE, "the old note stays");
     const by = Object.fromEntries(t.plants2.map((p) => [p.name, p]));
-    assert.deepStrictEqual(Object.keys(by), ["Rotala 'Blood Red'", "Ludwigia repens", "Crypts wendtii", "Java fern", "Monte Carlo"]);
+    assert.deepStrictEqual(Object.keys(by), ["Rotala 'Blood Red'", "Ludwigia Repens", "Crypts Wendtii", "Java Fern", "Monte Carlo"], "saved capitalized, like livestock");
     assert.deepStrictEqual(by["Rotala 'Blood Red'"].cells, ["bl", "bc", "br"], "a plant under Back gets the whole back row");
     assert.deepStrictEqual(by["Monte Carlo"].cells, ["fl", "fc", "fr"]);
-    assert.deepStrictEqual(by["Crypts wendtii"].cells, ["ml", "mc", "mr"]);
-    assert.deepStrictEqual(by["Java fern"].tags.sort(), ["wood"], "on the trunk: wood only (Emersed needs the word)");
-    assert.strictEqual(by["Ludwigia repens"].note, "added Oct 31");
+    assert.deepStrictEqual(by["Crypts Wendtii"].cells, ["ml", "mc", "mr"]);
+    assert.deepStrictEqual(by["Java Fern"].tags.sort(), ["wood"], "on the trunk: wood only (Emersed needs the word)");
+    assert.strictEqual(by["Ludwigia Repens"].note, "added Oct 31");
     assert.ok(t.plants2.every((p) => p.id && Array.isArray(p.cells) && Array.isArray(p.tags)), "every plant has an id");
     // the Tank Map shows them
     await h.open("Planted");
@@ -80,7 +80,7 @@ const NOTE = "Back: Rotala 'Blood Red', Ludwigia repens (added Oct 31). Mid: Cry
     assert.strictEqual(cells.length, 9);
     assert.ok(cells[0].textContent.includes("Back Left") && cells[0].textContent.includes("Rotala"), "back row on top");
     assert.ok(cells[8].textContent.includes("Monte Carlo"), "front row at the bottom");
-    assert.ok([...h.R.querySelectorAll(".plstrip")].some((x) => x.textContent.includes("On Wood") && x.textContent.includes("Java fern")), "a strip for On Wood");
+    assert.ok([...h.R.querySelectorAll(".plstrip")].some((x) => x.textContent.includes("On Wood") && x.textContent.includes("Java Fern")), "a strip for On Wood");
     assert.ok(!h.$("plreview"), "no review offer once the list exists");
   }
   // ---- Start Empty: an empty list is saved on purpose, the note is kept ----
@@ -122,7 +122,7 @@ const NOTE = "Back: Rotala 'Blood Red', Ludwigia repens (added Oct 31). Mid: Cry
     assert.ok(row.textContent.includes("Rotala <b>x</b>") && !row.querySelector("b"), "the name is shown as text");
     assert.strictEqual(row.querySelectorAll(".plmini i.on").length, 2, "mini grid shows two cells");
     assert.ok(row.textContent.includes("On Rock"));
-    await h.click(h.$("pl_add")); h.set("pl_name", "Ludwigia"); await h.click(h.q('[data-plcell="mc"]')); await h.click(h.$("pl_done"));
+    await h.click(h.$("pl_add")); h.set("pl_name", "ludwigia"); await h.click(h.q('[data-plcell="mc"]')); await h.click(h.$("pl_done"));
     // the same name twice is refused
     await h.click(h.$("pl_add")); h.set("pl_name", "ludwigia "); h.$("edsave").click(); await tick(100);
     assert.ok(/Is In The Plant List Twice: Give Each A Different Name/.test(h.last()), h.last());
@@ -131,6 +131,7 @@ const NOTE = "Back: Rotala 'Blood Red', Ludwigia repens (added Oct 31). Mid: Cry
     assert.ok(h.last().startsWith("✅ Saved Scape"), h.last());
     let t = h.tank("Scape");
     assert.strictEqual(t.plants2.length, 2);
+    assert.strictEqual(t.plants2[1].name, "Ludwigia", "plant names are saved capitalized, like livestock (typed \"ludwigia\")");
     const rot = t.plants2[0];
     assert.deepStrictEqual([rot.name, rot.cells, rot.tags, rot.note], ["Rotala <b>x</b>", ["bl", "bc"], ["rock"], "from the club"]);
     assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(rot.added), "added date kept");

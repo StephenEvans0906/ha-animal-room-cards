@@ -6565,12 +6565,12 @@ class FishRoomCard extends RoomCardBase {
       const keys = new Set(), list = [], now = Date.now();
       for (const p0 of pl) {
         if (!p0 || typeof p0 !== "object") continue;
-        const name = String(p0.name || "").trim();
+        const name = titleName(p0.name); // saved capitalized, as livestock names are ("java fern" → "Java Fern")
         if (!name) { this._refuse("A Plant Has No Name"); return; }
         if (name.length > 200) { this._refuse("Plant Names Can Be Up To 200 Characters"); return; }
         const w0 = was.get(String(p0.id)), oldName = w0 ? txt(w0.name).trim() : "";
         // a Trim's What lists plants with commas between them
-        if (name.includes(",") && name !== oldName) { this._refuse(`Plant Names Can't Have Commas: ${name}`); return; }
+        if (name.includes(",") && plKey(name) !== plKey(oldName)) { this._refuse(`Plant Names Can't Have Commas: ${name}`); return; }
         const k = plKey(name);
         if (!p0.gone && keys.has(k) && !twice.has(k)) { this._refuse(`${name} Is In The Plant List Twice: Give Each A Different Name`); return; }
         if (!p0.gone) keys.add(k);

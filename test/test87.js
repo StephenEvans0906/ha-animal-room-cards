@@ -104,7 +104,7 @@ async function both(dv) {
   return tp;
 }
 const base = (pl, extra = {}) => rec("A", { id: "a", name: "A", group: "Fish", ...(pl ? { plants2: pl } : {}), ...extra });
-const PL = () => [{ id: "p1", name: "Rotala", cells: ["bl"], tags: [] }, { id: "p2", name: "Ludwigia", cells: ["ml"], tags: [] }, { id: "p3", name: "Java fern", cells: [], tags: ["wood"], gone: "2026-12-01" }];
+const PL = () => [{ id: "p1", name: "Rotala", cells: ["bl"], tags: [] }, { id: "p2", name: "Ludwigia", cells: ["ml"], tags: [] }, { id: "p3", name: "Java Fern", cells: [], tags: ["wood"], gone: "2026-12-01" }];
 
 (async () => {
   // ---- D1: the same plant added on both devices before a sync is one plant after it, and Edit Tank still saves ----
@@ -142,7 +142,7 @@ const PL = () => [{ id: "p1", name: "Rotala", cells: ["bl"], tags: [] }, { id: "
     assert.ok(pt.every((p) => p.id === "p3" || p.upd > 0), "changed plants are stamped (upd)");
     assert.strictEqual(pt.find((p) => p.id === "p3").upd, undefined, "an untouched plant isn't stamped");
     assert.deepStrictEqual(pt.find((p) => p.id === "p1").names, ["Rotala"], "the old name is kept");
-    await dv.hp.open("A"); await dv.hp.click(dv.hp.qa("[data-plrestore]").find((b) => b.closest(".kv").textContent.includes("Java fern")), 120); await dv.hp.close();
+    await dv.hp.open("A"); await dv.hp.click(dv.hp.qa("[data-plrestore]").find((b) => b.closest(".kv").textContent.includes("Java Fern")), 120); await dv.hp.close();
     await tick(5);
     await editTank(dv.hd, () => dv.hd.set("ed_wcDays", "5"));
     const tp = await both(dv);
