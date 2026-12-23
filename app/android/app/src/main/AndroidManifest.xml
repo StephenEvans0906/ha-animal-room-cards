@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <application
+        android:name=".SiphonApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -115,6 +116,14 @@
         </provider>
         <service android:name="androidx.work.impl.foreground.SystemForegroundService" tools:node="remove" />
     </application>
+
+    <!-- Report A Problem: Android 11+ only shows apps the manifest asks about; this one asks whether an email app is there -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="mailto" />
+        </intent>
+    </queries>
 
     <!-- Permissions -->
 

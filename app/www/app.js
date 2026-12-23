@@ -85,12 +85,16 @@
   }
   // while Quick Tips or the Pro sheet is open, the page behind it can't be reached with Tab or a screen reader
   function overlayInert() {
-    const on = !$("prosheet").classList.contains("hidden") || !$("tips").classList.contains("hidden");
+    const rep = !!(probForm && probForm.isOpen());
+    const on = !$("prosheet").classList.contains("hidden") || !$("tips").classList.contains("hidden") || rep;
+    // Report A Problem sits over everything: what's under it can't be reached either
+    for (const id of ["prosheet", "sheetimp"]) { const el = $(id); if (el) { if (rep) el.setAttribute("inert", ""); else el.removeAttribute("inert"); } }
     for (const id of ["cardview", "dataview"]) { if (on) $(id).setAttribute("inert", ""); else $(id).removeAttribute("inert"); }
     // the Pro sheet sits on top of Quick Tips (both can be open): the tips behind it can't be reached either
-    if (!$("prosheet").classList.contains("hidden") && !$("tips").classList.contains("hidden")) $("tips").setAttribute("inert", ""); else $("tips").removeAttribute("inert");
+    if (rep || (!$("prosheet").classList.contains("hidden") && !$("tips").classList.contains("hidden"))) $("tips").setAttribute("inert", ""); else $("tips").removeAttribute("inert");
   }
   function proSheetOpen() {
+    if (probForm && probForm.isOpen()) probForm.close(); // (never under the report sheet)
     const sh = $("prosheet");
     if (!sh.classList.contains("hidden")) { proSheetShow(); return; }
     proFocus = document.activeElement;
@@ -266,18 +270,37 @@
     if (!b.classList.contains("hidden")) hideToast();
     b.classList.add("hidden"); b.textContent = ""; b.onclick = null;
   }
-  // ---- problems log: the last 20 errors and ⚠️ messages, kept on this phone only; Send Feedback adds them to the email ----
+  // ---- problems log: problems.js (tests 400-409) keeps the last 200 problems on this phone, scrubbed of the person's
+  // data (no tank names, notes, livestock or values); Report A Problem sends them only when the person chooses.
+  // Without problems.js (older test rigs) the old 20-entry log below is used. ----
   const ERRS = "fishroom/problems";
+  const PR = window.SiphonProblems || null;
+  // the words of the phone's lists, worked out again at most every 2 s (a report is made from a fresh copy)
+  let probDictAt = 0, probDictV = null;
+  const probDict = (fresh) => { if (fresh || !probDictV || Date.now() - probDictAt > 2000) { probDictV = PR.dictFrom(store.lists); probDictAt = Date.now(); } return probDictV; };
+  const probLog = PR ? PR.create({ storage: PR.phoneStorage(window), dict: () => probDict(false), freshDict: () => probDict(true) }) : null;
+  let probForm = null; // the Report A Problem form (mounted with the Phone Data page below)
+  const probLeft = PR ? PR.aliveWasLeft(window.localStorage) : false; // the last session ended while Siphon was showing
+  if (probLog) {
+    PR.watchWindow(window, probLog); PR.watchStore(window.FishStore, probLog); PR.watchLogic(window.FishLogic, probLog);
+    if (window.Capacitor && window.Capacitor.Plugins) PR.watchPlugins(window.Capacitor.Plugins, ["SiphonWidget", "SiphonBackup", "SiphonReminders", "SiphonPhotos", "NativePurchases", "LocalNotifications"], probLog);
+  }
   function noteProblem(msg) {
+    if (probLog) { probLog.note(/^⚠️/.test(String(msg || "")) ? "warn" : "note", String(msg || "").replace(/^Error:\s*/, "")); return; }
     try {
       const list = JSON.parse(window.localStorage.getItem(ERRS) || "[]");
       list.push({ t: new Date().toISOString().slice(0, 16).replace("T", " "), m: String(msg || "").slice(0, 300) });
       window.localStorage.setItem(ERRS, JSON.stringify(list.slice(-20)));
     } catch (e) {}
   }
-  const problems = () => { try { const l = JSON.parse(window.localStorage.getItem(ERRS) || "[]"); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
-  window.addEventListener("error", (e) => noteProblem(`Error: ${(e && e.message) || e}${e && e.filename ? ` (${String(e.filename).split("/").pop()}:${e.lineno})` : ""}`));
-  window.addEventListener("unhandledrejection", (e) => noteProblem(`Error: ${(e && e.reason && e.reason.message) || (e && e.reason) || "a task failed"}`));
+  const problems = () => {
+    if (probLog) { const d = probDict(true); return probLog.entries().map((x) => ({ t: PR.stamp(x.t), m: PR.scrub(x.m, d) })); }
+    try { const l = JSON.parse(window.localStorage.getItem(ERRS) || "[]"); return Array.isArray(l) ? l : []; } catch (e) { return []; }
+  };
+  if (!probLog) {
+    window.addEventListener("error", (e) => noteProblem(`Error: ${(e && e.message) || e}${e && e.filename ? ` (${String(e.filename).split("/").pop()}:${e.lineno})` : ""}`));
+    window.addEventListener("unhandledrejection", (e) => noteProblem(`Error: ${(e && e.reason && e.reason.message) || (e && e.reason) || "a task failed"}`));
+  }
   function toast({ message, duration, action }) {
     if (/^⚠️/.test(String(message || ""))) noteProblem(message);
     $("toasttext").textContent = message || "";
@@ -568,7 +591,7 @@
   let buildNo = null, playBuild = false; // a Google Play build never looks for test builds on GitHub
   // "2026-12-20" (as apk.yml / play.yml write it) shows as "Dec 20, 2026"; anything else as it is
   const buildDate = (d) => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(d || "")); return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : String(d == null ? "" : d); };
-  fetch("build.json").then((r) => r.json()).then((b) => { buildNo = Number(b.number) || null; playBuild = b.store === "play"; buildInfo = b; setPro(b); $("build").textContent = `Build ${b.number} · ${String(b.commit).slice(0, 7)} · ${buildDate(b.date)}`; checkUpdate(); }).catch(() => { setPro({ store: "unknown" }); });
+  fetch("build.json").then((r) => r.json()).then((b) => { buildNo = Number(b.number) || null; playBuild = b.store === "play"; buildInfo = b; probEnv(b); setPro(b); $("build").textContent = `Build ${b.number} · ${String(b.commit).slice(0, 7)} · ${buildDate(b.date)}`; checkUpdate(); }).catch(() => { setPro({ store: "unknown" }); });
   // ---- Home Assistant sign-in (step 5) ----
   const P = (cap && cap.Plugins) || {};
   const native = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
@@ -993,6 +1016,78 @@
     catch (e) { toast({ message: `⚠️ Couldn't Open An Email App: Write To ${FEEDBACK_EMAIL}` }); }
   });
 
+  // ---- Report A Problem (problems.js, tests 400-409): the form, exactly what will be sent, then the person's own email
+  // app or Android's share sheet (nothing is ever sent by the app itself); the one-time "closed unexpectedly" toast ----
+  function probEnv(b) {
+    if (!probLog || !b || typeof b !== "object") return;
+    probLog.env({ build: Number.isFinite(+b.number) && +b.number > 0 ? String(+b.number) : "", commit: String(b.commit || ""), store: b.store === "play" ? "play" : "test" });
+  }
+  if (probLog) {
+    probForm = PR.mountForm({
+      doc: document, log: probLog, email: FEEDBACK_EMAIL, toast,
+      onOpen: () => { hideToast(); overlayInert(); }, onClose: () => { overlayInert(); }, // (the toast would cover the buttons)
+      async emailApp(text, name, subject) {
+        const PS = P.SiphonProblems;
+        if (native && PS && PS.email && P.Filesystem) {
+          const w = await P.Filesystem.writeFile({ path: `reports/${name}`, data: text, directory: "CACHE", encoding: "utf8", recursive: true });
+          const body = text.length > 4000 ? `${text.slice(0, 4000)}\n…\n(The whole report is in the attached file.)` : text;
+          await PS.email({ to: FEEDBACK_EMAIL, subject, body, path: w.uri });
+          return;
+        }
+        const url = `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text.length > 6000 ? `${text.slice(0, 6000)}\n…\n(Shortened: use Copy Details for the whole report.)` : text)}`;
+        window.__lastMailto = url;
+        (window.__openUrl || ((u) => { window.location.href = u; }))(url);
+      },
+      async share(text, name, subject) {
+        if (native && P.Share && P.Filesystem) {
+          const w = await P.Filesystem.writeFile({ path: `reports/${name}`, data: text, directory: "CACHE", encoding: "utf8", recursive: true });
+          try { await P.Share.share({ title: subject, files: [w.uri], dialogTitle: "Send The Report With" }); }
+          catch (e) { if (/cancel/i.test(String((e && e.message) || e))) return "cancelled"; throw e; }
+          return "shared";
+        }
+        if (navigator.share) {
+          try { await navigator.share({ title: subject, text }); } catch (e) { if (e && e.name === "AbortError") return "cancelled"; throw e; }
+          return "shared";
+        }
+        throw new Error("No sharing on this phone");
+      },
+      copy: (text) => (window.ARC && window.ARC.copyText ? Promise.resolve(window.ARC.copyText(text)) : navigator.clipboard.writeText(text)),
+    });
+  }
+  // Siphon is showing: if the app dies now (not closed or put away), the next start knows
+  const probAlive = () => { if (PR) PR.setAlive(window.localStorage, !document.hidden); };
+  const probAway = () => { if (PR) PR.setAlive(window.localStorage, false); if (probLog) probLog.save(); };
+  document.addEventListener("visibilitychange", () => { if (document.hidden) probAway(); else probAlive(); });
+  window.addEventListener("pagehide", probAway);
+  let probStarted = false;
+  async function probStart() {
+    if (!probLog || probStarted) return;
+    probStarted = true;
+    try { await probLog.load(); } catch (e) {}
+    probLog.migrate(window.localStorage);
+    const PS = P.SiphonProblems;
+    try {
+      if (PS && PS.info) { const i = await PS.info(); probLog.env({ android: String((i && i.android) || ""), sdk: String((i && i.sdk) || ""), model: String((i && i.model) || "") }); }
+      else { const ua = navigator.userAgent || ""; probLog.env({ android: (/Android ([\d.]+)/.exec(ua) || [])[1] || "", model: (/Android [\d.]+; ([^;)]+)/.exec(ua) || [])[1] || "" }); }
+    } catch (e) {}
+    let crash = null;
+    try {
+      if (PS && PS.takeCrash) { const r = await PS.takeCrash(); crash = r && r.crash ? JSON.parse(r.crash) : null; }
+      else crash = await PR.phoneStorage(window).takeCrash();
+    } catch (e) { crash = null; }
+    const c = PR.crashEntry(crash);
+    if (c) probLog.note("native", c.msg, c.stack, { t: c.t, v: c.version });
+    else if (probLeft) probLog.note("stopped", "Siphon Stopped While It Was Open (No Details From Android)");
+    probAlive();
+    if (c || probLeft) setTimeout(() => probOffer(0), 2500); // after the start-up messages and Quick Tips had their turn
+  }
+  // one calm toast, once the start-up messages are done and nothing sits on top
+  function probOffer(tries) {
+    const busy = !$("toast").classList.contains("hidden") || !$("tips").classList.contains("hidden") || !$("prosheet").classList.contains("hidden") || (window.SiphonSheetImport && window.SiphonSheetImport.isOpen()) || document.hidden;
+    if (busy && tries < 20) { setTimeout(() => probOffer(tries + 1), 1500); return; }
+    toast({ message: "Siphon Closed Unexpectedly Last Time · Report It?", duration: 12000, action: { text: "Report", action: () => probForm && probForm.open() } });
+  }
+
   // ---- Privacy Policy (Phone Data footer): the same page the Play listing links to, in the in-app browser ----
   const PRIVACY_URL = "https://stephenevans0906.github.io/ha-animal-room-cards/privacy.html";
   $("privacy").addEventListener("click", async () => {
@@ -1349,7 +1444,8 @@
   window.ARC = window.ARC || {}; window.ARC.appBack = true;
   // Android back button: step back inside the app (inline edit -> popup -> Phone Data -> card) before leaving it.
   function goBack() {
-    if (window.SiphonSheetImport && window.SiphonSheetImport.isOpen()) return window.SiphonSheetImport.back(); // the import sits over everything
+    if (probForm && probForm.isOpen()) return probForm.close(); // Report A Problem sits over everything
+    if (window.SiphonSheetImport && window.SiphonSheetImport.isOpen()) return window.SiphonSheetImport.back(); // then the import
     // Quick Tips, then the Pro sheet (they sit over everything), then Money's period sheet, then the card's popups
     if (!$("prosheet").classList.contains("hidden") && !$("tips").classList.contains("hidden")) { proSheetClose(); return true; }
     if (!$("tips").classList.contains("hidden")) { closeTips(); return true; }
@@ -2497,5 +2593,5 @@
 
   window.SiphonSheetImport = { open: (f) => siFile(f), back: () => (siOpen() ? siBack() : false), isOpen: siOpen };
 
-  store.load().then(async () => { await loadOwner(); render(); show("card"); setTimeout(maybeTips, 600); setTimeout(() => { try { widgetTake(); } catch (e) {} }, 300); started = window.HAAuth ? haStart() : null; autoBackup().catch(() => {}); showAuto().catch(() => {}); fbStart().catch(() => {}); return started; }).catch((e) => { $("dataview").classList.remove("hidden"); say(`⚠️ Couldn't open the phone data: ${e.message || e}. Close the app and open it again.`, "bad"); });
+  store.load().finally(() => { probStart().catch(() => {}); }).then(async () => { await loadOwner(); render(); show("card"); setTimeout(maybeTips, 600); setTimeout(() => { try { widgetTake(); } catch (e) {} }, 300); started = window.HAAuth ? haStart() : null; autoBackup().catch(() => {}); showAuto().catch(() => {}); fbStart().catch(() => {}); return started; }).catch((e) => { $("dataview").classList.remove("hidden"); say(`⚠️ Couldn't open the phone data: ${e.message || e}. Close the app and open it again.`, "bad"); });
 })();
