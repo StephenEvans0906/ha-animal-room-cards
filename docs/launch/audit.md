@@ -98,10 +98,10 @@ a tank and a water change and reopening, Phone Data showed "Automatic Backup: No
 
 These are judgment calls. My recommendation is in **bold**.
 
-1. **"WC" on the main page and tank tiles** ("1 WC Due", "WC In 1d", "💧 30% WC"), next to "Water Change" elsewhere.
+1. ✅ **Done since** (another session, 19e76e9: "WC" spelled out everywhere). Was: **"WC" on the main page and tank tiles** ("1 WC Due", "WC In 1d", "💧 30% WC"), next to "Water Change" elsewhere.
    New users may not know "WC". **Spell it out in the header and tiles ("Water Change In 1d"); keep "WC" only on the
    small quick buttons if space needs it.** Picture: `audit/decide-wc-wording.jpg`.
-2. **Whole sentences written in Title Case** (the 💡 nitrate insight, species tips, "No Supplies Tracked Yet. Add food…",
+2. ⏳ **In progress** (another session: AGENTS.md rule 4 now says sentence case for sentences, with a sweep). Was: **Whole sentences written in Title Case** (the 💡 nitrate insight, species tips, "No Supplies Tracked Yet. Add food…",
    reminder status lines). AGENTS.md says sentences stay normal case, but the app does this in many places, so it's a
    sweep, not a fix. **Do one sweep to sentence case for anything that's a full sentence; keep toasts and buttons in
    Title Case.** Picture: `audit/decide-sentence-case.jpg`.
@@ -121,14 +121,14 @@ These are judgment calls. My recommendation is in **bold**.
    touches many screens, so worth a look on a phone first.**
 7. **Large text (130%)**: Money's tabs cut off ("Categ…") and Purchase / Sale lose their words. **Let the tabs scroll.**
    Picture: `audit/decide-font-scale-money.jpg`.
-8. **Removing the sample tank** is one tap with a 10-second Undo, even when the person logged real entries on it (the
+8. ✅ **Done since** (8481ac0: Remove asks first, naming the count, when you logged entries on it). Was: **Removing the sample tank** is one tap with a 10-second Undo, even when the person logged real entries on it (the
    toast does count them). Entries on the sample are also left out of backups. **Ask a second tap when there are real
    entries on it.**
 9. **Reminder wording "Log It And Snooze"**: the notification's buttons are actually "Log It", "In 2 Hours" and
    "Tomorrow". "Snooze" is a fair summary; **leave it** unless you want exact names.
 10. **The Tank Journal cover** still has some white space on tanks with few animals (the "Living Here" list fills part
     of it). **Leave it.**
-11. **The "Invert" group label** on the main page (journals already say "Invertebrates"). **Show "Invertebrates" as the
+11. ✅ **Done since** (b5318bd: shown as "Invertebrates" everywhere). Was: **The "Invert" group label** on the main page (journals already say "Invertebrates"). **Show "Invertebrates" as the
     heading** (display only; stored data unchanged).
 12. **Dark theme only.** There's no light theme. **Fine for launch.**
 
