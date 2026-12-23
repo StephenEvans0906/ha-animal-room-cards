@@ -1,6 +1,6 @@
 # Siphon: Data Safety Form (Re-Derived From The Code)
 
-Checked against `main` at `c15e2b0` (2026-12-23, includes Cloud Backup and the new widgets), the Play build (`build.json` stamped `store: "play"` by
+Checked against `main` at `0bf99d7` (2026-12-23, includes Cloud Backup, the new widgets and Share Tank), the Play build (`build.json` stamped `store: "play"` by
 `.github/workflows/play.yml`). Google's rules were checked 2026-12-23 (see "Sources" at the end; `support.google.com`
 couldn't be opened from here, so the help-page wording is from Google search excerpts and `developer.android.com`).
 
@@ -31,6 +31,7 @@ billing system) collects needn't be declared.
 | Tanks, log, livestock, money, supplies | Nothing. Kept in the app's private storage (`fishroom/*.json` via `@capacitor/filesystem`, `store.js`) | No | `app/www/store.js`; no `fetch`/XHR in `app/www/*.js` except the local `build.json` (`app.js:523`) |
 | Photos | Nothing. Kept in IndexedDB `siphon-photos` on the phone; added with the system picker (`<input type=file accept=image/*>`), so no media permission | No | `cards/shared.js:2146`, `cards/animal-room-cards.js:2662` |
 | Export / Full Backup / CSV / Share Automatic Backup | Only where the user sends it, through Android's share sheet (file written to the app cache, shared with `@capacitor/share`) | No (user-initiated transfer) | `app/www/app.js:286-290`, `app.js:1474` |
+| Share Tank (picture of a tank) | Drawn on the phone; leaves only when the user taps Share (share sheet) or Save To Photos (`MediaStore` Pictures/Siphon, on the phone; Android 10+ needs no permission, older phones are told to use Share) | No (user-initiated) | `cards/share-card.js`, `SiphonPhotosPlugin.java:19-44`, `app.js` `window.ARC.sharePng` |
 | Restore / Import a backup | Reads a file the user picks (`<input type=file accept=application/json>`); nothing is sent | No | `app/www/index.html:151`, `app.js:448-470` |
 | Weekly automatic backup | Written to the app's own storage (`auto-backup.json`); leaves only if the user taps Share | No | `app.js:1396-1440` |
 | Phone Reminders (Pro) | Nothing. Local notifications scheduled on the phone (`@capacitor/local-notifications`, inexact) | No | `app.js:555-640` |
@@ -55,7 +56,6 @@ Pre-checked so the answer is ready the day they land. **Re-check each one agains
 | Free spreadsheet / app import | No. Reads a file the user picks, on the phone | …it uploads the file anywhere to parse it |
 | Onboarding with a sample tank | No | — |
 | Calculators, species info | No, if the species data is bundled in the app | …species info is fetched from a web API (then it's still not user data, but say so in section 2) |
-| Shareable tank card image | No. Rendered on the phone, sent through the share sheet by the user | …it uploads the image to make a link |
 
 ## 3. The One Grey Area: Play Billing Library Logging
 
@@ -121,14 +121,14 @@ prompt) and with no `FOREGROUND_SERVICE_<TYPE>` permission Play Console shouldn'
 so it doesn't block launch. Cleaner: remove both in `app/android/app/src/main/AndroidManifest.xml`
 (`<uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />` and
 `<service android:name="androidx.work.impl.foreground.SystemForegroundService" tools:node="remove" />`). Not done here:
-`app/` belongs to the Cloud Backup chat; it's in the checklist (C3). If Play Console ever shows a "Foreground service
+`app/` belongs to the Cloud Backup chat; it's in the checklist (section B). If Play Console ever shows a "Foreground service
 permissions" task, do that removal rather than filling the declaration in.
 
 `ACCESS_NETWORK_STATE` and the `datatransport` services only exist because of the Billing Library (and WorkManager);
 removing them would risk breaking purchases, so leave them.
 
 **Checked:** Cloud Backup uses the picker and added no storage permission. **Watch when the rest land:** actionable
-reminders must not add `USE_EXACT_ALARM` or a foreground service; the share card must not add `READ_MEDIA_IMAGES`.
+reminders must not add `USE_EXACT_ALARM` or a foreground service. Share Tank checked: it added no permission.
 Re-run the permission check (checklist C1) after they merge.
 
 ## Sources (Checked 2026-12-23)
