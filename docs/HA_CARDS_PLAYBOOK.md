@@ -10,8 +10,8 @@ full port lists, line numbers and bugs found by reading (written 2026-12-23 agai
 
 ## Rules for running chats side by side
 Three chats may push to `main` at the same time: Reptile, Isopod, and the Siphon/Fish chat.
-- **Files you own.** Reptile chat: `class ReptileRoomCard` (cards/animal-room-cards.js lines ~33–1418) and the reptile HA
-  scripts. Isopod chat: cards/isopod-room-card.js and the isopod HA scripts. The Siphon chat owns `FishRoomCard`, app/ and
+- **Files you own.** Reptile chat: `class ReptileRoomCard` (cards/animal-room-cards.js lines ~33–1418 until step 0 moves it to
+  cards/reptile-room-card.js) and the reptile HA scripts. Isopod chat: cards/isopod-room-card.js and the isopod HA scripts. The Siphon chat owns `FishRoomCard`, app/ and
   the fish scripts. Don't edit another chat's area.
 - **cards/shared.js** changes Fish, Reptiles, Isopods and the Siphon app at once. Prefer an override inside your own
   card. If a shared change is truly needed: one small commit that touches only shared.js plus its test, run the full
@@ -48,7 +48,20 @@ every phase leaves the page better and nothing half-done.
    quarantine/treatment courses, export/backup. Ask the owner before each new list or log type.
 
 ## Reptile Room: what to do first
-From `docs/playbook/reptile-survey.md`, in order:
+**Step 0, before anything else: move the Reptile card into its own file.** Today `ReptileRoomCard` lives in
+cards/animal-room-cards.js with the Fish card, which Siphon also loads, so every reptile change touches a Siphon file.
+Move it to `cards/reptile-room-card.js` (like `cards/isopod-room-card.js`), with no behaviour change:
+- Move the class and its registration (`customElements.define`, `window.customCards` entry) as they are. The helpers it
+  uses from the shared top of animal-room-cards.js (`esc`, `titleName`, `agoT`, date helpers…) either come from
+  `window.ARC` in shared.js already or are copied into the new file. Do not change shared.js or the Fish card in this step.
+- Add the new file to `build/build.js` so `dist/ha-animal-room-cards.js` still holds all three cards (same dashboard
+  resource), and to the syntax check in `test/run.js`. Siphon (`app/scripts/copy-card.js`) keeps loading only
+  shared.js and animal-room-cards.js, so the app gets smaller and never sees reptile code.
+- Point any test that loads the reptile card at the new file. The whole suite must pass unchanged otherwise, and the
+  dashboard Reptiles page must look and work exactly as before (check it after pinning).
+- Commit it alone ("Move Reptile card into its own file"), then update the "Files you own" rule above and AGENTS.md.
+
+Then, from `docs/playbook/reptile-survey.md`, in order:
 1. Discard guard on Edit Animal / Add / Sale / Purchase / Edit Entry; double-save guard on Pulled / Fed / Refused
    (a double tap logs twice today); keep Undo after Weigh (the prey % toast replaces it).
 2. Edit Entry: a select with no matching option saves the first one (a shed with no quality becomes "Clean"; a
