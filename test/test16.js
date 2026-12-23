@@ -22,6 +22,7 @@ class MockDate extends RealDate {
 w.Date = MockDate;
 
 w.eval(fs.readFileSync(path.join(__dirname, "../cards/shared.js"), "utf8"));
+w.eval(fs.readFileSync(path.join(__dirname, "../app/www/isopodlogic.js"), "utf8"));
 w.eval(fs.readFileSync(path.join(__dirname, "../cards/isopod-room-card.js"), "utf8"));
 
 const J = JSON.stringify;

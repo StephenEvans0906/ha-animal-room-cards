@@ -8,7 +8,7 @@ const { JSDOM } = require("jsdom");
 const J = JSON.stringify;
 const read = (p) => fs.readFileSync(path.join(__dirname, "..", p), "utf8");
 const tick = (ms = 40) => new Promise((r) => setTimeout(r, ms));
-const SHARED = read("cards/shared.js"), ISO = read("cards/isopod-room-card.js");
+const SHARED = read("cards/shared.js"), ISO = read("app/www/isopodlogic.js") + "\n" + read("cards/isopod-room-card.js");
 
 const long = "Cubaris Sp. Rubber Ducky Extra Long Name From The Breeder";
 const bins = [long, "Zebra / Chocolate Zebra Mix", "Panda King", "Dairy Cow"].map((n, i) => ({ uid: `b${i}`, summary: n, status: i % 2 ? "completed" : "needs_action", description: J({ count: 1234567, countNote: "", last_care: "2026-12-15", protein: "2026-12-07", problem: i === 0 ? "Dec 20: white fuzz on the leaf litter" : "", care: { looks: "Bright orange with white speckles, small and smooth", difficulty: "Intermediate; slow" } }) }));

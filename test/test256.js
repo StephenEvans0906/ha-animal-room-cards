@@ -12,6 +12,7 @@ const w = dom.window;
 const RealDate = w.Date, t0 = RealDate.now(), fixed = Date.parse("2026-12-22T19:00:00Z");
 w.Date = class extends RealDate { constructor(...a) { if (a.length) super(...a); else super(fixed + RealDate.now() - t0); } static now() { return fixed + RealDate.now() - t0; } };
 w.eval(fs.readFileSync(path.join(__dirname, "../cards/shared.js"), "utf8"));
+w.eval(fs.readFileSync(path.join(__dirname, "../app/www/isopodlogic.js"), "utf8"));
 w.eval(fs.readFileSync(path.join(__dirname, "../cards/isopod-room-card.js"), "utf8"));
 // IndexedDB isn't in jsdom: the photo store is replaced by an in-memory one with the same calls (as test207 does), but it
 // refuses keys the real store refuses

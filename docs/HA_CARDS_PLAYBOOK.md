@@ -1,6 +1,6 @@
 # Playbook: bring the Reptile and Isopod HA pages up to Siphon's level
 
-**Now on:** Reptile: done (R0–R10, 2026-12-23) · Isopod: Phase I9
+**Now on:** Reptile: done (R0–R10, 2026-12-23) · Isopod: done (I1–I9, 2026-12-23)
 
 **Scope: everything, unattended.** Stephen asked for the full job, run in the background with no input from him:
 every item below is done, in order, to the end. Nothing here waits for him. Where a choice is needed, the playbook gives
@@ -286,10 +286,10 @@ Same defaults as R9: new lists `todo.isopod_<name>`, sections hidden until used,
 - [x] Care card editable by hand; research and Ask box optional (`ask: false`).
 
 ### Phase I9: export and app-readiness
-- [ ] CSV export (bins, log, money) and full backup, Copy and Download.
-- [ ] Sync fields (`id`/`updated`/`v`), `isopod_deleted` markers, JSON entry for "Added" (`isopod_add`).
-- [ ] Pure `app/www/isopodlogic.js` run by the dashboard, mirroring `isopod_log`.
-- [ ] Final sweep: Sonnet helpers per TESTING.md streams A–D on the Isopod page; fix every DATA/BROKEN finding.
+- [x] CSV export (bins, log, money) and full backup, Copy and Download.
+- [x] Sync fields (`id`/`updated`/`v`), `isopod_deleted` markers, JSON entry for "Added" (`isopod_add`).
+- [x] Pure `app/www/isopodlogic.js` run by the dashboard, mirroring `isopod_log`.
+- [x] Final sweep: Sonnet helpers per TESTING.md streams A–D on the Isopod page; fix every DATA/BROKEN finding.
 
 ## Starter message for each chat
 Paste into a new Claude Code chat on this repo (on the Home Assistant box), changing the card name, and leave it running:

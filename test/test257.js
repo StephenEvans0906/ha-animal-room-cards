@@ -12,6 +12,7 @@ const w = dom.window;
 const RealDate = w.Date, t0 = RealDate.now(), fixed = Date.parse("2026-12-22T19:00:00Z");
 w.Date = class extends RealDate { constructor(...a) { if (a.length) super(...a); else super(fixed + RealDate.now() - t0); } static now() { return fixed + RealDate.now() - t0; } };
 w.eval(fs.readFileSync(path.join(__dirname, "../cards/shared.js"), "utf8"));
+w.eval(fs.readFileSync(path.join(__dirname, "../app/www/isopodlogic.js"), "utf8"));
 w.eval(fs.readFileSync(path.join(__dirname, "../cards/isopod-room-card.js"), "utf8"));
 const J = JSON.stringify;
 const tick = (ms = 40) => new Promise((r) => setTimeout(r, ms));
@@ -19,7 +20,7 @@ const sq = (t) => String(t || "").replace(/\s+/g, " ").trim();
 const L = w.customElements.get("isopod-room-card").IsoLogic;
 
 function mount(lists, config = {}) {
-  const subs = {}, calls = [], data = { "todo.isopods": [], "todo.isopod_log": [], "todo.isopod_notes": [], "todo.isopod_supplies": [], ...lists };
+  const subs = {}, calls = [], data = { "todo.isopods": [], "todo.isopod_log": [], "todo.isopod_notes": [], "todo.isopod_supplies": [], "todo.isopod_deleted": [], ...lists };
   const push = (e) => subs[e] && subs[e]({ items: data[e].map((x) => ({ ...x })) });
   let n = 0;
   const hass = { states: {}, connection: {
@@ -98,7 +99,7 @@ const bin = (uid, summary, d) => ({ uid, summary, status: "needs_action", descri
     // delete: both halves go, both counts back
     h.R.querySelector(`[data-del="${src.uid}"]`).click(); await tick(); h.R.querySelector(`[data-del="${src.uid}"]`).click(); await tick(250);
     assert.strictEqual(h.data["todo.isopod_log"].length, 0, "both halves deleted");
-    assert.strictEqual(h.bin("Rubber Ducky").count, 30); assert.strictEqual(h.bin("Rubber Ducky B").count, 0);
+    assert.strictEqual(h.bin("Rubber Ducky").count, 30); assert.strictEqual(h.bin("Rubber Ducky B").count, undefined, "the new bin is uncounted again");
     assert.ok(/Other Half Deleted Too/.test(h.last()), h.last());
     h.card.remove();
   }

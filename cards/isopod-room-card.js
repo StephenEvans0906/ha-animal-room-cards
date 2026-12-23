@@ -3,10 +3,13 @@
 (() => {
 const { esc, parse, todayStr, dnum, addDays, daysBetween, prettyShort, prettyIn, fmtMoney, readNum, readDate, realDate, RoomCardBase, STYLE } = window.ARC;
 
+// the bin rules (app/www/isopodlogic.js, loaded first in the bundle)
+const { countParse, binCount, careIso, IsoLogic, DATE_EV, PROB_EV, CNT_EV, weekStartOf, binId } = window.IsopodLogic;
 const I_BINS = "todo.isopods";
 const I_LOG = "todo.isopod_log";
 const I_NOTES = "todo.isopod_notes";
 const I_SUP = "todo.isopod_supplies";
+const I_DEL = "todo.isopod_deleted";
 const I_BUY_CATS = ["Isopods", "Supplies", "Food", "Substrate", "Enclosure", "Other"];
 const I_SALE_CATS = ["Isopods", "Other"];
 const I_NEW_BIN = "\u0001new"; // the Purchase form's "New Bin" choice
@@ -31,7 +34,7 @@ const I_ALL_EVENTS = ["Misted & Fed", "Protein", "Calcium", "Count Update", "Sol
 const I_MONEY_EV = ["Sold", "Bought", "Traded"];
 const I_EV_FIELDS = {
   "Misted & Fed": ["note"], Protein: ["note"], Calcium: ["note"], "Mancae Spotted": ["note"], "Problem Cleared": ["note"],
-  "Mold / Mites": ["note"], "Litter / Substrate Top-Up": ["note"], "Count Update": ["qty", "note"], Treatment: ["qty", "note"], "Split In": ["qty", "note"], Arrived: ["qty", "note"], Loss: ["qty", "note"], Split: ["qty", "note"], Note: ["note"],
+  "Mold / Mites": ["note"], "Litter / Substrate Top-Up": ["note"], "Count Update": ["qty", "note"], Added: ["qty", "note"], Treatment: ["qty", "note"], "Split In": ["qty", "note"], Arrived: ["qty", "note"], Loss: ["qty", "note"], Split: ["qty", "note"], Note: ["note"],
   Sold: ["qty", "price", "what", "cat", "buyer", "platform", "fee", "note"], Traded: ["qty", "what", "cat", "buyer", "note"], Bought: ["qty", "price", "what", "cat", "seller", "platform", "note"],
 };
 const I_EV_LBL = { qty: "How Many", price: "Price $", what: "What", cat: "Category", buyer: "Buyer", seller: "From", platform: "Platform", fee: "Fees $", note: "Note" };
@@ -54,178 +57,16 @@ const SPRING_CARE = {
   substrate: "Charcoal and clay or damp coco fiber; a few leaves.", diet: "A few grains of active dry yeast or rice, small amounts.",
   watch_out: "Mold from overfeeding; feed again only when the last food is gone.", confidence: "Built-in starting card", sources: "General hobby care",
 };
+// CSV: a cell that could start a spreadsheet formula gets a ' in front; Excel reads accents with the BOM
+const csvCell = (v) => { if (v == null) return ""; if (typeof v === "number") return String(v); let t = String(v); if (/^[=+\-@]/.test(t)) t = `'${t}`; return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+const toCsv = (rows) => rows.map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+const BOM = "\uFEFF";
 const CUTE = ["🍄", "🌿", "🌙", "🔮", "🪨", "🕯️", "🪲", "🍂", "🌱", "🪵", "🌘", "🪴"];
-// A colony count as typed: "40", "~40", "About 40", "1,500", "1.5k", "20-30" (→ 25), "25 to 34"; anything else ("lots") has no
-// number. → {n: whole number or null, text: what was typed when it wasn't a plain number}. script.isopod_log reads counts the
-// same way (keep the two in step).
-const countParse = (v) => {
-  if (typeof v === "number") return isFinite(v) ? { n: Math.max(0, Math.round(v)), text: "" } : { n: null, text: "" };
-  const raw = String(v == null ? "" : v).trim();
-  if (!raw) return { n: null, text: "" };
-  const t = raw.toLowerCase().replace(/,/g, "").replace(/^(~|≈|about\s*|approx\.?\s*|\+)/, "").replace(/\+$/, "").trim();
-  let n = null;
-  if (/^\d+$/.test(t)) n = +t;
-  else if (/^\d+(\.\d+)?k$/.test(t)) n = Math.round(parseFloat(t) * 1000);
-  else { const m = t.match(/^(\d+)\s*(?:-|–|to)\s*(\d+)$/); if (m) n = Math.round((+m[1] + +m[2]) / 2); }
-  return { n, text: n != null && /^[\d,]+$/.test(raw) ? "" : raw };
-};
-// a bin's count: the number (count) and, when it was typed as a range or text, that text (countNote)
-const binCount = (d) => {
-  const c = countParse(d && d.count), note = d && d.countNote != null ? String(d.countNote).trim() : "";
-  return { n: c.n, text: note || c.text };
-};
 // the count as the Edit Bin box shows it (what was typed, when it was a range or text)
 const countBox = (d) => (d && d.countNote != null && String(d.countNote).trim() !== "" ? String(d.countNote) : d && d.count != null ? String(d.count) : "");
 const fmtCount = (n) => Number(n).toLocaleString("en-US");
 // "Count" as shown: "25 (20-30)", "1,500", "Not Counted (lots)", or "" when there is none
 const countText = (d) => { const c = binCount(d); return c.n != null ? `${fmtCount(c.n)}${c.text && c.text !== String(c.n) ? ` (${c.text})` : ""}` : c.text ? `Not Counted (${c.text})` : ""; };
-// "last_care" is YYYY-MM-DD or "Dec 10" (script.isopod_log, no year: this year, or last year when that would be in the future)
-const careIso = (v) => {
-  const t = String(v || "").trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
-  const m = t.match(/^([A-Za-z]{3})[a-z]*\.? (\d{1,2})(?:,? (\d{4}))?$/);
-  if (!m) return "";
-  const mo = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].indexOf(m[1].toLowerCase());
-  if (mo < 0) return "";
-  const today = todayStr(), md = `${String(mo + 1).padStart(2, "0")}-${m[2].padStart(2, "0")}`;
-  const y = m[3] || (`${today.slice(0, 4)}-${md}` > today ? String(+today.slice(0, 4) - 1) : today.slice(0, 4));
-  return `${y}-${md}`;
-};
-// ---------- the bin rules: what the log says a bin's dates, tended check, problem and count are ----------
-// script.isopod_log does the same for each new entry (dates only move forward and are YYYY-MM-DD; a Misted & Fed checks the
-// bin off only when dated this week; each entry keeps fx, the bin's values it replaced). The card uses these rules after a
-// save, a delete, an Undo or an edit, so a backdated, deleted or edited entry leaves the bin as its log says.
-const DATE_EV = { "Misted & Fed": "last_care", Protein: "protein", Calcium: "calcium", "Mancae Spotted": "mancae", "Litter / Substrate Top-Up": "topup" };
-const PROB_EV = ["Mold / Mites", "Problem Cleared"];
-const CNT_EV = ["Count Update", "Sold", "Traded", "Loss", "Bought", "Split", "Split In", "Arrived"];
-// Split / Split In / Arrived move a count only when script.isopod_log counted them (fx has the count; older Splits were notes)
-const fxCounted = (d) => !!d.fx && typeof d.fx === "object" && "count" in d.fx;
-// a Bought adds to the bin's count only when script.isopod_log counted it (its fx has the count it replaced); older Bought
-// entries never changed a count, and a new bin's starter culture is noCount
-const buyCounts = (d) => d.event === "Bought" && !d.noCount && !!d.fx && typeof d.fx === "object" && "count" in d.fx;
-const evSk = (d) => (isFinite(+d.sortKey) && +d.sortKey ? +d.sortKey : d.date ? dnum(d.date) : 0);
-const subQty = (d) => { const t = String(d.qty ?? "").trim(); return /^\d+$/.test(t) ? +t : null; };
-const IsoLogic = {
-  // the bin's JSON entries, oldest first
-  ents(items, name) {
-    return (items || []).map((it) => ({ it, d: parse(it && it.description) })).filter((x) => x.d.type === "event" && x.d.species === name)
-      .sort((a, b) => evSk(a.d) - evSk(b.d) || String(a.d.id || "").localeCompare(String(b.d.id || "")));
-  },
-  // one entry's effect on a count {n, text}: a Count Update sets it, a Sold / Traded / Loss takes from it (never below 0)
-  step(c, d) {
-    if (d.event === "Count Update") { if (String(d.qty ?? "").trim() === "") return c; const x = countParse(d.qty); return { n: x.n, text: x.text }; }
-    if (["Sold", "Traded", "Loss"].includes(d.event)) { const q = subQty(d); return q == null || c.n == null ? c : { n: Math.max(0, c.n - q), text: "" }; }
-    if (buyCounts(d) || (["Split In", "Arrived"].includes(d.event) && fxCounted(d))) { const q = subQty(d); return q == null ? c : { n: (c.n == null ? 0 : c.n) + q, text: "" }; }
-    if (d.event === "Split" && fxCounted(d)) { const q = subQty(d); return q == null || c.n == null ? c : { n: Math.max(0, c.n - q), text: "" }; }
-    return c;
-  },
-  // the count: the bin's baseline (countBase {n, text, at}: what the count was at that moment) and every entry after it, in date order
-  recount(base, ents) { return ents.filter((x) => evSk(x.d) > base.at).reduce((c, x) => IsoLogic.step(c, x.d), { n: base.n, text: base.text || "" }); },
-  // an entry dated at or before the baseline (old, or backdated) changes the baseline itself, unless a Count Update after it
-  // and before the baseline already set the number (sign 1: added, -1: removed)
-  adjust(base, d, ents, sign) {
-    if (!CNT_EV.includes(d.event) || evSk(d) > base.at) return { base };
-    const between = ents.filter((x) => x.d.id !== d.id && evSk(x.d) > evSk(d) && evSk(x.d) <= base.at);
-    if (between.some((x) => x.d.event === "Count Update" && String(x.d.qty ?? "").trim() !== "")) return { base, covered: true };
-    if (d.event === "Count Update") {
-      if (sign < 0) return { base, kept: true }; // the number before an old count isn't known: the count stays
-      const c = between.reduce((acc, x) => IsoLogic.step(acc, x.d), IsoLogic.step({ n: null, text: "" }, d));
-      return { base: { ...base, n: c.n, text: c.text } };
-    }
-    const q = subQty(d);
-    if (["Split", "Split In", "Arrived"].includes(d.event) && !fxCounted(d)) return { base };
-    if (["Split In", "Arrived"].includes(d.event)) {
-      if (q == null) return { base };
-      return { base: { ...base, n: sign > 0 ? (base.n == null ? 0 : base.n) + q : Math.max(0, (base.n || 0) - q), text: "" } };
-    }
-    if (d.event === "Bought") {
-      if (!buyCounts(d) || q == null) return { base };
-      return { base: { ...base, n: sign > 0 ? (base.n == null ? 0 : base.n) + q : Math.max(0, (base.n || 0) - q), text: "" } };
-    }
-    if (q == null || base.n == null) return { base };
-    return { base: { ...base, n: sign > 0 ? Math.max(0, base.n - q) : base.n + q, text: "" } };
-  },
-  // a deleted entry's later entries that recorded its values as "what they replaced" get its own fx instead, so deleting
-  // an older entry and then a newer one gives back what was there before both. → [{it, d}] to save
-  repairFx(r, ents) {
-    if (!r || !r.fx) return [];
-    const F = DATE_EV[r.event], prob = PROB_EV.includes(r.event), at = +r.fx.at || 0;
-    const said = r.event === "Problem Cleared" ? "" : `${prettyShort(r.date) || r.date}${r.note ? `: ${r.note}` : ""}`;
-    const out = [];
-    for (const x of ents) {
-      const f = x.d.fx; if (!f || !(+f.at > at) || x.d.id === r.id) continue;
-      let nf = null;
-      if (F && F in f && careIso(f[F]) === r.date && x.d.event === r.event) {
-        nf = { ...f, [F]: r.fx[F] ?? "" };
-        if (r.event === "Misted & Fed" && "status" in f && "status" in r.fx) nf.status = r.fx.status;
-      } else if (prob && PROB_EV.includes(x.d.event) && "problem" in f && f.problem === said && "problem" in r.fx) nf = { ...f, problem: r.fx.problem };
-      if (nf) out.push({ it: x.it, d: { ...x.d, fx: nf } });
-    }
-    return out;
-  },
-  // the bin after entries were removed and/or added (ents: the bin's entries as they are now). pre / t0: the bin before a new
-  // entry was saved and when (the baseline for its count, the first time one is needed). → {next, status, kept}
-  fix(binItem, ents, { removed = [], added = [], pre = null, t0 = Date.now() } = {}) {
-    const b = parse(binItem.description), next = { ...b };
-    let status = binItem.status, kept = false;
-    const all = [...removed, ...added];
-    for (const [ev, F] of Object.entries(DATE_EV)) {
-      if (!all.some((x) => x.event === ev)) continue;
-      const cur = careIso(b[F]);
-      let v = cur;
-      const rem = removed.filter((r) => r.event === ev);
-      // the bin's date came from a removed entry: the newest of what it replaced and the entries left
-      if (rem.some((r) => r.date === cur)) {
-        const prev = rem.map((r) => careIso(r.fx && r.fx[F])).filter(Boolean);
-        const left = ents.filter((x) => x.d.event === ev && realDate(x.d.date)).map((x) => x.d.date);
-        v = [...prev, ...left].sort().pop() || "";
-      }
-      added.filter((a) => a.event === ev && realDate(a.date)).forEach((a) => { if (a.date > v) v = a.date; });
-      if (v !== cur) { if (v) next[F] = v; else delete next[F]; }
-    }
-    const wk = weekStartOf(todayStr());
-    if (!b.archived && all.some((x) => x.event === "Misted & Fed" && x.date >= wk)) {
-      const done = ents.some((x) => x.d.event === "Misted & Fed" && x.d.date >= wk && x.d.date <= todayStr())
-        || removed.some((r) => r.event === "Misted & Fed" && r.fx && r.fx.status === "completed" && +r.fx.at >= dnum(wk) + 7 * 3600000);
-      status = done ? "completed" : "needs_action";
-    }
-    if (all.some((x) => PROB_EV.includes(x.event))) {
-      const probs = ents.filter((x) => PROB_EV.includes(x.d.event)), latest = probs.length ? probs[probs.length - 1].d : null;
-      const remLast = removed.filter((r) => PROB_EV.includes(r.event)).sort((x, y) => evSk(y) - evSk(x))[0];
-      const said = (d) => (d.event === "Problem Cleared" ? "" : `${prettyShort(d.date) || d.date}${d.note ? `: ${d.note}` : ""}`);
-      // (an edited entry is in both lists: its new text counts)
-      if (latest && (!remLast || evSk(latest) > evSk(remLast) || latest.id === remLast.id)) next.problem = said(latest);
-      else if (remLast && remLast.fx && "problem" in remLast.fx) next.problem = remLast.fx.problem;
-    }
-    if (all.some((x) => CNT_EV.includes(x.event))) {
-      const cb = b.countBase;
-      let base = cb && typeof cb === "object" && isFinite(+cb.at) ? { n: cb.n == null ? null : +cb.n, text: cb.text || "", at: +cb.at, seen: Array.isArray(cb.seen) ? cb.seen.slice(-50) : [] } : null;
-      if (!base) { const c = binCount(pre || b); base = { n: c.n, text: c.n == null ? c.text : "", at: (pre ? t0 : Date.now()) - 1, seen: [] }; }
-      // in the baseline: an entry dated before it that was logged before it, or one already put into it (seen)
-      const inBase = (d) => base.seen.includes(d.id) || !(d.fx && +d.fx.at > base.at);
-      const addedIds = new Set(added.map((a) => a.id));
-      for (const r of removed) {
-        if (evSk(r) <= base.at && !inBase(r)) continue; // never put into the baseline: nothing to take out
-        const x = IsoLogic.adjust(base, r, ents, -1); base = x.base;
-        if (x.kept && !addedIds.has(r.id)) kept = true;
-        base = { ...base, seen: base.seen.filter((id) => id !== r.id) };
-      }
-      // entries dated before the baseline but logged after it (backdated, here or by voice) go into it once
-      const late = ents.map((x) => x.d).filter((d) => CNT_EV.includes(d.event) && evSk(d) <= base.at && !inBase(d) && !addedIds.has(d.id));
-      for (const a of [...added, ...late]) {
-        if (evSk(a) > base.at) continue;
-        base = { ...IsoLogic.adjust(base, a, ents, 1).base, seen: [...base.seen, a.id].filter(Boolean).slice(-50) };
-      }
-      const c = IsoLogic.recount(base, ents);
-      next.countBase = base;
-      if (c.n != null) { next.count = c.n; if (c.text && c.text !== String(c.n)) next.countNote = c.text; else delete next.countNote; }
-      else if (c.text) { next.count = c.text; next.countNote = c.text; }
-      else { delete next.count; delete next.countNote; } // no count any more (its only Count Update was taken back)
-    }
-    if (!next.id) next.id = binId(binItem.summary);
-    return { next, status, kept };
-  },
-};
 // a stored date as the screen shows it ("Dec 15"; another year says the year); old text is shown as it is
 const showDate = (v) => { const i = careIso(v); return i ? prettyIn(i) : String(v || ""); };
 const MONEY_FOLD = (x) => String(x || "").trim().replace(/\s+/g, " ").toLowerCase();
@@ -250,9 +91,6 @@ const dueOf = (b, k, today = todayStr()) => {
   return { every, last, next, late, due: !last && !iAddedIso(d.added) ? true : late >= 0 };
 };
 const dueWord = (x) => (!x ? "Not Scheduled" : x.late > 0 ? `Overdue ${x.late}d` : x.late === 0 ? "Due Today" : `Due In ${-x.late}d`);
-const weekStartOf = (t) => addDays(t, -((new Date(dnum(t)).getUTCDay() + 6) % 7));
-// a bin's own id (names are still how the log points at a bin; the id stays when a bin is renamed)
-const binId = (name) => `bin-${Date.now().toString(36)}-${String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30)}`;
 // "added" is YYYY-MM-DD (edit form) or "Dec 10, 2026" (script.isopod_add); returns YYYY-MM-DD or "".
 const iAddedIso = (v) => {
   const t = String(v || "").trim();
@@ -272,6 +110,9 @@ class IsopodRoomCard extends RoomCardBase {
     this.PAGE = "isopod";
     this.ACCENTS = { moss: "#7a9a5b", amber: "#c9973f", plum: "#8e5f86", rust: "#b4643c", gold: "#c8a951" };
     this.THEME = I_THEME + I_EXTRA;
+    // sync-ready (for the app later): every write stamps updated / v, every delete leaves a marker in todo.isopod_deleted
+    this.SYNC_LISTS = { [I_BINS]: "bins", [I_LOG]: "log", [I_SUP]: "supplies" };
+    this.DELETED_LIST = I_DEL;
   }
   getCardSize() { return 8; }
 
@@ -323,9 +164,14 @@ class IsopodRoomCard extends RoomCardBase {
     // the boxes an event doesn't have are dropped (a misting with a price left over from a sale)
     return super._saveLogEdit();
   }
-  async _commitEdit(eid, it, old, d, summary) {
+  // the boxes an event doesn't have (a Note keeps no How Many; a Loss no price or buyer)
+  _isoStrip(d) {
     const keep = new Set(["type", "id", "date", "sortKey", "species", "event", ...(I_EV_FIELDS[d.event] || I_EV_FIELDS.Note)]);
     Object.keys(d).forEach((k) => { if (!keep.has(k) && ["qty", "price", "what", "cat", "buyer", "seller", "platform", "fee", "note"].includes(k)) delete d[k]; });
+    return d;
+  }
+  async _commitEdit(eid, it, old, d, summary) {
+    this._isoStrip(d);
     if (old.pair && ["Split", "Split In"].includes(old.event) && (d.species !== old.species || d.event !== old.event)) return { error: "⚠️ A Split's Bins Can't Be Changed Here: Delete The Split And Split Again" };
     const out = await super._commitEdit(eid, it, old, d, summary);
     // the other half of a Split takes the same How Many and date
@@ -336,7 +182,7 @@ class IsopodRoomCard extends RoomCardBase {
       if (other) {
         const o = parse(other.description), n = { ...o, qty: d.qty, date: d.date, sortKey: d.sortKey };
         try {
-          await this._hass.callService("todo", "update_item", { entity_id: I_LOG, item: other.uid, rename: this._summaryFor(n, other.summary), description: JSON.stringify(n) });
+          await this._hass.callService("todo", "update_item", { entity_id: I_LOG, item: other.uid, rename: this._summaryFor(n, other.summary), description: JSON.stringify(this._stamp(I_LOG, n)) });
           const f = await this._fixBin(o.species, { removed: [o], added: [n] });
           pairNote = ` · Other Half Changed Too${f.now != null ? ` · ${o.species} Count Now ${fmtCount(f.now)}` : ""}`;
         } catch (e) { pairNote = ` · ⚠️ The Other Half Wasn't Changed: ${e.message || e}`; }
@@ -344,12 +190,20 @@ class IsopodRoomCard extends RoomCardBase {
     }
     // the bin (or both bins, when the entry moved) follows the edited entry
     const notes = [];
+    // later entries that saved this one's date or problem as "the value before them" get what it had replaced, as on delete
+    const moved = d.date !== old.date || d.event !== old.event || d.species !== old.species || (PROB_EV.includes(old.event) && (d.note || "") !== (old.note || ""));
+    if (moved && old.fx && old.species && (DATE_EV[old.event] || PROB_EV.includes(old.event))) {
+      try {
+        const log = await this._fresh(I_LOG);
+        for (const x of IsoLogic.repairFx(old, IsoLogic.ents(log || [], old.species))) await this._hass.callService("todo", "update_item", { entity_id: I_LOG, item: x.it.uid, description: JSON.stringify(this._stamp(I_LOG, x.d)) });
+      } catch (e) { notes.push(`⚠️ Later Entries Not Updated: ${e.message || e}`); }
+    }
     try {
       if (old.species && old.species === d.species) {
         const f = await this._fixBin(d.species, { removed: [old], added: [d] });
         if (f.kept) notes.push(`${d.species} Count Kept`); else if (f.now != null && f.recounted) notes.push(`${d.species} Count Now ${fmtCount(f.now)}`);
       } else {
-        if (old.species) { const f = await this._fixBin(old.species, { removed: [old] }); if (f.now != null && f.recounted) notes.push(`${old.species} Count Now ${fmtCount(f.now)}`); }
+        if (old.species) { const f = await this._fixBin(old.species, { removed: [old] }); if (f.kept) notes.push(`${old.species} Count Kept`); else if (f.now != null && f.recounted) notes.push(`${old.species} Count Now ${fmtCount(f.now)}`); }
         if (d.species) { const f = await this._fixBin(d.species, { added: [d] }); if (f.now != null && f.recounted) notes.push(`${d.species} Count Now ${fmtCount(f.now)}`); }
       }
     } catch (e) { notes.push(`⚠️ Bin Not Updated: ${e.message || e}`); }
@@ -364,12 +218,15 @@ class IsopodRoomCard extends RoomCardBase {
   // Money's Rename: isopods (and entries without a category) are saved capitalized, as bins are
   _moneySavedName(eid, old, d) { return d.what && (!d.cat || d.cat === "Isopods") ? titleName(d.what) : d.what; }
   // Money's drill-down offers Edit only on entries that can be edited
+  // Money → Rename leaves out a bin's read-only starter price (it isn't a log entry; Edit Bin changes it)
+  _moneyRenameList(key) { return super._moneyRenameList(key).filter((x) => !(x.e.starter || (x.e.item && x.e.item._d && x.e.item._d.starter))); }
   _moneyEntryHtml(x, eid, entityLabel, sales) {
     const html = super._moneyEntryHtml(x, eid, entityLabel, sales);
     if (x && x.e && x.e.starter) return html.replace(/<div class="mentrybtns">[\s\S]*?<\/div>/, `<div class="muted small">From ${esc(x.e.entity)}'s Starter Price (Edit Bin)</div>`);
     return x && x.e && x.e.item && !this._canEditLog(x.e.item) ? html.replace(/<button class="primary alt" id="mentryedit"[^>]*>✏️ Edit<\/button>/, "") : html;
   }
-  _summaryFor(d) {
+  _summaryFor(d0) {
+    const d = d0 && d0.type === "event" && d0.event ? this._isoStrip({ ...d0 }) : d0;
     const monD = prettyShort(d.date) || d.date || "";
     const priceStr = d.price != null && d.price !== "" && +d.price ? ` · $${+(+d.price).toFixed(2)}` : "";
     const head = `${monD} · ${d.species || "General"} · ${d.event || ""}${d.qty ? ` ${d.qty}` : ""}${priceStr}`;
@@ -405,16 +262,22 @@ class IsopodRoomCard extends RoomCardBase {
     try {
       if (isNew) { const ar = await this._script("isopod_add", { species: target }); if (!ar.ok) { this._toast(`⚠️ Not Split: ${ar.error}`); return false; } }
       const pair = `split-${Date.now().toString(36)}`, extra = dt && dt !== todayStr() ? { date: dt } : {};
+      const preOf = (n) => parse((this._items(I_BINS).find((x) => x.summary === n) || {}).description), pre1 = preOf(name), pre2 = isNew ? null : preOf(target), t0 = Date.now();
       const r1 = await this._script("isopod_log", { species: name, event: "Split", quantity: x.v, pair, note: `To ${target}${note ? ` · ${note}` : ""}`, ...extra });
-      if (!r1.ok) { this._toast(`⚠️ Not Split: ${r1.error}`); return false; }
+      // a New Bin made for a split that didn't save is taken away again
+      const dropNew = async () => (isNew ? (await this._undoAdd(target, true)) : false);
+      if (!r1.ok) { const g = await dropNew(); this._toast(`⚠️ Not Split: ${r1.error}${isNew ? (g ? ". Nothing Changed." : `. ${target} Was Added Empty`) : ""}`); return false; }
       const r2 = await this._script("isopod_log", { species: target, event: "Split In", quantity: x.v, pair, note: `From ${name}${note ? ` · ${note}` : ""}`, ...extra });
       if (!r2.ok) {
         const u = await this._undoQuiet(I_LOG, r1.id);
-        this._toast(u.undone.length ? `⚠️ Not Split: ${r2.error}. Nothing Changed.` : `⚠️ Split Only Half Saved (${r2.error}): Delete The Split From ${name}'s Recent`);
+        const g = u.undone.length ? await dropNew() : false;
+        this._toast(u.undone.length ? `⚠️ Not Split: ${r2.error}. ${!isNew || g ? "Nothing Changed." : `${target} Was Added Empty.`}` : `⚠️ Split Only Half Saved (${r2.error}): Delete The Split From ${name}'s Recent`);
         return false;
       }
+      // a backdated split: both bins are recounted from their logs (a Count Update after it already says the number)
+      if (extra.date) { await this._fixAfter(name, r1.id, pre1, t0); await this._fixAfter(target, r2.id, pre2, t0); }
       const now = binCount(parse((((await this._fresh(I_BINS)) || this._items(I_BINS)).find((y) => y.summary === name) || {}).description));
-      this._toastUndo(`✅ Split ${fmtCount(x.v)} From ${name} Into ${target}${isNew ? " (New Bin)" : ""}${now.n != null ? ` · ${name} Now ${fmtCount(now.n)}` : ""}`, I_LOG, [r1.id, r2.id]);
+      this._toastUndo(`✅ Split ${fmtCount(x.v)} From ${name} Into ${target}${isNew ? " (New Bin)" : ""}${now.n != null ? ` · ${name} Now ${fmtCount(now.n)}` : ""}`, I_LOG, [r1.id, r2.id], isNew ? async () => ((await this._undoAdd(target, true)) ? ` · ${target} Removed` : ` · ${target} Kept (It Has Entries Now)`) : undefined);
       ["qty", "fnote", "fsplitnew"].forEach((id) => { const el = this.shadowRoot.getElementById(id); if (el) el.value = ""; });
       return true;
     } finally { s.busy = null; this._render(); }
@@ -446,18 +309,20 @@ class IsopodRoomCard extends RoomCardBase {
   async _saveCare(b) {
     const r = this.shadowRoot, s = this._state, cur = parse((this._items(I_BINS).find((x) => x.uid === b.uid) || {}).description);
     const old = cur.care && typeof cur.care === "object" && !cur.care.error ? cur.care : {}, care = { ...old };
+    // compared with the card as it was when the form opened: a research or edit that landed meanwhile is kept where not retyped
+    const was = s.careBase && s.careBase.uid === b.uid ? s.careBase.care : old;
     let ch = false;
     for (const k of ["name", "looks", "difficulty", ...CARE.map((x) => x[0])]) {
       const el = r.getElementById(`ce_${k}`); if (!el) continue;
       const v = el.value.trim();
-      if (v === String(old[k] ?? "")) continue;
+      if (v === String(was[k] ?? "").trim()) continue;
       ch = true; if (v) care[k] = v; else delete care[k];
     }
     if (!ch) { this._toast("No Changes"); s.editCare = null; this._render(); return; }
     care.edited = todayStr();
     if (!care.name) care.name = b.summary;
     try {
-      await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify({ ...cur, care }) });
+      await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(this._stamp(I_BINS, { ...cur, care })) });
       this._toast(`✅ Care Card Saved: ${b.summary}`); s.editCare = null;
     } catch (e) { this._toast(`⚠️ Not Saved: ${e.message || e}`); }
     this._render();
@@ -471,7 +336,7 @@ class IsopodRoomCard extends RoomCardBase {
     if (!list.length) return "";
     return this._sect("On Order") + list.map((p) => {
       const d = p.item._d, uid = p.item.uid, days = d.date ? daysBetween(d.date, todayStr()) : 0, said = `${d.qty ? `${fmtCount(+d.qty || 0)} ` : ""}${d.what || name}`;
-      const head = `<div class="kv"><span>📦 ${esc(said)}</span><span>${esc(prettyIn(d.date) || "")}${days > 14 ? ` (${days}d)` : ""}${p.price ? ` · ${esc(fmtMoney(p.price))}` : ""}</span></div>`;
+      const head = `<div class="kv order"><span>📦 ${esc(said)}</span><span>${esc(prettyIn(d.date) || "")}${days > 14 ? ` (${days}d)` : ""}${p.price ? ` · ${esc(fmtMoney(p.price))}` : ""}</span></div>`;
       if (s.arriving === uid) {
         return `${head}<div class="logedit"><div class="row2"><label>Arrived On<input id="oarrdate" type="date" value="${todayStr()}"></label><label>Arrived Alive<input id="oalive" inputmode="numeric" value="${esc(d.qty ?? "")}"></label><label>Dead On Arrival<input id="odoa" inputmode="numeric" placeholder="0"></label></div>
           <div class="row2" style="margin-top:8px"><button class="primary alt" id="oarrcancel">Cancel</button><button class="primary" id="oarrsave" data-uid="${esc(uid)}">Save</button></div></div>`;
@@ -489,17 +354,20 @@ class IsopodRoomCard extends RoomCardBase {
     const a = readNum(g("oalive"), "count", "Arrived Alive"); if (a.err) { this._toast(a.err); return false; }
     const z = readNum(g("odoa"), "count", "Dead On Arrival"); if (z.err) { this._toast(z.err); return false; }
     const alive = a.v || 0, doa = z.v || 0;
+    if (!alive && !doa) { this._refuse("Type How Many Arrived Alive (Or Dead On Arrival)"); return false; }
     if (+d.qty > 0 && alive + doa > +d.qty) { this._refuse(`Only ${fmtCount(+d.qty)} Were Ordered`); return false; }
     if (s.busy) return false;
     s.busy = name; this._render();
+    const pre = parse((this._items(I_BINS).find((x) => x.summary === name) || {}).description), t0 = Date.now();
     try {
       const res = await this._script("isopod_log", { species: name, event: "Arrived", quantity: alive, pair: d.id, ...(doa ? { note: `${doa} Dead On Arrival` } : {}), ...(date !== todayStr() ? { date } : {}) });
       if (!res.ok) { this._toast(`⚠️ Not Saved: ${res.error}`); return false; }
       const cur = parse((this._items(I_LOG).find((x) => x.uid === uid) || it).description);
       let markNote = "";
-      try { await this._hass.callService("todo", "update_item", { entity_id: I_LOG, item: uid, description: JSON.stringify({ ...cur, order: "arrived", arrived: date, alive, doa }) }); }
+      try { await this._hass.callService("todo", "update_item", { entity_id: I_LOG, item: uid, description: JSON.stringify(this._stamp(I_LOG, { ...cur, order: "arrived", arrived: date, alive, doa })) }); }
       catch (e) { markNote = ` · ⚠️ The Order Wasn't Marked Arrived: ${e.message || e}`; }
       s.arriving = null;
+      if (date !== todayStr()) { const f = await this._fixAfter(name, res.id, pre, t0); if (f.err) markNote += ` · ⚠️ Bin Not Updated: ${f.err}`; }
       const now = binCount(parse((((await this._fresh(I_BINS)) || this._items(I_BINS)).find((y) => y.summary === name) || {}).description));
       this._toastUndo(`📦 Arrived: ${fmtCount(alive)} ${name}${doa ? ` (${doa} DOA)` : ""}${now.n != null ? ` · Count Now ${fmtCount(now.n)}` : ""}${markNote}`, I_LOG, res.id);
       return true;
@@ -512,9 +380,9 @@ class IsopodRoomCard extends RoomCardBase {
     s.confirmCancelOrder = null;
     const d = parse(it.description);
     try {
-      await this._hass.callService("todo", "update_item", { entity_id: I_LOG, item: uid, description: JSON.stringify({ ...d, order: "cancelled" }) });
+      await this._hass.callService("todo", "update_item", { entity_id: I_LOG, item: uid, description: JSON.stringify(this._stamp(I_LOG, { ...d, order: "cancelled" })) });
       this._toastAct("✅ Order Cancelled. The Payment Stays In Money: Delete It If You Were Refunded", async () => {
-        try { await this._hass.callService("todo", "update_item", { entity_id: I_LOG, item: uid, description: JSON.stringify({ ...d, order: "open" }) }); this._toast("↩️ Undone: Order Open Again"); } catch (e) { this._toast(`⚠️ Couldn't Undo: ${e.message || e}`); }
+        try { await this._hass.callService("todo", "update_item", { entity_id: I_LOG, item: uid, description: JSON.stringify(this._stamp(I_LOG, { ...d, order: "open" })) }); this._toast("↩️ Undone: Order Open Again"); } catch (e) { this._toast(`⚠️ Couldn't Undo: ${e.message || e}`); }
       });
     } catch (e) { this._toast(`⚠️ Not Saved: ${e.message || e}`); }
     this._render();
@@ -531,7 +399,7 @@ class IsopodRoomCard extends RoomCardBase {
     if ((opts.added || []).some((a) => !ents.some((x) => x.d.id === a.id))) return { changed: false };
     const before = parse(bi.description), { next, status, kept } = IsoLogic.fix(bi, ents, opts);
     const same = JSON.stringify(next) === JSON.stringify(before) && status === bi.status;
-    if (!same) await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: bi.uid, description: JSON.stringify(next), ...(status !== bi.status ? { status } : {}) });
+    if (!same) await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: bi.uid, description: JSON.stringify(this._stamp(I_BINS, next)), ...(status !== bi.status ? { status } : {}) });
     const was = binCount(before), now = binCount(next);
     const countMoved = (opts.added || []).concat(opts.removed || []).some((x) => CNT_EV.includes(x.event));
     return { changed: !same, kept, now: countMoved && now.n != null ? now.n : null, recounted: now.n !== was.n };
@@ -553,13 +421,20 @@ class IsopodRoomCard extends RoomCardBase {
     } finally { this._holdPush = false; if (busyKey) this._state.busy = null; }
     let suffix = toastSuffix;
     if (fix.err) suffix += ` · ⚠️ Bin Not Updated: ${fix.err}`;
-    else if (fix.now != null && CNT_EV.includes(data.event)) suffix = ` · Count Now ${fmtCount(fix.now)}`;
+    else if (fix.now != null && CNT_EV.includes(data.event) && data.order !== "open") suffix = ` · Count Now ${fmtCount(fix.now)}`;
     const okMsg = toastMsg || `✅ Logged: ${this._nice(r.summary, data.date)}${suffix}`;
     if (r.ok && r.id && eid) this._toastUndo(okMsg, eid, r.id);
     else if (r.ok) this._toast(okMsg);
     else this._toast(this._failTxt(r.error));
     this._render();
     return r.ok;
+  }
+  // a backdated entry saved by a script (Split, Arrived): its bin is recounted from the log, as _logVia does for the log form
+  async _fixAfter(name, id, pre, t0) {
+    try {
+      const log = await this._fresh(I_LOG), it = log && log.find((x) => parse(x.description).id === id);
+      return it ? await this._fixBin(name, { added: [parse(it.description)], pre, t0 }) : {};
+    } catch (e) { return { err: e.message || String(e) }; }
   }
   // "Dec 7 · …": the log line's date as the screen shows dates (another year says the year)
   _nice(summary, date) {
@@ -576,7 +451,7 @@ class IsopodRoomCard extends RoomCardBase {
     if (eid !== I_LOG || d.type !== "event" || !d.species || !(DATE_EV[d.event] || PROB_EV.includes(d.event) || CNT_EV.includes(d.event))) return res;
     try {
       const log = await this._fresh(I_LOG);
-      for (const x of IsoLogic.repairFx(d, IsoLogic.ents(log || [], d.species))) await this._hass.callService("todo", "update_item", { entity_id: I_LOG, item: x.it.uid, description: JSON.stringify(x.d) });
+      for (const x of IsoLogic.repairFx(d, IsoLogic.ents(log || [], d.species))) await this._hass.callService("todo", "update_item", { entity_id: I_LOG, item: x.it.uid, description: JSON.stringify(this._stamp(I_LOG, x.d)) });
       const f = await this._fixBin(d.species, { removed: [d] });
       if (f.kept) res.kept = `${d.species} Count Kept (Change It In Edit Bin If Needed)`;
       else if (f.changed) res.kept = f.now != null ? `${d.species} Count Now ${fmtCount(f.now)}` : `${d.species} Put Back`;
@@ -596,7 +471,7 @@ class IsopodRoomCard extends RoomCardBase {
       const ord = log.find((x) => parse(x.description).id === d.pair);
       if (ord) {
         const o = parse(ord.description); ["arrived", "alive", "doa"].forEach((k) => delete o[k]); o.order = "open";
-        try { await this._hass.callService("todo", "update_item", { entity_id: I_LOG, item: ord.uid, description: JSON.stringify(o) }); res.kept = [res.kept, "Order Open Again"].filter(Boolean).join(" · "); }
+        try { await this._hass.callService("todo", "update_item", { entity_id: I_LOG, item: ord.uid, description: JSON.stringify(this._stamp(I_LOG, o)) }); res.kept = [res.kept, "Order Open Again"].filter(Boolean).join(" · "); }
         catch (e) { res.kept = [res.kept, `⚠️ The Order Wasn't Reopened: ${e.message || e}`].filter(Boolean).join(" · "); }
       }
     }
@@ -613,7 +488,7 @@ class IsopodRoomCard extends RoomCardBase {
     let key = this._binKey(b);
     if (!key) {
       const cur = parse((this._items(I_BINS).find((x) => x.uid === b.uid) || {}).description), id = binId(b.summary);
-      try { await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify({ ...cur, id }) }); } catch (e) { this._toast(`⚠️ Couldn't Save The Photo: ${e.message || e}`); return; }
+      try { await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(this._stamp(I_BINS, { ...cur, id })) }); } catch (e) { this._toast(`⚠️ Couldn't Save The Photo: ${e.message || e}`); return; }
       key = `tank:iso-${id}`;
     }
     this._phPick(key);
@@ -850,7 +725,7 @@ class IsopodRoomCard extends RoomCardBase {
   }
   _edSig() {
     const r = this.shadowRoot, m = r.querySelector(".modal"); if (!m) return "";
-    if (String(this._edKey || "").startsWith("bin:")) return ["qty", "fnote"].map((id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "")).filter(Boolean).join("\u0001");
+    if (String(this._edKey || "").startsWith("bin:")) return ["qty", "fnote", "fsplitnew", "odoa"].map((id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "")).filter(Boolean).join("\u0001");
     return JSON.stringify([...m.querySelectorAll("input, textarea, select")].map((el) => (el.type === "checkbox" ? el.checked : el.value)));
   }
   _edPut() {
@@ -882,6 +757,19 @@ class IsopodRoomCard extends RoomCardBase {
     return false;
   }
   _viewKey() { const s = this._state; return [s.open, s.modal, s.editing].map((x) => x || "").join("|"); }
+  // the Split Into bin and the Add Species kind stay across a redraw of the same form (a list push mid-form)
+  _keepSelect(id) { return /^(fsplit|newkind)$/.test(id); }
+  // tick boxes (In Quarantine) too: the base keeps only .value
+  _snapshot() {
+    const snap = super._snapshot(); snap.checks = {};
+    this.shadowRoot.querySelectorAll("input[type=checkbox][id]").forEach((el) => { snap.checks[el.id] = el.checked; });
+    return snap;
+  }
+  _restore(snap) {
+    const same = this._viewKey() === this._lastView;
+    super._restore(snap);
+    if (same && snap.checks) Object.entries(snap.checks).forEach(([id, v]) => { const el = this.shadowRoot.getElementById(id); if (el && el.type === "checkbox") el.checked = v; });
+  }
 
   // ---------- parsed model (JSON events first, regex fallback for legacy entries) ----------
   // cached between renders while the lists and the day are the same (the arrays are new whenever data arrives)
@@ -964,7 +852,12 @@ class IsopodRoomCard extends RoomCardBase {
     // a bin's starter price (Add Species, Edit Bin) with no purchase logged for it counts as a purchase on its Added day
     bins.forEach((bn) => {
       const d = bn._d, pr = +d.starterPrice;
-      if (!(pr > 0) || moneyEvs.some((e) => e.event === "Bought" && (e.species === bn.summary || MONEY_FOLD(e.what) === MONEY_FOLD(bn.summary)))) return;
+      // (only a purchase of the animals themselves stands for it: a cork bark or food bought for the bin doesn't)
+      // (and only the first one: a restock bought later is a purchase of its own)
+      const added = iAddedIso(d.added);
+      const animals = (e) => !e.cat || /isopod|springtail|livestock|culture/i.test(e.cat) || /starter|culture/i.test(e.what || "");
+      const first = (e) => e.noCount || (e.item && e.item._d && e.item._d.noCount) || /starter/i.test(e.what || "") || !added || (e.date && e.date <= added);
+      if (!(pr > 0) || moneyEvs.some((e) => e.event === "Bought" && first(e) && ((e.species === bn.summary && animals(e)) || MONEY_FOLD(e.what) === MONEY_FOLD(bn.summary)))) return;
       const date = iAddedIso(d.added) || "";
       moneySpends.push({ item: { uid: `starter:${bn.uid}`, summary: `${prettyShort(date) || "Undated"} · ${bn.summary} · Starter Culture`, description: "", _d: { starter: true } }, starter: true,
         date, sortKey: date ? dnum(date) : 0, price: pr, qty: +d.starterSize || 0, entity: bn.summary, noTank: false, cat: "Isopods", what: "Starter Culture", seller: "", platform: "" });
@@ -1066,12 +959,12 @@ class IsopodRoomCard extends RoomCardBase {
       if (date && date !== todayStr()) d.date = date;
       const lr = await this._script("isopod_log", d);
       if (!lr.ok) {
-        let back = false;
-        try { const bi = ((await this._fresh(I_BINS)) || []).find((x) => x.summary === species); if (bi) { await this._hass.callService("todo", "remove_item", { entity_id: I_BINS, item: bi.uid }); back = true; } } catch (e) { back = false; }
+        // the bin and its "Added" line go again
+        const back = await this._undoAdd(species, true);
         this._toast(back ? `⚠️ Not Added: The Purchase Didn't Save (${lr.error}). Nothing Changed.` : `⚠️ Added ${species}, But The Purchase Didn't Save (${lr.error})`);
         return false;
       }
-      this._toastUndo(`✅ Added ${species} With ${qty ? `${fmtCount(qty)} ` : ""}From The Purchase (${fmtMoney(price)}). Care Research Is Running.`, I_LOG, lr.id, async () => { await this._undoAdd(species); return ""; });
+      this._toastUndo((order ? `✅ Added ${species} From The Purchase (${fmtMoney(price)}) · 📦 On Order: The Count Waits Until It Arrives. Care Research Is Running.` : `✅ Added ${species} With ${qty ? `${fmtCount(qty)} ` : ""}From The Purchase (${fmtMoney(price)}). Care Research Is Running.`), I_LOG, lr.id, async () => ((await this._undoAdd(species, true)) ? ` · ${species} Removed` : ` · ${species} Kept (It Has Entries Now: Archive It Instead)`));
       return true;
     } finally { s.busy = null; this._render(); }
   }
@@ -1160,11 +1053,15 @@ class IsopodRoomCard extends RoomCardBase {
       const x = readNum(ch[k], kind, label); if (x.err) { this._toast(x.err); return; }
       ch[k] = x.v;
     }
+    // Added: a date (as the date box gives it), or the older "Dec 7" style already on a bin
+    if (ch.added && !iAddedIso(ch.added)) { this._refuse("Added Must Be A Date Like 2026-12-07"); return; }
     if (ch.added && /^\d{4}-/.test(ch.added) && !this._okDate(ch.added, { label: "Added Date" })) return;
     // a new count is logged as a Count Update (so the log explains the number); a cleared count is just removed
     let logCount = null;
     if (ch.count != null && ch.count !== "") {
       const c = countParse(ch.count);
+      // the log form's rule: a number, a range or 1.5k (a count with no number can't be counted by)
+      if (c.n == null) { this._refuse("Count Must Be A Number, A Range Like 20-30, Or 1.5k"); return; }
       if (c.n != null && c.n > 100000) { this._refuse("Count Must Be 0 To 100,000"); return; }
       logCount = c.n != null && !c.text ? c.n : ch.count;
       delete ch.count;
@@ -1180,7 +1077,7 @@ class IsopodRoomCard extends RoomCardBase {
     s.busy = "bin";
     let msg = "";
     try {
-      if (Object.keys(ch).length || renamed || evCh || qCh) await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(next), ...(renamed ? { rename: newName } : {}) });
+      if (Object.keys(ch).length || renamed || evCh || qCh) await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(this._stamp(I_BINS, next)), ...(renamed ? { rename: newName } : {}) });
       if (renamed) { msg += await this._renameLog(b.summary, newName); s.open = newName; }
       if (logCount != null) {
         const was = countText(cur);
@@ -1207,7 +1104,7 @@ class IsopodRoomCard extends RoomCardBase {
       else if (d.type === "week" && [d.done, d.missed].some((a) => Array.isArray(a) && a.includes(from))) nd = { ...d, done: (d.done || []).map((x) => (x === from ? to : x)), missed: (d.missed || []).map((x) => (x === from ? to : x)) };
       else if (!d.type && swap(it.summary) !== it.summary) sum = swap(it.summary);
       if (!nd && sum === it.summary) continue;
-      try { await this._hass.callService("todo", "update_item", { entity_id: I_LOG, item: it.uid, ...(sum !== it.summary ? { rename: sum } : {}), ...(nd ? { description: JSON.stringify(nd) } : {}) }); n++; } catch (e) { bad++; }
+      try { await this._hass.callService("todo", "update_item", { entity_id: I_LOG, item: it.uid, ...(sum !== it.summary ? { rename: sum } : {}), ...(nd ? { description: JSON.stringify(this._stamp(I_LOG, nd)) } : {}) }); n++; } catch (e) { bad++; }
     }
     return ` · Renamed From ${from}${n ? ` · ${n} Log Entr${n === 1 ? "y" : "ies"} Moved` : ""}${bad ? ` · ⚠️ ${bad} Not Moved` : ""}`;
   }
@@ -1226,18 +1123,22 @@ class IsopodRoomCard extends RoomCardBase {
     const status = nextArchived ? "completed" : (careIso(d.last_care) >= this._weekStart() ? "completed" : "needs_action");
     if (!next.id) next.id = binId(b.summary);
     try {
-      await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(next), status });
+      await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(this._stamp(I_BINS, next)), status });
       // Undo puts the bin back as it was (archived or not, and its tended check)
       const back = { ...d, id: next.id }, was = b.status;
       this._toastAct(`✅ ${nextArchived ? "Archived" : "Unarchived"} ${b.summary}`, async () => {
         try {
-          await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(back), status: was });
+          // only the archived flag goes back: anything logged on the bin meanwhile stays
+          const nowD = parse((this._items(I_BINS).find((x) => x.uid === b.uid) || {}).description);
+          const undo = Object.keys(nowD).length ? { ...nowD, id: nowD.id || back.id } : back;
+          if (d.archived) undo.archived = d.archived; else delete undo.archived;
+          await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(this._stamp(I_BINS, undo)), status: was });
           this._toast(`↩️ Undone: ${b.summary} ${nextArchived ? "Unarchived" : "Archived"} Again`);
         } catch (e) { this._toast(`⚠️ Couldn't Undo: ${e.message || e}`); }
       });
       s.open = null;
     } catch (e) {
-      this._toast(`⚠️ Not saved: ${e.message || e}`);
+      this._toast(`⚠️ Not Saved: ${e.message || e}`);
     }
     this._render();
   }
@@ -1254,19 +1155,60 @@ class IsopodRoomCard extends RoomCardBase {
     const s = this._state;
     if (s.adding) return false;
     s.adding = true; this._render();
-    const d = { id: binId(species), kind: "springtail", added: todayStr(), care: { ...SPRING_CARE } };
+    const d = { id: binId(species), kind: "springtail", added: todayStr(), care: { ...SPRING_CARE } }, warn = [];
     if (data.count) d.count = data.count;
     if (size) d.starterSize = size;
     if (price > 0) d.starterPrice = price;
     try {
-      await this._hass.callService("todo", "add_item", { entity_id: I_BINS, item: species, description: JSON.stringify(d) });
-      try { await this._hass.callService("todo", "add_item", { entity_id: I_LOG, item: `${prettyShort(todayStr())} · ${species} · Added`, description: JSON.stringify({ type: "event", id: `iso-${Date.now()}`, date: todayStr(), sortKey: Date.now(), species, event: "Note", note: "Springtail culture added" }) }); } catch (e) { /* the culture is there; its first line isn't */ }
-      if (price > 0) await this._script("isopod_log", { species, event: "Bought", what: "Starter Culture", price, cat: "Isopods", no_count: true, ...(size ? { quantity: size } : {}) });
+      await this._hass.callService("todo", "add_item", { entity_id: I_BINS, item: species, description: JSON.stringify(this._stamp(I_BINS, d)) });
+      try { await this._hass.callService("todo", "add_item", { entity_id: I_LOG, item: `${prettyShort(todayStr())} · ${species} · Added`, description: JSON.stringify(this._stamp(I_LOG, { type: "event", id: `iso-${Date.now()}`, date: todayStr(), sortKey: Date.now(), species, event: "Note", note: "Springtail culture added" })) }); } catch (e) { warn.push("Its Added Line Wasn't Logged"); }
+      if (price > 0) { const pr = await this._script("isopod_log", { species, event: "Bought", what: "Starter Culture", price, cat: "Isopods", no_count: true, ...(size ? { quantity: size } : {}) }); if (!pr.ok) warn.push(`Its Price Isn't In Money (${pr.error}): Log It As A Purchase`); }
       if (s.modal === "add") s.modal = null; this._edKey = null;
-      this._toastAct(`✅ Added ${species} (Springtails)`, () => this._undoAdd(species));
+      this._toastAct(`${warn.length ? "⚠️" : "✅"} Added ${species} (Springtails)${warn.map((w) => ` · ${w}`).join("")}`, () => this._undoAdd(species));
       return true;
     } catch (e) { this._toast(`⚠️ Not Added: ${e.message || e}`); return false; }
     finally { s.adding = false; this._render(); }
+  }
+
+  // ---------- export: CSV of bins, log, money and a full backup (every isopod list and the page settings) ----------
+  _exportData(kind) {
+    const m = this._model(), day = todayStr();
+    if (kind === "bins") return { name: `isopods-bins-${day}.csv`, csv: true, text: toCsv([["Name", "Kind", "Count", "Count As Typed", "Added", "Last Misted", "Protein", "Calcium", "Mancae Seen", "Problem", "Quarantine Since", "Archived", "Starter Size", "Starter Price", "Notes"],
+      ...m.bins.map((b) => { const d = b._d, c = binCount(d); return [b.summary, d.kind === "springtail" ? "Springtails" : "Isopods", c.n, c.text, iAddedIso(d.added) || d.added || "", careIso(d.last_care) || d.last_care || "", careIso(d.protein) || d.protein || "", careIso(d.calcium) || d.calcium || "", careIso(d.mancae) || d.mancae || "", d.problem || "", d.quarantine && d.quarantine.since || "", d.archived ? "Yes" : "", d.starterSize ?? "", d.starterPrice ?? "", d.notes || ""]; })]) };
+    if (kind === "log") return { name: `isopods-log-${day}.csv`, csv: true, text: toCsv([["Date", "Bin", "Event", "How Many", "Price", "What", "Category", "Buyer", "From", "Platform", "Fees", "Note", "Line"],
+      ...m.parsed.filter((p) => p.kind !== "week").sort((x, y) => (x.sortKey || 0) - (y.sortKey || 0)).map((p) => { const d = p.item._d || {}; return p.kind === "event" ? [p.date, p.species || "General", p.event, d.qty ?? "", d.price ?? "", d.what || "", d.cat || "", d.buyer || "", d.seller || "", d.platform || "", d.fee ?? "", d.note || "", p.item.summary || ""] : [p.date || "", p.species || "", p.event || "", p.qty || "", p.price || "", "", "", p.buyer || "", "", "", "", p.note || "", p.item.summary || ""]; })]) };
+    if (kind === "money") {
+      const rows = [...m.money.sales.map((e) => ({ e, k: e.isTrade ? "Trade" : "Sale" })), ...m.money.spends.map((e) => ({ e, k: "Purchase" })), ...m.money.unpriced.map((e) => ({ e, k: e.sale ? "Sale" : "Purchase" }))].sort((x, y) => (x.e.sortKey || 0) - (y.e.sortKey || 0));
+      const st = (e) => ({ open: "On Order", arrived: "Arrived", cancelled: "Cancelled" }[((e.item && e.item._d) || {}).order] || "");
+      return { name: `isopods-money-${day}.csv`, csv: true, text: toCsv([["Date", "Kind", "Bin", "What", "How Many", "Amount", "Fees", "Category", "Buyer / From", "Platform", "Status", "Note"],
+        ...rows.map(({ e, k }) => [e.date || "", k, e.noTank ? "General" : e.entity, e.what || "", e.qty || "", e.noPrice ? "" : e.price, e.fee || "", e.cat || "", k === "Purchase" ? e.seller || "" : e.buyer || "", e.platform || "", st(e), ((e.item && e.item._d) || {}).note || ""])]) };
+    }
+    const list = (eid) => this._items(eid).map((x) => ({ summary: x.summary, status: x.status, data: parse(x.description) }));
+    return { name: `isopods-backup-${day}.json`, csv: false, text: JSON.stringify({ format: "isopod-backup", v: 1, made: new Date().toISOString(), lists: { bins: list(I_BINS), log: list(I_LOG), supplies: list(I_SUP), deleted: list(I_DEL), notes: list(I_NOTES) } }, null, 1) };
+  }
+  _exportHtml() {
+    const m = this._model(), n = { bins: m.bins.length, log: m.parsed.filter((p) => p.kind !== "week").length, money: m.money.sales.length + m.money.spends.length + m.money.unpriced.length };
+    const row = (k, t) => `<div class="kv exrow"><span>${esc(t)}</span><span><button class="link small" data-exdl="${k}" aria-label="Download ${esc(t)}">⬇️ Download</button> <button class="link small" data-excopy="${k}" aria-label="Copy ${esc(t)}">📋 Copy</button></span></div>`;
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">⬇️ Export</div><button class="x" id="close" aria-label="Close">✕</button></div>
+      ${row("bins", `Bins (${n.bins}) · CSV`)}${row("log", `Log (${n.log}) · CSV`)}${row("money", `Money (${n.money}) · CSV`)}${row("backup", "Full Backup · JSON")}
+      <div class="muted small">The backup holds every isopod list and the page settings.</div></div></div>`;
+  }
+  _exDownload(k) {
+    const x = this._exportData(k);
+    try {
+      const blob = new Blob([x.csv ? BOM + x.text : x.text], { type: x.csv ? "text/csv;charset=utf-8" : "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = x.name; a.style.display = "none";
+      document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      this._toast(`✅ Downloaded ${x.name}`);
+    } catch (e) { this._toast(`⚠️ Couldn't Download: ${e.message || e}`); }
+  }
+  async _exCopy(k) {
+    const x = this._exportData(k);
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(x.text);
+      else { const t = document.createElement("textarea"); t.value = x.text; document.body.appendChild(t); t.select(); const ok = document.execCommand && document.execCommand("copy"); t.remove(); if (!ok) throw new Error("this browser won't copy"); }
+      this._toast(`✅ Copied ${x.name.replace(/\.(csv|json)$/, "")}`);
+    } catch (e) { this._toast(`⚠️ Couldn't Copy: ${e.message || e}`); }
   }
 
   // ---------- supplies (todo.isopod_supplies: summary = name; {id, qty, unit, low, expires, note, updated}) ----------
@@ -1280,7 +1222,7 @@ class IsopodRoomCard extends RoomCardBase {
     const rows = l.map((x) => {
       const d = x._d, low = this._supLow(x), exp = this._supExp(x), q = d.qty === "" || d.qty == null ? "—" : `${fmtCount(+d.qty || 0)}${d.unit ? ` ${d.unit}` : ""}`;
       const bits = [low ? `<span class="badge warn">Low</span>` : "", exp ? `<span class="badge warn">${daysBetween(todayStr(), d.expires) < 0 ? "Expired" : `Expires ${esc(prettyIn(d.expires))}`}</span>` : ""].join(" ");
-      return `<div class="kv suprow"><span><b>${esc(x.summary)}</b> ${bits}</span><span>${esc(q)} <button class="link small" data-supused="${esc(x.uid)}" aria-label="Used One: ${esc(x.summary)}">− Used</button> <button class="link small" data-supbought="${esc(x.uid)}" aria-label="Bought One: ${esc(x.summary)}">+ Bought</button> <button class="del" data-supedit="${esc(x.uid)}" aria-label="Edit ${esc(x.summary)}">✏️</button></span></div>`;
+      return `<div class="kv sup suprow"><span><b>${esc(x.summary)}</b> ${bits}</span><span>${esc(q)} <button class="link small" data-supused="${esc(x.uid)}" aria-label="Used One: ${esc(x.summary)}">− Used</button> <button class="link small" data-supbought="${esc(x.uid)}" aria-label="Bought One: ${esc(x.summary)}">+ Bought</button> <button class="del" data-supedit="${esc(x.uid)}" aria-label="Edit ${esc(x.summary)}">✏️</button></span></div>`;
     }).join("");
     return `${this._sect("Supplies", { major: true, right: `<button class="link small" id="supadd">➕ Supply</button>` })}${rows || `<div class="muted">No Supplies Yet</div>`}`;
   }
@@ -1302,24 +1244,33 @@ class IsopodRoomCard extends RoomCardBase {
     const q = readNum(g("su_qty"), "amount", "On Hand"); if (q.err) { this._toast(q.err); return; }
     const lo = readNum(g("su_low"), "amount", "Low At"); if (lo.err) { this._toast(lo.err); return; }
     if (!this._okDate(g("su_exp"), { future: true, label: "Expires Date" })) return;
-    const d = { ...((x && x._d) || { id: `sup-${Date.now().toString(36)}` }) };
-    const set = (k, v) => { if (v === "" || v == null) delete d[k]; else d[k] = v; };
+    // edit: start from the supply as it is now and change only what was retyped since the form opened (a Used / Bought meanwhile stays)
+    const now = x ? (this._supplies().find((y) => y.uid === x.uid) || x) : null;
+    const d = { ...((now && now._d) || { id: `sup-${Date.now().toString(36)}` }) };
+    const was = (x && s.supBase && s.supBase.uid === x.uid) ? s.supBase.d : (x ? x._d : {});
+    const same = (k, v) => x && String(v ?? "") === String(was[k] ?? "");
+    const set = (k, v) => { if (same(k, v)) return; if (v === "" || v == null) delete d[k]; else d[k] = v; };
     set("qty", q.v); set("unit", g("su_unit")); set("low", lo.v); set("expires", g("su_exp")); set("note", g("su_note"));
     d.updated = Date.now();
+    // a second tap while the first save is on its way adds nothing
+    if (s.supSaving) return;
+    s.supSaving = true;
     try {
-      if (x) await this._hass.callService("todo", "update_item", { entity_id: I_SUP, item: x.uid, ...(name !== x.summary ? { rename: name } : {}), description: JSON.stringify(d) });
-      else await this._hass.callService("todo", "add_item", { entity_id: I_SUP, item: name, description: JSON.stringify(d) });
+      if (x) await this._hass.callService("todo", "update_item", { entity_id: I_SUP, item: x.uid, ...(name !== x.summary ? { rename: name } : {}), description: JSON.stringify(this._stamp(I_SUP, d)) });
+      else await this._hass.callService("todo", "add_item", { entity_id: I_SUP, item: name, description: JSON.stringify(this._stamp(I_SUP, d)) });
       this._toast(`✅ Saved: ${name}`); s.modal = null; s.supEdit = null; s.supShow = true;
     } catch (e) { this._toast(`⚠️ Not Saved: ${e.message || e}`); }
+    finally { s.supSaving = false; }
     this._render();
   }
   async _supStep(uid, by) {
     const x = this._supplies().find((y) => y.uid === uid); if (!x) return false;
+    if (by < 0 && x._d.qty != null && x._d.qty !== "" && !(+x._d.qty > 0)) { this._refuse(`${x.summary} Is Already At 0`); return false; }
     const was = x._d.qty, n = Math.max(0, Math.round(((+was || 0) + by) * 1000) / 1000), d = { ...x._d, qty: n, updated: Date.now() };
     try {
-      await this._hass.callService("todo", "update_item", { entity_id: I_SUP, item: uid, description: JSON.stringify(d) });
+      await this._hass.callService("todo", "update_item", { entity_id: I_SUP, item: uid, description: JSON.stringify(this._stamp(I_SUP, d)) });
       this._toastAct(`✅ ${x.summary}: ${by < 0 ? "Used 1" : "Bought 1"} · Now ${fmtCount(n)}${x._d.unit ? ` ${x._d.unit}` : ""}${by < 0 && this._supLow({ _d: d }) ? " · Low" : ""}`, async () => {
-        try { await this._hass.callService("todo", "update_item", { entity_id: I_SUP, item: uid, description: JSON.stringify({ ...x._d, updated: Date.now() }) }); this._toast(`↩️ Undone: ${x.summary} Back To ${was ?? "—"}`); } catch (e) { this._toast(`⚠️ Couldn't Undo: ${e.message || e}`); }
+        try { await this._hass.callService("todo", "update_item", { entity_id: I_SUP, item: uid, description: JSON.stringify(this._stamp(I_SUP, { ...x._d, updated: Date.now() })) }); this._toast(`↩️ Undone: ${x.summary} Back To ${was ?? "—"}`); } catch (e) { this._toast(`⚠️ Couldn't Undo: ${e.message || e}`); }
       });
       return true;
     } catch (e) { this._toast(`⚠️ Not Saved: ${e.message || e}`); return false; }
@@ -1331,26 +1282,36 @@ class IsopodRoomCard extends RoomCardBase {
     s.confirmSupDel = null;
     try {
       await this._hass.callService("todo", "remove_item", { entity_id: I_SUP, item: x.uid });
-      this._toastAct(`🗑️ Deleted: ${x.summary}`, async () => { try { await this._hass.callService("todo", "add_item", { entity_id: I_SUP, item: x.summary, description: x.description }); this._toast(`↩️ Undone: ${x.summary} Is Back`); } catch (e) { this._toast(`⚠️ Couldn't Undo: ${e.message || e}`); } });
+      await this._tombstone(I_SUP, x);
+      this._toastAct(`🗑️ Deleted: ${x.summary}`, async () => { try {
+        // back with a newer edit time than its deletion marker, and the marker goes (a sync must not delete it again)
+        await this._hass.callService("todo", "add_item", { entity_id: I_SUP, item: x.summary, description: JSON.stringify(this._stamp(I_SUP, { ...x._d })) });
+        const id = x._d.id; if (id) { try { await this._hass.callService("todo", "remove_item", { entity_id: I_DEL, item: String(id) }); } catch (e) { /* no marker: nothing to take away */ } }
+        this._toast(`↩️ Undone: ${x.summary} Is Back`); } catch (e) { this._toast(`⚠️ Couldn't Undo: ${e.message || e}`); } });
       s.modal = null; s.supEdit = null;
     } catch (e) { this._toast(`⚠️ Couldn't Delete: ${e.message || e}`); }
     this._render();
   }
   // Undo of Add Species: the bin and its "Added" line go, unless something was logged on it since
-  async _undoAdd(species) {
+  // quiet: no toasts, returns true when the bin was removed (a Split into a New Bin that failed or was undone)
+  async _undoAdd(species, quiet) {
+    const say = (m) => { if (!quiet) this._toast(m); };
     const [bins, log] = await Promise.all([this._fresh(I_BINS), this._fresh(I_LOG)]);
     const bi = (bins || this._items(I_BINS)).find((x) => x.summary === species);
-    if (!bi) { this._toast(`⚠️ Couldn't Undo: ${species} Isn't There`); return; }
+    if (!bi) { say(`⚠️ Couldn't Undo: ${species} Isn't There`); return false; }
     const items = log || this._items(I_LOG);
-    const ents = IsoLogic.ents(items, species), starter = ents.filter((x) => x.d.event === "Bought" && (x.d.noCount || x.d.what === species));
-    if (ents.length > starter.length) { this._toast(`⚠️ Not Undone: ${species} Has Entries Now. Archive It Instead.`); return; }
+    // its own first lines (the JSON "Added", its starter purchase) don't count as something logged on it
+    const ents = IsoLogic.ents(items, species), starter = ents.filter((x) => x.d.event === "Added" || (x.d.event === "Note" && x.d.note === "Springtail culture added") || (x.d.event === "Bought" && (x.d.noCount || x.d.what === species)));
+    if (ents.length > starter.length) { say(`⚠️ Not Undone: ${species} Has Entries Now. Archive It Instead.`); return false; }
     try {
       await this._hass.callService("todo", "remove_item", { entity_id: I_BINS, item: bi.uid });
+      await this._tombstone(I_BINS, bi);
       const line = items.filter((x) => !parse(x.description).type && String(x.summary || "").includes(` · ${species} · Added`)).pop();
       if (line) await this._hass.callService("todo", "remove_item", { entity_id: I_LOG, item: line.uid });
-      for (const x of starter) { try { await this._hass.callService("todo", "remove_item", { entity_id: I_LOG, item: x.it.uid }); } catch (e) { /* already gone */ } }
-      this._toast(`↩️ Undone: ${species} Removed`);
-    } catch (e) { this._toast(`⚠️ Couldn't Undo: ${e.message || e}`); }
+      for (const x of starter) { try { await this._hass.callService("todo", "remove_item", { entity_id: I_LOG, item: x.it.uid }); await this._tombstone(I_LOG, x.it); } catch (e) { /* already gone */ } }
+      say(`↩️ Undone: ${species} Removed`);
+      return true;
+    } catch (e) { say(`⚠️ Couldn't Undo: ${e.message || e}`); return false; }
   }
   // what is due now per schedule: {mist: [bins], protein: [...], ...}
   _dueNow(live) {
@@ -1577,9 +1538,11 @@ class IsopodRoomCard extends RoomCardBase {
     if (!this.shadowRoot) return;
     const snap = this._snapshot();
     const s = this._state;
+    // the online-order tick belongs to one Purchase form: closing it (saved or not) clears it
+    if (s.modal !== "buy") s.iOrder = false;
     const { bins, parsed, weeks, money } = this._model();
     // tended = misting not due (the schedule is the source of truth; the Monday reset only moves the tended check)
-    const mistDue = (b) => { try { const x = dueOf(b, "mist"); return x ? x.due : b.status !== "completed"; } catch (e) { return b.status !== "completed"; } };
+    const mistDue = (b) => { try { const x = dueOf(b, "mist"); return x ? x.due : false; } catch (e) { return b.status !== "completed"; } };
     const live = bins
       .filter((b) => !b._d.archived)
       .sort((a, b) => mistDue(b) - mistDue(a) || a.summary.localeCompare(b.summary));
@@ -1614,7 +1577,7 @@ class IsopodRoomCard extends RoomCardBase {
       modal = `<div class="overlay" id="ov"><div class="modal small">
         <div class="mhead"><div class="mtitle">Add A Species</div><button class="x" id="close" aria-label="Close">✕</button></div>
         <label>Kind<select id="newkind"><option value="">Isopods</option><option value="springtail">Springtails (Culture)</option></select></label>
-        <label>Species (As On The Bin)<input id="newname" placeholder="Rubber Ducky"></label>
+        <label>Species (As On The Bin)<input id="newname" maxlength="80" placeholder="Rubber Ducky"></label>
         <label>Rough Count (Optional)<input id="newcount" placeholder="20, 20-30 Or 1.5k"></label>
         <div class="row2"><label>Starter Size<input id="newsize" inputmode="numeric" placeholder="Optional"></label><label>Starter Price $<input id="newprice" inputmode="decimal" placeholder="Optional"></label></div>
         <button class="primary wide" id="addgo" ${s.adding ? "disabled" : ""}>${s.adding ? "⏳ Adding…" : "Add"}</button></div></div>`;
@@ -1622,6 +1585,8 @@ class IsopodRoomCard extends RoomCardBase {
       modal = this._purchaseModalHtml(buyCfg);
     } else if (s.modal === "sale") {
       modal = this._saleModalHtml(saleCfg);
+    } else if (s.modal === "export") {
+      modal = this._exportHtml();
     } else if (s.modal === "supply") {
       modal = this._supplyModalHtml(s.supEdit ? this._supplies().find((x) => x.uid === s.supEdit) : null);
     } else if (s.modal === "search") {
@@ -1733,7 +1698,7 @@ class IsopodRoomCard extends RoomCardBase {
         ["supplies", this._suppliesHtml()],
         ["archived", this._archivedHtml(archived.map((x) => ({ key: x.summary, name: x.summary })))],
       ])}
-      ${this._supplies().length ? "" : `<div style="margin-top:10px"><button class="link small" id="supshow">📦 Supplies</button></div>`}
+      <div style="margin-top:10px">${this._supplies().length ? "" : `<button class="link small" id="supshow">📦 Supplies</button> · `}<button class="link small" id="exportopen">⬇️ Export</button></div>
       ${this._undoHtml()}
     </ha-card>${modal}`;
     this._restore(snap);
@@ -1751,9 +1716,12 @@ class IsopodRoomCard extends RoomCardBase {
       Object.assign(s, { open: el.dataset.open, modal: null, ev: EVENTS[0], confirmDel: null, editing: null, confirmArch: null, editLog: null, recentN: 12, fromSearch: s.modal === "search", editCare: null, arriving: null, confirmCancelOrder: null });
       this._render();
     }));
+    r.getElementById("exportopen")?.addEventListener("click", () => { Object.assign(s, { modal: "export", open: null }); this._render(); });
+    r.querySelectorAll("[data-exdl]").forEach((el) => el.addEventListener("click", () => this._exDownload(el.dataset.exdl)));
+    r.querySelectorAll("[data-excopy]").forEach((el) => el.addEventListener("click", () => this._exCopy(el.dataset.excopy)));
     r.getElementById("supadd")?.addEventListener("click", () => { Object.assign(s, { modal: "supply", supEdit: null, open: null }); this._render(); });
     r.getElementById("supshow")?.addEventListener("click", () => { Object.assign(s, { modal: "supply", supEdit: null, open: null }); this._render(); });
-    r.querySelectorAll("[data-supedit]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { modal: "supply", supEdit: el.dataset.supedit, open: null, confirmSupDel: null }); this._render(); }));
+    r.querySelectorAll("[data-supedit]").forEach((el) => el.addEventListener("click", () => { const x = this._supplies().find((y) => y.uid === el.dataset.supedit); Object.assign(s, { modal: "supply", supEdit: el.dataset.supedit, supBase: x ? { uid: x.uid, d: { ...x._d } } : null, open: null, confirmSupDel: null }); this._render(); }));
     r.querySelectorAll("[data-supused]").forEach((el) => el.addEventListener("click", this._once(`su-:${el.dataset.supused}`, () => this._supStep(el.dataset.supused, -1))));
     r.querySelectorAll("[data-supbought]").forEach((el) => el.addEventListener("click", this._once(`su+:${el.dataset.supbought}`, () => this._supStep(el.dataset.supbought, 1))));
     r.getElementById("sucancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; Object.assign(s, { modal: null, supEdit: null }); this._render(); });
@@ -1782,7 +1750,7 @@ class IsopodRoomCard extends RoomCardBase {
     r.getElementById("oarrcancel")?.addEventListener("click", () => { s.arriving = null; this._render(); });
     r.getElementById("oarrsave")?.addEventListener("click", this._once(`arr:${b.summary}`, () => this._arrive(r.getElementById("oarrsave").dataset.uid, b.summary)));
     r.querySelectorAll("[data-cancelord]").forEach((el) => el.addEventListener("click", () => this._cancelOrder(el.dataset.cancelord)));
-    r.getElementById("editcare")?.addEventListener("click", () => { s.editCare = b.summary; this._render(); });
+    r.getElementById("editcare")?.addEventListener("click", () => { const c = b._d.care && typeof b._d.care === "object" && !b._d.care.error ? b._d.care : {}; s.editCare = b.summary; s.careBase = { uid: b.uid, care: { ...c } }; this._render(); });
     r.getElementById("cecancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; s.editCare = null; this._render(); });
     r.getElementById("cesave")?.addEventListener("click", () => this._saveCare(b));
     r.getElementById("recentmore")?.addEventListener("click", () => { s.recentN = Math.max(12, +s.recentN || 12) + 12; this._render(); });
@@ -1881,6 +1849,21 @@ const I_EXTRA = `
 .phv .pvimg img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .segb.on, .mchip.on { background: var(--w-gold); border-color: var(--w-gold); color: #161f14; }
 .quick .qb { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2; overflow-wrap: break-word; }
+/* rows: the label wraps instead of running under its value (shared.js keeps it on one line) */
+.kv { flex-wrap: wrap; }
+.kv > span:first-child { white-space: normal; flex: 1 1 40%; min-width: 0; overflow-wrap: anywhere; }
+.kv > span:last-child { min-width: 0; max-width: 100%; overflow-wrap: break-word; text-align: right; margin-left: auto; }
+.kv.sup > span, .kv.order > span, .kv.exrow > span { flex: 1 1 100%; text-align: left; }
+.kv.sup > span:last-child, .kv.order > span:last-child, .kv.exrow > span:last-child { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; align-items: center; }
+.modal a { overflow-wrap: anywhere; word-break: break-word; }
+/* Money: an opened entry on the grove's own colours (not the Home Assistant theme's light grey) */
+button.mitem.open, .mentry { background-color: #2e3b29; color: var(--w-ink); }
+.phbtn { background: #2e3b29; color: var(--w-parch); border-color: #4b5f40; }
+.phthumb:not(.phbanner):empty { display: none; }
+/* tap targets people use often: at least 44 px */
+.kv .del, .kv button.link.small, button.x, .logedit button.primary, .modal .row2 > button.primary, .phbtn { min-height: 44px; }
+.kv .del, button.x { min-width: 44px; }
+input[type=date] { min-width: 0; max-width: 100%; box-sizing: border-box; }
 `;
 
 if (!customElements.get("isopod-room-card")) customElements.define("isopod-room-card", IsopodRoomCard);

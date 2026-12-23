@@ -138,6 +138,7 @@ setTimeout(async ()=>{
   f.getElementById("le_tankId").value="red-rili"; f.getElementById("le_price").value="$160"; f.getElementById("lesave").click(); await tick();
 
   // Isopod Grove card: no Copy Post / For Sale UI while keeping sales & logging
+  w.eval(fs.readFileSync(path.join(__dirname, "../app/www/isopodlogic.js"), "utf8"));
   w.eval(fs.readFileSync(path.join(__dirname, "../cards/isopod-room-card.js"), "utf8"));
   data["todo.isopods"] = [
     { uid: "i1", summary: "Rubber Ducky", status: "needs_action", description: J({ count: "40", starterPrice: 25, starterSize: 10, keepMin: 15, care: { name: "Cubaris sp.", difficulty: "Moderate" } }) }
