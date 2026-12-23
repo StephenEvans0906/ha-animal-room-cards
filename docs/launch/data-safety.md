@@ -1,6 +1,7 @@
 # Siphon: Data Safety Form (Re-Derived From The Code)
 
-Checked against `main` at `0bf99d7` (2026-12-23, includes Cloud Backup, the new widgets and Share Tank), the Play build (`build.json` stamped `store: "play"` by
+Checked against `main` at `d13e783` (2026-12-23, includes Cloud Backup, the new widgets, Share Tank, the guided first tank,
+spreadsheet import and the species guide), the Play build (`build.json` stamped `store: "play"` by
 `.github/workflows/play.yml`). Google's rules were checked 2026-12-23 (see "Sources" at the end; `support.google.com`
 couldn't be opened from here, so the help-page wording is from Google search excerpts and `developer.android.com`).
 
@@ -32,6 +33,9 @@ billing system) collects needn't be declared.
 | Photos | Nothing. Kept in IndexedDB `siphon-photos` on the phone; added with the system picker (`<input type=file accept=image/*>`), so no media permission | No | `cards/shared.js:2146`, `cards/animal-room-cards.js:2662` |
 | Export / Full Backup / CSV / Share Automatic Backup | Only where the user sends it, through Android's share sheet (file written to the app cache, shared with `@capacitor/share`) | No (user-initiated transfer) | `app/www/app.js:286-290`, `app.js:1474` |
 | Share Tank (picture of a tank) | Drawn on the phone; leaves only when the user taps Share (share sheet) or Save To Photos (`MediaStore` Pictures/Siphon, on the phone; Android 10+ needs no permission, older phones are told to use Share) | No (user-initiated) | `cards/share-card.js`, `SiphonPhotosPlugin.java:19-44`, `app.js` `window.ARC.sharePng` |
+| Import From A Spreadsheet Or App | Reads a CSV / TSV / xlsx file the user picks (`<input type=file id=sheetfile>`) and parses it on the phone; nothing is sent | No | `app/www/importer.js` (no network calls), `app/www/index.html:265` |
+| Species guide (289 species) | Nothing. The data is bundled in the app (`species-data.js`) and matched on the phone | No | `app/www/species-data.js`, `app/www/species.js` (no network calls) |
+| Guided first tank, sample tank | Nothing. On the phone; the sample tank is kept out of Cloud Backup and the widgets | No | `cards/animal-room-cards.js` `_welcomeHtml`, `drivebackup.js` |
 | Restore / Import a backup | Reads a file the user picks (`<input type=file accept=application/json>`); nothing is sent | No | `app/www/index.html:151`, `app.js:448-470` |
 | Weekly automatic backup | Written to the app's own storage (`auto-backup.json`); leaves only if the user taps Share | No | `app.js:1396-1440` |
 | Phone Reminders (Pro) | Nothing. Local notifications scheduled on the phone (`@capacitor/local-notifications`, inexact) | No | `app.js:555-640` |
@@ -53,9 +57,7 @@ Pre-checked so the answer is ready the day they land. **Re-check each one agains
 | Feature | Expected answer | Changes the form if… |
 |---|---|---|
 | Actionable reminders (Pro): Done / Snooze buttons on the notification | No. Local notifications only | …it adds a server push (Firebase Cloud Messaging). It must not |
-| Free spreadsheet / app import | No. Reads a file the user picks, on the phone | …it uploads the file anywhere to parse it |
-| Onboarding with a sample tank | No | — |
-| Calculators, species info | No, if the species data is bundled in the app | …species info is fetched from a web API (then it's still not user data, but say so in section 2) |
+| Calculators | No | …they fetch anything from the web |
 
 ## 3. The One Grey Area: Play Billing Library Logging
 

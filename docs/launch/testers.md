@@ -37,7 +37,7 @@ apply for production. Someone who leaves early doesn't count, so aim for 15 or m
 >    https://play.google.com/apps/testing/app.siphon.tanks
 > 3. Tap **Become a tester**. You should see "You are a tester".
 > 4. Tap **Download it on Google Play** (or search the Play Store for "Siphon: Aquarium & Fish Tank"), then **Install**.
-> 5. Open Siphon. Tap **Try Sample Tanks** to look around, or add your own tank.
+> 5. Open Siphon. Tap **Set Up My First Tank**, or **Explore With A Sample Tank** first.
 >
 > Stuck? Reply to this post or email siphon.app.help@gmail.com and I'll help.
 >
@@ -75,8 +75,9 @@ States.
 Post one block at a time (the 14-day plan in section 6 says when). Each takes 5 to 10 minutes.
 
 **First Day: Get Set Up**
-- [ ] Tap Try Sample Tanks, look around, then tap Clear Samples.
-- [ ] Add one of your real tanks (or a made-up one): name, size, and what lives in it.
+- [ ] Tap Explore With A Sample Tank, poke around, then tap Remove Sample Tank.
+- [ ] Tap Set Up My First Tank and add one of your real tanks: name, size, and what lives in it. Did Siphon suggest the
+      right species as you typed?
 - [ ] Log a water change.
 - [ ] Was anything confusing in the first five minutes? Tell me exactly where.
 
@@ -84,6 +85,15 @@ Post one block at a time (the 14-day plan in section 6 says when). Each takes 5 
 - [ ] Log a water test (whatever you test: pH, ammonia, nitrite, nitrate, KH, GH, temperature).
 - [ ] Open the graph for one value.
 - [ ] Set a target for nitrate and see whether the warning makes sense.
+
+**Species Guide**
+- [ ] Open a fish or shrimp in a tank and look at its care card. Is anything wrong for a species you know well?
+- [ ] Try Suggested Targets → Use These for your water tests.
+
+**Import From Spreadsheet Or App** (only if you already keep a log somewhere)
+- [ ] Backup & Phone Data → Import From Spreadsheet Or App: pick your CSV or Excel file. Did the preview match your
+      columns?
+- [ ] After importing, check a few entries, then try Undo.
 
 **Widgets** (long-press your home screen → Widgets → Siphon)
 - [ ] Add **Siphon: Due Today**. Does it show what's due?
@@ -135,7 +145,7 @@ Description: *Takes about 2 minutes. Fill it in once a week, or any time somethi
 1. **Which email did you join the test with?** (Short answer; optional. Only so I can follow up.)
 2. **How many days this week did you open Siphon?** (Multiple choice: 0 · 1–2 · 3–4 · 5 or more)
 3. **How many tanks have you set up in Siphon?** (Multiple choice: Only the samples · 1 · 2–3 · 4–10 · More than 10)
-4. **Which parts did you try?** (Checkboxes: Water changes · Water tests and graphs · Livestock counts · Plants · Equipment
+4. **Which parts did you try?** (Checkboxes: Setting up the first tank · Sample tank · Import from a spreadsheet · Species guide · Water changes · Water tests and graphs · Livestock counts · Plants · Equipment
    and maintenance · Photos · Widgets · Logging from a widget · Cloud Backup · Phone reminders · Share Tank · Money ·
    Export or restore a backup)
 5. **Did anything not work, crash, or lose data?** (Paragraph. Please say what you tapped and what happened.)
@@ -180,7 +190,8 @@ If the count drops below 12 at any point, the 14 days restart from when it's bac
 **Post A (Day 1). Subject: Siphon Test, Day 1: Get Set Up**
 > Siphon is live for testers! If you haven't yet: open https://play.google.com/apps/testing/app.siphon.tanks, tap Become a
 > tester, then install. Today's 5 minutes:
-> • Tap Try Sample Tanks and look around, then Clear Samples
+> • Tap Set Up My First Tank (or explore the sample tank first)
+> • Already keep a spreadsheet? Try Import From Spreadsheet Or App in Backup & Phone Data
 > • Add one real tank and log a water change
 > • Tell me the first thing that confused you (reply here, or Send Feedback in the app)
 > Please keep Siphon installed for the full 14 days: that's what Google counts. Thank you!
@@ -202,7 +213,7 @@ If the count drops below 12 at any point, the 14 days restart from when it's bac
 > We're halfway through the 14 days, thank you for sticking with it! What I've fixed so far from your feedback:
 > • [fix 1]
 > • [fix 2]
-> This week: add some fish or shrimp to a tank, log a few sold / born / lost, and check the counts follow. Add a photo and
+> This week: open a fish's care card (species guide) and tell me if anything's off. Then add some fish or shrimp to a tank, log a few sold / born / lost, and check the counts follow. Add a photo and
 > an equipment cleaning schedule too.
 > Please stay in the test for one more week: if you leave now, it doesn't count.
 

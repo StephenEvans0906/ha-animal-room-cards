@@ -1,21 +1,23 @@
 # Siphon: Release Notes For The Next Closed-Test Release
 
 Written 2026-12-23 from the git log on `main` (Cloud Backup `c15e2b0`, widgets `51d9d90`, Share Tank `ea9d8c8`, widget
-wording `0bf99d7`).
+wording `0bf99d7`, onboarding `115a928`, spreadsheet import `d7b6590`, species guide `edefc0b`).
 Update the "What's New" text before you paste it if more features land before you build the bundle (see the pending list at
 the end).
 
 ## What's New (Paste Into Play Console, Max 500 Characters)
 
-Paste between `<en-US>` and `</en-US>`. 434 characters.
+Paste between `<en-US>` and `</en-US>`. 489 characters.
 
 ```
 Thanks for testing Siphon! New in this build:
-• Cloud Backup (Pro): nightly backup to Google Drive or a folder you pick, with restore on a new phone
-• Three new widgets: Next Up, Tank and Water Tests
-• Log tasks right from the widget (Pro)
+• Guided first tank, or explore a sample tank
+• Import from a spreadsheet (CSV or Excel)
+• Species guide: 289 species, care cards, suggested targets
+• Cloud Backup (Pro) to Google Drive or a folder
+• Next Up, Tank and Water Tests widgets; log tasks from them (Pro)
 • Share Tank: a picture of your tank to post
-Testers get Siphon Pro free. Please open Siphon every day or two, log something, and tap Send Feedback (Backup & Phone Data) if anything feels wrong.
+Testers get Siphon Pro free. Please open Siphon every day or two and tap Send Feedback (Backup & Phone Data) if anything feels wrong.
 ```
 
 ## Tester Changelog (Fuller, For The Google Group Post)
@@ -51,8 +53,14 @@ Share Tank
   stats. Square, Story or Landscape, four colour themes; Share it or Save To Photos. Water values are never on it.
 
 Getting started
-- **Try Sample Tanks** on an empty Siphon shows three made-up tanks; **Clear Samples** removes them in one tap (a sample you
-  renamed or logged on is kept as yours).
+- **Set Up My First Tank**: a guided setup, about a minute, skip any step. Or **Explore With A Sample Tank** first (it's
+  never counted, never backed up, and Remove Sample Tank clears it).
+- **Import From Spreadsheet Or App** (free, in Backup & Phone Data): bring water tests, water changes, livestock and purchases over from CSV or Excel
+  (Google Sheets and Excel exports work). Siphon shows a preview first, and Undo puts it back.
+
+Species guide
+- 289 built-in species (fish, shrimp, snails, crabs and more): Siphon suggests a match as you type livestock, shows a care
+  card, warns about tankmates (Species Tips), and offers Suggested Targets for your water tests with Use These.
 
 Fixes
 - Widget ticks are never lost, even if the app was closed.
@@ -64,6 +72,6 @@ Known issues
 
 ## Still Coming (Not In This Build)
 
-Add a line to "What's New" only when the feature is on `main` before you run the **play** workflow: spreadsheet and app
-import, a guided first tank, actionable reminders (Done / Snooze on the notification), calculators and species info.
+Add a line to "What's New" only when the feature is on `main` before you run the **play** workflow: actionable reminders
+(Done / Snooze on the notification) and calculators.
 

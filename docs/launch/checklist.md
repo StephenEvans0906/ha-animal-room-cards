@@ -17,16 +17,10 @@ Written 2026-12-23. Tick each box as you go. Steps already done are marked ✅.
 
 ## B. Before Building: Fix What Only Code Can Fix
 
-- [ ] **Privacy policy must mention Cloud Backup and Share Tank** before the Data safety form is submitted (Google compares
-      them). `site/privacy.html` (the website chat's file) doesn't yet. Ask a chat to add these two paragraphs, or paste
-      them yourself:
-      > *Cloud Backup (Siphon Pro, optional).* If you turn it on, Siphon writes a backup of your tanks, log and photos to
-      > the one file or folder you pick in Android's file picker, for example in your own Google Drive, every night and
-      > after changes. Siphon doesn't sign in to Google and can only use that one file or folder. The copy is yours and goes
-      > nowhere else; turning Cloud Backup off stops it, and the copies already there stay until you delete them.
-      >
-      > *Share Tank.* The picture of a tank is drawn on your phone. It leaves the phone only when you share it or save it to
-      > your Photos.
+- [x] ✅ Privacy policy covers Cloud Backup (website chat, `d13e783`). Google compares it with the Data safety answers.
+- [ ] Nice to have: one line on Share Tank in `site/privacy.html` (the website chat's file), e.g. *"Share Tank draws the
+      picture of a tank on your phone; it leaves the phone only when you share it or save it to your Photos."* Its general
+      "exports leave the phone only when you tap Share" already covers it, so this doesn't block launch.
 - [ ] Optional cleanup (doesn't block launch): remove WorkManager's unused `FOREGROUND_SERVICE` permission and
       `SystemForegroundService` in `app/android/app/src/main/AndroidManifest.xml` with `tools:node="remove"` (exact lines in
       `docs/launch/data-safety.md` section 5). Do it if Play Console ever shows a "Foreground service permissions" task.
@@ -65,7 +59,7 @@ Written 2026-12-23. Tick each box as you go. Steps already done are marked ✅.
 - [ ] **App name:** `Siphon: Aquarium & Fish Tank`
 - [ ] **Short description:** `Log water changes, tests, livestock and sales for every tank in your fish room.`
 - [ ] **Full description:** the whole "Full Description" block from `store/listing.md` (from "Siphon keeps the whole fish
-      room…" to "…more than one tank."). About 3,000 of 4,000 characters.
+      room…" to "…more than one tank."). About 3,300 of 4,000 characters.
 - [ ] **App icon:** `store/icon-512.png`.
 - [ ] **Feature graphic:** `store/feature-graphic.png` (new, 1024×500; the old one is `feature-graphic-old.png` for
       comparison, don't upload it).
@@ -77,11 +71,8 @@ Written 2026-12-23. Tick each box as you go. Steps already done are marked ✅.
 
 **When a pending feature ships** (only once it's on `main` and in the bundle you upload), add its line to the matching
 section of the full description:
-- Spreadsheet and app import → "Your Data Stays Yours": `• Bring your log over from a spreadsheet (CSV) or another app`
 - Actionable reminders (Pro) → "For Every Tank": `• Reminders you can act on: mark it done or snooze it from the notification (Siphon Pro)`
 - Calculators → "For Every Tank": `• Calculators for tank volume, water changes and dosing` (name only the calculators that exist)
-- Species info → "Livestock That Stays Right": `• Species notes for common fish, shrimp and snails` (match what's bundled)
-- Guided first tank → the intro paragraph: replace the Try Sample Tanks sentence if the onboarding changes it.
 Keep under 4,000 characters, and change only what the code backs.
 
 ## F. Siphon Pro Product (Monetize With Play → Products → One-Time Products)

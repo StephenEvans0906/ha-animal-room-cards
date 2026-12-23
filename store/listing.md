@@ -14,7 +14,7 @@ Log water changes, tests, livestock and sales for every tank in your fish room.
 ## Full Description (Max 4000)
 Siphon keeps the whole fish room in one place: every tank, rack and tub, what lives in it, and what you did to it.
 
-New to it? Tap Try Sample Tanks to look around three made-up tanks, then tap Clear Samples when you are ready for your own.
+New to it? Set Up My First Tank takes about a minute, or explore a sample tank first and remove it with one tap.
 
 For Every Tank
 • One-tap logs: water changes, feeding, filter cleans, trims and doses
@@ -29,6 +29,7 @@ Livestock That Stays Right
 • Counts that follow what you log: added, born, sold, lost, recounted
 • Shrimp colony estimates from your last count
 • Molts, berried females and breeding notes
+• A built-in guide to 289 fish, shrimp, snails, crabs and more: care cards, tips and suggested water targets you can use in one tap
 • Undo or delete entries: the counts follow, and when a later count sets the number, it says so
 
 On Your Home Screen
@@ -82,6 +83,6 @@ At least 12 testers opted in for 14 days in a row. Testers join the Google Group
 opt in with the link from Testing → Closed testing → Testers. Tester kit and 14-day plan: `docs/launch/testers.md`.
 
 ## Pending Features (Not In The Listing Yet)
-Other work in progress, to add to the description only once it is on `main` and in a Play build: spreadsheet and app
-import, onboarding with a sample tank (Try Sample Tanks is already in), actionable reminders (Pro), calculators, species
-info. (Cloud Backup, the Next Up / Tank / Water Tests widgets and Share Tank shipped and are in.) Suggested lines are in `docs/launch/checklist.md` (section E).
+Other work in progress, to add to the description only once it is on `main` and in a Play build: actionable reminders
+(Pro) and calculators. (Shipped and in the description: Cloud Backup, the Next Up / Tank / Water Tests widgets, Share
+Tank, guided first tank with a sample tank, spreadsheet and app import, the species guide.) Suggested lines are in `docs/launch/checklist.md` (section E).
