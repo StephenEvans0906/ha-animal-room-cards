@@ -1,0 +1,494 @@
+{
+ "format": "fish-room-backup",
+ "version": 1,
+ "exported": "2026-12-20T10:00:00.000Z",
+ "lists": {
+  "tanks": [
+   {
+    "uid": "local-mxvod3a2-1-bmefop",
+    "summary": "Planted Tank",
+    "status": "needs_action",
+    "description": "{\"group\":\"Fish\",\"wcDays\":7,\"order\":50,\"started\":\"2025-03-15\",\"waterPreset\":\"planted\",\"waterParams\":[{\"k\":\"temp\",\"lo\":72,\"hi\":80},{\"k\":\"ph\",\"lo\":6,\"hi\":7.2},{\"k\":\"nh3\",\"lo\":0,\"hi\":0},{\"k\":\"no2\",\"lo\":0,\"hi\":0},{\"k\":\"no3\",\"lo\":0,\"hi\":20},{\"k\":\"gh\",\"lo\":3,\"hi\":10},{\"k\":\"kh\",\"lo\":2,\"hi\":6}],\"size\":\"29 gal\",\"volume\":29,\"volumeUnit\":\"gal\",\"feedDays\":1,\"food\":\"Flakes\",\"livestock\":[{\"name\":\"Neon Tetras\",\"count\":11,\"base\":{\"rid\":\"r-planted-tank-neontetras\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}},{\"name\":\"Harlequin Rasboras\",\"count\":8,\"base\":{\"rid\":\"r-planted-tank-harlequinrasboras\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}},{\"name\":\"Panda Corydoras\",\"count\":6,\"base\":{\"rid\":\"r-planted-tank-pandacorydoras\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}},{\"name\":\"Amano Shrimp\",\"count\":5,\"base\":{\"rid\":\"r-planted-tank-amanoshrimp\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}},{\"name\":\"Otocinclus\",\"count\":4,\"base\":{\"rid\":\"r-planted-tank-otocinclus\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}}],\"equipmentList\":[{\"name\":\"Canister Filter\",\"kind\":\"canister\",\"every\":30,\"last\":\"2026-11-24\"},{\"name\":\"Heater\",\"kind\":\"heater\",\"every\":90,\"last\":\"2026-10-11\"},{\"name\":\"CO2 Cylinder\",\"kind\":\"co2\",\"every\":60,\"last\":\"2026-11-09\"},{\"name\":\"LED Light\",\"kind\":\"light\",\"every\":0}],\"id\":\"planted-tank\",\"name\":\"Planted Tank\",\"updated\":1797760800301,\"v\":1,\"fat\":{\"group\":1797760800217,\"wcDays\":1797760800217,\"order\":1797760800217,\"started\":1797760800217,\"waterPreset\":1797760800217,\"waterParams\":1797760800217,\"size\":1797760800217,\"volume\":1797760800217,\"volumeUnit\":1797760800217,\"feedDays\":1797760800217,\"food\":1797760800217,\"equipmentList\":1797760800301,\"equipmentList:Canister Filter\":1797760800293,\"equipmentList:Heater\":1797760800298,\"equipmentList:CO2 Cylinder\":1797760800301,\"equipmentList:LED Light\":1797760800217,\"name\":1797760800217}}"
+   },
+   {
+    "uid": "local-mxvod3a6-2-ccxvkw",
+    "summary": "Community Tank",
+    "status": "needs_action",
+    "description": "{\"group\":\"Fish\",\"wcDays\":7,\"order\":50,\"started\":\"2024-08-01\",\"waterPreset\":\"tropical\",\"waterParams\":[{\"k\":\"temp\",\"lo\":75,\"hi\":80},{\"k\":\"ph\",\"lo\":6.5,\"hi\":7.5},{\"k\":\"nh3\",\"lo\":0,\"hi\":0},{\"k\":\"no2\",\"lo\":0,\"hi\":0},{\"k\":\"no3\",\"lo\":0,\"hi\":20},{\"k\":\"gh\",\"lo\":4,\"hi\":12},{\"k\":\"kh\",\"lo\":3,\"hi\":8}],\"size\":\"40 gal\",\"volume\":40,\"volumeUnit\":\"gal\",\"feedDays\":1,\"food\":\"Flakes\",\"livestock\":[{\"name\":\"Guppies\",\"count\":10,\"base\":{\"rid\":\"r-community-tank-guppies\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}},{\"name\":\"Platies\",\"count\":6,\"base\":{\"rid\":\"r-community-tank-platies\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}},{\"name\":\"Bristlenose Pleco\",\"count\":1,\"base\":{\"rid\":\"r-community-tank-bristlenosepleco\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}},{\"name\":\"Zebra Nerite Snails\",\"count\":3,\"base\":{\"rid\":\"r-community-tank-zebraneritesnails\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}}],\"equipmentList\":[{\"name\":\"HOB Filter\",\"kind\":\"hob\",\"every\":30,\"last\":\"2026-12-01\"},{\"name\":\"Heater\",\"kind\":\"heater\",\"every\":90,\"last\":\"2026-11-20\"}],\"id\":\"community-tank\",\"name\":\"Community Tank\",\"updated\":1797760800335,\"v\":1,\"fat\":{\"group\":1797760800222,\"wcDays\":1797760800222,\"order\":1797760800222,\"started\":1797760800222,\"waterPreset\":1797760800222,\"waterParams\":1797760800222,\"size\":1797760800222,\"volume\":1797760800222,\"volumeUnit\":1797760800222,\"feedDays\":1797760800222,\"food\":1797760800222,\"equipmentList\":1797760800335,\"equipmentList:HOB Filter\":1797760800335,\"equipmentList:Heater\":1797760800222,\"name\":1797760800222}}"
+   },
+   {
+    "uid": "local-mxvod3ab-3-j3lb1g",
+    "summary": "Quarantine Tank",
+    "status": "needs_action",
+    "description": "{\"group\":\"Fish\",\"wcDays\":4,\"order\":50,\"started\":\"2026-11-20\",\"waterPreset\":\"tropical\",\"waterParams\":[{\"k\":\"temp\",\"lo\":75,\"hi\":80},{\"k\":\"ph\",\"lo\":6.5,\"hi\":7.5},{\"k\":\"nh3\",\"lo\":0,\"hi\":0},{\"k\":\"no2\",\"lo\":0,\"hi\":0},{\"k\":\"no3\",\"lo\":0,\"hi\":20},{\"k\":\"gh\",\"lo\":4,\"hi\":12},{\"k\":\"kh\",\"lo\":3,\"hi\":8}],\"size\":\"10 gal\",\"volume\":10,\"volumeUnit\":\"gal\",\"feedDays\":1,\"food\":\"Frozen Bloodworms\",\"quarantine\":true,\"qDays\":28,\"livestock\":[{\"name\":\"Kuhli Loaches\",\"count\":6,\"base\":{\"rid\":\"r-quarantine-tank-kuhliloaches\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}},{\"name\":\"Cherry Barbs\",\"count\":5,\"base\":{\"rid\":\"r-quarantine-tank-cherrybarbs\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}}],\"equipmentList\":[{\"name\":\"Sponge Filter\",\"kind\":\"sponge\",\"every\":30,\"last\":\"2026-12-08\"},{\"name\":\"Heater\",\"kind\":\"heater\",\"every\":90,\"last\":\"2026-12-08\"}],\"id\":\"quarantine-tank\",\"name\":\"Quarantine Tank\",\"updated\":1797760800345,\"v\":1,\"fat\":{\"group\":1797760800227,\"wcDays\":1797760800227,\"order\":1797760800227,\"started\":1797760800227,\"waterPreset\":1797760800227,\"waterParams\":1797760800227,\"size\":1797760800227,\"volume\":1797760800227,\"volumeUnit\":1797760800227,\"feedDays\":1797760800227,\"food\":1797760800227,\"quarantine\":1797760800227,\"qDays\":1797760800227,\"equipmentList\":1797760800227,\"equipmentList:Sponge Filter\":1797760800227,\"equipmentList:Heater\":1797760800227,\"name\":1797760800227}}"
+   },
+   {
+    "uid": "local-mxvod3af-4-77tp0g",
+    "summary": "Betta Tank",
+    "status": "needs_action",
+    "description": "{\"group\":\"Fish\",\"wcDays\":7,\"order\":50,\"started\":\"2026-05-02\",\"waterPreset\":\"tropical\",\"waterParams\":[{\"k\":\"temp\",\"lo\":75,\"hi\":80},{\"k\":\"ph\",\"lo\":6.5,\"hi\":7.5},{\"k\":\"nh3\",\"lo\":0,\"hi\":0},{\"k\":\"no2\",\"lo\":0,\"hi\":0},{\"k\":\"no3\",\"lo\":0,\"hi\":20},{\"k\":\"gh\",\"lo\":4,\"hi\":12},{\"k\":\"kh\",\"lo\":3,\"hi\":8}],\"size\":\"5 gal\",\"volume\":5,\"volumeUnit\":\"gal\",\"feedDays\":1,\"food\":\"Betta Pellets\",\"livestock\":[{\"name\":\"Betta\",\"count\":1,\"base\":{\"rid\":\"r-betta-tank-betta\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}},{\"name\":\"Mystery Snail\",\"count\":1,\"base\":{\"rid\":\"r-betta-tank-mysterysnail\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}}],\"equipmentList\":[{\"name\":\"HOB Filter\",\"kind\":\"hob\",\"every\":30,\"last\":\"2026-11-21\"},{\"name\":\"Heater\",\"kind\":\"heater\",\"every\":90,\"last\":\"2026-11-10\"}],\"id\":\"betta-tank\",\"name\":\"Betta Tank\",\"updated\":1797760800367,\"v\":1,\"fat\":{\"group\":1797760800231,\"wcDays\":1797760800231,\"order\":1797760800231,\"started\":1797760800231,\"waterPreset\":1797760800231,\"waterParams\":1797760800231,\"size\":1797760800231,\"volume\":1797760800231,\"volumeUnit\":1797760800231,\"feedDays\":1797760800231,\"food\":1797760800231,\"equipmentList\":1797760800367,\"equipmentList:HOB Filter\":1797760800367,\"equipmentList:Heater\":1797760800231,\"name\":1797760800231}}"
+   },
+   {
+    "uid": "local-mxvod3ah-5-oh0tdm",
+    "summary": "Shrimp Rack",
+    "status": "needs_action",
+    "description": "{\"group\":\"Shrimp\",\"wcDays\":14,\"order\":50,\"started\":\"2026-02-10\",\"waterPreset\":\"neo\",\"waterParams\":[{\"k\":\"temp\",\"lo\":68,\"hi\":78},{\"k\":\"ph\",\"lo\":6.5,\"hi\":8},{\"k\":\"nh3\",\"lo\":0,\"hi\":0},{\"k\":\"no2\",\"lo\":0,\"hi\":0},{\"k\":\"no3\",\"lo\":0,\"hi\":20},{\"k\":\"gh\",\"lo\":6,\"hi\":12},{\"k\":\"kh\",\"lo\":2,\"hi\":8},{\"k\":\"tds\",\"lo\":150,\"hi\":300}],\"size\":\"10 gal\",\"volume\":10,\"volumeUnit\":\"gal\",\"feedDays\":2,\"food\":\"Shrimp Pellets\",\"livestock\":[{\"name\":\"Blue Dream Shrimp\",\"count\":58,\"base\":{\"rid\":\"r-shrimp-rack-bluedreamshrimp\",\"n\":null,\"ids\":[],\"not\":[],\"made\":true}}],\"equipmentList\":[{\"name\":\"Sponge Filter\",\"kind\":\"sponge\",\"every\":30,\"last\":\"2026-12-02\"}],\"id\":\"shrimp-rack\",\"name\":\"Shrimp Rack\",\"updated\":1797760800401,\"v\":1,\"fat\":{\"group\":1797760800232,\"wcDays\":1797760800232,\"order\":1797760800232,\"started\":1797760800232,\"waterPreset\":1797760800232,\"waterParams\":1797760800232,\"size\":1797760800232,\"volume\":1797760800232,\"volumeUnit\":1797760800232,\"feedDays\":1797760800232,\"food\":1797760800232,\"equipmentList\":1797760800386,\"equipmentList:Sponge Filter\":1797760800386,\"name\":1797760800232}}"
+   }
+  ],
+  "log": [
+   {
+    "uid": "local-mxvod3al-6-rt3c8p",
+    "summary": "2026-03-20 · Planted Tank · Added · Neon Tetras · 12 · $30",
+    "status": "needs_action",
+    "description": "{\"cat\":\"Fish\",\"id\":\"app-1797760800235\",\"tankId\":\"planted-tank\",\"type\":\"added\",\"date\":\"2026-03-20\",\"sortKey\":1773997200235,\"ts\":1797760800235,\"source\":\"app\",\"updated\":1797760800235,\"v\":1,\"what\":\"Neon Tetras\",\"count\":12,\"price\":30,\"fx\":{\"row\":\"Neon Tetras\",\"to\":12,\"made\":true,\"tank\":\"planted-tank\"},\"row\":\"Neon Tetras\",\"rid\":\"r-planted-tank-neontetras\"}"
+   },
+   {
+    "uid": "local-mxvod3as-7-w1dpaj",
+    "summary": "2026-04-11 · Planted Tank · Added · Harlequin Rasboras · 8 · $28",
+    "status": "needs_action",
+    "description": "{\"cat\":\"Fish\",\"id\":\"app-1797760800244\",\"tankId\":\"planted-tank\",\"type\":\"added\",\"date\":\"2026-04-11\",\"sortKey\":1775898000244,\"ts\":1797760800244,\"source\":\"app\",\"updated\":1797760800244,\"v\":1,\"what\":\"Harlequin Rasboras\",\"count\":8,\"price\":28,\"fx\":{\"row\":\"Harlequin Rasboras\",\"to\":8,\"made\":true,\"tank\":\"planted-tank\"},\"row\":\"Harlequin Rasboras\",\"rid\":\"r-planted-tank-harlequinrasboras\"}"
+   },
+   {
+    "uid": "local-mxvod3av-8-g0li1p",
+    "summary": "2026-06-06 · Planted Tank · Added · Panda Corydoras · 6 · $36",
+    "status": "needs_action",
+    "description": "{\"cat\":\"Fish\",\"id\":\"app-1797760800247\",\"tankId\":\"planted-tank\",\"type\":\"added\",\"date\":\"2026-06-06\",\"sortKey\":1780736400247,\"ts\":1797760800247,\"source\":\"app\",\"updated\":1797760800247,\"v\":1,\"what\":\"Panda Corydoras\",\"count\":6,\"price\":36,\"fx\":{\"row\":\"Panda Corydoras\",\"to\":6,\"made\":true,\"tank\":\"planted-tank\"},\"row\":\"Panda Corydoras\",\"rid\":\"r-planted-tank-pandacorydoras\"}"
+   },
+   {
+    "uid": "local-mxvod3ay-9-r259mj",
+    "summary": "2026-08-22 · Planted Tank · Added · Amano Shrimp · 5 · $15",
+    "status": "needs_action",
+    "description": "{\"cat\":\"Shrimp\",\"id\":\"app-1797760800249\",\"tankId\":\"planted-tank\",\"type\":\"added\",\"date\":\"2026-08-22\",\"sortKey\":1787389200249,\"ts\":1797760800249,\"source\":\"app\",\"updated\":1797760800249,\"v\":1,\"what\":\"Amano Shrimp\",\"count\":5,\"price\":15,\"fx\":{\"row\":\"Amano Shrimp\",\"to\":5,\"made\":true,\"tank\":\"planted-tank\"},\"row\":\"Amano Shrimp\",\"rid\":\"r-planted-tank-amanoshrimp\"}"
+   },
+   {
+    "uid": "local-mxvod3b2-a-7ggn5n",
+    "summary": "2026-10-03 · Planted Tank · Added · Otocinclus · 4 · $16",
+    "status": "needs_action",
+    "description": "{\"cat\":\"Fish\",\"id\":\"app-1797760800253\",\"tankId\":\"planted-tank\",\"type\":\"added\",\"date\":\"2026-10-03\",\"sortKey\":1791018000253,\"ts\":1797760800253,\"source\":\"app\",\"updated\":1797760800253,\"v\":1,\"what\":\"Otocinclus\",\"count\":4,\"price\":16,\"fx\":{\"row\":\"Otocinclus\",\"to\":4,\"made\":true,\"tank\":\"planted-tank\"},\"row\":\"Otocinclus\",\"rid\":\"r-planted-tank-otocinclus\"}"
+   },
+   {
+    "uid": "local-mxvod3b6-b-37ffj1",
+    "summary": "2026-09-03 · Planted Tank · Loss · Neon Tetras · 1",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800257\",\"tankId\":\"planted-tank\",\"type\":\"loss\",\"date\":\"2026-09-03\",\"sortKey\":1788426000257,\"ts\":1797760800257,\"source\":\"app\",\"updated\":1797760800257,\"v\":1,\"what\":\"Neon Tetras\",\"count\":1,\"fx\":{\"row\":\"Neon Tetras\",\"to\":11,\"from\":12,\"made\":true,\"tank\":\"planted-tank\"},\"row\":\"Neon Tetras\",\"rid\":\"r-planted-tank-neontetras\"}"
+   },
+   {
+    "uid": "local-mxvod3b9-c-zsbx95",
+    "summary": "2026-10-19 · Planted Tank · Water Change · 30%",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800261\",\"tankId\":\"planted-tank\",\"type\":\"wc\",\"date\":\"2026-10-19\",\"sortKey\":1792400400261,\"ts\":1797760800261,\"source\":\"app\",\"updated\":1797760800261,\"v\":1,\"pct\":30}"
+   },
+   {
+    "uid": "local-mxvod3bc-d-vn0cta",
+    "summary": "2026-10-26 · Planted Tank · Water Change · 30%",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800263\",\"tankId\":\"planted-tank\",\"type\":\"wc\",\"date\":\"2026-10-26\",\"sortKey\":1793005200263,\"ts\":1797760800263,\"source\":\"app\",\"updated\":1797760800263,\"v\":1,\"pct\":30}"
+   },
+   {
+    "uid": "local-mxvod3be-e-srwiea",
+    "summary": "2026-11-23 · Planted Tank · Water Change · 50%",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800266\",\"tankId\":\"planted-tank\",\"type\":\"wc\",\"date\":\"2026-11-23\",\"sortKey\":1795428000266,\"ts\":1797760800266,\"source\":\"app\",\"updated\":1797760800266,\"v\":1,\"pct\":50}"
+   },
+   {
+    "uid": "local-mxvod3bf-f-dfwlgo",
+    "summary": "2026-11-26 · Planted Tank · Water Change · 50%",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800267\",\"tankId\":\"planted-tank\",\"type\":\"wc\",\"date\":\"2026-11-26\",\"sortKey\":1795687200267,\"ts\":1797760800267,\"source\":\"app\",\"updated\":1797760800267,\"v\":1,\"pct\":50}"
+   },
+   {
+    "uid": "local-mxvod3bg-g-n2qtsb",
+    "summary": "2026-11-30 · Planted Tank · Water Change · 30%",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800268\",\"tankId\":\"planted-tank\",\"type\":\"wc\",\"date\":\"2026-11-30\",\"sortKey\":1796032800268,\"ts\":1797760800268,\"source\":\"app\",\"updated\":1797760800268,\"v\":1,\"pct\":30}"
+   },
+   {
+    "uid": "local-mxvod3bh-h-w68h4h",
+    "summary": "2026-12-07 · Planted Tank · Water Change · 30%",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800269\",\"tankId\":\"planted-tank\",\"type\":\"wc\",\"date\":\"2026-12-07\",\"sortKey\":1796637600269,\"ts\":1797760800269,\"source\":\"app\",\"updated\":1797760800269,\"v\":1,\"pct\":30}"
+   },
+   {
+    "uid": "local-mxvod3bj-i-fupfkf",
+    "summary": "2026-12-14 · Planted Tank · Water Change · 30%",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800271\",\"tankId\":\"planted-tank\",\"type\":\"wc\",\"date\":\"2026-12-14\",\"sortKey\":1797242400271,\"ts\":1797760800271,\"source\":\"app\",\"updated\":1797760800271,\"v\":1,\"pct\":30}"
+   },
+   {
+    "uid": "local-mxvod3bk-j-1ilq3g",
+    "summary": "2026-10-18 · Planted Tank · Test",
+    "status": "needs_action",
+    "description": "{\"p_temp\":77,\"p_ph\":6.8,\"p_nh3\":0,\"p_no2\":0,\"p_no3\":8,\"p_gh\":6,\"p_kh\":5,\"id\":\"app-1797760800272\",\"tankId\":\"planted-tank\",\"type\":\"test\",\"date\":\"2026-10-18\",\"sortKey\":1792314000272,\"ts\":1797760800272,\"source\":\"app\",\"updated\":1797760800272,\"v\":1}"
+   },
+   {
+    "uid": "local-mxvod3bm-k-ckrck2",
+    "summary": "2026-10-25 · Planted Tank · Test",
+    "status": "needs_action",
+    "description": "{\"p_temp\":78,\"p_ph\":6.8,\"p_nh3\":0,\"p_no2\":0,\"p_no3\":10,\"p_gh\":6,\"p_kh\":5,\"id\":\"app-1797760800274\",\"tankId\":\"planted-tank\",\"type\":\"test\",\"date\":\"2026-10-25\",\"sortKey\":1792918800274,\"ts\":1797760800274,\"source\":\"app\",\"updated\":1797760800274,\"v\":1}"
+   },
+   {
+    "uid": "local-mxvod3bn-l-nacqvk",
+    "summary": "2026-11-01 · Planted Tank · Test",
+    "status": "needs_action",
+    "description": "{\"p_temp\":77,\"p_ph\":6.8,\"p_nh3\":0,\"p_no2\":0,\"p_no3\":18,\"p_gh\":6,\"p_kh\":5,\"id\":\"app-1797760800275\",\"tankId\":\"planted-tank\",\"type\":\"test\",\"date\":\"2026-11-01\",\"sortKey\":1793523600275,\"ts\":1797760800275,\"source\":\"app\",\"updated\":1797760800275,\"v\":1}"
+   },
+   {
+    "uid": "local-mxvod3bp-m-zr8tbm",
+    "summary": "2026-11-08 · Planted Tank · Test",
+    "status": "needs_action",
+    "description": "{\"p_temp\":78,\"p_ph\":6.8,\"p_nh3\":0,\"p_no2\":0,\"p_no3\":26,\"p_gh\":6,\"p_kh\":5,\"id\":\"app-1797760800277\",\"tankId\":\"planted-tank\",\"type\":\"test\",\"date\":\"2026-11-08\",\"sortKey\":1794132000277,\"ts\":1797760800277,\"source\":\"app\",\"updated\":1797760800277,\"v\":1}"
+   },
+   {
+    "uid": "local-mxvod3bs-n-6gog4a",
+    "summary": "2026-11-15 · Planted Tank · Test",
+    "status": "needs_action",
+    "description": "{\"p_temp\":77,\"p_ph\":6.8,\"p_nh3\":0,\"p_no2\":0,\"p_no3\":34,\"p_gh\":6,\"p_kh\":5,\"id\":\"app-1797760800280\",\"tankId\":\"planted-tank\",\"type\":\"test\",\"date\":\"2026-11-15\",\"sortKey\":1794736800280,\"ts\":1797760800280,\"source\":\"app\",\"updated\":1797760800280,\"v\":1}"
+   },
+   {
+    "uid": "local-mxvod3bu-o-bhnrx0",
+    "summary": "2026-11-22 · Planted Tank · Test",
+    "status": "needs_action",
+    "description": "{\"p_temp\":78,\"p_ph\":6.8,\"p_nh3\":0,\"p_no2\":0,\"p_no3\":40,\"p_gh\":6,\"p_kh\":5,\"id\":\"app-1797760800282\",\"tankId\":\"planted-tank\",\"type\":\"test\",\"date\":\"2026-11-22\",\"sortKey\":1795341600282,\"ts\":1797760800282,\"source\":\"app\",\"updated\":1797760800282,\"v\":1}"
+   },
+   {
+    "uid": "local-mxvod3bw-p-42o8c8",
+    "summary": "2026-11-29 · Planted Tank · Test",
+    "status": "needs_action",
+    "description": "{\"p_temp\":77,\"p_ph\":6.8,\"p_nh3\":0,\"p_no2\":0,\"p_no3\":22,\"p_gh\":6,\"p_kh\":5,\"id\":\"app-1797760800283\",\"tankId\":\"planted-tank\",\"type\":\"test\",\"date\":\"2026-11-29\",\"sortKey\":1795946400283,\"ts\":1797760800283,\"source\":\"app\",\"updated\":1797760800283,\"v\":1}"
+   },
+   {
+    "uid": "local-mxvod3bx-q-2glkvi",
+    "summary": "2026-12-06 · Planted Tank · Test",
+    "status": "needs_action",
+    "description": "{\"p_temp\":78,\"p_ph\":6.8,\"p_nh3\":0,\"p_no2\":0,\"p_no3\":14,\"p_gh\":6,\"p_kh\":5,\"id\":\"app-1797760800285\",\"tankId\":\"planted-tank\",\"type\":\"test\",\"date\":\"2026-12-06\",\"sortKey\":1796551200285,\"ts\":1797760800285,\"source\":\"app\",\"updated\":1797760800285,\"v\":1}"
+   },
+   {
+    "uid": "local-mxvod3bz-r-m17hwv",
+    "summary": "2026-12-13 · Planted Tank · Test",
+    "status": "needs_action",
+    "description": "{\"p_temp\":77,\"p_ph\":6.8,\"p_nh3\":0,\"p_no2\":0,\"p_no3\":10,\"p_gh\":6,\"p_kh\":5,\"id\":\"app-1797760800287\",\"tankId\":\"planted-tank\",\"type\":\"test\",\"date\":\"2026-12-13\",\"sortKey\":1797156000287,\"ts\":1797760800287,\"source\":\"app\",\"updated\":1797760800287,\"v\":1}"
+   },
+   {
+    "uid": "local-mxvod3c1-s-7ft9b4",
+    "summary": "2026-12-15 · Planted Tank · Test",
+    "status": "needs_action",
+    "description": "{\"p_temp\":78,\"p_ph\":6.8,\"p_nh3\":0,\"p_no2\":0,\"p_no3\":7,\"p_gh\":6,\"p_kh\":4,\"id\":\"app-1797760800289\",\"tankId\":\"planted-tank\",\"type\":\"test\",\"date\":\"2026-12-15\",\"sortKey\":1797328800289,\"ts\":1797760800289,\"source\":\"app\",\"updated\":1797760800289,\"v\":1}"
+   },
+   {
+    "uid": "local-mxvod3c3-t-rba0iz",
+    "summary": "2026-12-18 · Planted Tank · Test",
+    "status": "needs_action",
+    "description": "{\"p_temp\":77,\"p_ph\":6.8,\"p_nh3\":0,\"p_no2\":0,\"p_no3\":11,\"p_gh\":6,\"p_kh\":3,\"id\":\"app-1797760800291\",\"tankId\":\"planted-tank\",\"type\":\"test\",\"date\":\"2026-12-18\",\"sortKey\":1797588000291,\"ts\":1797760800291,\"source\":\"app\",\"updated\":1797760800291,\"v\":1}"
+   },
+   {
+    "uid": "local-mxvod3c6-u-rjolj5",
+    "summary": "2026-11-24 · Planted Tank · Filter Clean · Canister Filter",
+    "status": "needs_action",
+    "description": "{\"act\":\"Cleaned\",\"id\":\"app-1797760800293\",\"tankId\":\"planted-tank\",\"type\":\"filter\",\"date\":\"2026-11-24\",\"sortKey\":1795514400293,\"ts\":1797760800293,\"source\":\"app\",\"updated\":1797760800293,\"v\":1,\"what\":\"Canister Filter\",\"fx\":{\"gear\":{\"Canister Filter\":\"\"},\"on\":\"2026-11-24\",\"tank\":\"planted-tank\"}}"
+   },
+   {
+    "uid": "local-mxvod3ca-v-7bn8yd",
+    "summary": "2026-10-11 · Planted Tank · Filter Clean · Heater",
+    "status": "needs_action",
+    "description": "{\"act\":\"Checked\",\"id\":\"app-1797760800298\",\"tankId\":\"planted-tank\",\"type\":\"filter\",\"date\":\"2026-10-11\",\"sortKey\":1791709200298,\"ts\":1797760800298,\"source\":\"app\",\"updated\":1797760800298,\"v\":1,\"what\":\"Heater\",\"fx\":{\"gear\":{\"Heater\":\"\"},\"on\":\"2026-10-11\",\"tank\":\"planted-tank\"}}"
+   },
+   {
+    "uid": "local-mxvod3cd-w-3poxtq",
+    "summary": "2026-11-09 · Planted Tank · Filter Clean · CO2 Cylinder",
+    "status": "needs_action",
+    "description": "{\"act\":\"Checked\",\"id\":\"app-1797760800301\",\"tankId\":\"planted-tank\",\"type\":\"filter\",\"date\":\"2026-11-09\",\"sortKey\":1794218400301,\"ts\":1797760800301,\"source\":\"app\",\"updated\":1797760800301,\"v\":1,\"what\":\"CO2 Cylinder\",\"fx\":{\"gear\":{\"CO2 Cylinder\":\"\"},\"on\":\"2026-11-09\",\"tank\":\"planted-tank\"}}"
+   },
+   {
+    "uid": "local-mxvod3cg-x-s4gzhu",
+    "summary": "2026-12-11 · Planted Tank · Trim",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800304\",\"tankId\":\"planted-tank\",\"type\":\"trim\",\"date\":\"2026-12-11\",\"sortKey\":1796983200304,\"ts\":1797760800304,\"source\":\"app\",\"updated\":1797760800304,\"v\":1}"
+   },
+   {
+    "uid": "local-mxvod3ch-y-nu4gc5",
+    "summary": "2026-12-19 · Planted Tank · Fed",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800305\",\"tankId\":\"planted-tank\",\"type\":\"feed\",\"date\":\"2026-12-19\",\"sortKey\":1797674400305,\"ts\":1797760800305,\"source\":\"app\",\"updated\":1797760800305,\"v\":1}"
+   },
+   {
+    "uid": "local-mxvod3ck-z-xpm6a6",
+    "summary": "2026-05-16 · Community Tank · Added · Guppies · 10 · $25",
+    "status": "needs_action",
+    "description": "{\"cat\":\"Fish\",\"id\":\"app-1797760800307\",\"tankId\":\"community-tank\",\"type\":\"added\",\"date\":\"2026-05-16\",\"sortKey\":1778922000307,\"ts\":1797760800307,\"source\":\"app\",\"updated\":1797760800307,\"v\":1,\"what\":\"Guppies\",\"count\":10,\"price\":25,\"fx\":{\"row\":\"Guppies\",\"to\":10,\"made\":true,\"tank\":\"community-tank\"},\"row\":\"Guppies\",\"rid\":\"r-community-tank-guppies\"}"
+   },
+   {
+    "uid": "local-mxvod3cn-10-b4gb6l",
+    "summary": "2026-05-16 · Community Tank · Added · Platies · 6 · $18",
+    "status": "needs_action",
+    "description": "{\"cat\":\"Fish\",\"id\":\"app-1797760800311\",\"tankId\":\"community-tank\",\"type\":\"added\",\"date\":\"2026-05-16\",\"sortKey\":1778922000311,\"ts\":1797760800311,\"source\":\"app\",\"updated\":1797760800311,\"v\":1,\"what\":\"Platies\",\"count\":6,\"price\":18,\"fx\":{\"row\":\"Platies\",\"to\":6,\"made\":true,\"tank\":\"community-tank\"},\"row\":\"Platies\",\"rid\":\"r-community-tank-platies\"}"
+   },
+   {
+    "uid": "local-mxvod3cq-11-yrwyfg",
+    "summary": "2026-07-02 · Community Tank · Added · Bristlenose Pleco · 1 · $12",
+    "status": "needs_action",
+    "description": "{\"cat\":\"Fish\",\"id\":\"app-1797760800314\",\"tankId\":\"community-tank\",\"type\":\"added\",\"date\":\"2026-07-02\",\"sortKey\":1782982800314,\"ts\":1797760800314,\"source\":\"app\",\"updated\":1797760800314,\"v\":1,\"what\":\"Bristlenose Pleco\",\"count\":1,\"price\":12,\"fx\":{\"row\":\"Bristlenose Pleco\",\"to\":1,\"made\":true,\"tank\":\"community-tank\"},\"row\":\"Bristlenose Pleco\",\"rid\":\"r-community-tank-bristlenosepleco\"}"
+   },
+   {
+    "uid": "local-mxvod3ct-12-bgcm2x",
+    "summary": "2026-07-02 · Community Tank · Added · Zebra Nerite Snails · 3 · $9",
+    "status": "needs_action",
+    "description": "{\"cat\":\"Snails\",\"id\":\"app-1797760800317\",\"tankId\":\"community-tank\",\"type\":\"added\",\"date\":\"2026-07-02\",\"sortKey\":1782982800317,\"ts\":1797760800317,\"source\":\"app\",\"updated\":1797760800317,\"v\":1,\"what\":\"Zebra Nerite Snails\",\"count\":3,\"price\":9,\"fx\":{\"row\":\"Zebra Nerite Snails\",\"to\":3,\"made\":true,\"tank\":\"community-tank\"},\"row\":\"Zebra Nerite Snails\",\"rid\":\"r-community-tank-zebraneritesnails\"}"
+   },
+   {
+    "uid": "local-mxvod3cx-13-rbq4il",
+    "summary": "2026-12-17 · Community Tank · Note",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800321\",\"tankId\":\"community-tank\",\"type\":\"note\",\"date\":\"2026-12-17\",\"sortKey\":1797501600321,\"ts\":1797760800321,\"source\":\"app\",\"updated\":1797760800321,\"v\":1,\"note\":\"White spots on two platies\"}"
+   },
+   {
+    "uid": "local-mxvod3cz-14-92lwpd",
+    "summary": "2026-12-17 · Community Tank · Treatment · Ich Medicine",
+    "status": "needs_action",
+    "description": "{\"days\":10,\"amount\":5,\"unit\":\"mL\",\"dosed\":true,\"id\":\"app-1797760800323\",\"tankId\":\"community-tank\",\"type\":\"treat\",\"date\":\"2026-12-17\",\"sortKey\":1797501600323,\"ts\":1797760800323,\"source\":\"app\",\"updated\":1797760800323,\"v\":1,\"what\":\"Ich Medicine\"}"
+   },
+   {
+    "uid": "local-mxvod3d1-15-ly8tvm",
+    "summary": "2026-12-18 · Community Tank · Dose · Ich Medicine",
+    "status": "needs_action",
+    "description": "{\"amount\":5,\"unit\":\"mL\",\"id\":\"app-1797760800325\",\"tankId\":\"community-tank\",\"type\":\"dose\",\"date\":\"2026-12-18\",\"sortKey\":1797588000325,\"ts\":1797760800325,\"source\":\"app\",\"updated\":1797760800325,\"v\":1,\"what\":\"Ich Medicine\"}"
+   },
+   {
+    "uid": "local-mxvod3d4-16-xfw48g",
+    "summary": "2026-12-19 · Community Tank · Dose · Ich Medicine",
+    "status": "needs_action",
+    "description": "{\"amount\":5,\"unit\":\"mL\",\"id\":\"app-1797760800328\",\"tankId\":\"community-tank\",\"type\":\"dose\",\"date\":\"2026-12-19\",\"sortKey\":1797674400328,\"ts\":1797760800328,\"source\":\"app\",\"updated\":1797760800328,\"v\":1,\"what\":\"Ich Medicine\"}"
+   },
+   {
+    "uid": "local-mxvod3d6-17-2852dg",
+    "summary": "2026-12-20 · Community Tank · Dose · Ich Medicine",
+    "status": "needs_action",
+    "description": "{\"amount\":5,\"unit\":\"mL\",\"id\":\"app-1797760800329\",\"tankId\":\"community-tank\",\"type\":\"dose\",\"date\":\"2026-12-20\",\"sortKey\":1797760800329,\"ts\":1797760800329,\"source\":\"app\",\"updated\":1797760800329,\"v\":1,\"what\":\"Ich Medicine\"}"
+   },
+   {
+    "uid": "local-mxvod3d8-18-rvvfm3",
+    "summary": "2026-12-17 · Community Tank · Water Change · 25%",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800332\",\"tankId\":\"community-tank\",\"type\":\"wc\",\"date\":\"2026-12-17\",\"sortKey\":1797501600332,\"ts\":1797760800332,\"source\":\"app\",\"updated\":1797760800332,\"v\":1,\"pct\":25}"
+   },
+   {
+    "uid": "local-mxvod3da-19-zdcru2",
+    "summary": "2026-12-17 · Community Tank · Test",
+    "status": "needs_action",
+    "description": "{\"p_temp\":80,\"p_ph\":7.2,\"p_nh3\":0,\"p_no2\":0,\"p_no3\":15,\"id\":\"app-1797760800334\",\"tankId\":\"community-tank\",\"type\":\"test\",\"date\":\"2026-12-17\",\"sortKey\":1797501600334,\"ts\":1797760800334,\"source\":\"app\",\"updated\":1797760800334,\"v\":1}"
+   },
+   {
+    "uid": "local-mxvod3dc-1a-3daryk",
+    "summary": "2026-12-01 · Community Tank · Filter Clean · HOB Filter",
+    "status": "needs_action",
+    "description": "{\"act\":\"Cleaned\",\"id\":\"app-1797760800335\",\"tankId\":\"community-tank\",\"type\":\"filter\",\"date\":\"2026-12-01\",\"sortKey\":1796119200335,\"ts\":1797760800335,\"source\":\"app\",\"updated\":1797760800335,\"v\":1,\"what\":\"HOB Filter\",\"fx\":{\"gear\":{\"HOB Filter\":\"\"},\"on\":\"2026-12-01\",\"tank\":\"community-tank\"}}"
+   },
+   {
+    "uid": "local-mxvod3df-1b-ojhevo",
+    "summary": "2026-12-19 · Community Tank · Fed",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800339\",\"tankId\":\"community-tank\",\"type\":\"feed\",\"date\":\"2026-12-19\",\"sortKey\":1797674400339,\"ts\":1797760800339,\"source\":\"app\",\"updated\":1797760800339,\"v\":1}"
+   },
+   {
+    "uid": "local-mxvod3dh-1c-uiyqqe",
+    "summary": "2026-12-08 · Quarantine Tank · Added · Kuhli Loaches · 6 · $24",
+    "status": "needs_action",
+    "description": "{\"cat\":\"Fish\",\"id\":\"app-1797760800341\",\"tankId\":\"quarantine-tank\",\"type\":\"added\",\"date\":\"2026-12-08\",\"sortKey\":1796724000341,\"ts\":1797760800341,\"source\":\"app\",\"updated\":1797760800341,\"v\":1,\"what\":\"Kuhli Loaches\",\"count\":6,\"price\":24,\"fx\":{\"row\":\"Kuhli Loaches\",\"to\":6,\"made\":true,\"tank\":\"quarantine-tank\"},\"row\":\"Kuhli Loaches\",\"rid\":\"r-quarantine-tank-kuhliloaches\"}"
+   },
+   {
+    "uid": "local-mxvod3dl-1d-j850vj",
+    "summary": "2026-12-15 · Quarantine Tank · Added · Cherry Barbs · 5 · $20",
+    "status": "needs_action",
+    "description": "{\"cat\":\"Fish\",\"id\":\"app-1797760800345\",\"tankId\":\"quarantine-tank\",\"type\":\"added\",\"date\":\"2026-12-15\",\"sortKey\":1797328800345,\"ts\":1797760800345,\"source\":\"app\",\"updated\":1797760800345,\"v\":1,\"what\":\"Cherry Barbs\",\"count\":5,\"price\":20,\"fx\":{\"row\":\"Cherry Barbs\",\"to\":5,\"made\":true,\"tank\":\"quarantine-tank\"},\"row\":\"Cherry Barbs\",\"rid\":\"r-quarantine-tank-cherrybarbs\"}"
+   },
+   {
+    "uid": "local-mxvod3dp-1e-wrqbwf",
+    "summary": "2026-12-18 · Quarantine Tank · Water Change · 30%",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800349\",\"tankId\":\"quarantine-tank\",\"type\":\"wc\",\"date\":\"2026-12-18\",\"sortKey\":1797588000349,\"ts\":1797760800349,\"source\":\"app\",\"updated\":1797760800349,\"v\":1,\"pct\":30}"
+   },
+   {
+    "uid": "local-mxvod3dr-1f-nppykn",
+    "summary": "2026-12-18 · Quarantine Tank · Test",
+    "status": "needs_action",
+    "description": "{\"p_temp\":78,\"p_ph\":7,\"p_nh3\":0,\"p_no2\":0,\"p_no3\":5,\"id\":\"app-1797760800351\",\"tankId\":\"quarantine-tank\",\"type\":\"test\",\"date\":\"2026-12-18\",\"sortKey\":1797588000351,\"ts\":1797760800351,\"source\":\"app\",\"updated\":1797760800351,\"v\":1}"
+   },
+   {
+    "uid": "local-mxvod3dt-1g-19crf7",
+    "summary": "2026-12-20 · Quarantine Tank · Fed",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800353\",\"tankId\":\"quarantine-tank\",\"type\":\"feed\",\"date\":\"2026-12-20\",\"sortKey\":1797760800353,\"ts\":1797760800353,\"source\":\"app\",\"updated\":1797760800353,\"v\":1}"
+   },
+   {
+    "uid": "local-mxvod3dv-1h-67dnjd",
+    "summary": "2026-05-02 · Betta Tank · Added · Betta · 1 · $18",
+    "status": "needs_action",
+    "description": "{\"cat\":\"Fish\",\"id\":\"app-1797760800355\",\"tankId\":\"betta-tank\",\"type\":\"added\",\"date\":\"2026-05-02\",\"sortKey\":1777712400355,\"ts\":1797760800355,\"source\":\"app\",\"updated\":1797760800355,\"v\":1,\"what\":\"Betta\",\"count\":1,\"price\":18,\"fx\":{\"row\":\"Betta\",\"to\":1,\"made\":true,\"tank\":\"betta-tank\"},\"row\":\"Betta\",\"rid\":\"r-betta-tank-betta\"}"
+   },
+   {
+    "uid": "local-mxvod3dz-1i-96jetx",
+    "summary": "2026-06-20 · Betta Tank · Added · Mystery Snail · 1 · $4",
+    "status": "needs_action",
+    "description": "{\"cat\":\"Snails\",\"id\":\"app-1797760800358\",\"tankId\":\"betta-tank\",\"type\":\"added\",\"date\":\"2026-06-20\",\"sortKey\":1781946000358,\"ts\":1797760800358,\"source\":\"app\",\"updated\":1797760800358,\"v\":1,\"what\":\"Mystery Snail\",\"count\":1,\"price\":4,\"fx\":{\"row\":\"Mystery Snail\",\"to\":1,\"made\":true,\"tank\":\"betta-tank\"},\"row\":\"Mystery Snail\",\"rid\":\"r-betta-tank-mysterysnail\"}"
+   },
+   {
+    "uid": "local-mxvod3e2-1j-fcebin",
+    "summary": "2026-12-12 · Betta Tank · Water Change · 50%",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800362\",\"tankId\":\"betta-tank\",\"type\":\"wc\",\"date\":\"2026-12-12\",\"sortKey\":1797069600362,\"ts\":1797760800362,\"source\":\"app\",\"updated\":1797760800362,\"v\":1,\"pct\":50}"
+   },
+   {
+    "uid": "local-mxvod3e4-1k-sbpc9p",
+    "summary": "2026-12-12 · Betta Tank · Test",
+    "status": "needs_action",
+    "description": "{\"p_temp\":79,\"p_ph\":7,\"p_nh3\":0,\"p_no2\":0,\"p_no3\":10,\"id\":\"app-1797760800364\",\"tankId\":\"betta-tank\",\"type\":\"test\",\"date\":\"2026-12-12\",\"sortKey\":1797069600364,\"ts\":1797760800364,\"source\":\"app\",\"updated\":1797760800364,\"v\":1}"
+   },
+   {
+    "uid": "local-mxvod3e8-1l-obk2gv",
+    "summary": "2026-11-21 · Betta Tank · Filter Clean · HOB Filter",
+    "status": "needs_action",
+    "description": "{\"act\":\"Cleaned\",\"id\":\"app-1797760800367\",\"tankId\":\"betta-tank\",\"type\":\"filter\",\"date\":\"2026-11-21\",\"sortKey\":1795255200367,\"ts\":1797760800367,\"source\":\"app\",\"updated\":1797760800367,\"v\":1,\"what\":\"HOB Filter\",\"fx\":{\"gear\":{\"HOB Filter\":\"\"},\"on\":\"2026-11-21\",\"tank\":\"betta-tank\"}}"
+   },
+   {
+    "uid": "local-mxvod3eb-1m-k141sx",
+    "summary": "2026-12-19 · Betta Tank · Fed",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800371\",\"tankId\":\"betta-tank\",\"type\":\"feed\",\"date\":\"2026-12-19\",\"sortKey\":1797674400371,\"ts\":1797760800371,\"source\":\"app\",\"updated\":1797760800371,\"v\":1}"
+   },
+   {
+    "uid": "local-mxvod3ed-1n-1jlbvf",
+    "summary": "2026-02-10 · Shrimp Rack · Added · Blue Dream Shrimp · 20 · $60",
+    "status": "needs_action",
+    "description": "{\"cat\":\"Shrimp\",\"id\":\"app-1797760800373\",\"tankId\":\"shrimp-rack\",\"type\":\"added\",\"date\":\"2026-02-10\",\"sortKey\":1770717600373,\"ts\":1797760800373,\"source\":\"app\",\"updated\":1797760800373,\"v\":1,\"what\":\"Blue Dream Shrimp\",\"count\":20,\"price\":60,\"fx\":{\"row\":\"Blue Dream Shrimp\",\"to\":20,\"made\":true,\"tank\":\"shrimp-rack\"},\"row\":\"Blue Dream Shrimp\",\"rid\":\"r-shrimp-rack-bluedreamshrimp\"}"
+   },
+   {
+    "uid": "local-mxvod3eh-1o-4uh3cf",
+    "summary": "2026-09-01 · Shrimp Rack · Count · Blue Dream Shrimp · 90",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800377\",\"tankId\":\"shrimp-rack\",\"type\":\"count\",\"date\":\"2026-09-01\",\"sortKey\":1788253200377,\"ts\":1797760800377,\"source\":\"app\",\"updated\":1797760800377,\"v\":1,\"what\":\"Blue Dream Shrimp\",\"count\":90,\"fx\":{\"row\":\"Blue Dream Shrimp\",\"to\":90,\"from\":20,\"made\":true,\"tank\":\"shrimp-rack\"},\"row\":\"Blue Dream Shrimp\",\"rid\":\"r-shrimp-rack-bluedreamshrimp\"}"
+   },
+   {
+    "uid": "local-mxvod3em-1p-2s72ei",
+    "summary": "2026-12-16 · Shrimp Rack · Berried · Blue Dream Shrimp",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800382\",\"tankId\":\"shrimp-rack\",\"type\":\"berried\",\"date\":\"2026-12-16\",\"sortKey\":1797415200382,\"ts\":1797760800382,\"source\":\"app\",\"updated\":1797760800382,\"v\":1,\"what\":\"Blue Dream Shrimp\"}"
+   },
+   {
+    "uid": "local-mxvod3eo-1q-f7121x",
+    "summary": "2026-12-11 · Shrimp Rack · Water Change · 20%",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800384\",\"tankId\":\"shrimp-rack\",\"type\":\"wc\",\"date\":\"2026-12-11\",\"sortKey\":1796983200384,\"ts\":1797760800384,\"source\":\"app\",\"updated\":1797760800384,\"v\":1,\"pct\":20}"
+   },
+   {
+    "uid": "local-mxvod3eq-1r-2aqp8o",
+    "summary": "2026-12-02 · Shrimp Rack · Filter Clean · Sponge Filter",
+    "status": "needs_action",
+    "description": "{\"act\":\"Cleaned\",\"id\":\"app-1797760800386\",\"tankId\":\"shrimp-rack\",\"type\":\"filter\",\"date\":\"2026-12-02\",\"sortKey\":1796205600386,\"ts\":1797760800386,\"source\":\"app\",\"updated\":1797760800386,\"v\":1,\"what\":\"Sponge Filter\",\"fx\":{\"gear\":{\"Sponge Filter\":\"\"},\"on\":\"2026-12-02\",\"tank\":\"shrimp-rack\"}}"
+   },
+   {
+    "uid": "local-mxvod3ew-1s-eyn96s",
+    "summary": "2026-12-19 · Shrimp Rack · Fed",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800391\",\"tankId\":\"shrimp-rack\",\"type\":\"feed\",\"date\":\"2026-12-19\",\"sortKey\":1797674400391,\"ts\":1797760800391,\"source\":\"app\",\"updated\":1797760800391,\"v\":1}"
+   },
+   {
+    "uid": "local-mxvod3ey-1t-ux5szu",
+    "summary": "2026-09-19 · Shrimp Rack · Sale · Blue Dream Shrimp · 10 · $30",
+    "status": "needs_action",
+    "description": "{\"platform\":\"Local Fish Club\",\"id\":\"app-1797760800393\",\"tankId\":\"shrimp-rack\",\"type\":\"sale\",\"date\":\"2026-09-19\",\"sortKey\":1789808400393,\"ts\":1797760800393,\"source\":\"app\",\"updated\":1797760800393,\"v\":1,\"what\":\"Blue Dream Shrimp\",\"count\":10,\"price\":30,\"cat\":\"Shrimp\",\"fx\":{\"row\":\"Blue Dream Shrimp\",\"to\":80,\"from\":90,\"made\":true,\"tank\":\"shrimp-rack\"},\"row\":\"Blue Dream Shrimp\",\"rid\":\"r-shrimp-rack-bluedreamshrimp\"}"
+   },
+   {
+    "uid": "local-mxvod3f2-1u-43xd3n",
+    "summary": "2026-11-14 · Shrimp Rack · Sale · Blue Dream Shrimp · 10 · $30",
+    "status": "needs_action",
+    "description": "{\"platform\":\"Local Fish Club\",\"id\":\"app-1797760800397\",\"tankId\":\"shrimp-rack\",\"type\":\"sale\",\"date\":\"2026-11-14\",\"sortKey\":1794650400397,\"ts\":1797760800397,\"source\":\"app\",\"updated\":1797760800397,\"v\":1,\"what\":\"Blue Dream Shrimp\",\"count\":10,\"price\":30,\"cat\":\"Shrimp\",\"fx\":{\"row\":\"Blue Dream Shrimp\",\"to\":70,\"from\":80,\"made\":true,\"tank\":\"shrimp-rack\"},\"row\":\"Blue Dream Shrimp\",\"rid\":\"r-shrimp-rack-bluedreamshrimp\"}"
+   },
+   {
+    "uid": "local-mxvod3f6-1v-hamyi1",
+    "summary": "2026-12-12 · Shrimp Rack · Sale · Blue Dream Shrimp · 12 · $36",
+    "status": "needs_action",
+    "description": "{\"platform\":\"Facebook\",\"id\":\"app-1797760800401\",\"tankId\":\"shrimp-rack\",\"type\":\"sale\",\"date\":\"2026-12-12\",\"sortKey\":1797069600401,\"ts\":1797760800401,\"source\":\"app\",\"updated\":1797760800401,\"v\":1,\"what\":\"Blue Dream Shrimp\",\"count\":12,\"price\":36,\"cat\":\"Shrimp\",\"fx\":{\"row\":\"Blue Dream Shrimp\",\"to\":58,\"from\":70,\"made\":true,\"tank\":\"shrimp-rack\"},\"row\":\"Blue Dream Shrimp\",\"rid\":\"r-shrimp-rack-bluedreamshrimp\"}"
+   },
+   {
+    "uid": "local-mxvod3f9-1w-198ot7",
+    "summary": "2026-07-03 · General · Expense · Fish Flakes · $12",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800405\",\"tankId\":null,\"type\":\"expense\",\"date\":\"2026-07-03\",\"sortKey\":1783069200405,\"ts\":1797760800405,\"source\":\"app\",\"updated\":1797760800405,\"v\":1,\"what\":\"Fish Flakes\",\"price\":12,\"cat\":\"Food\"}"
+   },
+   {
+    "uid": "local-mxvod3fd-1x-me2us4",
+    "summary": "2026-07-19 · Planted Tank · Expense · Aquarium Plants · $32",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800409\",\"tankId\":\"planted-tank\",\"type\":\"expense\",\"date\":\"2026-07-19\",\"sortKey\":1784451600409,\"ts\":1797760800409,\"source\":\"app\",\"updated\":1797760800409,\"v\":1,\"what\":\"Aquarium Plants\",\"price\":32,\"cat\":\"Plants\"}"
+   },
+   {
+    "uid": "local-mxvod3fh-1y-xoc0zl",
+    "summary": "2026-08-14 · General · Expense · Test Kit · $35",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800412\",\"tankId\":null,\"type\":\"expense\",\"date\":\"2026-08-14\",\"sortKey\":1786698000412,\"ts\":1797760800412,\"source\":\"app\",\"updated\":1797760800412,\"v\":1,\"what\":\"Test Kit\",\"price\":35,\"cat\":\"Supplies\"}"
+   },
+   {
+    "uid": "local-mxvod3fj-1z-via1n9",
+    "summary": "2026-09-05 · Planted Tank · Expense · CO2 Refill · $20",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800415\",\"tankId\":\"planted-tank\",\"type\":\"expense\",\"date\":\"2026-09-05\",\"sortKey\":1788598800415,\"ts\":1797760800415,\"source\":\"app\",\"updated\":1797760800415,\"v\":1,\"what\":\"CO2 Refill\",\"price\":20,\"cat\":\"Equipment\"}"
+   },
+   {
+    "uid": "local-mxvod3fl-20-9fcvte",
+    "summary": "2026-09-24 · General · Expense · Frozen Bloodworms · $14",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800417\",\"tankId\":null,\"type\":\"expense\",\"date\":\"2026-09-24\",\"sortKey\":1790240400417,\"ts\":1797760800417,\"source\":\"app\",\"updated\":1797760800417,\"v\":1,\"what\":\"Frozen Bloodworms\",\"price\":14,\"cat\":\"Food\"}"
+   },
+   {
+    "uid": "local-mxvod3fo-21-kq7yyi",
+    "summary": "2026-10-09 · Planted Tank · Expense · Aquasoil · $38",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800420\",\"tankId\":\"planted-tank\",\"type\":\"expense\",\"date\":\"2026-10-09\",\"sortKey\":1791536400420,\"ts\":1797760800420,\"source\":\"app\",\"updated\":1797760800420,\"v\":1,\"what\":\"Aquasoil\",\"price\":38,\"cat\":\"Supplies\"}"
+   },
+   {
+    "uid": "local-mxvod3fq-22-4uxwqf",
+    "summary": "2026-10-20 · General · Expense · Shrimp Pellets · $9",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800422\",\"tankId\":null,\"type\":\"expense\",\"date\":\"2026-10-20\",\"sortKey\":1792486800422,\"ts\":1797760800422,\"source\":\"app\",\"updated\":1797760800422,\"v\":1,\"what\":\"Shrimp Pellets\",\"price\":9,\"cat\":\"Food\"}"
+   },
+   {
+    "uid": "local-mxvod3ft-23-8hurr9",
+    "summary": "2026-11-19 · Quarantine Tank · Expense · Sponge Filter · $12",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800424\",\"tankId\":\"quarantine-tank\",\"type\":\"expense\",\"date\":\"2026-11-19\",\"sortKey\":1795082400424,\"ts\":1797760800424,\"source\":\"app\",\"updated\":1797760800424,\"v\":1,\"what\":\"Sponge Filter\",\"price\":12,\"cat\":\"Equipment\"}"
+   },
+   {
+    "uid": "local-mxvod3fv-24-zjkah9",
+    "summary": "2026-11-19 · Quarantine Tank · Expense · Heater · $22",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800427\",\"tankId\":\"quarantine-tank\",\"type\":\"expense\",\"date\":\"2026-11-19\",\"sortKey\":1795082400427,\"ts\":1797760800427,\"source\":\"app\",\"updated\":1797760800427,\"v\":1,\"what\":\"Heater\",\"price\":22,\"cat\":\"Equipment\"}"
+   },
+   {
+    "uid": "local-mxvod3fx-25-chzibw",
+    "summary": "2026-11-28 · General · Expense · Fish Flakes · $12",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800429\",\"tankId\":null,\"type\":\"expense\",\"date\":\"2026-11-28\",\"sortKey\":1795860000429,\"ts\":1797760800429,\"source\":\"app\",\"updated\":1797760800429,\"v\":1,\"what\":\"Fish Flakes\",\"price\":12,\"cat\":\"Food\"}"
+   },
+   {
+    "uid": "local-mxvod3g1-26-wdgy7u",
+    "summary": "2026-12-17 · Community Tank · Expense · Ich Medicine · $14",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800432\",\"tankId\":\"community-tank\",\"type\":\"expense\",\"date\":\"2026-12-17\",\"sortKey\":1797501600432,\"ts\":1797760800432,\"source\":\"app\",\"updated\":1797760800432,\"v\":1,\"what\":\"Ich Medicine\",\"price\":14,\"cat\":\"Supplies\"}"
+   },
+   {
+    "uid": "local-mxvod3g3-27-ey0y8r",
+    "summary": "2026-12-06 · Planted Tank · Expense · Aquarium Plants · $24",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800434\",\"tankId\":\"planted-tank\",\"type\":\"expense\",\"date\":\"2026-12-06\",\"sortKey\":1796551200434,\"ts\":1797760800434,\"source\":\"app\",\"updated\":1797760800434,\"v\":1,\"what\":\"Aquarium Plants\",\"price\":24,\"cat\":\"Plants\"}"
+   },
+   {
+    "uid": "local-mxvod3g5-28-mnbccf",
+    "summary": "2026-12-10 · General · Expense · Water Conditioner · $11",
+    "status": "needs_action",
+    "description": "{\"id\":\"app-1797760800437\",\"tankId\":null,\"type\":\"expense\",\"date\":\"2026-12-10\",\"sortKey\":1796896800437,\"ts\":1797760800437,\"source\":\"app\",\"updated\":1797760800437,\"v\":1,\"what\":\"Water Conditioner\",\"price\":11,\"cat\":\"Supplies\"}"
+   }
+  ],
+  "supplies": [],
+  "notes": [],
+  "deleted": []
+ }
+}

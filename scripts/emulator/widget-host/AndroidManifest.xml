@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Siphon Widget Host: a test-only home screen for the Android emulator check (scripts/emulator/device_check.py).
+     It binds the real Siphon widget with AppWidgetHost (after `adb shell appwidget grantbind`), so the check can read
+     its rows with uiautomator, tap them, and take the store screenshot of the widget on a home screen. Never shipped. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.siphon.widgethost">
+    <application android:label="Widget Host" android:icon="@android:drawable/sym_def_app_icon" android:allowBackup="false">
+        <activity
+            android:name=".Home"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:stateNotNeeded="true"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|screenLayout|uiMode|density">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
