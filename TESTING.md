@@ -72,6 +72,12 @@ broke on a real device:
   log; the first tap on a water change row says "Tap Again To Log", the second "Logged · Tap To Undo"; opening Siphon
   from the widget shows "✅ Logged From Widget: …", the saved log has exactly one new entry for that day, and the row
   leaves the widget.
+- **Smart Reminders (step E; builds with `app/www/habits.js`, an older APK notes it as skipped):** a tank with water
+  changes every 6 days and no schedule, written to the app's storage, shows "Your Usual Rhythm · Water Change: Every 6
+  Days" in its popup; Turn On Phone Reminders hands the native side a plan (`shared_prefs/siphon_reminders.xml`) with
+  "Rhythm Tank: Water Change usually every 6 days, it's been 8." on Dec 22 and none before; with the clock moved to Dec 22
+  at the reminder time and the alarm's broadcast sent to `ReminderReceiver`, the real notification posts with that line
+  (`dumpsys notification`). The clock goes back to Dec 20 after.
 - **Always:** no Siphon crash, ANR or uncaught JavaScript error in the Android log.
 The emulator's clock is Sun Dec 20 2026 ~10:00 (the day `scripts/emulator/seed-backup.json` is dated for). Not covered
 there: Google Play Billing, Home Assistant sign-in and sync, sharing, notifications, photos, a phone's own launcher

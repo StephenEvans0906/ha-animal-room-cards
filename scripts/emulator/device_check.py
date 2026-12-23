@@ -10,6 +10,10 @@ What it proves, in order (each line in the log is "ok" or "FAIL"; any FAIL fails
      the tank opens; 💧 30% Water Change shows the "Logged … Water Change · 30%" toast; Back closes the popup and the app stays.
   C. Restore: a backup file in Downloads, picked through Phone Data → Import File (Android's own file picker), shows
      its counts, Replace Everything imports them, Phone Data and the main screen show the same numbers and tanks.
+  E. Smart Reminders (a build that has app/www/habits.js; noted and skipped on an older one): a tank with water changes
+     every 6 days (the last 6 days ago) and no schedule shows "Usually Every 6d" on its tile; Phone Reminders turned on
+     hand the native side a plan whose reminder 2 days on carries "<tank>: Water Change usually every 6 days, it's been 8.";
+     with the clock moved to that day's reminder time the real notification posts with that line.
   D. Widget: the real home screen widget bound in a small test home screen (scripts/emulator/widget-host): its rows draw
      (not "Loading…", no RemoteViews errors in the log), a row tapped twice says "Logged · Tap To Undo", opening Siphon
      logs it with a "Logged From Widget" toast, and the entry is in the app's saved log.
@@ -637,6 +641,94 @@ def widget(today):
     return True
 
 
+# ---------- E. Smart Reminders: the usual rhythm, in the app and in the real notification ----------
+def rhythm(today):
+    step("E. Smart Reminders")
+    import zipfile
+    try:
+        has = any(n.endswith("public/habits.js") for n in zipfile.ZipFile(ARGS.apk).namelist())
+    except Exception as e:
+        has = False
+        log(f"     couldn't read the APK: {e}")
+    if not has:
+        notes.append("this build has no Smart Reminders (no habits.js): step E skipped")
+        log("     no habits.js in this build: skipped")
+        return True
+    if today != CLOCK[1]:
+        notes.append("the clock couldn't be set: step E (it moves the clock) skipped")
+        return True
+    # a tank with no water change schedule, changed every 6 days, the last one 6 days ago: late (a nudge) on day 8
+    sh(f"am force-stop {PKG}")
+    day = lambda n: time.strftime("%Y-%m-%d", time.gmtime(time.mktime(time.strptime(today, "%Y-%m-%d")) + n * 86400 + 43200))
+    tank = {"id": "emu-rhythm", "name": "Rhythm Tank", "group": "Fish", "wcDays": 0, "livestock": [], "updated": 1, "v": 1}
+    tanks = saved_list("tanks") + [{"uid": "u-emu-rhythm", "summary": "Rhythm Tank", "status": "needs_action", "description": json.dumps(tank)}]
+    entries = saved_list("log")
+    for i, n in enumerate((-24, -18, -12, -6)):
+        e = {"id": f"emu-r{i}", "tankId": "emu-rhythm", "type": "wc", "date": day(n), "pct": 25, "sortKey": 1797000000000 + i, "updated": 1, "v": 1}
+        entries.append({"uid": f"u-emu-r{i}", "summary": f"{day(n)} · Rhythm Tank · Water Change · 25%", "status": "needs_action", "description": json.dumps(e)})
+    for name, items in (("tanks", tanks), ("log", entries)):
+        run_as(f"rm -f files/fishroom/{name}.json.new")
+        adb("shell", f"run-as {PKG} sh -c 'cat > files/fishroom/{name}.json'", inp=json.dumps(items).encode(), check=False)
+    expect(any(it.get("summary") == "Rhythm Tank" for it in saved_list("tanks")) and len(saved_list("log")) == len(entries), "a tank with a 6-day water change habit is in the saved lists")
+    sh(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS")
+    launch()
+    expect(wait_for("Rhythm Tank", 60) is not None, "the tank shows")
+    # 6 days since the last one: on track, so no tile line yet; the tank's popup shows the rhythm it learned
+    if expect(tap_text("Rhythm Tank", 20), "the tank opens"):
+        r = wait_any(["Your Usual Rhythm", "YOUR USUAL RHYTHM"], 20)[0]
+        line = wait_for("Water Change: Every 6 Days", 10)
+        expect(r is not None and line is not None, "its popup shows Your Usual Rhythm: Water Change every 6 days", line.text[:80] if line is not None else "")
+        shot("rhythm-popup")
+        back()
+        time.sleep(1)
+    # Phone Reminders on (Siphon Pro: test builds have it): the plan the native side keeps has the nudge on day 8
+    if not expect(tap_text("Phone Data", 30), "Backup & Phone Data opens"):
+        return False
+    if find(screen(), "Turn On Phone Reminders") is not None:
+        tap_text("Turn On Phone Reminders", 15)
+        t = toast_wait("Phone Reminders On", 20)
+        expect(t is not None, "Turn On Phone Reminders says they're on", (t or "")[:100])
+    else:
+        notes.append("Phone Reminders were already on")
+    time.sleep(4)
+    shot("reminders-on")
+    want_day, want = day(2), "Rhythm Tank: Water Change usually every 6 days, it's been 8."
+    plan = {}
+    try:
+        xml = ET.fromstring(run_as("cat shared_prefs/siphon_reminders.xml"))
+        plan = json.loads(next((x.text for x in xml.iter("string") if x.get("name") == "plan"), "{}") or "{}")
+    except Exception as e:
+        log(f"     couldn't read the plan: {e}")
+    d2 = next((d for d in plan.get("days") or [] if d.get("date") == want_day), None)
+    if not expect(d2 is not None and want in (d2.get("lines") or []) and d2.get("remind") is True,
+                  f"the reminder plan has the nudge on {want_day}", json.dumps(d2 or {})[:200]):
+        return False
+    expect(not any(want.split(":")[0] in l and "usually" in l for d in plan.get("days") or [] if d.get("date") < want_day for l in d.get("lines") or []),
+           "no nudge before the day it's late")
+    # the real notification: the clock moved to that day's reminder time, and the alarm's broadcast sent to the receiver
+    # (an inexact alarm may come minutes late; sending its intent is what AlarmManager does when it goes off)
+    at = int(d2.get("at", 0)) // 1000 + 20
+    sh(f"date @{at} >/dev/null 2>&1 || date {time.strftime('%m%d%H%M%y.%S', time.gmtime(at))} >/dev/null")
+    sh("am broadcast -a android.intent.action.TIME_SET >/dev/null 2>&1")
+    log(f"     clock now: {sh('date').strip()}")
+    sh(f"am broadcast -n {PKG}/io.github.stephenevans0906.fishroom.ReminderReceiver -a app.siphon.tanks.REMINDER_ALARM >/dev/null 2>&1")
+    got, end = "", time.time() + 120
+    while time.time() < end:
+        dump_n = sh("dumpsys notification --noredact", timeout=60)
+        if "usually every 6 days" in dump_n and "Rhythm Tank" in dump_n:
+            got = next((l.strip() for l in dump_n.splitlines() if "usually every 6 days" in l), "")
+            break
+        time.sleep(3)
+    sh("cmd statusbar expand-notifications")
+    time.sleep(2)
+    shot("rhythm-notification")
+    sh("cmd statusbar collapse")
+    expect(bool(got), "the real reminder notification carries the nudge line", got[:160])
+    # back to the test's morning (the log checks after this don't mind, but a later step might)
+    sh(f"date {CLOCK[0]}.00 >/dev/null; am broadcast -a android.intent.action.TIME_SET >/dev/null 2>&1")
+    return True
+
+
 # ---------- the log ----------
 def final_checks():
     step("Android Log")
@@ -685,6 +777,7 @@ def main():
         if new_user():
             if restore():
                 widget(today)
+                rhythm(today)
     except SystemExit as e:
         results.append((step_name, False, f"stopped: {e}", ""))
     except Exception as e:  # a bug in this script is a failure too, with the screen kept

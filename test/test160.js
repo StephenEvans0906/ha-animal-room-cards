@@ -21,7 +21,7 @@ assert.strictEqual(c.status, 0, "device_check.py doesn't compile: " + c.stderr);
 // 2. every app text the script looks for is still in the app (tap_text / wait_for / toast_wait / exact matches)
 const used = new Set();
 for (const m of py.matchAll(/(?:tap_text|wait_for|toast_wait|wait_any|find\(\s*(?:screen\(\)|widget_nodes\(\)|nodes)\s*,)\(?\s*\[?\s*"([^"]+)"/g)) used.add(m[1]);
-const notApp = new Set(["30% Water Change", "Welcome To Siphon", "Added Living Room Tank", "siphon-backup", "Show roots", "Downloads", "Living Room Tank", "Emulator Tank", " Due", "Siphon"]); // the picker, made-up names, or partial
+const notApp = new Set(["30% Water Change", "Welcome To Siphon", "Added Living Room Tank", "siphon-backup", "Show roots", "Downloads", "Living Room Tank", "Emulator Tank", " Due", "Siphon", "Rhythm Tank", "Water Change: Every 6 Days"]); // (Smart Reminders step E: a made-up tank, and a line built in code: checked below) // the picker, made-up names, or partial
 const appWords = [...used].filter((s) => !notApp.has(s));
 assert.ok(appWords.length >= 14, "fewer app texts found in device_check.py than expected: " + J(appWords));
 for (const s of appWords) {
@@ -35,6 +35,15 @@ for (const s of ["summary: `Added ${nm}`", "`✅ ${res.summary}", "✅ Logged: "
   assert.ok(appText.includes(s), "the app no longer says: " + s);
 for (const s of ["Tap Again To Log", "Logged · Tap To Undo", "android:text=\"Today\"", "· \" + late + \"d Late"])
   assert.ok(widgetText.includes(s), "the widget no longer says: " + s);
+// Smart Reminders (step E, test480-485): the popup line, the phone line and the receiver the script wakes
+{
+  const hab = read("app/www/habits.js"), man0 = read("app/android/app/src/main/AndroidManifest.xml"), rem = read(`${javaDir}/SiphonReminders.java`);
+  assert.ok(hab.includes('`Every ${n} Days`') && hab.includes('task.kind === "wc" ? "Water Change"') && read("cards/animal-room-cards.js").includes("${x.icon} ${nm}: ${esc(H.everyText(x.h.every))}"), "the popup's \"Water Change: Every 6 Days\" line changed");
+  assert.ok(hab.includes("${noun(task)} usually ${everySentence(h.every)}, it's been ${h.since}."), "the phone line step E looks for changed");
+  assert.ok(py.includes("Rhythm Tank: Water Change usually every 6 days, it's been 8."), "step E looks for the phone line");
+  assert.ok(/android:name="\.ReminderReceiver"/.test(man0) && rem.includes('ACTION_ALARM = "app.siphon.tanks.REMINDER_ALARM"') && py.includes("fishroom.ReminderReceiver -a app.siphon.tanks.REMINDER_ALARM"), "the reminder alarm step E sends changed");
+  assert.ok(rem.includes('PREFS = "siphon_reminders"') && py.includes("shared_prefs/siphon_reminders.xml"), "where the plan is kept changed");
+}
 assert.ok(/data-wc="\$\{p\}" aria-label="\$\{p\}% Water Change"/.test(read("cards/animal-room-cards.js")), "the quick 💧 30% Water Change button changed");
 assert.ok(/id="firsttank"[^>]*>[^<]*Use The Full Tank Form/.test(read("cards/animal-room-cards.js")), "Use The Full Tank Form changed"); // (the app's guided welcome, test300)
 
