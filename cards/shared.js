@@ -6,7 +6,7 @@ const ARC = (window.ARC = window.ARC || {});
 const DISPLAY_NAMES = { frogs: "Dart Frogs", bp_jennie: "Loki" };
 // display-only names for stored words: the tank group "Invert" and the Money category "Inverts" read "Invertebrates"
 // (stored data unchanged; Wording Sweep, test502)
-const SHOW_AS = { Invert: "Invertebrates", Inverts: "Invertebrates" };
+const SHOW_AS = Object.assign(Object.create(null), { Invert: "Invertebrates", Inverts: "Invertebrates" });
 const showLabel = (s) => SHOW_AS[s] || s;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const parse = (d) => { try { const j = JSON.parse(d || "{}"); return j && typeof j === "object" ? j : {}; } catch (e) { return {}; } };

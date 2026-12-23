@@ -7,7 +7,7 @@ const ARC = (window.ARC = window.ARC || {});
 const DISPLAY_NAMES = { frogs: "Dart Frogs", bp_jennie: "Loki" };
 // display-only names for stored words: the tank group "Invert" and the Money category "Inverts" read "Invertebrates"
 // (stored data unchanged; Wording Sweep, test502)
-const SHOW_AS = { Invert: "Invertebrates", Inverts: "Invertebrates" };
+const SHOW_AS = Object.assign(Object.create(null), { Invert: "Invertebrates", Inverts: "Invertebrates" });
 const showLabel = (s) => SHOW_AS[s] || s;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const parse = (d) => { try { const j = JSON.parse(d || "{}"); return j && typeof j === "object" ? j : {}; } catch (e) { return {}; } };
@@ -11293,7 +11293,8 @@ const ONB_CSS = `
 .onbdone .onbnav { flex-direction: column; align-items: stretch; }
 .onbsample { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; background: rgba(124,196,255,.1); color: var(--t-ink); border: 1px solid rgba(124,196,255,.28); font-weight: 400; }
 .onbsample b { color: var(--t-sky); }
-#removesample { min-height: 44px; }
+#removesample, #keepsample { min-height: 44px; }
+.onbsure { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .onbsample { margin-bottom: 10px; }
 .badge.onbbadge { background: rgba(124,196,255,.16); color: var(--t-sky); font-weight: 600; letter-spacing: .02em; }
 .onbempty { display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; flex-wrap: wrap; padding: 8px 0 4px; }
@@ -11322,9 +11323,16 @@ Object.assign(FishRoomCard.prototype, {
       ${c.samples ? `<div class="onbor">Or</div><button class="primary alt wide" id="sampletank">🔍 Explore With A Sample Tank</button>` : ""}
       <div class="onblinks"><button class="link" id="firsttank">Use The Full Tank Form</button>${c.restore ? `<button class="link" id="restorebtn">Have A Backup? Restore It</button>` : ""}${c.import ? `<button class="link" id="importbtn">Import From A Spreadsheet</button>` : ""}</div></div>`;
   },
-  // the sample tank (from the app's Explore With A Sample Tank) says what it is, with its one-tap Remove
+  // the sample tank (from the app's Explore With A Sample Tank) says what it is, with its one-tap Remove; once the person
+  // has logged entries of their own on it, Remove asks first and says how many (Wording Sweep, test503)
+  _sampleMine(tanks) {
+    const ids = new Set(tanks.filter(isKitT).map((t) => String(t.id)));
+    return this._items(F_LOG).filter((it) => { const d = parse(it.description); return d && ids.has(String(d.tankId)) && d.sample !== true; }).length;
+  },
   _sampleKitBanner(tanks) {
-    if (!tanks.some(isKitT)) return "";
+    if (!tanks.some(isKitT)) { this._state.rmSample = 0; return ""; }
+    const n = this._state.rmSample;
+    if (n) return `<div class="banner onbsample" role="alertdialog" aria-label="Remove The Sample Tank?"><span>Remove the sample tank and the ${n} ${n === 1 ? "entry" : "entries"} you logged on it?</span><span class="onbsure"><button class="primary alt small" id="removesample" data-sure="1">🗑️ Remove</button><button class="link" id="keepsample">Keep It</button></span></div>`;
     return `<div class="banner onbsample"><span><b>Sample Tank</b> · Try anything on it: nothing in it is real, and it isn't in your Money.</span><button class="primary alt small" id="removesample">Remove Sample Tank</button></div>`;
   },
   _onbBadge(t) { return isKitT(t) ? `<div class="badge onbbadge">Sample</div>` : ""; },
@@ -11455,7 +11463,13 @@ Object.assign(FishRoomCard.prototype, {
     if (this._onbTour && s.modal !== "guide" && s.coach == null) this._onbTourEnd(false);
     r.getElementById("guidestart")?.addEventListener("click", () => this._onbGuideOpen());
     r.getElementById("sampletank")?.addEventListener("click", () => this.dispatchEvent(new CustomEvent("siphon-sample-tank", { bubbles: true, composed: true })));
-    r.getElementById("removesample")?.addEventListener("click", () => { this.dispatchEvent(new CustomEvent("siphon-sample-remove", { bubbles: true, composed: true })); });
+    r.getElementById("removesample")?.addEventListener("click", (ev) => {
+      // entries of their own on it: ask first (the count named); none: one tap, as before
+      if (!ev.currentTarget.dataset.sure) { const mine = this._sampleMine(this._model().tanks || []); if (mine) { s.rmSample = mine; this._render(); return; } }
+      s.rmSample = 0;
+      this.dispatchEvent(new CustomEvent("siphon-sample-remove", { bubbles: true, composed: true }));
+    });
+    r.getElementById("keepsample")?.addEventListener("click", () => { s.rmSample = 0; this._render(); });
     r.getElementById("moneyfirst")?.addEventListener("click", () => r.getElementById("moneybuy")?.click());
     r.getElementById("importbtn")?.addEventListener("click", () => this.dispatchEvent(new CustomEvent("siphon-import", { bubbles: true, composed: true })));
     if (s.modal === "guide" && s.gd) {

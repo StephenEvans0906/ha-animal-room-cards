@@ -28,7 +28,9 @@ const { boot, tick } = require("./onb-boot");
   assert.strictEqual(JSON.stringify(e.card()._model().money.moneySales.map((x) => x.price)), money0, "the sample's sale is not in Money");
   await e.w.SiphonWidgetWrite();
   assert.ok(!e.files["widget/widget.json"].includes("Sample"), "nor on the widget");
-  // one tap
+  // entries of their own on it: Remove asks first, naming them (test503), then removes
+  e.R("removesample").click(); await tick(100);
+  assert.ok(e.R("keepsample") && /the 2 entries you logged on it\?/.test(e.R("keepsample").parentNode.parentNode.textContent), "asks first");
   e.R("removesample").click(); await tick(300);
   assert.ok(/✅ Sample Tank Removed \(With 2 Entries You Logged On It\)/.test(e.toast()), e.toast());
   assert.ok(!e.$("toastact").classList.contains("hidden") && e.$("toastact").textContent === "Undo", "with Undo");
@@ -47,7 +49,7 @@ const { boot, tick } = require("./onb-boot");
   assert.ok(e.recs("deleted").some((x) => x.d.id === del.d.id), "its marker back too");
   assert.ok(e.R("removesample"), "banner back");
   // remove again: as before again; the automatic backup never holds it
-  e.R("removesample").click(); await tick(300);
+  e.R("removesample").click(); await tick(100); e.R("removesample").click(); await tick(300); // (asks first: its own entries are back too)
   for (const k of ["tanks", "log", "deleted"]) assert.strictEqual(e.files[`fishroom/${k}.json`], before[k], `${k} as before again`);
   // the automatic backup made while the sample is there leaves it out
   {
