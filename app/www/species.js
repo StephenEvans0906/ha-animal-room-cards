@@ -207,6 +207,117 @@
     }
     return out;
   };
-  root.SpeciesData = { _v: 1, load, get list() { return LIST; }, byId, search, match, overlap, warnings, plural, norm, tokens, dist, RANGE_KEYS };
+  // ---------- Check Before You Buy: "Will it fit in this tank?" (tests 470-479) ----------
+  // fit(tank, rows, add): what one species, about to be bought, would meet in one tank. Nothing is saved.
+  // tank: {gal, targets: {t|ph|gh|kh|sg: [lo, hi]}, w: the tank's water ("fresh" | "brackish" | "salt" | "" unknown)}
+  // rows: the tank's livestock now [{name, count, sp}] (rows at 0 are left out; rows without a known sp are "unlinked")
+  // add: {sp: species id, count: how many (null = not decided)}
+  // Returns null for an unknown species, else {s, count, have, total, items, win, verdict, n: {good, know, bad}, mates, score}:
+  // items [{lv: "good" | "know" | "bad", kind, ...facts}] (the card words them; mates: [{name, s, count}] the tankmates
+  // involved, about: the guide is less sure of a value it rests on, so the card says "About"), win: per range key
+  // {r: the shared window [lo, hi] or null, own, about, none: [{name, s, r}] tankmates with no overlap, target, outside, mates}.
+  // Reuses warnings() for size / aggression / fin nipping / predators, in both directions ("it" = the new fish does it to
+  // them, "them" = they do it to the new fish).
+  const FIT_TOL = { t: 1, ph: 0.2, gh: 1, kh: 1, sg: 0.001 };
+  const FIT_W = { fresh: "fresh", brackish: "brackish", salt: "salt" };
+  const TEMPER = { peaceful: 0, "semi-aggressive": 1, aggressive: 2 };
+  const fit = (tank, rows, add) => {
+    const T = tank || {}, s = byId(add && add.sp); if (!s) return null;
+    const cnt = add.count == null || add.count === "" || !isFinite(+add.count) || +add.count <= 0 ? null : Math.round(+add.count);
+    const unc = new Set(Array.isArray(s.unc) ? s.unc : []), uncOf = (x, k) => Array.isArray(x.unc) && x.unc.includes(k);
+    const live = (Array.isArray(rows) ? rows : []).filter((r) => r && String(r.name || "").trim() && !(r.count === 0 || r.count === "0"));
+    const linked = live.filter((r) => r.sp && byId(r.sp)), unlinked = live.filter((r) => !(r.sp && byId(r.sp)));
+    const own = linked.filter((r) => r.sp === s.id), mates = linked.filter((r) => r.sp !== s.id).map((r) => ({ name: String(r.name).trim(), s: byId(r.sp), count: r.count == null || r.count === "" ? null : r.count }));
+    const ownCount = own.length && own.every((r) => r.count != null && r.count !== "" && isFinite(+r.count)) ? own.reduce((a, r) => a + +r.count, 0) : own.length ? null : 0;
+    const total = cnt == null || ownCount == null ? null : ownCount + cnt;
+    const items = [], push = (lv, kind, o) => items.push({ lv, kind, mates: [], ...o });
+    const namesOf = (sps) => { const ids = new Set(sps.map((x) => x.id)); return mates.filter((m) => ids.has(m.s.id)); };
+    const gal = T.gal != null && isFinite(T.gal) && +T.gal > 0 ? +T.gal : null;
+    // the existing rules, on the tank with the new fish in it; only what involves the new species
+    const after = linked.map((r) => ({ name: r.name, count: r.count, sp: r.sp })).concat([{ name: s.n, count: cnt, sp: s.id }]);
+    const ws = warnings({ gal, targets: {} }, after).filter((w) => w.ids.includes(s.id));
+    // water: the tank's own (its preset or salinity) first, then the tankmates'
+    const tw = FIT_W[T.w] || "", sw = s.w || "fresh";
+    const wMates = mates.filter((m) => (m.s.w || "fresh") !== sw);
+    if (tw && tw !== sw) push(tw === "salt" || sw === "salt" ? "bad" : "know", "water", { tank: tw, want: sw });
+    else if (wMates.length) push(wMates.some((m) => m.s.w === "salt") || sw === "salt" ? "bad" : "know", "water", { tank: "", want: sw, mates: wMates });
+    else if (!tw && !mates.length && sw !== "fresh") push("know", "water", { tank: "", want: sw, unknown: true }); // (nothing tells this tank's water)
+    else push("good", "water", { tank: tw, want: sw, n: mates.length });
+    // space: the smallest tank the guide gives, and how big it grows
+    const wsz = ws.find((w) => w.kind === "size");
+    if (gal == null) push("know", "nosize", { need: +s.tank || null, about: unc.has("tank") });
+    else if (wsz) push(gal < 0.8 * wsz.need ? "bad" : "know", "size", { need: wsz.need, gal, sz: +s.sz || null, about: unc.has("tank"), aboutSz: unc.has("sz") });
+    else push("good", "size", { need: +s.tank || null, gal, sz: +s.sz || null, about: unc.has("tank"), aboutSz: unc.has("sz") });
+    // the group: how many, with the ones already here
+    const sch = +s.school > 1 ? +s.school : 0;
+    if (sch) {
+      const o = { need: sch, have: ownCount, add: cnt, total, about: unc.has("school") };
+      if (ownCount != null && ownCount >= sch) push("good", "school", { ...o, total: total == null ? ownCount : total });
+      else if (total == null) push("know", "school", o);
+      else if (total < sch) push("know", "school", { ...o, short: sch - total });
+      else push("good", "school", o);
+    } else if (ownCount) push(s.temp === "peaceful" ? "good" : "know", "have", { have: ownCount, note: s.temp === "peaceful" ? "" : s.note || "" }); // (one male per tank and the like)
+    // tankmates, both directions
+    let rough = false;
+    for (const w of ws) {
+      if (!["aggr", "nip", "pred"].includes(w.kind)) continue;
+      const it = w.s.id === s.id, ms = it ? namesOf(w.victims) : namesOf([w.s]);
+      if (!ms.length) continue;
+      rough = true;
+      const about = w.kind === "aggr" ? false : unc.has(w.kind) || ms.some((m) => uncOf(m.s, w.kind));
+      push("bad", w.kind, { dir: it ? "it" : "them", mates: ms, about });
+    }
+    const said = (kind, dir, m) => items.some((x) => x.kind === kind && x.dir === dir && x.mates.some((y) => y.s.id === m.s.id));
+    const hit = (dir, m) => items.some((x) => x.lv === "bad" && x.dir === dir && x.mates.some((y) => y.s.id === m.s.id)); // any conflict with it already
+    const fishy = (x) => x.g === "Fish" || x.g === "Amphibian";
+    // a predator and a fish small enough to fit in its mouth (a third of its adult length or less), when not said already
+    const mouth = (a, b) => a.pred && +a.sz > 0 && +b.sz > 0 && +b.sz * 3 <= +a.sz && fishy(b);
+    const mIt = mates.filter((m) => mouth(s, m.s) && !said("pred", "it", m)), mThem = mates.filter((m) => mouth(m.s, s) && !said("pred", "them", m));
+    if (mIt.length) { rough = true; push("bad", "mouth", { dir: "it", mates: mIt, about: unc.has("sz") || mIt.some((m) => uncOf(m.s, "sz")) }); }
+    if (mThem.length) { rough = true; push("bad", "mouth", { dir: "them", mates: mThem, about: unc.has("sz") || mThem.some((m) => uncOf(m.s, "sz")) }); }
+    // two aggressive kinds together
+    if (s.temp === "aggressive" && fishy(s)) { const a = mates.filter((m) => m.s.temp === "aggressive" && fishy(m.s)); if (a.length) { rough = true; push("know", "rivals", { mates: a }); } }
+    // a rougher fish with ones half its size or less (left out where a conflict with them is said already)
+    const pushy = (a, b) => fishy(a) && fishy(b) && (TEMPER[a.temp] || 0) > (TEMPER[b.temp] || 0) && TEMPER[a.temp] >= 1 && +a.sz > 0 && +b.sz > 0 && +b.sz * 2 <= +a.sz;
+    const sIt = mates.filter((m) => pushy(s, m.s) && !hit("it", m)), sThem = mates.filter((m) => pushy(m.s, s) && !hit("them", m));
+    const tempOf = (ms) => (ms.every((m) => m.s.temp === ms[0].s.temp) ? ms[0].s.temp : "mixed");
+    if (sIt.length) { rough = true; push("know", "pushy", { dir: "it", mates: sIt, temp: s.temp }); }
+    if (sThem.length) { rough = true; push("know", "pushy", { dir: "them", mates: sThem, temp: tempOf(sThem) }); }
+    if (!rough && mates.length) push("good", "mates", { mates });
+    // water values: the window the new fish shares with every tankmate, and the tank's targets against it
+    const win = {}, tg = T.targets || {};
+    for (const k of RANGE_KEYS) {
+      if (!isR(s[k])) continue;
+      const have = mates.filter((m) => isR(m.s[k]));
+      const none = have.filter((m) => m.s[k][1] < s[k][0] || m.s[k][0] > s[k][1]).map((m) => ({ name: m.name, s: m.s, count: m.count, r: m.s[k].slice() }));
+      let lo = s[k][0], hi = s[k][1];
+      for (const m of have) { lo = Math.max(lo, m.s[k][0]); hi = Math.min(hi, m.s[k][1]); }
+      const r = !none.length && lo <= hi ? [rnd(k, lo), rnd(k, hi)] : null;
+      const tr = isR(tg[k]) ? [+tg[k][0], +tg[k][1]] : null, ref = r || s[k];
+      const outside = !!tr && !none.length && (tr[1] < ref[0] - FIT_TOL[k] || tr[0] > ref[1] + FIT_TOL[k]);
+      const inside = !!tr && !none.length && tr[0] >= ref[0] - FIT_TOL[k] && tr[1] <= ref[1] + FIT_TOL[k]; // (the whole target, not just a part)
+      const about = unc.has(k) || have.some((m) => uncOf(m.s, k));
+      win[k] = { r, own: s[k].slice(), about, none, target: tr, outside, inside, mates: have.length };
+      if (none.length) push("bad", "range", { k, want: s[k].slice(), mates: none, about });
+      else if (!r) push("know", "nowin", { k, want: s[k].slice(), about });
+      else if (outside) push("know", "target", { k, target: tr, win: r, about });
+    }
+    if (!items.some((x) => ["range", "nowin", "target"].includes(x.kind)) && Object.keys(win).length) push("good", "window", { keys: Object.keys(win).filter((k) => win[k].r), n: mates.length, targets: Object.keys(win).some((k) => win[k].target), inside: Object.keys(win).every((k) => !win[k].target || win[k].inside) });
+    if (s.care === "Hard") push("know", "care", {});
+    if (unlinked.length) push("know", "unlinked", { mates: unlinked.map((r) => ({ name: String(r.name).trim(), s: null, count: r.count })) });
+    const n = { good: items.filter((x) => x.lv === "good").length, know: items.filter((x) => x.lv === "know").length, bad: items.filter((x) => x.lv === "bad").length };
+    const verdict = n.bad ? "bad" : n.know ? "know" : "good";
+    // for ranking tanks: conflicts weigh most, then what's worth knowing; space to spare breaks ties
+    const room = gal != null && +s.tank > 0 ? Math.min(gal / +s.tank, 4) : 0;
+    return { s, count: cnt, have: ownCount, total, items, win, verdict, n, mates: mates.length, score: n.bad * 100 + n.know * 10 - room };
+  };
+  // fitRank(tanks, add): every tank for one species, best fit first. tanks: [{key, name, gal, targets, w, rows}]
+  // → [{key, name, res}] (tanks the check can't run on are left out)
+  const fitRank = (tanks, add) => (Array.isArray(tanks) ? tanks : [])
+    .map((t, i) => ({ key: t && t.key, name: String((t && t.name) || ""), i, res: t ? fit(t, t.rows, add) : null }))
+    .filter((x) => x.res)
+    .sort((a, b) => a.res.score - b.res.score || a.i - b.i)
+    .map(({ key, name, res }) => ({ key, name, res }));
+  root.SpeciesData = { _v: 1, load, get list() { return LIST; }, byId, search, match, overlap, warnings, fit, fitRank, plural, norm, tokens, dist, RANGE_KEYS };
   load(root.SPECIES_DATA);
 })();

@@ -7,13 +7,13 @@ the end).
 
 ## What's New (Paste Into Play Console, Max 500 Characters)
 
-Paste between `<en-US>` and `</en-US>`. 495 characters.
+Paste between `<en-US>` and `</en-US>`. 499 characters.
 
 ```
 New in this build:
 • Guided first tank, or explore a sample tank
 • Import from a spreadsheet (CSV or Excel)
-• Species guide (289) and Plant Guide (167)
+• Guides: 290 species, 167 plants; Will It Fit?
 • Calculators: water change, dosing and more
 • Cloud Backup (Pro), new widgets, Share Tank
 • Reminders (Pro): Log It from the notification
@@ -69,8 +69,13 @@ Calculators (free)
   answer to the tank's size or its doses, or start a treatment from it.
 
 Species guide
-- 289 built-in species (fish, shrimp, snails, crabs and more): Siphon suggests a match as you type livestock, shows a care
+- 290 built-in species (fish, shrimp, snails, crabs and more): Siphon suggests a match as you type livestock, shows a care
   card, warns about tankmates (Species Tips), and offers Suggested Targets for your water tests with Use These.
+- **Will It Fit? (check before you buy).** In any tank, tap 🛒 Will It Fit? under Livestock, search the guide and pick how
+  many: Siphon shows Conflicts, Worth Knowing and Good To Go for that tank, naming each tankmate involved (fin nippers and
+  long fins, bullies, predators both ways, group size, tank size, fresh or salt) and the water range they all share. It also
+  shows a one-line check under Added and Purchase as you type a new fish. Free; **Which Of My Tanks Fits Best?** ranks
+  every tank (Siphon Pro).
 
 Plant Guide (free)
 - 167 built-in aquarium plants (stems, Rotala and Ludwigia varieties, crypts, swords, vals, carpets, Anubias, Java Fern,

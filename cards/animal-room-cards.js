@@ -632,7 +632,7 @@ const EXP_CATS = ["Shrimp", "Fish", "Snails", "Inverts", "Plants", "Equipment", 
 const sinceTxt = (s) => { if (!s) return ""; s = String(s); if (realDate(s)) { const d = daysBetween(s, todayStr()), a = Math.abs(d), n = a >= 60 ? `${Math.round(a / 30.4)} mo` : `${a} Day${a === 1 ? "" : "s"}`; return `${new Date(dnum(s)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })} (${d === 0 ? "Today" : d < 0 ? `In ${n}` : n})`; } if (/^\d{4}-(0[1-9]|1[0-2])$/.test(s)) return new Date(dnum(s + "-01")).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }); return s; };
 
 class FishRoomCard extends RoomCardBase {
-  constructor() { super(); this.LISTS = [F_TANKS, F_LOG, "todo.fish_notes", F_SUP, F_DEL]; this.SYNC_LISTS = { [F_TANKS]: "tanks", [F_LOG]: "log", [F_SUP]: "supplies" }; this.DELETED_LIST = F_DEL; this.SETTINGS_LIST = "todo.fish_notes"; this.PAGE = "fish"; this.ACCENTS = { aqua: "#3fc8c0", coral: "#f08a6c", violet: "#9b8cf0", gold: "#e2b54a", lime: "#8fd14f" }; this.THEME = F_THEME + ONB_CSS; }
+  constructor() { super(); this.LISTS = [F_TANKS, F_LOG, "todo.fish_notes", F_SUP, F_DEL]; this.SYNC_LISTS = { [F_TANKS]: "tanks", [F_LOG]: "log", [F_SUP]: "supplies" }; this.DELETED_LIST = F_DEL; this.SETTINGS_LIST = "todo.fish_notes"; this.PAGE = "fish"; this.ACCENTS = { aqua: "#3fc8c0", coral: "#f08a6c", violet: "#9b8cf0", gold: "#e2b54a", lime: "#8fd14f" }; this.THEME = F_THEME + ONB_CSS + FIT_CSS; }
   // ---- one copy of the fish rules: on the dashboard the card runs app/www/fishlogic.js (bundled) and saves with plain todo
   // actions, as the phone does. The phone app (hass.local) already runs the same rules behind its stand-in. Config
   // `use_scripts: true` goes back to the Home Assistant scripts.
@@ -1617,6 +1617,7 @@ class FishRoomCard extends RoomCardBase {
       if (b === "money") s.modal = "money"; else { s.modal = null; s.open = this._model().tanks.some((x) => x.uid === b) ? b : null; }
       this._render(); return true;
     }
+    if (s.modal === "fit" && this._fitClose()) return true; // Will It Fit?: back to its tank
     // Calculators opened from a tank's popup go back to it
     if (s.modal === "calc" && s.calc && s.calc.from) {
       const back = s.calc.from, form = s.calc.back; s.calc.from = null; s.calc.back = null; s.modal = null; s.open = this._model().tanks.some((x) => x.uid === back) ? back : null;
@@ -3748,6 +3749,8 @@ class FishRoomCard extends RoomCardBase {
       modal = this._guideHtml();
     } else if (s.modal === "addtank") {
       modal = this._editTankHtml({ name: "", group: "Fish", wcDays: "", livestock: [], gear: [] }, true);
+    } else if (s.modal === "fit" && this._fitOn()) {
+      modal = this._fitHtml(); // Will It Fit? (block "Check Before You Buy" at the end)
     } else if (s.modal === "calc" && this._calcOn()) {
       this._calcCtxNow = this._calcCtx(); modal = window.ARC.CALC.html(this._calcCtxNow); // Calculators (cards/calculators.js)
     } else if (s.modal === "rackwc") {
@@ -3806,7 +3809,7 @@ class FishRoomCard extends RoomCardBase {
         + (ev === "test" ? `<div class="inputs">${t.wp.map((p) => { const u = p.k === "temp" && p.unit == null ? `°${this._tempUnit()}` : wpUnit(p); return `<label class="tlab"><span class="tlname">${esc(wpName(p))}${u ? ` (${esc(u)})` : ""}</span><input id="f_p_${esc(p.k)}" inputmode="decimal" aria-label="${esc(wpName(p))}" placeholder="${esc(wpName(p))}${hasRange(p) ? ` (${esc(rangeTxt(p))})` : ""}"></label>`; }).join("")}</div>` : "")
         + `<datalist id="whatlist">${(ev === "filter" ? t.gear.map((g) => g.name) : ev === "trim" ? actPl.map((p) => p.name) : ev === "dose" ? [...new Set(t.doses.map((d) => d.what).concat(FERTS))] : ev === "treat" ? [...new Set(t.logs.filter((l) => l._d.type === "treat" && l._d.what).map((l) => l._d.what))] : ev === "feed" ? [t.food].filter(Boolean) : lsNames).map((n) => `<option value="${esc(n)}">`).join("")}</datalist>`;
       const logFormHtml = `<select id="ev" aria-label="What To Log">${Object.keys(F_LABEL).map((k) => `<option value="${k}" ${k === ev ? "selected" : ""}>${F_LABEL[k]}</option>`).join("")}</select>
-        ${fieldHtml}${ev === "treat" ? `<label class="chk"><input type="checkbox" id="f_tdosed" ${s.tDosed === false ? "" : "checked"}> <span id="f_tdosedl">✅ Dosed Today</span></label>` : ""}<label class="lf">${ev === "note" ? "Note" : "Note (Optional)"}<input id="fnote"${ev === "trim" ? ' placeholder="e.g. 20 stems, 10 sold"' : ""}></label><label class="lf">Date<input id="fdate" type="date" value="${todayStr()}"></label>
+        ${fieldHtml}${(ev === "added" || ev === "expense") && this._fitOn() ? `<div class="fitin" id="fitinline" role="status"></div>` : ""}${ev === "treat" ? `<label class="chk"><input type="checkbox" id="f_tdosed" ${s.tDosed === false ? "" : "checked"}> <span id="f_tdosedl">✅ Dosed Today</span></label>` : ""}<label class="lf">${ev === "note" ? "Note" : "Note (Optional)"}<input id="fnote"${ev === "trim" ? ' placeholder="e.g. 20 stems, 10 sold"' : ""}></label><label class="lf">Date<input id="fdate" type="date" value="${todayStr()}"></label>
         <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log</button>${this._calcOn() && { wc: 1, dose: 1, treat: 1 }[ev] ? `<div style="text-align:center;margin-top:8px"><button class="link small" data-calc="${ev === "treat" ? "med" : ev}">🧮 ${ev === "wc" ? "Water Change" : ev === "dose" ? "Dose" : "Medication"} Calculator</button></div>` : ""}`;
       const presetName = (WPRESETS.find((x) => x[0] === t.waterPreset) || [])[1];
       const feedInfo = t.feedDays ? `Every ${t.feedDays} Day${t.feedDays === 1 ? "" : "s"}${t.food ? ` · ${t.food}` : ""}${t.fastDays.length ? ` · Fasting ${t.fastDays.join(", ")}` : ""}` : t.food ? `${t.food} (No Schedule)` : "";
@@ -3838,7 +3841,7 @@ class FishRoomCard extends RoomCardBase {
       const hiOut = s.hiLs && lsOut.some((x) => (x.base && x.base.rid && s.hiLs.rid === x.base.rid) || (!s.hiLs.rid && s.hiLs.name === x.name));
       const outOpen = hiOut || s.lsGone === t.uid;
       const outHtml = lsOut.length ? `<button class="link small lsgone" id="lsgone" aria-expanded="${outOpen}" aria-controls="lsgonelist">${outOpen ? "▾" : "▸"} ${lsOut.length} Moved / Sold Out</button>${outOpen ? `<div id="lsgonelist">${lsOut.map(lsRow).join("")}</div>` : ""}` : "";
-      const lsHtml = (t.quarantine === true && !t.planned ? `<div class="muted small">🩺 Quarantine Tank: ${t.qDays} Days From Each Added / Move In.</div>` : "") + (t.livestock.length ? lsOn.map(lsRow).join("") + (lsOn.length ? "" : `<div class="muted small">None Here Now.</div>`) + outHtml : t.archived ? `<div class="muted small">No Livestock Yet.</div>` : this._onbEmpty("No Livestock Yet. Add the fish, shrimp or snails that live here.", `<button class="primary alt small" data-onbfix="added">➕ Add Livestock</button>`)) + this._spTipsHtml(t);
+      const lsHtml = (t.quarantine === true && !t.planned ? `<div class="muted small">🩺 Quarantine Tank: ${t.qDays} Days From Each Added / Move In.</div>` : "") + (t.livestock.length ? lsOn.map(lsRow).join("") + (lsOn.length ? "" : `<div class="muted small">None Here Now.</div>`) + outHtml : t.archived ? `<div class="muted small">No Livestock Yet.</div>` : this._onbEmpty("No Livestock Yet. Add the fish, shrimp or snails that live here.", `<button class="primary alt small" data-onbfix="added">➕ Add Livestock</button>`)) + this._spTipsHtml(t) + this._fitEntryHtml(t);
       // every piece has its ✓ buttons (one with no schedule too: it just has no Due line); the line says each button's last date
       // (or the piece's date), all from the same date as Due and Last Filter Clean (g.eff, see the model)
       const gearHtml = t.gear.map((g) => { const ago = g.acts.filter((a) => a && g.lastBy[a]).map((a) => `${a} ${esc(agoT(g.lastBy[a]))}`).join(" · "); return `<div class="kv gear"><span>${esc(titleName(g.name))}<br><span class="muted small">${esc(GEAR_LABEL[g.kind] || g.kind || "")}${g.every ? ` · Every ${esc(g.every)} Day${+g.every === 1 ? "" : "s"}` : " · No Schedule"}</span></span><span>${ago || (g.every ? `<span class="muted">Never Logged</span>` : "")}${g.next ? `<br><span class="${g.late ? "neg" : g.due ? "warnc" : "muted"} small">${g.late ? `Overdue ${-g.left}d` : g.due ? "Due Today" : `Due In ${g.left}d`}</span>` : ""}
@@ -3946,7 +3949,7 @@ class FishRoomCard extends RoomCardBase {
       R.getElementById("le_into").addEventListener("change", (e) => { this._state.leInto = { uid: this._state.editLog, v: e.target.value }; });
       this._syncInto();
     }
-    this._spBind(); this._pgBind(); this._phBind(); this._phRekeyMerged(); this._phFill(); this._phViewer();
+    this._spBind(); this._fitBind(); this._pgBind(); this._phBind(); this._phRekeyMerged(); this._phFill(); this._phViewer();
     // a popup just closed: the rest of a double tap on its Save must not open what was underneath
     if (hadModal && !this.shadowRoot.getElementById("ov")) this._shieldUntil = Date.now() + 450;
   }
@@ -5626,6 +5629,313 @@ Object.assign(FishRoomCard.prototype, {
     this._coachPlace2 = place;
     const ov = r.getElementById("ov"); if (ov && !ov._coachScroll) { ov._coachScroll = true; ov.addEventListener("scroll", () => { if (this._coachPlace2) this._coachPlace2(); }, { passive: true }); }
     if (this._coachFocus !== s.coach) { this._coachFocus = s.coach; try { r.getElementById("coachtitle").focus({ preventScroll: true }); } catch (e) { /* no focus */ } }
+  },
+});
+
+// ---- Check Before You Buy: "Will It Fit?" (tests 470-479). Rules: SpeciesData.fit / fitRank (app/www/species.js).
+// A popup over a tank's popup: search the species guide, pick one and how many, and see what it would meet in this tank,
+// grouped Conflicts / Worth Knowing / Good To Go, each line naming the tankmates involved, with the water window it shares
+// with all of them. The same check runs inline (never blocking) under Log Something's Added and Purchase forms for a new
+// name the guide knows. "Which Of My Tanks Fits Best?" ranks every tank (Siphon Pro in the app; the dashboard has it all).
+// Nothing here saves anything: the only state is this._state.fit (search, species, count) while it is open. ----
+const FIT_LV = [["bad", "⚠️", "Conflicts"], ["know", "💡", "Worth Knowing"], ["good", "✅", "Good To Go"]];
+const FIT_CSS = `
+.fitentry { display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; margin: 12px 0 2px; padding: 10px 14px; min-height: 56px; border-radius: 14px; border: 1px solid var(--t-line); background: linear-gradient(135deg, rgba(63,200,192,.12), rgba(124,196,255,.05) 70%); color: var(--t-ink); font: inherit; text-align: left; cursor: pointer; }
+.fitentry .fiti { font-size: 1.5em; line-height: 1; flex: none; }
+.fitentry b { display: block; color: var(--t-accent); }
+.fitentry .muted { display: block; }
+.fitentry .fitgo { margin-left: auto; color: var(--t-soft); font-size: 1.2em; flex: none; }
+.fitm .fitfor { margin: -2px 0 10px; }
+.fitq { width: 100%; box-sizing: border-box; }
+.fitres { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 4px; }
+.fitres .spopt { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.fitres .spopt i { color: var(--t-soft); font-size: .85em; }
+.fitpick { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--t-accent); background: linear-gradient(180deg, rgba(63,200,192,.10), transparent 80%); }
+.fitpick .fitpn { flex: 1; min-width: 0; overflow-wrap: break-word; }
+.fitpick .fitpn b { font-size: 1.08em; }
+.fitpick .fitfacts { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 6px; }
+.fitpick .fitfact { font-size: .78em; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--t-line); color: var(--t-soft); }
+.fitpick .link { flex: none; min-height: 44px; }
+.fitcnt { display: flex; align-items: center; gap: 10px; margin: 12px 0 4px; }
+.fitcnt label { flex: 1; color: var(--t-soft); }
+.fitcnt .fitstep { display: inline-flex; align-items: center; border: 1px solid var(--t-line); border-radius: 12px; overflow: hidden; }
+.fitcnt .fitstep button { width: 44px; min-height: 44px; border: 0; background: rgba(124,196,255,.06); color: var(--t-ink); font: inherit; font-size: 1.2em; cursor: pointer; margin: 0; border-radius: 0; }
+.fitcnt .fitstep input { width: 4.2em; min-height: 44px; border: 0; border-left: 1px solid var(--t-line); border-right: 1px solid var(--t-line); border-radius: 0; text-align: center; margin: 0; background: transparent; }
+.fitv { border-radius: 16px; padding: 14px 14px 12px; margin: 14px 0 8px; border: 1px solid var(--t-line); }
+.fitv.fit-good { border-color: rgba(69,207,156,.55); background: linear-gradient(160deg, rgba(69,207,156,.20), rgba(69,207,156,.03) 65%); }
+.fitv.fit-know { border-color: rgba(242,184,75,.55); background: linear-gradient(160deg, rgba(242,184,75,.18), rgba(242,184,75,.03) 65%); }
+.fitv.fit-bad { border-color: rgba(239,107,107,.6); background: linear-gradient(160deg, rgba(239,107,107,.20), rgba(239,107,107,.03) 65%); }
+.fitv .fitvh { display: flex; align-items: center; gap: 12px; }
+.fitv .fitvi { font-size: 2em; line-height: 1; flex: none; }
+.fitv .fitvt { font-size: 1.25em; font-weight: 700; line-height: 1.2; }
+.fit-good .fitvt { color: var(--t-ok); } .fit-know .fitvt { color: var(--t-warn); } .fit-bad .fitvt { color: var(--t-late); }
+.fitv .fitpills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.fitpill { font-size: .78em; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--t-line); white-space: nowrap; }
+.fitpill.fit-bad { color: var(--t-late); border-color: rgba(239,107,107,.5); } .fitpill.fit-know { color: var(--t-warn); border-color: rgba(242,184,75,.5); } .fitpill.fit-good { color: var(--t-ok); border-color: rgba(69,207,156,.5); }
+.fitgrp { margin: 12px 0 4px; }
+.fitgrp .sphead { display: flex; align-items: center; gap: 6px; }
+.fitgrp.fit-bad .sphead { color: var(--t-late); } .fitgrp.fit-know .sphead { color: var(--t-warn); } .fitgrp.fit-good .sphead { color: var(--t-ok); }
+.fitln { padding: 8px 10px 8px 12px; margin: 4px 0; border-radius: 12px; background: rgba(124,196,255,.04); border-left: 3px solid var(--t-line); line-height: 1.4; overflow-wrap: break-word; }
+.fitgrp.fit-bad .fitln { border-left-color: var(--t-late); } .fitgrp.fit-know .fitln { border-left-color: var(--t-warn); } .fitgrp.fit-good .fitln { border-left-color: var(--t-ok); }
+.fitwater { margin: 12px 0 4px; border: 1px solid var(--t-line); border-radius: 14px; padding: 6px 12px; }
+.fitwr { display: grid; grid-template-columns: 4.2em 1fr; gap: 2px 10px; padding: 8px 0; align-items: baseline; }
+.fitwr + .fitwr { border-top: 1px solid var(--t-line); }
+.fitwr .fitwk { color: var(--t-soft); }
+.fitwr .fitwv { font-weight: 700; color: var(--t-accent); }
+.fitwr .fitwv.none { color: var(--t-late); }
+.fitwr .fitws { grid-column: 2; font-size: .82em; color: var(--t-soft); }
+.fitwr .fitws .neg { color: var(--t-late); }
+.fitbar { grid-column: 2; position: relative; height: 8px; border-radius: 999px; background: rgba(124,196,255,.10); margin: 4px 0 2px; }
+.fitbar > span { position: absolute; top: 0; bottom: 0; border-radius: 999px; }
+.fitbar .own { background: rgba(124,196,255,.28); }
+.fitbar .win { background: var(--t-accent); }
+.fitbar .tgt { top: -3px; bottom: -3px; border: 2px solid var(--t-ink); background: transparent; border-radius: 6px; box-sizing: border-box; }
+.fitall { margin: 14px 0 4px; }
+.fitallb { width: 100%; min-height: 48px; }
+#fitall.link { min-height: 44px; }
+.fitrank { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.fitrk { display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; padding: 10px 12px; min-height: 52px; border-radius: 12px; border: 1px solid var(--t-line); background: rgba(124,196,255,.04); color: var(--t-ink); font: inherit; text-align: left; cursor: pointer; }
+.fitrk.on { border-color: var(--t-accent); background: rgba(63,200,192,.10); }
+.fitrk .fitrn { flex: none; width: 1.8em; height: 1.8em; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: .85em; background: rgba(124,196,255,.12); }
+.fitrk.fit-good .fitrn { background: rgba(69,207,156,.25); color: var(--t-ok); } .fitrk.fit-know .fitrn { background: rgba(242,184,75,.22); color: var(--t-warn); } .fitrk.fit-bad .fitrn { background: rgba(239,107,107,.22); color: var(--t-late); }
+.fitrk .fitrt { flex: 1; min-width: 0; overflow-wrap: break-word; }
+.fitrk .fitrt .muted { display: block; }
+.fitin { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 10px; margin: 8px 0 2px; padding: 4px 6px 4px 12px; border-radius: 12px; border: 1px solid var(--t-line); line-height: 1.35; }
+.fitin.fit-good { border-color: rgba(69,207,156,.5); background: rgba(69,207,156,.08); } .fitin.fit-know { border-color: rgba(242,184,75,.5); background: rgba(242,184,75,.08); } .fitin.fit-bad { border-color: rgba(239,107,107,.55); background: rgba(239,107,107,.08); }
+.fitin:empty { display: none; }
+.fitin .link { min-height: 44px; padding: 0 8px; }
+.fitnote { margin-top: 12px; line-height: 1.4; }
+`;
+Object.assign(FishRoomCard.prototype, {
+  _fitOn() { const S = this._sp(); return !!(S && typeof S.fit === "function"); },
+  // the tanks it can check: not archived, readable (planned ones too: that's when a fish is chosen)
+  _fitTanks() { return this._model().tanks.filter((t) => !t.broken && !t.archived && t.id); },
+  // what the rules need from a tank (its water only from its preset or salinity, not guessed from what lives there)
+  _fitCtx(t) {
+    // (a set preset or a salinity target says freshwater too; no preset and no salinity: unknown)
+    const sgT = this._spTargets(t).sg, w = this._spWater(t, undefined, undefined, []) || (t.waterPreset || (sgT && +sgT[1] <= 1.0) ? "fresh" : "");
+    return { key: t.uid, name: t.name, gal: this._spGal(t), targets: this._spTargets(t), w, rows: t.livestock.map((x) => ({ name: x.name, count: x.count, sp: x.species })) };
+  },
+  _fitRun(t, sp, count) { if (!this._fitOn() || !t || !sp) return null; const c = this._fitCtx(t); return this._sp().fit(c, c.rows, { sp, count }); },
+  // the count box: a whole number from 1 up, else null (not decided)
+  _fitCount(v) { const t = String(v == null ? "" : v).replace(/,/g, "").trim(), n = Math.round(+t); return t !== "" && isFinite(n) && n > 0 ? Math.min(n, 99999) : null; },
+  // the tank popup's way in, under Livestock
+  _fitEntryHtml(t) {
+    if (!this._fitOn() || t.archived || t.broken) return "";
+    return `<button type="button" class="fitentry" id="fitbtn" aria-label="Will It Fit? Check A Fish Before You Buy It For ${esc(t.name)}"><span class="fiti" aria-hidden="true">🛒</span><span><b>Will It Fit?</b><span class="muted small">Check a fish against this tank before you buy</span></span><span class="fitgo" aria-hidden="true">›</span></button>`;
+  },
+  // open it for a tank (uid); opts: {sp, count, back: {ev, whatSel, vals}} (from Log Something: its typed values come back after)
+  _fitOpen(uid, opts = {}) {
+    const s = this._state, f = s.fit && s.fit.tank === uid ? s.fit : { q: "", sp: null, n: "" };
+    Object.assign(f, { from: uid, tank: uid, back: opts.back || null, all: false });
+    if (opts.sp) { f.sp = opts.sp; f.n = opts.count != null ? String(opts.count) : ""; f.q = ""; }
+    s.fit = f;
+    Object.assign(s, { open: null, modal: "fit", editing: null, moving: null, editLog: null, confirmDel: null });
+    this._skipIds = /^fit/; this._render();
+    if (!f.sp) { const q = this.shadowRoot.getElementById("fitq"); if (q) { try { q.focus({ preventScroll: true }); } catch (e) { /* no focus */ } } }
+  },
+  // ✕ / Back: to the tank it was opened from, with Log Something's typed values put back
+  _fitClose() {
+    const s = this._state; if (s.modal !== "fit" || !s.fit) return false;
+    const f = s.fit, back = f.back, uid = f.from; f.back = null; f.from = null;
+    s.modal = null; s.open = this._model().tanks.some((x) => x.uid === uid) ? uid : null;
+    if (s.open && back && back.ev) { s.ev = back.ev; s.whatSel = back.whatSel; this._skipIds = F_NEW_EV; }
+    this._render();
+    if (s.open && back) { for (const [id, v] of Object.entries(back.vals || {})) { const el = this.shadowRoot.getElementById(id); if (el) el.value = v; } this._fitInline(); }
+    return true;
+  },
+  _fitNames(ms, max = 3) {
+    const u = [...new Set(ms.map((m) => m.name).filter(Boolean))];
+    if (u.length <= 1) return u.join("");
+    const shown = u.length > max ? u.slice(0, max - 1) : u, more = u.length - shown.length;
+    return more ? `${shown.join(", ")} and ${more} more` : `${shown.slice(0, -1).join(", ")} and ${shown[shown.length - 1]}`; // (inside sentences)
+  },
+  _fitWater(w) { return { fresh: "Freshwater", brackish: "Brackish Water", salt: "Saltwater" }[w] || "Freshwater"; },
+  // one line of the check: a sentence (AGENTS.md rule 4), so sentence case; species, tank and row names stay as they are,
+  // tankmates by the names they have here ("is" for a single animal)
+  _fitLine(x, res) {
+    const s = res.s, P = this._spPl(s), A = (b) => (b ? "about " : ""), them = this._fitNames(x.mates), your = them ? `your ${them}` : "";
+    // one animal: a single row of one (or not counted) whose name isn't a plural ("Axolotl", not "Female Bettas")
+    const one = x.mates.length === 1 && (x.mates[0].count == null || String(x.mates[0].count) === "1") && !/s$/i.test(String(x.mates[0].name).trim()), v = (sg, pl) => (one ? sg : pl);
+    const inch = (n, ab) => `${A(ab)}${fmtNum(n)} in`, R = (k, r, ab) => `${A(ab)}${this._spRange(k, r)}`;
+    const sized = (ms, ab) => this._fitNames(ms.map((m) => ({ name: +m.s.sz > 0 ? `${m.name} (${inch(m.s.sz, ab)})` : m.name })));
+    const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1), W = (w) => this._fitWater(w).toLowerCase();
+    const line = (() => { switch (x.kind) {
+      case "water":
+        if (x.unknown) return `${P} need ${W(x.want)}: set this tank's Water Preset in ✏️ Edit to check it.`;
+        if (x.lv === "good") return x.tank ? `${cap(W(x.want))}, like this tank.` : x.n ? `${cap(W(x.want))}, like ${x.n === 1 ? "its tankmate" : "its tankmates"}.` : `Needs ${W(x.want)}.`;
+        return x.tank ? `${P} need ${W(x.want)}; this tank is set up for ${W(x.tank)}.` : `${P} need ${W(x.want)}; ${your} ${v("needs", "need")} ${W(x.mates[0].s.w || "fresh")}.`;
+      case "size":
+        if (x.lv === "good") return `Room to grow: needs ${x.need ? `${A(x.about)}${fmtNum(x.need)}+ gal` : "little space"}, and this tank is ${oneDec(x.gal)} gal${x.sz ? `. Grows to ${inch(x.sz, x.aboutSz)}` : ""}.`;
+        return `${P} need ${A(x.about)}${fmtNum(x.need)}+ gal; this tank is ${oneDec(x.gal)} gal${x.sz ? `. Grows to ${inch(x.sz, x.aboutSz)}` : ""}.`;
+      case "nosize": return `Add this tank's size in ✏️ Edit to check space${x.need ? ` (${P} need ${A(x.about)}${fmtNum(x.need)}+ gal)` : ""}.`;
+      case "school": {
+        const grp = `${A(x.about)}${x.need}+`;
+        if (x.total == null) return `${P} do best in a group of ${grp}: how many are you getting?`;
+        if (x.lv === "good") return x.have ? `With your ${fmtCount(x.have)} already here, that's ${fmtCount(x.total)}: enough for their group of ${grp}.` : `A group of ${fmtCount(x.total)} is enough for their ${grp}.`;
+        return `${P} do best in a group of ${grp}: ${x.have ? `with your ${fmtCount(x.have)} already here that's ${fmtCount(x.total)}` : `that's ${fmtCount(x.total)}`}, so get ${x.short} more.`;
+      }
+      case "have": return x.lv === "good" ? `You already have ${fmtCount(x.have)} here.` : `You already have ${fmtCount(x.have)} here, and they're ${{ "semi-aggressive": "semi-aggressive", aggressive: "aggressive" }[s.temp] || "territorial"}${x.note ? `: ${x.note.charAt(0).toLowerCase() + x.note.slice(1).replace(/\.$/, "")}` : ""}.`;
+      case "aggr": return x.dir === "it" ? `${P} are aggressive and may bully ${your}.` : `${cap(your)} ${v("is", "are")} aggressive and may bully ${P}.`;
+      case "nip": return x.dir === "it" ? `${P} nip fins; ${your} ${v("has", "have")} long fins.` : `${cap(your)} ${v("nips", "nip")} fins; ${P} have long fins.`;
+      case "pred": return x.dir === "it" ? `${P} may eat ${your}.` : `${cap(your)} may eat ${P}.`;
+      case "mouth": return x.dir === "it" ? `${P} grow to ${inch(s.sz, x.about)} and can swallow your ${sized(x.mates)}.` : `Your ${sized(x.mates, x.about)} can swallow ${P} (${inch(s.sz)}).`;
+      case "rivals": return `Two aggressive kinds: watch for fights with ${your}.`;
+      case "pushy": { const how = x.temp === "aggressive" ? "aggressive" : x.temp === "mixed" ? "rougher" : "semi-aggressive"; return x.dir === "it" ? `${P} are ${how} and may push around ${your}, half their size or less.` : `${cap(your)} ${v("is", "are")} ${how} and may push ${P} around.`; }
+      case "mates": return `No temperament, fin or predator problems with ${your}.`;
+      case "range": return `No shared ${this._spKName(x.k)}: ${P} want ${R(x.k, x.want, (s.unc || []).includes(x.k))}; ${x.mates.slice(0, 3).map((m) => `${m.name} ${R(x.k, m.r, (m.s.unc || []).includes(x.k))}`).join(", ")}.`;
+      case "nowin": return `${this._spKName(x.k)}: each tankmate overlaps ${P}, but not all at once.`;
+      case "target": return `Your ${this._spKName(x.k)} target ${this._spRange(x.k, x.target)} is outside the ${R(x.k, x.win, x.about)} ${res.mates ? "they share" : `${P} want`}.`;
+      case "window": return x.n ? `Shared water with ${x.n === 1 ? "your tankmate" : x.n === 2 ? "both tankmates" : `all ${x.n} tankmates`}${x.keys.length ? `: ${x.keys.map((k) => this._spKName(k)).join(", ")}` : ""}.` : x.targets ? (x.inside ? `Your targets sit inside what ${P} want.` : `Your targets overlap what ${P} want.`) : "No tankmates to check yet.";
+      case "care": return "Care level Hard: best for experienced keepers.";
+      case "unlinked": return `Not checked against ${your} (not linked to the species guide: link them in ✏️ Edit).`;
+      default: return "";
+    } })();
+    return line;
+  },
+  _fitHead(res) {
+    if (res.verdict === "bad") return ["⚠️", `${res.n.bad} Conflict${res.n.bad === 1 ? "" : "s"} To Check`];
+    if (res.verdict === "know") return ["💡", "Worth Knowing Before You Buy"];
+    return ["✅", "Looks Like A Good Fit"];
+  },
+  // the shared water: per value, its own range, the window with every tankmate, and the tank's target, with a small bar
+  _fitWaterHtml(res) {
+    const keys = Object.keys(res.win); if (!keys.length) return "";
+    const row = (k) => {
+      const w = res.win[k], ab = w.about ? "About " : "";
+      const all = [w.own, ...(w.target ? [w.target] : []), ...w.none.map((m) => m.r)], lo = Math.min(...all.map((r) => r[0])), hi = Math.max(...all.map((r) => r[1]));
+      const span = hi - lo || 1, pos = (r) => `left:${(((r[0] - lo) / span) * 100).toFixed(1)}%;width:${Math.max(((r[1] - r[0]) / span) * 100, 2).toFixed(1)}%`;
+      const bar = `<div class="fitbar" aria-hidden="true"><span class="own" style="${pos(w.own)}"></span>${w.r ? `<span class="win" style="${pos(w.r)}"></span>` : ""}${w.target ? `<span class="tgt" style="${pos(w.target)}"></span>` : ""}</div>`;
+      const val = w.r ? `${ab}${this._spRange(k, w.r)}` : w.none.length ? "No Shared Range" : "Not All At Once";
+      const sub = [w.mates ? esc(`${this._spPl(res.s)} ${ab}${this._spRange(k, w.own)}`) : "", w.target ? `${esc(`Your Target ${this._spRange(k, w.target)}`)}${w.outside ? ` <span class="neg">Outside</span>` : w.inside ? " ✓" : " (Partly Outside)"}` : ""].filter(Boolean).join(" · ");
+      return `<div class="fitwr"><span class="fitwk">${this._spKName(k)}</span><span class="fitwv${w.r ? "" : " none"}">${esc(val)}</span>${bar}${sub ? `<span class="fitws">${sub}</span>` : ""}</div>`;
+    };
+    return `<div class="fitwater" role="group" aria-label="Shared Water"><div class="sphead">${res.mates ? "Shared Water With Tankmates" : "What They Want"}</div>${keys.map(row).join("")}</div>`;
+  },
+  // the verdict card and the three groups
+  _fitResultHtml(t, res) {
+    const [ic, title] = this._fitHead(res);
+    const pills = FIT_LV.filter(([lv]) => res.n[lv] && lv !== res.verdict).map(([lv, i, name]) => `<span class="fitpill fit-${lv}">${i} ${res.n[lv]} ${name}</span>`).join("");
+    const groups = FIT_LV.map(([lv, i, name]) => {
+      const xs = res.items.filter((x) => x.lv === lv); if (!xs.length) return "";
+      return `<div class="fitgrp fit-${lv}" role="group" aria-label="${name}"><div class="sphead"><span aria-hidden="true">${i}</span> ${name}</div>${xs.map((x) => `<div class="fitln">${esc(this._fitLine(x, res))}</div>`).join("")}</div>`;
+    }).join("");
+    const what = `${res.count != null ? `${fmtCount(res.count)} ` : ""}${res.count === 1 ? res.s.n : this._spPl(res.s)} In ${t.name}`;
+    return `<div class="fitv fit-${res.verdict}" role="status"><div class="fitvh"><span class="fitvi" aria-hidden="true">${ic}</span><span><span class="fitvt">${esc(title)}</span><br><span class="muted small">${esc(what)}</span></span></div>${pills ? `<div class="fitpills">${pills}</div>` : ""}</div>${groups}${this._fitWaterHtml(res)}`;
+  },
+  // Which Of My Tanks Fits Best? (Siphon Pro in the app: a free phone gets the Pro sheet, never a dead button)
+  _fitAllHtml(f) {
+    const tanks = this._fitTanks(); if (tanks.length < 2) return "";
+    if (!this._pro()) return `<div class="fitall"><button type="button" class="primary alt fitallb" id="fitpro">⭐ Which Of My Tanks Fits Best? · Siphon Pro</button></div>`;
+    if (!f.all) return `<div class="fitall"><button type="button" class="primary alt fitallb" id="fitall" aria-expanded="false">🏆 Which Of My Tanks Fits Best?</button></div>`;
+    const ranked = this._sp().fitRank(tanks.map((t) => this._fitCtx(t)), { sp: f.sp, count: this._fitCount(f.n) });
+    const first = (r) => { const x = r.items.find((y) => y.lv === "bad") || r.items.find((y) => y.lv === "know"); return x ? this._fitLine(x, r) : "No conflicts found."; };
+    const P = this._spPl(this._sp().byId(f.sp));
+    const lead = ranked.length && ranked[0].res.verdict === "bad" ? `<div class="muted small">No tank is free of conflicts for ${esc(P)}. Fewest first.</div>` : "";
+    return `<div class="fitall"><button type="button" class="link small" id="fitall" aria-expanded="true">▾ Which Of My Tanks Fits Best?</button>${lead}<div class="fitrank" role="list">${ranked.map((x, i) => `<button type="button" role="listitem" class="fitrk fit-${x.res.verdict}${x.key === f.tank ? " on" : ""}" data-fittank="${esc(x.key)}" aria-current="${x.key === f.tank}"><span class="fitrn">${i + 1}</span><span class="fitrt"><b>${esc(x.name)}</b><span class="muted small">${esc(first(x.res))}</span></span><span class="fitpill fit-${x.res.verdict}">${x.res.verdict === "bad" ? `⚠️ ${x.res.n.bad}` : x.res.verdict === "know" ? `💡 ${x.res.n.know}` : "✅"}</span></button>`).join("")}</div></div>`;
+  },
+  _fitResHtml(f, t) {
+    const q = String(f.q || "").trim(); if (!q) return `<div class="muted small">Type a fish, shrimp or snail you're thinking of buying.</div>`;
+    const res = this._sp().search(q, 6, { w: this._spWater(t, undefined, undefined, []) || undefined });
+    if (!res.length) return `<div class="muted small">Nothing in the species guide matches “${esc(q)}”.</div>`;
+    return res.map((x) => `<button type="button" class="spopt" data-fitsp="${esc(x.id)}"><span><b>${esc(x.n)}</b>${x.via && x.via !== x.n && x.via !== x.sci ? ` <span class="muted small">(${esc(x.via)})</span>` : ""}<br><i>${esc(x.sci)}</i></span><span aria-hidden="true">›</span></button>`).join("");
+  },
+  // below the species: the check (redrawn alone as the count changes)
+  _fitOutHtml(f, t) {
+    const res = this._fitRun(t, f.sp, this._fitCount(f.n)); if (!res) return "";
+    return this._fitResultHtml(t, res) + this._fitAllHtml(f) + `<div class="muted small fitnote">From typical ranges in common care guides; individual fish vary, so use it as a guide. “About” marks values the guides agree on less.</div>`;
+  },
+  _fitHtml() {
+    const s = this._state, f = s.fit || {}, t = this._model().tanks.find((x) => x.uid === f.tank && !x.broken), S = this._sp();
+    const head = `<div class="overlay" id="ov"><div class="modal fitm" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">🛒 Will It Fit?</div><button class="x" id="close" aria-label="Close">✕</button></div>`;
+    if (!t || !S) return `${head}<div class="muted">That Tank Is Gone.</div></div></div>`;
+    const sp = f.sp ? S.byId(f.sp) : null, u = new Set((sp && sp.unc) || []), ab = (k) => (u.has(k) ? "About " : "");
+    const facts = sp ? [sp.sz ? `Grows To ${ab("sz")}${fmtNum(sp.sz)} In` : "", sp.tank ? `Needs ${ab("tank")}${fmtNum(sp.tank)}+ Gal` : "", +sp.school > 1 ? `Groups Of ${ab("school")}${sp.school}+` : "", { peaceful: "Peaceful", "semi-aggressive": "Semi-Aggressive", aggressive: "Aggressive" }[sp.temp] || "", sp.care ? `${sp.care} Care` : ""].filter(Boolean) : [];
+    const body = sp ? `<div class="fitpick"><span class="fitpn"><b>${esc(sp.n)}</b><br><i class="muted small">${esc(sp.sci || "")}</i><span class="fitfacts">${facts.map((x) => `<span class="fitfact">${esc(x)}</span>`).join("")}</span></span><button type="button" class="link" id="fitchg">Change</button></div>
+      <div class="fitcnt"><label for="fitn">How Many?</label><span class="fitstep"><button type="button" id="fitminus" aria-label="One Fewer">−</button><input id="fitn" inputmode="numeric" maxlength="5" value="${esc(f.n || "")}" placeholder="?"><button type="button" id="fitplus" aria-label="One More">+</button></span></div>
+      <div id="fitout">${this._fitOutHtml(f, t)}</div>`
+      : `<label class="lf">Search The Species Guide<input id="fitq" class="fitq" autocomplete="off" value="${esc(f.q || "")}" placeholder="e.g. Betta, Neon Tetra, Oscar"></label><div class="fitres" id="fitres">${this._fitResHtml(f, t)}</div>`;
+    return `${head}<div class="muted small fitfor">For <b>${esc(t.name)}</b>${t.planned ? " (Planned)" : ""} · Nothing is saved</div>${body}</div></div>`;
+  },
+  _fitBind() {
+    const s = this._state, r = this.shadowRoot;
+    // from the tank popup: an open Edit Entry asks first (as ✕ would); what's typed in Log Something comes back with the tank
+    r.getElementById("fitbtn")?.addEventListener("click", () => {
+      if (!s.open) return;
+      if (s.editLog || s.editing) { if (!this._backdropClose("x")) return; }
+      this._fitOpen(s.open, { back: this._fitFormVals() });
+    });
+    if (s.open && !s.modal) {
+      // Log Something (Added / Purchase): the check follows the name, count and category as they are typed
+      ["f_what", "f_count"].forEach((id) => r.getElementById(id)?.addEventListener("input", () => this._fitInline()));
+      r.getElementById("f_cat")?.addEventListener("change", () => this._fitInline());
+      this._fitInline();
+    }
+    if (s.modal !== "fit" || !s.fit) return;
+    const f = s.fit, t = this._model().tanks.find((x) => x.uid === f.tank && !x.broken); if (!t) return;
+    const q = r.getElementById("fitq"), box = r.getElementById("fitres");
+    const bindRes = () => r.querySelectorAll("[data-fitsp]").forEach((b) => b.addEventListener("click", () => {
+      const sp = this._sp().byId(b.dataset.fitsp); if (!sp) return;
+      f.sp = sp.id; f.q = ""; f.all = false;
+      if (this._fitCount(f.n) == null) f.n = String(+sp.school > 1 ? sp.school : 1);
+      this._skipIds = /^fit/; this._render();
+    }));
+    q?.addEventListener("input", () => { f.q = q.value; if (box) { box.innerHTML = this._fitResHtml(f, t); bindRes(); } });
+    bindRes();
+    const out = () => { const o = r.getElementById("fitout"); if (o) { o.innerHTML = this._fitOutHtml(f, t); bindOut(); } };
+    const bindOut = () => {
+      r.getElementById("fitpro")?.addEventListener("click", () => this._getPro("fit"));
+      r.getElementById("fitall")?.addEventListener("click", () => { f.all = !f.all; out(); try { r.getElementById("fitall").focus({ preventScroll: true }); } catch (e) { /* no focus */ } });
+      r.querySelectorAll("[data-fittank]").forEach((b) => b.addEventListener("click", () => {
+        const nt = this._model().tanks.find((x) => x.uid === b.dataset.fittank && !x.broken); if (!nt) { this._toast("⚠️ That Tank Is Gone"); return; }
+        if (nt.uid === f.tank) return;
+        f.tank = nt.uid; this._skipIds = /^fit/; this._render();
+        this._toast(`✅ Now Checking ${nt.name}`);
+      }));
+    };
+    bindOut();
+    const n = r.getElementById("fitn");
+    n?.addEventListener("input", () => { f.n = n.value; out(); });
+    const step = (d) => { const v = Math.max(1, Math.min(99999, (this._fitCount(f.n) || 0) + d)); f.n = String(v); if (n) n.value = f.n; out(); };
+    r.getElementById("fitminus")?.addEventListener("click", () => step(-1));
+    r.getElementById("fitplus")?.addEventListener("click", () => step(1));
+    r.getElementById("fitchg")?.addEventListener("click", () => { f.sp = null; f.all = false; this._skipIds = /^fit/; this._render(); const qq = this.shadowRoot.getElementById("fitq"); if (qq) { try { qq.focus({ preventScroll: true }); } catch (e) { /* no focus */ } } });
+  },
+  // Log Something's new name (Added, Purchase) when the guide knows it: [tank, species id, count] or null
+  _fitFormPick() {
+    const s = this._state, r = this.shadowRoot; if (!this._fitOn() || !s.open || s.modal || !["added", "expense"].includes(s.ev)) return null;
+    const t = this._model().tanks.find((x) => x.uid === s.open && !x.broken && !x.archived); if (!t) return null;
+    const what = r.getElementById("f_what"), sel = r.getElementById("f_what_sel");
+    if (!what || (sel && sel.value !== "__other__")) return null;
+    const name = String(what.value || "").trim(); if (name.length < 3) return null;
+    if (t.livestock.some((x) => !zeroRow(x) && nameKey(x.name) === nameKey(name))) return null; // more of what's already here
+    if (s.ev === "expense") { const c = r.getElementById("f_cat"); if (!c || !["Fish", "Shrimp", "Snails", "Inverts"].includes(c.value)) return null; }
+    const m = this._sp().match(name, { w: this._spWater(t, undefined, undefined, []) || undefined }); if (!m) return null;
+    return [t, m.id, this._fitCount((r.getElementById("f_count") || {}).value)];
+  },
+  // the inline check under the form: one line that never stands in the way of Log
+  _fitInline() {
+    const r = this.shadowRoot, box = r.getElementById("fitinline"); if (!box) return;
+    const p = this._fitFormPick(), res = p ? this._fitRun(p[0], p[1], p[2]) : null;
+    if (!res) { if (box.innerHTML) box.innerHTML = ""; box.className = "fitin"; box.dataset.sig = ""; return; }
+    const P = res.count === 1 ? res.s.n : this._spPl(res.s);
+    const say = res.verdict === "bad" ? `⚠️ ${P}: ${res.n.bad} conflict${res.n.bad === 1 ? "" : "s"} in this tank` : res.verdict === "know" ? `💡 ${P}: ${res.n.know} thing${res.n.know === 1 ? "" : "s"} worth knowing` : `✅ ${P}: no conflicts found`;
+    const html = `<span>${esc(say)}</span><button type="button" class="link small" id="fitopen">See Why</button>`;
+    if (box.dataset.sig !== html) {
+      box.innerHTML = html; box.dataset.sig = html; box.className = `fitin fit-${res.verdict}`;
+      r.getElementById("fitopen")?.addEventListener("click", () => this._fitFromForm());
+    }
+  },
+  // See Why: the full check; Log Something's typed values are kept for when it closes
+  _fitFromForm() {
+    const s = this._state, r = this.shadowRoot, p = this._fitFormPick(); if (!p) { this._fitInline(); return; }
+    this._fitOpen(p[0].uid, { sp: p[1], count: p[2], back: this._fitFormVals() });
+  },
+  // Log Something as typed (to put back when the check closes)
+  _fitFormVals() {
+    const s = this._state, vals = {};
+    this.shadowRoot.querySelectorAll("#ov input[id], #ov select[id]").forEach((x) => { if (/^(f_|fnote$|fdate$)/.test(x.id) && x.type !== "checkbox") vals[x.id] = x.value; });
+    return { ev: s.ev, whatSel: s.whatSel, vals };
   },
 });
 
