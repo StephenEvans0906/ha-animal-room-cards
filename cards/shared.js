@@ -2144,12 +2144,12 @@ ${FIT_CSS}
 `;
 
 // ---- photos: kept on this device in IndexedDB (database "siphon-photos", store "photos"), never synced ----
-// Keys: tank:<tankId>, row:<tankId>:<rowId>, plant:<tankId>:<plantId>. Several photos per key, newest first, 12 at most.
+// Keys: tank:<tankId>, row:<tankId>:<rowId>, plant:<tankId>:<plantId>; Reptiles: animal:<animalId>, entry:<log entry id>. Several photos per key, newest first, 12 at most.
 const PHOTOS = (() => {
   const MAX_PER_KEY = 12, MAX_SIDE = 1280, QUALITY = 0.8, DB = "siphon-photos", STORE = "photos";
   const seg = (v) => String(v == null ? "" : v).replace(/:/g, "_");
   const tankKey = (t) => `tank:${seg(t)}`, rowKey = (t, r) => `row:${seg(t)}:${seg(r)}`, plantKey = (t, p) => `plant:${seg(t)}:${seg(p)}`;
-  const validKey = (k) => typeof k === "string" && /^(tank:[^:]+|row:[^:]+:[^:]+|plant:[^:]+:[^:]+)$/.test(k);
+  const validKey = (k) => typeof k === "string" && /^(tank:[^:]+|row:[^:]+:[^:]+|plant:[^:]+:[^:]+|animal:[^:]+|entry:[^:]+)$/.test(k); // (animal: / entry: are the Reptile card's)
   // the only photo data accepted anywhere (taken here, from a backup, or read back from storage): a base64 image data: URL.
   // Anything else (a backup can carry any text) is refused, so nothing but an image can reach a src attribute.
   const DATA_RE = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
