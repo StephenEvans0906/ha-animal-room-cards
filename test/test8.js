@@ -103,7 +103,7 @@ async function run() {
   for (const [name, root, expectedBtns] of [
     ["Reptiles", r, ["🧾 Purchase", "💵 Sale", "🔍", "➕ Animal"]],
     ["Fish", f, ["🧾 Purchase", "💵 Sale", "🔍", "➕ Tank"]],
-    ["Isopods", iso, ["🧾 Purchase", "💵 Sale", "💧 Tend All", "🌱 Species"]],
+    ["Isopods", iso, ["🧾 Purchase", "💵 Sale", "💧 Tend All", "🌱 Species", "🔍"]],
   ]) {
     const btns = [...root.querySelectorAll(".hbtns button")].map(txt);
     assert.deepStrictEqual(btns, expectedBtns, `${name} header buttons mismatch`);

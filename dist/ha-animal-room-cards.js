@@ -10280,7 +10280,10 @@ class IsopodRoomCard extends RoomCardBase {
   }
   // delete and Undo: the entry goes, then the bin is put back as its log now says (dates, tended check, problem, count)
   async _removeItem(eid, it) {
+    const pk = eid === I_LOG ? this._entryKey(parse(it.description)) : "";
     const res = await super._removeItem(eid, it);
+    const P = window.ARC.photos;
+    if (pk && P.available()) { try { const l = await P.list(pk); if (l.length) { await P.removeMany(l.map((x) => x.id)); res.note = `${res.note || ""} · ${l.length === 1 ? "Its Photo" : `Its ${l.length} Photos`} Deleted Too`; } } catch (e) { res.note = `${res.note || ""} · ⚠️ Its Photos Stayed On This Device`; } }
     const d = parse(it.description);
     if (eid !== I_LOG || d.type !== "event" || !d.species || !(DATE_EV[d.event] || PROB_EV.includes(d.event) || CNT_EV.includes(d.event))) return res;
     try {
@@ -10291,6 +10294,174 @@ class IsopodRoomCard extends RoomCardBase {
       else if (f.changed) res.kept = f.now != null ? `${d.species} Count Now ${fmtCount(f.now)}` : `${d.species} Put Back`;
     } catch (e) { res.kept = `⚠️ ${d.species} Not Put Back: ${e.message || e}`; }
     return res;
+  }
+
+  // ---------- photos (Phase I7): kept on this device (ARC.photos, IndexedDB), never synced. Keys use the bin's id, so a rename
+  // keeps them: a bin is tank:iso-<bin id>, an entry row:iso-<bin id>:<entry id> (shapes the shared store accepts). Deleting
+  // an entry deletes its photos. (The methods below are copied from the Reptile card, which copied them from the Fish card.)
+  _binKey(b) { const id = b && (b._d || parse(b.description)).id; return id ? `tank:iso-${String(id).replace(/:/g, "_")}` : ""; }
+  _entryKey(d) { const b = d && d.species ? this._items(I_BINS).find((x) => x.summary === d.species) : null, id = b && parse(b.description).id; return id && d.id ? `row:iso-${String(id).replace(/:/g, "_")}:${String(d.id).replace(/:/g, "_")}` : ""; }
+  // a bin without an id yet gets one before its first photo (older bins)
+  async _binPhoto(b) {
+    let key = this._binKey(b);
+    if (!key) {
+      const cur = parse((this._items(I_BINS).find((x) => x.uid === b.uid) || {}).description), id = binId(b.summary);
+      try { await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify({ ...cur, id }) }); } catch (e) { this._toast(`⚠️ Couldn't Save The Photo: ${e.message || e}`); return; }
+      key = `tank:iso-${id}`;
+    }
+    this._phPick(key);
+  }
+  _phBtn(key, label, text = "📷") { return window.ARC.photos.available() ? `<button class="phbtn" data-photo="${esc(key)}" aria-label="Add Photo: ${esc(label)}">${text}</button>` : ""; }
+  // label: what the photo is of (for "View Photos: <label>")
+  _phThumb(key, cls = "", label = "") { return window.ARC.photos.available() ? `<span class="phthumb ${cls}" data-thumb="${esc(key)}" data-label="${esc(label)}"></span>` : ""; }
+  _phBind() {
+    if (this._phBound) return;
+    this._phBound = true;
+    this.shadowRoot.addEventListener("click", (e) => {
+      const b = e.target.closest && e.target.closest(".phbtn[data-photo]");
+      if (b) { e.preventDefault(); this._phPick(b.dataset.photo); return; }
+      const th = e.target.closest && e.target.closest("[data-thumb]");
+      if (th && th.querySelector("img")) { e.preventDefault(); this._phOpen(th.dataset.thumb, th); }
+    });
+    this.shadowRoot.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const th = e.target.closest && e.target.closest("[data-thumb]");
+      if (th && th.querySelector("img")) { e.preventDefault(); this._phOpen(th.dataset.thumb, th); }
+    });
+  }
+  // fill the thumbnails in the page (called after each render)
+  _phFill() {
+    const P = window.ARC.photos;
+    if (!P.available()) return;
+    if (this._phRev !== P.rev) { this._phNewest = Object.create(null); this._phRev = P.rev; } // a backup restore added photos
+    this._phNewest = this._phNewest || Object.create(null);
+    const els = [...this.shadowRoot.querySelectorAll("[data-thumb]")];
+    const paint = (el, d) => {
+      if (!el.isConnected) return;
+      const banner = el.classList.contains("phbanner");
+      const ok = d && P.validData(d.data);
+      el.innerHTML = ok ? `<img src="${esc(d.data)}" alt="${banner ? "Bin Photo" : "Photo"}" loading="lazy">` : "";
+      if (ok) { el.setAttribute("role", "button"); el.setAttribute("tabindex", "0"); el.setAttribute("aria-label", el.dataset.label ? `View Photos: ${el.dataset.label}` : "View Photos"); } else { el.removeAttribute("role"); el.removeAttribute("tabindex"); el.removeAttribute("aria-label"); }
+      d = ok ? d : null;
+      if (banner) el.hidden = !d;
+    };
+    const need = new Set();
+    els.forEach((el) => { const k = el.dataset.thumb; if (k in this._phNewest) paint(el, this._phNewest[k]); else if (el.classList.contains("phbanner")) el.hidden = true; if (!(k in this._phNewest)) need.add(k); });
+    need.forEach((k) => {
+      const L = this._phLoading = this._phLoading || new Set();
+      if (L.has(k)) return;
+      L.add(k);
+      P.list(k).then((l) => { this._phNewest[k] = l[0] || null; }, () => { this._phNewest[k] = null; })
+        .then(() => { this._phLoading.delete(k); this.shadowRoot.querySelectorAll("[data-thumb]").forEach((el) => { if (el.dataset.thumb === k) paint(el, this._phNewest[k]); }); });
+    });
+  }
+  _phPick(key) {
+    const P = window.ARC.photos;
+    if (!P.available()) { this._toast("⚠️ Couldn't Save The Photo: This Browser Can't Keep Photos"); return; }
+    const inp = document.createElement("input");
+    inp.type = "file"; inp.accept = "image/*"; inp.style.display = "none";
+    const done = () => inp.remove();
+    inp.addEventListener("change", () => { const f = inp.files && inp.files[0]; done(); if (f) this._phSave(key, f); });
+    inp.addEventListener("cancel", done);
+    document.body.appendChild(inp);
+    inp.click();
+  }
+  async _phSave(key, file) {
+    const P = window.ARC.photos;
+    try {
+      const data = await P.resize(file);
+      try { await P.add(key, data); }
+      catch (e) {
+        if (!e || e.code !== "full") throw e;
+        let ok = false; try { ok = window.confirm(`This has ${e.have || P.MAX_PER_KEY} photos already. Remove the oldest to make room?`); } catch (e2) { ok = false; }
+        if (!ok) { this._toast("⚠️ Photo Not Saved: Nothing Was Removed"); return; }
+        await P.add(key, data, { dropOldest: true });
+      }
+      this._toast("✅ Photo Saved");
+      await this._phRefresh(key);
+    } catch (e) { this._toast(`⚠️ Couldn't Save The Photo: ${(e && e.message) || e}`); }
+  }
+  // reload one key's newest photo and repaint (and the viewer, if it's showing this key)
+  async _phRefresh(key) {
+    this._phNewest = this._phNewest || Object.create(null);
+    delete this._phNewest[key];
+    if (this._pv && this._pv.key === key) { try { this._pv.list = await window.ARC.photos.list(key); } catch (e) { this._pv.list = []; } this._pv.i = Math.min(this._pv.i, Math.max(0, this._pv.list.length - 1)); this._pv.del = false; this._phViewer(); }
+    this._phFill();
+  }
+  async _phOpen(key, from) {
+    try {
+      const list = await window.ARC.photos.list(key);
+      if (!list.length) return;
+      this._pv = { key, list, i: 0, del: false, focus: true, from: from || null };
+      this._phViewer();
+    } catch (e) { this._toast(`⚠️ Couldn't Open The Photos: ${(e && e.message) || e}`); }
+  }
+  // closes the viewer; focus goes back to the photo that opened it (or another thumbnail of that key, after a redraw)
+  _phClose() {
+    const v = this._pv;
+    this._pv = null; if (this._pvEl) { this._pvEl.remove(); this._pvEl = null; }
+    if (!v) return;
+    const back = (v.from && v.from.isConnected && v.from.querySelector("img")) ? v.from
+      : [...this.shadowRoot.querySelectorAll("[data-thumb]")].find((x) => x.dataset.thumb === v.key && x.querySelector("img"));
+    try { if (back) back.focus(); } catch (e) { /* not focusable */ }
+  }
+  // the full-screen viewer: lives outside the page markup so a re-render doesn't lose it
+  _phViewer() {
+    const v = this._pv;
+    if (!v) { if (this._pvEl) { this._pvEl.remove(); this._pvEl = null; } return; }
+    if (!v.list.length) { this._phClose(); return; }
+    let el = this._pvEl;
+    if (!el) {
+      el = this._pvEl = document.createElement("div");
+      el.id = "phv"; el.className = "phv"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Photo Viewer"); el.tabIndex = -1;
+      let x0 = null;
+      el.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+      el.addEventListener("touchend", (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) this._phStep(dx < 0 ? 1 : -1); });
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); this._phClose(); }
+        else if (e.key === "ArrowRight") this._phStep(1);
+        else if (e.key === "ArrowLeft") this._phStep(-1);
+        else if (e.key === "Tab") { // focus stays in the viewer
+          const bs = [...el.querySelectorAll("button:not([disabled])")]; if (!bs.length) return;
+          const i = bs.indexOf(this.shadowRoot.activeElement);
+          e.preventDefault(); bs[(i < 0 ? (e.shiftKey ? bs.length - 1 : 0) : (i + (e.shiftKey ? -1 : 1) + bs.length) % bs.length)].focus();
+        }
+      });
+      el.addEventListener("click", (e) => {
+        const b = e.target.closest && e.target.closest("[data-pv]");
+        e.stopPropagation();
+        if (!b) return;
+        const a = b.dataset.pv;
+        if (a === "close") this._phClose();
+        else if (a === "prev") this._phStep(-1);
+        else if (a === "next") this._phStep(1);
+        else if (a === "del") this._phDelete();
+      });
+    }
+    const cur = v.list[v.i], n = v.list.length;
+    // the button that had focus (redrawing replaces it): focus goes back to the same one, so Escape and the keys keep working
+    const act = this.shadowRoot.activeElement, had = act && el.contains(act) ? (act.dataset && act.dataset.pv) || "box" : null;
+    const d = new Date(+cur.at), when = isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    el.innerHTML = `<div class="pvbar"><span>${v.i + 1} / ${n}${when ? ` · ${esc(when)}` : ""}</span><button data-pv="close" aria-label="Close">✕</button></div>
+      <div class="pvimg">${window.ARC.photos.validData(cur.data) ? `<img src="${esc(cur.data)}" alt="Photo ${v.i + 1} Of ${n}">` : ""}</div>
+      <div class="pvbar"><button data-pv="prev" aria-label="Previous Photo" ${n < 2 ? "disabled" : ""}>‹</button><button data-pv="del" class="${v.del ? "danger" : ""}">${v.del ? "Tap Again To Delete" : "🗑️ Delete"}</button><button data-pv="next" aria-label="Next Photo" ${n < 2 ? "disabled" : ""}>›</button></div>`;
+    if (el.parentNode !== this.shadowRoot) this.shadowRoot.appendChild(el);
+    if (v.focus) { v.focus = false; el.focus(); }
+    else if (had) { const b = had === "box" ? null : el.querySelector(`[data-pv="${had}"]:not([disabled])`); (b || el).focus(); }
+  }
+  _phStep(d) { const v = this._pv; if (!v || v.list.length < 2) return; v.i = (v.i + d + v.list.length) % v.list.length; v.del = false; this._phViewer(); }
+  async _phDelete() {
+    const v = this._pv; if (!v) return;
+    if (!v.del) { v.del = true; this._phViewer(); clearTimeout(this._phDelT); this._phDelT = setTimeout(() => { if (this._pv === v && v.del) { v.del = false; this._phViewer(); } }, 4000); return; }
+    if (v.busy) return; // a quick second tap while the first is deleting
+    v.busy = true;
+    const cur = v.list[v.i];
+    try { await window.ARC.photos.remove(cur.id); this._toast("✅ Photo Deleted"); }
+    catch (e) { v.busy = false; v.del = false; this._phViewer(); this._toast(`⚠️ Couldn't Delete The Photo: ${(e && e.message) || e}`); return; }
+    v.busy = false;
+    v.list.splice(v.i, 1); v.i = Math.min(v.i, v.list.length - 1); v.del = false;
+    await this._phRefresh(v.key);
+    this._phViewer();
   }
 
   // ---------- guards (as on the Fish card) ----------
@@ -10341,6 +10512,14 @@ class IsopodRoomCard extends RoomCardBase {
   }
   _toastUndo(message, eid, id, more) { this._lastUndo = { m: message, eid, id, more, at: Date.now() }; super._toastUndo(message, eid, id, more); }
   _undo(...a) { this._lastTap = null; this._lastUndo = null; return super._undo(...a); }
+  // an entry of a bin with an id gets 📷 (and its photo) beside ✏️ / ✕
+  _lineBtns(eid, l, conf) {
+    const html = super._lineBtns(eid, l, conf);
+    if (eid !== I_LOG || !window.ARC.photos.available()) return html;
+    const d = l._d || parse(l.description), pk = d.type === "event" ? this._entryKey(d) : "";
+    const label = `${d.event || "Entry"} ${prettyIn(d.date) || ""}`.trim();
+    return pk ? html.replace('<span class="lbtns">', `<span class="lbtns">${this._phThumb(pk, "", label)}${this._phBtn(pk, label)}`) : html;
+  }
   _logList(eid, logs, opts) { return logs.length ? super._logList(eid, logs, opts) : `<div class="muted">Nothing Logged Yet</div>`; }
   // a quick log disables the popup's buttons in place (no whole redraw before the save)
   _busyMark() {
@@ -10386,14 +10565,26 @@ class IsopodRoomCard extends RoomCardBase {
   // ✕ on Edit Bin or Edit Entry goes back to the popup it was opened from
   _closeTo() {
     const s = this._state;
-    if (s.editLog && ((s.open && !s.modal) || s.modal === "money")) { s.editLog = null; this._render(); return true; }
+    if (s.editLog && ((s.open && !s.modal) || s.modal === "money" || s.modal === "search")) { s.editLog = null; this._render(); return true; }
+    // a bin opened from a search result goes back to the search, the words kept
+    if (s.fromSearch && s.open && !s.editing && !s.editLog) { Object.assign(s, { open: null, modal: "search", fromSearch: false, confirmDel: null }); this._render(); return true; }
     if (s.editing && !s.modal) { s.editing = null; this._render(); return true; }
     return false;
   }
   _viewKey() { const s = this._state; return [s.open, s.modal, s.editing].map((x) => x || "").join("|"); }
 
   // ---------- parsed model (JSON events first, regex fallback for legacy entries) ----------
+  // cached between renders while the lists and the day are the same (the arrays are new whenever data arrives)
   _model() {
+    // (keyed on what the lists hold, not only on the arrays: a list changed in place still draws fresh)
+    const sig = (eid) => (this._data && this._data[eid] || []).map((x) => (x ? `${x.uid}\u0001${x.summary}\u0001${x.status}\u0001${x.description}` : "")).join("\u0002");
+    const k = [sig(I_BINS), sig(I_LOG), todayStr()], c = this._mc;
+    if (c && c.k.every((x, i) => x === k[i])) return c.v;
+    const v = this._modelBuild();
+    this._mc = { k, v };
+    return v;
+  }
+  _modelBuild() {
     const yr = todayStr().slice(0, 4);
     const bins = this._items(I_BINS).filter((b) => b && typeof b === "object").map((b) => ({ ...b, summary: String(b.summary ?? ""), _d: parse(b.description) })).sort((a, b) => a.summary.localeCompare(b.summary));
     const parsed = this._items(I_LOG).filter((l) => l && typeof l === "object").map((l, idx) => { try { return this._parseLog(l, idx, yr); } catch (e) { return { item: { ...l, _idx: idx }, kind: "legacy", date: "", sortKey: idx }; } });
@@ -10766,6 +10957,38 @@ class IsopodRoomCard extends RoomCardBase {
     }
     return out;
   }
+  // the colony's size over time, from its counts (a Count Update sets it; sales, trades, losses and counted purchases after it
+  // move it): a small line chart once there are two numbers
+  _growthHtml(b) {
+    const ents = IsoLogic.ents(this._items(I_LOG), b.summary), pts = [];
+    let c = null;
+    for (const x of ents) {
+      if (c == null && x.d.event !== "Count Update") continue;
+      c = IsoLogic.step(c || { n: null, text: "" }, x.d);
+      if (c.n != null && x.d.date) { if (pts.length && pts[pts.length - 1][0] === x.d.date) pts[pts.length - 1][1] = c.n; else pts.push([x.d.date, c.n]); }
+    }
+    if (pts.length < 2) return "";
+    const W = 300, H = 70, t0 = dnum(pts[0][0]), t1 = Math.max(dnum(pts[pts.length - 1][0]), t0 + 1), hi = Math.max(...pts.map((p) => p[1]), 1);
+    const xy = pts.map(([d, n]) => `${Math.round(((dnum(d) - t0) / (t1 - t0)) * (W - 8)) + 4},${Math.round(H - 4 - (n / hi) * (H - 12))}`).join(" ");
+    return `${this._sect("Colony Size", { sub: `${fmtCount(pts[0][1])} → ${fmtCount(pts[pts.length - 1][1])} Since ${prettyIn(pts[0][0])}` })}
+      <svg class="grow" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Colony Size From ${fmtCount(pts[0][1])} To ${fmtCount(pts[pts.length - 1][1])}"><polyline points="${xy}" fill="none" stroke="var(--w-leaf)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+  }
+  // 🔍 Search: bins (name, notes, care name) and log entries (text, note, what, buyer), case and accents ignored
+  _searchHtml() {
+    const s = this._state, q = String(s.sq || "").trim(), fold = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const f = fold(q), m = this._model();
+    let body = `<div class="muted">Bins, Log Entries And Notes</div>`;
+    if (f) {
+      const bins = m.bins.filter((b) => [b.summary, b._d.notes, b._d.care && b._d.care.name].some((x) => fold(x).includes(f))).slice(0, 50);
+      const logs = m.parsed.filter((p) => p.kind !== "week" && p.kind !== "week-legacy" && [p.item.summary, p.note, p.what, p.buyer].some((x) => fold(x).includes(f)))
+        .sort((x, y) => (y.sortKey || 0) - (x.sortKey || 0)).slice(0, 50).map((p) => p.item);
+      body = (bins.length ? `${this._sect(`Bins (${bins.length})`)}${bins.map((b) => `<button class="srow" data-open="${esc(b.summary)}"><b>${esc(b.summary)}</b>${b._d.archived ? ` <span class="muted small">Archived</span>` : ""}${countText(b._d) ? `<span class="muted small"> · ${esc(countText(b._d))}</span>` : ""}</button>`).join("")}` : "")
+        + (logs.length ? `${this._sect(`Log (${logs.length})`)}${this._logList(I_LOG, logs)}` : "")
+        + (!bins.length && !logs.length ? `<div class="muted">Nothing Found For “${esc(q)}”</div>` : "");
+    }
+    return `<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">🔍 Search</div><button class="x" id="close" aria-label="Close">✕</button></div>
+      <input id="sq" type="search" placeholder="Search" value="${esc(s.sq || "")}" autocomplete="off">${body}</div></div>`;
+  }
   // a counted bin whose last Count Update (or its Added day) is over 90 days ago
   _noCount90(b) {
     if (binCount(b._d).n == null) return false;
@@ -10908,7 +11131,7 @@ class IsopodRoomCard extends RoomCardBase {
     const diff = researching ? "⏳ Researching Care…" : care.error ? "⚠️ Research Failed" : esc(care.looks || String(care.difficulty || "").split(/[;,.]/)[0]);
     return `<button class="tile ${ok ? "done" : "due"}" data-open="${esc(b.summary)}">
       <div class="temoji">${cute(b.summary)}</div>
-      <div class="tname">${esc(b.summary)}</div>
+      <div class="tname">${this._binKey(b) ? this._phThumb(this._binKey(b), "tthumb", b.summary) : ""}${esc(b.summary)}</div>
       ${this._show("status") ? `<div class="tstat">${isNew ? "🌱 New" : ok ? "🌿 Tended" : "🕯️ Needs Tending"}</div>` : ""}
       ${this._show("care") ? `<div class="tsub">${diff}</div>` : ""}
       ${flags ? `<div class="tsub">${flags}</div>` : ""}
@@ -10962,6 +11185,8 @@ class IsopodRoomCard extends RoomCardBase {
       modal = this._purchaseModalHtml(buyCfg);
     } else if (s.modal === "sale") {
       modal = this._saleModalHtml(saleCfg);
+    } else if (s.modal === "search") {
+      modal = this._searchHtml();
     } else if (s.modal === "money") {
       modal = this._moneyModalHtml({
         logEid: I_LOG,
@@ -11009,17 +11234,18 @@ class IsopodRoomCard extends RoomCardBase {
         <div class="muted">${esc(care.difficulty)}</div>
         ${CARE.map(([k, i, t]) => care[k] ? `<div class="care"><div class="ct">${i} ${t}</div><div>${esc(care[k])}</div></div>` : "").join("")}
         <div class="muted small">Confidence: ${esc(care.confidence)}<br>Sources: ${esc(Array.isArray(care.sources) ? care.sources.join(", ") : care.sources)}${d.researched ? ` · Researched ${esc(d.researched)}` : ""}</div>`;
-      const blocksHtml = `${this._weeksHtml(b, weeks)}${this._sect("Care Card")}${careHtml}`;
+      const bk = this._binKey(b);
+      const blocksHtml = `${bk ? this._phThumb(bk, "phbanner", name) : ""}${this._growthHtml(b)}${this._weeksHtml(b, weeks)}${this._sect("Care Card")}${careHtml}`;
       const logFormHtml = `<select id="ev">${evOpts.map((e) => `<option value="${esc(e)}" ${e === ev ? "selected" : ""}>${esc(e)}</option>`).join("")}</select>
         ${qp ? `<input id="qty" inputmode="numeric" placeholder="${esc(qp)}">` : ""}
         <input id="fnote" placeholder="${esc(np)}">
         <input id="fdate" type="date" value="${todayStr()}">
         <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log</button>`;
-      const recent = parsed
-        .filter((p) => p.kind !== "week" && p.kind !== "week-legacy" && (p.kind === "event" ? p.species === name : (p.item.summary || "").includes(` · ${name} · `)))
-        .sort((x, y) => (y.sortKey || 0) - (x.sortKey || 0) || y.item._idx - x.item._idx)
-        .slice(0, 12)
-        .map((p) => p.item);
+      const recentAll = parsed
+        .filter((p) => p.kind !== "week" && p.kind !== "week-legacy" && (p.kind === "event" ? p.species === name : String(p.item.summary || "").includes(` · ${name} · `) || String(p.item.summary || "").endsWith(` · ${name}`)))
+        .sort((x, y) => (y.sortKey || 0) - (x.sortKey || 0) || y.item._idx - x.item._idx);
+      const nRecent = Math.max(12, +s.recentN || 12);
+      const recent = recentAll.slice(0, nRecent).map((p) => p.item);
       const detailRows = [
         ["Added", d.added],
         ["Researched", d.researched],
@@ -11035,13 +11261,13 @@ class IsopodRoomCard extends RoomCardBase {
         statusHtml,
         blocksHtml,
         logFormHtml,
-        recentHtml: this._logList(I_LOG, recent, [` · ${name}`]),
+        recentHtml: this._logList(I_LOG, recent, [` · ${name}`]) + this._moreHtml("recentmore", nRecent, recentAll.length).replace("Showing the newest", "Showing The Newest").replace(/ of (\d)/, " Of $1"),
         detailsTitle: "Details & Notes",
         detailsHtml,
         footerHtml: this._itemFooterHtml({
           archived: Boolean(d.archived),
           confirmKey: name,
-          extraHtml: `<button class="link" id="rr" ${s.researching ? "disabled" : ""}>${s.researching === name ? "⏳ Researching…" : "🔄 Research"}</button>`,
+          extraHtml: `${window.ARC.photos.available() ? `<button class="link" id="binphoto" aria-label="Add Photo: ${esc(name)}">📷 Photo</button>` : ""}<button class="link" id="rr" ${s.researching ? "disabled" : ""}>${s.researching === name ? "⏳ Researching…" : "🔄 Research"}</button>`,
         }),
       });
     } catch (e) {
@@ -11054,7 +11280,7 @@ class IsopodRoomCard extends RoomCardBase {
         titleHtml: esc(this._lbl("title", (this._config && this._config.title) || "🌙 Jennie's Isopod Grove 🍄")),
         summary,
         subDef: `Mondays: mist + feed.${lastWk}`,
-        extraBtn: `<button class="primary alt" id="tendall" ${s.tendingAll ? "disabled" : ""}>${esc(this._lbl("tendall", "💧 Tend All"))}</button><button class="primary alt" id="addbtn">${esc(this._lbl("add", "🌱 Species"))}</button>`,
+        extraBtn: `<button class="primary alt" id="tendall" ${s.tendingAll ? "disabled" : ""}>${esc(this._lbl("tendall", "💧 Tend All"))}</button><button class="primary alt" id="addbtn">${esc(this._lbl("add", "🌱 Species"))}</button><button class="primary alt" id="searchbtn" aria-label="Search">🔍</button>`,
       })}
       ${this._askHtml("Log Or Ask Anything…")}
       ${this._sections([
@@ -11066,6 +11292,7 @@ class IsopodRoomCard extends RoomCardBase {
     </ha-card>${modal}`;
     this._restore(snap);
     this._edPut();
+    this._phBind(); this._phFill();
     this._bind(b, buyCfg, saleCfg);
   }
 
@@ -11075,13 +11302,15 @@ class IsopodRoomCard extends RoomCardBase {
     this._bindPurchase(buyCfg);
     this._bindSale(saleCfg);
     r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => {
-      Object.assign(s, { open: el.dataset.open, modal: null, ev: EVENTS[0], confirmDel: null, editing: null, confirmArch: null, editLog: null });
+      Object.assign(s, { open: el.dataset.open, modal: null, ev: EVENTS[0], confirmDel: null, editing: null, confirmArch: null, editLog: null, recentN: 12, fromSearch: s.modal === "search" });
       this._render();
     }));
     r.getElementById("moneypref")?.addEventListener("change", (e) => this._setMoneyPref(e.target.value));
     r.getElementById("tendall")?.addEventListener("click", this._once("tendall", () => this._tendAll()));
     // Edit Entry: another event shows that event's boxes (drawn again; the boxes both have keep what was typed)
     r.getElementById("le_event")?.addEventListener("change", (e) => { s.leEv = { uid: s.editLog, v: e.target.value }; this._render(); });
+    r.getElementById("searchbtn")?.addEventListener("click", () => { Object.assign(s, { modal: "search", open: null, editing: null, editLog: null, confirmDel: null }); this._render(); setTimeout(() => r.getElementById("sq")?.focus(), 30); });
+    r.getElementById("sq")?.addEventListener("input", (e) => { s.sq = e.target.value; this._render(); });
     r.getElementById("addbtn")?.addEventListener("click", () => {
       Object.assign(s, { modal: "add", open: null, editing: null, editLog: null });
       this._render();
@@ -11094,6 +11323,8 @@ class IsopodRoomCard extends RoomCardBase {
     r.getElementById("edcancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; s.editing = null; s.edBase = null; this._render(); });
     r.getElementById("edsave")?.addEventListener("click", () => this._saveBin(b));
     r.getElementById("archbtn")?.addEventListener("click", () => this._archiveBin(b));
+    r.getElementById("recentmore")?.addEventListener("click", () => { s.recentN = Math.max(12, +s.recentN || 12) + 12; this._render(); });
+    r.getElementById("binphoto")?.addEventListener("click", () => this._binPhoto(b));
     r.getElementById("rr")?.addEventListener("click", this._once("rr", () => this._research(b.summary)));
     r.getElementById("binsold")?.addEventListener("click", () => {
       Object.assign(s, { modal: "sale", open: null, saleType: "Sold", saleFor: b.summary, saleCat: "Isopods", confirmDel: null, editing: null, editLog: null });
@@ -11168,6 +11399,24 @@ IsopodRoomCard.countParse = countParse;
 IsopodRoomCard.IsoLogic = IsoLogic;
 /* ---- parts I_THEME doesn't cover, in its own colors (I_THEME itself stays as it is) ---- */
 const I_EXTRA = `
+.tthumb { pointer-events: none; }
+.grow { width: 100%; height: 70px; display: block; margin: 4px 0 2px; }
+.srow { display: block; width: 100%; text-align: left; margin: 0 0 6px; padding: 10px 12px; border-radius: 12px; border: 1px solid #4b5f40; background: #2e3b29; color: var(--w-parch); font: inherit; cursor: pointer; min-height: 44px; }
+#sq { width: 100%; margin-bottom: 8px; box-sizing: border-box; }
+.phbanner { flex: 1 1 100%; max-height: 180px; overflow: hidden; border-radius: 12px; cursor: pointer; }
+.phbanner[hidden] { display: none; }
+.phbanner img { width: 100%; max-height: 180px; object-fit: cover; display: block; }
+.phbtn { min-width: 36px; min-height: 36px; border: 1px solid var(--divider-color); border-radius: 18px; background: var(--secondary-background-color); color: var(--primary-text-color); font: inherit; cursor: pointer; padding: 0 10px; }
+.phthumb:empty { display: none; }
+.phthumb:not(.phbanner) { display: inline-block; width: 28px; height: 28px; border-radius: 50%; overflow: hidden; vertical-align: middle; margin-right: 6px; cursor: pointer; }
+.phthumb:not(.phbanner) img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.phv { position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,.92); color: #fff; display: flex; flex-direction: column; outline: none; box-sizing: border-box; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+.phv .pvbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; }
+.phv .pvbar button { min-width: 44px; min-height: 44px; border: 1px solid rgba(255,255,255,.4); border-radius: 22px; background: transparent; color: #fff; font: inherit; font-size: 1.1em; cursor: pointer; padding: 0 14px; }
+.phv .pvbar button.danger { background: #b3261e; border-color: #b3261e; }
+.phv .pvbar button:disabled { opacity: .3; }
+.phv .pvimg { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.phv .pvimg img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .segb.on, .mchip.on { background: var(--w-gold); border-color: var(--w-gold); color: #161f14; }
 .quick .qb { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2; overflow-wrap: break-word; }
 `;

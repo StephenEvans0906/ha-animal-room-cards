@@ -1,6 +1,6 @@
 # Playbook: bring the Reptile and Isopod HA pages up to Siphon's level
 
-**Now on:** Reptile: done (R0–R10, 2026-12-23) · Isopod: Phase I7
+**Now on:** Reptile: done (R0–R10, 2026-12-23) · Isopod: Phase I8
 
 **Scope: everything, unattended.** Stephen asked for the full job, run in the background with no input from him:
 every item below is done, in order, to the end. Nothing here waits for him. Where a choice is needed, the playbook gives
@@ -271,10 +271,10 @@ Existing isopod tests that must stay green: test3, test8, test16, test108.
 - [x] Weekly history grid keeps working from the log, not only the status flag.
 
 ### Phase I7: find, look back, photos
-- [ ] 🔍 Search over bins and log, with edit/delete from results (mind the header grid).
-- [ ] "Show More" on recent entries; colony growth chart from Counts.
-- [ ] Bin photo + tile thumbnail + photos on entries (needs bin ids from I3).
-- [ ] Cache the model between renders.
+- [x] 🔍 Search over bins and log, with edit/delete from results (mind the header grid).
+- [x] "Show More" on recent entries; colony growth chart from Counts.
+- [x] Bin photo + tile thumbnail + photos on entries (needs bin ids from I3).
+- [x] Cache the model between renders.
 
 ### Phase I8: new lists and logs
 Same defaults as R9: new lists `todo.isopod_<name>`, sections hidden until used, new log types added to `isopod_log`.
