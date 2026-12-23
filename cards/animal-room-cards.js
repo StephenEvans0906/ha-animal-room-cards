@@ -852,7 +852,7 @@ class FishRoomCard extends RoomCardBase {
   // A widget row that opens a tank (the app): that tank's popup, on the water test form for a test row.
   widgetOpen(tankId, form) {
     const t = this._model().tanks.find((x) => x.id === tankId && !x.archived); if (!t) return false;
-    const s = this._state; s.modal = null; s.open = t.uid;
+    const s = this._state; s.modal = null; s.open = t.uid; s.sharing = null;
     if (form === "test") { s.ev = "test"; s.whatSel = null; this._skipIds = F_NEW_EV; }
     this._render(); return true;
   }
@@ -1548,11 +1548,12 @@ class FishRoomCard extends RoomCardBase {
     const s = this._state;
     if (s.editLog && ((s.open && !s.modal) || s.modal === "money" || s.modal === "search")) { s.editLog = null; this._render(); return true; }
     if (s.editing && !s.modal) { s.editing = null; this._render(); return true; }
+    if (s.sharing && s.sharing === s.open && !s.modal) { s.sharing = null; this._render(); return true; } // Share Tank: back to its tank
     // a popup opened from a search result goes back to the search, the query kept
     if (s.fromSearch && (s.open || s.modal === "money")) { Object.assign(s, { open: null, modal: "search", fromSearch: false, editLog: null, confirmDel: null, plHist: null, recentFocus: null }); this._render(); return true; }
     return false;
   }
-  _viewKey() { const s = this._state; return [s.open, s.modal, s.editing, s.moving].map((x) => x || "").join("|"); }
+  _viewKey() { const s = this._state; return [s.open, s.modal, s.editing, s.moving, s.sharing].map((x) => x || "").join("|"); }
   _keepSelect(id) { return /^(mv_|f_unit$|f_cat$)/.test(id); }
   // Edit Entry: values an entry can't lose
   _editRequired(d) { return ({ wc: ["pct"], sale: ["price"], expense: ["what", "price"], molt: ["what"], dose: ["what", "amount"], treat: ["what", "days"], note: ["note"] }[d.type] || []).concat(F_LIVE.includes(d.type) ? ["what", "count"] : []); }
@@ -2613,6 +2614,181 @@ class FishRoomCard extends RoomCardBase {
     } catch (e) { this._toast(`⚠️ Couldn't Delete: ${e.message || e}`); }
     this._render();
   }
+  // ---- Share Tank: a showcase image of one tank to post (drawn by cards/share-card.js, window.ARC.shareCard; test350-353) ----
+  // The popup (s.sharing = the tank's uid) has a live preview, Layout, Colors, what to Show and Fun Stats; choices are kept per
+  // device (localStorage fishroom/pref.share). Share / Save To Photos go through the app (window.ARC.sharePng, app.js); a browser
+  // downloads the PNG (and offers the phone's share sheet when it can share files). Hiding "Made With Siphon" is Siphon Pro.
+  _shareOn() { return !!(window.ARC && window.ARC.shareCard); }
+  _sharePref() { try { const v = JSON.parse(window.localStorage.getItem("fishroom/pref.share") || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
+  // (a phone that can't store it keeps the choice in memory until the card is reloaded)
+  _shareSetPref(patch) {
+    const next = { ...this._sharePref(), ...(this._shPrefMem || {}), ...patch };
+    try { window.localStorage.setItem("fishroom/pref.share", JSON.stringify(next)); this._shPrefMem = null; } catch (e) { this._shPrefMem = next; }
+  }
+  _shareOpts(t) {
+    const SC = window.ARC.shareCard, p = { ...this._sharePref(), ...(this._shPrefMem || {}) };
+    const show = { ...SC.DEFAULT_SHOW };
+    if (p.show && typeof p.show === "object") Object.keys(show).forEach((k) => { if (typeof p.show[k] === "boolean") show[k] = p.show[k]; });
+    return { layout: SC.LAYOUTS[p.layout] ? p.layout : "square", theme: SC.THEMES[p.theme] ? p.theme : "deep", show, mark: this._pro() ? p.mark !== false : true, gear: this._shareGear(t) };
+  }
+  // the equipment picked for the image: lights, filters and CO2 until the person picks (kept while the popup is open)
+  _shareGear(t) {
+    const s = this._state, all = (t.gear || []).filter((g) => g && g.name);
+    if (s.shGear && s.shGear.uid === t.uid) return all.filter((g) => s.shGear.names.includes(g.name));
+    return all.filter((g) => ["light", "canister", "hob", "sponge", "co2"].includes(g.kind)).slice(0, 4);
+  }
+  // what goes on the image: the brag, never water values or verdicts
+  _shareData(t, gearPick) {
+    // an older free-text size ("24x12x16 in", "20g") counts as Edit Tank would read it
+    const old = !["volume", "dimL", "dimW", "dimH"].some((k) => sizeNum(t[k]) != null) && t.size ? parseOldSize(t.size) : null;
+    const z = { ...t, ...(old || {}) };
+    const vu = VOL_UNITS.includes(z.volumeUnit) ? z.volumeUnit : "gal", du = DIM_UNITS.includes(z.dimUnit) ? z.dimUnit : "in";
+    const dims = [z.dimL, z.dimW, z.dimH].map(sizeNum);
+    const logs = (t.logs || []).map((l) => l._d || {});
+    return {
+      name: t.name, group: t.group || "Other", line: t.line || "",
+      volume: sizeNum(z.volume), volumeUnit: vu,
+      calcVol: calcVol(z.dimL, z.dimW, z.dimH, du, vu),
+      dims: dims.every((x) => x != null) ? `${dims.map((x) => oneDec(x)).join(" × ")} ${du}` : "",
+      started: realDate(t.started) ? t.started : "", today: todayStr(),
+      livestock: (t.livestock || []).map((x) => ({ name: x.name, count: x.count })),
+      est: t.group === "Shrimp" && t.est != null ? Math.max(0, t.est) : null,
+      plants: (Array.isArray(t.plants2) ? t.plants2.filter((p) => p && !p.gone && p.name).map((p) => p.name) : []),
+      gear: (gearPick || this._shareGear(t)).map((g) => ({ name: g.name, kind: g.kind })),
+      births: logs.filter((d) => d.type === "birth").reduce((a, d) => a + (+d.count > 0 ? +d.count : 1), 0),
+      wcs: logs.filter((d) => d.type === "wc" && realDate(d.date)).length,
+      photo: this._shPhoto && this._shPhoto.uid === t.uid ? this._shPhoto.data : null,
+    };
+  }
+  _shareHtml(t) {
+    const SC = window.ARC.shareCard, o = this._shareOpts(t), L = SC.LAYOUTS[o.layout], busy = !!this._shBusy;
+    const hasPhoto = !!(this._shPhoto && this._shPhoto.uid === t.uid && this._shPhoto.data);
+    const app = !!(window.ARC && window.ARC.sharePng);
+    const pw = o.layout === "story" ? 540 : o.layout === "wide" ? 600 : 540, ph = Math.round((pw * L.h) / L.w);
+    const chip = (attr, k, label, on, extra = "") => `<button type="button" class="segb shchip ${on ? "on" : ""}" ${attr}="${esc(k)}" aria-pressed="${on}" ${extra}>${esc(label)}</button>`;
+    const P = window.ARC.photos;
+    const showChips = SC.SECTIONS.map(([k, label]) => k === "photo" && !hasPhoto
+      ? (P && P.available() ? `<button type="button" class="segb shchip" id="shaddphoto" data-key="${esc(P.tankKey(t.id))}" aria-label="Add Photo: ${esc(t.name)}">📷 Add Photo</button>`
+        : `<button type="button" class="segb shchip" disabled aria-disabled="true" aria-label="Photo: No Photo Yet">No Photo Yet</button>`)
+      : chip("data-shshow", k, label, !!o.show[k])).join("");
+    const gearAll = (t.gear || []).filter((g) => g && g.name), picked = new Set(o.gear.map((g) => g.name));
+    const gearHtml = o.show.gear ? (gearAll.length ? `<div class="shchips shsub" role="group" aria-label="Equipment To Show">${gearAll.map((g) => chip("data-shgear", g.name, g.name, picked.has(g.name))).join("")}</div>` : `<div class="muted small">No Equipment Listed</div>`) : "";
+    const markHtml = this._pro()
+      ? chip("data-shmark", "1", "Made With Siphon", o.mark)
+      : `${chip("data-shmark", "1", "Made With Siphon", true, 'disabled aria-disabled="true"')}<button type="button" class="link small" id="shpro">⭐ Hide It With Siphon Pro</button>`;
+    const webShare = !app && this._shareWebOk();
+    const btns = app
+      ? `<button class="primary" id="shgo" data-how="share" ${busy ? "disabled" : ""}>📤 Share</button><button class="primary alt" id="shsave" data-how="save" ${busy ? "disabled" : ""}>🖼️ Save To Photos</button>`
+      : `${webShare ? `<button class="primary" id="shgo" data-how="webshare" ${busy ? "disabled" : ""}>📤 Share</button>` : ""}<button class="primary${webShare ? " alt" : ""}" id="shdl" data-how="download" ${busy ? "disabled" : ""}>⬇️ Download PNG</button>`;
+    return `<div class="overlay" id="ov"><div class="modal small shmodal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><style>${SHARE_CSS}</style>
+      <div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Share Tank</div><button class="x" id="close" aria-label="Close">✕</button></div>
+      <div class="msub">${esc(t.name)}</div>
+      <div class="shprev"><canvas id="shcanvas" class="sh-${o.layout}" width="${pw}" height="${ph}" style="aspect-ratio: ${L.w} / ${L.h}" role="img" aria-label="Preview: ${esc(t.name)}, ${esc(L.name)} ${L.w} × ${L.h}"></canvas></div>
+      <div class="row2 shacts">${btns}</div>
+      <div class="shlab" id="shl_layout">Layout</div>
+      <div class="seg shlayouts" role="group" aria-labelledby="shl_layout">${Object.entries(SC.LAYOUTS).map(([k, x]) => `<button type="button" class="segb ${k === o.layout ? "on" : ""}" data-shlayout="${k}" aria-pressed="${k === o.layout}" aria-label="${esc(x.name)}, ${x.w} × ${x.h}, ${esc(x.hint)}"><b>${esc(x.name)}</b><span class="small muted">${esc(x.hint)}</span></button>`).join("")}</div>
+      <div class="shlab" id="shl_theme">Colors</div>
+      <div class="shthemes" role="group" aria-labelledby="shl_theme">${Object.entries(SC.THEMES).map(([k, x]) => `<button type="button" class="shtheme ${k === o.theme ? "on" : ""}" data-shtheme="${k}" aria-pressed="${k === o.theme}"><span class="shsw" style="background:${x.bg};border-color:${x.accent}"><i style="background:${x.accent}"></i><i style="background:${x.accent2}"></i></span>${esc(x.name)}</button>`).join("")}</div>
+      <div class="shlab" id="shl_show">Show</div>
+      <div class="shchips" role="group" aria-labelledby="shl_show">${showChips}</div>${gearHtml}
+      <div class="shlab" id="shl_stats">Fun Stats</div>
+      <div class="shchips" role="group" aria-labelledby="shl_stats">${SC.STATS.map(([k, label]) => chip("data-shshow", k, label, !!o.show[k])).join("")}</div>
+      <div class="shlab" id="shl_mark">Corner</div>
+      <div class="shchips" role="group" aria-labelledby="shl_mark">${markHtml}</div>
+    </div></div>`;
+  }
+  // can this browser hand a PNG to the phone's share sheet?
+  _shareWebOk() {
+    try { return !!(navigator.share && navigator.canShare && typeof File === "function" && navigator.canShare({ files: [new File([new Uint8Array(1)], "x.png", { type: "image/png" })] })); } catch (e) { return false; }
+  }
+  // the tank's newest photo (photos stay on this device), loaded once per opening, then the preview is drawn again
+  _shareLoadPhoto(t) {
+    // (none found yet: read again on the next draw, so a photo just added with 📷 Add Photo shows up)
+    if (this._shPhoto && this._shPhoto.uid === t.uid && (this._shPhoto.data || this._shPhoto.reading)) return this._shPhotoP;
+    this._shPhoto = { uid: t.uid, data: null, reading: true };
+    const mine = this._shPhoto;
+    this._shPhotoP = this._shareReadPhoto(t).finally(() => { mine.reading = false; });
+    return this._shPhotoP;
+  }
+  async _shareReadPhoto(t) {
+    const P = window.ARC.photos;
+    if (!P || !P.available()) return;
+    try {
+      const list = await P.list(P.tankKey(t.id));
+      const data = list && list[0] && list[0].data;
+      if (!data || !this._shPhoto || this._shPhoto.uid !== t.uid) return;
+      this._shPhoto.data = data;
+      if (this._state.sharing === t.uid) this._render();
+    } catch (e) { /* no photo: the drawn background is used */ }
+  }
+  async _sharePaint(t) {
+    const cv = this.shadowRoot.getElementById("shcanvas");
+    if (!cv || !cv.getContext) return;
+    let ctx = null; try { ctx = cv.getContext("2d"); } catch (e) { ctx = null; }
+    if (!ctx) return; // no canvas here (tests): the image is still made on Share
+    const tok = (this._shPaintTok = (this._shPaintTok || 0) + 1), o = this._shareOpts(t);
+    try { await window.ARC.shareCard.paint(cv, this._shareData(t, o.gear), o); }
+    catch (e) { if (tok === this._shPaintTok) this._toast(`⚠️ Couldn't Draw The Preview: ${e.message || e}`); }
+  }
+  _shareBind(t) {
+    const r = this.shadowRoot, s = this._state;
+    this._shareLoadPhoto(t);
+    const redo = () => this._render();
+    r.querySelectorAll("[data-shlayout]").forEach((b) => b.addEventListener("click", () => { this._shareSetPref({ layout: b.dataset.shlayout }); redo(); }));
+    r.querySelectorAll("[data-shtheme]").forEach((b) => b.addEventListener("click", () => { this._shareSetPref({ theme: b.dataset.shtheme }); redo(); }));
+    r.querySelectorAll("[data-shshow]").forEach((b) => b.addEventListener("click", () => {
+      const o = this._shareOpts(t), k = b.dataset.shshow;
+      this._shareSetPref({ show: { ...o.show, [k]: !o.show[k] } }); redo();
+    }));
+    r.querySelectorAll("[data-shgear]").forEach((b) => b.addEventListener("click", () => {
+      const names = this._shareGear(t).map((g) => g.name), n = b.dataset.shgear;
+      s.shGear = { uid: t.uid, names: names.includes(n) ? names.filter((x) => x !== n) : names.concat(n) }; redo();
+    }));
+    r.querySelector("[data-shmark]:not([disabled])")?.addEventListener("click", () => { if (!this._pro()) return; this._shareSetPref({ mark: !this._shareOpts(t).mark }); redo(); });
+    r.getElementById("shpro")?.addEventListener("click", () => this._getPro("share"));
+    r.getElementById("shaddphoto")?.addEventListener("click", (e) => this._phPick(e.currentTarget.dataset.key));
+    ["shgo", "shsave", "shdl"].forEach((id) => r.getElementById(id)?.addEventListener("click", (e) => this._shareGo(t, e.currentTarget.dataset.how)));
+    this._sharePaint(t);
+  }
+  // from _bind: the tank popup's 📸 Share Tank, and the Share popup's own controls
+  _shareWire(t) {
+    const s = this._state;
+    this.shadowRoot.getElementById("sharebtn")?.addEventListener("click", () => { s.sharing = t.uid; s.shGear = null; this._shPhoto = null; this._render(); });
+    if (s.sharing === t.uid && this.shadowRoot.getElementById("shcanvas")) this._shareBind(t);
+  }
+  // makes the full-size PNG and shares, saves or downloads it; every way ends in a toast
+  async _shareGo(t, how) {
+    const s = this._state;
+    // its own busy flag (not the card's save lock: a share sheet left open mustn't block saving elsewhere)
+    if (this._shBusy) { this._toast("Just A Moment, Still Making The Image"); return; }
+    this._shBusy = true;
+    this.shadowRoot.querySelectorAll(".shacts button").forEach((b) => { b.disabled = true; });
+    const done = (msg) => { this._shBusy = false; this._toast(msg); if (s.sharing === t.uid) this._render(); };
+    // a photo still being read: wait for it, so the image has it
+    try { await this._shPhotoP; } catch (e) { /* drawn background */ }
+    let img;
+    try { const o = this._shareOpts(t); img = await window.ARC.shareCard.png(this._shareData(t, o.gear), o); }
+    catch (e) { done(`⚠️ Couldn't Make The Image: ${e.message || e}`); return; }
+    const verb = { share: "Share", webshare: "Share", save: "Save To Photos", download: "Download" }[how] || "Share";
+    try {
+      if (how === "share" || how === "save") {
+        const msg = await window.ARC.sharePng({ name: img.name, base64: img.base64, title: t.name, mode: how });
+        done(msg === "Not Shared" ? "Not Shared" : `✅ ${msg || (how === "save" ? "Saved To Photos" : `Shared ${t.name}`)}`);
+      } else if (how === "webshare") {
+        const blob = await (await fetch(img.dataUrl)).blob();
+        try { await navigator.share({ files: [new File([blob], img.name, { type: "image/png" })], title: t.name }); done(`✅ Shared ${t.name}`); }
+        catch (e) { if (e && e.name === "AbortError") done("Not Shared"); else throw e; }
+      } else {
+        const bin = atob(img.base64), u8 = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        const url = URL.createObjectURL(new Blob([u8], { type: "image/png" }));
+        const a = document.createElement("a"); a.href = url; a.download = img.name; a.style.display = "none";
+        this.shadowRoot.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        done(`✅ Downloaded ${img.name}`);
+      }
+    } catch (e) { done(`⚠️ Couldn't ${verb}: ${e.message || e}`); }
+  }
   // ---- photos (kept on this device, see ARC.photos in shared.js) ----
   // Any `.phbtn[data-photo="<key>"]` button opens the picker for that key; any `[data-thumb="<key>"]` element is
   // filled with the newest photo for that key (tap it to open the viewer).
@@ -3097,6 +3273,7 @@ class FishRoomCard extends RoomCardBase {
 
     let modal = "";
     const t = s.open && tanks.find((x) => x.uid === s.open);
+    if (s.sharing && (s.sharing !== s.open || s.modal)) s.sharing = null; // Share Tank belongs to its open tank only
     // a popup that can't be drawn says so instead of taking the page down
     try {
     if (s.modal === "money") {
@@ -3136,6 +3313,8 @@ class FishRoomCard extends RoomCardBase {
       modal = `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${esc(t.name)}</div><button class="x" id="close" aria-label="Close">✕</button></div><div class="banner">⚠️ Can't Show This One</div><div class="muted small">Something saved for this tank can't be read, so it can't be edited or logged to here. The rest of the page still works.</div><div class="foot"><span></span><button class="link danger" id="archbtn">${t.archived ? "♻️ Unarchive" : s.confirmArch === t.uid ? "Tap Again To Archive" : "🗄️ Archive"}</button></div></div></div>`;
     } else if (t && s.editing === t.uid) {
       modal = this._editTankHtml(t);
+    } else if (t && s.sharing === t.uid && this._shareOn()) {
+      modal = this._shareHtml(t);
     } else if (t && s.moving === t.uid) {
       modal = this._moveHtml(t, tanks);
     } else if (t) {
@@ -3271,7 +3450,7 @@ class FishRoomCard extends RoomCardBase {
         titleHtml: esc(t.name),
         subtitle: t.archived ? "Archived" : `${t.statusText.replace(/^WC\b/, "Water Change")}${t.nextWc && t.nextWc > todayStr() ? ` · Next ${prettyIn(t.nextWc, true)}` : ""}`,
         alerts,
-        quickHtml: (window.ARC.photos.available() ? `<div class="phrow">${this._phThumb(window.ARC.photos.tankKey(t.id), "phbanner", t.name)}${this._phBtn(window.ARC.photos.tankKey(t.id), t.name, "📷 Add Photo")}</div>` : "") + quickHtml,
+        quickHtml: (window.ARC.photos.available() || this._shareOn() ? `<div class="phrow">${window.ARC.photos.available() ? `${this._phThumb(window.ARC.photos.tankKey(t.id), "phbanner", t.name)}${this._phBtn(window.ARC.photos.tankKey(t.id), t.name, "📷 Add Photo")}` : ""}${this._shareOn() ? `<button class="phbtn shbtn" id="sharebtn">📸 Share Tank</button>` : ""}</div>` : "") + quickHtml,
         statusHtml,
         blocksHtml,
         logFormHtml: t.archived ? `<div class="muted small">Archived: Unarchive To Log</div>` : logFormHtml,
@@ -3503,6 +3682,7 @@ class FishRoomCard extends RoomCardBase {
       const res = await this._script("fish_tank_update", { tank: t.id, changes: { planned: false, ...(realDate(t.started) && t.started > todayStr() || !t.started ? { started: todayStr() } : {}) } });
       s.busy = null; this._toast(res.ok ? `✅ Started ${t.name}` : `⚠️ Not Saved: ${res.error}`); this._render();
     });
+    if (t) this._shareWire(t); // 📸 Share Tank (its own block, see _shareHtml)
     r.getElementById("movebtn")?.addEventListener("click", () => {
       if (!t.livestock.length) { this._refuse("No Livestock To Move"); return; }
       if (!tanks.some((x) => !x.archived && x.uid !== t.uid)) { this._refuse("No Other Tank To Move To"); return; }
@@ -3667,6 +3847,29 @@ class FishRoomCard extends RoomCardBase {
 
 // ---- Reptile Room: warm terrarium (basalt, sand, amber) ----
 // ---- Fish Room: deep water (navy, teal, aqua) ----
+// the Share Tank popup (see _shareHtml): the preview, layout cards, colour swatches, toggle chips
+const SHARE_CSS = `
+.shprev { margin: 8px 0 10px; text-align: center; }
+.shprev canvas { display: block; margin: 0 auto; max-width: 100%; height: auto; border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.35); background: #0F1E26; }
+.shprev canvas.sh-story { max-height: 56vh; width: auto; }
+.shacts { margin: 4px 0 6px; }
+.shacts button { flex: 1 1 10ch; min-height: 44px; }
+.shlab { font-weight: 600; margin: 12px 0 6px; }
+.shlayouts .segb { display: flex; flex-direction: column; align-items: center; gap: 1px; min-height: 44px; padding: 6px 4px; }
+.shlayouts .segb .small { font-size: .72em; opacity: .85; }
+.shlayouts .segb.on .muted { opacity: .9; color: inherit; }
+.shlayouts .segb, .shchips .segb { border: 1px solid var(--t-line, var(--divider-color)); }
+.shthemes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15ch), 1fr)); gap: 6px; }
+.shtheme { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--divider-color); background: var(--secondary-background-color); color: var(--primary-text-color); font: inherit; cursor: pointer; text-align: left; }
+.shtheme.on { border-color: var(--t-accent, var(--primary-color)); box-shadow: inset 0 0 0 1px var(--t-accent, var(--primary-color)); }
+.shsw { flex: none; display: inline-flex; gap: 3px; align-items: center; justify-content: center; width: 34px; height: 26px; border-radius: 7px; border: 1px solid; }
+.shsw i { width: 8px; height: 8px; border-radius: 50%; }
+.shchips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.shchips .segb { flex: 0 1 auto; min-height: 40px; padding: 6px 12px; border-radius: 20px; overflow-wrap: anywhere; }
+.shchips .segb[disabled] { opacity: .55; cursor: default; }
+.shsub { margin-top: 6px; padding-left: 10px; border-left: 2px solid var(--t-line, var(--divider-color)); }
+.shbtn { padding: 0 12px; }
+`;
 const F_THEME = `
 .offrow { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; text-align: left; width: 100%; box-sizing: border-box; margin-bottom: 8px; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--divider-color); border-left: 4px solid var(--accent, var(--divider-color)); background: var(--card-background-color); color: var(--primary-text-color); font: inherit; cursor: pointer; }
 .offrow b { color: var(--primary-text-color); overflow-wrap: anywhere; }

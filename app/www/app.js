@@ -295,6 +295,22 @@
       catch (e) { if (/cancel/i.test(String((e && e.message) || e))) return "Not Shared"; throw e; }
       return `Shared ${name}`;
     };
+    // Share Tank (the card's 📸 Share Tank popup): the PNG goes to Android's share sheet, or into Photos (Pictures/Siphon)
+    // through the app's SiphonPhotos plugin (SiphonPhotosPlugin.java, Android 10+). Resolves with what to say, or throws.
+    window.ARC.sharePng = async ({ name, base64, title, mode }) => {
+      if (!base64 || !/^[A-Za-z0-9+/]+=*$/.test(base64)) throw new Error("The Image Came Out Empty");
+      const file = /^[\w.-]+\.png$/.test(name || "") ? name : "siphon-tank.png";
+      if (mode === "save") {
+        const PH = cap.Plugins.SiphonPhotos;
+        if (!PH || !PH.save) throw new Error("This Version Can't Save To Photos. Use Share Instead");
+        await PH.save({ data: base64, name: file });
+        return "Saved To Photos (Pictures/Siphon)";
+      }
+      const w = await cap.Plugins.Filesystem.writeFile({ path: `share/${file}`, data: base64, directory: "CACHE", recursive: true });
+      try { await cap.Plugins.Share.share({ title: title || file, files: [w.uri], dialogTitle: "Share Tank" }); }
+      catch (e) { if (/cancel/i.test(String((e && e.message) || e))) return "Not Shared"; throw e; }
+      return `Shared ${title || file}`;
+    };
   }
 
   function say(text, kind = "ok") {
