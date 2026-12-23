@@ -24,7 +24,7 @@ const { boot, tick, read } = require("./onb-boot");
   assert.strictEqual(c._onbBack(), false, "step 1: the app's usual ✕ (asks once on a half-done setup)");
   // ...which asks once (the app clicks ✕ with _viaBack)
   c._viaBack = true; e.R("close").click(); c._viaBack = false; await tick();
-  assert.ok(s.modal === "guide" && /Tap ✕ Again To Close/.test(e.toast()), "asks once");
+  assert.ok(s.modal === "guide" && /Tap ✕ again to close/i.test(e.toast()), "asks once");
   // the tour: back ends it, the tank stays open
   e.R("gdnext").click(); await tick(); e.R("gdnext").click(); await tick(); e.R("gdnext").click(); await tick(500);
   e.R("gddone").click(); await tick(400);
