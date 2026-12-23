@@ -122,7 +122,7 @@ const B = (d, status = "needs_action") => ({ uid: "b1", summary: "Bin", status, 
 
 // 4. the card: delete, Undo, Tend All Undo, Archive Undo, Add Undo against a small stand-in for Home Assistant
 function mount(lists) {
-  const subs = {}, calls = [], data = { "todo.isopods": [], "todo.isopod_log": [], "todo.isopod_notes": [], ...lists };
+  const subs = {}, calls = [], data = { "todo.isopods": [], "todo.isopod_log": [], "todo.isopod_notes": [], "todo.isopod_supplies": [], ...lists };
   const push = (e) => subs[e] && subs[e]({ items: data[e].map((x) => ({ ...x })) });
   let n = 0;
   const hass = {

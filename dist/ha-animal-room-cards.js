@@ -9892,17 +9892,19 @@ const { esc, parse, todayStr, dnum, addDays, daysBetween, prettyShort, prettyIn,
 const I_BINS = "todo.isopods";
 const I_LOG = "todo.isopod_log";
 const I_NOTES = "todo.isopod_notes";
+const I_SUP = "todo.isopod_supplies";
 const I_BUY_CATS = ["Isopods", "Supplies", "Food", "Substrate", "Enclosure", "Other"];
 const I_SALE_CATS = ["Isopods", "Other"];
 const I_NEW_BIN = "\u0001new"; // the Purchase form's "New Bin" choice
-const EVENTS = ["Count Update", "Mancae Spotted", "Mold / Mites", "Problem Cleared", "Litter / Substrate Top-Up", "Split", "Loss", "Note"];
+const EVENTS = ["Count Update", "Mancae Spotted", "Mold / Mites", "Problem Cleared", "Litter / Substrate Top-Up", "Treatment", "Split", "Loss", "Note"];
 // [quantity placeholder, note placeholder]
 const FIELDS = {
   "Count Update": ["New Count", "Note (Optional)"],
   "Mancae Spotted": ["", "Note (Optional)"],
   "Mold / Mites": ["", "What You Saw / Did"],
   "Problem Cleared": ["", "Note (Optional)"],
-  "Split": ["", "Split Into (Optional)"],
+  "Split": ["How Many", "Note (Optional)"],
+  "Treatment": ["Days (Course)", "Treatment (Predatory Mites…)"],
   "Litter / Substrate Top-Up": ["", "What Was Added (Optional)"],
   "Loss": ["How Many (Optional)", "Cause (Optional)"],
   "Note": ["", "Note"],
@@ -9911,11 +9913,11 @@ const FIELDS = {
 // Ducky"); capitals typed are kept (the Fish card's titleName)
 const titleName = (x) => String(x == null ? "" : x).trim().replace(/\s+/g, " ").replace(/(^|[\s(])(\p{Ll})/gu, (m, a, c) => a + c.toUpperCase());
 // every event the script takes, and the boxes Edit Entry shows for each
-const I_ALL_EVENTS = ["Misted & Fed", "Protein", "Calcium", "Count Update", "Sold", "Bought", "Traded", "Mancae Spotted", "Mold / Mites", "Problem Cleared", "Litter / Substrate Top-Up", "Split", "Loss", "Note"];
+const I_ALL_EVENTS = ["Misted & Fed", "Protein", "Calcium", "Count Update", "Sold", "Bought", "Traded", "Mancae Spotted", "Mold / Mites", "Problem Cleared", "Litter / Substrate Top-Up", "Treatment", "Split", "Split In", "Arrived", "Loss", "Note"];
 const I_MONEY_EV = ["Sold", "Bought", "Traded"];
 const I_EV_FIELDS = {
   "Misted & Fed": ["note"], Protein: ["note"], Calcium: ["note"], "Mancae Spotted": ["note"], "Problem Cleared": ["note"],
-  "Mold / Mites": ["note"], "Litter / Substrate Top-Up": ["note"], "Count Update": ["qty", "note"], Loss: ["qty", "note"], Split: ["note"], Note: ["note"],
+  "Mold / Mites": ["note"], "Litter / Substrate Top-Up": ["note"], "Count Update": ["qty", "note"], Treatment: ["qty", "note"], "Split In": ["qty", "note"], Arrived: ["qty", "note"], Loss: ["qty", "note"], Split: ["qty", "note"], Note: ["note"],
   Sold: ["qty", "price", "what", "cat", "buyer", "platform", "fee", "note"], Traded: ["qty", "what", "cat", "buyer", "note"], Bought: ["qty", "price", "what", "cat", "seller", "platform", "note"],
 };
 const I_EV_LBL = { qty: "How Many", price: "Price $", what: "What", cat: "Category", buyer: "Buyer", seller: "From", platform: "Platform", fee: "Fees $", note: "Note" };
@@ -9930,6 +9932,14 @@ const CARE = [
   ["protein_calcium", "🍤", "Protein & Calcium"],
   ["watch_out", "⚠️", "Watch Out"],
 ];
+// the care card a springtail culture starts with (editable by hand)
+const SPRING_CARE = {
+  name: "Springtails (Collembola, e.g. Folsomia candida)", looks: "Tiny white or grey jumping hexapods", difficulty: "Beginner; fast breeding",
+  temperature: "Room temperature (65-80°F) suits them.", moisture: "Keep the substrate always damp; they dry out fast.",
+  mist_schedule: "Weekly is fine. Mist or add a little water when the surface looks dry.", ventilation: "Low; a lid with a few small holes.",
+  substrate: "Charcoal and clay or damp coco fiber; a few leaves.", diet: "A few grains of active dry yeast or rice, small amounts.",
+  watch_out: "Mold from overfeeding; feed again only when the last food is gone.", confidence: "Built-in starting card", sources: "General hobby care",
+};
 const CUTE = ["🍄", "🌿", "🌙", "🔮", "🪨", "🕯️", "🪲", "🍂", "🌱", "🪵", "🌘", "🪴"];
 // A colony count as typed: "40", "~40", "About 40", "1,500", "1.5k", "20-30" (→ 25), "25 to 34"; anything else ("lots") has no
 // number. → {n: whole number or null, text: what was typed when it wasn't a plain number}. script.isopod_log reads counts the
@@ -9973,7 +9983,9 @@ const careIso = (v) => {
 // save, a delete, an Undo or an edit, so a backdated, deleted or edited entry leaves the bin as its log says.
 const DATE_EV = { "Misted & Fed": "last_care", Protein: "protein", Calcium: "calcium", "Mancae Spotted": "mancae", "Litter / Substrate Top-Up": "topup" };
 const PROB_EV = ["Mold / Mites", "Problem Cleared"];
-const CNT_EV = ["Count Update", "Sold", "Traded", "Loss", "Bought"];
+const CNT_EV = ["Count Update", "Sold", "Traded", "Loss", "Bought", "Split", "Split In", "Arrived"];
+// Split / Split In / Arrived move a count only when script.isopod_log counted them (fx has the count; older Splits were notes)
+const fxCounted = (d) => !!d.fx && typeof d.fx === "object" && "count" in d.fx;
 // a Bought adds to the bin's count only when script.isopod_log counted it (its fx has the count it replaced); older Bought
 // entries never changed a count, and a new bin's starter culture is noCount
 const buyCounts = (d) => d.event === "Bought" && !d.noCount && !!d.fx && typeof d.fx === "object" && "count" in d.fx;
@@ -9989,7 +10001,8 @@ const IsoLogic = {
   step(c, d) {
     if (d.event === "Count Update") { if (String(d.qty ?? "").trim() === "") return c; const x = countParse(d.qty); return { n: x.n, text: x.text }; }
     if (["Sold", "Traded", "Loss"].includes(d.event)) { const q = subQty(d); return q == null || c.n == null ? c : { n: Math.max(0, c.n - q), text: "" }; }
-    if (buyCounts(d)) { const q = subQty(d); return q == null ? c : { n: (c.n == null ? 0 : c.n) + q, text: "" }; }
+    if (buyCounts(d) || (["Split In", "Arrived"].includes(d.event) && fxCounted(d))) { const q = subQty(d); return q == null ? c : { n: (c.n == null ? 0 : c.n) + q, text: "" }; }
+    if (d.event === "Split" && fxCounted(d)) { const q = subQty(d); return q == null || c.n == null ? c : { n: Math.max(0, c.n - q), text: "" }; }
     return c;
   },
   // the count: the bin's baseline (countBase {n, text, at}: what the count was at that moment) and every entry after it, in date order
@@ -10006,6 +10019,11 @@ const IsoLogic = {
       return { base: { ...base, n: c.n, text: c.text } };
     }
     const q = subQty(d);
+    if (["Split", "Split In", "Arrived"].includes(d.event) && !fxCounted(d)) return { base };
+    if (["Split In", "Arrived"].includes(d.event)) {
+      if (q == null) return { base };
+      return { base: { ...base, n: sign > 0 ? (base.n == null ? 0 : base.n) + q : Math.max(0, (base.n || 0) - q), text: "" } };
+    }
     if (d.event === "Bought") {
       if (!buyCounts(d) || q == null) return { base };
       return { base: { ...base, n: sign > 0 ? (base.n == null ? 0 : base.n) + q : Math.max(0, (base.n || 0) - q), text: "" } };
@@ -10104,6 +10122,7 @@ const schedEvery = (d, k) => {
   const v = d && d.every && typeof d.every === "object" ? d.every[k] : undefined;
   if (v !== undefined && v !== null && v !== "" && isFinite(+v)) return Math.max(0, Math.round(+v));
   const def = SCHED.find((x) => x[0] === k);
+  if (d && d.kind === "springtail" && (k === "protein" || k === "calcium")) return 0;
   // a care card that says twice a week makes misting every 3 days
   return k === "mist" && /twice/i.test(String((d && d.care && d.care.mist_schedule) || "")) ? 3 : def ? def[4] : 0;
 };
@@ -10134,7 +10153,7 @@ const cute = (s) => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.co
 class IsopodRoomCard extends RoomCardBase {
   constructor() {
     super();
-    this.LISTS = [I_BINS, I_LOG, I_NOTES];
+    this.LISTS = [I_BINS, I_LOG, I_NOTES, I_SUP];
     this.SETTINGS_LIST = I_NOTES;
     this.PAGE = "isopod";
     this.ACCENTS = { moss: "#7a9a5b", amber: "#c9973f", plum: "#8e5f86", rust: "#b4643c", gold: "#c8a951" };
@@ -10193,7 +10212,22 @@ class IsopodRoomCard extends RoomCardBase {
   async _commitEdit(eid, it, old, d, summary) {
     const keep = new Set(["type", "id", "date", "sortKey", "species", "event", ...(I_EV_FIELDS[d.event] || I_EV_FIELDS.Note)]);
     Object.keys(d).forEach((k) => { if (!keep.has(k) && ["qty", "price", "what", "cat", "buyer", "seller", "platform", "fee", "note"].includes(k)) delete d[k]; });
+    if (old.pair && ["Split", "Split In"].includes(old.event) && (d.species !== old.species || d.event !== old.event)) return { error: "⚠️ A Split's Bins Can't Be Changed Here: Delete The Split And Split Again" };
     const out = await super._commitEdit(eid, it, old, d, summary);
+    // the other half of a Split takes the same How Many and date
+    let pairNote = "";
+    if (old.pair && ["Split", "Split In"].includes(old.event) && (String(d.qty) !== String(old.qty) || d.date !== old.date)) {
+      const log = (await this._fresh(I_LOG)) || this._items(I_LOG);
+      const other = log.find((x) => { const o = parse(x.description); return o.pair === old.pair && o.id !== old.id && ["Split", "Split In"].includes(o.event); });
+      if (other) {
+        const o = parse(other.description), n = { ...o, qty: d.qty, date: d.date, sortKey: d.sortKey };
+        try {
+          await this._hass.callService("todo", "update_item", { entity_id: I_LOG, item: other.uid, rename: this._summaryFor(n, other.summary), description: JSON.stringify(n) });
+          const f = await this._fixBin(o.species, { removed: [o], added: [n] });
+          pairNote = ` · Other Half Changed Too${f.now != null ? ` · ${o.species} Count Now ${fmtCount(f.now)}` : ""}`;
+        } catch (e) { pairNote = ` · ⚠️ The Other Half Wasn't Changed: ${e.message || e}`; }
+      }
+    }
     // the bin (or both bins, when the entry moved) follows the edited entry
     const notes = [];
     try {
@@ -10205,7 +10239,7 @@ class IsopodRoomCard extends RoomCardBase {
         if (d.species) { const f = await this._fixBin(d.species, { added: [d] }); if (f.now != null && f.recounted) notes.push(`${d.species} Count Now ${fmtCount(f.now)}`); }
       }
     } catch (e) { notes.push(`⚠️ Bin Not Updated: ${e.message || e}`); }
-    return { ...(out || {}), note: notes.map((n) => ` · ${n}`).join("") };
+    return { ...(out || {}), note: notes.map((n) => ` · ${n}`).join("") + pairNote };
   }
   // how the money numbers show on the main page, kept on this device: auto | show | small (default Always Big, as before)
   _moneyPref() { try { const v = window.localStorage.getItem("arc/isopod-room-card/pref.moneyTile"); return ["auto", "show", "small"].includes(v) ? v : "show"; } catch (e) { return "show"; } }
@@ -10237,6 +10271,139 @@ class IsopodRoomCard extends RoomCardBase {
       const items = res && res.response && res.response[eid] && res.response[eid].items;
       return Array.isArray(items) ? items : null;
     } catch (e) { return null; }
+  }
+  // Split: some of the colony move into another bin (or a new one). Two entries tied by `pair`: a Split on this bin and a
+  // Split In on the other (both counted by isopod_log); delete or Undo takes both, Edit Entry changes both
+  async _split(b, qty, into, newName, note, dt) {
+    const s = this._state, name = b.summary;
+    const x = readNum(qty, "count", "How Many"); if (x.err) { this._toast(x.err); return false; }
+    if (!(x.v > 0)) { this._refuse("Enter How Many Move"); return false; }
+    const over = this._overCount(name, x.v); if (over) { this._refuse(over); return false; }
+    let target = into;
+    const isNew = into === I_NEW_BIN || !into;
+    if (isNew) {
+      target = titleName(newName);
+      if (!target) { this._refuse("Type The New Bin's Name"); return false; }
+      if (this._items(I_BINS).some((y) => String(y.summary || "").toLowerCase() === target.toLowerCase())) { this._refuse(`${target} Is Already A Bin: Pick It Under Into`); return false; }
+    }
+    if (s.busy) return false;
+    s.busy = name; this._busyMark() || this._render();
+    try {
+      if (isNew) { const ar = await this._script("isopod_add", { species: target }); if (!ar.ok) { this._toast(`⚠️ Not Split: ${ar.error}`); return false; } }
+      const pair = `split-${Date.now().toString(36)}`, extra = dt && dt !== todayStr() ? { date: dt } : {};
+      const r1 = await this._script("isopod_log", { species: name, event: "Split", quantity: x.v, pair, note: `To ${target}${note ? ` · ${note}` : ""}`, ...extra });
+      if (!r1.ok) { this._toast(`⚠️ Not Split: ${r1.error}`); return false; }
+      const r2 = await this._script("isopod_log", { species: target, event: "Split In", quantity: x.v, pair, note: `From ${name}${note ? ` · ${note}` : ""}`, ...extra });
+      if (!r2.ok) {
+        const u = await this._undoQuiet(I_LOG, r1.id);
+        this._toast(u.undone.length ? `⚠️ Not Split: ${r2.error}. Nothing Changed.` : `⚠️ Split Only Half Saved (${r2.error}): Delete The Split From ${name}'s Recent`);
+        return false;
+      }
+      const now = binCount(parse((((await this._fresh(I_BINS)) || this._items(I_BINS)).find((y) => y.summary === name) || {}).description));
+      this._toastUndo(`✅ Split ${fmtCount(x.v)} From ${name} Into ${target}${isNew ? " (New Bin)" : ""}${now.n != null ? ` · ${name} Now ${fmtCount(now.n)}` : ""}`, I_LOG, [r1.id, r2.id]);
+      ["qty", "fnote", "fsplitnew"].forEach((id) => { const el = this.shadowRoot.getElementById(id); if (el) el.value = ""; });
+      return true;
+    } finally { s.busy = null; this._render(); }
+  }
+  // a mite (or other) treatment course: running "Day N Of M", for 7 days after it ends "Finished X"; quarantine as its own line
+  _coursesHtml(b) {
+    const today = todayStr(), out = [];
+    const q = b._d.quarantine;
+    if (q && typeof q === "object" && realDate(q.since)) {
+      const days = +q.days > 0 ? +q.days : 28, end = addDays(q.since, days), day = daysBetween(q.since, today) + 1;
+      out.push(end <= today ? `🩺 Quarantine Done (Since ${prettyIn(q.since)}): Turn It Off In Edit Bin` : `🩺 Quarantine: Day ${Math.max(1, day)} Of ${days} · Clears ${prettyIn(end)}`);
+    }
+    for (const x of IsoLogic.ents(this._items(I_LOG), b.summary).filter((y) => y.d.event === "Treatment")) {
+      const n = Math.max(1, +String(x.d.qty || "").trim() || 1), end = addDays(x.d.date, n - 1), what = x.d.note || "Treatment";
+      if (x.d.date <= today && today <= end) out.push(`🧪 ${what}: Day ${daysBetween(x.d.date, today) + 1} Of ${n}`);
+      else if (end < today && daysBetween(end, today) <= 7) out.push(`🧪 Finished ${what} (${prettyIn(end)})`);
+    }
+    return out.map((t) => `<div class="note course">${esc(t)}</div>`).join("");
+  }
+  // quarantine: {since, days}; null when off
+  _quarantine(b) { const q = b._d.quarantine; return q && typeof q === "object" && realDate(q.since) ? { since: q.since, days: +q.days > 0 ? +q.days : 28, end: addDays(q.since, +q.days > 0 ? +q.days : 28) } : null; }
+  _careEditHtml(b) {
+    const c = b._d.care && typeof b._d.care === "object" && !b._d.care.error ? b._d.care : {};
+    const f = [["name", "Species (Scientific + Hobby Name)", 1], ["looks", "Looks", 1], ["difficulty", "Difficulty", 1], ...CARE.map(([k, , t]) => [k, t, 2])];
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">Care Card: ${esc(b.summary)}</div><button class="x" id="close" aria-label="Close">✕</button></div>
+      ${f.map(([k, t, rows]) => `<label>${esc(t)}<textarea id="ce_${k}" rows="${rows}">${esc(c[k] ?? "")}</textarea></label>`).join("")}
+      <div class="row2" style="margin-top:12px"><button class="primary alt" id="cecancel">Cancel</button><button class="primary" id="cesave">Save</button></div></div></div>`;
+  }
+  async _saveCare(b) {
+    const r = this.shadowRoot, s = this._state, cur = parse((this._items(I_BINS).find((x) => x.uid === b.uid) || {}).description);
+    const old = cur.care && typeof cur.care === "object" && !cur.care.error ? cur.care : {}, care = { ...old };
+    let ch = false;
+    for (const k of ["name", "looks", "difficulty", ...CARE.map((x) => x[0])]) {
+      const el = r.getElementById(`ce_${k}`); if (!el) continue;
+      const v = el.value.trim();
+      if (v === String(old[k] ?? "")) continue;
+      ch = true; if (v) care[k] = v; else delete care[k];
+    }
+    if (!ch) { this._toast("No Changes"); s.editCare = null; this._render(); return; }
+    care.edited = todayStr();
+    if (!care.name) care.name = b.summary;
+    try {
+      await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify({ ...cur, care }) });
+      this._toast(`✅ Care Card Saved: ${b.summary}`); s.editCare = null;
+    } catch (e) { this._toast(`⚠️ Not Saved: ${e.message || e}`); }
+    this._render();
+  }
+  // the open online orders (Bought with order "open"), oldest first; of one bin when name is given
+  _openOrders(name) {
+    return this._model().parsed.filter((p) => p.kind === "event" && p.event === "Bought" && p.item._d.order === "open" && (!name || p.species === name)).sort((x, y) => (x.sortKey || 0) - (y.sortKey || 0));
+  }
+  _ordersHtml(name) {
+    const s = this._state, list = this._openOrders(name);
+    if (!list.length) return "";
+    return this._sect("On Order") + list.map((p) => {
+      const d = p.item._d, uid = p.item.uid, days = d.date ? daysBetween(d.date, todayStr()) : 0, said = `${d.qty ? `${fmtCount(+d.qty || 0)} ` : ""}${d.what || name}`;
+      const head = `<div class="kv"><span>📦 ${esc(said)}</span><span>${esc(prettyIn(d.date) || "")}${days > 14 ? ` (${days}d)` : ""}${p.price ? ` · ${esc(fmtMoney(p.price))}` : ""}</span></div>`;
+      if (s.arriving === uid) {
+        return `${head}<div class="logedit"><div class="row2"><label>Arrived On<input id="oarrdate" type="date" value="${todayStr()}"></label><label>Arrived Alive<input id="oalive" inputmode="numeric" value="${esc(d.qty ?? "")}"></label><label>Dead On Arrival<input id="odoa" inputmode="numeric" placeholder="0"></label></div>
+          <div class="row2" style="margin-top:8px"><button class="primary alt" id="oarrcancel">Cancel</button><button class="primary" id="oarrsave" data-uid="${esc(uid)}">Save</button></div></div>`;
+      }
+      const conf = s.confirmCancelOrder === uid;
+      return `${head}<div class="row2"><button class="primary alt" data-arrive="${esc(uid)}" aria-label="Arrived: ${esc(said)}">📦 Arrived</button><button class="primary alt${conf ? " on" : ""}" data-cancelord="${esc(uid)}" aria-label="Cancel Order: ${esc(said)}">${conf ? "Tap Again To Cancel" : "Cancel Order"}</button></div>`;
+    }).join("");
+  }
+  // Arrived: the live ones are added to the bin (an Arrived entry tied to the order), the order is marked arrived
+  async _arrive(uid, name) {
+    const r = this.shadowRoot, s = this._state, it = this._items(I_LOG).find((x) => x.uid === uid); if (!it) return false;
+    const d = parse(it.description), g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
+    const date = g("oarrdate");
+    if (!this._okDate(date, { required: true, min: d.date || undefined, label: "Arrived Date" })) return false;
+    const a = readNum(g("oalive"), "count", "Arrived Alive"); if (a.err) { this._toast(a.err); return false; }
+    const z = readNum(g("odoa"), "count", "Dead On Arrival"); if (z.err) { this._toast(z.err); return false; }
+    const alive = a.v || 0, doa = z.v || 0;
+    if (+d.qty > 0 && alive + doa > +d.qty) { this._refuse(`Only ${fmtCount(+d.qty)} Were Ordered`); return false; }
+    if (s.busy) return false;
+    s.busy = name; this._render();
+    try {
+      const res = await this._script("isopod_log", { species: name, event: "Arrived", quantity: alive, pair: d.id, ...(doa ? { note: `${doa} Dead On Arrival` } : {}), ...(date !== todayStr() ? { date } : {}) });
+      if (!res.ok) { this._toast(`⚠️ Not Saved: ${res.error}`); return false; }
+      const cur = parse((this._items(I_LOG).find((x) => x.uid === uid) || it).description);
+      let markNote = "";
+      try { await this._hass.callService("todo", "update_item", { entity_id: I_LOG, item: uid, description: JSON.stringify({ ...cur, order: "arrived", arrived: date, alive, doa }) }); }
+      catch (e) { markNote = ` · ⚠️ The Order Wasn't Marked Arrived: ${e.message || e}`; }
+      s.arriving = null;
+      const now = binCount(parse((((await this._fresh(I_BINS)) || this._items(I_BINS)).find((y) => y.summary === name) || {}).description));
+      this._toastUndo(`📦 Arrived: ${fmtCount(alive)} ${name}${doa ? ` (${doa} DOA)` : ""}${now.n != null ? ` · Count Now ${fmtCount(now.n)}` : ""}${markNote}`, I_LOG, res.id);
+      return true;
+    } finally { s.busy = null; this._render(); }
+  }
+  async _cancelOrder(uid) {
+    const s = this._state, it = this._items(I_LOG).find((x) => x.uid === uid); if (!it) return;
+    if (s.confirmCancelOrder !== uid) { s.confirmCancelOrder = uid; this._render(); this._armFor("cancelord", () => s.confirmCancelOrder === uid, () => { s.confirmCancelOrder = null; this._render(); }); return; }
+    if (this._armFresh("cancelord")) return;
+    s.confirmCancelOrder = null;
+    const d = parse(it.description);
+    try {
+      await this._hass.callService("todo", "update_item", { entity_id: I_LOG, item: uid, description: JSON.stringify({ ...d, order: "cancelled" }) });
+      this._toastAct("✅ Order Cancelled. The Payment Stays In Money: Delete It If You Were Refunded", async () => {
+        try { await this._hass.callService("todo", "update_item", { entity_id: I_LOG, item: uid, description: JSON.stringify({ ...d, order: "open" }) }); this._toast("↩️ Undone: Order Open Again"); } catch (e) { this._toast(`⚠️ Couldn't Undo: ${e.message || e}`); }
+      });
+    } catch (e) { this._toast(`⚠️ Not Saved: ${e.message || e}`); }
+    this._render();
   }
   // put one bin right after entries changed: {removed, added} are entry records; → {changed, note, kept} (throws if the bin
   // couldn't be saved)
@@ -10300,6 +10467,25 @@ class IsopodRoomCard extends RoomCardBase {
       if (f.kept) res.kept = `${d.species} Count Kept (Change It In Edit Bin If Needed)`;
       else if (f.changed) res.kept = f.now != null ? `${d.species} Count Now ${fmtCount(f.now)}` : `${d.species} Put Back`;
     } catch (e) { res.kept = `⚠️ ${d.species} Not Put Back: ${e.message || e}`; }
+    if (this._inPair || !d.pair) return res;
+    // the other half of a Split goes too (one Undo, one delete); an arrival deleted reopens its order
+    const log = (await this._fresh(I_LOG)) || this._items(I_LOG);
+    if (["Split", "Split In"].includes(d.event)) {
+      const other = log.find((x) => { const o = parse(x.description); return o.pair === d.pair && o.id !== d.id && ["Split", "Split In"].includes(o.event); });
+      if (other) {
+        this._inPair = true;
+        try { const r2 = await this._removeItem(eid, other); res.also = [parse(other.description).id]; res.alsoSummary = other.summary; res.kept = [res.kept, `Other Half Deleted Too${r2.kept ? ` · ${r2.kept}` : ""}`].filter(Boolean).join(" · "); }
+        catch (e) { res.kept = [res.kept, `⚠️ The Other Half Is Still There: ${e.message || e}`].filter(Boolean).join(" · "); }
+        finally { this._inPair = false; }
+      }
+    } else if (d.event === "Arrived") {
+      const ord = log.find((x) => parse(x.description).id === d.pair);
+      if (ord) {
+        const o = parse(ord.description); ["arrived", "alive", "doa"].forEach((k) => delete o[k]); o.order = "open";
+        try { await this._hass.callService("todo", "update_item", { entity_id: I_LOG, item: ord.uid, description: JSON.stringify(o) }); res.kept = [res.kept, "Order Open Again"].filter(Boolean).join(" · "); }
+        catch (e) { res.kept = [res.kept, `⚠️ The Order Wasn't Reopened: ${e.message || e}`].filter(Boolean).join(" · "); }
+      }
+    }
     return res;
   }
 
@@ -10541,8 +10727,10 @@ class IsopodRoomCard extends RoomCardBase {
     const s = this._state, r = this.shadowRoot;
     if (s.editLog) return `le:${s.editLog}`;
     if (s.modal === "add" || s.modal === "buy" || s.modal === "sale") return s.modal;
+    if (s.modal === "supply") return `sup:${s.supEdit || ""}`;
     if (s.modal) return null;
     if (s.editing) return `ed:${s.editing}`;
+    if (s.editCare) return `care:${s.editCare}`;
     if (s.open && r.getElementById("fnote")) return `bin:${s.open}`;
     return null;
   }
@@ -10576,6 +10764,7 @@ class IsopodRoomCard extends RoomCardBase {
     // a bin opened from a search result goes back to the search, the words kept
     if (s.fromSearch && s.open && !s.editing && !s.editLog) { Object.assign(s, { open: null, modal: "search", fromSearch: false, confirmDel: null }); this._render(); return true; }
     if (s.editing && !s.modal) { s.editing = null; this._render(); return true; }
+    if (s.editCare && !s.modal) { s.editCare = null; this._render(); return true; }
     return false;
   }
   _viewKey() { const s = this._state; return [s.open, s.modal, s.editing].map((x) => x || "").join("|"); }
@@ -10719,28 +10908,35 @@ class IsopodRoomCard extends RoomCardBase {
       forItems: live.map((b) => [b.summary, b.summary]).concat([[I_NEW_BIN, "➕ New Bin (Named From What)"]]),
       showQty: true,
       whatPh: "Cork Bark, Moss, Starter Culture",
+      // an online order: the money now, the bin's count when it is marked arrived (Isopods into a bin)
+      extraHtml: `<label class="chk"><input type="checkbox" id="iorder" ${this._state.iOrder ? "checked" : ""}>Not Arrived Yet (Online Order)</label>`,
       catFor: (forVal, what) => (forVal === I_NEW_BIN ? "Isopods" : this._lastCat(["Bought"], "", what)),
       whatNames: (forVal) => this._isoNames(forVal === I_NEW_BIN ? "" : forVal),
       sellers: () => this._isoWords("seller"),
       platforms: () => this._isoPlatforms(),
       onSubmit: async ({ what, price, cat, forVal, qty, note, date, seller, platform }) => {
         if (qty === 0) { this._refuse("How Many Must Be At Least 1"); return false; }
-        if (forVal === I_NEW_BIN) return this._buyNewBin({ what, price, qty, note, date, seller, platform });
+        const order = !!this._state.iOrder;
+        if (order && (!forVal || (cat && cat !== "Isopods"))) { this._refuse("An Online Order Needs A Bin And The Isopods Category"); return false; }
+        if (forVal === I_NEW_BIN) { const ok = await this._buyNewBin({ what, price, qty, note, date, seller, platform, order }); if (ok) this._state.iOrder = false; return ok; }
         const d = { event: "Bought", species: forVal || "", what, price, cat };
+        if (order) d.order = "open";
         if (qty != null) d.quantity = qty;
         if (note) d.note = note;
         if (seller) d.seller = seller;
         if (platform) d.platform = platform;
         if (date && date !== todayStr()) d.date = date;
         // isopods bought into a bin add to its count
-        const adds = forVal && qty > 0 && (!cat || cat === "Isopods");
-        return this._logVia("isopod_log", d, "buy", I_LOG, adds ? this._countNote(forVal, "Bought", qty) : "");
+        const adds = forVal && qty > 0 && (!cat || cat === "Isopods") && !order;
+        const ok = await this._logVia("isopod_log", d, "buy", I_LOG, order ? " · 📦 On Order: The Count Waits Until It Arrives" : adds ? this._countNote(forVal, "Bought", qty) : "");
+        if (ok) this._state.iOrder = false;
+        return ok;
       },
     };
   }
   // Purchase → New Bin: the bin is added (named from What, capitalized), then its purchase is logged into it (the count is
   // How Many); a purchase that doesn't save takes the new bin back out
-  async _buyNewBin({ what, price, qty, note, date, seller, platform }) {
+  async _buyNewBin({ what, price, qty, note, date, seller, platform, order = false }) {
     const s = this._state, species = titleName(what);
     if (!species) { this._refuse("Type The Species In What"); return false; }
     if (this._items(I_BINS).some((b) => String(b.summary || "").toLowerCase() === species.toLowerCase())) { this._refuse(`${species} Is Already A Bin: Pick It Under For Which Bin`); return false; }
@@ -10752,6 +10948,7 @@ class IsopodRoomCard extends RoomCardBase {
       const d = { event: "Bought", species, what: species, price, cat: "Isopods" };
       if (qty != null) d.quantity = qty;
       if (note) d.note = note; if (seller) d.seller = seller; if (platform) d.platform = platform;
+      if (order) d.order = "open";
       if (date && date !== todayStr()) d.date = date;
       const lr = await this._script("isopod_log", d);
       if (!lr.ok) {
@@ -10801,6 +10998,7 @@ class IsopodRoomCard extends RoomCardBase {
       <label>Added<input id="ed_added" value="${esc(d.added ?? "")}" placeholder="YYYY-MM-DD"></label>
       <div class="row2"><label>Starter Size<input id="ed_starterSize" inputmode="numeric" value="${esc(d.starterSize ?? "")}" placeholder="Optional"></label><label>Starter Price $<input id="ed_starterPrice" inputmode="decimal" value="${esc(d.starterPrice ?? "")}" placeholder="Optional"></label></div>
       <label>Notes<textarea id="ed_notes" rows="4">${esc(d.notes ?? "")}</textarea></label>
+      <div class="row2"><label class="chk"><input type="checkbox" id="ed_q" ${d.quarantine && d.quarantine.since ? "checked" : ""}>In Quarantine</label><label>Quarantine Days<input id="ed_qdays" inputmode="numeric" value="${esc(d.quarantine && d.quarantine.days ? d.quarantine.days : "")}" placeholder="28"></label></div>
       ${this._sect("Care Schedule", { sub: "Days · Blank = Default · 0 = None" })}
       <div class="row2">${SCHED.map(([k, , word]) => { const v = d.every && d.every[k] != null ? d.every[k] : ""; return `<label>${esc(word)} Every<input id="ev_${k}" inputmode="numeric" value="${esc(v)}" placeholder="${(() => { const n = schedEvery({ ...d, every: {} }, k); return n ? String(n) : "None"; })()}"></label>`; }).join("")}</div>
       <div class="row2" style="margin-top:12px"><button class="primary alt" id="edcancel">Cancel</button><button class="primary" id="edsave" ${this._state.busy === "bin" ? "disabled" : ""}>Save</button></div>
@@ -10820,6 +11018,16 @@ class IsopodRoomCard extends RoomCardBase {
     // the care schedule (days; blank = the default; 0 = none)
     const every = { ...((cur.every && typeof cur.every === "object") ? cur.every : {}) }, evBase = (base.every && typeof base.every === "object") ? base.every : {};
     let evCh = false;
+    // quarantine: on from today (or the day it was turned on), for its days (28 when blank)
+    const qEl = r.getElementById("ed_q"), qWas = !!(base.quarantine && base.quarantine.since), qOn = !!(qEl && qEl.checked), qDaysT = g("ed_qdays");
+    let qCh = false, qNext = cur.quarantine;
+    if (qEl && (qOn !== qWas || (qOn && qDaysT !== String((base.quarantine && base.quarantine.days) || "")))) {
+      if (qOn) {
+        const x = readNum(qDaysT, "days1", "Quarantine Days"); if (x.err) { this._toast(x.err); return; }
+        qNext = { since: (cur.quarantine && cur.quarantine.since) || todayStr(), days: x.v || 28 };
+      } else qNext = null;
+      qCh = true;
+    }
     for (const [k, , word] of SCHED) {
       const t = g(`ev_${k}`), was = evBase[k] != null ? String(evBase[k]) : "";
       if (t === was) continue;
@@ -10830,7 +11038,7 @@ class IsopodRoomCard extends RoomCardBase {
     if (renamed && this._items(I_BINS).some((x) => x.uid !== b.uid && String(x.summary || "").toLowerCase() === newName.toLowerCase())) { this._refuse(`There Is Already A Bin Named ${newName}`); return; }
     const shown = (d, k) => (k === "count" ? countBox(d) : d[k] ?? "");
     const ch = this._diff(Object.fromEntries(keys.map((k) => [k, shown(base, k)])), fields);
-    if (!Object.keys(ch).length && !renamed && !evCh) { this._toast("No Changes"); s.editing = null; s.edBase = null; this._render(); return; }
+    if (!Object.keys(ch).length && !renamed && !evCh && !qCh) { this._toast("No Changes"); s.editing = null; s.edBase = null; this._render(); return; }
     const moved = Object.keys(ch).filter((k) => String(shown(cur, k)) !== String(shown(base, k)));
     if (moved.length) { this._toast(`⚠️ This Bin Changed While You Were Editing (${moved.map((k) => ({ count: "Count", added: "Added", notes: "Notes", starterSize: "Starter Size", starterPrice: "Starter Price" }[k])).join(", ")}). Close And Reopen Edit.`); return; }
     for (const [k, kind, label] of [["starterSize", "count", "Starter Size"], ["starterPrice", "money", "Starter Price"]]) {
@@ -10850,6 +11058,7 @@ class IsopodRoomCard extends RoomCardBase {
     const next = { ...cur };
     if (!next.id) next.id = binId(b.summary);
     if (evCh) { if (Object.keys(every).length) next.every = every; else delete next.every; }
+    if (qCh) { if (qNext) next.quarantine = qNext; else delete next.quarantine; }
     for (const [k, v] of Object.entries(ch)) {
       if (v === "") { delete next[k]; if (k === "count") { delete next.countNote; delete next.countBase; } }
       else next[k] = v;
@@ -10857,7 +11066,7 @@ class IsopodRoomCard extends RoomCardBase {
     s.busy = "bin";
     let msg = "";
     try {
-      if (Object.keys(ch).length || renamed || evCh) await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(next), ...(renamed ? { rename: newName } : {}) });
+      if (Object.keys(ch).length || renamed || evCh || qCh) await this._hass.callService("todo", "update_item", { entity_id: I_BINS, item: b.uid, description: JSON.stringify(next), ...(renamed ? { rename: newName } : {}) });
       if (renamed) { msg += await this._renameLog(b.summary, newName); s.open = newName; }
       if (logCount != null) {
         const was = countText(cur);
@@ -10925,6 +11134,94 @@ class IsopodRoomCard extends RoomCardBase {
     const act = () => (gen === (this._undoGen || 0) ? fn() : this._toast("⚠️ That Undo Is Out Of Date: The Data Was Replaced. Nothing Changed."));
     this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message, duration: 20000, action: { text: "Undo", action: act } }, bubbles: true, composed: true }));
   }
+  // a springtail culture: its own bin kind (no mancae, no protein / calcium schedule, "Not Counted" until counted) with a
+  // built-in care card (the isopod research doesn't fit it), added straight to the list and logged as Added
+  async _addCulture(species, data, price, size) {
+    const s = this._state;
+    if (s.adding) return false;
+    s.adding = true; this._render();
+    const d = { id: binId(species), kind: "springtail", added: todayStr(), care: { ...SPRING_CARE } };
+    if (data.count) d.count = data.count;
+    if (size) d.starterSize = size;
+    if (price > 0) d.starterPrice = price;
+    try {
+      await this._hass.callService("todo", "add_item", { entity_id: I_BINS, item: species, description: JSON.stringify(d) });
+      try { await this._hass.callService("todo", "add_item", { entity_id: I_LOG, item: `${prettyShort(todayStr())} · ${species} · Added`, description: JSON.stringify({ type: "event", id: `iso-${Date.now()}`, date: todayStr(), sortKey: Date.now(), species, event: "Note", note: "Springtail culture added" }) }); } catch (e) { /* the culture is there; its first line isn't */ }
+      if (price > 0) await this._script("isopod_log", { species, event: "Bought", what: "Starter Culture", price, cat: "Isopods", no_count: true, ...(size ? { quantity: size } : {}) });
+      if (s.modal === "add") s.modal = null; this._edKey = null;
+      this._toastAct(`✅ Added ${species} (Springtails)`, () => this._undoAdd(species));
+      return true;
+    } catch (e) { this._toast(`⚠️ Not Added: ${e.message || e}`); return false; }
+    finally { s.adding = false; this._render(); }
+  }
+
+  // ---------- supplies (todo.isopod_supplies: summary = name; {id, qty, unit, low, expires, note, updated}) ----------
+  _supplies() { return this._items(I_SUP).filter((x) => x && x.summary).map((x) => ({ ...x, _d: parse(x.description) })).sort((a, b) => String(a.summary).localeCompare(String(b.summary))); }
+  _supLow(x) { const q = +x._d.qty; return isFinite(q) && x._d.qty !== "" && x._d.qty != null && (q <= 0 || (x._d.low !== "" && x._d.low != null && q <= +x._d.low)); }
+  _supExp(x) { const e = x._d.expires; return realDate(e) && daysBetween(todayStr(), e) <= 30; }
+  _supplyState() { const l = this._supplies(); return { n: l.length, low: l.filter((x) => this._supLow(x)).length, exp: l.filter((x) => this._supExp(x)).length }; }
+  _suppliesHtml() {
+    const l = this._supplies();
+    if (!l.length && !this._state.supShow) return "";
+    const rows = l.map((x) => {
+      const d = x._d, low = this._supLow(x), exp = this._supExp(x), q = d.qty === "" || d.qty == null ? "—" : `${fmtCount(+d.qty || 0)}${d.unit ? ` ${d.unit}` : ""}`;
+      const bits = [low ? `<span class="badge warn">Low</span>` : "", exp ? `<span class="badge warn">${daysBetween(todayStr(), d.expires) < 0 ? "Expired" : `Expires ${esc(prettyIn(d.expires))}`}</span>` : ""].join(" ");
+      return `<div class="kv suprow"><span><b>${esc(x.summary)}</b> ${bits}</span><span>${esc(q)} <button class="link small" data-supused="${esc(x.uid)}" aria-label="Used One: ${esc(x.summary)}">− Used</button> <button class="link small" data-supbought="${esc(x.uid)}" aria-label="Bought One: ${esc(x.summary)}">+ Bought</button> <button class="del" data-supedit="${esc(x.uid)}" aria-label="Edit ${esc(x.summary)}">✏️</button></span></div>`;
+    }).join("");
+    return `${this._sect("Supplies", { major: true, right: `<button class="link small" id="supadd">➕ Supply</button>` })}${rows || `<div class="muted">No Supplies Yet</div>`}`;
+  }
+  _supplyModalHtml(x) {
+    const d = (x && x._d) || {}, s = this._state;
+    return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1">${x ? `Edit ${esc(x.summary)}` : "Add A Supply"}</div><button class="x" id="close" aria-label="Close">✕</button></div>
+      <label>Name<input id="su_name" value="${esc(x ? x.summary : "")}" placeholder="Leaf Litter"></label>
+      <div class="row2"><label>On Hand<input id="su_qty" inputmode="decimal" value="${esc(d.qty ?? "")}" placeholder="2"></label><label>Unit<input id="su_unit" value="${esc(d.unit ?? "")}" placeholder="Bags"></label></div>
+      <div class="row2"><label>Low At<input id="su_low" inputmode="decimal" value="${esc(d.low ?? "")}" placeholder="1"></label><label>Expires<input id="su_exp" type="date" value="${esc(d.expires ?? "")}"></label></div>
+      <label>Note<input id="su_note" value="${esc(d.note ?? "")}"></label>
+      <div class="row2" style="margin-top:12px"><button class="primary alt" id="sucancel">Cancel</button><button class="primary" id="susave">Save</button></div>
+      ${x ? `<button class="link danger" id="sudel">${s.confirmSupDel === x.uid ? "Tap Again To Delete" : "🗑️ Delete"}</button>` : ""}</div></div>`;
+  }
+  async _saveSupply(x) {
+    const r = this.shadowRoot, s = this._state, g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
+    const name = titleName(g("su_name"));
+    if (!name) { this._refuse("Type The Supply's Name"); return; }
+    if (this._supplies().some((y) => (!x || y.uid !== x.uid) && y.summary.toLowerCase() === name.toLowerCase())) { this._refuse(`${name} Is Already A Supply`); return; }
+    const q = readNum(g("su_qty"), "amount", "On Hand"); if (q.err) { this._toast(q.err); return; }
+    const lo = readNum(g("su_low"), "amount", "Low At"); if (lo.err) { this._toast(lo.err); return; }
+    if (!this._okDate(g("su_exp"), { future: true, label: "Expires Date" })) return;
+    const d = { ...((x && x._d) || { id: `sup-${Date.now().toString(36)}` }) };
+    const set = (k, v) => { if (v === "" || v == null) delete d[k]; else d[k] = v; };
+    set("qty", q.v); set("unit", g("su_unit")); set("low", lo.v); set("expires", g("su_exp")); set("note", g("su_note"));
+    d.updated = Date.now();
+    try {
+      if (x) await this._hass.callService("todo", "update_item", { entity_id: I_SUP, item: x.uid, ...(name !== x.summary ? { rename: name } : {}), description: JSON.stringify(d) });
+      else await this._hass.callService("todo", "add_item", { entity_id: I_SUP, item: name, description: JSON.stringify(d) });
+      this._toast(`✅ Saved: ${name}`); s.modal = null; s.supEdit = null; s.supShow = true;
+    } catch (e) { this._toast(`⚠️ Not Saved: ${e.message || e}`); }
+    this._render();
+  }
+  async _supStep(uid, by) {
+    const x = this._supplies().find((y) => y.uid === uid); if (!x) return false;
+    const was = x._d.qty, n = Math.max(0, Math.round(((+was || 0) + by) * 1000) / 1000), d = { ...x._d, qty: n, updated: Date.now() };
+    try {
+      await this._hass.callService("todo", "update_item", { entity_id: I_SUP, item: uid, description: JSON.stringify(d) });
+      this._toastAct(`✅ ${x.summary}: ${by < 0 ? "Used 1" : "Bought 1"} · Now ${fmtCount(n)}${x._d.unit ? ` ${x._d.unit}` : ""}${by < 0 && this._supLow({ _d: d }) ? " · Low" : ""}`, async () => {
+        try { await this._hass.callService("todo", "update_item", { entity_id: I_SUP, item: uid, description: JSON.stringify({ ...x._d, updated: Date.now() }) }); this._toast(`↩️ Undone: ${x.summary} Back To ${was ?? "—"}`); } catch (e) { this._toast(`⚠️ Couldn't Undo: ${e.message || e}`); }
+      });
+      return true;
+    } catch (e) { this._toast(`⚠️ Not Saved: ${e.message || e}`); return false; }
+  }
+  async _delSupply(x) {
+    const s = this._state;
+    if (s.confirmSupDel !== x.uid) { s.confirmSupDel = x.uid; this._render(); this._armFor("supdel", () => s.confirmSupDel === x.uid, () => { s.confirmSupDel = null; this._render(); }); return; }
+    if (this._armFresh("supdel")) return;
+    s.confirmSupDel = null;
+    try {
+      await this._hass.callService("todo", "remove_item", { entity_id: I_SUP, item: x.uid });
+      this._toastAct(`🗑️ Deleted: ${x.summary}`, async () => { try { await this._hass.callService("todo", "add_item", { entity_id: I_SUP, item: x.summary, description: x.description }); this._toast(`↩️ Undone: ${x.summary} Is Back`); } catch (e) { this._toast(`⚠️ Couldn't Undo: ${e.message || e}`); } });
+      s.modal = null; s.supEdit = null;
+    } catch (e) { this._toast(`⚠️ Couldn't Delete: ${e.message || e}`); }
+    this._render();
+  }
   // Undo of Add Species: the bin and its "Added" line go, unless something was logged on it since
   async _undoAdd(species) {
     const [bins, log] = await Promise.all([this._fresh(I_BINS), this._fresh(I_LOG)]);
@@ -10959,6 +11256,7 @@ class IsopodRoomCard extends RoomCardBase {
         const on = x.next <= today ? today : x.next;
         if (on === date) items.push({ bin: b.summary, kind: word, late: Math.max(0, x.late) });
       }
+      for (const b of live) { const q = this._quarantine(b); if (q && (q.end === date || (i === 0 && q.end < today))) items.push({ bin: b.summary, kind: "Quarantine Done", late: Math.max(0, daysBetween(q.end, today)) }); }
       const by = {}; items.forEach((it) => { (by[it.kind] = by[it.kind] || []).push(it.bin); });
       out.push({ date, items, named: Object.entries(by).map(([k, v]) => `${k}: ${v.join(", ")}`) });
     }
@@ -11054,6 +11352,7 @@ class IsopodRoomCard extends RoomCardBase {
     const pr = readNum(priceRaw, "money", "Starter Price"); if (pr.err) { this._toast(pr.err); return; }
     if (countParse(count).n > 100000) { this._refuse("Rough Count Must Be 0 To 100,000"); return; }
     const data = { species, count: count || (sz.v ? String(sz.v) : "") };
+    if ((r.getElementById("newkind") || {}).value === "springtail") return this._addCulture(species, data, pr.v, sz.v);
     if (sz.v != null) data.starterSize = sz.v;
     if (pr.v != null) data.starterPrice = pr.v;
     // the form stays open (and keeps what was typed) until Home Assistant answers; a failure leaves it there to fix
@@ -11093,6 +11392,17 @@ class IsopodRoomCard extends RoomCardBase {
     const qty = val("qty"), note = val("fnote"), dt = val("fdate");
     if (event === "Count Update" && !qty) { this._refuse("Enter The New Count"); return false; }
     if (!this._okDate(dt, { required: true })) return false;
+    if (event === "Split") return this._split(b, qty, val("fsplit"), val("fsplitnew"), note, dt);
+    if (event === "Treatment") {
+      const x = readNum(qty, "days1", "Days"); if (x.err) { this._toast(x.err); return false; }
+      if (x.v == null) { this._refuse("Enter How Many Days The Course Runs"); return false; }
+      if (!note) { this._refuse("Type What The Treatment Is"); return false; }
+      const payload = { species: name, event, quantity: x.v, note };
+      if (dt && dt !== todayStr()) payload.date = dt;
+      const ok = await this._logVia("isopod_log", payload, name, I_LOG);
+      if (ok) ["qty", "fnote"].forEach((id) => { const el = r.getElementById(id); if (el) el.value = ""; });
+      return ok;
+    }
     let q = null;
     if (qty && event === "Count Update") {
       // a count may be a range or 1.5k (saved as typed, read as its number); plain text has no number to count by
@@ -11133,6 +11443,10 @@ class IsopodRoomCard extends RoomCardBase {
     if (this._show("flags") && d.mancae && (!man || daysBetween(man, todayStr()) <= 30)) flagBits.push(`👶 ${esc(showDate(d.mancae))}`);
     if (this._show("flags")) for (const k of ["protein", "calcium", "topup"]) { const x = dueOf(b, k); if (x && x.due) flagBits.push(`${{ protein: "🍤", calcium: "🦴", topup: "🍂" }[k]} ${SCHED.find((y) => y[0] === k)[2]} ${x.late > 0 ? "Overdue" : "Due"}`); }
     if (this._show("flags") && this._noCount90(b)) flagBits.push("🔢 No Count In 90d");
+    const qq = this._quarantine(b);
+    if (qq) { const left = daysBetween(todayStr(), qq.end); flagBits.push(left > 0 ? `🩺 Quarantine: ${left} Day${left === 1 ? "" : "s"} Left` : "🩺 Quarantine Done"); }
+    if (d.kind === "springtail") flagBits.unshift("🌀 Springtails");
+    if (this._openOrders(b.summary).length) flagBits.push(`📦 On Order`);
     if (this._show("flags") && d.problem) flagBits.push(`⚠️ ${esc(String(d.problem).split(":")[0])}`);
     const flags = flagBits.join(" · ");
     const diff = researching ? "⏳ Researching Care…" : care.error ? "⚠️ Research Failed" : esc(care.looks || String(care.difficulty || "").split(/[;,.]/)[0]);
@@ -11169,7 +11483,8 @@ class IsopodRoomCard extends RoomCardBase {
     const lw = weeks[0];
     const lastWk = lw ? ` Last week: ${lw.done.length} of ${lw.done.length + lw.missed.length} tended.` : "";
     const sched = this._dueNow(live), probs = live.filter((b) => String(b._d.problem || "").trim()).length;
-    const extra = [...["protein", "calcium", "topup"].map((k) => (sched[k].length ? `${sched[k].length} ${SCHED.find((x) => x[0] === k)[2]} Due` : "")), probs ? `⚠️ ${probs} Problem${probs === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · ");
+    const nOrd = this._openOrders().length, sup = this._supplyState();
+    const extra = [nOrd ? `📦 ${nOrd} On Order` : "", sup.low ? `${sup.low} Suppl${sup.low === 1 ? "y" : "ies"} Low` : "", sup.exp ? `${sup.exp} Suppl${sup.exp === 1 ? "y" : "ies"} Expiring` : "", ...["protein", "calcium", "topup"].map((k) => (sched[k].length ? `${sched[k].length} ${SCHED.find((x) => x[0] === k)[2]} Due` : "")), probs ? `⚠️ ${probs} Problem${probs === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · ");
     const summary = (live.length === 0 ? "The Grove Is Empty For Now" : left === 0 ? `All ${live.length} Colonies Tended 🌿` : `${left} Of ${live.length} Colonies Need Tending`) + (extra ? ` · ${extra}` : "");
 
     const mPref = this._moneyPref(), yr0 = todayStr().slice(0, 4), soldIn = (y) => money.sales.some((e) => String(e.date).startsWith(y));
@@ -11184,6 +11499,7 @@ class IsopodRoomCard extends RoomCardBase {
     if (s.modal === "add") {
       modal = `<div class="overlay" id="ov"><div class="modal small">
         <div class="mhead"><div class="mtitle">Add A Species</div><button class="x" id="close" aria-label="Close">✕</button></div>
+        <label>Kind<select id="newkind"><option value="">Isopods</option><option value="springtail">Springtails (Culture)</option></select></label>
         <label>Species (As On The Bin)<input id="newname" placeholder="Rubber Ducky"></label>
         <label>Rough Count (Optional)<input id="newcount" placeholder="20, 20-30 Or 1.5k"></label>
         <div class="row2"><label>Starter Size<input id="newsize" inputmode="numeric" placeholder="Optional"></label><label>Starter Price $<input id="newprice" inputmode="decimal" placeholder="Optional"></label></div>
@@ -11192,6 +11508,8 @@ class IsopodRoomCard extends RoomCardBase {
       modal = this._purchaseModalHtml(buyCfg);
     } else if (s.modal === "sale") {
       modal = this._saleModalHtml(saleCfg);
+    } else if (s.modal === "supply") {
+      modal = this._supplyModalHtml(s.supEdit ? this._supplies().find((x) => x.uid === s.supEdit) : null);
     } else if (s.modal === "search") {
       modal = this._searchHtml();
     } else if (s.modal === "money") {
@@ -11205,13 +11523,16 @@ class IsopodRoomCard extends RoomCardBase {
         richItems: true,
         settingsHtml: `<label class="yrpick">Money On The Main Page<select id="moneypref">${[["auto", "Auto (Big Once Something Is Sold)"], ["show", "Always Big"], ["small", "Always Small"]].map(([k, n]) => `<option value="${k}" ${k === this._moneyPref() ? "selected" : ""}>${n}</option>`).join("")}</select></label>`,
       });
+    } else if (b && s.editCare === b.summary) {
+      modal = this._careEditHtml(b);
     } else if (b && s.editing === b.summary) {
       modal = this._editBinHtml(b);
     } else if (b) { try {
       const d = b._d, care = d.care || {}, name = b.summary;
       const busy = s.busy === name;
       const hasProblem = Boolean(String(d.problem || "").trim());
-      const evOpts = EVENTS.filter((e) => e !== "Problem Cleared" || hasProblem);
+      // springtails have no mancae
+      const evOpts = EVENTS.filter((e) => (e !== "Problem Cleared" || hasProblem) && !(e === "Mancae Spotted" && d.kind === "springtail"));
       const ev = evOpts.includes(s.ev) ? s.ev : evOpts[0];
       const [qp, np] = FIELDS[ev] || FIELDS["Note"];
       const alerts = [];
@@ -11233,18 +11554,20 @@ class IsopodRoomCard extends RoomCardBase {
         ["Added", d.added || "—"],
       ].map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("");
       let careHtml;
-      if (!d.care) careHtml = `<div class="note">⏳ Researching Care…</div>`;
+      const noResearch = this._config && this._config.research === false;
+      if (!d.care) careHtml = `<div class="note">${noResearch ? "No Care Card Yet" : "⏳ Researching Care…"}</div>`;
       else if (care.error) careHtml = `<div class="note">⚠️ ${esc(care.error)}</div>`;
       else careHtml = `
         <div class="sci">${esc(care.name)}</div>
         ${care.looks ? `<div class="looks">${esc(care.looks)}</div>` : ""}
         <div class="muted">${esc(care.difficulty)}</div>
         ${CARE.map(([k, i, t]) => care[k] ? `<div class="care"><div class="ct">${i} ${t}</div><div>${esc(care[k])}</div></div>` : "").join("")}
-        <div class="muted small">Confidence: ${esc(care.confidence)}<br>Sources: ${esc(Array.isArray(care.sources) ? care.sources.join(", ") : care.sources)}${d.researched ? ` · Researched ${esc(d.researched)}` : ""}</div>`;
+        <div class="muted small">Confidence: ${esc(care.confidence)}<br>Sources: ${esc(Array.isArray(care.sources) ? care.sources.join(", ") : care.sources)}${d.researched ? ` · Researched ${esc(d.researched)}` : ""}${care.edited ? ` · Edited ${esc(showDate(care.edited))}` : ""}</div>`;
       const bk = this._binKey(b);
-      const blocksHtml = `${bk ? this._phThumb(bk, "phbanner", name) : ""}${this._growthHtml(b)}${this._weeksHtml(b, weeks)}${this._sect("Care Card")}${careHtml}`;
+      const blocksHtml = `${bk ? this._phThumb(bk, "phbanner", name) : ""}${this._coursesHtml(b)}${this._ordersHtml(name)}${this._growthHtml(b)}${this._weeksHtml(b, weeks)}${this._sect("Care Card", { right: `<button class="link small" id="editcare">✏️ Edit Care</button>` })}${careHtml}`;
       const logFormHtml = `<select id="ev">${evOpts.map((e) => `<option value="${esc(e)}" ${e === ev ? "selected" : ""}>${esc(e)}</option>`).join("")}</select>
         ${qp ? `<input id="qty" inputmode="numeric" placeholder="${esc(qp)}">` : ""}
+        ${ev === "Split" ? `<label>Into<select id="fsplit">${bins.filter((x) => !x._d.archived && x.summary !== name).map((x) => `<option value="${esc(x.summary)}">${esc(x.summary)}</option>`).join("")}<option value="${I_NEW_BIN}">➕ New Bin</option></select></label><input id="fsplitnew" placeholder="New Bin Name (For ➕ New Bin)">` : ""}
         <input id="fnote" placeholder="${esc(np)}">
         <input id="fdate" type="date" value="${todayStr()}">
         <button class="primary wide" id="logbtn" ${busy ? "disabled" : ""}>Log</button>`;
@@ -11274,7 +11597,7 @@ class IsopodRoomCard extends RoomCardBase {
         footerHtml: this._itemFooterHtml({
           archived: Boolean(d.archived),
           confirmKey: name,
-          extraHtml: `${window.ARC.photos.available() ? `<button class="link" id="binphoto" aria-label="Add Photo: ${esc(name)}">📷 Photo</button>` : ""}<button class="link" id="rr" ${s.researching ? "disabled" : ""}>${s.researching === name ? "⏳ Researching…" : "🔄 Research"}</button>`,
+          extraHtml: `${window.ARC.photos.available() ? `<button class="link" id="binphoto" aria-label="Add Photo: ${esc(name)}">📷 Photo</button>` : ""}${noResearch ? "" : `<button class="link" id="rr" ${s.researching ? "disabled" : ""}>${s.researching === name ? "⏳ Researching…" : "🔄 Research"}</button>`}`,
         }),
       });
     } catch (e) {
@@ -11293,8 +11616,10 @@ class IsopodRoomCard extends RoomCardBase {
       ${this._sections([
         ["bins", `<div class="grid">${tiles}</div>`],
         ["money", moneyTile],
+        ["supplies", this._suppliesHtml()],
         ["archived", this._archivedHtml(archived.map((x) => ({ key: x.summary, name: x.summary })))],
       ])}
+      ${this._supplies().length ? "" : `<div style="margin-top:10px"><button class="link small" id="supshow">📦 Supplies</button></div>`}
       ${this._undoHtml()}
     </ha-card>${modal}`;
     this._restore(snap);
@@ -11309,9 +11634,18 @@ class IsopodRoomCard extends RoomCardBase {
     this._bindPurchase(buyCfg);
     this._bindSale(saleCfg);
     r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => {
-      Object.assign(s, { open: el.dataset.open, modal: null, ev: EVENTS[0], confirmDel: null, editing: null, confirmArch: null, editLog: null, recentN: 12, fromSearch: s.modal === "search" });
+      Object.assign(s, { open: el.dataset.open, modal: null, ev: EVENTS[0], confirmDel: null, editing: null, confirmArch: null, editLog: null, recentN: 12, fromSearch: s.modal === "search", editCare: null, arriving: null, confirmCancelOrder: null });
       this._render();
     }));
+    r.getElementById("supadd")?.addEventListener("click", () => { Object.assign(s, { modal: "supply", supEdit: null, open: null }); this._render(); });
+    r.getElementById("supshow")?.addEventListener("click", () => { Object.assign(s, { modal: "supply", supEdit: null, open: null }); this._render(); });
+    r.querySelectorAll("[data-supedit]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { modal: "supply", supEdit: el.dataset.supedit, open: null, confirmSupDel: null }); this._render(); }));
+    r.querySelectorAll("[data-supused]").forEach((el) => el.addEventListener("click", this._once(`su-:${el.dataset.supused}`, () => this._supStep(el.dataset.supused, -1))));
+    r.querySelectorAll("[data-supbought]").forEach((el) => el.addEventListener("click", this._once(`su+:${el.dataset.supbought}`, () => this._supStep(el.dataset.supbought, 1))));
+    r.getElementById("sucancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; Object.assign(s, { modal: null, supEdit: null }); this._render(); });
+    r.getElementById("susave")?.addEventListener("click", () => this._saveSupply(s.supEdit ? this._supplies().find((x) => x.uid === s.supEdit) : null));
+    r.getElementById("sudel")?.addEventListener("click", () => { const x = this._supplies().find((y) => y.uid === s.supEdit); if (x) this._delSupply(x); });
+    r.getElementById("iorder")?.addEventListener("change", (e) => { s.iOrder = e.target.checked; });
     r.getElementById("moneypref")?.addEventListener("change", (e) => this._setMoneyPref(e.target.value));
     r.getElementById("tendall")?.addEventListener("click", this._once("tendall", () => this._tendAll()));
     // Edit Entry: another event shows that event's boxes (drawn again; the boxes both have keep what was typed)
@@ -11330,6 +11664,13 @@ class IsopodRoomCard extends RoomCardBase {
     r.getElementById("edcancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; s.editing = null; s.edBase = null; this._render(); });
     r.getElementById("edsave")?.addEventListener("click", () => this._saveBin(b));
     r.getElementById("archbtn")?.addEventListener("click", () => this._archiveBin(b));
+    r.querySelectorAll("[data-arrive]").forEach((el) => el.addEventListener("click", () => { s.arriving = el.dataset.arrive; this._render(); }));
+    r.getElementById("oarrcancel")?.addEventListener("click", () => { s.arriving = null; this._render(); });
+    r.getElementById("oarrsave")?.addEventListener("click", this._once(`arr:${b.summary}`, () => this._arrive(r.getElementById("oarrsave").dataset.uid, b.summary)));
+    r.querySelectorAll("[data-cancelord]").forEach((el) => el.addEventListener("click", () => this._cancelOrder(el.dataset.cancelord)));
+    r.getElementById("editcare")?.addEventListener("click", () => { s.editCare = b.summary; this._render(); });
+    r.getElementById("cecancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; s.editCare = null; this._render(); });
+    r.getElementById("cesave")?.addEventListener("click", () => this._saveCare(b));
     r.getElementById("recentmore")?.addEventListener("click", () => { s.recentN = Math.max(12, +s.recentN || 12) + 12; this._render(); });
     r.getElementById("binphoto")?.addEventListener("click", () => this._binPhoto(b));
     r.getElementById("rr")?.addEventListener("click", this._once("rr", () => this._research(b.summary)));

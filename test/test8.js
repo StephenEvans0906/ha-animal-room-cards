@@ -223,7 +223,7 @@ async function run() {
   // ---- 3. Isopod bin: 💵 Sold quick button, Traded mode, no Bought/Sold/Traded in #ev ----
   iso.querySelector("[data-open='Rubber Ducky']").click(); await tick();
   const isoEvOpts = [...iso.querySelectorAll("#ev option")].map((o) => o.value);
-  assert.deepStrictEqual(isoEvOpts, ["Count Update", "Mancae Spotted", "Mold / Mites", "Litter / Substrate Top-Up", "Split", "Loss", "Note"]);
+  assert.deepStrictEqual(isoEvOpts, ["Count Update", "Mancae Spotted", "Mold / Mites", "Litter / Substrate Top-Up", "Treatment", "Split", "Loss", "Note"]);
   assert.strictEqual(iso.getElementById("rm"), null, "Remove bin button must be gone");
   // Quick button goes through _logVia with Undo
   iso.querySelector("[data-q='Protein']").click(); await tick();

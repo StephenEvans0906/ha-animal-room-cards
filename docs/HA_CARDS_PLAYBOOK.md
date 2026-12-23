@@ -1,6 +1,6 @@
 # Playbook: bring the Reptile and Isopod HA pages up to Siphon's level
 
-**Now on:** Reptile: done (R0–R10, 2026-12-23) · Isopod: Phase I8
+**Now on:** Reptile: done (R0–R10, 2026-12-23) · Isopod: Phase I9
 
 **Scope: everything, unattended.** Stephen asked for the full job, run in the background with no input from him:
 every item below is done, in order, to the end. Nothing here waits for him. Where a choice is needed, the playbook gives
@@ -278,12 +278,12 @@ Existing isopod tests that must stay green: test3, test8, test16, test108.
 
 ### Phase I8: new lists and logs
 Same defaults as R9: new lists `todo.isopod_<name>`, sections hidden until used, new log types added to `isopod_log`.
-- [ ] Split a colony into a new or existing bin (both halves edited/deleted together).
-- [ ] Springtail cultures as bins with a kind (count "Not Counted", own care, no mancae).
-- [ ] Supplies (leaf litter, substrate, moss, calcium, protein food) with On Hand / Low / Expires.
-- [ ] Online orders for starter cultures: Not Arrived Yet → Arrived (with dead on arrival) / Cancelled.
-- [ ] Quarantine for new or mite-hit bins; mite treatment as a course.
-- [ ] Care card editable by hand; research and Ask box optional (`ask: false`).
+- [x] Split a colony into a new or existing bin (both halves edited/deleted together).
+- [x] Springtail cultures as bins with a kind (count "Not Counted", own care, no mancae).
+- [x] Supplies (leaf litter, substrate, moss, calcium, protein food) with On Hand / Low / Expires.
+- [x] Online orders for starter cultures: Not Arrived Yet → Arrived (with dead on arrival) / Cancelled.
+- [x] Quarantine for new or mite-hit bins; mite treatment as a course.
+- [x] Care card editable by hand; research and Ask box optional (`ask: false`).
 
 ### Phase I9: export and app-readiness
 - [ ] CSV export (bins, log, money) and full backup, Copy and Download.
