@@ -203,15 +203,11 @@ def keyboard(on):
 
 
 def probe(box, label):
-    """Taps a box with the keyboard on, keeps a screenshot of the keyboard it gets and its type, then the keyboard off."""
-    keyboard(True)
-    tap(box, count=False)
-    time.sleep(1.5)
-    numbers.setdefault("keyboards", {})[f"{RUN['tag']} {label}"] = keyboard_type()
-    shot(f"{label.replace(' ', '-')}-keyboard")
-    keyboard(False)
-    tap(box, count=False)
-    time.sleep(0.6)
+    """Taps a box (counted). The keyboard stays off for the whole run, as in device_check.py: switching it on and off
+    mid-flow upset the page, and its autocomplete changed typed words. Which keyboard each box gets is checked from the
+    page itself (inputmode, test491)."""
+    tap(box)
+    time.sleep(0.8)
 
 
 def keyboard_type():
@@ -300,8 +296,7 @@ def path_a(tag, scale=1.0, small=False):
     bx = edit_boxes()
     if bx:
         probe(bx[0], "name")
-        RUN["taps"] += 1  # (the tap into the box)
-        type_text("Living Room")
+        type_text("Lagoon")
     tap_or_say("Next", "Next on step 1", exact=True)
     expect(wait_for("What Lives In It", 20) is not None, "step 2: what lives in it")
     # Android back here goes back a step, not out of the setup (not counted as part of the path)
@@ -312,7 +307,7 @@ def path_a(tag, scale=1.0, small=False):
     shot("after-back")
     if back_ok:
         nm = [n.get("text") for n in edit_boxes()]
-        expect(any("Living Room" in (t or "") for t in nm), "the name is kept", str(nm))
+        expect(any("Lagoon" in (t or "") for t in nm), "the name is kept", str(nm))
         tap_or_say("Next", "Next again after Back", exact=True)
         RUN["taps"] -= 1  # (not part of the path)
     else:  # an older build: Back only asked "tap ✕ again to close" and stayed on step 2
@@ -339,8 +334,7 @@ def path_a(tag, scale=1.0, small=False):
     time.sleep(1.2)
     cnt = next((n for n in edit_boxes() if "How Many" in ((n.get("text") or "") + (n.get("hint") or "") + (n.get("content-desc") or ""))), None)
     if cnt is not None:
-        probe(cnt, "how many")
-        RUN["taps"] += 1  # (on a phone the pick puts the keyboard there itself; counted to be fair)
+        probe(cnt, "how many")  # (on a phone the pick puts the keyboard there itself; the tap is counted to be fair)
         type_text("10")
     else:
         numbers.setdefault("keyboards", {})[f"{tag} how many"] = "no How Many box"
@@ -349,9 +343,6 @@ def path_a(tag, scale=1.0, small=False):
     tap_or_say("Next", "Next on step 2", exact=True)
     expect(wait_for("How Big Is It", 20) is not None, "step 3: size and water changes")
     shot("size")
-    size = wait_for("Other Size", 5) or next((n for n in edit_boxes() if "Other" in ((n.get("text") or "") + (n.get("hint") or ""))), None) or (edit_boxes() or [None])[0]
-    if size is not None:
-        probe(size, "size")
     tap_or_say("20 gal", "20 gal")
     tap_or_say("Create Tank", "Create Tank")
     expect(wait_for("Is Ready", 30) is not None, "the Ready screen")
