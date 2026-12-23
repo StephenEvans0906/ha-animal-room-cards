@@ -221,7 +221,7 @@ const logId = (lists, pred) => lists.log.map((x) => P(x.description)).find(pred)
       for (const [cls, v] of [[".r-name", n], [".r-count", c]]) { const el = r.querySelector(cls); el.value = v; el.dispatchEvent(new h.w.Event("input", { bubbles: true })); }
     }
     h.$("edsave").click(); await tick(300);
-    assert.ok(/Not Logged \(Added To The Tank Only\): Bad × 2/.test(h.last()), h.last());
+    assert.ok(/Not logged \(added to the tank only\): Bad × 2/.test(h.last()), h.last());
     assert.deepStrictEqual(h.tank("New").livestock.map((x) => [x.name, x.count]), [["Neon", 5], ["Bad", 2], ["Guppy", 3]]);
   }
   console.log("test99 ok");

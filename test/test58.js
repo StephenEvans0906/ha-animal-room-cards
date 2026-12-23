@@ -152,7 +152,7 @@ async function boot(lists, { without = [] } = {}) {
     row = await add(); row.querySelector(".r-name").value = "Guppy"; row.querySelector(".r-count").value = "3";
     h.failScript = (svc, d) => svc === "fish_log" && d.what === "Guppy";
     h.$("edsave").click(); await tick(150); h.failScript = null;
-    assert.ok(/Not Logged \(Added To The Tank Only\): Guppy × 3/.test(h.last()), h.last());
+    assert.ok(/Not logged \(added to the tank only\): Guppy × 3/.test(h.last()), h.last());
     assert.deepStrictEqual(h.tankByName("N1").livestock.map((x) => [x.name, x.count]).sort(), [["Guppy", 3], ["Neon", 6]]);
   }
   // equipment rows: Title Case, and no "Never Logged" for gear that has no cleaning schedule

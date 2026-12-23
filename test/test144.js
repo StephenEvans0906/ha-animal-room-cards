@@ -131,7 +131,7 @@ const emptyPhone = () => { const f = {}; for (const n of ["tanks", "log", "suppl
     await click("dataopen");
     await click("fbk_exist", 500);
     assert.ok(plugin.calls.includes("pickFile:true:true"));
-    assert.ok(/^⏸️ Google Drive · Siphon Backup\.json: A backup with 5 Tanks and 40 Log Entries\. Restore it, or tap Back Up Now to replace it$/.test(toasts[toasts.length - 1]), toasts[toasts.length - 1]);
+    assert.ok(/^⏸️ Google Drive · Siphon Backup\.json: A backup with 5 tanks and 40 log entries\. Restore it, or tap Back Up Now to replace it$/.test(toasts[toasts.length - 1]), toasts[toasts.length - 1]);
     assert.strictEqual($("fbk_box").dataset.level, "hold");
     assert.strictEqual($("fbk_icon").textContent, "⏸️");
     A.w.SiphonFolder.folder.changed(); await A.fire("pause"); await A.fire("resume"); await tick(300);

@@ -2008,7 +2008,7 @@
         const text = d && d.ok ? null : await FB.read({ name: "" }).then((r) => String((r && r.text) || "").trim(), () => "?");
         if (d && d.ok && d.tanks + d.log + d.supplies > 0) {
           if (restore) return true;
-          toast({ message: `⏸️ ${h.folder}: A backup with ${plural(d.tanks, "Tank")} and ${plural(d.log, "Log Entry", "Log Entries")}. Restore it, or tap Back Up Now to replace it`, duration: 9000 });
+          toast({ message: `⏸️ ${h.folder}: A backup with ${plural(d.tanks, "tank")} and ${plural(d.log, "log entry", "log entries")}. Restore it, or tap Back Up Now to replace it`, duration: 9000 });
           return true;
         }
         if (text) { await folder.forget().catch(() => {}); toast({ message: "⚠️ That File Isn't A Siphon Backup, So It Wasn't Used: Pick Another, Or Tap Back Up To Google Drive" }); return false; }

@@ -2025,7 +2025,7 @@ class FishRoomCard extends RoomCardBase {
     const open = (id) => { st.box.dataset.plcur = id; st.open = id; };
     const named = () => { if (cur && !String(cur.name || "").trim()) { this._refuse("Give The Plant A Name"); r.getElementById("pl_name")?.focus(); return false; } return true; };
     if (el.id === "pl_use") { const found = parsePlantNote(st.note); this._plPut(st, found); this._toast(`${found.length} plant${found.length === 1 ? "" : "s"} listed. Check them, then save.`); return; }
-    if (el.id === "pl_skip") { st.box.dataset.skip = "1"; st.skip = "1"; this._plPut(st, []); this._toast("Starting with an empty plant list. Your plants note is kept."); return; }
+    if (el.id === "pl_skip") { st.box.dataset.skip = "1"; st.skip = "1"; this._plPut(st, []); this._toast("Starting with an empty plant list. Your Plants note is kept."); return; }
     if (el.id === "pl_add") {
       if (!named()) return;
       const p = { id: plantId(), name: "", cells: [], tags: [], added: todayStr() };
@@ -2376,7 +2376,7 @@ class FishRoomCard extends RoomCardBase {
       }
       s.busy = null; s.modal = null;
       const names = failed.map((a) => `${a.name} × ${a.count}`).join(", ");
-      this._toast(failed.length ? (kept ? `⚠️ ${fields.name} Saved. Not Logged (Added To The Tank Only): ${names}` : `⚠️ ${fields.name} Saved Without: ${names}. Add them in Edit Tank.`) : `✅ ${res.summary}${startAdds.length ? ` · ${startAdds.length} Added ${startAdds.length === 1 ? "Entry" : "Entries"}` : ""}`);
+      this._toast(failed.length ? (kept ? `⚠️ ${fields.name} Saved. Not logged (added to the tank only): ${names}` : `⚠️ ${fields.name} Saved Without: ${names}. Add them in Edit Tank.`) : `✅ ${res.summary}${startAdds.length ? ` · ${startAdds.length} Added ${startAdds.length === 1 ? "Entry" : "Entries"}` : ""}`);
       this._render();
       return;
     }
