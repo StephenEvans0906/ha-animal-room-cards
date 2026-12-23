@@ -1,6 +1,8 @@
 package io.github.stephenevans0906.fishroom;
 
+import android.content.res.Configuration;
 import android.graphics.Color;
+import android.webkit.WebView;
 import android.os.Bundle;
 import androidx.activity.SystemBarStyle;
 import androidx.activity.EdgeToEdge;
@@ -23,5 +25,16 @@ public class MainActivity extends BridgeActivity {
         EdgeToEdge.enable(this, SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT));
         getWindow().getDecorView().setBackgroundColor(0xFF0B1A1F);
         if (getBridge() != null && getBridge().getWebView() != null) getBridge().getWebView().setBackgroundColor(0xFF0B1A1F);
+    }
+
+    // A Galaxy Fold unfolding (or the window changing size) keeps this Activity (manifest configChanges): the page must
+    // be laid out again at the new size and insets, or it stays drawn at the old one.
+    @Override
+    public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        if (getBridge() == null) return;
+        final WebView wv = getBridge().getWebView();
+        if (wv == null) return;
+        wv.post(() -> { wv.requestLayout(); wv.invalidate(); androidx.core.view.ViewCompat.requestApplyInsets(wv); });
     }
 }

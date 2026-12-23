@@ -658,6 +658,82 @@ def navigation():
     return True
 
 
+# ---------- G. unfolding (a Galaxy Fold: the screen changes size and density while Siphon is open) ----------
+def screen_wh():
+    m = re.search(r"(\d+)x(\d+)\s*$", sh("wm size").strip())
+    return (int(m.group(1)), int(m.group(2))) if m else (1080, 2400)
+
+
+def app_pid():
+    return sh(f"pidof {PKG}").strip()
+
+
+def layout_ok(where):
+    """After a size change: the bottom bar sits at the bottom of the new screen, and the page reaches down to it."""
+    SCREEN_H[0] = 0
+    w, h = screen_wh()
+    time.sleep(2.5)
+    nodes = screen() or []
+    tabs = [n for t, n in nodes if t in ("Tanks", "Money", "More") or t.startswith("Today")]
+    low = max((n.box()[3] for n in tabs), default=0)
+    expect(low > h * 0.9, f"{where}: the bottom bar is at the bottom of the {w}x{h} screen", f"bar bottom {low} of {h}")
+    filled = [n for t, n in nodes if t and n.box()[3] > n.box()[1] and h * 0.45 < n.center()[1] < h * 0.88]
+    expect(len(filled) > 0, f"{where}: the page fills the screen down to the bar", f"{len(filled)} things between 45% and 88% down")
+    shot(f"fold-{where.lower().replace(' ', '-')}")
+
+
+def fold():
+    step("G. Unfolding")
+    launch()
+    time.sleep(3)
+    expect(nav_tab("Tanks"), "Tanks opens")
+    pid = app_pid()
+    w0, h0 = screen_wh()
+    log(f"     screen {w0}x{h0}, density {sh('wm density').strip()}, pid {pid}")
+    adb("logcat", "-c", check=False)
+    try:
+        sh("wm size 1812x2176")  # the unfolded Fold's inner screen
+        layout_ok("Tanks unfolded")
+        nav_tab("Money")
+        layout_ok("Money unfolded")
+        sh("wm density 340")  # (an unfolded Fold also changes density)
+        layout_ok("Money at a new density")
+        nav_tab("Tanks")
+        time.sleep(1)
+        card = next((n for t, n in (screen() or []) if "," in t and " gal" in t and n.box()[3] > n.box()[1] and n.center()[1] < screen_wh()[1] * 0.85), None)
+        if expect(card is not None, "a tank card to open"):
+            tap(card)
+            expect(wait_for("Overview", 20, exact=True) is not None, "the tank opens")
+            sh("wm size reset")  # folded again, with the tank page open
+            sh("wm density reset")
+            SCREEN_H[0] = 0
+            time.sleep(3)
+            w, h = screen_wh()
+            nodes = screen() or []
+            low = max((n.box()[3] for t, n in nodes if t and n.box()[3] > n.box()[1]), default=0)
+            expect(wait_for("Overview", 10, exact=True) is not None and low > h * 0.6, "folded again, the tank page fills the screen", f"lowest thing at {low} of {h}")
+            shot("fold-tank-page-folded")
+            back()
+            time.sleep(1)
+        layout_ok("Tanks folded again")
+    finally:
+        sh("wm size reset")
+        sh("wm density reset")
+        SCREEN_H[0] = 0
+    expect(app_pid() == pid and foreground(), "Siphon kept running through it (no restart)", f"pid {pid} -> {app_pid()}")
+    lc = adb("logcat", "-d", "-v", "brief", check=False)
+    bad = [l for l in lc.splitlines() if re.search(r"FATAL|AndroidRuntime: |Uncaught|TypeError|ReferenceError|renderer.*(crash|gone|killed)|RenderProcessGone", l)][:5]
+    expect(not bad, "no crash or JavaScript error while the screen changed", " / ".join(bad)[:300])
+    # put away normally, then a fresh start: no "closed unexpectedly"
+    sh("input keyevent 3")
+    time.sleep(2)
+    sh(f"am force-stop {PKG}")
+    launch()
+    t = wait_for("closed unexpectedly", 12)
+    expect(t is None, "the next start doesn't say Siphon closed unexpectedly", t.text[:100] if t is not None else "")
+    return True
+
+
 # ---------- D. the home screen widget ----------
 INFLATE = re.compile(r"(Error inflating RemoteViews|Failed to inflate|Can't load widget|Problem loading widget|RemoteViews\$ActionException|"
                      r"Couldn't add widget|AppWidgetHostView.*(Exception|Error)|Error in onUpdate|ActionException)", re.I)
@@ -906,6 +982,7 @@ def main():
                 widget(today)
                 rhythm(today)
                 navigation()
+                fold()
     except SystemExit as e:
         results.append((step_name, False, f"stopped: {e}", ""))
     except Exception as e:  # a bug in this script is a failure too, with the screen kept
