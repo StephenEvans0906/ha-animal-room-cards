@@ -66,7 +66,7 @@ broke on a real device:
   closes the tank and the app stays open.
 - **Restore:** a backup in Downloads, picked in Android's own file picker from Phone Data → Import File, shows Backup
   Found; Replace Everything imports it; On This Phone, the saved lists and the main screen all show its tanks and
-  log entries (6 and 81 today), and the tank made before is gone.
+  log entries (6 and 82 today), and the tank made before is gone.
 - **Widget (Siphon Pro, test build):** the real widget on a home screen (`scripts/emulator/widget-host`, a test-only
   home app that binds it) draws its rows (not "Loading…") with a "N Due" header; no RemoteViews / widget error in the
   log; the first tap on a water change row says "Tap Again To Log", the second "Logged · Tap To Undo"; opening Siphon

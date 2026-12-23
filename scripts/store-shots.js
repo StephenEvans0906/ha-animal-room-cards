@@ -105,6 +105,7 @@ function steps() {
     added(BC, "Blue Crayfish", 1, 35, "Inverts", on("01-12")),
     added(BC, "White Cloud Minnows", 10, 20, "Fish", on("02-02")),
     log(BC, { type: "molt", what: "Blue Crayfish", date: day(11) }),
+    log(BC, { type: "filter", what: "HOB Filter", date: day(30), extra: { act: "Cleaned" } }), // (due today, not overdue)
     log(BC, { type: "wc", pct: 30, date: day(4) }),
     log(BC, { type: "test", date: day(4), extra: { p_temp: 76, p_ph: 7.2, p_nh3: 0, p_no2: 0, p_no3: 10 } }),
     log(BC, { type: "feed", date: day(2) }), // (due today: a fuller widget)
