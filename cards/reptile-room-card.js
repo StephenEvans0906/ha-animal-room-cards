@@ -152,19 +152,35 @@ class ReptileRoomCard extends RoomCardBase {
     const byCat = Object.create(null); buys.filter((l) => (l._d.date || "").startsWith(yr)).forEach((l) => { byCat[catOf(l)] = (byCat[catOf(l)] || 0) + (+l._d.price || 0); });
     const moneySpends = buys.map((l) => {
       const an = byId[l._d.animalId];
-      return { item: l, date: l._d.date || "", sortKey: l._d.sortKey || 0, price: +l._d.price || 0, entity: an ? an.name : "General", cat: catOf(l), what: l._d.what || "" };
+      return { item: l, date: l._d.date || "", sortKey: l._d.sortKey || 0, price: +l._d.price || 0, qty: l._d.type === "freezer" ? +l._d.qty || 0 : +l._d.count || 0, entity: an ? an.name : "General", noTank: !an, cat: catOf(l), what: l._d.what || (l._d.type === "freezer" ? (freezer.find((f) => f.id === l._d.item) || {}).name || l._d.item || "" : ""), seller: rTxt(l._d.seller).trim(), platform: rTxt(l._d.platform).trim() };
     });
     const moneySales = salesLogs.map((l) => {
       const an = byId[l._d.animalId];
-      return { item: l, date: l._d.date || "", sortKey: l._d.sortKey || 0, price: +l._d.price || 0, qty: +l._d.count || 0, entity: an ? an.name : "General", buyer: (l._d.buyer || "").trim(), cat: l._d.cat || "Other", what: l._d.what || "" };
+      return { item: l, date: l._d.date || "", sortKey: l._d.sortKey || 0, price: +l._d.price || 0, qty: +l._d.count || 0, entity: an ? an.name : "General", noTank: !an, buyer: (l._d.buyer || "").trim(), cat: l._d.cat || "Other", what: l._d.what || "", platform: rTxt(l._d.platform).trim(), fee: rNum(l._d.fee) || 0 };
+    });
+    // sales and purchases saved without a price: listed under Need A Look, not in the totals
+    const moneyUnpriced = logs.filter((l) => ["sale", "expense"].includes(l._d.type) && (l._d.price == null || l._d.price === "")).map((l) => {
+      const an = byId[l._d.animalId], sale = l._d.type === "sale";
+      return { item: l, sale, noPrice: true, noTank: !an, date: l._d.date || "", sortKey: l._d.sortKey || 0, price: 0, qty: +l._d.count || 0, entity: an ? an.name : "General", buyer: sale ? rTxt(l._d.buyer).trim() : "", seller: rTxt(l._d.seller).trim(), platform: rTxt(l._d.platform).trim(), cat: l._d.cat || "Other", what: l._d.what || "" };
     });
     const spend = {
       buys, sales: salesLogs,
       year: sumP(buys.filter((l) => (l._d.date || "").startsWith(yr))),
       yearIn: sumP(salesLogs.filter((l) => (l._d.date || "").startsWith(yr))),
-      byCat, moneySpends, moneySales,
+      byCat, moneySpends, moneySales, moneyUnpriced,
     };
+    const byAnimal = this._byAnimal(logs, fz, byId, freezer, moneySales, buys, null);
+    return { animals, logs, fz, costMo, spend, byAnimal, byId, freezer };
+    }
+  }
+  // By Animal: food (feeds × the freezer's cost per feeder) and other spending per animal, with sales. per: a Money period
+  // ({k, a}); entries dated in it count (All Time / null: everything; the freezer's unused value only then).
+  _byAnimal(logs, fz, byId, freezer, moneySales, buys, per) {
+    {
+    const inPer = (d) => !per || per.k === "all" || String(d || "").startsWith(per.a);
+    const sumP = (arr) => arr.reduce((t, l) => t + (+l._d.price || 0), 0);
     // By Animal food-cost & spending breakdown
+    const whole = !per || per.k === "all";
     const fzById = Object.create(null);
     freezer.forEach((f) => { fzById[f.id] = f; });
     const buyTotals = Object.create(null);
@@ -188,6 +204,7 @@ class ReptileRoomCard extends RoomCardBase {
     let generalSpent = 0;
     logs.forEach((l) => {
       const d = l._d;
+      if (!inPer(d.date)) return;
       if (d.type === "feed" || d.type === "refuse") {
         const an = byId[d.animalId];
         if (!an) return;
@@ -212,7 +229,7 @@ class ReptileRoomCard extends RoomCardBase {
       if (e.date && e.date < obj.first) obj.first = e.date;
       if (e.date && e.date > obj.last) obj.last = e.date;
     };
-    moneySales.forEach((e) => {
+    moneySales.filter((e) => inPer(e.date)).forEach((e) => {
       const an = byId[e.item._d.animalId];
       if (an) {
         salesByAn[an.id] = salesByAn[an.id] || { rev: 0, n: 0, cnt: 0, first: "9999", last: "" };
@@ -227,15 +244,14 @@ class ReptileRoomCard extends RoomCardBase {
       .map((x) => ({ ...x, total: x.food + x.other, sale: salesByAn[x.id] || null }))
       .filter((x) => x.total >= 0.005 || x.sale)
       .sort((a, b) => (b.total - a.total) || a.name.localeCompare(b.name));
-    const inFreezerVal = fz.reduce((s, f) => s + Math.max(0, f.count) * unitCostOf(f.id), 0);
+    const inFreezerVal = whole ? fz.reduce((s, f) => s + Math.max(0, f.count) * unitCostOf(f.id), 0) : 0;
     const shownGeneral = generalSpent >= 0.005 ? generalSpent : 0;
     const shownInFreezer = inFreezerVal >= 0.005 ? inFreezerVal : 0;
-    const allSpent = sumP(buys);
+    const allSpent = sumP(buys.filter((l) => inPer(l._d.date)));
     const rowsSum = animalRows.reduce((s, x) => s + x.total, 0) + shownGeneral + shownInFreezer;
     const unalloc = allSpent - rowsSum;
-    const showUnalloc = Math.abs(unalloc) > 0.01;
-    const byAnimal = { animalRows, general: shownGeneral, generalSales, inFreezer: shownInFreezer, unalloc, showUnalloc, allSpent };
-    return { animals, logs, fz, costMo, spend, byAnimal };
+    const showUnalloc = whole && Math.abs(unalloc) > 0.01;
+    return { animalRows, general: shownGeneral, generalSales, inFreezer: shownInFreezer, unalloc, showUnalloc, allSpent };
     }
   }
 
@@ -304,8 +320,8 @@ class ReptileRoomCard extends RoomCardBase {
 
   _editFields(d) {
     if (d.type === "freezer") return d.kind === "count" || d.kind === "pull" ? [["date", "Date"], ["qty", "How Many", "num"], ["note", "Note"]] : [["date", "Date"], ["qty", "How Many", "num"], ["price", "Total Paid $", "num"], ["note", "Note"]];
-    if (d.type === "expense") return [["date", "Date"], ["what", "What"], ["price", "Total Paid $", "num"], ["cat", "Category", "select"], ["animalId", "For", "select"], ["note", "Note"]];
-    if (d.type === "sale") return [["date", "Date"], ["what", "What"], ["count", "How Many", "num"], ["price", "Total Received $", "num"], ["buyer", "Buyer"], ["cat", "Category", "select"], ["animalId", "For", "select"], ["note", "Note"]];
+    if (d.type === "expense") return [["date", "Date"], ["what", "What"], ["count", "How Many", "num"], ["price", "Total Paid $", "num"], ["cat", "Category", "select"], ["animalId", "For", "select"], ...this._moneyEditFields(d), ["note", "Note"]];
+    if (d.type === "sale") return [["date", "Date"], ["what", "What"], ["count", "How Many", "num"], ["price", "Total Received $", "num"], ["buyer", "Buyer"], ["cat", "Category", "select"], ["animalId", "For", "select"], ...this._moneyEditFields(d), ["note", "Note"]];
     const f = [["date", "Date"], ["type", "What Happened", "select"]];
     if (["feed", "refuse"].includes(d.type)) f.push(["prey", "Prey"], ["freezerItem", "Came From", "select"], ["preyG", "Prey Grams", "num"]);
     if (d.type === "weight") f.push(["grams", "Body Grams", "num"]);
@@ -394,12 +410,21 @@ class ReptileRoomCard extends RoomCardBase {
     return {
       cats: R_CATS,
       forLabel: "Animal",
-      forItems: live.map((x) => [x.realName, x.name]),
+      forItems: live.slice().sort((x, y) => x.name.localeCompare(y.name)).map((x) => [x.realName, x.name]),
       whatPh: "What",
       hint: "Frozen Feeders: Use Freezer → Bought, So The Count Updates.",
       animalMode: true,
-      onSubmit: async ({ what, price, cat, forVal, note, date }) => {
+      showQty: true,
+      // the category follows the last purchase of that name until picked by hand
+      catFor: (forVal, what) => this._lastCat(["expense"], "", what),
+      whatNames: (forVal) => { const m = this._model(); return this._moneyNames(this._animalId(forVal), m.spend.moneySales, m.spend.moneySpends); },
+      sellers: () => this._moneyWords("seller"),
+      platforms: () => this._moneyPlatforms(),
+      onSubmit: async ({ what, price, cat, forVal, qty, note, date, seller, platform }) => {
+        if (qty === 0) { this._refuse("How Many Must Be At Least 1"); return false; }
         const d = { type: "expense", what, price, cat };
+        if (qty != null) d.count = qty;
+        if (seller || platform) d.extra = { ...(seller ? { seller } : {}), ...(platform ? { platform } : {}) };
         if (forVal) d.animal = forVal;
         if (note) d.note = note;
         if (date && date !== todayStr()) d.date = date;
@@ -440,10 +465,17 @@ class ReptileRoomCard extends RoomCardBase {
       hasTrade: false,
       cats: R_SALE_CATS,
       forLabel: "Animal",
-      forItems: live.map((x) => [x.realName, x.name]),
+      forItems: live.slice().sort((x, y) => x.name.localeCompare(y.name)).map((x) => [x.realName, x.name]),
       whatPh: "What",
-      onSubmit: async ({ what, qty, price, buyer, cat, forVal, note, date }) => {
+      fees: true,
+      // the category of the last sale of that name, else of that animal's last sale
+      catFor: (forVal, what) => this._lastCat(["sale"], "", what) || this._lastCat(["sale"], this._animalId(forVal), ""),
+      whatNames: (forVal) => { const m = this._model(); return this._moneyNames(this._animalId(forVal), m.spend.moneySales, m.spend.moneySpends); },
+      platforms: () => this._moneyPlatforms(),
+      onSubmit: async ({ what, qty, price, buyer, cat, forVal, note, date, platform, fee }) => {
+        if (qty === 0) { this._refuse("How Many Must Be At Least 1"); return false; }
         const d = { type: "sale", price, cat };
+        if (platform || fee) d.extra = { ...(platform ? { platform } : {}), ...(fee ? { fee } : {}) };
         if (what) d.what = what;
         if (qty != null) d.count = qty;
         if (buyer) d.buyer = buyer;
@@ -484,6 +516,35 @@ class ReptileRoomCard extends RoomCardBase {
     url.searchParams.delete("animal");
     history.replaceState(history.state, "", url.pathname + url.search + url.hash);
   }
+
+  // ---- Money (Phase R5) ----
+  _animalId(realName) { const it = realName && this._items(R_ANIMALS).find((x) => x.summary === realName); return it ? cleanAnimal(parse(it.description), it).id : ""; }
+  // the Purchase / Sale "For" picker opens on the animal whose popup is open
+  _soleFor() { const s = this._state, it = s.open && this._items(R_ANIMALS).find((x) => x.uid === s.open); return it ? it.summary : ""; }
+  _moneyWords(k) {
+    const seen = new Set(), out = [];
+    this._items(R_LOG).map((it) => cleanRLog(parse(it.description))).filter((d) => d[k]).sort((a, b) => (b.sortKey || 0) - (a.sortKey || 0))
+      .forEach((d) => { const v = String(d[k]).trim(), key = v.toLowerCase(); if (v && !seen.has(key)) { seen.add(key); out.push(v); } });
+    return out;
+  }
+  _moneyPlatforms() { const used = this._moneyWords("platform"), seen = new Set(used.map((x) => x.toLowerCase())); return used.concat(window.ARC.MONEY.PLATFORMS.filter((x) => !seen.has(x.toLowerCase()))); }
+  // the category of the newest entry of these types with that name (case and spacing ignored) or, without a name, for that animal
+  _lastCat(types, animalId, what) {
+    const key = window.ARC.MONEY.fold(String(what || "").trim().replace(/\s+/g, " "));
+    if (!key && !animalId) return "";
+    const hit = this._model().logs.filter((l) => types.includes(l._d.type) && l._d.cat && (key ? window.ARC.MONEY.fold(String(l._d.what || "").trim().replace(/\s+/g, " ")) === key : l._d.animalId === animalId))
+      .sort((a, b) => (b._d.sortKey || 0) - (a._d.sortKey || 0))[0];
+    return hit ? hit._d.cat : "";
+  }
+  // how the money numbers show on the main page, kept on this device: auto | show | small
+  // (default Always Big: the Reptiles page always showed the full tile)
+  _moneyPref() { try { const v = window.localStorage.getItem("arc/reptile-room-card/pref.moneyTile"); return ["auto", "show", "small"].includes(v) ? v : "show"; } catch (e) { return "show"; } }
+  _setMoneyPref(v) {
+    try { window.localStorage.setItem("arc/reptile-room-card/pref.moneyTile", v); } catch (e) { this._toast("⚠️ Couldn't Save That Choice On This Device"); return; }
+    this._toast(`✅ Money On The Main Page: ${{ auto: "Auto", show: "Always Big", small: "Always Small" }[v]}`); this._render();
+  }
+  // Edit Entry on a sale / purchase: Platform, Fees, From too
+  _moneyEditFields(d) { return d.type === "sale" ? [["platform", "Platform"], ["fee", "Fees $", "num"]] : d.type === "expense" ? [["seller", "From"], ["platform", "Platform"]] : []; }
 
   // ---- input rules (Phase R2): ARC.readNum / ARC.readDate in every form; a refusal always starts with ⚠️ ----
   _rules() { return true; }
@@ -614,6 +675,8 @@ class ReptileRoomCard extends RoomCardBase {
     }
     return "";
   }
+  // an old entry that is only a summary line (no record) can't be edited (a save would replace it with a near-empty record)
+  _canEditLog(l) { const d = parse(l && l.description); return !!(d && typeof d === "object" && !Array.isArray(d) && d.type); }
   _formatLog(l, opts) { try { return this._formatLog0(l, opts); } catch (e) { return String((l && l.summary) || R_BROKEN); } }
   // a new animal and its purchase are saved together: one Undo takes both back
   async _removeAnimalNamed(name) {
@@ -648,7 +711,7 @@ class ReptileRoomCard extends RoomCardBase {
     if (!this.shadowRoot) return;
     const snap = this._snapshot();
     const s = this._state;
-    const { animals, logs, fz, costMo, spend, byAnimal } = this._model();
+    const { animals, logs, fz, costMo, spend } = this._model();
     if (this._linkKey === undefined) this._readLink();
     if (this._linkKey) this._applyLink(animals);
     const live = animals.filter((a) => !a.archived);
@@ -828,7 +891,7 @@ class ReptileRoomCard extends RoomCardBase {
           recentHtml: this._logList(R_LOG, logs, [` · ${a.realName}`]),
           detailsTitle: "Details & Notes",
           detailsHtml: details,
-          footerHtml: this._itemFooterHtml({ archived: a.archived, confirmKey: a.uid }),
+          footerHtml: this._itemFooterHtml({ archived: a.archived, confirmKey: a.uid, extraHtml: `<button class="link" id="apbuy">🧾 Purchase</button><button class="link" id="apsale">💵 Sale</button>` }),
         });
       }
     }
@@ -842,11 +905,20 @@ class ReptileRoomCard extends RoomCardBase {
         sales: spend.moneySales,
         spends: spend.moneySpends,
         extraKvs: costMo ? [["Food At The Current Rate", `≈${fmtMoney(costMo)}/month`]] : [],
-        byHtml: this._byAnimalHtml(byAnimal, spend.moneySales.length > 0),
+        byHtml: (() => { const m = this._model(), per = this._moneyPerNow(); return this._byAnimalHtml(this._byAnimal(m.logs, m.fz, m.byId, m.freezer, m.spend.moneySales, m.spend.buys, per), m.spend.moneySales.some((e) => per.k === "all" || String(e.date).startsWith(per.a))); })(),
+        byPeriod: true,
+        unpriced: spend.moneyUnpriced,
+        hasSource: true,
+        richItems: true,
+        settingsHtml: `<label class="yrpick">Money On The Main Page<select id="moneypref">${[["auto", "Auto (Big Once Something Is Sold)"], ["show", "Always Big"], ["small", "Always Small"]].map(([k, n]) => `<option value="${k}" ${k === this._moneyPref() ? "selected" : ""}>${n}</option>`).join("")}</select></label>`,
       });
     }
 
+    const mPref = this._moneyPref(), yr0 = todayStr().slice(0, 4), lastYr = String(+yr0 - 1);
+    const soldIn = (y) => spend.moneySales.some((e) => String(e.date).startsWith(y));
+    const bigMoney = mPref === "show" || (mPref === "auto" && (soldIn(yr0) || (todayStr().slice(5, 7) === "01" && soldIn(lastYr))));
     const moneyTile = this._moneyTileHtml({
+      slim: !bigMoney,
       sales: spend.moneySales,
       spends: spend.moneySpends,
       extraStatsHtml: `<div><span class="muted small">Food Rate</span> <span class="big">≈${fmtMoney(costMo)}/mo</span></div>`,
@@ -902,7 +974,8 @@ class ReptileRoomCard extends RoomCardBase {
     const g = (id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "");
     const fields = { name: g("ed_name"), species: g("ed_species"), sex: g("ed_sex"), prey: g("ed_prey"), freezerItem: g("ed_freezerItem"), tempDay: g("ed_tempDay"), tempNight: g("ed_tempNight"), humidity: g("ed_humidity"), enclosure: g("ed_enclosure"), notes: g("ed_notes"),
       morph: g("ed_morph"), hets: g("ed_hets"), lineage: g("ed_lineage"), source: g("ed_source"), acquired: g("ed_acquired"), price: g("ed_price").replace("$", "") };
-    fields.name = titleName(fields.name);
+    // a typed (new or changed) name is saved capitalized; a name left as it was is kept exactly as saved
+    if (!a || fields.name !== String(a.realName || "").trim()) fields.name = titleName(fields.name); else fields.name = a.realName;
     if (!fields.name) { this._refuse("Give It A Name"); return; }
     const dup = this._items(R_ANIMALS).find((x) => x.summary.trim().toLowerCase() === fields.name.toLowerCase() && (!a || x.uid !== a.uid));
     if (dup) { this._refuse(`${dup.summary} Is Already In The Room${parse(dup.description).archived ? " (Archived)" : ""}`); return; }
@@ -952,6 +1025,7 @@ class ReptileRoomCard extends RoomCardBase {
     this._bindSale(saleCfg);
     r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.open, modal: null, ev: "note", fpick: null, shedPick: null, confirmDel: null, editing: null, confirmArch: null, editLog: null }); this._render(); }));
     r.getElementById("fzopen")?.addEventListener("click", () => { s.modal = "freezer"; this._render(); });
+    r.getElementById("moneypref")?.addEventListener("change", (e) => this._setMoneyPref(e.target.value));
     r.getElementById("fzitem")?.addEventListener("change", (e) => { s.fzItem = e.target.value; });
     const fzSig = () => ["fzitem", "fzqty", "fzprice", "fznote", "fzdate"].map((id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "")).join("|");
     const fz = async (kind) => {
@@ -983,6 +1057,9 @@ class ReptileRoomCard extends RoomCardBase {
     r.querySelectorAll("[data-flref]").forEach((el) => el.addEventListener("click", this._once(`q:${el.dataset.flref}:refuse`, () => flLog(el.dataset.flref, "refuse"))));
     if (!a) return;
     r.getElementById("editbtn")?.addEventListener("click", () => { s.editing = a.uid; this._render(); });
+    // Purchase / Sale from the animal popup: For is that animal
+    r.getElementById("apbuy")?.addEventListener("click", () => { Object.assign(s, { modal: "buy", bcat: null, bfor: a.realName, bwhatSel: null, bsup: false, bsupName: "", bsupTouched: false, open: null, editing: null, editLog: null, confirmDel: null }); this._render(); });
+    r.getElementById("apsale")?.addEventListener("click", () => { Object.assign(s, { modal: "sale", saleType: "Sold", saleFor: a.realName, saleCat: null, saleWhat: null, open: null, editing: null, editLog: null, confirmDel: null }); this._render(); });
     r.getElementById("archbtn")?.addEventListener("click", async () => {
       if (!a.archived && s.confirmArch !== a.uid) {
         s.confirmArch = a.uid; this._render();

@@ -134,7 +134,9 @@ async function run() {
     // 1a. Money modal Every Purchase lines
     r.getElementById("moneyopen").click(); await tick();
     r.querySelector('[data-mper="all"]').click(); await tick(); r.querySelector('[data-mtab="buys"]').click(); await tick();
-    const moneyLines = [...r.querySelectorAll(".modal .logline")].map((el) => txt(el.querySelector("div > div")));
+    // (Transactions are Money rows since Reptile R5; the log-line wording is still what _formatLog gives Freezer History, Recent and Edit)
+    assert.ok(r.querySelector(".modal [data-mentry]"), "Transactions are Money rows");
+    const moneyLines = card._model().spend.moneySpends.map((e) => card._formatLog(e.item));
     assert.ok(moneyLines.includes("Dec 2 · Freezer · Bought 40 Small Rats · $98.80"), `Missing plural freezer buy: ${moneyLines.join(" | ")}`);
     assert.ok(moneyLines.includes("Dec 3 · Freezer · Bought 1 Small Rat · $2.50"), `Missing singular freezer buy: ${moneyLines.join(" | ")}`);
     assert.ok(moneyLines.includes("Dec 2, 2025 · Freezer · Bought 10 Hopper Mouse · $15"), `Missing prev-year no-plural buy: ${moneyLines.join(" | ")}`);
@@ -144,7 +146,7 @@ async function run() {
     assert.ok(!moneyLines.some((l) => /smallrat|\b2026-|\b2025-/.test(l)), "Must not show raw freezer id or ISO date in Money modal");
 
     // 1b. Edit popup "Editing:" header shows display name + short date
-    r.querySelector("[data-editlog='fb_pl']").click(); await tick();
+    r.querySelector("[data-mentry='fb_pl']").click(); await tick(); r.getElementById("mentryedit").click(); await tick();
     const editHead = txt(r.querySelector(".logedit .muted"));
     assert.strictEqual(editHead, "Editing Dec 2 · Freezer · Bought 40 Small Rats · $98.80");
     r.getElementById("le_qty").value = "42";

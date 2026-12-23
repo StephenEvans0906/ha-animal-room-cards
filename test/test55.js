@@ -52,7 +52,7 @@ const hass = {
   const slight = R.shadowRoot.querySelector(".offslight");
   assert.ok(slight, "slightly-off line shown");
   assert.deepStrictEqual([...slight.querySelectorAll("[data-open]")].map((e) => e.textContent), ["Alpha"], "small misses listed on one line, worst first");
-  assert.ok(R.shadowRoot.querySelector("ha-card").textContent.includes("3 off target"), "summary counts only clearly-off tanks");
+  assert.ok(R.shadowRoot.querySelector("ha-card").textContent.includes("3 Off Target"), "summary counts only clearly-off tanks");
   slight.querySelector("[data-open='a']").click();
   await tick();
   assert.ok(R.shadowRoot.querySelector(".modal .mhead").textContent.includes("Alpha"), "tapping a slightly-off name opens that animal");

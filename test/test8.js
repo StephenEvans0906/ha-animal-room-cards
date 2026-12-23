@@ -100,7 +100,7 @@ async function run() {
 
   // ---- 1. Header buttons + Ask box on all three pages ----
   for (const [name, root, expectedBtns] of [
-    ["Reptiles", r, ["🧾 Purchase", "💵 Sale"]],
+    ["Reptiles", r, ["🧾 Purchase", "💵 Sale", "➕ Animal"]],
     ["Fish", f, ["🧾 Purchase", "💵 Sale", "🔍", "➕ Tank"]],
     ["Isopods", iso, ["🧾 Purchase", "💵 Sale", "💧 Tend All", "🌱 Species"]],
   ]) {
@@ -307,7 +307,8 @@ async function run() {
   // Reptiles edit + delete in Money modal
   r.getElementById("moneyopen").click(); await tick();
   await showEntry(r, "rl1");
-  r.querySelector("[data-editlog='rl1']").click(); await tick();
+  // (Reptile rows open the entry sheet since R5, as Fish's do)
+  r.querySelector("[data-mentry='rl1']").click(); await tick(); r.getElementById("mentryedit").click(); await tick();
   r.getElementById("le_price").value = "40";
   r.getElementById("lesave").click(); await tick();
   assert.strictEqual(lastSvc().domain, "todo");
@@ -316,10 +317,10 @@ async function run() {
   assert.strictEqual(lastSvc().data.item, "rl1");
   assert.strictEqual(JSON.parse(lastSvc().data.description).price, 40);
   assert.ok(lastToast().startsWith("✅ Saved:"));
-  const delBtnR = r.querySelector("[data-del='rl1']");
-  delBtnR.click(); await tick();
-  assert.strictEqual(txt(r.querySelector("[data-del='rl1']")), "Tap Again To Delete");
-  r.querySelector("[data-del='rl1']").click(); await tick();
+  r.querySelector("[data-mentry='rl1']").click(); await tick();
+  r.getElementById("mentrydel").click(); await tick();
+  assert.ok(/Tap Again/.test(txt(r.getElementById("mentrydel"))), "delete asks for a second tap");
+  r.getElementById("mentrydel").click(); await tick();
   assert.deepStrictEqual(lastSvc(), { domain: "todo", service: "remove_item", data: { entity_id: "todo.reptile_log", item: "rl1" } });
   assert.ok(lastToast().startsWith("🗑️ Deleted:"));
   r.getElementById("close").click(); await tick();

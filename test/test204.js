@@ -21,7 +21,7 @@ const badWords = (text) => String(text).split(/[\s·/(),:–-]+/).filter((w) => 
       const w = badWords(t); if (w.length) bad.push(`${where}: "${t}" (${w.join(", ")})`);
     }
     // (the Ask box is a sentence; "Blank = <prey>" quotes the animal's own prey text; Purchase's price hint is shared.js's)
-    for (const el of h.qa("input[placeholder], textarea[placeholder]")) { if (el.id === "asktext" || /Blank = /.test(el.placeholder) || el.placeholder === "incl. shipping/tax") continue; const w = badWords(el.placeholder); if (w.length) bad.push(`${where}: placeholder "${el.placeholder}"`); }
+    for (const el of h.qa("input[placeholder], textarea[placeholder]")) { if (["asktext", "bseller", "bplatform", "splatform", "sfee", "bprice"].includes(el.id) || /Blank = /.test(el.placeholder)) continue; /* shared.js placeholders, the same on Fish */ const w = badWords(el.placeholder); if (w.length) bad.push(`${where}: placeholder "${el.placeholder}"`); }
     return bad;
   };
   let bad = scan("main");
@@ -57,6 +57,12 @@ const badWords = (text) => String(text).split(/[\s·/(),:–-]+/).filter((w) => 
   assert.ok(h.animal("Gus The Gecko"), "rename capitalized");
   const gus = h.card._model().animals.find((a) => a.realName === "Gus The Gecko");
   assert.ok(gus.lastFeed && gus.logs.length >= 1, "the renamed animal keeps its log");
+  // a name left as it was is kept exactly as saved (an old lowercase name isn't renamed by an unrelated edit)
+  h.data["todo.reptiles"].push({ uid: "lc", summary: "Blackfoot dart frogs", status: "needs_action", description: JSON.stringify({ id: "frogs2" }) });
+  h.card._data["todo.reptiles"] = h.data["todo.reptiles"].map((x) => ({ ...x })); h.card._state.open = "lc"; h.card._render();
+  await h.click("#editbtn"); h.set("ed_sex", "Mixed"); await h.click("#edsave");
+  assert.strictEqual(JSON.stringify(h.scriptCalls("reptile_update").pop().data.changes), JSON.stringify({ sex: "Mixed" }), "no rename sent");
+  assert.ok(h.animal("Blackfoot dart frogs"), "name kept as saved");
   // a Purchase of a new animal is capitalized too
   await h.click("#close");
   await h.click("#buyopen"); h.set("bcat", "Animal"); await h.tick(); h.set("bwhat", "pickles"); h.set("bprice", "0"); await h.click("#bsave", 30);

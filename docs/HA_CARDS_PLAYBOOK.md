@@ -1,6 +1,6 @@
 # Playbook: bring the Reptile and Isopod HA pages up to Siphon's level
 
-**Now on:** Reptile: Phase R5 (R0–R4 done) · Isopod: Phase I3
+**Now on:** Reptile: Phase R6 (R0–R5 done) · Isopod: Phase I3
 
 **Scope: everything, unattended.** Stephen asked for the full job, run in the background with no input from him:
 every item below is done, in order, to the end. Nothing here waits for him. Where a choice is needed, the playbook gives
@@ -158,11 +158,11 @@ Survey: `docs/playbook/reptile-survey.md`. Tests 200–249.
   each animal popup already covers it); log it.
 
 ### Phase R5: Money parity
-- [ ] Sale fees + Platform, purchase From (check `reptile_log` accepts each field before sending it).
-- [ ] Sale/Purchase "For" as an animal picker, pre-selected when opened from an animal.
-- [ ] Category memory, name suggestions, unpriced entries under Need A Look, rich Transactions.
-- [ ] By Animal section follows the chosen period.
-- [ ] Money tile Auto / Always Big / Always Small.
+- [x] Sale fees + Platform, purchase From (check `reptile_log` accepts each field before sending it).
+- [x] Sale/Purchase "For" as an animal picker, pre-selected when opened from an animal.
+- [x] Category memory, name suggestions, unpriced entries under Need A Look, rich Transactions.
+- [x] By Animal section follows the chosen period.
+- [x] Money tile Auto / Always Big / Always Small.
 
 ### Phase R6: find and look back
 - [ ] 🔍 Search over animals, log, notes, freezer, with edit/delete from results.

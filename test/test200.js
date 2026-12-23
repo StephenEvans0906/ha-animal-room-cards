@@ -106,7 +106,7 @@ const R = require("./reptile-rig.js");
   e = h.logs().find((l) => l.id === "x2"); assert.strictEqual(e.type, "reading", "a Temp / RH entry stays one");
   await h.click("#close");
   await h.click("#moneyopen"); await h.click("[data-mtab='txn']");
-  await h.click("[data-editlog='s3']");
+  await h.click("[data-mentry='s3']"); await h.click("#mentryedit");
   h.set("le_note", "UVB"); await h.click("#lesave");
   e = h.logs().find((l) => l.id === "x3"); assert.ok(!("cat" in e) && e.note === "UVB", "an expense with no category gets none: " + JSON.stringify(e));
   // required fields can't be emptied; a weight can't be made from a note with no grams

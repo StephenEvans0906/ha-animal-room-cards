@@ -81,13 +81,13 @@ setTimeout(async () => {
     // No pull tiles anymore; rows show the count left and a Pulled button
     assert.ok(!txt(r.querySelector(".fllist")).includes("Pull 2"), "no pull tiles");
     assert.ok(!r.querySelector(".fllist").previousElementSibling.classList.contains("fzgrid"), "no tile grid above rows");
-    assert.ok(txt(rows[0]).includes("left"), "row shows freezer count left");
+    assert.ok(txt(rows[0]).includes("Left"), "row shows freezer count left");
     assert.ok(rows[0].querySelector("[data-flpull]"), "Pulled button on the row");
     // No Shop Run banner (the Reptile Junction arrival alert covers shop items); order item still gets Order Or Bridge
     const banners = [...r.querySelectorAll(".offrow")].map((el) => txt(el));
     assert.ok(!banners.some((t) => t.includes("Shop Run")), "no Shop Run banner: " + banners.join(" | "));
     assert.ok(!r.querySelector("[data-flbuy]"), "no shop Bought button");
-    assert.ok(banners.some((t) => t.includes("📦 Order Or Bridge · RodentPro") && t.includes("1 Small rat") && !t.includes("Buy 1")), "order banner");
+    assert.ok(banners.some((t) => t.includes("📦 Order Or Bridge · RodentPro") && t.includes("1 Small Rat") && !t.includes("Buy 1")), "order banner");
 
     // Tapping a row opens that animal's modal
     rows[1].querySelector(".flinfo").click();

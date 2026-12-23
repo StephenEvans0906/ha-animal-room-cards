@@ -68,8 +68,8 @@ setTimeout(async () => {
   // Off-target strip: names only the enclosure out of range, with reading and target; tapping opens it.
   const offRows = [...r.querySelectorAll(".offrow")];
   assert.strictEqual(offRows.length, 1, "one off-target row");
-  assert.ok(txt(offRows[0]).includes("Wet Snake") && txt(offRows[0]).includes("42% RH, target 55–65%") && !txt(offRows[0]).includes("°F"), "row shows the RH reading and target: " + txt(offRows[0]));
-  assert.ok(txt(r.querySelector("ha-card")).includes("1 off target"), "summary counts off-target enclosures");
+  assert.ok(txt(offRows[0]).includes("Wet Snake") && txt(offRows[0]).includes("42% RH, Target 55–65%") && !txt(offRows[0]).includes("°F"), "row shows the RH reading and target: " + txt(offRows[0]));
+  assert.ok(txt(r.querySelector("ha-card")).includes("1 Off Target"), "summary counts off-target enclosures");
   offRows[0].click();
   assert.ok(txt(r.querySelector(".modal .mhead")).includes("Wet Snake"), "tapping the row opens the animal");
   r.getElementById("close").click();
