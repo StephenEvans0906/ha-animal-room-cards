@@ -1035,7 +1035,7 @@ class FishRoomCard extends RoomCardBase {
   _appCardFacts(t) {
     const size = this._show("size") && t.size ? String(t.size) : "";
     const level = t.planned ? "none" : ["late", "due", "ok"].includes(t.status) ? t.status : "none";
-    const status = t.planned ? "Planned" : t.archived ? "Archived" : String(t.statusText || "").replace(/^WC\b/, "Water Change");
+    const status = t.planned ? "Planned" : t.archived ? "Archived" : String(t.statusText || "");
     const tp = (t.wp || []).find((p) => p.k === "temp"), L = t.latest && t.latest.temp;
     const temp = tp && L && !t.planned ? fmtVal(tp, L.v) : "";
     const chips = [], warnOn = this._show("alerts");
@@ -4323,7 +4323,7 @@ class FishRoomCard extends RoomCardBase {
       const gearBlock = `${t.gear.length ? `${this._sect("Equipment")}${gearHtml}` : t.archived ? "" : `${this._sect("Equipment")}${this._onbEmpty("No Equipment Yet. Add a filter or heater to get cleaning reminders.", `<button class="primary alt small" data-onbfix="gear">🧽 Add Equipment</button>`)}`}`;
       const mapHtml = this._tankMapHtml(t);
       const blocksHtml = `${ordHtml}${lsBlock}${mapHtml}${waterHtml}${doseHist}${gearBlock}`;
-      const subtitle = t.archived ? "Archived" : `${t.statusText.replace(/^WC\b/, "Water Change")}${t.nextWc && t.nextWc > todayStr() ? ` · Next ${prettyIn(t.nextWc, true)}` : ""}`;
+      const subtitle = t.archived ? "Archived" : `${t.statusText}${t.nextWc && t.nextWc > todayStr() ? ` · Next ${prettyIn(t.nextWc, true)}` : ""}`;
       if (APP) modal = APP.tankPage(this, t, { alerts, subtitle, quickHtml, statusHtml, ordHtml, lsBlock, mapHtml, waterHtml: waterApp, doseHist, gearBlock, info,
         logFormHtml: t.archived ? `<div class="muted small">Archived: Unarchive To Log</div>` : logFormHtml,
         recentHtml: this._logList(F_LOG, recent, { tanksById, hideTank: true }) + moreHtml });
