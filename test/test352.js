@@ -23,14 +23,15 @@ const pngSize = (b) => ({ w: b.readUInt32BE(16), h: b.readUInt32BE(20), sig: b.s
     p.on("pageerror", (e) => errors.push(e.message));
     await p.setContent("<!DOCTYPE html><body></body>");
     await p.addScriptTag({ content: read("cards/share-card.js") });
-    await p.evaluate(`window.__photo = (${FX.photoScene.toString()})(1600, 1200, 11)`);
+    await p.evaluate(`window.__photo = (${FX.photoScene.toString()})(1600, 1200, 11); window.__tall = (${FX.photoScene.toString()})(900, 1600, 5)`);
+    await p.evaluate((b64) => { window.__betta = "data:image/jpeg;base64," + b64; }, fs.readFileSync(path.join(__dirname, "..", "store/photos/1-betta-planted.jpg")).toString("base64"));
     const SC = await p.evaluate(() => ({ layouts: ARC.shareCard.LAYOUTS, themes: ARC.shareCard.THEMES }));
     const ALL_ON = { gear: true };
     const shots = [];
-    for (const layout of Object.keys(SC.layouts)) for (const theme of Object.keys(SC.themes)) for (const [sample, photo] of [["planted", true], ["shrimp", false], ["huge", true]]) {
-      const at = `${sample} ${layout} ${theme}`;
+    for (const layout of Object.keys(SC.layouts)) for (const theme of Object.keys(SC.themes)) for (const [sample, photo] of [["planted", true], ["shrimp", false], ["huge", true], ["betta", "betta"], ["planted", "tall"]]) {
+      const at = `${sample}${photo === "tall" ? "-tall" : ""} ${layout} ${theme}`;
       const r = await p.evaluate(async ({ data, layout, theme, photo, show }) => {
-        if (photo) data.photo = window.__photo;
+        if (photo) data.photo = photo === "betta" ? window.__betta : photo === "tall" ? window.__tall : window.__photo;
         const img = await ARC.shareCard.png(data, { layout, theme, show });
         // read it back: size, pixel spread, the corners' colour, and each text op measured with the real font
         const im = new Image(); await new Promise((res) => { im.onload = res; im.src = img.dataUrl; });
@@ -46,8 +47,8 @@ const pngSize = (b) => ({ w: b.readUInt32BE(16), h: b.readUInt32BE(20), sig: b.s
           if (left < 16 || left + w > c.width - 16) out.push(`"${o.s}" ${Math.round(left)}..${Math.round(left + w)} of ${c.width}`);
           if (o.y > c.height - 8 || o.y - o.size < 0) out.push(`"${o.s}" y ${o.y} of ${c.height}`);
         }
-        return { b64: img.base64, name: img.name, w: c.width, h: c.height, sd, bottom: px(c.width >> 1, c.height - 3), fits: img.list.fits, out, nText: img.list.ops.filter((o) => o.k === "text").length };
-      }, { data: { ...FX[sample] }, layout, theme, photo, show: ALL_ON });
+        return { b64: img.base64, name: img.name, w: c.width, h: c.height, sd, bottom: px(Math.round(c.width * 0.8), c.height - 3), fits: img.list.fits, out, nText: img.list.ops.filter((o) => o.k === "text").length };
+      }, { data: { ...(FX[sample] || FX.samples[sample]) }, layout, theme, photo, show: ALL_ON });
       const buf = Buffer.from(r.b64, "base64"), sz = pngSize(buf);
       assert.strictEqual(sz.sig, "89504e470d0a1a0a", `${at}: a PNG`);
       assert.deepStrictEqual([sz.w, sz.h], [SC.layouts[layout].w, SC.layouts[layout].h], `${at}: ${SC.layouts[layout].w}x${SC.layouts[layout].h}`);
@@ -64,7 +65,7 @@ const pngSize = (b) => ({ w: b.readUInt32BE(16), h: b.readUInt32BE(20), sig: b.s
       const dir = path.join(__dirname, "..", "docs/playbook/share-card-samples"); fs.mkdirSync(dir, { recursive: true });
       const sp = await browser.newPage(); await sp.setContent("<!DOCTYPE html><body></body>"); await sp.addScriptTag({ content: read("cards/share-card.js") });
       const jpg = (f) => "data:image/jpeg;base64," + fs.readFileSync(path.join(__dirname, "..", "store/photos", f)).toString("base64");
-      for (const [name, sample, photo, layout, theme] of [["1-square-deep-teal.png", "betta", "1-betta-planted.jpg", "square", "deep"], ["2-story-reef-blue.png", "crayfish", "2-blue-crayfish.jpg", "story", "reef"], ["3-landscape-planted-green.png", "axolotl", "5-axolotl-ledges.jpg", "wide", "planted"]]) {
+      for (const [name, sample, photo, layout, theme] of [["1-square-deep-teal.png", "betta", "1-betta-planted.jpg", "square", "deep"], ["2-story-planted-green.png", "betta", "1-betta-planted.jpg", "story", "planted"], ["3-landscape-reef-blue.png", "betta", "1-betta-planted.jpg", "wide", "reef"]]) {
         const b64 = await sp.evaluate(async ({ data, layout, theme }) => (await ARC.shareCard.png(data, { layout, theme, show: { gear: true } })).base64, { data: { ...FX.samples[sample], photo: jpg(photo) }, layout, theme });
         fs.writeFileSync(path.join(dir, name), Buffer.from(b64, "base64"));
       }

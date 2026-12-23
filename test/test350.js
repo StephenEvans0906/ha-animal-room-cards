@@ -165,4 +165,36 @@ const ALL_ON = { photo: true, size: true, age: true, style: true, stock: true, p
   assert.ok(!doc.querySelector("parsererror"), "SVG parses");
   assert.strictEqual(doc.querySelectorAll("text").length, list.ops.filter((o) => o.k === "text").length, "one <text> per text op");
 }
+// 10. the user's photo is never cropped: drawn whole (source rect = the whole image) at its own shape, in every layout,
+// for a wide tank shot, a 4:3, a square and a portrait photo; nothing is drawn over it; leftover space is a blurred copy
+{
+  const calls = [];
+  const fakeCtx = () => new Proxy({ drawImage: (...a) => calls.push({ a, filter: fakeCtx.filter }), restore: () => { fakeCtx.filter = "none"; }, filter: "none", measureText: () => ({ width: 10 }), createLinearGradient: () => ({ addColorStop() {} }), createRadialGradient: () => ({ addColorStop() {} }) },
+    { get: (t, k) => (k in t ? t[k] : typeof k === "string" && /^(save|restore|beginPath|rect|clip|fill|stroke|moveTo|lineTo|arc|arcTo|ellipse|closePath|translate|scale|fillText|setTransform|clearRect)$/.test(k) ? () => {} : t[k]), set: (t, k, v) => { if (k === "filter") fakeCtx.filter = v; t[k] = v; return true; } });
+  global.Path2D = class {};
+  for (const [label, iw, ih] of [["wide tank shot", 1958, 768], ["4:3", 1600, 1200], ["square", 1000, 1000], ["portrait", 900, 1600], ["very tall", 600, 1800]]) for (const layout of Object.keys(SC.LAYOUTS)) for (const theme of ["deep", "light"]) {
+    const at = `${label} ${layout} ${theme}`;
+    const list = SC.build({ ...FX.planted, photo: "data:image/jpeg;base64,AAAA", photoW: iw, photoH: ih }, { layout, theme, show: ALL_ON });
+    assert.ok(list.fits, `${at}: fits`);
+    calls.length = 0; fakeCtx.filter = "none";
+    SC.draw(fakeCtx(), list, { photo: { width: iw, height: ih } });
+    const whole = calls.filter((c) => !/blur/.test(c.filter || ""));
+    assert.strictEqual(whole.length, 1, `${at}: the photo drawn once`);
+    const [, sx, sy, sw, sh, dx, dy, dw, dh] = whole[0].a;
+    assert.deepStrictEqual([sx, sy, sw, sh], [0, 0, iw, ih], `${at}: the whole image (no crop)`);
+    assert.ok(Math.abs(dw / dh - iw / ih) < 0.02 * (iw / ih), `${at}: its own shape (${dw}x${dh} for ${iw}x${ih})`);
+    assert.ok(dx >= 0 && dy >= 0 && dx + dw <= list.w + 0.5 && dy + dh <= list.h + 0.5, `${at}: all of it on the image`);
+    assert.ok(dw * dh >= list.w * list.h * 0.1 || dh >= list.h * 0.45, `${at}: a big photo (${Math.round(dw)}x${Math.round(dh)})`);
+    // nothing drawn over the photo: no text and no fade inside its rectangle
+    const over = list.ops.slice(list.ops.findIndex((o) => o.k === "image" && o.fit === "whole") + 1).filter((o) => o.y != null && o.x != null && o.w !== list.w && !(o.x >= dx + dw || o.x + (o.w || 1) <= dx || (o.k === "text" ? o.y - o.size : o.y) >= dy + dh || (o.k === "text" ? o.y : o.y + o.h) <= dy));
+    assert.deepStrictEqual(over.map((o) => o.s || o.k), [], `${at}: nothing over the photo`);
+    // the space around it: the blurred copy (only when it doesn't fill the hero)
+    const blur = calls.filter((c) => /blur/.test(c.filter || ""));
+    const heroFull = layout === "wide" ? Math.abs(dh - list.h) < 1 : Math.abs(dw - list.w) < 1;
+    assert.ok(heroFull || blur.length === 1, `${at}: leftover space filled with the blurred copy`);
+  }
+  // the SVG shows the photo whole too
+  const svg = SC.svg(SC.build({ ...FX.planted, photo: "data:image/jpeg;base64,AAAA", photoW: 900, photoH: 1600 }, { layout: "square" }));
+  assert.ok(/<image data-fit="whole"[^>]*preserveAspectRatio="xMidYMid meet"/.test(svg) && /<image data-fit="cover"[^>]*filter="url\(#f\d+\)"/.test(svg), "SVG: the whole photo over a blurred copy");
+}
 console.log("test350 ok");

@@ -126,6 +126,9 @@
     if (S.gear) out.gear = (Array.isArray(d.gear) ? d.gear : []).filter((g) => g && str(g.name)).map((g) => { const label = gearLabel(g.kind, g.name); return { name: str(g.name), label: label && !str(g.name).toLowerCase().includes(label.toLowerCase()) ? label : "" }; }); // (no "CO2 Pressurized CO2")
     out.icon = iconFor(group, plants.length, rows);
     out.photo = S.photo && typeof d.photo === "string" && /^data:image\//.test(d.photo) ? d.photo : null;
+    // the photo's own shape (width / height): it is always shown whole, never cropped (unknown: 4:3)
+    const pw = num(d.photoW), ph = num(d.photoH);
+    out.photoAspect = pw > 0 && ph > 0 ? Math.min(5, Math.max(0.3, pw / ph)) : 4 / 3;
     return out;
   };
   const gearLabel = (kind, name) => {
@@ -300,13 +303,18 @@
       (l) => !l.noStats && (l.noStats = true),
       (l) => l.stockLines > 0 && ((l.stockLines = 0), true),
     ];
+    // a tall photo keeps its height (it's narrow already); the text gives way first
+    if (F.photo && F.photoAspect < 1.2 && key !== "wide") Object.assign(base, key === "story" ? { photoKeep: 1000, photoMin: 880 } : { photoKeep: 560, photoMin: 500 });
     const lod = { ...base }, run = () => layout(F, lod, { L, T, M, W, H, P, key, mark });
     let res = run();
     for (const step of steps) { while (!res.fits && step(lod)) res = run(); if (res.fits) break; }
     // room left over: a taller photo (square, story) or the content centred beside it (landscape)
     if (res.fits && key !== "wide" && res.slack > 0) {
-      const grow = Math.min(res.slack, (key === "story" ? 1480 : 860) - lod.photoH);
-      if (grow > 0) res = layout(F, { ...lod, photoH: lod.photoH + grow }, { L, T, M, W, H, P, key, mark });
+      let grow = Math.min(res.slack, (key === "story" ? 1480 : 860) - res.hero);
+      if (F.photo && res.hero < Math.round(W / F.photoAspect) && grow > Math.round(W / F.photoAspect) - res.hero && grow <= 120) grow = Math.round(W / F.photoAspect) - res.hero; // up to its natural size, no thin bands
+      // (a photo's hero only grows by a real amount: thin blurred bands around a photo look like a mistake)
+      const nat = F.photo ? Math.round(W / F.photoAspect) : 0;
+      if (grow > (F.photo && res.hero >= nat ? 120 : 0)) res = layout(F, { ...lod, photoH: res.hero + grow, grown: true }, { L, T, M, W, H, P, key, mark });
     }
     return { w: W, h: H, layout: key, theme: opts.theme in THEMES ? opts.theme : "deep", facts: F, lod, ops: res.ops, fits: res.fits };
   };
@@ -319,11 +327,32 @@
     bgOps.push({ k: "rect", x: 0, y: 0, w: W, h: H, fill: T.bg });
     // the hero: the photo, or a drawn scene in the theme's colours with the group's icon
     const wide = key === "wide";
-    const hx = 0, hy = 0, hw = wide ? Math.round(W * 0.46) : W, hh = wide ? H : lod.photoH;
-    if (F.photo) bgOps.push({ k: "image", x: hx, y: hy, w: hw, h: hh, src: "photo" });
-    else scene(bgOps, F, T, hx, hy, hw, hh, key);
-    // the scrim that melts the hero into the page
-    if (wide) bgOps.push({ k: "rect", x: hw - 220, y: 0, w: 221, h: H, fill: { lin: [hw - 220, 0, hw, 0], stops: [[0, T.bg, 0], [1, T.bg, 1]] } });
+    let hw = wide ? Math.round(W * 0.46) : W, hh = wide ? H : lod.photoH;
+    if (F.photo) {
+      // the user's photo is never cropped: the whole photo at its own shape, the space around it filled with a soft blurred,
+      // darkened copy of itself. Square / Story: across the full width (a tall photo: as tall as the hero allows, centred);
+      // Landscape: full height on the left (a very wide photo: as wide as the left side allows, centred)
+      const a = F.photoAspect;
+      let px, py, pw, ph;
+      if (wide) {
+        hw = Math.min(Math.round(H * a), Math.round(W * 0.5)); hh = H;
+        if (Math.round(H * a) <= hw) { pw = hw; ph = H; } else { pw = hw; ph = Math.round(hw / a); }
+        px = 0; py = Math.round((H - ph) / 2);
+      } else {
+        const nat = Math.round(W / a);
+        hh = lod.grown ? lod.photoH : Math.min(lod.photoH, nat);
+        if (nat <= hh) { pw = W; ph = nat; } else { ph = hh; pw = Math.round(hh * a); }
+        px = Math.round((W - pw) / 2); py = Math.round((hh - ph) / 2);
+      }
+      if (pw < hw - 1 || ph < hh - 1) {
+        bgOps.push({ k: "image", x: 0, y: 0, w: hw, h: hh, src: "photo", fit: "cover", blur: 40, dim: T.dark ? 0.5 : 0.8 });
+        // the blurred band under the photo melts into the page
+        if (!wide && py + ph < hh) bgOps.push({ k: "rect", x: 0, y: py + ph, w: W, h: hh - py - ph + 1, fill: { lin: [0, py + ph, 0, hh], stops: [[0, T.bg, 0.15], [1, T.bg, 1]] } });
+      }
+      bgOps.push({ k: "image", x: px, y: py, w: pw, h: ph, src: "photo", fit: "whole" });
+    } else scene(bgOps, F, T, 0, 0, hw, hh, key);
+    // the scrim that melts the drawn scene into the page (a photo gets none: nothing is drawn over it)
+    if (F.photo) { /* none */ } else if (wide) bgOps.push({ k: "rect", x: hw - 220, y: 0, w: 221, h: H, fill: { lin: [hw - 220, 0, hw, 0], stops: [[0, T.bg, 0], [1, T.bg, 1]] } });
     else {
       const sh = Math.round(hh * (F.photo ? (T.dark ? 0.5 : 0.24) : 0.42));
       bgOps.push({ k: "rect", x: 0, y: hh - sh, w: W, h: sh + 1, fill: { lin: [0, hh - sh, 0, hh], stops: [[0, T.bg, 0], [0.55, T.bg, 0.72], [1, T.bg, 1]] } });
@@ -332,10 +361,11 @@
     // a soft glow over the page (and the foot of the hero), so the hero and the page are one surface
     bgOps.push({ k: "rect", x: 0, y: 0, w: W, h: H, fill: { rad: [W * 0.85, H * 1.05, Math.max(W, H) * 0.75], stops: [[0, T.bg2, 0.75], [1, T.bg2, 0]] } });
     // the content column
-    const x = wide ? hw + 20 : P, w = wide ? W - x - P : W - 2 * P;
+    const x = wide ? hw + (F.photo ? 48 : 20) : P, w = wide ? W - x - P : W - 2 * P;
     const footH = mark ? (key === "story" ? 120 : key === "wide" ? 62 : 84) : (key === "story" ? 70 : 44);
-    let y = wide ? P - 4 : hh - Math.round((key === "story" ? 0.13 : 0.16) * hh);
-    const shadow = F.photo && T.dark ? { blur: 18, color: "#000000", alpha: 0.55 } : null;
+    // the text starts under a photo (never over it); over a drawn scene it starts on the scene's fade
+    let y = wide ? P - 4 : F.photo ? hh + Math.round(lod.gap * 0.5) : hh - Math.round((key === "story" ? 0.13 : 0.16) * hh);
+    const shadow = null;
     // kicker: style words, small capitals spaced out, in the accent colour
     if (F.kicker.length) {
       const ks = key === "story" ? 26 : key === "wide" ? 15 : 22, ls = ks * 0.22;
@@ -358,7 +388,7 @@
     }
     const gap = lod.gap;
     // the stats: big numbers in a row (4 at most; Story 2 rows of up to 3 when there are more)
-    const stats = lod.noStats ? [] : F.stats.slice(0, key === "story" ? 6 : 4);
+    const stats = lod.noStats ? [] : F.stats.slice(0, key === "story" ? 6 : key === "wide" && F.photo ? 3 : 4);
     if (stats.length) {
       y += gap + 6;
       const perRow = key === "story" && stats.length > 4 ? 3 : stats.length;
@@ -374,7 +404,7 @@
           const lab = st.l.toUpperCase();
           let lines = null;
           for (let z = ls; z >= Math.round(ls * 0.86) && !lines; z--) if (M(lab, z, 700, z * 0.1) <= cw - 2 * pad) lines = { size: z, lines: [lab] };
-          if (!lines) lines = fitLines(M, lab, cw - 2 * pad, ls, Math.round(ls * 0.8), 700, 2, ls * 0.1);
+          if (!lines) lines = fitLines(M, lab, cw - 2 * pad, ls, Math.max(13, Math.round(ls * 0.8)), 700, 2, ls * 0.1);
           maxLab = Math.max(maxLab, lines.lines.length);
           return { st, i, lines };
         });
@@ -481,7 +511,7 @@
       const shift = Math.round((limit - y - (P - 4)) / 2 * 0.9);
       if (shift > 0) contentOps.forEach((o) => { if (!o.mark && o.y != null) o.y += shift; });
     }
-    return { ops, fits: y <= limit, slack: limit - y, bottom: y };
+    return { ops, fits: y <= limit, slack: limit - y, bottom: y, hero: hh };
   };
 
   // the drawn hero for a tank with no photo: deep water, light rays, bubbles, a sandy floor and the group's icon
@@ -528,7 +558,8 @@
         body.push(`<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}"${o.r ? ` rx="${o.r}"` : ""} fill="${f}"${o.alpha != null ? ` fill-opacity="${o.alpha}"` : ""}${o.stroke && o.salpha ? ` stroke="${o.stroke}" stroke-opacity="${o.salpha}" stroke-width="${o.lw || 1}"` : ""}/>`);
       } else if (o.k === "image") {
         const src = imgs[o.src] || list.facts.photo || "";
-        body.push(`<image data-src="${xml(o.src)}" href="${xml(src)}" x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" preserveAspectRatio="xMidYMid slice"/>`);
+        if (o.fit === "cover") { const id = `f${n++}`; defs.push(`<filter id="${id}"><feGaussianBlur stdDeviation="${o.blur || 0}"/></filter>`); body.push(`<image data-fit="cover" href="${xml(src)}" x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" preserveAspectRatio="xMidYMid slice" filter="url(#${id})" opacity="${o.dim == null ? 1 : o.dim}"/>`); }
+        else body.push(`<image data-fit="whole" href="${xml(src)}" x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" preserveAspectRatio="xMidYMid meet"/>`);
       } else if (o.k === "circle") {
         const [f] = paint(o.fill);
         body.push(`<circle cx="${o.cx}" cy="${o.cy}" r="${o.r}" fill="${o.fill ? f : "none"}"${o.stroke ? ` stroke="${o.stroke}" stroke-width="${o.lw || 1}"` : ""}${al(o)}/>`);
@@ -566,9 +597,14 @@
       } else if (o.k === "image") {
         const im = imgs[o.src];
         if (im && im.width) {
-          const s = Math.max(o.w / im.width, o.h / im.height), sw = o.w / s, sh = o.h / s;
           c.beginPath(); c.rect(o.x, o.y, o.w, o.h); c.clip();
-          c.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, o.x, o.y, o.w, o.h);
+          if (o.fit === "cover") {
+            // the blurred fill behind the photo (cropped to fill: it is only the backdrop), drawn a little larger so the blur
+            // has no soft edges
+            const g = (o.blur || 0) * 2, bw = o.w + 2 * g, bh = o.h + 2 * g, s = Math.max(bw / im.width, bh / im.height), sw = bw / s, sh = bh / s;
+            if ("filter" in c) c.filter = `blur(${o.blur || 0}px) brightness(${o.dim == null ? 1 : o.dim})`; else c.globalAlpha = o.dim == null ? 1 : o.dim;
+            c.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, o.x - g, o.y - g, bw, bh);
+          } else c.drawImage(im, 0, 0, im.width, im.height, o.x, o.y, o.w, o.h); // the whole photo, never cropped
         }
       } else if (o.k === "circle") {
         c.globalAlpha = o.alpha == null ? 1 : o.alpha; c.beginPath(); c.arc(o.cx, o.cy, o.r, 0, Math.PI * 2);
@@ -609,7 +645,7 @@
   // draws onto `canvas` (its own size: the preview is a scaled copy); resolves with the display list
   const paint = async (canvas, data, opts) => {
     const F = facts(data, opts.show), im = F.photo ? await loadImg(F.photo) : null;
-    const list = build(im ? data : { ...data, photo: null }, opts);
+    const list = build(im ? { ...data, photoW: im.naturalWidth || im.width, photoH: im.naturalHeight || im.height } : { ...data, photo: null }, opts);
     const c = canvas.getContext("2d");
     c.setTransform(canvas.width / list.w, 0, 0, canvas.height / list.h, 0, 0);
     c.clearRect(0, 0, list.w, list.h);
