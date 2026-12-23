@@ -89,7 +89,7 @@ def expect(ok, what, detail=""):
     results.append((step_name, bool(ok), what, detail))
     log(("ok   " if ok else "FAIL ") + what + (f"  ({detail})" if detail else ""))
     if not ok:
-        seen = [t for t, _ in screen(guard=False) if t]
+        seen = [t for t, _ in (screen(guard=False) or []) if t]
         log("     on screen: " + (" | ".join(seen)[:700] if seen else "(no text found)"))
         log("     focus: " + focus()[:160])
         shot(f"fail-{len(results):02d}")
@@ -139,7 +139,7 @@ class Node:
 
 def dump():
     for _ in range(5):
-        x = sh("uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml", timeout=40)
+        x = sh("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml", timeout=40)
         i = x.find("<?xml")
         if i >= 0:
             try:
@@ -157,7 +157,7 @@ def focus():
 def answer_dialogs(nodes):
     """System "isn't responding" / "keeps stopping" dialogs: Siphon's own is a failure; anyone else's is answered and noted.
     Returns True when it tapped something (the screen changed)."""
-    texts = [t for t, _ in nodes]
+    texts = [t for t, _ in (nodes or [])]
     joined = " | ".join(texts)
     m = re.search(r"(.+?) (isn't responding|keeps stopping|has stopped)", joined)
     if not m:
@@ -181,10 +181,15 @@ def answer_dialogs(nodes):
 
 
 def screen(guard=True, tips=True):
-    """Every piece of text on screen as (text, Node). guard: answer system dialogs first; tips: skip Quick Tips."""
+    """Every piece of text on screen as (text, Node). guard: answer system dialogs first; tips: skip Quick Tips.
+    None when the screen couldn't be read (so "gone" is never taken from a failed read)."""
+    nodes = None
     for _ in range(4):
         root = dump()
-        nodes = [(Node(n).text, Node(n)) for n in root.iter("node")] if root is not None else []
+        if root is None:
+            nodes = None
+            continue
+        nodes = [(Node(n).text, Node(n)) for n in root.iter("node")]
         if guard and answer_dialogs(nodes):
             continue
         if guard and tips and any(t.startswith("Quick Tips") for t, _ in nodes):
@@ -200,6 +205,7 @@ def screen(guard=True, tips=True):
 
 def find(nodes, sub, exact=False):
     s = sub.lower()
+    nodes = nodes or []
     for t, n in nodes:
         if (t.lower() == s) if exact else (s in t.lower()):
             return n
@@ -209,8 +215,9 @@ def find(nodes, sub, exact=False):
 def wait_for(sub, timeout=60, gone=False, exact=False, tips=True, every=0.5):
     end = time.time() + timeout
     while True:
-        n = find(screen(tips=tips), sub, exact)
-        if (n is None) == gone:
+        nodes = screen(tips=tips)
+        n = find(nodes, sub, exact)
+        if nodes is not None and (n is None) == gone:
             return n if not gone else True
         if time.time() > end:
             return None
@@ -255,7 +262,7 @@ def toast_wait(sub, timeout=25):
 
 
 def field_text(prefix):
-    return next((n.get("text") or "" for _, n in screen() if n.get("class") == "android.widget.EditText" and (n.get("text") or "").startswith(prefix)), "")
+    return next((n.get("text") or "" for _, n in (screen() or []) if n.get("class") == "android.widget.EditText" and (n.get("text") or "").startswith(prefix)), "")
 
 
 def type_into(want):
@@ -340,6 +347,7 @@ def setup():
     for ime in sh("ime list -s").split():
         sh(f"ime disable {ime}")
     log("on-screen keyboards switched off: " + (sh("ime list -s").strip() or "none left"))
+    adb("logcat", "-G", "16M", check=False)  # big enough that an early error is still there at the end
     adb("logcat", "-c", check=False)
     adb("logcat", "-b", "crash", "-c", check=False)
     return today
@@ -390,7 +398,7 @@ def new_user():
     end = time.time() + 30
     while name is None and time.time() < end:
         nodes = screen()
-        boxes = [n for _, n in nodes if n.get("class") == "android.widget.EditText"]
+        boxes = [n for _, n in (nodes or []) if n.get("class") == "android.widget.EditText"]
         name = next((n for n in boxes if n.get("resource-id") == "ed_name"), boxes[0] if boxes else None)
         if name is None:
             time.sleep(0.5)
@@ -420,7 +428,12 @@ def new_user():
     t = toast_wait("✅ Logged:")
     expect(t is not None and "30%" in t, "💧 30% WC shows the \"Logged … Water Change · 30%\" toast", t or "")
     shot("after-water-change")
-    logged = [e for e in saved_list("log") if "30" in json.dumps(e) and "wc" in json.dumps(e).lower()]
+    def ent(e):
+        try:
+            return json.loads(e.get("description") or "{}")
+        except ValueError:
+            return {}
+    logged = [e for e in saved_list("log") if ent(e).get("type") == "wc" and ent(e).get("pct") == 30]
     expect(bool(logged), "the water change is in the app's saved log")
     time.sleep(4.6)  # (the toast goes)
     back()
@@ -477,7 +490,7 @@ def restore():
            f"Replace Everything says it imported {want['tanks']} tanks and {want['log']} log entries", msg[:120])
     shot("imported")
     # On This Phone (the numbers under Tanks / Log Entries / Supplies)
-    nodes = screen()
+    nodes = screen() or []
     texts = [t for t, _ in nodes]
     def stat(label):
         for i, t in enumerate(texts):
@@ -527,7 +540,7 @@ def widget(today):
         wd = json.loads(wj)
     except ValueError:
         wd = {}
-    expect(bool(wd.get("rows")), "Siphon wrote today's widget rows", f"rowsFor {wd.get('rowsFor')}, {len(wd.get('rows') or [])} rows, pro {wd.get('pro')}")
+    expect(bool(wd.get("rows")) and wd.get("rowsFor") == today, "Siphon wrote today's widget rows", f"rowsFor {wd.get('rowsFor')}, {len(wd.get('rows') or [])} rows, pro {wd.get('pro')}")
     sh("input keyevent 3")
     time.sleep(1)
     adb("shell", "am", "start", "-n", f"{HOST_PKG}/.Home", "--ez", "rebind", "true", "--es", "clock", "10:00", "--ei", "height", "350", check=False)
@@ -539,7 +552,7 @@ def widget(today):
     # rows draw (each is a title, a line under it, and a circle to tick)
     rows, end = [], time.time() + 30
     while time.time() < end:
-        nodes = widget_nodes()
+        nodes = widget_nodes() or []
         texts = [t for t, _ in nodes]
         loading = any(re.fullmatch(r"Loading…?|Loading\.\.\.", t) for t in texts)
         rows = [(t, n) for t, n in nodes if t and any(k in t for k in ("Water Change", "Feed ", "Clean ", "Check ", "Dose ", "Test ", "Treat"))]
@@ -548,7 +561,7 @@ def widget(today):
         time.sleep(1)
     shot("widget")
     expect(bool(rows) and not loading, "the widget's rows draw (not \"Loading…\")", f"{len(rows)} rows: " + " | ".join(t for t, _ in rows)[:160])
-    count = next((n for t, n in widget_nodes() if re.search(r"\d+ Due\b", t) and not t.startswith("Tomorrow")), None)
+    count = next((n for t, n in (widget_nodes() or []) if re.search(r"\d+ Due\b", t) and not t.startswith("Tomorrow")), None)
     expect(count is not None, "the widget header counts what's due", count.text if count is not None else "")
     bad = [l for l in adb("logcat", "-d", check=False).splitlines() if INFLATE.search(l)]
     expect(not bad, "no RemoteViews / widget errors in the Android log", " / ".join(bad)[:300])
@@ -559,18 +572,25 @@ def widget(today):
     row_title = wc.text
     log(f"     ticking off: {row_title}")
     log_before = saved_list("log")
-    t0 = time.time()
     tap(wc)
-    armed = wait_for("Tap Again To Log", 3.5, tips=False, every=0.1)
-    if time.time() - t0 > 4.2:
-        tap(wc)
-        time.sleep(0.6)
-    tap(wc)
+    armed = wait_for("Tap Again To Log", 4, tips=False, every=0.1)
     expect(armed is not None, "the first tap says \"Tap Again To Log\"")
-    logged = wait_for("Logged · Tap To Undo", 20, tips=False)
+    # the second tap must land within 5 s of the first; if the screen read was slow it only arms the row again,
+    # so look before each further tap (never a tap on a row that's already logged: that would undo it)
+    logged = None
+    for _ in range(3):
+        nodes = widget_nodes() or []
+        if find(nodes, "Logged · Tap To Undo") is not None:
+            logged = True
+            break
+        tap(wc)
+        logged = wait_for("Logged · Tap To Undo", 4, tips=False, every=0.1)
+        if logged is not None:
+            break
     expect(logged is not None, "the second tap says \"Logged · Tap To Undo\"")
     time.sleep(1.5)
-    shot("widget-ticked", raw="2-widget.png")
+    # the store screenshot only from a widget that really shows the ticked row
+    shot("widget-ticked", raw="2-widget.png" if logged is not None and armed is not None else None)
     # open Siphon from the widget's header: it logs the ticked row with a toast
     tap(wait_for("Today", 10, exact=True, tips=False) or title)
     t = toast_wait("Logged From Widget", 40)
@@ -584,8 +604,16 @@ def widget(today):
     # back on the home screen, the logged row is gone from the widget
     sh("input keyevent 3")
     time.sleep(3)
-    still = [t for t, _ in widget_nodes() if t == row_title]
-    expect(not still, "after Siphon logged it, the row is gone from the widget")
+    nodes = None
+    for _ in range(10):
+        nodes = widget_nodes()
+        if nodes and find(nodes, "Today", exact=True) is not None and not [t for t, _ in nodes if t == row_title]:
+            break
+        time.sleep(1)
+    header = bool(nodes) and find(nodes, "Today", exact=True) is not None
+    still = [t for t, _ in (nodes or []) if t == row_title]
+    left = [t for t, _ in (nodes or []) if re.search(r"\d+ Due\b|All Done|All Caught Up", t) and not t.startswith("Tomorrow")]
+    expect(header and not still and bool(left), "after Siphon logged it, the row is gone from the widget", " | ".join(left)[:80])
     shot("widget-after")
     return True
 
