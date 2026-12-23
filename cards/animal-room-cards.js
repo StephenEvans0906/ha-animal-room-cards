@@ -826,7 +826,7 @@ class FishRoomCard extends RoomCardBase {
     const { tanks } = this._model(), pro = this._pro(), out = [];
     const unitOf = (p) => { const u = wpUnit(p); return /^°[FC]$/.test(u) ? u : u ? ` ${u}` : ""; };
     const num = (p, v) => fmtNum(dispV(p.k, v));
-    for (const t of tanks.filter((x) => !x.archived && !x.planned && x.id && !x.broken)) try {
+    for (const t of tanks.filter((x) => !x.archived && !x.planned && x.id && !x.broken && !isKitT(x))) try { // (onboarding: never the sample tank)
       const tests = (t.wp || []).filter((p) => t.latest[p.k]).map((p) => {
         const L = t.latest[p.k], lo = p.lo != null && p.lo !== "" && isFinite(+p.lo) ? +p.lo : null, hi = p.hi != null && p.hi !== "" && isFinite(+p.hi) ? +p.hi : null;
         const range = lo != null && hi != null ? `${num(p, lo)}–${num(p, hi)}` : hi != null ? `≤ ${num(p, hi)}` : lo != null ? `≥ ${num(p, lo)}` : "";

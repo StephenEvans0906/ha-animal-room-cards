@@ -972,7 +972,7 @@ class RoomCardBase extends HTMLElement {
   // card's own log lines (logOpts). unpriced: sales / purchases saved without a price (only listed under Need A Look)
   // settingsHtml: the card's own Money settings, behind ⚙ in the header
   // byPeriod: the card's By section already follows the period picked (no "covers all years" note)
-  _moneyModalHtml({ logEid, logOpts, entityLabel, sales = [], spends = [], unpriced = [], extraKvs = [], byHtml, footHtml = "", settingsHtml = "", hasSource = false, richItems = false, byPeriod = false }) {
+  _moneyModalHtml({ logEid, logOpts, entityLabel, sales = [], spends = [], unpriced = [], extraKvs = [], byHtml, footHtml = "", settingsHtml = "", hasSource = false, richItems = false, byPeriod = false, emptyHtml = "" }) {
     const s = this._state, today = todayStr(), yr = today.slice(0, 4);
     const pro = this._proYears();
     // what an open row's details need (the entity's name, all sales for "Bought N Times"); an entry gone since is closed
@@ -1060,7 +1060,7 @@ class RoomCardBase extends HTMLElement {
     const sumFit = [fitCls("msfs", need3(1.15)), fitCls("msfb", need3(1)), cmpW.length ? fitCls("mcfs", cmpNeed(Math.max(cmpW.x || 0, ...cmpW))) : ""].filter(Boolean).join(" ");
     const sumHtml = `<div class="msumc"><div class="msum" data-fit="${sumFit}"><div><div class="muted small"><i class="mdot in"></i>In</div><div class="big">${sumV[0]}</div></div><div><div class="muted small"><i class="mdot out"></i>Spent</div><div class="big">${sumV[1]}</div>${T.fees ? `<div class="small muted mfee">incl. ${fmtMoney(T.fees)} Fees</div>` : ""}</div><div><div class="muted small">Net</div><div class="big ${signCls(T.net)}">${sumV[2]}</div></div></div>
       ${cmps.some(Boolean) ? `<div class="mcmps" data-fit="${sumFit}">${cmps.map((c) => `<div>${c}</div>`).join("")}</div>` : ""}</div>
-      <div class="mcountrow"><span class="muted small mcount">${counts || `Nothing Logged In ${esc(perLabel)}`}</span>${attnHtml}</div>${moLine ? `<div class="muted small mmonthly">${moLine}</div>` : ""}
+      <div class="mcountrow"><span class="muted small mcount">${counts || `Nothing Logged In ${esc(perLabel)}`}</span>${attnHtml}</div>${emptyHtml && !sales.length && !spends.length && !unpriced.length ? emptyHtml : ""}${moLine ? `<div class="muted small mmonthly">${moLine}</div>` : ""}
       ${extraKvs.filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span>${v}</span></div>`).join("")}`;
 
     // bar chart: In and Spent bars with a light top-of-scale label; the window never moves when a bar is picked
@@ -5121,7 +5121,7 @@ const EXP_CATS = ["Shrimp", "Fish", "Snails", "Inverts", "Plants", "Equipment", 
 const sinceTxt = (s) => { if (!s) return ""; s = String(s); if (realDate(s)) { const d = daysBetween(s, todayStr()), a = Math.abs(d), n = a >= 60 ? `${Math.round(a / 30.4)} mo` : `${a} Day${a === 1 ? "" : "s"}`; return `${new Date(dnum(s)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })} (${d === 0 ? "Today" : d < 0 ? `In ${n}` : n})`; } if (/^\d{4}-(0[1-9]|1[0-2])$/.test(s)) return new Date(dnum(s + "-01")).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }); return s; };
 
 class FishRoomCard extends RoomCardBase {
-  constructor() { super(); this.LISTS = [F_TANKS, F_LOG, "todo.fish_notes", F_SUP, F_DEL]; this.SYNC_LISTS = { [F_TANKS]: "tanks", [F_LOG]: "log", [F_SUP]: "supplies" }; this.DELETED_LIST = F_DEL; this.SETTINGS_LIST = "todo.fish_notes"; this.PAGE = "fish"; this.ACCENTS = { aqua: "#3fc8c0", coral: "#f08a6c", violet: "#9b8cf0", gold: "#e2b54a", lime: "#8fd14f" }; this.THEME = F_THEME; }
+  constructor() { super(); this.LISTS = [F_TANKS, F_LOG, "todo.fish_notes", F_SUP, F_DEL]; this.SYNC_LISTS = { [F_TANKS]: "tanks", [F_LOG]: "log", [F_SUP]: "supplies" }; this.DELETED_LIST = F_DEL; this.SETTINGS_LIST = "todo.fish_notes"; this.PAGE = "fish"; this.ACCENTS = { aqua: "#3fc8c0", coral: "#f08a6c", violet: "#9b8cf0", gold: "#e2b54a", lime: "#8fd14f" }; this.THEME = F_THEME + ONB_CSS; }
   // ---- one copy of the fish rules: on the dashboard the card runs app/www/fishlogic.js (bundled) and saves with plain todo
   // actions, as the phone does. The phone app (hass.local) already runs the same rules behind its stand-in. Config
   // `use_scripts: true` goes back to the Home Assistant scripts.
@@ -5143,6 +5143,7 @@ class FishRoomCard extends RoomCardBase {
     return this._items(F_TANKS).filter((it) => {
       const d = parse(it.description);
       if (!d || !d.id || d.archived) return false; // (no id: unreadable, and Archive can't find it)
+      if (d.sampleKit && /^Sample: /.test(String(it.summary || ""))) return false; // the sample tank (Explore With A Sample Tank) never counts, whatever is logged on it
       if (d.sample !== true) return true;
       return !/^Sample: /.test(String(it.summary || "")) || logs.some((x) => x.tankId === d.id && x.sample !== true);
     });
@@ -5251,7 +5252,7 @@ class FishRoomCard extends RoomCardBase {
   // Overdue things keep counting; supplies low only on today's entry. Returns [{ date, text }], only days with something due.
   dueSchedule(days = 14) {
     const { tanks, supplies } = this._model();
-    const today = todayStr(), live = tanks.filter((t) => !t.archived && !t.planned), out = [], alertsOn = this._show("alerts");
+    const today = todayStr(), live = tanks.filter((t) => !t.archived && !t.planned && !isKitT(t)), out = [], alertsOn = this._show("alerts"); // (no phone reminders for the sample tank)
     for (let i = 0; i < days; i++) {
       const d = addDays(today, i); if (!d) continue;
       const wcT = live.filter((t) => t.nextWc && t.nextWc <= d);
@@ -5287,7 +5288,7 @@ class FishRoomCard extends RoomCardBase {
     const lateOf = (left) => (left != null && left < 0 ? -left : 0);
     const VERB = { Cleaned: "Clean", Refilled: "Refill", Replaced: "Replace", Changed: "Change", Checked: "Check", Serviced: "Service" };
     const add = (r) => { r.sub = titleName(r.sub); r.text = `${r.sub} · ${r.title}${r.late ? ` · Overdue ${r.late}d` : ""}`; out.push(r); };
-    for (const t of tanks.filter((x) => !x.archived && !x.planned && x.id)) {
+    for (const t of tanks.filter((x) => !x.archived && !x.planned && x.id && !isKitT(x))) { // (the sample tank stays off the widget)
       if (t.nextWc && t.nextWc <= today) {
         const pct = t.lastWc && +t.lastWc._d.pct > 0 && +t.lastWc._d.pct <= 100 ? +t.lastWc._d.pct : 30;
         add({ key: `wc|${t.id}`, tank: t.id, kind: "wc", title: `${pct}% Water Change`, sub: t.name, late: lateOf(daysBetween(today, t.nextWc)), log: { type: "wc", pct } });
@@ -5320,7 +5321,7 @@ class FishRoomCard extends RoomCardBase {
     const { tanks } = this._model(), pro = this._pro(), out = [];
     const unitOf = (p) => { const u = wpUnit(p); return /^°[FC]$/.test(u) ? u : u ? ` ${u}` : ""; };
     const num = (p, v) => fmtNum(dispV(p.k, v));
-    for (const t of tanks.filter((x) => !x.archived && !x.planned && x.id && !x.broken)) try {
+    for (const t of tanks.filter((x) => !x.archived && !x.planned && x.id && !x.broken && !isKitT(x))) try { // (onboarding: never the sample tank)
       const tests = (t.wp || []).filter((p) => t.latest[p.k]).map((p) => {
         const L = t.latest[p.k], lo = p.lo != null && p.lo !== "" && isFinite(+p.lo) ? +p.lo : null, hi = p.hi != null && p.hi !== "" && isFinite(+p.hi) ? +p.hi : null;
         const range = lo != null && hi != null ? `${num(p, lo)}–${num(p, hi)}` : hi != null ? `≤ ${num(p, hi)}` : lo != null ? `≥ ${num(p, lo)}` : "";
@@ -5598,10 +5599,12 @@ class FishRoomCard extends RoomCardBase {
     // (an order with an Added logged for it is arrived, whatever its record says: a sync can bring back an older "open")
     const arrivedIds = new Set(logs.filter((l) => l._d.type === "added" && l._d.orderId != null).map((l) => String(l._d.orderId)));
     const ordState = (d) => (d.order === "open" && d.id != null && arrivedIds.has(String(d.id)) ? "arrived" : d.order);
-    const openOrders = logs.filter((l) => l._d.type === "expense" && ordState(l._d) === "open").sort((a, b) => String(a._d.date || "").localeCompare(String(b._d.date || "")));
+    // the sample tank's money and orders are made up: never in Money or On Order (onboarding)
+    const kitIds = new Set(tanks.filter(isKitT).map((t) => t.id)), realL = (l) => !l._d.sampleKit && (!kitIds.size || !kitIds.has(l._d.tankId));
+    const openOrders = logs.filter((l) => l._d.type === "expense" && ordState(l._d) === "open" && realL(l)).sort((a, b) => String(a._d.date || "").localeCompare(String(b._d.date || "")));
     tanks.forEach((t) => { t.orders = openOrders.filter((l) => l._d.tankId === t.id); });
-    const sales = logs.filter((l) => l._d.type === "sale" && l._d.price != null);
-    const spend = logs.filter((l) => (l._d.type === "expense" || l._d.type === "added") && l._d.price != null && l._d.price !== "");
+    const sales = logs.filter((l) => l._d.type === "sale" && l._d.price != null && realL(l));
+    const spend = logs.filter((l) => (l._d.type === "expense" || l._d.type === "added") && l._d.price != null && l._d.price !== "" && realL(l));
     const y = today.slice(0, 4);
     const sum = (arr) => arr.reduce((s, l) => s + (+l._d.price || 0), 0);
     const year = sales.filter((l) => (l._d.date || "").startsWith(y));
@@ -5622,7 +5625,7 @@ class FishRoomCard extends RoomCardBase {
       return { item: l, date: d.date || "", sortKey: d.sortKey || 0, price: +d.price || 0, qty: +d.count || 0, entity: t ? t.name : "No Tank", seller: String(d.seller || "").trim(), platform: String(d.platform || "").trim(), cat: spendCat(d, t), what: d.what || "", noTank: !t, ...(d.order ? { orderState: ordState(d) } : {}) };
     });
     // sales and purchases saved without a price: not in any total, only listed under Money's Need A Look
-    const moneyUnpriced = logs.filter((l) => (l._d.type === "sale" && l._d.price == null) || (l._d.type === "expense" && (l._d.price == null || l._d.price === ""))).map((l) => {
+    const moneyUnpriced = logs.filter((l) => realL(l)).filter((l) => (l._d.type === "sale" && l._d.price == null) || (l._d.type === "expense" && (l._d.price == null || l._d.price === ""))).map((l) => {
       const d = l._d, t = tanksById[d.tankId], sale = d.type === "sale";
       return { item: l, sale, noPrice: true, ...(d.order ? { orderState: ordState(d) } : {}), noTank: !t, date: d.date || "", sortKey: d.sortKey || 0, price: 0, qty: +d.count || 0, entity: t ? t.name : "No Tank", buyer: sale ? String(d.buyer || "").trim() : "", seller: String(d.seller || "").trim(), platform: String(d.platform || "").trim(), cat: sale ? d.cat || "Other" : spendCat(d, t), what: d.what || "" };
     });
@@ -6019,6 +6022,7 @@ class FishRoomCard extends RoomCardBase {
     return String(parse(it && it.description).updated ?? "");
   }
   _backdropClose(how) {
+    if (how === "outside" && this._state.modal === "guide") return false; // (onboarding: a stray tap keeps the steps)
     if (!this._edKey || this._edSig() === this._edClean) return true;
     if (this._tapTrusted && this._discardAt && Date.now() - this._discardAt < 500) return false; // the second half of a double tap
     if (this._discardAt && Date.now() - this._discardAt < 5000) { this._discardAt = 0; this._toast("Discarded Changes"); return true; }
@@ -6203,7 +6207,7 @@ class FishRoomCard extends RoomCardBase {
     const g = (eq || []).find((x) => x && nameKey(x.name) === nameKey(d.what));
     return g ? gearActs(g)[0] : "";
   }
-  _soleFor() { const a = this._items(F_TANKS).map((x) => parse(x.description)).filter((x) => x && !x.archived); return a.length === 1 && a[0].id ? String(a[0].id) : ""; }
+  _soleFor() { const a = this._items(F_TANKS).map((x) => ({ ...(parse(x.description) || {}), summary: x.summary })).filter((x) => x && !x.archived && !isKitT(x)); return a.length === 1 && a[0].id ? String(a[0].id) : ""; }
   _purchaseCfg(activeTanks) {
     return {
       cats: EXP_CATS,
@@ -6481,6 +6485,7 @@ class FishRoomCard extends RoomCardBase {
     if (!Array.isArray(t.plants2)) {
       if (!this._plNoteN || this._plNoteN[0] !== t.plants) this._plNoteN = [t.plants, t.plants && !t.archived ? parsePlantNote(t.plants).length : 0];
       const n = t.archived ? 0 : this._plNoteN[1];
+      if (!n) return t.archived ? "" : `${this._sect("Plants")}${this._onbEmpty("No Plants Listed. Add them to see where each one grows.", `<button class="primary alt small" data-onbfix="plants">🌱 Add Plants</button>`)}`;
       return n ? `${this._sect("Tank Map")}<div class="muted small">Your Plants note lists ${n} plant${n === 1 ? "" : "s"}. Check them once to see them on a map of the tank.</div><button class="primary alt wide" id="plreview">🌱 Check ${n} Plant${n === 1 ? "" : "s"} From Your Notes</button>` : "";
     }
     const act = t.plants2.filter((p) => !p.gone), gone = t.plants2.filter((p) => p.gone);
@@ -6491,7 +6496,7 @@ class FishRoomCard extends RoomCardBase {
     const strips = PL_TAGS.map(([k, n]) => strip(n, act.filter((p) => p.tags.includes(k)))).join("") + strip("Not Placed Yet", act.filter((p) => !p.cells.length && !p.tags.length));
     const hp = s.plHist && t.plants2.find((p) => p.id === s.plHist);
     const goneHtml = gone.length ? `<div class="muted small" style="margin-top:8px">Removed</div>${gone.map((p) => `<div class="kv"><span>${nm(p)} <span class="muted small">${realDate(p.gone) ? `Removed ${esc(prettyShort(p.gone))}` : "Removed"}</span></span><span><button type="button" class="link" data-plrestore="${esc(p.id)}" ${s.busy ? "disabled" : ""}>↩️ Restore</button></span></div>`).join("")}` : "";
-    return `${this._sect("Tank Map")}${grid}${strips}${act.length ? "" : `<div class="muted small">No Plants In The Tank Now</div>`}${hp ? this._plHistHtml(t, hp) : ""}${goneHtml}`;
+    return `${this._sect("Tank Map")}${grid}${strips}${act.length ? "" : t.archived ? `<div class="muted small">No Plants In The Tank Now</div>` : this._onbEmpty("No Plants In The Tank Now", `<button class="primary alt small" data-onbfix="plants">🌱 Add Plants</button>`)}${hp ? this._plHistHtml(t, hp) : ""}${goneHtml}`;
   }
   // a plant's history: when it was added and its trims (linked by its id, or an id merged into it, so a rename keeps them;
   // older trims with no ids by its name or any name it had before, `names`)
@@ -6895,7 +6900,7 @@ class FishRoomCard extends RoomCardBase {
     await this._script("fish_tank_update", { tank, changes: {}, order }).catch(() => null); // only the order: the rows are saved either way
   }
   _moveHtml(t, tanks) {
-    const dests = tanks.filter((x) => !x.archived && x.uid !== t.uid).sort((a, b) => a.name.localeCompare(b.name));
+    const dests = tanks.filter((x) => !x.archived && x.uid !== t.uid && isKitT(x) === isKitT(t)).sort((a, b) => a.name.localeCompare(b.name));
     const qAsk = String(this._state.mvQ || "").startsWith(`${t.uid}|`); // asked about an unfinished quarantine: the next Save moves anyway
     return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Move Livestock</div><button class="x" id="close" aria-label="Close">✕</button></div>
       <div class="msub">From ${esc(t.name)}</div>
@@ -7574,7 +7579,7 @@ class FishRoomCard extends RoomCardBase {
   _searchResultsHtml(q) {
     const m = this._model(), res = searchModel(m, q, (l) => this._formatLog(l, { tanksById: m.tanksById }));
     if (!res.words.length) return "";
-    if (!res.total) return `<div class="muted" style="margin-top:12px">No Matches</div><div class="muted small">Try Fewer Words</div>`;
+    if (!res.total) return `<div class="muted" style="margin-top:12px">No Matches</div><div class="onbempty"><span>Try Fewer Words</span><button class="primary alt small" id="sqclear">✕ Clear Search</button></div>`;
     const g = res.groups, tag = (txt) => ` <span class="badge">${txt}</span>`;
     const row = (attrs, main, sub) => `<button class="offrow" ${attrs}><b>${main}</b> <span>${sub}</span></button>`;
     const parts = [];
@@ -7637,7 +7642,7 @@ class FishRoomCard extends RoomCardBase {
       const head = keys.map((k) => { const p = custom[k] || { k }; const u = wpUnit(p); return `${p.name || wpNameByKey(k)}${u ? ` (${u})` : ""}`; });
       TU = tu0;
       const rows = [["Date", "Tank", "Type", "What", "Count", "Percent", "Price", "Fee", "Buyer", "Platform", "From", "Category", "Amount", "Unit", ...head, "Note"]];
-      logs.forEach((l) => { const d = l._d; rows.push([d.date || "", tname(d.tankId), d.move === "out" ? "Moved Out" : d.move === "in" ? "Moved In" : F_LABEL[d.type] || d.type || "", d.what || "", d.count ?? "", d.pct ?? "", d.price ?? "", d.fee ?? "", d.buyer || "", d.platform || "", d.seller || "", d.cat || "", d.amount ?? "", d.unit || "", ...keys.map((k) => d[`p_${k}`] ?? ""), d.note || ""]); });
+      logs.filter((l) => !l._d.sampleKit && !isKitT(tanksById[l._d.tankId])).forEach((l) => { const d = l._d; rows.push([d.date || "", tname(d.tankId), d.move === "out" ? "Moved Out" : d.move === "in" ? "Moved In" : F_LABEL[d.type] || d.type || "", d.what || "", d.count ?? "", d.pct ?? "", d.price ?? "", d.fee ?? "", d.buyer || "", d.platform || "", d.seller || "", d.cat || "", d.amount ?? "", d.unit || "", ...keys.map((k) => d[`p_${k}`] ?? ""), d.note || ""]); });
       return { name: `siphon-log-${today}.csv`, text: BOM + toCsv(rows), mime: "text/csv" };
     }
     if (kind === "money") {
@@ -7690,7 +7695,7 @@ class FishRoomCard extends RoomCardBase {
     const warnTile = !t.planned && (t.gearDue.length || t.outRange.length || ((t.rising.length || (t.falling || []).length || (t.swings || []).length) && this._show("alerts")) || t.treatRun.some((x) => !x.dosedToday) || (t.testInfo && (t.testInfo.due || t.testInfo.late)) || t.doseDue.length || ["due", "late"].includes(t.feedStatus) || (t.quarDone || []).length);
     const oor = t.outRange.slice(0, 2).map((x) => `${wpName(x.p)} ${fmtVal(x.p, x.v)}`).join(", ") + (t.outRange.length > 2 ? ` +${t.outRange.length - 2}` : "");
     return `<button class="tile st-${(t.status === "ok" || t.status === "none") && warnTile ? "due" : t.status}" data-open="${esc(t.uid)}">
-      <div class="tname">${esc(t.name)}</div>${this._show("size") && t.size ? `<div class="tsub">${esc(t.size)}</div>` : ""}
+      <div class="tname">${esc(t.name)}</div>${this._onbBadge(t)}${this._show("size") && t.size ? `<div class="tsub">${esc(t.size)}</div>` : ""}
       ${this._show("status") && (t.planned || String(t.wcDays) !== "0") ? `<div class="tstat${t.status === "none" ? " quiet" : ""}">${esc(t.statusText)}</div>` : ""}
       ${!this._show("status") && !t.planned && (t.status === "late" || t.status === "due") ? `<div class="badge warn">${t.status === "late" ? "WC Overdue" : "WC Due"}</div>` : ""}
       ${t.lastWc && !t.planned && this._show("lastwc") ? `<div class="tsub">Last WC ${esc(agoT(t.lastWc._d.date))}${t.lastWc._d.pct ? ` · ${esc(t.lastWc._d.pct)}%` : ""}</div>` : ""}
@@ -7740,11 +7745,11 @@ class FishRoomCard extends RoomCardBase {
       return `${this._sect(g, { major: true, right })}<div class="grid">${ts.map((t) => this._tile(t)).join("")}</div>`;
     }).join("");
     // nothing saved at all: say what to do first
-    const body = tanks.length ? tankBody : `<div class="first"><div class="big">Welcome To ${esc((this._config && this._config.title) || "Fish Room")}</div><div class="muted" style="margin:6px 0 12px">Add a tank to start logging water changes, tests, feeding, livestock and spending.${window.ARC_DEVICE_DATES ? " Everything is saved on this phone." : ""}</div><button class="primary wide" id="firsttank">➕ Add Your First Tank</button>${this._config && this._config.samples ? `<button class="primary alt wide" id="trysamples" style="margin-top:8px">🐟 Try Sample Tanks</button>` : ""}${this._config && this._config.restore ? `<button class="primary alt wide" id="restorebtn" style="margin-top:8px">Moving From Another Phone? Restore A Backup</button>` : ""}</div>`;
+    const body = tanks.length ? tankBody : this._welcomeHtml();
     // sample tanks (added by the app's Try Sample Tanks) get a slim banner with a way to clear them
     // open orders: a link to them in Money
     // (open orders: the header's "📦 N On Order" is the button to them in Money; no second link under the buttons)
-    const sampleBanner = (tanks.some((t) => t.sample === true) ? `<div class="banner" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>You're looking at sample tanks.</span><button class="primary alt small" id="clearsamples">Clear Samples</button></div>` : "");
+    const sampleBanner = this._sampleKitBanner(tanks) + (tanks.some((t) => t.sample === true && !isKitT(t)) ? `<div class="banner" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>You're looking at sample tanks.</span><button class="primary alt small" id="clearsamples">Clear Samples</button></div>` : "");
     const plannedHtml = planned.length ? `${this._sect("Planned", { major: true })}<div class="grid">${planned.map((t) => this._tile(t)).join("")}</div>` : "";
     // the big money numbers: Auto = once anything has been sold; otherwise a slim Money line (the switch is in the Money popup)
     // (last year's totals as Money has them: Spent includes the sales' fees)
@@ -7762,7 +7767,7 @@ class FishRoomCard extends RoomCardBase {
       return `<div class="suprow"><button class="supinfo" data-supopen="${esc(x.uid)}"><b>${esc(x.name)}</b><br><span class="small ${bad ? "warnc" : "muted"}">${x.qty != null ? esc(`${fmtNum(x.qty)}${x.unit ? ` ${unitTxt(x.qty, x.unit)}` : ""}`) : "Amount Not Set"}${flag ? ` · ${esc(flag)}` : ""}</span></button>
         <button class="qb" data-supdec="${esc(x.uid)}" aria-label="One Less: ${esc(x.name)}">−</button><button class="qb" data-supinc="${esc(x.uid)}" aria-label="One More: ${esc(x.name)}">+</button></div>`;
     }).join("");
-    const suppliesHtml = `${this._sect("Supplies", { major: true, right: `<button class="primary alt small" id="supadd">➕ Supply</button>` })}${supplies.length ? `<div class="suplist">${supRows}</div>` : `<div class="muted small">No Supplies Tracked Yet</div>`}`;
+    const suppliesHtml = `${this._sect("Supplies", { major: true, right: `<button class="primary alt small" id="supadd">➕ Supply</button>` })}${supplies.length ? `<div class="suplist">${supRows}</div>` : this._onbEmpty("No Supplies Tracked Yet. Add food, test kits or medicine to see when they run low.", `<button class="primary alt small" data-onbfix="supply">➕ Add A Supply</button>`)}`;
     const buyCfg = this._purchaseCfg(active);
     const saleCfg = this._saleCfg(active);
 
@@ -7781,6 +7786,8 @@ class FishRoomCard extends RoomCardBase {
         sales: money.moneySales,
         spends: money.moneySpends,
         unpriced: money.moneyUnpriced,
+        // nothing logged at all (onboarding): one line and the button that logs the first one
+        emptyHtml: this._onbEmpty("Nothing logged yet. Purchases and sales you log add up here.", `<button class="primary alt small" id="moneyfirst">🧾 Log A Purchase</button>`),
         // Export: the period shown, as a spreadsheet (not when it has nothing, nor on the open orders, which span every period)
         footHtml: s.moneyOrders || ![...money.moneySales, ...money.moneySpends, ...money.moneyUnpriced].some((e) => window.ARC.MONEY.inPer(e, this._moneyPerNow())) ? ""
           : `<div style="text-align:right;margin-top:10px"><button class="link small" id="moneyexport">⬇️ Export ${esc(window.ARC.MONEY.label(this._moneyPerNow()))}</button></div>`,
@@ -7799,6 +7806,8 @@ class FishRoomCard extends RoomCardBase {
       modal = this._searchHtml();
     } else if (s.modal === "prolimit") {
       modal = this._proLimitHtml();
+    } else if (s.modal === "guide") {
+      modal = this._guideHtml();
     } else if (s.modal === "addtank") {
       modal = this._editTankHtml({ name: "", group: "Fish", wcDays: "", livestock: [], gear: [] }, true);
     } else if (s.modal === "rackwc") {
@@ -7889,7 +7898,7 @@ class FishRoomCard extends RoomCardBase {
       const hiOut = s.hiLs && lsOut.some((x) => (x.base && x.base.rid && s.hiLs.rid === x.base.rid) || (!s.hiLs.rid && s.hiLs.name === x.name));
       const outOpen = hiOut || s.lsGone === t.uid;
       const outHtml = lsOut.length ? `<button class="link small lsgone" id="lsgone" aria-expanded="${outOpen}" aria-controls="lsgonelist">${outOpen ? "▾" : "▸"} ${lsOut.length} Moved / Sold Out</button>${outOpen ? `<div id="lsgonelist">${lsOut.map(lsRow).join("")}</div>` : ""}` : "";
-      const lsHtml = (t.quarantine === true && !t.planned ? `<div class="muted small">🩺 Quarantine Tank: ${t.qDays} Days From Each Added / Move In.</div>` : "") + (t.livestock.length ? lsOn.map(lsRow).join("") + (lsOn.length ? "" : `<div class="muted small">None Here Now.</div>`) + outHtml : `<div class="muted small">No Livestock Yet. ✏️ Edit To Add.</div>`);
+      const lsHtml = (t.quarantine === true && !t.planned ? `<div class="muted small">🩺 Quarantine Tank: ${t.qDays} Days From Each Added / Move In.</div>` : "") + (t.livestock.length ? lsOn.map(lsRow).join("") + (lsOn.length ? "" : `<div class="muted small">None Here Now.</div>`) + outHtml : t.archived ? `<div class="muted small">No Livestock Yet.</div>` : this._onbEmpty("No Livestock Yet. Add the fish, shrimp or snails that live here.", `<button class="primary alt small" data-onbfix="added">➕ Add Livestock</button>`));
       // every piece has its ✓ buttons (one with no schedule too: it just has no Due line); the line says each button's last date
       // (or the piece's date), all from the same date as Due and Last Filter Clean (g.eff, see the model)
       const gearHtml = t.gear.map((g) => { const ago = g.acts.filter((a) => a && g.lastBy[a]).map((a) => `${a} ${esc(agoT(g.lastBy[a]))}`).join(" · "); return `<div class="kv gear"><span>${esc(g.name)}<br><span class="muted small">${esc(GEAR_LABEL[g.kind] || g.kind || "")}${g.every ? ` · Every ${esc(g.every)} Day${+g.every === 1 ? "" : "s"}` : " · No Schedule"}</span></span><span>${ago || (g.every ? `<span class="muted">Never Logged</span>` : "")}${g.next ? `<br><span class="${g.late ? "neg" : g.due ? "warnc" : "muted"} small">${g.late ? `Overdue ${-g.left}d` : g.due ? "Due Today" : `Due In ${g.left}d`}</span>` : ""}
@@ -7931,7 +7940,9 @@ class FishRoomCard extends RoomCardBase {
       const insHtml = !ins.length ? "" : this._pro()
         ? `<div class="insights">${ins.map((x) => { const u = wpUnit(x.p), per = `${fmtNum(Math.round(x.rate * 10) / 10)}${u ? ` ${u}` : ""}`; const top = esc(fmtVal(x.p, x.hi)); return `<div class="insight">💡 ${esc(wpName(x.p))} Is Up About ${esc(per)} A Day Since The Last Water Change. ${x.every ? `${x.left > 0 ? `It Reaches ${top} In About ${x.left}d.` : `It's About At ${top} Now.`} A Water Change Every ${x.every}d Keeps It Below ${top}.` : `It's Over ${top}: A Water Change Brings It Down.`}</div>`; }).join("")}</div>`
         : `<div class="muted small insights">💡 ${ins.length} Water Insight${ins.length > 1 ? "s" : ""} With Siphon Pro</div>`;
-      const waterHtml = t.planned ? "" : `${this._sect("Water Tests")}${riseHtml}${insHtml}${wrows}${chartHtml}`;
+      // no test yet: one line and the button that logs one (onboarding), instead of every value listed as Not Tested Yet
+      const noTests = !t.tests.length && !t.archived ? this._onbEmpty("No Water Tests Yet. Log one to start the graph.", `<button class="primary alt small" data-test="1">📊 Log A Test</button>`) : "";
+      const waterHtml = t.planned ? "" : `${this._sect("Water Tests")}${riseHtml}${insHtml}${noTests || wrows}${chartHtml}`;
       // Regular Doses: when each was last dosed, and when it is due again (doses with an Every)
       const lastDose = (what) => { for (let i = t.logs.length - 1; i >= 0; i--) { const d = t.logs[i]._d; if (d.type === "dose" && d.date && nameKey(d.what) === nameKey(what)) return d.date; } return ""; };
       const doseHist = t.planned || t.archived || !t.doses.length ? "" : `${this._sect("Regular Doses")}${t.doses.map((x) => {
@@ -7940,7 +7951,7 @@ class FishRoomCard extends RoomCardBase {
         return `<div class="kv"><span>🧪 ${esc(x.what)}</span><span>${lastD ? `Last ${esc(pretty(lastD))} (${esc(agoT(lastD))})` : `<span class="muted">Never Logged</span>`}${dueTxt ? `<br><span class="small ${due.late ? "neg" : due.left === 0 ? "warnc" : "muted"}">${dueTxt}</span>` : ""}</span></div>`;
       }).join("")}`;
       const ordHtml = !t.planned && (t.orders || []).length ? `${this._sect("On Order")}${t.orders.map((l) => this._orderHtml(l)).join("")}` : "";
-      const blocksHtml = `${ordHtml}${this._sect(`Livestock <button class="infob" id="lsinfo" aria-expanded="${!!s.lsInfo}" aria-controls="lsinfotxt" aria-label="How Counts Work">ⓘ</button>`, { rawTitle: true })}${s.lsInfo ? `<div class="muted small" id="lsinfotxt">Counts come from your log: Added, Birth, Loss, Sale and Count entries. ✏️ Edit sets one by hand.</div>` : ""}${lsHtml}${this._tankMapHtml(t)}${waterHtml}${doseHist}${t.gear.length ? `${this._sect("Equipment")}${gearHtml}` : ""}`;
+      const blocksHtml = `${ordHtml}${this._sect(`Livestock <button class="infob" id="lsinfo" aria-expanded="${!!s.lsInfo}" aria-controls="lsinfotxt" aria-label="How Counts Work">ⓘ</button>`, { rawTitle: true })}${s.lsInfo ? `<div class="muted small" id="lsinfotxt">Counts come from your log: Added, Birth, Loss, Sale and Count entries. ✏️ Edit sets one by hand.</div>` : ""}${lsHtml}${this._tankMapHtml(t)}${waterHtml}${doseHist}${t.gear.length ? `${this._sect("Equipment")}${gearHtml}` : t.archived ? "" : `${this._sect("Equipment")}${this._onbEmpty("No Equipment Yet. Add a filter or heater to get cleaning reminders.", `<button class="primary alt small" data-onbfix="gear">🧽 Add Equipment</button>`)}`}`;
       modal = this._itemModalHtml({
         titleHtml: esc(t.name),
         subtitle: t.archived ? "Archived" : `${t.statusText.replace(/^WC\b/, "Water Change")}${t.nextWc && t.nextWc > todayStr() ? ` · Next ${prettyIn(t.nextWc, true)}` : ""}`,
@@ -7980,10 +7991,11 @@ class FishRoomCard extends RoomCardBase {
       ])}
       <div style="text-align:right;margin-top:12px"><button class="link small" id="exportopen">⬇️ Export</button></div>
       ${this._undoHtml()}
-    </ha-card>${modal}`;
+    </ha-card>${modal}${this._coachHtml(t)}`;
     this._restore(snap);
     this._edPut(edKeep);
     this._bind(t, buyCfg, saleCfg, tanks, live);
+    this._onbBind(t); // onboarding: welcome, guided setup, tour, sample tank, empty-state buttons
     // Edit Entry: a new What Happened redraws the editor with that kind's boxes (a Treatment's Days)
     this.shadowRoot.getElementById("le_type")?.addEventListener("change", (e) => { this._state.leType = { uid: this._state.editLog, v: e.target.value }; this._render(); });
     // and a new What or Tank shows where the animals go (Row), without redrawing (a tap on Save right after typing still lands)
@@ -8611,6 +8623,317 @@ details > summary { padding: 10px 0; }
 @keyframes hiflash { 0% { box-shadow: 0 0 0 3px var(--t-accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
 @media (prefers-reduced-motion: reduce) { .logedit.hiflash { animation: none; outline: 2px solid var(--t-accent); } }
 `;
+
+// ---- Onboarding (tests 300-309): the welcome screen, the guided first tank (Set Up My First Tank), the short tour after it,
+// the sample tank's badge and banner, and the one-button fixes on empty states. Only the app turns the guided welcome on
+// (config `guided: true`); the dashboard keeps its plain welcome. Kept in one block, apart from the rest of the card. ----
+// the sample tank while it is still the sample: renamed away from "Sample: …" it is the person's own (Clear Samples then
+// keeps it and takes only the made-up entries, as with the older sample tanks)
+function isKitT(t) { return !!(t && t.sampleKit) && /^Sample: /.test(String(t.name != null ? t.name : t.summary || "")); }
+// What lives in it: [key, label, group, water preset (WPRESETS), suggested water change days]
+const ONB_KINDS = [
+  ["community", "Community Fish", "Fish", "tropical", 7],
+  ["planted", "Planted", "Fish", "planted", 7],
+  ["shrimp", "Shrimp", "Shrimp", "neo", 14],
+  ["betta", "Betta", "Fish", "tropical", 7],
+  ["goldfish", "Goldfish", "Fish", "coldwater", 7],
+  ["cichlid", "African Cichlids", "Fish", "rift", 7],
+  ["livebearer", "Guppies & Livebearers", "Fish", "livebearer", 7],
+  ["soft", "Discus & Soft Water", "Fish", "soft", 7],
+  ["crystal", "Crystal Shrimp", "Shrimp", "caridina", 14],
+  ["axolotl", "Axolotl", "Amphibian", "axolotl", 7],
+  ["brackish", "Brackish", "Fish", "brackish", 14],
+  ["saltwater", "Saltwater", "Fish", "marine", 14],
+];
+const ONB_SIZES = [5, 10, 20, 29, 40, 55, 75];
+const ONB_WC = [[7, "Every Week"], [14, "Every 2 Weeks"], [30, "Every Month"], [0, "No Reminders"]];
+const ONB_STEPS = 3; // name, what lives in it, size and water changes (then the Ready screen)
+// the tour after the first tank: [selector of the real button (null: no button), title, text]
+const ONB_TOUR = [
+  ['[data-wc="30"]', "One-Tap Water Change", "On water change day, tap 💧 30% WC (or 10% / 50%). It's logged with Undo, and the next reminder counts from today."],
+  ["[data-test]", "Log A Water Test", "Tap 📊 Test and type what your test kit shows. Anything outside this tank's targets is flagged."],
+  [null, "Add The Home Screen Widget", "Long-press an empty spot on your home screen, tap Widgets and drag Siphon out: it shows what's due today, at a glance."],
+];
+const onbKind = (k) => ONB_KINDS.find((x) => x[0] === k) || null;
+const onbPreset = (k) => WPRESETS.find((x) => x[0] === k) || null;
+// "pH 6.5–7.5 · 75–80°F": the two values people know, from the preset
+const onbRange = (key) => {
+  const p = presetParams(key), ph = p.find((x) => x.k === "ph"), tp = p.find((x) => x.k === "temp"), sg = p.find((x) => x.k === "sg");
+  return [ph ? `pH ${rangeTxt(ph)}` : "", sg && !ph ? `SG ${rangeTxt(sg)}` : "", tp ? `${rangeTxt(tp)}${wpUnit(tp)}` : ""].filter(Boolean).join(" · ");
+};
+const ONB_CSS = `
+.onbw { padding: 22px 16px 18px; background: radial-gradient(120% 90% at 50% 0%, rgba(63,200,192,.14), transparent 70%); }
+.onbw .big { font-size: 1.45em; }
+.onbw .onblead { margin: 8px auto 16px; max-width: 34ch; line-height: 1.45; }
+.onbw .onbtime { margin-top: 6px; }
+.onbw .onbor { display: flex; align-items: center; gap: 10px; margin: 16px 0 10px; color: var(--t-soft); font-size: .85em; }
+.onbw .onbor::before, .onbw .onbor::after { content: ""; flex: 1; border-top: 1px solid var(--t-line); }
+.onbw .onblinks { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 12px; }
+.onbw .onblinks .link { min-height: 44px; }
+.onbmodal { max-width: 460px; }
+.onbstep { display: flex; align-items: center; gap: 8px; margin: -2px 0 12px; color: var(--t-soft); font-size: .85em; }
+.onbdots { display: inline-flex; gap: 5px; }
+.onbdots i { width: 22px; height: 4px; border-radius: 2px; background: var(--t-line); }
+.onbdots i.on { background: var(--t-accent); }
+.onbq { font-size: 1.15em; font-weight: 700; margin: 2px 0 4px; }
+.onbhint { margin-bottom: 10px; }
+.onbchips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 4px; }
+.onbchips.sizes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.onbchip { text-align: left; padding: 10px 12px; min-height: 52px; border-radius: 12px; border: 1px solid rgba(124,196,255,.22); background: rgba(124,196,255,.06); color: var(--t-ink); font: inherit; cursor: pointer; overflow-wrap: break-word; }
+.onbchips.sizes .onbchip { text-align: center; min-height: 44px; padding: 8px 4px; }
+.onbchip b { display: block; font-weight: 600; }
+.onbchip span { display: block; font-size: .78em; color: var(--t-soft); margin-top: 2px; }
+.onbchip.on { border-color: var(--t-accent); background: rgba(63,200,192,.16); box-shadow: inset 0 0 0 1px var(--t-accent); }
+.onbchip.on span { color: var(--t-ink); }
+.onbsize { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+.onbsize input { flex: 1; min-width: 0; margin: 0; }
+.onbsize select { width: auto; margin: 0; }
+.onbnav { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.onbnav .grow { flex: 1; }
+.onbnav button { min-height: 44px; white-space: nowrap; }
+.onbnav .link { padding: 0 6px; }
+.onbnav .primary { min-width: 96px; }
+.onbdone .onbnav button { white-space: normal; }
+.onbdone { text-align: center; }
+.onbdone .onbcheck { width: 52px; height: 52px; margin: 2px auto 8px; border-radius: 50%; display: grid; place-items: center; font-size: 1.5em; background: rgba(69,207,156,.16); color: var(--t-ok); }
+.onbsum { text-align: left; margin: 12px 0 4px; border: 1px solid var(--t-line); border-radius: 12px; padding: 4px 12px; }
+.onbsum .kv { padding: 8px 0; }
+.onbsum .kv + .kv { border-top: 1px solid var(--t-line); }
+.onbdone .onbnav { flex-direction: column; align-items: stretch; }
+.onbsample { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; background: rgba(124,196,255,.1); color: var(--t-ink); border: 1px solid rgba(124,196,255,.28); font-weight: 400; }
+.onbsample b { color: var(--t-sky); }
+#removesample { min-height: 44px; }
+.badge.onbbadge { background: rgba(124,196,255,.16); color: var(--t-sky); font-weight: 600; letter-spacing: .02em; }
+.onbempty { display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; flex-wrap: wrap; padding: 8px 0 4px; }
+.onbempty > span { color: var(--t-soft); font-size: .9em; }
+.onbempty button { min-height: 40px; }
+.coachring { position: fixed; z-index: 1000; border-radius: 12px; box-shadow: 0 0 0 3px var(--t-accent), 0 0 0 9999px rgba(2,10,14,.62); pointer-events: none; transition: all .2s ease; }
+.coachdim { position: fixed; inset: 0; z-index: 1000; background: rgba(2,10,14,.62); pointer-events: none; }
+.coachbub { position: fixed; z-index: 1001; left: 12px; right: 12px; max-width: 420px; margin: 0 auto; padding: 14px 14px 10px; border-radius: 14px; background: #0f2a36; border: 1px solid rgba(124,196,255,.3); color: var(--t-ink); box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+.coachbub .coachstep { font-size: .8em; color: var(--t-soft); }
+.coachbub .coachtitle { font-weight: 700; font-size: 1.05em; margin: 2px 0 4px; }
+.coachbub .coachtext { line-height: 1.4; }
+.coachbub .onbnav { margin-top: 10px; }
+@media (prefers-reduced-motion: reduce) { .coachring { transition: none; } }
+`;
+Object.assign(FishRoomCard.prototype, {
+  _onbOn() { return !!(this._config && this._config.guided); },
+  // the empty main page: what to do first
+  _welcomeHtml() {
+    const c = this._config || {}, title = esc(c.title || "Fish Room");
+    if (!this._onbOn()) return `<div class="first"><div class="big">Welcome To ${title}</div><div class="muted" style="margin:6px 0 12px">Add a tank to start logging water changes, tests, feeding, livestock and spending.${window.ARC_DEVICE_DATES ? " Everything is saved on this phone." : ""}</div><button class="primary wide" id="firsttank">➕ Add Your First Tank</button>${c.samples ? `<button class="primary alt wide" id="trysamples" style="margin-top:8px">🐟 Try Sample Tanks</button>` : ""}${c.restore ? `<button class="primary alt wide" id="restorebtn" style="margin-top:8px">Moving From Another Phone? Restore A Backup</button>` : ""}</div>`;
+    // (an "Import From A Spreadsheet" entry goes under Restore once the import work gives the app a `siphon-import` event: config `import: true`)
+    return `<div class="first onbw"><div class="big">Welcome To ${title}</div>
+      <div class="muted onblead">Water changes, tests, livestock and spending for every tank, with reminders when something's due.${window.ARC_DEVICE_DATES ? " Everything stays on this phone." : ""}</div>
+      <button class="primary wide" id="guidestart">Set Up My First Tank</button>
+      <div class="muted small onbtime">About A Minute · Skip Any Step</div>
+      ${c.samples ? `<div class="onbor">Or</div><button class="primary alt wide" id="sampletank">🔍 Explore With A Sample Tank</button>` : ""}
+      <div class="onblinks"><button class="link" id="firsttank">Use The Full Tank Form</button>${c.restore ? `<button class="link" id="restorebtn">Have A Backup? Restore It</button>` : ""}${c.import ? `<button class="link" id="importbtn">Import From A Spreadsheet</button>` : ""}</div></div>`;
+  },
+  // the sample tank (from the app's Explore With A Sample Tank) says what it is, with its one-tap Remove
+  _sampleKitBanner(tanks) {
+    if (!tanks.some(isKitT)) return "";
+    return `<div class="banner onbsample"><span><b>Sample Tank</b> · Try anything on it: nothing in it is real, and it isn't in your Money.</span><button class="primary alt small" id="removesample">Remove Sample Tank</button></div>`;
+  },
+  _onbBadge(t) { return isKitT(t) ? `<div class="badge onbbadge">Sample</div>` : ""; },
+  // an empty block: a friendly line and the one button that fills it
+  _onbEmpty(line, btn) { return `<div class="onbempty"><span>${line}</span>${btn || ""}</div>`; },
+  _onbGuideOpen() {
+    const s = this._state;
+    if (this._atTankLimit()) { Object.assign(s, { open: null, modal: "prolimit" }); this._render(); return; }
+    Object.assign(s, { open: null, modal: "guide", gd: { step: 0, name: "", kind: "", vol: "", unit: "gal", wc: null } });
+    this._render();
+  },
+  _guideHtml() {
+    const s = this._state, g = s.gd || (s.gd = { step: 0, name: "", kind: "", vol: "", unit: "gal", wc: null });
+    const busy = s.busy === "guide";
+    const head = `<div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${g.done ? "You're All Set" : "Set Up Your Tank"}</div><button class="x" id="close" aria-label="Close">✕</button></div>`;
+    const steps = g.done ? "" : `<div class="onbstep"><span class="onbdots" aria-hidden="true">${Array.from({ length: ONB_STEPS }, (_, k) => `<i class="${k <= g.step ? "on" : ""}"></i>`).join("")}</span><span>Step ${g.step + 1} Of ${ONB_STEPS}</span></div>`;
+    const nav = (next, skip) => `<div class="onbnav">${g.step > 0 ? `<button class="link" id="gdback">‹ Back</button>` : ""}<span class="grow"></span><button class="link" id="gdskip" ${busy ? "disabled" : ""}>${skip}</button><button class="primary" id="gdnext" ${busy ? "disabled" : ""}>${busy ? "Saving…" : next}</button></div>`;
+    let body = "";
+    if (g.done) {
+      const d = g.done, k = onbKind(d.kind), pr = k && onbPreset(k[3]);
+      const rows = [
+        ["Water Targets", pr ? `${esc(pr[1])}<br><span class="muted small">${esc(onbRange(k[3]))}</span>` : `<span class="muted">None (Add Them In ✏️ Edit)</span>`],
+        ["Water Changes", d.wc ? `Every ${d.wc} Days` : `<span class="muted">No Reminders</span>`],
+        ["Size", d.size ? esc(d.size) : `<span class="muted">Not Set</span>`],
+      ];
+      body = `<div class="onbdone"><div class="onbcheck" aria-hidden="true">✓</div><div class="onbq">${esc(d.name)} Is Ready</div><div class="muted small">Next, a quick look at the buttons you'll use most.</div>
+        <div class="onbsum">${rows.map(([a, b]) => `<div class="kv"><span>${a}</span><span>${b}</span></div>`).join("")}</div>
+        <div class="onbnav"><button class="primary wide" id="gddone">Show Me Around</button><button class="primary alt wide" id="gdanother">➕ Add Another Tank</button><button class="link" id="gdfinish">Done</button></div></div>`;
+    } else if (g.step === 0) {
+      body = `<div class="onbq" id="gdq">What Do You Call This Tank?</div><div class="muted small onbhint">Any name works. You can change it later.</div>
+        <label>Tank Name<input id="gd_name" value="${esc(g.name)}" placeholder="Living Room Tank" maxlength="200" autocomplete="off" enterkeyhint="next"></label>${nav("Next", "Skip")}`;
+    } else if (g.step === 1) {
+      const hook = typeof this._speciesPickHtml === "function" ? this._speciesPickHtml("gd") : ""; // the species picker, once it is in the card
+      body = `<div class="onbq" id="gdq">What Lives In It?</div><div class="muted small onbhint">Sets this tank's water targets. Every value stays editable.</div>
+        <div class="onbchips" role="group" aria-label="What Lives In It">${ONB_KINDS.map(([key, label, , pk]) => `<button type="button" class="onbchip${g.kind === key ? " on" : ""}" data-gdkind="${key}" aria-pressed="${g.kind === key}"><b>${esc(label)}</b><span>${esc(onbRange(pk))}</span></button>`).join("")}</div>${hook}${nav("Next", "Skip")}`;
+    } else {
+      const k = onbKind(g.kind), sug = k ? k[4] : 7, wc = g.wc == null ? sug : g.wc;
+      body = `<div class="onbq" id="gdq">How Big Is It?</div>
+        <div class="onbchips sizes" role="group" aria-label="Tank Size">${ONB_SIZES.map((n) => `<button type="button" class="onbchip${String(g.vol) === String(n) && g.unit === "gal" ? " on" : ""}" data-gdvol="${n}" aria-pressed="${String(g.vol) === String(n) && g.unit === "gal"}"><b>${n} gal</b></button>`).join("")}</div>
+        <div class="onbsize"><input id="gd_vol" inputmode="decimal" value="${esc(g.vol)}" placeholder="Other Size" aria-label="Tank Size"><select id="gd_unit" aria-label="Unit">${VOL_UNITS.map((u) => `<option value="${u}" ${u === g.unit ? "selected" : ""}>${u}</option>`).join("")}</select></div>
+        <div class="onbq" style="margin-top:16px">How Often Do You Change Water?</div><div class="muted small onbhint">Siphon reminds you when it's due.</div>
+        <div class="onbchips" role="group" aria-label="Water Changes">${ONB_WC.map(([n, label]) => `<button type="button" class="onbchip${wc === n ? " on" : ""}" data-gdwc="${n}" aria-pressed="${wc === n}"><b>${label}</b>${n === sug ? "<span>Suggested</span>" : n === 0 ? "<span>Just Track</span>" : ""}</button>`).join("")}</div>${nav("Create Tank", "Skip And Create")}`;
+    }
+    return `<div class="overlay" id="ov"><div class="modal onbmodal" role="dialog" aria-modal="true" aria-labelledby="mtitle">${head}${steps}${body}</div></div>`;
+  },
+  // what the form shows, kept as typed (a redraw draws it again from here)
+  _gdRead() {
+    const r = this.shadowRoot, g = this._state.gd; if (!g) return;
+    const n = r.getElementById("gd_name"); if (n) g.name = n.value;
+    const v = r.getElementById("gd_vol"); if (v) g.vol = v.value.trim();
+    const u = r.getElementById("gd_unit"); if (u) g.unit = VOL_UNITS.includes(u.value) ? u.value : "gal";
+  },
+  // the name to save: as typed, else from what lives in it and its size ("Planted 20"), else "My Tank"; never one that is taken
+  _gdName() {
+    const g = this._state.gd, k = onbKind(g.kind), typed = String(g.name || "").replace(/\s+/g, " ").trim();
+    if (typed) return { name: typed, typed: true };
+    const vol = +g.vol > 0 ? `${oneDec(+g.vol)}${g.unit === "L" ? " L" : ""}` : "";
+    const base = [k ? k[1].replace(/ &.*$/, "") : "My Tank", vol].filter(Boolean).join(" ");
+    const taken = new Set(this._items(F_TANKS).map((it) => nameKey(it.summary)));
+    let name = base; for (let i = 2; taken.has(nameKey(name)); i++) name = `${base} ${i}`;
+    return { name, typed: false };
+  },
+  async _gdCreate(skip) {
+    const s = this._state, g = s.gd; if (!g || s.busy) return;
+    this._gdRead();
+    if (skip) { g.vol = ""; g.wc = 0; }
+    const k = onbKind(g.kind), wc = g.wc == null ? (k ? k[4] : 7) : g.wc;
+    let vol = null;
+    if (g.vol) {
+      const x = readNum(g.vol, "value", "Tank Size"); if (x.err) { this._toast(x.err); return; }
+      if (!(x.v > 0)) { this._refuse("Tank Size Must Be More Than 0"); return; }
+      vol = x.v;
+    }
+    const { name } = this._gdName();
+    if (name.length > 200) { this._refuse("Tank Names Can Be Up To 200 Characters"); return; }
+    if (this._items(F_TANKS).some((it) => nameKey(it.summary) === nameKey(name) || nameKey((parse(it.description) || {}).name) === nameKey(name))) {
+      g.step = 0; this._render(); this._refuse(`⚠️ You Already Have A Tank Called ${titleName(name)}: Give This One Another Name`); return;
+    }
+    if (this._atTankLimit()) { this._toast(`⚠️ Not Saved: Siphon Free Covers ${this._freeTanks()} Active Tanks. Archive One, Or Get Siphon Pro.`); return; }
+    const fields = { name, group: k ? k[2] : "Fish", wcDays: wc };
+    if (vol != null) { fields.volume = vol; fields.volumeUnit = VOL_UNITS.includes(g.unit) ? g.unit : "gal"; fields.size = sizeText(fields); }
+    if (k) { fields.waterPreset = k[3]; fields.waterParams = presetParams(k[3]); }
+    const ch = this._diff({}, fields); ch.added = todayStr();
+    s.busy = "guide"; this._render();
+    let res; try { res = await this._script("fish_tank_update", { tank: name, changes: ch, add: true }); } catch (e) { res = { ok: false, error: (e && e.message) || String(e) }; }
+    s.busy = null;
+    if (!res || !res.ok) { this._render(); this._toast(`⚠️ Not Saved: ${(res && res.error) || "Unknown Error"}`); return; }
+    g.done = { id: res.id || name, name, kind: g.kind, wc, size: fields.size || "" };
+    this._onbTour = true; // the app holds its Quick Tips back: the tour comes next
+    this._render();
+    this._toast(`✅ Saved ${name}`);
+  },
+  _gdStep(n) { const g = this._state.gd; this._gdRead(); g.step = Math.max(0, Math.min(ONB_STEPS - 1, n)); this._render(); this.shadowRoot.getElementById("gdq")?.focus?.(); },
+  _onbBind(t) {
+    const r = this.shadowRoot, s = this._state;
+    // the guided setup closed some other way (✕ on the Ready screen): no tour is coming
+    if (this._onbTour && s.modal !== "guide" && s.coach == null) this._onbTourEnd(false);
+    r.getElementById("guidestart")?.addEventListener("click", () => this._onbGuideOpen());
+    r.getElementById("sampletank")?.addEventListener("click", () => this.dispatchEvent(new CustomEvent("siphon-sample-tank", { bubbles: true, composed: true })));
+    r.getElementById("removesample")?.addEventListener("click", () => { this.dispatchEvent(new CustomEvent("siphon-sample-remove", { bubbles: true, composed: true })); });
+    r.getElementById("moneyfirst")?.addEventListener("click", () => r.getElementById("moneybuy")?.click());
+    r.getElementById("importbtn")?.addEventListener("click", () => this.dispatchEvent(new CustomEvent("siphon-import", { bubbles: true, composed: true })));
+    if (s.modal === "guide" && s.gd) {
+      const g = s.gd;
+      r.getElementById("gd_name")?.addEventListener("input", (e) => { g.name = e.target.value; });
+      r.getElementById("gd_name")?.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); this._gdStep(1); } });
+      r.getElementById("gd_vol")?.addEventListener("input", (e) => {
+        g.vol = e.target.value.trim();
+        r.querySelectorAll("[data-gdvol]").forEach((b) => { const on = g.unit === "gal" && b.dataset.gdvol === g.vol; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+      });
+      r.getElementById("gd_unit")?.addEventListener("change", (e) => { g.unit = VOL_UNITS.includes(e.target.value) ? e.target.value : "gal"; this._gdRead(); this._render(); });
+      r.querySelectorAll("[data-gdkind]").forEach((b) => b.addEventListener("click", () => { this._gdRead(); g.kind = g.kind === b.dataset.gdkind ? "" : b.dataset.gdkind; g.wc = null; this._render(); }));
+      // a size chip fills the box in place (a redraw would put back what the box held)
+      r.querySelectorAll("[data-gdvol]").forEach((b) => b.addEventListener("click", () => {
+        g.vol = b.dataset.gdvol; g.unit = "gal";
+        const v = r.getElementById("gd_vol"), u = r.getElementById("gd_unit"); if (v) v.value = g.vol; if (u) u.value = "gal";
+        r.querySelectorAll("[data-gdvol]").forEach((x) => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); });
+      }));
+      r.querySelectorAll("[data-gdwc]").forEach((b) => b.addEventListener("click", () => { this._gdRead(); g.wc = +b.dataset.gdwc; this._render(); }));
+      r.getElementById("gdback")?.addEventListener("click", () => this._gdStep(g.step - 1));
+      r.getElementById("gdnext")?.addEventListener("click", () => { if (g.step < ONB_STEPS - 1) this._gdStep(g.step + 1); else this._gdCreate(false); });
+      r.getElementById("gdskip")?.addEventListener("click", () => {
+        if (g.step === 0) { const n = r.getElementById("gd_name"); if (n) n.value = ""; g.name = ""; }
+        if (g.step === 1) g.kind = "";
+        if (g.step < ONB_STEPS - 1) this._gdStep(g.step + 1); else this._gdCreate(true);
+      });
+      const toTank = (tour) => {
+        const id = g.done && g.done.id, it = this._items(F_TANKS).find((x) => (parse(x.description) || {}).id === id);
+        Object.assign(s, { modal: null, gd: null, open: it ? it.uid : null, coach: tour && it ? 0 : null });
+        if (!tour || !it) this._onbTourEnd(false);
+        this._render();
+      };
+      r.getElementById("gddone")?.addEventListener("click", () => toTank(true));
+      r.getElementById("gdfinish")?.addEventListener("click", () => toTank(false));
+      r.getElementById("gdanother")?.addEventListener("click", () => { s.gd = null; this._onbTourEnd(false); this._onbGuideOpen(); });
+    }
+    // empty states: their one button
+    r.querySelectorAll("[data-onbfix]").forEach((b) => b.addEventListener("click", () => {
+      const k = b.dataset.onbfix;
+      if (k === "added") { s.ev = "added"; s.whatSel = null; this._skipIds = F_NEW_EV; this._render(); this.shadowRoot.getElementById("ev")?.scrollIntoView?.({ block: "center" }); this.shadowRoot.getElementById("f_what")?.focus?.(); return; }
+      if (k === "supply") { Object.assign(s, { open: null, modal: "supply", supEdit: null, confirmSupDel: null }); this._render(); return; }
+      if ((k === "plants" || k === "gear") && t) {
+        s.editing = t.uid; this._render();
+        const R = this.shadowRoot;
+        if (k === "plants") { R.getElementById("rows_pl")?.scrollIntoView?.({ block: "start" }); R.getElementById("pl_add")?.focus?.(); }
+        else { const a = R.querySelector('[data-addrow="gear"]'); a?.scrollIntoView?.({ block: "center" }); a?.focus?.(); }
+      }
+    }));
+    // a search that found nothing: clear it (the results are drawn again in place, so the button is found through the list)
+    r.getElementById("sres")?.addEventListener("click", (e) => {
+      if (!(e.target && e.target.closest && e.target.closest("#sqclear"))) return;
+      const q = r.getElementById("sq"); if (q) { q.value = ""; q.dispatchEvent(new Event("input")); q.focus(); }
+    });
+    this._coachPlace(t);
+  },
+  // ---- the tour: points at the real buttons in the new tank's popup ----
+  _coachSteps() { return ONB_TOUR.filter(([sel]) => sel || (this._config && this._config.widget_tip)); },
+  _coachHtml(t) {
+    const s = this._state; if (s.coach == null || !t || s.modal || s.editing || s.moving) return "";
+    const steps = this._coachSteps(), i = Math.min(s.coach, steps.length - 1), [sel, title, text] = steps[i], last = i === steps.length - 1;
+    return `${sel ? `<div class="coachring" id="coachring" aria-hidden="true"></div>` : `<div class="coachdim" aria-hidden="true"></div>`}<div class="coachbub" id="coach" role="dialog" aria-modal="false" aria-labelledby="coachtitle"><div class="coachstep">Tour · ${i + 1} Of ${steps.length}</div><div class="coachtitle" id="coachtitle" tabindex="-1" role="heading" aria-level="2">${esc(title)}</div><div class="coachtext">${esc(text)}</div><div class="onbnav">${last ? "" : `<button class="link" id="coachskip">Skip Tour</button>`}<span class="grow"></span><button class="primary" id="coachnext">${last ? "Done" : "Next"}</button></div></div>`;
+  },
+  // seen: the tour was shown (it stands in for the app's Quick Tips); false: closed without it, so Quick Tips may come
+  _onbTourEnd(seen = true) {
+    if (!this._onbTour && this._state.coach == null) return;
+    this._onbTour = false; this._state.coach = null; this._coachFocus = null; this._coachScrolled = null;
+    this.dispatchEvent(new CustomEvent("siphon-tour-done", { bubbles: true, composed: true, detail: { seen: !!seen } }));
+  },
+  _coachPlace(t) {
+    const s = this._state, r = this.shadowRoot;
+    if (s.coach == null) return;
+    // the tank popup closed (or another form opened over it): the tour is over
+    if (!t || s.modal || s.moving) { if (!t || s.modal) { this._onbTourEnd(); } return; }
+    if (s.editing) return;
+    r.getElementById("coachnext")?.addEventListener("click", () => { if (s.coach >= this._coachSteps().length - 1) { this._onbTourEnd(); this._render(); } else { s.coach++; this._render(); } });
+    r.getElementById("coachskip")?.addEventListener("click", () => { this._onbTourEnd(); this._render(); });
+    const steps = this._coachSteps(), [sel] = steps[Math.min(s.coach, steps.length - 1)] || [];
+    const ring = r.getElementById("coachring"), bub = r.getElementById("coach");
+    const place = () => {
+      if (!bub) return;
+      const el = sel && r.querySelector(`#ov ${sel}`), H = window.innerHeight || 640;
+      if (!el || !ring) { bub.style.top = `${Math.max(16, H / 2 - 90)}px`; if (ring) ring.style.display = "none"; return; }
+      const b = el.getBoundingClientRect(), pad = 6;
+      Object.assign(ring.style, { display: "", top: `${b.top - pad}px`, left: `${b.left - pad}px`, width: `${b.width + pad * 2}px`, height: `${b.height + pad * 2}px` });
+      const bh = bub.offsetHeight || 150;
+      bub.style.top = `${b.bottom + pad + 12 + bh < H ? b.bottom + pad + 12 : Math.max(12, b.top - pad - 12 - bh)}px`;
+    };
+    const el = sel && r.querySelector(`#ov ${sel}`);
+    if (this._coachScrolled !== s.coach) { this._coachScrolled = s.coach; try { if (el && el.scrollIntoView) el.scrollIntoView({ block: "center" }); } catch (e) { /* no layout */ } }
+    place();
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(place);
+    setTimeout(place, 260);
+    if (!this._coachWatch && typeof window !== "undefined" && window.addEventListener) {
+      this._coachWatch = () => { if (this._state.coach != null) this._coachPlace2 && this._coachPlace2(); };
+      window.addEventListener("resize", this._coachWatch);
+    }
+    this._coachPlace2 = place;
+    const ov = r.getElementById("ov"); if (ov && !ov._coachScroll) { ov._coachScroll = true; ov.addEventListener("scroll", () => { if (this._coachPlace2) this._coachPlace2(); }, { passive: true }); }
+    if (this._coachFocus !== s.coach) { this._coachFocus = s.coach; try { r.getElementById("coachtitle").focus({ preventScroll: true }); } catch (e) { /* no focus */ } }
+  },
+});
 
 if (!customElements.get("fish-room-card")) customElements.define("fish-room-card", FishRoomCard);
 window.customCards = window.customCards || [];
