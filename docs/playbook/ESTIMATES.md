@@ -13,11 +13,14 @@ Times are UTC in this log (Stephen is Arizona time = UTC-7; quote him local time
 | 2026-12-23 | First Five Minutes | 15:25 | ~1h | 1h50m (17:15) | 1.8 | broken node_modules symlink cost a test run |
 | 2026-12-23 | Wording Sweep | 15:37 | (not quoted) | 2h10m (17:47) | – | touched every file; waited on others for final pass |
 | 2026-12-23 | Redesign B to main | 15:52 | 2-3h, then at 16:30 "~1h" | 1h41m (17:33) | 0.67 / 1.6 | first quote too high, second too low: ignored CI reruns (~15 min each) |
-| 2026-12-23 | Combined build (from 17:03 "45-60 min") | 17:03 | 45-60m | pending | | |
+| 2026-12-23 | Combined build (from 17:03 "45-60 min") | 17:03 | 45-60m | 3h14m (20:17, build 168) | 3.7 | stuck queued run (15m), emulator found 3 harness bugs + 1 real app bug (tap shield on Date.now) |
+| 2026-12-23 | Emulator fix round (from 18:37) | 18:37 | 45-75m (12:25-12:55 AZ) | 1h40m (20:17) | 1.7 | 5 emulator iterations at ~10m each |
 
 ## Calibration so far
 - Docs-only or mockup jobs: ~15 minutes. Don't quote human time.
 - A feature helper that writes code + tests and pushes to main: ~1h30m (range 45m-1h50m), longer when several helpers rebase over each other.
 - Every CI test run on GitHub: ~15 minutes. A failed run costs a fix plus another ~15 minutes; assume at least one rerun on big changes.
-- APK build + emulator check: ~15 minutes.
+- APK build + emulator check: ~10 minutes when it passes (apk ~4m, emulator ~6m).
+- First emulator run of a big UI change: assume it fails and needs 3-5 rounds of ~10-15 minutes each.
+- Startup of a run right after re-enabling a workflow can stick in the queue: check at 3 minutes.
 - Integration after several helpers (merge, rebase, final tests): add ~30-45 minutes.
