@@ -22,10 +22,10 @@ const ymd = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0
   const html = read("app/www/index.html").replace(/<script src="[^"]+"><\/script>/g, "");
   const dom = new JSDOM(html, { runScripts: "outside-only", url: "https://localhost/" });
   const w = dom.window;
-  w.fetch = async () => { throw new Error("no build.json"); };
+  w.fetch = async (u) => { if (String(u) === "build.json") return { json: async () => ({ number: 1 }) }; throw new Error("x"); }; // a test build: Pro
   w.Element.prototype.scrollIntoView = () => {}; w.scrollTo = () => {};
   try { w.localStorage.setItem("fishroom/pref.tipsSeen", "1"); } catch (e) {}
-  let redraws = 0;
+  let redraws = 0; const wq = { queue: [], open: null };
   w.Capacitor = {
     isNativePlatform: () => true,
     Plugins: {
@@ -33,7 +33,7 @@ const ymd = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0
       Share: {}, Browser: { async open() {}, async close() {} },
       App: { addListener() {}, async getLaunchUrl() {}, async minimizeApp() {}, async exitApp() {} },
       CapacitorHttp: { async request() { throw new Error("offline"); } },
-      SiphonWidget: { async refresh() { redraws++; return { ok: true }; } },
+      SiphonWidget: { async refresh() { redraws++; return { ok: true }; }, async takeQueue() { const r = { queue: J(wq.queue), open: wq.open ? J(wq.open) : "" }; wq.queue = []; wq.open = null; return r; } },
     },
   };
   w.ARC_DEVICE_DATES = true;
@@ -49,11 +49,51 @@ const ymd = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0
   assert.ok(t0 && t0.named.some((x) => /^WC Due: Blue Dreams/.test(x)), `today lists the overdue water change: ${J(j.days[0])}`);
   assert.ok(redraws >= 1, "the widget is asked to redraw");
 
+  // Pro rows: one per thing due today, today's date on them
+  const card = w.document.querySelector("fish-room-card") || w.__card;
+  assert.ok(w.SiphonPro && w.SiphonPro.active, "test builds are Pro");
+  assert.strictEqual(j.pro, true);
+  assert.strictEqual(j.rowsFor, today);
+  const wc = j.rows.find((r) => r.key === "wc|bd");
+  assert.ok(wc && wc.text === "Blue Dreams · 30% Water Change · Overdue 3d" && wc.log.type === "wc" && wc.log.pct === 30, `water change row: ${J(j.rows)}`);
+
+  // a row ticked on the widget yesterday is logged with yesterday's date when Siphon opens, and the list follows
+  const yest = new Date(); yest.setDate(yest.getDate() - 1);
+  const logN = () => JSON.parse(files["fishroom/log.json"]).length, n0 = logN();
+  wq.queue = [{ key: wc.key, row: wc, at: Date.now(), date: ymd(yest) }];
+  const toasts = []; w.addEventListener("hass-notification", (e) => toasts.push(e.detail.message), true);
+  w.document.addEventListener("hass-notification", (e) => toasts.push(e.detail.message), true);
+  await w.SiphonWidgetTake(); await tick(100);
+  assert.strictEqual(logN(), n0 + 1, "one entry logged");
+  const added = JSON.parse(files["fishroom/log.json"]).map((x) => JSON.parse(x.description)).find((d) => d.type === "wc" && d.date === ymd(yest));
+  assert.ok(added && added.tankId === "bd" && added.pct === 30, `logged as the button would, dated the day ticked: ${J(added)}`);
+  await tick(1700);
+  const j2 = JSON.parse(files["widget/widget.json"]);
+  assert.ok(!j2.rows.some((r) => r.key === "wc|bd"), "the water change row is gone after logging");
+
+  // a row for a tank that's gone is refused with a reason, nothing logged
+  wq.queue = [{ key: "wc|nope", row: { key: "wc|nope", tank: "nope", text: "Gone · Water Change", log: { type: "wc", pct: 30 } }, at: Date.now(), date: today }];
+  await w.SiphonWidgetTake(); await tick(100);
+  assert.strictEqual(logN(), n0 + 1, "nothing logged for a missing tank");
+
+  // a water test row opens that tank on the test form
+  wq.open = { tank: "bd", open: "test" };
+  await w.SiphonWidgetTake(); await tick(100);
+  const fc = [...w.document.querySelectorAll("*")].find((e) => e._state && e.widgetOpen);
+  assert.ok(fc && fc._state.ev === "test" && fc._state.open, "opened on the test form");
+
   // the Android side reads the same file and fields, and is wired up
   const java = read("app/android/app/src/main/java/io/github/stephenevans0906/fishroom/SiphonWidget.java");
-  for (const k of ['"widget/widget.json"', '"pro"', '"days"', '"until"', '"date"', '"named"', "Siphon Pro"]) assert.ok(java.includes(k), `SiphonWidget.java uses ${k}`);
+  for (const k of ['"widget/widget.json"', '"pro"', '"days"', '"until"', '"date"', '"named"', '"rowsFor"', '"rows"', "Siphon Pro"]) assert.ok(java.includes(k), `SiphonWidget.java uses ${k}`);
+  const tap = read("app/android/app/src/main/java/io/github/stephenevans0906/fishroom/WidgetTapActivity.java");
+  assert.ok(/ARM_MS/.test(tap) && /"queue"/.test(tap) && /undone/.test(tap), "tap twice to log, tap again to undo");
+  const plug = read("app/android/app/src/main/java/io/github/stephenevans0906/fishroom/SiphonWidgetPlugin.java");
+  assert.ok(/takeQueue/.test(plug) && /remove\("queue"\)/.test(plug), "the app takes the queue");
   const man = read("app/android/app/src/main/AndroidManifest.xml");
   assert.ok(/<receiver android:name="\.SiphonWidget"[\s\S]*APPWIDGET_UPDATE[\s\S]*@xml\/siphon_widget_info/.test(man), "widget receiver in the manifest");
+  assert.ok(/\.SiphonWidgetService" android:permission="android.permission.BIND_REMOTEVIEWS"/.test(man) && /\.WidgetTapActivity"/.test(man), "row service and tap screen in the manifest");
+  // Android resources: an unescaped apostrophe fails the build
+  for (const f of ["res/values/strings.xml", "res/layout/widget_siphon.xml", "res/layout/widget_row.xml"]) { const x = read(`app/android/app/src/main/${f}`); assert.ok(!/[^\\]'/.test(x.replace(/<\?xml[^>]*>/, "").replace(/<!--[\s\S]*?-->/g, "")), `no unescaped apostrophe in ${f}`); }
   const main = read("app/android/app/src/main/java/io/github/stephenevans0906/fishroom/MainActivity.java");
   assert.ok(main.indexOf("registerPlugin(SiphonWidgetPlugin.class)") >= 0 && main.indexOf("registerPlugin(SiphonWidgetPlugin.class)") < main.indexOf("super.onCreate"), "plugin registered before the bridge starts");
   console.log("test123 ok");

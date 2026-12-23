@@ -5272,6 +5272,45 @@ class FishRoomCard extends RoomCardBase {
     }
     return out;
   }
+  // The app's home screen widget (Siphon Pro): one row per thing due today on a live tank. A row with `log` can be ticked
+  // off on the widget (tap twice); Siphon logs it when it next opens (widgetLog), the same entry the tank's button makes.
+  // A row with `open` (a water test, which needs its values) opens that tank instead.
+  widgetRows() {
+    const { tanks } = this._model(), today = todayStr(), out = [];
+    const late = (left) => (left != null && left < 0 ? ` · Overdue ${-left}d` : "");
+    for (const t of tanks.filter((x) => !x.archived && !x.planned && x.id)) {
+      if (t.nextWc && t.nextWc <= today) {
+        const pct = t.lastWc && +t.lastWc._d.pct > 0 && +t.lastWc._d.pct <= 100 ? +t.lastWc._d.pct : 30;
+        out.push({ key: `wc|${t.id}`, tank: t.id, text: `${t.name} · ${pct}% Water Change${late(daysBetween(today, t.nextWc))}`, log: { type: "wc", pct } });
+      }
+      if (t.feedDays && ["due", "late"].includes(t.feedStatus)) out.push({ key: `feed|${t.id}`, tank: t.id, text: `${t.name} · Feed`, log: { type: "feed", ...(t.food ? { what: t.food } : {}) } });
+      (t.gearDue || []).forEach((g) => {
+        const act = (g.acts || []).filter(Boolean)[0] || "Cleaned";
+        out.push({ key: `gear|${t.id}|${nameKey(g.name)}`, tank: t.id, text: `${t.name} · ${g.name}: ${act}${late(g.left)}`, log: { type: "filter", what: g.name, extra: { act } } });
+      });
+      (t.doseDue || []).forEach((x) => {
+        const d = { type: "dose", what: x.what };
+        if (x.amount != null) { d.extra = { amount: x.amount, ...(x.unit ? { unit: x.unit } : {}) }; d.detail = ` · ${fmtNum(x.amount)}${x.unit ? ` ${x.unit}` : ""}`; }
+        out.push({ key: `dose|${t.id}|${nameKey(x.what)}`, tank: t.id, text: `${t.name} · ${x.what} Dose${late(x.left)}`, log: d });
+      });
+      if (t.testInfo && (t.testInfo.due || t.testInfo.late)) out.push({ key: `test|${t.id}`, tank: t.id, text: `${t.name} · Water Test${late(t.testInfo.left)}`, open: "test" });
+    }
+    return out;
+  }
+  // A widget row that opens a tank (the app): that tank's popup, on the water test form for a test row.
+  widgetOpen(tankId, form) {
+    const t = this._model().tanks.find((x) => x.id === tankId && !x.archived); if (!t) return false;
+    const s = this._state; s.modal = null; s.open = t.uid;
+    if (form === "test") { s.ev = "test"; s.whatSel = null; this._skipIds = F_NEW_EV; }
+    this._render(); return true;
+  }
+  // Log one widget row (the app, after the widget queued it). date: the day it was ticked. Returns the script's result.
+  async widgetLog(row, date) {
+    const t = row && this._model().tanks.find((x) => x.id === row.tank && !x.archived);
+    if (!t) return { ok: false, error: "That Tank Is Gone Or Archived" };
+    if (!row.log || typeof row.log !== "object" || !["wc", "feed", "filter", "dose"].includes(row.log.type)) return { ok: false, error: "Nothing To Log" };
+    return this._script("fish_log", { ...row.log, tank: t.id, ...(realDate(date) && date <= todayStr() ? { date } : {}) });
+  }
   // The model only depends on the three lists and today's date, so it is rebuilt only when one of those changes
   // (a list that changes is always replaced by a new array, never edited in place).
   _model() {

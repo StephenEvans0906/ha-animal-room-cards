@@ -35,9 +35,19 @@
         <receiver android:name=".SiphonWidget" android:label="@string/widget_name" android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="app.siphon.tanks.WIDGET_REDRAW" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/siphon_widget_info" />
         </receiver>
+        <!-- the Pro widget's rows, and the invisible screen a row tap goes to -->
+        <service android:name=".SiphonWidgetService" android:permission="android.permission.BIND_REMOTEVIEWS" android:exported="false" />
+        <activity
+            android:name=".WidgetTapActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

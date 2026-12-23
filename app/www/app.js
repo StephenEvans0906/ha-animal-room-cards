@@ -641,14 +641,51 @@
   async function widgetWrite() {
     if (!native || !P.Filesystem || !startCard() || !card.dueSchedule) return false;
     const days = card.dueSchedule(14).map((d) => ({ date: d.date, named: Array.isArray(d.named) && d.named.length ? d.named.slice() : [d.text] }));
+    const ymdOf = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
     const t = new Date(); t.setDate(t.getDate() + 13);
-    const until = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+    const until = ymdOf(t), pro = !!window.SiphonPro.active;
+    // Pro: one row per thing due today, for tap-twice check-off (rowsFor: the day they're for; a new day shows the list
+    // without check-off until Siphon writes new rows)
+    let rows = [];
+    try { if (pro && card.widgetRows) rows = card.widgetRows().slice(0, 40); } catch (e) { rows = []; }
     try {
-      await P.Filesystem.writeFile({ path: "widget/widget.json", directory: "DATA", encoding: "utf8", recursive: true, data: JSON.stringify({ made: Date.now(), pro: !!window.SiphonPro.active, until, days }) });
+      await P.Filesystem.writeFile({ path: "widget/widget.json", directory: "DATA", encoding: "utf8", recursive: true, data: JSON.stringify({ made: Date.now(), pro, until, days, rowsFor: ymdOf(new Date()), rows }) });
       if (P.SiphonWidget && P.SiphonWidget.refresh) await P.SiphonWidget.refresh();
       return true;
     } catch (e) { return false; } // the widget keeps its last list; nothing the person did failed
   }
+  // Rows ticked on the widget (Pro) are logged here when Siphon opens or comes back, with the date they were ticked,
+  // the same entries the tank's buttons make, and one toast with Undo. A water test row opens that tank's test form.
+  let widgetTaking = null;
+  function widgetTake() {
+    if (widgetTaking) return widgetTaking;
+    widgetTaking = (async () => {
+      if (!native || !P.SiphonWidget || !P.SiphonWidget.takeQueue || !startCard() || !card.widgetLog) return;
+      let got; try { got = await P.SiphonWidget.takeQueue(); } catch (e) { return; }
+      let q = [], open = null;
+      try { q = JSON.parse((got && got.queue) || "[]"); } catch (e) { q = []; }
+      try { open = got && got.open ? JSON.parse(got.open) : null; } catch (e) { open = null; }
+      if (!Array.isArray(q)) q = [];
+      if (q.length && !window.SiphonPro.active) toast({ message: "⚠️ Not Logged: Ticking Off From The Widget Comes With Siphon Pro" });
+      else if (q.length) {
+        const ids = [], done = [], bad = [];
+        for (const it of q) {
+          const what = String((it && it.row && it.row.text) || "Widget Task");
+          let r; try { r = await card.widgetLog(it && it.row, it && it.date); } catch (e) { r = { ok: false, error: (e && e.message) || String(e) }; }
+          if (r && r.ok) { if (r.id) ids.push(r.id); done.push(what); } else bad.push(`${what} (${(r && r.error) || "Not Saved"})`);
+        }
+        const okMsg = done.length ? `✅ Logged From Widget: ${done.join(" · ")}` : "";
+        if (bad.length) toast({ message: `${okMsg ? `${okMsg} · ` : ""}⚠️ Not Logged: ${bad.join(" · ")}` });
+        else if (ids.length && card._toastUndo) card._toastUndo(okMsg, "todo.fish_log", ids);
+        else if (okMsg) toast({ message: okMsg });
+        if (card._render) card._render();
+      }
+      if (open && open.tank && card.widgetOpen) card.widgetOpen(open.tank, open.open);
+      widgetLater();
+    })().finally(() => { widgetTaking = null; });
+    return widgetTaking;
+  }
+  window.SiphonWidgetTake = widgetTake; // (tests)
   function widgetLater() { if (!native) return; clearTimeout(widgetTimer); widgetTimer = setTimeout(() => { widgetWrite(); }, 1500); }
   window.SiphonWidgetWrite = widgetWrite; // (tests)
   function remLater() { try { widgetLater(); } catch (e) {} if (!LN) return; clearTimeout(remTimer); remTimer = setTimeout(() => remApply(false), 2000); }
@@ -1130,7 +1167,7 @@
     P.App.addListener("appUrlOpen", (ev) => haCallback(ev && ev.url));
   }
   // back in the app: pick up changes made in Home Assistant, and look for a newer build
-  if (native && P.App && P.App.addListener) P.App.addListener("resume", () => { newDay(); if (billing) billing.check("resume"); try { remLater(); } catch (e) {} if (canSignIn && owner) haSync(); checkUpdate(); autoBackup().catch(() => {}); });
+  if (native && P.App && P.App.addListener) P.App.addListener("resume", () => { newDay(); try { widgetTake(); } catch (e) {} if (billing) billing.check("resume"); try { remLater(); } catch (e) {} if (canSignIn && owner) haSync(); checkUpdate(); autoBackup().catch(() => {}); });
   // left open overnight: "due today" and the like are worked out again when the date changes
   const dayOf = () => new Date().toDateString();
   let shownDay = dayOf();
@@ -1446,5 +1483,5 @@
     } catch (e) { say(`⚠️ Couldn't share the automatic backup: ${(e && e.message) || e}.`, "bad"); }
   });
 
-  store.load().then(async () => { await loadOwner(); render(); show("card"); setTimeout(maybeTips, 600); started = window.HAAuth ? haStart() : null; autoBackup().catch(() => {}); showAuto().catch(() => {}); return started; }).catch((e) => { $("dataview").classList.remove("hidden"); say(`⚠️ Couldn't open the phone data: ${e.message || e}. Close the app and open it again.`, "bad"); });
+  store.load().then(async () => { await loadOwner(); render(); show("card"); setTimeout(maybeTips, 600); setTimeout(() => { try { widgetTake(); } catch (e) {} }, 300); started = window.HAAuth ? haStart() : null; autoBackup().catch(() => {}); showAuto().catch(() => {}); return started; }).catch((e) => { $("dataview").classList.remove("hidden"); say(`⚠️ Couldn't open the phone data: ${e.message || e}. Close the app and open it again.`, "bad"); });
 })();
