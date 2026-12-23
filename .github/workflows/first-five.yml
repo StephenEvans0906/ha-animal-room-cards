@@ -10,6 +10,10 @@ on:
         description: "The apk workflow run to test (blank: the newest successful one on main)"
         type: string
         default: ""
+      build_apk:
+        description: "Build a test APK from this commit here instead (nothing is published; for when the apk workflow is off)"
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: read
@@ -20,12 +24,30 @@ jobs:
   run:
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    concurrency:
-      group: first-five-${{ github.ref }}
-      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        if: inputs.build_apk
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v4
+        if: inputs.build_apk
+        with: { distribution: temurin, java-version: 21 }
+      - name: Build a test APK from this commit (as apk.yml does; not published)
+        if: inputs.build_apk
+        working-directory: app
+        run: |
+          SDKM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
+          yes 2>/dev/null | "$SDKM" --licenses > /dev/null || true
+          PKG=$("$SDKM" --list 2>/dev/null | grep -oE 'platforms;android-37(\.[0-9]+)?\b' | sort -u | head -1)
+          "$SDKM" --install "$PKG" > /dev/null
+          npm ci
+          printf '{"number": %s, "commit": "%s", "date": "%s"}\n' "${{ github.run_number }}" "${{ github.sha }}" "$(date -u +%Y-%m-%d)" > www/build.json
+          npm run card
+          npx cap sync android
+          (cd android && ./gradlew --no-daemon assembleDebug)
+          mkdir -p ../new && cp android/app/build/outputs/apk/debug/app-debug.apk ../new/fish-room.apk
       - name: The newest APK
+        if: ${{ !inputs.build_apk }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -70,5 +92,5 @@ jobs:
         if: always()
         run: |
           mkdir -p small
-          for f in first-five-shots/*.png; do [ -f "$f" ] || continue; b=$(basename "$f" .png); convert "$f" -resize 400x -quality 72 "small/$b.jpg" 2>/dev/null || continue; echo "SHOT-BEGIN $b.jpg"; base64 -w 0 "small/$b.jpg"; echo; echo "SHOT-END"; done
+          for f in first-five-shots/*.png; do [ -f "$f" ] || continue; b=$(basename "$f" .png); ffmpeg -loglevel error -y -i "$f" -vf scale=400:-1 -q:v 7 "small/$b.jpg" || continue; echo "SHOT-BEGIN $b.jpg"; base64 -w 0 "small/$b.jpg"; echo; echo "SHOT-END"; done
           cat first-five-shots/numbers.json 2>/dev/null || true

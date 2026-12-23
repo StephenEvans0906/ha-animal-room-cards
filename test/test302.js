@@ -8,7 +8,7 @@ const { boot, tick } = require("./onb-boot");
   const btn = e.R("sampletank");
   assert.ok(btn && /Explore With A Sample Tank/.test(btn.textContent), "welcome offers the sample tank");
   btn.click(); await tick(900);
-  assert.ok(/Sample: Planted 20 Added/.test(e.toast()), e.toast());
+  assert.ok(/Sample Tank Added: Try anything on it/.test(e.toast()), e.toast());
   const tanks = e.recs("tanks"), logs = e.recs("log");
   assert.strictEqual(tanks.length, 1, "exactly one tank");
   const t = tanks[0];

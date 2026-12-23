@@ -45,7 +45,7 @@ async function toStep2(e, name) {
     const log = e.recs("log").map((x) => x.d);
     assert.strictEqual(log.length, 1, "one Added entry");
     assert.ok(log[0].type === "added" && log[0].what === "Neon Tetra" && +log[0].count === 10 && log[0].tankId === t.id && log[0].date === e.w.ARC.todayStr(), JSON.stringify(log[0]));
-    assert.ok(/Saved Living Room · 1 Added Entry/.test(e.toast()), e.toast());
+    assert.ok(/Saved Living Room · 10 Neon Tetra$/.test(e.toast()), e.toast());
     assert.ok(/10 Neon Tetra/.test(e.R("ov").textContent) && /Livestock/.test(e.R("ov").textContent), "the Ready screen lists them");
   }
   {

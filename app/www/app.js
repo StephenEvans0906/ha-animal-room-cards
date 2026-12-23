@@ -149,6 +149,7 @@
     if (!canCard && !wasData) dataFrom = document.activeElement;
     $("cardview").classList.toggle("hidden", !canCard);
     $("dataview").classList.toggle("hidden", canCard);
+    if (!canCard && $("procard")) $("procard").classList.toggle("hidden", !(store.lists.tanks || []).length); // (First Five Minutes: no Pro on a phone with no tanks yet)
     $("back").classList.toggle("hidden", !startCard());
     window.scrollTo(0, 0);
     if (!canCard && !wasData) { try { $("datatitle").focus({ preventScroll: true }); } catch (e) {} }
@@ -1813,7 +1814,7 @@
       });
       local.notify();
       kitUndo = null;
-      toast({ message: err ? `⚠️ Sample Not Added: ${err}` : `✅ ${KIT_NAME} Added: Try Anything, Then Remove It From The Banner` });
+      toast({ message: err ? `⚠️ Sample Not Added: ${err}` : `✅ Sample Tank Added: Try anything on it, then tap Remove Sample Tank` });
       if (!err) { tipsDue = true; kitLook = true; } // Quick Tips once the sample has been looked at: when its popup closes
     } catch (e) { toast({ message: `⚠️ Sample Not Added: ${(e && e.message) || e}` }); }
     finally { sampleBusy = false; }

@@ -5454,6 +5454,7 @@ const ONB_CSS = `
 .onbhint { margin-bottom: 10px; }
 .onbchips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 4px; }
 .onbchips.sizes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@container (max-width: 24ch) { .onbchips { grid-template-columns: minmax(0, 1fr); } .onbchips.sizes { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* (big text: no words broken in half) */
 .onbchip { text-align: left; padding: 10px 12px; min-height: 52px; border-radius: 12px; border: 1px solid rgba(124,196,255,.22); background: rgba(124,196,255,.06); color: var(--t-ink); font: inherit; cursor: pointer; overflow-wrap: break-word; }
 .onbchips.sizes .onbchip { text-align: center; min-height: 44px; padding: 8px 4px; }
 .onbchip b { display: block; font-weight: 600; }
@@ -5686,7 +5687,7 @@ Object.assign(FishRoomCard.prototype, {
     g.done = { id: res.id || name, name, kind: g.kind, wc, size: fields.size || "", sp: spf ? spf.names : null, fish, first };
     this._onbTour = !this._onbTourSeen(); // the app holds its Quick Tips back: the tour comes next (once per phone)
     this._render();
-    this._toast(lg.failed.length ? `⚠️ Saved ${name}, But Not Counted: ${lg.failed.join(", ")}. Log them as Added in the tank.` : `✅ Saved ${name}${lg.ok ? ` · ${lg.ok} Added ${lg.ok === 1 ? "Entry" : "Entries"}` : ""}`);
+    this._toast(lg.failed.length ? `⚠️ Saved ${name}, But Not Counted: ${lg.failed.join(", ")}. Log them as Added in the tank.` : `✅ Saved ${name}${lg.ok ? ` · ${counted.map((x) => `${x.n} ${x.name}`).join(", ")}` : ""}`);
   },
   _gdStep(n) { const g = this._state.gd; this._gdRead(); g.step = Math.max(0, Math.min(ONB_STEPS - 1, n)); this._render(); this.shadowRoot.getElementById("gdq")?.focus?.(); },
   _onbBind(t) {
@@ -5776,6 +5777,7 @@ Object.assign(FishRoomCard.prototype, {
   _coachHtml(t) {
     const s = this._state; if (s.coach == null || !t || s.modal || s.editing || s.moving) return "";
     const steps = this._coachSteps(), i = Math.min(s.coach, steps.length - 1), [sel, title, text] = steps[i], last = i === steps.length - 1;
+    if (s.celebrate) s.celebrate.inTour = true; // (shown here: no banner for it after the tour)
     const cel = s.celebrate ? `<div class="coachceleb" role="status" aria-label="${esc(s.celebrate.title)}. ${esc(s.celebrate.sub)}"><span aria-hidden="true">🎉</span> <b>${esc(s.celebrate.title)}</b></div>` : ""; // (First Five Minutes: the first-entry moment, inside the tour)
     return `${sel ? `<div class="coachring" id="coachring" aria-hidden="true"></div>` : `<div class="coachdim" aria-hidden="true"></div>`}<div class="coachbub" id="coach" role="dialog" aria-modal="false" aria-labelledby="coachtitle"><div class="coachbody">${cel}<div class="coachstep">Tour · ${i + 1} Of ${steps.length}</div><div class="coachtitle" id="coachtitle" tabindex="-1" role="heading" aria-level="2">${esc(title)}</div><div class="coachtext">${esc(text)}</div></div><div class="onbnav">${last ? "" : `<button class="link" id="coachskip">Skip Tour</button>`}<span class="grow"></span><button class="primary" id="coachnext">${last ? "Done" : "Next"}</button></div></div>`;
   },
@@ -5812,10 +5814,13 @@ Object.assign(FishRoomCard.prototype, {
       const bh = bub.offsetHeight || 150, below = b.bottom + pad + 12, above = b.top - pad - 12 - bh;
       // (First Five Minutes: with big text the bubble may fit neither below nor above; it then goes below and scrolls
       // inside itself, so it never covers the button it points at)
-      const top = below + bh < H ? below : above >= 12 ? above : below;
+      // below when it fits above the app's toast, else above when it fits there, else the side with more room, where
+      // its text scrolls and Next / Done stay (never over the button, never under the toast)
+      const roomBelow = floor - below, roomAbove = b.top - pad - 12 - 12;
+      const top = below + bh <= floor ? below : above >= 12 ? above : roomAbove > roomBelow ? 12 : below;
       bub.style.top = `${top}px`;
-      // (and it ends above the app's toast, so Next / Done can always be tapped)
-      if (top + bh > floor) bub.style.maxHeight = `${Math.max(140, floor - top)}px`; // (its text scrolls, Next / Done stay)
+      if (top === 12 && above < 12) bub.style.maxHeight = `${Math.max(140, roomAbove)}px`;
+      else if (top + bh > floor) bub.style.maxHeight = `${Math.max(140, floor - top)}px`;
     };
     const el = sel && r.querySelector(`#ov ${sel}`);
     // a tall bubble (big text, small screen): the button goes near the top so the bubble has room under it
@@ -6237,7 +6242,7 @@ Object.assign(FishRoomCard.prototype, {
     if (redraw) this._render();
   },
   _onbCelebHtml() {
-    const c = this._state.celebrate; if (!c) return "";
+    const c = this._state.celebrate; if (!c || c.inTour) return "";
     if (this._state.coach != null && this._state.open && !this._state.modal && !this._state.editing) return ""; // the tour's bubble shows it
     return `<button type="button" class="onbceleb" id="celebrate" role="status" aria-label="${esc(c.title)}. ${esc(c.sub)} Tap To Close"><span class="onbcele small" aria-hidden="true">${"<i></i>".repeat(6)}</span><span class="onbcelei" aria-hidden="true">🎉</span><span class="onbcelet"><b>${esc(c.title)}</b><span>${esc(c.sub)}</span></span></button>`;
   },

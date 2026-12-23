@@ -172,6 +172,13 @@ def tap_text(sub, timeout=30, exact=False):
     return False
 
 
+def tap_or_say(sub, what, timeout=30, exact=False):
+    ok = tap_text(sub, timeout, exact)
+    if not ok:
+        log("     on screen: " + " | ".join(t for t, _ in screen() if t)[:600])
+    return expect(ok, what)
+
+
 def edit_boxes():
     return [n for _, n in screen() if n.get("class") == "android.widget.EditText"]
 
@@ -180,6 +187,31 @@ def type_text(text):
     sh("input text '" + text.replace(" ", "%s").replace("'", "") + "'")
     RUN["chars"] += len(text)
     time.sleep(1.0)
+
+
+IMES = []
+
+
+def keyboard(on):
+    """The on-screen keyboard on (to see which keyboard a box gets) or off (typed keys go straight to the page: no
+    autocomplete turning "Living Room" into "Living Roommates", nothing covering the buttons)."""
+    for ime in IMES:
+        sh(f"ime {'enable' if on else 'disable'} {ime}")
+    if on and IMES:
+        sh(f"ime set {IMES[0]}")
+    time.sleep(0.8)
+
+
+def probe(box, label):
+    """Taps a box with the keyboard on, keeps a screenshot of the keyboard it gets and its type, then the keyboard off."""
+    keyboard(True)
+    tap(box, count=False)
+    time.sleep(1.5)
+    numbers.setdefault("keyboards", {})[f"{RUN['tag']} {label}"] = keyboard_type()
+    shot(f"{label.replace(' ', '-')}-keyboard")
+    keyboard(False)
+    tap(box, count=False)
+    time.sleep(0.6)
 
 
 def keyboard_type():
@@ -222,7 +254,9 @@ def setup():
         sh(f"pm disable-user --user 0 {l} 2>&1")
     sh("input keyevent 3")
     sh("settings put system screen_off_timeout 1800000; svc power stayon true")
-    log(f"Android {sh('getprop ro.build.version.release').strip()}; {sh('wm size').strip()}; keyboards: {sh('ime list -s').strip()}")
+    IMES[:] = sh("ime list -s").split()
+    log(f"Android {sh('getprop ro.build.version.release').strip()}; {sh('wm size').strip()}; keyboards: {IMES}")
+    keyboard(False)
     adb("logcat", "-c")
 
 
@@ -259,38 +293,34 @@ def path_a(tag, scale=1.0, small=False):
         return
     shot("welcome")
     t0 = time.time()
-    if not expect(tap_text("Set Up My First Tank"), "Set Up My First Tank"):
+    if not tap_or_say("Set Up My First Tank", "Set Up My First Tank"):
         return
     box = wait_for("What Do You Call This Tank", 20)
     expect(box is not None, "step 1: the name")
     bx = edit_boxes()
     if bx:
-        tap(bx[0])
-        time.sleep(1.2)
-        numbers.setdefault("keyboards", {})[f"{tag} name"] = keyboard_type()
-        shot("name-keyboard")
+        probe(bx[0], "name")
+        RUN["taps"] += 1  # (the tap into the box)
         type_text("Living Room")
-    tap_text("Next", exact=True)
+    tap_or_say("Next", "Next on step 1", exact=True)
     expect(wait_for("What Lives In It", 20) is not None, "step 2: what lives in it")
     # Android back here goes back a step, not out of the setup (not counted as part of the path)
     sh("input keyevent 4")
     time.sleep(1.2)
     back_ok = wait_for("What Do You Call This Tank", 10) is not None
-    numbers.setdefault("back_on_step_2", {})[tag] = "step 1" if back_ok else "left the step"
+    numbers.setdefault("back_on_step_2", {})[tag] = "went to step 1, answers kept" if back_ok else "stayed on step 2 (asked to close the setup)"
     shot("after-back")
     if back_ok:
         nm = [n.get("text") for n in edit_boxes()]
         expect(any("Living Room" in (t or "") for t in nm), "the name is kept", str(nm))
-        sh("input keyevent 66")  # Enter on the name box: Next (the keyboard's own key; not counted, the Next tap above was)
-        time.sleep(1.2)
-        if not expect(wait_for("What Lives In It", 10) is not None, "Enter on the name goes on"):
-            tap_text("Next", exact=True)
+        tap_or_say("Next", "Next again after Back", exact=True)
+        RUN["taps"] -= 1  # (not part of the path)
     else:  # an older build: Back only asked "tap ✕ again to close" and stayed on step 2
         log("   back on step 2 stayed on step 2 (older build)")
         if wait_for("What Lives In It", 5) is None:
             expect(False, "the setup is still open after Back")
             return
-    tap_text("Community Fish")
+    tap_or_say("Community Fish", "Community Fish")
     global NEW
     picks = wait_for("Add Neon Tetra", 8) is not None
     NEW = picks  # a build with this job's setup (older builds are measured as "before")
@@ -308,26 +338,26 @@ def path_a(tag, scale=1.0, small=False):
                 tap(n)
     time.sleep(1.2)
     cnt = next((n for n in edit_boxes() if "How Many" in ((n.get("text") or "") + (n.get("hint") or "") + (n.get("content-desc") or ""))), None)
-    numbers.setdefault("keyboards", {})[f"{tag} how many"] = keyboard_type() if cnt is not None else "no How Many box"
-    shot("how-many-keyboard")
     if cnt is not None:
-        if keyboard_type() == "unknown":
-            tap(cnt)
-            time.sleep(1)
+        probe(cnt, "how many")
+        RUN["taps"] += 1  # (on a phone the pick puts the keyboard there itself; counted to be fair)
         type_text("10")
-        sh("input keyevent 66")  # the keyboard's Done
-        time.sleep(0.8)
+    else:
+        numbers.setdefault("keyboards", {})[f"{tag} how many"] = "no How Many box"
     numbers.setdefault("counted_in_setup", {})[tag] = cnt is not None
     shot("fish-picked")
-    tap_text("Next", exact=True)
+    tap_or_say("Next", "Next on step 2", exact=True)
     expect(wait_for("How Big Is It", 20) is not None, "step 3: size and water changes")
     shot("size")
-    tap_text("20 gal")
-    tap_text("Create Tank")
+    size = wait_for("Other Size", 5) or next((n for n in edit_boxes() if "Other" in ((n.get("text") or "") + (n.get("hint") or ""))), None) or (edit_boxes() or [None])[0]
+    if size is not None:
+        probe(size, "size")
+    tap_or_say("20 gal", "20 gal")
+    tap_or_say("Create Tank", "Create Tank")
     expect(wait_for("Is Ready", 30) is not None, "the Ready screen")
     time.sleep(0.4)
     shot("ready")
-    expect(tap_text("Show Me Around"), "Show Me Around")
+    tap_or_say("Show Me Around", "Show Me Around")
     expect(wait_for("Tour", 20) is not None, "the tour")
     shot("tour-1")
     if not tap_text("30% Water Change", 8):
