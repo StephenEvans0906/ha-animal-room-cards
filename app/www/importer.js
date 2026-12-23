@@ -1,0 +1,921 @@
+// Siphon: Import From Spreadsheet Or App. Pure logic (no page, no storage), so node tests can run it:
+//   readFile    a CSV / TSV / semicolon file (BOM, quotes, Excel CSV, Windows-1252) or an .xlsx workbook → sheets of rows
+//   analyze     finds the heading row and guesses what each column is (synonym table), the layout (one row per test,
+//               "long": date · tank · parameter · value, or one sheet per tank) and asks only what can't be read
+//   plan        reads every row into entries (units and dates converted, duplicates of an earlier import found), in chunks
+//   build       turns a plan into one batch of list changes through FishLogic (the same rules the tank buttons use)
+//   undoOps     takes a batch back out again (deletion markers left, as every delete does)
+//   template    the CSV "Download A Template" gives
+// Stored data follows AGENTS.md: US units (°F, dKH / dGH, SG), entries carry source "import" and an importKey (a hash of the
+// row's content and its tank) so the same file imported again skips what is already in.
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  if (root) root.SiphonImport = api;
+})(typeof self !== "undefined" ? self : this, function () {
+  const str = (x) => (x == null ? "" : String(x));
+  const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
+  const parseJ = (s) => { try { const v = JSON.parse(s); return isObj(v) ? v : null; } catch (e) { return null; } };
+  const pad = (n) => String(n).padStart(2, "0");
+  const fmtN = (n) => Number(n).toLocaleString("en-US");
+  const plural = (n, one, many) => `${fmtN(n)} ${n === 1 ? one : many || one + "s"}`;
+  const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+  // ---------- the values the card knows (cards/animal-room-cards.js WP), in their stored units ----------
+  const WP = {
+    temp: { n: "Temp", u: "°F" }, ph: { n: "pH", u: "" }, nh3: { n: "Ammonia", u: "ppm" }, no2: { n: "Nitrite", u: "ppm" },
+    no3: { n: "Nitrate", u: "ppm" }, gh: { n: "GH", u: "dGH" }, kh: { n: "KH", u: "dKH" }, tds: { n: "TDS", u: "ppm" },
+    po4: { n: "Phosphate", u: "ppm" }, sg: { n: "Salinity", u: "SG" }, alk: { n: "Alkalinity", u: "dKH" },
+    ca: { n: "Calcium", u: "ppm" }, mg: { n: "Magnesium", u: "ppm" },
+  };
+  const WP_DEFAULT = ["temp", "ph", "nh3", "no2", "no3", "gh", "kh"];
+  // what a test kit can give (the card's WP_RANGE, plus the reef values); outside it a value is left out and said
+  const RANGE = { ph: [0, 14], temp: [32, 120], gh: [0, 50], kh: [0, 50], alk: [0, 50], nh3: [0, 20], no2: [0, 20], no3: [0, 500], po4: [0, 500], tds: [0, 5000], sg: [0.99, 1.05], ca: [0, 2000], mg: [0, 3000] };
+  const PPM_PER_DEG = 17.86; // ppm (mg/L CaCO3) in one degree of KH / GH
+  const MEQ_TO_DKH = 2.8;
+  const round = (x, d) => { const f = Math.pow(10, d); return Math.round(x * f) / f; };
+  // a custom water value's key, exactly as the card makes it (customKey)
+  const customKey = (name) => {
+    const slug = String(name).toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+    if (slug) return `c_${slug}`;
+    let h = 2166136261; for (const ch of String(name)) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; }
+    return `c_x${h.toString(36)}`;
+  };
+  const EXP_CATS = ["Shrimp", "Fish", "Snails", "Inverts", "Plants", "Equipment", "Food", "Supplies", "Meds / Water", "Other"];
+  const titleName = (x) => str(x).trim().replace(/\s+/g, " ").replace(/(^|[\s(])(\p{Ll})/gu, (m, a, c) => a + c.toUpperCase());
+
+  // ---------- what each column can be (the mapping screen's choices, in this order) ----------
+  const TARGETS = [
+    ["skip", "Skip"], ["note", "Keep As Note"], ["date", "Date"], ["time", "Time"], ["tank", "Tank"],
+    ...Object.keys(WP).map((k) => [`wp:${k}`, WP[k].n]),
+    ["custom", "Other Number (Named After Heading)"],
+    ["wc", "Water Change (%)"], ["wcgal", "Water Change (Gallons)"], ["fed", "Fed / Feeding"],
+    ["live", "Livestock Name"], ["count", "Livestock / Item Count"],
+    ["item", "Purchase: Item"], ["price", "Purchase: Price"], ["cat", "Purchase: Category"], ["seller", "Purchase: From"],
+    ["param", "Parameter Name (One Per Row)"], ["value", "Value (One Per Row)"], ["unit", "Unit (One Per Row)"],
+  ];
+  const TARGET_LABEL = Object.fromEntries(TARGETS);
+
+  // heading synonyms → target. Headings are compared lowercased, with units in brackets and punctuation taken off
+  const SYN = [
+    ["date", ["date", "day", "test date", "date tested", "tested", "tested on", "when", "datetime", "date time", "timestamp", "logged", "measured", "date measured", "reading date", "sample date", "created", "created at", "recorded", "recorded at"]],
+    ["time", ["time", "time of day", "hour", "test time"]],
+    ["tank", ["tank", "aquarium", "tank name", "aquarium name", "system", "display", "tank aquarium", "tank id"]],
+    ["wp:temp", ["temp", "temperature", "water temp", "water temperature", "f", "c", "deg f", "deg c", "degrees", "tmp"]],
+    ["wp:ph", ["ph", "p h", "ph level", "ph value"]],
+    ["wp:nh3", ["ammonia", "nh3", "nh4", "nh3 nh4", "nh4 nh3", "nh4+", "total ammonia", "ammonium", "free ammonia", "ammonia nh3"]],
+    ["wp:no2", ["nitrite", "nitrites", "no2", "no2-", "nitrite no2"]],
+    ["wp:no3", ["nitrate", "nitrates", "no3", "no3-", "nitrate no3"]],
+    ["wp:po4", ["phosphate", "phosphates", "po4", "po4 3-", "phosphate po4"]],
+    ["wp:kh", ["kh", "dkh", "carbonate hardness", "kh dkh", "carbonate"]],
+    ["wp:alk", ["alkalinity", "alk", "alkalinity dkh", "alk dkh", "total alkalinity"]],
+    ["wp:gh", ["gh", "dgh", "general hardness", "hardness", "total hardness", "gh dgh"]],
+    ["wp:tds", ["tds", "total dissolved solids", "tds ppm"]],
+    ["wp:sg", ["salinity", "sg", "specific gravity", "salt", "ppt", "spg"]],
+    ["wp:ca", ["calcium", "ca", "ca2+"]],
+    ["wp:mg", ["magnesium", "mg", "mg2+"]],
+    ["wc", ["water change", "wc", "changed", "percent changed", "wc %", "water change %", "water changed", "pwc", "wc percent", "water change percent", "water change pct", "pct changed", "% changed", "% water change", "change"]],
+    ["wcgal", ["gallons changed", "gal changed", "water change gal", "wc gal", "water change gallons", "gallons", "gal"]],
+    ["fed", ["fed", "feeding", "food", "fed today", "fed?", "feed", "fed food"]],
+    ["note", ["notes", "note", "comments", "comment", "remarks", "observations", "journal", "details", "memo", "log", "what i did", "maintenance", "action", "actions", "description"]],
+    ["live", ["livestock", "species", "fish", "animal", "animals", "inhabitant", "inhabitants", "stock", "common name", "fish name", "species name", "critter"]],
+    ["count", ["count", "qty", "quantity", "how many", "number", "no", "#", "amount of", "pcs", "units bought"]],
+    ["item", ["item", "product", "purchase", "purchased", "bought", "what", "item name", "product name", "thing"]],
+    ["price", ["price", "cost", "paid", "total", "$", "spent", "amount", "amount paid", "price paid", "total cost", "usd", "dollars"]],
+    ["cat", ["category", "cat", "kind", "expense type", "purchase type"]],
+    ["seller", ["store", "shop", "seller", "vendor", "from", "where bought", "retailer", "bought from", "source", "supplier", "lfs"]],
+    ["param", ["parameter", "param", "test", "measurement", "metric", "reading type", "analyte", "element", "test type", "parameter name", "type"]],
+    ["value", ["value", "result", "reading", "level", "measured value", "test result", "results"]],
+    ["unit", ["unit", "units", "uom", "unit of measure"]],
+  ];
+  // custom water values with a known name (other numbers keep their heading as their name)
+  const CUSTOM_NAMES = [
+    [["iron", "fe"], "Iron"], [["potassium", "k"], "Potassium"], [["co2", "carbon dioxide"], "CO2"], [["copper", "cu"], "Copper"],
+    [["iodine", "iodide", "i"], "Iodine"], [["strontium", "sr"], "Strontium"], [["silicate", "silica", "sio2", "si"], "Silicate"],
+    [["oxygen", "o2", "dissolved oxygen", "do"], "Oxygen"], [["conductivity", "ec", "us cm", "µs cm", "μs cm", "us", "µs"], "Conductivity"],
+    [["orp", "redox"], "ORP"], [["boron", "b"], "Boron"], [["chlorine", "cl"], "Chlorine"], [["chloramine"], "Chloramine"],
+  ];
+  const synMap = new Map();
+  for (const [t, words] of SYN) for (const w of words) if (!synMap.has(w)) synMap.set(w, t);
+  const customMap = new Map();
+  for (const [words, name] of CUSTOM_NAMES) for (const w of words) customMap.set(w, name);
+  // the unit a heading or a unit cell names (lowercased hints)
+  function unitHint(text) {
+    const s = str(text).toLowerCase().replace(/\s+/g, "");
+    if (/°c|\(c\)|celsius|degc|ºc|℃/.test(s) || /(^|[^a-z])c$/.test(s)) return "C";
+    if (/°f|\(f\)|fahrenheit|degf|ºf|℉/.test(s) || /(^|[^a-z])f$/.test(s)) return "F";
+    if (/meq/.test(s)) return "meq";
+    if (/dkh|dgh|°dh|dh\b|°kh|°gh|degrees?$|deg$/.test(s) || /(^|[^a-z])dh($|[^a-z])/.test(s)) return "deg";
+    if (/ppt|psu|‰/.test(s)) return "ppt";
+    if (/(^|[^a-z])sg($|[^a-z])|specificgravity/.test(s)) return "sg";
+    if (/ppm|mg\/l|mgl|mg\/litre|ppb/.test(s)) return /ppb/.test(s) ? "ppb" : "ppm";
+    if (/gal/.test(s)) return "gal";
+    if (/%|percent|pct/.test(s)) return "%";
+    return "";
+  }
+  const normHead = (h) => str(h).toLowerCase().replace(/[\u00A0\s]+/g, " ").replace(/\([^)]*\)|\[[^\]]*\]/g, " ").replace(/[°º:]/g, " ").replace(/\b(ppm|mg\/l|dkh|dgh)\b(?=.)/g, (m) => m).replace(/[_/\\|.,;]+/g, " ").replace(/\s+/g, " ").trim();
+  // a heading's guess: {to, name?, unit?}
+  function matchHeading(h) {
+    const raw = str(h).trim();
+    if (!raw) return { to: "skip" };
+    const unit = unitHint(raw);
+    const n = normHead(raw);
+    const tries = [n, n.replace(/\s*(ppm|mg l|mgl|dkh|dgh|ppt|sg|f|c|%|percent|level|test|reading|value|results?)$/g, "").trim(), n.replace(/^(water|tank|test|total)\s+/, "").trim(), n.replace(/[^a-z0-9#$%?+ -]/g, "").trim()];
+    for (const t of tries) if (t && synMap.has(t)) return { to: synMap.get(t), unit };
+    // "°F" alone, "Temp °C"
+    if (/^\s*[°º]?\s*[fc]\s*$/i.test(raw)) return { to: "wp:temp", unit };
+    for (const t of tries) if (t && customMap.has(t)) return { to: "custom", name: customMap.get(t), unit };
+    // a heading that starts with a known word: "Nitrate (API)", "pH Probe", "Water Change Gallons"
+    const first = n.split(" ");
+    for (let k = Math.min(3, first.length); k >= 1; k--) {
+      const t = first.slice(0, k).join(" ");
+      if (synMap.has(t) && !["no", "c", "f", "day", "when", "from", "what", "total", "change", "test", "type", "log", "number", "amount", "gal", "gallons", "source", "kind"].includes(t)) {
+        const to = synMap.get(t);
+        if (to === "wc" && unit === "gal") return { to: "wcgal", unit };
+        return { to, unit };
+      }
+    }
+    return { to: "", unit };
+  }
+
+  // ---------- reading files ----------
+  const BOM = /^\uFEFF/;
+  // delimiter: the one that splits the first lines into the same number of fields most often (outside quotes)
+  function sniffDelim(text) {
+    const lines = []; let cur = "", q = false;
+    for (let i = 0; i < text.length && lines.length < 12; i++) {
+      const c = text[i];
+      if (c === '"') q = !q;
+      if (!q && (c === "\n" || c === "\r")) { if (cur.trim()) lines.push(cur); cur = ""; continue; }
+      cur += c;
+    }
+    if (cur.trim() && lines.length < 12) lines.push(cur);
+    let best = ",", bestScore = -1;
+    for (const d of [",", "\t", ";", "|"]) {
+      const counts = lines.map((l) => { let n = 0, qq = false; for (const c of l) { if (c === '"') qq = !qq; else if (!qq && c === d) n++; } return n; });
+      const nz = counts.filter((n) => n > 0);
+      if (!nz.length) continue;
+      const mode = nz.sort((a, b) => nz.filter((x) => x === b).length - nz.filter((x) => x === a).length)[0];
+      const score = counts.filter((n) => n === mode).length * 100 + mode;
+      if (score > bestScore) { bestScore = score; best = d; }
+    }
+    return best;
+  }
+  // RFC 4180 with the usual Excel habits: quoted fields with commas, quotes ("") and new lines; CRLF, LF or CR
+  function parseDelimited(text, delim) {
+    const t = str(text).replace(BOM, "");
+    const d = delim || sniffDelim(t);
+    const rows = []; let row = [], f = "", q = false, i = 0, started = false;
+    const endField = () => { row.push(f); f = ""; };
+    const endRow = () => { endField(); rows.push(row); row = []; started = false; };
+    while (i < t.length) {
+      const c = t[i];
+      if (q) {
+        if (c === '"') { if (t[i + 1] === '"') { f += '"'; i += 2; continue; } q = false; i++; continue; }
+        f += c; i++; continue;
+      }
+      if (c === '"' && f.trim() === "") { f = ""; q = true; started = true; i++; continue; }
+      if (c === d) { endField(); started = true; i++; continue; }
+      if (c === "\r" || c === "\n") { endRow(); if (c === "\r" && t[i + 1] === "\n") i++; i++; continue; }
+      f += c; started = true; i++;
+    }
+    if (started || f !== "" || row.length) endRow();
+    return { rows, delim: d };
+  }
+  // text from bytes: UTF-8, or Windows-1252 (Excel "CSV" on Windows saves °F as one byte) when UTF-8 doesn't fit
+  function decodeText(bytes) {
+    if (typeof TextDecoder === "undefined") return String.fromCharCode.apply(null, Array.from(bytes));
+    if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder("utf-16le").decode(bytes.subarray(2));
+    if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder("utf-16be").decode(bytes.subarray(2));
+    try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
+    catch (e) { try { return new TextDecoder("windows-1252").decode(bytes); } catch (e2) { return new TextDecoder("utf-8").decode(bytes); } }
+  }
+  const SAVE_AS_CSV = "Save It As CSV First: In Excel, File → Save As → CSV (Comma Delimited). In Google Sheets, File → Download → Comma Separated Values (.csv). In Numbers, File → Export To → CSV. Then choose that file here.";
+
+  // .xlsx: a zip of XML files. Read with the browser's own DecompressionStream (no library)
+  async function inflateRaw(data) {
+    if (typeof DecompressionStream === "undefined") throw new Error("no-inflate");
+    const ds = new DecompressionStream("deflate-raw");
+    const out = new Response(new Blob([data]).stream().pipeThrough(ds));
+    return new Uint8Array(await out.arrayBuffer());
+  }
+  async function unzip(bytes) {
+    const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    let eocd = -1;
+    for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 66000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    if (eocd < 0) throw new Error("bad-zip");
+    const n = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true);
+    const files = {};
+    for (let k = 0; k < n; k++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) throw new Error("bad-zip");
+      const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nlen = dv.getUint16(p + 28, true), xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+      const name = new TextDecoder().decode(bytes.subarray(p + 46, p + 46 + nlen));
+      files[name] = { method, csize, off };
+      p += 46 + nlen + xlen + clen;
+    }
+    const get = async (name) => {
+      const f = files[name]; if (!f) return null;
+      const lh = f.off, start = lh + 30 + dv.getUint16(lh + 26, true) + dv.getUint16(lh + 28, true);
+      const raw = bytes.subarray(start, start + f.csize);
+      const out = f.method === 0 ? raw : f.method === 8 ? await inflateRaw(raw) : null;
+      if (!out) throw new Error("bad-zip");
+      return new TextDecoder().decode(out);
+    };
+    return { names: Object.keys(files), get };
+  }
+  const xmlText = (s) => str(s).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (m, d) => String.fromCodePoint(+d)).replace(/&amp;/g, "&");
+  const colIndex = (ref) => { let n = 0; for (const ch of ref.replace(/\d+/g, "")) n = n * 26 + (ch.charCodeAt(0) - 64); return n - 1; };
+  const DATE_FMTS = new Set([14, 15, 16, 17, 18, 19, 20, 21, 22, 45, 46, 47]);
+  async function readXlsx(bytes) {
+    const z = await unzip(bytes);
+    const wb = await z.get("xl/workbook.xml");
+    if (!wb) throw new Error("bad-zip");
+    const rels = (await z.get("xl/_rels/workbook.xml.rels")) || "";
+    const relMap = {}; for (const m of rels.matchAll(/<Relationship\b[^>]*>/g)) { const id = /Id="([^"]+)"/.exec(m[0]), tg = /Target="([^"]+)"/.exec(m[0]); if (id && tg) relMap[id[1]] = tg[1]; }
+    const shared = [];
+    const ss = await z.get("xl/sharedStrings.xml");
+    if (ss) for (const m of ss.matchAll(/<si\b[^>]*>([\s\S]*?)<\/si>/g)) shared.push(xmlText([...m[1].replace(/<rPh\b[\s\S]*?<\/rPh>/g, "").matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map((x) => x[1]).join("")));
+    // which cell styles are dates
+    const dateStyle = new Set();
+    const st = await z.get("xl/styles.xml");
+    if (st) {
+      const custom = {}; for (const m of st.matchAll(/<numFmt\b[^>]*numFmtId="(\d+)"[^>]*formatCode="([^"]*)"/g)) custom[+m[1]] = xmlText(m[2]);
+      const xfs = /<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/.exec(st);
+      if (xfs) [...xfs[1].matchAll(/<xf\b[^>]*>/g)].forEach((m, i) => { const id = +((/numFmtId="(\d+)"/.exec(m[0]) || [])[1] || 0); const code = custom[id] || ""; if (DATE_FMTS.has(id) || (code && /[dy]/i.test(code.replace(/"[^"]*"|\[[^\]]*\]/g, "")))) dateStyle.add(i); });
+    }
+    const sheets = [];
+    for (const m of wb.matchAll(/<sheet\b[^>]*>/g)) {
+      const name = xmlText((/name="([^"]*)"/.exec(m[0]) || [])[1] || `Sheet ${sheets.length + 1}`);
+      const rid = (/r:id="([^"]+)"/.exec(m[0]) || /\bid="([^"]+)"/.exec(m[0]) || [])[1];
+      let target = relMap[rid] || `worksheets/sheet${sheets.length + 1}.xml`;
+      target = target.replace(/^\/?xl\//, "").replace(/^\//, "");
+      const xml = await z.get(`xl/${target}`);
+      if (!xml) continue;
+      const rows = [];
+      for (const r of xml.matchAll(/<row\b([^>]*)>([\s\S]*?)<\/row>/g)) {
+        const rn = +((/\br="(\d+)"/.exec(r[1]) || [])[1] || rows.length + 1);
+        const cells = [];
+        for (const c of r[2].matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+          const at = c[1], body = c[2] || "";
+          const ref = (/\br="([A-Z]+\d+)"/.exec(at) || [])[1];
+          const t = (/\bt="([^"]+)"/.exec(at) || [])[1] || "";
+          const s = +((/\bs="(\d+)"/.exec(at) || [])[1] || 0);
+          const v = (/<v>([\s\S]*?)<\/v>/.exec(body) || [])[1];
+          let val = "";
+          if (t === "s") val = shared[+v] || "";
+          else if (t === "inlineStr") val = xmlText([...body.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map((x) => x[1]).join(""));
+          else if (t === "b") val = v === "1" ? "TRUE" : "FALSE";
+          else if (v != null) { val = xmlText(v); if (t !== "str" && t !== "e" && dateStyle.has(s) && isFinite(+val)) val = serialToText(+val); }
+          const ci = ref ? colIndex(ref) : cells.length;
+          cells[ci] = val;
+        }
+        for (let k = 0; k < cells.length; k++) if (cells[k] == null) cells[k] = "";
+        while (rows.length < rn - 1) rows.push([]);
+        rows.push(cells);
+      }
+      sheets.push({ name, rows });
+    }
+    return sheets;
+  }
+  // Excel's day number (1900 system) → "YYYY-MM-DD" or "YYYY-MM-DD HH:MM"
+  function serialToText(n) {
+    if (!(n > 0 && n < 2958466)) return String(n);
+    const ms = Math.round((n - 25569) * 86400000);
+    const t = new Date(ms);
+    const d = `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`;
+    const mins = Math.round((n % 1) * 1440);
+    return mins && mins < 1440 ? `${d} ${pad(Math.floor(mins / 60))}:${pad(mins % 60)}` : d;
+  }
+  // {name, text} or {name, bytes} → {ok, sheets: [{name, rows}], kind} or {ok: false, error}
+  async function readFile(f) {
+    const name = str(f && f.name);
+    let bytes = f && f.bytes ? (f.bytes instanceof Uint8Array ? f.bytes : new Uint8Array(f.bytes)) : null;
+    if (bytes && bytes[0] === 0x50 && bytes[1] === 0x4b) {
+      try {
+        const sheets = (await readXlsx(bytes)).filter((s) => s.rows.some((r) => r.some((c) => str(c).trim())));
+        if (!sheets.length) return { ok: false, error: "That Workbook Has No Filled-In Sheets" };
+        return { ok: true, sheets, kind: "xlsx" };
+      } catch (e) {
+        if (String(e && e.message) === "no-inflate") return { ok: false, error: `This Phone Can't Open Excel Files. ${SAVE_AS_CSV}` };
+        return { ok: false, error: /\.(numbers|ods)$/i.test(name) ? `Siphon Can't Read That Kind Of File. ${SAVE_AS_CSV}` : `That Excel File Couldn't Be Read. ${SAVE_AS_CSV}` };
+      }
+    }
+    if (bytes && bytes[0] === 0xd0 && bytes[1] === 0xcf) return { ok: false, error: `That's An Old Excel File (.xls). ${SAVE_AS_CSV}` };
+    if (/\.(numbers|ods|pdf|xls)$/i.test(name)) return { ok: false, error: `Siphon Can't Read That Kind Of File. ${SAVE_AS_CSV}` };
+    const text = bytes ? decodeText(bytes) : str(f && f.text);
+    if (!text.trim()) return { ok: false, error: "That File Is Empty" };
+    if (/^\s*[{[]/.test(text) && /"format"\s*:\s*"fish-room-backup"/.test(text.slice(0, 400))) return { ok: false, error: "That's A Siphon Backup: Use Restore A Backup Above" };
+    if (/[\u0000-\u0008]/.test(text.slice(0, 2000))) return { ok: false, error: `That Doesn't Look Like A Spreadsheet. ${SAVE_AS_CSV}` };
+    const { rows, delim } = parseDelimited(text);
+    const sheet = { name: name.replace(/\.[a-z0-9]+$/i, ""), rows };
+    if (!rows.some((r) => r.filter((c) => str(c).trim()).length >= 2)) return { ok: false, error: "That File Has Only One Column: Save It As CSV With A Column For Each Value" };
+    return { ok: true, sheets: [sheet], kind: "csv", delim };
+  }
+
+  // ---------- values, dates, times ----------
+  const TRUE_WORDS = /^(y|yes|x|✓|✔|✅|true|done|1|fed|ok|☑|checked|wc|changed)$/i;
+  const FALSE_WORDS = /^(n|no|false|0|none|-|—|–|skip|skipped|n\/a|na|not fed|☐)$/i;
+  // a number from a cell: "7.2", "7,2" (with decimalComma), "1,500", "<0.25" (below the kit's lowest: its value), "0-5"
+  // (a range: the middle), "~20", "20 ppm". Returns {v} | {none: true} (blank) | {err}
+  function readValue(cell, decimalComma) {
+    let s = str(cell).trim().replace(/\u00A0/g, " ");
+    if (!s || /^(-|—|–|n\/?a|nt|not tested|none|\?|\.)$/i.test(s)) return { none: true };
+    s = s.replace(/^[~≈]|^ca\.?\s*/i, "").replace(/^(<=?|≤|>=?|≥)\s*/, (m) => (/^</.test(m) || m === "≤" ? "<" : ">"));
+    const lt = s[0] === "<", gt = s[0] === ">";
+    if (lt || gt) s = s.slice(1).trim();
+    if (decimalComma) s = s.replace(/(\d)\.(\d{3})(?!\d)/g, "$1$2").replace(/(\d),(\d)/g, "$1.$2");
+    else s = s.replace(/(\d),(\d{3})(?!\d)/g, "$1$2");
+    const range = /^(-?\d*\.?\d+)\s*(?:-|–|to)\s*(\d*\.?\d+)/i.exec(s);
+    if (range) return { v: round((+range[1] + +range[2]) / 2, 4), range: true };
+    const m = /^-?\d*\.?\d+(e-?\d+)?/i.exec(s);
+    if (!m) return { err: true };
+    const rest = s.slice(m[0].length).trim();
+    if (rest && !/^[a-zµμ°º%/‰\s.²³⁺+\-]*$/i.test(rest)) return { err: true };
+    const v = +m[0]; // "<0.25" is kept as the kit's lowest step, as read
+    return { v, unit: unitHint(rest), lt, gt };
+  }
+  const validYmd = (y, m, d) => { if (!(y >= 1900 && y <= 2200 && m >= 1 && m <= 12 && d >= 1)) return false; const t = new Date(Date.UTC(y, m - 1, d)); return t.getUTCDate() === d; };
+  const ymd = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`;
+  const yy = (y) => (y < 100 ? (y < 70 ? 2000 + y : 1900 + y) : y);
+  // time of day in ms from "3:45 PM", "15:45", "15:45:10", "3pm"
+  function readTime(s) {
+    const m = /(\d{1,2})(?::(\d{2}))?(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.|a|p)?\b/i.exec(str(s).trim());
+    if (!m || (!m[2] && !m[4])) return null;
+    let h = +m[1]; const mi = +(m[2] || 0), se = +(m[3] || 0), ap = (m[4] || "").toLowerCase()[0];
+    if (ap === "p" && h < 12) h += 12; if (ap === "a" && h === 12) h = 0;
+    if (h > 23 || mi > 59 || se > 59) return null;
+    return ((h * 60 + mi) * 60 + se) * 1000;
+  }
+  // the parts of a date cell, before the order is known: {kind: "ymd"|"ab"(a/b/y)|"named"|"serial", ...}
+  function dateParts(cell) {
+    const s = str(cell).trim().replace(/\u00A0/g, " ");
+    if (!s) return null;
+    let m;
+    if ((m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[T ]+(.*))?$/.exec(s))) return { kind: "ymd", y: +m[1], m: +m[2], d: +m[3], time: m[4] ? readTime(m[4]) : null };
+    if ((m = /^(\d{1,2})([-/.])(\d{1,2})\2(\d{2}|\d{4})(?:,?\s+(.*))?$/.exec(s))) return { kind: "ab", a: +m[1], b: +m[3], y: yy(+m[4]), dot: m[2] === ".", time: m[5] ? readTime(m[5]) : null };
+    // 3-Dec-2026, 3 Dec 2026, Dec 3 2026, December 3, 2026, Thu Dec 3 2026, 2026-Dec-03
+    const t = s.replace(/^(mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?,?\s+/i, "");
+    const mon = (w) => MONTHS.indexOf(w.slice(0, 3).toLowerCase()) + 1;
+    if ((m = /^(\d{1,2})(?:st|nd|rd|th)?[-\s./]+([a-z]{3,9})\.?[-\s./,]+(\d{2,4})(?:,?\s+(.*))?$/i.exec(t)) && mon(m[2]) > 0) return { kind: "named", y: yy(+m[3]), m: mon(m[2]), d: +m[1], time: m[4] ? readTime(m[4]) : null };
+    if ((m = /^([a-z]{3,9})\.?[-\s./]+(\d{1,2})(?:st|nd|rd|th)?,?[-\s./]+(\d{2,4})(?:,?\s+(.*))?$/i.exec(t)) && mon(m[1]) > 0) return { kind: "named", y: yy(+m[3]), m: mon(m[1]), d: +m[2], time: m[4] ? readTime(m[4]) : null };
+    if ((m = /^(\d{4})[-\s./]+([a-z]{3,9})\.?[-\s./]+(\d{1,2})$/i.exec(t)) && mon(m[2]) > 0) return { kind: "named", y: +m[1], m: mon(m[2]), d: +m[3], time: null };
+    if ((m = /^(\d{4,5})(\.\d+)?$/.exec(s)) && +s > 20000 && +s < 80000) { const tx = serialToText(+s); return dateParts(tx); }
+    if ((m = /^(\d{4})(\d{2})(\d{2})$/.exec(s))) return { kind: "ymd", y: +m[1], m: +m[2], d: +m[3], time: null };
+    return null;
+  }
+  // order "mdy" (US) or "dmy"; returns {date, time} or null
+  function readDate(cell, order) {
+    const p = dateParts(cell);
+    if (!p) return null;
+    let y, mo, d;
+    if (p.kind === "ab") { if (order === "dmy") { d = p.a; mo = p.b; } else { mo = p.a; d = p.b; } y = p.y; }
+    else { y = p.y; mo = p.m; d = p.d; }
+    if (!validYmd(y, mo, d)) return null;
+    return { date: ymd(y, mo, d), time: p.time };
+  }
+  // M/D vs D/M for a whole column: a first number over 12 says D/M, a second over 12 says M/D, neither: ask (US first)
+  function dateOrder(cells) {
+    let mdy = 0, dmy = 0, ab = 0, dots = 0;
+    for (const c of cells) {
+      const p = dateParts(c);
+      if (!p || p.kind !== "ab") continue;
+      ab++; if (p.dot) dots++;
+      if (p.a > 12 && p.b <= 12) dmy++;
+      if (p.b > 12 && p.a <= 12) mdy++;
+    }
+    if (!ab) return { order: "mdy", ask: false };
+    if (dmy && !mdy) return { order: "dmy", ask: false };
+    if (mdy && !dmy) return { order: "mdy", ask: false };
+    if (mdy && dmy) return { order: "mdy", ask: true, mixed: true };
+    return { order: dots > ab / 2 ? "dmy" : "mdy", ask: true }; // all days ≤ 12: 3.4.2026 is D.M in most of Europe
+  }
+
+  // ---------- the layout ----------
+  const filled = (r) => r.filter((c) => str(c).trim()).length;
+  const NUMERIC = (c) => { const r = readValue(c); return r.v != null; };
+  // the heading row: among the first 15 rows, the one with the most cells that are known headings (ties: the first)
+  function headerRow(rows) {
+    let best = -1, bestScore = 0;
+    for (let i = 0; i < Math.min(rows.length, 15); i++) {
+      const r = rows[i] || [];
+      if (filled(r) < 2) continue;
+      const known = r.filter((c) => str(c).trim() && matchHeading(c).to).length;
+      const texts = r.filter((c) => str(c).trim() && !NUMERIC(c) && !dateParts(c)).length;
+      const score = known * 10 + texts;
+      if (score > bestScore) { bestScore = score; best = i; }
+      if (known >= 2 && texts === filled(r)) break;
+    }
+    if (best < 0) best = rows.findIndex((r) => filled(r) >= 2);
+    return Math.max(0, best);
+  }
+  // analyze one sheet → {header, cols: [{i, heading, samples, guess, unitHint}], mapping: [target], layout, dataRows}
+  function analyze(sheet) {
+    const rows = sheet.rows || [];
+    const h = headerRow(rows);
+    const head = rows[h] || [];
+    const width = Math.max(head.length, ...rows.slice(h + 1, h + 200).map((r) => r.length));
+    const data = rows.slice(h + 1);
+    const cols = [];
+    for (let i = 0; i < width; i++) {
+      const heading = str(head[i]).trim();
+      const vals = []; for (const r of data) { const v = str(r[i]).trim(); if (v) { vals.push(v); if (vals.length >= 400) break; } }
+      if (!heading && !vals.length) continue;
+      const g = matchHeading(heading);
+      cols.push({ i, heading: heading || `Column ${colName(i)}`, samples: [...new Set(vals)].slice(0, 3), vals, guess: g.to, name: g.name || "", unit: g.unit || "" });
+    }
+    // columns with no known heading: dates, numbers or text
+    for (const c of cols) {
+      if (c.guess) continue;
+      const nums = c.vals.filter(NUMERIC).length, dates = c.vals.filter((v) => dateParts(v) && !/^\d+(\.\d+)?$/.test(v)).length;
+      if (c.vals.length && dates >= c.vals.length * 0.8 && !cols.some((x) => x.guess === "date")) c.guess = "date";
+      else if (c.vals.length && nums >= c.vals.length * 0.8) { c.guess = "custom"; c.name = c.name || cleanCustomName(c.heading); }
+      else c.guess = c.vals.length ? "note" : "skip";
+    }
+    // only one of each (the first): a second Date is kept as a note, a second Nitrate (API and Salifert) as its own number
+    const seen = new Set();
+    for (const c of cols) {
+      if (["date", "tank", "time", "live", "item", "price", "param", "value", "unit", "cat", "seller", "wc", "wcgal", "fed", "count"].includes(c.guess) || /^wp:/.test(c.guess)) {
+        if (seen.has(c.guess)) { c.guess = /^wp:/.test(c.guess) ? "custom" : "note"; if (c.guess === "custom") c.name = cleanCustomName(c.heading); }
+        else seen.add(c.guess);
+      }
+    }
+    // a "value" / "type" heading without the other half isn't the long layout
+    const has = (t) => cols.some((c) => c.guess === t);
+    if (has("param") !== has("value")) for (const c of cols) if (c.guess === "param" || c.guess === "value") { const nums = c.vals.filter(NUMERIC).length; c.guess = nums >= c.vals.length * 0.8 && c.vals.length ? "custom" : "note"; if (c.guess === "custom") c.name = cleanCustomName(c.heading); }
+    // purchases or livestock: names and counts are for purchases when a price column is there
+    if (has("price")) for (const c of cols) { if (c.guess === "live") c.guess = has("item") ? "note" : "item"; }
+    else if (has("item") && !has("live") && has("count")) for (const c of cols) if (c.guess === "item") c.guess = "live";
+    // the price heading "Amount" in a file of water tests (no item) is not money
+    if (has("price") && !has("item")) for (const c of cols) if (c.guess === "price" && !c.vals.some((v) => /\$/.test(v))) { c.guess = "custom"; c.name = cleanCustomName(c.heading); }
+    const mapping = cols.map((c) => c.guess);
+    return { header: h, cols, mapping, layout: layoutOf(cols, mapping), name: sheet.name, rowsTotal: data.filter((r) => filled(r)).length };
+  }
+  const colName = (i) => { let s = ""; i++; while (i > 0) { const r = (i - 1) % 26; s = String.fromCharCode(65 + r) + s; i = Math.floor((i - 1) / 26); } return s; };
+  const cleanCustomName = (h) => titleName(str(h).replace(/\([^)]*\)|\[[^\]]*\]/g, " ").replace(/\b(ppm|mg\/l|ppb|dkh|dgh)\b/gi, " ").replace(/\s+/g, " ").trim() || str(h).trim()).slice(0, 40);
+  function layoutOf(cols, mapping) {
+    const m = new Set(mapping);
+    if (m.has("param") && m.has("value")) return "long";
+    if (m.has("item") && m.has("price") && ![...m].some((t) => /^wp:/.test(t) || t === "custom" || t === "wc")) return "purchases";
+    if (m.has("live") && ![...m].some((t) => /^wp:/.test(t) || t === "custom" || t === "wc")) return "livestock";
+    return "wide";
+  }
+  const LAYOUT_LABEL = { wide: "One Row Per Test", long: "One Value Per Row", purchases: "Purchases", livestock: "Livestock" };
+
+  // ---------- questions: only what the file can't say ----------
+  // a column's unit: from its heading, its cells, or its values' range; {unit, ask, options}
+  function unitOf(key, heading, vals, cellUnits) {
+    const h = unitHint(heading);
+    const cu = cellUnits.filter(Boolean);
+    const from = (u) => ({ unit: u, ask: false });
+    const nums = vals.map((v) => readValue(v).v).filter((v) => v != null);
+    const max = nums.length ? Math.max(...nums) : null, min = nums.length ? Math.min(...nums) : null;
+    if (key === "temp") {
+      if (h === "C" || h === "F") return from(h);
+      if (cu.length && cu.every((u) => u === cu[0]) && (cu[0] === "C" || cu[0] === "F")) return from(cu[0]);
+      if (max == null) return from("F");
+      if (max <= 35) return from("C"); // 35 °F is ice; 35 °C is a hot tank
+      if (min >= 50) return from("F");
+      return { unit: max > 40 ? "F" : "C", ask: true };
+    }
+    if (key === "kh" || key === "gh" || key === "alk") {
+      if (h === "deg") return from("deg"); if (h === "ppm") return from("ppm"); if (h === "meq" && key === "alk") return from("meq");
+      if (cu.length && cu.every((u) => u === cu[0]) && ["deg", "ppm", "meq"].includes(cu[0])) return from(cu[0]);
+      if (max == null) return from("deg");
+      if (key === "alk" && max <= 5 && min >= 1) return { unit: "meq", ask: true }; // reef alkalinity 2–4 meq/L, or 7–11 dKH
+      if (max <= 30) return from("deg");
+      if (min >= 30) return from("ppm");
+      return { unit: "ppm", ask: true };
+    }
+    if (key === "sg") {
+      if (h === "ppt") return from("ppt"); if (h === "sg") return from("sg");
+      if (max == null) return from("sg");
+      if (max < 1.1) return from("sg");
+      if (min > 2) return from("ppt");
+      return { unit: "sg", ask: true };
+    }
+    return from("");
+  }
+  const UNIT_OPTS = {
+    temp: [["F", "°F"], ["C", "°C"]],
+    kh: [["deg", "dKH"], ["ppm", "ppm (mg/L)"]], gh: [["deg", "dGH"], ["ppm", "ppm (mg/L)"]],
+    alk: [["deg", "dKH"], ["ppm", "ppm (mg/L)"], ["meq", "meq/L"]],
+    sg: [["sg", "Specific Gravity (1.025)"], ["ppt", "ppt (35)"]],
+  };
+  // the questions for a mapping (kept answers stay): [{id, label, options, value, hint}]
+  function questions(an, mapping, answers = {}, opts = {}) {
+    const qs = [];
+    const sheetRows = (opts.rows || []).slice(an.header + 1);
+    const colOf = (t) => an.cols.findIndex((c, k) => mapping[k] === t);
+    const dc = colOf("date");
+    if (dc >= 0) {
+      const o = dateOrder(an.cols[dc].vals);
+      if (o.ask) qs.push({ id: "dates", label: o.mixed ? "These Dates Mix Both Orders: Read Them As" : `Dates Like ${an.cols[dc].vals.find((v) => dateParts(v) && dateParts(v).kind === "ab") || "03/04/2026"} Are`, options: [["mdy", "Month/Day/Year (US)"], ["dmy", "Day/Month/Year"]], value: answers.dates || o.order });
+    }
+    const unitQ = (key, heading, vals, units, id) => {
+      const u = unitOf(key, heading, vals, units);
+      if (u.ask && UNIT_OPTS[key]) qs.push({ id, label: `${WP[key].n}${heading && normHead(heading) !== WP[key].n.toLowerCase() ? ` ("${heading}")` : ""} Is In`, options: UNIT_OPTS[key], value: answers[id] || u.unit });
+    };
+    an.cols.forEach((c, k) => { const t = mapping[k]; if (/^wp:(temp|kh|gh|alk|sg)$/.test(t)) unitQ(t.slice(3), c.heading, c.vals, [], `unit:${c.i}`); });
+    // long layout: per parameter, from its rows' values and unit cells
+    const pc = colOf("param"), vc = colOf("value"), uc = colOf("unit");
+    if (pc >= 0 && vc >= 0) {
+      const by = {};
+      for (const r of sheetRows) { const p = matchHeading(r[an.cols[pc].i]); const key = /^wp:/.test(p.to) ? p.to.slice(3) : null; if (!key || !UNIT_OPTS[key]) continue; (by[key] = by[key] || { vals: [], units: [] }).vals.push(str(r[an.cols[vc].i])); by[key].units.push(uc >= 0 ? unitHint(r[an.cols[uc].i]) : unitHint(r[an.cols[vc].i]) || p.unit); }
+      for (const key of Object.keys(by)) unitQ(key, "", by[key].vals.slice(0, 400), by[key].units.slice(0, 400), `unit:${key}`);
+    }
+    if (colOf("tank") < 0 && !opts.sheetTanks) qs.push({ id: "tank", kind: "tank", label: "Which Tank Is This File For?", value: answers.tank != null ? answers.tank : defaultTank(opts.fileName || an.name, opts.tanks || []) });
+    return qs;
+  }
+  // a tank name from the file name: "29g-water-log.csv" → "29g Water Log"; one of the phone's tanks when it names one
+  function defaultTank(fileName, tanks) {
+    const base = str(fileName).replace(/\.[a-z0-9]{1,5}$/i, "").replace(/[_]+/g, " ").replace(/\s*-\s*/g, " ").replace(/\b(export|log|logs|water ?tests?|tests?|params|parameters|data|sheet\d*|copy|final|\(\d+\))\b/gi, " ").replace(/\s+/g, " ").trim();
+    const hit = tanks.find((t) => str(t.name).toLowerCase() === base.toLowerCase());
+    if (hit) return hit.name;
+    if (tanks.length === 1 && !base) return tanks[0].name;
+    return titleName(base) || (tanks[0] ? tanks[0].name : "My Tank");
+  }
+
+  // ---------- the plan: every row read into entries ----------
+  // cyrb53: a short, stable hash of a row's content (the import key)
+  function hash(s) {
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+  }
+  const rowKey = (cells, tankLabel) => hash(`${str(tankLabel).trim().toLowerCase()}\u241f${cells.map((c) => str(c).trim().replace(/\s+/g, " ")).join("\u241f").replace(/(\u241f)+$/, "")}`);
+  // convert a value to its stored unit; null when it can't be a real reading
+  function toStored(key, v, unit) {
+    let x = v;
+    if (key === "temp" && unit === "C") x = round(v * 9 / 5 + 32, 1);
+    else if ((key === "kh" || key === "gh" || key === "alk") && unit === "ppm") x = round(v / PPM_PER_DEG, 1);
+    else if (key === "alk" && unit === "meq") x = round(v * MEQ_TO_DKH, 1);
+    else if (key === "sg" && unit === "ppt") x = round(1 + v * 0.000753, 4); // 35 ppt ≈ 1.0264 at 25 °C
+    else if (unit === "ppb") x = round(v / 1000, 4);
+    const r = RANGE[key];
+    if (r && (x < r[0] || x > r[1])) return null;
+    return x;
+  }
+  const fmtVal = (key, v) => { const p = WP[key]; const u = p ? p.u : ""; return `${p ? p.n : key} ${v}${u ? (u === "°F" ? "°F" : ` ${u}`) : ""}`; };
+  const fmtDate = (d) => { const [y, m, dd] = d.split("-").map(Number); return `${MON[m - 1]} ${dd}, ${y}`; };
+  const todayStr = (now) => { const t = new Date(now); return ymd(t.getFullYear(), t.getMonth() + 1, t.getDate()); };
+  const addDays = (d, n) => { const [y, m, dd] = d.split("-").map(Number); const t = new Date(Date.UTC(y, m - 1, dd + n)); return ymd(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()); };
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+  // sheets: [{sheet, an, mapping}] (one per sheet imported); answers: the questions' values; ctx: {tanks: [{id, name, volume,
+  // volumeUnit}], keys: Set of import keys already on the phone, now, onProgress(done, total), chunk}
+  async function plan(parts, answers = {}, ctx = {}) {
+    const now = ctx.now || Date.now(), today = todayStr(now), tomorrow = addDays(today, 1);
+    const keys = ctx.keys instanceof Set ? ctx.keys : new Set(ctx.keys || []);
+    const seenKeys = new Set();
+    const out = { entries: [], skipped: [], problems: [], dupes: 0, empty: 0, tanks: new Map(), counts: { test: 0, wc: 0, feed: 0, note: 0, added: 0, expense: 0 }, rows: 0 };
+    const total = parts.reduce((n, p) => n + Math.max(0, p.sheet.rows.length - p.an.header - 1), 0);
+    let done = 0, sinceTick = 0;
+    const chunk = ctx.chunk || 500;
+    const tankRec = (label) => {
+      const k = str(label).trim().toLowerCase();
+      if (!out.tanks.has(k)) {
+        const ex = (ctx.tanks || []).find((t) => str(t.name).trim().toLowerCase() === k) || null;
+        out.tanks.set(k, { label: str(label).trim(), existing: ex ? ex.id : null, entries: 0, params: new Map(), firstDate: "", tankObj: ex });
+      }
+      return out.tanks.get(k);
+    };
+    const prefix = parts.length > 1 ? (p) => `${p.sheet.name} ` : () => "";
+    for (const part of parts) {
+      const { sheet, an, mapping } = part;
+      const col = (t) => { const k = mapping.findIndex((x) => x === t); return k >= 0 ? an.cols[k].i : -1; };
+      const cols = an.cols.map((c, k) => ({ ...c, to: mapping[k] }));
+      const decimalComma = part.delim === ";" || cols.some((c) => /^wp:|custom/.test(c.to) && c.vals.some((v) => /^\d+,\d{1,2}$/.test(v)) && !c.vals.some((v) => /^\d+\.\d+$/.test(v)));
+      const dIdx = col("date"), tIdx = col("time"), tankIdx = col("tank");
+      const order = answers.dates || (dIdx >= 0 ? dateOrder(an.cols[mapping.indexOf("date")].vals).order : "mdy");
+      const unitFor = {};
+      cols.forEach((c) => { if (/^wp:/.test(c.to)) { const key = c.to.slice(3); unitFor[c.i] = answers[`unit:${c.i}`] || unitOf(key, c.heading, c.vals, []).unit; } });
+      const fixedTank = tankIdx < 0 ? str(part.tank != null ? part.tank : answers.tank).trim() : "";
+      const layout = layoutOf(an.cols, mapping);
+      const rows = sheet.rows;
+      let lastTank = "", lastDate = null;
+      const groups = new Map(); // long layout: (tank, date, time) → test entry
+      for (let r = an.header + 1; r < rows.length; r++) {
+        done++; sinceTick++;
+        if (sinceTick >= chunk) { sinceTick = 0; if (ctx.onProgress) ctx.onProgress(done, total); await tick(); }
+        const cells = rows[r] || [];
+        if (!filled(cells)) continue;
+        const rowNo = `${prefix(part)}${r + 1}`;
+        out.rows++;
+        const skip = (reason) => out.skipped.push({ row: rowNo, reason });
+        // tank (a blank cell repeats the one above: sheets often leave repeats blank)
+        let tankLabel = fixedTank;
+        if (tankIdx >= 0) { const v = str(cells[tankIdx]).trim(); if (v) lastTank = v; tankLabel = v || lastTank; }
+        // date and time
+        let date = null, time = null;
+        if (dIdx >= 0) {
+          const raw = str(cells[dIdx]).trim();
+          if (raw) { const rd = readDate(raw, order); if (!rd) { skip(`Can't Read The Date "${raw.slice(0, 30)}"`); continue; } date = rd.date; time = rd.time; if (layout === "long") lastDate = rd; }
+          else if (layout === "long" && lastDate) { date = lastDate.date; time = lastDate.time; }
+        }
+        if (tIdx >= 0 && str(cells[tIdx]).trim()) { const tm = readTime(cells[tIdx]); if (tm != null) time = tm; }
+        const valuesFilled = cols.some((c) => c.i !== dIdx && c.i !== tIdx && c.i !== tankIdx && c.to !== "skip" && str(cells[c.i]).trim());
+        if (!valuesFilled) { out.empty++; continue; } // a date with nothing else: a template row not filled in yet
+        if (date && date > tomorrow) { skip(`Date Is In The Future (${fmtDate(date)})`); continue; }
+        if (date && date < "1990-01-01") { skip(`Date Is Before 1990 (${fmtDate(date)})`); continue; }
+        const key0 = rowKey(cells, tankLabel);
+        const notes = [];
+        cols.forEach((c) => { if (c.to === "note") { const v = str(cells[c.i]).trim(); if (v) notes.push(/^(notes?|comments?|remarks|memo|journal|observations|details|description)$/i.test(normHead(c.heading)) || cols.filter((x) => x.to === "note").length === 1 ? v : `${c.heading}: ${v}`); } });
+        const note = notes.join(" · ").slice(0, 1000);
+        const made = [];
+        const push = (e) => { made.push(e); };
+        const problem = (c, v, why) => out.problems.push({ row: rowNo, reason: `${c} "${str(v).slice(0, 20)}" ${why} (Left Out)` });
+        if (layout === "purchases" || (col("item") >= 0 && col("price") >= 0 && str(cells[col("price")]).trim() && str(cells[col("item")]).trim())) {
+          const item = str(cells[col("item")]).trim(), pr = readValue(str(cells[col("price")]).replace(/[$£€]/g, ""));
+          if (!item) { if (layout === "purchases") { skip("No Item Name"); continue; } }
+          else if (pr.v == null || pr.v < 0 || pr.v > 1e6) { if (layout === "purchases") { skip(`Can't Read The Price "${str(cells[col("price")]).slice(0, 20)}"`); continue; } problem("Price", cells[col("price")], "Isn't A Price"); }
+          else if (!date) { skip("No Date"); continue; }
+          else {
+            const qn = col("count") >= 0 ? readValue(cells[col("count")]) : { none: true };
+            const catRaw = col("cat") >= 0 ? str(cells[col("cat")]).trim() : "";
+            const cat = EXP_CATS.find((c) => c.toLowerCase() === catRaw.toLowerCase() || c.toLowerCase().replace(/s$/, "") === catRaw.toLowerCase().replace(/s$/, "")) || (catRaw ? "Other" : "Supplies");
+            const seller = col("seller") >= 0 ? str(cells[col("seller")]).trim() : "";
+            push({ kind: "expense", args: { type: "expense", what: item.slice(0, 200), price: round(pr.v, 2), cat, ...(qn.v > 0 && Number.isInteger(qn.v) ? { count: qn.v } : {}) }, extra: { ...(seller ? { seller: seller.slice(0, 200) } : {}), ...(catRaw && cat === "Other" && catRaw.toLowerCase() !== "other" ? { note: `Category: ${catRaw}` } : {}) } });
+          }
+          if (layout === "purchases") { if (note && made.length) made[0].note = note; finishRow(); continue; }
+        }
+        if (layout === "livestock" || (col("live") >= 0 && str(cells[col("live")]).trim())) {
+          const name = str(cells[col("live")]).trim();
+          const qn = col("count") >= 0 ? readValue(cells[col("count")]) : { none: true };
+          if (!name) { if (layout === "livestock") { skip("No Livestock Name"); continue; } }
+          else if (qn.v == null || qn.v < 0 || !Number.isInteger(qn.v) || qn.v > 100000) { if (layout === "livestock") { skip(qn.none ? `No Count For ${name.slice(0, 30)}` : `Can't Read The Count "${str(cells[col("count")]).slice(0, 20)}"`); continue; } problem("Count", cells[col("count")], "Isn't A Whole Number"); }
+          else if (qn.v > 0) push({ kind: "added", args: { type: "added", what: titleName(name).slice(0, 200), count: qn.v, as_new: false }, liveRow: true });
+          if (layout === "livestock") { if (!tankLabel) { skip("No Tank"); continue; } if (!date) date = today; if (note && made.length) made[0].note = note; finishRow(); continue; }
+        }
+        if (layout === "long") {
+          const pc = col("param"), vc = col("value"), uc = col("unit");
+          const pname = str(cells[pc]).trim(), rawV = str(cells[vc]).trim();
+          if (!pname) { skip("No Parameter Name"); continue; }
+          const m = matchHeading(pname);
+          if (["wc", "wcgal", "fed", "note"].includes(m.to)) {
+            // "Water Change | 25" in a one-value-per-row file
+            if (!date) { skip("No Date"); continue; }
+            if (!tankLabel) { skip("No Tank"); continue; }
+            rowEntries(m.to, rawV, m.unit || unitHint(rawV), pname);
+            finishRow(); continue;
+          }
+          const key = /^wp:/.test(m.to) ? m.to.slice(3) : null;
+          const rv = readValue(rawV, decimalComma);
+          if (rv.none) { out.empty++; continue; }
+          if (rv.v == null) { skip(`${pname.slice(0, 30)} "${rawV.slice(0, 20)}" Isn't A Number`); continue; }
+          if (!date) { skip("No Date"); continue; }
+          if (!tankLabel) { skip("No Tank"); continue; }
+          const unit = (uc >= 0 ? unitHint(cells[uc]) : "") || rv.unit || m.unit || "";
+          let k, v;
+          if (key) { const u = answers[`unit:${key}`] && !unit ? answers[`unit:${key}`] : unit && UNIT_OPTS[key] ? normUnit(key, unit) : unitOf(key, "", [rawV], [unit]).unit; v = toStored(key, rv.v, u); k = key; if (v == null) { skip(`${WP[key].n} ${rawV} Is Not Possible`); continue; } }
+          else { const nm = m.name || cleanCustomName(pname); k = customKey(nm); v = rv.v; tankRec(tankLabel).params.set(k, { k, name: nm, unit: (uc >= 0 ? str(cells[uc]).trim() : "").slice(0, 12) }); }
+          const gk = `${tankLabel.toLowerCase()}\u241f${date}\u241f${time == null ? "" : time}`;
+          let g = groups.get(gk);
+          if (!g) { g = { kind: "test", tankLabel, date, time, args: { type: "test" }, extra: {}, rowNos: [], keys: [], vals: {} }; groups.set(gk, g); }
+          g.vals[k] = v; g.rowNos.push(rowNo); g.keys.push(key0); if (key) tankRec(tankLabel).params.set(k, { k });
+          if (note) g.notes = (g.notes ? g.notes + " · " : "") + note;
+          continue;
+        }
+        // one row per test: each value column, then water change, fed
+        if (!date) { skip(dIdx >= 0 ? "No Date" : "No Date Column: Pick Which Column Is The Date"); continue; }
+        if (!tankLabel) { skip("No Tank"); continue; }
+        const vals = {};
+        for (const c of cols) {
+          const raw = str(cells[c.i]).trim();
+          if (!raw) continue;
+          if (/^wp:/.test(c.to)) {
+            const key = c.to.slice(3), rv = readValue(raw, decimalComma);
+            if (rv.none) continue;
+            if (rv.v == null) { problem(WP[key].n, raw, "Isn't A Number"); continue; }
+            const v = toStored(key, rv.v, rv.unit && UNIT_OPTS[key] ? normUnit(key, rv.unit) : unitFor[c.i]);
+            if (v == null) { problem(WP[key].n, raw, "Is Not Possible"); continue; }
+            vals[key] = v; tankRec(tankLabel).params.set(key, { k: key });
+          } else if (c.to === "custom") {
+            const rv = readValue(raw, decimalComma);
+            if (rv.none) continue;
+            if (rv.v == null) { problem(c.name || c.heading, raw, "Isn't A Number"); continue; }
+            const nm = c.name || cleanCustomName(c.heading), k = customKey(nm);
+            vals[k] = rv.unit === "ppb" ? round(rv.v / 1000, 4) : rv.v;
+            tankRec(tankLabel).params.set(k, { k, name: nm, unit: unitWord(c.heading) });
+          }
+        }
+        if (Object.keys(vals).length) push({ kind: "test", args: { type: "test" }, vals });
+        for (const c of cols) if (["wc", "wcgal", "fed"].includes(c.to) && str(cells[c.i]).trim()) rowEntries(c.to, str(cells[c.i]).trim(), unitHint(c.heading), c.heading);
+        if (!made.length && note) push({ kind: "note", args: { type: "note" } });
+        if (!made.length) { skip(out.problems.length && out.problems[out.problems.length - 1].row === rowNo ? "Nothing Readable In This Row" : "Nothing To Import In This Row"); continue; }
+        if (note) made[0].note = note;
+        finishRow();
+
+        function rowEntries(to, raw, unit, heading) {
+          if (to === "note") { if (raw) push({ kind: "note", args: { type: "note" }, ownNote: `${heading}: ${raw}` }); return; }
+          if (to === "fed") {
+            if (FALSE_WORDS.test(raw)) return;
+            const food = TRUE_WORDS.test(raw) ? "" : raw;
+            push({ kind: "feed", args: { type: "feed", ...(food ? { what: food.slice(0, 200) } : {}) } });
+            return;
+          }
+          if (FALSE_WORDS.test(raw)) return;
+          const rv = readValue(raw);
+          const gal = to === "wcgal" || rv.unit === "gal" || unit === "gal";
+          if (rv.v != null && !TRUE_WORDS.test(raw)) {
+            if (gal) {
+              const t = tankRec(tankLabel).tankObj, vol = t && +t.volume > 0 ? (t.volumeUnit === "L" ? +t.volume / 3.785 : +t.volume) : 0;
+              const pct = vol ? Math.round((rv.v / vol) * 100) : 0;
+              if (pct >= 1 && pct <= 100) push({ kind: "wc", args: { type: "wc", pct }, ownNote: `${rv.v} gal` });
+              else if (rv.v > 0) push({ kind: "wc", args: { type: "wc" }, ownNote: `${rv.v} gal` });
+              return;
+            }
+            const pct = Math.round(rv.v <= 1 && rv.v > 0 && /\./.test(raw) && !/%/.test(raw) ? rv.v * 100 : rv.v);
+            if (pct === 0) return;
+            if (pct < 1 || pct > 100) { problem(heading, raw, "Isn't A Percent"); return; }
+            push({ kind: "wc", args: { type: "wc", pct } });
+            return;
+          }
+          if (TRUE_WORDS.test(raw)) { push({ kind: "wc", args: { type: "wc" } }); return; }
+          push({ kind: "wc", args: { type: "wc" }, ownNote: raw.slice(0, 200) }); // "Weekly, gravel vac" in a water change column
+        }
+        function finishRow() {
+          const tr = tankLabel ? tankRec(tankLabel) : null;
+          made.forEach((e, k) => {
+            const key = `imp-${key0}-${e.kind}${k ? `-${k}` : ""}`;
+            if (keys.has(key) || seenKeys.has(key)) { out.dupes++; return; }
+            seenKeys.add(key);
+            const en = { kind: e.kind, tankLabel: tr ? tr.label : "", date: date || today, time, args: e.args, vals: e.vals, extra: e.extra || {}, note: [e.ownNote, e.note].filter(Boolean).join(" · "), key, row: rowNo, liveRow: !!e.liveRow };
+            out.entries.push(en); out.counts[e.kind]++;
+            if (tr) { tr.entries++; if (!tr.firstDate || en.date < tr.firstDate) tr.firstDate = en.date; }
+          });
+        }
+      }
+      // long layout: one test per tank, date and time
+      for (const g of groups.values()) {
+        const key = `imp-${hash(g.keys.slice().sort().join(","))}-test`;
+        if (keys.has(key) || seenKeys.has(key)) { out.dupes++; continue; }
+        seenKeys.add(key);
+        const tr = tankRec(g.tankLabel);
+        out.entries.push({ kind: "test", tankLabel: tr.label, date: g.date, time: g.time, args: g.args, vals: g.vals, extra: {}, note: g.notes || "", key, row: g.rowNos[0], rowCount: g.rowNos.length });
+        out.counts.test++; tr.entries++; if (!tr.firstDate || g.date < tr.firstDate) tr.firstDate = g.date;
+      }
+    }
+    if (ctx.onProgress) ctx.onProgress(total, total);
+    // entries in date order (then time, then file order) so same-day entries keep the order they were written
+    out.entries.forEach((e, i) => { e.n = i; });
+    out.entries.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0) || (a.time == null ? -1 : a.time) - (b.time == null ? -1 : b.time) || a.n - b.n);
+    out.tankList = [...out.tanks.values()].filter((t) => t.entries > 0);
+    return out;
+  }
+  const normUnit = (key, u) => (key === "temp" ? (u === "C" || u === "F" ? u : "F") : key === "sg" ? (u === "ppt" ? "ppt" : "sg") : u === "ppm" || u === "meq" ? u : "deg");
+  const unitWord = (heading) => { const m = /\(([^)]{1,12})\)|\[([^\]]{1,12})\]/.exec(str(heading)); return m ? (m[1] || m[2]).trim() : ""; };
+
+  // the summary line: "4 Tanks (2 New) · 312 Water Tests · 88 Water Changes · 3 Rows Skipped"
+  function summaryLine(p, newCount) {
+    const c = p.counts, bits = [];
+    const nt = p.tankList.length;
+    if (nt) bits.push(`${plural(nt, "Tank")}${newCount ? ` (${fmtN(newCount)} New)` : ""}`);
+    if (c.test) bits.push(plural(c.test, "Water Test"));
+    if (c.wc) bits.push(plural(c.wc, "Water Change"));
+    if (c.feed) bits.push(plural(c.feed, "Feeding"));
+    if (c.added) bits.push(plural(c.added, "Livestock Row"));
+    if (c.expense) bits.push(plural(c.expense, "Purchase"));
+    if (c.note) bits.push(plural(c.note, "Note"));
+    if (p.skipped.length) bits.push(`${plural(p.skipped.length, "Row")} Skipped`);
+    return bits.join(" · ");
+  }
+  // how one entry will look in the tank's log
+  function entryLine(e, tankName) {
+    const kind = { test: "Test", wc: "Water Change", feed: "Fed", note: "Note", added: "Added", expense: "Purchase" }[e.kind];
+    const bits = [fmtDate(e.date), tankName || "General", kind];
+    if (e.kind === "test") bits.push(Object.keys(e.vals).map((k) => (WP[k] ? fmtVal(k, e.vals[k]) : `${e.customNames && e.customNames[k] ? e.customNames[k] : k.replace(/^c_x?/, "").replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())} ${e.vals[k]}`)).join(", "));
+    if (e.kind === "wc" && e.args.pct) bits.push(`${e.args.pct}%`);
+    if ((e.kind === "feed" || e.kind === "added" || e.kind === "expense") && e.args.what) bits.push(e.args.what);
+    if (e.kind === "added") bits.push(String(e.args.count));
+    if (e.kind === "expense") bits.push(`$${Number(e.args.price).toFixed(2).replace(/\.00$/, "")}`);
+    if (e.note) bits.push(`📝 ${e.note.length > 60 ? `${e.note.slice(0, 59)}…` : e.note}`);
+    return bits.join(" · ");
+  }
+
+  // ---------- building the changes (FishLogic's own rules) ----------
+  // lists: the phone's lists ({tanks, log, ...} of todo items); p: a plan; map: tank label (lowercase) → {id} (an existing
+  // tank) or {name, archive?} (a new one); FL: FishLogic. Returns {ok, ops, undo, made} or {ok: false, error}
+  async function build(lists, p, map, FL, opts = {}) {
+    const now = opts.now || Date.now();
+    const orig = {}; const w = {};
+    for (const n of ["tanks", "log", "supplies", "deleted"]) { orig[n] = new Map((lists[n] || []).map((it) => [it.uid, it])); w[n] = (lists[n] || []).slice(); }
+    let seq = 0;
+    const apply = (ops) => {
+      for (const op of ops) {
+        const arr = w[op.list];
+        if (op.op === "add") arr.push({ uid: `imp-new-${++seq}`, summary: op.summary, status: op.status === "completed" ? "completed" : "needs_action", description: str(op.description) });
+        else if (op.op === "update") { const i = arr.findIndex((x) => x.uid === op.uid); if (i < 0) throw new Error("Lost a tank while importing"); arr[i] = { ...arr[i], ...(op.description != null ? { description: str(op.description) } : {}), ...(op.rename != null ? { summary: str(op.rename) } : {}) }; }
+        else throw new Error(`Unexpected change ${op.op}`);
+      }
+    };
+    const recOf = (it) => parseJ(it.description) || {};
+    const tankById = (id) => w.tanks.find((it) => recOf(it).id === id);
+    const madeTanks = [], tankIdOf = {}, tankNameOf = {};
+    const WPD = WP_DEFAULT.map((k) => ({ k }));
+    for (const t of p.tankList) {
+      const key = t.label.toLowerCase(), m = map[key] || (t.existing ? { id: t.existing } : { name: t.label });
+      const params = [...t.params.values()];
+      if (m.id) {
+        const it = tankById(m.id); if (!it) return { ok: false, error: `${t.label} Isn't On This Phone Any More` };
+        const r = recOf(it);
+        const had = Array.isArray(r.waterParams) && r.waterParams.length ? r.waterParams : WPD;
+        const add = params.filter((x) => !had.some((h) => h.k === x.k));
+        if (add.length) {
+          const res = FL.fishTankUpdate(w, { tank: r.id, changes: { waterParams: had.concat(add.map(cleanParam)) } }, { now });
+          if (!res.result.ok) return { ok: false, error: res.result.error };
+          apply(res.ops);
+        }
+        tankIdOf[key] = r.id; tankNameOf[key] = it.summary;
+      } else {
+        const name = titleName(m.name || t.label).slice(0, 200);
+        const wps = WPD.concat(params.filter((x) => !WP_DEFAULT.includes(x.k)).map(cleanParam));
+        const ch = { group: "Fish", wcDays: 0, livestock: [], equipmentList: [], waterParams: wps, added: todayStr(now), importedFrom: "import", ...(m.archive ? { archived: true, archivedWhy: "limit" } : {}) };
+        const res = FL.fishTankUpdate(w, { add: true, tank: name, changes: ch }, { now });
+        if (!res.result.ok) return { ok: false, error: res.result.error };
+        apply(res.ops);
+        tankIdOf[key] = res.result.id; tankNameOf[key] = name; madeTanks.push(res.result.id);
+      }
+    }
+    const logIds = new Set(w.log.map((it) => recOf(it).id)), tsTaken = new Set(w.log.map((it) => Number(recOf(it).ts)).filter((x) => x > 0));
+    let stampAt = now - p.entries.length - 5; // one ms each (ids app-<ms>, ts): unique and in file order, all before "now"
+    const nextStamp = () => { do stampAt++; while (logIds.has(`app-${stampAt}`) || tsTaken.has(stampAt)); logIds.add(`app-${stampAt}`); return stampAt; };
+    const madeLog = [];
+    const chunk = opts.chunk || 400;
+    for (let i = 0; i < p.entries.length; i++) {
+      if (i && i % chunk === 0) { if (opts.onProgress) opts.onProgress(i, p.entries.length); await tick(); }
+      const e = p.entries[i];
+      const key = e.tankLabel.toLowerCase(), tid = e.tankLabel ? tankIdOf[key] : null;
+      const extra = { ...e.extra, importKey: e.key };
+      if (e.vals) for (const [k, v] of Object.entries(e.vals)) extra[`p_${k}`] = v;
+      const args = { ...e.args, date: e.date, ...(tid ? { tank: tid } : {}), ...(e.note ? { note: e.note } : {}), extra };
+      const ms = nextStamp();
+      let res;
+      if (e.liveRow) res = FL.fishLog(w, args, { now: ms, source: "import" }); // a livestock row: the tank's real rows count
+      else {
+        // the rest change no tank: FishLogic only needs the tank (a much smaller list, so 10,000 rows stay quick)
+        const it = tid ? tankById(tid) : null;
+        res = FL.fishLog({ tanks: it ? [it] : [], log: [] }, args, { now: ms, source: "import" });
+      }
+      if (!res.result.ok) return { ok: false, error: `Row ${e.row}: ${res.result.error}` };
+      // the time of day from the file orders the day's entries (sortKey); without one, the order in the file does
+      if (e.time != null) for (const op of res.ops) if (op.op === "add" && op.list === "log") { const d = parseJ(op.description); d.sortKey = localMidnight(e.date) + e.time; op.description = JSON.stringify(d); }
+      apply(res.ops);
+      madeLog.push(res.result.id);
+    }
+    // the changes, as one batch: new records added, changed ones updated
+    const ops = [], before = {}, after = {};
+    for (const n of ["tanks", "log"]) for (const it of w[n]) {
+      const o = orig[n].get(it.uid);
+      if (!o) ops.push({ op: "add", list: n, summary: it.summary, status: it.status, description: it.description });
+      else if (o !== it && (o.description !== it.description || o.summary !== it.summary)) { ops.push({ op: "update", list: n, uid: it.uid, description: it.description }); before[it.uid] = o.description; after[it.uid] = it.description; }
+    }
+    if (opts.onProgress) opts.onProgress(p.entries.length, p.entries.length);
+    const madeDesc = {}; for (const it of w.tanks) { const id = recOf(it).id; if (madeTanks.includes(id)) madeDesc[id] = it.description; }
+    return { ok: true, ops, undo: { at: now, log: madeLog, tanks: madeTanks, before, after, madeDesc }, tankNames: tankNameOf, made: { log: madeLog.length, tanks: madeTanks.length } };
+  }
+  const localMidnight = (d) => { const [y, m, dd] = d.split("-").map(Number); return new Date(y, m - 1, dd).getTime(); };
+  const cleanParam = (x) => (x.name ? { k: x.k, name: str(x.name).slice(0, 40), ...(x.unit ? { unit: str(x.unit).slice(0, 12) } : {}) } : { k: x.k });
+
+  // Undo of one import: its entries and new tanks removed (with deletion markers), the tanks it changed put back. Refused
+  // (nothing changed) when anything it touched was changed since. Returns {ok, ops, removed} or {ok: false, error}
+  function undoOps(lists, u, now = Date.now()) {
+    const recOf = (it) => parseJ(it.description) || {};
+    const ops = [];
+    const logIds = new Set(u.log), tankIds = new Set(u.tanks);
+    let removed = 0;
+    for (const it of lists.log || []) {
+      const d = recOf(it);
+      if (logIds.has(d.id)) { ops.push({ op: "remove", list: "log", uid: it.uid }, { op: "add", list: "deleted", summary: String(d.id), description: JSON.stringify({ id: String(d.id), list: "log", deleted: now, summary: it.summary, v: 1 }) }); removed++; }
+      else if (tankIds.has(d.tankId)) return { ok: false, error: "⚠️ Not Undone: Something Was Logged On An Imported Tank Since" };
+    }
+    for (const it of lists.tanks || []) {
+      const d = recOf(it);
+      if (tankIds.has(d.id)) {
+        if (u.madeDesc && u.madeDesc[d.id] != null && it.description !== u.madeDesc[d.id]) return { ok: false, error: `⚠️ Not Undone: ${it.summary} Was Changed Since The Import` };
+        ops.push({ op: "remove", list: "tanks", uid: it.uid }, { op: "add", list: "deleted", summary: String(d.id), description: JSON.stringify({ id: String(d.id), list: "tanks", deleted: now, summary: it.summary, v: 1 }) });
+      } else if (u.before && Object.prototype.hasOwnProperty.call(u.before, it.uid)) {
+        if (it.description !== u.after[it.uid]) return { ok: false, error: `⚠️ Not Undone: ${it.summary} Was Changed Since The Import` };
+        const old = parseJ(u.before[it.uid]) || {};
+        ops.push({ op: "update", list: "tanks", uid: it.uid, description: JSON.stringify({ ...old, updated: now }) });
+      }
+    }
+    return { ok: true, ops, removed };
+  }
+
+  // ---------- the template ----------
+  const TEMPLATE_HEAD = ["Date", "Tank", "Temp (°F)", "pH", "Ammonia (ppm)", "Nitrite (ppm)", "Nitrate (ppm)", "GH (dGH)", "KH (dKH)", "Water Change (%)", "Fed", "Notes"];
+  function template(now = Date.now()) {
+    const t = todayStr(now), a = addDays(t, -14), b = addDays(t, -7);
+    const us = (d) => { const [y, m, dd] = d.split("-"); return `${m}/${dd}/${y}`; };
+    const rows = [TEMPLATE_HEAD, [us(a), "Living Room 29", "78", "7.2", "0", "0", "10", "8", "4", "25", "Yes", "Trimmed the stem plants"], [us(b), "Living Room 29", "77.5", "7.0", "0", "0", "20", "8", "4", "30", "Yes", ""]];
+    return "\uFEFF" + rows.map((r) => r.map((c) => (/[",\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c)).join(",")).join("\r\n") + "\r\n";
+  }
+
+  // App presets: none yet. A preset is only added for an app whose export headings are confirmed from its own docs or a real
+  // sample (docs/playbook/import-research.md); every other file goes through the heading matcher above.
+  const PRESETS = [];
+
+  return { TARGETS, TARGET_LABEL, WP, WP_DEFAULT, PRESETS, LAYOUT_LABEL, SAVE_AS_CSV, readFile, parseDelimited, sniffDelim, readXlsx, decodeText, matchHeading, unitHint, readValue, readDate, readTime, dateParts, dateOrder, serialToText, headerRow, analyze, layoutOf, questions, unitOf, defaultTank, plan, summaryLine, entryLine, build, undoOps, template, customKey, rowKey, hash, toStored, fmtDate };
+});

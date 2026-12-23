@@ -106,6 +106,50 @@
   #fbk_list button.copy .cw { font-weight: 700; }
   #fbk_list button.copy .muted { font-weight: 400; }
   #fbk_off { width: auto; min-height: 44px; margin: 6px auto 0; padding: 0 14px; background: transparent; border-color: transparent; color: var(--muted); font-weight: 500; font-size: 14px; }
+  /* ---- Import From Spreadsheet Or App (importer.js): its own block ---- */
+  #sheetfile { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  #sheetcard:has(#sheetfile:focus-visible) label[for=sheetfile] { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #sheetimp { position: fixed; inset: 0; z-index: 1000; background: var(--bg); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  #sheetimp .sibox { max-width: 560px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)); box-sizing: border-box; }
+  #sheetimp .shead { display: flex; align-items: center; gap: 10px; position: sticky; top: 0; background: var(--bg); padding: 6px 0 8px; z-index: 2; }
+  #sheetimp .shead h2 { flex: 1; margin: 0; font-size: 20px; color: var(--accent); }
+  #sheetimp .shead h2:focus { outline: none; }
+  #sheetimp .shead button { width: 48px; min-height: 48px; margin: 0; background: transparent; border-color: transparent; font-size: 20px; }
+  #sheetimp .sistep { font-size: 13px; color: var(--muted); letter-spacing: .3px; margin: 0 0 10px; }
+  .sifile { display: flex; gap: 10px; align-items: center; }
+  .sifile .ic { font-size: 28px; line-height: 1; }
+  .sifile b { display: block; overflow-wrap: anywhere; }
+  .siq { background: #0e2026; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-top: 10px; }
+  .siq .lbl { margin-top: 0; }
+  .sicols { list-style: none; margin: 4px 0 0; padding: 0; }
+  .sicols li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 6px 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+  .sicols li:first-child { border-top: 0; }
+  .sicols .h { font-weight: 600; overflow-wrap: anywhere; }
+  .sicols .sm { display: block; font-size: 13px; color: var(--muted); font-weight: 400; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  .sicols select.text { margin-top: 0; }
+  .sicols li.off .h { color: var(--muted); font-weight: 500; }
+  .sicols li.off select.text { color: var(--muted); }
+  @media (max-width: 380px) { .sicols li { grid-template-columns: 1fr; } }
+  .sisum { font-size: 18px; font-weight: 700; line-height: 1.35; color: var(--ink); }
+  .sistats { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; margin: 10px 0 4px; }
+  .sistats .stat b { font-size: 22px; }
+  .sitanks { list-style: none; margin: 4px 0 0; padding: 0; }
+  .sitanks li { padding: 10px 0; border-top: 1px solid var(--line); }
+  .sitanks li:first-child { border-top: 0; }
+  .sitanks .tn { font-weight: 600; overflow-wrap: anywhere; }
+  .sitanks .new { display: inline-block; font-size: 12px; font-weight: 700; color: #062124; background: var(--accent); border-radius: 6px; padding: 0 6px; margin-left: 6px; vertical-align: 2px; }
+  .sitanks .arch { color: var(--warn); }
+  .sisample { list-style: none; margin: 4px 0 0; padding: 0; font-size: 14px; }
+  .sisample li { padding: 7px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  .sisample li:first-child { border-top: 0; }
+  #sheetimp details { margin-top: 10px; }
+  #sheetimp summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+  #sheetimp details ul { margin: 0; padding-left: 18px; font-size: 14px; color: var(--muted); }
+  #sheetimp details li { margin: 3px 0; overflow-wrap: anywhere; }
+  .siprog { width: 100%; height: 10px; border-radius: 6px; overflow: hidden; background: #0e2026; border: 1px solid var(--line); margin: 14px 0 8px; }
+  .siprog i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .15s; }
+  .sitip { font-size: 14px; color: var(--muted); }
+  .sitip ol { margin: 6px 0 0; padding-left: 20px; }
 </style>
 </head>
 <body>
@@ -209,6 +253,19 @@
   </section>
 
 
+  <!-- ---- Import From Spreadsheet Or App (app/www/importer.js; app.js "sheet import") ---- -->
+  <section class="card" id="sheetcard">
+    <h2>Import From Spreadsheet Or App</h2>
+    <div class="muted">Bring your history from Excel, Google Sheets or another aquarium app: water tests, water changes, feeding, notes, livestock and purchases. Free, and nothing on the phone is replaced.</div>
+    <div class="row">
+      <label class="btn primary" for="sheetfile">📊 Choose A File</label>
+      <button id="sheettpl">⬇️ Download A Template</button>
+    </div>
+    <input type="file" id="sheetfile" accept=".csv,.tsv,.txt,.xlsx,text/csv,text/tab-separated-values,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="Spreadsheet File">
+    <div class="muted small" style="margin-top:8px">CSV, TSV or Excel (.xlsx). From another app, look for Export or Share As CSV in its settings.</div>
+  </section>
+  <!-- ---- end Import From Spreadsheet Or App ---- -->
+
   <section class="card" id="procard">
     <h2>Siphon Pro</h2>
     <div class="muted" id="prostatus"></div>
@@ -280,6 +337,11 @@
   <div class="tipdots" id="tipdots" aria-hidden="true"></div>
   <div class="row"><button id="tipskip">Skip</button><button class="primary" id="tipnext">Next</button></div>
 </div></div>
+<!-- Import From Spreadsheet Or App: the full-screen steps (filled in by app.js) -->
+<div id="sheetimp" class="hidden" role="dialog" aria-modal="true" aria-labelledby="si_title"><div class="sibox">
+  <div class="shead"><h2 id="si_title" tabindex="-1">Import From Spreadsheet Or App</h2><button id="si_close" aria-label="Close">✕</button></div>
+  <div id="si_body"></div>
+</div></div>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"><span id="toasttext"></span><button id="toastact" class="hidden"></button></div>
 <!-- card/ is copied from ../../cards by `npm run card` (and in the APK build); it's the same code the HA dashboard runs -->
 <script>window.ARC_DEVICE_DATES = true; // dates follow this phone's clock, like app/www/fishlogic.js
@@ -294,6 +356,7 @@ window.SIPHON_FEEDBACK_EMAIL = "siphon.app.help@gmail.com"; // Send Feedback on 
 <script src="sync.js"></script>
 <script src="billing.js"></script>
 <script src="drivebackup.js"></script>
+<script src="importer.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

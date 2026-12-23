@@ -1153,6 +1153,7 @@
   window.ARC = window.ARC || {}; window.ARC.appBack = true;
   // Android back button: step back inside the app (inline edit -> popup -> Phone Data -> card) before leaving it.
   function goBack() {
+    if (window.SiphonSheetImport && window.SiphonSheetImport.isOpen()) return window.SiphonSheetImport.back(); // the import sits over everything
     // Quick Tips, then the Pro sheet (they sit over everything), then Money's period sheet, then the card's popups
     if (!$("prosheet").classList.contains("hidden") && !$("tips").classList.contains("hidden")) { proSheetClose(); return true; }
     if (!$("tips").classList.contains("hidden")) { closeTips(); return true; }
@@ -1841,6 +1842,326 @@
     return h;
   }
   window.SiphonFolder = { start: fbStart, folder, show: fbShow }; // (tests)
+
+  // ---- sheet import: Import From Spreadsheet Or App (app/www/importer.js). Free for everyone. A CSV / TSV / Excel file from a
+  // spreadsheet or another app: match its columns, check what comes in, then save it as one batch (one Undo). Never replaces
+  // anything: entries are added through FishLogic (source "import", importKey), the same file again skips what's already in,
+  // and on Siphon Free new tanks past the limit come in archived, as a restore does. ----
+  const SI = window.SiphonImport;
+  let si = null;
+  const siOpen = () => !$("sheetimp").classList.contains("hidden");
+  const siTitle = (x) => String(x == null ? "" : x).trim().replace(/\s+/g, " ").replace(/(^|[\s(])(\p{Ll})/gu, (m, a, c) => a + c.toUpperCase());
+  const siRec = (it) => { try { return JSON.parse(it.description) || {}; } catch (e) { return {}; } };
+  const siTanks = () => store.lists.tanks.map((it) => { const d = siRec(it); return { id: d.id, name: String(it.summary || d.name || ""), volume: d.volume, volumeUnit: d.volumeUnit, archived: !!d.archived }; }).filter((t) => t.id);
+  function siShow() {
+    $("sheetimp").classList.remove("hidden");
+    for (const id of ["cardview", "dataview"]) $(id).setAttribute("inert", "");
+    $("sheetimp").scrollTop = 0;
+    try { $("si_title").focus({ preventScroll: true }); } catch (e) {}
+  }
+  function siClose(msg) {
+    if (si && si.busy) return false;
+    $("sheetimp").classList.add("hidden");
+    $("si_body").innerHTML = "";
+    overlayInert(); // (the page behind stays inert only under the Pro sheet or Quick Tips)
+    si = null;
+    try { document.querySelector("label[for=sheetfile]").focus({ preventScroll: true }); } catch (e) {}
+    if (msg) say(msg[0], msg[1]);
+    return true;
+  }
+  // Android Back: the preview goes back to the columns, the columns close the import (not while it saves)
+  function siBack() {
+    if (!si) return siClose();
+    if (si.busy) return true;
+    if (si.step === "preview") { si.step = "map"; siDraw(); return true; }
+    siClose(["Import cancelled. Nothing changed.", "ok"]);
+    return true;
+  }
+  // the parts to import: one sheet, or every sheet of a workbook as one tank each
+  function siParts() {
+    const pick = si.sheetPick;
+    const sheets = pick === "all" ? si.sheets : [si.sheets[pick] || si.sheets[0]];
+    const first = SI.analyze(sheets[0]);
+    if (si.mapping && si.mapFor === `${pick}`) first.mapping = si.mapping.slice(); else { si.mapping = first.mapping.slice(); si.mapFor = `${pick}`; }
+    const parts = [{ sheet: sheets[0], an: first, mapping: first.mapping, delim: si.delim }];
+    for (const sh of sheets.slice(1)) {
+      const an = SI.analyze(sh);
+      // the columns chosen on the first sheet, for the same headings on the others
+      const by = new Map(first.cols.map((c, k) => [c.heading.toLowerCase(), first.mapping[k]]));
+      const mapping = an.cols.map((c, k) => (by.has(c.heading.toLowerCase()) ? by.get(c.heading.toLowerCase()) : an.mapping[k]));
+      parts.push({ sheet: sh, an, mapping, delim: si.delim });
+    }
+    if (pick === "all") parts.forEach((p) => { if (!p.mapping.includes("tank")) p.tank = p.sheet.name; });
+    return parts;
+  }
+  const siOpt = (v, label, cur) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(label)}</option>`;
+  function siDraw() {
+    if (!si) return;
+    if (si.step === "map") siDrawMap(); else if (si.step === "preview") siDrawPreview();
+  }
+  function siDrawMap() {
+    const parts = siParts(), an = parts[0].an;
+    si.parts = parts;
+    const tanks = siTanks();
+    const qs = SI.questions(an, si.mapping, si.answers, { rows: parts[0].sheet.rows, fileName: si.name, tanks, sheetTanks: si.sheetPick === "all" });
+    si.qs = qs;
+    const lay = SI.layoutOf(an.cols, si.mapping);
+    const rowsN = parts.reduce((n, p) => n + p.an.rowsTotal, 0);
+    let h = `<div class="sistep">Step 1 Of 2 · Match Columns</div>`;
+    h += `<section class="card"><div class="sifile"><span class="ic" aria-hidden="true">${si.kind === "xlsx" ? "📗" : "📄"}</span><div><b>${esc(si.name)}</b><span class="muted">${esc(`${rowsN.toLocaleString("en-US")} Row${rowsN === 1 ? "" : "s"} · ${an.cols.length} Column${an.cols.length === 1 ? "" : "s"} · ${SI.LAYOUT_LABEL[lay]}`)}</span></div></div>`;
+    if (si.sheets.length > 1) {
+      h += `<label class="lbl" for="si_sheet">Sheet</label><select class="text" id="si_sheet">${si.sheets.map((s, k) => siOpt(String(k), `${s.name}`, String(si.sheetPick))).join("")}${siOpt("all", `All ${si.sheets.length} Sheets (One Tank Each)`, String(si.sheetPick))}</select>`;
+    }
+    h += `</section>`;
+    if (qs.length) {
+      h += `<section class="card"><h2>A Few Questions</h2>`;
+      for (const q of qs) {
+        if (q.kind === "tank") {
+          const val = si.answers.tank != null ? si.answers.tank : q.value;
+          const hit = tanks.find((t) => t.name.toLowerCase() === String(val).trim().toLowerCase());
+          const sel = si.tankSel != null ? si.tankSel : hit ? hit.id : lay === "purchases" ? "__none__" : "__new__";
+          si.tankSel = sel;
+          h += `<div class="siq"><label class="lbl" for="si_q_tank">${esc(q.label)}</label><select class="text" id="si_q_tank">${tanks.map((t) => siOpt(t.id, t.name, sel)).join("")}${siOpt("__new__", "New Tank", sel)}${lay === "purchases" ? siOpt("__none__", "No Tank", sel) : ""}</select>`;
+          if (sel === "__new__") h += `<label class="lbl" for="si_q_tankname">New Tank Name</label><input class="text" id="si_q_tankname" maxlength="200" autocomplete="off" value="${esc(si.newTankName != null ? si.newTankName : hit ? "" : val)}" aria-label="New Tank Name">`;
+          h += `</div>`;
+        } else h += `<div class="siq"><label class="lbl" for="si_q_${esc(q.id)}">${esc(q.label)}</label><select class="text" id="si_q_${esc(q.id)}" data-q="${esc(q.id)}">${q.options.map(([v, l]) => siOpt(v, l, q.value)).join("")}</select></div>`;
+      }
+      h += `</section>`;
+    }
+    h += `<section class="card"><h2>Columns</h2><div class="muted">Each column's best guess, with what's in it. Change any that's wrong, or Skip it.</div><ul class="sicols">`;
+    an.cols.forEach((c, k) => {
+      const v = si.mapping[k];
+      h += `<li class="${v === "skip" ? "off" : ""}"><label class="h" for="si_c${k}">${esc(c.heading)}<span class="sm">${c.samples.length ? esc(c.samples.join(" · ")) : "Empty"}</span></label><select class="text" id="si_c${k}" data-col="${k}">${SI.TARGETS.map(([t, l]) => siOpt(t, t === "custom" && c.name ? `Other Number: ${c.name}` : l, v)).join("")}</select></li>`;
+    });
+    h += `</ul></section>`;
+    h += `<div class="row"><button id="si_cancel">Cancel</button><button class="primary" id="si_check">Check Import</button></div>`;
+    $("si_body").innerHTML = h;
+    const bindSel = (id, fn) => { const el = $(id); if (el) el.addEventListener("change", fn); };
+    bindSel("si_sheet", (e) => { si.sheetPick = e.target.value === "all" ? "all" : +e.target.value; si.mapping = null; si.answers = {}; si.tankSel = null; si.newTankName = null; siDraw(); });
+    bindSel("si_q_tank", (e) => { si.tankSel = e.target.value; siDraw(); });
+    const tn = $("si_q_tankname"); if (tn) tn.addEventListener("input", (e) => { si.newTankName = e.target.value; });
+    $("si_body").querySelectorAll("select[data-q]").forEach((el) => el.addEventListener("change", (e) => { si.answers[e.target.dataset.q] = e.target.value; }));
+    $("si_body").querySelectorAll("select[data-col]").forEach((el) => el.addEventListener("change", (e) => {
+      const k = +e.target.dataset.col, v = e.target.value;
+      // one Date, Tank, Time… at a time: picking it again moves it here (the other goes to Keep As Note)
+      if (!["skip", "note", "custom"].includes(v)) si.mapping.forEach((x, j) => { if (j !== k && x === v) si.mapping[j] = "note"; });
+      si.mapping[k] = v;
+      const y = $("sheetimp").scrollTop; siDraw(); $("sheetimp").scrollTop = y;
+      const back = $(`si_c${k}`); if (back) try { back.focus({ preventScroll: true }); } catch (err) {}
+    }));
+    $("si_cancel").addEventListener("click", () => siClose(["Import cancelled. Nothing changed.", "ok"]));
+    $("si_check").addEventListener("click", siCheck);
+  }
+  const siWarn = (text) => { let m = $("si_warn"); if (!m) { m = document.createElement("div"); m.id = "si_warn"; m.setAttribute("role", "alert"); } m.className = "msg bad"; m.textContent = text; const at = $("si_check") ? $("si_check").closest(".row") : $("si_go") ? $("si_go").closest(".row") : null; if (at) at.parentNode.insertBefore(m, at); m.scrollIntoView({ block: "nearest" }); };
+  function siProgress(title) {
+    $("si_body").innerHTML = `<section class="card" aria-busy="true"><h2 id="si_ptitle">${esc(title)}</h2><div class="siprog" role="progressbar" aria-labelledby="si_ptitle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="si_pbar"></i></div><div class="muted" id="si_ptext" role="status">Starting…</div></section>`;
+    return (done, total, word) => {
+      const pct = total ? Math.min(100, Math.round((done / total) * 100)) : 100;
+      const bar = $("si_pbar"); if (bar) { bar.style.width = `${pct}%`; bar.parentNode.setAttribute("aria-valuenow", String(pct)); }
+      const t = $("si_ptext"); if (t) t.textContent = `${word} ${done.toLocaleString("en-US")} Of ${total.toLocaleString("en-US")}`;
+    };
+  }
+  async function siCheck() {
+    if (!si || si.busy) return;
+    const an = si.parts[0].an, lay = SI.layoutOf(an.cols, si.mapping);
+    const has = (t) => si.mapping.includes(t);
+    if (lay !== "livestock" && !has("date")) { siWarn("⚠️ Pick Which Column Is The Date"); return; }
+    if (lay === "long" && !(has("param") && has("value"))) { siWarn("⚠️ Pick Both The Parameter Name And The Value Columns"); return; }
+    if (lay === "livestock" && !has("count")) { siWarn("⚠️ Pick Which Column Is The Livestock Count"); return; }
+    if (lay === "purchases" && !has("price")) { siWarn("⚠️ Pick Which Column Is The Price"); return; }
+    if (!si.mapping.some((t) => !["skip", "date", "time", "tank", "note"].includes(t)) && !has("note")) { siWarn("⚠️ Nothing To Import: Every Column Is Skipped"); return; }
+    // the tank a file without a Tank column is for
+    const answers = { ...si.answers };
+    for (const q of si.qs) if (q.kind !== "tank" && answers[q.id] == null) answers[q.id] = q.value;
+    if (si.qs.some((q) => q.kind === "tank")) {
+      if (si.tankSel === "__none__") answers.tank = "";
+      else if (si.tankSel === "__new__") {
+        const nm = siTitle($("si_q_tankname") ? $("si_q_tankname").value : si.newTankName || "");
+        if (!nm) { siWarn("⚠️ Name The New Tank"); return; }
+        if (siTanks().some((t) => t.name.trim().toLowerCase() === nm.toLowerCase())) { siWarn(`⚠️ ${nm} Is Already A Tank: Pick It From The List`); return; }
+        answers.tank = nm;
+      } else { const t = siTanks().find((x) => x.id === si.tankSel); answers.tank = t ? t.name : ""; }
+    }
+    si.busy = true;
+    const prog = siProgress("Reading Your File");
+    try {
+      const keys = new Set();
+      for (const it of store.lists.log) { const k = siRec(it).importKey; if (k) keys.add(k); }
+      const parts = si.parts.map((p, i) => (i === 0 ? { ...p, mapping: si.mapping } : p));
+      si.plan = await SI.plan(parts, answers, { tanks: siTanks(), keys, onProgress: (d, t) => prog(d, t, "Row") });
+      si.map = {};
+      for (const t of si.plan.tankList) si.map[t.label.toLowerCase()] = t.existing ? { id: t.existing } : { name: siTitle(t.label) };
+      si.step = "preview";
+    } catch (e) {
+      si.busy = false; si.step = "map"; siDraw(); siWarn(`⚠️ Couldn't Read That File: ${(e && e.message) || e}`); return;
+    }
+    si.busy = false;
+    siDraw();
+    $("sheetimp").scrollTop = 0;
+  }
+  // Siphon Free: the new tanks past the free slots come in archived (the most used stay active), as a restore does; the
+  // tanks already on the phone stay as they are
+  function siArchived() {
+    if (limitOff()) return [];
+    const p = si.plan;
+    const counted = store.lists.tanks.filter((it) => { const d = siRec(it); return d.id && !d.archived && !(d.sample === true && /^Sample: /.test(String(it.summary || ""))); }).length;
+    const slots = Math.max(0, FREE_TANKS - counted);
+    const fresh = p.tankList.filter((t) => !si.map[t.label.toLowerCase()].id);
+    if (fresh.length <= slots) return [];
+    const items = fresh.map((t) => ({ summary: si.map[t.label.toLowerCase()].name, description: JSON.stringify({ id: t.label.toLowerCase() }) }));
+    const logs = p.entries.map((e) => ({ tankId: e.tankLabel.toLowerCase(), date: e.date }));
+    return pastLimit(items, logs, slots);
+  }
+  function siDrawPreview() {
+    const p = si.plan, tanks = siTanks();
+    const over = siArchived(), archive = new Set(over.map((it) => JSON.parse(it.description).id));
+    for (const t of p.tankList) { const m = si.map[t.label.toLowerCase()]; if (!m.id) m.archive = archive.has(t.label.toLowerCase()); }
+    const newN = p.tankList.filter((t) => !si.map[t.label.toLowerCase()].id).length;
+    const n = p.entries.length;
+    let h = `<div class="sistep">Step 2 Of 2 · Check And Import</div>`;
+    h += `<section class="card"><div class="sisum" id="si_sum">${esc(SI.summaryLine(p, newN) || "Nothing To Import")}</div>`;
+    const c = p.counts, stat = (v, l) => (v ? `<div class="stat"><b>${v.toLocaleString("en-US")}</b><span>${esc(l)}</span></div>` : "");
+    const stats = stat(c.test, "Water Tests") + stat(c.wc, "Water Changes") + stat(c.feed, "Feedings") + stat(c.added, "Livestock") + stat(c.expense, "Purchases") + stat(c.note, "Notes");
+    if (stats) h += `<div class="sistats">${stats}</div>`;
+    if (p.dupes) h += `<div class="muted" id="si_dupes">${esc(`${p.dupes.toLocaleString("en-US")} ${p.dupes === 1 ? "Entry" : "Entries"} Already Imported Before: Skipped As Duplicates`)}</div>`;
+    if (p.empty) h += `<div class="muted">${esc(`${p.empty.toLocaleString("en-US")} Empty Row${p.empty === 1 ? "" : "s"} Left Out`)}</div>`;
+    if (over.length) h += `<div class="msg warn" id="si_limit" style="margin:10px 0 0">${esc(limitWarn(over))}</div>`;
+    h += `</section>`;
+    if (p.tankList.length) {
+      h += `<section class="card"><h2>Tanks</h2><ul class="sitanks">`;
+      p.tankList.forEach((t, k) => {
+        const m = si.map[t.label.toLowerCase()];
+        const into = m.id ? tanks.find((x) => x.id === m.id) : null;
+        h += `<li><div class="tn">${esc(into ? into.name : m.name)}${m.id ? "" : `<span class="new">New</span>`}</div>`;
+        h += `<div class="muted small">${esc(`${t.entries.toLocaleString("en-US")} ${t.entries === 1 ? "Entry" : "Entries"} · From ${SI.fmtDate(t.firstDate)}${t.label.toLowerCase() !== (into ? into.name : m.name).toLowerCase() ? ` · "${t.label}" In The File` : ""}`)}</div>`;
+        if (m.archive) h += `<div class="small arch">🗄️ Comes In Archived (Free Limit Of ${FREE_TANKS} Tanks)</div>`;
+        h += `<label class="lbl" for="si_tm${k}">Import Into</label><select class="text" id="si_tm${k}" data-tk="${k}">${siOpt("", "New Tank", m.id || "")}${tanks.map((x) => siOpt(x.id, `${x.name}${x.archived ? " (Archived)" : ""}`, m.id || "")).join("")}</select>`;
+        if (!m.id) h += `<label class="lbl" for="si_tn${k}">New Tank Name</label><input class="text" id="si_tn${k}" data-tk="${k}" maxlength="200" autocomplete="off" value="${esc(m.name)}">`;
+        h += `</li>`;
+      });
+      h += `</ul></section>`;
+    }
+    if (n) {
+      // a sample spread over the file: first, middle, last
+      const idx = [...new Set([0, 1, 2, Math.floor(n / 2), n - 2, n - 1].filter((i) => i >= 0 && i < n))].sort((a, b) => a - b);
+      const names = {};
+      for (const t of p.tankList) { const m = si.map[t.label.toLowerCase()]; const x = m.id ? tanks.find((y) => y.id === m.id) : null; names[t.label.toLowerCase()] = x ? x.name : m.name; }
+      h += `<section class="card"><h2>How They'll Look</h2><ul class="sisample" id="si_sample">${idx.map((i) => { const e = p.entries[i]; return `<li>${esc(SI.entryLine(e, e.tankLabel ? names[e.tankLabel.toLowerCase()] : ""))}</li>`; }).join("")}</ul>`;
+      h += `</section>`;
+    }
+    const listOf = (arr, title, id) => (arr.length ? `<details id="${id}"><summary>${esc(title)}</summary><ul>${arr.slice(0, 200).map((x) => `<li>${esc(`Row ${x.row}: ${x.reason}`)}</li>`).join("")}${arr.length > 200 ? `<li>${esc(`+${(arr.length - 200).toLocaleString("en-US")} More`)}</li>` : ""}</ul></details>` : "");
+    const sk = listOf(p.skipped, `${p.skipped.length.toLocaleString("en-US")} Row${p.skipped.length === 1 ? "" : "s"} Skipped`, "si_skipped") + listOf(p.problems, `${p.problems.length.toLocaleString("en-US")} Value${p.problems.length === 1 ? "" : "s"} Left Out`, "si_problems");
+    if (sk) h += `<section class="card"><h2>Left Out</h2>${sk}</section>`;
+    if (!n) h += `<div class="msg warn" id="si_none">${esc(p.dupes ? "Nothing New To Import: Everything In This File Is Already On The Phone." : "Nothing To Import: Check The Columns On The Step Before.")}</div>`;
+    h += `<div class="row"><button id="si_back">Back</button><button class="primary" id="si_go"${n ? "" : " disabled"}>${esc(n ? `Import ${n.toLocaleString("en-US")} ${n === 1 ? "Entry" : "Entries"}` : "Import")}</button></div>`;
+    $("si_body").innerHTML = h;
+    $("si_body").querySelectorAll("select[data-tk]").forEach((el) => el.addEventListener("change", (e) => {
+      const t = p.tankList[+e.target.dataset.tk], m = si.map[t.label.toLowerCase()];
+      si.map[t.label.toLowerCase()] = e.target.value ? { id: e.target.value } : { name: m.name || siTitle(t.label) };
+      const y = $("sheetimp").scrollTop; siDraw(); $("sheetimp").scrollTop = y;
+    }));
+    $("si_body").querySelectorAll("input[data-tk]").forEach((el) => el.addEventListener("input", (e) => { const t = p.tankList[+e.target.dataset.tk]; si.map[t.label.toLowerCase()].name = e.target.value; }));
+    $("si_body").querySelectorAll("input[data-tk]").forEach((el) => el.addEventListener("change", () => { const y = $("sheetimp").scrollTop; siDraw(); $("sheetimp").scrollTop = y; }));
+    $("si_back").addEventListener("click", () => { si.step = "map"; siDraw(); $("sheetimp").scrollTop = 0; });
+    $("si_go").addEventListener("click", siSave);
+  }
+  async function siSave() {
+    if (!si || si.busy || !si.plan.entries.length) return;
+    const p = si.plan, tanks = siTanks();
+    // new tank names: filled in, not one already on the phone, not two the same
+    const names = new Set();
+    for (const t of p.tankList) {
+      const m = si.map[t.label.toLowerCase()];
+      if (m.id) continue;
+      const nm = siTitle(m.name);
+      if (!nm) { siWarn("⚠️ Give Every New Tank A Name"); return; }
+      if (tanks.some((x) => x.name.trim().toLowerCase() === nm.toLowerCase())) { siWarn(`⚠️ ${nm} Is Already A Tank: Pick It Under Import Into`); return; }
+      if (names.has(nm.toLowerCase())) { siWarn(`⚠️ Two New Tanks Are Both Called ${nm}`); return; }
+      names.add(nm.toLowerCase()); m.name = nm;
+    }
+    const over = siArchived(), archive = new Set(over.map((it) => JSON.parse(it.description).id));
+    const map = {};
+    for (const t of p.tankList) { const m = si.map[t.label.toLowerCase()]; map[t.label.toLowerCase()] = m.id ? { id: m.id } : { name: m.name, archive: archive.has(t.label.toLowerCase()) }; }
+    si.busy = true;
+    const prog = siProgress("Importing");
+    dropUndo();
+    let res;
+    try {
+      res = await lockRun(async () => {
+        const b = await SI.build(store.lists, p, map, FishLogic, { onProgress: (d, t) => prog(d, t, "Entry") });
+        if (!b.ok) return b;
+        const t = $("si_ptext"); if (t) t.textContent = "Saving…";
+        await store.applyOps(b.ops); // one journalled save: all of it, or none of it
+        return b;
+      });
+    } catch (e) { res = { ok: false, error: `Couldn't save on this phone: ${(e && e.message) || e}` }; }
+    si.busy = false;
+    if (local) local.notify();
+    if (!res || !res.ok) {
+      si.step = "preview"; siDraw();
+      siWarn(`⚠️ Not Imported: ${(res && res.error) || "unknown error"}. Nothing changed.`);
+      return;
+    }
+    const c = p.counts, bits = [];
+    if (c.test) bits.push(plural(c.test, "Water Test")); if (c.wc) bits.push(plural(c.wc, "Water Change")); if (c.feed) bits.push(plural(c.feed, "Feeding"));
+    if (c.added) bits.push(plural(c.added, "Livestock Row")); if (c.expense) bits.push(plural(c.expense, "Purchase")); if (c.note) bits.push(plural(c.note, "Note"));
+    const tn = p.tankList.length;
+    const arch = [...archive].length;
+    const msg = `✅ Imported ${bits.join(", ")}${tn ? ` Into ${plural(tn, "Tank")}${res.made.tanks ? ` (${res.made.tanks} New)` : ""}` : ""}${p.dupes ? ` · ${p.dupes.toLocaleString("en-US")} Duplicates Skipped` : ""}${arch ? ` · 🗄️ ${limitText(arch)}` : ""}`;
+    const undo = res.undo;
+    siClose();
+    render();
+    say(msg, "ok");
+    if (res.made.tanks) tipsAfterRestore({ tanks: res.made.tanks });
+    toast({ message: msg, duration: 12000, action: { text: "Undo", action: () => siUndo(undo) } });
+  }
+  async function siUndo(undo) {
+    try {
+      const r = await lockRun(async () => {
+        const u = SI.undoOps(store.lists, undo);
+        if (!u.ok) return u;
+        if (u.ops.length) await store.applyOps(u.ops);
+        return u;
+      });
+      if (local) local.notify();
+      render();
+      const m = r.ok ? `↩️ Import Undone: ${plural(r.removed, "Entry", "Entries")} Removed${undo.tanks.length ? ` · ${plural(undo.tanks.length, "Tank")} Removed` : ""}` : r.error;
+      toast({ message: m }); say(m, r.ok ? "ok" : "bad");
+    } catch (e) { const m = `⚠️ Not Undone: ${(e && e.message) || e}`; toast({ message: m }); say(m, "bad"); }
+  }
+  async function siFile(f) {
+    if (!SI) { say("⚠️ The importer didn't load. Close the app and open it again.", "bad"); return; }
+    let bytes;
+    try { bytes = new Uint8Array(await f.arrayBuffer()); }
+    catch (e) { say("⚠️ Couldn't read that file.", "bad"); return; }
+    if (bytes.length > 40 * 1024 * 1024) { say("⚠️ That File Is Too Big (Over 40 MB): Save Just The Rows You Need As CSV", "bad"); return; }
+    let r;
+    try { r = await SI.readFile({ name: f.name || "", bytes }); } catch (e) { r = { ok: false, error: `That File Couldn't Be Read. ${SI.SAVE_AS_CSV}` }; }
+    if (!r.ok) { say(`⚠️ ${r.error}`, "bad"); return; }
+    si = { name: f.name || "Spreadsheet", sheets: r.sheets, kind: r.kind, delim: r.delim, sheetPick: 0, mapping: null, answers: {}, step: "map", busy: false, tankSel: null, newTankName: null };
+    $("msg").className = "msg hidden";
+    siShow();
+    siDraw();
+  }
+  $("sheetfile").addEventListener("change", (e) => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (f) siFile(f);
+  });
+  $("si_close").addEventListener("click", () => { if (si && si.busy) return; siClose(["Import cancelled. Nothing changed.", "ok"]); });
+  $("sheettpl").addEventListener("click", async () => {
+    if (tooSoon("sheettpl")) return;
+    const name = "siphon-import-template.csv", text = SI ? SI.template() : "";
+    try {
+      const save = window.ARC && window.ARC.saveFile;
+      if (save) { const m = await save({ name, text, mime: "text/csv" }); say(m === "Not Shared" ? "Not Shared" : `✅ ${m || `Shared ${name}`}. Fill it in, then choose it above.`, "ok"); return; }
+      const url = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+      const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      say(`✅ Downloaded ${name}. Fill it in, then choose it above.`, "ok");
+    } catch (e) { say(`⚠️ Couldn't make the template: ${(e && e.message) || e}.`, "bad"); }
+  });
+  window.SiphonSheetImport = { open: (f) => siFile(f), back: () => (siOpen() ? siBack() : false), isOpen: siOpen };
 
   store.load().then(async () => { await loadOwner(); render(); show("card"); setTimeout(maybeTips, 600); setTimeout(() => { try { widgetTake(); } catch (e) {} }, 300); started = window.HAAuth ? haStart() : null; autoBackup().catch(() => {}); showAuto().catch(() => {}); fbStart().catch(() => {}); return started; }).catch((e) => { $("dataview").classList.remove("hidden"); say(`⚠️ Couldn't open the phone data: ${e.message || e}. Close the app and open it again.`, "bad"); });
 })();
