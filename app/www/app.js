@@ -294,6 +294,8 @@
     $("moreexport").addEventListener("click", () => { navGo("tanks"); if (card) { Object.assign(card._state, { open: null, modal: "export" }); card._render(); moreBack = { grp: "backup", modal: "export" }; } });
     navFit();
     window.addEventListener("resize", navFit);
+    // (and whenever the bar itself changes height: Android's bottom inset can arrive after the first draw, and text size)
+    if (window.ResizeObserver) new ResizeObserver(() => navFit()).observe($("appnav"), { box: "border-box" });
   }
   // the bottom bar's real height (it grows with Android's font size): the card's pages and the snackbar end above it
   function navFit() {

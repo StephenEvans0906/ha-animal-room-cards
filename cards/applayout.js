@@ -36,6 +36,7 @@
     chev: '<path d="M9.5 6l6 6-6 6"/>',
     back: '<path d="M19.5 12h-15M10.5 6l-6 6 6 6"/>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
+    newt: '<path d="M3 15c3 0 4-3 7-3 2 0 3 1 5 1l3-2c1.5-1 3.5 0 3.5 1.6S19.6 15 18 15c-2 0-3 1-5 2-3 1.5-6 1-8 0"/><path d="M8 13l-1.5-2.5M12 13.5l1 2.5M16 13l-1-2.5"/><circle cx="19" cy="12.3" r=".6"/>',
     camera: '<path d="M4 8.5h3l2-3h6l2 3h3V19H4z"/><circle cx="12" cy="13.3" r="3.3"/>',
     share: '<circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="M8.7 10.8l6.6-4M8.7 13.2l6.6 4"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/>',
@@ -166,7 +167,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .adlg > .modal.small > .mhead > .x { order: 2; }
 .cxti .ie { margin: 0; width: 24px; height: 24px; }
 /* Money as a tab: the page above the bottom bar, no close button */
-.overlay.apptab { bottom: var(--navh, 80px) !important; }
+.overlay.apptab { bottom: var(--navh, 80px) !important; z-index: 990 !important; } /* (under the bottom bar, which always draws on top) */
 .overlay.apptab #close { display: none; }
 .overlay.apptab .modal > .mhead { padding-left: var(--sp4); }
 .overlay.apptab .modal { padding-bottom: 32px !important; }
@@ -223,8 +224,10 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .filters::-webkit-scrollbar { display: none; }
 .fc { flex: none; min-height: 48px; padding: 0 16px; border-radius: 12px; border: 1px solid rgba(163,187,193,.4); background: none; color: var(--a-tx); display: flex; align-items: center; gap: 6px; font: inherit; font-size: var(--fs-l); font-weight: 500; white-space: nowrap; cursor: pointer; }
 .fc[aria-pressed=true], .fc[aria-checked=true] { background: var(--a-acc); border-color: transparent; color: var(--a-ac); }
-.tcards { display: grid; grid-template-columns: 1fr; gap: var(--sp3); padding: 0 var(--sp4); }
+.tcards { display: grid; grid-template-columns: 1fr; gap: var(--sp3); padding: 0 var(--sp4); align-items: start; }
 @media (min-width: 640px) { .tcards { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 840px) { .tcards { grid-template-columns: 1fr 1fr 1fr; } }
+.tcw { position: relative; min-width: 0; }
 .tc { display: flex; flex-direction: column; width: 100%; padding: 0; border: 0; border-radius: var(--r3); background: var(--a-s1); overflow: hidden; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .tc .bd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 12px 8px 14px 16px; }
 .tc .bd > .go { margin-left: auto; }
@@ -243,8 +246,25 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .tc .habline { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: var(--fs-c); color: var(--a-mu); }
 .tc .habline .badge { background: none; padding: 0; color: inherit; font-size: inherit; }
 .tc .go { color: var(--a-mu); }
-.tc .noph { height: 96px; display: grid; place-items: center; color: rgba(95,224,208,.55); background: linear-gradient(135deg, #12313a, #0d2228); }
-.tc .noph .ic { width: 44px; height: 44px; }
+/* every card's frame is the same shape (16:10): a photo shows whole inside it on a blurred copy of itself; no photo: water art */
+.tc .fr { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; background: #08141a; }
+.tc .fr .phthumb.phfill { position: absolute; inset: 0; height: 100%; }
+.tc .fr .phthumb.phfill img.phfg { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: contain; }
+.tc .noph { position: absolute; inset: 0; display: block; overflow: hidden; color: rgba(232,238,240,.85); --w1: #1d5a66; --w2: #0f2f37; --w3: #0a1d23; --wl: rgba(150,230,225,.5); background: radial-gradient(120% 80% at 20% 0%, rgba(255,255,255,.10), transparent 55%), linear-gradient(180deg, var(--w1) 0%, var(--w2) 58%, var(--w3) 100%); }
+.tc .noph.g-fish { --w1: #1d5a73; --w2: #103446; --w3: #0a1d27; --wl: rgba(140,210,240,.5); }
+.tc .noph.g-amphibian { --w1: #3c5e3a; --w2: #1f3a2b; --w3: #11221a; --wl: rgba(180,225,160,.45); }
+.tc .noph.g-shrimp { --w1: #6a3b3a; --w2: #3a2229; --w3: #1e141a; --wl: rgba(255,180,160,.45); }
+.tc .noph.g-invert { --w1: #2f4470; --w2: #1c2945; --w3: #111827; --wl: rgba(170,190,255,.45); }
+.tc .noph svg.art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tc .noph svg.art .wv { fill: none; stroke: var(--wl); stroke-width: 1.5; }
+.tc .noph svg.art .wv2 { fill: rgba(0,0,0,.14); stroke: none; }
+.tc .noph svg.art .bb { fill: none; stroke: rgba(255,255,255,.28); stroke-width: 1.2; }
+.tc .noph .gic { position: absolute; left: 14px; bottom: 12px; display: flex; align-items: center; gap: 6px; font-size: var(--fs-c); color: rgba(232,238,240,.75); }
+.tc .noph .gic .ic { width: 22px; height: 22px; }
+.tcw .addph { position: absolute; top: 10px; right: 10px; z-index: 1; min-height: 40px; padding: 0 14px 0 10px; border: 0; border-radius: 20px; background: rgba(8,20,26,.72); color: var(--a-tx); display: flex; align-items: center; gap: 6px; font: inherit; font-size: var(--fs-l); font-weight: 600; cursor: pointer; backdrop-filter: blur(4px); }
+.tcw .addph::before { content: ""; position: absolute; inset: -4px; } /* 48px to tap */
+.tcw .addph .ic { width: 20px; height: 20px; }
+.tcw:has(.phfill:not(:empty)) .addph { display: none; }
 /* photos at their own shape: never cropped; a tall one sits on a blurred copy of itself */
 .phthumb.phfill { position: relative; display: block; width: 100%; height: auto; max-height: none; margin: 0; border-radius: 0; overflow: hidden; background: #08141a; cursor: default; }
 .phthumb.phfill.phhero { cursor: zoom-in; }
@@ -252,7 +272,7 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .phthumb.phfill img.phfg { position: relative; display: block; width: 100%; height: auto; max-height: 260px; object-fit: contain; margin: 0 auto; }
 .phthumb.phfill.phhero img.phfg { max-height: min(48vh, 420px); }
 .phfill:empty { display: none; }
-.tc .phfill:empty + .noph { display: grid; }
+.tc .phfill:empty + .noph { display: block; }
 .tc .phfill:not(:empty) + .noph { display: none; }
 /* tank page */
 .tpage { padding: 0 0 calc(120px + env(safe-area-inset-bottom)) !important; }
@@ -329,6 +349,9 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   const menu = (items) => `<button class="amenu-back" id="menuclose" aria-label="Close Menu" tabindex="-1"></button><div class="amenu" role="menu">${items.filter(Boolean).map((x) => x.html ? x.html : `<button role="menuitem" ${x.id ? `id="${x.id}"` : ""} ${x.proxy ? `data-proxy="${x.proxy}"` : ""} ${x.attrs || ""} class="${x.danger ? "danger" : ""}">${ic(x.icon, 22)}<span>${esc(x.label)}</span></button>`).join("")}</div>`;
   const KIND_ICON = { wc: "drop", feed: "food", test: "flask", gear: "wrench", filter: "cycle", dose: "dropper", treat: "pill", quar: "health", trim: "scissors", note: "note", added: "fish", photo: "camera", expense: "receipt", sale: "dollar" };
   const GROUP_SHOW = { Invert: "Invertebrates" };
+  // a tank with no photo: its frame shows water tinted by the tank's group, a waterline and a few bubbles (drawn, never a fake photo)
+  const GROUP_ART = { Fish: { cls: "g-fish", icon: "fish", label: "Fish" }, Amphibian: { cls: "g-amphibian", icon: "newt", label: "Amphibian" }, Shrimp: { cls: "g-shrimp", icon: "shrimp", label: "Shrimp" }, Invert: { cls: "g-invert", icon: "shrimp", label: "Invertebrates" }, Other: { cls: "g-other", icon: "tank", label: "Tank" } };
+  const WATER_ART = '<svg class="art" viewBox="0 0 320 200" preserveAspectRatio="none" aria-hidden="true"><path class="wv2" d="M0 58c40-10 80-10 120 0s80 10 120 0 60-8 80-4V200H0z"/><path class="wv" d="M0 58c40-10 80-10 120 0s80 10 120 0 60-8 80-4"/><path class="wv" style="opacity:.45" d="M0 68c40-8 80-8 120 0s80 8 120 0 60-6 80-3"/><circle class="bb" cx="252" cy="150" r="6"/><circle class="bb" cx="266" cy="122" r="4"/><circle class="bb" cx="258" cy="98" r="2.5"/><circle class="bb" cx="60" cy="120" r="3"/></svg>';
 
   // ---------- Today ----------
   function todayHtml(card) {
@@ -362,11 +385,13 @@ details.esect[open] > summary { border-bottom: 1px solid var(--a-line); margin-b
   function tankCard(card, t) {
     const f = card._appCardFacts(t);
     const ph = card._phThumbFill ? card._phThumbFill(t) : "";
-    return `<button class="tc" data-open="${esc(t.uid)}" aria-label="${esc(t.name)}${f.size ? `, ${esc(f.size)}` : ""}${f.status ? `, ${esc(f.status)}` : ""}">${ph}<span class="noph" aria-hidden="true">${ic("tank")}</span>
+    const g = GROUP_ART[t.group] || GROUP_ART.Other, P = W.ARC.photos;
+    const add = ph && P && P.available() && !t.archived && card._phBtn ? card._phBtn(P.tankKey(t.id), t.name, `${ic("camera", 20)}Add Photo`).replace('class="phbtn"', 'class="phbtn addph"') : "";
+    return `<div class="tcw">${add}<button class="tc" data-open="${esc(t.uid)}" aria-label="${esc(t.name)}${f.size ? `, ${esc(f.size)}` : ""}${f.status ? `, ${esc(f.status)}` : ""}"><span class="fr">${ph}<span class="noph ${g.cls}" aria-hidden="true">${WATER_ART}<span class="gic">${ic(g.icon)}${esc(g.label)}</span></span></span>
       <span class="bd"><span class="nm"><b>${esc(t.name)}</b>${f.size ? `<span class="sz">${esc(f.size)}</span>` : ""}${f.badge || ""}
       ${f.status ? `<span class="due ${f.level}"><i></i>${esc(f.status)}</span>` : ""}
       ${f.chips.length ? `<span class="chips">${f.chips.map((c) => `<span class="${c.warn ? "warn" : ""}">${ic(c.icon, 15)}${esc(c.text)}</span>`).join("")}</span>` : ""}${f.hab ? `<span class="habline">${f.hab}</span>` : ""}</span>
-      ${f.temp ? `<span class="tchip">${ic("thermo", 16)}${esc(f.temp)}</span>` : ""}<span class="go">${ic("chev", 22)}</span></span></button>`;
+      ${f.temp ? `<span class="tchip">${ic("thermo", 16)}${esc(f.temp)}</span>` : ""}<span class="go">${ic("chev", 22)}</span></span></button></div>`;
   }
   function tanksHtml(card, ctx) {
     const s = card._state, live = ctx.live;
