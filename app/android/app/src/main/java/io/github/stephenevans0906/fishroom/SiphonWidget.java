@@ -177,7 +177,11 @@ public class SiphonWidget extends AppWidgetProvider {
         PendingIntent pi = PendingIntent.getActivity(ctx, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         v.setOnClickPendingIntent(R.id.w_head, pi);
         v.setOnClickPendingIntent(R.id.w_msg, pi);
-        v.setOnClickPendingIntent(R.id.w_foot, pi);
+        if (list && !pro) {
+            // Siphon Free: "Tick These Off With Siphon Pro" opens the Siphon Pro sheet
+            Intent up = new Intent(ctx, WidgetTapActivity.class).putExtra("pro", true);
+            v.setOnClickPendingIntent(R.id.w_foot, PendingIntent.getActivity(ctx, 3, up, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+        } else v.setOnClickPendingIntent(R.id.w_foot, pi);
         if (list) {
             Intent svc = new Intent(ctx, SiphonWidgetService.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);
             svc.setData(Uri.parse(svc.toUri(Intent.URI_INTENT_SCHEME)));

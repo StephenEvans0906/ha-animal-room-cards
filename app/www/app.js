@@ -691,7 +691,8 @@
         else if (okMsg) toast({ message: okMsg });
         if (card._render) card._render();
       }
-      if (open && open.tank && card.widgetOpen) { try { show("card"); } catch (e) {} card.widgetOpen(open.tank, open.open); }
+      if (open && open.pro === true && !window.SiphonPro.active) { try { show("card"); } catch (e) {} proSheetOpen(); } // the Free widget's footer
+      else if (open && open.tank && card.widgetOpen) { try { show("card"); } catch (e) {} card.widgetOpen(open.tank, open.open); }
       widgetLater();
     })().finally(() => { widgetTaking = null; });
     return widgetTaking;

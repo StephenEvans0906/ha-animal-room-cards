@@ -26,6 +26,11 @@ public class WidgetTapActivity extends Activity {
     }
 
     void handle(Intent it) throws Exception {
+        if (it != null && it.getBooleanExtra("pro", false)) { // the Free footer: open Siphon on the Siphon Pro sheet
+            SiphonWidget.prefs(this).edit().putString("open", new JSONObject().put("pro", true).toString()).apply();
+            startActivity(new Intent(this, MainActivity.class).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return;
+        }
         String key = it == null ? null : it.getStringExtra("key");
         if (key == null || key.isEmpty()) return;
         SharedPreferences p = SiphonWidget.prefs(this);

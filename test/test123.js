@@ -97,6 +97,13 @@ const ymd = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0
   const fc = [...w.document.querySelectorAll("*")].find((e) => e._state && e.widgetOpen);
   assert.ok(fc && fc._state.ev === "test" && fc._state.open, "opened on the test form");
   assert.ok(w.document.getElementById("dataview").classList.contains("hidden") && !w.document.getElementById("cardview").classList.contains("hidden"), "the tank screen is showing");
+  // the Free widget's footer opens the Siphon Pro sheet (in Preview Free)
+  w.localStorage.setItem("fishroom/pref.previewFree", "1"); w.SiphonPro.active = false;
+  wq.open = { pro: true };
+  await w.SiphonWidgetTake(); await tick(100);
+  assert.ok(!w.document.getElementById("prosheet").classList.contains("hidden"), "the Pro sheet is open");
+  w.SiphonPro.active = true; w.localStorage.removeItem("fishroom/pref.previewFree");
+  assert.ok(/putExtra\("pro", true\)/.test(read("app/android/app/src/main/java/io/github/stephenevans0906/fishroom/SiphonWidget.java")) && /getBooleanExtra\("pro"/.test(read("app/android/app/src/main/java/io/github/stephenevans0906/fishroom/WidgetTapActivity.java")), "the footer is wired to it");
   assert.ok(/putBack/.test(read("app/android/app/src/main/java/io/github/stephenevans0906/fishroom/SiphonWidgetPlugin.java")), "the plugin can put rows back");
 
   // the Android side reads the same file and fields, and is wired up
