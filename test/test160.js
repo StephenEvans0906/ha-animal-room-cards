@@ -36,7 +36,7 @@ for (const s of ["summary: `Added ${nm}`", "`✅ ${res.summary}", "✅ Logged: "
 for (const s of ["Tap Again To Log", "Logged · Tap To Undo", "android:text=\"Today\"", "· \" + late + \"d Overdue"])
   assert.ok(widgetText.includes(s), "the widget no longer says: " + s);
 assert.ok(/data-wc="\$\{p\}"[^>]*>💧 \$\{p\}% WC/.test(read("cards/animal-room-cards.js")), "the quick 💧 30% WC button changed");
-assert.ok(/id="firsttank"[^>]*>[^<]*Add Your First Tank/.test(read("cards/animal-room-cards.js")), "Add Your First Tank changed");
+assert.ok(/id="firsttank"[^>]*>[^<]*Use The Full Tank Form/.test(read("cards/animal-room-cards.js")), "Use The Full Tank Form changed"); // (the app's guided welcome, test300)
 
 // 3. the backup it restores: a valid Siphon backup the app's own parser takes, made-up names only
 const seed = JSON.parse(read("scripts/emulator/seed-backup.json"));

@@ -6,7 +6,7 @@ Usage: device_check.py --apk NEW.apk [--prev PREVIOUS.apk] --host WIDGET_HOST.ap
 What it proves, in order (each line in the log is "ok" or "FAIL"; any FAIL fails the job):
   A. Update: the previous build installs and opens, a tank written to its storage shows, the new build installs over
      it and the tank is still there (skipped when there's no previous build, or it's a different app).
-  B. New user: a fresh install opens on "Welcome To Siphon"; Add Your First Tank → name → Save shows the "Added" toast;
+  B. New user: a fresh install opens on "Welcome To Siphon"; Use The Full Tank Form → name → Save shows the "Added" toast;
      the tank opens; 💧 30% WC shows the "Logged … Water Change · 30%" toast; Back closes the popup and the app stays.
   C. Restore: a backup file in Downloads, picked through Phone Data → Import File (Android's own file picker), shows
      its counts, Replace Everything imports them, Phone Data and the main screen show the same numbers and tanks.
@@ -391,7 +391,8 @@ def new_user():
     shot("welcome")
     if not ok:
         return False
-    if not expect(tap_text("Add Your First Tank", 20), "Add Your First Tank is on screen"):
+    # (the welcome's guided setup is checked in test300-305; the full form is the "Use The Full Tank Form" link)
+    if not expect(tap_text("Use The Full Tank Form", 20), "Use The Full Tank Form is on screen"):
         return False
     # the name box is the first text box of the form
     name = None

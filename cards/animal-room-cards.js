@@ -4236,7 +4236,7 @@ Object.assign(FishRoomCard.prototype, {
     const c = this._config || {}, title = esc(c.title || "Fish Room");
     if (!this._onbOn()) return `<div class="first"><div class="big">Welcome To ${title}</div><div class="muted" style="margin:6px 0 12px">Add a tank to start logging water changes, tests, feeding, livestock and spending.${window.ARC_DEVICE_DATES ? " Everything is saved on this phone." : ""}</div><button class="primary wide" id="firsttank">➕ Add Your First Tank</button>${c.samples ? `<button class="primary alt wide" id="trysamples" style="margin-top:8px">🐟 Try Sample Tanks</button>` : ""}${c.restore ? `<button class="primary alt wide" id="restorebtn" style="margin-top:8px">Moving From Another Phone? Restore A Backup</button>` : ""}</div>`;
     // (an "Import From A Spreadsheet" entry goes under Restore once the import work gives the app a `siphon-import` event: config `import: true`)
-    return `<div class="first onbw"><div class="big">Welcome To ${title}</div>
+    return `<div class="first onbw"><div class="big">Welcome To ${esc((this._config && this._config.title) || "Fish Room")}</div>
       <div class="muted onblead">Water changes, tests, livestock and spending for every tank, with reminders when something's due.${window.ARC_DEVICE_DATES ? " Everything stays on this phone." : ""}</div>
       <button class="primary wide" id="guidestart">Set Up My First Tank</button>
       <div class="muted small onbtime">About A Minute · Skip Any Step</div>
