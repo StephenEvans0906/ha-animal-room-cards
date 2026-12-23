@@ -140,7 +140,7 @@ const MAX_DAYS = 3650;
 const cleanTank = (raw, summary) => {
   const t = { ...raw };
   t.name = txt(summary);
-  ["size", "group", "line", "started", "startedNote", "stock", "equipment", "lights", "plants", "notes", "food", "waterPreset"].forEach((k) => { if (t[k] != null && typeof t[k] !== "string") t[k] = txt(t[k]); });
+  ["size", "group", "line", "started", "startedNote", "stock", "equipment", "lights", "plants", "notes", "food", "waterPreset", "plantLight"].forEach((k) => { if (t[k] != null && typeof t[k] !== "string") t[k] = txt(t[k]); });
   if (t.founders != null && typeof t.founders === "object") t.founders = "";
   ["volume", "dimL", "dimW", "dimH"].forEach((k) => { if (t[k] != null && t[k] !== "") t[k] = sizeNum(t[k]) ?? ""; });
   if (!VOL_UNITS.includes(t.volumeUnit)) t.volumeUnit = "gal";
@@ -359,6 +359,7 @@ const mergePlants = (list) => {
     const ord = g.slice().sort((a, b) => cmp(String(a.added || "~"), String(b.added || "~")) || cmp(String(a.id), String(b.id)));
     const k0 = ord[0], uni = (f) => [...new Set(ord.flatMap(f))], arr = (v) => (Array.isArray(v) ? v : []);
     const m = { ...k0, cells: uni((p) => arr(p.cells)), tags: uni((p) => arr(p.tags)) };
+    if (!m.plant) { const g = ord.find((p) => p.plant); if (g) m.plant = g.plant; } // (a Plant Guide link one of them has)
     const notes = uni((p) => (p.note ? [String(p.note)] : [])); if (notes.length) m.note = notes.join("; ");
     const names = uni((p) => [...arr(p.names).map(String), String(p.name)]).filter((n) => n !== String(k0.name)); if (names.length) m.names = names;
     const ids = uni((p) => [...arr(p.ids).map(String), ...(p === k0 ? [] : [String(p.id)])]); if (ids.length) m.ids = ids;
@@ -1569,7 +1570,7 @@ class FishRoomCard extends RoomCardBase {
     // the tank popup: the note and whatever is typed in the Log form (empty when nothing is)
     if (String(this._edKey || "").startsWith("tank:")) return [...m.querySelectorAll("input, textarea")].filter((el) => !["date", "hidden", "checkbox", "radio", "button"].includes(el.type)).map((el) => el.value.trim()).filter(Boolean).join("\u0001");
     // (the Search box isn't an edit: typing a new search with an entry's editor open is nothing to lose)
-    return JSON.stringify([...m.querySelectorAll("input, textarea, select")].filter((el) => el.id !== "sq" && !el.classList.contains("spq")).map((el) => (el.type === "checkbox" ? el.checked : el.value)));
+    return JSON.stringify([...m.querySelectorAll("input, textarea, select")].filter((el) => el.id !== "sq" && !el.classList.contains("spq") && !el.classList.contains("pgq")).map((el) => (el.type === "checkbox" ? el.checked : el.value)));
   }
   // the saved record's `updated` when its editor opened: a save refuses if Undo or a delete changed it since
   _formBase() {
@@ -1950,7 +1951,7 @@ class FishRoomCard extends RoomCardBase {
     const raw = isNew ? {} : parse((this._items(F_TANKS).find((x) => x.uid === t.uid) || {}).description);
     const list = Array.isArray(raw.plants2) ? cleanPlants(raw.plants2) : null;
     const st = { tank: isNew ? "" : txt(raw.id || t.id), note: isNew ? "" : txt(raw.plants), saved: (list || []).map((p) => p.id), open: "", skip: "" };
-    return `<div class="esec"><div class="elabel">Plants</div><div class="erows plrows" id="rows_pl" data-tank="${esc(st.tank)}" data-note="${esc(st.note)}" data-saved="${esc(JSON.stringify(st.saved))}" data-plcur="" data-skip=""><input type="hidden" id="ed_plants2" value="${esc(JSON.stringify(list))}"><div id="pl_body">${this._plBodyHtml(list, st)}</div></div></div>`;
+    return `<div class="esec"><div class="elabel">Plants</div>${this._pgLightEdHtml(raw)}<div class="erows plrows" id="rows_pl" data-tank="${esc(st.tank)}" data-note="${esc(st.note)}" data-saved="${esc(JSON.stringify(st.saved))}" data-plcur="" data-skip=""><input type="hidden" id="ed_plants2" value="${esc(JSON.stringify(list))}"><div id="pl_body">${this._plBodyHtml(list, st)}</div></div></div>`;
   }
   _plState() {
     const r = this.shadowRoot, box = r.getElementById("rows_pl"), hid = r.getElementById("ed_plants2"); if (!box || !hid) return null;
@@ -2004,7 +2005,7 @@ class FishRoomCard extends RoomCardBase {
   _plEditorHtml(p, st) {
     const cells = Array.isArray(p.cells) ? p.cells : [], tags = Array.isArray(p.tags) ? p.tags : [];
     return `<div class="pled" data-pl="${esc(p.id)}">
-      <label>Name<input id="pl_name" maxlength="200" value="${esc(p.name || "")}" placeholder="e.g. Rotala 'Blood Red', or Unknown: red stem"></label>
+      <label>Name<input id="pl_name" maxlength="200" value="${esc(p.name || "")}" placeholder="e.g. Rotala 'Blood Red', or Unknown: red stem"></label>${this._pg() ? `<div class="pgline" id="pl_pg">${this._pgEdLineHtml(p)}</div>` : ""}
       <div class="elabel" style="margin-top:8px">Where It Grows</div>
       <div class="plgrid" role="group" aria-label="Where It Grows, Back Of The Tank At The Top">${PL_CELLS.map((c) => `<button type="button" class="plc${cells.includes(c) ? " on" : ""}" data-plcell="${c}" aria-pressed="${cells.includes(c)}" aria-label="${PL_CELL_NAME[c]}">${cells.includes(c) ? "✓" : ""}</button>`).join("")}</div>
       <div class="muted small">Seen from above, back of the tank at the top. Tap every spot it grows.</div>
@@ -2075,7 +2076,7 @@ class FishRoomCard extends RoomCardBase {
     const strips = PL_TAGS.map(([k, n]) => strip(n, act.filter((p) => p.tags.includes(k)))).join("") + strip("Not Placed Yet", act.filter((p) => !p.cells.length && !p.tags.length));
     const hp = s.plHist && t.plants2.find((p) => p.id === s.plHist);
     const goneHtml = gone.length ? `<div class="muted small" style="margin-top:8px">Removed</div>${gone.map((p) => `<div class="kv"><span>${nm(p)} <span class="muted small">${realDate(p.gone) ? `Removed ${esc(prettyShort(p.gone))}` : "Removed"}</span></span><span><button type="button" class="link" data-plrestore="${esc(p.id)}" ${s.busy ? "disabled" : ""}>↩️ Restore</button></span></div>`).join("")}` : "";
-    return `${this._sect("Tank Map")}${grid}${strips}${act.length ? "" : t.archived ? `<div class="muted small">No Plants In The Tank Now</div>` : this._onbEmpty("No Plants In The Tank Now", `<button class="primary alt small" data-onbfix="plants">🌱 Add Plants</button>`)}${hp ? this._plHistHtml(t, hp) : ""}${goneHtml}`;
+    return `${this._sect("Tank Map")}${grid}${strips}${act.length ? "" : t.archived ? `<div class="muted small">No Plants In The Tank Now</div>` : this._onbEmpty("No Plants In The Tank Now", `<button class="primary alt small" data-onbfix="plants">🌱 Add Plants</button>`)}${hp ? this._plHistHtml(t, hp) : ""}${goneHtml}${this._pgTipsHtml(t)}`;
   }
   // a plant's history: when it was added and its trims (linked by its id, or an id merged into it, so a rename keeps them;
   // older trims with no ids by its name or any name it had before, `names`)
@@ -2091,7 +2092,7 @@ class FishRoomCard extends RoomCardBase {
       ${p.gone ? `<div class="kv"><span>Removed</span><span>${realDate(p.gone) ? esc(pretty(p.gone)) : "Yes"}</span></div>` : ""}
       ${p.note ? `<div class="kv"><span>Note</span><span>${esc(p.note)}</span></div>` : ""}
       <div class="kv"><span>Trims</span><span>${trims.length ? `${trims.length} · Last ${esc(trims[0]._d.date ? pretty(trims[0]._d.date) : "(No Date)")}` : "None Logged Yet"}</span></div>
-      ${trims.slice(0, 20).map((l) => `<div class="kv small"><span>${esc(l._d.date ? pretty(l._d.date) : "No Date")}</span><span>${esc([l._d.what, l._d.note].filter(Boolean).join(" · "))}</span></div>`).join("")}</div>`;
+      ${trims.slice(0, 20).map((l) => `<div class="kv small"><span>${esc(l._d.date ? pretty(l._d.date) : "No Date")}</span><span>${esc([l._d.what, l._d.note].filter(Boolean).join(" · "))}</span></div>`).join("")}${this._pgHistHtml(t, p)}</div>`;
   }
   // Restore in the tank popup's Removed list: saves at once
   async _plRestore(t, id) {
@@ -2213,6 +2214,7 @@ class FishRoomCard extends RoomCardBase {
     }
     fields.equipmentList = gear;
     fields.waterPreset = g("ed_waterPreset");
+    if (r.getElementById("ed_plantLight")) fields.plantLight = g("ed_plantLight"); // (Plant Guide: the tank's light for Plant Tips)
     const wps = [];
     for (const row of rows("wp")) {
       const k0 = rv(row, "r-k"), lo = rv(row, "r-lo"), hi = rv(row, "r-hi");
@@ -3944,7 +3946,7 @@ class FishRoomCard extends RoomCardBase {
       R.getElementById("le_into").addEventListener("change", (e) => { this._state.leInto = { uid: this._state.editLog, v: e.target.value }; });
       this._syncInto();
     }
-    this._spBind(); this._phBind(); this._phRekeyMerged(); this._phFill(); this._phViewer();
+    this._spBind(); this._pgBind(); this._phBind(); this._phRekeyMerged(); this._phFill(); this._phViewer();
     // a popup just closed: the rest of a double tap on its Save must not open what was underneath
     if (hadModal && !this.shadowRoot.getElementById("ov")) this._shieldUntil = Date.now() + 450;
   }
@@ -4297,6 +4299,235 @@ class FishRoomCard extends RoomCardBase {
     // a Treatment back-dated: its tick box says "Dosed That Day" (the dose counts on the course's first day, not today)
     const tdLbl = () => { const l = r.getElementById("f_tdosedl"), dv = r.getElementById("fdate"); if (l && dv) l.textContent = !dv.value || dv.value === todayStr() ? "✅ Dosed Today" : "✅ Dosed That Day"; };
     ["change", "input"].forEach((evn) => r.getElementById("fdate")?.addEventListener(evn, tdLbl)); tdLbl();
+  }
+  // ---------- Plant guide (app/www/plants.js + app/www/plant-data.js; tests 450-456) ----------
+  // A plant row (plants2) can carry `plant` (an id from the guide), set only when the user accepts a match or picks one;
+  // its name is never changed. Linking stamps the row's `upd`, so a sync keeps the newer version of each plant.
+  // Plant Tips, hidden tips and "Not This" answers are kept on this device only, like Species Tips.
+  _pg() { const P = typeof window !== "undefined" && window.PlantData; return P && typeof P.search === "function" && P.list.length ? P : null; }
+  // for onboarding and others: [{id, n, sci, type, score, via}] best first
+  plantSearch(q, limit = 20) { const P = this._pg(); return P ? P.search(q, limit) : []; }
+  plantInfo(id) { const P = this._pg(); return P ? P.byId(id) : null; }
+  _pgTipsOn() { return this._spPrefGet("fishroom/pref.plantTips", true) !== false; }
+  _pgSet(key) { const a = this._spPrefGet(key, []); return new Set(Array.isArray(a) ? a.map(String) : []); }
+  // the tank's light for plants as set in Edit Tank ("" not set)
+  _pgLight(t) { const v = t && t.plantLight; return ["low", "medium", "high"].includes(v) ? v : ""; }
+  // CO2 on this tank: true when a piece of equipment is CO2 (or the old Equipment note says so), false when equipment
+  // is listed and none is, null when nothing is listed (then no CO2 tip: we can't tell)
+  _pgCo2(t) {
+    const gear = (Array.isArray(t.equipmentList) ? t.equipmentList : []).filter((g) => g && typeof g === "object");
+    const co2 = (s) => /\bco2\b|co₂|carbon dioxide/i.test(String(s || ""));
+    if (gear.some((g) => g.kind === "co2" || co2(g.name)) || co2(t.equipment)) return true;
+    return gear.length ? false : null;
+  }
+  _pgRows(t) { return Array.isArray(t.plants2) ? t.plants2.filter((p) => p && !p.gone && p.name) : []; }
+  // plant rows the guide may know, not linked yet, not answered "Not This": [{x, m}]
+  _pgSuggest(t) {
+    const P = this._pg(); if (!P) return [];
+    const no = this._pgSet("fishroom/plants.no");
+    return this._pgRows(t).filter((x) => !x.plant).map((x) => ({ x, m: P.match(x.name) })).filter((o) => o.m && !no.has(`${t.id}|${o.x.id}|${o.m.id}`));
+  }
+  _pgN(v) { return String(v == null ? "" : v).toLowerCase().replace(/[^a-z0-9]+/g, ""); }
+  _pgL(k) { return { low: "Low", medium: "Medium", high: "High" }[k] || ""; }
+  // "A", "A And B", "A, B And 2 More"
+  _pgNames(xs) { const n = [...new Set(xs.map((x) => String(x)))]; if (n.length <= 1) return n.join(""); if (n.length <= 3) return `${n.slice(0, -1).join(", ")} And ${n[n.length - 1]}`; return `${n.slice(0, 2).join(", ")} And ${n.length - 2} More`; }
+  _pgTipTxt(w) {
+    const nm = this._pgNames(w.rows.map((r) => r.name)), many = new Set(w.rows.map((r) => r.name)).size > 1;
+    switch (w.kind) {
+      case "co2": return `${nm} Usually ${many ? "Need" : "Needs"} CO2 To Grow Well; None Is Listed In This Tank's Equipment`;
+      case "carpet": {
+        const want = [w.needLight ? `${this._pgL(w.needLight)} Light` : "", w.needCo2 ? "CO2" : ""].filter(Boolean).join(" And ");
+        const have = [w.needLight ? `${this._pgL(w.light)} Light` : "", w.needCo2 ? "No CO2 Listed" : ""].filter(Boolean).join(" And ");
+        return `${nm} ${many ? "Carpet" : "Carpets"} Best With ${want}; This Tank Has ${have}`;
+      }
+      case "light": { const lv = [...new Set(w.plants.map((p) => p.light))]; return `${nm} ${many ? "Do" : "Does"} Best With ${lv.length === 1 ? `${this._pgL(lv[0])} Light` : "More Light"}; This Tank's Light Is Set To ${this._pgL(w.light)}`; }
+      case "range": return `Temp Target ${this._spRange("t", w.target)} Is ${w.warm ? "Warmer" : "Cooler"} Than ${nm} ${many ? "Like" : "Likes"} (${this._spRange("t", w.want)})`;
+      case "melt": return `${nm} ${many ? "Were" : "Was"} Planted Recently: Leaves Often Melt At First, Then New Ones Grow`;
+      case "rhiz": return `${nm} ${many ? "Grow" : "Grows"} Best Tied To Wood Or Rock, With The Rhizome Above The Substrate`;
+      default: return "";
+    }
+  }
+  _pgTank(t) { return { co2: this._pgCo2(t), light: this._pgLight(t), targets: this._spTargets(t), today: todayStr() }; }
+  // the care card (in the plant's panel on the Tank Map)
+  _pgCardHtml(p) {
+    const u = new Set(Array.isArray(p.unc) ? p.unc : []), ab = (k) => (u.has(k) ? "≈ " : "");
+    const TYPE = { stem: "Stem Plant", rosette: "Rosette", crypt: "Crypt", sword: "Sword", epiphyte: "Epiphyte", carpet: "Carpet", moss: "Moss", floater: "Floating Plant", bulb: "Bulb", grass: "Grass-Like" };
+    const PLACE = { foreground: "Foreground", midground: "Midground", background: "Background", epiphyte: "On Wood Or Rock", floating: "Floating" };
+    const CO2 = { no: "Not Needed", helps: "Helps", needed: "Needed" }, LV = { slow: "Slow", medium: "Medium", fast: "Fast", easy: "Easy", hard: "Hard" };
+    const h = Array.isArray(p.height) ? p.height : null, hTxt = h ? `${ab("height")}${fmtNum(h[0]) === fmtNum(h[1]) ? fmtNum(h[0]) : `${fmtNum(h[0])}–${fmtNum(h[1])}`} In` : "";
+    const chips = [p.light ? `☀️ ${ab("light")}${this._pgL(p.light)} Light` : "", p.co2 ? `🫧 CO2 ${ab("co2")}${CO2[p.co2] || ""}` : "", p.growth ? `🌿 ${ab("growth")}${LV[p.growth] || ""} Growth` : "", p.difficulty ? `${ab("difficulty")}${LV[p.difficulty] || ""}` : ""].filter(Boolean);
+    const rows = [["Type", TYPE[p.type] || ""], ["Where", (Array.isArray(p.placement) ? p.placement : []).map((x) => PLACE[x]).filter(Boolean).join(", ")], ["Temp", Array.isArray(p.t) ? `${ab("t")}${this._spRange("t", p.t)}` : ""], ["pH", Array.isArray(p.ph) ? `${ab("ph")}${this._spRange("ph", p.ph)}` : ""], ["Height", hTxt], ["Propagation", p.propagation || ""], ["Care", p.care || ""]];
+    return `<div class="spcard pgcard" role="region" aria-label="Care Card: ${esc(p.n)}"><div class="plhh"><span><b>🌱 ${esc(p.n)}</b><br><i class="muted small">${esc(p.sci || "")}</i></span></div>
+      ${chips.length ? `<div class="pgchips">${chips.map((c) => `<span class="pgc">${esc(c)}</span>`).join("")}</div>` : ""}
+      ${p.note ? `<div class="spnote">${esc(p.note)}</div>` : ""}
+      <div class="spgrid">${rows.filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("")}</div>
+      <div class="muted small">Typical care from several plant guides${u.size ? "; ≈ marks values the guides agree on less" : ""}. Not the right plant? Change it in ✏️ Edit.</div></div>`;
+  }
+  // in a plant's panel on the Tank Map: its care card, or the guide's match to accept
+  _pgHistHtml(t, row) {
+    const P = this._pg(); if (!P || !row) return "";
+    const p = row.plant ? P.byId(row.plant) : null;
+    if (p) return this._pgCardHtml(p);
+    return "";
+  }
+  // under the Tank Map: matches to accept, then the tips
+  _pgTipsHtml(t) {
+    const P = this._pg(), s = this._state; if (!P || t.broken || t.archived || !Array.isArray(t.plants2) || !this._pgTipsOn()) return "";
+    let html = "";
+    const sug = this._pgSuggest(t);
+    if (sug.length) {
+      const open = s.pgReview === t.uid || sug.length === 1, same = (o) => this._pgN(o.x.name) === this._pgN(o.m.n);
+      const via = (o) => (same(o) ? "" : ` <span class="muted">· From ${esc(o.m.n)}</span>`);
+      html += `<div class="spbox spsugbox pgsugbox"><button type="button" class="link spbtn" id="pgreview" aria-expanded="${open}">🌱 ${sug.length === 1 ? `Add Care Info For ${esc(sug[0].x.name)}?` : `Care Info Found For ${sug.length} Plants`}</button>
+        ${open ? `<div class="muted small pgkeep">From the Plant Guide. Your plant names stay as they are.</div><div class="sprows">${sug.slice(0, 20).map((o) => `<div class="sprow"><span><b>${esc(o.x.name)}</b>${via(o)}<br><i class="muted small">${esc(P.byId(o.m.id).sci || "")}</i></span><span class="spacts"><button type="button" class="primary small" data-pgyes="${esc(o.x.id)}" data-pgid="${esc(o.m.id)}" ${s.busy ? "disabled" : ""}>✓ Yes</button><button type="button" class="qb small" data-pgno="${esc(o.x.id)}" data-pgid="${esc(o.m.id)}">Not This</button></span></div>`).join("")}${sug.length > 1 ? `<button type="button" class="primary alt small" id="pgyesall" ${s.busy ? "disabled" : ""}>✓ Add Care Info To All ${sug.length}</button>` : ""}</div>` : ""}</div>`;
+    }
+    const hid = this._pgSet("fishroom/plants.hidden");
+    const ws = t.planned ? [] : P.tips(this._pgTank(t), this._pgRows(t)).filter((w) => !hid.has(`${t.id}|${w.key}`));
+    if (ws.length) {
+      const all = s.pgAll === t.uid, show = all ? ws : ws.slice(0, 3);
+      html += `<div class="spbox sptips pgtips" role="group" aria-label="Plant Tips"><div class="sphead">Plant Tips</div>${show.map((w) => `<div class="sptip"><span>${w.kind === "melt" ? "🌱" : "💡"} ${esc(this._pgTipTxt(w))}</span><button type="button" class="rx sphide" data-pghide="${esc(w.key)}" aria-label="Hide This Tip">✕</button></div>`).join("")}${ws.length > show.length ? `<button type="button" class="link small" id="pgmore">+${ws.length - show.length} More</button>` : ""}<button type="button" class="link small spoff" id="pgoff">Turn Off Plant Tips</button></div>`;
+    }
+    return html;
+  }
+  // Yes: the plant rows get the guide id (one save; Undo takes it off again). pairs: [[plant row id, guide id]]
+  async _pgLink(t, pairs) {
+    const s = this._state; if (s.busy) return;
+    const raw = this._spRaw(t.uid), arr = Array.isArray(raw.plants2) ? raw.plants2 : [];
+    const want = new Map(pairs.map(([id, g]) => [String(id), g])), now = Date.now(), done = [];
+    const next = arr.map((x) => { if (!x || typeof x !== "object" || x.gone) return x; const g = want.get(String(x.id)); if (g && x.plant !== g) { done.push([String(x.id), g, txt(x.name)]); return { ...x, plant: g, upd: now }; } return x; });
+    if (!done.length) { this._refuse("Those Plants Changed Meanwhile. Nothing Added."); this._render(); return; }
+    s.busy = t.uid; this._render();
+    const res = await this._script("fish_tank_update", { tank: t.id, changes: { plants2: next } });
+    s.busy = null;
+    if (!res.ok) { this._toast(`⚠️ Not Saved: ${res.error}`); this._render(); return; }
+    const P = this._pg(), g1 = (P && P.byId(done[0][1])) || {};
+    const one = done.length === 1 ? (this._pgN(done[0][2]) === this._pgN(g1.n) ? done[0][2] : `${done[0][2]} (From ${g1.n || "The Guide"})`) : `${done.length} Plants`;
+    this._spUndoToast(`✅ Care Info Added: ${one} · Names Unchanged`, () => this._pgUnlink(t, done));
+    this._render();
+  }
+  async _pgUnlink(t, done) {
+    if (this._state.busy) { this._toast("⚠️ Busy Saving: Try Undo Again In A Moment"); return; }
+    const raw = this._spRaw(t.uid), arr = Array.isArray(raw.plants2) ? raw.plants2 : [];
+    const want = new Map(done.map(([id, g]) => [String(id), g])), now = Date.now();
+    let n = 0;
+    const next = arr.map((x) => { if (!x || typeof x !== "object") return x; const g = want.get(String(x.id)); if (g && x.plant === g) { n++; return { ...x, plant: null, upd: now }; } return x; });
+    if (!n) { this._toast("⚠️ Couldn't Undo: Those Plants Changed Since"); return; }
+    const res = await this._script("fish_tank_update", { tank: t.id, changes: { plants2: next } });
+    this._toast(res.ok ? "↩️ Undone: Care Info Taken Off" : `⚠️ Couldn't Undo: ${res.error}`);
+    this._render();
+  }
+  // ---- Edit Tank: the tank's light for plants, and a Plant Guide line in the open plant's editor ----
+  _pgLightEdHtml(raw) {
+    if (!this._pg()) return "";
+    const v = this._pgLight(raw);
+    return `<div class="pglight" id="pg_lightrow"><input type="hidden" id="ed_plantLight" value="${esc(v)}"><span class="pgll" id="pg_lightl">Light For Plants</span><div class="seg" role="group" aria-labelledby="pg_lightl">${["low", "medium", "high"].map((k) => `<button type="button" class="segb${v === k ? " on" : ""}" data-pglight="${k}" aria-pressed="${v === k}">${this._pgL(k)}</button>`).join("")}</div></div>
+      ${this._pgTipsOn() ? "" : `<div class="muted small" id="pg_offline">Plant Tips Are Off <button type="button" class="link small" id="pgon">Turn On</button></div>`}`;
+  }
+  // the open plant's line: linked (✓ name, tap to change), a match to accept, or Find; with the picker when open
+  _pgEdLineHtml(p) {
+    const P = this._pg(); if (!P || !p) return "";
+    const s = this._state, g = p.plant ? P.byId(p.plant) : null, nm = String(p.name || "").trim();
+    const m = !g && nm ? P.match(nm) : null, open = s.pgPick === p.id;
+    const head = g ? `<button type="button" class="spchip" data-pgpick="1" aria-expanded="${open}" aria-label="Care Info: ${esc(g.n)}. Change"><span>✓ Care Info: ${esc(g.n)}</span></button>`
+      : m ? `<button type="button" class="spchip spsug" data-pgset="${esc(m.id)}" aria-label="Add Care Info For ${esc(nm)} From ${esc(m.n)}"><span>Add Care Info${this._pgN(m.n) === this._pgN(nm) ? "" : ` From ${esc(m.n)}`}?</span></button><button type="button" class="link small" data-pgpick="1" aria-expanded="${open}">Other</button>`
+      : nm ? `<button type="button" class="link small" data-pgpick="1" aria-expanded="${open}">🔎 Find In The Plant Guide</button>` : "";
+    return head + (open ? this._pgPickHtml(p) : "");
+  }
+  _pgPickHtml(p) {
+    const q = this._state.pgQ != null ? this._state.pgQ : p.name || "";
+    return `<div class="sppick pgpick" role="group" aria-label="Pick From The Plant Guide"><input class="pgq" maxlength="80" placeholder="Search The Plant Guide" value="${esc(q)}" aria-label="Search The Plant Guide"><div class="spres">${this._pgResHtml(q, p.plant)}</div>
+      <div class="spacts">${p.plant ? `<button type="button" class="qb small" data-pgset="">No Care Info</button>` : ""}<button type="button" class="link small" data-pgclose="1">Close</button></div></div>`;
+  }
+  _pgResHtml(q, cur) {
+    if (!String(q || "").trim()) return `<div class="muted small">Type A Name, Like Java Fern Or Rotala</div>`;
+    const res = this.plantSearch(q, 8);
+    if (!res.length) return `<div class="muted small">Not In The Plant Guide</div>`;
+    return res.map((x) => `<button type="button" class="spopt${x.id === cur ? " on" : ""}" data-pgset="${esc(x.id)}"><b>${esc(x.n)}</b> <i class="muted small">${esc(x.sci)}</i>${x.via !== x.n && x.via !== x.sci ? `<span class="muted small"> · ${esc(x.via)}</span>` : ""}</button>`).join("");
+  }
+  _pgEdRefresh() {
+    const r = this.shadowRoot, line = r.getElementById("pl_pg"); if (!line) return;
+    const st = this._plState(), p = st && st.list ? st.list.find((x) => x.id === st.open) : null;
+    const html = this._pgEdLineHtml(p);
+    if (line.dataset.v === html) return;
+    const typing = r.activeElement && r.activeElement.classList && r.activeElement.classList.contains("pgq");
+    if (typing) return; // (the open picker keeps its box and what was typed; only its results change)
+    line.dataset.v = html; line.innerHTML = html;
+  }
+  // put the open plant's guide id in the list being edited (saved with Save)
+  _pgEdPut(id) {
+    const st = this._plState(); if (!st || !st.list) return null;
+    const p = st.list.find((x) => x.id === st.open); if (!p) return null;
+    if (id) p.plant = id; else if (p.plant) p.plant = null; // (null, not removed: a sync then knows it was taken off)
+    this.shadowRoot.getElementById("ed_plants2").value = JSON.stringify(st.list);
+    return p;
+  }
+  _pgBind() {
+    const P = this._pg(), r = this.shadowRoot, s = this._state; if (!P) return;
+    const host = r.querySelector(".modal"); if (!host) return;
+    const t = s.open && !s.modal && !s.editing ? (this._model().tanks || []).find((x) => x.uid === s.open) : null;
+    if (t) {
+      r.getElementById("pgreview")?.addEventListener("click", () => { s.pgReview = s.pgReview === t.uid ? null : t.uid; this._render(); });
+      host.querySelectorAll("[data-pgyes]").forEach((b) => b.addEventListener("click", this._once(`${t.uid}|pgyes|${b.dataset.pgyes}`, () => this._pgLink(t, [[b.dataset.pgyes, b.dataset.pgid]]))));
+      r.getElementById("pgyesall")?.addEventListener("click", this._once(`${t.uid}|pgyesall`, () => this._pgLink(t, this._pgSuggest(t).map((o) => [o.x.id, o.m.id]))));
+      host.querySelectorAll("[data-pgno]").forEach((b) => b.addEventListener("click", () => {
+        const x = this._pgRows(t).find((y) => y.id === b.dataset.pgno); if (!x) return;
+        const key = `${t.id}|${x.id}|${b.dataset.pgid}`, g = P.byId(b.dataset.pgid);
+        if (!this._spSetAdd("fishroom/plants.no", key, true)) return;
+        this._spUndoToast(`✅ Won't Suggest ${g ? g.n : "That"} For ${x.name} Again`, () => { this._spSetAdd("fishroom/plants.no", key, false); this._toast("↩️ Undone: Suggestion Back"); this._render(); });
+        this._render();
+      }));
+      host.querySelectorAll("[data-pghide]").forEach((b) => b.addEventListener("click", () => {
+        const key = `${t.id}|${b.dataset.pghide}`;
+        if (!this._spSetAdd("fishroom/plants.hidden", key, true)) return;
+        this._spUndoToast("✅ Tip Hidden On This Device", () => { this._spSetAdd("fishroom/plants.hidden", key, false); this._toast("↩️ Undone: Tip Shown Again"); this._render(); });
+        this._render();
+      }));
+      r.getElementById("pgmore")?.addEventListener("click", () => { s.pgAll = t.uid; this._render(); });
+      r.getElementById("pgoff")?.addEventListener("click", () => {
+        if (!this._spPrefSet("fishroom/pref.plantTips", false)) return;
+        this._spUndoToast("✅ Plant Tips Off On This Device · Turn On In ✏️ Edit", () => { this._spPrefSet("fishroom/pref.plantTips", true); this._toast("↩️ Undone: Plant Tips On"); this._render(); });
+        this._render();
+      });
+      return;
+    }
+    // Add / Edit Tank's Plants section
+    if (!r.getElementById("rows_pl")) return;
+    const lv = r.getElementById("ed_plantLight"); // (a redraw keeps the hidden value: the buttons follow it)
+    if (lv) r.querySelectorAll("[data-pglight]").forEach((x) => { const on = x.dataset.pglight === lv.value; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); });
+    if (host.dataset.pgb) return; // the form's own listeners are added once per modal element
+    host.dataset.pgb = "1";
+    host.addEventListener("input", (e) => {
+      const el = e.target;
+      if (el.classList.contains("pgq")) { s.pgQ = el.value; const res = el.closest(".pgpick").querySelector(".spres"), st = this._plState(), p = st && st.list ? st.list.find((x) => x.id === st.open) : null; if (res) res.innerHTML = this._pgResHtml(el.value, p && p.plant); return; }
+      if (el.id === "pl_name") setTimeout(() => this._pgEdRefresh(), 0); // (after _plInput has put the name in the list)
+    });
+    host.addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.pglight) {
+        const box = r.getElementById("ed_plantLight"); if (!box) return;
+        const v = box.value === b.dataset.pglight ? "" : b.dataset.pglight;
+        box.value = v;
+        r.querySelectorAll("[data-pglight]").forEach((x) => { const on = x.dataset.pglight === v; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); });
+        this._toast(v ? `✅ Light For Plants: ${this._pgL(v)} · Saved With The Tank` : "✅ Light For Plants Cleared · Saved With The Tank");
+        return;
+      }
+      if (b.id === "pgon") { if (this._spPrefSet("fishroom/pref.plantTips", true)) { this._toast("✅ Plant Tips On"); r.getElementById("pg_offline")?.remove(); } return; }
+      // (opening another plant or Done redraws the editor: a picker left open closes with it)
+      if (b.dataset.plopen || b.id === "pl_done" || b.id === "pl_add") { s.pgPick = null; s.pgQ = null; setTimeout(() => this._pgEdRefresh(), 0); return; }
+      if (!b.closest("#pl_pg")) return;
+      const st = this._plState(), p = st && st.list ? st.list.find((x) => x.id === st.open) : null; if (!p) return;
+      if ((b.dataset.pgpick || b.dataset.pgclose) && r.activeElement && r.activeElement.blur) r.activeElement.blur(); // (WebKit doesn't focus a tapped button)
+      if (b.dataset.pgpick) { s.pgPick = s.pgPick === p.id ? null : p.id; s.pgQ = null; this._pgEdRefresh(); if (s.pgPick) r.querySelector("#pl_pg .pgq")?.focus(); return; }
+      if (b.dataset.pgclose) { s.pgPick = null; s.pgQ = null; this._pgEdRefresh(); return; }
+      if (b.dataset.pgset != null) {
+        const g = b.dataset.pgset ? P.byId(b.dataset.pgset) : null, nm = titleName(p.name) || "This Plant";
+        if (!this._pgEdPut(g ? g.id : "")) return;
+        s.pgPick = null; s.pgQ = null;
+        r.activeElement && r.activeElement.blur && r.activeElement.blur();
+        this._pgEdRefresh();
+        this._toast(g ? `✅ ${nm}: Care Info From ${g.n} · Name Unchanged · Saved With The Tank` : `✅ ${nm}: No Care Info · Saved With The Tank`);
+      }
+    });
   }
   // ---------- Species guide (app/www/species.js + app/www/species-data.js; tests 330-349) ----------
   // A livestock row can carry `species` (an id from the guide), set only when the user accepts a match or picks one;
@@ -5017,6 +5248,18 @@ details > summary { padding: 10px 0; }
 .sptg b { color: var(--t-accent); }
 .spconf { margin: 6px 0 2px; line-height: 1.35; }
 .spuse { margin-top: 8px; min-height: 44px; padding: 0 18px; }
+/* plant guide: care card chips, the Edit Tank plant line and the tank's light for plants */
+.pgcard { background: linear-gradient(180deg, rgba(69,207,156,.09), transparent 70%); border-color: var(--t-ok); }
+.pgchips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; }
+.pgc { display: inline-block; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--t-line); background: rgba(69,207,156,.10); font-size: .8em; font-weight: 600; line-height: 1.4; }
+.plhist .pgcard { margin: 10px 0 2px; }
+.pgkeep { margin: 2px 0 2px; }
+.pgline { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 2px 0 4px; }
+.pgline:empty { display: none; }
+.pgline .link.small { min-height: 44px; padding: 0 2px; }
+.pglight { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 2px 0 8px; }
+.pglight .pgll { color: var(--t-soft); font-size: .9em; }
+.pglight .seg { margin: 0; }
 `;
 
 // ---- Onboarding (tests 300-309): the welcome screen, the guided first tank (Set Up My First Tank), the short tour after it,

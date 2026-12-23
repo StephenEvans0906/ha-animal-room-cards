@@ -42,6 +42,7 @@ On Your Home Screen
 Photos, Plants And Care
 • Add photos to a tank, a livestock row or a plant, and see them in a viewer
 • A plant list and tank map, quarantine countdowns and treatment courses
+• A Plant Guide to 167 aquarium plants: care cards with light, CO2, growth and height, and gentle Plant Tips for your tank
 • Supplies with low-stock flags, and Search across tanks, livestock, plants and notes
 • Share Tank: a picture of your tank with its stock, plants and gear, ready to post (Square, Story or Landscape)
 • Tank Journal (Siphon Pro): a printable PDF of a tank's year, with its livestock, water charts, maintenance and photos
@@ -88,4 +89,4 @@ opt in with the link from Testing → Closed testing → Testers. Tester kit and
 ## Pending Features (Not In The Listing Yet)
 None as of 2026-12-23: everything the other chats were building has shipped and is in the description (Cloud Backup,
 the Next Up / Tank / Water Tests widgets, Share Tank, guided first tank with a sample tank, spreadsheet and app import,
-the species guide, reminders with Log It, calculators). Add a line here for anything new that isn't on `main` yet.
+the species guide, the Plant Guide, reminders with Log It, calculators). Add a line here for anything new that isn't on `main` yet.

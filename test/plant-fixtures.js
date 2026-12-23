@@ -1,0 +1,8 @@
+// Stephen's real plant rows (names as saved in Home Assistant, Dec 23 2026: Dutch 40 and Murder Bowl 75), for the Plant
+// Guide tests 450-469. Only names, ids and places: the tests never write to Home Assistant.
+const DUTCH = ["Myriophyllum Mattogrossense", "Cabomba Furcata", "Rotala 'Pearl'", "Rotala Tulunadensis", "Rotala Macrandra 'Variegated'", "Rotala 'Blood Red'", "Myriophyllum 'Golden'", "Stargrass", "Limnophila Rugosa", "Pogostemon 'Kimberley'", "Rotala Macrandra 'Mini Butterfly'", "Hedyotis Salzmannii", "Alternanthera Reineckii 'Mini'", "Eriocaulon 'Vietnam'", "Ranunculus Inundatus", "Staurogyne Repens"];
+const MURDER = ["Monte Carlo", "Dwarf Hairgrass", "Giant Val", "Spiral Val", "Vallisneria", "Octopus Plant", "Water Wisteria", "Myriophyllum", "Aponogeton Ulvaceus", "Ludwigia Repens", "Rotala Rotundifolia", "Cryptocoryne 'Flamingo'", "Cryptocoryne Wendtii", "Dwarf Sagittaria"];
+// the ones the job names, with the guide entry each must match
+const MUST = [["Rotala 'Pearl'", "rotala-pearl"], ["Rotala Tulunadensis", "rotala-tulunadensis"], ["Rotala Macrandra 'Variegated'", "rotala-macrandra-variegated"], ["Rotala Macrandra 'Mini Butterfly'", "rotala-mini-butterfly"], ["Mini Butterfly", "rotala-mini-butterfly"], ["Alternanthera Reineckii 'Mini'", "alternanthera-reineckii-mini"], ["AR Mini", "alternanthera-reineckii-mini"], ["Staurogyne Repens", "staurogyne-repens"], ["Dwarf Sagittaria", "dwarf-sagittaria"], ["Cryptocoryne 'Flamingo'", "cryptocoryne-flamingo"], ["Vallisneria", "vallisneria"]];
+const rows = (names, pre) => names.map((name, i) => ({ id: `${pre}${i}`, name, cells: ["bc"], tags: [], upd: 1 }));
+module.exports = { DUTCH, MURDER, MUST, rows };

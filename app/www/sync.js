@@ -100,6 +100,7 @@
       const ord = g.slice().sort((a, b) => cmp(String(a.added || "~"), String(b.added || "~")) || cmp(String(a.id), String(b.id)));
       const k0 = ord[0], uni = (f) => [...new Set(ord.flatMap(f))], arr = (v) => (Array.isArray(v) ? v : []);
       const m = { ...k0, cells: uni((p) => arr(p.cells)), tags: uni((p) => arr(p.tags)) };
+      if (!m.plant) { const g = ord.find((p) => p.plant); if (g) m.plant = g.plant; } // (a Plant Guide link one of them has)
       const notes = uni((p) => (p.note ? [String(p.note)] : [])); if (notes.length) m.note = notes.join("; ");
       const names = uni((p) => [...arr(p.names).map(String), String(p.name)]).filter((n) => n !== String(k0.name)); if (names.length) m.names = names;
       const ids = uni((p) => [...arr(p.ids).map(String), ...(p === k0 ? [] : [String(p.id)])]); if (ids.length) m.ids = ids;
@@ -301,6 +302,9 @@
         if (names.length) r.names = names; else delete r.names;
         const nIds = new Set(arr(nw.ids).map(String));
         if (arr(ol.ids).some((i) => !nIds.has(String(i)))) r.cells = uniq([...arr(nw.cells), ...arr(ol.cells)]);
+        // a Plant Guide link (`plant`) the newer copy never saw (no key at all: edited on a build or device without it) is
+        // kept; one taken off is `plant: null`, so the newer unlink still wins
+        if (!("plant" in nw) && ol.plant) r.plant = ol.plant;
         return r;
       };
       let next = wp.map((x) => {

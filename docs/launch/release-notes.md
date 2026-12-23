@@ -7,13 +7,13 @@ the end).
 
 ## What's New (Paste Into Play Console, Max 500 Characters)
 
-Paste between `<en-US>` and `</en-US>`. 496 characters.
+Paste between `<en-US>` and `</en-US>`. 495 characters.
 
 ```
 New in this build:
 • Guided first tank, or explore a sample tank
 • Import from a spreadsheet (CSV or Excel)
-• Species guide: 289 species with care cards
+• Species guide (289) and Plant Guide (167)
 • Calculators: water change, dosing and more
 • Cloud Backup (Pro), new widgets, Share Tank
 • Reminders (Pro): Log It from the notification
@@ -71,6 +71,14 @@ Calculators (free)
 Species guide
 - 289 built-in species (fish, shrimp, snails, crabs and more): Siphon suggests a match as you type livestock, shows a care
   card, warns about tankmates (Species Tips), and offers Suggested Targets for your water tests with Use These.
+
+Plant Guide (free)
+- 167 built-in aquarium plants (stems, Rotala and Ludwigia varieties, crypts, swords, vals, carpets, Anubias, Java Fern,
+  Bucephalandra, mosses and floaters): Siphon offers "Add Care Info For X?" for the plants in your Tank Map (your plant
+  names stay as they are), shows a care card with light, CO2, growth, temperature, height and how to propagate, and
+  gives Plant Tips: a plant that needs CO2 in a tank without it, more light than the tank's Light For Plants, a carpet
+  that needs stronger light, a temperature target outside its range, crypts that may melt after planting, and Anubias
+  or Java Fern whose rhizome shouldn't be buried. Tips can be hidden or turned off.
 
 Fixes
 - Tasks logged from a widget are saved the next time Siphon opens, even if the app was closed.
