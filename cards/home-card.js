@@ -63,6 +63,8 @@ const WEATHER_ICONS = {
 };
 
 const KNOWN_SECTIONS = new Set([
+  "stats",
+  "vehicle",
   "tiles", "truck", "agenda", "packages", "cameras", "weather", "animals", "rows", "chips", "chart", "daybars", "photos", "card",
 ]);
 
@@ -288,6 +290,30 @@ const collectEntities = (config) => {
     }
   }
   return [...set];
+};
+
+// The typical (time-weighted median) reading in each of 56 slots: a reading that lasts seconds can't draw a spike.
+const smoothPts = (pts, t0, t1) => {
+  if (!pts || pts.length < 2 || !(t1 > t0)) return pts || [];
+  const step = (t1 - t0) / 56;
+  const out = [];
+  for (let i = 0; i < 56; i++) {
+    const a = t0 + i * step;
+    const b = a + step;
+    const segs = [];
+    for (let k = 0; k < pts.length; k++) {
+      const s = Math.max(a, pts[k][0]);
+      const e = Math.min(b, k + 1 < pts.length ? pts[k + 1][0] : t1);
+      if (e > s) segs.push([pts[k][1], e - s]);
+    }
+    if (!segs.length) continue;
+    segs.sort((x, y) => x[0] - y[0]);
+    let left = segs.reduce((n, s) => n + s[1], 0) / 2;
+    let v = segs[segs.length - 1][0];
+    for (const s of segs) { left -= s[1]; if (left <= 0) { v = s[0]; break; } }
+    out.push([(a + b) / 2, v]);
+  }
+  return out.length ? out : pts;
 };
 
 class HomeCard extends HTMLElement {
@@ -1364,7 +1390,7 @@ class HomeCard extends HTMLElement {
     const needsHtml = (single ? [] : items)
       .map((line) => {
         const clean = cleanAttentionLine(line);
-        return `<div class="need"><ha-icon icon="mdi:alert-circle-outline"></ha-icon><span>${esc(clean)}</span></div>`;
+        return `<div class="need"><ha-icon icon="mdi:alert-circle-outline"></ha-icon><span>${esc(clean.replace(/^[^A-Za-z0-9]+/, ""))}</span></div>`;
       })
       .join("");
 
@@ -1481,7 +1507,7 @@ class HomeCard extends HTMLElement {
 
     return (
       this._sectionHeader(sec) +
-      `<div class="trow num"><b>${pctStr !== "" ? esc(pctStr) + "%" : ""}</b><span>${esc(lineStr)}</span></div>` +
+      `<div class="trow num"><b>${pctStr !== "" ? esc(pctStr) + "%" : ""}</b><div class="segs"><div>${lineStr.split(" · ").map((p) => `<span>${esc(p)}</span>`).join(" ")}</div></div></div>` +
       `<div class="track"><div class="fill" style="width:${pctNum}%;background:${barColor}"></div></div>` +
       btnsHtml +
       chipsHtml
@@ -1687,6 +1713,7 @@ class HomeCard extends HTMLElement {
     const cols = Number.isFinite(rawCols) && rawCols >= 1 ? Math.floor(rawCols) : 2;
     const colsSm = cols === 4 ? 2 : 1;
     const cards = [];
+    let feature = Boolean(sec.feature); // the first photo is shown large, with its rows beside it
 
     for (const item of sec.items || []) {
       if (!this._isShown(item)) continue;
@@ -1730,8 +1757,13 @@ class HomeCard extends HTMLElement {
       if (sub) {
         lines.push(`<div class="photo-sub">${esc(sub)}</div>`);
       }
+      for (const r of item.rows || []) {
+        if (!r || !this._isShown(r)) continue;
+        lines.push(`<div class="li"><span class="when">${esc(r.label || "")}</span><span class="what">${esc(r.text_t ? this._tv(r.text_t) : "")}</span></div>`);
+      }
       const bodyHtml = lines.length ? `<div class="photo-body">${lines.join("")}</div>` : "";
-      cards.push(`<div class="photo">${picHtml}${bodyHtml}</div>`);
+      cards.push(`<div class="photo${feature ? " feature" : ""}">${picHtml}${bodyHtml}</div>`);
+      feature = false;
     }
 
     return this._sectionHeader(sec) + `<div class="photos" style="--cols:${cols};--cols-sm:${colsSm}">${cards.join("")}</div>`;
@@ -1771,10 +1803,13 @@ class HomeCard extends HTMLElement {
       `</div>`;
 
     const rawProb = sec.problems_t ? this._tv(sec.problems_t) : "";
-    const probRows = rawProb
-      .split(/\r?\n/)
-      .map((l) => l.trim())
-      .filter(Boolean)
+    const probLines = rawProb.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    const probMax = typeof sec.max === "number" && sec.max >= 0 ? sec.max : probLines.length;
+    const probMore = probLines.length > probMax
+      ? `<div class="sub"${this._regAction(sec.tap)}>+${probLines.length - probMax} More ›</div>`
+      : "";
+    const probRows = probLines
+      .slice(0, probMax)
       .map((line) => {
         const parts = line.split("|").map((s) => s.trim());
         const name = parts[0] || "";
@@ -1794,7 +1829,7 @@ class HomeCard extends HTMLElement {
     const chips = (sec.chips || []).map((c) => this._renderChip(c)).filter(Boolean);
     const chipsHtml = chips.length ? `<div class="pets">${chips.join("")}</div>` : "";
 
-    return this._sectionHeader(sec) + mainRow + probRows + chipsHtml;
+    return this._sectionHeader(sec) + mainRow + probRows + probMore + chipsHtml;
   }
 
   _renderRows(sec) {
@@ -1811,6 +1846,48 @@ class HomeCard extends HTMLElement {
       })
       .join("");
     return this._sectionHeader(sec) + rows;
+  }
+
+  _renderStats(sec) {
+    const items = (sec.items || []).filter((it) => this._isShown(it));
+    const n = Math.max(1, items.length);
+    const cells = items
+      .map((it) => {
+        const sub = it.sub_t ? this._tv(it.sub_t) : "";
+        return (
+          `<div class="stat${it.lead ? " lead" : ""}"${this._regAction(it.tap, it.hold)}>` +
+          `<span>${esc(it.label || "")}</span><b class="num">${esc(it.text_t ? this._tv(it.text_t) : "")}</b>` +
+          (sub ? `<i>${esc(sub)}</i>` : "") +
+          `</div>`
+        );
+      })
+      .join("");
+    return this._sectionHeader(sec) + `<div class="stats" style="--n:${n};--ns:${n === 4 ? 2 : Math.min(3, n)}">${cells}</div>`;
+  }
+
+  // Items in order: front left, front right, rear left, rear right.
+  _renderVehicle(sec) {
+    const tone = { green: "var(--good)", amber: "var(--warn)", red: "var(--bad)" };
+    const items = (sec.items || []).slice(0, 4);
+    const cols = items.map((it) => tone[(it.tone_t ? this._tv(it.tone_t) : "").toLowerCase()] || "#56616b");
+    const wheel = (x, y, i) => `<rect x="${x}" y="${y}" width="13" height="34" rx="5" fill="${cols[i] || "#56616b"}"/>`;
+    const svg =
+      `<svg viewBox="0 0 118 224" role="img" aria-label="${esc(sec.title || "Vehicle")}">` +
+      wheel(8, 38, 0) + wheel(97, 38, 1) + wheel(8, 156, 2) + wheel(97, 156, 3) +
+      `<rect x="17" y="6" width="84" height="212" rx="20" fill="#2a333b" stroke="#414d58" stroke-width="2"/>` +
+      `<path d="M27 58 Q59 44 91 58 L86 80 Q59 72 32 80 Z" fill="#11161a"/>` +
+      `<rect x="32" y="84" width="54" height="36" rx="6" fill="#36414b"/>` +
+      `<rect x="30" y="124" width="58" height="8" rx="3" fill="#11161a"/>` +
+      `<rect x="25" y="138" width="68" height="72" rx="8" fill="#171c21" stroke="#414d58" stroke-width="1.5"/>` +
+      `<path d="M39 146V202M59 146V202M79 146V202" stroke="#2a333b" stroke-width="2"/>` +
+      `<rect x="24" y="10" width="16" height="6" rx="3" fill="#f0e6c0"/><rect x="78" y="10" width="16" height="6" rx="3" fill="#f0e6c0"/>` +
+      `</svg>`;
+    const cells = items
+      .map((it, i) =>
+        `<div class="vt ${i % 2 ? "r" : "l"}" style="--tc:${cols[i]};grid-row:${i < 2 ? 1 : 2}"${this._regAction(withFallbackEntity(it.tap, it.entity), it.hold)}>` +
+        `<span>${esc(it.name || "")}</span><b class="num">${esc(it.state_t ? this._tv(it.state_t) : "")}</b></div>`)
+      .join("");
+    return this._sectionHeader(sec) + `<div class="veh">${svg}${cells}</div>`;
   }
 
   _renderChipsSection(sec) {
@@ -1835,7 +1912,7 @@ class HomeCard extends HTMLElement {
     }
 
     const series = Array.isArray(sec.series) ? sec.series : [];
-    const seriesPts = entry.seriesPts || [];
+    const seriesPts = sec.smooth ? (entry.seriesPts || []).map((p) => smoothPts(p, entry.t0, entry.t1)) : entry.seriesPts || [];
     const unit = typeof sec.unit === "string" ? sec.unit : "";
     const hours = entry.hours || 24;
     const t0 = entry.t0;
@@ -1885,7 +1962,8 @@ class HomeCard extends HTMLElement {
     }
 
     // Draw at the section's real pixel width so axis text stays the same size on a phone and a tablet.
-    const hostEl = this._sectionHosts && this._sectionHosts[idx];
+    const host = this._sectionHosts && this._sectionHosts[idx];
+    const hostEl = host && (host.el || host);
     const hostW = hostEl && hostEl.clientWidth ? hostEl.clientWidth - 34 : 0;
     const W = Math.max(260, Math.min(1200, hostW || 600));
     const H = 180;
@@ -1949,7 +2027,7 @@ class HomeCard extends HTMLElement {
           const xk = fmtC(mapX(pts[k][0]));
           const yPrev = fmtC(mapY(pts[k - 1][1]));
           const yk = fmtC(mapY(pts[k][1]));
-          d += ` L ${xk} ${yPrev} L ${xk} ${yk}`;
+          d += sec.smooth ? ` L ${xk} ${yk}` : ` L ${xk} ${yPrev} L ${xk} ${yk}`;
         }
         const last = pts[pts.length - 1];
         if (last[0] < t1 || pts.length === 1) {
@@ -1970,7 +2048,8 @@ class HomeCard extends HTMLElement {
       `<div class="chart-leg">` +
       seriesMeta
         .map((sm) => {
-          const latest = sm.pts.length ? sm.pts[sm.pts.length - 1][1] : NaN;
+          const raw = (entry.seriesPts || [])[seriesMeta.indexOf(sm)] || [];
+          const latest = raw.length ? raw[raw.length - 1][1] : NaN;
           return (
             `<span class="chart-leg-item">` +
             `<span class="dot" style="--c:${sm.color}"></span>` +
@@ -2025,7 +2104,7 @@ class HomeCard extends HTMLElement {
     const slotW = plotW / days;
     const gap = Math.max(2, Math.min(8, slotW * 0.24));
     const barW = Math.max(2, slotW - gap);
-    const showVal = barW >= 26;
+    const showVal = slotW >= 21;
     const yMax = Math.max(1, maxVal);
     const fmtC = (n) => Number(n.toFixed(1));
 
@@ -2050,11 +2129,11 @@ class HomeCard extends HTMLElement {
         const h = Math.max(2, (v / yMax) * plotH);
         const y = baseY - h;
         const r = fmtC(Math.min(4, barW / 2, h / 2));
-        const opAttr = isToday ? "" : ` fill-opacity="0.55"`;
+        const opAttr = isToday ? "" : ` fill-opacity="0.8"`;
         barsHtml.push(
           `<rect class="daybar-bar${isToday ? " daybar-today" : ""}" data-day="${i}" x="${fmtC(x)}" y="${fmtC(y)}" width="${fmtC(barW)}" height="${fmtC(h)}" rx="${r}" ry="${r}" fill="${barColor}"${opAttr}/>`
         );
-        if (showVal) {
+        if (showVal && v >= 0.05) {
           valsHtml.push(
             `<text class="daybar-val" x="${fmtC(cx)}" y="${fmtC(y - 5)}" text-anchor="middle">${esc(fmtChartVal(v, ""))}</text>`
           );
@@ -2140,6 +2219,8 @@ class HomeCard extends HTMLElement {
         else if (sec.type === "weather") html = this._renderWeather(sec);
         else if (sec.type === "animals") html = this._renderAnimals(sec);
         else if (sec.type === "rows") html = this._renderRows(sec);
+        else if (sec.type === "stats") html = this._renderStats(sec);
+        else if (sec.type === "vehicle") html = this._renderVehicle(sec);
         else if (sec.type === "chips") html = this._renderChipsSection(sec);
         else if (sec.type === "chart") html = this._renderChart(sec, i);
         else if (sec.type === "daybars") html = this._renderDaybars(sec, i);
@@ -2371,7 +2452,11 @@ h2 .more {
 /* truck */
 .trow { display: flex; align-items: baseline; gap: 10px; }
 .trow b { font-size: 30px; font-weight: 800; letter-spacing: -.02em; }
-.trow span { font-size: 14px; color: var(--muted); font-weight: 600; }
+/* the dot sits in each part's left padding and is clipped at the start of a line, so a wrap never leaves one dangling */
+.segs { overflow: hidden; min-width: 0; font-size: 14px; color: var(--muted); font-weight: 600; }
+.segs > div { display: flex; flex-wrap: wrap; margin-left: -16px; }
+.segs span { position: relative; padding-left: 16px; }
+.segs span::before { content: "·"; position: absolute; left: 6px; }
 .track { height: 7px; border-radius: 999px; background: #242c33; overflow: hidden; }
 .fill { height: 100%; border-radius: 999px; background: var(--good); }
 .btns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
@@ -2519,6 +2604,29 @@ h2 .more {
   overflow-wrap: anywhere;
 }
 .photo-img.photo-ph { aspect-ratio: 16/5; }
+.photo.feature { grid-column: 1 / -1; }
+.photo.feature .photo-title { font-size: 16px; }
+.photo.feature .photo-cap { font-size: 15px; }
+.photo.feature .photo-body { gap: 6px; }
+@media (min-width: 720px) {
+  .photo.feature { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 18px; align-items: center; }
+}
+/* big numbers */
+.stats { display: grid; grid-template-columns: repeat(var(--ns, 2), minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 720px) { .c12 .stats { grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); } }
+.stat { min-width: 0; padding: 10px 11px; border-radius: 14px; border: 1px solid var(--line); background: #13171a; display: flex; flex-direction: column; gap: 3px; }
+.stat b { font-size: 17px; font-weight: 800; letter-spacing: -.02em; }
+.stat.lead b { font-size: 21px; }
+.stat span { font-size: 12px; font-weight: 600; color: var(--muted); }
+.stat i { font-style: normal; font-size: 12px; font-weight: 600; color: var(--muted); }
+/* truck from above */
+.veh { display: grid; grid-template-columns: minmax(0, 1fr) 118px minmax(0, 1fr); gap: 10px; align-items: center; max-width: 480px; width: 100%; margin: 0 auto; }
+.veh svg { width: 118px; height: auto; display: block; grid-row: 1 / span 2; grid-column: 2; }
+.vt { display: flex; flex-direction: column; gap: 2px; padding: 10px; border-radius: 14px; border: 1px solid var(--line); background: #13171a; min-width: 0; border-top: 3px solid var(--tc); }
+.vt b { font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
+.vt span { font-size: 12px; font-weight: 600; color: var(--muted); }
+.vt.r { grid-column: 3; text-align: right; }
+.vt.l { grid-column: 1; }
 /* embedded card */
 .embed-head[hidden] { display: none; }
 .embed {

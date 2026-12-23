@@ -316,6 +316,11 @@ class AgendaCard extends HTMLElement {
   }
 
   _onClick(e) {
+    const jump = e.target && e.target.closest ? e.target.closest("[data-jump]") : null;
+    if (jump) {
+      this._jumpTo(jump.dataset.jump);
+      return;
+    }
     const chip = e.target && e.target.closest ? e.target.closest("[data-cal]") : null;
     if (chip) {
       this._toggleCalendar(Number(chip.dataset.cal));
@@ -329,6 +334,12 @@ class AgendaCard extends HTMLElement {
 
   _onKeyDown(e) {
     if (e.key !== "Enter" && e.key !== " ") return;
+    const jump = e.target && e.target.closest ? e.target.closest("[data-jump]") : null;
+    if (jump) {
+      e.preventDefault();
+      this._jumpTo(jump.dataset.jump);
+      return;
+    }
     const chip = e.target && e.target.closest ? e.target.closest("[data-cal]") : null;
     if (chip) {
       e.preventDefault();
@@ -488,8 +499,44 @@ class AgendaCard extends HTMLElement {
       );
     }
 
+    // The same event on two calendars (a payday on House and Personal) is one row.
+    for (const b of dayBuckets) {
+      for (const k of ["allDay", "timed"]) {
+        const seen = new Map();
+        b[k] = b[k].filter((ev) => {
+          const id = `${ev.when}|${ev.title.trim().toLowerCase()}`;
+          const first = seen.get(id);
+          if (!first) { seen.set(id, ev); return true; }
+          if (!first.loc) first.loc = ev.loc;
+          if (!first.desc) first.desc = ev.desc;
+          if (!first.tag) first.tag = ev.tag;
+          return false;
+        });
+      }
+    }
+
     long.sort((a, z) => a.startIdx - z.startIdx || a.endIdx - z.endIdx || a.title.localeCompare(z.title));
     return { today, calCounts, dayBuckets, ongoing: mergeOngoing(long) };
+  }
+
+  // Two weeks at a glance; tapping a day with something on it scrolls to that day's card.
+  _renderStrip(today, dayBuckets) {
+    if (!this._hasLoaded || this._allFailed) return "";
+    const cells = [];
+    for (let d = 0; d < Math.min(14, dayBuckets.length); d++) {
+      const dt = new Date(today.getFullYear(), today.getMonth(), today.getDate() + d);
+      const rows = [...dayBuckets[d].allDay, ...dayBuckets[d].timed];
+      const dots = rows.slice(0, 3).map((ev) => `<i style="background:${ev.color}"></i>`).join("");
+      const label = `${DAYS_FULL[dt.getDay()]}, ${MONTHS_SHORT[dt.getMonth()]} ${dt.getDate()}, ${rows.length} ${rows.length === 1 ? "Event" : "Events"}`;
+      const act = rows.length ? ` data-jump="${d}" role="button" tabindex="0"` : "";
+      cells.push(`<div class="sd${d === 0 ? " now" : ""}${rows.length ? " has" : ""}"${act} aria-label="${esc(label)}"><span>${DAYS_FULL[dt.getDay()].slice(0, 3)}</span><b class="num">${dt.getDate()}</b><em>${dots}</em></div>`);
+    }
+    return `<div class="strip">${cells.join("")}</div>`;
+  }
+
+  _jumpTo(d) {
+    const el = this.shadowRoot.querySelector(`[data-day-idx="${Number(d)}"]`);
+    if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   _renderRow(ev) {
@@ -544,6 +591,7 @@ class AgendaCard extends HTMLElement {
       `<div class="eyebrow">${esc(this._title)}</div>` +
       `<div class="big">${esc(bigDate)}</div>` +
       `<div class="meta">${chipsHtml}</div>` +
+      this._renderStrip(today, dayBuckets) +
       `</section>`;
 
     let bodyHtml = "";
@@ -580,7 +628,7 @@ class AgendaCard extends HTMLElement {
           : `<div class="li muted"><span class="what">Nothing Scheduled</span></div>`;
 
         cards.push(
-          `<section class="card day">` +
+          `<section class="card day" data-day-idx="${d}">` +
           `<h2>${esc(heading)}<span class="more">${esc(more)}</span></h2>` +
           `<div class="rows">${contentHtml}</div>` +
           `</section>`
@@ -703,6 +751,17 @@ h2 .more {
   background: var(--c, var(--info));
   flex: none;
 }
+/* two-week strip */
+.strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.sd { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 0 6px; border-radius: 12px; border: 1px solid transparent; color: var(--muted); }
+.sd span { font-size: 11px; font-weight: 700; }
+.sd b { font-size: 16px; font-weight: 700; }
+.sd em { display: flex; gap: 3px; height: 6px; }
+.sd i { width: 6px; height: 6px; border-radius: 50%; }
+.sd.has { background: #12161a; border-color: var(--line); cursor: pointer; }
+.sd.has b, .sd.now b { color: var(--text); }
+.sd.now { border-color: var(--info); }
+@media (min-width: 720px) { .strip { grid-template-columns: repeat(14, minmax(0, 1fr)); } }
 /* days grid */
 .days {
   display: grid;

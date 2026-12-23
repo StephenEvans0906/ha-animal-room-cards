@@ -120,6 +120,19 @@ const PERSON_RE = /\b(m[ae]n|wom[ae]n|person|people|driver|kids?|child(ren)?|boy
 const EMPTY_RE = /^(an? )?empty\b|\b(nobody|no one|no-one)\b|\b(corrupt\w*|garbled|unreadable)\b|no visible subject/i;
 const isEmptyVisit = (v) => v.m <= 2 && EMPTY_RE.test(v.desc) && !PERSON_RE.test(v.desc);
 
+// What the picture showed, from the camera's own description. Anything unclear stays in "Other", never hidden.
+const DELIVERY_RE = /\b(deliver\w*|courier|mail ?(man|woman|carrier|truck)|postal|amazon|ups|fedex|usps|dhl|package)\b/i;
+const ANIMAL_RE = /\b(cats?|kitty|kitten|dogs?|puppy|birds?|coyotes?|rabbits?|javelinas?|raccoons?|animals?)\b/i;
+const kindOf = (v) =>
+  DELIVERY_RE.test(v.desc) ? "delivery" : PERSON_RE.test(v.desc) ? "people" : ANIMAL_RE.test(v.desc) ? "animals" : "other";
+const KINDS = [
+  { key: "all", label: "All" },
+  { key: "people", label: "People" },
+  { key: "delivery", label: "Deliveries" },
+  { key: "animals", label: "Animals" },
+  { key: "other", label: "Other" },
+];
+
 const parseVisits = (res) => {
   const items = res && Array.isArray(res.items) ? res.items : [];
   const out = [];
@@ -248,6 +261,13 @@ class CameraVisitsCard extends HTMLElement {
       if (!t || typeof t.closest !== "function") return;
       if (t.classList.contains("modal-bg") || t.closest("[data-close]")) {
         this._closeModal();
+        return;
+      }
+      const kindBtn = t.closest("[data-kind]");
+      if (kindBtn) {
+        this._kind = kindBtn.getAttribute("data-kind");
+        this._visibleCount = this._max;
+        this._render();
         return;
       }
       if (t.closest("[data-show-empty]")) {
@@ -580,7 +600,7 @@ class CameraVisitsCard extends HTMLElement {
       this.shadowRoot.innerHTML =
         `<style>${STYLE}</style>` +
         `<div class="wrap">` +
-        `<div class="head"><h1 class="title">Visitors</h1></div>` +
+        `<div class="head${this._config.embedded === true ? " flat" : ""}"><h1 class="title">Visitors</h1></div>` +
         `<div class="empty"><div class="empty-title">Loading…</div></div>` +
         `</div>`;
       return;
@@ -590,7 +610,7 @@ class CameraVisitsCard extends HTMLElement {
       this.shadowRoot.innerHTML =
         `<style>${STYLE}</style>` +
         `<div class="wrap">` +
-        `<div class="head"><h1 class="title">Visitors</h1></div>` +
+        `<div class="head${this._config.embedded === true ? " flat" : ""}"><h1 class="title">Visitors</h1></div>` +
         `<div class="empty"><div class="empty-title">Couldn't Load Visitors</div></div>` +
         `</div>`;
       return;
@@ -625,7 +645,7 @@ class CameraVisitsCard extends HTMLElement {
       this.shadowRoot.innerHTML =
         `<style>${STYLE}</style>` +
         `<div class="wrap">` +
-        `<div class="head">` +
+        `<div class="head${this._config.embedded === true ? " flat" : ""}">` +
         `<h1 class="title">Visitors</h1>` +
         `<div class="stats num">${esc(statsLine)}</div>` +
         `</div>` +
@@ -640,7 +660,17 @@ class CameraVisitsCard extends HTMLElement {
       return;
     }
 
-    const shown = visits.slice(0, this._visibleCount);
+    const counts = { all: visits.length };
+    for (const v of visits) counts[kindOf(v)] = (counts[kindOf(v)] || 0) + 1;
+    const kind = this._kind && counts[this._kind] ? this._kind : "all";
+    const kindVisits = kind === "all" ? visits : visits.filter((v) => kindOf(v) === kind);
+    const chipsHtml =
+      `<div class="kinds">` +
+      KINDS.filter((k) => counts[k.key])
+        .map((k) => `<button type="button" class="kind${k.key === kind ? " on" : ""}" data-kind="${k.key}" aria-pressed="${k.key === kind}">${k.label} <span class="num">${counts[k.key]}</span></button>`)
+        .join("") +
+      `</div>`;
+    const shown = kindVisits.slice(0, this._visibleCount);
     const groups = [];
     const byDay = new Map();
     for (const v of shown) {
@@ -665,18 +695,19 @@ class CameraVisitsCard extends HTMLElement {
       .join("");
 
     const moreHtml =
-      visits.length > this._visibleCount
+      kindVisits.length > this._visibleCount
         ? `<button type="button" class="more-btn" data-show-more>Show More</button>`
         : "";
 
     this.shadowRoot.innerHTML =
       `<style>${STYLE}</style>` +
       `<div class="wrap">` +
-      `<div class="head">` +
+      `<div class="head${this._config.embedded === true ? " flat" : ""}">` +
       `<h1 class="title">Visitors</h1>` +
       `<div class="stats num">${esc(statsLine)}</div>` +
       `</div>` +
       bannerHtml +
+      chipsHtml +
       groupsHtml +
       moreHtml +
       emptyHtml +
@@ -743,6 +774,7 @@ const STYLE = `
   color: var(--muted);
 }
 
+.head.flat { padding: 0 2px; border: 0; background: none; }
 /* happening now banner */
 .banner {
   display: flex;
@@ -836,8 +868,8 @@ const STYLE = `
   margin: 0;
   font-size: 13px;
   font-weight: 700;
-  font-variant: small-caps;
-  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
   color: var(--muted);
 }
 
@@ -868,8 +900,8 @@ const STYLE = `
   outline-offset: -2px;
 }
 .thumb {
-  width: 72px;
-  height: 54px;
+  width: 132px;
+  height: 99px;
   aspect-ratio: 4 / 3;
   flex: none;
   border-radius: 10px;
@@ -935,9 +967,27 @@ const STYLE = `
   line-height: 1.35;
   overflow-wrap: anywhere;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+.kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+.kind {
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.kind.on { color: var(--text); background: var(--surface-alt); border-color: color-mix(in srgb, var(--muted) 45%, var(--line)); }
+@media (min-width: 720px) {
+  .v-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; background: none; border: 0; border-radius: 0; }
+  .v-row, .v-row:last-child { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+  .thumb { width: 168px; height: 126px; }
 }
 
 .more-btn {

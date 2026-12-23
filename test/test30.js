@@ -332,7 +332,7 @@ function makeConn() {
 
       // Earlier non-zero day (day 7 = Dec 7) uses purple at 55% opacity
       assert.strictEqual(bars[7].getAttribute("fill"), "var(--purple)", "earlier bar uses configured purple");
-      assert.strictEqual(bars[7].getAttribute("fill-opacity"), "0.55", "earlier bar is at 55% opacity");
+      assert.strictEqual(bars[7].getAttribute("fill-opacity"), "0.8", "earlier bar is at 80% opacity");
 
       // Today's bar (day 13 = Dec 13) uses full purple (no 0.55 opacity)
       assert.strictEqual(bars[13].getAttribute("fill"), "var(--purple)", "today bar uses configured purple");

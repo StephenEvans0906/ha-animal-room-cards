@@ -527,6 +527,10 @@ const isTimePast = (timeStr, now = new Date()) => {
   return targetMin < nowMin;
 };
 
+// Amounts and dates stand out in a line of text.
+const EMPH_RE = /\$\d[\d,]*(?:\.\d{2})?|\b(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) )?(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}\b/g;
+const emph = (text) => esc(text).replace(EMPH_RE, "<strong>$&</strong>");
+
 const deriveAnimalStats = (liveHandling, animalsSec, enclosuresSec, liveReptiles = null) => {
   const handlingStats = liveHandling && Array.isArray(liveHandling.stats) ? liveHandling.stats : [];
   const otherExplicit = [
@@ -1310,7 +1314,23 @@ class MorningBriefCard extends HTMLElement {
     }
   }
 
+  // Same source as the Home page (its allowance for small misses included), so the two pages can't disagree.
+  _roomStatus() {
+    const st = this._hass && this._hass.states && this._hass.states[this._config && this._config.animal_status];
+    const a = st && st.attributes;
+    const total = a ? Number(a.habitats) : 0;
+    const off = a ? Number(a.habitat_issues) : NaN;
+    if (!(total > 0) || !Number.isFinite(off)) return null;
+    const offTargetLines = (Array.isArray(a.problems) ? a.problems : [])
+      .map((p) => String(p).split("|").map((x) => x.trim()))
+      .filter((p) => p[0])
+      .map((p) => ({ text: p[1] ? `${p[0]}: ${p[1]}` : p[0], flag: p[0] === "Slightly Off" ? "" : "warn" }));
+    return { onTarget: total - off, total, statValue: `${total - off}/${total}`, offTargetLines };
+  }
+
   _getLiveReptiles() {
+    const room = this._roomStatus();
+    if (room) return room;
     const arc = window.ARC;
     if (!this._hass || !this._reptileItems || !this._reptileItems.length || !arc || typeof arc.readSensor !== "function") {
       return null;
@@ -1641,9 +1661,9 @@ class MorningBriefCard extends HTMLElement {
     const cls = this._lineClasses(info, opts.extraClass || "");
 
     if (opts.purchaseMode) {
-      return `<div class="${cls}" data-line-id="${esc(info.id)}" data-line-key="${esc(info.key)}"><div class="purchase-main"><span class="ltext">${esc(displayText)}</span>${chipHtml}${actionsHtml}</div>${pickerHtml}</div>`;
+      return `<div class="${cls}" data-line-id="${esc(info.id)}" data-line-key="${esc(info.key)}"><div class="purchase-main"><span class="ltext">${emph(displayText)}</span>${chipHtml}${actionsHtml}</div>${pickerHtml}</div>`;
     }
-    return `<div class="${cls}" data-line-id="${esc(info.id)}" data-line-key="${esc(info.key)}"><div class="lrow">${prefixHtml}<span class="ltext">${esc(displayText)}</span>${suffixChips}${chipHtml}</div>${actionsHtml}${pickerHtml}</div>`;
+    return `<div class="${cls}" data-line-id="${esc(info.id)}" data-line-key="${esc(info.key)}"><div class="lrow">${prefixHtml}<span class="ltext">${emph(displayText)}</span>${suffixChips}${chipHtml}</div>${actionsHtml}${pickerHtml}</div>`;
   }
 
   _selectVisibleIndices(items, tileId) {
@@ -2447,7 +2467,7 @@ class MorningBriefCard extends HTMLElement {
     if (animalGroups.length || animalStats.length || (liveReptiles && liveReptiles.offTargetLines.length)) {
       const tileId = "animals";
       const liveRowsHtml = liveReptiles && liveReptiles.offTargetLines.length
-        ? `<div class="lines">${liveReptiles.offTargetLines.map((l) => `<div class="line warn"><div class="lrow"><span class="ltext">${esc(l.text)}</span></div></div>`).join("")}</div>`
+        ? `<div class="lines">${liveReptiles.offTargetLines.map((l) => `<div class="line${l.flag ? " warn" : ""}"><div class="lrow"><span class="ltext">${esc(l.text)}</span></div></div>`).join("")}</div>`
         : "";
       const flat = [];
       for (const g of animalGroups) {
@@ -3680,6 +3700,7 @@ ha-card {
   flex-wrap: wrap;
   min-width: 0;
 }
+.ltext strong { font-weight: 800; }
 .ltext {
   flex: 1 1 auto;
   min-width: 0;

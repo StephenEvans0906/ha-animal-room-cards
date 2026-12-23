@@ -618,7 +618,7 @@ class BudgetCard extends HTMLElement {
       `<div class="amt num"><b>${esc(fmtMoney(c.left))}</b><span>${c.over ? "Over" : "Left"}</span></div>` +
       `<span class="chev" aria-hidden="true">›</span>` +
       `</div>` +
-      `<div class="track"><div class="fill" style="width:${width}%"></div></div>` +
+      `<div class="track"><div class="fill" style="width:${width}%${c.over ? `;background:linear-gradient(90deg, color-mix(in srgb, var(--bad) 38%, transparent) ${(10000 / c.pct).toFixed(1)}%, var(--bad) ${(10000 / c.pct).toFixed(1)}%)` : ""}"></div></div>` +
       `<div class="foot num"><span>${esc(fmtMoney(c.spent))} spent</span><span>of ${esc(fmtMoney(c.cap))}</span></div>` +
       `</div>`
     );
@@ -1108,6 +1108,17 @@ const STYLE = `
   color: var(--bad);
 }
 
+@media (max-width: 560px) {
+  .hero { flex-wrap: nowrap; gap: 16px; padding: 20px 16px; }
+  .ring { width: 104px; height: 104px; }
+  .ring .pct b { font-size: 25px; }
+  .ring .pct span { font-size: 10px; }
+  .hero-main { flex: 1 1 0; }
+  .big { font-size: 38px; }
+  .big-unit { font-size: 17px; }
+  .meta { gap: 6px; }
+}
+
 /* groups */
 .group {
   display: flex;
@@ -1149,7 +1160,7 @@ const STYLE = `
 }
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   gap: 12px;
 }
 

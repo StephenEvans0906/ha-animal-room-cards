@@ -259,8 +259,14 @@ class HallLogCard extends HTMLElement {
       body = `<div class="empty">${catchMode ? "No Catches Yet" : "No Hall Log Shots Yet"}</div>`;
     } else {
       const shown = shots.filter((s) => this._filter === "all" || s.kind === this._filter);
+      if (this._config.embedded === true && (shown.length % 2 || shown.length % 4 === 1)) {
+        // The large first spot goes to the best shot; the rest stay newest first.
+        const top = shown.reduce((a, s) => ((s.score ?? -1) > (a.score ?? -1) ? s : a), shown[0]);
+        shown.splice(shown.indexOf(top), 1);
+        shown.unshift(top);
+      }
       body = shown.length
-        ? `<div class="grid">${shown
+        ? `<div class="grid${this._config.embedded === true ? `${shown.length % 2 ? " odd" : ""}${shown.length % 4 === 1 ? " lead4" : ""}` : ""}">${shown
             .map(
               (s) =>
                 `<div class="tile" role="button" tabindex="0" data-open="${s.idx}">` +
@@ -271,12 +277,13 @@ class HallLogCard extends HTMLElement {
             .join("")}</div>`
         : `<div class="empty">${catchMode ? "No Catches Yet" : "No Hall Log Shots Yet"}</div>`;
     }
+    const embedded = this._config.embedded === true;
     const chips = catchMode ? "" : FILTERS.map(
       (f) =>
         `<button type="button" class="chip${this._filter === f.key ? " on" : ""}" data-filter="${f.key}">${esc(f.label)}</button>`
     ).join("");
     const head =
-      `<div class="head"><div class="title">${esc(title)}</div>` +
+      `<div class="head${embedded ? " flat" : ""}"><div class="title">${esc(title)}</div>` +
       `<div class="sub num">${catchMode ? `${shots.length} ${shots.length === 1 ? "Catch" : "Catches"}` : `${fame} Fame · ${shame} Shame`}</div></div>`;
     let overlay = "";
     const o = this._openIdx !== null ? shots[this._openIdx] : null;
@@ -349,6 +356,12 @@ const STYLE = `
 .chip:focus-visible, .tile:focus-visible { outline: 2px solid var(--muted); }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 @media (min-width: 800px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* embedded: the page's own small heading, and a large first photo when that fills the grid evenly */
+.head.flat { flex-direction: row; align-items: baseline; justify-content: space-between; padding: 0; border: 0; background: none; }
+.head.flat .title { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.head.flat .sub { font-size: 12px; font-weight: 700; }
+@media (max-width: 799px) { .grid.odd .tile:first-child { grid-column: 1 / -1; } }
+@media (min-width: 800px) { .grid.lead4 .tile:first-child { grid-column: span 2; grid-row: span 2; } .grid.lead4 .tile:first-child .thumb { flex: 1; } }
 .tile {
   display: flex;
   flex-direction: column;

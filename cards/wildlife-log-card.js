@@ -560,7 +560,7 @@ class WildlifeLogCard extends HTMLElement {
     const earliestT = sightings[sightings.length - 1].t;
     const statsLine =
       `${plural(sightings.length, "Sighting", "Sightings")} · ` +
-      `${speciesList.length} Species · ` +
+      (this._config && this._config.embedded === true && speciesList.length < 2 ? "" : `${speciesList.length} Species · `) +
       `Since ${formatMonDay(earliestT)}`;
 
     const maxSpCount = speciesList[0].count || 1;
@@ -622,18 +622,20 @@ class WildlifeLogCard extends HTMLElement {
         ? `<button type="button" class="more-btn" data-show-more>Show More</button>`
         : "";
 
+    const embedded = this._config && this._config.embedded === true;
+    const oneKind = embedded && speciesList.length < 2; // one species: the sighting row already says it all
     const html =
-      `<div class="head">` +
+      `<div class="head${embedded ? " flat" : ""}">` +
       `<h1 class="title">Wildlife Log</h1>` +
       `<div class="stats num">${esc(statsLine)}</div>` +
       `</div>` +
-      `<section class="group" data-group="species">` +
+      (oneKind ? "" : `<section class="group" data-group="species">` +
       `<div class="ghead"><h2>By Species</h2></div>` +
       `<div class="sp-list">${speciesHtml}</div>` +
-      `</section>` +
+      `</section>`) +
       todHtml +
       `<section class="group" data-group="recent">` +
-      `<div class="ghead"><h2>Recent Sightings</h2></div>` +
+      (oneKind ? "" : `<div class="ghead"><h2>Recent Sightings</h2></div>`) +
       `<div class="s-list">${recentRowsHtml}</div>` +
       moreHtml +
       `</section>`;
@@ -1132,6 +1134,9 @@ const STYLE = `
   border-color: color-mix(in srgb, var(--bad) 55%, var(--line));
   color: var(--bad);
 }
+.head.flat { flex-direction: row; align-items: baseline; justify-content: space-between; padding: 0; border: 0; background: none; }
+.head.flat .title { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.head.flat .stats { font-size: 12px; font-weight: 700; }
 `;
 
 if (!customElements.get("wildlife-log-card")) customElements.define("wildlife-log-card", WildlifeLogCard);
