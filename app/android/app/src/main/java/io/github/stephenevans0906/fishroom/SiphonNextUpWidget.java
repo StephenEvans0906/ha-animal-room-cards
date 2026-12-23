@@ -167,7 +167,7 @@ public class SiphonNextUpWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.n_tank, WidgetKit.pick(ctx, ts, room, false, f.tank, f.tankShort, f.task ? initials(f.tankShort) : f.tankShort));
         v.setTextViewTextSize(R.id.n_tank, TypedValue.COMPLEX_UNIT_SP, ts);
         // Free with a task showing: no room for a footer, so a tap opens the Siphon Pro sheet
-        PendingIntent tap = f.tap != null ? f.tap : !f.pro && f.task ? WidgetKit.openPro(ctx) : WidgetKit.openApp(ctx);
+        PendingIntent tap = f.tap != null ? f.tap : !f.pro && f.task ? WidgetKit.openPro(ctx) : WidgetKit.openToday(ctx);
         v.setOnClickPendingIntent(android.R.id.background, tap);
         return v;
     }
@@ -208,7 +208,7 @@ public class SiphonNextUpWidget extends AppWidgetProvider {
             }
         }
         if (hasPill) v.setOnClickPendingIntent(R.id.n_pro, WidgetKit.openPro(ctx)); // Siphon Free: ticking off comes with Siphon Pro
-        v.setOnClickPendingIntent(android.R.id.background, f.tap != null ? f.tap : WidgetKit.openApp(ctx));
+        v.setOnClickPendingIntent(android.R.id.background, f.tap != null ? f.tap : WidgetKit.openToday(ctx));
         return v;
     }
 

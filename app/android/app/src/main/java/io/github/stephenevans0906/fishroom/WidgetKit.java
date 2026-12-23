@@ -165,6 +165,12 @@ final class WidgetKit {
         return PendingIntent.getActivity(ctx, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
+    /** The Today and Next Up widgets: Siphon opens on its Today tab (a plain launch opens on Tanks). */
+    static PendingIntent openToday(Context ctx) {
+        Intent t = new Intent(ctx, WidgetTapActivity.class).putExtra("today", true).setData(Uri.parse("siphon-widget://today"));
+        return PendingIntent.getActivity(ctx, 4, t, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
     /** The Free footer: Siphon opens on the Siphon Pro sheet. */
     static PendingIntent openPro(Context ctx) {
         Intent up = new Intent(ctx, WidgetTapActivity.class).putExtra("pro", true);

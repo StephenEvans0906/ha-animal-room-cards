@@ -1,7 +1,8 @@
 name: emulator
 # The real APK on an Android emulator, end to end (scripts/emulator/device_check.py; TESTING.md "What the emulator
 # proves"): update over the previous build, a new user's first tank and water change, restoring a backup through
-# Android's file picker, and the home screen widget (rows draw, tap twice to log, Siphon logs it). Screenshots, the
+# Android's file picker, the home screen widget (rows draw, tap twice to log, Siphon logs it), and the bottom bar with
+# Android Back walking back one step at a time (Water tab, Log sheet, tank page, Today, More, Tanks, leave). Screenshots, the
 # Android log and the store screenshot of the widget (framed by scripts/store-shots.js) are kept as artifacts.
 on:
   workflow_run:

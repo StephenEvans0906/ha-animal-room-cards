@@ -26,7 +26,8 @@ const seed = JSON.parse(seedText);
     await h.wait(800);
     if (await page.isVisible("text=Skip")) await page.click("text=Skip"); // Quick Tips, as on the emulator
     await h.wait(300);
-    await page.click("#dataopen"); await h.wait(300);
+    // (Redesign B: Phone Data is More → Backup & Restore)
+    await page.click("#nav_more"); await h.wait(300); await page.click('[data-more="backup"]'); await h.wait(300);
     assert.ok(await page.isVisible("text=Restore A Backup"));
     await page.click("#pasteopen"); await page.fill("#pastetext", seedText); await page.click("#pastego"); await h.wait(300);
     assert.ok(await page.isVisible("text=Backup Found"));
@@ -37,8 +38,7 @@ const seed = JSON.parse(seedText);
     assert.ok(msg.includes(`✅ Imported ${seed.lists.tanks.length} tanks, ${seed.lists.log.length} log entries`), msg);
     // On This Phone: the numbers device_check.py reads (number, then its label)
     for (const [id, n] of [["c_tanks", seed.lists.tanks.length], ["c_log", seed.lists.log.length], ["c_sup", 0]]) assert.strictEqual(await page.textContent("#" + id), String(n), id);
-    assert.strictEqual(await page.textContent("#back"), "🐟 Open Siphon");
-    await page.click("#back"); await h.wait(500);
+    await page.click("#nav_tanks"); await h.wait(500);
     const tiles = await h.R("[data-open]").allTextContents();
     for (const nm of seed.lists.tanks.map((t) => t.summary)) assert.ok(tiles.some((t) => t.includes(nm)), "no tile for " + nm);
     assert.ok(!tiles.some((t) => t.includes("Living Room Tank")), "Replace Everything kept the old tank");

@@ -1,4 +1,4 @@
-// Direction B: a real app structure. Bottom navigation (Today / Tanks / Money / More), every tank is a full-screen
+// Direction B: a real app structure. Bottom navigation (Tanks / Today / Money / More), every tank is a full-screen
 // page with tabs, one Log button for every quick log, and all settings in More. Same deep-water colors.
 const C = require("./common.js");
 const { ico, img, T, TANKS, TODAY } = C;
@@ -60,8 +60,9 @@ body{background:var(--bg);color:var(--tx)}
 .set .tx{flex:1}.set .t{font-size:15px;font-weight:500}.set .s{font-size:12.5px;color:var(--mu);margin-top:2px}
 .pro{font-size:11px;font-weight:700;color:#3a2a00;background:var(--warn);padding:2px 7px;border-radius:6px}
 `;
-const NAV = ["today:Today", "tank:Tanks", "wallet:Money", "menu:More"];
-const nav = (on) => `<div class="nav">${NAV.map((s, i) => { const [ic, l] = s.split(":"); return `<div class="ni ${i === on ? "on" : ""}"><div class="pill">${ico(ic)}${i === 0 && on !== 0 ? '<span class="bdg">6</span>' : ""}</div>${l}</div>`; }).join("")}</div>`;
+const NAV = ["tank:Tanks", "today:Today", "wallet:Money", "menu:More"]; // (Tanks first: Stephen, 2026-12-23)
+const OLDNAV = ["Today", "Tanks", "Money", "More"]; // (screens still pass the tab by its first-draft position)
+const nav = (on) => `<div class="nav">${NAV.map((s, i) => { const [ic, l] = s.split(":"); return `<div class="ni ${l === OLDNAV[on] ? "on" : ""}"><div class="pill">${ico(ic)}${l === "Today" && OLDNAV[on] !== "Today" ? '<span class="bdg">6</span>' : ""}</div>${l}</div>`; }).join("")}</div>`;
 const shell = (inner, on, { fab = false, sb } = {}) => C.page(css, `<div class="phone">${C.statusBar(sb)}<div class="body">${inner}${fab ? `<div class="fab">${ico("plus")}Log</div>` : ""}</div>${on >= 0 ? nav(on) : ""}${C.gestureBar("rgba(232,238,240,.85)", on >= 0 ? "#0f2128" : "transparent")}</div>`);
 const task = (x) => `<div class="task ${x.done ? "done" : ""}"><div class="ti">${ico(x.k, 20)}</div><div class="tx"><div class="t">${x.t}</div><div class="s">${x.tank} · ${x.s}${x.late ? ` · <b>${x.late}d Overdue</b>` : ""}</div></div><div class="ck ${x.done ? "on" : ""}">${x.done ? ico("check", 16) : ""}</div></div>`;
 const screens = [];

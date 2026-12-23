@@ -10,7 +10,7 @@ const ROOT = path.join(__dirname, "..");
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
 
 const py = read("scripts/emulator/device_check.py");
-const appText = read("app/www/index.html") + read("app/www/app.js") + read("cards/animal-room-cards.js") + read("app/www/fishlogic.js");
+const appText = read("app/www/index.html") + read("app/www/app.js") + read("cards/animal-room-cards.js") + read("app/www/fishlogic.js") + read("cards/applayout.js"); // (applayout.js: the app's bottom bar screens, Redesign B)
 const javaDir = "app/android/app/src/main/java/io/github/stephenevans0906/fishroom";
 const widgetText = fs.readdirSync(path.join(ROOT, javaDir)).map((f) => read(`${javaDir}/${f}`)).join("\n") + read("app/android/app/src/main/res/layout/widget_siphon.xml");
 

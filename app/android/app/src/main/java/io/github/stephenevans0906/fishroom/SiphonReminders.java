@@ -180,7 +180,8 @@ public class SiphonReminders {
     // ---- posting ----
 
     static PendingIntent openApp(Context ctx, int rc) {
-        Intent i = new Intent(ctx, MainActivity.class).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        // (through ReminderOpenActivity, which leaves a "today" note: Siphon opens on its Today tab, not Tanks)
+        Intent i = new Intent(ctx, ReminderOpenActivity.class).putExtra("today", true).setData(android.net.Uri.parse("siphon-reminder://today/" + rc)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         return PendingIntent.getActivity(ctx, rc, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 

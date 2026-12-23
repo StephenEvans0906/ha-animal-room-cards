@@ -31,6 +31,11 @@ public class WidgetTapActivity extends Activity {
             startActivity(new Intent(this, MainActivity.class).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             return;
         }
+        if (it != null && it.getBooleanExtra("today", false)) { // the Today / Next Up widget: open Siphon on Today
+            SiphonWidget.prefs(this).edit().putString("open", new JSONObject().put("today", true).toString()).apply();
+            startActivity(new Intent(this, MainActivity.class).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return;
+        }
         String tank = it == null ? null : it.getStringExtra("openTank");
         if (tank != null && !tank.isEmpty()) { // a Tank or Water widget's header: open Siphon on that tank
             String form = "test".equals(it.getStringExtra("form")) ? "test" : "tank";

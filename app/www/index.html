@@ -193,6 +193,62 @@
   #probpreview:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   #probsheet .sheet > button.primary { margin-top: 14px; }
   #probaddr { text-align: center; margin-top: 8px; overflow-wrap: anywhere; }
+  /* ---- Redesign B (layout "app", cards/applayout.js): bottom bar, More, snackbar. body.app only. ---- */
+  body.app { --navh: 80px; --a-bg: #0a181e; --a-s1: #10232a; --a-s2: #163038; --a-tx: #e8eef0; --a-mu: #a3bbc1; --a-ac: #5fe0d0; --a-acc: rgba(95,224,208,.16); --a-on: #03272b; --a-line: rgba(147,174,181,.16); background: var(--a-bg); font-family: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  html:has(body.app) { background: #0a181e; }
+  body.app #cardview { padding: 0; }
+  body.app #cardhost { padding: 0; max-width: none; }
+  body.app #dataopen, body.app #back { display: none !important; }
+  body.app #syncline, body.app #update { margin-bottom: calc(var(--navh) + 8px); }
+  #appnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 998; min-height: var(--navh); padding-bottom: env(safe-area-inset-bottom); background: #0f2128; border-top: 1px solid var(--a-line); }
+  #appnav [role=tablist] { display: flex; max-width: 640px; margin: 0 auto; }
+  #appnav button { position: relative; flex: 1 1 0; min-width: 0; width: auto; margin: 0; min-height: var(--navh); padding: 10px 2px 12px; gap: 4px; flex-direction: column; background: none; border: 0; border-radius: 0; color: var(--a-mu); font-size: 12px; font-weight: 500; line-height: 1.2; }
+  #appnav .npill { width: 64px; max-width: 100%; height: 32px; border-radius: 16px; display: grid; place-items: center; }
+  #appnav button[aria-selected=true] { color: var(--a-tx); font-weight: 600; }
+  #appnav button[aria-selected=true] .npill { background: var(--a-acc); color: var(--a-ac); }
+  #appnav .nbadge { position: absolute; top: 6px; left: calc(50% + 10px); min-width: 18px; height: 18px; border-radius: 9px; background: #ff8a7a; color: #2a0600; font-size: 11px; font-weight: 700; display: grid; place-items: center; padding: 0 5px; box-sizing: border-box; }
+  body.app.navcover #appnav { visibility: hidden; }
+  /* the snackbar: above the bottom bar (or the screen's foot on a full-screen page), light on dark */
+  body.app .toast { bottom: calc(var(--navh) + 12px + env(safe-area-inset-bottom)); background: #dcebec; color: #0a181e; border: 0; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.45); min-height: 48px; padding: 6px 8px 6px 16px; }
+  body.app.navcover .toast { bottom: calc(16px + env(safe-area-inset-bottom)); }
+  body.app .toast .tico { display: inline-block; vertical-align: -4px; margin-right: 8px; color: #0b5e57; }
+  body.app .toast .temoji { display: none; }
+  body.app .toast button { border: 0; color: #00675e; font-weight: 700; min-height: 48px; background: transparent; }
+  /* More: a list of settings screens; each screen shows its own cards */
+  body.app main#dataview { max-width: 640px; padding: 0 0 calc(var(--navh) + 32px + env(safe-area-inset-bottom)); }
+  body.app #dataview > header { position: sticky; top: 0; z-index: 5; background: var(--a-bg); margin: 0; min-height: 64px; padding: env(safe-area-inset-top) 4px 0 16px; gap: 4px; }
+  body.app #dataview > header .logo { display: none; }
+  body.app #dataview > header h1 { color: var(--a-tx); font-size: 22px; font-weight: 600; }
+  body.app #moreback { width: 48px; min-width: 48px; height: 48px; padding: 0; margin: 0; border: 0; border-radius: 24px; background: none; color: var(--a-tx); }
+  body.app #dataview[data-grp] > header { padding-left: 4px; }
+  body.app #dataview > .msg, body.app #dataview > section, body.app #dataview > footer { margin-left: 16px; margin-right: 16px; }
+  body.app #dataview:not([data-grp]) > section, body.app #dataview:not([data-grp]) > footer { display: none !important; }
+  body.app #dataview[data-grp] #morehome { display: none; }
+  body.app #dataview[data-grp="backup"] > section:not([data-grp="backup"]), body.app #dataview[data-grp="pro"] > section:not([data-grp="pro"]), body.app #dataview[data-grp="reminders"] > section:not([data-grp="reminders"]),
+  body.app #dataview[data-grp="units"] > section:not([data-grp="units"]), body.app #dataview[data-grp="import"] > section:not([data-grp="import"]), body.app #dataview[data-grp="journal"] > section:not([data-grp="journal"]),
+  body.app #dataview[data-grp="help"] > section:not([data-grp="help"]), body.app #dataview[data-grp="about"] > section:not([data-grp="about"]), body.app #dataview[data-grp="sync"] > section:not([data-grp="sync"]) { display: none !important; }
+  body.app #dataview:not([data-grp="about"]) > footer { display: none; }
+  body.app #dataview .card { background: var(--a-s1); border: 0; border-radius: 16px; }
+  body.app #dataview h2 { font-size: 18px; font-weight: 600; }
+  body.app #dataview .muted { color: var(--a-mu); }
+  body.app #dataview button.primary, body.app #dataview .btn.primary { background: var(--a-ac); border-color: var(--a-ac); color: var(--a-on); border-radius: 24px; }
+  body.app #dataview button:not(.primary):not(.link):not(.mrow):not(.morepro):not(#moreback) { background: #163038; border-color: transparent; border-radius: 24px; }
+  #morehome .morepro { display: flex; align-items: center; gap: 16px; width: calc(100% - 32px); margin: 8px 16px 12px; padding: 16px 12px 16px 16px; min-height: 88px; border: 0; border-radius: 28px; background: linear-gradient(135deg, #17414a, #12313a); color: var(--a-tx); text-align: left; justify-content: flex-start; font-weight: 400; }
+  #morehome .morepro .c { width: 56px; height: 56px; border-radius: 16px; background: #f2b14c; color: #3a2400; display: grid; place-items: center; flex: none; }
+  #morehome .mrow { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 64px; margin: 0; padding: 8px 12px 8px 20px; border: 0; border-radius: 0; background: none; color: var(--a-tx); text-align: left; justify-content: flex-start; font-weight: 400; }
+  #morehome .mrow .c { width: 40px; height: 40px; border-radius: 12px; background: var(--a-s2); color: var(--a-ac); display: grid; place-items: center; flex: none; }
+  #morehome .tx { flex: 1; min-width: 0; }
+  #morehome .t { display: block; font-size: 16px; font-weight: 500; overflow-wrap: anywhere; }
+  #morehome .s { display: block; font-size: 13px; color: var(--a-mu); margin-top: 2px; overflow-wrap: anywhere; }
+  #morehome .ch { color: var(--a-mu); flex: none; }
+  #morehome .pro { font-size: 12px; font-weight: 700; color: #3a2400; background: #f2b14c; border-radius: 8px; padding: 2px 8px; flex: none; }
+  #morehome .mgh { margin: 20px 20px 4px; font-size: 14px; font-weight: 600; color: var(--a-mu); }
+  #morehome svg, #appnav svg, #moreback svg { display: block; }
+  body.app #tips .sheet, body.app #prosheet .sheet, body.app #probsheet .sheet { background: var(--a-s1); border: 0; border-radius: 28px; }
+  body.app #prosheet .sheet, body.app #probsheet .sheet { border-radius: 28px 28px 0 0; }
+  body.app #tips .tipicon { color: var(--a-ac); }
+  body.app #tips h2, body.app #prosheet .shead h2, body.app #probsheet .shead h2 { color: var(--a-tx); font-weight: 600; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
@@ -203,12 +259,13 @@
   <button id="dataopen">⚙️ Backup &amp; Phone Data</button>
 </div>
 <main id="dataview" class="hidden">
-  <header><div class="logo" aria-hidden="true">🐠</div><h1 id="datatitle" tabindex="-1">Backup &amp; Phone Data</h1></header>
+  <header><button id="moreback" class="hidden" aria-label="Back"></button><div class="logo" aria-hidden="true">🐠</div><h1 id="datatitle" tabindex="-1">Backup &amp; Phone Data</h1></header>
+  <div id="morehome" class="hidden"></div>
 
   <div id="msg" class="msg hidden" role="status" aria-live="polite"></div>
   <button class="primary hidden" id="back" style="margin:0 0 14px">🐟 Open Siphon</button>
 
-  <section class="card" id="onphone">
+  <section class="card" id="onphone" data-grp="backup">
     <h2>On This Phone</h2>
     <div class="stats">
       <div class="stat"><b id="c_tanks">–</b><span>Tanks</span></div>
@@ -222,9 +279,10 @@
     <button id="autorestore" class="hidden">↩️ Restore Automatic Backup</button>
     <button id="autoprev" class="hidden">↩️ Restore Older Automatic Backup</button>
     <button id="autoshare" class="hidden">📤 Share Automatic Backup</button>
+    <button id="moreexport" class="hidden">⬇️ Export A Backup File</button>
   </section>
 
-  <section class="card hidden" id="fbk">
+  <section class="card hidden" id="fbk" data-grp="backup">
     <div class="fbk-head"><h2>Cloud Backup</h2><span class="pill hidden" id="fbk_pill">⭐ Pro</span></div>
     <div class="fbk-box" id="fbk_box" data-level="off" role="status" aria-live="polite">
       <div class="fbk-icon" id="fbk_icon" aria-hidden="true">☁️</div>
@@ -242,7 +300,7 @@
     <button id="fbk_off" class="hidden" aria-live="polite">Turn Off Cloud Backup</button>
   </section>
 
-  <section class="card hidden" id="hacard">
+  <section class="card hidden" id="hacard" data-grp="sync">
     <h2>Home Assistant</h2>
     <div id="ha_out">
       <div class="muted">Sign in to your own Home Assistant to keep this phone and your Siphon page in step. The first sync shows what it will change and waits for your OK.</div>
@@ -270,7 +328,7 @@
     </div>
   </section>
 
-  <section class="card" id="importcard">
+  <section class="card" id="importcard" data-grp="backup">
     <h2 id="imp_title">Restore A Backup</h2>
     <div class="muted" id="imp_text">Have a backup? Choose the file, or paste its text here. To make one, open Siphon and tap Export, then Share.</div>
     <div class="row">
@@ -284,7 +342,7 @@
     </div>
   </section>
 
-  <section class="card hidden" id="preview">
+  <section class="card hidden" id="preview" data-grp="backup">
     <h2 id="p_title" tabindex="-1">Backup Found</h2>
     <div class="stats">
       <div class="stat"><b id="p_tanks"></b><span>Tanks</span></div>
@@ -297,7 +355,7 @@
 
 
   <!-- ---- Import From Spreadsheet Or App (app/www/importer.js; app.js "sheet import") ---- -->
-  <section class="card" id="sheetcard">
+  <section class="card" id="sheetcard" data-grp="import">
     <h2>Import From Spreadsheet Or App</h2>
     <div class="muted">Bring your history from Excel, Google Sheets or another aquarium app: water tests, water changes, feeding, notes, livestock and purchases. Free, and nothing on the phone is replaced.</div>
     <label class="btn primary" for="sheetfile">📊 Choose A File</label>
@@ -307,19 +365,19 @@
   </section>
   <!-- ---- end Import From Spreadsheet Or App ---- -->
 
-  <section class="card" id="procard">
+  <section class="card" id="procard" data-grp="pro">
     <h2>Siphon Pro</h2>
     <div class="muted" id="prostatus"></div>
     <button class="primary hidden" id="proget">⭐ Unlock Siphon Pro</button>
     <button id="propreview" class="hidden">Preview Free Version</button>
   </section>
 
-  <section class="card" id="jncard">
+  <section class="card" id="jncard" data-grp="journal">
     <div class="fbk-head"><h2>Tank Journal</h2><span class="pill">⭐ Pro</span></div>
     <div class="muted">A printable PDF of every tank for a year or any dates: photos, livestock, water, maintenance and money.</div>
     <button id="jnopen">📖 Make A Tank Journal</button>
   </section>
-  <section class="card hidden" id="remcard">
+  <section class="card hidden" id="remcard" data-grp="reminders">
     <h2>Phone Reminders</h2>
     <div class="muted">A notification when a water change, feeding, test, dose or gear clean is due, or a supply runs low, with Log It and Snooze on each task. It never needs the internet.</div>
     <label class="muted" for="remtime">Remind Me At</label>
@@ -341,45 +399,45 @@
     <button id="remoff" class="hidden">Turn Off Phone Reminders</button>
   </section>
 
-  <section class="card" id="tipscard">
+  <section class="card" id="tipscard" data-grp="help">
     <h2>Help</h2>
     <button id="tipsopen">💡 Show Quick Tips</button>
   </section>
 
-  <section class="card" id="unitcard">
+  <section class="card" id="unitcard" data-grp="units">
     <h2>Units</h2>
     <div class="muted">Water temperature is typed and shown in this unit. Your data is always saved in °F, so nothing changes if you switch back.</div>
     <button id="tempunit">Temperature: °F</button>
   </section>
 
-  <section class="card" id="moneytilecard">
+  <section class="card" id="moneytilecard" data-grp="units">
     <h2>Main Page</h2>
     <div class="muted">How the money numbers show on the main page.</div>
     <label class="lbl" for="moneytile">Money On The Main Page</label>
     <select class="text" id="moneytile"><option value="auto">Auto (Big Once Something Is Sold)</option><option value="show">Always Big</option><option value="small">Always Small</option></select>
   </section>
 
-  <section class="card hidden" id="fbcard">
+  <section class="card hidden" id="fbcard" data-grp="help">
     <h2>Feedback</h2>
     <div class="muted">Found a problem or have an idea? It goes straight to the developer, with your build number and phone model filled in.</div>
     <button id="feedback">✉️ Send Feedback</button>
     <div class="muted" id="fbaddr"></div>
   </section>
 
-  <section class="card" id="ratecard">
+  <section class="card" id="ratecard" data-grp="about">
     <h2>About</h2>
     <div class="muted">A rating or review on Google Play helps other fishkeepers find Siphon.</div>
     <button id="rateplay">Rate Siphon On Google Play</button>
   </section>
 
-  <section class="card" id="probcard">
+  <section class="card" id="probcard" data-grp="help">
     <h2>Report A Problem</h2>
     <div class="muted">Something not working? Send the developer a short report: your build, Android version, phone model and the errors Siphon noticed. Never your tanks, notes, livestock or values, and nothing leaves your phone until you send it yourself.</div>
     <button id="probopen">🐞 Report A Problem</button>
     <div class="probmeta"><span id="probcount" role="status">No Problems Logged</span><button id="probclear" disabled>🗑️ Clear Log</button></div>
   </section>
 
-  <footer><button id="privacy" class="link">🔒 Privacy Policy</button><div id="storage"></div><div id="build">Build: local</div></footer>
+  <footer data-grp="about"><button id="privacy" class="link">🔒 Privacy Policy</button><div id="storage"></div><div id="build">Build: local</div></footer>
 </main>
 <div id="prosheet" class="hidden"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="protitle">
   <div class="shead"><h2 id="protitle" tabindex="-1">⭐ Siphon Pro</h2><button id="proclose" aria-label="Close">✕</button></div>
@@ -427,6 +485,7 @@
   <div class="shead"><h2 id="si_title" tabindex="-1">Import Your History</h2><button id="si_close" aria-label="Close">✕</button></div>
   <div id="si_body"></div>
 </div></div>
+<nav id="appnav" class="hidden" aria-label="Siphon"></nav>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"><span id="toasttext"></span><button id="toastact" class="hidden"></button></div>
 <!-- card/ is copied from ../../cards by `npm run card` (and in the APK build); it's the same code the HA dashboard runs -->
 <script>window.ARC_DEVICE_DATES = true; // dates follow this phone's clock, like app/www/fishlogic.js
@@ -435,6 +494,7 @@ window.SIPHON_FEEDBACK_EMAIL = "siphon.app.help@gmail.com"; // Send Feedback on 
 <script src="card/share-card.js"></script>
 <script src="card/calculators.js"></script>
 <script src="card/journal.js"></script>
+<script src="card/applayout.js"></script>
 <script src="card/animal-room-cards.js"></script>
 <script src="store.js"></script>
 <script src="fishlogic.js"></script>

@@ -67,6 +67,9 @@ broke on a real device:
 - **Restore:** a backup in Downloads, picked in Android's own file picker from Phone Data → Import File, shows Backup
   Found; Replace Everything imports it; On This Phone, the saved lists and the main screen all show its tanks and
   log entries (6 and 82 today), and the tank made before is gone.
+- **Navigation and Back (Redesign B):** the bottom bar has Tanks / Today / Money / More and Siphon opens on Tanks; a tank
+  opens as a page; Back goes Water tab → Overview, closes the Log sheet, then the page (to Tanks); Today → Tanks; a More
+  screen → More's list → Tanks; only Back on Tanks leaves Siphon. (Restore now goes More → Backup & Restore.)
 - **Widget (Siphon Pro, test build):** the real widget on a home screen (`scripts/emulator/widget-host`, a test-only
   home app that binds it) draws its rows (not "Loading…") with a "N Due" header; no RemoteViews / widget error in the
   log; the first tap on a water change row says "Tap Again To Log", the second "Logged · Tap To Undo"; opening Siphon

@@ -175,7 +175,7 @@ const sq = (s) => String(s || "").replace(/\s+/g, " ").trim();
     assert.ok(/id="jnopen">📖 Make A Tank Journal</.test(idx), "Phone Data's Tank Journal button");
     assert.ok(/d\.why === "journal" && typeof d\.preview === "string" && \/\^data:image\\\/svg\\\+xml;charset=utf-8,\//.test(app), "only an SVG data: URL is shown");
     assert.ok(/window\.ARC\.sharePdf = async/.test(app) && /mime: "application\/pdf"/.test(app));
-    assert.ok(/<script src="card\/journal\.js"><\/script>\n<script src="card\/animal-room-cards\.js">/.test(idx), "the app loads the engine before the card");
+    assert.ok(/<script src="card\/journal\.js"><\/script>\n(<script src="card\/applayout\.js"><\/script>\n)?<script src="card\/animal-room-cards\.js">/.test(idx), "the app loads the engine before the card");
     assert.ok(read("app/scripts/copy-card.js").includes('"journal.js"'));
   }
   console.log("test411 ok");

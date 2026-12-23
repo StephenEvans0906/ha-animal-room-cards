@@ -265,7 +265,23 @@ async function scrollTo(h, sel, top = 70) {
   }, [sel, top]);
   await h.wait(250);
 }
-const openTank = async (h, name) => { await h.R(`[data-open]`).filter({ hasText: name }).first().click(); await h.wait(500); };
+// (the app layout, Redesign B: tanks are on the Tanks tab; without it, the one-page layout's tiles)
+const openTank = async (h, name) => {
+  if (await h.page.locator("#nav_tanks").isVisible().catch(() => false)) { await h.page.click("#nav_tanks"); await h.wait(300); await h.R(".tc").filter({ hasText: name }).first().click(); }
+  else await h.R(`[data-open]`).filter({ hasText: name }).first().click();
+  await h.wait(500);
+};
+// a tank page's tab (Overview / Water / Livestock / Log), scrolled to the top; hero: keep the photo and name above it
+async function tankTab(h, tab, { hero = true } = {}) {
+  await h.R(`#tt-${tab}`).click(); await h.wait(300);
+  await h.page.evaluate((hero) => {
+    const R = document.querySelector("fish-room-card").shadowRoot;
+    if (!hero) R.querySelectorAll("#ov .phhero, #ov .tph").forEach((e) => { e.style.display = "none"; });
+    document.getElementById("toast").classList.add("hidden");
+    const ov = R.getElementById("ov"); if (ov) ov.scrollTop = 0; document.scrollingElement.scrollTop = 0;
+  }, hero);
+  await h.wait(250);
+}
 
 // marks the leaf element whose text is `text` (case ignored) so it can be scrolled to; returns its selector
 async function mark(h, text, name = "shot") {
@@ -356,36 +372,40 @@ async function only(h, { head = true, quick = false, sect, drop = "" }) {
   await h.wait(250);
 }
 async function shotHero(h) { await openTank(h, BS); }
-async function shotShare(h) { await openTank(h, BS); await h.R("#sharebtn").click(); await h.wait(1500); await hideAfter(h, ".shthemes"); }
+async function shotShare(h) { await openTank(h, BS); await h.R("#sharebtn").first().click(); await h.wait(1500); await hideAfter(h, ".shthemes"); }
 async function shotQuick(h) { // its WC is due today: the tapped button and the "Logged" toast, over the tank's status
   await openTank(h, GT); await h.R("[data-wc=\"50\"]").click(); await h.wait(700);
-  await only(h, { quick: true, sect: "Status" }); await touchMark(h, "[data-wc=\"50\"]"); h.noClean = true;
+  await touchMark(h, "[data-wc=\"50\"]"); h.noClean = true;
 }
 async function shotGraph(h) { // the warning, the 💡 insight and a big nitrate graph: the readings list is left out
   await openTank(h, BS);
-  await h.R("summary, button").filter({ hasText: /Graph$/ }).first().click(); await h.wait(300);
+  await tankTab(h, "water", { hero: false });
   await h.R("[data-wp=no3]").first().click(); await h.wait(400);
-  await only(h, { sect: "Water Tests", drop: ".kv, .muted.small" });
+  await tankTab(h, "water", { hero: false });
+  await h.page.evaluate(() => { const R = document.querySelector("fish-room-card").shadowRoot; const g = R.querySelector("#tp-water details.graph"); for (let n = g && g.nextElementSibling; n; n = n.nextElementSibling) n.style.display = "none"; });
+  await h.wait(200);
 }
-async function shotLivestock(h) { await openTank(h, BS); await only(h, { sect: "Livestock" }); }
+async function shotLivestock(h) { await openTank(h, BS); await tankTab(h, "livestock"); }
 // the Betta's care card under the tank's stock, its rows linked to the species guide (the Yes on each match, as a
 // person taps it); the Species Tips box is left out (it's about this tank's mix, not the species)
 async function shotSpecies(h) {
-  await openTank(h, BS); await h.R("#spreview").click(); await h.wait(500);
+  await openTank(h, BS); await tankTab(h, "livestock");
+  await h.R("#spreview").click(); await h.wait(500);
   for (let i = 0; i < 10; i++) { const y = h.R("button").filter({ hasText: /^✓ Yes$/ }).first(); if (!(await y.count())) break; await y.click(); await h.wait(350); }
   await h.R("[data-spinfo]").first().click(); await h.wait(500);
-  await only(h, { head: false, sect: "Livestock", drop: ".sptips" });
+  await tankTab(h, "livestock", { hero: false });
   await h.page.evaluate(() => {
-    const m = document.querySelector("fish-room-card").shadowRoot.querySelector("#ov .modal"); m.querySelector(".mhead").style.display = "";
-    [...m.querySelectorAll(".lsrow")].slice(1).forEach((e) => { e.style.display = "none"; }); // the Betta row, then its card
-    m.querySelectorAll(".sect").forEach((e) => { e.style.display = "none"; }); // (the Livestock heading: the card fits whole)
-    document.getElementById("toast").classList.add("hidden"); // ("Linked To The Species Guide", from the taps)
+    const R = document.querySelector("fish-room-card").shadowRoot, p = R.querySelector("#tp-livestock");
+    [...p.querySelectorAll(".lsrow")].slice(1).forEach((e) => { e.style.display = "none"; }); // the Betta row, then its card
+    p.querySelectorAll(".sptips, .sect").forEach((e) => { e.style.display = "none"; });
   });
   await h.wait(200);
 }
 // Calculators opened from a tank (its volume filled in), on Water: a 30% change with nitrate at 40 ppm
 async function shotCalc(h) {
-  await openTank(h, BP); await h.R("[data-calc='']").click(); await h.wait(600);
+  await openTank(h, BP);
+  if (await h.R("#tpmenu").count()) { await h.R("#tpmenu").click(); await h.wait(300); }
+  await h.R("[data-calc='']").first().click(); await h.wait(600);
   await h.R("input[placeholder='e.g. 30']").fill("30"); await h.wait(500);
   await h.page.evaluate(() => { // ends on the answer (Remove / Refill / Left In The Tank and its Dose link)
     const R = document.querySelector("fish-room-card").shadowRoot, l = [...R.querySelectorAll("#ov .modal *")].find((e) => /^Two Changes In A Row$/.test(e.textContent.trim()));
@@ -395,8 +415,10 @@ async function shotCalc(h) {
   });
   await h.wait(200);
 }
-async function shotEquipment(h) { await openTank(h, BP); await only(h, { sect: "Equipment" }); }
-async function shotMoney(h) { await h.R("#moneyopen").click(); await h.wait(500); }
+async function shotEquipment(h) { await openTank(h, BP); await tankTab(h, "overview"); }
+async function shotMoney(h) { if (await h.page.locator("#nav_money").isVisible().catch(() => false)) await h.page.click("#nav_money"); else await h.R("#moneyopen").click(); await h.wait(500); }
+// Today (Redesign B): the widget's list in the app
+async function shotToday(h) { await h.page.click("#nav_today"); await h.wait(400); }
 
 // the home screen widget, drawn from the app's own widget rows (card.widgetRows(), what widget.json holds) with the
 // widget's colours, sizes and icons (res/layout/widget_*.xml, res/drawable/ic_w_*.xml); the first row shown ticked off

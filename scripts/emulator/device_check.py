@@ -17,6 +17,9 @@ What it proves, in order (each line in the log is "ok" or "FAIL"; any FAIL fails
   D. Widget: the real home screen widget bound in a small test home screen (scripts/emulator/widget-host): its rows draw
      (not "Loading…", no RemoteViews errors in the log), a row tapped twice says "Logged · Tap To Undo", opening Siphon
      logs it with a "Logged From Widget" toast, and the entry is in the app's saved log.
+  F. Navigation and Back (Redesign B): the bottom bar has Tanks / Today / Money / More and Siphon opens on Tanks; a tank
+     opens as a full-screen page; Back walks back one step at a time (Water tab → Overview → the Tanks list), closes the
+     Log sheet and a More screen first, Today and More go back to Tanks, and only Back on Tanks leaves Siphon.
   Then: no crash, ANR or uncaught JavaScript error from Siphon in the Android log.
 
 The emulator's clock is set to Sun Dec 20 2026 09:58 (in its own time zone), the morning the made-up backup is dated for
@@ -441,7 +444,7 @@ def new_user():
     t = toast_wait("Added Living Room Tank")
     expect(t is not None, "saving shows the \"Added\" toast", t or "")
     tile = wait_for("Living Room Tank", 30)
-    if not expect(tile is not None, "the new tank's tile is on the main screen"):
+    if not expect(tile is not None, "the new tank's card is on the Tanks screen"):
         return False
     shot("first-tank")
     tap(wait_for("Living Room Tank", 10) or tile)
@@ -463,7 +466,7 @@ def new_user():
     time.sleep(4.6)  # (the toast goes)
     back()
     closed = wait_for("30% Water Change", 20, gone=True)
-    expect(bool(closed) and foreground(), "Back closes the tank and the app stays open")
+    expect(bool(closed) and foreground(), "Back closes the tank page and the app stays open")
     shot("after-back")
     return True
 
@@ -479,9 +482,11 @@ def restore():
     sh("am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/siphon-backup.json >/dev/null 2>&1")
     if not foreground():
         launch()
-    if not expect(tap_text("Phone Data", 30), "Backup & Phone Data is on the main screen"):
+    if not expect(tap_text("More", 30, exact=True), "More is on the bottom bar"):
         return False
-    if not expect(wait_for("Restore A Backup", 30) is not None, "Phone Data opens on Restore A Backup"):
+    if not expect(tap_text("Backup & Restore", 20), "More lists Backup & Restore"):
+        return False
+    if not expect(wait_for("Restore A Backup", 30) is not None, "Backup & Restore shows Restore A Backup"):
         return False
     shot("phone-data")
     if not expect(tap_text("Import File", 15), "Import File is on screen"):
@@ -524,7 +529,7 @@ def restore():
     expect(got == want, "On This Phone shows the backup's numbers", f"shows {got}, backup has {want}")
     saved = {k: len(saved_list(k)) for k in ("tanks", "log", "supplies")}
     expect(saved == want, "the app's saved lists hold the backup's numbers", f"{saved}")
-    tap_text("Open Siphon", 15)
+    tap_text("Tanks", 15, exact=True)
     seen = set()
     for _ in range(4):
         seen |= {nm for nm in names if find(screen(), nm) is not None}
@@ -532,13 +537,67 @@ def restore():
             break
         sh("input swipe 540 1700 540 900 300")
         time.sleep(1)
-    expect(len(seen) == len(names), f"the main screen shows all {len(names)} tanks", f"saw {sorted(seen)}")
+    expect(len(seen) == len(names), f"the Tanks screen shows all {len(names)} tanks", f"saw {sorted(seen)}")
     # (read from the saved list: the page's accessibility tree also holds text that's hidden, like an old toast)
     kept = [it.get("summary") for it in saved_list("tanks") if it.get("summary") not in names]
     expect(not kept, "the tank made before the restore is gone (Replace Everything)", f"also saved: {kept}" if kept else "")
     sh("input swipe 540 900 540 1900 300")
     time.sleep(1)
     shot("main-after-restore")
+    return True
+
+
+# ---------- F. navigation and Back (Redesign B; last: it leaves the app) ----------
+def navigation():
+    step("F. Navigation And Back")
+    seed = json.load(open(ARGS.seed))
+    names = [it["summary"] for it in seed["lists"]["tanks"]]
+    if not foreground():
+        launch()
+        time.sleep(3)
+    for tab in ("Tanks", "Today", "Money", "More"):
+        expect(wait_for(tab, 20, exact=True) is not None, f"the bottom bar has {tab}")
+    if not expect(tap_text("Tanks", 15, exact=True), "Tanks opens"):
+        return False
+    t = None
+    for nm in names:
+        t = wait_for(nm, 5)
+        if t is not None:
+            break
+    if not expect(t is not None, "a tank card is on the Tanks screen"):
+        return False
+    tap(t)
+    if not expect(wait_for("Overview", 20, exact=True) is not None, "a tank opens as a page with Overview / Water / Livestock / Log"):
+        return False
+    tap_text("Water", 10, exact=True)
+    time.sleep(1)
+    shot("tank-water")
+    back()
+    expect(wait_for("30% Water Change", 15) is not None and foreground(), "Back on Water goes to Overview")
+    log_btn = wait_for("Log Something For", 10)
+    if expect(log_btn is not None, "the tank page has the Log button"):
+        tap(log_btn)
+        expect(wait_for("Pick a tank, then what you did", 15) is not None, "the Log sheet opens")
+        shot("log-sheet")
+        back()
+        expect(wait_for("Pick a tank, then what you did", 15, gone=True) is not None and wait_for("Overview", 10, exact=True) is not None, "Back closes the Log sheet, the tank stays")
+    back()
+    expect(wait_for("Overview", 15, exact=True, gone=True) is not None and foreground(), "Back closes the tank page to the Tanks list")
+    tap_text("Today", 15, exact=True)
+    expect(wait_for("All Caught Up", 5) is not None or wait_for("Done", 15) is not None or wait_for("Nothing Due Today", 5) is not None, "Today opens")
+    back()
+    expect(foreground() and wait_for("Add A Tank", 10) is not None, "Back on Today goes to Tanks")
+    tap_text("More", 15, exact=True)
+    tap_text("Units & Display", 15)
+    expect(wait_for("Temperature", 15) is not None, "a More screen opens")
+    back()
+    expect(wait_for("Backup & Restore", 15) is not None, "Back goes to More's list")
+    back()
+    expect(foreground(), "Back on More goes to Tanks, the app stays")
+    shot("tanks")
+    back()
+    time.sleep(2)
+    expect(not foreground(), "Back on Tanks leaves Siphon")
     return True
 
 
@@ -778,6 +837,7 @@ def main():
             if restore():
                 widget(today)
                 rhythm(today)
+                navigation()
     except SystemExit as e:
         results.append((step_name, False, f"stopped: {e}", ""))
     except Exception as e:  # a bug in this script is a failure too, with the screen kept

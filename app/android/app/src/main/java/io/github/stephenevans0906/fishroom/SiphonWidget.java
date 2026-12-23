@@ -188,7 +188,7 @@ public class SiphonWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.w_body, body);
         v.setTextViewText(R.id.w_foot, foot);
         v.setViewVisibility(R.id.w_foot, foot.isEmpty() ? View.GONE : View.VISIBLE);
-        PendingIntent pi = WidgetKit.openApp(ctx);
+        PendingIntent pi = WidgetKit.openToday(ctx);
         v.setOnClickPendingIntent(R.id.w_head, pi);
         v.setOnClickPendingIntent(R.id.w_msg, pi);
         if (list && !pro) {

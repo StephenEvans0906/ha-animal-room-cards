@@ -217,9 +217,9 @@ const moneyTxt = (m) => String(m).replace(/\$(\d[\d,]*)\.(\d)(?!\d)/g, (_, a, b)
 // the name a supply is compared by: case and runs of spaces don't count
 const supKey = (n) => String(n || "").toLowerCase().replace(/\s+/g, " ").trim();
 // One value's history as a small SVG chart: target band shaded, water changes as dashed lines, out-of-range dots in red.
-const testChartHtml = (p, pts, wcDates) => {
+const testChartHtml = (p, pts, wcDates, H = 90) => { // (H: the app's Water tab draws it taller, the dots kept round)
   if (pts.length < 2) return `<div class="muted small">Log at least 2 tests with ${esc(wpName(p))} to see a graph.</div>`;
-  const W = 300, H = 90, today = todayStr();
+  const W = 300, today = todayStr();
   const t0 = dnum(pts[0].date), t1 = Math.max(dnum(today), dnum(pts[pts.length - 1].date)), span = t1 - t0 || DAY;
   const ys = pts.map((x) => x.v).concat([p.lo, p.hi].filter((x) => x != null));
   let y0 = Math.min(...ys), y1 = Math.max(...ys); const pad = (y1 - y0) * 0.12 || Math.max(Math.abs(y1) * 0.1, 0.5); y0 -= pad; y1 += pad;
@@ -907,7 +907,7 @@ class FishRoomCard extends RoomCardBase {
   widgetOpen(tankId, form) {
     const t = this._model().tanks.find((x) => x.id === tankId && !x.archived); if (!t) return false;
     const s = this._state; s.modal = null; s.open = t.uid; s.sharing = null;
-    if (form === "test") { s.ev = "test"; s.whatSel = null; this._skipIds = F_NEW_EV; }
+    if (form === "test") { s.ev = "test"; s.whatSel = null; this._skipIds = F_NEW_EV; if (this._app()) { s.ttab = "log"; s.ttabKeep = true; this._appEvSeen = "test"; } }
     this._render(); return true;
   }
   // Log one widget row (the app, after the widget queued it). date: the day it was ticked. Returns the script's result.
@@ -1025,6 +1025,252 @@ class FishRoomCard extends RoomCardBase {
       }
     }
     return [...by].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([date, items]) => ({ date, items }));
+  }
+  // ---- Siphon app layout (Redesign B; cards/applayout.js draws it): only with config layout: "app" (the app). The
+  // dashboard never sets it, so none of this runs there (test510). The model facts the app screens need are worked out
+  // here, where the card's own helpers are; the HTML is in applayout.js. ----
+  _app() { return !!(this._config && this._config.layout === "app" && window.ARC && window.ARC.APP); }
+  // a tank's photo for its card on the Tanks list (never cropped; not a viewer: the card opens the tank)
+  _phThumbFill(t) { return window.ARC.photos && window.ARC.photos.available() && t.id ? `<span class="phthumb phfill phnoview" data-thumb="${esc(window.ARC.photos.tankKey(t.id))}"></span>` : ""; }
+  _appCardFacts(t) {
+    const size = this._show("size") && t.size ? String(t.size) : "";
+    const level = t.planned ? "none" : ["late", "due", "ok"].includes(t.status) ? t.status : "none";
+    const status = t.planned ? "Planned" : t.archived ? "Archived" : String(t.statusText || "").replace(/^WC\b/, "Water Change");
+    const tp = (t.wp || []).find((p) => p.k === "temp"), L = t.latest && t.latest.temp;
+    const temp = tp && L && !t.planned ? fmtVal(tp, L.v) : "";
+    const chips = [], warnOn = this._show("alerts");
+    if (!t.planned && !t.archived) {
+      (t.treatRun || []).forEach((x) => chips.push({ icon: "pill", text: `${titleName(x.what)} Day ${x.day} Of ${x.days}`, warn: !x.dosedToday }));
+      (t.quarDone || []).forEach((x) => chips.push({ icon: "health", text: `${x.name}: Quarantine Done`, warn: true }));
+      if (t.quarNext) chips.push({ icon: "health", text: `${t.quarNext.name}: ${t.quarLeft} Day${t.quarLeft === 1 ? "" : "s"} Left` });
+      if (warnOn && (t.gearDue || []).length) chips.push({ icon: "wrench", text: gearBadge(t.gearDue), warn: true });
+      if (warnOn && (t.outRange || []).length) chips.push({ icon: "warn", text: t.outRange.slice(0, 2).map((x) => `${wpName(x.p)} ${fmtVal(x.p, x.v)}`).join(", ") + (t.outRange.length > 2 ? ` +${t.outRange.length - 2}` : ""), warn: true });
+      if (warnOn) (t.rising || []).forEach((p) => chips.push({ icon: "trendUp", text: `${wpName(p)} Rising`, warn: true }));
+      if (warnOn) (t.falling || []).forEach((p) => chips.push({ icon: "trendDown", text: `${wpName(p)} Falling`, warn: true }));
+      if (warnOn) (t.swings || []).forEach((x) => chips.push({ icon: "bolt", text: `${wpName(x.p)} Swing`, warn: true }));
+      if (["due", "late"].includes(t.feedStatus)) chips.push({ icon: "food", text: t.feedText, warn: true });
+      if (t.testInfo && (t.testInfo.due || t.testInfo.late)) chips.push({ icon: "flask", text: "Test Due", warn: true });
+      if ((t.doseDue || []).length) chips.push({ icon: "dropper", text: `${t.doseDue.length > 1 ? `${t.doseDue.length} ` : ""}Dose${t.doseDue.length > 1 ? "s" : ""} Due`, warn: true });
+      if ((t.orders || []).length) chips.push({ icon: "box", text: this._ordersLine(t.orders) });
+      if (warnOn && t.health && ["gone", "stalled"].includes(t.health.k)) chips.push({ icon: "warn", text: t.health.text, warn: true });
+      else if (warnOn && t.health && t.health.k === "good") chips.push({ icon: "egg", text: "Breeding" });
+      (t.moltInfo || []).filter((m) => m.soft).forEach((m) => chips.push({ icon: "shrimp", text: `${m.who} Molted ${agoT(m.last)}`, warn: true }));
+    }
+    const shown = chips.length > 4 ? chips.slice(0, 3).concat([{ icon: "plus", text: `${chips.length - 3} More` }]) : chips;
+    const since = realDate(t.started) ? `Since ${new Date(`${t.started}T12:00:00`).toLocaleDateString("en-US", { month: "short", year: "numeric" })}` : "";
+    return { size, level, status, temp, chips: shown, badge: this._onbBadge(t), since };
+  }
+  // the tank page's four "what's next" cards: water change, feeding, last test, the next gear
+  _appStatusCards(t) {
+    if (t.planned || t.archived || t.broken) return [];
+    const today = todayStr(), out = [];
+    const inDays = (n) => (n < 0 ? `Overdue ${-n}d` : n === 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n}d`);
+    const lastWc = t.lastWc ? `Last ${prettyShort(t.lastWc._d.date)}${t.lastWc._d.pct ? ` · ${t.lastWc._d.pct}%` : ""}` : "None Logged Yet";
+    if (String(t.wcDays) === "0") out.push({ icon: "drop", label: "Water Change", value: "As Needed", sub: lastWc });
+    else if (t.nextWc) { const n = daysBetween(today, t.nextWc); out.push({ icon: "drop", label: "Water Change", value: inDays(n), sub: lastWc, level: n < 0 ? "late" : n === 0 ? "due" : "" }); }
+    else out.push({ icon: "drop", label: "Water Change", value: "None Logged Yet", sub: "" });
+    if (t.feedDays || t.lastFed) {
+      const fedToday = t.lastFed && t.lastFed._d.date === today;
+      out.push({ icon: "food", label: "Feeding", value: fedToday ? "Fed Today" : t.feedText || "No Schedule", sub: t.nextFeed && t.feedStatus === "ok" && t.nextFeed > today ? `Next ${pretty(t.nextFeed)}` : t.lastFed ? `Last ${prettyShort(t.lastFed._d.date)}` : "", level: t.feedStatus === "late" ? "late" : t.feedStatus === "due" ? "due" : "" });
+    }
+    const lt = t.lastTest && t.lastTest._d.date, bad = (t.outRange || [])[0];
+    const val = bad ? `${wpName(bad.p)} ${fmtVal(bad.p, bad.v)}` : (() => { const p = (t.wp || []).find((x) => x.k === "no3" && t.latest[x.k]) || (t.wp || []).find((x) => t.latest[x.k]); return p ? `${wpName(p)} ${fmtVal(p, t.latest[p.k].v)}` : ""; })();
+    out.push({ icon: "flask", label: "Last Test", value: lt ? agoT(lt) : "None Yet", sub: val, level: t.testInfo && t.testInfo.late ? "late" : t.testInfo && t.testInfo.due ? "due" : "" });
+    const g = (t.gear || []).filter((x) => x.next).sort((a, b) => (a.next < b.next ? -1 : a.next > b.next ? 1 : 0))[0];
+    if (g) { const n = daysBetween(today, g.next); out.push({ icon: "wrench", label: "Gear", value: inDays(n), sub: titleName(g.name), level: n < 0 ? "late" : n === 0 ? "due" : "" }); }
+    return out;
+  }
+  // Today: exactly the widget's rows (widgetRows), what was logged today, and the next six days
+  _appToday() {
+    const today = todayStr(), { tanks } = this._model();
+    const live = tanks.filter((x) => !x.archived && !x.planned && x.id && !x.broken && !isKitT(x));
+    const due = this.widgetRows();
+    const done = [];
+    for (const t of live) for (const l of t.logs || []) {
+      const d = l._d || {}; if (d.date !== today) continue;
+      const title = d.type === "wc" ? `${+d.pct > 0 ? `${d.pct}% ` : ""}Water Change` : d.type === "feed" ? `Fed${d.what ? ` ${titleName(d.what)}` : ""}` : d.type === "filter" ? `${d.act || "Cleaned"} ${titleName(d.what || "Filter")}`
+        : d.type === "dose" ? `Dosed ${titleName(d.what || "")}`.trim() : d.type === "test" ? "Water Test" : d.type === "treat" ? `Treated: ${titleName(d.what || "")}` : "";
+      if (title) done.push({ kind: { filter: "gear" }[d.type] || d.type, title, sub: t.name, tank: t.uid });
+    }
+    const seen = new Set(due.map((r) => r.key)), upcoming = [];
+    for (let i = 1; i <= 6; i++) {
+      const d = addDays(today, i); if (!d) continue;
+      const rows = this.widgetRows(d).filter((r) => !seen.has(r.key)); rows.forEach((r) => seen.add(r.key));
+      if (rows.length) upcoming.push({ date: d, label: i === 1 ? "Tomorrow" : pretty(d), rows });
+    }
+    const dateLong = new Date(`${today}T12:00:00`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+    return { due, done, upcoming, dateLong };
+  }
+  // the app shell's bottom bar: which tab, how many tasks due today, and whether a full-screen page covers the bar
+  appTab(name) {
+    const s = this._state;
+    if (!["today", "tanks", "money"].includes(name)) return false;
+    if ((s.open || (s.modal && s.modal !== "money") || s.editLog) && !this._backdropClose("x")) return false; // a typed form asks first
+    Object.assign(s, { open: null, editing: null, moving: null, sharing: null, editLog: null, confirmDel: null, appMenu: null, logSheet: false, todayArm: null, fromSearch: false });
+    if (s.modal === "money" || name === "money") s.modal = null;
+    s.appTab = name;
+    if (name === "money") Object.assign(s, { modal: "money" }, this._moneyOpenState());
+    this._tabSwitch = true;
+    this._render();
+    try { window.scrollTo(0, 0); } catch (e) { /* no window */ }
+    return true;
+  }
+  _appTell() {
+    const s = this._state, R = this.shadowRoot, ov = R && R.getElementById("ov");
+    const cover = !!((ov && !ov.classList.contains("apptab")) || s.logSheet);
+    let due = 0; try { due = this.widgetRows().length; } catch (e) { /* model not ready */ }
+    const key = `${s.appTab || "tanks"}|${cover}|${due}`;
+    if (key === this._appTold) return;
+    this._appTold = key;
+    this.dispatchEvent(new CustomEvent("siphon-apptab", { bubbles: true, composed: true, detail: { tab: s.appTab || "tanks", cover, due } }));
+  }
+  // Android Back inside the app layout. step 1 (before anything else): the overflow menu, then the Log sheet. step 2
+  // (after the inline editors): a tank page on another tab goes to Overview first.
+  _appBack(step) {
+    if (!this._app()) return false;
+    const s = this._state;
+    if (step === 1) {
+      if (s.appMenu) { const m = s.appMenu; s.appMenu = null; this._render(); this._appFocus = m === "tank" ? "#tpmenu" : "#appmenu"; this._appDoFocus(); return true; }
+      if (s.logSheet) { s.logSheet = false; this._render(); this._appFocus = s.open ? "#tpfab" : "#appfab"; this._appDoFocus(); return true; }
+      return false;
+    }
+    if (s.open && !s.modal && !s.editing && !s.moving && !s.sharing && !s.editLog && s.ttab && s.ttab !== "overview") { s.ttab = "overview"; this._render(); this._appFocus = "#tt-overview"; this._appDoFocus(); return true; }
+    return false;
+  }
+  // last: a tab other than Tanks goes back to Tanks (then Back leaves the app)
+  _appBackTab() {
+    if (!this._app()) return false;
+    const s = this._state;
+    if ((s.appTab || "tanks") !== "tanks" && !s.open && (!s.modal || (s.modal === "money" && s.appTab === "money"))) { this.appTab("tanks"); this._appDoFocus(); return true; }
+    return false;
+  }
+  _appDoFocus() {
+    const sel = this._appFocus; this._appFocus = null; if (!sel) return;
+    const el = this.shadowRoot && this.shadowRoot.querySelector(sel);
+    if (el) try { el.focus({ preventScroll: true }); } catch (e) { /* no focus */ }
+  }
+  // the Log sheet's "what you did": the tank's own form for it (Purchase and Sale: their forms with the tank picked)
+  _appLogKind(k) {
+    const s = this._state, t = this._model().tanks.find((x) => x.uid === s.logTank && !x.archived && !x.broken);
+    if (!t) { this._toast("⚠️ Pick A Tank First"); return; }
+    if ((s.open || (s.modal && s.modal !== "money") || s.editLog) && !this._backdropClose("x")) return; // a typed form asks first (tap again to discard)
+    s.logSheet = false;
+    s.appReturn = (k === "expense" || k === "sale") && s.open ? s.open : null;
+    if (k === "expense") { Object.assign(s, { modal: "buy", bcat: null, bfor: String(t.id || ""), bwhatSel: null, bsup: false, bsupName: "", bsupTouched: false, open: null, editing: null, editLog: null, confirmDel: null }); this._render(); this._appFocus = "#mtitle"; this._appDoFocus(); return; }
+    if (k === "sale") { Object.assign(s, { modal: "sale", saleType: "Sold", saleFor: String(t.id || ""), saleCat: null, saleWhat: null, open: null, editing: null, editLog: null, confirmDel: null }); this._render(); this._appFocus = "#mtitle"; this._appDoFocus(); return; }
+    Object.assign(s, { modal: s.modal === "money" ? null : s.modal, open: t.uid, editing: null, sharing: null, moving: null, editLog: null, confirmDel: null, ttabKeep: true });
+    if (s.modal) s.modal = null;
+    if (k === "photo") { s.ttab = "overview"; this._render(); if (window.ARC.photos && window.ARC.photos.available()) this._phPick(window.ARC.photos.tankKey(t.id)); return; }
+    s.ttab = "log"; s.ev = k; s.whatSel = null; s.trimSel = []; this._skipIds = F_NEW_EV; this._appEvSeen = k;
+    this._render();
+    this._appFocus = "#ev"; this._appDoFocus();
+  }
+  // Today's check circle (Siphon Pro): the widget's rule, tap twice. The first tap arms it for 5 seconds ("Tap Again To Log"),
+  // the second logs it through the tank's own button path, with Undo.
+  async _appCheck(key) {
+    const s = this._state, row = this.widgetRows().find((r) => r.key === key);
+    if (!row || !row.log) { s.todayArm = null; this._render(); return; }
+    if (!this._pro()) { this._getPro("widget"); return; }
+    const a = s.todayArm, now = Date.now();
+    if (a && a.key === key && now - a.at < 5000) {
+      if (now - a.at < 350) return; // the rest of a double tap is not the confirm
+      await this._logVia("fish_log", { ...row.log, tank: row.tank }, "today", F_LOG);
+      s.todayArm = null; this._render();
+      return;
+    }
+    s.todayArm = { key, at: now };
+    this._render();
+    this._toast(`Tap Again To Log: ${row.title} · ${row.sub}`);
+    clearTimeout(this._armT); this._armT = setTimeout(() => { if (this._state.todayArm && this._state.todayArm.key === key) { this._state.todayArm = null; this._render(); } }, 5000);
+  }
+  _appOpenRow(key, upcoming) {
+    const s = this._state, d = this._appToday();
+    const row = d.due.find((r) => r.key === key) || d.upcoming.flatMap((g) => g.rows).find((r) => r.key === key);
+    if (!row) { this._render(); return; }
+    const t = this._model().tanks.find((x) => x.id === row.tank && !x.archived); if (!t) return;
+    Object.assign(s, { modal: null, open: t.uid, sharing: null, editing: null, moving: null, ttabKeep: true });
+    if (!upcoming && row.open === "test") { s.ev = "test"; s.whatSel = null; this._skipIds = F_NEW_EV; s.ttab = "log"; this._appEvSeen = "test"; }
+    else s.ttab = "overview";
+    this._render(); this._appFocus = "#mtitle"; this._appDoFocus();
+  }
+  _appBind() {
+    const r = this.shadowRoot, s = this._state;
+    if (!this._appRootBound) {
+      this._appRootBound = true;
+      // (capture: before the buttons' own handlers) a menu item closes the menu; ✕ on Money as a tab goes to Today
+      r.addEventListener("click", (e) => {
+        const it = e.target.closest && e.target.closest('.amenu [role="menuitem"]');
+        if (it && !(it.id === "archbtn" && s.confirmArch !== s.open)) { s.appMenu = null; setTimeout(() => { if (!this._state.appMenu && this.shadowRoot.querySelector(".amenu")) this._render(); }, 0); }
+        else if (it) this._appFocus = "#archbtn";
+        // a quick button that picks a Log Something kind shows the Log tab (also when that kind was already picked)
+        if (s.open && e.target.closest && e.target.closest('[data-test], [data-treat], [data-doseform], [data-trimform], [data-onbfix="added"]')) { s.ttab = "log"; this._appEvSeen = null; }
+        const c = e.target.closest && e.target.closest("#close");
+        if (c && s.modal === "money" && s.appTab === "money") s.appTab = "tanks";
+      }, true);
+      // parts a popup redraws by itself without a render (the Calculators' answers) get their icons too
+      try {
+        new MutationObserver((ms) => {
+          for (const m of ms) {
+            const el = m.target;
+            if (!el || el.nodeType !== 1 || !el.closest || !el.closest("#ov") || el.querySelector("input, select, textarea")) continue;
+            window.ARC.APP.iconize(el);
+          }
+        }).observe(r, { childList: true, subtree: true });
+      } catch (e) { /* no MutationObserver */ }
+      // Escape: the menu, then the Log sheet, before the page under them
+      r.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape" || !(s.appMenu || s.logSheet)) return;
+        e.preventDefault(); e.stopPropagation(); this._appBack(1);
+      }, true);
+    }
+    r.querySelectorAll("[data-appgroup]").forEach((el) => el.addEventListener("click", () => { s.appGroup = el.dataset.appgroup; this._render(); }));
+    // ⋮ on Tanks (#appmenu) and on a tank page (#tpmenu); a menu item that a page button already has clicks that button
+    const mb = () => (s.open ? "#tpmenu" : "#appmenu");
+    const menuBtn = (id, kind) => r.getElementById(id)?.addEventListener("click", () => { s.appMenu = s.appMenu ? null : kind; this._render(); this._appFocus = s.appMenu ? '.amenu [role="menuitem"]' : `#${id}`; this._appDoFocus(); });
+    menuBtn("appmenu", "tanks"); menuBtn("tpmenu", "tank");
+    r.getElementById("menuclose")?.addEventListener("click", () => { s.appMenu = null; this._render(); this._appFocus = mb(); this._appDoFocus(); });
+    r.querySelectorAll("[data-proxy]").forEach((el) => el.addEventListener("click", () => { const b = r.getElementById(el.dataset.proxy); if (b) b.click(); }));
+    r.querySelector(".amenu")?.addEventListener("keydown", (e) => {
+      const items = [...r.querySelectorAll('.amenu [role="menuitem"]')], i = items.indexOf(r.activeElement);
+      if (e.key === "Escape") { s.appMenu = null; this._render(); this._appFocus = mb(); this._appDoFocus(); }
+      else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const n = items[(i + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length]; if (n) n.focus(); }
+    });
+    // tank page tabs (arrow keys move between them, as a tab list does)
+    const tabs = [...r.querySelectorAll("[data-ttab]")];
+    tabs.forEach((el) => {
+      el.addEventListener("click", () => { s.ttab = el.dataset.ttab; this._render(); this._appFocus = `#tt-${s.ttab}`; this._appDoFocus(); });
+      el.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        e.preventDefault(); const i = tabs.indexOf(el), n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+        s.ttab = n.dataset.ttab; this._render(); this._appFocus = `#tt-${s.ttab}`; this._appDoFocus();
+      });
+    });
+    const openSheet = () => { s.logSheet = true; if (s.open) s.logTank = s.open; this._render(); this._appFocus = "#logsheett"; this._appDoFocus(); };
+    r.getElementById("tpfab")?.addEventListener("click", openSheet);
+    r.getElementById("appfab")?.addEventListener("click", openSheet);
+    const closeSheet = () => { s.logSheet = false; this._render(); this._appFocus = s.open ? "#tpfab" : "#appfab"; this._appDoFocus(); };
+    r.getElementById("sheetclose")?.addEventListener("click", closeSheet);
+    const sov = r.getElementById("sheetov"); if (sov) sov.addEventListener("click", (e) => { if (e.target === sov) closeSheet(); });
+    r.querySelectorAll("[data-logtank]").forEach((el) => el.addEventListener("click", () => { s.logTank = el.dataset.logtank; this._render(); this._appFocus = `[data-logtank="${String(s.logTank).replace(/["\\]/g, "\\$&")}"]`; this._appDoFocus(); }));
+    const chips = [...r.querySelectorAll("[data-logtank]")];
+    chips.forEach((el) => el.addEventListener("keydown", (e) => {
+      if (!/^Arrow(Right|Left|Down|Up)$/.test(e.key)) return;
+      e.preventDefault(); const i = chips.indexOf(el), n = chips[(i + (/Right|Down/.test(e.key) ? 1 : chips.length - 1)) % chips.length];
+      s.logTank = n.dataset.logtank; this._render(); this._appFocus = `[data-logtank="${String(s.logTank).replace(/["\\]/g, "\\$&")}"]`; this._appDoFocus();
+    }));
+    r.querySelectorAll("[data-logkind]").forEach((el) => el.addEventListener("click", () => this._appLogKind(el.dataset.logkind)));
+    r.querySelectorAll("[data-todaycheck]").forEach((el) => el.addEventListener("click", () => this._appCheck(el.dataset.todaycheck)));
+    r.querySelectorAll("[data-todayopen]").forEach((el) => el.addEventListener("click", () => this._appOpenRow(el.dataset.todayopen, !!el.dataset.upcoming)));
+    r.querySelectorAll("[data-todaydone]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { modal: null, open: el.dataset.todaydone, ttab: "log", ttabKeep: true }); this._render(); }));
+    r.getElementById("todaypro")?.addEventListener("click", () => this._getPro("widget"));
+    // Edit Tank's sections: which are open is kept while the form is
+    r.querySelectorAll("details.esect").forEach((d) => d.addEventListener("toggle", () => { (s.edOpen = s.edOpen || {})[d.dataset.esec] = d.open; }));
+    // what a full-screen page or the Log sheet covers can't be reached by TalkBack or Tab
+    const ov = r.getElementById("ov"), hc = r.querySelector("ha-card.app");
+    if (hc) { if (ov || s.logSheet) hc.setAttribute("inert", ""); else hc.removeAttribute("inert"); }
+    if (ov) { if (s.logSheet) ov.setAttribute("inert", ""); else ov.removeAttribute("inert"); }
+    this._appTell();
+    this._appDoFocus();
   }
   // The model only depends on the three lists and today's date, so it is rebuilt only when one of those changes
   // (a list that changes is always replaced by a new array, never edited in place).
@@ -1724,6 +1970,8 @@ class FishRoomCard extends RoomCardBase {
   // ✕ on Edit Tank or Edit Entry goes back to the popup it was opened from (tank or Money) (a note typed there stays, and is still guarded)
   _closeTo() {
     const s = this._state;
+    // (the app: Purchase or Sale picked in a tank page's Log sheet goes back to that tank)
+    if (this._app() && s.appReturn && (s.modal === "buy" || s.modal === "sale")) { const u = s.appReturn; s.appReturn = null; s.modal = null; s.open = this._model().tanks.some((x) => x.uid === u) ? u : null; s.ttabKeep = true; this._render(); return true; }
     // Tank Journal goes back to what opened it (its tank, or Money)
     if (s.modal === "journal" && s.jn && s.jn.back) {
       const b = s.jn.back; s.jn = null; this._jnBusy = false;
@@ -1734,7 +1982,7 @@ class FishRoomCard extends RoomCardBase {
     // Calculators opened from a tank's popup go back to it
     if (s.modal === "calc" && s.calc && s.calc.from) {
       const back = s.calc.from, form = s.calc.back; s.calc.from = null; s.calc.back = null; s.modal = null; s.open = this._model().tanks.some((x) => x.uid === back) ? back : null;
-      if (s.open && form && form.ev) { s.ev = form.ev; this._skipIds = F_NEW_EV; }
+      if (s.open && form && form.ev) { s.ev = form.ev; this._skipIds = F_NEW_EV; if (this._app()) { s.ttab = "log"; s.ttabKeep = true; this._appEvSeen = form.ev; } }
       this._render();
       if (s.open && form) for (const [id, v] of Object.entries(form.vals || {})) { const el = this.shadowRoot.getElementById(id); if (el) el.value = v; }
       return true;
@@ -2228,6 +2476,50 @@ class FishRoomCard extends RoomCardBase {
     const inp = (id, label, ph) => `<label>${label}<input id="ed_${id}" maxlength="200" value="${v(id)}" placeholder="${esc(ph || "")}"></label>`;
     const ta = (id, label, rows) => `<label>${label}<textarea id="ed_${id}" rows="${rows || 3}">${v(id)}</textarea></label>`;
     const oldPl = !isNew && Array.isArray(t.plants2) && String(t.plants || "").trim() !== ""; // the old free-text Plants note, once there is a plant list
+    // (the app: the same boxes, grouped into sections that open and close; which are open is kept while the form is)
+    if (this._app()) {
+      const s = this._state, key = isNew ? "new" : t.uid;
+      if (s.edOpenFor !== key) { s.edOpenFor = key; s.edOpen = isNew ? { basics: true, schedule: true, livestock: true } : { basics: true }; }
+      const sec = (k, title, html) => `<details class="esect" data-esec="${k}" ${s.edOpen[k] ? "open" : ""}><summary>${title}</summary><div class="esbody">${html}</div></details>`;
+      return `<div class="overlay" id="ov"><div class="modal${isNew ? " newtank" : ""}" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${isNew ? "Add A Tank" : `Edit ${esc(t.name)}`}</div><button class="primary small edtop" id="edsave2" ${this._state.busy === "tank" ? "disabled" : ""}>Save</button><button class="x" id="close" aria-label="Close">✕</button></div>
+      ${sec("basics", "Basics", `
+      ${inp("name", "Name")}
+      <label>Group<select id="ed_group">${F_GROUPS.map((g) => `<option ${g === (t.group || "Other") ? "selected" : ""}>${g}</option>`).join("")}</select></label>
+      <label class="chk"><input type="checkbox" id="ed_planned" ${t.planned ? "checked" : ""}> Planned (Not Set Up Yet)</label>
+      ${this._sizeHtml(t)}
+      <div id="ed_lineWrap" ${t.group === "Shrimp" || String(t.line || "").trim() ? "" : "hidden"}>${inp("line", "Strain / Line")}</div><div class="row2">${!t.started || /^\d{4}-\d{2}-\d{2}$/.test(t.started) ? `<label>Started<input id="ed_started" type="date" value="${v("started")}"></label>` : inp("started", "Started")}${inp("startedNote", "Start Note")}</div>
+      `)}
+      ${sec("schedule", "Schedules", `
+      ${isNew ? `<div class="esec" id="wcq"><div class="elabel">Water Change Reminders?</div><div class="quick"><button type="button" class="qb segb ${this._state.wcPick === 7 ? "on" : ""}" id="wcq7" aria-pressed="${this._state.wcPick === 7}">🔔 Remind Me Every 7 Days</button><button type="button" class="qb segb ${this._state.wcPick === 0 ? "on" : ""}" id="wcq0" aria-pressed="${this._state.wcPick === 0}">📋 Just Track (No Reminders)</button></div></div>` : ""}
+      <label>Water Change Every (Days)<input id="ed_wcDays" inputmode="numeric" placeholder="Off" value="${v("wcDays")}"></label>
+      <label>Test Every (Days)<input id="ed_testDays" inputmode="numeric" placeholder="Off" value="${v("testDays")}"></label>
+      <div class="row2"><label>Feed Every (Days)<input id="ed_feedDays" inputmode="numeric" placeholder="Off" value="${+t.feedDays > 0 ? esc(t.feedDays) : ""}"></label>${inp("food", "Usual Food", "e.g. pellets")}</div>
+      <div class="esec fastsec"><div class="elabel">Fasting Days</div><div class="days" id="ed_fast">${WDAYS.map((d) => `<label class="day"><input type="checkbox" value="${d}" ${(t.fastDays || []).includes(d) ? "checked" : ""}><span>${d}</span></label>`).join("")}</div></div>
+      <label class="chk"><input type="checkbox" id="ed_quarantine" ${t.quarantine === true ? "checked" : ""}> Quarantine Tank</label>
+      <label>Quarantine Days<input id="ed_qDays" inputmode="numeric" placeholder="28" value="${+t.qDays > 0 ? esc(t.qDays) : ""}"></label>
+      `)}
+      ${sec("livestock", "Livestock", `
+      ${rowsBlock("ls", "Livestock", t.livestock)}
+      `)}
+      ${sec("gear", "Equipment", `
+      ${rowsBlock("gear", "Equipment To Maintain", t.gear)}
+      `)}
+      ${sec("water", "Water Targets", `
+      ${this._spEdHtml()}
+      <label>Water Preset<select id="ed_waterPreset"><option value="">None (No Targets)</option>${WPRESETS.map(([k, n]) => `<option value="${k}" ${k === (t.waterPreset || "") ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
+      ${rowsBlock("wp", "Water Values To Track", Array.isArray(t.waterParams) ? t.waterParams : [])}
+      `)}
+      ${sec("doses", "Regular Doses", `
+      ${rowsBlock("dose", "Regular Doses", t.doses || [])}
+      `)}
+      ${sec("plants", "Plants", `
+      ${this._plantsEdHtml(t, isNew)}
+      `)}
+      <details class="morenotes" ${["stock", "equipment", "lights", "notes", ...(oldPl ? ["plants"] : [])].some((k) => String(t[k] || "").trim()) ? "open" : ""}><summary>More Notes (Stock, Equipment, Lights, Notes)</summary>
+      ${ta("stock", "Stock Notes", 2)}${ta("equipment", "Equipment Notes", 2)}${ta("lights", "Lights", 2)}${ta("notes", "Notes", 4)}${oldPl ? ta("plants", "Old Plants Note", 3) + `<div class="muted small">From before the plant list. Change it or clear it; the plant list above is what the tank uses.</div>` : ""}</details>
+      <div class="row2 savebar"><button class="primary alt" id="edcancel">Cancel</button><button class="primary" id="edsave" ${this._state.busy === "tank" ? "disabled" : ""}>Save</button></div>
+    </div></div>`;
+    }
     return `<div class="overlay" id="ov"><div class="modal${isNew ? " newtank" : ""}" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${isNew ? "Add A Tank" : `Edit ${esc(t.name)}`}</div><button class="primary small edtop" id="edsave2" ${this._state.busy === "tank" ? "disabled" : ""}>Save</button><button class="x" id="close" aria-label="Close">✕</button></div>
       ${inp("name", "Name")}
       <label>Group<select id="ed_group">${F_GROUPS.map((g) => `<option value="${g}" ${g === (t.group || "Other") ? "selected" : ""}>${window.ARC.showLabel(g)}</option>`).join("")}</select></label>
@@ -3217,7 +3509,7 @@ class FishRoomCard extends RoomCardBase {
       const b = e.target.closest && e.target.closest(".phbtn[data-photo]");
       if (b) { e.preventDefault(); this._phPick(b.dataset.photo); return; }
       const th = e.target.closest && e.target.closest("[data-thumb]");
-      if (th && th.querySelector("img")) { e.preventDefault(); this._phOpen(th.dataset.thumb, th); }
+      if (th && th.querySelector("img") && !th.classList.contains("phnoview")) { e.preventDefault(); this._phOpen(th.dataset.thumb, th); }
     });
     this.shadowRoot.addEventListener("keydown", (e) => {
       if (e.key !== "Enter" && e.key !== " ") return;
@@ -3236,8 +3528,10 @@ class FishRoomCard extends RoomCardBase {
       if (!el.isConnected) return;
       const banner = el.classList.contains("phbanner");
       const ok = d && P.validData(d.data);
-      el.innerHTML = ok ? `<img src="${esc(d.data)}" alt="${banner ? "Tank Photo" : "Photo"}" loading="lazy">` : "";
-      if (ok) { el.setAttribute("role", "button"); el.setAttribute("tabindex", "0"); el.setAttribute("aria-label", el.dataset.label ? `View Photos: ${el.dataset.label}` : "View Photos"); } else { el.removeAttribute("role"); el.removeAttribute("tabindex"); el.removeAttribute("aria-label"); }
+      // (the app's photo cards and tank page: the photo whole at its own shape on a blurred copy of itself, never cropped)
+      const fill = el.classList.contains("phfill"), noview = el.classList.contains("phnoview");
+      el.innerHTML = !ok ? "" : fill ? `<img class="phbg" src="${esc(d.data)}" alt="" aria-hidden="true"><img class="phfg" src="${esc(d.data)}" alt="${noview ? "" : banner ? "Tank Photo" : "Photo"}">` : `<img src="${esc(d.data)}" alt="${banner ? "Tank Photo" : "Photo"}" loading="lazy">`;
+      if (ok && !noview) { el.setAttribute("role", "button"); el.setAttribute("tabindex", "0"); el.setAttribute("aria-label", el.dataset.label ? `View Photos: ${el.dataset.label}` : "View Photos"); } else { el.removeAttribute("role"); el.removeAttribute("tabindex"); el.removeAttribute("aria-label"); }
       d = ok ? d : null;
       if (banner) el.hidden = !d;
     };
@@ -3766,6 +4060,19 @@ class FishRoomCard extends RoomCardBase {
     const hadModal = !!this.shadowRoot.getElementById("ov");
     const snap = this._snapshot(), edKeep = this._edKeep();
     const s = this._state;
+    const APP = this._app() ? window.ARC.APP : null; // the Siphon app's layout (layout: "app"); never on the dashboard
+    if (APP) {
+      // a tank page opens on Overview (a Search jump on what it shows); a new Log Something kind shows the Log tab
+      if (s.open !== this._appOpenSeen) { if (!s.ttabKeep) s.ttab = s.recentFocus ? "log" : s.hiLs ? "livestock" : "overview"; s.ttabKeep = false; if (!s.open) s.appMenu = s.appMenu === "tank" ? null : s.appMenu; this._appOpenSeen = s.open; this._appEvSeen = s.ev; }
+      else if (s.ev !== this._appEvSeen) { if (s.open) s.ttab = "log"; this._appEvSeen = s.ev; }
+      if (s.recentFocus && s.open) s.ttab = "log";
+      // a tank just added (Add Tank saved and closed): shown on Tanks, where its card is
+      if (this._appPrevModal === "addtank" && !s.modal && !s.open && this._model().tanks.length) s.appTab = "tanks";
+      this._appPrevModal = s.modal;
+      if (s.modal !== "buy" && s.modal !== "sale") s.appReturn = null;
+      // Money is a tab: with nothing else open it is the page
+      if ((s.appTab || "tanks") === "money" && !s.modal && !s.open) Object.assign(s, { modal: "money" }, s.moneyPer ? {} : this._moneyOpenState());
+    }
     const { tanks, tanksById, logs, sales, money, supplies } = this._model();
     const active = tanks.filter((t) => !t.archived);
     const live = active.filter((t) => !t.planned), planned = active.filter((t) => t.planned), archived = tanks.filter((t) => t.archived);
@@ -3987,7 +4294,7 @@ class FishRoomCard extends RoomCardBase {
         return `<div class="kv"><span>${esc(wpName(p))}${hasRange(p) ? ` <span class="muted small">(${esc(rangeTxt(p))}${/^°[FC]$/.test(u) ? u : u ? ` ${esc(u)}` : ""})</span>` : ""}</span><span><span class="${bad ? "neg" : ""}">${esc(fmtVal(p, L.v))}${bad ? " ⚠️" : ""}</span>${L.date !== lastTestDate ? ` <span class="muted small">${esc(agoT(L.date))}</span>` : ""}</span></div>`;
       }).join("") + (untested.length ? `<div class="muted small" style="margin-top:6px">Not Tested Yet: ${esc(untested.map((p) => wpName(p)).join(", "))}</div>` : "");
       const chartHtml = t.tests.length
-        ? `<details class="graph" ${s.wparam ? "open" : ""}><summary>📈 Graph</summary><div class="seg wrap">${t.wp.map((p) => `<button type="button" class="segb ${sel && p.k === sel.k ? "on" : ""}" data-wp="${esc(p.k)}" aria-pressed="${sel && p.k === sel.k ? "true" : "false"}">${esc(wpName(p))}</button>`).join("")}</div>${sel ? testChartHtml(sel, pts, t.logs.filter((l) => l._d.type === "wc").map((l) => l._d.date)) : ""}</details>`
+        ? `<details class="graph" ${s.wparam ? "open" : ""}><summary>📈 Graph</summary><div class="seg wrap">${t.wp.map((p) => `<button type="button" class="segb ${sel && p.k === sel.k ? "on" : ""}" data-wp="${esc(p.k)}" aria-pressed="${sel && p.k === sel.k ? "true" : "false"}">${esc(wpName(p))}</button>`).join("")}</div>${sel ? testChartHtml(sel, pts, t.logs.filter((l) => l._d.type === "wc").map((l) => l._d.date), APP ? 180 : 90) : ""}</details>`
         : "";
       const riseHtml = t.rising.map((p) => `<div class="warnc rising">📈 ${esc(wpName(p))} Rising</div>`).join("")
         + (t.falling || []).map((p) => `<div class="warnc rising">📉 ${esc(wpName(p))} Falling</div>`).join("")
@@ -4000,6 +4307,8 @@ class FishRoomCard extends RoomCardBase {
       // no test yet: one line and the button that logs one (onboarding), instead of every value listed as Not Tested Yet
       const noTests = !t.tests.length && !t.archived ? this._onbEmpty("No Water Tests Yet. Log one to start the graph.", `<button class="primary alt small" data-test="1">📊 Log A Test</button>`) : "";
       const waterHtml = t.planned ? "" : `${this._sect("Water Tests")}${riseHtml}${insHtml}${noTests || wrows}${chartHtml}`;
+      // (the app's Water tab: the warnings and insights, the graph open, then the last readings)
+      const waterApp = !APP || t.planned ? "" : `${riseHtml}${insHtml}${noTests || `${chartHtml.replace(/<details class="graph" (open )?/, '<details class="graph" open ')}${this._sect("Last Test")}<div class="lcard">${wrows}</div>`}`;
       // Regular Doses: when each was last dosed, and when it is due again (doses with an Every)
       const lastDose = (what) => { for (let i = t.logs.length - 1; i >= 0; i--) { const d = t.logs[i]._d; if (d.type === "dose" && d.date && nameKey(d.what) === nameKey(what)) return d.date; } return ""; };
       const doseHist = t.planned || t.archived || !t.doses.length ? "" : `${this._sect("Regular Doses")}${t.doses.map((x) => {
@@ -4008,8 +4317,15 @@ class FishRoomCard extends RoomCardBase {
         return `<div class="kv"><span>🧪 ${esc(x.what)}</span><span>${lastD ? `Last ${esc(pretty(lastD))} (${esc(agoT(lastD))})` : `<span class="muted">Never Logged</span>`}${dueTxt ? `<br><span class="small ${due.late ? "neg" : due.left === 0 ? "warnc" : "muted"}">${dueTxt}</span>` : ""}</span></div>`;
       }).join("")}`;
       const ordHtml = !t.planned && (t.orders || []).length ? `${this._sect("On Order")}${t.orders.map((l) => this._orderHtml(l)).join("")}` : "";
-      const blocksHtml = `${ordHtml}${this._sect(`Livestock <button class="infob" id="lsinfo" aria-expanded="${!!s.lsInfo}" aria-controls="lsinfotxt" aria-label="How Counts Work">ⓘ</button>`, { rawTitle: true })}${s.lsInfo ? `<div class="muted small" id="lsinfotxt">Counts come from your log: Added, Birth, Loss, Sale and Count entries. ✏️ Edit sets one by hand.</div>` : ""}${lsHtml}${this._tankMapHtml(t)}${waterHtml}${doseHist}${t.gear.length ? `${this._sect("Equipment")}${gearHtml}` : t.archived ? "" : `${this._sect("Equipment")}${this._onbEmpty("No Equipment Yet. Add a filter or heater to get cleaning reminders.", `<button class="primary alt small" data-onbfix="gear">🧽 Add Equipment</button>`)}`}`;
-      modal = this._itemModalHtml({
+      const lsBlock = `${this._sect(`Livestock <button class="infob" id="lsinfo" aria-expanded="${!!s.lsInfo}" aria-controls="lsinfotxt" aria-label="How Counts Work">ⓘ</button>`, { rawTitle: true })}${s.lsInfo ? `<div class="muted small" id="lsinfotxt">Counts come from your log: Added, Birth, Loss, Sale and Count entries. ✏️ Edit sets one by hand.</div>` : ""}${lsHtml}`;
+      const gearBlock = `${t.gear.length ? `${this._sect("Equipment")}${gearHtml}` : t.archived ? "" : `${this._sect("Equipment")}${this._onbEmpty("No Equipment Yet. Add a filter or heater to get cleaning reminders.", `<button class="primary alt small" data-onbfix="gear">🧽 Add Equipment</button>`)}`}`;
+      const mapHtml = this._tankMapHtml(t);
+      const blocksHtml = `${ordHtml}${lsBlock}${mapHtml}${waterHtml}${doseHist}${gearBlock}`;
+      const subtitle = t.archived ? "Archived" : `${t.statusText.replace(/^WC\b/, "Water Change")}${t.nextWc && t.nextWc > todayStr() ? ` · Next ${prettyIn(t.nextWc, true)}` : ""}`;
+      if (APP) modal = APP.tankPage(this, t, { alerts, subtitle, quickHtml, statusHtml, ordHtml, lsBlock, mapHtml, waterHtml: waterApp, doseHist, gearBlock, info,
+        logFormHtml: t.archived ? `<div class="muted small">Archived: Unarchive To Log</div>` : logFormHtml,
+        recentHtml: this._logList(F_LOG, recent, { tanksById, hideTank: true }) + moreHtml });
+      else modal = this._itemModalHtml({
         titleHtml: esc(t.name),
         subtitle: t.archived ? "Archived" : `${t.statusText}${t.nextWc && t.nextWc > todayStr() ? ` · Next ${prettyIn(t.nextWc, true)}` : ""}`,
         alerts,
@@ -4031,6 +4347,24 @@ class FishRoomCard extends RoomCardBase {
     const generalSales = logs.filter((l) => !l._d.tankId).slice().reverse().slice(0, 6);
     // onboarding: a brand-new app (nothing saved at all) shows only the welcome: no empty Purchase / Sale / Money / Supplies
     const fresh = this._onbFresh(tanks, logs, supplies);
+    if (APP) {
+      // the Siphon app: one tab's page (Today, Tanks, or Money's page under its own popup), the tank page, the Log sheet
+      const tab = s.appTab || "tanks";
+      const generalHtml = generalSales.length ? `${this._sect("General Purchases & Sales", { major: true })}${this._logList(F_LOG, generalSales, { tanksById, hideTank: true, noEdit: s.modal === "money" || s.modal === "search" })}` : "";
+      const plannedApp = planned.length ? `${this._sect("Planned", { major: true })}<div class="tcards" style="padding:0">${planned.map((x) => (x.broken ? this._tile(x) : APP.tankCard(this, x))).join("")}</div>` : "";
+      let page;
+      if (!tanks.length) page = `${APP.appBar("Siphon")}<div class="apage" style="padding:0 16px">${sampleBanner}${body}</div>`;
+      else if (tab === "tanks") page = APP.tanksHtml(this, { tanks, live, welcome: body, sampleBanner, plannedHtml: plannedApp, suppliesHtml, generalHtml, archivedHtml: this._archivedHtml(archived.map((x) => ({ key: x.uid, name: x.name }))), calc: this._calcOn(), orders: ordN, rack: live.some((x) => (x.group || "Other") === "Shrimp") });
+      else if (tab === "money") page = APP.appBar("Money");
+      else page = APP.todayHtml(this) + (sampleBanner ? `<div style="padding:0 16px">${sampleBanner}</div>` : "");
+      const fab = tanks.length && tab === "tanks" && live.length ? `<button class="fab" id="appfab" aria-label="Log Something">${APP.ic("logplus", 26)}</button>` : ""; // (Tanks: a round button; Today and a tank page have Log in their top bar)
+      // a small popup with nothing to type (the Siphon Pro limit, Can't Show This One) stays a dialog; every form is a page
+      if (/^\s*<div class="overlay" id="ov"><div class="modal small"/.test(modal) && !/<(input|select|textarea|canvas)\b/.test(modal)) modal = modal.replace('<div class="overlay" id="ov">', '<div class="overlay adlg" id="ov">');
+      if (tab === "money" && s.modal === "money") modal = modal.replace(/^\s*<div class="overlay" id="ov"><div class="modal mmodal" role="dialog" aria-modal="true"/, '<div class="overlay apptab" id="ov"><div class="modal mmodal" role="region"');
+      const sheet = s.logSheet ? APP.logSheet(this, active.filter((x) => !x.planned && !x.broken)) : "";
+      const html = `<ha-card class="app">${page}${fab}</ha-card>${modal}${sheet}${this._coachHtml(t)}`;
+      this.shadowRoot.innerHTML = `<style>${STYLE}${this.THEME || ""}${APP.CSS}${this._styleExtra()}</style>${APP.deEmoji(html).replace(/(<span class="rfl">|aria-label=")Button Says/g, "$1Log It As").replace(/(<span class="rfl">|aria-label=")Second Button/g, "$1Also Offer")}`;
+    } else
     this.shadowRoot.innerHTML = `<style>${STYLE}${this.THEME || ""}${this._styleExtra()}</style><ha-card>
       ${fresh ? this._onbFreshHtml(body) : `${this._headHtml({
         titleHtml: `🐟 ${esc(this._lbl("title", (this._config && this._config.title) || "Fish Room"))}`,
@@ -4055,6 +4389,7 @@ class FishRoomCard extends RoomCardBase {
     this._edPut(edKeep);
     this._bind(t, buyCfg, saleCfg, tanks, live);
     this._onbBind(t); // onboarding: welcome, guided setup, tour, sample tank, empty-state buttons
+    if (APP) this._appBind();
     // Edit Entry: a new What Happened redraws the editor with that kind's boxes (a Treatment's Days)
     this.shadowRoot.getElementById("le_type")?.addEventListener("change", (e) => { this._state.leType = { uid: this._state.editLog, v: e.target.value }; this._render(); });
     // and a new What or Tank shows where the animals go (Row), without redrawing (a tap on Save right after typing still lands)
@@ -4067,7 +4402,8 @@ class FishRoomCard extends RoomCardBase {
     }
     this._spBind(); this._fitBind(); this._pgBind(); this._phBind(); this._phRekeyMerged(); this._phFill(); this._phViewer();
     // a popup just closed: the rest of a double tap on its Save must not open what was underneath
-    if (hadModal && !this.shadowRoot.getElementById("ov")) this._shieldUntil = Date.now() + 450;
+    if (hadModal && !this.shadowRoot.getElementById("ov") && !this._tabSwitch) this._shieldUntil = Date.now() + 450;
+    this._tabSwitch = false; // (a bottom-bar tab that closed Money's page is not the end of a double tap)
   }
   _bind(t, buyCfg, saleCfg, tanks, live) {
     const r = this.shadowRoot, s = this._state;
@@ -4280,7 +4616,7 @@ class FishRoomCard extends RoomCardBase {
       if (!t.archived && s.confirmArch !== t.uid) {
         // "tap again" only stays armed for 5 seconds; only the button changes, both ways (typing and a Did You Mean are left alone)
         s.confirmArch = t.uid; const ab = this.shadowRoot.getElementById("archbtn"); if (ab) ab.textContent = "Tap Again To Archive";
-        this._armFor("arch", () => s.confirmArch === t.uid, () => { s.confirmArch = null; const b = this.shadowRoot.getElementById("archbtn"); if (b) b.textContent = "🗄️ Archive"; });
+        this._armFor("arch", () => s.confirmArch === t.uid, () => { s.confirmArch = null; const b = this.shadowRoot.getElementById("archbtn"); if (b) { if (this._app()) this._render(); else b.textContent = "🗄️ Archive"; } });
         return;
       }
       if (!t.archived && this._armFresh("arch")) return; // the second half of a double tap is not the confirm

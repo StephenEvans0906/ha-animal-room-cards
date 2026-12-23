@@ -7,6 +7,7 @@
   const when = (iso) => { if (!iso) return ""; const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }); };
 
   const store = new FishStore.Store(FishStore.defaultBackend(window));
+  const APPL = !!(window.ARC && window.ARC.APP); // Redesign B's layout (card/applayout.js): bottom bar, Today, More
   let pending = null;
   let importFromWelcome = false; // (First Five Minutes: an import started on the welcome ends on the tanks it made; cleared once the tanks show)
 
@@ -132,8 +133,9 @@
     if (card) return true;
     if (!local || !window.customElements || !customElements.get("fish-room-card")) return false;
     card = document.createElement("fish-room-card");
-    card.setConfig({ type: "custom:fish-room-card", ask: false, title: "Siphon", pro_gate: true, free_tanks: FREE_TANKS, samples: true, restore: true, units_pref: true, guided: true, widget_tip: true, import: !!$("sheetcard") });
+    card.setConfig({ type: "custom:fish-room-card", ask: false, title: "Siphon", ...(APPL ? { layout: "app" } : {}), pro_gate: true, free_tanks: FREE_TANKS, samples: true, restore: true, units_pref: true, guided: true, widget_tip: true, import: !!$("sheetcard") });
     fitToast();
+    if (APPL) card.style.setProperty("--navh", document.body.style.getPropertyValue("--navh") || "80px");
     $("cardhost").appendChild(card);
     card.hass = local.hass;
     return true;
@@ -141,7 +143,7 @@
   let keepMsg = false; // a notice the user hasn't seen yet stays when Phone Data opens
   function dropPreview() { pending = null; $("preview").classList.add("hidden"); $("pastebox").classList.add("hidden"); $("pastetext").value = ""; }
   let dataFrom = null; // what opened Phone Data: focus goes back there when it closes (screen readers)
-  function show(view) {
+  function show(view, grp) {
     const canCard = view === "card" && startCard();
     if (canCard) importFromWelcome = false;
     const wasData = !$("dataview").classList.contains("hidden");
@@ -159,6 +161,15 @@
       try { to.focus({ preventScroll: true }); } catch (e) {}
     }
     if (canCard && tipsDue) setTimeout(maybeTips, 400);
+    // (the app layout: the bottom bar follows; Phone Data opens on More's list, or on the screen asked for)
+    if (APPL) {
+      if (canCard) { if (navTab === "more") navTab = (card && card._state && card._state.appTab) || "tanks"; }
+      else { navTab = "more"; if (grp !== undefined || !wasData) moreGo(grp || "", !wasData); }
+      navMark();
+      document.body.classList.toggle("navcover", false); $("appnav").removeAttribute("inert");
+      if (card && card._appTold) card._appTold = null; // (the card says again whether its page covers the bar)
+      if (canCard && card && card._appTell) card._appTell();
+    }
   }
   // Units: Temperature °F / °C is a per-phone choice (the data stays °F); the card reads the pref on every render
   const TEMP_UNIT = "fishroom/pref.tempUnit";
@@ -194,11 +205,21 @@
     ["🧽", "Equipment & Reminders", "Add filters, CO2 and other gear in ✏️ Edit with how often they're due. Their ✓ button logs it and starts the count again."],
     ["💰", "Money", "Purchases and sales add up in 💰 Money: tap it for months, years, what sold and who bought, and export it."],
   ];
+  // (the app layout: the same tour, for the bottom bar and the Log button; the icon is the screen's own line icon)
+  const TIPS_APP = [
+    ["tank", "Log From Anywhere", "Tap a tank for its page and quick buttons: most save in one tap, with Undo. Or tap Log, pick a tank, then what you did."],
+    ["today", "Today Is Your List", "Everything due today, from every tank, in one list. With Siphon Pro, tap a task's circle twice to log it, with Undo."],
+    ["hash", "Counts Come From Your Log", "Added, Birth, Loss, Sale and Count entries keep each livestock number right. Edit Tank sets one by hand."],
+    ["flask", "Water Tests", "A tank's Water tab shows the graph and the last test. Set targets in Edit Tank and values out of range are flagged."],
+    ["menu", "Money And More", "Purchases and sales add up in Money. Backup, reminders, units and help are in More."],
+  ];
+  if (APPL) TIPS.splice(0, TIPS.length, ...TIPS_APP);
   const tipsSeen = () => { try { return window.localStorage.getItem(TIPS_SEEN) === "1"; } catch (e) { return false; } };
   let tipI = 0, tipsFrom = null;
   function drawTip() {
     const [icon, title, text] = TIPS[tipI];
-    $("tipicon").textContent = icon; $("tiptitle").textContent = title; $("tiptext").textContent = text;
+    if (APPL) $("tipicon").innerHTML = window.ARC.APP.ic(icon, 40); else $("tipicon").textContent = icon;
+    $("tiptitle").textContent = title; $("tiptext").textContent = text;
     $("tipstep").textContent = `Quick Tips · ${tipI + 1} Of ${TIPS.length}`;
     $("tipdots").innerHTML = TIPS.map((_, k) => `<i class="${k === tipI ? "on" : ""}"></i>`).join("");
     $("tipnext").textContent = tipI === TIPS.length - 1 ? "Done" : "Next";
@@ -244,13 +265,118 @@
     }, { passive: true });
   }
   window.SiphonTips = { show: showTips, maybe: maybeTips };
-  $("dataopen").addEventListener("click", () => { if (!keepMsg) $("msg").className = "msg hidden"; keepMsg = false; show("data"); });
+
+  // ---- Redesign B: the app layout (cards/applayout.js). A bottom bar with Today / Tanks / Money / More; the card draws
+  // Today, Tanks, Money and the full-screen pages (config layout: "app"); More is the Phone Data page split into screens.
+  // Without applayout.js (older test rigs) the app stays as it was. ----
+  // Tanks first, and Siphon opens on it (Stephen, 2026-12-23: the showcase page); Today keeps its count of tasks due
+  const navTabs = [["tanks", "Tanks", "tank"], ["today", "Today", "today"], ["money", "Money", "wallet"], ["more", "More", "menu"]];
+  let navTab = "tanks", moreGrp = "";
+  const MORE_TITLES = { backup: "Backup & Restore", pro: "Siphon Pro", reminders: "Phone Reminders", units: "Units & Display", import: "Import From A Spreadsheet", journal: "Tank Journal", help: "Help & Feedback", about: "About", sync: "Home Assistant" };
+  function navBuild() {
+    if (!APPL) return;
+    const A = window.ARC.APP;
+    document.body.classList.add("app");
+    $("appnav").innerHTML = `<div role="tablist" aria-label="Sections">${navTabs.map(([k, n, ic]) => `<button role="tab" id="nav_${k}" data-nav="${k}" aria-controls="${k === "more" ? "dataview" : "cardview"}" aria-selected="${k === navTab}" tabindex="${k === navTab ? 0 : -1}"><span class="npill">${A.ic(ic)}</span><span>${n}</span>${k === "today" ? '<span class="nbadge hidden" id="navdue" aria-hidden="true"></span>' : ""}</button>`).join("")}</div>`;
+    $("appnav").classList.remove("hidden");
+    const btns = [...$("appnav").querySelectorAll("[data-nav]")];
+    btns.forEach((b) => {
+      b.addEventListener("click", () => navGo(b.dataset.nav, true));
+      b.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        e.preventDefault(); const i = btns.indexOf(b), n = btns[(i + (e.key === "ArrowRight" ? 1 : btns.length - 1)) % btns.length]; n.focus(); navGo(n.dataset.nav, false);
+      });
+    });
+    $("moreback").innerHTML = A.ic("back");
+    $("moreback").addEventListener("click", () => moreGo(""));
+    // Backup & Restore: a backup file of everything (the card's Export, Full Backup), Free too
+    $("moreexport").classList.remove("hidden");
+    $("moreexport").addEventListener("click", () => { navGo("tanks"); if (card) { Object.assign(card._state, { open: null, modal: "export" }); card._render(); moreBack = { grp: "backup", modal: "export" }; } });
+    navFit();
+    window.addEventListener("resize", navFit);
+  }
+  // the bottom bar's real height (it grows with Android's font size): the card's pages and the snackbar end above it
+  function navFit() {
+    if (!APPL) return;
+    const h = Math.max(64, Math.ceil($("appnav").getBoundingClientRect().height || 80));
+    document.body.style.setProperty("--navh", `${h}px`);
+    if (card) card.style.setProperty("--navh", `${h}px`);
+  }
+  function navMark() {
+    if (!APPL) return;
+    $("appnav").querySelectorAll("[data-nav]").forEach((b) => { const on = b.dataset.nav === navTab; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
+  }
+  // a tab: Today / Tanks / Money are the card's, More is the Phone Data page (its list, or one of its screens)
+  function navGo(tab, focus) {
+    if (!APPL) return;
+    if (tab === "more") {
+      navTab = "more"; navMark();
+      if (!keepMsg) $("msg").className = "msg hidden"; keepMsg = false;
+      show("data"); moreGo("", focus);
+      return;
+    }
+    if (!startCard()) return;
+    show("card");
+    if (card.appTab(tab) === false) { navTab = (card._state && card._state.appTab) || "tanks"; navMark(); return; } // a typed form asked first
+    navTab = tab; navMark();
+    if (focus) { try { (card.shadowRoot.querySelector("#apptitle") || card.shadowRoot.querySelector("#mtitle")).focus({ preventScroll: true }); } catch (e) {} }
+  }
+  // More's list, or one screen of it ("backup", "reminders", …)
+  function moreGo(grp, focus = true) {
+    moreGrp = grp || "";
+    const dv = $("dataview");
+    if (moreGrp) dv.setAttribute("data-grp", moreGrp); else dv.removeAttribute("data-grp");
+    $("moreback").classList.toggle("hidden", !moreGrp);
+    $("datatitle").textContent = moreGrp ? MORE_TITLES[moreGrp] || "More" : "More";
+    $("morehome").classList.toggle("hidden", !!moreGrp);
+    if (!moreGrp) moreRows();
+    window.scrollTo(0, 0);
+    if (focus) try { $("datatitle").focus({ preventScroll: true }); } catch (e) {}
+  }
+  function moreRows() {
+    const A = window.ARC.APP, P = window.SiphonPro || {};
+    const txt = (id) => { const el = $(id); return el && !el.closest(".hidden") ? el.textContent.trim() : ""; };
+    const row = (k, icon, title, sub, extra = "") => `<button class="mrow" data-more="${k}"><span class="c">${A.ic(icon)}</span><span class="tx"><span class="t">${esc(title)}</span>${sub ? `<span class="s">${esc(sub)}</span>` : ""}</span>${extra}<span class="ch">${A.ic("chev", 22)}</span></button>`;
+    const rem = (() => { try { const r = JSON.parse(window.localStorage.getItem("fishroom/pref.reminders") || "null"); return r && r.on ? `On · ${fmtTime(r.time || "09:00")}` : "Off"; } catch (e) { return ""; } })();
+    const backupSub = txt("fbk_title") && !/Checking/.test(txt("fbk_title")) ? txt("fbk_title") : txt("auto_info").split("\n")[0];
+    $("morehome").innerHTML = `<button class="morepro" data-more="pro"><span class="c">${A.ic("star", 28)}</span><span class="tx"><span class="t">Siphon Pro</span><span class="s">${esc(P.active ? "Unlocked: Thank You!" : "Unlimited Tanks, Reminders, Cloud Backup")}</span></span><span class="ch">${A.ic("chev", 22)}</span></button>
+      ${row("backup", "cloud", "Backup & Restore", backupSub)}
+      ${$("remcard").classList.contains("hidden") ? "" : row("reminders", "bell", "Phone Reminders", rem)}
+      ${row("units", "ruler", "Units & Display", `Temperature °${tempUnit()}`)}
+      ${row("import", "upload", "Import From A Spreadsheet", "")}
+      ${row("journal", "journal", "Tank Journal", "", P.active ? "" : '<span class="pro">PRO</span>')}
+      ${row("calc", "calc", "Calculators", "Water Change, Dosing, Volume")}
+      ${row("tips", "sparkle", "Quick Tips", "")}
+      ${row("help", "help", "Help & Feedback", "Report A Problem, Send An Idea")}
+      ${row("about", "info", "About", txt("build"))}
+      ${owner ? row("sync", "cycle", "Home Assistant", txt("ha_status")) : ""}`;
+    $("morehome").querySelectorAll("[data-more]").forEach((b) => b.addEventListener("click", () => moreAct(b.dataset.more)));
+  }
+  const fmtTime = (hm) => { const [h, m] = String(hm).split(":").map(Number); if (!isFinite(h)) return hm; return `${((h + 11) % 12) + 1}:${String(m || 0).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
+  let moreBack = null; // a More row that opened one of the card's pages (Calculators, Tank Journal, Export): Back returns to More
+  function moreAct(k) {
+    if (k === "calc") { navGo("tanks"); if (card && card._calcOpen) card._calcOpen(null, null); moreBack = { grp: "", modal: "calc" }; return; }
+    if (k === "tips") { $("tipsopen").click(); return; }
+    if (k === "journal") { $("jnopen").click(); moreBack = { grp: "", modal: "journal" }; return; }
+    moreGo(k);
+  }
+  // the card tells which tab it shows, how many tasks are due today, and when a full-screen page covers the bottom bar
+  document.addEventListener("siphon-apptab", (e) => {
+    const d = e.detail || {};
+    if (navTab !== "more" && d.tab && d.tab !== navTab) { navTab = d.tab; navMark(); }
+    document.body.classList.toggle("navcover", !!d.cover && navTab !== "more");
+    if (d.cover) $("appnav").setAttribute("inert", ""); else $("appnav").removeAttribute("inert");
+    const b = $("navdue"); if (b) { b.textContent = d.due > 99 ? "99+" : String(d.due || ""); b.classList.toggle("hidden", !d.due); }
+    const t = $("nav_today"); if (t) t.setAttribute("aria-label", d.due ? `Today, ${d.due} Due` : "Today");
+  });
+  $("dataopen").addEventListener("click", () => { if (!keepMsg) $("msg").className = "msg hidden"; keepMsg = false; show("data", "backup"); });
   $("back").addEventListener("click", () => show("card"));
   // the welcome screen's "Moving From Another Phone?" opens Backup & Phone Data, where a backup is restored
   document.addEventListener("siphon-restore", () => $("dataopen").click());
   // the welcome screen's "Import From A Spreadsheet" (onboarding): Phone Data, at Import From Spreadsheet Or App
   document.addEventListener("siphon-import", () => {
     $("dataopen").click(); importFromWelcome = true;
+    if (APPL) moreGo("import");
     const box = $("sheetcard"); if (!box) return;
     try { box.scrollIntoView({ block: "start" }); } catch (e) {}
     try { box.querySelector("label[for=sheetfile]").focus({ preventScroll: true }); } catch (e) {}
@@ -308,6 +434,8 @@
   function toast({ message, duration, action }) {
     if (/^⚠️/.test(String(message || ""))) noteProblem(message);
     $("toasttext").textContent = message || "";
+    // (the app layout: a leading emoji shows as its line icon; the words stay the same for a screen reader and tests)
+    if (APPL && message) { const ti = window.ARC.APP.toastIcon(message); if (ti.icon) $("toasttext").innerHTML = `${window.ARC.APP.ic(ti.icon, 20, "tico")}<span class="temoji" aria-hidden="true">${esc(String(message).slice(0, String(message).length - ti.text.length))}</span>${esc(ti.text)}`; }
     const b = $("toastact");
     b.classList.toggle("hidden", !action);
     b.textContent = action ? action.text : "";
@@ -576,7 +704,7 @@
       pending = null;
       $("preview").classList.add("hidden"); $("pastebox").classList.add("hidden"); $("pastetext").value = "";
       render();
-      show("data");
+      show("data", "backup");
       say(`✅ Imported ${plural(c.tanks, "tank")}, ${plural(c.log, "log entry", "log entries")} and ${plural(c.supplies, "supply", "supplies")}.${limitNote(limited)}${photoNote}${saved ? " Changed your mind? Undo Last Import is on this page." : ""}`, "ok");
       limitToast(limited);
       tipsAfterRestore(c);
@@ -917,6 +1045,7 @@
         else if (okMsg) toast({ message: okMsg });
         if (card._render) card._render();
       }
+      if (open && open.today === true && APPL) navGo("today"); // the Today widget's header, Next Up or a reminder: Today
       if (open && open.pro === true && !window.SiphonPro.active) { try { show("card"); } catch (e) {} proSheetOpen(); } // the Free widget's footer
       else if (open && open.tank && card.widgetOpen) { try { show("card"); } catch (e) {} card.widgetOpen(open.tank, open.open); }
       widgetLater();
@@ -1366,7 +1495,7 @@
   }
   $("sp_go").addEventListener("click", () => haSync({ manual: true, approve: true }));
   $("sp_no").addEventListener("click", () => { $("sync_plan").classList.add("hidden"); syncLine("⚠️ Not Synced: Waiting For Your OK (Tap Here)"); say("Sync skipped. Nothing changed.", "ok"); });
-  $("syncline").addEventListener("click", () => { if (!keepMsg) $("msg").className = "msg hidden"; keepMsg = false; show("data"); });
+  $("syncline").addEventListener("click", () => { if (!keepMsg) $("msg").className = "msg hidden"; keepMsg = false; show("data", "sync"); });
   setInterval(() => { if (auth && !document.hidden && $("sync_plan").classList.contains("hidden")) haSync(); }, 120000);
 
   $("ha_signin").addEventListener("click", async () => {
@@ -1430,11 +1559,11 @@
       // only a link for the sign-in in progress (same state) can end it: any other app's link is ignored
       const p0 = await readJson(HAAuth.PENDING_FILE), st = new URLSearchParams(url.slice(url.indexOf("?") + 1 || url.length)).get("state");
       if (!p0 || !st || p0.state !== st) return;
-      await store.backend.write(HAAuth.PENDING_FILE, ""); show("data"); haView("out"); say(`⚠️ ${e.message}`, "bad"); return;
+      await store.backend.write(HAAuth.PENDING_FILE, ""); show("data", "sync"); haView("out"); say(`⚠️ ${e.message}`, "bad"); return;
     }
     if (!cb) return;
     if (P.Browser && P.Browser.close) P.Browser.close().catch(() => {});
-    show("data");
+    show("data", "sync");
     const pend = await readJson(HAAuth.PENDING_FILE);
     if (pend && pend.state !== cb.state && Date.now() - pend.at <= 15 * 60000) return; // another sign-in's link: the one in progress stays
     await store.backend.write(HAAuth.PENDING_FILE, "");
@@ -1466,18 +1595,28 @@
     if (!$("tips").classList.contains("hidden")) { closeTips(); return true; }
     if (!$("prosheet").classList.contains("hidden")) { proSheetClose(); return true; }
     if (card && !$("cardview").classList.contains("hidden")) {
+      // the app layout: its overflow menu and the Log sheet sit over everything in the card; the onboarding tour ends first
+      if (card._appBack && card._appBack(1)) return true;
+      if (APPL && card._state && card._state.coach != null && card._onbTourEnd) { card._onbTourEnd(false); card._render(); return true; }
       const st = card._state || {}, mb = st.modal === "money" && st.moneySheet && card.shadowRoot && card.shadowRoot.getElementById("mperbtn");
       if (mb) { mb.click(); return true; }
       if (card._pv) { card._phClose(); return true; } // the full-screen photo viewer first
       if (card._onbBack && card._onbBack()) return true; // First Five Minutes: a step back in the setup, the tour or its moment closed
       const R = card.shadowRoot;
-      for (const id of ["lecancel", "edcancel", "mvcancel", "plhistclose", "close"]) {
-        const b = R && R.getElementById(id);
-        if (b) { card._viaBack = true; try { b.click(); } finally { card._viaBack = false; } return true; }
-      }
+      const tap = (id) => { const b = R && R.getElementById(id); if (!b) return false; card._viaBack = true; try { b.click(); } finally { card._viaBack = false; } return true; };
+      for (const id of ["lecancel", "edcancel", "mvcancel", "plhistclose"]) if (tap(id)) return true;
+      // a tank page on Water, Livestock or Log goes to Overview first; then the page closes (back to its list)
+      if (card._appBack && card._appBack(2)) return true;
+      // a page opened from More goes back to More
+      if (moreBack && st.modal === moreBack.modal && R && R.getElementById("close")) { const g = moreBack.grp; moreBack = null; tap("close"); navGo("more"); if (g) moreGo(g); return true; }
+      moreBack = null;
+      if (tap("close")) return true;
+      // then Tanks or Money go to Today, and Back on Today leaves the app
+      if (card._appBackTab && card._appBackTab()) return true;
       return false;
     }
-    if (!$("dataview").classList.contains("hidden") && startCard()) { show("card"); return true; }
+    if (!$("dataview").classList.contains("hidden") && APPL && moreGrp) { moreGo(""); return true; } // a More screen: back to More's list
+    if (!$("dataview").classList.contains("hidden") && startCard()) { if (APPL) navGo("tanks", true); else show("card"); return true; }
     return false;
   }
   if (native && P.App && P.App.addListener) {
@@ -1507,7 +1646,7 @@
     if (++taps < 7) return;
     taps = 0;
     if (!owner) {
-      setOwner(true).then(() => { say("✅ Home Assistant link shown.", "ok"); $("hacard").scrollIntoView({ block: "start" }); }, (e) => say(`⚠️ Couldn't save that: ${(e && e.message) || e}`, "bad"));
+      setOwner(true).then(() => { say("✅ Home Assistant link shown.", "ok"); if (APPL) moreGo("sync"); $("hacard").scrollIntoView({ block: "start" }); }, (e) => say(`⚠️ Couldn't save that: ${(e && e.message) || e}`, "bad"));
       return;
     }
     if (auth) { say("Sign out of Home Assistant first, then the link can be hidden again.", "warn"); return; }
@@ -1816,6 +1955,7 @@
       kitUndo = null;
       toast({ message: err ? `⚠️ Sample Not Added: ${err}` : `✅ Sample Tank Added: Try anything on it, then tap Remove Sample Tank` });
       if (!err) { tipsDue = true; kitLook = true; } // Quick Tips once the sample has been looked at: when its popup closes
+      if (!err && APPL) navGo("tanks"); // (the app layout: the sample is on Tanks; Today leaves the sample tank out)
     } catch (e) { toast({ message: `⚠️ Sample Not Added: ${(e && e.message) || e}` }); }
     finally { sampleBusy = false; }
   });
@@ -2610,5 +2750,5 @@
 
   window.SiphonSheetImport = { open: (f) => siFile(f), back: () => (siOpen() ? siBack() : false), isOpen: siOpen };
 
-  store.load().finally(() => { probStart().catch(() => {}); }).then(async () => { await loadOwner(); render(); show("card"); setTimeout(maybeTips, 600); setTimeout(() => { try { widgetTake(); } catch (e) {} }, 300); started = window.HAAuth ? haStart() : null; autoBackup().catch(() => {}); showAuto().catch(() => {}); fbStart().catch(() => {}); return started; }).catch((e) => { $("dataview").classList.remove("hidden"); say(`⚠️ Couldn't open the phone data: ${e.message || e}. Close the app and open it again.`, "bad"); });
+  store.load().finally(() => { probStart().catch(() => {}); }).then(async () => { await loadOwner(); render(); navBuild(); show("card"); setTimeout(maybeTips, 600); setTimeout(() => { try { widgetTake(); } catch (e) {} }, 300); started = window.HAAuth ? haStart() : null; autoBackup().catch(() => {}); showAuto().catch(() => {}); fbStart().catch(() => {}); return started; }).catch((e) => { $("dataview").classList.remove("hidden"); say(`⚠️ Couldn't open the phone data: ${e.message || e}. Close the app and open it again.`, "bad"); });
 })();
