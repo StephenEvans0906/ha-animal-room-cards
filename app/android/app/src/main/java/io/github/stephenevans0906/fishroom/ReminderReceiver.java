@@ -41,11 +41,11 @@ public class ReminderReceiver extends BroadcastReceiver {
     static boolean queue(Context ctx, String key, JSONObject row) throws Exception {
         synchronized (SiphonWidget.class) {
             JSONArray q = SiphonWidget.queue(ctx);
-            if (SiphonWidget.queued(q, key)) return false; // ticked already (on the widget, or a second tap here)
-            JSONObject clean = new JSONObject(row.toString());
-            clean.remove("snooze");
             long now = System.currentTimeMillis();
             String date = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date(now));
+            if (SiphonReminders.queuedOn(q, key, date)) return false; // ticked already today (the widget, or a second tap here)
+            JSONObject clean = new JSONObject(row.toString());
+            clean.remove("snooze");
             q.put(new JSONObject().put("key", key).put("row", clean).put("at", now).put("date", date).put("from", "reminder"));
             // written at once (commit), so a tick is on the phone before the button's work is done
             if (!SiphonWidget.prefs(ctx).edit().putString("queue", q.toString()).commit()) throw new Exception("not saved");
@@ -55,11 +55,15 @@ public class ReminderReceiver extends BroadcastReceiver {
 
     void logIt(Context ctx, String key, JSONObject row) throws Exception {
         if (!row.optString("open").isEmpty()) return; // a water test needs its values: it only opens
-        queue(ctx, key, row);
+        try { queue(ctx, key, row); }
+        catch (Exception e) { SiphonReminders.postNotice(ctx, row, "Not Logged \u00B7 Tap To Open Siphon", SiphonReminders.TASK_MS); return; } // nothing was saved: say so
         SiphonReminders.postLogged(ctx, row);
         SiphonWidget.updateAll(ctx); // the widget shows it ticked
         SiphonRemindersPlugin.queued(); // Siphon open: it logs the tick once the undo time is over
-        later(SiphonReminders.LOGGED_MS + 500, () -> { SiphonReminders.cancelLogged(ctx, key); SiphonReminders.tidy(ctx); });
+        // the notice times out by itself; then the bundle's summary goes if it was the last (a plain delay, not goAsync:
+        // holding the broadcast would hold back the next button tap)
+        final Context app = ctx.getApplicationContext();
+        new Handler(Looper.getMainLooper()).postDelayed(() -> { try { SiphonReminders.cancelLogged(app, key); SiphonReminders.tidy(app, key); } catch (Exception e) { /* left as it is */ } }, SiphonReminders.LOGGED_MS + 500);
     }
 
     void snooze(Context ctx, String key, JSONObject row) throws Exception {
@@ -71,26 +75,25 @@ public class ReminderReceiver extends BroadcastReceiver {
         kept.put(new JSONObject().put("key", key).put("at", at));
         sp.edit().putString("snoozes", kept.toString()).commit();
         SiphonReminders.cancelTask(ctx, key);
-        SiphonReminders.tidy(ctx);
+        SiphonReminders.tidy(ctx, key);
         SiphonReminders.arm(ctx);
     }
 
     void undo(Context ctx, String key, JSONObject row) throws Exception {
         boolean taken = false;
+        String today = SiphonWidget.day(0);
         synchronized (SiphonWidget.class) {
             JSONArray q = SiphonWidget.queue(ctx), kept = new JSONArray();
-            for (int i = 0; i < q.length(); i++) { JSONObject o = q.optJSONObject(i); if (o != null && key.equals(o.optString("key"))) taken = true; else if (o != null) kept.put(o); }
+            // only today's tick from a reminder for this task (a widget tick or an earlier day's stays)
+            for (int i = 0; i < q.length(); i++) { JSONObject o = q.optJSONObject(i); if (o != null && !taken && key.equals(o.optString("key")) && today.equals(o.optString("date")) && "reminder".equals(o.optString("from"))) taken = true; else if (o != null) kept.put(o); }
             if (taken) SiphonWidget.prefs(ctx).edit().putString("queue", kept.toString()).commit();
         }
         SiphonWidget.updateAll(ctx);
         JSONObject fresh = SiphonReminders.taskToday(ctx, key);
         // back with its buttons (quietly) while it's still due; already logged by Siphon: Siphon's own Undo toast has it
         if (taken && fresh != null) SiphonReminders.postTask(ctx, SiphonReminders.plan(ctx), fresh, false);
-        else { SiphonReminders.cancelTask(ctx, key); SiphonReminders.tidy(ctx); }
-    }
-
-    void later(long ms, Runnable r) {
-        final PendingResult pr = goAsync();
-        new Handler(Looper.getMainLooper()).postDelayed(() -> { try { r.run(); } catch (Exception e) { /* left as it is */ } finally { pr.finish(); } }, ms);
+        else if (taken) { SiphonReminders.cancelTask(ctx, key); SiphonReminders.tidy(ctx, key); }
+        // Siphon logged it already (it was open, or opened meanwhile): its own Undo toast takes it back
+        else SiphonReminders.postNotice(ctx, row, "Already Logged In Siphon \u00B7 Undo It There", SiphonReminders.LOGGED_MS);
     }
 }

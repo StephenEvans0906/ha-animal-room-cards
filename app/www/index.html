@@ -88,6 +88,7 @@
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   .chips button { width: auto; min-height: 44px; margin: 0; padding: 0 14px; border-radius: 999px; font-weight: 500; font-size: 15px; background: #0e2026; color: var(--muted); }
   .chips button[aria-pressed=true] { background: #123a33; border-color: var(--accent); color: var(--ink); }
+  #remkinds button[aria-pressed=false] { border-style: dashed; filter: grayscale(1); opacity: .7; }
   .chips.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
   .chips.days button { padding: 0; min-width: 0; font-size: 14px; }
   .chips.days button[aria-pressed=true] { background: #3a2e14; border-color: var(--warn); color: var(--ink); text-decoration: line-through; text-decoration-color: var(--warn); }

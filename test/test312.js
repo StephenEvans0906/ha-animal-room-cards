@@ -114,12 +114,16 @@ const JAVA = "app/android/app/src/main/java/io/github/stephenevans0906/fishroom/
   assert.ok(/setGroup\(GROUP\)/.test(rem) && /setGroupSummary\(true\)/.test(rem) && /GROUP_ALERT_SUMMARY/.test(rem), "bundled, one sound for the batch");
   assert.ok(/canScheduleExactAlarms\(\)/.test(rem) && /setAndAllowWhileIdle/.test(rem) && /setExactAndAllowWhileIdle/.test(rem), "exact only when Android allows it");
   // Log It: the widget's queue, the same entry WidgetTapActivity makes, written at once, never twice
-  assert.ok(/synchronized \(SiphonWidget\.class\)/.test(rcv) && /SiphonWidget\.queued\(q, key\)/.test(rcv) && /\.put\("key", key\)\.put\("row", clean\)\.put\("at", now\)\.put\("date", date\)/.test(rcv), "queued like a widget tick");
+  assert.ok(/synchronized \(SiphonWidget\.class\)/.test(rcv) && /SiphonReminders\.queuedOn\(q, key, date\)/.test(rcv) && /\.put\("key", key\)\.put\("row", clean\)\.put\("at", now\)\.put\("date", date\)/.test(rcv), "queued like a widget tick");
   assert.ok(/SiphonWidget\.prefs\(ctx\)\.edit\(\)\.putString\("queue", q\.toString\(\)\)\.commit\(\)/.test(rcv), "written at once");
   assert.ok(/new SimpleDateFormat\("yyyy-MM-dd", Locale\.US\)/.test(rcv), "dated today");
   assert.ok(/SiphonWidget\.updateAll\(ctx\)/.test(rcv), "the widget redraws");
   assert.ok(/optString\("open"\)\.isEmpty\(\)\) return/.test(rcv), "a test row is never queued");
-  assert.ok(/goAsync\(\)/.test(rcv), "the receiver stays alive for the Logged notice");
+  assert.ok(!/goAsync\(\)/.test(rcv), "no held broadcast (it would hold back the next button tap)");
+  assert.ok(/SiphonReminders\.queuedOn\(q, key, date\)/.test(rcv) && /queuedOn\(q, r\.optString\("key"\), d\.optString\("date"\)\)/.test(rem), "a tick counts for its own day only");
+  assert.ok(/Not Logged \\u00B7 Tap To Open Siphon/.test(rcv) && /Already Logged In Siphon \\u00B7 Undo It There/.test(rcv), "a Log It or Undo that can't work says so");
+  assert.ok(/synchronized \(SiphonWidget\.class\) \{ \/\/ a reminder/.test(read(`${JAVA}SiphonWidgetPlugin.java`)), "takeQueue can't lose a tick written at the same moment");
+  assert.ok(/cancelAll\(ctx\);\n[\s\S]{0,40}int n = 0/.test(rem) || /a new day: yesterday's leftovers go/.test(rem), "a new day's reminder isn't a silent update");
   assert.ok(/putString\("open", new JSONObject\(\)\.put\("tank", tank\)\.put\("open", open\)/.test(open), "Open leaves the widget's open note");
   // the plugin: what app.js calls, and the event it listens for
   for (const m of ["set", "status", "test", "openSettings"]) assert.ok(new RegExp(`@PluginMethod\\s+public void ${m}\\(PluginCall call\\)`).test(plug), `plugin method ${m}`);

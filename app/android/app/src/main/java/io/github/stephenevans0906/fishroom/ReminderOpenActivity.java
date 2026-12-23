@@ -20,7 +20,7 @@ public class ReminderOpenActivity extends Activity {
             String tank = it == null ? null : it.getStringExtra("tank"), open = it == null ? null : it.getStringExtra("open"), key = it == null ? null : it.getStringExtra("key");
             if (tank != null && !tank.isEmpty() && open != null && !open.isEmpty())
                 SiphonWidget.prefs(this).edit().putString("open", new JSONObject().put("tank", tank).put("open", open).toString()).commit();
-            if (key != null) { SiphonReminders.cancelTask(this, key); SiphonReminders.tidy(this); }
+            if (key != null) { SiphonReminders.cancelTask(this, key); SiphonReminders.tidy(this, key); }
         } catch (Exception e) { /* Siphon still opens */ }
         startActivity(new Intent(this, MainActivity.class).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         finish();

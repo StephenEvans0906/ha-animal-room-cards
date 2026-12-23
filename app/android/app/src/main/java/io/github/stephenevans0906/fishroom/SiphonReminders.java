@@ -43,6 +43,8 @@ public class SiphonReminders {
     static final String ACTION_TEST = "app.siphon.tanks.REMINDER_TEST";
     /** How long "Logged ✓ · Tap To Undo" stays before it goes away. */
     static final long LOGGED_MS = 6000;
+    /** A task left in the shade goes by itself after 20 hours (the next day's reminder brings it again if still due). */
+    static final long TASK_MS = 20 * 60 * 60 * 1000L;
     /** Snooze defaults (docs/playbook/DECISIONS.md): "2 Hours", and "Tomorrow" at the person's reminder time. */
     static final long LATER_MS = 2 * 60 * 60 * 1000L;
     static final int ACCENT = Color.parseColor("#3FC8C0");
@@ -55,6 +57,15 @@ public class SiphonReminders {
 
     static JSONArray snoozes(Context ctx) {
         try { return new JSONArray(prefs(ctx).getString("snoozes", "[]")); } catch (Exception e) { return new JSONArray(); }
+    }
+
+    /** A tick for this task on this day is waiting on the widget's queue (a feeding ticked yesterday isn't today's). */
+    static boolean queuedOn(JSONArray q, String key, String date) {
+        for (int i = 0; i < q.length(); i++) {
+            JSONObject o = q.optJSONObject(i);
+            if (o != null && key.equals(o.optString("key")) && (o.optString("date").isEmpty() || date.equals(o.optString("date")))) return true;
+        }
+        return false;
     }
 
     static NotificationManager nm(Context ctx) { return (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE); }
@@ -159,7 +170,7 @@ public class SiphonReminders {
                 if (o.optLong("at", 0) > now + 60000) { kept.put(o); continue; }
                 JSONObject row = taskToday(ctx, o.optString("key"));
                 // still due today, not ticked on the widget meanwhile, and not shown right now: post it again
-                if (row != null && !SiphonWidget.queued(SiphonWidget.queue(ctx), row.optString("key")) && !showing(ctx, row.optString("key"))) postTask(ctx, p, row, true);
+                if (row != null && !queuedOn(SiphonWidget.queue(ctx), row.optString("key"), today) && !showing(ctx, row.optString("key"))) postTask(ctx, p, row, true);
             }
             sp.edit().putString("snoozes", kept.toString()).commit();
         }
@@ -195,6 +206,8 @@ public class SiphonReminders {
     static void postDay(Context ctx, JSONObject p, JSONObject d) {
         JSONArray tasks = d.optJSONArray("tasks");
         boolean single = p.optBoolean("single", false) || tasks == null || tasks.length() == 0;
+        // a new day: yesterday's leftovers go, so today's comes in fresh (an update of the same summary would be silent)
+        cancelAll(ctx);
         // the day's own reminder takes over any snooze for the same task
         JSONArray s = snoozes(ctx), kept = new JSONArray();
         Set<String> keys = new HashSet<>();
@@ -206,7 +219,7 @@ public class SiphonReminders {
             JSONArray q = SiphonWidget.queue(ctx);
             for (int i = 0; i < tasks.length(); i++) {
                 JSONObject r = tasks.optJSONObject(i);
-                if (r == null || SiphonWidget.queued(q, r.optString("key"))) continue; // already ticked on the widget
+                if (r == null || queuedOn(q, r.optString("key"), d.optString("date"))) continue; // already ticked today
                 postTask(ctx, p, r, false); n++;
             }
         }
@@ -246,7 +259,8 @@ public class SiphonReminders {
             .setGroup(GROUP).setGroupAlertBehavior(alert ? Notification.GROUP_ALERT_ALL : Notification.GROUP_ALERT_SUMMARY)
             .setSortKey(String.format(java.util.Locale.US, "%04d", 9999 - Math.min(9999, row.optInt("late", 0))) + row.optString("sub"))
             .setContentIntent(open ? openTask(ctx, row) : openApp(ctx, ID_TASK)).setAutoCancel(true).setWhen(System.currentTimeMillis())
-            .setDeleteIntent(act(ctx, ACTION_TIDY, row));
+            .setDeleteIntent(act(ctx, ACTION_TIDY, row))
+            .setTimeoutAfter(TASK_MS); // (also replaces the short timeout of a "Logged ✓" it takes the place of, after Undo)
         if (open) b.addAction(new Notification.Action.Builder((android.graphics.drawable.Icon) null, "Open", openTask(ctx, row)).build());
         else b.addAction(new Notification.Action.Builder((android.graphics.drawable.Icon) null, "Log It", act(ctx, ACTION_LOG, row)).build());
         b.addAction(new Notification.Action.Builder((android.graphics.drawable.Icon) null, "In 2 Hours", act(ctx, ACTION_SNOOZE, withWhen(row, "later"))).build());
@@ -272,6 +286,14 @@ public class SiphonReminders {
         Notification.Builder b = base(ctx).setContentTitle(row.optString("title", "Siphon")).setContentText(LOGGED_TEXT)
             .setGroup(GROUP).setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY).setContentIntent(act(ctx, ACTION_UNDO, row))
             .setAutoCancel(true).setTimeoutAfter(LOGGED_MS).setDeleteIntent(act(ctx, ACTION_TIDY, row));
+        try { nm(ctx).notify(TAG_TASK + row.optString("key"), ID_TASK, b.build()); } catch (Exception e) { /* nothing to show */ }
+    }
+
+    /** A short notice in a task's place (Undo after Siphon already logged it, or a Log It that couldn't be saved). */
+    static void postNotice(Context ctx, JSONObject row, String text, long ms) {
+        Notification.Builder b = base(ctx).setContentTitle(row.optString("title", "Siphon")).setContentText(text)
+            .setGroup(GROUP).setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY).setContentIntent(openApp(ctx, ID_TASK))
+            .setAutoCancel(true).setTimeoutAfter(ms).setDeleteIntent(act(ctx, ACTION_TIDY, row));
         try { nm(ctx).notify(TAG_TASK + row.optString("key"), ID_TASK, b.build()); } catch (Exception e) { /* nothing to show */ }
     }
 
@@ -315,18 +337,23 @@ public class SiphonReminders {
         return false;
     }
 
-    static int count(Context ctx) {
+    static int count(Context ctx) { return count(ctx, null); }
+
+    /** Tasks in the shade, leaving out one just cancelled (a cancel isn't seen at once). */
+    static int count(Context ctx, String without) {
         int n = 0;
-        try { for (StatusBarNotification s : nm(ctx).getActiveNotifications()) if (s.getTag() != null && s.getTag().startsWith(TAG_TASK)) n++; } catch (Exception e) { /* none */ }
+        try { for (StatusBarNotification s : nm(ctx).getActiveNotifications()) if (s.getTag() != null && s.getTag().startsWith(TAG_TASK) && (without == null || !s.getTag().equals(TAG_TASK + without))) n++; } catch (Exception e) { /* none */ }
         return n;
     }
 
     /** No task left in the bundle: the summary goes too (Android leaves an empty summary otherwise). */
-    static void tidy(Context ctx) {
+    static void tidy(Context ctx) { tidy(ctx, null); }
+
+    static void tidy(Context ctx, String gone) {
         try {
             boolean summary = false, groupedSummary = false;
             for (StatusBarNotification s : nm(ctx).getActiveNotifications()) if (TAG_SUMMARY.equals(s.getTag())) { summary = true; groupedSummary = (s.getNotification().flags & Notification.FLAG_GROUP_SUMMARY) != 0; }
-            if (summary && groupedSummary && count(ctx) == 0) nm(ctx).cancel(TAG_SUMMARY, ID_SUMMARY);
+            if (summary && groupedSummary && count(ctx, gone) == 0) nm(ctx).cancel(TAG_SUMMARY, ID_SUMMARY);
         } catch (Exception e) { /* left as it is */ }
     }
 
@@ -348,8 +375,11 @@ public class SiphonReminders {
      * longer due (logged in the app) go away, the summary follows the new text, and the alarm is set again.
      */
     static long apply(Context ctx, String json) throws Exception {
-        JSONObject p = new JSONObject(json);
-        prefs(ctx).edit().putString("plan", p.toString()).commit();
+        JSONObject p = new JSONObject(json), was = plan(ctx);
+        SharedPreferences.Editor ed = prefs(ctx).edit().putString("plan", p.toString());
+        // turned off, or a new time: no earlier promise stands (else a time moved before now would post at once)
+        if (!p.optBoolean("pro", false) || !p.optString("time").equals(was.optString("time"))) ed.remove("armed");
+        ed.commit();
         String today = SiphonWidget.day(0);
         JSONObject d = p.optBoolean("pro", false) ? dayOf(p, today) : null;
         if (d == null) {
@@ -367,7 +397,7 @@ public class SiphonReminders {
                 if (tag == null || !tag.startsWith(TAG_TASK)) continue;
                 String key = tag.substring(TAG_TASK.length());
                 // kept: still due, or ticked and waiting in the queue ("Logged ✓ · Tap To Undo" is still up)
-                if (keys.contains(key) || SiphonWidget.queued(q, key)) any = true; else cancelTask(ctx, key);
+                if (keys.contains(key) || queuedOn(q, key, today)) any = true; else cancelTask(ctx, key);
             }
             if (summary) {
                 if (grouped && !any) nm(ctx).cancel(TAG_SUMMARY, ID_SUMMARY);

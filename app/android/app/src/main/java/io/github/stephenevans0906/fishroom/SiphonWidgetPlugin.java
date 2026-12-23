@@ -26,8 +26,11 @@ public class SiphonWidgetPlugin extends Plugin {
     public void takeQueue(PluginCall call) {
         try {
             SharedPreferences p = SiphonWidget.prefs(getContext());
-            String q = p.getString("queue", "[]"), open = p.getString("open", "");
-            p.edit().remove("queue").remove("open").remove("armed").remove("armedAt").apply();
+            String q, open;
+            synchronized (SiphonWidget.class) { // a reminder's Log It (ReminderReceiver) writes the queue from another thread
+                q = p.getString("queue", "[]"); open = p.getString("open", "");
+                p.edit().remove("queue").remove("open").remove("armed").remove("armedAt").commit();
+            }
             call.resolve(new JSObject().put("queue", q).put("open", open));
         } catch (Exception e) {
             call.reject("Couldn't read the widget's taps: " + e.getMessage());

@@ -102,8 +102,8 @@ const click = async (el, ms = 520) => { el.click(); await tick(ms); };
     assert.ok(/^✅ No Reminders On \w+days$/.test(h.toastText()), h.toastText());
     q = h.plan().days.find((d) => d.date === today);
     assert.ok(q.remind === false && q.tasks.length > 0, `quiet today: ${J(q)}`);
-    const nx = h.plan().days.find((d) => d.date > today && d.remind);
-    assert.ok(nx && nx.lines.some((l) => /^Supply Low: Flakes/.test(l)), `supplies on the next reminder: ${J(nx)}`);
+    const tom = ymd(new Date(Date.now() + 864e5)), nx = h.plan().days.find((d) => d.date === tom);
+    assert.ok(nx && nx.remind && nx.lines.some((l) => /^Supply Low: Flakes/.test(l)), `supplies on tomorrow's reminder: ${J(nx)}`);
     assert.ok(/^No Reminders On \w{3}: /.test(h.$("remquiethint").textContent), h.$("remquiethint").textContent);
     // every day quiet is refused
     for (let i = 0; i < 7; i++) if (i !== wd) await click(h.$("remquiet").querySelector(`[data-d="${i}"]`), 30);
@@ -117,6 +117,8 @@ const click = async (el, ms = 520) => { el.click(); await tick(ms); };
     assert.strictEqual(h.toastText(), "✅ One Summary Notification A Day");
     assert.strictEqual(h.plan().single, true);
     assert.strictEqual(h.$("remstyle").querySelector('[aria-pressed="true"]').dataset.v, "single");
+    await click(h.$("remstyle").querySelector('[data-v="single"]'), 200);
+    assert.strictEqual(h.toastText(), "✅ Already One Summary Notification A Day", "a tap on the chosen one still answers");
 
     // Send A Test Reminder goes through the native side (the reminders' own channel)
     await click(h.$("remtest"), 200);

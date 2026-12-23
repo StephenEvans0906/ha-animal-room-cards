@@ -624,13 +624,12 @@
     // next reminder still to come (a day is made for it if nothing else is due), so a low supply always reaches one
     const todayStr = ymd(new Date(now)), t0 = days.find((d) => d.date === todayStr), supLine = t0 && t0.lines.find((x) => /^Suppl(y|ies) Low: /.test(x));
     if (supLine && !(t0.remind && t0.at > now)) {
-      const next = days.find((d) => d.date > todayStr && d.remind);
-      if (next) { if (!next.lines.includes(supLine)) next.lines.push(supLine); }
-      else for (let i = 1; i < 14; i++) {
+      // the first day after today that isn't quiet (tomorrow, usually), made into a reminder day if nothing else is due
+      for (let i = 1; i < 14; i++) {
         const t = new Date(now); t.setDate(t.getDate() + i); const date = ymd(t);
         if (o.quiet.includes(t.getDay())) continue;
         const e = days.find((d) => d.date === date);
-        if (e) { e.lines.push(supLine); e.remind = true; } else days.push({ date, at: atOf(date).getTime(), remind: true, title: "Siphon", lines: [supLine], tasks: [] });
+        if (e) { if (!e.lines.includes(supLine)) e.lines.push(supLine); e.remind = true; } else days.push({ date, at: atOf(date).getTime(), remind: true, title: "Siphon", lines: [supLine], tasks: [] });
         break;
       }
     }
@@ -893,12 +892,14 @@
       $("remstyle").addEventListener("click", (e) => {
         const b = e.target.closest("button[data-v]"); if (!b || tooSoon("remstyle")) return;
         const o = remOpts(), single = b.dataset.v === "single";
-        if (o.single === single) return;
+        if (o.single === single) { toast({ message: single ? "✅ Already One Summary Notification A Day" : "✅ Already One Notification Per Task" }); return; }
         o.single = single;
         optSave(o, single ? "✅ One Summary Notification A Day" : "✅ One Notification Per Task, With Log It And Snooze");
       });
       // Log It tapped while Siphon is open: logged here once the notification's Undo time is over (one Undo toast)
-      if (RN.addListener) { try { RN.addListener("reminderQueued", (ev) => { setTimeout(() => { try { widgetTake(); } catch (e) {} }, ((ev && +ev.undoMs) || 6000) + 1000); }); } catch (e) {} }
+      // (one timer, restarted by each tap: a later tap's "Tap To Undo" is never taken from under it)
+      let remTakeTimer = null;
+      if (RN.addListener) { try { RN.addListener("reminderQueued", (ev) => { clearTimeout(remTakeTimer); remTakeTimer = setTimeout(() => { try { widgetTake(); } catch (e) {} }, ((ev && +ev.undoMs) || 6000) + 1000); }); } catch (e) {} }
     }
     setTimeout(() => remApply(false), 2500); // app start: once the card has its data
   }
