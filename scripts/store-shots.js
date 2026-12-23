@@ -26,12 +26,12 @@ const FRAME = { width: 1080, height: 1920, capHeight: 280 };
 
 const SHOTS = [
   { file: "1-tanks.png", caption: "Every Tank At A Glance", run: shotTanks },
-  { file: "2-water-change.png", caption: "Log A Water Change In One Tap", run: shotQuick },
-  { file: "3-water-tests.png", caption: "Watch Your Water Over Time", run: shotGraph },
-  { file: "4-livestock.png", caption: "Know What's In Every Tank", run: shotLivestock },
-  { file: "5-treatments.png", caption: "Treatments, Day By Day", run: shotTreat },
-  { file: "6-maintenance.png", caption: "Never Miss Maintenance", run: shotEquipment },
-  { file: "7-search.png", caption: "Every Entry, Searchable", run: shotSearch },
+  { file: "2-widget.png", caption: "Tick Off Today From Your Home Screen", run: shotWidget },
+  { file: "3-water-tests.png", caption: "Know When Your Water Needs A Change", run: shotGraph },
+  { file: "4-water-change.png", caption: "Log A Water Change In One Tap", run: shotQuick },
+  { file: "5-livestock.png", caption: "Know What's In Every Tank", run: shotLivestock },
+  { file: "6-treatments.png", caption: "Treatments, Day By Day", run: shotTreat },
+  { file: "7-maintenance.png", caption: "Never Miss Maintenance", run: shotEquipment },
   { file: "8-money.png", caption: "Know What The Hobby Costs", run: shotMoney },
 ];
 
@@ -75,13 +75,13 @@ function steps() {
     added(PL, "Otocinclus", 4, 16, "Fish", on("10-03")),
     log(PL, { type: "loss", what: "Neon Tetras", count: 1, date: on("09-03") }),
     ...[62, 55, 27, 24, 20, 13, 6].map((n) => log(PL, { type: "wc", pct: n === 27 || n === 24 ? 50 : 30, date: day(n) })),
-    ...[[63, 8], [56, 10], [49, 18], [42, 26], [35, 34], [28, 40], [21, 22], [14, 14], [7, 10], [2, 12]].map(([n, no3], i) =>
-      test(PL, n, { p_temp: 77 + (i % 2), p_ph: 6.8, p_nh3: 0, p_no2: 0, p_no3: no3, p_gh: 6, p_kh: 4 })),
+    ...[[63, 8], [56, 10], [49, 18], [42, 26], [35, 34], [28, 40], [21, 22], [14, 14], [7, 10], [5, 7], [2, 11]].map(([n, no3], i, a) =>
+      test(PL, n, { p_temp: 77 + (i % 2), p_ph: 6.8, p_nh3: 0, p_no2: 0, p_no3: no3, p_gh: 6, p_kh: [5, 4, 3][i - (a.length - 3)] || 5 })),
     log(PL, { type: "filter", what: "Canister Filter", date: day(26), extra: { act: "Cleaned" } }),
     log(PL, { type: "filter", what: "Heater", date: day(70), extra: { act: "Checked" } }),
     log(PL, { type: "filter", what: "CO2 Cylinder", date: day(41), extra: { act: "Checked" } }),
     log(PL, { type: "trim", date: day(9) }),
-    log(PL, { type: "feed", date: day(0) }),
+    log(PL, { type: "feed", date: day(1) }),
 
     // Community Tank: an Ich treatment, day 4 of 10, dosed every day so far
     added(CM, "Guppies", 10, 25, "Fish", on("05-16")),
@@ -94,7 +94,7 @@ function steps() {
     log(CM, { type: "wc", pct: 25, date: day(3) }),
     log(CM, { type: "test", date: day(3), extra: { p_temp: 80, p_ph: 7.2, p_nh3: 0, p_no2: 0, p_no3: 15 } }),
     log(CM, { type: "filter", what: "HOB Filter", date: day(19), extra: { act: "Cleaned" } }),
-    log(CM, { type: "feed", date: day(0) }),
+    log(CM, { type: "feed", date: day(1) }),
 
     // Quarantine Tank: new arrivals counting down
     added(QT, "Kuhli Loaches", 6, 24, "Fish", day(12)),
@@ -263,21 +263,53 @@ async function shotGraph(h) {
   await openTank(h, PL);
   await h.R("summary, button").filter({ hasText: /Graph$/ }).first().click(); await h.wait(300);
   await h.R("[data-wp=no3]").first().click(); await h.wait(400);
-  await scrollTo(h, await mark(h, "Water Tests"), 14);
-  await scrollTo(h, "[data-shot]", 150); // the test results above, the graph and its caption below, then cleanEdges
+  await scrollTo(h, await mark(h, "Water Tests"), 14); // the warnings and the 💡 insight under the heading, then the results and the graph
 }
 async function shotLivestock(h) { await openTank(h, QT); await scrollTo(h, await mark(h, "Livestock"), 14); }
 async function shotTreat(h) { await openTank(h, CM); }
 async function shotEquipment(h) { await openTank(h, PL); await scrollTo(h, await mark(h, "Equipment"), 14); }
-async function shotSearch(h) {
-  await h.R("#searchbtn").click(); await h.wait(400);
-  const box = h.R("input[type=search], #searchq, #sq, input").first();
-  await box.fill(SEARCH); await h.wait(500);
-  await h.page.evaluate(() => { const a = document.querySelector("fish-room-card").shadowRoot.activeElement; if (a) a.blur(); });
-  await h.wait(200);
-}
-const SEARCH = "Betta";
 async function shotMoney(h) { await h.R("#moneyopen").click(); await h.wait(500); }
+
+// the home screen widget, drawn from the app's own widget rows (card.widgetRows(), what widget.json holds) with the
+// widget's colours, sizes and icons (res/layout/widget_*.xml, res/drawable/ic_w_*.xml); the first row shown ticked off
+const DRAW = path.join(__dirname, "../app/android/app/src/main/res/drawable");
+const vec = (name, size) => { const x = fs.readFileSync(path.join(DRAW, name + ".xml"), "utf8");
+  const paths = [...x.matchAll(/<path([^>]*)\/>/g)].map(([, a]) => { const g = (k) => (new RegExp(`android:${k}="([^"]*)"`).exec(a) || [])[1];
+    return `<path d="${g("pathData")}" fill="${g("fillColor") || "none"}"${g("strokeColor") ? ` stroke="${g("strokeColor")}" stroke-width="${g("strokeWidth") || 1}" stroke-linecap="round" stroke-linejoin="round"` : ""}${g("fillType") === "evenOdd" ? ' fill-rule="evenodd"' : ""}/>`; }).join("");
+  return `<svg viewBox="0 0 24 24" width="${size}" height="${size}">${paths}</svg>`; };
+async function shotWidget(h) {
+  const w = await h.page.evaluate(() => { const c = document.querySelector("fish-room-card"); const named = (c.dueSchedule(2)[1] || {}).named || [];
+    const n = (s) => { const i = s.indexOf(": "); if (i < 0) return 1; let t = s.slice(i + 2), x = 0; const m = / \+(\d+)$/.exec(t); if (m) { x = +m[1]; t = t.slice(0, m.index); } return t.split(", ").length + x; };
+    return { rows: c.widgetRows(), tomorrow: named.reduce((a, s) => a + n(s), 0) }; });
+  const rows = w.rows.slice(0, 4), done = 1, KIND = { wc: "ic_w_wc", feed: "ic_w_feed", gear: "ic_w_gear", dose: "ic_w_dose", test: "ic_w_test" };
+  const date = new Date(NOW).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  const left = w.rows.length - done;
+  const row = (r, i) => { const ok = i < done, open = !!r.open, late = r.late > 0 && !ok;
+    return `<div class="row${i === rows.length - 1 ? " last" : ""}"><div class="ic">${vec(KIND[r.kind] || "ic_w_task", 20)}</div>
+      <div class="tx"><div class="t${ok ? " dim" : ""}">${r.title}</div><div class="s">${ok ? '<span class="g">Logged · Tap To Undo</span>' : `${r.sub}${late ? ` <span class="${r.late >= 7 ? "red" : "amb"}">· ${r.late}d Overdue</span>` : ""}`}</div></div>
+      ${open ? '<div class="go">›</div>' : `<div class="ck${ok ? " on" : ""}">${ok ? "✓" : ""}</div>`}</div>`; };
+  const apps = ["#e8eef0", "#5fa8a0", "#f2b14c", "#93aeb5"].map((c) => `<div class="app" style="background:${c}"></div>`).join("");
+  await h.page.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>
+    html,body{margin:0;height:100%;overflow:hidden;font-family:"Roboto","Inter",sans-serif;color:#fff}
+    body{background:radial-gradient(120% 70% at 20% 10%,#2f6f7a 0%,transparent 60%),radial-gradient(90% 60% at 90% 80%,#1f4e63 0%,transparent 65%),linear-gradient(170deg,#163a47,#0a1a22 70%)}
+    .clock{text-align:center;margin-top:46px;font-size:74px;font-weight:300;letter-spacing:-1px}.day{text-align:center;font-size:16px;color:#d5e6ea;margin-top:2px}
+    .w{margin:34px 14px 0;background:rgba(15,30,38,.92);border-radius:24px;padding:14px 14px 12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+    .hd{display:flex;align-items:center}.hd .a{flex:1}.ti{font-size:20px;font-weight:700}.cn{font-size:13px;color:#93aeb5;margin-top:2px}.cn b{color:#6fd3c5;font-weight:400}
+    .mk{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#5fe0d0,#127a84);display:flex;align-items:center;justify-content:center}
+    .list{margin-top:8px}.row{display:flex;align-items:center;padding:6px 0;border-bottom:1px solid rgba(147,174,181,.16)}.row.last{border-bottom:0}
+    .ic{width:34px;height:34px;border-radius:50%;background:#1e3d47;display:flex;align-items:center;justify-content:center;flex:none}
+    .tx{flex:1;margin:0 10px 0 12px;min-width:0}.t{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.t.dim{color:#7f9aa1}
+    .s{font-size:12.5px;color:#93aeb5;margin-top:1px;white-space:nowrap}.g{color:#5fd39b}.amb{color:#f2b14c;font-size:12px}.red{color:#ff8a7a;font-size:12px}
+    .ck{width:24px;height:24px;border-radius:50%;border:2px solid #5fa8a0;flex:none;display:flex;align-items:center;justify-content:center;font-size:15px}.ck.on{background:#3dbe85;border-color:#3dbe85}
+    .go{width:28px;text-align:center;color:#6fd3c5;font-size:22px;flex:none}.ft{font-size:12px;color:#93aeb5;margin-top:6px}
+    .dock{position:absolute;left:0;right:0;bottom:26px;display:flex;justify-content:center;gap:26px}.app{width:54px;height:54px;border-radius:50%;opacity:.85}
+    </style></head><body><div class="clock">10:00</div><div class="day">${new Date(NOW).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</div>
+    <div class="w"><div class="hd"><div class="a"><div class="ti">Today</div><div class="cn">${date} · <b>${left} Due · ${done} Done</b></div></div><div class="mk">${vec("ic_w_mark_white", 28)}</div></div>
+    <div class="list">${rows.map(row).join("")}</div>${w.tomorrow ? `<div class="ft">Tomorrow · ${w.tomorrow} Due</div>` : ""}</div>
+    <div class="dock">${apps}</div></body></html>`);
+  h.noClean = true;
+  await h.wait(300);
+}
 
 // ---------- frame: caption on top, the screen inside a drawn phone ----------
 const ICONS = `<svg viewBox="0 0 92 24" width="92" height="24" fill="#e8eef0" aria-hidden="true">
@@ -329,7 +361,7 @@ function frameHtml(caption, img) {
       const h = await openApp(browser, url);
       await s.run(h);
       await h.wait(300);
-      await cleanEdges(h);
+      if (!h.noClean) await cleanEdges(h);
       const raw = await h.page.screenshot();
       if (DEBUG) { fs.writeFileSync(path.join(DBG, s.file), raw); fs.writeFileSync(path.join(DBG, s.file + ".txt"), await dump(h.page)); }
       await h.ctx.close();

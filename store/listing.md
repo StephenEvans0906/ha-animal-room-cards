@@ -18,6 +18,8 @@ For Every Tank
 • One-tap logs: water changes, feeding, filter cleans, trims and doses
 • Days since the last water change on every tank, with optional phone reminders when one is due (Siphon Pro)
 • Water test results with targets, out-of-range warnings and a graph per value
+• Warnings when KH, pH or GH keeps falling, or pH or temperature swings between tests
+• Water insights (Siphon Pro): how fast nitrate builds after a water change, when it reaches your target, and how often to change water to stay under it
 • Equipment with cleaning schedules: canisters, sponges, CO2, wavemakers
 • Size by volume (gallons or liters) and dimensions, with the volume worked out for you
 
@@ -26,6 +28,10 @@ Livestock That Stays Right
 • Shrimp colony estimates from your last count
 • Molts, berried females and breeding notes
 • Undo or delete entries: the counts follow, and when a later count sets the number, it says so
+
+On Your Home Screen (Siphon Pro)
+• A Today widget with every water change, feeding, dose and filter clean that's due
+• Tick tasks off right on the widget: tap once, tap again to log, tap again to undo
 
 Photos, Plants And Care
 • Add photos to a tank, a livestock row or a plant, and see them in a viewer
@@ -39,7 +45,7 @@ Sales And Spending (Optional)
 
 Free, With An Optional Siphon Pro
 • Siphon Free covers up to 3 active tanks and this year in Money
-• Siphon Pro is one payment through Google Play, no subscription: unlimited tanks, past years in Money and phone reminders
+• Siphon Pro is one payment through Google Play, no subscription: unlimited tanks, the home screen widget with tick-off, water insights, phone reminders and past years in Money
 
 Your Data Stays Yours
 • Everything is kept on your phone. No account, no ads, no tracking
@@ -50,7 +56,7 @@ Made by a fish keeper with a room full of shrimp racks, for anyone with more tha
 ## Graphics in this folder
 - icon-512.png (512×512, app icon)
 - feature-graphic.png (1024×500)
-- Phone screenshots (1080×1920), in `store/screenshots/`: 1-tanks, 2-water-change, 3-water-tests, 4-livestock, 5-treatments, 6-maintenance, 7-search, 8-money (made by `node scripts/store-shots.js`)
+- Phone screenshots (1080×1920), in `store/screenshots/`: 1-tanks, 2-widget, 3-water-tests, 4-water-change, 5-livestock, 6-treatments, 7-maintenance, 8-money (made by `node scripts/store-shots.js`; 2-widget is drawn from the app's own widget rows with the widget's colours and icons, since a browser can't run an Android widget)
 
 ## Data safety form (answers)
 - Does the app collect or share user data? **No.** (All data stays on the device. The optional Home Assistant
