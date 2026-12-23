@@ -19,9 +19,12 @@ const F_LBL_BY = { molt: { what: "Who Molted" }, berried: { count: "Berried Fema
 // the livestock line on a tile: a shrimp tank's estimate or total; otherwise the two biggest groups and how many more
 // "today", "3d ago" as a label: "Today", "3d Ago"
 const agoT = (s) => ago(s).replace(/(^|\s)([a-z])/g, (m, sp, c) => sp + c.toUpperCase());
+// a piece's clean stamp, fat["equipmentList:<name>"], found whatever the name's capitals (Edit Tank saves names
+// capitalized, so "Sponge filter" becomes "Sponge Filter" on the next save; an older stamp still counts)
+const gearStamp = (fat, name) => { if (!fat || typeof fat !== "object") return 0; const k = `equipmentList:${name}`; if (fat[k]) return +fat[k] || 0; const lk = k.toLowerCase(); let v = 0; for (const x of Object.keys(fat)) if (x.toLowerCase() === lk) v = Math.max(v, +fat[x] || 0); return v; };
 // A livestock name as saved (as FishLogic.titleName): trimmed, single spaces, the first letter of each word (at the start,
-// after a space or "(") a capital, the rest as typed. Matching stays case-blind.
-const titleName = (x) => String(x == null ? "" : x).trim().replace(/\s+/g, " ").replace(/(^|[\s(])(\p{Ll})/gu, (m, a, c) => a + c.toUpperCase());
+// after a space or "(", or a quote opening a word: 'mini Butterfly' -> 'Mini Butterfly') a capital, the rest as typed. Matching stays case-blind.
+const titleName = (x) => String(x == null ? "" : x).trim().replace(/\s+/g, " ").replace(/(^|[\s(])(['"\u2018\u201C]?)(\p{Ll})/gu, (m, a, q, c) => a + q + c.toUpperCase());
 const F_NAME_TYPES = ["added", "count", "loss", "sale", "birth", "molt", "berried"];
 const F_LIVE_CATS = ["shrimp", "fish", "snails", "snail", "invert", "inverts", "invertebrates", "livestock", "amphibian", "amphibians"];
 // (a row at 0, every one moved or sold, isn't listed)
@@ -1000,7 +1003,7 @@ class FishRoomCard extends RoomCardBase {
         // move it, Edit Tank corrects or clears it, Home Assistant sets it) and its entries; an entry logged before the piece's
         // date was last changed (its stamp, fat["equipmentList:<name>"]) is already in that date, so one dated after a
         // corrected date, or any once the date was cleared, no longer counts. With no stamp (older data) every entry counts.
-        const L = realDate(g.last) ? g.last : null, stampAt = +((t.fat && typeof t.fat === "object" && t.fat[`equipmentList:${g.name}`]) || 0);
+        const L = realDate(g.last) ? g.last : null, stampAt = gearStamp(t.fat, g.name);
         // each button's latest date: from its entries (an entry with no word is the first button's), and the piece's own
         // Last date for the first button when no button's entry has it (set in Edit Tank or by Home Assistant)
         // (the piece's date from before its first entry, which that entry recorded in fx.gear, counts as the first button's too)
@@ -2900,6 +2903,7 @@ class FishRoomCard extends RoomCardBase {
         id: t.id, name: t.name, group: t.group || "", style: (sf.kicker || []).join(" "), size: (sf.sub || []).join(" · "), volGal: vol ? (sd.volumeUnit === "L" ? vol / 3.78541 : vol) : null,
         started: realDate(t.started) ? t.started : "", archived: !!t.archived,
         livestock: (t.livestock || []).map((x) => ({ name: x.name, count: x.count, care: x.species && this.speciesInfo ? this.speciesInfo(x.species) : null })),
+        plants: Array.isArray(t.plants2) ? t.plants2.filter((x) => x && !x.gone && x.name).map((x) => ({ name: x.name, added: x.added || "" })) : [],
         params,
         logs: (t.logs || []).map((l) => { const d = l._d || {}; return d.moveTank != null && byId[d.moveTank] ? { ...d, moveTankName: byId[d.moveTank].name } : d; }),
         photos: (ph[t.uid] && ph[t.uid].photos) || [], rowPhotos: (ph[t.uid] && ph[t.uid].rows) || [],
@@ -3835,7 +3839,7 @@ class FishRoomCard extends RoomCardBase {
       const lsHtml = (t.quarantine === true && !t.planned ? `<div class="muted small">🩺 Quarantine Tank: ${t.qDays} Days From Each Added / Move In.</div>` : "") + (t.livestock.length ? lsOn.map(lsRow).join("") + (lsOn.length ? "" : `<div class="muted small">None Here Now.</div>`) + outHtml : t.archived ? `<div class="muted small">No Livestock Yet.</div>` : this._onbEmpty("No Livestock Yet. Add the fish, shrimp or snails that live here.", `<button class="primary alt small" data-onbfix="added">➕ Add Livestock</button>`)) + this._spTipsHtml(t);
       // every piece has its ✓ buttons (one with no schedule too: it just has no Due line); the line says each button's last date
       // (or the piece's date), all from the same date as Due and Last Filter Clean (g.eff, see the model)
-      const gearHtml = t.gear.map((g) => { const ago = g.acts.filter((a) => a && g.lastBy[a]).map((a) => `${a} ${esc(agoT(g.lastBy[a]))}`).join(" · "); return `<div class="kv gear"><span>${esc(g.name)}<br><span class="muted small">${esc(GEAR_LABEL[g.kind] || g.kind || "")}${g.every ? ` · Every ${esc(g.every)} Day${+g.every === 1 ? "" : "s"}` : " · No Schedule"}</span></span><span>${ago || (g.every ? `<span class="muted">Never Logged</span>` : "")}${g.next ? `<br><span class="${g.late ? "neg" : g.due ? "warnc" : "muted"} small">${g.late ? `Overdue ${-g.left}d` : g.due ? "Due Today" : `Due In ${g.left}d`}</span>` : ""}
+      const gearHtml = t.gear.map((g) => { const ago = g.acts.filter((a) => a && g.lastBy[a]).map((a) => `${a} ${esc(agoT(g.lastBy[a]))}`).join(" · "); return `<div class="kv gear"><span>${esc(titleName(g.name))}<br><span class="muted small">${esc(GEAR_LABEL[g.kind] || g.kind || "")}${g.every ? ` · Every ${esc(g.every)} Day${+g.every === 1 ? "" : "s"}` : " · No Schedule"}</span></span><span>${ago || (g.every ? `<span class="muted">Never Logged</span>` : "")}${g.next ? `<br><span class="${g.late ? "neg" : g.due ? "warnc" : "muted"} small">${g.late ? `Overdue ${-g.left}d` : g.due ? "Due Today" : `Due In ${g.left}d`}</span>` : ""}
         <br><span class="gbtns">${g.acts.filter(Boolean).map((a) => `<button class="primary small" data-gear="${esc(g.name)}" data-gact="${esc(a)}" aria-label="${esc(a)} ${esc(g.name)}" ${busy ? "disabled" : ""}>✓ ${esc(a)}</button>`).join("")}</span></span></div>`; }).join("");
       // a course that ended in the last 7 days: how many of its doses were given
       const treatDoneHtml = (t.treatDone || []).map((x) => `<div class="kv"><span>💊 ${x.early ? `Ended ${esc(x.what)} Early` : `Finished ${esc(x.what)}`}</span><span>${x.given} Of ${x.ran} Dose${x.ran === 1 ? "" : "s"} Given</span></div>`).join("");

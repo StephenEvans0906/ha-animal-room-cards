@@ -31,7 +31,7 @@
   // A livestock name as saved: outer spaces off, runs of spaces made one, and the first letter of each word (at the start,
   // after a space or "(") made a capital; everything else as typed ("BN pleco" → "BN Pleco", "upside-down catfish" →
   // "Upside-down Catfish", "bichir (fettuccine)" → "Bichir (Fettuccine)"). Matching stays case-blind.
-  const titleName = (x) => str(x).trim().replace(/\s+/g, " ").replace(/(^|[\s(])(\p{Ll})/gu, (m, a, c) => a + c.toUpperCase());
+  const titleName = (x) => str(x).trim().replace(/\s+/g, " ").replace(/(^|[\s(])(['"\u2018\u201C]?)(\p{Ll})/gu, (m, a, q, c) => a + q + c.toUpperCase());
   // the money categories that are animals (a sale or purchase with one names livestock)
   const LIVE_CATS = ["shrimp", "fish", "snails", "snail", "invert", "inverts", "invertebrates", "livestock", "amphibian", "amphibians"];
   const NAME_TYPES = ["added", "count", "loss", "sale", "birth", "molt", "berried"];

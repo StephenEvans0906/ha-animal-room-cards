@@ -43,7 +43,7 @@
     return `c_x${h.toString(36)}`;
   };
   const EXP_CATS = ["Shrimp", "Fish", "Snails", "Inverts", "Plants", "Equipment", "Food", "Supplies", "Meds / Water", "Other"];
-  const titleName = (x) => str(x).trim().replace(/\s+/g, " ").replace(/(^|[\s(])(\p{Ll})/gu, (m, a, c) => a + c.toUpperCase());
+  const titleName = (x) => str(x).trim().replace(/\s+/g, " ").replace(/(^|[\s(])(['"\u2018\u201C]?)(\p{Ll})/gu, (m, a, q, c) => a + q + c.toUpperCase());
 
   // ---------- what each column can be (the mapping screen's choices, in this order) ----------
   const TARGETS = [

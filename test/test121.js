@@ -48,7 +48,7 @@ const tankRec = (h, k = 0) => P(h.st.lists.tanks[k].description);
 const piece = (h, n) => (tankRec(h).equipmentList || []).find((g) => g.name === n);
 const open = async (h) => { if (!h.$("ov")) { h.R.querySelector("[data-open]").click(); await tick(); } };
 const reopen = async (h) => { if (h.$("close")) { h.$("close").click(); await tick(); } await open(h); };
-const gearRow = (h, n) => [...h.R.querySelectorAll("#ov .kv.gear")].find((r) => r.firstElementChild.firstChild.textContent === n);
+const gearRow = (h, n) => [...h.R.querySelectorAll("#ov .kv.gear")].find((r) => r.firstElementChild.firstChild.textContent.toLowerCase() === n.toLowerCase());
 const gearLine = (h, n) => sq(gearRow(h, n).lastElementChild.innerHTML.replace(/<[^>]+>/g, " ")).replace(/&amp;/g, "&");
 const lfc = (h) => sq((/Last Filter Clean(.*?)(Last |Livestock|$)/.exec(h.ov()) || [])[1]);
 const editRow = (h, n) => [...h.R.querySelectorAll("#rows_gear .erow")].find((r) => r.querySelector(".r-name").value === n);
