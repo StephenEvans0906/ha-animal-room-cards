@@ -970,7 +970,8 @@ class RoomCardBase extends HTMLElement {
   // richItems: Transactions drawn as Money rows (dot, unit price, who, platform) that open the entry sheet; otherwise as the
   // card's own log lines (logOpts). unpriced: sales / purchases saved without a price (only listed under Need A Look)
   // settingsHtml: the card's own Money settings, behind ⚙ in the header
-  _moneyModalHtml({ logEid, logOpts, entityLabel, sales = [], spends = [], unpriced = [], extraKvs = [], byHtml, footHtml = "", settingsHtml = "", hasSource = false, richItems = false }) {
+  // byPeriod: the card's By section already follows the period picked (no "covers all years" note)
+  _moneyModalHtml({ logEid, logOpts, entityLabel, sales = [], spends = [], unpriced = [], extraKvs = [], byHtml, footHtml = "", settingsHtml = "", hasSource = false, richItems = false, byPeriod = false }) {
     const s = this._state, today = todayStr(), yr = today.slice(0, 4);
     const pro = this._proYears();
     // what an open row's details need (the entity's name, all sales for "Bought N Times"); an entry gone since is closed
@@ -1164,7 +1165,7 @@ class RoomCardBase extends HTMLElement {
         // an empty period already says so under the totals; otherwise this grouping just has nothing (Who without buyers)
         : pSales.length + pSpends.length ? `<div class="muted">Nothing To Show By ${head}</div>` : "";
       // a card's own By section (Reptiles: food and freezer costs) is worked out over all years: say so when a period is picked
-      if (tab === "entity" && byHtml) bodyHtml += `${byHtml}${per.k !== "all" ? `<div class="muted small">By ${esc(entityLabel)} covers all years, not just ${esc(perLabel)}.</div>` : ""}`;
+      if (tab === "entity" && byHtml) bodyHtml += `${byHtml}${per.k !== "all" && !byPeriod ? `<div class="muted small">By ${esc(entityLabel)} covers all years, not just ${esc(perLabel)}.</div>` : ""}`;
     } else {
       // Transactions: sales and purchases together (or just In / Out), newest first, under month headings with their totals
       const q = s.moneyQ || "";
@@ -1240,7 +1241,7 @@ class RoomCardBase extends HTMLElement {
         const srcHtml = (cfg.sellers ? this._suggestHtml("bseller", "From", "Store or seller", cfg.sellers()) : "") + (cfg.platforms ? this._suggestHtml("bplatform", "Platform", "e.g. eBay, Whatnot, AquaBid", cfg.platforms()) : "");
         return cfg.whatOptions
           ? `${forHtml}${catSelect}${whatHtml}${liveNote}<div class="row2">${qtyHtml}${priceHtml}</div><div class="muted small meach" id="beach" aria-live="polite"></div>${srcHtml}<label>Note (Optional)<input id="bnote"></label>`
-          : `${whatHtml}${priceHtml}${qtyHtml}<div class="muted small meach" id="beach" aria-live="polite"></div>${catSelect}${forHtml}<label>Note (Optional)<input id="bnote"></label>`;
+          : `${whatHtml}${priceHtml}${qtyHtml}<div class="muted small meach" id="beach" aria-live="polite"></div>${catSelect}${forHtml}${srcHtml}<label>Note (Optional)<input id="bnote"></label>`;
       })();
     return `<div class="overlay" id="ov"><div class="modal small" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Purchase</div><button class="x" id="close" aria-label="Close">✕</button></div>
       ${cfg.hint ? `<div class="muted small">${esc(cfg.hint)}</div>` : ""}
