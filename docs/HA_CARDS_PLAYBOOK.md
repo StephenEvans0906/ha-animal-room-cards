@@ -1,6 +1,6 @@
 # Playbook: bring the Reptile and Isopod HA pages up to Siphon's level
 
-**Now on:** Reptile: Phase R9 (R0–R8 done) · Isopod: Phase I4
+**Now on:** Reptile: Phase R9 (R0–R8 done) · Isopod: Phase I5
 
 **Scope: everything, unattended.** Stephen asked for the full job, run in the background with no input from him:
 every item below is done, in order, to the end. Nothing here waits for him. Where a choice is needed, the playbook gives
@@ -247,14 +247,14 @@ Existing isopod tests that must stay green: test3, test8, test16, test108.
   from `countBase` + the counting entries (IsoLogic, test252).
 
 ### Phase I4: wording, names, layout
-- [ ] Title Case: "Type The Species Name", "Enter The New Count", "Every Bin Is Already Tended", "How Many",
+- [x] Title Case: "Type The Species Name", "Enter The New Count", "Every Bin Is Already Tended", "How Many",
   "Starter Size/Price", "Nothing Logged Yet"; ⚠️ on refusals; toasts in screen date format, not raw log lines.
-- [ ] Facts not how-to ("Care research runs…", "History fills in…", "✏️ Edit to add").
-- [ ] Species names saved capitalized, including Money Rename; rename carries log, weekly history, photos.
-- [ ] Edit Bin: starter size and price editable; rename a bin with everything following.
-- [ ] The title hardcodes the owner's name and the research prompt describes one home: make both settings, with
+- [x] Facts not how-to ("Care research runs…", "History fills in…", "✏️ Edit to add").
+- [x] Species names saved capitalized, including Money Rename; rename carries log, weekly history, photos.
+- [x] Edit Bin: starter size and price editable; rename a bin with everything following.
+- [x] The title hardcodes the owner's name and the research prompt describes one home: make both settings, with
   today's values as the defaults so nothing changes on screen.
-- [ ] Layout audit at 320/360/412 px and 200% text: four quick buttons, long names, weekly cells, Money popup under
+- [x] Layout audit at 320/360/412 px and 200% text: four quick buttons, long names, weekly cells, Money popup under
   I_THEME (chips must not fall back to HA's primary colour). Chromium test like test52.
 
 ### Phase I5: Money parity

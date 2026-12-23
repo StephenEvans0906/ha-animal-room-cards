@@ -239,7 +239,7 @@ async function run() {
     // Open Add modal
     r.getElementById("addbtn").click();
     await tick(15);
-    assert.strictEqual(r.getElementById("newsize").getAttribute("inputmode"), "decimal");
+    assert.strictEqual(r.getElementById("newsize").getAttribute("inputmode"), "numeric"); // a whole number of isopods (test251)
     assert.ok(r.getElementById("newprice"));
 
     // Invalid starterSize
