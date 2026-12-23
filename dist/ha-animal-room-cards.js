@@ -5,6 +5,10 @@ if (window.ARC && window.ARC._loaded) return;
 const ARC = (window.ARC = window.ARC || {});
 
 const DISPLAY_NAMES = { frogs: "Dart Frogs", bp_jennie: "Loki" };
+// display-only names for stored words: the tank group "Invert" and the Money category "Inverts" read "Invertebrates"
+// (stored data unchanged; Wording Sweep, test502)
+const SHOW_AS = { Invert: "Invertebrates", Inverts: "Invertebrates" };
+const showLabel = (s) => SHOW_AS[s] || s;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const parse = (d) => { try { const j = JSON.parse(d || "{}"); return j && typeof j === "object" ? j : {}; } catch (e) { return {}; } };
 const DAY = 86400000;
@@ -432,7 +436,7 @@ const MONEY = {
     spends.filter((e) => MONEY.inPer(e, per)).forEach((e) => { const k = MONEY.keyOf(e, by, false); const r = rowOf(k); r.spent += +e.price || 0; r.bought += MONEY.boughtOf(e); r.nOut++; r.hasSpent = true; if (e.date > r.last) r.last = e.date; named(r, e, false); });
     return Object.values(rows).map((r) => {
       const caps = (x) => (x.match(/[A-Z]/g) || []).length; // a tie: the one written with capitals
-      const name = Object.keys(r.names).sort((a, b) => r.names[b] - r.names[a] || caps(b) - caps(a) || a.localeCompare(b))[0] || r.key;
+      const name = Object.keys(r.names).sort((a, b) => r.names[b] - r.names[a] || caps(b) - caps(a) || a.localeCompare(b))[0] || (by === "cat" ? showLabel(r.key) : r.key);
       // Spent includes the row's sale fees (buys: its purchases alone), so In − Spent = Net on every row
       const buys = Math.round(r.spent * 100) / 100, fees = Math.round(r.fees * 100) / 100, spent = Math.round((r.spent + r.fees) * 100) / 100;
       return { ...r, name, buys, fees, spent, hasSpent: r.hasSpent || fees > 0, net: Math.round((r.in - spent) * 100) / 100 };
@@ -949,7 +953,7 @@ class RoomCardBase extends HTMLElement {
     const rows = [
       ["Date", e.date ? prettyIn(e.date, true) : "Undated"],
       [entityLabel, MONEY.noTank(e) ? "None" : e.entity],
-      ["Category", e.cat && e.cat !== "Other" ? e.cat : ""],
+      ["Category", e.cat && e.cat !== "Other" ? showLabel(e.cat) : ""],
       ["How Many", qty ? String(qty) : ""],
       ["Each", each],
       sale ? [e.isTrade ? "Traded With" : "Buyer", e.buyer ? `${MONEY.personName(e.buyer)}${times > 1 ? ` · Bought ${times} Times` : ""}` : ""] : ["From", MONEY.personName(MONEY.sellerOf(e))],
@@ -1216,7 +1220,7 @@ class RoomCardBase extends HTMLElement {
     const s = this._state;
     const cat = s.bcat || (cfg.defaultCat ? cfg.defaultCat(s.bfor || "") : cfg.cats[0]);
     const isAnimal = Boolean(cfg.animalMode && cat === "Animal");
-    const catSelect = `<label>Category<select id="bcat">${cfg.cats.map((c) => `<option value="${esc(c)}" ${c === cat ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>`;
+    const catSelect = `<label>Category<select id="bcat">${cfg.cats.map((c) => `<option value="${esc(c)}" ${c === cat ? "selected" : ""}>${esc(showLabel(c))}</option>`).join("")}</select></label>`;
     const body = isAnimal
       ? `${catSelect}
         <label>New Animal's Name<input id="bwhat" maxlength="200" placeholder="e.g. Nova"></label>
@@ -1370,7 +1374,7 @@ class RoomCardBase extends HTMLElement {
       <label>${isTrade ? "Traded With" : "Buyer"} (Optional)<input id="sbuyer" maxlength="200" placeholder="${isTrade ? "Who you traded with" : "Who bought it"}"></label>
       ${cfg.platforms ? this._suggestHtml("splatform", "Platform", "e.g. Facebook, AquaBid, Club Auction", cfg.platforms()) : ""}
       ${cfg.fees ? `<label>Fees $ (Optional)<input id="sfee" inputmode="decimal" placeholder="Platform cut, shipping you paid"></label>` : ""}
-      <label>Category<select id="scat">${cfg.cats.map((c) => `<option value="${esc(c)}" ${c === selCat ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
+      <label>Category<select id="scat">${cfg.cats.map((c) => `<option value="${esc(c)}" ${c === selCat ? "selected" : ""}>${esc(showLabel(c))}</option>`).join("")}</select></label>
       ${cfg.whatOptions ? "" : forHtml}
       <label>Note (Optional)<input id="snote"></label>
       <label>Date<input id="sdate" type="date" value="${todayStr()}"></label>
@@ -2298,7 +2302,7 @@ Object.assign(ARC, {
   habitatTgt, resolveTgt, targetsAt,
   MONEY,
   prettyY, prettyIn, noteTxt, prettyRange, realDate, readNum, readDate, NUM_RULES,
-  esc, parse, DAY, todayStr, dnum, dstr, addDays, daysBetween, nextSat, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG,
+  showLabel, esc, parse, DAY, todayStr, dnum, dstr, addDays, daysBetween, nextSat, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG,
   DISPLAY_NAMES, readSensor, loadHist, histChartHtml, RoomCardBase, STYLE, _loaded: true,
 });
 })();
@@ -5913,7 +5917,7 @@ ARC.CALC = { roundDose, num, fmtQ, fmtDp, fmtDose, withUnit, toL, fromL, conv, w
         const max = Math.max(...cats.map((c) => c.v), 1), lw = 128, aw = 74, bw = CW - lw - aw - 10;
         cats.forEach((c) => {
           need(19);
-          T(ML, y + 10, fit(c.cat, 9.4, false, lw - 8), 9.4, { raw: true });
+          T(ML, y + 10, fit(c.cat === "Inverts" ? "Invertebrates" : c.cat, 9.4, false, lw - 8), 9.4, { raw: true }); // stored "Inverts" reads in full
           add({ t: "rect", x: ML + lw, y: y + 2.5, w: bw, h: 9, r: 2, fill: C.cell });
           add({ t: "rect", x: ML + lw, y: y + 2.5, w: Math.max(2, (bw * c.v) / max), h: 9, r: 2, fill: C.accent });
           T(ML + CW, y + 10, money(c.v), 9.4, { bold: true, align: "right" });
@@ -7930,7 +7934,7 @@ class FishRoomCard extends RoomCardBase {
   _editOptions(k, d) {
     // a value this version doesn't know (a newer backup) is offered as it is, so a save leaves it alone
     if (k === "type") return Object.keys(F_LABEL).map((t) => [t, d && d.move && t === d.type ? fLabel(d) : F_LABEL[t]]).concat(d && d.type && !F_LABEL[d.type] ? [[txt(d.type), txt(d.type)]] : []);
-    if (k === "cat") return [...new Set(CATS.concat(EXP_CATS, d && d.cat ? [txt(d.cat)] : []))].filter(Boolean).map((c) => [c, c]);
+    if (k === "cat") return [...new Set(CATS.concat(EXP_CATS, d && d.cat ? [txt(d.cat)] : []))].filter(Boolean).map((c) => [c, window.ARC.showLabel(c)]);
     if (k === "tankId") return [["", "General (No Tank)"]].concat(this._items(F_TANKS).map((t) => [parse(t.description).id, t.summary]).sort((a, b) => a[1].localeCompare(b[1])));
     return [];
   }
@@ -8302,7 +8306,7 @@ class FishRoomCard extends RoomCardBase {
     const oldPl = !isNew && Array.isArray(t.plants2) && String(t.plants || "").trim() !== ""; // the old free-text Plants note, once there is a plant list
     return `<div class="overlay" id="ov"><div class="modal${isNew ? " newtank" : ""}" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">${isNew ? "Add A Tank" : `Edit ${esc(t.name)}`}</div><button class="primary small edtop" id="edsave2" ${this._state.busy === "tank" ? "disabled" : ""}>Save</button><button class="x" id="close" aria-label="Close">✕</button></div>
       ${inp("name", "Name")}
-      <label>Group<select id="ed_group">${F_GROUPS.map((g) => `<option ${g === (t.group || "Other") ? "selected" : ""}>${g}</option>`).join("")}</select></label>
+      <label>Group<select id="ed_group">${F_GROUPS.map((g) => `<option value="${g}" ${g === (t.group || "Other") ? "selected" : ""}>${window.ARC.showLabel(g)}</option>`).join("")}</select></label>
       <label class="chk"><input type="checkbox" id="ed_planned" ${t.planned ? "checked" : ""}> Planned (Not Set Up Yet)</label>
       ${isNew ? `<div class="esec" id="wcq"><div class="elabel">Water Change Reminders?</div><div class="quick"><button type="button" class="qb segb ${this._state.wcPick === 7 ? "on" : ""}" id="wcq7" aria-pressed="${this._state.wcPick === 7}">🔔 Remind Me Every 7 Days</button><button type="button" class="qb segb ${this._state.wcPick === 0 ? "on" : ""}" id="wcq0" aria-pressed="${this._state.wcPick === 0}">📋 Just Track (No Reminders)</button></div></div>` : ""}
       <label>Water Change Every (Days)<input id="ed_wcDays" inputmode="numeric" placeholder="Off" value="${v("wcDays")}"></label>
@@ -9858,7 +9862,7 @@ class FishRoomCard extends RoomCardBase {
       const ts = live.filter((t) => (t.group || "Other") === g).sort((a, b) => (+a.order || 99) - (+b.order || 99));
       if (!ts.length) return "";
       const right = g === "Shrimp" ? `<button class="primary alt small" id="rackwc">${esc(this._lbl("rackwc", "💧 Change All Shrimp Tanks"))}</button>` : "";
-      return `${this._sect(g, { major: true, right })}<div class="grid">${ts.map((t) => this._tile(t)).join("")}</div>`;
+      return `${this._sect(window.ARC.showLabel(g), { major: true, right })}<div class="grid">${ts.map((t) => this._tile(t)).join("")}</div>`;
     }).join("");
     // nothing saved at all: say what to do first
     const body = tanks.length ? tankBody : this._welcomeHtml();
@@ -9968,7 +9972,7 @@ class FishRoomCard extends RoomCardBase {
       const exPh = (f) => { const x = ph(f); const m = /\((e\.g\.[^)]*)\)/i.exec(x); return m ? m[1] : ""; };
       const ctl = (f) => {
         if (f === "unit") return `<select id="f_unit" aria-label="Unit"><option value="">Unit</option>${(ev === "dose" || ev === "treat" ? DOSE_UNITS : FEED_UNITS).map((u) => `<option>${esc(u)}</option>`).join("")}</select>`;
-        if (f === "cat") { const def = ev === "expense" ? (t.group === "Shrimp" ? "Shrimp" : "Supplies") : catPick || catFor(t, selVal && selVal !== "__other__" ? selVal : ""); return `<select id="f_cat">${(ev === "expense" ? EXP_CATS : CATS).map((c) => `<option ${c === def ? "selected" : ""}>${c}</option>`).join("")}</select>`; }
+        if (f === "cat") { const def = ev === "expense" ? (t.group === "Shrimp" ? "Shrimp" : "Supplies") : catPick || catFor(t, selVal && selVal !== "__other__" ? selVal : ""); return `<select id="f_cat">${(ev === "expense" ? EXP_CATS : CATS).map((c) => `<option value="${c}" ${c === def ? "selected" : ""}>${window.ARC.showLabel(c)}</option>`).join("")}</select>`; }
         if (f === "what" && usePick) return `<select id="f_what_sel">${selVal === "" ? `<option value="" selected disabled>Choose…</option>` : ""}${lsNames.map((n) => `<option value="${esc(n)}" ${n === selVal ? "selected" : ""}>${esc(n)}${lsGone.includes(n) ? " (0)" : ""}</option>`).join("")}<option value="__other__" ${selVal === "__other__" ? "selected" : ""}>${otherLbl}</option></select>${selVal === "__other__" ? `<input id="f_what" maxlength="200" aria-label="${esc(lbl(f))} (New Name)" placeholder="${esc(ph(f))}">` : ""}`;
         return `<input id="f_${f}" ${F_NUM.includes(f) ? 'inputmode="decimal"' : ""} ${f === "what" ? 'list="whatlist"' : ""} placeholder="${esc(exPh(f))}">`;
       };
@@ -9978,7 +9982,7 @@ class FishRoomCard extends RoomCardBase {
       // Trim: pick any of the tank's plants (several at once), or type something else
       const trimBox = () => `<div class="lf trimwhat"><span id="trimlbl">${esc(lbl("what"))}</span>${actPl.length ? `<div class="seg wrap" role="group" aria-labelledby="trimlbl">${actPl.map((p) => `<button type="button" class="segb${trimSel.includes(p.id) ? " on" : ""}" data-trimpl="${esc(p.id)}" aria-pressed="${trimSel.includes(p.id)}">${esc(p.name)}</button>`).join("")}</div>` : ""}<input id="f_what" maxlength="200" list="whatlist" aria-label="${actPl.length ? "Something Else (Optional)" : esc(lbl("what"))}" placeholder="${actPl.length ? "Something else (optional)" : "e.g. Rotala"}"></div>`;
       const box = (f) => f === "what" && ev === "trim" ? trimBox() : f === "cat" && catAuto
-        ? `<div class="muted small catline">Category: ${esc(catPick || catFor(t, selVal))} <button class="link" id="f_catchg">Change</button><input type="hidden" id="f_cat" value="${esc(catPick || catFor(t, selVal))}"></div>`
+        ? `<div class="muted small catline">Category: ${esc(window.ARC.showLabel(catPick || catFor(t, selVal)))} <button class="link" id="f_catchg">Change</button><input type="hidden" id="f_cat" value="${esc(catPick || catFor(t, selVal))}"></div>`
         : `<label class="lf">${esc(lbl(f))}${ctl(f)}</label>`;
       const pairs = [["count", "price"], ["amount", "unit"]];
       const done = new Set();

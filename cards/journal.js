@@ -513,7 +513,7 @@
         const max = Math.max(...cats.map((c) => c.v), 1), lw = 128, aw = 74, bw = CW - lw - aw - 10;
         cats.forEach((c) => {
           need(19);
-          T(ML, y + 10, fit(c.cat, 9.4, false, lw - 8), 9.4, { raw: true });
+          T(ML, y + 10, fit(c.cat === "Inverts" ? "Invertebrates" : c.cat, 9.4, false, lw - 8), 9.4, { raw: true }); // stored "Inverts" reads in full
           add({ t: "rect", x: ML + lw, y: y + 2.5, w: bw, h: 9, r: 2, fill: C.cell });
           add({ t: "rect", x: ML + lw, y: y + 2.5, w: Math.max(2, (bw * c.v) / max), h: 9, r: 2, fill: C.accent });
           T(ML + CW, y + 10, money(c.v), 9.4, { bold: true, align: "right" });

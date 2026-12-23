@@ -4,6 +4,10 @@ if (window.ARC && window.ARC._loaded) return;
 const ARC = (window.ARC = window.ARC || {});
 
 const DISPLAY_NAMES = { frogs: "Dart Frogs", bp_jennie: "Loki" };
+// display-only names for stored words: the tank group "Invert" and the Money category "Inverts" read "Invertebrates"
+// (stored data unchanged; Wording Sweep, test502)
+const SHOW_AS = { Invert: "Invertebrates", Inverts: "Invertebrates" };
+const showLabel = (s) => SHOW_AS[s] || s;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const parse = (d) => { try { const j = JSON.parse(d || "{}"); return j && typeof j === "object" ? j : {}; } catch (e) { return {}; } };
 const DAY = 86400000;
@@ -431,7 +435,7 @@ const MONEY = {
     spends.filter((e) => MONEY.inPer(e, per)).forEach((e) => { const k = MONEY.keyOf(e, by, false); const r = rowOf(k); r.spent += +e.price || 0; r.bought += MONEY.boughtOf(e); r.nOut++; r.hasSpent = true; if (e.date > r.last) r.last = e.date; named(r, e, false); });
     return Object.values(rows).map((r) => {
       const caps = (x) => (x.match(/[A-Z]/g) || []).length; // a tie: the one written with capitals
-      const name = Object.keys(r.names).sort((a, b) => r.names[b] - r.names[a] || caps(b) - caps(a) || a.localeCompare(b))[0] || r.key;
+      const name = Object.keys(r.names).sort((a, b) => r.names[b] - r.names[a] || caps(b) - caps(a) || a.localeCompare(b))[0] || (by === "cat" ? showLabel(r.key) : r.key);
       // Spent includes the row's sale fees (buys: its purchases alone), so In − Spent = Net on every row
       const buys = Math.round(r.spent * 100) / 100, fees = Math.round(r.fees * 100) / 100, spent = Math.round((r.spent + r.fees) * 100) / 100;
       return { ...r, name, buys, fees, spent, hasSpent: r.hasSpent || fees > 0, net: Math.round((r.in - spent) * 100) / 100 };
@@ -948,7 +952,7 @@ class RoomCardBase extends HTMLElement {
     const rows = [
       ["Date", e.date ? prettyIn(e.date, true) : "Undated"],
       [entityLabel, MONEY.noTank(e) ? "None" : e.entity],
-      ["Category", e.cat && e.cat !== "Other" ? e.cat : ""],
+      ["Category", e.cat && e.cat !== "Other" ? showLabel(e.cat) : ""],
       ["How Many", qty ? String(qty) : ""],
       ["Each", each],
       sale ? [e.isTrade ? "Traded With" : "Buyer", e.buyer ? `${MONEY.personName(e.buyer)}${times > 1 ? ` · Bought ${times} Times` : ""}` : ""] : ["From", MONEY.personName(MONEY.sellerOf(e))],
@@ -1215,7 +1219,7 @@ class RoomCardBase extends HTMLElement {
     const s = this._state;
     const cat = s.bcat || (cfg.defaultCat ? cfg.defaultCat(s.bfor || "") : cfg.cats[0]);
     const isAnimal = Boolean(cfg.animalMode && cat === "Animal");
-    const catSelect = `<label>Category<select id="bcat">${cfg.cats.map((c) => `<option value="${esc(c)}" ${c === cat ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>`;
+    const catSelect = `<label>Category<select id="bcat">${cfg.cats.map((c) => `<option value="${esc(c)}" ${c === cat ? "selected" : ""}>${esc(showLabel(c))}</option>`).join("")}</select></label>`;
     const body = isAnimal
       ? `${catSelect}
         <label>New Animal's Name<input id="bwhat" maxlength="200" placeholder="e.g. Nova"></label>
@@ -1369,7 +1373,7 @@ class RoomCardBase extends HTMLElement {
       <label>${isTrade ? "Traded With" : "Buyer"} (Optional)<input id="sbuyer" maxlength="200" placeholder="${isTrade ? "Who you traded with" : "Who bought it"}"></label>
       ${cfg.platforms ? this._suggestHtml("splatform", "Platform", "e.g. Facebook, AquaBid, Club Auction", cfg.platforms()) : ""}
       ${cfg.fees ? `<label>Fees $ (Optional)<input id="sfee" inputmode="decimal" placeholder="Platform cut, shipping you paid"></label>` : ""}
-      <label>Category<select id="scat">${cfg.cats.map((c) => `<option value="${esc(c)}" ${c === selCat ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
+      <label>Category<select id="scat">${cfg.cats.map((c) => `<option value="${esc(c)}" ${c === selCat ? "selected" : ""}>${esc(showLabel(c))}</option>`).join("")}</select></label>
       ${cfg.whatOptions ? "" : forHtml}
       <label>Note (Optional)<input id="snote"></label>
       <label>Date<input id="sdate" type="date" value="${todayStr()}"></label>
@@ -2297,7 +2301,7 @@ Object.assign(ARC, {
   habitatTgt, resolveTgt, targetsAt,
   MONEY,
   prettyY, prettyIn, noteTxt, prettyRange, realDate, readNum, readDate, NUM_RULES,
-  esc, parse, DAY, todayStr, dnum, dstr, addDays, daysBetween, nextSat, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG,
+  showLabel, esc, parse, DAY, todayStr, dnum, dstr, addDays, daysBetween, nextSat, pretty, prettyShort, ago, fmtMoney, g2oz, fmtG,
   DISPLAY_NAMES, readSensor, loadHist, histChartHtml, RoomCardBase, STYLE, _loaded: true,
 });
 })();

@@ -189,7 +189,7 @@ async function boot(lists, { without = [] } = {}) {
   {
     const h = await boot({ tanks: [rec("Cz", { id: "cz", name: "Cz", group: "Fish", livestock: [{ name: "Blue Crayfish", count: 3 }] })] });
     await h.open("Cz"); h.set("ev", "sale", "change"); await tick();
-    assert.ok(/Category: Inverts/.test(h.R.querySelector(".catline").textContent));
+    assert.ok(/Category: Invertebrates/.test(h.R.querySelector(".catline").textContent));
   }
   // a tank with no water-change schedule shows no status line on its tile (Last WC says it all)
   {
