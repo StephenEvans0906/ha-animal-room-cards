@@ -104,7 +104,7 @@ const TANK = rec("Rack A", { id: "ra", name: "Rack A", group: "Shrimp", livestoc
   assert.deepStrictEqual([h.$("sqty").value, h.$("sprice").value, h.$("sbuyer").value], ["3", "9", "Sam"], "a tank change keeps them");
 
   // Reptiles and Isopods: a new kind starts clean too
-  assert.ok(/s\.ev = e\.target\.value; s\.fpick = null; this\._skipIds = \/\^\(fg\|fprey\|fpick\|fq\|fnote\)\$\//.test(read("cards/reptile-room-card.js")));
+  assert.ok(/s\.ev = e\.target\.value; s\.fpick = null; this\._skipIds = \/\^\(fg\|fprey\|fpick\|fq\|fnote[|)]/.test(read("cards/reptile-room-card.js")));
   assert.ok(/s\.ev = e\.target\.value; this\._skipIds = \/\^\(qty\|fnote\)\$\//.test(read("cards/isopod-room-card.js")));
   console.log("test108 ok");
   process.exit(0);

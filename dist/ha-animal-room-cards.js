@@ -2145,12 +2145,12 @@ ${FIT_CSS}
 `;
 
 // ---- photos: kept on this device in IndexedDB (database "siphon-photos", store "photos"), never synced ----
-// Keys: tank:<tankId>, row:<tankId>:<rowId>, plant:<tankId>:<plantId>. Several photos per key, newest first, 12 at most.
+// Keys: tank:<tankId>, row:<tankId>:<rowId>, plant:<tankId>:<plantId>; Reptiles: animal:<animalId>, entry:<log entry id>. Several photos per key, newest first, 12 at most.
 const PHOTOS = (() => {
   const MAX_PER_KEY = 12, MAX_SIDE = 1280, QUALITY = 0.8, DB = "siphon-photos", STORE = "photos";
   const seg = (v) => String(v == null ? "" : v).replace(/:/g, "_");
   const tankKey = (t) => `tank:${seg(t)}`, rowKey = (t, r) => `row:${seg(t)}:${seg(r)}`, plantKey = (t, p) => `plant:${seg(t)}:${seg(p)}`;
-  const validKey = (k) => typeof k === "string" && /^(tank:[^:]+|row:[^:]+:[^:]+|plant:[^:]+:[^:]+)$/.test(k);
+  const validKey = (k) => typeof k === "string" && /^(tank:[^:]+|row:[^:]+:[^:]+|plant:[^:]+:[^:]+|animal:[^:]+|entry:[^:]+)$/.test(k); // (animal: / entry: are the Reptile card's)
   // the only photo data accepted anywhere (taken here, from a backup, or read back from storage): a base64 image data: URL.
   // Anything else (a backup can carry any text) is refused, so nothing but an image can reach a src attribute.
   const DATA_RE = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
@@ -3715,7 +3715,8 @@ Object.assign(ARC, {
   const has = (v) => v != null && v !== "";
   // the Phoenix day of a time (the scripts run in Home Assistant's zone, UTC-7, no DST)
   const today = (now) => new Date(now - 7 * 3600000).toISOString().slice(0, 10);
-  const sortKeyOf = (d, ts) => Date.parse(d + "T00:00:00-07:00") + (ts % 86400000);
+  // (the time of day in Phoenix: an entry logged after 5 pm sorts after that morning's, fixed in the script 2026-12-23)
+  const sortKeyOf = (d, ts) => Date.parse(d + "T00:00:00-07:00") + ((ts - 25200000) % 86400000);
   const find = (animals, name) => {
     const n = String(name || "").toLowerCase().trim(); if (!n) return [];
     const ex = animals.filter((i) => String(i.summary).toLowerCase() === n);
@@ -3769,7 +3770,7 @@ Object.assign(ARC, {
     if (has(ch.freezerItem) && !fzIds.includes(ch.freezerItem)) return { ...out, result: { ok: false, error: `Unknown freezer item ${ch.freezerItem}. Known: ${fzIds.join(", ")}` } };
     if (x.add) {
       if (!nm || animals.some((i) => i.summary === nm)) return { ...out, result: { ok: false, error: nm ? `${nm} already exists` : "Give the animal a name" } };
-      const base = nm.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+      const base = nm.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || `animal_${Math.floor(now / 1000)}`;
       const ids = animals.map((i) => P(i.description).id);
       const rec = { archived: false, acquired: today(now), ...ch, id: ids.includes(base) ? `${base}_${Math.floor(now / 1000)}` : base, name: nm, updated: now, v: 1 };
       out.adds.push({ entity_id: "todo.reptiles", item: nm, description: JSON.stringify(rec) });
@@ -7793,7 +7794,8 @@ class ReptileRoomCard extends RoomCardBase {
         if (preyChk.stepUp) alerts.push(`Prey Is ${pct.toFixed(1)}% Of Body Weight: Time To Step Up`);
       }
       // food cost: freezer unit cost × feeds per month
-      const fi = freezer.find((f) => f.id === a.freezerItem);
+      const fi0 = freezer.find((f) => f.id === a.freezerItem), uc = fi0 ? this._unitCost(fi0, logs) : null;
+      const fi = fi0 ? { ...fi0, unitCost: uc } : null;
       const costMo = fi && fi.unitCost && a.feedDays && !a.noFeedTracking && !a.archived ? (+fi.unitCost * 30.4) / +a.feedDays : null;
       // prey size against the weight at the time of each feed (the newest weighing on or before it), the last 3
       const preyTrend = mine.filter((l) => l._d.type === "feed" && l._d.preyG > 0).map((l) => { const w = weights.filter((x) => x.date <= l._d.date).pop(); return w && w.g > 0 ? { date: l._d.date, pct: (l._d.preyG / w.g) * 100 } : null; }).filter(Boolean).slice(-3);
@@ -7842,7 +7844,7 @@ class ReptileRoomCard extends RoomCardBase {
       const th = this._st().thresholds || {};
       const old = oldest && daysBetween(oldest, todayStr()) > (+th.oldDays || 270);
       const low = (f.low != null && f.low !== "" && count <= +f.low) || (weeks != null && weeks < (f.source === "order" ? (+th.orderWeeks || 5) : (+th.shopWeeks || 2)));
-      return { ...f, count, weeks, eaters, coming, leaving, low, old, oldest, orders, onOrder: orders.reduce((n, l) => n + (+l._d.qty || 0), 0) };
+      return { ...f, unitCostNow: this._unitCost(f, logs), count, weeks, eaters, coming, leaving, low, old, oldest, orders, onOrder: orders.reduce((n, l) => n + (+l._d.qty || 0), 0) };
     });
     const costMo = animals.reduce((t, a) => t + (a.costMo || 0), 0);
     const byId = Object.create(null); animals.forEach((a) => { byId[a.id] = a; });
@@ -7966,7 +7968,7 @@ class ReptileRoomCard extends RoomCardBase {
   }
   _fzRowHtml(f) {
     return `<div class="fz ${f.low ? "low" : ""}"><div><b>${esc(f.name)}</b>${f.old ? ` <span class="badge warn">Old</span>` : ""}<div class="muted small">${f.source === "order" ? `📦 ${esc(f.vendor || "Ordered")}` : `🏪 ${esc(f.vendor || "Shop")}`} · ${f.eaters.map((a) => esc(a.name)).join(", ") || (f.leaving && f.leaving.length ? `${f.leaving.map((a) => esc(a.name)).join(", ")} Stepping Up Off This Size` : "No Animal On This Size")}${f.coming && f.coming.length ? ` · ⬆️ ${f.coming.map((a) => esc(a.name)).join(", ")} Stepping Up` : ""}</div>${f.onOrder ? `<div class="muted small">📦 On Order: ${f.onOrder}</div>` : ""}</div>
-      <div class="fzn">${f.count}${f.unitCost ? `<div class="muted small">${"$"}${(+f.unitCost).toFixed(2)} ea</div>` : ""}${f.weeks != null ? `<div class="muted small">${f.weeks >= 52 ? "1 yr+" : `${Math.floor(f.weeks)} wk`}</div>` : ""}</div></div>`;
+      <div class="fzn">${f.count}${f.unitCostNow ? `<div class="muted small">${"$"}${(+f.unitCostNow).toFixed(2)} ea</div>` : ""}${f.weeks != null ? `<div class="muted small">${f.weeks >= 52 ? "1 yr+" : `${Math.floor(f.weeks)} wk`}</div>` : ""}</div></div>`;
   }
   _formatLog0(l, opts) {
     const d = l._d || cleanRLog(parse(l.description));
@@ -8052,6 +8054,8 @@ class ReptileRoomCard extends RoomCardBase {
     if (d.prey) out += ` · ${d.prey}`;
     const g = d.type === "weight" ? d.grams : d.preyG; if (g != null && g !== "") out += ` · ${g} g`;
     if (d.quality) out += ` · ${d.quality}`;
+    if (d.count != null && d.count !== "" && !["sale", "expense"].includes(d.type)) out += ` · ${d.count}`;
+    if (d.what) out += ` · ${d.what}`;
     return out;
   }
 
@@ -8094,7 +8098,7 @@ class ReptileRoomCard extends RoomCardBase {
     const mid = (mn + mx) / 2, half = Math.max((mx - mn) * 0.65, mid * 0.15);
     const lo = Math.max(0, mid - half), hi = mid + half;
     const px = (x) => L + ((x - x0) / ((x1 - x0) || 1)) * (W - L - R), py = (y) => T + (1 - (y - lo) / (hi - lo)) * (H - T - B);
-    const step = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].find((x) => (hi - lo) / x <= 4) || 1000;
+    const step = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000, 20000, 50000].find((x) => (hi - lo) / x <= 4) || 50000;
     let grid = "";
     for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
       const y = py(v);
@@ -8141,6 +8145,7 @@ class ReptileRoomCard extends RoomCardBase {
       onAnimal: async ({ what: what0, species, price, sex, note, date }) => {
         const s = this._state;
         let what = titleName(what0);
+        if (!/[a-z0-9]/i.test(what)) { this._refuse("The Name Needs At Least One Letter Or Number"); return; }
         if (this._items(R_ANIMALS).some((x) => x.summary.toLowerCase() === what.toLowerCase())) { this._refuse(`${what} Is Already In The Room`); return; }
         const ch = { acquired: date || todayStr(), price };
         if (species) ch.species = species; if (sex) ch.sex = sex; if (note) ch.source = note;
@@ -8396,6 +8401,12 @@ class ReptileRoomCard extends RoomCardBase {
   }
   async _removeItem(eid, it) {
     const res = await super._removeItem(eid, it);
+    // a Move taken back: the enclosure goes back to where it was, if it is still where this move put it
+    const md = eid === R_LOG && it ? parse(it.description) || {} : {};
+    if (md.type === "move" && md.what && "from" in md) {
+      const an = this._items(R_ANIMALS).find((x) => (parse(x.description) || {}).id === md.animalId), cur = an ? parse(an.description) || {} : null;
+      if (an && rFold(cur.enclosure) === rFold(md.what)) { const r2 = await this._script("reptile_update", { animal: an.summary, changes: { enclosure: md.from } }); const said = r2.ok ? `Enclosure Back To ${md.from || "None"}` : `⚠️ Enclosure Not Put Back: ${r2.error}`; res.note = `${res.note || ""} · ${said}`; res.kept = said; }
+    }
     const id = eid === R_LOG && it ? (parse(it.description) || {}).id : null, P = window.ARC.photos;
     if (id && P.available()) { try { const l = await P.list(`entry:${id}`); if (l.length) { await P.removeMany(l.map((x) => x.id)); res.note = `${res.note || ""} · ${l.length === 1 ? "Its Photo" : `Its ${l.length} Photos`} Deleted Too`; } } catch (e) { res.note = `${res.note || ""} · ⚠️ Its Photos Stayed On This Device`; } }
     return res;
@@ -8424,11 +8435,11 @@ class ReptileRoomCard extends RoomCardBase {
   }
   // the main page's Care section (only once an animal has a schedule or gear): today's due list and Tend All buttons
   _careSectHtml(live, todayDue) {
-    if (!live.some((a) => (a.careDue || []).length || (a.gearList || []).length)) return "";
+    if (!todayDue.length && !live.some((a) => (a.careDue || []).length || (a.gearList || []).length)) return "";
     const by = Object.create(null); todayDue.forEach((x) => { const k = x.kind === "care" ? x.key : `${x.kind}:${x.what}`; (by[k] = by[k] || []).push(x); });
     const lines = Object.entries(by).map(([k, l]) => { const c = R_CARE.find((x) => x[0] === k), x0 = l[0]; const name = c ? `${c[3]} ${c[1]}` : x0.kind === "gear" ? `💡 ${x0.what} ${x0.act}` : x0.kind === "quar" ? `🩺 ${x0.what}` : `💊 ${x0.what}`;
       return `<div class="kv"><span>${esc(name)}</span><span>${l.map((x) => `<span class="offname" role="button" tabindex="0" data-open="${esc(x.uid)}">${esc(x.animal)}</span>${x.late > 0 ? ` <span class="late small">(${x.late}d)</span>` : ""}`).join(", ")}</span></div>`; }).join("");
-    const tend = ["mist", "water"].map((k) => { const n = todayDue.filter((x) => x.key === k).length, c = R_CARE.find((x) => x[0] === k); return n ? `<button class="primary alt small" data-tend="${k}">${c[3]} ${c[2].replace(/ed$/, "")} All Due (${n})</button>` : ""; }).join("");
+    const tend = ["mist", "water"].map((k) => { const n = todayDue.filter((x) => x.key === k).length, c = R_CARE.find((x) => x[0] === k); return n ? `<button class="primary alt small" data-tend="${k}">${c[3]} ${{ mist: "Mist", water: "Change Water" }[k]}: All Due (${n})</button>` : ""; }).join("");
     return `${this._sect(this._lbl("care", "🌿 Care"), { major: true })}${lines || `<div class="muted small">Nothing Due Today</div>`}${tend ? `<div class="row2 tend">${tend}</div>` : ""}`;
   }
   _lateTxt(late) { return late > 0 ? `Overdue ${late}d` : late === 0 ? "Due Today" : `Due In ${-late}d`; }
@@ -8472,6 +8483,12 @@ class ReptileRoomCard extends RoomCardBase {
       for (const u of plan.updates) await this._hass.callService("todo", "update_item", { entity_id: u.entity_id, item: u.item, ...(u.rename ? { rename: u.rename } : {}), description: u.description });
     } catch (e) { return { ok: false, error: e.message || String(e) }; }
     return plan.result;
+  }
+  // cost per feeder: the newest priced, counted Buy of that size in the log (so Undo, a delete or a price edit re-derive it),
+  // else the freezer record's unitCost (which reptile_log sets on a priced Buy)
+  _unitCost(f, logs) {
+    const b = logs.filter((l) => l._d.type === "freezer" && l._d.item === f.id && l._d.kind === "buy" && l._d.order !== "open" && l._d.order !== "cancelled" && rNum(l._d.price) != null && rNum(l._d.qty) > 0).pop();
+    return b ? Math.round((rNum(b._d.price) / rNum(b._d.qty)) * 100) / 100 : rNum(f.unitCost);
   }
   // ---- export (Phase R10): CSVs and a full backup, Download or Copy ----
   _exportData(kind) {
@@ -8520,9 +8537,9 @@ class ReptileRoomCard extends RoomCardBase {
   _supHtml() {
     const s = this._state, list = this._supplies(), ed = s.supEdit, e = ed && ed !== "new" ? list.find((x) => x.uid === ed) : null;
     const rows = list.map((x) => `<div class="kv sup"><span><b>${esc(x.name)}</b>${x.isLow ? ` <span class="badge warn">Low</span>` : ""}${x.expiring ? ` <span class="badge warn">${x.expires < todayStr() ? "Expired" : "Expires"} ${esc(prettyIn(x.expires))}</span>` : x.expires ? ` <span class="muted small">Expires ${esc(prettyIn(x.expires))}</span>` : ""}<div class="muted small">${fmtCount(x.qty)}${x.unit ? ` ${esc(x.unit)}` : ""} On Hand${x.lowAt != null ? ` · Low At ${fmtCount(x.lowAt)}` : ""}${x.note ? ` · ${esc(x.note)}` : ""}</div></span>
-      <span class="supbtns"><button class="small" data-supuse="${esc(x.uid)}" aria-label="Used 1: ${esc(x.name)}" ${x.qty > 0 ? "" : "disabled"}>−1 Used</button><input id="supn_${esc(x.uid)}" inputmode="decimal" placeholder="How Many" aria-label="How Many Bought: ${esc(x.name)}"><button class="small" data-supbuy="${esc(x.uid)}" aria-label="Bought: ${esc(x.name)}">+ Bought</button><button class="del" data-supedit="${esc(x.uid)}" aria-label="Edit ${esc(x.name)}">✏️</button></span></div>`).join("");
+      <span class="supbtns"><button class="small" data-supuse="${esc(x.uid)}" aria-label="Used 1: ${esc(x.name)}" ${x.qty > 0 ? "" : "disabled"}>−1 Used</button><input id="supn_${esc(x.uid)}" inputmode="decimal" placeholder="Qty" aria-label="How Many Bought: ${esc(x.name)}"><button class="small" data-supbuy="${esc(x.uid)}" aria-label="Bought: ${esc(x.name)}">+ Bought</button><button class="del" data-supedit="${esc(x.uid)}" aria-label="Edit ${esc(x.name)}">✏️</button></span></div>`).join("");
     const f = (id, label, val, extra = "") => `<label>${label}<input id="sup_${id}" value="${esc(val == null ? "" : val)}" ${extra}></label>`;
-    const form = ed ? `<div class="logedit">${this._sect(e ? `Edit ${e.name}` : "Add A Supply")}${f("name", "Name", e ? e.name : "")}<div class="row2">${f("qty", "On Hand", e ? e.qty : "", 'inputmode="decimal"')}${f("unit", "Unit (Optional)", e ? e.unit : "", 'placeholder="Bags, Bottles, g"')}</div><div class="row2">${f("low", "Low At (Optional)", e && e.lowAt != null ? e.lowAt : "", 'inputmode="decimal"')}${f("expires", "Expires (Optional)", e ? e.expires : "", 'type="date"')}</div>${f("note", "Note (Optional)", e ? e.note : "")}
+    const form = ed ? `<div class="logedit">${this._sect(e ? `Edit ${e.name}` : "Add A Supply")}${f("name", "Name", e ? e.name : "")}<div class="row2">${f("qty", "On Hand", e ? e.qty : "", 'inputmode="decimal"')}${f("unit", "Unit (Optional)", e ? e.unit : "", 'placeholder="Bags, g"')}</div><div class="row2">${f("low", "Low At (Optional)", e && e.lowAt != null ? e.lowAt : "", 'inputmode="decimal"')}${f("expires", "Expires (Optional)", e ? e.expires : "", 'type="date"')}</div>${f("note", "Note (Optional)", e ? e.note : "")}
       <div class="row2"><button class="primary alt" id="supcancel">Cancel</button><button class="primary" id="supsave">Save</button></div>${e ? `<button class="link danger" id="supdel">${s.supDel === e.uid ? "Tap Again To Delete" : "🗑️ Delete"}</button>` : ""}</div>` : `<button class="primary alt wide" id="supadd">➕ Add A Supply</button>`;
     return `<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">📦 Supplies</div><button class="x" id="close" aria-label="Close">✕</button></div>
       ${rows || `<div class="muted">No Supplies Yet.</div>`}${form}</div></div>`;
@@ -8540,7 +8557,9 @@ class ReptileRoomCard extends RoomCardBase {
     if (this._supplies().some((x) => x.name.toLowerCase() === name.toLowerCase() && (!e || x.uid !== e.uid))) { this._refuse(`${name} Is Already On The List`); return; }
     const q = this._num(g("sup_qty"), "amount", "On Hand"); if (!q) return; const lo = this._num(g("sup_low"), "amount", "Low At"); if (!lo) return;
     const ex = g("sup_expires"); if (ex) { const x = readDate(ex, { future: true, label: "Expiry Date" }); if (x.err) { this._toast(x.err); return; } }
-    const d = { ...(e ? e.d : { id: `sup-${Date.now().toString(36)}` }), qty: q.v != null ? q.v : 0, updated: Date.now(), v: 1 };
+    const B = e && this._supBase && this._supBase.uid === e.uid ? this._supBase : null;
+    const qty = B && q.v === B.qty && e.qty !== B.qty ? e.qty : q.v != null ? q.v : 0; // (Used / Bought meanwhile: kept)
+    const d = { ...(e ? e.d : { id: `sup-${Date.now().toString(36)}` }), qty, updated: Date.now(), v: 1 };
     ["unit", "note"].forEach((k) => { const v = g(`sup_${k}`); if (v) d[k] = v; else delete d[k]; });
     if (lo.v != null) d.low = lo.v; else delete d.low; if (ex) d.expires = ex; else delete d.expires;
     try {
@@ -8555,7 +8574,7 @@ class ReptileRoomCard extends RoomCardBase {
     const it = this._items(R_LOG).find((x) => x.uid === uid); if (!it) { this._toast("⚠️ That Order Is Gone (Deleted Elsewhere?)"); return false; }
     const old = parse(it.description); if (old.order !== "open") { this._toast(`⚠️ Already ${old.order === "arrived" ? `Marked Arrived${old.arrived ? ` On ${prettyIn(old.arrived)}` : ""}` : "Cancelled"}`); return false; }
     const d = this._stamp(R_LOG, { ...old, order: to });
-    if (to === "arrived") { d.arrived = todayStr(); d.arrivedKey = Date.now(); }
+    if (to === "arrived") { const t = Date.now(); d.arrived = todayStr(); d.arrivedKey = Date.parse(`${d.arrived}T00:00:00-07:00`) + ((t - 25200000) % 86400000); }
     try { await this._hass.callService("todo", "update_item", { entity_id: R_LOG, item: uid, description: JSON.stringify(d) }); }
     catch (e) { this._toast(`⚠️ Not Saved: ${e.message || e}`); return false; }
     const name = this._freezerItemLabel(old.item, old.qty);
@@ -8570,7 +8589,8 @@ class ReptileRoomCard extends RoomCardBase {
   // a toast with an Undo that runs `undo` (older Undos stop working once the data is replaced)
   _toastAct(message, undo) {
     const gen = this._undoGen || 0;
-    const act = async () => { if (gen !== (this._undoGen || 0)) { this._toast("⚠️ That Undo Is Out Of Date: The Data Was Replaced. Nothing Changed."); return; } await undo(); this._render(); };
+    const act = async () => { if (gen !== (this._undoGen || 0)) { this._toast("⚠️ That Undo Is Out Of Date: The Data Was Replaced. Nothing Changed."); return; } this._lastTap = null; this._lastUndo = null; await undo(); this._render(); };
+    this._lastUndo = { m: this._nice(message), act, at: Date.now() };
     this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message: this._nice(message), duration: 20000, action: { text: "Undo", action: act } }, bubbles: true, composed: true }));
   }
   // medication courses: a "med" entry is a course from its date for `days`; a "dose" of that medicine (case ignored) on a
@@ -8665,7 +8685,8 @@ class ReptileRoomCard extends RoomCardBase {
       if (this._tapTrusted && L && L.k === key && L.warned && Date.now() - L.warned < 500 && (!sig || L.sig === sig())) return;
       if (L && L.k === key && !L.warned && Date.now() - L.at < 1500 && (!sig || L.sig === sig())) {
         this._lastTap = { k: key, warned: Date.now(), sig: L.sig }; const U = this._lastUndo;
-        if (U && U.at >= L.at - 5000) super._toastUndo(`Already Saved: ${U.m.replace(/^✅ /, "")}. Tap Again To Save Another`, U.eid, U.id, U.more);
+        if (U && U.at >= L.at - 5000 && U.act) this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message: `Already Saved: ${U.m.replace(/^✅ /, "")}. Tap Again To Save Another`, duration: 20000, action: { text: "Undo", action: U.act } }, bubbles: true, composed: true }));
+        else if (U && U.at >= L.at - 5000) super._toastUndo(`Already Saved: ${U.m.replace(/^✅ /, "")}. Tap Again To Save Another`, U.eid, U.id, U.more);
         else this._toast("Just Saved That. Tap Again To Save Another");
         return;
       }
@@ -8750,6 +8771,7 @@ class ReptileRoomCard extends RoomCardBase {
   // Edit Entry: what an entry can't lose, and a select that never silently picks its first option
   _editRequired(d) { return ({ weight: ["grams"], expense: ["what", "price"], sale: ["price"], freezer: ["qty"], note: ["note"] }[d.type] || []); }
   _editCheck(d, old) {
+    if (d.type === "weight" && d.grams != null && !(+d.grams > 0) && String(d.grams) !== String(old.grams ?? "")) return "⚠️ Body Grams Must Be More Than 0";
     if (d.type !== old.type) {
       const L = { grams: "Body Grams", note: "Note" };
       const miss = this._editRequired(d).find((k) => d[k] == null || d[k] === "");
@@ -8949,7 +8971,7 @@ class ReptileRoomCard extends RoomCardBase {
       const ev = s.ev || "note";
       const showPrey = ["feed", "refuse"].includes(ev), showG = ["feed", "refuse", "weight"].includes(ev), showQ = ev === "shed";
       const WHAT = { med: "Medicine", dose: "Medicine", move: "New Enclosure", pair: "Paired With", clutch: "Note On The Eggs (Optional)" }, cMeds = [...new Set(this._courses(a).filter((c) => c.running).map((c) => c.what))];
-      const extraForm = WHAT[ev] ? `<input id="fwhat" placeholder="${WHAT[ev]}" aria-label="${WHAT[ev]}"${ev === "dose" && cMeds.length ? ` value="${esc(cMeds[0])}"` : ""}>${ev === "med" ? `<div class="row2"><input id="fdays" inputmode="numeric" placeholder="Course Length (Days)" aria-label="Course Length (Days)"><label class="chk"><input type="checkbox" id="fdosed" checked>Dosed That Day</label></div>` : ""}${ev === "clutch" ? `<input id="fcount" inputmode="numeric" placeholder="How Many Eggs" aria-label="How Many Eggs">` : ""}` : "";
+      const extraForm = WHAT[ev] ? `<input id="fwhat" placeholder="${WHAT[ev]}" aria-label="${WHAT[ev]}"${ev === "dose" && cMeds.length ? ` value="${esc(cMeds[0])}"` : ""}>${ev === "med" ? `<div class="row2"><input id="fdays" inputmode="numeric" placeholder="Days" aria-label="Course Length (Days)"><label class="chk"><input type="checkbox" id="fdosed" checked>Dosed That Day</label></div>` : ""}${ev === "clutch" ? `<input id="fcount" inputmode="numeric" placeholder="How Many Eggs" aria-label="How Many Eggs">` : ""}` : "";
       const more = s.more || {}, nRecent = more.recent || 12;
       const logs = a.logs.slice().reverse().slice(0, nRecent);
       if (s.editing === a.uid) {
@@ -9107,6 +9129,7 @@ class ReptileRoomCard extends RoomCardBase {
     // a typed (new or changed) name is saved capitalized; a name left as it was is kept exactly as saved
     if (!a || fields.name !== String(a.realName || "").trim()) fields.name = titleName(fields.name); else fields.name = a.realName;
     if (!fields.name) { this._refuse("Give It A Name"); return; }
+    if (!/[a-z0-9]/i.test(fields.name)) { this._refuse("The Name Needs At Least One Letter Or Number"); return; }
     const dup = this._items(R_ANIMALS).find((x) => x.summary.trim().toLowerCase() === fields.name.toLowerCase() && (!a || x.uid !== a.uid));
     if (dup) { this._refuse(`${dup.summary} Is Already In The Room${parse(dup.description).archived ? " (Archived)" : ""}`); return; }
     const fd = this._num(g("ed_feedDays"), "days1", "Feeds Every (Days)"); if (!fd) return;
@@ -9140,9 +9163,12 @@ class ReptileRoomCard extends RoomCardBase {
       const name = titleName(g(`ed_gname_${i}`)); if (!name) continue;
       const kind = g(`ed_gkind_${i}`) || "other", ev = this._num(g(`ed_gevery_${i}`), "days", `${name} Every`); if (!ev) return;
       const last = g(`ed_glast_${i}`); if (last) { const lx = readDate(last, { max: todayStr(), label: `${name} Last Date` }); if (lx.err) { this._toast(lx.err); return; } }
-      const old = ((a && Array.isArray(a.gear) ? a.gear : []).find((x) => x && rFold(x.name) === rFold(name)) || {});
-      gear.push({ ...old, name, kind, every: ev.v != null ? ev.v : kind === "uvb" ? 182 : 0, ...(last ? { last } : {}) });
-      if (!last) delete gear[gear.length - 1].last;
+      const same = (a && Array.isArray(a.gear) ? a.gear : []).find((x) => x && rFold(x.name) === rFold(name));
+      // a row renamed in place keeps its last date (its ✓ entries were logged under the old name)
+      const was = !same && a && Array.isArray(a.gear) ? a.gear[i] : null, wasLast = was && (a.gearList || []).find((x) => x.i === i);
+      const old = same || {}, keepLast = last || (was && wasLast && wasLast.last) || "";
+      gear.push({ ...old, name, kind, every: ev.v != null ? ev.v : kind === "uvb" ? 182 : 0, ...(keepLast ? { last: keepLast } : {}) });
+      if (!keepLast) delete gear[gear.length - 1].last;
     }
     if (JSON.stringify(gear) !== JSON.stringify((a && Array.isArray(a.gear) ? a.gear : []))) fields.gear = gear;
     // targets: each pair both or neither (saved into tgt, which Home Assistant's habitat sensor reads); only changed ones
@@ -9162,6 +9188,8 @@ class ReptileRoomCard extends RoomCardBase {
       if (x.v > 23) { this._refuse(`${label} Must Be An Hour From 0 To 23`); return; }
       if (+T0[k] !== x.v) tch[k] = x.v;
     }
+    const lOn = g("ed_t_dayStart"), lOff = g("ed_t_dayEnd");
+    if (!!lOn !== !!lOff) { this._refuse("Lights On And Lights Off Go Together (Or Clear Both)"); return; }
     if (Object.keys(tch).length) fields.tgt = tch;
     const nofeed = !!r.getElementById("ed_nofeed")?.checked;
     if (a) {
@@ -9207,8 +9235,8 @@ class ReptileRoomCard extends RoomCardBase {
     r.querySelectorAll("[data-xcp]").forEach((el) => el.addEventListener("click", () => this._copy(this._exportData(el.dataset.xcp))));
     const openSup = () => { Object.assign(s, { modal: "supplies", supEdit: null, supDel: null, open: null, editing: null, editLog: null }); this._render(); };
     r.getElementById("supopen")?.addEventListener("click", openSup); r.getElementById("supopen2")?.addEventListener("click", openSup);
-    r.getElementById("supadd")?.addEventListener("click", () => { s.supEdit = "new"; this._render(); });
-    r.querySelectorAll("[data-supedit]").forEach((el) => el.addEventListener("click", () => { s.supEdit = el.dataset.supedit; s.supDel = null; this._render(); }));
+    r.getElementById("supadd")?.addEventListener("click", () => { s.supEdit = "new"; this._skipIds = /^sup_/; this._render(); });
+    r.querySelectorAll("[data-supedit]").forEach((el) => el.addEventListener("click", () => { s.supEdit = el.dataset.supedit; s.supDel = null; this._skipIds = /^sup_/; this._supBase = this._supplies().find((x) => x.uid === el.dataset.supedit) || null; this._render(); }));
     r.getElementById("supcancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; s.supEdit = null; this._render(); });
     r.getElementById("supsave")?.addEventListener("click", this._once("supsave", async () => { await this._supSave(); return !s.supEdit; }));
     r.getElementById("supdel")?.addEventListener("click", async () => {
@@ -9218,7 +9246,7 @@ class ReptileRoomCard extends RoomCardBase {
       try { await this._hass.callService("todo", "remove_item", { entity_id: R_SUP, item: e.uid }); } catch (err) { this._toast(`⚠️ Couldn't Delete: ${err.message || err}`); return; }
       await this._tombstone(R_SUP, { summary: e.name, description: JSON.stringify(e.d) });
       s.supEdit = null; s.supDel = null;
-      this._toastAct(`🗑️ Deleted: ${e.name}`, async () => { try { await this._hass.callService("todo", "add_item", { entity_id: R_SUP, item: e.name, description: JSON.stringify(e.d) }); this._toast(`↩️ Undone: ${e.name} Back`); } catch (err) { this._toast(`⚠️ Couldn't Undo: ${err.message || err}`); } });
+      this._toastAct(`🗑️ Deleted: ${e.name}`, async () => { try { await this._hass.callService("todo", "add_item", { entity_id: R_SUP, item: e.name, description: JSON.stringify({ ...e.d, updated: Date.now(), v: 1 }) }); this._toast(`↩️ Undone: ${e.name} Back`); } catch (err) { this._toast(`⚠️ Couldn't Undo: ${err.message || err}`); } });
       this._render();
     });
     r.querySelectorAll("[data-supuse]").forEach((el) => el.addEventListener("click", this._once(`supuse:${el.dataset.supuse}`, () => {
@@ -9230,6 +9258,7 @@ class ReptileRoomCard extends RoomCardBase {
       const x = this._supplies().find((y) => y.uid === el.dataset.supbuy); if (!x) return false;
       const q = this._num(r.getElementById(`supn_${x.uid}`)?.value || "", "amount", "How Many", { need: "Enter How Many You Bought", pos: true }); if (!q) return false;
       const n = Math.round((x.qty + q.v) * 1000) / 1000;
+      const box = r.getElementById(`supn_${x.uid}`); if (box) box.value = "";
       return this._supWrite(x, { ...x.d, qty: n }, `✅ Bought ${fmtCount(q.v)} ${x.name} · ${fmtCount(n)} On Hand`, { d: x.d });
     })));
     r.querySelectorAll("[data-arrived]").forEach((el) => el.addEventListener("click", this._once(`arr:${el.dataset.arrived}`, () => this._orderSet(el.dataset.arrived, "arrived"))));
@@ -9338,6 +9367,7 @@ class ReptileRoomCard extends RoomCardBase {
       // medication, dose, move, pairing, clutch
       if (["med", "dose", "move", "pair"].includes(t)) { const w = titleName(v("fwhat")); if (!w) { this._refuse(`Enter ${{ med: "The Medicine", dose: "The Medicine", move: "The New Enclosure", pair: "Who It Was Paired With" }[t]}`); return false; } d.what = w; }
       if (t === "clutch" && v("fwhat")) d.what = v("fwhat");
+      if (t === "move") d.extra = { from: a.enclosure || "" };
       if (t === "med") {
         const x = this._num(v("fdays"), "days1", "Course Length", { need: "Enter The Course Length In Days" }); if (!x) return false;
         if (this._courses(a).some((c) => c.running && rFold(c.what).trim() === rFold(d.what).trim())) { this._refuse(`${d.what} Course Already Running`); return false; }
@@ -9348,7 +9378,10 @@ class ReptileRoomCard extends RoomCardBase {
       if (dt !== todayStr()) d.date = dt;
       const ok = await this._logVia("reptile_log", d, a.uid, R_LOG);
       // a move also changes the animal's enclosure (said in a second toast only when it fails)
-      if (ok && t === "move") { const res = await this._script("reptile_update", { animal: a.realName, changes: { enclosure: d.what } }); if (!res.ok) this._toast(`⚠️ Moved Logged, But The Enclosure Wasn't Changed: ${res.error}`); }
+      if (ok && t === "move") {
+        const newer = a.logs.some((l) => l._d.type === "move" && l._d.date > (d.date || todayStr()));
+        if (!newer) { const res = await this._script("reptile_update", { animal: a.realName, changes: { enclosure: d.what } }); if (!res.ok) this._toast(`⚠️ Moved Logged, But The Enclosure Wasn't Changed: ${res.error}`); }
+      }
       if (ok) ["fnote", "fprey", "fg", "fwhat", "fdays", "fcount"].forEach((id) => { const el = r.getElementById(id); if (el) el.value = ""; });
       return ok;
     }, logSig));
@@ -9430,10 +9463,19 @@ input:not([type=checkbox]):not([type=radio]), select { min-height: 40px; box-siz
 .late { color: var(--t-late); }
 .tend { margin-top: 6px; }
 .supbtns { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; align-items: center; }
-.supbtns input { width: 7em; }
+.supbtns input { width: 6em; }
 .fzhb { display: inline-flex; gap: 6px; flex-wrap: wrap; }
 .warnc { color: var(--t-warn); }
 .footlinks { margin-top: 10px; text-align: right; }
+/* rows: the label wraps instead of running under its value (shared.js keeps it on one line) */
+.kv { flex-wrap: wrap; }
+.kv > span:first-child { white-space: normal; flex: 1 1 40%; min-width: 0; overflow-wrap: anywhere; }
+.kv > span:last-child { min-width: 0; max-width: 100%; overflow-wrap: anywhere; text-align: right; margin-left: auto; }
+.kv.sup > span, .kv.order > span, .kv.care > span { flex: 1 1 100%; text-align: left; }
+.kv.sup > span:last-child, .kv.order > span:last-child, .kv.care > span:last-child { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; align-items: center; }
+button.small:not(.primary):not(.qb):not(.segb) { background: #2a231c; color: var(--t-ink); border: 1px solid var(--t-line); border-radius: 10px; padding: 6px 12px; font: inherit; cursor: pointer; overflow-wrap: break-word; }
+button.small:not(.primary):disabled { opacity: .5; }
+.srow { overflow-wrap: anywhere; }
 .srow { display: block; width: 100%; text-align: left; margin: 0 0 6px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--t-line); background: #221c16; color: var(--t-ink); font: inherit; cursor: pointer; }
 #sq { width: 100%; margin-bottom: 8px; }
 .wrange { margin: 4px 0 6px; }

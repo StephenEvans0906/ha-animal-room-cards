@@ -12,7 +12,7 @@ const DATA = {
   "todo.reptiles": [
     rec("a1", LONG, { id: "bp", species: "Ball Python (Python regius) Pastel Enchi Yellowbelly Het Clown", feedDays: 14, freezerItem: "weanedrat", prey: "Weaned rat (30-37 g), F/T", preyPct: [10, 15], enclosure: "PVC 4x2x2 quarantine rack", notes: "A long note ".repeat(30) }),
     rec("a2", "Kyle", { id: "cham", species: "Veiled Chameleon", noFeedTracking: true }),
-    rec("a3", "Gus", { id: "gus", species: "Leopard Gecko", feedDays: 7 }),
+    rec("a3", "Gus", { id: "gus", species: "Leopard Gecko", feedDays: 7, care: { mist: 2, water: 7 }, careSet: { mist: "2026-12-01", water: "2026-12-01" }, gear: [{ name: "Arcadia T5 HO 12% UVB Kit With Reflector", kind: "uvb", every: 182, last: "2026-06-01" }], qSince: "2026-12-10", qDays: 60 }),
   ],
   "todo.reptile_log": [
     rec("l1", "2026-12-05 · X · Fed", { id: "e1", animalId: "bp", type: "feed", date: "2026-12-05", sortKey: 1, freezerItem: "weanedrat", prey: "Weaned rat", preyG: 33 }),
@@ -20,10 +20,13 @@ const DATA = {
     rec("l3", "2026-12-05 · X · Weighed · 400 g", { id: "e3", animalId: "bp", type: "weight", date: "2026-12-05", sortKey: 2, grams: 400 }),
     rec("l4", "2026-12-01 · Freezer · Bought 20 · Weaned rat · $40", { id: "e4", type: "freezer", item: "weanedrat", kind: "buy", qty: 20, price: 40, date: "2026-12-01", sortKey: 0 }),
     rec("l5", "2026-12-10 · General · Sale · Spare hides · 3 · $1234.56 · → Somebody With A Long Name", { id: "e5", type: "sale", what: "Spare hides", count: 3, price: 1234.56, buyer: "Somebody With A Long Name", cat: "Supplies", date: "2026-12-10", sortKey: 3 }),
+    rec("l7", "2026-12-20 · Gus · Medication · Baytril", { id: "e7", animalId: "gus", type: "med", what: "Baytril Long Medicine Name Here", days: 7, dosed: true, date: "2026-12-20", sortKey: 5 }),
+    rec("l8", "2026-12-15 · Freezer · Bought 50", { id: "e8", type: "freezer", item: "weanedrat", kind: "buy", qty: 50, price: 120, order: "open", date: "2026-12-15", sortKey: 6 }),
     rec("l6", "2026-12-11 · General · Expense · UVB · $99", { id: "e6", type: "expense", what: "Arcadia 12% UVB T5 Bulb Kit", price: 99, cat: "Heat / Light", date: "2026-12-11", sortKey: 4 }),
   ],
   "todo.reptile_freezer": [rec("f1", "Weaned rat", { id: "weanedrat", name: "Weaned rat", low: 2, source: "order", vendor: "RodentPro Wholesale Feeders", nextItem: "smallrat" }), rec("f2", "Small rat", { id: "smallrat", name: "Small rat", source: "shop" })],
   "todo.reptile_briefing": [],
+  "todo.reptile_supplies": [rec("p1", "Calcium With D3 Repashy Superfood Powder", { id: "s1", qty: 0, low: 1, unit: "Tubs" }), rec("p2", "Coco Fiber", { id: "s2", qty: 4, expires: "2026-12-30" })],
 };
 (async () => {
   if (!chromium) { console.log("test203 skipped: no Playwright"); process.exit(0); }
@@ -56,6 +59,11 @@ const DATA = {
         if ((e.tagName === "SELECT" || (e.tagName === "INPUT" && !/checkbox|radio/.test(e.type))) && r.height < 36) out.push(`${label}: small input ${name} ${Math.round(r.height)}`);
       }
       if (document.scrollingElement.scrollWidth > W + 1) out.push(`${label}: page scrolls sideways`);
+      // a row's label and value never overprint each other
+      root.querySelectorAll(".kv").forEach((kv) => { const sp = [...kv.children].filter((c) => c.tagName === "SPAN"); if (sp.length < 2 || !kv.offsetParent) return; const a = sp[0].getBoundingClientRect(), b = sp[sp.length - 1].getBoundingClientRect();
+        if (a.width && b.width && a.right > b.left + 1 && b.right > a.left + 1 && a.bottom > b.top + 1 && b.bottom > a.top + 1) out.push(`${label}: overlap in row "${(kv.textContent || "").trim().slice(0, 40)}"`); });
+      // (a popup scrolls inside itself: anything wider than it shows as sideways scrolling there)
+      root.querySelectorAll(".modal").forEach((m) => { if (m.scrollWidth > m.clientWidth + 1) out.push(`${label}: popup scrolls sideways (${m.scrollWidth} > ${m.clientWidth})`); });
       return out;
     }, label);
     const tag = `${width}px@${scale}x`;
@@ -69,6 +77,13 @@ const DATA = {
     await S({ modal: "sale" }); problems.push(...await measure(`${tag} sale`));
     await S({ modal: "money" }); problems.push(...await measure(`${tag} money`));
     await S({ modal: "addanimal" }); problems.push(...await measure(`${tag} add animal`));
+    await S({ modal: null, open: "a3" }); problems.push(...await measure(`${tag} animal with care`));
+    await S({ open: null, modal: "supplies" }); problems.push(...await measure(`${tag} supplies`));
+    await S({ modal: "supplies", supEdit: "p1" }); problems.push(...await measure(`${tag} supply edit`));
+    await S({ modal: "export", supEdit: null }); problems.push(...await measure(`${tag} export`));
+    await S({ modal: "search", sq: "gus" }); problems.push(...await measure(`${tag} search`));
+    await S({ modal: "freezer" }); problems.push(...await measure(`${tag} freezer with order`));
+    await S({ modal: null }); problems.push(...await measure(`${tag} main with care`));
     if (errs.length) problems.push(`${tag}: page errors ${errs.join("; ")}`);
     await page.close();
   }

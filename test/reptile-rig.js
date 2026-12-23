@@ -34,7 +34,7 @@ exports.make = (seed = {}, opts = {}) => {
     reptile_log: (x) => {
       NOW += 1; // (each entry its own millisecond, as in Home Assistant)
       const ts = NOW, d = x.date || today(), ev = String(x.type || "note").toLowerCase().trim();
-      const sortKey = Date.parse(d + "T00:00:00-07:00") + (ts % 86400000);
+      const sortKey = Date.parse(d + "T00:00:00-07:00") + ((ts - 25200000) % 86400000);
       if (ev === "freezer") {
         const f = data["todo.reptile_freezer"].map((i) => P(i.description)).find((f) => f.id === String(x.item || "").toLowerCase());
         if (!f) return { ok: false, error: `Unknown freezer item: ${x.item || ""}` };
@@ -75,7 +75,7 @@ exports.make = (seed = {}, opts = {}) => {
       if (ch.freezerItem != null && ch.freezerItem !== "" && !fzIds.includes(ch.freezerItem)) return { ok: false, error: `Unknown freezer item ${ch.freezerItem}. Known: ${fzIds.join(", ")}` };
       if (x.add) {
         if (!nm || data["todo.reptiles"].some((i) => i.summary === nm)) return { ok: false, error: nm ? `${nm} already exists` : "Give the animal a name" };
-        const base = nm.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+        const base = nm.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || `animal_${Math.floor(NOW / 1000)}`;
         const ids = data["todo.reptiles"].map((i) => P(i.description).id);
         const rec = { archived: false, acquired: today(), ...ch, id: ids.includes(base) ? `${base}_${Math.floor(NOW / 1000)}` : base, name: nm, updated: NOW, v: 1 };
         data["todo.reptiles"].push({ uid: "u" + uidN++, summary: nm, status: "needs_action", description: J(rec) }); push("todo.reptiles");

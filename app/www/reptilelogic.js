@@ -13,7 +13,8 @@
   const has = (v) => v != null && v !== "";
   // the Phoenix day of a time (the scripts run in Home Assistant's zone, UTC-7, no DST)
   const today = (now) => new Date(now - 7 * 3600000).toISOString().slice(0, 10);
-  const sortKeyOf = (d, ts) => Date.parse(d + "T00:00:00-07:00") + (ts % 86400000);
+  // (the time of day in Phoenix: an entry logged after 5 pm sorts after that morning's, fixed in the script 2026-12-23)
+  const sortKeyOf = (d, ts) => Date.parse(d + "T00:00:00-07:00") + ((ts - 25200000) % 86400000);
   const find = (animals, name) => {
     const n = String(name || "").toLowerCase().trim(); if (!n) return [];
     const ex = animals.filter((i) => String(i.summary).toLowerCase() === n);
@@ -67,7 +68,7 @@
     if (has(ch.freezerItem) && !fzIds.includes(ch.freezerItem)) return { ...out, result: { ok: false, error: `Unknown freezer item ${ch.freezerItem}. Known: ${fzIds.join(", ")}` } };
     if (x.add) {
       if (!nm || animals.some((i) => i.summary === nm)) return { ...out, result: { ok: false, error: nm ? `${nm} already exists` : "Give the animal a name" } };
-      const base = nm.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+      const base = nm.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || `animal_${Math.floor(now / 1000)}`;
       const ids = animals.map((i) => P(i.description).id);
       const rec = { archived: false, acquired: today(now), ...ch, id: ids.includes(base) ? `${base}_${Math.floor(now / 1000)}` : base, name: nm, updated: now, v: 1 };
       out.adds.push({ entity_id: "todo.reptiles", item: nm, description: JSON.stringify(rec) });

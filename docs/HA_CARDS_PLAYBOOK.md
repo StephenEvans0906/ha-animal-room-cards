@@ -1,6 +1,6 @@
 # Playbook: bring the Reptile and Isopod HA pages up to Siphon's level
 
-**Now on:** Reptile: Phase R10 (R0–R9 done) · Isopod: Phase I5
+**Now on:** Reptile: done (R0–R10, 2026-12-23) · Isopod: Phase I5
 
 **Scope: everything, unattended.** Stephen asked for the full job, run in the background with no input from him:
 every item below is done, in order, to the end. Nothing here waits for him. Where a choice is needed, the playbook gives
@@ -199,7 +199,7 @@ key to hide its section (shown by default only once it has an item). New log typ
 - [x] CSV export (animals, feeds, weights, sheds, freezer, money) and full backup, Copy and Download.
 - [x] Sync fields (`id`/`updated`/`v`), `reptile_deleted` markers, JSON entries for every log line.
 - [x] Pure `app/www/reptilelogic.js` that the dashboard runs, mirroring `reptile_log`/`reptile_update`.
-- [ ] Final sweep: Sonnet helpers per TESTING.md streams A–D on the Reptile page; fix every DATA/BROKEN finding.
+- [x] Final sweep: Sonnet helpers per TESTING.md streams A–D on the Reptile page; fix every DATA/BROKEN finding.
 
 ## Isopod Grove: the full job
 Survey: `docs/playbook/isopod-survey.md`. Tests 250–299. Keep `I_THEME` exactly as it is; new parts use its variables.
