@@ -6,11 +6,17 @@
         <exclude domain="file" path="fishroom/ha-auth-pending.json" />
         <exclude domain="file" path="fishroom/sync-state.json" />
         <exclude domain="file" path="fishroom/recount-owed.json" />
+        <!-- the automatic folder backup: its staged copy (photos can be big, past Android's 25 MB backup limit) and its folder permission, which doesn't move to another phone -->
+        <exclude domain="file" path="folder-backup" />
+        <exclude domain="sharedpref" path="siphon_backup.xml" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="fishroom/ha-auth.json" />
         <exclude domain="file" path="fishroom/ha-auth-pending.json" />
         <exclude domain="file" path="fishroom/sync-state.json" />
         <exclude domain="file" path="fishroom/recount-owed.json" />
+        <!-- the automatic folder backup: its staged copy (photos can be big, past Android's 25 MB backup limit) and its folder permission, which doesn't move to another phone -->
+        <exclude domain="file" path="folder-backup" />
+        <exclude domain="sharedpref" path="siphon_backup.xml" />
     </device-transfer>
 </data-extraction-rules>

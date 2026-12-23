@@ -45,11 +45,12 @@ Sales And Spending (Optional)
 
 Free, With An Optional Siphon Pro
 • Siphon Free covers up to 3 active tanks and this year in Money
-• Siphon Pro is one payment through Google Play, no subscription: unlimited tanks, ticking tasks off on the home screen widget, water insights, phone reminders and past years in Money
+• Siphon Pro is one payment through Google Play, no subscription: unlimited tanks, Cloud Backup to Google Drive, ticking tasks off on the home screen widget, water insights, phone reminders and past years in Money
 
 Your Data Stays Yours
 • Everything is kept on your phone. No account, no ads, no tracking
 • Back up and restore with one file; export spreadsheets (CSV) for Excel or Sheets
+• Cloud Backup (Siphon Pro): every night and after changes, Siphon backs up your tanks, log and photos to Google Drive or a folder you pick. Lose your phone and a new one restores from it. No account, and Siphon only sees that one backup file or folder
 
 Made by a fish keeper with a room full of shrimp racks, for anyone with more than one tank.
 
@@ -60,7 +61,9 @@ Made by a fish keeper with a room full of shrimp racks, for anyone with more tha
 
 ## Data safety form (answers)
 - Does the app collect or share user data? **No.** (All data stays on the device. The optional Home Assistant
-  sign-in sends data only to the user's own server, chosen by the user; it is not collected by the developer.)
+  sign-in sends data only to the user's own server, chosen by the user; it is not collected by the developer. The
+  optional Cloud Backup (Siphon Pro) writes copies only to a file or folder the user picks in Android's file picker, such
+  as their own Google Drive; nothing goes to the developer, so it isn't "collected" either.)
 - Siphon Pro purchases: the payment is made in Google Play's own purchase screen and handled by Google. The app only
   asks Google Play on the phone whether this Google account owns `siphon_pro` and keeps a yes/no on the phone; it sends
   nothing to the developer or anyone else. Google's definition of "collected" is data sent off the device, and

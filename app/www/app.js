@@ -52,6 +52,8 @@
     }
     if (card && card._render) card._render();
     try { remShow(); remLater(); } catch (e) {}
+    // Pro came or went: the nightly folder backup follows (its folder is kept either way)
+    try { if (folder && folder.status && folder.status.uri && folder.status.pro !== window.SiphonPro.active) fbStart().catch(() => {}); else if (folder) fbShow(); } catch (e) {}
   }
   // ---- Google Play Billing (Play builds without proForAll only) ----
   let billing = null;
@@ -341,6 +343,7 @@
     const c = parsed.counts;
     $("p_tanks").textContent = c.tanks; $("p_log").textContent = c.log; $("p_sup").textContent = c.supplies;
     const bits = [`${c.activeTanks} Active, ${c.archivedTanks} Archived`];
+    if (parsed.folderCopy) bits.push(`from the backup ${parsed.folderCopy.file ? "file" : "folder"}${folder && folder.health().where ? ` (${folder.health().where})` : ""}`);
     if (parsed.exported) bits.push(`made ${when(parsed.exported)}`);
     if (parsed.photos && parsed.photos.length) bits.push(`${plural(parsed.photos.length, "photo")} (added to this phone's photos; none are removed)`);
     if (parsed.skipped.length) bits.push(`${plural(parsed.skipped.length, "record")} skipped (damaged or duplicate)`);
@@ -491,7 +494,7 @@
     try {
       // waits for any save or sync to finish, and holds them off until it's done
       let saved = false, limited = 0;
-      const photoList = pending.photos || [];
+      const photoList = pending.photos || [], fromCloud = !!pending.folderCopy;
       const c = await lockRun(async () => { const r = await replaceEverything(pending); saved = r.saved; limited = r.limited; return r.counts; });
       // photos live on the phone only (IndexedDB), so they are put back after the lists, and say so if that fails
       let photoNote = "";
@@ -508,6 +511,7 @@
       limitToast(limited);
       tipsAfterRestore(c);
       if (window.FishSync) showRestore();
+      if (fromCloud) fbRestored().catch(() => {});
     } catch (e) {
       // part of it may have been written: read back what's really saved, so the card and the phone agree
       let reread = true;
@@ -867,6 +871,7 @@
   // A change made in the card: sync it a few seconds later (several quick taps make one sync).
   function changedOnPhone() {
     render();
+    try { if (folder) folder.changed(); } catch (e) {}
     try { remLater(); } catch (e) {}
     if (syncing || !auth) return;
     clearTimeout(syncTimer);
@@ -1184,7 +1189,7 @@
     P.App.addListener("appUrlOpen", (ev) => haCallback(ev && ev.url));
   }
   // back in the app: pick up changes made in Home Assistant, and look for a newer build
-  if (native && P.App && P.App.addListener) P.App.addListener("resume", () => { newDay(); try { widgetTake(); } catch (e) {} if (billing) billing.check("resume"); try { remLater(); } catch (e) {} if (canSignIn && owner) haSync(); checkUpdate(); autoBackup().catch(() => {}); });
+  if (native && P.App && P.App.addListener) P.App.addListener("resume", () => { newDay(); try { widgetTake(); } catch (e) {} if (billing) billing.check("resume"); try { remLater(); } catch (e) {} if (canSignIn && owner) haSync(); checkUpdate(); autoBackup().catch(() => {}); try { fbStart().catch(() => {}); } catch (e) {} });
   // left open overnight: "due today" and the like are worked out again when the date changes
   const dayOf = () => new Date().toDateString();
   let shownDay = dayOf();
@@ -1500,5 +1505,189 @@
     } catch (e) { say(`⚠️ Couldn't share the automatic backup: ${(e && e.message) || e}.`, "bad"); }
   });
 
-  store.load().then(async () => { await loadOwner(); render(); show("card"); setTimeout(maybeTips, 600); setTimeout(() => { try { widgetTake(); } catch (e) {} }, 300); started = window.HAAuth ? haStart() : null; autoBackup().catch(() => {}); showAuto().catch(() => {}); return started; }).catch((e) => { $("dataview").classList.remove("hidden"); say(`⚠️ Couldn't open the phone data: ${e.message || e}. Close the app and open it again.`, "bad"); });
+  // ---- Cloud Backup (Siphon Pro): automatic backup to one backup file on Google Drive, or to a folder Android's picker
+  // offers. Rules (names, which copies stay, when it's due, what's wrong) are in drivebackup.js; the copying is native
+  // (SiphonBackupPlugin.java), also nightly with Siphon closed. Restoring is free: the chosen copy opens in the import
+  // preview above, so it goes through Import / Replace Everything with its safety copy and Undo Last Import. A place picked
+  // to restore from (or an existing backup file) is never written by the automatic runs until it was restored from or
+  // Back Up Now was tapped (the "hold"), so a new phone never overwrites the old phone's backup. ----
+  const FB = P.SiphonBackup && window.SiphonFolderBackup ? P.SiphonBackup : null;
+  const folder = FB ? SiphonFolderBackup.create({
+    plugin: FB, store, hashText: FishStore.hashText, photos: () => (window.ARC && window.ARC.photos) || null,
+    isPro: () => !!window.SiphonPro.active, unsafe: () => autoUnsafe(null), note: noteProblem, onStatus: () => fbShow(),
+  }) : null;
+  let fbBusy = false, fbPicking = false, fbChoosing = false, fbOffArmed = 0, fbOffTimer = null, fbWarned = "";
+  const fbIcon = { off: "☁️", pro: "⭐", ok: "✅", note: "⏳", warn: "⚠️", hold: "⏸️" };
+  const fbErr = (e) => { const t = String((e && (e.message || e.errorMessage)) || e || "unknown error").replace(/^Couldn't [^:]+: /, "").replace(/[.\s]+$/, ""); return t.charAt(0).toUpperCase() + t.slice(1); };
+  const fbCancelled = (e) => /cancel/i.test(String((e && (e.code || e.message)) || e));
+  const fbHide = (id, on) => $(id).classList.toggle("hidden", on);
+  function fbShow() {
+    if (!folder) return;
+    $("fbk").classList.remove("hidden");
+    const st = folder.status, h = folder.health(), pro = !!window.SiphonPro.active, has = !!(st && st.uri);
+    const lvl = !st && folder.statusErr ? "warn" : st ? h.level : "off";
+    $("fbk_box").dataset.level = lvl;
+    $("fbk_icon").textContent = fbIcon[lvl] || "☁️";
+    $("fbk_title").textContent = !st ? (folder.statusErr ? "Couldn't Check Cloud Backup" : "Checking…") : !has ? (pro ? "Cloud Backup Is Off" : "Cloud Backup Comes With Siphon Pro") : h.title.replace(/^⚠️\s*/, "");
+    $("fbk_detail").textContent = !st ? (folder.statusErr ? `${fbErr(folder.statusErr)}. Close Siphon and open it again.` : "")
+      : !has ? `Every night and after changes, Siphon backs up your tanks, log and photos to Google Drive (or a folder you choose). A new phone restores from it.${pro ? "" : " Restoring from a backup is free."}` : h.detail;
+    $("fbk_pill").classList.toggle("hidden", pro);
+    const picking = pro && (!has || fbPicking);
+    fbHide("fbk_pick", !picking);
+    fbHide("fbk_pickcancel", !(has && fbPicking));
+    fbHide("fbk_pro", pro);
+    fbHide("fbk_acts", !pro || !has || fbPicking);
+    const lost = h.problem === "access" || h.problem === "gone";
+    $("fbk_change").textContent = lost ? "📁 Choose Again" : "📁 Change Place";
+    $("fbk_change").classList.toggle("primary", lost);
+    $("fbk_restore").textContent = has ? (h.file ? "↩️ Restore From Backup File" : "↩️ Restore From Backup Folder") : "↩️ Restore From A Backup";
+    fbHide("fbk_off", !has);
+    if (Date.now() - fbOffArmed > 5000) $("fbk_off").textContent = pro ? "Turn Off Cloud Backup" : `Forget This ${h.file ? "File" : "Folder"}`;
+  }
+  // kind: "file" (make a backup file: Google Drive is in Android's "save as"), "existing" (a backup file already there),
+  // "tree" (a folder). then: "restore" (picked to restore from: held, nothing written)
+  async function fbChoose(kind, then) {
+    if (fbChoosing) return false;
+    fbChoosing = true;
+    try {
+      const restore = then === "restore";
+      await folder.choose(kind, { hold: restore || kind === "existing" });
+      fbPicking = false;
+      const h = folder.health();
+      if (kind === "existing") {
+        // a file that's there: a Siphon backup with data waits (restore it, or Back Up Now replaces it); anything else
+        // is never written over
+        let d = null; try { d = await folder.detail(folder.status.name, FishStore.parseBackup); } catch (e) { d = null; }
+        const text = d && d.ok ? null : await FB.read({ name: "" }).then((r) => String((r && r.text) || "").trim(), () => "?");
+        if (d && d.ok && d.tanks + d.log + d.supplies > 0) {
+          if (restore) return true;
+          toast({ message: `⏸️ ${h.folder}: A Backup With ${plural(d.tanks, "Tank")} And ${plural(d.log, "Log Entry", "Log Entries")}. Restore It, Or Tap Back Up Now To Replace It`, duration: 9000 });
+          return true;
+        }
+        if (text) { await folder.forget().catch(() => {}); toast({ message: "⚠️ That File Isn't A Siphon Backup, So It Wasn't Used: Pick Another, Or Tap Back Up To Google Drive" }); return false; }
+        await folder.release();
+      }
+      if (restore) return true;
+      if (!window.SiphonPro.active) { toast({ message: `✅ Chosen: ${h.folder || "Your Folder"}` }); return true; }
+      toast({ message: `✅ Backing Up To ${h.folder || "Your Folder"}…` });
+      await fbNow();
+      return true;
+    } catch (e) {
+      if (fbCancelled(e)) toast({ message: "Nothing Chosen: Nothing Changed" });
+      else toast({ message: `⚠️ Couldn't Use That ${kind === "tree" ? "Folder" : "File"}: ${fbErr(e)}` });
+      return false;
+    } finally { fbChoosing = false; fbShow(); }
+  }
+  async function fbNow() {
+    if (fbBusy) return; fbBusy = true;
+    $("fbk_now").disabled = true; $("fbk_now").textContent = "☁️ Backing Up…";
+    try {
+      const r = await folder.run("app", true);
+      const h = folder.health(), m = (folder.status && folder.status.staged) || {};
+      if (r && r.ok) toast({ message: `✅ Backed Up To ${h.where || "Your Folder"}: ${plural(Number(m.tanks) || 0, "Tank")} · ${plural(Number(m.log) || 0, "Log Entry", "Log Entries")}${m.photos ? ` · ${plural(Number(m.photos), "Photo")}` : ""}` });
+      else toast({ message: `⚠️ Backup Didn't Work: ${fbErr(r && r.error)}${r && r.nothing ? "" : ". Nothing On This Phone Was Lost"}`, duration: 8000 });
+    } catch (e) { toast({ message: `⚠️ Backup Didn't Work: ${fbErr(e)}` }); }
+    finally { fbBusy = false; $("fbk_now").disabled = false; $("fbk_now").textContent = "☁️ Back Up Now"; fbShow(); }
+  }
+  const fbClose = () => { $("fbk_list").classList.add("hidden"); $("fbk_list").innerHTML = ""; };
+  // Restore: nothing chosen yet → "Where is your backup?" (a file, or a folder); else the copies there, newest first,
+  // with their date, tanks and entries; one tap opens the import preview
+  async function fbList() {
+    const box = $("fbk_list");
+    if (!box.classList.contains("hidden")) { fbClose(); return; }
+    box.classList.remove("hidden");
+    if (!(folder.status && folder.status.uri)) {
+      box.innerHTML = `<div class="fbk-lhead">Where Is Your Backup?</div><div class="muted small">Pick the backup file (for Google Drive, usually “Siphon Backup.json”) or the folder your old phone backed up to.</div><div class="row"><button id="fbk_rfile">📄 Backup File</button><button id="fbk_rfolder">📁 Backup Folder</button></div><button id="fbk_lclose">Close</button>`;
+      $("fbk_lclose").addEventListener("click", fbClose);
+      const go = async (kind) => { fbClose(); if (await fbChoose(kind, "restore")) fbList(); };
+      $("fbk_rfile").addEventListener("click", () => go("existing"));
+      $("fbk_rfolder").addEventListener("click", () => go("tree"));
+      return;
+    }
+    const other = `<button id="fbk_other">📁 Choose Another Place</button><button id="fbk_lclose">Close</button>`;
+    const wire = () => {
+      $("fbk_lclose").addEventListener("click", fbClose);
+      $("fbk_other").addEventListener("click", () => { fbClose(); fbOtherPlace(); });
+    };
+    box.innerHTML = `<div class="muted small" role="status">Reading ${esc(folder.health().folder || "The Backup")}…</div>`;
+    let list;
+    try { list = await folder.copies(); }
+    catch (e) { box.innerHTML = `<div class="msg bad">⚠️ Couldn't Read ${esc(folder.health().folder || "The Backup")}: ${esc(fbErr(e))}.</div>${other}`; wire(); toast({ message: `⚠️ Couldn't Read The Backup: ${fbErr(e)}` }); return; }
+    if (!list.length) { box.innerHTML = `<div class="muted">No Siphon backups in ${esc(folder.health().folder || "this folder")} yet. Choose the place your old phone backed up to.</div>${other}`; wire(); return; }
+    box.innerHTML = `<div class="fbk-lhead">${list.length > 1 ? "Choose A Copy To Restore" : "Restore This Backup"}</div>` + list.map((x, i) => `<button class="copy" data-name="${esc(x.name)}" aria-describedby="fbd${i}"><span class="cw">${esc(x.when || x.name)}${i === 0 && list.length > 1 ? ` <span class="pill">Newest</span>` : ""}${x.mine ? "" : ` <span class="pill dim">Another Phone</span>`}</span><span class="muted small" id="fbd${i}">Reading…</span></button>`).join("") + other;
+    wire();
+    const btns = [...box.querySelectorAll("button.copy")];
+    btns.forEach((b) => b.addEventListener("click", () => fbPickCopy(b.dataset.name, b, btns.indexOf(b))));
+    for (const [i, b] of btns.entries()) {
+      const d = await folder.detail(b.dataset.name, FishStore.parseBackup);
+      const el = $(`fbd${i}`); if (!el || !b.isConnected) return; // closed meanwhile
+      if (d.ok) el.textContent = `${plural(d.tanks, "Tank")} · ${plural(d.log, "Log Entry", "Log Entries")}${d.supplies ? ` · ${plural(d.supplies, "Supply", "Supplies")}` : ""}${d.photos ? ` · ${plural(d.photos, "Photo")}` : ""}`;
+      else { el.textContent = "⚠️ Damaged: Can't Be Restored. Try An Older Copy."; b.title = String(d.error || ""); b.disabled = true; }
+      if (!b.querySelector(".cw").textContent.trim() && d.exported) b.querySelector(".cw").textContent = when(d.exported);
+    }
+  }
+  // from the restore list: pick another place (the same choices as Change Place, held)
+  function fbOtherPlace() {
+    const box = $("fbk_list");
+    box.classList.remove("hidden");
+    box.innerHTML = `<div class="fbk-lhead">Where Is Your Backup?</div><div class="row"><button id="fbk_rfile">📄 Backup File</button><button id="fbk_rfolder">📁 Backup Folder</button></div><button id="fbk_lclose">Close</button>`;
+    $("fbk_lclose").addEventListener("click", fbClose);
+    const go = async (kind) => { fbClose(); if (await fbChoose(kind, "restore")) fbList(); };
+    $("fbk_rfile").addEventListener("click", () => go("existing"));
+    $("fbk_rfolder").addEventListener("click", () => go("tree"));
+  }
+  async function fbPickCopy(name, b, i) {
+    if (b.disabled || tooSoon("fbcopy")) return;
+    b.disabled = true;
+    const sub = $(`fbd${i}`), was = sub ? sub.textContent : "";
+    if (sub) sub.textContent = "Opening…";
+    try {
+      const parsed = await folder.load(name, FishStore.parseBackup);
+      if (!parsed.ok) throw new Error(parsed.error || "it couldn't be read");
+      if (!(parsed.counts.tanks + parsed.counts.log + parsed.counts.supplies)) throw new Error("that copy has nothing in it");
+      fbClose();
+      $("msg").className = "msg hidden";
+      showPreview(parsed);
+      if (parsed.photoNote) $("p_detail").textContent += ` · ${parsed.photoNote}`;
+      try { $("p_title").focus({ preventScroll: true }); } catch (e) {}
+    } catch (e) { b.disabled = false; if (sub) sub.textContent = was; toast({ message: `⚠️ Couldn't Read That Copy: ${fbErr(e)}` }); }
+  }
+  if (folder) {
+    fbShow();
+    $("fbk_drive").addEventListener("click", () => fbChoose("file"));
+    $("fbk_exist").addEventListener("click", () => fbChoose("existing"));
+    $("fbk_folder").addEventListener("click", () => fbChoose("tree"));
+    $("fbk_pickcancel").addEventListener("click", () => { fbPicking = false; fbShow(); });
+    $("fbk_change").addEventListener("click", () => { fbPicking = true; fbShow(); try { $("fbk_drive").focus(); } catch (e) {} });
+    $("fbk_pro").addEventListener("click", () => proSheetOpen());
+    $("fbk_now").addEventListener("click", () => { if (!tooSoon("fbnow")) fbNow(); });
+    $("fbk_restore").addEventListener("click", () => { if (!tooSoon("fbrestore")) fbList(); });
+    $("fbk_off").addEventListener("click", async () => {
+      const pro = !!window.SiphonPro.active, file = folder.health().file;
+      if (Date.now() - fbOffArmed > 5000) { fbOffArmed = Date.now(); $("fbk_off").textContent = pro ? "Tap Again To Turn Off" : "Tap Again To Forget"; clearTimeout(fbOffTimer); fbOffTimer = setTimeout(() => { fbOffArmed = 0; fbShow(); }, 5000); return; }
+      if (Date.now() - fbOffArmed < 500) return; // a double tap is not the confirmation
+      fbOffArmed = 0; clearTimeout(fbOffTimer);
+      try { await folder.forget(); toast({ message: pro ? `✅ Cloud Backup Off · The Backup${file ? " File" : "s"} Already There Stay` : `✅ ${file ? "File" : "Folder"} Forgotten · The Backups In It Stay` }); }
+      catch (e) { toast({ message: `⚠️ Couldn't Turn Off Cloud Backup: ${fbErr(e)}` }); }
+      fbClose(); fbShow();
+    });
+    if (P.App && P.App.addListener) P.App.addListener("pause", () => { folder.paused().catch(() => {}); });
+  }
+  // a backup from the place was restored: the automatic runs may write there again (and back up what's here now)
+  async function fbRestored() { if (!folder || !folder.status || !folder.status.hold) return; await folder.release(); fbShow(); folder.changed(); }
+  // app start and resume: check the place, keep the nightly job's Pro flag right, back up if a day has gone by, and say
+  // once per problem and app start when something is wrong (also outside Phone Data)
+  async function fbStart() {
+    if (!folder) return null;
+    await Promise.race([proReady, new Promise((res) => setTimeout(res, 8000))]);
+    try { await folder.start(); } catch (e) { noteProblem(`Error: Cloud backup check failed: ${fbErr(e)}`); }
+    const h = folder.health();
+    fbShow();
+    if (h && h.level === "warn" && h.toast && fbWarned !== h.problem) { fbWarned = h.problem; toast({ message: h.toast, duration: 10000 }); }
+    if (h && h.level !== "warn") fbWarned = "";
+    return h;
+  }
+  window.SiphonFolder = { start: fbStart, folder, show: fbShow }; // (tests)
+
+  store.load().then(async () => { await loadOwner(); render(); show("card"); setTimeout(maybeTips, 600); setTimeout(() => { try { widgetTake(); } catch (e) {} }, 300); started = window.HAAuth ? haStart() : null; autoBackup().catch(() => {}); showAuto().catch(() => {}); fbStart().catch(() => {}); return started; }).catch((e) => { $("dataview").classList.remove("hidden"); say(`⚠️ Couldn't open the phone data: ${e.message || e}. Close the app and open it again.`, "bad"); });
 })();

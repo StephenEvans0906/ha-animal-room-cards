@@ -113,3 +113,15 @@ with the phone, a save failing halfway, and saves made at the same time.
 Install over the old build (data kept) · icon and splash · Share and Copy · HA sign-in survives a restart ·
 Android back gesture closes popups, not the app · keyboard never covers the field being typed in · fold open and
 closed (if on a foldable) mid-form.
+**Cloud Backup (test140–146 cover the rules with a fake plugin; these need a phone, Pro):** ☁️ Back Up To Google
+Drive → Android's save screen offers Google Drive → save "Siphon Backup.json" → toast "Backed Up To Google Drive", and
+the file opens in the Drive app (readable JSON, photos inside) · 📁 A Folder: check whether Google Drive is offered in the
+folder picker at all (expected: not, or greyed out; if it is, pick a Drive folder and confirm dated files appear) and
+pick a phone folder: dated `siphon-auto-…` files appear, the status warns "on this phone only" · leave the phone
+overnight with Siphon closed → next morning the status shows a time around 3 AM (WorkManager ran) · close and reopen
+Siphon: still chosen (permission kept), and after a phone restart too · airplane mode, Back Up Now: Drive queues it or
+a clear ⚠️, never silent · delete the backup file in Drive → reopen Siphon: ⚠️ "The Backup File Is Gone" + toast ·
+second phone (or after Clear Data): Restore From A Backup → Backup File → pick "Siphon Backup.json" → ⏸️ status, one
+copy listed with tank / entry / photo counts → Import → tanks, log and photos back, then the next backup goes to the
+same file · 📄 Existing File on a backup from another phone: ⏸️, nothing written until Restore or Back Up Now · Free
+(Preview Free): ⭐ Pro badge, the nightly job stops · install over the old build: data kept, the section appears.

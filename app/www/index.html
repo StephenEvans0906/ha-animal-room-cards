@@ -82,6 +82,30 @@
   #tips .tipdots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
   #tips .tipdots i.on { background: var(--accent); }
   .toast button { width: auto; min-height: 40px; margin: 0 0 0 auto; padding: 0 14px; background: transparent; border-color: var(--accent); color: var(--accent); }
+  /* Automatic Backup (folder / Google Drive, Siphon Pro): a status box whose left edge says how it's going */
+  #fbk .fbk-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  #fbk .fbk-head h2 { margin: 0; flex: 1; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 700; line-height: 1.6; color: #062124; background: var(--accent); border-radius: 999px; padding: 0 9px; vertical-align: 1px; white-space: nowrap; }
+  .fbk-box { display: flex; gap: 12px; align-items: flex-start; background: #0e2026; border: 1px solid var(--line); border-left: 4px solid #4f7580; border-radius: 12px; padding: 11px 12px; }
+  .fbk-box[data-level=ok] { border-left-color: var(--accent); }
+  .fbk-box[data-level=note], .fbk-box[data-level=pro], .fbk-box[data-level=hold] { border-left-color: var(--warn); }
+  .fbk-box[data-level=warn] { border-color: var(--bad); border-left-color: var(--bad); background: #2a1a18; }
+  .fbk-icon { font-size: 24px; line-height: 1.15; flex: none; }
+  .fbk-txt { min-width: 0; overflow-wrap: anywhere; }
+  .fbk-title { font-weight: 700; }
+  .fbk-box[data-level=ok] .fbk-title { color: var(--accent); }
+  .fbk-box[data-level=warn] .fbk-title { color: #ffb4a8; }
+  #fbk > button, #fbk_list > button, #fbk_pick > button { margin-top: 10px; }
+  #fbk_list .row > *, #fbk_pick .row > * { font-size: 15px; }
+  .pill.dim { background: #2c4a52; color: var(--ink); font-weight: 600; }
+  #fbk_list button.copy:disabled { opacity: 1; color: var(--muted); border-style: dashed; }
+  #p_title:focus { outline: none; }
+  #fbk_list { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+  #fbk_list .fbk-lhead { font-weight: 700; margin-bottom: 2px; }
+  #fbk_list button.copy { flex-direction: column; align-items: flex-start; justify-content: center; text-align: left; gap: 2px; padding: 8px 14px; min-height: 56px; }
+  #fbk_list button.copy .cw { font-weight: 700; }
+  #fbk_list button.copy .muted { font-weight: 400; }
+  #fbk_off { width: auto; min-height: 44px; margin: 6px auto 0; padding: 0 14px; background: transparent; border-color: transparent; color: var(--muted); font-weight: 500; font-size: 14px; }
 </style>
 </head>
 <body>
@@ -111,6 +135,24 @@
     <button id="autorestore" class="hidden">↩️ Restore Automatic Backup</button>
     <button id="autoprev" class="hidden">↩️ Restore Older Automatic Backup</button>
     <button id="autoshare" class="hidden">📤 Share Automatic Backup</button>
+  </section>
+
+  <section class="card hidden" id="fbk">
+    <div class="fbk-head"><h2>Cloud Backup</h2><span class="pill hidden" id="fbk_pill">⭐ Pro</span></div>
+    <div class="fbk-box" id="fbk_box" data-level="off" role="status" aria-live="polite">
+      <div class="fbk-icon" id="fbk_icon" aria-hidden="true">☁️</div>
+      <div class="fbk-txt"><div class="fbk-title" id="fbk_title">Checking…</div><div class="muted small" id="fbk_detail"></div></div>
+    </div>
+    <div id="fbk_pick" class="hidden">
+      <button class="primary" id="fbk_drive">☁️ Back Up To Google Drive</button>
+      <div class="row"><button id="fbk_exist">📄 Existing File</button><button id="fbk_folder">📁 A Folder</button></div>
+      <button id="fbk_pickcancel" class="hidden">Cancel</button>
+    </div>
+    <button class="primary hidden" id="fbk_pro">⭐ Turn On With Siphon Pro</button>
+    <div class="row hidden" id="fbk_acts"><button id="fbk_now">☁️ Back Up Now</button><button id="fbk_change">📁 Change Place</button></div>
+    <button id="fbk_restore">↩️ Restore From A Backup</button>
+    <div id="fbk_list" class="hidden"></div>
+    <button id="fbk_off" class="hidden" aria-live="polite">Turn Off Cloud Backup</button>
   </section>
 
   <section class="card hidden" id="hacard">
@@ -156,7 +198,7 @@
   </section>
 
   <section class="card hidden" id="preview">
-    <h2>Backup Found</h2>
+    <h2 id="p_title" tabindex="-1">Backup Found</h2>
     <div class="stats">
       <div class="stat"><b id="p_tanks"></b><span>Tanks</span></div>
       <div class="stat"><b id="p_log"></b><span>Log Entries</span></div>
@@ -221,6 +263,7 @@
     <li>Phone reminders when a water change, feeding, test, dose or gear clean is due, or a supply runs low</li>
     <li>Tick tasks off right on the home screen widget</li>
     <li>Water insights: how fast nitrate builds and how often to change water to stay under your target</li>
+    <li>Cloud Backup: every night and after changes, to Google Drive or a folder you choose, so a lost phone doesn't mean lost records</li>
     <li>Bring back tanks archived past the free limit, and import big backups without archiving</li>
   </ul>
   <div id="proprice" role="status"></div>
@@ -249,6 +292,7 @@ window.SIPHON_FEEDBACK_EMAIL = "siphon.app.help@gmail.com"; // Send Feedback on 
 <script src="haauth.js"></script>
 <script src="sync.js"></script>
 <script src="billing.js"></script>
+<script src="drivebackup.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
