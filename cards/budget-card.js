@@ -849,8 +849,12 @@ class BudgetCard extends HTMLElement {
     const day = nowPhx.getUTCDate();
     const daysInMonth = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
     const daysLeft = Math.max(0, daysInMonth - day);
-    const daysLeftLabel = `${daysLeft} ${daysLeft === 1 ? "Day" : "Days"} Left`;
-    const monthName = MONTHS_FULL[m];
+    // The numbers belong to the snapshot's own month: on the 1st, before the first update, they are still last month's.
+    const snapData = states[SNAPSHOT_ENTITY] && states[SNAPSHOT_ENTITY].attributes && states[SNAPSHOT_ENTITY].attributes.data;
+    const sm = /^(\d{4})-(\d{2})$/.exec((snapData && snapData.month) || "");
+    const past = Boolean(sm) && (Number(sm[1]) < y || (Number(sm[1]) === y && Number(sm[2]) - 1 < m));
+    const daysLeftLabel = past ? "Month Ended" : `${daysLeft} ${daysLeft === 1 ? "Day" : "Days"} Left`;
+    const monthName = MONTHS_FULL[past ? Number(sm[2]) - 1 : m];
     const snap = snapshotChip(states[SNAPSHOT_ENTITY], nowMs, nowPhx);
 
     const R = 62;

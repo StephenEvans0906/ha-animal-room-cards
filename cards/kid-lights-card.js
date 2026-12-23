@@ -216,7 +216,7 @@ class KidLightsCard extends HTMLElement {
         else if (t.hasAttribute("data-chore")) this._toggleChore(t.getAttribute("data-chore"));
         else if (t.hasAttribute("data-scene")) {
           const s = (this._config.scenes || [])[Number(t.getAttribute("data-scene"))];
-          if (s && s.service) this._call(s.service, {}, s.name);
+          if (s && s.service) this._call(s.service, { ...(s.data || {}) }, s.name);
         } else {
           const col = COLORS[Number(t.getAttribute("data-color"))];
           if (col) this._light({ rgb_color: col.rgb }, col.name);

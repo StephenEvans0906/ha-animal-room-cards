@@ -65,7 +65,7 @@ const WEATHER_ICONS = {
 const KNOWN_SECTIONS = new Set([
   "stats",
   "vehicle",
-  "tiles", "truck", "agenda", "packages", "cameras", "weather", "animals", "rows", "chips", "chart", "daybars", "photos", "card",
+  "tiles", "truck", "agenda", "packages", "cameras", "weather", "animals", "rows", "chips", "chart", "daybars", "photos", "card", "todo",
 ]);
 
 const esc = (s) =>
@@ -281,7 +281,7 @@ const collectEntities = (config) => {
     if (!sec || typeof sec !== "object") continue;
     if (sec.type === "tiles") {
       for (const it of sec.items || []) if (it) add(it.entity);
-    } else if (sec.type === "packages") {
+    } else if (sec.type === "packages" || sec.type === "todo") {
       add(sec.entity);
     } else if (sec.type === "cameras" || sec.type === "photos") {
       for (const it of sec.items || []) if (it) add(it.entity);
@@ -858,7 +858,7 @@ class HomeCard extends HTMLElement {
     const states = hass.states || {};
     const seen = new Set();
     for (const sec of this._config.sections || []) {
-      if (!sec || sec.type !== "packages" || !sec.entity || seen.has(sec.entity)) continue;
+      if (!sec || (sec.type !== "packages" && sec.type !== "todo") || !sec.entity || seen.has(sec.entity)) continue;
       seen.add(sec.entity);
       const entity = sec.entity;
       const st = states[entity];
@@ -1832,6 +1832,63 @@ class HomeCard extends HTMLElement {
     return this._sectionHeader(sec) + mainRow + probRows + probMore + chipsHtml;
   }
 
+  // A to-do list: tap a line to check it off, tap again to undo. `check: false` shows it read only.
+  _renderTodo(sec) {
+    const all = this._pkgItems[sec.entity];
+    if (!all) return this._sectionHeader(sec, "") + `<div class="li muted"><span class="what">Loading…</span></div>`;
+    const canCheck = sec.check !== false;
+    const now = new Date(Date.now());
+    const key = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const today = key(now);
+    const open = all.filter((it) => it && it.status !== "completed");
+    if (sec.sort === "due") open.sort((a, b) => String(a.due || "9999").localeCompare(String(b.due || "9999")));
+    const done = canCheck ? all.filter((it) => it && it.status === "completed") : [];
+    const max = Number(sec.max) > 0 ? Number(sec.max) : 8;
+    const line = (it, isDone) => {
+      const due = String(it.due || "");
+      const day = due.slice(0, 10);
+      let tag = "";
+      let late = false;
+      if (!isDone && /^\d{4}-\d{2}-\d{2}$/.test(day)) {
+        const [y, m, d] = day.split("-").map(Number);
+        const t = /T(\d{2}):(\d{2})/.exec(due);
+        const clock = t ? `${Number(t[1]) % 12 || 12}${t[2] === "00" ? "" : ":" + t[2]} ${Number(t[1]) < 12 ? "AM" : "PM"}` : "";
+        late = day < today;
+        tag = late ? "Late" : day === today ? clock || "Today" : `${DAYS_FULL[new Date(y, m - 1, d).getDay()].slice(0, 3)} ${m}/${d}`;
+      }
+      const act = canCheck && it.uid ? this._regAction(null, null, () => this._toggleTodo(sec.entity, it)) : "";
+      const box = canCheck ? `<ha-icon class="box" icon="${isDone ? "mdi:check-circle" : "mdi:circle-outline"}"></ha-icon>` : "";
+      const aria = act ? ` aria-pressed="${isDone}"` : "";
+      return `<div class="li todo${isDone ? " done" : ""}${late ? " late" : ""}"${act}${aria}>${box}<span class="what">${esc(it.summary)}</span>${tag ? `<span class="tag">${esc(tag)}</span>` : ""}</div>`;
+    };
+    const shown = open.slice(0, max);
+    const rest = open.length - shown.length;
+    const more = sec.more || (canCheck ? (open.length ? `${open.length} Left ›` : "All Done ›") : "");
+    return (
+      this._sectionHeader(sec, more) +
+      (open.length ? shown.map((it) => line(it, false)).join("") : `<div class="li muted"><span class="what">${esc(sec.empty || "Nothing To Do")}</span></div>`) +
+      (rest > 0 ? `<div class="sub">+${rest} More</div>` : "") +
+      done.slice(0, max).map((it) => line(it, true)).join("")
+    );
+  }
+
+  _toggleTodo(entity, it) {
+    const to = it.status === "completed" ? "needs_action" : "completed";
+    const from = it.status;
+    it.status = to;
+    this._pkgVersion++;
+    this._requestRender(false);
+    return Promise.resolve()
+      .then(() => this._hass.callService("todo", "update_item", { entity_id: entity, item: it.uid, status: to }))
+      .then(() => this._fetchPackages(entity))
+      .catch((err) => {
+        it.status = from;
+        this._pkgVersion++;
+        this._requestRender(true);
+        this._toast("Failed: " + ((err && err.message) || "Unknown error"));
+      });
+  }
+
   _renderRows(sec) {
     const rows = (sec.rows || [])
       .filter((r) => this._isShown(r))
@@ -2219,6 +2276,7 @@ class HomeCard extends HTMLElement {
         else if (sec.type === "weather") html = this._renderWeather(sec);
         else if (sec.type === "animals") html = this._renderAnimals(sec);
         else if (sec.type === "rows") html = this._renderRows(sec);
+        else if (sec.type === "todo") html = this._renderTodo(sec);
         else if (sec.type === "stats") html = this._renderStats(sec);
         else if (sec.type === "vehicle") html = this._renderVehicle(sec);
         else if (sec.type === "chips") html = this._renderChipsSection(sec);
@@ -2497,6 +2555,11 @@ h2 .more {
 .li .what { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; }
 .li.muted .what { color: var(--muted); }
 .li .tag { margin-left: auto; flex: 0 0 auto; max-width: 45%; text-align: right; font-size: 12px; color: var(--muted); font-weight: 700; }
+.li.todo { align-items: center; min-height: 40px; }
+.li.todo .box { --mdc-icon-size: 22px; width: 22px; height: 22px; flex: none; color: var(--muted); }
+.li.todo.done .what { color: var(--muted); text-decoration: line-through; }
+.li.todo.done .box { color: var(--good); }
+.li.todo.late .tag { color: var(--warn); }
 .sep { height: 1px; background: var(--line); margin: 2px 0; }
 .sub { font-size: 12px; color: var(--muted); font-weight: 700; }
 .pkg-summary { display: flex; flex-direction: column; gap: 12px; }
