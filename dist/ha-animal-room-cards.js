@@ -3838,6 +3838,12 @@ const DOSE_UNITS = ["mL", "drops", "pumps", "capfuls", "tsp", "g", "tablets"];
 const FERTS = ["Easy Green", "Thrive", "Flourish", "Flourish Excel", "Root Tabs", "Iron", "Potassium"];
 // values whose last three readings going up (with no water change between) show "📈 <Name> Rising"
 const RISE_K = ["nh3", "no2", "no3", "po4"];
+// falling trend warning (KH, pH, GH dropping test after test: a KH crash takes pH with it)
+const FALL_K = ["kh", "ph", "gh"];
+// a big move between two tests a week apart at most: pH 0.5, temperature 4 °F (stored in °F)
+const SWING = { ph: 0.5, temp: 4 };
+// a change in a value, in the units shown (a temperature difference in °C is 5/9 of one in °F; no 32 offset)
+const fmtDelta = (p, d) => { const x = p.k === "temp" && TU === "C" ? (d * 5) / 9 : d, u = wpUnit(p); return `${x > 0 ? "+" : ""}${fmtNum(Math.round(x * 10) / 10)}${/^°[FC]$/.test(u) ? u : u ? ` ${u}` : ""}`; };
 const FEED_UNITS = ["pinches", "pellets", "cubes", "wafers", "scoops", "g", "tsp", "tablets"];
 const WDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const wday = (s) => new Date(dnum(s)).getUTCDay();
@@ -4799,6 +4805,34 @@ class FishRoomCard extends RoomCardBase {
         const lastDate = r3[2]._d.date;
         return !(realDate(lastDate) && daysBetween(lastDate, today) > 30); // a last reading older than 30 days is no trend
       });
+      // the readings of one value, oldest first
+      const series = (k) => tests.filter((l) => { const v = l._d[`p_${k}`]; return v != null && v !== "" && !isNaN(+v); }).map((l) => ({ v: +l._d[`p_${k}`], date: l._d.date, key: l._d.sortKey || 0 }));
+      const fresh = (date, days) => !(realDate(date) && daysBetween(date, today) > days);
+      // falling (a warning for everyone): the last three readings each went down, the last 30 days old at most
+      const falling = t.planned ? [] : wp.filter((p) => FALL_K.includes(p.k)).filter((p) => {
+        const s3 = series(p.k).slice(-3);
+        return s3.length === 3 && s3[0].v > s3[1].v && s3[1].v > s3[2].v && fresh(s3[2].date, 30);
+      });
+      // swing (a warning for everyone): pH or temperature moved a lot between the last two tests (a week apart at most, the last 14 days old at most)
+      const swings = t.planned ? [] : wp.filter((p) => SWING[p.k]).map((p) => {
+        const s2 = series(p.k).slice(-2); if (s2.length < 2) return null;
+        const d = s2[1].v - s2[0].v;
+        if (Math.abs(d) < SWING[p.k] || !fresh(s2[1].date, 14)) return null;
+        if (realDate(s2[0].date) && realDate(s2[1].date) && daysBetween(s2[0].date, s2[1].date) > 7) return null;
+        return { p, d };
+      }).filter(Boolean);
+      // insights (Siphon Pro): for a value that builds up (nitrate, ammonia, nitrite, phosphate) with an upper target, from the readings
+      // since the last water change (2+, at least 2 days apart): how fast it builds, when it reaches the target, and how often to change water
+      const lastWcKey = wcKeys.length ? Math.max(...wcKeys) : 0;
+      const insights = t.planned ? [] : wp.filter((p) => RISE_K.includes(p.k) && p.hi != null && +p.hi > 0).map((p) => {
+        const sn = series(p.k).filter((x) => x.key > lastWcKey && realDate(x.date)); if (sn.length < 2) return null;
+        const a = sn[0], b = sn[sn.length - 1], days = daysBetween(a.date, b.date);
+        if (days < 2 || b.v <= a.v || !fresh(b.date, 30)) return null;
+        const rate = (b.v - a.v) / days; if (Math.round(rate * 10) / 10 <= 0) return null;
+        const hi = +p.hi, left = b.v >= hi ? 0 : Math.max(0, Math.ceil((hi - b.v) / rate) - daysBetween(b.date, today));
+        const every = Math.max(1, Math.floor((hi - Math.min(a.v, hi)) / rate));
+        return { p, rate, left, every, hi };
+      }).filter(Boolean);
       // feeding: optional "every N days" schedule that skips fasting days
       const feeds = dated.filter((l) => l._d.type === "feed"), lastFed = feeds.length ? feeds[feeds.length - 1] : null;
       const feedDays = +t.feedDays > 0 ? Math.min(+t.feedDays, MAX_DAYS) : 0, fastDays = Array.isArray(t.fastDays) ? t.fastDays.filter((d) => WDAYS.includes(d)) : [];
@@ -4814,7 +4848,7 @@ class FishRoomCard extends RoomCardBase {
         }
       }
       const doses = Array.isArray(t.doses) ? t.doses : [];
-      return { ...t, logs: mine, lastWc, lastFilter, filterLast, status, statusText, nextWc, moltInfo, est, estFrom, berriedLast, health, gear, gearDue, testInfo, doseAll, doseDue, treats, treatRun, treatDone, qDays, quar, quarNext, quarLeft, quarDone, livestock, wp, tests, lastTest, latest, outRange, rising, lastFed, feedDays, fastDays, feedStatus, feedText, nextFeed, doses };
+      return { ...t, falling, swings, insights, logs: mine, lastWc, lastFilter, filterLast, status, statusText, nextWc, moltInfo, est, estFrom, berriedLast, health, gear, gearDue, testInfo, doseAll, doseDue, treats, treatRun, treatDone, qDays, quar, quarNext, quarLeft, quarDone, livestock, wp, tests, lastTest, latest, outRange, rising, lastFed, feedDays, fastDays, feedStatus, feedText, nextFeed, doses };
     };
     // one tank that can't be worked out is still listed (as "Can't Show This One") and the others are unaffected
     const tanks = this._items(F_TANKS).filter((it) => it && typeof it === "object").map((it) => { try { return build(it); } catch (e) { return brokenTank(it); } });
@@ -6737,7 +6771,7 @@ class FishRoomCard extends RoomCardBase {
   }
   _tileHtml(t) {
     const soft = t.moltInfo.filter((m) => m.soft);
-    const warnTile = !t.planned && (t.gearDue.length || t.outRange.length || (t.rising.length && this._show("alerts")) || t.treatRun.some((x) => !x.dosedToday) || (t.testInfo && (t.testInfo.due || t.testInfo.late)) || t.doseDue.length || ["due", "late"].includes(t.feedStatus) || (t.quarDone || []).length);
+    const warnTile = !t.planned && (t.gearDue.length || t.outRange.length || ((t.rising.length || (t.falling || []).length || (t.swings || []).length) && this._show("alerts")) || t.treatRun.some((x) => !x.dosedToday) || (t.testInfo && (t.testInfo.due || t.testInfo.late)) || t.doseDue.length || ["due", "late"].includes(t.feedStatus) || (t.quarDone || []).length);
     const oor = t.outRange.slice(0, 2).map((x) => `${wpName(x.p)} ${fmtVal(x.p, x.v)}`).join(", ") + (t.outRange.length > 2 ? ` +${t.outRange.length - 2}` : "");
     return `<button class="tile st-${(t.status === "ok" || t.status === "none") && warnTile ? "due" : t.status}" data-open="${esc(t.uid)}">
       <div class="tname">${esc(t.name)}</div>${this._show("size") && t.size ? `<div class="tsub">${esc(t.size)}</div>` : ""}
@@ -6753,7 +6787,7 @@ class FishRoomCard extends RoomCardBase {
       ${t.health && ["gone", "stalled"].includes(t.health.k) ? `<div class="badge warn">${esc(t.health.text)}</div>` : t.health && t.health.k === "good" ? `<div class="badge">🥚 Breeding</div>` : ""}
       ${soft.map((m) => `<div class="badge warn">🦐 ${esc(m.who)} Molted ${esc(agoT(m.last))}</div>`).join("")}
       ${t.outRange.length ? `<div class="badge warn">⚠️ ${esc(oor)}</div>` : ""}
-      ${t.rising.map((p) => `<div class="badge warn">📈 ${esc(wpName(p))} Rising</div>`).join("")}
+      ${t.rising.map((p) => `<div class="badge warn">📈 ${esc(wpName(p))} Rising</div>`).join("")}${(t.falling || []).map((p) => `<div class="badge warn">📉 ${esc(wpName(p))} Falling</div>`).join("")}${(t.swings || []).map((x) => `<div class="badge warn">⚡ ${esc(wpName(x.p))} Swing</div>`).join("")}
       ${["due", "late"].includes(t.feedStatus) ? `<div class="badge warn">🍽️ ${esc(t.feedText)}</div>` : ""}
       ${!t.planned && t.testInfo && (t.testInfo.due || t.testInfo.late) ? `<div class="badge warn">📊 Test Due</div>` : ""}
       ${!t.planned && t.doseDue.length ? `<div class="badge warn">🧪 ${t.doseDue.length > 1 ? `${t.doseDue.length} ` : ""}Dose${t.doseDue.length > 1 ? "s" : ""} Due</div>` : ""}`}
@@ -6969,8 +7003,15 @@ class FishRoomCard extends RoomCardBase {
       const chartHtml = t.tests.length
         ? `<details class="graph" ${s.wparam ? "open" : ""}><summary>📈 Graph</summary><div class="seg wrap">${t.wp.map((p) => `<button type="button" class="segb ${sel && p.k === sel.k ? "on" : ""}" data-wp="${esc(p.k)}" aria-pressed="${sel && p.k === sel.k ? "true" : "false"}">${esc(wpName(p))}</button>`).join("")}</div>${sel ? testChartHtml(sel, pts, t.logs.filter((l) => l._d.type === "wc").map((l) => l._d.date)) : ""}</details>`
         : "";
-      const riseHtml = t.rising.map((p) => `<div class="warnc rising">📈 ${esc(wpName(p))} Rising</div>`).join("");
-      const waterHtml = t.planned ? "" : `${this._sect("Water Tests")}${riseHtml}${wrows}${chartHtml}`;
+      const riseHtml = t.rising.map((p) => `<div class="warnc rising">📈 ${esc(wpName(p))} Rising</div>`).join("")
+        + (t.falling || []).map((p) => `<div class="warnc rising">📉 ${esc(wpName(p))} Falling</div>`).join("")
+        + (t.swings || []).map((x) => `<div class="warnc rising">⚡ ${esc(wpName(x.p))} Swung ${esc(fmtDelta(x.p, x.d))} Since The Test Before</div>`).join("");
+      // insights: Siphon Pro (the dashboard always shows them); Free sees how many there are
+      const ins = t.insights || [];
+      const insHtml = !ins.length ? "" : this._pro()
+        ? `<div class="insights">${ins.map((x) => { const u = wpUnit(x.p), per = `${fmtNum(Math.round(x.rate * 10) / 10)}${u ? ` ${u}` : ""}`; const top = esc(fmtVal(x.p, x.hi)); return `<div class="insight">💡 ${esc(wpName(x.p))} Is Up About ${esc(per)} A Day Since The Last Water Change. ${x.left > 0 ? `It Reaches ${top} In About ${x.left}d.` : `It's Already At ${top}.`} A Water Change Every ${x.every}d Keeps It Below ${top}.</div>`; }).join("")}</div>`
+        : `<div class="muted small insights">💡 ${ins.length} Water Insight${ins.length > 1 ? "s" : ""} With Siphon Pro</div>`;
+      const waterHtml = t.planned ? "" : `${this._sect("Water Tests")}${riseHtml}${insHtml}${wrows}${chartHtml}`;
       // Regular Doses: when each was last dosed, and when it is due again (doses with an Every)
       const lastDose = (what) => { for (let i = t.logs.length - 1; i >= 0; i--) { const d = t.logs[i]._d; if (d.type === "dose" && d.date && nameKey(d.what) === nameKey(what)) return d.date; } return ""; };
       const doseHist = t.planned || t.archived || !t.doses.length ? "" : `${this._sect("Regular Doses")}${t.doses.map((x) => {
@@ -7490,6 +7531,7 @@ button.money, .money { background: linear-gradient(135deg, rgba(63,200,192,.10),
 .money .big { color: #e9fbff; }
 .money .muted { color: #a9c8d3; }
 .pos { color: var(--t-ok); } .neg { color: var(--t-late); } .warnc { color: var(--t-warn); }
+.insights { margin: 4px 0 6px; } .insight { font-size: .92em; line-height: 1.35; padding: 6px 9px; margin: 4px 0; border-radius: 10px; background: color-mix(in srgb, var(--t-accent, #4fd1c5) 12%, transparent); }
 .answer, .notes { background: rgba(124,196,255,.06); border: 1px solid var(--t-line); }
 .link { color: var(--t-sky); }
 .seg.wrap { flex-wrap: wrap; margin-top: 8px; }
