@@ -129,7 +129,7 @@ const recs = (files, n) => P(files[`fishroom/${n}.json`] || "[]").map((x) => ({ 
   // ---- 10. Clear Samples renames a kept tank ----
   {
     const e = await boot({});
-    e.root().getElementById("trysamples").click(); await tick(400);
+    e.w.document.dispatchEvent(new e.w.CustomEvent("siphon-samples")); await tick(400); // (the app's welcome offers one sample tank now: test302)
     const card = e.root().host;
     const send = (service, data) => card._hass.connection.sendMessagePromise({ type: "call_service", domain: "script", service, service_data: data });
     const betta = recs(e.files, "tanks").find((t) => /Betta/.test(t.summary)), shrimp = recs(e.files, "tanks").find((t) => /Shrimp/.test(t.summary));

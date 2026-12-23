@@ -36,11 +36,10 @@ const recs = (files, n) => list(files, n).map((x) => ({ ...x, d: P(x.description
 
   let { w, files, $, root } = await boot({});
   w.SiphonPro.active = false; // free limits: samples must not count
-  const btn = root().getElementById("trysamples");
-  assert.ok(btn, "app welcome screen shows Try Sample Tanks");
-  assert.ok(/Try Sample Tanks/.test(btn.textContent));
+  // (since test300-309 the app's welcome offers one sample tank instead; the three sample tanks stay behind their event)
+  assert.ok(root().getElementById("sampletank"), "app welcome screen offers a sample");
   assert.ok(!root().getElementById("clearsamples"), "no banner yet");
-  btn.click(); await tick(400);
+  w.document.dispatchEvent(new w.CustomEvent("siphon-samples")); await tick(400);
   assert.ok(/✅ Sample Tanks Added\. Clear Them Any Time From The Banner\./.test($("toasttext").textContent), $("toasttext").textContent);
   let tanks = recs(files, "tanks"), logs = recs(files, "log");
   assert.strictEqual(tanks.length, 3);
@@ -58,7 +57,7 @@ const recs = (files, n) => list(files, n).map((x) => ({ ...x, d: P(x.description
   assert.strictEqual(by("Sample: Planted 29").status, "due", "Planted: WC due today");
   assert.strictEqual(by("Sample: Betta 5").status, "late", "Betta: overdue");
   assert.ok(root().getElementById("clearsamples") && /You're looking at sample tanks\./.test(root().textContent), "banner shown");
-  assert.ok(!root().getElementById("trysamples"), "welcome button gone");
+  assert.ok(!root().getElementById("sampletank"), "welcome button gone");
   assert.ok(/\$25/.test(root().textContent) || /In/.test(root().textContent), "Money shows something");
   assert.ok(card._model().money.year > 0 || card._model().sales.length, "a sale is in Money");
   // free limit: 3 samples + 5 real tanks is fine
@@ -98,7 +97,7 @@ const recs = (files, n) => list(files, n).map((x) => ({ ...x, d: P(x.description
   // a sample tank the user has used (logged on, or renamed) is kept and stops being a sample
   {
     let { w, files, $, root } = await boot({});
-    root().getElementById("trysamples").click(); await tick(400);
+    w.document.dispatchEvent(new w.CustomEvent("siphon-samples")); await tick(400);
     const card = root().host;
     const send = (service, data) => card._hass.connection.sendMessagePromise({ type: "call_service", domain: "script", service, service_data: data });
     const betta = recs(files, "tanks").find((t) => /Betta/.test(t.summary)), shrimp = recs(files, "tanks").find((t) => /Shrimp/.test(t.summary));

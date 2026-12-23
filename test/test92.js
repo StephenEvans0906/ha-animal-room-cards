@@ -217,7 +217,7 @@ const txt = (el) => el.textContent.replace(/\s+/g, " ").trim();
     let a = await mk(false);
     const R = () => a.card.shadowRoot, shown = (id) => !a.$(id).classList.contains("hidden");
     assert.ok(R().getElementById("restorebtn"), "welcome has the restore button");
-    assert.strictEqual(R().getElementById("restorebtn").textContent, "Moving From Another Phone? Restore A Backup");
+    assert.strictEqual(R().getElementById("restorebtn").textContent, "Have A Backup? Restore It"); // (the guided welcome, test300)
     R().getElementById("restorebtn").click(); await tick();
     assert.ok(shown("dataview") && !shown("cardview"), "opened Backup & Phone Data");
     // photos already there

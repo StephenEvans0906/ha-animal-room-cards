@@ -126,7 +126,7 @@
     if (card) return true;
     if (!local || !window.customElements || !customElements.get("fish-room-card")) return false;
     card = document.createElement("fish-room-card");
-    card.setConfig({ type: "custom:fish-room-card", ask: false, title: "Siphon", pro_gate: true, free_tanks: FREE_TANKS, samples: true, restore: true, units_pref: true });
+    card.setConfig({ type: "custom:fish-room-card", ask: false, title: "Siphon", pro_gate: true, free_tanks: FREE_TANKS, samples: true, restore: true, units_pref: true, guided: true, widget_tip: true });
     fitToast();
     $("cardhost").appendChild(card);
     card.hass = local.hass;
@@ -214,6 +214,7 @@
   function maybeTips() {
     if (tipsSeen() || !$("tips").classList.contains("hidden")) { tipsDue = false; return; }
     if (!(store.lists.tanks || []).length) return;
+    if (card && card._onbTour) { tipsDue = false; return; } // the guided first tank's own tour comes instead
     if ($("cardview").classList.contains("hidden") || popupOpen || (card && card._popupOpen) || !$("prosheet").classList.contains("hidden")) { tipsDue = true; return; }
     showTips();
   }
@@ -427,6 +428,7 @@
     const counted = (Array.isArray(lists.tanks) ? lists.tanks : []).filter((it) => {
       const d = rec(it);
       if (!d || !d.id || d.archived) return false;
+      if (d.sampleKit && /^Sample: /.test(String(it.summary || ""))) return false; // the sample tank never counts toward the Free limit
       if (d.sample !== true) return true;
       return !/^Sample: /.test(String(it.summary || "")) || logs.some((x) => x.tankId === d.id && x.sample !== true);
     });
@@ -963,8 +965,9 @@
     if (!manual && !approve && !$("sync_plan").classList.contains("hidden")) return;
     // sample tanks must never reach Home Assistant
     if (store.lists.tanks.some((x) => { try { return JSON.parse(x.description).sample === true; } catch (e) { return false; } })) {
-      if (manual) toast({ message: "⚠️ Not Synced: Clear The Sample Tanks First" });
-      $("ha_status").textContent = "Not Synced: Clear The Sample Tanks First"; return;
+      const why = kitTanks().length ? "Remove The Sample Tank First" : "Clear The Sample Tanks First";
+      if (manual) toast({ message: `⚠️ Not Synced: ${why}` });
+      $("ha_status").textContent = `Not Synced: ${why}`; return;
     }
     const a0 = auth; let signedOut = () => auth === null || auth.refresh !== a0.refresh;
     haBusy = true; $("ha_check").disabled = true; $("sp_go").disabled = true;
@@ -1419,12 +1422,143 @@
     finally { sampleBusy = false; }
   });
 
+  // ---- Onboarding: the sample tank (tests 300-309). "Explore With A Sample Tank" on the welcome screen makes one clearly
+  // labelled demo tank, "Sample: Planted 20", with 60 days of history: weekly water changes, tests that draw the graph (nitrate
+  // climbing since the last change, for a 💡 insight), filter cleans, doses, trims, livestock and a plant list. The tank
+  // carries sample: true and sampleKit: "planted20"; every entry sample: true. It never counts toward the Free tank limit,
+  // stays out of Money, the widget and phone reminders, and is never synced (the sync waits until it's removed). One tap on
+  // "Remove Sample Tank" takes the tank and every entry on it out in one save, with no deletion markers (it never left the
+  // phone), and one Undo puts it all back. ----
+  const KIT = "planted20", KIT_NAME = "Sample: Planted 20";
+  const kitRec = (it) => { try { return JSON.parse(it.description) || {}; } catch (e) { return {}; } };
+  // (renamed away from "Sample: …" it is the person's own: Clear Samples keeps it and takes only the made-up entries)
+  const kitTanks = () => store.lists.tanks.filter((it) => kitRec(it).sampleKit && /^Sample: /.test(String(it.summary || "")));
+  const kitSteps = () => {
+    const T = KIT_NAME, X = { sample: true, sampleKit: KIT };
+    const log = (a) => ["fish_log", { tank: T, ...a, extra: { ...X, ...(a.extra || {}) } }];
+    const plants = [
+      ["Java Fern", ["ml"], ["wood"]], ["Anubias Nana", ["fr"], ["rock"]], ["Amazon Sword", ["bc"], []], ["Rotala Rotundifolia", ["bl", "br"], []],
+      ["Cryptocoryne Wendtii", ["mr"], []], ["Monte Carlo", ["fc"], []], ["Red Root Floater", [], ["floating"]],
+    ].map(([name, cells, tags], k) => ({ id: `spl${k + 1}`, name, cells, tags, added: ago(58) }));
+    const P = { temp: [72, 80], ph: [6.0, 7.2], nh3: [0, 0], no2: [0, 0], no3: [0, 20], gh: [3, 10], kh: [2, 6] };
+    const steps = [["fish_tank_update", { add: true, tank: T, changes: {
+      sample: true, sampleKit: KIT, sampleAt: Date.now(), group: "Fish", size: "20 gal", volume: 20, volumeUnit: "gal", started: ago(60), added: ago(60), wcDays: 7, feedDays: 1, food: "Micro Pellets",
+      waterPreset: "planted", waterParams: Object.entries(P).map(([k, [lo, hi]]) => ({ k, lo, hi })), testDays: 7,
+      livestock: [], plants2: plants, doses: [{ what: "All-In-One Fertilizer", amount: 2, unit: "mL", every: 7 }],
+      equipmentList: [{ name: "Canister Filter", kind: "canister", every: 30 }, { name: "Heater", kind: "heater", every: 0 }, { name: "LED Light", kind: "light", every: 0 }],
+    } }]];
+    // 60 days, oldest first: what a settled planted tank's log looks like
+    const ev = [];
+    const at = (n, a) => ev.push([n, a]);
+    at(58, { type: "expense", what: "Plant Bundle", price: 32, cat: "Plants" });
+    at(55, { type: "added", what: "Harlequin Rasbora", count: 8, price: 28 });
+    at(50, { type: "added", what: "Otocinclus", count: 3, price: 15 });
+    at(50, { type: "added", what: "Amano Shrimp", count: 4, price: 14 });
+    at(40, { type: "added", what: "Neon Tetra", count: 10, price: 25 });
+    at(37, { type: "loss", what: "Neon Tetra", count: 1, note: "Found by the filter intake" });
+    at(30, { type: "added", what: "Nerite Snail", count: 2, price: 8 });
+    for (const n of [56, 49, 42, 35, 28, 21, 14, 7]) { at(n, { type: "wc", pct: n === 35 ? 40 : 30 }); at(n, { type: "dose", what: "All-In-One Fertilizer", extra: { amount: 2, unit: "mL" } }); }
+    at(45, { type: "filter", what: "Canister Filter", extra: { act: "Cleaned" } });
+    at(15, { type: "filter", what: "Canister Filter", extra: { act: "Cleaned" } });
+    at(24, { type: "trim", what: "Rotala Rotundifolia", extra: { plantIds: ["spl4"] } });
+    at(9, { type: "trim", what: "Rotala Rotundifolia, Red Root Floater", extra: { plantIds: ["spl4", "spl7"] } });
+    // tests: [days ago, temp, pH, ammonia, nitrite, nitrate, GH, KH]
+    for (const [n, temp, ph, nh3, no2, no3, gh, kh] of [
+      [58, 77, 6.8, 0.25, 0, 5, 6, 4], [52, 78, 6.8, 0, 0, 10, 6, 4], [46, 77, 6.7, 0, 0, 15, 6, 4], [40, 77, 6.8, 0, 0, 10, 7, 4],
+      [33, 78, 6.7, 0, 0, 10, 6, 4], [26, 77, 6.8, 0, 0, 12, 6, 4], [19, 78, 6.7, 0, 0, 10, 6, 3], [12, 77, 6.8, 0, 0, 10, 6, 4],
+      [6, 78, 6.8, 0, 0, 10, 6, 4], [1, 78, 6.7, 0, 0, 18, 6, 4],
+    ]) at(n, { type: "test", extra: { p_temp: temp, p_ph: ph, p_nh3: nh3, p_no2: no2, p_no3: no3, p_gh: gh, p_kh: kh } });
+    for (const n of [3, 2, 1]) at(n, { type: "feed", what: "Micro Pellets" });
+    ev.map((x, k) => [x, k]).sort((a, b) => b[0][0] - a[0][0] || a[1] - b[1]).forEach(([[n, a]]) => steps.push(log({ ...a, date: ago(n) })));
+    return steps;
+  };
+  // everything the sample tank left: the tank, every entry on it (made up or logged since), and any deletion marker made
+  // while exploring it (an entry deleted on it). Nothing else is touched.
+  const kitParts = () => {
+    const tanks = kitTanks(), ids = new Set(tanks.map((it) => String(kitRec(it).id)));
+    const names = new Set([KIT_NAME, ...tanks.map((it) => String(it.summary))].map((x) => x.toLowerCase()));
+    const log = store.lists.log.filter((it) => { const d = kitRec(it); return ids.has(String(d.tankId)) || d.sampleKit === KIT; });
+    const logIds = new Set(log.map((it) => String(kitRec(it).id)));
+    // (a deletion marker of an entry on it: made since the sample was, for an entry on a tank of its name)
+    const since = Math.min(...tanks.map((it) => +kitRec(it).sampleAt || 0));
+    const deleted = store.lists.deleted.filter((it) => { const d = kitRec(it), tank = String(d.summary || "").split(" · ")[1]; return ids.has(String(d.id)) || logIds.has(String(d.id)) || (d.list === "log" && since > 0 && +d.deleted >= since && tank != null && names.has(tank.toLowerCase())); });
+    return { tanks, log, deleted };
+  };
+  let kitUndo = null;
+  document.addEventListener("siphon-sample-tank", async () => {
+    if (sampleBusy) return;
+    sampleBusy = true;
+    try {
+      if (!local) throw new Error("the app isn't ready yet");
+      if (auth || owner) { toast({ message: "⚠️ Sample Not Added: Siphon Is Linked To Home Assistant" }); return; }
+      if (kitTanks().length) { toast({ message: "⚠️ The Sample Tank Is Already Here" }); return; }
+      if (store.lists.tanks.some((it) => String(it.summary).trim().toLowerCase() === KIT_NAME.toLowerCase())) { toast({ message: `⚠️ Sample Not Added: You Have A Tank Called ${KIT_NAME}` }); return; }
+      let err = null;
+      await lockRun(async () => {
+        for (const [svc, data] of kitSteps()) {
+          const r = await FishLogic.runScript(store, svc, data);
+          if (!r || !r.ok) { err = (r && r.error) || "unknown error"; break; }
+        }
+        if (err) { const p = kitParts(); const ops = [...p.tanks.map((it) => ({ op: "remove", list: "tanks", uid: it.uid })), ...p.log.map((it) => ({ op: "remove", list: "log", uid: it.uid }))]; try { if (ops.length) await store.applyOps(ops); } catch (e) { /* what was written stays marked, so Remove Sample Tank can still take it */ } }
+      });
+      local.notify();
+      kitUndo = null;
+      toast({ message: err ? `⚠️ Sample Not Added: ${err}` : `✅ ${KIT_NAME} Added: Try Anything, Then Remove It From The Banner` });
+      if (!err) setTimeout(maybeTips, 400); // Quick Tips, right after the sample loads
+    } catch (e) { toast({ message: `⚠️ Sample Not Added: ${(e && e.message) || e}` }); }
+    finally { sampleBusy = false; }
+  });
+  document.addEventListener("siphon-sample-remove", async () => {
+    if (sampleBusy) return;
+    sampleBusy = true;
+    try {
+      if (!local) throw new Error("the app isn't ready yet");
+      let gone = null;
+      await lockRun(async () => {
+        const p = kitParts();
+        if (!p.tanks.length) return;
+        await store.applyOps([...p.tanks.map((it) => ({ op: "remove", list: "tanks", uid: it.uid })), ...p.log.map((it) => ({ op: "remove", list: "log", uid: it.uid })), ...p.deleted.map((it) => ({ op: "remove", list: "deleted", uid: it.uid }))]);
+        gone = p;
+      });
+      local.notify(); widgetLater();
+      if (!gone) { toast({ message: "The Sample Tank Is Already Gone" }); return; }
+      const mine = gone.log.filter((it) => kitRec(it).sample !== true).length;
+      const undo = { parts: gone, at: Date.now() }; kitUndo = undo;
+      toast({ message: `✅ Sample Tank Removed${mine ? ` (With ${mine} ${mine === 1 ? "Entry" : "Entries"} You Logged On It)` : ""}`, duration: 10000, action: { text: "Undo", action: () => kitPutBack(undo) } });
+    } catch (e) { toast({ message: `⚠️ Not Removed: ${(e && e.message) || e}` }); }
+    finally { sampleBusy = false; }
+  });
+  async function kitPutBack(undo) {
+    if (kitUndo !== undo) { toast({ message: "⚠️ That Undo Is Out Of Date: Nothing Changed" }); return; }
+    if (sampleBusy) return;
+    sampleBusy = true;
+    try {
+      if (auth || owner) { toast({ message: "⚠️ Not Put Back: Siphon Is Linked To Home Assistant Now" }); return; }
+      if (kitTanks().length) { toast({ message: "⚠️ Not Put Back: A Sample Tank Is Already Here" }); return; }
+      const taken = new Set(store.lists.tanks.map((it) => String(it.summary).trim().toLowerCase()));
+      if (undo.parts.tanks.some((it) => taken.has(String(it.summary).trim().toLowerCase()))) { toast({ message: "⚠️ Not Put Back: A Tank Has Its Name Now" }); return; }
+      const p = undo.parts, add = (list) => (it) => ({ op: "add", list, summary: it.summary, status: it.status, description: it.description });
+      await lockRun(() => store.applyOps([...p.tanks.map(add("tanks")), ...p.log.map(add("log")), ...p.deleted.map(add("deleted"))]));
+      kitUndo = null;
+      local.notify(); widgetLater();
+      toast({ message: "↩️ Sample Tank Back" });
+    } catch (e) { toast({ message: `⚠️ Not Put Back: ${(e && e.message) || e}` }); }
+    finally { sampleBusy = false; }
+  }
+  // the tour after a guided first tank stands in for Quick Tips (they stay in Phone Data → Help)
+  document.addEventListener("siphon-tour-done", (e) => {
+    if (e.detail && e.detail.seen === false) { setTimeout(maybeTips, 400); return; } // closed without the tour: Quick Tips as before
+    tipsDue = false; try { window.localStorage.setItem(TIPS_SEEN, "1"); } catch (err) {}
+  });
+
   // ---- automatic weekly backup: once a week, when the app opens or resumes, the phone's data is written to auto-backup.json
   // (same format as Export → Full Backup, without photos). The copy it replaces is kept as auto-backup.prev.json (two
   // generations), and data that loaded damaged (or lost a list) never replaces a good copy. Phone Data shows both,
   // restores them (tap twice) and shares the latest.
   const AUTO_FILE = "auto-backup.json", AUTO_PREV = "auto-backup.prev.json", AUTO_TRY = "fishroom/pref.autoBackupTry", WEEK = 7 * 86400000;
-  const autoDoc = () => JSON.stringify({ format: FishStore.BACKUP_FORMAT, version: FishStore.BACKUP_VERSION, exported: new Date().toISOString(), lists: { tanks: store.lists.tanks, log: store.lists.log, supplies: store.lists.supplies, notes: [], deleted: store.lists.deleted } }, null, 2);
+  // (the sample tank isn't kept in it: it is made up, and Remove Sample Tank must leave no copy behind)
+  const kitOut = (name) => { const p = kitTanks().length ? kitParts() : null; if (!p) return store.lists[name]; const skip = new Set(p[name].map((it) => it.uid)); return store.lists[name].filter((it) => !skip.has(it.uid)); };
+  const autoDoc = () => JSON.stringify({ format: FishStore.BACKUP_FORMAT, version: FishStore.BACKUP_VERSION, exported: new Date().toISOString(), lists: { tanks: kitOut("tanks"), log: kitOut("log"), supplies: store.lists.supplies, notes: [], deleted: store.lists.deleted } }, null, 2);
   // latest: the main copy, or the ".new" copy written just before it if the main one was cut off mid-write; older: the one before
   const autoStamp = async (which = "latest") => {
     for (const f of which === "older" ? [AUTO_PREV] : [AUTO_FILE, `${AUTO_FILE}.new`]) {
@@ -1446,6 +1580,7 @@
   // the phone's data loaded damaged, a list went missing, or every tank is gone while the last copy had some: not a copy to keep
   const autoUnsafe = (a) => dataDamaged || (store.problems && store.problems.length > 0) || Object.keys(store.lost || {}).length > 0 || (!!a && a.tanks > 0 && !store.lists.tanks.length);
   let autoBusy = false, autoSkipNoted = false;
+  window.SiphonAutoBackup = () => autoBackup(); // (tests)
   async function autoBackup() {
     if (autoBusy) return false;
     autoBusy = true;

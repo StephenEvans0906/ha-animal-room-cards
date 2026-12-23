@@ -971,7 +971,7 @@ class RoomCardBase extends HTMLElement {
   // card's own log lines (logOpts). unpriced: sales / purchases saved without a price (only listed under Need A Look)
   // settingsHtml: the card's own Money settings, behind ⚙ in the header
   // byPeriod: the card's By section already follows the period picked (no "covers all years" note)
-  _moneyModalHtml({ logEid, logOpts, entityLabel, sales = [], spends = [], unpriced = [], extraKvs = [], byHtml, footHtml = "", settingsHtml = "", hasSource = false, richItems = false, byPeriod = false }) {
+  _moneyModalHtml({ logEid, logOpts, entityLabel, sales = [], spends = [], unpriced = [], extraKvs = [], byHtml, footHtml = "", settingsHtml = "", hasSource = false, richItems = false, byPeriod = false, emptyHtml = "" }) {
     const s = this._state, today = todayStr(), yr = today.slice(0, 4);
     const pro = this._proYears();
     // what an open row's details need (the entity's name, all sales for "Bought N Times"); an entry gone since is closed
@@ -1059,7 +1059,7 @@ class RoomCardBase extends HTMLElement {
     const sumFit = [fitCls("msfs", need3(1.15)), fitCls("msfb", need3(1)), cmpW.length ? fitCls("mcfs", cmpNeed(Math.max(cmpW.x || 0, ...cmpW))) : ""].filter(Boolean).join(" ");
     const sumHtml = `<div class="msumc"><div class="msum" data-fit="${sumFit}"><div><div class="muted small"><i class="mdot in"></i>In</div><div class="big">${sumV[0]}</div></div><div><div class="muted small"><i class="mdot out"></i>Spent</div><div class="big">${sumV[1]}</div>${T.fees ? `<div class="small muted mfee">incl. ${fmtMoney(T.fees)} Fees</div>` : ""}</div><div><div class="muted small">Net</div><div class="big ${signCls(T.net)}">${sumV[2]}</div></div></div>
       ${cmps.some(Boolean) ? `<div class="mcmps" data-fit="${sumFit}">${cmps.map((c) => `<div>${c}</div>`).join("")}</div>` : ""}</div>
-      <div class="mcountrow"><span class="muted small mcount">${counts || `Nothing Logged In ${esc(perLabel)}`}</span>${attnHtml}</div>${moLine ? `<div class="muted small mmonthly">${moLine}</div>` : ""}
+      <div class="mcountrow"><span class="muted small mcount">${counts || `Nothing Logged In ${esc(perLabel)}`}</span>${attnHtml}</div>${emptyHtml && !sales.length && !spends.length && !unpriced.length ? emptyHtml : ""}${moLine ? `<div class="muted small mmonthly">${moLine}</div>` : ""}
       ${extraKvs.filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span>${v}</span></div>`).join("")}`;
 
     // bar chart: In and Spent bars with a light top-of-scale label; the window never moves when a bar is picked
