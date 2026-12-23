@@ -1904,7 +1904,7 @@ details summary.sect { cursor: pointer; }
 @media (max-width: 480px) { .kv.kv-stack { flex-direction: column; align-items: stretch; gap: 2px; } .kv.kv-stack > span:first-child, .kv.kv-stack > span:last-child { flex: none; max-width: none; white-space: normal; } }
 .kv span:last-child { text-align: right; }
 .notes { margin-top: 10px; padding: 10px; border-radius: 10px; background: var(--secondary-background-color); white-space: pre-wrap; font-size: .9em; line-height: 1.4; }
-.overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 999; display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: max(24px, calc(var(--it, env(safe-area-inset-top, 0px)) + 8px)) 8px var(--arc-overlay-bottom, 24px); }
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 999; display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: max(24px, calc(env(safe-area-inset-top, 0px) + 8px)) 8px var(--arc-overlay-bottom, 24px); }
 .modal { background: var(--card-background-color, #1c1c1c); color: var(--primary-text-color); border-radius: 16px; padding: 16px; width: 100%; max-width: 560px; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
 .modal.small { max-width: 420px; }
 .mhead { display: flex; justify-content: space-between; align-items: center; }
@@ -12355,7 +12355,7 @@ button.money, .money { background: linear-gradient(135deg, rgba(63,200,192,.10),
 .plrw > .phthumb:not(:empty) { margin: 0 0 6px 0; width: 36px; height: 36px; flex: 0 0 auto; }
 .phthumb:not(.phbanner) { display: inline-block; width: 28px; height: 28px; border-radius: 50%; overflow: hidden; vertical-align: middle; margin-right: 6px; cursor: pointer; }
 .phthumb:not(.phbanner) img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.phv { position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,.92); color: #fff; display: flex; flex-direction: column; outline: none; box-sizing: border-box; padding: var(--it, env(safe-area-inset-top, 0px)) var(--ir, env(safe-area-inset-right, 0px)) var(--ib, env(safe-area-inset-bottom, 0px)) var(--il, env(safe-area-inset-left, 0px)); }
+.phv { position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,.92); color: #fff; display: flex; flex-direction: column; outline: none; box-sizing: border-box; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
 .phv .pvbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; }
 .phv .pvbar button { min-width: 44px; min-height: 44px; border: 1px solid rgba(255,255,255,.4); border-radius: 22px; background: transparent; color: #fff; font: inherit; font-size: 1.1em; cursor: pointer; padding: 0 14px; }
 .phv .pvbar button.danger { background: #b3261e; border-color: #b3261e; }
@@ -12621,7 +12621,7 @@ const ONB_CSS = `
 .coachbub .coachbody { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 .coachbub .onbnav { flex: 0 0 auto; }
 .coachceleb { margin: -2px 0 8px; padding: 6px 10px; border-radius: 10px; background: rgba(69,207,156,.14); border: 1px solid rgba(69,207,156,.35); font-size: .9em; line-height: 1.35; animation: onbdrop .35s cubic-bezier(.2, 1.2, .4, 1) both; }
-.onbceleb { position: fixed; z-index: 1002; left: 12px; right: 12px; top: calc(14px + var(--it, env(safe-area-inset-top, 0px))); max-width: 420px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(69,207,156,.45); background: linear-gradient(135deg, #10343a, #0f2a36); color: var(--t-ink); font: inherit; text-align: left; cursor: pointer; box-shadow: 0 12px 30px rgba(0,0,0,.45); overflow: hidden; animation: onbdrop .35s cubic-bezier(.2, 1.2, .4, 1) both; }
+.onbceleb { position: fixed; z-index: 1002; left: 12px; right: 12px; top: calc(14px + env(safe-area-inset-top, 0px)); max-width: 420px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(69,207,156,.45); background: linear-gradient(135deg, #10343a, #0f2a36); color: var(--t-ink); font: inherit; text-align: left; cursor: pointer; box-shadow: 0 12px 30px rgba(0,0,0,.45); overflow: hidden; animation: onbdrop .35s cubic-bezier(.2, 1.2, .4, 1) both; }
 .onbcelei { font-size: 1.6em; line-height: 1; }
 .onbcelet { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .onbcelet span { font-size: .88em; color: var(--t-soft); }

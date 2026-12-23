@@ -167,6 +167,9 @@ label.chk input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-co
 .adlg > .modal.small > .mhead > .x { order: 2; }
 .cxti .ie { margin: 0; width: 24px; height: 24px; }
 /* Money as a tab: the page above the bottom bar, no close button */
+/* the photo viewer and the welcome toast clear Android's real system bars too (MainActivity's insets) */
+.phv { padding: var(--it) var(--ir) var(--ib) var(--il) !important; }
+.onbceleb { top: calc(14px + var(--it)) !important; }
 .overlay.apptab { bottom: var(--navh, 80px) !important; z-index: 990 !important; } /* (under the bottom bar, which always draws on top) */
 .overlay.apptab #close { display: none; }
 .overlay.apptab .modal > .mhead { padding-left: var(--sp4); }
