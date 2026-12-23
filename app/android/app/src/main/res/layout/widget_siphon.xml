@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Siphon home screen widget (SiphonWidget.java fills it in): header, then today's rows or a message, then a footer -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/w_root"
+    android:id="@android:id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -38,10 +38,10 @@
         </LinearLayout>
         <ImageView
             android:id="@+id/w_icon"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
             android:contentDescription="Open Siphon"
-            android:src="@mipmap/ic_launcher_round" />
+            android:src="@drawable/ic_w_mark" />
     </LinearLayout>
     <ListView
         android:id="@+id/w_list"

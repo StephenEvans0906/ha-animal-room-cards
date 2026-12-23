@@ -42,14 +42,15 @@ public class SiphonWidgetService extends RemoteViewsService {
 
         @Override public int getCount() { return rows.size(); }
 
-        static String icon(String kind) {
+        // single-colour line icons (not emoji: emoji look different on every phone brand)
+        static int icon(String kind) {
             switch (kind) {
-                case "wc": return "💧";
-                case "feed": return "🍽️";
-                case "gear": return "🔧";
-                case "dose": return "🧪";
-                case "test": return "📊";
-                default: return "✅";
+                case "wc": return R.drawable.ic_w_wc;
+                case "feed": return R.drawable.ic_w_feed;
+                case "gear": return R.drawable.ic_w_gear;
+                case "dose": return R.drawable.ic_w_dose;
+                case "test": return R.drawable.ic_w_test;
+                default: return R.drawable.ic_w_task;
             }
         }
 
@@ -73,7 +74,7 @@ public class SiphonWidgetService extends RemoteViewsService {
             boolean arm = pro && !done && !open && key.equals(armed) && System.currentTimeMillis() - armedAt <= SiphonWidget.ARM_MS;
             String title = r.optString("title", r.optString("text")), sub = r.optString("sub", "");
             int late = r.optInt("late", 0);
-            v.setTextViewText(R.id.r_icon, icon(r.optString("kind")));
+            v.setImageViewResource(R.id.r_icon, icon(r.optString("kind")));
             v.setTextViewText(R.id.r_title, title);
             v.setTextColor(R.id.r_title, done ? 0xFF7F9AA1 : 0xFFFFFFFF);
             if (done) { v.setTextViewText(R.id.r_sub, "Logged · Tap To Undo"); v.setTextColor(R.id.r_sub, 0xFF5FD39B); }
@@ -82,6 +83,7 @@ public class SiphonWidgetService extends RemoteViewsService {
             boolean showLate = late > 0 && !done && !arm;
             v.setTextViewText(R.id.r_late, "· " + late + "d Overdue");
             v.setViewVisibility(R.id.r_late, showLate ? android.view.View.VISIBLE : android.view.View.GONE);
+            v.setTextColor(R.id.r_late, late >= 7 ? 0xFFFF8A7A : 0xFFF2B14C); // a week or more late: soft red
             // the round check: an empty ring, amber once armed, green with a tick once logged; a test row shows ›
             v.setViewVisibility(R.id.r_check, pro ? android.view.View.VISIBLE : android.view.View.GONE);
             if (open) { v.setInt(R.id.r_check, "setBackgroundResource", 0); v.setTextViewText(R.id.r_check, "›"); v.setTextColor(R.id.r_check, 0xFF6FD3C5); }

@@ -126,7 +126,7 @@ public class SiphonWidget extends AppWidgetProvider {
         boolean list = false;
         String today = day(0);
         if (j == null) {
-            msgIcon = "💧"; msgTitle = "Siphon"; body = "Open Siphon To See What\u2019s Due";
+            msgIcon = "↻"; msgTitle = "Siphon"; body = "Open Siphon To See What\u2019s Due";
         } else if (!j.optString("until", "").isEmpty() && j.optString("until", "").compareTo(today) < 0) {
             msgIcon = "↻"; msgTitle = "Out Of Date"; body = "Open Siphon To Update";
         } else if (!today.equals(j.optString("rowsFor", ""))) {
@@ -143,7 +143,8 @@ public class SiphonWidget extends AppWidgetProvider {
             if (rows.isEmpty()) { msgTitle = "All Caught Up"; body = "Nothing Due Today"; }
             else {
                 list = true;
-                count = left == 0 ? "All Done" : left + " Due";
+                int done = rows.size() - left;
+                count = left == 0 ? "All Done ✓" : left + " Due" + (done > 0 ? " · " + done + " Done" : "");
                 if (!pro) foot = "Tick These Off With Siphon Pro";
             }
             if (foot.isEmpty()) {
@@ -152,8 +153,18 @@ public class SiphonWidget extends AppWidgetProvider {
                 if (t > 0) foot = "Tomorrow · " + t + " Due";
             }
         }
-        v.setTextViewText(R.id.w_count, count);
-        v.setViewVisibility(R.id.w_count, count.isEmpty() ? View.GONE : View.VISIBLE);
+        // the date, then the count in teal: "Wed, Dec 23 · 2 Due · 1 Done"
+        String date = new SimpleDateFormat("EEE, MMM d", Locale.getDefault()).format(Calendar.getInstance().getTime());
+        android.text.SpannableStringBuilder sub = new android.text.SpannableStringBuilder(date);
+        sub.setSpan(new android.text.style.ForegroundColorSpan(0xFF93AEB5), 0, date.length(), 0);
+        if (!count.isEmpty()) {
+            sub.append(" · ");
+            int at = sub.length();
+            sub.append(count);
+            sub.setSpan(new android.text.style.ForegroundColorSpan(0xFF6FD3C5), at, sub.length(), 0);
+        }
+        v.setTextViewText(R.id.w_count, sub);
+        v.setViewVisibility(R.id.w_count, View.VISIBLE);
         v.setViewVisibility(R.id.w_list, list ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.w_msg, list ? View.GONE : View.VISIBLE);
         v.setTextViewText(R.id.w_msgicon, msgIcon);
