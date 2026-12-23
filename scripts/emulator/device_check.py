@@ -296,21 +296,23 @@ def nav_tab(name, timeout=30):
 def open_card(name, timeout=30):
     """Taps a tank's card on the Tanks screen (Redesign B), scrolling the list until the card is clear of the top bar and
     the bottom bar (a card low on the list sits under the bottom bar, where a tap would hit a tab)."""
-    end, h = time.time() + timeout, screen_h()
+    end, h, seen = time.time() + timeout, screen_h(), []
     while time.time() < end:
         nodes = screen() or []
         hits = [n for t, n in nodes if t.startswith(name)]
-        ok = [n for n in hits if 0.15 * h < n.center()[1] < 0.8 * h]
+        ok = [n for n in hits if 0.12 * h < n.center()[1] < 0.86 * h and n.box()[3] - n.box()[1] > 20]
         if ok:
             tap(ok[0])
             time.sleep(1)
             return True
+        seen.append([n.box() for n in hits][:2])
         y = min((n.center()[1] for n in hits), default=None)
-        if y is not None and y < 0.15 * h:
-            sh(f"input swipe 540 {int(0.35 * h)} 540 {int(0.65 * h)} 400")  # it's above: scroll back up
+        if y is not None and y < 0.12 * h:
+            sh(f"input swipe 540 {int(0.35 * h)} 540 {int(0.6 * h)} 600")  # it's above: scroll back up
         else:
-            sh(f"input swipe 540 {int(0.7 * h)} 540 {int(0.35 * h)} 400")
-        time.sleep(0.8)
+            sh(f"input swipe 540 {int(0.65 * h)} 540 {int(0.4 * h)} 600")
+        time.sleep(1)
+    notes.append(f"open_card({name}): not tappable, bounds seen {seen[-3:]} (screen height {h})")
     return False
 
 
