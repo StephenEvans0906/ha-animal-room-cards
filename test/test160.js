@@ -33,7 +33,7 @@ function J(x) { return JSON.stringify(x); }
 assert.ok(appText.includes("Welcome To ${esc((this._config && this._config.title)") && /title: "Siphon"/.test(read("app/www/app.js")), "\"Welcome To Siphon\" changed");
 for (const s of ["summary: `Added ${nm}`", "`✅ ${res.summary}", "✅ Logged: ", "Water Change", "✅ Imported ${plural(c.tanks, \"tank\")}, ${plural(c.log, \"log entry\", \"log entries\")}", "✅ Logged From Widget: ", "Replace Everything", "🐟 Open Siphon"])
   assert.ok(appText.includes(s), "the app no longer says: " + s);
-for (const s of ["Tap Again To Log", "Logged · Tap To Undo", "android:text=\"Today\"", "· \" + late + \"d Overdue"])
+for (const s of ["Tap Again To Log", "Logged · Tap To Undo", "android:text=\"Today\"", "· \" + late + \"d Late"])
   assert.ok(widgetText.includes(s), "the widget no longer says: " + s);
 assert.ok(/data-wc="\$\{p\}"[^>]*>💧 \$\{p\}% WC/.test(read("cards/animal-room-cards.js")), "the quick 💧 30% WC button changed");
 assert.ok(/id="firsttank"[^>]*>[^<]*Use The Full Tank Form/.test(read("cards/animal-room-cards.js")), "Use The Full Tank Form changed"); // (the app's guided welcome, test300)
