@@ -1595,9 +1595,8 @@
     if (!$("tips").classList.contains("hidden")) { closeTips(); return true; }
     if (!$("prosheet").classList.contains("hidden")) { proSheetClose(); return true; }
     if (card && !$("cardview").classList.contains("hidden")) {
-      // the app layout: its overflow menu and the Log sheet sit over everything in the card; the onboarding tour ends first
+      // the app layout: its overflow menu and the Log sheet sit over everything in the card
       if (card._appBack && card._appBack(1)) return true;
-      if (APPL && card._state && card._state.coach != null && card._onbTourEnd) { card._onbTourEnd(false); card._render(); return true; }
       const st = card._state || {}, mb = st.modal === "money" && st.moneySheet && card.shadowRoot && card.shadowRoot.getElementById("mperbtn");
       if (mb) { mb.click(); return true; }
       if (card._pv) { card._phClose(); return true; } // the full-screen photo viewer first

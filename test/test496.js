@@ -15,8 +15,9 @@ const CSV = path.join(__dirname, "fixtures", "import", "google-sheets-export.csv
     const h = await start({ width: 360, height: 640 });
     const { page } = h;
     await page.addStyleTag({ content: `html{-webkit-text-size-adjust:${Z}%;text-size-adjust:${Z}%}` }); await h.wait(500);
-    if (backFirst) { await h.R("#importbtn").click(); await h.wait(300); await page.click("#back"); await h.wait(300); }
-    if (fromWelcome) await h.R("#importbtn").click(); else await page.click("#dataopen");
+    // (Redesign B: Phone Data is More; Import From A Spreadsheet is one of its screens; the bottom bar goes back to the tanks)
+    if (backFirst) { await h.R("#importbtn").click(); await h.wait(300); await page.click("#nav_tanks"); await h.wait(300); }
+    if (fromWelcome) await h.R("#importbtn").click(); else { await page.click("#nav_more"); await h.wait(300); await page.click('#morehome [data-more="import"]'); }
     await h.wait(400);
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     assert.ok(wide <= 1, `${Z}%: Phone Data is ${wide}px wider than the screen`);

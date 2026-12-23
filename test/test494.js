@@ -5,7 +5,7 @@ const assert = require("assert");
 const { boot, tick, read } = require("./onb-boot");
 (async () => {
   const app = read("app/www/app.js");
-  const i1 = app.indexOf("card._onbBack && card._onbBack()"), i2 = app.indexOf('for (const id of ["lecancel", "edcancel", "mvcancel", "plhistclose", "close"])');
+  const i1 = app.indexOf("card._onbBack && card._onbBack()"), i2 = app.indexOf('for (const id of ["lecancel", "edcancel", "mvcancel", "plhistclose"])'); // (Redesign B: ✕ is tapped after the tank page's tab step)
   assert.ok(i1 > 0 && i2 > i1, "goBack asks the card first, before its Cancel / ✕ buttons");
   const e = await boot({}, { tipsSeen: false });
   const c = e.card(), s = c._state;
