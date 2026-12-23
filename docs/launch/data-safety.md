@@ -36,7 +36,7 @@ billing system) collects needn't be declared.
 | Import From A Spreadsheet Or App | Reads a CSV / TSV / xlsx file the user picks (`<input type=file id=sheetfile>`) and parses it on the phone; nothing is sent | No | `app/www/importer.js` (no network calls), `app/www/index.html:265` |
 | Species guide (289 species) | Nothing. The data is bundled in the app (`species-data.js`) and matched on the phone | No | `app/www/species-data.js`, `app/www/species.js` (no network calls) |
 | Guided first tank, sample tank | Nothing. On the phone; the sample tank is kept out of Cloud Backup and the widgets | No | `cards/animal-room-cards.js` `_welcomeHtml`, `drivebackup.js` |
-| Calculators (water change, dosing, medication, volume, units) | Nothing. Worked out on the phone (`cards/calculators.js`, no network calls) | No |
+| Calculators (water change, dosing, medication, volume, units) | Nothing. Worked out on the phone | No | `cards/calculators.js` (no network calls) |
 | Restore / Import a backup | Reads a file the user picks (`<input type=file accept=application/json>`); nothing is sent | No | `app/www/index.html:151`, `app.js:448-470` |
 | Weekly automatic backup | Written to the app's own storage (`auto-backup.json`); leaves only if the user taps Share | No | `app.js:1396-1440` |
 | Phone Reminders (Pro), with Log It / In 2 Hours / Tomorrow / Open on each notification | Nothing. Notifications are scheduled on the phone by `AlarmManager` (exact only if Android already allows it; Siphon doesn't ask for the exact-alarm permission) and the buttons write to the app's own storage | No | `SiphonReminders.java:114-150`, `ReminderReceiver`, `ReminderBootReceiver` in `AndroidManifest.xml`; `app.js` |
