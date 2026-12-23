@@ -127,7 +127,7 @@
     if (card) return true;
     if (!local || !window.customElements || !customElements.get("fish-room-card")) return false;
     card = document.createElement("fish-room-card");
-    card.setConfig({ type: "custom:fish-room-card", ask: false, title: "Siphon", pro_gate: true, free_tanks: FREE_TANKS, samples: true, restore: true, units_pref: true, guided: true, widget_tip: true });
+    card.setConfig({ type: "custom:fish-room-card", ask: false, title: "Siphon", pro_gate: true, free_tanks: FREE_TANKS, samples: true, restore: true, units_pref: true, guided: true, widget_tip: true, import: !!$("sheetcard") });
     fitToast();
     $("cardhost").appendChild(card);
     card.hass = local.hass;
@@ -241,6 +241,13 @@
   $("back").addEventListener("click", () => show("card"));
   // the welcome screen's "Moving From Another Phone?" opens Backup & Phone Data, where a backup is restored
   document.addEventListener("siphon-restore", () => $("dataopen").click());
+  // the welcome screen's "Import From A Spreadsheet" (onboarding): Phone Data, at Import From Spreadsheet Or App
+  document.addEventListener("siphon-import", () => {
+    $("dataopen").click();
+    const box = $("sheetcard"); if (!box) return;
+    try { box.scrollIntoView({ block: "start" }); } catch (e) {}
+    try { box.querySelector("label[for=sheetfile]").focus({ preventScroll: true }); } catch (e) {}
+  });
 
   // the card's messages ("hass-notification" events), with its Undo button
   let toastTimer = null;

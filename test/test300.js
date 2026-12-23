@@ -11,6 +11,11 @@ const { boot, tick, titleCaseBad } = require("./onb-boot");
   assert.ok(/Welcome To Siphon/.test(e.root().textContent));
   assert.deepStrictEqual(titleCaseBad(e.root()), [], "welcome Title Case");
   assert.ok(!R("trysamples"), "the old three sample tanks are not offered");
+  // moving phones: Restore, and Import From A Spreadsheet (the spreadsheet import's card in Phone Data)
+  assert.ok(R("importbtn") && /Import From A Spreadsheet/.test(R("importbtn").textContent), "import link");
+  R("importbtn").click(); await tick(100);
+  assert.ok(!e.$("dataview").classList.contains("hidden") && e.$("sheetcard"), "opens Phone Data at the import");
+  e.$("back").click(); await tick(100);
   // full path: Planted, 20 gal, every week
   R("guidestart").click(); await tick();
   assert.ok(R("gd_name") && /Step 1 Of 3/.test(e.root().getElementById("ov").textContent));
