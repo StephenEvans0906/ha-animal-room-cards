@@ -33122,8 +33122,8 @@ class KidLightsCard extends HTMLElement {
       (c.chores ? `<section data-chores hidden></section>` : "") +
       `<div class="status" role="status"></div>` +
       `<div class="scenes">${scenes}</div>` +
-      `<section><h2>Pick A Color</h2><div class="sws">${colors}</div></section>` +
       `<section><h2>Brightness<span class="pct"></span></h2><input type="range" min="1" max="100" step="1" data-bri aria-label="Brightness"></section>` +
+      `<section><h2>Pick A Color</h2><div class="sws">${colors}</div></section>` +
       `</div></div>`;
     this._page = this.shadowRoot.querySelector(".page");
     this._status = this.shadowRoot.querySelector(".status");
