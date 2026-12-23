@@ -4,4 +4,6 @@
     <string name="title_activity_main">Siphon</string>
     <string name="package_name">app.siphon.tanks</string>
     <string name="custom_url_scheme">app.siphon.tanks</string>
+    <string name="widget_name">Siphon: Due Today</string>
+    <string name="widget_desc">What's due today across your tanks. Tap to open Siphon.</string>
 </resources>

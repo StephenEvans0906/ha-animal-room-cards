@@ -634,7 +634,24 @@
     });
     return remChain;
   }
-  function remLater() { if (!LN) return; clearTimeout(remTimer); remTimer = setTimeout(() => remApply(false), 2000); }
+  // ---- Home screen widget: widget/widget.json is what SiphonWidget.java shows (the same 14 days as the phone reminders,
+  // so it stays right across midnight with the app closed); Siphon Free shows the first thing due today, Pro all of it.
+  // Written a moment after each change, a Pro change and each resume; the native side is then asked to redraw. ----
+  let widgetTimer = null;
+  async function widgetWrite() {
+    if (!native || !P.Filesystem || !startCard() || !card.dueSchedule) return false;
+    const days = card.dueSchedule(14).map((d) => ({ date: d.date, named: Array.isArray(d.named) && d.named.length ? d.named.slice() : [d.text] }));
+    const t = new Date(); t.setDate(t.getDate() + 13);
+    const until = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+    try {
+      await P.Filesystem.writeFile({ path: "widget/widget.json", directory: "DATA", encoding: "utf8", recursive: true, data: JSON.stringify({ made: Date.now(), pro: !!window.SiphonPro.active, until, days }) });
+      if (P.SiphonWidget && P.SiphonWidget.refresh) await P.SiphonWidget.refresh();
+      return true;
+    } catch (e) { return false; } // the widget keeps its last list; nothing the person did failed
+  }
+  function widgetLater() { if (!native) return; clearTimeout(widgetTimer); widgetTimer = setTimeout(() => { widgetWrite(); }, 1500); }
+  window.SiphonWidgetWrite = widgetWrite; // (tests)
+  function remLater() { try { widgetLater(); } catch (e) {} if (!LN) return; clearTimeout(remTimer); remTimer = setTimeout(() => remApply(false), 2000); }
   if (LN) {
     remShow();
     $("remtoggle").addEventListener("click", async () => {
