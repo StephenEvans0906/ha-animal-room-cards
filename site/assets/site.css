@@ -253,3 +253,9 @@ details.faq > div strong, details.faq > div b { color: var(--text); }
 .share-pics img { width: 100%; border-radius: 16px; box-shadow: var(--shadow); border: 1px solid var(--line); }
 @media (max-width: 860px) { .share-wrap { grid-template-columns: 1fr; gap: 24px; } }
 #share { border-top: 1px solid var(--line); }
+
+/* Tank Journal: pages side by side, the text on the right */
+.journal-pics { grid-template-columns: 1fr 1fr; }
+.journal-pics img { background: #fff; }
+#journal { border-top: 1px solid var(--line); }
+@media (max-width: 860px) { .journal-wrap .share-text { order: -1; } }

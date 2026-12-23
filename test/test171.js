@@ -2,7 +2,7 @@
 // - site/app/index.html (Home Assistant reads it during sign-in: client_id page) is published byte for byte, with both
 //   redirect_uri links, and the site build doesn't touch it.
 // - site/privacy.html keeps every line of the policy word for word (test/fixtures/privacy-policy-items.txt: the 9 points
-//   from before the website redesign, plus the Cloud Backup point and three small amendments so no line is untrue with Cloud Backup on, Dec 23) and the
+//   from before the website redesign, plus the Cloud Backup point and three small amendments so no line is untrue with Cloud Backup on, and the Report A Problem point, Dec 23) and the
 //   contact address. A wording change to the policy must update the fixture on purpose.
 const assert = require("assert");
 const fs = require("fs");
@@ -37,7 +37,7 @@ assert.strictEqual(HAAuth.PAGES_CLIENT_ID.replace(/\/$/, "") + "/", "https://ste
   // ---- privacy policy ----
   const priv = read("site/privacy.html");
   const items = read("test/fixtures/privacy-policy-items.txt").trim().split("\n");
-  assert.strictEqual(items.length, 10, "fixture has the 10 policy points");
+  assert.strictEqual(items.length, 11, "fixture has the 11 policy points");
   const doc = new JSDOM(priv).window.document;
   const lis = [...doc.querySelectorAll("main li")].map((li) => li.innerHTML.trim());
   assert.deepStrictEqual(lis, items, "privacy policy points are unchanged, in order");
@@ -46,6 +46,7 @@ assert.strictEqual(HAAuth.PAGES_CLIENT_ID.replace(/\/$/, "") + "/", "https://ste
   const text = doc.querySelector("main").textContent;
   assert.ok(/Cloud Backup[^.]*file picker/.test(text) && /no servers and we never see them/.test(text), "privacy page explains Cloud Backup");
   assert.ok(/No accounts with us, no ads, no analytics, no tracking/.test(text), "no-tracking promise kept");
+  assert.ok(/Report A Problem[^.]*log of errors on your phone/.test(text) && /never sent by itself/.test(text), "privacy page explains Report A Problem");
   assert.strictEqual(doc.querySelector("title").textContent, "Siphon: Privacy", "privacy page title unchanged");
   assert.strictEqual(doc.querySelector("main h1").textContent, "Siphon: Privacy");
   // the app's Privacy Policy button and the store listing use this address
