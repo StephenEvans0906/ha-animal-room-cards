@@ -322,7 +322,10 @@ async function run() {
   r.getElementById("mentrydel").click(); await tick();
   assert.ok(/Tap Again/.test(txt(r.getElementById("mentrydel"))), "delete asks for a second tap");
   r.getElementById("mentrydel").click(); await tick();
-  assert.deepStrictEqual(lastSvc(), { domain: "todo", service: "remove_item", data: { entity_id: "todo.reptile_log", item: "rl1" } });
+  // (since Reptile R10 a delete also leaves a marker in todo.reptile_deleted, as Fish's do)
+  const rsv = svcCalls.slice(-2);
+  assert.deepStrictEqual(rsv[0], { domain: "todo", service: "remove_item", data: { entity_id: "todo.reptile_log", item: "rl1" } });
+  assert.ok(rsv[1].service === "add_item" && rsv[1].data.entity_id === "todo.reptile_deleted" && JSON.parse(rsv[1].data.description).list === "log", "reptile delete leaves a marker");
   assert.ok(lastToast().startsWith("🗑️ Deleted:"));
   r.getElementById("close").click(); await tick();
 
