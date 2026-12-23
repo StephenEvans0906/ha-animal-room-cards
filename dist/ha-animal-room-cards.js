@@ -32330,7 +32330,7 @@ const x = 210 + (count > 1 ? (i / (count - 1) - 0.5) * 300 : 0), on = i < done, 
 out += (on ? `<g class="beam" style="--d:${i * -1.7}s;transform-origin:${x}px 4px"><path d="M${x - 5} 8L${170} 184H${250}L${x + 5} 8Z" fill="${col[i]}" opacity=".42"/></g>` : "") +
 `<g transform="translate(${x} 0) rotate(${turn})"><path d="M-9 -4H9L7 12H-7Z" fill="#17101f"/><ellipse cy="12" rx="7" ry="3" fill="${on ? col[i] : "#4b4356"}"/></g>`;
 }
-if (n && done >= n) out += `<g class="glit">${Array.from({ length: 22 }, (_, i) => `<rect x="${(i * 67) % 414}" y="-8" width="5" height="8" rx="1" fill="${col[i % 6]}" style="--d:${-((i * 37) % 60) / 10}s"/>`).join("")}</g>`;
+if (n && done >= n) out += `<g class="glit">${Array.from({ length: 22 }, (_, i) => `<rect x="${(i * 67) % 414}" y="-8" width="5" height="8" rx="1" fill="${col[i % 6]}" style="--d:${-((i * i * 17 + i * 5) % 59) / 10}s"/>`).join("")}</g>`;
 return out;
 },
 };
