@@ -70,6 +70,9 @@
   #prosheet .shead button { width: 48px; margin: 0; background: transparent; border-color: transparent; font-size: 20px; }
   #prosheet ul { margin: 10px 0 4px; padding-left: 20px; }
   #prosheet li { margin: 4px 0; }
+  #proshot { margin: 12px 0 4px; text-align: center; }
+  #proshot img { display: block; width: 62%; max-width: 260px; aspect-ratio: 612 / 792; margin: 0 auto; border-radius: 6px; background: #fff; filter: blur(5px); box-shadow: 0 4px 16px rgba(0,0,0,.4); }
+  #proshot figcaption { margin-top: 10px; }
   #proprice { font-size: 18px; font-weight: 700; margin-top: 10px; }
   /* Quick Tips: a short first-run tour (app only), shown once; Backup & Phone Data → Show Quick Tips opens it again */
   #tips { position: fixed; inset: 0; z-index: 1001; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
@@ -98,8 +101,8 @@
   .seg button[aria-pressed=true] { background: var(--accent); color: #062124; font-weight: 600; }
   .toast button { width: auto; min-height: 40px; margin: 0 0 0 auto; padding: 0 14px; background: transparent; border-color: var(--accent); color: var(--accent); }
   /* Automatic Backup (folder / Google Drive, Siphon Pro): a status box whose left edge says how it's going */
-  #fbk .fbk-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-  #fbk .fbk-head h2 { margin: 0; flex: 1; }
+  #fbk .fbk-head, #jncard .fbk-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  #fbk .fbk-head h2, #jncard .fbk-head h2 { margin: 0; flex: 1; }
   .pill { display: inline-block; font-size: 12px; font-weight: 700; line-height: 1.6; color: #062124; background: var(--accent); border-radius: 999px; padding: 0 9px; vertical-align: 1px; white-space: nowrap; }
   .fbk-box { display: flex; gap: 12px; align-items: flex-start; background: #0e2026; border: 1px solid var(--line); border-left: 4px solid #4f7580; border-radius: 12px; padding: 11px 12px; }
   .fbk-box[data-level=ok] { border-left-color: var(--accent); }
@@ -289,6 +292,11 @@
     <button id="propreview" class="hidden">Preview Free Version</button>
   </section>
 
+  <section class="card" id="jncard">
+    <div class="fbk-head"><h2>Tank Journal</h2><span class="pill">⭐ Pro</span></div>
+    <div class="muted">A printable PDF of every tank for a year or any dates: photos, livestock, water, maintenance and money.</div>
+    <button id="jnopen">📖 Make A Tank Journal</button>
+  </section>
   <section class="card hidden" id="remcard">
     <h2>Phone Reminders</h2>
     <div class="muted">A notification when a water change, feeding, test, dose or gear clean is due, or a supply runs low, with Log It and Snooze on each task. It never needs the internet.</div>
@@ -347,6 +355,7 @@
 <div id="prosheet" class="hidden"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="protitle">
   <div class="shead"><h2 id="protitle" tabindex="-1">⭐ Siphon Pro</h2><button id="proclose" aria-label="Close">✕</button></div>
   <div class="muted">One payment, yours to keep. No subscription, no account.</div>
+  <figure id="proshot" class="hidden"><img id="proshotimg" alt="Tank Journal Page 1, Blurred"><figcaption class="muted small" id="proshotcap"></figcaption></figure>
   <ul id="profeats">
     <li>Unlimited tanks (Siphon Free covers 3 active tanks)</li>
     <li>Past years in Money: Last Year, All Time and every earlier month</li>
@@ -354,6 +363,7 @@
     <li>Log tasks right from your home screen widget</li>
     <li>Water insights: how fast nitrate builds and how often to change water to stay under your target</li>
     <li>Cloud Backup: every night and after changes, to Google Drive or a folder you choose, so a lost phone doesn't mean lost records</li>
+    <li>Tank Journal: a printable PDF record of a tank or all of them, with photos, livestock, water charts and money</li>
     <li>Bring back tanks archived past the free limit, and import big backups without archiving</li>
   </ul>
   <div id="proprice" role="status"></div>
@@ -382,6 +392,7 @@ window.SIPHON_FEEDBACK_EMAIL = "siphon.app.help@gmail.com"; // Send Feedback on 
 <script src="card/shared.js"></script>
 <script src="card/share-card.js"></script>
 <script src="card/calculators.js"></script>
+<script src="card/journal.js"></script>
 <script src="card/animal-room-cards.js"></script>
 <script src="store.js"></script>
 <script src="fishlogic.js"></script>

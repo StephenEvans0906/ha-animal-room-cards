@@ -17,6 +17,7 @@ import java.io.OutputStream;
 /**
  * Share Tank's "Save To Photos" (window.Capacitor.Plugins.SiphonPhotos): puts a PNG in Pictures/Siphon through
  * MediaStore, so it shows in the gallery. Android 10+ needs no permission for this; older phones are told to use Share.
+ * With mime "application/pdf" (the Tank Journal's "Save PDF") it puts the file in Downloads/Siphon instead.
  */
 @CapacitorPlugin(name = "SiphonPhotos")
 public class SiphonPhotosPlugin extends Plugin {
@@ -24,12 +25,13 @@ public class SiphonPhotosPlugin extends Plugin {
     public void save(PluginCall call) {
         String data = call.getString("data");
         String name = call.getString("name", "siphon-tank.png");
+        boolean pdf = "application/pdf".equals(call.getString("mime", "image/png"));
         if (data == null || data.isEmpty()) {
             call.reject("The Image Came Out Empty");
             return;
         }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-            call.reject("Saving To Photos Needs Android 10 Or Newer. Use Share Instead");
+            call.reject(pdf ? "Saving Files Needs Android 10 Or Newer. Use Share Instead" : "Saving To Photos Needs Android 10 Or Newer. Use Share Instead");
             return;
         }
         Uri uri = null;
@@ -37,25 +39,26 @@ public class SiphonPhotosPlugin extends Plugin {
         try {
             byte[] bytes = Base64.decode(data, Base64.DEFAULT);
             ContentValues v = new ContentValues();
-            v.put(MediaStore.Images.Media.DISPLAY_NAME, name);
-            v.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
-            v.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Siphon");
-            v.put(MediaStore.Images.Media.IS_PENDING, 1);
-            uri = resolver.insert(MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), v);
-            if (uri == null) throw new Exception("Photos Didn't Take The File");
+            v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+            v.put(MediaStore.MediaColumns.MIME_TYPE, pdf ? "application/pdf" : "image/png");
+            if (pdf) v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Siphon");
+            else v.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Siphon");
+            v.put(MediaStore.MediaColumns.IS_PENDING, 1);
+            uri = resolver.insert(pdf ? MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY) : MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), v);
+            if (uri == null) throw new Exception(pdf ? "Downloads Didn't Take The File" : "Photos Didn't Take The File");
             try (OutputStream out = resolver.openOutputStream(uri)) {
-                if (out == null) throw new Exception("Photos Didn't Take The File");
+                if (out == null) throw new Exception(pdf ? "Downloads Didn't Take The File" : "Photos Didn't Take The File");
                 out.write(bytes);
             }
             ContentValues done = new ContentValues();
-            done.put(MediaStore.Images.Media.IS_PENDING, 0);
+            done.put(MediaStore.MediaColumns.IS_PENDING, 0);
             resolver.update(uri, done, null, null);
             call.resolve(new JSObject().put("uri", uri.toString()));
         } catch (Exception e) {
             if (uri != null) {
                 try { resolver.delete(uri, null, null); } catch (Exception ignored) { }
             }
-            call.reject(e.getMessage() != null ? e.getMessage() : "Couldn't Save The Image");
+            call.reject(e.getMessage() != null ? e.getMessage() : pdf ? "Couldn't Save The PDF" : "Couldn't Save The Image");
         }
     }
 }

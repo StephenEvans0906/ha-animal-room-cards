@@ -1607,6 +1607,12 @@ class FishRoomCard extends RoomCardBase {
   // ✕ on Edit Tank or Edit Entry goes back to the popup it was opened from (tank or Money) (a note typed there stays, and is still guarded)
   _closeTo() {
     const s = this._state;
+    // Tank Journal goes back to what opened it (its tank, or Money)
+    if (s.modal === "journal" && s.jn && s.jn.back) {
+      const b = s.jn.back; s.jn = null; this._jnBusy = false;
+      if (b === "money") s.modal = "money"; else { s.modal = null; s.open = this._model().tanks.some((x) => x.uid === b) ? b : null; }
+      this._render(); return true;
+    }
     // Calculators opened from a tank's popup go back to it
     if (s.modal === "calc" && s.calc && s.calc.from) {
       const back = s.calc.from, form = s.calc.back; s.calc.from = null; s.calc.back = null; s.modal = null; s.open = this._model().tanks.some((x) => x.uid === back) ? back : null;
@@ -2861,6 +2867,195 @@ class FishRoomCard extends RoomCardBase {
       }
     } catch (e) { done(`⚠️ Couldn't ${verb}: ${e.message || e}`); }
   }
+  // ---- Tank Journal (Siphon Pro; test410-419): a printable PDF record of one tank or every tank for a period. The pages are
+  // made by cards/journal.js (window.ARC.journal); this block hands it the data (_jnData), draws the popup (s.modal "journal",
+  // s.jn = {scope: tank uid | "all", back: tank uid | "money" | null, pg}), keeps the choices per device (localStorage
+  // fishroom/pref.journal) and shares / saves (app: window.ARC.sharePdf) or opens / downloads the PDF (a browser).
+  // Siphon Free: the 📖 button opens the Pro sheet with a blurred preview of page 1 (siphon-pro event, detail.preview).
+  _jnOn() { return !!(window.ARC && window.ARC.journal); }
+  _jnPref() { try { const v = JSON.parse(window.localStorage.getItem("fishroom/pref.journal") || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? { ...v, ...(this._jnPrefMem || {}) } : { ...(this._jnPrefMem || {}) }; } catch (e) { return { ...(this._jnPrefMem || {}) }; } }
+  _jnSetPref(patch) {
+    const next = { ...this._jnPref(), ...patch };
+    try { window.localStorage.setItem("fishroom/pref.journal", JSON.stringify(next)); this._jnPrefMem = null; } catch (e) { this._jnPrefMem = next; }
+  }
+  _jnOpts() {
+    const J = window.ARC.journal, p = this._jnPref();
+    const period = J.PERIODS.some(([k]) => k === p.period) ? p.period : "year";
+    const show = { ...J.DEFAULT_SHOW }; if (p.show && typeof p.show === "object") Object.keys(show).forEach((k) => { if (typeof p.show[k] === "boolean") show[k] = p.show[k]; });
+    const ok = (d) => realDate(d) && d >= "1900-01-01" && d <= "2100-12-31";
+    return { period, from: ok(p.from) ? p.from : "", to: ok(p.to) ? p.to : "", show, keptBy: typeof p.keptBy === "string" ? p.keptBy.slice(0, 60) : "" };
+  }
+  // the tanks a journal covers: one, or every tank that isn't archived
+  _jnTanks(scope) { return this._model().tanks.filter((t) => !t.broken && t.id != null && t.id !== "" && (scope === "all" ? !t.archived : t.uid === scope)); }
+  _jnScopeName(scope) { const t = scope !== "all" && this._model().tanks.find((x) => x.uid === scope); return t ? t.name : "All Tanks"; }
+  // what goes in: plain facts from the model (no water verdicts), photos read from this device (_jnLoad)
+  _jnData(scope) {
+    const m = this._model(), SC = window.ARC.shareCard, byId = m.tanksById || {}, ph = this._jnPh || {};
+    const tanks = this._jnTanks(scope).map((t) => {
+      const sd = this._shareData(t, []);
+      const sf = SC ? SC.facts(sd, { size: true, style: true, age: false, stock: false, plants: false, gear: false }) : { sub: [], kicker: [] };
+      const vol = sd.volume != null && sd.volume > 0 ? sd.volume : sd.calcVol != null && sd.calcVol > 0 ? sd.calcVol : null;
+      const params = wpOf(t).map((p) => ({ k: p.k, name: wpName(p), unit: p.k === "temp" ? (TU === "C" ? "°C" : "°F") : wpUnit(p), lo: p.lo, hi: p.hi }));
+      return {
+        id: t.id, name: t.name, group: t.group || "", style: (sf.kicker || []).join(" "), size: (sf.sub || []).join(" · "), volGal: vol ? (sd.volumeUnit === "L" ? vol / 3.78541 : vol) : null,
+        started: realDate(t.started) ? t.started : "", archived: !!t.archived,
+        livestock: (t.livestock || []).map((x) => ({ name: x.name, count: x.count, care: x.species && this.speciesInfo ? this.speciesInfo(x.species) : null })),
+        params,
+        logs: (t.logs || []).map((l) => { const d = l._d || {}; return d.moveTank != null && byId[d.moveTank] ? { ...d, moveTankName: byId[d.moveTank].name } : d; }),
+        photos: (ph[t.uid] && ph[t.uid].photos) || [], rowPhotos: (ph[t.uid] && ph[t.uid].rows) || [],
+      };
+    });
+    const mo = m.money || {};
+    const money = [...(mo.moneySpends || []).map((e) => ({ kind: "spend", e })), ...(mo.moneySales || []).map((e) => ({ kind: "sale", e }))]
+      .map(({ kind, e }) => ({ kind, date: e.date, price: e.price, cat: e.cat, what: e.what, tankId: e.item && e.item._d ? e.item._d.tankId : null }));
+    const o = this._jnOpts();
+    return { today: todayStr(), tu: TU, keptBy: o.keptBy, tanks, money, knownTankIds: m.tanks.map((t) => t.id).filter((x) => x != null && x !== "") };
+  }
+  // the photos of the journal's tanks (and their livestock rows), read once per opening; PNG / WebP made JPEG for the PDF
+  // (coverOnly: just each tank's newest photo, for the Free preview of page 1)
+  _jnLoad(scope, coverOnly) {
+    const P = window.ARC.photos;
+    if (!P || !P.available()) return Promise.resolve();
+    const key = coverOnly ? scope + "|cover" : scope;
+    if (this._jnPhFor === key && this._jnPhP) return this._jnPhP;
+    this._jnPhFor = key; this._jnPh = {};
+    const mine = (this._jnPhP = (async () => {
+      for (const t of this._jnTanks(scope)) {
+        const got = { photos: [], rows: [] };
+        try { for (const p of (await P.list(P.tankKey(t.id))).slice(0, coverOnly ? 1 : 12)) { const d = await this._jnJpeg(p.data); if (d) got.photos.push({ data: d, at: p.at }); } } catch (e) { /* none */ }
+        for (const x of coverOnly ? [] : t.livestock || []) {
+          try { for (const p of await P.list(P.rowKey(t.id, this._phRid(t, x)))) { const d = await this._jnJpeg(p.data); if (d) got.rows.push({ name: x.name, data: d, at: p.at }); } } catch (e) { /* none */ }
+        }
+        if (this._jnPhP !== mine) return;
+        this._jnPh[t.uid] = got;
+      }
+      this._jnMemo = null;
+      if (this._state.modal === "journal") this._render();
+    })());
+    return mine;
+  }
+  async _jnJpeg(data) {
+    if (/^data:image\/jpe?g;base64,/.test(data || "")) return data;
+    try {
+      const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = data; });
+      const cv = document.createElement("canvas"); cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+      const x = cv.getContext && cv.getContext("2d"); if (!x || !cv.width) return null;
+      x.fillStyle = "#fff"; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(im, 0, 0);
+      const out = cv.toDataURL("image/jpeg", 0.9); return /^data:image\/jpeg;base64,/.test(out) ? out : null;
+    } catch (e) { return null; }
+  }
+  // the pages for the popup's current choices (made again only when something changed)
+  _jnDoc(scope) {
+    const o = this._jnOpts(), k = JSON.stringify([scope, o, this._modelBuilds, TU, Object.keys(this._jnPh || {}).length, todayStr()]);
+    if (this._jnMemo && this._jnMemo.k === k && this._jnMemo.model === this._model()) return this._jnMemo.doc;
+    const doc = window.ARC.journal.build(this._jnData(scope), { ...o, scope: scope === "all" ? "all" : "tank" });
+    this._jnMemo = { k, doc, model: this._model() };
+    return doc;
+  }
+  // 📖 Tank Journal (tank popup, Money, the app's Phone Data): Pro opens the popup; Free sees the Pro sheet with page 1 blurred
+  async _jnOpen(scope, back) {
+    const s = this._state;
+    if (!this._jnOn()) return;
+    if (scope !== "all" && !this._model().tanks.some((t) => t.uid === scope)) scope = "all";
+    if (!this._jnTanks(scope).length) { this._refuse("No Tanks To Put In A Journal"); return; }
+    if ((s.editing || s.editLog) && !this._backdropClose("x")) return; // (an edit with unsaved typing asks first)
+    if (!this._pro()) {
+      let preview = "";
+      try { this._jnPhFor = null; this._jnPhP = null; this._jnMemo = null; await this._jnLoad(scope, true); preview = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(window.ARC.journal.svg(this._jnDoc(scope), 0)); } catch (e) { preview = ""; }
+      this.dispatchEvent(new CustomEvent("siphon-pro", { detail: { why: "journal", preview, title: `Tank Journal: ${this._jnScopeName(scope)}` }, bubbles: true, composed: true }));
+      return;
+    }
+    Object.assign(s, { modal: "journal", jn: { scope, back: back || null, pg: 0 }, open: null, editing: null, editLog: null, confirmDel: null, sharing: null });
+    this._jnMemo = null; this._jnPhFor = null; this._jnPhP = null;
+    this._render();
+    this._jnLoad(scope);
+  }
+  _jnHtml() {
+    const s = this._state, J = window.ARC.journal, jn = s.jn, o = this._jnOpts(), busy = !!this._jnBusy;
+    let doc = null, err = "";
+    try { doc = this._jnDoc(jn.scope); } catch (e) { err = e.message || String(e); }
+    const n = doc ? doc.pages.length : 0, pg = Math.max(0, Math.min(jn.pg || 0, n - 1));
+    const app = !!(window.ARC && window.ARC.sharePdf);
+    const chip = (attr, k, label, on) => `<button type="button" class="segb shchip ${on ? "on" : ""}" ${attr}="${esc(k)}" aria-pressed="${on}">${esc(label)}</button>`;
+    const tanks = this._model().tanks.filter((t) => !t.broken && t.id != null && t.id !== "" && !t.archived);
+    const cur = jn.scope !== "all" && !tanks.some((t) => t.uid === jn.scope) ? this._model().tanks.find((t) => t.uid === jn.scope) : null; // an archived tank opened from its popup
+    const btns = app
+      ? `<button class="primary" id="jngo" data-how="share" ${busy || !doc ? "disabled" : ""}>📤 Share PDF</button><button class="primary alt" id="jnsave" data-how="save" ${busy || !doc ? "disabled" : ""}>💾 Save PDF</button>`
+      : `<button class="primary" id="jnprint" data-how="print" ${busy || !doc ? "disabled" : ""}>🖨️ Open Print View</button><button class="primary alt" id="jndl" data-how="download" ${busy || !doc ? "disabled" : ""}>⬇️ Download PDF</button>`;
+    const prev = doc ? J.svg(doc, pg, { label: `Page ${pg + 1} Of ${n}: ${doc.title}` }) : `<div class="muted">⚠️ Couldn't Lay Out The Pages: ${esc(err)}</div>`;
+    return `<div class="overlay" id="ov"><div class="modal small shmodal jnmodal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><style>${SHARE_CSS}${JN_CSS}</style>
+      <div class="mhead"><div class="mtitle" id="mtitle" tabindex="-1" role="heading" aria-level="2">Tank Journal</div><button class="x" id="close" aria-label="Close">✕</button></div>
+      <div class="msub">${esc(this._jnScopeName(jn.scope))}${doc ? ` · ${n} ${n === 1 ? "Page" : "Pages"} · US Letter` : ""}</div>
+      <div class="jnprev">${prev}</div>
+      ${n > 1 ? `<div class="jnpgs"><button type="button" class="link" id="jnprev" ${pg <= 0 ? "disabled" : ""} aria-label="Previous Page">‹ Prev</button><span class="small muted" aria-live="polite">Page ${pg + 1} Of ${n}</span><button type="button" class="link" id="jnnext" ${pg >= n - 1 ? "disabled" : ""} aria-label="Next Page">Next ›</button></div>` : ""}
+      <div class="row2 shacts">${btns}</div>
+      <label class="shlab jnfield">Tank<select id="jntank"><option value="all" ${jn.scope === "all" ? "selected" : ""}>All Tanks</option>${(cur ? [cur] : []).concat(tanks).map((t) => `<option value="${esc(t.uid)}" ${t.uid === jn.scope ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select></label>
+      <div class="shlab" id="jnl_period">Period</div>
+      <div class="shchips" role="group" aria-labelledby="jnl_period">${J.PERIODS.map(([k, l]) => chip("data-jnper", k, l, o.period === k)).join("")}</div>
+      ${o.period === "custom" ? `<div class="jndates"><label>From<input type="date" id="jnfrom" value="${esc(o.from)}" max="${esc(todayStr())}"></label><label>To<input type="date" id="jnto" value="${esc(o.to)}"></label></div>${!(o.from && o.to) ? `<div class="small muted">Pick Both Dates (This Year Is Shown Until Then)</div>` : ""}` : ""}
+      <label class="shlab jnfield">Kept By (Optional)<input type="text" id="jnkept" maxlength="60" value="${esc(o.keptBy)}" placeholder="Your Name" autocomplete="name"></label>
+      <div class="shlab" id="jnl_show">Include</div>
+      <div class="shchips" role="group" aria-labelledby="jnl_show">${J.SECTIONS.map(([k, l]) => chip("data-jnshow", k, l, !!o.show[k])).join("")}</div>
+      <div class="small muted jnnote">Made on this phone; nothing is uploaded.</div>
+    </div></div>`;
+  }
+  _jnBind() {
+    const r = this.shadowRoot, s = this._state;
+    if (s.modal !== "journal" || !s.jn) return;
+    const redo = () => { this._render(); };
+    if (this._jnBusy) { r.querySelectorAll(".jnmodal button:not(#close), .jnmodal input, .jnmodal select").forEach((b) => { b.disabled = true; }); }
+    r.querySelectorAll("[data-jnper]").forEach((b) => b.addEventListener("click", () => { this._jnSetPref({ period: b.dataset.jnper }); s.jn.pg = 0; redo(); }));
+    r.querySelectorAll("[data-jnshow]").forEach((b) => b.addEventListener("click", () => { const o = this._jnOpts(), k = b.dataset.jnshow; this._jnSetPref({ show: { ...o.show, [k]: !o.show[k] } }); s.jn.pg = 0; redo(); }));
+    r.getElementById("jntank")?.addEventListener("change", (e) => { s.jn.scope = e.target.value; s.jn.pg = 0; this._jnPhFor = null; this._jnPhP = null; this._jnMemo = null; redo(); this._jnLoad(s.jn.scope); });
+    const dates = () => { const a = r.getElementById("jnfrom"), b = r.getElementById("jnto"); this._jnSetPref({ from: a && realDate(a.value) ? a.value : "", to: b && realDate(b.value) ? b.value : "" }); s.jn.pg = 0; redo(); };
+    r.getElementById("jnfrom")?.addEventListener("change", dates);
+    r.getElementById("jnto")?.addEventListener("change", dates);
+    r.getElementById("jnkept")?.addEventListener("change", (e) => { this._jnSetPref({ keptBy: String(e.target.value || "").trim().slice(0, 60) }); redo(); });
+    r.getElementById("jnprev")?.addEventListener("click", () => { s.jn.pg = Math.max(0, (s.jn.pg || 0) - 1); redo(); });
+    r.getElementById("jnnext")?.addEventListener("click", () => { s.jn.pg = (s.jn.pg || 0) + 1; redo(); });
+    ["jngo", "jnsave", "jnprint", "jndl"].forEach((id) => r.getElementById(id)?.addEventListener("click", (e) => this._jnGo(e.currentTarget.dataset.how)));
+  }
+  // the buttons that open it, wherever they are (tank popup, Money)
+  _jnWire(t) {
+    const r = this.shadowRoot;
+    r.getElementById("jnbtn")?.addEventListener("click", () => { if (t) this._jnOpen(t.uid, t.uid); });
+    r.getElementById("moneyjournal")?.addEventListener("click", () => this._jnOpen("all", "money"));
+    this._jnBind();
+  }
+  // makes the PDF and shares, saves, opens or downloads it; every way ends in a toast
+  async _jnGo(how) {
+    const s = this._state;
+    if (!this._pro()) { this._getPro("journal"); return; }
+    if (this._jnBusy) { this._toast("Just A Moment, Still Making The PDF"); return; }
+    this._jnBusy = true;
+    this.shadowRoot.querySelectorAll(".jnmodal .shacts button").forEach((b) => { b.disabled = true; });
+    const done = (msg) => { this._jnBusy = false; this._toast(msg); if (s.modal === "journal") this._render(); };
+    const scope = s.jn ? s.jn.scope : "all";
+    try { await this._jnLoad(scope); } catch (e) { /* made without photos */ }
+    let out;
+    try { const doc = this._jnDoc(scope), J = window.ARC.journal, bin = J.pdf(doc); out = { name: doc.file, title: doc.title, bin, pages: doc.pages.length }; }
+    catch (e) { done(`⚠️ Couldn't Make The PDF: ${e.message || e}`); return; }
+    const verb = { share: "Share", save: "Save", print: "Open", download: "Download" }[how] || "Share";
+    try {
+      if (how === "share" || how === "save") {
+        const b64 = window.ARC.journal.b64(out.bin);
+        const msg = await window.ARC.sharePdf({ name: out.name, base64: b64, title: out.title, mode: how });
+        done(msg === "Not Shared" ? "Not Shared" : `✅ ${msg || (how === "save" ? "Saved" : `Shared ${out.title}`)}`);
+        return;
+      }
+      const u8 = new Uint8Array(out.bin.length); for (let i = 0; i < out.bin.length; i++) u8[i] = out.bin.charCodeAt(i);
+      const url = URL.createObjectURL(new Blob([u8], { type: "application/pdf" }));
+      setTimeout(() => URL.revokeObjectURL(url), 120000);
+      if (how === "print") {
+        // the browser's own PDF view, where Print is one tap; a blocked pop-up downloads it instead
+        const w = window.open(url, "_blank");
+        if (w) { done(`✅ Opened ${out.title} (${out.pages} ${out.pages === 1 ? "Page" : "Pages"}): Print From There`); return; }
+      }
+      const a = document.createElement("a"); a.href = url; a.download = out.name; a.style.display = "none";
+      this.shadowRoot.appendChild(a); a.click(); a.remove();
+      done(how === "print" ? `✅ Pop-Up Blocked, So It Downloaded: ${out.name}` : `✅ Downloaded ${out.name}`);
+    } catch (e) { done(`⚠️ Couldn't ${verb} The PDF: ${e.message || e}`); }
+  }
   // ---- photos (kept on this device, see ARC.photos in shared.js) ----
   // Any `.phbtn[data-photo="<key>"]` button opens the picker for that key; any `[data-thumb="<key>"]` element is
   // filled with the newest photo for that key (tap it to open the viewer).
@@ -3519,11 +3714,18 @@ class FishRoomCard extends RoomCardBase {
         // nothing logged at all (onboarding): one line and the button that logs the first one
         emptyHtml: this._onbEmpty("Nothing logged yet. Purchases and sales you log add up here.", `<button class="primary alt small" id="moneyfirst">🧾 Log A Purchase</button>`),
         // Export: the period shown, as a spreadsheet (not when it has nothing, nor on the open orders, which span every period)
-        footHtml: s.moneyOrders || ![...money.moneySales, ...money.moneySpends, ...money.moneyUnpriced].some((e) => window.ARC.MONEY.inPer(e, this._moneyPerNow())) ? ""
-          : `<div style="text-align:right;margin-top:10px"><button class="link small" id="moneyexport">⬇️ Export ${esc(window.ARC.MONEY.label(this._moneyPerNow()))}</button></div>`,
+        // (and 📖 Tank Journal: every tank's record as a PDF; its own block, see _jnHtml)
+        footHtml: (() => {
+          const exp = s.moneyOrders || ![...money.moneySales, ...money.moneySpends, ...money.moneyUnpriced].some((e) => window.ARC.MONEY.inPer(e, this._moneyPerNow())) ? ""
+            : `<button class="link small" id="moneyexport">⬇️ Export ${esc(window.ARC.MONEY.label(this._moneyPerNow()))}</button>`;
+          const jn = !s.moneyOrders && this._jnOn() && tanks.some((x) => !x.broken && !x.archived) ? `<button class="link small" id="moneyjournal">📖 Tank Journal</button>` : "";
+          return exp || jn ? `<div class="mfootbtns" style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 16px;margin-top:10px">${jn}${exp}</div>` : "";
+        })(),
         // the main-page money setting lives in the app's settings (Backup & Phone Data); the dashboard has none, so it is behind ⚙ here
         settingsHtml: this._hass && this._hass.local ? "" : `<label class="yrpick">Money On The Main Page<select id="moneypref">${[["auto", "Auto (Big Once Something Is Sold)"], ["show", "Always Big"], ["small", "Always Small"]].map(([k, n]) => `<option value="${k}" ${k === this._moneyPref() ? "selected" : ""}>${n}</option>`).join("")}</select></label>`,
       });
+    } else if (s.modal === "journal" && s.jn && this._jnOn()) {
+      modal = this._jnHtml(); // Tank Journal (its own block, see _jnHtml)
     } else if (s.modal === "buy") {
       modal = this._purchaseModalHtml(buyCfg);
     } else if (s.modal === "sale") {
@@ -3688,7 +3890,7 @@ class FishRoomCard extends RoomCardBase {
         titleHtml: esc(t.name),
         subtitle: t.archived ? "Archived" : `${t.statusText.replace(/^WC\b/, "Water Change")}${t.nextWc && t.nextWc > todayStr() ? ` · Next ${prettyIn(t.nextWc, true)}` : ""}`,
         alerts,
-        quickHtml: (window.ARC.photos.available() || this._shareOn() ? `<div class="phrow">${window.ARC.photos.available() ? `${this._phThumb(window.ARC.photos.tankKey(t.id), "phbanner", t.name)}${this._phBtn(window.ARC.photos.tankKey(t.id), t.name, "📷 Add Photo")}` : ""}${this._shareOn() ? `<button class="phbtn shbtn" id="sharebtn">📸 Share Tank</button>` : ""}</div>` : "") + quickHtml,
+        quickHtml: (window.ARC.photos.available() || this._shareOn() || this._jnOn() ? `<div class="phrow">${window.ARC.photos.available() ? `${this._phThumb(window.ARC.photos.tankKey(t.id), "phbanner", t.name)}${this._phBtn(window.ARC.photos.tankKey(t.id), t.name, "📷 Add Photo")}` : ""}${this._shareOn() ? `<button class="phbtn shbtn" id="sharebtn">📸 Share Tank</button>` : ""}${this._jnOn() ? `<button class="phbtn shbtn" id="jnbtn">📖 Tank Journal</button>` : ""}</div>` : "") + quickHtml,
         statusHtml,
         blocksHtml,
         logFormHtml: t.archived ? `<div class="muted small">Archived: Unarchive To Log</div>` : logFormHtml,
@@ -3900,6 +4102,7 @@ class FishRoomCard extends RoomCardBase {
       rowsHost.addEventListener("click", (e) => this._plClick(e));
       rowsHost.addEventListener("input", (e) => this._plInput(e));
     }
+    this._jnWire(t); // 📖 Tank Journal (its own block, see _jnHtml)
     if (!t) return;
     // Tank Map: a plant's history, Restore, and checking the plants read from the old note (in Edit Tank)
     if (s.hiScroll) { s.hiScroll = false; const hi = r.querySelector(".hirow"); if (hi && hi.scrollIntoView) hi.scrollIntoView({ block: "center" }); } // an animal opened from Search
@@ -4492,6 +4695,19 @@ class FishRoomCard extends RoomCardBase {
 // ---- Reptile Room: warm terrarium (basalt, sand, amber) ----
 // ---- Fish Room: deep water (navy, teal, aqua) ----
 // the Share Tank popup (see _shareHtml): the preview, layout cards, colour swatches, toggle chips
+// Tank Journal popup (see _jnHtml): the page preview on a grey desk, page arrows, dates, Kept By
+const JN_CSS = `
+.jnprev { margin: 8px 0 6px; padding: 12px; border-radius: 12px; background: #5E6E73; text-align: center; }
+.jnprev svg { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto; box-shadow: 0 4px 18px rgba(0,0,0,.35); background: #fff; }
+.jnpgs { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0 0 6px; }
+.jnpgs .link { min-height: 40px; padding: 0 8px; }
+.jnpgs .link[disabled] { opacity: .4; }
+.jnfield { display: flex; flex-direction: column; gap: 6px; }
+.jnfield input, .jnfield select, .jndates input { font: inherit; }
+.jndates { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.jndates label { display: flex; flex-direction: column; gap: 4px; flex: 1 1 14ch; }
+.jnnote { margin-top: 12px; }
+`;
 const SHARE_CSS = `
 .shprev { margin: 8px 0 10px; text-align: center; }
 .shprev canvas { display: block; margin: 0 auto; max-width: 100%; height: auto; border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.35); background: #0F1E26; }

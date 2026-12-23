@@ -321,6 +321,22 @@
       catch (e) { if (/cancel/i.test(String((e && e.message) || e))) return "Not Shared"; throw e; }
       return `Shared ${title || file}`;
     };
+    // Tank Journal (the card's 📖 Tank Journal popup): the PDF goes to Android's share sheet, or into Downloads/Siphon
+    // through the SiphonPhotos plugin's save with a PDF type (SiphonPhotosPlugin.java, Android 10+). Resolves with what to say, or throws.
+    window.ARC.sharePdf = async ({ name, base64, title, mode }) => {
+      if (!base64 || !/^[A-Za-z0-9+/]+=*$/.test(base64)) throw new Error("The PDF Came Out Empty");
+      const file = /^[\w.-]+\.pdf$/.test(name || "") ? name : "siphon-journal.pdf";
+      if (mode === "save") {
+        const PH = cap.Plugins.SiphonPhotos;
+        if (!PH || !PH.save) throw new Error("This Version Can't Save Files. Use Share Instead");
+        await PH.save({ data: base64, name: file, mime: "application/pdf" });
+        return `Saved To Downloads (Siphon/${file})`;
+      }
+      const w = await cap.Plugins.Filesystem.writeFile({ path: `share/${file}`, data: base64, directory: "CACHE", recursive: true });
+      try { await cap.Plugins.Share.share({ title: title || file, files: [w.uri], dialogTitle: "Share Tank Journal" }); }
+      catch (e) { if (/cancel/i.test(String((e && e.message) || e))) return "Not Shared"; throw e; }
+      return `Shared ${title || file}`;
+    };
   }
 
   function say(text, kind = "ok") {
@@ -566,7 +582,21 @@
     setPro(buildInfo); toast({ message: previewFree() ? "✅ Showing The Free Version" : "✅ Pro Shown Again" });
   });
   // the card asks for Pro (Add Tank past the limit, past years in Money) and so do Phone Reminders: the Pro sheet opens
-  document.addEventListener("siphon-pro", () => proSheetOpen());
+  // (Tank Journal on Siphon Free sends a blurred preview of its page 1 to show at the top of the sheet)
+  document.addEventListener("siphon-pro", (e) => { proPreview(e && e.detail); proSheetOpen(); });
+  function proPreview(d) {
+    const box = $("proshot"); if (!box) return;
+    const ok = d && d.why === "journal" && typeof d.preview === "string" && /^data:image\/svg\+xml;charset=utf-8,/.test(d.preview);
+    box.classList.toggle("hidden", !ok);
+    $("proshotimg").src = ok ? d.preview : "";
+    $("proshotcap").textContent = ok ? `${String(d.title || "Tank Journal").slice(0, 80)}: Page 1 Preview` : "";
+  }
+  // Phone Data → Tank Journal: every tank's record as a PDF (the card's popup; Siphon Free sees the Pro sheet)
+  if ($("jnopen")) $("jnopen").addEventListener("click", () => {
+    if (!startCard() || !card._jnOpen) { say("⚠️ The Tank Journal Isn't Ready Yet. Try Again In A Moment.", "bad"); return; }
+    if (window.SiphonPro.active) show("card");
+    card._jnOpen("all", null);
+  });
   $("proget").addEventListener("click", () => proSheetOpen());
   $("proclose").addEventListener("click", () => proSheetClose());
   $("prosheet").addEventListener("click", (e) => { if (e.target === $("prosheet")) proSheetClose(); });
