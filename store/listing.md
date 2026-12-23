@@ -40,6 +40,7 @@ Photos, Plants And Care
 • Add photos to a tank, a livestock row or a plant, and see them in a viewer
 • A plant list and tank map, quarantine countdowns and treatment courses
 • Supplies with low-stock flags, and Search across tanks, livestock, plants and notes
+• Share Tank: a picture of your tank with its stock, plants and gear, ready to post (square, story or wide)
 
 Sales And Spending (Optional)
 • Purchases and sales by tank and category for this year (past years with Siphon Pro)
@@ -83,4 +84,4 @@ opt in with the link from Testing → Closed testing → Testers. Tester kit and
 ## Pending Features (Not In The Listing Yet)
 Other work in progress, to add to the description only once it is on `main` and in a Play build: spreadsheet and app
 import, onboarding with a sample tank (Try Sample Tanks is already in), actionable reminders (Pro), calculators, species
-info, a shareable tank card image. (Cloud Backup and the Next Up / Tank / Water Tests widgets shipped and are in.) Suggested lines are in `docs/launch/checklist.md` (section E).
+info. (Cloud Backup, the Next Up / Tank / Water Tests widgets and Share Tank shipped and are in.) Suggested lines are in `docs/launch/checklist.md` (section E).
