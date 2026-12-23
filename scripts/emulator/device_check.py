@@ -679,9 +679,18 @@ def layout_ok(where):
     SCREEN_H[0] = 0
     w, h = screen_wh()
     time.sleep(2.5)
-    nodes = screen() or []
-    tabs = [n for t, n in nodes if t in ("Tanks", "Money", "More") or t.startswith("Today")]
-    low = max((n.box()[3] for n in tabs), default=0)
+    end, low = time.time() + 12, 0  # (a new density restarts the page: the bar comes back once it has loaded)
+    while True:
+        nodes = screen() or []
+        tabs = [n for t, n in nodes if t in ("Tanks", "Money", "More") or t.startswith("Today")]
+        low = max((n.box()[3] for n in tabs), default=0)
+        if low > h * 0.9 or time.time() > end:
+            break
+        time.sleep(1)
+    if low <= h * 0.9:
+        bottom = sorted(((n.box()[3], t) for t, n in nodes if t), reverse=True)[:8]
+        log(f"     lowest on screen: {bottom}")
+        log(f"     body: {sh('dumpsys window | grep -E \"mCurrentFocus|mFocusedApp\"').strip()[:200]}")
     expect(low > h * 0.9, f"{where}: the bottom bar is at the bottom of the {w}x{h} screen", f"bar bottom {low} of {h}")
     filled = [n for t, n in nodes if t and n.box()[3] > n.box()[1] and h * 0.45 < n.center()[1] < h * 0.88]
     expect(len(filled) > 0, f"{where}: the page fills the screen down to the bar", f"{len(filled)} things between 45% and 88% down")
