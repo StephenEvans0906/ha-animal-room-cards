@@ -55,9 +55,9 @@ async function boot(lists, { now = "2026-12-21T12:00:00", pro = null, gate = fal
 const EQ = () => [
   { name: "FX6", kind: "canister", every: 60, last: "2026-11-30" },
   { name: "CO2", kind: "co2", every: 30, last: "2026-12-15" },
-  { name: "Drop checker", kind: "co2", every: 30, last: "2026-12-15" },
-  { name: "Root tabs", kind: "other", every: 90, last: "2026-09-01" },
-  { name: "UV sterilizer", kind: "other", every: 180, last: "2026-12-01" },
+  { name: "Drop Checker", kind: "co2", every: 30, last: "2026-12-15" },
+  { name: "Root Tabs", kind: "other", every: 90, last: "2026-09-01" },
+  { name: "UV Sterilizer", kind: "other", every: 180, last: "2026-12-01" },
   { name: "Heater", kind: "heater" },
 ];
 const tank = (eq) => rec("African River", { id: "af", name: "African River", group: "Fish", wcDays: 0, livestock: [], equipmentList: eq || EQ() });
@@ -73,13 +73,13 @@ const change = (h, el, v) => { el.value = v; el.dispatchEvent(new h.w.Event("cha
   {
     const h = await boot({ tanks: [tank()] });
     await open(h);
-    assert.deepStrictEqual(["FX6", "CO2", "Drop checker", "Root tabs", "UV sterilizer"].map((n) => btns(h, n)), [["✓ Cleaned"], ["✓ Checked", "✓ Refilled"], ["✓ Refilled"], ["✓ Replaced"], ["✓ Bulb Changed"]], "words from name and kind");
+    assert.deepStrictEqual(["FX6", "CO2", "Drop Checker", "Root Tabs", "UV Sterilizer"].map((n) => btns(h, n)), [["✓ Cleaned"], ["✓ Checked", "✓ Refilled"], ["✓ Refilled"], ["✓ Replaced"], ["✓ Bulb Changed"]], "words from name and kind");
     assert.deepStrictEqual(btns(h, "Heater"), ["✓ Checked"], "no schedule: still its button (test121), no Due line");
     assert.ok(/^Cleaned /.test(sq(gearRow(h, "FX6").lastElementChild.textContent)), "Cleaned 21 Days Ago");
-    assert.ok(/^Replaced /.test(sq(gearRow(h, "Root tabs").lastElementChild.textContent)));
+    assert.ok(/^Replaced /.test(sq(gearRow(h, "Root Tabs").lastElementChild.textContent)));
     assert.ok(/^Checked [^·]+$/.test(sq(gearRow(h, "CO2").lastElementChild.textContent).split("Due")[0].trim()), "CO2: its date as Checked until a Refill is logged");
     // Due wording: the piece's word
-    assert.ok(h.$("ov").textContent.includes("Root tabs Replacement Overdue"), sq(h.$("ov").textContent).slice(0, 900));
+    assert.ok(h.$("ov").textContent.includes("Root Tabs Replacement Overdue"), sq(h.$("ov").textContent).slice(0, 900));
     // ✓ Refilled on CO2: the entry has the word; the toast and Recent say it; both dates show
     gearRow(h, "CO2").querySelector('[data-gact="Refilled"]').click(); await tick(200);
     assert.strictEqual(h.last(), "✓ Refilled CO2");
@@ -97,10 +97,10 @@ const change = (h, el, v) => { el.value = v; el.dispatchEvent(new h.w.Event("cha
   }
   // an older entry without a word: shown with the piece's first word
   {
-    const old = rec("x", { id: "o1", type: "filter", date: "2026-12-10", tankId: "af", what: "Drop checker", sortKey: 1 });
+    const old = rec("x", { id: "o1", type: "filter", date: "2026-12-10", tankId: "af", what: "Drop Checker", sortKey: 1 });
     const h = await boot({ tanks: [tank()], log: [old] });
     await open(h);
-    assert.ok([...h.R.querySelectorAll("#ov .logline")].some((x) => /Refilled Drop checker/.test(x.textContent)));
+    assert.ok([...h.R.querySelectorAll("#ov .logline")].some((x) => /Refilled Drop Checker/.test(x.textContent)));
   }
   // Edit Tank: Button Says / Second Button, the Last label follows; saved only when changed
   {
@@ -108,7 +108,7 @@ const change = (h, el, v) => { el.value = v; el.dispatchEvent(new h.w.Event("cha
     await open(h); h.$("editbtn").click(); await tick();
     const co2 = editRow(h, "CO2");
     assert.deepStrictEqual([co2.querySelector(".r-act").value, co2.querySelector(".r-act2").value, sq(co2.querySelector(".rf-last .rfl").textContent)], ["Checked", "Refilled", "Last Checked"]);
-    assert.strictEqual(sq(editRow(h, "Drop checker").querySelector(".rf-last .rfl").textContent), "Last Refilled");
+    assert.strictEqual(sq(editRow(h, "Drop Checker").querySelector(".rf-last .rfl").textContent), "Last Refilled");
     assert.deepStrictEqual([...co2.querySelector(".r-act").options].map((o) => o.value), ["Cleaned", "Refilled", "Replaced", "Changed", "Bulb Changed", "Checked", "Serviced", "Done"]);
     h.$("edsave").click(); await tick(200);
     assert.strictEqual(h.last(), "No Changes", "defaults are not saved");
@@ -122,9 +122,9 @@ const change = (h, el, v) => { el.value = v; el.dispatchEvent(new h.w.Event("cha
     // a new row: the words follow its name and kind until picked by hand
     h.$("editbtn").click(); await tick();
     h.R.querySelector("[data-addrow='gear']").click(); const nr = h.R.querySelector("#rows_gear .erow:last-child");
-    change(h, nr.querySelector(".r-name"), "Second drop checker");
+    change(h, nr.querySelector(".r-name"), "Second Drop Checker");
     assert.strictEqual(nr.querySelector(".r-act").value, "Refilled");
-    change(h, nr.querySelector(".r-name"), "Twinstar light"); change(h, nr.querySelector(".r-kind"), "light");
+    change(h, nr.querySelector(".r-name"), "Twinstar Light"); change(h, nr.querySelector(".r-kind"), "light");
     assert.strictEqual(nr.querySelector(".r-act").value, "Cleaned");
     h.$("close").click(); await tick();
   }
@@ -132,11 +132,11 @@ const change = (h, el, v) => { el.value = v; el.dispatchEvent(new h.w.Event("cha
   {
     const h = await boot({ tanks: [tank()] });
     await open(h); h.$("editbtn").click(); await tick();
-    editRow(h, "Drop checker").querySelector(".r-last").value = "2026-12-20";
+    editRow(h, "Drop Checker").querySelector(".r-last").value = "2026-12-20";
     h.$("edsave").click(); await tick(250);
-    assert.strictEqual(h.last(), "✅ Saved African River · Logged: Drop checker Refilled (Dec 20)");
+    assert.strictEqual(h.last(), "✅ Saved African River · Logged: Drop Checker Refilled (Dec 20)");
     const e = logs(h).find((d) => d.type === "filter");
-    assert.deepStrictEqual([e.what, e.act, e.date], ["Drop checker", "Refilled", "2026-12-20"]);
+    assert.deepStrictEqual([e.what, e.act, e.date], ["Drop Checker", "Refilled", "2026-12-20"]);
   }
   assert.ok(/test114/.test(read("AGENTS.md")));
   console.log("test114 ok");

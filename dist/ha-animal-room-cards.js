@@ -6479,10 +6479,12 @@ class FishRoomCard extends RoomCardBase {
     fields.livestock = ls;
     const gear = [];
     for (const row of rows("gear")) {
-      const name = rv(row, "r-name"), kind = GEAR_KINDS.includes(rv(row, "r-kind")) ? rv(row, "r-kind") : "other", days = rv(row, "r-every");
+      const name = titleName(rv(row, "r-name")), kind = GEAR_KINDS.includes(rv(row, "r-kind")) ? rv(row, "r-kind") : "other", days = rv(row, "r-every");
       if (!name) { if (days) { this._refuse("An Equipment Row Has Days But No Name"); return; } continue; }
       if (gear.some((x) => x.name.toLowerCase() === name.toLowerCase())) { this._refuse(`"${name}" is in the equipment list twice. Give each a different name.`); return; }
       const dx = readNum(days, "days", `Days For ${name}`); if (bad(dx)) return;
+      // (names are saved capitalized, like livestock and plants: "fx4 canister" → "Fx4 Canister"; a capitals-only change is a
+      // rename too, so its Filter Clean entries follow)
       // a renamed row is still the same piece of equipment: it keeps its last-cleaned date
       const orig = (row.dataset.orig || "").toLowerCase();
       const prev = t ? (orig && t.gear.find((x) => x.name.toLowerCase() === orig)) || t.gear.find((x) => x.name.toLowerCase() === name.toLowerCase()) : null;

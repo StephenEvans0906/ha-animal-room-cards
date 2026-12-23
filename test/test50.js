@@ -272,7 +272,7 @@ const NOISE = /NaN|undefined|\[object Object\]|Infinity|Invalid Date/;
     // two gear rows with the same name ignoring case
     h.$("editbtn").click(); await tick(); h.R.querySelector("[data-addrow=gear]").click(); gearRows().pop().querySelector(".r-name").value = "fluval fx4";
     h.calls.length = 0; h.$("edsave").click(); await tick(60);
-    assert.strictEqual(h.last(), `⚠️ "fluval fx4" is in the equipment list twice. Give each a different name.`); assert.strictEqual(h.calls.length, 0);
+    assert.strictEqual(h.last(), `⚠️ "Fluval Fx4" is in the equipment list twice. Give each a different name.`); assert.strictEqual(h.calls.length, 0);
     gearRows().pop().querySelector("[data-rx]").click();
     // two livestock rows with the same name ignoring case
     h.R.querySelector("[data-addrow=ls]").click(); const lr = [...h.R.querySelectorAll("#rows_ls .erow")].pop(); lr.querySelector(".r-name").value = "neon tetra";

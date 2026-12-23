@@ -52,7 +52,7 @@ async function boot(lists, { now = "2026-12-21T12:00:00", pro = null, gate = fal
   return h;
 }
 
-const EQ = () => [{ name: "FX4", kind: "canister", every: 60, last: "2026-11-27" }, { name: "Sponge", kind: "sponge", every: 90 }, { name: "Inline chiller", kind: "chiller", every: 90, last: "2026-11-18" }];
+const EQ = () => [{ name: "FX4", kind: "canister", every: 60, last: "2026-11-27" }, { name: "Sponge", kind: "sponge", every: 90 }, { name: "Inline Chiller", kind: "chiller", every: 90, last: "2026-11-18" }];
 const tank = (eq) => rec("Axolotl", { id: "ax", name: "Axolotl", group: "Amphibian", wcDays: 0, livestock: [], equipmentList: eq || EQ() });
 const logs = (h) => h.st.lists.log.map((x) => P(x.description));
 const gear = (h) => Object.fromEntries((P(h.st.lists.tanks[0].description).equipmentList || []).map((g) => [g.name, g.last]));
@@ -80,7 +80,7 @@ const edit = async (h, set) => {
     const f = logs(h).filter((d) => d.type === "filter");
     assert.strictEqual(f.length, 1); assert.deepStrictEqual([f[0].what, f[0].date, f[0].tankId], ["FX4", "2026-12-20", "ax"]);
     assert.deepStrictEqual(f[0].fx.gear, { FX4: "2026-11-27" }, "only FX4, with the date it replaced");
-    assert.deepStrictEqual(gear(h), { FX4: "2026-12-20", Sponge: undefined, "Inline chiller": "2026-11-18" }, "the other pieces keep their dates");
+    assert.deepStrictEqual(gear(h), { FX4: "2026-12-20", Sponge: undefined, "Inline Chiller": "2026-11-18" }, "the other pieces keep their dates");
     // Status and Recent agree
     assert.ok(/Last Filter CleanSun, Dec 20 · FX4/.test(sq(h.R.querySelector("#ov").textContent)));
     assert.ok([...h.R.querySelectorAll("#ov .logline")].some((x) => /Cleaned FX4/.test(x.textContent)));
@@ -100,7 +100,7 @@ const edit = async (h, set) => {
   // a chiller (scheduled) is logged too; a piece with no schedule, a new piece: the date only
   {
     const h = await boot({ tanks: [tank()] });
-    await edit(h, { "Inline chiller": "2026-12-20" }); assert.strictEqual(h.last(), "✅ Saved Axolotl · Logged: Inline chiller Cleaned (Dec 20)"); assert.strictEqual(gear(h)["Inline chiller"], "2026-12-20");
+    await edit(h, { "Inline Chiller": "2026-12-20" }); assert.strictEqual(h.last(), "✅ Saved Axolotl · Logged: Inline Chiller Cleaned (Dec 20)"); assert.strictEqual(gear(h)["Inline Chiller"], "2026-12-20");
     assert.strictEqual(logs(h).filter((d) => d.type === "filter").length, 1); h.st.lists.log = []; await h.st.saveList("log");
   }
   {

@@ -105,6 +105,22 @@ const tankOf = (eq, more = {}) => rec("Planted", { id: "pl", name: "Planted", gr
     assert.strictEqual(piece(h, "Eheim Heater").last, "2026-11-30");
   }
 
+  // 2a. gear names are saved capitalized: an old lowercase name becomes Title Case on the next save, and its entries follow
+  {
+    const h = await boot({ tanks: [tankOf([{ name: "heater", kind: "heater", every: 30, last: "2026-11-30" }])] });
+    await open(h);
+    gearRow(h, "heater").querySelector("[data-gear]").click(); await tick(250);
+    h.$("editbtn").click(); await tick();
+    h.$("edsave").click(); await tick(300);
+    assert.ok(/^✅ Saved/.test(h.last()), h.last());
+    assert.ok(piece(h, "Heater"), "saved as Heater");
+    const e = logs(h).find((d) => d.type === "filter");
+    assert.deepStrictEqual([e.what, Object.keys(e.fx.gear)], ["Heater", ["Heater"]], "its entry follows the new capitals");
+    await reopen(h);
+    await delEntry(h, e.id);
+    assert.strictEqual(piece(h, "Heater").last, "2026-11-30", "deleting the entry still puts the date back");
+  }
+
   // 2b. a removed piece's old entries don't count as filter cleans
   {
     const old = rec("x", { id: "o1", type: "filter", date: "2026-12-20", tankId: "pl", what: "Old heater", ts: 5, sortKey: 5 });
