@@ -15,7 +15,7 @@ What it proves, in order (each line in the log is "ok" or "FAIL"; any FAIL fails
      logs it with a "Logged From Widget" toast, and the entry is in the app's saved log.
   Then: no crash, ANR or uncaught JavaScript error from Siphon in the Android log.
 
-The emulator's clock is set to Sun Dec 20 2026 09:58 (America/Chicago), the morning the made-up backup is dated for
+The emulator's clock is set to Sun Dec 20 2026 09:58 (in its own time zone), the morning the made-up backup is dated for
 (scripts/emulator/make-seed.js), so the widget shows the same day as the store screenshots.
 Output in DIR (default emulator-shots): numbered screenshots, raw/2-widget.png (for scripts/store-shots.js),
 logcat.txt, summary.md (also added to the GitHub job summary).
@@ -254,6 +254,24 @@ def toast_wait(sub, timeout=25):
     return None
 
 
+def field_text(prefix):
+    return next((n.get("text") or "" for _, n in screen() if n.get("class") == "android.widget.EditText" and (n.get("text") or "").startswith(prefix)), "")
+
+
+def type_into(want):
+    """Types into the focused text box. The page sometimes misses the last key of an `input text` burst, so what's in
+    the box is read back and the rest typed again (up to 3 times)."""
+    have = ""
+    for _ in range(3):
+        rest = want[len(have):] if want.startswith(have) else None
+        if rest is None or not rest:
+            break
+        sh("input text '" + rest.replace(" ", "%s").replace("'", "") + "'")
+        time.sleep(1.2)
+        have = field_text(want[:1])
+    return have
+
+
 def launch(pkg=None):
     sh(f"monkey -p {pkg or PKG} -c android.intent.category.LAUNCHER 1")
 
@@ -310,7 +328,7 @@ def setup():
     # the clock: the morning the made-up backup is dated for
     sh("settings put global auto_time 0; settings put global auto_time_zone 0")
     if rooted:
-        sh("setprop persist.sys.timezone America/Chicago; cmd alarm set-timezone America/Chicago 2>/dev/null")
+        # (the emulator's own time zone, UTC, is kept: the day and the clock are what matter)
         sh(f"date {CLOCK[0]}.00 >/dev/null; am broadcast -a android.intent.action.TIME_SET >/dev/null 2>&1")
     today = sh("date +%F").strip()
     if today != CLOCK[1]:
@@ -380,9 +398,7 @@ def new_user():
         return False
     tap(name)
     time.sleep(0.8)
-    sh("input text 'Living%sRoom%sTank'")
-    time.sleep(0.8)
-    typed = next((n.get("text") for _, n in screen() if n.get("class") == "android.widget.EditText" and "Living" in (n.get("text") or "")), "")
+    typed = type_into("Living Room Tank")
     expect(typed == "Living Room Tank", "typing into the name box", f"it holds \"{typed}\"")
     shot("new-tank-form")
     save = wait_for("Save", 10, exact=True)

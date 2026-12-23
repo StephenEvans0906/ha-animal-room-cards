@@ -54,6 +54,37 @@ follows. Code rules are in `AGENTS.md`; the release steps are in `CLAUDE.md`.
 - Helpers: `app/www/card/` only exists in the APK build; helpers copy `cards/shared.js` and `cards/animal-room-cards.js`
   into a scratch copy of `app/www/card/`.
 
+## What the emulator proves (every APK build; test rounds don't re-check these)
+`.github/workflows/emulator.yml` runs `scripts/emulator/device_check.py` on an Android 15 (API 35) Pixel 6 emulator after
+every `apk` build (and on pushes to `scripts/emulator/`). Its job summary lists every check; screenshots and the Android
+log are in the `emulator-shots` artifact. A red run means one of these broke on a real device:
+- **Update:** the previous build installs and opens; a tank saved in its storage is still there after the new build
+  installs over it.
+- **New user:** a fresh install opens on "Welcome To Siphon"; Add Your First Tank → type a name → Save shows
+  "✅ Added …"; the tank opens; 💧 30% WC shows "✅ Logged: … Water Change · 30%" and the entry is in the saved log; Back
+  closes the tank and the app stays open.
+- **Restore:** a backup in Downloads, picked in Android's own file picker from Phone Data → Import File, shows Backup
+  Found; Replace Everything imports it; On This Phone, the saved lists and the main screen all show its 5 tanks and 75
+  log entries, and the tank made before is gone.
+- **Widget (Siphon Pro, test build):** the real widget on a home screen (`scripts/emulator/widget-host`, a test-only
+  home app that binds it) draws its rows (not "Loading…") with a "N Due" header; no RemoteViews / widget error in the
+  log; the first tap on a water change row says "Tap Again To Log", the second "Logged · Tap To Undo"; opening Siphon
+  from the widget shows "✅ Logged From Widget: …", the saved log has exactly one new entry for that day, and the row
+  leaves the widget.
+- **Always:** no Siphon crash, ANR or uncaught JavaScript error in the Android log.
+The emulator's clock is Sun Dec 20 2026 ~10:00 (the day `scripts/emulator/seed-backup.json` is dated for). Not covered
+there: Google Play Billing, Home Assistant sign-in and sync, sharing, notifications, photos, a phone's own launcher
+(Pixel Launcher is switched off, see below), fold / rotation, other Android versions. test160 checks every app text the
+script waits for still exists, so a renamed button fails `npm test` first; test161 runs the restore and widget-row
+steps in the browser rig.
+- **Old flake, fixed (2026-12-23):** "a fresh install of the previous build opens" failed in 7 of ~40 runs: the Pixel
+  Launcher hit "isn't responding" on a cold boot and its dialog covered the app for the whole run. The test home screen
+  now replaces it before anything opens, the Pixel Launcher is switched off, and any other system "isn't responding"
+  dialog is answered (Wait) and noted (one about Siphon fails the run). Quick Tips is skipped wherever it shows.
+- Store screenshot 2 (the widget) is the real widget from the emulator, framed by `scripts/store-shots.js`
+  (`DEVICE_SHOTS=<emulator-shots folder> node scripts/store-shots.js 2`; CI does it in the `store-shot-widget`
+  artifact). Without a device shot, store-shots.js still draws its browser copy.
+
 ## How a round runs (cheap by default)
 1. **Helpers run on Sonnet** (Agent tool `model: "sonnet"`). The supervisor keeps the stronger model for checking
    reported data bugs and writing fixes. Haiku is fine for a plain wording/Title Case sweep.
