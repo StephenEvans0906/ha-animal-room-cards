@@ -51,7 +51,7 @@
   footer div + div { margin-top: 2px; }
   h1:focus { outline: none; } /* (focus moves to the page title for a screen reader when Phone Data opens) */
   footer button.link { width: auto; min-height: 44px; margin: 0 auto 4px; padding: 0 14px; background: transparent; border-color: transparent; color: var(--accent); font-weight: 500; font-size: 14px; }
-  #fbaddr { margin-top: 10px; }
+  #fbaddr { margin-top: 10px; overflow-wrap: anywhere; } /* (a long address wraps at big text sizes: it made the whole page scroll sideways) */
   #cardview { padding: env(safe-area-inset-top) 0 calc(16px + env(safe-area-inset-bottom)); }
   #cardhost { padding: 8px; max-width: 1100px; margin: 0 auto; }
   #syncline { width: auto; margin: 6px auto 0; padding: 0 14px; min-height: 40px; background: transparent; border-color: transparent; color: var(--muted); font-weight: 500; font-size: 14px; }

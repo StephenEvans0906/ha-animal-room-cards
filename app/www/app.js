@@ -8,6 +8,7 @@
 
   const store = new FishStore.Store(FishStore.defaultBackend(window));
   let pending = null;
+  let importFromWelcome = false; // (First Five Minutes: an import started on the welcome ends on the tanks it made; cleared once the tanks show)
 
   // ---- the Fish Room card, on a stand-in for Home Assistant ----
   let local = null, card = null;
@@ -142,6 +143,7 @@
   let dataFrom = null; // what opened Phone Data: focus goes back there when it closes (screen readers)
   function show(view) {
     const canCard = view === "card" && startCard();
+    if (canCard) importFromWelcome = false;
     const wasData = !$("dataview").classList.contains("hidden");
     if (canCard) dropPreview(); // a backup looked at earlier is not waiting behind the card
     if (!canCard && !wasData) dataFrom = document.activeElement;
@@ -247,7 +249,7 @@
   document.addEventListener("siphon-restore", () => $("dataopen").click());
   // the welcome screen's "Import From A Spreadsheet" (onboarding): Phone Data, at Import From Spreadsheet Or App
   document.addEventListener("siphon-import", () => {
-    $("dataopen").click();
+    $("dataopen").click(); importFromWelcome = true;
     const box = $("sheetcard"); if (!box) return;
     try { box.scrollIntoView({ block: "start" }); } catch (e) {}
     try { box.querySelector("label[for=sheetfile]").focus({ preventScroll: true }); } catch (e) {}
@@ -1455,6 +1457,7 @@
       const st = card._state || {}, mb = st.modal === "money" && st.moneySheet && card.shadowRoot && card.shadowRoot.getElementById("mperbtn");
       if (mb) { mb.click(); return true; }
       if (card._pv) { card._phClose(); return true; } // the full-screen photo viewer first
+      if (card._onbBack && card._onbBack()) return true; // First Five Minutes: a step back in the setup, the tour or its moment closed
       const R = card.shadowRoot;
       for (const id of ["lecancel", "edcancel", "mvcancel", "plhistclose", "close"]) {
         const b = R && R.getElementById(id);
@@ -2420,6 +2423,7 @@
     siClose();
     render();
     say(msg, "ok");
+    if (importFromWelcome && store.lists.tanks.length && startCard()) show("card"); // from the welcome: straight to the tanks it brought
     if (res.made.tanks) tipsAfterRestore({ tanks: res.made.tanks });
     toast({ message: msg, duration: 12000, action: { text: "Undo", action: () => siUndo(undo) } });
   }

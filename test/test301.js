@@ -24,11 +24,10 @@ async function setup(e) {
     assert.ok(e.R("coachring"), "a ring on the button");
     assert.ok(e.root().querySelector('#ov [data-wc="30"]'), "its button is there");
     assert.deepStrictEqual(titleCaseBad(bub), [], "tour Title Case");
-    // the real button still works under the tour: a water change is logged, the tour stays
+    // the real button still works under the tour: a water change is logged, and the tour moves on to its next stop
+    // (First Five Minutes, test490-499: the first stop done for real counts as seen)
     e.root().querySelector('#ov [data-wc="30"]').click(); await tick(400);
     assert.ok(e.recs("log").some((l) => l.d.type === "wc" && l.d.pct === 30), "logged");
-    assert.ok(e.R("coach") && /1 Of 3/.test(e.R("coach").textContent), "the tour stays on its step");
-    e.R("coachnext").click(); await tick();
     assert.ok(/2 Of 3/.test(e.R("coach").textContent) && /Log A Water Test/.test(e.R("coach").textContent));
     assert.ok(e.root().querySelector("#ov [data-test]"));
     e.R("coachnext").click(); await tick();

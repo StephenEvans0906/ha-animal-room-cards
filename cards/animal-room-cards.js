@@ -1197,7 +1197,12 @@ class FishRoomCard extends RoomCardBase {
     return { tanks, tanksById, logs, sales, spend, supplies, openOrders, money: { year: sum(year), byCat, soldByCat, spentYear: sum(spendYear), hasYearActivity, moneySales, moneySpends, moneyUnpriced } };
   }
   // one action per tap burst: a second tap while a save is running does nothing
-  async _logVia(service, data, busyKey, eid, toastSuffix, toastMsg) { if (busyKey && this._state.busy) return false; return super._logVia(service, data, busyKey, eid, toastSuffix, toastMsg); }
+  async _logVia(service, data, busyKey, eid, toastSuffix, toastMsg) {
+    if (busyKey && this._state.busy) return false;
+    const ok = await super._logVia(service, data, busyKey, eid, toastSuffix, toastMsg);
+    if (ok && service === "fish_log") this._onbLogged(data); // (onboarding: the tour's next stop, the first-entry moment)
+    return ok;
+  }
   // the counts of one tank's livestock rows, as the card has them now (name -> number or null)
   _rowNums(tid) {
     const it = tid != null && tid !== "" && this._items(F_TANKS).find((x) => String(parse(x.description).id) === String(tid));
@@ -3915,8 +3920,10 @@ class FishRoomCard extends RoomCardBase {
     }
 
     const generalSales = logs.filter((l) => !l._d.tankId).slice().reverse().slice(0, 6);
+    // onboarding: a brand-new app (nothing saved at all) shows only the welcome: no empty Purchase / Sale / Money / Supplies
+    const fresh = this._onbFresh(tanks, logs, supplies);
     this.shadowRoot.innerHTML = `<style>${STYLE}${this.THEME || ""}${this._styleExtra()}</style><ha-card>
-      ${this._headHtml({
+      ${fresh ? this._onbFreshHtml(body) : `${this._headHtml({
         titleHtml: `🐟 ${esc(this._lbl("title", (this._config && this._config.title) || "Fish Room"))}`,
         summary: dueTxt || (tanks.length ? "All Tanks Current" : "Welcome"),
         subDef: tanks.length ? `${liveN} Tank${liveN === 1 ? "" : "s"}${planned.length ? ` + ${planned.length} Planned` : ""}` : "No Tanks Yet",
@@ -3932,9 +3939,9 @@ class FishRoomCard extends RoomCardBase {
         ["general", generalSales.length ? `${this._sect("General Purchases & Sales", { major: true })}${this._logList(F_LOG, generalSales, { tanksById, hideTank: true, noEdit: s.modal === "money" || s.modal === "search" })}` : ""],
         ["archived", this._archivedHtml(archived.map((x) => ({ key: x.uid, name: x.name })))],
       ])}
-      <div style="text-align:right;margin-top:12px"><button class="link small" id="exportopen">⬇️ Export</button></div>
+      <div style="text-align:right;margin-top:12px"><button class="link small" id="exportopen">⬇️ Export</button></div>`}
       ${this._undoHtml()}
-    </ha-card>${modal}${this._coachHtml(t)}`;
+    </ha-card>${modal}${this._coachHtml(t)}${this._onbCelebHtml()}`;
     this._restore(snap);
     this._edPut(edKeep);
     this._bind(t, buyCfg, saleCfg, tanks, live);
@@ -5293,7 +5300,7 @@ const ONB_WC = [[7, "Every Week"], [14, "Every 2 Weeks"], [30, "Every Month"], [
 const ONB_STEPS = 3; // name, what lives in it, size and water changes (then the Ready screen)
 // the tour after the first tank: [selector of the real button (null: no button), title, text]
 const ONB_TOUR = [
-  ['[data-wc="30"]', "One-Tap Water Change", "On water change day, tap 💧 30% Water Change (or 10% / 50%). It's logged with Undo, and the next reminder counts from today."],
+  ['[data-wc="30"]', "One-Tap Water Change", "Changed water today? Tap 💧 30% Water Change now to log it (or 10% / 50%). Every entry has Undo, and the next reminder counts from today."],
   ["[data-test]", "Log A Water Test", "Tap 📊 Test and type what your test kit shows. Anything outside this tank's targets is flagged."],
   [null, "Add The Home Screen Widget", "Long-press an empty spot on your home screen, tap Widgets and drag Siphon out: it shows what's due today, at a glance."],
 ];
@@ -5365,6 +5372,38 @@ const ONB_CSS = `
 .coachbub .coachtext { line-height: 1.4; }
 .coachbub .onbnav { margin-top: 10px; }
 @media (prefers-reduced-motion: reduce) { .coachring { transition: none; } }
+.head.onbfresh { margin-bottom: 10px; }
+.onbpickh { margin: 10px 0 2px; }
+.onbpicks { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+.onbpick { min-height: 40px; padding: 6px 12px; border-radius: 20px; border: 1px solid rgba(124,196,255,.28); background: rgba(124,196,255,.07); color: var(--t-ink); font: inherit; font-size: .92em; cursor: pointer; text-align: left; }
+.onbpick span { color: var(--t-accent); font-weight: 700; }
+.onbls { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 6px; }
+.onblsr { display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 12px; border-radius: 12px; border: 1px solid var(--t-accent); background: rgba(63,200,192,.1); }
+.onblsn { flex: 1 1 auto; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.onblsr .onbcnt { flex: 0 0 auto; width: 7.5em; max-width: 42%; margin: 0; text-align: center; }
+.onblsx { flex: 0 0 auto; min-width: 40px; min-height: 40px; border: 0; background: transparent; color: var(--t-soft); font: inherit; cursor: pointer; border-radius: 10px; }
+.onbdone { position: relative; }
+.onbdone .onbkick { font-size: .85em; font-weight: 600; color: var(--t-accent); letter-spacing: .02em; margin-bottom: 2px; }
+.onbcele { position: absolute; left: 0; right: 0; top: 0; height: 130px; pointer-events: none; overflow: hidden; }
+.onbcele i { position: absolute; bottom: 10px; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid rgba(124,196,255,.75); background: rgba(124,196,255,.12); opacity: 0; animation: onbbub 1.7s ease-out forwards; }
+.onbcele i:nth-child(1) { left: 22%; animation-delay: .05s; } .onbcele i:nth-child(2) { left: 31%; width: 6px; height: 6px; animation-delay: .35s; }
+.onbcele i:nth-child(3) { left: 40%; width: 12px; height: 12px; animation-delay: .15s; } .onbcele i:nth-child(4) { left: 47%; width: 7px; height: 7px; animation-delay: .5s; }
+.onbcele i:nth-child(5) { left: 56%; animation-delay: .25s; } .onbcele i:nth-child(6) { left: 63%; width: 11px; height: 11px; animation-delay: .6s; }
+.onbcele i:nth-child(7) { left: 71%; width: 6px; height: 6px; animation-delay: .1s; } .onbcele i:nth-child(8) { left: 78%; animation-delay: .4s; }
+@keyframes onbbub { 0% { transform: translateY(0) scale(.6); opacity: 0; } 15% { opacity: .95; } 100% { transform: translateY(-120px) scale(1.15); opacity: 0; } }
+.onbdone.first .onbcheck { animation: onbpop .55s cubic-bezier(.2, 1.5, .4, 1) both; box-shadow: 0 0 0 0 rgba(69,207,156,.35); }
+@keyframes onbpop { 0% { transform: scale(.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.coachbub { box-sizing: border-box; display: flex; flex-direction: column; }
+.coachbub .coachbody { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.coachbub .onbnav { flex: 0 0 auto; }
+.coachceleb { margin: -2px 0 8px; padding: 6px 10px; border-radius: 10px; background: rgba(69,207,156,.14); border: 1px solid rgba(69,207,156,.35); font-size: .9em; line-height: 1.35; animation: onbdrop .35s cubic-bezier(.2, 1.2, .4, 1) both; }
+.onbceleb { position: fixed; z-index: 1002; left: 12px; right: 12px; top: calc(14px + env(safe-area-inset-top, 0px)); max-width: 420px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; border: 1px solid rgba(69,207,156,.45); background: linear-gradient(135deg, #10343a, #0f2a36); color: var(--t-ink); font: inherit; text-align: left; cursor: pointer; box-shadow: 0 12px 30px rgba(0,0,0,.45); overflow: hidden; animation: onbdrop .35s cubic-bezier(.2, 1.2, .4, 1) both; }
+.onbcelei { font-size: 1.6em; line-height: 1; }
+.onbcelet { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.onbcelet span { font-size: .88em; color: var(--t-soft); }
+.onbceleb .onbcele { height: 100%; }
+@keyframes onbdrop { 0% { transform: translateY(-24px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .onbcele { display: none; } .onbdone.first .onbcheck, .onbceleb, .coachceleb { animation: none; } }
 `;
 Object.assign(FishRoomCard.prototype, {
   _onbOn() { return !!(this._config && this._config.guided); },
@@ -5411,13 +5450,15 @@ Object.assign(FishRoomCard.prototype, {
     if (g.done) {
       const d = g.done, k = onbKind(d.kind), pr = k && onbPreset(k[3]);
       const rows = [
-        ["Water Targets", d.sp && d.sp.length ? `From Your ${d.sp.length === 1 ? "Species" : `${d.sp.length} Species`}<br><span class="muted small">${esc(d.sp.slice(0, 3).join(", "))}${d.sp.length > 3 ? ` +${d.sp.length - 3}` : ""}</span>` : pr ? `${esc(pr[1])}<br><span class="muted small">${esc(onbRange(k[3]))}</span>` : `<span class="muted">None (Add Them In ✏️ Edit)</span>`],
+        ["Water Targets", d.sp && d.sp.length && d.fish ? `From Your ${d.sp.length === 1 ? "Species" : `${d.sp.length} Species`}` : d.sp && d.sp.length ? `From Your ${d.sp.length === 1 ? "Species" : `${d.sp.length} Species`}<br><span class="muted small">${esc(d.sp.slice(0, 3).join(", "))}${d.sp.length > 3 ? ` +${d.sp.length - 3}` : ""}</span>` : pr ? `${esc(pr[1])}<br><span class="muted small">${esc(onbRange(k[3]))}</span>` : `<span class="muted">None (Add Them In ✏️ Edit)</span>`],
         ["Water Changes", d.wc ? `Every ${d.wc} Days` : `<span class="muted">No Reminders</span>`],
         ["Size", d.size ? esc(d.size) : `<span class="muted">Not Set</span>`],
       ];
-      body = `<div class="onbdone"><div class="onbcheck" aria-hidden="true">✓</div><div class="onbq">${esc(d.name)} Is Ready</div><div class="muted small">Next, a quick look at the buttons you'll use most.</div>
+      if (d.fish && d.fish.length) rows.unshift(["Livestock", `${esc(d.fish.slice(0, 3).join(", "))}${d.fish.length > 3 ? ` +${d.fish.length - 3}` : ""}`]);
+      const tour = !this._onbTourSeen();
+      body = `<div class="onbdone${d.first ? " first" : ""}">${d.first ? `<div class="onbcele" aria-hidden="true">${"<i></i>".repeat(8)}</div>` : ""}<div class="onbcheck" aria-hidden="true">✓</div>${d.first ? `<div class="onbkick">🎉 Your First Tank</div>` : ""}<div class="onbq">${esc(d.name)} Is Ready</div><div class="muted small">${tour ? "Next, a quick look at the buttons you'll use most." : "Open it to log your first water change or test."}</div>
         <div class="onbsum">${rows.map(([a, b]) => `<div class="kv"><span>${a}</span><span>${b}</span></div>`).join("")}</div>
-        <div class="onbnav"><button class="primary wide" id="gddone">Show Me Around</button><button class="primary alt wide" id="gdanother">➕ Add Another Tank</button><button class="link" id="gdfinish">Done</button></div></div>`;
+        <div class="onbnav">${tour ? `<button class="primary wide" id="gddone">Show Me Around</button><button class="primary alt wide" id="gdanother">➕ Add Another Tank</button><button class="link" id="gdfinish">Done</button>` : `<button class="primary wide" id="gdfinish">Open ${esc(d.name)}</button><button class="primary alt wide" id="gdanother">➕ Add Another Tank</button>`}</div></div>`;
     } else if (g.step === 0) {
       body = `<div class="onbq" id="gdq">What Do You Call This Tank?</div><div class="muted small onbhint">Any name works, and you can change it later. Left blank, Siphon names it for you.</div>
         <label>Tank Name<input id="gd_name" value="${esc(g.name)}" placeholder="e.g. Living Room Tank" maxlength="200" autocomplete="off" enterkeyhint="next"></label>${nav("Next", "Skip")}`;
@@ -5441,9 +5482,9 @@ Object.assign(FishRoomCard.prototype, {
     if (!this._gdSpOn()) return "";
     const g = this._state.gd, sp = (g.sp || []).map((id) => this.speciesInfo(id)).filter(Boolean);
     const sug = sp.length ? this.suggestTargets(sp.map((x) => x.id)) : null;
-    const picked = sp.length ? `<div class="onbtags">${sp.map((x) => `<button type="button" class="onbtag" data-gdspx="${esc(x.id)}" aria-label="Remove ${esc(x.n)}">${esc(x.n)} <span aria-hidden="true">✕</span></button>`).join("")}</div>${sug && sug.conflicts.length ? `<div class="small warnc">⚠️ ${esc(sug.conflicts[0])}</div>` : `<div class="muted small">Targets come from these species${g.kind ? ", the rest from the kind picked" : ""}.</div>`}` : "";
-    return `<div class="onbq" style="margin-top:14px">Your Fish &amp; Shrimp (Optional)</div><div class="muted small onbhint">Type a fish, shrimp or snail. Siphon suggests water that suits them all.</div>
-      <input id="gd_spq" placeholder="e.g. Neon Tetra" autocomplete="off" aria-label="Search Species" value="${esc(g.spq || "")}"><div id="gd_spres" class="onbspres">${this._gdSpRes(g.spq || "")}</div>${picked}`;
+    const picked = sp.length ? `${this._gdLsRows(sp)}${sug && sug.conflicts.length ? `<div class="small warnc">⚠️ ${esc(sug.conflicts[0])}</div>` : `<div class="muted small">Targets come from these species${g.kind ? ", the rest from the kind picked" : ""}.</div>`}` : "";
+    return `<div class="onbq" style="margin-top:14px">Your Fish &amp; Shrimp (Optional)</div><div class="muted small onbhint">Tap what you keep, or search. How Many is optional. Siphon suggests water that suits them all.</div>
+      ${picked}${this._gdPicksHtml()}<input id="gd_spq" placeholder="Search, e.g. Cherry Barb" autocomplete="off" enterkeyhint="search" aria-label="Search Species" value="${esc(g.spq || "")}"><div id="gd_spres" class="onbspres">${this._gdSpRes(g.spq || "")}</div>`;
   },
   _gdSpRes(q) {
     const g = this._state.gd; if (!String(q || "").trim()) return "";
@@ -5469,6 +5510,7 @@ Object.assign(FishRoomCard.prototype, {
     const n = r.getElementById("gd_name"); if (n) g.name = n.value;
     const v = r.getElementById("gd_vol"); if (v) g.vol = v.value.trim();
     const u = r.getElementById("gd_unit"); if (u) g.unit = VOL_UNITS.includes(u.value) ? u.value : "gal";
+    r.querySelectorAll("[data-gdcnt]").forEach((b) => { g.cnt = { ...(g.cnt || {}), [b.dataset.gdcnt]: b.value.trim() }; });
   },
   // the name to save: as typed, else from what lives in it and its size ("Planted 20"), else "My Tank"; never one that is taken
   _gdName() {
@@ -5492,6 +5534,10 @@ Object.assign(FishRoomCard.prototype, {
       if (!(x.v > 0)) { this._refuse("Tank Size Must Be More Than 0"); return; }
       vol = x.v;
     }
+    for (const id of g.sp || []) if (this._gdCount(id) === null) {
+      const x = this.speciesInfo && this.speciesInfo(id);
+      g.step = 1; this._render(); this._refuse(`How Many ${titleName(x ? x.n : id)}: Use a whole number up to ${ONB_COUNT_MAX}, or leave it blank`); return;
+    }
     const { name } = this._gdName();
     if (name.length > 200) { this._refuse("Tank Names Can Be Up To 200 Characters"); return; }
     if (this._items(F_TANKS).some((it) => nameKey(it.summary) === nameKey(name) || nameKey((parse(it.description) || {}).name) === nameKey(name))) {
@@ -5504,14 +5550,18 @@ Object.assign(FishRoomCard.prototype, {
     const spf = this._gdSpFields(k);
     if (spf) { fields.waterParams = spf.waterParams; fields.livestock = spf.livestock; if (!k) { fields.group = spf.group; fields.waterPreset = "custom"; } }
     const ch = this._diff({}, fields); ch.added = todayStr();
+    const first = !this._items(F_TANKS).some((it) => { const d = parse(it.description) || {}; return !d.sample && !d.sampleKit; }); // (the first-tank moment)
+    const counted = spf ? spf.livestock.map((x) => ({ name: x.name, n: this._gdCount(x.species) })).filter((x) => x.n > 0) : [];
     s.busy = "guide"; this._render();
     let res; try { res = await this._script("fish_tank_update", { tank: name, changes: ch, add: true }); } catch (e) { res = { ok: false, error: (e && e.message) || String(e) }; }
+    if (!res || !res.ok) { s.busy = null; this._render(); this._toast(`⚠️ Not Saved: ${(res && res.error) || "Unknown Error"}`); return; }
+    const lg = counted.length ? await this._gdLogCounts(res.id || name, counted) : { ok: 0, failed: [] };
     s.busy = null;
-    if (!res || !res.ok) { this._render(); this._toast(`⚠️ Not Saved: ${(res && res.error) || "Unknown Error"}`); return; }
-    g.done = { id: res.id || name, name, kind: g.kind, wc, size: fields.size || "", sp: spf ? spf.names : null };
-    this._onbTour = true; // the app holds its Quick Tips back: the tour comes next
+    const fish = spf ? spf.livestock.map((x) => { const n = this._gdCount(x.species); return n && !lg.failed.includes(`${x.name} × ${n}`) ? `${n} ${x.name}` : x.name; }) : null;
+    g.done = { id: res.id || name, name, kind: g.kind, wc, size: fields.size || "", sp: spf ? spf.names : null, fish, first };
+    this._onbTour = !this._onbTourSeen(); // the app holds its Quick Tips back: the tour comes next (once per phone)
     this._render();
-    this._toast(`✅ Saved ${name}`);
+    this._toast(lg.failed.length ? `⚠️ Saved ${name}, But Not Counted: ${lg.failed.join(", ")}. Log them as Added in the tank.` : `✅ Saved ${name}${lg.ok ? ` · ${lg.ok} Added ${lg.ok === 1 ? "Entry" : "Entries"}` : ""}`);
   },
   _gdStep(n) { const g = this._state.gd; this._gdRead(); g.step = Math.max(0, Math.min(ONB_STEPS - 1, n)); this._render(); this.shadowRoot.getElementById("gdq")?.focus?.(); },
   _onbBind(t) {
@@ -5529,6 +5579,7 @@ Object.assign(FishRoomCard.prototype, {
     r.getElementById("keepsample")?.addEventListener("click", () => { s.rmSample = 0; this._render(); });
     r.getElementById("moneyfirst")?.addEventListener("click", () => r.getElementById("moneybuy")?.click());
     r.getElementById("importbtn")?.addEventListener("click", () => this.dispatchEvent(new CustomEvent("siphon-import", { bubbles: true, composed: true })));
+    r.getElementById("celebrate")?.addEventListener("click", () => { s.celebrate = null; clearTimeout(this._celebTimer); this._render(); });
     if (s.modal === "guide" && s.gd) {
       const g = s.gd;
       r.getElementById("gd_name")?.addEventListener("input", (e) => { g.name = e.target.value; });
@@ -5547,8 +5598,18 @@ Object.assign(FishRoomCard.prototype, {
       }));
       r.querySelectorAll("[data-gdwc]").forEach((b) => b.addEventListener("click", () => { this._gdRead(); g.wc = +b.dataset.gdwc; this._render(); }));
       r.getElementById("gd_spq")?.addEventListener("input", (e) => { g.spq = e.target.value; const box = r.getElementById("gd_spres"); if (box) box.innerHTML = this._gdSpRes(g.spq); });
-      r.getElementById("gd_spres")?.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-gdsp]"); if (!b) return; g.sp = [...(g.sp || []), b.dataset.gdsp]; g.spq = ""; this._render(); this.shadowRoot.getElementById("gd_spq")?.focus?.(); });
-      r.querySelectorAll("[data-gdspx]").forEach((b) => b.addEventListener("click", () => { g.sp = (g.sp || []).filter((x) => x !== b.dataset.gdspx); this._render(); }));
+      r.getElementById("gd_spres")?.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-gdsp]"); if (!b) return; this._gdRead(); g.sp = [...(g.sp || []), b.dataset.gdsp]; g.spq = ""; this._render(); this.shadowRoot.querySelector(`[data-gdcnt="${String(b.dataset.gdsp).replace(/["\\]/g, "")}"]`)?.focus?.(); });
+      r.querySelectorAll("[data-gdspx]").forEach((b) => b.addEventListener("click", () => { this._gdRead(); g.sp = (g.sp || []).filter((x) => x !== b.dataset.gdspx); this._render(); }));
+      // Popular Picks: one tap adds it, and its How Many box takes the keyboard (number pad)
+      r.querySelectorAll("[data-gdpick]").forEach((b) => b.addEventListener("click", () => {
+        this._gdRead(); const id = b.dataset.gdpick; if ((g.sp || []).includes(id)) return;
+        g.sp = [...(g.sp || []), id]; this._render(); this.shadowRoot.querySelector(`[data-gdcnt="${String(id).replace(/["\\]/g, "")}"]`)?.focus?.();
+      }));
+      r.querySelectorAll("[data-gdcnt]").forEach((b) => {
+        // (kept as typed: "2.5" is refused on Next with a clear message, never quietly turned into 25)
+        b.addEventListener("input", () => { g.cnt = { ...(g.cnt || {}), [b.dataset.gdcnt]: b.value.trim() }; });
+        b.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); b.blur(); } });
+      });
       r.getElementById("gdback")?.addEventListener("click", () => this._gdStep(g.step - 1));
       r.getElementById("gdnext")?.addEventListener("click", () => { if (g.step < ONB_STEPS - 1) this._gdStep(g.step + 1); else this._gdCreate(false); });
       r.getElementById("gdskip")?.addEventListener("click", () => {
@@ -5590,11 +5651,13 @@ Object.assign(FishRoomCard.prototype, {
   _coachHtml(t) {
     const s = this._state; if (s.coach == null || !t || s.modal || s.editing || s.moving) return "";
     const steps = this._coachSteps(), i = Math.min(s.coach, steps.length - 1), [sel, title, text] = steps[i], last = i === steps.length - 1;
-    return `${sel ? `<div class="coachring" id="coachring" aria-hidden="true"></div>` : `<div class="coachdim" aria-hidden="true"></div>`}<div class="coachbub" id="coach" role="dialog" aria-modal="false" aria-labelledby="coachtitle"><div class="coachstep">Tour · ${i + 1} Of ${steps.length}</div><div class="coachtitle" id="coachtitle" tabindex="-1" role="heading" aria-level="2">${esc(title)}</div><div class="coachtext">${esc(text)}</div><div class="onbnav">${last ? "" : `<button class="link" id="coachskip">Skip Tour</button>`}<span class="grow"></span><button class="primary" id="coachnext">${last ? "Done" : "Next"}</button></div></div>`;
+    const cel = s.celebrate ? `<div class="coachceleb" role="status" aria-label="${esc(s.celebrate.title)}. ${esc(s.celebrate.sub)}"><span aria-hidden="true">🎉</span> <b>${esc(s.celebrate.title)}</b></div>` : ""; // (First Five Minutes: the first-entry moment, inside the tour)
+    return `${sel ? `<div class="coachring" id="coachring" aria-hidden="true"></div>` : `<div class="coachdim" aria-hidden="true"></div>`}<div class="coachbub" id="coach" role="dialog" aria-modal="false" aria-labelledby="coachtitle"><div class="coachbody">${cel}<div class="coachstep">Tour · ${i + 1} Of ${steps.length}</div><div class="coachtitle" id="coachtitle" tabindex="-1" role="heading" aria-level="2">${esc(title)}</div><div class="coachtext">${esc(text)}</div></div><div class="onbnav">${last ? "" : `<button class="link" id="coachskip">Skip Tour</button>`}<span class="grow"></span><button class="primary" id="coachnext">${last ? "Done" : "Next"}</button></div></div>`;
   },
   // seen: the tour was shown (it stands in for the app's Quick Tips); false: closed without it, so Quick Tips may come
   _onbTourEnd(seen = true) {
     if (!this._onbTour && this._state.coach == null) return;
+    if (seen && this._state.coach != null) this._onbPref(ONB_TOUR_SEEN, "1"); // (First Five Minutes: the tour is offered once per phone)
     this._onbTour = false; this._state.coach = null; this._coachFocus = null; this._coachScrolled = null;
     this.dispatchEvent(new CustomEvent("siphon-tour-done", { bubbles: true, composed: true, detail: { seen: !!seen } }));
   },
@@ -5611,14 +5674,34 @@ Object.assign(FishRoomCard.prototype, {
     const place = () => {
       if (!bub) return;
       const el = sel && r.querySelector(`#ov ${sel}`), H = window.innerHeight || 640;
-      if (!el || !ring) { bub.style.top = `${Math.max(16, H / 2 - 90)}px`; if (ring) ring.style.display = "none"; return; }
+      const toastRoom = parseFloat(getComputedStyle(this).getPropertyValue("--arc-overlay-bottom")) || 0, floor = H - Math.max(8, Math.min(toastRoom, H * 0.4));
+      bub.style.maxHeight = "";
+      if (!el || !ring) { // (no button: in the middle, and never past the screen or under the toast)
+        if (ring) ring.style.display = "none";
+        const bh0 = bub.offsetHeight || 180, top0 = Math.max(12, Math.min(H / 2 - 90, floor - bh0));
+        bub.style.top = `${top0}px`; if (top0 + bh0 > floor) bub.style.maxHeight = `${Math.max(140, floor - top0)}px`;
+        return;
+      }
       const b = el.getBoundingClientRect(), pad = 6;
       Object.assign(ring.style, { display: "", top: `${b.top - pad}px`, left: `${b.left - pad}px`, width: `${b.width + pad * 2}px`, height: `${b.height + pad * 2}px` });
-      const bh = bub.offsetHeight || 150;
-      bub.style.top = `${b.bottom + pad + 12 + bh < H ? b.bottom + pad + 12 : Math.max(12, b.top - pad - 12 - bh)}px`;
+      const bh = bub.offsetHeight || 150, below = b.bottom + pad + 12, above = b.top - pad - 12 - bh;
+      // (First Five Minutes: with big text the bubble may fit neither below nor above; it then goes below and scrolls
+      // inside itself, so it never covers the button it points at)
+      const top = below + bh < H ? below : above >= 12 ? above : below;
+      bub.style.top = `${top}px`;
+      // (and it ends above the app's toast, so Next / Done can always be tapped)
+      if (top + bh > floor) bub.style.maxHeight = `${Math.max(140, floor - top)}px`; // (its text scrolls, Next / Done stay)
     };
     const el = sel && r.querySelector(`#ov ${sel}`);
-    if (this._coachScrolled !== s.coach) { this._coachScrolled = s.coach; try { if (el && el.scrollIntoView) el.scrollIntoView({ block: "center" }); } catch (e) { /* no layout */ } }
+    // a tall bubble (big text, small screen): the button goes near the top so the bubble has room under it
+    const tall = bub && (bub.offsetHeight || 0) > (window.innerHeight || 640) * 0.42;
+    if (this._coachScrolled !== s.coach) {
+      this._coachScrolled = s.coach;
+      try {
+        if (el && el.scrollIntoView) el.scrollIntoView({ block: tall ? "start" : "center" });
+        const ovs = r.getElementById("ov"); if (tall && el && ovs) { const top = el.getBoundingClientRect().top; if (top < 20) ovs.scrollTop -= 20 - top; } // (room for the ring)
+      } catch (e) { /* no layout */ }
+    }
     place();
     if (typeof requestAnimationFrame === "function") requestAnimationFrame(place);
     setTimeout(place, 260);
@@ -5936,6 +6019,110 @@ Object.assign(FishRoomCard.prototype, {
     const s = this._state, vals = {};
     this.shadowRoot.querySelectorAll("#ov input[id], #ov select[id]").forEach((x) => { if (/^(f_|fnote$|fdate$)/.test(x.id) && x.type !== "checkbox") vals[x.id] = x.value; });
     return { ev: s.ev, whatSel: s.whatSel, vals };
+  },
+});
+
+// ---- First Five Minutes (app only, config `guided`; tests 490-499): the brand-new welcome, the setup's Popular Picks and
+// How Many, the first-tank moment on the Ready screen, the tour's first stop done for real, the first-entry moment, Back ----
+// what people keep most, per kind (species guide ids; one the guide doesn't have is left out)
+const ONB_PICKS = {
+  "": ["neon-tetra", "guppy", "betta", "bronze-cory", "neocaridina-shrimp", "nerite-snail"],
+  community: ["neon-tetra", "harlequin-rasbora", "bronze-cory", "otocinclus", "guppy", "nerite-snail"],
+  planted: ["ember-tetra", "neon-tetra", "otocinclus", "neocaridina-shrimp", "amano-shrimp", "nerite-snail"],
+  shrimp: ["neocaridina-shrimp", "amano-shrimp", "ghost-shrimp", "nerite-snail", "otocinclus", "ramshorn-snail"],
+  betta: ["betta", "nerite-snail", "ember-tetra", "pygmy-cory", "amano-shrimp", "mystery-snail"],
+  goldfish: ["fancy-goldfish", "comet-goldfish"],
+  cichlid: ["yellow-lab", "demasoni-cichlid", "acei-cichlid", "red-zebra-cichlid", "electric-blue-hap", "cobalt-blue-zebra"],
+  livebearer: ["guppy", "platy", "molly", "endlers-livebearer", "bronze-cory", "nerite-snail"],
+  soft: ["discus", "cardinal-tetra", "german-blue-ram", "sterbai-cory", "angelfish", "otocinclus"],
+  crystal: ["crystal-red-shrimp", "tiger-shrimp", "amano-shrimp", "otocinclus"],
+  axolotl: ["axolotl"],
+  brackish: ["figure-8-puffer", "bumblebee-goby", "mono", "archerfish", "molly"],
+  saltwater: ["ocellaris-clownfish", "yellowtail-blue-damselfish", "royal-gramma", "firefish-goby", "skunk-cleaner-shrimp", "blue-leg-hermit-crab"],
+};
+const ONB_COUNT_MAX = 9999;
+const ONB_TOUR_SEEN = "fishroom/pref.tourSeen";
+const ONB_FIRST_LOG = "fishroom/pref.firstLog"; // "1": the first-entry moment was shown, or this phone already had entries
+Object.assign(FishRoomCard.prototype, {
+  // nothing saved at all (not even an archived tank, an entry or a supply): only the welcome is drawn
+  _onbFresh(tanks, logs, supplies) { return this._onbOn() && !tanks.length && !logs.length && !supplies.length && !this._items(F_TANKS).length && !this._items(F_LOG).length; },
+  _onbFreshHtml(body) {
+    return `<div class="head onbfresh"><div class="title" role="heading" aria-level="2">🐟 ${esc(this._lbl("title", (this._config && this._config.title) || "Fish Room"))}</div></div>${body}`;
+  },
+  // per-phone notes the app keeps (only where the card runs on the phone's own data)
+  _onbPref(k, v) {
+    if (!(this._hass && this._hass.local)) return null;
+    try { if (v === undefined) return window.localStorage.getItem(k); window.localStorage.setItem(k, v); } catch (e) { /* storage off: shown again next time, nothing lost */ }
+    return null;
+  },
+  // the tour was seen (done or skipped) on this phone: later tanks go straight to the tank instead
+  _onbTourSeen() { return this._onbPref(ONB_TOUR_SEEN) === "1"; },
+  // how many of a picked species, as typed ("" = not counted); null when it isn't a whole number in range
+  _gdCount(id) {
+    const v = String(((this._state.gd || {}).cnt || {})[id] ?? "").trim();
+    if (!v || /^0+$/.test(v)) return "";
+    return /^\d+$/.test(v) && +v <= ONB_COUNT_MAX ? +v : null;
+  },
+  _gdPicksHtml() {
+    const g = this._state.gd, have = new Set(g.sp || []);
+    const picks = (ONB_PICKS[g.kind] || ONB_PICKS[""]).filter((id) => !have.has(id)).map((id) => this.speciesInfo(id)).filter(Boolean).slice(0, 6);
+    if (!picks.length) return "";
+    const k = onbKind(g.kind);
+    return `<div class="muted small onbpickh">${k ? `Popular For ${esc(k[1])}` : "Popular Picks"}</div><div class="onbpicks" role="group" aria-label="Popular Picks">${picks.map((x) => `<button type="button" class="onbpick" data-gdpick="${esc(x.id)}" aria-label="Add ${esc(x.n)}"><span aria-hidden="true">＋</span> ${esc(x.n)}</button>`).join("")}</div>`;
+  },
+  // a picked species: its name, How Many (number pad) and ✕
+  _gdLsRows(sp) {
+    const g = this._state.gd;
+    return `<div class="onbls" role="group" aria-label="Your Picks">${sp.map((x) => `<div class="onblsr"><span class="onblsn">${esc(x.n)}</span><input class="onbcnt" data-gdcnt="${esc(x.id)}" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" maxlength="6" autocomplete="off" placeholder="How Many?" aria-label="How Many ${esc(x.n)}" value="${esc(((g.cnt || {})[x.id]) || "")}"><button type="button" class="onblsx" data-gdspx="${esc(x.id)}" aria-label="Remove ${esc(x.n)}">✕</button></div>`).join("")}</div>`;
+  },
+  // after the tank is saved: the counted picks are logged as Added (today), so their numbers come from the log like any other
+  async _gdLogCounts(tankId, rows) {
+    const failed = []; let ok = 0;
+    for (const r of rows) {
+      let res; try { res = await this._script("fish_log", { tank: tankId, type: "added", what: r.name, count: r.n, date: todayStr() }); } catch (e) { res = { ok: false }; }
+      if (res && res.ok) ok++; else failed.push(`${r.name} × ${r.n}`);
+    }
+    return { ok, failed };
+  },
+  // a fish_log save went through (the card's _logVia): the tour's water change stop moves on, and the very first entry gets its moment
+  _onbLogged(data) {
+    if (!this._onbOn() || !data) return;
+    const s = this._state; let redraw = false;
+    if (s.coach === 0 && data.type === "wc") { s.coach = 1; redraw = true; }
+    if (this._hass && this._hass.local && this._onbPref(ONB_FIRST_LOG) !== "1") {
+      const tanks = this._model().tanks, t = tanks.find((x) => x.id === data.tank) || tanks.find((x) => nameKey(x.name) === nameKey(data.tank));
+      if (t && !isKitT(t) && !t.sample) {
+        const kit = new Set(tanks.filter((x) => isKitT(x) || x.sample).map((x) => x.id));
+        const real = this._items(F_LOG).map((it) => parse(it.description) || {}).filter((d) => d.sample !== true && !d.sampleKit && !kit.has(d.tankId));
+        // (the Added entries the setup logged for How Many don't count: unpriced, dated today, on a tank added today;
+        // any other entry, a priced or older Added too, means this phone already has a log)
+        const today = todayStr(), newT = new Set(tanks.filter((x) => x.added === today).map((x) => x.id));
+        const setupAdd = (d) => d.type === "added" && (d.price == null || d.price === "") && d.date === today && newT.has(d.tankId);
+        const mine = data.type === "added" ? real : real.filter((d) => !setupAdd(d));
+        this._onbPref(ONB_FIRST_LOG, "1"); // once, whatever happens next (a phone that already had entries never sees it)
+        if (mine.length === 1) {
+          const wc = data.type === "wc", next = wc && t.nextWc ? `Next One Due ${pretty(t.nextWc)}` : "";
+          s.celebrate = { title: wc ? "First Water Change Logged" : "First Entry Logged", sub: next || `${titleName(t.name)}'s Log Has Started` };
+          clearTimeout(this._celebTimer);
+          this._celebTimer = setTimeout(() => { if (this._state.celebrate) { this._state.celebrate = null; this._render(); } }, 4200);
+          redraw = true;
+        }
+      }
+    }
+    if (redraw) this._render();
+  },
+  _onbCelebHtml() {
+    const c = this._state.celebrate; if (!c) return "";
+    if (this._state.coach != null && this._state.open && !this._state.modal && !this._state.editing) return ""; // the tour's bubble shows it
+    return `<button type="button" class="onbceleb" id="celebrate" role="status" aria-label="${esc(c.title)}. ${esc(c.sub)} Tap To Close"><span class="onbcele small" aria-hidden="true">${"<i></i>".repeat(6)}</span><span class="onbcelei" aria-hidden="true">🎉</span><span class="onbcelet"><b>${esc(c.title)}</b><span>${esc(c.sub)}</span></span></button>`;
+  },
+  // Android back (app.js goBack asks first): a step back in the setup, the tour closed, the first-entry moment closed
+  _onbBack() {
+    const s = this._state;
+    if (s.celebrate) { s.celebrate = null; clearTimeout(this._celebTimer); this._render(); return true; }
+    if (s.modal === "guide" && s.gd && !s.gd.done && s.gd.step > 0 && !s.busy) { this._gdStep(s.gd.step - 1); return true; }
+    if (s.coach != null && s.open && !s.modal && !s.editing) { this._onbTourEnd(); this._render(); return true; }
+    return false;
   },
 });
 

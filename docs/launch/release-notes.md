@@ -59,6 +59,15 @@ Getting started
   never counted, never backed up, and Remove Sample Tank clears it).
 - **Import From Spreadsheet Or App** (free, in Backup & Phone Data): bring water tests, water changes, livestock and purchases over from CSV or Excel
   (Google Sheets and Excel exports work). Siphon shows a preview first, and Undo puts it back.
+- **Faster first tank:** pick your fish from Popular Picks for the kind of tank (or search the species guide) and type
+  How Many right there; Siphon logs them so the counts are right from day one. A first-time app shows just the welcome,
+  without the empty buttons around it.
+- **Little moments:** your first tank and your first water change get a short, quiet celebration (once, and it closes by
+  itself). The tour shows once per phone and lets you log your real water change while it points at the button.
+- **Sane Back button:** in the setup, Back goes to the step before (your answers stay); during the tour it ends the tour.
+- An import started from the welcome now lands on your imported tanks.
+- Large text: the tour never covers the button it points at, and Backup & Phone Data no longer scrolls sideways at the
+  biggest font size.
 
 Reminders
 - **Reminders you can act on (Siphon Pro):** one notification per task that's due, with **Log It**, **In 2 Hours**,
