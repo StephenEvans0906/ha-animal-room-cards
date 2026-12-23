@@ -31,6 +31,7 @@ exports.make = (seed = {}, opts = {}) => {
   const LABELS = { blue: "In Blue", clean: "Cleaned", feed: "Fed", handle: "Handled", note: "Note", reading: "Temp / RH", refuse: "Refused", shed: "Shed", vet: "Vet", waste: "Waste", weight: "Weighed", expense: "Expense", sale: "Sale" };
   const scripts = {
     reptile_log: (x) => {
+      NOW += 1; // (each entry its own millisecond, as in Home Assistant)
       const ts = NOW, d = x.date || today(), ev = String(x.type || "note").toLowerCase().trim();
       const sortKey = Date.parse(d + "T00:00:00-07:00") + (ts % 86400000);
       if (ev === "freezer") {

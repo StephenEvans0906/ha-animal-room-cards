@@ -1,6 +1,6 @@
 # Playbook: bring the Reptile and Isopod HA pages up to Siphon's level
 
-**Now on:** Reptile: Phase R8 (R0–R7 done) · Isopod: Phase I3
+**Now on:** Reptile: Phase R9 (R0–R8 done) · Isopod: Phase I3
 
 **Scope: everything, unattended.** Stephen asked for the full job, run in the background with no input from him:
 every item below is done, in order, to the end. Nothing here waits for him. Where a choice is needed, the playbook gives
@@ -177,12 +177,12 @@ Survey: `docs/playbook/reptile-survey.md`. Tests 200–249.
 - [x] Animal banner + tile thumbnail; photos on shed and weight entries; viewer with delete; rename/orphan handling.
 
 ### Phase R8: care schedules and due list
-- [ ] Per-animal schedules, all optional and blank by default (blank = not tracked, so nothing new shows as due until
+- [x] Per-animal schedules, all optional and blank by default (blank = not tracked, so nothing new shows as due until
   set): misting, water change, spot clean, full substrate change, calcium/vitamin dusting, soak. Enclosure gear with
   dates and action words (`GEAR_ACTS`): UVB bulb (default every 6 months once added), heat bulb.
-- [ ] `dueSchedule()` for the header summary (one copy of the feed rules; the HA sensor kept consistent).
-- [ ] "Tend All" bulk action (mist/water all) with Undo.
-- [ ] Temp/RH: off-target alerts age out; per-enclosure targets editable in Edit Animal; history range picker.
+- [x] `dueSchedule()` for the header summary (one copy of the feed rules; the HA sensor kept consistent).
+- [x] "Tend All" bulk action (mist/water all) with Undo.
+- [x] Temp/RH: off-target alerts age out; per-enclosure targets editable in Edit Animal; history range picker.
 
 ### Phase R9: new lists and logs
 Default for every new list: a new HA todo list `todo.reptile_<name>` created with ha-mcp, empty, plus a page-settings

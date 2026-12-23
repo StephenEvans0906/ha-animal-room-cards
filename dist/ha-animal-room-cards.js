@@ -7552,8 +7552,15 @@ const R_ANIMALS = "todo.reptiles", R_LOG = "todo.reptile_log", R_FREEZER = "todo
 // Home Assistant's feeding schedule (script.reptile_feeding_due, kept in this sensor): the one place the Saturday rules live.
 // The card uses its due dates when the sensor is there and current; the phone app (no sensor) works them out below.
 const R_SCHEDULE = "sensor.reptile_feeding_schedule";
-const R_LABEL = { feed: "Fed", refuse: "Refused", blue: "In Blue", shed: "Shed", weight: "Weighed", waste: "Waste", handle: "Handled", clean: "Cleaned", vet: "Vet", note: "Note", reading: "Temp / RH", freezer: "Freezer", expense: "Expense", sale: "Sale" };
+const R_LABEL = { care: "Care", gear: "Gear", feed: "Fed", refuse: "Refused", blue: "In Blue", shed: "Shed", weight: "Weighed", waste: "Waste", handle: "Handled", clean: "Cleaned", vet: "Vet", note: "Note", reading: "Temp / RH", freezer: "Freezer", expense: "Expense", sale: "Sale" };
 const R_FORM = ["note", "feed", "refuse", "blue", "shed", "weight", "waste", "handle", "clean", "vet"];
+// Care schedules (Phase R8): optional per animal (`care: {key: days}`; blank = not tracked, 0 = none), logged as
+// type "care" with `care: <key>` and `what` = the done word
+const R_CARE = [["mist", "Misting", "Misted", "💦"], ["water", "Water Change", "Water Changed", "💧"], ["spot", "Spot Clean", "Spot Cleaned", "🧹"], ["substrate", "Full Substrate Change", "Substrate Changed", "🪣"], ["dust", "Calcium / Vitamin Dusting", "Dusted", "🧂"], ["soak", "Soak", "Soaked", "🛁"]];
+// Enclosure gear: `gear: [{name, kind, every, last}]`; a ✓ logs type "gear" with `what` = the name, `act` = the word
+const R_GEAR_KINDS = [["uvb", "UVB Bulb", "Bulb Changed", 182], ["heat", "Heat Bulb", "Replaced", 0], ["other", "Other", "Done", 0]];
+const gearAct = (g) => (R_GEAR_KINDS.find((k) => k[0] === g.kind) || R_GEAR_KINDS[2])[2];
+const R_GEAR_MAX = 3;
 const R_CATS = ["Supplies", "Food", "Enclosure", "Heat / Light", "Vet", "Animal", "Other"];
 const R_SALE_CATS = ["Animal", "Feeders", "Supplies", "Other"];
 const rTitleCase = (s) => String(s || "").replace(/(^|[\s-/])([a-z])/g, (_, sep, ch) => sep + ch.toUpperCase());
@@ -7693,7 +7700,22 @@ class ReptileRoomCard extends RoomCardBase {
       const costMo = fi && fi.unitCost && a.feedDays && !a.noFeedTracking && !a.archived ? (+fi.unitCost * 30.4) / +a.feedDays : null;
       // prey size against the weight at the time of each feed (the newest weighing on or before it), the last 3
       const preyTrend = mine.filter((l) => l._d.type === "feed" && l._d.preyG > 0).map((l) => { const w = weights.filter((x) => x.date <= l._d.date).pop(); return w && w.g > 0 ? { date: l._d.date, pct: (l._d.preyG / w.g) * 100 } : null; }).filter(Boolean).slice(-3);
-      return { ...a, logs: mine, lastFeed, lastShed, lastOffer, weights, due, status, statusText, alerts, streak, noHandle, preyChk, costMo, costItem: fi, sheds, shedAvg, sinceShed, shedSoon, preyTrend };
+      // care schedules and gear: last done (newest entry, or the gear's own last date), next due, days late
+      const care = a.care && typeof a.care === "object" && !Array.isArray(a.care) ? a.care : {}, careSet = a.careSet && typeof a.careSet === "object" ? a.careSet : {};
+      const careDue = R_CARE.map(([k, name, done, icon]) => {
+        const every = rNum(care[k]); if (!(every > 0)) return null;
+        const le = mine.slice().reverse().find((l) => l._d.type === "care" && l._d.care === k);
+        const lastD = le ? le._d.date : "", from = lastD || (realDate(careSet[k]) ? careSet[k] : "") || today;
+        const dueD = addDays(from, every), late = daysBetween(dueD, today);
+        return { k, name, done, icon, every, last: lastD, due: dueD, late, isDue: late >= 0 };
+      }).filter(Boolean);
+      const gear = (Array.isArray(a.gear) ? a.gear : []).filter((g) => g && typeof g === "object" && rTxt(g.name).trim()).slice(0, R_GEAR_MAX).map((g, i) => {
+        const name = rTxt(g.name).trim(), every = rNum(g.every) || 0, le = mine.slice().reverse().find((l) => l._d.type === "gear" && rFold(l._d.what) === rFold(name));
+        const lastD = [le ? le._d.date : "", realDate(g.last) ? g.last : ""].filter(Boolean).sort().pop() || "";
+        const dueD = every > 0 && lastD ? addDays(lastD, every) : "", late = dueD ? daysBetween(dueD, today) : null;
+        return { i, name, kind: g.kind || "other", act: gearAct(g), every, last: lastD, due: dueD, late, isDue: late != null && late >= 0 };
+      });
+      return { ...a, logs: mine, lastFeed, lastShed, lastOffer, weights, due, status, statusText, alerts, streak, noHandle, preyChk, costMo, costItem: fi, sheds, shedAvg, sinceShed, shedSoon, preyTrend, careDue, gearList: gear };
     }
   }
   _modelRest(animals, logs, freezer) {
@@ -7949,7 +7971,13 @@ class ReptileRoomCard extends RoomCardBase {
     return histChartHtml({ haTemp: a.haTemp, haRh: a.haRh, tgt: resolveTgt(this._hass, a), hrs, hist: h });
   }
 
-  _sensor(a) { return a.haTemp ? readSensor(this._hass, a) : null; }
+  // a reading older than 3 hours (a sensor that stopped reporting) shows nothing and raises no off-target alert
+  _sensor(a) {
+    if (!a.haTemp || !this._hass || !this._hass.states) return null;
+    const st = this._hass.states[a.haTemp], at = st && Date.parse(st.last_updated || st.last_changed || "");
+    if (st && isFinite(at) && Date.now() - at > 3 * 3600000) return null;
+    return readSensor(this._hass, a);
+  }
   _sensorHtml(a, big) {
     const s = this._sensor(a); if (!s || isNaN(s.tf)) return "";
     const c = (f) => (f === null ? "" : f ? "in" : "out");
@@ -8271,6 +8299,62 @@ class ReptileRoomCard extends RoomCardBase {
     if (id && P.available()) { try { const l = await P.list(`entry:${id}`); if (l.length) { await P.removeMany(l.map((x) => x.id)); res.note = `${res.note || ""} · ${l.length === 1 ? "Its Photo" : `Its ${l.length} Photos`} Deleted Too`; } } catch (e) { res.note = `${res.note || ""} · ⚠️ Its Photos Stayed On This Device`; } }
     return res;
   }
+  // ---- care schedules and the due list (Phase R8) ----
+  // What is due on each of the next `days` days (today includes anything overdue): feeds (the model's due date, which
+  // follows Home Assistant's feeding schedule when it is current), care schedules and gear. [{date, items:[{kind, what,
+  // animal, uid, late}], named:[text]}]. The header summary reads today's; an app's reminders and widget can read the rest.
+  dueSchedule(days = 14) {
+    const m = this._model(), today = todayStr(), out = [];
+    const live = m.animals.filter((a) => !a.archived && !a.broken);
+    for (let i = 0; i < days; i++) {
+      const d = addDays(today, i), items = [];
+      const on = (due) => due && (i === 0 ? due <= d : due === d);
+      live.forEach((a) => {
+        if (!a.noFeedTracking && a.status !== "blue" && on(a.due)) items.push({ kind: "feed", what: "Feed", animal: a.name, uid: a.uid, late: daysBetween(a.due, d) });
+        (a.careDue || []).forEach((c) => { if (on(c.due)) items.push({ kind: "care", key: c.k, what: c.name, animal: a.name, uid: a.uid, late: daysBetween(c.due, d) }); });
+        (a.gearList || []).forEach((g) => { if (on(g.due)) items.push({ kind: "gear", what: g.name, act: g.act, animal: a.name, uid: a.uid, late: daysBetween(g.due, d) }); });
+      });
+      const by = Object.create(null); items.forEach((x) => { const k = x.kind === "gear" ? `${x.what} ${x.act === "Bulb Changed" ? "Bulb Change" : x.act}` : x.what; (by[k] = by[k] || []).push(x.animal); });
+      out.push({ date: d, items, named: Object.entries(by).map(([k, l]) => `${k} Due: ${l.slice(0, 3).join(", ")}${l.length > 3 ? ` +${l.length - 3}` : ""}`) });
+    }
+    return out;
+  }
+  // the main page's Care section (only once an animal has a schedule or gear): today's due list and Tend All buttons
+  _careSectHtml(live, todayDue) {
+    if (!live.some((a) => (a.careDue || []).length || (a.gearList || []).length)) return "";
+    const by = Object.create(null); todayDue.forEach((x) => { (by[x.kind === "gear" ? `gear:${x.what}` : x.key] = by[x.kind === "gear" ? `gear:${x.what}` : x.key] || []).push(x); });
+    const lines = Object.entries(by).map(([k, l]) => { const c = R_CARE.find((x) => x[0] === k); const name = c ? `${c[3]} ${c[1]}` : `💡 ${l[0].what} ${l[0].act}`;
+      return `<div class="kv"><span>${esc(name)}</span><span>${l.map((x) => `<span class="offname" role="button" tabindex="0" data-open="${esc(x.uid)}">${esc(x.animal)}</span>${x.late > 0 ? ` <span class="late small">(${x.late}d)</span>` : ""}`).join(", ")}</span></div>`; }).join("");
+    const tend = ["mist", "water"].map((k) => { const n = todayDue.filter((x) => x.key === k).length, c = R_CARE.find((x) => x[0] === k); return n ? `<button class="primary alt small" data-tend="${k}">${c[3]} ${c[2].replace(/ed$/, "")} All Due (${n})</button>` : ""; }).join("");
+    return `${this._sect(this._lbl("care", "🌿 Care"), { major: true })}${lines || `<div class="muted small">Nothing Due Today</div>`}${tend ? `<div class="row2 tend">${tend}</div>` : ""}`;
+  }
+  _lateTxt(late) { return late > 0 ? `Overdue ${late}d` : late === 0 ? "Due Today" : `Due In ${-late}d`; }
+  // the popup's Care block: each schedule and gear piece with its last date, when it is due, and a ✓ button
+  _careHtml(a) {
+    const rows = (a.careDue || []).map((c) => `<div class="kv care${c.isDue ? " due" : ""}"><span>${c.icon} ${esc(c.name)}<div class="muted small">${c.last ? `${esc(c.done)} ${esc(agoT(c.last))}` : "Not Logged Yet"} · Every ${c.every}d</div></span><span><span class="${c.late > 0 ? "late" : ""}">${esc(this._lateTxt(c.late))}</span> <button class="small" data-care="${esc(c.k)}" aria-label="${esc(c.done)}">✓ ${esc(c.done)}</button></span></div>`)
+      .concat((a.gearList || []).map((g) => `<div class="kv care${g.isDue ? " due" : ""}"><span>💡 ${esc(g.name)}<div class="muted small">${g.last ? `${esc(g.act)} ${esc(agoT(g.last))}` : "No Date Yet"}${g.every ? ` · Every ${g.every}d` : ""}</div></span><span>${g.due ? `<span class="${g.late > 0 ? "late" : ""}">${esc(this._lateTxt(g.late))}</span> ` : ""}<button class="small" data-gear="${g.i}" aria-label="${esc(g.act)}: ${esc(g.name)}">✓ ${esc(g.act)}</button></span></div>`));
+    return rows.length ? `${this._sect("Care")}${rows.join("")}` : "";
+  }
+  // log a care entry (or a gear one) for an animal; returns the result
+  _careLog(a, kind, x) {
+    const d = kind === "care" ? { animal: a.realName, type: "care", what: x.done, extra: { care: x.k } } : { animal: a.realName, type: "gear", what: x.name, extra: { act: x.act } };
+    return this._logVia("reptile_log", d, a.uid, R_LOG);
+  }
+  // Tend All: one kind of care logged for every animal it is due for, with one Undo for all of them
+  async _tendAll(key) {
+    const s = this._state; if (s.busy) return false;
+    const c0 = R_CARE.find((c) => c[0] === key); if (!c0) return false;
+    const list = this._model().animals.filter((a) => !a.archived && !a.broken && (a.careDue || []).some((c) => c.k === key && c.isDue));
+    if (!list.length) { this._toast(`Nothing Due: ${c0[1]}`); return false; }
+    s.busy = `tend:${key}`; this._busyMark(); this._holdPush = true;
+    const ids = [], bad = [];
+    try { for (const a of list) { const r = await this._script("reptile_log", { animal: a.realName, type: "care", what: c0[2], extra: { care: key } }); if (r.ok && r.id) ids.push(r.id); else bad.push(`${a.name}${r.error ? ` (${r.error})` : ""}`); } }
+    finally { this._holdPush = false; s.busy = null; }
+    const msg = `${ids.length ? `✅ ${c0[2]}: ${list.filter((a) => !bad.some((b) => b.startsWith(a.name))).map((a) => a.name).join(", ")}` : ""}${bad.length ? `${ids.length ? " · " : ""}⚠️ Not Logged: ${bad.join(", ")}` : ""}`;
+    if (ids.length) this._toastUndo(msg, R_LOG, ids); else this._toast(msg);
+    this._render();
+    return ids.length > 0;
+  }
   // ---- Money (Phase R5) ----
   _animalId(realName) { const it = realName && this._items(R_ANIMALS).find((x) => x.summary === realName); return it ? cleanAnimal(parse(it.description), it).id : ""; }
   // the Purchase / Sale "For" picker opens on the animal whose popup is open
@@ -8355,7 +8439,7 @@ class ReptileRoomCard extends RoomCardBase {
   // while a save runs, every button that saves is disabled where it is (no redraw before the save)
   _busyMark() {
     const r = this.shadowRoot; if (!r) return false;
-    r.querySelectorAll("[data-q], [data-sq], [data-shed], #wbtn, #logbtn, [data-flpull], [data-flfed], [data-flref], #fzbuy, #fzcount, #edsave, #bsave, #ssave").forEach((b) => { b.disabled = true; });
+    r.querySelectorAll("[data-q], [data-sq], [data-shed], [data-care], [data-gear], [data-tend], #wbtn, #logbtn, [data-flpull], [data-flfed], [data-flref], #fzbuy, #fzcount, #edsave, #bsave, #ssave").forEach((b) => { b.disabled = true; });
     return true;
   }
   // Discard guard: Edit Animal, Add Animal, Purchase, Sale, Edit Entry, the Freezer form and the animal popup's typed
@@ -8489,7 +8573,8 @@ class ReptileRoomCard extends RoomCardBase {
     // small misses (a misting spike settling, a degree low) go on one quiet line instead
     const bigOff = ({ r }) => (r.inT === false && miss(r.tf, r.tr) >= 3) || (r.inH === false && miss(r.hv, r.hrng) >= 10);
     const offBig = offT.filter(bigOff), offSmall = offT.filter((x) => !bigOff(x));
-    const summary = [due.length ? `${due.length} To Feed` : "Nobody Due To Feed", offBig.length ? `${offBig.length} Off Target` : "", alertN ? `${alertN} Alert${alertN > 1 ? "s" : ""}` : "", lowN ? `${lowN} Freezer Item${lowN > 1 ? "s" : ""} Low` : ""].filter(Boolean).join(" · ");
+    const todayDue = this.dueSchedule(1)[0].items.filter((x) => x.kind !== "feed");
+    const summary = [due.length ? `${due.length} To Feed` : "Nobody Due To Feed", todayDue.length ? `${todayDue.length} Care Due` : "", offBig.length ? `${offBig.length} Off Target` : "", alertN ? `${alertN} Alert${alertN > 1 ? "s" : ""}` : "", lowN ? `${lowN} Freezer Item${lowN > 1 ? "s" : ""} Low` : ""].filter(Boolean).join(" · ");
     const fC = (f) => `${f.toFixed(1)}°F`;
     const slightHtml = offSmall.length ? `<div class="offslight muted small">Slightly Off: ${offSmall.map(({ a }) => `<span class="offname" role="button" tabindex="0" data-open="${esc(a.uid)}">${esc(a.name)}</span>`).join(", ")}</div>` : "";
     const offHtml = (offBig.length ? `<div class="offt">${offBig.map(({ a, r }) => {
@@ -8642,7 +8727,7 @@ class ReptileRoomCard extends RoomCardBase {
         const nS = more.shed || 6, sl = a.sheds.slice().reverse();
         const sList = sl.slice(0, nS).map((x) => { const pk = x.id ? `entry:${x.id}` : ""; return `<div class="kv"><span>${pk ? this._phThumb(pk, "", `Shed ${prettyIn(x.date)}`) : ""}${esc(prettyIn(x.date))}</span><span>${esc(x.quality ? rTitleCase(x.quality) : "Shed")}${x.gap ? ` <span class="muted">${x.gap}d After The Last</span>` : ""}${pk ? ` ${this._phBtn(pk, `Shed ${prettyIn(x.date)}`)}` : ""}</span></div>`; }).join("") + this._rMore("shed", nS, sl.length);
         const pKey = `animal:${a.id}`, phHtml = window.ARC.photos.available() ? `<div class="phrow">${this._phThumb(pKey, "phbanner", a.name)}${this._phBtn(pKey, a.name, "📷 Photo")}</div>` : "";
-        const blocksHtml = `${phHtml}${a.haTemp ? `${this._sect("Enclosure History")}${this._histChart(a)}` : ""}${a.weights.length >= 2 ? `${this._sect("Weight")}${wPick}${this._spark(wShown)}` : ""}${a.weights.length ? `${this._sect("Weights")}${wList}` : ""}${a.sheds.length ? `${this._sect("Sheds")}${sList}` : ""}`;
+        const blocksHtml = `${phHtml}${this._careHtml(a)}${a.haTemp ? `${this._sect("Enclosure History")}${this._histChart(a)}` : ""}${a.weights.length >= 2 ? `${this._sect("Weight")}${wPick}${this._spark(wShown)}` : ""}${a.weights.length ? `${this._sect("Weights")}${wList}` : ""}${a.sheds.length ? `${this._sect("Sheds")}${sList}` : ""}`;
         const logFormHtml = `<select id="ev" aria-label="What To Log">${R_FORM.map((t) => `<option value="${t}" ${t === ev ? "selected" : ""}>${R_LABEL[t]}</option>`).join("")}</select>
           ${showPrey ? `<label>Prey Came From<select id="fpick">${fz.map((f) => `<option value="fz:${esc(f.id)}" ${f.id === (s.fpick ? s.fpick.replace("fz:", "") : a.freezerItem) ? "selected" : ""}>🧊 ${esc(f.name)} (${f.count} Left)</option>`).join("")}
             <option value="shop" ${s.fpick === "shop" ? "selected" : ""}>🏪 Bought Thawed At The Shop</option><option value="live" ${s.fpick === "live" || (!s.fpick && !a.freezerItem) ? "selected" : ""}>🐁 Live</option></select></label>
@@ -8707,6 +8792,7 @@ class ReptileRoomCard extends RoomCardBase {
       ${this._askHtml("Log or ask anything…")}
       ${this._sections([
         ...(feedHtml ? [["feedlist", feedHtml]] : []),
+        ...(this._careSectHtml(live, todayDue) ? [["care", this._careSectHtml(live, todayDue)]] : []),
         ["animals", `<div class="grid">${tiles}</div>`],
         ["freezer", `${this._sect(this._lbl("freezer", "🧊 Freezer"), { major: true, sub: costMo ? `· Food ≈ $${costMo.toFixed(2)}/mo ($${(costMo * 12).toFixed(0)}/yr)` : "", right: `<button class="primary small" id="fzopen">🧊 Update</button>` })}<div class="fzgrid">${fzRows}</div>`],
         ["spending", moneyTile],
@@ -8737,6 +8823,14 @@ class ReptileRoomCard extends RoomCardBase {
       ${t("lineage", "Lineage")}
       <div class="row2">${t("source", "Breeder / Source")}<label>Acquired<input id="ed_acquired" type="date" max="${todayStr()}" value="${v("acquired")}"></label></div>
       <label>Paid ($)<input id="ed_price" inputmode="decimal" value="${v("price")}"></label>
+      ${this._sect("Care Schedules")}
+      <div class="muted small">Every How Many Days (Blank = Not Tracked)</div>
+      <div class="cgrid">${R_CARE.map(([k, name]) => `<label>${esc(name)}<input id="ed_care_${k}" inputmode="numeric" value="${esc(a && a.care && a.care[k] != null ? a.care[k] : "")}" placeholder="Off"></label>`).join("")}</div>
+      ${this._sect("Enclosure Gear")}
+      ${Array.from({ length: R_GEAR_MAX }, (_, i) => { const g = (a && Array.isArray(a.gear) ? a.gear : [])[i] || {}; return `<div class="grow2"><label>Name<input id="ed_gname_${i}" value="${esc(g.name || "")}" placeholder="${i === 0 ? "UVB Bulb" : ""}"></label><label>Kind<select id="ed_gkind_${i}">${R_GEAR_KINDS.map(([k, n]) => `<option value="${k}" ${k === (g.kind || (i === 0 ? "uvb" : "other")) ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Every (Days)<input id="ed_gevery_${i}" inputmode="numeric" value="${esc(g.every != null ? g.every : "")}" placeholder="${i === 0 ? "182" : "Off"}"></label><label>Last<input id="ed_glast_${i}" type="date" max="${todayStr()}" value="${esc(realDate(g.last) ? g.last : "")}"></label></div>`; }).join("")}
+      ${this._sect("Targets")}
+      ${(() => { const T = (a && a.tgt) || {}, pair = (k) => (Array.isArray(T[k]) ? T[k] : ["", ""]); const two = (k, label, unit) => `<div class="row2"><label>${label} Min ${unit}<input id="ed_t_${k}_0" inputmode="decimal" value="${esc(pair(k)[0] ?? "")}"></label><label>Max ${unit}<input id="ed_t_${k}_1" inputmode="decimal" value="${esc(pair(k)[1] ?? "")}"></label></div>`;
+        return `${two("tDay", "Day", "°F")}${two("tNight", "Night", "°F")}${two("rhDay", "Day RH", "%")}${two("rhNight", "Night RH", "%")}<div class="row2"><label>Lights On (Hour)<input id="ed_t_dayStart" inputmode="numeric" value="${esc(T.dayStart ?? "")}" placeholder="0–23"></label><label>Lights Off (Hour)<input id="ed_t_dayEnd" inputmode="numeric" value="${esc(T.dayEnd ?? "")}" placeholder="0–23"></label></div>`; })()}
       <label>Notes<textarea id="ed_notes" rows="6">${v("notes")}</textarea></label>
       <label class="chk"><input type="checkbox" id="ed_nofeed" ${a && a.noFeedTracking ? "checked" : ""}> No Feed Tracking</label>
       <div class="row2" style="margin-top:12px"><button class="primary alt" id="edcancel">Cancel</button><button class="primary" id="edsave">${a ? "Save" : "Add Animal"}</button></div>
@@ -8774,6 +8868,40 @@ class ReptileRoomCard extends RoomCardBase {
     if (fields.price !== shownPrice.replace("$", "")) { const px = this._num(g("ed_price"), "money", "Paid"); if (!px) return; fields.price = px.v != null ? px.v : ""; }
     else if (a) fields.price = a.price ?? "";
     if (fields.acquired && fields.acquired !== (a ? a.acquired || "" : "")) { const ax = readDate(fields.acquired, { max: todayStr(), label: "Acquired Date" }); if (ax.err) { this._toast(ax.err); return; } }
+    // care schedules: blank = not tracked; a schedule set for the first time remembers the day (it is due `every` days later)
+    const care = {}, careSet = { ...((a && a.careSet) || {}) };
+    for (const [k, name] of R_CARE) { const x = this._num(g(`ed_care_${k}`), "days", name); if (!x) return; if (x.v != null) { care[k] = x.v; if (!(a && a.care && rNum(a.care[k]) > 0) && x.v > 0) careSet[k] = todayStr(); } }
+    const oldCare = a && a.care && typeof a.care === "object" ? a.care : {};
+    if (JSON.stringify(care) !== JSON.stringify(Object.fromEntries(Object.entries(oldCare).filter(([, v]) => v !== "" && v != null)))) { fields.care = care; fields.careSet = careSet; }
+    // gear: up to 3 rows; a row with no name is left out; a UVB bulb with no Every is every 182 days
+    const gear = [];
+    for (let i = 0; i < R_GEAR_MAX; i++) {
+      const name = titleName(g(`ed_gname_${i}`)); if (!name) continue;
+      const kind = g(`ed_gkind_${i}`) || "other", ev = this._num(g(`ed_gevery_${i}`), "days", `${name} Every`); if (!ev) return;
+      const last = g(`ed_glast_${i}`); if (last) { const lx = readDate(last, { max: todayStr(), label: `${name} Last Date` }); if (lx.err) { this._toast(lx.err); return; } }
+      const old = ((a && Array.isArray(a.gear) ? a.gear : []).find((x) => x && rFold(x.name) === rFold(name)) || {});
+      gear.push({ ...old, name, kind, every: ev.v != null ? ev.v : kind === "uvb" ? 182 : 0, ...(last ? { last } : {}) });
+      if (!last) delete gear[gear.length - 1].last;
+    }
+    if (JSON.stringify(gear) !== JSON.stringify((a && Array.isArray(a.gear) ? a.gear : []))) fields.gear = gear;
+    // targets: each pair both or neither (saved into tgt, which Home Assistant's habitat sensor reads); only changed ones
+    const T0 = (a && a.tgt) || {}, tch = {};
+    for (const [k, label, max] of [["tDay", "Day Temp", 130], ["tNight", "Night Temp", 130], ["rhDay", "Day RH", 100], ["rhNight", "Night RH", 100]]) {
+      const lo = g(`ed_t_${k}_0`), hi = g(`ed_t_${k}_1`), was = Array.isArray(T0[k]) ? T0[k] : null;
+      if (!lo && !hi) { if (was) tch[k] = null; continue; }
+      if (!lo || !hi) { this._refuse(`${label} Needs Both Min And Max (Or Clear Both)`); return; }
+      const x1 = this._num(lo, "value", `${label} Min`), x2 = x1 && this._num(hi, "value", `${label} Max`); if (!x1 || !x2) return;
+      if (x1.v > x2.v || x2.v > max) { this._refuse(x1.v > x2.v ? `${label} Min Is More Than Max` : `${label} Must Be Up To ${max}`); return; }
+      if (!was || +was[0] !== x1.v || +was[1] !== x2.v) tch[k] = [x1.v, x2.v];
+    }
+    for (const [k, label] of [["dayStart", "Lights On"], ["dayEnd", "Lights Off"]]) {
+      const v = g(`ed_t_${k}`); if (v === "" && T0[k] == null) continue;
+      if (v === "") { tch[k] = null; continue; }
+      const x = this._num(v, "count", label); if (!x) return;
+      if (x.v > 23) { this._refuse(`${label} Must Be An Hour From 0 To 23`); return; }
+      if (+T0[k] !== x.v) tch[k] = x.v;
+    }
+    if (Object.keys(tch).length) fields.tgt = tch;
     const nofeed = !!r.getElementById("ed_nofeed")?.checked;
     if (a) {
       // only what was changed in the form, against the record as it was when the form opened; a field someone else changed
@@ -8781,6 +8909,8 @@ class ReptileRoomCard extends RoomCardBase {
       const b = this._edBase && String(this._edKey || "") === `ed:${a.uid}` ? this._edBase : null;
       const was = b ? cleanAnimal(parse(b.description)) : a, wasName = b ? b.summary : a.realName;
       const ch = this._diff({ ...was, name: wasName }, fields);
+      // (_diff compares objects as text: care, careSet and tgt are only in fields when they changed)
+      ["care", "careSet", "tgt"].forEach((k) => { if (k in fields) ch[k] = fields[k]; else delete ch[k]; });
       if (nofeed !== !!was.noFeedTracking) ch.noFeedTracking = nofeed;
       if (!Object.keys(ch).length) { s.editing = null; this._render(); return; }
       const nowRec = { ...a, name: a.realName };
@@ -8811,6 +8941,7 @@ class ReptileRoomCard extends RoomCardBase {
     if (sq) sq.addEventListener("input", () => { s.sq = sq.value; clearTimeout(this._sqT); this._sqT = setTimeout(() => { this._wantFocus = { sel: "#sq", at: Date.now() }; this._render(); }, 120); });
     r.querySelectorAll("[data-sopen]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.sopen, modal: null, fromSearch: true, more: {}, ev: "note", fpick: null, shedPick: null, confirmDel: null, editing: null, editLog: null }); this._render(); }));
     r.querySelectorAll("[data-sfz]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { modal: "freezer", fzItem: el.dataset.sfz, fromSearch: true, more: {}, editLog: null, confirmDel: null }); this._render(); }));
+    r.querySelectorAll("[data-tend]").forEach((el) => el.addEventListener("click", this._once(`tend:${el.dataset.tend}`, () => this._tendAll(el.dataset.tend))));
     r.getElementById("moneypref")?.addEventListener("change", (e) => this._setMoneyPref(e.target.value));
     r.getElementById("fzitem")?.addEventListener("change", (e) => { s.fzItem = e.target.value; });
     const fzSig = () => ["fzitem", "fzqty", "fzprice", "fznote", "fzdate"].map((id) => (r.getElementById(id) ? r.getElementById(id).value.trim() : "")).join("|");
@@ -8867,6 +8998,8 @@ class ReptileRoomCard extends RoomCardBase {
       if (["feed", "refuse"].includes(t) && a.prey) d.prey = a.prey.replace(/,?\s*F\/T.*$/i, "");
       return this._logVia("reptile_log", d, a.uid, R_LOG);
     })));
+    r.querySelectorAll("[data-care]").forEach((el) => el.addEventListener("click", this._once(`care:${a.uid}:${el.dataset.care}`, () => { const c = (a.careDue || []).find((x) => x.k === el.dataset.care); return c ? this._careLog(a, "care", c) : false; })));
+    r.querySelectorAll("[data-gear]").forEach((el) => el.addEventListener("click", this._once(`gear:${a.uid}:${el.dataset.gear}`, () => { const g = (a.gearList || [])[+el.dataset.gear]; return g ? this._careLog(a, "gear", g) : false; })));
     r.querySelector("[data-shed]")?.addEventListener("click", () => { s.shedPick = s.shedPick === a.uid ? null : a.uid; this._render(); });
     r.querySelectorAll("[data-sq]").forEach((el) => el.addEventListener("click", this._once(`shed:${a.uid}`, async () => { s.shedPick = null; return this._logVia("reptile_log", { ...base, type: "shed", quality: el.dataset.sq }, a.uid, R_LOG); })));
     const wSig = () => (r.getElementById("wq") ? r.getElementById("wq").value.trim() : "");
@@ -8980,6 +9113,11 @@ input:not([type=checkbox]):not([type=radio]), select { min-height: 40px; box-siz
 .phv .pvimg img { max-width: 100%; max-height: 100%; object-fit: contain; }
 
 .tthumb { pointer-events: none; }
+.cgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9em), 1fr)); gap: 0 10px; }
+.grow2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr)); gap: 0 8px; padding: 6px 0; border-bottom: 1px solid var(--t-line); }
+.kv.care.due > span:first-child { color: var(--t-warn); }
+.late { color: var(--t-late); }
+.tend { margin-top: 6px; }
 .srow { display: block; width: 100%; text-align: left; margin: 0 0 6px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--t-line); background: #221c16; color: var(--t-ink); font: inherit; cursor: pointer; }
 #sq { width: 100%; margin-bottom: 8px; }
 .wrange { margin: 4px 0 6px; }

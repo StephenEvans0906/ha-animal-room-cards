@@ -121,6 +121,7 @@ setTimeout(async () => {
     const recent = addDays(todayStr(), -2);
     const saved = data["todo.reptile_log"].map((x) => x.description);
     data["todo.reptile_log"].forEach((x) => { const d = JSON.parse(x.description); if (d.type === "feed") { d.date = recent; x.description = J(d); } });
+    R._mc = null; // (the items were changed in place, which Home Assistant never does: the card's model cache is cleared)
     R._render();
     const r2 = R.shadowRoot;
     assert.ok(!r2.querySelector(".flrow"), "no rows in compact mode");
