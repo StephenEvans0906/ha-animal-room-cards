@@ -84,7 +84,7 @@
     ["item", ["item", "product", "purchase", "purchased", "bought", "what", "item name", "product name", "thing"]],
     ["price", ["price", "cost", "paid", "total", "$", "spent", "amount", "amount paid", "price paid", "total cost", "usd", "dollars"]],
     ["cat", ["category", "cat", "kind", "expense type", "purchase type"]],
-    ["seller", ["store", "shop", "seller", "vendor", "from", "where bought", "retailer", "bought from", "source", "supplier", "lfs"]],
+    ["seller", ["store", "shop", "seller", "vendor", "from", "where bought", "where", "bought at", "retailer", "bought from", "source", "supplier", "lfs"]],
     ["param", ["parameter", "param", "test", "measurement", "metric", "reading type", "analyte", "element", "test type", "parameter name", "type"]],
     ["value", ["value", "result", "reading", "level", "measured value", "test result", "results"]],
     ["unit", ["unit", "units", "uom", "unit of measure"]],
@@ -122,7 +122,7 @@
     const unit = unitHint(raw);
     const n = normHead(raw);
     const tries = [n, n.replace(/\s*(ppm|mg l|mgl|dkh|dgh|ppt|sg|f|c|%|percent|level|test|reading|value|results?)$/g, "").trim(), n.replace(/^(water|tank|test|total)\s+/, "").trim(), n.replace(/[^a-z0-9#$%?+ -]/g, "").trim()];
-    for (const t of tries) if (t && synMap.has(t)) return { to: synMap.get(t), unit };
+    for (const t of tries) if (t && synMap.has(t)) { const to = synMap.get(t); return { to: to === "wc" && unit === "gal" ? "wcgal" : to, unit }; }
     // "°F" alone, "Temp °C"
     if (/^\s*[°º]?\s*[fc]\s*$/i.test(raw)) return { to: "wp:temp", unit };
     for (const t of tries) if (t && customMap.has(t)) return { to: "custom", name: customMap.get(t), unit };
@@ -611,10 +611,11 @@
         let date = null, time = null;
         if (dIdx >= 0) {
           const raw = str(cells[dIdx]).trim();
-          if (raw) { const rd = readDate(raw, order); if (!rd) { skip(`Can't Read The Date "${raw.slice(0, 30)}"`); continue; } date = rd.date; time = rd.time; if (layout === "long") lastDate = rd; }
+          if (raw) { const rd = readDate(raw, order); if (!rd) { skip(`Can't Read The Date "${raw.slice(0, 30)}"`); continue; } date = rd.date; time = rd.time; }
           else if (layout === "long" && lastDate) { date = lastDate.date; time = lastDate.time; }
         }
         if (tIdx >= 0 && str(cells[tIdx]).trim()) { const tm = readTime(cells[tIdx]); if (tm != null) time = tm; }
+        if (layout === "long" && dIdx >= 0 && str(cells[dIdx]).trim()) lastDate = { date, time };
         const valuesFilled = cols.some((c) => c.i !== dIdx && c.i !== tIdx && c.i !== tankIdx && c.to !== "skip" && str(cells[c.i]).trim());
         if (!valuesFilled) { out.empty++; continue; } // a date with nothing else: a template row not filled in yet
         if (date && date > tomorrow) { skip(`Date Is In The Future (${fmtDate(date)})`); continue; }
@@ -668,7 +669,7 @@
           if (!tankLabel) { skip("No Tank"); continue; }
           const unit = (uc >= 0 ? unitHint(cells[uc]) : "") || rv.unit || m.unit || "";
           let k, v;
-          if (key) { const u = answers[`unit:${key}`] && !unit ? answers[`unit:${key}`] : unit && UNIT_OPTS[key] ? normUnit(key, unit) : unitOf(key, "", [rawV], [unit]).unit; v = toStored(key, rv.v, u); k = key; if (v == null) { skip(`${WP[key].n} ${rawV} Is Not Possible`); continue; } }
+          if (key) { const u = !UNIT_OPTS[key] ? unit : answers[`unit:${key}`] && !unit ? answers[`unit:${key}`] : unit ? normUnit(key, unit) : unitOf(key, "", [rawV], [unit]).unit; v = toStored(key, rv.v, u); k = key; if (v == null) { skip(`${WP[key].n} ${rawV} Is Not Possible`); continue; } }
           else { const nm = m.name || cleanCustomName(pname); k = customKey(nm); v = rv.v; tankRec(tankLabel).params.set(k, { k, name: nm, unit: (uc >= 0 ? str(cells[uc]).trim() : "").slice(0, 12) }); }
           const gk = `${tankLabel.toLowerCase()}\u241f${date}\u241f${time == null ? "" : time}`;
           let g = groups.get(gk);
@@ -688,7 +689,7 @@
             const key = c.to.slice(3), rv = readValue(raw, decimalComma);
             if (rv.none) continue;
             if (rv.v == null) { problem(WP[key].n, raw, "Isn't A Number"); continue; }
-            const v = toStored(key, rv.v, rv.unit && UNIT_OPTS[key] ? normUnit(key, rv.unit) : unitFor[c.i]);
+            const v = toStored(key, rv.v, rv.unit && UNIT_OPTS[key] ? normUnit(key, rv.unit) : UNIT_OPTS[key] ? unitFor[c.i] : rv.unit || unitHint(c.heading));
             if (v == null) { problem(WP[key].n, raw, "Is Not Possible"); continue; }
             vals[key] = v; tankRec(tankLabel).params.set(key, { k: key });
           } else if (c.to === "custom") {

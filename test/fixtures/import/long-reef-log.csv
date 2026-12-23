@@ -1,0 +1,9 @@
+Timestamp,System,Measurement,Value,Unit
+2026-11-01 08:00,Reef 40,Alkalinity,8.3,dKH
+2026-11-01 08:00,Reef 40,Calcium,420,ppm
+2026-11-01 08:00,Reef 40,Magnesium,1350,ppm
+2026-11-01 08:00,Reef 40,Salinity,1.025,SG
+2026-11-01 08:00,Reef 40,Phosphate,30,ppb
+2026-11-08 08:00,Reef 40,Alkalinity,2.9,meq/L
+2026-11-08 08:00,Reef 40,Temperature,25.5,°C
+2026-11-08 08:00,Reef 40,Iodine,0.06,ppm

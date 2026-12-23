@@ -111,7 +111,7 @@
   #sheetcard:has(#sheetfile:focus-visible) label[for=sheetfile] { outline: 2px solid var(--accent); outline-offset: 2px; }
   #sheetimp { position: fixed; inset: 0; z-index: 1000; background: var(--bg); overflow-y: auto; -webkit-overflow-scrolling: touch; }
   #sheetimp .sibox { max-width: 560px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)); box-sizing: border-box; }
-  #sheetimp .shead { display: flex; align-items: center; gap: 10px; position: sticky; top: 0; background: var(--bg); padding: 6px 0 8px; z-index: 2; }
+  #sheetimp .shead { display: flex; align-items: center; gap: 10px; position: sticky; top: 0; background: var(--bg); padding: 6px 0 8px; margin-bottom: 8px; border-bottom: 1px solid var(--line); z-index: 2; }
   #sheetimp .shead h2 { flex: 1; margin: 0; font-size: 20px; color: var(--accent); }
   #sheetimp .shead h2:focus { outline: none; }
   #sheetimp .shead button { width: 48px; min-height: 48px; margin: 0; background: transparent; border-color: transparent; font-size: 20px; }
@@ -143,7 +143,10 @@
   .sisample li { padding: 7px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
   .sisample li:first-child { border-top: 0; }
   #sheetimp details { margin-top: 10px; }
-  #sheetimp summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+  #sheetimp summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; font-weight: 600; list-style: none; }
+  #sheetimp summary::-webkit-details-marker { display: none; }
+  #sheetimp summary::before { content: "▸"; color: var(--accent); transition: transform .15s; }
+  #sheetimp details[open] > summary::before { transform: rotate(90deg); }
   #sheetimp details ul { margin: 0; padding-left: 18px; font-size: 14px; color: var(--muted); }
   #sheetimp details li { margin: 3px 0; overflow-wrap: anywhere; }
   .siprog { width: 100%; height: 10px; border-radius: 6px; overflow: hidden; background: #0e2026; border: 1px solid var(--line); margin: 14px 0 8px; }
@@ -257,10 +260,8 @@
   <section class="card" id="sheetcard">
     <h2>Import From Spreadsheet Or App</h2>
     <div class="muted">Bring your history from Excel, Google Sheets or another aquarium app: water tests, water changes, feeding, notes, livestock and purchases. Free, and nothing on the phone is replaced.</div>
-    <div class="row">
-      <label class="btn primary" for="sheetfile">📊 Choose A File</label>
-      <button id="sheettpl">⬇️ Download A Template</button>
-    </div>
+    <label class="btn primary" for="sheetfile">📊 Choose A File</label>
+    <button id="sheettpl">⬇️ Download A Template</button>
     <input type="file" id="sheetfile" accept=".csv,.tsv,.txt,.xlsx,text/csv,text/tab-separated-values,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="Spreadsheet File">
     <div class="muted small" style="margin-top:8px">CSV, TSV or Excel (.xlsx). From another app, look for Export or Share As CSV in its settings.</div>
   </section>
@@ -339,7 +340,7 @@
 </div></div>
 <!-- Import From Spreadsheet Or App: the full-screen steps (filled in by app.js) -->
 <div id="sheetimp" class="hidden" role="dialog" aria-modal="true" aria-labelledby="si_title"><div class="sibox">
-  <div class="shead"><h2 id="si_title" tabindex="-1">Import From Spreadsheet Or App</h2><button id="si_close" aria-label="Close">✕</button></div>
+  <div class="shead"><h2 id="si_title" tabindex="-1">Import Your History</h2><button id="si_close" aria-label="Close">✕</button></div>
   <div id="si_body"></div>
 </div></div>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"><span id="toasttext"></span><button id="toastact" class="hidden"></button></div>
