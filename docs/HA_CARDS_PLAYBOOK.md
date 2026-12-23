@@ -1,6 +1,6 @@
 # Playbook: bring the Reptile and Isopod HA pages up to Siphon's level
 
-**Now on:** Reptile: Phase R4 (R0–R3 done) · Isopod: Phase I3
+**Now on:** Reptile: Phase R5 (R0–R4 done) · Isopod: Phase I3
 
 **Scope: everything, unattended.** Stephen asked for the full job, run in the background with no input from him:
 every item below is done, in order, to the end. Nothing here waits for him. Where a choice is needed, the playbook gives
@@ -146,15 +146,15 @@ Survey: `docs/playbook/reptile-survey.md`. Tests 200–249.
 - [x] Editing an entry's date or amount re-derives what follows (freezer count, last fed, last weight).
 
 ### Phase R4: wording, names, layout
-- [ ] Title Case: "Next Feed", "Feed Due Today", "No Feeds Logged", "In Blue, Feeding Paused", every toast, label,
+- [x] Title Case: "Next Feed", "Feed Due Today", "No Feeds Logged", "In Blue, Feeding Paused", every toast, label,
   placeholder; ⚠️ on every refusal; dates in screen format; "Fed Today" style ago text.
-- [ ] Facts not how-to: drop "e.g." hints and long notes (Purchase hint, freezer price note).
-- [ ] Names saved capitalized (animals, freezer items, purchases); rename carries log, photos, Money.
-- [ ] Restore an **Add Animal** button (handler exists, button doesn't) with a duplicate-name check.
-- [ ] "No Schedule" shown quietly where feed tracking is off.
-- [ ] Layout audit at 320/360/412 px and 200% text: feeding-list rows and three buttons, freezer grid, weight chart,
+- [x] Facts not how-to: drop "e.g." hints and long notes (Purchase hint, freezer price note).
+- [x] Names saved capitalized (animals, freezer items, purchases); rename carries log, photos, Money.
+- [x] Restore an **Add Animal** button (handler exists, button doesn't) with a duplicate-name check.
+- [x] "No Schedule" shown quietly where feed tracking is off.
+- [x] Layout audit at 320/360/412 px and 200% text: feeding-list rows and three buttons, freezer grid, weight chart,
   temp/RH history, Edit Animal rows, Money popup. Chromium test like test52.
-- [ ] AGENTS.md mentions a 📈 Sensors header button the card lacks. Default: fix AGENTS.md (the temp/RH history in
+- [x] AGENTS.md mentions a 📈 Sensors header button the card lacks. Default: fix AGENTS.md (the temp/RH history in
   each animal popup already covers it); log it.
 
 ### Phase R5: Money parity
