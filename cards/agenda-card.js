@@ -97,6 +97,31 @@ const parseSummary = (rawSummary, allDay, endDt) => {
   return { title, tag, isDue };
 };
 
+// All-day events this many days or longer go on one line in the Ongoing card instead of repeating every day.
+const LONG_EVENT_DAYS = 4;
+
+const shortDate = (d) => `${MONTHS_SHORT[d.getMonth()]} ${d.getDate()}`;
+
+// "Ann - Winter Break" and "Ben - Winter Break" on the same dates become one line tagged with both names.
+const mergeOngoing = (list) => {
+  const groups = new Map();
+  for (const ev of list) {
+    const m = /^([^-\u2013]{1,24}?)\s+[-\u2013]\s+(.+)$/.exec(ev.title);
+    const base = m ? m[2].trim() : ev.title;
+    const k = `${base.toLowerCase()}|${ev.startIdx <= 0 ? "now" : ev.startIdx}|${ev.endIdx}`;
+    const g = groups.get(k);
+    if (g) g.items.push({ ev, base, name: m ? m[1].trim() : "" });
+    else groups.set(k, { items: [{ ev, base, name: m ? m[1].trim() : "" }] });
+  }
+  return [...groups.values()].map(({ items }) => {
+    const first = items[0].ev;
+    if (items.length < 2 || !items.every((x) => x.name)) return items.map((x) => x.ev);
+    const names = [...new Set(items.map((x) => x.name))];
+    const join = (f) => [...new Set(items.map((x) => x.ev[f]).filter(Boolean))].join("\n");
+    return [{ ...first, title: `${items[0].base} \u00b7 ${names.join(", ")}`, loc: join("loc"), desc: join("desc") }];
+  }).flat();
+};
+
 class AgendaCard extends HTMLElement {
   constructor() {
     super();
@@ -359,6 +384,7 @@ class AgendaCard extends HTMLElement {
     const days = this._days;
     const calCounts = this._calendars.map(() => 0);
     const dayBuckets = Array.from({ length: days }, () => ({ allDay: [], timed: [] }));
+    const long = [];
 
     for (let ci = 0; ci < this._calendars.length; ci++) {
       const cal = this._calendars[ci];
@@ -389,6 +415,22 @@ class AgendaCard extends HTMLElement {
           if (isHidden) continue;
 
           const parsed = parseSummary(ev.summary, true, null);
+          if (!parsed.isDue && endIdx - startIdx >= LONG_EVENT_DAYS) {
+            const last = new Date(today.getFullYear(), today.getMonth(), today.getDate() + endIdx - 1);
+            long.push({
+              key: `${ci}:long:${ei}`,
+              color: cal.color,
+              when: startIdx > 0 ? `From ${shortDate(startDate)}` : `Thru ${shortDate(last)}`,
+              title: parsed.title,
+              tag: parsed.tag || (startIdx > 0 ? `Thru ${shortDate(last)}` : ""),
+              past: false,
+              loc,
+              desc,
+              startIdx,
+              endIdx,
+            });
+            continue;
+          }
           const when = parsed.isDue ? "Due" : "All Day";
           for (let d = from; d < to; d++) {
             dayBuckets[d].allDay.push({
@@ -446,7 +488,8 @@ class AgendaCard extends HTMLElement {
       );
     }
 
-    return { today, calCounts, dayBuckets };
+    long.sort((a, z) => a.startIdx - z.startIdx || a.endIdx - z.endIdx || a.title.localeCompare(z.title));
+    return { today, calCounts, dayBuckets, ongoing: mergeOngoing(long) };
   }
 
   _renderRow(ev) {
@@ -481,7 +524,7 @@ class AgendaCard extends HTMLElement {
     if (!this._wrapEl || !this._config) return;
     const now = new Date(Date.now());
     const bigDate = `${DAYS_FULL[now.getDay()]}, ${MONTHS_SHORT[now.getMonth()]} ${now.getDate()}`;
-    const { today, calCounts, dayBuckets } = this._buildModel(now);
+    const { today, calCounts, dayBuckets, ongoing } = this._buildModel(now);
 
     const chipsHtml = this._calendars
       .map((cal, idx) => {
@@ -516,6 +559,14 @@ class AgendaCard extends HTMLElement {
         `</section>`;
     } else {
       const cards = [];
+      if (ongoing.length) {
+        cards.push(
+          `<section class="card ongoing">` +
+          `<h2>Ongoing</h2>` +
+          `<div class="rows">${ongoing.map((ev) => this._renderRow(ev)).join("")}</div>` +
+          `</section>`
+        );
+      }
       for (let d = 0; d < this._days; d++) {
         const bucket = dayBuckets[d];
         const rows = [...bucket.allDay, ...bucket.timed];
@@ -664,6 +715,7 @@ h2 .more {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+.ongoing { grid-column: 1 / -1; }
 /* rows */
 .rows {
   display: flex;

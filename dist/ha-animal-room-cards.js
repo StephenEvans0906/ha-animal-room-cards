@@ -15883,7 +15883,8 @@ const STYLE = `
 :host {
   display: block;
   box-sizing: border-box;
-  background: transparent;
+  min-height: 100%;
+  background: #0e1113;
   --surface: #161a1e;
   --surface-alt: #12161a;
   --surface-mini: #13171a;
@@ -18332,7 +18333,9 @@ class HomeCard extends HTMLElement {
     const days = list.slice(0, 5).map((d) => {
       const dt = parseLocalDate(d.datetime);
       const dayLabel = dt ? DAYS_SHORT[dt.getDay()] : "";
-      const ico = WEATHER_ICONS[String(d.condition || "").toLowerCase()] || "mdi:weather-cloudy";
+      // A daily forecast is about the day: some sources say clear-night for a sunny one.
+      const cond = String(d.condition || "").toLowerCase();
+      const ico = WEATHER_ICONS[cond === "clear-night" ? "sunny" : cond] || "mdi:weather-cloudy";
       const hi = d.temperature !== undefined && d.temperature !== null && Number.isFinite(Number(d.temperature))
         ? `${Math.round(Number(d.temperature))}°`
         : "—";
@@ -19397,6 +19400,31 @@ const parseSummary = (rawSummary, allDay, endDt) => {
   return { title, tag, isDue };
 };
 
+// All-day events this many days or longer go on one line in the Ongoing card instead of repeating every day.
+const LONG_EVENT_DAYS = 4;
+
+const shortDate = (d) => `${MONTHS_SHORT[d.getMonth()]} ${d.getDate()}`;
+
+// "Ann - Winter Break" and "Ben - Winter Break" on the same dates become one line tagged with both names.
+const mergeOngoing = (list) => {
+  const groups = new Map();
+  for (const ev of list) {
+    const m = /^([^-\u2013]{1,24}?)\s+[-\u2013]\s+(.+)$/.exec(ev.title);
+    const base = m ? m[2].trim() : ev.title;
+    const k = `${base.toLowerCase()}|${ev.startIdx <= 0 ? "now" : ev.startIdx}|${ev.endIdx}`;
+    const g = groups.get(k);
+    if (g) g.items.push({ ev, base, name: m ? m[1].trim() : "" });
+    else groups.set(k, { items: [{ ev, base, name: m ? m[1].trim() : "" }] });
+  }
+  return [...groups.values()].map(({ items }) => {
+    const first = items[0].ev;
+    if (items.length < 2 || !items.every((x) => x.name)) return items.map((x) => x.ev);
+    const names = [...new Set(items.map((x) => x.name))];
+    const join = (f) => [...new Set(items.map((x) => x.ev[f]).filter(Boolean))].join("\n");
+    return [{ ...first, title: `${items[0].base} \u00b7 ${names.join(", ")}`, loc: join("loc"), desc: join("desc") }];
+  }).flat();
+};
+
 class AgendaCard extends HTMLElement {
   constructor() {
     super();
@@ -19659,6 +19687,7 @@ class AgendaCard extends HTMLElement {
     const days = this._days;
     const calCounts = this._calendars.map(() => 0);
     const dayBuckets = Array.from({ length: days }, () => ({ allDay: [], timed: [] }));
+    const long = [];
 
     for (let ci = 0; ci < this._calendars.length; ci++) {
       const cal = this._calendars[ci];
@@ -19689,6 +19718,22 @@ class AgendaCard extends HTMLElement {
           if (isHidden) continue;
 
           const parsed = parseSummary(ev.summary, true, null);
+          if (!parsed.isDue && endIdx - startIdx >= LONG_EVENT_DAYS) {
+            const last = new Date(today.getFullYear(), today.getMonth(), today.getDate() + endIdx - 1);
+            long.push({
+              key: `${ci}:long:${ei}`,
+              color: cal.color,
+              when: startIdx > 0 ? `From ${shortDate(startDate)}` : `Thru ${shortDate(last)}`,
+              title: parsed.title,
+              tag: parsed.tag || (startIdx > 0 ? `Thru ${shortDate(last)}` : ""),
+              past: false,
+              loc,
+              desc,
+              startIdx,
+              endIdx,
+            });
+            continue;
+          }
           const when = parsed.isDue ? "Due" : "All Day";
           for (let d = from; d < to; d++) {
             dayBuckets[d].allDay.push({
@@ -19746,7 +19791,8 @@ class AgendaCard extends HTMLElement {
       );
     }
 
-    return { today, calCounts, dayBuckets };
+    long.sort((a, z) => a.startIdx - z.startIdx || a.endIdx - z.endIdx || a.title.localeCompare(z.title));
+    return { today, calCounts, dayBuckets, ongoing: mergeOngoing(long) };
   }
 
   _renderRow(ev) {
@@ -19781,7 +19827,7 @@ class AgendaCard extends HTMLElement {
     if (!this._wrapEl || !this._config) return;
     const now = new Date(Date.now());
     const bigDate = `${DAYS_FULL[now.getDay()]}, ${MONTHS_SHORT[now.getMonth()]} ${now.getDate()}`;
-    const { today, calCounts, dayBuckets } = this._buildModel(now);
+    const { today, calCounts, dayBuckets, ongoing } = this._buildModel(now);
 
     const chipsHtml = this._calendars
       .map((cal, idx) => {
@@ -19816,6 +19862,14 @@ class AgendaCard extends HTMLElement {
         `</section>`;
     } else {
       const cards = [];
+      if (ongoing.length) {
+        cards.push(
+          `<section class="card ongoing">` +
+          `<h2>Ongoing</h2>` +
+          `<div class="rows">${ongoing.map((ev) => this._renderRow(ev)).join("")}</div>` +
+          `</section>`
+        );
+      }
       for (let d = 0; d < this._days; d++) {
         const bucket = dayBuckets[d];
         const rows = [...bucket.allDay, ...bucket.timed];
@@ -19964,6 +20018,7 @@ h2 .more {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+.ongoing { grid-column: 1 / -1; }
 /* rows */
 .rows {
   display: flex;
@@ -23450,6 +23505,11 @@ const parseEntityTime = (st) => {
   return Number.isFinite(parsed) ? parsed / 1000 : null;
 };
 
+// A visit with nobody in it: an empty scene, or a broken camera picture. Longer ones always stay.
+const PERSON_RE = /\b(m[ae]n|wom[ae]n|person|people|driver|kids?|child(ren)?|boys?|girls?|toddler|worker|someone|figure|neighbor)\b/i;
+const EMPTY_RE = /^(an? )?empty\b|\b(nobody|no one|no-one)\b|\b(corrupt\w*|garbled|unreadable)\b|no visible subject/i;
+const isEmptyVisit = (v) => v.m <= 2 && EMPTY_RE.test(v.desc) && !PERSON_RE.test(v.desc);
+
 const parseVisits = (res) => {
   const items = res && Array.isArray(res.items) ? res.items : [];
   const out = [];
@@ -23577,6 +23637,11 @@ class CameraVisitsCard extends HTMLElement {
       if (!t || typeof t.closest !== "function") return;
       if (t.classList.contains("modal-bg") || t.closest("[data-close]")) {
         this._closeModal();
+        return;
+      }
+      if (t.closest("[data-show-empty]")) {
+        this._showEmpty = !this._showEmpty;
+        this._render();
         return;
       }
       if (t.closest("[data-show-more]")) {
@@ -23920,7 +23985,8 @@ class CameraVisitsCard extends HTMLElement {
       return;
     }
 
-    const visits = this._visits;
+    const emptyCount = this._visits.filter(isEmptyVisit).length;
+    const visits = this._showEmpty ? this._visits : this._visits.filter((v) => !isEmptyVisit(v));
     const weekCutoff = nowSec - WEEK_SEC;
     let todayCount = 0;
     let weekCount = 0;
@@ -23940,6 +24006,10 @@ class CameraVisitsCard extends HTMLElement {
     const statsLine = statsParts.join(" · ");
     const bannerHtml = this._renderBanner(live);
 
+    const emptyHtml = emptyCount
+      ? `<button type="button" class="more-btn" data-show-empty>${this._showEmpty ? "Hide" : "Show"} ${emptyCount} With Nobody In Them</button>`
+      : "";
+
     if (!visits.length) {
       this.shadowRoot.innerHTML =
         `<style>${STYLE}</style>` +
@@ -23953,6 +24023,7 @@ class CameraVisitsCard extends HTMLElement {
         `<div class="empty-title">No Visitors Logged Yet</div>` +
         `<div class="empty-sub">Each visit shows up here once it ends.</div>` +
         `</div>` +
+        emptyHtml +
         `</div>` +
         this._renderModal(nowDate, live);
       return;
@@ -23997,6 +24068,7 @@ class CameraVisitsCard extends HTMLElement {
       bannerHtml +
       groupsHtml +
       moreHtml +
+      emptyHtml +
       `</div>` +
       this._renderModal(nowDate, live);
   }
