@@ -29,9 +29,9 @@ Livestock That Stays Right
 • Molts, berried females and breeding notes
 • Undo or delete entries: the counts follow, and when a later count sets the number, it says so
 
-On Your Home Screen (Siphon Pro)
+On Your Home Screen
 • A Today widget with every water change, feeding, dose and filter clean that's due
-• Tick tasks off right on the widget: tap once, tap again to log, tap again to undo
+• Tick tasks off right on the widget (Siphon Pro): tap once, tap again to log, tap again to undo
 
 Photos, Plants And Care
 • Add photos to a tank, a livestock row or a plant, and see them in a viewer
@@ -45,7 +45,7 @@ Sales And Spending (Optional)
 
 Free, With An Optional Siphon Pro
 • Siphon Free covers up to 3 active tanks and this year in Money
-• Siphon Pro is one payment through Google Play, no subscription: unlimited tanks, the home screen widget with tick-off, water insights, phone reminders and past years in Money
+• Siphon Pro is one payment through Google Play, no subscription: unlimited tanks, ticking tasks off on the home screen widget, water insights, phone reminders and past years in Money
 
 Your Data Stays Yours
 • Everything is kept on your phone. No account, no ads, no tracking
