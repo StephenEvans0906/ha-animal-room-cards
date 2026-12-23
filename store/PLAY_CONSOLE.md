@@ -1,6 +1,6 @@
 # Siphon: Google Play Console Walkthrough (Closed Testing)
 
-Everything below is done on a computer at https://play.google.com/console. Menu names change now and then; if one differs slightly, look for the nearest match. Texts to paste come from `store/listing.md`.
+The ordered click-by-click list for launch is `docs/launch/checklist.md`; this page explains each step. Everything below is done on a computer at https://play.google.com/console. Menu names change now and then; if one differs slightly, look for the nearest match. Texts to paste come from `store/listing.md`.
 
 Key facts: app "Siphon: Aquarium & Fish Tank" (shows as "Siphon" on phones), package `app.siphon.tanks` (permanent), free to download with one optional in-app purchase (Siphon Pro, product id `siphon_pro`, one-time, no subscription), no ads, no accounts, all data stays on the phone.
 
@@ -30,21 +30,29 @@ Key facts: app "Siphon: Aquarium & Fish Tank" (shows as "Siphon" on phones), pac
 The dashboard shows a "Set up your app" task list (also under Policy and programs, then **App content**). Do each task:
 
 1. **Privacy policy:** paste `https://stephenevans0906.github.io/ha-animal-room-cards/privacy.html`
-2. **App access:** choose "All functionality is available without special access". (Google Play builds don't offer the Home Assistant link at all: the hidden 7-tap switch is only in the GitHub test builds.)
+2. **App access:** choose "All functionality is available without special access". There is no sign-in anywhere in a Play build. Checked in the code 2026-12-23 (`docs/launch/data-safety.md` section 4): the Home Assistant link is hidden behind 7 taps on the build line, and that tap handler returns at once in a build stamped `store: "play"` (`app/www/app.js`, `if (playBuild && !owner) return;`); the sign-in callback also ignores links while the link is hidden. Test builds are a different app id (`app.siphon.tanks.test`), so nothing from them carries over. Before each Play release, check it on a phone: tap the build line 10 times; nothing should appear.
+   - Siphon Pro is a purchase, not a restricted login, so no credentials are needed. If Google asks how to reach Pro features anyway, paste: `Closed-test builds unlock Siphon Pro for every tester. In a production build, Pro is the one-time in-app product siphon_pro; license testers can buy it with Google's test card. Pro adds unlimited tanks (Free: 3 active), widget tick-off, water insights, phone reminders and past years in Money. Free never locks or hides existing data.`
 3. **Ads:** choose "No, my app does not contain ads".
-4. **Content rating:** start the questionnaire. Email: siphon.app.help@gmail.com. Category: **All Other App Types** (not a game, not social). Answer **Yes** to "users can purchase digital goods" (Siphon Pro). Answer No to violence, sexual content, gambling, drugs, and user-generated content shared with others. Expected result: Everyone (it may note "In-app purchases").
+4. **Content rating:** start the questionnaire (refreshed 2026-12-23). Email: siphon.app.help@gmail.com. Category: **All Other App Types** (not a game, not social, not a reference/news app). Answers:
+   - Violence, fear, sexuality, nudity, crude humor, language, drugs, alcohol, tobacco, gambling or simulated gambling: **No** to every one.
+   - Does the app let users interact or exchange content with other users (chat, posting, user profiles)? **No.** The share sheet (exports, and the shareable tank card when it ships) hands a file to another app the user picks; Siphon has no in-app sharing between users, no feed and no messaging.
+   - Does the app share the user's location with other users? **No.** (Siphon never reads location.)
+   - Can users purchase digital goods? **Yes** (Siphon Pro, a one-time unlock through Google Play). Randomized items / loot boxes: **No**.
+   - Unrestricted internet access (a web browser)? **No.** (The privacy link opens one fixed page.)
+   - Expected result: **Everyone** / ESRB Everyone / PEGI 3, with the "In-App Purchases" note. Redo the questionnaire if a later feature adds user-to-user content.
 5. **Target audience and content:** choose 18 and over (safest for an app not made for children; the app is not aimed at kids). Answer No to "appeals to children".
-6. **Data safety:**
+6. **Data safety:** answers, code evidence and the full permission list are in `docs/launch/data-safety.md` (re-derived from the code 2026-12-23; unchanged from before).
    - Does your app collect or share any of the required user data types? **No.**
-   - Notes from listing.md: all data stays on the device; the optional Home Assistant sign-in sends data only to the user's own server, chosen by the user, not to you.
-   - Siphon Pro: the payment happens in Google Play's own purchase screen and is handled by Google. The app only asks Google Play, on the phone, whether this Google account owns Siphon Pro, and keeps the yes/no on the phone. Data processed only on the device isn't "collected" in Google's definition, so the answer stays No. (Not checked against the form's current help text; if Play Console asks about purchases, the safe fallback is: Financial info → Purchase history, collected, not shared, required, purpose App functionality.)
-   - Encryption in transit: not applicable (nothing is sent to you).
-   - Deletion: uninstalling deletes all data.
+   - Account creation: **My app does not allow users to create an account.**
+   - Siphon Pro: Google's help says data the payment service (Google Play's billing system) collects needn't be declared, and Siphon sends nothing of its own. Fallback only if Google pushes back: Financial info → Purchase history, collected, not shared, required, App functionality.
+   - Encryption in transit and deletion questions disappear after answering No. Deletion: uninstalling deletes all data.
    - Save, then submit.
 7. **Government apps:** No.
 8. **Financial features:** choose "My app doesn't provide any financial features" (the Money line only logs the user's own sales). Selling Siphon Pro through Google Play is an in-app purchase, not a financial feature (that declaration is about banking, loans, payments services, crypto and the like).
 9. **Health:** choose "No" / my app has no health features.
-10. **News apps:** No (not a news app). Also answer No to any other tasks that appear (COVID-19, advertising ID: choose that the app does not use advertising ID, social features, etc.).
+10. **News apps:** No (not a news app). Also answer No to any other tasks that appear (COVID-19, social features, etc.).
+11. **Advertising ID:** "Does your app use advertising ID?" **No.** The merged manifest has no `com.google.android.gms.permission.AD_ID` and there are no ads or analytics SDKs (checked 2026-12-23).
+12. **Foreground service, exact alarm, photo permissions:** none of these declarations apply; the app has no foreground service, removes `SCHEDULE_EXACT_ALARM`, and uses the system photo picker (no `READ_MEDIA_IMAGES`). If Play Console shows one of these tasks after a new feature lands, check `docs/launch/data-safety.md` section 5 first.
 
 If a task asks for something not listed here, answer for an offline, free utility app with no accounts.
 
@@ -96,18 +104,13 @@ The app sells one thing: **Siphon Pro**, a one-time, non-consumable product (unl
 
 1. Go to **Test and release**, then **Testing**, then **Closed testing**. (Older layouts: Release, Testing.)
 2. Use the default track ("Closed testing - Alpha") or **Create track**. One track is plenty.
-3. **Countries/regions:** open the **Countries/regions** tab, choose Add countries, and tick where testers live (or all). Save.
+3. **Countries/regions:** open the **Countries/regions** tab, choose Add countries, and tick **United States** only (Siphon launches in the US only; a tester outside the US can't install it). Save.
 4. **Testers tab:** choose **Create email list**, name it "Siphon testers", and add Gmail addresses (12 or more; add 15 to be safe). Alternatively enter a Google Group email, which is easier to grow later. ✅ Made 2026-12-23: **siphon-testers@googlegroups.com** (anyone can join; join link https://groups.google.com/g/siphon-testers): use this instead of an email list. Tick the list and set the feedback email or URL (siphon.app.help@gmail.com). Save.
 5. Choose **Create new release** (on the Releases tab).
 6. **Play App Signing:** accept if prompted.
 7. **App bundles:** choose Upload and select `siphon.aab`. Wait for it to process.
 8. **Release name:** leave the automatic one.
-9. **Release notes:** use something like:
-   ```
-   <en-US>
-   First test build of Siphon. Please open it daily, add a tank, log a water change and a water test, and tell me what feels confusing.
-   </en-US>
-   ```
+9. **Release notes:** paste the "What's New" text from `docs/launch/release-notes.md` (500 characters at most), inside `<en-US>` … `</en-US>`.
 10. Choose **Next**, fix any errors (warnings can wait), then **Save**, then go to **Publishing overview** (or Review release) and send the changes for review. Review can take from hours to several days; the first review is usually the longest.
 11. Once approved, the release goes live to testers (no extra roll-out step if you used Send for review).
 
@@ -123,7 +126,7 @@ The app sells one thing: **Siphon Pro**, a one-time, non-consumable product (unl
 - A new personal account needs at least 12 testers opted in continuously for 14 days before applying for production access.
 - If a tester opts out, the count can drop below 12; add spare testers so you keep 12 or more throughout.
 - After 14 days: Dashboard, then **Apply for production** (under the production access task). Answer the questions about your testing (how many testers, how you recruited them, feedback received, what you changed). Google says review usually takes up to 7 days.
-- **Production countries:** under **Test and release**, then **Production**, then **Countries/regions**, add the countries Siphon should be sold in (production has its own list; the closed test's doesn't carry over).
+- **Production countries:** under **Test and release**, then **Production**, then **Countries/regions**, add **United States** only (production has its own list; the closed test's doesn't carry over).
 - **Tell the closed testers** before the production release: their free Pro came from the closed-test build. When Play updates them to the production build they become Siphon Free (their tanks and log stay; tanks past 3 can be archived, and nothing is deleted) and can buy Siphon Pro.
 - When approved, **don't promote the closed-test bundle**: it has Pro for everyone, and Pro can't be taken back from public users later. Play Billing is in the app: make sure the `siphon_pro` product is created and active (section 3b) and you have tried a test purchase, then run the **play** workflow with **Pro for everyone unticked**, and upload that new bundle under **Test and release**, then **Production**, **Create new release**, with release notes, then send it for review.
 - Keep the closed test running while you apply.
