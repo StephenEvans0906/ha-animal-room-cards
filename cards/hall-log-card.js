@@ -13,6 +13,7 @@ const esc = (s) =>
     '"': "&quot;",
     "'": "&#39;",
   }[c]));
+const photoSrc = (url) => window.harPrivatePhotos.attr(url, esc);
 
 const imgSrc = (img) => {
   const clean = String(img ?? "").trim().replace(/^\/+/, "");
@@ -144,6 +145,7 @@ class HallLogCard extends HTMLElement {
   _ensureShadow() {
     if (this.shadowRoot) return;
     this.attachShadow({ mode: "open" });
+    window.harPrivatePhotos.watch(this.shadowRoot, () => this._hass);
     this.shadowRoot.addEventListener(
       "error",
       (e) => {
@@ -226,7 +228,7 @@ class HallLogCard extends HTMLElement {
   _photo(s, cls) {
     const url = s.img && !this._failedImgs.has(s.img) ? imgSrc(s.img) : "";
     return url
-      ? `<img class="${cls}" src="${esc(url)}" alt="${esc(s.cap || "Hall Log Shot")}" loading="lazy" data-img-key="${esc(s.img)}" />`
+      ? `<img class="${cls}" ${photoSrc(url)} alt="${esc(s.cap || "Hall Log Shot")}" loading="lazy" data-img-key="${esc(s.img)}" />`
       : `<span class="ph">Photo Unavailable</span>`;
   }
 

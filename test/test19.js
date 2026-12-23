@@ -86,7 +86,7 @@ async function run() {
         "sensor.truck_plug": { state: "CONNECTED" },
         "lock.truck_door": { state: "unlocked" },
         "input_text.mail_today": { state: "3 Pieces · Capital One", last_changed: "2026-12-10T16:00:00Z" },
-        "input_text.next_leave": { state: "Leave by 3:25 PM · Pickup: Liam soccer at 4:00 PM · 22 min drive" },
+        "input_text.next_leave": { state: "Leave by 3:25 PM · Pickup: Milo soccer at 4:00 PM · 22 min drive" },
         "input_datetime.next_leave": { state: "2026-12-10 15:25:00", attributes: { timestamp: Math.floor(mockNowMs / 1000) + 3600 } },
         "update.home_assistant_core_update": { state: "on", attributes: { title: "Home Assistant Core Update" } },
         "update.other_off": { state: "off", attributes: { title: "Ignored Off Update" } },

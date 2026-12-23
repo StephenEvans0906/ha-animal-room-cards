@@ -22,7 +22,7 @@ const buyDate = addDays(todayStr(), -5);
 
 const data = {
   "todo.reptiles": [
-    { uid: "u2", summary: "Liam's Ball", description: J({ id: "bp_liam", species: "Ball python", enclosure: "Quarantine", feedDays: 14, prey: "Small rat (50-60 g)", freezerItem: "smallrat" }) },
+    { uid: "u2", summary: "Milo's Ball", description: J({ id: "bp_liam", species: "Ball python", enclosure: "Quarantine", feedDays: 14, prey: "Small rat (50-60 g)", freezerItem: "smallrat" }) },
     { uid: "u3", summary: "Jennie's King", description: J({ id: "king_jennie", species: "Kingsnake", feedDays: 14, prey: "Small rat (60-80 g)", freezerItem: "smallrat" }) },
     { uid: "u1", summary: "Corn", description: J({ id: "corn", species: "Corn snake", feedDays: 7, prey: "Small pinky mouse (1-2 g), F/T", freezerItem: "pinky" }) },
   ],
@@ -68,12 +68,12 @@ setTimeout(async () => {
     const firstSect = r.querySelector(".sect2");
     assert.ok(txt(firstSect).includes("Feeding List"), "Feeding List section heading rendered");
 
-    // Rows ordered: Corn (1-2 g), Jennie's King (60-80 g), Liam's Ball (50-60 g, Quarantine last)
+    // Rows ordered: Corn (1-2 g), Jennie's King (60-80 g), Milo's Ball (50-60 g, Quarantine last)
     const rows = [...r.querySelectorAll(".fllist .flrow")];
     assert.strictEqual(rows.length, 3, "expected 3 feeding list rows");
     assert.deepStrictEqual(
       rows.map((el) => txt(el.querySelector("b"))),
-      ["Corn", "Jennie's King", "Liam's Ball"],
+      ["Corn", "Jennie's King", "Milo's Ball"],
       "rows ordered smallest prey first, quarantine last"
     );
     assert.ok(txt(rows[2]).includes("Last, Own Tools"), "quarantine row shows Last, Own Tools badge");

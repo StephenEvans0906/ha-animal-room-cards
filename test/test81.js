@@ -6,6 +6,7 @@ const { JSDOM } = require("jsdom");
 
 const dom = new JSDOM(`<!DOCTYPE html><body></body>`, { runScripts: "outside-only" });
 const w = dom.window;
+w.eval(fs.readFileSync(path.join(__dirname, "../cards/private-photos.js"), "utf8"));
 w.eval(fs.readFileSync(path.join(__dirname, "../cards/hall-log-card.js"), "utf8"));
 
 const J = JSON.stringify;
@@ -17,7 +18,7 @@ function mountCard(states, callWS, config = {}) {
   const card = w.document.createElement("hall-log-card");
   card.setConfig(config);
   w.document.body.appendChild(card);
-  card.hass = { states, callWS };
+  card.hass = { states, callWS: (m) => (m.type === "auth/sign_path" ? Promise.resolve({ path: m.path + "?authSig=ok" }) : callWS(m)) };
   return card;
 }
 
@@ -84,7 +85,7 @@ async function run() {
     assert.ok(txt(tiles()[1]).includes("🗑️ 3/10"));
     assert.ok(txt(tiles()[0]).includes("🏆 9/10"));
     assert.strictEqual(sr.querySelector("img").getAttribute("loading"), "lazy");
-    assert.strictEqual(sr.querySelector("img").getAttribute("src"), "/local/cam_look/hall/c.jpg");
+    assert.strictEqual(sr.querySelector("img").getAttribute("data-private-path"), "/media/local/cam_look/hall/c.jpg");
 
     // filters
     sr.querySelector('[data-filter="fame"]').click();

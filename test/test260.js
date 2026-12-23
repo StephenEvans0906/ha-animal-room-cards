@@ -10,6 +10,7 @@ const w = dom.window;
 const NOW = new w.Date(2026, 11, 22, 12, 0, 0).getTime();
 w.Date.now = () => NOW;
 const src = (f) => fs.readFileSync(path.join(__dirname, "../cards", f), "utf8");
+w.eval(src("private-photos.js"));
 w.eval(src("agenda-card.js"));
 w.eval(src("camera-visits-card.js"));
 w.eval(src("home-card.js"));

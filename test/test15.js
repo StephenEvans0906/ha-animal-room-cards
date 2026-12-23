@@ -14,8 +14,8 @@ const data = {
   "todo.reptiles": [
     { uid: "u1", summary: "Blackfoot dart frogs", description: J({ id: "frogs", noFeedTracking: true }) },
     { uid: "u2", summary: "Jennie's Ball Python", description: J({ id: "bp_jennie", feedDays: 28 }) },
-    { uid: "u3", summary: "Liam's first ball (died)", description: J({ id: "bp_liam", archived: true }) },
-    { uid: "u4", summary: "Liam's New Ball", description: J({ id: "bp_liam2", feedDays: 14 }) },
+    { uid: "u3", summary: "Milo's first ball (died)", description: J({ id: "bp_liam", archived: true }) },
+    { uid: "u4", summary: "Milo's New Ball", description: J({ id: "bp_liam2", feedDays: 14 }) },
     { uid: "u5", summary: "Betty Ross", description: J({ id: "carpet", feedDays: 7 }) },
     { uid: "u6", summary: "Kyle", description: J({ id: "cham", noFeedTracking: true }) },
     { uid: "u7", summary: "Wet Snake", description: J({ id: "wet", feedDays: 7, haTemp: "sensor.t_wet", haRh: "sensor.h_wet", tgt: { tDay: [80, 90], tNight: [80, 90], rhDay: [55, 65], rhNight: [55, 65] } }) },
@@ -55,7 +55,7 @@ setTimeout(async () => {
   r.getElementById("close")?.click();
   // 4. liam_s_ball picks the live animal, not the archived one; betty matches by alias.
   nav("/dashboard-reptiles/0?animal=liam_s_ball"); await tick();
-  assert.ok(txt(r.querySelector(".modal .mhead")).includes("Liam's New Ball"));
+  assert.ok(txt(r.querySelector(".modal .mhead")).includes("Milo's New Ball"));
   r.getElementById("close").click();
   nav("/dashboard-reptiles/0?animal=betty"); await tick();
   assert.ok(txt(r.querySelector(".modal .mhead")).includes("Betty Ross"));
