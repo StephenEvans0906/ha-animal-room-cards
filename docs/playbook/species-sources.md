@@ -1,0 +1,425 @@
+# Species guide sources (app/www/species-data.js)
+
+Built 2026-12-23 by the species-info job. Values are long-term keeping consensus, written in our own words (facts
+only; no site's text or table copied). Four Sonnet research helpers drafted the groups; a fifth reviewed every
+entry and re-checked the ones first marked "unverified" against at least one more source. 19 corrections came from
+that review (tiny flags on neon-sized tetras, betta temperament, larger tanks for rainbowfish and domino damsels,
+synonym fixes).
+
+**How much was checked:** the helpers could not open some care sites from the cloud session (seriouslyfish.com,
+aquariumcoop.com did not resolve), so most checks used search-result summaries of those care pages rather than the
+pages themselves. A URL listed here is the care page for that species at that site, not proof that every value was
+read from it. Fields that are less certain are listed in each entry's `unc` and shown with "≈" in the care card.
+If you correct a value, add the source here.
+
+## Drafting sources (per species)
+
+### Group A
+- neon-tetra: Seriously Fish (https://www.seriouslyfish.com/species/paracheirodon-innesi), Fishkeeping World (https://fishkeepingworld.com/neon-tetra/); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- cardinal-tetra: aquariumcoop.com (https://www.aquariumcoop.com/blogs/aquarium/cardinal-tetra), Fishkeeping World (https://fishkeepingworld.com/cardinal-tetra/); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- green-neon-tetra: Seriously Fish (https://www.seriouslyfish.com/species/paracheirodon-simulans), Fishkeeping World (https://fishkeepingworld.com/green-neon-tetra/); unverified (general husbandry knowledge; URLs are the usual care pages, values not read); KH is estimated
+- black-neon-tetra: Seriously Fish (https://www.seriouslyfish.com/species/hyphessobrycon-herbertaxelrodi), Fishkeeping World (https://fishkeepingworld.com/black-neon-tetra/); unverified (general husbandry knowledge; URLs are the usual care pages, values not read); KH is estimated
+- ember-tetra: Seriously Fish (https://www.seriouslyfish.com/species/hyphessobrycon-amandae), Fishkeeping World (https://fishkeepingworld.com/ember-tetra/); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- rummy-nose-tetra: Seriously Fish (https://www.seriouslyfish.com/species/hemigrammus-bleheri), Fishkeeping World (https://fishkeepingworld.com/rummy-nose-tetra/); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- black-skirt-tetra: Seriously Fish (https://www.seriouslyfish.com/species/gymnocorymbus-ternetzi), Fishkeeping World (https://fishkeepingworld.com/black-skirt-tetra/); unverified (general husbandry knowledge; URLs are the usual care pages, values not read); KH is estimated
+- serpae-tetra: Seriously Fish (https://www.seriouslyfish.com/species/megalamphodus-eques), Fishkeeping World (https://fishkeepingworld.com/serpae-tetra/); unverified (general husbandry knowledge; URLs are the usual care pages, values not read); KH is estimated
+- bleeding-heart-tetra: Seriously Fish (https://www.seriouslyfish.com/species/megalamphodus-erythrostigma), Fishkeeping World (https://fishkeepingworld.com/bleeding-heart-tetra/); unverified (general husbandry knowledge; URLs are the usual care pages, values not read); KH is estimated
+- lemon-tetra: Seriously Fish (https://www.seriouslyfish.com/species/hyphessobrycon-pulchripinnis), Fishkeeping World (https://fishkeepingworld.com/lemon-tetra/); unverified (general husbandry knowledge; URLs are the usual care pages, values not read); KH is estimated
+- glowlight-tetra: Seriously Fish (https://www.seriouslyfish.com/species/hemigrammus-erythrozonus), Fishkeeping World (https://fishkeepingworld.com/glowlight-tetra/); unverified (general husbandry knowledge; URLs are the usual care pages, values not read); KH is estimated
+- congo-tetra: Seriously Fish (https://www.seriouslyfish.com/species/phenacogrammus-interruptus), Fishkeeping World (https://fishkeepingworld.com/congo-tetra/); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- buenos-aires-tetra: Seriously Fish (https://www.seriouslyfish.com/species/hyphessobrycon-anisitsi), fishlore.com (https://www.fishlore.com/profile-buenosairestetra.htm); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- head-and-tail-light-tetra: Seriously Fish (https://www.seriouslyfish.com/species/hemigrammus-ocellifer), Seriously Fish (https://www.seriouslyfish.com/species/holopristis-ocellifera); unverified (general husbandry knowledge; URLs are the usual care pages, values not read); KH is estimated
+- silvertip-tetra: Seriously Fish (https://www.seriouslyfish.com/species/hasemania-nana), Fishkeeping World (https://fishkeepingworld.com/silver-tip-tetra/); unverified (general husbandry knowledge; URLs are the usual care pages, values not read); KH is estimated
+- diamond-tetra: Seriously Fish (https://www.seriouslyfish.com/species/moenkhausia-pittieri), Fishkeeping World (https://fishkeepingworld.com/diamond-tetra/); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- x-ray-tetra: Seriously Fish (https://www.seriouslyfish.com/species/pristella-maxillaris), Fishkeeping World (https://fishkeepingworld.com/pristella-tetra/); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- bloodfin-tetra: Seriously Fish (https://www.seriouslyfish.com/species/aphyocharax-anisitsi), Fishkeeping World (https://fishkeepingworld.com/bloodfin-tetra/); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- penguin-tetra: Seriously Fish (https://www.seriouslyfish.com/species/thayeria-boehlkei), seriouslyfish.com (https://www.seriouslyfish.com/group/tetras); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated; only temperature seen
+- columbian-tetra: Seriously Fish (https://www.seriouslyfish.com/species/hyphessobrycon-columbianus); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- black-phantom-tetra: Seriously Fish (https://www.seriouslyfish.com/species/megalamphodus-megalopterus), Fishkeeping World (https://fishkeepingworld.com/black-phantom-tetra/); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- red-phantom-tetra: Seriously Fish (https://www.seriouslyfish.com/species/megalamphodus-sweglesi); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- emperor-tetra: Seriously Fish (https://www.seriouslyfish.com/species/nematobrycon-palmeri), Fishkeeping World (https://fishkeepingworld.com/emperor-tetra/); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- purple-emperor-tetra: Seriously Fish (https://www.seriouslyfish.com/species/Inpaichthys-kerri); unverified (general husbandry knowledge; URLs are the usual care pages, values not read); KH is estimated
+- red-eye-tetra: Seriously Fish (https://www.seriouslyfish.com/species/moenkhausia-sanctaefilomenae), Fishkeeping World (https://fishkeepingworld.com/red-eye-tetra/); unverified (general husbandry knowledge; URLs are the usual care pages, values not read); KH is estimated
+- blind-cave-tetra: Seriously Fish (https://www.seriouslyfish.com/species/astyanax-mexicanus), Fishkeeping World (https://fishkeepingworld.com/blind-cave-tetra/); unverified (general husbandry knowledge; URLs are the usual care pages, values not read); KH is estimated
+- harlequin-rasbora: Seriously Fish (https://www.seriouslyfish.com/species/Trigonostigma-heteromorpha), Fishkeeping World (https://fishkeepingworld.com/harlequin-rasbora/); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- lambchop-rasbora: Seriously Fish (https://www.seriouslyfish.com/species/trigonostigma-espei), FishBase (https://www.fishbase.se/Summary/SpeciesSummary.php?ID=27073); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- chili-rasbora: Seriously Fish (https://www.seriouslyfish.com/species/boraras-brigittae); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- phoenix-rasbora: Seriously Fish (https://www.seriouslyfish.com/species/Boraras-merah); unverified (general husbandry knowledge; URLs are the usual care pages, values not read); KH is estimated
+- exclamation-point-rasbora: Seriously Fish (https://www.seriouslyfish.com/species/boraras-urophthalmoides); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- celestial-pearl-danio: Seriously Fish (https://www.seriouslyfish.com/species/celestichthys-margaritatus), Fishkeeping World (https://fishkeepingworld.com/celestial-pearl-danio/); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated; GH sources disagree (5-15 vs 1-5)
+- emerald-dwarf-rasbora: Seriously Fish (https://www.seriouslyfish.com/species/celestichthys-erythromicron); unverified (general husbandry knowledge; URLs are the usual care pages, values not read); KH is estimated
+- scissortail-rasbora: Fishkeeping World (https://fishkeepingworld.com/scissortail-rasbora/), Seriously Fish (https://www.seriouslyfish.com/species/rasbora-trilineata); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- brilliant-rasbora: Seriously Fish (https://www.seriouslyfish.com/species/rasbora-einthovenii), FishBase (https://www.fishbase.se/summary/10371); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- zebra-danio: Seriously Fish (https://www.seriouslyfish.com/species/danio-rerio), Fishkeeping World (https://fishkeepingworld.com/danio/); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- pearl-danio: Seriously Fish (https://www.seriouslyfish.com/species/brachydanio-albolineata), Seriously Fish (https://www.seriouslyfish.com/species/danio-albolineatus); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- giant-danio: Fishkeeping World (https://fishkeepingworld.com/giant-danio/), Seriously Fish (https://www.seriouslyfish.com/species/devario-malabaricus); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- white-cloud-mountain-minnow: Seriously Fish (https://www.seriouslyfish.com/species/tanichthys-albonubes), Fishkeeping World (https://fishkeepingworld.com/white-cloud-mountain-minnow/); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- tiger-barb: Seriously Fish (https://www.seriouslyfish.com/species/puntigrus-tetrazona), Fishkeeping World (https://fishkeepingworld.com/tiger-barb/); unverified (general husbandry knowledge; URLs are the usual care pages, values not read); KH is estimated
+- cherry-barb: Seriously Fish (https://www.seriouslyfish.com/species/puntius-titteya), Fishkeeping World (https://fishkeepingworld.com/cherry-barb/); unverified (general husbandry knowledge; URLs are the usual care pages, values not read); KH is estimated
+- gold-barb: Seriously Fish (https://www.seriouslyfish.com/species/barbodes-semifasciolatus), Fishkeeping World (https://fishkeepingworld.com/gold-barb/); unverified (general husbandry knowledge; URLs are the usual care pages, values not read); KH is estimated
+- rosy-barb: Seriously Fish (https://www.seriouslyfish.com/species/pethia-conchonius), Fishkeeping World (https://fishkeepingworld.com/rosy-barb/); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- odessa-barb: Seriously Fish (https://www.seriouslyfish.com/species/pethia-padamya); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- black-ruby-barb: Seriously Fish (https://www.seriouslyfish.com/species/pethia-nigrofasciata), FishBase (https://www.fishbase.se/summary/Pethia-nigrofasciata); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- checker-barb: Seriously Fish (https://www.seriouslyfish.com/species/oliotius-oligolepis), Fishkeeping World (https://fishkeepingworld.com/barb-fish-types/); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- denison-barb: Seriously Fish (https://www.seriouslyfish.com/species/sahyadria-denisonii), Fishkeeping World (https://fishkeepingworld.com/denison-barb/); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- tinfoil-barb: Seriously Fish (https://www.seriouslyfish.com/species/barbonymus-schwanefeldii), FishBase (https://www.fishbase.se/summary/4765); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- five-banded-barb: Seriously Fish (https://www.seriouslyfish.com/species/desmopuntius-pentazona), Fishkeeping World (https://fishkeepingworld.com/barb-fish-types/); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- ticto-barb: Seriously Fish (https://www.seriouslyfish.com/species/pethia-ticto); unverified (general husbandry knowledge; URLs are the usual care pages, values not read); KH is estimated
+- guppy: Seriously Fish (https://www.seriouslyfish.com/species/poecilia-reticulata), fishkeepingworld.com (https://www.fishkeepingworld.com/wp-content/uploads/2018/12/Guppy.pdf); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- endlers-livebearer: Seriously Fish (https://www.seriouslyfish.com/species/poecilia-wingei); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated; Seriously Fish lists warmer and harder (75-86 F, 15-35 dGH)
+- molly: Seriously Fish (https://www.seriouslyfish.com/species/poecilia-sphenops), Fishkeeping World (https://fishkeepingworld.com/molly-fish/); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- platy: Seriously Fish (https://www.seriouslyfish.com/species/xiphophorus-maculatus), Fishkeeping World (https://fishkeepingworld.com/platy-fish/); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- variatus-platy: Seriously Fish (https://www.seriouslyfish.com/species/xiphophorus-variatus), Fishkeeping World (https://fishkeepingworld.com/types-of-platy-fish/); unverified (general husbandry knowledge; URLs are the usual care pages, values not read); KH is estimated
+- swordtail: Seriously Fish (https://www.seriouslyfish.com/species/xiphophorus-hellerii), Fishkeeping World (https://fishkeepingworld.com/swordtail-fish/); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- least-killifish: Seriously Fish (https://www.seriouslyfish.com/species/heterandria-formosa), FishBase (https://www.fishbase.se/summary/heterandria-formosa.html); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- golden-wonder-killifish: Seriously Fish (https://www.seriouslyfish.com/species/aplocheilus-lineatus), aquariumcoop.com (https://www.aquariumcoop.com/blogs/aquarium/top-5-killifish); unverified (general husbandry knowledge; URLs are the usual care pages, values not read); KH is estimated
+- gardneri-killifish: Seriously Fish (https://www.seriouslyfish.com/species/fundulopanchax-gardneri), practicalfishkeeping.co.uk (https://www.practicalfishkeeping.co.uk/fishkeeping-answers/which-killifish-are-best-to-start-with); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- american-flagfish: aquariumcoop.com (https://www.aquariumcoop.com/blogs/aquarium/american-flagfish), FishBase (https://www.fishbase.se/summary/3209); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated; temperature sources disagree widely
+- clown-killifish: Seriously Fish (https://www.seriouslyfish.com/species/pseudepiplatys-annulatus), aquariumcoop.com (https://www.aquariumcoop.com/blogs/aquarium/top-5-killifish); unverified (general husbandry knowledge; URLs are the usual care pages, values not read); KH is estimated
+- lyretail-killifish: Seriously Fish (https://www.seriouslyfish.com/species/aphyosemion-australe), Fishkeeping World (https://fishkeepingworld.com/killifish/); unverified (general husbandry knowledge; URLs are the usual care pages, values not read); KH is estimated
+- boesemani-rainbowfish: Seriously Fish (https://www.seriouslyfish.com/species/melanotaenia-boesemani), aquariumcoop.com (https://www.aquariumcoop.com/blogs/aquarium/boesemani-rainbowfish); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated; Seriously Fish lists warmer (81-86 F) than Aquarium Co-Op (75-82 F)
+- turquoise-rainbowfish: Seriously Fish (https://www.seriouslyfish.com/species/melanotaenia-lacustris), Fishkeeping World (https://fishkeepingworld.com/rainbowfish-types/); unverified (general husbandry knowledge; URLs are the usual care pages, values not read); KH is estimated
+- dwarf-neon-rainbowfish: Seriously Fish (https://www.seriouslyfish.com/species/melanotaenia-praecox), Fishkeeping World (https://fishkeepingworld.com/rainbowfish-types/); unverified (general husbandry knowledge; URLs are the usual care pages, values not read); KH is estimated
+- red-rainbowfish: Seriously Fish (https://www.seriouslyfish.com/species/glossolepis-incisus), Fishkeeping World (https://fishkeepingworld.com/rainbowfish-types/); unverified (general husbandry knowledge; URLs are the usual care pages, values not read); KH is estimated
+- threadfin-rainbowfish: Seriously Fish (https://www.seriouslyfish.com/species/iriatherina-werneri), theshrimpfarm.com (https://www.theshrimpfarm.com/posts/threadfin-rainbowfish-care/); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- forktail-rainbowfish: Seriously Fish (https://www.seriouslyfish.com/species/pseudomugil-furcatus), FishBase (https://www.fishbase.se/Summary/SpeciesSummary.php?ID=10530); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated; GH sources disagree (15-30 vs 5-12)
+- marbled-hatchetfish: Seriously Fish (https://www.seriouslyfish.com/species/carnegiella-strigata), FishBase (https://www.fishbase.se/summary/Carnegiella-strigata); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- silver-hatchetfish: Fishkeeping World (https://fishkeepingworld.com/hatchetfish/), Seriously Fish (https://www.seriouslyfish.com/species/gasteropelecus-sternicla); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- golden-pencilfish: Seriously Fish (https://www.seriouslyfish.com/species/nannostomus-beckfordi); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- three-lined-pencilfish: Seriously Fish (https://www.seriouslyfish.com/species/nannostomus-trifasciatus); checked via web search excerpts (pages could not be fetched), not for every field; KH is estimated
+- dwarf-pencilfish: Seriously Fish (https://www.seriouslyfish.com/species/nannostomus-marginatus); unverified (general husbandry knowledge; URLs are the usual care pages, values not read); KH is estimated
+
+### Group B
+Note: WebFetch was blocked in this session (seriouslyfish.com, aquariumcoop.com did not resolve). No page was opened; URLs listed were returned by web search and checked only through the search result summaries, which do not cover every value. "unverified" = general husbandry knowledge.
+
+- bronze-cory: Chewy cory guide (https://www.chewy.com/education/fish/general/corydoras-catfish-care-guide), Aqua-Fish (https://aqua-fish.net/fish/bronze-cory)
+- peppered-cory: Chewy cory guide (https://www.chewy.com/education/fish/general/corydoras-catfish-care-guide), Aquarium Co-Op forum (https://forum.aquariumcoop.com/topic/25975-peppered-corydora/)
+- panda-cory: Fishkeeping World (https://www.fishkeepingworld.com/panda-cories), The Shrimp Farm (https://www.theshrimpfarm.com/posts/panda-corydoras-care/), Seriously Fish (seen as search result/summary) (https://seriouslyfish.com/species/corydoras-panda); some guides allow up to 82 F
+- sterbai-cory: TFH (https://www.tfhmagazine.com/articles/freshwater/corydoras-sterbai), The Shrimp Farm (https://www.theshrimpfarm.com/posts/sterbas-cory-catfish-care/)
+- julii-cory: Seriously Fish (seen as search result/summary) (https://seriouslyfish.com/species/corydoras-julii), Aqua-Fish (https://en.aqua-fish.net/fish/julii-cory)
+- pygmy-cory: Seriously Fish (seen as search result/summary) (https://seriouslyfish.com/species/corydoras-pygmaeus), Chewy (https://www.chewy.com/education/fish/general/pygmy-corydoras-care-sheet), TFH Corydoras in Miniature (https://www.tfhmagazine.com/articles/freshwater/corydoras-in-miniature-full-article)
+- habrosus-cory: PlanetCatfish (https://planetcatfish.com/corydoras(ln9)_habrosus), TFH Corydoras in Miniature (https://www.tfhmagazine.com/articles/freshwater/corydoras-in-miniature-full-article), Practical Fishkeeping corydoras (https://www.practicalfishkeeping.co.uk/features/5-best-corydoras-catfish-for-beginners/)
+- hastatus-cory: Seriously Fish (seen as search result/summary) (https://seriouslyfish.com/species/corydoras-hastatus), TFH Corydoras in Miniature (https://www.tfhmagazine.com/articles/freshwater/corydoras-in-miniature-full-article)
+- emerald-cory: unverified (general husbandry knowledge)
+- skunk-cory: Guidarium (https://guidarium.com/fishes/skunk-cory), Chewy cory guide (https://www.chewy.com/education/fish/general/corydoras-catfish-care-guide)
+- adolfoi-cory: unverified (general husbandry knowledge)
+- schwartzi-cory: Aqua-Fish (https://en.aqua-fish.net/fish/schwartzs-cory), FishForums (https://fishforums.net/threads/schwartzi-cory.165099)
+- duplicareus-cory: unverified (general husbandry knowledge)
+- orange-venezuelan-cory: PlanetCatfish (https://www.planetcatfish.com/corydoras(ln7)_venezuelanus), Fishkeeper (https://www.fishkeeper.co.uk/fish/freshwater/catfish/orange-cory); often treated as a form of C. aeneus
+- bristlenose-pleco: Chewy (https://www.chewy.com/education/fish/general/bristlenose-pleco-care-guide), Hepper (https://articles.hepper.com/bristlenose-pleco/); quoted minimums range 20-30 gal
+- common-pleco: Aqueon (https://aqueon.com/resources/care-guides/plecostomus), Aquarium Co-Op (https://aquariumcoop.com/blogs/aquarium/pleco-care-guide); one guide says 75 gal; larger is conservative
+- clown-pleco: Fishkeeping World (https://www.fishkeepingworld.com/clown-pleco), AquariumSource (https://www.aquariumsource.com/clown-pleco/)
+- rubber-lip-pleco: Aquariadise (https://aquariadise.com/rubber-lip-pleco/), Seriously Fish (seen as search result/summary) (https://seriouslyfish.com/species/chaetostoma-sp); species sold under this name vary
+- zebra-pleco: Seriously Fish (seen as search result/summary) (https://seriouslyfish.com/species/hypancistrus-zebra), TFH (https://www.tfhmagazine.com/articles/freshwater/how-to-build-a-zebra-pleco-habitat)
+- gold-nugget-pleco: Seriously Fish (seen as search result/summary) (https://seriouslyfish.com/species/baryancistrus-xanthellus), LiveAquaria (https://liveaquaria.com/product/863/?pcatid=863); temperature and tank size vary widely
+- royal-pleco: TFH (https://www.tfhmagazine.com/articles/freshwater/royal-plecos-full-article), AquariumSource (https://www.aquariumsource.com/royal-pleco/)
+- sailfin-pleco: unverified (general husbandry knowledge)
+- otocinclus: PetKeen (https://petkeen.com/otocinclus-catfish/), FishTankSetups (https://fishtanksetups.com/otocinclus-catfish-care/)
+- chinese-algae-eater: Petco (https://www.petco.com/content/content-hub/home/articlePages/caresheets/chinese-algae-eaters.html), Tankarium (https://www.tankarium.com/chinese-algae-eater/); quoted minimum tank 30-55 gal
+- siamese-algae-eater: Aquarium Co-Op (https://www.aquariumcoop.com/blogs/aquarium/siamese-algae-eater-care-guide), Hepper (https://www.hepper.com/siamese-algae-eater/)
+- glass-catfish: unverified (general husbandry knowledge)
+- upside-down-catfish: unverified (general husbandry knowledge)
+- pictus-catfish: Seriously Fish (seen as search result/summary) (https://seriouslyfish.com/species/pimelodus-pictus), Fishkeeping World (https://www.fishkeepingworld.com/pictus-catfish)
+- banjo-catfish: Seriously Fish (seen as search result/summary) (https://seriouslyfish.com/species/bunocephalus-coracoideus), Fishkeeping World (https://www.fishkeepingworld.com/banjo-catfish)
+- whiptail-catfish: TFH (https://www.tfhmagazine.com/articles/freshwater/the-weird-and-wonderful-world-of-whiptails-full-article), Fishkeeper (https://www.fishkeeper.co.uk/fish/freshwater/catfish/loricariids-l-numbers-plecs/whiptail-catfish)
+- bumblebee-catfish: The Aquarium Guide (https://theaquariumguide.com/articles/bumblebee-catfish); only one source seen; several species share this trade name
+- red-tail-catfish: unverified (general husbandry knowledge)
+- iridescent-shark: unverified (general husbandry knowledge)
+- striped-raphael-catfish: unverified (general husbandry knowledge)
+- kuhli-loach: Fishkeeping World (https://www.fishkeepingworld.com/kuhli-loach), AquariumSource (https://www.aquariumsource.com/kuhli-loach/)
+- clown-loach: unverified (general husbandry knowledge)
+- yoyo-loach: unverified (general husbandry knowledge)
+- zebra-loach: FishTankAdvisor (https://fishtankadvisor.com/zebra-loach/), Guidarium (https://guidarium.com/fishes/zebra-loach), Seriously Fish (seen as search result/summary) (https://seriouslyfish.com/species/botia-striata)
+- hillstream-loach: Seriously Fish (seen as search result/summary) (https://seriouslyfish.com/species/Sewellia-lineolata), TFH (https://www.tfhmagazine.com/articles/freshwater/hillstream-loach-care); hardness figures disagree
+- dojo-loach: Ornamental Fish International loach sheet (https://ornamentalfish.org/wp-content/uploads/Hillstream-and-weather-loaches-Sept-2022.pdf); only one source seen
+- dwarf-chain-loach: Seriously Fish (seen as search result/summary) (https://seriouslyfish.com/species/ambastaia-sidthimunki), Aquarium Co-Op (https://www.aquariumcoop.com/blogs/aquarium/dwarf-chain-loach)
+- rosy-loach: unverified (general husbandry knowledge)
+- betta: PetSmart (https://www.petsmart.com/learning-center/fish-care/betta-care-guide), Petco gourami sheet (https://esg.petco.com/content/content-hub/home/articlePages/caresheets/gourami.html); some guides accept cooler water; 76-82 F is long-term consensus
+- dwarf-gourami: Chewy (https://www.chewy.com/education/fish/general/dwarf-gourami-care-sheet), TFH (https://www.tfhmagazine.com/articles/freshwater/gouramis-for-the-community-aquarium-part-1-dwarf-gouramis-full-article)
+- honey-gourami: Aquarium Co-Op (https://www.aquariumcoop.com/blogs/aquarium/honey-gourami), Chewy (https://www.chewy.com/education/fish/general/honey-gourami-care-guide)
+- pearl-gourami: Petco gourami sheet (https://esg.petco.com/content/content-hub/home/articlePages/caresheets/gourami.html); only one source seen
+- three-spot-gourami: unverified (general husbandry knowledge)
+- moonlight-gourami: Wikiversity (https://en.wikiversity.org/wiki/Aquaria/Moonlight_gourami), Petco gourami sheet (https://esg.petco.com/content/content-hub/home/articlePages/caresheets/gourami.html)
+- kissing-gourami: unverified (general husbandry knowledge)
+- sparkling-gourami: Hepper (https://www.hepper.com/sparkling-gourami/), AquariumSource (https://www.aquariumsource.com/sparkling-gourami/)
+- thick-lipped-gourami: Seriously Fish (seen as search result/summary) (https://seriouslyfish.com/species/trichogaster-labiosa), Fishkeeper (https://www.fishkeeper.co.uk/fish/freshwater/anabantids/thick-lipped-gourami-)
+- chocolate-gourami: Practical Fishkeeping (https://www.practicalfishkeeping.co.uk/features/chocolate-gouramis-explained-sphaerichthyscare-guide/), Seriously Fish (seen as search result/summary) (https://seriouslyfish.com/species/sphaerichthys-osphromenoides)
+- paradise-fish: unverified (general husbandry knowledge)
+- comet-goldfish: Petco (https://www.petco.com/pet-education/caresheets/goldfish), Aqueon (https://aqueon.com/resources/care-guides/goldfish); quoted minimum tank sizes vary widely
+- fancy-goldfish: PetMD (https://www.petmd.com/fish/goldfish-care-sheet), Aqueon (https://aqueon.com/resources/care-guides/goldfish)
+- koi: PetSmart (https://www.petsmart.com/learning-center/fish-care/goldfish-and-koi-care-guide), Chewy (https://www.chewy.com/education/fish/goldfish/what-size-goldfish-tank-do-i-need)
+- rosy-red-minnow: unverified (general husbandry knowledge)
+- bumblebee-goby: LiveAquaria (https://liveaquaria.com/product/978/?pcatid=978), AquariumSource (https://www.aquariumsource.com/bumblebee-goby/); quoted minimum tank 10-30 gal
+- peacock-gudgeon: TankFlare (https://www.tankflare.com/species/peacock_gudgeon), Aquariadise (https://www.aquariadise.com/peacock-gudgeon/); quoted minimum tank 10-20 gal
+- indian-glassfish: Guidarium (https://guidarium.com/fishes/indian-glassfish), Aqua-Fish (https://en.aqua-fish.net/fish/indian-glassfish)
+- african-butterfly-fish: Practical Fishkeeping (https://www.practicalfishkeeping.co.uk/fishkeeping-answers/how-do-i-keep-these-african-oddballs/); only one source seen
+- ropefish: Seriously Fish (seen as search result/summary) (https://seriouslyfish.com/species/erpetoichthys-calabaricus), Aquariadise (https://aquariadise.com/ropefish/); max length far exceeds typical captive size
+- senegal-bichir: Seriously Fish (seen as search result/summary) (https://seriouslyfish.com/species/polypterus-senegalus-senegalus), Petco (https://www.petco.com/pet-education/caresheets/bichir-care-sheet); quoted minimum tank up to 90 gal
+- black-ghost-knifefish: Aquarium Co-Op (https://www.aquariumcoop.com/blogs/aquarium/black-ghost-knifefish), Guidarium (https://guidarium.com/fishes/black-ghost-knifefish)
+- clown-knifefish: Guidarium (https://guidarium.com/compatibility/black-ghost-knifefish-and-clown-knifefish); only one source seen
+- pea-puffer: Hepper (https://hepper.com/pea-puffer/), The Aquarium Guide (https://theaquariumguide.com/articles/pea-puffers)
+- figure-8-puffer: TankFlare (https://www.tankflare.com/blogs/figure-eight-puffer-care-guide), FishLore (https://www.fishlore.com/aquariummagazine/jan09/figurepuffer.htm); quoted minimum tank 15-30 gal
+- green-spotted-puffer: Petco puffer sheet (https://esg.petco.com/content/content-hub/home/articlePages/caresheets/freshwater---brackish-puffer-care-sheet.html); only one source seen
+- archerfish: Ornamental Fish International sheet (https://ornamentalfish.org/wp-content/uploads/Monos-scats-and-archerfish-Sept-2022.pdf), Guidarium (https://guidarium.com/fishes/banded-archerfish-brackish)
+- mono: Ornamental Fish International sheet (https://ornamentalfish.org/wp-content/uploads/Monos-scats-and-archerfish-Sept-2022.pdf), TFH (https://tfhmagazine.com/articles/saltwater/scats-and-monos-old-favorites-and-new-species-for-the-brackishwater-aquarium-full-article)
+- scat: Ornamental Fish International sheet (https://ornamentalfish.org/wp-content/uploads/Monos-scats-and-archerfish-Sept-2022.pdf), TFH (https://tfhmagazine.com/articles/saltwater/scats-and-monos-old-favorites-and-new-species-for-the-brackishwater-aquarium-full-article)
+- peacock-eel: Fishkeeping World (https://www.fishkeepingworld.com/peacock-eel), AquariumSource (https://aquariumsource.com/peacock-eel)
+- tire-track-eel: Hepper (https://hepper.com/freshwater-eels/), Aquariadise (https://aquariadise.com/tire-track-eel/)
+- elephantnose-fish: Seriously Fish (seen as search result/summary) (https://seriouslyfish.com/species/gnathonemus-petersii), Fishkeeping World (https://www.fishkeepingworld.com/elephant-nose-fish); territorial toward its own kind
+- silver-dollar: unverified (general husbandry knowledge)
+- bala-shark: Fishkeeping World (https://www.fishkeepingworld.com/bala-shark), Wikipedia (https://en.wikipedia.org/wiki/Bala_shark)
+- red-tail-shark: Ornamental Fish International sheet (https://ornamentalfish.org/wp-content/uploads/Freshwater-sharks-Sept-2022.pdf), Aqueon (https://www.aqueon.com/resources/care-guides/sharks-freshwater); quoted minimum tank 32-75 gal
+- rainbow-shark: WebMD (https://www.webmd.com/pets/what-to-know-about-rainbow-shark), Ornamental Fish International sheet (https://ornamentalfish.org/wp-content/uploads/Freshwater-sharks-Sept-2022.pdf)
+
+### Group C
+Note: direct page fetches were blocked in this session (network allowlist), so "search snippet checked" means figures were compared against web-search summaries of these pages, not the full pages. URLs not surfaced by search are standard care-sheet URLs.
+
+- german-blue-ram: Aquarium Co-Op (https://aquariumcoop.com/blogs/aquarium/ram-cichlids), Modest Fish (https://modestfish.com/german-blue-ram/); search snippet checked; temp floor varies (72-80)
+- bolivian-ram: Fishkeeping World (https://www.fishkeepingworld.com/bolivian-ram), Aquarium Source (https://www.aquariumsource.com/bolivian-ram-cichlid/); search snippet checked; tank 20-50 gal
+- cockatoo-apistogramma: Seriously Fish (https://www.seriouslyfish.com/species/apistogramma-cacatuoides), Practical Fishkeeping (https://www.practicalfishkeeping.co.uk/features/the-essential-guide-to-the-apistogramma-dwarf-cichlids/); search snippet checked
+- agassizs-apistogramma: TFH Magazine (https://www.tfhmagazine.com/articles/freshwater/apistogramma-agassizii), Fishkeeper UK (https://www.fishkeeper.co.uk/fish/freshwater/cichlids/agassizs-apisto); search snippet checked; temp 70-84 across sources
+- borellis-apistogramma: Seriously Fish (https://www.seriouslyfish.com/species/apistogramma-borellii), Fishkeeper UK (https://www.fishkeeper.co.uk/fish/freshwater/cichlids/umbrella-dwarf-cichlid--apisto-borellii); search snippet checked; some sources go down to 59F
+- keyhole-cichlid: Seriously Fish (https://www.seriouslyfish.com/species/cleithracara-maronii), Fishkeeping World (https://www.fishkeepingworld.com/keyhole-cichlid); search snippet checked; tank 20-55 gal
+- checkerboard-cichlid: Seriously Fish (https://www.seriouslyfish.com/species/dicrossus-filamentosus), TFH Magazine (https://www.tfhmagazine.com/articles/freshwater/the-checkerboard-dwarf-cichlid-dicrossus-filamentosus); search snippet checked
+- angelfish: Aqueon (https://www.aqueon.com/articles/the-ultimate-guide-to-angelfish), Petco (https://esg.petco.com/content/content-hub/home/articlePages/caresheets/freshwater-angelfish.html); search snippet checked; tank 20-55 gal
+- altum-angelfish: Seriously Fish (https://www.seriouslyfish.com/species/pterophyllum-altum), Practical Fishkeeping (https://www.practicalfishkeeping.co.uk/features/angelfish-fact-files-how-to-care-for-each-species/); search snippet checked; temp 78-90 and tank 40-55+ across sources
+- discus: Aquarium Co-Op (https://www.aquariumcoop.com/blogs/aquarium/discus-care-guide), Aqueon (https://aqueon.com/resources/care-guides/discus); search snippet checked; captive strains tolerate harder water per some
+- oscar: Seriously Fish (https://www.seriouslyfish.com/species/astronotus-ocellatus), Fishkeeping World (https://www.fishkeepingworld.com/oscar-fish/); search snippet checked; tank 55-150 gal
+- severum: Aquariadise (https://aquariadise.com/severum-cichlid/), Steemit severum breeding article (https://steemit.com/aquarium/@gaultier/care-and-breeding-of-the-severum); search snippet checked; some advise 75 gal
+- firemouth-cichlid: Practical Fishkeeping (https://www.practicalfishkeeping.co.uk/features/caring-for-firemouth-cichlids/), Aquarium Source (https://www.aquariumsource.com/firemouth-cichlid/); search snippet checked; temp 70-86 across sources
+- convict-cichlid: Aquarium Source (https://www.aquariumsource.com/convict-cichlid/), WebMD (https://www.webmd.com/pets/what-to-know-about-convict-cichlids); search snippet checked
+- jack-dempsey: Practical Fishkeeping (https://www.practicalfishkeeping.co.uk/features/keeping-jack-dempsey-cichlids-in-the-aquarium/), Fishkeeper UK (https://www.fishkeeper.co.uk/fish/freshwater/cichlids/jack-dempsey); search snippet checked; tank 55-80 gal
+- green-terror: Seriously Fish (https://www.seriouslyfish.com/species/andinoacara-rivulatus), Fishkeeping World (https://www.fishkeepingworld.com/green-terror-cichlid); search snippet checked; Seriously Fish gives 68-75F
+- texas-cichlid: Aquarium Source (https://www.aquariumsource.com/texas-cichlid/), Petco (https://prd-stgext-content.petco.com/content/content-hub/home/articlePages/caresheets/central-and-south-american-cichlid.html); search snippet checked; tank 55-125 gal
+- salvini-cichlid: Fishkeeper UK (https://www.fishkeeper.co.uk/fish/freshwater/cichlids/salvini-cichlid), Aquariadise (https://aquariadise.com/salvini-cichlids/); search snippet checked; tank 50-75 gal
+- jewel-cichlid: Seriously Fish (https://www.seriouslyfish.com/species/hemichromis-lifalili), Aquarium Source (https://www.aquariumsource.com/jewel-cichlid/); search snippet checked
+- kribensis: Seriously Fish (https://www.seriouslyfish.com/species/pelvicachromis-pulcher), Fishkeeping World (https://www.fishkeepingworld.com/kribensis); search snippet checked
+- blood-parrot-cichlid: WetWebMedia (https://wetwebmedia.com/FWSubWebIndex/FHParrotCichArtNeale.htm), PetSmart (https://www.petsmart.com/learning-center/fish-care/south-and-central-american-cichlid-care-guide/A0357.html); search snippet checked; parent species not confirmed; tank 30-65 gal; figures partly general knowledge
+- flowerhorn-cichlid: Fishkeeping World (https://www.fishkeepingworld.com/flowerhorn-cichlid), Fishkeeper UK (https://www.fishkeeper.co.uk/fish/freshwater/cichlids/flowerhorn-cichlid); search snippet checked
+- uaru: Seriously Fish (https://www.seriouslyfish.com/species/uaru-amphiacanthoides), Animal-World (https://Animal-World.com/uaru-cichlid); search snippet checked
+- red-head-tapajos: Fishkeeper UK (https://www.fishkeeper.co.uk/fish/freshwater/cichlids/redhead-tapaj%C3%B3s-eartheater), flowgrow (https://www.flowgrow.de/db/fish/geophagus-sp-tapajos-red-head); search snippet checked; tank 55-90 gal
+- red-striped-eartheater: Fish Laboratory (https://www.fishlaboratory.com/?p=1693), Guidarium (https://guidarium.com/fishes/red-striped-eartheater); search snippet checked; sources allow 55 gal for a pair
+- demon-eartheater: Seriously Fish (https://www.seriouslyfish.com/species/satanoperca-jurupari), Fishkeeper UK (https://www.fishkeeper.co.uk/fish/freshwater/cichlids/jurupari-eartheater); search snippet checked; tank 55 gal up to 7 ft length
+- rainbow-cichlid: Seriously Fish (https://www.seriouslyfish.com/species/herotilapia-multispinosa), Wikipedia (https://en.wikipedia.org/wiki/Rainbow_cichlid); search snippet checked; tank 20-50 gal
+- electric-blue-acara: Fishkeeper UK (https://www.fishkeeper.co.uk/fish/freshwater/cichlids/electric-blue-acara), Aquarium Source (https://www.aquariumsource.com/electric-blue-acara/); search snippet checked; origin is debated (likely hybrid strain)
+- blue-acara: Seriously Fish (https://www.seriouslyfish.com/species/andinoacara-pulcher), Fishkeeper UK (https://www.fishkeeper.co.uk/fish/freshwater/cichlids/blue-acara); search snippet checked
+- festivum: TFH Magazine (https://www.tfhmagazine.com/articles/freshwater/mesonauta-festivus), Fishkeeper UK (https://www.fishkeeper.co.uk/fish/freshwater/cichlids/festive-cichlid-); search snippet checked
+- midas-cichlid: Fishkeeper UK (https://www.fishkeeper.co.uk/fish/freshwater/cichlids/midas-cichlid), Animal-World (https://Animal-World.com/midas-cichlid); search snippet checked; tank 75-125 gal
+- jaguar-cichlid: Fishkeeper UK (https://www.fishkeeper.co.uk/fish/freshwater/cichlids/jaguar-cichlid), Fishkeeping World (https://www.fishkeepingworld.com/jaguar-cichlid); search snippet checked
+- yellow-lab: Guidarium (https://guidarium.com/fishes/yellow-lab-mbuna), Aquariadise (https://aquariadise.com/yellow-lab-cichlid/); search snippet checked; tank 30-55 gal
+- demasoni-cichlid: Tropical Tank (https://www.thetropicaltank.co.uk/Fishindx/demasoni.htm), Fishkeeper UK (https://www.fishkeeper.co.uk/fish/freshwater/cichlids/demasoni); search snippet checked
+- red-zebra-cichlid: Aquarium Source (https://www.aquariumsource.com/red-zebra-cichlid/), Build Your Aquarium (https://www.buildyouraquarium.com/red-zebra-cichlid/); search snippet checked
+- cobalt-blue-zebra: unverified (general knowledge; a search returned nothing on this species)
+- kenyi-cichlid: Tropical Treasures (https://tropicaltreasureswyo.com/blogs/news/kenyi-cichlid-care-guide-maylandia-lombardoi), Hepper (https://www.hepper.com/mbuna-cichlids/); search snippet checked; tank 55-80 gal
+- acei-cichlid: Seriously Fish (https://www.seriouslyfish.com/species/pseudotropheus-sp-acei), Fishkeeper UK (https://www.fishkeeper.co.uk/fish/freshwater/cichlids/yellow-tail-acei); search snippet checked; tank 55-75 gal
+- rusty-cichlid: Wikipedia (https://en.wikipedia.org/wiki/Iodotropheus_sprengerae), Cichlid-Forum (https://www.cichlid-forum.com/); only Wikipedia checked (temp, size)
+- saulosi-cichlid: Fishkeeper UK (https://www.fishkeeper.co.uk/fish/freshwater/cichlids/saulosi), Fish Laboratory (https://www.fishlaboratory.com/?p=1093); search snippet checked; tank 30-55 gal
+- socolofi-cichlid: Guidarium (https://guidarium.com/fishes/socolofi-cichlid-pseudotropheus-socolofi), AquariumDomain (https://aquariumdomain.com/SpeciesProfiles/AfricanCichlids/PowderBlueCichlid.shtml); search snippet checked
+- auratus-cichlid: Seriously Fish (https://www.seriouslyfish.com/species/melanochromis-auratus), Hepper (https://www.hepper.com/mbuna-cichlids/); unverified species-specific values (general mbuna figures)
+- johanni-cichlid: unverified (general knowledge; search gave only a generic mbuna group listing: PetSmart https://www.petsmart.com/learning-center/fish-care/Cichlid-Care-Guide)
+- peacock-cichlid: Seriously Fish (https://www.seriouslyfish.com/species/aulonocara-hansbaenschi), Fishkeeping World (https://www.fishkeepingworld.com/peacock-cichlid); search snippet checked; GH guidance conflicts
+- electric-blue-hap: Seriously Fish (https://www.seriouslyfish.com/species/sciaenochromis-fryeri), Fishkeeper UK (https://www.fishkeeper.co.uk/fish/freshwater/cichlids/electric-blue-hap); search snippet checked
+- venustus-cichlid: Wikipedia (https://en.wikipedia.org/wiki/Nimbochromis_venustus), Aquariadise (https://www.aquariadise.com/blue-cichlid/); size and tank seen in search snippet
+- frontosa: Seriously Fish (https://www.seriouslyfish.com/species/cyphotilapia-frontosa), Fishkeeper UK (https://www.fishkeeper.co.uk/fish/freshwater/cichlids/frontosa-cichlid); search snippet checked; tank 75-200 gal
+- fairy-cichlid: Seriously Fish (https://www.seriouslyfish.com/species/neolamprologus-brichardi), TFH Magazine (https://www.tfhmagazine.com/articles/freshwater/neolamprologus-brichardi); search snippet checked
+- multifasciatus-shell-dweller: Seriously Fish (https://www.seriouslyfish.com/species/neolamprologus-multifasciatus), Aquarium Co-Op (https://www.aquariumcoop.com/blogs/aquarium/shell-dwellers); search snippet checked
+- similis-shell-dweller: Practical Fishkeeping (https://www.practicalfishkeeping.co.uk/features/meet-the-shell-dwellers/), Wikipedia (https://en.wikipedia.org/wiki/Shell_dwellers); little species-specific data seen
+- calvus-cichlid: Seriously Fish (https://www.seriouslyfish.com/species/altolamprologus-calvus), Fish Laboratory (https://www.fishlaboratory.com/?p=4293); search snippet checked
+- compressiceps-cichlid: Tropical Tank (https://thetropicaltank.co.uk/Fishindx/altolamp-comp.htm), Wikipedia (https://en.wikipedia.org/wiki/Altolamprologus); search snippet checked
+- duboisi-cichlid: Seriously Fish (https://www.seriouslyfish.com/species/tropheus-duboisi), TFH Magazine (https://www.tfhmagazine.com/articles/freshwater/tropheus-delicate-treasures-of-lake-tanganyika); search snippet checked; group advice varies
+- tropheus-moorii: Seriously Fish (https://www.seriouslyfish.com/species/tropheus-moorii), Practical Fishkeeping (https://www.practicalfishkeeping.co.uk/features/an-overview-of-tropheus-aggressive-gardeners-of-lake-tanganyika/); search snippet checked
+- julidochromis: Seriously Fish (https://www.seriouslyfish.com/species/julidochromis-ornatus), Seriously Fish (https://www.seriouslyfish.com/species/julidochromis-marlieri); search snippet checked; size differs by species (3-5 in)
+- leleupi-cichlid: Seriously Fish (https://www.seriouslyfish.com/species/neolamprologus-leleupi), Practical Fishkeeping (https://www.practicalfishkeeping.co.uk/features/quick-guide-to-tanganyikan-cichlids/); search snippet checked
+- cyprichromis: Seriously Fish (https://www.seriouslyfish.com/species/cyprichromis-leptosoma), Tropical Tank (https://www.thetropicaltank.co.uk/Fishindx/cypr-lep.htm); search snippet checked; school 8-12+
+
+### Group D
+- neocaridina-shrimp: unverified (general husbandry knowledge; no page opened)
+- crystal-red-shrimp: Shrimp Science (https://shrimpscience.com/species/caridina/crystal-red-shrimp), Fishkeeper (https://www.fishkeeper.co.uk/databank/crystal-red-shrimp)
+- tiger-shrimp: Tankflare (https://www.tankflare.com/species/tiger_shrimp), The Shrimp Farm (https://www.theshrimpfarm.com/posts/tangerine-tiger-shrimp-care/); tangerine tiger is often listed as C. serrata; sources differ on pH/KH
+- amano-shrimp: OATA (https://ornamentalfish.org/wp-content/uploads/Freshwater-shrimp-and-snails.pdf), Aquarium Co-Op (https://www.aquariumcoop.com/blogs/aquarium/amano-shrimp) (second page not opened)
+- ghost-shrimp: unverified (general husbandry knowledge; no page opened)
+- bamboo-shrimp: The Shrimp Farm (https://www.theshrimpfarm.com/posts/bamboo-shrimp-care/), Practical Fishkeeping (https://www.practicalfishkeeping.co.uk/features/fans-of-flow-keeping-bamboo-shrimp/)
+- vampire-shrimp: Aquatic Arts (https://aquaticarts.com/blogs/news/the-complete-care-guide-to-vampire-shrimp), The Shrimp Farm (https://www.theshrimpfarm.com/posts/vampire-shrimp-care/); tank size 10-20+ gal
+- sulawesi-cardinal-shrimp: The Shrimp Farm (https://www.theshrimpfarm.com/posts/cardinal-shrimp-care/), Gensou (https://gensou.sg/?p=30964); GH/KH differ
+- pinocchio-shrimp: unverified (general husbandry knowledge; no page opened)
+- mystery-snail: Aquarium Co-Op (https://www.aquariumcoop.com/blogs/aquarium/mystery-snail), The Shrimp Farm (https://www.theshrimpfarm.com/posts/mystery-snail-care/)
+- nerite-snail: Aquarium Co-Op (https://www.aquariumcoop.com/blogs/aquarium/nerite-snail), Chewy (https://www.chewy.com/education/fish/general/nerite-snail-care-guide)
+- ramshorn-snail: unverified (general husbandry knowledge; no page opened)
+- malaysian-trumpet-snail: unverified (general husbandry knowledge; no page opened)
+- assassin-snail: unverified (general husbandry knowledge; no page opened)
+- rabbit-snail: Aquatic Arts (https://aquaticarts.com/pages/giant-sulawesi-rabbit-snail-care-guide), The Shrimp Farm (https://www.theshrimpfarm.com/posts/golden-rabbit-snail/); GH/KH differ
+- japanese-trapdoor-snail: Aquarium Source (https://www.aquariumsource.com/japanese-trapdoor-snail/), Aquariadise (https://aquariadise.com/japanese-trapdoor-snail/); naming is muddled, no species-specific GH
+- bladder-snail: unverified (general husbandry knowledge; no page opened)
+- cpo-crayfish: The Shrimp Farm (https://www.theshrimpfarm.com/posts/mexican-dwarf-crayfish/), Aquatic Arts (https://aquaticarts.com/pages/orange-dwarf-mexican-dwarf-crayfish-care-guide)
+- cajun-dwarf-crayfish: unverified (general husbandry knowledge; no page opened)
+- electric-blue-crayfish: Aquarium Source (https://www.aquariumsource.com/electric-blue-crayfish/), The Shrimp Farm (https://www.theshrimpfarm.com/posts/florida-crayfish-procambarus-alleni/)
+- marbled-crayfish: The Shrimp Farm (https://www.theshrimpfarm.com/posts/caresheet-marmorkrebs-self-cloning-crayfish/), Michigan Invasives (https://www.michigan.gov/invasives/id-report/crustaceans/marbled-crayfish)
+- red-claw-crayfish: unverified (general husbandry knowledge; no page opened)
+- red-claw-crab: Fishkeeper (https://www.fishkeeper.co.uk/fish/freshwater/brackish-water-fish/red-clawed-crab), Aquarium Source (https://www.aquariumsource.com/red-claw-crab/); temperature ranges differ
+- fiddler-crab: Wards (https://www.wardsci.com/www.wardsci.com/images/Wards_Fiddler_Crabs_LMCS.pdf), Aquarium Source (https://www.aquariumsource.com/fiddler-crab/)
+- thai-micro-crab: The Shrimp Farm (https://www.theshrimpfarm.com/posts/thai-micro-crab-care/), Aquariadise (https://www.aquariadise.com/caresheet-thai-micro-crab-limnopilos-naiyanetri/); pH/GH differ; pred left false (filter feeder) despite crab default
+- vampire-crab: PetSmart (https://www.petsmart.com/learning-center/fish-care/vampire-crabs-care-guide), Petco (https://www.petco.com/pet-education/caresheets/vampire-crab)
+- axolotl: Axolotl.org (https://axolotl.org/requirements.htm), RVC (https://www.rvc.ac.uk/Media/Default/small-animal/documents/Axolotl%20care.pdf)
+- african-dwarf-frog: PetSmart (https://www.petsmart.com/learning-center/fish-care/African-dwarf-frog-care-guide), Fishkeeping World (https://www.fishkeepingworld.com/african-dwarf-frog)
+- african-clawed-frog: Fishkeeper (https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/african-clawed-frog), Rutgers SOP (https://research.rutgers.edu/system/files/2025-09/aquatics-sop-5-08-zenopus-husbandry.pdf)
+- fire-belly-newt: unverified (general husbandry knowledge; no page opened)
+- ocellaris-clownfish: LiveAquaria (https://liveaquaria.com/product/8092/ocellaris-clownfish), Practical Fishkeeping (https://www.practicalfishkeeping.co.uk/features/common-clownfish-the-complete-care-guide-to-amphiprion-ocellaris/)
+- percula-clownfish: LiveAquaria article (https://www.liveaquaria.com/article/385/?aid=385), Chewy (https://www.chewy.com/education/fish/general/clownfish-care-sheet)
+- maroon-clownfish: unverified (general husbandry knowledge; no page opened)
+- tomato-clownfish: unverified (general husbandry knowledge; no page opened)
+- clarkii-clownfish: unverified (general husbandry knowledge; no page opened)
+- yellowtail-blue-damselfish: unverified (general husbandry knowledge; no page opened)
+- blue-green-chromis: unverified (general husbandry knowledge; no page opened)
+- three-stripe-damselfish: unverified (general husbandry knowledge; no page opened)
+- domino-damselfish: unverified (general husbandry knowledge; no page opened)
+- banggai-cardinalfish: unverified (general husbandry knowledge; no page opened)
+- pajama-cardinalfish: unverified (general husbandry knowledge; no page opened)
+- royal-gramma: LiveAquaria (https://www.liveaquaria.com/category/2124), Top Shelf Aquatics (https://topshelfaquatics.com/blogs/news/royal-gramma-care-guide-the-perfect-reef-safe-basslet-for-community-tanks)
+- firefish-goby: unverified (general husbandry knowledge; no page opened)
+- yellow-watchman-goby: Bulk Reef Supply (https://fresh.bulkreefsupply.com/ora-watchman-goby-ora.html), Chewy (https://www.chewy.com/education/fish/general/goby-fish-care-sheet)
+- diamond-watchman-goby: unverified (general husbandry knowledge; no page opened)
+- yellow-clown-goby: LiveAquaria (https://liveaquaria.com/product/1441/clown-goby-yellow), Chewy (https://www.chewy.com/education/fish/general/goby-fish-care-sheet)
+- neon-goby: unverified (general husbandry knowledge; no page opened)
+- mandarin-dragonet: LiveAquaria (https://liveaquaria.com/product/1723/red-mandarin), Bulk Reef Supply (https://www.bulkreefsupply.com/content/post/how-to-care-for-mandarin-dragonets)
+- six-line-wrasse: unverified (general husbandry knowledge; no page opened)
+- melanurus-wrasse: unverified (general husbandry knowledge; no page opened)
+- flame-angelfish: LiveAquaria (https://liveaquaria.com/product/7935/flame-angelfish), Animal-World (https://Animal-World.com/flame); 30-70 gal
+- coral-beauty-angelfish: LiveAquaria (https://liveaquaria.com/product/5140/coral-beauty-angelfish), Animal-World (https://Animal-World.com) (second source not opened)
+- yellow-tang: LiveAquaria (https://liveaquaria.com/product/392/?pcatid=392), LiveAquaria article (https://liveaquaria.com/article/386/?aid=386)
+- blue-tang: unverified (general husbandry knowledge; no page opened)
+- kole-tang: Saltwaterfish.com (https://www.saltwaterfish.com/product-kole-tang), Reef2Reef (https://www.reef2reef.com/threads/tank-sizes-for-tangs-help-us-create-a-list.82891/post-901993); 50-75+ gal cited
+- foxface-rabbitfish: LiveAquaria (https://liveaquaria.com/product/687/?pcatid=687), Saltwater Aquarium Blog (https://www.saltwateraquariumblog.com/best-reef-aquarium-fish/); tank size second-hand
+- lawnmower-blenny: unverified (general husbandry knowledge; no page opened)
+- tailspot-blenny: LiveAquaria (https://www.liveaquaria.com/product/2229/tail-spot-blenny), Petco (https://esg.petco.com/content/content-hub/home/articlePages/caresheets/small-marine-fish.html)
+- bicolor-blenny: unverified (general husbandry knowledge; no page opened)
+- orchid-dottyback: Saltwater Aquarium Blog (https://www.saltwateraquariumblog.com/best-reef-aquarium-fish/), Petco (https://esg.petco.com/content/content-hub/home/articlePages/caresheets/small-marine-fish.html) (second page not opened); 20 gal cited
+- purple-dottyback: unverified (general husbandry knowledge; no page opened)
+- flame-hawkfish: LiveAquaria (https://liveaquaria.com/product/193/?pcatid=193), Quality Marine (https://www.qualitymarine.com/quality-marine/fish/hawks/neocirrhites/flame-armatus-21004/)
+- longnose-hawkfish: LiveAquaria (https://liveaquaria.com/product/8218/longnose-hawkfish), Animal-World (https://animal-world.com/longnose-hawkfish)
+- valentini-puffer: LiveAquaria (https://liveaquaria.com/product/250/?pcatid=250), Reefs.com (https://reefs.com/fish/valentini-puffer/)
+- dogface-puffer: Animal-World (https://Animal-World.com/dogface), Aquarium Source (https://www.aquariumsource.com/dog-faced-puffer/); 90-150 gal
+- snowflake-eel: LiveAquaria (https://liveaquaria.com/product/8166/snowflake-eel), Saltwaterfish.com (https://saltwaterfish.com/product-snowflake-eel)
+- volitans-lionfish: Reefs.com (https://reefs.com/?p=110089), Hepper (https://www.hepper.com/tank-mates-for-snowflake-eel/)
+- antennata-lionfish: unverified (general husbandry knowledge; no page opened)
+- niger-triggerfish: LiveAquaria (https://www.liveaquaria.com/collections/triggerfish.oembed?page=2), Petco (https://www.petco.com/pet-education/caresheets/triggerfish)
+- skunk-cleaner-shrimp: Aquariadise (https://aquariadise.com/cleaner-shrimp/), Petco (https://www.petco.com/pet-education/caresheets/marine-shrimp-care-sheet)
+- fire-shrimp: Aquariadise (https://aquariadise.com/fire-shrimp/), Petco (https://www.petco.com/pet-education/caresheets/marine-shrimp-care-sheet)
+- peppermint-shrimp: Fish Tank Advisor (https://fishtankadvisor.com/?p=9639), Petco (https://www.petco.com/pet-education/caresheets/marine-shrimp-care-sheet)
+- emerald-crab: unverified (general husbandry knowledge; no page opened)
+- blue-leg-hermit-crab: unverified (general husbandry knowledge; no page opened)
+- turbo-snail: unverified (general husbandry knowledge; no page opened)
+- nassarius-snail: unverified (general husbandry knowledge; no page opened)
+- trochus-snail: unverified (general husbandry knowledge; no page opened)
+- cerith-snail: unverified (general husbandry knowledge; no page opened)
+- tuxedo-urchin: unverified (general husbandry knowledge; no page opened)
+- serpent-star: unverified (general husbandry knowledge; no page opened)
+- bubble-tip-anemone: LiveAquaria (https://m.liveaquaria.com/product/869/?pcatid=869), Fishkeeper (https://www.fishkeeper.co.uk/fish/marine/invertebrates/anemones/bubble-anemone)
+
+Checked entries were read via web search result summaries, not full page fetches.
+
+## Second check (review of entries first marked unverified)
+
+- green-neon-tetra: Fishkeeper UK, Fishtankworld (https://www.fishkeeper.co.uk/fish/freshwater/characins/green-neon-tetra-false-neon-tetra-) — checked: temp, pH, GH, tank, size
+- black-neon-tetra: Aquariadise, Fishkeeper UK (https://www.fishkeeper.co.uk/fish/freshwater/characins/black-neon-tetra) — checked: temp, pH, tank, size
+- black-skirt-tetra: FishLore (https://www.fishlore.com/profile-blackskirttetra.htm) — checked: temp, pH, GH, tank, nip
+- serpae-tetra: Fishkeeping World (https://www.fishkeepingworld.com/serpae-tetra) — checked: temp, pH, tank, nip
+- bleeding-heart-tetra: Fishkeeping World (https://www.fishkeepingworld.com/bleeding-heart-tetra) — checked: temp, pH, tank
+- lemon-tetra: Fishkeeping World (https://www.fishkeepingworld.com/lemon-tetra) — checked: temp, pH, tank
+- glowlight-tetra: Fishkeeping World, Hepper (https://www.hepper.com/glowlight-tetra/) — checked: temp, pH, tank
+- head-and-tail-light-tetra: Seriously Fish, aqua-fish (https://seriouslyfish.com/species/hemigrammus-ocellifer) — checked: temp, pH, tank
+- silvertip-tetra: Seriously Fish (https://www.seriouslyfish.com/species/hasemania-nana) — checked: temp, pH, tank
+- purple-emperor-tetra: Seriously Fish (https://www.seriouslyfish.com/species/inpaichthys-kerri) — checked: temp, pH, GH, tank
+- red-eye-tetra: aqua-fish, Fishkeeping World (https://www.fishkeepingworld.com/redeye-tetra) — checked: temp, pH, tank
+- blind-cave-tetra: Seriously Fish, Fishkeeper UK (https://seriouslyfish.com/species/astyanax-mexicanus) — checked: temp, pH, tank
+- phoenix-rasbora: Seriously Fish, Aquatic Arts (https://seriouslyfish.com/species/boraras-merah) — checked: temp, pH, GH, tank
+- emerald-dwarf-rasbora: Seriously Fish (https://www.seriouslyfish.com/species/celestichthys-erythromicron) — checked: temp, pH, GH, tank
+- tiger-barb: Hepper, Fishkeeping World (https://www.fishkeepingworld.com/tiger-barb) — checked: temp, pH, tank, group, nip
+- cherry-barb: Fishkeeping World, Aquarium Co-Op (https://www.aquariumcoop.com/blogs/aquarium/cherry-barb) — checked: temp, pH, tank
+- gold-barb: Seriously Fish (https://seriouslyfish.com/species/barbodes-semifasciolatus) — checked: temp, pH, tank, size
+- ticto-barb: Wikipedia (no tank size found) (https://en.wikipedia.org/wiki/Ticto_barb) — checked: temp, pH, GH
+- variatus-platy: Seriously Fish, Fishkeeper UK (https://www.seriouslyfish.com/species/xiphophorus-variatus) — checked: temp, pH, tank
+- golden-wonder-killifish: LiveAquaria, Fishkeeper UK (https://www.fishkeeper.co.uk/fish/freshwater/killifish/golden-wonder-panchax-) — checked: temp, pH, tank, size, pred
+- clown-killifish: Seriously Fish (https://www.seriouslyfish.com/species/epiplatys-annulatus) — checked: temp, pH, GH, tank
+- lyretail-killifish: Seriously Fish, Fishkeeper UK (https://seriouslyfish.com/species/aphyosemion-australe) — checked: temp, pH, GH, tank
+- turquoise-rainbowfish: Aqueon, Tankflare (https://aqueon.com/resources/care-guides/rainbowfish) — checked: temp, pH, tank
+- dwarf-neon-rainbowfish: Aquarium Co-Op, Seriously Fish (https://www.aquariumcoop.com/blogs/aquarium/dwarf-neon-rainbowfish) — checked: temp, pH, tank
+- red-rainbowfish: Seriously Fish (https://seriouslyfish.com/species/glossolepis-incisus) — checked: temp, pH, GH, tank
+- dwarf-pencilfish: Seriously Fish, Tankflare (https://seriouslyfish.com/species/nannostomus-marginatus) — checked: temp, pH, tank
+- emerald-cory: LiveAquaria, Aqua-Fish (https://m.liveaquaria.com/product/944/?pcatid=944) — checked: temp, pH, tank
+- adolfoi-cory: Seriously Fish (https://seriouslyfish.com/species/corydoras-adolfoi) — checked: temp, pH, GH
+- duplicareus-cory: Seriously Fish, Guidarium (https://seriouslyfish.com/species/corydoras-duplicareus) — checked: temp, pH, GH, tank
+- sailfin-pleco: Tankarium, AquariumSource (https://www.tankarium.com/sailfin-pleco/) — checked: temp, size, tank
+- glass-catfish: Seriously Fish (https://seriouslyfish.com/species/kryptopterus-vitreolus) — checked: temp, pH, tank
+- upside-down-catfish: Seriously Fish (https://seriouslyfish.com/species/synodontis-nigriventris) — checked: temp, pH, GH, tank, size
+- red-tail-catfish: Seriously Fish (https://seriouslyfish.com/species/phractocephalus-hemioliopterus) — checked: temp, pH, tank, size
+- iridescent-shark: Seriously Fish (https://seriouslyfish.com/species/pangasionodon-hypophthalmus) — checked: temp, pH, tank, size
+- striped-raphael-catfish: Seriously Fish, Fishkeeping guides (https://www.seriouslyfish.com/species/platydoras-armatulus) — checked: temp, pH, tank
+- clown-loach: Fishkeeper UK, AquariumSource (https://www.fishkeeper.co.uk/fish/freshwater/cyprinids/clown-loach-) — checked: temp, pH, tank, size
+- yoyo-loach: Seriously Fish (https://www.seriouslyfish.com/species/botia-almorhae) — checked: temp, pH, GH, tank, size
+- rosy-loach: Seriously Fish, Aquatic Arts (https://seriouslyfish.com/species/yunnanilus-sp-rosy) — checked: temp, pH, tank, size
+- three-spot-gourami: Aqueon, AquariumSource (https://aqueon.com/resources/care-guides/gouramis) — checked: temp, pH, tank
+- kissing-gourami: Seriously Fish, AquariumSource (https://seriouslyfish.com/species/helostoma-temminkii) — checked: temp, pH, tank, size
+- paradise-fish: Fishkeeper UK, Practical Fishkeeping (https://www.practicalfishkeeping.co.uk/features/the-paradise-fish-macropodus-opercularis) — checked: temp, pH, tank
+- rosy-red-minnow: Fishkeeping World (https://www.fishkeepingworld.com/rosy-red-minnows) — checked: temp, pH, tank
+- silver-dollar: Seriously Fish (https://seriouslyfish.com/species/metynnis-hypsauchen) — checked: temp, pH, tank
+- cobalt-blue-zebra: Seriously Fish, Fishkeeper UK (https://www.seriouslyfish.com/species/maylandia-callainos) — checked: temp, pH, tank, size
+- auratus-cichlid: Seriously Fish, Fishkeeper UK (https://seriouslyfish.com/species/melanochromis-auratus) — checked: temp, pH, tank, size
+- johanni-cichlid: Fishkeeper UK, Animal-World (https://www.fishkeeper.co.uk/fish/freshwater/cichlids/johannii) — checked: temp, pH, tank
+- neocaridina-shrimp: Aquarium Co-Op, The Shrimp Farm (https://aquariumcoop.com/blogs/aquarium/cherry-shrimp-care) — checked: temp, pH, GH, KH
+- ghost-shrimp: Fishkeeping World, Hepper (https://www.fishkeepingworld.com/ghost-shrimp) — checked: temp, pH, tank
+- pinocchio-shrimp: The Shrimp Farm, Wikipedia (sources disagree on temp) (https://en.wikipedia.org/wiki/Caridina_gracilirostris) — checked: temp, pH
+- ramshorn-snail: The Shrimp Farm, AquariumSource (https://www.theshrimpfarm.com/posts/ramshorn-snail-care/) — checked: temp, pH, GH
+- malaysian-trumpet-snail: Fishkeeping World, Aquariadise (https://www.fishkeepingworld.com/malaysian-trumpet-snails) — checked: temp, pH, size
+- assassin-snail: Aquarium Co-Op, Fishkeeping World (https://www.fishkeepingworld.com/assassin-snail) — checked: temp, pH, tank, size
+- bladder-snail: The Aquarium Wiki, AquariumSource (https://theaquariumwiki.com/wiki/Physa_acuta) — checked: temp, pH, size
+- cajun-dwarf-crayfish: Aquatic Arts, Garnelio (https://AquaticArts.com/collections/cambarellus/products/cajun-dwarf-crayfish) — checked: temp, pH, size, tank
+- red-claw-crayfish: Fishkeeper UK, OATA (https://www.fishkeeper.co.uk/fish/freshwater/miscellaneous/red-clawed-crayfish) — checked: temp, pH, tank
+- fire-belly-newt: PetMD, Reptiles Magazine (https://www.petmd.com/exotic/fire-bellied-newt-care-sheet) — checked: temp, tank
+- maroon-clownfish: Bulk Reef Supply, LiveAquaria (https://bulkreefsupply.com/content/post/how-to-care-for-maroon-clownfish) — checked: temp, SG, tank, size
+- tomato-clownfish: Bulk Reef Supply (https://bulkreefsupply.com/content/post/how-to-care-for-tomato-clownfish) — checked: temp, tank, size
+- clarkii-clownfish: Bulk Reef Supply, Fishkeeper UK (https://bulkreefsupply.com/content/post/clarkii-clownfish-care-guide) — checked: temp, pH, SG, tank, size
+- yellowtail-blue-damselfish: LiveAquaria, Quality Marine (https://m.liveaquaria.com/product/134/?pcatid=134) — checked: temp, pH, SG, tank
+- blue-green-chromis: LiveAquaria, Saltwaterfish (https://liveaquaria.com/product/113/?pcatid=113) — checked: temp, tank, size
+- three-stripe-damselfish: LiveAquaria, Reef Builders (https://m.liveaquaria.com/product/104/?pcatid=104) — checked: temp, pH, tank
+- domino-damselfish: LiveAquaria, AquariumSource (https://www.aquariumsource.com/domino-damselfish/) — checked: tank, size
+- banggai-cardinalfish: LiveAquaria, Fishkeeper UK (https://liveaquaria.com/product/82/?pcatid=82) — checked: temp, tank, size
+- pajama-cardinalfish: FishLore, Bulk Reef Supply (https://www.fishlore.com/profile-pajamacardinalfish.htm) — checked: temp, tank, size
+- firefish-goby: LiveAquaria, AquariumSource (https://www.aquariumsource.com/firefish-goby/) — checked: temp, pH, tank
+- diamond-watchman-goby: LiveAquaria (https://www.liveaquaria.com/product/220/?pcatid=220) — checked: temp, tank, size
+- neon-goby: LiveAquaria, AquariumSource (https://www.liveaquaria.com/product/194/?pcatid=194) — checked: temp, pH, tank
+- six-line-wrasse: LiveAquaria, Fishkeeping World (https://liveaquaria.com/product/2460/six-line-wrasse) — checked: temp, tank, size
+- melanurus-wrasse: LiveAquaria, Petco (https://www.liveaquaria.com/product/2285/) — checked: temp, tank, size
+- blue-tang: Fishkeeper UK, Top Shelf Aquatics (https://www.fishkeeper.co.uk/fish/marine/tangs/regal-tang-hippo-tang-) — checked: temp, tank, size
+- lawnmower-blenny: LiveAquaria (https://www.liveaquaria.com/product/94/?pcatid=94) — checked: temp, tank
+- bicolor-blenny: LiveAquaria, FishLore (https://www.fishlore.com/profile-bicolor-blenny.htm) — checked: temp, tank, size
+- purple-dottyback: LiveAquaria (https://liveaquaria.com/product/170/?pcatid=170) — checked: temp, pH, tank, size
+- antennata-lionfish: LiveAquaria (lists 120 gal; others 55) (https://www.liveaquaria.com/product/225/?pcatid=225) — checked: temp, tank, size
+- emerald-crab: TFH, LiveAquaria (https://tfhmagazine.com/articles/saltwater/mithraculus-mithrax-sculptus) — checked: temp, SG, tank
+- blue-leg-hermit-crab: TFH (https://tfhmagazine.com/articles/saltwater/clibanarius-tricolor) — checked: temp, SG
+- turbo-snail: Top Shelf Aquatics, Quality Marine (https://topshelfaquatics.com/pages/saltwater-invertebrates/mexican-turbo-snail) — checked: temp, SG, size
+- nassarius-snail: Fishkeeper UK, TFH (https://www.fishkeeper.co.uk/fish/marine/invertebrates/marine-clean-up-crew/nassarius-snail) — checked: temp, SG, size
+- trochus-snail: Bulk Reef Supply, Reefs.com (https://www.bulkreefsupply.com/content/post/how-to-care-for-trochus-snails) — checked: temp, SG, size, tank
+- cerith-snail: Fishkeeper UK, AquariumSource (https://www.fishkeeper.co.uk/fish/marine/invertebrates/marine-clean-up-crew/cerith-snail) — checked: temp, SG, size, tank
+- tuxedo-urchin: LiveAquaria (https://www.liveaquaria.com/products/tuxedo-urchin) — checked: temp, SG, tank
+- serpent-star: LiveAquaria, Saltwateraquarium.com (https://m.liveaquaria.com/product/734/?pcatid=734) — checked: temp, SG, tank, size
+
+## Review corrections applied
+- neon-tetra tiny → true: Classic angelfish prey but not marked tiny, so species.js never warns (angelfish care consensus).
+- neon-tetra sz → 1.5: Common adult size; also keeps the rule (predator >= 2x prey) from flagging a 2.5 in betta once tiny is true.
+- cardinal-tetra tiny → true: Classic angelfish prey but not marked tiny, so species.js never warns (angelfish care consensus).
+- glowlight-tetra tiny → true: Classic angelfish prey but not marked tiny, so species.js never warns (angelfish care consensus).
+- glowlight-tetra sz → 1.5: Common adult size; also keeps the rule (predator >= 2x prey) from flagging a 2.5 in betta once tiny is true.
+- black-neon-tetra tiny → true: Classic angelfish prey but not marked tiny, so species.js never warns (angelfish care consensus).
+- black-neon-tetra sz → 1.6: Common adult size; also keeps the rule (predator >= 2x prey) from flagging a 2.5 in betta once tiny is true.
+- betta temp → "semi-aggressive": 'aggressive' makes every betta + peaceful fish (corys, rasboras) raise an aggression warning; community bettas with calm mates are standard (Aquarium Co-Op, FishLore consensus).
+- pearl-gourami lf → true: Long thread-like pelvic feelers and extended male fins are a classic tiger-barb target (general husbandry consensus).
+- boesemani-rainbowfish tank → 55: 4-4.5 in active schooler; 50-55 gal / 4 ft is the usual minimum (Aqueon rainbowfish guide).
+- turquoise-rainbowfish tank → 55: 55 gal for a school of 6-8 adults; 4-4.5 in fish (Aqueon, Tankflare via search).
+- domino-damselfish tank → 55: Very aggressive 5-6 in adult; 55-75 gal commonly given, 30-40 is a retailer floor (LiveAquaria/AquariumSource via search).
+- fancy-goldfish syn → ["Oranda","Ryukin","Fantail","Ranchu","Black Moor","Moor","Telescope Goldfish","Pearlscale","Lionhead","Bubble Eye","Celestial Goldfish","Butterfly Tail Goldfish","Red Cap Oranda","Oranda Goldfish","Ryukin Goldfish","Fantail Goldfish","Ranchu Goldfish","Lionhead Goldfish","Pearlscale Goldfish","Bubble Eye Goldfish","Black Moor Goldfish"]: 'Oranda Goldfish', 'Ranchu Goldfish' etc. currently tie with comet-goldfish and match nothing (tested with species.js).
+- glass-catfish syn → ["Ghost Catfish","Ghost Cat"]: 'cat' is a generic word, so 'Glass Cat' indexes as 'glass' and stops 'Glass Fish' from matching Indian glassfish (tested).
+- vampire-crab syn → ["Geosesarma","Purple Vampire Crab"]: 'crab' is generic, so this makes 'Red Devil' (the cichlid) match nothing (tested).
+- german-blue-ram syn → ["Ram","Ram Cichlid","Blue Ram","GBR","Gold Ram","Golden Ram","Electric Blue Ram","Balloon Ram","Longfin Ram","Black Ram"]: 'African Butterfly Cichlid' (Anomalochromis thomasi) currently matches the warm soft-water ram (tested).
+- julii-cory syn → ["False Julii","False Julii Cory","Three Stripe Cory","Trilineatus Cory","Leopard Cory","Corydoras trilineatus","Julii"]: 'Julii' currently fuzzy-matches Julidochromis ('Julie'), a hard-water cichlid (tested).
+- green-neon-tetra syn → ["False Neon Tetra","Green Neon"]: 'Green Neon' currently matches the regular neon tetra (tested).
+- cardinal-tetra syn → ["Cardinal","Red Neon Tetra","Red Neon"]: 'Red Neon' currently matches neon tetra although 'Red Neon Tetra' is listed for cardinal (tested).

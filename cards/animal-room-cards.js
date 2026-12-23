@@ -286,6 +286,8 @@ const gearBadge = (due) => {
   const sl = shown.filter((g) => g.late), st = shown.filter((g) => !g.late);
   return [part(sl, "Overdue"), part(st, st.every((g) => g.never) ? "Never Logged" : "Due")].filter(Boolean).join(" · ") + (more > 0 ? ` +${more}` : "");
 };
+// species tips, most serious first (app/www/species.js warnings)
+const SP_ORDER = ["water", "pred", "nip", "aggr", "size", "school", "range"];
 // Tank editor list rows: each list is fields per row with + Add and ✕, no typed formats.
 const rowX = `<button type="button" class="rx" data-rx="1" aria-label="Remove Row">✕</button>`;
 // a temperature target shown in °C remembers its stored °F, so a save with the box untouched keeps it exactly
@@ -299,7 +301,7 @@ const gearActSel = (x) => {
   return `${rf("Button Says", `<select class="r-act" data-auto="${auto ? 1 : ""}" aria-label="Button Says">${GEAR_ACTS.map((w) => `<option value="${w}" ${w === a ? "selected" : ""}>${w}</option>`).join("")}</select>`)}${rf("Second Button", `<select class="r-act2" data-auto="${auto ? 1 : ""}" aria-label="Second Button"><option value="">None</option>${GEAR_ACTS.map((w) => `<option value="${w}" ${w === a2 ? "selected" : ""}>${w}</option>`).join("")}</select>`)}`;
 };
 const ROWS = {
-  ls: { add: "+ Add Livestock", head: ["Name", "Count"], html: (x = {}) => `<div class="erow" data-row="ls" data-orig="${esc(x.name || "")}" data-rid="${esc((x.base && typeof x.base === "object" && x.base.rid != null) ? x.base.rid : "")}"><input class="r-name" maxlength="200" placeholder="e.g. Cherry shrimp" value="${esc(x.name || "")}" aria-label="Livestock Name"><input class="r-count" inputmode="numeric" placeholder="?" value="${x.count == null ? "" : esc(x.count)}" aria-label="Count (Blank If Unknown)">${rowX}<label class="rf rpaid"><span class="rfl">Paid $ For These (Optional)</span><input class="r-paid" inputmode="decimal" aria-label="Paid For These (Optional)"></label></div>` },
+  ls: { add: "+ Add Livestock", head: ["Name", "Count"], html: (x = {}) => `<div class="erow" data-row="ls" data-orig="${esc(x.name || "")}" data-rid="${esc((x.base && typeof x.base === "object" && x.base.rid != null) ? x.base.rid : "")}" data-sp="${esc(typeof x.species === "string" ? x.species : "")}"><input class="r-name" maxlength="200" placeholder="e.g. Cherry shrimp" value="${esc(x.name || "")}" aria-label="Livestock Name"><input class="r-count" inputmode="numeric" placeholder="?" value="${x.count == null ? "" : esc(x.count)}" aria-label="Count (Blank If Unknown)">${rowX}<label class="rf rpaid"><span class="rfl">Paid $ For These (Optional)</span><input class="r-paid" inputmode="decimal" aria-label="Paid For These (Optional)"></label></div>` },
   gear: { add: "+ Add Equipment", head: ["Name", "Kind", "Clean Every (Days)"], html: (x = {}) => { const kind = GEAR_KINDS.includes(x.kind) ? x.kind : "canister"; return `<div class="erow" data-row="gear" data-orig="${esc(x.name || "")}">${rf("Name", `<input class="r-name" maxlength="200" placeholder="e.g. FX6" value="${esc(x.name || "")}" aria-label="Equipment Name">`)}${rf("Kind", `<select class="r-kind" aria-label="Kind">${GEAR_KINDS.map((k) => `<option value="${k}" ${k === kind ? "selected" : ""}>${GEAR_LABEL[k]}</option>`).join("")}</select>`)}${rf("Every (Days)", `<input class="r-every" inputmode="numeric" placeholder="${GEAR_DAYS[kind] || "Off"}" value="${x.every != null && x.every !== "" ? esc(x.every) : ""}" aria-label="Every How Many Days">`)}${rowX}<div class="gacts">${gearActSel(x)}${rf(`Last ${gearActs(x)[0]}`, `<input class="r-last" type="date" max="${todayStr()}" value="${esc(realDate(x.last) ? x.last : "")}" aria-label="Last ${gearActs(x)[0]}">`).replace('class="rf"', 'class="rf rf-last"')}</div></div>`; } },
   wp: { add: "+ Add Water Value", head: ["Value", "Min", "Max"], html: (x = {}) => { const custom = !!x.k && !WP[x.k]; const k = custom ? "custom" : x.k || ""; return `<div class="erow" data-row="wp">${rf("Value", `<select class="r-k" aria-label="Water Value"><option value="" ${!k ? "selected" : ""} disabled>Pick A Value</option>${Object.keys(WP).map((key) => `<option value="${key}" ${key === k ? "selected" : ""}>${esc(WP[key].n)}${WP[key].u ? ` (${esc(WP[key].u)})` : ""}</option>`).join("")}<option value="custom" ${custom ? "selected" : ""}>Custom…</option></select>`)}${rf("Min", `<input class="r-lo" inputmode="decimal" placeholder="No Limit" value="${numV(dispV(x.k, x.lo))}" ${tdf(x, "lo")} aria-label="Minimum">`)}${rf("Max", `<input class="r-hi" inputmode="decimal" placeholder="No Limit" value="${numV(dispV(x.k, x.hi))}" ${tdf(x, "hi")} aria-label="Maximum">`)}${rowX}<div class="cust" ${custom ? "" : "hidden"}><input class="r-cname" maxlength="200" placeholder="Name, e.g. Copper" value="${esc(custom ? x.name || "" : "")}" aria-label="Custom Value Name"><input class="r-cunit" placeholder="Unit, e.g. ppm" value="${esc(custom ? x.unit || "" : "")}" aria-label="Custom Value Unit"></div></div>`; } },
   dose: { add: "+ Add Dose", head: ["Product", "Amount", "Unit", "Every (Days)"], html: (x = {}) => `<div class="erow" data-row="dose">${rf("Product", `<input class="r-name" maxlength="200" placeholder="e.g. Easy Green" value="${esc(x.what || "")}" aria-label="Product">`)}${rf("Amount", `<input class="r-amt" inputmode="decimal" placeholder="—" value="${numV(x.amount)}" aria-label="Amount">`)}${rf("Unit", `<select class="r-unit" aria-label="Unit"><option value="">—</option>${DOSE_UNITS.concat(x.unit && !DOSE_UNITS.includes(x.unit) ? [x.unit] : []).map((u) => `<option value="${esc(u)}" ${u === x.unit ? "selected" : ""}>${esc(u)}</option>`).join("")}</select>`)}${rf("Every (Days)", `<input class="r-every" inputmode="numeric" placeholder="Off" value="${x.every ? esc(x.every) : ""}" aria-label="Every (Days)">`)}${rowX}</div>` },
@@ -1517,7 +1519,7 @@ class FishRoomCard extends RoomCardBase {
     // the tank popup: the note and whatever is typed in the Log form (empty when nothing is)
     if (String(this._edKey || "").startsWith("tank:")) return [...m.querySelectorAll("input, textarea")].filter((el) => !["date", "hidden", "checkbox", "radio", "button"].includes(el.type)).map((el) => el.value.trim()).filter(Boolean).join("\u0001");
     // (the Search box isn't an edit: typing a new search with an entry's editor open is nothing to lose)
-    return JSON.stringify([...m.querySelectorAll("input, textarea, select")].filter((el) => el.id !== "sq").map((el) => (el.type === "checkbox" ? el.checked : el.value)));
+    return JSON.stringify([...m.querySelectorAll("input, textarea, select")].filter((el) => el.id !== "sq" && !el.classList.contains("spq")).map((el) => (el.type === "checkbox" ? el.checked : el.value)));
   }
   // the saved record's `updated` when its editor opened: a save refuses if Undo or a delete changed it since
   _formBase() {
@@ -2060,6 +2062,7 @@ class FishRoomCard extends RoomCardBase {
       <div id="ed_lineWrap" ${t.group === "Shrimp" || String(t.line || "").trim() ? "" : "hidden"}>${inp("line", "Strain / Line")}</div><div class="row2">${!t.started || /^\d{4}-\d{2}-\d{2}$/.test(t.started) ? `<label>Started<input id="ed_started" type="date" value="${v("started")}"></label>` : inp("started", "Started")}${inp("startedNote", "Start Note")}</div>
       ${rowsBlock("ls", "Livestock", t.livestock)}
       ${rowsBlock("gear", "Equipment To Maintain", t.gear)}
+      ${this._spEdHtml()}
       <label>Water Preset<select id="ed_waterPreset"><option value="">None (No Targets)</option>${WPRESETS.map(([k, n]) => `<option value="${k}" ${k === (t.waterPreset || "") ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
       ${rowsBlock("wp", "Water Values To Track", Array.isArray(t.waterParams) ? t.waterParams : [])}
       <div class="row2"><label>Feed Every (Days)<input id="ed_feedDays" inputmode="numeric" placeholder="Off" value="${+t.feedDays > 0 ? esc(t.feedDays) : ""}"></label>${inp("food", "Usual Food", "e.g. pellets")}</div>
@@ -2108,7 +2111,7 @@ class FishRoomCard extends RoomCardBase {
       // by the row's own id (data-rid) when it has one, else its exact name: never a near name ("Guppy" isn't the Guppies row)
       const rawLs = (Array.isArray(rawT.livestock) ? rawT.livestock : []).filter((x) => x && typeof x === "object"), rid = row.dataset.rid || "";
       const prev = t && was ? (rid && rawLs.find((x) => x.base && typeof x.base === "object" && String(x.base.rid ?? "") === rid)) || rawLs.find((x) => x.name === was) || rawLs.find((x) => String(x.name ?? "").trim() === was) || null : null;
-      ls.push({ ...(prev ? (({ renamedFrom, fresh, ...keep }) => keep)(prev) : {}), name, count: c.v, ...(was && was !== name && t ? { renamedFrom: was } : {}), ...(!was && t ? { fresh: true } : {}), ...(!was && t && r.getElementById("ed_quarantine")?.checked ? { qSince: todayStr() } : {}) }); // a blank count stays null: "not counted"
+      ls.push(this._spRowOut(row, { ...(prev ? (({ renamedFrom, fresh, ...keep }) => keep)(prev) : {}), name, count: c.v, ...(was && was !== name && t ? { renamedFrom: was } : {}), ...(!was && t ? { fresh: true } : {}), ...(!was && t && r.getElementById("ed_quarantine")?.checked ? { qSince: todayStr() } : {}) })); // a blank count stays null: "not counted"
     }
     fields.livestock = ls;
     const gear = [];
@@ -3406,12 +3409,12 @@ class FishRoomCard extends RoomCardBase {
       const qLine = (x) => { const q = t.quar.find((y) => y.name === x.name); return !q || !q.since || zeroRow(x) || t.archived ? "" : `<br><span class="small ${q.done ? "muted" : "warnc"}">${q.done ? "✅ Quarantine Done" : `🩺 Clear On ${esc(pretty(q.clear))}`}</span><br><span class="muted small">In Since ${esc(pretty(q.since))}${q.done ? "" : ` · Day ${q.day} Of ${t.qDays}`}</span>`; };
       // a row at 0 (every one moved or sold) stays in the data, so a later Added / Count lands on it, but isn't in the list:
       // "▸ N Moved / Sold Out" at the bottom shows them (while the popup is open; Edit Tank still lists them to remove)
-      const lsRow = (x) => { const pk = window.ARC.photos.rowKey(t.id, this._phRid(t, x)); const hi = s.hiLs && ((x.base && x.base.rid && s.hiLs.rid === x.base.rid) || (!s.hiLs.rid && s.hiLs.name === x.name)); const nm = `<span class="lsname">${this._phThumb(pk, "", x.name)}<span class="lsn">${esc(x.name)}</span></span>`; return zeroRow(x) ? `<div class="kv lsrow muted${hi ? " hirow" : ""}">${nm}<span>0 · Moved / Sold Out ${this._phBtn(pk, x.name)}</span></div>` : `<div class="kv lsrow${hi ? " hirow" : ""}"${hi ? ' aria-current="true"' : ""}>${nm}<span><span class="lscnt">${x.count == null ? `<span class="muted">Not Counted</span>` : esc(fmtCount(x.count))} ${this._phBtn(pk, x.name)}</span>${qLine(x)}</span></div>`; };
+      const lsRow = (x) => { const pk = window.ARC.photos.rowKey(t.id, this._phRid(t, x)); const hi = s.hiLs && ((x.base && x.base.rid && s.hiLs.rid === x.base.rid) || (!s.hiLs.rid && s.hiLs.name === x.name)); const nm = `<span class="lsname">${this._phThumb(pk, "", x.name)}<span class="lsn">${esc(x.name)}${this._spChip(t, x)}</span></span>`; return zeroRow(x) ? `<div class="kv lsrow muted${hi ? " hirow" : ""}">${nm}<span>0 · Moved / Sold Out ${this._phBtn(pk, x.name)}</span></div>` : `<div class="kv lsrow${hi ? " hirow" : ""}"${hi ? ' aria-current="true"' : ""}>${nm}<span><span class="lscnt">${x.count == null ? `<span class="muted">Not Counted</span>` : esc(fmtCount(x.count))} ${this._phBtn(pk, x.name)}</span>${qLine(x)}</span></div>`; };
       const lsOn = t.livestock.filter((x) => !zeroRow(x)), lsOut = t.livestock.filter((x) => zeroRow(x));
       const hiOut = s.hiLs && lsOut.some((x) => (x.base && x.base.rid && s.hiLs.rid === x.base.rid) || (!s.hiLs.rid && s.hiLs.name === x.name));
       const outOpen = hiOut || s.lsGone === t.uid;
       const outHtml = lsOut.length ? `<button class="link small lsgone" id="lsgone" aria-expanded="${outOpen}" aria-controls="lsgonelist">${outOpen ? "▾" : "▸"} ${lsOut.length} Moved / Sold Out</button>${outOpen ? `<div id="lsgonelist">${lsOut.map(lsRow).join("")}</div>` : ""}` : "";
-      const lsHtml = (t.quarantine === true && !t.planned ? `<div class="muted small">🩺 Quarantine Tank: ${t.qDays} Days From Each Added / Move In.</div>` : "") + (t.livestock.length ? lsOn.map(lsRow).join("") + (lsOn.length ? "" : `<div class="muted small">None Here Now.</div>`) + outHtml : t.archived ? `<div class="muted small">No Livestock Yet.</div>` : this._onbEmpty("No Livestock Yet. Add the fish, shrimp or snails that live here.", `<button class="primary alt small" data-onbfix="added">➕ Add Livestock</button>`));
+      const lsHtml = (t.quarantine === true && !t.planned ? `<div class="muted small">🩺 Quarantine Tank: ${t.qDays} Days From Each Added / Move In.</div>` : "") + (t.livestock.length ? lsOn.map(lsRow).join("") + (lsOn.length ? "" : `<div class="muted small">None Here Now.</div>`) + outHtml : t.archived ? `<div class="muted small">No Livestock Yet.</div>` : this._onbEmpty("No Livestock Yet. Add the fish, shrimp or snails that live here.", `<button class="primary alt small" data-onbfix="added">➕ Add Livestock</button>`)) + this._spTipsHtml(t);
       // every piece has its ✓ buttons (one with no schedule too: it just has no Due line); the line says each button's last date
       // (or the piece's date), all from the same date as Due and Last Filter Clean (g.eff, see the model)
       const gearHtml = t.gear.map((g) => { const ago = g.acts.filter((a) => a && g.lastBy[a]).map((a) => `${a} ${esc(agoT(g.lastBy[a]))}`).join(" · "); return `<div class="kv gear"><span>${esc(g.name)}<br><span class="muted small">${esc(GEAR_LABEL[g.kind] || g.kind || "")}${g.every ? ` · Every ${esc(g.every)} Day${+g.every === 1 ? "" : "s"}` : " · No Schedule"}</span></span><span>${ago || (g.every ? `<span class="muted">Never Logged</span>` : "")}${g.next ? `<br><span class="${g.late ? "neg" : g.due ? "warnc" : "muted"} small">${g.late ? `Overdue ${-g.left}d` : g.due ? "Due Today" : `Due In ${g.left}d`}</span>` : ""}
@@ -3519,7 +3522,7 @@ class FishRoomCard extends RoomCardBase {
       R.getElementById("le_into").addEventListener("change", (e) => { this._state.leInto = { uid: this._state.editLog, v: e.target.value }; });
       this._syncInto();
     }
-    this._phBind(); this._phRekeyMerged(); this._phFill(); this._phViewer();
+    this._spBind(); this._phBind(); this._phRekeyMerged(); this._phFill(); this._phViewer();
     // a popup just closed: the rest of a double tap on its Save must not open what was underneath
     if (hadModal && !this.shadowRoot.getElementById("ov")) this._shieldUntil = Date.now() + 450;
   }
@@ -3625,8 +3628,8 @@ class FishRoomCard extends RoomCardBase {
     }));
     if (s.modal === "addtank") {
       r.getElementById("edcancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; s.modal = null; this._render(); });
-      r.getElementById("edsave")?.addEventListener("click", () => this._saveTank(null));
-      r.getElementById("edsave2")?.addEventListener("click", () => this._saveTank(null));
+      r.getElementById("edsave")?.addEventListener("click", () => this._spSave(null));
+      r.getElementById("edsave2")?.addEventListener("click", () => this._spSave(null));
     }
     r.querySelectorAll("[data-open]").forEach((el) => el.addEventListener("click", () => { Object.assign(s, { open: el.dataset.open, modal: null, ev: "note", confirmDel: null, editing: null, moving: null, whatSel: null, confirmArch: null, editLog: null, wparam: null, recentN: 12, recentFocus: null, fromSearch: false, fcatSet: false, plHist: null, trimSel: [], hiLs: null, hiScroll: false, lsGone: null }); this._render(); }));
     // the tank popup's "▸ N Moved / Sold Out": shows or hides its rows at 0
@@ -3716,8 +3719,8 @@ class FishRoomCard extends RoomCardBase {
     r.getElementById("mvcancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; s.moving = null; this._render(); });
     r.getElementById("mvsave")?.addEventListener("click", () => this._saveMove(t, tanks));
     r.getElementById("edcancel")?.addEventListener("click", () => { if (!this._cancelOk()) return; s.editing = null; this._render(); });
-    r.getElementById("edsave")?.addEventListener("click", () => this._saveTank(t));
-    r.getElementById("edsave2")?.addEventListener("click", () => this._saveTank(t));
+    r.getElementById("edsave")?.addEventListener("click", () => this._spSave(t));
+    r.getElementById("edsave2")?.addEventListener("click", () => this._spSave(t));
     r.getElementById("archbtn")?.addEventListener("click", async () => {
       // a record with no readable id can't be found to archive: say so plainly (not "No tank matches ")
       if (!t.id) { this._refuse(`Can't Archive ${t.name || "This Tank"}: Its Saved Record Can't Be Read. Nothing Changed.`); return; }
@@ -3862,6 +3865,380 @@ class FishRoomCard extends RoomCardBase {
     // a Treatment back-dated: its tick box says "Dosed That Day" (the dose counts on the course's first day, not today)
     const tdLbl = () => { const l = r.getElementById("f_tdosedl"), dv = r.getElementById("fdate"); if (l && dv) l.textContent = !dv.value || dv.value === todayStr() ? "✅ Dosed Today" : "✅ Dosed That Day"; };
     ["change", "input"].forEach((evn) => r.getElementById("fdate")?.addEventListener(evn, tdLbl)); tdLbl();
+  }
+  // ---------- Species guide (app/www/species.js + app/www/species-data.js; tests 330-349) ----------
+  // A livestock row can carry `species` (an id from the guide), set only when the user accepts a match or picks one;
+  // its name is never changed. Tips (warnings) and "Not This" answers are kept on this device only.
+  _sp() { const S = typeof window !== "undefined" && window.SpeciesData; return S && typeof S.search === "function" && S.list.length ? S : null; }
+  // for onboarding and others: [{id, n, sci, g, w, score, via}] best first
+  speciesSearch(q, limit = 20) { const S = this._sp(); return S ? S.search(q, limit) : []; }
+  speciesInfo(id) { const S = this._sp(); return S ? S.byId(id) : null; }
+  // the water every one of these species likes: {ranges: {temp, ph, gh, kh, sg} as [lo, hi] (temp in °F), conflicts:
+  // ["Discus Want 82-86°F; Neon Tetras Want 72-78°F"], waterParams: [{k, lo, hi}] (ready for a tank), mixed (salt with fresh)}
+  suggestTargets(ids) {
+    const S = this._sp(); if (!S) return { ranges: {}, conflicts: [], waterParams: [], mixed: false };
+    const o = S.overlap(ids), K = { t: "temp", ph: "ph", gh: "gh", kh: "kh", sg: "sg" }, ranges = {};
+    Object.entries(o.ranges).forEach(([k, r]) => { ranges[K[k]] = r; });
+    const conflicts = o.conflicts.map((c) => this._spConflictTxt(c));
+    if (o.mixed) conflicts.unshift(this._spWaterTxt(o.species.map(S.byId)));
+    return { ranges, conflicts, waterParams: Object.entries(ranges).map(([k, r]) => ({ k, lo: r[0], hi: r[1] })), mixed: o.mixed };
+  }
+  _spPl(s) { const S = this._sp(); return S ? S.plural(s) : String((s && s.n) || ""); }
+  _spList(xs) { const n = xs.map((s) => this._spPl(s)); return n.length <= 1 ? n.join("") : `${n.slice(0, -1).join(", ")} And ${n[n.length - 1]}`; }
+  // a range as the screen shows it: temperature in this card's unit
+  _spRange(k, r) {
+    if (!Array.isArray(r)) return "";
+    const f = (v) => (k === "t" ? fmtNum(dispV("temp", v)) : k === "ph" && isFinite(v) ? (+v).toFixed(1) : fmtNum(v));
+    const a = f(r[0]), b = f(r[1]), txt = a === b ? a : `${a}-${b}`;
+    return k === "t" ? `${txt}°${TU}` : k === "gh" ? `${txt} dGH` : k === "kh" ? `${txt} dKH` : k === "sg" ? `${txt} SG` : txt;
+  }
+  _spKName(k) { return { t: "Temp", ph: "pH", gh: "GH", kh: "KH", sg: "Salinity" }[k] || k; }
+  _spConflictTxt(c) { return `${this._spPl(c.high)} Want ${this._spRange(c.k, c.high.r)}; ${this._spPl(c.low)} Want ${this._spRange(c.k, c.low.r)}`; }
+  _spWaterTxt(sp) {
+    const salt = sp.filter((s) => s && s.w === "salt"), fresh = sp.filter((s) => s && (s.w || "fresh") === "fresh");
+    return `${this._spList(salt.slice(0, 2))} ${salt.length === 1 ? "Is A" : "Are"} Saltwater; ${this._spList(fresh.slice(0, 2))} ${fresh.length === 1 ? "Is" : "Are"} Freshwater`;
+  }
+  _spWarnTxt(w) {
+    const p = (s) => this._spPl(s);
+    switch (w.kind) {
+      case "water": return `${p(w.salt)} Need Saltwater; ${p(w.fresh)} Need Freshwater`;
+      case "size": return `${p(w.s)} Need ${fmtNum(w.need)}+ Gal (This Tank: ${oneDec(w.gal)} Gal)`;
+      case "school": return `${p(w.s)} Do Best In A Group Of ${w.need}+ (You Have ${fmtCount(w.have)})`;
+      case "aggr": return `${p(w.s)} Are Aggressive And May Bully ${this._spList(w.victims.slice(0, 3))}`;
+      case "nip": return `${p(w.s)} Nip Fins; ${this._spList(w.victims.slice(0, 3))} Have Long Fins`;
+      case "pred": return `${p(w.s)} May Eat ${this._spList(w.victims.slice(0, 3))}`;
+      case "range": return `${this._spKName(w.k)} Target ${this._spRange(w.k, w.target)} Is Outside What ${p(w.s)} Want (${this._spRange(w.k, w.want)})`;
+      default: return "";
+    }
+  }
+  // device-only settings: tips on/off, tips hidden, "Not This" answers
+  _spPrefGet(key, dflt) { try { const v = window.localStorage.getItem(key); return v == null ? dflt : JSON.parse(v); } catch (e) { return dflt; } }
+  _spPrefSet(key, v) { try { window.localStorage.setItem(key, JSON.stringify(v)); return true; } catch (e) { this._toast("⚠️ Couldn't Save That Choice On This Device"); return false; } }
+  _spTipsOn() { return this._spPrefGet("fishroom/pref.speciesTips", true) !== false; }
+  _spHidden() { const a = this._spPrefGet("fishroom/species.hidden", []); return new Set(Array.isArray(a) ? a.map(String) : []); }
+  _spNo() { const a = this._spPrefGet("fishroom/species.no", []); return new Set(Array.isArray(a) ? a.map(String) : []); }
+  _spSetAdd(key, item, add) {
+    const a = this._spPrefGet(key, []), arr = (Array.isArray(a) ? a.map(String) : []).filter((x) => x !== item);
+    if (add) arr.push(item);
+    return this._spPrefSet(key, arr.slice(-400)); // (the oldest answers go first once there are very many)
+  }
+  // a toast with Undo that runs fn (not a log entry: the base Undo removes entries); out of date once the data is replaced
+  _spUndoToast(message, fn) {
+    const gen = this._undoGen || 0;
+    const act = () => (gen === (this._undoGen || 0) ? fn() : this._toast("⚠️ That Undo Is Out Of Date: The Data Was Replaced. Nothing Changed."));
+    this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message, duration: 20000, action: { text: "Undo", action: act } }, bubbles: true, composed: true }));
+  }
+  _spRaw(uid) { return parse((this._items(F_TANKS).find((x) => x.uid === uid) || {}).description); }
+  // a tank's volume in US gallons (typed, or from its dimensions), or null
+  _spGal(t) {
+    const vu = VOL_UNITS.includes(t.volumeUnit) ? t.volumeUnit : "gal";
+    if (sizeNum(t.volume) != null) return vu === "L" ? +t.volume / 3.785411784 : +t.volume;
+    const du = DIM_UNITS.includes(t.dimUnit) ? t.dimUnit : "in";
+    return calcVol(t.dimL, t.dimW, t.dimH, du, "gal");
+  }
+  _spTargets(t) {
+    const out = {}, K = { temp: "t", ph: "ph", gh: "gh", kh: "kh", sg: "sg" };
+    for (const p of wpOf(t)) if (K[p.k] && numOrNull(p.lo) != null && numOrNull(p.hi) != null) out[K[p.k]] = [+p.lo, +p.hi];
+    return out;
+  }
+  _spRowKey(t, x) { return `${t.id}|${(x.base && x.base.rid) || nameKey(x.name)}`; }
+  // the rows the guide may know, not linked yet, not answered "Not This": [{x, m}]
+  _spSuggest(t) {
+    const S = this._sp(); if (!S) return [];
+    const no = this._spNo();
+    return t.livestock.filter((x) => !zeroRow(x) && !(x.species && S.byId(x.species))).map((x) => ({ x, m: S.match(x.name) })).filter((o) => o.m && !no.has(`${this._spRowKey(t, o.x)}|${o.m.id}`));
+  }
+  // the tank popup's livestock row: the species it is linked to, tap for its care card
+  _spChip(t, x) {
+    const S = this._sp(), sp = S && x.species ? S.byId(x.species) : null; if (!sp) return "";
+    const on = this._state.spInfo && this._state.spInfo.uid === t.uid && this._state.spInfo.id === sp.id;
+    return `<br><button type="button" class="spchip" data-spinfo="${esc(sp.id)}" aria-expanded="${!!on}" aria-label="Care Card: ${esc(sp.n)}"><span>ⓘ ${esc(sp.n)}</span></button>`;
+  }
+  // the care card, in the livestock section
+  _spCardHtml(sp) {
+    const u = new Set(Array.isArray(sp.unc) ? sp.unc : []), ab = (k) => (u.has(k) ? "≈ " : "");
+    const R = (k) => (Array.isArray(sp[k]) ? `${ab(k)}${this._spRange(k, sp[k])}` : "");
+    const school = +sp.school > 1 ? `Groups Of ${sp.school}+` : "Fine Alone Or In Pairs";
+    const water = { fresh: "Freshwater", brackish: "Brackish", salt: "Saltwater" }[sp.w] || "Freshwater";
+    const tc = (v) => String(v || "").replace(/(^|[\s-])([a-z])/g, (m, a, c) => a + c.toUpperCase());
+    const flags = [sp.nip ? "Nips Fins" : "", sp.lf ? "Long Fins (Keep Away From Fin-Nippers)" : "", sp.pred ? "Eats Small Fish Or Shrimp" : "", sp.tiny ? "Small Enough To Be Eaten" : ""].filter(Boolean);
+    const rows = [["Water", water], ["Temp", R("t")], ["pH", R("ph")], ["GH", R("gh")], ["KH", R("kh")], ["Salinity", R("sg")], ["Adult Size", sp.sz ? `${ab("sz")}${fmtNum(sp.sz)} In` : ""], ["Smallest Tank", sp.tank ? `${ab("tank")}${fmtNum(sp.tank)} Gal` : ""], ["Temperament", tc(sp.temp)], ["Group", school], ["Diet", sp.diet], ["Care", sp.care], ["Watch For", flags.join(" · ")]];
+    return `<div class="spcard" role="region" aria-label="Care Card: ${esc(sp.n)}"><div class="plhh"><span><b>${esc(sp.n)}</b><br><i class="muted small">${esc(sp.sci || "")}</i></span><button type="button" class="link" id="spclose">Close</button></div>
+      ${sp.note ? `<div class="spnote">${esc(sp.note)}</div>` : ""}
+      <div class="spgrid">${rows.filter(([, v]) => v).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join("")}</div>
+      <div class="muted small">Typical ranges from common care guides${u.size ? "; ≈ marks values the guides agree on less" : ""}. Not linked right? Change it in ✏️ Edit.</div></div>`;
+  }
+  // under the tank popup's livestock: the care card open, matches to accept, and the tips
+  _spTipsHtml(t) {
+    const S = this._sp(), s = this._state; if (!S || t.broken) return "";
+    let html = "";
+    const inf = s.spInfo && s.spInfo.uid === t.uid ? S.byId(s.spInfo.id) : null;
+    if (inf) html += this._spCardHtml(inf);
+    if (!this._spTipsOn() || t.archived) return html;
+    const sug = this._spSuggest(t);
+    if (sug.length) {
+      const open = s.spReview === t.uid;
+      html += `<div class="spbox spsugbox"><button type="button" class="link spbtn" id="spreview" aria-expanded="${open}">🔎 ${sug.length === 1 ? `Is ${esc(sug[0].x.name)} ${esc(sug[0].m.n)}?` : `${sug.length} Rows Match The Species Guide`}</button>${open || sug.length === 1 ? `<div class="sprows">${sug.slice(0, 12).map((o) => `<div class="sprow"><span><b>${esc(o.x.name)}</b> → ${esc(o.m.n)}<br><i class="muted small">${esc(S.byId(o.m.id).sci || "")}</i></span><span class="spacts"><button type="button" class="primary small" data-spyes="${esc(o.x.name)}" data-spid="${esc(o.m.id)}" ${s.busy ? "disabled" : ""}>✓ Yes</button><button type="button" class="qb small" data-spno="${esc(o.x.name)}" data-spid="${esc(o.m.id)}">Not This</button></span></div>`).join("")}${sug.length > 1 ? `<button type="button" class="primary alt small" id="spyesall" ${s.busy ? "disabled" : ""}>✓ Yes To All ${sug.length}</button>` : ""}</div>` : ""}</div>`;
+    }
+    const hid = this._spHidden();
+    const rows = t.livestock.map((x) => ({ name: x.name, count: x.count, sp: x.species }));
+    const ws = t.planned ? [] : S.warnings({ gal: this._spGal(t), targets: this._spTargets(t) }, rows).filter((w) => !hid.has(`${t.id}|${w.key}`)).sort((a, b) => SP_ORDER.indexOf(a.kind) - SP_ORDER.indexOf(b.kind)); // the serious ones first
+    if (ws.length) {
+      const all = s.spAll === t.uid, show = all ? ws : ws.slice(0, 3);
+      html += `<div class="spbox sptips" role="group" aria-label="Species Tips"><div class="sphead">Species Tips</div>${show.map((w) => `<div class="sptip"><span>${w.kind === "range" || w.kind === "size" || w.kind === "school" ? "💡" : "⚠️"} ${esc(this._spWarnTxt(w))}</span><button type="button" class="rx sphide" data-sphide="${esc(w.key)}" aria-label="Hide This Tip">✕</button></div>`).join("")}${ws.length > show.length ? `<button type="button" class="link small" id="spmore">+${ws.length - show.length} More</button>` : ""}<button type="button" class="link small spoff" id="spoff">Turn Off Species Tips</button></div>`;
+    }
+    return html;
+  }
+  // Yes: the row gets the species id (one save; Undo takes it off again). names: row names; id: one id or per-name map
+  async _spLink(t, pairs) {
+    const s = this._state; if (s.busy) return;
+    const raw = this._spRaw(t.uid), ls = Array.isArray(raw.livestock) ? raw.livestock : [];
+    const want = new Map(pairs.map(([n, id]) => [nameKey(n), id]));
+    let n = 0;
+    const next = ls.map((x) => { if (!x || typeof x !== "object") return x; const id = want.get(nameKey(x.name)); if (id && x.species !== id) { n++; return { ...x, species: id }; } return x; });
+    if (!n) { this._refuse("Those Rows Changed Meanwhile. Nothing Linked."); this._render(); return; }
+    s.busy = t.uid; this._render();
+    const res = await this._script("fish_tank_update", { tank: t.id, changes: { livestock: next } });
+    s.busy = null;
+    if (!res.ok) { this._toast(`⚠️ Not Saved: ${res.error}`); this._render(); return; }
+    const S = this._sp(), one = pairs.length === 1 ? `${pairs[0][0]} → ${(S.byId(pairs[0][1]) || {}).n || ""}` : `${n} Rows`;
+    this._spUndoToast(`✅ Linked To The Species Guide: ${one}`, () => this._spUnlink(t, pairs));
+    this._render();
+  }
+  async _spUnlink(t, pairs) {
+    if (this._state.busy) { this._toast("⚠️ Busy Saving: Try Undo Again In A Moment"); return; }
+    const raw = this._spRaw(t.uid), ls = Array.isArray(raw.livestock) ? raw.livestock : [];
+    const want = new Map(pairs.map(([n, id]) => [nameKey(n), id]));
+    let n = 0;
+    const next = ls.map((x) => { if (!x || typeof x !== "object") return x; const id = want.get(nameKey(x.name)); if (id && x.species === id) { n++; const { species, ...keep } = x; return keep; } return x; });
+    if (!n) { this._toast("⚠️ Couldn't Undo: Those Rows Changed Since"); return; }
+    const res = await this._script("fish_tank_update", { tank: t.id, changes: { livestock: next } });
+    this._toast(res.ok ? "↩️ Undone: Species Link Taken Off" : `⚠️ Couldn't Undo: ${res.error}`);
+    this._render();
+  }
+  // ---- Edit Tank: a species line under each livestock row, the picker, and Suggested Targets ----
+  _spEdHtml() { return this._sp() ? `<div class="esec spsec" id="spsug" hidden></div>` : ""; }
+  // every livestock row's species line (drawn from the row's data-sp, so it follows what was picked in this form)
+  _spEdRows() {
+    const S = this._sp(), r = this.shadowRoot; if (!S || !r.getElementById("rows_ls")) return;
+    const pick = this._state.spPick;
+    r.querySelectorAll('#rows_ls .erow[data-row="ls"]').forEach((row, i) => {
+      if (row.dataset.sp0 == null) row.dataset.sp0 = row.dataset.sp || "";
+      if (!row.dataset.spk) row.dataset.spk = `r${Date.now().toString(36)}${i}${Math.random().toString(36).slice(2, 6)}`;
+      let line = row.querySelector(".spline");
+      if (!line) { line = document.createElement("div"); line.className = "spline"; row.appendChild(line); }
+      const nm = (row.querySelector(".r-name") || {}).value || "", sp = row.dataset.sp ? S.byId(row.dataset.sp) : null;
+      const m = !sp && nm.trim() ? S.match(nm) : null, open = pick === row.dataset.spk;
+      const head = sp ? `<button type="button" class="spchip" data-sppick="1" aria-expanded="${open}" aria-label="Species: ${esc(sp.n)}. Change"><span>✓ ${esc(sp.n)}</span></button>`
+        : m ? `<button type="button" class="spchip spsug" data-spset="${esc(m.id)}" aria-label="Link To ${esc(m.n)}"><span>Link To ${esc(m.n)}?</span></button><button type="button" class="link small" data-sppick="1" aria-expanded="${open}">Other</button>`
+        : nm.trim() ? `<button type="button" class="link small" data-sppick="1" aria-expanded="${open}">🔎 Find Species</button>` : "";
+      const sig = row.dataset.sp !== row.dataset.sp0 ? `<input type="hidden" class="spsig" value="${esc(row.dataset.sp || "")}">` : ""; // (a link picked here counts as a change for the discard guard)
+      const want = `${head}|${open}|${sig}`;
+      if (line.dataset.v === want) return; // (an open picker isn't redrawn: the search box keeps focus and what was typed)
+      line.dataset.v = want;
+      line.innerHTML = head + sig + (open ? this._spPickHtml(row, nm) : "");
+      if (open) { const q = line.querySelector(".spq"); if (q && !this._spPickFocused) { this._spPickFocused = true; q.focus(); } }
+    });
+    this._spEdRefresh();
+  }
+  _spPickHtml(row, nm) {
+    const q = this._state.spQ != null ? this._state.spQ : nm;
+    return `<div class="sppick" role="group" aria-label="Pick A Species"><input class="spq" maxlength="80" placeholder="Search The Species Guide" value="${esc(q)}" aria-label="Search The Species Guide"><div class="spres">${this._spResHtml(q, row.dataset.sp)}</div>
+      <div class="spacts">${row.dataset.sp ? `<button type="button" class="qb small" data-spset="">Not Linked</button>` : ""}<button type="button" class="link small" data-spclose="1">Close</button></div></div>`;
+  }
+  _spResHtml(q, cur) {
+    const res = this.speciesSearch(q, 6);
+    if (!String(q || "").trim()) return `<div class="muted small">Type A Name, Like Neon Tetra Or Blue Dream</div>`;
+    if (!res.length) return `<div class="muted small">Not In The Guide</div>`;
+    return res.map((x) => `<button type="button" class="spopt${x.id === cur ? " on" : ""}" data-spset="${esc(x.id)}"><b>${esc(x.n)}</b> <i class="muted small">${esc(x.sci)}</i>${x.via !== x.n && x.via !== x.sci ? `<span class="muted small"> · ${esc(x.via)}</span>` : ""}</button>`).join("");
+  }
+  // Suggested Targets: the overlap of the linked rows' ranges, beside the tank's targets now
+  _spEdRefresh() {
+    const S = this._sp(), r = this.shadowRoot, box = r.getElementById("spsug"); if (!S || !box) return;
+    const ids = [...new Set([...r.querySelectorAll('#rows_ls .erow[data-row="ls"]')].map((row) => row.dataset.sp).filter((id) => id && S.byId(id)))];
+    if (!ids.length) { box.hidden = true; box.innerHTML = ""; return; }
+    const o = S.overlap(ids), now = this._spFormTargets(), keys = ["t", "ph", "gh", "kh", "sg"].filter((k) => o.ranges[k]);
+    const lines = keys.map((k) => { const same = now[k] && now[k][0] === o.ranges[k][0] && now[k][1] === o.ranges[k][1]; return `<div class="sptg"><span class="sptk">${this._spKName(k)}</span><b>${esc(this._spRange(k, o.ranges[k]))}</b><span class="muted small">${same ? "✓ Same As Now" : now[k] ? `Now ${esc(this._spRange(k, now[k]))}` : "Not Set Now"}</span></div>`; }).join("");
+    const conf = (o.mixed ? [this._spWaterTxt(ids.map(S.byId))] : []).concat(o.conflicts.map((c) => this._spConflictTxt(c)));
+    const allSame = keys.every((k) => now[k] && now[k][0] === o.ranges[k][0] && now[k][1] === o.ranges[k][1]);
+    const html = `<div class="elabel">Suggested Targets</div><div class="muted small">From ${ids.length} Linked Species</div>${lines}${conf.map((c) => `<div class="small warnc spconf">⚠️ ${esc(c)}</div>`).join("")}${conf.length ? `<div class="muted small">No single range suits them all; the others still overlap.</div>` : ""}
+      ${keys.length ? `<button type="button" class="primary small spuse" id="spuse" ${allSame || this._state.busy ? "disabled" : ""}>${allSame ? "✓ Using These" : "Use These"}</button>` : ""}${this._spTipsOn() ? "" : `<div class="muted small">Species Tips Are Off <button type="button" class="link small" id="spon">Turn On</button></div>`}`;
+    if (box.dataset.v === html) return;
+    box.dataset.v = html; box.innerHTML = html; box.hidden = false;
+  }
+  // the targets as the form has them now (stored units: a °C box read back to °F)
+  _spFormTargets() {
+    const out = {}, K = { temp: "t", ph: "ph", gh: "gh", kh: "kh", sg: "sg" };
+    this.shadowRoot.querySelectorAll('#rows_wp .erow[data-row="wp"]').forEach((row) => {
+      const k = K[(row.querySelector(".r-k") || {}).value]; if (!k) return;
+      const rd = (cls) => { const el = row.querySelector(cls); if (!el || el.value.trim() === "" || !isFinite(+el.value)) return null; const v = +el.value; return k === "t" && TU === "C" ? (el.dataset.f != null && f2c(el.dataset.f) === v ? +el.dataset.f : c2f(v)) : v; };
+      const lo = rd(".r-lo"), hi = rd(".r-hi"); if (lo != null && hi != null) out[k] = [lo, hi];
+    });
+    return out;
+  }
+  // put targets in the form's Water Values rows (a row the form has for that value, or a new row)
+  _spFormPut(params) {
+    const box = this.shadowRoot.getElementById("rows_wp"); if (!box) return;
+    for (const p of params) {
+      let row = [...box.querySelectorAll('.erow[data-row="wp"]')].find((x) => (x.querySelector(".r-k") || {}).value === p.k);
+      if (p.drop) { if (row) row.remove(); continue; }
+      if (!row) { box.insertAdjacentHTML("beforeend", ROWS.wp.html({ k: p.k })); row = box.lastElementChild; }
+      [["r-lo", p.lo], ["r-hi", p.hi]].forEach(([cls, v]) => { const el = row.querySelector(`.${cls}`); if (!el) return; el.value = v == null ? "" : fmtNum(dispV(p.k, v)); if (p.k === "temp" && TU === "C" && v != null) el.dataset.f = v; else delete el.dataset.f; });
+    }
+  }
+  // Use These: a tank being added gets them in its form; a saved tank saves them now (Undo puts the old targets back)
+  async _spUse() {
+    const s = this._state, r = this.shadowRoot; if (s.busy) return;
+    const ids = [...new Set([...r.querySelectorAll('#rows_ls .erow[data-row="ls"]')].map((row) => row.dataset.sp).filter(Boolean))];
+    const sug = this.suggestTargets(ids); if (!sug.waterParams.length) return;
+    const uid = s.editing, clean = this._edKey && this._edSig() === this._edClean;
+    if (!uid) {
+      const before = this._spFormTargets(), K = { t: "temp", ph: "ph", gh: "gh", kh: "kh", sg: "sg" };
+      this._spFormPut(sug.waterParams);
+      this._spEdRefresh();
+      this._spUndoToast("✅ Suggested Targets Filled In · Saved With The Tank", () => { this._spFormPut(sug.waterParams.map((p) => { const b = Object.entries(before).find(([k]) => K[k] === p.k); return b ? { k: p.k, lo: b[1][0], hi: b[1][1] } : { k: p.k, lo: null, hi: null }; })); this._spEdRefresh(); this._toast("↩️ Undone: Targets Put Back"); });
+      return;
+    }
+    const raw = this._spRaw(uid), t = { ...raw, id: raw.id };
+    // the tank changed after Edit opened (another phone, an Undo): saving now and moving the form on would hide that
+    if (String(raw.updated ?? "") !== String(this._edBase ?? "")) { this._refuse("This Tank Changed While You Were Editing. Close And Reopen Edit."); return; }
+    const prev = Array.isArray(raw.waterParams) ? raw.waterParams : null;
+    const base = (prev && prev.length ? prev : WP_DEFAULT.map((k) => ({ k }))).filter((p) => p && typeof p === "object");
+    const next = base.map((p) => { const n = sug.waterParams.find((x) => x.k === p.k); return n ? { ...p, lo: n.lo, hi: n.hi } : p; });
+    sug.waterParams.forEach((n) => { if (!next.some((p) => p.k === n.k)) next.push({ k: n.k, lo: n.lo, hi: n.hi }); });
+    s.busy = "sptgt"; this._spEdRefresh();
+    const res = await this._script("fish_tank_update", { tank: t.id, changes: { waterParams: next } });
+    s.busy = null;
+    if (!res.ok) { this._toast(`⚠️ Not Saved: ${res.error}`); this._spEdRefresh(); return; }
+    this._spFormPut(sug.waterParams);
+    await this._spRebase(uid, raw.updated, clean);
+    this._spEdRefresh();
+    this._spUndoToast(`✅ Saved Suggested Targets For ${titleName(raw.name || "") || "This Tank"}`, () => this._spUseUndo(uid, next, prev, sug.waterParams));
+  }
+  async _spUseUndo(uid, next, prev, params) {
+    const raw = this._spRaw(uid);
+    if (JSON.stringify(raw.waterParams || null) !== JSON.stringify(next)) { this._toast("⚠️ Couldn't Undo: The Targets Changed Since"); return; }
+    const clean = this._edKey && this._edSig() === this._edClean, onBase = this._state.editing === uid && String(raw.updated ?? "") === String(this._edBase ?? "");
+    const res = await this._script("fish_tank_update", { tank: raw.id, changes: { waterParams: prev || [] } });
+    if (!res.ok) { this._toast(`⚠️ Couldn't Undo: ${res.error}`); return; }
+    if (this._state.editing === uid && onBase) { // (a form already behind the record stays behind: its Save is refused)
+      const old = prev && prev.length ? prev : WP_DEFAULT.map((k) => ({ k }));
+      this._spFormPut(params.map((p) => { const o = old.find((x) => x && x.k === p.k); return o ? { k: p.k, lo: numOrNull(o.lo), hi: numOrNull(o.hi) } : { k: p.k, drop: true }; }));
+      await this._spRebase(uid, raw.updated, clean);
+      this._spEdRefresh();
+    }
+    this._toast("↩️ Undone: Old Targets Put Back");
+  }
+  // after a save made from inside the open Edit Tank, the form takes the saved record as its new starting point (so its
+  // own Save isn't refused as "changed while editing"); a form with nothing typed stays clean
+  async _spRebase(uid, before, clean) {
+    for (let i = 0; i < 20 && String(this._spRaw(uid).updated ?? "") === String(before ?? ""); i++) await new Promise((res) => setTimeout(res, 150));
+    if (this._state.editing !== uid) return;
+    this._edBase = String(this._spRaw(uid).updated ?? "");
+    if (clean) this._edClean = this._edSig();
+  }
+  // Save in Edit Tank / Add A Tank: the species picked in the form go on the saved rows afterwards
+  _spFormLinks(t) {
+    const r = this.shadowRoot;
+    const rows = [...r.querySelectorAll('#rows_ls .erow[data-row="ls"]')].map((row) => ({ name: titleName((row.querySelector(".r-name") || {}).value || ""), rid: row.dataset.rid || "", sp: row.dataset.sp || "", sp0: row.dataset.sp0 != null ? row.dataset.sp0 : row.dataset.sp || "" })).filter((x) => x.name && x.sp !== x.sp0);
+    return { uid: t ? t.uid : null, id: t ? t.id : null, name: (r.getElementById("ed_name") || {}).value || "", rows };
+  }
+  // a livestock row as Edit Tank saves it: with the species picked in the form (data-sp), or without one
+  _spRowOut(row, o) {
+    if (!row || !row.dataset || row.dataset.sp == null) return o;
+    if (row.dataset.sp) o.species = row.dataset.sp; else delete o.species;
+    return o;
+  }
+  // Save in Edit Tank / Add A Tank: rows the save makes through Added entries (new rows with a count) get their species
+  // once those entries have made them (the rest carry it in the save itself, _spRowOut)
+  async _spSave(t) {
+    const L = this._sp() ? this._spFormLinks(t) : null;
+    await this._saveTank(t);
+    if (!L || !L.rows.length) return;
+    const s = this._state;
+    if ((t && s.editing === t.uid) || (!t && s.modal === "addtank")) return; // not saved (the form is still open)
+    const find = () => this._items(F_TANKS).find((x) => (L.uid ? x.uid === L.uid : titleName(parse(x.description).name || x.summary) === titleName(L.name.trim())));
+    const need = (ls) => L.rows.filter((w) => w.sp && !ls.some((x) => x && nameKey(x.name) === nameKey(w.name) && x.species === w.sp));
+    let it = null, todo = [];
+    // the rows appear only once the Added entries' saves have come back, so the record read then is the newest
+    for (let i = 0; i < 20; i++) {
+      it = find();
+      const ls = it ? parse(it.description).livestock : null;
+      todo = Array.isArray(ls) ? need(ls) : L.rows;
+      if (Array.isArray(ls) && todo.every((w) => ls.some((x) => x && nameKey(x.name) === nameKey(w.name)))) break;
+      await new Promise((res) => setTimeout(res, 150));
+    }
+    if (!it || !todo.length) return;
+    const raw = parse(it.description);
+    let n = 0;
+    const next = raw.livestock.map((x) => { if (!x || typeof x !== "object") return x; const w = todo.find((y) => nameKey(x.name) === nameKey(y.name)); if (!w || x.species === w.sp) return x; n++; return { ...x, species: w.sp }; });
+    if (!n) return;
+    const res = await this._script("fish_tank_update", { tank: raw.id, changes: { livestock: next } });
+    if (!res.ok) this._toast(`⚠️ Species Links Not Saved: ${res.error}`);
+    this._render();
+  }
+  _spBind() {
+    const S = this._sp(), r = this.shadowRoot, s = this._state; if (!S) return;
+    const host = r.querySelector(".modal"); if (!host) return;
+    // the tank popup
+    const t = s.open && !s.modal && !s.editing ? (this._model().tanks || []).find((x) => x.uid === s.open) : null;
+    if (t) {
+      host.querySelectorAll("[data-spinfo]").forEach((b) => b.addEventListener("click", () => { const on = s.spInfo && s.spInfo.uid === t.uid && s.spInfo.id === b.dataset.spinfo; s.spInfo = on ? null : { uid: t.uid, id: b.dataset.spinfo }; this._render(); }));
+      r.getElementById("spclose")?.addEventListener("click", () => { s.spInfo = null; this._render(); });
+      r.getElementById("spreview")?.addEventListener("click", () => { s.spReview = s.spReview === t.uid ? null : t.uid; this._render(); });
+      host.querySelectorAll("[data-spyes]").forEach((b) => b.addEventListener("click", this._once(`${t.uid}|spyes|${b.dataset.spyes}`, () => this._spLink(t, [[b.dataset.spyes, b.dataset.spid]]))));
+      r.getElementById("spyesall")?.addEventListener("click", this._once(`${t.uid}|spyesall`, () => this._spLink(t, this._spSuggest(t).map((o) => [o.x.name, o.m.id]))));
+      host.querySelectorAll("[data-spno]").forEach((b) => b.addEventListener("click", () => {
+        const x = t.livestock.find((y) => y.name === b.dataset.spno); if (!x) return;
+        const key = `${this._spRowKey(t, x)}|${b.dataset.spid}`, sp = S.byId(b.dataset.spid);
+        if (!this._spSetAdd("fishroom/species.no", key, true)) return;
+        this._spUndoToast(`✅ Won't Suggest ${sp ? sp.n : "That"} For ${x.name} Again`, () => { this._spSetAdd("fishroom/species.no", key, false); this._toast("↩️ Undone: Suggestion Back"); this._render(); });
+        this._render();
+      }));
+      host.querySelectorAll("[data-sphide]").forEach((b) => b.addEventListener("click", () => {
+        const key = `${t.id}|${b.dataset.sphide}`;
+        if (!this._spSetAdd("fishroom/species.hidden", key, true)) return;
+        this._spUndoToast("✅ Tip Hidden On This Device", () => { this._spSetAdd("fishroom/species.hidden", key, false); this._toast("↩️ Undone: Tip Shown Again"); this._render(); });
+        this._render();
+      }));
+      r.getElementById("spmore")?.addEventListener("click", () => { s.spAll = t.uid; this._render(); });
+      r.getElementById("spoff")?.addEventListener("click", () => {
+        if (!this._spPrefSet("fishroom/pref.speciesTips", false)) return;
+        this._spUndoToast("✅ Species Tips Off On This Device · Turn On In ✏️ Edit", () => { this._spPrefSet("fishroom/pref.speciesTips", true); this._toast("↩️ Undone: Species Tips On"); this._render(); });
+        this._render();
+      });
+      return;
+    }
+    // Edit Tank / Add A Tank
+    if (!r.getElementById("rows_ls")) return;
+    if (!r.getElementById("spnames")) host.insertAdjacentHTML("beforeend", `<datalist id="spnames">${S.list.map((x) => `<option value="${esc(x.n)}">`).join("")}</datalist>`);
+    const prep = () => r.querySelectorAll('#rows_ls .r-name').forEach((el) => { if (!el.getAttribute("list")) el.setAttribute("list", "spnames"); });
+    prep(); this._spEdRows();
+    if (host.dataset.spb) return; // the form's own listeners are added once per modal element
+    host.dataset.spb = "1";
+    host.addEventListener("input", (e) => {
+      const el = e.target;
+      if (el.classList.contains("spq")) { this._state.spQ = el.value; const res = el.closest(".sppick").querySelector(".spres"), row = el.closest(".erow"); if (res && row) res.innerHTML = this._spResHtml(el.value, row.dataset.sp); return; }
+      if (el.classList.contains("r-name") && el.closest('#rows_ls')) this._spEdRows();
+      if (el.closest("#rows_wp")) this._spEdRefresh();
+    });
+    host.addEventListener("change", (e) => { if (e.target.closest("#rows_wp") || e.target.id === "ed_waterPreset") setTimeout(() => this._spEdRefresh(), 0); });
+    host.addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.addrow === "ls") { setTimeout(() => { prep(); this._spEdRows(); }, 0); return; }
+      if (b.dataset.rx) { setTimeout(() => this._spEdRefresh(), 0); return; }
+      if (b.id === "spuse") { this._spUse(); return; }
+      if (b.id === "spon") { if (this._spPrefSet("fishroom/pref.speciesTips", true)) { this._toast("✅ Species Tips On"); this._spEdRefresh(); } return; }
+      const row = b.closest('.erow[data-row="ls"]'); if (!row) return;
+      if (b.dataset.sppick) { const open = s.spPick === row.dataset.spk; s.spPick = open ? null : row.dataset.spk; s.spQ = null; this._spPickFocused = false; this._spEdRows(); return; }
+      if (b.dataset.spclose) { s.spPick = null; s.spQ = null; this._spEdRows(); return; }
+      if (b.dataset.spset != null) {
+        const id = b.dataset.spset, sp = id ? S.byId(id) : null, nm = (row.querySelector(".r-name") || {}).value || "This Row";
+        row.dataset.sp = sp ? sp.id : "";
+        s.spPick = null; s.spQ = null; this._spEdRows();
+        this._toast(sp ? `✅ ${titleName(nm)} → ${sp.n} · Saved With The Tank` : `✅ ${titleName(nm)} Not Linked · Saved With The Tank`);
+      }
+    });
   }
 }
 
@@ -4135,6 +4512,41 @@ details > summary { padding: 10px 0; }
 .logedit.hiflash { animation: hiflash 1.6s ease-out 1; }
 @keyframes hiflash { 0% { box-shadow: 0 0 0 3px var(--t-accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
 @media (prefers-reduced-motion: reduce) { .logedit.hiflash { animation: none; outline: 2px solid var(--t-accent); } }
+/* species guide: care card, matches, tips, the Edit Tank species line and Suggested Targets */
+/* a chip is a small pill inside a 44px tap area */
+.spchip { font: inherit; font-size: .8em; font-weight: 600; padding: 0; margin: -4px 0 -4px; min-height: 44px; display: inline-flex; align-items: center; border: 0; background: none; color: var(--t-accent); cursor: pointer; text-align: left; }
+.spchip > span { display: inline-block; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--t-line); background: rgba(63,200,192,.10); overflow-wrap: break-word; line-height: 1.3; }
+.spchip.spsug { color: var(--t-sky); }
+.spchip.spsug > span { background: transparent; border-style: dashed; }
+.spchip[aria-expanded="true"] > span { border-color: var(--t-accent); }
+.spcard { border: 1px solid var(--t-accent); border-radius: 12px; padding: 10px 12px; margin: 10px 0; background: linear-gradient(180deg, rgba(63,200,192,.07), transparent 70%); }
+.spcard i { font-style: italic; }
+.spnote { margin: 8px 0 6px; line-height: 1.4; }
+.spgrid { margin: 4px 0 8px; }
+.spbox { border: 1px solid var(--t-line); border-radius: 12px; padding: 8px 12px; margin: 10px 0 4px; background: rgba(124,196,255,.04); }
+.sphead { font-weight: 600; font-size: .85em; letter-spacing: .04em; text-transform: uppercase; color: var(--t-soft); margin-bottom: 4px; }
+.sptip { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 0; line-height: 1.35; overflow-wrap: break-word; }
+.sptip + .sptip { border-top: 1px solid var(--t-line); }
+.sptip .rx { flex: none; background: none; border: 0; color: var(--t-soft); font: inherit; cursor: pointer; }
+.spoff { display: block; color: var(--t-soft); }
+.spbtn { text-align: left; font-weight: 600; min-height: 44px; }
+.sprow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; padding: 6px 0; border-top: 1px solid var(--t-line); }
+.spacts { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.spacts .qb.small, .spacts .primary.small { min-height: 40px; padding: 6px 12px; }
+#spyesall { margin: 6px 0 2px; min-height: 40px; }
+.erow[data-row="ls"] > .spline { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: -2px; }
+.erow[data-row="ls"] > .spline:empty { display: none; }
+.spline .link.small { min-height: 44px; padding: 0 2px; }
+.sppick { flex: 1 1 100%; border: 1px solid var(--t-accent); border-radius: 12px; padding: 8px; margin: 2px 0 6px; }
+.sppick .spres { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
+.spopt { font: inherit; text-align: left; padding: 8px 10px; min-height: 44px; border-radius: 10px; border: 1px solid var(--t-line); background: rgba(124,196,255,.05); color: var(--t-ink); cursor: pointer; overflow-wrap: break-word; }
+.spopt.on { border-color: var(--t-accent); background: rgba(63,200,192,.14); }
+.spsec { border: 1px solid var(--t-line); border-radius: 12px; padding: 8px 12px; background: rgba(63,200,192,.05); }
+.sptg { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 6px 0; border-bottom: 1px solid var(--t-line); }
+.sptg .sptk { flex: 0 0 4.6em; color: var(--t-soft); }
+.sptg b { color: var(--t-accent); }
+.spconf { margin: 6px 0 2px; line-height: 1.35; }
+.spuse { margin-top: 8px; min-height: 44px; padding: 0 18px; }
 `;
 
 // ---- Onboarding (tests 300-309): the welcome screen, the guided first tank (Set Up My First Tank), the short tour after it,
