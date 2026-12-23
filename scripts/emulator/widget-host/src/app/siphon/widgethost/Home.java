@@ -41,7 +41,7 @@ import java.util.Locale;
  * Laid out in a 412 x 817 dp box at the top (the screen area of the store screenshots' phone frame), system bars hidden.
  *
  * Extras (adb shell am start -n app.siphon.widgethost/.Home --es provider pkg/cls --ez rebind true ...):
- *   provider  the widget's component; default: the first widget whose package starts with "app.siphon.tanks"
+ *   provider  the widget's component; default: Siphon's SiphonWidget (the Today widget), else Siphon's first widget
  *   rebind    true: drop the bound widget and bind a new one (a fresh widget, as when a person adds it)
  *   clock     text for the big clock (default: the device time, HH:mm)
  *   height    widget height in dp (default 290)
@@ -96,10 +96,14 @@ public class Home extends Activity {
         for (AppWidgetProviderInfo p : mgr.getInstalledProviders()) {
             Log.i(TAG, "PROVIDER " + p.provider.flattenToShortString() + " label=" + p.loadLabel(getPackageManager()));
         }
+        // the Today widget (SiphonWidget, "Siphon: Due Today") first, should Siphon have more than one widget
+        ComponentName any = null;
         for (AppWidgetProviderInfo p : mgr.getInstalledProviders()) {
-            if (p.provider.getPackageName().startsWith("app.siphon.tanks")) return p.provider;
+            if (!p.provider.getPackageName().startsWith("app.siphon.tanks")) continue;
+            if (p.provider.getClassName().endsWith(".SiphonWidget")) return p.provider;
+            if (any == null) any = p.provider;
         }
-        return null;
+        return any;
     }
 
     /** The bound widget's id: kept between starts, or a new one when asked (rebind) or when the old one is gone. */

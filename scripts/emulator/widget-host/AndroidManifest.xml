@@ -3,6 +3,12 @@
      It binds the real Siphon widget with AppWidgetHost (after `adb shell appwidget grantbind`), so the check can read
      its rows with uiautomator, tap them, and take the store screenshot of the widget on a home screen. Never shipped. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.siphon.widgethost">
+    <!-- Android 11+ hides other apps' widgets and icons from an app unless it asks: a test-only app may see them all -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <queries>
+        <intent><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
+    </queries>
     <application android:label="Widget Host" android:icon="@android:drawable/sym_def_app_icon" android:allowBackup="false">
         <activity
             android:name=".Home"

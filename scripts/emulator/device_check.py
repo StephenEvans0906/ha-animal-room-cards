@@ -417,7 +417,7 @@ def new_user():
         return False
     shot("tank-open")
     tap(wc)
-    t = toast_wait("Water Change")
+    t = toast_wait("✅ Logged:")
     expect(t is not None and "30%" in t, "💧 30% WC shows the \"Logged … Water Change · 30%\" toast", t or "")
     shot("after-water-change")
     logged = [e for e in saved_list("log") if "30" in json.dumps(e) and "wc" in json.dumps(e).lower()]
@@ -497,7 +497,9 @@ def restore():
         sh("input swipe 540 1700 540 900 300")
         time.sleep(1)
     expect(len(seen) == len(names), f"the main screen shows all {len(names)} tanks", f"saw {sorted(seen)}")
-    expect(find(screen(), "Living Room Tank") is None, "the tank made before the restore is gone (Replace Everything)")
+    # (read from the saved list: the page's accessibility tree also holds text that's hidden, like an old toast)
+    kept = [it.get("summary") for it in saved_list("tanks") if it.get("summary") not in names]
+    expect(not kept, "the tank made before the restore is gone (Replace Everything)", f"also saved: {kept}" if kept else "")
     sh("input swipe 540 900 540 1900 300")
     time.sleep(1)
     shot("main-after-restore")
