@@ -91,6 +91,7 @@ jobs:
       - name: Print the screenshots (small JPEGs)
         if: always()
         run: |
+          command -v convert >/dev/null || { sudo apt-get update -qq >/dev/null; sudo apt-get install -y -qq imagemagick >/dev/null; }
           mkdir -p small
-          for f in first-five-shots/*.png; do [ -f "$f" ] || continue; b=$(basename "$f" .png); ffmpeg -loglevel error -y -i "$f" -vf scale=400:-1 -q:v 7 "small/$b.jpg" || continue; echo "SHOT-BEGIN $b.jpg"; base64 -w 0 "small/$b.jpg"; echo; echo "SHOT-END"; done
+          for f in first-five-shots/*.png; do [ -f "$f" ] || continue; b=$(basename "$f" .png); convert "$f" -resize 400x -quality 72 "small/$b.jpg" || continue; echo "SHOT-BEGIN $b.jpg"; base64 -w 0 "small/$b.jpg"; echo; echo "SHOT-END"; done
           cat first-five-shots/numbers.json 2>/dev/null || true
