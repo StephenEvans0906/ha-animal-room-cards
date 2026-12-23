@@ -317,7 +317,11 @@ def setup():
         notes.append(f"the emulator's clock couldn't be set (it says {today}): the widget shows that day instead")
     log(f"emulator date: {sh('date').strip()}")
     sh("settings put system screen_off_timeout 1800000; svc power stayon true")
-    sh("settings put secure show_ime_with_hard_keyboard 0")
+    # no on-screen keyboard: typed keys go straight to the page (Gboard kept the last typed word "composing", so a
+    # tap on Save lost it), and nothing covers the screen in the screenshots
+    for ime in sh("ime list -s").split():
+        sh(f"ime disable {ime}")
+    log("on-screen keyboards switched off: " + (sh("ime list -s").strip() or "none left"))
     adb("logcat", "-c", check=False)
     adb("logcat", "-b", "crash", "-c", check=False)
     return today
@@ -378,9 +382,11 @@ def new_user():
     time.sleep(0.8)
     sh("input text 'Living%sRoom%sTank'")
     time.sleep(0.8)
+    typed = next((n.get("text") for _, n in screen() if n.get("class") == "android.widget.EditText" and "Living" in (n.get("text") or "")), "")
+    expect(typed == "Living Room Tank", "typing into the name box", f"it holds \"{typed}\"")
     shot("new-tank-form")
     save = wait_for("Save", 10, exact=True)
-    if not expect(save is not None, "Save is on screen with the keyboard open"):
+    if not expect(save is not None, "Save is on screen"):
         return False
     tap(save)
     t = toast_wait("Added Living Room Tank")
@@ -388,7 +394,6 @@ def new_user():
     tile = wait_for("Living Room Tank", 30)
     if not expect(tile is not None, "the new tank's tile is on the main screen"):
         return False
-    sh("input keyevent 111")  # (the keyboard, if still up)
     shot("first-tank")
     tap(wait_for("Living Room Tank", 10) or tile)
     wc = wait_for("30% WC", 30)
